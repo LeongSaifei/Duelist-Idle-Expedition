@@ -166,6 +166,8 @@ func _play_icon(control: Control) -> void:
 func _reserve_icon_space(button: Button) -> void:
 	if button.icon == null or button.text.is_empty() or button.get_meta("ui_allow_caption_trim",false):
 		return
+	if button.icon_alignment == HORIZONTAL_ALIGNMENT_CENTER and button.vertical_icon_alignment != VERTICAL_ALIGNMENT_CENTER:
+		return
 	if not button.has_meta("ui_icon_minimum_base"):
 		button.set_meta("ui_icon_minimum_base", button.custom_minimum_size.x)
 	if button.get_meta("ui_icon_caption", "") == button.text:

@@ -312,49 +312,7 @@ static func present_materials(host: Control, snapshot: Dictionary) -> void:
 		_sync_storehouse_bay_hover(host, host.storehouse_stage.focused_id)
 	host._mithril_full = int(snapshot.get("metals", 0)) >= maxi(1, int(snapshot.get("metal_cap", 3)))
 	host._sync_dock_buttons()
-	_update_courtyard_tooltips(host, snapshot)
 	host._layout_storehouse_overlays.call_deferred()
-
-
-static func _update_courtyard_tooltips(host: Control, snapshot: Dictionary) -> void:
-	if snapshot.is_empty():
-		return
-	var camp: Dictionary = snapshot.get("camp", {})
-	var lvl := int(camp.get("level", 1))
-	var capped := bool(snapshot.get("camp_at_cap", false))
-	var completed := bool(snapshot.get("camp_at_maximum", false))
-	var gold_stock := int(snapshot.get("gold", 0))
-	var metals := int(snapshot.get("metals", 0))
-	var m_cap := maxi(1, int(snapshot.get("metal_cap", 3)))
-	var r_cnt := int(snapshot.get("roster_count", 0))
-	var r_lim := int(snapshot.get("roster_limit", 4))
-	var v_cnt: int = snapshot.get("lobby", []).size() if snapshot.has("lobby") else host._visitor_count
-
-	if host._hotspot_buttons.has("expansion"):
-		var h_tip: String
-		if completed:
-			h_tip = "主殿 · Lv.%d · 已满级" % lvl
-		elif capped:
-			h_tip = "主殿 · Lv.%d · 当前上限已满" % lvl
-		elif host._can_expand:
-			h_tip = "主殿 · Lv.%d → %d 可扩建" % [lvl, lvl + 1]
-		else:
-			h_tip = "主殿 · Lv.%d · 资材不足" % lvl
-		host._hotspot_buttons["expansion"].tooltip_text = h_tip
-	if host._hotspot_buttons.has("store"):
-		var m_txt := "秘银已满" if metals >= m_cap else "秘银 %d/%d" % [metals, m_cap]
-		host._hotspot_buttons["store"].tooltip_text = "库房 · %s · 金币 %s" % [m_txt, ResourceText.compact_amount(gold_stock)]
-	if host._hotspot_buttons.has("visitors"):
-		var v_txt := "暂无可招募成员" if v_cnt <= 0 else ("旅团已满 %d/%d" % [r_cnt, r_lim] if r_cnt >= r_lim else "%d 位可招 · %d/%d" % [v_cnt, r_cnt, r_lim])
-		host._hotspot_buttons["visitors"].tooltip_text = "招贤馆 · %s" % v_txt
-	if host._hotspot_buttons.has("neighbors"):
-		var c_npcs: Dictionary = snapshot.get("camp_npcs", {})
-		var tea_rem := int(c_npcs.get("tea_spirit_remaining", 6))
-		var n_txt := "茶兴 · 余 %d 次（有心愿）" % tea_rem if host._neighbors_attention else "茶兴 · 余 %d 次" % tea_rem
-		host._hotspot_buttons["neighbors"].tooltip_text = "茶亭 · %s" % n_txt
-	if host._hotspot_buttons.has("shop"):
-		var s_txt := "今日行商在店 · 余 %d 笔" % host._caravan_offers_left if (host._caravan_active and host._caravan_offers_left > 0) else "特惠 · 百货 · 寄售"
-		host._hotspot_buttons["shop"].tooltip_text = "万屋 · %s" % s_txt
 
 
 static func _sync_storehouse_bay_hover(host: Control, focused: String) -> void:

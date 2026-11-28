@@ -1,5 +1,7 @@
 extends ScrollContainer
 
+const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
+
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 signal page_turned(kind: String)
 signal codex_chronicle_requested(sub_filter: String)
@@ -45,7 +47,6 @@ var _environment := {}
 var today := {}
 var today_day_num := 1
 var selected_day_num := -1
-var current_journey_day := 1
 var first_play_date_text := ""
 var daily_logs: Dictionary = {}
 var season_index := 0
@@ -732,11 +733,17 @@ func _build_day_sheet() -> void:
 	sheet_empty_box.add_child(sheet_empty_note)
 
 
+func _forecast_day() -> int:
+	return int(_live_state.get("day", today_day_num))
+
+
 func _forecast_context() -> Dictionary:
+	var forecast_day := _forecast_day()
 	return {
 		"calendar": calendar,
 		"today": today,
-		"today_day_num": today_day_num,
+		"today_day_num": forecast_day,
+		"is_date_preview": forecast_day != today_day_num,
 		"vista_season": vista_season,
 		"hero_minute": hero_minute,
 		"live_state": _live_state,
@@ -849,10 +856,11 @@ func _restore_live_vista() -> void:
 	if vista_window == null or calendar == null or today.is_empty():
 		return
 	var state: Dictionary = _live_state if not _live_state.is_empty() else today
+	var live_day := _forecast_day()
 	var w_idx := clampi(_live_weather, 0, Calendar.WEATHERS.size() - 1)
-	var term := Calendar.solar_term_at(today_day_num, vista_season)
-	var cel := Calendar.celestial_at(today_day_num, vista_season, float(hero_minute))
-	var phen := Calendar.phenomena_at(today_day_num, vista_season, w_idx, float(hero_minute), _live_wind, _live_temp, _live_daylight.x)
+	var term := Calendar.solar_term_at(live_day, vista_season)
+	var cel := Calendar.celestial_at(live_day, vista_season, float(hero_minute))
+	var phen := Calendar.phenomena_at(live_day, vista_season, w_idx, float(hero_minute), _live_wind, _live_temp, _live_daylight.x)
 	var intra: Dictionary = phen.get("intraday", {})
 	var fest_id := String(state.get("festival_id", ""))
 	var ev_id := String(state.get("special_event_id", ""))
@@ -868,7 +876,7 @@ func _restore_live_vista() -> void:
 		_live_snow,
 		_live_hail,
 		frost_val,
-		today_day_num,
+		live_day,
 		float(hero_minute),
 		cel,
 		phen,
@@ -1197,9 +1205,10 @@ func _on_day_input(event: InputEvent, cell_index: int) -> void:
 		return
 	var first := season_index * Calendar.DAYS_PER_SEASON + 1
 	var day_num := first + cell_index
-	if mb.double_click and day_num >= today_day_num and day_num <= today_day_num + FORECAST_DAYS:
+	var forecast_offset := day_num - _forecast_day()
+	if mb.double_click and forecast_offset >= 0 and forecast_offset <= FORECAST_DAYS:
 		set_view_mode("forecast", true)
-		_set_forecast_selected_row(day_num - today_day_num)
+		_set_forecast_selected_row(forecast_offset)
 		get_viewport().set_input_as_handled()
 		return
 	select_day(day_num, true)
@@ -1542,13 +1551,12 @@ func present_snapshot(snapshot: Dictionary, _context: Dictionary) -> void:
 	_live_rain = float(_environment.rain_rate)
 	_live_snow = float(_environment.snow_rate)
 	_live_hail = float(_environment.storm.y)
+	var live_day := maxi(1, int(state.day))
+	var new_today_num := maxi(1, int(snapshot.get("journey_day", Calendar.game_day(float(snapshot.get("game_seconds", 0.0))))))
+	var is_dev_preview := live_day != new_today_num
+	var was_dev_preview := _forecast_day() != today_day_num
 	_live_state = state.duplicate()
-	var new_today_num := maxi(1, int(state.day))
-	vista_moon_phase = float(state.get("moon_phase", Calendar.moon_phase_at(new_today_num).phase))
-	var model_journey_day := int(snapshot.get("journey_day", 0))
-	var new_journey_day := model_journey_day if model_journey_day >= 1 else new_today_num
-	var journey_day_changed := current_journey_day != new_journey_day
-	current_journey_day = new_journey_day
+	vista_moon_phase = float(state.get("moon_phase", Calendar.moon_phase_at(live_day).phase))
 	first_play_date_text = String(snapshot.get("first_play_date", ""))
 	if first_play_date_text.is_empty():
 		first_play_date_text = _date_from_unix(int(snapshot.created_at))
@@ -1557,51 +1565,35 @@ func present_snapshot(snapshot: Dictionary, _context: Dictionary) -> void:
 	if rain != null:
 		rain.set_conditions(_live_rain, wind)
 	var ovr_hash := hash([calendar.overrides, calendar.prayer_mode, calendar.prayer_target_day])
-	var changed: bool = today.get("date") != state.date or today_day_num != new_today_num
-	var forecast_changed: bool = today.get("weather") != state.weather or today.get("season") != state.season or today.get("occasion_id", "") != String(state.get("occasion_id", ""))
-	var logs_changed: bool = logs_hash != _last_rendered_logs_hash
-	var ovr_changed: bool = ovr_hash != _last_overrides_hash
+	var date_changed := today.is_empty() or today_day_num != new_today_num
+	var logs_changed := logs_hash != _last_rendered_logs_hash
+	var ovr_changed := ovr_hash != _last_overrides_hash
 	_last_rendered_logs_hash = logs_hash
 	_last_overrides_hash = ovr_hash
-	if changed:
+	if date_changed:
 		var follow_today := today.is_empty() or season_index == _today_season_index()
 		var follow_selected := selected_day_num < 0 or selected_day_num == today_day_num
 		today_day_num = new_today_num
-		today = Calendar.date_dict(today_day_num)
-		today.date = String(state.date)
-		today.day_num = today_day_num
 		if follow_today:
 			season_index = _today_season_index()
 		if follow_selected:
 			selected_day_num = today_day_num
-	if changed or forecast_changed or logs_changed or ovr_changed or journey_day_changed:
-		today.weather = int(state.weather)
-		today.season = int(state.season)
-		today.solar_term = int(state.get("solar_term", Calendar.solar_term_index(today_day_num, int(state.season))))
-		today.solar_term_name = String(state.get("solar_term_name", Calendar.solar_term_at(today_day_num, int(state.season)).name))
-		today.solar_term_hint = String(state.get("solar_term_hint", Calendar.solar_term_at(today_day_num, int(state.season)).hint))
-		today.festival = state.get("festival", {})
-		today.festival_id = String(state.get("festival_id", ""))
-		today.festival_name = String(state.get("festival_name", ""))
-		today.festival_short = String(state.get("festival_short", ""))
-		today.special_event = state.get("special_event", {})
-		today.special_event_id = String(state.get("special_event_id", ""))
-		today.special_event_name = String(state.get("special_event_name", ""))
-		today.special_event_short = String(state.get("special_event_short", ""))
-		today.occasion_id = String(state.get("occasion_id", ""))
-		today.occasion_name = String(state.get("occasion_name", ""))
-		today.occasion_short = String(state.get("occasion_short", ""))
-		today.occasion_kind = String(state.get("occasion_kind", ""))
-		if selected_day_num < 0:
-			selected_day_num = today_day_num
+
+	var conditions_changed := false
+	if not is_dev_preview or date_changed or ovr_changed or is_dev_preview != was_dev_preview:
+		var formal_conditions := calendar.conditions(today_day_num, false) if is_dev_preview else state
+		conditions_changed = today != formal_conditions
+		if conditions_changed:
+			today = formal_conditions.duplicate()
+	if date_changed or conditions_changed or logs_changed or ovr_changed or is_dev_preview != was_dev_preview:
 		_refresh_month()
 		_refresh_day_sheet()
 	else:
 		_refresh_footer_chronicle()
 	var weather_idx := int(state.weather)
-	var term := Calendar.solar_term_at(today_day_num, vista_season)
-	var cel := Calendar.celestial_at(today_day_num, vista_season, float(hero_minute))
-	var phen := Calendar.phenomena_at(today_day_num, vista_season, weather_idx, float(hero_minute), wind, _live_temp, _live_daylight.x)
+	var term := Calendar.solar_term_at(live_day, vista_season)
+	var cel := Calendar.celestial_at(live_day, vista_season, float(hero_minute))
+	var phen := Calendar.phenomena_at(live_day, vista_season, weather_idx, float(hero_minute), wind, _live_temp, _live_daylight.x)
 	var intra: Dictionary = phen.get("intraday", {})
 	var fest_id := String(state.get("festival_id", ""))
 	var ev_id := String(state.get("special_event_id", ""))
@@ -1618,7 +1610,7 @@ func present_snapshot(snapshot: Dictionary, _context: Dictionary) -> void:
 			_live_snow,
 			_live_hail,
 			frost_val,
-			today_day_num,
+			live_day,
 			float(hero_minute),
 			cel,
 			phen,
@@ -1626,14 +1618,13 @@ func present_snapshot(snapshot: Dictionary, _context: Dictionary) -> void:
 			ev_id,
 			term_decor
 		)
-	var is_dev_preview := today_day_num != current_journey_day
 	var weather_name := String(Calendar.WEATHERS[clampi(weather_idx, 0, Calendar.WEATHERS.size() - 1)].name)
 	if vista_weather_icon != null:
 		vista_weather_icon.weather = weather_idx
 		vista_weather_icon.night = _live_daylight.x >= 0.5
 	if vista_temp_label != null:
 		vista_temp_label.text = "%.1f°" % _live_temp
-	var live_moon := Calendar.moon_phase_at(today_day_num)
+	var live_moon := Calendar.moon_phase_at(live_day)
 	var strength := roundi(absf(wind) * 100.0)
 	var wind_dir := "偏西" if wind < -0.02 else ("偏东" if wind > 0.02 else "无风")
 	var feels := Calendar.feels_like_at(_live_temp, wind, weather_idx)
@@ -1643,7 +1634,7 @@ func present_snapshot(snapshot: Dictionary, _context: Dictionary) -> void:
 	var term_name := String(term.name)
 	var occ_name := String(state.get("occasion_name", ""))
 	var detail_tip := "%s · %s · %s\n风力 %s %d%%（%s）· 体感 %.1f°C · 湿度 %d%%\n日出 %s · 日落 %s%s" % [
-		Calendar.format_date(today_day_num),
+		(CopyCatalog.ALMANAC["calendar_preview_title"] % Calendar.format_date(live_day)) if is_dev_preview else Calendar.format_date(live_day),
 		term_name,
 		String(live_moon.name),
 		wind_dir,
@@ -1661,7 +1652,7 @@ func present_snapshot(snapshot: Dictionary, _context: Dictionary) -> void:
 		colophon_label.text = "%s · %s · 建营第 %d 天" % [
 			snapshot_environment_stamp(),
 			String(live_moon.name),
-			current_journey_day,
+			today_day_num,
 		]
 		colophon_label.tooltip_text = detail_tip
 
@@ -1699,10 +1690,10 @@ static func journey_day(created_at: int, now: int) -> int:
 	return 1 + floori(maxi(0, now - created_at) / Calendar.CYCLE)
 
 
-func _day_log(day_num: int) -> Dictionary:
-	if day_num < 1:
+func _day_log(calendar_day: int) -> Dictionary:
+	if calendar_day < 1 or calendar_day > today_day_num:
 		return {}
-	var raw: Variant = daily_logs.get(str(day_num), {})
+	var raw: Variant = daily_logs.get(str(calendar_day), {})
 	return raw if raw is Dictionary else {}
 
 
@@ -1879,8 +1870,9 @@ func _refresh_month() -> void:
 		var temp_text := ""
 		var bounds := Vector2.ZERO
 		if not is_distant:
-			bounds = calendar.daily_temperature_bounds(day_num, is_today)
-			temp_text = ("%d°" % roundi(bounds.x)) if (is_today and calendar.overrides.has("temperature")) else ("%d°~%d°" % [roundi(bounds.x), roundi(bounds.y)])
+			var use_live_weather := is_today and day_num == _forecast_day()
+			bounds = calendar.daily_temperature_bounds(day_num, use_live_weather)
+			temp_text = ("%d°" % roundi(bounds.x)) if (use_live_weather and calendar.overrides.has("temperature")) else ("%d°~%d°" % [roundi(bounds.x), roundi(bounds.y)])
 		var yield_short := ""
 		if has_yield:
 			if g_amt > 0:
@@ -2116,12 +2108,13 @@ func _refresh_day_sheet() -> void:
 		return
 	var day_num := selected_day_num
 	var is_today := day_num == today_day_num
+	var use_live_weather := is_today and day_num == _forecast_day()
 	var is_forecast := day_num > today_day_num and day_num <= today_day_num + FORECAST_DAYS
 	var is_distant := day_num > today_day_num + FORECAST_DAYS
 	var is_first_day := day_num == 1
 	var cond: Dictionary = today if is_today else calendar.conditions(day_num, false)
 	var d := Calendar.date_dict(day_num)
-	var log_entry := _day_log(current_journey_day if is_today else day_num)
+	var log_entry := _day_log(day_num)
 
 	var today_btn: Button = $Body/Cards/Month/Content/Nav/Today
 	var on_today := season_index == _today_season_index() and selected_day_num == today_day_num
@@ -2191,8 +2184,8 @@ func _refresh_day_sheet() -> void:
 		sheet_weather_icon.weather = weather_idx
 		sheet_weather_icon.bright = false
 		sheet_weather_name.text = String(Calendar.WEATHERS[weather_idx].name)
-		var bounds := calendar.daily_temperature_bounds(day_num, is_today)
-		var temp_str := ("%d°C（固定）" % roundi(bounds.x)) if (is_today and calendar.overrides.has("temperature")) else ("%d° ~ %d°C" % [roundi(bounds.x), roundi(bounds.y)])
+		var bounds := calendar.daily_temperature_bounds(day_num, use_live_weather)
+		var temp_str := ("%d°C（固定）" % roundi(bounds.x)) if (use_live_weather and calendar.overrides.has("temperature")) else ("%d° ~ %d°C" % [roundi(bounds.x), roundi(bounds.y)])
 		sheet_weather_sub.text = temp_str
 		sheet_weather_sub.tooltip_text = "%s：%s%s" % [term_name, term_phen, ("\n" + day_occ_desc) if not day_occ_desc.is_empty() else ""]
 
@@ -2209,8 +2202,8 @@ func _refresh_day_sheet() -> void:
 					bl_style.accent_color = Color("a87430")
 				sheet_blessing_panel.tooltip_text = day_occ_desc
 		else:
-			var bl := Calendar.climate_blessing_at(day_num, season_idx, weather_idx, float(hero_minute) if is_today else 720.0, day_fest_id, day_ev_id)
-			var ph := Calendar.phenomena_at(day_num, season_idx, weather_idx, float(hero_minute) if is_today else 720.0)
+			var bl := Calendar.climate_blessing_at(day_num, season_idx, weather_idx, float(hero_minute) if use_live_weather else 720.0, day_fest_id, day_ev_id)
+			var ph := Calendar.phenomena_at(day_num, season_idx, weather_idx, float(hero_minute) if use_live_weather else 720.0)
 			var bl_text := AlmanacChrome.blessing_text(bl)
 			var ph_tag := AlmanacChrome.phenomenon_text(ph)
 			if ph_tag.is_empty() and not String(cond.get("spell_short", "")).is_empty():

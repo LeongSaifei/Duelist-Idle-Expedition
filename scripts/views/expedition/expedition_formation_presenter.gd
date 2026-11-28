@@ -568,7 +568,7 @@ static func present_party(host: Control, projection: Dictionary) -> void:
 	host.party_empty.visible = entries.is_empty()
 	host.party_grid.visible = limit > 0
 	host.team_button.disabled = locked
-	host.team_button.tooltip_text = CopyCatalog.EXPEDITION["formation_locked_tip"] if locked else CopyCatalog.EXPEDITION["formation_toggle_tip"]
+	host.team_button.tooltip_text = CopyCatalog.EXPEDITION["formation_locked_tip"] if locked else ""
 	_refresh_team_icons(host)
 	host._arrange()
 	host._refresh_buttons()

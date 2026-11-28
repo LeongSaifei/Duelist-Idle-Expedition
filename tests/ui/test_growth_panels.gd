@@ -218,7 +218,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var roundtrip := store.validate(model.export_state())
 	check.call(not roundtrip.is_empty() and roundtrip.daily_logs.size() == logs_after_offline.size(), "daily_logs and game_seconds survive save validation round-trip")
 	game.render(model.snapshot())
-	# Set to Year 1 Winter Day 30 (day 120) so Next jumps cleanly to Year 2 Spring Day 1..30!
+	# Preview a distant date while the saved progress remains on Spring Day 3.
 	game.camp_dock.set_calendar_date({"year": 1, "season": 3, "day": 30})
 	game.management_window.size = Vector2i(1120, 700)
 	game.nav.almanac.pressed.emit()
@@ -234,6 +234,31 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(not book.get_v_scroll_bar().visible and book.get_global_rect().encloses(book.colophon_label.get_global_rect()), "1120x700 pure open-book almanac fits completely without vertical scrollbars or clipping")
 	check.call(book.book_material != null and book.book_hardware != null and book.bookmark_hit != null and book.vista_window != null and book.colophon_label.tooltip_text.contains("风力") and book.colophon_label.tooltip_text.contains("日出"), "almanac mounts custom washi book shader, brass hardware, clickable silk bookmark, live ukiyo-e vista window, and hover meteorology details")
 	check.call(book.sheet_resource_grid.visible and book.sheet_resource_grid.get_child_count() >= 2 and book.get_node_or_null("Body/Hero") == null and book.get_node_or_null("Body/Cards/Details/Wind") == null and book.get_node_or_null("Body/Cards/Details/Report") == null, "pure open-book almanac removes the legacy hero plaque and bordered instrument boxes while showing actual production for today when the calendar is offset")
+	var season_click := InputEventMouseButton.new()
+	season_click.button_index = MOUSE_BUTTON_LEFT
+	season_click.pressed = true
+	check.call(book.today_day_num == 3 and book.selected_day_num == 3 and book.season_index == 0
+		and book.cell_meta[1].has_yield and book.cell_meta[2].has_yield
+		and book.season_summary_label.visible and book.season_best_day_num in [1, 2, 3]
+		and book._day_log(120).is_empty(), "formal calendar, date cells and seasonal totals stay on saved dates under a winter preview")
+	book._on_season_summary_input(season_click)
+	check.call(book.selected_day_num == book.season_best_day_num, "clicking the seasonal chronicle summary jumps directly to the season's highest-yield day")
+	book.show_today()
+	book.select_day(2, true)
+	check.call(book.sheet_num_label.text == "2" and book.sheet_resource_grid.visible
+		and book._day_log(2) == roundtrip.daily_logs["2"], "selecting yesterday shows the saved production for the previous journey day")
+	check.call(book.page_flip.active and book.page_flip.mode == "day_flip", "clicking another day triggers the day-leaf page-flip animation")
+	book.set_view_mode("forecast", false)
+	check.call(book.forecast_rows[0].data.day_num == 120 and book.forecast_view.week_title.text.begins_with("天气预览"), "weather preview uses the developer date and labels it explicitly")
+	book.set_view_mode("calendar", false)
+	game.camp_dock.set_calendar_date({"year": 2, "season": 0, "day": 2})
+	check.call(book.selected_day_num == 2 and book.sheet_resource_grid.visible
+		and book._day_log(2) == roundtrip.daily_logs["2"] and book._day_log(122).is_empty(),
+		"changing the preview across a year preserves the selection and saved production")
+	book.show_today()
+	model.state.game_seconds = 119.0 * 1200.0
+	game.render(model.snapshot())
+	game.camp_dock.set_calendar_date({"year": 1, "season": 3, "day": 30})
 	var winter_bounds: Vector2 = game.camp_dock.calendar.daily_temperature_bounds(120, true)
 	var expected_range_text := "%d° ~ %d°C" % [roundi(winter_bounds.x), roundi(winter_bounds.y)]
 	check.call(book.sheet_header_label.text.contains("大寒") and book.sheet_weather_sub.text.contains(expected_range_text), "day sheet displays the unified solar term and real daily temperature range")
@@ -244,18 +269,6 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(book.weather_icons[29].weather == 5 and book.vista_weather_icon.weather == 5 and game.camp_dock.get_node("Almanac/Summary/WeatherIcon").weather == 5, "same-day thunderstorm updates the dock, live vista readout and today's tile")
 	var natural_yesterday: Dictionary = game.camp_dock.calendar.conditions(game.camp_dock.conditions.day - 1, false)
 	check.call(book.weather_icons[28].weather == natural_yesterday.weather, "other dates use the natural daily forecast")
-	# Verify seasonal chronicle summary on Year 1 Spring (which has logged offline resources), then select Day 2
-	var season_click := InputEventMouseButton.new()
-	season_click.button_index = MOUSE_BUTTON_LEFT
-	season_click.pressed = true
-	book._on_season_tab_input(season_click, 0)
-	check.call(book.season_summary_label.visible and book.season_summary_label.text.contains("金 +") and book.season_best_day_num >= 1, "browsing a season with recorded production shows its concise chronicle total in the nav bar")
-	book._on_season_summary_input(season_click)
-	check.call(book.selected_day_num == book.season_best_day_num, "clicking the seasonal chronicle summary jumps directly to the season's highest-yield day")
-	book.show_today()
-	book.select_day(2, true)
-	check.call(book.sheet_num_label.text == "2" and book.sheet_resource_grid.visible and book.sheet_resource_grid.get_child_count() >= 2, "clicking a past day shows its day sheet and logged daily resources")
-	check.call(book.page_flip.active and book.page_flip.mode == "day_flip", "clicking another day triggers the day-leaf page-flip animation")
 	var rain = book.rain
 	check.call(rain.size == game.refs.management_surface.size and rain.mouse_filter == Control.MOUSE_FILTER_IGNORE and rain.visible, "rain covers book spread without intercepting clicks")
 	check.call(rain.cards.has(book.dates[29]) and rain.cards.has(book.season_tabs[3]) and rain.cards.has(book.get_node("Body/Cards/Details/VistaFrame")), "rain lands on actual date, tab and vista frame controls")
@@ -292,9 +305,13 @@ func run(tree: SceneTree, check: Callable) -> void:
 		if bool(meta.get("is_key_moon", false)):
 			key_moon_cells += 1
 	check.call(key_moon_cells == 4, "right almanac grid marks lunar phase glyphs discreetly on exactly the 4 key syzygy/quarter days")
+	model.state.game_seconds = 14.0 * Cal.CYCLE
+	game.render(model.snapshot())
 	game.camp_dock.set_calendar_date({"year": 1, "season": 0, "day": 15})
 	await tree.process_frame
 	check.call(is_equal_approx(float(game.refs.camp_backdrop.moon_phase), 0.5) and is_equal_approx(float(game.pages.roster.hall_stage.moon_phase), 0.5) and is_equal_approx(float(book.vista_window.moon_phase), 0.5) and book.sheet_moon_label.text == "满月" and book.sheet_moon_icon.texture != null, "Full Moon on day 15 synchronizes identically across 本阵 courtyard backdrop, 居所 skylight, 历书 vista, and DaySheet")
+	model.state.game_seconds = 7.0 * Cal.CYCLE
+	game.render(model.snapshot())
 	game.camp_dock.set_calendar_date({"year": 1, "season": 0, "day": 8})
 	await tree.process_frame
 	check.call(is_equal_approx(float(game.refs.camp_backdrop.moon_phase), 0.25) and is_equal_approx(float(game.pages.roster.hall_stage.moon_phase), 0.25) and is_equal_approx(float(book.vista_window.moon_phase), 0.25) and book.sheet_moon_label.text == "上弦月", "changing date to day 8 updates moon shape across 本阵, 居所, and 历书 vista to First Quarter")

@@ -278,7 +278,7 @@ func _test_camp_hub_ui(tree: SceneTree, check: Callable) -> void:
 	camp.set_motion_enabled(false)
 	check.call(camp.art._ritual_particles.is_empty(), "CampHub UI: reduced motion clears courtyard ritual particles cleanly")
 
-	# Regression: CampCourtyardHeroes handle_motion / handle_click / handle_escape & courtyard dynamic tooltips + env forwarding
+	# Regression: CampCourtyardHeroes handle_motion / handle_click / handle_escape & courtyard navigation + env forwarding
 	check.call(camp.courtyard_heroes.has_method("handle_motion") and camp.courtyard_heroes.has_method("handle_click") and camp.courtyard_heroes.has_method("handle_escape"),
 		"CampHub UI: CampCourtyardHeroes exposes handle_motion / handle_click / handle_escape cleanly")
 	check.call(not camp.courtyard_heroes.handle_motion(Vector2(4, 4)) and not camp.courtyard_heroes.handle_click(Vector2(4, 4)) and not camp.courtyard_heroes.handle_escape(),
@@ -286,8 +286,8 @@ func _test_camp_hub_ui(tree: SceneTree, check: Callable) -> void:
 	camp.set_npc_env_context(Vector3(0.1, 0.2, 0.8), {"weather_mode": "rain", "phase": "evening", "occasion": "lantern_night"}, 2)
 	check.call(String(camp.shop_panel._env.get("weather_mode", "")) == "rain" and String(camp.shop_panel._env.get("occasion", "")) == "lantern_night",
 		"CampHub UI: set_npc_env_context forwards live weather/occasion context to embedded ShopPage")
-	check.call(camp._hotspot_buttons["neighbors"].tooltip_text.contains("茶兴") and camp._hotspot_buttons["shop"].tooltip_text.contains("万屋"),
-		"CampHub UI: courtyard hotspots refresh dynamic tooltips for Tea Veranda & Yorozuya")
+	check.call(camp._hotspot_buttons.values().all(func(button: Button) -> bool: return button.tooltip_text.is_empty()) and camp.art.tooltip_text.is_empty(),
+		"CampHub UI: courtyard buildings use their plaques without tooltip overlays")
 
 	# Regression: CampContract sounds & CampNpcContract venues parity
 	var UiAudioScript = preload("res://scripts/views/shared/ui_audio.gd")

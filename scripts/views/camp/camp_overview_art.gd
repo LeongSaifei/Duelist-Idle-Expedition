@@ -430,7 +430,6 @@ func set_level(value: int) -> void:
 		upgrade_flash = 0.0
 		build_anim = 0.0
 	_update_light()
-	tooltip_text = "%s · Lv.%d\n点击进入主殿" % [stage_name(), level]
 	_request_redraw()
 
 

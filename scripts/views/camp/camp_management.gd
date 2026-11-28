@@ -326,7 +326,6 @@ func _ready() -> void:
 		neighbors_tab.toggle_mode = true
 		neighbors_tab.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		neighbors_tab.set_meta("ui_custom_audio", true)
-		neighbors_tab.tooltip_text = "拜访邻里与灵伴"
 		neighbors_tab.pressed.connect(func():
 			sound_requested.emit("wood")
 			toggle_drawer("neighbors"))
@@ -753,7 +752,7 @@ func _sync_preview_pills() -> void:
 	preview_current_btn.visible = false
 	preview_next_btn.visible = has_next
 	preview_next_btn.text = "当前" if is_bp else "蓝图"
-	preview_next_btn.tooltip_text = "切回当前外观" if is_bp else "预览下阶蓝图"
+	preview_next_btn.tooltip_text = "切回当前外观（Tab）" if is_bp else "预览下阶蓝图（Tab）"
 	_style_wood_plaque_button(preview_next_btn, is_bp)
 
 
@@ -1695,7 +1694,6 @@ func present(snapshot: Dictionary) -> void:
 
 	_sync_dock_buttons()
 	_sync_preview_pills()
-	_update_courtyard_tooltips(snapshot)
 	_last_snapshot = {"camp": {"level": level}, "run_seed": snapshot.get("run_seed", 0)}
 	for key in ["level_cap", "party_limit", "roster_limit", "job_limit"]:
 		_last_snapshot[key] = snapshot.get(key, 0)
@@ -1761,10 +1759,6 @@ func _next(level: int) -> String:
 
 func present_materials(snapshot: Dictionary) -> void:
 	CampManagementPresenter.present_materials(self, snapshot)
-
-
-func _update_courtyard_tooltips(snapshot: Dictionary) -> void:
-	CampManagementPresenter._update_courtyard_tooltips(self, snapshot)
 
 
 func _sync_storehouse_bay_hover(focused: String) -> void:

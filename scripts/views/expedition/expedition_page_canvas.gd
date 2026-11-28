@@ -3,7 +3,6 @@ extends RefCounted
 
 
 const Specs = preload("res://scripts/views/expedition/expedition_page_specs.gd")
-const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const UI=preload("res://scripts/views/shared/ui_theme.gd")
 const UIIcons = preload("res://scripts/views/shared/ui_icons.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
@@ -110,7 +109,6 @@ static func _skin(host: Control) -> void:
 	host.team_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	host.team_button.add_theme_font_size_override("font_size", 13)
 	host.team_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	host.team_button.tooltip_text = CopyCatalog.EXPEDITION["formation_toggle_tip"]
 	UI.style_chest_clasp_button(host.team_button, 12.0, 9.0)
 	host.party_count.tooltip_text = "当前出战人数 / 出战上限"
 	# Hide redundant "3 / 5" counter — the 5 visible deployment slots communicate count directly!
@@ -280,7 +278,6 @@ static func _build_chapter_plaque(host: Control) -> void:
 	host.chapter_button.name = "ChapterTrigger"
 	host.chapter_button.text = ""
 	host.chapter_button.focus_mode = Control.FOCUS_ALL
-	host.chapter_button.tooltip_text = "十章舆图（C）"
 	_style_cedar_action(host, host.chapter_button)
 	host.chapter_button.pressed.connect(host._toggle_chapter_popup)
 	host.chapter_bar.add_child(host.chapter_button)

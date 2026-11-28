@@ -317,7 +317,6 @@ func _render() -> void:
 	var in_activity := not activity.is_empty()
 	var status := activity if in_activity else camp
 	heading.text = str(status.get("title", "营地休整"))
-	heading.tooltip_text = heading.text
 	var description := str(status.get("detail", ""))
 	if detail.source_text != description:
 		detail.set_value(description)

@@ -332,11 +332,11 @@ func run() -> void:
  page.show_notice("节庆祈福");await process_frame
  page.open_drawer("");await process_frame
  check(not page.result_toast.visible and not page.result_label.visible,"returning to Courtyard clears the shared hall notice")
- # 11) Seamless cross-room links & living courtyard micro-craft: cost-chip -> focused storehouse bay, Mithril full azure dot + ice-blue rate, Courtyard live tooltips, stone lantern & tsukubai hitboxes, Tea House hover whisper + dossier mouse-wheel flip
+ # 11) Seamless cross-room links & living courtyard micro-craft: cost-chip -> focused storehouse bay, Mithril full azure dot + ice-blue rate, Courtyard building navigation, stone lantern & tsukubai hitboxes, Tea House hover whisper + dossier mouse-wheel flip
  model.state.camp=3;model.state.unlocked=0;model.state.gold=500;model.state.metals=3
  game.render(model.snapshot());page.open_drawer("");await settle()
  check(page._courtyard_mithril_dot.visible and page._switcher_mithril_dot.visible,"capped Mithril surfaces subtle star-blue dot on Courtyard Storehouse plaque and room switcher")
- check(page._hotspot_buttons["store"].tooltip_text.contains("秘银已满") and page._hotspot_buttons["visitors"].tooltip_text.contains("招贤馆"),"Courtyard building plaques expose live single-line status whispers on hover")
+ check(page._hotspot_buttons.values().all(func(hotspot: Button) -> bool: return hotspot.tooltip_text.is_empty()),"Courtyard building plaques provide the names without a second label on hover")
  check(page.art.stone_lantern_rects().size()==2 and page.art.hit_courtyard_prop(page.art.tsukubai_rect().get_center())=="tsukubai","Courtyard stone lanterns and mossy tsukubai basin expose silent interactive hitboxes")
  page.open_drawer("expansion");await settle()
  var iron_chip: Control=page.expansion.get_node("Costs/iron")

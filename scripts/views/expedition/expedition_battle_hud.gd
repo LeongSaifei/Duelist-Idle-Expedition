@@ -11,6 +11,11 @@ const BAMBOO_TEX = Specs.BAMBOO_TEX
 const HUD_INK = Specs.HUD_INK
 const TRACK_INK = Specs.TRACK_INK
 const WAVE_CN = Specs.WAVE_CN
+const BATTLE_CONTROL_SIZE := Vector2(60, 42)
+const BATTLE_CONTROL_ICON_SIZE := 20
+const MapChrome = preload("res://scripts/views/expedition/expedition_map_chrome.gd")
+const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
+const Glossary = preload("res://scripts/contracts/glossary.gd")
 const FieldStandard = preload("res://scripts/views/expedition/expedition_hud_widgets.gd").FieldStandard
 const TugOfWarBar = preload("res://scripts/views/expedition/expedition_hud_widgets.gd").TugOfWarBar
 const AllyToken = preload("res://scripts/views/expedition/expedition_hud_widgets.gd").AllyToken
@@ -44,13 +49,14 @@ static func _build_hud(host: Control) -> void:
 		host.hud.draw_rect(Rect2(2.0, 0.0, hs.x - 4.0, 1.0), Color(1.0, 0.99, 0.95, 0.82))
 		host.hud.draw_rect(Rect2(2.0, hs.y - 1.5, hs.x - 4.0, 1.5), Color(0.36, 0.27, 0.16, 0.18)))
 	host.hud.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	host.hud.offset_left = -164
-	host.hud.offset_right = 164
-	host.hud.offset_top = 10
-	host.hud.offset_bottom = 48
+	host.hud.offset_left = -Specs.STATUS_WIDTH * 0.5
+	host.hud.offset_right = Specs.STATUS_WIDTH * 0.5
+	host.hud.offset_top = Specs.TOP_STRIP_INSET
+	host.hud.offset_bottom = Specs.TOP_STRIP_BOTTOM
 	host.add_child(host.hud)
 	var col  := VBoxContainer.new()
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_theme_constant_override("separation", 3)
 	host.hud.add_child(col)
 
@@ -120,81 +126,59 @@ static func _build_hud(host: Control) -> void:
 	host.battle_notice.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	host.battle_notice.offset_left = 240
 	host.battle_notice.offset_right = -240
-	host.battle_notice.offset_top = 52
-	host.battle_notice.offset_bottom = 78
+	host.battle_notice.offset_top = Specs.TOP_STRIP_BOTTOM + 4
+	host.battle_notice.offset_bottom = host.battle_notice.offset_top + 26
+
+	var tray_center := CenterContainer.new()
+	tray_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tray_center.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	tray_center.offset_top = Specs.COMMAND_TRAY_TOP
+	tray_center.offset_bottom = Specs.COMMAND_TRAY_TOP + Specs.COMMAND_TRAY_HEIGHT
+	host.add_child(tray_center)
 
 	host.controls_bar = PanelContainer.new()
 	host.controls_bar.z_index = 2
 	host.controls_bar.mouse_filter = Control.MOUSE_FILTER_STOP
-	_style_walnut_slab(host, host.controls_bar, 10.0, 3.0, 6.0, 3.5, true, 0.90)
-	host.controls_bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	host.controls_bar.offset_left = -176
-	host.controls_bar.offset_right = -14
-	host.controls_bar.offset_top = 10
-	host.controls_bar.offset_bottom = 43
+	host.controls_bar.custom_minimum_size.x = Specs.COMMAND_TRAY_WIDTH
+	_style_walnut_slab(host, host.controls_bar, 10.0, 2.0, 5.0, 3.5, true, 0.90)
 	host.controls_bar.modulate.a = 0.92
 	host.controls_bar.mouse_entered.connect(func(): host._controls_hovered = true; _sync_controls_alpha(host))
 	host.controls_bar.mouse_exited.connect(func(): host._controls_hovered = false; _sync_controls_alpha(host))
-	host.add_child(host.controls_bar)
+	tray_center.add_child(host.controls_bar)
 
-	var btn_row  := HBoxContainer.new()
+	var btn_row := HBoxContainer.new()
 	btn_row.add_theme_constant_override("separation", 4)
-	btn_row.alignment = BoxContainer.ALIGNMENT_END
+	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	host.controls_bar.add_child(btn_row)
+	host.map_button = _battle_control("舆图", "map", CopyCatalog.EXPEDITION["background_battle_tip"])
+	host.map_button.pressed.connect(func(): host.battle_view_requested.emit(-1))
+	btn_row.add_child(host.map_button)
 
-	host.reset_cam_button = Button.new()
-	host.reset_cam_button.text = "复位"
-	host.reset_cam_button.tooltip_text = "重置视角（F）"
-	_style_hud_action(host, host.reset_cam_button)
-	host.reset_cam_button.visible = false
+	for index in range(2):
+		var team_button := _battle_control("", "", "")
+		team_button.icon = MapChrome.team_banner_texture(index, true)
+		team_button.pressed.connect(func(): host.battle_view_requested.emit(index))
+		host.command_team_buttons.append(team_button)
+		btn_row.add_child(team_button)
+
+	host.reset_cam_button = _battle_control("复位", "reset", "重置视角（F）")
+	host.reset_cam_button.disabled = true
 	host.reset_cam_button.pressed.connect(func(): host.battle_view.reset_camera())
 	btn_row.add_child(host.reset_cam_button)
 
-	host.reset_cam_sep = ColorRect.new()
-	host.reset_cam_sep.color = Color("cfa969", 0.35)
-	host.reset_cam_sep.custom_minimum_size = Vector2(2, 2)
-	host.reset_cam_sep.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	host.reset_cam_sep.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	host.reset_cam_sep.visible = false
-	btn_row.add_child(host.reset_cam_sep)
-
-	host.speed_button = Button.new()
-	host.speed_button.text = "1×"
-	host.speed_button.tooltip_text = "倍速 1× / 2×（X）"
-	_style_hud_action(host, host.speed_button)
+	host.speed_button = _battle_control("1×", "fast_forward", "倍速 1× / 2×（X）")
 	host.speed_button.pressed.connect(func(): host.speed_requested.emit(1.0 if host._current_speed >= 1.5 else 2.0))
 	btn_row.add_child(host.speed_button)
 
-	var sep1  := ColorRect.new()
-	sep1.color = Color("cfa969", 0.35)
-	sep1.custom_minimum_size = Vector2(2, 2)
-	sep1.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	sep1.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	btn_row.add_child(sep1)
-
-	host.pause_button = Button.new()
-	host.pause_button.text = "暂停"
-	host.pause_button.tooltip_text = "暂停 / 继续（Space）"
-	_style_hud_action(host, host.pause_button)
+	host.pause_button = _battle_control("暂停", "pause", "暂停 / 继续（Space）")
 	host.pause_button.pressed.connect(func(): host.pause_toggled.emit())
 	btn_row.add_child(host.pause_button)
 
-	var sep2  := ColorRect.new()
-	sep2.color = Color("cfa969", 0.35)
-	sep2.custom_minimum_size = Vector2(2, 2)
-	sep2.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	sep2.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	btn_row.add_child(sep2)
-
-	host.abort_button = Button.new()
-	host.abort_button.text = "撤退"
-	host.abort_button.tooltip_text = "中止本次远征（轻点两次确认防误触）"
-	UI.button_icon(host.abort_button, "retreat", 16)
-	_style_hud_action(host, host.abort_button)
+	host.abort_button = _battle_control("撤退", "retreat", "中止本次远征（轻点两次确认防误触）")
 	host.abort_button.pressed.connect(host._on_abort_pressed)
 	btn_row.add_child(host.abort_button)
 
-	for btn: Button in [host.reset_cam_button, host.speed_button, host.pause_button, host.abort_button]:
+	for btn: Button in btn_row.get_children():
 		btn.mouse_entered.connect(func(): host._controls_hovered = true; _sync_controls_alpha(host))
 		btn.mouse_exited.connect(func(): host._controls_hovered = false; _sync_controls_alpha(host))
 		btn.focus_entered.connect(func(): host._controls_focused = true; _sync_controls_alpha(host))
@@ -242,8 +226,8 @@ static func _build_hud(host: Control) -> void:
 	host.wave_banner.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	host.wave_banner.offset_left = 180
 	host.wave_banner.offset_right = -180
-	host.wave_banner.offset_top = 64
-	host.wave_banner.offset_bottom = 104
+	host.wave_banner.offset_top = Specs.TOP_STRIP_BOTTOM + 12
+	host.wave_banner.offset_bottom = host.wave_banner.offset_top + 40
 	host.add_child(host.wave_banner)
 
 	host.wave_pause_banner = PanelContainer.new()
@@ -253,8 +237,8 @@ static func _build_hud(host: Control) -> void:
 	host.wave_pause_banner.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	host.wave_pause_banner.offset_left = -74
 	host.wave_pause_banner.offset_right = 74
-	host.wave_pause_banner.offset_top = 54
-	host.wave_pause_banner.offset_bottom = 80
+	host.wave_pause_banner.offset_top = Specs.TOP_STRIP_BOTTOM + 6
+	host.wave_pause_banner.offset_bottom = host.wave_pause_banner.offset_top + 26
 	host.wave_pause_banner.visible = false
 	host.add_child(host.wave_pause_banner)
 	host.wave_pause_label = host._paper_label("整备迎敌", 11, Color("3c6b4a"))
@@ -291,7 +275,6 @@ static func _build_hud(host: Control) -> void:
 	pause_row.add_child(pause_div2)
 	host.pause_redeploy_button = Button.new()
 	host.pause_redeploy_button.text = "调阵"
-	host.pause_redeploy_button.tooltip_text = "返回本关战前布阵"
 	_style_hud_action(host, host.pause_redeploy_button)
 	host.pause_redeploy_button.pressed.connect(func(): host.redeploy_requested.emit())
 	pause_row.add_child(host.pause_redeploy_button)
@@ -428,14 +411,9 @@ static func _build_hud(host: Control) -> void:
 	host.abort_button.visible = false
 
 
-static func _sync_camera_reset_visibility(host: Control) -> void:
-	if host.reset_cam_button == null or host.reset_cam_sep == null or host.battle_view == null:
-		return
-	var moved: bool = host.battle_view.has_method("is_camera_offset") and host.battle_view.is_camera_offset()
-	host.reset_cam_button.visible = moved
-	host.reset_cam_sep.visible = moved
-	if host.controls_bar != null:
-		host.controls_bar.offset_left = -232 if moved else -176
+static func _sync_camera_reset_state(host: Control) -> void:
+	if host.reset_cam_button != null:
+		host.reset_cam_button.disabled = not host.battle_view.is_camera_offset()
 
 
 static func _clear_ally_strip(host: Control) -> void:
@@ -583,7 +561,7 @@ static func _sync_controls_alpha(host: Control) -> void:
 	if host._controls_tween != null:
 		host._controls_tween.kill()
 		host._controls_tween = null
-	if not host._motion_enabled or not host.is_inside_tree():
+	if not host._motion_enabled or not host.controls_bar.is_visible_in_tree():
 		host.controls_bar.modulate.a = target
 		return
 	host._controls_tween = TweenSlots.restart_tween(host, &"controls_tween")
@@ -707,12 +685,11 @@ static func _update_hud(host: Control, snapshot: Dictionary) -> void:
 		var deploy_half  := 112.0 if (host.team_label != null and host.team_label.visible) else 86.0
 		host.hud.offset_left = -deploy_half
 		host.hud.offset_right = deploy_half
-		host.hud.offset_bottom = 42
 		host.hud.show()
 		host.battle_view.set_camera_enabled(true)
 		_sync_ally_strip(host, [], false)
-		if host.controls_bar != null:
-			host.controls_bar.visible = false
+		host.command_menu_available = false
+		host._set_command_menu_visible(false)
 		host.abort_button.visible = false
 		if host.pause_banner != null:
 			host.pause_banner.visible = false
@@ -736,9 +713,8 @@ static func _update_hud(host: Control, snapshot: Dictionary) -> void:
 		host.deploy_dock.visible = false
 	if host.deploy_feedback_pill != null:
 		host.deploy_feedback_pill.visible = false
-	host.hud.offset_left = -164
-	host.hud.offset_right = 164
-	host.hud.offset_bottom = 48
+	host.hud.offset_left = -Specs.STATUS_WIDTH * 0.5
+	host.hud.offset_right = Specs.STATUS_WIDTH * 0.5
 	host.battle_detail.visible = true
 	host.tug_of_war_bar.visible = true
 
@@ -810,7 +786,7 @@ static func _update_hud(host: Control, snapshot: Dictionary) -> void:
 	_update_roster(host, snapshot)
 	host.battle_view.set_camera_enabled(live)
 	_sync_ally_strip(host, snapshot.get("units", []), live)
-	_sync_camera_reset_visibility(host)
+	_sync_camera_reset_state(host)
 	if host.speed_button != null and host.pause_button != null:
 		host._current_speed = float(snapshot.get("playback_speed", host._current_speed))
 		host._is_paused = bool(snapshot.get("paused", false))
@@ -823,10 +799,11 @@ static func _update_hud(host: Control, snapshot: Dictionary) -> void:
 		if host.pause_scrim != null:
 			host.pause_scrim.visible = live and host._is_paused
 		_sync_controls_alpha(host)
-	# 暂停态由底中「继续 · 调阵」统一接管，收隐右上控条消除重复的第二个「继续」按钮
-	if host.controls_bar != null:
-		host.controls_bar.visible = live and not host._is_paused
-	host.abort_button.visible = live and not host._is_paused
+	# 暂停态由底中「继续 · 调阵」统一接管，收隐战斗控条消除重复的第二个「继续」按钮
+	host.command_menu_available = live and not host._is_paused and not bool(snapshot.get("finished", false))
+	host.abort_button.visible = host.command_menu_available
+	if not host.command_menu_available:
+		host._set_command_menu_visible(false)
 
 	if host.wave_pause_banner != null:
 		var pausing_wave  := live and bool(snapshot.get("wave_pause", false))
@@ -939,6 +916,67 @@ static func _style_walnut_slab(host: Control, panel: PanelContainer, pad_x := 10
 		panel.draw_texture_rect(WASHI_TEX, body.grow(-2.0), true, Color(0.96, 0.92, 0.80, 0.40))
 		panel.draw_rect(Rect2(step, 0.0, body.size.x - step * 2.0, 1.5), Color(1.0, 0.99, 0.94, 0.82))
 		panel.draw_rect(Rect2(step, body.end.y - 2.0, body.size.x - step * 2.0, 2.0), Color(0.36, 0.27, 0.16, 0.20)))
+
+
+static func present_team_navigation(host: Control, current_team: int, snapshots: Dictionary) -> void:
+	for index in range(host.command_team_buttons.size()):
+		var button: Button = host.command_team_buttons[index]
+		var current := index == current_team
+		var snapshot: Dictionary = snapshots.get(index, {})
+		var idle := snapshot.is_empty() and not current
+		var copy := CopyCatalog.EXPEDITION
+		if current:
+			button.text = copy["team_current"]
+		elif idle:
+			button.text = copy["team_idle"]
+		else:
+			button.text = String(snapshot.get("stage_name", copy["team_active"]))
+		button.accessibility_name = "%s，%s" % [Glossary.team_name(index), button.text]
+		button.disabled = current or idle
+		button.add_theme_color_override("font_disabled_color", UI.SEAL if current else UI.MUTED)
+		button.add_theme_color_override("icon_disabled_color", Color.WHITE if current else Color(1, 1, 1, 0.48))
+
+
+static func _battle_control(title: String, icon: String, tip: String) -> Button:
+	var button := Button.new()
+	button.text = title
+	button.clip_text = true
+	button.tooltip_text = tip
+	button.custom_minimum_size = BATTLE_CONTROL_SIZE
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	button.add_theme_font_override("font", UI.Typography.ACTION)
+	button.add_theme_font_size_override("font_size", 12)
+	if icon.is_empty():
+		button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		button.expand_icon = true
+		button.add_theme_constant_override("icon_max_width", BATTLE_CONTROL_ICON_SIZE)
+	else:
+		UI.button_icon(button, icon, BATTLE_CONTROL_ICON_SIZE)
+	button.add_theme_constant_override("v_separation", 1)
+	var empty := StyleBoxEmpty.new()
+	empty.content_margin_left = 4
+	empty.content_margin_right = 4
+	empty.content_margin_top = 2
+	empty.content_margin_bottom = 2
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		button.add_theme_stylebox_override(state, empty)
+	button.set_meta("ui_custom_feedback", true)
+	button.add_theme_stylebox_override("focus", UI.focus_ring())
+	button.add_theme_color_override("font_disabled_color", UI.MUTED)
+	button.add_theme_color_override("icon_disabled_color", Color(1, 1, 1, 0.48))
+	_set_battle_control_ink(button)
+	return button
+
+
+static func _set_battle_control_ink(button: Button, armed := false) -> void:
+	button.add_theme_color_override("font_color", UI.SEAL if armed else UI.INK)
+	button.add_theme_color_override("font_hover_color", UI.SEAL)
+	button.add_theme_color_override("font_hover_pressed_color", UI.SEAL)
+	button.add_theme_color_override("font_pressed_color", UI.SEAL)
+	button.add_theme_color_override("font_focus_color", UI.SEAL if armed else UI.INK)
 
 
 static func _style_hud_action(host: Control, button: Button) -> void:

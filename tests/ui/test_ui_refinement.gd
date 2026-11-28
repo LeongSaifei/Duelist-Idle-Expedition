@@ -95,8 +95,7 @@ func run() -> void:
  for index in [0,1]:
   var id: String=Expedition.stage_id_at(index);provider.request_stage(id);await settle()
   check(viewport.encloses(game.expedition.start_button.get_global_rect()) and game.expedition.stage_name.text.contains(str(game.expedition._selected_details.get("label",""))),"departure stays visible and follows the selected stage")
-  var current_preparation: Dictionary=provider.preparation()
-  check(game.expedition.stage_name.tooltip_text==str(current_preparation.stage)+"\n"+str(current_preparation.team),"departure tooltip follows the current stage and party without requiring a resize")
+  check(game.expedition.stage_name.tooltip_text==str(game.expedition._selected_details.get("terrain_name","")),"stage hover shows the terrain without repeating the visible stage or team")
   var map=game.expedition.map_view
   var fits:=true
   for marker in map.markers:

@@ -766,19 +766,19 @@ static func _style_wood_plaque_button(host: Control, btn: Button, active := fals
 
 static func _build_courtyard_hotspots(host: Control) -> void:
 	for entry in [
-		["expansion", "主殿", "主殿 · 扩建"],
-		["store", "库房", "库房 · 库存"],
-		["visitors", "招贤馆", "招贤馆 · 招募"],
-		["neighbors", "茶亭", "茶亭 · 邻里"],
-		["shop", "万屋", "万屋 · 交易"],
+		["expansion", "主殿"],
+		["store", "库房"],
+		["visitors", "招贤馆"],
+		["neighbors", "茶亭"],
+		["shop", "万屋"],
 	]:
 		var key: String = entry[0]
 		var btn := Button.new()
 		btn.name = "Hotspot_" + key
+		btn.accessibility_name = String(entry[1])
 		btn.flat = true
 		btn.focus_mode = Control.FOCUS_NONE
 		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		btn.tooltip_text = entry[2]
 		btn.set_meta("ui_custom_feedback", true)
 		btn.set_meta("ui_custom_audio", true)
 		for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:

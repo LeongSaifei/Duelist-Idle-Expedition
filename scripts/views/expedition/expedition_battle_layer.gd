@@ -12,6 +12,7 @@ const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 signal abort_requested
 signal pause_toggled
 signal speed_requested(speed: float)
+signal battle_view_requested(index: int)
 signal settle_action(action: String)
 signal sound_requested(kind: String, volume_db: float)
 ## 结算面板点击新收录魔物直达异闻图鉴。
@@ -29,6 +30,7 @@ signal deployment_cancel_requested
 signal redeploy_requested
 
 const ReportPresenter = preload("res://scripts/views/expedition/expedition_report_presenter.gd")
+const HudSpecs = preload("res://scripts/views/expedition/expedition_hud_specs.gd")
 const Hud = preload("res://scripts/views/expedition/expedition_battle_hud.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const DeployBenchCard = preload("res://scripts/views/expedition/expedition_deploy_bench_card.gd")
@@ -64,8 +66,10 @@ var _wave_track: StyleBoxFlat
 var _wave_fill: StyleBoxFlat
 var _wave_tween: Tween
 var controls_bar: PanelContainer
+var command_menu_available := false
+var map_button: Button
+var command_team_buttons: Array[Button] = []
 var reset_cam_button: Button
-var reset_cam_sep: ColorRect
 var speed_button: Button
 var pause_button: Button
 var abort_button: Button
@@ -176,10 +180,14 @@ func _ready() -> void:
 	battle_view.pinned_unit_changed.connect(func(_id: String): _refresh_inspect_card())
 	_build_hud()
 	battle_view.wave_arrived.connect(_on_wave_arrived)
-	battle_view.camera_changed.connect(func(_z): _sync_camera_reset_visibility())
+	battle_view.camera_changed.connect(func(_z): _sync_camera_reset_state())
 	_build_settlement()
 	visibility_changed.connect(_check_ending_visibility)
 	get_window().visibility_changed.connect(_check_ending_visibility)
+	get_window().mouse_exited.connect(_set_command_menu_visible.bind(false))
+	visibility_changed.connect(func():
+		if not is_visible_in_tree():
+			_set_command_menu_visible(false))
 	set_process(false)
 
 
@@ -192,7 +200,7 @@ func _on_follow_unit_changed(unit_id: String) -> void:
 		var tok: AllyToken = _ally_tokens[uid]
 		if is_instance_valid(tok):
 			tok.set_following(String(uid) == unit_id)
-	_sync_camera_reset_visibility()
+	_sync_camera_reset_state()
 
 
 func show_deployment_feedback(reason: String) -> void:
@@ -226,7 +234,7 @@ func _disarm_retreat() -> void:
 	if abort_button != null:
 		abort_button.text = "撤退"
 		abort_button.tooltip_text = "中止本次远征（轻点两次确认防误触）"
-		_style_hud_action(abort_button)
+		Hud._set_battle_control_ink(abort_button)
 		_sync_controls_alpha()
 
 
@@ -245,20 +253,8 @@ func _on_abort_pressed() -> void:
 		set_process(true)
 		if abort_button != null:
 			abort_button.text = "确认撤退"
-			abort_button.tooltip_text = "再次点击以确认中止本次远征"
-			var armed_box := UI.flat_box({
-				"bg_color": Color("9e3426", 0.86),
-				"corner_radius_top_left": 2, "corner_radius_top_right": 2,
-				"corner_radius_bottom_left": 2, "corner_radius_bottom_right": 2,
-				"content_margin_left": 7,
-				"content_margin_right": 7,
-				"content_margin_top": 2,
-				"content_margin_bottom": 2,
-			})
-			abort_button.add_theme_stylebox_override("normal", armed_box)
-			abort_button.add_theme_stylebox_override("hover", armed_box)
-			abort_button.add_theme_stylebox_override("focus", armed_box)
-			abort_button.add_theme_color_override("font_color", Color("fff1d8"))
+			abort_button.tooltip_text = ""
+			Hud._set_battle_control_ink(abort_button, true)
 			_sync_controls_alpha()
 		return
 	_disarm_retreat()
@@ -281,6 +277,14 @@ func handle_keyboard_back() -> bool:
 func _input(event: InputEvent) -> void:
 	if not visible or not is_visible_in_tree():
 		return
+	if event is InputEventMouseMotion and command_menu_available:
+		var local_event := make_input_local(event) as InputEventMouseMotion
+		var width := HudSpecs.COMMAND_TRAY_WIDTH
+		var bottom := HudSpecs.COMMAND_TRAY_TOP
+		if controls_bar.visible:
+			bottom += HudSpecs.COMMAND_TRAY_HEIGHT
+		var hover_region := Rect2((size.x - width) * 0.5, 0.0, width, bottom)
+		_set_command_menu_visible(hover_region.has_point(local_event.position))
 	# Tap-to-skip settlement unroll animation cleanly!
 	if _settling and _ending_tween != null:
 		if (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) or (
@@ -342,8 +346,8 @@ func set_snapshot(snapshot: Dictionary) -> void:
 		_reset_wave_highlight()
 		_hide_wave_banner()
 		hud.visible = false
-		if controls_bar != null:
-			controls_bar.visible = false
+		command_menu_available = false
+		_set_command_menu_visible(false)
 		if deploy_dock != null:
 			deploy_dock.visible = false
 		if deploy_feedback_pill != null:
@@ -384,16 +388,12 @@ func clear() -> void:
 	set_snapshot({})
 
 
-func _style_hud_action(button: Button) -> void:
-	Hud._style_hud_action(self, button)
-
-
 func _build_hud() -> void:
 	Hud._build_hud(self)
 
 
-func _sync_camera_reset_visibility() -> void:
-	Hud._sync_camera_reset_visibility(self)
+func _sync_camera_reset_state() -> void:
+	Hud._sync_camera_reset_state(self)
 
 
 func _clear_ally_strip() -> void:
@@ -406,6 +406,29 @@ func _hide_inspect_card(immediate := false) -> void:
 
 func _refresh_inspect_card() -> void:
 	Hud._refresh_inspect_card(self)
+
+
+func present_team_navigation(current_team: int, snapshots: Dictionary) -> void:
+	Hud.present_team_navigation(self, current_team, snapshots)
+
+
+func _set_command_menu_visible(show_menu: bool) -> void:
+	if controls_bar == null or controls_bar.visible == show_menu:
+		return
+	controls_bar.visible = show_menu
+	if not show_menu:
+		_controls_hovered = false
+		_controls_focused = false
+		if _retreat_armed:
+			_disarm_retreat()
+	_sync_controls_alpha()
+	var bottom := HudSpecs.COMMAND_TRAY_TOP + HudSpecs.COMMAND_TRAY_HEIGHT if show_menu else HudSpecs.TOP_STRIP_BOTTOM
+	battle_notice.offset_top = bottom + 4
+	battle_notice.offset_bottom = battle_notice.offset_top + 26
+	wave_pause_banner.offset_top = bottom + 6
+	wave_pause_banner.offset_bottom = wave_pause_banner.offset_top + 26
+	wave_banner.offset_top = bottom + 12
+	wave_banner.offset_bottom = wave_banner.offset_top + 40
 
 
 func _sync_controls_alpha() -> void:

@@ -79,6 +79,8 @@ func run() -> void:
 	var state: Dictionary={"map":Examples.expedition_map("pass").map,"units":[{"id":"r","visual":"Humans/Knight/Bulwark","team":"red","position":Vector2(3,3),"hp":80,"max_hp":100}],"wave":0,"waves":3,"elapsed":12.0}
 	var before_state:=state.duplicate(true)
 	layer.set_snapshot(state);await frame()
+	check(not layer.controls_bar.visible, "battle commands are hidden before hovering the stage area")
+	check(layer.reset_cam_button.visible and layer.reset_cam_button.disabled, "reset keeps its slot at the default camera framing")
 	var battle=layer.battle_view
 	battle.set_process(false)
 	var rect: Rect2=battle._board_rect()
@@ -118,12 +120,21 @@ func run() -> void:
 	check(battle._board_rect().intersects(Rect2(Vector2.ZERO,battle.size)),"panning keeps part of the battlefield within reach")
 	var reset:=InputEventKey.new();reset.keycode=KEY_F;reset.pressed=true
 	root.push_input(reset,true)
-	check(battle.view_pan.is_equal_approx(home_pan) and battle.view_zoom==battle.HOME_ZOOM,"F restores the initial combat framing without a reset button")
+	check(battle.view_pan.is_equal_approx(home_pan) and battle.view_zoom==battle.HOME_ZOOM,"F restores the initial combat framing")
 	battle.zoom_at(1.5,battle.size*.5)
 	layer.set_snapshot(state)
 	check(battle.view_zoom>battle.HOME_ZOOM,"incoming combat snapshots preserve the player's camera")
 	check(state==before_state,"camera and HUD never mutate a combat snapshot")
-	check(layer.hud.size.y<90 and layer.abort_button.size.y<=32,"battle HUD uses compact screen-space controls")
+	await frame()
+	motion(layer.hud.get_global_rect().get_center())
+	await frame()
+	var controls: Array[Button] = [layer.map_button, layer.command_team_buttons[0], layer.command_team_buttons[1],
+		layer.reset_cam_button, layer.speed_button, layer.pause_button, layer.abort_button]
+	check(layer.hud.size.y < 90 and not layer.reset_cam_button.disabled and controls.all(func(control: Button) -> bool:
+		return (control.is_visible_in_tree() and control.size == Vector2(60, 42)
+			and control.icon != null and control.icon_alignment == HORIZONTAL_ALIGNMENT_CENTER
+			and control.vertical_icon_alignment == VERTICAL_ALIGNMENT_TOP)
+	), "battle HUD shows seven equal buttons with icons above their captions")
 	var advancing := state.duplicate(true)
 	advancing.stage_name = "第四关"
 	advancing.wave = 1
@@ -174,6 +185,32 @@ func run() -> void:
 		game.management_window.push_input(click, true)
 	check(dragged == [game.management_window], "the campaign flag takes over window dragging during combat")
 	var live_layer: Layer = game.expedition.battle_layer
+	var menu_motion := InputEventMouseMotion.new()
+	menu_motion.position = live_layer.hud.get_global_rect().get_center()
+	game.management_window.push_input(menu_motion, true)
+	await frame()
+	var map_strip := live_layer.map_button.get_global_rect()
+	var stage_strip := live_layer.hud.get_global_rect()
+	var controls_strip := live_layer.controls_bar.get_global_rect()
+	check(controls_strip.encloses(map_strip) and map_strip.position.x < live_layer.reset_cam_button.global_position.x
+		and stage_strip.end.y <= controls_strip.position.y
+		and is_equal_approx(stage_strip.get_center().x, controls_strip.get_center().x),
+		"stage and shared command tray are centered, with the map tab alongside the controls")
+	var retreat_rect := live_layer.abort_button.get_global_rect()
+	live_layer._on_abort_pressed()
+	await frame()
+	check(live_layer.abort_button.text == "确认撤退" and live_layer.abort_button.get_global_rect() == retreat_rect
+		and live_layer.abort_button.size == Vector2(60, 42),
+		"retreat confirmation fits without shifting the other controls after window UI effects bind")
+	live_layer.disarm_retreat_if_armed()
+	check(live_layer.command_team_buttons[0].text == "当前" and live_layer.command_team_buttons[1].text == "未出征"
+		and live_layer.command_team_buttons[1].disabled,
+		"combat team flags identify the current team and disable the idle team")
+	menu_motion = InputEventMouseMotion.new()
+	menu_motion.position = live_layer.get_global_rect().get_center()
+	game.management_window.push_input(menu_motion, true)
+	await frame()
+	check(not live_layer.controls_bar.visible, "the command menu closes outside the header and tray")
 	var duel_state := state.duplicate(true)
 	duel_state.waves = 1
 	duel_state.duel = true

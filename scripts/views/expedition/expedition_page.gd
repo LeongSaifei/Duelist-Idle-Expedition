@@ -6,6 +6,7 @@ const Specs = preload("res://scripts/views/expedition/expedition_page_specs.gd")
 const DepartureLoader = preload("res://scripts/views/expedition/expedition_departure_loader.gd")
 const Bindings=preload("res://scripts/views/shared/scene_bindings.gd")
 const BattleLayer=preload("res://scripts/views/expedition/expedition_battle_layer.gd")
+const HudSpecs = preload("res://scripts/views/expedition/expedition_hud_specs.gd")
 const TeamTabs=preload("res://scripts/views/expedition/expedition_team_tabs.gd")
 const Data=preload("res://scripts/models/game_data.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
@@ -340,6 +341,7 @@ func _preview_locked_stage(entry: Dictionary) -> void:
 func _build_battle_layer() -> void:
 	battle_layer=BattleLayer.new();battle_layer.visible=false;arena_host.add_child(battle_layer)
 	battle_layer.abort_requested.connect(func():abort_requested.emit())
+	battle_layer.battle_view_requested.connect(_on_tab_viewed)
 	battle_layer.pause_toggled.connect(func():battle_pause_toggled.emit())
 	battle_layer.speed_requested.connect(func(speed: float):battle_speed_requested.emit(speed))
 	battle_layer.deployment_move_requested.connect(func(hero_id: String, cell: Vector2i): deployment_move_requested.emit(hero_id, cell))
@@ -375,10 +377,12 @@ func _position_team_tabs() -> void:
 		return
 	var in_battle := viewing_team >= 0 and team_snaps.has(viewing_team)
 	team_tabs.set_battle_style(in_battle)
+	team_tabs.visible = not team_snaps.is_empty() and not (in_battle and battle_layer.command_menu_available)
 	if in_battle:
 		team_tabs.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 		team_tabs.offset_left = 14.0
-		team_tabs.offset_top = 10.0
+		team_tabs.offset_top = HudSpecs.TOP_STRIP_INSET
+		team_tabs.offset_bottom = HudSpecs.TOP_STRIP_BOTTOM
 	else:
 		team_tabs.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 		team_tabs.offset_top = 14.0
@@ -422,7 +426,7 @@ func _on_team_card_pressed(index: int) -> void:
 	FormationPresenter._on_team_card_pressed(self, index)
 
 func _on_tab_viewed(index: int) -> void:
-	# 单队处于战前布阵态时点击左上「← 返回舆图」直接取消布阵并解锁编队，不留僵尸布阵态
+	# 单队处于战前布阵态时点击「← 舆图」直接取消布阵并解锁编队，不留僵尸布阵态
 	if index == -1 and viewing_team >= 0 and team_snaps.size() == 1:
 		var cur_snap: Dictionary = team_snaps.get(viewing_team, {})
 		if String(cur_snap.get("phase", "")) == "deploy":
@@ -475,18 +479,17 @@ func _refresh_tabs() -> void:
 		team_tabs.visible = true
 		_position_team_tabs()
 		return
-	team_tabs.set_tab(-1, "舆图", false, "回到舆图，选择关卡")
+	team_tabs.set_tab(-1, "舆图", false, "")
 	for team_index in team_snaps.keys():
 		var snap: Dictionary = team_snaps[team_index]
 		var settlement: Dictionary = snap.get("settlement", {})
 		var label: String = Glossary.team_name(team_index)
-		var tip := label
+		var tip := ""
 		if String(snap.get("phase", "")) == "deploy":
 			label += " · 布阵"
 			tip = str(snap.get("stage_name", "")) + " · 战前排兵布阵"
 		elif settlement.is_empty():
 			label += " · " + str(snap.get("stage_name","作战中"))
-			tip = str(snap.get("stage_name","")) + " · 作战中"
 		else:
 			var left := int(settlement.get("countdown",0))
 			label += " · 战报" + ("" if left<=0 else " %ds"%left)
@@ -568,14 +571,12 @@ func _show_stage() -> void:
 	_refresh_enemy_strip(entry)
 	if entry.is_empty():
 		stage_seal.text = ""
-		stage_seal.tooltip_text = ""
 		reward_label.set_value("")
 		start_button.text = "启程"
 		_start_button_mode = "start"
 		_refresh_start_button_theme()
 		return
 	wave_count.text = "%d波" % int(entry.get("waves", 1))
-	stage_seal.tooltip_text = stage_seal.text
 	wave_count.tooltip_text = str(entry.get("description", ""))
 	var cleared := bool(entry.get("cleared", false))
 	if not reward.is_empty():
@@ -757,6 +758,7 @@ func _render_view() -> void:
 	battle_running = not snapshot.is_empty()
 	if battle_running: _cancel_departure()
 	battle_layer.set_snapshot(snapshot)
+	battle_layer.present_team_navigation(viewing_team, team_snaps)
 	settlement_state_changed.emit(bool(snapshot.get("finished", false)))
 	if battle_running:
 		close_formation()
@@ -814,9 +816,7 @@ func _render_preparation() -> void:
 	stage_summary.text=str(data.stage);team_summary.text=str(data.team)
 	selection_valid=bool(data.valid)
 	status.text=str(data.reason)
-	status.tooltip_text=str(data.reason)
 	status.visible = _locked_preview.is_empty() and not selection_valid and dashboard.visible and not _selected_details.is_empty()
-	stage_name.tooltip_text = str(data.stage) + "\n" + str(data.team)
 	if not selection_valid and _departing:_cancel_departure()
 	_refresh_buttons()
 
@@ -930,7 +930,7 @@ func _selected_team_locked() -> bool:
 func _refresh_buttons() -> void:
 	var team_locked := _selected_team_locked()
 	team_button.disabled=not provider_available or _departing or team_locked
-	team_button.tooltip_text = CopyCatalog.EXPEDITION["formation_locked_tip"] if team_locked else CopyCatalog.EXPEDITION["formation_toggle_tip"]
+	team_button.tooltip_text = CopyCatalog.EXPEDITION["formation_locked_tip"] if team_locked else ""
 	if roster_pill_button != null:
 		roster_pill_button.disabled = not provider_available or _departing
 	var empty_team_guide := (
@@ -939,7 +939,12 @@ func _refresh_buttons() -> void:
 		and party_entries.is_empty() and not team_locked and dual_roster != null
 	)
 	start_button.disabled = (not empty_team_guide) and (not provider_available or not selection_valid or _departing or not _locked_preview.is_empty())
-	start_button.tooltip_text = ("%s尚未编入成员，点击展开双营点将卷" % Glossary.team_name(selected_team)) if empty_team_guide else (status.text if start_button.disabled else CopyCatalog.EXPEDITION["enter_battle_tip"])
+	if empty_team_guide:
+		start_button.tooltip_text = "%s尚未编入成员，点击展开双营点将卷" % Glossary.team_name(selected_team)
+	elif start_button.disabled:
+		start_button.tooltip_text = "" if status.visible else status.text
+	else:
+		start_button.tooltip_text = CopyCatalog.EXPEDITION["enter_battle_tip"]
 	for card in party_cards:card.disabled=not provider_available or _departing
 
 func _build_loading() -> void:

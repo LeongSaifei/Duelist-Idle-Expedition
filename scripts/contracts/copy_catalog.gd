@@ -144,7 +144,9 @@ const CAMP := {
 }
 
 const EXPEDITION := {
-	"formation_toggle_tip": "展开备战名单",
+	"team_current": "当前",
+	"team_idle": "未出征",
+	"team_active": "出征中",
 	"formation_locked_tip": "这支队伍正在打关，结束或撤退后才能改阵容",
 	"oil_active_tip_fmt": "%s已涂「%s」（%s，剩 %d 胜场）\n点这里更换或去兵装锻坊",
 	"oil_empty_tip": "涂抹战备药油（仅胜场扣次）",
@@ -157,6 +159,7 @@ const EXPEDITION := {
 }
 
 const ALMANAC := {
+	"calendar_preview_title": "天气预览 · %s",
 	"teru_sunny_tip": "晴天娃娃 · 明日祈晴（点击切祈雨）",
 	"teru_rainy_tip": "晴天娃娃 · 明日祈雨（点击收起）",
 	"teru_idle_tip": "晴天娃娃 · 点击祈晴（免费）",

@@ -40,6 +40,7 @@ var moon_val: Label
 var week_box: VBoxContainer
 var rows_box: VBoxContainer
 var rows: Array[AlmanacChrome.ForecastDayRow] = []
+var week_title: Label
 var teru_bozu_btn: Button
 var back_btn: Button
 var countdown_hit: HBoxContainer
@@ -197,13 +198,13 @@ func mount(details: VBoxContainer, colophon_idx: int, month_panel: PanelContaine
 	fc_nav.add_theme_constant_override("separation", 8)
 	week_box.add_child(fc_nav)
 
-	var fc_title := Label.new()
-	fc_title.text = "未来七日天气"
-	fc_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	fc_title.theme_type_variation = "DisplayLabel"
-	fc_title.add_theme_font_size_override("font_size", 22)
-	fc_title.add_theme_color_override("font_color", Chrome.INK_DARK)
-	fc_nav.add_child(fc_title)
+	week_title = Label.new()
+	week_title.text = "未来七日天气"
+	week_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	week_title.theme_type_variation = "DisplayLabel"
+	week_title.add_theme_font_size_override("font_size", 22)
+	week_title.add_theme_color_override("font_color", Chrome.INK_DARK)
+	fc_nav.add_child(week_title)
 
 	teru_bozu_btn = Button.new()
 	teru_bozu_btn.name = "TeruBozuBtn"
@@ -645,6 +646,8 @@ func refresh_all() -> void:
 	if calendar == null or today.is_empty() or today_box == null:
 		return
 	var today_day_num := int(ctx.get("today_day_num", 1))
+	week_title.text = (CopyCatalog.ALMANAC["calendar_preview_title"] % Calendar.format_date(today_day_num)
+		if bool(ctx.get("is_date_preview", false)) else "未来七日天气")
 	var hero_minute := int(ctx.get("hero_minute", 720))
 	var live_state: Dictionary = ctx.get("live_state", {})
 	var state: Dictionary = live_state if not live_state.is_empty() else today
