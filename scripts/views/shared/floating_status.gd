@@ -287,13 +287,13 @@ func _sync_env_badges() -> void:
 
 
 func set_camp_status(description: String, resource_text: String, fraction: float, caption: String, resource_hint: String = "", yield_text: String = "") -> void:
-	camp = {"title": "营地休整", "detail": description, "progress": clampf(fraction, 0.0, 1.0), "caption": caption}
+	camp = {"title": GameText.interface("floating_status.set_camp_status.title"), "detail": description, "progress": clampf(fraction, 0.0, 1.0), "caption": caption}
 	if yield_amounts.source_text != yield_text:
 		yield_amounts.set_value(yield_text)
 	if resources.source_text != resource_text:
 		resources.set_value(resource_text)
 	var hint := resource_hint if not resource_hint.is_empty() else resource_text
-	resources.tooltip_text = "%s\n点击前往库房" % hint if not hint.is_empty() else "点击前往库房"
+	resources.tooltip_text = GameText.tooltips("floating_status.set_camp_status.resources") % hint if not hint.is_empty() else GameText.tooltips("floating_status.set_camp_status.resources_2")
 	_render()
 
 
@@ -316,7 +316,7 @@ func _render() -> void:
 		return
 	var in_activity := not activity.is_empty()
 	var status := activity if in_activity else camp
-	heading.text = str(status.get("title", "营地休整"))
+	heading.text = str(status.get("title", GameText.interface("floating_status.set_camp_status.title")))
 	var description := str(status.get("detail", ""))
 	if detail.source_text != description:
 		detail.set_value(description)
@@ -326,7 +326,7 @@ func _render() -> void:
 	progress.value = fraction * 100.0
 	if _camp_fill != null and _battle_fill != null:
 		progress.add_theme_stylebox_override("fill", _battle_fill if in_activity else _camp_fill)
-	progress_label.text = str(status.get("caption", "%d%%" % roundi(fraction * 100.0) if fraction >= 0.0 else "进行中"))
+	progress_label.text = str(status.get("caption", "%d%%" % roundi(fraction * 100.0) if fraction >= 0.0 else GameText.interface("floating_status.render")))
 	if is_instance_valid(expedition_button):
 		expedition_button.queue_redraw()
 	queue_redraw()

@@ -47,7 +47,7 @@ const PLAQUE_FONT = Specs.PLAQUE_FONT
 const HUD_IVORY = Specs.HUD_IVORY
 const HUD_INK = Specs.HUD_INK
 const TRACK_INK = Specs.TRACK_INK
-const WAVE_CN = Specs.WAVE_CN
+static var WAVE_CN := Specs.WAVE_CN
 
 var battle_view: Control
 var hud: PanelContainer
@@ -232,8 +232,8 @@ func _disarm_retreat() -> void:
 	_retreat_armed = false
 	_retreat_arm_timer = 0.0
 	if abort_button != null:
-		abort_button.text = "撤退"
-		abort_button.tooltip_text = "中止本次远征（轻点两次确认防误触）"
+		abort_button.text = GameText.battle_ui("expedition_provider.request_stage_4")
+		abort_button.tooltip_text = GameText.tooltips("expedition_battle_hud.build_hud.host_abort_button")
 		Hud._set_battle_control_ink(abort_button)
 		_sync_controls_alpha()
 
@@ -252,7 +252,7 @@ func _on_abort_pressed() -> void:
 		_retreat_arm_timer = 2.5
 		set_process(true)
 		if abort_button != null:
-			abort_button.text = "确认撤退"
+			abort_button.text = GameText.battle_ui("expedition_battle_layer.on_abort_pressed.abort_button_text")
 			abort_button.tooltip_text = ""
 			Hud._set_battle_control_ink(abort_button, true)
 			_sync_controls_alpha()

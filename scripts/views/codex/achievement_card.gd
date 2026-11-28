@@ -1,5 +1,6 @@
 extends Control
 ## A fixed focus/hover target with an independently lifted pentagonal hinoki Ema plaque.
+const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
@@ -318,7 +319,7 @@ func _draw_ema_ornament() -> void:
 		ornament.draw_rect(seal_rect, seal_fill, true)
 		ornament.draw_rect(seal_rect, seal_edge, false, 1.0)
 		var font: Font = Typography.SECTION
-		var glyph := "秘" if secret_state else "成"
+		var glyph := GameText.codex_ui("achievement_card.draw_ema_ornament.glyph") if secret_state else GameText.codex_ui("achievement_card.draw_ema_ornament.glyph_2")
 		var fsize := maxi(7, roundi(9.5 * _seal_scale))
 		var tw := font.get_string_size(glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
 		ornament.draw_string(font, Vector2(seal_center.x - tw * 0.5, seal_center.y + fsize * 0.36), glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, seal_col)
@@ -690,3 +691,7 @@ func set_motion_enabled(enabled: bool) -> void:
 	if not enabled:
 		_reset_transient_motion()
 	_sync_hover()
+
+
+func _make_custom_tooltip(for_text: String) -> Control:
+	return ResourceTooltip.for_owner(self, for_text)

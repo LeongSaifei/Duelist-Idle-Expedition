@@ -128,11 +128,11 @@ static func update_floating(view: Control) -> void:
 		party_label += " · %s %d/%d" % [Glossary.team_name(1), int(second.get("count", 0)), int(second.get("cap", 0))]
 	view.floating_status.set_camp_status(
 		party_label,
-		"金币 %s · 木材 %s" % [ResourceText.compact_amount(int(view.presentation.gold)), ResourceText.compact_amount(int(view.presentation.wood))],
+		GameText.interface("game_window_shell.update_floating") % [ResourceText.compact_amount(int(view.presentation.gold)), ResourceText.compact_amount(int(view.presentation.wood))],
 		view.camp_progress.fraction,
-		"下次产出 %d 秒" % ceili(maxf(0.0, float(view.camp_progress.remaining))),
-		"金币 %s · 木材 %s" % [ResourceText._exact_amount(int(view.presentation.gold)), ResourceText._exact_amount(int(view.presentation.wood))],
-		"金币 +%d    木材 +%d" % [camp.gold_per_tick, camp.wood_per_tick]
+		GameText.interface("game_window_shell.update_floating_2") % ceili(maxf(0.0, float(view.camp_progress.remaining))),
+		GameText.interface("game_window_shell.update_floating") % [ResourceText._exact_amount(int(view.presentation.gold)), ResourceText._exact_amount(int(view.presentation.wood))],
+		GameText.interface("game_window_shell.update_floating_3") % [camp.gold_per_tick, camp.wood_per_tick]
 	)
 	view.floating_status.heading.tooltip_text = CopyCatalog.HELP["floating_cost_tip_fmt"] % [
 		Glossary.team_name(0), int(first.get("cost", 0)), int(first.get("budget", 0)),

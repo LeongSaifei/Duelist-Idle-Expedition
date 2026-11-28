@@ -1,5 +1,7 @@
 extends VBoxContainer
 ## Preparation sends formation and departure requests to the gameplay modules.
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
+const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
 const MapCanvas = preload("res://scripts/views/expedition/expedition_page_canvas.gd")
 const FormationPresenter = preload("res://scripts/views/expedition/expedition_formation_presenter.gd")
 const Specs = preload("res://scripts/views/expedition/expedition_page_specs.gd")
@@ -26,8 +28,8 @@ const ExpeditionAmbientAudio = preload("res://scripts/views/expedition/expeditio
 const ArtifactBtn = preload("res://scripts/views/camp/camp_tea_artifact_btn.gd")
 const WALNUT_TEX = preload("res://assets/ui/samurai/textures/walnut_grain.png")
 const WASHI_TEX = preload("res://assets/ui/samurai/textures/washi_paper.png")
-const SLOT_ROLES = Specs.SLOT_ROLES
-const SLOT_NUMERALS = Specs.SLOT_NUMERALS
+static var SLOT_ROLES := Specs.SLOT_ROLES
+static var SLOT_NUMERALS := Specs.SLOT_NUMERALS
 
 const DeploymentCard = preload("res://scripts/views/expedition/expedition_formation_card.gd").DeploymentCard
 
@@ -241,7 +243,7 @@ func _ready() -> void:
 func _skin() -> void:
 	MapCanvas._skin(self)
 
-const CHAPTER_NUMERALS = Specs.CHAPTER_NUMERALS
+static var CHAPTER_NUMERALS := Specs.CHAPTER_NUMERALS
 
 ## 十章远征 UI 随境换肤表（昼明夜润 · 严守零外线框，通过纸面/木漆色温、高光与点缀色联动当前地域）。
 const REGION_UI_THEMES = Specs.REGION_UI_THEMES
@@ -471,28 +473,28 @@ func _refresh_tabs() -> void:
 	if single_in_battle:
 		var cur_snap: Dictionary = team_snaps.get(viewing_team, {})
 		if String(cur_snap.get("phase", "")) == "deploy":
-			team_tabs.set_tab(-1, "← 舆图", false, CopyCatalog.EXPEDITION["cancel_deploy_tip"])
+			team_tabs.set_tab(-1, GameText.battle_ui("expedition_page.refresh_tabs"), false, CopyCatalog.EXPEDITION["cancel_deploy_tip"])
 		else:
-			team_tabs.set_tab(-1, "← 舆图", false, CopyCatalog.EXPEDITION["background_battle_tip"])
+			team_tabs.set_tab(-1, GameText.battle_ui("expedition_page.refresh_tabs"), false, CopyCatalog.EXPEDITION["background_battle_tip"])
 		team_tabs.drop_extra(keep)
 		team_tabs.select(viewing_team)
 		team_tabs.visible = true
 		_position_team_tabs()
 		return
-	team_tabs.set_tab(-1, "舆图", false, "")
+	team_tabs.set_tab(-1, GameText.battle_ui("expedition_page_canvas.build_chapter_plaque.host__popup_head_title_text"), false, "")
 	for team_index in team_snaps.keys():
 		var snap: Dictionary = team_snaps[team_index]
 		var settlement: Dictionary = snap.get("settlement", {})
 		var label: String = Glossary.team_name(team_index)
 		var tip := ""
 		if String(snap.get("phase", "")) == "deploy":
-			label += " · 布阵"
-			tip = str(snap.get("stage_name", "")) + " · 战前排兵布阵"
+			label += GameText.battle_ui("expedition_page.refresh_tabs_3")
+			tip = str(snap.get("stage_name", "")) + GameText.battle_ui("expedition_page.refresh_tabs.tip")
 		elif settlement.is_empty():
-			label += " · " + str(snap.get("stage_name","作战中"))
+			label += " · " + str(snap.get("stage_name",GameText.battle_ui("expedition_page.refresh_tabs_4")))
 		else:
 			var left := int(settlement.get("countdown",0))
-			label += " · 战报" + ("" if left<=0 else " %ds"%left)
+			label += GameText.battle_ui("expedition_page.refresh_tabs_5") + ("" if left<=0 else " %ds"%left)
 			tip = str(settlement.get("reason",""))
 		team_tabs.set_tab(team_index,label,viewing_team!=team_index and not settlement.is_empty(),tip)
 		keep.append(team_index)
@@ -555,12 +557,12 @@ func _show_stage() -> void:
 		war_letter.visible = not entry.is_empty()
 	if war_letter_badge != null:
 		if not previewing and bool(entry.get("duel", false)):
-			war_letter_badge.text = "决斗"
+			war_letter_badge.text = GameText.battle_ui("expedition_page.show_stage.war_letter_badge_text")
 			war_letter_badge.visible = true
 		else:
 			war_letter_badge.text = ""
 			war_letter_badge.visible = false
-	stage_name.text = str(entry.get("label", "选择关卡"))
+	stage_name.text = str(entry.get("label", GameText.battle_ui("expedition_page.show_stage.stage_name_text")))
 	stage_seal.text = str(entry.get("terrain_name", ""))
 	# 地形直见于地图画面，关札内隐藏冗余地形名（保留 text 与悬停提示减轻阅读负担）
 	stage_seal.visible = false
@@ -572,26 +574,28 @@ func _show_stage() -> void:
 	if entry.is_empty():
 		stage_seal.text = ""
 		reward_label.set_value("")
-		start_button.text = "启程"
+		start_button.text = GameText.battle_ui("expedition_page.show_stage.start_button_text")
 		_start_button_mode = "start"
 		_refresh_start_button_theme()
 		return
-	wave_count.text = "%d波" % int(entry.get("waves", 1))
+	wave_count.text = GameText.battle_ui("expedition_page.show_stage.wave_count_text") % int(entry.get("waves", 1))
 	wave_count.tooltip_text = str(entry.get("description", ""))
 	var cleared := bool(entry.get("cleared", false))
 	if not reward.is_empty():
 		var amounts := {"gold": int(reward.get("gold", 0)), "wood": int(reward.get("wood", 0))}
 		if int(reward.get("metals", 0)) > 0: amounts.metals = int(reward.metals)
 		reward_label.set_amounts(amounts, "")
-		reward_label.tooltip_text = "首次通关奖励（尚未解锁）" if previewing else ("重复挑战奖励" if cleared else "首次通关奖励")
+		var reward_tip := GameText.tooltips("expedition_page.show_stage.reward_label") if previewing else (GameText.tooltips("expedition_page.show_stage.reward_label_2") if cleared else GameText.tooltips("expedition_page.show_stage.reward_label_3"))
+		var resource_line := CopyFormat.resource_bundle(amounts, CopyFormat.SEP_DOT, false, false, "", true)
+		ResourceTooltip.assign(reward_label, reward_tip + ("\n" + resource_line if not resource_line.is_empty() else ""))
 	if previewing:
 		status.hide()
-		start_button.text = "未解锁"
+		start_button.text = GameText.battle_ui("expedition_page.show_stage.start_button_text_2")
 		_start_button_mode = "retry"
 		_refresh_start_button_theme()
 	else:
 		status.visible = not status.text.is_empty()
-		start_button.text = "再战" if cleared else "出征"
+		start_button.text = GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_retry_button") if cleared else GameText.battle_ui("expedition_dual_roster.build.act_badge_text")
 		UI.button_icon(start_button, "retry" if cleared else "start", 18)
 		_start_button_mode = "retry" if cleared else "start"
 		_refresh_start_button_theme()
@@ -775,13 +779,13 @@ func _build_maintenance() -> void:
 	maintenance_banner.add_theme_stylebox_override("panel",UI.ornament("fdf3e2","c9a25e",10))
 	full_view.add_child(maintenance_banner);full_view.move_child(maintenance_banner,0)
 	var column:=VBoxContainer.new();maintenance_banner.add_child(column)
-	var title:=Label.new();title.text="远征暂未开放";title.add_theme_font_size_override("font_size",17);column.add_child(title)
+	var title:=Label.new();title.text=GameText.battle_ui("expedition_page.build_maintenance.title_text");title.add_theme_font_size_override("font_size",17);column.add_child(title)
 	var body:=Label.new();body.text=CopyCatalog.EXPEDITION["stage_locked_hint"];body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;body.add_theme_constant_override("line_spacing",4);column.add_child(body)
 func set_maintenance(enabled: bool) -> void:
 	maintenance_mode=enabled;maintenance_banner.visible=enabled
 	_refresh_maintenance_layout()
 	if enabled and not provider_available:
-		status.text="远征暂未开放。";map_view.hide()
+		status.text=GameText.battle_ui("expedition_page.set_maintenance.status_text");map_view.hide()
 	elif not enabled:map_view.visible=not battle_running
 func _refresh_maintenance_layout() -> void:
 	var unavailable:=maintenance_mode and not provider_available
@@ -811,8 +815,8 @@ func set_preparation(stage_text: String,team_text: String,valid: bool,reason: St
 
 func _render_preparation() -> void:
 	var data: Dictionary = team_prep.get(selected_team, {
-		"stage":"尚未选择关卡","team":"尚未选择队伍","valid":false,
-		"reason":"请选择关卡和队伍。" if provider_available else "远征功能暂未开放。"})
+		"stage":GameText.battle_ui("expedition_module.preparation.stage"),"team":GameText.battle_ui("expedition_module.preparation.team"),"valid":false,
+		"reason":GameText.battle_ui("expedition_page.render_preparation.reason") if provider_available else GameText.battle_ui("expedition_module.preparation.reason")})
 	stage_summary.text=str(data.stage);team_summary.text=str(data.team)
 	selection_valid=bool(data.valid)
 	status.text=str(data.reason)
@@ -908,7 +912,7 @@ func _draw_charm_slip() -> void:
 	var font := UI.Typography.CAPTION
 	if font == null:
 		return
-	var title := "%s · %s" % [String(_active_charm_data.get("npc_name", "")), String(_active_charm_data.get("title", "送行御守"))]
+	var title := "%s · %s" % [String(_active_charm_data.get("npc_name", "")), String(_active_charm_data.get("title", GameText.battle_ui("expedition_page.draw_charm_slip.title")))]
 	var desc := String(_active_charm_data.get("summary", ""))
 	var w1 := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
 	var w2 := font.get_string_size(desc, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
@@ -940,7 +944,7 @@ func _refresh_buttons() -> void:
 	)
 	start_button.disabled = (not empty_team_guide) and (not provider_available or not selection_valid or _departing or not _locked_preview.is_empty())
 	if empty_team_guide:
-		start_button.tooltip_text = "%s尚未编入成员，点击展开双营点将卷" % Glossary.team_name(selected_team)
+		start_button.tooltip_text = GameText.tooltips("expedition_page.refresh_buttons.start_button") % Glossary.team_name(selected_team)
 	elif start_button.disabled:
 		start_button.tooltip_text = "" if status.visible else status.text
 	else:
@@ -983,7 +987,7 @@ func _request_start() -> void:
 	if not provider_available or _departing:return
 	# 选中队伍尚未编入任何成员时，优先展开「双营点将卷」引导快速点将入营
 	if not _projection.is_empty() and party_entries.is_empty() and not _selected_team_locked() and _locked_preview.is_empty() and not _selected_details.is_empty() and dual_roster != null:
-		open_dual_roster("%s暂无成员，请先从备战席点将入营" % Glossary.team_name(selected_team))
+		open_dual_roster(GameText.battle_ui("expedition_page.request_start") % Glossary.team_name(selected_team))
 		return
 	if not selection_valid:return
 	# Providers without detailed art projections retain their synchronous request contract.
@@ -992,7 +996,7 @@ func _request_start() -> void:
 	_departing=true;_departure_token+=1
 	var token:=_departure_token
 	var began:=Time.get_ticks_msec()
-	loading_overlay.show();loading_title.text="前往"+str(_selected_details.get("label",""))
+	loading_overlay.show();loading_title.text=GameText.battle_ui("expedition_page.request_start.loading_title_text")+str(_selected_details.get("label",""))
 	if loading_roster_strip != null:
 		for child in loading_roster_strip.get_children():
 			child.free()
@@ -1006,7 +1010,7 @@ func _request_start() -> void:
 			actor.set_visual(_library, str(entry.get("visual", "")))
 			actor.set_motion_enabled(_motion_enabled)
 			loading_roster_strip.add_child(actor)
-	loading_status.text="整备同行者与战场";loading_progress.value=0;_refresh_buttons()
+	loading_status.text=GameText.battle_ui("expedition_page.request_start.loading_status_text");loading_progress.value=0;_refresh_buttons()
 	var paths := DepartureLoader.paths_for(battle_layer.battle_view._art._assets, _library.entries,
 		party_entries, _selected_details.get("enemy_visuals", []))
 	var result := await DepartureLoader.prepare(get_tree(), paths, began,
@@ -1015,7 +1019,7 @@ func _request_start() -> void:
 		return
 	match result.status:
 		DepartureLoader.Status.REQUEST_FAILED:
-			_show_loading_error("场景暂未准备好，请重试。")
+			_show_loading_error(GameText.battle_ui("expedition_page.request_start_2"))
 		DepartureLoader.Status.LOAD_FAILED:
 			_show_loading_error(CopyCatalog.EXPEDITION["load_failed_hint"])
 		DepartureLoader.Status.READY:
@@ -1034,7 +1038,7 @@ func _is_departure_current(token: int) -> bool:
 
 func _update_departure_progress(value: float, ready_count: int, total: int) -> void:
 	if ready_count >= 0:
-		loading_status.text = "行装准备 %d / %d" % [ready_count, total]
+		loading_status.text = GameText.battle_ui("expedition_page.update_departure_progress.loading_status_text") % [ready_count, total]
 	loading_progress.value = value
 
 

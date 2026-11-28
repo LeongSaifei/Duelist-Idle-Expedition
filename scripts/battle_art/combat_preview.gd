@@ -18,7 +18,7 @@ var light_profile: String
 func _ready() -> void:
 	if get_parent()==get_tree().root:
 		var window:=get_window()
-		window.title="远征战斗预览 · 滚轮缩放 / 中键拖动"
+		window.title=GameText.battle_ui("combat_preview.ready.window_title")
 		window.transparent=false;window.transparent_bg=false;window.borderless=false
 		window.unfocusable=false;window.always_on_top=false;window.unresizable=false
 		window.min_size=Vector2i(640,480);window.size=Vector2i(1280,860)
@@ -31,7 +31,7 @@ func _ready() -> void:
 	var choices:=HBoxContainer.new();choices.theme=UI.create();choices.add_theme_constant_override("separation",12)
 	add_child(choices);choices.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	choices.offset_left=16;choices.offset_right=-16;choices.offset_top=6;choices.offset_bottom=42
-	layout_selector = _choice(choices,"地图布局")
+	layout_selector = _choice(choices,GameText.battle_ui("combat_preview.ready.layout_selector"))
 	var seen := {}
 	for index in Expedition.total_stages():
 		var id: String = Expedition.layout_id_at(index)
@@ -43,10 +43,10 @@ func _ready() -> void:
 		layout_stage = int(layout_selector.get_item_metadata(index))
 		restart()
 		battle.reset_camera())
-	theme_selector = _choice(choices,"美术方案")
+	theme_selector = _choice(choices,GameText.battle_ui("combat_preview.ready.theme_selector"))
 	theme_selector.get_popup().max_size=Vector2i(4096,420)
 	theme_selector.item_selected.connect(func(index):set_scene_theme(theme_selector.get_item_metadata(index)))
-	light_selector = _choice(choices,"光照")
+	light_selector = _choice(choices,GameText.battle_ui("combat_preview.ready.light_selector"))
 	for profile in Library.LIGHT_LABELS:
 		light_selector.add_item(Library.LIGHT_LABELS[profile])
 		light_selector.set_item_metadata(light_selector.item_count-1,profile)
@@ -54,7 +54,7 @@ func _ready() -> void:
 		light_profile=str(light_selector.get_item_metadata(index))
 		layer.set_snapshot(display_snapshot()))
 	_sync_theme_choices()
-	var hint:=Label.new();hint.text="战斗预览 · 空格暂停 · R 重播";hint.z_index=2
+	var hint:=Label.new();hint.text=GameText.battle_ui("combat_preview.ready.hint_text");hint.z_index=2
 	hint.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	hint.add_theme_color_override("font_color",Color("645642"));hint.add_theme_font_size_override("font_size",11)
 	add_child(hint);hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)

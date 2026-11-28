@@ -18,12 +18,14 @@ const Typography = preload("res://scripts/views/shared/typography.gd")
 const OverlayScroll = preload("res://scripts/views/shared/overlay_scroll_container.gd")
 const CodexContract = preload("res://scripts/contracts/codex_contract.gd")
 const BookChrome = preload("res://scripts/views/codex/codex_book_chrome.gd")
+const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
+const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
 const ItemCatalog = preload("res://scripts/models/codex_item_catalog.gd")
 const ItemIcons = preload("res://scripts/views/shared/item_icons.gd")
 
 const WHEEL_COOLDOWN_MS := 220
 const OWN_FILTERS := ["all", "owned", "unowned"]
-const OWN_FILTER_LABELS := {"all": "全部", "owned": "已拥有", "unowned": "未拥有"}
+static var OWN_FILTER_LABELS: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/codex_ui.json").data["codex_items_spread.own_filter_labels"])
 const STAGE_W := 224
 const STAGE_H := 98
 
@@ -54,7 +56,7 @@ var subtitle_label: Label
 var stats_grid: GridContainer
 var stat_values: Dictionary = {}
 var short_label: Label
-var desc_label: Label
+var desc_label: RichTextLabel
 var source_label: Label
 
 var active_category := "all"
@@ -134,7 +136,7 @@ func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, foc
 
 	var title := Label.new()
 	title.name = "ItemsTitle"
-	title.text = "器物卷"
+	title.text = GameText.codex_ui("codex_items_spread.build.title_text")
 	Typography.apply(title, &"heading")
 	title.add_theme_font_size_override("font_size", 18)
 	title.add_theme_color_override("font_color", UI.INK)
@@ -155,7 +157,7 @@ func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, foc
 
 	back_btn = Button.new()
 	back_btn.name = "ItemsReturnShortcut"
-	back_btn.text = "返回行囊"
+	back_btn.text = GameText.codex_ui("codex_items_spread.build.back_btn_text")
 	back_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	back_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	Typography.apply(back_btn, &"section")
@@ -198,10 +200,10 @@ func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, foc
 
 	ownership_btn = Button.new()
 	ownership_btn.name = "ItemsOwnershipFilter"
-	ownership_btn.text = "全部 ▾"
+	ownership_btn.text = GameText.codex_ui("codex_items_spread.build.ownership_btn_text")
 	ownership_btn.toggle_mode = true
 	ownership_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	ownership_btn.tooltip_text = "切换筛选：全部 / 已拥有 / 未拥有"
+	ownership_btn.tooltip_text = GameText.tooltips("codex_items_spread.build.ownership_btn")
 	Typography.apply(ownership_btn, &"caption")
 	ownership_btn.add_theme_font_size_override("font_size", 11)
 	apply_ink_tab_skin.call(ownership_btn, true, true)
@@ -248,14 +250,14 @@ func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, foc
 	empty_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	empty_box.add_theme_constant_override("separation", 8)
 	var empty_lbl := Label.new()
-	empty_lbl.text = "无匹配物品"
+	empty_lbl.text = GameText.codex_ui("codex_items_spread.build.empty_lbl_text")
 	empty_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Typography.apply(empty_lbl, &"body")
 	empty_lbl.add_theme_color_override("font_color", UI.MUTED)
 	empty_box.add_child(empty_lbl)
 	empty_reset = Button.new()
 	empty_reset.name = "ItemsResetFilter"
-	empty_reset.text = "显示全部"
+	empty_reset.text = GameText.codex_ui("codex_items_spread.build.empty_reset_text")
 	empty_reset.theme_type_variation = "QuietButton"
 	empty_reset.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	empty_reset.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -290,7 +292,7 @@ func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, foc
 	prev_btn.text = "‹"
 	prev_btn.custom_minimum_size = Vector2(24, 20)
 	prev_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	prev_btn.tooltip_text = "上一件（←）"
+	prev_btn.tooltip_text = GameText.tooltips("codex_items_spread.build.prev_btn")
 	Typography.apply(prev_btn, &"heading")
 	prev_btn.add_theme_font_size_override("font_size", 16)
 	apply_ink_tab_skin.call(prev_btn, true)
@@ -302,7 +304,7 @@ func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, foc
 	next_btn.text = "›"
 	next_btn.custom_minimum_size = Vector2(24, 20)
 	next_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	next_btn.tooltip_text = "下一件（→）"
+	next_btn.tooltip_text = GameText.tooltips("codex_items_spread.build.next_btn")
 	Typography.apply(next_btn, &"heading")
 	next_btn.add_theme_font_size_override("font_size", 16)
 	apply_ink_tab_skin.call(next_btn, true)
@@ -392,7 +394,7 @@ func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, foc
 
 	jump_btn = Button.new()
 	jump_btn.name = "ItemSystemJump"
-	jump_btn.text = "行囊 →"
+	jump_btn.text = GameText.codex_ui("codex_items_spread.build.jump_btn_text")
 	jump_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	jump_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	Typography.apply(jump_btn, &"caption")
@@ -418,7 +420,7 @@ func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, foc
 	stats_grid.add_theme_constant_override("h_separation", 12)
 	right_page.add_child(stats_grid)
 
-	for spec: Array in [["rarity", "品质"], ["qty", "数量"], ["value", "参考价"]]:
+	for spec: Array in [["rarity", GameText.codex_ui("codex_items_spread.build")], ["qty", GameText.codex_ui("codex_items_spread.build_2")], ["value", GameText.codex_ui("codex_items_spread.build_3")]]:
 		var col := VBoxContainer.new()
 		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -455,14 +457,15 @@ func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, foc
 	short_label.add_theme_color_override("font_color", Color("5e3428"))
 	prose.add_child(short_label)
 
-	desc_label = Label.new()
+	desc_label = ResourceText.new()
+	desc_label.role = &"body"
+	desc_label.icon_extent = 14
 	desc_label.name = "ItemDescription"
 	desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	Typography.apply(desc_label, &"body")
-	desc_label.add_theme_font_size_override("font_size", 13)
 	desc_label.add_theme_constant_override("line_spacing", 6)
-	desc_label.add_theme_color_override("font_color", Color("3a3026"))
+	desc_label.add_theme_color_override("default_color", Color("3a3026"))
 	prose.add_child(desc_label)
+	desc_label.add_theme_font_size_override("normal_font_size", 13)
 
 	# 页底落款：来源途径（右侧留白避让淡朱「博物」小印）
 	var colophon := VBoxContainer.new()
@@ -529,7 +532,7 @@ func render(next_pres: Dictionary, force := false) -> void:
 	var counts := ItemCatalog.summary_counts(_entries)
 	if tally_label != null:
 		tally_label.text = "%d / %d" % [int(counts.collected), int(counts.total)]
-		tally_label.tooltip_text = "已拥有 %d · 曾拥有 %d · 未拥有 %d" % [int(counts.owned), int(counts.discovered), int(counts.unowned)]
+		tally_label.tooltip_text = GameText.tooltips("codex_items_spread.render.tally_label") % [int(counts.owned), int(counts.discovered), int(counts.unowned)]
 	_rebuild_grid(false)
 
 
@@ -626,7 +629,7 @@ func _sync_filter_buttons() -> void:
 		btn.set_pressed_no_signal(String(cid) == active_category)
 		btn.queue_redraw()
 	if ownership_btn != null:
-		ownership_btn.text = "%s ▾" % String(OWN_FILTER_LABELS.get(ownership_filter, "全部"))
+		ownership_btn.text = "%s ▾" % String(OWN_FILTER_LABELS.get(ownership_filter, GameText.codex_ui("achievement_page.ready")))
 		ownership_btn.set_pressed_no_signal(ownership_filter != "all")
 		ownership_btn.queue_redraw()
 
@@ -689,8 +692,8 @@ func _create_item_tile(ent: Dictionary) -> Button:
 	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	btn.custom_minimum_size = Vector2(92, 92)
 	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	var st_txt := ("已拥有 ×%d" % qty) if st == CodexContract.STATE_OWNED else ("曾拥有" if st == CodexContract.STATE_DISCOVERED else "未拥有")
-	btn.tooltip_text = "%s · %s（%s）\n%s" % [String(ent.name), String(ItemCatalog.RARITY_LABELS.get(rarity, "凡品")), st_txt, String(ent.source)]
+	var st_txt := (GameText.codex_ui("codex_items_spread.create_item_tile.st_txt") % qty) if st == CodexContract.STATE_OWNED else (GameText.codex_ui("codex_items_spread.create_item_tile") if st == CodexContract.STATE_DISCOVERED else GameText.codex_ui("codex_items_spread.create_item_tile_2"))
+	btn.tooltip_text = GameText.tooltips("codex_items_spread.btn.format") % [String(ent.name), String(ItemCatalog.RARITY_LABELS.get(rarity, GameText.tooltips("codex_items_spread.create_item_tile.btn"))), st_txt, String(ent.source)]
 	btn.pressed.connect(func():
 		if active_item_id == iid:
 			pulse_active_item()
@@ -798,8 +801,8 @@ func _draw_item_tile_craft(ov: Control, iid: String, st: String, qty: int, rarit
 			var tw := f.get_string_size(qtxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
 			ov.draw_string(f, Vector2(s.x - tw - 6.0, 12.5), qtxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("635442"))
 		elif st == CodexContract.STATE_DISCOVERED:
-			var tw := f.get_string_size("曾", HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
-			ov.draw_string(f, Vector2(s.x - tw - 6.0, 12.5), "曾", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("9a8668"))
+			var tw := f.get_string_size(GameText.codex_ui("codex_items_spread.draw_item_tile_craft.tw"), HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
+			ov.draw_string(f, Vector2(s.x - tw - 6.0, 12.5), GameText.codex_ui("codex_items_spread.draw_item_tile_craft.tw"), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("9a8668"))
 	if is_sel:
 		ov.draw_rect(Rect2(12.0, s.y - 2.5, maxf(4.0, s.x - 24.0), 2.5), UI.SEAL)
 
@@ -851,10 +854,10 @@ func _refresh_detail() -> void:
 	prev_btn.disabled = _visible_entries.size() <= 1
 	next_btn.disabled = _visible_entries.size() <= 1
 	if ent.is_empty():
-		name_label.text = "暂无物品"
+		name_label.text = GameText.codex_ui("codex_items_spread.refresh_detail.name_label_text")
 		subtitle_label.text = ""
 		short_label.text = ""
-		desc_label.text = ""
+		desc_label.set_description("")
 		source_label.text = ""
 		jump_btn.hide()
 		_set_seal("", Color("8c7e6a"), Color("fbf3df"), false)
@@ -864,12 +867,12 @@ func _refresh_detail() -> void:
 	var rarity := String(ent.rarity)
 	var qty := int(ent.qty)
 	var unowned := (st == CodexContract.STATE_UNOWNED)
-	var cat_name := String(ItemCatalog.CATEGORY_LABELS.get(String(ent.category), "物品"))
-	var rar_name := String(ItemCatalog.RARITY_LABELS.get(rarity, "凡品"))
+	var cat_name := String(ItemCatalog.CATEGORY_LABELS.get(String(ent.category), GameText.codex_ui("codex_items_spread.refresh_detail.cat_name")))
+	var rar_name := String(ItemCatalog.RARITY_LABELS.get(rarity, GameText.codex_ui("codex_items_spread.refresh_detail.rar_name")))
 	var rar_col: Color = ItemCatalog.RARITY_COLORS.get(rarity, Color("7d6b56"))
 
 	stage_bg_rect.texture = _pedestal_texture(st, rarity)
-	stage_frame.tooltip_text = "尚未拥有" if unowned else "%s · 点击查看光泽" % String(ent.name)
+	stage_frame.tooltip_text = GameText.tooltips("codex_items_spread.refresh_detail.stage_frame") if unowned else GameText.tooltips("codex_items_spread.refresh_detail.stage_frame_2") % String(ent.name)
 	stage_icon_canvas.queue_redraw()
 	_sync_process()
 
@@ -877,11 +880,11 @@ func _refresh_detail() -> void:
 	name_label.add_theme_color_override("font_color", Color("6b5e4c") if unowned else Color("2c231b"))
 
 	if st == CodexContract.STATE_OWNED:
-		_set_seal("已拥有", Color("466b43"), Color("fbf3df"), rarity == "epic")
+		_set_seal(GameText.codex_ui("codex_items_spread.refresh_detail"), Color("466b43"), Color("fbf3df"), rarity == "epic")
 	elif st == CodexContract.STATE_DISCOVERED:
-		_set_seal("曾拥有", Color("b8833c"), Color("fbf3df"), false)
+		_set_seal(GameText.codex_ui("codex_items_spread.create_item_tile"), Color("b8833c"), Color("fbf3df"), false)
 	else:
-		_set_seal("未拥有", Color("8c7e6a"), Color("f6eedc"), false)
+		_set_seal(GameText.codex_ui("codex_items_spread.create_item_tile_2"), Color("8c7e6a"), Color("f6eedc"), false)
 
 	var sub_parts: Array[String] = [cat_name, rar_name]
 	var stag := String(ent.get("season_tag", ""))
@@ -898,34 +901,34 @@ func _refresh_detail() -> void:
 	if jump_btn.visible:
 		match target_jump:
 			"bag":
-				jump_btn.text = "行囊 →"
-				jump_btn.tooltip_text = "前往行囊查看或使用"
+				jump_btn.text = GameText.codex_ui("codex_items_spread.build.jump_btn_text")
+				jump_btn.tooltip_text = GameText.tooltips("codex_items_spread.refresh_detail.jump_btn")
 			"shop":
-				jump_btn.text = "万屋 →"
-				jump_btn.tooltip_text = "前往万屋购买或出售"
+				jump_btn.text = GameText.codex_ui("codex_items_spread.refresh_detail.jump_btn_text")
+				jump_btn.tooltip_text = GameText.tooltips("codex_items_spread.refresh_detail.jump_btn_2")
 			"forge":
-				jump_btn.text = "锻坊 →"
-				jump_btn.tooltip_text = "前往锻坊铭刻、调配或转料"
+				jump_btn.text = GameText.codex_ui("codex_items_spread.refresh_detail.jump_btn_text_2")
+				jump_btn.tooltip_text = GameText.tooltips("codex_items_spread.refresh_detail.jump_btn_3")
 			"expedition":
-				jump_btn.text = "远征 →"
-				jump_btn.tooltip_text = "前往远征探索获取"
+				jump_btn.text = GameText.codex_ui("codex_regions_spread.build.expedition_btn_text")
+				jump_btn.tooltip_text = GameText.tooltips("codex_items_spread.refresh_detail.jump_btn_4")
 
 	# 三栏事实条
 	(stat_values["rarity"] as Label).text = rar_name
 	(stat_values["rarity"] as Label).add_theme_color_override("font_color", rar_col)
-	(stat_values["qty"] as Label).text = ("×%d" % qty) if qty > 0 else ("曾拥有" if st == CodexContract.STATE_DISCOVERED else "0")
+	(stat_values["qty"] as Label).text = ("×%d" % qty) if qty > 0 else (GameText.codex_ui("codex_items_spread.create_item_tile") if st == CodexContract.STATE_DISCOVERED else "0")
 	var sell_u := int(ent.get("sell_unit", 0))
 	var buy_b := int(ent.get("buy_base", 0))
 	if sell_u > 0:
-		(stat_values["value"] as Label).text = "出售 %d 金" % sell_u
+		(stat_values["value"] as Label).text = GameText.codex_ui("codex_items_spread.refresh_detail.text") % sell_u
 	elif buy_b > 0:
-		(stat_values["value"] as Label).text = "参考 %d 金" % buy_b
+		(stat_values["value"] as Label).text = GameText.codex_ui("codex_items_spread.refresh_detail.text_2") % buy_b
 	else:
-		(stat_values["value"] as Label).text = "非卖品" if String(ent.id) == "metal" else "锻坊制作"
+		(stat_values["value"] as Label).text = GameText.codex_ui("codex_items_spread.refresh_detail.text_3") if String(ent.id) == "metal" else GameText.codex_ui("codex_items_spread.refresh_detail_2")
 
 	short_label.text = String(ent.short)
-	desc_label.text = String(ent.desc)
-	source_label.text = "来源  %s" % String(ent.source)
+	desc_label.set_description(CopyCatalog.item_desc_for_rich_text(String(ent.id), String(ent.desc)))
+	source_label.text = GameText.codex_ui("codex_items_spread.refresh_detail.source_label_text") % String(ent.source)
 
 
 func _resolve_jump_target(ent: Dictionary) -> String:

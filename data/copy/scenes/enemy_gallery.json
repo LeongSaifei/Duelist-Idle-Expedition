@@ -1,0 +1,23 @@
+{
+	"Index/Content/Header/Categories/Humans": {
+		"text": "人类"
+	},
+	"Index/Content/Header/Categories/Monsters": {
+		"text": "魔物"
+	},
+	"Details/Journal/Body/Scroll/Content/NotesHeading": {
+		"text": "本传"
+	},
+	"Details/Journal/Body/Scroll/Content/SkillHeading": {
+		"text": "拿手招式"
+	},
+	"Details/Journal/Body/Scroll/Content/Demonstrate": {
+		"text": "演示招式 →"
+	},
+	"Details/Journal/Body/Scroll/Content/AdviceHeading": {
+		"text": "交战心得"
+	},
+	"Details/Journal/Body/Scroll/Content/StoryHeading": {
+		"text": "旅人手记"
+	}
+}

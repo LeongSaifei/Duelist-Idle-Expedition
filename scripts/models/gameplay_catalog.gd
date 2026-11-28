@@ -62,6 +62,7 @@ static func _load() -> void:
 		_tables.expedition_layouts = ExpeditionCatalog.prepare_layouts(_tables.expedition, layouts, _errors)
 	ExpeditionCatalog.validate(_tables.expedition, _tables.get("expedition_layouts", EMPTY_DICTIONARY), _errors)
 	_bind_names()
+	_resolve_description_terms()
 	_check_references()
 	for group: Dictionary in _tables.values():
 		_freeze(group)
@@ -119,6 +120,21 @@ static func _check(value: Variant, shape: Variant, path: String) -> Variant:
 					return int(value)
 	_errors.append("%s: invalid value for schema" % path)
 	return value
+
+
+static func _resolve_description_terms() -> void:
+	var fields := {
+		"bag_shop": {"items": ["short", "use_label", "codex_source", "codex_short"], "curio_sets": ["text"]},
+		"forge_workshop": {"inscriptions": ["subtitle"], "doctrines": ["subtitle"], "oils": ["subtitle"]},
+		"game_balance": {"achievements": ["desc"], "achievement_stages": ["note"], "heroes": ["detail", "role"]},
+		"camp_npcs": {"keepsakes": ["passive_text", "equip_text"]},
+	}
+	for catalog in fields:
+		for group in fields[catalog]:
+			for row: Dictionary in _tables[catalog][group]:
+				for field: String in fields[catalog][group]:
+					if row.has(field):
+						row[field] = Glossary.resolve_copy(row[field])
 
 
 static func _bind_names() -> void:
@@ -202,6 +218,8 @@ static func _check_references() -> void:
 			curios[item.id] = true
 		if item.buy_base < 0 or item.sell_base < 0 or item.camp < 1:
 			_errors.append("bag_shop/items/%s: invalid price or camp level" % item.id)
+		if item.codex_jump not in ["shop", "bag", "expedition", "forge", "camp"] or str(item.codex_source).is_empty() or str(item.codex_short).is_empty():
+			_errors.append("bag_shop/items/%s: missing codex presentation or unknown jump target" % item.id)
 	_same_ids(shop.curio_display_effects, curios, "bag_shop/curio_display_effects")
 	for key in ["material_discount", "curio_discount"]:
 		if shop.rules[key].size() != 2:

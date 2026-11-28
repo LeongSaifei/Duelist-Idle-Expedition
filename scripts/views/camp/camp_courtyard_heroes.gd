@@ -17,12 +17,7 @@ const SPOTS := [
 	{"nx": 0.305, "ny_off": 14.0, "flip": false},
 	{"nx": 0.695, "ny_off": 16.0, "flip": true},
 ]
-const GREETINGS := [
-	"今日休整顺遂，随时听候调遣。",
-	"院中微风正暖，正好擦拭兵刃。",
-	"本阵愈发兴旺了，待会儿再回居所修习。",
-	"方才与邻里闲聊了几句，颇有收获。",
-]
+static var GREETINGS: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/camp_ui.json").data["camp_courtyard_heroes.greetings"])
 
 var library: RefCounted
 var motion_enabled := true
@@ -100,7 +95,7 @@ func _build_bubble() -> void:
 
 	_bubble_btn = Button.new()
 	_bubble_btn.name = "HeroInspectJump"
-	_bubble_btn.text = "档案 ›"
+	_bubble_btn.text = GameText.camp_ui("camp_courtyard_heroes.build_bubble.bubble_btn_text")
 	_bubble_btn.theme_type_variation = "CaptionQuietButton"
 	_bubble_btn.focus_mode = Control.FOCUS_NONE
 	_bubble_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND

@@ -14,7 +14,7 @@ static func stop(model: RefCounted) -> void:
 	model.enemies.clear()
 	model.rest = 0.0
 	model.combat_clock = 0.0
-	model.status = "等待远征准备"
+	model.status = GameText.battle_ui("camp_battle_loop.stop.model_status")
 	model.changed.emit()
 
 
@@ -26,7 +26,7 @@ static func begin(model: RefCounted) -> void:
 	model.combat_clock = 0.0
 	var boss := int(model.state.stage) == Data.DUEL_STAGE
 	Turns.prepare_units(model, boss)
-	model.status = "首领挑战" if boss else "远征进行中"
+	model.status = GameText.battle_ui("camp_battle_loop.begin.model_status") if boss else GameText.battle_ui("camp_battle_loop.begin.model_status_2")
 	model.rest = 0.0
 	model.changed.emit()
 
@@ -53,7 +53,7 @@ static func _step(model: RefCounted, delta: float) -> void:
 		_win(model)
 		return
 	if outcome == Turns.Outcome.LOST or model.combat_clock >= 120.0:
-		model.status = "休整中 · 8 秒后再出发"
+		model.status = GameText.battle_ui("camp_battle_loop.step.model_status")
 		model.rest = 8.0
 		model.message.emit(CopyCatalog.FEEDBACK["retreat_safe"])
 		model.changed.emit()
@@ -64,7 +64,7 @@ static func _win(model: RefCounted) -> void:
 	var stage := int(model.state.stage)
 	model.recent_loot = ExpeditionRewards.grant_stage(model.state, model.ledger, model.journey_day(), region, stage)
 	model.message.emit(model.recent_loot)
-	model.status = "胜利 · 整理战利品"
+	model.status = GameText.battle_ui("camp_battle_loop.win.model_status")
 	model.rest = 3.0
 	RegionProgression.advance_after_camp_win(model.state, region, stage)
 	model._check_achievements()

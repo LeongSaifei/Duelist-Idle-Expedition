@@ -60,13 +60,13 @@ static func execute(model: RefCounted, action: String, raw_id: String) -> Dictio
 			var reward := Achievements.reward_of(id)
 			model.state.pending_achievement_rewards.erase(id)
 			model.ledger.record_reward_claim(id)
-			Rewards.grant(model, reward, "achievement", {"note": "领取成就 %s" % Achievements.name_of(id),
+			Rewards.grant(model, reward, "achievement", {"note": GameText.interface("archive_actions.execute.note") % Achievements.name_of(id),
 				"day": model.journey_day(), "record_empty": true, "check_achievements": false})
 		"claim_codex_milestone":
 			var milestone := Codex.milestone_of(id)
 			Codex.ensure_state(model.state).claimed_milestones.append(id)
 			model.ledger.record_codex_claim(id)
-			Rewards.grant(model, milestone.reward, "codex", {"note": "领取图鉴赏金 %s" % String(milestone.name),
+			Rewards.grant(model, milestone.reward, "codex", {"note": GameText.interface("archive_actions.execute.note_2") % String(milestone.name),
 				"record_empty": true, "record_daily": false, "check_achievements": false})
 		"codex_read":
 			result.ok = model.mark_codex_read(id, option)

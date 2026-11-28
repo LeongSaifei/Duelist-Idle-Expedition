@@ -16,49 +16,49 @@ const SPECIALTY_MATS := ["iron", "hide", "dust", "ash", "amber"]
 const CARAVAN_SLOTS := ["supply", "barter", "curio"]
 
 ## Festive / Special-event courtyard rituals (all 8 festivals + 3 non-caravan special events).
-const RITUAL_DEFS := {
+static var RITUAL_DEFS := {
 	"new_year": {
-		"title": "门松迎岁礼", "verb": "叩门迎春", "flavor": "轻叩门松祈福绳，岁首钟鸣纳新福",
+		"title": GameText.camp_ui("camp_hub.ritual_defs.new_year.title"), "verb": GameText.camp_ui("camp_hub.ritual_defs.new_year.verb"), "flavor": GameText.camp_ui("camp_hub.ritual_defs.new_year.flavor"),
 		"gold_base": 45, "mat": "wood", "mat_amt": 12, "metals": 0, "seasonal_item": "sakura_mochi",
 	},
 	"hanami": {
-		"title": "樱下飞花席", "verb": "掬樱祈愿", "flavor": "轻拂垂樱暖帘，漫庭花吹雪落入茶盏",
+		"title": GameText.camp_ui("camp_hub.ritual_defs.hanami.title"), "verb": GameText.camp_ui("camp_hub.ritual_defs.hanami.verb"), "flavor": GameText.camp_ui("camp_hub.ritual_defs.hanami.flavor"),
 		"gold_base": 40, "mat": "amber", "mat_amt": 3, "metals": 0, "seasonal_item": "sakura_branch_fan",
 	},
 	"tanabata": {
-		"title": "翠竹挂祈福签", "verb": "悬签许愿", "flavor": "向星河竹枝系上和纸祈福签，微风吹响铜铃",
+		"title": GameText.camp_ui("camp_hub.ritual_defs.tanabata.title"), "verb": GameText.camp_ui("camp_hub.ritual_defs.tanabata.verb"), "flavor": GameText.camp_ui("camp_hub.ritual_defs.tanabata.flavor"),
 		"gold_base": 35, "mat": "dust", "mat_amt": 3, "metals": 1, "seasonal_item": "furin_chime",
 	},
 	"summer_matsuri": {
-		"title": "夏祭花火架", "verb": "燃放花火", "flavor": "点亮夏夜烟火筒，赤金像素花火映亮飞檐",
+		"title": GameText.camp_ui("camp_hub.ritual_defs.summer_matsuri.title"), "verb": GameText.camp_ui("camp_hub.ritual_defs.summer_matsuri.verb"), "flavor": GameText.camp_ui("camp_hub.ritual_defs.summer_matsuri.flavor"),
 		"gold_base": 50, "mat": "iron", "mat_amt": 3, "metals": 0, "seasonal_item": "firefly_lantern",
 	},
 	"mid_autumn": {
-		"title": "月见供团台", "verb": "拜月奉茶", "flavor": "玉兔灯暖，明月芒草间共饮桂花新酿",
+		"title": GameText.camp_ui("camp_hub.ritual_defs.mid_autumn.title"), "verb": GameText.camp_ui("camp_hub.ritual_defs.mid_autumn.verb"), "flavor": GameText.camp_ui("camp_hub.ritual_defs.mid_autumn.flavor"),
 		"gold_base": 40, "mat": "ash", "mat_amt": 3, "metals": 1, "seasonal_item": "osmanthus_sake",
 	},
 	"halloween": {
-		"title": "南瓜百鬼灯", "verb": "点亮鬼灯", "flavor": "提亮暖橙南瓜灯阵，幽蓝磷火嬉戏庭前",
+		"title": GameText.camp_ui("camp_hub.ritual_defs.halloween.title"), "verb": GameText.camp_ui("camp_hub.ritual_defs.halloween.verb"), "flavor": GameText.camp_ui("camp_hub.ritual_defs.halloween.flavor"),
 		"gold_base": 48, "mat": "hide", "mat_amt": 3, "metals": 0, "seasonal_item": "maple_comb",
 	},
 	"christmas": {
-		"title": "圣夜松灯礼", "verb": "摇响松铃", "flavor": "摇响冬青铜铃，松顶星辉洒满霜雪石阶",
+		"title": GameText.camp_ui("camp_hub.ritual_defs.christmas.title"), "verb": GameText.camp_ui("camp_hub.ritual_defs.christmas.verb"), "flavor": GameText.camp_ui("camp_hub.ritual_defs.christmas.flavor"),
 		"gold_base": 55, "mat": "amber", "mat_amt": 3, "metals": 0, "seasonal_item": "yuzu_brazier_pack",
 	},
 	"new_years_eve": {
-		"title": "除夜守岁炉", "verb": "添柴守岁", "flavor": "往除夜篝火添入新炭，辞旧钟声回荡山城",
+		"title": GameText.camp_ui("camp_hub.ritual_defs.new_years_eve.title"), "verb": GameText.camp_ui("camp_hub.ritual_defs.new_years_eve.verb"), "flavor": GameText.camp_ui("camp_hub.ritual_defs.new_years_eve.flavor"),
 		"gold_base": 50, "mat": "wood", "mat_amt": 15, "metals": 1, "seasonal_item": "snow_crystal_jade",
 	},
 	"lantern_night": {
-		"title": "暖金天灯台", "verb": "放飞天灯", "flavor": "托起暖金孔明灯冉冉升空，寄托旅团远志",
+		"title": GameText.camp_ui("camp_hub.ritual_defs.lantern_night.title"), "verb": GameText.camp_ui("camp_hub.ritual_defs.lantern_night.verb"), "flavor": GameText.camp_ui("camp_hub.ritual_defs.lantern_night.flavor"),
 		"gold_base": 36, "mat": "dust", "mat_amt": 3, "metals": 1,
 	},
 	"bonfire_feast": {
-		"title": "丰宴篝火锅", "verb": "添薪共饮", "flavor": "拨旺庭中大锅篝火，全营欢腾共庆丰收",
+		"title": GameText.camp_ui("camp_hub.ritual_defs.bonfire_feast.title"), "verb": GameText.camp_ui("camp_hub.ritual_defs.bonfire_feast.verb"), "flavor": GameText.camp_ui("camp_hub.ritual_defs.bonfire_feast.flavor"),
 		"gold_base": 45, "mat": "wood", "mat_amt": 16, "metals": 0,
 	},
 	"starlight_watch": {
-		"title": "星夜铜浑仪", "verb": "校准星仪", "flavor": "转动铜仪承接星轨微光，凝结夜露星辉",
+		"title": GameText.camp_ui("camp_hub.ritual_defs.starlight_watch.title"), "verb": GameText.camp_ui("camp_hub.ritual_defs.starlight_watch.verb"), "flavor": GameText.camp_ui("camp_hub.ritual_defs.starlight_watch.flavor"),
 		"gold_base": 35, "mat": "ash", "mat_amt": 3, "metals": 1,
 	},
 }
@@ -171,14 +171,14 @@ static func _bought_ids_for_day(state: Dictionary, day_num: int) -> Array[String
 static func _format_bundle(bundle: Dictionary) -> String:
 	var parts: Array[String] = []
 	if int(bundle.get("gold", 0)) > 0:
-		parts.append("金币 %d" % int(bundle.gold))
+		parts.append(GameText.camp_ui("camp_resources.workshop_shortfall") % int(bundle.gold))
 	if int(bundle.get("wood", 0)) > 0:
-		parts.append("木材 %d" % int(bundle.wood))
+		parts.append(GameText.camp_ui("camp_hub.format_bundle") % int(bundle.wood))
 	for mk: String in SPECIALTY_MATS:
 		if int(bundle.get(mk, 0)) > 0:
 			parts.append("%s %d" % [Data.material_name(mk), int(bundle[mk])])
 	if int(bundle.get("metals", 0)) > 0:
-		parts.append("秘银 %d" % int(bundle.metals))
+		parts.append(GameText.camp_ui("camp_hub.format_bundle_2") % int(bundle.metals))
 	var oil_id := String(bundle.get("oil_id", ""))
 	if not oil_id.is_empty() and int(bundle.get("oil_qty", 0)) > 0:
 		var odef := ForgeWorkshop.oil_def(oil_id)
@@ -221,8 +221,8 @@ static func caravan_offers(state: Dictionary, day_num: int, active: bool) -> Arr
 	var curio_cost := {}
 	var curio_reward := {}
 	if curio_is_metal:
-		curio_title = "星辉秘银匣"
-		curio_sub = "行商珍藏 · 限购一匣"
+		curio_title = GameText.camp_ui("camp_hub.caravan_offers.curio_title")
+		curio_sub = GameText.camp_ui("camp_hub.caravan_offers.curio_sub")
 		curio_cost = {"gold": 95 + camp * 10, "wood": 18 + camp * 2}
 		curio_reward = {"metals": 1}
 	else:
@@ -234,8 +234,8 @@ static func caravan_offers(state: Dictionary, day_num: int, active: bool) -> Arr
 			unlocked_oils.append(ForgeWorkshop.OILS[0])
 		var chosen_oil: Dictionary = unlocked_oils[h3 % unlocked_oils.size()]
 		var oid := String(chosen_oil.get("id", "whetstone"))
-		curio_title = "%s · 行商特供" % String(chosen_oil.get("name", "磨刀油"))
-		curio_sub = "免料直购 · %s" % String(chosen_oil.get("subtitle", "即涂即用"))
+		curio_title = GameText.camp_ui("camp_hub.caravan_offers.curio_title_2") % String(chosen_oil.get("name", GameText.camp_ui("camp_hub.caravan_offers.curio_title_3")))
+		curio_sub = GameText.camp_ui("camp_hub.caravan_offers.curio_sub_2") % String(chosen_oil.get("subtitle", GameText.camp_ui("camp_hub.caravan_offers.curio_sub_3")))
 		curio_cost = {"gold": maxi(36, int(round(float(chosen_oil.get("gold", 40)) * 1.15)))}
 		curio_reward = {"oil_id": oid, "oil_qty": 1}
 
@@ -243,16 +243,16 @@ static func caravan_offers(state: Dictionary, day_num: int, active: bool) -> Arr
 		{
 			"id": "supply",
 			"slot": 0,
-			"title": "行商特料 · %s" % Data.material_name(supply_mat),
-			"subtitle": "特惠直购",
+			"title": GameText.camp_ui("camp_hub.caravan_offers.title") % Data.material_name(supply_mat),
+			"subtitle": GameText.camp_ui("camp_hub.caravan_offers.subtitle"),
 			"cost": {"gold": supply_gold},
 			"reward": {supply_mat: supply_qty},
 		},
 		{
 			"id": "barter",
 			"slot": 1,
-			"title": "划算易货 · %s换%s" % [Data.material_name(barter_from), Data.material_name(barter_to)],
-			"subtitle": "汇率优于熔炉",
+			"title": GameText.camp_ui("camp_hub.caravan_offers.title_2") % [Data.material_name(barter_from), Data.material_name(barter_to)],
+			"subtitle": GameText.camp_ui("camp_hub.caravan_offers.subtitle_2"),
 			"cost": {barter_from: barter_in_qty},
 			"reward": {barter_to: barter_out_qty},
 		},

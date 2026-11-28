@@ -21,34 +21,34 @@ func _init(save_path := DEFAULT_PATH, logger: GameLogger = null) -> void:
 func replace_with_backup(previous: Dictionary, initial: Dictionary) -> Error:
 	if not writable:
 		last_write_phase = "validation"
-		warning = "当前存档受到版本保护，无法覆盖。"
+		warning = GameText.settings_ui("save_store.replace_with_backup.warning")
 		return ERR_UNAUTHORIZED
 	var backup = get_script().new(path + ".before-reset-%d-%d.json" % [int(Time.get_unix_time_from_system()), Time.get_ticks_usec()])
 	var result: Error = backup.write(previous)
 	if result != OK:
 		last_write_phase = "reset_backup"
-		warning = "备份失败，已取消重新开始。"
+		warning = GameText.settings_ui("save_store.replace_with_backup.warning_2")
 		return result
 	result = write(initial)
 	if result != OK:
-		warning = "新存档写入失败，当前旅团保持不变。"
+		warning = GameText.settings_ui("save_store.replace_with_backup.warning_3")
 	return result
 
 ## 恢复最近一次"重置前"的备份。恢复本身也可回退：write() 会先把当前主存档复制成 .bak，
 ## 所以"重置 → 恢复 → 又想回到重置后的状态"这条路没有断。
 func restore_latest() -> Dictionary:
 	if not writable:
-		return {"ok": false, "reason": "当前存档受到版本保护，未做恢复。", "state": {}}
+		return {"ok": false, "reason": GameText.settings_ui("save_store.restore_latest.reason"), "state": {}}
 	var file := latest_reset_backup()
 	if file.is_empty():
-		return {"ok": false, "reason": "找不到可恢复的重置备份。", "state": {}}
+		return {"ok": false, "reason": GameText.settings_ui("save_store.restore_latest.reason_2"), "state": {}}
 	var data := _validate_for_read(_decode(file), "reset_backup")
 	if data.is_empty():
-		return {"ok": false, "reason": "备份文件无法通过校验，未做恢复。", "state": {}}
+		return {"ok": false, "reason": GameText.settings_ui("save_store.restore_latest.reason_3"), "state": {}}
 	var error := write(data)
 	if error != OK:
 		_log(GameLogger.Level.WARN, "Restore write failed", {"phase": last_write_phase, "error": int(error)})
-		return {"ok": false, "reason": "恢复写入失败（错误码 %d），当前进度未变。" % error, "state": {}}
+		return {"ok": false, "reason": GameText.settings_ui("save_store.restore_latest.reason_4") % error, "state": {}}
 	_log(GameLogger.Level.INFO, "Reset backup restored", {"version": CURRENT_VERSION})
 	return {"ok": true, "reason": "", "state": data, "file": file}
 
@@ -78,20 +78,20 @@ func export_to_file(state: Dictionary, dest_path: String) -> Error:
 ## 从外部 JSON 文件导入存档：严格校验并自动迁移旧版本，覆盖前先把当前进度备份为 .before-reset。
 func import_from_file(src_path: String, current_state: Dictionary) -> Dictionary:
 	if not writable:
-		return {"ok": false, "reason": "当前存档受到版本保护，无法导入。", "state": {}}
+		return {"ok": false, "reason": GameText.settings_ui("save_store.import_from_file.reason"), "state": {}}
 	if src_path.strip_edges().is_empty() or not FileAccess.file_exists(src_path):
-		return {"ok": false, "reason": "找不到指定的存档文件。", "state": {}}
+		return {"ok": false, "reason": GameText.settings_ui("save_store.import_from_file.reason_2"), "state": {}}
 	var raw: Variant = _decode(src_path)
 	if raw is Dictionary and int(raw.get("version", 0)) > CURRENT_VERSION:
 		_log(GameLogger.Level.WARN, "Import version unsupported", {"version": int(raw.version), "supported_version": CURRENT_VERSION})
-		return {"ok": false, "reason": "该存档来自更新版本，无法导入。", "state": {}}
+		return {"ok": false, "reason": GameText.settings_ui("save_store.import_from_file.reason_3"), "state": {}}
 	var data := _validate_for_read(raw, "import")
 	if data.is_empty():
-		return {"ok": false, "reason": "所选文件不是有效的远征旅团存档，当前进度未受影响。", "state": {}}
+		return {"ok": false, "reason": GameText.settings_ui("save_store.import_from_file.reason_4"), "state": {}}
 	var err := replace_with_backup(current_state, data)
 	if err != OK:
 		_log(GameLogger.Level.WARN, "Import write failed", {"phase": last_write_phase, "error": int(err)})
-		return {"ok": false, "reason": warning if not warning.is_empty() else ("导入写入失败（错误码 %d）。" % err), "state": {}}
+		return {"ok": false, "reason": warning if not warning.is_empty() else (GameText.settings_ui("save_store.import_from_file") % err), "state": {}}
 	_log(GameLogger.Level.INFO, "Save imported", {"version": CURRENT_VERSION})
 	return {"ok": true, "reason": "", "state": data, "file": src_path}
 
@@ -133,7 +133,7 @@ func read() -> Dictionary:
 		if FileAccess.file_exists(path + ".bak"):
 			var backup := _validate_for_read(_decode(path + ".bak"), "backup")
 			if not backup.is_empty():
-				warning = "主存档缺失，已恢复上次备份。"
+				warning = GameText.settings_ui("save_store.read.warning")
 				_log(GameLogger.Level.WARN, "Save recovered from backup", {"reason": "primary_missing"})
 				return backup
 		_log(GameLogger.Level.INFO, "No primary save found")
@@ -142,7 +142,7 @@ func read() -> Dictionary:
 	# 版本号超过本机支持的上界（CURRENT_VERSION）才算"来自更新版本"。
 	# 这条一定要跟着 CURRENT_VERSION 一起改，否则新档会被自己判成未来档。
 	if raw is Dictionary and int(raw.get("version", 0)) > CURRENT_VERSION:
-		warning = "存档来自较新版本，已暂停自动保存以保护原存档。"
+		warning = GameText.settings_ui("save_store.read.warning_2")
 		writable = false
 		_log(GameLogger.Level.WARN, "Primary save version protected", {"version": int(raw.version), "supported_version": CURRENT_VERSION})
 		return {}
@@ -153,10 +153,10 @@ func read() -> Dictionary:
 	if FileAccess.file_exists(path + ".bak"):
 		data = _validate_for_read(_decode(path + ".bak"), "backup")
 		if not data.is_empty():
-			warning = "主存档读取失败，已恢复上次备份。"
+			warning = GameText.settings_ui("save_store.read.warning_3")
 			_log(GameLogger.Level.WARN, "Save recovered from backup", {"reason": "primary_invalid"})
 			return data
-	warning = "存档读取失败，已启动新旅团；原文件保存在 .damaged 中。"
+	warning = GameText.settings_ui("save_store.read.warning_4")
 	var copy_error := DirAccess.copy_absolute(path, path + ".damaged")
 	_log(GameLogger.Level.ERROR, "Save recovery unavailable", {"damaged_copy_error": int(copy_error)})
 	return {}

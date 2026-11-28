@@ -1,0 +1,39 @@
+{
+	"Root/Banner/BannerRow/CampButton": {
+		"tooltip_text": "[[term:PAGE_FULL/camp]]"
+	},
+	"Root/Banner/BannerRow/CampButton/CampLevel": {
+		"text": "Lv.1"
+	},
+	"Root/Banner/BannerRow/AlmanacButton": {
+		"tooltip_text": "[[term:PAGE_SHORT/almanac]]（7）"
+	},
+	"Root/Banner/BannerRow/UtilityStrip/UtilityRow/HideButton": {
+		"tooltip_text": "隐藏至系统托盘"
+	},
+	"Root/Banner/BannerRow/UtilityStrip/UtilityRow/SettingsButton": {
+		"tooltip_text": "[[term:PAGE_SHORT/settings]]"
+	},
+	"Root/Banner/BannerRow/UtilityStrip/UtilityRow/QuitButton": {
+		"tooltip_text": "保存并退出"
+	},
+	"Root/ContentMargin/Body/Status/Header/Heading": {
+		"text": "[[term:SETTLEMENT_NAME]]休整"
+	},
+	"Root/ContentMargin/Body/Status/Detail": {
+		"text": "编队 2/2    [[term:STATS/cost]] 8/9"
+	},
+	"Root/ContentMargin/Body/Timing/Readout/ProgressLabel": {
+		"text": "下次产出 16 秒"
+	},
+	"Root/ContentMargin/Body/Footer/StockLabel": {
+		"text": "库存"
+	},
+	"Root/ContentMargin/Body/Footer/ExpeditionButton": {
+		"text": "[[term:PAGE_FULL/expedition]]"
+	},
+	"Root/ContentMargin/Body/Footer/ExpandButton": {
+		"tooltip_text": "展开完整[[term:SETTLEMENT_NAME]]",
+		"text": "展开"
+	}
+}

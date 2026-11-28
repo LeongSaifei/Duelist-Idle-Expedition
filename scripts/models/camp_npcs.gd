@@ -13,7 +13,7 @@ const Keepsakes = preload("res://scripts/models/camp_npc_keepsakes.gd")
 const Lines = preload("res://scripts/models/camp_npc_lines.gd")
 
 const BOND_THRESHOLDS := [0, 20, 50, 100, 180, 300]
-const BOND_TITLES := ["初见", "初识", "熟络", "知交", "莫逆", "挚友"]
+const BOND_TITLES := Glossary.BOND_TITLES
 const GROUPS := ["町民", "匠师", "长者", "灵伴"]
 const UNLOCK_TIERS := [1, 6, 12, 21, 30]
 
@@ -412,7 +412,7 @@ static func sleep_grumble_line(id: String) -> String:
 	var grp := String(entry.get("group", "町民"))
 	var pool: Array = Ext.WAKE_GRUMBLES.get(grp, Ext.WAKE_GRUMBLES["町民"])
 	if pool.is_empty():
-		return "唔……大晚上扰人清梦……"
+		return GameText.npc_dialogue("camp_npcs.sleep_grumble_line")
 	return String(pool[posmod(absi(id.hash()), pool.size())])
 
 
@@ -452,7 +452,7 @@ static func is_valid_venue(venue_id: String) -> bool:
 
 
 static func venue_label(venue_id: String) -> String:
-	return String(VENUES.get(venue_id, {}).get("label", "营地"))
+	return String(VENUES.get(venue_id, {}).get("label", GameText.npc_interactions("camp_npcs.venue_label")))
 
 
 static func time_slot_for(env := {}, daylight := Vector3.ZERO) -> String:
@@ -480,24 +480,24 @@ static func time_slot_for(env := {}, daylight := Vector3.ZERO) -> String:
 static func _indoor_shelter_for(id: String) -> Dictionary:
 	match id:
 		"blacksmith_genzo", "carpenter_tatsukichi", "watchman_tetsuzo":
-			return {"venue": "storehouse", "activity": "避雨整备物料"}
+			return {"venue": "storehouse", "activity": GameText.npc_interactions("camp_npcs.indoor_shelter_for.activity")}
 		"storyteller_soan", "tea_maiden_hotaru", "monk_genkai":
-			return {"venue": "teahouse", "activity": "馆中避雨叙话"}
+			return {"venue": "teahouse", "activity": GameText.npc_interactions("camp_npcs.indoor_shelter_for.activity_2")}
 		_:
-			return {"venue": "residence", "activity": "居所檐下避雨"}
+			return {"venue": "residence", "activity": GameText.npc_interactions("camp_npcs.indoor_shelter_for.activity_3")}
 
 
 static func current_schedule_for(id: String, env := {}, daylight := Vector3.ZERO) -> Dictionary:
 	var routine := _routine_of(id)
 	if routine.is_empty():
-		return {"slot": "midday", "venue": home_venue_of(id), "venue_label": venue_label(home_venue_of(id)), "activity": "营地闲步", "sleeping": is_sleeping(id, env, daylight)}
+		return {"slot": "midday", "venue": home_venue_of(id), "venue_label": venue_label(home_venue_of(id)), "activity": GameText.npc_interactions("camp_npcs.current_schedule_for.activity"), "sleeping": is_sleeping(id, env, daylight)}
 	var slot := time_slot_for(env, daylight)
-	var stop: Dictionary = routine.get(slot, routine.get("midday", {"venue": home_venue_of(id), "activity": "营地闲步"}))
+	var stop: Dictionary = routine.get(slot, routine.get("midday", {"venue": home_venue_of(id), "activity": GameText.npc_interactions("camp_npcs.current_schedule_for.activity")}))
 	var v_id := String(stop.get("venue", home_venue_of(id)))
-	var act := String(stop.get("activity", "营地闲步"))
+	var act := String(stop.get("activity", GameText.npc_interactions("camp_npcs.current_schedule_for.activity")))
 	var asleep := is_sleeping(id, env, daylight)
 	if asleep:
-		act = "安稳熟睡中"
+		act = GameText.npc_interactions("camp_npcs.current_schedule_for.act")
 	else:
 		# Weather-aware indoor shelter: storms & rain send outdoor walkers indoors cleanly!
 		var wmode := String(env.get("weather_mode", "clear"))
@@ -522,12 +522,12 @@ static func schedule_summary_for(id: String) -> String:
 	var routine := _routine_of(id)
 	if routine.is_empty():
 		return ""
-	var labels := [["morning", "晨"], ["midday", "昼"], ["evening", "暮"], ["night", "夜"]]
+	var labels := [["morning", GameText.npc_interactions("camp_npcs.schedule_summary_for.labels")], ["midday", GameText.npc_interactions("camp_npcs.schedule_summary_for.labels_2")], ["evening", GameText.npc_interactions("camp_npcs.schedule_summary_for.labels_3")], ["night", GameText.npc_interactions("camp_npcs.schedule_summary_for.labels_4")]]
 	var parts: Array[String] = []
 	for pair in labels:
 		var stop: Dictionary = routine.get(pair[0], {})
 		var v_id := String(stop.get("venue", "veranda"))
-		var short_v := String(VENUES.get(v_id, {}).get("short", "茶亭"))
+		var short_v := String(VENUES.get(v_id, {}).get("short", GameText.npc_interactions("camp_npcs.schedule_summary_for.short_v")))
 		parts.append("%s·%s" % [String(pair[1]), short_v])
 	return " → ".join(parts)
 
@@ -545,12 +545,12 @@ static func venue_interaction_spec(id: String, venue_id: String) -> Dictionary:
 	var bond_amt := int(v_meta.get("bond", VENUE_BOND))
 	return {
 		"venue_id": venue_id,
-		"venue_label": String(v_meta.get("label", "营地")),
-		"verb": String(spec.get("verb", v_meta.get("action", "亲近闲叙"))),
-		"badge": String(v_meta.get("badge", "互动")),
+		"venue_label": String(v_meta.get("label", GameText.npc_interactions("camp_npcs.venue_label"))),
+		"verb": String(spec.get("verb", v_meta.get("action", GameText.npc_interactions("camp_npcs.venue_interaction_spec")))),
+		"badge": String(v_meta.get("badge", GameText.npc_interactions("camp_npcs.venue_interaction_spec_2"))),
 		"bond": bond_amt,
-		"line": String(spec.get("line", "在这儿遇见团长真巧，一起歇会儿吧！")),
-		"repeat": String(spec.get("repeat", "今日这儿已打理妥当，回头再聊。")),
+		"line": String(spec.get("line", GameText.npc_dialogue("camp_npcs.venue_interaction_spec_3"))),
+		"repeat": String(spec.get("repeat", GameText.npc_dialogue("camp_npcs.venue_interaction_spec_4"))),
 		"reward": (spec.get("reward", {"gold": 16}) as Dictionary).duplicate(true),
 	}
 
@@ -613,6 +613,24 @@ static func has_daily_favor(id: String, current_day: int, camp_level: int) -> bo
 	return daily_favor_ids(current_day, camp_level).has(id)
 
 
+const PLAY_DEFAULT_REWARD := {"gold": 10}
+const TOAST_DEFAULT_REWARD := {"wood": 12}
+const LESSON_DEFAULT_REWARD := {"gold": 18}
+
+
+static func _outcome_reward(spec: Dictionary, great: bool, fallback: Dictionary) -> Dictionary:
+	return (spec.get("great_reward" if great else "good_reward", fallback) as Dictionary).duplicate(true)
+
+
+static func _roll_reward_preview(caption: String, detail: String, spec: Dictionary, verb: String, level: int, fallback: Dictionary) -> Dictionary:
+	var multiplier := reward_mult_for(verb, level)
+	var good := scale_reward(_outcome_reward(spec, false, fallback), multiplier)
+	var great := scale_reward(_outcome_reward(spec, true, fallback), multiplier)
+	if good == great:
+		return {"caption": caption, "detail": detail, "reward_amounts": good}
+	return {"caption": caption, "detail": detail, "reward_options": {"good": good, "great": great}}
+
+
 static func play_spec_of(id: String) -> Dictionary:
 	if PLAY_GAMES.has(id):
 		return PLAY_GAMES[id]
@@ -635,15 +653,15 @@ static func favor_spec_of(id: String) -> Dictionary:
 static func roll_play_outcome(id: String, current_day: int, prior_count: int) -> Dictionary:
 	var spec := play_spec_of(id)
 	if spec.is_empty():
-		return {"great": false, "bond": PLAY_BOND_BASE, "tag": "尽兴而归", "line": "今日同乐甚欢。", "reward": {"gold": 10}}
+		return {"great": false, "bond": PLAY_BOND_BASE, "tag": GameText.npc_interactions("camp_npcs.roll_play_outcome.tag"), "line": GameText.npc_dialogue("camp_npcs.roll_play_outcome.line"), "reward": PLAY_DEFAULT_REWARD.duplicate(true)}
 	var h := absi(id.hash() + current_day * 37 + prior_count * 13) % 10
 	var is_great := h < 4
 	return {
 		"great": is_great,
 		"bond": PLAY_BOND_GREAT if is_great else PLAY_BOND_BASE,
-		"tag": String(spec.get("great_tag" if is_great else "good_tag", "尽兴而归")),
-		"line": String(spec.get("great_line" if is_great else "good_line", "今日同乐甚欢。")),
-		"reward": (spec.get("great_reward" if is_great else "good_reward", {"gold": 10}) as Dictionary).duplicate(true),
+		"tag": String(spec.get("great_tag" if is_great else "good_tag", GameText.npc_interactions("camp_npcs.roll_play_outcome.tag"))),
+		"line": String(spec.get("great_line" if is_great else "good_line", GameText.npc_dialogue("camp_npcs.roll_play_outcome.line"))),
+		"reward": _outcome_reward(spec, is_great, PLAY_DEFAULT_REWARD),
 	}
 
 
@@ -670,9 +688,9 @@ static func roll_toast_outcome(id: String, current_day: int, prior_count: int) -
 	return {
 		"great": is_great,
 		"bond": TOAST_BOND_GREAT if is_great else TOAST_BOND_BASE,
-		"tag": String(spec.get("great_tag" if is_great else "good_tag", "小酌尽欢")),
-		"line": String(spec.get("great_line" if is_great else "good_line", "这一盏喝得真痛快！")),
-		"reward": (spec.get("great_reward" if is_great else "good_reward", {"wood": 12}) as Dictionary).duplicate(true),
+		"tag": String(spec.get("great_tag" if is_great else "good_tag", GameText.npc_interactions("camp_npcs.roll_toast_outcome"))),
+		"line": String(spec.get("great_line" if is_great else "good_line", GameText.npc_dialogue("camp_npcs.roll_toast_outcome_2"))),
+		"reward": _outcome_reward(spec, is_great, TOAST_DEFAULT_REWARD),
 	}
 
 
@@ -701,9 +719,9 @@ static func roll_lesson_outcome(id: String, current_day: int, prior_count: int) 
 	return {
 		"great": is_great,
 		"bond": LESSON_BOND_GREAT if is_great else LESSON_BOND_BASE,
-		"tag": String(spec.get("great_tag" if is_great else "good_tag", "有所进益")),
-		"line": String(spec.get("great_line" if is_great else "good_line", "今日请教颇有所得。")),
-		"reward": (spec.get("great_reward" if is_great else "good_reward", {"gold": 18}) as Dictionary).duplicate(true),
+		"tag": String(spec.get("great_tag" if is_great else "good_tag", GameText.npc_interactions("camp_npcs.roll_lesson_outcome"))),
+		"line": String(spec.get("great_line" if is_great else "good_line", GameText.npc_dialogue("camp_npcs.roll_lesson_outcome_2"))),
+		"reward": _outcome_reward(spec, is_great, LESSON_DEFAULT_REWARD),
 	}
 
 
@@ -711,11 +729,11 @@ static func rumor_spec_of(id: String) -> Dictionary:
 	var entry := npc_of(id)
 	var grp := String(entry.get("group", "町民"))
 	var arch := String(entry.get("archetype", "man"))
-	var lbl := "打听风声"
+	var lbl := GameText.npc_interactions("camp_npcs.rumor_spec_of.lbl")
 	if grp == "灵伴" or arch in ["pet_cat", "pet_dog"]:
-		lbl = "嗅探寻踪"
+		lbl = GameText.npc_interactions("camp_npcs.rumor_spec_of.lbl_2")
 	elif arch == "child":
-		lbl = "打听趣闻"
+		lbl = GameText.npc_interactions("camp_npcs.rumor_spec_of.lbl_3")
 	return {
 		"label": lbl,
 		"cost": {"gold": RUMOR_GOLD_COST},
@@ -734,8 +752,8 @@ static func generate_rumor_line(state: Dictionary, camp_level: int, current_day:
 			var wnpc := npc_of(wid)
 			if not wnpc.is_empty():
 				return {
-					"tag": "心愿风声",
-					"line": "听说%s今日正念着「%s」。" % [String(wnpc.name), String(wnpc.get("gift_name", "心意礼"))],
+					"tag": GameText.npc_interactions("camp_npcs.generate_rumor_line.tag"),
+					"line": GameText.npc_dialogue("rumor.wish", {"neighbor": wnpc.name, "gift": wnpc.get("gift_name", GameText.npc_interactions("camp_npcs.generate_rumor_line"))}),
 				}
 	# 2. Reveal an unfulfilled Daily Favor holder!
 	for fid in daily_favor_ids(day_n, camp_level):
@@ -747,24 +765,24 @@ static func generate_rumor_line(state: Dictionary, camp_level: int, current_day:
 			var fspec := favor_spec_of(fid)
 			if not fnpc.is_empty() and not fspec.is_empty():
 				return {
-					"tag": "托付风声",
-					"line": "%s今日托办「%s」，回礼颇丰。" % [String(fnpc.name), String(fspec.get("label", "小托付"))],
+					"tag": GameText.npc_interactions("camp_npcs.generate_rumor_line.tag_2"),
+					"line": GameText.npc_dialogue("rumor.favor", {"neighbor": fnpc.name, "favor": fspec.get("label", GameText.npc_interactions("camp_npcs.generate_rumor_line_2"))}),
 				}
 	# 3. Reveal next upcoming Camp Unlock Tier!
 	for t in UNLOCK_TIERS:
 		if int(t) > camp_level:
 			var newcomers := tier_unlocked_npcs(int(t))
-			var sample_name := String(newcomers[0].name) if not newcomers.is_empty() else "远客"
+			var sample_name := String(newcomers[0].name) if not newcomers.is_empty() else GameText.npc_interactions("camp_npcs.generate_rumor_line.sample_name")
 			return {
-				"tag": "远客风声",
-				"line": "营火升至 Lv.%d，%s等新邻便会来投。" % [int(t), sample_name],
+				"tag": GameText.npc_interactions("camp_npcs.generate_rumor_line.tag_3"),
+				"line": GameText.npc_dialogue("rumor.new_neighbors", {"level": int(t), "neighbor": sample_name}),
 			}
 	# 4. Rich atmospheric fallback rumor
 	var pool := _rumor_fallbacks
 	if pool.is_empty():
 		return {}
 	return {
-		"tag": "町街风声",
+		"tag": GameText.npc_interactions("camp_npcs.generate_rumor_line.tag_4"),
 		"line": String(pool[posmod(absi(speaker_id.hash() + day_n * 11), pool.size())]),
 	}
 
@@ -917,95 +935,93 @@ static func action_plain_ui(id: String, verb: String, snap: Dictionary, venue_id
 	match verb:
 		"greet":
 			if bool(info.get("greeted_today", false)):
-				return {"caption": "再聊聊", "detail": "再聊几句"}
+				return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.greet.caption"), "detail": GameText.npc_interactions("camp_npcs.action_plain_ui.greet.detail")}
 			var reward: Dictionary = entry.get("token_reward", {}) if int(npcs_data.get("daily_tokens_remaining", 0)) > 0 else {}
-			return {"caption": "打招呼", "detail": "聊两句，问声好", "reward_amounts": reward}
+			return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.greet.caption_2"), "detail": GameText.npc_interactions("camp_npcs.action_plain_ui.greet.detail_2"), "reward_amounts": reward}
 		"venue":
 			if bool(info.get("venue_done_today", false)):
-				return {"caption": "再聊聊", "detail": "再聊几句"}
+				return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.greet.caption"), "detail": GameText.npc_interactions("camp_npcs.action_plain_ui.greet.detail")}
 			var vspec := venue_interaction_spec(id, venue_id)
 			var mult := reward_mult_for("venue", int(info.get("bond_level", 0)))
 			var reward := scale_reward(vspec.get("reward", {}), mult)
-			return {"caption": "打招呼", "detail": "聊两句，问声好", "reward_amounts": reward}
+			return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.greet.caption_2"), "detail": String(vspec.verb), "reward_amounts": reward}
 		"play":
 			var pspec := play_spec_of(id)
-			var pname := String(info.get("play_label", pspec.get("label", "小游戏")))
+			var pname := String(info.get("play_label", pspec.get("label", GameText.npc_interactions("camp_npcs.action_plain_ui.play.pname"))))
 			if bool(info.get("played_today", false)):
-				return {"caption": "今日已玩", "detail": "今日已玩过，明日再来"}
-			return {
-				"caption": "逗逗它" if is_pet else "玩一局",
-				"detail": pname, "reward": "一份小礼物",
-			}
+				return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.play.caption"), "detail": GameText.npc_interactions("camp_npcs.action_plain_ui.play.detail")}
+			var caption := GameText.npc_interactions("camp_npcs.action_plain_ui.play.caption_2") if is_pet else GameText.npc_interactions("camp_npcs.action_plain_ui.play")
+			return _roll_reward_preview(caption, pname, pspec, "play", int(info.get("bond_level", 0)), PLAY_DEFAULT_REWARD)
 		"gift":
 			if bool(info.get("gifted_today", false)):
-				return {"caption": "今日已赠", "detail": "今日已送过日常礼，明日再来"}
-			var gname := String(entry.get("gift_name", "心意礼"))
+				return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.gift.caption"), "detail": GameText.npc_interactions("camp_npcs.action_plain_ui.gift.detail")}
+			var gname := String(entry.get("gift_name", GameText.npc_interactions("camp_npcs.action_plain_ui.gift.gname")))
 			var wish_p := bool(info.get("wish_pending", false))
 			if wish_p:
 				return {
-					"caption": "心愿送礼",
-					"detail": "送上今天想要的“%s”" % gname,
+					"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.gift.caption_2"),
+					"detail": GameText.npc_interactions("gift.wish.detail", {"gift": gname}),
 					"reward_amounts": entry.get("wish_reward", {}),
 				}
 			return {
-				"caption": "送礼",
-				"detail": "送出“%s”" % gname,
+				"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.gift.caption_3"),
+				"detail": GameText.npc_interactions("gift.offer.detail", {"gift": gname}),
 			}
 		"bag_gift":
-			return {"caption": "送礼盒", "detail": "送出行囊里的礼盒，不占每日送礼次数"}
+			return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.bag_gift.caption"), "detail": GameText.npc_interactions("camp_npcs.action_plain_ui.bag_gift.detail")}
 		"favor":
 			var fspec := favor_spec_of(id)
-			var fname := String(info.get("favor_label", fspec.get("label", "小委托")))
+			var fname := String(info.get("favor_label", fspec.get("label", GameText.npc_interactions("camp_npcs.action_plain_ui.favor.fname"))))
 			if bool(info.get("favor_done_today", false)):
-				return {"caption": "今日已帮", "detail": "今日委托已完成"}
-			return {"caption": "帮个忙", "detail": fname, "reward_amounts": fspec.get("reward", {})}
+				return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.favor.caption"), "detail": GameText.npc_interactions("camp_npcs.action_plain_ui.favor.detail")}
+			return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.favor.caption_2"), "detail": fname, "reward_amounts": fspec.get("reward", {})}
 		"moment":
 			var moment := active_moment_for(id, env)
-			var mlabel := String(moment.get("label", "共赏"))
+			var mlabel := String(moment.get("label", GameText.npc_interactions("camp_npcs.action_plain_ui.moment.mlabel")))
 			if bool(info.get("moment_done_today", false)):
-				return {"caption": "今日已赏", "detail": "今日已共赏过"}
-			return {"caption": mlabel, "detail": mlabel, "reward": "一份小礼物"}
+				return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.moment.caption"), "detail": GameText.npc_interactions("camp_npcs.action_plain_ui.moment.detail")}
+			var reward: Dictionary = {}
+			if not moment.is_empty():
+				reward = scale_reward(moment_reward_for(id, String(moment.key)), reward_mult_for("moment", int(info.get("bond_level", 0))))
+			return {"caption": mlabel, "detail": mlabel, "reward_amounts": reward}
 		"toast":
 			if bool(info.get("toasted_today", false)):
-				return {"caption": "今日已喂" if is_pet else "今日已喝", "detail": "今日已小聚过，明日再来"}
-			var cap := "喂零食" if is_pet else ("请喝甜茶" if arch == "child" else ("请喝茶" if grp == "长者" else "请喝一杯"))
-			return {
-				"caption": cap,
-				"detail": cap, "reward": "材料回礼",
-			}
+				return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.toast.caption") if is_pet else GameText.npc_interactions("camp_npcs.action_plain_ui.toast"), "detail": GameText.npc_interactions("camp_npcs.action_plain_ui.toast.detail")}
+			var cap := GameText.npc_interactions("camp_npcs.action_plain_ui.toast.cap") if is_pet else (GameText.npc_interactions("camp_npcs.action_plain_ui.toast.cap_2") if arch == "child" else (GameText.npc_interactions("camp_npcs.action_plain_ui.toast_2") if grp == "长者" else GameText.npc_interactions("camp_npcs.action_plain_ui.toast_3")))
+			return _roll_reward_preview(cap, cap, toast_spec_of(id), "toast", int(info.get("bond_level", 0)), TOAST_DEFAULT_REWARD)
 		"lesson":
 			var lspec := lesson_spec_of(id)
-			var lname := String(info.get("lesson_label", lspec.get("label", "请教技艺")))
+			var lname := String(info.get("lesson_label", lspec.get("label", GameText.npc_interactions("camp_npcs.action_plain_ui.lesson.lname"))))
 			if bool(info.get("lesson_done_today", false)):
-				return {"caption": "今日已学", "detail": "今日已请教过，明日再来"}
-			return {
-				"caption": "请教",
-				"detail": lname, "reward": "材料回礼",
-			}
+				return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.lesson.caption"), "detail": GameText.npc_interactions("camp_npcs.action_plain_ui.lesson.detail")}
+			return _roll_reward_preview(GameText.npc_interactions("camp_npcs.action_plain_ui.lesson.caption_2"), lname,
+				lspec, "lesson", int(info.get("bond_level", 0)), LESSON_DEFAULT_REWARD)
 		"rumor":
 			var rem := int(npcs_data.get("rumors_remaining", RUMOR_DAILY_CAP))
-			if bool(info.get("rumor_done_today", false)) or rem <= 0:
-				return {"caption": "今日已问", "detail": "今日已打听过消息"}
+			if rem <= 0:
+				return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.rumor.caption"), "detail": GameText.npc_interactions("camp_npcs.action_plain_ui.rumor.detail")}
+			if bool(info.get("rumor_done_today", false)):
+				return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.rumor.caption"), "detail": GameText.npc_interactions("camp_npcs.action_plain_ui.rumor.detail_2")}
 			return {
-				"caption": "打听消息",
-				"detail": "打听今日谁有心愿或委托（今余 %d 次）" % rem,
+				"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.rumor.caption_2"),
+				"detail": GameText.npc_interactions("rumor.remaining.detail", {"remaining": rem}),
 			}
 		"charm":
 			var cspec := charm_spec_of(id)
-			var csum := String(cspec.get("summary", "今日远征与营地增益"))
-			return {"caption": "领护身符", "detail": "领取今天的护身符", "reward": csum}
+			var csum := String(cspec.get("summary", GameText.npc_interactions("camp_npcs.action_plain_ui.charm.csum")))
+			return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.charm.caption"), "detail": GameText.npc_interactions("camp_npcs.action_plain_ui.charm.detail"), "reward": csum}
 		"keepsake":
 			var ks := Keepsakes.keepsake_of_npc(id)
-			var kname := String(ks.get("name", "挚友信物"))
-			return {"caption": "领信物", "detail": "领取专属信物", "reward": kname}
+			var kname := String(ks.get("name", GameText.npc_interactions("camp_npcs.action_plain_ui.keepsake.kname")))
+			return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.keepsake.caption"), "detail": GameText.npc_interactions("camp_npcs.action_plain_ui.keepsake.detail"), "reward": kname}
 		"wake":
-			return {"caption": "叫醒", "detail": "摇铃叫醒，再聊几句"}
+			return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.wake.caption"), "detail": GameText.npc_interactions("camp_npcs.action_plain_ui.wake.detail")}
 		"codex":
-			return {"caption": "看档案", "detail": "打开图鉴看传记、喜好与信物"}
+			return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.codex.caption"), "detail": GameText.npc_interactions("camp_npcs.action_plain_ui.codex.detail")}
 		"tea_party":
 			if bool(npcs_data.get("tea_party_done", false)):
-				return {"caption": "今日已聚", "detail": "今日已围炉聚过，明日再来"}
-			return {"caption": "围炉煮茶", "detail": "邀全营邻里一起喝茶"}
+				return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.tea_party.caption"), "detail": GameText.npc_interactions("camp_npcs.action_plain_ui.tea_party.detail")}
+			return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.tea_party.caption_2"), "detail": GameText.npc_interactions("camp_npcs.action_plain_ui.tea_party.detail_2")}
 	return {"caption": "", "detail": ""}
 
 
@@ -1218,8 +1234,8 @@ static func active_moment_for(id: String, env := {}) -> Dictionary:
 		var lines: Dictionary = fspec.get("lines", {})
 		return {
 			"key": "occasion:" + occ,
-			"label": String(fspec.get("label", "共庆佳节")),
-			"line": String(lines.get(grp, "佳节良辰，愿旅团常安！")),
+			"label": String(fspec.get("label", GameText.npc_interactions("camp_npcs.active_moment_for"))),
+			"line": String(lines.get(grp, GameText.npc_dialogue("camp_npcs.active_moment_for_2"))),
 			"ema_variant": String(fspec.get("ema_variant", occ)),
 			"reward": (fspec.get("reward", {"gold": 20}) as Dictionary).duplicate(true),
 		}
@@ -1229,25 +1245,25 @@ static func active_moment_for(id: String, env := {}) -> Dictionary:
 	if not phenom.is_empty():
 		if moments.has(phenom):
 			var m: Dictionary = moments[phenom]
-			return {"key": phenom, "label": String(m.get("label", "共赏天时")), "line": String(m.get("line", "")), "ema_variant": phenom}
+			return {"key": phenom, "label": String(m.get("label", GameText.npc_interactions("camp_npcs.active_moment_for_3"))), "line": String(m.get("line", "")), "ema_variant": phenom}
 		match phenom:
 			"rainbow":
-				return {"key": "rainbow", "label": "同赏长虹", "line": "雨霁见长虹，今日必有好运！", "ema_variant": "rainbow"}
+				return {"key": "rainbow", "label": GameText.npc_interactions("camp_npcs.active_moment_for.label"), "line": GameText.npc_dialogue("camp_npcs.active_moment_for.line"), "ema_variant": "rainbow"}
 			"fireflies":
-				return {"key": "fireflies", "label": "夏夜赏萤", "line": "流萤漫过屋檐，夏夜格外温柔。", "ema_variant": "fireflies"}
+				return {"key": "fireflies", "label": GameText.npc_interactions("camp_npcs.active_moment_for.label_2"), "line": GameText.npc_dialogue("camp_npcs.active_moment_for.line_2"), "ema_variant": "fireflies"}
 			"full_moon":
-				return {"key": "full_moon", "label": "共赏清辉", "line": "十五明月当空，不妨驻足共赏。", "ema_variant": "full_moon"}
+				return {"key": "full_moon", "label": GameText.npc_interactions("camp_npcs.active_moment_for.label_3"), "line": GameText.npc_dialogue("camp_npcs.active_moment_for.line_3"), "ema_variant": "full_moon"}
 			"blood_moon":
-				return {"key": "blood_moon", "label": "同观赤月", "line": "赤月罕见奇观，大伙守望相助。", "ema_variant": "blood_moon"}
+				return {"key": "blood_moon", "label": GameText.npc_interactions("camp_npcs.active_moment_for.label_4"), "line": GameText.npc_dialogue("camp_npcs.active_moment_for.line_4"), "ema_variant": "blood_moon"}
 			"meteors":
-				return {"key": "meteors", "label": "流星许愿", "line": "流星划过夜空，许个平安愿！", "ema_variant": "meteors"}
+				return {"key": "meteors", "label": GameText.npc_interactions("camp_npcs.active_moment_for.label_5"), "line": GameText.npc_dialogue("camp_npcs.active_moment_for.line_5"), "ema_variant": "meteors"}
 	# 3. Granular Weather Moments (sunshower, hoarfrost, sleet, thunderstorm, dense_fog, hail, hurricane, snow, rain, summer_sun)
 	var wkey := String(env.get("weather_key", ""))
 	if not wkey.is_empty() and Ext.WEATHER_MOMENTS.has(wkey):
 		var wm: Dictionary = Ext.WEATHER_MOMENTS[wkey]
 		return {
 			"key": "weather:" + wkey,
-			"label": String(wm.get("label", "共赏天时")),
+			"label": String(wm.get("label", GameText.npc_interactions("camp_npcs.active_moment_for_3"))),
 			"line": String(wm.get("line", "")),
 			"ema_variant": String(wm.get("ema_variant", "rain")),
 			"reward": (wm.get("reward", {"gold": 16}) as Dictionary).duplicate(true),
@@ -1255,16 +1271,16 @@ static func active_moment_for(id: String, env := {}) -> Dictionary:
 	var wmode := String(env.get("weather_mode", "clear"))
 	if wmode in ["rain", "moderate_rain", "severe", "lightning"] and moments.has("rain"):
 		var m: Dictionary = moments["rain"]
-		return {"key": "rain", "label": String(m.get("label", "听雨小叙")), "line": String(m.get("line", "")), "ema_variant": "rain"}
+		return {"key": "rain", "label": String(m.get("label", GameText.npc_interactions("camp_npcs.active_moment_for_4"))), "line": String(m.get("line", "")), "ema_variant": "rain"}
 	if wmode == "fog" and moments.has("fog"):
 		var m: Dictionary = moments["fog"]
-		return {"key": "fog", "label": String(m.get("label", "雾晨同游")), "line": String(m.get("line", "")), "ema_variant": "fog"}
+		return {"key": "fog", "label": String(m.get("label", GameText.npc_interactions("camp_npcs.active_moment_for_5"))), "line": String(m.get("line", "")), "ema_variant": "fog"}
 	if wmode == "light_snow" and moments.has("light_snow"):
 		var m: Dictionary = moments["light_snow"]
-		return {"key": "light_snow", "label": String(m.get("label", "雪中同乐")), "line": String(m.get("line", "")), "ema_variant": "light_snow"}
+		return {"key": "light_snow", "label": String(m.get("label", GameText.npc_interactions("camp_npcs.active_moment_for_6"))), "line": String(m.get("line", "")), "ema_variant": "light_snow"}
 	if bool(env.get("summer_sun", false)) and moments.has("summer_sun"):
 		var m: Dictionary = moments["summer_sun"]
-		return {"key": "summer_sun", "label": String(m.get("label", "檐阴小憩")), "line": String(m.get("line", "")), "ema_variant": "summer_sun"}
+		return {"key": "summer_sun", "label": String(m.get("label", GameText.npc_interactions("camp_npcs.active_moment_for_7"))), "line": String(m.get("line", "")), "ema_variant": "summer_sun"}
 	return {}
 
 
@@ -1314,32 +1330,23 @@ static func pets_bond_reached(state: Dictionary, min_level: int) -> bool:
 
 
 static func cost_label(cost: Dictionary) -> String:
-	var names := {
-		"gold": "金币",
-		"wood": "木材",
-		"iron": "铁锭",
-		"hide": "兽皮",
-		"dust": "星尘",
-		"ash": "灵灰",
-		"amber": "琥珀",
-	}
 	var parts: Array[String] = []
 	for key in cost:
 		var amt := int(cost[key])
 		if amt > 0:
-			parts.append("%s ×%d" % [String(names.get(key, key)), amt])
+			parts.append("%s ×%d" % [Glossary.resource_name(key), amt])
 	return "、".join(parts)
 
 
 static func short_cost_label(cost: Dictionary) -> String:
 	var names := {
-		"gold": "金",
-		"wood": "木",
-		"iron": "铁",
-		"hide": "皮",
-		"dust": "尘",
-		"ash": "灰",
-		"amber": "琥珀",
+		"gold": GameText.npc_interactions("camp_npcs.short_cost_label.gold"),
+		"wood": GameText.npc_interactions("camp_npcs.short_cost_label.wood"),
+		"iron": GameText.npc_interactions("camp_npcs.short_cost_label.iron"),
+		"hide": GameText.npc_interactions("camp_npcs.short_cost_label.hide"),
+		"dust": GameText.npc_interactions("camp_npcs.short_cost_label.dust"),
+		"ash": GameText.npc_interactions("camp_npcs.short_cost_label.ash"),
+		"amber": Glossary.resource_name("amber"),
 	}
 	var parts: Array[String] = []
 	for key in cost:
@@ -1356,13 +1363,13 @@ static func contextual_line(id: String, env := {}, verb := "greet", story_index 
 	if entry.is_empty():
 		return ""
 	if verb == "wish_gift":
-		return String(entry.get("wish_reply", entry.get("gift_reply", "正合心意，多谢！")))
+		return String(entry.get("wish_reply", entry.get("gift_reply", GameText.npc_dialogue("camp_npcs.contextual_line"))))
 	if verb == "gift":
-		return String(entry.get("gift_reply", "多谢你的心意！"))
+		return String(entry.get("gift_reply", GameText.npc_dialogue("camp_npcs.contextual_line_2")))
 	if verb == "favor":
 		var fspec := favor_spec_of(id)
 		if not fspec.is_empty():
-			return String(fspec.get("reply", "帮了大忙，多谢团长！"))
+			return String(fspec.get("reply", GameText.npc_dialogue("camp_npcs.contextual_line_3")))
 	if verb == "moment":
 		var m := active_moment_for(id, env)
 		if not m.is_empty() and not String(m.get("line", "")).is_empty():
@@ -1398,7 +1405,7 @@ static func contextual_line(id: String, env := {}, verb := "greet", story_index 
 		return String(greetings["fog"])
 	if bool(env.get("summer_sun", false)) and greetings.has("summer_sun"):
 		return String(greetings["summer_sun"])
-	var plain := String(greetings.get("evening", "")) if (phase == "evening" and greetings.has("evening")) else String(greetings.get("clear", "今日营地安好。"))
+	var plain := String(greetings.get("evening", "")) if (phase == "evening" and greetings.has("evening")) else String(greetings.get("clear", GameText.npc_dialogue("camp_npcs.contextual_line_4")))
 	if bond_level >= 0:
 		var tl := Lines.tier_line(id, bond_level)
 		# 平常天时：按营历日交替「情谊专属问候 / 应时问候」，挚友档更常说体己话。
@@ -1527,31 +1534,31 @@ static func snapshot(state: Dictionary, camp_level: int, current_day: int, env :
 			"woken_today": int(row.get("wake_day", 0)) == day_n,
 			"toast_day": int(row.get("toast_day", 0)),
 			"toasted_today": toasted_today,
-			"toast_label": String(tspec.get("label", "对酌小饮")),
+			"toast_label": String(tspec.get("label", GameText.npc_interactions("camp_npcs.snapshot"))),
 			"toast_cost": (tspec.get("cost", {}) as Dictionary).duplicate(true),
 			"toast_unlocked": is_verb_unlocked("toast", lvl),
 			"lesson_day": int(row.get("lesson_day", 0)),
 			"lesson_done_today": lesson_done_today,
-			"lesson_label": String(lspec.get("label", "请教技艺")),
+			"lesson_label": String(lspec.get("label", GameText.npc_interactions("camp_npcs.snapshot_2"))),
 			"lesson_cost": (lspec.get("cost", {}) as Dictionary).duplicate(true),
 			"lesson_unlocked": is_verb_unlocked("lesson", lvl),
 			"generous": lvl >= GENEROUS_LEVEL,
 			"rumor_day": int(row.get("rumor_day", 0)),
 			"rumor_done_today": rumor_done_today,
-			"rumor_label": String(rspec.get("label", "打听风声")),
+			"rumor_label": String(rspec.get("label", GameText.npc_interactions("camp_npcs.rumor_spec_of.lbl"))),
 			"rumor_cost": (rspec.get("cost", {}) as Dictionary).duplicate(true),
 			"sleeping": bool(cur_sched.get("sleeping", false)),
 			"home_venue": home_venue_of(id),
 			"home_venue_label": venue_label(home_venue_of(id)),
 			"current_venue": String(cur_sched.get("venue", "veranda")),
-			"current_venue_label": String(cur_sched.get("venue_label", "茶亭")),
-			"current_activity": String(cur_sched.get("activity", "营地闲步")),
+			"current_venue_label": String(cur_sched.get("venue_label", GameText.npc_interactions("camp_npcs.schedule_summary_for.short_v"))),
+			"current_activity": String(cur_sched.get("activity", GameText.npc_interactions("camp_npcs.current_schedule_for.activity"))),
 			"schedule_summary": schedule_summary_for(id),
 			"greeted_today": greeted_today,
 			"gifted_today": gifted_today,
 			"moment_done_today": moment_done_today,
 			"played_today": played_today,
-			"play_label": String(pspec.get("label", "同乐一局")),
+			"play_label": String(pspec.get("label", GameText.npc_interactions("camp_npcs.snapshot_3"))),
 			"play_kind": String(pspec.get("kind", "tea_guess")),
 			"has_wish": has_wish,
 			"wish_pending": wish_pending,
@@ -1559,7 +1566,7 @@ static func snapshot(state: Dictionary, camp_level: int, current_day: int, env :
 			"has_favor": has_favor,
 			"favor_pending": favor_pending,
 			"favor_done_today": favor_done_today,
-			"favor_label": String(fspec.get("label", "小委托")),
+			"favor_label": String(fspec.get("label", GameText.npc_interactions("camp_npcs.snapshot_4"))),
 			"favor_cost": fcost,
 			"favor_short_cost": short_cost_label(fcost),
 			"favor_cost_text": cost_label(fcost),
@@ -1568,7 +1575,7 @@ static func snapshot(state: Dictionary, camp_level: int, current_day: int, env :
 			"favor_reward_text": cost_label(frew),
 			"moment": moment_info,
 			"moment_pending": moment_pending,
-			"greet_verb": String(entry.get("greet_verb", "打招呼")),
+			"greet_verb": String(entry.get("greet_verb", GameText.npc_interactions("camp_npcs.snapshot_5"))),
 			"anim_kind": String(entry.get("anim_kind", "tea_pour")),
 			"gift_label": String(entry.gift_label),
 			"gift_name": String(entry.gift_name),

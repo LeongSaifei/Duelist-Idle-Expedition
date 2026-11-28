@@ -137,8 +137,8 @@ func _build_system_ribbon() -> void:
 		return
 	system_menu_btn = Button.new()
 	system_menu_btn.name = "SystemMenuButton"
-	system_menu_btn.tooltip_text = "营地菜单"
-	system_menu_btn.accessibility_name = "营地系统菜单"
+	system_menu_btn.tooltip_text = GameText.tooltips("camp_topbar_ribbons.build_system_ribbon.system_menu_btn")
+	system_menu_btn.accessibility_name = GameText.camp_ui("camp_topbar_ribbons.build_system_ribbon.system_menu_btn_accessibility_name")
 	system_menu_btn.focus_mode = Control.FOCUS_NONE
 	system_menu_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	system_menu_btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -151,7 +151,7 @@ func _build_system_ribbon() -> void:
 
 	system_ribbon = _create_ribbon("SystemRibbon", 144.0, 3)
 
-	system_settings_btn = Ribbon.make_action_button("设置", "设置与存档", false, func():
+	system_settings_btn = Ribbon.make_action_button(GameText.camp_ui("camp_topbar_ribbons.build_system_ribbon.system_settings_btn"), GameText.camp_ui("camp_topbar_ribbons.build_system_ribbon.system_settings_btn_2"), false, func():
 		close_all()
 		if _nav_refs.has("settings") and is_instance_valid(_nav_refs.settings):
 			_nav_refs.settings.pressed.emit(),
@@ -159,7 +159,7 @@ func _build_system_ribbon() -> void:
 	system_ribbon.row.add_child(system_settings_btn)
 	system_ribbon.row.add_child(Ribbon.make_hairline())
 
-	system_save_row = Ribbon.make_action_button("保存", "立即保存", false, func():
+	system_save_row = Ribbon.make_action_button(GameText.camp_ui("camp_topbar_ribbons.build_system_ribbon.system_save_row"), GameText.camp_ui("camp_topbar_ribbons.build_system_ribbon.system_save_row_2"), false, func():
 		close_all()
 		if _dock_refs.has("save") and is_instance_valid(_dock_refs.save):
 			_dock_refs.save.pressed.emit(),
@@ -167,7 +167,7 @@ func _build_system_ribbon() -> void:
 	system_ribbon.row.add_child(system_save_row)
 	system_ribbon.row.add_child(Ribbon.make_hairline())
 
-	var hide_btn := Ribbon.make_action_button("托盘", "隐藏至系统托盘", false, func():
+	var hide_btn := Ribbon.make_action_button(GameText.camp_ui("camp_topbar_ribbons.build_system_ribbon.hide_btn"), GameText.camp_ui("camp_topbar_ribbons.build_system_ribbon.hide_btn_2"), false, func():
 		close_all()
 		if _dock_refs.has("hide_dock") and is_instance_valid(_dock_refs.hide_dock):
 			_dock_refs.hide_dock.pressed.emit(),
@@ -175,7 +175,7 @@ func _build_system_ribbon() -> void:
 	system_ribbon.row.add_child(hide_btn)
 	system_ribbon.row.add_child(Ribbon.make_hairline())
 
-	var quit_btn := Ribbon.make_action_button("退出", "保存并退出", true, func():
+	var quit_btn := Ribbon.make_action_button(GameText.camp_ui("camp_topbar_ribbons.build_system_ribbon.quit_btn"), GameText.camp_ui("camp_topbar_ribbons.build_system_ribbon.quit_btn_2"), true, func():
 		close_all()
 		if _dock_refs.has("quit") and is_instance_valid(_dock_refs.quit):
 			_dock_refs.quit.pressed.emit(),

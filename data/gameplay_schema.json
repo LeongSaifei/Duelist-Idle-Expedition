@@ -589,7 +589,12 @@
         "drop_weight?": "int",
         "min_region?": "int",
         "season?": "int",
-        "season_bond_gain?": "int"
+        "season_bond_gain?": "int",
+        "codex_jump": "string",
+        "codex_short": "string",
+        "codex_source": "string",
+        "codex_order": "int",
+        "icon_id?": "string"
       }
     ],
     "curio_sets": [
@@ -1452,6 +1457,44 @@
         "mage": "string",
         "tank": "string"
       }
-    ]
+    ],
+    "stage_overrides?": {
+      "*": {
+        "desc": "string",
+        "scale": {
+          "$number": "float",
+          "min": 0.001
+        },
+        "duel?": "bool",
+        "seconds?": {
+          "$number": "float",
+          "min": 0.001
+        },
+        "waves": [
+          {
+            "enemies": [
+              {
+                "class_id": "string",
+                "cell": [
+                  {
+                    "$number": "int",
+                    "min": 0
+                  }
+                ],
+                "hp": {
+                  "$number": "float",
+                  "min": 0.001
+                },
+                "dmg": {
+                  "$number": "float",
+                  "min": 0
+                },
+                "boss?": "bool"
+              }
+            ]
+          }
+        ]
+      }
+    }
   }
 }

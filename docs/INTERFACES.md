@@ -274,10 +274,11 @@
 
 ## 统一术语与文案契约（`Glossary` / `CopyFormat` / `CopyCatalog`）
 
-全游戏语言层分为三份纯静态契约（零视图依赖、零磁盘 I/O）：
+模型与视图共用以下语言接口。
 - `scripts/contracts/glossary.gd`：专业术语唯一真相源（八大资材、六大职业、十一大页面与场所、28 款物品、14 项锻件、36 件挚友信物、36 位邻里姓名/头衔、十大地域及淘汰漂移词映射 `RETIRED_TERMS`）；
 - `scripts/contracts/copy_format.gd`：数字、符号与标点排版接口（`Lv.N`、`×N`、减号 `−`、资材有序输出与按钮长度校验）；
-- `scripts/contracts/copy_catalog.gd`：全游戏通俗说明、帮助指南、空态引导、弹窗与操作反馈文案总表（统一供模型与视图读取，防止文绉绉表达与重复抄写）。
+- `scripts/contracts/copy_catalog.gd`：读取按用途组织的 [共用文案 JSON](../data/copy/)，向模型与视图提供原有的键和格式接口。
+- `scripts/contracts/game_text.gd` 提供页面文字、悬停提示和 NPC 对白模板。场景默认文字由 `scene_copy.gd` 从同名场景文案表按节点路径和属性填入。
 
 完整对照表与写作规范见 [术语词典与文案规范](GLOSSARY.md)，静态检查命令为 `python3 tools/check_glossary.py --docs`。
 

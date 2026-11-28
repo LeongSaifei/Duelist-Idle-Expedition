@@ -2,6 +2,7 @@ extends RefCounted
 ## Presents the battle report, actions and settlement animation.
 
 
+const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
@@ -144,7 +145,7 @@ static func _build_settlement(host: Control) -> void:
 	host.settle_unlock.visible = false
 	meta_col.add_child(host.settle_unlock)
 
-	host.settle_no_loot = _paper_label(host, "未获奖励", 12, UI.MUTED)
+	host.settle_no_loot = _paper_label(host, GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_no_loot"), 12, UI.MUTED)
 	host.settle_no_loot.visible = false
 	meta_col.add_child(host.settle_no_loot)
 
@@ -327,24 +328,24 @@ static func _build_settlement(host: Control) -> void:
 	host.settle_panel.resized.connect(host._size_settlement_shade)
 	_arrange_settlement(host)
 
-	host.settle_map_button = _button(host, "舆图", func(): host.settle_action.emit("map"))
+	host.settle_map_button = _button(host, GameText.battle_ui("expedition_page_canvas.build_chapter_plaque.host__popup_head_title_text"), func(): host.settle_action.emit("map"))
 	UI.button_icon(host.settle_map_button, "map", 16)
-	host.settle_map_button.tooltip_text = "返回舆图（M）"
+	host.settle_map_button.tooltip_text = GameText.tooltips("expedition_report_presenter.build_settlement.host_settle_map_button")
 	host.settle_actions.add_child(host.settle_map_button)
-	host.settle_team_button = _button(host, "整备", func(): host.settle_action.emit("team"))
+	host.settle_team_button = _button(host, GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_team_button"), func(): host.settle_action.emit("team"))
 	UI.button_icon(host.settle_team_button, "party", 16)
-	host.settle_team_button.tooltip_text = "前往居所升级或强化"
+	host.settle_team_button.tooltip_text = GameText.tooltips("expedition_report_presenter.build_settlement.host_settle_team_button")
 	host.settle_actions.add_child(host.settle_team_button)
-	host.settle_redeploy_button = _button(host, "调阵", func(): host.settle_action.emit("redeploy"))
-	host.settle_redeploy_button.tooltip_text = "回到本关重新编队与布阵"
+	host.settle_redeploy_button = _button(host, GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_redeploy_button"), func(): host.settle_action.emit("redeploy"))
+	host.settle_redeploy_button.tooltip_text = GameText.tooltips("expedition_report_presenter.build_settlement.host_settle_redeploy_button")
 	host.settle_actions.add_child(host.settle_redeploy_button)
-	host.settle_retry_button = _button(host, "再战", func(): host.settle_action.emit("retry"))
+	host.settle_retry_button = _button(host, GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_retry_button"), func(): host.settle_action.emit("retry"))
 	UI.button_icon(host.settle_retry_button, "retry", 16)
-	host.settle_retry_button.tooltip_text = "再战本关（R）"
+	host.settle_retry_button.tooltip_text = GameText.tooltips("expedition_report_presenter.build_settlement.host_settle_retry_button")
 	host.settle_actions.add_child(host.settle_retry_button)
-	host.settle_next_button = _button(host, "下一关", func(): host.settle_action.emit("next"))
+	host.settle_next_button = _button(host, GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_next_button"), func(): host.settle_action.emit("next"))
 	UI.button_icon(host.settle_next_button, "next", 16)
-	host.settle_next_button.tooltip_text = "进入下一关（Enter）"
+	host.settle_next_button.tooltip_text = GameText.tooltips("expedition_report_presenter.build_settlement.host_settle_next_button")
 	host.settle_actions.add_child(host.settle_next_button)
 
 
@@ -579,10 +580,10 @@ static func _show_settlement(host: Control, data: Dictionary) -> void:
 	var defeat_reason  := str(data.get("defeat_reason", ""))
 	var team  := str(data.get("team_label", ""))
 	var show_team  = (int(data.get("team", 0)) > 0 or (host.team_label != null and host.team_label.visible)) and not team.is_empty()
-	host.settle_title.text = "惨胜" if mutual else ("胜利" if won else "失利")
+	host.settle_title.text = GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_title_text") if mutual else (GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_title_text_2") if won else GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_title_text_3"))
 	if host.settle_seal is TriumphBanner:
-		var seal_glyph  := "惨" if mutual else ("胜" if won else "败")
-		var banner_headline  := "惨 胜" if mutual else (("首 捷" if first else "凯 旋") if won else "败 北")
+		var seal_glyph  := GameText.battle_ui("expedition_report_presenter.show_settlement.seal_glyph") if mutual else (GameText.battle_ui("expedition_report_presenter.show_settlement.seal_glyph_2") if won else GameText.battle_ui("expedition_report_presenter.show_settlement.seal_glyph_3"))
+		var banner_headline  := GameText.battle_ui("expedition_report_presenter.show_settlement.banner_headline") if mutual else ((GameText.battle_ui("expedition_report_presenter.show_settlement.banner_headline_2") if first else GameText.battle_ui("expedition_report_presenter.show_settlement.banner_headline_3")) if won else GameText.battle_ui("expedition_report_presenter.show_settlement.banner_headline_4"))
 		var banner_mood  := "mutual" if mutual else ("victory" if won else "defeat")
 		(host.settle_seal as TriumphBanner).configure(seal_glyph, banner_headline, banner_mood, host._motion_enabled)
 	if host.settle_scroll_paper != null:
@@ -591,7 +592,7 @@ static func _show_settlement(host: Control, data: Dictionary) -> void:
 	host.settle_stage.text = ("%s · %s" % [team, host.stage_label.text]) if show_team else host.stage_label.text
 	# 胜利已通关不啰嗦重复显示 3/3；仅失利未打满波次时提示进度
 	host.settle_wave.visible = (not won) and int(data.get("waves", 0)) > 1
-	host.settle_wave.text = "%d/%d波" % [int(data.get("wave", 0)), int(data.get("waves", 0))]
+	host.settle_wave.text = GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_wave_text") % [int(data.get("wave", 0)), int(data.get("waves", 0))]
 	host.settle_time.text = "%ds" % int(data.get("seconds", 0))
 	host.settle_no_loot.visible = false
 	host.settle_loot.visible = won
@@ -602,20 +603,21 @@ static func _show_settlement(host: Control, data: Dictionary) -> void:
 	host.settle_unlock.visible = won and not notice.is_empty()
 	var ustats: Array = data.get("unit_stats", [])
 	if won:
-		var loot  := "金币 +%d    木材 +%d" % [int(data.get("gold", 0)), int(data.get("wood", 0))]
+		var loot := GameText.battle_ui("expedition_report_presenter.show_settlement.loot", true) % [int(data.get("gold", 0)), int(data.get("wood", 0))]
 		if int(data.get("metals", 0)) > 0:
-			loot += "    秘银 +%d" % int(data.get("metals", 0))
-		host.settle_loot.set_value(loot)
+			loot += GameText.battle_ui("expedition_report_presenter.show_settlement", true) % int(data.get("metals", 0))
+		host.settle_loot.set_value(preload("res://scripts/contracts/glossary.gd").resolve_copy(loot))
+		ResourceTooltip.assign(host.settle_loot, loot)
 		var b_tags: Array[String] = []
 		if bool(data.get("fortune_used", false)):
-			b_tags.append("招财+35%")
+			b_tags.append(GameText.battle_ui("expedition_report_presenter.show_settlement_2"))
 		var b_mat  := String(data.get("bonus_mat", ""))
 		if not b_mat.is_empty():
 			var DataRef = preload("res://scripts/models/game_data.gd")
-			b_tags.append("寻珍+%s" % DataRef.material_name(b_mat))
+			b_tags.append(GameText.battle_ui("expedition_report_presenter.show_settlement_3") % DataRef.material_name(b_mat))
 		var oil_u: Dictionary = data.get("oil_used", {}) if data.get("oil_used") is Dictionary else {}
 		if bool(oil_u.get("drum_protected", false)):
-			b_tags.append("鼓令护油")
+			b_tags.append(GameText.battle_ui("expedition_report_presenter.show_settlement_4"))
 		if host.settle_bonus_lbl != null:
 			host.settle_bonus_lbl.visible = not b_tags.is_empty()
 			host.settle_bonus_lbl.text = " · ".join(b_tags)
@@ -628,13 +630,13 @@ static func _show_settlement(host: Control, data: Dictionary) -> void:
 			host.settle_curio_btn.visible = has_curio
 			if has_curio:
 				host.settle_curio_btn.icon = UI.Icons.item(cid)
-				host.settle_curio_btn.text = "%s%s" % [cname if not cname.is_empty() else cid, " · 新收录" if cnew else ""]
-				host.settle_curio_btn.tooltip_text = "珍玩「%s」· 点击前往行囊" % (cname if not cname.is_empty() else cid)
+				host.settle_curio_btn.text = "%s%s" % [cname if not cname.is_empty() else cid, GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_curio_btn_text") if cnew else ""]
+				host.settle_curio_btn.tooltip_text = GameText.tooltips("expedition_report_presenter.show_settlement.host_settle_curio_btn") % (cname if not cname.is_empty() else cid)
 		if first:
-			host.settle_note.text = "首通 · 秘银满" if int(data.get("metals_overflow", 0)) > 0 else "首通"
+			host.settle_note.text = GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_note_text") if int(data.get("metals_overflow", 0)) > 0 else GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_note_text_2")
 		else:
 			var pct  := int(round(float(data.get("rate", 1.0)) * 100.0))
-			host.settle_note.text = "再战收益 %d%%" % pct
+			host.settle_note.text = GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_note_text_3") % pct
 	else:
 		host._settle_curio_id = ""
 		if host.settle_bonus_lbl != null:
@@ -647,11 +649,11 @@ static func _show_settlement(host: Control, data: Dictionary) -> void:
 	host.settle_note.visible = (not host.settle_note.text.is_empty()) and (not hide_dup_first)
 	if won and not first:
 		var pct  := int(round(float(data.get("rate", 1.0)) * 100.0))
-		host.settle_note.tooltip_text = "已首通 · 重复挑战金木 %d%%，无秘银" % pct
+		ResourceTooltip.assign(host.settle_note, GameText.tooltips("expedition_report_presenter.show_settlement.host_settle_note", true) % pct)
 	elif int(data.get("metals_overflow", 0)) > 0:
-		host.settle_note.tooltip_text = "秘银库存已满，本次 %d 枚额外秘银未能入账。" % int(data.metals_overflow)
+		ResourceTooltip.assign(host.settle_note, GameText.tooltips("expedition_report_presenter.show_settlement.host_settle_note_2", true) % int(data.metals_overflow))
 	else:
-		host.settle_note.tooltip_text = host.settle_note.text
+		ResourceTooltip.assign(host.settle_note, host.settle_note.text)
 	_populate_settlement_stats(host, ustats, won)
 	var delay  := int(round(float(data.get("delay", 0.0))))
 	var auto  := bool(data.get("auto", false))
@@ -703,18 +705,18 @@ static func _show_settlement(host: Control, data: Dictionary) -> void:
 			var label  := String(entry.get("name", ""))
 			if not label.is_empty() and not names.has(label):
 				names.append(label)
-		var shown  := names[0] if names.size() == 1 else ("%s等%d种" % [names[0], names.size()]) if not names.is_empty() else ""
+		var shown  := names[0] if names.size() == 1 else (GameText.battle_ui("expedition_report_presenter.show_settlement_5") % [names[0], names.size()]) if not names.is_empty() else ""
 		host.settle_codex_button.text = ""
-		host.settle_codex_button.tooltip_text = "新图鉴 · %s（点击查看）" % shown
+		host.settle_codex_button.tooltip_text = GameText.tooltips("expedition_report_presenter.show_settlement.host_settle_codex_button") % shown
 		host.settle_codex_button.visible = not host._settle_codex_id.is_empty()
 	else:
 		host.settle_codex_button.hide()
 	var next_label  := String(data.get("next_label", ""))
-	host.settle_next_button.tooltip_text = ("进入%s（Enter）" % next_label) if not next_label.is_empty() else "下一关（Enter）"
-	host.settle_retry_button.tooltip_text = "再战本关（R）"
-	host.settle_map_button.tooltip_text = "返回舆图（M）"
-	host.settle_next_button.text = ("下一关 %ds" % left) if (auto and bool(data.get("auto_next", false))) else "下一关"
-	host.settle_retry_button.text = ("再战 %ds" % left) if (auto and won and not bool(data.get("auto_next", false))) else "再战"
+	host.settle_next_button.tooltip_text = (GameText.tooltips("expedition_report_presenter.show_settlement.host_settle_next_button") % next_label) if not next_label.is_empty() else GameText.tooltips("expedition_report_presenter.show_settlement.host_settle_next_button_2")
+	host.settle_retry_button.tooltip_text = GameText.tooltips("expedition_report_presenter.build_settlement.host_settle_retry_button")
+	host.settle_map_button.tooltip_text = GameText.tooltips("expedition_report_presenter.build_settlement.host_settle_map_button")
+	host.settle_next_button.text = (GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_next_button_text") % left) if (auto and bool(data.get("auto_next", false))) else GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_next_button")
+	host.settle_retry_button.text = (GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_retry_button_text") % left) if (auto and won and not bool(data.get("auto_next", false))) else GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_retry_button")
 
 
 static func _paper_label(host: Control, text: String, font_size: int, color: Color) -> Label:
@@ -726,7 +728,7 @@ static func _paper_label(host: Control, text: String, font_size: int, color: Col
 
 static func _diagnose_defeat(host: Control, defeat_reason: String, unit_stats: Array) -> String:
 	if defeat_reason == "timeout":
-		return "超时未破 · 可补输出"
+		return GameText.battle_ui("expedition_report_presenter.diagnose_defeat")
 	var earliest_wave  := 999
 	var earliest_name  := ""
 	for entry in unit_stats:
@@ -737,8 +739,8 @@ static func _diagnose_defeat(host: Control, defeat_reason: String, unit_stats: A
 			earliest_wave = fw
 			earliest_name = str(entry.get("name", ""))
 	if not earliest_name.is_empty():
-		return "第 %d 波失守 · %s先倒" % [earliest_wave, earliest_name]
-	return "防线失守 · 可调前排"
+		return GameText.battle_ui("expedition_report_presenter.diagnose_defeat_2") % [earliest_wave, earliest_name]
+	return GameText.battle_ui("expedition_report_presenter.diagnose_defeat_3")
 
 
 static func _populate_settlement_stats(host: Control, unit_stats: Array, won: bool) -> void:

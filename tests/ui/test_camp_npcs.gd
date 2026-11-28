@@ -15,6 +15,7 @@ const Keepsakes = preload("res://scripts/models/camp_npc_keepsakes.gd")
 const KeepsakeIcons = preload("res://scripts/views/camp/camp_npc_keepsake_icons.gd")
 const NpcSprites = preload("res://scripts/views/camp/camp_npc_sprites.gd")
 const TeaArtifacts = preload("res://scripts/views/camp/camp_tea_artifacts.gd")
+const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
 const Codex = preload("res://scripts/models/codex.gd")
 const NeighborSave = preload("res://scripts/services/save_validation/neighbors.gd")
 const SaveStore = preload("res://scripts/services/save_store.gd")
@@ -23,9 +24,52 @@ const GameViewScene = preload("res://scenes/ui/game_view.tscn")
 
 func run(tree: SceneTree, check: Callable) -> void:
 	_test_model_and_pacing(check)
+	_test_hover_amounts(check)
+	_test_hover_placement(check)
 	_test_festivals_weather_sleep_and_welcome(check)
 	_test_save_migration_and_validation(check)
 	await _test_ui_and_codex_flow(tree, check)
+
+
+func _test_hover_amounts(check: Callable) -> void:
+	var npc_id := "blacksmith_genzo"
+	var info := {"wish_pending": true, "bond_level": 4}
+	var snapshot := {"gold": 0, "materials": {"iron": 0}, "camp_npcs": {"by_id": {npc_id: info}}}
+	var gift := CampNpcs.action_plain_ui(npc_id, "gift", snapshot)
+	var gift_cost := CampNpcs.action_cost_items(npc_id, "gift", snapshot)
+	var entry := CampNpcs.npc_of(npc_id)
+	check.call(gift.get("reward_amounts") == entry.wish_reward and not gift_cost.is_empty()
+		and not bool(gift_cost[0].affordable) and not gift.has("bond"),
+		"npc hover: wish preview uses authored resource counts and highlights inadequate stock")
+
+	var lesson := CampNpcs.action_plain_ui(npc_id, "lesson", snapshot)
+	var multiplier := CampNpcs.reward_mult_for("lesson", int(info.bond_level))
+	var spec := CampNpcs.lesson_spec_of(npc_id)
+	var costs := CampNpcs.action_cost_items(npc_id, "lesson", snapshot)
+	check.call(lesson.get("reward_options", {}) == {
+		"good": CampNpcs.scale_reward(spec.good_reward, multiplier),
+		"great": CampNpcs.scale_reward(spec.great_reward, multiplier),
+	} and costs.size() == 2 and costs[0].kind == "tea" and costs[1].kind == "iron",
+		"npc hover: lesson lists exact possible outcomes and matching tea and iron costs")
+
+	info.lesson_done_today = true
+	lesson = CampNpcs.action_plain_ui(npc_id, "lesson", snapshot)
+	check.call(not lesson.has("reward_options") and not lesson.has("reward_amounts")
+		and CampNpcs.action_cost_items(npc_id, "lesson", snapshot).is_empty(),
+		"npc hover: completed lesson no longer quotes a cost or resource reward")
+
+
+func _test_hover_placement(check: Callable) -> void:
+	var bounds := Rect2(12, 12, 1096, 676)
+	var extent := Vector2(180, 64)
+	var top_left := Rect2(14, 56, 60, 118)
+	var bottom_right := Rect2(1040, 550, 60, 118)
+	check.call(HoverPlacement.place(top_left, extent, bounds) == Vector2(12, 182),
+		"hover: a three-row reward slip flips below the top-left tray and clears the left edge")
+	check.call(HoverPlacement.place(top_left, Vector2(180, 24), bounds) == Vector2(12, 24),
+		"hover: a one-row slip still fits above the same tray")
+	check.call(HoverPlacement.place(bottom_right, extent, bounds) == Vector2(928, 478),
+		"hover: a three-row slip stays above the bottom-right tray and clears the right edge")
 
 
 func _test_model_and_pacing(check: Callable) -> void:

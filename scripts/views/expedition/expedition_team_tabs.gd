@@ -21,7 +21,7 @@ func _ready() -> void:
 	add_child(_row)
 	draw.connect(_draw_surface)
 	set_battle_style(false)
-	set_tab(-1, "地图", false, "回到地图，选择关卡")
+	set_tab(-1, GameText.battle_ui("expedition_team_tabs.ready"), false, GameText.battle_ui("expedition_team_tabs.ready_2"))
 	select(-1)
 
 

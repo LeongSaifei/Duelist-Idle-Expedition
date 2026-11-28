@@ -9,6 +9,8 @@ extends Control
 ##   3. 军械图卷案：上下木轴展开图卷 + 像素工坊徽记 + 行内「现效 → 下阶」直显
 ##   4. 药油铜釜：厚杉木铜釜油瓶层板 + 双队军旗胜场圆珠（存瓶直涂 / 零瓶一键现熬涂抹）
 
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
+const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 signal forge_action_requested(action: String, payload: String)
 signal bag_item_use_requested(item_id: String)
@@ -21,6 +23,8 @@ signal sound_requested(kind: String)
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Data = preload("res://scripts/models/game_data.gd")
 const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
+const Glossary = preload("res://scripts/contracts/glossary.gd")
+const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const ForgeContract = preload("res://scripts/contracts/forge_contract.gd")
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
 const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
@@ -37,12 +41,7 @@ const WASHI_TEX: Texture2D = preload("res://assets/ui/samurai/textures/washi_pap
 
 const DRAWER_W := 504.0
 const STATION_ORDER := ["smelt", "inscriptions", "doctrines", "oils"]
-const STATION_META := {
-	"smelt": {"tag": "熔炉", "title": "材料熔炉", "sub": "六种材料互通转化"},
-	"inscriptions": {"tag": "刀铭", "title": "刀铭", "sub": "打造、装备与升阶"},
-	"doctrines": {"tag": "技艺", "title": "工坊技艺", "sub": "全队永久加成"},
-	"oils": {"tag": "药油", "title": "战备药油", "sub": "出征增益 · 胜场计次"},
-}
+static var STATION_META: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/forge_ui.json").data["forge_page.station_meta"])
 const DOCTRINE_ICONS := {
 	"tempering": "forge",
 	"smelting": "smelt",
@@ -168,8 +167,8 @@ func _build_ui() -> void:
 
 	back_to_camp_btn = Button.new()
 	back_to_camp_btn.name = "BackToCampButton"
-	back_to_camp_btn.text = "‹ 庭院"
-	back_to_camp_btn.tooltip_text = "返回本阵庭院"
+	back_to_camp_btn.text = GameText.forge_ui("forge_page.build_ui.back_to_camp_btn_text")
+	back_to_camp_btn.tooltip_text = GameText.tooltips("shop_page.build_ui.back_to_camp_btn")
 	back_to_camp_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	back_to_camp_btn.focus_mode = Control.FOCUS_NONE
 	back_to_camp_btn.set_meta("ui_custom_audio", true)
@@ -204,7 +203,7 @@ func _build_ui() -> void:
 	top_left_row.add_child(nameplate)
 
 	nameplate_label = Label.new()
-	nameplate_label.text = "兵装锻坊"
+	nameplate_label.text = GameText.forge_ui("forge_page.build_ui.nameplate_label_text")
 	Typography.apply(nameplate_label, &"heading")
 	nameplate_label.add_theme_font_size_override("font_size", 15)
 	nameplate_label.add_theme_color_override("font_color", Color("fbf0d6"))
@@ -346,7 +345,7 @@ func _build_ui() -> void:
 		chip.add_theme_color_override("font_color", Color("f4e8d1"))
 		chip.add_theme_color_override("font_hover_color", Color("fff6e0"))
 		chip.text = "%s 0" % Data.material_name(mat_id)
-		chip.tooltip_text = "%s（点击去材料熔炉转化）" % Data.material_name(mat_id)
+		chip.tooltip_text = GameText.tooltips("forge_page.build_ui.chip") % Data.material_name(mat_id)
 		var mid := mat_id
 		chip.pressed.connect(func(): open_smelt_for(mid))
 		mats_row.add_child(chip)
@@ -425,7 +424,7 @@ func _build_ui() -> void:
 	close_btn.text = "×"
 	close_btn.custom_minimum_size = Vector2(26, 26)
 	close_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	close_btn.tooltip_text = "收起（Esc）"
+	close_btn.tooltip_text = GameText.tooltips("camp_recruit_dossier.ready.close_btn")
 	close_btn.add_theme_font_size_override("font_size", 15)
 	close_btn.set_meta("ui_custom_audio", true)
 	CraftButtons.style_quiet_close(close_btn)
@@ -486,7 +485,7 @@ func _build_ui() -> void:
 
 	salvage_btn = Button.new()
 	salvage_btn.name = "SalvageButton"
-	salvage_btn.text = "拆解"
+	salvage_btn.text = Glossary.verb("salvage")
 	salvage_btn.visible = false
 	ForgeButtons.style_quiet_salvage(salvage_btn, false)
 	salvage_btn.pressed.connect(_on_salvage_pressed)
@@ -706,7 +705,7 @@ func show_npc_result(result: Dictionary) -> void:
 	var tag := String(result.get("play_tag", ""))
 	var pop := ""
 	if delta != 0:
-		pop = "+%d 情谊" % delta if delta > 0 else "%d 情谊" % delta
+		pop = GameText.forge_ui("forge_page.show_npc_result.pop") if delta > 0 else GameText.forge_ui("forge_page.show_npc_result.pop_2")
 		if delta > 0:
 			if not rew.is_empty():
 				pop += " · " + rew
@@ -804,14 +803,14 @@ func _refresh_chrome() -> void:
 	var g: Dictionary = _forge.get("genzo", {})
 	var disc := int(g.get("discount_pct", 0))
 	if nameplate != null:
-		nameplate.tooltip_text = "营火 Lv.%d · 铁匠源藏 Lv.%d（省金 −%d%%）" % [
+		nameplate.tooltip_text = GameText.tooltips("forge_page.refresh_chrome.nameplate") % [
 			camp_lv, int(g.get("bond_level", 0)), disc]
 	var mats: Dictionary = _forge.get("materials", {})
 	for mat_id in mat_chips:
 		var chip: Button = mat_chips[mat_id]
 		var amt := int(mats.get(mat_id, 0))
 		chip.text = "%s %s" % [Data.material_name(mat_id), ResourceText.compact_amount(amt)]
-		chip.tooltip_text = "%s（持有 %d）· 点击转化材料" % [Data.material_name(mat_id), amt]
+		ResourceTooltip.assign(chip, GameText.tooltips("forge_page.refresh_chrome.chip", true) % [CopyFormat.resource_icon(mat_id), amt])
 	_sync_eave_tags()
 
 
@@ -884,11 +883,11 @@ func _rebuild_folio() -> void:
 	primary_seal_btn.visible = true
 
 	var meta: Dictionary = STATION_META.get(active_station, {})
-	drawer_title.text = String(meta.get("title", "兵装锻坊"))
+	drawer_title.text = String(meta.get("title", GameText.forge_ui("forge_page.build_ui.nameplate_label_text")))
 	drawer_title.tooltip_text = String(meta.get("sub", ""))
 	var g: Dictionary = _forge.get("genzo", {})
 	var disc := int(g.get("discount_pct", 0))
-	drawer_sub.text = ("源藏 −%d%%" % disc) if disc > 0 else ""
+	drawer_sub.text = (GameText.forge_ui("forge_page.rebuild_folio.drawer_sub_text") % disc) if disc > 0 else ""
 	drawer_sub.visible = disc > 0
 
 	match active_station:
@@ -916,7 +915,7 @@ func _emit_forge(action: String, payload: String, fx_station: String, snd: Strin
 func _configure_primary_seal(label: String, enabled: bool, cost_text: String, reason: String, cb: Callable) -> void:
 	primary_seal_btn.text = label
 	primary_seal_btn.disabled = not enabled
-	primary_seal_btn.tooltip_text = reason if (not enabled and not reason.is_empty()) else ""
+	ResourceTooltip.assign(primary_seal_btn, ResourceTooltip.mark_amounts(cost_text if enabled else reason))
 	_primary_callback = cb if enabled else Callable()
 	if not enabled and not reason.is_empty() and not cost_text.is_empty():
 		ledge_cost.text = "%s  ·  %s" % [cost_text, reason]
@@ -945,7 +944,7 @@ func _make_washi_box(pad_x := 12.0, pad_y := 10.0) -> PanelContainer:
 func _fill_inscriptions_bench() -> void:
 	var unlocks: Dictionary = _forge.get("unlocks", {})
 	if not bool(unlocks.get("inscriptions", false)):
-		_fill_locked_folio("刀铭于营火 Lv.%d 开放" % int(unlocks.get("inscriptions_camp", 2)), "扩建营火后可打造刀铭，自由装备给任意成员并升阶。")
+		_fill_locked_folio(GameText.forge_ui("forge_page.fill_inscriptions_bench") % int(unlocks.get("inscriptions_camp", 2)), CopyCatalog.FORGE["locked_inscriptions"])
 		return
 
 	var rack: Array = _forge.get("rack", [])
@@ -1008,9 +1007,9 @@ func _fill_inscription_rack_mode(rack: Array) -> void:
 		tile.equipped = is_eq
 		tile.is_selected = is_sel
 		tile.motion_enabled = motion_enabled
-		tile.tooltip_text = "%s\n%s%s" % [
+		tile.tooltip_text = GameText.tooltips("forge_page.tile.format") % [
 			String(item.label), String(item.effect_text),
-			("\n已装备：" + String(item.owner_name)) if is_eq else "\n未装备"]
+			(GameText.forge_ui("forge_page.fill_inscription_rack_mode") + String(item.owner_name)) if is_eq else GameText.forge_ui("forge_page.fill_inscription_rack_mode_2")]
 		tile.pressed.connect(func():
 			_selected_ins_uid = uid
 			_salvage_armed_uid = -1
@@ -1023,7 +1022,7 @@ func _fill_inscription_rack_mode(rack: Array) -> void:
 	add_tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_tile.disabled = rack.size() >= int(_forge.get("rack_cap", ForgeWorkshop.MAX_INSCRIPTIONS))
 	add_tile.motion_enabled = motion_enabled
-	add_tile.tooltip_text = "打造新刀铭（%d / %d）" % [rack.size(), int(_forge.get("rack_cap", ForgeWorkshop.MAX_INSCRIPTIONS))]
+	add_tile.tooltip_text = GameText.tooltips("forge_page.fill_inscription_rack_mode.add_tile") % [rack.size(), int(_forge.get("rack_cap", ForgeWorkshop.MAX_INSCRIPTIONS))]
 	add_tile.pressed.connect(func():
 		_ins_tab = 1
 		_salvage_armed_uid = -1
@@ -1091,7 +1090,7 @@ func _fill_inscription_rack_mode(rack: Array) -> void:
 	scol.add_child(eq_row)
 
 	var eq_tag := Label.new()
-	eq_tag.text = "装备"
+	eq_tag.text = GameText.forge_ui("forge_page.fill_inscription_rack_mode.eq_tag_text")
 	eq_tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	Typography.apply(eq_tag, &"caption")
 	eq_tag.add_theme_font_size_override("font_size", 11)
@@ -1113,19 +1112,19 @@ func _fill_inscription_rack_mode(rack: Array) -> void:
 		var other_ins := String(t.get("inscription_label", ""))
 		h_slip.text = String(t.name)
 		if t_locked:
-			h_slip.tooltip_text = "%s · 远征中" % String(t.name)
+			h_slip.tooltip_text = GameText.tooltips("forge_page.fill_inscription_rack_mode.h_slip") % String(t.name)
 		elif is_mine:
-			h_slip.tooltip_text = "再点从 %s 卸下" % String(t.name)
+			h_slip.tooltip_text = GameText.tooltips("forge_page.fill_inscription_rack_mode.h_slip_2") % String(t.name)
 		elif not other_ins.is_empty():
-			h_slip.tooltip_text = "装备给 %s（替换原「%s」）" % [String(t.name), other_ins]
+			h_slip.tooltip_text = GameText.tooltips("forge_page.fill_inscription_rack_mode.h_slip_3") % [String(t.name), other_ins]
 		else:
-			h_slip.tooltip_text = "装备给 %s" % String(t.name)
+			h_slip.tooltip_text = GameText.tooltips("forge_page.fill_inscription_rack_mode.h_slip_4") % String(t.name)
 		ForgeButtons.style_hero_slip(h_slip, is_mine, t_locked)
 		h_slip.pressed.connect(func():
 			if is_mine:
 				_emit_forge("forge_unequip_inscription", str(cur_uid), "inscriptions", "anvil_tink")
 			else:
-				_emit_forge("forge_equip_inscription", "%d@%s" % [cur_uid, tid], "inscriptions", "blade_ring", "装"))
+				_emit_forge("forge_equip_inscription", "%d@%s" % [cur_uid, tid], "inscriptions", "blade_ring", GameText.forge_ui("forge_page.fill_inscription_rack_mode_3")))
 		flow.add_child(h_slip)
 	eq_row.add_child(flow)
 	_append_temper_sand_strip(scol, tier_val < ForgeWorkshop.MAX_INSCRIPTION_TIER)
@@ -1135,25 +1134,25 @@ func _fill_inscription_rack_mode(rack: Array) -> void:
 	var next_tier := tier_val + 1
 	var roman := ["Ⅰ", "Ⅱ", "Ⅲ"]
 	if tier_val >= ForgeWorkshop.MAX_INSCRIPTION_TIER:
-		_configure_primary_seal("已满阶", false, "", "", Callable())
+		_configure_primary_seal(GameText.forge_ui("forge_page.fill_inscription_rack_mode_4"), false, "", "", Callable())
 	else:
-		var lbl := "升阶 · %s" % roman[clampi(next_tier - 1, 0, 2)]
+		var lbl := "%s · %s" % [Glossary.verb("refine"), roman[clampi(next_tier - 1, 0, 2)]]
 		var cost_txt := _cost_with_discount(selected_item.get("next_cost", {}))
 		_configure_primary_seal(lbl, bool(t_offer.get("ok", false)), cost_txt, String(t_offer.get("reason", "")), func():
-			_emit_forge("forge_upgrade_inscription", str(cur_uid), "inscriptions", "forge_anvil", "升"))
+			_emit_forge("forge_upgrade_inscription", str(cur_uid), "inscriptions", "forge_anvil", GameText.forge_ui("forge_page.fill_inscription_rack_mode_5")))
 
 	var s_offer: Dictionary = selected_item.salvage_action
 	salvage_btn.visible = true
 	salvage_btn.disabled = not bool(s_offer.ok)
 	var armed: bool = (_salvage_armed_uid == cur_uid and bool(s_offer.ok))
-	salvage_btn.text = "确认拆解？" if armed else "拆解"
+	salvage_btn.text = GameText.forge_ui("forge_page.fill_inscription_rack_mode.salvage_btn_text") if armed else Glossary.verb("salvage")
 	var eng_lv := 0
 	for d in _forge.get("doctrines", []):
 		if String(d.get("id", "")) == "engraving":
 			eng_lv = int(d.get("level", 0))
 			break
 	var ref_pct := clampi(50 + eng_lv * 5, 50, 75)
-	salvage_btn.tooltip_text = String(s_offer.reason) if not bool(s_offer.ok) else ("再点确认拆解（返还约 %d%% 材料）" % ref_pct)
+	salvage_btn.tooltip_text = String(s_offer.reason) if not bool(s_offer.ok) else (GameText.tooltips("forge_page.fill_inscription_rack_mode.salvage_btn") % ref_pct)
 	ForgeButtons.style_quiet_salvage(salvage_btn, armed)
 
 
@@ -1173,7 +1172,7 @@ func _fill_inscription_craft_mode(rack: Array) -> void:
 		var bar := HBoxContainer.new()
 		body_host.add_child(bar)
 		var back_btn := Button.new()
-		back_btn.text = "‹ 返回 %d/%d" % [rack.size(), int(_forge.get("rack_cap", 36))]
+		back_btn.text = GameText.forge_ui("forge_page.fill_inscription_craft_mode.back_btn_text") % [rack.size(), int(_forge.get("rack_cap", 36))]
 		ForgeButtons.style_quiet_salvage(back_btn, false)
 		back_btn.pressed.connect(func():
 			_ins_tab = 0
@@ -1211,7 +1210,7 @@ func _fill_inscription_craft_mode(rack: Array) -> void:
 		tile.tier = 0
 		tile.is_selected = (rid == _selected_recipe_id)
 		tile.motion_enabled = motion_enabled
-		tile.tooltip_text = "%s · %s\nⅠ 阶：%s" % [String(rec.name), String(rec.subtitle), String(rec.effect_text)]
+		tile.tooltip_text = GameText.tooltips("forge_page.fill_inscription_craft_mode.tile") % [String(rec.name), String(rec.subtitle), String(rec.effect_text)]
 		tile.pressed.connect(func():
 			_selected_recipe_id = rid
 			sound_requested.emit("anvil_tink")
@@ -1259,9 +1258,9 @@ func _fill_inscription_craft_mode(rack: Array) -> void:
 
 	var offer: Dictionary = selected_rec.action
 	var rid := String(selected_rec.id)
-	_configure_primary_seal("打造", bool(offer.ok), _cost_with_discount(selected_rec.cost), String(offer.reason), func():
+	_configure_primary_seal(Glossary.verb("inscribe"), bool(offer.ok), _cost_with_discount(selected_rec.cost), String(offer.reason), func():
 		_ins_tab = 0
-		_emit_forge("forge_craft_inscription", rid, "inscriptions", "forge_anvil", "造"))
+		_emit_forge("forge_craft_inscription", rid, "inscriptions", "forge_anvil", GameText.forge_ui("forge_page.fill_inscription_craft_mode")))
 
 
 func _append_temper_sand_strip(host: VBoxContainer, can_apply: bool) -> void:
@@ -1285,25 +1284,25 @@ func _append_temper_sand_strip(host: VBoxContainer, can_apply: bool) -> void:
 	Typography.apply(lbl, &"caption")
 	lbl.add_theme_font_size_override("font_size", 11)
 	if temper_ready > 0:
-		lbl.text = "淬锋玉砂生效 · 专属材料减半（余 %d 次）" % temper_ready
+		lbl.text = GameText.forge_ui("forge_page.append_temper_sand_strip.lbl_text") % temper_ready
 		lbl.add_theme_color_override("font_color", UI.SEAL)
 	else:
-		lbl.text = "行囊有淬锋玉砂（余 %d）· 撒炉可省半料" % sand_qty
+		lbl.text = GameText.forge_ui("forge_page.append_temper_sand_strip.lbl_text_2") % sand_qty
 		lbl.add_theme_color_override("font_color", UI.MUTED)
 	row.add_child(lbl)
 	if sand_qty > 0 and temper_ready < 3:
 		var btn := Button.new()
 		btn.name = "SprinkleTemperSandButton"
-		btn.text = "续撒玉砂" if temper_ready > 0 else "撒淬锋玉砂"
+		btn.text = GameText.forge_ui("forge_page.append_temper_sand_strip.btn_text") if temper_ready > 0 else GameText.forge_ui("forge_page.append_temper_sand_strip.btn_text_2")
 		btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		btn.focus_mode = Control.FOCUS_NONE
 		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		ForgeButtons.style_hero_slip(btn, false, false)
-		btn.tooltip_text = "消耗 1 份淬锋玉砂，使下次刀铭铸造或精锻的专属材料消耗减半（最多叠 3 次）"
+		btn.tooltip_text = GameText.tooltips("forge_page.append_temper_sand_strip.btn")
 		btn.pressed.connect(func():
 			sound_requested.emit("blade_ring")
 			if stamp_fx != null:
-				stamp_fx.trigger("淬")
+				stamp_fx.trigger(GameText.forge_ui("forge_page.append_temper_sand_strip"))
 			bag_item_use_requested.emit("temper_sand"))
 		row.add_child(btn)
 	host.add_child(row)
@@ -1316,7 +1315,7 @@ func _on_salvage_pressed() -> void:
 		var uid := _selected_ins_uid
 		_salvage_armed_uid = -1
 		_salvage_timer = 0.0
-		_emit_forge("forge_salvage_inscription", str(uid), "smelt", "hearth_crackle", "拆")
+		_emit_forge("forge_salvage_inscription", str(uid), "smelt", "hearth_crackle", GameText.forge_ui("forge_page.on_salvage_pressed"))
 	else:
 		_salvage_armed_uid = _selected_ins_uid
 		_salvage_timer = 2.6
@@ -1392,7 +1391,7 @@ func _fill_smelt_bench() -> void:
 	cols.add_theme_constant_override("separation", 10)
 	wcol.add_child(cols)
 
-	cols.add_child(_build_smelt_picker_col("消耗", true, mats, Color("c44a32")))
+	cols.add_child(_build_smelt_picker_col(GameText.forge_ui("forge_page.fill_smelt_bench"), true, mats, Color("c44a32")))
 
 	var vsep := ColorRect.new()
 	vsep.custom_minimum_size = Vector2(1, 0)
@@ -1400,7 +1399,7 @@ func _fill_smelt_bench() -> void:
 	vsep.color = Color(0.56, 0.45, 0.31, 0.24)
 	cols.add_child(vsep)
 
-	cols.add_child(_build_smelt_picker_col("产出", false, mats, Color("466b43")))
+	cols.add_child(_build_smelt_picker_col(GameText.forge_ui("forge_page.fill_smelt_bench_2"), false, mats, Color("466b43")))
 
 	wcol.add_child(_hairline_rule())
 
@@ -1422,7 +1421,7 @@ func _fill_smelt_bench() -> void:
 
 	if max_b > 1:
 		var mb := Button.new()
-		mb.text = "满(%d)" % max_b
+		mb.text = GameText.forge_ui("forge_page.fill_smelt_bench.mb_text") % max_b
 		ForgeButtons.style_bamboo_notch(mb, _smelt_batches == max_b and not (max_b in ForgeWorkshop.SMELT_BATCH_OPTIONS))
 		mb.pressed.connect(func():
 			_smelt_batches = max_b
@@ -1436,7 +1435,7 @@ func _fill_smelt_bench() -> void:
 
 	var lv := int(_forge.get("smelt_level", 0))
 	var doc_link := Button.new()
-	doc_link.text = "提纯 Lv.%d ›" % lv
+	doc_link.text = GameText.forge_ui("forge_page.fill_smelt_bench.doc_link_text") % lv
 	doc_link.theme_type_variation = "CaptionQuietButton"
 	doc_link.focus_mode = Control.FOCUS_NONE
 	doc_link.set_meta("ui_custom_audio", true)
@@ -1449,12 +1448,12 @@ func _fill_smelt_bench() -> void:
 	var can_smelt := _smelt_from != _smelt_to and have_from >= in_amt and have_gold >= gold_need
 	var miss: Array[String] = []
 	if have_from < in_amt:
-		miss.append("%s缺 %d" % [Data.material_name(_smelt_from), in_amt - have_from])
+		miss.append(GameText.forge_ui("forge_page.fill_smelt_bench_3") % [Data.material_name(_smelt_from), in_amt - have_from])
 	if have_gold < gold_need:
-		miss.append("金币缺 %d" % (gold_need - have_gold))
-	var fee_txt := "金币 %d" % gold_need
-	_configure_primary_seal("转化 · +%d %s" % [out_amt, Data.material_name(_smelt_to)], can_smelt, fee_txt, " / ".join(miss), func():
-		_emit_forge("forge_smelt", "%s@%s@%d" % [_smelt_from, _smelt_to, _smelt_batches], "smelt", "furnace_bellows", "转"))
+		miss.append(GameText.forge_ui("forge_page.fill_smelt_bench_4") % (gold_need - have_gold))
+	var fee_txt := GameText.forge_ui("forge_page.fill_smelt_bench.fee_txt") % gold_need
+	_configure_primary_seal("%s · +%d %s" % [Glossary.verb("smelt"), out_amt, Data.material_name(_smelt_to)], can_smelt, fee_txt, " / ".join(miss), func():
+		_emit_forge("forge_smelt", "%s@%s@%d" % [_smelt_from, _smelt_to, _smelt_batches], "smelt", "furnace_bellows", GameText.forge_ui("forge_page.fill_smelt_bench_5")))
 
 
 func _build_smelt_picker_col(heading: String, is_source: bool, mats: Dictionary, accent: Color) -> VBoxContainer:
@@ -1506,7 +1505,7 @@ func _build_smelt_picker_col(heading: String, is_source: bool, mats: Dictionary,
 func _fill_doctrines_scroll() -> void:
 	var unlocks: Dictionary = _forge.get("unlocks", {})
 	if not bool(unlocks.get("doctrines", false)):
-		_fill_locked_folio("工坊技艺于营火 Lv.%d 开放" % int(unlocks.get("doctrines_camp", 3)), "扩建营火后可升级 4 项工坊技艺，为全队提供永久加成。")
+		_fill_locked_folio(GameText.forge_ui("forge_page.fill_doctrines_scroll") % int(unlocks.get("doctrines_camp", 3)), CopyCatalog.FORGE["locked_doctrines"])
 		return
 
 	var docs: Array = _forge.get("doctrines", [])
@@ -1624,10 +1623,10 @@ func _fill_doctrines_scroll() -> void:
 	if s_lv < s_max:
 		var offer: Dictionary = selected_doc.action
 		var did := String(selected_doc.id)
-		_configure_primary_seal("升级 · Lv.%d" % (s_lv + 1), bool(offer.ok), _cost_with_discount(selected_doc.cost), String(offer.reason), func():
-			_emit_forge("forge_research", did, "doctrines", "recruit_seal", "升"))
+		_configure_primary_seal("%s · Lv.%d" % [Glossary.verb("research"), s_lv + 1], bool(offer.ok), _cost_with_discount(selected_doc.cost), String(offer.reason), func():
+			_emit_forge("forge_research", did, "doctrines", "recruit_seal", GameText.forge_ui("forge_page.fill_inscription_rack_mode_5")))
 	else:
-		_configure_primary_seal("已满级", false, "", "", Callable())
+		_configure_primary_seal(GameText.forge_ui("forge_page.fill_doctrines_scroll_2"), false, "", "", Callable())
 
 
 ## ── 4. 药油铜釜（厚杉木铜釜油瓶层板 + 双队军旗胜场圆珠 + 零瓶一键现熬涂抹）─────────
@@ -1657,7 +1656,7 @@ func _fill_oils_cauldron() -> void:
 		tile.accent = Color(String(oil.get("accent", "c44a32")))
 		tile.is_selected = (oid == _selected_oil_id)
 		tile.motion_enabled = motion_enabled
-		tile.tooltip_text = "%s · %s（存 %d/%d）" % [String(oil.name), String(oil.effect_text), int(oil.stock), int(oil.cap)]
+		tile.tooltip_text = GameText.tooltips("forge_page.fill_oils_cauldron.tile") % [String(oil.name), String(oil.effect_text), int(oil.stock), int(oil.cap)]
 		tile.pressed.connect(func():
 			_selected_oil_id = oid
 			sound_requested.emit("focus_tick")
@@ -1687,7 +1686,7 @@ func _fill_oils_cauldron() -> void:
 	hdr.add_child(o_hdr)
 
 	var o_eff := Label.new()
-	o_eff.text = "%s · %d 胜" % [String(selected_oil.effect_text), int(selected_oil.charges)]
+	o_eff.text = GameText.forge_ui("forge_page.fill_oils_cauldron.o_eff_text") % [String(selected_oil.effect_text), int(selected_oil.charges)]
 	Typography.apply(o_eff, &"caption")
 	o_eff.add_theme_font_size_override("font_size", 12)
 	o_eff.add_theme_color_override("font_color", UI.GREEN)
@@ -1719,7 +1718,7 @@ func _fill_oils_cauldron() -> void:
 		var tbtn := ForgeCraftChrome.WarBannerOilTile.new()
 		tbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tbtn.team_idx = t
-		tbtn.team_label = String(to.get("label", "甲队" if t == 0 else "乙队"))
+		tbtn.team_label = String(to.get("label", GameText.forge_ui("forge_workshop.snapshot") if t == 0 else GameText.forge_ui("forge_workshop.snapshot_2")))
 		tbtn.banner_tex = MapChrome.team_banner_texture(t, true)
 		tbtn.active_oil_name = active_name
 		tbtn.charges = charges
@@ -1732,31 +1731,31 @@ func _fill_oils_cauldron() -> void:
 		if has_oil:
 			tbtn.action_sub = "%s · %d" % [active_name.left(2), charges]
 		elif can_direct_apply:
-			tbtn.action_sub = "涂抹"
+			tbtn.action_sub = GameText.forge_ui("forge_page.fill_oils_cauldron.tbtn_action_sub")
 		elif can_brew_apply:
-			tbtn.action_sub = "制作并涂抹"
+			tbtn.action_sub = GameText.forge_ui("forge_page.fill_oils_cauldron.tbtn_action_sub_2")
 		else:
-			tbtn.action_sub = "远征中" if locked else "缺料"
+			tbtn.action_sub = GameText.forge_ui("forge_page.fill_oils_cauldron.tbtn_action_sub_3") if locked else GameText.forge_ui("forge_page.fill_oils_cauldron.tbtn_action_sub_4")
 
 		if can_direct_apply:
-			tbtn.tooltip_text = "消耗 1 瓶库存为%s涂抹「%s」" % [tbtn.team_label, String(selected_oil.name)]
+			ResourceTooltip.assign(tbtn, GameText.tooltips("forge_page.fill_oils_cauldron.tbtn", true) % [tbtn.team_label, String(selected_oil.name)])
 		elif can_brew_apply:
-			tbtn.tooltip_text = "消耗材料直接制作并涂抹给%s（%s）" % [tbtn.team_label, _cost_with_discount(selected_oil.cost)]
+			ResourceTooltip.assign(tbtn, GameText.tooltips("forge_page.fill_oils_cauldron.tbtn_2", true) % [tbtn.team_label, ResourceTooltip.mark_amounts(_cost_with_discount(selected_oil.cost))])
 		else:
-			tbtn.tooltip_text = String(a_offer.reason)
+			ResourceTooltip.assign(tbtn, ResourceTooltip.mark_amounts(String(a_offer.reason)))
 
 		var tidx := t
 		var direct_mode := can_brew_apply
 		tbtn.pressed.connect(func():
 			if direct_mode:
-				_emit_forge("forge_brew_and_apply_oil", "%s@%d" % [oid, tidx], "oils", "oil_brew", "涂")
+				_emit_forge("forge_brew_and_apply_oil", "%s@%d" % [oid, tidx], "oils", "oil_brew", GameText.forge_ui("forge_page.fill_oils_cauldron"))
 			else:
-				_emit_forge("forge_apply_oil", "%s@%d" % [oid, tidx], "oils", "oil_brew", "涂"))
+				_emit_forge("forge_apply_oil", "%s@%d" % [oid, tidx], "oils", "oil_brew", GameText.forge_ui("forge_page.fill_oils_cauldron")))
 		team_row.add_child(tbtn)
 
 	# Bottom Walnut Action Ledge: Pure Stockpile Craft Seal
-	_configure_primary_seal("制作 · +1", bool(brew_offer.ok), _cost_with_discount(selected_oil.cost), String(brew_offer.reason), func():
-		_emit_forge("forge_brew_oil", oid, "oils", "oil_brew", "制"))
+	_configure_primary_seal(Glossary.verb("brew") + " · +1", bool(brew_offer.ok), _cost_with_discount(selected_oil.cost), String(brew_offer.reason), func():
+		_emit_forge("forge_brew_oil", oid, "oils", "oil_brew", GameText.forge_ui("forge_page.fill_oils_cauldron_2")))
 
 
 ## ── 未解锁引导折帖 ─────────────────────────────────────────────────────────────
@@ -1782,7 +1781,7 @@ func _fill_locked_folio(heading: String, detail: String) -> void:
 	d.add_theme_color_override("font_color", UI.MUTED)
 	col.add_child(d)
 
-	_configure_primary_seal("前往扩建 ›", true, "", "", func():
+	_configure_primary_seal(GameText.forge_ui("forge_page.fill_locked_folio"), true, "", "", func():
 		camp_expand_requested.emit())
 
 
@@ -1791,8 +1790,8 @@ func _genzo_perk_badge() -> String:
 	var g: Dictionary = _forge.get("genzo", {})
 	var disc := int(g.get("discount_pct", 0))
 	if disc > 0:
-		return "锻造省金 −%d%%" % disc
-	return "升情谊省金"
+		return GameText.forge_ui("forge_page.genzo_perk_badge") % disc
+	return GameText.forge_ui("forge_page.genzo_perk_badge_2")
 
 
 func _open_genzo_card() -> void:
@@ -1829,7 +1828,7 @@ static func _cost_summary(cost: Dictionary) -> String:
 	var parts: Array[String] = []
 	var g := int(cost.get("gold", 0))
 	if g > 0:
-		parts.append("金币 %d" % g)
+		parts.append(GameText.forge_ui("forge_page.fill_smelt_bench.fee_txt") % g)
 	var mats: Dictionary = cost.get("mats", {})
 	for mk in mats:
 		var amt := int(mats[mk])

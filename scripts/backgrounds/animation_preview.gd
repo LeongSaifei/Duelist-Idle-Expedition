@@ -20,7 +20,7 @@ func _ready() -> void:
 	if _life_mode:
 		_page_size = 15
 		_columns = 5
-	window.title = "背景动画 · 全部 98 个物件"
+	window.title = GameText.interface("animation_preview.ready.window_title")
 	window.borderless = false
 	window.always_on_top = false
 	window.unresizable = false
@@ -30,21 +30,21 @@ func _ready() -> void:
 	window.size = Vector2i(1400, 880)
 	window.move_to_center()
 	_assets = JSON.parse_string(FileAccess.get_file_as_string(Paths.MANIFEST))["assets"]
-	_label(self, "宿场町生活动画 / 15 个物件 · 48 帧 · 6 秒循环" if _life_mode else "背景动画 / 环境 8 帧 · town 生活 48 帧", Vector2(24, 14), true)
-	_label(self, "每格左侧原图、右侧动画；居民进出、店主递茶、打铁、提桶、参拜、守卫值守。" if _life_mode else "每格左侧原图、右侧动画；保持画布尺寸与底部锚点。城镇含居民活动。", Vector2(24, 49))
+	_label(self, GameText.interface("animation_preview.ready") if _life_mode else GameText.interface("animation_preview.ready_2"), Vector2(24, 14), true)
+	_label(self, GameText.interface("animation_preview.ready_3") if _life_mode else GameText.interface("animation_preview.ready_4"), Vector2(24, 49))
 	var controls := HBoxContainer.new()
 	controls.position = Vector2(24, 84)
 	controls.add_theme_constant_override("separation", 16)
 	add_child(controls)
 	var picker := OptionButton.new()
 	_picker = picker
-	for title in ["精选对比 12", "全部素材 98", "远景 far", "中景 mid", "前景 near", "城镇 town", "装饰 deco"]:
+	for title in [GameText.interface("animation_preview.ready_5"), GameText.interface("animation_preview.ready_6"), GameText.interface("animation_preview.ready_7"), GameText.interface("animation_preview.ready_8"), GameText.interface("animation_preview.ready_9"), GameText.interface("animation_preview.ready_10"), GameText.interface("animation_preview.ready_11")]:
 		picker.add_item(title)
 	picker.item_selected.connect(func(i: int): _filter(["featured", "", "far", "mid", "near", "town", "deco"][i]))
 	controls.add_child(picker)
 	for direction in [-1, 1]:
 		var button := Button.new()
-		button.text = "上一页" if direction == -1 else "下一页"
+		button.text = GameText.interface("animation_preview.ready.button_text") if direction == -1 else GameText.interface("animation_preview.ready_12")
 		button.pressed.connect(func():
 			_page = posmod(_page + direction, maxi(1, ceili(_filtered.size() / float(_page_size))))
 			_show_page())
@@ -85,7 +85,7 @@ func _show_page() -> void:
 	for child in _cards.get_children():
 		_cards.remove_child(child)
 		child.queue_free()
-	_page_label.text = "%d / %d 页 · %d 个素材" % [_page + 1, maxi(1, ceili(_filtered.size() / float(_page_size))), _filtered.size()]
+	_page_label.text = GameText.interface("animation_preview.show_page.page_label_text") % [_page + 1, maxi(1, ceili(_filtered.size() / float(_page_size))), _filtered.size()]
 	for i in mini(_page_size, _filtered.size() - _page * _page_size):
 		var asset: Dictionary = _filtered[_page * _page_size + i]
 		var card := Node2D.new()
@@ -93,7 +93,7 @@ func _show_page() -> void:
 		card.position = Vector2(24 + (i % _columns) * cell_width, 135 + (i / _columns) * 244)
 		_cards.add_child(card)
 		_label(card, asset.label, Vector2(4, 0))
-		_label(card, "原图             动画", Vector2(26, 25))
+		_label(card, GameText.interface("animation_preview.show_page"), Vector2(26, 25))
 		var original := load(Paths.STATIC + asset.id + ".tres") as Texture2D
 		for column in 2:
 			var sprite := Sprite2D.new()

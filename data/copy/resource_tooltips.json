@@ -1,0 +1,10 @@
+{
+	"gold": "[[term:RESOURCES/gold]] · [[term:VERBS/recruit]]、[[term:VERBS/train]]与[[term:CAMPFIRE_NAME]]扩建",
+	"wood": "[[term:RESOURCES/wood]] · 通用建材与[[term:JOBS/ranger]][[term:VERBS/enhance]]",
+	"iron": "[[term:RESOURCES/iron]] · [[term:JOBS/knight]][[term:VERBS/enhance]]与[[term:CAMPFIRE_NAME]]扩建",
+	"hide": "[[term:RESOURCES/hide]] · [[term:JOBS/rogue]][[term:VERBS/enhance]]",
+	"dust": "[[term:RESOURCES/dust]] · [[term:JOBS/mage]][[term:VERBS/enhance]]",
+	"ash": "[[term:RESOURCES/ash]] · [[term:JOBS/cleric]][[term:VERBS/enhance]]",
+	"amber": "[[term:RESOURCES/amber]] · [[term:JOBS/warden]][[term:VERBS/enhance]]",
+	"metals": "[[term:RESOURCES/metals]] · [[term:VERBS/breakthrough]]与[[term:VERBS/awaken]]，星台每 12 小时凝 1 枚"
+}

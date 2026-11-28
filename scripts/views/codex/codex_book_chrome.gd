@@ -161,8 +161,8 @@ static func draw_book_overlay(
 		var ink := Color("9e4232", 0.20)
 		overlay.draw_rect(chop, ink, false, 1.0)
 		var f := Typography.CAPTION
-		overlay.draw_string(f, chop.position + Vector2(6.0, 10.0), "博", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, ink)
-		overlay.draw_string(f, chop.position + Vector2(6.0, 19.0), "物", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, ink)
+		overlay.draw_string(f, chop.position + Vector2(6.0, 10.0), GameText.codex_ui("codex_book_chrome.draw_book_overlay"), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, ink)
+		overlay.draw_string(f, chop.position + Vector2(6.0, 19.0), GameText.codex_ui("codex_book_chrome.draw_book_overlay_2"), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, ink)
 
 	# ── 3. 方向性宣纸翻页掠影 ──
 	if turn_progress > 0.005 and turn_progress < 0.995:

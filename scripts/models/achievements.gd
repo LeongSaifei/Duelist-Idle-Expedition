@@ -111,9 +111,9 @@ static func reward_label(reward: Dictionary) -> String:
 
 static func _resource_name(key: String) -> String:
 	match key:
-		"gold": return "金币"
-		"wood": return "木材"
-		"metals": return "秘银"
+		"gold": return GameText.interface("achievements.resource_name")
+		"wood": return GameText.interface("achievements.resource_name_2")
+		"metals": return GameText.interface("bag_shop.snapshot_bag.name")
 		_: return key
 
 
@@ -267,7 +267,7 @@ static func _condition(state: Dictionary, name: String, ctx: Dictionary = {}) ->
 				return String(CampCalendar.camp_festival_at(day_num).get("id", "")) in ["christmas", "new_years_eve"], ctx)
 		"solstice_battle":
 			return _battled_on_matching_day(state, func(_cal: RefCounted, day_num: int) -> bool:
-				return String(CampCalendar.solar_term_at(day_num).get("name", "")) in ["夏至", "冬至"], ctx)
+				return String(CampCalendar.solar_term_at(day_num).get("name", "")) in [GameText.interface("achievements.condition"), GameText.interface("achievements.condition_2")], ctx)
 		"spell_battle":
 			return _battled_on_matching_day(state, func(_cal: RefCounted, day_num: int) -> bool:
 				return not CampCalendar.synoptic_spell_at(day_num).is_empty(), ctx)

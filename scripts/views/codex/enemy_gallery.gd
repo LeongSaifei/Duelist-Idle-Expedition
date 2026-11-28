@@ -18,7 +18,7 @@ static func _load_almanac() -> Dictionary:
 	if _almanac_cache.is_empty():
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/character_almanac.json"))
 		if parsed is Dictionary:
-			_almanac_cache = parsed
+			_almanac_cache = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(parsed)
 	return _almanac_cache
 
 static func _load_notes() -> Dictionary:
@@ -68,7 +68,7 @@ func set_category(value: String) -> void:
 		entry[1].set_pressed_no_signal(entry[0] == category)
 	search.text = ""
 	filter.clear()
-	filter.add_item("全部" + str(Library.CATEGORIES[category]))
+	filter.add_item(GameText.codex_ui("achievement_page.ready") + str(Library.CATEGORIES[category]))
 	filter.set_item_metadata(0, "")
 	var groups: Array = []
 	for role in library.roles(category):
@@ -143,12 +143,12 @@ func _refresh_details() -> void:
 	role_badge.text = str(profile.get("role", ""))
 	var signature_index := _signature_index()
 	signature_play.disabled = signature_index < 0
-	signature_play.text = "演示招式 →"
+	signature_play.text = GameText.codex_ui("enemy_gallery.refresh_details.signature_play_text")
 	if signature_index < 0:
-		signature_play.text = "暂无招式演示"
+		signature_play.text = GameText.codex_ui("enemy_gallery.refresh_details.signature_play_text_2")
 
 	var position := library.roles(category).find(library.entries.get(selected, {})) + 1
-	entry_number.text = "%s卷  /  第 %02d 号" % [Library.CATEGORIES[category], position]
+	entry_number.text = GameText.codex_ui("enemy_gallery.refresh_details.entry_number_text") % [Library.CATEGORIES[category], position]
 	traits.visible = not traits.text.is_empty()
 	notes_heading.visible = traits.visible
 	notes_separator.visible = traits.visible
@@ -157,7 +157,7 @@ func _refresh_details() -> void:
 		child.queue_free()
 	var attributes: Dictionary = data.get("attributes", {})
 	if attributes.is_empty() and library.entries.has(selected):
-		attributes = {"归属": Library.CATEGORIES[category], "系谱": library.group_title(selected), "定位": str(profile.get("role", "")), "招式": "%d 类" % library.entries[selected].animations.size()}
+		attributes = {GameText.codex_ui("enemy_gallery.attribute.category"): Library.CATEGORIES[category], GameText.codex_ui("enemy_gallery.attribute.lineage"): library.group_title(selected), GameText.codex_ui("enemy_gallery.attribute.role"): str(profile.get("role", "")), GameText.codex_ui("enemy_gallery.attribute.moves"): GameText.codex_ui("enemy_gallery.refresh_details") % library.entries[selected].animations.size()}
 	for key in attributes:
 		var column := 0
 		for value in [str(key), str(attributes[key])]:

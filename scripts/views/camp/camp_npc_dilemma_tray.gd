@@ -3,12 +3,13 @@ extends Control
 ## - Zero rectangular chrome, zero close × button, zero outcome spoiler text!
 ## - Top strip: Relation · Name A ↔ Name B + 6 glazed celadon Tea-Spirit beads on walnut rim
 ## - Center: 1 concise debate topic line
-## - Bottom: 2 tactile hand-carved cedar wooden voting slips (hover floats ONLY minimal Cost Chip [tea] -1!)
+## - Bottom: 2 tactile hand-carved cedar wooden voting slips (hover shows tea cost and resource return)
 
 signal choice_selected(pair_id: String, side: String)
 signal closed
 
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
 const Artifacts = preload("res://scripts/views/camp/camp_tea_artifacts.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
@@ -173,7 +174,7 @@ func open_for_pair(anchor_pos: Vector2, full_snapshot: Dictionary, pair: Diction
 	var npc_b := CampNpcs.npc_of(String(pair.b))
 	var name_a := String(npc_a.get("name", ""))
 	var name_b := String(npc_b.get("name", ""))
-	_relation_lbl.text = String(pair.get("relation", "邻里"))
+	_relation_lbl.text = String(pair.get("relation", GameText.npc_interactions("camp_npc_dilemma_tray.open_for_pair.relation_lbl_text")))
 	_names_lbl.text = "%s ↔ %s" % [name_a, name_b]
 	_topic_lbl.text = String(pair.get("topic", ""))
 
@@ -287,14 +288,9 @@ func _draw_hover_slip() -> void:
 	if font == null:
 		return
 	var target_btn: Button = _btn_a if _hovered_side == "a" else _btn_b
-	var cx := target_btn.position.x + target_btn.size.x * 0.5
-	Artifacts.draw_cost_chip(
+	Artifacts.draw_action_slip(
 		_hover_slip,
-		cx,
-		-24.0,
-		4.0,
-		_tray.size.x - 4.0,
-		_cost_items,
-		font,
-		Callable(UI, "icon")
+		HoverPlacement.rect_in(_hover_slip, target_btn),
+		"", _cost_items, font, Callable(UI, "resource_icon"), "",
+		current_pair.get("reward_a" if _hovered_side == "a" else "reward_b", {})
 	)

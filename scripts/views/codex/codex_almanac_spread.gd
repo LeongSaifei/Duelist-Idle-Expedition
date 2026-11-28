@@ -116,7 +116,7 @@ func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, foc
 
 	var title := Label.new()
 	title.name = "AlmanacTitle"
-	title.text = "岁时卷"
+	title.text = GameText.codex_ui("codex_almanac_spread.build.title_text")
 	Typography.apply(title, &"heading")
 	title.add_theme_font_size_override("font_size", 18)
 	title.add_theme_color_override("font_color", UI.INK)
@@ -137,7 +137,7 @@ func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, foc
 
 	back_btn = Button.new()
 	back_btn.name = "AlmanacReturnShortcut"
-	back_btn.text = "返回历书"
+	back_btn.text = GameText.codex_ui("codex_almanac_spread.build.back_btn_text")
 	back_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	back_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	Typography.apply(back_btn, &"section")
@@ -239,7 +239,7 @@ func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, foc
 	var ev_sep_row := HBoxContainer.new()
 	ev_sep_row.add_theme_constant_override("separation", 8)
 	var ev_cap := Label.new()
-	ev_cap.text = "营地事件"
+	ev_cap.text = GameText.codex_ui("codex_almanac_catalog.resolve_entries_8")
 	Typography.apply(ev_cap, &"caption")
 	ev_cap.add_theme_font_size_override("font_size", 11)
 	ev_cap.add_theme_color_override("font_color", Color("8a7b67"))
@@ -266,9 +266,9 @@ func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, foc
 
 	current_jump_btn = Button.new()
 	current_jump_btn.name = "JumpCurrentTerm"
-	current_jump_btn.text = "当前节气 · 立春 ›"
+	current_jump_btn.text = GameText.codex_ui("codex_almanac_spread.build.current_jump_btn_text")
 	current_jump_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	current_jump_btn.tooltip_text = "定位当前节气"
+	current_jump_btn.tooltip_text = GameText.tooltips("codex_almanac_spread.build.current_jump_btn")
 	Typography.apply(current_jump_btn, &"caption")
 	current_jump_btn.add_theme_font_size_override("font_size", 11)
 	apply_ink_tab_skin.call(current_jump_btn, true, false)
@@ -309,7 +309,7 @@ func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, foc
 
 	name_label = Label.new()
 	name_label.name = "AlmanacEntryName"
-	name_label.text = "雨后彩虹"
+	name_label.text = GameText.codex_ui("codex_almanac_spread.build.name_label_text")
 	Typography.apply(name_label, &"display")
 	name_label.add_theme_font_size_override("font_size", 22)
 	name_label.add_theme_color_override("font_color", UI.INK)
@@ -330,9 +330,9 @@ func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, foc
 
 	almanac_jump_btn = Button.new()
 	almanac_jump_btn.name = "AlmanacDirectJump"
-	almanac_jump_btn.text = "营地历书 ›"
+	almanac_jump_btn.text = GameText.codex_ui("codex_almanac_spread.build.almanac_jump_btn_text")
 	almanac_jump_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	almanac_jump_btn.tooltip_text = "前往营地历书（7）"
+	almanac_jump_btn.tooltip_text = GameText.tooltips("codex_almanac_spread.build.almanac_jump_btn")
 	Typography.apply(almanac_jump_btn, &"section")
 	almanac_jump_btn.add_theme_font_size_override("font_size", 12)
 	apply_ink_tab_skin.call(almanac_jump_btn, true, false)
@@ -399,7 +399,7 @@ func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, foc
 
 	trigger_caption = Label.new()
 	trigger_caption.name = "TriggerCaption"
-	trigger_caption.text = "出现条件"
+	trigger_caption.text = GameText.codex_ui("codex_almanac_catalog.resolve_entries.trigger_label")
 	Typography.apply(trigger_caption, &"caption")
 	trigger_caption.add_theme_font_size_override("font_size", 11)
 	trigger_caption.add_theme_color_override("font_color", Color("8f806b"))
@@ -459,7 +459,7 @@ func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, foc
 
 	sealed_label = Label.new()
 	sealed_label.name = "SealedHint"
-	sealed_label.text = "亲身经历后解锁加成效果与风物介绍。"
+	sealed_label.text = GameText.codex_ui("codex_almanac_spread.build.sealed_label_text")
 	sealed_label.custom_minimum_size = Vector2(200, 0)
 	sealed_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sealed_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -617,7 +617,7 @@ func pulse_active_entry() -> void:
 func _jump_to_current_term() -> void:
 	var tname := current_solar_term
 	if tname.is_empty():
-		tname = "立春"
+		tname = GameText.codex_ui("codex_almanac_spread.jump_to_current_term.tname")
 	for ent in _entries:
 		if String(ent.category) == AlmanacCatalog.CAT_TERMS and String(ent.id) == tname:
 			select_entry(String(ent.key), true, 1)
@@ -668,15 +668,15 @@ func refresh(force_rebuild := false, _unused_focus_fn: Variant = null) -> void:
 	if tally_label != null:
 		tally_label.text = "%d / %d" % [int(counts.collected), int(counts.total)]
 	if current_jump_btn != null:
-		var term_txt := current_solar_term if not current_solar_term.is_empty() else "立春"
-		current_jump_btn.text = "当前节气 · %s ›" % term_txt
+		var term_txt := current_solar_term if not current_solar_term.is_empty() else GameText.codex_ui("codex_almanac_spread.jump_to_current_term.tname")
+		current_jump_btn.text = GameText.codex_ui("codex_almanac_spread.refresh.current_jump_btn_text") % term_txt
 
 	for cid: String in AlmanacCatalog.CATEGORY_ORDER:
 		var cinfo: Dictionary = by_cat.get(cid, {"collected": 0, "total": 0, "has_active": false})
 		if category_buttons.has(cid):
 			var btn: Button = category_buttons[cid]
 			btn.set_pressed_no_signal(cid == active_category)
-			btn.tooltip_text = "%s · 已收录 %d / %d" % [
+			btn.tooltip_text = GameText.tooltips("codex_almanac_spread.refresh.btn") % [
 				String(AlmanacCatalog.CATEGORY_TITLES[cid]),
 				int(cinfo.collected),
 				int(cinfo.total),
@@ -832,7 +832,7 @@ func _draw_plate_overlay(tile: Button, entry_key: String, lit: bool, is_active: 
 		var r := Rect2(s.x - 16.0, 4.0, 12.0, 12.0)
 		tile.draw_rect(r, UI.SEAL)
 		var f := Typography.CAPTION
-		tile.draw_string(f, r.position + Vector2(2.0, 9.5), "今", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("fbf3df"))
+		tile.draw_string(f, r.position + Vector2(2.0, 9.5), GameText.codex_ui("codex_almanac_spread.draw_plate_overlay"), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("fbf3df"))
 
 
 func _build_square_stamp_tile(ent: Dictionary, stamp_px: int, min_h: int) -> Button:
@@ -845,7 +845,7 @@ func _build_square_stamp_tile(ent: Dictionary, stamp_px: int, min_h: int) -> But
 	tile.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tile.custom_minimum_size = Vector2(0, min_h)
 	tile.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	tile.tooltip_text = "%s（%s）\n%s" % [String(ent.name), "当前" if is_active else ("已收录" if lit else "未遇见"), String(ent.trigger_text)]
+	tile.tooltip_text = GameText.tooltips("codex_almanac_spread.tile.format") % [String(ent.name), GameText.tooltips("codex_almanac_spread.build_square_stamp_tile.tile") if is_active else (GameText.tooltips("codex_almanac_spread.build_square_stamp_tile.tile_2") if lit else GameText.tooltips("codex_entry_presenter.refresh_detail.host_stage_frame")), String(ent.trigger_text)]
 	_apply_plate_style(tile, lit, is_active, ekey == active_entry_key)
 
 	var accent := Color(String(ent.get("accent_hex", "9e4232"))) if ent.has("accent_hex") else UI.SEAL
@@ -898,9 +898,9 @@ func _build_term_compact_tile(ent: Dictionary) -> Button:
 	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tile.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tile.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	tile.tooltip_text = "%s · %s（%s）\n%s" % [
+	tile.tooltip_text = GameText.tooltips("codex_almanac_spread.tile.format_alt") % [
 		AlmanacCatalog.SEASON_NAMES[s_idx], String(ent.name),
-		"当前" if is_active else ("已收录" if lit else "未遇见"),
+		GameText.codex_ui("codex_almanac_spread.build_term_compact_tile") if is_active else (GameText.codex_ui("codex_almanac_catalog.resolve_entries_3") if lit else GameText.codex_ui("codex_almanac_catalog.resolve_entries_4")),
 		String(ent.lore),
 	]
 	_apply_plate_style(tile, lit, is_active, ekey == active_entry_key)
@@ -951,7 +951,7 @@ func _build_spell_plaque(ent: Dictionary) -> Button:
 	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tile.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tile.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	tile.tooltip_text = "%s（%s）\n%s" % [String(ent.name), "当前" if is_active else ("已收录" if lit else "未遇见"), String(ent.trigger_text)]
+	tile.tooltip_text = GameText.tooltips("codex_almanac_spread.tile.format") % [String(ent.name), GameText.tooltips("codex_almanac_spread.build_square_stamp_tile.tile") if is_active else (GameText.tooltips("codex_almanac_spread.build_square_stamp_tile.tile_2") if lit else GameText.tooltips("codex_entry_presenter.refresh_detail.host_stage_frame")), String(ent.trigger_text)]
 	_apply_plate_style(tile, lit, is_active, ekey == active_entry_key)
 	tile.draw.connect(_draw_plate_overlay.bind(tile, ekey, lit, is_active, accent))
 	tile.pressed.connect(func():
@@ -1001,7 +1001,7 @@ func _build_spell_plaque(ent: Dictionary) -> Button:
 	top_r.add_child(nm)
 
 	var sched := Label.new()
-	sched.text = "%s · 持续 %d 天" % [String(ent.fact_2_val), int(ent.get("duration", 3))]
+	sched.text = GameText.codex_ui("codex_almanac_spread.build_spell_plaque.sched_text") % [String(ent.fact_2_val), int(ent.get("duration", 3))]
 	sched.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	Typography.apply(sched, &"caption")
 	sched.add_theme_font_size_override("font_size", 11)
@@ -1048,15 +1048,15 @@ func _refresh_detail() -> void:
 		var st_tex := AlmanacArtHelper.entry_stamp_texture(ent)
 		stage.configure(ent, bg_tex, st_tex)
 		stage.set_motion(motion_enabled and is_visible_in_tree())
-		stage.tooltip_text = "点击预览 · 互动（Space）" if lit else "尚未遇见"
+		stage.tooltip_text = GameText.tooltips("codex_almanac_spread.refresh_detail.stage") if lit else GameText.tooltips("codex_almanac_spread.refresh_detail.stage_2")
 
 	name_label.text = String(ent.name)
 	if is_active:
-		_set_seal("当前", UI.SEAL, Color("fbf3df"), true)
+		_set_seal(GameText.codex_ui("codex_almanac_spread.build_term_compact_tile"), UI.SEAL, Color("fbf3df"), true)
 	elif lit:
-		_set_seal("已收录", Color("526d4a"), Color("fbf3df"), false)
+		_set_seal(GameText.codex_ui("codex_almanac_catalog.resolve_entries_3"), Color("526d4a"), Color("fbf3df"), false)
 	else:
-		_set_seal("未遇见", Color("8c7e6a"), Color("f6eedc"), false)
+		_set_seal(GameText.codex_ui("codex_almanac_catalog.resolve_entries_4"), Color("8c7e6a"), Color("f6eedc"), false)
 
 	subtitle_label.text = String(ent.subtitle)
 
@@ -1070,7 +1070,7 @@ func _refresh_detail() -> void:
 		stat_vals[i].text = facts[i][1]
 
 	# 出现条件永远展示，天时加成与风物介绍亲历后解锁
-	trigger_caption.text = String(ent.get("trigger_label", "出现条件"))
+	trigger_caption.text = String(ent.get("trigger_label", GameText.codex_ui("codex_almanac_catalog.resolve_entries.trigger_label")))
 	trigger_label.text = String(ent.get("trigger_text", ""))
 
 	var bl_title := String(ent.get("blessing_title", ""))
@@ -1079,7 +1079,7 @@ func _refresh_detail() -> void:
 
 	blessing_box.visible = lit and (not bl_title.is_empty() or not bl_short.is_empty())
 	if blessing_box.visible:
-		blessing_label.text = "天时加成 · %s — %s" % [bl_title, bl_short] if (not bl_title.is_empty() and not bl_short.is_empty()) else ("天时加成 · %s%s" % [bl_title, bl_short])
+		blessing_label.text = GameText.codex_ui("codex_almanac_spread.refresh_detail.blessing_label_text") % [bl_title, bl_short] if (not bl_title.is_empty() and not bl_short.is_empty()) else (GameText.codex_ui("codex_almanac_spread.refresh_detail.blessing_label_text_2") % [bl_title, bl_short])
 
 	lore_box.visible = lit and not lore_txt.is_empty()
 	if lore_box.visible:

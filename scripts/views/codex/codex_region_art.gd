@@ -11,18 +11,7 @@ const STAGE_H := 112
 const CARD_W := 120
 const CARD_H := 52
 
-const REGION_LORE := [
-	{"note": "青竹古杉掩映林间木桥，溪声终日不绝，林深处常有孢雾浮起。", "quote": "风过林梢，十里皆闻松竹私语。"},
-	{"note": "赭黄台地绵延如阶，秋芒摇曳于赤土古道，商旅常在碑石下歇脚。", "quote": "夕照洒满琥珀坡，石像影长过百步。"},
-	{"note": "暮紫天光下断壁残柱林立，虚空符文在古坛石缝间隐隐浮沉。", "quote": "残碑无字，星坠之夜方见旧痕。"},
-	{"note": "浅碧芦泽水雾弥漫，半沉朱鸟居立于浅滩，夜来常现点点泽萤。", "quote": "踏苇而行，水下九影随波游弋。"},
-	{"note": "幽暗岩穹下荧光毒菌丛生，洞泉映照碧蓝伞盖，空气湿冷微甜。", "quote": "不持火把亦明，皆是巨菌幽光。"},
-	{"note": "深邃地隙中万千苍晶拔地而起，星光沿棱面折射，清鸣如磬。", "quote": "一敲晶柱，余音绕谷三息不散。"},
-	{"note": "白桦寒松尽覆冰凌，石灯笼孤明于雪径，林间静得只闻落霜。", "quote": "枯枝凝霜处，常有旧魂借灯而行。"},
-	{"note": "素雪连峰直入寒云，古石雪关横扼隘口，朔风卷旗猎猎作响。", "quote": "过此石关，山后唯有无尽素白。"},
-	{"note": "玄黑柱状岩壁劈开大地，熔岩金河奔涌谷底，热浪挟火星扶摇。", "quote": "脚下玄岩炙手，谷底日夜如昼。"},
-	{"note": "残破黑瓦古垒俯瞰灰原，余烬随晚风飘落，远望犹见昔日雄关。", "quote": "垒石虽焚，战旗灰影犹指前路。"},
-]
+static var REGION_LORE: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/codex_ui.json").data["codex_region_art.region_lore"])
 
 const REGION_PARTICLES := [
 	{"color": Color("9cc985", 0.65), "dir": Vector2(8.0, 5.0), "count": 9},   # 0 风语林地：飞叶

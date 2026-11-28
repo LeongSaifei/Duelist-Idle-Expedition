@@ -9,7 +9,7 @@ const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 
 
-static func show_modal(view: Control, title: String, body: String, accept := "知道了", callback := Callable(), cancel := false, receipt := false) -> void:
+static func show_modal(view: Control, title: String, body: String, accept := "", callback := Callable(), cancel := false, receipt := false) -> void:
 	var refs: Dictionary = view.refs
 	refs.offline_receipt.visible = receipt
 	refs.modal_body.visible = not receipt
@@ -51,8 +51,8 @@ static func show_modal(view: Control, title: String, body: String, accept := "�
 	refs.modal_scroll.scroll_vertical = 0
 	refs.modal_title.text = title
 	refs.modal_body.set_description(body)
-	refs.modal_ok.text = accept
-	refs.modal_cancel.text = "取消"
+	refs.modal_ok.text = GameText.interface("modal.acknowledge") if accept.is_empty() else accept
+	refs.modal_cancel.text = GameText.interface("game_modal_controller.show_modal.refs_modal_cancel_text")
 	refs.modal_cancel.visible = cancel
 	if view.modal.has_method("configure_presentation"):
 		view.modal.configure_presentation(title, body, receipt, cancel)
@@ -116,24 +116,24 @@ static func accept_modal(view: Control) -> void:
 static func show_menu(view: Control) -> void:
 	var open_settings := func():
 		view._navigate("settings")
-	show_modal(view, "旅团菜单", CopyCatalog.HELP["settings_hint"], "前往设置", open_settings, true)
-	view.refs.modal_cancel.text = "继续游戏"
+	show_modal(view, GameText.interface("game_modal_controller.show_menu"), CopyCatalog.HELP["settings_hint"], GameText.interface("game_modal_controller.show_menu_2"), open_settings, true)
+	view.refs.modal_cancel.text = GameText.interface("game_modal_controller.show_menu.view_refs_modal_cancel_text")
 
 
 static func show_help(view: Control) -> void:
-	show_modal(view, CopyCatalog.HELP["guide_title"], CopyCatalog.HELP["guide_body"] % [CopyFormat.duration_words(Data.METAL_PERIOD), Data.METAL_CAP])
+	show_modal(view, CopyCatalog.HELP["guide_title"], CopyCatalog.guide_body() % [CopyFormat.duration_words(Data.METAL_PERIOD), Data.METAL_CAP])
 
 
 static func show_offline(view: Control) -> void:
-	show_modal(view, "离线收益", "", "继续旅程", Callable(), false, true)
+	show_modal(view, GameText.interface("game_modal_controller.show_offline"), "", GameText.interface("game_modal_controller.show_offline_2"), Callable(), false, true)
 
 
 static func confirm_reset(view: Control) -> void:
 	show_modal(
 		view,
-		"确定重置吗？",
+		GameText.interface("game_modal_controller.confirm_reset"),
 		CopyCatalog.HELP["reset_confirm"],
-		"确定重置",
+		GameText.interface("game_modal_controller.confirm_reset_2"),
 		func(): view.new_game_requested.emit(),
 		true
 	)
@@ -149,12 +149,12 @@ static func prompt_export_save(view: Control) -> void:
 	var default_name := "expedition_backup_%04d%02d%02d_%02d%02d.json" % [
 		int(dt.year), int(dt.month), int(dt.day), int(dt.hour), int(dt.minute)]
 	DisplayServer.file_dialog_show(
-		"导出旅团存档",
+		GameText.interface("game_modal_controller.prompt_export_save"),
 		ProjectSettings.globalize_path("user://"),
 		default_name,
 		false,
 		DisplayServer.FILE_DIALOG_MODE_SAVE_FILE,
-		PackedStringArray(["*.json ; 旅团存档 (JSON)"]),
+		PackedStringArray([GameText.interface("game_modal_controller.prompt_export_save_2")]),
 		func(status: bool, selected_paths: PackedStringArray, _filter_index: int):
 			if status and not selected_paths.is_empty():
 				var dest := String(selected_paths[0])
@@ -167,33 +167,33 @@ static func prompt_import_save(view: Control) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	DisplayServer.file_dialog_show(
-		"选择要导入的旅团存档",
+		GameText.interface("game_modal_controller.prompt_import_save"),
 		ProjectSettings.globalize_path("user://"),
 		"",
 		false,
 		DisplayServer.FILE_DIALOG_MODE_OPEN_FILE,
-		PackedStringArray(["*.json ; 旅团存档 (JSON)"]),
+		PackedStringArray([GameText.interface("game_modal_controller.prompt_export_save_2")]),
 		func(status: bool, selected_paths: PackedStringArray, _filter_index: int):
 			if status and not selected_paths.is_empty():
 				var src := String(selected_paths[0])
 				show_modal(
 					view,
-					"导入外部存档？",
+					GameText.interface("game_modal_controller.prompt_import_save_2"),
 					CopyCatalog.HELP["import_confirm_fmt"] % src.get_file(),
-					"确认导入",
+					GameText.interface("game_modal_controller.prompt_import_save_3"),
 					func(): view.import_save_requested.emit(src),
 					true))
 
 
 static func confirm_restore(view: Control) -> void:
 	if not view.restore_available:
-		show_modal(view, "没有可恢复的备份", CopyCatalog.HELP["no_backup_modal"])
+		show_modal(view, GameText.interface("game_modal_controller.confirm_restore"), CopyCatalog.HELP["no_backup_modal"])
 		return
 	show_modal(
 		view,
-		"恢复重置前的进度？",
+		GameText.interface("game_modal_controller.confirm_restore_2"),
 		CopyCatalog.HELP["restore_confirm"],
-		"确定恢复",
+		GameText.interface("game_modal_controller.confirm_restore_3"),
 		func(): view.restore_requested.emit(),
 		true
 	)

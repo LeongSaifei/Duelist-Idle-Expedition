@@ -58,7 +58,7 @@ func _build_ui() -> void:
 	box.add_child(head)
 
 	header_label = Label.new()
-	header_label.text = "岁时图鉴"
+	header_label.text = GameText.camp_ui("almanac_chronicle_overlay.build_ui.header_label_text")
 	header_label.theme_type_variation = "SectionLabel"
 	header_label.add_theme_font_size_override("font_size", 15)
 	header_label.add_theme_color_override("font_color", Chrome.INK_DARK)
@@ -66,7 +66,7 @@ func _build_ui() -> void:
 
 	tab_phenomena = Button.new()
 	tab_phenomena.set_meta("ui_custom_audio", true)
-	tab_phenomena.text = "天象"
+	tab_phenomena.text = GameText.camp_ui("almanac_chronicle_overlay.build_ui.tab_phenomena_text")
 	tab_phenomena.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	Chrome.style_nav_button(tab_phenomena)
 	tab_phenomena.pressed.connect(func():
@@ -79,7 +79,7 @@ func _build_ui() -> void:
 
 	tab_occasions = Button.new()
 	tab_occasions.set_meta("ui_custom_audio", true)
-	tab_occasions.text = "节庆"
+	tab_occasions.text = GameText.camp_ui("camp_dock.sync_daylight.occ_prefix")
 	tab_occasions.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	Chrome.style_nav_button(tab_occasions)
 	tab_occasions.pressed.connect(func():
@@ -102,8 +102,8 @@ func _build_ui() -> void:
 	var open_in_codex := Button.new()
 	open_in_codex.name = "OpenChronicleInCodex"
 	open_in_codex.set_meta("ui_custom_audio", true)
-	open_in_codex.text = "前往图鉴 →"
-	open_in_codex.tooltip_text = "前往异闻图鉴 · 岁时卷"
+	open_in_codex.text = GameText.camp_ui("almanac_chronicle_overlay.build_ui.open_in_codex_text")
+	open_in_codex.tooltip_text = GameText.tooltips("almanac_chronicle_overlay.build_ui.open_in_codex")
 	open_in_codex.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	Chrome.style_nav_button(open_in_codex)
 	open_in_codex.pressed.connect(func():
@@ -114,8 +114,8 @@ func _build_ui() -> void:
 
 	var close_stamp := Button.new()
 	close_stamp.set_meta("ui_custom_audio", true)
-	close_stamp.text = "收起"
-	close_stamp.tooltip_text = "收起（Esc）"
+	close_stamp.text = GameText.camp_ui("almanac_chronicle_overlay.build_ui.close_stamp_text")
+	close_stamp.tooltip_text = GameText.tooltips("camp_recruit_dossier.ready.close_btn")
 	close_stamp.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	Chrome.style_nav_button(close_stamp)
 	close_stamp.pressed.connect(func():
@@ -158,7 +158,7 @@ func refresh(chronicle: Dictionary, tab: String) -> void:
 	var is_occ := _tab == "occasions"
 	var catalog: Array = Calendar.OCCASIONS_CATALOG if is_occ else Calendar.PHENOMENA_CATALOG
 	var seen_list: Array = seen_occ if is_occ else seen_ph
-	count_label.text = "%d / %d 印" % [seen_list.size(), catalog.size()]
+	count_label.text = GameText.camp_ui("almanac_chronicle_overlay.refresh.count_label_text") % [seen_list.size(), catalog.size()]
 	if tab_phenomena != null and tab_occasions != null:
 		tab_phenomena.add_theme_color_override("font_color", Chrome.VERMILION if not is_occ else Chrome.INK_MUTED)
 		tab_occasions.add_theme_color_override("font_color", Chrome.VERMILION if is_occ else Chrome.INK_MUTED)
@@ -174,7 +174,7 @@ func refresh(chronicle: Dictionary, tab: String) -> void:
 		cell_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cell_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		cell_panel.mouse_filter = Control.MOUSE_FILTER_PASS
-		cell_panel.tooltip_text = "%s（已录）\n%s" % [pname, phint] if got else "%s（未遇）\n%s" % [pname, phint]
+		cell_panel.tooltip_text = GameText.tooltips("almanac_chronicle_overlay.refresh.cell_panel") % [pname, phint] if got else GameText.tooltips("almanac_chronicle_overlay.refresh.cell_panel_2") % [pname, phint]
 		var tst := StyleBoxFlat.new()
 		tst.bg_color = Color("f6eedc") if got else Color(0.87, 0.82, 0.73, 0.34)
 		tst.set_corner_radius_all(3)
@@ -208,7 +208,7 @@ func refresh(chronicle: Dictionary, tab: String) -> void:
 		vb.add_child(title)
 		grid.add_child(cell_panel)
 
-	var term_tip_lines: Array[String] = ["二十四节气（已历 %d / 24）" % seen_tm.size()]
+	var term_tip_lines: Array[String] = [GameText.camp_ui("almanac_chronicle_overlay.refresh") % seen_tm.size()]
 	for s_i in 4:
 		var seg_names: Array[String] = []
 		for t_i in range(s_i * 6, s_i * 6 + 6):
@@ -230,7 +230,7 @@ func _draw_terms_track() -> void:
 	var fsize := 11
 	var y_mid := s.y * 0.5
 	var baseline := y_mid + (font.get_ascent(fsize) - font.get_descent(fsize)) * 0.5
-	var head_txt := "节气 %d/24" % seen_tm.size()
+	var head_txt := GameText.camp_ui("almanac_chronicle_overlay.draw_terms_track.head_txt") % seen_tm.size()
 	terms_track.draw_string(font, Vector2(0.0, baseline), head_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, Chrome.INK_MUTED)
 	var start_x := font.get_string_size(head_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x + 16.0
 	var avail_w := maxf(140.0, s.x - start_x - 4.0)

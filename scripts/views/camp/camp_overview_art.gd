@@ -1202,7 +1202,7 @@ func _draw_ritual_prop(ov: Control, dark: float, lantern_lit: float, night_air: 
 		var sp_y := base_y - 36.0 + (sin(t * 4.0) * 2.0 if motion_enabled else 0.0)
 		ov.draw_rect(Rect2(cx - 2.0, floorf(sp_y / 2.0) * 2.0, 4.0, 4.0), Color("fff3bd"))
 	var fnt: Font = preload("res://scripts/views/shared/typography.gd").CAPTION
-	var txt := ritual_verb if not ritual_verb.is_empty() else "节庆"
+	var txt := ritual_verb if not ritual_verb.is_empty() else GameText.camp_ui("camp_dock.sync_daylight.occ_prefix")
 	var tw := fnt.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
 	var tx := floorf(cx - tw * 0.5)
 	var ty := base_y + 16.0
@@ -1397,7 +1397,7 @@ func _draw_blueprint_annotations(ov: Control, house: Control, fy: float) -> void
 			ov.draw_circle(pt, 5.0, Color(0.95, 0.38, 0.28, 0.24))
 			ov.draw_circle(pt, 2.5, verm)
 	var fnt: Font = preload("res://scripts/views/shared/typography.gd").CAPTION
-	ov.draw_string(fnt, Vector2(mx + 20.0, my + 26.0), "下阶蓝图", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.88, 0.96, 1.0, 0.94))
+	ov.draw_string(fnt, Vector2(mx + 20.0, my + 26.0), GameText.camp_ui("camp_overview_art.draw_blueprint_annotations"), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.88, 0.96, 1.0, 0.94))
 	var scale_txt := "1:100"
 	var stw := fnt.get_string_size(scale_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
 	ov.draw_string(fnt, Vector2(mx + mat_w - stw - 20.0, my + 26.0), scale_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.74, 0.89, 0.98, 0.78))

@@ -17,7 +17,7 @@ static func _load_catalogs(host: Control) -> void:
 	var text  := FileAccess.get_file_as_string("res://data/character_almanac.json")
 	var parsed = JSON.parse_string(text)
 	if typeof(parsed) == TYPE_DICTIONARY:
-		host.almanac = parsed
+		host.almanac = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(parsed)
 	for hero in Codex.Data.HEROES:
 		host.visual_members[String(hero.visual_id)] = String(hero.id)
 
@@ -71,7 +71,7 @@ static func _rebuild_lineage_bar(host: Control) -> void:
 		host.lineage_bar.remove_child(child)
 		child.queue_free()
 	host.lineage_buttons.clear()
-	_add_lineage_button(host, "", "全部")
+	_add_lineage_button(host, "", GameText.codex_ui("achievement_page.ready"))
 	if host.active_volume == "neighbors":
 		for g in CampNpcs.GROUPS:
 			_add_lineage_button(host, String(g), String(g))
@@ -193,7 +193,7 @@ static func _refresh_header(host: Control) -> void:
 	if host.unread_jump_btn != null:
 		host.unread_jump_btn.visible = unread_total > 0 and host.active_volume != CodexContract.VOLUME_ALMANAC and host.active_volume != CodexContract.VOLUME_REGIONS and host.active_volume != CodexContract.VOLUME_ITEMS
 		if host.unread_jump_btn.visible:
-			host.unread_jump_btn.text = "未读 %d →" % unread_total
+			host.unread_jump_btn.text = GameText.codex_ui("codex_volume_presenter.refresh_header.host_unread_jump_btn_text") % unread_total
 
 
 static func _jump_to_next_unread(host: Control) -> void:
@@ -291,12 +291,12 @@ static func _refresh_cards(host: Control) -> void:
 			var btitle  := String(ninfo.get("bond_title", CampNpcs.bond_title(blv)))
 			var tip  := ""
 			if met:
-				tip = "%s · %s（情谊 Lv.%d %s）" % [String(npc.get("name", "")), String(npc.get("title", "")), blv, btitle]
+				tip = GameText.codex_ui("codex_volume_presenter.refresh_cards.tip") % [String(npc.get("name", "")), String(npc.get("title", "")), blv, btitle]
 			elif state == "upcoming":
-				tip = "本阵 Lv.%d 后出现" % int(npc.get("unlock_camp", 1))
+				tip = GameText.codex_ui("codex_volume_presenter.refresh_cards.tip_2") % int(npc.get("unlock_camp", 1))
 			else:
-				tip = "营地邻里 · 前往本阵聊过天后结识"
-			var btag  := ("知交" if blv >= 3 else "") if met else ""
+				tip = GameText.codex_ui("codex_volume_presenter.refresh_cards.tip_3")
+			var btag  := (GameText.codex_ui("codex_page_canvas.draw_neighbor_bond_beads.titles_3") if blv >= 3 else "") if met else ""
 			card.configure(host.library, id, host.active_volume, String(npc.get("name", "")), state, false, unread, tip, serial, btag)
 			card.set_selected(host.is_detail_open() and host.active_detail_id == id)
 			continue
@@ -307,23 +307,23 @@ static func _refresh_cards(host: Control) -> void:
 			var enc_meta: Dictionary = catalog.get(id, {})
 			var place  = _concise_place(host, enc_meta)
 			if state == "unseen":
-				tip = "尚未遇见 · %s" % (place if not place.is_empty() else "待探索")
+				tip = GameText.codex_ui("codex_volume_presenter.refresh_cards.tip_4") % (place if not place.is_empty() else GameText.codex_ui("codex_volume_presenter.refresh_cards.tip_5"))
 			elif state == "seen":
-				tip = "%s · 已遇见（首次击败后解锁详情）" % title
+				tip = GameText.codex_ui("codex_volume_presenter.refresh_cards.tip_6") % title
 			elif state == "defeated":
 				var kills  := int(host.codex_data.get("monsters", {}).get(id, {}).get("kills", 0))
-				tip = "%s · 击败 %d 次" % [title, kills]
+				tip = GameText.codex_ui("codex_volume_presenter.refresh_cards.tip_7") % [title, kills]
 			else:
-				tip = "%s · 未登场魔物" % title
+				tip = GameText.codex_ui("codex_volume_presenter.refresh_cards.tip_8") % title
 		else:
 			if state == "recruited":
-				tip = "%s · 已入队" % title
+				tip = GameText.codex_ui("codex_volume_presenter.refresh_cards.tip_9") % title
 			elif state == "unrecruited":
-				tip = "%s · 可在营地招募" % title
+				tip = GameText.codex_ui("codex_volume_presenter.refresh_cards.tip_10") % title
 			elif state == "locked":
-				tip = "%s · 尚未解锁" % title
+				tip = GameText.codex_ui("codex_volume_presenter.refresh_cards.tip_11") % title
 			else:
-				tip = "%s · 未登场人物" % title
+				tip = GameText.codex_ui("codex_volume_presenter.refresh_cards.tip_12") % title
 		card.configure(host.library, id, host.active_volume, title, state, is_boss, unread, tip, serial)
 		card.set_selected(host.is_detail_open() and host.active_detail_id == id)
 	_apply_filters(host, false)
@@ -366,7 +366,7 @@ static func _apply_filters(host: Control, reset_scroll: bool) -> void:
 	host.upcoming_section.visible = upcoming_matched > 0
 	host.upcoming_grid.visible = show_upcoming_cards and upcoming_matched > 0
 	if host.upcoming_toggle_btn != null:
-		var prefix  := "未登场魔物" if host.active_volume == CodexContract.VOLUME_MONSTERS else "未登场人物"
+		var prefix  := GameText.codex_ui("codex_volume_presenter.apply_filters.prefix") if host.active_volume == CodexContract.VOLUME_MONSTERS else GameText.codex_ui("codex_volume_presenter.apply_filters")
 		host.upcoming_toggle_btn.text = "%s · %d %s" % [prefix, upcoming_matched, "▴" if host.upcoming_grid.visible else "▾"]
 
 	var total_visible  := playable_visible + (upcoming_matched if host.upcoming_grid.visible else 0)

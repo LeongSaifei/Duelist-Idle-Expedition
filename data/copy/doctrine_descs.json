@@ -1,0 +1,6 @@
+{
+	"tempering": "每级让全团[[term:PAGE_SHORT/forge]][[term:VERBS/enhance]]（+1~+10）的属性多加 10%，[[term:VERBS/enhance]][[term:RESOURCES/gold]]省 4%。",
+	"smelting": "Lv.2 和 Lv.4 各优化一次[[term:FORGE_STATIONS/smelt]]汇率；每级让 5 种职业材料多产 8%。",
+	"engraving": "每级让全团已装[[term:FORGE_STATIONS/inscriptions]]效果多加 10%，[[term:VERBS/salvage]][[term:FORGE_STATIONS/inscriptions]]返料多 5%。",
+	"provisions": "每级让战备[[term:FORGE_STATIONS/oils]]效果多加 8%；Lv.2 和 Lv.5 把每瓶有效胜场提至 4 场和 5 场。"
+}

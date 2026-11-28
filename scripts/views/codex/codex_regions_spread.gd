@@ -96,7 +96,7 @@ func build(lib: Library, apply_return_ribbon_skin: Callable, apply_ink_tab_skin:
 
 	var title := Label.new()
 	title.name = "RegionsTitle"
-	title.text = "地志卷"
+	title.text = GameText.codex_ui("codex_regions_spread.build.title_text")
 	Typography.apply(title, &"heading")
 	title.add_theme_font_size_override("font_size", 18)
 	title.add_theme_color_override("font_color", UI.INK)
@@ -117,7 +117,7 @@ func build(lib: Library, apply_return_ribbon_skin: Callable, apply_ink_tab_skin:
 
 	back_btn = Button.new()
 	back_btn.name = "RegionsReturnShortcut"
-	back_btn.text = "返回远征"
+	back_btn.text = GameText.codex_ui("codex_page_canvas.build_left_directory.host_origin_back_btn_text")
 	back_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	back_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	Typography.apply(back_btn, &"section")
@@ -164,7 +164,7 @@ func build(lib: Library, apply_return_ribbon_skin: Callable, apply_ink_tab_skin:
 	prev_btn.text = "‹"
 	prev_btn.custom_minimum_size = Vector2(24, 20)
 	prev_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	prev_btn.tooltip_text = "上一地区（←）"
+	prev_btn.tooltip_text = GameText.tooltips("codex_regions_spread.build.prev_btn")
 	Typography.apply(prev_btn, &"heading")
 	prev_btn.add_theme_font_size_override("font_size", 16)
 	apply_ink_tab_skin.call(prev_btn, true)
@@ -176,7 +176,7 @@ func build(lib: Library, apply_return_ribbon_skin: Callable, apply_ink_tab_skin:
 	next_btn.text = "›"
 	next_btn.custom_minimum_size = Vector2(24, 20)
 	next_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	next_btn.tooltip_text = "下一地区（→）"
+	next_btn.tooltip_text = GameText.tooltips("codex_regions_spread.build.next_btn")
 	Typography.apply(next_btn, &"heading")
 	next_btn.add_theme_font_size_override("font_size", 16)
 	apply_ink_tab_skin.call(next_btn, true)
@@ -259,10 +259,10 @@ func build(lib: Library, apply_return_ribbon_skin: Callable, apply_ink_tab_skin:
 
 	expedition_btn = Button.new()
 	expedition_btn.name = "JumpRegionExpedition"
-	expedition_btn.text = "远征 →"
+	expedition_btn.text = GameText.codex_ui("codex_regions_spread.build.expedition_btn_text")
 	expedition_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	expedition_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	expedition_btn.tooltip_text = "定位远征地区（不开战）"
+	expedition_btn.tooltip_text = GameText.tooltips("codex_regions_spread.build.expedition_btn")
 	Typography.apply(expedition_btn, &"caption")
 	apply_ink_tab_skin.call(expedition_btn, true)
 	expedition_btn.add_theme_color_override("font_color", Color("736350"))
@@ -454,7 +454,7 @@ func _draw_plate_craft(overlay: Control, idx: int) -> void:
 			var r := Rect2(9.0, 9.0, 14.0, 14.0)
 			overlay.draw_rect(r, Color("a64232", 0.92))
 			overlay.draw_rect(Rect2(r.position + Vector2(1.0, 1.0), r.size - Vector2(2.0, 2.0)), Color("f0cf7d", 0.34), false, 1.0)
-			overlay.draw_string(Typography.CAPTION, r.position + Vector2(2.5, 10.5), "通", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("fbf3df"))
+			overlay.draw_string(Typography.CAPTION, r.position + Vector2(2.5, 10.5), GameText.codex_ui("codex_regions_spread.draw_plate_craft"), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("fbf3df"))
 	if is_sel:
 		overlay.draw_rect(Rect2(14.0, s.y - 2.5, maxf(4.0, s.x - 28.0), 2.5), UI.SEAL)
 
@@ -609,13 +609,13 @@ func _refresh_plates() -> void:
 			cap.text = CodexCard.format_cn_serial(i + 1)
 			cap.add_theme_color_override("font_color", Color("a59882"))
 			prog.text = ""
-			btn.tooltip_text = "未探索地区"
+			btn.tooltip_text = GameText.tooltips("codex_regions_spread.refresh_plates.btn")
 		else:
 			cap.text = String(reg.name)
 			cap.add_theme_color_override("font_color", UI.INK)
 			prog.text = "%d/5" % cc if st == CodexContract.STATE_VISITED else ""
 			prog.add_theme_color_override("font_color", Color("8a7b66"))
-			btn.tooltip_text = "%s（%d / 5）" % [String(reg.name), cc]
+			btn.tooltip_text = GameText.tooltips("codex_regions_spread.btn.format") % [String(reg.name), cc]
 		btn.queue_redraw()
 		var ov := btn.get_node_or_null("CraftOverlay")
 		if ov != null:
@@ -634,21 +634,21 @@ func _refresh_detail() -> void:
 	region_art.configure(idx, st)
 	region_art.set_motion_enabled(motion_enabled and not unvisited)
 	stage_frame.mouse_default_cursor_shape = Control.CURSOR_ARROW if unvisited else Control.CURSOR_POINTING_HAND
-	stage_frame.tooltip_text = "尚未探索" if unvisited else "%s · 点击吹拂微风" % String(reg.name)
+	stage_frame.tooltip_text = GameText.tooltips("codex_regions_spread.refresh_detail.stage_frame") if unvisited else GameText.tooltips("codex_regions_spread.refresh_detail.stage_frame_2") % String(reg.name)
 
-	name_label.text = "未探索地区" if unvisited else String(reg.name)
+	name_label.text = GameText.codex_ui("codex_regions_spread.refresh_detail.name_label_text") if unvisited else String(reg.name)
 	expedition_btn.visible = not unvisited
 
 	var ord_num := idx + 1
 	if st == CodexContract.STATE_CLEARED:
-		_set_seal("已通关", UI.SEAL, Color("fbf3df"), true)
-		subtitle_label.text = "第 %d 地区  ·  已通关 5 / 5" % ord_num
+		_set_seal(GameText.codex_ui("codex_regions_spread.refresh_detail"), UI.SEAL, Color("fbf3df"), true)
+		subtitle_label.text = GameText.codex_ui("codex_regions_spread.refresh_detail.subtitle_label_text") % ord_num
 	elif st == CodexContract.STATE_VISITED:
-		_set_seal("探索中", Color("b8833c"), Color("fbf3df"), false)
-		subtitle_label.text = "第 %d 地区  ·  进度 %d / 5" % [ord_num, cc]
+		_set_seal(GameText.codex_ui("codex_regions_spread.refresh_detail_2"), Color("b8833c"), Color("fbf3df"), false)
+		subtitle_label.text = GameText.codex_ui("codex_regions_spread.refresh_detail.subtitle_label_text_2") % [ord_num, cc]
 	else:
-		_set_seal("未解锁", Color("8c7e6a"), Color("f6eedc"), false)
-		subtitle_label.text = "第 %d 地区" % ord_num
+		_set_seal(GameText.codex_ui("codex_entry_presenter.refresh_detail_6"), Color("8c7e6a"), Color("f6eedc"), false)
+		subtitle_label.text = GameText.codex_ui("codex_regions_spread.refresh_detail.subtitle_label_text_3") % ord_num
 
 	stage_beads.visible = not unvisited
 	stage_beads.queue_redraw()
@@ -660,9 +660,9 @@ func _refresh_detail() -> void:
 		note_label.text = String(lore.note)
 		quote_label.text = "「%s」" % String(lore.quote)
 	else:
-		var prev_name := String(Codex.Data.REGIONS[idx - 1].name) if idx > 0 else "风林"
+		var prev_name := String(Codex.Data.REGIONS[idx - 1].name) if idx > 0 else GameText.codex_ui("codex_regions_spread.refresh_detail.prev_name")
 		var prev_known := idx > 0 and _region_state(idx - 1) != CodexContract.STATE_UNVISITED
-		sealed_label.text = ("通关「%s」后解锁。" % prev_name) if prev_known else "通关上一地区后解锁。"
+		sealed_label.text = (GameText.codex_ui("codex_regions_spread.refresh_detail.sealed_label_text") % prev_name) if prev_known else GameText.codex_ui("codex_regions_spread.refresh_detail.sealed_label_text_2")
 
 	_refresh_ecology(idx, unvisited)
 
@@ -676,7 +676,7 @@ func _refresh_ecology(idx: int, unvisited: bool) -> void:
 		return
 
 	var lbl := Label.new()
-	lbl.text = "出现魔物"
+	lbl.text = GameText.codex_ui("codex_regions_spread.refresh_ecology.lbl_text")
 	Typography.apply(lbl, &"caption")
 	lbl.add_theme_font_size_override("font_size", 11)
 	lbl.add_theme_color_override("font_color", Color("7b6c58"))
@@ -704,12 +704,12 @@ func _refresh_ecology(idx: int, unvisited: bool) -> void:
 		var is_boss := bosses.has(vid)
 		var minfo: Dictionary = monsters_saved.get(vid, {})
 		var known := bool(minfo.get("seen", false)) or bool(minfo.get("defeated", false))
-		var m_title := library.title(vid) if (known and library != null and library.entries.has(vid)) else ("未知首领" if is_boss else "未知魔物")
+		var m_title := library.title(vid) if (known and library != null and library.entries.has(vid)) else (GameText.codex_ui("codex_entry_presenter.refresh_detail.host_detail_name_text") if is_boss else GameText.codex_ui("codex_entry_presenter.refresh_detail.host_detail_name_text_2"))
 		var btn := Button.new()
 		btn.name = "RegionMonster_" + vid.replace("/", "_")
 		btn.text = (m_title + " ★ →") if is_boss else (m_title + " →")
 		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		btn.tooltip_text = "前往魔物卷查看「%s」" % m_title
+		btn.tooltip_text = GameText.tooltips("codex_regions_spread.refresh_ecology.btn") % m_title
 		Typography.apply(btn, &"caption")
 		btn.add_theme_font_size_override("font_size", 11)
 		_apply_ink_tab_fn.call(btn, true)
@@ -762,7 +762,7 @@ func _draw_stage_beads() -> void:
 	var font := Typography.CAPTION
 	var fsize := 10
 	var y_mid := 12.0
-	var labels: Array[String] = ["壹", "贰", "叁", "肆", "决斗"]
+	var labels: Array[String] = [GameText.codex_ui("codex_regions_spread.draw_stage_beads"), GameText.codex_ui("codex_regions_spread.draw_stage_beads_2"), GameText.codex_ui("codex_regions_spread.draw_stage_beads_3"), GameText.codex_ui("codex_regions_spread.draw_stage_beads_4"), GameText.codex_ui("codex_regions_spread.draw_stage_beads_5")]
 	var step := minf(84.0, (s.x - 24.0) / 5.0)
 	var start_x := 14.0
 	for k in 5:
@@ -803,7 +803,7 @@ func _on_stage_beads_input(event: InputEvent) -> void:
 			_hover_stage_idx = next_idx
 			if _hover_stage_idx >= 0:
 				var st_idx := active_region * Codex.Data.STAGES_PER_REGION + _hover_stage_idx
-				stage_beads.tooltip_text = "%s · 定位关卡（不开战）" % Expedition.stage_name_at(st_idx)
+				stage_beads.tooltip_text = GameText.tooltips("codex_regions_spread.on_stage_beads_input.stage_beads") % Expedition.stage_name_at(st_idx)
 			stage_beads.queue_redraw()
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		var mb := event as InputEventMouseButton

@@ -218,7 +218,7 @@ func present(reward: Dictionary) -> void:
 	_receipt_key = JSON.stringify([seconds, entries])
 	var hours := seconds / 3600
 	var minutes := (seconds % 3600) / 60
-	duration.text = "离营 %d 时 %d 分" % [hours, minutes] if hours > 0 else ("离营 %d 分 %d 秒" % [minutes, seconds % 60] if seconds >= 5 else "刚刚启程")
+	duration.text = GameText.camp_ui("offline_receipt.present.duration_text") % [hours, minutes] if hours > 0 else (GameText.camp_ui("offline_receipt.present.duration_text_2") % [minutes, seconds % 60] if seconds >= 5 else GameText.camp_ui("offline_receipt.present"))
 	var has_rewards := not entries.is_empty()
 	var has_rare := false
 	for e in entries:
@@ -228,15 +228,15 @@ func present(reward: Dictionary) -> void:
 	_bountiful = has_rewards and (seconds >= 4 * 3600 or has_rare)
 
 	# Keep status metadata updated for contracts/tests while hidden visually
-	status.text = "已自动入账" if has_rewards else "暂无收益"
-	status.tooltip_text = CopyCatalog.HELP["offline_no_duplicate"] if has_rewards else "当前没有新增的可结算产出。"
+	status.text = GameText.camp_ui("offline_receipt.present.status_text") if has_rewards else GameText.camp_ui("offline_receipt.present.status_text_2")
+	status.tooltip_text = CopyCatalog.HELP["offline_no_duplicate"] if has_rewards else GameText.tooltips("offline_receipt.present.status")
 	status.visible = false
 
 	# Restrained note: stay silent unless the 8-hour settlement cap was reached.
 	var capped := has_rewards and seconds >= Data.OFFLINE_CAP_SECONDS
-	note.text = "已达 %s结算上限" % CopyFormat.duration_words(Data.OFFLINE_CAP_SECONDS) if capped else ""
+	note.text = GameText.camp_ui("offline_receipt.present.note_text") % CopyFormat.duration_words(Data.OFFLINE_CAP_SECONDS) if capped else ""
 	note.visible = capped
-	$Empty/Message.text = "营火未熄，静候收获"
+	$Empty/Message.text = GameText.camp_ui("offline_receipt.present.message_text")
 
 	if is_instance_valid(vignette):
 		vignette.custom_minimum_size.y = scene_crown_height()
@@ -263,7 +263,7 @@ func present(reward: Dictionary) -> void:
 		card.get_node("Content/Caption/Name").text = str(entry.name)
 		var amt_lbl: Label = card.get_node("Content/Amount")
 		amt_lbl.text = _entry_text(entry)
-		card.tooltip_text = str(entry.get("raw", "")) if entry.has("raw") else "%s +%s" % [entry.name, _number(int(entry.amount))]
+		card.tooltip_text = str(entry.get("raw", "")) if entry.has("raw") else GameText.tooltips("offline_receipt.card.format") % [entry.name, _number(int(entry.amount))]
 		amt_lbl.tooltip_text = card.tooltip_text
 		UI.Typography.apply(amt_lbl, &"heading" if entries.size() > 6 else &"display")
 		if entries.size() > 6:
@@ -299,7 +299,7 @@ func _read_entries(reward: Dictionary) -> Array[Dictionary]:
 			elif amount > 0:
 				other.append({"id": "extra_%d" % other.size(), "name": name, "amount": amount, "icon": "reward"})
 		else:
-			other.append({"id": "extra_%d" % other.size(), "name": "其他收获", "amount": 0, "icon": "reward", "raw": raw})
+			other.append({"id": "extra_%d" % other.size(), "name": GameText.camp_ui("offline_receipt.read_entries.name"), "amount": 0, "icon": "reward", "raw": raw})
 	for key in ORDER:
 		if int(amounts.get(key, 0)) > 0:
 			result.append({"id": key, "name": ResourceText.NAMES[key], "amount": int(amounts[key]), "icon": UI.resource_symbol(key)})

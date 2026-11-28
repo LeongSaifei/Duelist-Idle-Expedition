@@ -9,22 +9,22 @@ const Data = preload("res://scripts/models/game_data.gd")
 const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
 
 
-const CHARGE_EFFECTS := {
+static var CHARGE_EFFECTS := {
 	"charm_fortune": {
 		"field": "fortune_wins", "gain": BagShop.FORTUNE_CHARM_WINS, "limit": BagShop.MAX_CHARM_WINS,
 		"full": CopyCatalog.FEEDBACK["fortune_cap_fmt"], "note": CopyCatalog.FEEDBACK["fortune_omamori_fmt"],
 	},
 	"charm_edict": {
 		"field": "edict_wins", "gain": BagShop.EDICT_CHARM_WINS, "limit": BagShop.MAX_CHARM_WINS,
-		"full": "寻珍军令悬令次数已达上限（%d 场）", "note": CopyCatalog.FEEDBACK["swift_edict_fmt"],
+		"full": GameText.interface("bag_item_use.charge_effects.charm_edict.full"), "note": CopyCatalog.FEEDBACK["swift_edict_fmt"],
 	},
 	"charm_drum": {
 		"field": "drum_wins", "gain": BagShop.DRUM_CHARM_WINS, "limit": BagShop.MAX_CHARM_WINS,
-		"full": "军阵鼓令余次已达上限（%d 场）", "note": CopyCatalog.FEEDBACK["war_drum_used_fmt"],
+		"full": GameText.interface("bag_item_use.charge_effects.charm_drum.full"), "note": CopyCatalog.FEEDBACK["war_drum_used_fmt"],
 	},
 	"temper_forge": {
 		"field": "temper_ready", "gain": 1, "limit": BagShop.MAX_TEMPER_STACK,
-		"full": "淬锋玉砂已叠满上限（%d 次）", "note": "已将「淬锋玉砂」撒入锻炉，余 %d 次刀铭铸造/升阶材料减半。",
+		"full": GameText.interface("bag_item_use.charge_effects.temper_forge.full"), "note": GameText.interface("bag_item_use.charge_effects.temper_forge.note"),
 	},
 }
 
@@ -49,7 +49,7 @@ static func _add_charges(state: Dictionary, item_id: String, rule: Dictionary) -
 static func apply(model: RefCounted, item_id: String, target: String) -> Dictionary:
 	var def := BagShop.item_def(item_id)
 	if def.is_empty():
-		return {"ok": false, "reason": "找不到这件行囊物品"}
+		return {"ok": false, "reason": GameText.interface("bag_item_use.apply.reason")}
 	if BagShop.item_qty(model.state, item_id) <= 0:
 		return {"ok": false, "reason": CopyCatalog.FEEDBACK["item_missing"]}
 
@@ -94,8 +94,8 @@ static func _open_wood(model: RefCounted, def: Dictionary, target: String) -> Di
 	var gain := BagShop.wood_bundle_amount(int(state.camp)) * batch
 	BagShop.remove_item(state, item_id, batch)
 	state.wood = int(state.wood) + gain
-	model._ledger("in", "shop", 0, gain, "拆封 %s ×%d" % [String(def.name), batch])
-	var note := "拆封「%s」×%d，获木材 +%d。" % [String(def.name), batch, gain]
+	model._ledger("in", "shop", 0, gain, GameText.interface("bag_item_use.open_wood") % [String(def.name), batch])
+	var note := GameText.interface("bag_item_use.open_wood.note") % [String(def.name), batch, gain]
 	return {"ok": true, "used": batch, "note": note}
 
 
@@ -107,7 +107,7 @@ static func _open_materials(model: RefCounted, def: Dictionary, target: String) 
 	BagShop.remove_item(state, item_id, batch)
 	for mk: String in ["iron", "hide", "dust", "ash", "amber"]:
 		model._add_material(mk, each)
-	var note := "开启「%s」×%d，五系专属材料各 +%d。" % [String(def.name), batch, each]
+	var note := GameText.interface("bag_item_use.open_materials.note") % [String(def.name), batch, each]
 	return {"ok": true, "used": batch, "note": note}
 
 
@@ -126,15 +126,15 @@ static func _camp_harvest(model: RefCounted, def: Dictionary) -> Dictionary:
 	var wood_gain := int(round(float(periods * Data.camp_wood(camp)) * blessing))
 	state.gold = int(state.gold) + gold_gain
 	state.wood = int(state.wood) + wood_gain
-	var ledger_note := "桂花秋酿（20 分钟）" if is_brew else "翻转时之沙漏（30 分钟）"
+	var ledger_note := GameText.interface("bag_item_use.camp_harvest.ledger_note") if is_brew else GameText.interface("bag_item_use.camp_harvest.ledger_note_2")
 	model._ledger("in", "camp", gold_gain, wood_gain, ledger_note)
 	if is_brew:
 		var charms: Dictionary = state.inventory.charms
 		var f_before := int(charms.get("fortune_wins", 0))
 		charms["fortune_wins"] = mini(BagShop.MAX_CHARM_WINS, f_before + 2)
 		var f_added := int(charms.fortune_wins) - f_before
-		var charm_note := (" · 招财御守 +%d 场" % f_added) if f_added > 0 else ""
-		var brew_note := "温饮「%s」：金币 +%d · 木材 +%d%s。" % [String(def.name), gold_gain, wood_gain, charm_note]
+		var charm_note := (GameText.interface("bag_item_use.camp_harvest.charm_note") % f_added) if f_added > 0 else ""
+		var brew_note := GameText.interface("bag_item_use.camp_harvest.brew_note") % [String(def.name), gold_gain, wood_gain, charm_note]
 		return {"ok": true, "note": brew_note}
 
 	var mat_ticks := int(floor(float(periods) / float(Data.MATERIAL_EVERY_N_CAMP_TICKS)))
@@ -150,7 +150,7 @@ static func _camp_harvest(model: RefCounted, def: Dictionary) -> Dictionary:
 			model._add_material(String(mid), m_amt)
 			m_parts.append("%s +%d" % [Data.material_name(String(mid)), m_amt])
 	var tail := (" · " + "、".join(m_parts)) if not m_parts.is_empty() else ""
-	var note := "翻转「时之沙漏」：金币 +%d · 木材 +%d%s。" % [gold_gain, wood_gain, tail]
+	var note := GameText.interface("bag_item_use.camp_harvest.note") % [gold_gain, wood_gain, tail]
 	return {"ok": true, "note": note}
 
 
@@ -158,7 +158,7 @@ static func _reroll_talent(model: RefCounted, item_id: String, target: String) -
 	var state: Dictionary = model.state
 	var member: Dictionary = model.member_by_id(target)
 	if member.is_empty():
-		return {"ok": false, "reason": "请先选择一位已招募成员"}
+		return {"ok": false, "reason": GameText.interface("bag_item_use.reroll_talent.reason")}
 	if model.member_expedition_locked(target):
 		return {"ok": false, "reason": CopyCatalog.FEEDBACK["reroll_busy"]}
 	BagShop.remove_item(state, item_id, 1)
@@ -171,7 +171,7 @@ static func _reroll_talent(model: RefCounted, item_id: String, target: String) -
 	entry["spd"] = float(rolled.spd)
 	member["talent"] = {"hp": float(rolled.hp), "atk": float(rolled.atk), "spd": float(rolled.spd)}
 	var hname := String(model.hero_of(target).get("name", target))
-	var note := "以「洗练木符」重塑 %s 天赋（体 %.2f / 力 %.2f / 敏 %.2f）。" % [hname, float(rolled.hp), float(rolled.atk), float(rolled.spd)]
+	var note := GameText.interface("bag_item_use.reroll_talent.note") % [hname, float(rolled.hp), float(rolled.atk), float(rolled.spd)]
 	return {"ok": true, "note": note}
 
 
@@ -180,9 +180,9 @@ static func _gift_npc(model: RefCounted, def: Dictionary, target: String) -> Dic
 	var item_id := String(def.id)
 	var npc := CampNpcs.npc_of(target)
 	if npc.is_empty():
-		return {"ok": false, "reason": "请选择一位营地邻里"}
+		return {"ok": false, "reason": GameText.interface("bag_item_use.gift_npc.reason")}
 	if not CampNpcs.is_unlocked(target, int(state.camp)):
-		return {"ok": false, "reason": "营地扩建至 Lv.%d 后结识此邻里" % int(npc.unlock_camp)}
+		return {"ok": false, "reason": GameText.interface("bag_item_use.gift_npc.reason_2") % int(npc.unlock_camp)}
 	BagShop.remove_item(state, item_id, 1)
 	var row := CampNpcs.entry_row(state, target)
 	row["met"] = true
@@ -202,9 +202,9 @@ static func _gift_npc(model: RefCounted, def: Dictionary, target: String) -> Dic
 	CampNpcs.ensure_state(state).entries[target] = row
 	var after_lv := CampNpcs.bond_level_for(int(row.bond))
 	Codex.sync_from_progress(state, true)
-	var ks_hint := CopyCatalog.FEEDBACK["gift_can_claim_keepsake"] if (after_lv >= CampNpcs.Keepsakes.REQUIRED_BOND_LEVEL and CampNpcs.Keepsakes.can_claim_for(state, target, after_lv)) else ""
-	var lv_note := ("（升至 Lv.%d %s%s）" % [after_lv, CampNpcs.bond_title(after_lv), ks_hint]) if after_lv > before_lv else ("（当令好礼！）" if in_season_gift else "")
-	var note := CopyCatalog.FEEDBACK["gift_sent_fmt"] % [String(def.name), String(npc.name), gain, lv_note]
+	var ks_hint: String = CopyCatalog.FEEDBACK["gift_can_claim_keepsake"] if (after_lv >= CampNpcs.Keepsakes.REQUIRED_BOND_LEVEL and CampNpcs.Keepsakes.can_claim_for(state, target, after_lv)) else ""
+	var lv_note := (GameText.interface("bag_item_use.gift_npc.lv_note") % [after_lv, CampNpcs.bond_title(after_lv), ks_hint]) if after_lv > before_lv else (GameText.interface("bag_item_use.gift_npc.lv_note_2") if in_season_gift else "")
+	var note: String = CopyCatalog.FEEDBACK["gift_sent_fmt"] % [String(def.name), String(npc.name), lv_note]
 	return {"ok": true, "note": note}
 
 
@@ -221,13 +221,13 @@ static func _seasonal_hearth(model: RefCounted, def: Dictionary) -> Dictionary:
 	var mat_b: String = mats[(m_idx + 2) % mats.size()]
 	model._add_material(mat_a, 3)
 	model._add_material(mat_b, 3)
-	model._ledger("in", "camp", 0, wood_gain, "柚香炭包暖炉")
+	model._ledger("in", "camp", 0, wood_gain, GameText.interface("bag_item_use.seasonal_hearth"))
 	var charms: Dictionary = state.inventory.charms
 	var e_before := int(charms.get("edict_wins", 0))
 	charms["edict_wins"] = mini(BagShop.MAX_CHARM_WINS, e_before + 2)
 	var e_added := int(charms.edict_wins) - e_before
-	var edict_note := (" · 寻珍军令 +%d 场" % e_added) if e_added > 0 else ""
-	var note := "添炭暖炉「%s」：木材 +%d · %s/%s 各 +3%s。" % [String(def.name), wood_gain, Data.material_name(mat_a), Data.material_name(mat_b), edict_note]
+	var edict_note := (GameText.interface("bag_item_use.seasonal_hearth.edict_note") % e_added) if e_added > 0 else ""
+	var note := GameText.interface("bag_item_use.seasonal_hearth.note") % [String(def.name), wood_gain, Data.material_name(mat_a), Data.material_name(mat_b), edict_note]
 	return {"ok": true, "note": note}
 
 
@@ -248,30 +248,30 @@ static func _weather_pray(model: RefCounted, item_id: String, target: String) ->
 	var g_add := 0
 	var w_add := 0
 	var mat_grants := {}
-	var w_label := "晴风之候"
+	var w_label := GameText.interface("bag_item_use.weather_pray.w_label")
 	if weather_tag in ["rain", "storm", "drizzle", "typhoon", "shower", "plum_rain"]:
-		w_label = "风雨淬炉之候"
+		w_label = GameText.interface("bag_item_use.weather_pray.w_label_2")
 		g_add = 14 * batch
 		mat_grants = {"iron": 2 * batch, "ash": 2 * batch}
 	elif weather_tag in ["snow", "fog", "frost", "blizzard", "sleet", "cold_snap", "mist"]:
-		w_label = "雪雾凝晶之候"
+		w_label = GameText.interface("bag_item_use.weather_pray.w_label_3")
 		g_add = 16 * batch
 		mat_grants = {"dust": 2 * batch, "amber": 2 * batch}
 	else:
-		w_label = "晴风采木之候"
+		w_label = GameText.interface("bag_item_use.weather_pray.w_label_4")
 		g_add = 14 * batch
 		w_add = 16 * batch
 		mat_grants = {"hide": 2 * batch}
 	state.gold = int(state.gold) + g_add
 	if w_add > 0:
 		state.wood = int(state.wood) + w_add
-	var grant_parts: Array[String] = ["金币 +%d" % g_add]
+	var grant_parts: Array[String] = [GameText.interface("bag_item_use.weather_pray") % g_add]
 	if w_add > 0:
-		grant_parts.append("木材 +%d" % w_add)
+		grant_parts.append(GameText.interface("bag_item_use.weather_pray_2") % w_add)
 	for mk in mat_grants:
 		var ma := int(mat_grants[mk])
 		model._add_material(String(mk), ma)
 		grant_parts.append("%s +%d" % [Data.material_name(String(mk)), ma])
-	model._ledger("in", "camp", g_add, w_add, "祈候线香 ×%d（%s）" % [batch, w_label])
-	var note := "燃起「祈候线香」×%d（%s）：%s。" % [batch, w_label, " · ".join(grant_parts)]
+	model._ledger("in", "camp", g_add, w_add, GameText.interface("bag_item_use.weather_pray_3") % [batch, w_label])
+	var note := GameText.interface("bag_item_use.weather_pray.note") % [batch, w_label, " · ".join(grant_parts)]
 	return {"ok": true, "used": batch, "note": note, "weather_label": w_label}

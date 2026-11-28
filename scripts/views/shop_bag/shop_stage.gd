@@ -3,6 +3,7 @@ extends "res://scripts/views/shared/interior_stage_base.gd"
 ## 全景零常驻黑底浮牌，悬停器物/掌柜仅浮出单行杉木名札；展开右侧货帖时平滑平移并无缝延展墙面与石板地。
 
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
+const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const ShopArt = preload("res://scripts/views/shop_bag/shop_interior_art.gd")
@@ -18,11 +19,11 @@ signal station_clicked(station_key: String)
 signal proprietor_clicked()
 signal empty_clicked()
 
-const HOTSPOTS := {
-	"daily": {"rect": Rect2(28, 114, 152, 134), "label": "今日特惠摊", "anchor_x": 0.19},
+static var HOTSPOTS := {
+	"daily": {"rect": Rect2(28, 114, 152, 134), "label": GameText.shop_bag_ui("shop_stage.hotspots.daily.label"), "anchor_x": 0.19},
 	"proprietor": {"rect": Rect2(236, 152, 76, 62), "label": Glossary.NPC_NAMES["innkeeper_osuzu"] + " · " + Glossary.NPC_TITLES["innkeeper_osuzu"], "anchor_x": 0.49},
-	"sell": {"rect": Rect2(196, 198, 166, 66), "label": "寄售柜台", "anchor_x": 0.50},
-	"staples": {"rect": Rect2(384, 72, 148, 174), "label": "常备百货架", "anchor_x": 0.82},
+	"sell": {"rect": Rect2(196, 198, 166, 66), "label": GameText.shop_bag_ui("shop_stage.hotspots.sell.label"), "anchor_x": 0.50},
+	"staples": {"rect": Rect2(384, 72, 148, 174), "label": GameText.shop_bag_ui("shop_stage.hotspots.staples.label"), "anchor_x": 0.82},
 }
 
 var motion_enabled := true
@@ -434,7 +435,5 @@ func _sync_hover_slip() -> void:
 		_hover_slip.reset_size()
 	var hotspot := _to_screen_rect(hs.rect)
 	var slip_size := _hover_slip.get_combined_minimum_size()
-	var x := clampf(hotspot.get_center().x - slip_size.x * 0.5, 16.0, size.x - slip_size.x - 16.0)
-	var y := hotspot.position.y - slip_size.y - 6.0 if _hover_key == "proprietor" else hotspot.end.y + 8.0
-	_hover_slip.position = Vector2(roundf(x), roundf(y))
+	_hover_slip.position = HoverPlacement.for_canvas(self, hotspot, slip_size)
 	_hover_slip.visible = true

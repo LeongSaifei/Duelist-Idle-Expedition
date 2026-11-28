@@ -5,6 +5,7 @@ extends Control
 ## - 回收寄售柜：绀青账台布 + 鉴物木盘 + 实时倾角黄铜天平 + 大福帐单收据 + 一键清冗余珍玩
 ## 左侧始终流畅推镜留出掌柜阿铃与实时昼夜窗景，营造「掌柜在旁、案台在前」的沉浸町家氛围。
 
+const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
@@ -28,12 +29,7 @@ signal sound_requested(kind: String)
 const DRAWER_W := 696.0
 const STATION_ORDER := ["daily", "staples", "sell"]
 const ALL_STATIONS := ["daily", "staples", "sell", "caravan"]
-const STATION_META := {
-	"daily": {"tab": "特惠", "title": "每日特惠", "sub": "每日换新 · 折价补货"},
-	"staples": {"tab": "百货", "title": "常备百货", "sub": "补给与邻里礼盒"},
-	"sell": {"tab": "寄售", "title": "物品寄售", "sub": "珍玩与多余物资换金"},
-	"caravan": {"tab": "行商", "title": "行商特惠", "sub": "今日限量 3 笔"},
-}
+static var STATION_META: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/shop_bag_ui.json").data["shop_page.station_meta"])
 
 var stage: ShopStage
 var active_station := ""
@@ -106,8 +102,8 @@ func _build_ui() -> void:
 
 	back_to_camp_btn = Button.new()
 	back_to_camp_btn.name = "BackToCampButton"
-	back_to_camp_btn.text = "‹ 庭院"
-	back_to_camp_btn.tooltip_text = "返回本阵庭院"
+	back_to_camp_btn.text = GameText.shop_bag_ui("shop_page.build_ui.back_to_camp_btn_text")
+	back_to_camp_btn.tooltip_text = GameText.tooltips("shop_page.build_ui.back_to_camp_btn")
 	back_to_camp_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	back_to_camp_btn.focus_mode = Control.FOCUS_NONE
 	CraftButtons.style_return_pass(back_to_camp_btn)
@@ -140,7 +136,7 @@ func _build_ui() -> void:
 	acc.color = UI.SEAL
 	nph.add_child(acc)
 	var npl := Label.new()
-	npl.text = "万屋商铺"
+	npl.text = GameText.shop_bag_ui("shop_page.build_ui.npl_text")
 	Typography.apply(npl, &"heading")
 	npl.add_theme_font_size_override("font_size", 15)
 	npl.add_theme_color_override("font_color", Color("f4ead5"))
@@ -443,7 +439,7 @@ func apply_npc_feedback(result: Dictionary) -> void:
 	var tag := String(result.get("play_tag", ""))
 	var pop := ""
 	if delta != 0:
-		pop = "+%d 情谊" % delta if delta > 0 else "%d 情谊" % delta
+		pop = GameText.shop_bag_ui("shop_page.apply_npc_feedback.pop") if delta > 0 else GameText.shop_bag_ui("shop_page.apply_npc_feedback.pop_2")
 		if delta > 0:
 			if not rew.is_empty():
 				pop += " · " + rew
@@ -551,12 +547,12 @@ func _rebuild_folio() -> void:
 	_primary_cb = Callable()
 
 	var meta: Dictionary = STATION_META.get(active_station, {})
-	drawer_title.text = String(meta.get("title", "万屋商铺"))
+	drawer_title.text = String(meta.get("title", GameText.shop_bag_ui("shop_page.build_ui.npl_text")))
 	var prop: Dictionary = _shop.get("proprietor", {})
 	var lv := int(prop.get("bond_level", 0))
 	var perk := ""
 	if lv > 0:
-		perk = "  ·  阿铃 Lv.%d（购 −%d%% / 售 +%d%%）" % [lv, int(prop.get("buy_discount_pct", 0)), int(prop.get("sell_bonus_pct", 0))]
+		perk = GameText.shop_bag_ui("shop_page.rebuild_folio.perk") % [lv, int(prop.get("buy_discount_pct", 0)), int(prop.get("sell_bonus_pct", 0))]
 	drawer_sub.text = String(meta.get("sub", "")) + perk
 
 	match active_station:
@@ -582,6 +578,7 @@ func _configure_seal(label: String, enabled: bool, cost_text: String, reason: St
 		ledge_cost.text = cost_text
 		ledge_cost.add_theme_color_override("font_color", Color("e8d6b7"))
 	ledge_cost.visible = not ledge_cost.text.is_empty()
+	ResourceTooltip.assign(primary_seal_btn, ResourceTooltip.mark_amounts(ledge_cost.text))
 
 
 ## ── 1. 日替特惠摊：绀青暖帘檐 + 绯红毛毡长案 + 四漆座并列 + 手摇招财福铃 ─────────
@@ -661,7 +658,7 @@ func _fill_daily_stall() -> void:
 	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tv.add_theme_constant_override("separation", 2)
 	var hl := Label.new()
-	hl.text = "%s  ·  限购 %d/%d 件" % [String(cur.name), int(cur.remaining), int(cur.stock)]
+	hl.text = GameText.shop_bag_ui("shop_page.fill_daily_stall.hl_text") % [String(cur.name), int(cur.remaining), int(cur.stock)]
 	Typography.apply(hl, &"heading")
 	hl.add_theme_font_size_override("font_size", 13)
 	hl.add_theme_color_override("font_color", UI.INK)
@@ -677,12 +674,12 @@ func _fill_daily_stall() -> void:
 
 	var act: Dictionary = cur.action
 	var prop: Dictionary = _shop.get("proprietor", {})
-	var disc_note := ("（含阿铃 −%d%%）" % int(prop.get("buy_discount_pct", 0))) if int(prop.get("buy_discount_pct", 0)) > 0 else ""
-	var cost_txt := "特惠价：金币 %d（原 %d）%s" % [int(cur.price), int(cur.orig_price), disc_note]
+	var disc_note := (GameText.shop_bag_ui("shop_page.fill_daily_stall.disc_note") % int(prop.get("buy_discount_pct", 0))) if int(prop.get("buy_discount_pct", 0)) > 0 else ""
+	var cost_txt := GameText.shop_bag_ui("shop_page.fill_daily_stall.cost_txt") % [int(cur.price), int(cur.orig_price), disc_note]
 	var slot_i := _sel_daily_slot
-	_configure_seal("购入特惠 · %d金" % int(cur.price), bool(act.ok), cost_txt, String(act.reason), func():
+	_configure_seal(GameText.shop_bag_ui("shop_page.fill_daily_stall") % int(cur.price), bool(act.ok), cost_txt, String(act.reason), func():
 		sound_requested.emit("seal")
-		stamp_fx.trigger("成")
+		stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_daily_stall_2"))
 		stage.trigger_fx("daily", true)
 		shop_action_requested.emit("shop_buy_daily", str(slot_i)))
 
@@ -691,12 +688,12 @@ func _fill_daily_stall() -> void:
 	var bell_btn := ShopCraftChrome.LuckyBellButton.new()
 	bell_btn.motion_enabled = motion_enabled
 	bell_btn.disabled = not bool(restock.get("ok", false))
-	bell_btn.cost_text = "%d金 · 今日 %d/%d" % [int(restock.get("cost", 0)), int(restock.get("used", 0)), int(restock.get("max", 5))]
+	bell_btn.cost_text = GameText.shop_bag_ui("shop_page.fill_daily_stall.bell_btn_cost_text") % [int(restock.get("cost", 0)), int(restock.get("used", 0)), int(restock.get("max", 5))]
 	bell_btn.tooltip_text = String(restock.get("reason", "")) if bell_btn.disabled else CopyCatalog.SHOP["restock_tip"]
 	bell_btn.pressed.connect(func():
 		bell_btn.ring()
 		sound_requested.emit("lucky_bell")
-		stamp_fx.trigger("新")
+		stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_daily_stall_3"))
 		stage.trigger_fx("daily", false)
 		shop_action_requested.emit("shop_restock", ""))
 	secondary_slot.add_child(bell_btn)
@@ -737,20 +734,20 @@ func _fill_staples_shelves() -> void:
 	var sup_a: Array[Dictionary] = supplies.slice(0, mini(5, supplies.size()))
 	var sup_b: Array[Dictionary] = supplies.slice(5) if supplies.size() > 5 else []
 
-	var upper_bay := ShopCraftChrome.CedarShelfBay.new("行军补给 · %d品" % sup_a.size())
+	var upper_bay := ShopCraftChrome.CedarShelfBay.new(GameText.shop_bag_ui("shop_page.fill_staples_shelves.upper_bay") % sup_a.size())
 	shelf_stack.add_child(upper_bay)
 	for r: Dictionary in sup_a:
 		var tile := _make_shelf_tile(r, 114.0)
 		upper_bay.items_box.add_child(tile)
 
 	if not sup_b.is_empty():
-		var mid_bay := ShopCraftChrome.CedarShelfBay.new("营地秘器 · %d品" % sup_b.size())
+		var mid_bay := ShopCraftChrome.CedarShelfBay.new(GameText.shop_bag_ui("shop_page.fill_staples_shelves.mid_bay") % sup_b.size())
 		shelf_stack.add_child(mid_bay)
 		for r: Dictionary in sup_b:
 			var tile := _make_shelf_tile(r, 114.0)
 			mid_bay.items_box.add_child(tile)
 
-	var lower_bay := ShopCraftChrome.CedarShelfBay.new("邻里风物 · %d品" % gifts.size())
+	var lower_bay := ShopCraftChrome.CedarShelfBay.new(GameText.shop_bag_ui("shop_page.fill_staples_shelves.lower_bay") % gifts.size())
 	shelf_stack.add_child(lower_bay)
 	for r: Dictionary in gifts:
 		var tile := _make_shelf_tile(r, 134.0)
@@ -769,7 +766,7 @@ func _fill_staples_shelves() -> void:
 	desc_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	desc_col.add_theme_constant_override("separation", 2)
 	var nm := Label.new()
-	nm.text = "%s  ·  单价 %d 金  ·  已持 %d" % [String(sel_row.name), int(sel_row.price), int(sel_row.owned)]
+	nm.text = GameText.shop_bag_ui("shop_page.fill_staples_shelves.nm_text") % [String(sel_row.name), int(sel_row.price), int(sel_row.owned)]
 	Typography.apply(nm, &"heading")
 	nm.add_theme_font_size_override("font_size", 13)
 	nm.add_theme_color_override("font_color", UI.INK)
@@ -788,7 +785,7 @@ func _fill_staples_shelves() -> void:
 	tally_col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	tally_col.add_theme_constant_override("separation", 3)
 	var tl := Label.new()
-	tl.text = "竹筹选份"
+	tl.text = GameText.shop_bag_ui("shop_page.fill_staples_shelves.tl_text")
 	tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Typography.apply(tl, &"caption")
 	tl.add_theme_font_size_override("font_size", 10)
@@ -814,14 +811,14 @@ func _fill_staples_shelves() -> void:
 	var ok := bool(sel_row.unlocked) and have_gold >= total and (int(sel_row.owned) + _staple_qty <= BagShop.MAX_STACK)
 	var reason := ""
 	if not bool(sel_row.unlocked):
-		reason = "营火 Lv.%d 进货" % int(sel_row.camp)
+		reason = GameText.shop_bag_ui("shop_page.fill_staples_shelves.reason") % int(sel_row.camp)
 	elif have_gold < total:
-		reason = "还差 %d 金币" % (total - have_gold)
+		reason = GameText.shop_bag_ui("shop_page.fill_staples_shelves.reason_2") % (total - have_gold)
 	var sid := String(sel_row.id)
 	var sq := _staple_qty
-	_configure_seal("购入 %s ×%d" % [String(sel_row.name).left(4), sq], ok, "应付金币 %d" % total, reason, func():
+	_configure_seal(GameText.shop_bag_ui("shop_page.fill_staples_shelves") % [String(sel_row.name).left(4), sq], ok, GameText.shop_bag_ui("shop_page.fill_staples_shelves_2") % total, reason, func():
 		sound_requested.emit("seal")
-		stamp_fx.trigger("成")
+		stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_daily_stall_2"))
 		stage.trigger_fx("staples", true)
 		shop_action_requested.emit("shop_buy_staple", "%s@%d" % [sid, sq]))
 
@@ -854,12 +851,12 @@ func _fill_sell_counter() -> void:
 		var empty_strip := _make_washi_strip()
 		body_host.add_child(empty_strip)
 		var em := Label.new()
-		em.text = "暂无可售物品 · 秘银不可售"
+		em.text = CopyCatalog.SHOP["sell_empty"]
 		em.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		Typography.apply(em, &"body")
 		em.add_theme_color_override("font_color", UI.MUTED)
 		empty_strip.add_child(em)
-		_configure_seal("暂无可售器物", false, "", "", Callable())
+		_configure_seal(GameText.shop_bag_ui("shop_page.fill_sell_counter"), false, "", "", Callable())
 		return
 
 	var sel_row: Dictionary = {}
@@ -977,15 +974,15 @@ func _fill_sell_counter() -> void:
 			receipt.draw_rect(sr, Color(0.74, 0.22, 0.16, 0.34), false, 1.4)
 			var fh: Font = Typography.HEADING
 			if fh != null:
-				receipt.draw_string(fh, Vector2(sr.position.x + 7.5, sr.position.y + 12.5), "大", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.74, 0.22, 0.16, 0.42))
-				receipt.draw_string(fh, Vector2(sr.position.x + 7.5, sr.position.y + 23.5), "福", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.74, 0.22, 0.16, 0.42)))
+				receipt.draw_string(fh, Vector2(sr.position.x + 7.5, sr.position.y + 12.5), GameText.shop_bag_ui("shop_page.fill_sell_counter_2"), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.74, 0.22, 0.16, 0.42))
+				receipt.draw_string(fh, Vector2(sr.position.x + 7.5, sr.position.y + 23.5), GameText.shop_bag_ui("shop_page.fill_sell_counter_3"), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.74, 0.22, 0.16, 0.42)))
 	right_col.add_child(receipt)
 	var rcol := VBoxContainer.new()
 	rcol.add_theme_constant_override("separation", 6)
 	receipt.add_child(rcol)
 
 	var r_title := Label.new()
-	r_title.text = "大福帐 · 估价单"
+	r_title.text = GameText.shop_bag_ui("shop_page.fill_sell_counter.r_title_text")
 	Typography.apply(r_title, &"caption")
 	r_title.add_theme_font_size_override("font_size", 10)
 	r_title.add_theme_color_override("font_color", UI.SEAL)
@@ -1004,9 +1001,9 @@ func _fill_sell_counter() -> void:
 	var prop: Dictionary = _shop.get("proprietor", {})
 	var bonus_pct := int(prop.get("sell_bonus_pct", 0))
 	var r_meta := Label.new()
-	r_meta.text = "持有：%d 件\n单价：%d 金%s" % [
+	r_meta.text = GameText.shop_bag_ui("shop_page.fill_sell_counter.r_meta_text") % [
 		max_q, int(sel_row.unit_price),
-		("（阿铃 +%d%%）" % bonus_pct) if bonus_pct > 0 else ""]
+		(GameText.shop_bag_ui("shop_page.fill_sell_counter_4") % bonus_pct) if bonus_pct > 0 else ""]
 	Typography.apply(r_meta, &"caption")
 	r_meta.add_theme_font_size_override("font_size", 11)
 	r_meta.add_theme_color_override("font_color", UI.MUTED)
@@ -1022,7 +1019,7 @@ func _fill_sell_counter() -> void:
 			opts.append(max_q)
 		for qv: int in opts:
 			var nb := Button.new()
-			nb.text = ("全售(%d)" % qv) if (qv == max_q and qv != 1 and qv != 5) else ("×%d" % qv)
+			nb.text = (GameText.shop_bag_ui("shop_page.fill_sell_counter.nb_text") % qv) if (qv == max_q and qv != 1 and qv != 5) else ("×%d" % qv)
 			ForgeButtons.style_bamboo_notch(nb, _sell_qty == qv)
 			var pick := qv
 			nb.pressed.connect(func():
@@ -1032,14 +1029,14 @@ func _fill_sell_counter() -> void:
 			qrow.add_child(nb)
 		rcol.add_child(qrow)
 
-	var bonus_note := ("（含阿铃 +%d%%）" % bonus_pct) if bonus_pct > 0 else ""
+	var bonus_note := (GameText.shop_bag_ui("shop_page.fill_sell_counter.bonus_note") % bonus_pct) if bonus_pct > 0 else ""
 	var kind := String(sel_row.kind)
 	var rid := String(sel_row.id)
 	var ruid := int(sel_row.get("uid", 0))
 	var sq := _sell_qty
-	_configure_seal("寄售换金 · +%d" % payout, true, "实收金币 +%d（单价 %d%s）" % [payout, int(sel_row.unit_price), bonus_note], "", func():
+	_configure_seal(GameText.shop_bag_ui("shop_page.fill_sell_counter_5") % payout, true, GameText.shop_bag_ui("shop_page.fill_sell_counter_6") % [payout, int(sel_row.unit_price), bonus_note], "", func():
 		sound_requested.emit("seal")
-		stamp_fx.trigger("售")
+		stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_sell_counter_7"))
 		stage.trigger_fx("sell", true)
 		if kind == "item":
 			shop_action_requested.emit("shop_sell_item", "%s@%d" % [rid, sq])
@@ -1052,12 +1049,12 @@ func _fill_sell_counter() -> void:
 	var dup_gold := int(_shop.get("dup_curio_gold", 0))
 	if dup_cnt > 0:
 		var dup_btn := Button.new()
-		dup_btn.text = "清冗余珍玩 +%d" % dup_gold
+		dup_btn.text = GameText.shop_bag_ui("shop_page.fill_sell_counter.dup_btn_text") % dup_gold
 		dup_btn.tooltip_text = CopyCatalog.SHOP["sell_duplicates_fmt"] % dup_cnt
 		ForgeButtons.style_quiet_salvage(dup_btn, false)
 		dup_btn.pressed.connect(func():
 			sound_requested.emit("seal")
-			stamp_fx.trigger("售")
+			stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_sell_counter_7"))
 			stage.trigger_fx("sell", true)
 			shop_action_requested.emit("shop_sell_curios_all", ""))
 		secondary_slot.add_child(dup_btn)
@@ -1067,7 +1064,7 @@ func _fill_sell_counter() -> void:
 func _fill_caravan_stall() -> void:
 	var offers: Array = _camp_hub.get("caravan_offers", [])
 	if offers.is_empty():
-		_configure_seal("今日未开市", false, "", "静候下季行商入营", Callable())
+		_configure_seal(GameText.shop_bag_ui("shop_page.fill_caravan_stall"), false, "", GameText.shop_bag_ui("shop_page.fill_caravan_stall_2"), Callable())
 		return
 	_sel_caravan_idx = clampi(_sel_caravan_idx, 0, offers.size() - 1)
 
@@ -1116,7 +1113,7 @@ func _fill_caravan_stall() -> void:
 		card.add_child(col)
 
 		var tag_l := Label.new()
-		tag_l.text = "已成交" if bought else ("特料" if oid == "supply" else ("易货" if oid == "barter" else "珍品"))
+		tag_l.text = GameText.shop_bag_ui("shop_page.fill_caravan_stall.tag_l_text") if bought else (GameText.shop_bag_ui("shop_page.fill_caravan_stall.tag_l_text_2") if oid == "supply" else (GameText.shop_bag_ui("shop_page.fill_caravan_stall_3") if oid == "barter" else GameText.shop_bag_ui("shop_page.fill_caravan_stall_4")))
 		Typography.apply(tag_l, &"caption")
 		tag_l.add_theme_font_size_override("font_size", 11)
 		tag_l.add_theme_color_override("font_color", UI.MUTED if bought else UI.SEAL)
@@ -1161,7 +1158,7 @@ func _fill_caravan_stall() -> void:
 	sh.add_theme_color_override("font_color", UI.INK)
 	sv.add_child(sh)
 	var sd := Label.new()
-	sd.text = String(cur.get("subtitle", "行商每笔当日限购 1 次。"))
+	sd.text = String(cur.get("subtitle", GameText.shop_bag_ui("shop_page.fill_caravan_stall.sd_text")))
 	sd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	Typography.apply(sd, &"body")
 	sd.add_theme_font_size_override("font_size", 12)
@@ -1169,11 +1166,11 @@ func _fill_caravan_stall() -> void:
 	sv.add_child(sd)
 
 	var bought_n := (_camp_hub.get("caravan_bought", []) as Array).size()
-	var btn_txt := "已售罄" if cur_bought else ("兑换 · %s" % String(cur.get("cost_text", "")) if cur_id == "barter" else "购买 · %s" % String(cur.get("cost_text", "")))
-	var cost_line := "今日限购 %d / %d" % [bought_n, offers.size()]
+	var btn_txt := GameText.shop_bag_ui("shop_page.fill_caravan_stall.btn_txt") if cur_bought else (GameText.shop_bag_ui("shop_page.fill_caravan_stall.btn_txt_2") % String(cur.get("cost_text", "")) if cur_id == "barter" else GameText.shop_bag_ui("shop_page.fill_caravan_stall_5") % String(cur.get("cost_text", "")))
+	var cost_line := GameText.shop_bag_ui("shop_page.fill_caravan_stall.cost_line") % [bought_n, offers.size()]
 	_configure_seal(btn_txt, can_buy, cost_line, String(act.get("reason", "")), func():
 		sound_requested.emit("seal")
-		stamp_fx.trigger("成")
+		stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_daily_stall_2"))
 		stage.trigger_fx("daily", true)
 		shop_action_requested.emit("camp_caravan_buy", cur_id))
 
@@ -1194,8 +1191,8 @@ func _osuzu_perk_badge() -> String:
 	var b_disc := int(prop.get("buy_discount_pct", 0))
 	var s_bon := int(prop.get("sell_bonus_pct", 0))
 	if b_disc > 0 or s_bon > 0:
-		return "购−%d%% 售+%d%%" % [b_disc, s_bon]
-	return "升情谊享折"
+		return GameText.shop_bag_ui("shop_page.osuzu_perk_badge") % [b_disc, s_bon]
+	return GameText.shop_bag_ui("shop_page.osuzu_perk_badge_2")
 
 
 func _open_osuzu_card() -> void:

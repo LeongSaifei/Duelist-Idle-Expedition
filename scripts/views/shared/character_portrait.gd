@@ -76,7 +76,7 @@ func set_character(source: RefCounted, id: String, include_effects := false, for
 	if include_effects:
 		for effect in library.effects(id):
 			for entry in effect.animations:
-				action_picker.add_item("特效 · " + str(effect.name) + " / " + str(Library.ACTIONS.get(entry.name, entry.name)))
+				action_picker.add_item(GameText.interface("character_portrait.set_character") + str(effect.name) + " / " + str(Library.ACTIONS.get(entry.name, entry.name)))
 				action_picker.set_item_metadata(action_picker.item_count - 1, str(effect.id) + "::" + str(entry.name))
 	action_picker.select(chosen)
 	play_selected()
@@ -93,7 +93,7 @@ func play_selected() -> void:
 	preview.play_action(action)
 	preview.actor.speed_scale = [0.5, 1.0, 2.0][speed.selected]
 	var frames: SpriteFrames = preview.actor.sprite_frames
-	animation_info.text = "%d 帧 · %s fps · %s" % [frames.get_frame_count(action), frames.get_animation_speed(action), "循环" if frames.get_animation_loop(action) else "单次"]
+	animation_info.text = GameText.interface("character_portrait.play_selected.animation_info_text") % [frames.get_frame_count(action), frames.get_animation_speed(action), GameText.interface("sprite_animation_preview.select_action") if frames.get_animation_loop(action) else GameText.interface("character_portrait.play_selected.animation_info_text_2")]
 	action_picker.tooltip_text = action_picker.get_item_text(action_picker.selected)
 	sync_motion()
 
@@ -104,7 +104,7 @@ func set_motion_enabled(enabled: bool) -> void:
 
 func sync_motion() -> void:
 	preview.set_motion_enabled(motion_enabled and not paused)
-	playback.tooltip_text = "继续播放" if paused else "暂停播放"
+	playback.tooltip_text = GameText.tooltips("character_portrait.sync_motion.playback") if paused else GameText.tooltips("character_portrait.sync_motion.playback_2")
 	UI.button_icon(playback, "play" if paused else "pause")
 
 func adapt(short: bool, narrow := false) -> void:

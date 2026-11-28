@@ -23,7 +23,7 @@ const BOOK_SHADER = preload("res://assets/ui/shaders/almanac_book.gdshader")
 const FORECAST_DAYS := AlmanacContract.FORECAST_DAYS
 const SEASON_INKS := AlmanacChrome.SEASON_INKS
 const SEASON_TINTS := AlmanacChrome.SEASON_TINTS
-const SEASON_CHARS := AlmanacChrome.SEASON_CHARS
+static var SEASON_CHARS := AlmanacChrome.SEASON_CHARS
 
 const INK_DARK := AlmanacChrome.INK_DARK
 const INK_MUTED := AlmanacChrome.INK_MUTED
@@ -215,7 +215,7 @@ func _ready() -> void:
 	bookmark_hit.name = "SilkBookmarkHit"
 	bookmark_hit.mouse_filter = Control.MOUSE_FILTER_STOP
 	bookmark_hit.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	bookmark_hit.tooltip_text = "回到今日（T / Home）"
+	bookmark_hit.tooltip_text = GameText.tooltips("almanac_page.ready.bookmark_hit")
 	bookmark_hit.gui_input.connect(_on_bookmark_input)
 	bookmark_hit.mouse_entered.connect(_set_bookmark_hover.bind(true))
 	bookmark_hit.mouse_exited.connect(_set_bookmark_hover.bind(false))
@@ -366,12 +366,12 @@ func _ready() -> void:
 		_browse(-4 if Input.is_key_pressed(KEY_SHIFT) else -1))
 	$Body/Cards/Month/Content/Nav/Next.pressed.connect(func():
 		_browse(4 if Input.is_key_pressed(KEY_SHIFT) else 1))
-	$Body/Cards/Month/Content/Nav/Prev.tooltip_text = "上一季（Shift 跳年）"
-	$Body/Cards/Month/Content/Nav/Next.tooltip_text = "下一季（Shift 跳年）"
+	$Body/Cards/Month/Content/Nav/Prev.tooltip_text = GameText.tooltips("almanac_page.ready.prev")
+	$Body/Cards/Month/Content/Nav/Next.tooltip_text = GameText.tooltips("almanac_page.ready.next")
 	var today_btn: Button = $Body/Cards/Month/Content/Nav/Today
 	today_btn.set_meta("ui_custom_audio", true)
-	today_btn.text = "回今日"
-	today_btn.tooltip_text = "回到今日（T / Home）"
+	today_btn.text = GameText.camp_ui("almanac_page.ready.today_btn_text")
+	today_btn.tooltip_text = GameText.tooltips("almanac_page.ready.bookmark_hit")
 	today_btn.pressed.connect(func(): show_today(true))
 
 	var nav := $Body/Cards/Month/Content/Nav
@@ -413,8 +413,8 @@ func _ready() -> void:
 	forecast_toggle_btn = Button.new()
 	forecast_toggle_btn.name = "ForecastToggle"
 	forecast_toggle_btn.set_meta("ui_custom_audio", true)
-	forecast_toggle_btn.text = "天气预报"
-	forecast_toggle_btn.tooltip_text = "查看未来 7 天天气与气温曲线（F）"
+	forecast_toggle_btn.text = GameText.camp_ui("almanac_page.ready.forecast_toggle_btn_text")
+	forecast_toggle_btn.tooltip_text = GameText.tooltips("almanac_page.ready.forecast_toggle_btn")
 	forecast_toggle_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	forecast_toggle_btn.custom_minimum_size = Vector2(88, 30)
 	_style_forecast_pill(forecast_toggle_btn)
@@ -536,7 +536,7 @@ func _draw_vista_hover_cue() -> void:
 	var a := clampf(_vista_cue_alpha, 0.0, 1.0)
 	var rise := (1.0 - a) * 2.0
 	var f: Font = Typography.CAPTION
-	var txt := "← 返回月历" if view_mode == "forecast" else "天气预报 ↗"
+	var txt := GameText.camp_ui("almanac_forecast_view.mount.back_btn_text") if view_mode == "forecast" else GameText.camp_ui("almanac_page.draw_vista_hover_cue")
 	var tw := f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
 	var pad_x := 8.0
 	var bw := tw + pad_x * 2.0
@@ -697,7 +697,7 @@ func _build_day_sheet() -> void:
 	content.add_child(ledger_head)
 
 	var ledger_title := Label.new()
-	ledger_title.text = "当日产出"
+	ledger_title.text = GameText.camp_ui("almanac_page.build_day_sheet.ledger_title_text")
 	ledger_title.theme_type_variation = "SectionLabel"
 	ledger_title.add_theme_font_size_override("font_size", 13)
 	ledger_title.add_theme_color_override("font_color", INK_DARK)
@@ -1626,14 +1626,14 @@ func present_snapshot(snapshot: Dictionary, _context: Dictionary) -> void:
 		vista_temp_label.text = "%.1f°" % _live_temp
 	var live_moon := Calendar.moon_phase_at(live_day)
 	var strength := roundi(absf(wind) * 100.0)
-	var wind_dir := "偏西" if wind < -0.02 else ("偏东" if wind > 0.02 else "无风")
+	var wind_dir := GameText.camp_ui("almanac_forecast_view.apply_moment.wind_dir") if wind < -0.02 else (GameText.camp_ui("almanac_forecast_view.apply_moment.wind_dir_2") if wind > 0.02 else GameText.camp_ui("almanac_forecast_view.apply_moment.wind_dir_3"))
 	var feels := Calendar.feels_like_at(_live_temp, wind, weather_idx)
 	var hum_pct := roundi(float(intra.get("humidity", 0.5)) * 100.0)
 	var sunrise_txt := String(state.get("sunrise_text", "06:00"))
 	var sunset_txt := String(state.get("sunset_text", "18:00"))
 	var term_name := String(term.name)
 	var occ_name := String(state.get("occasion_name", ""))
-	var detail_tip := "%s · %s · %s\n风力 %s %d%%（%s）· 体感 %.1f°C · 湿度 %d%%\n日出 %s · 日落 %s%s" % [
+	var detail_tip := GameText.camp_ui("almanac_page.present_snapshot.detail_tip") % [
 		(CopyCatalog.ALMANAC["calendar_preview_title"] % Calendar.format_date(live_day)) if is_dev_preview else Calendar.format_date(live_day),
 		term_name,
 		String(live_moon.name),
@@ -1644,12 +1644,12 @@ func present_snapshot(snapshot: Dictionary, _context: Dictionary) -> void:
 		hum_pct,
 		sunrise_txt,
 		sunset_txt,
-		("\n节庆：%s" % occ_name) if not occ_name.is_empty() else "",
+		(GameText.camp_ui("almanac_page.present_snapshot") % occ_name) if not occ_name.is_empty() else "",
 	]
 	if vista_window != null:
-		vista_window.tooltip_text = detail_tip + "\n点击切换月历 / 预报（F）"
+		vista_window.tooltip_text = GameText.tooltips("almanac_page.present_snapshot.vista_window") % detail_tip
 	if colophon_label != null:
-		colophon_label.text = "%s · %s · 建营第 %d 天" % [
+		colophon_label.text = GameText.camp_ui("almanac_page.present_snapshot.colophon_label_text") % [
 			snapshot_environment_stamp(),
 			String(live_moon.name),
 			today_day_num,
@@ -1674,16 +1674,16 @@ static func _parse_clock_minute(clock: String) -> int:
 
 static func _wind_tier(strength: int) -> String:
 	if strength == 0:
-		return "静风"
+		return GameText.camp_ui("almanac_page.wind_tier")
 	if strength < 20:
-		return "微风"
+		return GameText.camp_ui("almanac_page.wind_tier_2")
 	if strength < 42:
-		return "和风"
+		return GameText.camp_ui("almanac_page.wind_tier_3")
 	if strength < 68:
-		return "劲风"
+		return GameText.camp_ui("almanac_page.wind_tier_4")
 	if strength < 88:
-		return "疾风"
-	return "烈风"
+		return GameText.camp_ui("almanac_page.wind_tier_5")
+	return GameText.camp_ui("almanac_page.wind_tier_6")
 
 
 static func journey_day(created_at: int, now: int) -> int:
@@ -1793,7 +1793,7 @@ func _refresh_month() -> void:
 		season_tabs[i].modulate.a = 1.0 if is_active else 0.58
 		season_tabs[i].queue_redraw()
 
-	$Body/Cards/Month/Content/Nav/Title.text = "第 %d 年 · %s" % [year, Calendar.SEASONS[season]]
+	$Body/Cards/Month/Content/Nav/Title.text = GameText.camp_ui("almanac_page.refresh_month.title_text") % [year, Calendar.SEASONS[season]]
 	$Body/Cards/Month/Content/Nav/Prev.disabled = season_index <= 0
 	$Body/Cards/Month/Content/Nav/Next.disabled = season_index >= 9999 * Calendar.SEASONS_PER_YEAR - 1
 	var on_today := season_index == _today_season_index() and selected_day_num == today_day_num
@@ -1916,16 +1916,16 @@ func _refresh_month() -> void:
 			"prayer_active": bool(cond.get("prayer_active", false)),
 			"prayer_mode": String(cond.get("prayer_mode", "")),
 		}
-		var occ_tip := ("\n%s：%s" % ["节日" if occ_kind == "festival" else "事件", occ_name]) if not occ_name.is_empty() else ""
+		var occ_tip := ("\n%s：%s" % [GameText.camp_ui("almanac_page.refresh_month.occ_tip") if occ_kind == "festival" else GameText.camp_ui("camp_dock.sync_daylight"), occ_name]) if not occ_name.is_empty() else ""
 		var spell_name_c := String(cond.get("spell_name", ""))
 		if not spell_name_c.is_empty():
-			occ_tip += "\n连日天气：%s（%s %d/%d）" % [spell_name_c, String(cond.get("spell_phase", "")), int(cond.get("spell_day", 0)), int(cond.get("spell_duration", 0))]
+			occ_tip += GameText.camp_ui("almanac_page.refresh_month") % [spell_name_c, String(cond.get("spell_phase", "")), int(cond.get("spell_day", 0)), int(cond.get("spell_duration", 0))]
 		if bool(cond.get("prayer_active", false)):
-			occ_tip += "\n晴天娃娃：已挂起（%s）" % ("祈晴" if String(cond.get("prayer_mode", "")) == "sunny" else "祈雨")
+			occ_tip += GameText.camp_ui("almanac_page.refresh_month_2") % (GameText.camp_ui("almanac_page.refresh_month_3") if String(cond.get("prayer_mode", "")) == "sunny" else GameText.camp_ui("almanac_page.refresh_month_4"))
 		if is_distant:
-			cell.tooltip_text = "%s · %s · %s%s\n点击查看" % [Calendar.format_date(day_num), String(term.name), String(moon.name), occ_tip]
+			cell.tooltip_text = GameText.tooltips("almanac_page.refresh_month.cell") % [Calendar.format_date(day_num), String(term.name), String(moon.name), occ_tip]
 		else:
-			cell.tooltip_text = "%s · %s · %s\n%s  %.0f° ~ %.0f°C%s" % [
+			cell.tooltip_text = GameText.tooltips("almanac_page.cell.format") % [
 				Calendar.format_date(day_num),
 				String(term.name),
 				String(moon.name),
@@ -1940,16 +1940,16 @@ func _refresh_month() -> void:
 
 	if season_summary_label != null:
 		if logged_days > 0:
-			var parts: Array[String] = ["共 %d 天" % logged_days]
+			var parts: Array[String] = [GameText.camp_ui("almanac_page.refresh_month_5") % logged_days]
 			if season_gold > 0:
-				parts.append("金 +%s" % _format_number(season_gold))
+				parts.append(GameText.camp_ui("almanac_page.refresh_month_6") % _format_number(season_gold))
 			elif season_wood > 0:
-				parts.append("木 +%s" % _format_number(season_wood))
+				parts.append(GameText.camp_ui("almanac_page.refresh_month_7") % _format_number(season_wood))
 			season_summary_label.text = " · ".join(parts)
 			season_summary_label.visible = true
 			season_summary_label.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if season_best_day_num >= 1 else Control.CURSOR_ARROW
-			var best_hint := "\n产出最高：第 %d 天（金 +%s，点击查看）" % [int(Calendar.date_dict(season_best_day_num).day), _format_number(best_gold)] if season_best_day_num >= 1 else ""
-			season_summary_label.tooltip_text = "本季产出汇总（共 %d 天）\n金币 +%s · 木材 +%s · 胜场 %d%s" % [
+			var best_hint := GameText.camp_ui("almanac_page.refresh_month.best_hint") % [int(Calendar.date_dict(season_best_day_num).day), _format_number(best_gold)] if season_best_day_num >= 1 else ""
+			season_summary_label.tooltip_text = GameText.tooltips("almanac_page.refresh_month.season_summary_label") % [
 				logged_days, _format_number(season_gold), _format_number(season_wood), season_battles, best_hint,
 			]
 		else:
@@ -2071,7 +2071,7 @@ func _draw_day_cell_decor(cell_index: int) -> void:
 
 	# Bottom-left founding marker or harvest gold dot + whisper-soft compact yield readout (+1.2k)
 	if is_first_day:
-		cell.draw_string(f, Vector2(12.0 if is_today else 10.0, cell.size.y - tag_pad_b), "始", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(VERMILION.r, VERMILION.g, VERMILION.b, 0.80))
+		cell.draw_string(f, Vector2(12.0 if is_today else 10.0, cell.size.y - tag_pad_b), GameText.camp_ui("almanac_page.draw_day_cell_decor"), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(VERMILION.r, VERMILION.g, VERMILION.b, 0.80))
 	elif has_yield:
 		var dot_x := 15.0 if is_today else 13.0
 		var dot_y := cell.size.y - (tag_pad_b + 3.0)
@@ -2123,27 +2123,27 @@ func _refresh_day_sheet() -> void:
 
 	if is_today:
 		day_sheet_style.accent_color = VERMILION
-		sheet_badge_label.text = "今日"
+		sheet_badge_label.text = GameText.camp_ui("almanac_forecast_view.apply_moment.day_tag")
 		sheet_badge_label.add_theme_color_override("font_color", VERMILION)
 		sheet_num_label.add_theme_color_override("font_color", VERMILION)
 	elif is_forecast:
 		day_sheet_style.accent_color = FORECAST_INK
-		sheet_badge_label.text = "预报 +%d天" % (day_num - today_day_num)
+		sheet_badge_label.text = GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_badge_label_text") % (day_num - today_day_num)
 		sheet_badge_label.add_theme_color_override("font_color", FORECAST_INK)
 		sheet_num_label.add_theme_color_override("font_color", FORECAST_INK)
 	elif is_first_day:
 		day_sheet_style.accent_color = Color("8c552b")
-		sheet_badge_label.text = "建营首日"
+		sheet_badge_label.text = GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_badge_label_text_2")
 		sheet_badge_label.add_theme_color_override("font_color", Color("8c552b"))
 		sheet_num_label.add_theme_color_override("font_color", Color("7a4620"))
 	elif is_distant:
 		day_sheet_style.accent_color = INK_FAINT
-		sheet_badge_label.text = "未知"
+		sheet_badge_label.text = GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_badge_label_text_3")
 		sheet_badge_label.add_theme_color_override("font_color", INK_FAINT)
 		sheet_num_label.add_theme_color_override("font_color", INK_MUTED)
 	else:
 		day_sheet_style.accent_color = INK_MUTED
-		sheet_badge_label.text = "历史"
+		sheet_badge_label.text = GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_badge_label_text_4")
 		sheet_badge_label.add_theme_color_override("font_color", INK_MUTED)
 		sheet_num_label.add_theme_color_override("font_color", INK_DARK)
 	$Body/Cards/Details/DaySheet.queue_redraw()
@@ -2159,7 +2159,7 @@ func _refresh_day_sheet() -> void:
 	var day_occ_name := String(cond.get("occasion_name", ""))
 	var day_occ_desc := String((cond.get("festival", {}) as Dictionary).get("desc", (cond.get("special_event", {}) as Dictionary).get("desc", "")))
 
-	sheet_header_label.text = "第 %d 年 · %s · %s%s" % [
+	sheet_header_label.text = GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_header_label_text") % [
 		int(d.year),
 		Calendar.SEASONS[season_idx],
 		term_name,
@@ -2172,22 +2172,22 @@ func _refresh_day_sheet() -> void:
 		sheet_moon_icon.texture = AlmanacArt.moon_phase_icon_texture(float(day_moon.phase), 13, false)
 		sheet_moon_label.text = String(day_moon.name)
 		var lum_pct := roundi(float(day_moon.illumination) * 100.0)
-		sheet_moon_label.tooltip_text = "月相：%s（光照 %d%%）" % [String(day_moon.name), lum_pct]
+		sheet_moon_label.tooltip_text = GameText.tooltips("almanac_page.refresh_day_sheet.sheet_moon_label") % [String(day_moon.name), lum_pct]
 
 	if is_distant:
 		sheet_weather_icon.visible = false
-		sheet_weather_name.text = day_occ_name if not day_occ_name.is_empty() else "暂不可预测"
+		sheet_weather_name.text = day_occ_name if not day_occ_name.is_empty() else GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_weather_name_text")
 		sheet_weather_sub.text = term_hint
-		sheet_weather_sub.tooltip_text = "%s：%s" % [term_name, term_phen]
+		sheet_weather_sub.tooltip_text = GameText.tooltips("almanac_page.sheet_weather_sub.format") % [term_name, term_phen]
 	else:
 		sheet_weather_icon.visible = true
 		sheet_weather_icon.weather = weather_idx
 		sheet_weather_icon.bright = false
 		sheet_weather_name.text = String(Calendar.WEATHERS[weather_idx].name)
 		var bounds := calendar.daily_temperature_bounds(day_num, use_live_weather)
-		var temp_str := ("%d°C（固定）" % roundi(bounds.x)) if (use_live_weather and calendar.overrides.has("temperature")) else ("%d° ~ %d°C" % [roundi(bounds.x), roundi(bounds.y)])
+		var temp_str := (GameText.camp_ui("almanac_page.refresh_day_sheet.temp_str") % roundi(bounds.x)) if (use_live_weather and calendar.overrides.has("temperature")) else ("%d° ~ %d°C" % [roundi(bounds.x), roundi(bounds.y)])
 		sheet_weather_sub.text = temp_str
-		sheet_weather_sub.tooltip_text = "%s：%s%s" % [term_name, term_phen, ("\n" + day_occ_desc) if not day_occ_desc.is_empty() else ""]
+		sheet_weather_sub.tooltip_text = GameText.tooltips("almanac_page.sheet_weather_sub.format_alt") % [term_name, term_phen, ("\n" + day_occ_desc) if not day_occ_desc.is_empty() else ""]
 
 	if sheet_blessing_panel != null:
 		var bl_style := sheet_blessing_panel.get_theme_stylebox("panel") as BlessingNoteStyleBox
@@ -2209,7 +2209,7 @@ func _refresh_day_sheet() -> void:
 			if ph_tag.is_empty() and not String(cond.get("spell_short", "")).is_empty():
 				ph_tag = "%s %d/%d" % [String(cond.get("spell_short", "")), int(cond.get("spell_day", 0)), int(cond.get("spell_duration", 0))]
 			if bool(cond.get("prayer_active", false)):
-				var p_lbl := "祈晴" if String(cond.get("prayer_mode", "")) == "sunny" else "祈雨"
+				var p_lbl := GameText.camp_ui("almanac_page.refresh_month_3") if String(cond.get("prayer_mode", "")) == "sunny" else GameText.camp_ui("almanac_page.refresh_month_4")
 				ph_tag = p_lbl if ph_tag.is_empty() else ("%s · %s" % [ph_tag, p_lbl])
 			sheet_blessing_label.text = bl_text
 			sheet_blessing_label.visible = not bl_text.is_empty()
@@ -2218,7 +2218,7 @@ func _refresh_day_sheet() -> void:
 			if bl_style != null:
 				bl_style.accent_color = Color("a87430") if not bl_text.is_empty() else FORECAST_INK
 				sheet_blessing_panel.queue_redraw()
-			sheet_blessing_panel.tooltip_text = day_occ_desc if not day_occ_desc.is_empty() else ("%s · %s" % [term_name, term_phen])
+			sheet_blessing_panel.tooltip_text = day_occ_desc if not day_occ_desc.is_empty() else (GameText.tooltips("almanac_page.sheet_blessing_panel.format") % [term_name, term_phen])
 			sheet_blessing_panel.visible = not bl_text.is_empty() or not ph_tag.is_empty()
 
 	for child in sheet_resource_grid.get_children():
@@ -2226,15 +2226,15 @@ func _refresh_day_sheet() -> void:
 
 	var notes: Array[String] = []
 	if day_num == season_best_day_num and int(log_entry.get("gold", 0)) > 0:
-		notes.append("本季丰收")
+		notes.append(GameText.camp_ui("almanac_page.refresh_day_sheet"))
 	var offline_s := int(log_entry.get("offline_s", 0))
 	var battles := int(log_entry.get("battles", 0))
 	if offline_s >= 60:
-		notes.append("挂机 %d 分" % maxi(1, roundi(float(offline_s) / 60.0)))
+		notes.append(GameText.camp_ui("almanac_page.refresh_day_sheet_2") % maxi(1, roundi(float(offline_s) / 60.0)))
 	elif offline_s > 0:
-		notes.append("挂机 %d 秒" % offline_s)
+		notes.append(GameText.camp_ui("almanac_page.refresh_day_sheet_3") % offline_s)
 	if battles > 0:
-		notes.append("胜 %d 场" % battles)
+		notes.append(GameText.camp_ui("almanac_page.refresh_day_sheet_4") % battles)
 	sheet_ledger_summary.text = " · ".join(notes)
 
 	var shown := 0
@@ -2249,13 +2249,13 @@ func _refresh_day_sheet() -> void:
 	sheet_empty_box.visible = shown == 0
 	if shown == 0:
 		if is_today:
-			sheet_empty_note.text = "今日暂无产出"
+			sheet_empty_note.text = GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_empty_note_text")
 		elif is_forecast:
-			sheet_empty_note.text = "未来日期，尚未到来"
+			sheet_empty_note.text = GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_empty_note_text_2")
 		elif is_distant:
-			sheet_empty_note.text = "7 天外暂不可预测"
+			sheet_empty_note.text = GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_empty_note_text_3")
 		else:
-			sheet_empty_note.text = "当日无产出"
+			sheet_empty_note.text = GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_empty_note_text_4")
 
 
 func _build_resource_chip(spec: Dictionary, amount: int) -> PanelContainer:
@@ -2326,11 +2326,11 @@ func _refresh_footer_chronicle() -> void:
 	var seen_sp: Array = climate_chronicle.get("spells", [])
 	var total_stamps := Calendar.PHENOMENA_CATALOG.size() + Calendar.SYNOPTIC_SPELLS.size() + Calendar.SOLAR_TERMS.size() + Calendar.OCCASIONS_CATALOG.size()
 	var got_stamps := seen_ph.size() + seen_sp.size() + seen_tm.size() + seen_occ.size()
-	var label_txt := "图鉴"
+	var label_txt := GameText.camp_ui("almanac_page.refresh_footer_chronicle.label_txt")
 	footer.text = label_txt
 	var ph_lines: Array[String] = [
-		"前往「异闻图鉴 · 岁时卷」（%d/%d）" % [got_stamps, total_stamps],
-		"天象 %d/%d · 节庆 %d/%d · 节气 %d/24 · 连日天气 %d/%d" % [
+		GameText.camp_ui("almanac_page.refresh_footer_chronicle") % [got_stamps, total_stamps],
+		GameText.camp_ui("almanac_page.refresh_footer_chronicle_2") % [
 			seen_ph.size(), Calendar.PHENOMENA_CATALOG.size(),
 			seen_occ.size(), Calendar.OCCASIONS_CATALOG.size(),
 			seen_tm.size(),
@@ -2338,7 +2338,7 @@ func _refresh_footer_chronicle() -> void:
 		],
 	]
 	if not first_play_date_text.is_empty():
-		ph_lines.append("建营于 %s · 20 分钟一天" % first_play_date_text)
+		ph_lines.append(GameText.camp_ui("almanac_page.refresh_footer_chronicle_3") % first_play_date_text)
 	var tip_txt := "\n".join(ph_lines)
 	footer.tooltip_text = tip_txt
 	footer.queue_redraw()

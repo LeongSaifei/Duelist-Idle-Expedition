@@ -1,0 +1,26 @@
+{
+	"residence_hall_stage.floor_numerals": [
+		"壹",
+		"贰",
+		"叁",
+		"肆",
+		"伍",
+		"陆",
+		"柒",
+		"捌",
+		"玖",
+		"拾"
+	],
+	"residence_hall_stage.floor_rooms": [
+		"大堂",
+		"雅阁",
+		"阁楼",
+		"望星轩"
+	],
+	"residence_hall_stage.floor_titles": [
+		"壹楼·大堂",
+		"贰楼·雅阁",
+		"叁楼·阁楼",
+		"肆楼·望星轩"
+	]
+}

@@ -1,4 +1,6 @@
 extends PanelContainer
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
+const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
 const Data = preload("res://scripts/models/game_data.gd")
 ## Zero-Duplication Lacquer Folding Dossier ("漆木折帖") for the Japanese Tea House ("招贤茶寮"):
 ## - Deletes duplicate hero portrait (the live standing candidate in the tea house IS the sole visual star)
@@ -27,7 +29,7 @@ const ALERT := Color("b03f2c")
 const GREEN := Color("466b43")
 const IVORY := Color("fbf1dc")
 const WARM_SUB := Color("d4bfa0")
-const TALENT_NAMES := {"hp": "体质", "atk": "力量", "spd": "敏捷"}
+static var TALENT_NAMES: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/camp_ui.json").data["camp_recruit_dossier.talent_names"])
 
 var character_library: RefCounted
 var motion_enabled := true
@@ -120,7 +122,7 @@ func _ready() -> void:
 	_close_btn.focus_mode = Control.FOCUS_NONE
 	_close_btn.set_meta("ui_custom_audio", true)
 	_close_btn.text = "×"
-	_close_btn.tooltip_text = "收起（Esc）"
+	_close_btn.tooltip_text = GameText.tooltips("camp_recruit_dossier.ready.close_btn")
 	_close_btn.add_theme_font_size_override("font_size", 15)
 	CraftButtons.style_quiet_close(_close_btn)
 	_close_btn.pressed.connect(func(): close_requested.emit())
@@ -173,7 +175,7 @@ func _ready() -> void:
 
 	_mat_new_badge = Label.new()
 	_mat_new_badge.name = "NewProductionTag"
-	_mat_new_badge.text = "新产"
+	_mat_new_badge.text = GameText.camp_ui("camp_recruit_dossier.ready.mat_new_badge_text")
 	_mat_new_badge.theme_type_variation = "CaptionLabel"
 	_mat_new_badge.add_theme_font_size_override("font_size", 11)
 	_mat_new_badge.add_theme_color_override("font_color", Color("9e4232"))
@@ -189,10 +191,10 @@ func _ready() -> void:
 	body.add_child(stat_grid)
 
 	for spec in [
-		{"key": "hp", "label": "生命", "icon": "health"},
-		{"key": "atk", "label": "攻击", "icon": "weapon"},
-		{"key": "def", "label": "护甲", "icon": "defense"},
-		{"key": "spd", "label": "攻速", "icon": "speed"},
+		{"key": "hp", "label": GameText.camp_ui("camp_recruit_dossier.ready.label"), "icon": "health"},
+		{"key": "atk", "label": GameText.camp_ui("camp_recruit_dossier.ready.label_2"), "icon": "weapon"},
+		{"key": "def", "label": GameText.camp_ui("camp_recruit_dossier.ready.label_3"), "icon": "defense"},
+		{"key": "spd", "label": GameText.camp_ui("camp_recruit_dossier.ready.label_4"), "icon": "speed"},
 	]:
 		var tile := PanelContainer.new()
 		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -216,10 +218,10 @@ func _ready() -> void:
 
 	# 2c. 3 Tactile Ink-Scale Talent Bars (体质 / 力量 / 敏捷) — single concise readout per stat!
 	var t_lbl := Label.new()
-	t_lbl.text = "天赋"
+	t_lbl.text = GameText.camp_ui("camp_recruit_dossier.ready.t_lbl_text")
 	t_lbl.theme_type_variation = "SectionLabel"
 	t_lbl.add_theme_color_override("font_color", UI.SEAL)
-	t_lbl.tooltip_text = "招募后锁定"
+	t_lbl.tooltip_text = GameText.tooltips("camp_recruit_dossier.ready.t_lbl")
 	body.add_child(t_lbl)
 
 	var talent_tray := PanelContainer.new()
@@ -323,11 +325,11 @@ func present_candidate(snapshot: Dictionary, hero_id: String) -> void:
 	_role_label.text = "%s · %s" % [h_job, h_role] if not h_role.is_empty() else h_job
 
 	var mat_id := String(data.get("material", "wood"))
-	var mat_name := String(data.get("material_name", "木材"))
+	var mat_name := String(data.get("material_name", GameText.camp_ui("camp_recruit_dossier.present_candidate.mat_name")))
 	_current_material_id = mat_id
 	_material_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_material_icon.texture = UI.icon(UI.resource_symbol(mat_id))
-	_material_label.text = "产出 · %s" % mat_name
+	_material_label.text = GameText.camp_ui("camp_recruit_dossier.present_candidate.material_label_text") % mat_name
 	var mat_stock := int(snapshot.get(mat_id, 0))
 	var mat_income := 0
 	var mat_period := 90
@@ -340,13 +342,13 @@ func present_candidate(snapshot: Dictionary, hero_id: String) -> void:
 	if _mat_new_badge != null:
 		_mat_new_badge.visible = (mat_id != "wood" and mat_income <= 0)
 	if _mat_pill != null:
-		var status_str := "未开启产出" if (mat_id != "wood" and mat_income <= 0) else ("每 %d 秒 +%d" % [mat_period, mat_income] if mat_income > 0 else "基础产出")
-		_mat_pill.tooltip_text = "%s · 库存 %s（%s）\n点击前往库房" % [mat_name, ResourceText._exact_amount(mat_stock), status_str]
+		var status_str := GameText.camp_ui("camp_recruit_dossier.present_candidate.status_str") if (mat_id != "wood" and mat_income <= 0) else (GameText.camp_ui("camp_recruit_dossier.present_candidate") % [mat_period, mat_income] if mat_income > 0 else GameText.camp_ui("camp_recruit_dossier.present_candidate_2"))
+		_mat_pill.tooltip_text = GameText.tooltips("camp_recruit_dossier.present_candidate.mat_pill") % [mat_name, ResourceText._exact_amount(mat_stock), status_str]
 
 	_stat_values["hp"].text = str(int(stats.get("hp", 0)))
 	_stat_values["atk"].text = str(int(stats.get("atk", 0)))
 	_stat_values["def"].text = str(int(stats.get("def", 0)))
-	_stat_values["spd"].text = "%.2f 秒" % float(stats.get("interval", 1.5))
+	_stat_values["spd"].text = GameText.camp_ui("camp_recruit_dossier.present_candidate.text") % float(stats.get("interval", 1.5))
 
 	_update_talent_rows(talent, same_hero)
 
@@ -357,8 +359,8 @@ func present_candidate(snapshot: Dictionary, hero_id: String) -> void:
 	var disc_rate := float(snapshot.get("recruit_discount", 0.0))
 	var disc_title := String(snapshot.get("recruit_discount_title", ""))
 	var has_discount := disc_rate > Data.RECRUIT_DISCOUNT_LABEL_THRESHOLD and gold_cost < base_cost
-	var disc_note := ("（%s −%d%%，原价 %s 金）" % [
-		disc_title if not disc_title.is_empty() else "时令折扣",
+	var disc_note := (GameText.camp_ui("camp_recruit_dossier.present_candidate.disc_note") % [
+		disc_title if not disc_title.is_empty() else GameText.camp_ui("camp_recruit_dossier.present_candidate_3"),
 		roundi(disc_rate * 100.0),
 		ResourceText._exact_amount(base_cost),
 	]) if has_discount else ""
@@ -369,21 +371,21 @@ func present_candidate(snapshot: Dictionary, hero_id: String) -> void:
 	_recruit_price.get_parent().visible = gold_cost > 0 and not _full_redirect
 	_recruit_price_amount.text = ResourceText._exact_amount(gold_cost)
 	_recruit_price_amount.add_theme_color_override("font_color", Color("ff8a77") if shortage > 0 else IVORY)
-	_recruit_price.tooltip_text = "还差 %s 金币" % ResourceText._exact_amount(shortage) if shortage > 0 else ""
+	ResourceTooltip.assign(_recruit_price, GameText.tooltips("camp_recruit_dossier.present_candidate.recruit_price", true) % ResourceText._exact_amount(shortage) if shortage > 0 else "")
 
 	if _full_redirect:
 		_style_wood_redirect_button(_recruit_btn)
 		_recruit_btn.disabled = false
-		_recruit_btn.text = "去扩建 ›"
-		_recruit_btn.tooltip_text = "名额已满 · 前往主殿扩建"
+		_recruit_btn.text = GameText.camp_ui("camp_recruit_dossier.present_candidate.recruit_btn_text")
+		ResourceTooltip.assign(_recruit_btn, GameText.tooltips("camp_recruit_dossier.present_candidate.recruit_btn", true))
 	else:
 		_style_seal_stamp_button(_recruit_btn)
 		_recruit_btn.disabled = not can_recruit
-		_recruit_btn.text = "招募"
+		_recruit_btn.text = GameText.camp_ui("camp_recruit_dossier.present_candidate.recruit_btn_text_2")
 		if can_recruit:
-			_recruit_btn.tooltip_text = "花费 %s 金币招募 %s%s（产出 %s）" % [ResourceText._exact_amount(gold_cost), h_name, disc_note, mat_name]
+			ResourceTooltip.assign(_recruit_btn, GameText.tooltips("camp_recruit_dossier.present_candidate.recruit_btn_2", true) % [ResourceText._exact_amount(gold_cost), h_name, disc_note, CopyFormat.resource_icon(mat_id)])
 		else:
-			_recruit_btn.tooltip_text = "" if shortage > 0 else reason
+			ResourceTooltip.assign(_recruit_btn, "" if shortage > 0 else reason)
 
 
 func _build_talent_row(key: String) -> void:
@@ -428,9 +430,9 @@ func _update_talent_rows(talent: Dictionary, same_hero: bool) -> void:
 			continue
 		bar.set_meta("multiplier", multiplier)
 		bar.queue_redraw()
-		readout.text = "标准" if is_equal_approx(multiplier, 1.0) else "%+.0f%%" % ((multiplier - 1.0) * 100.0)
+		readout.text = GameText.camp_ui("camp_recruit_dossier.update_talent_rows.readout_text") if is_equal_approx(multiplier, 1.0) else "%+.0f%%" % ((multiplier - 1.0) * 100.0)
 		readout.add_theme_color_override("font_color", _talent_color(multiplier))
-		readout.tooltip_text = "%s倍率 ×%.2f（招募后锁定）" % [TALENT_NAMES[key], multiplier]
+		readout.tooltip_text = GameText.tooltips("camp_recruit_dossier.update_talent_rows.readout") % [TALENT_NAMES[key], multiplier]
 		if same_hero and motion_enabled and is_visible_in_tree():
 			row.modulate = Color(1.32, 1.18, 0.72, 1.0)
 			var tween := UIMotion.restart_tween(row).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)

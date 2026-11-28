@@ -649,7 +649,7 @@ func _sync_daylight(explicit_game_seconds := -1.0, manual := false, saved: Dicti
 	$Almanac/Summary/Forecast.text = weather_name
 	$Almanac/Summary/Forecast.visible = false
 	var feels := Calendar.feels_like_at(temperature, wind, int(conditions.weather))
-	var moon_name: String = String(conditions.get("moon_name", "满月"))
+	var moon_name: String = String(conditions.get("moon_name", GameText.camp_ui("camp_dock.sync_daylight.string")))
 	daylight = daylight_at(phase, sun_sr, sun_ss)
 	celestial = Calendar.celestial_at(day, season, current_minute)
 	celestial_vec = celestial.vector
@@ -666,7 +666,7 @@ func _sync_daylight(explicit_game_seconds := -1.0, manual := false, saved: Dicti
 	var extra_hint := ""
 	var occ_name := String(conditions.get("occasion_name", ""))
 	if not occ_name.is_empty():
-		var occ_prefix := "节庆" if String(conditions.get("occasion_kind", "")) == "festival" else "事件"
+		var occ_prefix := GameText.camp_ui("camp_dock.sync_daylight.occ_prefix") if String(conditions.get("occasion_kind", "")) == "festival" else GameText.camp_ui("camp_dock.sync_daylight")
 		var occ_desc := String((conditions.get("festival", {}) if String(conditions.get("occasion_kind", "")) == "festival" else conditions.get("special_event", {})).get("desc", ""))
 		extra_hint += "\n%s：%s" % [occ_prefix, occ_name]
 		if not occ_desc.is_empty():
@@ -677,13 +677,13 @@ func _sync_daylight(explicit_game_seconds := -1.0, manual := false, saved: Dicti
 			extra_hint += "\n%s" % next_fest
 	var bl_title := String(climate_blessing.get("title", ""))
 	if not bl_title.is_empty():
-		extra_hint += "\n加成：%s（%s）" % [bl_title, String(climate_blessing.get("short", ""))]
+		extra_hint += GameText.camp_ui("camp_dock.sync_daylight_2") % [bl_title, String(climate_blessing.get("short", ""))]
 	var ph_tag := String(phenomena.get("highlight_tag", ""))
 	if not ph_tag.is_empty():
 		extra_hint += " · %s" % ph_tag
 	var occ_acc := ("，%s" % occ_name) if not occ_name.is_empty() else ""
-	nav.almanac.accessibility_name = "营地历书，%s %s%s，%s，%s，%.1f°C" % [Calendar.SEASONS[season], term_name, occ_acc, moon_name, weather_name, temperature]
-	nav.almanac.tooltip_text = "%s · %s · %s\n气温 %.1f°C（体感 %.1f°C） · %s%s" % [String(conditions.get("date_label", "")), term_name, moon_name, temperature, feels, weather_name, extra_hint]
+	nav.almanac.accessibility_name = GameText.camp_ui("camp_dock.sync_daylight.nav_almanac_accessibility_name") % [Calendar.SEASONS[season], term_name, occ_acc, moon_name, weather_name, temperature]
+	nav.almanac.tooltip_text = GameText.tooltips("camp_dock.sync_daylight.nav_almanac") % [String(conditions.get("date_label", "")), term_name, moon_name, temperature, feels, weather_name, extra_hint]
 	$Almanac/Summary/WeatherIcon.night = daylight.x >= 0.5
 	_sync_occasion_badge()
 	_arrange_top_left()
@@ -758,7 +758,7 @@ func _next_festival_hint(day_num: int) -> String:
 			best_name = String(spec.name)
 	if best_name.is_empty():
 		return ""
-	return "下个节日：%s（%d 日后）" % [best_name, best_delta]
+	return GameText.camp_ui("camp_dock.next_festival_hint") % [best_name, best_delta]
 
 
 func _ensure_occasion_badge() -> void:
@@ -883,9 +883,9 @@ func set_camp_progress(fraction: float, remaining := 0.0, yield_hint := "") -> v
 	if refs.has("camp_shortcut"):
 		var seconds := ceili(maxf(0.0, remaining))
 		if yield_hint.is_empty():
-			refs.camp_shortcut.tooltip_text = "打开本阵 · 下次产出 %d 秒" % seconds if seconds > 0 else "打开本阵"
+			refs.camp_shortcut.tooltip_text = GameText.tooltips("camp_dock.set_camp_progress.refs_camp_shortcut") % seconds if seconds > 0 else GameText.tooltips("camp_dock.set_camp_progress.refs_camp_shortcut_2")
 		else:
-			refs.camp_shortcut.tooltip_text = "打开本阵\n下次产出 %d 秒 · %s" % [seconds, yield_hint]
+			refs.camp_shortcut.tooltip_text = GameText.tooltips("camp_dock.set_camp_progress.refs_camp_shortcut_3") % [seconds, yield_hint]
 
 func set_expedition_status(active: bool, settled: bool, fraction := -1.0, hint := "") -> void:
 	var measured := clampf(fraction, 0.0, 1.0) if active and is_finite(fraction) and fraction >= 0.0 else -1.0
@@ -895,11 +895,11 @@ func set_expedition_status(active: bool, settled: bool, fraction := -1.0, hint :
 	expedition_fraction = measured
 	if nav.has("expedition"):
 		if expedition_active:
-			nav.expedition.tooltip_text = "远征进行中 · %s" % hint if not hint.is_empty() else "远征进行中"
+			nav.expedition.tooltip_text = GameText.tooltips("camp_dock.set_expedition_status.nav_expedition") % hint if not hint.is_empty() else GameText.tooltips("camp_dock.set_expedition_status.nav_expedition_2")
 		elif expedition_settled:
-			nav.expedition.tooltip_text = "远征已结束，点击查看战果"
+			nav.expedition.tooltip_text = GameText.tooltips("camp_dock.set_expedition_status.nav_expedition_3")
 		else:
-			nav.expedition.tooltip_text = "远征地图"
+			nav.expedition.tooltip_text = GameText.tooltips("camp_dock.set_expedition_status.nav_expedition_4")
 	if changed:
 		queue_redraw()
 
@@ -1481,7 +1481,7 @@ func present_resources(snapshot: Dictionary) -> void:
 			label.text += "/" + compact_amount(mat_cap)
 			exact += "/" + str(mat_cap)
 			_materials_mithril_full = mat_cap > 0 and amount >= mat_cap
-		var hint := "%s · 持有 %s\n点击前往库房" % [entry.tip, exact]
+		var hint := GameText.camp_ui("camp_dock.present_resources.hint") % [entry.tip, exact]
 		label.tooltip_text = hint
 		refs[key + "_icon"].tooltip_text = hint
 		if is_base:
@@ -1793,7 +1793,7 @@ func _style_chrome() -> void:
 		button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		UI.set_icon_surface(button, &"dark_color")
 	if is_instance_valid(refs.compact_dock):
-		refs.compact_dock.tooltip_text = "切换迷你悬浮条"
+		refs.compact_dock.tooltip_text = GameText.tooltips("camp_dock.style_chrome.refs_compact_dock")
 
 func _draw_chevron_on(target: CanvasItem, cx: float, cy: float, col: Color) -> void:
 	target.draw_line(Vector2(cx - 1.8, cy - 3.0), Vector2(cx + 1.2, cy), col, 1.25, true)
@@ -2018,7 +2018,7 @@ func set_headquarters_level(level: int) -> void:
 		return
 	headquarters_level = level
 	$CampBadge/Level.set_level(level)
-	$CampShortcut.accessibility_name = "营地 %d 级，打开本阵" % level
+	$CampShortcut.accessibility_name = GameText.camp_ui("camp_dock.set_headquarters_level.campshortcut_accessibility_name") % level
 	_arrange_top_left()
 
 	# 1. 居所 (Roster): Inn + Barracks + StoneWell

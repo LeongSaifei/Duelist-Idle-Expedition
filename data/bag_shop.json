@@ -11,7 +11,11 @@
       "sell_base": 22,
       "use_kind": "open_wood",
       "use_label": "拆封入库",
-      "short": "拆开得木材"
+      "short": "拆开得[[term:RESOURCES/wood]]",
+      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 · [[term:CAMPFIRE_NAME]] Lv.1",
+      "codex_short": "打开立即获得[[term:RESOURCES/wood]]（随[[term:CAMPFIRE_NAME]]成长）",
+      "codex_jump": "shop",
+      "codex_order": 0
     },
     {
       "id": "sandglass",
@@ -23,7 +27,11 @@
       "sell_base": 58,
       "use_kind": "camp_harvest",
       "use_label": "翻转催产",
-      "short": "瞬结 30 分钟营地产出"
+      "short": "瞬结 30 分钟[[term:SETTLEMENT_NAME]]产出",
+      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 · [[term:CAMPFIRE_NAME]] Lv.1",
+      "codex_short": "立刻收取 30 分钟[[term:SETTLEMENT_NAME]]产出",
+      "codex_jump": "shop",
+      "codex_order": 1
     },
     {
       "id": "fortune_omamori",
@@ -35,7 +43,11 @@
       "sell_base": 54,
       "use_kind": "charm_fortune",
       "use_label": "佩带祈福",
-      "short": "3 场远征胜局金木 +35%"
+      "short": "3 场[[term:PAGE_FULL/expedition]]胜局金木 +35%",
+      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 · [[term:CAMPFIRE_NAME]] Lv.1",
+      "codex_short": "接下来 3 场[[term:PAGE_FULL/expedition]]胜利[[term:RESOURCES/gold]]与[[term:RESOURCES/wood]] +35%",
+      "codex_jump": "shop",
+      "codex_order": 2
     },
     {
       "id": "artisan_crate",
@@ -47,7 +59,11 @@
       "sell_base": 76,
       "use_kind": "open_mats",
       "use_label": "开箱收料",
-      "short": "五系专属材料各 +4"
+      "short": "五系专属材料各 +4",
+      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 · [[term:CAMPFIRE_NAME]] Lv.2",
+      "codex_short": "五种专属材料各 +4",
+      "codex_jump": "shop",
+      "codex_order": 3
     },
     {
       "id": "reroll_talisman",
@@ -58,8 +74,12 @@
       "buy_base": 160,
       "sell_base": 68,
       "use_kind": "reroll_hero",
-      "use_label": "施符洗练",
-      "short": "免费重掷成员天赋"
+      "use_label": "施符[[term:VERBS/reroll]]",
+      "short": "[[term:VERBS/reroll]]成员天赋，免[[term:RESOURCES/gold]]",
+      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 · [[term:CAMPFIRE_NAME]] Lv.2",
+      "codex_short": "[[term:VERBS/reroll]]成员三项天赋，免[[term:RESOURCES/gold]]",
+      "codex_jump": "shop",
+      "codex_order": 4
     },
     {
       "id": "swift_edict",
@@ -71,7 +91,11 @@
       "sell_base": 92,
       "use_kind": "charm_edict",
       "use_label": "悬令寻珍",
-      "short": "3 胜局附赠材料且珍玩掉率翻倍"
+      "short": "3 胜局附赠材料且珍玩掉率翻倍",
+      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 · [[term:CAMPFIRE_NAME]] Lv.3",
+      "codex_short": "3 场胜局附赠材料，珍玩掉率翻倍",
+      "codex_jump": "shop",
+      "codex_order": 5
     },
     {
       "id": "temper_sand",
@@ -83,7 +107,11 @@
       "sell_base": 72,
       "use_kind": "temper_forge",
       "use_label": "撒砂淬火",
-      "short": "下次刀铭铭刻或精锻材料减半"
+      "short": "下次[[term:FORGE_STATIONS/inscriptions]][[term:VERBS/inscribe]]或[[term:VERBS/refine]]材料减半",
+      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 · [[term:CAMPFIRE_NAME]] Lv.2",
+      "codex_short": "下次[[term:VERBS/inscribe]]或[[term:VERBS/refine]][[term:FORGE_STATIONS/inscriptions]]省半料（叠 3）",
+      "codex_jump": "forge",
+      "codex_order": 6
     },
     {
       "id": "weather_incense",
@@ -95,7 +123,11 @@
       "sell_base": 38,
       "use_kind": "weather_pray",
       "use_label": "燃香祈候",
-      "short": "随营地实时天气赐予当令资材"
+      "short": "随[[term:SETTLEMENT_NAME]]实时天气赐予当令资材",
+      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 · [[term:CAMPFIRE_NAME]] Lv.1",
+      "codex_short": "顺应[[term:SETTLEMENT_NAME]]当下晴雨霜雪赐予资材",
+      "codex_jump": "bag",
+      "codex_order": 7
     },
     {
       "id": "recruit_invite",
@@ -106,8 +138,12 @@
       "buy_base": 152,
       "sell_base": 62,
       "use_kind": "recruit_lobby",
-      "use_label": "递帖招贤",
-      "short": "免费刷新来访者，保底 1 名出众"
+      "use_label": "递帖[[term:CAMP_HALLS_SHORT/visitors]]",
+      "short": "免费刷新来访者，保底 1 名[[term:TALENT_TIERS/great]]",
+      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 · [[term:CAMPFIRE_NAME]] Lv.1",
+      "codex_short": "[[term:CAMP_HALLS_FULL/visitors]]免费换批，保底「[[term:TALENT_TIERS/great]]」旅人",
+      "codex_jump": "camp",
+      "codex_order": 8
     },
     {
       "id": "war_drum_order",
@@ -119,7 +155,11 @@
       "sell_base": 68,
       "use_kind": "charm_drum",
       "use_label": "击鼓护油",
-      "short": "3 场远征胜局免扣药油次数"
+      "short": "3 场[[term:PAGE_FULL/expedition]]胜局免扣[[term:FORGE_STATIONS/oils]]次数",
+      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 · [[term:CAMPFIRE_NAME]] Lv.2",
+      "codex_short": "3 场胜局护住剑油耐久不消耗",
+      "codex_jump": "expedition",
+      "codex_order": 9
     },
     {
       "id": "uji_tea_box",
@@ -132,7 +172,11 @@
       "use_kind": "gift_npc",
       "bond_gain": 30,
       "use_label": "赠予邻里",
-      "short": "任意邻里情谊 +30"
+      "short": "赠给已结识的邻里",
+      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 · [[term:CAMPFIRE_NAME]] Lv.1",
+      "codex_short": "赠给已结识的邻里（不占每日次数）",
+      "codex_jump": "shop",
+      "codex_order": 12
     },
     {
       "id": "wagashi_box",
@@ -145,7 +189,11 @@
       "use_kind": "gift_npc",
       "bond_gain": 38,
       "use_label": "赠予邻里",
-      "short": "任意邻里情谊 +38"
+      "short": "邻里赠礼",
+      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 · [[term:CAMPFIRE_NAME]] Lv.1",
+      "codex_short": "邻里赠礼",
+      "codex_jump": "shop",
+      "codex_order": 13
     },
     {
       "id": "whetstone_gift",
@@ -159,7 +207,11 @@
       "bond_gain": 30,
       "artisan_bond_gain": 48,
       "use_label": "赠予邻里",
-      "short": "情谊 +30（匠师武人 +48）"
+      "short": "匠师偏爱的赠礼",
+      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 · [[term:CAMPFIRE_NAME]] Lv.2",
+      "codex_short": "匠师偏爱的赠礼",
+      "codex_jump": "shop",
+      "codex_order": 14
     },
     {
       "id": "carved_inu",
@@ -172,7 +224,11 @@
       "use_kind": "gift_npc",
       "bond_gain": 60,
       "use_label": "赠予邻里",
-      "short": "任意邻里情谊 +60"
+      "short": "桧木雕成的赠礼",
+      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 · [[term:CAMPFIRE_NAME]] Lv.4",
+      "codex_short": "桧木雕成的赠礼",
+      "codex_jump": "shop",
+      "codex_order": 15
     },
     {
       "id": "celadon_censer",
@@ -185,8 +241,12 @@
       "drop_weight": 30,
       "min_region": 0,
       "use_kind": "curio",
-      "use_label": "万屋寄售",
-      "short": "可珍藏或于万屋高价变现"
+      "use_label": "[[term:CAMP_HALLS_FULL/shop]][[term:VERBS/sell]]",
+      "short": "可珍藏或于[[term:CAMP_HALLS_FULL/shop]]高价变现",
+      "codex_source": "全地区[[term:PAGE_FULL/expedition]]掉落 · [[term:CAMP_HALLS_FULL/shop]][[term:SHOP_STATIONS/daily]]摊",
+      "codex_short": "可收藏或在[[term:CAMP_HALLS_FULL/shop]]高价出售",
+      "codex_jump": "expedition",
+      "codex_order": 18
     },
     {
       "id": "makie_inro",
@@ -199,8 +259,12 @@
       "drop_weight": 26,
       "min_region": 0,
       "use_kind": "curio",
-      "use_label": "万屋寄售",
-      "short": "可珍藏或于万屋高价变现"
+      "use_label": "[[term:CAMP_HALLS_FULL/shop]][[term:VERBS/sell]]",
+      "short": "可珍藏或于[[term:CAMP_HALLS_FULL/shop]]高价变现",
+      "codex_source": "全地区[[term:PAGE_FULL/expedition]]掉落 · [[term:CAMP_HALLS_FULL/shop]][[term:SHOP_STATIONS/daily]]摊",
+      "codex_short": "可收藏或在[[term:CAMP_HALLS_FULL/shop]]高价出售",
+      "codex_jump": "expedition",
+      "codex_order": 19
     },
     {
       "id": "brocade_tea_jar",
@@ -213,8 +277,12 @@
       "drop_weight": 18,
       "min_region": 1,
       "use_kind": "curio",
-      "use_label": "万屋寄售",
-      "short": "可珍藏或于万屋高价变现"
+      "use_label": "[[term:CAMP_HALLS_FULL/shop]][[term:VERBS/sell]]",
+      "short": "可珍藏或于[[term:CAMP_HALLS_FULL/shop]]高价变现",
+      "codex_source": "第 2 地区起[[term:PAGE_FULL/expedition]]掉落 · [[term:CAMP_HALLS_FULL/shop]][[term:SHOP_STATIONS/daily]]摊",
+      "codex_short": "可收藏或在[[term:CAMP_HALLS_FULL/shop]]高价出售",
+      "codex_jump": "expedition",
+      "codex_order": 20
     },
     {
       "id": "amber_netsuke",
@@ -227,8 +295,12 @@
       "drop_weight": 14,
       "min_region": 2,
       "use_kind": "curio",
-      "use_label": "万屋寄售",
-      "short": "可珍藏或于万屋高价变现"
+      "use_label": "[[term:CAMP_HALLS_FULL/shop]][[term:VERBS/sell]]",
+      "short": "可珍藏或于[[term:CAMP_HALLS_FULL/shop]]高价变现",
+      "codex_source": "第 3 地区起[[term:PAGE_FULL/expedition]]掉落 · [[term:CAMP_HALLS_FULL/shop]][[term:SHOP_STATIONS/daily]]摊",
+      "codex_short": "可收藏或在[[term:CAMP_HALLS_FULL/shop]]高价出售",
+      "codex_jump": "expedition",
+      "codex_order": 21
     },
     {
       "id": "ancient_mirror",
@@ -241,8 +313,12 @@
       "drop_weight": 9,
       "min_region": 3,
       "use_kind": "curio",
-      "use_label": "万屋寄售",
-      "short": "可珍藏或于万屋高价变现"
+      "use_label": "[[term:CAMP_HALLS_FULL/shop]][[term:VERBS/sell]]",
+      "short": "可珍藏或于[[term:CAMP_HALLS_FULL/shop]]高价变现",
+      "codex_source": "第 4 地区起[[term:PAGE_FULL/expedition]]掉落 · [[term:CAMP_HALLS_FULL/shop]][[term:SHOP_STATIONS/daily]]摊",
+      "codex_short": "可收藏或在[[term:CAMP_HALLS_FULL/shop]]高价出售",
+      "codex_jump": "expedition",
+      "codex_order": 22
     },
     {
       "id": "gold_leaf_fan",
@@ -255,8 +331,12 @@
       "drop_weight": 6,
       "min_region": 4,
       "use_kind": "curio",
-      "use_label": "万屋寄售",
-      "short": "可珍藏或于万屋高价变现"
+      "use_label": "[[term:CAMP_HALLS_FULL/shop]][[term:VERBS/sell]]",
+      "short": "可珍藏或于[[term:CAMP_HALLS_FULL/shop]]高价变现",
+      "codex_source": "第 5 地区起[[term:PAGE_FULL/expedition]]掉落 · [[term:CAMP_HALLS_FULL/shop]][[term:SHOP_STATIONS/daily]]摊",
+      "codex_short": "可收藏或在[[term:CAMP_HALLS_FULL/shop]]高价出售",
+      "codex_jump": "expedition",
+      "codex_order": 23
     },
     {
       "id": "sakura_mochi",
@@ -271,7 +351,11 @@
       "bond_gain": 36,
       "season_bond_gain": 52,
       "use_label": "赠予邻里",
-      "short": "春令限定 · 情谊 +36（春季 +52）"
+      "short": "春令限定 · 春日赏樱赠礼",
+      "codex_source": "春季[[term:CAMP_HALLS_FULL/shop]]每日[[term:SHOP_STATIONS/daily]] · 花见樱祭",
+      "codex_short": "春季限定 · 春日赏樱赠礼",
+      "codex_jump": "shop",
+      "codex_order": 16
     },
     {
       "id": "sakura_branch_fan",
@@ -285,8 +369,12 @@
       "drop_weight": 22,
       "min_region": 0,
       "use_kind": "curio",
-      "use_label": "万屋寄售",
-      "short": "春季珍玩 · 收藏或高价卖出"
+      "use_label": "[[term:CAMP_HALLS_FULL/shop]][[term:VERBS/sell]]",
+      "short": "春季珍玩 · 收藏或高价卖出",
+      "codex_source": "春季[[term:PAGE_FULL/expedition]] · 春季[[term:CAMP_HALLS_FULL/shop]]或花见樱祭",
+      "codex_short": "春季珍玩 · 可收藏或在[[term:CAMP_HALLS_FULL/shop]]高价出售",
+      "codex_jump": "expedition",
+      "codex_order": 24
     },
     {
       "id": "furin_chime",
@@ -301,7 +389,11 @@
       "bond_gain": 36,
       "season_bond_gain": 52,
       "use_label": "赠予邻里",
-      "short": "夏令限定 · 情谊 +36（夏季 +52）"
+      "short": "夏令限定 · 夏日消暑赠礼",
+      "codex_source": "夏季[[term:CAMP_HALLS_FULL/shop]]每日[[term:SHOP_STATIONS/daily]] · 夏祭花火",
+      "codex_short": "夏季限定 · 夏日消暑赠礼",
+      "codex_jump": "shop",
+      "codex_order": 17
     },
     {
       "id": "firefly_lantern",
@@ -315,8 +407,12 @@
       "drop_weight": 22,
       "min_region": 0,
       "use_kind": "curio",
-      "use_label": "万屋寄售",
-      "short": "夏季珍玩 · 收藏或高价卖出"
+      "use_label": "[[term:CAMP_HALLS_FULL/shop]][[term:VERBS/sell]]",
+      "short": "夏季珍玩 · 收藏或高价卖出",
+      "codex_source": "夏季[[term:PAGE_FULL/expedition]] · 夏季[[term:CAMP_HALLS_FULL/shop]]或夏祭花火",
+      "codex_short": "夏季珍玩 · 可收藏或在[[term:CAMP_HALLS_FULL/shop]]高价出售",
+      "codex_jump": "expedition",
+      "codex_order": 25
     },
     {
       "id": "osmanthus_sake",
@@ -329,7 +425,11 @@
       "sell_base": 60,
       "use_kind": "seasonal_brew",
       "use_label": "温酒助兴",
-      "short": "秋令限定 · 收 20 分产出 + 招财 2 场"
+      "short": "秋令限定 · 收 20 分产出 + 招财 2 场",
+      "codex_source": "秋季[[term:CAMP_HALLS_FULL/shop]]每日[[term:SHOP_STATIONS/daily]] · 秋季礼仪",
+      "codex_short": "秋季限定 · 收 20 分钟产出 + 招财 2 场",
+      "codex_jump": "shop",
+      "codex_order": 10
     },
     {
       "id": "maple_comb",
@@ -343,8 +443,12 @@
       "drop_weight": 22,
       "min_region": 0,
       "use_kind": "curio",
-      "use_label": "万屋寄售",
-      "short": "秋季珍玩 · 收藏或高价卖出"
+      "use_label": "[[term:CAMP_HALLS_FULL/shop]][[term:VERBS/sell]]",
+      "short": "秋季珍玩 · 收藏或高价卖出",
+      "codex_source": "秋季[[term:PAGE_FULL/expedition]] · 秋季[[term:CAMP_HALLS_FULL/shop]]或百鬼夜",
+      "codex_short": "秋季珍玩 · 可收藏或在[[term:CAMP_HALLS_FULL/shop]]高价出售",
+      "codex_jump": "expedition",
+      "codex_order": 26
     },
     {
       "id": "yuzu_brazier_pack",
@@ -357,7 +461,11 @@
       "sell_base": 60,
       "use_kind": "seasonal_hearth",
       "use_label": "添炭暖炉",
-      "short": "冬令限定 · 赠木料 + 寻珍 2 场"
+      "short": "冬令限定 · 赠木料 + 寻珍 2 场",
+      "codex_source": "冬季[[term:CAMP_HALLS_FULL/shop]]每日[[term:SHOP_STATIONS/daily]] · 冬季礼仪",
+      "codex_short": "冬季限定 · 得[[term:RESOURCES/wood]]材料 + 寻珍 2 场",
+      "codex_jump": "shop",
+      "codex_order": 11
     },
     {
       "id": "snow_crystal_jade",
@@ -371,8 +479,12 @@
       "drop_weight": 18,
       "min_region": 0,
       "use_kind": "curio",
-      "use_label": "万屋寄售",
-      "short": "冬季珍玩 · 收藏或高价卖出"
+      "use_label": "[[term:CAMP_HALLS_FULL/shop]][[term:VERBS/sell]]",
+      "short": "冬季珍玩 · 收藏或高价卖出",
+      "codex_source": "冬季[[term:PAGE_FULL/expedition]] · 冬季[[term:CAMP_HALLS_FULL/shop]]或除夜守岁",
+      "codex_short": "冬季珍玩 · 可收藏或在[[term:CAMP_HALLS_FULL/shop]]高价出售",
+      "codex_jump": "expedition",
+      "codex_order": 27
     }
   ],
   "curio_sets": [
@@ -388,7 +500,7 @@
         "bond_gain": 0.05,
         "camp_prod": 0.03
       },
-      "text": "情谊 +5% · 营地产出 +3%"
+      "text": "更易增进[[term:BOND_LABEL]] · [[term:SETTLEMENT_NAME]]产出 +3%"
     },
     {
       "id": "gold_lacquer",
@@ -402,7 +514,7 @@
         "shop_buy_disc": 0.02,
         "shop_sell_bonus": 0.03
       },
-      "text": "万屋购 −2% · 售 +3%"
+      "text": "[[term:CAMP_HALLS_FULL/shop]]购 −2% · 售 +3%"
     },
     {
       "id": "star_relic",
@@ -432,14 +544,14 @@
         "camp_prod": 0.04,
         "mat_prod": 0.04
       },
-      "text": "营地产出 +4% · 专属产材 +4%"
+      "text": "[[term:SETTLEMENT_NAME]]产出 +4% · 专属产材 +4%"
     }
   ],
   "curio_display_effects": {
     "celadon_censer": {
       "key": "bond_gain",
       "val": 0.04,
-      "label": "邻里情谊 +4%",
+      "label": "更易增进情谊",
       "theme": "炉香静气"
     },
     "makie_inro": {
@@ -475,7 +587,7 @@
     "sakura_branch_fan": {
       "key": "bond_gain",
       "val": 0.04,
-      "label": "邻里情谊 +4%（春令翻倍）",
+      "label": "更易增进情谊，春季尤佳",
       "theme": "春樱雅赏",
       "season": 0
     },

@@ -565,29 +565,29 @@ func interact_commuter_at(local_pos: Vector2, radius := 22.0) -> bool:
 	_spawn_hover_sparkle(anchor, String(target.get("archetype", "child")))
 	var occ := active_occasion()
 	var wmode := weather_mode()
-	var line := "营地越发兴旺啦，借过借过！"
+	var line := GameText.camp_ui("camp_villagers.interact_commuter_at.line")
 	if not occ.is_empty():
 		var occ_lines := {
-			"new_year": "新年好！街上到处都是贺年彩绸！",
-			"hanami": "花吹雪真美，赶着去前廊赏樱哩！",
-			"tanabata": "七夕好呀，挂满心愿笺真好看！",
-			"summer_matsuri": "夏日祭锣鼓响起来啦，真热闹！",
-			"mid_autumn": "中秋月色真亮，祝本阵团圆安康！",
-			"halloween": "万圣夜南瓜灯一盏盏亮起来咯！",
-			"christmas": "圣夜安康，营地灯火像星星一样！",
-			"new_years_eve": "辞旧迎新，今晚一起守岁听钟声！",
-			"caravan_market": "商队大集货色真全，我去逛逛！",
-			"lantern_night": "满天孔明灯升起来了，好壮观！",
-			"bonfire_feast": "篝火香飘十里，路过都馋啦！",
-			"starlight_watch": "今夜星河烂漫，真是难得好天象！",
+			"new_year": GameText.camp_ui("camp_villagers.interact_commuter_at.new_year"),
+			"hanami": GameText.camp_ui("camp_villagers.interact_commuter_at.hanami"),
+			"tanabata": GameText.camp_ui("camp_villagers.interact_commuter_at.tanabata"),
+			"summer_matsuri": GameText.camp_ui("camp_villagers.interact_commuter_at.summer_matsuri"),
+			"mid_autumn": GameText.camp_ui("camp_villagers.interact_commuter_at.mid_autumn"),
+			"halloween": GameText.camp_ui("camp_villagers.interact_commuter_at.halloween"),
+			"christmas": GameText.camp_ui("camp_villagers.interact_commuter_at.christmas"),
+			"new_years_eve": GameText.camp_ui("camp_villagers.interact_commuter_at.new_years_eve"),
+			"caravan_market": GameText.camp_ui("camp_villagers.interact_commuter_at.caravan_market"),
+			"lantern_night": GameText.camp_ui("camp_villagers.interact_commuter_at.lantern_night"),
+			"bonfire_feast": GameText.camp_ui("camp_villagers.interact_commuter_at.bonfire_feast"),
+			"starlight_watch": GameText.camp_ui("camp_villagers.interact_commuter_at.starlight_watch"),
 		}
 		line = String(occ_lines.get(occ, line))
 	elif wmode in ["rain", "moderate_rain", "severe", "lightning"]:
-		line = "雨势不小，快去檐下避避雨！"
+		line = GameText.camp_ui("camp_villagers.interact_commuter_at.line_2")
 	elif wmode == "light_snow":
-		line = "飘雪啦，小心脚下路滑！"
+		line = GameText.camp_ui("camp_villagers.interact_commuter_at.line_3")
 	elif wmode == "fog":
-		line = "雾气朦胧，慢步前行最稳妥。"
+		line = GameText.camp_ui("camp_villagers.interact_commuter_at.line_4")
 	speech_bubbles.append({
 		"npc_id": "_commuter_%d" % best_idx,
 		"text": line,
@@ -616,7 +616,7 @@ func trigger_tier_welcome(tier: int) -> void:
 			var pos := Vector2(r.get("pos", r.base_pos)) - Vector2(0.0, 14.0)
 			_spawn_hover_sparkle(pos, "pet")
 			if greeted < 2:
-				show_speech_bubble(nid, "初入本阵，请多关照！" if greeted == 0 else "新邻报到，幸会各位！", true)
+				show_speech_bubble(nid, GameText.camp_ui("camp_villagers.trigger_tier_welcome") if greeted == 0 else GameText.camp_ui("camp_villagers.trigger_tier_welcome_2"), true)
 				greeted += 1
 	queue_redraw()
 

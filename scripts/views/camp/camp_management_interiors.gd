@@ -48,7 +48,7 @@ static func _add_hall_income_rate(income: HBoxContainer, resource: String) -> La
 	var amount := _hall_income_label("")
 	rate.add_child(amount)
 	rate.add_child(UI.texture_rect(UI.resource_icon(resource), 14))
-	rate.add_child(_hall_income_label("/时"))
+	rate.add_child(_hall_income_label(GameText.camp_ui("camp_management_interiors.add_hall_income_rate")))
 	return amount
 
 
@@ -117,9 +117,9 @@ static func _build_main_hall_wood_drawer(host: Control) -> void:
 
 	host.expansion.get_node("NextLevel").add_theme_color_override("font_color", ESTATE_IVORY)
 	host.expansion.get_node("Benefit").add_theme_color_override("font_color", ESTATE_SAND)
-	host.expansion.get_node("CapacityHeading").text = "规模"
+	host.expansion.get_node("CapacityHeading").text = GameText.camp_ui("camp_management_interiors.build_main_hall_wood_drawer.text")
 	host.expansion.get_node("CapacityHeading").add_theme_color_override("font_color", UI.SEAL)
-	host.expansion.get_node("CostHeading").text = "资材"
+	host.expansion.get_node("CostHeading").text = GameText.camp_ui("camp_management_interiors.build_main_hall_wood_drawer.text_2")
 	host.expansion.get_node("CostHeading").add_theme_color_override("font_color", UI.SEAL)
 	host.expansion.get_node("CampReason").add_theme_color_override("default_color", ESTATE_ALERT)
 
@@ -241,7 +241,7 @@ static func _build_storehouse_interior(host: Control) -> void:
 	host.materials = bay_container
 
 	# Matching diegetic wooden tally plaque for Gold Coffer bay (kept outside `materials` so `materials` has strictly 7 children)
-	host.gold_plaque = CampManagementPresenter._create_bay_plaque(host, "gold", "金币")
+	host.gold_plaque = CampManagementPresenter._create_bay_plaque(host, "gold", GameText.camp_ui("almanac_chrome.blessing_text"))
 	host.gold_plaque.name = "GoldBayPlaque"
 	host.storehouse_view.add_child(host.gold_plaque)
 
@@ -305,7 +305,7 @@ static func _build_storehouse_interior(host: Control) -> void:
 	var pop_hdr_row := HBoxContainer.new()
 	pop_hdr_pad.add_child(pop_hdr_row)
 	var pop_title := Label.new()
-	pop_title.text = "库房账簿"
+	pop_title.text = GameText.camp_ui("camp_management_interiors.build_storehouse_interior.pop_title_text")
 	pop_title.theme_type_variation = "SectionLabel"
 	pop_title.add_theme_color_override("font_color", WOOD_IVORY)
 	pop_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -348,7 +348,7 @@ static func _build_storehouse_interior(host: Control) -> void:
 
 	host.ledger_caravan_link = Button.new()
 	host.ledger_caravan_link.name = "LedgerCaravanLink"
-	host.ledger_caravan_link.text = "今日行商 ›"
+	host.ledger_caravan_link.text = GameText.camp_ui("camp_management_interiors.build_storehouse_interior.host_ledger_caravan_link_text")
 	host.ledger_caravan_link.flat = true
 	host.ledger_caravan_link.theme_type_variation = "CaptionQuietButton"
 	host.ledger_caravan_link.focus_mode = Control.FOCUS_NONE
@@ -365,7 +365,7 @@ static func _build_storehouse_interior(host: Control) -> void:
 
 	var smelt_link := Button.new()
 	smelt_link.name = "LedgerSmeltLink"
-	smelt_link.text = "熔炉 ›"
+	smelt_link.text = GameText.camp_ui("camp_management_interiors.build_storehouse_interior.smelt_link_text")
 	smelt_link.flat = true
 	smelt_link.theme_type_variation = "CaptionQuietButton"
 	smelt_link.focus_mode = Control.FOCUS_NONE
@@ -504,7 +504,7 @@ static func _build_room_top_bar(host: Control) -> void:
 	host.add_child(host.room_top_bar)
 
 	# Top-left: Left-chamfered cedar gate-pass ("左削归庭通行札 · 庭院" — silhouette alone conveys return, zero duplicate icon!)
-	host.back_to_courtyard_btn = _create_wood_nav_button(host, "BackToCourtyard", "庭院", "返回本阵庭院（Esc）")
+	host.back_to_courtyard_btn = _create_wood_nav_button(host, "BackToCourtyard", GameText.camp_ui("camp_management_interiors.build_room_top_bar.host_back_to_courtyard_btn"), GameText.camp_ui("camp_management_interiors.build_room_top_bar.host_back_to_courtyard_btn_2"))
 	host.back_to_courtyard_btn.custom_minimum_size = Vector2(72, 32)
 	host.back_to_courtyard_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	CraftButtons.style_return_pass(host.back_to_courtyard_btn)
@@ -514,7 +514,7 @@ static func _build_room_top_bar(host: Control) -> void:
 	host.room_top_bar.add_child(host.back_to_courtyard_btn)
 
 	# Storehouse-only top-left stab-bound ledger tag ("和缀书脊账簿札 · 账簿" — spine alone conveys book, zero duplicate icon!)
-	host.ledger_btn = _create_wood_nav_button(host, "LedgerButton", "账簿", "查看离线与入库结算记录")
+	host.ledger_btn = _create_wood_nav_button(host, "LedgerButton", GameText.camp_ui("camp_management_interiors.build_room_top_bar.host_ledger_btn"), GameText.camp_ui("camp_management_interiors.build_room_top_bar.host_ledger_btn_2"))
 	host.ledger_btn.custom_minimum_size = Vector2(72, 32)
 	host.ledger_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	CraftButtons.style_ledger_tag(host.ledger_btn, false)
@@ -581,7 +581,7 @@ static func _build_room_top_bar(host: Control) -> void:
 
 	host.invite_tea_btn = Button.new()
 	host.invite_tea_btn.name = "RecruitInviteButton"
-	host.invite_tea_btn.text = "递雅客茶帖"
+	host.invite_tea_btn.text = GameText.camp_ui("camp_management_interiors.build_room_top_bar.host_invite_tea_btn_text")
 	host.invite_tea_btn.visible = false
 	host.invite_tea_btn.custom_minimum_size = Vector2(118, 32)
 	host.invite_tea_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
@@ -715,11 +715,11 @@ static func _build_preview_bar(host: Control) -> void:
 	host.preview_bar.add_theme_constant_override("separation", 6)
 	host.preview_bar.visible = false
 	host.add_child(host.preview_bar)
-	host.preview_current_btn = _create_wood_nav_button(host, "PreviewCurrent", "当前", "当前外观（Tab）")
+	host.preview_current_btn = _create_wood_nav_button(host, "PreviewCurrent", GameText.camp_ui("camp_management.sync_preview_pills.preview_next_btn_text"), GameText.camp_ui("camp_management_interiors.build_preview_bar.host_preview_current_btn"))
 	host.preview_current_btn.visible = false
 	host.preview_current_btn.pressed.connect(func(): host._set_hall_preview(false))
 	host.preview_bar.add_child(host.preview_current_btn)
-	host.preview_next_btn = _create_wood_nav_button(host, "PreviewNext", "蓝图", "下阶蓝图（Tab）")
+	host.preview_next_btn = _create_wood_nav_button(host, "PreviewNext", GameText.camp_ui("camp_management.sync_preview_pills.preview_next_btn_text_2"), GameText.camp_ui("camp_management_interiors.build_preview_bar.host_preview_next_btn"))
 	host.preview_next_btn.custom_minimum_size = Vector2(92, 30)
 	host.preview_next_btn.pressed.connect(func():
 		var next_bp: Variant = host.art != null and not bool(host.art.blueprint_active)
@@ -766,11 +766,11 @@ static func _style_wood_plaque_button(host: Control, btn: Button, active := fals
 
 static func _build_courtyard_hotspots(host: Control) -> void:
 	for entry in [
-		["expansion", "主殿"],
-		["store", "库房"],
-		["visitors", "招贤馆"],
-		["neighbors", "茶亭"],
-		["shop", "万屋"],
+		["expansion", GameText.camp_ui("camp_management.sync_dock_buttons")],
+		["store", GameText.camp_ui("camp_management.sync_dock_buttons_3")],
+		["visitors", GameText.camp_ui("camp_management.layout_stage_objects.plaque_text")],
+		["neighbors", GameText.camp_ui("camp_management.layout_stage_objects.plaque_text_2")],
+		["shop", GameText.camp_ui("camp_management.layout_stage_objects.plaque_text_3")],
 	]:
 		var key: String = entry[0]
 		var btn := Button.new()

@@ -82,9 +82,9 @@ static func _get_tooltip(host: Control, at: Vector2) -> String:
 		var t  := ArtConfig.terrain(map_data, cell)
 		var dep  := ArtRenderer.deployment(map_data, cell)
 		if t == "F" and dep == "1":
-			return "远程高台 · 弓手与法师可驻守固定射击"
+			return GameText.battle_ui("expedition_deployment_presenter.get_tooltip")
 		if dep == "1":
-			return "我方部署区 · 拖入队员排兵布阵"
+			return GameText.battle_ui("expedition_deployment_presenter.get_tooltip_2")
 	var hint :=ArtConfig.station_hint(host.snapshot.map,cell)
 	return host.tooltip_text if hint.is_empty() else hint
 
@@ -101,9 +101,9 @@ static func _deploy_hover_state(host: Control, cell: Vector2i) -> Dictionary:
 	if ArtRenderer.deployment(map_data, cell) != "1":
 		return {"valid": false, "swap": false, "recall": true, "reason": ""}
 	if t == "#":
-		return {"valid": false, "swap": false, "recall": false, "reason": "此处为障碍地形"}
+		return {"valid": false, "swap": false, "recall": false, "reason": GameText.battle_ui("expedition.is_cell_deployable.reason_2")}
 	if t == "F" and not host._dragging_can_fixed:
-		return {"valid": false, "swap": false, "recall": false, "reason": "仅远程（弓手/法师）可驻守高台"}
+		return {"valid": false, "swap": false, "recall": false, "reason": GameText.battle_ui("expedition.is_cell_deployable.reason_4")}
 	var swap  := false
 	for unit in host.snapshot.get("units", []):
 		if not unit is Dictionary or String(unit.get("team", "")) != "red":
@@ -115,7 +115,7 @@ static func _deploy_hover_state(host: Control, cell: Vector2i) -> Dictionary:
 		if ucell == cell:
 			var origin_t  := ArtConfig.terrain(map_data, host._dragging_origin_cell)
 			if origin_t == "F" and not bool(unit.get("can_fixed", false)):
-				return {"valid": false, "swap": false, "recall": false, "reason": "仅远程（弓手/法师）可驻守高台"}
+				return {"valid": false, "swap": false, "recall": false, "reason": GameText.battle_ui("expedition.is_cell_deployable.reason_4")}
 			swap = true
 			break
 	return {"valid": true, "swap": swap, "recall": false, "reason": ""}
@@ -128,15 +128,15 @@ static func _bench_hover_state(host: Control, cell: Vector2i, data: Dictionary) 
 	var width  := int(map_data.get("width", 0))
 	var height  := int(map_data.get("height", 0))
 	if cell.x < 0 or cell.y < 0 or cell.x >= width or cell.y >= height:
-		return {"valid": false, "swap": false, "reason": "请拖入左侧我方红区"}
+		return {"valid": false, "swap": false, "reason": GameText.battle_ui("expedition_deployment_presenter.bench_hover_state.reason")}
 	var t  := ArtConfig.terrain(map_data, cell)
 	if t == "#":
-		return {"valid": false, "swap": false, "reason": "此处为障碍地形"}
+		return {"valid": false, "swap": false, "reason": GameText.battle_ui("expedition.is_cell_deployable.reason_2")}
 	if ArtRenderer.deployment(map_data, cell) != "1":
-		return {"valid": false, "swap": false, "reason": "请拖入左侧我方红区"}
+		return {"valid": false, "swap": false, "reason": GameText.battle_ui("expedition_deployment_presenter.bench_hover_state.reason")}
 	var can_f  := bool(data.get("can_fixed", false))
 	if t == "F" and not can_f:
-		return {"valid": false, "swap": false, "reason": "仅远程（弓手/法师）可驻守高台"}
+		return {"valid": false, "swap": false, "reason": GameText.battle_ui("expedition.is_cell_deployable.reason_4")}
 	var swap  := false
 	for unit in host.snapshot.get("units", []):
 		if not unit is Dictionary or String(unit.get("team", "")) != "red":
@@ -357,7 +357,7 @@ static func _draw_deployment_overlay(host: Control, canvas: CanvasItem, cell: Ve
 				break
 	if show_recall:
 		var local_cur  = host._drag_screen_pos - host._board_rect().position
-		var tag  := "松手下阵"
+		var tag  := GameText.battle_ui("expedition_deployment_presenter.draw_deployment_overlay.tag")
 		var f  := UI.Typography.CAPTION
 		var tw  := f.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
 		var pill  := Rect2(roundf(local_cur.x - tw * 0.5 - 10.0), roundf(local_cur.y + 8.0), roundf(tw + 20.0), 22.0)

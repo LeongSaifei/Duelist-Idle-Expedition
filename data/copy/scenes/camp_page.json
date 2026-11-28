@@ -1,0 +1,95 @@
+{
+	"VerandaDock/Bar/DockActions/ExpandTab": {
+		"text": "营建"
+	},
+	"VerandaDock/Bar/DockActions/VisitorsTab": {
+		"text": "[[term:CAMP_HALLS_SHORT/visitors]]"
+	},
+	"VerandaDock/Bar/DockActions/StoreTab": {
+		"text": "[[term:CAMP_HALLS_FULL/store]]"
+	},
+	"Overview/Identity/CampTitle": {
+		"text": "[[term:PAGE_FULL/camp]]"
+	},
+	"Overview/Identity/CampLevel": {
+		"text": "Lv.1"
+	},
+	"Overview/Income/Gold/Amount": {
+		"text": "120"
+	},
+	"Overview/Income/Gold/Unit": {
+		"text": "/时"
+	},
+	"Overview/Income/Wood/Amount": {
+		"text": "120"
+	},
+	"Overview/Income/Wood/Unit": {
+		"text": "/时"
+	},
+	"Overview/CampIncome": {
+		"text": "自动入库"
+	},
+	"Overview/CampTimer": {
+		"text": "自动入库 · 30 秒后"
+	},
+	"Drawer/Body/DrawerHeader/DrawerTitle": {
+		"text": "营建"
+	},
+	"Drawer/Body/DrawerHeader/DrawerClose": {
+		"tooltip_text": "收起（Esc）"
+	},
+	"Drawer/Body/ExpansionScroll/Expansion/Heading": {
+		"text": "营建"
+	},
+	"Drawer/Body/ExpansionScroll/Expansion/NextLevel": {
+		"text": "Lv.1 → 2"
+	},
+	"Drawer/Body/ExpansionScroll/Expansion/Benefit": {
+		"text": "[[term:VERBS/train]]上限 Lv.6 → 7"
+	},
+	"Drawer/Body/ExpansionScroll/Expansion/CostHeading": {
+		"text": "所需资材"
+	},
+	"Drawer/Body/ExpansionScroll/Expansion/CampUpgrade": {
+		"text": "扩建[[term:PAGE_FULL/camp]]"
+	},
+	"Drawer/Body/ExpansionScroll/Expansion/Expedition": {
+		"text": "前往[[term:PAGE_FULL/expedition]]"
+	},
+	"Drawer/Body/ExpansionScroll/Expansion/CapacityHeading": {
+		"text": "[[term:SETTLEMENT_NAME]]规模"
+	},
+	"Drawer/Body/ExpansionScroll/Expansion/Capacity/Training/Body/Caption": {
+		"text": "[[term:VERBS/train]]"
+	},
+	"Drawer/Body/ExpansionScroll/Expansion/Capacity/Training/Body/Value": {
+		"text": "—"
+	},
+	"Drawer/Body/ExpansionScroll/Expansion/Capacity/Party/Body/Caption": {
+		"text": "席位"
+	},
+	"Drawer/Body/ExpansionScroll/Expansion/Capacity/Party/Body/Value": {
+		"text": "—"
+	},
+	"Drawer/Body/ExpansionScroll/Expansion/Capacity/Roster/Body/Caption": {
+		"text": "名额"
+	},
+	"Drawer/Body/ExpansionScroll/Expansion/Capacity/Roster/Body/Value": {
+		"text": "—"
+	},
+	"Drawer/Body/ExpansionScroll/Expansion/Capacity/Jobs/Body/Caption": {
+		"text": "职业"
+	},
+	"Drawer/Body/ExpansionScroll/Expansion/Capacity/Jobs/Body/Value": {
+		"text": "—"
+	},
+	"Drawer/Body/VisitorsPanel/TopBar/Swap": {
+		"text": "刷新天赋"
+	},
+	"Drawer/Body/StorePanel/TopBar/Hint": {
+		"text": "离线累积 · 最多 8 小时"
+	},
+	"Drawer/Body/StorePanel/TopBar/ShowOfflineButton": {
+		"text": "结算记录"
+	}
+}

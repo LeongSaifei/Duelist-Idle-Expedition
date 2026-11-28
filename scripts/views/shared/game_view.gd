@@ -5,6 +5,7 @@ const Bindings = preload("res://scripts/views/shared/scene_bindings.gd")
 ## View: display snapshots and emit user intentions; no gameplay or disk access.
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
+const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
 const WindowMode = preload("res://scripts/views/shared/window_mode.gd")
 const CharacterLibrary = preload("res://scripts/views/shared/character_library.gd")
 ## 界面只读定义表里的"常量名"（比如刷新天赋的默认价），不自己去算数值。
@@ -80,7 +81,7 @@ var modal: Control
 var modal_action: Callable
 var modal_previous_focus: WeakRef
 var offline_reward := {}
-var save_status := "每 10 秒自动保存"
+var save_status := GameText.interface("game_view.save_status")
 var save_failed := false
 var seasonal_slip_mgmt: Control
 var seasonal_slip_dock: Control
@@ -181,7 +182,7 @@ func _sync_dock_progress() -> void:
 	var yield_hint := ""
 	if presentation.has("camp"):
 		var camp: Dictionary = presentation.camp
-		yield_hint = "金币 +%d · 木材 +%d" % [int(camp.get("gold_per_tick", 0)), int(camp.get("wood_per_tick", 0))]
+		yield_hint = GameText.interface("game_view.sync_dock_progress.yield_hint") % [int(camp.get("gold_per_tick", 0)), int(camp.get("wood_per_tick", 0))]
 	camp_dock.set_camp_progress(float(camp_progress.get("fraction", 0.0)), float(camp_progress.get("remaining", 0.0)), yield_hint)
 
 func _sync_dock_expedition() -> void:
@@ -193,6 +194,8 @@ func _sync_dock_expedition() -> void:
 
 func _ready() -> void:
 	_bind_scene()
+	management_window.set_meta(HoverPlacement.SURFACE, refs.management_surface)
+	get_tree().node_added.connect(_on_tooltip_node_added)
 	_build_extras()
 	surface_effects = preload("res://scripts/views/shared/ui_surface_effects.gd").new()
 	add_child(surface_effects)
@@ -249,6 +252,10 @@ func bind_services(app_services: AppServices) -> void:
 	services = app_services
 	_register_core_services()
 	_sync_camp_page_environment()
+
+
+func _on_tooltip_node_added(node: Node) -> void:
+	HoverPlacement.on_node_added(node, self)
 
 
 func _exit_tree() -> void:
@@ -802,7 +809,7 @@ func _bind_settings_controls() -> void:
 	economy_open_button=refs.economy_log
 	economy_repair_button=refs.economy_repair
 	economy_summary=refs.economy_summary
-	economy_repair_button.tooltip_text="移除残留测试补给，并按真实数值重算成就。"
+	economy_repair_button.tooltip_text=GameText.tooltips("game_view.bind_settings_controls.economy_repair_button")
 
 
 func _set_climate(season: int, weather: int) -> void:
@@ -817,7 +824,7 @@ func _reset_climate_auto() -> void:
 	camp_dock.calendar.festival_override = ""
 	camp_dock.calendar.event_override = ""
 	_set_climate(-1, -1)
-	show_message("天象校准参数已全部恢复自动。")
+	show_message(GameText.interface("game_view.reset_climate_auto"))
 
 
 func _apply_fps_cap() -> void:
@@ -831,8 +838,10 @@ func _apply_ambient_audio(value: bool) -> void:
 	expedition.set_ambient_audio_enabled(value)
 
 func _sync_audio_context() -> void:
-	if not is_instance_valid(music) or not music.is_node_ready(): return
-	var visible_window := not window_mode.concealed and get_window().visible and get_window().mode != Window.MODE_MINIMIZED
+	if not is_inside_tree() or not is_instance_valid(music) or not music.is_node_ready():
+		return
+	var dock_window := get_window()
+	var visible_window := not window_mode.concealed and dock_window.visible and dock_window.mode != Window.MODE_MINIMIZED
 	var management_open := management_window.visible and management_window.mode != Window.MODE_MINIMIZED
 	visible_window = visible_window or management_open or (dialog_window.visible and dialog_window.mode != Window.MODE_MINIMIZED)
 	var audio := _services().audio
@@ -1075,7 +1084,7 @@ func _check_seasonal_arrival_slips() -> void:
 		var sp_bl: Dictionary = spell_d.get("blessing", {})
 		var sp_short := String(sp_bl.get("short", ""))
 		var sp_col := Color(String(spell_d.get("color", "5c7a8a")))
-		var slip_title := "%s · 连日 %d 天" % [sp_name, sp_dur]
+		var slip_title := GameText.interface("game_view.check_seasonal_arrival_slips.slip_title") % [sp_name, sp_dur]
 		var slip_sub := ("%s · %s" % [sp_phase, sp_short]) if not sp_short.is_empty() else String(spell_d.get("desc", sp_phase))
 		show_seasonal_slip(slip_title, slip_sub, AlmanacArt.spell_stamp_texture(spell_id, true), sp_col, 4.6)
 		return
@@ -1098,7 +1107,7 @@ func _check_seasonal_arrival_slips() -> void:
 						break
 				if not p_name.is_empty():
 					var p_col := Color("9c3e2e") if pid == "blood_moon" else (Color("43684a") if pid == "fireflies" else Color("3d6278"))
-					show_seasonal_slip("%s · 天象奇观" % p_name, p_hint, AlmanacArt.phenomenon_stamp_texture(pid, true), p_col, 4.4)
+					show_seasonal_slip(GameText.interface("game_view.check_seasonal_arrival_slips") % p_name, p_hint, AlmanacArt.phenomenon_stamp_texture(pid, true), p_col, 4.4)
 					return
 
 func _display_conditions(_state: Dictionary) -> void:
@@ -1267,8 +1276,8 @@ func _refresh_codex_badge() -> void:
 	var data: Dictionary = presentation.get("codex", {})
 	var unread := int(data.get("unread_count", 0))
 	codex_dot.visible = unread > 0
-	var tail := " · %d 条新收录" % unread if unread > 0 else ""
-	codex_entry.tooltip_text = "异闻图鉴 · 魔物 %d/%d · 人物 %d/%d%s（8）" % [
+	var tail := GameText.interface("game_view.refresh_codex_badge.tail") % unread if unread > 0 else ""
+	codex_entry.tooltip_text = GameText.tooltips("game_view.refresh_codex_badge.codex_entry") % [
 		int(data.get("monsters_defeated", 0)), int(data.get("monsters_total", 50)),
 		int(data.get("humans_recruited", 0)), int(data.get("humans_total", 50)), tail]
 
@@ -1507,7 +1516,7 @@ func show_npc_interaction_result(result: Dictionary) -> void:
 		if verb == "tea_party":
 			var guests: Array = result.get("guests", [])
 			if not guests.is_empty():
-				camp_dock.villagers.show_speech_bubble(String(guests[0]), "茶亭围炉共饮，好香！", true)
+				camp_dock.villagers.show_speech_bubble(String(guests[0]), GameText.interface("game_view.show_npc_interaction_result"), true)
 			return
 		var npc_id := String(result.get("npc_id", ""))
 		var CampNpcs := preload("res://scripts/models/camp_npcs.gd")
@@ -1694,7 +1703,7 @@ func _party_offer(id: String, team: int) -> Dictionary:
 	if team >= 0 and team < offers.size():
 		return offers[team]
 	return member.get("actions", {}).get("party", {}) if team == 0 else {}
-func show_modal(title: String, body: String, accept := "知道了", callback := Callable(), cancel := false, receipt := false) -> void:
+func show_modal(title: String, body: String, accept := "", callback := Callable(), cancel := false, receipt := false) -> void:
 	GameModalController.show_modal(self, title, body, accept, callback, cancel, receipt)
 
 func _close_modal() -> void:
@@ -1776,7 +1785,7 @@ func _present_toast_notice(value: String, _level: StringName = &"info") -> void:
 func set_save_status(text: String, failed: bool) -> void:
 	save_status = text
 	save_failed = failed
-	refs.save.tooltip_text = "保存 · " + text
+	refs.save.tooltip_text = GameText.tooltips("game_view.set_save_status.refs_save") % text
 	pages.settings.present_save_status(presentation, text, failed, restore_available)
 
 func apply_preferences(values: Dictionary) -> void:
@@ -2173,4 +2182,4 @@ func handle_desktop_action(action: String) -> void:
 			window_mode.reset_layout()
 		"about":
 			_set_concealed(false)
-			show_modal("关于远征旅团", "远征旅团 · Expedition Guild\n版本 %s\n桌面放置远征游戏" % ProjectSettings.get_setting("application/config/version", "0.1"))
+			show_modal(GameText.interface("game_view.handle_desktop_action"), GameText.interface("game_view.handle_desktop_action_2") % ProjectSettings.get_setting("application/config/version", "0.1"))

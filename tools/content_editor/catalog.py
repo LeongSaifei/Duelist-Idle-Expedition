@@ -1,0 +1,494 @@
+"""File-backed editing modules. Clients select records, never filesystem paths."""
+
+import base64
+import stages
+import people
+import editorial
+import difflib
+import hashlib
+import json
+import os
+import re
+import tempfile
+import sys
+from collections import Counter
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from check_glossary import parse_gd_dict, strip_allowed
+from copy_terms import read_terms, resolve, supports_copy, DESCRIPTION_FIELDS
+
+SHOP = "data/bag_shop.json"
+NAMES = "data/copy/item_names.json"
+DESCS = "data/copy/item_descs.json"
+ICON_SCRIPT = "scripts/views/shared/item_icons.gd"
+ITEM_FILES = (SHOP, NAMES, DESCS)
+FIELD_NAMES = (
+    "id",
+    "name",
+    "desc",
+    "short",
+    "use_label",
+    "use_kind",
+    "icon_id",
+    "rarity",
+    "camp",
+    "buy_base",
+    "sell_base",
+    "staple",
+    "codex_source",
+    "codex_short",
+    "codex_jump",
+)
+# These handlers consume the actual item ID and require no per-item effect registration.
+SUPPLY_EFFECTS = {
+    "open_wood": "拆封获得木材",
+    "open_mats": "拆封获得材料",
+    "camp_harvest": "结算营地产出",
+}
+ITEM_SCHEMA = {
+    "rarities": {"common": "普通", "uncommon": "上品", "rare": "珍稀", "epic": "史诗"},
+    "jumps": {"shop": "万屋", "expedition": "远征", "bag": "行囊", "forge": "锻坊"},
+    "effects": SUPPLY_EFFECTS,
+}
+FORMAT = re.compile(
+    r"%%|%[-+0-9.*]*[sdifxXc]|\{[a-zA-Z_]\w*\}|\[/?(?:img|color|b|i)(?:=[^\]]+)?\]"
+)
+BOND_NUMBER = r"(?:\d+(?:\.\d+)?|%[dfs]|\{\w+\})"
+HIDDEN_BOND = re.compile(
+    rf"情谊(?:值|点数)?\s*(?:为|是|达到|[：:×x+＋−-]|增加|减少|扣除|提升|上限|下限)?\s*{BOND_NUMBER}"
+    rf"|(?:增加|减少|扣除|提升|获得)\s*{BOND_NUMBER}\s*点?情谊"
+    rf"|{BOND_NUMBER}\s*点情谊"
+)
+
+
+class Conflict(ValueError):
+    pass
+
+
+def walk(value, path=()):
+    if isinstance(value, dict):
+        for key, child in value.items():
+            yield from walk(child, (*path, key))
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            yield from walk(child, (*path, index))
+    elif isinstance(value, str) and re.search(
+        r"[\u3400-\u9fff]|%[sd]|\{\w+\}|\[\[(?:term|icon):", value
+    ):
+        yield path, value
+
+
+def atomic(path, content):
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as output:
+        temp = Path(output.name)
+        try:
+            output.write(content)
+            output.flush()
+            os.fsync(output.fileno())
+            if path.exists():
+                temp.chmod(path.stat().st_mode & 0o777)
+        except BaseException:
+            temp.unlink(missing_ok=True)
+            raise
+    try:
+        temp.replace(path)
+    finally:
+        temp.unlink(missing_ok=True)
+
+
+class Catalog:
+    def __init__(self, root):
+        self.root = root
+        self.cache_dir = root / ".local/content-editor"
+        self.cache_dir.mkdir(parents=True, exist_ok=True)
+        self.journal = self.cache_dir / "pending.json"
+        self.icons = {
+            key: [int(x), int(y)]
+            for key, x, y in re.findall(
+                r'"(\w+)": Vector2i\((\d+), (\d+)\)',
+                (root / ICON_SCRIPT).read_text(encoding="utf-8"),
+            )
+        }
+        self.recover()
+
+    def recover(self):
+        if self.journal.exists():
+            entries = json.loads(self.journal.read_text(encoding="utf-8"))
+            for file, (before, after) in entries.items():
+                if isinstance(before, dict):
+                    before, after = (
+                        base64.b64decode(before["base64"]),
+                        base64.b64decode(after["base64"]),
+                    )
+                else:
+                    before, after = before.encode(), after.encode()
+                if (self.root / file).read_bytes() == after:
+                    atomic(self.root / file, before)
+            self.journal.unlink()
+
+    def copy_files(self):
+        return {
+            p.relative_to(self.root).as_posix()
+            for p in (self.root / "data/copy").rglob("*.json")
+            if p.relative_to(self.root).as_posix() not in (NAMES, DESCS)
+        }
+
+    def read(self, files):
+        return {file: (self.root / file).read_bytes() for file in files}
+
+    def revision(self, raw):
+        h = hashlib.sha256()
+        for name, content in sorted(raw.items()):
+            h.update(name.encode() + b"\0" + content + b"\0")
+        return h.hexdigest()
+
+    def index(self):
+        raw = self.read(ITEM_FILES)
+        shop, names, descs = (json.loads(raw[k]) for k in ITEM_FILES)
+        rev = self.revision(raw)
+        records = []
+        copy_terms = read_terms(self.root)
+
+        def display(text):
+            try:
+                return resolve(text, copy_terms)
+            except ValueError:
+                return text
+
+        for row in shop["items"]:
+            key = row["id"]
+            value = {field: row[field] for field in FIELD_NAMES if field in row}
+            value.update(
+                name=names[key], desc=descs[key], icon_id=row.get("icon_id", key)
+            )
+            records.append(
+                dict(
+                    module="items",
+                    key=key,
+                    title=names[key],
+                    group=row["category"],
+                    revision=rev,
+                    value=value,
+                    files=ITEM_FILES,
+                )
+            )
+            records.append(
+                dict(
+                    module="terms",
+                    key=key,
+                    title=names[key],
+                    group="物品正式名",
+                    revision=rev,
+                    value={"text": names[key]},
+                    files=[NAMES],
+                )
+            )
+            records.append(
+                dict(
+                    module="copy",
+                    key=json.dumps([DESCS, key], ensure_ascii=False),
+                    title=display(descs[key]),
+                    group="item_descs",
+                    revision=self.revision({DESCS: raw[DESCS]}),
+                    value={"text": descs[key]},
+                    files=[DESCS],
+                )
+            )
+        for file in sorted(self.copy_files()):
+            source = self.read([file])
+            version = self.revision(source)
+            for path, text in walk(json.loads(source[file])):
+                records.append(
+                    dict(
+                        module="copy",
+                        key=json.dumps([file, *path], ensure_ascii=False),
+                        title=display(text),
+                        group=file.removeprefix("data/copy/").removesuffix(".json"),
+                        revision=version,
+                        value={"text": text},
+                        files=[file],
+                    )
+                )
+        stage_rows, stage_schema = stages.index(self)
+        actors, actor_schema = people.index(self)
+        for row in editorial.index(self):
+            row["copy_fields"] = [
+                label
+                for label, (file, path) in row["fields"].items()
+                if supports_copy(file, path)
+            ]
+            records.append(row)
+        for actor in actors:
+            records.append(
+                {
+                    **actor,
+                    "module": "codex",
+                    "group": {
+                        "humans": "人物卷",
+                        "monsters": "魔物卷",
+                        "neighbors": "邻里卷",
+                    }[actor["module"]],
+                    "target": actor["module"],
+                }
+            )
+        records.extend(actors)
+        records.extend(stage_rows)
+        return dict(
+            copy_terms=copy_terms,
+            stage_schema=stage_schema,
+            people_schema=actor_schema,
+            records=records,
+            item_revision=rev,
+            icons=self.icons,
+            item_schema=ITEM_SCHEMA,
+        )
+
+    def proposal(self, req):
+        module, key, value = req["module"], req["key"], req["value"]
+        if not isinstance(value, dict) or not isinstance(key, str):
+            raise ValueError("条目格式无效")
+        if module in editorial.MODULES:
+            return editorial.prepare(self, req)
+        if module in people.MODULES:
+            return people.prepare(self, req)
+        if module == "stages":
+            raw, data = stages.prepare(self, req)
+            stages.engine(self.root, key, data)
+            return self.diff(raw, data)
+        if module == "copy":
+            file, *parts = json.loads(key)
+            if file not in self.copy_files() | {DESCS} or not parts:
+                raise ValueError("未知文案")
+            files = [file]
+        elif module in ("items", "terms"):
+            files = ITEM_FILES
+        else:
+            raise ValueError("未知模块")
+        raw = self.read(files)
+        if self.revision(raw) != req["revision"]:
+            raise Conflict("源文件已变更，请重新载入条目后再编辑。")
+        data = {k: json.loads(v) for k, v in raw.items()}
+        if module == "copy":
+            if tuple(parts) not in dict(walk(data[file])):
+                raise ValueError("未知或不可编辑的文字字段")
+            target = data[file]
+            for part in parts[:-1]:
+                target = target[part]
+            old = target[parts[-1]]
+            new = self.text(value["text"], allow_terms=True)
+            if not isinstance(old, str) or not self.same_format(old, new):
+                raise ValueError("请保留命名参数、格式标记以及位置参数的顺序。")
+            target[parts[-1]] = new
+        else:
+            rows, names = data[SHOP]["items"], data[NAMES]
+            if module == "terms" and key not in names:
+                raise ValueError("未知物品术语")
+            name = self.text(value["text"] if module == "terms" else value["name"])
+            if not re.fullmatch(r"[㐀-鿿]{4}", name) or any(
+                k != key and v == name for k, v in names.items()
+            ):
+                raise ValueError("物品正式名须为唯一的四字名称。")
+            if module == "items":
+                creating = req.get("create") is True
+                row = next((r for r in rows if r["id"] == key), None)
+                if creating:
+                    if (
+                        row is not None
+                        or key in self.icons
+                        or key.startswith(("ks_", "ins_", "oil_"))
+                    ):
+                        raise ValueError("物品 ID 已被占用。")
+                    if not re.fullmatch(r"[a-z][a-z0-9_]{1,63}", key):
+                        raise ValueError("ID 需为 2–64 位小写英文、数字或下划线。")
+                    row = dict(
+                        id=key,
+                        category="supplies",
+                        codex_order=max(r["codex_order"] for r in rows) + 1,
+                    )
+                    rows.append(row)
+                if row is None or value.get("id") != key:
+                    raise ValueError("已发布物品的 ID 不可修改。")
+                self.update_item(row, value)
+                data[DESCS][key] = self.text(value["desc"], allow_terms=True)
+            names[key] = name
+        return self.diff(raw, data)
+
+    @staticmethod
+    def diff(raw, data):
+        changed = {}
+        for file in raw:
+            if data[file] != json.loads(raw[file]):
+                indent = "\t" if b"\n\t" in raw[file] else 2
+                changed[file] = (
+                    json.dumps(data[file], ensure_ascii=False, indent=indent) + "\n"
+                )
+        diff = "".join(
+            line
+            for f, new in changed.items()
+            for line in difflib.unified_diff(
+                raw[f].decode().splitlines(True), new.splitlines(True), f, f
+            )
+        )
+        return raw, changed, diff
+
+    @staticmethod
+    def same_format(before, after):
+        def signature(text):
+            tokens = FORMAT.findall(text)
+            return (
+                [t for t in tokens if not t.startswith("{")],
+                Counter(t for t in tokens if t.startswith("{")),
+            )
+
+        return signature(before) == signature(after)
+
+    def text(self, value, *, allow_terms=False):
+        if (
+            not isinstance(value, str)
+            or not value.strip()
+            or len(value) > 12000
+            or "\0" in value
+        ):
+            raise ValueError("请输入有效文字。")
+        visible = value
+        if "[[term:" in value or "[[icon:" in value:
+            if not allow_terms:
+                raise ValueError("此字段使用正式名或原文，请在文案模板中插入术语引用。")
+            visible = resolve(value, read_terms(self.root))
+        if HIDDEN_BOND.search(visible):
+            raise ValueError("玩家可见文字不能透露情谊点数或增减量。")
+        glossary = (self.root / people.GLOSSARY).read_text(encoding="utf-8")
+        for term, replacement in parse_gd_dict(glossary, "RETIRED_TERMS").items():
+            if term in strip_allowed(visible, term):
+                raise ValueError(f"请将「{term}」改用「{replacement}」。")
+        return value
+
+    def references(self, module, key):
+        if module in people.MODULES:
+            needle = json.dumps(key, ensure_ascii=False)
+            paths = [
+                self.root / p for p in people.SOURCES[module] if not p.endswith(".xlsx")
+            ]
+        elif module in editorial.MODULES:
+            row = next(
+                (
+                    r
+                    for r in editorial.index(self)
+                    if r["module"] == module and r["key"] == key
+                ),
+                None,
+            )
+            if row is None:
+                raise ValueError("未知条目")
+            needle = json.dumps(key.rsplit("/", 1)[-1], ensure_ascii=False)
+            paths = [self.root / p for p in row["files"] if not p.endswith(".xlsx")]
+        elif module == "stages":
+            if key not in stages.ids(
+                json.loads((self.root / stages.CAMPAIGN).read_bytes())
+            ):
+                raise ValueError("未知关卡")
+            needle = json.dumps(key)
+            paths = [self.root / p for p in (*stages.FILES, stages.LANDMARKS)]
+        elif module in ("items", "terms"):
+            names = json.loads((self.root / NAMES).read_text(encoding="utf-8"))
+            if key not in names:
+                raise ValueError("未知物品")
+            needle = json.dumps(key, ensure_ascii=False)
+            paths = [self.root / SHOP, self.root / NAMES, self.root / DESCS]
+        elif module == "copy":
+            file, *parts = json.loads(key)
+            if file not in self.copy_files() | {DESCS} or not parts:
+                raise ValueError("未知文案")
+            needle = json.dumps(parts[-1], ensure_ascii=False)
+            if file.startswith("data/copy/scenes/"):
+                scene = Path(file).stem + ".tscn"
+                return [
+                    f"{p.relative_to(self.root)} · {parts[0]} / {parts[-1]}"
+                    for p in (self.root / "scenes").rglob(scene)
+                ]
+            paths = [self.root / file]
+        else:
+            raise ValueError("未知模块")
+        paths.extend((self.root / "scripts").rglob("*.gd"))
+        matches = []
+        for p in paths:
+            for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+                if needle in line:
+                    matches.append(f"{p.relative_to(self.root)}:{i}")
+        if module in ("glossary", "terms"):
+            term_id = key if module == "glossary" else f"ITEMS/{key}"
+            token = f"[[term:{term_id}]]"
+            files = {
+                (self.root / f) for f in (*DESCRIPTION_FIELDS, people.ALMANAC)
+            } | set((self.root / "data/copy").rglob("*.json"))
+            for p in sorted(files):
+                if not p.is_file():
+                    continue
+                for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+                    if token in line or (
+                        key.startswith("RESOURCES/") and f"[[icon:{key[10:]}]]" in line
+                    ):
+                        matches.append(f"{p.relative_to(self.root)}:{i}")
+        return list(dict.fromkeys(matches))
+
+    def update_item(self, row, v):
+        for k in ("camp", "buy_base", "sell_base"):
+            if (
+                type(v[k]) is not int
+                or not (1 if k == "camp" else 0) <= v[k] <= 2**53 - 1
+            ):
+                raise ValueError("营火门槛须为正整数，基价须为非负整数。")
+        if v["rarity"] not in ITEM_SCHEMA["rarities"] or v["icon_id"] not in self.icons:
+            raise ValueError("未知稀有度或图标。")
+        if (
+            v["codex_jump"] != row.get("codex_jump")
+            and v["codex_jump"] not in ITEM_SCHEMA["jumps"]
+        ):
+            raise ValueError("未知跳转目标。")
+        if type(v["staple"]) is not bool:
+            raise ValueError("常备商品字段无效。")
+        if v["use_kind"] != row.get("use_kind") and not (
+            row["category"] == "supplies" and v["use_kind"] in SUPPLY_EFFECTS
+        ):
+            raise ValueError("该物品不支持所选使用效果。")
+        for key in ("short", "use_label", "codex_source", "codex_short"):
+            row[key] = self.text(v[key], allow_terms=True)
+        for key in (
+            "camp",
+            "buy_base",
+            "sell_base",
+            "staple",
+            "rarity",
+            "use_kind",
+            "codex_jump",
+        ):
+            row[key] = v[key]
+        if v["icon_id"] != row["id"]:
+            row["icon_id"] = v["icon_id"]
+        else:
+            row.pop("icon_id", None)
+
+    def commit(self, raw, changed):
+        if not changed:
+            return
+        if self.read(raw) != raw:
+            raise Conflict("源文件在预览后已变更。")
+        contents = {
+            f: new if isinstance(new, bytes) else new.encode()
+            for f, new in changed.items()
+        }
+        backups = {
+            f: [{"base64": base64.b64encode(v).decode()} for v in (raw[f], new)]
+            for f, new in contents.items()
+        }
+        atomic(self.journal, json.dumps(backups, ensure_ascii=False).encode())
+        try:
+            for f, new in contents.items():
+                if (self.root / f).read_bytes() != raw[f]:
+                    raise Conflict(f"{f} 已被其他工具修改。")
+                atomic(self.root / f, new)
+        except BaseException:
+            self.recover()
+            raise
+        self.journal.unlink()

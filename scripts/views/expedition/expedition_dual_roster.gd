@@ -23,7 +23,6 @@ const WASHI_TEX = preload("res://assets/ui/samurai/textures/washi_paper.png")
 
 const TEAM_COLORS: Array[Color] = [Color("b43726"), Color("2e5673")]
 const TEAM_TINTS: Array[Color] = [Color("efe6d2"), Color("e6ecec")]
-const SLOT_NUMERALS: Array[String] = ["壹", "贰", "叁", "肆", "伍"]
 
 var _library: Library
 var _motion_enabled := true
@@ -139,7 +138,7 @@ class HeroTile extends PanelContainer:
 
 		var cost_lbl := Label.new()
 		cost_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		cost_lbl.text = "费%d" % int(entry.get("cost", 1))
+		cost_lbl.text = GameText.battle_ui("expedition_dual_roster.init.cost_lbl_text") % int(entry.get("cost", 1))
 		UI.Typography.apply(cost_lbl, &"caption")
 		cost_lbl.add_theme_font_size_override("font_size", 9)
 		cost_lbl.add_theme_color_override("font_color", Color("8f6328"))
@@ -191,8 +190,8 @@ class HeroTile extends PanelContainer:
 
 		var stats: Dictionary = entry.get("stats", {})
 		var power := int(entry.get("power", 0))
-		var action_hint := "拖至对营直调或互换 · 拖出或右键退回备战" if team_index >= 0 else "拖入甲队/乙队营地 · 双击快速入当前队"
-		tooltip_text = "%s · Lv.%d %s · 费 %d · 战力 %d\n生命 %d · 攻击 %d · 护甲 %d\n%s" % [
+		var action_hint := GameText.battle_ui("expedition_dual_roster.init.action_hint") if team_index >= 0 else GameText.battle_ui("expedition_dual_roster.init")
+		tooltip_text = GameText.tooltips("expedition_dual_roster.init.tooltip_text") % [
 			String(entry.get("name", hero_id)),
 			int(entry.get("level", 1)),
 			String(entry.get("job", "")),
@@ -201,7 +200,7 @@ class HeroTile extends PanelContainer:
 			roundi(float(stats.get("hp", 0.0))),
 			roundi(float(stats.get("atk", 0.0))),
 			roundi(float(stats.get("def", 0.0))),
-			"远征进行中，返营后可调整" if locked else action_hint,
+			GameText.battle_ui("expedition_dual_roster.init_2") if locked else action_hint,
 		]
 
 		_drop_overlay = Control.new()
@@ -241,7 +240,7 @@ class HeroTile extends PanelContainer:
 		_drop_overlay.draw_rect(Rect2(0.0, s.y - 2.5, s.x, 2.5), Color(col.r, col.g, col.b, 0.95))
 		if _can_accept_drop and team_index < 0:
 			return
-		var cue := "互换" if _can_accept_drop else "不可换"
+		var cue := GameText.battle_ui("expedition_dual_roster.draw_drop_overlay.cue") if _can_accept_drop else GameText.battle_ui("expedition_dual_roster.draw_drop_overlay.cue_2")
 		var cw := UI.Typography.CAPTION.get_string_size(cue, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
 		var pill := Rect2(roundf((s.x - cw - 10.0) * 0.5), roundf(s.y * 0.36), cw + 10.0, 16.0)
 		_drop_overlay.draw_rect(pill, Color("261d15", 0.86))
@@ -320,7 +319,7 @@ class EmptySlotTile extends PanelContainer:
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		var box := UI.make_box(Color("e7dec9", 0.72) if unlocked else Color("ded6c3", 0.44), Color.TRANSPARENT, 3)
 		add_theme_stylebox_override("panel", box)
-		tooltip_text = ("拖拽角色至此席位加入%s" % Glossary.team_name(team_index)) if (unlocked and not team_locked) else ("营火扩建后解锁第 %d 席" % (slot_index + 1) if not unlocked else "%s远征中" % Glossary.team_name(team_index))
+		tooltip_text = (GameText.tooltips("expedition_dual_roster.init.tooltip_text_2") % Glossary.team_name(team_index)) if (unlocked and not team_locked) else (GameText.tooltips("expedition_dual_roster.init.tooltip_text_3") % (slot_index + 1) if not unlocked else GameText.tooltips("expedition_dual_roster.init.tooltip_text_4") % Glossary.team_name(team_index))
 		_overlay = Control.new()
 		_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -332,14 +331,14 @@ class EmptySlotTile extends PanelContainer:
 		var s := _overlay.size
 		var cx := roundf(s.x * 0.5)
 		var cy := roundf(s.y * 0.5)
-		var num: String = SLOT_NUMERALS[slot_index] if slot_index < SLOT_NUMERALS.size() else str(slot_index + 1)
+		var num: String = preload("res://scripts/views/expedition/expedition_page_specs.gd").SLOT_NUMERALS[slot_index] if slot_index < preload("res://scripts/views/expedition/expedition_page_specs.gd").SLOT_NUMERALS.size() else str(slot_index + 1)
 		if unlocked:
 			_overlay.draw_rect(Rect2(8.0, 8.0, s.x - 16.0, 1.0), Color(0.36, 0.28, 0.18, 0.14))
 			_overlay.draw_rect(Rect2(8.0, s.y - 9.0, s.x - 16.0, 1.0), Color(0.36, 0.28, 0.18, 0.14))
 			var nw := UI.Typography.DISPLAY.get_string_size(num, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
 			_overlay.draw_string(UI.Typography.DISPLAY, Vector2(roundf(cx - nw * 0.5), cy + 6.0), num, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("9a886f", 0.50))
 		else:
-			var lock_txt := "未开"
+			var lock_txt := GameText.battle_ui("expedition_dual_roster.draw_slot.lock_txt")
 			var lw := UI.Typography.CAPTION.get_string_size(lock_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
 			_overlay.draw_string(UI.Typography.CAPTION, Vector2(roundf(cx - lw * 0.5), cy + 4.0), lock_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("988c7b", 0.58))
 		if _drop_hovered:
@@ -451,7 +450,7 @@ func _build() -> void:
 	root_col.add_child(head_row)
 
 	var title_lbl := Label.new()
-	title_lbl.text = "编队"
+	title_lbl.text = GameText.battle_ui("expedition_formation_presenter.build_team_picker.roster_pack")
 	UI.Typography.apply(title_lbl, &"display")
 	title_lbl.add_theme_font_size_override("font_size", 19)
 	title_lbl.add_theme_color_override("font_color", UI.INK)
@@ -471,7 +470,7 @@ func _build() -> void:
 
 	swap_button = Button.new()
 	swap_button.name = "DualRosterSwapButton"
-	swap_button.text = "甲 ↔ 乙"
+	swap_button.text = GameText.battle_ui("expedition_dual_roster.build.swap_button_text")
 	swap_button.custom_minimum_size = Vector2(74, 26)
 	swap_button.focus_mode = Control.FOCUS_NONE
 	swap_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -488,7 +487,7 @@ func _build() -> void:
 	close_button.custom_minimum_size = Vector2(26, 26)
 	close_button.focus_mode = Control.FOCUS_NONE
 	close_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	close_button.tooltip_text = "关闭"
+	close_button.tooltip_text = GameText.tooltips("expedition_dual_roster.build.close_button")
 	UI.Typography.apply(close_button, &"heading")
 	close_button.add_theme_font_size_override("font_size", 16)
 	close_button.add_theme_color_override("font_color", UI.MUTED)
@@ -562,7 +561,7 @@ func _build() -> void:
 		var banner_btn := Button.new()
 		banner_btn.focus_mode = Control.FOCUS_NONE
 		banner_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		banner_btn.tooltip_text = "切换当前出征队为%s" % Glossary.team_name(t_idx)
+		banner_btn.tooltip_text = GameText.tooltips("expedition_dual_roster.build.banner_btn") % Glossary.team_name(t_idx)
 		banner_btn.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 		var bhov := UI.make_box(Color("dfd3b8", 0.45), Color.TRANSPARENT, 3)
 		banner_btn.add_theme_stylebox_override("hover", bhov)
@@ -588,7 +587,7 @@ func _build() -> void:
 		chead.add_child(banner_btn)
 
 		var act_badge := Label.new()
-		act_badge.text = "出征"
+		act_badge.text = GameText.battle_ui("expedition_dual_roster.build.act_badge_text")
 		act_badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		UI.Typography.apply(act_badge, &"caption")
 		act_badge.add_theme_font_size_override("font_size", 10)
@@ -641,7 +640,7 @@ func _build() -> void:
 		lock_ov.draw.connect(func():
 			var ls := lock_ov.size
 			lock_ov.draw_rect(Rect2(-12.0, -10.0, ls.x + 24.0, ls.y + 36.0), Color("ede6d8", 0.28))
-			var txt := "远征中"
+			var txt := GameText.battle_ui("expedition_dual_roster.build.txt")
 			var tw := UI.Typography.CAPTION.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
 			var pr := Rect2(roundf((ls.x - tw - 18.0) * 0.5), ls.y + 4.0, tw + 18.0, 18.0)
 			lock_ov.draw_rect(pr, Color("2b2118", 0.84))
@@ -724,7 +723,7 @@ func _build() -> void:
 	rwrap.add_child(reserve_row)
 
 	reserve_empty_label = Label.new()
-	reserve_empty_label.text = "已全员编入"
+	reserve_empty_label.text = GameText.battle_ui("expedition_dual_roster.build.reserve_empty_label_text")
 	reserve_empty_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	reserve_empty_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	reserve_empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -834,13 +833,13 @@ func present(projection: Dictionary, selected_team: int) -> void:
 	var swap_ok := (not team_locked[0]) and (not team_locked[1]) and (not (team_ids[1] as Array).is_empty())
 	swap_button.disabled = not swap_ok
 	if team_locked[0]:
-		swap_button.tooltip_text = "%s远征中，暂不可互换" % Glossary.team_name(0)
+		swap_button.tooltip_text = GameText.tooltips("expedition_dual_roster.present.swap_button") % Glossary.team_name(0)
 	elif team_locked[1]:
-		swap_button.tooltip_text = "%s远征中，暂不可互换" % Glossary.team_name(1)
+		swap_button.tooltip_text = GameText.tooltips("expedition_dual_roster.present.swap_button") % Glossary.team_name(1)
 	elif (team_ids[1] as Array).is_empty():
-		swap_button.tooltip_text = "%s暂无成员，拖入角色后可一键互换" % Glossary.team_name(1)
+		swap_button.tooltip_text = GameText.tooltips("expedition_dual_roster.present.swap_button_2") % Glossary.team_name(1)
 	else:
-		swap_button.tooltip_text = "将%s与%s全员一键互换" % [Glossary.team_name(0), Glossary.team_name(1)]
+		swap_button.tooltip_text = GameText.tooltips("expedition_dual_roster.present.swap_button_3") % [Glossary.team_name(0), Glossary.team_name(1)]
 
 	var in_any_team := {}
 	for t in Data.EXPEDITION_TEAMS:
@@ -853,7 +852,7 @@ func present(projection: Dictionary, selected_team: int) -> void:
 				total_power += int((members[sid] as Dictionary).get("power", 0))
 		camp_active_badges[t].visible = (t == _selected_team)
 		camp_lock_overlays[t].visible = team_locked[t]
-		camp_meta_labels[t].text = "%d/%d · 费%d/%d · 战%d" % [ids.size(), cap, team_costs[t], budget, total_power]
+		camp_meta_labels[t].text = GameText.battle_ui("expedition_dual_roster.present.text") % [ids.size(), cap, team_costs[t], budget, total_power]
 
 		var srow := camp_slots_rows[t]
 		for child in srow.get_children():
@@ -908,7 +907,7 @@ func present(projection: Dictionary, selected_team: int) -> void:
 		_wire_tile(tile)
 		reserve_row.add_child(tile)
 	reserve_empty_label.visible = reserve_entries.is_empty()
-	reserve_count_label.text = ("%d 人" % reserve_entries.size()) if not reserve_entries.is_empty() else ""
+	reserve_count_label.text = (GameText.battle_ui("expedition_dual_roster.present.reserve_count_label_text") % reserve_entries.size()) if not reserve_entries.is_empty() else ""
 
 
 func _wire_tile(tile: HeroTile) -> void:
@@ -1047,7 +1046,7 @@ func _cancel_drag_card() -> void:
 func _emit_assign(hero_id: String, target_team: int, target_slot: int) -> void:
 	var check := _eval_local_assign(hero_id, target_team, target_slot)
 	if not bool(check.get("ok", false)):
-		show_feedback(String(check.get("reason", "暂不可调整")))
+		show_feedback(String(check.get("reason", GameText.battle_ui("expedition_dual_roster.emit_assign"))))
 		sound_requested.emit("paper", -18.0)
 		return
 	sound_requested.emit("piece_set", -15.0)
@@ -1062,7 +1061,7 @@ func _on_member_hovered(hero_id: String, entered: bool) -> void:
 	if e.is_empty():
 		return
 	var stats: Dictionary = e.get("stats", {})
-	inspect_strip_label.text = "%s Lv.%d · 生命%d 攻%d 甲%d 战力%d" % [
+	inspect_strip_label.text = GameText.battle_ui("expedition_dual_roster.on_member_hovered.inspect_strip_label_text") % [
 		String(e.name), int(e.level),
 		roundi(float(stats.get("hp", 0.0))),
 		roundi(float(stats.get("atk", 0.0))),
@@ -1094,7 +1093,7 @@ func _member_entry(hero_id: String) -> Dictionary:
 func _eval_local_assign(hero_id: String, target_team: int, target_slot := -1) -> Dictionary:
 	var members: Dictionary = _projection.get("members", {})
 	if not members.has(hero_id) or not bool((members[hero_id] as Dictionary).get("owned", false)):
-		return {"ok": false, "reason": "请先招募这位成员"}
+		return {"ok": false, "reason": GameText.battle_ui("expedition_dual_roster.eval_local_assign.reason")}
 	var teams: Array = _projection.get("teams", [])
 	var cap := maxi(1, int(_projection.get("party_limit", 5)))
 	var budget := maxi(1, int(_projection.get("party_budget", 20)))
@@ -1115,35 +1114,35 @@ func _eval_local_assign(hero_id: String, target_team: int, target_slot := -1) ->
 		if src_team < 0:
 			return {"ok": true, "reason": ""}
 		if team_locked[src_team]:
-			return {"ok": false, "reason": "%s远征中" % Glossary.team_name(src_team)}
+			return {"ok": false, "reason": GameText.battle_ui("expedition_dual_roster.eval_local_assign.reason_2") % Glossary.team_name(src_team)}
 		if src_team == 0 and (team_ids[0] as Array).size() <= 1:
-			return {"ok": false, "reason": "%s至少保留 1 人" % Glossary.team_name(0)}
+			return {"ok": false, "reason": GameText.battle_ui("expedition_dual_roster.eval_local_assign.reason_3") % Glossary.team_name(0)}
 		return {"ok": true, "reason": ""}
 	if target_team < 0 or target_team >= Data.EXPEDITION_TEAMS:
-		return {"ok": false, "reason": "未知目标"}
+		return {"ok": false, "reason": GameText.battle_ui("expedition_dual_roster.eval_local_assign.reason_4")}
 	if target_slot >= cap:
-		return {"ok": false, "reason": "席位尚未开放"}
+		return {"ok": false, "reason": GameText.battle_ui("expedition_dual_roster.eval_local_assign.reason_5")}
 	if target_team == src_team:
 		if team_locked[target_team]:
-			return {"ok": false, "reason": "%s远征中" % Glossary.team_name(target_team)}
+			return {"ok": false, "reason": GameText.battle_ui("expedition_dual_roster.eval_local_assign.reason_2") % Glossary.team_name(target_team)}
 		return {"ok": true, "reason": ""}
 	if team_locked[target_team]:
-		return {"ok": false, "reason": "%s远征中" % Glossary.team_name(target_team)}
+		return {"ok": false, "reason": GameText.battle_ui("expedition_dual_roster.eval_local_assign.reason_2") % Glossary.team_name(target_team)}
 	var dst: Array = team_ids[target_team]
 	var id_cost := int((members[hero_id] as Dictionary).get("cost", 1))
 	if src_team < 0:
 		var replacing := target_slot >= 0 and target_slot < dst.size()
 		if not replacing and dst.size() >= cap:
-			return {"ok": false, "reason": "%s已满 %d 人" % [Glossary.team_name(target_team), cap]}
+			return {"ok": false, "reason": GameText.battle_ui("expedition_dual_roster.eval_local_assign.reason_6") % [Glossary.team_name(target_team), cap]}
 		var next_cost := team_costs[target_team] + id_cost
 		if replacing:
 			var occ_id := String(dst[target_slot])
 			next_cost -= int((members.get(occ_id, {}) as Dictionary).get("cost", 0))
 		if next_cost > budget:
-			return {"ok": false, "reason": "费用超上限（%d/%d）" % [next_cost, budget]}
+			return {"ok": false, "reason": GameText.battle_ui("expedition_dual_roster.eval_local_assign.reason_7") % [next_cost, budget]}
 		return {"ok": true, "reason": ""}
 	if team_locked[src_team]:
-		return {"ok": false, "reason": "%s远征中" % Glossary.team_name(src_team)}
+		return {"ok": false, "reason": GameText.battle_ui("expedition_dual_roster.eval_local_assign.reason_2") % Glossary.team_name(src_team)}
 	var swapping := target_slot >= 0 and target_slot < dst.size()
 	if swapping:
 		var occ_id := String(dst[target_slot])
@@ -1151,15 +1150,15 @@ func _eval_local_assign(hero_id: String, target_team: int, target_slot := -1) ->
 		var new_src := team_costs[src_team] - id_cost + occ_cost
 		var new_dst := team_costs[target_team] - occ_cost + id_cost
 		if new_src > budget or new_dst > budget:
-			return {"ok": false, "reason": "互换后费用超上限"}
+			return {"ok": false, "reason": GameText.battle_ui("expedition_dual_roster.eval_local_assign.reason_8")}
 		return {"ok": true, "reason": ""}
 	if src_team == 0 and (team_ids[0] as Array).size() <= 1:
-		return {"ok": false, "reason": "%s至少保留 1 人" % Glossary.team_name(0)}
+		return {"ok": false, "reason": GameText.battle_ui("expedition_dual_roster.eval_local_assign.reason_3") % Glossary.team_name(0)}
 	if dst.size() >= cap:
-		return {"ok": false, "reason": "%s已满（拖到人上可互换）" % Glossary.team_name(target_team)}
+		return {"ok": false, "reason": GameText.battle_ui("expedition_dual_roster.eval_local_assign.reason_9") % Glossary.team_name(target_team)}
 	var dst_next := team_costs[target_team] + id_cost
 	if dst_next > budget:
-		return {"ok": false, "reason": "费用超上限（%d/%d）" % [dst_next, budget]}
+		return {"ok": false, "reason": GameText.battle_ui("expedition_dual_roster.eval_local_assign.reason_7") % [dst_next, budget]}
 	return {"ok": true, "reason": ""}
 
 

@@ -2,7 +2,7 @@ extends Control
 ## F6 entry: art-only workspace; the source files own all map geometry.
 func _ready() -> void:
 	var window:=get_window()
-	window.title="关卡美术"
+	window.title=GameText.battle_ui("map_art_workspace.ready.window_title")
 	window.transparent=false;window.transparent_bg=false;window.borderless=false;window.unfocusable=false
 	window.always_on_top=false;window.mode=Window.MODE_WINDOWED
 	window.gui_embed_subwindows=true

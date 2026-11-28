@@ -622,7 +622,7 @@ func _draw() -> void:
 	var ox := floorf((size.x - draw_w) * 0.5)
 	var oy := floorf((size.y - draw_h - 14.0) * 0.5) + 12.0
 	# Quiet 4-character woodblock vignette label directly in muted ink (zero redundant status text!).
-	var titles := ["", "观象仪盘", "封缄卷宗", "案头捷径", "大福算盘"]
+	var titles := ["", GameText.settings_ui("settings_folio_art.draw.titles"), GameText.settings_ui("settings_folio_art.draw.titles_2"), GameText.settings_ui("settings_folio_art.draw.titles_3"), GameText.settings_ui("settings_folio_art.draw.titles_4")]
 	if _font != null and section >= 0 and section < titles.size() and not titles[section].is_empty():
 		var title: String = titles[section]
 		var sz := _font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 11)

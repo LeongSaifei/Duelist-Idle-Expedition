@@ -1,5 +1,6 @@
 @tool
 extends RefCounted
+const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
 const PixelPainter = preload("res://scripts/views/shared/pixel_painter.gd")
 ## High-craft 2x NEAREST non-rectangular physical Japanese Tea-House artifact sprite library.
 ## Every interactive control on the Lacquer Tea Table & Veranda is a bespoke free-shaped object
@@ -133,159 +134,101 @@ static func get_cost_icon(kind: String) -> ImageTexture:
 	return tex
 
 
-## Draws a razor-clean, zero-spoiler Echizen washi Cost Chip directly above a hovered artifact.
-## Displays ONLY crisp pixel icons + terse `-N` numbers (never bond gain, hidden gifts, or daily caps).
-## Draws NOTHING when `cost_items` is empty (0-cost actions need no noisy tooltip!).
-static func draw_cost_chip(
-	canvas: CanvasItem,
-	anchor_cx: float,
-	top_y: float,
-	clamp_min_x: float,
-	clamp_max_x: float,
-	cost_items: Array,
-	font: Font,
-	resource_icon_fn: Callable
-) -> void:
-	if cost_items.is_empty() or font == null:
-		return
-	var icon_sz := 13.0
-	var item_gap := 8.0
-	var pad_x := 8.0
-	var bh := 20.0
-	var entries: Array[Dictionary] = []
-	var total_w := pad_x * 2.0
-	var any_unaffordable := false
-	for raw in cost_items:
-		if not raw is Dictionary:
-			continue
-		var kind := String(raw.get("kind", ""))
-		var amt := int(raw.get("amount", 0))
-		if amt <= 0:
-			continue
-		var aff := bool(raw.get("affordable", true))
-		if not aff:
-			any_unaffordable = true
-		var num_str := "-%d" % amt
-		var nw := font.get_string_size(num_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-		var tex: Texture2D = null
-		if kind == "tea" or kind == "bond":
-			tex = get_cost_icon(kind)
-		elif resource_icon_fn.is_valid():
-			var icon_key := "coin" if kind == "gold" else kind
-			tex = resource_icon_fn.call(icon_key) as Texture2D
-		if not entries.is_empty():
-			total_w += item_gap
-		entries.append({"tex": tex, "num": num_str, "nw": nw, "aff": aff, "kind": kind})
-		total_w += icon_sz + 3.0 + nw
-	if entries.is_empty():
-		return
-	var bw := ceilf(total_w)
-	var bx := clampf(floorf(anchor_cx - bw * 0.5), clamp_min_x, maxf(clamp_min_x, clamp_max_x - bw))
-	var by := floorf(top_y)
-	var paper := Color("f3ead6f5")
-	var accent := Color("b84c3b") if any_unaffordable else Color("7c9e92")
-	# Whisper-light Echizen washi cost slip (zero clunky pointer notch!)
-	canvas.draw_rect(Rect2(bx + 1.0, by + 2.0, bw - 2.0, bh), Color(0.05, 0.03, 0.01, 0.22))
-	canvas.draw_rect(Rect2(bx + 2.0, by, bw - 4.0, bh), paper)
-	canvas.draw_rect(Rect2(bx, by + 2.0, bw, bh - 4.0), paper)
-	canvas.draw_rect(Rect2(bx + 3.0, by, bw - 6.0, 1.5), accent)
-	var cur_x := bx + pad_x
-	for item in entries:
-		var t: Texture2D = item.tex
-		if t != null:
-			canvas.draw_texture_rect(t, Rect2(floorf(cur_x), floorf(by + (bh - icon_sz) * 0.5 + 0.5), icon_sz, icon_sz), false)
-		cur_x += icon_sz + 3.0
-		var num_col := SEAL if (not bool(item.aff) or String(item.kind) == "bond") else INK
-		canvas.draw_string(font, Vector2(floorf(cur_x), floorf(by + 14.0)), String(item.num), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, num_col)
-		cur_x += float(item.nw) + item_gap
-
-
-## 无框越前和纸互动浮签：左侧展示一句通俗说明（做什么、得什么），右侧按需紧接像素消耗图标。
+## Keep exact quantities beside their icons, with one row per possible reward.
 static func draw_action_slip(
-	canvas: CanvasItem,
-	anchor_cx: float,
-	top_y: float,
-	clamp_min_x: float,
-	clamp_max_x: float,
-	detail_text: String,
-	cost_items: Array,
-	font: Font,
-	resource_icon_fn: Callable,
-	reward_text := "",
-	reward_amounts: Dictionary = {}
+	canvas: CanvasItem, anchor: Rect2,
+	detail_text: String, cost_items: Array, font: Font, resource_icon_fn: Callable,
+	reward_text := "", reward_amounts: Dictionary = {}, reward_options: Dictionary = {}
 ) -> void:
 	if font == null:
 		return
-	var detail := detail_text.strip_edges()
-	var icon_sz := 13.0
-	var item_gap := 7.0
-	var pad_x := 9.0
-	var bh := 22.0
-	# Each entry starts a new column or continues the current resource bundle.
 	var entries: Array[Dictionary] = []
-	for label: String in [detail, reward_text]:
+	for label: String in [detail_text.strip_edges(), reward_text]:
 		if not label.is_empty():
 			entries.append({"text": label, "column": true})
-	var rewards: Array[Dictionary] = []
-	for key in Glossary.RESOURCE_ORDER:
-		var amount := int(reward_amounts.get(key, 0))
-		if amount > 0:
-			rewards.append({"kind": key, "amount": amount})
-	var any_unaffordable := false
-	for group: Array in [rewards, cost_items]:
-		var is_reward := is_same(group, rewards)
-		var first := true
-		for raw in group:
-			if not raw is Dictionary or int(raw.get("amount", 0)) <= 0:
-				continue
-			var kind := String(raw.kind)
-			var affordable := bool(raw.get("affordable", true))
-			any_unaffordable = any_unaffordable or not affordable
-			var tex: Texture2D
-			if kind in ["tea", "bond"]:
-				tex = get_cost_icon(kind)
-			elif resource_icon_fn.is_valid():
-				tex = resource_icon_fn.call(kind)
-			var number := ("+%d" if is_reward else "−%d") % int(raw.amount)
-			entries.append({"text": number, "icon": tex, "column": first, "color": INK if affordable else SEAL})
-			first = false
-	if entries.is_empty():
+	_append_resource_entries(entries, _reward_items(reward_amounts), true, resource_icon_fn)
+	var is_short := _append_resource_entries(entries, cost_items, false, resource_icon_fn)
+	var rows: Array = [entries] if not entries.is_empty() else []
+	for outcome: String in ["good", "great"]:
+		var rewards := _reward_items(reward_options.get(outcome, {}))
+		if rewards.is_empty():
+			continue
+		var title := GameText.npc_interactions("hover.reward_good" if outcome == "good" else "hover.reward_great")
+		var row: Array[Dictionary] = [{"text": title, "column": true}]
+		_append_resource_entries(row, rewards, true, resource_icon_fn)
+		rows.append(row)
+	if rows.is_empty():
 		return
-	var divider_gap := 12.0
-	var content_w := 0.0
-	for i in entries.size():
-		var item := entries[i]
-		var width := font.get_string_size(item.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-		if item.get("icon") != null:
-			width += icon_sz + 3.0
-		item.width = width
-		if i > 0:
-			content_w += divider_gap if item.column else item_gap
-		content_w += width
-	var bw := ceilf(pad_x * 2.0 + content_w)
-	var bx := clampf(floorf(anchor_cx - bw * 0.5), clamp_min_x, maxf(clamp_min_x, clamp_max_x - bw))
-	var by := floorf(top_y)
+	var pad_x := 9.0
+	var row_height := 20.0
+	var icon_size := 13.0
+	var width := 0.0
+	for row: Array in rows:
+		var row_width := 0.0
+		for i in row.size():
+			var item: Dictionary = row[i]
+			item.width = font.get_string_size(item.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+			if item.get("icon") != null:
+				item.width += icon_size + 3.0
+			row_width += item.width + (0.0 if i == 0 else (12.0 if item.column else 7.0))
+		width = maxf(width, row_width)
+	var bw := ceilf(2.0 * pad_x + width)
+	var bh := 2.0 + row_height * rows.size()
+	var placement := HoverPlacement.for_canvas(canvas, anchor, Vector2(bw, bh + 2.0))
+	var bx := placement.x
+	var by := placement.y
 	var paper := Color("f5eedbf8")
-	var accent := Color("b84c3b") if any_unaffordable else Color("7c9e92")
+	var accent := Color("b84c3b") if is_short else Color("7c9e92")
 	canvas.draw_rect(Rect2(bx + 1.0, by + 2.0, bw - 2.0, bh), Color(0.05, 0.03, 0.01, 0.24))
 	canvas.draw_rect(Rect2(bx + 2.0, by, bw - 4.0, bh), paper)
 	canvas.draw_rect(Rect2(bx, by + 2.0, bw, bh - 4.0), paper)
 	canvas.draw_rect(Rect2(bx + 3.0, by, bw - 6.0, 1.5), accent)
-	var cur_x := bx + pad_x
-	for i in entries.size():
-		var item := entries[i]
-		if i > 0:
-			if item.column:
-				var div_x := floorf(cur_x + divider_gap * 0.5)
-				canvas.draw_rect(Rect2(div_x, by + 5.0, 1.0, bh - 10.0), Color(0.45, 0.37, 0.28, 0.28))
-			cur_x += divider_gap if item.column else item_gap
-		var text_x := cur_x
-		var icon: Texture2D = item.get("icon")
-		if icon != null:
-			canvas.draw_texture_rect(icon, Rect2(floorf(cur_x), floorf(by + (bh - icon_sz) * 0.5 + 0.5), icon_sz, icon_sz), false)
-			text_x += icon_sz + 3.0
-		canvas.draw_string(font, Vector2(floorf(text_x), floorf(by + 15.0)), item.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, item.get("color", INK))
-		cur_x += float(item.width)
+	for row_index in rows.size():
+		var row: Array = rows[row_index]
+		var row_y := by + row_height * row_index
+		var cur_x := bx + pad_x
+		for i in row.size():
+			var item: Dictionary = row[i]
+			if i > 0:
+				if item.column:
+					canvas.draw_rect(Rect2(floorf(cur_x + 6.0), row_y + 5.0, 1.0, 12.0), Color(0.45, 0.37, 0.28, 0.28))
+				cur_x += 12.0 if item.column else 7.0
+			var text_x := cur_x
+			var icon: Texture2D = item.get("icon")
+			if icon != null:
+				canvas.draw_texture_rect(icon, Rect2(floorf(cur_x), floorf(row_y + 5.0), icon_size, icon_size), false)
+				text_x += icon_size + 3.0
+			canvas.draw_string(font, Vector2(floorf(text_x), floorf(row_y + 15.0)), item.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, item.get("color", INK))
+			cur_x += float(item.width)
+
+
+static func _reward_items(amounts: Dictionary) -> Array[Dictionary]:
+	var items: Array[Dictionary] = []
+	for resource: String in Glossary.RESOURCE_ORDER:
+		var quantity := int(amounts.get(resource, 0))
+		if quantity > 0:
+			items.append({"kind": resource, "amount": quantity})
+	return items
+
+
+static func _append_resource_entries(entries: Array[Dictionary], items: Array, is_reward: bool, icon_fn: Callable) -> bool:
+	var first := true
+	var is_short := false
+	for item in items:
+		if not item is Dictionary or int(item.get("amount", 0)) <= 0:
+			continue
+		var kind := String(item.kind)
+		if kind != "tea" and not Glossary.is_known_resource(kind):
+			continue
+		var affordable := bool(item.get("affordable", true))
+		var texture: Texture2D = get_cost_icon("tea") if kind == "tea" else icon_fn.call(kind)
+		is_short = is_short or not affordable
+		entries.append({
+			"text": ("+%d" if is_reward else "−%d") % int(item.amount),
+			"icon": texture, "column": first, "color": INK if affordable else SEAL,
+		})
+		first = false
+	return is_short
 
 
 ## Draws 6 understated matte celadon Tea-Spirit dots inlaid along a dark-walnut rim.

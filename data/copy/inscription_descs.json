@@ -1,0 +1,8 @@
+{
+	"ironwall": "用[[term:RESOURCES/iron]]和[[term:RESOURCES/amber]][[term:VERBS/inscribe]]，大幅提高[[term:STATS/hp]]和[[term:STATS/def]]。",
+	"gale": "用[[term:RESOURCES/hide]]和[[term:RESOURCES/wood]][[term:VERBS/inscribe]]，加快出手速度并提高移速。",
+	"farshot": "用[[term:RESOURCES/wood]]和[[term:RESOURCES/dust]][[term:VERBS/inscribe]]，增加[[term:STATS/atk]][[term:STATS/range]]和[[term:STATS/atk]]力。",
+	"ember": "用[[term:RESOURCES/dust]]和[[term:RESOURCES/iron]][[term:VERBS/inscribe]]，提高[[term:STATS/atk]]并扩大法术溅射范围（无溅射职业改为额外加攻）。",
+	"poise": "用[[term:RESOURCES/ash]]和[[term:RESOURCES/hide]][[term:VERBS/inscribe]]，缩短[[term:STATS/atk]]后摇并提高[[term:STATS/atk]]。",
+	"vow": "用[[term:RESOURCES/amber]]和[[term:RESOURCES/ash]][[term:VERBS/inscribe]]，同时提升[[term:STATS/hp]]和[[term:STATS/atk]]，所有职业都好用。"
+}

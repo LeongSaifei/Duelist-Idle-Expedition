@@ -85,7 +85,7 @@ func present_slip(title: String, subtitle: String, stamp_tex: Texture2D, accent 
 	_accent = accent
 	_dwell_remaining = maxf(1.5, duration)
 	_showing = true
-	tooltip_text = "%s\n%s\n左键看历书 · 右键收起" % [title, subtitle]
+	tooltip_text = GameText.tooltips("seasonal_slip_toast.present_slip.tooltip_text") % [title, subtitle]
 
 	var f_head: Font = Typography.HEADING
 	var f_cap: Font = Typography.CAPTION
@@ -229,7 +229,7 @@ func _draw() -> void:
 
 	# 6. Quiet hover cue on the right edge
 	if not compact_mode:
-		var cue := "历书 ›"
+		var cue := GameText.interface("seasonal_slip_toast.draw.cue")
 		var cw := f_cap.get_string_size(cue, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
 		var cue_col := VERMILION if _hovered else Color(INK_MUTED.r, INK_MUTED.g, INK_MUTED.b, 0.58)
 		draw_string(f_cap, Vector2(body.end.x - cw - 8.0, mid_y + 3.5), cue, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, cue_col)

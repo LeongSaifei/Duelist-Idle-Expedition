@@ -134,7 +134,7 @@ static func stage_of(index: int) -> int:
 static func template_of(index: int) -> Dictionary:
 	if index < 0 or index >= total_stages():
 		return {}
-	var template: Dictionary = STAGE_TEMPLATES[stage_of(index) - 1].duplicate()
+	var template: Dictionary = ExpeditionCatalog.stage_template(_campaign, index).duplicate()
 	template.map = layout_id_at(index)
 	return template
 
@@ -147,14 +147,14 @@ static func stage_id_at(index: int) -> String:
 
 static func stage_name_at(index: int) -> String:
 	var number := index + 1
-	if number < 1:return "远征"
-	var digits := ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九"]
+	if number < 1:return GameText.battle_ui("expedition_provider.stage_name")
+	var digits := [GameText.battle_ui("expedition.stage_name_at.digits"), GameText.battle_ui("expedition.stage_name_at.digits_2"), GameText.battle_ui("expedition.stage_name_at.digits_3"), GameText.battle_ui("expedition.stage_name_at.digits_4"), GameText.battle_ui("expedition.stage_name_at.digits_5"), GameText.battle_ui("expedition.stage_name_at.digits_6"), GameText.battle_ui("expedition.stage_name_at.digits_7"), GameText.battle_ui("expedition.stage_name_at.digits_8"), GameText.battle_ui("expedition.stage_name_at.digits_9"), GameText.battle_ui("expedition.stage_name_at.digits_10")]
 	var numeral := str(number)
 	if number < 10:
 		numeral = digits[number]
 	elif number < 100:
-		numeral = (digits[number / 10] if number >= 20 else "") + "十" + (digits[number % 10] if number % 10 > 0 else "")
-	return "第%s关" % numeral
+		numeral = (digits[number / 10] if number >= 20 else "") + GameText.battle_ui("expedition.stage_name_at") + (digits[number % 10] if number % 10 > 0 else "")
+	return GameText.battle_ui("expedition.stage_name_at_2") % numeral
 
 
 static func is_duel(index: int) -> bool:
@@ -288,14 +288,14 @@ static func is_cell_deployable(map_data: Dictionary, cell: Vector2i, class_id: S
 	var width := int(map_data.get("width", 0))
 	var height := int(map_data.get("height", 0))
 	if cell.x < 0 or cell.y < 0 or cell.x >= width or cell.y >= height:
-		return {"ok": false, "reason": "超出战场边界"}
+		return {"ok": false, "reason": GameText.battle_ui("expedition.is_cell_deployable.reason")}
 	var t := terrain_at(map_data, cell)
 	if t == "#":
-		return {"ok": false, "reason": "此处为障碍地形"}
+		return {"ok": false, "reason": GameText.battle_ui("expedition.is_cell_deployable.reason_2")}
 	if deployment_at(map_data, cell) != "1":
-		return {"ok": false, "reason": "仅可部署在左侧我方阵地"}
+		return {"ok": false, "reason": GameText.battle_ui("expedition.is_cell_deployable.reason_3")}
 	if t == "F" and not is_ranged_class(class_id):
-		return {"ok": false, "reason": "仅远程（弓手/法师）可驻守高台"}
+		return {"ok": false, "reason": GameText.battle_ui("expedition.is_cell_deployable.reason_4")}
 	return {"ok": true, "reason": ""}
 
 
@@ -549,10 +549,10 @@ static func preview_deployment_snapshot(stage_index: int, party: Array, roster: 
 func begin(stage_index: int, party: Array, roster: Array, random_seed := 0, custom_placements: Dictionary = {}, slots: Dictionary = {}, unit_mods: Dictionary = {}) -> Array[String]:
 	var errors: Array[String] = []
 	if stage_index < 0 or stage_index >= total_stages():
-		errors.append("没有这一关")
+		errors.append(GameText.battle_ui("expedition_provider.stage_gate.reason"))
 		return errors
 	if party.is_empty():
-		errors.append("队伍里没有人")
+		errors.append(GameText.battle_ui("expedition.begin"))
 		return errors
 	var definitions := _definitions()
 	errors.append_array(Config.validate_classes(definitions))
@@ -690,7 +690,7 @@ static func wave_outcome(result: String, draw_reason: String) -> String:
 func _start_wave(index: int, random_seed: int) -> Array[String]:
 	var template := template_of(_stage)
 	if template.is_empty():
-		return ["没有这一关"]
+		return [GameText.battle_ui("expedition_provider.stage_gate.reason")]
 	var wave: Dictionary = template.waves[index]
 	var definitions := _definitions()
 	_unit_meta.clear()

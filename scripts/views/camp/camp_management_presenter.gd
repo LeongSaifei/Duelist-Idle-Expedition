@@ -3,6 +3,7 @@ extends RefCounted
 ## Snapshot presentation logic for CampManagement: expansion costs/capacity/results, storehouse cargo bays, bay plaques, courtyard tooltips, and ledger popover.
 ## Stateless static presenter operating on host: Control (zero RefCounted back-references).
 
+const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const CampContract = preload("res://scripts/contracts/camp_contract.gd")
@@ -45,15 +46,15 @@ static func _upgrade_benefits(host: Control, snapshot: Dictionary) -> PackedStri
 	var camp: Dictionary = snapshot.camp
 	var parts := PackedStringArray()
 	if int(camp.get("next_level_cap", snapshot.level_cap)) > int(snapshot.level_cap):
-		parts.append("修习上限 %d→%d" % [snapshot.level_cap, camp.next_level_cap])
-	for entry in [["每队出征上限", "party_limit", Data.party_cap(int(camp.level) + 1)], ["旅团名额", "roster_limit", Data.roster_cap(int(camp.level) + 1)], ["职业种类", "job_limit", Data.job_cap(int(camp.level) + 1)]]:
+		parts.append(GameText.camp_ui("camp_management_presenter.upgrade_benefits") % [snapshot.level_cap, camp.next_level_cap])
+	for entry in [[GameText.camp_ui("camp_management_presenter.upgrade_benefits_2"), "party_limit", Data.party_cap(int(camp.level) + 1)], [GameText.camp_ui("camp_management_presenter.upgrade_benefits_3"), "roster_limit", Data.roster_cap(int(camp.level) + 1)], [GameText.camp_ui("camp_management_presenter.upgrade_benefits_4"), "job_limit", Data.job_cap(int(camp.level) + 1)]]:
 		if int(entry[2]) > int(snapshot.get(entry[1], entry[2])):
 			parts.append("%s %d→%d" % [entry[0], snapshot[entry[1]], entry[2]])
-	for entry in [["金币", "gold_per_tick", "next_gold_per_tick"], ["木材", "wood_per_tick", "next_wood_per_tick"]]:
+	for entry in [[GameText.camp_ui("almanac_chrome.blessing_text"), "gold_per_tick", "next_gold_per_tick"], [GameText.camp_ui("camp_recruit_dossier.present_candidate.mat_name"), "wood_per_tick", "next_wood_per_tick"]]:
 		var current := int(camp.get(entry[1], 0))
 		var after := int(camp.get(entry[2], current))
 		if after > current:
-			parts.append("%s时产 %d→%d" % [entry[0], roundi(current * 3600.0 / float(camp.period)), roundi(after * 3600.0 / float(camp.period))])
+			parts.append(GameText.camp_ui("camp_management_presenter.upgrade_benefits_5") % [entry[0], roundi(current * 3600.0 / float(camp.period)), roundi(after * 3600.0 / float(camp.period))])
 	return parts
 
 
@@ -103,7 +104,7 @@ static func _present_costs(host: Control, snapshot: Dictionary, capped: bool) ->
 			label.text = host._number(amount)
 			var gap := maxi(0, amount - stock)
 			label.add_theme_color_override("font_color", ESTATE_ALERT if gap > 0 else ESTATE_IVORY)
-			chip.tooltip_text = "还差 %s %s" % [host._number(gap), ResourceText.NAMES[key]] if gap > 0 else ""
+			ResourceTooltip.assign(chip, GameText.tooltips("camp_management_presenter.present_costs.chip", true) % [host._number(gap), CopyFormat.resource_icon(key)] if gap > 0 else "")
 
 	var reason: RichTextLabel = host.expansion.get_node("CampReason")
 	var action: Dictionary = camp.action
@@ -153,7 +154,8 @@ static func _present_capacity(host: Control, snapshot: Dictionary, capped := fal
 		var title := caption.text
 		var val_col: Color = ESTATE_GOLD if bool(rising[key]) else ESTATE_IVORY
 		tile.get_node("Body/Value").add_theme_color_override("font_color", val_col)
-		tile.tooltip_text = title + (" · 已满\n" if full else "\n") + host._next(int(snapshot.get(entry[2], -1)))
+		var capacity_hint := GameText.tooltips("camp.capacity.full") if full else GameText.tooltips("detail.two_lines")
+		tile.tooltip_text = capacity_hint % [title, host._next(int(snapshot.get(entry[2], -1)))]
 		if key == "Party":
 			tile.tooltip_text += CopyCatalog.CAMP["party_cap_tip_fmt"] % [snapshot.get("party_cost", 0), snapshot.get("party_budget", 0)]
 		elif key == "Roster":
@@ -162,7 +164,7 @@ static func _present_capacity(host: Control, snapshot: Dictionary, capped := fal
 			tile.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if host._roster_can_recruit else Control.CURSOR_ARROW
 			tile.focus_mode = Control.FOCUS_ALL if host._roster_can_recruit else Control.FOCUS_NONE
 			if host._roster_can_recruit:
-				tile.tooltip_text += "\n点击前往招贤馆招募新成员"
+				tile.tooltip_text += GameText.tooltips("camp_management_presenter.present_capacity")
 	host.capacity_grid.get_node("Training").tooltip_text = CopyCatalog.CAMP["level_cap_tip_fmt"] % snapshot.level_cap
 
 static func _present_visitors_status(host: Control, snapshot: Dictionary) -> void:
@@ -178,17 +180,17 @@ static func _present_visitors_status(host: Control, snapshot: Dictionary) -> voi
 		host.roster_cap_arrow.visible = full
 	if host.roster_cap_plaque != null:
 		host.roster_cap_plaque.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if full else Control.CURSOR_ARROW
-		var tip := "旅团名额 %d/%d" % [count, limit]
+		var tip := GameText.camp_ui("camp_management_presenter.present_visitors_status.tip") % [count, limit]
 		if full:
-			tip += "\n已满 · 点击前往主殿扩建（" + ("本阵 %d 级增加名额" % next_level if next_level > 0 else "已开放全部名额") + "）"
+			tip += GameText.camp_ui("camp_management_presenter.present_visitors_status") + (GameText.camp_ui("camp_management_presenter.present_visitors_status_2") % next_level if next_level > 0 else GameText.camp_ui("camp_management.next_2")) + "）"
 		else:
-			tip += "\n尚有 %d 个空位可招贤" % (limit - count)
+			tip += GameText.camp_ui("camp_management_presenter.present_visitors_status_3") % (limit - count)
 		host.roster_cap_plaque.tooltip_text = tip
 	# Keep hidden backing label synced cleanly for any tooling/inspection
 	var parts := PackedStringArray()
 	if full:
-		parts.append("旅团已满 %d/%d" % [count, limit])
-		parts.append("本阵 %d 级增加名额" % next_level if next_level > 0 else "已开放全部名额")
+		parts.append(GameText.camp_ui("camp_management_presenter.present_visitors_status_4") % [count, limit])
+		parts.append(GameText.camp_ui("camp_management_presenter.present_visitors_status_2") % next_level if next_level > 0 else GameText.camp_ui("camp_management.next_2"))
 	host.visitor_status.text = " · ".join(parts)
 	host.visitor_status.tooltip_text = host.roster_cap_plaque.tooltip_text if host.roster_cap_plaque != null else host.visitor_status.text
 
@@ -245,10 +247,11 @@ static func present_materials(host: Control, snapshot: Dictionary) -> void:
 	if host.gold_plaque != null:
 		host.gold_plaque.get_node("Body/Heading/Amount").text = ResourceText.compact_amount(gold_stock)
 		var g_rate: Label = host.gold_plaque.get_node("Body/Rate")
-		g_rate.text = "+%d / %d 秒" % [gold_tick, period]
-		host.gold_plaque.tooltip_text = CopyCatalog.CAMP["gold_plaque_tip_fmt"] % [host._number(gold_stock), period, gold_tick, CopyFormat.duration_words(Data.OFFLINE_CAP_SECONDS)]
+		g_rate.text = GameText.camp_ui("camp_management_presenter.present_materials.g_rate_text") % [gold_tick, period]
+		var gold_tip := CopyCatalog.camp_tooltip("gold_plaque_tip_fmt") % [host._number(gold_stock), period, gold_tick, CopyFormat.duration_words(Data.OFFLINE_CAP_SECONDS)]
+		ResourceTooltip.assign(host.gold_plaque, gold_tip)
 		if host.storehouse_stage != null:
-			host.storehouse_stage.set_bay_tooltip("gold", host.gold_plaque.tooltip_text)
+			host.storehouse_stage.set_bay_tooltip("gold", gold_tip)
 		_style_bay_plaque(host, host.gold_plaque, false)
 
 	# 2. Update the 7 material bay wooden tally plaques inside `materials` (all 6 Data.MATERIALS + metal)
@@ -290,20 +293,21 @@ static func present_materials(host: Control, snapshot: Dictionary) -> void:
 		amount.text = ResourceText.compact_amount(amount_val) + " / %d" % int(entry.cap) if id == "metal" else ResourceText.compact_amount(amount_val)
 		var rate: Label = tile.get_node("Body/Rate")
 		if id == "metal":
-			rate.text = "已凝满" if amount_val >= int(entry.cap) else "%.1f 小时后" % (float(entry.remaining) / 60.0) if int(entry.remaining) >= 60 else "%d 分钟后" % int(entry.remaining)
+			rate.text = GameText.camp_ui("camp_management_presenter.present_materials.rate_text") if amount_val >= int(entry.cap) else GameText.camp_ui("camp_management_presenter.present_materials") % (float(entry.remaining) / 60.0) if int(entry.remaining) >= 60 else GameText.camp_ui("camp_management_presenter.present_materials_2") % int(entry.remaining)
 		else:
-			rate.text = "+%d / %d 秒" % [income_val, int(entry.period)] if income_val > 0 else "—"
+			rate.text = GameText.camp_ui("camp_management_presenter.present_materials.g_rate_text") % [income_val, int(entry.period)] if income_val > 0 else "—"
 			rate.tooltip_text = CopyCatalog.CAMP["material_locked_tip"] if income_val <= 0 else rate.text
 			rate.mouse_filter = Control.MOUSE_FILTER_PASS
 		_style_bay_plaque(host, tile, inactive)
 		if id == "metal" and amount_val >= int(entry.cap):
 			rate.add_theme_color_override("font_color", Color("9fd8f5"))
-		var note := "星台每 %s凝结 1 枚，最多 %d 枚" % [CopyFormat.duration_words(Data.METAL_PERIOD), int(snapshot.get("metal_cap", Data.METAL_CAP))] if id == "metal" else str(entry.get("note", ""))
-		tile.tooltip_text = "%s · 持有 %s\n%s\n%s" % [entry.name, host._number(amount_val), rate.text, note]
+		var note := GameText.camp_ui("camp_management_presenter.present_materials.note") % [CopyFormat.duration_words(Data.METAL_PERIOD), int(snapshot.get("metal_cap", Data.METAL_CAP))] if id == "metal" else str(entry.get("note", ""))
+		var material_tip := GameText.tooltips("camp_management_presenter.present_materials.tile", true) % [CopyFormat.resource_icon("metals" if id == "metal" else id), host._number(amount_val), rate.text, note]
 		if inactive:
-			tile.tooltip_text += "\n点击前往招贤馆招募对应成员 →"
+			material_tip += GameText.tooltips("camp_management_presenter.present_materials")
+		ResourceTooltip.assign(tile, material_tip)
 		if host.storehouse_stage != null:
-			host.storehouse_stage.set_bay_tooltip(id, tile.tooltip_text)
+			host.storehouse_stage.set_bay_tooltip(id, material_tip)
 	for tile in host.materials.get_children():
 		if not ids.has(str(tile.name)):
 			host.materials.remove_child(tile)
@@ -331,7 +335,7 @@ static func _sync_storehouse_bay_hover(host: Control, focused: String) -> void:
 		if bool(tile.get_meta("dim_inactive", false)):
 			var rate: Label = tile.get_node_or_null("Body/Rate")
 			if rate != null:
-				rate.text = "去招贤 ›" if is_hov else "—"
+				rate.text = GameText.camp_ui("camp_management_presenter.sync_storehouse_bay_hover.rate_text") if is_hov else "—"
 				rate.add_theme_color_override("font_color", Color("f2ca7e") if is_hov else Color("8a7c68"))
 			if is_hov:
 				tile.add_theme_stylebox_override("panel", UI.padded_ornament("3f2d1ee8", "8c6645", 9.0, 4.0, "panel", false, "wood_plaque"))
@@ -434,9 +438,9 @@ static func _refresh_ledger_popover(host: Control) -> void:
 	var items: Array = []
 	if secs >= 5:
 		if int(host._offline_reward.get("gold", 0)) > 0:
-			items.append(["coin", "金币", "+%s" % host._number(int(host._offline_reward.gold))])
+			items.append(["coin", GameText.camp_ui("almanac_chrome.blessing_text"), "+%s" % host._number(int(host._offline_reward.gold))])
 		if int(host._offline_reward.get("wood", 0)) > 0:
-			items.append(["wood", "木材", "+%s" % host._number(int(host._offline_reward.wood))])
+			items.append(["wood", GameText.camp_ui("camp_recruit_dossier.present_candidate.mat_name"), "+%s" % host._number(int(host._offline_reward.wood))])
 		for raw in host._offline_reward.get("materials", []):
 			var text := str(raw).strip_edges()
 			var parts := text.split("+")
@@ -445,21 +449,21 @@ static func _refresh_ledger_popover(host: Control) -> void:
 				var m_key: Variant = ResourceText.NAMES.find_key(m_name)
 				items.append([UI.resource_symbol(str(m_key)) if m_key != null else "reward", m_name, "+" + parts[1].strip_edges()])
 		if int(host._offline_reward.get("metals", 0)) > 0:
-			items.append(["metal", "秘银", "+%d" % int(host._offline_reward.metals)])
+			items.append(["metal", GameText.camp_ui("almanac_chrome.blessing_text_2"), "+%d" % int(host._offline_reward.metals)])
 	if secs >= 5 and not items.is_empty():
 		var hrs := secs / 3600
 		var mins := (secs % 3600) / 60
-		var dur := "%d时%d分" % [hrs, mins] if hrs > 0 else "%d分%d秒" % [mins, secs % 60]
-		host.ledger_summary_label.text = "离线 %s" % dur
+		var dur := GameText.camp_ui("camp_management_presenter.refresh_ledger_popover.dur") % [hrs, mins] if hrs > 0 else GameText.camp_ui("camp_management_presenter.refresh_ledger_popover.dur_2") % [mins, secs % 60]
+		host.ledger_summary_label.text = GameText.camp_ui("camp_management_presenter.refresh_ledger_popover.host_ledger_summary_label_text") % dur
 		for it in items:
 			host.ledger_entries_box.add_child(_ledger_row(host, it[0], it[1], it[2]))
 	else:
-		host.ledger_summary_label.text = "当前入库效率"
-		host.ledger_entries_box.add_child(_ledger_row(host, "coin", "金币时产", "+%s / 时" % host._number(gold_hr)))
-		host.ledger_entries_box.add_child(_ledger_row(host, "wood", "木材时产", "+%s / 时" % host._number(wood_hr)))
+		host.ledger_summary_label.text = GameText.camp_ui("camp_management_presenter.refresh_ledger_popover.host_ledger_summary_label_text_2")
+		host.ledger_entries_box.add_child(_ledger_row(host, "coin", GameText.camp_ui("camp_management_presenter.refresh_ledger_popover"), GameText.camp_ui("camp_management_presenter.refresh_ledger_popover_2") % host._number(gold_hr)))
+		host.ledger_entries_box.add_child(_ledger_row(host, "wood", GameText.camp_ui("camp_management_presenter.refresh_ledger_popover_3"), GameText.camp_ui("camp_management_presenter.refresh_ledger_popover_2") % host._number(wood_hr)))
 		for row in host._full_snapshot.get("material_rows", []):
 			if int(row.get("income", 0)) > 0 and str(row.get("id", "")) != "wood":
-				host.ledger_entries_box.add_child(_ledger_row(host, UI.resource_symbol(str(row.id)), str(row.name), "+%d / %d 秒" % [int(row.income), int(row.period)]))
+				host.ledger_entries_box.add_child(_ledger_row(host, UI.resource_symbol(str(row.id)), str(row.name), GameText.camp_ui("camp_management_presenter.present_materials.g_rate_text") % [int(row.income), int(row.period)]))
 
 	var hub: Dictionary = host._full_snapshot.get("camp_hub", {})
 	host.ledger_caravan_link.visible = bool(hub.get("caravan_active", false))

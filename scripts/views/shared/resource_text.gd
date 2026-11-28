@@ -4,12 +4,14 @@ extends RichTextLabel
 const UI=preload("res://scripts/views/shared/ui_theme.gd")
 const Glossary=preload("res://scripts/contracts/glossary.gd")
 const CopyFormat=preload("res://scripts/contracts/copy_format.gd")
+const ResourceTooltip=preload("res://scripts/views/shared/resource_tooltip.gd")
 const NAMES=Glossary.RESOURCES
 @export var role: StringName=&"caption"
 @export var icon_extent:=18
 @export var show_resource_names:=false
 @export var icon_surface: StringName=&"light"
 var source_text: String=""
+var _description_mode := false
 var max_lines_visible:=0:
  set(value):
   max_lines_visible=value
@@ -39,8 +41,11 @@ func set_icon_surface(surface: StringName) -> void:
  var normalized: StringName = surface if surface != &"" else &"light"
  if icon_surface == normalized: return
  icon_surface = normalized
- if not source_text.is_empty(): set_value(source_text)
+ if not source_text.is_empty():
+  if _description_mode: set_description(source_text)
+  else: set_value(source_text)
 func set_value(value: String) -> void:
+ _description_mode = false
  source_text=value;tooltip_text=value
  if icon_surface == &"light":
   text=format_resources(value,icon_extent,show_resource_names)
@@ -70,9 +75,34 @@ func _render_surface_resources(value: String, formatted_cost := false) -> void:
   if tex!=null:
    update_image(String(pair[0]),RichTextLabel.UPDATE_TEXTURE,tex)
 func set_description(value: String) -> void:
- source_text=value;tooltip_text=value
- text=value.replace("[","[lb]")
- if is_inside_tree():_measure.call_deferred()
+ _description_mode = true
+ source_text = value
+ var description := Glossary.resolve_copy(value, true)
+ tooltip_text = Glossary.resolve_copy(description)
+ if description.contains("[[icon:"):
+  _render_inline_icons(description)
+ else:
+  text = description.replace("[", "[lb]")
+ if is_inside_tree(): _measure.call_deferred()
+
+func _render_inline_icons(value: String) -> void:
+ clear()
+ var pattern := RegEx.create_from_string(Glossary.COPY_ICON_PATTERN)
+ var index := 0
+ for token in pattern.search_all(value):
+  add_text(value.substr(index, token.get_start() - index))
+  var id := token.get_string(1)
+  if Glossary.is_known_resource(id):
+   add_image(UIResources.icon(id, icon_surface), icon_extent, icon_extent, Color.WHITE,
+     INLINE_ALIGNMENT_CENTER, Rect2(), null, false, Glossary.resource_name(id))
+  else:
+   add_text(token.get_string())
+  index = token.get_end()
+ add_text(value.substr(index))
+
+func _make_custom_tooltip(for_text: String) -> Control:
+ return ResourceTooltip.for_owner(self, for_text)
+
 func set_amounts(amounts: Dictionary,prefix: String="",positive: bool=false) -> void:
  var parts: PackedStringArray=[]
  for key in amounts:
@@ -80,6 +110,7 @@ func set_amounts(amounts: Dictionary,prefix: String="",positive: bool=false) -> 
   parts.append("%s %s%s"%[NAMES[key],"+" if positive else "",str(amounts[key])])
  set_value(prefix+"   ".join(parts))
 func set_costs(costs: Dictionary,stock: Dictionary,shortage_color := Color.TRANSPARENT) -> void:
+ _description_mode = false
  var hover_shortage := shortage_color.a > 0.0
  var parts: PackedStringArray=[]
  var formatted_parts: PackedStringArray=[]
@@ -89,28 +120,29 @@ func set_costs(costs: Dictionary,stock: Dictionary,shortage_color := Color.TRANS
   var need:=int(costs[key]);var have:=int(stock.get(key,0))
   if need<=0:continue
   var name_text: String=NAMES[key]
+  var icon_text := CopyFormat.resource_icon(str(key))
   var amount := _exact_amount(need)
   var part := "%s %s"%[name_text,amount]
   if hover_shortage:
    if need>have:
     var gap := _exact_amount(need-have)
-    var hint := "还差 %s %s"%[gap,name_text]
+    var hint := GameText.interface("resource_text.set_costs.hint")%[gap,icon_text]
     hints.append(hint)
     amount="[color=#%s]%s[/color]"%[shortage_color.to_html(false),amount]
    formatted_parts.append("%s %s"%[name_text,amount])
   else:
-   if need>have:part+="（缺%s）"%_exact_amount(need-have)
-   hints.append("%s：需要 %s，持有 %s"%[name_text,amount,_exact_amount(have)])
+   if need>have:part+=GameText.interface("resource_text.set_costs")%_exact_amount(need-have)
+   hints.append(GameText.interface("resource_text.set_costs_2")%[icon_text,amount,_exact_amount(have)])
   parts.append(part)
- var caption: String="   ".join(parts) if not parts.is_empty() else "无需消耗"
+ var caption: String="   ".join(parts) if not parts.is_empty() else GameText.interface("resource_text.set_costs.string")
  var tip := "\n".join(hints)
  if hover_shortage:
-  if source_text!=caption or tooltip_text!=tip:
+  if source_text!=caption or tooltip_text!=Glossary.resolve_copy(tip):
    source_text=caption
    _render_surface_resources("   ".join(formatted_parts) if not parts.is_empty() else caption,true)
  elif source_text!=caption:
   set_value(caption)
- tooltip_text=tip
+ ResourceTooltip.assign(self, tip)
 static func _exact_amount(value: int) -> String:
  return CopyFormat.amount_exact(value)
 func _measure() -> void:

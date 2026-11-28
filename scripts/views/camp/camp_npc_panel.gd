@@ -11,6 +11,7 @@ signal sound_requested(kind: String)
 const NeighborsStage = preload("res://scripts/views/camp/camp_neighbors_stage.gd")
 const NeighborDossier = preload("res://scripts/views/camp/camp_neighbor_dossier.gd")
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
 const Artifacts = preload("res://scripts/views/camp/camp_tea_artifacts.gd")
 const ArtifactBtn = preload("res://scripts/views/camp/camp_tea_artifact_btn.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
@@ -72,7 +73,7 @@ func _ready() -> void:
 	tea_party_btn.name = "TeaPartyButton"
 	tea_party_btn.custom_minimum_size = Vector2(96, 102)
 	tea_party_btn.grounded_plaque = true
-	tea_party_btn.configure_artifact("brazier_kettle", "围炉煮茶", "", Color("fae294"), "", "normal", null, [])
+	tea_party_btn.configure_artifact("brazier_kettle", GameText.npc_interactions("camp_npcs.action_plain_ui.tea_party.caption_2"), "", Color("fae294"), "", "normal", null, [])
 	tea_party_btn.hover_detail_changed.connect(func(_b: Button, active: bool):
 		_brazier_hovered = active
 		if is_instance_valid(_brazier_slip):
@@ -289,18 +290,14 @@ func _sync_ground_ext() -> void:
 func _draw_brazier_slip() -> void:
 	if not _brazier_hovered or tea_party_btn == null or not tea_party_btn.visible:
 		return
-	if tea_party_btn.detail_text.is_empty() and tea_party_btn.cost_items.is_empty():
+	if not tea_party_btn.has_hover_copy():
 		return
 	var font := Typography.CAPTION
 	if font == null:
 		return
-	var cx := tea_party_btn.position.x + tea_party_btn.size.x * 0.5
 	Artifacts.draw_action_slip(
 		_brazier_slip,
-		cx,
-		tea_party_btn.position.y - 28.0,
-		12.0,
-		size.x - 12.0,
+		HoverPlacement.rect_in(_brazier_slip, tea_party_btn),
 		tea_party_btn.detail_text,
 		tea_party_btn.cost_items,
 		font,

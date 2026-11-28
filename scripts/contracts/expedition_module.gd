@@ -12,7 +12,7 @@ func is_available() -> bool:
 	return false
 
 func preparation() -> Dictionary:
-	return {"stage": "尚未选择关卡", "team": "尚未选择队伍", "valid": false, "reason": "远征功能暂未开放。"}
+	return {"stage": GameText.battle_ui("expedition_module.preparation.stage"), "team": GameText.battle_ui("expedition_module.preparation.team"), "valid": false, "reason": GameText.battle_ui("expedition_module.preparation.reason")}
 
 func request_stage_selection() -> void:
 	pass

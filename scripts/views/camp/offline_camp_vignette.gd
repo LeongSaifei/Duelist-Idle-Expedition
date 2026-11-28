@@ -126,7 +126,7 @@ func _build_cartouche() -> void:
 	_cartouche_stamp = Label.new()
 	_cartouche_stamp.name = "HankoStamp"
 	_cartouche_stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_cartouche_stamp.text = "归"
+	_cartouche_stamp.text = GameText.camp_ui("offline_camp_vignette.build_cartouche.cartouche_stamp_text")
 	_cartouche_stamp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_cartouche_stamp.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_cartouche_stamp.custom_minimum_size = Vector2(18, 18)
@@ -158,18 +158,18 @@ func _build_cartouche() -> void:
 func _refresh_cartouche_text() -> void:
 	if not is_instance_valid(_cartouche_text):
 		return
-	var season_ch: String = ["春", "夏", "秋", "冬"][clampi(season, 0, 3)]
+	var season_ch: String = [GameText.camp_ui("offline_camp_vignette.refresh_cartouche_text.string"), GameText.camp_ui("offline_camp_vignette.refresh_cartouche_text.string_2"), GameText.camp_ui("offline_camp_vignette.refresh_cartouche_text.string_3"), GameText.camp_ui("offline_camp_vignette.refresh_cartouche_text.string_4")][clampi(season, 0, 3)]
 	var dark := clampf(daylight.x, 0.0, 1.0)
 	var dusk := clampf(daylight.y, 0.0, 1.0)
-	var phase_ch := "夜" if dark >= 0.45 else ("暮" if dusk >= 0.30 else ("雪" if snow_depth > 0.35 or season == 3 else "昼"))
+	var phase_ch := GameText.camp_ui("offline_camp_vignette.refresh_cartouche_text.phase_ch") if dark >= 0.45 else (GameText.camp_ui("offline_camp_vignette.refresh_cartouche_text") if dusk >= 0.30 else (GameText.camp_ui("offline_camp_vignette.refresh_cartouche_text_2") if snow_depth > 0.35 or season == 3 else GameText.camp_ui("offline_camp_vignette.refresh_cartouche_text_3")))
 	if season == 3 and snow_depth > 0.25 and dark < 0.45:
-		phase_ch = "雪"
+		phase_ch = GameText.camp_ui("offline_camp_vignette.refresh_cartouche_text_2")
 	elif season == 0 and dark < 0.25 and dusk < 0.30:
-		phase_ch = "晓"
-	var suffix := " · 丰收" if is_bountiful else ""
-	_cartouche_text.text = "%s%s归营 · 第 %d 日%s" % [season_ch, phase_ch, maxi(1, journey_day), suffix]
+		phase_ch = GameText.camp_ui("offline_camp_vignette.refresh_cartouche_text.phase_ch_2")
+	var suffix := GameText.camp_ui("offline_camp_vignette.refresh_cartouche_text.suffix") if is_bountiful else ""
+	_cartouche_text.text = GameText.camp_ui("offline_camp_vignette.refresh_cartouche_text.cartouche_text_text") % [season_ch, phase_ch, maxi(1, journey_day), suffix]
 	if is_instance_valid(_cartouche_stamp):
-		_cartouche_stamp.text = "丰" if is_bountiful else "归"
+		_cartouche_stamp.text = GameText.camp_ui("offline_camp_vignette.refresh_cartouche_text.cartouche_stamp_text") if is_bountiful else GameText.camp_ui("offline_camp_vignette.build_cartouche.cartouche_stamp_text")
 
 
 func set_camp_context(new_daylight: Vector3, new_season: int, new_level: int, new_snow := 0.0, new_weather := 0) -> void:

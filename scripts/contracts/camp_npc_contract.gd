@@ -60,7 +60,7 @@ const VALID_VENUES := [
 
 ## 3 linear veranda wings navigated via physical sliding Shoji doors (left/right recessed bronze pulls).
 const VERANDA_WING_COUNT := 3
-const VERANDA_WING_NAMES := ["前廊茶席", "花庭别苑", "坊肆檐廊"]
+static var VERANDA_WING_NAMES: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/npc_interactions.json").data["camp_npc_contract.veranda_wing_names"])
 
 ## 14 non-rectangular physical Japanese craft artifacts rendered by CampTeaArtifacts.
 const VALID_ARTIFACTS := [

@@ -79,7 +79,7 @@ class NorenValance extends Control:
 			queue_redraw()
 	var _t := 0.0
 	var _redraw_clock := MotionGuard.RedrawClock.new()
-	const GLYPHS := ["万", "屋", "日", "替", "恵"]
+	static var GLYPHS: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/shop_bag_ui.json").data["shop_craft_chrome.glyphs"])
 
 	func _init() -> void:
 		custom_minimum_size = Vector2(0, 46)
@@ -265,10 +265,10 @@ class DailyPedestalTile extends MotionGuard.HoverButton:
 			var nsz := fh.get_string_size(n_disp, HORIZONTAL_ALIGNMENT_CENTER, -1, 12)
 			draw_string(fh, Vector2(slip_r.get_center().x - nsz.x * 0.5, slip_r.position.y + 24.0), n_disp, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.MUTED if sold_out else UI.INK)
 		if fc != null:
-			var p_txt := "已售罄" if sold_out else ("%d 金" % price)
+			var p_txt := GameText.shop_bag_ui("shop_page.fill_caravan_stall.btn_txt") if sold_out else (GameText.shop_bag_ui("shop_craft_chrome.draw.p_txt") % price)
 			var psz := fc.get_string_size(p_txt, HORIZONTAL_ALIGNMENT_CENTER, -1, 12)
 			draw_string(fc, Vector2(slip_r.get_center().x - psz.x * 0.5, slip_r.position.y + 42.0), p_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.MUTED if sold_out else UI.SEAL)
-			var s_txt := ("原%d · 余%d/%d" % [orig_price, remaining, stock]) if not sold_out else "明日新货再临"
+			var s_txt := (GameText.shop_bag_ui("shop_craft_chrome.draw.s_txt") % [orig_price, remaining, stock]) if not sold_out else GameText.shop_bag_ui("shop_craft_chrome.draw.s_txt_2")
 			var ssz := fc.get_string_size(s_txt, HORIZONTAL_ALIGNMENT_CENTER, -1, 10)
 			draw_string(fc, Vector2(slip_r.get_center().x - ssz.x * 0.5, slip_r.position.y + 57.0), s_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UI.MUTED)
 
@@ -278,7 +278,7 @@ class DailyPedestalTile extends MotionGuard.HoverButton:
 			draw_rect(sr, Color(0.75, 0.22, 0.17, 0.16))
 			draw_rect(sr, Color(0.75, 0.22, 0.17, 0.85), false, 2.2)
 			if fh != null:
-				var st := "完売"
+				var st := GameText.shop_bag_ui("shop_craft_chrome.draw.st")
 				var st_sz := fh.get_string_size(st, HORIZONTAL_ALIGNMENT_CENTER, -1, 16)
 				draw_string(fh, Vector2(sr.get_center().x - st_sz.x * 0.5, sr.get_center().y + 6.0), st, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.76, 0.20, 0.15, 0.92))
 
@@ -346,11 +346,11 @@ class ShelfGoodsTile extends MotionGuard.HoverButton:
 			var nsz := fh.get_string_size(nm, HORIZONTAL_ALIGNMENT_CENTER, -1, 11)
 			draw_string(fh, Vector2(tag_r.get_center().x - nsz.x * 0.5, tag_r.position.y + 20.0), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.MUTED if not unlocked else UI.INK)
 		if fc != null:
-			var p_txt := ("营火 Lv.%d" % camp_req) if not unlocked else ("%d金" % price)
+			var p_txt := (GameText.shop_bag_ui("shop_craft_chrome.draw.p_txt_2") % camp_req) if not unlocked else (GameText.shop_bag_ui("shop_craft_chrome.draw.p_txt_3") % price)
 			var psz := fc.get_string_size(p_txt, HORIZONTAL_ALIGNMENT_CENTER, -1, 11)
 			draw_string(fc, Vector2(tag_r.get_center().x - psz.x * 0.5, tag_r.position.y + 34.0), p_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.MUTED if not unlocked else UI.SEAL)
 			if unlocked:
-				var o_txt := "持 %d" % owned
+				var o_txt := GameText.shop_bag_ui("shop_craft_chrome.draw.o_txt") % owned
 				var osz := fc.get_string_size(o_txt, HORIZONTAL_ALIGNMENT_CENTER, -1, 9)
 				draw_string(fc, Vector2(tag_r.get_center().x - osz.x * 0.5, tag_r.position.y + 46.0), o_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, UI.MUTED)
 
@@ -517,7 +517,7 @@ class BrassBalanceScale extends Control:
 		# Engraved brass valuation caption below base
 		var fc: Font = Typography.CAPTION
 		if fc != null:
-			var vtxt := ("估价 +%s 金" % ResourceText.compact_amount(payout)) if payout > 0 else "择物上秤估价"
+			var vtxt := (GameText.shop_bag_ui("shop_craft_chrome.draw.vtxt") % ResourceText.compact_amount(payout)) if payout > 0 else GameText.shop_bag_ui("shop_craft_chrome.draw.vtxt_2")
 			var vsz := fc.get_string_size(vtxt, HORIZONTAL_ALIGNMENT_CENTER, -1, 11)
 			draw_string(fc, Vector2(cx - vsz.x * 0.5, h - 3.0), vtxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("f4dca0"))
 
@@ -585,7 +585,7 @@ class LuckyBellButton extends Button:
 		var fc: Font = Typography.CAPTION
 		var ink := Color("f5e7cc") if not disabled else Color("9e8e79")
 		if fh != null:
-			draw_string(fh, Vector2(34.0, 17.0), "招来新货", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, ink)
+			draw_string(fh, Vector2(34.0, 17.0), GameText.shop_bag_ui("shop_craft_chrome.draw"), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, ink)
 		if fc != null and not cost_text.is_empty():
 			draw_string(fc, Vector2(34.0, 31.0), cost_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("e6c57c") if not disabled else Color("857664"))
 
@@ -597,7 +597,7 @@ class HankoStampFx extends Control:
 			motion_enabled = value
 			_sync_playback()
 			queue_redraw()
-	var _glyph := "成"
+	var _glyph := GameText.shop_bag_ui("shop_page.fill_daily_stall_2")
 	var _t := 0.0
 
 	func _init() -> void:
@@ -731,8 +731,8 @@ class PaulowniaCubbyCell extends MotionGuard.HoverButton:
 			draw_circle(dc - Vector2(0.8, 0.8), 1.2, Color("fae0b0"))
 		if not owner_str.is_empty():
 			var sc := Vector2(w - 15.0, 15.0)
-			var seal_glyph := "陈" if owner_str == "陈" else "佩"
-			var seal_bg := Color("a87728", 0.94) if owner_str == "陈" else Color(0.74, 0.21, 0.16, 0.92)
+			var seal_glyph := GameText.shop_bag_ui("bag_page.build_item_controls_28") if owner_str == GameText.interface("bag_shop.snapshot_bag.owner") else GameText.shop_bag_ui("bag_page.build_keepsake_controls_3")
+			var seal_bg := Color("a87728", 0.94) if owner_str == GameText.interface("bag_shop.snapshot_bag.owner") else Color(0.74, 0.21, 0.16, 0.92)
 			draw_circle(sc, 9.0, seal_bg)
 			if fc != null:
 				var esz := fc.get_string_size(seal_glyph, HORIZONTAL_ALIGNMENT_CENTER, -1, 10)
@@ -756,7 +756,7 @@ class PaulowniaCubbyCell extends MotionGuard.HoverButton:
 class ArtifactShowcaseStage extends Control:
 	var icon_tex: Texture2D
 	var rarity := "common"
-	var rarity_label := "凡品"
+	var rarity_label := GameText.shop_bag_ui("bag_page.rebuild_detail")
 	var stock_label := ""
 	var effect_headline := ""
 	var motion_enabled := true:

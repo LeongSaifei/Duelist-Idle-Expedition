@@ -47,7 +47,7 @@ func _build_ui() -> void:
 	layout.add_theme_constant_override("separation", 16)
 	margin.add_child(layout)
 	var title := Label.new()
-	title.text = "Sprite Animation Preview — 角色动画预览"
+	title.text = GameText.interface("sprite_animation_preview.build_ui.title_text")
 	title.add_theme_font_size_override("font_size", 24)
 	layout.add_child(title)
 	character_picker = OptionButton.new()
@@ -61,19 +61,19 @@ func _build_ui() -> void:
 	action_picker.item_selected.connect(_select_action)
 	toolbar.add_child(action_picker)
 	play_button = Button.new()
-	play_button.text = "暂停"
+	play_button.text = GameText.interface("sprite_animation_preview.build_ui.play_button_text")
 	play_button.pressed.connect(_toggle_playback)
 	toolbar.add_child(play_button)
 	var replay := Button.new()
-	replay.text = "重播"
+	replay.text = GameText.interface("sprite_animation_preview.build_ui.replay_text")
 	replay.pressed.connect(_restart)
 	toolbar.add_child(replay)
 	var mirror := CheckButton.new()
-	mirror.text = "水平翻转"
+	mirror.text = GameText.interface("sprite_animation_preview.build_ui.mirror_text")
 	mirror.toggled.connect(func(enabled: bool): sprite.flip_h = enabled)
 	toolbar.add_child(mirror)
 	var scale_label := Label.new()
-	scale_label.text = "缩放"
+	scale_label.text = GameText.interface("sprite_animation_preview.build_ui.scale_label_text")
 	toolbar.add_child(scale_label)
 	var zoom := HSlider.new()
 	zoom.min_value = 1
@@ -84,7 +84,7 @@ func _build_ui() -> void:
 	zoom.value_changed.connect(func(value: float): sprite.scale = Vector2.ONE * value)
 	toolbar.add_child(zoom)
 	var speed_label := Label.new()
-	speed_label.text = "播放速度"
+	speed_label.text = GameText.interface("sprite_animation_preview.build_ui.speed_label_text")
 	toolbar.add_child(speed_label)
 	var speed := HSlider.new()
 	speed.min_value = 0.25
@@ -109,7 +109,7 @@ func _build_ui() -> void:
 	details = Label.new()
 	layout.add_child(details)
 	var hint := Label.new()
-	hint.text = "待机和移动循环；攻击、受击、死亡播放一次。单帧动作保持静态。可将角色场景拖入自己的场景使用。"
+	hint.text = GameText.interface("sprite_animation_preview.build_ui.hint_text")
 	layout.add_child(hint)
 
 
@@ -133,15 +133,15 @@ func _select_action(index: int) -> void:
 	sprite.play(action["name"])
 	if not _playing:
 		sprite.pause()
-	details.text = "%s  |  %s  |  %d 帧  |  %d × %d px  |  %.1f FPS  |  %s" % [
+	details.text = GameText.interface("sprite_animation_preview.select_action.details_text") % [
 		role["name"], action["name"], action["frame_count"],
 		action["frame_size"][0], action["frame_size"][1], action["fps"],
-		"循环" if action["loop"] else "单次播放"]
+		GameText.interface("sprite_animation_preview.select_action") if action["loop"] else GameText.interface("sprite_animation_preview.select_action_2")]
 
 
 func _toggle_playback() -> void:
 	_playing = not _playing
-	play_button.text = "暂停" if _playing else "播放"
+	play_button.text = GameText.interface("sprite_animation_preview.build_ui.play_button_text") if _playing else GameText.interface("sprite_animation_preview.toggle_playback.play_button_text")
 	if _playing:
 		sprite.play()
 	else:

@@ -17,7 +17,7 @@ const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
 const CalendarModel = preload("res://scripts/models/camp_calendar_model.gd")
 
-const SEASON_NAMES := ["春", "夏", "秋", "冬"]
+static var SEASON_NAMES: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/interface.json").data["bag_shop.season_names"])
 
 const PROPRIETOR_NPC_ID := "innkeeper_osuzu"
 static var _rules: Dictionary = Catalog.table("bag_shop", "rules", Catalog.EMPTY_DICTIONARY)
@@ -47,12 +47,7 @@ static var CURIO_SETS: Array:
 	get:
 		return Catalog.table("bag_shop", "curio_sets", Catalog.EMPTY_ARRAY)
 
-const RARITY_LABELS := {
-	"common": "凡品",
-	"uncommon": "雅物",
-	"rare": "名品",
-	"epic": "秘珍",
-}
+static var RARITY_LABELS: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/interface.json").data["bag_shop.rarity_labels"])
 
 const RARITY_COLORS := {
 	"common": "7d6b56",
@@ -62,15 +57,7 @@ const RARITY_COLORS := {
 }
 
 const CATEGORY_ORDER := ["all", "materials", "supplies", "gifts", "curios", "keepsakes", "gear"]
-const CATEGORY_LABELS := {
-	"all": "全部",
-	"materials": "资材",
-	"supplies": "补给",
-	"gifts": "礼盒",
-	"curios": "珍玩",
-	"keepsakes": "信物",
-	"gear": "兵装",
-}
+static var CATEGORY_LABELS: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/interface.json").data["bag_shop.category_labels"])
 
 ## 材料回收单价基数（经 Data.price() 缩放，严禁出售秘银）
 static var MATERIAL_SELL_BASE: Dictionary:
@@ -218,7 +205,7 @@ static func current_season_for_state(state: Dictionary) -> int:
 static func season_tag_for(entry: Dictionary) -> String:
 	var s := int(entry.get("season", -1))
 	if s >= 0 and s < SEASON_NAMES.size():
-		return "%s令限定" % SEASON_NAMES[s]
+		return GameText.interface("bag_shop.season_tag_for") % SEASON_NAMES[s]
 	return ""
 
 
@@ -307,7 +294,7 @@ static func mark_item_seen(state: Dictionary, item_id := "") -> bool:
 
 static func can_sell_item_qty(state: Dictionary, item_id: String, qty := 1) -> Dictionary:
 	if not is_known_item(item_id):
-		return {"ok": false, "reason": "找不到这件器物", "max_qty": 0}
+		return {"ok": false, "reason": GameText.interface("bag_shop.can_sell_item_qty.reason"), "max_qty": 0}
 	var have := item_qty(state, item_id)
 	if have <= 0:
 		return {"ok": false, "reason": CopyCatalog.FEEDBACK["sell_missing"], "max_qty": 0}
@@ -316,7 +303,7 @@ static func can_sell_item_qty(state: Dictionary, item_id: String, qty := 1) -> D
 	var reserve := 1 if is_curio_displayed(state, item_id) else 0
 	var max_q := maxi(0, have - reserve)
 	if max_q < maxi(1, qty):
-		return {"ok": false, "reason": "该珍玩正陈设于床之间，取下后方可售出最后 1 件", "max_qty": max_q}
+		return {"ok": false, "reason": GameText.interface("bag_shop.can_sell_item_qty.reason_2"), "max_qty": max_q}
 	return {"ok": true, "reason": "", "max_qty": max_q}
 
 
@@ -363,19 +350,18 @@ static func curio_display_bonuses(state: Dictionary) -> Dictionary:
 				bonuses[String(bk)] = float(bonuses.get(String(bk), 0.0)) + float(s_bon[bk])
 
 	var labels := {
-		"camp_prod": "营地产出 +%d%%",
-		"mat_prod": "专属产材 +%d%%",
-		"bond_gain": "邻里情谊 +%d%%",
-		"shop_buy_disc": "万屋购 −%d%%",
-		"shop_sell_bonus": "万屋售 +%d%%",
-		"curio_drop": "珍玩掉率 +%d%%",
-		"sandglass_bonus": "沙漏增效 +%d%%",
+		"camp_prod": GameText.interface("bag_shop.curio_display_bonuses.camp_prod"),
+		"mat_prod": GameText.interface("bag_shop.curio_display_bonuses.mat_prod"),
+		"shop_buy_disc": GameText.interface("bag_shop.curio_display_bonuses.shop_buy_disc"),
+		"shop_sell_bonus": GameText.interface("bag_shop.curio_display_bonuses.shop_sell_bonus"),
+		"curio_drop": GameText.interface("bag_shop.curio_display_bonuses.curio_drop"),
+		"sandglass_bonus": GameText.interface("bag_shop.curio_display_bonuses.sandglass_bonus"),
 	}
 	var summary: Array[String] = []
 	for lk in ["camp_prod", "mat_prod", "bond_gain", "shop_buy_disc", "shop_sell_bonus", "curio_drop", "sandglass_bonus"]:
 		var pct := int(round(float(bonuses.get(lk, 0.0)) * 100.0))
 		if pct > 0:
-			summary.append(String(labels[lk]) % pct)
+			summary.append(GameText.interface("bag_shop.curio_display_bonuses") if lk == "bond_gain" else String(labels[lk]) % pct)
 	return {
 		"bonuses": bonuses,
 		"active_sets": active_sets,
@@ -677,13 +663,13 @@ static func snapshot_bag(model, forge_snap: Dictionary = {}) -> Dictionary:
 		"kind": "material",
 		"id": "metal",
 		"icon_id": "metal",
-		"name": "秘银",
+		"name": GameText.interface("bag_shop.snapshot_bag.name"),
 		"category": "materials",
 		"rarity": "epic",
 		"qty": metals,
 		"sellable": false,
 		"sell_unit": 0,
-		"short": "稀缺突破与觉醒圣材（上限 %d）" % Data.METAL_CAP,
+		"short": GameText.interface("bag_shop.snapshot_bag.short") % Data.METAL_CAP,
 		"desc": CopyCatalog.material_desc("metal", CopyFormat.duration_words(Data.METAL_PERIOD)),
 		"usable": false,
 	})
@@ -715,7 +701,7 @@ static func snapshot_bag(model, forge_snap: Dictionary = {}) -> Dictionary:
 		var disp_in_season := in_season_disp.has(iid)
 		var disp_fx_text := String(fx.get("label", ""))
 		if disp_in_season and not disp_fx_text.is_empty():
-			disp_fx_text += "（当令×2）"
+			disp_fx_text += GameText.interface("bag_shop.snapshot_bag")
 		if is_unseen:
 			unseen_by_cat["all"] = int(unseen_by_cat["all"]) + 1
 			var ucat := String(entry.category)
@@ -732,7 +718,7 @@ static func snapshot_bag(model, forge_snap: Dictionary = {}) -> Dictionary:
 			"season_tag": season_tag_for(entry),
 			"in_season": item_season >= 0 and item_season == cur_season_bag,
 			"qty": qty,
-			"owner": "陈" if is_disp else "",
+			"owner": GameText.interface("bag_shop.snapshot_bag.owner") if is_disp else "",
 			"can_display": is_curio_id(iid),
 			"displayed": is_disp,
 			"display_effect_text": disp_fx_text,
@@ -774,7 +760,7 @@ static func snapshot_bag(model, forge_snap: Dictionary = {}) -> Dictionary:
 			"category": "keepsakes",
 			"rarity": "epic",
 			"qty": 1,
-			"owner": "佩" if is_eq else "",
+			"owner": GameText.interface("bag_shop.snapshot_bag.owner_2") if is_eq else "",
 			"equipped": is_eq,
 			"sellable": false,
 			"sell_unit": 0,
@@ -788,7 +774,7 @@ static func snapshot_bag(model, forge_snap: Dictionary = {}) -> Dictionary:
 			"desc": String(ks.quote),
 			"usable": true,
 			"use_kind": "equip_keepsake",
-			"use_label": "卸下信物" if is_eq else "随身佩带",
+			"use_label": GameText.interface("bag_shop.snapshot_bag.use_label") if is_eq else GameText.interface("bag_shop.snapshot_bag_2"),
 		})
 
 	# 3. Forged Inscriptions (from ForgeWorkshop rack)
@@ -815,10 +801,10 @@ static func snapshot_bag(model, forge_snap: Dictionary = {}) -> Dictionary:
 			"sellable": owner_id.is_empty(),
 			"sell_unit": inscription_sell_price(st, tier),
 			"short": String(ins.get("effect_text", "")),
-			"desc": "%s。%s" % [String(ins.get("desc", "")), ("当前佩于 %s 兵刃之上。" % owner_name) if not owner_name.is_empty() else "当前置于刃架，可一键佩于任意成员或于万屋寄售。"],
+			"desc": "%s。%s" % [String(ins.get("desc", "")), (GameText.interface("bag_shop.snapshot_bag_3") % owner_name) if not owner_name.is_empty() else GameText.interface("bag_shop.snapshot_bag_4")],
 			"usable": true,
 			"use_kind": "equip_inscription",
-			"use_label": "佩戴 / 拆装",
+			"use_label": GameText.interface("bag_shop.snapshot_bag.use_label_2"),
 		})
 
 	# 4. Battle Oils (from ForgeWorkshop oils)
@@ -838,11 +824,11 @@ static func snapshot_bag(model, forge_snap: Dictionary = {}) -> Dictionary:
 			"qty": stock,
 			"sellable": false,
 			"sell_unit": 0,
-			"short": "%s（%d 胜场）" % [String(oil.effect_text), int(oil.charges)],
+			"short": GameText.interface("bag_shop.snapshot_bag.short_2") % [String(oil.effect_text), int(oil.charges)],
 			"desc": CopyCatalog.FEEDBACK["oil_bag_desc_fmt"] % [String(oil.desc), Glossary.team_name(0), Glossary.team_name(1)],
 			"usable": true,
 			"use_kind": "apply_oil",
-			"use_label": "涂抹出征队",
+			"use_label": GameText.interface("bag_shop.snapshot_bag.use_label_3"),
 			"apply_actions": oil.get("apply_actions", []),
 		})
 
@@ -868,7 +854,7 @@ static func snapshot_bag(model, forge_snap: Dictionary = {}) -> Dictionary:
 		var is_s := in_season_disp.has(cid)
 		var fx_txt := String(fx.get("label", ""))
 		if is_s and not fx_txt.is_empty():
-			fx_txt += "（当令×2）"
+			fx_txt += GameText.interface("bag_shop.snapshot_bag")
 		disp_curio_entries.append({
 			"id": cid,
 			"name": String(cdef.get("name", cid)),
@@ -947,17 +933,17 @@ static func snapshot_shop(model, forge_snap: Dictionary = {}) -> Dictionary:
 			label = "%s ×%d" % [Data.material_name(tid), qty]
 			icon_id = tid
 			rarity = "common" if tid == "wood" else "uncommon"
-			short_txt = "今日特惠资材包"
-			desc_txt = "折价补货 %d 份%s，立买立入库。" % [qty, Data.material_name(tid)]
+			short_txt = GameText.interface("bag_shop.snapshot_shop.short_txt")
+			desc_txt = GameText.interface("bag_shop.snapshot_shop.desc_txt") % [qty, Data.material_name(tid)]
 		elif kind == "oil":
 			var odef := ForgeWorkshop.oil_def(tid)
 			label = String(odef.get("name", tid))
 			icon_id = "oil_" + tid
 			rarity = "rare" if int(odef.get("camp", 1)) >= 2 else "uncommon"
-			short_txt = String(odef.get("effect_text", "战备药油"))
+			short_txt = String(odef.get("effect_text", GameText.interface("bag_shop.snapshot_shop.short_txt_2")))
 			desc_txt = String(odef.get("desc", ""))
 			if int((forge_block.oils as Dictionary).get(tid, 0)) >= ForgeWorkshop.OIL_STOCK_CAP:
-				extra_block = "该药油库存已满（%d/%d）" % [ForgeWorkshop.OIL_STOCK_CAP, ForgeWorkshop.OIL_STOCK_CAP]
+				extra_block = GameText.interface("bag_shop.snapshot_shop.extra_block") % [ForgeWorkshop.OIL_STOCK_CAP, ForgeWorkshop.OIL_STOCK_CAP]
 		else:
 			var idef := item_def(tid)
 			label = String(idef.get("name", tid))
@@ -967,14 +953,14 @@ static func snapshot_shop(model, forge_snap: Dictionary = {}) -> Dictionary:
 			desc_txt = String(idef.get("desc", ""))
 			season_tag = season_tag_for(idef)
 			if item_qty(st, tid) >= MAX_STACK:
-				extra_block = "行囊该物已满"
+				extra_block = GameText.interface("bag_shop.snapshot_shop.extra_block_2")
 		var reason := ""
 		if rem <= 0:
-			reason = "今日已售罄"
+			reason = GameText.interface("bag_shop.snapshot_shop.reason")
 		elif not extra_block.is_empty():
 			reason = extra_block
 		elif gold < price:
-			reason = "还差 %d 金币" % (price - gold)
+			reason = GameText.interface("bag_shop.snapshot_shop.reason_2") % (price - gold)
 		daily_out.append({
 			"slot": i,
 			"kind": kind,
@@ -1009,11 +995,11 @@ static func snapshot_shop(model, forge_snap: Dictionary = {}) -> Dictionary:
 			desc_txt = CopyCatalog.FEEDBACK["timber_bundle_desc_fmt"] % wood_bundle_amount(camp)
 		var reason := ""
 		if not unlocked:
-			reason = "营火 Lv.%d 进货" % req_camp
+			reason = GameText.interface("bag_shop.snapshot_shop.reason_3") % req_camp
 		elif owned >= MAX_STACK:
-			reason = "行囊该物已满"
+			reason = GameText.interface("bag_shop.snapshot_shop.extra_block_2")
 		elif gold < price:
-			reason = "还差 %d 金币" % (price - gold)
+			reason = GameText.interface("bag_shop.snapshot_shop.reason_2") % (price - gold)
 		staples_out.append({
 			"id": iid,
 			"icon_id": iid,
@@ -1049,7 +1035,7 @@ static func snapshot_shop(model, forge_snap: Dictionary = {}) -> Dictionary:
 				dup_curio_gold += (qty - 1) * unit_p
 			if max_sell <= 0:
 				continue
-			var short_sell := ("床之间陈设中 · 留 1 件，余 %d 件可售" % max_sell) if is_curio_displayed(st, iid) else String(entry.short)
+			var short_sell := (GameText.interface("bag_shop.snapshot_shop.short_sell") % max_sell) if is_curio_displayed(st, iid) else String(entry.short)
 			sell_out.append({
 				"key": "item:" + iid,
 				"kind": "item",
@@ -1076,7 +1062,7 @@ static func snapshot_shop(model, forge_snap: Dictionary = {}) -> Dictionary:
 			"rarity": "common" if mid == "wood" else "uncommon",
 			"qty": amt,
 			"unit_price": material_sell_price(st, mid),
-			"short": "富余资材按时价回收",
+			"short": GameText.interface("bag_shop.snapshot_shop.short"),
 		})
 	if forge_snap.is_empty():
 		forge_snap = ForgeWorkshop.snapshot(model)
@@ -1103,9 +1089,9 @@ static func snapshot_shop(model, forge_snap: Dictionary = {}) -> Dictionary:
 	var r_used := int(sh.get("restock_count", 0))
 	var r_reason := ""
 	if r_used >= MAX_DAILY_RESTOCKS:
-		r_reason = "今日已招货 %d 次，明日再上新" % MAX_DAILY_RESTOCKS
+		r_reason = GameText.interface("bag_shop.snapshot_shop.r_reason") % MAX_DAILY_RESTOCKS
 	elif gold < rc:
-		r_reason = "还差 %d 金币" % (rc - gold)
+		r_reason = GameText.interface("bag_shop.snapshot_shop.reason_2") % (rc - gold)
 
 	return {
 		"day": day_n,

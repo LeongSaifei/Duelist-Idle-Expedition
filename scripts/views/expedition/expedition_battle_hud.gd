@@ -10,7 +10,7 @@ const WASHI_TEX = Specs.WASHI_TEX
 const BAMBOO_TEX = Specs.BAMBOO_TEX
 const HUD_INK = Specs.HUD_INK
 const TRACK_INK = Specs.TRACK_INK
-const WAVE_CN = Specs.WAVE_CN
+static var WAVE_CN := Specs.WAVE_CN
 const BATTLE_CONTROL_SIZE := Vector2(60, 42)
 const BATTLE_CONTROL_ICON_SIZE := 20
 const MapChrome = preload("res://scripts/views/expedition/expedition_map_chrome.gd")
@@ -72,7 +72,7 @@ static func _build_hud(host: Control) -> void:
 	standard.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	caption_row.add_child(standard)
 
-	host.stage_label = host._paper_label("远征", 14, UI.INK)
+	host.stage_label = host._paper_label(GameText.battle_ui("expedition_provider.stage_name"), 14, UI.INK)
 	host.stage_label.add_theme_font_override("font", UI.Typography.HEADING)
 	host.stage_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	caption_row.add_child(host.stage_label)
@@ -82,7 +82,7 @@ static func _build_hud(host: Control) -> void:
 	host.team_label.visible = false
 	caption_row.add_child(host.team_label)
 
-	host.wave_label = host._paper_label("第 1/3 波", 11, UI.MUTED)
+	host.wave_label = host._paper_label(GameText.battle_ui("expedition_battle_hud.build_hud.host_wave_label"), 11, UI.MUTED)
 	host.wave_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	caption_row.add_child(host.wave_label)
 
@@ -161,20 +161,20 @@ static func _build_hud(host: Control) -> void:
 		host.command_team_buttons.append(team_button)
 		btn_row.add_child(team_button)
 
-	host.reset_cam_button = _battle_control("复位", "reset", "重置视角（F）")
+	host.reset_cam_button = _battle_control(GameText.battle_ui("expedition_battle_hud.build_hud.host_reset_cam_button_text"), "reset", GameText.tooltips("expedition_battle_hud.build_hud.host_reset_cam_button"))
 	host.reset_cam_button.disabled = true
 	host.reset_cam_button.pressed.connect(func(): host.battle_view.reset_camera())
 	btn_row.add_child(host.reset_cam_button)
 
-	host.speed_button = _battle_control("1×", "fast_forward", "倍速 1× / 2×（X）")
+	host.speed_button = _battle_control("1×", "fast_forward", GameText.tooltips("expedition_battle_hud.build_hud.host_speed_button"))
 	host.speed_button.pressed.connect(func(): host.speed_requested.emit(1.0 if host._current_speed >= 1.5 else 2.0))
 	btn_row.add_child(host.speed_button)
 
-	host.pause_button = _battle_control("暂停", "pause", "暂停 / 继续（Space）")
+	host.pause_button = _battle_control(GameText.battle_ui("expedition_battle_hud.build_hud.host_pause_button_text"), "pause", GameText.tooltips("expedition_battle_hud.build_hud.host_pause_button"))
 	host.pause_button.pressed.connect(func(): host.pause_toggled.emit())
 	btn_row.add_child(host.pause_button)
 
-	host.abort_button = _battle_control("撤退", "retreat", "中止本次远征（轻点两次确认防误触）")
+	host.abort_button = _battle_control(GameText.battle_ui("expedition_provider.request_stage_4"), "retreat", GameText.tooltips("expedition_battle_hud.build_hud.host_abort_button"))
 	host.abort_button.pressed.connect(host._on_abort_pressed)
 	btn_row.add_child(host.abort_button)
 
@@ -241,7 +241,7 @@ static func _build_hud(host: Control) -> void:
 	host.wave_pause_banner.offset_bottom = host.wave_pause_banner.offset_top + 26
 	host.wave_pause_banner.visible = false
 	host.add_child(host.wave_pause_banner)
-	host.wave_pause_label = host._paper_label("整备迎敌", 11, Color("3c6b4a"))
+	host.wave_pause_label = host._paper_label(GameText.battle_ui("expedition_battle_hud.build_hud.host_wave_pause_label"), 11, Color("3c6b4a"))
 	host.wave_pause_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	host.wave_pause_banner.add_child(host.wave_pause_label)
 
@@ -262,8 +262,8 @@ static func _build_hud(host: Control) -> void:
 	pause_row.add_theme_constant_override("separation", 8)
 	host.pause_banner.add_child(pause_row)
 	host.pause_resume_button = Button.new()
-	host.pause_resume_button.text = "继续"
-	host.pause_resume_button.tooltip_text = "继续战斗（Space）"
+	host.pause_resume_button.text = GameText.battle_ui("expedition_battle_hud.build_hud.host_pause_resume_button_text")
+	host.pause_resume_button.tooltip_text = GameText.tooltips("expedition_battle_hud.build_hud.host_pause_resume_button")
 	_style_hud_action(host, host.pause_resume_button)
 	host.pause_resume_button.add_theme_color_override("font_color", UI.SEAL)
 	host.pause_resume_button.pressed.connect(func(): host.pause_toggled.emit())
@@ -274,7 +274,7 @@ static func _build_hud(host: Control) -> void:
 	pause_div2.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	pause_row.add_child(pause_div2)
 	host.pause_redeploy_button = Button.new()
-	host.pause_redeploy_button.text = "调阵"
+	host.pause_redeploy_button.text = GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_redeploy_button")
 	_style_hud_action(host, host.pause_redeploy_button)
 	host.pause_redeploy_button.pressed.connect(func(): host.redeploy_requested.emit())
 	pause_row.add_child(host.pause_redeploy_button)
@@ -300,8 +300,8 @@ static func _build_hud(host: Control) -> void:
 	reset_inner.add_theme_constant_override("separation", 8)
 	deploy_row.add_child(reset_inner)
 	host.deploy_reset_button = Button.new()
-	host.deploy_reset_button.text = "重置"
-	host.deploy_reset_button.tooltip_text = "恢复该地形默认站位"
+	host.deploy_reset_button.text = GameText.battle_ui("expedition_battle_hud.build_hud.host_deploy_reset_button_text")
+	host.deploy_reset_button.tooltip_text = GameText.tooltips("expedition_battle_hud.build_hud.host_deploy_reset_button")
 	host.deploy_reset_button.custom_minimum_size = Vector2(68, 34)
 	host.deploy_reset_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	UI.style_cedar_slip_button(host.deploy_reset_button, 16.0, 6.0)
@@ -362,11 +362,11 @@ static func _build_hud(host: Control) -> void:
 	host.deploy_bench_row.name = "DeployBenchRow"
 	host.deploy_bench_row.add_theme_constant_override("separation", 8)
 	bench_shell.add_child(host.deploy_bench_row)
-	host.deploy_bench_empty = host._paper_label("全员在阵", 11, UI.MUTED)
+	host.deploy_bench_empty = host._paper_label(GameText.battle_ui("expedition_battle_hud.build_hud.host_deploy_bench_empty"), 11, UI.MUTED)
 	host.deploy_bench_empty.size_flags_vertical = Control.SIZE_SHRINK_END
 	host.deploy_bench_empty.custom_minimum_size = Vector2(0, 22)
 	host.deploy_bench_empty.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	host.deploy_bench_empty.tooltip_text = "拖出红区或右键角色可退回备战席"
+	host.deploy_bench_empty.tooltip_text = GameText.tooltips("expedition_battle_hud.build_hud.host_deploy_bench_empty")
 	host.deploy_bench_empty.mouse_filter = Control.MOUSE_FILTER_PASS
 	host.deploy_bench_empty.visible = false
 	bench_shell.add_child(host.deploy_bench_empty)
@@ -377,8 +377,8 @@ static func _build_hud(host: Control) -> void:
 	deploy_row.add_child(right_spacer)
 	host.deploy_start_button = Button.new()
 	host.deploy_start_button.name = "DeployStartButton"
-	host.deploy_start_button.text = "开战"
-	host.deploy_start_button.tooltip_text = "按当前阵型开战（Enter）"
+	host.deploy_start_button.text = GameText.battle_ui("expedition_battle_hud.build_hud.host_deploy_start_button_text")
+	host.deploy_start_button.tooltip_text = GameText.tooltips("expedition_battle_hud.build_hud.host_deploy_start_button")
 	host.deploy_start_button.custom_minimum_size = Vector2(130, 46)
 	host.deploy_start_button.size_flags_vertical = Control.SIZE_SHRINK_END
 	host.deploy_start_button.add_theme_font_size_override("font_size", 15)
@@ -632,7 +632,7 @@ static func _sync_deploy_bench(host: Control, snapshot: Dictionary) -> void:
 	if host.deploy_budget_label != null:
 		host.deploy_budget_label.visible = budget > 0
 		host.deploy_budget_label.text = "%d/%d" % [cost, budget]
-		host.deploy_budget_label.tooltip_text = "队伍费用 %d / %d" % [cost, budget]
+		host.deploy_budget_label.tooltip_text = GameText.tooltips("expedition_battle_hud.sync_deploy_bench.host_deploy_budget_label") % [cost, budget]
 	var sig  := JSON.stringify([bench, host._motion_enabled])
 	if sig == host._bench_sig:
 		return
@@ -661,7 +661,7 @@ static func _update_hud(host: Control, snapshot: Dictionary) -> void:
 	var title  := str(snapshot.get("stage_name", ""))
 	if title.is_empty():
 		title = str(snapshot.get("settlement", {}).get("stage", "")).split("·")[-1].strip_edges()
-	host.stage_label.text = title if not title.is_empty() else str(snapshot.get("map", {}).get("name", "远征"))
+	host.stage_label.text = title if not title.is_empty() else str(snapshot.get("map", {}).get("name", GameText.battle_ui("expedition_provider.stage_name")))
 	if deploying:
 		if host._settling:
 			host._reset_ending()
@@ -702,10 +702,10 @@ static func _update_hud(host: Control, snapshot: Dictionary) -> void:
 			var fixed_cells: Array = snapshot.get("fixed_cells", [])
 			if host.deploy_hint_label != null:
 				host.deploy_hint_label.visible = not fixed_cells.is_empty()
-				host.deploy_hint_label.text = "高台 · 远程"
+				host.deploy_hint_label.text = GameText.battle_ui("expedition_battle_hud.update_hud.host_deploy_hint_label_text")
 			if host.deploy_start_button != null:
 				host.deploy_start_button.disabled = pcount <= 0
-				host.deploy_start_button.tooltip_text = "请先从备战席拖入角色" if pcount <= 0 else "开战（Enter）"
+				host.deploy_start_button.tooltip_text = GameText.tooltips("expedition_battle_hud.update_hud.host_deploy_start_button") if pcount <= 0 else GameText.tooltips("expedition_battle_hud.update_hud")
 			_sync_deploy_bench(host, snapshot)
 		_refresh_inspect_card(host)
 		return
@@ -771,7 +771,7 @@ static func _update_hud(host: Control, snapshot: Dictionary) -> void:
 	host.battle_detail.add_theme_color_override("font_color", Color("f79f7c"))
 	if host._wave_fill != null:
 		host._wave_fill.bg_color = Color("d8684e") if timeout_warn else Color("e0c28a", 0.90)
-	host.battle_detail.tooltip_text = "我方存活 %d 人\n敌方存活 %d 人" % [ally_alive, enemy_alive]
+	host.battle_detail.tooltip_text = GameText.tooltips("expedition_battle_hud.update_hud.host_battle_detail") % [ally_alive, enemy_alive]
 	host.battle_detail.mouse_filter = Control.MOUSE_FILTER_PASS
 
 	var progress  := float(snapshot.get("progress", 0.0))
@@ -792,7 +792,7 @@ static func _update_hud(host: Control, snapshot: Dictionary) -> void:
 		host._is_paused = bool(snapshot.get("paused", false))
 		host.speed_button.text = "2×" if host._current_speed >= 1.5 else "1×"
 		host.speed_button.add_theme_color_override("font_color", UI.SEAL if host._current_speed >= 1.5 else UI.INK)
-		host.pause_button.text = "继续" if host._is_paused else "暂停"
+		host.pause_button.text = GameText.battle_ui("expedition_battle_hud.build_hud.host_pause_resume_button_text") if host._is_paused else GameText.battle_ui("expedition_battle_hud.build_hud.host_pause_button_text")
 		host.pause_button.add_theme_color_override("font_color", UI.SEAL if host._is_paused else UI.INK)
 		if host.pause_banner != null:
 			host.pause_banner.visible = live and host._is_paused
@@ -809,16 +809,16 @@ static func _update_hud(host: Control, snapshot: Dictionary) -> void:
 		var pausing_wave  := live and bool(snapshot.get("wave_pause", false))
 		host.wave_pause_banner.visible = pausing_wave
 		if pausing_wave:
-			host.wave_pause_label.text = "休整回满 · 迎战下波 (%.1fs)" % maxf(0.0, float(snapshot.get("wave_pause_remaining", 0.0)))
+			host.wave_pause_label.text = GameText.battle_ui("expedition_battle_hud.update_hud.host_wave_pause_label_text") % maxf(0.0, float(snapshot.get("wave_pause_remaining", 0.0)))
 
 	var banner_key  := "%s:%d" % [str(snapshot.get("stage_id", title)), wave]
 	if live and not bool(snapshot.get("finished", false)) and not bool(snapshot.get("wave_pause", false)) and banner_key != host._last_banner_key:
 		host._last_banner_key = banner_key
 		if is_duel and not boss_name.is_empty():
-			_show_wave_banner(host, "首 领 决 斗")
+			_show_wave_banner(host, GameText.battle_ui("expedition_battle_hud.update_hud"))
 		else:
 			var cn: String = WAVE_CN[wave - 1] if wave - 1 < WAVE_CN.size() else str(wave)
-			_show_wave_banner(host, "第 %s 波" % cn)
+			_show_wave_banner(host, GameText.battle_ui("expedition_battle_hud.update_hud_2") % cn)
 
 	if live:
 		if host._settling:

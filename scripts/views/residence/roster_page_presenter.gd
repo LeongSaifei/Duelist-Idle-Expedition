@@ -31,15 +31,15 @@ static func team_label_of(presentation: Dictionary, id: String) -> String:
 static func card_status(presentation: Dictionary, state: String, data: Dictionary) -> String:
 	match state:
 		"unimplemented":
-			return "未实装"
+			return GameText.residence_ui("roster_page_presenter.card_status")
 		"locked":
-			return "未解锁"
+			return GameText.residence_ui("roster_page_presenter.card_status_2")
 		_:
 			if bool(data.get("owned", false)):
 				var team_label := team_label_of(presentation, str(data.hero.id))
 				return "Lv.%d%s" % [int(data.member.level),
 					(" · " + team_label) if not team_label.is_empty() else ""]
-			return "未招募" if not data.is_empty() else ""
+			return GameText.residence_ui("roster_page_presenter.card_status_3") if not data.is_empty() else ""
 
 
 static func card_hint(state: String, data: Dictionary) -> String:
@@ -47,7 +47,7 @@ static func card_hint(state: String, data: Dictionary) -> String:
 		"unimplemented":
 			return CopyCatalog.HELP["unimplemented_preview"]
 		"locked":
-			return String(data.get("unlock_text", "尚未解锁"))
+			return String(data.get("unlock_text", GameText.residence_ui("roster_page_presenter.card_hint")))
 		_:
 			return ""
 
@@ -81,14 +81,14 @@ static func refresh_roster(view: Control) -> void:
 		button.cover.modulate = button.preview.modulate
 		if not member_id.is_empty():
 			var row: Dictionary = data.get("hero", {})
-			button.tooltip_text = "%s · %s \n%s%s" % [
+			button.tooltip_text = GameText.tooltips("roster_page_presenter.button.format") % [
 				String(row.get("name", title)),
 				String(row.get("job", "")),
 				String(row.get("detail", "")),
 				"" if state.is_empty() else "\n" + card_hint(state, data),
 			]
 		else:
-			button.tooltip_text = title + " · " + group + "\n" + str(view.character_library.entries[visual_id].name)
+			button.tooltip_text = GameText.tooltips("roster.member") % [title, group, view.character_library.entries[visual_id].name]
 		button.set_pressed_no_signal(view.selected_visual == visual_id)
 		var haystack: String = title + group + str(visual_id)
 		if not member_id.is_empty():
@@ -117,9 +117,9 @@ static func refresh_roster(view: Control) -> void:
 	refs.roster_browser.set_has_results(count > 0)
 	refs.selection_empty.visible = count == 0
 	refs.roster_empty.visible = false
-	refs.roster_empty.text = "没有符合条件的成员。"
-	refs.roster_count.text = "%d 人" % count
-	refs.roster_count.tooltip_text = "当前筛选显示 %d 人 · 图录共 %d 种外观" % [count, view.roster_cards.size()]
+	refs.roster_empty.text = GameText.residence_ui("roster_page_presenter.refresh_roster.refs_roster_empty_text")
+	refs.roster_count.text = GameText.residence_ui("roster_page_presenter.refresh_roster.refs_roster_count_text") % count
+	refs.roster_count.tooltip_text = GameText.tooltips("roster_page_presenter.refresh_roster.refs_roster_count") % [count, view.roster_cards.size()]
 	refs.roster_count.mouse_filter = Control.MOUSE_FILTER_PASS
 	refs.roster_browser.update_page_number(view.selected_visual)
 
@@ -191,25 +191,25 @@ static func refresh_details(view: Control) -> void:
 	var refs: Dictionary = view.refs
 	var presentation: Dictionary = view.presentation
 	refs.roster_browser.show_character(view.character_library, view.selected_visual)
-	refs.training_title.text = "修习"
+	refs.training_title.text = GameText.residence_ui("roster_page_presenter.refresh_details.refs_training_title_text")
 	refs.hero_portrait.modulate = Color.WHITE
 	if not view.visual_members.has(view.selected_visual):
 		refs.upgrade.icon = null
 		refs.hero_name.text = view.character_library.title(view.selected_visual)
-		refs.hero_role.text = "%s · 外观预览" % view.character_library.group_title(view.selected_visual)
+		refs.hero_role.text = GameText.residence_ui("roster_page_presenter.refresh_details.refs_hero_role_text") % view.character_library.group_title(view.selected_visual)
 		refs.roster_browser.level_badge.hide()
 		for value in refs.stat_values.values():
 			value.text = "—"
 		var unimpl_skill_hdr: Label = refs.roster_browser.journal_view.content.get_node_or_null("SkillHeading")
 		if unimpl_skill_hdr != null:
-			unimpl_skill_hdr.text = "战技"
+			unimpl_skill_hdr.text = GameText.residence_ui("roster_page_presenter.refresh_details.unimpl_skill_hdr_text")
 		refs.hero_skill.set_description("—")
-		refs.member_status.text = "未实装"
+		refs.member_status.text = GameText.residence_ui("roster_page_presenter.card_status")
 		refs.upgrade_preview.text = ""
-		refs.hero_reason.text = "外观预览 · 养成暂未开放"
-		refs.upgrade.text = "尚未实装"
+		refs.hero_reason.text = GameText.residence_ui("roster_page_presenter.refresh_details.refs_hero_reason_text")
+		refs.upgrade.text = GameText.residence_ui("roster_page_presenter.refresh_details.refs_upgrade_text")
 		refs.upgrade.disabled = true
-		refs.upgrade.tooltip_text = "美术素材，尚未接入养成数值"
+		refs.upgrade.tooltip_text = CopyCatalog.HELP["unimplemented_preview"]
 		return
 	view.selected_hero = str(view.visual_members[view.selected_visual])
 	var data: Dictionary = presentation.members[view.selected_hero]
@@ -217,25 +217,25 @@ static func refresh_details(view: Control) -> void:
 	var member: Dictionary = data.member
 	var owned: bool = data.owned
 	refs.upgrade.icon = null
-	refs.training_title.text = "修习 · Lv.%d" % int(member.level) if owned else "邀请入团"
+	refs.training_title.text = GameText.residence_ui("roster_page_presenter.refresh_details.refs_training_title_text_2") % int(member.level) if owned else GameText.residence_ui("roster_page_presenter.refresh_details.refs_training_title_text_3")
 	var stats: Dictionary = data.stats
 	refs.hero_name.text = str(hero.name)
 	refs.hero_role.text = CopyFormat.join_meta([Glossary.job_name(Data.archetype_of_member(member)), str(hero.role).replace(" · ", "")])
 	refs.roster_browser.level_badge.visible = owned
 	refs.roster_browser.level_badge.text = CopyFormat.level(int(member.get("level", 1)))
 	for attribute in refs.stat_values:
-		refs.stat_values[attribute].text = "%.2f 秒" % stats[attribute] if attribute == "interval" else str(int(stats[attribute]))
+		refs.stat_values[attribute].text = GameText.residence_ui("roster_page.present_equip_tiles.val_lbl_text_2") % stats[attribute] if attribute == "interval" else str(int(stats[attribute]))
 	var team_label := team_label_of(presentation, view.selected_hero)
-	refs.member_status.text = ("已编队 · " + team_label) if not team_label.is_empty() else ("待命" if owned else "未招募")
+	refs.member_status.text = (GameText.residence_ui("roster_page_presenter.refresh_details.refs_member_status_text") + team_label) if not team_label.is_empty() else (GameText.residence_ui("roster_page_presenter.refresh_details.refs_member_status_text_2") if owned else GameText.residence_ui("roster_page_presenter.card_status_3"))
 	var skill_hdr: Label = refs.roster_browser.journal_view.content.get_node_or_null("SkillHeading")
 	if skill_hdr != null and not str(hero.skill).is_empty():
-		skill_hdr.text = "战技 · %s" % str(hero.skill)
+		skill_hdr.text = GameText.residence_ui("roster_page_presenter.refresh_details.skill_hdr_text") % str(hero.skill)
 		refs.hero_skill.set_description(str(hero.detail))
 	else:
 		refs.hero_skill.set_description("%s\n%s" % [hero.skill, hero.detail])
 	if not owned and not bool(data.get("unlocked", true)):
-		refs.member_status.text = "未解锁"
-		refs.upgrade.text = "未解锁"
+		refs.member_status.text = GameText.residence_ui("roster_page_presenter.card_status_2")
+		refs.upgrade.text = GameText.residence_ui("roster_page_presenter.card_status_2")
 		refs.upgrade.icon = null
 		refs.upgrade.disabled = true
 		refs.upgrade.tooltip_text = String(data.unlock_text)
@@ -244,12 +244,12 @@ static func refresh_details(view: Control) -> void:
 		return
 	var action := "upgrade" if owned else "recruit"
 	var available: Dictionary = data.actions[action]
-	refs.upgrade.text = "升至 %d 级" % (int(member.level) + 1) if owned else "招募"
+	refs.upgrade.text = GameText.residence_ui("roster_page.present_growth_feedback") % (int(member.level) + 1) if owned else GameText.residence_ui("roster_page_presenter.refresh_details.refs_upgrade_text_2")
 	if owned and data.level_at_limit:
 		var wall := int(data.get("level_cap", 40))
 		var ceiling := int(presentation.get("level_cap_max", 40))
-		refs.upgrade.text = "已满级" if wall >= ceiling else ("已达上限" if bool(presentation.get("camp_at_maximum", false)) else "需扩建本阵")
-	refs.upgrade_preview.text = "金币 %s" % view._number(int(available.cost)) if not (owned and data.level_at_limit) else ""
+		refs.upgrade.text = GameText.residence_ui("roster_page_presenter.refresh_details.refs_upgrade_text_3") if wall >= ceiling else (GameText.residence_ui("roster_page_presenter.refresh_details") if bool(presentation.get("camp_at_maximum", false)) else GameText.residence_ui("roster_page_presenter.refresh_details_2"))
+	refs.upgrade_preview.text = GameText.residence_ui("roster_page_presenter.refresh_details.refs_upgrade_preview_text") % view._number(int(available.cost)) if not (owned and data.level_at_limit) else ""
 	bind_availability(refs.upgrade, refs.hero_reason, available)
 
 
@@ -259,7 +259,7 @@ static func refresh_equipment(view: Control) -> void:
 	refs.roster_browser._sync_identity()
 	refs.upgrade_preview.set_value(refs.upgrade_preview.text)
 	refs.hero_reason.set_value(refs.hero_reason.text)
-	refs.upgrade.tooltip_text = refs.hero_reason.source_text + "\n" + refs.upgrade_preview.source_text
+	refs.upgrade.tooltip_text = GameText.tooltips("upgrade.preview") % [refs.hero_reason.source_text, refs.upgrade_preview.source_text]
 	var id := str(view.visual_members.get(view.selected_visual, ""))
 	var data: Dictionary = presentation.members.get(id, {})
 	refs.gear_panel.visible = bool(data.get("owned", false))
@@ -267,14 +267,14 @@ static func refresh_equipment(view: Control) -> void:
 		refs.forge.disabled = true
 		refs.roster_browser.present_growth(data, int(presentation.get("gold", 0)), bool(presentation.get("camp_at_maximum", false)))
 		return
-	refs.gear_title.text = "兵装 · %s" % CopyFormat.level(int(data.member.gear))
+	refs.gear_title.text = GameText.residence_ui("roster_page.present_growth.equipment_readout_text_2") % CopyFormat.level(int(data.member.gear))
 	var offer: Dictionary = data.actions.forge
 	if not data.gear_at_limit:
-		refs.forge_preview.text = "金币 %s · %s %s" % [
+		refs.forge_preview.text = GameText.residence_ui("roster_page_presenter.refresh_equipment.refs_forge_preview_text") % [
 			view._number(int(offer.gold_cost)), str(data.material_name), view._number(int(offer.cost))]
 	else:
 		refs.forge_preview.text = ""
-	refs.forge.text = "强化至 %s" % CopyFormat.level(int(data.member.gear) + 1) if not data.gear_at_limit else "兵装已满级"
+	refs.forge.text = GameText.residence_ui("roster_page_presenter.refresh_equipment.refs_forge_text") % CopyFormat.level(int(data.member.gear) + 1) if not data.gear_at_limit else GameText.residence_ui("roster_page_presenter.refresh_equipment.refs_forge_text_2")
 	bind_availability(refs.forge, refs.forge_reason, offer)
 	refs.forge_reason.visible = not data.gear_at_limit and not refs.forge_reason.text.is_empty()
 	refs.forge_preview.set_value(refs.forge_preview.text)

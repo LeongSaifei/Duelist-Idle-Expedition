@@ -11,6 +11,8 @@ signal doorway_exit_requested
 signal bay_hovered(resource_id: String)
 signal cart_interacted
 
+const Glossary = preload("res://scripts/contracts/glossary.gd")
+const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const InteriorArt = preload("res://scripts/views/camp/storehouse_interior_art.gd")
 const InteriorShader = preload("res://assets/ui/shaders/storehouse_interior.gdshader")
@@ -34,15 +36,15 @@ const GOODS_ROW := {
 const GOODS_CELL_W := 96.0
 const GOODS_CELL_H := 48.0
 
-const BAYS := [
-	{"id": "gold", "label": "金币箱", "col": Color("d8a43e"), "hi": Color("f9e08e"), "dark": Color("8f5c1a")},
-	{"id": "wood", "label": "木料垛", "col": Color("8e613a"), "hi": Color("c89d65"), "dark": Color("543720")},
-	{"id": "iron", "label": "铁锭架", "col": Color("7d8d98"), "hi": Color("b8c8d2"), "dark": Color("46525a")},
-	{"id": "hide", "label": "兽皮架", "col": Color("9b663f"), "hi": Color("c99264"), "dark": Color("613c21")},
-	{"id": "dust", "label": "星尘柜", "col": Color("6886c9"), "hi": Color("b5cdfa"), "dark": Color("394b75")},
-	{"id": "ash", "label": "灵灰架", "col": Color("b8b0a2"), "hi": Color("e8e2d6"), "dark": Color("6e675c")},
-	{"id": "amber", "label": "琥珀架", "col": Color("cc8528"), "hi": Color("f5c56b"), "dark": Color("7a4912")},
-	{"id": "metal", "label": "秘银台", "col": Color("74a6c9"), "hi": Color("caeaff"), "dark": Color("385b75")},
+static var BAYS := [
+	{"id": "gold", "label": GameText.camp_ui("camp_storehouse_stage.bays.gold.label"), "col": Color("d8a43e"), "hi": Color("f9e08e"), "dark": Color("8f5c1a")},
+	{"id": "wood", "label": GameText.camp_ui("camp_storehouse_stage.bays.wood.label"), "col": Color("8e613a"), "hi": Color("c89d65"), "dark": Color("543720")},
+	{"id": "iron", "label": GameText.camp_ui("camp_storehouse_stage.bays.iron.label"), "col": Color("7d8d98"), "hi": Color("b8c8d2"), "dark": Color("46525a")},
+	{"id": "hide", "label": GameText.camp_ui("camp_storehouse_stage.bays.hide.label"), "col": Color("9b663f"), "hi": Color("c99264"), "dark": Color("613c21")},
+	{"id": "dust", "label": GameText.camp_ui("camp_storehouse_stage.bays.dust.label"), "col": Color("6886c9"), "hi": Color("b5cdfa"), "dark": Color("394b75")},
+	{"id": "ash", "label": GameText.camp_ui("camp_storehouse_stage.bays.ash.label"), "col": Color("b8b0a2"), "hi": Color("e8e2d6"), "dark": Color("6e675c")},
+	{"id": "amber", "label": GameText.camp_ui("camp_storehouse_stage.bays.amber.label"), "col": Color("cc8528"), "hi": Color("f5c56b"), "dark": Color("7a4912")},
+	{"id": "metal", "label": GameText.camp_ui("camp_storehouse_stage.bays.metal.label"), "col": Color("74a6c9"), "hi": Color("caeaff"), "dark": Color("385b75")},
 ]
 
 var motion_enabled := true
@@ -143,25 +145,32 @@ func set_environment(new_daylight: Vector3, new_season := -1, new_level := -1) -
 func set_bay_tooltip(res_id: String, tip: String) -> void:
 	_bay_tooltips[res_id] = tip
 	if focused_id == res_id:
-		tooltip_text = tip
+		ResourceTooltip.assign(self, tip)
+
+
+func _make_custom_tooltip(for_text: String) -> Control:
+	for body: String in _bay_tooltips.values():
+		if Glossary.resolve_copy(body).strip_edges() == for_text:
+			return ResourceTooltip.popup(self, body)
+	return null
 
 
 func _get_tooltip(at_position: Vector2) -> String:
 	if doorway_rect().has_point(at_position):
-		return "返回庭院（Esc / 右键）"
+		return GameText.camp_ui("camp_storehouse_stage.get_tooltip")
 	if handcart_rect().has_point(at_position):
-		return "运粮推车 · 轻敲"
+		return GameText.camp_ui("camp_storehouse_stage.get_tooltip_2")
 	for i in BAYS.size():
 		var id := String(BAYS[i].id)
 		if bay_rect(id).has_point(at_position):
-			return String(_bay_tooltips.get(id, ""))
+			return Glossary.resolve_copy(String(_bay_tooltips.get(id, "")))
 	return ""
 
 
 func set_focused_resource(res_id: String) -> void:
 	if focused_id != res_id:
 		focused_id = res_id
-		tooltip_text = String(_bay_tooltips.get(res_id, ""))
+		ResourceTooltip.assign(self, String(_bay_tooltips.get(res_id, "")))
 		if not res_id.is_empty():
 			var idx := _bay_index(res_id)
 			if idx >= 0 and size.x > 10.0 and size.y > 10.0:
@@ -445,9 +454,9 @@ func _gui_input(event: InputEvent) -> void:
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if (over_door or over_cart or not hit.is_empty()) else Control.CURSOR_ARROW
 		set_focused_resource(hit)
 		if over_door:
-			tooltip_text = "返回庭院（Esc / 右键）"
+			tooltip_text = GameText.tooltips("camp_storehouse_stage.gui_input.tooltip_text")
 		elif over_cart:
-			tooltip_text = "运粮推车 · 轻敲"
+			tooltip_text = GameText.tooltips("camp_storehouse_stage.gui_input.tooltip_text_2")
 		return
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
@@ -528,7 +537,7 @@ func _draw_dynamic_scene() -> void:
 		c.draw_rect(Rect2(tr.position.x + 4.0, tr.get_center().y - 1.0, 2.0, 2.0), Color("f5dc8e"))
 		c.draw_rect(Rect2(tr.end.x - 6.0, tr.get_center().y - 1.0, 2.0, 2.0), Color("f5dc8e"))
 		var tag_font: Font = Typography.CAPTION
-		var tag_txt := "← 庭院"
+		var tag_txt := GameText.camp_ui("camp_storehouse_stage.draw_dynamic_scene.tag_txt")
 		var t_w := tag_font.get_string_size(tag_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 		c.draw_string(tag_font, Vector2(tx + (tag_w - t_w) * 0.5, ty + 17.0), tag_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("fae6b4"))
 

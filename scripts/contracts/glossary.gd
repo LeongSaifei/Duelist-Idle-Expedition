@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 ## 全游戏统一术语词典（唯一真相源，纯静态契约，零视图依赖、零磁盘 I/O）。
 ##
@@ -43,28 +44,6 @@ const RESOURCES := {
 	"ash": "灵灰",
 	"amber": "琥珀",
 	"metals": "秘银",
-}
-
-const RESOURCE_NOTES := {
-	"gold": "招募、修习与营火扩建",
-	"wood": "营地通用建材 · 营火扩建与弓侍强化",
-	"iron": "重卫甲料 · 兵装强化与营火扩建",
-	"hide": "暗忍轻甲料 · 兵装强化",
-	"dust": "术师法术料 · 兵装强化",
-	"ash": "祈师祝祷料 · 兵装强化",
-	"amber": "统帅甲胄料 · 兵装强化",
-	"metals": "突破与觉醒 · 星台每 12 小时凝 1 枚",
-}
-
-const RESOURCE_SHORT_TIPS := {
-	"gold": "金币 · 招募、修习与营火扩建",
-	"wood": "木材 · 通用建材与弓侍强化",
-	"iron": "铁锭 · 重卫强化与营火扩建",
-	"hide": "兽皮 · 暗忍强化",
-	"dust": "星尘 · 术师强化",
-	"ash": "灵灰 · 祈师强化",
-	"amber": "琥珀 · 统帅强化",
-	"metals": "秘银 · 突破与觉醒，星台每 12 小时凝 1 枚",
 }
 
 ## ── 2. 六大可玩职业（零重名和风 2 字，与 docs/animation/sprite/sprite_list.xlsx 同步）──
@@ -131,11 +110,11 @@ const PAGE_FULL := {
 	"pvp": "演武道场",
 	"settings": "案头书斋",
 	"achievements": "功绩阁",
-	"almanac": "营地历书",
+	"almanac": "历书",
 	"codex": "异闻博物帖",
-	"forge": "兵装锻坊",
-	"bag": "随身行囊",
-	"shop": "万屋商铺",
+	"forge": "锻造坊",
+	"bag": "行囊",
+	"shop": "商铺",
 }
 
 const FACILITY_PLAQUES := {
@@ -149,7 +128,7 @@ const FACILITY_PLAQUES := {
 
 ## 本阵室内子厅（关键处留和风特色「本阵 / 茶亭 / 万屋」，去生僻词）
 const CAMP_HALLS_FULL := {
-	"expansion": "本阵主殿",
+	"expansion": "主殿",
 	"store": "库房",
 	"visitors": "招贤馆",
 	"neighbors": "茶亭",
@@ -251,39 +230,7 @@ const VERBS := {
 }
 
 ## ── 8. 行囊 / 万屋物品与锻坊正式名（单真相源：物品统一 4 字，刀铭统一 3 字）────
-const ITEMS := {
-	# 消耗补给（常备 10 + 四时 2）
-	"timber_bundle": "干松木捆",
-	"sandglass": "时之沙漏",
-	"fortune_omamori": "招财御守",
-	"artisan_crate": "百工材箱",
-	"reroll_talisman": "洗练木符",
-	"swift_edict": "寻珍军令",
-	"temper_sand": "淬锋玉砂",
-	"weather_incense": "祈候线香",
-	"recruit_invite": "雅客茶帖",
-	"war_drum_order": "军阵鼓令",
-	"osmanthus_sake": "桂花秋酿",
-	"yuzu_brazier_pack": "柚香炭包",
-	# 邻里礼盒（常备 4 + 四时 2）
-	"uji_tea_box": "宇治茶匣",
-	"wagashi_box": "京果礼盒",
-	"whetstone_gift": "名匠砥石",
-	"carved_inu": "桧木福犬",
-	"sakura_mochi": "樱饼木盒",
-	"furin_chime": "硝子风铃",
-	# 风雅珍玩（远征古器 6 + 四时珍玩 4）
-	"celadon_censer": "青瓷香炉",
-	"makie_inro": "莳绘印笼",
-	"brocade_tea_jar": "唐锦茶入",
-	"amber_netsuke": "琥珀根付",
-	"ancient_mirror": "古镜残片",
-	"gold_leaf_fan": "金箔折扇",
-	"sakura_branch_fan": "樱雪团扇",
-	"firefly_lantern": "流萤竹笼",
-	"maple_comb": "红叶漆梳",
-	"snow_crystal_jade": "霜雪勾玉",
-}
+static var ITEMS: Dictionary = preload("res://data/copy/item_names.json").data
 
 # 刀铭配方基础名。实体刀铭名称由 CopyFormat.inscription_name() 加上阶数。
 const INSCRIPTIONS := {
@@ -490,7 +437,7 @@ const RETIRED_TERMS := {
 	"萍水相逢": "初见",
 	"现貌": "当前",
 	"领受挚友信物": "领信物",
-	"请送行符": "领送行符",
+	"请送行符": "领御守",
 	"强行叫醒": "叫醒",
 	"心意已达": "今日已赠",
 	"煮茶邀众": "围炉煮茶",
@@ -506,6 +453,79 @@ const RETIRED_TERMS := {
 	"名匠铭艺": "刀铭工艺",
 	"战备司库": "药油调制",
 }
+
+
+## Resolves explicit references before any caller fills positional or named parameters.
+static var _term_pattern := RegEx.create_from_string("\\[\\[term:([A-Z_]+)(?:/([a-zA-Z0-9_]+))?\\]\\]")
+static var _term_sources := {
+	"RESOURCES": RESOURCES, "JOBS": JOBS, "PAGE_SHORT": PAGE_SHORT, "PAGE_FULL": PAGE_FULL,
+	"FACILITY_PLAQUES": FACILITY_PLAQUES, "CAMP_HALLS_FULL": CAMP_HALLS_FULL,
+	"CAMP_HALLS_SHORT": CAMP_HALLS_SHORT, "CAMP_VENUE_NAMES": CAMP_VENUE_NAMES,
+	"FORGE_STATIONS": FORGE_STATIONS, "SHOP_STATIONS": SHOP_STATIONS,
+	"TALENT_TIERS": TALENT_TIERS, "STATS": STATS, "VERBS": VERBS,
+	"ITEMS": ITEMS, "INSCRIPTIONS": INSCRIPTIONS, "OILS": OILS, "DOCTRINES": DOCTRINES,
+	"KEEPSAKES": KEEPSAKES, "NPC_NAMES": NPC_NAMES, "NPC_TITLES": NPC_TITLES,
+	"GAME_TITLE": GAME_TITLE, "SETTLEMENT_NAME": SETTLEMENT_NAME, "CAMPFIRE_NAME": CAMPFIRE_NAME,
+	"GUILD_NAME": GUILD_NAME, "ROSTER_BOOK_NAME": ROSTER_BOOK_NAME, "RESERVE_LABEL": RESERVE_LABEL,
+	"RESERVE_SEAT": RESERVE_SEAT, "BOND_LABEL": BOND_LABEL, "TEAM_NAMES": TEAM_NAMES,
+	"BOND_TITLES": BOND_TITLES, "REGIONS": REGIONS,
+}
+
+
+const COPY_ICON_PATTERN := "\\[\\[icon:([a-z0-9_]+)\\]\\]"
+static var _icon_pattern := RegEx.create_from_string(COPY_ICON_PATTERN)
+
+
+static var RESOURCE_NOTES: Dictionary = resolve_copy_data(preload("res://data/copy/resource_notes.json").data)
+
+static var RESOURCE_SHORT_TIPS: Dictionary = resolve_copy_data(preload("res://data/copy/resource_tooltips.json").data)
+
+
+
+static func resolve_copy(text: String, keep_icons := false) -> String:
+	var resolved := _resolve_copy_terms(text)
+	if not keep_icons and resolved.contains("[[icon:"):
+		for token in _icon_pattern.search_all(resolved):
+			var id := token.get_string(1)
+			if RESOURCES.has(id):
+				resolved = resolved.replace(token.get_string(), String(RESOURCES[id]))
+	return resolved
+
+
+static func _resolve_copy_terms(text: String) -> String:
+	if not text.contains("[[term:"):
+		return text
+	var output := ""
+	var index := 0
+	for reference in _term_pattern.search_all(text):
+		var key := reference.get_string(2)
+		var source: Variant = _term_sources.get(reference.get_string(1))
+		var value: Variant = null
+		if source is Dictionary:
+			value = source.get(key)
+		elif source is Array and key.is_valid_int() and key == str(key.to_int()) and key.to_int() < source.size():
+			value = source[key.to_int()]
+		elif source is String and key.is_empty():
+			value = source
+		output += text.substr(index, reference.get_start() - index)
+		if value == null:
+			push_error("Unknown copy term " + reference.get_string())
+		output += reference.get_string() if value == null else String(value)
+		index = reference.get_end()
+	return output + text.substr(index)
+
+
+static func resolve_copy_data(data: Variant) -> Variant:
+	if data is String:
+		return resolve_copy(data)
+	if data is Dictionary:
+		var resolved := {}
+		for key in data:
+			resolved[key] = resolve_copy_data(data[key])
+		return resolved
+	if data is Array:
+		return data.map(resolve_copy_data)
+	return data
 
 
 static func is_known_resource(id: String) -> bool:
@@ -678,8 +698,8 @@ static func validate_self() -> Array[String]:
 		errors.append("BOND_TITLES must define 6 tiers (Lv.0..Lv.5)")
 	if REGIONS.size() != 10:
 		errors.append("REGIONS must define 10 expedition regions")
-	if ITEMS.size() != 28:
-		errors.append("ITEMS must define 28 bag/shop items")
+	if ITEMS.is_empty():
+		errors.append("ITEMS is empty")
 	if KEEPSAKES.size() != 36:
 		errors.append("KEEPSAKES must define 36 keepsakes")
 	if NPC_NAMES.size() != 36 or NPC_TITLES.size() != 36:

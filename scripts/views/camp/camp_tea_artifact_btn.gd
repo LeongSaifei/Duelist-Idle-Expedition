@@ -25,6 +25,7 @@ var badge_color := GOLD_HI
 var detail_text := ""
 var reward_text := ""
 var reward_amounts: Dictionary = {}
+var reward_options: Dictionary = {}
 var cost_items: Array = []
 var inlay_icon: Texture2D
 var pixel_scale := 2.0
@@ -71,7 +72,8 @@ func configure_artifact(
 	icon_tex: Texture2D = null,
 	costs: Array = [],
 	reward := "",
-	amounts: Dictionary = {}
+	amounts: Dictionary = {},
+	options: Dictionary = {}
 ) -> void:
 	artifact_kind = kind
 	caption_text = caption
@@ -80,6 +82,7 @@ func configure_artifact(
 	detail_text = detail
 	reward_text = reward
 	reward_amounts = amounts
+	reward_options = options
 	artifact_variant = variant
 	inlay_icon = icon_tex
 	cost_items = costs.duplicate(true)
@@ -87,6 +90,11 @@ func configure_artifact(
 	tooltip_text = ""
 	_sync_process()
 	queue_redraw()
+
+
+func has_hover_copy() -> bool:
+	return not detail_text.is_empty() or not reward_text.is_empty() or not cost_items.is_empty() \
+		or not reward_amounts.is_empty() or not reward_options.is_empty()
 
 
 func trigger_pulse() -> void:

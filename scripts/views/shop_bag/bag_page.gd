@@ -3,6 +3,7 @@ extends Control
 ## 左侧为 6 列凹刻桐木多宝格（内凹木榫阴影 + 品级锦缎袱纱座垫 + 2× 近邻像素器物 + 木刻计数角牌）；
 ## 右侧为黑漆绒垫器物展台（竖排品级印 + 暖光束）+ 手抄物性/来源/估价和纸折笺 + 沉稳木案朱砂主印，彻底消灭大面积留白。
 
+const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const BagShop = preload("res://scripts/models/bag_shop.gd")
@@ -36,7 +37,7 @@ var _sell_armed_key := ""
 var _sell_timer := 0.0
 var _primary_cb: Callable = Callable()
 var _live_weather_cat := "sunny"
-var _live_weather_title := "晴朗"
+var _live_weather_title := GameText.shop_bag_ui("bag_page.live_weather_title")
 
 var _snapshot: Dictionary = {}
 var _bag: Dictionary = {}
@@ -130,7 +131,7 @@ func _build_ui() -> void:
 	bar_acc.color = UI.SEAL
 	ph.add_child(bar_acc)
 	var title_lbl := Label.new()
-	title_lbl.text = "随身行囊"
+	title_lbl.text = GameText.shop_bag_ui("bag_page.build_ui.title_lbl_text")
 	Typography.apply(title_lbl, &"heading")
 	title_lbl.add_theme_font_size_override("font_size", 15)
 	title_lbl.add_theme_color_override("font_color", Color("f4ead5"))
@@ -179,7 +180,7 @@ func _build_ui() -> void:
 
 	var codex_btn := Button.new()
 	codex_btn.name = "GoItemCodexButton"
-	codex_btn.text = "图鉴 ›"
+	codex_btn.text = GameText.shop_bag_ui("bag_page.build_ui.codex_btn_text")
 	codex_btn.custom_minimum_size = Vector2(68, 28)
 	codex_btn.tooltip_text = CopyCatalog.BAG["codex_link_tip"]
 	CraftButtons.style_wood_redirect(codex_btn)
@@ -190,7 +191,7 @@ func _build_ui() -> void:
 
 	var shop_btn := Button.new()
 	shop_btn.name = "GoShopButton"
-	shop_btn.text = "万屋 ›"
+	shop_btn.text = GameText.shop_bag_ui("bag_page.build_ui.shop_btn_text")
 	shop_btn.custom_minimum_size = Vector2(68, 28)
 	CraftButtons.style_wood_redirect(shop_btn)
 	shop_btn.pressed.connect(func():
@@ -278,13 +279,13 @@ func _build_ui() -> void:
 	cdb_title_col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	cdb_title_col.add_theme_constant_override("separation", 1)
 	var cdb_h := Label.new()
-	cdb_h.text = "床之间"
+	cdb_h.text = GameText.shop_bag_ui("bag_page.build_ui.cdb_h_text")
 	Typography.apply(cdb_h, &"heading")
 	cdb_h.add_theme_font_size_override("font_size", 13)
 	cdb_h.add_theme_color_override("font_color", Color("f4ead5"))
 	cdb_title_col.add_child(cdb_h)
 	curio_count_lbl = Label.new()
-	curio_count_lbl.text = "0 / 3 · 已识 0 / 10"
+	curio_count_lbl.text = GameText.shop_bag_ui("bag_page.build_ui.curio_count_lbl_text")
 	Typography.apply(curio_count_lbl, &"caption")
 	curio_count_lbl.add_theme_font_size_override("font_size", 10)
 	curio_count_lbl.add_theme_color_override("font_color", Color("c9b392"))
@@ -339,13 +340,13 @@ func _build_ui() -> void:
 	ksb_title_col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ksb_title_col.add_theme_constant_override("separation", 1)
 	var ksb_h := Label.new()
-	ksb_h.text = "随身佩带"
+	ksb_h.text = GameText.shop_bag_ui("bag_page.build_ui.ksb_h_text")
 	Typography.apply(ksb_h, &"heading")
 	ksb_h.add_theme_font_size_override("font_size", 13)
 	ksb_h.add_theme_color_override("font_color", Color("f4ead5"))
 	ksb_title_col.add_child(ksb_h)
 	keepsake_count_lbl = Label.new()
-	keepsake_count_lbl.text = "0 / 3 · 已收 0 / 36"
+	keepsake_count_lbl.text = GameText.shop_bag_ui("bag_page.build_ui.keepsake_count_lbl_text")
 	Typography.apply(keepsake_count_lbl, &"caption")
 	keepsake_count_lbl.add_theme_font_size_override("font_size", 10)
 	keepsake_count_lbl.add_theme_color_override("font_color", Color("c9b392"))
@@ -401,7 +402,7 @@ func _build_ui() -> void:
 	empty_lbl.add_theme_color_override("font_color", Color("ccbca2"))
 	empty_box.add_child(empty_lbl)
 	empty_go = Button.new()
-	empty_go.text = "前往万屋采买 ›"
+	empty_go.text = GameText.shop_bag_ui("bag_page.build_ui.empty_go_text")
 	empty_go.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	CraftButtons.style_wood_redirect(empty_go)
 	empty_go.pressed.connect(func():
@@ -435,13 +436,13 @@ func _build_ui() -> void:
 	hdr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hdr.add_theme_constant_override("separation", 1)
 	detail_title = Label.new()
-	detail_title.text = "行囊鉴赏"
+	detail_title.text = GameText.shop_bag_ui("bag_page.build_ui.detail_title_text")
 	Typography.apply(detail_title, &"heading")
 	detail_title.add_theme_font_size_override("font_size", 17)
 	detail_title.add_theme_color_override("font_color", Color("f7ecd6"))
 	hdr.add_child(detail_title)
 	detail_meta = Label.new()
-	detail_meta.text = "选择物品查看详情"
+	detail_meta.text = GameText.shop_bag_ui("bag_page.build_ui.detail_meta_text")
 	Typography.apply(detail_meta, &"caption")
 	detail_meta.add_theme_font_size_override("font_size", 11)
 	detail_meta.add_theme_color_override("font_color", Color("cbb798"))
@@ -451,7 +452,7 @@ func _build_ui() -> void:
 	lock_item_btn = Button.new()
 	lock_item_btn.name = "LockItemButton"
 	lock_item_btn.visible = false
-	lock_item_btn.text = "锁定"
+	lock_item_btn.text = GameText.shop_bag_ui("bag_page.build_ui.lock_item_btn_text")
 	lock_item_btn.custom_minimum_size = Vector2(68, 26)
 	lock_item_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	lock_item_btn.focus_mode = Control.FOCUS_NONE
@@ -483,8 +484,8 @@ func _build_ui() -> void:
 			washi_panel.draw_rect(sr, Color(0.74, 0.22, 0.16, 0.28), false, 1.3)
 			var fh: Font = Typography.HEADING
 			if fh != null:
-				washi_panel.draw_string(fh, Vector2(sr.position.x + 8.5, sr.position.y + 13.0), "行", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.74, 0.22, 0.16, 0.36))
-				washi_panel.draw_string(fh, Vector2(sr.position.x + 8.5, sr.position.y + 25.0), "囊", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.74, 0.22, 0.16, 0.36)))
+				washi_panel.draw_string(fh, Vector2(sr.position.x + 8.5, sr.position.y + 13.0), GameText.shop_bag_ui("bag_page.build_ui"), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.74, 0.22, 0.16, 0.36))
+				washi_panel.draw_string(fh, Vector2(sr.position.x + 8.5, sr.position.y + 25.0), GameText.shop_bag_ui("bag_page.build_ui_2"), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.74, 0.22, 0.16, 0.36)))
 	dcol.add_child(washi_panel)
 
 	var w_scroll := ScrollContainer.new()
@@ -528,7 +529,7 @@ func _build_ui() -> void:
 	quick_sell_btn = Button.new()
 	quick_sell_btn.name = "QuickSellButton"
 	quick_sell_btn.visible = false
-	quick_sell_btn.text = "快捷寄售"
+	quick_sell_btn.text = GameText.shop_bag_ui("bag_page.build_ui.quick_sell_btn_text")
 	ForgeButtons.style_quiet_salvage(quick_sell_btn, false)
 	quick_sell_btn.pressed.connect(_on_quick_sell_pressed)
 	btn_row.add_child(quick_sell_btn)
@@ -667,17 +668,17 @@ func _refresh_header() -> void:
 	var t_r := int(charms.get("temper_ready", 0))
 	var c_parts: Array[String] = []
 	if f_w > 0:
-		c_parts.append("招财·%d" % f_w)
+		c_parts.append(GameText.shop_bag_ui("bag_page.refresh_header") % f_w)
 	if e_w > 0:
-		c_parts.append("寻珍·%d" % e_w)
+		c_parts.append(GameText.shop_bag_ui("bag_page.refresh_header_2") % e_w)
 	if d_w > 0:
-		c_parts.append("鼓令·%d" % d_w)
+		c_parts.append(GameText.shop_bag_ui("bag_page.refresh_header_3") % d_w)
 	if t_r > 0:
-		c_parts.append("玉砂·%d" % t_r)
+		c_parts.append(GameText.shop_bag_ui("bag_page.refresh_header_4") % t_r)
 	if charm_lbl != null:
 		charm_lbl.visible = not c_parts.is_empty()
 		charm_lbl.text = " · ".join(c_parts.slice(0, 3)) + (" …" if c_parts.size() > 3 else "")
-		charm_lbl.tooltip_text = "当前生效行囊增益：\n" + "\n".join(c_parts)
+		charm_lbl.tooltip_text = GameText.tooltips("bag_page.refresh_header.charm_lbl") % "\n".join(c_parts)
 
 	var counts: Dictionary = _bag.get("counts", {})
 	var unseen_cat: Dictionary = _bag.get("unseen_by_category", {})
@@ -740,7 +741,7 @@ func _rebuild_grid() -> void:
 		cell.is_unseen = bool(s.get("unseen", false))
 		cell.is_selected = (skey == selected_key)
 		cell.motion_enabled = motion_enabled
-		cell.tooltip_text = "%s\n%s" % [String(s.name), String(s.get("short", ""))]
+		cell.tooltip_text = GameText.tooltips("bag_page.cell.format") % [String(s.name), String(s.get("short", ""))]
 		var was_unseen := bool(s.get("unseen", false))
 		var item_iid := String(s.get("id", ""))
 		cell.pressed.connect(func():
@@ -774,16 +775,16 @@ func _rebuild_detail() -> void:
 	if lock_item_btn != null:
 		lock_item_btn.visible = false
 	if slot.is_empty():
-		detail_title.text = "行囊鉴赏"
-		detail_meta.text = "当前分类暂无器物"
-		showcase_stage.set_artifact(UI.Icons.item("coin"), "common", "凡品", "", CopyCatalog.BAG["empty_bag_title"])
+		detail_title.text = GameText.shop_bag_ui("bag_page.build_ui.detail_title_text")
+		detail_meta.text = GameText.shop_bag_ui("bag_page.rebuild_detail.detail_meta_text")
+		showcase_stage.set_artifact(UI.Icons.item("coin"), "common", GameText.shop_bag_ui("bag_page.rebuild_detail"), "", CopyCatalog.BAG["empty_bag_title"])
 		var l := Label.new()
-		l.text = "当前分类暂无物品"
+		l.text = GameText.shop_bag_ui("bag_page.rebuild_detail.l_text")
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		Typography.apply(l, &"body")
 		l.add_theme_color_override("font_color", UI.MUTED)
 		washi_body.add_child(l)
-		_set_seal("前往万屋 ›", true, "查看今日特惠与常备百货", func():
+		_set_seal(GameText.shop_bag_ui("bag_page.rebuild_detail_2"), true, GameText.shop_bag_ui("bag_page.rebuild_detail_3"), func():
 			sound_requested.emit("paper")
 			shop_requested.emit("daily"))
 		return
@@ -794,10 +795,10 @@ func _rebuild_detail() -> void:
 	if lock_item_btn != null and kind == "item" and qty > 0:
 		var is_lk := bool(slot.get("locked", false))
 		lock_item_btn.visible = true
-		lock_item_btn.text = "已锁" if is_lk else "锁定"
-		lock_item_btn.tooltip_text = "已锁定珍藏（万屋寄售与清仓将自动跳过），点击解锁" if is_lk else "锁定珍藏，防止在万屋误售或批量清仓"
+		lock_item_btn.text = GameText.shop_bag_ui("bag_page.rebuild_detail.lock_item_btn_text") if is_lk else GameText.shop_bag_ui("bag_page.build_ui.lock_item_btn_text")
+		lock_item_btn.tooltip_text = GameText.tooltips("bag_page.rebuild_detail.lock_item_btn") if is_lk else GameText.tooltips("bag_page.rebuild_detail.lock_item_btn_2")
 		CraftButtons.style_eave_tag(lock_item_btn, is_lk)
-	var cat_label := String(BagShop.CATEGORY_LABELS.get(String(slot.get("category", "")), "器物"))
+	var cat_label := String(BagShop.CATEGORY_LABELS.get(String(slot.get("category", "")), GameText.shop_bag_ui("bag_page.rebuild_detail.cat_label")))
 	var s_tag := String(slot.get("season_tag", ""))
 	detail_title.text = String(slot.name)
 	detail_meta.text = "%s · %s%s" % [
@@ -807,24 +808,34 @@ func _rebuild_detail() -> void:
 	]
 
 	# Populate Top Lacquer Showcase Stage
-	var stage_badge := ("已佩带" if bool(slot.get("equipped", false)) else "已珍藏") if kind == "keepsake" else ("持有 %s" % ResourceText.compact_amount(qty))
+	var stage_badge := (GameText.shop_bag_ui("bag_page.rebuild_detail.stage_badge") if bool(slot.get("equipped", false)) else GameText.shop_bag_ui("bag_page.rebuild_detail.stage_badge_2")) if kind == "keepsake" else (GameText.shop_bag_ui("bag_page.rebuild_detail_4") % ResourceText.compact_amount(qty))
 	var stage_sub := ("%s · %s" % [String(slot.get("npc_name", "")), String(slot.get("npc_title", ""))]) if kind == "keepsake" else String(slot.get("short", ""))
 	showcase_stage.set_artifact(
 		UI.Icons.item(String(slot.get("icon_id", "coin"))),
 		rar,
-		"信物" if kind == "keepsake" else ItemIcons.rarity_label(rar),
+		GameText.shop_bag_ui("bag_page.rebuild_detail_5") if kind == "keepsake" else ItemIcons.rarity_label(rar),
 		stage_badge,
 		stage_sub
 	)
 
 	# Hand-Copied Description
-	var desc_l := Label.new()
-	desc_l.text = String(slot.get("desc", ""))
-	desc_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	Typography.apply(desc_l, &"body")
-	desc_l.add_theme_font_size_override("font_size", 12)
-	desc_l.add_theme_color_override("font_color", UI.INK)
-	washi_body.add_child(desc_l)
+	var desc := CopyCatalog.item_desc_for_rich_text(String(slot.get("id", "")), String(slot.get("desc", "")))
+	if desc.contains("[[icon:"):
+		var rich_desc := ResourceText.new()
+		rich_desc.role = &"body"
+		rich_desc.icon_extent = 13
+		rich_desc.add_theme_color_override("default_color", UI.INK)
+		washi_body.add_child(rich_desc)
+		rich_desc.add_theme_font_size_override("normal_font_size", 12)
+		rich_desc.set_description(desc)
+	else:
+		var desc_l := Label.new()
+		desc_l.text = desc
+		desc_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		Typography.apply(desc_l, &"body")
+		desc_l.add_theme_font_size_override("font_size", 12)
+		desc_l.add_theme_color_override("font_color", UI.INK)
+		washi_body.add_child(desc_l)
 
 	washi_body.add_child(_rule())
 
@@ -851,8 +862,8 @@ func _rebuild_detail() -> void:
 		if unit_p > 0:
 			quick_sell_btn.visible = true
 			var armed := (_sell_armed_key == String(slot.key))
-			quick_sell_btn.text = "确认售出？" if armed else ("寄售 +%d" % unit_p)
-			quick_sell_btn.tooltip_text = "再点一次按万屋时价售出 1 件（+%d 金币）" % unit_p
+			quick_sell_btn.text = GameText.shop_bag_ui("bag_page.rebuild_detail.quick_sell_btn_text") if armed else (GameText.shop_bag_ui("bag_page.rebuild_detail.quick_sell_btn_text_2") % unit_p)
+			ResourceTooltip.assign(quick_sell_btn, CopyCatalog.bag_tooltip("quick_sell_confirm_fmt") % unit_p)
 			ForgeButtons.style_quiet_salvage(quick_sell_btn, armed)
 
 
@@ -862,41 +873,41 @@ func _append_provenance_rows(slot: Dictionary) -> void:
 	if kind == "keepsake":
 		var is_eq := bool(slot.get("equipped", false))
 		_add_ledger_kv(CopyCatalog.BAG["keepsake_giver_label"], CopyCatalog.BAG["keepsake_giver_fmt"] % [String(slot.get("npc_name", "")), String(slot.get("npc_title", ""))])
-		_add_ledger_kv("收录常驻", "%s（收藏即永久生效）" % String(slot.get("passive_text", "")))
-		_add_ledger_kv("随身佩带", "%s（%s）" % [String(slot.get("equip_text", "")), "生效中" if is_eq else "佩带后激活"])
-		_add_ledger_kv("万屋估价", "挚友心意 · 不可寄售")
+		_add_ledger_kv(GameText.shop_bag_ui("bag_page.append_provenance_rows"), GameText.shop_bag_ui("bag_page.append_provenance_rows_2") % String(slot.get("passive_text", "")))
+		_add_ledger_kv(GameText.shop_bag_ui("bag_page.build_ui.ksb_h_text"), "%s（%s）" % [String(slot.get("equip_text", "")), GameText.shop_bag_ui("bag_page.append_provenance_rows_3") if is_eq else GameText.shop_bag_ui("bag_page.append_provenance_rows_4")])
+		_add_ledger_kv(GameText.shop_bag_ui("bag_page.append_provenance_rows_5"), GameText.shop_bag_ui("bag_page.append_provenance_rows_6"))
 		return
 	var prop: Dictionary = _bag.get("proprietor", {})
 	var sell_bonus := int(prop.get("sell_bonus_pct", 0))
 	var unit_sell := int(slot.get("sell_unit", 0))
 
-	var source_txt := "万屋百货 / 今日特惠"
+	var source_txt := GameText.shop_bag_ui("bag_page.append_provenance_rows.source_txt")
 	if kind == "material":
-		source_txt = "星台产矿 / 决斗奖励" if String(slot.id) == "metal" else "营地挂机 / 远征与熔炉"
+		source_txt = GameText.shop_bag_ui("bag_page.append_provenance_rows.source_txt_2") if String(slot.id) == "metal" else GameText.shop_bag_ui("bag_page.append_provenance_rows_7")
 	elif kind == "inscription":
-		source_txt = "兵装锻坊 · 刀铭刃架铸造"
+		source_txt = GameText.shop_bag_ui("bag_page.append_provenance_rows.source_txt_3")
 	elif kind == "oil":
-		source_txt = "兵装锻坊 · 药油铜釜熬制"
+		source_txt = GameText.shop_bag_ui("bag_page.append_provenance_rows.source_txt_4")
 	elif cat == "curios":
-		source_txt = "远征凯旋拾得 · 稀有珍藏"
+		source_txt = GameText.shop_bag_ui("bag_page.append_provenance_rows.source_txt_5")
 	elif cat == "gifts":
 		source_txt = CopyCatalog.BAG["gift_source_label"]
 
-	var val_txt := "营地圣材 · 不可售卖"
+	var val_txt := GameText.shop_bag_ui("bag_page.append_provenance_rows.val_txt")
 	if bool(slot.get("locked", false)):
-		val_txt = "已锁定珍藏（解锁后可售）"
+		val_txt = GameText.shop_bag_ui("bag_page.append_provenance_rows.val_txt_2")
 	elif kind == "item" and bool(slot.get("displayed", false)) and int(slot.get("qty", 0)) <= 1:
-		val_txt = "床之间陈设中（取下后可售）"
+		val_txt = GameText.shop_bag_ui("bag_page.append_provenance_rows.val_txt_3")
 	elif kind == "inscription" and String(slot.get("owner", "")) != "":
-		val_txt = "已由成员佩戴（卸下后可售）"
+		val_txt = GameText.shop_bag_ui("bag_page.append_provenance_rows.val_txt_4")
 	elif bool(slot.get("sellable", false)) and unit_sell > 0:
-		var bonus_s := ("（阿铃 +%d%%）" % sell_bonus) if sell_bonus > 0 else ""
-		val_txt = "%d 金 / 件%s" % [unit_sell, bonus_s]
+		var bonus_s := (GameText.shop_bag_ui("shop_page.fill_sell_counter_4") % sell_bonus) if sell_bonus > 0 else ""
+		val_txt = GameText.shop_bag_ui("bag_page.append_provenance_rows.val_txt_5") % [unit_sell, bonus_s]
 	elif kind == "oil":
-		val_txt = "战备消耗 · 不可售卖"
+		val_txt = GameText.shop_bag_ui("bag_page.append_provenance_rows.val_txt_6")
 
-	_add_ledger_kv("器物来源", source_txt)
-	_add_ledger_kv("万屋估价", val_txt)
+	_add_ledger_kv(GameText.shop_bag_ui("bag_page.append_provenance_rows_8"), source_txt)
+	_add_ledger_kv(GameText.shop_bag_ui("bag_page.append_provenance_rows_5"), val_txt)
 
 	# Third dynamic status row tailored to item function
 	var camp_raw: Variant = _snapshot.get("camp", 1)
@@ -905,42 +916,42 @@ func _append_provenance_rows(slot: Dictionary) -> void:
 	if use_kind == "camp_harvest":
 		var est_g := Data.camp_gold(camp_lv) * 30
 		var est_w := Data.camp_wood(camp_lv) * 30
-		_add_ledger_kv("瞬结预计", "金币 +%s · 木材 +%s（30 分钟产出）" % [ResourceText.compact_amount(est_g), ResourceText.compact_amount(est_w)])
+		_add_ledger_kv(GameText.shop_bag_ui("bag_page.append_provenance_rows_9"), GameText.shop_bag_ui("bag_page.append_provenance_rows_10") % [ResourceText.compact_amount(est_g), ResourceText.compact_amount(est_w)])
 	elif use_kind == "open_wood":
-		_add_ledger_kv("每捆出材", "木材 +%d（随营火成长）" % BagShop.wood_bundle_amount(camp_lv))
+		_add_ledger_kv(GameText.shop_bag_ui("bag_page.append_provenance_rows_11"), GameText.shop_bag_ui("bag_page.append_provenance_rows_12") % BagShop.wood_bundle_amount(camp_lv))
 	elif use_kind == "charm_fortune":
 		var fw := int((_bag.get("charms", {}) as Dictionary).get("fortune_wins", 0))
-		_add_ledger_kv("当前祈福", ("招财御守 · 生效中（余 %d 胜）" % fw) if fw > 0 else "未启用（点主印立即佩带）")
+		_add_ledger_kv(GameText.shop_bag_ui("bag_page.append_provenance_rows_13"), (GameText.shop_bag_ui("bag_page.append_provenance_rows_14") % fw) if fw > 0 else GameText.shop_bag_ui("bag_page.append_provenance_rows_15"))
 	elif use_kind == "charm_edict":
 		var ew := int((_bag.get("charms", {}) as Dictionary).get("edict_wins", 0))
-		_add_ledger_kv("当前军令", ("寻珍军令 · 生效中（余 %d 胜）" % ew) if ew > 0 else "未启用（点主印立即颁布）")
+		_add_ledger_kv(GameText.shop_bag_ui("bag_page.append_provenance_rows_16"), (GameText.shop_bag_ui("bag_page.append_provenance_rows_17") % ew) if ew > 0 else GameText.shop_bag_ui("bag_page.append_provenance_rows_18"))
 	elif use_kind == "charm_drum":
 		var dw := int((_bag.get("charms", {}) as Dictionary).get("drum_wins", 0))
-		_add_ledger_kv("当前鼓令", ("军阵鼓令 · 生效中（余 %d 胜护油）" % dw) if dw > 0 else CopyCatalog.BAG["oil_protect_inactive"])
+		_add_ledger_kv(GameText.shop_bag_ui("bag_page.append_provenance_rows_19"), (GameText.shop_bag_ui("bag_page.append_provenance_rows_20") % dw) if dw > 0 else CopyCatalog.BAG["oil_protect_inactive"])
 	elif use_kind == "temper_forge":
 		var tr := int((_bag.get("charms", {}) as Dictionary).get("temper_ready", 0))
-		_add_ledger_kv("当前玉砂", ("锻炉生效中 · 余 %d 次半料" % tr) if tr > 0 else "未撒炉（最多可叠 3 次）")
+		_add_ledger_kv(GameText.shop_bag_ui("bag_page.append_provenance_rows_21"), (GameText.shop_bag_ui("bag_page.append_provenance_rows_22") % tr) if tr > 0 else GameText.shop_bag_ui("bag_page.append_provenance_rows_23"))
 	elif use_kind == "weather_pray":
 		var wp := _weather_pray_preview()
-		_add_ledger_kv("当下天时", "%s · 每支得 %s" % [String(wp.label), String(wp.yield_text)])
+		_add_ledger_kv(GameText.shop_bag_ui("bag_page.append_provenance_rows_24"), GameText.shop_bag_ui("bag_page.append_provenance_rows_25") % [String(wp.label), String(wp.yield_text)])
 	elif use_kind == "recruit_lobby":
 		var open_n := (_snapshot.get("lobby", []) as Array).size()
-		_add_ledger_kv("招贤席位", ("当前待招募 %d 席 · 必出「出众」旅人" % open_n) if open_n > 0 else "旅团席位已满，暂无需招贤")
+		_add_ledger_kv(GameText.shop_bag_ui("bag_page.append_provenance_rows_26"), (GameText.shop_bag_ui("bag_page.append_provenance_rows_27") % open_n) if open_n > 0 else GameText.shop_bag_ui("bag_page.append_provenance_rows_28"))
 	elif cat == "curios":
 		var dfx := String(slot.get("display_effect_text", ""))
 		if not dfx.is_empty():
-			var d_state := "陈设生效中" if bool(slot.get("displayed", false)) else "陈设后生效"
-			_add_ledger_kv("床之间益", "%s（%s）" % [dfx, d_state])
+			var d_state := GameText.shop_bag_ui("bag_page.append_provenance_rows.d_state") if bool(slot.get("displayed", false)) else GameText.shop_bag_ui("bag_page.append_provenance_rows.d_state_2")
+			_add_ledger_kv(GameText.shop_bag_ui("bag_page.append_provenance_rows_29"), "%s（%s）" % [dfx, d_state])
 		var set_names := _curio_set_hints_for(String(slot.get("id", "")))
 		if not set_names.is_empty():
-			_add_ledger_kv("雅赏套组", set_names)
+			_add_ledger_kv(GameText.shop_bag_ui("bag_page.append_provenance_rows_30"), set_names)
 		if int(slot.get("season", -1)) >= 0:
-			_add_ledger_kv("四时风物", "已藏岁时风物 %d / %d 种" % [int(_bag.get("seasonal_discovered", 0)), int(_bag.get("seasonal_total", 8))])
+			_add_ledger_kv(GameText.shop_bag_ui("bag_page.append_provenance_rows_31"), GameText.shop_bag_ui("bag_page.append_provenance_rows_32") % [int(_bag.get("seasonal_discovered", 0)), int(_bag.get("seasonal_total", 8))])
 		else:
-			_add_ledger_kv(CopyCatalog.BAG["collection_progress_label"], "已识风雅珍玩 %d / %d 种" % [int(_bag.get("curio_discovered", 0)), int(_bag.get("curio_total", 10))])
+			_add_ledger_kv(CopyCatalog.BAG["collection_progress_label"], GameText.shop_bag_ui("bag_page.append_provenance_rows_33") % [int(_bag.get("curio_discovered", 0)), int(_bag.get("curio_total", 10))])
 	elif kind == "inscription":
 		var own_name := String(slot.get("owner_name", ""))
-		_add_ledger_kv("佩戴归属", ("当前由「%s」佩戴" % own_name) if not own_name.is_empty() else "暂存于百宝匣 · 随时可佩")
+		_add_ledger_kv(GameText.shop_bag_ui("bag_page.append_provenance_rows_34"), (GameText.shop_bag_ui("bag_page.append_provenance_rows_35") % own_name) if not own_name.is_empty() else GameText.shop_bag_ui("bag_page.append_provenance_rows_36"))
 
 
 func _add_ledger_kv(k: String, v: String) -> void:
@@ -974,7 +985,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 			var batch_row := HBoxContainer.new()
 			batch_row.add_theme_constant_override("separation", 6)
 			var bl := Label.new()
-			bl.text = "开启份数"
+			bl.text = GameText.shop_bag_ui("bag_page.build_item_controls.bl_text")
 			Typography.apply(bl, &"caption")
 			bl.add_theme_color_override("font_color", UI.MUTED)
 			batch_row.add_child(bl)
@@ -992,9 +1003,9 @@ func _build_item_controls(slot: Dictionary) -> void:
 				batch_row.add_child(nb)
 			washi_body.add_child(batch_row)
 		var eff_b := clampi(_use_batch, 1, qty)
-		_set_seal("%s · ×%d" % [String(slot.use_label), eff_b], true, "立拆立入库，随时可用", func():
+		_set_seal("%s · ×%d" % [String(slot.use_label), eff_b], true, GameText.shop_bag_ui("bag_page.build_item_controls"), func():
 			sound_requested.emit("chest_latch")
-			stamp_fx.trigger("启")
+			stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_2"))
 			bag_action_requested.emit("bag_use", "%s@%d" % [iid, eff_b]))
 
 	elif use_kind == "weather_pray":
@@ -1003,7 +1014,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 			var batch_row := HBoxContainer.new()
 			batch_row.add_theme_constant_override("separation", 6)
 			var bl := Label.new()
-			bl.text = "燃香支数"
+			bl.text = GameText.shop_bag_ui("bag_page.build_item_controls.bl_text_2")
 			Typography.apply(bl, &"caption")
 			bl.add_theme_color_override("font_color", UI.MUTED)
 			batch_row.add_child(bl)
@@ -1021,9 +1032,9 @@ func _build_item_controls(slot: Dictionary) -> void:
 				batch_row.add_child(nb)
 			washi_body.add_child(batch_row)
 		var eff_b := clampi(_use_batch, 1, qty)
-		_set_seal("燃香祈候 · ×%d" % eff_b, true, "%s · 不改动真实天时" % String(wp.label), func():
+		_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_3") % eff_b, true, GameText.shop_bag_ui("bag_page.build_item_controls_4") % String(wp.label), func():
 			sound_requested.emit("seal")
-			stamp_fx.trigger("祈")
+			stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_5"))
 			bag_action_requested.emit("bag_use", "%s@%s:%d" % [iid, _live_weather_cat, eff_b]))
 
 	elif use_kind == "temper_forge":
@@ -1031,7 +1042,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 		var can_t := tr < BagShop.MAX_TEMPER_STACK
 		var go_row := HBoxContainer.new()
 		var go_forge := Button.new()
-		go_forge.text = "前往刀铭刃架 ›"
+		go_forge.text = GameText.shop_bag_ui("bag_page.build_item_controls.go_forge_text")
 		go_forge.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		CraftButtons.style_wood_redirect(go_forge)
 		go_forge.pressed.connect(func():
@@ -1039,10 +1050,10 @@ func _build_item_controls(slot: Dictionary) -> void:
 			forge_requested.emit("inscriptions"))
 		go_row.add_child(go_forge)
 		washi_body.add_child(go_row)
-		_set_seal("撒入锻炉" if can_t else "玉砂已满（%d/%d）" % [tr, BagShop.MAX_TEMPER_STACK], can_t,
-			"下次铸造或精锻刀铭专属材料减半（最多叠 3 次）", func():
+		_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_6") if can_t else GameText.shop_bag_ui("bag_page.build_item_controls_7") % [tr, BagShop.MAX_TEMPER_STACK], can_t,
+			GameText.shop_bag_ui("bag_page.build_item_controls_8"), func():
 				sound_requested.emit("blade_ring")
-				stamp_fx.trigger("淬")
+				stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_9"))
 				bag_action_requested.emit("bag_use", iid))
 
 	elif use_kind == "recruit_lobby":
@@ -1050,7 +1061,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 		var can_r := open_n > 0
 		var go_row := HBoxContainer.new()
 		var go_lobby := Button.new()
-		go_lobby.text = "前往招贤馆 ›"
+		go_lobby.text = GameText.shop_bag_ui("bag_page.build_item_controls.go_lobby_text")
 		go_lobby.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		CraftButtons.style_wood_redirect(go_lobby)
 		go_lobby.pressed.connect(func():
@@ -1058,10 +1069,10 @@ func _build_item_controls(slot: Dictionary) -> void:
 			camp_lobby_requested.emit())
 		go_row.add_child(go_lobby)
 		washi_body.add_child(go_row)
-		_set_seal("递帖招贤" if can_r else "大厅暂无空席", can_r,
-			"免费换新大厅且不占每日免费额，必出「出众」旅人", func():
+		_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_10") if can_r else GameText.shop_bag_ui("bag_page.build_item_controls_11"), can_r,
+			GameText.shop_bag_ui("bag_page.build_item_controls_12"), func():
 				sound_requested.emit("seal")
-				stamp_fx.trigger("帖")
+				stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_13"))
 				bag_action_requested.emit("bag_use", iid))
 
 	elif use_kind == "charm_drum":
@@ -1069,7 +1080,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 		var can_d := dw < BagShop.MAX_CHARM_WINS
 		var go_row := HBoxContainer.new()
 		var go_exp := Button.new()
-		go_exp.text = "前往远征地图 ›"
+		go_exp.text = GameText.shop_bag_ui("bag_page.build_item_controls.go_exp_text")
 		go_exp.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		CraftButtons.style_wood_redirect(go_exp)
 		go_exp.pressed.connect(func():
@@ -1077,10 +1088,10 @@ func _build_item_controls(slot: Dictionary) -> void:
 			expedition_requested.emit())
 		go_row.add_child(go_exp)
 		washi_body.add_child(go_row)
-		_set_seal("擂鼓护油" if can_d else "鼓令已满（%d/%d）" % [dw, BagShop.MAX_CHARM_WINS], can_d,
+		_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_14") if can_d else GameText.shop_bag_ui("bag_page.build_item_controls_15") % [dw, BagShop.MAX_CHARM_WINS], can_d,
 			CopyCatalog.BAG["oil_protect_hint"], func():
 				sound_requested.emit("seal")
-				stamp_fx.trigger("鼓")
+				stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_16"))
 				bag_action_requested.emit("bag_use", iid))
 
 	elif use_kind == "camp_harvest" or use_kind == "charm_fortune" or use_kind == "charm_edict" or use_kind == "seasonal_brew" or use_kind == "seasonal_hearth":
@@ -1089,19 +1100,19 @@ func _build_item_controls(slot: Dictionary) -> void:
 		var seal_lbl := String(slot.use_label)
 		if use_kind == "charm_fortune" and int(charms_cur.get("fortune_wins", 0)) >= BagShop.MAX_CHARM_WINS:
 			can_use = false
-			seal_lbl = "御守已满（%d/%d）" % [int(charms_cur.get("fortune_wins", 0)), BagShop.MAX_CHARM_WINS]
+			seal_lbl = GameText.shop_bag_ui("bag_page.build_item_controls.seal_lbl") % [int(charms_cur.get("fortune_wins", 0)), BagShop.MAX_CHARM_WINS]
 		elif use_kind == "charm_edict" and int(charms_cur.get("edict_wins", 0)) >= BagShop.MAX_CHARM_WINS:
 			can_use = false
-			seal_lbl = "军令已满（%d/%d）" % [int(charms_cur.get("edict_wins", 0)), BagShop.MAX_CHARM_WINS]
-		var hint := "不占离线挂机上限" if use_kind == "camp_harvest" else ("四时佳酿 · 立享收益并赠御守" if use_kind == "seasonal_brew" else (CopyCatalog.BAG["winter_pack_short"] if use_kind == "seasonal_hearth" else "败退与撤离绝不扣次"))
+			seal_lbl = GameText.shop_bag_ui("bag_page.build_item_controls.seal_lbl_2") % [int(charms_cur.get("edict_wins", 0)), BagShop.MAX_CHARM_WINS]
+		var hint: String = GameText.shop_bag_ui("bag_page.build_item_controls.hint") if use_kind == "camp_harvest" else (GameText.shop_bag_ui("bag_page.build_item_controls_17") if use_kind == "seasonal_brew" else (CopyCatalog.BAG["winter_pack_short"] if use_kind == "seasonal_hearth" else GameText.shop_bag_ui("bag_page.build_item_controls_18")))
 		_set_seal(seal_lbl, can_use, hint, func():
 			sound_requested.emit("seal")
-			stamp_fx.trigger("成")
+			stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_daily_stall_2"))
 			bag_action_requested.emit("bag_use", iid))
 
 	elif use_kind == "reroll_hero":
 		var lbl := Label.new()
-		lbl.text = "选择洗练成员"
+		lbl.text = GameText.shop_bag_ui("bag_page.build_item_controls.lbl_text")
 		Typography.apply(lbl, &"caption")
 		lbl.add_theme_color_override("font_color", UI.MUTED)
 		washi_body.add_child(lbl)
@@ -1129,7 +1140,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 				sel_locked = t_locked
 				sel_name = String(t.name)
 			var slip := Button.new()
-			slip.text = "%s%s" % [String(t.name), "·远征" if t_locked else ""]
+			slip.text = "%s%s" % [String(t.name), GameText.shop_bag_ui("bag_page.build_item_controls.slip_text") if t_locked else ""]
 			slip.disabled = t_locked
 			ForgeButtons.style_hero_slip(slip, is_sel, t_locked)
 			slip.pressed.connect(func():
@@ -1140,10 +1151,10 @@ func _build_item_controls(slot: Dictionary) -> void:
 		washi_body.add_child(flow)
 
 		var ok := (not _selected_hero_id.is_empty()) and (not sel_locked)
-		var note := ("将为 %s 免费重掷体/力/敏天赋" % sel_name) if ok else "所选成员正在远征中"
-		_set_seal("施符洗练", ok, note, func():
+		var note := (GameText.shop_bag_ui("bag_page.build_item_controls.note") % sel_name) if ok else GameText.shop_bag_ui("bag_page.build_item_controls.note_2")
+		_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_19"), ok, note, func():
 			sound_requested.emit("seal")
-			stamp_fx.trigger("成")
+			stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_daily_stall_2"))
 			bag_action_requested.emit("bag_use", "%s@%s" % [iid, _selected_hero_id]))
 
 	elif use_kind == "gift_npc":
@@ -1170,20 +1181,15 @@ func _build_item_controls(slot: Dictionary) -> void:
 		flow.add_theme_constant_override("h_separation", 6)
 		flow.add_theme_constant_override("v_separation", 6)
 		var sel_npc_name := ""
-		var gain := int(slot.get("bond_gain", 30))
 		var art_gain := int(slot.get("artisan_bond_gain", 0))
 		var season_gain := int(slot.get("season_bond_gain", 0))
 		var is_in_season := bool(slot.get("in_season", false))
-		if is_in_season and season_gain > gain:
-			gain = season_gain
 		for n: Dictionary in unlocked:
 			var nid := String(n.id)
 			var is_sel := (nid == _selected_npc_id)
 			var is_art := art_gain > 0 and BagShop.is_artisan_npc(nid)
 			if is_sel:
 				sel_npc_name = String(n.name)
-				if is_art:
-					gain = art_gain
 			var slip := Button.new()
 			slip.text = "%s Lv.%d%s" % [String(n.name), int(n.get("bond_level", 0)), "★" if is_art else ""]
 			ForgeButtons.style_hero_slip(slip, is_sel, false)
@@ -1195,10 +1201,10 @@ func _build_item_controls(slot: Dictionary) -> void:
 		washi_body.add_child(flow)
 
 		var ok := not _selected_npc_id.is_empty()
-		var gift_note := CopyCatalog.BAG["gift_seasonal_hint"] if (is_in_season and season_gain > 0) else CopyCatalog.BAG["gift_instant_hint"]
-		_set_seal("赠予 %s · +%d" % [sel_npc_name, gain], ok, gift_note, func():
+		var gift_note: String = CopyCatalog.BAG["gift_seasonal_hint"] if (is_in_season and season_gain > 0) else CopyCatalog.BAG["gift_instant_hint"]
+		_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_20") % sel_npc_name, ok, gift_note, func():
 			sound_requested.emit("seal")
-			stamp_fx.trigger("礼")
+			stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_21"))
 			bag_action_requested.emit("bag_use", "%s@%s" % [iid, _selected_npc_id]))
 
 	else:
@@ -1215,7 +1221,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 
 		var shop_row := HBoxContainer.new()
 		var go_sell := Button.new()
-		go_sell.text = "前往万屋寄售 ›"
+		go_sell.text = GameText.shop_bag_ui("bag_page.build_item_controls.go_sell_text")
 		go_sell.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		CraftButtons.style_wood_redirect(go_sell)
 		go_sell.pressed.connect(func():
@@ -1225,25 +1231,25 @@ func _build_item_controls(slot: Dictionary) -> void:
 		washi_body.add_child(shop_row)
 
 		if is_disp:
-			_set_seal("从床之间取下", true, "取下后收回桐木匣，解除最后 1 件售出保护", func():
+			_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_22"), true, GameText.shop_bag_ui("bag_page.build_item_controls_23"), func():
 				sound_requested.emit("wood")
-				stamp_fx.trigger("收")
+				stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_24"))
 				bag_action_requested.emit("bag_display_curio", iid))
 		elif disp_ids.size() < max_disp:
-			_set_seal("陈设于床之间", true, "激活「%s」" % String(slot.get("display_effect_text", "雅赏增益")), func():
+			_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_25"), true, GameText.shop_bag_ui("bag_page.build_item_controls_26") % String(slot.get("display_effect_text", GameText.shop_bag_ui("bag_page.build_item_controls_27"))), func():
 				sound_requested.emit("seal")
-				stamp_fx.trigger("陈")
+				stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_28"))
 				bag_action_requested.emit("bag_display_curio", iid))
 		else:
-			_set_seal("床之间已满（%d / %d）" % [disp_ids.size(), max_disp], false, "请先从床之间取下一件珍玩", Callable())
+			_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_29") % [disp_ids.size(), max_disp], false, GameText.shop_bag_ui("bag_page.build_item_controls_30"), Callable())
 
 
 func _weather_pray_preview() -> Dictionary:
 	if _live_weather_cat in ["rain", "storm", "drizzle", "typhoon", "shower", "plum_rain"]:
-		return {"label": "风雨淬炉之候（%s）" % _live_weather_title, "yield_text": "金币 +14 · 铁锭 +2 · 灵灰 +2"}
+		return {"label": GameText.shop_bag_ui("bag_page.weather_pray_preview.label") % _live_weather_title, "yield_text": GameText.shop_bag_ui("bag_page.weather_pray_preview.yield_text")}
 	if _live_weather_cat in ["snow", "fog", "frost", "blizzard", "sleet", "cold_snap", "mist"]:
-		return {"label": "雪雾凝晶之候（%s）" % _live_weather_title, "yield_text": "金币 +16 · 星尘 +2 · 琥珀 +2"}
-	return {"label": "晴风采木之候（%s）" % _live_weather_title, "yield_text": "金币 +14 · 木材 +16 · 兽皮 +2"}
+		return {"label": GameText.shop_bag_ui("bag_page.weather_pray_preview.label_2") % _live_weather_title, "yield_text": GameText.shop_bag_ui("bag_page.weather_pray_preview.yield_text_2")}
+	return {"label": GameText.shop_bag_ui("bag_page.weather_pray_preview.label_3") % _live_weather_title, "yield_text": GameText.shop_bag_ui("bag_page.weather_pray_preview.yield_text_3")}
 
 
 func _curio_set_hints_for(curio_id: String) -> String:
@@ -1258,7 +1264,7 @@ func _curio_set_hints_for(curio_id: String) -> String:
 			if disp_ids.has(String(mid)):
 				matched += 1
 		var req := int(sdef.min_count)
-		var state_s := "已激活" if matched >= req else ("%d/%d" % [matched, req])
+		var state_s := GameText.shop_bag_ui("bag_page.curio_set_hints_for.state_s") if matched >= req else ("%d/%d" % [matched, req])
 		parts.append("【%s】%s（%s）" % [String(sdef.name), String(sdef.text), state_s])
 	return " · ".join(parts)
 
@@ -1275,7 +1281,7 @@ func _refresh_curio_display_bar() -> void:
 	var c_disc := int(_bag.get("curio_discovered", 0))
 	var c_tot := int(_bag.get("curio_total", 10))
 	if curio_count_lbl != null:
-		curio_count_lbl.text = "%d / %d · 已识 %d / %d" % [disp_entries.size(), max_disp, c_disc, c_tot]
+		curio_count_lbl.text = GameText.shop_bag_ui("bag_page.refresh_curio_display_bar.curio_count_lbl_text") % [disp_entries.size(), max_disp, c_disc, c_tot]
 	if curio_bonus_lbl != null:
 		var active_sets: Array = _bag.get("curio_active_sets", [])
 		var summary: Array = _bag.get("curio_bonus_summary", [])
@@ -1286,13 +1292,13 @@ func _refresh_curio_display_bar() -> void:
 		for s_txt in summary:
 			line_parts.append(String(s_txt))
 		if line_parts.is_empty():
-			curio_bonus_lbl.text = "点选下方珍玩陈设于床之间，激活营地与商铺雅赏增益，组合同脉珍玩更享共鸣。"
+			curio_bonus_lbl.text = GameText.shop_bag_ui("bag_page.refresh_curio_display_bar.curio_bonus_lbl_text")
 			curio_bonus_lbl.add_theme_color_override("font_color", Color("bda98b"))
 			curio_bonus_lbl.tooltip_text = ""
 		else:
-			curio_bonus_lbl.text = "床之间生效 · " + " · ".join(line_parts)
+			curio_bonus_lbl.text = GameText.shop_bag_ui("bag_page.refresh_curio_display_bar.curio_bonus_lbl_text_2") + " · ".join(line_parts)
 			curio_bonus_lbl.add_theme_color_override("font_color", Color("e6ca86"))
-			curio_bonus_lbl.tooltip_text = "床之间总增益（含当令翻倍与雅赏共鸣）：\n• " + "\n• ".join(line_parts)
+			curio_bonus_lbl.tooltip_text = GameText.tooltips("bag_page.refresh_curio_display_bar.curio_bonus_lbl") % "\n• ".join(line_parts)
 	for child in curio_slots_row.get_children():
 		curio_slots_row.remove_child(child)
 		child.queue_free()
@@ -1320,7 +1326,7 @@ func _refresh_curio_display_bar() -> void:
 			btn.add_theme_stylebox_override("hover", sb_h)
 			btn.add_theme_stylebox_override("pressed", sb)
 			btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			btn.tooltip_text = "点击从床之间取下「%s」\n%s" % [String(ce.name), String(ce.get("effect_text", ""))]
+			btn.tooltip_text = GameText.tooltips("bag_page.refresh_curio_display_bar.btn") % [String(ce.name), String(ce.get("effect_text", ""))]
 			var hb := HBoxContainer.new()
 			hb.set_anchors_preset(Control.PRESET_FULL_RECT)
 			hb.offset_left = 7
@@ -1329,7 +1335,7 @@ func _refresh_curio_display_bar() -> void:
 			hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			hb.add_child(UI.icon_rect(cid, 22))
 			var nl := Label.new()
-			nl.text = String(ce.name) + ("·令" if in_s else "")
+			nl.text = String(ce.name) + (GameText.shop_bag_ui("bag_page.refresh_curio_display_bar.nl_text") if in_s else "")
 			nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			nl.clip_text = true
 			nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1340,14 +1346,14 @@ func _refresh_curio_display_bar() -> void:
 			btn.add_child(hb)
 			btn.pressed.connect(func():
 				sound_requested.emit("wood")
-				stamp_fx.trigger("收")
+				stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_24"))
 				bag_action_requested.emit("bag_display_curio", cid))
 		else:
 			sb.bg_color = Color(0.11, 0.08, 0.05, 0.65)
 			btn.add_theme_stylebox_override("normal", sb)
 			btn.add_theme_stylebox_override("disabled", sb)
 			btn.disabled = true
-			btn.text = "床之间空位"
+			btn.text = GameText.shop_bag_ui("bag_page.refresh_curio_display_bar.btn_text")
 			Typography.apply(btn, &"caption")
 			btn.add_theme_font_size_override("font_size", 11)
 			btn.add_theme_color_override("font_disabled_color", Color("806d58"))
@@ -1366,7 +1372,7 @@ func _refresh_keepsake_equip_bar() -> void:
 	var ks_cnt := int(_bag.get("keepsake_count", 0))
 	var ks_tot := int(_bag.get("keepsake_total", 36))
 	if keepsake_count_lbl != null:
-		keepsake_count_lbl.text = "%d / %d · 已收 %d / %d" % [eq_ids.size(), max_eq, ks_cnt, ks_tot]
+		keepsake_count_lbl.text = GameText.shop_bag_ui("bag_page.refresh_keepsake_equip_bar.keepsake_count_lbl_text") % [eq_ids.size(), max_eq, ks_cnt, ks_tot]
 	if keepsake_bonus_lbl != null:
 		var bonus_tags: Array = _bag.get("keepsake_bonus_summary", [])
 		if bonus_tags.is_empty():
@@ -1378,12 +1384,12 @@ func _refresh_keepsake_equip_bar() -> void:
 			var preview_tags: Array[String] = []
 			for idx in range(mini(4, bonus_tags.size())):
 				preview_tags.append(String(bonus_tags[idx]))
-			var suffix := (" … 共 %d 项" % bonus_tags.size()) if bonus_tags.size() > 4 else ""
-			keepsake_bonus_lbl.text = "当前生效 · %s%s" % [" · ".join(preview_tags), suffix]
+			var suffix := (GameText.shop_bag_ui("bag_page.refresh_keepsake_equip_bar.suffix") % bonus_tags.size()) if bonus_tags.size() > 4 else ""
+			keepsake_bonus_lbl.text = GameText.shop_bag_ui("bag_page.refresh_keepsake_equip_bar.keepsake_bonus_lbl_text") % [" · ".join(preview_tags), suffix]
 			var all_lines: Array[String] = []
 			for t in bonus_tags:
 				all_lines.append("• %s" % String(t))
-			keepsake_bonus_lbl.tooltip_text = "已生效信物总加成（常驻 + 随身佩带）：\n" + "\n".join(all_lines)
+			keepsake_bonus_lbl.tooltip_text = GameText.tooltips("bag_page.refresh_keepsake_equip_bar.keepsake_bonus_lbl") % "\n".join(all_lines)
 	for child in keepsake_slots_row.get_children():
 		keepsake_slots_row.remove_child(child)
 		child.queue_free()
@@ -1410,7 +1416,7 @@ func _refresh_keepsake_equip_bar() -> void:
 			btn.add_theme_stylebox_override("hover", sb_h)
 			btn.add_theme_stylebox_override("pressed", sb)
 			btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			btn.tooltip_text = "点击卸下「%s」\n随身佩带：%s" % [String(ks.get("name", kid)), String(ks.get("equip_text", ""))]
+			btn.tooltip_text = GameText.tooltips("bag_page.refresh_keepsake_equip_bar.btn") % [String(ks.get("name", kid)), String(ks.get("equip_text", ""))]
 			var hb := HBoxContainer.new()
 			hb.set_anchors_preset(Control.PRESET_FULL_RECT)
 			hb.offset_left = 7
@@ -1430,14 +1436,14 @@ func _refresh_keepsake_equip_bar() -> void:
 			btn.add_child(hb)
 			btn.pressed.connect(func():
 				sound_requested.emit("wood")
-				stamp_fx.trigger("卸")
+				stamp_fx.trigger(GameText.shop_bag_ui("bag_page.refresh_keepsake_equip_bar"))
 				bag_action_requested.emit("bag_equip_keepsake", kid))
 		else:
 			sb.bg_color = Color(0.11, 0.08, 0.05, 0.65)
 			btn.add_theme_stylebox_override("normal", sb)
 			btn.add_theme_stylebox_override("disabled", sb)
 			btn.disabled = true
-			btn.text = "佩带空位"
+			btn.text = GameText.shop_bag_ui("bag_page.refresh_keepsake_equip_bar.btn_text")
 			Typography.apply(btn, &"caption")
 			btn.add_theme_font_size_override("font_size", 11)
 			btn.add_theme_color_override("font_disabled_color", Color("806d58"))
@@ -1447,13 +1453,13 @@ func _refresh_keepsake_equip_bar() -> void:
 func _build_keepsake_controls(slot: Dictionary) -> void:
 	var kid := String(slot.id)
 	var nid := String(slot.get("npc_id", ""))
-	var npc_name := String(slot.get("npc_name", "挚友"))
+	var npc_name := String(slot.get("npc_name", GameText.shop_bag_ui("bag_page.build_keepsake_controls.npc_name")))
 	var is_eq := bool(slot.get("equipped", false))
 	var eq_ids: Array = _bag.get("equipped_keepsakes", [])
 	var max_eq := int(_bag.get("keepsake_max_equipped", 3))
 
 	var tip := Label.new()
-	tip.text = "常驻光环全收即效；随身佩带最多 %d 件（已佩 %d / %d）。" % [max_eq, eq_ids.size(), max_eq]
+	tip.text = GameText.shop_bag_ui("bag_page.build_keepsake_controls.tip_text") % [max_eq, eq_ids.size(), max_eq]
 	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	Typography.apply(tip, &"caption")
 	tip.add_theme_color_override("font_color", UI.MUTED)
@@ -1464,7 +1470,7 @@ func _build_keepsake_controls(slot: Dictionary) -> void:
 		visit_row.add_theme_constant_override("separation", 8)
 		var visit_btn := Button.new()
 		visit_btn.name = "VisitKeepsakeFriendBtn"
-		visit_btn.text = "拜访%s ›" % npc_name
+		visit_btn.text = GameText.shop_bag_ui("bag_page.build_keepsake_controls.visit_btn_text") % npc_name
 		visit_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		CraftButtons.style_wood_redirect(visit_btn)
 		visit_btn.pressed.connect(func():
@@ -1474,17 +1480,17 @@ func _build_keepsake_controls(slot: Dictionary) -> void:
 		washi_body.add_child(visit_row)
 
 	if is_eq:
-		_set_seal("卸下信物", true, "卸下后仍保留常驻光环", func():
+		_set_seal(GameText.shop_bag_ui("bag_page.build_keepsake_controls"), true, GameText.shop_bag_ui("bag_page.build_keepsake_controls_2"), func():
 			sound_requested.emit("wood")
-			stamp_fx.trigger("卸")
+			stamp_fx.trigger(GameText.shop_bag_ui("bag_page.refresh_keepsake_equip_bar"))
 			bag_action_requested.emit("bag_equip_keepsake", kid))
 	elif eq_ids.size() < max_eq:
-		_set_seal("随身佩带", true, "激活「%s」" % String(slot.get("equip_text", "")), func():
+		_set_seal(GameText.shop_bag_ui("bag_page.build_ui.ksb_h_text"), true, GameText.shop_bag_ui("bag_page.build_item_controls_26") % String(slot.get("equip_text", "")), func():
 			sound_requested.emit("seal")
-			stamp_fx.trigger("佩")
+			stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_keepsake_controls_3"))
 			bag_action_requested.emit("bag_equip_keepsake", kid))
 	else:
-		_set_seal("佩带已满（%d / %d）" % [eq_ids.size(), max_eq], false, "请先卸下一件已佩信物", Callable())
+		_set_seal(GameText.shop_bag_ui("bag_page.build_keepsake_controls_4") % [eq_ids.size(), max_eq], false, GameText.shop_bag_ui("bag_page.build_keepsake_controls_5"), Callable())
 
 
 func _build_material_controls(slot: Dictionary) -> void:
@@ -1493,21 +1499,21 @@ func _build_material_controls(slot: Dictionary) -> void:
 	var unit_sell := int(slot.get("sell_unit", 0))
 	if mid == "metal":
 		var l := Label.new()
-		l.text = "秘银为星台与决斗稀缺圣材，仅用于居所成员突破、专精重选与终阶觉醒。"
+		l.text = GameText.shop_bag_ui("bag_page.build_material_controls.l_text")
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		Typography.apply(l, &"caption")
 		l.add_theme_color_override("font_color", UI.MUTED)
 		washi_body.add_child(l)
-		_set_seal("不可售卖 · 珍稀圣材", false, CopyCatalog.BAG["mithril_no_shop"], Callable())
+		_set_seal(GameText.shop_bag_ui("bag_page.build_material_controls"), false, CopyCatalog.BAG["mithril_no_shop"], Callable())
 	else:
-		_set_seal("前往红砖熔炉 ›", true, "六系资材全互通转料", func():
+		_set_seal(GameText.shop_bag_ui("bag_page.build_material_controls_2"), true, GameText.shop_bag_ui("bag_page.build_material_controls_3"), func():
 			sound_requested.emit("paper")
 			forge_requested.emit("smelt"))
 		if qty > 0 and unit_sell > 0:
 			quick_sell_btn.visible = true
 			var sell_n := mini(5, qty)
 			var armed := (_sell_armed_key == String(slot.key))
-			quick_sell_btn.text = "确认卖×%d？" % sell_n if armed else ("售×%d +%d" % [sell_n, sell_n * unit_sell])
+			quick_sell_btn.text = GameText.shop_bag_ui("bag_page.build_material_controls.quick_sell_btn_text") % sell_n if armed else (GameText.shop_bag_ui("bag_page.build_material_controls.quick_sell_btn_text_2") % [sell_n, sell_n * unit_sell])
 			ForgeButtons.style_quiet_salvage(quick_sell_btn, armed)
 
 
@@ -1517,7 +1523,7 @@ func _build_inscription_controls(slot: Dictionary) -> void:
 	var owner_locked := bool(slot.get("owner_locked", false))
 
 	var lbl := Label.new()
-	lbl.text = "佩带成员"
+	lbl.text = GameText.shop_bag_ui("bag_page.build_inscription_controls.lbl_text")
 	Typography.apply(lbl, &"caption")
 	lbl.add_theme_color_override("font_color", UI.MUTED)
 	washi_body.add_child(lbl)
@@ -1531,7 +1537,7 @@ func _build_inscription_controls(slot: Dictionary) -> void:
 		var is_mine := (tid == cur_owner)
 		var t_locked := bool(t.get("locked", false))
 		var slip := Button.new()
-		slip.text = "%s%s" % [String(t.name), "·已佩" if is_mine else ("·远征" if t_locked else "")]
+		slip.text = "%s%s" % [String(t.name), GameText.shop_bag_ui("bag_page.build_inscription_controls.slip_text") if is_mine else (GameText.shop_bag_ui("bag_page.build_item_controls.slip_text") if t_locked else "")]
 		slip.disabled = t_locked or (owner_locked and not is_mine)
 		ForgeButtons.style_hero_slip(slip, is_mine, slip.disabled)
 		slip.pressed.connect(func():
@@ -1540,12 +1546,12 @@ func _build_inscription_controls(slot: Dictionary) -> void:
 				bag_action_requested.emit("forge_equip_inscription", "%d@" % uid)
 			else:
 				sound_requested.emit("blade_ring")
-				stamp_fx.trigger("佩")
+				stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_keepsake_controls_3"))
 				bag_action_requested.emit("forge_equip_inscription", "%d@%s" % [uid, tid]))
 		flow.add_child(slip)
 	washi_body.add_child(flow)
 
-	_set_seal("前往锻坊精锻 ›", true, CopyCatalog.BAG["inscription_usage_note"], func():
+	_set_seal(GameText.shop_bag_ui("bag_page.build_inscription_controls"), true, CopyCatalog.BAG["inscription_usage_note"], func():
 		sound_requested.emit("paper")
 		forge_requested.emit("inscriptions"))
 
@@ -1553,7 +1559,7 @@ func _build_inscription_controls(slot: Dictionary) -> void:
 func _build_oil_controls(slot: Dictionary) -> void:
 	var oid := String(slot.id)
 	var lbl := Label.new()
-	lbl.text = "涂抹队伍 · 仅胜场扣次"
+	lbl.text = GameText.shop_bag_ui("bag_page.build_oil_controls.lbl_text")
 	Typography.apply(lbl, &"caption")
 	lbl.add_theme_color_override("font_color", UI.MUTED)
 	washi_body.add_child(lbl)
@@ -1577,7 +1583,7 @@ func _build_oil_controls(slot: Dictionary) -> void:
 		var tidx := t
 		tbtn.pressed.connect(func():
 			sound_requested.emit("paper")
-			stamp_fx.trigger("涂")
+			stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_oil_controls"))
 			bag_action_requested.emit("forge_apply_oil", "%s@%d" % [oid, tidx]))
 
 		var tr := HBoxContainer.new()
@@ -1604,7 +1610,7 @@ func _build_oil_controls(slot: Dictionary) -> void:
 		th.add_theme_color_override("font_color", UI.INK)
 		tc.add_child(th)
 		var ts := Label.new()
-		ts.text = ("%s·余%d" % [active_name.left(2), charges]) if has_oil else "点击涂抹"
+		ts.text = (GameText.shop_bag_ui("bag_page.build_oil_controls.ts_text") % [active_name.left(2), charges]) if has_oil else GameText.shop_bag_ui("bag_page.build_oil_controls.ts_text_2")
 		ts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		Typography.apply(ts, &"caption")
 		ts.add_theme_font_size_override("font_size", 11)
@@ -1614,7 +1620,7 @@ func _build_oil_controls(slot: Dictionary) -> void:
 		team_row.add_child(tbtn)
 	washi_body.add_child(team_row)
 
-	_set_seal("前往锻坊熬制 ›", true, CopyCatalog.BAG["oil_refill_tip"], func():
+	_set_seal(GameText.shop_bag_ui("bag_page.build_oil_controls_2"), true, CopyCatalog.BAG["oil_refill_tip"], func():
 		sound_requested.emit("paper")
 		forge_requested.emit("oils"))
 
@@ -1629,7 +1635,7 @@ func _on_quick_sell_pressed() -> void:
 		_sell_timer = 0.0
 		set_process(false)
 		sound_requested.emit("seal")
-		stamp_fx.trigger("售")
+		stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_sell_counter_7"))
 		var kind := String(slot.kind)
 		if kind == "item":
 			bag_action_requested.emit("shop_sell_item", "%s@1" % String(slot.id))

@@ -4,7 +4,7 @@ extends Control
 ## - Top strip: 1-line Name · Title + 5 miniature plum-blossom bond dots (+ quiet moon glyph when sleeping)
 ## - Top-right walnut rim: 6 glazed celadon Tea-Spirit beads (茶兴 X/6)
 ## - Artifact tray: 5-6 curated non-rectangular 1.5x NEAREST physical artifacts (or wake bell + codex when sleeping)
-## - Hovering any paid artifact floats ONLY a minimal pixel Cost Chip ([icon] -N); 0-cost items show no slip!
+## - Hovering an artifact shows a washi slip with its explanation, costs and rewards where applicable.
 ## - 1-click direct switching to another NPC in the scene, wheel cycling, right-click or click-outside to close.
 
 signal interact_requested(npc_id: String, verb: String)
@@ -14,20 +14,19 @@ signal cycle_requested(direction: int)
 signal closed
 
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
 const Artifacts = preload("res://scripts/views/camp/camp_tea_artifacts.gd")
 const ArtifactBtn = preload("res://scripts/views/camp/camp_tea_artifact_btn.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 
 const IVORY := Color("fbf1dc")
-const INK := Color("34291f")
 const MUTED := Color("73624e")
 const GOLD_HI := Color("f7dc8e")
 const SEAL := Color("b03f2c")
 const SEAL_HI := Color("de5b45")
 const INDIGO_HI := Color("7ba6d4")
 const BAMBOO_HI := Color("a8cc93")
-const CELADON_HI := Color("a2cfc0")
 
 var is_open := false
 var current_npc_id := ""
@@ -408,7 +407,7 @@ func _populate() -> void:
 			_play_btn.configure_artifact("omikuji_box", String(pui.caption), "", MUTED, String(pui.detail), "disabled", null, [])
 		else:
 			_play_btn.disabled = not _costs_affordable(pcosts)
-			_play_btn.configure_artifact("omikuji_box", String(pui.caption), "", BAMBOO_HI, String(pui.detail), "normal", null, pcosts, String(pui.get("reward", "")))
+			_play_btn.configure_artifact("omikuji_box", String(pui.caption), "", BAMBOO_HI, String(pui.detail), "normal", null, pcosts, String(pui.get("reward", "")), pui.get("reward_amounts", {}), pui.get("reward_options", {}))
 
 		# 3. Gift / Daily Wish (Furoshiki — visual brocade+Noshi signifies Daily Wish without text spoilers!)
 		var gifted := bool(info.get("gifted_today", false))
@@ -474,7 +473,7 @@ func _populate() -> void:
 						_moment_btn.configure_artifact("ema_plaque", String(mui.caption), "", MUTED, String(mui.detail), "disabled", null, [])
 					else:
 						_moment_btn.disabled = not _costs_affordable(mcosts)
-						_moment_btn.configure_artifact("ema_plaque", String(mui.caption), "", GOLD_HI, String(mui.detail), ema_v, null, mcosts, String(mui.get("reward", "")))
+						_moment_btn.configure_artifact("ema_plaque", String(mui.caption), "", GOLD_HI, String(mui.detail), ema_v, null, mcosts, String(mui.get("reward", "")), mui.get("reward_amounts", {}), mui.get("reward_options", {}))
 				"favor":
 					var fdone := bool(info.get("favor_done_today", false))
 					var fcosts := CampNpcs.action_cost_items(current_npc_id, "favor", _snapshot)
@@ -496,7 +495,7 @@ func _populate() -> void:
 						_toast_btn.configure_artifact("sake_cup", String(tui.caption), "", MUTED, String(tui.detail), "disabled", null, [])
 					else:
 						_toast_btn.disabled = not _costs_affordable(tcosts)
-						_toast_btn.configure_artifact("sake_cup", String(tui.caption), "", SEAL_HI, String(tui.detail), "normal", null, tcosts, String(tui.get("reward", "")))
+						_toast_btn.configure_artifact("sake_cup", String(tui.caption), "", SEAL_HI, String(tui.detail), "normal", null, tcosts, String(tui.get("reward", "")), tui.get("reward_amounts", {}), tui.get("reward_options", {}))
 				"lesson":
 					var ldone := bool(info.get("lesson_done_today", false))
 					var lcosts := CampNpcs.action_cost_items(current_npc_id, "lesson", _snapshot)
@@ -507,7 +506,7 @@ func _populate() -> void:
 						_lesson_btn.configure_artifact("craft_lesson", String(lui.caption), "", MUTED, String(lui.detail), "disabled", null, [])
 					else:
 						_lesson_btn.disabled = not _costs_affordable(lcosts)
-						_lesson_btn.configure_artifact("craft_lesson", String(lui.caption), "", INDIGO_HI, String(lui.detail), "normal", null, lcosts, String(lui.get("reward", "")))
+						_lesson_btn.configure_artifact("craft_lesson", String(lui.caption), "", INDIGO_HI, String(lui.detail), "normal", null, lcosts, String(lui.get("reward", "")), lui.get("reward_amounts", {}), lui.get("reward_options", {}))
 				"rumor":
 					var rdone := bool(info.get("rumor_done_today", false)) or int(npcs_data.get("rumors_remaining", CampNpcs.RUMOR_DAILY_CAP)) <= 0
 					var rcosts := CampNpcs.action_cost_items(current_npc_id, "rumor", _snapshot)
@@ -545,7 +544,7 @@ func _open_bag_gift_menu() -> void:
 	for i in gifts.size():
 		var g: Dictionary = gifts[i]
 		var gid := String(g.id)
-		_bag_gift_popup.add_item("%s ×%d" % [String(g.name), int(g.qty)], i)
+		_bag_gift_popup.add_icon_item(UI.Icons.item(String(g.get("icon_id", gid))), "%s ×%d" % [String(g.name), int(g.qty)], i)
 		_bag_gift_popup.set_item_metadata(i, gid)
 	var r := _bag_gift_btn.get_global_rect()
 	_bag_gift_popup.position = Vector2i(int(r.position.x), int(r.position.y - maxi(72, gifts.size() * 28 + 16)))
@@ -667,40 +666,30 @@ func _draw_hover_slip() -> void:
 	var font := Typography.CAPTION
 	if font == null:
 		return
+	var bounds := (_hover_slip.get_global_transform_with_canvas().affine_inverse() * get_viewport_rect()).grow(-12.0)
+	var visible_y := Vector2(bounds.position.y, bounds.end.y)
+	var below_y := _tray.size.y + 8.0
+	var anchor := HoverPlacement.rect_in(_hover_slip, _tray)
 	if _beads_hovered:
-		var txt := "今日互动次数（茶兴） · 余 %d/%d" % [_tea_rem, _tea_max]
-		var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-		var bw := tw + 18.0
-		var bh := 22.0
-		var cx := _beads_rect.position.x + _beads_rect.size.x * 0.5
-		var p_sz_b := size if size.x > 100.0 else Vector2(1120.0, 700.0)
-		var bx := clampf(floorf(cx - bw * 0.5), 12.0 - _tray.position.x, maxf(12.0 - _tray.position.x, p_sz_b.x - 12.0 - _tray.position.x - bw))
-		var by := -26.0
-		var paper := Color("f7f0df")
-		_hover_slip.draw_rect(Rect2(bx + 2.0, by + 3.0, bw - 2.0, bh), Color(0.06, 0.03, 0.01, 0.28))
-		_hover_slip.draw_rect(Rect2(bx + 2.0, by, bw - 4.0, bh), paper)
-		_hover_slip.draw_rect(Rect2(bx, by + 2.0, bw, bh - 4.0), paper)
-		_hover_slip.draw_rect(Rect2(bx + 2.0, by, bw - 4.0, 2.0), CELADON_HI)
-		_hover_slip.draw_string(font, Vector2(bx + 9.0, by + 15.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, INK)
+		var txt := GameText.npc_interactions("camp_neighbor_dossier.draw_hover_slip.txt") % [_tea_rem, _tea_max]
+		anchor.position.x = _beads_rect.get_center().x
+		anchor.size.x = 0.0
+		Artifacts.draw_action_slip(_hover_slip, anchor, txt, [], font, Callable(UI, "resource_icon"))
 		return
 	if _hovered_btn == null or not is_instance_valid(_hovered_btn) or not _hovered_btn.visible:
 		return
-	if _hovered_btn.detail_text.is_empty() and _hovered_btn.cost_items.is_empty():
+	if not _hovered_btn.has_hover_copy():
 		return
-	var target_cx := _hovered_btn.global_position.x - _tray.global_position.x + _hovered_btn.size.x * 0.5
-	var p_sz := size if size.x > 100.0 else Vector2(1120.0, 700.0)
-	var min_x := 12.0 - _tray.position.x
-	var max_x := p_sz.x - 12.0 - _tray.position.x
+	anchor.position.x = HoverPlacement.rect_in(_hover_slip, _hovered_btn).get_center().x
+	anchor.size.x = 0.0
 	Artifacts.draw_action_slip(
 		_hover_slip,
-		target_cx,
-		-26.0,
-		min_x,
-		max_x,
+		anchor,
 		_hovered_btn.detail_text,
 		_hovered_btn.cost_items,
 		font,
 		Callable(UI, "resource_icon"),
 		_hovered_btn.reward_text,
-		_hovered_btn.reward_amounts
+		_hovered_btn.reward_amounts,
+		_hovered_btn.reward_options
 	)

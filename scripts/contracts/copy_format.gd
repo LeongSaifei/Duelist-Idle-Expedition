@@ -130,8 +130,12 @@ static func join_meta(parts: Array, sep := SEP_DOT) -> String:
 	return sep.join(cleaned)
 
 
-static func resource_item(res_id: String, amount: int, signed := false, use_mul := false) -> String:
-	var label := Glossary.resource_name(res_id)
+static func resource_icon(res_id: String) -> String:
+	return "[[icon:%s]]" % res_id if Glossary.is_known_resource(res_id) else Glossary.resource_name(res_id)
+
+
+static func resource_item(res_id: String, amount: int, signed := false, use_mul := false, icons := false) -> String:
+	var label := resource_icon(res_id) if icons else Glossary.resource_name(res_id)
 	if use_mul:
 		return "%s %s%s" % [label, SYM_MUL, amount_exact(amount)]
 	if signed:
@@ -145,7 +149,8 @@ static func resource_bundle(
 	sep := SEP_DOT,
 	signed := false,
 	use_mul := false,
-	empty_text := ""
+	empty_text := "",
+	icons := false
 ) -> String:
 	var parts: PackedStringArray = []
 	for rid in Glossary.RESOURCE_ORDER:
@@ -154,7 +159,7 @@ static func resource_bundle(
 		var amount := int(bundle[rid])
 		if amount == 0:
 			continue
-		parts.append(resource_item(rid, amount, signed, use_mul))
+		parts.append(resource_item(rid, amount, signed, use_mul, icons))
 	if parts.is_empty():
 		return empty_text
 	return sep.join(parts)

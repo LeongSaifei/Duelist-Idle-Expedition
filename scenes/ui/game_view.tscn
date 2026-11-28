@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/views/shared/scene_copy.gd" id="scene_copy"]
+[ext_resource type="JSON" path="res://data/copy/scenes/game_view.json" id="copy_data"]
+
 [ext_resource type="Script" path="res://scripts/views/shared/game_view.gd" id="1"]
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/camp/camp_dock.tscn" id="3"]
@@ -30,7 +33,6 @@ grow_vertical = 2
 
 [node name="RestoreDock" type="Button" parent="."]
 visible = false
-tooltip_text = "显示营地"
 mouse_default_cursor_shape = 2
 layout_mode = 1
 anchors_preset = 15
@@ -42,6 +44,7 @@ icon = ExtResource("7")
 expand_icon = true
 theme_override_constants/icon_max_width = 24
 metadata/game_ref = "restore_dock"
+tooltip_text = "@copy"
 
 [node name="FloatingShadow" type="Control" parent="."]
 visible = false
@@ -116,3 +119,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.1, 0.07, 0.04, 0.3)
 metadata/game_ref = "dock_blocker"
+
+[node name="SceneCopy" type="Node" parent="."]
+script = ExtResource("scene_copy")
+labels = ExtResource("copy_data")

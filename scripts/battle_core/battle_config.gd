@@ -164,16 +164,16 @@ static func validate_class_definition(class_id: String, definition: Dictionary) 
 	for field in CLASS_FIELDS:
 		var field_name := String(field)
 		if not definition.has(field_name):
-			errors.append("%s 缺少字段 %s" % [class_id, field_name])
+			errors.append(GameText.battle_ui("battle_config.validate_class_definition") % [class_id, field_name])
 			continue
 		var raw = definition[field_name]
 		var raw_type := typeof(raw)
 		if raw_type != TYPE_INT and raw_type != TYPE_FLOAT:
-			errors.append("%s.%s 必须是数值" % [class_id, field_name])
+			errors.append(GameText.battle_ui("battle_config.validate_class_definition_2") % [class_id, field_name])
 			continue
 		var number := float(raw)
 		if not is_finite(number):
-			errors.append("%s.%s 必须是有限数值" % [class_id, field_name])
+			errors.append(GameText.battle_ui("battle_config.validate_class_definition_3") % [class_id, field_name])
 			continue
 		values[field_name] = number
 	if not errors.is_empty():
@@ -194,34 +194,34 @@ static func validate_class_definition(class_id: String, definition: Dictionary) 
 	var is_ranged := class_id == "archer" or class_id == "mage"
 
 	if hp <= 0.0:
-		errors.append("%s.hp 必须为正有限数" % class_id)
+		errors.append(GameText.battle_ui("battle_config.validate_class_definition_4") % class_id)
 	if radius <= 0.0:
-		errors.append("%s.radius 必须为正有限数" % class_id)
+		errors.append(GameText.battle_ui("battle_config.validate_class_definition_5") % class_id)
 	elif radius > MAX_RADIUS + NUMERIC_EPSILON:
-		errors.append("%s.radius 不得大于 0.5" % class_id)
+		errors.append(GameText.battle_ui("battle_config.validate_class_definition_6") % class_id)
 	if move_speed <= 0.0:
-		errors.append("%s.move_speed 必须为正有限数" % class_id)
+		errors.append(GameText.battle_ui("battle_config.validate_class_definition_7") % class_id)
 	if damage < 0.0:
-		errors.append("%s.damage 必须为非负数" % class_id)
+		errors.append(GameText.battle_ui("battle_config.validate_class_definition_8") % class_id)
 	if attack_range < 0.0:
-		errors.append("%s.range 必须为非负数" % class_id)
+		errors.append(GameText.battle_ui("battle_config.validate_class_definition_9") % class_id)
 	if windup < 0.0:
-		errors.append("%s.windup 必须为非负数" % class_id)
+		errors.append(GameText.battle_ui("battle_config.validate_class_definition_10") % class_id)
 	if backswing < 0.0:
-		errors.append("%s.backswing 必须为非负数" % class_id)
+		errors.append(GameText.battle_ui("battle_config.validate_class_definition_11") % class_id)
 	if aoe_radius < 0.0:
-		errors.append("%s.aoe_radius 必须为非负数" % class_id)
+		errors.append(GameText.battle_ui("battle_config.validate_class_definition_12") % class_id)
 	if is_ranged and projectile_speed <= 0.0:
-		errors.append("远程职业 %s 的 projectile_speed 必须为正数" % class_id)
+		errors.append(GameText.battle_ui("battle_config.validate_class_definition_13") % class_id)
 	if not is_ranged and not is_melee and projectile_speed < 0.0:
 		# 契约外职业不做形态假设，仍按非负数校验，避免负弹速进入模拟。
-		errors.append("%s.projectile_speed 必须为非负数" % class_id)
+		errors.append(GameText.battle_ui("battle_config.validate_class_definition_14") % class_id)
 	if attack_interval <= 0.0:
-		errors.append("%s.attack_interval 必须为正数" % class_id)
+		errors.append(GameText.battle_ui("battle_config.validate_class_definition_15") % class_id)
 	elif attack_interval + NUMERIC_EPSILON < windup + backswing:
-		errors.append("%s.attack_interval 必须不小于 windup+backswing" % class_id)
+		errors.append(GameText.battle_ui("battle_config.validate_class_definition_16") % class_id)
 	if is_melee and windup > 0.0:
-		errors.append("近战职业 %s 的 windup 必须为 0" % class_id)
+		errors.append(GameText.battle_ui("battle_config.validate_class_definition_17") % class_id)
 	return errors
 
 
@@ -229,21 +229,21 @@ static func validate_class_definition(class_id: String, definition: Dictionary) 
 static func validate_classes(definitions: Dictionary) -> Array[String]:
 	var errors: Array[String] = []
 	if definitions.is_empty():
-		errors.append("职业配置为空")
+		errors.append(GameText.battle_ui("battle_config.validate_classes"))
 		return errors
 	var known := class_ids()
 	for class_id in known:
 		if not definitions.has(class_id):
-			errors.append("缺少职业配置 %s" % class_id)
+			errors.append(GameText.battle_ui("battle_config.validate_classes_2") % class_id)
 			continue
 		var definition = definitions[class_id]
 		if typeof(definition) != TYPE_DICTIONARY:
-			errors.append("职业 %s 的配置必须是字典" % class_id)
+			errors.append(GameText.battle_ui("battle_config.validate_classes_3") % class_id)
 			continue
 		errors.append_array(validate_class_definition(class_id, definition))
 	for key in definitions.keys():
 		if not known.has(String(key)):
-			errors.append("未知职业 %s" % String(key))
+			errors.append(GameText.battle_ui("battle_config.validate_classes_4") % String(key))
 	return errors
 
 
@@ -251,42 +251,42 @@ static func validate_classes(definitions: Dictionary) -> Array[String]:
 static func validate_map(map: Dictionary) -> Array[String]:
 	var errors: Array[String] = []
 	if map.is_empty():
-		errors.append("地图配置为空")
+		errors.append(GameText.battle_ui("battle_config.validate_map"))
 		return errors
 	if typeof(map.get("id", null)) != TYPE_STRING or String(map["id"]).strip_edges().is_empty():
-		errors.append("地图 id 必须是非空字符串")
+		errors.append(GameText.battle_ui("battle_config.validate_map_2"))
 	if typeof(map.get("name", null)) != TYPE_STRING:
-		errors.append("地图 name 必须是字符串")
+		errors.append(GameText.battle_ui("battle_config.validate_map_3"))
 	var width_raw = map.get("width", null)
 	var height_raw = map.get("height", null)
 	if typeof(width_raw) != TYPE_INT or typeof(height_raw) != TYPE_INT:
-		errors.append("地图 width/height 必须是整数")
+		errors.append(GameText.battle_ui("battle_config.validate_map_4"))
 		return errors
 	var width := int(width_raw)
 	var height := int(height_raw)
 	if width <= 0 or height <= 0:
-		errors.append("地图 width/height 必须为正整数")
+		errors.append(GameText.battle_ui("battle_config.validate_map_5"))
 		return errors
 	var deployment_raw = map.get("deployment", null)
 	if typeof(deployment_raw) != TYPE_ARRAY:
-		errors.append("地图 deployment 必须是字符串数组")
+		errors.append(GameText.battle_ui("battle_config.validate_map_6"))
 		return errors
 	var rows: Array = deployment_raw
 	if rows.size() != height:
-		errors.append("地图 deployment 行数与 height 不一致")
+		errors.append(GameText.battle_ui("battle_config.validate_map_7"))
 		return errors
 	for row_index in rows.size():
 		if typeof(rows[row_index]) != TYPE_STRING:
-			errors.append("地图第 %d 行必须是字符串" % (row_index + 1))
+			errors.append(GameText.battle_ui("battle_config.validate_map_8") % (row_index + 1))
 			continue
 		var line := String(rows[row_index])
 		if line.length() != width:
-			errors.append("地图第 %d 行长度与 width 不一致" % (row_index + 1))
+			errors.append(GameText.battle_ui("battle_config.validate_map_9") % (row_index + 1))
 			continue
 		for column_index in line.length():
 			var code := line[column_index]
 			if code != "0" and code != "1" and code != "2":
-				errors.append("地图第 %d 行第 %d 列字符非法" % [row_index + 1, column_index + 1])
+				errors.append(GameText.battle_ui("battle_config.validate_map_10") % [row_index + 1, column_index + 1])
 				break
 	return errors
 
@@ -295,10 +295,10 @@ static func validate_map(map: Dictionary) -> Array[String]:
 static func validate_deployment(map: Dictionary, placements: Array, max_units: int = 4) -> Array[String]:
 	var errors: Array[String] = []
 	if max_units <= 0:
-		errors.append("人数上限必须为正整数")
+		errors.append(GameText.battle_ui("battle_config.validate_deployment"))
 		return errors
 	if placements.is_empty():
-		errors.append("至少需要部署一个单位")
+		errors.append(GameText.battle_ui("battle_config.validate_deployment_2"))
 		return errors
 	var width := int(map.get("width", 0))
 	var height := int(map.get("height", 0))
@@ -307,65 +307,65 @@ static func validate_deployment(map: Dictionary, placements: Array, max_units: i
 	var red_count := 0
 	var blue_count := 0
 	for index in placements.size():
-		var label := "第 %d 个部署" % (index + 1)
+		var label := GameText.battle_ui("battle_config.validate_deployment.label") % (index + 1)
 		var raw = placements[index]
 		if typeof(raw) != TYPE_DICTIONARY:
-			errors.append("%s 必须是字典" % label)
+			errors.append(GameText.battle_ui("battle_config.validate_deployment_3") % label)
 			continue
 		var placement: Dictionary = raw
 		if typeof(placement.get("id", null)) != TYPE_STRING or String(placement["id"]).is_empty():
-			errors.append("%s 的 id 必须是非空字符串" % label)
+			errors.append(GameText.battle_ui("battle_config.validate_deployment_4") % label)
 		else:
 			var unit_id := String(placement["id"])
 			if seen_ids.has(unit_id):
-				errors.append("部署 id 重复：%s" % unit_id)
+				errors.append(GameText.battle_ui("battle_config.validate_deployment_5") % unit_id)
 			else:
 				seen_ids[unit_id] = true
 		var team := ""
 		if typeof(placement.get("team", null)) != TYPE_STRING:
-			errors.append("%s 的 team 必须是字符串" % label)
+			errors.append(GameText.battle_ui("battle_config.validate_deployment_6") % label)
 		else:
 			team = String(placement["team"])
 			if team != TEAM_RED and team != TEAM_BLUE:
-				errors.append("%s 的 team 非法：%s" % [label, team])
+				errors.append(GameText.battle_ui("battle_config.validate_deployment_7") % [label, team])
 				team = ""
 		if typeof(placement.get("class_id", null)) != TYPE_STRING or String(placement["class_id"]).is_empty():
-			errors.append("%s 的 class_id 必须是非空字符串" % label)
+			errors.append(GameText.battle_ui("battle_config.validate_deployment_8") % label)
 		var position_raw = placement.get("position", null)
 		if typeof(position_raw) != TYPE_VECTOR2:
-			errors.append("%s 的 position 必须是 Vector2" % label)
+			errors.append(GameText.battle_ui("battle_config.validate_deployment_9") % label)
 			continue
 		var position: Vector2 = position_raw
 		if not is_finite(position.x) or not is_finite(position.y):
-			errors.append("%s 的 position 必须是有限坐标" % label)
+			errors.append(GameText.battle_ui("battle_config.validate_deployment_10") % label)
 			continue
 		var cell := Vector2i(int(floor(position.x)), int(floor(position.y)))
 		if cell.x < 0 or cell.y < 0 or cell.x >= width or cell.y >= height:
-			errors.append("%s 超出地图边界" % label)
+			errors.append(GameText.battle_ui("battle_config.validate_deployment_11") % label)
 			continue
 		var center := Vector2(float(cell.x) + 0.5, float(cell.y) + 0.5)
 		if position.distance_to(center) > CENTER_EPSILON:
-			errors.append("%s 必须落在格心，一格一人" % label)
+			errors.append(GameText.battle_ui("battle_config.validate_deployment_12") % label)
 		var cell_key := "%d,%d" % [cell.x, cell.y]
 		if occupied.has(cell_key):
-			errors.append("同一格重复部署：(%d, %d)" % [cell.x, cell.y])
+			errors.append(GameText.battle_ui("battle_config.validate_deployment_13") % [cell.x, cell.y])
 		else:
 			occupied[cell_key] = true
 		if team != "":
 			if allowed_team_at(map, cell) != team:
-				errors.append("%s 的格子 (%d, %d) 不允许 %s 方部署" % [label, cell.x, cell.y, team])
+				errors.append(GameText.battle_ui("battle_config.validate_deployment_14") % [label, cell.x, cell.y, team])
 			if team == TEAM_RED:
 				red_count += 1
 			else:
 				blue_count += 1
 	if red_count == 0:
-		errors.append("红方至少需要一个单位")
+		errors.append(GameText.battle_ui("battle_config.validate_deployment_15"))
 	if blue_count == 0:
-		errors.append("蓝方至少需要一个单位")
+		errors.append(GameText.battle_ui("battle_config.validate_deployment_16"))
 	if red_count > max_units:
-		errors.append("红方单位数超过上限 %d" % max_units)
+		errors.append(GameText.battle_ui("battle_config.validate_deployment_17") % max_units)
 	if blue_count > max_units:
-		errors.append("蓝方单位数超过上限 %d" % max_units)
+		errors.append(GameText.battle_ui("battle_config.validate_deployment_18") % max_units)
 	return errors
 
 
@@ -375,7 +375,7 @@ static func _normal_map() -> Dictionary:
 		rows.append("1110000222")
 	return {
 		"id": "normal",
-		"name": "常规 10x8",
+		"name": GameText.battle_ui("battle_config.normal_map.name"),
 		"width": 10,
 		"height": 8,
 		"deployment": rows
@@ -391,7 +391,7 @@ static func _interleaved_map() -> Dictionary:
 	rows.append("11022")
 	return {
 		"id": "interleaved",
-		"name": "交错 5x5",
+		"name": GameText.battle_ui("battle_config.interleaved_map.name"),
 		"width": 5,
 		"height": 5,
 		"deployment": rows

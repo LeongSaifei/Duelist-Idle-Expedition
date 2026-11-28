@@ -43,7 +43,7 @@ func load_progress() -> void:
 		var fixed: Dictionary = model.ledger.repair_pollution(model) if "ledger" in model and model.ledger != null else {}
 		if not fixed.is_empty():
 			saves.write(model.export_state())
-			pollution_notice = ("检测到存档残留经济测试的补给库存（金币 %s · 木材 %s），已扣回测试补给并重算成就。现在是 金币 %s · 木材 %s。" % [
+			pollution_notice = (GameText.interface("game_controller.load_progress.pollution_notice") % [
 				_grouped(int(fixed.get("gold", 0))), _grouped(int(fixed.get("wood", 0))),
 				_grouped(int(model.state.gold)), _grouped(int(model.state.wood))])
 		offline_reward = model.apply_offline(int(Time.get_unix_time_from_system()))
@@ -93,7 +93,7 @@ func attach_view(value: Control, load_preferences := true) -> void:
 		if not stored.has("camp_environment"):
 			save_preferences(view.get_preferences())
 	refresh()
-	view.show_message("点击营地设施进行管理；从远征入口准备出发。")
+	view.show_message(GameText.interface("game_controller.attach_view"))
 	if not saves.warning.is_empty():
 		view.show_message(saves.warning)
 	elif int(offline_reward.get("seconds", 0)) >= 60:
@@ -219,8 +219,8 @@ func flush_pending_save() -> void:
 func save(explicit: bool) -> bool:
 	if _is_economy_test_active():
 		if explicit:
-			view.show_message("经济测试期间不写存档；关闭测试后会恢复到开启前的进度。")
-		view.set_save_status("经济测试中 · 不写存档", false)
+			view.show_message(GameText.interface("game_controller.save"))
+		view.set_save_status(GameText.interface("game_controller.save_2"), false)
 		return false
 	var result: Error = saves.write(model.export_state())
 	if result == OK:
@@ -232,32 +232,32 @@ func save(explicit: bool) -> bool:
 	if result != OK and services != null:
 		var phase := String(saves.get("last_write_phase")) if "last_write_phase" in saves else ""
 		services.logger.warn(&"save", "Save write failed", {"error": int(result), "manual": explicit, "phase": phase})
-	var status := "保存失败 · 请检查磁盘或存档版本" if result != OK else "已保存 " + Time.get_time_string_from_system()
+	var status := GameText.interface("game_controller.save.status") if result != OK else GameText.interface("game_controller.save_3") + Time.get_time_string_from_system()
 	if explicit:
 		if result == OK:
-			view.show_message("旅团进度已保存。")
+			view.show_message(GameText.interface("game_controller.save_4"))
 		else:
-			view.show_message(saves.warning if not saves.writable else "保存失败，当前进度仍在内存中。错误码：%d" % result)
+			view.show_message(saves.warning if not saves.writable else GameText.interface("game_controller.save_5") % result)
 	view.set_save_status(status, result != OK)
 	return result == OK
 
 func repair_test_pollution() -> void:
 	if not ("ledger" in model and model.ledger != null):
-		view.show_message("当前版本不支持清理测试补给。")
+		view.show_message(GameText.interface("game_controller.repair_test_pollution"))
 		return
 	if _is_economy_test_active():
-		view.show_message("先关闭经济测试再清理：测试开着的时候资源本来就是补满的。")
+		view.show_message(GameText.interface("game_controller.repair_test_pollution_2"))
 		return
 	var fixed: Dictionary = model.ledger.repair_pollution(model)
 	if fixed.is_empty():
-		view.show_message("当前存档里没有测试补给的痕迹，不需要清理。")
+		view.show_message(GameText.interface("game_controller.repair_test_pollution_3"))
 		return
 	var saved := save(false)
-	view.show_message("已清理测试补给：金币 %s · 木材 %s，%d 项材料归零，%d 条成就不再成立。现在是 金币 %s · 木材 %s。%s" % [
+	view.show_message(GameText.interface("game_controller.repair_test_pollution_4") % [
 		_grouped(int(fixed.get("gold", 0))), _grouped(int(fixed.get("wood", 0))),
 		int(fixed.get("materials", 0)), int(fixed.get("dropped", 0)),
 		_grouped(int(model.state.gold)), _grouped(int(model.state.wood)),
-		"已写入存档。" if saved else "存档写入失败，本次运行仍然有效。"])
+		GameText.interface("game_controller.repair_test_pollution_5") if saved else GameText.interface("game_controller.repair_test_pollution_6")])
 	refresh()
 
 
@@ -280,7 +280,7 @@ func new_game() -> void:
 		view.backup_info = saves.latest_reset_backup_info()
 	refresh()
 	view.reset_session()
-	view.show_message("新旅团已建立，等待远征准备。旧进度已独立备份，可从设置里的「恢复重置前的进度」取回。")
+	view.show_message(GameText.interface("game_controller.new_game"))
 
 
 ## 恢复最近一次重置前的进度。失败时什么都不改——恢复本身不该变成第二次事故。
@@ -300,29 +300,29 @@ func restore_backup() -> void:
 		view.backup_info = saves.latest_reset_backup_info()
 	refresh()
 	view.reset_session()
-	view.show_message("已恢复重置前的进度（备份 %s）。" % String(result.file).get_file())
+	view.show_message(GameText.interface("game_controller.restore_backup") % String(result.file).get_file())
 
 
 ## 导出当前正式进度为独立 JSON 文件（测试模式下阻止导出，避免导出污染数据）。
 func export_save_to_path(dest_path: String) -> bool:
 	if _is_economy_test_active():
-		view.show_message("经济测试期间不导出存档；请先关闭经济测试再导出正式进度。")
+		view.show_message(GameText.interface("game_controller.export_save_to_path"))
 		return false
 	if not saves.has_method("export_to_file"):
-		view.show_message("当前存储后端不支持导出存档。")
+		view.show_message(GameText.interface("game_controller.export_save_to_path_2"))
 		return false
 	var err: Error = saves.export_to_file(model.export_state(), dest_path)
 	if err == OK:
-		view.show_message("已导出旅团存档至 %s。" % dest_path.get_file())
+		view.show_message(GameText.interface("game_controller.export_save_to_path_3") % dest_path.get_file())
 		return true
-	view.show_message("导出存档失败（错误码 %d），请检查目标路径权限。" % err)
+	view.show_message(GameText.interface("game_controller.export_save_to_path_4") % err)
 	return false
 
 
 ## 从外部 JSON 文件导入存档：覆盖前自动将当前进度留存为重置备份，校验失败则完全不动当前进度。
 func import_save_from_path(src_path: String) -> bool:
 	if not saves.has_method("import_from_file"):
-		view.show_message("当前存储后端不支持导入存档。")
+		view.show_message(GameText.interface("game_controller.import_save_from_path"))
 		return false
 	if _is_economy_test_active():
 		set_economy_test(false)
@@ -341,12 +341,12 @@ func import_save_from_path(src_path: String) -> bool:
 		view.backup_info = saves.latest_reset_backup_info()
 	refresh()
 	view.reset_session()
-	view.show_message("已导入旅团存档（%s），原进度已自动留存为旧档备份。" % src_path.get_file())
+	view.show_message(GameText.interface("game_controller.import_save_from_path_2") % src_path.get_file())
 	return true
 
 func save_preferences(values: Dictionary) -> void:
 	if not restoring_preferences and preferences.write(values) != OK:
-		view.show_message("显示设置保存失败，本次运行仍然有效。")
+		view.show_message(GameText.interface("game_controller.save_preferences"))
 
 func request_quit() -> void:
 	if view.has_active_dialog():
@@ -356,7 +356,7 @@ func request_quit() -> void:
 	if save(false):
 		exit_requested.emit()
 	else:
-		view.show_modal("保存失败，仍要退出？", "最新进度尚未写入磁盘。取消后可以重试保存。", "仍然退出", func(): exit_requested.emit(), true)
+		view.show_modal(GameText.interface("game_controller.request_quit"), GameText.interface("game_controller.request_quit_2"), GameText.interface("game_controller.request_quit_3"), func(): exit_requested.emit(), true)
 
 func dispose() -> void:
 	if services != null and services.bus.environment_changed.is_connected(_on_environment_changed):

@@ -34,7 +34,7 @@ static func prepare_layouts(campaign: Dictionary, layouts: Dictionary, errors: A
 		var issues: Array[String] = []
 		var map_data := Config.normalize_map(layouts.maps[id], issues)
 		if map_data.get("id") != id:
-			issues.append("布局键与 map.id 不一致")
+			issues.append(GameText.battle_ui("expedition_catalog.prepare_layouts"))
 		for issue in issues:
 			errors.append("%s/maps/%s: %s" % [LAYOUTS_PATH, id, issue])
 		if issues.is_empty():
@@ -61,6 +61,11 @@ static func _check_routes(layouts: Dictionary, maps: Dictionary, region_count: i
 			errors.append("%s/by_stage/%s: unknown stage or layout" % [LAYOUTS_PATH, key])
 
 
+static func stage_template(campaign: Dictionary, index: int) -> Dictionary:
+	var overrides: Dictionary = campaign.get("stage_overrides", {})
+	return overrides.get(stage_id(index), campaign.stage_templates[index % STAGES_PER_REGION])
+
+
 static func validate(campaign: Dictionary, layouts: Dictionary, errors: Array[String]) -> void:
 	_check_visuals(campaign, errors)
 	if campaign.stage_templates.size() != STAGES_PER_REGION:
@@ -68,9 +73,19 @@ static func validate(campaign: Dictionary, layouts: Dictionary, errors: Array[St
 		return
 	if layouts.is_empty() or layouts.default_by_slot.size() != STAGES_PER_REGION:
 		return
-	for slot in STAGES_PER_REGION:
-		var template: Dictionary = campaign.stage_templates[slot]
+	var overrides: Dictionary = campaign.get("stage_overrides", {})
+	var ids := {}
+	for index: int in campaign.regions.size() * STAGES_PER_REGION:
+		ids[stage_id(index)] = true
+	for id in overrides:
+		if not ids.has(id):
+			errors.append("%s/stage_overrides/%s: unknown stage" % [CAMPAIGN_PATH, id])
+	for index: int in campaign.regions.size() * STAGES_PER_REGION:
+		var slot := index % STAGES_PER_REGION
+		var template := stage_template(campaign, index)
 		var path := "%s/stage_templates/%d" % [CAMPAIGN_PATH, slot]
+		if overrides.has(stage_id(index)):
+			path = "%s/stage_overrides/%s" % [CAMPAIGN_PATH, stage_id(index)]
 		var duel := slot + 1 == DUEL_STAGE
 		if template.waves.is_empty() or bool(template.get("duel", false)) != duel:
 			errors.append(path + ": invalid duel flag or empty waves")
@@ -88,14 +103,12 @@ static func validate(campaign: Dictionary, layouts: Dictionary, errors: Array[St
 				var position := Vector2(float(enemy.cell[0]) + 0.5, float(enemy.cell[1]) + 0.5)
 				placements.append({"id": "e%d" % placements.size(), "team": Config.TEAM_BLUE,
 					"class_id": enemy.class_id, "position": position})
-			for region in campaign.regions.size():
-				var index: int = region * STAGES_PER_REGION + slot
-				var id := layout_id(layouts, index)
-				var map_data: Dictionary = layouts.maps.get(id, {})
-				if map_data.is_empty():
-					continue
-				for issue in Config.validate_deployment(map_data, placements, MAX_UNITS, {}, [Config.TEAM_BLUE]):
-					errors.append("%s (%s / %s): %s" % [wave_path, stage_id(index), id, issue])
+			var id := layout_id(layouts, index)
+			var map_data: Dictionary = layouts.maps.get(id, {})
+			if map_data.is_empty():
+				continue
+			for issue in Config.validate_deployment(map_data, placements, MAX_UNITS, {}, [Config.TEAM_BLUE]):
+				errors.append("%s (%s / %s): %s" % [wave_path, stage_id(index), id, issue])
 		if bosses != (1 if duel else 0):
 			errors.append(path + ": expected exactly one boss for the duel template")
 

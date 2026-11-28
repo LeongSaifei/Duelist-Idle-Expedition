@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/views/shared/scene_copy.gd" id="scene_copy"]
+[ext_resource type="JSON" path="res://data/copy/scenes/roster_page.json" id="copy_data"]
+
 [ext_resource type="PackedScene" path="res://scenes/ui/components/character_browser.tscn" id="browser"]
 [ext_resource type="Script" path="res://scripts/views/residence/roster_page.gd" id="script"]
 [ext_resource type="PackedScene" path="res://scenes/ui/components/growth_action.tscn" id="growth"]
@@ -23,7 +26,7 @@
 [node name="RosterPage" instance=ExtResource("browser")]
 script = ExtResource("script")
 card_height = 128.0
-index_caption = "武者名录"
+index_caption = "@copy"
 metadata/game_ref = "roster_browser"
 
 [node name="Filter" type="Button" parent="Index/Content/Filters"]
@@ -35,14 +38,14 @@ metadata/game_ref = "filter"
 visible = false
 layout_mode = 2
 theme_type_variation = "CaptionLabel"
-text = "武者档案"
 theme_override_colors/font_color = Color(0.59, 0.28, 0.20, 1)
+text = "@copy"
 
 [node name="Heading" type="Label" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
 visible = false
 theme_type_variation = "HeadingLabel"
-text = "战场资质"
+text = "@copy"
 
 [node name="HpRow" type="HBoxContainer" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
@@ -60,14 +63,14 @@ stretch_mode = 5
 [node name="Caption" type="Label" parent="Details/Journal/Body/Scroll/Content/HpRow"]
 layout_mode = 2
 theme_type_variation = "BodyLabel"
-text = "生命"
 size_flags_horizontal = 3
+text = "@copy"
 
 [node name="Value" type="Label" parent="Details/Journal/Body/Scroll/Content/HpRow"]
 layout_mode = 2
 theme_type_variation = "ValueLabel"
-text = "—"
 metadata/game_ref = "stat_values.hp"
+text = "@copy"
 
 [node name="AtkRow" type="HBoxContainer" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
@@ -85,14 +88,14 @@ stretch_mode = 5
 [node name="Caption" type="Label" parent="Details/Journal/Body/Scroll/Content/AtkRow"]
 layout_mode = 2
 theme_type_variation = "BodyLabel"
-text = "攻击"
 size_flags_horizontal = 3
+text = "@copy"
 
 [node name="Value" type="Label" parent="Details/Journal/Body/Scroll/Content/AtkRow"]
 layout_mode = 2
 theme_type_variation = "ValueLabel"
-text = "—"
 metadata/game_ref = "stat_values.atk"
+text = "@copy"
 
 [node name="DefRow" type="HBoxContainer" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
@@ -110,14 +113,14 @@ stretch_mode = 5
 [node name="Caption" type="Label" parent="Details/Journal/Body/Scroll/Content/DefRow"]
 layout_mode = 2
 theme_type_variation = "BodyLabel"
-text = "防御"
 size_flags_horizontal = 3
+text = "@copy"
 
 [node name="Value" type="Label" parent="Details/Journal/Body/Scroll/Content/DefRow"]
 layout_mode = 2
 theme_type_variation = "ValueLabel"
-text = "—"
 metadata/game_ref = "stat_values.def"
+text = "@copy"
 
 [node name="IntervalRow" type="HBoxContainer" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
@@ -135,14 +138,14 @@ stretch_mode = 5
 [node name="Caption" type="Label" parent="Details/Journal/Body/Scroll/Content/IntervalRow"]
 layout_mode = 2
 theme_type_variation = "BodyLabel"
-text = "间隔"
 size_flags_horizontal = 3
+text = "@copy"
 
 [node name="Value" type="Label" parent="Details/Journal/Body/Scroll/Content/IntervalRow"]
 layout_mode = 2
 theme_type_variation = "ValueLabel"
-text = "—"
 metadata/game_ref = "stat_values.interval"
+text = "@copy"
 
 [node name="Rule1" type="HSeparator" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
@@ -150,8 +153,8 @@ layout_mode = 2
 [node name="SkillHeading" type="Label" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
 theme_type_variation = "CaptionLabel"
-text = "战技"
 theme_override_colors/font_color = Color(0.59, 0.28, 0.20, 1)
+text = "@copy"
 
 [node name="Skill" type="RichTextLabel" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
@@ -167,8 +170,8 @@ layout_mode = 2
 metadata/game_ref = "training_panel"
 
 [node name="Title" parent="Details/Journal/Body/Scroll/Content/Training"]
-text = "修习"
 metadata/game_ref = "training_title"
+text = "@copy"
 
 [node name="Preview" parent="Details/Journal/Body/Scroll/Content/Training"]
 metadata/game_ref = "upgrade_preview"
@@ -177,7 +180,6 @@ metadata/game_ref = "upgrade_preview"
 metadata/game_ref = "hero_reason"
 
 [node name="Action" parent="Details/Journal/Body/Scroll/Content/Training"]
-text = "招募武者"
 theme_type_variation = "PrimaryButton"
 texture_filter = 1
 metadata/game_ref = "upgrade"
@@ -185,14 +187,15 @@ icon = ExtResource("samurai_recruit")
 theme_override_constants/icon_max_width = 18
 theme_override_constants/h_separation = 8
 expand_icon = true
+text = "@copy"
 
 [node name="Equipment" parent="Details/Journal/Body/Scroll/Content" instance=ExtResource("growth")]
 layout_mode = 2
 metadata/game_ref = "gear_panel"
 
 [node name="Title" parent="Details/Journal/Body/Scroll/Content/Equipment"]
-text = "兵装"
 metadata/game_ref = "gear_title"
+text = "@copy"
 
 [node name="Preview" parent="Details/Journal/Body/Scroll/Content/Equipment"]
 metadata/game_ref = "forge_preview"
@@ -201,7 +204,6 @@ metadata/game_ref = "forge_preview"
 metadata/game_ref = "forge_reason"
 
 [node name="Action" parent="Details/Journal/Body/Scroll/Content/Equipment"]
-text = "强化兵装"
 theme_type_variation = "PrimaryButton"
 texture_filter = 1
 metadata/game_ref = "forge"
@@ -209,6 +211,7 @@ icon = ExtResource("samurai_forge")
 theme_override_constants/icon_max_width = 18
 theme_override_constants/h_separation = 8
 expand_icon = true
+text = "@copy"
 
 [node name="Index" parent="."]
 metadata/game_ref = "roster_listing"
@@ -259,3 +262,7 @@ metadata/game_ref = "selection_empty"
 
 [node name="Content" parent="Details/Journal/Body/Scroll"]
 theme_override_constants/separation = 6
+
+[node name="SceneCopy" type="Node" parent="."]
+script = ExtResource("scene_copy")
+labels = ExtResource("copy_data")

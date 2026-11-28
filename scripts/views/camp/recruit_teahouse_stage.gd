@@ -207,7 +207,7 @@ func present_candidates(snapshot: Dictionary, current_selected: String) -> void:
 			"job": String(hero.get("job", "")),
 			"visual_id": String(hero.get("visual_id", "")),
 			"material": String(member_data.get("material", "wood")),
-			"material_name": String(member_data.get("material_name", "木材")),
+			"material_name": String(member_data.get("material_name", GameText.camp_ui("camp_recruit_dossier.present_candidate.mat_name"))),
 		}
 		candidates.append(entry)
 		_entry_map[cid] = entry
@@ -249,7 +249,7 @@ func play_recruit_celebration(hero_id: String, hero_name := "") -> void:
 	_celebrations.append({
 		"id": hero_id,
 		"pos": foot,
-		"label": "已招募" if hero_name.is_empty() else "%s · 已招募" % hero_name,
+		"label": GameText.camp_ui("recruit_teahouse_stage.play_recruit_celebration.label") if hero_name.is_empty() else GameText.camp_ui("recruit_teahouse_stage.play_recruit_celebration") % hero_name,
 		"time": 0.0,
 		"duration": 1.35,
 	})
@@ -569,7 +569,7 @@ func _candidate_tooltip(cid: String) -> String:
 	if not h_job.is_empty():
 		parts.append(h_job)
 	if not mat_name.is_empty():
-		parts.append("产出%s" % mat_name)
+		parts.append(GameText.camp_ui("recruit_teahouse_stage.candidate_tooltip") % mat_name)
 	return " · ".join(parts)
 
 
@@ -578,7 +578,7 @@ func _get_tooltip(at_position: Vector2) -> String:
 	if not hit.is_empty():
 		return _candidate_tooltip(hit)
 	if _hit_prop_at(at_position) == "noren":
-		return "掀帘步出庭院（Esc / 右键）"
+		return GameText.camp_ui("recruit_teahouse_stage.get_tooltip")
 	return ""
 
 
@@ -621,7 +621,7 @@ func _gui_input(event: InputEvent) -> void:
 			_hovered_prop = prop
 			var pointer := not hit.is_empty() or not prop.is_empty()
 			mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if pointer else Control.CURSOR_ARROW
-			tooltip_text = _candidate_tooltip(hit) if not hit.is_empty() else ("掀帘步出庭院（Esc / 右键）" if prop == "noren" else "")
+			tooltip_text = _candidate_tooltip(hit) if not hit.is_empty() else (GameText.tooltips("recruit_teahouse_stage.gui_input.tooltip_text") if prop == "noren" else "")
 			if entered_noren and motion_enabled:
 				_noren_impulse = maxf(_noren_impulse, 0.35)
 			_sync_actor_lighting()
@@ -686,7 +686,7 @@ func _draw_floor_markers() -> void:
 		c.draw_rect(Rect2(tr_e.position.x + 4.0, tr_e.get_center().y - 1.0, 2.0, 2.0), GOLD_HI)
 		c.draw_rect(Rect2(tr_e.end.x - 6.0, tr_e.get_center().y - 1.0, 2.0, 2.0), GOLD_HI)
 		var e_font: Font = Typography.CAPTION
-		var e_txt := "← 庭院"
+		var e_txt := GameText.camp_ui("camp_storehouse_stage.draw_dynamic_scene.tag_txt")
 		var ew := e_font.get_string_size(e_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 		c.draw_string(e_font, Vector2(ex + (tw_e - ew) * 0.5, ey + 17.0), e_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("fae6b4"))
 
@@ -813,7 +813,7 @@ func _draw_foreground_overlay() -> void:
 		for pt in [Vector2(sx + 7.0, sy + 7.0), Vector2(sx + sw - 9.0, sy + 7.0), Vector2(sx + 7.0, sy + sh - 9.0), Vector2(sx + sw - 9.0, sy + sh - 9.0)]:
 			ov.draw_rect(Rect2(pt, Vector2(2.0, 2.0)), GOLD)
 		var fnt: Font = Typography.HEADING
-		var txt := "暂无可招募成员"
+		var txt := GameText.camp_ui("camp_management_presenter.update_courtyard_tooltips.v_txt")
 		var tw := fnt.get_string_size(txt, HORIZONTAL_ALIGNMENT_CENTER, -1, 18).x
 		ov.draw_string(fnt, Vector2(sx + (sw - tw) * 0.5, sy + 39.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("f6ebd0"))
 	else:

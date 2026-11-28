@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/views/shared/scene_copy.gd" id="scene_copy"]
+[ext_resource type="JSON" path="res://data/copy/scenes/character_index.json" id="copy_data"]
+
 [ext_resource type="Script" path="res://scripts/views/shared/overlay_scroll_container.gd" id="overlay_scroll"]
 [ext_resource type="Script" path="res://scripts/views/shared/character_index.gd" id="script"]
 [ext_resource type="StyleBox" path="res://assets/ui/codex/index.tres" id="paper"]
@@ -22,9 +25,9 @@ layout_mode = 2
 [node name="Title" type="Label" parent="Content/Heading"]
 layout_mode = 2
 theme_type_variation = "CaptionLabel"
-text = "卷目 / 旅团异闻录"
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.56, 0.28, 0.19, 1)
+text = "@copy"
 
 [node name="Count" type="Label" parent="Content/Heading"]
 layout_mode = 2
@@ -36,10 +39,10 @@ layout_mode = 2
 
 [node name="Search" type="LineEdit" parent="Content"]
 layout_mode = 2
-placeholder_text = "搜索名称 / 系谱"
 right_icon = ExtResource("samurai_search")
 icon_expand_mode = 1
 clear_button_enabled = true
+placeholder_text = "@copy"
 
 [node name="Filters" type="VBoxContainer" parent="Content"]
 layout_mode = 2
@@ -57,9 +60,9 @@ size_flags_horizontal = 3
 [node name="Empty" type="Label" parent="Content/Scroll/Cards"]
 layout_mode = 2
 theme_type_variation = "CaptionLabel"
-text = "没有符合条件的角色。"
 visible = false
 autowrap_mode = 3
+text = "@copy"
 
 [node name="Grid" type="GridContainer" parent="Content/Scroll/Cards"]
 layout_mode = 2
@@ -67,3 +70,7 @@ columns = 3
 size_flags_horizontal = 3
 theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 12
+
+[node name="SceneCopy" type="Node" parent="."]
+script = ExtResource("scene_copy")
+labels = ExtResource("copy_data")

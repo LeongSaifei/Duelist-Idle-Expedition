@@ -12,7 +12,7 @@ const UIIcons = preload("res://scripts/views/shared/ui_icons.gd")
 const ItemIcons = preload("res://scripts/views/shared/item_icons.gd")
 const MapChrome = preload("res://scripts/views/expedition/expedition_map_chrome.gd")
 const WASHI_TEX = preload("res://assets/ui/samurai/textures/washi_paper.png")
-const SLOT_ROLES = Specs.SLOT_ROLES
+static var SLOT_ROLES := Specs.SLOT_ROLES
 const DeploymentCard = preload("res://scripts/views/expedition/expedition_formation_card.gd").DeploymentCard
 
 
@@ -60,7 +60,7 @@ static func _build_team_picker(host: Control) -> void:
 		button.focus_mode = Control.FOCUS_NONE
 		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		button.text = ""
-		button.tooltip_text = "%s · 切换当前出征队伍" % Glossary.team_name(i)
+		button.tooltip_text = GameText.tooltips("expedition_formation_presenter.build_team_picker.button") % Glossary.team_name(i)
 
 		var empty  := StyleBoxEmpty.new()
 		var hov := UI.make_box(Color("e5d8bc", 0.56), Color.TRANSPARENT, 2)
@@ -98,11 +98,11 @@ static func _build_team_picker(host: Control) -> void:
 	host._roster_sep.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.team_picker.add_child(host._roster_sep)
 
-	var roster_pack  = _make_pill_icon_button(host, "TeamRosterButton", "编队", UIIcons.get_texture("party", &"light"), 50)
+	var roster_pack  = _make_pill_icon_button(host, "TeamRosterButton", GameText.battle_ui("expedition_formation_presenter.build_team_picker.roster_pack"), UIIcons.get_texture("party", &"light"), 50)
 	host.roster_pill_button = roster_pack.button
 	host._roster_pill_icon = roster_pack.icon
 	host._roster_pill_label = roster_pack.label
-	host.roster_pill_button.tooltip_text = "双营点将 · 拖拽调整甲队与乙队成员（T）"
+	host.roster_pill_button.tooltip_text = GameText.tooltips("expedition_formation_presenter.build_team_picker.host_roster_pill_button")
 	host.roster_pill_button.pressed.connect(host.toggle_dual_roster)
 	host.team_picker.add_child(host.roster_pill_button)
 
@@ -113,7 +113,7 @@ static func _build_team_picker(host: Control) -> void:
 	host._team_sep.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.team_picker.add_child(host._team_sep)
 
-	var oil_pack  = _make_pill_icon_button(host, "TeamOilButton", "药油", UIIcons.get_texture("oil", &"light"), 52)
+	var oil_pack  = _make_pill_icon_button(host, "TeamOilButton", GameText.battle_ui("expedition_formation_presenter.build_team_picker.oil_pack"), UIIcons.get_texture("oil", &"light"), 52)
 	host.oil_button = oil_pack.button
 	host._oil_pill_icon = oil_pack.icon
 	host._oil_pill_label = oil_pack.label
@@ -137,7 +137,7 @@ static func _build_team_picker(host: Control) -> void:
 	host._charm_sep.visible = false
 	host.team_picker.add_child(host._charm_sep)
 
-	var charm_pack  = _make_pill_icon_button(host, "TeamCharmButton", "符令", UIIcons.get_texture("ema", &"light"), 52)
+	var charm_pack  = _make_pill_icon_button(host, "TeamCharmButton", GameText.battle_ui("expedition_formation_presenter.build_team_picker.charm_pack"), UIIcons.get_texture("ema", &"light"), 52)
 	host.charm_prep_button = charm_pack.button
 	host._charm_pill_icon = charm_pack.icon
 	host._charm_pill_label = charm_pack.label
@@ -237,8 +237,8 @@ static func _refresh_team_oil_button(host: Control) -> void:
 	var dark_ui  := bool(t.get("dark", false))
 	var surf: StringName = &"dark" if dark_ui else &"light"
 	if not active_id.is_empty() and charges > 0:
-		var lbl_txt  := "余%d场" % charges
-		host.oil_button.text = "%s·余%d" % [active_name.left(2), charges]
+		var lbl_txt  := GameText.battle_ui("expedition_formation_presenter.refresh_team_oil_button.lbl_txt") % charges
+		host.oil_button.text = GameText.battle_ui("expedition_formation_presenter.refresh_team_oil_button.host_oil_button_text") % [active_name.left(2), charges]
 		if host._oil_pill_icon != null:
 			host._oil_pill_icon.texture = ItemIcons.texture("oil_" + active_id)
 		if host._oil_pill_label != null:
@@ -249,11 +249,11 @@ static func _refresh_team_oil_button(host: Control) -> void:
 		host.oil_button.tooltip_text = CopyCatalog.EXPEDITION["oil_active_tip_fmt"] % [
 			Glossary.team_name(host.selected_team), active_name, String(entry.get("effect_text", "")), charges]
 	else:
-		host.oil_button.text = "药油"
+		host.oil_button.text = GameText.battle_ui("expedition_formation_presenter.build_team_picker.oil_pack")
 		if host._oil_pill_icon != null:
 			host._oil_pill_icon.texture = UIIcons.get_texture("oil", surf)
 		if host._oil_pill_label != null:
-			host._oil_pill_label.text = "药油"
+			host._oil_pill_label.text = GameText.battle_ui("expedition_formation_presenter.build_team_picker.oil_pack")
 			host._oil_pill_label.add_theme_color_override("font_color", Color(t.ink))
 		if host._oil_active_dot != null:
 			host._oil_active_dot.visible = false
@@ -275,9 +275,9 @@ static func _open_charm_menu(host: Control) -> void:
 		return
 	var charms: Dictionary = (host._projection.get("bag", {}) as Dictionary).get("charms", {})
 	var defs  := [
-		{"id": "fortune_omamori", "name": Glossary.ITEMS["fortune_omamori"], "wins_key": "fortune_wins", "desc": "金木 +35%（+3 胜）"},
-		{"id": "swift_edict", "name": Glossary.ITEMS["swift_edict"], "wins_key": "edict_wins", "desc": "赠专属材 · 珍玩翻倍（+3 胜）"},
-		{"id": "war_drum_order", "name": Glossary.ITEMS["war_drum_order"], "wins_key": "drum_wins", "desc": "胜局护油不扣次（+3 胜）"},
+		{"id": "fortune_omamori", "name": Glossary.ITEMS["fortune_omamori"], "wins_key": "fortune_wins", "desc": GameText.battle_ui("expedition_formation_presenter.open_charm_menu.desc")},
+		{"id": "swift_edict", "name": Glossary.ITEMS["swift_edict"], "wins_key": "edict_wins", "desc": GameText.battle_ui("expedition_formation_presenter.open_charm_menu.desc_2")},
+		{"id": "war_drum_order", "name": Glossary.ITEMS["war_drum_order"], "wins_key": "drum_wins", "desc": GameText.battle_ui("expedition_formation_presenter.open_charm_menu.desc_3")},
 	]
 	host.charm_prep_popup.clear()
 	for i in defs.size():
@@ -285,12 +285,12 @@ static func _open_charm_menu(host: Control) -> void:
 		var iid  := String(d.id)
 		var qty  = _bag_owned_qty(host, iid)
 		var active_w  := int(charms.get(String(d.wins_key), 0))
-		var status_s  := ("生效余 %d · 持 %d" % [active_w, qty]) if active_w > 0 else ("行囊持 %d" % qty)
+		var status_s  := (GameText.battle_ui("expedition_formation_presenter.open_charm_menu.status_s") % [active_w, qty]) if active_w > 0 else (GameText.battle_ui("expedition_formation_presenter.open_charm_menu.status_s_2") % qty)
 		host.charm_prep_popup.add_item("%s（%s）· %s" % [String(d.name), status_s, String(d.desc)], i)
 		host.charm_prep_popup.set_item_metadata(i, iid)
 		host.charm_prep_popup.set_item_disabled(i, qty <= 0 or active_w >= BagShop.MAX_CHARM_WINS)
 	host.charm_prep_popup.add_separator()
-	host.charm_prep_popup.add_item("前往万屋采买符令 →", 99)
+	host.charm_prep_popup.add_item(GameText.battle_ui("expedition_formation_presenter.open_charm_menu"), 99)
 	host.charm_prep_popup.set_item_metadata(host.charm_prep_popup.item_count - 1, "__shop__")
 	var r  = host.charm_prep_button.get_global_rect()
 	host.charm_prep_popup.position = Vector2i(int(r.position.x), int(r.position.y - 132.0))
@@ -321,11 +321,11 @@ static func _refresh_team_charm_button(host: Control) -> void:
 	var owned_total  = _bag_owned_qty(host, "fortune_omamori") + _bag_owned_qty(host, "swift_edict") + _bag_owned_qty(host, "war_drum_order")
 	var active_parts: Array[String] = []
 	if fw > 0:
-		active_parts.append("招财·余%d" % fw)
+		active_parts.append(GameText.battle_ui("expedition_formation_presenter.refresh_team_charm_button") % fw)
 	if ew > 0:
-		active_parts.append("寻珍·余%d" % ew)
+		active_parts.append(GameText.battle_ui("expedition_formation_presenter.refresh_team_charm_button_2") % ew)
 	if dw > 0:
-		active_parts.append("鼓令·余%d" % dw)
+		active_parts.append(GameText.battle_ui("expedition_formation_presenter.refresh_team_charm_button_3") % dw)
 	var show_btn  = (not active_parts.is_empty()) or (owned_total > 0)
 	host.charm_prep_button.visible = show_btn
 	host._charm_sep.visible = show_btn
@@ -343,20 +343,20 @@ static func _refresh_team_charm_button(host: Control) -> void:
 			host._charm_pill_label.text = active_parts[0].split("·")[-1]
 			host._charm_pill_label.add_theme_color_override("font_color", Color("f4cc72") if dark else UI.SEAL)
 	elif active_parts.size() > 1:
-		host.charm_prep_button.text = "符令·%d" % active_parts.size()
+		host.charm_prep_button.text = GameText.battle_ui("expedition_formation_presenter.refresh_team_charm_button.host_charm_prep_button_text") % active_parts.size()
 		if host._charm_pill_label != null:
-			host._charm_pill_label.text = "符令·%d" % active_parts.size()
+			host._charm_pill_label.text = GameText.battle_ui("expedition_formation_presenter.refresh_team_charm_button.host_charm_prep_button_text") % active_parts.size()
 			host._charm_pill_label.add_theme_color_override("font_color", Color("f4cc72") if dark else UI.SEAL)
 	else:
-		host.charm_prep_button.text = "符令"
+		host.charm_prep_button.text = GameText.battle_ui("expedition_formation_presenter.build_team_picker.charm_pack")
 		if host._charm_pill_label != null:
-			host._charm_pill_label.text = "符令"
+			host._charm_pill_label.text = GameText.battle_ui("expedition_formation_presenter.build_team_picker.charm_pack")
 			host._charm_pill_label.add_theme_color_override("font_color", Color(t.ink))
 	var tip_lines: Array[String] = []
 	if not active_parts.is_empty():
-		tip_lines.append("当前生效：" + " / ".join(active_parts))
+		tip_lines.append(GameText.battle_ui("expedition_formation_presenter.refresh_team_charm_button_4") + " / ".join(active_parts))
 	if owned_total > 0:
-		tip_lines.append("行囊可启用符令共 %d 件（点击一键佩带）" % owned_total)
+		tip_lines.append(GameText.battle_ui("expedition_formation_presenter.refresh_team_charm_button_5") % owned_total)
 	host.charm_prep_button.tooltip_text = "\n".join(tip_lines)
 
 
@@ -418,12 +418,12 @@ static func _refresh_team_icons(host: Control) -> void:
 		var state_note  := ""
 		if host.team_snaps.has(i):
 			var ph  := String(host.team_snaps[i].get("phase", ""))
-			state_note = " · 布阵中" if ph == "deploy" else " · 作战中"
+			state_note = GameText.battle_ui("expedition_formation_presenter.refresh_team_icons.state_note") if ph == "deploy" else GameText.battle_ui("expedition_formation_presenter.refresh_team_icons")
 		elif count == 0:
-			state_note = " · 空编（点此展开点将卷）"
+			state_note = GameText.battle_ui("expedition_formation_presenter.refresh_team_icons.state_note_2")
 		elif active:
-			state_note = " · 再点展开点将卷"
-		host.team_cards[i].tooltip_text = "%s · %d/%d 人%s" % [tname, count, cap, state_note]
+			state_note = GameText.battle_ui("expedition_formation_presenter.refresh_team_icons.state_note_3")
+		host.team_cards[i].tooltip_text = GameText.tooltips("expedition_formation_presenter.refresh_team_icons") % [tname, count, cap, state_note]
 
 
 static func _on_team_card_pressed(host: Control, index: int) -> void:
@@ -538,7 +538,7 @@ static func present_party(host: Control, projection: Dictionary) -> void:
 		card.set_meta("ui_allow_caption_trim", true)
 		var slot  = host.party_cards.size()
 		card.slot_index = slot
-		card.slot_role = SLOT_ROLES[slot] if slot < SLOT_ROLES.size() else "预备"
+		card.slot_role = SLOT_ROLES[slot] if slot < SLOT_ROLES.size() else GameText.battle_ui("expedition_formation_presenter.present_party.card_slot_role")
 		card.pressed.connect(host._slot_pressed.bind(slot))
 		card.right_clicked.connect(func(id): host.party_remove_requested.emit(id))
 		card.drag_removed.connect(func(id):
@@ -553,18 +553,18 @@ static func present_party(host: Control, projection: Dictionary) -> void:
 		var card = host.party_cards[i]
 		var entry: Dictionary = entries[i] if i < entries.size() else {}
 		card.slot_index = i
-		card.slot_role = SLOT_ROLES[i] if i < SLOT_ROLES.size() else "预备"
+		card.slot_role = SLOT_ROLES[i] if i < SLOT_ROLES.size() else GameText.battle_ui("expedition_formation_presenter.present_party.card_slot_role")
 		card.member_id = str(entry.get("id", ""))
 		card.set_cover("")
 		card.caption.text = str(entry.get("name", "＋"))
 		card.status.text = ""
-		card.tooltip_text = "槽位 %d · %s（点击入阵）" % [i + 1, card.slot_role]
+		card.tooltip_text = GameText.tooltips("expedition_formation_presenter.present_party.card") % [i + 1, card.slot_role]
 		if not entry.is_empty():
 			card.set_cover(entry.visual)
 			card.status.text = "Lv.%d" % entry.level
-			card.tooltip_text = "%s · %d级%s（%s）\n拖动换位 · 拖出撤下 · 左键详情" % [entry.name, entry.level, entry.job, card.slot_role]
+			card.tooltip_text = GameText.tooltips("expedition_formation_presenter.present_party.card_2") % [entry.name, entry.level, entry.job, card.slot_role]
 		card._arrange()
-	host.party_count.text = "%d / %d%s" % [entries.size(), limit, " · 远征中" if locked else ""]
+	host.party_count.text = "%d / %d%s" % [entries.size(), limit, GameText.battle_ui("expedition_formation_presenter.present_party.host_party_count_text") if locked else ""]
 	host.party_empty.visible = entries.is_empty()
 	host.party_grid.visible = limit > 0
 	host.team_button.disabled = locked

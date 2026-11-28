@@ -155,7 +155,7 @@ func _build_hall_shell() -> void:
 	floor_row.add_theme_constant_override("separation", 8)
 	floor_pill.add_child(floor_row)
 
-	floor_down_btn = _create_wood_plaque_button("FloorDown", "▼ 下楼", "下楼")
+	floor_down_btn = _create_wood_plaque_button("FloorDown", GameText.residence_ui("residence_page.build_hall_shell.floor_down_btn"), GameText.residence_ui("residence_page.build_hall_shell.floor_down_btn_2"))
 	floor_down_btn.pressed.connect(func():
 		if hall_stage != null and hall_stage.current_floor > 0:
 			hall_stage.go_to_floor(hall_stage.current_floor - 1, true))
@@ -165,10 +165,10 @@ func _build_hall_shell() -> void:
 	floor_title_lbl = Label.new()
 	floor_title_lbl.name = "FloorTitle"
 	floor_title_lbl.visible = false
-	floor_title_lbl.text = "壹楼·大堂"
+	floor_title_lbl.text = GameText.residence_ui("residence_page.build_hall_shell.floor_title_lbl_text")
 	floor_row.add_child(floor_title_lbl)
 
-	floor_up_btn = _create_wood_plaque_button("FloorUp", "▲ 上2楼", "上楼")
+	floor_up_btn = _create_wood_plaque_button("FloorUp", GameText.residence_ui("residence_page.build_hall_shell.floor_up_btn"), GameText.residence_ui("residence_page.build_hall_shell.floor_up_btn_2"))
 	floor_up_btn.pressed.connect(func():
 		if hall_stage != null and hall_stage.current_floor < hall_stage.floor_count() - 1:
 			hall_stage.go_to_floor(hall_stage.current_floor + 1, true))
@@ -305,10 +305,10 @@ func _sync_floor_button_states(_avail_w := -1.0) -> void:
 	var can_up := idx < total - 1
 	floor_down_btn.disabled = not can_down
 	floor_up_btn.disabled = not can_up
-	floor_down_btn.text = ("▼ 下%d楼" % idx) if can_down else "▼ 下楼"
-	floor_up_btn.text = ("▲ 上%d楼" % (idx + 2)) if can_up else "▲ 上楼"
-	floor_down_btn.tooltip_text = ("前往%d楼" % idx) if can_down else "已在一楼"
-	floor_up_btn.tooltip_text = ("前往%d楼" % (idx + 2)) if can_up else "已在顶层"
+	floor_down_btn.text = (GameText.residence_ui("residence_hall_stage.draw_staircase_hover_highlight_2") % idx) if can_down else GameText.residence_ui("residence_page.build_hall_shell.floor_down_btn")
+	floor_up_btn.text = (GameText.residence_ui("residence_hall_stage.draw_staircase_hover_highlight") % (idx + 2)) if can_up else GameText.residence_ui("residence_page.sync_floor_button_states.floor_up_btn_text")
+	floor_down_btn.tooltip_text = (GameText.tooltips("residence_page.sync_floor_button_states.floor_down_btn") % idx) if can_down else GameText.tooltips("residence_page.sync_floor_button_states.floor_down_btn_2")
+	floor_up_btn.tooltip_text = (GameText.tooltips("residence_page.sync_floor_button_states.floor_down_btn") % (idx + 2)) if can_up else GameText.tooltips("residence_page.sync_floor_button_states.floor_up_btn")
 	floor_down_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if can_down else Control.CURSOR_ARROW
 	floor_up_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if can_up else Control.CURSOR_ARROW
 	floor_down_btn.queue_redraw()
@@ -383,7 +383,7 @@ func _build_talent_block() -> void:
 	var heading := HBoxContainer.new()
 	heading.add_theme_constant_override("separation", 6)
 	var title := Label.new()
-	title.text = "天赋"
+	title.text = GameText.residence_ui("residence_page.build_talent_block.title_text")
 	title.theme_type_variation = "SectionLabel"
 	title.add_theme_color_override("font_color", UI.ORANGE)
 	heading.add_child(title)
@@ -396,7 +396,7 @@ func _build_talent_block() -> void:
 	heading.add_child(talent_attempt)
 	talent_talisman_btn = Button.new()
 	talent_talisman_btn.name = "TalentTalismanButton"
-	talent_talisman_btn.text = "木符洗练"
+	talent_talisman_btn.text = GameText.residence_ui("residence_page.build_talent_block.talent_talisman_btn_text")
 	talent_talisman_btn.visible = false
 	talent_talisman_btn.focus_mode = Control.FOCUS_NONE
 	talent_talisman_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -448,9 +448,9 @@ func _refresh_talent() -> void:
 	if talent_talisman_btn != null:
 		talent_talisman_btn.visible = owned and talisman_qty > 0
 		if talent_talisman_btn.visible:
-			talent_talisman_btn.text = "木符洗练（余%d）" % talisman_qty
+			talent_talisman_btn.text = GameText.residence_ui("residence_page.refresh_talent.talent_talisman_btn_text") % talisman_qty
 			talent_talisman_btn.disabled = locked_exp
-			talent_talisman_btn.tooltip_text = "该成员正在远征，归营后可施符洗练" if locked_exp else "消耗随身行囊中 1 枚「洗练木符」，重塑该成员体/力/敏天赋"
+			talent_talisman_btn.tooltip_text = GameText.tooltips("residence_page.refresh_talent.talent_talisman_btn") if locked_exp else GameText.tooltips("residence_page.refresh_talent.talent_talisman_btn_2")
 	# 数值只在真的变了才重建节点，避免每次数值推送都重排一次详情列。
 	var signature := JSON.stringify(talent) + str(attempt) + str(owned) + str(selected_hero) + ":" + str(talisman_qty) + ":" + str(locked_exp)
 	if signature == talent_signature:
@@ -469,13 +469,13 @@ func _refresh_talent() -> void:
 		row.set_meta("talent_value", value)
 		row.set_meta("talent_color", t_col)
 		var caption := Label.new()
-		caption.text = {"hp": "体质", "atk": "力量", "spd": "敏捷"}[key]
+		caption.text = {"hp": GameText.residence_ui("residence_page.refresh_talent.hp"), "atk": GameText.residence_ui("residence_page.refresh_talent.atk"), "spd": GameText.residence_ui("residence_page.refresh_talent.spd")}[key]
 		caption.theme_type_variation = "CaptionLabel"
 		caption.add_theme_color_override("font_color", Color("665644"))
 		row.add_child(caption)
 		var amount := Label.new()
-		amount.text = "%+.0f%%" % ((value-1.0)*100.0) if not is_equal_approx(value,1.0) else "标准"
-		amount.tooltip_text = "成长倍率 ×%.2f · %s" % [value,String(tiers.get(key,""))]
+		amount.text = "%+.0f%%" % ((value-1.0)*100.0) if not is_equal_approx(value,1.0) else GameText.residence_ui("residence_page.refresh_talent.amount_text")
+		amount.tooltip_text = GameText.tooltips("residence_page.refresh_talent.amount") % [value,String(tiers.get(key,""))]
 		amount.mouse_filter = Control.MOUSE_FILTER_PASS
 		amount.theme_type_variation = "CaptionLabel"
 		amount.add_theme_color_override("font_color", t_col)

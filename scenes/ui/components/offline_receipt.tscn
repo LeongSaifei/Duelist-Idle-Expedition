@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/views/shared/scene_copy.gd" id="scene_copy"]
+[ext_resource type="JSON" path="res://data/copy/scenes/offline_receipt.json" id="copy_data"]
+
 [ext_resource type="Script" path="res://scripts/views/camp/offline_receipt.gd" id="receipt"]
 [ext_resource type="StyleBox" path="res://assets/ui/samurai/paper_12.tres" id="paper"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/resources/coin.svg" id="coin"]
@@ -32,8 +35,8 @@ mouse_filter = 2
 
 [node name="Message" type="Label" parent="Welcome"]
 layout_mode = 2
-text = "欢迎归来，营地已备好收获"
 theme_type_variation = "BodyLabel"
+text = "@copy"
 
 [node name="Summary" type="HBoxContainer" parent="."]
 layout_mode = 2
@@ -43,12 +46,12 @@ theme_override_constants/separation = 12
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = "CaptionLabel"
-text = "离线 3 小时 3 分"
+text = "@copy"
 
 [node name="Status" type="Label" parent="Summary"]
 layout_mode = 2
 theme_type_variation = "CaptionLabel"
-text = "已自动入账"
+text = "@copy"
 
 [node name="Rewards" type="GridContainer" parent="."]
 layout_mode = 2
@@ -86,13 +89,13 @@ mouse_filter = 2
 layout_mode = 2
 horizontal_alignment = 1
 theme_type_variation = "CaptionLabel"
-text = "金币"
+text = "@copy"
 
 [node name="Amount" type="Label" parent="Rewards/Gold/Content"]
 layout_mode = 2
 theme_type_variation = "DisplayLabel"
 horizontal_alignment = 1
-text = "+0"
+text = "@copy"
 
 [node name="Wood" type="PanelContainer" parent="Rewards"]
 layout_mode = 2
@@ -123,13 +126,13 @@ mouse_filter = 2
 layout_mode = 2
 horizontal_alignment = 1
 theme_type_variation = "CaptionLabel"
-text = "木材"
+text = "@copy"
 
 [node name="Amount" type="Label" parent="Rewards/Wood/Content"]
 layout_mode = 2
 theme_type_variation = "DisplayLabel"
 horizontal_alignment = 1
-text = "+0"
+text = "@copy"
 
 [node name="Empty" type="HBoxContainer" parent="."]
 visible = false
@@ -150,14 +153,18 @@ mouse_filter = 2
 [node name="Message" type="Label" parent="Empty"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "营火未熄，静候收获"
 theme_type_variation = "BodyLabel"
 vertical_alignment = 1
 autowrap_mode = 3
+text = "@copy"
 
 [node name="Note" type="Label" parent="."]
 layout_mode = 2
 horizontal_alignment = 1
 theme_type_variation = "CaptionLabel"
-text = "已达 8 小时结算上限"
 autowrap_mode = 3
+text = "@copy"
+
+[node name="SceneCopy" type="Node" parent="."]
+script = ExtResource("scene_copy")
+labels = ExtResource("copy_data")

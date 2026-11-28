@@ -11,7 +11,7 @@ const CodexCard = preload("res://scripts/views/codex/codex_card.gd")
 const MapChrome = preload("res://scripts/views/expedition/expedition_map_chrome.gd")
 const WASHI_TEX = preload("res://assets/ui/samurai/textures/washi_paper.png")
 const MAP_OVERLAY_Z = Specs.MAP_OVERLAY_Z
-const CHAPTER_NUMERALS = Specs.CHAPTER_NUMERALS
+static var CHAPTER_NUMERALS := Specs.CHAPTER_NUMERALS
 const REGION_UI_THEMES = Specs.REGION_UI_THEMES
 const REGION_CTA_PALETTES = Specs.REGION_CTA_PALETTES
 
@@ -110,7 +110,7 @@ static func _skin(host: Control) -> void:
 	host.team_button.add_theme_font_size_override("font_size", 13)
 	host.team_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	UI.style_chest_clasp_button(host.team_button, 12.0, 9.0)
-	host.party_count.tooltip_text = "当前出战人数 / 出战上限"
+	host.party_count.tooltip_text = GameText.tooltips("expedition_page_canvas.skin.host_party_count")
 	# Hide redundant "3 / 5" counter — the 5 visible deployment slots communicate count directly!
 	host.party_count.visible = false
 	host.preparation_row.get_parent().z_index = MAP_OVERLAY_Z
@@ -368,7 +368,7 @@ static func _build_chapter_plaque(host: Control) -> void:
 	popup_col.add_child(popup_head)
 
 	host._popup_head_title = Label.new()
-	host._popup_head_title.text = "舆图"
+	host._popup_head_title.text = GameText.battle_ui("expedition_page_canvas.build_chapter_plaque.host__popup_head_title_text")
 	UI.Typography.apply(host._popup_head_title, &"heading")
 	host._popup_head_title.add_theme_font_size_override("font_size", 13)
 	host._popup_head_title.add_theme_color_override("font_color", Color("3a2b1d"))
@@ -386,10 +386,10 @@ static func _build_chapter_plaque(host: Control) -> void:
 	# 「回前沿」快捷钮收进印谱顶部，平时完全不打扰主画幅（仍保留快捷键 H）
 	host.frontier_button = Button.new()
 	host.frontier_button.name = "FrontierJumpButton"
-	host.frontier_button.text = "回前沿"
+	host.frontier_button.text = GameText.battle_ui("expedition_page_canvas.build_chapter_plaque.host_frontier_button_text")
 	host.frontier_button.focus_mode = Control.FOCUS_ALL
 	host.frontier_button.custom_minimum_size = Vector2(62, 22)
-	host.frontier_button.tooltip_text = "前沿关（H）"
+	host.frontier_button.tooltip_text = GameText.tooltips("expedition_page_canvas.build_chapter_plaque.host_frontier_button")
 	_style_cedar_action(host, host.frontier_button)
 	host.frontier_button.icon = MapChrome.frontier_flag_texture(true)
 	host.frontier_button.expand_icon = false
@@ -445,7 +445,7 @@ static func _rebuild_chapter_popup_items(host: Control) -> void:
 		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		btn.custom_minimum_size = Vector2(142.0, 40.0)
 		var num: String = CHAPTER_NUMERALS[r] if r < CHAPTER_NUMERALS.size() else str(r + 1)
-		btn.tooltip_text = "%s · %s（%s）" % [num, name, "全通" if is_done else (("%d/%d" % [cleared, total]) if unlocked else "未启")]
+		btn.tooltip_text = GameText.tooltips("expedition_page_canvas.btn.format") % [num, name, GameText.tooltips("expedition_page_canvas.rebuild_chapter_popup_items.btn") if is_done else ((GameText.tooltips("expedition_page_canvas.btn.format_alt") % [cleared, total]) if unlocked else GameText.tooltips("expedition_page_canvas.rebuild_chapter_popup_items.btn_2"))]
 
 		var normal := UI.make_box(Color(t.chip_active) if is_current else (Color(t.pocket) if unlocked else Color(t.pocket) * Color(1, 1, 1, 0.56)), Color.TRANSPARENT, 3)
 		var hover  := normal.duplicate() as StyleBoxFlat
@@ -711,7 +711,7 @@ static func _refresh_enemy_strip(host: Control, entry: Dictionary) -> void:
 		slot.custom_minimum_size = Vector2(48, 44)
 		slot.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		var monster_name  := String(names_by_visual.get(visual, host._library.title(visual)))
-		slot.tooltip_text = ("%s%s · 点击查看图鉴" % [monster_name, "（区域首领）" if is_boss else ""]) if seen else ("未知%s · 点击查看图鉴线索" % ("首领" if is_boss else "魔物"))
+		slot.tooltip_text = (GameText.tooltips("expedition_page_canvas.refresh_enemy_strip.slot") % [monster_name, GameText.tooltips("expedition_page_canvas.refresh_enemy_strip.slot_2") if is_boss else ""]) if seen else (GameText.tooltips("expedition_page_canvas.refresh_enemy_strip.slot_3") % (GameText.tooltips("expedition_page_canvas.refresh_enemy_strip.slot_4") if is_boss else GameText.tooltips("expedition_page_canvas.refresh_enemy_strip.slot_5")))
 
 		# Exact CodexHabitat pixel lineage background (100% unified with CodexCard!).
 		var habitat_rect  := TextureRect.new()
@@ -802,7 +802,7 @@ static func _build_loading(host: Control) -> void:
 	center.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	var panel :=PanelContainer.new();panel.custom_minimum_size=Vector2(300,0);panel.add_theme_stylebox_override("panel",UI.ornament("f2ead7","866d4e",18,"panel","folio"));center.add_child(panel)
 	var column :=VBoxContainer.new();column.add_theme_constant_override("separation",10);panel.add_child(column)
-	host.loading_title=Label.new();host.loading_title.text="整备行装";UI.Typography.apply(host.loading_title, &"heading");host.loading_title.add_theme_color_override("font_color", UI.INK);column.add_child(host.loading_title)
+	host.loading_title=Label.new();host.loading_title.text=GameText.battle_ui("expedition_page_canvas.build_loading.host_loading_title_text");UI.Typography.apply(host.loading_title, &"heading");host.loading_title.add_theme_color_override("font_color", UI.INK);column.add_child(host.loading_title)
 	host.loading_roster_strip=HBoxContainer.new();host.loading_roster_strip.add_theme_constant_override("separation",6);host.loading_roster_strip.alignment=BoxContainer.ALIGNMENT_CENTER;column.add_child(host.loading_roster_strip)
 	host.loading_status=Label.new();UI.Typography.apply(host.loading_status, &"caption");host.loading_status.add_theme_color_override("font_color", UI.MUTED);column.add_child(host.loading_status)
 	host.loading_progress=ProgressBar.new();host.loading_progress.show_percentage=false;host.loading_progress.custom_minimum_size.y=4
@@ -811,5 +811,5 @@ static func _build_loading(host: Control) -> void:
 	host.loading_progress.add_theme_stylebox_override("background", pbg)
 	host.loading_progress.add_theme_stylebox_override("fill", pfill)
 	column.add_child(host.loading_progress)
-	host.loading_cancel=Button.new();host.loading_cancel.text="返回整备";UI.style_tablet_button(host.loading_cancel,14.0,5.0);host.loading_cancel.pressed.connect(host._cancel_departure);column.add_child(host.loading_cancel)
+	host.loading_cancel=Button.new();host.loading_cancel.text=GameText.battle_ui("expedition_page_canvas.build_loading.host_loading_cancel_text");UI.style_tablet_button(host.loading_cancel,14.0,5.0);host.loading_cancel.pressed.connect(host._cancel_departure);column.add_child(host.loading_cancel)
 	host.loading_overlay.hide()

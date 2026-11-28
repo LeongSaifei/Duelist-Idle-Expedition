@@ -1,0 +1,18 @@
+{
+	"Body/Cards/Month/Content/Nav/Prev": {
+		"text": "‹",
+		"tooltip_text": "上一季",
+		"accessibility_name": "上一季"
+	},
+	"Body/Cards/Month/Content/Nav/Today": {
+		"text": "回今日"
+	},
+	"Body/Cards/Month/Content/Nav/Next": {
+		"text": "›",
+		"tooltip_text": "下一季",
+		"accessibility_name": "下一季"
+	},
+	"Body/Cards/Month/Content/Footer": {
+		"text": "岁时[[term:PAGE_SHORT/codex]] 0/53  →"
+	}
+}

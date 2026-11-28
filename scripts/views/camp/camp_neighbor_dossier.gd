@@ -20,6 +20,7 @@ signal close_requested
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
 const Artifacts = preload("res://scripts/views/camp/camp_tea_artifacts.gd")
 const ArtifactBtn = preload("res://scripts/views/camp/camp_tea_artifact_btn.gd")
 
@@ -33,52 +34,14 @@ const SEAL := Color("b03f2c")
 const SEAL_HI := Color("de5b45")
 const INDIGO_HI := Color("7ba6d4")
 const BAMBOO_HI := Color("a8cc93")
-const CELADON_HI := Color("a2cfc0")
 
-const CREST_GLYPHS := {
-	"innkeeper_osuzu": "茶",
-	"blacksmith_genzo": "锻",
-	"storyteller_soan": "书",
-	"shrine_kaede": "铃",
-	"tea_maiden_hotaru": "花",
-	"monk_genkai": "禅",
-	"pet_mikan": "猫",
-	"child_komame": "风",
-	"pet_kohaku": "犬",
-	"watchman_tetsuzo": "灯",
-	"herbalist_chizuru": "药",
-	"drummer_raizo": "鼓",
-	"carpenter_tatsukichi": "木",
-	"child_koume": "萤",
-	"steward_kurobe": "账",
-	"well_goro": "井",
-	"neighbor_oharu": "织",
-	"tea_elder_moku": "茗",
-	"story_child_kanta": "谈",
-	"forge_hand_shinta": "矿",
-	"sparrer_kenji": "剑",
-	"snow_worker_yohei": "锹",
-	"snow_child_yuki": "雪",
-	"leaf_woman_akine": "枫",
-	"taiko_master_jin": "擂",
-	"herb_grandma_sae": "草",
-	"bellows_boy_toru": "炭",
-	"arena_kid_ryota": "武",
-	"market_woman_kayo": "市",
-	"guard_toranosuke": "守",
-	"lantern_ayane": "烛",
-	"arena_master_gan": "拳",
-	"wandering_monk_ku": "星",
-	"banner_man_kage": "旗",
-	"noble_lady_fuji": "藤",
-	"festival_child_maru": "祭",
-}
+static var CREST_GLYPHS: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/npc_interactions.json").data["camp_neighbor_dossier.crest_glyphs"])
 
 const BOND_LEVEL_LABELS := ["Lv.0", "Lv.1", "Lv.2", "Lv.3", "Lv.4", "Lv.5"]
 
 var current_id := ""
 var motion_enabled := true
-var _crest_char := "茶"
+var _crest_char := GameText.npc_interactions("camp_neighbor_dossier.crest_char")
 var _bond_level := 0
 var _bond_frac := 0.0
 var _moment_key := ""
@@ -243,7 +206,7 @@ func _ready() -> void:
 	_codex_btn.name = "OpenNeighborCodex"
 	_codex_btn.position = Vector2(266, 40)
 	_codex_btn.size = Vector2(72, 88)
-	_codex_btn.configure_artifact("codex_book", "看档案", "", GOLD_HI, "打开图鉴看传记、喜好与信物", "normal", null, [])
+	_codex_btn.configure_artifact("codex_book", GameText.npc_interactions("camp_npcs.action_plain_ui.codex.caption"), "", GOLD_HI, GameText.npc_interactions("camp_npcs.action_plain_ui.codex.detail"), "normal", null, [])
 	_codex_btn.hover_detail_changed.connect(_on_artifact_hover_changed)
 	_codex_btn.pressed.connect(func():
 		if not current_id.is_empty():
@@ -436,7 +399,7 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 	_tea_max = int(data.get("tea_spirit_max", CampNpcs.TEA_SPIRIT_MAX))
 	_tea_rem = int(data.get("tea_spirit_remaining", _tea_max))
 
-	_crest_char = String(CREST_GLYPHS.get(npc_id, "茶"))
+	_crest_char = String(CREST_GLYPHS.get(npc_id, GameText.npc_interactions("camp_neighbor_dossier.crest_char")))
 	_crest_canvas.queue_redraw()
 
 	_name_label.text = String(info.get("name", ""))
@@ -448,7 +411,7 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 	var nxt := int(info.get("bond_next", 20))
 	var is_max := bool(info.get("bond_max", false))
 	_bond_frac = 1.0 if is_max else clampf(float(pts - fl) / float(maxi(1, nxt - fl)), 0.0, 1.0)
-	_bond_title_label.text = "Lv.%d %s" % [_bond_level, String(info.get("bond_title", "初见"))]
+	_bond_title_label.text = "Lv.%d %s" % [_bond_level, String(info.get("bond_title", GameText.npc_interactions("camp_neighbor_dossier.present_neighbor.bond_title_label_text")))]
 	_bond_rank_sub.text = ""
 	_bond_rank_sub.hide()
 	_seals_canvas.tooltip_text = ""
@@ -494,7 +457,7 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 			_play_btn.configure_artifact("omikuji_box", String(play_ui.caption), "", MUTED, String(play_ui.detail), "disabled", null, [])
 		else:
 			_play_btn.disabled = not _costs_affordable(play_costs)
-			_play_btn.configure_artifact("omikuji_box", String(play_ui.caption), "", BAMBOO_HI, String(play_ui.detail), "normal", null, play_costs, String(play_ui.get("reward", "")))
+			_play_btn.configure_artifact("omikuji_box", String(play_ui.caption), "", BAMBOO_HI, String(play_ui.detail), "normal", null, play_costs, String(play_ui.get("reward", "")), play_ui.get("reward_amounts", {}), play_ui.get("reward_options", {}))
 
 		# 3. Gift Artifact: Knotted Diamond Furoshiki Cloth Parcel (brocade + Noshi tag signifies Wish!)
 		var gifted_today := bool(info.get("gifted_today", false))
@@ -564,7 +527,7 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 						_moment_btn.configure_artifact("ema_plaque", String(mui.caption), "", MUTED, String(mui.detail), "disabled", null, [])
 					else:
 						_moment_btn.disabled = not _costs_affordable(mcosts)
-						_moment_btn.configure_artifact("ema_plaque", String(mui.caption), "", GOLD_HI, String(mui.detail), ema_v, null, mcosts, String(mui.get("reward", "")))
+						_moment_btn.configure_artifact("ema_plaque", String(mui.caption), "", GOLD_HI, String(mui.detail), ema_v, null, mcosts, String(mui.get("reward", "")), mui.get("reward_amounts", {}), mui.get("reward_options", {}))
 				"toast":
 					_toast_btn.show()
 					var tdone := bool(info.get("toasted_today", false))
@@ -575,7 +538,7 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 						_toast_btn.configure_artifact("sake_cup", String(tui.caption), "", MUTED, String(tui.detail), "disabled", null, [])
 					else:
 						_toast_btn.disabled = not _costs_affordable(tcosts)
-						_toast_btn.configure_artifact("sake_cup", String(tui.caption), "", SEAL_HI, String(tui.detail), "normal", null, tcosts, String(tui.get("reward", "")))
+						_toast_btn.configure_artifact("sake_cup", String(tui.caption), "", SEAL_HI, String(tui.detail), "normal", null, tcosts, String(tui.get("reward", "")), tui.get("reward_amounts", {}), tui.get("reward_options", {}))
 				"lesson":
 					_lesson_btn.show()
 					var ldone := bool(info.get("lesson_done_today", false))
@@ -586,7 +549,7 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 						_lesson_btn.configure_artifact("craft_lesson", String(lui.caption), "", MUTED, String(lui.detail), "disabled", null, [])
 					else:
 						_lesson_btn.disabled = not _costs_affordable(lcosts)
-						_lesson_btn.configure_artifact("craft_lesson", String(lui.caption), "", INDIGO_HI, String(lui.detail), "normal", null, lcosts, String(lui.get("reward", "")))
+						_lesson_btn.configure_artifact("craft_lesson", String(lui.caption), "", INDIGO_HI, String(lui.detail), "normal", null, lcosts, String(lui.get("reward", "")), lui.get("reward_amounts", {}), lui.get("reward_options", {}))
 				"rumor":
 					_rumor_btn.show()
 					var rdone := bool(info.get("rumor_done_today", false)) or int(data.get("rumors_remaining", CampNpcs.RUMOR_DAILY_CAP)) <= 0
@@ -600,9 +563,9 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 						_rumor_btn.configure_artifact("rumor_fan", String(rui.caption), "", GOLD_HI, String(rui.detail), "normal", null, rcosts)
 
 	# Quiet single-line whereabouts stamp on the calling card (no verbose multi-line tooltip essay!)
-	var v_lbl := String(sched.get("venue_label", "茶亭"))
-	var v_act := String(sched.get("activity", "营地闲步"))
-	_footer_hint.text = ("%s · 休息中" % v_lbl) if asleep else ("在%s · %s" % [v_lbl, v_act])
+	var v_lbl := String(sched.get("venue_label", GameText.npc_interactions("camp_npcs.schedule_summary_for.short_v")))
+	var v_act := String(sched.get("activity", GameText.npc_interactions("camp_npcs.current_schedule_for.activity")))
+	_footer_hint.text = (GameText.npc_interactions("camp_neighbor_dossier.present_neighbor.footer_hint_text") % v_lbl) if asleep else (GameText.npc_interactions("camp_neighbor_dossier.present_neighbor.footer_hint_text_2") % [v_lbl, v_act])
 	_footer_hint.tooltip_text = ""
 
 	_layout_table_zones()
@@ -683,38 +646,29 @@ func _draw_hover_slip() -> void:
 	var font := Typography.CAPTION
 	if font == null:
 		return
+	var anchor := HoverPlacement.rect_in(_hover_overlay, self)
 	if _beads_hovered:
-		var txt := "今日互动次数（茶兴） · 余 %d/%d" % [_tea_rem, _tea_max]
-		var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-		var bw := tw + 18.0
-		var bh := 22.0
-		var cx := _beads_rect.position.x + _beads_rect.size.x * 0.5
-		var bx := clampf(floorf(cx - bw * 0.5), 16.0, maxf(16.0, size.x - bw - 16.0))
-		var by := -20.0
-		var paper := Color("f7f0df")
-		_hover_overlay.draw_rect(Rect2(bx + 2.0, by + 3.0, bw - 2.0, bh), Color(0.06, 0.03, 0.01, 0.28))
-		_hover_overlay.draw_rect(Rect2(bx + 2.0, by, bw - 4.0, bh), paper)
-		_hover_overlay.draw_rect(Rect2(bx, by + 2.0, bw, bh - 4.0), paper)
-		_hover_overlay.draw_rect(Rect2(bx + 2.0, by, bw - 4.0, 2.0), CELADON_HI)
-		_hover_overlay.draw_string(font, Vector2(bx + 9.0, by + 15.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, INK)
+		var txt := GameText.npc_interactions("camp_neighbor_dossier.draw_hover_slip.txt") % [_tea_rem, _tea_max]
+		anchor.position.x = _beads_rect.get_center().x
+		anchor.size.x = 0.0
+		Artifacts.draw_action_slip(_hover_overlay, anchor, txt, [], font, Callable(UI, "resource_icon"))
 		return
 	if _hovered_artifact == null or not is_instance_valid(_hovered_artifact) or not _hovered_artifact.visible:
 		return
-	if _hovered_artifact.detail_text.is_empty() and _hovered_artifact.cost_items.is_empty():
+	if not _hovered_artifact.has_hover_copy():
 		return
-	var target_cx := _hovered_artifact.global_position.x - global_position.x + _hovered_artifact.size.x * 0.5
+	anchor.position.x = HoverPlacement.rect_in(_hover_overlay, _hovered_artifact).get_center().x
+	anchor.size.x = 0.0
 	Artifacts.draw_action_slip(
 		_hover_overlay,
-		target_cx,
-		-20.0,
-		12.0,
-		size.x - 12.0,
+		anchor,
 		_hovered_artifact.detail_text,
 		_hovered_artifact.cost_items,
 		font,
 		Callable(UI, "resource_icon"),
 		_hovered_artifact.reward_text,
-		_hovered_artifact.reward_amounts
+		_hovered_artifact.reward_amounts,
+		_hovered_artifact.reward_options
 	)
 
 

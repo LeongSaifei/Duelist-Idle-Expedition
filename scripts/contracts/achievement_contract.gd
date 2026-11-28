@@ -40,7 +40,7 @@ const VALID_SOUNDS := [
 ]
 
 const MASKED_NAME := "？？？"
-const MASKED_DESC := "做到之后才会显现"
+static var MASKED_DESC := GameText.interface("achievement_contract.masked_desc")
 
 const ROW_KEYS := [
 	"id",

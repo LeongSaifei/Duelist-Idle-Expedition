@@ -11,10 +11,10 @@ func progress() -> Dictionary:
 	return {"fraction": 0.0, "remaining": 0.0}
 
 func availability(_action: String, _id := "") -> Dictionary:
-	return {"ok": false, "reason": "功能暂未开放", "cost": 0}
+	return {"ok": false, "reason": GameText.interface("gameplay_module.availability.reason"), "cost": 0}
 
 func execute(_action: String, _id := "") -> Dictionary:
-	return {"ok": false, "reason": "功能暂未开放", "cost": 0}
+	return {"ok": false, "reason": GameText.interface("gameplay_module.availability.reason"), "cost": 0}
 
 func tick(_delta: float) -> void:
 	pass

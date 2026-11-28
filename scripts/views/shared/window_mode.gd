@@ -38,9 +38,9 @@ func configure(dock_window: Window, management_window: Window, dialog_window: Wi
 	management = management_window
 	dialog = dialog_window
 	dock.gui_embed_subwindows = false
-	dock.title = "远征旅团 · 营地"
-	management.title = "远征旅团 · 旅团整备"
-	dialog.title = "远征旅团 · 确认"
+	dock.title = GameText.interface("window_mode.configure.dock_title")
+	management.title = GameText.interface("window_mode.configure.management_title")
+	dialog.title = GameText.interface("window_mode.configure.dialog_title")
 	dock.unresizable = true
 	dock.always_on_top = dock_pinned
 	dock.transparent = true
@@ -202,7 +202,7 @@ func start_at_bottom() -> void:
 	concealed = false
 	dock_anchored = true
 	dock_positions.clear()
-	dock.title = "远征旅团 · 营地"
+	dock.title = GameText.interface("window_mode.configure.dock_title")
 	signatures.erase(dock)
 	refresh(false, -1, _screen(dock))
 
@@ -213,7 +213,7 @@ func set_compact(enabled: bool) -> void:
 		return
 	dock_positions["floating" if compact else "camp"] = dock.position
 	compact = enabled
-	dock.title = "远征旅团 · 悬浮窗" if compact else "远征旅团 · 营地"
+	dock.title = GameText.interface("window_mode.set_compact.dock_title") if compact else GameText.interface("window_mode.configure.dock_title")
 	var key := "floating" if compact else "camp"
 	var screen := _screen_at_position(dock_positions[key]) if dock_positions.has(key) else _screen(dock)
 	signatures.erase(dock)
@@ -235,7 +235,7 @@ func set_concealed(enabled: bool) -> void:
 	signatures.erase(dock)
 	refresh(false, -1, screen)
 	_restore_resident_position(screen, old_bottom_left - Vector2i(0, dock.size.y))
-	dock.title = "远征旅团" if concealed else ("远征旅团 · 悬浮窗" if compact else "远征旅团 · 营地")
+	dock.title = GameText.interface("window_mode.set_concealed.dock_title") if concealed else (GameText.interface("window_mode.set_compact.dock_title") if compact else GameText.interface("window_mode.configure.dock_title"))
 	_apply_conceal(enabled)
 	preferences_changed.emit()
 
@@ -308,21 +308,21 @@ func _ensure_indicator() -> StatusIndicator:
 	indicator = StatusIndicator.new()
 	indicator.name = "TrayIndicator"
 	indicator.icon = load("res://assets/ui/icons/source/application/menu_bar.svg" if OS.get_name() == "macOS" else "res://assets/ui/icons/source/application/expedition-guild.png")
-	indicator.tooltip = "远征旅团 · 营地"
+	indicator.tooltip = GameText.tooltips("window_mode.ensure_indicator.indicator_tooltip")
 	dock.add_child(indicator)
 	var menu := PopupMenu.new()
 	menu.name = "TrayMenu"
-	menu.add_item("显示营地", 0)
+	menu.add_item(GameText.interface("macos_menu.ready_3"), 0)
 	if OS.get_name() == "macOS":
-		menu.add_item("旅团整备", 2)
-		menu.add_item("远征地图", 3)
+		menu.add_item(GameText.interface("macos_menu.ready_4"), 2)
+		menu.add_item(GameText.interface("macos_menu.ready_5"), 3)
 		menu.add_separator()
-		menu.add_item("保存进度", 4)
-		menu.add_item("设置…", 5)
-		menu.add_item("切换悬浮窗", 6)
-		menu.add_item("隐藏营地", 7)
+		menu.add_item(GameText.interface("macos_menu.ready_8"), 4)
+		menu.add_item(GameText.interface("macos_menu.ready"), 5)
+		menu.add_item(GameText.interface("macos_menu.ready_9"), 6)
+		menu.add_item(GameText.interface("macos_menu.ready_10"), 7)
 		menu.add_separator()
-	menu.add_item("退出游戏", 1)
+	menu.add_item(GameText.interface("window_mode.ensure_indicator"), 1)
 	menu.id_pressed.connect(_on_tray_menu)
 	indicator.add_child(menu)
 	# StatusIndicator.menu 是 **NodePath**（相对指示器自己），不是节点引用。
@@ -359,7 +359,7 @@ func restore_dock_preferences(data: Dictionary) -> void:
 	signatures.erase(dock)
 	refresh(false, -1, screen)
 	_restore_resident_position(screen, dock.position)
-	dock.title = "远征旅团" if concealed else ("远征旅团 · 悬浮窗" if compact else "远征旅团 · 营地")
+	dock.title = GameText.interface("window_mode.set_concealed.dock_title") if concealed else (GameText.interface("window_mode.set_compact.dock_title") if compact else GameText.interface("window_mode.configure.dock_title"))
 	# 上次退出时是"藏起来"的状态：这次也得照样藏起来，并且必须把托盘图标挂上，
 	# 否则启动就是一个看不见、也没有入口的进程。
 	_apply_conceal(concealed)

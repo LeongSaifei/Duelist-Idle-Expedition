@@ -79,7 +79,7 @@
   "inscriptions": [
     {
       "id": "ironwall",
-      "subtitle": "生命护甲",
+      "subtitle": "[[term:STATS/hp]][[term:STATS/def]]",
       "accent": "6f8da6",
       "mats": [
         "iron",
@@ -102,7 +102,7 @@
     },
     {
       "id": "gale",
-      "subtitle": "攻速移速",
+      "subtitle": "[[term:STATS/spd]]移速",
       "accent": "5b9478",
       "mats": [
         "hide",
@@ -125,7 +125,7 @@
     },
     {
       "id": "farshot",
-      "subtitle": "射程攻击",
+      "subtitle": "[[term:STATS/range]][[term:STATS/atk]]",
       "accent": "7f92b5",
       "mats": [
         "wood",
@@ -148,7 +148,7 @@
     },
     {
       "id": "ember",
-      "subtitle": "攻击溅射",
+      "subtitle": "[[term:STATS/atk]]溅射",
       "accent": "c45638",
       "mats": [
         "dust",
@@ -174,7 +174,7 @@
     },
     {
       "id": "poise",
-      "subtitle": "攻击收招",
+      "subtitle": "[[term:STATS/atk]]收招",
       "accent": "a87c4f",
       "mats": [
         "ash",
@@ -242,7 +242,7 @@
   "doctrines": [
     {
       "id": "tempering",
-      "subtitle": "强化增幅 · 省金",
+      "subtitle": "[[term:VERBS/enhance]]增幅 · 省金",
       "mats": [
         "iron",
         "wood"
@@ -258,7 +258,7 @@
     },
     {
       "id": "engraving",
-      "subtitle": "刀铭增幅 · 拆解增返",
+      "subtitle": "[[term:FORGE_STATIONS/inscriptions]]增幅 · [[term:VERBS/salvage]]返料",
       "mats": [
         "hide",
         "ash"
@@ -266,7 +266,7 @@
     },
     {
       "id": "provisions",
-      "subtitle": "药油增效 · 延长场次",
+      "subtitle": "[[term:FORGE_STATIONS/oils]]增效 · 延长场次",
       "mats": [
         "amber",
         "wood"
@@ -308,7 +308,7 @@
   "oils": [
     {
       "id": "whetstone",
-      "subtitle": "提升攻击",
+      "subtitle": "提升[[term:STATS/atk]]",
       "accent": "c25036",
       "camp": 1,
       "gold": 40,
@@ -322,7 +322,7 @@
     },
     {
       "id": "ironwax",
-      "subtitle": "生命护甲",
+      "subtitle": "[[term:STATS/hp]][[term:STATS/def]]",
       "accent": "587c96",
       "camp": 1,
       "gold": 40,
@@ -337,7 +337,7 @@
     },
     {
       "id": "windbalm",
-      "subtitle": "攻速移速",
+      "subtitle": "[[term:STATS/spd]]移速",
       "accent": "4e8a6b",
       "camp": 2,
       "gold": 55,
@@ -352,7 +352,7 @@
     },
     {
       "id": "vermilion",
-      "subtitle": "攻防射程",
+      "subtitle": "攻防[[term:STATS/range]]",
       "accent": "a83b2c",
       "camp": 2,
       "gold": 75,

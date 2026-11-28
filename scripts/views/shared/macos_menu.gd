@@ -10,19 +10,19 @@ func _ready() -> void:
 	if not NativeMenu.has_feature(NativeMenu.FEATURE_GLOBAL_MENU):
 		return
 	var app := NativeMenu.get_system_menu(NativeMenu.APPLICATION_MENU_ID)
-	_add(app, "设置…", "settings", KEY_MASK_META | KEY_COMMA, 0)
+	_add(app, GameText.interface("macos_menu.ready"), "settings", KEY_MASK_META | KEY_COMMA, 0)
 	var main := NativeMenu.get_system_menu(NativeMenu.MAIN_MENU_ID)
 	var game := NativeMenu.create_menu()
 	_menus.append(game)
-	NativeMenu.add_submenu_item(main, "旅团", game)
-	for entry in [["显示营地", "show", KEY_MASK_META | KEY_0], ["旅团整备", "roster", KEY_MASK_META | KEY_1], ["远征地图", "expedition", KEY_MASK_META | KEY_2], ["异闻图鉴", "codex", KEY_MASK_META | KEY_3], ["旅途成就", "achievements", 0], ["保存进度", "save", KEY_MASK_META | KEY_S]]:
+	NativeMenu.add_submenu_item(main, GameText.interface("macos_menu.ready_2"), game)
+	for entry in [[GameText.interface("macos_menu.ready_3"), "show", KEY_MASK_META | KEY_0], [GameText.interface("macos_menu.ready_4"), "roster", KEY_MASK_META | KEY_1], [GameText.interface("macos_menu.ready_5"), "expedition", KEY_MASK_META | KEY_2], [GameText.interface("macos_menu.ready_6"), "codex", KEY_MASK_META | KEY_3], [GameText.interface("macos_menu.ready_7"), "achievements", 0], [GameText.interface("macos_menu.ready_8"), "save", KEY_MASK_META | KEY_S]]:
 		_add(game, entry[0], entry[1], entry[2])
 	var window := NativeMenu.get_system_menu(NativeMenu.WINDOW_MENU_ID)
-	for entry in [["显示营地", "show"], ["切换悬浮窗", "compact"], ["隐藏营地", "hide"], ["重置窗口位置", "reset_windows"]]:
+	for entry in [[GameText.interface("macos_menu.ready_3"), "show"], [GameText.interface("macos_menu.ready_9"), "compact"], [GameText.interface("macos_menu.ready_10"), "hide"], [GameText.interface("macos_menu.ready_11"), "reset_windows"]]:
 		_add(window, entry[0], entry[1])
 	var dock := NativeMenu.get_system_menu(NativeMenu.DOCK_MENU_ID)
-	_add(dock, "显示营地", "show")
-	_add(dock, "设置…", "settings")
+	_add(dock, GameText.interface("macos_menu.ready_3"), "show")
+	_add(dock, GameText.interface("macos_menu.ready"), "settings")
 
 func _add(menu: RID, label: String, action: String, accelerator := 0, index := -1) -> void:
 	var tag := "expedition_guild:" + action

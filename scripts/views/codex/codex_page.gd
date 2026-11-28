@@ -43,11 +43,11 @@ const Expedition = preload("res://scripts/models/expedition.gd")
 const Calendar = preload("res://scripts/views/camp/camp_calendar.gd")
 const FIGURE_DEPTH_SHADER = preload("res://assets/ui/shaders/codex_figure_depth.gdshader")
 
-const STAT_LABELS = Specs.STAT_LABELS
-const CLASS_NAMES = Specs.CLASS_NAMES
-const RETURN_LABELS = Specs.RETURN_LABELS
+static var STAT_LABELS := Specs.STAT_LABELS
+static var CLASS_NAMES := Specs.CLASS_NAMES
+static var RETURN_LABELS := Specs.RETURN_LABELS
 const VOLUME_CYCLE = Specs.VOLUME_CYCLE
-const VOLUME_TABS = Specs.VOLUME_TABS
+static var VOLUME_TABS := Specs.VOLUME_TABS
 
 # 1120 × 700 固定画布上的精算书册物理几何
 const BOOK_LEFT = Specs.BOOK_LEFT
@@ -1008,10 +1008,10 @@ func _select_volume(volume: String, clear_origin := true, animated := false) -> 
 		items_spread.visible = is_itm
 	if curl_prev_btn != null:
 		curl_prev_btn.visible = true
-		curl_prev_btn.tooltip_text = "上一条 · ←" if is_alm else ("上一地区 · ←" if is_reg else ("上一件物品 · ←" if is_itm else "上一条 · ←"))
+		curl_prev_btn.tooltip_text = GameText.tooltips("codex_page.select_volume.curl_prev_btn") if is_alm else (GameText.tooltips("codex_page.select_volume.curl_prev_btn_2") if is_reg else (GameText.tooltips("codex_page.select_volume.curl_prev_btn_3") if is_itm else GameText.tooltips("codex_page.select_volume.curl_prev_btn")))
 	if curl_next_btn != null:
 		curl_next_btn.visible = true
-		curl_next_btn.tooltip_text = "下一条 · →" if is_alm else ("下一地区 · →" if is_reg else ("下一件物品 · →" if is_itm else "下一条 · →"))
+		curl_next_btn.tooltip_text = GameText.tooltips("codex_page.select_volume.curl_next_btn") if is_alm else (GameText.tooltips("codex_page.select_volume.curl_next_btn_2") if is_reg else (GameText.tooltips("codex_page.select_volume.curl_next_btn_3") if is_itm else GameText.tooltips("codex_page.select_volume.curl_next_btn")))
 
 	_layout_book(animated)
 	_rendered_detail_key = ""
@@ -1325,9 +1325,9 @@ func _on_bond_beads_input(event: InputEvent) -> void:
 				break
 		if next_idx != _hover_bond_idx:
 			_hover_bond_idx = next_idx
-			var titles := ["初识", "熟络", "知交 · 解锁更多故事", "莫逆", "挚友"]
+			var titles := [GameText.codex_ui("codex_page_canvas.draw_neighbor_bond_beads.titles"), GameText.codex_ui("codex_page_canvas.draw_neighbor_bond_beads.titles_2"), GameText.codex_ui("codex_page.on_bond_beads_input.titles"), GameText.codex_ui("codex_page_canvas.draw_neighbor_bond_beads.titles_4"), GameText.codex_ui("codex_page_canvas.draw_neighbor_bond_beads.titles_5")]
 			if _hover_bond_idx >= 0 and _hover_bond_idx < titles.size():
-				detail_bond_beads.tooltip_text = "Lv.%d %s" % [_hover_bond_idx + 1, titles[_hover_bond_idx]]
+				detail_bond_beads.tooltip_text = GameText.tooltips("codex_page.detail_bond_beads.format") % [_hover_bond_idx + 1, titles[_hover_bond_idx]]
 			detail_bond_beads.queue_redraw()
 
 

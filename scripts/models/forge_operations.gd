@@ -13,14 +13,14 @@ static func smelt(model: RefCounted, from_mat: String, to_mat: String, batches :
 	if not bool(quote.ok):
 		return false
 	var mats := {from_mat: int(quote.input)}
-	if not model._spend_workshop_resources(int(quote.gold), mats, "材料转化 %s → %s ×%d" % [Data.material_name(from_mat), Data.material_name(to_mat), int(quote.output)]):
+	if not model._spend_workshop_resources(int(quote.gold), mats, GameText.forge_ui("forge_operations.smelt") % [Data.material_name(from_mat), Data.material_name(to_mat), int(quote.output)]):
 		return false
 	Rewards.grant(model, {"materials": {to_mat: int(quote.output)}}, "workshop",
-		{"note": "熔炉产出木材 ×%d" % int(quote.output), "record_daily": false, "check_achievements": false})
+		{"note": GameText.forge_ui("forge_operations.smelt.note") % int(quote.output), "record_daily": false, "check_achievements": false})
 	var block := ForgeWorkshop.ensure_state(state)
 	block.stats["smelts"] = int(block.stats.get("smelts", 0)) + 1
 	model._check_achievements()
-	model.message.emit("材料转化完成：%d %s → %d %s" % [int(quote.input), Data.material_name(from_mat), int(quote.output), Data.material_name(to_mat)])
+	model.message.emit(GameText.forge_ui("forge_operations.smelt_2") % [int(quote.input), Data.material_name(from_mat), int(quote.output), Data.material_name(to_mat)])
 	model.changed.emit()
 	return true
 
@@ -40,7 +40,7 @@ static func craft_inscription(model: RefCounted, kind: String) -> bool:
 	(block.inscriptions as Array).append(entry)
 	block.stats["inscriptions_forged"] = int(block.stats.get("inscriptions_forged", 0)) + 1
 	model._check_achievements()
-	model.message.emit("已打造刀铭「%s」。" % ForgeWorkshop.inscription_label(entry))
+	model.message.emit(GameText.forge_ui("forge_operations.craft_inscription") % ForgeWorkshop.inscription_label(entry))
 	model.changed.emit()
 	return true
 
@@ -60,12 +60,12 @@ static func upgrade_inscription(model: RefCounted, uid: int) -> bool:
 	var cost := ForgeWorkshop.inscription_cost(state, String(item.kind), next_tier)
 	if cost.is_empty() or int(state.camp) < int(cost.camp):
 		return false
-	if not _pay_inscription_cost(model, cost, "刀铭升阶 %s → %d阶" % [ForgeWorkshop.inscription_label(item), next_tier]):
+	if not _pay_inscription_cost(model, cost, GameText.forge_ui("forge_operations.upgrade_inscription") % [ForgeWorkshop.inscription_label(item), next_tier]):
 		return false
 	item["tier"] = next_tier
 	if not owner.is_empty():
 		model._refresh_stats(owner)
-	model.message.emit("刀铭已升阶：「%s」" % ForgeWorkshop.inscription_label(item))
+	model.message.emit(GameText.forge_ui("forge_operations.upgrade_inscription_2") % ForgeWorkshop.inscription_label(item))
 	model.changed.emit()
 	return true
 
@@ -99,9 +99,9 @@ static func equip_inscription(model: RefCounted, uid: int, member_id: String) ->
 	if not member_id.is_empty():
 		model._refresh_stats(member_id)
 		model._check_achievements()
-		model.message.emit("已为 %s 装备「%s」。" % [String(model.hero_of(member_id).name), ForgeWorkshop.inscription_label(item)])
+		model.message.emit(GameText.forge_ui("forge_operations.equip_inscription") % [String(model.hero_of(member_id).name), ForgeWorkshop.inscription_label(item)])
 	else:
-		model.message.emit("已卸下「%s」。" % ForgeWorkshop.inscription_label(item))
+		model.message.emit(GameText.forge_ui("forge_operations.equip_inscription_2") % ForgeWorkshop.inscription_label(item))
 	model.changed.emit()
 	return true
 
@@ -120,13 +120,13 @@ static func salvage_inscription(model: RefCounted, uid: int) -> bool:
 		var back := ForgeWorkshop.inscription_salvage_yield(state, item)
 		list.remove_at(i)
 		Rewards.grant(model, {"materials": back}, "workshop",
-			{"note": "拆解刀铭 %s 返料" % label, "record_daily": false, "check_achievements": false})
+			{"note": GameText.forge_ui("forge_operations.salvage_inscription.note") % label, "record_daily": false, "check_achievements": false})
 		var parts: Array[String] = []
 		for mk in back:
 			var amt := int(back[mk])
 			if amt > 0:
 				parts.append("%s +%d" % [Data.material_name(String(mk)), amt])
-		model.message.emit("已拆解「%s」，返还 %s。" % [label, "、".join(parts)])
+		model.message.emit(GameText.forge_ui("forge_operations.salvage_inscription") % [label, "、".join(parts)])
 		model.changed.emit()
 		return true
 	return false
@@ -140,13 +140,13 @@ static func research(model: RefCounted, doctrine_id: String) -> bool:
 	if cost.is_empty() or int(state.camp) < int(cost.camp):
 		return false
 	var def := ForgeWorkshop.doctrine_def(doctrine_id)
-	if not model._spend_workshop_resources(int(cost.gold), cost.mats, "工坊技艺 %s Lv.%d" % [String(def.name), lv + 1]):
+	if not model._spend_workshop_resources(int(cost.gold), cost.mats, GameText.forge_ui("forge_operations.research") % [String(def.name), lv + 1]):
 		return false
 	block.doctrines[doctrine_id] = lv + 1
 	for member in state.roster:
 		model._refresh_stats(String(member.id))
 	model._check_achievements()
-	model.message.emit("「%s」升至 Lv.%d（%s）" % [String(def.name), lv + 1, ForgeWorkshop.doctrine_summary_text(doctrine_id, lv + 1)])
+	model.message.emit(GameText.forge_ui("forge_operations.research_2") % [String(def.name), lv + 1, ForgeWorkshop.doctrine_summary_text(doctrine_id, lv + 1)])
 	model.changed.emit()
 	return true
 
@@ -161,11 +161,11 @@ static func brew_oil(model: RefCounted, oil_id: String) -> bool:
 	if stock >= ForgeWorkshop.OIL_STOCK_CAP:
 		return false
 	var def := ForgeWorkshop.oil_def(oil_id)
-	if not model._spend_workshop_resources(int(cost.gold), cost.mats, "制作药油 %s" % String(def.name)):
+	if not model._spend_workshop_resources(int(cost.gold), cost.mats, GameText.forge_ui("forge_operations.brew_oil") % String(def.name)):
 		return false
 	block.oils[oil_id] = stock + 1
 	block.stats["oils_brewed"] = int(block.stats.get("oils_brewed", 0)) + 1
-	model.message.emit("已制作「%s」1 瓶（库存 %d/%d）。" % [String(def.name), stock + 1, ForgeWorkshop.OIL_STOCK_CAP])
+	model.message.emit(GameText.forge_ui("forge_operations.brew_oil_2") % [String(def.name), stock + 1, ForgeWorkshop.OIL_STOCK_CAP])
 	model.changed.emit()
 	return true
 
@@ -183,7 +183,7 @@ static func apply_oil(model: RefCounted, oil_id: String, team: int) -> bool:
 	var charges := ForgeWorkshop.oil_charges_per_bottle(state)
 	block.team_oils[idx] = {"id": oil_id, "charges": charges}
 	var def := ForgeWorkshop.oil_def(oil_id)
-	model.message.emit("已为%s涂抹「%s」，接下来 %d 场远征胜利生效。" % [model._team_label(idx), String(def.name), charges])
+	model.message.emit(GameText.forge_ui("forge_operations.apply_oil") % [model._team_label(idx), String(def.name), charges])
 	model.changed.emit()
 	return true
 
@@ -197,13 +197,13 @@ static func brew_and_apply_oil(model: RefCounted, oil_id: String, team: int) -> 
 	var def := ForgeWorkshop.oil_def(oil_id)
 	if cost.is_empty() or def.is_empty() or int(state.camp) < int(cost.camp):
 		return false
-	if not model._spend_workshop_resources(int(cost.gold), cost.mats, "制作并涂抹 %s" % String(def.name)):
+	if not model._spend_workshop_resources(int(cost.gold), cost.mats, GameText.forge_ui("forge_operations.brew_and_apply_oil") % String(def.name)):
 		return false
 	var block := ForgeWorkshop.ensure_state(state)
 	block.stats["oils_brewed"] = int(block.stats.get("oils_brewed", 0)) + 1
 	var charges := ForgeWorkshop.oil_charges_per_bottle(state)
 	block.team_oils[idx] = {"id": oil_id, "charges": charges}
-	model.message.emit("已制作并涂抹「%s」给%s（余 %d 场远征胜利）。" % [String(def.name), model._team_label(idx), charges])
+	model.message.emit(GameText.forge_ui("forge_operations.brew_and_apply_oil_2") % [String(def.name), model._team_label(idx), charges])
 	model.changed.emit()
 	return true
 

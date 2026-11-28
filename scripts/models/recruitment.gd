@@ -96,8 +96,8 @@ static func refresh_talent(model: RefCounted, id: String) -> bool:
 	var rolled := roll_talent(state, id, attempt, int(state.camp))
 	rolled["attempt"] = attempt
 	state.talents[id] = rolled
-	model.message.emit("%s 的天赋重新测定（第 %d 次%s）。" % [
-		model.hero_of(id).name, attempt, "，每日免费" if price == 0 else ""])
+	model.message.emit(GameText.interface("recruitment.refresh_talent") % [
+		model.hero_of(id).name, attempt, GameText.interface("recruitment.refresh_talent_2") if price == 0 else ""])
 	model.changed.emit()
 	return true
 
@@ -155,8 +155,8 @@ static func _hire(model: RefCounted, id: String, hero: Dictionary, cost: int) ->
 	var state: Dictionary = model.state
 	state.gold -= cost
 	var disc: float = model.recruit_discount_rate()
-	var disc_suffix := ("（%s -%d%%）" % [String(model.climate_blessing.get("title", "时令微折")), roundi(disc * 100.0)]) if disc > Data.RECRUIT_DISCOUNT_LABEL_THRESHOLD else ""
-	model._ledger("out", "recruit", cost, 0, "招募 %s（%s）%s" % [String(hero.get("name", id)),
+	var disc_suffix := ("（%s -%d%%）" % [String(model.climate_blessing.get("title", GameText.interface("recruitment.hire.disc_suffix"))), roundi(disc * 100.0)]) if disc > Data.RECRUIT_DISCOUNT_LABEL_THRESHOLD else ""
+	model._ledger("out", "recruit", cost, 0, GameText.interface("recruitment.hire") % [String(hero.get("name", id)),
 		String(hero.get("job", "")), disc_suffix])
 	var talent: Dictionary = model.talent_of(id)
 	var archetype := String(hero.archetype)
@@ -205,7 +205,7 @@ static func roll_batch(model: RefCounted, invitation := "") -> Dictionary:
 			taken.append(Data.slot_name(slots, sid))
 			locked_visuals.append(Data.visual_of_slot(slots, sid))
 	if open_slots.is_empty():
-		return {"ok": false, "reason": "大厅已无空余待招募席位"}
+		return {"ok": false, "reason": GameText.interface("recruitment.roll_batch.reason")}
 	var featured := not invitation.is_empty()
 	if featured:
 		BagShop.remove_item(state, invitation, 1)
@@ -236,5 +236,5 @@ static func roll_batch(model: RefCounted, invitation := "") -> Dictionary:
 	state["slots"] = slots
 	if not featured:
 		return {"ok": true}
-	var note := CopyCatalog.FEEDBACK["recruit_invite_used_fmt"] % featured_name
+	var note: String = CopyCatalog.FEEDBACK["recruit_invite_used_fmt"] % featured_name
 	return {"ok": true, "note": note, "featured_slot": featured_slot, "featured_name": featured_name}

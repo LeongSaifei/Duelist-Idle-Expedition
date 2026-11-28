@@ -160,7 +160,7 @@ func set_level(value: int, detail := "") -> void:
 	number.text = str(value)
 	suffix.text = detail
 	suffix.visible = (not _sky_mode) and (not detail.is_empty())
-	tooltip_text = "营地等级 Lv.%d" % value
+	tooltip_text = (GameText.tooltips("level_badge.set_level.tooltip_text") if _sky_mode else "Lv.%d") % value
 	# Evolve the mineral seal plate & sky castle crest cleanly across all 5 camp eras
 	var bg: Color
 	var stamp_col: Color

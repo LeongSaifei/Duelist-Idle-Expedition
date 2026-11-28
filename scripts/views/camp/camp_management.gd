@@ -1,4 +1,6 @@
 extends Control
+static var ROOM_TIPS: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/camp_ui.json").data["camp_management.room_tips"])
+const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const LobbyPresenter = preload("res://scripts/views/camp/camp_lobby_presenter.gd")
 ## Immersive Headquarters Courtyard & 5 Full-Bleed Skeuomorphic Interiors (1120x700):
@@ -265,7 +267,7 @@ func _ready() -> void:
 	var income_box: Control = overview.get_node("Income")
 	income_box.mouse_filter = Control.MOUSE_FILTER_STOP
 	income_box.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	income_box.tooltip_text = "进入库房"
+	income_box.tooltip_text = GameText.tooltips("camp_management.ready.income_box")
 	for child in income_box.find_children("*", "Control", true, false):
 		child.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	income_box.mouse_entered.connect(func():
@@ -322,7 +324,7 @@ func _ready() -> void:
 	if has_node("VerandaDock/Bar/DockActions"):
 		neighbors_tab = Button.new()
 		neighbors_tab.name = "NeighborsTab"
-		neighbors_tab.text = "邻里"
+		neighbors_tab.text = GameText.camp_ui("camp_management.ready.neighbors_tab_text")
 		neighbors_tab.toggle_mode = true
 		neighbors_tab.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		neighbors_tab.set_meta("ui_custom_audio", true)
@@ -559,7 +561,7 @@ func _on_stage_gui_input(event: InputEvent) -> void:
 			if prop0 == "festival_ritual":
 				var hub_t: Dictionary = _full_snapshot.get("camp_hub", {})
 				var r_rew := String(hub_t.get("ritual_reward_text", ""))
-				stage.tooltip_text = ("%s · %s" % [String(hub_t.get("ritual_verb", "节庆祈福")), r_rew]) if (not bool(hub_t.get("ritual_claimed", false)) and not r_rew.is_empty()) else String(hub_t.get("ritual_verb", "再赏景"))
+				stage.tooltip_text = (GameText.tooltips("camp_management.stage.format") % [String(hub_t.get("ritual_verb", GameText.tooltips("camp_management.on_stage_gui_input.stage"))), r_rew]) if (not bool(hub_t.get("ritual_claimed", false)) and not r_rew.is_empty()) else String(hub_t.get("ritual_verb", GameText.tooltips("camp_management.on_stage_gui_input.stage_2")))
 			else:
 				stage.tooltip_text = ""
 			return
@@ -578,7 +580,7 @@ func _on_stage_gui_input(event: InputEvent) -> void:
 				if not oc_id.is_empty() and not bool(hub_d.get("ritual_claimed", false)):
 					festival_ritual_requested.emit(oc_id)
 				elif not oc_id.is_empty():
-					show_notice("%s · 满院灯火正暖" % String(hub_d.get("ritual_title", "节庆祈福")))
+					show_notice(GameText.camp_ui("camp_management.on_stage_gui_input") % String(hub_d.get("ritual_title", GameText.camp_ui("camp_management.on_stage_gui_input_2"))))
 				return
 			if not prop_hit.is_empty():
 				art.trigger_courtyard_prop(prop_hit)
@@ -593,7 +595,7 @@ func _on_stage_gui_input(event: InputEvent) -> void:
 		var mm := event as InputEventMouseMotion
 		var over_hall := _main_hall_interactive_rect().has_point(mm.position)
 		stage.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if (over_hall and has_next) else Control.CURSOR_ARROW
-		stage.tooltip_text = ("切回当前（Tab）" if bool(art.blueprint_active) else "预览蓝图（Tab）") if (over_hall and has_next) else ""
+		stage.tooltip_text = (GameText.tooltips("camp_management.on_stage_gui_input.stage_3") if bool(art.blueprint_active) else GameText.tooltips("camp_management.on_stage_gui_input.stage_4")) if (over_hall and has_next) else ""
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		var mb := event as InputEventMouseButton
@@ -751,8 +753,8 @@ func _sync_preview_pills() -> void:
 		preview_bar.visible = active_drawer == "expansion" and has_next
 	preview_current_btn.visible = false
 	preview_next_btn.visible = has_next
-	preview_next_btn.text = "当前" if is_bp else "蓝图"
-	preview_next_btn.tooltip_text = "切回当前外观（Tab）" if is_bp else "预览下阶蓝图（Tab）"
+	preview_next_btn.text = GameText.camp_ui("camp_management.sync_preview_pills.preview_next_btn_text") if is_bp else GameText.camp_ui("camp_management.sync_preview_pills.preview_next_btn_text_2")
+	preview_next_btn.tooltip_text = GameText.tooltips("camp_management.sync_preview_pills.preview_next_btn") if is_bp else GameText.tooltips("camp_management.sync_preview_pills.preview_next_btn_2")
 	_style_wood_plaque_button(preview_next_btn, is_bp)
 
 
@@ -900,7 +902,7 @@ func maybe_play_welcome_ceremony() -> bool:
 	if courtyard_neighbors != null and courtyard_neighbors.visible:
 		var active_ids := courtyard_neighbors.active_npc_ids()
 		if not active_ids.is_empty():
-			courtyard_neighbors.show_bubble(active_ids[0], "欢迎新邻里入驻本阵！", true)
+			courtyard_neighbors.show_bubble(active_ids[0], GameText.camp_ui("camp_management.maybe_play_welcome_ceremony"), true)
 	sound_requested.emit("chime")
 	return true
 
@@ -1390,13 +1392,12 @@ func _sync_window_chrome() -> void:
 
 
 func _sync_room_switcher() -> void:
-	const ROOM_TIPS := {"store": "前往库房", "expansion": "前往主殿", "visitors": "前往招贤馆", "neighbors": "前往茶亭", "shop": "前往万屋"}
 	for key in room_switch_buttons:
 		var k := String(key)
 		var btn: Button = room_switch_buttons[key]
 		var active: bool = active_drawer == k
 		btn.set_pressed_no_signal(active)
-		btn.tooltip_text = "再次点击返回庭院" if active else String(ROOM_TIPS.get(k, ""))
+		btn.tooltip_text = GameText.tooltips("camp_management.sync_room_switcher.btn") if active else String(ROOM_TIPS.get(k, ""))
 		_style_wood_plaque_button(btn, active)
 	if _switcher_expand_dot != null:
 		_switcher_expand_dot.visible = _can_expand and active_drawer != "expansion"
@@ -1410,12 +1411,12 @@ func _sync_room_switcher() -> void:
 
 func _sync_dock_buttons() -> void:
 	var pairs := [
-		[expand_tab, "expansion", "主殿"],
-		[visitors_tab, "visitors", "招贤"],
-		[store_tab, "store", "库房"],
+		[expand_tab, "expansion", GameText.camp_ui("camp_management.sync_dock_buttons")],
+		[visitors_tab, "visitors", GameText.camp_ui("camp_management.sync_dock_buttons_2")],
+		[store_tab, "store", GameText.camp_ui("camp_management.sync_dock_buttons_3")],
 	]
 	if neighbors_tab != null:
-		pairs.append([neighbors_tab, "neighbors", "邻里"])
+		pairs.append([neighbors_tab, "neighbors", GameText.camp_ui("camp_management.ready.neighbors_tab_text")])
 	for entry in pairs:
 		var btn: Button = entry[0]
 		var key: String = entry[1]
@@ -1529,7 +1530,7 @@ func _layout_stage_objects() -> void:
 		v_btn.position = rr.position - Vector2(6.0, 6.0)
 		v_btn.size = rr.size + Vector2(12.0, 22.0)
 		var plaque: Label = v_btn.get_node("Plaque")
-		plaque.text = "招贤馆"
+		plaque.text = GameText.camp_ui("camp_management.layout_stage_objects.plaque_text")
 		plaque.position = Vector2((v_btn.size.x - 68.0) * 0.5, v_btn.size.y - 30.0)
 		plaque.size = Vector2(68.0, 22.0)
 	if _hotspot_buttons.has("neighbors"):
@@ -1539,7 +1540,7 @@ func _layout_stage_objects() -> void:
 		n_btn.position = nr.position
 		n_btn.size = nr.size
 		var plaque: Label = n_btn.get_node("Plaque")
-		plaque.text = "茶亭"
+		plaque.text = GameText.camp_ui("camp_management.layout_stage_objects.plaque_text_2")
 		plaque.position = Vector2((n_btn.size.x - 58.0) * 0.5, n_btn.size.y - 22.0)
 		plaque.size = Vector2(58.0, 22.0)
 	if _hotspot_buttons.has("shop"):
@@ -1549,7 +1550,7 @@ func _layout_stage_objects() -> void:
 		s_btn.position = sr.position
 		s_btn.size = sr.size
 		var plaque: Label = s_btn.get_node("Plaque")
-		plaque.text = "万屋"
+		plaque.text = GameText.camp_ui("camp_management.layout_stage_objects.plaque_text_3")
 		plaque.position = Vector2((s_btn.size.x - 58.0) * 0.5, s_btn.size.y - 22.0)
 		plaque.size = Vector2(58.0, 22.0)
 	if preview_bar != null and preview_bar.visible:
@@ -1600,7 +1601,7 @@ func present(snapshot: Dictionary) -> void:
 			_recruit_invite_qty = int(s_raw.get("qty", 0))
 			break
 	if invite_tea_btn != null:
-		invite_tea_btn.text = "递雅客茶帖 · 余%d" % _recruit_invite_qty
+		invite_tea_btn.text = GameText.camp_ui("camp_management.present.invite_tea_btn_text") % _recruit_invite_qty
 		invite_tea_btn.visible = active_drawer == "visitors" and _visitor_count > 0 and _recruit_invite_qty > 0
 	var camp: Dictionary = snapshot.camp
 	var level := int(camp.level)
@@ -1625,13 +1626,13 @@ func present(snapshot: Dictionary) -> void:
 
 	overview.get_node("Income/Gold/Amount").text = str(gold_hr)
 	overview.get_node("Income/Wood/Amount").text = str(wood_hr)
-	var timing := CopyCatalog.CAMP["auto_income_fmt"] % [camp.period, camp.gold_per_tick, camp.wood_per_tick]
+	var timing: String = CopyCatalog.CAMP["auto_income_fmt"] % [camp.period, camp.gold_per_tick, camp.wood_per_tick]
 	overview.get_node("CampIncome").tooltip_text = timing
 	overview.get_node("CampTimer").tooltip_text = timing
 	if veranda_water_clock != null:
 		veranda_water_clock.tooltip_text = timing
 
-	expansion.get_node("NextLevel").text = "已达最高等级" if completed else "当前上限已满" if capped else "Lv.%d → %d" % [level, level + 1]
+	expansion.get_node("NextLevel").text = GameText.camp_ui("camp_management.present.text") if completed else GameText.camp_ui("camp_management.present.text_2") if capped else "Lv.%d → %d" % [level, level + 1]
 	expansion.get_node("NextLevel").visible = capped
 	expansion.get_node("LevelTransition").visible = false
 	expansion.get_node("CostHeading").visible = not capped
@@ -1639,23 +1640,24 @@ func present(snapshot: Dictionary) -> void:
 	var frontier: Dictionary = snapshot.get("camp_frontier", {})
 	var region_name := str(frontier.get("name", ""))
 	var region_progress := int(frontier.get("progress", snapshot.get("progress", 0)))
-	var progress_text := "进度 %d/%d · 追随者 %d/%d" % [region_progress, snapshot.get("progress_full", 0), snapshot.get("followers", 0), snapshot.get("duel_followers", 0)]
-	var gate_hint := CopyCatalog.CAMP["duel_unlock_cap_hint"] if bool(frontier.get("can_raise_cap", true)) else "当前内容最高可扩建至 %d 级。" % int(snapshot.get("camp_cap", level))
-	var frontier_hint := (region_name + " · " if not region_name.is_empty() else "") + progress_text + "\n" + gate_hint
+	var progress_text := GameText.camp_ui("camp_management.present.progress_text") % [region_progress, snapshot.get("progress_full", 0), snapshot.get("followers", 0), snapshot.get("duel_followers", 0)]
+	var gate_hint: String = CopyCatalog.CAMP["duel_unlock_cap_hint"] if bool(frontier.get("can_raise_cap", true)) else GameText.camp_ui("camp_management.present.gate_hint") % int(snapshot.get("camp_cap", level))
+	var frontier_hint: String = (region_name + " · " if not region_name.is_empty() else "") + progress_text + "\n" + gate_hint
 	var benefit: Label = expansion.get_node("Benefit")
-	benefit.text = "当前修习上限 %d 级" % snapshot.level_cap if completed else "通关当前区域决斗后解锁下一段扩建" if capped else " · ".join(_upgrade_benefits(snapshot))
+	benefit.text = GameText.camp_ui("camp_management.present.benefit_text") % snapshot.level_cap if completed else GameText.camp_ui("camp_management.present.benefit_text_2") if capped else " · ".join(_upgrade_benefits(snapshot))
 	if capped and not completed and not region_name.is_empty():
-		benefit.text = "通关「%s」决斗后解锁 · 进度 %d/%d" % [region_name, region_progress, snapshot.get("progress_full", 0)]
+		benefit.text = GameText.camp_ui("camp_management.present.benefit_text_3") % [region_name, region_progress, snapshot.get("progress_full", 0)]
 	# Hide Benefit when normal because scale deltas now render IN-PLACE inside the 4 tiles (zero duplication!)
 	benefit.visible = capped
-	benefit.tooltip_text = ("当前每轮：金币 +%d · 木材 +%d" % [camp.gold_per_tick, camp.wood_per_tick] if completed else "扩建后每轮：金币 +%d · 木材 +%d" % [camp.get("next_gold_per_tick", camp.gold_per_tick), camp.get("next_wood_per_tick", camp.wood_per_tick)]) + "\n" + frontier_hint
+	var production_hint := (GameText.tooltips("camp_management.present.benefit", true) % [camp.gold_per_tick, camp.wood_per_tick] if completed else GameText.tooltips("camp_management.present.benefit_2", true) % [camp.get("next_gold_per_tick", camp.gold_per_tick), camp.get("next_wood_per_tick", camp.wood_per_tick)])
+	ResourceTooltip.assign(benefit, GameText.tooltips("detail.two_lines", true) % [production_hint, frontier_hint])
 
 	var upgrade_btn: Button = expansion.get_node("CampUpgrade")
 	var expedition_btn: Button = expansion.get_node("Expedition")
-	upgrade_btn.text = "已达上限" if capped else "扩建"
+	upgrade_btn.text = GameText.camp_ui("camp_management.present.upgrade_btn_text") if capped else GameText.camp_ui("camp_management.present.upgrade_btn_text_2")
 	upgrade_btn.visible = not capped
 	expedition_btn.visible = capped
-	expedition_btn.text = "查看远征" if completed else "前往远征"
+	expedition_btn.text = GameText.camp_ui("camp_management.present.expedition_btn_text") if completed else GameText.camp_ui("camp_management.present.expedition_btn_text_2")
 
 	_present_capacity(snapshot, capped)
 	_present_visitors_status(snapshot)
@@ -1746,7 +1748,7 @@ func update_progress(progress: Dictionary) -> void:
 	_veranda_elapsed += 0.08
 	overview.get_node("CampProgress").value = frac * 100.0
 	var seconds := ceili(maxf(0.0, float(progress.get("remaining", 0))))
-	overview.get_node("CampTimer").text = "%d 秒" % seconds if seconds > 0 else "入库"
+	overview.get_node("CampTimer").text = GameText.camp_ui("camp_management.update_progress.text") % seconds if seconds > 0 else GameText.camp_ui("camp_management.update_progress.text_2")
 	if is_instance_valid(veranda_water_clock):
 		veranda_water_clock.queue_redraw()
 	if storehouse_stage != null:
@@ -1754,7 +1756,7 @@ func update_progress(progress: Dictionary) -> void:
 
 
 func _next(level: int) -> String:
-	return "本阵 %d 级开放下一档" % level if level > 0 else "已开放全部名额"
+	return GameText.camp_ui("camp_management.next") % level if level > 0 else GameText.camp_ui("camp_management.next_2")
 
 
 func present_materials(snapshot: Dictionary) -> void:

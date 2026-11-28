@@ -12,6 +12,7 @@ signal npc_interact_requested(npc_id: String, verb: String)
 signal codex_jump_requested(npc_id: String)
 
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
+const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
 const NpcPortrait = preload("res://scripts/views/camp/camp_npc_portrait.gd")
 const QuickMenu = preload("res://scripts/views/camp/camp_npc_quick_menu.gd")
@@ -173,19 +174,18 @@ func apply_venue_feedback(result: Dictionary) -> void:
 		var lid := String(result.get("partner_id", ""))
 		var wline := String(result.get("custom_line", ""))
 		var lline := String(result.get("partner_line", ""))
-		var wdelta := int(result.get("bond_delta", 0))
 		var ldelta := int(result.get("partner_delta", 0))
 		var rew := String(result.get("reward_text", ""))
 		if has_npc(wid):
 			show_bubble(wid, wline, true)
-			var wpop := "+%d 情谊" % wdelta
+			var wpop := GameText.npc_interactions("camp_courtyard_neighbors.apply_venue_feedback.wpop")
 			if not rew.is_empty():
 				wpop += " · " + rew
 			_popups.append({"npc_id": wid, "text": wpop, "negative": false, "life": 0.0, "max_life": 2.0})
 		if has_npc(lid):
 			show_bubble(lid, lline, false)
 			if ldelta < 0:
-				_popups.append({"npc_id": lid, "text": "%d 情谊" % ldelta, "negative": true, "life": 0.0, "max_life": 1.85})
+				_popups.append({"npc_id": lid, "text": GameText.npc_interactions("camp_courtyard_neighbors.apply_venue_feedback.text"), "negative": true, "life": 0.0, "max_life": 1.85})
 		if is_instance_valid(_overlay):
 			_overlay.queue_redraw()
 		return
@@ -198,7 +198,7 @@ func apply_venue_feedback(result: Dictionary) -> void:
 	show_bubble(nid, line, (delta > 0 or bool(result.get("leveled_up", false))) and not is_wake)
 	if delta != 0:
 		var rew := String(result.get("reward_text", ""))
-		var pop := ("%d 情谊 · 惊扰清梦" % delta) if is_wake else ("+%d 情谊" % delta)
+		var pop := GameText.npc_interactions("camp_neighbors_stage.play_interaction_vfx.pop_txt") if is_wake else GameText.npc_interactions("camp_courtyard_neighbors.apply_venue_feedback.pop")
 		if not is_wake and not rew.is_empty():
 			pop += " · " + rew
 		_popups.append({
@@ -264,7 +264,7 @@ func _sync_actor_states() -> void:
 		var hit: Control = a.hit_ctrl
 		if is_instance_valid(hit):
 			var nm := String(CampNpcs.npc_of(nid).get("name", ""))
-			hit.tooltip_text = ("%s · 安眠" % nm) if asleep else ("%s · %s" % [nm, String(sched.activity)])
+			hit.tooltip_text = CopyCatalog.CAMP["neighbor_hover_fmt"] % [nm, GameText.tooltips("camp_courtyard_neighbors.sync_actor_states.hit") if asleep else String(sched.activity)]
 	_sync_social_pairs()
 
 
@@ -412,8 +412,7 @@ func _rebuild_cast_if_needed() -> void:
 		hit.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		var nm := String(CampNpcs.npc_of(nid).get("name", ""))
 		var sched := CampNpcs.current_schedule_for(nid, env_context, daylight)
-		var vspec := CampNpcs.venue_interaction_spec(nid, "courtyard")
-		hit.tooltip_text = "%s（%s）· 左键：%s / 右键：赴茶亭" % [nm, String(sched.activity), String(vspec.verb)]
+		hit.tooltip_text = CopyCatalog.CAMP["neighbor_hover_fmt"] % [nm, String(sched.activity)]
 		hit.mouse_entered.connect(func():
 			hovered_npc_id = nid
 			if is_instance_valid(_overlay):
@@ -564,7 +563,7 @@ func _draw_overlay() -> void:
 		if nid == hovered_npc_id and font != null:
 			ov.draw_circle(foot + Vector2(0.0, -3.0), 18.0, Color(0.68, 0.78, 0.96, 0.14) if asleep else Color(0.98, 0.84, 0.52, 0.16))
 			var nm := String(CampNpcs.npc_of(nid).get("name", ""))
-			var label_txt := ("%s · 安眠" % nm) if asleep else nm
+			var label_txt := (GameText.npc_interactions("camp_courtyard_neighbors.draw_overlay.label_txt") % nm) if asleep else nm
 			var tw := font.get_string_size(label_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
 			var pw := tw + 16.0
 			var px := clampf(floorf(foot.x - pw * 0.5), 10.0, maxf(10.0, size.x - pw - 10.0))
@@ -590,8 +589,8 @@ func _draw_overlay() -> void:
 			ov.draw_rect(Rect2(bx, by + 2.0, 20.0, 15.0), Color("a84032") if hov else Color("8c362a", 0.90))
 			ov.draw_rect(Rect2(bx + 3.0, by + 1.0, 14.0, 1.0), Color("e8cfa0", 0.65))
 			if font != null:
-				var gw := font.get_string_size("议", HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-				ov.draw_string(font, Vector2(floorf(bx + 10.0 - gw * 0.5), by + 13.0), "议", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("f7ecd4"))
+				var gw := font.get_string_size(GameText.npc_interactions("camp_courtyard_neighbors.draw_overlay.gw"), HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+				ov.draw_string(font, Vector2(floorf(bx + 10.0 - gw * 0.5), by + 13.0), GameText.npc_interactions("camp_courtyard_neighbors.draw_overlay.gw"), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("f7ecd4"))
 
 	# Stepped-pixel washi speech bubbles above greeted courtyard neighbors
 	if font != null:

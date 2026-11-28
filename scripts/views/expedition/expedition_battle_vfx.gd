@@ -729,7 +729,7 @@ static func _draw_damage_popups(host: Control, canvas: CanvasItem, cell: Vector2
 			canvas.draw_rect(Rect2(bx, by + 1.0, 13.0, 13.0), Color("1f140d", vis_a * 0.45))
 			canvas.draw_rect(Rect2(bx, by, 13.0, 13.0), Color("b83c2b", vis_a * 0.94))
 			canvas.draw_rect(Rect2(bx + 1.0, by + 1.0, 11.0, 1.0), Color("f4d79e", vis_a * 0.45))
-			canvas.draw_string(bold_font, Vector2(bx + 2.0, by + 10.5), "破", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("fff5dc", vis_a))
+			canvas.draw_string(bold_font, Vector2(bx + 2.0, by + 10.5), GameText.battle_ui("expedition_battle_vfx.draw_damage_popups"), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("fff5dc", vis_a))
 
 
 static func _draw_vignette(host: Control, canvas: CanvasItem) -> void:

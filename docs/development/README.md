@@ -5,6 +5,8 @@
 | 文档 | 内容 |
 | --- | --- |
 | [启动与导出](getting-started.md) | Windows / macOS 启动、引擎配置、导出与存档 v15 |
+| [本地内容编辑器](content-registration.md#使用本地内容编辑器) | 在浏览器编辑人物、魔物、邻里与共用对白、功绩、图鉴、远征、美术、物品、文案和术语，预览差异并运行隔离存档验证 |
+| [游戏内容注册指南](content-registration.md) | 用现有条目追踪玩法定义、关联 ID、自动收录、双登记与美术映射 |
 | [工程目录](project-structure.md) | MVC 分层、核心服务、场景、素材与工具目录职责 |
 | [工程性能与统一服务规范](engineering-standards.md) | 零 Autoload 服务骨架、待机省电、静态缓存清理与 DRY 单源原语 |
 | [游戏音频](audio.md) | 分轨与试听、场景曲谱、器物拟音、角色招式与实机验收 |

@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/views/shared/scene_copy.gd" id="scene_copy"]
+[ext_resource type="JSON" path="res://data/copy/scenes/expedition_preparation.json" id="copy_data"]
+
 [ext_resource type="Script" path="res://scripts/views/shared/resource_text.gd" id="resource_text"]
 
 [ext_resource type="Script" path="res://scripts/views/expedition/expedition_page.gd" id="1_amm4t"]
@@ -53,14 +56,14 @@ metadata/expedition_ref = "map_view"
 layout_mode = 1
 anchor_right = 1.0
 anchor_bottom = 1.0
-text = "尚无可前往的征途"
 horizontal_alignment = 1
 vertical_alignment = 1
+text = "@copy"
 
 [node name="Footer" type="PanelContainer" parent="FullView/ArenaHost/Dashboard"]
 layout_mode = 2
 theme_override_styles/panel = SubResource("footer_paper")
-tooltip_text = "拖动地图浏览，点选关卡"
+tooltip_text = "@copy"
 
 [node name="PreparationRow" type="HBoxContainer" parent="FullView/ArenaHost/Dashboard/Footer" unique_id=1815619811]
 layout_mode = 2
@@ -80,8 +83,8 @@ theme_override_constants/separation = 10
 [node name="StageName" type="Label" parent="FullView/ArenaHost/Dashboard/Footer/PreparationRow/StageDetails/Destination"]
 layout_mode = 2
 mouse_filter = 1
-text = "选择关卡"
 metadata/expedition_ref = "stage_name"
+text = "@copy"
 
 [node name="StageSeal" type="Label" parent="FullView/ArenaHost/Dashboard/Footer/PreparationRow/StageDetails/Destination"]
 layout_mode = 2
@@ -125,9 +128,9 @@ theme_override_constants/separation = 0
 
 [node name="TeamButton" type="Button" parent="FullView/ArenaHost/Dashboard/Footer/PreparationRow/Party/PartyHeading" unique_id=60685269]
 layout_mode = 2
-text = "编队"
 custom_minimum_size = Vector2(48, 26)
 metadata/expedition_ref = "team_button"
+text = "@copy"
 
 [node name="PartyCount" type="Label" parent="FullView/ArenaHost/Dashboard/Footer/PreparationRow/Party/PartyHeading"]
 layout_mode = 2
@@ -144,9 +147,9 @@ metadata/expedition_ref = "party_grid"
 [node name="PartyEmpty" type="Label" parent="FullView/ArenaHost/Dashboard/Footer/PreparationRow/Party"]
 layout_mode = 2
 visible = false
-text = "尚无成员"
 theme_type_variation = "CaptionLabel"
 metadata/expedition_ref = "party_empty"
+text = "@copy"
 
 [node name="ActionDivider" type="ColorRect" parent="FullView/ArenaHost/Dashboard/Footer/PreparationRow"]
 layout_mode = 2
@@ -160,21 +163,21 @@ layout_mode = 2
 size_flags_vertical = 4
 custom_minimum_size = Vector2(96, 36)
 theme_type_variation = "PrimaryButton"
-text = "启程"
 disabled = true
 metadata/expedition_ref = "start_button"
+text = "@copy"
 
 [node name="StageSummary" type="Label" parent="FullView" unique_id=674639051]
 visible = false
 layout_mode = 2
-text = "尚未选择关卡"
 metadata/expedition_ref = "stage_summary"
+text = "@copy"
 
 [node name="TeamSummary" type="Label" parent="FullView" unique_id=1247141755]
 visible = false
 layout_mode = 2
-text = "尚未选择队伍"
 metadata/expedition_ref = "team_summary"
+text = "@copy"
 
 [node name="CompactView" type="VBoxContainer" parent="." unique_id=1066885406]
 visible = false
@@ -183,8 +186,12 @@ metadata/expedition_ref = "compact_view"
 
 [node name="Label" type="Label" parent="CompactView" unique_id=1291467781]
 layout_mode = 2
-text = "远征尚未开始"
+text = "@copy"
 
 [node name="Button" type="Button" parent="CompactView" unique_id=670496806]
 layout_mode = 2
-text = "展开绘卷"
+text = "@copy"
+
+[node name="SceneCopy" type="Node" parent="."]
+script = ExtResource("scene_copy")
+labels = ExtResource("copy_data")

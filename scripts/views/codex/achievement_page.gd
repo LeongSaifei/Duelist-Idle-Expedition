@@ -1,5 +1,7 @@
 extends VBoxContainer
 ## Shrine Ema Rack collection: hanging hinoki plaques on a wooden temple rack + sculpted tally progress bar.
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
+const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const OverlayScroll = preload("res://scripts/views/shared/overlay_scroll_container.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
@@ -13,7 +15,7 @@ const CATEGORY_ICONS := UI.Icons.ACHIEVEMENT_CATEGORIES
 const MAX_GRID_COLUMNS := 5
 const VERANDA_HEIGHT := 88.0
 const VERANDA_MIN_PAGE_HEIGHT := 520.0
-const PUBLIC_PROGRESS_TIP := "公开成就进度（秘闻另计）"
+static var PUBLIC_PROGRESS_TIP := GameText.codex_ui("achievement_page.public_progress_tip")
 
 signal claim_requested(id: String)
 signal sound_requested(kind: String)
@@ -105,7 +107,7 @@ func _ready() -> void:
 	progress.add_child(pad_l)
 
 	progress_caption = Label.new()
-	progress_caption.text = "功绩录"
+	progress_caption.text = GameText.codex_ui("achievement_page.ready.progress_caption_text")
 	UI.Typography.apply(progress_caption, &"caption")
 	progress_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	progress.add_child(progress_caption)
@@ -157,7 +159,7 @@ func _ready() -> void:
 	tabs.add_theme_constant_override("v_separation", 4)
 	tabs.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header.add_child(tabs)
-	_add_stage(0, "全部", "")
+	_add_stage(0, GameText.codex_ui("achievement_page.ready"), "")
 	for stage in Data.ACHIEVEMENT_STAGES:
 		_add_stage(int(stage.id), str(stage.name), str(stage.note))
 	tabs.custom_minimum_size.x = 8 * maxi(0, tabs.get_child_count() - 1)
@@ -233,7 +235,7 @@ func _ready() -> void:
 		grid_spacers.append(grid_spacer)
 
 	empty = Label.new()
-	empty.text = "暂无符合条件的成就"
+	empty.text = GameText.codex_ui("achievement_page.ready.empty_text")
 	empty.hide()
 	content.add_child(empty)
 
@@ -526,7 +528,7 @@ func _draw_progress_tray() -> void:
 		progress_box.draw_rect(seal_r, Color("a63c2b"), true)
 		progress_box.draw_rect(seal_r, Color("e8bf68", 0.85), false, 1.0)
 		var font: Font = Typography.SECTION
-		var glyph := "满"
+		var glyph := GameText.codex_ui("achievement_page.draw_progress_tray.glyph")
 		var tw := font.get_string_size(glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
 		progress_box.draw_string(font, Vector2(sx - tw * 0.5, sy + 3.4), glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("fbf0d2"))
 
@@ -825,7 +827,7 @@ func _add_stage(id: int, caption: String, note: String) -> void:
 	var focus := UI.make_box(Color.TRANSPARENT, Color("b28b4d"), 3, 2)
 	button.add_theme_stylebox_override("focus", focus)
 	var title := caption.get_slice("·", 1).strip_edges() if caption.contains("·") else caption
-	button.tooltip_text = "全部成就" if id == 0 else title + "\n" + note
+	button.tooltip_text = GameText.tooltips("achievement_page.add_stage.button") if id == 0 else GameText.tooltips("detail.two_lines") % [title, note]
 	button.set_pressed_no_signal(id == 0)
 	button.mouse_entered.connect(func():
 		if is_visible_in_tree() and get_window().visible and not button.button_pressed:
@@ -1048,15 +1050,15 @@ func render(data: Dictionary) -> void:
 		card.claim.visible = pending
 		card.claim.disabled = claim_blocked
 		card.claim.mouse_filter = Control.MOUSE_FILTER_IGNORE if claim_blocked else Control.MOUSE_FILTER_STOP
-		card.claim.text = "秘银已满" if claim_blocked else "领取"
-		card.claim.tooltip_text = reason if claim_blocked else "领取%s的奖励" % row.name
+		card.claim.text = GameText.codex_ui("achievement_page.render.card_claim_text") if claim_blocked else GameText.codex_ui("achievement_page.render.card_claim_text_2")
+		card.claim.tooltip_text = reason if claim_blocked else GameText.tooltips("achievement_page.render.card_claim") % row.name
 		match plaque_state:
 			Contract.PlaqueState.PENDING, Contract.PlaqueState.BLOCKED:
-				card.status.text = "待领取"
+				card.status.text = GameText.codex_ui("achievement_page.render.card_status_text")
 			Contract.PlaqueState.CLAIMED:
-				card.status.text = "已领取" if claimed else "已达成"
+				card.status.text = GameText.codex_ui("achievement_page.render.card_status_text_2") if claimed else GameText.codex_ui("achievement_page.render.card_status_text_3")
 			Contract.PlaqueState.MASKED:
-				card.status.text = "尚未发现"
+				card.status.text = GameText.codex_ui("achievement_page.render.card_status_text_4")
 			_:
 				card.status.text = "%d / %d" % [int(row.progress), int(row.goal)]
 
@@ -1111,10 +1113,12 @@ func render(data: Dictionary) -> void:
 			card.fill.bg_color = Color("c4924a")
 		card.panel.apply_state(plaque_state, is_secret)
 		if masked:
-			card.panel.tooltip_text = "秘闻 · 尚未发现\n达成特定条件后显现"
+			ResourceTooltip.assign(card.panel, GameText.tooltips("achievement_page.render.card_panel", true))
 		else:
 			var block_note := "\n" + reason if claim_blocked else ""
-			card.panel.tooltip_text = str(row.name) + "\n" + str(row.desc) + ("\n奖励 · " + card.reward.source_text if not card.reward.source_text.is_empty() else "") + "\n" + card.status.text + block_note
+			var icon_reward := CopyFormat.resource_bundle(row.get("reward", {}), "、", false, true, "", true)
+			var reward_line := GameText.tooltips("achievement.card.reward", true) % icon_reward if not icon_reward.is_empty() else ""
+			ResourceTooltip.assign(card.panel, GameText.tooltips("achievement.card", true) % [row.name, row.desc, reward_line, card.status.text, block_note])
 
 		if not suppress_fx:
 			if was_pending and claimed:
@@ -1205,7 +1209,7 @@ func _spawn_claim_vfx(panel: Control, reward_text: String, reward: Dictionary, s
 	for key in ["gold", "wood", "metals"]:
 		var amount := int(reward.get(key, 0))
 		if amount > 0:
-			var label_name := str({"gold": "金币", "wood": "木材", "metals": "秘银"}.get(key, key))
+			var label_name := str({"gold": GameText.codex_ui("codex.reward_label.label"), "wood": GameText.codex_ui("codex.reward_label"), "metals": GameText.codex_ui("codex.reward_label_2")}.get(key, key))
 			entries.append({
 				"icon": UI.icon(UI.resource_symbol(key)),
 				"text": "%s +%d" % [label_name, amount],
@@ -1366,20 +1370,21 @@ func _update_stage_counts() -> void:
 		box.done = done
 		box.pending = pend
 		all_pending += pend
-		var pend_note := " · 待领取 %d" % pend if pend > 0 else ""
-		box.button.tooltip_text = box.caption + (" · 已发现 %d" % done if box.secret else " · 已达成 %d/%d" % [done, box.ids.size()]) + pend_note + "\n" + box.note
+		var pend_note := GameText.codex_ui("achievement_page.update_stage_counts.pend_note") % pend if pend > 0 else ""
+		box.button.tooltip_text = GameText.tooltips("achievement.stage.secret") % [box.caption, done, pend_note, box.note] if box.secret else GameText.tooltips("achievement.stage.progress") % [box.caption, done, box.ids.size(), pend_note, box.note]
 		box.button.queue_redraw()
 	if stage_boxes.has(0):
 		stage_boxes[0].pending = all_pending
-		stage_boxes[0].button.tooltip_text = "全部成就" + (" · 待领取 %d" % all_pending if all_pending > 0 else "")
+		var stage_hint := GameText.tooltips("achievement_page.add_stage.button")
+		stage_boxes[0].button.tooltip_text = GameText.tooltips("achievement.stage.pending") % [stage_hint, all_pending] if all_pending > 0 else stage_hint
 		stage_boxes[0].button.queue_redraw()
 	if is_instance_valid(progress_box):
 		var any_pending := all_pending > 0
 		progress_box.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if any_pending else Control.CURSOR_ARROW
 		if _has_pending_claimable:
-			progress_box.tooltip_text = "%d 项待领取 · 点击定位" % all_pending
+			progress_box.tooltip_text = GameText.tooltips("achievement_page.update_stage_counts.progress_box") % all_pending
 		elif any_pending:
-			progress_box.tooltip_text = "%d 项待领取（秘银已满）· 点击定位" % all_pending
+			progress_box.tooltip_text = GameText.tooltips("achievement_page.update_stage_counts.progress_box_2") % all_pending
 		else:
 			progress_box.tooltip_text = PUBLIC_PROGRESS_TIP
 		progress_box.queue_redraw()
@@ -1395,7 +1400,7 @@ func _update_stage_header(animate := false) -> void:
 		var caption := str(box.caption)
 		if bool(box.get("secret", false)):
 			var discovered := int(box.get("done", 0))
-			text = "%s · 已识 %d 桩" % [caption, discovered] if discovered > 0 else caption
+			text = GameText.codex_ui("achievement_page.update_stage_header.text") % [caption, discovered] if discovered > 0 else caption
 		else:
 			text = caption
 		tip = str(box.note)

@@ -158,4 +158,4 @@ static func draw_scroll_seal_stamp(host: Control) -> void:
 	var col := Color(0.66, 0.22, 0.16, a * 0.86)
 	c.draw_rect(r, col, false, 3.0)
 	c.draw_rect(r.grow(-4.0), Color(col.r, col.g, col.b, a * 0.20))
-	c.draw_string(Typography.HEADING, Vector2(r.position.x + 8.0, r.position.y + 29.0), "扩建", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, col)
+	c.draw_string(Typography.HEADING, Vector2(r.position.x + 8.0, r.position.y + 29.0), GameText.camp_ui("camp_management.present.upgrade_btn_text_2"), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, col)

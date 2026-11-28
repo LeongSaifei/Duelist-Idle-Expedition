@@ -5,7 +5,7 @@ extends RefCounted
 ## GameModel.availability()/execute() branches while preserving 100% backward compatibility.
 
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
-const UNSUPPORTED_ACTION := {"ok": false, "code": &"action.unsupported", "args": [], "reason": CopyCatalog.ACTION_ERRORS[&"action.unsupported"], "cost": 0, "gold_cost": 0}
+static var UNSUPPORTED_ACTION := {"ok": false, "code": &"action.unsupported", "args": [], "reason": CopyCatalog.ACTION_ERRORS[&"action.unsupported"], "cost": 0, "gold_cost": 0}
 
 var _registration_revision := 0
 var _bus: AppEventBus

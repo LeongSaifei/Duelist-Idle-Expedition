@@ -120,7 +120,7 @@ func mount(details: VBoxContainer, colophon_idx: int, month_panel: PanelContaine
 	today_box.add_child(curve_head_row)
 
 	curve_head_label = Label.new()
-	curve_head_label.text = "今日气温"
+	curve_head_label.text = GameText.camp_ui("almanac_forecast_view.mount.curve_head_label_text")
 	curve_head_label.theme_type_variation = "CaptionLabel"
 	curve_head_label.add_theme_font_size_override("font_size", 11)
 	curve_head_label.add_theme_color_override("font_color", Chrome.INK_MUTED)
@@ -158,9 +158,9 @@ func mount(details: VBoxContainer, colophon_idx: int, month_panel: PanelContaine
 	metrics_row.add_theme_constant_override("separation", 10)
 	today_box.add_child(metrics_row)
 
-	wind_val = _add_metric_col(metrics_row, "风力")
+	wind_val = _add_metric_col(metrics_row, GameText.camp_ui("almanac_forecast_view.mount.wind_val"))
 	_add_v_sep(metrics_row)
-	hum_val = _add_metric_col(metrics_row, "湿度")
+	hum_val = _add_metric_col(metrics_row, GameText.camp_ui("almanac_forecast_view.mount.hum_val"))
 	_add_v_sep(metrics_row)
 
 	var moon_col := VBoxContainer.new()
@@ -168,7 +168,7 @@ func mount(details: VBoxContainer, colophon_idx: int, month_panel: PanelContaine
 	moon_col.add_theme_constant_override("separation", 2)
 	metrics_row.add_child(moon_col)
 	var moon_k := Label.new()
-	moon_k.text = "月相"
+	moon_k.text = GameText.camp_ui("almanac_forecast_view.mount.moon_k_text")
 	moon_k.theme_type_variation = "CaptionLabel"
 	moon_k.add_theme_font_size_override("font_size", 11)
 	moon_k.add_theme_color_override("font_color", Chrome.INK_FAINT)
@@ -199,7 +199,7 @@ func mount(details: VBoxContainer, colophon_idx: int, month_panel: PanelContaine
 	week_box.add_child(fc_nav)
 
 	week_title = Label.new()
-	week_title.text = "未来七日天气"
+	week_title.text = GameText.camp_ui("almanac_forecast_view.mount.fc_title_text")
 	week_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	week_title.theme_type_variation = "DisplayLabel"
 	week_title.add_theme_font_size_override("font_size", 22)
@@ -209,7 +209,7 @@ func mount(details: VBoxContainer, colophon_idx: int, month_panel: PanelContaine
 	teru_bozu_btn = Button.new()
 	teru_bozu_btn.name = "TeruBozuBtn"
 	teru_bozu_btn.set_meta("ui_custom_audio", true)
-	teru_bozu_btn.text = "晴天娃娃"
+	teru_bozu_btn.text = GameText.camp_ui("almanac_forecast_view.mount.teru_bozu_btn_text")
 	teru_bozu_btn.icon = AlmanacArt.teru_bozu_icon_texture("")
 	teru_bozu_btn.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	teru_bozu_btn.add_theme_constant_override("h_separation", 4)
@@ -224,8 +224,8 @@ func mount(details: VBoxContainer, colophon_idx: int, month_panel: PanelContaine
 	back_btn = Button.new()
 	back_btn.name = "ForecastBack"
 	back_btn.set_meta("ui_custom_audio", true)
-	back_btn.text = "← 返回月历"
-	back_btn.tooltip_text = "返回月历（F / Esc）"
+	back_btn.text = GameText.camp_ui("almanac_forecast_view.mount.back_btn_text")
+	back_btn.tooltip_text = GameText.tooltips("almanac_forecast_view.mount.back_btn")
 	back_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	back_btn.custom_minimum_size = Vector2(96, 30)
 	Chrome.style_return_plaque(back_btn)
@@ -554,23 +554,23 @@ func apply_moment() -> void:
 	weather_icon.weather = w_idx
 	weather_icon.night = dl.x >= 0.5
 	weather_name.text = String(Calendar.WEATHERS[w_idx].name)
-	feels_label.text = "体感 %d°C · 白昼 %.1f 小时" % [roundi(feels), float(sun.daylight_hours)]
+	feels_label.text = GameText.camp_ui("almanac_forecast_view.apply_moment.feels_label_text") % [roundi(feels), float(sun.daylight_hours)]
 
 	var d := Calendar.date_dict(dn)
-	var day_tag := "今日" if off == 0 else ("明日" if off == 1 else ("后日" if off == 2 else ("%s%d日" % [Chrome.SEASON_CHARS[s_idx], int(d.day)])))
+	var day_tag := GameText.camp_ui("almanac_forecast_view.apply_moment.day_tag") if off == 0 else (GameText.camp_ui("almanac_forecast_view.apply_moment") if off == 1 else (GameText.camp_ui("almanac_forecast_view.apply_moment_2") if off == 2 else (GameText.camp_ui("almanac_forecast_view.apply_moment_3") % [Chrome.SEASON_CHARS[s_idx], int(d.day)])))
 	var clk_str := format_clock_min(pm)
 	if curve_head_label != null:
 		if is_pinned:
-			curve_head_label.text = "%s %s · 已固定" % [day_tag, clk_str]
+			curve_head_label.text = GameText.camp_ui("almanac_forecast_view.apply_moment.curve_head_label_text") % [day_tag, clk_str]
 			curve_head_label.add_theme_color_override("font_color", Chrome.VERMILION)
 		elif scrubbing:
-			curve_head_label.text = "%s %s · 预览" % [day_tag, clk_str]
+			curve_head_label.text = GameText.camp_ui("almanac_forecast_view.apply_moment.curve_head_label_text_2") % [day_tag, clk_str]
 			curve_head_label.add_theme_color_override("font_color", Chrome.FORECAST_INK)
 		elif not is_td:
-			curve_head_label.text = "%s气温 · 预览" % day_tag
+			curve_head_label.text = GameText.camp_ui("almanac_forecast_view.apply_moment.curve_head_label_text_3") % day_tag
 			curve_head_label.add_theme_color_override("font_color", Chrome.FORECAST_INK)
 		else:
-			curve_head_label.text = "今日气温"
+			curve_head_label.text = GameText.camp_ui("almanac_forecast_view.mount.curve_head_label_text")
 			curve_head_label.add_theme_color_override("font_color", Chrome.INK_MUTED)
 	var top_hint := ""
 	if not is_pinned and thermal_curve != null:
@@ -591,8 +591,8 @@ func apply_moment() -> void:
 	curve_hint_label.visible = not top_hint.is_empty()
 
 	var strength := roundi(absf(wind) * 100.0)
-	var wind_dir := "偏西" if wind < -0.02 else ("偏东" if wind > 0.02 else "无风")
-	wind_val.text = "无风" if strength == 0 else "%s %d%%" % [wind_dir, strength]
+	var wind_dir := GameText.camp_ui("almanac_forecast_view.apply_moment.wind_dir") if wind < -0.02 else (GameText.camp_ui("almanac_forecast_view.apply_moment.wind_dir_2") if wind > 0.02 else GameText.camp_ui("almanac_forecast_view.apply_moment.wind_dir_3"))
+	wind_val.text = GameText.camp_ui("almanac_forecast_view.apply_moment.wind_dir_3") if strength == 0 else "%s %d%%" % [wind_dir, strength]
 	hum_val.text = "%d%%" % roundi(float(intra.get("humidity", 0.5)) * 100.0)
 	moon_icon.texture = AlmanacArt.moon_phase_icon_texture(float(moon.phase), 12, false)
 	moon_val.text = "%s" % String(moon.name)
@@ -661,15 +661,15 @@ func refresh_all() -> void:
 		teru_bozu_btn.icon = AlmanacArt.teru_bozu_icon_texture(p_mode)
 		match p_mode:
 			"sunny":
-				teru_bozu_btn.text = "祈晴中"
+				teru_bozu_btn.text = GameText.camp_ui("almanac_forecast_view.refresh_all.teru_bozu_btn_text")
 				teru_bozu_btn.add_theme_color_override("font_color", Chrome.VERMILION)
 				teru_bozu_btn.tooltip_text = CopyCatalog.ALMANAC["teru_sunny_tip"]
 			"rainy":
-				teru_bozu_btn.text = "祈雨中"
+				teru_bozu_btn.text = GameText.camp_ui("almanac_forecast_view.refresh_all.teru_bozu_btn_text_2")
 				teru_bozu_btn.add_theme_color_override("font_color", Color("3b5d85"))
 				teru_bozu_btn.tooltip_text = CopyCatalog.ALMANAC["teru_rainy_tip"]
 			_:
-				teru_bozu_btn.text = "晴天娃娃"
+				teru_bozu_btn.text = GameText.camp_ui("almanac_forecast_view.mount.teru_bozu_btn_text")
 				teru_bozu_btn.add_theme_color_override("font_color", Chrome.INK_DARK)
 				teru_bozu_btn.tooltip_text = CopyCatalog.ALMANAC["teru_idle_tip"]
 
@@ -714,7 +714,7 @@ func refresh_all() -> void:
 				ph_tag = raw_ph_tag
 				seen_phenoms[raw_ph_tag] = true
 
-		var rel_lbl := "今日" if off == 0 else ("明日" if off == 1 else ("后日" if off == 2 else ("%s %d日" % [Chrome.SEASON_CHARS[s_idx], int(d.day)])))
+		var rel_lbl := GameText.camp_ui("almanac_forecast_view.apply_moment.day_tag") if off == 0 else (GameText.camp_ui("almanac_forecast_view.apply_moment") if off == 1 else (GameText.camp_ui("almanac_forecast_view.apply_moment_2") if off == 2 else (GameText.camp_ui("almanac_forecast_view.refresh_all") % [Chrome.SEASON_CHARS[s_idx], int(d.day)])))
 		var spell_d: Dictionary = cond.get("synoptic_spell", {})
 		var spell_id := String(cond.get("spell_id", ""))
 		var spell_name := String(cond.get("spell_name", ""))
@@ -733,8 +733,8 @@ func refresh_all() -> void:
 			date_marks.append({"id": "solar_%02d" % int(t_info.index), "text": String(t_info.name), "color": Chrome.SEASON_INKS[s_idx]})
 		var sub_lbl := "%s %d/%d" % [spell_short, spell_day, spell_dur] if not spell_id.is_empty() and spell_dur > 0 else ""
 
-		var spell_tip := ("\n连日天气：%s（%s · 第 %d/%d 天）" % [spell_name, spell_phase, spell_day, spell_dur]) if not spell_id.is_empty() else ""
-		var prayer_tip := ("\n晴天娃娃：%s" % ("祈晴中" if prayer_md == "sunny" else "祈雨中")) if prayer_act else ""
+		var spell_tip := (GameText.camp_ui("almanac_forecast_view.refresh_all.spell_tip") % [spell_name, spell_phase, spell_day, spell_dur]) if not spell_id.is_empty() else ""
+		var prayer_tip := (GameText.camp_ui("almanac_forecast_view.refresh_all.prayer_tip") % (GameText.camp_ui("almanac_forecast_view.refresh_all.teru_bozu_btn_text") if prayer_md == "sunny" else GameText.camp_ui("almanac_forecast_view.refresh_all.teru_bozu_btn_text_2"))) if prayer_act else ""
 
 		var entry := {
 			"day_num": dn,
@@ -759,15 +759,15 @@ func refresh_all() -> void:
 			"prayer_mode": prayer_md,
 			"blessing_tag": bl_tag,
 			"phenom_tag": ph_tag,
-			"tooltip": "%s%s · %s\n%s  %.0f° ~ %.0f°C%s%s%s%s\n单击预览 · 双击切月历" % [
+			"tooltip": GameText.tooltips("almanac_forecast_view.refresh_all.tooltip") % [
 				Calendar.format_date(dn),
 				" · " + String(t_info.name) if bool(t_info.is_first_day) else "",
 				String(m_info.name),
 				String(Calendar.WEATHERS[clampi(wid, 0, Calendar.WEATHERS.size() - 1)].name),
 				bounds.x,
 				bounds.y,
-				("\n加成：" + String(d_bl.get("title", "")) + "（" + Chrome.blessing_text(d_bl) + "）") if not String(d_bl.get("title", "")).is_empty() else "",
-				("\n节庆：" + d_occ_name) if not d_occ_name.is_empty() else "",
+				(GameText.camp_ui("almanac_forecast_view.refresh_all_2") + String(d_bl.get("title", "")) + "（" + Chrome.blessing_text(d_bl) + "）") if not String(d_bl.get("title", "")).is_empty() else "",
+				(GameText.camp_ui("almanac_forecast_view.refresh_all_3") + d_occ_name) if not d_occ_name.is_empty() else "",
 				spell_tip,
 				prayer_tip,
 			],
@@ -796,14 +796,14 @@ func refresh_all() -> void:
 		countdown_icon.texture = AlmanacArt.calendar_icon_texture(next_fest_id)
 		countdown_icon.visible = true
 		if next_fest_days == 0:
-			countdown_label.text = "今日节日：%s" % next_fest_name
+			countdown_label.text = GameText.camp_ui("almanac_forecast_view.refresh_all.countdown_label_text") % next_fest_name
 			countdown_label.add_theme_color_override("font_color", Chrome.VERMILION)
 		else:
-			countdown_label.text = "距「%s」还有 %d 天" % [next_fest_name, next_fest_days]
+			countdown_label.text = GameText.camp_ui("almanac_forecast_view.refresh_all.countdown_label_text_2") % [next_fest_name, next_fest_days]
 			countdown_label.add_theme_color_override("font_color", Chrome.INK_MUTED)
 		if countdown_hit != null:
 			countdown_hit.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			countdown_hit.tooltip_text = "跳至月历「%s」（%s）" % [next_fest_name, Calendar.format_date(next_festival_day_num)]
+			countdown_hit.tooltip_text = GameText.tooltips("almanac_forecast_view.refresh_all.countdown_hit") % [next_fest_name, Calendar.format_date(next_festival_day_num)]
 	else:
 		countdown_icon.visible = false
 		countdown_label.text = ""

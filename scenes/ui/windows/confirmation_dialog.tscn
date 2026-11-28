@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/views/shared/scene_copy.gd" id="scene_copy"]
+[ext_resource type="JSON" path="res://data/copy/scenes/confirmation_dialog.json" id="copy_data"]
+
 [ext_resource type="Script" path="res://scripts/views/shared/overlay_scroll_container.gd" id="overlay_scroll"]
 [ext_resource type="Script" path="res://scripts/views/shared/resource_text.gd" id="resource_text"]
 [ext_resource type="PackedScene" path="res://scenes/ui/components/offline_receipt.tscn" id="offline_receipt"]
@@ -84,19 +87,23 @@ size_flags_horizontal = 3
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 mouse_default_cursor_shape = 2
-text = "取消"
 metadata/game_ref = "modal_cancel"
 icon = ExtResource("samurai_close")
 theme_override_constants/icon_max_width = 20
 expand_icon = true
+text = "@copy"
 
 [node name="ModalOk" type="Button" parent="MarginContainer/PanelContainer/VBoxContainer/HBoxContainer" unique_id=1014058244]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 mouse_default_cursor_shape = 2
-text = "确定"
 metadata/game_ref = "modal_ok"
 icon = ExtResource("samurai_confirm")
 theme_override_constants/icon_max_width = 20
 expand_icon = true
 theme_type_variation = "PrimaryButton"
+text = "@copy"
+
+[node name="SceneCopy" type="Node" parent="."]
+script = ExtResource("scene_copy")
+labels = ExtResource("copy_data")

@@ -22,5 +22,5 @@ static func document(width: int=15,height: int=10,kind: String="bends") -> Dicti
 			row+="#" if wet else "."
 			deploy+="0" if wet else "1" if x<maxi(1,width/3) else "2" if x>=width-maxi(1,width/3) else "0"
 		terrain.append(row);deployment.append(deploy)
-	var map_data:={"id":"art_%s_%dx%d"%[kind,width,height],"name":"美术示例 %s %d×%d"%[kind,width,height],"width":width,"height":height,"terrain":terrain,"deployment":deployment,"visual":Art.defaults()}
+	var map_data:={"id":"art_%s_%dx%d"%[kind,width,height],"name":GameText.battle_ui("board_art_examples.document.name")%[kind,width,height],"width":width,"height":height,"terrain":terrain,"deployment":deployment,"visual":Art.defaults()}
 	return {"format":Config.FORMAT,"map":map_data,"classes":Config.classes(),"placements":[],"options":Config.default_options()}

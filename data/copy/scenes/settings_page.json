@@ -1,0 +1,421 @@
+{
+	"Navigation/Body/BrandHeader/Brand": {
+		"text": "旅途[[term:PAGE_SHORT/settings]]"
+	},
+	"Navigation/Body/Categories/Display": {
+		"text": "显示偏好"
+	},
+	"Navigation/Body/Categories/Almanac": {
+		"text": "天象气候"
+	},
+	"Navigation/Body/Categories/Progress": {
+		"text": "[[term:GUILD_NAME]]档案"
+	},
+	"Navigation/Body/Categories/Controls": {
+		"text": "操作指南"
+	},
+	"Navigation/Body/Categories/Developer": {
+		"text": "开发工具"
+	},
+	"Navigation/Body/AdvancedToggle": {
+		"text": "开发者模式",
+		"tooltip_text": "开启后可调整天象和测试[[term:SETTLEMENT_NAME]]产出"
+	},
+	"Main/Body/Pages/Display/Content/VisualHeading": {
+		"text": "画面"
+	},
+	"Main/Body/Pages/Display/Content/Scale/Copy/Title": {
+		"text": "[[term:SETTLEMENT_NAME]]尺寸"
+	},
+	"Main/Body/Pages/Display/Content/Scale/Copy/Note": {
+		"text": "按屏宽等比缩放，不改字号"
+	},
+	"Main/Body/Pages/Display/Content/Scale/UiScale": {
+		"popup/item_0/text": "100%",
+		"popup/item_1/text": "85%",
+		"popup/item_2/text": "70%",
+		"popup/item_3/text": "50%"
+	},
+	"Main/Body/Pages/Display/Content/Scale/FpsLabel": {
+		"text": "帧率"
+	},
+	"Main/Body/Pages/Display/Content/Scale/FpsChoices/Fps60": {
+		"text": "60",
+		"tooltip_text": "流畅模式（60 FPS）"
+	},
+	"Main/Body/Pages/Display/Content/Scale/FpsChoices/Fps30": {
+		"text": "30 节能",
+		"tooltip_text": "桌面节能模式（30 FPS）"
+	},
+	"Main/Body/Pages/Display/Content/Pinned/Copy/Title": {
+		"text": "窗口置顶"
+	},
+	"Main/Body/Pages/Display/Content/Pinned/Copy/Note": {
+		"text": "底部[[term:SETTLEMENT_NAME]]与管理窗独立控制"
+	},
+	"Main/Body/Pages/Display/Content/Pinned/DockPinned": {
+		"text": "[[term:SETTLEMENT_NAME]]",
+		"tooltip_text": "保持桌面底部[[term:SETTLEMENT_NAME]]条与悬浮窗置顶",
+		"accessibility_name": "[[term:SETTLEMENT_NAME]]条置顶"
+	},
+	"Main/Body/Pages/Display/Content/Pinned/Value": {
+		"text": "管理窗",
+		"tooltip_text": "保持管理窗口置顶显示",
+		"accessibility_name": "管理窗口置顶"
+	},
+	"Main/Body/Pages/Display/Content/Motion/Copy/Title": {
+		"text": "减少动态效果"
+	},
+	"Main/Body/Pages/Display/Content/Motion/Copy/Note": {
+		"text": "停用飘叶、雨雪与界面动效"
+	},
+	"Main/Body/Pages/Display/Content/AudioHeading": {
+		"text": "声音"
+	},
+	"Main/Body/Pages/Display/Content/VolumeRow/MuteButton": {
+		"tooltip_text": "静音 / 恢复",
+		"accessibility_name": "一键静音"
+	},
+	"Main/Body/Pages/Display/Content/VolumeRow/Title": {
+		"text": "主音量"
+	},
+	"Main/Body/Pages/Display/Content/VolumeRow/Slider": {
+		"tooltip_text": "调节全局音量",
+		"accessibility_name": "主音量"
+	},
+	"Main/Body/Pages/Display/Content/VolumeRow/Amount": {
+		"text": "100%"
+	},
+	"Main/Body/Pages/Display/Content/UiSfxRow/Copy/Title": {
+		"text": "音效通道"
+	},
+	"Main/Body/Pages/Display/Content/UiSfxRow/Copy/Note": {
+		"text": "分别开关战斗、界面与环境声"
+	},
+	"Main/Body/Pages/Display/Content/UiSfxRow/Value": {
+		"text": "微音效",
+		"tooltip_text": "开关按键、翻页、盖章和成就提示音",
+		"accessibility_name": "界面微音效"
+	},
+	"Main/Body/Pages/Display/Content/UiSfxRow/AmbientAudio": {
+		"text": "环境声",
+		"tooltip_text": "开关风声、雨雪声和夜间虫鸣",
+		"accessibility_name": "四季环境声"
+	},
+	"Main/Body/Pages/Display/Content/LayoutHeader/LayoutHeading": {
+		"text": "窗口"
+	},
+	"Main/Body/Pages/Display/Content/LayoutHeader/ResetDefaultsButton": {
+		"text": "恢复默认偏好",
+		"tooltip_text": "恢复默认偏好（不影响存档）"
+	},
+	"Main/Body/Pages/Display/Content/Actions/ResetWindows": {
+		"text": "恢复窗口布局"
+	},
+	"Main/Body/Pages/Display/Content/Actions/SetCompactButton": {
+		"text": "收为小悬浮窗"
+	},
+	"Main/Body/Pages/Display/Content/Actions/HideToTrayButton": {
+		"text": "隐藏到托盘",
+		"tooltip_text": "最小化至系统托盘"
+	},
+	"Main/Body/Pages/Almanac/Content/SummaryHeader/SummaryHeading": {
+		"text": "今日日期与天气"
+	},
+	"Main/Body/Pages/Almanac/Content/SummaryHeader/OpenAlmanacButton": {
+		"text": "完整[[term:PAGE_SHORT/almanac]]",
+		"tooltip_text": "[[term:SETTLEMENT_NAME]][[term:PAGE_SHORT/almanac]]（7）"
+	},
+	"Main/Body/Pages/Almanac/Content/Summary/WeatherBadge/Box/Cadence": {
+		"text": "20 分/日"
+	},
+	"Main/Body/Pages/Almanac/Content/ThunderRow/Copy/Title": {
+		"text": "雷声与闪电"
+	},
+	"Main/Body/Pages/Almanac/Content/ThunderRow/Copy/Note": {
+		"text": "雷雨天伴随电光与远雷"
+	},
+	"Main/Body/Pages/Almanac/Content/Editor/EditorHeader/Heading": {
+		"text": "天象校准"
+	},
+	"Main/Body/Pages/Almanac/Content/Editor/EditorHeader/ResetClimateAuto": {
+		"text": "全部恢复自动",
+		"tooltip_text": "全部天象恢复自动"
+	},
+	"Main/Body/Pages/Almanac/Content/Editor/DateRow/Label": {
+		"text": "日期"
+	},
+	"Main/Body/Pages/Almanac/Content/Editor/DateRow/Input": {
+		"placeholder_text": "1-1-01（年-季-日）",
+		"accessibility_name": "[[term:SETTLEMENT_NAME]]日期，年-季-日"
+	},
+	"Main/Body/Pages/Almanac/Content/Editor/DateRow/Apply": {
+		"text": "应用"
+	},
+	"Main/Body/Pages/Almanac/Content/Editor/Error": {
+		"text": "格式：年-季-日（季 1~4，日 1~30）"
+	},
+	"Main/Body/Pages/Almanac/Content/Editor/Choices/Season/Label": {
+		"text": "季节"
+	},
+	"Main/Body/Pages/Almanac/Content/Editor/Choices/Weather/Label": {
+		"text": "天气"
+	},
+	"Main/Body/Pages/Almanac/Content/Editor/Choices/Direction/Label": {
+		"text": "风向"
+	},
+	"Main/Body/Pages/Almanac/Content/Editor/Choices/Direction/Options": {
+		"popup/item_0/text": "自动",
+		"popup/item_1/text": "向左吹",
+		"popup/item_2/text": "向右吹",
+		"accessibility_name": "风向"
+	},
+	"Main/Body/Pages/Almanac/Content/Editor/Wind/Title": {
+		"text": "风力"
+	},
+	"Main/Body/Pages/Almanac/Content/Editor/Wind/Auto": {
+		"text": "自动",
+		"accessibility_name": "风力自动调节"
+	},
+	"Main/Body/Pages/Almanac/Content/Editor/Rain/Title": {
+		"text": "雨量"
+	},
+	"Main/Body/Pages/Almanac/Content/Editor/Rain/Auto": {
+		"text": "自动",
+		"accessibility_name": "雨量自动调节"
+	},
+	"Main/Body/Pages/Almanac/Content/Editor/Snow/Title": {
+		"text": "雪量"
+	},
+	"Main/Body/Pages/Almanac/Content/Editor/Snow/Auto": {
+		"text": "自动",
+		"accessibility_name": "雪量自动调节"
+	},
+	"Main/Body/Pages/Almanac/Content/Editor/Temperature/Title": {
+		"text": "气温"
+	},
+	"Main/Body/Pages/Almanac/Content/Editor/Temperature/Auto": {
+		"text": "自动",
+		"accessibility_name": "气温自动调节"
+	},
+	"Main/Body/Pages/Almanac/Content/Editor/CampTime/Copy/Title": {
+		"text": "时刻"
+	},
+	"Main/Body/Pages/Almanac/Content/Editor/CampTime/Slider": {
+		"tooltip_text": "预览天色（松手恢复）",
+		"accessibility_name": "[[term:SETTLEMENT_NAME]]时间"
+	},
+	"Main/Body/Pages/Almanac/Content/Editor/CampTime/Time": {
+		"text": "12:00"
+	},
+	"Main/Body/Pages/Almanac/Content/Editor/CampTime/TimeTag": {
+		"text": "实时"
+	},
+	"Main/Body/Pages/Progress/Content/SaveHeader/SaveHeading": {
+		"text": "当前进度"
+	},
+	"Main/Body/Pages/Progress/Content/SaveHeader/ExportSaveButton": {
+		"text": "导出",
+		"tooltip_text": "导出 JSON 备份"
+	},
+	"Main/Body/Pages/Progress/Content/SaveHeader/Sep1": {
+		"text": "·"
+	},
+	"Main/Body/Pages/Progress/Content/SaveHeader/ImportSaveButton": {
+		"text": "导入",
+		"tooltip_text": "导入 JSON（自动备份旧档）"
+	},
+	"Main/Body/Pages/Progress/Content/SaveHeader/Sep2": {
+		"text": "·"
+	},
+	"Main/Body/Pages/Progress/Content/SaveHeader/OpenSaveDirButton": {
+		"text": "目录",
+		"tooltip_text": "打开存档目录"
+	},
+	"Main/Body/Pages/Progress/Content/ArchiveStrip/Row/ArchiveMeta": {
+		"text": "[[term:CAMPFIRE_NAME]] Lv.1 · [[term:GUILD_NAME]] 1 人 · 第 1-1 关"
+	},
+	"Main/Body/Pages/Progress/Content/ArchiveStrip/Row/SettingsSave": {
+		"text": "每 10 秒及退出时自动保存"
+	},
+	"Main/Body/Pages/Progress/Content/SaveActions/EmitSaveButton": {
+		"text": "立即保存"
+	},
+	"Main/Body/Pages/Progress/Content/SaveActions/RequestQuitButton": {
+		"text": "保存并退出"
+	},
+	"Main/Body/Pages/Progress/Content/ArchiveCards/BackupCard/Body/BackupHeading": {
+		"text": "旧档回溯"
+	},
+	"Main/Body/Pages/Progress/Content/ArchiveCards/BackupCard/Body/RestoreHint": {
+		"text": "暂无备份。重置或导入存档前会自动备份。"
+	},
+	"Main/Body/Pages/Progress/Content/ArchiveCards/BackupCard/Body/RestoreProgress": {
+		"text": "恢复最近备份"
+	},
+	"Main/Body/Pages/Progress/Content/ArchiveCards/NewCard/Body/NewHeading": {
+		"text": "重新启程"
+	},
+	"Main/Body/Pages/Progress/Content/ArchiveCards/NewCard/Body/NewNote": {
+		"text": "重置前会自动备份当前进度"
+	},
+	"Main/Body/Pages/Progress/Content/ArchiveCards/NewCard/Body/ConfirmNewGameButton": {
+		"text": "开始新[[term:GUILD_NAME]]"
+	},
+	"Main/Body/Pages/Controls/Content/NavCard/Body/Heading": {
+		"text": "界面切换"
+	},
+	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/0/Key": {
+		"text": "1"
+	},
+	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/0/Action": {
+		"text": "[[term:PAGE_FULL/expedition]]地图"
+	},
+	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/1/Key": {
+		"text": "2"
+	},
+	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/1/Action": {
+		"text": "[[term:PAGE_FULL/roster]]与[[term:GUILD_NAME]]"
+	},
+	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/2/Key": {
+		"text": "3"
+	},
+	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/2/Action": {
+		"text": "[[term:PAGE_FULL/camp]]管理"
+	},
+	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/3/Key": {
+		"text": "4"
+	},
+	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/3/Action": {
+		"text": "[[term:PAGE_FULL/pvp]]"
+	},
+	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/4/Key": {
+		"text": "5"
+	},
+	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/4/Action": {
+		"text": "旅途[[term:PAGE_SHORT/settings]]"
+	},
+	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/5/Key": {
+		"text": "6"
+	},
+	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/5/Action": {
+		"text": "[[term:PAGE_FULL/achievements]]"
+	},
+	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/6/Key": {
+		"text": "7"
+	},
+	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/6/Action": {
+		"text": "[[term:SETTLEMENT_NAME]][[term:PAGE_SHORT/almanac]]"
+	},
+	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/7/Key": {
+		"text": "8"
+	},
+	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/7/Action": {
+		"text": "异闻[[term:PAGE_SHORT/codex]]"
+	},
+	"Main/Body/Pages/Controls/Content/ActionCards/CameraCard/Body/Heading": {
+		"text": "页内与镜头"
+	},
+	"Main/Body/Pages/Controls/Content/ActionCards/CameraCard/Body/0/Key": {
+		"text": "Q / E"
+	},
+	"Main/Body/Pages/Controls/Content/ActionCards/CameraCard/Body/0/Action": {
+		"text": "翻卷与切子页"
+	},
+	"Main/Body/Pages/Controls/Content/ActionCards/CameraCard/Body/1/Key": {
+		"text": "WASD"
+	},
+	"Main/Body/Pages/Controls/Content/ActionCards/CameraCard/Body/1/Action": {
+		"text": "[[term:PAGE_FULL/camp]]与[[term:PAGE_FULL/roster]]漫游"
+	},
+	"Main/Body/Pages/Controls/Content/ActionCards/CameraCard/Body/2/Key": {
+		"text": "滚轮"
+	},
+	"Main/Body/Pages/Controls/Content/ActionCards/CameraCard/Body/2/Action": {
+		"text": "缩放战场视野"
+	},
+	"Main/Body/Pages/Controls/Content/ActionCards/CameraCard/Body/3/KeySlot/Key": {
+		"text": "F"
+	},
+	"Main/Body/Pages/Controls/Content/ActionCards/CameraCard/Body/3/Action": {
+		"text": "聚焦交战区"
+	},
+	"Main/Body/Pages/Controls/Content/ActionCards/WindowCard/Body/Heading": {
+		"text": "鼠标与窗口"
+	},
+	"Main/Body/Pages/Controls/Content/ActionCards/WindowCard/Body/0/Key": {
+		"text": "Esc"
+	},
+	"Main/Body/Pages/Controls/Content/ActionCards/WindowCard/Body/0/Action": {
+		"text": "返回或收起（支持右键）"
+	},
+	"Main/Body/Pages/Controls/Content/ActionCards/WindowCard/Body/1/Key": {
+		"text": "中键"
+	},
+	"Main/Body/Pages/Controls/Content/ActionCards/WindowCard/Body/1/Action": {
+		"text": "拖移战场镜头"
+	},
+	"Main/Body/Pages/Controls/Content/ActionCards/WindowCard/Body/2/Action": {
+		"text": "拖动桌面窗口"
+	},
+	"Main/Body/Pages/Controls/Content/ActionCards/WindowCard/Body/3/Action": {
+		"text": "切换小悬浮窗"
+	},
+	"Main/Body/Pages/Developer/Content/TestHeading": {
+		"text": "经济模拟"
+	},
+	"Main/Body/Pages/Developer/Content/TestNote": {
+		"text": "补满测试资源并暂停存档，关闭后还原"
+	},
+	"Main/Body/Pages/Developer/Content/TestActions/EconomyToggle": {
+		"text": "经济测试：关闭"
+	},
+	"Main/Body/Pages/Developer/Content/TestActions/EconomyLog": {
+		"text": "打开账单目录"
+	},
+	"Main/Body/Pages/Developer/Content/TestActions/EconomyRepair": {
+		"text": "清理测试补给"
+	},
+	"Main/Body/Pages/Developer/Content/SummaryHeading": {
+		"text": "账目流水"
+	},
+	"Main/Body/Pages/Developer/Content/EconomySummary": {
+		"text": "经济测试未开启"
+	},
+	"Main/Body/Pages/Almanac/Content/ThunderRow/Value": {
+		"accessibility_name": "雷声与闪电"
+	},
+	"Main/Body/Pages/Almanac/Content/Editor/Choices/Season/Options": {
+		"accessibility_name": "季节"
+	},
+	"Main/Body/Pages/Almanac/Content/Editor/Choices/Weather/Options": {
+		"accessibility_name": "天气"
+	},
+	"Main/Body/Pages/Almanac/Content/Editor/Wind/Slider": {
+		"accessibility_name": "风力"
+	},
+	"Main/Body/Pages/Almanac/Content/Editor/Rain/Slider": {
+		"accessibility_name": "雨量"
+	},
+	"Main/Body/Pages/Almanac/Content/Editor/Snow/Slider": {
+		"accessibility_name": "雪量"
+	},
+	"Main/Body/Pages/Almanac/Content/Editor/Temperature/Slider": {
+		"accessibility_name": "气温"
+	},
+	"Main/Body/Pages/Display/Content/MusicRow/Title": {
+		"text": "背景音乐"
+	},
+	"Main/Body/Pages/Display/Content/MusicRow/Slider": {
+		"accessibility_name": "背景音乐",
+		"tooltip_text": "调整配乐音量，调至零可关闭"
+	},
+	"Main/Body/Pages/Display/Content/MusicRow/Amount": {
+		"text": "100%"
+	},
+	"Main/Body/Pages/Display/Content/UiSfxRow/Battle": {
+		"text": "战斗声",
+		"accessibility_name": "战斗声",
+		"tooltip_text": "开关命中、倒地与战报音效"
+	}
+}

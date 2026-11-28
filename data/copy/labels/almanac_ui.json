@@ -1,0 +1,223 @@
+{
+	"codex_almanac_catalog.season_names": [
+		"春季",
+		"夏季",
+		"秋季",
+		"冬季"
+	],
+	"codex_almanac_catalog.season_short": [
+		"春",
+		"夏",
+		"秋",
+		"冬"
+	],
+	"camp_calendar_model.specs": [
+		{
+			"id": "blood_moon",
+			"name": "赤月奇观",
+			"color": "b34232"
+		},
+		{
+			"id": "rainbow",
+			"name": "太阳雨彩虹",
+			"alt_name": "雨后彩虹",
+			"color": "c96b53"
+		},
+		{
+			"id": "meteors",
+			"name": "新月流星",
+			"color": "4d73a3"
+		},
+		{
+			"id": "fireflies",
+			"name": "夏夜流萤",
+			"color": "5e9450"
+		},
+		{
+			"id": "shower",
+			"name": "午后阵雨",
+			"color": "4d7d96"
+		},
+		{
+			"id": "morning_mist",
+			"name": "清晨薄雾",
+			"color": "758f99"
+		}
+	],
+	"camp_calendar_model.seasons": [
+		"春季",
+		"夏季",
+		"秋季",
+		"冬季"
+	],
+	"camp_calendar_model.occasions_catalog": [
+		{
+			"id": "new_year",
+			"name": "元日新年",
+			"kind": "festival",
+			"hint": "春初立门松挂祈福绳，辞旧迎新"
+		},
+		{
+			"id": "hanami",
+			"name": "花见樱祭",
+			"kind": "festival",
+			"hint": "仲春樱灯红毯，赏花雅集"
+		},
+		{
+			"id": "tanabata",
+			"name": "星河七夕",
+			"kind": "festival",
+			"hint": "夏夜翠竹祈福签，星灯许愿"
+		},
+		{
+			"id": "summer_matsuri",
+			"name": "夏祭花火",
+			"kind": "festival",
+			"hint": "红白祭灯摊位，夜空烟花"
+		},
+		{
+			"id": "mid_autumn",
+			"name": "中秋望月",
+			"kind": "festival",
+			"hint": "中秋团子赏月，玉兔金灯"
+		},
+		{
+			"id": "halloween",
+			"name": "万圣百鬼夜",
+			"kind": "festival",
+			"hint": "南瓜灯阵夜游，孩童讨糖"
+		},
+		{
+			"id": "christmas",
+			"name": "圣夜圣诞",
+			"kind": "festival",
+			"hint": "松柏彩灯礼盒，红帽迎雪"
+		},
+		{
+			"id": "new_years_eve",
+			"name": "除夜岁末",
+			"kind": "festival",
+			"hint": "守岁篝火钟声，跨年烟火"
+		},
+		{
+			"id": "caravan_market",
+			"name": "行商集市",
+			"kind": "event",
+			"hint": "商队彩棚货摊，热闹采买"
+		},
+		{
+			"id": "lantern_night",
+			"name": "天灯夜游",
+			"kind": "event",
+			"hint": "暖金天灯升空，满城星火"
+		},
+		{
+			"id": "bonfire_feast",
+			"name": "篝火丰宴",
+			"kind": "event",
+			"hint": "围炉大锅欢宴，炊烟举杯"
+		},
+		{
+			"id": "starlight_watch",
+			"name": "星夜观象",
+			"kind": "event",
+			"hint": "清夜庭院观星，银河低垂"
+		}
+	],
+	"camp_calendar_model.shichen_labels": [
+		"子",
+		"丑",
+		"寅",
+		"卯",
+		"辰",
+		"巳",
+		"午",
+		"未",
+		"申",
+		"酉",
+		"戌",
+		"亥"
+	],
+	"camp_calendar_model.phenomena_catalog": [
+		{
+			"id": "rainbow",
+			"name": "雨后彩虹",
+			"hint": "阵雨放晴后，午后阳光照出的七色彩虹"
+		},
+		{
+			"id": "fireflies",
+			"name": "夏夜流萤",
+			"hint": "夏夜微风轻拂，草丛间飘起温暖萤火"
+		},
+		{
+			"id": "meteors",
+			"name": "新月流星",
+			"hint": "新月晴朗的深夜，偶有流星划过夜空"
+		},
+		{
+			"id": "blood_moon",
+			"name": "赤月奇观",
+			"hint": "每两季一遇的罕见红月，照亮夜色山峦"
+		},
+		{
+			"id": "full_moon",
+			"name": "满月夜",
+			"hint": "每季十五满月当空，银白月光照亮营地"
+		},
+		{
+			"id": "first_snow",
+			"name": "冬日初雪",
+			"hint": "冬季寒日，雪花飘落屋檐与营地"
+		},
+		{
+			"id": "thunderstorm",
+			"name": "雷阵雨",
+			"hint": "疾风闪电伴随阵雨，在檐下听雷"
+		},
+		{
+			"id": "morning_mist",
+			"name": "清晨薄雾",
+			"hint": "破晓薄雾漫过林梢，临近中午散去"
+		},
+		{
+			"id": "dense_fog",
+			"name": "漫山浓雾",
+			"hint": "厚重雾气笼罩山腰与屋檐，静谧幽深"
+		},
+		{
+			"id": "hoarfrost",
+			"name": "清晨寒霜",
+			"hint": "深秋与寒冬清早，屋瓦草尖结起白霜"
+		},
+		{
+			"id": "sunshower",
+			"name": "太阳雨",
+			"hint": "晴阳伴着细雨落下，常会出现彩虹"
+		},
+		{
+			"id": "sleet",
+			"name": "雨夹雪",
+			"hint": "秋冬之交寒雨挟雪落下，炉火格外温暖"
+		}
+	],
+	"almanac_art.shichen_branches": [
+		"子",
+		"丑",
+		"寅",
+		"卯",
+		"辰",
+		"巳",
+		"午",
+		"未",
+		"申",
+		"酉",
+		"戌",
+		"亥"
+	],
+	"almanac_chrome.season_chars": [
+		"春",
+		"夏",
+		"秋",
+		"冬"
+	]
+}

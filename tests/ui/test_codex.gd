@@ -443,7 +443,7 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 	# 器物卷（物品图鉴）全套断言：41 件物品、32x32 图标、持有/曾得/未拥三阶、品类与拥有态筛选、跨页定位与防抖
 	var ItemCatalog = load("res://scripts/models/codex_item_catalog.gd")
 	var ItemIcons = load("res://scripts/views/shared/item_icons.gd")
-	var all_item_icons_ok: bool = (int(ItemCatalog.total_count()) == 45)
+	var all_item_icons_ok: bool = (ItemCatalog.total_count() == preload("res://scripts/models/bag_shop.gd").ITEMS.size() + 17)
 	for item_spec in ItemCatalog.CATALOG:
 		var itex: Texture2D = ItemIcons.texture(String(item_spec.icon_id))
 		if itex == null or itex.get_size() != Vector2(32, 32):
@@ -483,7 +483,7 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 	page.items_spread._cycle_ownership_filter()
 	var unowned_only_count: int = page.items_spread._visible_entries.size()
 	page.items_spread._cycle_ownership_filter()
-	check.call(owned_only_count > 0 and unowned_only_count > 0 and owned_only_count + unowned_only_count == 45,
+	check.call(owned_only_count > 0 and unowned_only_count > 0 and owned_only_count + unowned_only_count == ItemCatalog.total_count(),
 		"codex items: ownership filter cleanly partitions all 45 items into owned/collected and unowned subsets")
 	page.items_spread.category_buttons["curios"].pressed.emit()
 	check.call(page.items_spread._visible_entries.size() == 10,

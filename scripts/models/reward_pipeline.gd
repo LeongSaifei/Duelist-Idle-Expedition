@@ -77,6 +77,6 @@ static func grant_neighbor(model: RefCounted, reward: Dictionary, ledger_reason:
 	for key in reward:
 		var amount := int(receipt.get(key, receipt.materials.get(key, 0)))
 		if amount > 0:
-			var name := "金币" if key == "gold" else Data.material_name(key)
+			var name := GameText.interface("achievements.resource_name") if key == "gold" else Data.material_name(key)
 			parts.append("%s ×%d" % [name, amount])
 	return parts

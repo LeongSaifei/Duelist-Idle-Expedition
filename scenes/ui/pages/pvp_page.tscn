@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/views/shared/scene_copy.gd" id="scene_copy"]
+[ext_resource type="JSON" path="res://data/copy/scenes/pvp_page.json" id="copy_data"]
+
 [ext_resource type="Script" path="res://scripts/views/shared/overlay_scroll_container.gd" id="overlay_scroll"]
 [ext_resource type="Script" path="res://scripts/views/expedition/pvp_page.gd" id="pvp_page_script"]
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="shared_6"]
@@ -42,10 +45,9 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 theme_override_colors/font_color = Color(0.28627451, 0.23137255, 0.17647059, 1)
-text = "出战 3 / 4 人
-莱恩 · 重卫  /  希尔 · 弓侍  /  露米 · 祈师"
 autowrap_mode = 3
 metadata/game_ref = "pvp_party"
+text = "@copy"
 
 [node name="NavigateButton" type="Button" parent="ScrollContainer/VBoxContainer/RailPanel/RailRow" unique_id=1149788856]
 custom_minimum_size = Vector2(142, 38)
@@ -53,10 +55,14 @@ layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 4
 mouse_default_cursor_shape = 2
-text = "管理阵容 →"
 metadata/game_action = {
 "method": "_open_expedition_party"
 }
 icon = ExtResource("samurai_party")
 theme_override_constants/icon_max_width = 18
 expand_icon = true
+text = "@copy"
+
+[node name="SceneCopy" type="Node" parent="."]
+script = ExtResource("scene_copy")
+labels = ExtResource("copy_data")

@@ -11,7 +11,7 @@ const AlmanacArt = preload("res://scripts/views/camp/almanac_art.gd")
 
 const SEASON_INKS := [Color("9e4d5e"), Color("43684a"), Color("a05030"), Color("3d6278")]
 const SEASON_TINTS := [Color("f7ebe9"), Color("e8efe5"), Color("f6ecde"), Color("e7eff3")]
-const SEASON_CHARS := ["春", "夏", "秋", "冬"]
+static var SEASON_CHARS: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/almanac_ui.json").data["almanac_chrome.season_chars"])
 
 const INK_DARK := Color("2d261f")
 const INK_MUTED := Color("6e6251")
@@ -108,19 +108,19 @@ class FolioStyleBox extends StyleBox:
 
 static func blessing_text(blessing: Dictionary) -> String:
 	var parts := PackedStringArray()
-	for spec: Array in [["gold_mult", "金币"], ["wood_mult", "木材"], ["metal_mult", "秘银"], ["material_mult", "材料"]]:
+	for spec: Array in [["gold_mult", GameText.camp_ui("almanac_chrome.blessing_text")], ["wood_mult", GameText.camp_ui("camp_recruit_dossier.present_candidate.mat_name")], ["metal_mult", GameText.camp_ui("almanac_chrome.blessing_text_2")], ["material_mult", GameText.camp_ui("almanac_chrome.blessing_text_3")]]:
 		var percent := roundi((float(blessing.get(spec[0], 1.0)) - 1.0) * 100.0)
 		if percent > 0:
 			parts.append("%s %s" % [spec[1], CopyFormat.percent_delta(percent)])
 	var discount := roundi(float(blessing.get("recruit_discount", 0.0)) * 100.0)
 	if discount > 0:
-		parts.append("招募费用 %s" % CopyFormat.percent_delta(-discount))
+		parts.append(GameText.camp_ui("almanac_chrome.blessing_text_4") % CopyFormat.percent_delta(-discount))
 	return " · ".join(parts)
 
 
 static func phenomenon_text(phenomena: Dictionary) -> String:
 	var highlight := String(phenomena.get("highlight_tag", ""))
-	return "" if highlight == "夜间结霜" else highlight
+	return "" if highlight == GameText.camp_ui("camp_calendar_model.intraday_profile.pattern_tag_3") else highlight
 
 
 class BlessingNoteStyleBox extends StyleBox:

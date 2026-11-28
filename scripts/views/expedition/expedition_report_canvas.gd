@@ -36,7 +36,7 @@ const HUD_INK = Specs.HUD_INK
 const TRACK_INK = Specs.TRACK_INK
 
 
-const WAVE_CN = Specs.WAVE_CN
+static var WAVE_CN := Specs.WAVE_CN
 
 
 class ScrollRoller extends Control:
@@ -69,8 +69,8 @@ class ScrollRoller extends Control:
 
 class TriumphBanner extends Control:
 	## 素雅日本和风明朝体题签 + 20×20 传统方朱印（嵌于手抄和纸战报笺眉首，零毛笔字与武侠云雾）
-	var glyph := "胜"
-	var headline := "凯 旋"
+	var glyph := GameText.battle_ui("expedition_report_presenter.show_settlement.seal_glyph_2")
+	var headline := GameText.battle_ui("expedition_report_presenter.show_settlement.banner_headline_3")
 	var mood := "victory" # "victory" | "mutual" | "defeat"
 	var banner_reveal := 1.0
 	var title_drop := 1.0
@@ -219,7 +219,7 @@ class SquadPlinth extends Control:
 		_motion_on = motion_enabled
 		custom_minimum_size = Vector2(128, 152)
 		size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tooltip_text = "%s · 输出 %d · 承伤 %d%s" % [hero_name, dmg, taken, (" · 第%d波阵亡" % fallen) if fallen > 0 else ""]
+		tooltip_text = GameText.tooltips("expedition_report_canvas.init.tooltip_text") % [hero_name, dmg, taken, (GameText.tooltips("expedition_report_canvas.init.tooltip_text_2") % fallen) if fallen > 0 else ""]
 
 		var visual := str(entry.get("visual", ""))
 		if not visual.is_empty():
@@ -322,7 +322,7 @@ class SquadPlinth extends Control:
 		if actor == null:
 			draw_rect(Rect2(cx - 14.0, 50.0, 28.0, 38.0), Color("d9c8a6") if fallen < 0 else Color("cfc4b2"))
 			draw_rect(Rect2(cx - 12.0, 52.0, 24.0, 2.0), Color("a83b2b") if is_mvp else Color("7b5e3f"))
-			var initial := hero_name.left(1) if not hero_name.is_empty() else "勇"
+			var initial := hero_name.left(1) if not hero_name.is_empty() else GameText.battle_ui("expedition_report_canvas.draw.initial")
 			var iw := UI.Typography.HEADING.get_string_size(initial, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 			draw_string(UI.Typography.HEADING, Vector2(roundf(cx - iw * 0.5), 74.0), initial, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, UI.INK)
 		# 落在床之间桧木地台上的柔和脚底影
@@ -330,11 +330,11 @@ class SquadPlinth extends Control:
 		# 姓名与极简双行战报（输出 + 承伤）清爽排于木阶下方和纸区，保留最大留白
 		var name_w := UI.Typography.HEADING.get_string_size(hero_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 		draw_string(UI.Typography.HEADING, Vector2(roundf(cx - name_w * 0.5), base_y + 20.0), hero_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.INK if fallen < 0 else Color("736858"))
-		var dmg_txt := ("输出 %d" % display_dmg) if fallen < 0 else ("第%d波倒 · 输%d" % [fallen, display_dmg])
+		var dmg_txt := (GameText.battle_ui("expedition_report_canvas.draw.dmg_txt") % display_dmg) if fallen < 0 else (GameText.battle_ui("expedition_report_canvas.draw.dmg_txt_2") % [fallen, display_dmg])
 		var dmg_col := UI.SEAL if fallen > 0 else (Color("8c5e24") if is_mvp else UI.INK)
 		var dmg_w := UI.Typography.CAPTION.get_string_size(dmg_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
 		draw_string(UI.Typography.CAPTION, Vector2(roundf(cx - dmg_w * 0.5), base_y + 34.0), dmg_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, dmg_col)
-		var taken_txt := "承伤 %d" % taken
+		var taken_txt := GameText.battle_ui("expedition_report_canvas.draw.taken_txt") % taken
 		var taken_col := Color("5a6a70") if is_tank else UI.MUTED
 		var taken_w := UI.Typography.CAPTION.get_string_size(taken_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
 		draw_string(UI.Typography.CAPTION, Vector2(roundf(cx - taken_w * 0.5), base_y + 47.0), taken_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, taken_col)

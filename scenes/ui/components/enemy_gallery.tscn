@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/views/shared/scene_copy.gd" id="scene_copy"]
+[ext_resource type="JSON" path="res://data/copy/scenes/enemy_gallery.json" id="copy_data"]
+
 [ext_resource type="PackedScene" path="res://scenes/ui/components/character_browser.tscn" id="browser"]
 [ext_resource type="Script" path="res://scripts/views/codex/enemy_gallery.gd" id="script"]
 
@@ -20,7 +23,6 @@ theme_override_constants/separation = 2
 
 [node name="Humans" type="Button" parent="Index/Content/Header/Categories"]
 layout_mode = 2
-text = "人类"
 mouse_default_cursor_shape = 2
 size_flags_horizontal = 3
 toggle_mode = true
@@ -29,10 +31,10 @@ metadata/gallery_ref = "human_tab"
 icon = ExtResource("samurai_member")
 theme_override_constants/icon_max_width = 20
 expand_icon = true
+text = "@copy"
 
 [node name="Monsters" type="Button" parent="Index/Content/Header/Categories"]
 layout_mode = 2
-text = "魔物"
 mouse_default_cursor_shape = 2
 size_flags_horizontal = 3
 toggle_mode = true
@@ -41,6 +43,7 @@ metadata/gallery_ref = "monster_tab"
 icon = ExtResource("samurai_monster")
 theme_override_constants/icon_max_width = 20
 expand_icon = true
+text = "@copy"
 
 [node name="Filter" type="OptionButton" parent="Index/Content/Filters"]
 layout_mode = 2
@@ -59,9 +62,8 @@ metadata/gallery_ref = "entry_number"
 [node name="NotesHeading" type="Label" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
 theme_type_variation = "HeadingLabel"
-text = "本传"
 metadata/gallery_ref = "notes_heading"
-
+text = "@copy"
 
 [node name="Traits" type="Label" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
@@ -92,9 +94,8 @@ layout_mode = 2
 [node name="SkillHeading" type="Label" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
 theme_type_variation = "CaptionLabel"
-text = "拿手招式"
 theme_override_colors/font_color = Color(0.59, 0.28, 0.20, 1)
-
+text = "@copy"
 
 [node name="SkillName" type="Label" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
@@ -114,7 +115,6 @@ metadata/gallery_ref = "skill_description"
 
 [node name="Demonstrate" type="Button" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
-text = "演示招式 →"
 mouse_default_cursor_shape = 2
 theme_type_variation = "CaptionQuietButton"
 size_flags_horizontal = 0
@@ -122,6 +122,7 @@ metadata/gallery_ref = "signature_play"
 icon = ExtResource("samurai_skill")
 theme_override_constants/icon_max_width = 20
 expand_icon = true
+text = "@copy"
 
 [node name="Rule2" type="HSeparator" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
@@ -130,9 +131,8 @@ layout_mode = 2
 [node name="AdviceHeading" type="Label" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
 theme_type_variation = "CaptionLabel"
-text = "交战心得"
 theme_override_colors/font_color = Color(0.59, 0.28, 0.20, 1)
-
+text = "@copy"
 
 [node name="Advice" type="Label" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
@@ -149,9 +149,8 @@ layout_mode = 2
 [node name="StoryHeading" type="Label" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
 theme_type_variation = "CaptionLabel"
-text = "旅人手记"
 theme_override_colors/font_color = Color(0.59, 0.28, 0.20, 1)
-
+text = "@copy"
 
 [node name="Story" type="Label" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
@@ -164,3 +163,7 @@ metadata/gallery_ref = "story"
 
 [node name="Rule4" type="HSeparator" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
+
+[node name="SceneCopy" type="Node" parent="."]
+script = ExtResource("scene_copy")
+labels = ExtResource("copy_data")

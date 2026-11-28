@@ -1,4 +1,5 @@
 extends RefCounted
+static var SHICHEN_BRANCHES: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/almanac_ui.json").data["almanac_art.shichen_branches"])
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const PixelPainter = preload("res://scripts/views/shared/pixel_painter.gd")
 ## Procedural pixel-art & material textures for the skeuomorphic Almanac (历书).
@@ -1484,7 +1485,6 @@ static func spell_stamp_texture(spell_id: String, collected: bool) -> Texture2D:
 class AlmanacThermalCurve extends Control:
 	signal scrub_hour_changed(hour: int)
 	signal scrub_changed(active: bool, minute: float, is_pinned: bool)
-	const SHICHEN_BRANCHES := ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"]
 
 	var temp_curve := PackedFloat32Array()
 	var sunrise_min := 360.0
@@ -1758,13 +1758,13 @@ class AlmanacThermalCurve extends Control:
 		# 5. Baseline labels: 0时, 日出, 日落, 24时 (clamped cleanly so they never overlap)
 		var base_y := pad_t + plot_h + 13.0
 		var gold_ink := Color("996f2a")
-		var sr_lbl := "日出 " + sunrise_text.substr(0, 5)
-		var ss_lbl := "日落 " + sunset_text.substr(0, 5)
+		var sr_lbl := GameText.camp_ui("almanac_art.draw.sr_lbl") + sunrise_text.substr(0, 5)
+		var ss_lbl := GameText.camp_ui("almanac_art.draw.ss_lbl") + sunset_text.substr(0, 5)
 		var sr_w := f.get_string_size(sr_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
 		var ss_w := f.get_string_size(ss_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-		var end_lbl := "24时"
+		var end_lbl := GameText.camp_ui("almanac_art.draw.end_lbl")
 		var ew := f.get_string_size(end_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-		draw_string(f, Vector2(pad_l, base_y), "0时", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("948874"))
+		draw_string(f, Vector2(pad_l, base_y), GameText.camp_ui("almanac_art.draw"), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("948874"))
 		var sr_lx := clampf(sr_x - sr_w * 0.5, pad_l + 24.0, pad_l + plot_w * 0.48 - sr_w)
 		var ss_lx := clampf(ss_x - ss_w * 0.5, sr_lx + sr_w + 10.0, pad_l + plot_w - ew - ss_w - 8.0)
 		draw_string(f, Vector2(sr_lx, base_y), sr_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, gold_ink)

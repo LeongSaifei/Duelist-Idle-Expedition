@@ -65,18 +65,22 @@ const SLOTS := {
 }
 
 static var _cache := {}
+static var _aliases := {}
+
 
 
 static func has_icon(icon_id: String) -> bool:
 	if icon_id.begins_with("ks_"):
 		return KeepsakeIcons.has_icon(icon_id)
-	return SLOTS.has(icon_id)
+	return SLOTS.has(_aliases.get(icon_id, icon_id))
 
 
 static func texture(icon_id: String) -> Texture2D:
 	if icon_id.begins_with("ks_"):
 		return KeepsakeIcons.texture(icon_id)
-	var key := icon_id if SLOTS.has(icon_id) else "coin"
+	var key := String(_aliases.get(icon_id, icon_id))
+	if not SLOTS.has(key):
+		key = "coin"
 	if _cache.has(key):
 		return _cache[key]
 	var cell: Vector2i = SLOTS[key]
@@ -98,13 +102,16 @@ static func rarity_color(rarity: String) -> Color:
 
 static func rarity_label(rarity: String) -> String:
 	match rarity:
-		"uncommon": return "雅物"
-		"rare": return "名品"
-		"epic": return "秘珍"
-		_: return "凡品"
+		"uncommon": return GameText.interface("item_icons.rarity_label")
+		"rare": return GameText.interface("item_icons.rarity_label_2")
+		"epic": return GameText.interface("item_icons.rarity_label_3")
+		_: return GameText.interface("item_icons.rarity_label_4")
 
 
 static func _static_init() -> void:
+	for item: Dictionary in preload("res://data/bag_shop.json").data.items:
+		if item.has("icon_id"):
+			_aliases[item.id] = item.icon_id
 	preload("res://scripts/services/cache_registry.gd").register(clear_cache)
 
 

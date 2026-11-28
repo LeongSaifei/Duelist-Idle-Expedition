@@ -29,12 +29,7 @@ const VERMILION := Color("b03f2c")
 const ACK_FONT_SIZE := 11
 const ACK_PADDING := 8.0
 
-const INTRO_LINES := [
-	"初入本阵，请多关照！",
-	"院子真敞亮，我来搭把手！",
-	"行囊已妥，幸会各位邻里！",
-	"闻本阵兴旺，特来投奔！",
-]
+static var INTRO_LINES: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/camp_ui.json").data["camp_welcome_ceremony.intro_lines"])
 
 var is_active := false
 var active_tier := 0
@@ -130,7 +125,7 @@ func start_ceremony(tier: int, _snapshot: Dictionary = {}, env: Dictionary = {})
 		_newcomers.append({
 			"npc_id": nid,
 			"name": String(meta.get("name", nid)),
-			"title": String(meta.get("title", "营地新邻")),
+			"title": String(meta.get("title", GameText.camp_ui("camp_welcome_ceremony.start_ceremony"))),
 			"venue_name": v_label,
 			"line": String(INTRO_LINES[i % INTRO_LINES.size()]),
 			"target_nx": target_nx,
@@ -390,5 +385,5 @@ func _draw_overlay() -> void:
 			ov.draw_string(hfont, Vector2(sr.position.x + 12.0, sr.position.y + 22.0), String(n.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, INK)
 		if font != null:
 			ov.draw_string(font, Vector2(sr.position.x + 12.0, sr.position.y + 39.0), String(n.title), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, MUTED)
-			var loc_txt := "常驻 · %s" % String(n.venue_name)
+			var loc_txt := GameText.camp_ui("camp_welcome_ceremony.draw_overlay.loc_txt") % String(n.venue_name)
 			ov.draw_string(font, Vector2(sr.position.x + 12.0, sr.position.y + 54.0), loc_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("8c5628") if hov else Color("7d6a54"))

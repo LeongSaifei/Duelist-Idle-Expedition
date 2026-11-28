@@ -39,9 +39,9 @@ static func buy_daily(model: RefCounted, slot_idx: int) -> bool:
 		label = String(BagShop.item_def(target_id).get("name", target_id))
 	state.gold = int(state.gold) - price
 	row["bought"] = int(row.bought) + 1
-	_record_purchase(model, 1, price, "万屋特惠：%s" % label)
+	_record_purchase(model, 1, price, GameText.interface("shop_transactions.buy_daily") % label)
 	model._check_achievements()
-	model.message.emit("万屋购入特惠「%s」（花费 %d 金币）。" % [label, price])
+	model.message.emit(GameText.interface("shop_transactions.buy_daily_2") % [label, price])
 	model.changed.emit()
 	return true
 
@@ -62,8 +62,8 @@ static func buy_staple(model: RefCounted, item_id: String, qty := 1) -> bool:
 		return false
 	state.gold = int(state.gold) - total
 	Rewards.grant(model, {"items": {item_id: count}}, "shop", {"record_daily": false, "record_ledger": false, "check_achievements": false})
-	_record_purchase(model, count, total, "万屋常备：%s ×%d" % [String(def.name), count])
-	model.message.emit("万屋购入「%s」×%d（花费 %d 金币）。" % [String(def.name), count, total])
+	_record_purchase(model, count, total, GameText.interface("shop_transactions.buy_staple") % [String(def.name), count])
+	model.message.emit(GameText.interface("shop_transactions.buy_staple_2") % [String(def.name), count, total])
 	model.changed.emit()
 	return true
 
@@ -80,8 +80,8 @@ static func restock(model: RefCounted) -> bool:
 		return false
 	state.gold = int(state.gold) - cost
 	BagShop.reroll_daily_offers(state, day)
-	model._ledger("out", "shop", cost, 0, "万屋招来新货")
-	model.message.emit("阿铃摇铃招来一批新货，今日特惠已刷新（花费 %d 金币）。" % cost)
+	model._ledger("out", "shop", cost, 0, GameText.interface("shop_transactions.restock"))
+	model.message.emit(GameText.interface("shop_transactions.restock_2") % cost)
 	model.changed.emit()
 	return true
 
@@ -100,7 +100,7 @@ static func sell_item(model: RefCounted, item_id: String, qty := 1) -> bool:
 	var payout := BagShop.item_sell_price(state, item_id) * count
 	BagShop.remove_item(state, item_id, count)
 	return _settle_sale(model, count, payout,
-		"万屋寄售：%s ×%d" % [String(def.name), count],
+		GameText.interface("shop_transactions.sell_item") % [String(def.name), count],
 		CopyCatalog.FEEDBACK["sell_item_fmt"] % [String(def.name), count, payout])
 
 
@@ -116,8 +116,8 @@ static func sell_material(model: RefCounted, mat_id: String, qty := 1) -> bool:
 	if not model._spend_material(mat_id, count):
 		return false
 	return _settle_sale(model, count, payout,
-		"万屋回收：%s ×%d" % [Data.material_name(mat_id), count],
-		"万屋回收「%s」×%d，入账 +%d 金币。" % [Data.material_name(mat_id), count, payout])
+		GameText.interface("shop_transactions.sell_material") % [Data.material_name(mat_id), count],
+		GameText.interface("shop_transactions.sell_material_2") % [Data.material_name(mat_id), count, payout])
 
 
 static func sell_inscription(model: RefCounted, uid: int) -> bool:
@@ -135,7 +135,7 @@ static func sell_inscription(model: RefCounted, uid: int) -> bool:
 			inscriptions.remove_at(i)
 			break
 	return _settle_sale(model, 1, payout,
-		"万屋寄售刀铭：%s" % name,
+		GameText.interface("shop_transactions.sell_inscription") % name,
 		CopyCatalog.FEEDBACK["sell_inscription_fmt"] % [name, payout])
 
 

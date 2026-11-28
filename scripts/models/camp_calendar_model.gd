@@ -1,227 +1,202 @@
 extends RefCounted
+static var SPECS: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/almanac_ui.json").data["camp_calendar_model.specs"])
 
 ## 营地专属历法：从建营第 1 日起算第 1 年，一年四季（春/夏/秋/冬），每季固定 30 日，无星期。
-const SEASONS := ["春季", "夏季", "秋季", "冬季"]
+static var SEASONS: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/almanac_ui.json").data["camp_calendar_model.seasons"])
 const DAYS_PER_SEASON := 30
 const SEASONS_PER_YEAR := 4
 const DAYS_PER_YEAR := DAYS_PER_SEASON * SEASONS_PER_YEAR # 120 日/年
 const DAYS_PER_SOLAR_TERM := 5
 
 ## 二十四节气（每年 120 日，每节气 5 日；每季各 6 节气，含通俗时令说明与营地微装扮）。
-const SOLAR_TERMS := [
+static var SOLAR_TERMS := [
 	# 春 (0..5)
-	{"name": "立春", "season": 0, "hint": "东风解冻", "phenology": "春风回暖，冰雪渐融", "custom": "门插迎春梅枝", "decor": "plum", "major": true, "rain_bias": 0.85, "fog_bias": 1.10, "storm_bias": 0.45, "snow_bias": 0.30, "wind_bias": 1.05},
-	{"name": "雨水", "season": 0, "hint": "春雨润土", "phenology": "细雨初落，草木抽芽", "custom": "檐下听春雨", "decor": "plum", "major": false, "rain_bias": 1.35, "fog_bias": 1.25, "storm_bias": 0.70, "snow_bias": 0.10, "wind_bias": 0.95},
-	{"name": "惊蛰", "season": 0, "hint": "春雷初动", "phenology": "春雷唤醒大地，桃花初开", "custom": "微风试纸鸢", "decor": "kite", "major": false, "rain_bias": 1.15, "fog_bias": 0.95, "storm_bias": 1.40, "snow_bias": 0.0, "wind_bias": 1.15},
-	{"name": "春分", "season": 0, "hint": "昼夜均分", "phenology": "白昼渐长，燕子归来", "custom": "春昼放纸鸢", "decor": "kite", "major": true, "rain_bias": 1.00, "fog_bias": 1.00, "storm_bias": 1.00, "snow_bias": 0.0, "wind_bias": 1.00},
-	{"name": "清明", "season": 0, "hint": "风轻景明", "phenology": "天朗风轻，适宜踏青", "custom": "踏青系彩鸢", "decor": "kite", "major": true, "rain_bias": 1.10, "fog_bias": 0.90, "storm_bias": 0.85, "snow_bias": 0.0, "wind_bias": 0.95},
-	{"name": "谷雨", "season": 0, "hint": "春雨绵长", "phenology": "暮春细雨绵绵，新茶飘香", "custom": "品新茶赏暮春", "decor": "plum", "major": false, "rain_bias": 1.45, "fog_bias": 1.15, "storm_bias": 1.15, "snow_bias": 0.0, "wind_bias": 0.90},
+	{"name": GameText.almanac_ui("camp_calendar_model.solar_terms.name"), "season": 0, "hint": GameText.almanac_ui("camp_calendar_model.solar_terms.hint"), "phenology": GameText.almanac_ui("camp_calendar_model.solar_terms.phenology"), "custom": GameText.almanac_ui("camp_calendar_model.solar_terms.custom"), "decor": "plum", "major": true, "rain_bias": 0.85, "fog_bias": 1.10, "storm_bias": 0.45, "snow_bias": 0.30, "wind_bias": 1.05},
+	{"name": GameText.almanac_ui("camp_calendar_model.solar_terms.name_2"), "season": 0, "hint": GameText.almanac_ui("camp_calendar_model.solar_terms.hint_2"), "phenology": GameText.almanac_ui("camp_calendar_model.solar_terms.phenology_2"), "custom": GameText.almanac_ui("camp_calendar_model.solar_terms.custom_2"), "decor": "plum", "major": false, "rain_bias": 1.35, "fog_bias": 1.25, "storm_bias": 0.70, "snow_bias": 0.10, "wind_bias": 0.95},
+	{"name": GameText.almanac_ui("camp_calendar_model.solar_terms.name_3"), "season": 0, "hint": GameText.almanac_ui("camp_calendar_model.solar_terms.hint_3"), "phenology": GameText.almanac_ui("camp_calendar_model.solar_terms.phenology_3"), "custom": GameText.almanac_ui("camp_calendar_model.solar_terms.custom_3"), "decor": "kite", "major": false, "rain_bias": 1.15, "fog_bias": 0.95, "storm_bias": 1.40, "snow_bias": 0.0, "wind_bias": 1.15},
+	{"name": GameText.almanac_ui("camp_calendar_model.solar_terms.name_4"), "season": 0, "hint": GameText.almanac_ui("camp_calendar_model.solar_terms.hint_4"), "phenology": GameText.almanac_ui("camp_calendar_model.solar_terms.phenology_4"), "custom": GameText.almanac_ui("camp_calendar_model.solar_terms.custom_4"), "decor": "kite", "major": true, "rain_bias": 1.00, "fog_bias": 1.00, "storm_bias": 1.00, "snow_bias": 0.0, "wind_bias": 1.00},
+	{"name": GameText.almanac_ui("camp_calendar_model.solar_terms.name_5"), "season": 0, "hint": GameText.almanac_ui("camp_calendar_model.solar_terms.hint_5"), "phenology": GameText.almanac_ui("camp_calendar_model.solar_terms.phenology_5"), "custom": GameText.almanac_ui("camp_calendar_model.solar_terms.custom_5"), "decor": "kite", "major": true, "rain_bias": 1.10, "fog_bias": 0.90, "storm_bias": 0.85, "snow_bias": 0.0, "wind_bias": 0.95},
+	{"name": GameText.almanac_ui("camp_calendar_model.solar_terms.name_6"), "season": 0, "hint": GameText.almanac_ui("camp_calendar_model.solar_terms.hint_6"), "phenology": GameText.almanac_ui("camp_calendar_model.solar_terms.phenology_6"), "custom": GameText.almanac_ui("camp_calendar_model.solar_terms.custom_6"), "decor": "plum", "major": false, "rain_bias": 1.45, "fog_bias": 1.15, "storm_bias": 1.15, "snow_bias": 0.0, "wind_bias": 0.90},
 	# 夏 (6..11)
-	{"name": "立夏", "season": 1, "hint": "晴暖初长", "phenology": "夏日将至，草木葱郁", "custom": "檐角悬玻璃风铃", "decor": "wind_chime", "major": true, "rain_bias": 0.85, "fog_bias": 0.85, "storm_bias": 0.75, "snow_bias": 0.0, "wind_bias": 0.90},
-	{"name": "小满", "season": 1, "hint": "夏云渐起", "phenology": "麦穗渐满，夏意渐浓", "custom": "风铃听初夏", "decor": "wind_chime", "major": false, "rain_bias": 1.05, "fog_bias": 0.90, "storm_bias": 0.95, "snow_bias": 0.0, "wind_bias": 0.95},
-	{"name": "芒种", "season": 1, "hint": "时雨湿润", "phenology": "雨季将至，空气湿润", "custom": "煮梅挂风铃", "decor": "wind_chime", "major": false, "rain_bias": 1.40, "fog_bias": 1.10, "storm_bias": 1.15, "snow_bias": 0.0, "wind_bias": 1.00},
-	{"name": "夏至", "season": 1, "hint": "白昼最长", "phenology": "全年白昼最长，蝉鸣渐起", "custom": "摇扇听风铃", "decor": "wind_chime", "major": true, "rain_bias": 1.05, "fog_bias": 0.80, "storm_bias": 1.25, "snow_bias": 0.0, "wind_bias": 0.95},
-	{"name": "小暑", "season": 1, "hint": "伏热渐起", "phenology": "暑气渐盛，午后炎热", "custom": "纳凉听铃声", "decor": "wind_chime", "major": false, "rain_bias": 1.10, "fog_bias": 0.80, "storm_bias": 1.45, "snow_bias": 0.0, "wind_bias": 1.05},
-	{"name": "大暑", "season": 1, "hint": "酷暑雷雨", "phenology": "盛夏最热时节，常有阵雨", "custom": "挥扇避伏暑", "decor": "wind_chime", "major": false, "rain_bias": 1.25, "fog_bias": 0.75, "storm_bias": 1.65, "snow_bias": 0.0, "wind_bias": 1.15},
+	{"name": GameText.almanac_ui("camp_calendar_model.solar_terms.name_7"), "season": 1, "hint": GameText.almanac_ui("camp_calendar_model.solar_terms.hint_7"), "phenology": GameText.almanac_ui("camp_calendar_model.solar_terms.phenology_7"), "custom": GameText.almanac_ui("camp_calendar_model.solar_terms.custom_7"), "decor": "wind_chime", "major": true, "rain_bias": 0.85, "fog_bias": 0.85, "storm_bias": 0.75, "snow_bias": 0.0, "wind_bias": 0.90},
+	{"name": GameText.almanac_ui("camp_calendar_model.solar_terms.name_8"), "season": 1, "hint": GameText.almanac_ui("camp_calendar_model.solar_terms.hint_8"), "phenology": GameText.almanac_ui("camp_calendar_model.solar_terms.phenology_8"), "custom": GameText.almanac_ui("camp_calendar_model.solar_terms.custom_8"), "decor": "wind_chime", "major": false, "rain_bias": 1.05, "fog_bias": 0.90, "storm_bias": 0.95, "snow_bias": 0.0, "wind_bias": 0.95},
+	{"name": GameText.almanac_ui("camp_calendar_model.solar_terms.name_9"), "season": 1, "hint": GameText.almanac_ui("camp_calendar_model.solar_terms.hint_9"), "phenology": GameText.almanac_ui("camp_calendar_model.solar_terms.phenology_9"), "custom": GameText.almanac_ui("camp_calendar_model.solar_terms.custom_9"), "decor": "wind_chime", "major": false, "rain_bias": 1.40, "fog_bias": 1.10, "storm_bias": 1.15, "snow_bias": 0.0, "wind_bias": 1.00},
+	{"name": GameText.almanac_ui("camp_calendar_model.solar_terms.name_10"), "season": 1, "hint": GameText.almanac_ui("camp_calendar_model.solar_terms.hint_10"), "phenology": GameText.almanac_ui("camp_calendar_model.solar_terms.phenology_10"), "custom": GameText.almanac_ui("camp_calendar_model.solar_terms.custom_10"), "decor": "wind_chime", "major": true, "rain_bias": 1.05, "fog_bias": 0.80, "storm_bias": 1.25, "snow_bias": 0.0, "wind_bias": 0.95},
+	{"name": GameText.almanac_ui("camp_calendar_model.solar_terms.name_11"), "season": 1, "hint": GameText.almanac_ui("camp_calendar_model.solar_terms.hint_11"), "phenology": GameText.almanac_ui("camp_calendar_model.solar_terms.phenology_11"), "custom": GameText.almanac_ui("camp_calendar_model.solar_terms.custom_11"), "decor": "wind_chime", "major": false, "rain_bias": 1.10, "fog_bias": 0.80, "storm_bias": 1.45, "snow_bias": 0.0, "wind_bias": 1.05},
+	{"name": GameText.almanac_ui("camp_calendar_model.solar_terms.name_12"), "season": 1, "hint": GameText.almanac_ui("camp_calendar_model.solar_terms.hint_12"), "phenology": GameText.almanac_ui("camp_calendar_model.solar_terms.phenology_12"), "custom": GameText.almanac_ui("camp_calendar_model.solar_terms.custom_12"), "decor": "wind_chime", "major": false, "rain_bias": 1.25, "fog_bias": 0.75, "storm_bias": 1.65, "snow_bias": 0.0, "wind_bias": 1.15},
 	# 秋 (12..17)
-	{"name": "立秋", "season": 2, "hint": "凉风初至", "phenology": "早晚微凉，初秋将临", "custom": "初秋晒新果", "decor": "persimmon", "major": true, "rain_bias": 0.95, "fog_bias": 1.00, "storm_bias": 0.90, "snow_bias": 0.0, "wind_bias": 1.15},
-	{"name": "处暑", "season": 2, "hint": "暑气渐消", "phenology": "炎热退去，秋高气爽", "custom": "檐下晒秋实", "decor": "persimmon", "major": false, "rain_bias": 0.90, "fog_bias": 1.05, "storm_bias": 0.80, "snow_bias": 0.0, "wind_bias": 1.05},
-	{"name": "白露", "season": 2, "hint": "晨露凝雾", "phenology": "清晨露重，大雁南飞", "custom": "悬吊秋柿串", "decor": "persimmon", "major": false, "rain_bias": 0.85, "fog_bias": 1.55, "storm_bias": 0.55, "snow_bias": 0.0, "wind_bias": 0.90},
-	{"name": "秋分", "season": 2, "hint": "天朗气清", "phenology": "昼夜平分，秋风清爽", "custom": "檐廊晒红柿", "decor": "persimmon", "major": true, "rain_bias": 0.75, "fog_bias": 1.15, "storm_bias": 0.50, "snow_bias": 0.0, "wind_bias": 1.00},
-	{"name": "寒露", "season": 2, "hint": "露寒林疏", "phenology": "露水渐凉，秋菊初开", "custom": "赏菊悬红柿", "decor": "persimmon", "major": false, "rain_bias": 0.85, "fog_bias": 1.30, "storm_bias": 0.45, "snow_bias": 0.0, "wind_bias": 1.15},
-	{"name": "霜降", "season": 2, "hint": "初霜落叶", "phenology": "晨起见霜，满林落叶", "custom": "霜前收秋柿", "decor": "persimmon", "major": true, "rain_bias": 0.70, "fog_bias": 1.25, "storm_bias": 0.40, "snow_bias": 0.0, "wind_bias": 1.25},
+	{"name": GameText.almanac_ui("camp_calendar_model.solar_terms.name_13"), "season": 2, "hint": GameText.almanac_ui("camp_calendar_model.solar_terms.hint_13"), "phenology": GameText.almanac_ui("camp_calendar_model.solar_terms.phenology_13"), "custom": GameText.almanac_ui("camp_calendar_model.solar_terms.custom_13"), "decor": "persimmon", "major": true, "rain_bias": 0.95, "fog_bias": 1.00, "storm_bias": 0.90, "snow_bias": 0.0, "wind_bias": 1.15},
+	{"name": GameText.almanac_ui("camp_calendar_model.solar_terms.name_14"), "season": 2, "hint": GameText.almanac_ui("camp_calendar_model.solar_terms.hint_14"), "phenology": GameText.almanac_ui("camp_calendar_model.solar_terms.phenology_14"), "custom": GameText.almanac_ui("camp_calendar_model.solar_terms.custom_14"), "decor": "persimmon", "major": false, "rain_bias": 0.90, "fog_bias": 1.05, "storm_bias": 0.80, "snow_bias": 0.0, "wind_bias": 1.05},
+	{"name": GameText.almanac_ui("camp_calendar_model.solar_terms.name_15"), "season": 2, "hint": GameText.almanac_ui("camp_calendar_model.solar_terms.hint_15"), "phenology": GameText.almanac_ui("camp_calendar_model.solar_terms.phenology_15"), "custom": GameText.almanac_ui("camp_calendar_model.solar_terms.custom_15"), "decor": "persimmon", "major": false, "rain_bias": 0.85, "fog_bias": 1.55, "storm_bias": 0.55, "snow_bias": 0.0, "wind_bias": 0.90},
+	{"name": GameText.almanac_ui("camp_calendar_model.solar_terms.name_16"), "season": 2, "hint": GameText.almanac_ui("camp_calendar_model.solar_terms.hint_16"), "phenology": GameText.almanac_ui("camp_calendar_model.solar_terms.phenology_16"), "custom": GameText.almanac_ui("camp_calendar_model.solar_terms.custom_16"), "decor": "persimmon", "major": true, "rain_bias": 0.75, "fog_bias": 1.15, "storm_bias": 0.50, "snow_bias": 0.0, "wind_bias": 1.00},
+	{"name": GameText.almanac_ui("camp_calendar_model.solar_terms.name_17"), "season": 2, "hint": GameText.almanac_ui("camp_calendar_model.solar_terms.hint_17"), "phenology": GameText.almanac_ui("camp_calendar_model.solar_terms.phenology_17"), "custom": GameText.almanac_ui("camp_calendar_model.solar_terms.custom_17"), "decor": "persimmon", "major": false, "rain_bias": 0.85, "fog_bias": 1.30, "storm_bias": 0.45, "snow_bias": 0.0, "wind_bias": 1.15},
+	{"name": GameText.almanac_ui("camp_calendar_model.solar_terms.name_18"), "season": 2, "hint": GameText.almanac_ui("camp_calendar_model.solar_terms.hint_18"), "phenology": GameText.almanac_ui("camp_calendar_model.solar_terms.phenology_18"), "custom": GameText.almanac_ui("camp_calendar_model.solar_terms.custom_18"), "decor": "persimmon", "major": true, "rain_bias": 0.70, "fog_bias": 1.25, "storm_bias": 0.40, "snow_bias": 0.0, "wind_bias": 1.25},
 	# 冬 (18..23)
-	{"name": "立冬", "season": 3, "hint": "寒风初起", "phenology": "天气转寒，冬日渐近", "custom": "门廊添炭火盆", "decor": "brazier", "major": true, "rain_bias": 0.50, "fog_bias": 1.10, "storm_bias": 0.35, "snow_bias": 0.85, "wind_bias": 1.20},
-	{"name": "小雪", "season": 3, "hint": "初雪微飘", "phenology": "气温转低，初雪偶落", "custom": "围炭炉温茶", "decor": "brazier", "major": false, "rain_bias": 0.25, "fog_bias": 1.05, "storm_bias": 0.30, "snow_bias": 1.20, "wind_bias": 1.15},
-	{"name": "大雪", "season": 3, "hint": "飘雪渐密", "phenology": "雪势渐盛，寒意愈浓", "custom": "炭盆暖冬雪", "decor": "brazier", "major": false, "rain_bias": 0.10, "fog_bias": 0.95, "storm_bias": 0.40, "snow_bias": 1.50, "wind_bias": 1.25},
-	{"name": "冬至", "season": 3, "hint": "长夜将尽", "phenology": "全年白昼最短，围炉取暖", "custom": "围炉温柚子汤", "decor": "yuzu_hearth", "major": true, "rain_bias": 0.10, "fog_bias": 0.95, "storm_bias": 0.30, "snow_bias": 1.35, "wind_bias": 1.10},
-	{"name": "小寒", "season": 3, "hint": "寒风凛冽", "phenology": "寒冬渐深，霜雪常伴", "custom": "炉火添薪防寒", "decor": "yuzu_hearth", "major": false, "rain_bias": 0.05, "fog_bias": 1.00, "storm_bias": 0.30, "snow_bias": 1.30, "wind_bias": 1.25},
-	{"name": "大寒", "season": 3, "hint": "岁末严寒", "phenology": "一年最冷时节，静候新春", "custom": "腊月扫尘迎岁", "decor": "yuzu_hearth", "major": false, "rain_bias": 0.10, "fog_bias": 1.05, "storm_bias": 0.35, "snow_bias": 1.20, "wind_bias": 1.20},
+	{"name": GameText.almanac_ui("camp_calendar_model.solar_terms.name_19"), "season": 3, "hint": GameText.almanac_ui("camp_calendar_model.solar_terms.hint_19"), "phenology": GameText.almanac_ui("camp_calendar_model.solar_terms.phenology_19"), "custom": GameText.almanac_ui("camp_calendar_model.solar_terms.custom_19"), "decor": "brazier", "major": true, "rain_bias": 0.50, "fog_bias": 1.10, "storm_bias": 0.35, "snow_bias": 0.85, "wind_bias": 1.20},
+	{"name": GameText.almanac_ui("camp_calendar_model.solar_terms.name_20"), "season": 3, "hint": GameText.almanac_ui("camp_calendar_model.solar_terms.hint_20"), "phenology": GameText.almanac_ui("camp_calendar_model.solar_terms.phenology_20"), "custom": GameText.almanac_ui("camp_calendar_model.solar_terms.custom_20"), "decor": "brazier", "major": false, "rain_bias": 0.25, "fog_bias": 1.05, "storm_bias": 0.30, "snow_bias": 1.20, "wind_bias": 1.15},
+	{"name": GameText.almanac_ui("camp_calendar_model.solar_terms.name_21"), "season": 3, "hint": GameText.almanac_ui("camp_calendar_model.solar_terms.hint_21"), "phenology": GameText.almanac_ui("camp_calendar_model.solar_terms.phenology_21"), "custom": GameText.almanac_ui("camp_calendar_model.solar_terms.custom_21"), "decor": "brazier", "major": false, "rain_bias": 0.10, "fog_bias": 0.95, "storm_bias": 0.40, "snow_bias": 1.50, "wind_bias": 1.25},
+	{"name": GameText.almanac_ui("camp_calendar_model.solar_terms.name_22"), "season": 3, "hint": GameText.almanac_ui("camp_calendar_model.solar_terms.hint_22"), "phenology": GameText.almanac_ui("camp_calendar_model.solar_terms.phenology_22"), "custom": GameText.almanac_ui("camp_calendar_model.solar_terms.custom_22"), "decor": "yuzu_hearth", "major": true, "rain_bias": 0.10, "fog_bias": 0.95, "storm_bias": 0.30, "snow_bias": 1.35, "wind_bias": 1.10},
+	{"name": GameText.almanac_ui("camp_calendar_model.solar_terms.name_23"), "season": 3, "hint": GameText.almanac_ui("camp_calendar_model.solar_terms.hint_23"), "phenology": GameText.almanac_ui("camp_calendar_model.solar_terms.phenology_23"), "custom": GameText.almanac_ui("camp_calendar_model.solar_terms.custom_23"), "decor": "yuzu_hearth", "major": false, "rain_bias": 0.05, "fog_bias": 1.00, "storm_bias": 0.30, "snow_bias": 1.30, "wind_bias": 1.25},
+	{"name": GameText.almanac_ui("camp_calendar_model.solar_terms.name_24"), "season": 3, "hint": GameText.almanac_ui("camp_calendar_model.solar_terms.hint_24"), "phenology": GameText.almanac_ui("camp_calendar_model.solar_terms.phenology_24"), "custom": GameText.almanac_ui("camp_calendar_model.solar_terms.custom_24"), "decor": "yuzu_hearth", "major": false, "rain_bias": 0.10, "fog_bias": 1.05, "storm_bias": 0.35, "snow_bias": 1.20, "wind_bias": 1.20},
 ]
 
 ## 八大岁时节假日（双轨触发：固定排入 120 日营历四季各 2 节 + 现实公历日期自动叠放）。
-const FESTIVALS := [
+static var FESTIVALS := [
 	{
-		"id": "new_year", "name": "元日新年", "short": "新年", "season": 0, "day": 1,
+		"id": "new_year", "name": GameText.almanac_ui("camp_calendar_model.festivals.new_year.name"), "short": GameText.almanac_ui("camp_calendar_model.festivals.new_year.short"), "season": 0, "day": 1,
 		"real_dates": [[1, 1], [1, 2], [1, 3]], "color": "b53a2a",
-		"desc": "岁首立门松挂祈福绳，全营张灯结彩迎春贺岁",
-		"blessing": {"title": "贺岁迎春", "short": "金币 +12% · 木材 +12%", "gold_mult": 1.12, "wood_mult": 1.12, "metal_mult": 1.0, "material_mult": 1.0},
+		"desc": GameText.almanac_ui("camp_calendar_model.festivals.new_year.desc"),
+		"blessing": {"title": GameText.almanac_ui("camp_calendar_model.festivals.blessing.title"), "short": GameText.almanac_ui("camp_calendar_model.festivals.blessing.short"), "gold_mult": 1.12, "wood_mult": 1.12, "metal_mult": 1.0, "material_mult": 1.0},
 	},
 	{
-		"id": "hanami", "name": "花见樱祭", "short": "花见", "season": 0, "day": 15,
+		"id": "hanami", "name": GameText.almanac_ui("camp_calendar_model.festivals.hanami.name"), "short": GameText.almanac_ui("camp_calendar_model.festivals.hanami.short"), "season": 0, "day": 15,
 		"real_dates": [[4, 1], [4, 2], [4, 3], [4, 4], [4, 5]], "color": "c96c82",
-		"desc": "春樱满街盛放，樱色灯笼与野餐红毯装点营地",
-		"blessing": {"title": "樱下雅集", "short": "金币 +10% · 招募优惠", "gold_mult": 1.10, "wood_mult": 1.05, "metal_mult": 1.0, "material_mult": 1.0, "recruit_discount": 0.10},
+		"desc": GameText.almanac_ui("camp_calendar_model.festivals.hanami.desc"),
+		"blessing": {"title": GameText.almanac_ui("camp_calendar_model.festivals.blessing.title_2"), "short": GameText.almanac_ui("camp_calendar_model.festivals.blessing.short_2"), "gold_mult": 1.10, "wood_mult": 1.05, "metal_mult": 1.0, "material_mult": 1.0, "recruit_discount": 0.10},
 	},
 	{
-		"id": "tanabata", "name": "星河七夕", "short": "七夕", "season": 1, "day": 7,
+		"id": "tanabata", "name": GameText.almanac_ui("camp_calendar_model.festivals.tanabata.name"), "short": GameText.almanac_ui("camp_calendar_model.festivals.tanabata.short"), "season": 1, "day": 7,
 		"real_dates": [[7, 7]], "color": "4e6fa8",
-		"desc": "翠竹挂满五色许愿祈福签，夏夜星灯摇曳",
-		"blessing": {"title": "星河祈愿", "short": "秘银 +12% · 材料 +10%", "gold_mult": 1.0, "wood_mult": 1.0, "metal_mult": 1.12, "material_mult": 1.10},
+		"desc": GameText.almanac_ui("camp_calendar_model.festivals.tanabata.desc"),
+		"blessing": {"title": GameText.almanac_ui("camp_calendar_model.festivals.blessing.title_3"), "short": GameText.almanac_ui("camp_calendar_model.festivals.blessing.short_3"), "gold_mult": 1.0, "wood_mult": 1.0, "metal_mult": 1.12, "material_mult": 1.10},
 	},
 	{
-		"id": "summer_matsuri", "name": "夏祭花火", "short": "夏祭", "season": 1, "day": 22,
+		"id": "summer_matsuri", "name": GameText.almanac_ui("camp_calendar_model.festivals.summer_matsuri.name"), "short": GameText.almanac_ui("camp_calendar_model.festivals.summer_matsuri.short"), "season": 1, "day": 22,
 		"real_dates": [[8, 13], [8, 14], [8, 15], [8, 16]], "color": "c74934",
-		"desc": "红白灯笼与夜市摊位沿街点亮，夜空绽放像素烟花",
-		"blessing": {"title": "夏祭盛典", "short": "金币 +12% · 材料 +10%", "gold_mult": 1.12, "wood_mult": 1.0, "metal_mult": 1.0, "material_mult": 1.10},
+		"desc": GameText.almanac_ui("camp_calendar_model.festivals.summer_matsuri.desc"),
+		"blessing": {"title": GameText.almanac_ui("camp_calendar_model.festivals.blessing.title_4"), "short": GameText.almanac_ui("camp_calendar_model.festivals.blessing.short_4"), "gold_mult": 1.12, "wood_mult": 1.0, "metal_mult": 1.0, "material_mult": 1.10},
 	},
 	{
-		"id": "mid_autumn", "name": "中秋望月", "short": "中秋", "season": 2, "day": 15,
+		"id": "mid_autumn", "name": GameText.almanac_ui("camp_calendar_model.festivals.mid_autumn.name"), "short": GameText.almanac_ui("camp_calendar_model.festivals.mid_autumn.short"), "season": 2, "day": 15,
 		"real_dates": [[9, 15], [9, 16], [9, 17]], "color": "c99234",
-		"desc": "金秋满月当空，团子赏月台与玉兔灯映亮庭院",
-		"blessing": {"title": "月满秋实", "short": "秘银 +15% · 金币 +10%", "gold_mult": 1.10, "wood_mult": 1.0, "metal_mult": 1.15, "material_mult": 1.0},
+		"desc": GameText.almanac_ui("camp_calendar_model.festivals.mid_autumn.desc"),
+		"blessing": {"title": GameText.almanac_ui("camp_calendar_model.festivals.blessing.title_5"), "short": GameText.almanac_ui("camp_calendar_model.festivals.blessing.short_5"), "gold_mult": 1.10, "wood_mult": 1.0, "metal_mult": 1.15, "material_mult": 1.0},
 	},
 	{
-		"id": "halloween", "name": "万圣百鬼夜", "short": "万圣", "season": 2, "day": 28,
+		"id": "halloween", "name": GameText.almanac_ui("camp_calendar_model.festivals.halloween.name"), "short": GameText.almanac_ui("camp_calendar_model.festivals.halloween.short"), "season": 2, "day": 28,
 		"real_dates": [[10, 30], [10, 31]], "color": "cf7228",
-		"desc": "南瓜灯映照深秋街巷，孩童戴巫帽提篮夜游讨糖",
-		"blessing": {"title": "百鬼嘉年", "short": "材料 +15% · 金币 +10%", "gold_mult": 1.10, "wood_mult": 1.0, "metal_mult": 1.0, "material_mult": 1.15},
+		"desc": GameText.almanac_ui("camp_calendar_model.festivals.halloween.desc"),
+		"blessing": {"title": GameText.almanac_ui("camp_calendar_model.festivals.blessing.title_6"), "short": GameText.almanac_ui("camp_calendar_model.festivals.blessing.short_6"), "gold_mult": 1.10, "wood_mult": 1.0, "metal_mult": 1.0, "material_mult": 1.15},
 	},
 	{
-		"id": "christmas", "name": "圣夜圣诞", "short": "圣诞", "season": 3, "day": 25,
+		"id": "christmas", "name": GameText.almanac_ui("camp_calendar_model.festivals.christmas.name"), "short": GameText.almanac_ui("camp_calendar_model.festivals.christmas.short"), "season": 3, "day": 25,
 		"real_dates": [[12, 24], [12, 25], [12, 26]], "color": "b5362e",
-		"desc": "松柏点亮彩灯与礼盒堆，全营戴红帽欢度圣诞",
-		"blessing": {"title": "圣夜馈赠", "short": "金币 +15% · 材料 +12%", "gold_mult": 1.15, "wood_mult": 1.0, "metal_mult": 1.0, "material_mult": 1.12},
+		"desc": GameText.almanac_ui("camp_calendar_model.festivals.christmas.desc"),
+		"blessing": {"title": GameText.almanac_ui("camp_calendar_model.festivals.blessing.title_7"), "short": GameText.almanac_ui("camp_calendar_model.festivals.blessing.short_7"), "gold_mult": 1.15, "wood_mult": 1.0, "metal_mult": 1.0, "material_mult": 1.12},
 	},
 	{
-		"id": "new_years_eve", "name": "除夜岁末", "short": "除夜", "season": 3, "day": 30,
+		"id": "new_years_eve", "name": GameText.almanac_ui("camp_calendar_model.festivals.new_years_eve.name"), "short": GameText.almanac_ui("camp_calendar_model.festivals.new_years_eve.short"), "season": 3, "day": 30,
 		"real_dates": [[12, 31]], "color": "b8442a",
-		"desc": "岁末篝火映雪守岁，跨年烟火辞旧迎新",
-		"blessing": {"title": "守岁迎新", "short": "金币/木材 +12% · 秘银 +10%", "gold_mult": 1.12, "wood_mult": 1.12, "metal_mult": 1.10, "material_mult": 1.0},
+		"desc": GameText.almanac_ui("camp_calendar_model.festivals.new_years_eve.desc"),
+		"blessing": {"title": GameText.almanac_ui("camp_calendar_model.festivals.blessing.title_8"), "short": GameText.almanac_ui("camp_calendar_model.festivals.blessing.short_8"), "gold_mult": 1.12, "wood_mult": 1.12, "metal_mult": 1.10, "material_mult": 1.0},
 	},
 ]
 
 ## 四类周期特殊事件（按季避开大节稳定排布，并可在开发模式一键试看）。
-const SPECIAL_EVENTS := [
+static var SPECIAL_EVENTS := [
 	{
-		"id": "caravan_market", "name": "行商集市", "short": "集市", "color": "b87d32",
-		"desc": "远方商队入营支起彩棚货摊，居民围观采买好物",
-		"blessing": {"title": "商队惠市", "short": "金币 +10% · 招募优惠", "gold_mult": 1.10, "wood_mult": 1.0, "metal_mult": 1.0, "material_mult": 1.0, "recruit_discount": 0.12},
+		"id": "caravan_market", "name": GameText.almanac_ui("camp_calendar_model.special_events.caravan_market.name"), "short": GameText.almanac_ui("camp_calendar_model.special_events.caravan_market.short"), "color": "b87d32",
+		"desc": GameText.almanac_ui("camp_calendar_model.special_events.caravan_market.desc"),
+		"blessing": {"title": GameText.almanac_ui("camp_calendar_model.special_events.blessing.title"), "short": GameText.almanac_ui("camp_calendar_model.special_events.blessing.short"), "gold_mult": 1.10, "wood_mult": 1.0, "metal_mult": 1.0, "material_mult": 1.0, "recruit_discount": 0.12},
 	},
 	{
-		"id": "lantern_night", "name": "天灯夜游", "short": "天灯", "color": "d48d36",
-		"desc": "傍晚暖金天灯缓缓升空，照亮夜色山峦",
-		"blessing": {"title": "天灯寄福", "short": "秘银 +12% · 材料 +8%", "gold_mult": 1.0, "wood_mult": 1.0, "metal_mult": 1.12, "material_mult": 1.08},
+		"id": "lantern_night", "name": GameText.almanac_ui("camp_calendar_model.special_events.lantern_night.name"), "short": GameText.almanac_ui("camp_calendar_model.special_events.lantern_night.short"), "color": "d48d36",
+		"desc": GameText.almanac_ui("camp_calendar_model.special_events.lantern_night.desc"),
+		"blessing": {"title": GameText.almanac_ui("camp_calendar_model.special_events.blessing.title_2"), "short": GameText.almanac_ui("camp_calendar_model.special_events.blessing.short_2"), "gold_mult": 1.0, "wood_mult": 1.0, "metal_mult": 1.12, "material_mult": 1.08},
 	},
 	{
-		"id": "bonfire_feast", "name": "篝火丰宴", "short": "丰宴", "color": "c4542e",
-		"desc": "营地支起大锅篝火，众人围炉举杯共庆丰收",
-		"blessing": {"title": "围炉丰宴", "short": "木材 +15% · 金币 +10%", "gold_mult": 1.10, "wood_mult": 1.15, "metal_mult": 1.0, "material_mult": 1.0},
+		"id": "bonfire_feast", "name": GameText.almanac_ui("camp_calendar_model.special_events.bonfire_feast.name"), "short": GameText.almanac_ui("camp_calendar_model.special_events.bonfire_feast.short"), "color": "c4542e",
+		"desc": GameText.almanac_ui("camp_calendar_model.special_events.bonfire_feast.desc"),
+		"blessing": {"title": GameText.almanac_ui("camp_calendar_model.special_events.blessing.title_3"), "short": GameText.almanac_ui("camp_calendar_model.special_events.blessing.short_3"), "gold_mult": 1.10, "wood_mult": 1.15, "metal_mult": 1.0, "material_mult": 1.0},
 	},
 	{
-		"id": "starlight_watch", "name": "星夜观象", "short": "观象", "color": "45648a",
-		"desc": "夜空澄澈星河低垂，众人共聚庭院观赏星空",
-		"blessing": {"title": "观星悟道", "short": "秘银 +15% · 材料 +10%", "gold_mult": 1.0, "wood_mult": 1.0, "metal_mult": 1.15, "material_mult": 1.10},
+		"id": "starlight_watch", "name": GameText.almanac_ui("camp_calendar_model.special_events.starlight_watch.name"), "short": GameText.almanac_ui("camp_calendar_model.special_events.starlight_watch.short"), "color": "45648a",
+		"desc": GameText.almanac_ui("camp_calendar_model.special_events.starlight_watch.desc"),
+		"blessing": {"title": GameText.almanac_ui("camp_calendar_model.special_events.blessing.title_4"), "short": GameText.almanac_ui("camp_calendar_model.special_events.blessing.short_4"), "gold_mult": 1.0, "wood_mult": 1.0, "metal_mult": 1.15, "material_mult": 1.10},
 	},
 ]
 
 ## 岁时节庆目录（12 项：8 大节假日 + 4 类营地事件）。
-const OCCASIONS_CATALOG := [
-	{"id": "new_year", "name": "元日新年", "kind": "festival", "hint": "春初立门松挂祈福绳，辞旧迎新"},
-	{"id": "hanami", "name": "花见樱祭", "kind": "festival", "hint": "仲春樱灯红毯，赏花雅集"},
-	{"id": "tanabata", "name": "星河七夕", "kind": "festival", "hint": "夏夜翠竹祈福签，星灯许愿"},
-	{"id": "summer_matsuri", "name": "夏祭花火", "kind": "festival", "hint": "红白祭灯摊位，夜空烟花"},
-	{"id": "mid_autumn", "name": "中秋望月", "kind": "festival", "hint": "中秋团子赏月，玉兔金灯"},
-	{"id": "halloween", "name": "万圣百鬼夜", "kind": "festival", "hint": "南瓜灯阵夜游，孩童讨糖"},
-	{"id": "christmas", "name": "圣夜圣诞", "kind": "festival", "hint": "松柏彩灯礼盒，红帽迎雪"},
-	{"id": "new_years_eve", "name": "除夜岁末", "kind": "festival", "hint": "守岁篝火钟声，跨年烟火"},
-	{"id": "caravan_market", "name": "行商集市", "kind": "event", "hint": "商队彩棚货摊，热闹采买"},
-	{"id": "lantern_night", "name": "天灯夜游", "kind": "event", "hint": "暖金天灯升空，满城星火"},
-	{"id": "bonfire_feast", "name": "篝火丰宴", "kind": "event", "hint": "围炉大锅欢宴，炊烟举杯"},
-	{"id": "starlight_watch", "name": "星夜观象", "kind": "event", "hint": "清夜庭院观星，银河低垂"},
-]
+static var OCCASIONS_CATALOG: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/almanac_ui.json").data["camp_calendar_model.occasions_catalog"])
 
 ## 五大标志性连日天气（每季固定展开 3~4 天连贯天气变化，避开八大节假日）。
-const SYNOPTIC_SPELLS := [
+static var SYNOPTIC_SPELLS := [
 	{
-		"id": "sakura_blizzard", "name": "樱吹雪", "short": "樱吹雪", "season": 0, "start_day": 17,
-		"weathers": [0, 0, 1], "phases": ["花信初风", "漫天樱吹雪", "晴光落樱"],
+		"id": "sakura_blizzard", "name": GameText.almanac_ui("camp_calendar_model.synoptic_spells.sakura_blizzard.name"), "short": GameText.almanac_ui("camp_calendar_model.synoptic_spells.sakura_blizzard.short"), "season": 0, "start_day": 17,
+		"weathers": [0, 0, 1], "phases": [GameText.almanac_ui("camp_calendar_model.synoptic_spells.sakura_blizzard"), GameText.almanac_ui("camp_calendar_model.synoptic_spells.sakura_blizzard_2"), GameText.almanac_ui("camp_calendar_model.synoptic_spells.sakura_blizzard_3")],
 		"color": "c96c82",
-		"desc": "连日暖风拂过春林，樱花花瓣如雪漫天飘散",
-		"blessing": {"title": "落樱缤纷", "short": "金币 +12% · 木材 +8%", "gold_mult": 1.12, "wood_mult": 1.08, "metal_mult": 1.0, "material_mult": 1.0},
+		"desc": GameText.almanac_ui("camp_calendar_model.synoptic_spells.sakura_blizzard.desc"),
+		"blessing": {"title": GameText.almanac_ui("camp_calendar_model.synoptic_spells.blessing.title"), "short": GameText.almanac_ui("camp_calendar_model.synoptic_spells.blessing.short"), "gold_mult": 1.12, "wood_mult": 1.08, "metal_mult": 1.0, "material_mult": 1.0},
 	},
 	{
-		"id": "plum_rain", "name": "梅雨连绵", "short": "梅雨", "season": 1, "start_day": 11,
-		"weathers": [3, 2, 7, 15], "phases": ["薄雾入梅", "细雨润竹", "梅雨正盛", "出梅见彩虹"],
+		"id": "plum_rain", "name": GameText.almanac_ui("camp_calendar_model.synoptic_spells.plum_rain.name"), "short": GameText.almanac_ui("camp_calendar_model.synoptic_spells.plum_rain.short"), "season": 1, "start_day": 11,
+		"weathers": [3, 2, 7, 15], "phases": [GameText.almanac_ui("camp_calendar_model.synoptic_spells.plum_rain"), GameText.almanac_ui("camp_calendar_model.synoptic_spells.plum_rain_2"), GameText.almanac_ui("camp_calendar_model.synoptic_spells.plum_rain_3"), GameText.almanac_ui("camp_calendar_model.synoptic_spells.plum_rain_4")],
 		"color": "4a7d6c",
-		"desc": "芒种时节连下四天细雨，青苔润竹，出梅晴雨常伴彩虹",
-		"blessing": {"title": "梅雨润竹", "short": "木材 +15% · 材料 +8%", "gold_mult": 1.0, "wood_mult": 1.15, "metal_mult": 1.0, "material_mult": 1.08},
+		"desc": GameText.almanac_ui("camp_calendar_model.synoptic_spells.plum_rain.desc"),
+		"blessing": {"title": GameText.almanac_ui("camp_calendar_model.synoptic_spells.blessing.title_2"), "short": GameText.almanac_ui("camp_calendar_model.synoptic_spells.blessing.short_2"), "gold_mult": 1.0, "wood_mult": 1.15, "metal_mult": 1.0, "material_mult": 1.08},
 	},
 	{
-		"id": "typhoon_transit", "name": "台风过境", "short": "台风", "season": 1, "start_day": 25,
-		"weathers": [12, 9, 0], "phases": ["起风转阴", "台风过境", "雨过天晴"],
+		"id": "typhoon_transit", "name": GameText.almanac_ui("camp_calendar_model.synoptic_spells.typhoon_transit.name"), "short": GameText.almanac_ui("camp_calendar_model.synoptic_spells.typhoon_transit.short"), "season": 1, "start_day": 25,
+		"weathers": [12, 9, 0], "phases": [GameText.almanac_ui("camp_calendar_model.synoptic_spells.typhoon_transit"), GameText.almanac_ui("camp_calendar_model.synoptic_spells.typhoon_transit_2"), GameText.almanac_ui("camp_calendar_model.synoptic_spells.typhoon_transit_3")],
 		"color": "45668c",
-		"desc": "盛夏台风过境：首日起风转阴，次日狂风暴雨，三日雨过天晴",
-		"blessing": {"title": "雨过天晴", "short": "秘银 +15% · 金币 +12%", "gold_mult": 1.12, "wood_mult": 1.0, "metal_mult": 1.15, "material_mult": 1.0},
+		"desc": GameText.almanac_ui("camp_calendar_model.synoptic_spells.typhoon_transit.desc"),
+		"blessing": {"title": GameText.almanac_ui("camp_calendar_model.synoptic_spells.blessing.title_3"), "short": GameText.almanac_ui("camp_calendar_model.synoptic_spells.blessing.short_3"), "gold_mult": 1.12, "wood_mult": 1.0, "metal_mult": 1.15, "material_mult": 1.0},
 	},
 	{
-		"id": "autumn_chill", "name": "霜降寒潮", "short": "寒潮", "season": 2, "start_day": 24,
-		"weathers": [1, 14, 0], "phases": ["秋风骤起", "晨起见霜", "秋高气爽"],
+		"id": "autumn_chill", "name": GameText.almanac_ui("camp_calendar_model.synoptic_spells.autumn_chill.name"), "short": GameText.almanac_ui("camp_calendar_model.synoptic_spells.autumn_chill.short"), "season": 2, "start_day": 24,
+		"weathers": [1, 14, 0], "phases": [GameText.almanac_ui("camp_calendar_model.synoptic_spells.autumn_chill"), GameText.almanac_ui("camp_calendar_model.synoptic_spells.autumn_chill_2"), GameText.almanac_ui("camp_calendar_model.synoptic_spells.autumn_chill_3")],
 		"color": "b36830",
-		"desc": "深秋寒潮南下，晨起见霜后天高气爽",
-		"blessing": {"title": "霜天清冽", "short": "材料 +14% · 秘银 +10%", "gold_mult": 1.0, "wood_mult": 1.0, "metal_mult": 1.10, "material_mult": 1.14},
+		"desc": GameText.almanac_ui("camp_calendar_model.synoptic_spells.autumn_chill.desc"),
+		"blessing": {"title": GameText.almanac_ui("camp_calendar_model.synoptic_spells.blessing.title_4"), "short": GameText.almanac_ui("camp_calendar_model.synoptic_spells.blessing.short_4"), "gold_mult": 1.0, "wood_mult": 1.0, "metal_mult": 1.10, "material_mult": 1.14},
 	},
 	{
-		"id": "winter_blizzard", "name": "飞雪封山", "short": "封雪", "season": 3, "start_day": 11,
-		"weathers": [12, 4, 11, 0], "phases": ["阴云密布", "初雪纷飞", "大雪纷飞", "雪后初晴"],
+		"id": "winter_blizzard", "name": GameText.almanac_ui("camp_calendar_model.synoptic_spells.winter_blizzard.name"), "short": GameText.almanac_ui("camp_calendar_model.synoptic_spells.winter_blizzard.short"), "season": 3, "start_day": 11,
+		"weathers": [12, 4, 11, 0], "phases": [GameText.almanac_ui("camp_calendar_model.synoptic_spells.winter_blizzard"), GameText.almanac_ui("camp_calendar_model.synoptic_spells.winter_blizzard_2"), GameText.almanac_ui("camp_calendar_model.synoptic_spells.winter_blizzard_3"), GameText.almanac_ui("camp_calendar_model.synoptic_spells.winter_blizzard_4")],
 		"color": "4a6e8a",
-		"desc": "大雪时节连日降雪，雪后放晴格外清朗",
-		"blessing": {"title": "瑞雪丰年", "short": "材料 +16% · 木材 +10%", "gold_mult": 1.0, "wood_mult": 1.10, "metal_mult": 1.0, "material_mult": 1.16},
+		"desc": GameText.almanac_ui("camp_calendar_model.synoptic_spells.winter_blizzard.desc"),
+		"blessing": {"title": GameText.almanac_ui("camp_calendar_model.synoptic_spells.blessing.title_5"), "short": GameText.almanac_ui("camp_calendar_model.synoptic_spells.blessing.short_5"), "gold_mult": 1.0, "wood_mult": 1.10, "metal_mult": 1.0, "material_mult": 1.16},
 	},
 ]
 
-const SHICHEN_LABELS := ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"]
+static var SHICHEN_LABELS: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/almanac_ui.json").data["camp_calendar_model.shichen_labels"])
 
 ## 月相八相（每季 30 天一轮：第 1 天新月、第 8 天上弦月、第 15 天满月、第 23 天下弦月）。
-const MOON_PHASES := [
-	{"id": 0, "name": "新月", "short": "新", "alias": "新月"},
-	{"id": 1, "name": "蛾眉月", "short": "眉", "alias": "蛾眉月"},
-	{"id": 2, "name": "上弦月", "short": "上弦", "alias": "上弦月"},
-	{"id": 3, "name": "盈月", "short": "盈", "alias": "盈月"},
-	{"id": 4, "name": "满月", "short": "满", "alias": "满月"},
-	{"id": 5, "name": "亏月", "short": "亏", "alias": "亏月"},
-	{"id": 6, "name": "下弦月", "short": "下弦", "alias": "下弦月"},
-	{"id": 7, "name": "残月", "short": "残", "alias": "残月"},
+static var MOON_PHASES := [
+	{"id": 0, "name": GameText.almanac_ui("camp_calendar_model.moon_phases.name"), "short": GameText.almanac_ui("camp_calendar_model.moon_phases.short"), "alias": GameText.almanac_ui("camp_calendar_model.moon_phases.alias")},
+	{"id": 1, "name": GameText.almanac_ui("camp_calendar_model.moon_phases.name_2"), "short": GameText.almanac_ui("camp_calendar_model.moon_phases.short_2"), "alias": GameText.almanac_ui("camp_calendar_model.moon_phases.alias_2")},
+	{"id": 2, "name": GameText.almanac_ui("camp_calendar_model.moon_phases.name_3"), "short": GameText.almanac_ui("camp_calendar_model.moon_phases.short_3"), "alias": GameText.almanac_ui("camp_calendar_model.moon_phases.alias_3")},
+	{"id": 3, "name": GameText.almanac_ui("camp_calendar_model.moon_phases.name_4"), "short": GameText.almanac_ui("camp_calendar_model.moon_phases.short_4"), "alias": GameText.almanac_ui("camp_calendar_model.moon_phases.alias_4")},
+	{"id": 4, "name": GameText.almanac_ui("camp_calendar_model.moon_phases.name_5"), "short": GameText.almanac_ui("camp_calendar_model.moon_phases.short_5"), "alias": GameText.almanac_ui("camp_calendar_model.moon_phases.alias_5")},
+	{"id": 5, "name": GameText.almanac_ui("camp_calendar_model.moon_phases.name_6"), "short": GameText.almanac_ui("camp_calendar_model.moon_phases.short_6"), "alias": GameText.almanac_ui("camp_calendar_model.moon_phases.alias_6")},
+	{"id": 6, "name": GameText.almanac_ui("camp_calendar_model.moon_phases.name_7"), "short": GameText.almanac_ui("camp_calendar_model.moon_phases.short_7"), "alias": GameText.almanac_ui("camp_calendar_model.moon_phases.alias_7")},
+	{"id": 7, "name": GameText.almanac_ui("camp_calendar_model.moon_phases.name_8"), "short": GameText.almanac_ui("camp_calendar_model.moon_phases.short_8"), "alias": GameText.almanac_ui("camp_calendar_model.moon_phases.alias_8")},
 ]
 
 ## 天象奇观目录（12 项可收录奇观与代表天气）。
-const PHENOMENA_CATALOG := [
-	{"id": "rainbow", "name": "雨后彩虹", "hint": "阵雨放晴后，午后阳光照出的七色彩虹"},
-	{"id": "fireflies", "name": "夏夜流萤", "hint": "夏夜微风轻拂，草丛间飘起温暖萤火"},
-	{"id": "meteors", "name": "新月流星", "hint": "新月晴朗的深夜，偶有流星划过夜空"},
-	{"id": "blood_moon", "name": "赤月奇观", "hint": "每两季一遇的罕见红月，照亮夜色山峦"},
-	{"id": "full_moon", "name": "满月夜", "hint": "每季十五满月当空，银白月光照亮营地"},
-	{"id": "first_snow", "name": "冬日初雪", "hint": "冬季寒日，雪花飘落屋檐与营地"},
-	{"id": "thunderstorm", "name": "雷阵雨", "hint": "疾风闪电伴随阵雨，在檐下听雷"},
-	{"id": "morning_mist", "name": "清晨薄雾", "hint": "破晓薄雾漫过林梢，临近中午散去"},
-	{"id": "dense_fog", "name": "漫山浓雾", "hint": "厚重雾气笼罩山腰与屋檐，静谧幽深"},
-	{"id": "hoarfrost", "name": "清晨寒霜", "hint": "深秋与寒冬清早，屋瓦草尖结起白霜"},
-	{"id": "sunshower", "name": "太阳雨", "hint": "晴阳伴着细雨落下，常会出现彩虹"},
-	{"id": "sleet", "name": "雨夹雪", "hint": "秋冬之交寒雨挟雪落下，炉火格外温暖"},
-]
+static var PHENOMENA_CATALOG: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/almanac_ui.json").data["camp_calendar_model.phenomena_catalog"])
 
 # List indices are stored in display preferences. Append new forecasts here.
 # Sky = cloud cover, precipitation (+rain / -snow), mist.
 # Storm = storm shading, hail, lightning. Odds = spring, summer, autumn, winter (%).
 # Regime: 0=晴朗/微雾, 1=云阴, 2=轻降水, 3=强降水/雷暴.
-const WEATHERS := [
-	{"name": "晴天", "sky": Vector3.ZERO, "storm": Vector3.ZERO, "odds": Vector4i(24,28,31,19), "regime": 0, "warmth_amp": 1.6, "cool_offset": 0.0},
-	{"name": "多云", "sky": Vector3(0.56,0,0), "storm": Vector3.ZERO, "odds": Vector4i(13,12,14,13), "regime": 1, "warmth_amp": -0.9, "cool_offset": -0.2},
-	{"name": "小雨", "sky": Vector3(0.82,1,0.12), "storm": Vector3.ZERO, "odds": Vector4i(13,6,7,0), "regime": 2, "warmth_amp": -1.4, "cool_offset": -1.4},
-	{"name": "薄雾", "sky": Vector3(0.5,0,1), "storm": Vector3.ZERO, "odds": Vector4i(7,2,9,7), "regime": 0, "warmth_amp": -0.8, "cool_offset": -0.7},
-	{"name": "小雪", "sky": Vector3(0.78,-1,0.24), "storm": Vector3.ZERO, "odds": Vector4i(0,0,0,18), "regime": 2, "warmth_amp": -1.2, "cool_offset": -1.8},
-	{"name": "雷阵雨", "sky": Vector3(0.98,2.1,0.38), "storm": Vector3(0.39,0,1), "odds": Vector4i(5,11,3,0), "regime": 3, "warmth_amp": -1.8, "cool_offset": -2.6},
-	{"name": "大雨", "sky": Vector3(1,2.65,0.48), "storm": Vector3(0.18,0,0), "odds": Vector4i(4,8,3,0), "regime": 3, "warmth_amp": -2.0, "cool_offset": -3.0},
-	{"name": "中雨", "sky": Vector3(0.92,1.62,0.23), "storm": Vector3(0.08,0,0), "odds": Vector4i(9,8,5,0), "regime": 2, "warmth_amp": -1.7, "cool_offset": -2.1},
-	{"name": "冰雹", "sky": Vector3(0.96,0,0.14), "storm": Vector3(0.29,1,0), "odds": Vector4i(2,2,1,1), "regime": 3, "warmth_amp": -1.5, "cool_offset": -2.8},
-	{"name": "飓风", "sky": Vector3(1,2.4,0.58), "storm": Vector3(1,0,0), "odds": Vector4i(0,2,1,0), "regime": 3, "warmth_amp": -2.2, "cool_offset": -3.2},
-	{"name": "闪电", "sky": Vector3(0.85,0,0), "storm": Vector3(0.14,0,1), "odds": Vector4i(2,4,2,0), "regime": 3, "warmth_amp": -0.9, "cool_offset": -1.2},
-	{"name": "大雪", "sky": Vector3(0.98,-2.6,0.66), "storm": Vector3(0.36,0,0), "odds": Vector4i(0,0,0,11), "regime": 3, "warmth_amp": -1.6, "cool_offset": -3.2},
-	{"name": "阴天", "sky": Vector3(1,0,0.05), "storm": Vector3.ZERO, "odds": Vector4i(10,8,10,13), "regime": 1, "warmth_amp": -1.6, "cool_offset": -0.5},
-	{"name": "浓雾", "sky": Vector3(0.76,0,1.85), "storm": Vector3.ZERO, "odds": Vector4i(5,2,6,5), "regime": 0, "warmth_amp": -1.1, "cool_offset": -1.2},
-	{"name": "寒霜", "sky": Vector3(0.16,0,0.28), "storm": Vector3.ZERO, "odds": Vector4i(1,0,5,8), "regime": 0, "warmth_amp": 0.4, "cool_offset": -3.6, "frost": 1.0},
-	{"name": "太阳雨", "sky": Vector3(0.32,0.88,0.14), "storm": Vector3.ZERO, "odds": Vector4i(4,7,2,0), "regime": 2, "warmth_amp": 0.8, "cool_offset": -0.4},
-	{"name": "雨夹雪", "sky": Vector3(0.92,-0.65,0.44), "storm": Vector3(0.06,0,0), "odds": Vector4i(1,0,1,5), "regime": 2, "warmth_amp": -1.5, "cool_offset": -2.5, "rates": Vector2(0.85, 0.92)},
+static var WEATHERS := [
+	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name"), "sky": Vector3.ZERO, "storm": Vector3.ZERO, "odds": Vector4i(24,28,31,19), "regime": 0, "warmth_amp": 1.6, "cool_offset": 0.0},
+	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_2"), "sky": Vector3(0.56,0,0), "storm": Vector3.ZERO, "odds": Vector4i(13,12,14,13), "regime": 1, "warmth_amp": -0.9, "cool_offset": -0.2},
+	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_3"), "sky": Vector3(0.82,1,0.12), "storm": Vector3.ZERO, "odds": Vector4i(13,6,7,0), "regime": 2, "warmth_amp": -1.4, "cool_offset": -1.4},
+	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_4"), "sky": Vector3(0.5,0,1), "storm": Vector3.ZERO, "odds": Vector4i(7,2,9,7), "regime": 0, "warmth_amp": -0.8, "cool_offset": -0.7},
+	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_5"), "sky": Vector3(0.78,-1,0.24), "storm": Vector3.ZERO, "odds": Vector4i(0,0,0,18), "regime": 2, "warmth_amp": -1.2, "cool_offset": -1.8},
+	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_6"), "sky": Vector3(0.98,2.1,0.38), "storm": Vector3(0.39,0,1), "odds": Vector4i(5,11,3,0), "regime": 3, "warmth_amp": -1.8, "cool_offset": -2.6},
+	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_7"), "sky": Vector3(1,2.65,0.48), "storm": Vector3(0.18,0,0), "odds": Vector4i(4,8,3,0), "regime": 3, "warmth_amp": -2.0, "cool_offset": -3.0},
+	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_8"), "sky": Vector3(0.92,1.62,0.23), "storm": Vector3(0.08,0,0), "odds": Vector4i(9,8,5,0), "regime": 2, "warmth_amp": -1.7, "cool_offset": -2.1},
+	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_9"), "sky": Vector3(0.96,0,0.14), "storm": Vector3(0.29,1,0), "odds": Vector4i(2,2,1,1), "regime": 3, "warmth_amp": -1.5, "cool_offset": -2.8},
+	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_10"), "sky": Vector3(1,2.4,0.58), "storm": Vector3(1,0,0), "odds": Vector4i(0,2,1,0), "regime": 3, "warmth_amp": -2.2, "cool_offset": -3.2},
+	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_11"), "sky": Vector3(0.85,0,0), "storm": Vector3(0.14,0,1), "odds": Vector4i(2,4,2,0), "regime": 3, "warmth_amp": -0.9, "cool_offset": -1.2},
+	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_12"), "sky": Vector3(0.98,-2.6,0.66), "storm": Vector3(0.36,0,0), "odds": Vector4i(0,0,0,11), "regime": 3, "warmth_amp": -1.6, "cool_offset": -3.2},
+	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_13"), "sky": Vector3(1,0,0.05), "storm": Vector3.ZERO, "odds": Vector4i(10,8,10,13), "regime": 1, "warmth_amp": -1.6, "cool_offset": -0.5},
+	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_14"), "sky": Vector3(0.76,0,1.85), "storm": Vector3.ZERO, "odds": Vector4i(5,2,6,5), "regime": 0, "warmth_amp": -1.1, "cool_offset": -1.2},
+	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_15"), "sky": Vector3(0.16,0,0.28), "storm": Vector3.ZERO, "odds": Vector4i(1,0,5,8), "regime": 0, "warmth_amp": 0.4, "cool_offset": -3.6, "frost": 1.0},
+	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_16"), "sky": Vector3(0.32,0.88,0.14), "storm": Vector3.ZERO, "odds": Vector4i(4,7,2,0), "regime": 2, "warmth_amp": 0.8, "cool_offset": -0.4},
+	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_17"), "sky": Vector3(0.92,-0.65,0.44), "storm": Vector3(0.06,0,0), "odds": Vector4i(1,0,1,5), "regime": 2, "warmth_amp": -1.5, "cool_offset": -2.5, "rates": Vector2(0.85, 0.92)},
 ]
 # Seasonal midpoint lows near 04:00 and highs near 16:00, in degrees Celsius.
 const TEMPERATURE_RANGE := [Vector2(3, 19), Vector2(18, 32), Vector2(-2, 16), Vector2(-10, 6)]
@@ -406,11 +381,11 @@ static func shichen_at(minute: float) -> Dictionary:
 	var m := fposmod(minute, 1440.0)
 	var idx := int(floori(fposmod(m + 60.0, 1440.0) / 120.0)) % 12
 	var sub_min := fposmod(m + 60.0, 120.0)
-	var half := "初" if sub_min < 60.0 else "正"
+	var half := GameText.camp_ui("camp_calendar_model.shichen_at.half") if sub_min < 60.0 else GameText.camp_ui("camp_calendar_model.shichen_at.half_2")
 	var stem := String(SHICHEN_LABELS[idx])
 	return {
 		"index": idx,
-		"name": stem + "时",
+		"name": stem + GameText.camp_ui("camp_calendar_model.shichen_at"),
 		"precise": stem + half,
 	}
 
@@ -590,7 +565,7 @@ static func intraday_profile(day_num: int, base_weather: int, season: int, minut
 		base_p = 1013.0
 	var wave_p := sin(float(safe_day) * 0.55 + float(s) * 1.4) * 5.0
 	var pressure := roundi(clampf(base_p + wave_p - shower_strength * 4.0 + post_shower * 3.0, 990.0, 1030.0))
-	var trend := "升" if (post_shower > 0.15 or (regime == 0 and wave_p > 1.2)) else ("降" if (shower_strength > 0.15 or regime >= 2 or wave_p < -1.8) else "稳")
+	var trend := GameText.camp_ui("camp_calendar_model.intraday_profile.trend") if (post_shower > 0.15 or (regime == 0 and wave_p > 1.2)) else (GameText.camp_ui("camp_calendar_model.intraday_profile") if (shower_strength > 0.15 or regime >= 2 or wave_p < -1.8) else GameText.camp_ui("camp_calendar_model.intraday_profile_2"))
 
 	var t_night := temperature_at(s, 180.0, safe_day, w, 0.1)
 	var has_frost := w == 14 or (t_night <= 2.0 and regime <= 1)
@@ -598,13 +573,13 @@ static func intraday_profile(day_num: int, base_weather: int, season: int, minut
 
 	var pattern_tag := ""
 	if has_post_shower:
-		pattern_tag = "雨后彩虹"
+		pattern_tag = GameText.camp_ui("camp_calendar_model.intraday_profile.pattern_tag")
 	elif has_afternoon_shower:
-		pattern_tag = "午后阵雨"
+		pattern_tag = GameText.camp_ui("camp_calendar_model.intraday_profile.pattern_tag_2")
 	elif has_frost:
-		pattern_tag = "夜间结霜"
+		pattern_tag = GameText.camp_ui("camp_calendar_model.intraday_profile.pattern_tag_3")
 	elif has_morning_mist:
-		pattern_tag = "清晨薄雾"
+		pattern_tag = GameText.camp_ui("camp_calendar_model.intraday_profile.pattern_tag_4")
 
 	return {
 		"humidity": humidity,
@@ -686,23 +661,23 @@ static func phenomena_at(day_num: int, season: int, weather: int, minute: float,
 	# 简短天象提示（供历书展示当日最值得期待的天象）
 	var highlight_tag := ""
 	if is_blood_moon_day(safe_day) and (w in [0, 1, 3, 14]):
-		highlight_tag = "赤月奇观"
+		highlight_tag = GameText.camp_ui("camp_calendar_model.phenomena_at.highlight_tag")
 	elif w == 15:
-		highlight_tag = "太阳雨"
+		highlight_tag = GameText.camp_ui("camp_calendar_model.phenomena_at.highlight_tag_2")
 	elif w == 14:
-		highlight_tag = "清晨寒霜"
+		highlight_tag = GameText.camp_ui("camp_calendar_model.phenomena_at.highlight_tag_3")
 	elif w == 13:
-		highlight_tag = "漫山浓雾"
+		highlight_tag = GameText.camp_ui("camp_calendar_model.phenomena_at.highlight_tag_4")
 	elif w == 16:
-		highlight_tag = "雨夹雪"
+		highlight_tag = GameText.camp_ui("camp_calendar_model.phenomena_at.highlight_tag_5")
 	elif bool(intra.has_post_shower):
-		highlight_tag = "雨后彩虹"
+		highlight_tag = GameText.camp_ui("camp_calendar_model.intraday_profile.pattern_tag")
 	elif int(moon.id) == 4 and (w in [0, 1, 3, 14]):
-		highlight_tag = "今夜满月"
+		highlight_tag = GameText.camp_ui("camp_calendar_model.phenomena_at.highlight_tag_6")
 	elif float(moon.illumination) <= 0.16 and (w in [0, 14]):
-		highlight_tag = "新月流星"
+		highlight_tag = GameText.camp_ui("camp_calendar_model.phenomena_at.highlight_tag_7")
 	elif s == 1 and (w in [0, 1, 3]):
-		highlight_tag = "夏夜流萤"
+		highlight_tag = GameText.camp_ui("camp_calendar_model.phenomena_at.highlight_tag_8")
 	else:
 		highlight_tag = String(intra.pattern_tag)
 
@@ -748,14 +723,6 @@ static func daily_phenomenon_windows(day_num: int, season: int, weather: int, wi
 	var sun := sun_window_at(safe_day, s)
 	var sr := float(sun.sunrise)
 	var ss := float(sun.sunset)
-	const SPECS := [
-		{"id": "blood_moon", "name": "赤月奇观", "color": "b34232"},
-		{"id": "rainbow", "name": "太阳雨彩虹", "alt_name": "雨后彩虹", "color": "c96b53"},
-		{"id": "meteors", "name": "新月流星", "color": "4d73a3"},
-		{"id": "fireflies", "name": "夏夜流萤", "color": "5e9450"},
-		{"id": "shower", "name": "午后阵雨", "color": "4d7d96"},
-		{"id": "morning_mist", "name": "清晨薄雾", "color": "758f99"},
-	]
 	const STEP := 15
 	const SAMPLES := 96 # 24 * 4
 	var scores := {}
@@ -956,92 +923,92 @@ static func climate_blessing_at(day_num: int, season: int, weather: int, _minute
 	if is_blood_moon_day(safe_day) and (w in [0, 1, 3, 14]):
 		base = {
 			"id": "blood_moon_blessing",
-			"title": "赤月映星",
-			"short": "秘银 +25% · 金币 +10%",
+			"title": GameText.camp_ui("camp_calendar_model.climate_blessing_at.title"),
+			"short": GameText.camp_ui("camp_calendar_model.climate_blessing_at.short"),
 			"gold_mult": 1.10, "wood_mult": 1.0, "metal_mult": 1.25, "material_mult": 1.0,
 		}
 	elif int(moon.id) == 4:
 		base = {
 			"id": "full_moon_blessing",
-			"title": "满月微光",
-			"short": "秘银 +15% · 金币 +8%",
+			"title": GameText.camp_ui("camp_calendar_model.climate_blessing_at.title_2"),
+			"short": GameText.camp_ui("camp_calendar_model.climate_blessing_at.short_2"),
 			"gold_mult": 1.08, "wood_mult": 1.0, "metal_mult": 1.15, "material_mult": 1.0,
 		}
 	elif bool(term.is_first_day):
 		base = {
 			"id": "solar_term_blessing",
-			"title": "%s首日" % String(term.name),
-			"short": "金币/木材 +10%",
+			"title": GameText.camp_ui("camp_calendar_model.climate_blessing_at.title_3") % String(term.name),
+			"short": GameText.camp_ui("camp_calendar_model.climate_blessing_at.short_3"),
 			"gold_mult": 1.10, "wood_mult": 1.10, "metal_mult": 1.0, "material_mult": 1.0,
 		}
 	elif w == 15:
 		base = {
 			"id": "sunshower_blessing",
-			"title": "晴雨相伴",
-			"short": "金币 +12% · 木材 +10%",
+			"title": GameText.camp_ui("camp_calendar_model.climate_blessing_at.title_4"),
+			"short": GameText.camp_ui("camp_calendar_model.climate_blessing_at.short_4"),
 			"gold_mult": 1.12, "wood_mult": 1.10, "metal_mult": 1.0, "material_mult": 1.0,
 		}
 	elif w == 14:
 		base = {
 			"id": "hoarfrost_blessing",
-			"title": "寒霜凝露",
-			"short": "材料 +12% · 秘银 +10%",
+			"title": GameText.camp_ui("camp_calendar_model.climate_blessing_at.title_5"),
+			"short": GameText.camp_ui("camp_calendar_model.climate_blessing_at.short_5"),
 			"gold_mult": 1.0, "wood_mult": 1.0, "metal_mult": 1.10, "material_mult": 1.12,
 		}
 	elif w == 13:
 		base = {
 			"id": "dense_fog_blessing",
-			"title": "浓雾润林",
-			"short": "木材 +10% · 秘银 +8%",
+			"title": GameText.camp_ui("camp_calendar_model.climate_blessing_at.title_6"),
+			"short": GameText.camp_ui("camp_calendar_model.climate_blessing_at.short_6"),
 			"gold_mult": 1.0, "wood_mult": 1.10, "metal_mult": 1.08, "material_mult": 1.0,
 		}
 	elif w == 16:
 		base = {
 			"id": "sleet_blessing",
-			"title": "雨雪暖炉",
-			"short": "材料 +14% · 木材 +8%",
+			"title": GameText.camp_ui("camp_calendar_model.climate_blessing_at.title_7"),
+			"short": GameText.camp_ui("camp_calendar_model.climate_blessing_at.short_7"),
 			"gold_mult": 1.0, "wood_mult": 1.08, "metal_mult": 1.0, "material_mult": 1.14,
 		}
 	elif w in [2, 7]:
 		base = {
 			"id": "rain_wood_blessing",
-			"title": "雨润林木",
-			"short": "木材 +12%",
+			"title": GameText.camp_ui("camp_calendar_model.climate_blessing_at.title_8"),
+			"short": GameText.camp_ui("camp_calendar_model.climate_blessing_at.short_8"),
 			"gold_mult": 1.0, "wood_mult": 1.12, "metal_mult": 1.0, "material_mult": 1.0,
 		}
 	elif w in [5, 10]:
 		base = {
 			"id": "thunder_temper_blessing",
-			"title": "雷雨淬铁",
-			"short": "材料 +12% · 秘银 +8%",
+			"title": GameText.camp_ui("camp_calendar_model.climate_blessing_at.title_9"),
+			"short": GameText.camp_ui("camp_calendar_model.climate_blessing_at.short_9"),
 			"gold_mult": 1.0, "wood_mult": 1.0, "metal_mult": 1.08, "material_mult": 1.12,
 		}
 	elif w in [6, 9]:
 		base = {
 			"id": "storm_rain_blessing",
-			"title": "大雨润林",
-			"short": "木材 +15% · 材料 +8%",
+			"title": GameText.camp_ui("camp_calendar_model.climate_blessing_at.title_10"),
+			"short": GameText.camp_ui("camp_calendar_model.climate_blessing_at.short_10"),
 			"gold_mult": 1.0, "wood_mult": 1.15, "metal_mult": 1.0, "material_mult": 1.08,
 		}
 	elif w == 8:
 		base = {
 			"id": "hail_crystal_blessing",
-			"title": "冰雹淬料",
-			"short": "材料 +14% · 秘银 +8%",
+			"title": GameText.camp_ui("camp_calendar_model.climate_blessing_at.title_11"),
+			"short": GameText.camp_ui("camp_calendar_model.climate_blessing_at.short_11"),
 			"gold_mult": 1.0, "wood_mult": 1.0, "metal_mult": 1.08, "material_mult": 1.14,
 		}
 	elif w in [4, 11]:
 		base = {
 			"id": "snow_forge_blessing",
-			"title": "瑞雪暖炉",
-			"short": "材料 +15%",
+			"title": GameText.camp_ui("camp_calendar_model.climate_blessing_at.title_12"),
+			"short": GameText.camp_ui("camp_calendar_model.climate_blessing_at.short_12"),
 			"gold_mult": 1.0, "wood_mult": 1.0, "metal_mult": 1.0, "material_mult": 1.15,
 		}
 	elif w == 0:
 		base = {
 			"id": "clear_harvest_blessing",
-			"title": "晴日丰收",
-			"short": "金币 +10%",
+			"title": GameText.camp_ui("camp_calendar_model.climate_blessing_at.title_13"),
+			"short": GameText.camp_ui("camp_calendar_model.climate_blessing_at.short_13"),
 			"gold_mult": 1.10, "wood_mult": 1.0, "metal_mult": 1.0, "material_mult": 1.0,
 		}
 
@@ -1097,7 +1064,7 @@ static func format_short_date(day_num: int) -> String:
 
 static func format_date(day_num: int) -> String:
 	var d := date_dict(day_num)
-	return "第 %d 年 %s %d 日" % [int(d.year), SEASONS[int(d.season)], int(d.day)]
+	return GameText.camp_ui("camp_calendar_model.format_date") % [int(d.year), SEASONS[int(d.season)], int(d.day)]
 
 ## 解析 "年-季-日"（如 "1-1-01"、"2-4-30"），季 1~4，日 1~30。
 static func parse_date(value: String) -> Dictionary:
@@ -1140,9 +1107,9 @@ static func _term_weather_multiplier(weather_idx: int, term: Dictionary) -> floa
 			return float(term.get("fog_bias", 1.0)) * 1.15
 		14:
 			var tname := String(term.get("name", ""))
-			if tname in ["寒露", "霜降", "小寒", "大寒"]:
+			if tname in [GameText.camp_ui("camp_calendar_model.term_weather_multiplier"), GameText.camp_ui("camp_calendar_model.term_weather_multiplier_2"), GameText.camp_ui("camp_calendar_model.term_weather_multiplier_3"), GameText.camp_ui("camp_calendar_model.term_weather_multiplier_4")]:
 				return 1.75
-			if tname in ["立冬", "冬至", "小雪", "立春"]:
+			if tname in [GameText.camp_ui("camp_calendar_model.term_weather_multiplier_5"), GameText.camp_ui("camp_calendar_model.term_weather_multiplier_6"), GameText.camp_ui("camp_calendar_model.term_weather_multiplier_7"), GameText.camp_ui("camp_calendar_model.term_weather_multiplier_8")]:
 				return 1.25
 			return 0.45
 		15:

@@ -1,0 +1,124 @@
+{
+	"codex_item_catalog.category_labels": {
+		"all": "全部",
+		"materials": "资材",
+		"supplies": "补给",
+		"gifts": "礼盒",
+		"curios": "珍玩",
+		"gear": "[[term:PAGE_SHORT/forge]]"
+	},
+	"codex_item_catalog.season_names": [
+		"春",
+		"夏",
+		"秋",
+		"冬"
+	],
+	"codex_item_catalog.rarity_labels": {
+		"common": "凡品",
+		"uncommon": "雅物",
+		"rare": "名品",
+		"epic": "秘珍"
+	},
+	"codex.volumes": [
+		{
+			"id": "monsters",
+			"name": "魔物卷",
+			"category": "Monsters",
+			"icon": "monster"
+		},
+		{
+			"id": "humans",
+			"name": "人物卷",
+			"category": "Humans",
+			"icon": "member"
+		},
+		{
+			"id": "neighbors",
+			"name": "邻里卷",
+			"category": "Neighbors",
+			"icon": "home"
+		}
+	],
+	"codex_page_specs.stat_labels": {
+		"hp": "[[term:STATS/hp]]",
+		"damage": "[[term:STATS/atk]]",
+		"attack_interval": "间隔",
+		"range": "[[term:STATS/range]]"
+	},
+	"codex_page_specs.class_names": {
+		"tank": "[[term:JOBS/knight]]",
+		"warrior": "战士",
+		"archer": "射手",
+		"mage": "术士"
+	},
+	"codex_page_specs.return_labels": {
+		"expedition": "返回[[term:PAGE_FULL/expedition]]",
+		"roster": "返回[[term:PAGE_FULL/roster]]",
+		"almanac": "返回[[term:PAGE_SHORT/almanac]]",
+		"camp": "返回邻里",
+		"camp_neighbors": "返回邻里",
+		"regions": "返回地志",
+		"bag": "返回[[term:PAGE_FULL/bag]]",
+		"shop": "返回[[term:CAMP_HALLS_FULL/shop]]",
+		"forge": "返回锻坊"
+	},
+	"codex_card.cn_digits": [
+		"",
+		"壹",
+		"贰",
+		"叁",
+		"肆",
+		"伍",
+		"陆",
+		"柒",
+		"捌",
+		"玖"
+	],
+	"codex_region_art.region_lore": [
+		{
+			"note": "青竹古杉掩映林间木桥，溪声终日不绝，林深处常有孢雾浮起。",
+			"quote": "风过林梢，十里皆闻松竹私语。"
+		},
+		{
+			"note": "赭黄台地绵延如阶，秋芒摇曳于赤土古道，商旅常在碑石下歇脚。",
+			"quote": "夕照洒满[[term:RESOURCES/amber]]坡，石像影长过百步。"
+		},
+		{
+			"note": "暮紫天光下断壁残柱林立，虚空符文在古坛石缝间隐隐浮沉。",
+			"quote": "残碑无字，星坠之夜方见旧痕。"
+		},
+		{
+			"note": "浅碧芦泽水雾弥漫，半沉朱鸟居立于浅滩，夜来常现点点泽萤。",
+			"quote": "踏苇而行，水下九影随波游弋。"
+		},
+		{
+			"note": "幽暗岩穹下荧光毒菌丛生，洞泉映照碧蓝伞盖，空气湿冷微甜。",
+			"quote": "不持火把亦明，皆是巨菌幽光。"
+		},
+		{
+			"note": "深邃地隙中万千苍晶拔地而起，星光沿棱面折射，清鸣如磬。",
+			"quote": "一敲晶柱，余音绕谷三息不散。"
+		},
+		{
+			"note": "白桦寒松尽覆冰凌，石灯笼孤明于雪径，林间静得只闻落霜。",
+			"quote": "枯枝凝霜处，常有旧魂借灯而行。"
+		},
+		{
+			"note": "素雪连峰直入寒云，古石雪关横扼隘口，朔风卷旗猎猎作响。",
+			"quote": "过此石关，山后唯有无尽素白。"
+		},
+		{
+			"note": "玄黑柱状岩壁劈开大地，熔岩金河奔涌谷底，热浪挟火星扶摇。",
+			"quote": "脚下玄岩炙手，谷底日夜如昼。"
+		},
+		{
+			"note": "残破黑瓦[[term:REGIONS/9]]俯瞰灰原，余烬随晚风飘落，远望犹见昔日雄关。",
+			"quote": "垒石虽焚，战旗灰影犹指前路。"
+		}
+	],
+	"codex_items_spread.own_filter_labels": {
+		"all": "全部",
+		"owned": "已拥有",
+		"unowned": "未拥有"
+	}
+}

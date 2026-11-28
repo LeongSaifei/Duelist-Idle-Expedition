@@ -4,6 +4,7 @@ Run with --check in validation; rerun without it after editing the source table.
 Uses only the Python standard library.
 """
 import argparse
+import io
 import json
 from pathlib import Path
 import re
@@ -17,9 +18,9 @@ OUTPUT = ROOT / 'scripts/models/character_names.gd'
 NS = {'m': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
 
 
-def read_names():
+def read_names(root=ROOT, workbook=None):
     categories, groups, names = {}, {}, {}
-    with zipfile.ZipFile(SOURCE) as book:
+    with zipfile.ZipFile(io.BytesIO(workbook) if workbook is not None else root / SOURCE.relative_to(ROOT)) as book:
         strings = []
         if 'xl/sharedStrings.xml' in book.namelist():
             strings = [''.join(t.text or '' for t in item.findall('.//m:t', NS))
@@ -54,15 +55,15 @@ def read_names():
                     assert key not in mapping or mapping[key] == label, f'Conflicting category: {key}'
                     mapping[key] = label
     assert names, 'Character sheet not found'
-    catalog = json.loads((ROOT / 'assets/animations/characters/gallery_catalog.json').read_text())
+    catalog = json.loads((root / 'assets/animations/characters/gallery_catalog.json').read_text())
     published = {role['id'] for role in catalog['roles'] if not role.get('parent_id')}
     assert published == names.keys(), f'Workbook/catalog mismatch: {published ^ names.keys()}'
     return categories, groups, names
 
 
-def render():
+def render(root=ROOT, workbook=None):
     parts = ['extends RefCounted\n## Generated from docs/animation/sprite/sprite_list.xlsx.\n## Regenerate: python3 tools/sprite_cleanup/sync_character_names.py\n']
-    for label, values in zip(['CATEGORIES', 'GROUPS', 'NAMES'], read_names()):
+    for label, values in zip(['CATEGORIES', 'GROUPS', 'NAMES'], read_names(root, workbook)):
         parts.append('const ' + label + ' := ' + json.dumps(values, ensure_ascii=False, indent='\t') + '\n')
     parts.append('''
 static func title(id: String) -> String:

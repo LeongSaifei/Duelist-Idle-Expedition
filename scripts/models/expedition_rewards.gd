@@ -18,10 +18,10 @@ static func grant_stage(state: Dictionary, ledger: EconomyLedger, day: int, regi
 	var wood := int(payout.wood)
 	Rewards.credit(state, ledger, {"gold": gold, "wood": wood, "metals": int(payout.metals) if first else 0},
 		"stage", {"day": day, "extra_daily": {"battles": 1}, "record_empty": true,
-			"note": "%s %d-%d%s" % [String(Data.REGIONS[region].name), region + 1, stage, " 首通" if first else " 重复刷"]})
+			"note": "%s %d-%d%s" % [String(Data.REGIONS[region].name), region + 1, stage, GameText.battle_ui("expedition_rewards.grant_stage") if first else GameText.battle_ui("expedition_rewards.grant_stage_2")]})
 	state.wins += 1
 	RegionProgression.record_clear(state, region, stage)
-	return "战斗胜利！  +%d 金币  +%d 木材" % [gold, wood]
+	return GameText.battle_ui("expedition_rewards.grant_stage_3") % [gold, wood]
 
 
 ## Credits the battle result and returns the receipt, message and delivery data.
@@ -86,7 +86,7 @@ static func grant(state: Dictionary, ledger: EconomyLedger, day: int, region: in
 		"gold": final_gold, "wood": final_wood, "metals": metals, "materials": materials,
 		"items": {} if curio_id.is_empty() else {curio_id: 1},
 	}, "expedition", {"day": day, "record_empty": true, "record_materials": false,
-		"extra_daily": extra_daily, "note": "远征 %d-%d" % [region + 1, stage]})
+		"extra_daily": extra_daily, "note": GameText.battle_ui("expedition_rewards.grant.note") % [region + 1, stage]})
 	var received_metals: int = receipt.metals
 	var overflow: int = receipt.metals_overflow
 	var curio := {"id": curio_id, "name": "", "is_new": false}
@@ -124,17 +124,17 @@ static func grant(state: Dictionary, ledger: EconomyLedger, day: int, region: in
 
 
 static func _loot_message(credited: Dictionary, mutual: bool, scavenged_count: int) -> String:
-	var parts: Array[String] = ["+%d 金币" % credited.gold, "+%d 木材" % credited.wood]
+	var parts: Array[String] = [GameText.battle_ui("expedition_rewards.loot_message") % credited.gold, GameText.battle_ui("expedition_rewards.loot_message_2") % credited.wood]
 	if credited.metals > 0:
-		parts.append("+%d 秘银" % credited.metals)
+		parts.append(GameText.battle_ui("expedition_rewards.loot_message_3") % credited.metals)
 	if not credited.scavenged_mat.is_empty():
 		parts.append("+%d %s" % [scavenged_count, Data.material_name(credited.scavenged_mat)])
 	if credited.metals_overflow > 0:
-		parts.append("秘银已满（%d 枚未入账）" % credited.metals_overflow)
+		parts.append(GameText.battle_ui("expedition_rewards.loot_message_4") % credited.metals_overflow)
 	if credited.fortune_used:
-		parts.append("招财御守 +35%")
+		parts.append(GameText.battle_ui("expedition_rewards.loot_message_5"))
 	if not credited.bonus_mat.is_empty():
-		parts.append("寻珍军令 +%d %s" % [BagShop.EDICT_EXTRA_MATS, Data.material_name(credited.bonus_mat)])
+		parts.append(GameText.battle_ui("expedition_rewards.loot_message_6") % [BagShop.EDICT_EXTRA_MATS, Data.material_name(credited.bonus_mat)])
 	if not credited.curio_name.is_empty():
-		parts.append("拾得珍玩·%s" % credited.curio_name)
-	return ("惨胜！  " if mutual else "远征胜利！  ") + "  ".join(parts)
+		parts.append(GameText.battle_ui("expedition_rewards.loot_message_7") % credited.curio_name)
+	return (GameText.battle_ui("expedition_rewards.loot_message_8") if mutual else GameText.battle_ui("expedition_rewards.loot_message_9")) + "  ".join(parts)

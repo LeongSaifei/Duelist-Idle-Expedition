@@ -2,6 +2,8 @@ extends Control
 ## High-craft Japanese pixel-art blacksmith weapon showcase & embossed brass-rivet forge rail.
 ## Displays exact 2x nearest-neighbor 96x56 class weapons from weapons_atlas.png inside a
 ## dark cedar hearth niche, with 10 embossed forged brass rivets replacing flat progress bars.
+const Glossary = preload("res://scripts/contracts/glossary.gd")
+const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const Contract = preload("res://scripts/contracts/residence_contract.gd")
@@ -16,10 +18,10 @@ const ARCHETYPES := [
 ]
 
 var archetype := "bulwark"
-var weapon_title := "素锻铁剑与塔盾"
+var weapon_title := GameText.forge_ui("weapon_forge_art.weapon_title")
 var gear_level := 0
 var gear_cap := 10
-var material_name := "铁锭"
+var material_name := GameText.forge_ui("weapon_forge_art.material_name")
 var motion_enabled := true
 var _clock := 0.0
 var _forge_flash := 0.0
@@ -63,7 +65,9 @@ func present(visual_id: String, job_name: String, level: int, cap: int, mat_name
 	gear_cap = maxi(1, cap)
 	material_name = mat_name
 	weapon_title = _title_for(archetype, job_name, gear_level)
-	tooltip_text = "%s · %s/%d\n消耗%s淬炼提升，高阶兵装外观同步进阶" % [weapon_title, CopyFormat.level(gear_level), gear_cap, material_name]
+	var material_key: Variant = Glossary.RESOURCES.find_key(material_name)
+	var material_tip := material_name if material_key == null else CopyFormat.resource_icon(String(material_key))
+	ResourceTooltip.assign(self, GameText.tooltips("weapon_forge_art.present.tooltip_text", true) % [weapon_title, CopyFormat.level(gear_level), gear_cap, material_tip])
 	if prev_vid != visual_id:
 		_forge_flash = 0.0
 	elif gear_level == prev_lvl + 1 and motion_enabled:
@@ -94,25 +98,25 @@ static func _classify(visual_id: String, job_name: String) -> String:
 
 
 static func _title_for(kind: String, job_name: String, lvl: int) -> String:
-	var prefix := "素锻" if lvl <= 0 else ("精钢" if lvl < 4 else ("秘淬" if lvl < 8 else "名匠"))
+	var prefix := GameText.forge_ui("weapon_forge_art.title_for.prefix") if lvl <= 0 else (GameText.forge_ui("weapon_forge_art.title_for") if lvl < 4 else (GameText.forge_ui("weapon_forge_art.title_for_2") if lvl < 8 else GameText.forge_ui("weapon_forge_art.title_for_3")))
 	match kind:
 		"bulwark":
-			return "%s铁剑与塔盾" % prefix
+			return GameText.forge_ui("weapon_forge_art.title_for_4") % prefix
 		"paladin":
-			return "%s宣誓战戟" % prefix
+			return GameText.forge_ui("weapon_forge_art.title_for_5") % prefix
 		"commander":
-			return "%s仪礼太刀与军扇" % prefix
+			return GameText.forge_ui("weapon_forge_art.title_for_6") % prefix
 		"archer":
-			return "%s和弓与箭箙" % prefix
+			return GameText.forge_ui("weapon_forge_art.title_for_7") % prefix
 		"assassin":
-			return "%s双振胁差" % prefix
+			return GameText.forge_ui("weapon_forge_art.title_for_8") % prefix
 		"musketeer":
-			return "%s铁管重铳" % prefix
+			return GameText.forge_ui("weapon_forge_art.title_for_9") % prefix
 		"sorcerer":
-			return "%s星晶法杖" % prefix
+			return GameText.forge_ui("weapon_forge_art.title_for_10") % prefix
 		"samurai":
-			return "%s赤备野太刀" % prefix
-	return "%s%s兵装" % [prefix, job_name]
+			return GameText.forge_ui("weapon_forge_art.title_for_11") % prefix
+	return GameText.forge_ui("weapon_forge_art.title_for_12") % [prefix, job_name]
 
 
 func _draw_tiled_wood(rect: Rect2, alpha: float) -> void:
@@ -228,3 +232,7 @@ func _draw() -> void:
 			# Dim hollow un-forged socket
 			draw_rect(Rect2(cx_p - 3.0, rcy - 3.0, 6.0, 6.0), Color("d5c6a8"))
 			draw_rect(Rect2(cx_p - 3.0, rcy + 2.0, 6.0, 1.0), Color(1.0, 0.98, 0.92, 0.50))
+
+
+func _make_custom_tooltip(for_text: String) -> Control:
+	return ResourceTooltip.for_owner(self, for_text)

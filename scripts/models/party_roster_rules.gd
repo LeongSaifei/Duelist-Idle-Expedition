@@ -200,7 +200,7 @@ static func can_join(model: RefCounted, team: int, id: String, slot := -1) -> Di
 		return {"ok": false, "reason": lock_reason(team)}
 	var member: Dictionary = model.member_by_id(id)
 	if member.is_empty():
-		return {"ok": false, "reason": "请先招募这位成员"}
+		return {"ok": false, "reason": GameText.interface("party_roster_rules.can_join.reason")}
 	return _check_join_capacity(model, team, id, slot, member)
 
 
@@ -212,17 +212,17 @@ static func _check_join_capacity(model: RefCounted, team: int, id: String, slot:
 		if other == team:
 			continue
 		if party_of(model.state, other).has(id):
-			return {"ok": false, "reason": "该成员已在%s" % team_label(other)}
+			return {"ok": false, "reason": GameText.interface("party_roster_rules.check_join_capacity.reason") % team_label(other)}
 	var replacing := slot >= 0 and slot < mine.size()
 	var cap: int = model.party_cap()
 	if not replacing and mine.size() >= cap:
-		return {"ok": false, "reason": "%s已满 %d 人" % [team_label(team), cap]}
+		return {"ok": false, "reason": GameText.interface("party_roster_rules.check_join_capacity.reason_2") % [team_label(team), cap]}
 	var cost := party_cost_of(model, team) + Data.member_cost(member)
 	if replacing:
 		cost -= Data.member_cost(model.member_by_id(String(mine[slot])))
 	var budget: int = model.party_budget()
 	if cost > budget:
-		return {"ok": false, "reason": "队伍费用 %d 超过上限 %d" % [cost, budget]}
+		return {"ok": false, "reason": GameText.interface("party_roster_rules.check_join_capacity.reason_3") % [cost, budget]}
 	return {"ok": true, "reason": ""}
 
 
@@ -234,7 +234,7 @@ static func toggle_party(model: RefCounted, id: String, team: int, apply: bool) 
 	var mine := party_of(model.state, team)
 	var removing := mine.has(id)
 	if removing and team == 0 and mine.size() == 1:
-		return "至少保留 1 名出战成员"
+		return GameText.interface("party_roster_rules.toggle_party")
 	if apply:
 		if removing:
 			mine.erase(id)
@@ -248,9 +248,9 @@ static func toggle_party(model: RefCounted, id: String, team: int, apply: bool) 
 static func can_assign_member(model: RefCounted, id: String, target_team: int, target_slot := -1) -> Dictionary:
 	var member: Dictionary = model.member_by_id(id)
 	if member.is_empty():
-		return {"ok": false, "reason": "请先招募这位成员", "mode": ""}
+		return {"ok": false, "reason": GameText.interface("party_roster_rules.can_join.reason"), "mode": ""}
 	if target_team < -1 or target_team >= Data.EXPEDITION_TEAMS:
-		return {"ok": false, "reason": "未知编队目标", "mode": ""}
+		return {"ok": false, "reason": GameText.interface("party_roster_rules.can_assign_member.reason"), "mode": ""}
 	var state: Dictionary = model.state
 	var src_team := team_of_member(state, id)
 	if target_team == -1:
@@ -259,12 +259,12 @@ static func can_assign_member(model: RefCounted, id: String, target_team: int, t
 		if model.expedition_party_locked(src_team):
 			return {"ok": false, "reason": lock_reason(src_team), "mode": ""}
 		if src_team == 0 and party_of(state, 0).size() <= 1:
-			return {"ok": false, "reason": "%s至少保留 1 名出战成员" % team_label(0), "mode": ""}
+			return {"ok": false, "reason": GameText.interface("party_roster_rules.can_assign_member.reason_2") % team_label(0), "mode": ""}
 		return {"ok": true, "reason": "", "mode": "remove"}
 	var cap: int = model.party_cap()
 	var budget: int = model.party_budget()
 	if target_slot >= cap:
-		return {"ok": false, "reason": "该出征位尚未开放", "mode": ""}
+		return {"ok": false, "reason": GameText.interface("party_roster_rules.can_assign_member.reason_3"), "mode": ""}
 	if target_team == src_team:
 		if model.expedition_party_locked(target_team):
 			return {"ok": false, "reason": lock_reason(target_team), "mode": ""}
@@ -276,12 +276,12 @@ static func can_assign_member(model: RefCounted, id: String, target_team: int, t
 	if src_team < 0:
 		var replacing := target_slot >= 0 and target_slot < dst.size()
 		if not replacing and dst.size() >= cap:
-			return {"ok": false, "reason": "%s已满 %d 人" % [team_label(target_team), cap], "mode": ""}
+			return {"ok": false, "reason": GameText.interface("party_roster_rules.check_join_capacity.reason_2") % [team_label(target_team), cap], "mode": ""}
 		var next_cost := party_cost_of(model, target_team) + id_cost
 		if replacing:
 			next_cost -= Data.member_cost(model.member_by_id(String(dst[target_slot])))
 		if next_cost > budget:
-			return {"ok": false, "reason": "%s费用 %d 超过上限 %d" % [team_label(target_team), next_cost, budget], "mode": ""}
+			return {"ok": false, "reason": GameText.interface("party_roster_rules.can_assign_member.reason_4") % [team_label(target_team), next_cost, budget], "mode": ""}
 		return {"ok": true, "reason": "", "mode": "replace" if replacing else "add"}
 	if model.expedition_party_locked(src_team):
 		return {"ok": false, "reason": lock_reason(src_team), "mode": ""}
@@ -293,17 +293,17 @@ static func can_assign_member(model: RefCounted, id: String, target_team: int, t
 		var new_src_cost := party_cost_of(model, src_team) - id_cost + other_cost
 		var new_dst_cost := party_cost_of(model, target_team) - other_cost + id_cost
 		if new_src_cost > budget:
-			return {"ok": false, "reason": "互换后%s费用 %d 超过上限 %d" % [team_label(src_team), new_src_cost, budget], "mode": ""}
+			return {"ok": false, "reason": GameText.interface("party_roster_rules.can_assign_member.reason_5") % [team_label(src_team), new_src_cost, budget], "mode": ""}
 		if new_dst_cost > budget:
-			return {"ok": false, "reason": "互换后%s费用 %d 超过上限 %d" % [team_label(target_team), new_dst_cost, budget], "mode": ""}
+			return {"ok": false, "reason": GameText.interface("party_roster_rules.can_assign_member.reason_5") % [team_label(target_team), new_dst_cost, budget], "mode": ""}
 		return {"ok": true, "reason": "", "mode": "swap"}
 	if src_team == 0 and src.size() <= 1:
-		return {"ok": false, "reason": "%s至少保留 1 名出战成员" % team_label(0), "mode": ""}
+		return {"ok": false, "reason": GameText.interface("party_roster_rules.can_assign_member.reason_2") % team_label(0), "mode": ""}
 	if dst.size() >= cap:
-		return {"ok": false, "reason": "%s已满 %d 人" % [team_label(target_team), cap], "mode": ""}
+		return {"ok": false, "reason": GameText.interface("party_roster_rules.check_join_capacity.reason_2") % [team_label(target_team), cap], "mode": ""}
 	var dst_cost := party_cost_of(model, target_team) + id_cost
 	if dst_cost > budget:
-		return {"ok": false, "reason": "%s费用 %d 超过上限 %d" % [team_label(target_team), dst_cost, budget], "mode": ""}
+		return {"ok": false, "reason": GameText.interface("party_roster_rules.can_assign_member.reason_4") % [team_label(target_team), dst_cost, budget], "mode": ""}
 	return {"ok": true, "reason": "", "mode": "transfer"}
 
 
@@ -313,7 +313,7 @@ static func can_swap_teams(model: RefCounted) -> Dictionary:
 	if model.expedition_party_locked(1):
 		return {"ok": false, "reason": lock_reason(1)}
 	if party_of(model.state, 1).is_empty():
-		return {"ok": false, "reason": "%s暂无成员，无法与%s整队互换" % [team_label(1), team_label(0)]}
+		return {"ok": false, "reason": GameText.interface("party_roster_rules.can_swap_teams.reason") % [team_label(1), team_label(0)]}
 	return {"ok": true, "reason": ""}
 
 
@@ -337,9 +337,9 @@ static func set_party_slot(model: RefCounted, id: String, team: int, slot: int, 
 		return lock_reason(team)
 	var member: Dictionary = model.member_by_id(id)
 	if member.is_empty():
-		return "请先招募这位成员"
+		return GameText.interface("party_roster_rules.can_join.reason")
 	if slot < 0 or slot >= model.party_cap():
-		return "该出征位尚未开放"
+		return GameText.interface("party_roster_rules.can_assign_member.reason_3")
 	var check := _check_join_capacity(model, team, id, slot, member)
 	if not check.ok:
 		return String(check.reason)
@@ -395,14 +395,14 @@ static func resolve_assignment(model: RefCounted, id: String, target_team: int, 
 			var dst_arr: Array = party_of(state, target_team).duplicate()
 			var src_idx := src_arr.find(id)
 			if src_idx < 0:
-				return "状态已变化，请重试"
+				return GameText.interface("party_roster_rules.resolve_assignment")
 			var other_id := String(dst_arr[target_slot])
 			src_arr[src_idx] = other_id
 			dst_arr[target_slot] = id
 			state[party_key(src_team)] = src_arr
 			state[party_key(target_team)] = dst_arr
 		_:
-			return "状态已变化，请重试"
+			return GameText.interface("party_roster_rules.resolve_assignment")
 	model._notify_party_changed(0 if touched_primary else maxi(0, target_team))
 	return ""
 

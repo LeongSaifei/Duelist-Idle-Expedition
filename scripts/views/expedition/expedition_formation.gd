@@ -279,7 +279,7 @@ func _ready() -> void:
 	header_row.add_theme_constant_override("separation", 8)
 	body.add_child(header_row)
 
-	header_hint.text = "备战名录"
+	header_hint.text = GameText.battle_ui("expedition_formation.ready.header_hint_text")
 	UI.Typography.apply(header_hint, &"heading")
 	header_hint.add_theme_font_size_override("font_size", 12)
 	header_hint.add_theme_color_override("font_color", Color("4d3b29"))
@@ -315,7 +315,7 @@ func _draw_chest_ornaments() -> void:
 func set_budget(cost: int, budget: int) -> void:
 	cost_label.visible = budget > 0
 	if budget > 0:
-		cost_label.text = "费用 %d/%d" % [cost, budget]
+		cost_label.text = GameText.battle_ui("expedition_formation.set_budget.cost_label_text") % [cost, budget]
 		cost_label.add_theme_color_override("font_color", Color("b83c2a") if cost > budget else Color("73593a"))
 
 func present(owned: Array, deployed: Array) -> void:
@@ -350,13 +350,13 @@ func present(owned: Array, deployed: Array) -> void:
 		# 玩家只能一个个试过去 —— 给空队编队时根本看不出谁真的能用。
 		var busy := String(entry.get("busy", ""))
 		card.disabled = not busy.is_empty()
-		card.status.text = busy if not busy.is_empty() else "%d级" % entry.level
+		card.status.text = busy if not busy.is_empty() else GameText.battle_ui("expedition_formation.present.card_status_text") % entry.level
 		var slot := deployed.find(entry.id)
 		card.set_seat_index(slot)
-		var where := CopyCatalog.EXPEDITION["slot_drag_tip_fmt"] % (slot + 1) if slot >= 0 else "待命 · 拖入下方席位即可上阵"
+		var where: String = CopyCatalog.EXPEDITION["slot_drag_tip_fmt"] % (slot + 1) if slot >= 0 else GameText.battle_ui("expedition_formation.present")
 		if not busy.is_empty():
-			where = "已在%s · 先从该队移出" % busy
-		card.tooltip_text = "%s · %d级%s\n%s" % [entry.name, entry.level, entry.job, where]
+			where = GameText.battle_ui("expedition_formation.present.where") % busy
+		card.tooltip_text = GameText.tooltips("expedition_formation.present.card") % [entry.name, entry.level, entry.job, where]
 		card.accessibility_name = card.tooltip_text.replace("\n", "，")
 		card._arrange()
 	grid.columns = maxi(1, owned.size())

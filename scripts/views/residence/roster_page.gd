@@ -2,8 +2,9 @@ extends "res://scripts/views/shared/character_browser.gd"
 ## Interactive roster specialization. Shared components own presentation;
 ## GameView/GameController own recruitment, growth, equipment and party commands.
 
+const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
-const ARMOR_TIP := "护甲折算为有效生命，非直接减伤"
+static var ARMOR_TIP := GameText.residence_ui("roster_page.armor_tip")
 
 var compact_search_row: HBoxContainer
 var upper_display: VBoxContainer
@@ -100,11 +101,11 @@ func _ready() -> void:
 	filter.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	search.custom_minimum_size.x = 160
-	search.placeholder_text = "搜索名称 / 类别"
+	search.placeholder_text = GameText.residence_ui("roster_page.ready.search_placeholder_text")
 	index_view.get_node("Content/Filters").hide()
 	var reset: Button = $EmptySelection/Message/Reset
-	reset.text = "清除搜索"
-	$EmptySelection/Message/Title.text = "无匹配成员"
+	reset.text = GameText.residence_ui("roster_page.ready.reset_text")
+	$EmptySelection/Message/Title.text = GameText.residence_ui("roster_page.ready.title_text")
 	$EmptySelection/Message/Hint.text = ""
 	$EmptySelection/Message/Hint.visible = false
 	compact_stack = VBoxContainer.new()
@@ -305,7 +306,7 @@ func _build_residence_drawer() -> void:
 	drawer_close_btn.focus_mode = Control.FOCUS_NONE
 	drawer_close_btn.set_meta("ui_custom_audio", true)
 	drawer_close_btn.text = "×"
-	drawer_close_btn.tooltip_text = "收起卷宗（Esc）"
+	drawer_close_btn.tooltip_text = GameText.tooltips("roster_page.build_residence_drawer.drawer_close_btn")
 	drawer_close_btn.add_theme_font_size_override("font_size", 15)
 	drawer_close_btn.add_theme_stylebox_override("normal", UI.padded_ornament("473222d0", "7a583d", 4.0, 2.0, "plaque", false))
 	drawer_close_btn.add_theme_stylebox_override("hover", UI.padded_ornament("62452ff5", "a67c52", 4.0, 2.0, "plaque", false))
@@ -520,7 +521,7 @@ func _style_journal() -> void:
 		stat_rows.append(row)
 		row.tooltip_text = ARMOR_TIP if name=="DefRow" else row.get_node("Caption").text
 		panel.tooltip_text = row.tooltip_text
-		row.get_node("Caption").text = "间隔" if name == "IntervalRow" else row.get_node("Caption").text
+		row.get_node("Caption").text = GameText.residence_ui("roster_page.style_journal.text") if name == "IntervalRow" else row.get_node("Caption").text
 		row.custom_minimum_size.y = 28
 		row.add_theme_constant_override("separation", 5)
 		row.get_node("Caption").theme_type_variation = "CaptionLabel"
@@ -590,7 +591,7 @@ func _build_growth_tabs() -> void:
 
 	journal_tabs=TabBar.new();journal_tabs.name="DossierTabs"
 	journal_tabs.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	for tab_spec in [["档案", "member"], ["兵装", "forge"]]:
+	for tab_spec in [[GameText.residence_ui("roster_page.build_growth_tabs"), "member"], [GameText.residence_ui("roster_page.build_growth_tabs_2"), "forge"]]:
 		var ti := journal_tabs.tab_count
 		journal_tabs.add_tab(tab_spec[0])
 		journal_tabs.set_tab_icon(ti, UI.icon(tab_spec[1], &"light" if ti == 0 else &"dark_color"))
@@ -702,7 +703,7 @@ func _build_growth_tabs() -> void:
 	eq_grid.add_theme_constant_override("h_separation", 8)
 	eq_grid.add_theme_constant_override("v_separation", 7)
 	e_col.add_child(eq_grid)
-	for spec in [["hp", "生命", "health"], ["atk", "攻击", "weapon"], ["def", "防御", "defense"], ["interval", "间隔", "speed"]]:
+	for spec in [["hp", GameText.residence_ui("roster_page.build_growth_tabs_3"), "health"], ["atk", GameText.residence_ui("roster_page.build_growth_tabs_4"), "weapon"], ["def", GameText.residence_ui("roster_page.build_growth_tabs_5"), "defense"], ["interval", GameText.residence_ui("roster_page.style_journal.text"), "speed"]]:
 		var tile := PanelContainer.new()
 		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tile.add_theme_stylebox_override("panel", _bamboo_slot_style())
@@ -775,7 +776,7 @@ func _build_growth_tabs() -> void:
 
 	camp_expand_link = Button.new()
 	camp_expand_link.name = "CampExpandLink"
-	camp_expand_link.text = "前往扩建 →"
+	camp_expand_link.text = GameText.residence_ui("roster_page.build_growth_tabs.camp_expand_link_text")
 	camp_expand_link.theme_type_variation = "CaptionQuietButton"
 	camp_expand_link.alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	camp_expand_link.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -1072,14 +1073,14 @@ func present_growth(data: Dictionary, gold: int, camp_at_max := false) -> void:
 	var amounts: Dictionary={"gold":gold}
 	if owned:amounts[str(data.get("material","wood"))]=int(data.get("material_have",0))
 	balance.set_amounts(amounts)
-	var mat_name := str(ResourceText.NAMES.get(str(data.get("material","wood")),"木材"))
+	var mat_name := str(ResourceText.NAMES.get(str(data.get("material","wood")),GameText.residence_ui("roster_page.present_growth.mat_name")))
 	var mat_have := ResourceText.compact_amount(int(data.get("material_have",0)))
 	if data.is_empty():
-		growth_readout.text="暂未开放修习";equipment_readout.text="入团后管理兵装"
+		growth_readout.text=GameText.residence_ui("roster_page.present_growth.growth_readout_text");equipment_readout.text=GameText.residence_ui("roster_page.present_growth.equipment_readout_text")
 	else:
 		var level:=int(data.get("member",{}).get("level",1))
-		growth_readout.text="Lv.%d → %d"%[level,level+1] if owned and not data.get("level_at_limit",false) else "Lv.%d · 上限"%level if owned else "入团后开放修习"
-		equipment_readout.text="兵装 · %s" % CopyFormat.level(int(data.get("member", {}).get("gear", 0)))
+		growth_readout.text="Lv.%d → %d"%[level,level+1] if owned and not data.get("level_at_limit",false) else GameText.residence_ui("roster_page.present_growth.growth_readout_text_2")%level if owned else GameText.residence_ui("roster_page.present_growth.growth_readout_text_3")
+		equipment_readout.text=GameText.residence_ui("roster_page.present_growth.equipment_readout_text_2") % CopyFormat.level(int(data.get("member", {}).get("gear", 0)))
 	if equipment_readout != null and equipment_readout.get_parent() is Control:
 		(equipment_readout.get_parent() as Control).visible = not owned
 	if level_pill != null:
@@ -1091,14 +1092,14 @@ func present_growth(data: Dictionary, gold: int, camp_at_max := false) -> void:
 			var cap := int(data.get("level_cap", 1))
 			var at_cap := bool(data.get("level_at_limit", false))
 			journal_cap_label.text = "/%d" % cap
-			journal_cap_label.tooltip_text = "当前修习上限 %s（已达 %s） · 持有金币 %s" % [CopyFormat.level(cap), CopyFormat.level(level), ResourceText.compact_amount(gold)]
+			ResourceTooltip.assign(journal_cap_label, GameText.tooltips("roster_page.present_growth.journal_cap_label", true) % [CopyFormat.level(cap), CopyFormat.level(level), ResourceText.compact_amount(gold)])
 			level_badge.add_theme_color_override("font_color", Color("f7c46a") if at_cap else Color("fae3a2"))
 	if equipment_scroll.get_child(0).has_node("Context"):
 		var e_ctx: Label = equipment_scroll.get_child(0).get_node("Context")
 		e_ctx.text = ""
 		e_ctx.visible = false
 		e_ctx.custom_minimum_size.y = 0.0
-		e_ctx.tooltip_text = "使用%s（持有 %s） · 强化绑定该成员" % [mat_name, mat_have]
+		e_ctx.tooltip_text = GameText.tooltips("roster_page.present_growth.e_ctx") % [mat_name, mat_have]
 	if is_instance_valid(weapon_forge) and owned:
 		var m_gear := int(data.get("member", {}).get("gear", 0))
 		var m_cap := int(data.get("gear_cap", Data.MAX_GEAR))
@@ -1107,12 +1108,12 @@ func present_growth(data: Dictionary, gold: int, camp_at_max := false) -> void:
 		inscription_bar.visible = owned
 		if owned:
 			var ins: Dictionary = data.get("inscription", {})
-			var inscription_name := String(ins.get("label", "未装备"))
-			inscription_label.text = "刀铭：%s" % inscription_name
+			var inscription_name := String(ins.get("label", GameText.residence_ui("roster_page.present_growth.inscription_name")))
+			inscription_label.text = GameText.residence_ui("roster_page.present_growth.inscription_label_text") % inscription_name
 			inscription_bonus.text = String(ins.get("effect_text", ""))
 			inscription_bonus.visible = not inscription_bonus.text.is_empty()
 			inscription_bar.accessibility_name = inscription_label.text
-			inscription_bar.tooltip_text = "前往兵装锻坊打造并装备刀铭" if ins.is_empty() else "%s\n%s" % [inscription_name, inscription_bonus.text]
+			inscription_bar.tooltip_text = GameText.tooltips("roster_page.present_growth.inscription_bar") if ins.is_empty() else GameText.tooltips("roster_page.inscription_bar.format") % [inscription_name, inscription_bonus.text]
 	_present_inline_stat_deltas(data)
 	_present_stat_grid(growth_stats,data,"level_growth");_present_stat_grid(equipment_stats,data,"gear_growth")
 	_present_equip_tiles(data)
@@ -1141,7 +1142,7 @@ func _present_inline_stat_deltas(data: Dictionary) -> void:
 		if is_zero_approx(gain):
 			lbl.visible = false
 		elif key == "interval":
-			lbl.text = "快%.2f" % absf(gain) if gain < 0.0 else "+%.2f" % gain
+			lbl.text = GameText.residence_ui("roster_page.present_inline_stat_deltas.lbl_text") % absf(gain) if gain < 0.0 else "+%.2f" % gain
 			lbl.visible = true
 		else:
 			lbl.text = "%+d" % int(gain)
@@ -1171,12 +1172,12 @@ func _present_equip_tiles(data: Dictionary) -> void:
 			if is_zero_approx(gain):
 				d_lbl.visible = false
 			elif key == "interval":
-				d_lbl.text = "快%.2f" % absf(gain) if gain < 0.0 else "+%.2f" % gain
+				d_lbl.text = GameText.residence_ui("roster_page.present_inline_stat_deltas.lbl_text") % absf(gain) if gain < 0.0 else "+%.2f" % gain
 				d_lbl.visible = true
 			else:
 				d_lbl.text = "%+d" % int(gain)
 				d_lbl.visible = true
-		val_lbl.text = (("%.2f秒" if d_lbl.visible else "%.2f 秒") % cur if key == "interval" else str(int(cur))) if not data.is_empty() else "—"
+		val_lbl.text = ((GameText.residence_ui("roster_page.present_equip_tiles.val_lbl_text") if d_lbl.visible else GameText.residence_ui("roster_page.present_equip_tiles.val_lbl_text_2")) % cur if key == "interval" else str(int(cur))) if not data.is_empty() else "—"
 
 func _present_stat_grid(grid: GridContainer,data: Dictionary,delta_key: String) -> void:
 	var stats: Dictionary=data.get("stats",{})
@@ -1188,30 +1189,30 @@ func _present_stat_grid(grid: GridContainer,data: Dictionary,delta_key: String) 
 		var field: String="level" if delta_key=="level_growth" else "gear"
 		next_member[field]=int(next_member.get(field,0))+1
 		next_stats=Data.stats(next_member, forge_mods)
-	var values: Array = ["属性", "当前", "强化后" if delta_key=="gear_growth" else "升级后"]
+	var values: Array = [GameText.residence_ui("roster_page.present_stat_grid.array"), GameText.residence_ui("roster_page.present_stat_grid.array_2"), GameText.residence_ui("roster_page.present_stat_grid.array_3") if delta_key=="gear_growth" else GameText.residence_ui("roster_page.present_stat_grid")]
 	var changes: Array[bool] = []
-	for stat in [["hp","生命"],["atk","攻击"],["def","防御"],["interval","间隔"]]:
+	for stat in [["hp",GameText.residence_ui("roster_page.build_growth_tabs_3")],["atk",GameText.residence_ui("roster_page.build_growth_tabs_4")],["def",GameText.residence_ui("roster_page.build_growth_tabs_5")],["interval",GameText.residence_ui("roster_page.style_journal.text")]]:
 		var key: String = stat[0]
 		var current := float(stats.get(key,0))
 		var after := float(next_stats.get(key,0))
 		var gain := snappedf(after-current,0.01)
 		var timed := key=="interval"
-		var before_text := "%.2f 秒"%current if timed else str(int(current))
+		var before_text := GameText.residence_ui("roster_page.present_equip_tiles.val_lbl_text_2")%current if timed else str(int(current))
 		var after_text := "%.2f"%after if timed else str(int(after))
 		var changed := not is_zero_approx(gain)
-		var delta_text := (("快%.2f"%absf(gain) if gain<0 else "慢%.2f"%gain) if timed else "%+d"%int(gain)) if changed else "不变"
+		var delta_text := ((GameText.residence_ui("roster_page.present_inline_stat_deltas.lbl_text")%absf(gain) if gain<0 else GameText.residence_ui("roster_page.present_stat_grid.delta_text")%gain) if timed else "%+d"%int(gain)) if changed else GameText.residence_ui("roster_page.present_stat_grid.delta_text_2")
 		values.append_array([stat[1],before_text if not data.is_empty() else "—",(after_text+"  "+delta_text) if not data.is_empty() and not capped else "—"])
 		changes.append(changed and not capped)
 	for i in values.size():grid.get_child(i).text=values[i]
 	for row in range(1,5):
 		var label: Label=grid.get_child(row*3+2)
 		label.add_theme_color_override("font_color",UI.GREEN if changes[row-1] else UI.MUTED)
-		label.tooltip_text="本次不改变该属性" if not changes[row-1] else "强化后攻击间隔更短，出手更快" if row==4 else "操作后的实际属性与本次增量"
+		label.tooltip_text=GameText.tooltips("roster_page.present_stat_grid.label") if not changes[row-1] else GameText.tooltips("roster_page.present_stat_grid.label_2") if row==4 else GameText.tooltips("roster_page.present_stat_grid")
 		label.mouse_filter=Control.MOUSE_FILTER_PASS
 	grid.get_child(9).mouse_filter=Control.MOUSE_FILTER_PASS
 	grid.get_child(12).mouse_filter=Control.MOUSE_FILTER_PASS
 	grid.get_child(9).tooltip_text=ARMOR_TIP
-	grid.get_child(12).tooltip_text="攻击间隔以秒计，越短出手越快。"
+	grid.get_child(12).tooltip_text=GameText.tooltips("roster_page.present_stat_grid_2")
 
 func _sync_growth_tab_icons(index: int) -> void:
 	if not is_instance_valid(journal_tabs) or journal_tabs.tab_count < 2:
@@ -1274,7 +1275,7 @@ func _refresh_action_costs() -> void:
 				var rx := RegEx.new()
 				rx.compile("(?:营火|本阵)\\s*Lv\\.(\\d+)")
 				var m := rx.search(raw_reason)
-				camp_cap_note.text = ("本阵 LV %s 上限" % m.get_string(1)) if m != null else "当前本阵上限"
+				camp_cap_note.text = (GameText.residence_ui("roster_page.refresh_action_costs.camp_cap_note_text") % m.get_string(1)) if m != null else GameText.residence_ui("roster_page.refresh_action_costs")
 	if not owned:return
 	var stock: Dictionary={"gold":gold_stock,str(growth_data.get("material","wood")):int(growth_data.get("material_have",0))}
 	for entry in [[training_footer,"upgrade","level_at_limit",training_cost],[equipment_footer,"forge","gear_at_limit",equipment_cost]]:
@@ -1290,7 +1291,7 @@ func _refresh_action_costs() -> void:
 		# Material shortages already sit beside their price; camp-cap bar deduplicates verbose expansion prose.
 		var suppressed_by_cap: bool = str(entry[1]) == "upgrade" and cap_redirect_active
 		reason.visible = not suppressed_by_cap and not reason.source_text.is_empty() and not reason.source_text.begins_with("还差")
-		group.get_node("Action").tooltip_text=preview.tooltip_text+("\n"+reason.source_text if not reason.source_text.is_empty() else "")
+		group.get_node("Action").tooltip_text = GameText.tooltips("detail.two_lines") % [preview.tooltip_text, reason.source_text] if not reason.source_text.is_empty() else preview.tooltip_text
 
 func _build_display() -> void:
 	var content := portrait_view.get_node("Content")
@@ -1356,7 +1357,7 @@ func _sync_identity() -> void:
 	if info_rail == null or sizing_info:return
 	sizing_info = true
 	portrait_view.subtitle.tooltip_text=portrait_view.subtitle.text
-	portrait_view.title.tooltip_text=portrait_view.title.text+" · "+portrait_view.subtitle.text
+	portrait_view.title.tooltip_text=GameText.tooltips("character.name") % [portrait_view.title.text, portrait_view.subtitle.text]
 	portrait_view.badge.add_theme_color_override("font_color", Color("b7d9a0") if portrait_view.badge.text == "已招募" else Color("ccb89a"))
 	for label in [portrait_view.title,portrait_view.subtitle]:
 		var font: Font=label.get_theme_font("font")
@@ -1445,11 +1446,11 @@ func _present_growth_feedback(before: Dictionary, after: Dictionary) -> void:
 	var forged := gear_diff == 1 and lv_diff == 0
 	if not upgraded and not forged:return
 	var parts: PackedStringArray=[]
-	parts.append("升至 %d 级"%int(new_member.level) if upgraded else "兵装强化至 %s" % CopyFormat.level(int(new_member.gear)))
-	for stat in [["hp","生命"],["atk","攻击"],["def","防御"],["interval","间隔"]]:
+	parts.append(GameText.residence_ui("roster_page.present_growth_feedback")%int(new_member.level) if upgraded else GameText.residence_ui("roster_page.present_growth_feedback_2") % CopyFormat.level(int(new_member.gear)))
+	for stat in [["hp",GameText.residence_ui("roster_page.build_growth_tabs_3")],["atk",GameText.residence_ui("roster_page.build_growth_tabs_4")],["def",GameText.residence_ui("roster_page.build_growth_tabs_5")],["interval",GameText.residence_ui("roster_page.style_journal.text")]]:
 		var delta:=snappedf(float(after.get("stats",{}).get(stat[0],0))-float(before.get("stats",{}).get(stat[0],0)),0.01)
 		if is_zero_approx(delta):continue
-		parts.append("%s %+.2f 秒"%[stat[1],delta] if stat[0]=="interval" else "%s %+d"%[stat[1],int(delta)])
+		parts.append(GameText.residence_ui("roster_page.present_growth_feedback_3")%[stat[1],delta] if stat[0]=="interval" else "%s %+d"%[stat[1],int(delta)])
 	feedback_label.text = parts[0]
 	feedback_label.tooltip_text=" · ".join(parts)
 	# Never display redundant text in ActionLedge; let calligraphy VFX + bamboo highlight tell the story cleanly.

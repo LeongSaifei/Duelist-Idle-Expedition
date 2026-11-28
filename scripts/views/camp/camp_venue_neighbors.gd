@@ -14,6 +14,7 @@ signal codex_jump_requested(npc_id: String)
 signal veranda_jump_requested(npc_id: String)
 
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
+const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
 const NpcPortrait = preload("res://scripts/views/camp/camp_npc_portrait.gd")
 const QuickMenu = preload("res://scripts/views/camp/camp_npc_quick_menu.gd")
@@ -217,7 +218,7 @@ func _sync_actor_states() -> void:
 			p.set_occasion(occ)
 		var hit: Control = a.hit_ctrl
 		if is_instance_valid(hit):
-			hit.tooltip_text = ("%s · 安眠" % String(a.name)) if asleep else ("%s · %s" % [String(a.name), String(a.activity)])
+			hit.tooltip_text = CopyCatalog.CAMP["neighbor_hover_fmt"] % [String(a.name), GameText.tooltips("camp_courtyard_neighbors.sync_actor_states.hit") if asleep else String(a.activity)]
 	_sync_social_pairs()
 
 
@@ -345,12 +346,11 @@ func apply_venue_feedback(result: Dictionary) -> void:
 		var lid := String(result.get("partner_id", ""))
 		var wline := String(result.get("custom_line", ""))
 		var lline := String(result.get("partner_line", ""))
-		var wdelta := int(result.get("bond_delta", 0))
 		var ldelta := int(result.get("partner_delta", 0))
 		var rew := String(result.get("reward_text", ""))
 		if has_npc(wid):
 			show_bubble(wid, wline, true)
-			var wpop := "+%d 情谊" % wdelta
+			var wpop := GameText.npc_interactions("camp_courtyard_neighbors.apply_venue_feedback.wpop")
 			if not rew.is_empty():
 				wpop += " · " + rew
 			_popups.append({"npc_id": wid, "text": wpop, "negative": false, "life": 0.0, "max_life": 2.0})
@@ -358,7 +358,7 @@ func apply_venue_feedback(result: Dictionary) -> void:
 		if has_npc(lid):
 			show_bubble(lid, lline, false)
 			if ldelta < 0:
-				_popups.append({"npc_id": lid, "text": "%d 情谊" % ldelta, "negative": true, "life": 0.0, "max_life": 1.85})
+				_popups.append({"npc_id": lid, "text": GameText.npc_interactions("camp_courtyard_neighbors.apply_venue_feedback.text"), "negative": true, "life": 0.0, "max_life": 1.85})
 		if is_instance_valid(_overlay):
 			_overlay.queue_redraw()
 		return
@@ -373,7 +373,7 @@ func apply_venue_feedback(result: Dictionary) -> void:
 	show_bubble(nid, line, delta > 0)
 	if delta != 0:
 		var foot := _foot_for(nid)
-		var pop := ("%d 情谊 · 惊扰清梦" % delta) if is_wake else ("+%d 情谊" % delta)
+		var pop := GameText.npc_interactions("camp_neighbors_stage.play_interaction_vfx.pop_txt") if is_wake else GameText.npc_interactions("camp_courtyard_neighbors.apply_venue_feedback.pop")
 		if not is_wake:
 			if not rew.is_empty():
 				pop += " · " + rew
@@ -462,8 +462,8 @@ func _rebuild_cast_if_needed() -> void:
 		var row: Dictionary = cast[i]
 		var nid := String(row.id)
 		var lane: Dictionary = lanes[i]
-		var act_text := String(row.get("activity", "营地闲步"))
-		var verb_text := String(row.get("action_label", "亲近闲叙"))
+		var act_text := String(row.get("activity", GameText.npc_interactions("camp_npcs.current_schedule_for.activity")))
+		var verb_text := String(row.get("action_label", GameText.npc_interactions("camp_npcs.venue_interaction_spec")))
 
 		var portrait := NpcPortrait.new()
 		portrait.name = "VenueNpc_" + nid
@@ -475,7 +475,7 @@ func _rebuild_cast_if_needed() -> void:
 		hit.name = "VenueHit_" + nid
 		hit.mouse_filter = Control.MOUSE_FILTER_STOP
 		hit.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		hit.tooltip_text = "%s（%s）· 左键：%s / 右键：赴茶亭" % [String(row.name), act_text, verb_text]
+		hit.tooltip_text = CopyCatalog.CAMP["neighbor_hover_fmt"] % [String(row.name), act_text]
 		hit.mouse_entered.connect(func():
 			hovered_npc_id = nid
 			if is_instance_valid(_overlay):
@@ -640,7 +640,7 @@ func _draw_overlay() -> void:
 		# Quiet hover ground pool + compact walnut nameplate (ZERO idle overhead diamonds or action pill boxes!)
 		if nid == hovered_npc_id and font != null:
 			ov.draw_circle(foot + Vector2(0.0, -3.0), 18.0, Color(0.68, 0.78, 0.96, 0.14) if asleep else Color(0.98, 0.84, 0.52, 0.16))
-			var main_txt := ("%s · 安眠" % String(a.name)) if asleep else String(a.name)
+			var main_txt := (GameText.npc_interactions("camp_courtyard_neighbors.draw_overlay.label_txt") % String(a.name)) if asleep else String(a.name)
 			var mw := font.get_string_size(main_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
 			var pw := mw + 16.0
 			var ph := 18.0
@@ -668,8 +668,8 @@ func _draw_overlay() -> void:
 			ov.draw_rect(Rect2(bx, by + 2.0, 20.0, 15.0), Color("a84032") if hov else Color("8c362a", 0.90))
 			ov.draw_rect(Rect2(bx + 3.0, by + 1.0, 14.0, 1.0), Color("e8cfa0", 0.65))
 			if font != null:
-				var gw := font.get_string_size("议", HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-				ov.draw_string(font, Vector2(floorf(bx + 10.0 - gw * 0.5), by + 13.0), "议", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("f7ecd4"))
+				var gw := font.get_string_size(GameText.npc_interactions("camp_courtyard_neighbors.draw_overlay.gw"), HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+				ov.draw_string(font, Vector2(floorf(bx + 10.0 - gw * 0.5), by + 13.0), GameText.npc_interactions("camp_courtyard_neighbors.draw_overlay.gw"), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("f7ecd4"))
 
 	# Pixel particles
 	for pt in _particles:

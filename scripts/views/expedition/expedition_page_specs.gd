@@ -2,9 +2,9 @@ extends RefCounted
 ## Shared presentation constants for this surface.
 
 
-const SLOT_ROLES := ["上前", "前线", "下前", "下线", "中后"]
-const SLOT_NUMERALS := ["壹", "贰", "叁", "肆", "伍"]
-const CHAPTER_NUMERALS := ["壹", "贰", "叁", "肆", "伍", "陆", "柒", "捌", "玖", "拾"]
+static var SLOT_ROLES: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/battle_ui.json").data["expedition_page_specs.slot_roles"])
+static var SLOT_NUMERALS: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/battle_ui.json").data["expedition_page_specs.slot_numerals"])
+static var CHAPTER_NUMERALS: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/battle_ui.json").data["expedition_page_specs.chapter_numerals"])
 const REGION_UI_THEMES := [
 	{ # 0 风林 · 晴昼暖米和纸
 		"dark": false, "bg": Color("f6efe0", 0.94), "popup_bg": Color("f7f0e2", 0.97),

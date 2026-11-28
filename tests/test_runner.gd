@@ -137,6 +137,21 @@ func _test_glossary_and_copy() -> void:
 	const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
 	const Names = preload("res://scripts/models/character_names.gd")
 
+	var rumor := GameText.npc_dialogue("rumor.wish", {"neighbor": "甲", "gift": "乙"})
+	check(rumor.contains("甲") and rumor.contains("乙") and not rumor.contains("{"),
+		"copy: rumor substitutes the neighbor and requested gift")
+	var settings_scene := preload("res://scenes/ui/pages/settings_page.tscn").instantiate()
+	var defaults: Dictionary = preload("res://data/copy/scenes/settings_page.json").data
+	var missing_fields: Array[String] = []
+	for path: String in defaults:
+		var node := settings_scene.get_node(NodePath(path))
+		for field: String in defaults[path]:
+			var expected: Variant = Glossary.resolve_copy_data(defaults[path][field])
+			if node.get(field) != expected or (expected is String and ("[[term:" in expected or "[[icon:" in expected)):
+				missing_fields.append("%s/%s" % [path, field])
+	check(missing_fields.is_empty(), "copy: scene defaults resolve before ready, including menu and accessibility labels: %s" % [missing_fields])
+	settings_scene.free()
+
 	var self_errors := Glossary.validate_self()
 	check(self_errors.is_empty(), "glossary: validate_self passes with zero collisions (%s)" % [", ".join(self_errors)])
 	check(Glossary.resource_name("dust") == "星尘" and Glossary.resource_name("ash") == "灵灰" and Glossary.resource_name("amber") == "琥珀",

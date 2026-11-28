@@ -28,10 +28,10 @@ const VERMILION := Color("b03f2c")
 const IVORY := Color("f7ecd4")
 
 ## 3 serene Veranda wings hosting all 36 named residents (12 spacious seats per wing) without crowding!
-const WINGS := [
-	{"id": 0, "label": "前廊茶席"},
-	{"id": 1, "label": "花庭别苑"},
-	{"id": 2, "label": "坊肆檐廊"},
+static var WINGS := [
+	{"id": 0, "label": GameText.npc_interactions("camp_neighbors_stage.wings.label")},
+	{"id": 1, "label": GameText.npc_interactions("camp_neighbors_stage.wings.label_2")},
+	{"id": 2, "label": GameText.npc_interactions("camp_neighbors_stage.wings.label_3")},
 ]
 
 const WING_SLOTS := [
@@ -59,13 +59,13 @@ var _shoji_trans_t := 0.0
 var _pending_wing := -1
 
 ## Interactive diegetic props (normalized rects in 560x350 art space).
-const PROPS := {
-	"wind_chime": {"rect": Rect2(0.140, 0.135, 0.055, 0.12), "tip": "檐角风铃"},
-	"tea_kettle": {"rect": Rect2(0.305, 0.615, 0.065, 0.085), "tip": "围炉茶壶 · 点击煮茶"},
-	"dango_tray": {"rect": Rect2(0.285, 0.660, 0.032, 0.042), "tip": "三色团子碟"},
-	"tsukubai": {"rect": Rect2(0.315, 0.505, 0.048, 0.065), "tip": "庭院石水钵"},
-	"stone_lantern": {"rect": Rect2(0.630, 0.445, 0.055, 0.12), "tip": "庭院石灯笼"},
-	"fish_bowl": {"rect": Rect2(0.155, 0.700, 0.048, 0.065), "tip": "檐下小鱼碗"},
+static var PROPS := {
+	"wind_chime": {"rect": Rect2(0.140, 0.135, 0.055, 0.12), "tip": GameText.npc_interactions("camp_neighbors_stage.props.wind_chime.tip")},
+	"tea_kettle": {"rect": Rect2(0.305, 0.615, 0.065, 0.085), "tip": GameText.npc_interactions("camp_neighbors_stage.props.tea_kettle.tip")},
+	"dango_tray": {"rect": Rect2(0.285, 0.660, 0.032, 0.042), "tip": GameText.npc_interactions("camp_neighbors_stage.props.dango_tray.tip")},
+	"tsukubai": {"rect": Rect2(0.315, 0.505, 0.048, 0.065), "tip": GameText.npc_interactions("camp_neighbors_stage.props.tsukubai.tip")},
+	"stone_lantern": {"rect": Rect2(0.630, 0.445, 0.055, 0.12), "tip": GameText.npc_interactions("camp_neighbors_stage.props.stone_lantern.tip")},
+	"fish_bowl": {"rect": Rect2(0.155, 0.700, 0.048, 0.065), "tip": GameText.npc_interactions("camp_neighbors_stage.props.fish_bowl.tip")},
 }
 
 var motion_enabled := true
@@ -361,7 +361,7 @@ func play_interaction_vfx(npc_id: String, anim_kind: String, bond_delta: int, is
 	var foot: Vector2 = _foot_points.get(npc_id, size * 0.5)
 	var origin := foot - Vector2(0.0, 56.0)
 	if bond_delta != 0:
-		var pop_txt := ("%d 情谊 · 惊扰清梦" % bond_delta) if is_negative else ("+%d 情谊" % bond_delta)
+		var pop_txt := GameText.npc_interactions("camp_neighbors_stage.play_interaction_vfx.pop_txt") if is_negative else GameText.npc_interactions("camp_neighbors_stage.play_interaction_vfx.pop_txt_2")
 		if not is_negative and not reward_text.is_empty():
 			pop_txt += " · " + reward_text
 		_popups.append({
@@ -460,7 +460,7 @@ func trigger_prop(prop_id: String) -> void:
 				})
 			if _portraits.has("herbalist_chizuru") and _portraits["herbalist_chizuru"].visible:
 				_portraits["herbalist_chizuru"].trigger_reaction(false)
-				show_bubble("herbalist_chizuru", "咚—！竹筒敲响的声音真清脆。", false)
+				show_bubble("herbalist_chizuru", GameText.npc_dialogue("camp_neighbors_stage.trigger_prop"), false)
 		"dango_tray":
 			var dp := _prop_screen_rect("dango_tray").get_center()
 			var dcols := [Color("f0b4c0"), Color("f7f2e4"), Color("82a86b")]
@@ -473,12 +473,12 @@ func trigger_prop(prop_id: String) -> void:
 				})
 			if _portraits.has("child_komame") and _portraits["child_komame"].visible:
 				_portraits["child_komame"].trigger_reaction(true)
-				show_bubble("child_komame", "哇！三色团子的甜香飘过来啦！", true)
+				show_bubble("child_komame", GameText.npc_dialogue("camp_neighbors_stage.trigger_prop_2"), true)
 		"fish_bowl":
 			_bowl_pulse = 1.0
 			if _portraits.has("pet_mikan") and _portraits["pet_mikan"].visible:
 				_portraits["pet_mikan"].trigger_reaction(true)
-				show_bubble("pet_mikan", "喵呜～闻到小鱼干香啦。", true)
+				show_bubble("pet_mikan", GameText.npc_dialogue("camp_neighbors_stage.trigger_prop_3"), true)
 	prop_interacted.emit(prop_id)
 	_queue_redraw_all()
 
@@ -494,8 +494,8 @@ func play_tea_party_celebration(guests: Array) -> void:
 			"size": 4.0, "life": 0.0, "max_life": 1.05, "heart": false,
 		})
 	var toasts := [
-		"好香的一壶新茶！", "围炉共饮，暖到心坎啦。", "喵呜～蹭着茶席打呼噜。",
-		"汪呜！围着炭炉转圈圈！", "干盏！今日真畅快！", "清茶回甘，岁月安好。",
+		GameText.npc_dialogue("camp_neighbors_stage.play_tea_party_celebration"), GameText.npc_dialogue("camp_neighbors_stage.play_tea_party_celebration_2"), GameText.npc_dialogue("camp_neighbors_stage.play_tea_party_celebration_3"),
+		GameText.npc_dialogue("camp_neighbors_stage.play_tea_party_celebration_4"), GameText.npc_dialogue("camp_neighbors_stage.play_tea_party_celebration_5"), GameText.npc_dialogue("camp_neighbors_stage.play_tea_party_celebration_6"),
 	]
 	for i in range(guests.size()):
 		var gid := String(guests[i])
@@ -505,9 +505,9 @@ func play_tea_party_celebration(guests: Array) -> void:
 		if i < 3:
 			var toast_txt := String(toasts[posmod(i + int(elapsed), toasts.size())])
 			if gid == "pet_mikan":
-				toast_txt = "喵呜～挨着炉火打呼。"
+				toast_txt = GameText.npc_dialogue("camp_neighbors_stage.play_tea_party_celebration.toast_txt")
 			elif gid == "pet_kohaku":
-				toast_txt = "汪呜！贴着茶席摇尾巴！"
+				toast_txt = GameText.npc_dialogue("camp_neighbors_stage.play_tea_party_celebration.toast_txt_2")
 			show_bubble(gid, toast_txt, true)
 	_queue_redraw_all()
 
@@ -833,7 +833,7 @@ func _draw_back_overlay() -> void:
 		var unlocked := bool(info.get("unlocked", CampNpcs.is_unlocked(id, camp_level)))
 		if not unlocked:
 			if font != null:
-				var tag := "待客 · Lv.%d" % int(info.get("unlock_camp", 6))
+				var tag := GameText.npc_interactions("camp_neighbors_stage.draw_back_overlay.tag") % int(info.get("unlock_camp", 6))
 				var tw := font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
 				var tr := Rect2(floorf(foot.x - tw * 0.5 - 7.0), floorf(foot.y - 11.0), tw + 14.0, 17.0)
 				ov.draw_rect(Rect2(tr.position + Vector2(0.0, 2.0), tr.size), Color(0.06, 0.04, 0.02, 0.34))
@@ -889,7 +889,7 @@ func _draw_front_overlay() -> void:
 				ov.draw_rect(Rect2(fx, fy + 1.0, 18.0, 16.0), Color("eae3d3d8"))
 				ov.draw_rect(Rect2(fx + 2.0, fy, 14.0, 2.0), Color("4a6480", 0.82))
 				if font != null:
-					ov.draw_string(font, Vector2(fx + 4.0, fy + 13.0), "托", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("3c526b"))
+					ov.draw_string(font, Vector2(fx + 4.0, fy + 13.0), GameText.npc_interactions("camp_neighbors_stage.draw_front_overlay"), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("3c526b"))
 
 		# Restrained dark-walnut name footplate ONLY on hover or selection
 		if (id == hovered_id or id == selected_id) and font != null:

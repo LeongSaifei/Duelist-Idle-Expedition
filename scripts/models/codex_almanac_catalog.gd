@@ -15,133 +15,133 @@ const CAT_TERMS := "terms"
 const CAT_OCCASIONS := "occasions"
 
 const CATEGORY_ORDER := [CAT_PHENOMENA, CAT_SPELLS, CAT_TERMS, CAT_OCCASIONS]
-const CATEGORY_LABELS := {
-	CAT_PHENOMENA: "天象",
-	CAT_SPELLS: "季候天气",
-	CAT_TERMS: "节气",
-	CAT_OCCASIONS: "节庆",
+static var CATEGORY_LABELS := {
+	CAT_PHENOMENA: GameText.almanac_ui("codex_almanac_catalog.category_labels"),
+	CAT_SPELLS: GameText.almanac_ui("codex_almanac_catalog.category_labels_2"),
+	CAT_TERMS: GameText.almanac_ui("codex_almanac_catalog.category_labels_3"),
+	CAT_OCCASIONS: GameText.almanac_ui("codex_almanac_catalog.category_labels_4"),
 }
-const CATEGORY_TITLES := {
-	CAT_PHENOMENA: "天象奇观",
-	CAT_SPELLS: "季候天气",
-	CAT_TERMS: "二十四节气",
-	CAT_OCCASIONS: "岁时节庆",
+static var CATEGORY_TITLES := {
+	CAT_PHENOMENA: GameText.almanac_ui("codex_almanac_catalog.category_titles"),
+	CAT_SPELLS: GameText.almanac_ui("codex_almanac_catalog.category_titles_2"),
+	CAT_TERMS: GameText.almanac_ui("codex_almanac_catalog.category_titles_3"),
+	CAT_OCCASIONS: GameText.almanac_ui("codex_almanac_catalog.category_titles_4"),
 }
-const SEASON_NAMES := ["春季", "夏季", "秋季", "冬季"]
-const SEASON_SHORT := ["春", "夏", "秋", "冬"]
+static var SEASON_NAMES: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/almanac_ui.json").data["codex_almanac_catalog.season_names"])
+static var SEASON_SHORT: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/almanac_ui.json").data["codex_almanac_catalog.season_short"])
 
 ## 12 天象奇观精准触发条件与天时加成（与 camp_calendar_model.gd 评估规则严格一致）
-const PHENOMENA_META := {
+static var PHENOMENA_META := {
 	"rainbow": {
-		"season_idx": 0, "season_text": "春夏秋", "window_text": "下午雨后",
-		"trigger": "阵雨刚停的下午（15:40–18:30），或太阳雨的白天出现。",
-		"blessing_title": "虹桥映霁", "blessing_short": "雨后放晴 · 晴光相伴",
+		"season_idx": 0, "season_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.rainbow.season_text"), "window_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.rainbow.window_text"),
+		"trigger": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.rainbow.trigger"),
+		"blessing_title": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.rainbow.blessing_title"), "blessing_short": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.rainbow.blessing_short"),
 		"mood": "rainbow",
 	},
 	"fireflies": {
-		"season_idx": 1, "season_text": "夏季", "window_text": "静风夏夜",
-		"trigger": "夏季晴朗、多云或薄雾，且微风安静的夜晚出现在庭院草间。",
-		"blessing_title": "夏夜流萤", "blessing_short": "夜色清幽 · 萤火绕庭",
+		"season_idx": 1, "season_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.fireflies.season_text"), "window_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.fireflies.window_text"),
+		"trigger": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.fireflies.trigger"),
+		"blessing_title": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.fireflies.blessing_title"), "blessing_short": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.fireflies.blessing_short"),
 		"mood": "fireflies",
 	},
 	"meteors": {
-		"season_idx": 3, "season_text": "四季", "window_text": "新月深夜",
-		"trigger": "每季初一新月或月末残月（月光较暗）的晴朗、寒霜深夜出现。",
-		"blessing_title": "星流碧落", "blessing_short": "朗夜高空 · 流星掠过",
+		"season_idx": 3, "season_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.meteors.season_text"), "window_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.meteors.window_text"),
+		"trigger": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.meteors.trigger"),
+		"blessing_title": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.meteors.blessing_title"), "blessing_short": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.meteors.blessing_short"),
 		"mood": "meteors",
 	},
 	"blood_moon": {
-		"season_idx": 2, "season_text": "每两季一次", "window_text": "十五满月夜",
-		"trigger": "每两季一次的十五满月夜，天气为晴朗、多云、薄雾或寒霜时出现。",
-		"blessing_title": "赤月映星", "blessing_short": "秘银 +25% · 金币 +10%",
+		"season_idx": 2, "season_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.blood_moon.season_text"), "window_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.blood_moon.window_text"),
+		"trigger": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.blood_moon.trigger"),
+		"blessing_title": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.blood_moon.blessing_title"), "blessing_short": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.blood_moon.blessing_short"),
 		"mood": "blood_moon",
 	},
 	"full_moon": {
-		"season_idx": 2, "season_text": "四季", "window_text": "每季十五夜",
-		"trigger": "每季十五满月之夜，天气为晴朗、多云、薄雾或寒霜时可见。",
-		"blessing_title": "月华映星", "blessing_short": "秘银 +15% · 金币 +8%",
+		"season_idx": 2, "season_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.full_moon.season_text"), "window_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.full_moon.window_text"),
+		"trigger": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.full_moon.trigger"),
+		"blessing_title": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.full_moon.blessing_title"), "blessing_short": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.full_moon.blessing_short"),
 		"mood": "full_moon",
 	},
 	"first_snow": {
-		"season_idx": 3, "season_text": "冬季", "window_text": "冬季降雪",
-		"trigger": "冬季出现小雪或大雪天气时收录，立冬至大寒最常见。",
-		"blessing_title": "瑞雪映炉", "blessing_short": "材料产出 +15%",
+		"season_idx": 3, "season_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.first_snow.season_text"), "window_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.first_snow.window_text"),
+		"trigger": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.first_snow.trigger"),
+		"blessing_title": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.first_snow.blessing_title"), "blessing_short": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.first_snow.blessing_short"),
 		"mood": "snow",
 	},
 	"thunderstorm": {
-		"season_idx": 1, "season_text": "春夏秋", "window_text": "雷阵雨 / 闪电",
-		"trigger": "营地出现雷阵雨或闪电天气时收录，惊蛰、小暑、大暑最常见。",
-		"blessing_title": "雷鸣淬铁", "blessing_short": "材料 +12% · 秘银 +8%",
+		"season_idx": 1, "season_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.thunderstorm.season_text"), "window_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.thunderstorm.window_text"),
+		"trigger": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.thunderstorm.trigger"),
+		"blessing_title": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.thunderstorm.blessing_title"), "blessing_short": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.thunderstorm.blessing_short"),
 		"mood": "thunder",
 	},
 	"morning_mist": {
-		"season_idx": 0, "season_text": "春秋冬季", "window_text": "清晨薄雾",
-		"trigger": "薄雾日全天，或春秋冬季晴朗、多云日的清晨 04:30–09:30 出现。",
-		"blessing_title": "山岚润林", "blessing_short": "清晨薄雾 · 临近中午散去",
+		"season_idx": 0, "season_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.morning_mist.season_text"), "window_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.morning_mist.window_text"),
+		"trigger": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.morning_mist.trigger"),
+		"blessing_title": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.morning_mist.blessing_title"), "blessing_short": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.morning_mist.blessing_short"),
 		"mood": "mist",
 	},
 	"dense_fog": {
-		"season_idx": 2, "season_text": "四季", "window_text": "浓雾天气",
-		"trigger": "营地出现浓雾天气时收录，白露、寒露、霜降最容易遇见。",
-		"blessing_title": "雾锁林幽", "blessing_short": "木材 +10% · 秘银 +8%",
+		"season_idx": 2, "season_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.dense_fog.season_text"), "window_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.dense_fog.window_text"),
+		"trigger": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.dense_fog.trigger"),
+		"blessing_title": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.dense_fog.blessing_title"), "blessing_short": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.dense_fog.blessing_short"),
 		"mood": "dense_fog",
 	},
 	"hoarfrost": {
-		"season_idx": 3, "season_text": "春秋冬季", "window_text": "寒霜 / 霜夜",
-		"trigger": "寒霜天气，或深秋与冬季晴阴日夜间气温降至 2°C 以下时出现。",
-		"blessing_title": "霜华凝露", "blessing_short": "材料 +12% · 秘银 +10%",
+		"season_idx": 3, "season_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.hoarfrost.season_text"), "window_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.hoarfrost.window_text"),
+		"trigger": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.hoarfrost.trigger"),
+		"blessing_title": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.hoarfrost.blessing_title"), "blessing_short": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.hoarfrost.blessing_short"),
 		"mood": "frost",
 	},
 	"sunshower": {
-		"season_idx": 0, "season_text": "春夏秋", "window_text": "白天太阳雨",
-		"trigger": "太阳雨的白天出现；在营地历书挂起晴天娃娃也容易遇见。",
-		"blessing_title": "晴雨相伴", "blessing_short": "金币 +12% · 木材 +10%",
+		"season_idx": 0, "season_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.sunshower.season_text"), "window_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.sunshower.window_text"),
+		"trigger": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.sunshower.trigger"),
+		"blessing_title": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.sunshower.blessing_title"), "blessing_short": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.sunshower.blessing_short"),
 		"mood": "sunshower",
 	},
 	"sleet": {
-		"season_idx": 3, "season_text": "秋冬春", "window_text": "雨夹雪日",
-		"trigger": "秋冬交替或初春降温，出现雨夹雪天气时收录。",
-		"blessing_title": "雨雪暖炉", "blessing_short": "材料 +14% · 木材 +8%",
+		"season_idx": 3, "season_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.sleet.season_text"), "window_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.sleet.window_text"),
+		"trigger": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.sleet.trigger"),
+		"blessing_title": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.sleet.blessing_title"), "blessing_short": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.sleet.blessing_short"),
 		"mood": "sleet",
 	},
 }
 
 ## 5 大多日季候锋面兜底目录（与主线 CampCalendarModel.SYNOPTIC_SPELLS 保持 100% 字节级一致）
-const FALLBACK_SPELLS := [
+static var FALLBACK_SPELLS := [
 	{
-		"id": "sakura_blizzard", "name": "樱吹雪", "short": "樱吹雪", "season": 0, "start_day": 17,
-		"weathers": [0, 0, 1], "phases": ["花信初风", "满蹊樱吹雪", "晴光余芳"],
+		"id": "sakura_blizzard", "name": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.sakura_blizzard.name"), "short": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.sakura_blizzard.short"), "season": 0, "start_day": 17,
+		"weathers": [0, 0, 1], "phases": [GameText.almanac_ui("codex_almanac_catalog.fallback_spells.sakura_blizzard"), GameText.almanac_ui("codex_almanac_catalog.fallback_spells.sakura_blizzard_2"), GameText.almanac_ui("codex_almanac_catalog.fallback_spells.sakura_blizzard_3")],
 		"color": "c96c82",
-		"desc": "三日暖风拂过春林，樱瓣如雪漫天飘散。",
-		"blessing": {"title": "落樱缤纷", "short": "金币 +12% · 木材 +8%"},
+		"desc": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.sakura_blizzard.desc"),
+		"blessing": {"title": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.blessing.title"), "short": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.blessing.short")},
 	},
 	{
-		"id": "plum_rain", "name": "梅雨连绵", "short": "梅雨", "season": 1, "start_day": 11,
-		"weathers": [3, 2, 7, 15], "phases": ["山岚入梅", "细雨润竹", "梅雨正盛", "出梅见虹"],
+		"id": "plum_rain", "name": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.plum_rain.name"), "short": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.plum_rain.short"), "season": 1, "start_day": 11,
+		"weathers": [3, 2, 7, 15], "phases": [GameText.almanac_ui("codex_almanac_catalog.fallback_spells.plum_rain"), GameText.almanac_ui("codex_almanac_catalog.fallback_spells.plum_rain_2"), GameText.almanac_ui("codex_almanac_catalog.fallback_spells.plum_rain_3"), GameText.almanac_ui("codex_almanac_catalog.fallback_spells.plum_rain_4")],
 		"color": "4a7d6c",
-		"desc": "芒种时节四日细雨连绵，青苔润竹，出梅晴雨常伴长虹。",
-		"blessing": {"title": "梅雨润竹", "short": "木材 +15% · 材料 +8%"},
+		"desc": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.plum_rain.desc"),
+		"blessing": {"title": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.blessing.title_2"), "short": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.blessing.short_2")},
 	},
 	{
-		"id": "typhoon_transit", "name": "台风过境", "short": "台风", "season": 1, "start_day": 25,
-		"weathers": [12, 9, 0], "phases": ["低压起风", "台风过境", "风霁长空"],
+		"id": "typhoon_transit", "name": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.typhoon_transit.name"), "short": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.typhoon_transit.short"), "season": 1, "start_day": 25,
+		"weathers": [12, 9, 0], "phases": [GameText.almanac_ui("codex_almanac_catalog.fallback_spells.typhoon_transit"), GameText.almanac_ui("codex_almanac_catalog.fallback_spells.typhoon_transit_2"), GameText.almanac_ui("codex_almanac_catalog.fallback_spells.typhoon_transit_3")],
 		"color": "45668c",
-		"desc": "盛夏低压锋面过境：首日起风阴沉，次日骤风急雨，三日风霁天澄。",
-		"blessing": {"title": "风霁长空", "short": "秘银 +15% · 金币 +12%"},
+		"desc": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.typhoon_transit.desc"),
+		"blessing": {"title": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.blessing.title_3"), "short": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.blessing.short_3")},
 	},
 	{
-		"id": "autumn_chill", "name": "霜降寒潮", "short": "寒潮", "season": 2, "start_day": 24,
-		"weathers": [1, 14, 0], "phases": ["秋风骤起", "初霜凝晶", "秋高气爽"],
+		"id": "autumn_chill", "name": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.autumn_chill.name"), "short": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.autumn_chill.short"), "season": 2, "start_day": 24,
+		"weathers": [1, 14, 0], "phases": [GameText.almanac_ui("codex_almanac_catalog.fallback_spells.autumn_chill"), GameText.almanac_ui("codex_almanac_catalog.fallback_spells.autumn_chill_2"), GameText.almanac_ui("codex_almanac_catalog.fallback_spells.autumn_chill_3")],
 		"color": "b36830",
-		"desc": "深秋寒潮南下，瓦脊凝霜后天宇澄明如洗。",
-		"blessing": {"title": "霜天清冽", "short": "材料 +14% · 秘银 +10%"},
+		"desc": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.autumn_chill.desc"),
+		"blessing": {"title": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.blessing.title_4"), "short": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.blessing.short_4")},
 	},
 	{
-		"id": "winter_blizzard", "name": "飞雪封山", "short": "封雪", "season": 3, "start_day": 11,
-		"weathers": [12, 4, 11, 0], "phases": ["彤云压檐", "初雪纷飞", "大雪盈尺", "雪霁暖阳"],
+		"id": "winter_blizzard", "name": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.winter_blizzard.name"), "short": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.winter_blizzard.short"), "season": 3, "start_day": 11,
+		"weathers": [12, 4, 11, 0], "phases": [GameText.almanac_ui("codex_almanac_catalog.fallback_spells.winter_blizzard"), GameText.almanac_ui("codex_almanac_catalog.fallback_spells.winter_blizzard_2"), GameText.almanac_ui("codex_almanac_catalog.fallback_spells.winter_blizzard_3"), GameText.almanac_ui("codex_almanac_catalog.fallback_spells.winter_blizzard_4")],
 		"color": "4a6e8a",
-		"desc": "大雪时节四日冷锋过山，雪霁初晴炉火格外温煦。",
-		"blessing": {"title": "瑞雪丰年", "short": "材料 +16% · 木材 +10%"},
+		"desc": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.winter_blizzard.desc"),
+		"blessing": {"title": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.blessing.title_5"), "short": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.blessing.short_5")},
 	},
 ]
 
@@ -170,10 +170,10 @@ static func _format_real_dates(pairs: Array) -> String:
 	var m1 := int(last[0])
 	var d1 := int(last[1])
 	if pairs.size() == 1:
-		return "%d 月 %d 日" % [m0, d0]
+		return GameText.codex_ui("codex_almanac_catalog.format_real_dates") % [m0, d0]
 	if m0 == m1:
-		return "%d 月 %d–%d 日" % [m0, d0, d1]
-	return "%d 月 %d 日–%d 月 %d 日" % [m0, d0, m1, d1]
+		return GameText.codex_ui("codex_almanac_catalog.format_real_dates_2") % [m0, d0, d1]
+	return GameText.codex_ui("codex_almanac_catalog.format_real_dates_3") % [m0, d0, m1, d1]
 
 
 static func total_count() -> int:
@@ -207,19 +207,19 @@ static func resolve_entries(chronicle: Dictionary, live_context := {}) -> Array[
 			"category": CAT_PHENOMENA,
 			"index": i,
 			"name": String(spec.name),
-			"subtitle": "天象奇观 · %s" % String(meta.get("season_text", "四季")),
+			"subtitle": GameText.codex_ui("codex_almanac_catalog.resolve_entries.subtitle") % String(meta.get("season_text", GameText.codex_ui("codex_almanac_catalog.resolve_entries"))),
 			"season_idx": int(meta.get("season_idx", 0)),
 			"mood": String(meta.get("mood", pid)),
 			"state": state,
 			"collected": is_collected,
 			"active": is_active,
-			"fact_1_key": "季节",
-			"fact_1_val": String(meta.get("season_text", "四季")),
-			"fact_2_key": "出现时段",
-			"fact_2_val": String(meta.get("window_text", "随天气出现")),
-			"fact_3_key": "状态",
-			"fact_3_val": "正在发生" if is_active else ("已收录" if is_collected else "未遇见"),
-			"trigger_label": "出现条件",
+			"fact_1_key": GameText.codex_ui("codex_almanac_catalog.resolve_entries.fact_1_key"),
+			"fact_1_val": String(meta.get("season_text", GameText.codex_ui("codex_almanac_catalog.resolve_entries"))),
+			"fact_2_key": GameText.codex_ui("codex_almanac_catalog.resolve_entries.fact_2_key"),
+			"fact_2_val": String(meta.get("window_text", GameText.codex_ui("codex_almanac_catalog.resolve_entries_2"))),
+			"fact_3_key": GameText.codex_ui("codex_almanac_catalog.resolve_entries.fact_3_key"),
+			"fact_3_val": GameText.codex_ui("codex_almanac_catalog.resolve_entries.fact_3_val") if is_active else (GameText.codex_ui("codex_almanac_catalog.resolve_entries_3") if is_collected else GameText.codex_ui("codex_almanac_catalog.resolve_entries_4")),
+			"trigger_label": GameText.codex_ui("codex_almanac_catalog.resolve_entries.trigger_label"),
 			"trigger_text": String(meta.get("trigger", spec.hint)),
 			"blessing_title": String(meta.get("blessing_title", "")),
 			"blessing_short": String(meta.get("blessing_short", "")),
@@ -247,7 +247,7 @@ static func resolve_entries(chronicle: Dictionary, live_context := {}) -> Array[
 			"category": CAT_SPELLS,
 			"index": i,
 			"name": String(spec.name),
-			"subtitle": "季候天气 · %s第 %d–%d 天 · 持续 %d 天" % [SEASON_NAMES[s_idx], start_d, end_d, dur],
+			"subtitle": GameText.codex_ui("codex_almanac_catalog.resolve_entries.subtitle_2") % [SEASON_NAMES[s_idx], start_d, end_d, dur],
 			"season_idx": s_idx,
 			"mood": sid,
 			"accent_hex": String(spec.get("color", "5c7a8a")),
@@ -257,14 +257,14 @@ static func resolve_entries(chronicle: Dictionary, live_context := {}) -> Array[
 			"state": state,
 			"collected": is_collected,
 			"active": is_active,
-			"fact_1_key": "季节",
+			"fact_1_key": GameText.codex_ui("codex_almanac_catalog.resolve_entries.fact_1_key"),
 			"fact_1_val": SEASON_NAMES[s_idx],
-			"fact_2_key": "时间",
-			"fact_2_val": "%s %d–%d 日" % [SEASON_SHORT[s_idx], start_d, end_d],
-			"fact_3_key": "持续",
-			"fact_3_val": "持续 %d 天" % dur,
-			"trigger_label": "天气变化",
-			"trigger_text": "%s（每年%s第 %d 天起出现，营地历书七日预报中可见）" % [phase_chain, SEASON_NAMES[s_idx], start_d],
+			"fact_2_key": GameText.codex_ui("codex_almanac_catalog.resolve_entries.fact_2_key_2"),
+			"fact_2_val": GameText.codex_ui("codex_almanac_catalog.resolve_entries.fact_2_val") % [SEASON_SHORT[s_idx], start_d, end_d],
+			"fact_3_key": GameText.codex_ui("codex_almanac_catalog.resolve_entries.fact_3_key_2"),
+			"fact_3_val": GameText.codex_ui("codex_almanac_catalog.resolve_entries.fact_3_val_2") % dur,
+			"trigger_label": GameText.codex_ui("codex_almanac_catalog.resolve_entries.trigger_label_2"),
+			"trigger_text": GameText.codex_ui("codex_almanac_catalog.resolve_entries.trigger_text") % [phase_chain, SEASON_NAMES[s_idx], start_d],
 			"blessing_title": String(bl.get("title", "")),
 			"blessing_short": String(bl.get("short", "")),
 			"lore": String(spec.get("desc", "")),
@@ -290,23 +290,23 @@ static func resolve_entries(chronicle: Dictionary, live_context := {}) -> Array[
 			"category": CAT_TERMS,
 			"index": i,
 			"name": tname,
-			"subtitle": "二十四节气 · %s第 %d–%d 天%s" % [SEASON_NAMES[s_idx], d0, d1, " · 八大主节气" if is_major else ""],
+			"subtitle": GameText.codex_ui("codex_almanac_catalog.resolve_entries.subtitle_3") % [SEASON_NAMES[s_idx], d0, d1, GameText.codex_ui("codex_almanac_catalog.resolve_entries_5") if is_major else ""],
 			"season_idx": s_idx,
 			"mood": "season_%d" % s_idx,
 			"major": is_major,
 			"state": state,
 			"collected": is_collected,
 			"active": is_active,
-			"fact_1_key": "季节",
+			"fact_1_key": GameText.codex_ui("codex_almanac_catalog.resolve_entries.fact_1_key"),
 			"fact_1_val": SEASON_NAMES[s_idx],
-			"fact_2_key": "时间",
-			"fact_2_val": "%s %d–%d 日" % [SEASON_SHORT[s_idx], d0, d1],
-			"fact_3_key": "习俗",
+			"fact_2_key": GameText.codex_ui("codex_almanac_catalog.resolve_entries.fact_2_key_2"),
+			"fact_2_val": GameText.codex_ui("codex_almanac_catalog.resolve_entries.fact_2_val") % [SEASON_SHORT[s_idx], d0, d1],
+			"fact_3_key": GameText.codex_ui("codex_almanac_catalog.resolve_entries.fact_3_key_3"),
 			"fact_3_val": custom if not custom.is_empty() else String(spec.get("hint", "")),
-			"trigger_label": "节气时间",
-			"trigger_text": "每年%s第 %d 天进入该节气，持续 5 天；第一天会触发节气加成。" % [SEASON_NAMES[s_idx], d0],
-			"blessing_title": "%s节气加成" % tname,
-			"blessing_short": "首日生效 · 金币 +10% · 木材 +10%",
+			"trigger_label": GameText.codex_ui("codex_almanac_catalog.resolve_entries.trigger_label_3"),
+			"trigger_text": GameText.codex_ui("codex_almanac_catalog.resolve_entries.trigger_text_2") % [SEASON_NAMES[s_idx], d0],
+			"blessing_title": GameText.codex_ui("codex_almanac_catalog.resolve_entries.blessing_title") % tname,
+			"blessing_short": GameText.codex_ui("codex_almanac_catalog.resolve_entries.blessing_short"),
 			"lore": "%s · %s" % [phen, custom] if not custom.is_empty() else phen,
 		})
 
@@ -326,19 +326,19 @@ static func resolve_entries(chronicle: Dictionary, live_context := {}) -> Array[
 		var trigger_txt := ""
 		if is_fest:
 			var fday := int(full.get("day", 1))
-			sched_short = "%s %d 日" % [SEASON_SHORT[s_idx], fday]
+			sched_short = GameText.codex_ui("codex_almanac_catalog.resolve_entries.sched_short") % [SEASON_SHORT[s_idx], fday]
 			var real_str := _format_real_dates(full.get("real_dates", []))
-			trigger_txt = "每年营地历法%s第 %d 天开启" % [SEASON_NAMES[s_idx], fday]
+			trigger_txt = GameText.codex_ui("codex_almanac_catalog.resolve_entries.trigger_txt") % [SEASON_NAMES[s_idx], fday]
 			if not real_str.is_empty():
-				trigger_txt += "；现实公历 %s 也会同步开启。" % real_str
+				trigger_txt += GameText.codex_ui("codex_almanac_catalog.resolve_entries_6") % real_str
 			else:
 				trigger_txt += "。"
 		else:
-			sched_short = "四季轮换"
+			sched_short = GameText.codex_ui("codex_almanac_catalog.resolve_entries.sched_short_2")
 			if oid in ["lantern_night", "starlight_watch"]:
-				trigger_txt = "每季避开传统节庆轮换开启（每季两场）；遇雷暴或大雪会顺延。"
+				trigger_txt = GameText.codex_ui("codex_almanac_catalog.resolve_entries.trigger_txt_2")
 			else:
-				trigger_txt = "每季避开传统节庆轮换开启（每季两场）；遇极端暴风雪会顺延。"
+				trigger_txt = GameText.codex_ui("codex_almanac_catalog.resolve_entries.trigger_txt_3")
 		out.append({
 			"key": "occasions:" + oid,
 			"id": oid,
@@ -346,20 +346,20 @@ static func resolve_entries(chronicle: Dictionary, live_context := {}) -> Array[
 			"index": i,
 			"kind": kind,
 			"name": String(spec.name),
-			"subtitle": ("%s · %s" % ["传统节庆" if is_fest else "营地事件", sched_short]),
+			"subtitle": ("%s · %s" % [GameText.codex_ui("codex_almanac_catalog.resolve_entries_7") if is_fest else GameText.codex_ui("codex_almanac_catalog.resolve_entries_8"), sched_short]),
 			"season_idx": s_idx,
 			"mood": oid,
 			"accent_hex": String(full.get("color", "9e4232")),
 			"state": state,
 			"collected": is_collected,
 			"active": is_active,
-			"fact_1_key": "类型",
-			"fact_1_val": "传统节庆" if is_fest else "营地事件",
-			"fact_2_key": "时间",
+			"fact_1_key": GameText.codex_ui("codex_almanac_catalog.resolve_entries.fact_1_key_2"),
+			"fact_1_val": GameText.codex_ui("codex_almanac_catalog.resolve_entries_7") if is_fest else GameText.codex_ui("codex_almanac_catalog.resolve_entries_8"),
+			"fact_2_key": GameText.codex_ui("codex_almanac_catalog.resolve_entries.fact_2_key_2"),
 			"fact_2_val": sched_short,
-			"fact_3_key": "状态",
-			"fact_3_val": "正在进行" if is_active else ("已收录" if is_collected else "未遇见"),
-			"trigger_label": "开启时间",
+			"fact_3_key": GameText.codex_ui("codex_almanac_catalog.resolve_entries.fact_3_key"),
+			"fact_3_val": GameText.codex_ui("codex_almanac_catalog.resolve_entries.fact_3_val_3") if is_active else (GameText.codex_ui("codex_almanac_catalog.resolve_entries_3") if is_collected else GameText.codex_ui("codex_almanac_catalog.resolve_entries_4")),
+			"trigger_label": GameText.codex_ui("codex_almanac_catalog.resolve_entries.trigger_label_4"),
 			"trigger_text": trigger_txt,
 			"blessing_title": String(bl.get("title", "")),
 			"blessing_short": String(bl.get("short", "")),

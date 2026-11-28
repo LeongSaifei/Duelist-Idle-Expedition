@@ -25,7 +25,6 @@ const FORMATION_ANCHORS := [
 	Vector2(0.72, 0.70),
 	Vector2(0.50, 0.54),
 ]
-const SLOT_NUMERALS := ["壹", "贰", "叁", "肆", "伍"]
 
 var _library := Library.new(true)
 var _motion_enabled := true
@@ -138,7 +137,7 @@ class SparringBoardStage extends Control:
 			draw_rect(Rect2(px - 20.0, py - 3.0, 40.0, 6.0), Color("c8b79a", 0.55))
 			draw_rect(Rect2(px - 16.0, py - 2.0, 32.0, 4.0), Color("dfd2b8", 0.78))
 			draw_rect(Rect2(px - 2.0, py - 1.0, 4.0, 2.0), Color("a74938", 0.34))
-			var num: String = SLOT_NUMERALS[i] if i < SLOT_NUMERALS.size() else str(i + 1)
+			var num: String = preload("res://scripts/views/expedition/expedition_page_specs.gd").SLOT_NUMERALS[i] if i < preload("res://scripts/views/expedition/expedition_page_specs.gd").SLOT_NUMERALS.size() else str(i + 1)
 			draw_string(slot_font, Vector2(px - 5.0, py + 15.0), num, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("9a886c", 0.65))
 
 		# 5. 右侧「虚席待战」：精绘像素战旗 + 木质棋座 + 朱泥方印
@@ -225,7 +224,7 @@ class CinnabarStamp extends Control:
 		draw_rect(Rect2(cx - 2.0, cy - 2.0, 5.0, 5.0), cinnabar)
 		draw_rect(Rect2(cx, cy, 1.0, 1.0), Color("f6ead0", 0.92))
 		var font := UI.Typography.HEADING
-		draw_string(font, Vector2(18.0, cy + 4.5), "演武筹备", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("6c5740", 0.88))
+		draw_string(font, Vector2(18.0, cy + 4.5), GameText.battle_ui("pvp_page.draw"), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("6c5740", 0.88))
 
 
 class WarriorPlinth extends Control:
@@ -294,7 +293,7 @@ class WarriorPlinth extends Control:
 		# 朱砂阵位刻点
 		draw_rect(Rect2(cx - 2.0, base_y + 4.0, 4.0, 2.0), Color("d14e3a") if hovered else Color("b84836"))
 		# 极简「壹 · Lv.X」铜字（绝不重复名字）
-		var num: String = SLOT_NUMERALS[slot_index] if slot_index < SLOT_NUMERALS.size() else str(slot_index + 1)
+		var num: String = preload("res://scripts/views/expedition/expedition_page_specs.gd").SLOT_NUMERALS[slot_index] if slot_index < preload("res://scripts/views/expedition/expedition_page_specs.gd").SLOT_NUMERALS.size() else str(slot_index + 1)
 		var tag := "%s · Lv.%d" % [num, level]
 		var font := UI.Typography.CAPTION
 		var tw := font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
@@ -347,7 +346,7 @@ func _build_board() -> void:
 	dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	plaque_row.add_child(dot)
 	var title_lbl := Label.new()
-	title_lbl.text = "演武沙盘"
+	title_lbl.text = GameText.battle_ui("pvp_page.build_board.title_lbl_text")
 	UI.Typography.apply(title_lbl, &"heading")
 	title_lbl.add_theme_font_size_override("font_size", 15)
 	title_lbl.add_theme_color_override("font_color", Color("322419"))
@@ -358,7 +357,7 @@ func _build_board() -> void:
 	# 右侧阵营简标（单次出现「虚席待战」）+ 朱泥方印
 	var right_tag := Label.new()
 	right_tag.name = "ChallengeCaption"
-	right_tag.text = "虚席待战"
+	right_tag.text = GameText.battle_ui("pvp_page.build_board.right_tag_text")
 	UI.Typography.apply(right_tag, &"heading")
 	right_tag.add_theme_font_size_override("font_size", 14)
 	right_tag.add_theme_color_override("font_color", Color("6b5640"))
@@ -394,7 +393,7 @@ func _build_board() -> void:
 	_stage_panel.add_child(dojo_neighbors)
 
 	_empty_hint = Label.new()
-	_empty_hint.text = "我方军阵尚空"
+	_empty_hint.text = GameText.battle_ui("pvp_page.build_board.empty_hint_text")
 	_empty_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_empty_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	UI.Typography.apply(_empty_hint, &"heading")
@@ -438,7 +437,7 @@ func _build_board() -> void:
 		var nav_btn := rail_row.find_child("NavigateButton", true, false) as Button
 		if nav_btn != null:
 			rail_row.move_child(_stats_label, nav_btn.get_index())
-			nav_btn.text = "整备阵容"
+			nav_btn.text = GameText.battle_ui("pvp_page.build_board.nav_btn_text")
 			nav_btn.theme_type_variation = &"PrimaryButton"
 			nav_btn.custom_minimum_size = Vector2(124, 42)
 			nav_btn.add_theme_font_size_override("font_size", 14)
@@ -508,10 +507,10 @@ func present(projection: Dictionary) -> void:
 	if _stats_label != null:
 		var parts: PackedStringArray = []
 		if budget > 0:
-			parts.append("费用 %d/%d" % [cost, budget])
+			parts.append(GameText.battle_ui("expedition_formation.set_budget.cost_label_text") % [cost, budget])
 		if not party.is_empty() and total_hp > 0:
-			parts.append("生命 %d" % total_hp)
-			parts.append("攻击 %d" % total_atk)
+			parts.append(GameText.battle_ui("pvp_page.present") % total_hp)
+			parts.append(GameText.battle_ui("pvp_page.present_2") % total_atk)
 		_stats_label.text = " · ".join(parts)
 		_stats_label.visible = not parts.is_empty()
 
@@ -530,7 +529,7 @@ func present(projection: Dictionary) -> void:
 			var hero: Dictionary = data.get("hero", {})
 			var member: Dictionary = data.get("member", {})
 			var stats: Dictionary = data.get("stats", {})
-			var tip := "%s · %s（Lv.%d）\n生命 %d · 攻击 %d\n点击调整阵容" % [
+			var tip := GameText.battle_ui("pvp_page.present.tip") % [
 				str(hero.get("name", id)),
 				str(hero.get("job", "")),
 				int(member.get("level", 1)),
@@ -607,4 +606,4 @@ func present_snapshot(snapshot: Dictionary, _context: Dictionary) -> void:
 	if names.is_empty():
 		label.text = CopyCatalog.HELP["party_empty_status_fmt"] % snapshot.party_limit
 	else:
-		label.text = "出战 %d / %d · %s" % [snapshot.party.size(), snapshot.party_limit, " / ".join(names)]
+		label.text = GameText.battle_ui("pvp_page.present_snapshot.label_text") % [snapshot.party.size(), snapshot.party_limit, " / ".join(names)]

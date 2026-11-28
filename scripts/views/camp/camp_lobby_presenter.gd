@@ -15,7 +15,7 @@ static func present(host: Control, presentation: Dictionary) -> void:
 	var free := bool(presentation.get("lobby_free", false))
 	var swap_state: Dictionary = presentation.get("lobby_refresh", {})
 	if host.swap != null:
-		host.swap.text = "换批 · 免费" if free else "换批 · %s" % CopyFormat.amount_short_exact(cost)
+		host.swap.text = GameText.camp_ui("camp_lobby_presenter.present.host_swap_text") if free else GameText.camp_ui("camp_lobby_presenter.present.host_swap_text_2") % CopyFormat.amount_short_exact(cost)
 		UI.button_icon(host.swap,"refresh",16)
 		host._style_wood_plaque_button(host.swap, false)
 		host.swap.disabled = rows.is_empty() or not bool(swap_state.get("ok", false))
@@ -43,7 +43,7 @@ static func present(host: Control, presentation: Dictionary) -> void:
 		child.queue_free()
 	if rows.is_empty():
 		var empty := Label.new()
-		empty.text = "旅伴已齐 · 暂无来访者"
+		empty.text = GameText.camp_ui("camp_lobby_presenter.present.empty_text")
 		empty.theme_type_variation = "CaptionLabel"
 		empty.add_theme_color_override("font_color", UI.MUTED)
 		host.visitors.add_child(empty)
@@ -56,7 +56,7 @@ static func present(host: Control, presentation: Dictionary) -> void:
 			var talent: Label = card.get_node("Identity/Talents")
 			var original_text := talent.text
 			talent.add_theme_color_override("font_color", UI.GREEN)
-			talent.text += " · 已更新"
+			talent.text += GameText.camp_ui("camp_lobby_presenter.present")
 			if host.lobby_motion != null:host.lobby_motion.pulse(talent)
 			var clear_highlight := Timer.new()
 			clear_highlight.one_shot = true
@@ -108,7 +108,7 @@ static func _lobby_card(host: Control, presentation: Dictionary, entry: Dictiona
 	inspect.theme_type_variation = "QuietButton"
 	inspect.custom_minimum_size = Vector2(56, 68)
 	inspect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	inspect.tooltip_text = "在居所中查看%s档案 · %s" % [hero.get("name",""),hero.get("job","")]
+	inspect.tooltip_text = GameText.tooltips("camp_lobby_presenter.lobby_card.inspect") % [hero.get("name",""),hero.get("job","")]
 	inspect.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	inspect.pressed.connect(host.inspect_requested.emit.bind(candidate_id))
 	card.add_child(inspect)
@@ -134,7 +134,7 @@ static func _lobby_card(host: Control, presentation: Dictionary, entry: Dictiona
 	var hero_name := String(hero.get("name", "?"))
 	var hero_job := String(hero.get("job", ""))
 	title.text = "%s · %s" % [hero_name, hero_job] if not hero_job.is_empty() and hero_job != hero_name else hero_name
-	title.tooltip_text = "%s · %s" % [hero_job, hero.get("role", "")]
+	title.tooltip_text = GameText.tooltips("camp_lobby_presenter.title.format") % [hero_job, hero.get("role", "")]
 	title.mouse_filter = Control.MOUSE_FILTER_PASS
 	title.theme_type_variation = "SectionLabel"
 	title.add_theme_color_override("font_color", Color("34291f"))
@@ -143,14 +143,14 @@ static func _lobby_card(host: Control, presentation: Dictionary, entry: Dictiona
 	var mat_name := str(member_data.get("material_name", ""))
 	if not mat_name.is_empty():
 		var yield_line := Label.new()
-		yield_line.text = "入团后产出：%s" % mat_name
+		yield_line.text = GameText.camp_ui("camp_lobby_presenter.lobby_card.yield_line_text") % mat_name
 		yield_line.theme_type_variation = "CaptionLabel"
 		yield_line.add_theme_color_override("font_color", Color("8a5222"))
 		text.add_child(yield_line)
 	var tiers: Dictionary = entry.get("talent_tiers", {})
 	var talent := Label.new()
 	talent.name = "Talents"
-	talent.text = "体质 %s · 力量 %s · 敏捷 %s" % [
+	talent.text = GameText.camp_ui("camp_lobby_presenter.lobby_card.talent_text") % [
 		String(tiers.get("hp", "")), String(tiers.get("atk", "")), String(tiers.get("spd", ""))]
 	talent.theme_type_variation = "CaptionLabel"
 	talent.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -158,11 +158,11 @@ static func _lobby_card(host: Control, presentation: Dictionary, entry: Dictiona
 	talent.add_theme_color_override("font_color", Color("665746"))
 	var highlights: Array[String] = []
 	for key in ["hp","atk","spd"]:
-		if str(tiers.get(key,"普通")) != "普通":
-			highlights.append({"hp":"体质","atk":"力量","spd":"敏捷"}[key]+str(tiers[key]))
+		if str(tiers.get(key,GameText.camp_ui("camp_lobby_presenter.lobby_card"))) != "普通":
+			highlights.append({"hp":GameText.camp_ui("camp_lobby_presenter.lobby_card.hp"),"atk":GameText.camp_ui("camp_lobby_presenter.lobby_card.atk"),"spd":GameText.camp_ui("camp_lobby_presenter.lobby_card.spd")}[key]+str(tiers[key]))
 	talent.tooltip_text = talent.text
 	talent.mouse_filter = Control.MOUSE_FILTER_PASS
-	talent.text = " · ".join(highlights) if not highlights.is_empty() else "天赋均衡"
+	talent.text = " · ".join(highlights) if not highlights.is_empty() else GameText.camp_ui("camp_lobby_presenter.lobby_card.talent_text_2")
 	text.add_child(talent)
 	var availability := Label.new()
 	availability.theme_type_variation = "CaptionLabel"
@@ -189,19 +189,19 @@ static func _update_lobby_action(presentation: Dictionary, action: Button, entry
 	var id := str(entry.get("id", ""))
 	var offer: Dictionary = presentation.get("members", {}).get(id, {}).get("actions", {}).get("recruit", {})
 	var unlocked := bool(entry.get("unlocked", false))
-	action.text = "招募 · %s" % CopyFormat.amount_short_exact(int(offer.get("cost", cost))) if unlocked else "未解锁"
+	action.text = GameText.camp_ui("camp_lobby_presenter.update_lobby_action.action_text") % CopyFormat.amount_short_exact(int(offer.get("cost", cost))) if unlocked else GameText.camp_ui("camp_lobby_presenter.update_lobby_action.action_text_2")
 	action.disabled = not bool(offer.get("ok", false))
 	if not action.disabled:
 		UI.style_estate_seal_button(action, 10.0, 4.0)
 	else:
 		UI.style_estate_button(action, 10.0, 4.0)
 	if action.disabled:
-		action.tooltip_text = str(offer.get("reason", entry.get("unlock_text", "当前无法招募")))
+		action.tooltip_text = str(offer.get("reason", entry.get("unlock_text", GameText.tooltips("camp_lobby_presenter.update_lobby_action.action"))))
 	else:
 		action.tooltip_text = CopyCatalog.HELP["member_joined_tip_fmt"] % str(entry.get("hero", {}).get("name", ""))
 	if action.has_meta("availability_label"):
 		var explanation: Label = action.get_meta("availability_label")
 		var shared_capacity := int(presentation.roster_count)>=int(presentation.roster_limit)
 		var shared_gold := int(presentation.get("gold",0))<int(presentation.get("recruit_cost",0))
-		explanation.text = action.tooltip_text.replace("营火","本阵")
+		explanation.text = action.tooltip_text.replace("营火",GameText.tooltips("camp_lobby_presenter.update_lobby_action.explanation_text"))
 		explanation.visible = action.disabled and (not unlocked or (not shared_capacity and not shared_gold))

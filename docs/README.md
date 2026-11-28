@@ -36,6 +36,7 @@ flowchart TB
 | --- | --- | --- |
 | 了解项目全貌、快捷键与启动方式 | [项目首页](../README.md) | [启动与导出](development/getting-started.md) |
 | 新手/AI Agent 开工前必读守则 | [AGENTS.md](../AGENTS.md) | [术语词典与文案规范](GLOSSARY.md) |
+| 新增成就、图鉴条目、物品、角色、魔物、关卡或关卡美术 | [游戏内容注册指南](development/content-registration.md) | [检查与验收](development/testing.md) |
 | 新增或修改术语、文案、角色正式名 | [术语词典与文案规范](GLOSSARY.md) | [角色图鉴与数据](UI/character-codex.md) |
 | 了解代码分层、场景与目录职责 | [工程目录与运行链路](development/project-structure.md#当前运行链路) | [场景导航](../scenes/README.md) |
 | 接入跨系统服务、性能优化与 DRY 约束 | [工程性能与统一服务规范](development/engineering-standards.md) | [接口清单](INTERFACES.md) |

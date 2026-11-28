@@ -14,6 +14,7 @@ const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
+const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
 const ForgeButtons = preload("res://scripts/views/forge/forge_craft_buttons.gd")
 
 const WALNUT_TEX: Texture2D = preload("res://assets/ui/samurai/textures/walnut_grain.png")
@@ -98,8 +99,8 @@ class InscriptionRackTile extends MotionGuard.HoverButton:
 			var sc := Vector2(w - 13.0, 13.0)
 			draw_circle(sc, 8.0, Color("b23828"))
 			if fc != null:
-				var esz := fc.get_string_size("装", HORIZONTAL_ALIGNMENT_CENTER, -1, 9)
-				draw_string(fc, Vector2(sc.x - esz.x * 0.5, sc.y + 3.2), "装", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("fbf0da"))
+				var esz := fc.get_string_size(GameText.forge_ui("forge_page.fill_inscription_rack_mode_3"), HORIZONTAL_ALIGNMENT_CENTER, -1, 9)
+				draw_string(fc, Vector2(sc.x - esz.x * 0.5, sc.y + 3.2), GameText.forge_ui("forge_page.fill_inscription_rack_mode_3"), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("fbf0da"))
 
 		# Centered title along lower wood bar
 		if fc != null:
@@ -134,7 +135,7 @@ class NewForgeAnvilTile extends MotionGuard.HoverButton:
 		draw_rect(Rect2(cx - 1.5, cy - 10.0, 3.0, 20.0), cc.lightened(0.18))
 		var fc: Font = Typography.CAPTION
 		if fc != null:
-			var t := "打造" if not disabled else "已满"
+			var t := GameText.forge_ui("forge_craft_chrome.draw.t") if not disabled else GameText.forge_ui("forge_craft_chrome.draw.t_2")
 			var tsz := fc.get_string_size(t, HORIZONTAL_ALIGNMENT_CENTER, -1, 11)
 			draw_string(fc, Vector2(cx - tsz.x * 0.5, h - 12.0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("f0d49a") if not disabled else Color("8a7865"))
 
@@ -164,7 +165,7 @@ class SmeltFlowBridge extends Control:
 
 		swap_btn = Button.new()
 		swap_btn.text = ""
-		swap_btn.tooltip_text = "交换消耗与产出"
+		swap_btn.tooltip_text = GameText.tooltips("forge_craft_chrome.init.swap_btn")
 		ForgeCraftChrome._setup_craft_button(swap_btn)
 		swap_btn.custom_minimum_size = Vector2(32, 32)
 		swap_btn.set_anchors_preset(Control.PRESET_CENTER)
@@ -360,8 +361,12 @@ class OilShelfBottleTile extends MotionGuard.HoverButton:
 
 ## ── 6. 药油铜釜：双队军旗一键涂抹牌（带胜场圆珠 + 现熬直涂态）───────────────────────
 class WarBannerOilTile extends MotionGuard.HoverButton:
+	func _make_custom_tooltip(for_text: String) -> Control:
+		return ResourceTooltip.for_owner(self, for_text)
+
+
 	var team_idx := 0
-	var team_label := "甲队"
+	var team_label := GameText.forge_ui("forge_workshop.snapshot")
 	var banner_tex: Texture2D
 	var active_oil_name := ""
 	var charges := 0
@@ -395,7 +400,7 @@ class WarBannerOilTile extends MotionGuard.HoverButton:
 		var fh: Font = Typography.HEADING
 		var fc: Font = Typography.CAPTION
 		if fh != null:
-			var t_str := team_label + (" · 远征" if is_locked else "")
+			var t_str := team_label + (GameText.forge_ui("forge_craft_chrome.draw.t_str") if is_locked else "")
 			draw_string(fh, Vector2(46.0, 24.0), t_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, UI.INK if not disabled else UI.MUTED)
 		if fc != null:
 			var sub_c := UI.GREEN if has_oil else (UI.SEAL if is_brew_direct else UI.MUTED)

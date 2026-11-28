@@ -1262,45 +1262,45 @@ func _parse_options(options: Dictionary, errors: Array[String]) -> Dictionary:
 	var target_epsilon := float(defaults["target_epsilon"])
 	if options.has("random_seed"):
 		if typeof(options["random_seed"]) != TYPE_INT:
-			errors.append("random_seed 必须是整数")
+			errors.append(GameText.battle_ui("battle_sim.parse_options"))
 		else:
 			random_seed = options["random_seed"]
 	if options.has("target_epsilon"):
 		var raw = options["target_epsilon"]
 		if typeof(raw) != TYPE_INT and typeof(raw) != TYPE_FLOAT:
-			errors.append("target_epsilon 必须是正有限数")
+			errors.append(GameText.battle_ui("battle_sim.parse_options_2"))
 		elif not is_finite(float(raw)) or float(raw) <= 0.0:
-			errors.append("target_epsilon 必须是正有限数")
+			errors.append(GameText.battle_ui("battle_sim.parse_options_2"))
 		else:
 			target_epsilon = float(raw)
 	if options.has("max_units"):
 		var raw = options["max_units"]
 		if typeof(raw) != TYPE_INT and typeof(raw) != TYPE_FLOAT:
-			errors.append("max_units 必须是整数")
+			errors.append(GameText.battle_ui("battle_sim.parse_options_3"))
 		else:
 			var value := float(raw)
 			if not is_finite(value) or value < 1.0 or absf(value - roundf(value)) > 1e-6:
-				errors.append("max_units 必须是正整数")
+				errors.append(GameText.battle_ui("battle_sim.parse_options_4"))
 			else:
 				max_units = int(roundf(value))
 	if options.has("timeout"):
 		var raw = options["timeout"]
 		if typeof(raw) != TYPE_INT and typeof(raw) != TYPE_FLOAT:
-			errors.append("timeout 必须是数值")
+			errors.append(GameText.battle_ui("battle_sim.parse_options_5"))
 		else:
 			var value := float(raw)
 			if not is_finite(value) or value <= 0.0:
-				errors.append("timeout 必须是正有限数")
+				errors.append(GameText.battle_ui("battle_sim.parse_options_6"))
 			else:
 				timeout = value
 	if options.has("retarget_interval"):
 		var raw = options["retarget_interval"]
 		if typeof(raw) != TYPE_INT and typeof(raw) != TYPE_FLOAT:
-			errors.append("retarget_interval 必须是数值")
+			errors.append(GameText.battle_ui("battle_sim.parse_options_7"))
 		else:
 			var value := float(raw)
 			if not is_finite(value) or value <= 0.0:
-				errors.append("retarget_interval 必须是正有限数")
+				errors.append(GameText.battle_ui("battle_sim.parse_options_8"))
 			else:
 				retarget_interval = value
 	return {
@@ -1329,19 +1329,19 @@ func _validate_placements(map: Dictionary, placements: Array, classes: Dictionar
 		if typeof(raw) != TYPE_DICTIONARY:
 			continue
 		var placement: Dictionary = raw
-		var label := "第 %d 个部署" % (index + 1)
+		var label := GameText.battle_ui("battle_config.validate_deployment.label") % (index + 1)
 		var class_id := ""
 		if typeof(placement.get("class_id", null)) == TYPE_STRING:
 			class_id = String(placement["class_id"])
 		if not classes.has(class_id):
-			errors.append("%s 的职业 %s 不存在" % [label, class_id])
+			errors.append(GameText.battle_ui("battle_sim.validate_placements") % [label, class_id])
 			continue
 		var definition = classes[class_id]
 		if typeof(definition) != TYPE_DICTIONARY:
 			continue
 		var body_size: Vector2 = _resolve_body_size(placement, definition)
 		if not is_finite(body_size.x) or not is_finite(body_size.y) or body_size.x <= 0.0 or body_size.y <= 0.0:
-			errors.append("%s 的 body_size 必须是正有限向量" % label)
+			errors.append(GameText.battle_ui("config.validate_deployment_4") % label)
 			continue
 		if typeof(placement.get("position", null)) != TYPE_VECTOR2:
 			continue
@@ -1356,11 +1356,11 @@ func _validate_placements(map: Dictionary, placements: Array, classes: Dictionar
 			or position.x > width + BATTLE_CONFIG.EPS
 			or position.y > height + BATTLE_CONFIG.EPS
 		):
-			errors.append("%s 的中心超出地图范围" % label)
+			errors.append(GameText.battle_ui("sim.validate_placements") % label)
 		elif not probe.position_clear(position, Vector2.ZERO):
-			errors.append("%s 的中心位于不可通行区域" % label)
+			errors.append(GameText.battle_ui("sim.validate_placements_2") % label)
 		if probe.is_fixed(position) and class_id != "mage" and class_id != "archer":
-			errors.append("%s 的固定点只允许法师或射手" % label)
+			errors.append(GameText.battle_ui("sim.validate_placements_3") % label)
 	return errors
 
 

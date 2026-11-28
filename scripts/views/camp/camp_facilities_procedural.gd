@@ -13,13 +13,7 @@ const Base = preload("res://scripts/views/camp/camp_buildings_procedural.gd")
 
 static var _cache := {}
 
-const STAGE_NAMES := {
-	"roster": ["草顶木旅舍", "蓝瓦町家宿", "温泉和风旅馆", "破风武家宿馆", "蓝瓦御宿大屋"],
-	"forge": ["野火铁匠棚", "红砖水车锻坊", "重铁名匠工坊", "熔炉军器铁厂", "双塔神锻大炉"],
-	"camp": ["草创营舍", "瓦舍本阵", "旅团居馆", "山城本阵", "天守本阵"],
-	"achievements": ["朱柱绘马亭", "铜顶鸟居社殿", "金阁绘马双层楼", "朱金三重功绩塔", "金阁相轮大社殿"],
-	"pvp": ["木栅演武场", "太鼓木台斗场", "朱幡演武大擂台", "石垣演武大擂台", "御前金幡大斗场"],
-}
+static var STAGE_NAMES: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/camp_ui.json").data["camp_facilities_procedural.stage_names"])
 
 
 static func stage_name(facility_key: String, level: int) -> String:

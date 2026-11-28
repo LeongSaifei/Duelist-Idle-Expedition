@@ -86,7 +86,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(ui.pages.bag.quick_sell_btn.visible, "bag_shop ui: curio item exposes quiet quick-sell button")
 	ui.pages.bag.quick_sell_btn.pressed.emit()
 	await tree.process_frame
-	check.call(ui.pages.bag.quick_sell_btn.text == "确认售出？", "bag_shop ui: quick-sell arms 2-step confirmation")
+	check.call(ui.pages.bag.quick_sell_btn.text == "确认寄售？", "bag_shop ui: quick-sell arms 2-step confirmation")
 	check.call(ui.pages.bag.handle_escape(), "bag_shop ui: Escape disarms quick-sell confirmation first")
 
 	# 4. 万屋商铺页面测试：统一本阵第5子厅嵌入、全景/吊签互斥、三工位切换、阿铃浮卡与减动效
@@ -108,9 +108,9 @@ func run(tree: SceneTree, check: Callable) -> void:
 		await tree.process_frame
 		var slip: Rect2 = shop_stage._hover_slip.get_rect()
 		check.call(shop_stage._hover_slip.visible and shop_stage._hover_lbl.text == shop_stage.HOTSPOTS[st_key].label
-			and is_equal_approx(slip.position.y, roundf(hotspot.end.y + 8.0))
+			and absf(slip.end.y - (hotspot.position.y - 8.0)) <= 1.0
 			and absf(slip.get_center().x - hotspot.get_center().x) <= 1.0,
-			"bag_shop ui: hover slip sits below and centered on " + st_key)
+			"bag_shop ui: hover slip prefers above and stays centered on " + st_key)
 	shop_stage.mouse_exited.emit()
 	check.call(not shop_stage._hover_slip.visible, "bag_shop ui: leaving the shop stage hides the hover slip")
 

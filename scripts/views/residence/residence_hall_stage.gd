@@ -31,9 +31,9 @@ const ZABUTON_GUEST: Texture2D = preload("res://assets/ui/samurai/residence/zabu
 
 const SLOTS_PER_FLOOR := Contract.SLOTS_PER_FLOOR
 const UNIFORM_HERO_ZOOM := Contract.UNIFORM_HERO_ZOOM # Yields exact 2.0x integer pixel scale on front row (matching 560x350 -> 1120x700 2x room art)
-const FLOOR_NUMERALS := ["壹", "贰", "叁", "肆", "伍", "陆", "柒", "捌", "玖", "拾"]
-const FLOOR_ROOMS := ["大堂", "雅阁", "阁楼", "望星轩"]
-const FLOOR_TITLES := ["壹楼·大堂", "贰楼·雅阁", "叁楼·阁楼", "肆楼·望星轩"]
+static var FLOOR_NUMERALS: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/residence_ui.json").data["residence_hall_stage.floor_numerals"])
+static var FLOOR_ROOMS: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/residence_ui.json").data["residence_hall_stage.floor_rooms"])
+static var FLOOR_TITLES: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/residence_ui.json").data["residence_hall_stage.floor_titles"])
 
 const REACTION_PREFERRED := [
 	"attack1", "attack", "attack2", "attack3", "attack_bow", "attack4",
@@ -325,13 +325,13 @@ static func _floor_numeral(floor_idx: int) -> String:
 	if floor_idx >= 0 and floor_idx < FLOOR_NUMERALS.size():
 		return FLOOR_NUMERALS[floor_idx]
 	if floor_idx >= 10 and floor_idx < 19:
-		return "拾" + FLOOR_NUMERALS[floor_idx - 10]
+		return GameText.residence_ui("residence_hall_stage.floor_numeral") + FLOOR_NUMERALS[floor_idx - 10]
 	return str(floor_idx + 1)
 
 
 static func _floor_title_for(floor_idx: int) -> String:
-	var room: String = FLOOR_ROOMS[floor_idx] if floor_idx >= 0 and floor_idx < FLOOR_ROOMS.size() else "别馆"
-	return "%s楼·%s" % [_floor_numeral(floor_idx), room]
+	var room: String = FLOOR_ROOMS[floor_idx] if floor_idx >= 0 and floor_idx < FLOOR_ROOMS.size() else GameText.residence_ui("residence_hall_stage.floor_title_for")
+	return GameText.residence_ui("residence_hall_stage.floor_title_for_2") % [_floor_numeral(floor_idx), room]
 
 
 func present_roster(source_library: RefCounted, owned_entries: Array, other_entries: Array = [], selected_id := "", unlocked_floor_count := -1, next_unlock_camp := -1) -> void:
@@ -643,7 +643,7 @@ func floor_plaque_text(index := -1) -> String:
 	var idx := current_floor if index < 0 else index
 	var info := floor_info(idx)
 	var title := String(info.get("title", _floor_title_for(idx)))
-	return title if bool(info.get("is_owned_floor", false)) else "%s 名录" % title
+	return title if bool(info.get("is_owned_floor", false)) else GameText.residence_ui("residence_hall_stage.floor_plaque_text") % title
 
 
 func floor_of_visual(visual_id: String) -> int:
@@ -869,15 +869,15 @@ func _on_slot_animation_finished(node: Control) -> void:
 
 
 func play_level_up_effect(visual_id: String, new_level: int, stat_summary := "") -> void:
-	_trigger_celebration(visual_id, "level_up", "晋升 · %d 级" % new_level, stat_summary)
+	_trigger_celebration(visual_id, "level_up", GameText.residence_ui("residence_hall_stage.play_level_up_effect") % new_level, stat_summary)
 
 
 func play_forge_effect(visual_id: String, new_gear: int, stat_summary := "") -> void:
-	_trigger_celebration(visual_id, "forge", "淬炼 · +%d" % new_gear, stat_summary)
+	_trigger_celebration(visual_id, "forge", GameText.residence_ui("residence_hall_stage.play_forge_effect") % new_gear, stat_summary)
 
 
 func play_recruit_effect(visual_id: String, hero_name := "") -> void:
-	_trigger_celebration(visual_id, "level_up", "入团 · 礼成", hero_name)
+	_trigger_celebration(visual_id, "level_up", GameText.residence_ui("residence_hall_stage.play_recruit_effect"), hero_name)
 
 
 func _trigger_celebration(visual_id: String, kind: String, headline: String, subline: String) -> void:
@@ -1716,9 +1716,9 @@ func _draw_empty_floor_whisper(room_r: Rect2) -> void:
 	var raw_title := String(info.get("title", _floor_title_for(current_floor)))
 	var room_name := raw_title.get_slice("·", 1) if raw_title.contains("·") else raw_title
 	if room_name.is_empty():
-		room_name = "雅阁"
-	var headline := "%s · 虚席以待" % room_name
-	var subline := "前往本阵招贤茶亭延揽同伴，入团后自动入住"
+		room_name = GameText.residence_ui("residence_hall_stage.draw_empty_floor_whisper.room_name")
+	var headline := GameText.residence_ui("residence_hall_stage.draw_empty_floor_whisper.headline") % room_name
+	var subline := GameText.residence_ui("residence_hall_stage.draw_empty_floor_whisper.subline")
 	var head_fs := 15
 	var sub_fs := 12
 	var hw := hfont.get_string_size(headline, HORIZONTAL_ALIGNMENT_LEFT, -1, head_fs).x
@@ -1892,7 +1892,7 @@ func wall_plaque_rect() -> Rect2:
 		font_caption = font_plaque
 	var info := floor_info(current_floor)
 	var title := String(info.get("title", _floor_title_for(current_floor)))
-	var sub_tag := "" if bool(info.get("is_owned_floor", false)) else "名录"
+	var sub_tag := "" if bool(info.get("is_owned_floor", false)) else GameText.residence_ui("residence_hall_stage.wall_plaque_rect.sub_tag")
 	var content_w := 92.0
 	if font_plaque != null:
 		var title_w := font_plaque.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x
@@ -1917,7 +1917,7 @@ func _draw_wall_floor_plaque(room_r: Rect2, tier: int, night: float) -> void:
 	var info := floor_info(current_floor)
 	var title := String(info.get("title", _floor_title_for(current_floor)))
 	var is_owned_fl := bool(info.get("is_owned_floor", false))
-	var sub_tag := "" if is_owned_fl else "名录"
+	var sub_tag := "" if is_owned_fl else GameText.residence_ui("residence_hall_stage.wall_plaque_rect.sub_tag")
 
 	var sy := room_r.size.y / 350.0
 	var rect := wall_plaque_rect()
@@ -2486,7 +2486,7 @@ func _draw_staircase_hover_highlight(room_r: Rect2, font_title: Font) -> void:
 		_draw_stair_directional_badge(
 			Vector2(rx + 496.0 * sx, clampf(ry + 68.0 * sy, 16.0, size.y - 44.0)),
 			true,
-			"▲ 上%d楼" % (current_floor + 2),
+			GameText.residence_ui("residence_hall_stage.draw_staircase_hover_highlight") % (current_floor + 2),
 			font_title,
 			pulse
 		)
@@ -2506,7 +2506,7 @@ func _draw_staircase_hover_highlight(room_r: Rect2, font_title: Font) -> void:
 		_draw_stair_directional_badge(
 			Vector2(rx + 58.0 * sx, clampf(ry + 84.0 * sy, 16.0, size.y - 44.0)),
 			false,
-			"▼ 下%d楼" % current_floor,
+			GameText.residence_ui("residence_hall_stage.draw_staircase_hover_highlight_2") % current_floor,
 			font_title,
 			pulse
 		)

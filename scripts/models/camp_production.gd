@@ -61,7 +61,7 @@ static func advance_camp(state: Dictionary, clock: Clock, climate_blessing: Dict
 		var mat_steps := int(clock.material_cycles / Data.MATERIAL_EVERY_N_CAMP_TICKS)
 		clock.material_cycles -= mat_steps * Data.MATERIAL_EVERY_N_CAMP_TICKS
 		Rewards.credit(state, ledger, {"gold": tick_gold, "wood": tick_wood, "materials": _material_yields(state, mat_steps)},
-			"camp", {"note": "营地 %d 跳" % periods, "record_empty": true, "day": day})
+			"camp", {"note": GameText.camp_ui("camp_production.advance_camp.note") % periods, "record_empty": true, "day": day})
 	if periods > 0 or day != Data.Calendar.game_day(previous_seconds):
 		Achievements.record_unlocks(state)
 		changed.emit()
@@ -101,7 +101,7 @@ static func advance_metals(state: Dictionary, ledger: EconomyLedger, message: Si
 		state.metal_clock = float(state.metal_clock) - float(Data.METAL_PERIOD)
 		Rewards.credit(state, ledger, {"metals": 1}, "metal_clock",
 			{"day": Data.Calendar.game_day(float(state.get("game_seconds", Data.STARTING_DAY_SECONDS)))})
-		message.emit("星台凝出一枚秘银（%d/%d）" % [int(state.metals), Data.METAL_CAP])
+		message.emit(GameText.camp_ui("camp_production.advance_metals") % [int(state.metals), Data.METAL_CAP])
 		Achievements.record_unlocks(state)
 		changed.emit()
 
@@ -121,7 +121,7 @@ static func apply_offline(state: Dictionary, ledger: EconomyLedger, now: int) ->
 	var materials := _material_yields(state, mat_steps)
 	var receipt := Rewards.credit(state, ledger, {"gold": rewards.gold, "wood": rewards.wood,
 		"materials": materials, "metals": int(seconds / Data.METAL_PERIOD)}, "offline",
-		{"note": "离线 %d 秒补发" % seconds, "record_empty": true, "offline_window": [before_game_s, after_game_s]})
+		{"note": GameText.camp_ui("camp_production.apply_offline.note") % seconds, "record_empty": true, "offline_window": [before_game_s, after_game_s]})
 	var gained: Array[String] = []
 	for id in receipt.materials:
 		gained.append("%s +%d" % [Data.material_name(id), int(receipt.materials[id])])

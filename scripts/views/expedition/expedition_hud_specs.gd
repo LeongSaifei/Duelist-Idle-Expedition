@@ -16,4 +16,4 @@ const COMMAND_TRAY_TOP := TOP_STRIP_BOTTOM + 4.0
 const HUD_IVORY := Color("fff2d6")
 const HUD_INK := Color("241c15")
 const TRACK_INK := Color("564a3d")
-const WAVE_CN := ["壹", "贰", "叁", "肆", "伍", "陆", "柒", "捌", "玖", "拾"]
+static var WAVE_CN: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/battle_ui.json").data["expedition_hud_specs.wave_cn"])

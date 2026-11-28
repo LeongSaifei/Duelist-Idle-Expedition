@@ -32,13 +32,7 @@ signal defaults_reset_requested
 ## Emitted when the user selects a frame-rate cap (`60` or `30`).
 signal fps_chosen(fps: int)
 
-const SECTIONS := [
-	{"id": "display", "title": "显示偏好", "tip": "窗口缩放、置顶与动效", "icon": "display"},
-	{"id": "almanac", "title": "天象气候", "tip": "今日日期、雷雨与气候调试", "icon": "almanac"},
-	{"id": "progress", "title": "旅团档案", "tip": "存档、回溯与重新启程", "icon": "save"},
-	{"id": "controls", "title": "操作指南", "tip": "快捷键与桌面窗口操作", "icon": "book"},
-	{"id": "developer", "title": "开发工具", "tip": "经济模拟与账目流水", "icon": "tools"},
-]
+static var SECTIONS: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/interface.json").data["settings_page.sections"])
 
 const INK_RULE := Color(0.35, 0.26, 0.17, 0.11)
 const VERMILION := Color("9e4232")
@@ -408,7 +402,7 @@ func _draw_folio_numeral() -> void:
 	# Whisper-quiet traditional Edo folio numeral (卷一..卷五) drawn unshaded beside the bottom-right 旅 seal.
 	if size.x < 600.0 or size.y < 300.0:
 		return
-	var numerals := ["卷一", "卷二", "卷三", "卷四", "卷五"]
+	var numerals := [GameText.settings_ui("settings_page.draw_folio_numeral.numerals"), GameText.settings_ui("settings_page.draw_folio_numeral.numerals_2"), GameText.settings_ui("settings_page.draw_folio_numeral.numerals_3"), GameText.settings_ui("settings_page.draw_folio_numeral.numerals_4"), GameText.settings_ui("settings_page.draw_folio_numeral.numerals_5")]
 	if selected_section < 0 or selected_section >= numerals.size():
 		return
 	var f := get_theme_font("font", "SectionLabel")
@@ -458,11 +452,11 @@ func show_volume(percent: int) -> void:
 	var vol := clampi(percent, 0, 100)
 	var row: HBoxContainer = $Main/Body/Pages/Display/Content/VolumeRow
 	var amount: Label = row.get_node("Amount")
-	amount.text = "静音" if vol <= 0 else "%d%%" % vol
+	amount.text = GameText.settings_ui("settings_page.show_volume.amount_text") if vol <= 0 else "%d%%" % vol
 	amount.add_theme_color_override("font_color", UI.SEAL if vol <= 0 else NOTE_INK)
 	var mute_btn: Button = row.get_node("MuteButton")
 	mute_btn.icon = _bell_muted_tex if vol <= 0 else _bell_tex
-	mute_btn.tooltip_text = "点击恢复音量" if vol <= 0 else "点击一键静音"
+	mute_btn.tooltip_text = GameText.tooltips("settings_page.show_volume.mute_btn") if vol <= 0 else GameText.tooltips("settings_page.show_volume")
 
 
 ## Refreshes the `60 | 30 节能` segmented FPS control without emitting `fps_chosen`.
@@ -544,7 +538,7 @@ func _setup_ledger_chrome() -> void:
 				rule.draw_rect(Rect2(4.0, 0.0, w - 8.0, 1.0), Color(0.35, 0.25, 0.16, 0.20))
 				rule.draw_rect(Rect2(w * 0.5 - 12.0, 0.0, 24.0, 1.5), Color(0.62, 0.26, 0.20, 0.45)))
 
-	$Navigation/Body/Version.text = "远征旅团 · v" + str(ProjectSettings.get_setting("application/config/version", "0.1"))
+	$Navigation/Body/Version.text = GameText.settings_ui("settings_page.setup_ledger_chrome.version_text") + str(ProjectSettings.get_setting("application/config/version", "0.1"))
 	$Navigation/Body/Version.add_theme_color_override("font_color", UI.MUTED)
 
 	for i in SECTIONS.size():
@@ -709,7 +703,7 @@ func _setup_pages() -> void:
 	badge.draw.connect(func():
 		if badge.size.y > 20.0:
 			badge.draw_rect(Rect2(0.0, 12.0, 1.0, badge.size.y - 24.0), Color(0.35, 0.26, 0.17, 0.16)))
-	badge.tooltip_text = "营地时间按每 20 分钟推进 1 日"
+	badge.tooltip_text = GameText.tooltips("settings_page.setup_pages.badge")
 	almanac.get_node("Summary/WeatherBadge/Box/Cadence").add_theme_color_override("font_color", UI.MUTED)
 	var blessing_lbl: Label = almanac.get_node("BlessingLine")
 	var bl_pad := StyleBoxEmpty.new()
@@ -1293,8 +1287,8 @@ func _connect_controls() -> void:
 		_play_sound("brass_latch")
 		developer_changed.emit(enabled))
 
-	season_options.add_item("自动")
-	weather_options.add_item("自动")
+	season_options.add_item(GameText.settings_ui("settings_page.connect_controls"))
+	weather_options.add_item(GameText.settings_ui("settings_page.connect_controls"))
 	for title in Calendar.SEASONS:
 		season_options.add_item(title)
 	for forecast in Calendar.WEATHERS:
@@ -1448,7 +1442,7 @@ func show_conditions(state: Dictionary, season: int, weather: int) -> void:
 	_last_weather = int(state.weather)
 	var d := Calendar.date_dict(int(state.day))
 	var term_name := String(state.get("solar_term_name", ""))
-	almanac.get_node("Summary/Calendar/Date/Month").text = "第 %d 年 · %s" % [int(d.year), Calendar.SEASONS[_last_season]]
+	almanac.get_node("Summary/Calendar/Date/Month").text = GameText.settings_ui("settings_page.show_conditions.text") % [int(d.year), Calendar.SEASONS[_last_season]]
 	almanac.get_node("Summary/Calendar/Date/Day").text = "%02d" % int(d.day)
 	# Avoid repeating the season name already shown on the tear-off calendar header.
 	var cond_parts: PackedStringArray = []
@@ -1464,7 +1458,7 @@ func show_conditions(state: Dictionary, season: int, weather: int) -> void:
 	var bl_title := String(blessing.get("title", ""))
 	if not bl_title.is_empty():
 		var bl_short := String(blessing.get("short", ""))
-		bl_lbl.text = "今日加成：%s · %s" % [bl_title, bl_short] if not bl_short.is_empty() else ("今日加成：%s" % bl_title)
+		bl_lbl.text = GameText.settings_ui("settings_page.show_conditions.bl_lbl_text") % [bl_title, bl_short] if not bl_short.is_empty() else (GameText.settings_ui("settings_page.show_conditions.bl_lbl_text_2") % bl_title)
 		bl_lbl.visible = true
 	else:
 		bl_lbl.visible = false
@@ -1472,8 +1466,8 @@ func show_conditions(state: Dictionary, season: int, weather: int) -> void:
 		weather_icon.weather = _last_weather
 	if not date_input.has_focus():
 		date_input.text = displayed_date
-	date_input.placeholder_text = "1-1-01（年-季-日）"
-	editor.get_node("Error").text = "格式：年-季-日（季 1~4，日 1~30）"
+	date_input.placeholder_text = GameText.settings_ui("settings_page.show_conditions.date_input_placeholder_text")
+	editor.get_node("Error").text = GameText.settings_ui("settings_page.show_conditions.text_2")
 	season_options.select(season + 1)
 	weather_options.select(weather + 1)
 	if is_instance_valid(folio_plate):
@@ -1496,7 +1490,7 @@ func show_atmosphere(overrides: Dictionary, wind: float, rates: Vector2, tempera
 		"rain": roundi(_last_rain_norm * 100.0),
 		"snow": roundi(_last_snow_norm * 100.0),
 	}
-	var wind_text := "无风" if auto_values.wind == 0 else "%s · 风力 %d%%" % ["向左吹" if wind < 0.0 else "向右吹", auto_values.wind]
+	var wind_text := GameText.settings_ui("settings_page.show_atmosphere.wind_text") if auto_values.wind == 0 else GameText.settings_ui("settings_page.show_atmosphere") % [GameText.settings_ui("settings_page.show_atmosphere_2") if wind < 0.0 else GameText.settings_ui("settings_page.show_atmosphere_3"), auto_values.wind]
 	almanac.get_node("Summary/Report/Wind").text = wind_text
 	direction_options.select(overrides.get("direction", -1) + 1)
 	for channel in amount_rows:
@@ -1508,7 +1502,7 @@ func show_atmosphere(overrides: Dictionary, wind: float, rates: Vector2, tempera
 		row.get_node("Amount").text = _amount_text(channel, amount)
 		var automatic: Button = row.get_node("Auto")
 		automatic.set_pressed_no_signal(not overrides.has(channel))
-		automatic.tooltip_text = "恢复自动调节" if overrides.has(channel) else "锁定当前手动数值"
+		automatic.tooltip_text = GameText.tooltips("settings_page.show_atmosphere.automatic") if overrides.has(channel) else GameText.tooltips("settings_page.show_atmosphere.automatic_2")
 	if is_instance_valid(folio_plate):
 		folio_plate.sync_climate(_last_season, _last_weather, _last_wind, _last_temp, _last_clock, thunder_switch.button_pressed, _last_rain_norm, _last_snow_norm)
 
@@ -1517,7 +1511,7 @@ func show_atmosphere(overrides: Dictionary, wind: float, rates: Vector2, tempera
 func show_time(clock: String, temperature: float) -> void:
 	_last_clock = clock
 	_last_temp = temperature
-	almanac.get_node("Summary/Report/DateTime").text = "%s · 气温 %.1f °C" % [clock, snappedf(temperature, 0.1)]
+	almanac.get_node("Summary/Report/DateTime").text = GameText.settings_ui("settings_page.show_time.text") % [clock, snappedf(temperature, 0.1)]
 	if is_instance_valid(folio_plate):
 		folio_plate.sync_climate(_last_season, _last_weather, _last_wind, _last_temp, _last_clock, thunder_switch.button_pressed, _last_rain_norm, _last_snow_norm)
 
@@ -1538,7 +1532,7 @@ func _mount_occasion_preview_selector() -> void:
 	editor.move_child(row_pad, choices.get_index() + 1)
 
 	var lbl := Label.new()
-	lbl.text = "节庆"
+	lbl.text = GameText.settings_ui("settings_page.mount_occasion_preview_selector.lbl_text")
 	lbl.custom_minimum_size = Vector2(46, 0)
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	lbl.theme_type_variation = "BodyLabel"
@@ -1555,20 +1549,20 @@ func _mount_occasion_preview_selector() -> void:
 	row.add_child(occasion_options)
 
 	var hint := Label.new()
-	hint.text = "支持 8 大节假日与 4 类特殊事件即时试看"
+	hint.text = GameText.settings_ui("settings_page.mount_occasion_preview_selector.hint_text")
 	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hint.theme_type_variation = "CaptionLabel"
 	hint.add_theme_color_override("font_color", NOTE_INK)
 	row.add_child(hint)
 
 	_occasion_entries = [{"fest": "", "ev": ""}]
-	occasion_options.add_item("自动")
+	occasion_options.add_item(GameText.settings_ui("settings_page.connect_controls"))
 	for fspec: Dictionary in Calendar.FESTIVALS:
 		_occasion_entries.append({"fest": String(fspec.id), "ev": ""})
-		occasion_options.add_item("节庆 · " + String(fspec.name))
+		occasion_options.add_item(GameText.settings_ui("settings_page.mount_occasion_preview_selector") + String(fspec.name))
 	for espec: Dictionary in Calendar.SPECIAL_EVENTS:
 		_occasion_entries.append({"fest": "", "ev": String(espec.id)})
-		occasion_options.add_item("事件 · " + String(espec.name))
+		occasion_options.add_item(GameText.settings_ui("settings_page.mount_occasion_preview_selector_2") + String(espec.name))
 	occasion_options.item_selected.connect(func(index: int):
 		if advanced_open and index >= 0 and index < _occasion_entries.size():
 			var entry: Dictionary = _occasion_entries[index]
@@ -1728,11 +1722,11 @@ func reveal_control(control: Control) -> void:
 ## Refreshes label text and font colors on all Settings wooden toggle bolts after programmatic state updates.
 func sync_switches() -> void:
 	var paired_labels := {
-		$Main/Body/Pages/Display/Content/UiSfxRow/Battle: "战斗声",
-		$Main/Body/Pages/Display/Content/Pinned/DockPinned: "营地",
-		$Main/Body/Pages/Display/Content/Pinned/Value: "管理窗",
-		$Main/Body/Pages/Display/Content/UiSfxRow/Value: "微音效",
-		$Main/Body/Pages/Display/Content/UiSfxRow/AmbientAudio: "环境声",
+		$Main/Body/Pages/Display/Content/UiSfxRow/Battle: GameText.settings_ui("settings_page.sync_switches.battle"),
+		$Main/Body/Pages/Display/Content/Pinned/DockPinned: GameText.settings_ui("settings_page.sync_switches"),
+		$Main/Body/Pages/Display/Content/Pinned/Value: GameText.settings_ui("settings_page.sync_switches_2"),
+		$Main/Body/Pages/Display/Content/UiSfxRow/Value: GameText.settings_ui("settings_page.sync_switches_3"),
+		$Main/Body/Pages/Display/Content/UiSfxRow/AmbientAudio: GameText.settings_ui("settings_page.sync_switches_4"),
 	}
 	for button in _switches():
 		UI.Typography.apply(button, &"caption")
@@ -1742,7 +1736,7 @@ func sync_switches() -> void:
 			for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
 				button.add_theme_color_override(state, pcol)
 		else:
-			button.text = "已开启" if button.button_pressed else "已关闭"
+			button.text = GameText.settings_ui("settings_page.sync_switches.button_text") if button.button_pressed else GameText.settings_ui("settings_page.sync_switches.button_text_2")
 			var color := UI.GREEN if button.button_pressed else NOTE_INK
 			for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
 				button.add_theme_color_override(state, color)
@@ -1770,14 +1764,14 @@ func present_snapshot(snapshot: Dictionary, context: Dictionary) -> void:
 	restore_button.disabled = not has_backup
 	restore_hint.text = _format_backup_hint(has_backup, context.get("backup_info", {}))
 	_present_archive_meta(snapshot)
-	present_save_status(snapshot, String(context.get("save_status", "每 10 秒自动保存")), bool(context.get("save_failed", false)), has_backup)
+	present_save_status(snapshot, String(context.get("save_status", GameText.interface("game_view.save_status"))), bool(context.get("save_failed", false)), has_backup)
 
 
 func present_save_status(snapshot: Dictionary, save_status: String, save_failed: bool, restore_available: bool) -> void:
 	var testing := bool(snapshot.get("economy", {}).get("test_mode", false))
-	var status := "每 10 秒及退出时自动保存" if save_status == "每 10 秒自动保存" else save_status
+	var status := GameText.settings_ui("settings_page.present_save_status.status") if save_status == GameText.interface("game_view.save_status") else save_status
 	if testing:
-		status = "经济测试中 · 暂停保存进度"
+		status = GameText.settings_ui("settings_page.present_save_status.status_2")
 	show_save_status(status, save_failed or testing)
 	sync_archive_preview(save_failed, testing, restore_available)
 
@@ -1787,7 +1781,7 @@ func _present_economy(snapshot: Dictionary) -> void:
 		return
 	var data: Dictionary = snapshot.get("economy", {})
 	var enabled := bool(data.get("test_mode", false))
-	economy_button.text = "经济测试：%s" % ("开启" if enabled else "关闭")
+	economy_button.text = GameText.settings_ui("settings_page.present_economy.economy_button_text") % (GameText.settings_ui("settings_page.present_economy.economy_button_text_2") if enabled else GameText.settings_ui("settings_page.present_economy.economy_button_text_3"))
 	if enabled:
 		var brass_normal := UI.padded_ornament("ead092", "946b32", 12.0, 5.0, "button", true)
 		var brass_hover := UI.padded_ornament("f2dba4", "946b32", 12.0, 5.0, "button", true)
@@ -1802,7 +1796,7 @@ func _present_economy(snapshot: Dictionary) -> void:
 	if economy_repair_button != null:
 		# 没有脏痕迹时按钮就是灰的：让"要不要点"变成看得见的事实，而不是点了才知道。
 		economy_repair_button.disabled = enabled or not bool(data.get("pollution", false))
-	var body := String(data.get("summary", "经济测试未开启"))
+	var body := String(data.get("summary", GameText.settings_ui("settings_page.present_economy.body")))
 	if body.ends_with("。"):
 		body = body.left(body.length() - 1)
 	var path := String(data.get("path", ""))
@@ -1819,9 +1813,9 @@ func _format_backup_hint(restore_available: bool, backup_info: Dictionary) -> St
 	if ts > 0:
 		var tz_bias := int(Time.get_time_zone_from_system().get("bias", 0)) * 60
 		var dt := Time.get_datetime_dict_from_unix_time(ts + tz_bias)
-		return "最近留存：%04d-%02d-%02d %02d:%02d · 可随时恢复" % [
+		return GameText.settings_ui("settings_page.format_backup_hint") % [
 			int(dt.year), int(dt.month), int(dt.day), int(dt.hour), int(dt.minute)]
-	return "已有上次旅团备份，可随时恢复"
+	return GameText.settings_ui("settings_page.format_backup_hint_2")
 
 
 func _present_archive_meta(snapshot: Dictionary) -> void:
@@ -1834,7 +1828,7 @@ func _present_archive_meta(snapshot: Dictionary) -> void:
 			owned += 1
 	var region_idx := int(snapshot.get("region", 0)) + 1
 	var stage_num := int(snapshot.get("stage", 1))
-	show_archive_meta("建营第 %d 日 · 营火 Lv.%d · 旅团 %d 人 · 第 %d-%d 关" % [
+	show_archive_meta(GameText.settings_ui("settings_page.present_archive_meta") % [
 		day_num, camp_lv, maxi(1, owned), region_idx, stage_num])
 
 

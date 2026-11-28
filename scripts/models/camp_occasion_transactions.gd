@@ -24,33 +24,33 @@ static func caravan(model: RefCounted, offer_id: String, purchase: bool) -> Dict
 	var day := int(ctx.day)
 	var offer := CampHub.find_caravan_offer(state, day, true, offer_id)
 	if offer.is_empty():
-		return _result("找不到这项行商货品")
+		return _result(GameText.camp_ui("camp_occasion_transactions.caravan"))
 	if offer.bought:
-		return _result("今日此项特惠已售罄")
+		return _result(GameText.camp_ui("camp_occasion_transactions.caravan_2"))
 	var materials: Dictionary = offer.cost.duplicate()
 	var gold := int(materials.get("gold", 0))
 	materials.erase("gold")
 	var reward: Dictionary = offer.reward
 	if _exceeds_metal_cap(state, reward):
-		return _result("秘银库存已满，腾出空间后再购", gold)
+		return _result(GameText.camp_ui("camp_occasion_transactions.caravan_3"), gold)
 	var oil_id := String(reward.get("oil_id", ""))
 	var oil_qty := int(reward.get("oil_qty", 1))
 	if not oil_id.is_empty():
 		var forge := ForgeWorkshop.ensure_state(state)
 		if int(forge.oils.get(oil_id, 0)) + oil_qty > ForgeWorkshop.OIL_STOCK_CAP:
-			return _result("药油库存已满", gold)
+			return _result(GameText.camp_ui("camp_occasion_transactions.caravan_4"), gold)
 	var reason: String = model._missing_workshop_resources(gold, materials)
 	if not purchase or not reason.is_empty():
 		return _result(reason, gold)
-	if not model._spend_workshop_resources(gold, materials, "行商集市 · %s" % String(offer.title)):
-		return _result("状态已变化，请重试", gold)
+	if not model._spend_workshop_resources(gold, materials, GameText.camp_ui("camp_occasion_transactions.caravan_5") % String(offer.title)):
+		return _result(GameText.camp_ui("camp_occasion_transactions.caravan_6"), gold)
 	Rewards.grant(model, _bundle(reward), "caravan", {"day": day, "record_ledger": false, "check_achievements": false})
 	var hub := CampHub.ensure_state(state)
 	if int(hub.caravan_day) != day:
 		hub.caravan_day = day
 		hub.caravan_bought = []
 	hub.caravan_bought.append(offer_id)
-	model.message.emit("行商成交：%s（获得 %s）" % [String(offer.title), String(offer.reward_text)])
+	model.message.emit(GameText.camp_ui("camp_occasion_transactions.caravan_7") % [String(offer.title), String(offer.reward_text)])
 	model.changed.emit()
 	return _result("", gold)
 
@@ -63,22 +63,22 @@ static func ritual(model: RefCounted, occasion_id: String, claim: bool) -> Dicti
 	var state: Dictionary = model.state
 	var spec := CampHub.ritual_spec(target, int(state.camp))
 	if spec.is_empty() or target != active:
-		return _result("今日并非此项岁时节庆日")
+		return _result(GameText.camp_ui("camp_occasion_transactions.ritual"))
 	if CampHub.ritual_claimed_today(state, day, target):
-		return _result("今日岁时暖礼已领，可继续免费赏景")
+		return _result(GameText.camp_ui("camp_occasion_transactions.ritual_2"))
 	var reward: Dictionary = spec.reward
 	if _exceeds_metal_cap(state, reward):
-		return _result("秘银库存已满，腾出空间后再领")
+		return _result(GameText.camp_ui("camp_occasion_transactions.ritual_3"))
 	var result := _result()
 	if not claim:
 		return result
 	Rewards.grant(model, _bundle(reward), "camp",
-		{"day": day, "note": "节庆祈福 · %s" % String(spec.title), "check_achievements": false})
+		{"day": day, "note": GameText.camp_ui("camp_occasion_transactions.ritual.note") % String(spec.title), "check_achievements": false})
 	var hub := CampHub.ensure_state(state)
 	hub.ritual_day = day
 	hub.ritual_id = target
 	model._check_achievements()
-	model.message.emit("%s · 获得 %s" % [String(spec.title), String(spec.reward_text)])
+	model.message.emit(GameText.camp_ui("camp_occasion_transactions.ritual_4") % [String(spec.title), String(spec.reward_text)])
 	model.changed.emit()
 	result.merge({"ritual_id": target, "title": String(spec.title), "reward_text": String(spec.reward_text)})
 	return result

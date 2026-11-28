@@ -6,7 +6,7 @@
 
 - **运行时术语唯一真相源**：[glossary.gd](../scripts/contracts/glossary.gd)（纯静态契约，零视图依赖、零磁盘 I/O）
 - **运行时文案格式唯一真相源**：[copy_format.gd](../scripts/contracts/copy_format.gd)（等级、数量、符号、资材包与按钮长度契约）
-- **运行时通俗说明文案唯一真相源**：[copy_catalog.gd](../scripts/contracts/copy_catalog.gd)（帮助、空态、操作提示、反馈与物品/锻件说明）
+- **运行时文案**按用途维护在 [data/copy](../data/copy/)。共用说明沿用 `CopyCatalog` 接口。
 - **100 位角色/魔物正式名唯一真相源**：[sprite_list.xlsx](animation/sprite/sprite_list.xlsx)（经 `python3 tools/sprite_cleanup/sync_character_names.py` 生成 [character_names.gd](../scripts/models/character_names.gd)）
 - **自动化防漂移门禁**：`python3 tools/check_glossary.py --docs` 与 `tests/test_runner.gd::_test_glossary_and_copy()`
 
@@ -20,6 +20,8 @@
 4. **接口单源**：模型、视图与测试必须通过 `Glossary` 与 `CopyFormat` 读取术语与拼装格式，禁止在业务脚本中私造重复常量表或散落硬编码资材名。
 
 ---
+
+操作提示沿用按钮上的动词。例如，确认「熔毁」时说明刀铭会消失及返料比例，完成后用「已熔毁」反馈结果。
 
 ## 二、权威术语词典
 
@@ -102,7 +104,7 @@ flowchart LR
 - **语义区分**：聚落整体称 **营地**，核心建筑与室内总览称 **本阵**，等级扩建核心称 **营火**；成员集合称 **旅团**，名册称 **花名册**。
 - **本阵室内五厅**（关键处留和风特色，生僻词改通俗）：`expansion` = **本阵主殿（主殿）**、`store` = **库房**（~~土藏库房~~）、`visitors` = **招贤馆（招贤）**（~~招贤茶寮~~）、`neighbors` = **茶亭**（~~町街茶亭~~、~~邻里茶话~~）、`shop` = **万屋**（~~万屋货摊~~）。
 - **迎新帖常驻地址**由 `Glossary.camp_venue_name()` 按作息场所 ID 引用本表中的正式页面或厅名。
-- **本阵通俗表达约定**：扩建预览称 **蓝图 / 当前**（~~普请蓝图~~、~~现貌~~）、上限状态称 **当前上限已满**（~~本境已筑成~~）、招贤按钮称 **招募**（~~聘~~）、成员产出称 **产出**（~~入帐产出~~）、无人可招称 **暂无可招募成员**（~~群贤皆已归帐~~）、节日交互称 **节庆祈福**（~~岁时礼仪~~）、每日互动次数在悬停提示写作 **今日互动次数（茶兴） · 余 N/M**；NPC 互动按钮统一走 `CampNpcs.action_plain_ui()` 白话短称（**打招呼 / 再聊聊 / 玩一局 / 逗逗它 / 送礼 / 心愿送礼 / 送礼盒 / 帮个忙 / 请喝一杯 / 请教 / 打听消息 / 领护身符 / 领信物 / 看档案 / 叫醒 / 围炉煮茶**），严禁只放生僻四字文言且缺少悬停说明。
+- **本阵通俗表达约定**：扩建预览称 **蓝图 / 当前**（~~普请蓝图~~、~~现貌~~）、上限状态称 **当前上限已满**（~~本境已筑成~~）、招贤按钮称 **招募**（~~聘~~）、成员产出称 **产出**（~~入帐产出~~）、无人可招称 **暂无可招募成员**（~~群贤皆已归帐~~）、节日交互称 **节庆祈福**（~~岁时礼仪~~）、每日互动次数在悬停提示写作 **今日互动次数（茶兴） · 余 N/M**；NPC 互动按钮统一走 `CampNpcs.action_plain_ui()` 白话短称（**打招呼 / 再聊聊 / 玩一局 / 逗逗它 / 送礼 / 心愿送礼 / 送礼盒 / 帮个忙 / 请喝一杯 / 请教 / 打听消息 / 领御守 / 领信物 / 看档案 / 叫醒 / 围炉煮茶**），严禁只放生僻四字文言且缺少悬停说明。
 - **兵装锻坊四工位**：`smelt` = **熔炉**、`inscriptions` = **刀铭**、`doctrines` = **技艺**（全称 **工坊技艺**，淘汰 ~~军械研造~~）、`oils` = **药油**（全称 **战备药油**，淘汰 ~~油膏~~ / ~~战备油膏~~）。
 - **万屋商铺四工位**：`daily` = **特惠**（~~日替~~）、`staples` = **百货**、`sell` = **寄售**（~~回收典当~~）、`caravan` = **行商**。
 
@@ -115,6 +117,12 @@ flowchart LR
 | `-1`（未编入） | — | **备战** / **备战席** | — | — |
 
 ### 5. 邻里情谊六阶（`Glossary.BOND_TITLES`）
+
+提示、说明和对白模板可写 `[[term:RESOURCES/gold]]`、`[[term:VERBS/train]]` 等术语引用。游戏先解析术语，再填入 `%d`、`{neighbor}` 等运行时参数。正式名修改后，使用对应引用的句子会随游戏重启更新。新增或迁移时用词典里的类别和 ID，避免给剧情原句批量替换同形字。
+
+需要在一段话里嵌入资材图标时，用 `[[icon:gold]]`、`[[icon:wood]]` 等资源 ID。例如 `获得 %d [[icon:gold]]`。操作指南和行囊、器物卷的物品说明可以显示图标，营火扩建、招募、库房、邻里互动、兵装锻坊、购入与寄售、远征与功绩奖励的已接入悬停提示也能显示图标。普通标签会显示资材名称。图标从现有的资材素材读取。要显示正式名或在图标旁保留文字，仍可写 `[[term:RESOURCES/gold]]`。
+
+**情谊数值对玩家保密。** 对白、悬停提示、按钮、飘字、图鉴、物品说明和账本均不得显示当前情谊点数、单次增减、升阶所需点数或倍率。玩家通过邻里的反应和关系称号探索变化。界面可显示已达到的情谊阶位，开发文档中的点数仅供实现与测试。
 
 关系维度统一称 **情谊**（淘汰 ~~好感~~），六阶统一 2 字：
 
@@ -137,7 +145,7 @@ flowchart LR
 
 所有物品、锻件与挚友信物的正式名均由 `Glossary` 唯一定义，`BagShop`、`ForgeWorkshop`、`CodexItemCatalog` 与 `CampNpcKeepsakes` 直接绑定，禁止在图鉴或界面层私自复制字符串：
 
-- **28 款行囊 / 万屋物品（`Glossary.ITEMS`，严格 4 字和风雅称）**：
+- **28 款行囊 / 万屋物品（[正式名数据](../data/copy/item_names.json)由 `Glossary.ITEMS` 读取，严格 4 字和风雅称）**：
   - **消耗补给（12）**：干松木捆、时之沙漏、招财御守、百工材箱、洗练木符、寻珍军令、淬锋玉砂、祈候线香、雅客茶帖、军阵鼓令、桂花秋酿、柚香炭包。
   - **邻里礼盒（6）**：**宇治茶匣**（~~宇治煎茶匣~~）、**京果礼盒**（~~京果子礼盒~~）、**名匠砥石**（~~名匠砥石匣~~）、桧木福犬、樱饼木盒、硝子风铃。
   - **风雅珍玩（10）**：青瓷香炉、莳绘印笼、唐锦茶入、琥珀根付、古镜残片、金箔折扇、**樱雪团扇**（~~樱吹雪团扇~~）、流萤竹笼、红叶漆梳、霜雪勾玉。
@@ -173,7 +181,9 @@ flowchart LR
 
 **专业术语求「雅而短」，说明文案求「白而明」**：
 
-- **统一收口**：所有跨页面说明、操作指南、空状态引导、拦截提示、弹窗文案与物品/锻件/资材说明均集中定义在 [copy_catalog.gd](../scripts/contracts/copy_catalog.gd)（按 `HELP`、`BAG`、`SHOP`、`FORGE`、`CAMP`、`EXPEDITION`、`ALMANAC`、`FEEDBACK`、`MATERIAL_DESCS`、`ITEM_DESCS`、`INSCRIPTION_DESCS`、`DOCTRINE_DESCS`、`OIL_DESCS` 分区管理），禁止在视图或模型里重复抄写同一说明。
+- **共用说明**写入 [data/copy](../data/copy/) 下对应的用途文件，如 `help.json`、`feedback.json`、`action_errors.json`。各页面通过 `CopyCatalog` 或 `GameText` 选取文案。
+- **NPC 对白**的角色专属台词见 [camp_npcs.json](../data/camp_npcs.json)，共用对白和动态风声见 [npc_dialogue.json](../data/copy/npc_dialogue.json)。保留模板中的参数名，如 `{neighbor}`、`{gift}`。按钮和互动说明见 [npc_interactions.json](../data/copy/npc_interactions.json)，悬停提示见 [tooltips.json](../data/copy/tooltips.json)。
+- **场景默认文案**见 [scenes](../data/copy/scenes/)，按场景、节点路径、属性名查找。场景以 `@copy` 标记待填属性，实例化时读取对应 JSON。移动节点或修改属性时同步更新键。页面动态文字见对应的 `*_ui.json`，成组的显示标签见 [labels](../data/copy/labels/)。修改模板时保留换行、资源图标和格式参数。
 - **通俗易懂**：直白讲清「是什么、怎么用、为什么不能点、接下来去哪」，避免在解释性句子里使用生僻文言或装饰性废话。
 - **克制不啰嗦**：单条说明/提示尽量一句话讲完，契约自检强制单条非指南文案不超过 75 字且零淘汰词。
 
@@ -215,7 +225,7 @@ flowchart LR
 1. **先改运行时唯一真相源（代码侧）**：
    - 系统与实体术语 → 更新 [glossary.gd](../scripts/contracts/glossary.gd)（同步 `RETIRED_TERMS` 与 `validate_self()`）；
    - 数字、符号与按钮格式 → 复用或扩展 [copy_format.gd](../scripts/contracts/copy_format.gd)；
-   - 通俗说明、引导与反馈文案 → 收口至 [copy_catalog.gd](../scripts/contracts/copy_catalog.gd)（NPC 互动白话短称与说明收口至 `CampNpcs.action_plain_ui()`），保证单条非指南文案 ≤ 75 字、直白易懂、零淘汰词；
+   - 通俗说明、引导与反馈写入 [data/copy](../data/copy/) 对应的 JSON，保持短句，单条非指南文案 ≤ 75 字；
    - 角色/魔物正式名与系谱 → 只修改 [sprite_list.xlsx](animation/sprite/sprite_list.xlsx) 后运行 `python3 tools/sprite_cleanup/sync_character_names.py`（并行工作树同步 `.xlsx` 时须基于主分支最新表增量合并，严禁旧表整文件覆盖）。
 2. **再同步权威文档与业务文档（文档侧）**：
    - 同步更新本页 [GLOSSARY.md](GLOSSARY.md) 对应章节与对照表；

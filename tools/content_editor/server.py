@@ -1,0 +1,217 @@
+#!/usr/bin/env python3
+"""Run the local content editor for this checkout with Python 3.9+."""
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+import webbrowser
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit
+
+import base64
+import stages
+import people
+import editorial
+from catalog import Catalog, Conflict
+from copy_terms import read_terms, resource_icon_filename
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+ATLAS = "assets/ui/samurai/items/item_icons_atlas.png"
+
+
+class Editor(BaseHTTPRequestHandler):
+    def reply(self, status, data, mime="application/json"):
+        if mime == "application/json":
+            data = json.dumps(data, ensure_ascii=False).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", mime)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; object-src 'none'",
+        )
+        self.end_headers()
+        self.wfile.write(data)
+
+    def local(self):
+        port = self.server.server_port
+        return self.headers.get("Host") in (f"127.0.0.1:{port}", f"localhost:{port}")
+
+    def do_GET(self):
+        if not self.local():
+            return self.reply(403, {"error": "仅允许本地访问"})
+        path = urlsplit(self.path).path
+        if path == "/favicon.ico":
+            return self.reply(204, b"", "image/x-icon")
+        if path == "/api/catalog":
+            return self.reply(200, self.server.store.index())
+        if path.startswith("/resource-icon/"):
+            key = path.removeprefix("/resource-icon/")
+            if f"RESOURCES/{key}" not in read_terms(self.server.store.root):
+                return self.reply(404, {"error": "未知资材图标"})
+            file = (
+                self.server.store.root
+                / "assets/ui/icons/source/resources"
+                / resource_icon_filename(key)
+            )
+            return self.reply(200, file.read_bytes(), "image/svg+xml")
+        assets = {
+            "/": (HERE / "index.html", "text/html; charset=utf-8"),
+            "/handoff.js": (HERE / "handoff.js", "text/javascript"),
+            "/people.js": (HERE / "people.js", "text/javascript"),
+            "/stages.js": (HERE / "stages.js", "text/javascript"),
+            "/landmarks.png": (
+                self.server.store.root
+                / "assets/ui/icons/frames/expedition/expedition_landmarks.png",
+                "image/png",
+            ),
+            "/editor.js": (HERE / "editor.js", "text/javascript"),
+            "/editor.css": (HERE / "editor.css", "text/css"),
+            "/atlas.png": (self.server.store.root / ATLAS, "image/png"),
+        }
+        if path not in assets:
+            return self.reply(404, {"error": "未知地址"})
+        file, mime = assets[path]
+        self.reply(200, file.read_bytes(), mime)
+
+    def do_POST(self):
+        if (
+            not self.local()
+            or self.headers.get("Origin", "http://" + self.headers["Host"])
+            != "http://" + self.headers["Host"]
+            or self.headers.get("X-Content-Editor") != "1"
+            or self.headers.get_content_type() != "application/json"
+        ):
+            return self.reply(403, {"error": "请求来源无效"})
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if not 0 < length <= 100000:
+                raise ValueError("请求大小无效")
+            req = json.loads(self.rfile.read(length))
+            store = self.server.store
+            if self.path == "/api/actor-clip":
+                return self.reply(200, people.clip(store, req["key"], req["action"]))
+            if self.path == "/api/references":
+                return self.reply(
+                    200, {"references": store.references(req["module"], req["key"])}
+                )
+            if self.path == "/api/stage-art":
+                _, data = stages.prepare(store, req)
+                image = stages.engine(store.root, req["key"], data, render=True)
+                return self.reply(
+                    200,
+                    {
+                        "image": "data:image/png;base64,"
+                        + base64.b64encode(image).decode()
+                    },
+                )
+            if self.path == "/api/verify" and req.get("module") in editorial.MODULES:
+                return self.reply(
+                    200, {"message": editorial.verify(store, req["module"], req["key"])}
+                )
+            if self.path == "/api/verify" and req.get("module") in people.MODULES:
+                return self.reply(
+                    200, {"message": people.verify(store, req["module"], req["key"])}
+                )
+            if self.path == "/api/verify" and req.get("module") == "stages":
+                _, data = stages.prepare(store, req)
+                return self.reply(
+                    200, {"message": stages.engine(store.root, req["key"], data)}
+                )
+            if self.path == "/api/verify":
+                if req["key"] not in json.loads(
+                    (store.root / "data/copy/item_names.json").read_text(
+                        encoding="utf-8"
+                    )
+                ):
+                    raise ValueError("请先保存物品")
+                godot = (
+                    os.environ.get("GODOT_BIN")
+                    or shutil.which("godot")
+                    or "/Applications/Godot.app/Contents/MacOS/Godot"
+                )
+                with tempfile.TemporaryDirectory(prefix="expedition-editor-") as tmp:
+                    proc = subprocess.run(
+                        [
+                            godot,
+                            "--headless",
+                            "--path",
+                            str(store.root),
+                            "--script",
+                            "res://tools/content_editor/verify_item.gd",
+                            "--",
+                            req["key"],
+                            (Path(tmp) / "content-editor-check.json").as_posix(),
+                        ],
+                        capture_output=True,
+                        encoding="utf-8",
+                        errors="replace",
+                        timeout=90,
+                    )
+                ok = (
+                    proc.returncode == 0
+                    and "ITEM_VERIFIED" in proc.stdout
+                    and "SCRIPT ERROR" not in proc.stderr
+                )
+                return self.reply(
+                    200 if ok else 422,
+                    {
+                        "message" if ok else "error": proc.stdout
+                        + ("" if ok else proc.stderr[-3000:])
+                    },
+                )
+            if self.path not in ("/api/preview", "/api/save"):
+                return self.reply(404, {"error": "未知地址"})
+            raw, changes, diff = store.proposal(req)
+            if self.path == "/api/save":
+                store.commit(raw, changes)
+            self.reply(200, {"diff": diff, "files": list(changes)})
+        except Conflict as exc:
+            self.reply(409, {"error": str(exc)})
+        except (
+            ValueError,
+            KeyError,
+            TypeError,
+            IndexError,
+            OSError,
+            subprocess.TimeoutExpired,
+        ) as exc:
+            self.reply(422, {"error": str(exc)})
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--no-browser", action="store_true")
+    args = parser.parse_args()
+    with HTTPServer(("127.0.0.1", args.port), Editor) as server:
+        # One writer per worktree, including servers launched on another port.
+        folder = ROOT / ".local/content-editor"
+        folder.mkdir(parents=True, exist_ok=True)
+        with (folder / "editor.lock").open("a+b") as lock:
+            if os.name == "nt":
+                import msvcrt
+
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            server.store = Catalog(ROOT)
+            url = f"http://127.0.0.1:{server.server_port}/"
+            print(url, flush=True)
+            if not args.no_browser:
+                webbrowser.open(url)
+            server.serve_forever()
+
+
+if __name__ == "__main__":
+    main()

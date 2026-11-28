@@ -1,0 +1,8 @@
+{
+	"ScrollContainer/VBoxContainer/RailPanel/RailRow/NavigateButton": {
+		"text": "管理阵容 →"
+	},
+	"ScrollContainer/VBoxContainer/RailPanel/RailRow/PvpParty": {
+		"text": "出战 3 / 4 人\n莱恩 · [[term:JOBS/knight]]  /  希尔 · [[term:JOBS/ranger]]  /  露米 · [[term:JOBS/cleric]]"
+	}
+}

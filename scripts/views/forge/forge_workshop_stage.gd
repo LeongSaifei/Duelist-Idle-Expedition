@@ -11,6 +11,7 @@ signal empty_clicked
 signal feedback_audio_requested(kind: String)
 
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
+const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
 const InteriorArt = preload("res://scripts/views/forge/forge_interior_art.gd")
 const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
 const NpcSprites = preload("res://scripts/views/camp/camp_npc_sprites.gd")
@@ -26,11 +27,11 @@ const STATION_RECTS := {
 }
 const GENZO_RECT := Rect2(0.478, 0.565, 0.092, 0.225)
 
-const STATION_HOVER_LABEL := {
-	"smelt": {"label": "材料熔炉", "sub": "材料转化", "pos": Vector2(0.155, 0.32)},
-	"inscriptions": {"label": "刀铭", "sub": "打造 · 升阶", "pos": Vector2(0.485, 0.33)},
-	"doctrines": {"label": "工坊技艺", "sub": "全队加成", "pos": Vector2(0.815, 0.33)},
-	"oils": {"label": "战备药油", "sub": "出征涂油", "pos": Vector2(0.825, 0.63)},
+static var STATION_HOVER_LABEL := {
+	"smelt": {"label": GameText.forge_ui("forge_workshop_stage.station_hover_label.smelt.label"), "sub": GameText.forge_ui("forge_workshop_stage.station_hover_label.smelt.sub"), "pos": Vector2(0.155, 0.32)},
+	"inscriptions": {"label": GameText.forge_ui("forge_workshop_stage.station_hover_label.inscriptions.label"), "sub": GameText.forge_ui("forge_workshop_stage.station_hover_label.inscriptions.sub"), "pos": Vector2(0.485, 0.33)},
+	"doctrines": {"label": GameText.forge_ui("forge_workshop_stage.station_hover_label.doctrines.label"), "sub": GameText.forge_ui("forge_workshop_stage.station_hover_label.doctrines.sub"), "pos": Vector2(0.815, 0.33)},
+	"oils": {"label": GameText.forge_ui("forge_workshop_stage.station_hover_label.oils.label"), "sub": GameText.forge_ui("forge_workshop_stage.station_hover_label.oils.sub"), "pos": Vector2(0.825, 0.63)},
 }
 
 var camp_level := 1
@@ -466,15 +467,15 @@ func _draw_overlay() -> void:
 	if not slip_key.is_empty() and _hover_alpha > 0.02:
 		if slip_key == "genzo":
 			var gr := _norm_to_screen(GENZO_RECT)
-			var g_sub := "省金 −%d%%" % genzo_discount_pct if genzo_discount_pct > 0 else "铁匠"
-			_draw_hover_slip(Vector2(gr.get_center().x, gr.position.y - 12.0), "源藏", g_sub, true, _hover_alpha)
+			var g_sub := GameText.forge_ui("forge_workshop_stage.draw_overlay.g_sub") % genzo_discount_pct if genzo_discount_pct > 0 else GameText.forge_ui("forge_workshop_stage.draw_overlay.g_sub_2")
+			_draw_hover_slip(gr, GameText.forge_ui("forge_workshop_stage.draw_overlay"), g_sub, true, _hover_alpha)
 		elif STATION_HOVER_LABEL.has(slip_key):
 			var info: Dictionary = STATION_HOVER_LABEL[slip_key]
 			var unlocked := bool(unlocks.get(slip_key, true))
-			var sub := String(info.sub) if unlocked else ("本阵 Lv.%d 开放" % int(unlocks.get(slip_key + "_camp", 2)))
+			var sub := String(info.sub) if unlocked else (GameText.forge_ui("forge_workshop_stage.draw_overlay.sub") % int(unlocks.get(slip_key + "_camp", 2)))
 			var pos_v: Vector2 = info.pos
 			var pt := Vector2(sr.position.x + pos_v.x * sr.size.x, sr.position.y + pos_v.y * sr.size.y)
-			_draw_hover_slip(pt, String(info.label), sub, unlocked, _hover_alpha)
+			_draw_hover_slip(Rect2(pt, Vector2.ZERO), String(info.label), sub, unlocked, _hover_alpha)
 
 	# 6. Overhead speech bubble & rising affinity popup above Genzo
 	var cfont := Typography.CAPTION
@@ -588,7 +589,7 @@ func _draw_particles(sr: Rect2, px: float, py: float) -> void:
 		_overlay.draw_rect(Rect2(floorf(bx), floorf(by), maxf(1.5, bsz), maxf(1.5, bsz)), bcol)
 
 
-func _draw_hover_slip(center: Vector2, title: String, sub: String, unlocked: bool, alpha := 1.0) -> void:
+func _draw_hover_slip(anchor: Rect2, title: String, sub: String, unlocked: bool, alpha := 1.0) -> void:
 	# Whisper-quiet single-line cedar wood slip — appears ONLY on hover, zero wireframes!
 	var font_t := Typography.HEADING
 	var font_s := Typography.CAPTION
@@ -598,9 +599,8 @@ func _draw_hover_slip(center: Vector2, title: String, sub: String, unlocked: boo
 	var w := roundf(tw + combined_gap + sw + 22.0)
 	var h := 26.0
 	var lift := (1.0 - alpha) * 4.0
-	var rx := clampf(roundf(center.x - w * 0.5), 12.0, maxf(12.0, size.x - w - 12.0))
-	var ry := clampf(roundf(center.y - h * 0.5 + lift), 12.0, maxf(12.0, size.y - h - 56.0))
-	var rect := Rect2(rx, ry, w, h)
+	var position := HoverPlacement.for_canvas(_overlay, anchor, Vector2(w, h + 2.5), HoverPlacement.GAP + lift)
+	var rect := Rect2(position, Vector2(w, h))
 	# Soft drop AO + stepped cedar wood body + 1px warm top bevel
 	_overlay.draw_rect(Rect2(rect.position + Vector2(0.0, 2.5), rect.size), Color(0.08, 0.05, 0.03, 0.38 * alpha))
 	var body_c := Color("3b281bf0") if unlocked else Color("2f251fe0")

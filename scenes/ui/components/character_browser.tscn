@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/views/shared/scene_copy.gd" id="scene_copy"]
+[ext_resource type="JSON" path="res://data/copy/scenes/character_browser.json" id="copy_data"]
+
 [ext_resource type="Script" path="res://scripts/views/shared/character_browser.gd" id="script"]
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="theme"]
 [ext_resource type="PackedScene" path="res://scenes/ui/components/character_index.tscn" id="index"]
@@ -44,8 +47,8 @@ theme_override_constants/separation = 12
 [node name="Title" type="Label" parent="EmptySelection/Message"]
 layout_mode = 2
 theme_type_variation = "HeadingLabel"
-text = "无匹配角色"
 horizontal_alignment = 1
+text = "@copy"
 
 [node name="Hint" type="Label" parent="EmptySelection/Message"]
 layout_mode = 2
@@ -56,9 +59,13 @@ horizontal_alignment = 1
 
 [node name="Reset" type="Button" parent="EmptySelection/Message"]
 layout_mode = 2
-text = "查看全部"
 mouse_default_cursor_shape = 2
 theme_type_variation = "QuietButton"
 icon = ExtResource("samurai_book")
 theme_override_constants/icon_max_width = 20
 expand_icon = true
+text = "@copy"
+
+[node name="SceneCopy" type="Node" parent="."]
+script = ExtResource("scene_copy")
+labels = ExtResource("copy_data")

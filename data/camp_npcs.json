@@ -38,11 +38,11 @@
       "moments": {
         "rainbow": {
           "label": "同赏长虹",
-          "line": "雨霁虹起，连茶香都明快了。"
+          "line": "快看，茶碗里也映出彩虹了。"
         },
         "summer_sun": {
           "label": "共饮麦茶",
-          "line": "刚井镇的麦茶，解暑正好！"
+          "line": "麦茶刚从井里提上来，凉着呢！"
         },
         "occasion": {
           "label": "共庆佳节",
@@ -50,18 +50,18 @@
         }
       },
       "greetings": {
-        "clear": "被褥晒透了，今晚定睡得安稳。",
+        "clear": "被褥晒好了，今晚准能睡个好觉。",
         "rain": "灶上温着热姜茶，进门歇脚吧。",
         "snow": "各间房都添了白炭，暖和得很。",
         "fog": "晨雾浓，门前灯笼多点一会儿。",
-        "summer_sun": "日头毒，进廊喝盏井镇麦茶！",
+        "summer_sun": "日头毒，来廊下喝碗凉麦茶！",
         "rainbow": "快看东边那道虹，真明快呀。",
-        "evening": "暮灯拨亮了，旅团随时能归巢。",
+        "evening": "门口的灯点上了，等你们回来。",
         "late_night": "夜深了，厨房温着一碗热米汤。",
         "repeat": "茶还热着呢，歇够了再忙。"
       },
       "gift_reply": "松木干爽耐烧，你可真贴心！",
-      "wish_reply": "正愁明早缺干松木，解了燃眉急！"
+      "wish_reply": "正愁明早没柴，团长送得真及时！"
     },
     {
       "id": "blacksmith_genzo",
@@ -122,7 +122,7 @@
         "late_night": "炭槽还有暗火，靠过来暖暖手。",
         "repeat": "拉风箱的力道稳当，有长进。"
       },
-      "gift_reply": "好铁！杂质少，正好试打新护手。",
+      "gift_reply": "好铁！我正想打副新护手。",
       "wish_reply": "正缺这批粗铁，手痒得很呐！"
     },
     {
@@ -170,7 +170,7 @@
         },
         "rainbow": {
           "label": "观虹记瑞",
-          "line": "雨霁见虹，书载乃祥瑞之兆。"
+          "line": "瞧这道虹！老书里说，这是好兆头。"
         },
         "occasion": {
           "label": "佳节说古",
@@ -178,7 +178,7 @@
         }
       },
       "greetings": {
-        "clear": "春风拂檐，正宜摇扇说一段古。",
+        "clear": "风正好。来，坐下听老夫讲一段。",
         "rain": "雨打青瓦，最添几分旧日古意。",
         "snow": "窗边看孩童戏雪，老夫也快活。",
         "fog": "雾锁远峰，行军切莫心浮气躁。",
@@ -190,7 +190,7 @@
         "repeat": "哈哈，这一盏茶回甘绵长呐。"
       },
       "gift_reply": "茶汤清亮回甘，今日定讲个痛快！",
-      "wish_reply": "老夫正念着这口新茶，妙极妙极！"
+      "wish_reply": "老夫正惦记这口新茶。坐，一起喝。"
     },
     {
       "id": "shrine_kaede",
@@ -241,7 +241,7 @@
         }
       },
       "greetings": {
-        "clear": "安好。刚拂过绘马，日色正温润。",
+        "clear": "你来啦。绘马擦好了，正晒着太阳呢。",
         "rain": "细雨洗净朱漆，欢迎来檐下避雨。",
         "snow": "白雪映鸟居，一年里最清幽景致。",
         "fog": "雾漫石灯，阁前宛若浮在云端。",
@@ -251,7 +251,7 @@
         "evening": "晚灯点亮了，阁前清静宜小憩。",
         "repeat": "铜铃轻响一声，愿你今日顺遂。"
       },
-      "gift_reply": "星尘澄澈，用来净拭铜铃极好。",
+      "gift_reply": "好干净的星尘，正好擦一擦铜铃。",
       "wish_reply": "正需星尘净坛，有劳团长挂心！"
     },
     {
@@ -285,7 +285,7 @@
         "gold": 12
       },
       "clue": "常在居所门前举风车奔跑。",
-      "bio": "营地最有朝气的小家伙，常跟着柴犬琥珀满街追风。",
+      "bio": "营地最有朝气的小家伙，常跟着柴犬小珀满街追风。",
       "bond_note": "「等我长高了，也要背着木剑跟团长去远征！」",
       "habit": "晴追风车，雨后踩水，入夜早睡。",
       "moments": {
@@ -307,7 +307,7 @@
         }
       },
       "greetings": {
-        "clear": "团长你看，琥珀都快追不上我啦！",
+        "clear": "团长你看，小珀都快追不上我啦！",
         "rain": "等雨停了我第一个冲出去看彩虹！",
         "snow": "穿好红棉袄啦，咱们堆小雪人吧！",
         "fog": "雾太大，我乖乖在门廊转风车！",
@@ -369,7 +369,7 @@
         }
       },
       "greetings": {
-        "clear": "刚给木柝上了桐油，夜里更脆亮。",
+        "clear": "巡夜的木柝刚上过油，听着更脆了。",
         "rain": "披蓑衣戴斗笠，照样巡遍五檐。",
         "snow": "雪夜静得很，长街平安无恙。",
         "meteors": "巡到街口撞见流星雨，难得一见。",
@@ -378,7 +378,7 @@
         "evening": "暮灯刚起，待会宵禁交给我照看。",
         "repeat": "灯芯拨亮了，照十步都清清楚楚。"
       },
-      "gift_reply": "上好干松明，大雾夜也遇风不灭！",
+      "gift_reply": "好松明！雾再浓，也照得清路。",
       "wish_reply": "正愁松明见底，谢过团长雪中送炭！"
     },
     {
@@ -531,7 +531,7 @@
       "moment_reward": {
         "gold": 18
       },
-      "clue": "营地升至 Lv.6 后入驻茶亭。",
+      "clue": "营火达到 Lv.6 后入驻茶亭。",
       "bio": "在本阵支起花茶席的温婉姑娘，随四时更替焙茶。",
       "bond_note": "「四时茶香常在，愿团长忙里总有热茶可饮。」",
       "habit": "晴日候茶席，夏撑粉伞，夜赏流萤。",
@@ -558,7 +558,7 @@
         "rain": "听雨煮茶最清雅，茶香格外绵长。",
         "snow": "炭火焙茶配粟米糕，最解冬日寒。",
         "summer_sun": "替茶席备了冷泡青茶，消暑正好。",
-        "rainbow": "雨霁虹起，茶汤也映出几分彩光。",
+        "rainbow": "你看，茶汤里也有一道虹。",
         "fireflies": "流萤点点，夏夜格外动人呀。",
         "repeat": "再续半盏清茶，歇一歇眉眼吧。"
       },
@@ -595,7 +595,7 @@
       "moment_reward": {
         "wood": 16
       },
-      "clue": "营地升至 Lv.12 后驻锡禅席。",
+      "clue": "营火达到 Lv.12 后，会来功绩阁打坐。",
       "bio": "踏遍诸境慕名而来的老禅师，常于功绩阁静观古卷。",
       "bond_note": "「心系邻里、善待草木生灵之处，灯火方能长明。」",
       "habit": "晴读碑行禅，望夜赏月，雨雪抄卷。",
@@ -781,7 +781,7 @@
       "moment_reward": {
         "wood": 15
       },
-      "clue": "营地升至 Lv.6 后驻守木作坊。",
+      "clue": "营火达到 Lv.6 后驻守木作坊。",
       "bio": "一手建起飞檐茶廊的老木匠，纯凭榫卯咬合十丈梁。",
       "bond_note": "「见大伙围在茶亭歇脚，比任何赏银都舒坦。」",
       "habit": "白日抡刨修檐，雨雪验瓦，闲饮粗茶。",
@@ -842,7 +842,7 @@
       "moment_reward": {
         "gold": 14
       },
-      "clue": "营地升至 Lv.6 后在居所嬉戏。",
+      "clue": "营火达到 Lv.6 后在居所嬉戏。",
       "bio": "背竹网的灵巧小姑娘，爱折千羽鹤收落花与亮石子。",
       "bond_note": "「百只纸鹤挂檐下，愿大家每次出门平安带笑归！」",
       "habit": "晴追风车，夏夜扑萤，雨天茶亭折鹤。",
@@ -917,14 +917,14 @@
       "bond_note": "「账本记金木，心里记每位同袍平安归营的笑脸。」",
       "habit": "晨核库房，午镇本阵，入夜清总账。",
       "greetings": {
-        "clear": "今日收支分明，仓廪充实。",
+        "clear": "今天的账对上了，库房也满着呢。",
         "rain": "粮箱已垫高，大雨也不返潮。",
         "snow": "炭火冬粮备足，尽管放心。",
         "fog": "雾重路滑，货车已放缓行。",
         "evening": "拨完末道算珠，账目齐整。",
         "repeat": "账册清爽，营地日渐兴旺。"
       },
-      "gift_reply": "好松烟墨，记账落笔格外顺滑！",
+      "gift_reply": "好松烟墨！今晚的账能写得顺些了。",
       "wish_reply": "正缺松烟墨写总册，多谢团长！",
       "play": {
         "label": "心算快账",
@@ -1030,7 +1030,7 @@
         "summer_sun": "三伏井底镇的瓜果可冰爽啦！",
         "repeat": "水缸满当当，全营够用！"
       },
-      "gift_reply": "结实杉木桶，提两桶都不漏！",
+      "gift_reply": "这杉木桶真结实，一滴也没漏！",
       "wish_reply": "旧桶刚裂缝，团长送得太及时！",
       "play": {
         "label": "比摇辘轳",
@@ -1336,7 +1336,7 @@
       "bond_note": "「长大我要把团长的故事画成一卷大绘卷！」",
       "habit": "白日听书追萤，九点前回屋睡觉。",
       "greetings": {
-        "clear": "刚讲到斩浪巨妖那段，超精彩！",
+        "clear": "刚讲到海妖掀浪！快坐，要开打啦！",
         "rain": "下雨啦，躲檐下听鬼故事吧！",
         "snow": "雪地大脚印，像雪怪走过！",
         "fireflies": "流萤像故事里的星河灯笼！",
@@ -1449,7 +1449,7 @@
         "repeat": "师父夸我麻利，干劲更足啦！"
       },
       "gift_reply": "厚手套不磨手，搬矿快一倍！",
-      "wish_reply": "旧手套刚磨穿，团长神算！",
+      "wish_reply": "你怎么知道？我这双刚磨破！",
       "play": {
         "label": "掂矿猜重",
         "kind": "ore_weigh",
@@ -1549,7 +1549,7 @@
       "bond_note": "「千招不如一熟，你排的每步棋我都试过锋芒。」",
       "habit": "白日道场拆招，暮赴招贤馆饮水。",
       "greetings": {
-        "clear": "风平气清，正宜试三合木剑。",
+        "clear": "今天风小。拿上木剑，来过三招？",
         "rain": "檐下练站桩，下盘更稳三分。",
         "snow": "寒天出剑最见定力！",
         "repeat": "步伐沉稳，出招又快半拍。"
@@ -1960,7 +1960,7 @@
       "moment_reward": {
         "gold": 16
       },
-      "clue": "本阵 Lv.6 后登台道场大鼓座。",
+      "clue": "营火 Lv.6 后，在道场的大鼓旁能见到他。",
       "bio": "雷藏同门师兄，臂力惊人，演武时擂响震天战鼓。",
       "bond_note": "「只要你一声令下，我和雷藏擂到天明！」",
       "habit": "白日守鼓台练拍，暮赴库房检皮。",
@@ -1971,7 +1971,7 @@
         "repeat": "团长气色如虹，今日必胜！"
       },
       "gift_reply": "红漆硬木槌趁手，鼓声更亮！",
-      "wish_reply": "刚敲裂旧槌，团长真是及时雨！",
+      "wish_reply": "旧鼓槌刚裂，正好试试这对新的！",
       "play": {
         "label": "双鼓齐鸣",
         "kind": "dual_drum",
@@ -2067,7 +2067,7 @@
       "moment_reward": {
         "gold": 16
       },
-      "clue": "本阵 Lv.12 后于居所搭百草药棚。",
+      "clue": "营火 Lv.12 后，她会在居所搭起药棚。",
       "bio": "深谙山野药理的慈祥长辈，专司调配祛寒活血药包。",
       "bond_note": "「几十年识草本事传给千鹤，保旅团永无暗伤。」",
       "habit": "白日晒药配汤，暮送武者足浴包。",
@@ -2175,12 +2175,12 @@
       "moment_reward": {
         "gold": 14
       },
-      "clue": "本阵 Lv.12 增设二炉后司掌风箱。",
+      "clue": "营火 Lv.12 后，他会到锻坊帮忙拉风箱。",
       "bio": "眼疾手快的年轻司炉工，看火色便知炉温高低。",
       "bond_note": "「炉心泛青白最美，将来替团长炼星纹神兵！」",
       "habit": "白日控火取炭，夜晚早歇养神。",
       "greetings": {
-        "clear": "青白旺火稳着，今日出铁绝佳！",
+        "clear": "瞧这炉火，师父说今天能出好铁！",
         "rain": "炭仓风口关小半寸，火候照足！",
         "snow": "外头大雪，炉坊暖得穿单衣！",
         "repeat": "拉风箱一紧一松，呼呼真带劲！"
@@ -2282,7 +2282,7 @@
       "moment_reward": {
         "gold": 14
       },
-      "clue": "本阵 Lv.12 后在道场边摇旗呐喊。",
+      "clue": "营火 Lv.12 后在道场边摇旗呐喊。",
       "bio": "嗓门响亮的道场小迷弟，立志长大加入远征旅团。",
       "bond_note": "「团长，满十六岁居所一定要留张榻榻米给我！」",
       "habit": "白日道场呐喊，夏夜追萤，早早回屋。",
@@ -2387,7 +2387,7 @@
       "moment_reward": {
         "gold": 20
       },
-      "clue": "本阵 Lv.21 町街成市后携货入驻。",
+      "clue": "营火 Lv.21 后，她会带货来营地摆摊。",
       "bio": "八面玲珑的町街货娘，商路贯通后设摊，消息灵通。",
       "bond_note": "「逛遍集市，还是贵营最讲信义、最有烟火味！」",
       "habit": "晨验货箱，昼坐茶亭，暮清商账。",
@@ -2494,12 +2494,12 @@
       "moment_reward": {
         "gold": 18
       },
-      "clue": "本阵 Lv.21 筑起城门后入驻值守。",
+      "clue": "营火 Lv.21 后，他会来守城门。",
       "bio": "佩长刀的忠勇门卫，与铁造一静一动守夜不懈。",
       "bond_note": "「只要我立在门前，每盏灯每个梦都安稳。」",
       "habit": "通宵守门不眠，正午略歇半刻。",
       "greetings": {
-        "clear": "门前肃清，四境安宁，请放心。",
+        "clear": "城门内外都巡过了，放心吧。",
         "rain": "披蓑立岗，风雨不改守门责。",
         "snow": "寒雪映刀锋，正好磨砺心志。",
         "late_night": "夜深露重，有我巡守请早歇。",
@@ -2604,12 +2604,12 @@
         "dust": 1,
         "gold": 12
       },
-      "clue": "本阵 Lv.21 后守候功绩阁夜灯。",
+      "clue": "营火 Lv.21 后守候功绩阁夜灯。",
       "bio": "温婉沉静的提灯巫女，夜暮点亮百盏绘马灯引归途。",
       "bond_note": "「只要星辰还在，功绩阁的暖灯便永不熄灭。」",
       "habit": "白日静拭灯罩，暮夜执灯守阁。",
       "greetings": {
-        "clear": "日色温润，刚替百灯换好和纸。",
+        "clear": "趁着天亮，我把灯罩的纸都换好了。",
         "rain": "细雨映灯晕，阁前格外幽静。",
         "snow": "雪夜点灯，红光映雪最温柔。",
         "late_night": "夜深了，留盏暖灯照归途。",
@@ -2713,7 +2713,7 @@
       "moment_reward": {
         "gold": 20
       },
-      "clue": "本阵 Lv.21 后慕名来道场坐镇。",
+      "clue": "营火 Lv.21 后慕名来道场坐镇。",
       "bio": "年过七旬步履如风的老拳师，擅在沙盘旁论阵指点。",
       "bond_note": "「难得见你既重奇谋又惜同袍的年轻统帅！」",
       "habit": "白日道场论武，暮赴茶亭对弈。",
@@ -2820,7 +2820,7 @@
         "ash": 1,
         "gold": 14
       },
-      "clue": "本阵 Lv.30 落成后驻锡的高僧。",
+      "clue": "营火 Lv.30 后，这位行脚僧会在营地落脚。",
       "bio": "戴斗笠走遍三境的老行脚僧，喜见草庐化作城郭。",
       "bond_note": "「最难建的不是高楼，是众生安心托付的家园。」",
       "habit": "晨阁诵经，午游居所，望夜观月。",
@@ -2929,24 +2929,24 @@
       "moment_reward": {
         "gold": 22
       },
-      "clue": "本阵 Lv.30 后亲掌绯红大纛。",
+      "clue": "营火 Lv.30 后，他会来本阵掌旗。",
       "bio": "披绯红羽织的百战掌旗官，晴雨夜色皆护军旗不倒。",
-      "bond_note": "「旗在人在，替你擎起大纛是我毕生荣光！」",
+      "bond_note": "「旗在人在，替你擎起大旗是我毕生荣光！」",
       "habit": "昼夜守旗护纛，唯正午略歇。",
       "greetings": {
-        "clear": "绯红大纛猎猎，十里皆见威名！",
+        "clear": "瞧这面红旗！隔着河也认得咱们。",
         "rain": "暴雨洗旗，绯色愈发鲜亮！",
         "snow": "风雪中旗杆纹丝不动，好气魄！",
         "late_night": "夜风猎猎，我在此护旗无虞。",
-        "repeat": "大纛高悬，必佑旗开得胜！"
+        "repeat": "大旗高悬，必佑旗开得胜！"
       },
-      "gift_reply": "寒光铁枪头，配大纛绝佳！",
+      "gift_reply": "寒光铁枪头，配大旗绝佳！",
       "wish_reply": "正想重锻旗枪锋刃，多谢！",
       "play": {
         "label": "擎旗试风",
         "kind": "banner_hold",
         "great_tag": "旌旗贯日",
-        "great_line": "大纛迎风稳如青松，满营喝彩！",
+        "great_line": "大旗迎风稳如青松，满营喝彩！",
         "great_reward": {
           "gold": 32
         },
@@ -2970,7 +2970,7 @@
       "routine": {
         "morning": {
           "venue": "courtyard",
-          "activity": "升起本阵绯红大纛"
+          "activity": "升起本阵绯红大旗"
         },
         "midday": {
           "venue": "dojo",
@@ -2987,9 +2987,9 @@
       },
       "venue_acts": {
         "courtyard": {
-          "verb": "同整大纛",
+          "verb": "同整大旗",
           "line": "红旗猎猎展威风，赏金入库！",
-          "repeat": "大纛高擎，百战百胜！",
+          "repeat": "大旗高擎，百战百胜！",
           "reward": {
             "gold": 28
           }
@@ -3036,7 +3036,7 @@
       "moment_reward": {
         "gold": 24
       },
-      "clue": "本阵 Lv.30 后慕名赏阁的京都雅客。",
+      "clue": "营火 Lv.30 后，这位京都客人会来功绩阁赏景。",
       "bio": "穿紫藤振袖的京都雅客，钟爱绘马风雅与茶亭清韵。",
       "bond_note": "「京城繁华，不及贵营一盏清茶满庭星火动人。」",
       "habit": "晴携紫伞品茶，望夜赋诗，早寝。",
@@ -3143,7 +3143,7 @@
       "moment_reward": {
         "gold": 18
       },
-      "clue": "本阵 Lv.30 后在街巷欢跳的小福星。",
+      "clue": "营火 Lv.30 后，在营地街头能遇见他。",
       "bio": "最爱祭典的青衣小娃，摇着小风车把欢笑带遍全营。",
       "bond_note": "「只要大家在一起，每天都像祭典一样开心！」",
       "habit": "白日欢跑追风，夏夜追萤，早睡。",
@@ -3453,7 +3453,7 @@
       "风过竹林，自然声。"
     ],
     "banner_man_kage": [
-      "大纛之下，报上名来！",
+      "大旗之下，报上名来！",
       "旗风正好，团长！",
       "为你擎旗，此生无憾！",
       "旗在人在！",
@@ -3694,7 +3694,7 @@
     "banner_man_kage": {
       "rainbow": {
         "label": "虹下展旗",
-        "line": "大纛映虹，好兆头！"
+        "line": "大旗映虹，好兆头！"
       },
       "blood_moon": {
         "label": "赤月护旗",
@@ -4103,7 +4103,7 @@
       "choice_a": "比赛转风车",
       "choice_b": "扮勇者打妖怪",
       "win_a": "呼呼——风车转成彩圈啦！",
-      "pout_b": "哼，木剑先借给琥珀玩！",
+      "pout_b": "哼，木剑先借给小珀玩！",
       "win_b": "好耶！团长当大将，我冲锋！",
       "pout_a": "呜……风停了风车就不转嘛……",
       "reward_a": {
@@ -4150,7 +4150,7 @@
       "win_a": "汪呜！西柴垛刨出一袋好料！",
       "pout_b": "咳……狗鼻子倒比我老眼尖。",
       "win_b": "巡夜贵在章法，东锁果然松了。",
-      "pout_a": "呜……琥珀耷耳舔了舔爪子。",
+      "pout_a": "呜……小珀耷耳舔了舔爪子。",
       "reward_a": {
         "amber": 1,
         "wood": 18
@@ -4302,7 +4302,7 @@
       "b": "banner_man_kage",
       "relation": "同袍",
       "ambient_a": "景胜，旗绳夜里再加固。",
-      "ambient_b": "放心，大纛稳如磐石。",
+      "ambient_b": "放心，大旗稳如磐石。",
       "topic": "今晚守营门，要生多少火？",
       "choice_a": "多点几个火盆",
       "choice_b": "少点火省些炭",
@@ -5035,14 +5035,14 @@
       },
       "shrine_kaede": {
         "verb": "归置星尘",
-        "line": "扫拢匣边净尘，分毫未废。",
+        "line": "匣边散了些星尘，我都收好了。",
         "repeat": "星尘匣已封好防潮。",
         "reward": {
           "dust": 1
         }
       },
       "watchman_tetsuzo": {
-        "verb": "核对锁钥",
+        "verb": "清点钥匙",
         "line": "铜锁闩实，顺道拾了些散钱。",
         "repeat": "库门锁稳，放心去忙。",
         "reward": {
@@ -5082,7 +5082,7 @@
         }
       },
       "_default": {
-        "verb": "协理盘库",
+        "verb": "清点库存",
         "line": "盘了一遍货架，理出不少盈余。",
         "repeat": "库房清点完毕，账目分明。",
         "reward": {
@@ -5492,7 +5492,7 @@
     "storehouse": {
       "label": "库房",
       "short": "库房",
-      "action": "协理盘库",
+      "action": "清点库存",
       "badge": "盘库",
       "bond": 14,
       "outdoor": false
@@ -5564,10 +5564,10 @@
       "quote": "「老算盘赠你，买卖更称心。」",
       "passive_key": "shop_sell_bonus",
       "passive_val": 0.015,
-      "passive_text": "万屋寄售溢价 +1.5%",
+      "passive_text": "[[term:CAMP_HALLS_FULL/shop]][[term:VERBS/sell]]溢价 +1.5%",
       "equip_key": "shop_buy_disc",
       "equip_val": 0.06,
-      "equip_text": "万屋采买折上折 −6%"
+      "equip_text": "[[term:CAMP_HALLS_FULL/shop]]采买折上折 −6%"
     },
     {
       "id": "ks_blacksmith_genzo",
@@ -5578,10 +5578,10 @@
       "quote": "「打了一辈子的铁印，敲铁省心。」",
       "passive_key": "forge_discount",
       "passive_val": 0.015,
-      "passive_text": "装备强化省金 +1.5%",
+      "passive_text": "[[term:DOCTRINES/tempering]]省金 +1.5%",
       "equip_key": "forge_discount",
       "equip_val": 0.08,
-      "equip_text": "装备强化再省金 +8%"
+      "equip_text": "[[term:DOCTRINES/tempering]]再省金 +8%"
     },
     {
       "id": "ks_storyteller_soan",
@@ -5592,7 +5592,7 @@
       "quote": "「这把老折扇，留你慢慢品茶。」",
       "passive_key": "camp_prod",
       "passive_val": 0.015,
-      "passive_text": "营地金木产出 +1.5%",
+      "passive_text": "[[term:SETTLEMENT_NAME]]金木产出 +1.5%",
       "equip_key": "tea_spirit_max",
       "equip_val": 1.0,
       "equip_text": "每日茶兴上限 +1"
@@ -5606,10 +5606,10 @@
       "quote": "「清铃响处，便是功绩阁祝安。」",
       "passive_key": "metal_speed",
       "passive_val": 0.02,
-      "passive_text": "星台秘银提速 +2%",
+      "passive_text": "星台[[term:RESOURCES/metals]]提速 +2%",
       "equip_key": "metal_speed",
       "equip_val": 0.15,
-      "equip_text": "星台秘银产出提速 +15%"
+      "equip_text": "星台[[term:RESOURCES/metals]]产出提速 +15%"
     },
     {
       "id": "ks_child_komame",
@@ -5620,10 +5620,10 @@
       "quote": "「转最快的送你，风起好运来！」",
       "passive_key": "expedition_loot",
       "passive_val": 0.015,
-      "passive_text": "远征结算金木 +1.5%",
+      "passive_text": "[[term:PAGE_FULL/expedition]]结算金木 +1.5%",
       "equip_key": "expedition_loot",
       "equip_val": 0.12,
-      "equip_text": "远征结算金木 +12%"
+      "equip_text": "[[term:PAGE_FULL/expedition]]结算金木 +12%"
     },
     {
       "id": "ks_watchman_tetsuzo",
@@ -5634,10 +5634,10 @@
       "quote": "「带盏稳火铜灯，归途不迷路。」",
       "passive_key": "sandglass_bonus",
       "passive_val": 0.02,
-      "passive_text": "时之沙漏收益 +2%",
+      "passive_text": "[[term:ITEMS/sandglass]]收益 +2%",
       "equip_key": "sandglass_bonus",
       "equip_val": 0.18,
-      "equip_text": "时之沙漏收益 +18%"
+      "equip_text": "[[term:ITEMS/sandglass]]收益 +18%"
     },
     {
       "id": "ks_pet_mikan",
@@ -5651,7 +5651,7 @@
       "passive_text": "风雅珍玩掉率 +3%",
       "equip_key": "curio_drop",
       "equip_val": 0.25,
-      "equip_text": "远征风雅珍玩掉率 +25%"
+      "equip_text": "[[term:PAGE_FULL/expedition]]风雅珍玩掉率 +25%"
     },
     {
       "id": "ks_pet_kohaku",
@@ -5662,10 +5662,10 @@
       "quote": "「汪！红白结绳，留给你作伴。」",
       "passive_key": "scavenge_chance",
       "passive_val": 0.02,
-      "passive_text": "远征凯旋额外特产概率 +2%",
+      "passive_text": "[[term:PAGE_FULL/expedition]]凯旋额外特产概率 +2%",
       "equip_key": "scavenge_chance",
       "equip_val": 0.2,
-      "equip_text": "远征凯旋额外衔回特产 +20%"
+      "equip_text": "[[term:PAGE_FULL/expedition]]凯旋额外衔回特产 +20%"
     },
     {
       "id": "ks_tea_maiden_hotaru",
@@ -5676,10 +5676,10 @@
       "quote": "「花簪沾着茶香，愿案头常芬。」",
       "passive_key": "bond_gain",
       "passive_val": 0.02,
-      "passive_text": "邻里情谊增速 +2%",
+      "passive_text": "更易增进[[term:BOND_LABEL]]",
       "equip_key": "bond_gain",
       "equip_val": 0.15,
-      "equip_text": "全营邻里情谊获取 +15%"
+      "equip_text": "更易与全营邻里增进[[term:BOND_LABEL]]"
     },
     {
       "id": "ks_monk_genkai",
@@ -5690,7 +5690,7 @@
       "quote": "「檀珠一串，伴君静观星移。」",
       "passive_key": "metal_speed",
       "passive_val": 0.02,
-      "passive_text": "星台秘银提速 +2%",
+      "passive_text": "星台[[term:RESOURCES/metals]]提速 +2%",
       "equip_key": "tea_spirit_max",
       "equip_val": 1.0,
       "equip_text": "每日茶兴上限 +1"
@@ -5704,10 +5704,10 @@
       "quote": "「配了艾草丁香，行囊防潮驱乏。」",
       "passive_key": "mat_prod",
       "passive_val": 0.02,
-      "passive_text": "营地专属材料产出 +2%",
+      "passive_text": "[[term:SETTLEMENT_NAME]]专属材料产出 +2%",
       "equip_key": "mat_prod",
       "equip_val": 0.12,
-      "equip_text": "营地五系特产材料 +12%"
+      "equip_text": "[[term:SETTLEMENT_NAME]]五系特产材料 +12%"
     },
     {
       "id": "ks_drummer_raizo",
@@ -5718,10 +5718,10 @@
       "quote": "「行前轻敲两下，士气战利倍增！」",
       "passive_key": "expedition_loot",
       "passive_val": 0.015,
-      "passive_text": "远征结算金木 +1.5%",
+      "passive_text": "[[term:PAGE_FULL/expedition]]结算金木 +1.5%",
       "equip_key": "expedition_loot",
       "equip_val": 0.12,
-      "equip_text": "远征结算金木 +12%"
+      "equip_text": "[[term:PAGE_FULL/expedition]]结算金木 +12%"
     },
     {
       "id": "ks_carpenter_tatsukichi",
@@ -5732,10 +5732,10 @@
       "quote": "「一砖一木准绳，皆在这墨斗里。」",
       "passive_key": "camp_prod",
       "passive_val": 0.015,
-      "passive_text": "营地金木产出 +1.5%",
+      "passive_text": "[[term:SETTLEMENT_NAME]]金木产出 +1.5%",
       "equip_key": "camp_prod",
       "equip_val": 0.1,
-      "equip_text": "营地金木产出 +10%"
+      "equip_text": "[[term:SETTLEMENT_NAME]]金木产出 +10%"
     },
     {
       "id": "ks_child_koume",
@@ -5760,10 +5760,10 @@
       "quote": "「库房副钥交你，粮木皆安稳。」",
       "passive_key": "camp_prod",
       "passive_val": 0.015,
-      "passive_text": "营地金木产出 +1.5%",
+      "passive_text": "[[term:SETTLEMENT_NAME]]金木产出 +1.5%",
       "equip_key": "camp_prod",
       "equip_val": 0.1,
-      "equip_text": "营地金木产出 +10%"
+      "equip_text": "[[term:SETTLEMENT_NAME]]金木产出 +10%"
     },
     {
       "id": "ks_well_goro",
@@ -5774,7 +5774,7 @@
       "quote": "「清井水配新茶，老竹瓢赠你！」",
       "passive_key": "camp_prod",
       "passive_val": 0.015,
-      "passive_text": "营地金木产出 +1.5%",
+      "passive_text": "[[term:SETTLEMENT_NAME]]金木产出 +1.5%",
       "equip_key": "tea_party_wood_disc",
       "equip_val": 4.0,
       "equip_text": "围炉煮茶省木 −4"
@@ -5788,10 +5788,10 @@
       "quote": "「七染蓝草小帕，擦拭器物正好。」",
       "passive_key": "shop_sell_bonus",
       "passive_val": 0.015,
-      "passive_text": "万屋寄售溢价 +1.5%",
+      "passive_text": "[[term:CAMP_HALLS_FULL/shop]][[term:VERBS/sell]]溢价 +1.5%",
       "equip_key": "shop_sell_bonus",
       "equip_val": 0.1,
-      "equip_text": "万屋寄售全品溢价 +10%"
+      "equip_text": "[[term:CAMP_HALLS_FULL/shop]][[term:VERBS/sell]]全品溢价 +10%"
     },
     {
       "id": "ks_tea_elder_moku",
@@ -5802,10 +5802,10 @@
       "quote": "「三十年老茶碗，釉色温润赠知音。」",
       "passive_key": "bond_gain",
       "passive_val": 0.02,
-      "passive_text": "邻里情谊增速 +2%",
+      "passive_text": "更易增进[[term:BOND_LABEL]]",
       "equip_key": "bond_gain",
       "equip_val": 0.15,
-      "equip_text": "全营邻里情谊获取 +15%"
+      "equip_text": "更易与全营邻里增进[[term:BOND_LABEL]]"
     },
     {
       "id": "ks_story_child_kanta",
@@ -5816,7 +5816,7 @@
       "quote": "「分你小木剑，长大一起去远征！」",
       "passive_key": "bond_gain",
       "passive_val": 0.02,
-      "passive_text": "邻里情谊增速 +2%",
+      "passive_text": "更易增进[[term:BOND_LABEL]]",
       "equip_key": "rumor_cap",
       "equip_val": 1.0,
       "equip_text": "每日打听风声上限 +1"
@@ -5830,10 +5830,10 @@
       "quote": "「矿底淘的好胚，留给最铁的朋友。」",
       "passive_key": "mat_prod",
       "passive_val": 0.02,
-      "passive_text": "营地专属材料产出 +2%",
+      "passive_text": "[[term:SETTLEMENT_NAME]]专属材料产出 +2%",
       "equip_key": "mat_prod",
       "equip_val": 0.12,
-      "equip_text": "营地五系特产材料 +12%"
+      "equip_text": "[[term:SETTLEMENT_NAME]]五系特产材料 +12%"
     },
     {
       "id": "ks_sparrer_kenji",
@@ -5844,10 +5844,10 @@
       "quote": "「切磋百场不松，绑手最稳当。」",
       "passive_key": "forge_discount",
       "passive_val": 0.015,
-      "passive_text": "装备强化省金 +1.5%",
+      "passive_text": "[[term:DOCTRINES/tempering]]省金 +1.5%",
       "equip_key": "forge_discount",
       "equip_val": 0.08,
-      "equip_text": "装备强化再省金 +8%"
+      "equip_text": "[[term:DOCTRINES/tempering]]再省金 +8%"
     },
     {
       "id": "ks_snow_worker_yohei",
@@ -5858,10 +5858,10 @@
       "quote": "「大雪封路不怕，炉火烧到天明。」",
       "passive_key": "sandglass_bonus",
       "passive_val": 0.02,
-      "passive_text": "时之沙漏收益 +2%",
+      "passive_text": "[[term:ITEMS/sandglass]]收益 +2%",
       "equip_key": "sandglass_bonus",
       "equip_val": 0.18,
-      "equip_text": "时之沙漏收益 +18%"
+      "equip_text": "[[term:ITEMS/sandglass]]收益 +18%"
     },
     {
       "id": "ks_snow_child_yuki",
@@ -5875,7 +5875,7 @@
       "passive_text": "风雅珍玩掉率 +3%",
       "equip_key": "curio_drop",
       "equip_val": 0.25,
-      "equip_text": "远征风雅珍玩掉率 +25%"
+      "equip_text": "[[term:PAGE_FULL/expedition]]风雅珍玩掉率 +25%"
     },
     {
       "id": "ks_leaf_woman_akine",
@@ -5886,7 +5886,7 @@
       "quote": "「最红的秋枫，夹在账簿里正合适。」",
       "passive_key": "bond_gain",
       "passive_val": 0.02,
-      "passive_text": "邻里情谊增速 +2%",
+      "passive_text": "更易增进[[term:BOND_LABEL]]",
       "equip_key": "tea_party_wood_disc",
       "equip_val": 4.0,
       "equip_text": "围炉煮茶省木 −4"
@@ -5900,10 +5900,10 @@
       "quote": "「十场祭典好鼓槌，赠予知音。」",
       "passive_key": "expedition_loot",
       "passive_val": 0.015,
-      "passive_text": "远征结算金木 +1.5%",
+      "passive_text": "[[term:PAGE_FULL/expedition]]结算金木 +1.5%",
       "equip_key": "scavenge_chance",
       "equip_val": 0.2,
-      "equip_text": "远征凯旋额外衔回特产 +20%"
+      "equip_text": "[[term:PAGE_FULL/expedition]]凯旋额外衔回特产 +20%"
     },
     {
       "id": "ks_herb_grandma_sae",
@@ -5914,10 +5914,10 @@
       "quote": "「山野好药晒透，四季都不愁料。」",
       "passive_key": "mat_prod",
       "passive_val": 0.02,
-      "passive_text": "营地专属材料产出 +2%",
+      "passive_text": "[[term:SETTLEMENT_NAME]]专属材料产出 +2%",
       "equip_key": "mat_prod",
       "equip_val": 0.12,
-      "equip_text": "营地五系特产材料 +12%"
+      "equip_text": "[[term:SETTLEMENT_NAME]]五系特产材料 +12%"
     },
     {
       "id": "ks_bellows_boy_toru",
@@ -5928,10 +5928,10 @@
       "quote": "「轻吹即燃，拉风箱练的好手艺！」",
       "passive_key": "forge_discount",
       "passive_val": 0.015,
-      "passive_text": "装备强化省金 +1.5%",
+      "passive_text": "[[term:DOCTRINES/tempering]]省金 +1.5%",
       "equip_key": "sandglass_bonus",
       "equip_val": 0.18,
-      "equip_text": "时之沙漏收益 +18%"
+      "equip_text": "[[term:ITEMS/sandglass]]收益 +18%"
     },
     {
       "id": "ks_arena_kid_ryota",
@@ -5942,10 +5942,10 @@
       "quote": "「亲手画的小战旗，挂行囊可威风！」",
       "passive_key": "scavenge_chance",
       "passive_val": 0.02,
-      "passive_text": "远征凯旋额外特产概率 +2%",
+      "passive_text": "[[term:PAGE_FULL/expedition]]凯旋额外特产概率 +2%",
       "equip_key": "expedition_loot",
       "equip_val": 0.12,
-      "equip_text": "远征结算金木 +12%"
+      "equip_text": "[[term:PAGE_FULL/expedition]]结算金木 +12%"
     },
     {
       "id": "ks_market_woman_kayo",
@@ -5956,10 +5956,10 @@
       "quote": "「走南闯北准星砝码，摇货不吃亏。」",
       "passive_key": "restock_disc",
       "passive_val": 0.03,
-      "passive_text": "万屋招货省金 −3%",
+      "passive_text": "[[term:CAMP_HALLS_FULL/shop]]招货省金 −3%",
       "equip_key": "restock_disc",
       "equip_val": 0.25,
-      "equip_text": "万屋手摇招货省金 −25%"
+      "equip_text": "[[term:CAMP_HALLS_FULL/shop]]手摇招货省金 −25%"
     },
     {
       "id": "ks_guard_toranosuke",
@@ -5970,10 +5970,10 @@
       "quote": "「见札如见亲信，全营为你敞开。」",
       "passive_key": "camp_prod",
       "passive_val": 0.015,
-      "passive_text": "营地金木产出 +1.5%",
+      "passive_text": "[[term:SETTLEMENT_NAME]]金木产出 +1.5%",
       "equip_key": "camp_prod",
       "equip_val": 0.1,
-      "equip_text": "营地金木产出 +10%"
+      "equip_text": "[[term:SETTLEMENT_NAME]]金木产出 +10%"
     },
     {
       "id": "ks_lantern_ayane",
@@ -5987,7 +5987,7 @@
       "passive_text": "风雅珍玩掉率 +3%",
       "equip_key": "curio_drop",
       "equip_val": 0.25,
-      "equip_text": "远征风雅珍玩掉率 +25%"
+      "equip_text": "[[term:PAGE_FULL/expedition]]风雅珍玩掉率 +25%"
     },
     {
       "id": "ks_arena_master_gan",
@@ -5998,10 +5998,10 @@
       "quote": "「稳如磐石致远，留予勤勉掌阵人。」",
       "passive_key": "forge_discount",
       "passive_val": 0.015,
-      "passive_text": "装备强化省金 +1.5%",
+      "passive_text": "[[term:DOCTRINES/tempering]]省金 +1.5%",
       "equip_key": "forge_discount",
       "equip_val": 0.08,
-      "equip_text": "装备强化再省金 +8%"
+      "equip_text": "[[term:DOCTRINES/tempering]]再省金 +8%"
     },
     {
       "id": "ks_wandering_monk_ku",
@@ -6012,10 +6012,10 @@
       "quote": "「四海星辉一缕，留予星台凝炼。」",
       "passive_key": "metal_speed",
       "passive_val": 0.02,
-      "passive_text": "星台秘银提速 +2%",
+      "passive_text": "星台[[term:RESOURCES/metals]]提速 +2%",
       "equip_key": "metal_speed",
       "equip_val": 0.15,
-      "equip_text": "星台秘银产出提速 +15%"
+      "equip_text": "星台[[term:RESOURCES/metals]]产出提速 +15%"
     },
     {
       "id": "ks_banner_man_kage",
@@ -6026,10 +6026,10 @@
       "quote": "「旌旗所指粮道通，金穗挂你行囊。」",
       "passive_key": "scavenge_chance",
       "passive_val": 0.02,
-      "passive_text": "远征凯旋额外特产概率 +2%",
+      "passive_text": "[[term:PAGE_FULL/expedition]]凯旋额外特产概率 +2%",
       "equip_key": "scavenge_chance",
       "equip_val": 0.2,
-      "equip_text": "远征凯旋额外衔回特产 +20%"
+      "equip_text": "[[term:PAGE_FULL/expedition]]凯旋额外衔回特产 +20%"
     },
     {
       "id": "ks_noble_lady_fuji",
@@ -6040,10 +6040,10 @@
       "quote": "「京中莳绘小盒，识货商贾皆爱。」",
       "passive_key": "shop_buy_disc",
       "passive_val": 0.01,
-      "passive_text": "万屋采买折上折 −1%",
+      "passive_text": "[[term:CAMP_HALLS_FULL/shop]]采买折上折 −1%",
       "equip_key": "shop_sell_bonus",
       "equip_val": 0.1,
-      "equip_text": "万屋寄售全品溢价 +10%"
+      "equip_text": "[[term:CAMP_HALLS_FULL/shop]][[term:VERBS/sell]]全品溢价 +10%"
     },
     {
       "id": "ks_festival_child_maru",
@@ -6054,7 +6054,7 @@
       "quote": "「戴上如逛庙会，天天聊得开心！」",
       "passive_key": "bond_gain",
       "passive_val": 0.02,
-      "passive_text": "邻里情谊增速 +2%",
+      "passive_text": "更易增进[[term:BOND_LABEL]]",
       "equip_key": "rumor_cap",
       "equip_val": 1.0,
       "equip_text": "每日打听风声上限 +1"
@@ -6337,9 +6337,9 @@
     }
   },
   "rumor_fallbacks": [
-    "雨霁见虹与望月夜，檐下常现奇缘。",
-    "多结「知交」，全营柴米钱粮更兴旺。",
+    "雨后出虹、夜里月圆，去檐下找人一起看。",
+    "多结几位知交，大伙儿都能跟着沾光。",
     "深夜唯有更夫与夜行侠客守灯。",
-    "各时辰逛逛库房道场，常遇熟人搭手。"
+    "换个时辰去库房或道场，说不定能碰上熟人。"
   ]
 }

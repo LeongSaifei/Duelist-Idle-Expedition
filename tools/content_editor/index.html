@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>旅团内容编辑器</title>
+    <link rel="stylesheet" href="/editor.css" />
+    <script type="module" src="/editor.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <span class="seal" aria-hidden="true">旅</span
+        ><strong>旅团内容编辑器</strong>
+      </div>
+      <nav aria-label="内容模块">
+        <button data-tab="stages">远征关卡</button
+        ><button data-tab="humans">人物</button
+        ><button data-tab="monsters">魔物</button
+        ><button data-tab="neighbors">邻里</button
+        ><button data-tab="items">物品</button
+        ><button data-tab="achievements">功绩</button
+        ><button data-tab="codex">图鉴</button
+        ><button data-tab="shared_npc">共用对白</button
+        ><button data-tab="glossary">术语</button
+        ><button data-tab="copy">文案</button
+        ><button data-tab="terms">物品术语</button>
+      </nav>
+      <button id="reload">重新载入</button>
+    </header>
+    <main>
+      <aside>
+        <div class="listhead">
+          <h1 id="listtitle">物品</h1>
+          <span id="count"></span>
+        </div>
+        <label class="search"
+          ><span aria-hidden="true">⌕</span
+          ><input
+            id="search"
+            type="search"
+            placeholder="搜索名称、ID 或文字"
+            aria-label="搜索内容" /></label
+        ><select id="filter" aria-label="按用途筛选"></select
+        ><button class="create" id="create" hidden>＋ 新建物品</button>
+        <div id="records" aria-label="条目列表"></div>
+        <button id="more" hidden>显示更多</button>
+      </aside>
+      <article>
+        <div id="empty" hidden>没有匹配的条目</div>
+        <div id="detail" hidden>
+          <div class="detailhead">
+            <div id="bigicon"></div>
+            <div>
+              <small id="context"></small>
+              <h2 id="title"></h2>
+              <code id="key"></code>
+            </div>
+          </div>
+          <form id="form"></form>
+          <section>
+            <h3>文件与引用</h3>
+            <div id="refs"></div>
+          </section>
+          <footer>
+            <span role="status" id="status"></span
+            ><button id="handoff-open" type="button">模型任务书</button
+            ><button id="verify" type="button">运行验证</button
+            ><button class="primary" id="preview" type="button">
+              查看变更
+            </button>
+          </footer>
+        </div>
+      </article>
+    </main>
+    <dialog id="dialog">
+      <div class="dialoghead">
+        <h2 id="dialogtitle">变更预览</h2>
+        <button id="close" aria-label="关闭">×</button>
+      </div>
+      <pre id="output"></pre>
+      <div class="dialogfoot">
+        <button id="back">返回编辑</button
+        ><button class="primary" id="save">写入工作树</button>
+      </div>
+    </dialog>
+    <dialog id="handoff" aria-labelledby="handoff-title">
+      <form method="dialog">
+        <div class="dialoghead">
+          <h2 id="handoff-title">导出模型任务书</h2>
+          <button aria-label="关闭任务书">×</button>
+        </div>
+      </form>
+      <p>加入要交给模型的条目，可跨页面收集。</p>
+      <button id="handoff-add" type="button">加入当前条目</button>
+      <ul id="handoff-list"></ul>
+      <fieldset class="handoff-goals">
+        <legend>交给模型的工作</legend>
+        <label
+          ><input name="handoff-goal" type="checkbox" value="icons" checked />
+          补充图标</label
+        >
+        <label
+          ><input name="handoff-goal" type="checkbox" value="video" checked />
+          制作演示视频</label
+        >
+        <label
+          ><input name="handoff-goal" type="checkbox" value="refine" checked />
+          完善内容</label
+        >
+      </fieldset>
+      <label class="field"
+        ><span>补充要求（可选）</span><textarea id="handoff-notes"></textarea>
+      </label>
+      <div class="dialogfoot">
+        <span id="handoff-status" role="status"></span>
+        <button type="button" class="primary" id="handoff-download" disabled>
+          下载 Markdown
+        </button>
+      </div>
+    </dialog>
+  </body>
+</html>

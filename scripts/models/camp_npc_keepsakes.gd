@@ -140,22 +140,22 @@ static func active_bonus_summary(state: Dictionary) -> Array[String]:
 
 static func format_bonuses(totals: Dictionary) -> Array[String]:
 	var specs := [
-		["tea_spirit_max", "茶兴上限", "int", "+"],
-		["camp_prod", "营产", "pct", "+"],
-		["mat_prod", "特产材料", "pct", "+"],
-		["metal_speed", "秘银提速", "pct", "+"],
-		["forge_discount", "强化省金", "pct", "−"],
-		["shop_buy_disc", "万屋采买", "pct", "−"],
-		["shop_sell_bonus", "万屋寄售", "pct", "+"],
-		["restock_disc", "招货省金", "pct", "−"],
-		["sandglass_bonus", "沙漏收益", "pct", "+"],
-		["expedition_loot", "远征金木", "pct", "+"],
-		["curio_drop", "珍玩掉率", "pct", "+"],
-		["scavenge_chance", "凯旋拾遗", "pct", "+"],
-		["bond_gain", "情谊增速", "pct", "+"],
-		["rumor_cap", "风声上限", "int", "+"],
-		["dilemma_cap", "评理次数", "int", "+"],
-		["tea_party_wood_disc", "煮茶省木", "int", "−"],
+		["tea_spirit_max", GameText.npc_interactions("camp_npc_keepsakes.format_bonuses"), "int", "+"],
+		["camp_prod", GameText.npc_interactions("camp_npc_keepsakes.format_bonuses_2"), "pct", "+"],
+		["mat_prod", GameText.npc_interactions("camp_npc_keepsakes.format_bonuses_3"), "pct", "+"],
+		["metal_speed", GameText.npc_interactions("camp_npc_keepsakes.format_bonuses_4"), "pct", "+"],
+		["forge_discount", GameText.npc_interactions("camp_npc_keepsakes.format_bonuses_5"), "pct", "−"],
+		["shop_buy_disc", GameText.npc_interactions("camp_npc_keepsakes.format_bonuses_6"), "pct", "−"],
+		["shop_sell_bonus", GameText.npc_interactions("camp_npc_keepsakes.format_bonuses_7"), "pct", "+"],
+		["restock_disc", GameText.npc_interactions("camp_npc_keepsakes.format_bonuses_8"), "pct", "−"],
+		["sandglass_bonus", GameText.npc_interactions("camp_npc_keepsakes.format_bonuses_9"), "pct", "+"],
+		["expedition_loot", GameText.npc_interactions("camp_npc_keepsakes.format_bonuses_10"), "pct", "+"],
+		["curio_drop", GameText.npc_interactions("camp_npc_keepsakes.format_bonuses_11"), "pct", "+"],
+		["scavenge_chance", GameText.npc_interactions("camp_npc_keepsakes.format_bonuses_12"), "pct", "+"],
+		["bond_gain", GameText.npc_interactions("camp_npc_keepsakes.format_bonuses_13"), "text", ""],
+		["rumor_cap", GameText.npc_interactions("camp_npc_keepsakes.format_bonuses_14"), "int", "+"],
+		["dilemma_cap", GameText.npc_interactions("camp_npc_keepsakes.format_bonuses_15"), "int", "+"],
+		["tea_party_wood_disc", GameText.npc_interactions("camp_npc_keepsakes.format_bonuses_16"), "int", "−"],
 	]
 	var out: Array[String] = []
 	for sp: Array in specs:
@@ -166,7 +166,9 @@ static func format_bonuses(totals: Dictionary) -> Array[String]:
 		var v := float(totals.get(k, 0.0))
 		if v <= 0.0001:
 			continue
-		if mode == "int":
+		if mode == "text":
+			out.append(lbl)
+		elif mode == "int":
 			out.append("%s %s%d" % [lbl, sign_ch, int(round(v))])
 		else:
 			var pct := v * 100.0

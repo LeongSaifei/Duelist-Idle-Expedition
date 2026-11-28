@@ -8,43 +8,39 @@ const Names = preload("res://scripts/models/character_names.gd")
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
 
 ## 可扩展分卷注册表：魔物卷 / 人物卷 / 邻里卷。
-const VOLUMES := [
-	{"id": "monsters", "name": "魔物卷", "category": "Monsters", "icon": "monster"},
-	{"id": "humans", "name": "人物卷", "category": "Humans", "icon": "member"},
-	{"id": "neighbors", "name": "邻里卷", "category": "Neighbors", "icon": "home"},
-]
+static var VOLUMES: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/codex_ui.json").data["codex.volumes"])
 
 ## 图鉴收集里程碑奖励（手动领取，不破坏战斗数值校准）。
-const MILESTONES := [
-	{"id": "codex_m_1", "volume": "monsters", "name": "初绘异兽", "desc": "击败并收录 1 种远征魔物",
+static var MILESTONES := [
+	{"id": "codex_m_1", "volume": "monsters", "name": GameText.codex_ui("codex.milestones.codex_m_1.name"), "desc": GameText.codex_ui("codex.milestones.codex_m_1.desc"),
 		"kind": "monsters_defeated", "goal": 1, "reward": {"gold": 60}},
-	{"id": "codex_m_4", "volume": "monsters", "name": "荒野识途", "desc": "击败并收录 4 种远征魔物",
+	{"id": "codex_m_4", "volume": "monsters", "name": GameText.codex_ui("codex.milestones.codex_m_4.name"), "desc": GameText.codex_ui("codex.milestones.codex_m_4.desc"),
 		"kind": "monsters_defeated", "goal": 4, "reward": {"wood": 60}},
-	{"id": "codex_m_8", "volume": "monsters", "name": "异闻渐丰", "desc": "击败并收录 8 种远征魔物",
+	{"id": "codex_m_8", "volume": "monsters", "name": GameText.codex_ui("codex.milestones.codex_m_8.name"), "desc": GameText.codex_ui("codex.milestones.codex_m_8.desc"),
 		"kind": "monsters_defeated", "goal": 8, "reward": {"gold": 400}},
-	{"id": "codex_m_14", "volume": "monsters", "name": "万妖入卷", "desc": "击败并收录 14 种远征魔物",
+	{"id": "codex_m_14", "volume": "monsters", "name": GameText.codex_ui("codex.milestones.codex_m_14.name"), "desc": GameText.codex_ui("codex.milestones.codex_m_14.desc"),
 		"kind": "monsters_defeated", "goal": 14, "reward": {"metals": 1}},
-	{"id": "codex_m_30", "volume": "monsters", "name": "百鬼巡游", "desc": "击败并收录 30 种远征魔物",
+	{"id": "codex_m_30", "volume": "monsters", "name": GameText.codex_ui("codex.milestones.codex_m_30.name"), "desc": GameText.codex_ui("codex.milestones.codex_m_30.desc"),
 		"kind": "monsters_defeated", "goal": 30, "reward": {"gold": 900, "wood": 450}},
-	{"id": "codex_m_50", "volume": "monsters", "name": "群魔全录", "desc": "击败并收录全部 50 种远征魔物",
+	{"id": "codex_m_50", "volume": "monsters", "name": GameText.codex_ui("codex.milestones.codex_m_50.name"), "desc": GameText.codex_ui("codex.milestones.codex_m_50.desc"),
 		"kind": "monsters_defeated", "goal": 50, "reward": {"gold": 1800, "wood": 900, "metals": 1}},
-	{"id": "codex_h_6", "volume": "humans", "name": "群侠留影", "desc": "收录 6 位旅团武者",
+	{"id": "codex_h_6", "volume": "humans", "name": GameText.codex_ui("codex.milestones.codex_h_6.name"), "desc": GameText.codex_ui("codex.milestones.codex_h_6.desc"),
 		"kind": "humans_recruited", "goal": 6, "reward": {"gold": 300, "wood": 150}},
-	{"id": "codex_h_18", "volume": "humans", "name": "英杰云集", "desc": "收录 18 位旅团武者",
+	{"id": "codex_h_18", "volume": "humans", "name": GameText.codex_ui("codex.milestones.codex_h_18.name"), "desc": GameText.codex_ui("codex.milestones.codex_h_18.desc"),
 		"kind": "humans_recruited", "goal": 18, "reward": {"gold": 600, "wood": 300}},
-	{"id": "codex_h_36", "volume": "humans", "name": "群星荟萃", "desc": "收录 36 位旅团武者",
+	{"id": "codex_h_36", "volume": "humans", "name": GameText.codex_ui("codex.milestones.codex_h_36.name"), "desc": GameText.codex_ui("codex.milestones.codex_h_36.desc"),
 		"kind": "humans_recruited", "goal": 36, "reward": {"gold": 1200, "wood": 600}},
-	{"id": "codex_h_50", "volume": "humans", "name": "五十英杰", "desc": "收录全部 50 位旅团武者",
+	{"id": "codex_h_50", "volume": "humans", "name": GameText.codex_ui("codex.milestones.codex_h_50.name"), "desc": GameText.codex_ui("codex.milestones.codex_h_50.desc"),
 		"kind": "humans_recruited", "goal": 50, "reward": {"gold": 2000, "wood": 1000, "metals": 1}},
-	{"id": "codex_n_4", "volume": "neighbors", "name": "初闻烟火", "desc": "结识并收录 4 位营地邻里与灵伴",
+	{"id": "codex_n_4", "volume": "neighbors", "name": GameText.codex_ui("codex.milestones.codex_n_4.name"), "desc": GameText.codex_ui("codex.milestones.codex_n_4.desc"),
 		"kind": "neighbors_met", "goal": 4, "reward": {"gold": 80}},
-	{"id": "codex_n_10", "volume": "neighbors", "name": "十里芳邻", "desc": "结识并收录 10 位营地邻里与灵伴",
+	{"id": "codex_n_10", "volume": "neighbors", "name": GameText.codex_ui("codex.milestones.codex_n_10.name"), "desc": GameText.codex_ui("codex.milestones.codex_n_10.desc"),
 		"kind": "neighbors_met", "goal": 10, "reward": {"gold": 240, "wood": 160}},
-	{"id": "codex_n_14", "volume": "neighbors", "name": "满城烟火", "desc": "结识并收录 14 位营地邻里与灵伴",
+	{"id": "codex_n_14", "volume": "neighbors", "name": GameText.codex_ui("codex.milestones.codex_n_14.name"), "desc": GameText.codex_ui("codex.milestones.codex_n_14.desc"),
 		"kind": "neighbors_met", "goal": 14, "reward": {"gold": 360, "wood": 240}},
-	{"id": "codex_n_24", "volume": "neighbors", "name": "街巷盈春", "desc": "结识并收录 24 位营地邻里与灵伴",
+	{"id": "codex_n_24", "volume": "neighbors", "name": GameText.codex_ui("codex.milestones.codex_n_24.name"), "desc": GameText.codex_ui("codex.milestones.codex_n_24.desc"),
 		"kind": "neighbors_met", "goal": 24, "reward": {"gold": 520, "wood": 320}},
-	{"id": "codex_n_36", "volume": "neighbors", "name": "万家灯火", "desc": "结识并收录全部 36 位营地邻里与灵伴",
+	{"id": "codex_n_36", "volume": "neighbors", "name": GameText.codex_ui("codex.milestones.codex_n_36.name"), "desc": GameText.codex_ui("codex.milestones.codex_n_36.desc"),
 		"kind": "neighbors_met", "goal": 36, "reward": {"gold": 800, "wood": 480, "metals": 1}},
 ]
 
@@ -96,11 +92,11 @@ static func _ensure_catalog() -> void:
 		var region_name := String(Data.REGIONS[first_region].name)
 		var stage_name := Expedition.stage_name_at(int(entry.first_stage))
 		if bool(entry.boss):
-			entry["clue"] = "镇守「%s」· %s（区域决斗）" % [region_name, stage_name]
+			entry["clue"] = GameText.codex_ui("codex.ensure_catalog") % [region_name, stage_name]
 		elif (entry.regions as Array).size() > 1:
-			entry["clue"] = "常见于「%s」等 %d 处远征区域，首现于%s" % [region_name, (entry.regions as Array).size(), stage_name]
+			entry["clue"] = GameText.codex_ui("codex.ensure_catalog_2") % [region_name, (entry.regions as Array).size(), stage_name]
 		else:
-			entry["clue"] = "出没于「%s」· %s" % [region_name, stage_name]
+			entry["clue"] = GameText.codex_ui("codex.ensure_catalog_3") % [region_name, stage_name]
 	_playable_monsters_cache = ordered
 	_boss_monsters_cache = bosses
 
@@ -363,7 +359,7 @@ static func reward_label(reward: Dictionary) -> String:
 		var amount := int(reward.get(key, 0))
 		if amount <= 0:
 			continue
-		var label := "金币" if key == "gold" else "木材" if key == "wood" else "秘银"
+		var label := GameText.codex_ui("codex.reward_label.label") if key == "gold" else GameText.codex_ui("codex.reward_label") if key == "wood" else GameText.codex_ui("codex.reward_label_2")
 		parts.append("%s ×%d" % [label, amount])
 	return "、".join(parts)
 

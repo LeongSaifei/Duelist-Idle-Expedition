@@ -77,7 +77,7 @@ func _build() -> void:
 	head.add_child(team_icon)
 
 	title_label = Label.new()
-	title_label.text = "甲队药油"
+	title_label.text = GameText.battle_ui("expedition_oil_popover.build.title_label_text")
 	UI.Typography.apply(title_label, &"heading")
 	title_label.add_theme_font_size_override("font_size", 13)
 	title_label.add_theme_color_override("font_color", UI.INK)
@@ -114,7 +114,7 @@ func _build() -> void:
 
 	forge_link_button = Button.new()
 	forge_link_button.name = "OilSlipForgeButton"
-	forge_link_button.text = "锻坊熬制 →"
+	forge_link_button.text = GameText.battle_ui("expedition_oil_popover.build.forge_link_button_text")
 	forge_link_button.focus_mode = Control.FOCUS_NONE
 	forge_link_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	forge_link_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -144,7 +144,7 @@ func present(forge_snap: Dictionary, selected_team: int) -> void:
 	_selected_team = clampi(selected_team, 0, TEAM_COLORS.size() - 1)
 	team_icon.texture = MapChrome.team_banner_texture(_selected_team, true)
 	var tname := Glossary.team_name(_selected_team)
-	title_label.text = "%s药油" % tname
+	title_label.text = GameText.battle_ui("expedition_oil_popover.present.title_label_text") % tname
 	title_label.add_theme_color_override("font_color", TEAM_COLORS[_selected_team])
 
 	var team_oils: Array = forge_snap.get("team_oils", [])
@@ -152,7 +152,7 @@ func present(forge_snap: Dictionary, selected_team: int) -> void:
 	var active_id := String(cur.get("id", ""))
 	var active_charges := int(cur.get("charges", 0))
 	if not active_id.is_empty() and active_charges > 0:
-		active_status_label.text = "余%d场" % active_charges
+		active_status_label.text = GameText.battle_ui("expedition_formation_presenter.refresh_team_oil_button.lbl_txt") % active_charges
 		active_status_label.add_theme_color_override("font_color", UI.GREEN)
 	else:
 		active_status_label.text = ""
@@ -187,7 +187,7 @@ func _build_oil_row(entry: Dictionary, active_id: String, active_charges: int) -
 	btn.focus_mode = Control.FOCUS_NONE
 	btn.disabled = not ok
 	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if ok else Control.CURSOR_ARROW
-	btn.tooltip_text = ("%s（库存 %d）· %s\n点击立即为%s涂抹（自动保存）" % [oname, stock, eff, Glossary.team_name(_selected_team)]) if ok else ("%s · %s\n%s" % [oname, eff, reason if not reason.is_empty() else "暂无库存，可前往兵装锻坊熬制"])
+	btn.tooltip_text = (GameText.tooltips("expedition_oil_popover.build_oil_row.btn") % [oname, stock, eff, Glossary.team_name(_selected_team)]) if ok else (GameText.tooltips("expedition_oil_popover.btn.format") % [oname, eff, reason if not reason.is_empty() else GameText.tooltips("expedition_oil_popover.build_oil_row.btn_2")])
 
 	var norm := UI.flat_box({
 		"bg_color": Color("edf1e3") if is_active else (Color("f0e7d4") if ok else Color("eee7d8", 0.62)),
@@ -277,7 +277,7 @@ func _build_oil_row(entry: Dictionary, active_id: String, active_charges: int) -
 	if is_active:
 		var act_lbl := Label.new()
 		act_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		act_lbl.text = "生效"
+		act_lbl.text = GameText.battle_ui("expedition_oil_popover.build_oil_row.act_lbl_text")
 		UI.Typography.apply(act_lbl, &"caption")
 		act_lbl.add_theme_font_size_override("font_size", 9)
 		act_lbl.add_theme_color_override("font_color", UI.GREEN)

@@ -1,0 +1,8 @@
+{
+	"MarginContainer/PanelContainer/VBoxContainer/HBoxContainer/ModalCancel": {
+		"text": "取消"
+	},
+	"MarginContainer/PanelContainer/VBoxContainer/HBoxContainer/ModalOk": {
+		"text": "确定"
+	}
+}

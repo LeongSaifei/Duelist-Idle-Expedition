@@ -14,8 +14,8 @@ const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
 const NpcPortrait = preload("res://scripts/views/camp/camp_npc_portrait.gd")
 const CodexContract = preload("res://scripts/contracts/codex_contract.gd")
 const FIGURE_DEPTH_SHADER = preload("res://assets/ui/shaders/codex_figure_depth.gdshader")
-const STAT_LABELS = Specs.STAT_LABELS
-const VOLUME_TABS = Specs.VOLUME_TABS
+static var STAT_LABELS := Specs.STAT_LABELS
+static var VOLUME_TABS := Specs.VOLUME_TABS
 const BOOK_LEFT = Specs.BOOK_LEFT
 const BOOK_TOP = Specs.BOOK_TOP
 const BOOK_RIGHT_MARGIN = Specs.BOOK_RIGHT_MARGIN
@@ -312,7 +312,7 @@ static func _build_ui(host: Control) -> void:
 	host.curl_prev_btn.name = "PrevPageCurl"
 	host.curl_prev_btn.flat = true
 	host.curl_prev_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	host.curl_prev_btn.tooltip_text = "翻至上一条 · ←"
+	host.curl_prev_btn.tooltip_text = GameText.tooltips("codex_page_canvas.build_ui.host_curl_prev_btn")
 	for st in ["normal", "hover", "pressed", "focus"]:
 		host.curl_prev_btn.add_theme_stylebox_override(st, StyleBoxEmpty.new())
 	host.curl_prev_btn.mouse_entered.connect(func():
@@ -330,7 +330,7 @@ static func _build_ui(host: Control) -> void:
 	host.curl_next_btn.name = "NextPageCurl"
 	host.curl_next_btn.flat = true
 	host.curl_next_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	host.curl_next_btn.tooltip_text = "翻至下一条 · →"
+	host.curl_next_btn.tooltip_text = GameText.tooltips("codex_page_canvas.build_ui.host_curl_next_btn")
 	for st in ["normal", "hover", "pressed", "focus"]:
 		host.curl_next_btn.add_theme_stylebox_override(st, StyleBoxEmpty.new())
 	host.curl_next_btn.mouse_entered.connect(func():
@@ -383,7 +383,7 @@ static func _build_left_directory(host: Control) -> void:
 
 	host.volume_title_label = Label.new()
 	host.volume_title_label.name = "VolumeTitle"
-	host.volume_title_label.text = "魔物卷"
+	host.volume_title_label.text = GameText.codex_ui("codex_page_canvas.build_left_directory.host_volume_title_label_text")
 	Typography.apply(host.volume_title_label, &"heading")
 	host.volume_title_label.add_theme_font_size_override("font_size", 18)
 	host.volume_title_label.add_theme_color_override("font_color", UI.INK)
@@ -405,10 +405,10 @@ static func _build_left_directory(host: Control) -> void:
 	# 仅在存在未读条目时静默浮现的「未读 →」朱墨速跳签
 	host.unread_jump_btn = Button.new()
 	host.unread_jump_btn.name = "JumpUnread"
-	host.unread_jump_btn.text = "未读 →"
+	host.unread_jump_btn.text = GameText.codex_ui("codex_page_canvas.build_left_directory.host_unread_jump_btn_text")
 	host.unread_jump_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	host.unread_jump_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	host.unread_jump_btn.tooltip_text = "前往下一条未读的新收录条目"
+	host.unread_jump_btn.tooltip_text = GameText.tooltips("codex_page_canvas.build_left_directory.host_unread_jump_btn")
 	Typography.apply(host.unread_jump_btn, &"section")
 	host.unread_jump_btn.add_theme_font_size_override("font_size", 11)
 	_apply_ink_tab_skin(host, host.unread_jump_btn, true)
@@ -420,7 +420,7 @@ static func _build_left_directory(host: Control) -> void:
 
 	host.origin_back_btn = Button.new()
 	host.origin_back_btn.name = "ReturnToOrigin"
-	host.origin_back_btn.text = "返回远征"
+	host.origin_back_btn.text = GameText.codex_ui("codex_page_canvas.build_left_directory.host_origin_back_btn_text")
 	host.origin_back_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	host.origin_back_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	Typography.apply(host.origin_back_btn, &"section")
@@ -488,7 +488,7 @@ static func _build_left_directory(host: Control) -> void:
 	host.upcoming_toggle_btn = Button.new()
 	host.upcoming_toggle_btn.name = "UpcomingToggle"
 	host.upcoming_toggle_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	host.upcoming_toggle_btn.tooltip_text = "展开或收起尚未登场的条目"
+	host.upcoming_toggle_btn.tooltip_text = GameText.tooltips("codex_page_canvas.build_left_directory.host_upcoming_toggle_btn")
 	Typography.apply(host.upcoming_toggle_btn, &"caption")
 	_apply_ink_tab_skin(host, host.upcoming_toggle_btn, true)
 	host.upcoming_toggle_btn.pressed.connect(func():
@@ -515,14 +515,14 @@ static func _build_left_directory(host: Control) -> void:
 	host.empty_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	host.empty_box.add_theme_constant_override("separation", 8)
 	var empty_label  := Label.new()
-	empty_label.text = "无匹配条目"
+	empty_label.text = GameText.codex_ui("codex_page_canvas.build_left_directory.empty_label_text")
 	empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Typography.apply(empty_label, &"body")
 	empty_label.add_theme_color_override("font_color", UI.MUTED)
 	host.empty_box.add_child(empty_label)
 	host.empty_reset = Button.new()
 	host.empty_reset.name = "ResetFilters"
-	host.empty_reset.text = "清除筛选"
+	host.empty_reset.text = GameText.codex_ui("codex_page_canvas.build_left_directory.host_empty_reset_text")
 	host.empty_reset.theme_type_variation = "QuietButton"
 	host.empty_reset.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	host.empty_reset.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -562,7 +562,7 @@ static func _build_right_monograph(host: Control) -> void:
 	host.detail_prev_btn.text = "‹"
 	host.detail_prev_btn.custom_minimum_size = Vector2(24, 20)
 	host.detail_prev_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	host.detail_prev_btn.tooltip_text = "上一页 · ←"
+	host.detail_prev_btn.tooltip_text = GameText.tooltips("codex_page_canvas.build_right_monograph.host_detail_prev_btn")
 	Typography.apply(host.detail_prev_btn, &"heading")
 	host.detail_prev_btn.add_theme_font_size_override("font_size", 16)
 	_apply_ink_tab_skin(host, host.detail_prev_btn, true)
@@ -579,7 +579,7 @@ static func _build_right_monograph(host: Control) -> void:
 	host.detail_next_btn.text = "›"
 	host.detail_next_btn.custom_minimum_size = Vector2(24, 20)
 	host.detail_next_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	host.detail_next_btn.tooltip_text = "下一页 · →"
+	host.detail_next_btn.tooltip_text = GameText.tooltips("codex_page_canvas.build_right_monograph.host_detail_next_btn")
 	Typography.apply(host.detail_next_btn, &"heading")
 	host.detail_next_btn.add_theme_font_size_override("font_size", 16)
 	_apply_ink_tab_skin(host, host.detail_next_btn, true)
@@ -722,10 +722,10 @@ static func _build_right_monograph(host: Control) -> void:
 
 	host.detail_roster_btn = Button.new()
 	host.detail_roster_btn.name = "InspectInRoster"
-	host.detail_roster_btn.text = "居所 →"
+	host.detail_roster_btn.text = GameText.codex_ui("codex_page_canvas.build_right_monograph.host_detail_roster_btn_text")
 	host.detail_roster_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	host.detail_roster_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	host.detail_roster_btn.tooltip_text = "在居所中查看"
+	host.detail_roster_btn.tooltip_text = GameText.tooltips("codex_page_canvas.build_right_monograph.host_detail_roster_btn")
 	Typography.apply(host.detail_roster_btn, &"caption")
 	_apply_ink_tab_skin(host, host.detail_roster_btn, true)
 	host.detail_roster_btn.add_theme_color_override("font_color", Color("736350"))
@@ -741,10 +741,10 @@ static func _build_right_monograph(host: Control) -> void:
 
 	host.detail_visit_btn = Button.new()
 	host.detail_visit_btn.name = "VisitNeighborButton"
-	host.detail_visit_btn.text = "拜访 →"
+	host.detail_visit_btn.text = GameText.codex_ui("codex_page_canvas.build_right_monograph.host_detail_visit_btn_text")
 	host.detail_visit_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	host.detail_visit_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	host.detail_visit_btn.tooltip_text = "前往本阵「邻里」拜访"
+	host.detail_visit_btn.tooltip_text = GameText.tooltips("codex_page_canvas.build_right_monograph.host_detail_visit_btn")
 	Typography.apply(host.detail_visit_btn, &"caption")
 	_apply_ink_tab_skin(host, host.detail_visit_btn, true)
 	host.detail_visit_btn.add_theme_color_override("font_color", Color("736350"))
@@ -1040,7 +1040,7 @@ static func _draw_neighbor_bond_beads(host: Control) -> void:
 	var fsize  := 11
 	var y_mid  = s.y * 0.5
 	var baseline  = y_mid + (font.get_ascent(fsize) - font.get_descent(fsize)) * 0.5
-	var titles  := ["初识", "熟络", "知交", "莫逆", "挚友"]
+	var titles  := [GameText.codex_ui("codex_page_canvas.draw_neighbor_bond_beads.titles"), GameText.codex_ui("codex_page_canvas.draw_neighbor_bond_beads.titles_2"), GameText.codex_ui("codex_page_canvas.draw_neighbor_bond_beads.titles_3"), GameText.codex_ui("codex_page_canvas.draw_neighbor_bond_beads.titles_4"), GameText.codex_ui("codex_page_canvas.draw_neighbor_bond_beads.titles_5")]
 	var step  := minf(76.0, maxf(54.0, (s.x - 42.0) / 5.0))
 	for i in 5:
 		var lv  := i + 1

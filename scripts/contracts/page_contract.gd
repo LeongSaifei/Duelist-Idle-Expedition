@@ -70,7 +70,7 @@ static func make_environment(camp_dock: Node, presentation: Dictionary = {}) -> 
 		"event_id": String(camp_dock.active_event_id) if "active_event_id" in camp_dock else "",
 		"term_decor": String(camp_dock.active_term_decor) if "active_term_decor" in camp_dock else "",
 		"weather_category": weather_category(cond, weather_rates),
-		"weather_label": String(cond.get("weather_name", cond.get("weather_label", "晴朗"))),
+		"weather_label": String(cond.get("weather_name", cond.get("weather_label", GameText.interface("page_contract.make_environment")))),
 		"calendar_context": {
 			"day": int(cond.get("day", 0)),
 			"festival_id": String(cond.get("festival_id", "")),

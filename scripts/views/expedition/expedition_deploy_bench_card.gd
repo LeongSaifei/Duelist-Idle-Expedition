@@ -87,10 +87,10 @@ func _init(library: Library, entry: Dictionary, motion: bool) -> void:
 	add_child(_name_tag)
 
 	if busy:
-		tooltip_text = "%s · Lv.%d（%s）· 已在%s" % [hname, hlv, hjob, busy_label]
+		tooltip_text = GameText.tooltips("expedition_deploy_bench_card.init.tooltip_text") % [hname, hlv, hjob, busy_label]
 	else:
-		var fixed_txt := " · 可驻高台" if can_fixed else ""
-		tooltip_text = "%s · Lv.%d（%s）· 费 %d%s\n拖入红区上阵 · 双击快捷入阵" % [hname, hlv, hjob, hcost, fixed_txt]
+		var fixed_txt := GameText.battle_ui("expedition_deploy_bench_card.init.fixed_txt") if can_fixed else ""
+		tooltip_text = GameText.tooltips("expedition_deploy_bench_card.init.tooltip_text_2") % [hname, hlv, hjob, hcost, fixed_txt]
 
 	mouse_entered.connect(func():
 		if not busy:

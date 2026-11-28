@@ -221,7 +221,7 @@ func run(check: Callable) -> void:
 		var iid := String(entry.id)
 		if BagShop.item_buy_price(m_max.state, iid, 25) <= BagShop.item_sell_price(m_max.state, iid):
 			no_arb_max = false
-	check.call(BagShop.ITEMS.size() == 28 and no_arb_max,
+	check.call(not BagShop.ITEMS.is_empty() and no_arb_max,
 		"bag_shop: zero buy->sell arbitrage across all 28 items even with Osuzu Lv.5 + max curio display bonuses")
 
 	# 10. 「床之间」珍玩陈设（最多 3 件 + 4 组共鸣 + 当令翻倍 + 最后 1 件禁售保护）

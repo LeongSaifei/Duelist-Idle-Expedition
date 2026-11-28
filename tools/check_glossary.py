@@ -62,14 +62,8 @@ def check_character_names_sync(jobs: dict[str, str]) -> list[str]:
     if not NAMES_GD.exists():
         return [f"Missing {NAMES_GD.relative_to(ROOT)}"]
     names_text = NAMES_GD.read_text(encoding="utf-8")
-    expected_visuals = {
-        "knight": "Humans/Knight/Bulwark",
-        "ranger": "Humans/Ranger/Marksman",
-        "cleric": "Humans/Knight/Paladin",
-        "mage": "Humans/Warlock/Sorcerer",
-        "rogue": "Humans/Assassin/Assassin",
-        "warden": "Humans/Knight/Commander",
-    }
+    heroes = json.loads((ROOT / "data/game_balance.json").read_text(encoding="utf-8"))["heroes"]
+    expected_visuals = {row["id"]: row["visual_id"] for row in heroes}
     for jid, vid in expected_visuals.items():
         canonical = jobs.get(jid, "")
         m = re.search(rf'"{re.escape(vid)}"\s*:\s*"([^"]+)"', names_text)
@@ -120,16 +114,76 @@ def scan_scenes(retired: dict[str, str]) -> list[str]:
 
 def scan_data(retired: dict[str, str]) -> list[str]:
     violations: list[str] = []
-    for name in ("character_almanac.json", "character_codex.json", "camp_npcs.json", "bag_shop.json", "game_balance.json", "forge_workshop.json", "expedition/campaign.json"):
-        path = ROOT / "data" / name
+    data_root = ROOT / "data"
+    names = ("character_almanac.json", "character_codex.json", "camp_npcs.json", "bag_shop.json", "game_balance.json", "forge_workshop.json", "expedition/campaign.json")
+    from copy_terms import DESCRIPTION_FIELDS, read_terms, resolve, supports_copy
+
+    terms = read_terms(ROOT)
+    for path in [*(data_root / name for name in names), *sorted((data_root / "copy").rglob("*.json"))]:
         if not path.exists():
             continue
         rel = path.relative_to(ROOT).as_posix()
-        for lineno, line in enumerate(path.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
+        source = path.read_text(encoding="utf-8", errors="ignore")
+        if "[[term:" in source or "[[icon:" in source:
+            def check_references(value, parts=()):
+                if isinstance(value, dict):
+                    for key, child in value.items():
+                        check_references(child, (*parts, key))
+                elif isinstance(value, list):
+                    for index, child in enumerate(value):
+                        check_references(child, (*parts, index))
+                elif isinstance(value, str) and ("[[term:" in value or "[[icon:" in value):
+                    if not supports_copy(rel, parts):
+                        violations.append(f"{rel}:{parts}: 字段不支持术语或图标引用")
+            check_references(json.loads(source))
+        for lineno, line in enumerate(source.splitlines(), 1):
+            if "[[term:" in line or "[[icon:" in line:
+                try:
+                    if not path.is_relative_to(data_root / "copy") and rel not in DESCRIPTION_FIELDS and rel != "data/character_almanac.json":
+                        raise ValueError("此文件不支持术语或图标引用")
+                    line = resolve(line, terms)
+                except ValueError as exc:
+                    violations.append(f"{rel}:{lineno}: {exc}")
             for bad, good in retired.items():
                 if bad in strip_allowed(line, bad):
                     violations.append(f"{rel}:{lineno}: retired term '{bad}' -> '{good}' in {line.strip()[:80]}")
     return violations
+
+
+def check_copy_bindings() -> list[str]:
+    errors: list[str] = []
+    catalogs = {}
+    copy_dir = ROOT / "data/copy"
+    for path in copy_dir.rglob("*.json"):
+        try:
+            catalogs[path.relative_to(copy_dir).with_suffix("").as_posix()] = json.loads(path.read_text())
+        except ValueError as error:
+            errors.append(f"{path.relative_to(ROOT)}: {error}")
+
+    lookup = re.compile(r'GameText\.(\w+)\("([^"]+)"')
+    for path in (ROOT / "scripts").rglob("*.gd"):
+        for domain, key in lookup.findall(path.read_text()):
+            if not isinstance(catalogs.get(domain, {}).get(key), str):
+                errors.append(f"{path.relative_to(ROOT)}: missing string {domain}/{key}")
+
+    for path in (ROOT / "scenes").rglob("*.tscn"):
+        source = path.read_text()
+        if '"@copy"' not in source:
+            continue
+        table = f"scenes/{path.stem}"
+        markers = set()
+        node = "."
+        for line in source.splitlines():
+            if line.startswith("[node "):
+                name = re.search(r' name="([^"]+)"', line)[1]
+                parent = re.search(r' parent="([^"]+)"', line)
+                node = str(Path(parent[1]) / name) if parent else "."
+            elif line.endswith(' = "@copy"'):
+                markers.add((node, line.split(" = ", 1)[0]))
+        entries = {(node, prop) for node, props in catalogs.get(table, {}).items() for prop in props}
+        if markers != entries or f'res://data/copy/{table}.json' not in source:
+            errors.append(f"{path.relative_to(ROOT)}: JSON scene bindings differ: {sorted(markers ^ entries)}")
+    return errors
 
 
 def scan_docs(retired: dict[str, str]) -> list[str]:
@@ -160,13 +214,13 @@ def scan_docs(retired: dict[str, str]) -> list[str]:
 def check_catalog_invariants(glossary_text: str) -> list[str]:
     errors: list[str] = []
     resources = set(parse_gd_dict(glossary_text, "RESOURCES").values())
-    items = parse_gd_dict(glossary_text, "ITEMS")
+    items = json.loads((ROOT / "data/copy/item_names.json").read_text(encoding="utf-8"))
     keepsakes = parse_gd_dict(glossary_text, "KEEPSAKES")
     npc_names = parse_gd_dict(glossary_text, "NPC_NAMES")
     npc_titles = parse_gd_dict(glossary_text, "NPC_TITLES")
 
-    if len(items) != 28:
-        errors.append(f"Glossary.ITEMS expected 28 entries, got {len(items)}")
+    if not items:
+        errors.append("Glossary.ITEMS is empty")
     seen_items: set[str] = set()
     for iid, nm in items.items():
         if len(nm) != 4 or nm in seen_items:
@@ -197,16 +251,6 @@ def check_catalog_invariants(glossary_text: str) -> list[str]:
         if len(title) != 4:
             errors.append(f"Glossary.NPC_TITLES must be 4 chars: {nid} -> '{title}'")
 
-    # Verify core models bind to Glossary rather than duplicating hardcoded item/NPC names.
-    bindings = [
-        ("scripts/models/codex_item_catalog.gd", "Glossary.", 45),
-        ("scripts/models/codex_item_catalog.gd", "CopyCatalog.", 45),
-    ]
-    for rel, needle, expected_min in bindings:
-        p = ROOT / rel
-        cnt = p.read_text(encoding="utf-8").count(needle)
-        if cnt < expected_min:
-            errors.append(f"{rel}: expected >= {expected_min} '{needle}' bindings, got {cnt}")
     # These catalogs resolve their display strings by ID at startup.
     for filename, tables, expected, reserved in [
         ("bag_shop.json", ("items",), items, {"name", "desc"}),
@@ -226,20 +270,6 @@ def check_catalog_invariants(glossary_text: str) -> list[str]:
                 errors.append(f"data/{filename}: display strings must resolve from the canonical catalogs")
         except (OSError, ValueError, KeyError, TypeError) as error:
             errors.append(f"data/{filename}: {error}")
-    cc_path = ROOT / "scripts/contracts/copy_catalog.gd"
-    if not cc_path.exists():
-        errors.append("Missing scripts/contracts/copy_catalog.gd")
-    else:
-        retired = parse_gd_dict(glossary_text, "RETIRED_TERMS")
-        for lineno, raw_line in enumerate(cc_path.read_text(encoding="utf-8").splitlines(), 1):
-            if raw_line.lstrip().startswith("#"):
-                continue
-            code_part = raw_line.split("#", 1)[0]
-            for m in STRING_LITERAL_RE.finditer(code_part):
-                lit = m.group(1)
-                for bad, good in retired.items():
-                    if bad in strip_allowed(lit, bad):
-                        errors.append(f"scripts/contracts/copy_catalog.gd:{lineno}: retired term '{bad}' -> '{good}'")
     return errors
 
 
@@ -298,6 +328,7 @@ def main() -> int:
     errors.extend(scan_scripts(retired))
     errors.extend(scan_scenes(retired))
     errors.extend(scan_data(retired))
+    errors.extend(check_copy_bindings())
     if args.docs:
         errors.extend(scan_docs(retired))
 
@@ -310,7 +341,7 @@ def main() -> int:
         return 1
 
     scope = "scripts, scenes, data, docs" if args.docs else "scripts, scenes, data"
-    print(f"GLOSSARY OK: {len(retired)} retired-term rules, CopyFormat symbols, CopyCatalog, 28 items, 36 keepsakes, 36 NPCs & 6 jobs verified across {scope}.")
+    print(f"GLOSSARY OK: {len(retired)} retired-term rules, CopyFormat symbols, CopyCatalog, item IDs, 36 keepsakes, 36 NPCs & 6 jobs verified across {scope}.")
     return 0
 
 

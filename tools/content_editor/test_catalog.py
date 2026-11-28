@@ -1,0 +1,297 @@
+"""Regression coverage for preserving unrelated work across browser edits."""
+
+import json
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import stages
+import people
+import editorial
+import catalog
+from catalog import Catalog, Conflict, DESCS, ITEM_FILES, NAMES, SHOP
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+class ContentEditing(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        for f in (
+            *ITEM_FILES,
+            *editorial.SOURCES,
+            *set().union(*people.SOURCES.values()),
+            *stages.FILES,
+            stages.LANDMARKS,
+            catalog.ICON_SCRIPT,
+            "scripts/contracts/glossary.gd",
+            "data/copy/npc_dialogue.json",
+        ):
+            dst = self.root / f
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / f, dst)
+        self.store = Catalog(self.root)
+        self.records = self.store.index()["records"]
+
+    def fresh(self):
+        base = next(
+            r
+            for r in self.records
+            if r["module"] == "items" and r["key"] == "timber_bundle"
+        )
+        return {
+            **base,
+            "create": True,
+            "key": "editor_test_bundle",
+            "value": {**base["value"], "id": "editor_test_bundle", "name": "试制木箱"},
+        }
+
+    def test_existing_records_round_trip(self):
+        for record in self.records:
+            if record["module"] in ("items", *people.MODULES):
+                self.assertFalse(self.store.proposal(record)[1], record["key"])
+
+    def test_stage_scopes_and_art_are_independent(self):
+        def stage():
+            return next(
+                r for r in stages.index(self.store)[0] if r["key"] == "stage_011"
+            )
+
+        record = stage()
+        raw, data = stages.prepare(self.store, record)
+        self.assertEqual(self.store.diff(raw, data)[1], {})
+        record["value"]["template"]["waves"][0]["enemies"][0]["hp"] = 7
+        record["value"]["profile"] = "night"
+        raw, data = stages.prepare(self.store, record)
+        overrides = data[stages.CAMPAIGN]["stage_overrides"]
+        self.assertEqual(set(overrides), {"stage_011"})
+        self.assertNotEqual(
+            data[stages.CAMPAIGN]["stage_templates"][0]["waves"][0]["enemies"][0]["hp"],
+            7,
+        )
+        self.assertEqual(
+            data[stages.ART]["levels"]["stage_011"]["effects"]["profile"], "night"
+        )
+        self.store.commit(raw, self.store.diff(raw, data)[1])
+        self.assertRaises(Conflict, stages.prepare, self.store, record)
+        record = stage()
+        record["value"]["scope"] = "inherit"
+        raw, data = stages.prepare(self.store, record)
+        self.assertNotIn("stage_overrides", data[stages.CAMPAIGN])
+        self.assertEqual(set(self.store.diff(raw, data)[1]), {stages.CAMPAIGN})
+        record["value"]["scope"] = "shared"
+        record["value"]["template"]["desc"] = "共享波次"
+        raw, data = stages.prepare(self.store, record)
+        self.assertEqual(
+            data[stages.CAMPAIGN]["stage_templates"][0]["desc"], "共享波次"
+        )
+        self.assertNotEqual(
+            data[stages.CAMPAIGN]["stage_overrides"]["stage_011"]["desc"], "共享波次"
+        )
+
+    def test_invalid_stage_payload(self):
+        record = next(r for r in self.records if r["key"] == "stage_011")
+        record["value"]["template"]["waves"][0]["enemies"][0]["hp"] = -1
+        with self.assertRaises(ValueError):
+            stages.prepare(self.store, record)
+
+    def test_preview_then_save(self):
+        req = self.fresh()
+        before = self.store.read(ITEM_FILES)
+        raw, changes, diff = self.store.proposal(req)
+        self.assertEqual(before, self.store.read(ITEM_FILES))
+        self.assertIn("试制木箱", diff)
+        self.store.commit(raw, changes)
+        saved = next(
+            r
+            for r in self.store.index()["records"]
+            if r["module"] == "items" and r["key"] == req["key"]
+        )
+        self.assertEqual(saved["value"], req["value"])
+        with self.assertRaises(Conflict):
+            self.store.proposal(req)
+        req["revision"] = saved["revision"]
+        with self.assertRaises(ValueError):
+            self.store.proposal(req)
+
+    def test_reject_external_change_and_restore_partial_write(self):
+        raw, changes, _ = self.store.proposal(self.fresh())
+        atomic = catalog.atomic
+
+        def fail(path, content):
+            if path == self.root / NAMES:
+                raise OSError("disk unavailable")
+            atomic(path, content)
+
+        with patch.object(catalog, "atomic", fail), self.assertRaises(OSError):
+            self.store.commit(raw, changes)
+        self.assertEqual(self.store.read(ITEM_FILES), raw)
+        (self.root / DESCS).write_bytes(raw[DESCS] + b"\n")
+        with self.assertRaises(Conflict):
+            self.store.commit(raw, changes)
+        self.assertEqual((self.root / SHOP).read_bytes(), raw[SHOP])
+
+    def test_wish_template_and_private_bond(self):
+        wish = next(r for r in self.records if "rumor.wish" in r["key"])
+        for text in ("想要{gift}", "最多减少 5 点情谊。{gift}{neighbor}"):
+            with self.assertRaises(ValueError):
+                self.store.proposal({**wish, "value": {"text": text}})
+        raw, changes, _ = self.store.proposal(
+            {**wish, "value": {"text": "「{gift}」是{neighbor}的心愿。"}}
+        )
+        self.store.commit(raw, changes)
+
+    def test_neighbor_dialogue_and_routines(self):
+        doc = json.loads((self.root / people.NEIGHBORS).read_bytes())
+        for table in ("base", "extra"):
+            key = doc[table][0]["id"]
+            row = next(
+                r
+                for r in self.store.index()["records"]
+                if r["key"] == key and r["module"] == "neighbors"
+            )
+            row["value"]["texts"]["profile/gift_reply"] = "情谊值为 30"
+            with self.assertRaises(ValueError):
+                self.store.proposal(row)
+            row["value"]["texts"]["profile/gift_reply"] = "这份心意，我收下了。"
+            row["value"]["schedule"]["midday"]["activity"] = "整理行囊"
+            raw, changes, _ = self.store.proposal(row)
+            self.assertEqual(list(changes), [people.NEIGHBORS])
+            self.store.commit(raw, changes)
+            fresh = next(
+                r
+                for r in self.store.index()["records"]
+                if r["key"] == key and r["module"] == "neighbors"
+            )
+            self.assertEqual(fresh["value"], row["value"])
+
+    def test_pool_transfer_and_region_replacement(self):
+        human = next(
+            r for r in self.records if r["module"] == "humans" and not r["default_for"]
+        )
+        old = human["value"]["pool"]
+        new = "mage" if old != "mage" else "knight"
+        human["value"]["pool"] = new
+        raw, changes, _ = self.store.proposal(human)
+        pools = json.loads(changes[people.BALANCE])["visual_pools"]
+        self.assertEqual(
+            [j for j, pool in pools.items() if human["key"] in pool], [new]
+        )
+        monster = next(r for r in self.records if r["module"] == "monsters")
+        campaign = json.loads((self.root / people.CAMPAIGN).read_bytes())
+        region = next(
+            i
+            for i in range(len(campaign["regions"]))
+            if people.roster(campaign, i)["warrior"] != monster["key"]
+        )
+        monster["value"]["assignments"] = [
+            dict(region=region, slot="warrior", visual=monster["key"])
+        ]
+        raw, changes, _ = self.store.proposal(monster)
+        campaign["region_enemy_visuals"][region]["warrior"] = monster["key"]
+        self.assertEqual(json.loads(changes[people.CAMPAIGN]), campaign)
+        self.store.commit(raw, changes)
+        with self.assertRaises(Conflict):
+            self.store.proposal(monster)
+
+    def test_editorial_records_round_trip(self):
+        for record in self.records:
+            if record["module"] in editorial.MODULES and not record.get("target"):
+                self.assertFalse(self.store.proposal(record)[1], record["key"])
+
+    def test_rename_default_keeps_workbook_and_glossary_in_sync(self):
+        for module, key, field in (
+            ("humans", "Humans/Knight/Bulwark", "name"),
+            ("glossary", "JOBS/knight", "词条"),
+        ):
+            row = next(
+                r
+                for r in self.store.index()["records"]
+                if (r["module"], r["key"]) == (module, key)
+            )
+            row["value"][field] += "武士"
+            raw, changes, diff = self.store.proposal(row)
+            self.assertIn(editorial.workbook.SOURCE, diff)
+            self.assertEqual(
+                set(changes), {editorial.workbook.SOURCE, people.NAMES, people.GLOSSARY}
+            )
+            self.store.commit(raw, changes)
+            self.assertEqual(
+                editorial.workbook.sync.render(self.root),
+                (self.root / people.NAMES).read_text(),
+            )
+            with self.assertRaises(Conflict):
+                self.store.proposal(row)
+
+    def test_binary_workbook_rolls_back_if_name_table_write_fails(self):
+        row = next(r for r in self.records if r["module"] == "monsters")
+        row["value"]["name"] = "改名样本"
+        raw, changes, _ = self.store.proposal(row)
+        atomic = catalog.atomic
+
+        def fail(path, content):
+            if path == self.root / people.NAMES:
+                raise OSError("name table write failed")
+            atomic(path, content)
+
+        with patch.object(catalog, "atomic", fail), self.assertRaises(OSError):
+            self.store.commit(raw, changes)
+        self.assertEqual(self.store.read(raw), raw)
+
+    def test_copy_references_follow_glossary_and_preserve_parameters(self):
+        row = next(
+            r
+            for r in self.records
+            if r["key"] == '["data/copy/npc_dialogue.json", "rumor.wish"]'
+        )
+        row["value"]["text"] = "{neighbor}想用[[term:RESOURCES/gold]]买「{gift}」。"
+        raw, changes, _ = self.store.proposal(row)
+        self.store.commit(raw, changes)
+        self.assertTrue(
+            any(
+                "npc_dialogue.json" in hit
+                for hit in self.store.references("glossary", "RESOURCES/gold")
+            )
+        )
+        record = next(
+            r for r in self.store.index()["records"] if r["key"] == row["key"]
+        )
+        self.assertIn("金币", record["title"])
+        for text in (
+            "{gift}{neighbor}[[term:RESOURCES/typo]]",
+            "{gift}{neighbor}[[term:RESOURCES/Gold",
+        ):
+            with self.assertRaises(ValueError):
+                self.store.proposal({**record, "value": {"text": text}})
+
+    def test_inline_icons_are_validated_without_changing_template_parameters(self):
+        request = next(
+            r
+            for r in self.records
+            if "rumor.wish" in r["key"] and r["module"] == "copy"
+        )
+        request["value"] = {
+            "text": "{neighbor}想要「{gift}」，可用 [[icon:gold]] 购入。"
+        }
+        self.assertTrue(self.store.proposal(request)[1])
+        for value in ("[[icon:not_a_resource]]", "[[icon:gold", "[[icon:../coin]]"):
+            request["value"]["text"] = "{neighbor}{gift}" + value
+            with self.assertRaises(ValueError):
+                self.store.proposal(request)
+
+    def test_recover_interrupted_session(self):
+        raw, changes, _ = self.store.proposal(self.fresh())
+        self.store.journal.write_text(
+            json.dumps({f: [raw[f].decode(), v] for f, v in changes.items()})
+        )
+        (self.root / SHOP).write_text(changes[SHOP])
+        Catalog(self.root)
+        self.assertEqual(raw, self.store.read(ITEM_FILES))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -361,15 +361,15 @@ static func doctrine_cost(state: Dictionary, doctrine_id: String, current_level:
 static func doctrine_summary_text(doctrine_id: String, level: int) -> String:
 	match doctrine_id:
 		"tempering":
-			return "强化属性 +%d%% · 强化金币 −%d%%" % [roundi(level * Data.TEMPERING_GEAR_BONUS_PER_LEVEL * 100.0), roundi(level * Data.TEMPERING_GOLD_DISCOUNT_PER_LEVEL * 100.0)]
+			return GameText.forge_ui("forge_workshop.doctrine_summary_text") % [roundi(level * Data.TEMPERING_GEAR_BONUS_PER_LEVEL * 100.0), roundi(level * Data.TEMPERING_GOLD_DISCOUNT_PER_LEVEL * 100.0)]
 		"smelting":
-			var tier_tag: String = ["基础汇率", "中级汇率", "高级汇率"][_smelting_tier(level)]
-			return "熔炉%s · 专属材料产出 +%d%%" % [tier_tag, roundi(level * Data.SMELTING_MATERIAL_BONUS_PER_LEVEL * 100.0)]
+			var tier_tag: String = [GameText.forge_ui("forge_workshop.doctrine_summary_text.string"), GameText.forge_ui("forge_workshop.doctrine_summary_text.string_2"), GameText.forge_ui("forge_workshop.doctrine_summary_text.string_3")][_smelting_tier(level)]
+			return GameText.forge_ui("forge_workshop.doctrine_summary_text_2") % [tier_tag, roundi(level * Data.SMELTING_MATERIAL_BONUS_PER_LEVEL * 100.0)]
 		"engraving":
-			return "刀铭属性 +%d%% · 拆解返料 %d%%" % [roundi(level * float(_modifiers.engraving_power_per_level) * 100.0), roundi(_salvage_rate_at_level(level) * 100.0)]
+			return GameText.forge_ui("forge_workshop.doctrine_summary_text_3") % [roundi(level * float(_modifiers.engraving_power_per_level) * 100.0), roundi(_salvage_rate_at_level(level) * 100.0)]
 		"provisions":
 			var charges: int = _modifiers.oil_charges_by_level[clampi(level, 0, MAX_DOCTRINE_LEVEL)]
-			return "药油效果 +%d%% · 每瓶 %d 胜场" % [roundi(level * float(_modifiers.provisions_power_per_level) * 100.0), charges]
+			return GameText.forge_ui("forge_workshop.doctrine_summary_text_4") % [roundi(level * float(_modifiers.provisions_power_per_level) * 100.0), charges]
 	return ""
 
 
@@ -405,21 +405,21 @@ static func _combat_effect_text(rows: Array, oil: bool) -> String:
 		var value := float(values[stat])
 		match stat:
 			"hp_mult":
-				parts.append("生命 +%d%%" % _effect_percent(value - 1.0))
+				parts.append(GameText.forge_ui("forge_workshop.combat_effect_text") % _effect_percent(value - 1.0))
 			"atk_mult":
-				parts.append("攻击 +%d%%" % _effect_percent(value - 1.0))
+				parts.append(GameText.forge_ui("forge_workshop.combat_effect_text_2") % _effect_percent(value - 1.0))
 			"interval_mult":
-				parts.append("攻速 +%d%%" % _effect_percent(1.0 - value))
+				parts.append(GameText.forge_ui("forge_workshop.combat_effect_text_3") % _effect_percent(1.0 - value))
 			"armor":
-				parts.append("护甲 +%.1f" % snappedf(value, 0.1))
+				parts.append(GameText.forge_ui("forge_workshop.combat_effect_text_4") % snappedf(value, 0.1))
 			"move_speed_add":
-				parts.append("移速 +%.2f" % snappedf(value, 0.01))
+				parts.append(GameText.forge_ui("forge_workshop.combat_effect_text_5") % snappedf(value, 0.01))
 			"range_add":
-				parts.append(("射程 +%.2f" % snappedf(value, 0.02)) if oil else ("射程 +%.1f" % snappedf(value, 0.1)))
+				parts.append((GameText.forge_ui("forge_workshop.combat_effect_text_6") % snappedf(value, 0.02)) if oil else (GameText.forge_ui("forge_workshop.combat_effect_text_7") % snappedf(value, 0.1)))
 			"aoe_radius_add":
-				parts.append("溅射 +%.2f" % snappedf(value, 0.01))
+				parts.append(GameText.forge_ui("forge_workshop.combat_effect_text_8") % snappedf(value, 0.01))
 			"backswing_sub":
-				parts.append("收招 −%.2f秒" % snappedf(value, 0.01))
+				parts.append(GameText.forge_ui("forge_workshop.combat_effect_text_9") % snappedf(value, 0.01))
 	return " · ".join(parts)
 
 
@@ -642,7 +642,7 @@ static func snapshot(model: RefCounted) -> Dictionary:
 	for t in Data.EXPEDITION_TEAMS:
 		var entry := team_oil_state(state, t)
 		entry["team"] = t
-		entry["label"] = "甲队" if t == 0 else "乙队"
+		entry["label"] = GameText.forge_ui("forge_workshop.snapshot") if t == 0 else GameText.forge_ui("forge_workshop.snapshot_2")
 		entry["locked"] = model.expedition_party_locked(t)
 		team_oils.append(entry)
 

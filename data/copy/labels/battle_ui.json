@@ -1,0 +1,52 @@
+{
+	"board_art_library.light_labels": {
+		"morning": "清晨",
+		"day": "白昼",
+		"dusk": "黄昏",
+		"night": "月夜"
+	},
+	"expedition_hud_specs.wave_cn": [
+		"壹",
+		"贰",
+		"叁",
+		"肆",
+		"伍",
+		"陆",
+		"柒",
+		"捌",
+		"玖",
+		"拾"
+	],
+	"expedition_page_specs.slot_roles": [
+		"上前",
+		"前线",
+		"下前",
+		"下线",
+		"中后"
+	],
+	"expedition_page_specs.slot_numerals": [
+		"壹",
+		"贰",
+		"叁",
+		"肆",
+		"伍"
+	],
+	"expedition_page_specs.chapter_numerals": [
+		"壹",
+		"贰",
+		"叁",
+		"肆",
+		"伍",
+		"陆",
+		"柒",
+		"捌",
+		"玖",
+		"拾"
+	],
+	"expedition_hud_widgets.class_cn": {
+		"tank": "[[term:JOBS/knight]]",
+		"warrior": "近卫",
+		"archer": "弓手",
+		"mage": "[[term:JOBS/mage]]"
+	}
+}

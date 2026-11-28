@@ -87,23 +87,23 @@ func is_available() -> bool:
 func preparation() -> Dictionary:
 	var team := _team_text()
 	if stage_index < 0:
-		return {"stage": "尚未选择关卡", "team": team, "valid": false,
-			"reason": "在地图上点一处关卡。"}
+		return {"stage": GameText.battle_ui("expedition_module.preparation.stage"), "team": team, "valid": false,
+			"reason": GameText.battle_ui("expedition_provider.preparation.reason")}
 	var cleared: bool = model.expedition_cleared(Expedition.stage_id_at(stage_index))
 	var payout: Dictionary = Expedition.reward_for(stage_index, not cleared)
 	var region := Expedition.region_of(stage_index)
-	var reward_text := "首通 %d 金币 / %d 木材" % [int(payout.gold), int(payout.wood)]
+	var reward_text := GameText.battle_ui("expedition_provider.preparation.reward_text") % [int(payout.gold), int(payout.wood)]
 	if int(payout.metals) > 0:
-		reward_text += " + %d 秘银" % int(payout.metals)
+		reward_text += GameText.battle_ui("expedition_provider.preparation") % int(payout.metals)
 	if cleared:
 		# 已经通关过：首通那一档已经领走了，这里只说"再打能给多少"，免得和结算面板打架。
-		reward_text = "已通关，再战可得 %d 金币和 %d 木材" % [int(payout.gold), int(payout.wood)]
-	var stage_text := "%s（%s）\n本关共 %d 波敌人\n%s" % [
+		reward_text = GameText.battle_ui("expedition_provider.preparation.reward_text_2") % [int(payout.gold), int(payout.wood)]
+	var stage_text := GameText.battle_ui("expedition_provider.preparation.stage_text") % [
 		Expedition.stage_name_at(stage_index), String(Data.REGIONS[region].name),
 		Expedition.wave_count(stage_index), reward_text]
 	if run.active() or _deploying:
 		return {"stage": stage_text, "team": team, "valid": false,
-			"reason": _blocked_hint if not _blocked_hint.is_empty() else ("正在布阵……" if _deploying else "远征进行中……")}
+			"reason": _blocked_hint if not _blocked_hint.is_empty() else (GameText.battle_ui("expedition_provider.preparation_2") if _deploying else GameText.battle_ui("expedition_provider.preparation_3"))}
 	# 上一场刚打完、倒计时还没走完时也拦住换关：那几秒里这一队仍然"占着"这一关。
 	if not _blocked_hint.is_empty():
 		return {"stage": stage_text, "team": team, "valid": false, "reason": _blocked_hint}
@@ -117,7 +117,7 @@ func preparation() -> Dictionary:
 		return {"stage": stage_text, "team": team, "valid": false, "reason": blocked}
 	if _result_text.is_empty():
 		return {"stage": stage_text, "team": team, "valid": true,
-			"reason": "进入关卡后可调整出战编队与站位。"}
+			"reason": GameText.battle_ui("expedition_provider.preparation.reason_2")}
 	return {"stage": stage_text, "team": team, "valid": true,
 		"reason": _result_text}
 
@@ -132,29 +132,29 @@ func preparation() -> Dictionary:
 ## 决斗还是锁着 —— "原地刷钱刷出 Boss"这条路被堵死。
 func _stage_gate(index: int) -> Dictionary:
 	if index < 0 or index >= Expedition.total_stages():
-		return {"ok": false, "reason": "没有这一关"}
+		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.stage_gate.reason")}
 	# 一关同时只归一队。同一帧两队结算会把首通判给先结算的那队，
 	# 后结算的立刻变"重复档"，玩家会觉得第一次打凭什么打折。
 	var busy := occupied_by(index)
 	if busy >= 0:
-		return {"ok": false, "reason": "%s正在此关作战。" % Glossary.team_name(busy)}
+		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.stage_gate.reason_2") % Glossary.team_name(busy)}
 	var region := Expedition.region_of(index)
 	if region > int(model.state.unlocked):
-		return {"ok": false, "reason": "先完成前一区域的决斗，开启「%s」。" % String(Data.REGIONS[region].name)}
+		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.stage_gate.reason_3") % String(Data.REGIONS[region].name)}
 	var stage := Expedition.stage_of(index)
 	if stage == Data.DUEL_STAGE:
 		var gate := RegionProgression.duel_gate(model.state, region)
 		if gate == RegionProgression.DuelGate.NEED_PROGRESS:
-			return {"ok": false, "reason": "区域进度 %d/%d：把这一区域的挑战关卡多打几场。" % [
+			return {"ok": false, "reason": GameText.battle_ui("expedition_provider.stage_gate.reason_4") % [
 				model.region_progress(region), Data.PROGRESS_FULL]}
 		if gate == RegionProgression.DuelGate.NEED_FOLLOWERS:
-			return {"ok": false, "reason": "追随者 %d/%d：首次通关新的关卡才会有人加入。" % [
+			return {"ok": false, "reason": GameText.battle_ui("expedition_provider.stage_gate.reason_5") % [
 				model.followers(), Data.DUEL_FOLLOWERS]}
 		return {"ok": true, "reason": ""}
 	if stage > 1:
 		var previous := Expedition.stage_id_at(index - 1)
 		if not model.expedition_cleared(previous):
-			return {"ok": false, "reason": "先通关%s。" % Expedition.stage_name_at(index - 1)}
+			return {"ok": false, "reason": GameText.battle_ui("expedition_provider.stage_gate.reason_6") % Expedition.stage_name_at(index - 1)}
 	return {"ok": true, "reason": ""}
 
 
@@ -171,7 +171,7 @@ func map_presentation() -> Dictionary:
 		var busy := occupied_by(i)
 		var note := String(Expedition.template_of(i).get("desc", ""))
 		if cleared:
-			note += "\n已通关"
+			note += GameText.battle_ui("expedition_provider.map_presentation")
 		if not bool(gate.ok):
 			note = String(gate.reason)
 		var entry := {"id": Expedition.stage_id_at(i), "label": Expedition.stage_name_at(i),
@@ -238,8 +238,8 @@ func request_stage(id: String) -> void:
 	# 以前这里会静默中止当前这场再切过去，于是"手滑点错一个钉子"= 这一队被拽到别的关，
 	# 前面打的进度白扔。退出战斗只留两条正当出口：点这一队标签里的撤退，或关掉整个关卡界面。
 	if run.active() or _repeat_clock > 0.0 or _deploying:
-		_blocked_hint = "%s正在%s%s —— 想换关卡，先到「%s」标签里%s。" % [
-			_team_label(), _stage_name(), "布阵" if _deploying else "作战", _team_label(), "取消布阵" if _deploying else "撤退"]
+		_blocked_hint = GameText.battle_ui("expedition_provider.request_stage.blocked_hint") % [
+			_team_label(), _stage_name(), GameText.battle_ui("expedition_provider.request_stage") if _deploying else GameText.battle_ui("expedition_provider.request_stage_2"), _team_label(), GameText.battle_ui("expedition_provider.request_stage_3") if _deploying else GameText.battle_ui("expedition_provider.request_stage_4")]
 		_emit_map()
 		_emit_preparation()
 		return
@@ -369,7 +369,7 @@ func request_deploy() -> void:
 ## 从底部纯备战席拖入棋盘红区：空格直接上阵落位，队友格原地替换（旧人退回备战席）。
 func deploy_bench_hero(hero_id: String, cell: Vector2i) -> Dictionary:
 	if not _deploying or stage_index < 0:
-		return {"ok": false, "reason": "当前不在布阵阶段"}
+		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.deploy_bench_hero.reason")}
 	var party := _party_ids()
 	if party.has(hero_id):
 		return move_deployment(hero_id, cell)
@@ -399,7 +399,7 @@ func deploy_bench_hero(hero_id: String, cell: Vector2i) -> Dictionary:
 		if not bool(join_check.ok):
 			return join_check
 		if not model.toggle_party(hero_id, team):
-			return {"ok": false, "reason": "无法上阵该成员"}
+			return {"ok": false, "reason": GameText.battle_ui("expedition_provider.deploy_bench_hero.reason_2")}
 		_deploy_cells[hero_id] = cell
 	_combat_roster = roster_line()
 	PartyRosterRules.set_formation_for_map(model, _current_map_id(), _deploy_cells)
@@ -410,14 +410,14 @@ func deploy_bench_hero(hero_id: String, cell: Vector2i) -> Dictionary:
 ## 场上角色拖出红区或右键下阵，退回底部纯备战席。
 func recall_deployed_hero(hero_id: String) -> Dictionary:
 	if not _deploying or stage_index < 0:
-		return {"ok": false, "reason": "当前不在布阵阶段"}
+		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.deploy_bench_hero.reason")}
 	var party := _party_ids()
 	if not party.has(hero_id):
 		return {"ok": false, "reason": ""}
 	if team == 0 and party.size() <= 1:
-		return {"ok": false, "reason": "至少留 1 人，可直接拖新人替换"}
+		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.recall_deployed_hero.reason")}
 	if not model.toggle_party(hero_id, team):
-		return {"ok": false, "reason": "无法下阵该成员"}
+		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.recall_deployed_hero.reason_2")}
 	_deploy_cells.erase(hero_id)
 	_combat_roster = roster_line()
 	PartyRosterRules.set_formation_for_map(model, _current_map_id(), _deploy_cells)
@@ -428,7 +428,7 @@ func recall_deployed_hero(hero_id: String) -> Dictionary:
 ## 双击/点选备战席角色：自动寻找该职业最优空闲合法格上阵。
 func quick_deploy_bench_hero(hero_id: String) -> Dictionary:
 	if not _deploying or stage_index < 0:
-		return {"ok": false, "reason": "当前不在布阵阶段"}
+		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.deploy_bench_hero.reason")}
 	var map_data := Expedition.map_of(stage_index)
 	var slots: Dictionary = model.state.get("slots", {})
 	var cid := Expedition.hero_class_id(hero_id, model.state.roster, slots)
@@ -446,17 +446,17 @@ func quick_deploy_bench_hero(hero_id: String) -> Dictionary:
 				chosen = cand
 				break
 	if chosen.x < 0:
-		return {"ok": false, "reason": "暂无可用部署格"}
+		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.quick_deploy_bench_hero.reason")}
 	return deploy_bench_hero(hero_id, chosen)
 
 
 ## 战前拖拽落格（含自动互换与地形/高台合法性权威校验），落位后按地形写入存档记忆。
 func move_deployment(hero_id: String, cell: Vector2i) -> Dictionary:
 	if not _deploying or stage_index < 0:
-		return {"ok": false, "reason": "当前不在布阵阶段"}
+		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.deploy_bench_hero.reason")}
 	var party := _party_ids()
 	if not party.has(hero_id):
-		return {"ok": false, "reason": "未找到该出战成员"}
+		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.move_deployment.reason")}
 	var map_data := Expedition.map_of(stage_index)
 	var slots: Dictionary = model.state.get("slots", {})
 	var cid := Expedition.hero_class_id(hero_id, model.state.roster, slots)
@@ -584,7 +584,7 @@ func _start_with_placements(placements: Dictionary) -> void:
 	_run_codex_seen.clear()
 	_run_codex_defeated.clear()
 	_sync_codex_events()
-	activity_changed.emit(_stage_name() + " · 第 1/%d 波" % Expedition.wave_count(stage_index), "远征进行中", 0.0)
+	activity_changed.emit(_stage_name() + GameText.battle_ui("expedition_provider.start_with_placements") % Expedition.wave_count(stage_index), GameText.battle_ui("camp_battle_loop.begin.model_status_2"), 0.0)
 	_combat_roster = roster_line()
 	model.set_expedition_party_locked(team, true)
 	var opening := _decorate_snapshot(run.snapshot())
@@ -648,8 +648,8 @@ func tick(delta: float) -> void:
 	_sync_codex_events()
 	var snap := _decorate_snapshot(run.snapshot())
 	var progress := float(snap.progress)
-	activity_changed.emit(_stage_name() + " · 第 %d/%d 波" % [int(snap.wave) + 1, int(snap.waves)],
-		"远征进行中", progress)
+	activity_changed.emit(_stage_name() + GameText.battle_ui("expedition_provider.tick") % [int(snap.wave) + 1, int(snap.waves)],
+		GameText.battle_ui("camp_battle_loop.begin.model_status_2"), progress)
 	_push_clock += delta
 	if _push_clock >= PUSH_INTERVAL:
 		_push_clock = 0.0
@@ -706,7 +706,7 @@ func abort_run() -> bool:
 		})
 	_stop()
 	_blocked_hint = ""
-	_result_text = "已中止上一场远征（不发奖励），可以换个关卡重新出发。"
+	_result_text = GameText.battle_ui("expedition_provider.abort_run.result_text")
 	activity_cleared.emit()
 	battle_changed.emit({})
 	_emit_map()
@@ -821,34 +821,34 @@ func _settle(snap: Dictionary) -> void:
 		if model.has_method("consume_team_oil"):
 			oil_used = model.consume_team_oil(team)
 		if int(model.state.unlocked) > unlocked_before and int(model.state.unlocked) < Data.REGIONS.size():
-			unlock_notice = "已解锁新章节「%s」" % String(Data.REGIONS[int(model.state.unlocked)].name)
+			unlock_notice = GameText.battle_ui("expedition_provider.settle.unlock_notice") % String(Data.REGIONS[int(model.state.unlocked)].name)
 		elif int(model.followers()) > followers_before:
-			unlock_notice = "旅团追随者 +%d" % (int(model.followers()) - followers_before)
+			unlock_notice = GameText.battle_ui("expedition_provider.settle.unlock_notice_2") % (int(model.followers()) - followers_before)
 		elif first and stage_index + 1 < Expedition.total_stages() and bool(_stage_gate(stage_index + 1).get("ok", false)):
-			unlock_notice = "已开启「%s」" % Expedition.stage_name_at(stage_index + 1)
-		var loot := "+%d 金币 +%d 木材" % [int(payout.gold), int(payout.wood)]
+			unlock_notice = GameText.battle_ui("expedition_provider.settle.unlock_notice_3") % Expedition.stage_name_at(stage_index + 1)
+		var loot := GameText.battle_ui("expedition_provider.settle.loot") % [int(payout.gold), int(payout.wood)]
 		if int(payout.metals) > 0:
-			loot += " +%d 秘银" % int(payout.metals)
+			loot += GameText.battle_ui("expedition_provider.settle") % int(payout.metals)
 		if int(payout.get("metals_overflow", 0)) > 0:
-			loot += "（秘银已满，超出部分未入账）"
+			loot += GameText.battle_ui("expedition_provider.settle_2")
 		if mutual:
-			_result_text = "惨胜！双方同归于尽，这一关还是被拿下来了。%s  （%d 秒）%s" % [
+			_result_text = GameText.battle_ui("expedition_provider.settle.result_text") % [
 				loot, int(round(seconds)),
-				"  " + ("即将自动再打一轮。" if auto_repeat else "可以重玩或继续下一关。")]
+				"  " + (GameText.battle_ui("expedition_provider.settle_3") if auto_repeat else GameText.battle_ui("expedition_provider.settle_4"))]
 		else:
-			_result_text = "胜利！%s  （%d 秒，%s）%s" % [
+			_result_text = GameText.battle_ui("expedition_provider.settle.result_text_2") % [
 				_stage_name(), int(round(seconds)), loot,
-				"  " + ("即将自动再打一轮。" if auto_repeat else "可以重玩或继续下一关。")]
+				"  " + (GameText.battle_ui("expedition_provider.settle_3") if auto_repeat else GameText.battle_ui("expedition_provider.settle_4"))]
 	else:
 		# 输要输得明白：超时（人还在、血没打完）和全灭（被打光）该补的东西不一样。
 		# 以前两种情况都写"先去居所提升等级"，玩家照着点进去也不知道点哪一栏。
 		var why := String(snap.get("defeat_reason", ""))
-		var advice := "先去居所提升等级，或者换一关。"
+		var advice := GameText.battle_ui("expedition_provider.settle.advice")
 		if why == "timeout":
-			advice = "时限内没打完 —— 补输出（等级 / 武器强化）比补血管用，或多带一个人。"
+			advice = GameText.battle_ui("expedition_provider.settle.advice_2")
 		elif why == "wipe":
-			advice = "队伍被打光了 —— 补生命（等级 / 防具强化）或换个前排，或多带一个人。"
-		_result_text = "未能通过 %s（%d 秒）。%s" % [_stage_name(), int(round(seconds)), advice]
+			advice = GameText.battle_ui("expedition_provider.settle.advice_3")
+		_result_text = GameText.battle_ui("expedition_provider.settle.result_text_3") % [_stage_name(), int(round(seconds)), advice]
 	if _logger != null:
 		_logger.info(&"expedition", "Battle settled", {
 			"team": team + 1, "stage_id": stage_id, "seed": _seed - 1,
@@ -929,7 +929,7 @@ func _fraction(snap: Dictionary) -> float:
 
 func _stage_name() -> String:
 	if stage_index < 0:
-		return "远征"
+		return GameText.battle_ui("expedition_provider.stage_name")
 	return Expedition.stage_name_at(stage_index)
 
 
@@ -970,8 +970,8 @@ func _team_text() -> String:
 			continue
 		names.append("%s(%s)" % [String(hero.name), String(hero.job)])
 	if names.is_empty():
-		return "%s：无可用队伍" % _team_label()
-	return "%s · 出战 %d 人：%s" % [_team_label(), names.size(), " / ".join(names)]
+		return GameText.battle_ui("expedition_provider.team_text") % _team_label()
+	return GameText.battle_ui("expedition_provider.team_text_2") % [_team_label(), names.size(), " / ".join(names)]
 
 
 func _team_label() -> String:

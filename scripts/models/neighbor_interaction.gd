@@ -35,7 +35,7 @@ static func _tea_party(model: RefCounted, block: Dictionary, cur_day: int, bond_
 	var bond_gain := int(round(float(CampNpcs.TEA_PARTY_BOND) * bond_mult))
 	model._spend_tea_spirit(CampNpcs.TEA_PARTY_SPIRIT_COST)
 	state.wood = maxi(0, int(state.wood) - wood_cost)
-	model._ledger("out", "npc", 0, wood_cost, "茶亭围炉煮茶雅集")
+	model._ledger("out", "npc", 0, wood_cost, GameText.npc_interactions("neighbor_interaction.tea_party"))
 	block["tea_party_day"] = cur_day
 	block["tea_parties"] = int(block.get("tea_parties", 0)) + 1
 	var guests: Array[String] = []
@@ -65,7 +65,7 @@ static func _tea_party(model: RefCounted, block: Dictionary, cur_day: int, bond_
 		"guests": guests,
 		"leveled_guests": leveled_guests,
 		"leveled_up": not leveled_guests.is_empty(),
-		"reward_text": "全廊 %d 位邻里情谊 +%d" % [guests.size(), bond_gain],
+		"reward_text": GameText.npc_interactions("neighbor_interaction.tea_party.reward_text") % guests.size(),
 	}
 
 
@@ -108,7 +108,7 @@ static func _dilemma(model: RefCounted, block: Dictionary, cur_day: int, bond_mu
 	Codex.record_neighbor_met(state, lose_id, true)
 	var reward: Dictionary = pair.get("reward_a", {}) if side == "a" else pair.get("reward_b", {})
 	var win_npc := CampNpcs.npc_of(win_id)
-	var reward_parts: Array[String] = model._grant_resource_bundle(reward, "茶话评理谢礼 %s" % String(win_npc.get("name", "")))
+	var reward_parts: Array[String] = model._grant_resource_bundle(reward, GameText.npc_interactions("neighbor_interaction.dilemma") % String(win_npc.get("name", "")))
 	var win_line := String(pair.get("win_a", "")) if side == "a" else String(pair.get("win_b", ""))
 	var lose_line := String(pair.get("pout_b", "")) if side == "a" else String(pair.get("pout_a", ""))
 	var winner_level := CampNpcs.bond_level_for(int(winner.bond))
@@ -208,7 +208,7 @@ class Visit:
 		play_great = true
 		play_tag = String(ks.name)
 		custom_line = String(ks.quote)
-		reward_parts = ["挚友信物「%s」收入行囊" % String(ks.name)]
+		reward_parts = [GameText.npc_interactions("neighbor_interaction.get_keepsake.reward_parts") % String(ks.name)]
 		row["stories"] = int(row.get("stories", 0)) + 1
 		model.message.emit(CopyCatalog.FEEDBACK["keepsake_received_fmt"] % [String(npc.name), String(ks.name)])
 		return true
@@ -221,32 +221,32 @@ class Visit:
 		var charm := CampNpcs.charm_spec_of(npc_id)
 		bond_delta = CampNpcs.CHARM_BOND_BONUS
 		play_great = true
-		play_tag = String(charm.get("title", "送行御守"))
-		custom_line = String(charm.get("line", "带上这枚御守，愿今日一路顺遂！"))
+		play_tag = String(charm.get("title", GameText.npc_interactions("neighbor_interaction.charm.play_tag")))
+		custom_line = String(charm.get("line", GameText.npc_dialogue("neighbor_interaction.charm.custom_line")))
 		row["stories"] = int(row.get("stories", 0)) + 1
 
 
 	func _gift(model: RefCounted) -> void:
 		wish_hit = CampNpcs.has_daily_wish(npc_id, cur_day, int(state.camp))
 		bond_delta = CampNpcs.WISH_GIFT_BOND if wish_hit else CampNpcs.GIFT_BOND
-		model._spend_resource_bundle(npc.get("gift_cost", {}), "赠礼 %s" % String(npc.name))
+		model._spend_resource_bundle(npc.get("gift_cost", {}), GameText.npc_interactions("neighbor_interaction.gift") % String(npc.name))
 		row["gifts"] = int(row.get("gifts", 0)) + 1
 		row["gift_day"] = cur_day
 		if wish_hit:
-			reward_parts = model._grant_resource_bundle(npc.get("wish_reward", {}), "邻里心愿回礼 %s" % String(npc.name))
+			reward_parts = model._grant_resource_bundle(npc.get("wish_reward", {}), GameText.npc_interactions("neighbor_interaction.gift.reward_parts") % String(npc.name))
 
 
 	func _play(model: RefCounted) -> void:
 		model._spend_tea_spirit(1)
 		var prior_interactions := int(row.get("talks", 0)) + int(row.get("stories", 0))
 		var rolled := CampNpcs.roll_play_outcome(npc_id, cur_day, prior_interactions)
-		_apply_roll(model, rolled, "play", CampNpcs.PLAY_BOND_BASE, "邻里雅玩回礼")
+		_apply_roll(model, rolled, "play", CampNpcs.PLAY_BOND_BASE, GameText.npc_interactions("neighbor_interaction.play"))
 
 
 	func _favor(model: RefCounted) -> void:
 		var favor := CampNpcs.favor_spec_of(npc_id)
-		model._spend_resource_bundle(favor.get("cost", {}), "邻里托付 %s" % String(npc.name))
-		reward_parts = model._grant_resource_bundle(favor.get("reward", {}), "邻里托付谢礼 %s" % String(npc.name))
+		model._spend_resource_bundle(favor.get("cost", {}), GameText.npc_interactions("neighbor_interaction.favor") % String(npc.name))
+		reward_parts = model._grant_resource_bundle(favor.get("reward", {}), GameText.npc_interactions("neighbor_interaction.favor.reward_parts") % String(npc.name))
 		bond_delta = CampNpcs.FAVOR_BOND
 		row["gifts"] = int(row.get("gifts", 0)) + 1
 		row["favor_day"] = cur_day
@@ -260,36 +260,36 @@ class Visit:
 		row["stories"] = int(row.get("stories", 0)) + 1
 		row["moment_day"] = cur_day
 		row["moment_tag"] = moment_tag.substr(0, 32)
-		reward_parts = model._grant_resource_bundle(CampNpcs.scale_reward(CampNpcs.moment_reward_for(npc_id, moment_tag), CampNpcs.reward_mult_for("moment", prev_level)), "邻里共赏回礼 %s" % String(npc.name))
+		reward_parts = model._grant_resource_bundle(CampNpcs.scale_reward(CampNpcs.moment_reward_for(npc_id, moment_tag), CampNpcs.reward_mult_for("moment", prev_level)), GameText.npc_interactions("neighbor_interaction.moment.reward_parts") % String(npc.name))
 
 
 	func _toast(model: RefCounted) -> void:
 		var toast := CampNpcs.toast_spec_of(npc_id)
 		model._spend_tea_spirit(int(toast.get("tea_cost", 1)))
-		model._spend_resource_bundle(toast.get("cost", {}), "对酌小饮 %s" % String(npc.name))
+		model._spend_resource_bundle(toast.get("cost", {}), GameText.npc_interactions("neighbor_interaction.toast") % String(npc.name))
 		var prior_interactions := int(row.get("talks", 0)) + int(row.get("stories", 0))
 		var rolled := CampNpcs.roll_toast_outcome(npc_id, cur_day, prior_interactions)
-		_apply_roll(model, rolled, "toast", CampNpcs.TOAST_BOND_BASE, "对酌回礼")
+		_apply_roll(model, rolled, "toast", CampNpcs.TOAST_BOND_BASE, GameText.npc_interactions("neighbor_interaction.toast_2"))
 
 
 	func _lesson(model: RefCounted) -> void:
 		var lesson := CampNpcs.lesson_spec_of(npc_id)
 		model._spend_tea_spirit(int(lesson.get("tea_cost", 1)))
-		model._spend_resource_bundle(lesson.get("cost", {}), "请教技艺 %s" % String(npc.name))
+		model._spend_resource_bundle(lesson.get("cost", {}), GameText.npc_interactions("neighbor_interaction.lesson") % String(npc.name))
 		var prior_interactions := int(row.get("talks", 0)) + int(row.get("stories", 0))
 		var rolled := CampNpcs.roll_lesson_outcome(npc_id, cur_day, prior_interactions)
-		_apply_roll(model, rolled, "lesson", CampNpcs.LESSON_BOND_BASE, "请教回礼")
+		_apply_roll(model, rolled, "lesson", CampNpcs.LESSON_BOND_BASE, GameText.npc_interactions("neighbor_interaction.lesson_2"))
 
 
 	func _rumor(model: RefCounted) -> void:
 		var rumor := CampNpcs.rumor_spec_of(npc_id)
-		model._spend_resource_bundle(rumor.get("cost", {}), "打听风声 %s" % String(npc.name))
+		model._spend_resource_bundle(rumor.get("cost", {}), GameText.npc_interactions("neighbor_interaction.rumor") % String(npc.name))
 		if int(block.get("rumor_day", 1)) != cur_day:
 			block["rumor_day"] = cur_day
 			block["rumor_used"] = 0
 		block["rumor_used"] = int(block.get("rumor_used", 0)) + 1
 		var clue := CampNpcs.generate_rumor_line(state, int(state.camp), cur_day, npc_id)
-		play_tag = String(clue.get("tag", "町街风声"))
+		play_tag = String(clue.get("tag", GameText.npc_interactions("camp_npcs.generate_rumor_line.tag_4")))
 		custom_line = String(clue.get("line", ""))
 		bond_delta = CampNpcs.RUMOR_BOND
 		row["talks"] = int(row.get("talks", 0)) + 1
@@ -307,7 +307,7 @@ class Visit:
 	func _venue(model: RefCounted, moment_tag: String) -> void:
 		var venue := CampNpcs.venue_interaction_spec(npc_id, moment_tag)
 		row["talks"] = int(row.get("talks", 0)) + 1
-		play_tag = String(venue.get("verb", "场所互动"))
+		play_tag = String(venue.get("verb", GameText.npc_interactions("neighbor_interaction.venue.play_tag")))
 		if int(row.get("venue_day", 0)) == cur_day:
 			already_counted = true
 			bond_delta = 0
@@ -319,7 +319,7 @@ class Visit:
 			row["venue_last"] = moment_tag.substr(0, 24)
 			block["venue_visits"] = int(block.get("venue_visits", 0)) + 1
 			custom_line = String(venue.get("line", ""))
-			reward_parts = model._grant_resource_bundle(CampNpcs.scale_reward(venue.get("reward", {}), CampNpcs.reward_mult_for("venue", prev_level)), "%s · %s" % [String(venue.get("venue_label", "营地")), String(npc.name)])
+			reward_parts = model._grant_resource_bundle(CampNpcs.scale_reward(venue.get("reward", {}), CampNpcs.reward_mult_for("venue", prev_level)), "%s · %s" % [String(venue.get("venue_label", GameText.npc_interactions("camp_npcs.venue_label"))), String(npc.name)])
 
 
 	func _greet(model: RefCounted) -> void:
@@ -334,7 +334,7 @@ class Visit:
 			news_kind = CampNpcs.news_today(state, cur_day)
 			if int(block.get("daily_tokens_used", 0)) < CampNpcs.DAILY_TOKEN_CAP:
 				block["daily_tokens_used"] = int(block.get("daily_tokens_used", 0)) + 1
-				reward_parts = model._grant_resource_bundle(npc.get("token_reward", {}), "邻里问好回礼 %s" % String(npc.name))
+				reward_parts = model._grant_resource_bundle(npc.get("token_reward", {}), GameText.npc_interactions("neighbor_interaction.greet.reward_parts") % String(npc.name))
 
 
 	func _apply_roll(model: RefCounted, rolled: Dictionary, verb: String, base_bond: int, ledger_label: String) -> void:

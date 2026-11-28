@@ -81,7 +81,7 @@ static func expand(model: RefCounted) -> Dictionary:
 	state.gold -= cost.gold
 	state.wood -= cost.wood
 	model._spend_material("iron", cost.iron)
-	model._ledger("out", "camp", cost.gold, cost.wood, "营火 → Lv.%d" % (int(state.camp) + 1))
+	model._ledger("out", "camp", cost.gold, cost.wood, GameText.camp_ui("camp_actions.expand") % (int(state.camp) + 1))
 	state.camp += 1
 	CampNpcs.record_news(state, "camp", model.journey_day())
 	model._check_achievements()
@@ -89,21 +89,21 @@ static func expand(model: RefCounted) -> Dictionary:
 	# 只报"这次真的变了"的东西，别每级都刷一遍同样的三行。
 	var gains: Array[String] = []
 	if Data.level_cap(int(state.camp)) > before_cap:
-		gains.append("等级上限 Lv.%d" % Data.level_cap(int(state.camp)))
+		gains.append(GameText.camp_ui("camp_actions.expand_2") % Data.level_cap(int(state.camp)))
 	if model.party_cap() > before_party:
-		gains.append("可派 %d 人" % model.party_cap())
+		gains.append(GameText.camp_ui("camp_actions.expand_3") % model.party_cap())
 	if model.roster_cap() > before_roster:
-		gains.append("可招募 %d 人" % model.roster_cap())
-	var tail := ("提升：" + "、".join(gains) + "。") if not gains.is_empty() else ""
+		gains.append(GameText.camp_ui("camp_actions.expand_4") % model.roster_cap())
+	var tail := (GameText.camp_ui("camp_actions.expand.tail") + "、".join(gains) + "。") if not gains.is_empty() else ""
 	# 产出是台阶式的（ceil 到整数）：有好几级只加容量、不加产量。
 	# 那种时候必须直说"产出没变"，否则玩家会以为升级没生效 —— 经济测试里
 	# "升了营火净收益还是负的"就是这么被误读成 bug 的。
 	var after_gold_tick := Data.camp_gold(int(state.camp))
 	var after_wood_tick := Data.camp_wood(int(state.camp))
 	if after_gold_tick == before_gold_tick and after_wood_tick == before_wood_tick:
-		model.message.emit("营地升级到 Lv.%d：产出不变（仍是每 %d 秒 %d 金币 / %d 木材），这一级加的是容量。%s" % [
+		model.message.emit(GameText.camp_ui("camp_actions.expand_5") % [
 			int(state.camp), int(Data.CAMP_PERIOD), after_gold_tick, after_wood_tick, tail])
 	else:
-		model.message.emit("营地升级！每 %d 秒产出 %d 金币和 %d 木材。%s" % [
+		model.message.emit(GameText.camp_ui("camp_actions.expand_6") % [
 			int(Data.CAMP_PERIOD), after_gold_tick, after_wood_tick, tail])
 	return offer

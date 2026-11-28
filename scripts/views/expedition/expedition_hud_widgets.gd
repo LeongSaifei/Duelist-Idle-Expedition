@@ -33,7 +33,7 @@ const HUD_INK = Specs.HUD_INK
 const TRACK_INK = Specs.TRACK_INK
 
 
-const WAVE_CN = Specs.WAVE_CN
+static var WAVE_CN := Specs.WAVE_CN
 
 
 class FieldStandard extends Control:
@@ -282,11 +282,11 @@ class AllyToken extends Button:
 
 	func _refresh_tooltip() -> void:
 		if not alive:
-			tooltip_text = "%s · 已阵亡" % _display_name
+			tooltip_text = GameText.tooltips("expedition_hud_widgets.refresh_tooltip.tooltip_text") % _display_name
 		elif following:
-			tooltip_text = "%s · 生命 %d / %d（跟镜定格中，点击取消）" % [_display_name, _hp_val, _max_hp_val]
+			tooltip_text = GameText.tooltips("expedition_hud_widgets.refresh_tooltip.tooltip_text_2") % [_display_name, _hp_val, _max_hp_val]
 		else:
-			tooltip_text = "%s · 生命 %d / %d（点击跟镜并定格信息卡）" % [_display_name, _hp_val, _max_hp_val]
+			tooltip_text = GameText.tooltips("expedition_hud_widgets.refresh_tooltip.tooltip_text_3") % [_display_name, _hp_val, _max_hp_val]
 
 	func _process(delta: float) -> void:
 		var dirty := false
@@ -327,10 +327,10 @@ class AllyToken extends Button:
 			_overlay.draw_rect(Rect2(bar.position, Vector2(bar.size.x, 1.0)), Color("6a5e52", 0.65))
 			# 右上角克制朱墨阵亡小印
 			_overlay.draw_rect(Rect2(w - 15.0, 4.0, 11.0, 11.0), Color("8d3629", 0.88))
-			_overlay.draw_string(UI.Typography.CAPTION, Vector2(w - 13.5, 13.0), "亡", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("faf2df"))
+			_overlay.draw_string(UI.Typography.CAPTION, Vector2(w - 13.5, 13.0), GameText.battle_ui("expedition_hud_widgets.draw_overlay"), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("faf2df"))
 
 		# 血量数字（底行等宽清晰读数）
-		var hp_txt := ("%d/%d" % [_hp_val, _max_hp_val]) if alive else "已阵亡"
+		var hp_txt := ("%d/%d" % [_hp_val, _max_hp_val]) if alive else GameText.battle_ui("expedition_hud_widgets.draw_overlay.hp_txt")
 		var hp_col := (Color("a83b2b") if ratio <= 0.25 else UI.MUTED) if alive else UI.SEAL
 		var hw := name_font.get_string_size(hp_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
 		_overlay.draw_string(name_font, Vector2(roundf((w - hw) * 0.5), 71.0), hp_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, hp_col)
@@ -348,13 +348,8 @@ class AllyToken extends Button:
 
 
 class UnitInspectCard extends PanelContainer:
+	static var CLASS_CN: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/battle_ui.json").data["expedition_hud_widgets.class_cn"])
 	## 右下角和纸浮笺单位信息卡（悬停即现 · 左键定格实时追踪 · 零外描边，靠色眉与柔和 AO 投影塑形）。
-	const CLASS_CN := {
-		"tank": "重卫",
-		"warrior": "近卫",
-		"archer": "弓手",
-		"mage": "术师",
-	}
 	var _library: Library
 	var _team := "red"
 	var _is_boss := false
@@ -454,7 +449,7 @@ class UnitInspectCard extends PanelContainer:
 		head.add_child(hsp)
 
 		_pin_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_pin_label.text = "定格"
+		_pin_label.text = GameText.battle_ui("expedition_hud_widgets.init.pin_label_text")
 		UI.Typography.apply(_pin_label, &"caption")
 		_pin_label.add_theme_font_size_override("font_size", 10)
 		_pin_label.add_theme_color_override("font_color", UI.SEAL)
@@ -559,11 +554,11 @@ class UnitInspectCard extends PanelContainer:
 				job = class_cn
 			_role_label.text = ("Lv.%d · %s" % [lv, job]) if lv > 0 else job
 		elif _is_boss:
-			_role_label.text = "区域首领"
+			_role_label.text = GameText.battle_ui("expedition_hud_widgets.update_unit.role_label_text")
 		else:
-			_role_label.text = "敌方 · %s" % class_cn
+			_role_label.text = GameText.battle_ui("expedition_hud_widgets.update_unit.role_label_text_2") % class_cn
 		_pin_label.visible = pinned
-		_hp_num.text = ("%d / %d" % [roundi(hp), roundi(max_hp)]) if _alive else "已阵亡"
+		_hp_num.text = ("%d / %d" % [roundi(hp), roundi(max_hp)]) if _alive else GameText.battle_ui("expedition_hud_widgets.draw_overlay.hp_txt")
 		_hp_num.add_theme_color_override("font_color", UI.SEAL if (not _alive or (_team == "red" and _hp_ratio <= 0.25)) else UI.INK)
 		var dmg := float(unit.get("damage", 0.0))
 		var rng := float(unit.get("range", 0.0))
@@ -571,35 +566,35 @@ class UnitInspectCard extends PanelContainer:
 		var aoe := float(unit.get("aoe_radius", 0.0))
 		var stat_parts: PackedStringArray = PackedStringArray()
 		if dmg > 0.0:
-			stat_parts.append("攻 %d" % roundi(dmg))
+			stat_parts.append(GameText.battle_ui("expedition_hud_widgets.update_unit") % roundi(dmg))
 		if rng > 0.0:
-			stat_parts.append("射 %.1f" % rng)
+			stat_parts.append(GameText.battle_ui("expedition_hud_widgets.update_unit_2") % rng)
 		if itv > 0.0:
-			stat_parts.append("隔 %.1fs" % itv)
+			stat_parts.append(GameText.battle_ui("expedition_hud_widgets.update_unit_3") % itv)
 		if aoe > 0.1:
-			stat_parts.append("范围")
+			stat_parts.append(GameText.battle_ui("expedition_hud_widgets.update_unit_4"))
 		_stats_label.text = " · ".join(stat_parts)
 		if not _alive:
-			_status_label.text = "本波阵亡"
+			_status_label.text = GameText.battle_ui("expedition_hud_widgets.update_unit.status_label_text")
 		elif deploying:
 			if _team == "red":
-				var fixed_tag := "可驻高台 · " if bool(unit.get("can_fixed", false)) else ""
-				_status_label.text = "%s拖曳换位 · 右键撤下" % fixed_tag
+				var fixed_tag := GameText.battle_ui("expedition_hud_widgets.update_unit.fixed_tag") if bool(unit.get("can_fixed", false)) else ""
+				_status_label.text = GameText.battle_ui("expedition_hud_widgets.update_unit.status_label_text_2") % fixed_tag
 			else:
-				_status_label.text = "第 1 波敌阵 · 点空地恢复" if pinned else "第 1 波敌阵 · 左键定格"
+				_status_label.text = GameText.battle_ui("expedition_hud_widgets.update_unit.status_label_text_3") if pinned else GameText.battle_ui("expedition_hud_widgets.update_unit.status_label_text_4")
 		else:
 			var ph := str(unit.get("phase", "idle"))
-			var act := "待命警戒"
+			var act := GameText.battle_ui("expedition_hud_widgets.update_unit.act")
 			if not target_name.is_empty():
 				if ph == "moving":
-					act = "行军 → %s" % target_name
+					act = GameText.battle_ui("expedition_hud_widgets.update_unit.act_2") % target_name
 				elif ph in ["windup", "backswing", "cooldown"]:
-					act = "交锋 → %s" % target_name
+					act = GameText.battle_ui("expedition_hud_widgets.update_unit.act_3") % target_name
 				else:
-					act = "锁定 → %s" % target_name
+					act = GameText.battle_ui("expedition_hud_widgets.update_unit.act_4") % target_name
 			elif bool(unit.get("fixed", false)):
-				act = "高台警戒"
-			_status_label.text = ("%s · Esc 取消" % act) if pinned else act
+				act = GameText.battle_ui("expedition_hud_widgets.update_unit.act_5")
+			_status_label.text = (GameText.battle_ui("expedition_hud_widgets.update_unit.status_label_text_5") % act) if pinned else act
 		queue_redraw()
 		_hp_bar.queue_redraw()
 

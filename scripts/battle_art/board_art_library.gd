@@ -1,7 +1,7 @@
 extends RefCounted
 ## Theme recipes and per-level appearance only. No geometry is stored here.
 const Data = preload("res://scripts/models/game_data.gd")
-const LIGHT_LABELS := {"morning":"清晨","day":"白昼","dusk":"黄昏","night":"月夜"}
+static var LIGHT_LABELS: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/battle_ui.json").data["board_art_library.light_labels"])
 const CATALOG := "res://data/map_art/themes.json"
 const ASSIGNMENTS := "res://data/map_art/assignments.json"
 const SCENE_EXPANSION := "res://data/map_art/scene_expansion.json"
@@ -52,7 +52,7 @@ static func selected_recipe(selection: Dictionary) -> String:
 
 static func selection_errors(selection: Dictionary) -> Array[String]:
 	var theme := selected_recipe(selection)
-	if theme not in theme_ids(): return ["未知美术方案：" + theme]
+	if theme not in theme_ids(): return [GameText.battle_ui("board_art_library.selection_errors") + theme]
 	return []
 
 static func recipe(id: String) -> Dictionary:
@@ -80,7 +80,7 @@ static func _levels(path: String) -> Dictionary:
 				if key!=id and raw.has(key): continue
 				levels[key]=appearance_only(raw[id]) if raw[id] is Dictionary else raw[id]
 		for id in levels.keys():
-			var errors := selection_errors(levels[id]) if levels[id] is Dictionary else ["外观配置必须为对象"]
+			var errors := selection_errors(levels[id]) if levels[id] is Dictionary else [GameText.battle_ui("board_art_library.levels.errors")]
 			if not errors.is_empty():
 				push_error("关卡 %s 外观：%s" % [id,"，".join(errors)])
 		if path != ASSIGNMENTS: return levels
@@ -138,9 +138,9 @@ static func apply_to_map(map_data: Dictionary, level_id: String, path: String = 
 	return map_data.duplicate(true)
 
 static func save_assignment(level_id: String, visual: Dictionary, path: String = ASSIGNMENTS) -> Array[String]:
-	if level_id.strip_edges().is_empty(): return ["关卡 ID 不能为空"]
+	if level_id.strip_edges().is_empty(): return [GameText.battle_ui("board_art_library.save_assignment")]
 	for forbidden in ["width","height","terrain","deployment","placements","rules","map","crossings"]:
-		if visual.has(forbidden):return ["关卡外观配置不能保存地图规格或规则："+forbidden]
+		if visual.has(forbidden):return [GameText.battle_ui("board_art_library.save_assignment_2")+forbidden]
 	var errors := selection_errors(visual)
 	if not errors.is_empty(): return errors
 	# The read cache canonicalizes legacy entries. Edit the on-disk document so saving
@@ -149,7 +149,7 @@ static func save_assignment(level_id: String, visual: Dictionary, path: String =
 	if FileAccess.file_exists(path):
 		var parsed=JSON.parse_string(FileAccess.get_file_as_string(path))
 		if not parsed is Dictionary or not parsed.get("levels") is Dictionary or parsed.get("version",1)!=1:
-			return ["无法保存：已有的关卡美术配置格式无效"]
+			return [GameText.battle_ui("board_art_library.save_assignment_3")]
 		document=parsed
 	var levels: Dictionary=document.levels
 	var skin := appearance_only(visual)
@@ -158,16 +158,16 @@ static func save_assignment(level_id: String, visual: Dictionary, path: String =
 	var absolute := ProjectSettings.globalize_path(path)
 	var temp := absolute+".tmp"
 	var file := FileAccess.open(temp,FileAccess.WRITE)
-	if file == null: return ["无法保存关卡美术配置："+str(FileAccess.get_open_error())]
+	if file == null: return [GameText.battle_ui("board_art_library.save_assignment_4")+str(FileAccess.get_open_error())]
 	if not file.store_string(JSON.stringify(document,"  ",false,true)+"\n"):
 		file.close()
 		DirAccess.remove_absolute(temp)
-		return ["关卡美术配置写入失败"]
+		return [GameText.battle_ui("board_art_library.save_assignment_5")]
 	file.close()
 	var error := DirAccess.rename_absolute(temp,absolute)
 	if error != OK:
 		DirAccess.remove_absolute(temp)
-		return ["无法替换关卡美术配置："+str(error)]
+		return [GameText.battle_ui("board_art_library.save_assignment_6")+str(error)]
 	_stamp = -1
 	return []
 

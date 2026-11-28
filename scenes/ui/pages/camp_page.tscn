@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/views/shared/scene_copy.gd" id="scene_copy"]
+[ext_resource type="JSON" path="res://data/copy/scenes/camp_page.json" id="copy_data"]
+
 [ext_resource type="Script" path="res://scripts/views/shared/overlay_scroll_container.gd" id="overlay_scroll"]
 [ext_resource type="Script" path="res://scripts/views/shared/resource_text.gd" id="resource_text"]
 [ext_resource type="Script" path="res://scripts/views/camp/camp_management.gd" id="page"]
@@ -101,30 +104,30 @@ layout_mode = 2
 custom_minimum_size = Vector2(104, 36)
 toggle_mode = true
 mouse_default_cursor_shape = 2
-text = "营建"
 icon = ExtResource("expand")
 expand_icon = true
 theme_override_constants/icon_max_width = 18
+text = "@copy"
 
 [node name="VisitorsTab" type="Button" parent="VerandaDock/Bar/DockActions"]
 layout_mode = 2
 custom_minimum_size = Vector2(104, 36)
 toggle_mode = true
 mouse_default_cursor_shape = 2
-text = "招贤"
 icon = ExtResource("recruit")
 expand_icon = true
 theme_override_constants/icon_max_width = 18
+text = "@copy"
 
 [node name="StoreTab" type="Button" parent="VerandaDock/Bar/DockActions"]
 layout_mode = 2
 custom_minimum_size = Vector2(104, 36)
 toggle_mode = true
 mouse_default_cursor_shape = 2
-text = "库房"
 icon = ExtResource("bag")
 expand_icon = true
 theme_override_constants/icon_max_width = 18
+text = "@copy"
 
 [node name="Overview" type="Control" parent="."]
 layout_mode = 1
@@ -147,15 +150,15 @@ theme_override_constants/separation = 10
 [node name="CampTitle" type="Label" parent="Overview/Identity" unique_id=725823036]
 layout_mode = 2
 mouse_filter = 2
-text = "本阵"
 theme_type_variation = "DisplayLabel"
 metadata/game_ref = "camp_title"
+text = "@copy"
 
 [node name="CampLevel" type="Label" parent="Overview/Identity"]
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = "DisplayLabel"
-text = "Lv.1"
+text = "@copy"
 
 [node name="Income" type="HBoxContainer" parent="Overview"]
 layout_mode = 1
@@ -175,8 +178,8 @@ theme_override_constants/separation = 5
 [node name="Amount" type="Label" parent="Overview/Income/Gold"]
 layout_mode = 2
 size_flags_vertical = 4
-text = "120"
 theme_type_variation = "SectionLabel"
+text = "@copy"
 
 [node name="Icon" type="TextureRect" parent="Overview/Income/Gold"]
 texture_filter = 1
@@ -189,8 +192,8 @@ stretch_mode = 5
 [node name="Unit" type="Label" parent="Overview/Income/Gold"]
 layout_mode = 2
 size_flags_vertical = 4
-text = "/时"
 theme_type_variation = "CaptionLabel"
+text = "@copy"
 
 [node name="Wood" type="BoxContainer" parent="Overview/Income"]
 layout_mode = 2
@@ -199,8 +202,8 @@ theme_override_constants/separation = 5
 [node name="Amount" type="Label" parent="Overview/Income/Wood"]
 layout_mode = 2
 size_flags_vertical = 4
-text = "120"
 theme_type_variation = "SectionLabel"
+text = "@copy"
 
 [node name="Icon" type="TextureRect" parent="Overview/Income/Wood"]
 texture_filter = 1
@@ -213,15 +216,15 @@ stretch_mode = 5
 [node name="Unit" type="Label" parent="Overview/Income/Wood"]
 layout_mode = 2
 size_flags_vertical = 4
-text = "/时"
 theme_type_variation = "CaptionLabel"
+text = "@copy"
 
 [node name="CampIncome" type="Label" parent="Overview" unique_id=1391660872]
 visible = false
 layout_mode = 0
-text = "自动入库"
 theme_type_variation = "CaptionLabel"
 metadata/game_ref = "camp_income"
+text = "@copy"
 
 [node name="CampProgress" type="ProgressBar" parent="Overview" unique_id=770633816]
 layout_mode = 1
@@ -245,9 +248,9 @@ offset_left = 198.0
 offset_top = -25.0
 offset_right = 384.0
 offset_bottom = -7.0
-text = "自动入库 · 30 秒后"
 theme_type_variation = "CaptionLabel"
 metadata/game_ref = "camp_timer"
+text = "@copy"
 
 [node name="Drawer" type="PanelContainer" parent="."]
 visible = false
@@ -274,18 +277,18 @@ theme_override_constants/separation = 8
 [node name="DrawerTitle" type="Label" parent="Drawer/Body/DrawerHeader"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "营建"
 theme_type_variation = "HeadingLabel"
+text = "@copy"
 
 [node name="DrawerClose" type="Button" parent="Drawer/Body/DrawerHeader"]
 layout_mode = 2
 custom_minimum_size = Vector2(26, 26)
 mouse_default_cursor_shape = 2
-tooltip_text = "收起（Esc）"
 icon = ExtResource("close_icon")
 icon_alignment = 1
 expand_icon = true
 theme_override_constants/icon_max_width = 12
+tooltip_text = "@copy"
 
 [node name="ExpansionScroll" type="ScrollContainer" parent="Drawer/Body"]
 visible = false
@@ -302,24 +305,24 @@ theme_override_constants/separation = 10
 [node name="Heading" type="Label" parent="Drawer/Body/ExpansionScroll/Expansion"]
 visible = false
 layout_mode = 2
-text = "营建"
 theme_type_variation = "SectionLabel"
+text = "@copy"
 
 [node name="NextLevel" type="Label" parent="Drawer/Body/ExpansionScroll/Expansion"]
 layout_mode = 2
-text = "Lv.1 → 2"
 theme_type_variation = "HeadingLabel"
+text = "@copy"
 
 [node name="Benefit" type="Label" parent="Drawer/Body/ExpansionScroll/Expansion"]
 layout_mode = 2
-text = "修习上限 Lv.6 → 7"
 theme_type_variation = "BodyLabel"
 autowrap_mode = 3
+text = "@copy"
 
 [node name="CostHeading" type="Label" parent="Drawer/Body/ExpansionScroll/Expansion"]
 layout_mode = 2
-text = "所需资材"
 theme_type_variation = "CaptionLabel"
+text = "@copy"
 
 [node name="Costs" type="HFlowContainer" parent="Drawer/Body/ExpansionScroll/Expansion"]
 layout_mode = 2
@@ -339,26 +342,26 @@ metadata/game_ref = "camp_reason"
 layout_mode = 2
 custom_minimum_size = Vector2(168, 42)
 size_flags_horizontal = 3
-text = "扩建本阵"
 theme_type_variation = "PrimaryButton"
 icon = ExtResource("expand")
 expand_icon = true
 theme_override_constants/icon_max_width = 18
 metadata/game_ref = "camp_upgrade"
+text = "@copy"
 
 [node name="Expedition" type="Button" parent="Drawer/Body/ExpansionScroll/Expansion"]
 visible = false
 layout_mode = 2
 custom_minimum_size = Vector2(154, 42)
 size_flags_horizontal = 3
-text = "前往远征"
 theme_type_variation = "QuietButton"
 metadata/game_action = {"method": "_navigate", "arguments": ["expedition"]}
+text = "@copy"
 
 [node name="CapacityHeading" type="Label" parent="Drawer/Body/ExpansionScroll/Expansion"]
 layout_mode = 2
-text = "营地规模"
 theme_type_variation = "CaptionLabel"
+text = "@copy"
 
 [node name="Capacity" type="GridContainer" parent="Drawer/Body/ExpansionScroll/Expansion"]
 layout_mode = 2
@@ -386,16 +389,16 @@ mouse_filter = 2
 
 [node name="Caption" type="Label" parent="Drawer/Body/ExpansionScroll/Expansion/Capacity/Training/Body"]
 layout_mode = 2
-text = "修习"
 theme_type_variation = "CaptionLabel"
 size_flags_horizontal = 3
 vertical_alignment = 1
+text = "@copy"
 
 [node name="Value" type="Label" parent="Drawer/Body/ExpansionScroll/Expansion/Capacity/Training/Body"]
 layout_mode = 2
-text = "—"
 theme_type_variation = "SectionLabel"
 vertical_alignment = 1
+text = "@copy"
 
 [node name="Party" type="PanelContainer" parent="Drawer/Body/ExpansionScroll/Expansion/Capacity"]
 layout_mode = 2
@@ -417,16 +420,16 @@ mouse_filter = 2
 
 [node name="Caption" type="Label" parent="Drawer/Body/ExpansionScroll/Expansion/Capacity/Party/Body"]
 layout_mode = 2
-text = "席位"
 theme_type_variation = "CaptionLabel"
 size_flags_horizontal = 3
 vertical_alignment = 1
+text = "@copy"
 
 [node name="Value" type="Label" parent="Drawer/Body/ExpansionScroll/Expansion/Capacity/Party/Body"]
 layout_mode = 2
-text = "—"
 theme_type_variation = "SectionLabel"
 vertical_alignment = 1
+text = "@copy"
 
 [node name="Roster" type="PanelContainer" parent="Drawer/Body/ExpansionScroll/Expansion/Capacity"]
 layout_mode = 2
@@ -448,16 +451,16 @@ mouse_filter = 2
 
 [node name="Caption" type="Label" parent="Drawer/Body/ExpansionScroll/Expansion/Capacity/Roster/Body"]
 layout_mode = 2
-text = "名额"
 theme_type_variation = "CaptionLabel"
 size_flags_horizontal = 3
 vertical_alignment = 1
+text = "@copy"
 
 [node name="Value" type="Label" parent="Drawer/Body/ExpansionScroll/Expansion/Capacity/Roster/Body"]
 layout_mode = 2
-text = "—"
 theme_type_variation = "SectionLabel"
 vertical_alignment = 1
+text = "@copy"
 
 [node name="Jobs" type="PanelContainer" parent="Drawer/Body/ExpansionScroll/Expansion/Capacity"]
 layout_mode = 2
@@ -479,16 +482,16 @@ mouse_filter = 2
 
 [node name="Caption" type="Label" parent="Drawer/Body/ExpansionScroll/Expansion/Capacity/Jobs/Body"]
 layout_mode = 2
-text = "职业"
 theme_type_variation = "CaptionLabel"
 size_flags_horizontal = 3
 vertical_alignment = 1
+text = "@copy"
 
 [node name="Value" type="Label" parent="Drawer/Body/ExpansionScroll/Expansion/Capacity/Jobs/Body"]
 layout_mode = 2
-text = "—"
 theme_type_variation = "SectionLabel"
 vertical_alignment = 1
+text = "@copy"
 
 [node name="VisitorsPanel" type="VBoxContainer" parent="Drawer/Body"]
 visible = false
@@ -510,8 +513,8 @@ theme_type_variation = "CaptionLabel"
 
 [node name="Swap" type="Button" parent="Drawer/Body/VisitorsPanel/TopBar"]
 layout_mode = 2
-text = "刷新天赋"
 theme_type_variation = "CaptionQuietButton"
+text = "@copy"
 
 [node name="VisitorsScroll" type="ScrollContainer" parent="Drawer/Body/VisitorsPanel"]
 layout_mode = 2
@@ -537,17 +540,17 @@ theme_override_constants/separation = 8
 [node name="Hint" type="Label" parent="Drawer/Body/StorePanel/TopBar"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "离线累积 · 最多 8 小时"
 theme_type_variation = "CaptionLabel"
+text = "@copy"
 
 [node name="ShowOfflineButton" type="Button" parent="Drawer/Body/StorePanel/TopBar" unique_id=947188141]
 layout_mode = 2
-text = "结算记录"
 theme_type_variation = "CaptionQuietButton"
 icon = ExtResource("reward")
 expand_icon = true
 theme_override_constants/icon_max_width = 16
 metadata/game_action = {"method": "show_offline"}
+text = "@copy"
 
 [node name="Scroll" type="ScrollContainer" parent="Drawer/Body/StorePanel" unique_id=1960566314]
 layout_mode = 2
@@ -560,3 +563,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 8
+
+[node name="SceneCopy" type="Node" parent="."]
+script = ExtResource("scene_copy")
+labels = ExtResource("copy_data")

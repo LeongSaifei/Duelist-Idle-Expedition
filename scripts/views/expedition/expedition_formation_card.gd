@@ -16,10 +16,10 @@ const Formation = preload("res://scripts/views/expedition/expedition_formation.g
 
 
 
-const SLOT_ROLES = Specs.SLOT_ROLES
+static var SLOT_ROLES := Specs.SLOT_ROLES
 
 
-const SLOT_NUMERALS = Specs.SLOT_NUMERALS
+static var SLOT_NUMERALS := Specs.SLOT_NUMERALS
 
 
 const Specs = preload("res://scripts/views/expedition/expedition_page_specs.gd")
@@ -186,7 +186,7 @@ class DeploymentCard extends Formation.Portrait:
 				image.custom_minimum_size = drag_preview_size
 				wrap.add_child(image)
 				var hint := Label.new()
-				hint.text = "松手离阵"
+				hint.text = GameText.battle_ui("expedition_formation_card.get_drag_data.hint_text")
 				hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 				Typography.apply(hint, &"caption")
 				hint.add_theme_font_size_override("font_size", 11)

@@ -227,7 +227,7 @@ static func stage_tier(level: int) -> int:
 
 
 static func stage_name(level: int) -> String:
-	return ["草创营舍", "瓦舍本阵", "旅团居馆", "山城本阵", "天守本阵"][stage_tier(level)]
+	return [GameText.camp_ui("camp_buildings_procedural.stage_name"), GameText.camp_ui("camp_buildings_procedural.stage_name_2"), GameText.camp_ui("camp_buildings_procedural.stage_name_3"), GameText.camp_ui("camp_buildings_procedural.stage_name_4"), GameText.camp_ui("camp_buildings_procedural.stage_name_5")][stage_tier(level)]
 
 
 static func next_tier_level(level: int) -> int:

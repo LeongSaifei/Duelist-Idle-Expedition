@@ -185,19 +185,19 @@ static func map_by_id(map_id: String) -> Dictionary:
 static func load_file(path: String) -> Dictionary:
 	var errors: Array[String] = []
 	if path.strip_edges().is_empty():
-		errors.append("配置路径为空")
+		errors.append(GameText.battle_ui("config.load_file"))
 		return {"errors": errors, "data": {}}
 	if not FileAccess.file_exists(path):
-		errors.append("配置文件不存在：%s" % path)
+		errors.append(GameText.battle_ui("config.load_file_2") % path)
 		return {"errors": errors, "data": {}}
 	var text := FileAccess.get_file_as_string(path)
 	if text.strip_edges().is_empty():
-		errors.append("配置文件为空：%s" % path)
+		errors.append(GameText.battle_ui("config.load_file_3") % path)
 		return {"errors": errors, "data": {}}
 	var json := JSON.new()
 	var parse_error := json.parse(text)
 	if parse_error != OK:
-		errors.append("JSON 解析失败（第 %d 行）：%s" % [json.get_error_line(), json.get_error_message()])
+		errors.append(GameText.battle_ui("config.load_file_4") % [json.get_error_line(), json.get_error_message()])
 		return {"errors": errors, "data": {}}
 	return normalize(json.data)
 
@@ -207,24 +207,24 @@ static func load_file(path: String) -> Dictionary:
 static func normalize(data: Variant) -> Dictionary:
 	var errors: Array[String] = []
 	if typeof(data) != TYPE_DICTIONARY:
-		errors.append("顶层 JSON 必须是对象")
+		errors.append(GameText.battle_ui("config.normalize"))
 		return {"errors": errors, "data": {}}
 	var root: Dictionary = data
 	for raw_key in root.keys():
 		var key: String = String(raw_key)
 		if not TOP_KEYS.has(key):
-			errors.append("未知顶层字段：%s" % key)
+			errors.append(GameText.battle_ui("config.normalize_2") % key)
 	for required in REQUIRED_TOP_KEYS:
 		if not root.has(required):
-			errors.append("缺少顶层字段：%s" % required)
+			errors.append(GameText.battle_ui("config.normalize_3") % required)
 	for metadata_key in OPTIONAL_TOP_KEYS:
 		if root.has(metadata_key) and typeof(root[metadata_key]) != TYPE_STRING:
-			errors.append("%s 必须是字符串" % metadata_key)
+			errors.append(GameText.battle_ui("config.normalize_4") % metadata_key)
 	var format_raw = root.get("format", null)
 	if typeof(format_raw) != TYPE_STRING:
-		errors.append("format 必须是字符串 %s" % FORMAT)
+		errors.append(GameText.battle_ui("config.normalize_5") % FORMAT)
 	elif String(format_raw) != FORMAT:
-		errors.append("format 必须是 %s，实际是 %s" % [FORMAT, String(format_raw)])
+		errors.append(GameText.battle_ui("config.normalize_6") % [FORMAT, String(format_raw)])
 
 	var map_norm: Dictionary = {}
 	if root.has("map"):
@@ -265,23 +265,23 @@ static func normalize(data: Variant) -> Dictionary:
 ## silently ignoring a misspelled terrain field would change a battle's meaning.
 static func normalize_map(raw: Variant, errors: Array[String]) -> Dictionary:
 	if typeof(raw) != TYPE_DICTIONARY:
-		errors.append("map 必须是对象")
+		errors.append(GameText.battle_ui("config.normalize_map"))
 		return {}
 	var source: Dictionary = raw
 	for raw_key in source.keys():
 		var key: String = String(raw_key)
 		if not MAP_KEYS.has(key):
-			errors.append("map 未知字段：%s" % key)
+			errors.append(GameText.battle_ui("config.normalize_map_2") % key)
 
 	var map_out: Dictionary = {}
 	var id_raw = source.get("id", null)
 	if typeof(id_raw) != TYPE_STRING or String(id_raw).strip_edges().is_empty():
-		errors.append("map.id 必须是非空字符串")
+		errors.append(GameText.battle_ui("config.normalize_map_3"))
 	else:
 		map_out["id"] = String(id_raw)
 	var name_raw = source.get("name", null)
 	if typeof(name_raw) != TYPE_STRING:
-		errors.append("map.name 必须是字符串")
+		errors.append(GameText.battle_ui("config.normalize_map_4"))
 	else:
 		map_out["name"] = String(name_raw)
 
@@ -291,31 +291,31 @@ static func normalize_map(raw: Variant, errors: Array[String]) -> Dictionary:
 	var width := _normalize_integer(source.get("width", null), "map.width", errors)
 	var height := _normalize_integer(source.get("height", null), "map.height", errors)
 	if width <= 0:
-		errors.append("map.width 必须为正整数")
+		errors.append(GameText.battle_ui("config.normalize_map_5"))
 	if height <= 0:
-		errors.append("map.height 必须为正整数")
+		errors.append(GameText.battle_ui("config.normalize_map_6"))
 	map_out["width"] = width
 	map_out["height"] = height
 
 	var deployment_raw = source.get("deployment", null)
 	if typeof(deployment_raw) != TYPE_ARRAY:
-		errors.append("map.deployment 必须是字符串数组")
+		errors.append(GameText.battle_ui("config.normalize_map_7"))
 	else:
 		var deployment: Array = deployment_raw
 		var deployment_out: Array[String] = []
 		if deployment.size() != height:
-			errors.append("map.deployment 行数与 height 不一致")
+			errors.append(GameText.battle_ui("config.normalize_map_8"))
 		for row_index in deployment.size():
 			if typeof(deployment[row_index]) != TYPE_STRING:
-				errors.append("map.deployment 第 %d 行必须是字符串" % (row_index + 1))
+				errors.append(GameText.battle_ui("config.normalize_map_9") % (row_index + 1))
 				continue
 			var line := String(deployment[row_index])
 			if line.length() != width:
-				errors.append("map.deployment 第 %d 行长度与 width 不一致" % (row_index + 1))
+				errors.append(GameText.battle_ui("config.normalize_map_10") % (row_index + 1))
 			for column_index in line.length():
 				var code := line[column_index]
 				if code != "0" and code != "1" and code != "2":
-					errors.append("map.deployment 第 %d 行第 %d 列字符非法" % [row_index + 1, column_index + 1])
+					errors.append(GameText.battle_ui("config.normalize_map_11") % [row_index + 1, column_index + 1])
 					break
 			deployment_out.append(line)
 		if deployment_out.size() == height:
@@ -324,23 +324,23 @@ static func normalize_map(raw: Variant, errors: Array[String]) -> Dictionary:
 	if source.has("terrain"):
 		var terrain_raw = source["terrain"]
 		if typeof(terrain_raw) != TYPE_ARRAY:
-			errors.append("map.terrain 必须是字符串数组")
+			errors.append(GameText.battle_ui("config.normalize_map_12"))
 		else:
 			var terrain: Array = terrain_raw
 			var terrain_out: Array[String] = []
 			if terrain.size() != height:
-				errors.append("map.terrain 行数与 height 不一致")
+				errors.append(GameText.battle_ui("config.normalize_map_13"))
 			for row_index in terrain.size():
 				if typeof(terrain[row_index]) != TYPE_STRING:
-					errors.append("map.terrain 第 %d 行必须是字符串" % (row_index + 1))
+					errors.append(GameText.battle_ui("config.normalize_map_14") % (row_index + 1))
 					continue
 				var line := String(terrain[row_index])
 				if line.length() != width:
-					errors.append("map.terrain 第 %d 行长度与 width 不一致" % (row_index + 1))
+					errors.append(GameText.battle_ui("config.normalize_map_15") % (row_index + 1))
 				for column_index in line.length():
 					var kind := line[column_index]
 					if kind != "." and kind != "#" and kind != "F":
-						errors.append("map.terrain 第 %d 行第 %d 列字符非法" % [row_index + 1, column_index + 1])
+						errors.append(GameText.battle_ui("config.normalize_map_16") % [row_index + 1, column_index + 1])
 						break
 				terrain_out.append(line)
 			if terrain_out.size() == height:
@@ -354,7 +354,7 @@ static func normalize_map(raw: Variant, errors: Array[String]) -> Dictionary:
 			if errors.is_empty():map_out.crossings=source.crossings.duplicate(true)
 	if source.has("visual"):
 		if source.visual is Dictionary: map_out["visual"] = source.visual.duplicate(true)
-		else: errors.append("map.visual 必须是对象")
+		else: errors.append(GameText.battle_ui("board_art_config.validate"))
 	return map_out
 
 
@@ -372,27 +372,27 @@ static func _validate_wall_deployment(map_data: Dictionary, errors: Array[String
 				continue
 			var code := deployment_line[column_index]
 			if code == "1" or code == "2":
-				errors.append("map (%d, %d) 是障碍格且允许部署" % [column_index, row_index])
+				errors.append(GameText.battle_ui("config.validate_wall_deployment") % [column_index, row_index])
 
 
 static func _normalize_classes(raw: Variant, errors: Array[String]) -> Dictionary:
 	if typeof(raw) != TYPE_DICTIONARY:
-		errors.append("classes 必须是对象")
+		errors.append(GameText.battle_ui("config.normalize_classes"))
 		return {}
 	var source: Dictionary = raw
 	var known := class_ids()
 	for raw_key in source.keys():
 		var key: String = String(raw_key)
 		if not known.has(key):
-			errors.append("未知职业：%s" % key)
+			errors.append(GameText.battle_ui("config.normalize_classes_2") % key)
 	var result: Dictionary = {}
 	for class_id in known:
 		if not source.has(class_id):
-			errors.append("缺少职业配置 %s" % class_id)
+			errors.append(GameText.battle_ui("battle_config.validate_classes_2") % class_id)
 			continue
 		var raw_definition = source[class_id]
 		if typeof(raw_definition) != TYPE_DICTIONARY:
-			errors.append("职业 %s 的配置必须是对象" % class_id)
+			errors.append(GameText.battle_ui("config.normalize_classes_3") % class_id)
 			continue
 		var definition: Dictionary = raw_definition
 		var has_radius := false
@@ -404,35 +404,35 @@ static func _normalize_classes(raw: Variant, errors: Array[String]) -> Dictionar
 			if CLASS_OPTIONAL_FIELDS.has(field):
 				continue
 			if not CLASS_FIELDS.has(field):
-				errors.append("职业 %s 未知字段：%s" % [class_id, field])
+				errors.append(GameText.battle_ui("config.normalize_classes_4") % [class_id, field])
 		if has_radius:
-			errors.append("职业 %s 使用了旧字段 radius；point-circle-battle-v1 只接受 body_size，且不做回退" % class_id)
+			errors.append(GameText.battle_ui("config.normalize_classes_5") % class_id)
 		var normalized: Dictionary = {}
 		for field in CLASS_FIELDS:
 			var field_name := String(field)
 			if not definition.has(field_name):
-				errors.append("%s 缺少字段 %s" % [class_id, field_name])
+				errors.append(GameText.battle_ui("battle_config.validate_class_definition") % [class_id, field_name])
 				continue
 			if field_name == "body_size":
-				var body = _normalize_vec2(definition[field_name], "职业 %s.body_size" % class_id, errors)
+				var body = _normalize_vec2(definition[field_name], GameText.battle_ui("config.normalize_classes.body") % class_id, errors)
 				if typeof(body) == TYPE_VECTOR2:
 					var body_vec: Vector2 = body
 					if body_vec.x <= 0.0 or body_vec.y <= 0.0:
-						errors.append("职业 %s.body_size 的两个分量必须为正" % class_id)
+						errors.append(GameText.battle_ui("config.normalize_classes_6") % class_id)
 					normalized["body_size"] = body_vec
 				continue
 			var number_raw = definition[field_name]
 			if typeof(number_raw) != TYPE_INT and typeof(number_raw) != TYPE_FLOAT:
-				errors.append("%s.%s 必须是数值" % [class_id, field_name])
+				errors.append(GameText.battle_ui("battle_config.validate_class_definition_2") % [class_id, field_name])
 				continue
 			var number := float(number_raw)
 			if not is_finite(number):
-				errors.append("%s.%s 必须是有限数值" % [class_id, field_name])
+				errors.append(GameText.battle_ui("battle_config.validate_class_definition_3") % [class_id, field_name])
 				continue
 			normalized[field_name] = number
 		if normalized.has("body_size"):
 			var body_vec: Vector2 = normalized["body_size"]
-			var hurt := _normalize_hurt_fields(definition, "职业 %s" % class_id, body_vec, false, errors)
+			var hurt := _normalize_hurt_fields(definition, GameText.battle_ui("config.normalize_classes.hurt") % class_id, body_vec, false, errors)
 			for hurt_key in hurt.keys():
 				normalized[hurt_key] = hurt[hurt_key]
 			errors.append_array(validate_class_definition(class_id, normalized))
@@ -444,49 +444,49 @@ static func _normalize_placements(
 	raw: Variant, classes: Dictionary, errors: Array[String]
 ) -> Array:
 	if typeof(raw) != TYPE_ARRAY:
-		errors.append("placements 必须是数组")
+		errors.append(GameText.battle_ui("config.normalize_placements"))
 		return []
 	var source: Array = raw
 	var result: Array = []
 	var seen_ids: Dictionary = {}
 	for index in source.size():
-		var label := "第 %d 个部署" % (index + 1)
+		var label := GameText.battle_ui("battle_config.validate_deployment.label") % (index + 1)
 		var raw_placement = source[index]
 		if typeof(raw_placement) != TYPE_DICTIONARY:
-			errors.append("%s 必须是对象" % label)
+			errors.append(GameText.battle_ui("config.normalize_placements_2") % label)
 			continue
 		var placement: Dictionary = raw_placement
 		for raw_key in placement.keys():
 			var key: String = String(raw_key)
 			if not PLACEMENT_KEYS.has(key):
-				errors.append("%s 未知字段：%s" % [label, key])
+				errors.append(GameText.battle_ui("config.normalize_placements_3") % [label, key])
 		var normalized: Dictionary = {}
 		var id_raw = placement.get("id", null)
 		if typeof(id_raw) != TYPE_STRING or String(id_raw).is_empty():
-			errors.append("%s 的 id 必须是非空字符串" % label)
+			errors.append(GameText.battle_ui("battle_config.validate_deployment_4") % label)
 		else:
 			var unit_id := String(id_raw)
 			if seen_ids.has(unit_id):
-				errors.append("部署 id 重复：%s" % unit_id)
+				errors.append(GameText.battle_ui("battle_config.validate_deployment_5") % unit_id)
 			else:
 				seen_ids[unit_id] = true
 			normalized["id"] = unit_id
 		var team_raw = placement.get("team", null)
 		if typeof(team_raw) != TYPE_STRING:
-			errors.append("%s 的 team 必须是字符串" % label)
+			errors.append(GameText.battle_ui("battle_config.validate_deployment_6") % label)
 		else:
 			var team := String(team_raw)
 			if team != TEAM_RED and team != TEAM_BLUE:
-				errors.append("%s 的 team 非法：%s" % [label, team])
+				errors.append(GameText.battle_ui("battle_config.validate_deployment_7") % [label, team])
 			else:
 				normalized["team"] = team
 		var class_raw = placement.get("class_id", null)
 		if typeof(class_raw) != TYPE_STRING or String(class_raw).is_empty():
-			errors.append("%s 的 class_id 必须是非空字符串" % label)
+			errors.append(GameText.battle_ui("battle_config.validate_deployment_8") % label)
 		else:
 			var class_id := String(class_raw)
 			if not classes.has(class_id):
-				errors.append("%s 的职业 %s 不存在" % [label, class_id])
+				errors.append(GameText.battle_ui("battle_sim.validate_placements") % [label, class_id])
 			else:
 				normalized["class_id"] = class_id
 		var position_raw = placement.get("position", null)
@@ -499,7 +499,7 @@ static func _normalize_placements(
 			if typeof(override) == TYPE_VECTOR2:
 				body_size = override
 				if body_size.x <= 0.0 or body_size.y <= 0.0:
-					errors.append("%s.body_size 的两个分量必须为正" % label)
+					errors.append(GameText.battle_ui("config.normalize_placements_4") % label)
 		elif normalized.has("class_id") and classes.has(String(normalized["class_id"])):
 			var definition = classes[String(normalized["class_id"])]
 			if typeof(definition) == TYPE_DICTIONARY and definition.has("body_size"):
@@ -515,33 +515,33 @@ static func _normalize_placements(
 static func _normalize_options(raw: Variant, errors: Array[String]) -> Dictionary:
 	var result := default_options()
 	if typeof(raw) != TYPE_DICTIONARY:
-		errors.append("options 必须是对象")
+		errors.append(GameText.battle_ui("config.normalize_options"))
 		return result
 	var source: Dictionary = raw
 	for raw_key in source.keys():
 		var key: String = String(raw_key)
 		if not OPTION_KEYS.has(key):
-			errors.append("options 未知字段：%s" % key)
+			errors.append(GameText.battle_ui("config.normalize_options_2") % key)
 	if source.has("max_units"):
 		var value := _normalize_integer(source["max_units"], "options.max_units", errors)
 		if value < 1:
-			errors.append("options.max_units 必须是正整数")
+			errors.append(GameText.battle_ui("config.normalize_options_3"))
 		else:
 			result["max_units"] = value
 	if source.has("timeout"):
 		var value_raw = source["timeout"]
 		if typeof(value_raw) != TYPE_INT and typeof(value_raw) != TYPE_FLOAT:
-			errors.append("options.timeout 必须是正有限数")
+			errors.append(GameText.battle_ui("config.normalize_options_4"))
 		elif not is_finite(float(value_raw)) or float(value_raw) <= 0.0:
-			errors.append("options.timeout 必须是正有限数")
+			errors.append(GameText.battle_ui("config.normalize_options_4"))
 		else:
 			result["timeout"] = float(value_raw)
 	if source.has("retarget_interval"):
 		var value_raw = source["retarget_interval"]
 		if typeof(value_raw) != TYPE_INT and typeof(value_raw) != TYPE_FLOAT:
-			errors.append("options.retarget_interval 必须是正有限数")
+			errors.append(GameText.battle_ui("config.normalize_options_5"))
 		elif not is_finite(float(value_raw)) or float(value_raw) <= 0.0:
-			errors.append("options.retarget_interval 必须是正有限数")
+			errors.append(GameText.battle_ui("config.normalize_options_5"))
 		else:
 			result["retarget_interval"] = float(value_raw)
 	if source.has("random_seed"):
@@ -549,9 +549,9 @@ static func _normalize_options(raw: Variant, errors: Array[String]) -> Dictionar
 	if source.has("target_epsilon"):
 		var value_raw = source["target_epsilon"]
 		if typeof(value_raw) != TYPE_INT and typeof(value_raw) != TYPE_FLOAT:
-			errors.append("options.target_epsilon 必须是正有限数")
+			errors.append(GameText.battle_ui("config.normalize_options_6"))
 		elif not is_finite(float(value_raw)) or float(value_raw) <= 0.0:
-			errors.append("options.target_epsilon 必须是正有限数")
+			errors.append(GameText.battle_ui("config.normalize_options_6"))
 		else:
 			result["target_epsilon"] = float(value_raw)
 	return result
@@ -565,9 +565,9 @@ static func _normalize_integer(raw: Variant, label: String, errors: Array[String
 		var value := float(raw)
 		if is_finite(value) and absf(value - roundf(value)) <= 1e-9:
 			return int(roundf(value))
-		errors.append("%s 必须是整数" % label)
+		errors.append(GameText.battle_ui("config.normalize_integer") % label)
 		return 0
-	errors.append("%s 必须是整数" % label)
+	errors.append(GameText.battle_ui("config.normalize_integer") % label)
 	return 0
 
 
@@ -581,18 +581,18 @@ static func _normalize_vec2(raw: Variant, label: String, errors: Array[String]) 
 	elif typeof(raw) == TYPE_ARRAY:
 		var values: Array = raw
 		if values.size() != 2:
-			errors.append("%s 必须是二元数组 [x, y]" % label)
+			errors.append(GameText.battle_ui("config.normalize_vec2") % label)
 			return null
 		if not _is_number(values[0]) or not _is_number(values[1]):
-			errors.append("%s 的两个分量必须是数值" % label)
+			errors.append(GameText.battle_ui("config.normalize_vec2_2") % label)
 			return null
 		x = float(values[0])
 		y = float(values[1])
 	else:
-		errors.append("%s 必须是二元数组 [x, y]" % label)
+		errors.append(GameText.battle_ui("config.normalize_vec2") % label)
 		return null
 	if not is_finite(x) or not is_finite(y):
-		errors.append("%s 必须是有限坐标" % label)
+		errors.append(GameText.battle_ui("config.normalize_vec2_3") % label)
 		return null
 	return Vector2(x, y)
 
@@ -611,7 +611,7 @@ static func _normalize_hurt_fields(
 	if source.has("hurt_shape"):
 		var shape_raw = source["hurt_shape"]
 		if typeof(shape_raw) != TYPE_STRING or not HURT_SHAPES.has(String(shape_raw)):
-			errors.append("%s.hurt_shape 必须是 circle 或 rect" % label)
+			errors.append(GameText.battle_ui("config.normalize_hurt_fields") % label)
 		else:
 			shape = String(shape_raw)
 	var radius_defined := false
@@ -619,16 +619,16 @@ static func _normalize_hurt_fields(
 	if source.has("hurt_radius"):
 		var radius_raw = source["hurt_radius"]
 		if not _is_number(radius_raw):
-			errors.append("%s.hurt_radius 必须是正有限数" % label)
+			errors.append(GameText.battle_ui("config.normalize_hurt_fields_2") % label)
 		else:
 			var value := float(radius_raw)
 			if not is_finite(value) or value <= 0.0:
-				errors.append("%s.hurt_radius 必须是正有限数" % label)
+				errors.append(GameText.battle_ui("config.normalize_hurt_fields_2") % label)
 			else:
 				radius = value
 				radius_defined = true
 	if shape == "rect" and source.has("hurt_radius"):
-		errors.append("%s 的 rect 受击形状不接受 hurt_radius（矩形使用 body_size/2）" % label)
+		errors.append(GameText.battle_ui("config.normalize_hurt_fields_3") % label)
 	var result: Dictionary = {"hurt_shape": shape}
 	if shape == "circle":
 		if not radius_defined and materialize_radius:
@@ -661,7 +661,7 @@ static func _normalize_placement_hurt(
 	if placement.has("hurt_shape"):
 		var shape_raw = placement["hurt_shape"]
 		if typeof(shape_raw) != TYPE_STRING or not HURT_SHAPES.has(String(shape_raw)):
-			errors.append("%s 的 hurt_shape 必须是 circle 或 rect" % label)
+			errors.append(GameText.battle_ui("config.normalize_placement_hurt") % label)
 		else:
 			shape = String(shape_raw)
 	var radius_defined := false
@@ -669,11 +669,11 @@ static func _normalize_placement_hurt(
 	if placement.has("hurt_radius"):
 		var radius_raw = placement["hurt_radius"]
 		if not _is_number(radius_raw):
-			errors.append("%s 的 hurt_radius 必须是正有限数" % label)
+			errors.append(GameText.battle_ui("config.normalize_placement_hurt_2") % label)
 		else:
 			var value := float(radius_raw)
 			if not is_finite(value) or value <= 0.0:
-				errors.append("%s 的 hurt_radius 必须是正有限数" % label)
+				errors.append(GameText.battle_ui("config.normalize_placement_hurt_2") % label)
 			else:
 				radius = value
 				radius_defined = true
@@ -686,7 +686,7 @@ static func _normalize_placement_hurt(
 				radius = float(class_radius_raw)
 	if shape == "rect":
 		if radius_defined or class_radius_defined:
-			errors.append("%s 的 rect 受击形状不接受 hurt_radius（矩形使用 body_size/2）" % label)
+			errors.append(GameText.battle_ui("config.normalize_hurt_fields_3") % label)
 		normalized["hurt_shape"] = "rect"
 		return
 	normalized["hurt_shape"] = "circle"
@@ -712,26 +712,26 @@ static func validate_class_definition(class_id: String, definition: Dictionary) 
 	for field in CLASS_FIELDS:
 		var field_name := String(field)
 		if not definition.has(field_name):
-			errors.append("%s 缺少字段 %s" % [class_id, field_name])
+			errors.append(GameText.battle_ui("battle_config.validate_class_definition") % [class_id, field_name])
 			continue
 		var raw = definition[field_name]
 		if field_name == "body_size":
 			if typeof(raw) != TYPE_VECTOR2:
-				errors.append("%s.body_size 必须是 Vector2" % class_id)
+				errors.append(GameText.battle_ui("config.validate_class_definition") % class_id)
 			else:
 				var body: Vector2 = raw
 				if not is_finite(body.x) or not is_finite(body.y) or body.x <= 0.0 or body.y <= 0.0:
-					errors.append("%s.body_size 必须是正有限向量" % class_id)
+					errors.append(GameText.battle_ui("config.validate_class_definition_2") % class_id)
 				else:
 					values[field_name] = body
 			continue
 		var raw_type := typeof(raw)
 		if raw_type != TYPE_INT and raw_type != TYPE_FLOAT:
-			errors.append("%s.%s 必须是数值" % [class_id, field_name])
+			errors.append(GameText.battle_ui("battle_config.validate_class_definition_2") % [class_id, field_name])
 			continue
 		var number := float(raw)
 		if not is_finite(number):
-			errors.append("%s.%s 必须是有限数值" % [class_id, field_name])
+			errors.append(GameText.battle_ui("battle_config.validate_class_definition_3") % [class_id, field_name])
 			continue
 		values[field_name] = number
 	if not errors.is_empty():
@@ -744,7 +744,7 @@ static func validate_class_definition(class_id: String, definition: Dictionary) 
 	if definition.has("hurt_shape"):
 		var shape_raw = definition["hurt_shape"]
 		if typeof(shape_raw) != TYPE_STRING or not HURT_SHAPES.has(String(shape_raw)):
-			errors.append("%s.hurt_shape 必须是 circle 或 rect" % class_id)
+			errors.append(GameText.battle_ui("config.normalize_hurt_fields") % class_id)
 		else:
 			hurt_shape = String(shape_raw)
 	var has_hurt_radius := definition.has("hurt_radius")
@@ -755,9 +755,9 @@ static func validate_class_definition(class_id: String, definition: Dictionary) 
 			or not is_finite(float(hurt_radius_raw))
 			or float(hurt_radius_raw) <= 0.0
 		):
-			errors.append("%s.hurt_radius 必须是正有限数" % class_id)
+			errors.append(GameText.battle_ui("config.normalize_hurt_fields_2") % class_id)
 	if hurt_shape == "rect" and has_hurt_radius:
-		errors.append("%s 的 rect 受击形状不接受 hurt_radius（矩形使用 body_size/2）" % class_id)
+		errors.append(GameText.battle_ui("config.normalize_hurt_fields_3") % class_id)
 
 	var hp := float(values["hp"])
 	var damage := float(values["damage"])
@@ -770,32 +770,32 @@ static func validate_class_definition(class_id: String, definition: Dictionary) 
 	var aoe_radius := float(values["aoe_radius"])
 
 	if hp <= 0.0:
-		errors.append("%s.hp 必须为正有限数" % class_id)
+		errors.append(GameText.battle_ui("battle_config.validate_class_definition_4") % class_id)
 	if hurt_shape == "rect":
 		if absf(move_speed) > NUMERIC_EPSILON:
-			errors.append("%s.move_speed 必须为 0（rect 受击目标必须静止）" % class_id)
+			errors.append(GameText.battle_ui("config.validate_class_definition_3") % class_id)
 	elif move_speed <= 0.0:
-		errors.append("%s.move_speed 必须为正有限数" % class_id)
+		errors.append(GameText.battle_ui("battle_config.validate_class_definition_7") % class_id)
 	if damage < 0.0:
-		errors.append("%s.damage 必须为非负数" % class_id)
+		errors.append(GameText.battle_ui("battle_config.validate_class_definition_8") % class_id)
 	if attack_range < 0.0:
-		errors.append("%s.range 必须为非负数" % class_id)
+		errors.append(GameText.battle_ui("battle_config.validate_class_definition_9") % class_id)
 	if windup < 0.0:
-		errors.append("%s.windup 必须为非负数" % class_id)
+		errors.append(GameText.battle_ui("battle_config.validate_class_definition_10") % class_id)
 	if backswing < 0.0:
-		errors.append("%s.backswing 必须为非负数" % class_id)
+		errors.append(GameText.battle_ui("battle_config.validate_class_definition_11") % class_id)
 	if aoe_radius < 0.0:
-		errors.append("%s.aoe_radius 必须为非负数" % class_id)
+		errors.append(GameText.battle_ui("battle_config.validate_class_definition_12") % class_id)
 	if is_ranged and projectile_speed <= 0.0:
-		errors.append("远程职业 %s 的 projectile_speed 必须为正数" % class_id)
+		errors.append(GameText.battle_ui("battle_config.validate_class_definition_13") % class_id)
 	if not is_ranged and not is_melee and projectile_speed < 0.0:
-		errors.append("%s.projectile_speed 必须为非负数" % class_id)
+		errors.append(GameText.battle_ui("battle_config.validate_class_definition_14") % class_id)
 	if attack_interval <= 0.0:
-		errors.append("%s.attack_interval 必须为正数" % class_id)
+		errors.append(GameText.battle_ui("battle_config.validate_class_definition_15") % class_id)
 	elif attack_interval + NUMERIC_EPSILON < windup + backswing:
-		errors.append("%s.attack_interval 必须不小于 windup+backswing" % class_id)
+		errors.append(GameText.battle_ui("battle_config.validate_class_definition_16") % class_id)
 	if is_melee and windup > 0.0:
-		errors.append("近战职业 %s 的 windup 必须为 0" % class_id)
+		errors.append(GameText.battle_ui("battle_config.validate_class_definition_17") % class_id)
 	return errors
 
 
@@ -803,22 +803,22 @@ static func validate_class_definition(class_id: String, definition: Dictionary) 
 static func validate_classes(definitions: Dictionary) -> Array[String]:
 	var errors: Array[String] = []
 	if definitions.is_empty():
-		errors.append("职业配置为空")
+		errors.append(GameText.battle_ui("battle_config.validate_classes"))
 		return errors
 	var known := class_ids()
 	for class_id in known:
 		if not definitions.has(class_id):
-			errors.append("缺少职业配置 %s" % class_id)
+			errors.append(GameText.battle_ui("battle_config.validate_classes_2") % class_id)
 			continue
 		var definition = definitions[class_id]
 		if typeof(definition) != TYPE_DICTIONARY:
-			errors.append("职业 %s 的配置必须是字典" % class_id)
+			errors.append(GameText.battle_ui("battle_config.validate_classes_3") % class_id)
 			continue
 		errors.append_array(validate_class_definition(class_id, definition))
 	for raw_key in definitions.keys():
 		var key: String = String(raw_key)
 		if not known.has(key):
-			errors.append("未知职业 %s" % key)
+			errors.append(GameText.battle_ui("battle_config.validate_classes_4") % key)
 	return errors
 
 
@@ -826,59 +826,59 @@ static func validate_classes(definitions: Dictionary) -> Array[String]:
 static func validate_map(map_data: Dictionary) -> Array[String]:
 	var errors: Array[String] = []
 	if map_data.is_empty():
-		errors.append("地图配置为空")
+		errors.append(GameText.battle_ui("battle_config.validate_map"))
 		return errors
 	if typeof(map_data.get("id", null)) != TYPE_STRING or String(map_data["id"]).strip_edges().is_empty():
-		errors.append("地图 id 必须是非空字符串")
+		errors.append(GameText.battle_ui("battle_config.validate_map_2"))
 	if typeof(map_data.get("name", null)) != TYPE_STRING:
-		errors.append("地图 name 必须是字符串")
+		errors.append(GameText.battle_ui("battle_config.validate_map_3"))
 	var width_raw = map_data.get("width", null)
 	var height_raw = map_data.get("height", null)
 	if typeof(width_raw) != TYPE_INT or typeof(height_raw) != TYPE_INT:
-		errors.append("地图 width/height 必须是整数")
+		errors.append(GameText.battle_ui("battle_config.validate_map_4"))
 		return errors
 	var width := int(width_raw)
 	var height := int(height_raw)
 	if width <= 0 or height <= 0:
-		errors.append("地图 width/height 必须为正整数")
+		errors.append(GameText.battle_ui("battle_config.validate_map_5"))
 		return errors
 	var deployment_raw = map_data.get("deployment", null)
 	if typeof(deployment_raw) != TYPE_ARRAY:
-		errors.append("地图 deployment 必须是字符串数组")
+		errors.append(GameText.battle_ui("battle_config.validate_map_6"))
 		return errors
 	var rows: Array = deployment_raw
 	if rows.size() != height:
-		errors.append("地图 deployment 行数与 height 不一致")
+		errors.append(GameText.battle_ui("battle_config.validate_map_7"))
 		return errors
 	for row_index in rows.size():
 		if typeof(rows[row_index]) != TYPE_STRING:
-			errors.append("地图第 %d 行必须是字符串" % (row_index + 1))
+			errors.append(GameText.battle_ui("battle_config.validate_map_8") % (row_index + 1))
 			continue
 		var line := String(rows[row_index])
 		if line.length() != width:
-			errors.append("地图第 %d 行长度与 width 不一致" % (row_index + 1))
+			errors.append(GameText.battle_ui("battle_config.validate_map_9") % (row_index + 1))
 			continue
 		for column_index in line.length():
 			var code := line[column_index]
 			if code != "0" and code != "1" and code != "2":
-				errors.append("地图第 %d 行第 %d 列字符非法" % [row_index + 1, column_index + 1])
+				errors.append(GameText.battle_ui("battle_config.validate_map_10") % [row_index + 1, column_index + 1])
 				break
 	if map_data.has("terrain"):
 		var terrain_raw = map_data["terrain"]
 		if typeof(terrain_raw) != TYPE_ARRAY:
-			errors.append("地图 terrain 必须是字符串数组")
+			errors.append(GameText.battle_ui("config.validate_map"))
 		else:
 			var terrain_rows: Array = terrain_raw
 			if terrain_rows.size() != height:
-				errors.append("地图 terrain 行数与 height 不一致")
+				errors.append(GameText.battle_ui("config.validate_map_2"))
 			else:
 				for row_index in terrain_rows.size():
 					if typeof(terrain_rows[row_index]) != TYPE_STRING:
-						errors.append("地图 terrain 第 %d 行必须是字符串" % (row_index + 1))
+						errors.append(GameText.battle_ui("config.validate_map_3") % (row_index + 1))
 						continue
 					var terrain_line := String(terrain_rows[row_index])
 					if terrain_line.length() != width:
-						errors.append("地图 terrain 第 %d 行长度与 width 不一致" % (row_index + 1))
+						errors.append(GameText.battle_ui("config.validate_map_4") % (row_index + 1))
 						continue
 					var deployment_line := ""
 					if row_index < rows.size() and typeof(rows[row_index]) == TYPE_STRING:
@@ -886,12 +886,12 @@ static func validate_map(map_data: Dictionary) -> Array[String]:
 					for column_index in terrain_line.length():
 						var kind := terrain_line[column_index]
 						if kind != "." and kind != "#" and kind != "F":
-							errors.append("地图 terrain 第 %d 行第 %d 列字符非法" % [row_index + 1, column_index + 1])
+							errors.append(GameText.battle_ui("config.validate_map_5") % [row_index + 1, column_index + 1])
 							break
 						if kind == "#" and column_index < deployment_line.length():
 							var code := deployment_line[column_index]
 							if code == "1" or code == "2":
-								errors.append("地图 (%d, %d) 是障碍格且允许部署" % [column_index, row_index])
+								errors.append(GameText.battle_ui("config.validate_map_6") % [column_index, row_index])
 	return errors
 
 
@@ -907,10 +907,10 @@ static func validate_deployment(
 ) -> Array[String]:
 	var errors: Array[String] = []
 	if max_units <= 0:
-		errors.append("人数上限必须为正整数")
+		errors.append(GameText.battle_ui("battle_config.validate_deployment"))
 		return errors
 	if placements.is_empty():
-		errors.append("至少需要部署一个单位")
+		errors.append(GameText.battle_ui("battle_config.validate_deployment_2"))
 		return errors
 	var width := int(map_data.get("width", 0))
 	var height := int(map_data.get("height", 0))
@@ -921,62 +921,62 @@ static func validate_deployment(
 	var red_count := 0
 	var blue_count := 0
 	for index in placements.size():
-		var label := "第 %d 个部署" % (index + 1)
+		var label := GameText.battle_ui("battle_config.validate_deployment.label") % (index + 1)
 		var raw = placements[index]
 		if typeof(raw) != TYPE_DICTIONARY:
-			errors.append("%s 必须是字典" % label)
+			errors.append(GameText.battle_ui("battle_config.validate_deployment_3") % label)
 			continue
 		var placement: Dictionary = raw
 		if typeof(placement.get("id", null)) != TYPE_STRING or String(placement["id"]).is_empty():
-			errors.append("%s 的 id 必须是非空字符串" % label)
+			errors.append(GameText.battle_ui("battle_config.validate_deployment_4") % label)
 		else:
 			var unit_id := String(placement["id"])
 			if seen_ids.has(unit_id):
-				errors.append("部署 id 重复：%s" % unit_id)
+				errors.append(GameText.battle_ui("battle_config.validate_deployment_5") % unit_id)
 			else:
 				seen_ids[unit_id] = true
 		var team := ""
 		if typeof(placement.get("team", null)) != TYPE_STRING:
-			errors.append("%s 的 team 必须是字符串" % label)
+			errors.append(GameText.battle_ui("battle_config.validate_deployment_6") % label)
 		else:
 			team = String(placement["team"])
 			if team != TEAM_RED and team != TEAM_BLUE:
-				errors.append("%s 的 team 非法：%s" % [label, team])
+				errors.append(GameText.battle_ui("battle_config.validate_deployment_7") % [label, team])
 				team = ""
 		var class_id := ""
 		if typeof(placement.get("class_id", null)) != TYPE_STRING or String(placement["class_id"]).is_empty():
-			errors.append("%s 的 class_id 必须是非空字符串" % label)
+			errors.append(GameText.battle_ui("battle_config.validate_deployment_8") % label)
 		else:
 			class_id = String(placement["class_id"])
 		var position_raw = placement.get("position", null)
 		if typeof(position_raw) != TYPE_VECTOR2:
-			errors.append("%s 的 position 必须是 Vector2" % label)
+			errors.append(GameText.battle_ui("battle_config.validate_deployment_9") % label)
 			continue
 		var position: Vector2 = position_raw
 		if not is_finite(position.x) or not is_finite(position.y):
-			errors.append("%s 的 position 必须是有限坐标" % label)
+			errors.append(GameText.battle_ui("battle_config.validate_deployment_10") % label)
 			continue
 		var cell := Vector2i(int(floor(position.x)), int(floor(position.y)))
 		if cell.x < 0 or cell.y < 0 or cell.x >= width or cell.y >= height:
-			errors.append("%s 超出地图边界" % label)
+			errors.append(GameText.battle_ui("battle_config.validate_deployment_11") % label)
 			continue
 		var center := Vector2(float(cell.x) + 0.5, float(cell.y) + 0.5)
 		if position.distance_to(center) > CENTER_EPSILON:
-			errors.append("%s 必须落在格心，一格一人" % label)
+			errors.append(GameText.battle_ui("battle_config.validate_deployment_12") % label)
 		var cell_key := "%d,%d" % [cell.x, cell.y]
 		if occupied.has(cell_key):
-			errors.append("同一格重复部署：(%d, %d)" % [cell.x, cell.y])
+			errors.append(GameText.battle_ui("battle_config.validate_deployment_13") % [cell.x, cell.y])
 		else:
 			occupied[cell_key] = true
 		var terrain_kind := terrain_kind_at(map_data, cell)
 		if terrain_kind == "#":
-			errors.append("%s 位于障碍格 (%d, %d)" % [label, cell.x, cell.y])
+			errors.append(GameText.battle_ui("config.validate_deployment") % [label, cell.x, cell.y])
 		elif terrain_kind == "F":
 			if class_id != "mage" and class_id != "archer":
-				errors.append("%s 的固定点 (%d, %d) 只允许法师或射手出生" % [label, cell.x, cell.y])
+				errors.append(GameText.battle_ui("config.validate_deployment_2") % [label, cell.x, cell.y])
 		if team != "":
 			if allowed_team_at(map_data, cell) != team:
-				errors.append("%s 的格子 (%d, %d) 不允许 %s 方部署" % [label, cell.x, cell.y, team])
+				errors.append(GameText.battle_ui("battle_config.validate_deployment_14") % [label, cell.x, cell.y, team])
 			if team == TEAM_RED:
 				red_count += 1
 			else:
@@ -986,11 +986,11 @@ static func validate_deployment(
 		var body_size: Vector2 = DEFAULT_BODY_SIZE
 		if placement.has("body_size"):
 			if typeof(placement["body_size"]) != TYPE_VECTOR2:
-				errors.append("%s 的 body_size 必须是 Vector2" % label)
+				errors.append(GameText.battle_ui("config.validate_deployment_3") % label)
 				continue
 			body_size = placement["body_size"]
 			if body_size.x <= 0.0 or body_size.y <= 0.0 or not is_finite(body_size.x) or not is_finite(body_size.y):
-				errors.append("%s 的 body_size 必须是正有限向量" % label)
+				errors.append(GameText.battle_ui("config.validate_deployment_4") % label)
 				continue
 		var class_definition: Dictionary = {}
 		if not class_id.is_empty() and classes.has(class_id):
@@ -1003,7 +1003,7 @@ static func validate_deployment(
 		if placement.has("hurt_shape"):
 			var shape_raw = placement["hurt_shape"]
 			if typeof(shape_raw) != TYPE_STRING or not HURT_SHAPES.has(String(shape_raw)):
-				errors.append("%s 的 hurt_shape 必须是 circle 或 rect" % label)
+				errors.append(GameText.battle_ui("config.normalize_placement_hurt") % label)
 			else:
 				effective_shape = String(shape_raw)
 		if placement.has("hurt_radius"):
@@ -1013,23 +1013,23 @@ static func validate_deployment(
 				or not is_finite(float(radius_raw))
 				or float(radius_raw) <= 0.0
 			):
-				errors.append("%s 的 hurt_radius 必须是正有限数" % label)
+				errors.append(GameText.battle_ui("config.normalize_placement_hurt_2") % label)
 		var radius_source := placement.has("hurt_radius") or class_definition.has("hurt_radius")
 		if effective_shape == "rect":
 			if radius_source:
-				errors.append("%s 的 rect 受击形状不接受 hurt_radius（矩形使用 body_size/2）" % label)
+				errors.append(GameText.battle_ui("config.normalize_hurt_fields_3") % label)
 			if class_definition.has("move_speed"):
 				var speed_raw = class_definition["move_speed"]
 				if _is_number(speed_raw) and absf(float(speed_raw)) > NUMERIC_EPSILON:
-					errors.append("%s 的 rect 受击目标必须静止（move_speed=0）" % label)
+					errors.append(GameText.battle_ui("config.validate_deployment_5") % label)
 	if red_count == 0 and TEAM_RED in required_teams:
-		errors.append("红方至少需要一个单位")
+		errors.append(GameText.battle_ui("battle_config.validate_deployment_15"))
 	if blue_count == 0 and TEAM_BLUE in required_teams:
-		errors.append("蓝方至少需要一个单位")
+		errors.append(GameText.battle_ui("battle_config.validate_deployment_16"))
 	if red_count > max_units:
-		errors.append("红方单位数超过上限 %d" % max_units)
+		errors.append(GameText.battle_ui("battle_config.validate_deployment_17") % max_units)
 	if blue_count > max_units:
-		errors.append("蓝方单位数超过上限 %d" % max_units)
+		errors.append(GameText.battle_ui("battle_config.validate_deployment_18") % max_units)
 	return errors
 
 
@@ -1101,7 +1101,7 @@ static func _normal_map() -> Dictionary:
 		rows.append("1110000222")
 	return {
 		"id": "normal",
-		"name": "常规 10x8",
+		"name": GameText.battle_ui("battle_config.normal_map.name"),
 		"width": 10,
 		"height": 8,
 		"deployment": rows
@@ -1114,7 +1114,7 @@ static func _open_map() -> Dictionary:
 		rows.append("111100000002222")
 	return {
 		"id": "open15x10",
-		"name": "开放 15x10",
+		"name": GameText.battle_ui("config.open_map.name"),
 		"width": 15,
 		"height": 10,
 		"deployment": rows

@@ -24,28 +24,28 @@ static func decode(map: Dictionary, errors: Array[String]) -> Array[Dictionary]:
 	var entries: Array[Dictionary]=[]
 	var occupied: Dictionary={}
 	if not map.crossings is Array:
-		errors.append("map.crossings 必须为数组")
+		errors.append(GameText.interface("map_crossings.decode"))
 		return entries
 	for entry in map.crossings:
 		if not entry is Dictionary or entry.get("kind") not in ["bridge","land"] or entry.get("direction") not in ["horizontal","vertical"]:
-			errors.append("通路必须标明 bridge 或 land 及横纵方向")
+			errors.append(GameText.interface("map_crossings.decode_2"))
 			continue
 		var coord=entry.get("cell")
 		var span=entry.get("span",1)
 		var horizontal: bool=entry.direction=="horizontal"
 		var limit:=int(map.width if horizontal else map.height)
 		if not coord is Array or coord.size()!=2 or not _integer(coord[0]) or not _integer(coord[1]) or not _integer(span) or span<1 or span>limit:
-			errors.append("通路起点或跨度无效")
+			errors.append(GameText.interface("map_crossings.decode_3"))
 			continue
 		if coord[0]<0 or coord[1]<0 or coord[0]>=map.width or coord[1]>=map.height:
-			errors.append("通路起点超出地图")
+			errors.append(GameText.interface("map_crossings.decode_4"))
 			continue
 		for name in entry:
-			if name not in ["kind","cell","direction","span"]:errors.append("未知通路字段："+str(name))
+			if name not in ["kind","cell","direction","span"]:errors.append(GameText.interface("map_crossings.decode_5")+str(name))
 		var cells:=cells_of(entry)
 		for cell in cells:
 			if _terrain(map,cell)!="." or occupied.has(cell):
-				errors.append("通路必须位于互不重叠的普通可通行格：%s"%cell)
+				errors.append(GameText.interface("map_crossings.decode_6")%cell)
 				break
 		for cell in cells:occupied[cell]=true
 		entries.append({"kind":entry.kind,"cells":cells,"horizontal":horizontal})

@@ -51,7 +51,7 @@ static func key(cell: Vector2i) -> String:
 
 static func station_hint(map_data: Dictionary, cell: Vector2i) -> String:
 	if terrain(map_data,cell)=="F":
-		return "驻守位 · 法师或射手部署于此后不会移动"
+		return GameText.battle_ui("board_art_config.station_hint")
 	return ""
 
 static func is_marsh_island(art: Dictionary) -> bool:
@@ -117,77 +117,77 @@ static func validate(map_data: Dictionary) -> Array[String]:
 	var errors: Array[String] = []
 	if not map_data.has("visual"): return errors
 	var raw = map_data.visual
-	if not raw is Dictionary: return ["map.visual 必须是对象"]
+	if not raw is Dictionary: return [GameText.battle_ui("board_art_config.validate")]
 	raw = Library.migrate_surface(raw)
 	var schema := defaults()
 	for name in raw:
-		if name != "biome" and not schema.has(name): errors.append("未知美术字段：%s" % name)
-	if raw.get("version",1) != 1: errors.append("不支持的美术配置版本")
+		if name != "biome" and not schema.has(name): errors.append(GameText.battle_ui("board_art_config.validate_2") % name)
+	if raw.get("version",1) != 1: errors.append(GameText.battle_ui("board_art_config.validate_3"))
 	errors.append_array(Library.selection_errors(raw))
 	for spec in [["ground_cover",GROUND_COVERS],["rim_tree",RIM_TREES],["background",BACKGROUNDS],["dressing",DRESSINGS],["floor_style",FLOOR_STYLES],["weather",WEATHER]]:
-		if raw.has(spec[0]) and not raw[spec[0]] in spec[1]: errors.append("未知美术选项："+str(spec[0]))
+		if raw.has(spec[0]) and not raw[spec[0]] in spec[1]: errors.append(GameText.battle_ui("board_art_config.validate_4")+str(spec[0]))
 	var density = raw.get("decor_density",0.7)
-	if not (density is int or density is float) or not is_finite(float(density)) or float(density)<0 or float(density)>1: errors.append("装饰密度必须在0到1之间")
+	if not (density is int or density is float) or not is_finite(float(density)) or float(density)<0 or float(density)>1: errors.append(GameText.battle_ui("board_art_config.validate_5"))
 	var seed = raw.get("seed",20261101)
-	if not (seed is int or seed is float) or not is_finite(float(seed)) or float(seed)!=floor(float(seed)) or abs(float(seed))>2147483647: errors.append("美术种子必须为32位整数")
-	if not raw.get("perimeter",true) is bool: errors.append("perimeter 必须为布尔值")
-	if not raw.get("edge_style","floating") in EDGE_STYLES:errors.append("未知岛缘样式")
+	if not (seed is int or seed is float) or not is_finite(float(seed)) or float(seed)!=floor(float(seed)) or abs(float(seed))>2147483647: errors.append(GameText.battle_ui("board_art_config.validate_6"))
+	if not raw.get("perimeter",true) is bool: errors.append(GameText.battle_ui("board_art_config.validate_7"))
+	if not raw.get("edge_style","floating") in EDGE_STYLES:errors.append(GameText.battle_ui("board_art_config.validate_8"))
 	var effects=raw.get("effects",{})
-	if not effects is Dictionary:errors.append("光影配置必须为对象")
+	if not effects is Dictionary:errors.append(GameText.battle_ui("board_art_config.validate_9"))
 	else:
 		for name in effects:
-			if not effects_defaults().has(name):errors.append("未知光影字段：%s"%name)
+			if not effects_defaults().has(name):errors.append(GameText.battle_ui("board_art_config.validate_10")%name)
 		for name in ["enabled","motion"]:
-			if effects.has(name) and not effects[name] is bool:errors.append("光影开关必须是布尔值")
-		if not effects.get("profile","dusk") in LIGHT_PROFILES:errors.append("未知光照预设")
+			if effects.has(name) and not effects[name] is bool:errors.append(GameText.battle_ui("board_art_config.validate_11"))
+		if not effects.get("profile","dusk") in LIGHT_PROFILES:errors.append(GameText.battle_ui("board_art_config.validate_12"))
 		for name in ["strength","wind","fog"]:
 			if not effects.has(name):continue
 			var value=effects[name]
-			if not (value is int or value is float) or not is_finite(float(value)) or float(value)<0.0 or float(value)>1.0:errors.append("光影强度必须在0到1之间")
+			if not (value is int or value is float) or not is_finite(float(value)) or float(value)<0.0 or float(value)>1.0:errors.append(GameText.battle_ui("board_art_config.validate_13"))
 	var rim=raw.get("rim_overrides",{})
-	if not rim is Dictionary:errors.append("外围覆盖必须为对象")
+	if not rim is Dictionary:errors.append(GameText.battle_ui("board_art_config.validate_14"))
 	else:
 		for name in rim:
-			if not rim_valid(map_data,str(name)) or not rim[name] in PERIMETER_PROPS:errors.append("外围位置或物件无效：%s"%name)
+			if not rim_valid(map_data,str(name)) or not rim[name] in PERIMETER_PROPS:errors.append(GameText.battle_ui("board_art_config.validate_15")%name)
 	var cells = raw.get("cells",{})
-	if not cells is Dictionary: errors.append("美术覆盖必须为对象")
+	if not cells is Dictionary: errors.append(GameText.battle_ui("board_art_config.validate_16"))
 	else:
 		for name in cells:
 			var cell := parse_cell(str(name))
-			if str(name)!=key(cell):errors.append("格子美术坐标必须采用 x,y 格式")
-			if terrain(map_data,cell).is_empty(): errors.append("美术覆盖超出地图：%s" % name)
+			if str(name)!=key(cell):errors.append(GameText.battle_ui("board_art_config.validate_17"))
+			if terrain(map_data,cell).is_empty(): errors.append(GameText.battle_ui("board_art_config.validate_18") % name)
 			var item = cells[name]
 			if not item is Dictionary:
-				errors.append("格子美术必须为对象：%s" % name);continue
+				errors.append(GameText.battle_ui("board_art_config.validate_19") % name);continue
 			for field in item:
-				if not field in ["material","variant","decoration","locked"]: errors.append("未知格子美术字段：%s" % field)
-			if item.has("material") and not item.material in MATERIALS: errors.append("未知地表材质")
+				if not field in ["material","variant","decoration","locked"]: errors.append(GameText.battle_ui("board_art_config.validate_20") % field)
+			if item.has("material") and not item.material in MATERIALS: errors.append(GameText.battle_ui("board_art_config.validate_21"))
 			if item.has("variant"):
-				if not item.has("material"):errors.append("指定变体时必须同时指定材质")
+				if not item.has("material"):errors.append(GameText.battle_ui("board_art_config.validate_22"))
 				var variant=item.variant
-				if not (variant is int or variant is float) or not is_finite(float(variant)) or float(variant)!=floor(float(variant)) or float(variant)<0 or float(variant)>=(16 if item.get("material","stone")=="stone" else 4):errors.append("地砖变体编号无效")
-			if item.has("decoration") and not item.decoration in DECORATIONS: errors.append("未知装饰")
-			if item.has("locked") and not item.locked is bool: errors.append("locked 必须为布尔值")
-			if terrain(map_data,cell)=="#" and item.get("decoration","none")!="none": errors.append("陆地装饰不能放在河流格")
+				if not (variant is int or variant is float) or not is_finite(float(variant)) or float(variant)!=floor(float(variant)) or float(variant)<0 or float(variant)>=(16 if item.get("material","stone")=="stone" else 4):errors.append(GameText.battle_ui("board_art_config.validate_23"))
+			if item.has("decoration") and not item.decoration in DECORATIONS: errors.append(GameText.battle_ui("board_art_config.validate_24"))
+			if item.has("locked") and not item.locked is bool: errors.append(GameText.battle_ui("board_art_config.validate_25"))
+			if terrain(map_data,cell)=="#" and item.get("decoration","none")!="none": errors.append(GameText.battle_ui("board_art_config.validate_26"))
 	var bridges = raw.get("bridges",[])
-	if not bridges is Array: errors.append("bridges 必须为数组");return errors
+	if not bridges is Array: errors.append(GameText.battle_ui("board_art_config.validate_27"));return errors
 	var occupied := {}
 	for item in bridges:
-		if not item is Dictionary: errors.append("桥配置必须为对象");continue
+		if not item is Dictionary: errors.append(GameText.battle_ui("board_art_config.validate_28"));continue
 		for field in item:
-			if not field in ["cell","direction","style","span"]:errors.append("未知桥梁字段：%s"%field)
-		if not item.get("direction","") in ["horizontal","vertical"] or not item.get("style","") in ["stone","wood"]: errors.append("桥方向或材质无效")
+			if not field in ["cell","direction","style","span"]:errors.append(GameText.battle_ui("board_art_config.validate_29")%field)
+		if not item.get("direction","") in ["horizontal","vertical"] or not item.get("style","") in ["stone","wood"]: errors.append(GameText.battle_ui("board_art_config.validate_30"))
 		var span = item.get("span",1)
-		if not (span is int or span is float) or not is_finite(float(span)) or float(span)!=floor(float(span)) or float(span)<1 or float(span)>4: errors.append("桥长必须为1到4格")
+		if not (span is int or span is float) or not is_finite(float(span)) or float(span)!=floor(float(span)) or float(span)<1 or float(span)>4: errors.append(GameText.battle_ui("board_art_config.validate_31"))
 		var position = item.get("cell",[])
-		if not position is Array or position.size()!=2: errors.append("桥位置必须为两个整数");continue
+		if not position is Array or position.size()!=2: errors.append(GameText.battle_ui("board_art_config.validate_32"));continue
 		var valid_position := true
 		for number in position:
 			if not (number is int or number is float) or not is_finite(float(number)) or float(number)!=floor(float(number)): valid_position=false
-		if not valid_position: errors.append("桥位置必须为两个整数");continue
+		if not valid_position: errors.append(GameText.battle_ui("board_art_config.validate_32"));continue
 		for cell in bridge_cells(item):
-			if terrain(map_data,cell)!=".": errors.append("桥必须覆盖可通行地面格：%s" % key(cell))
-			if occupied.has(cell): errors.append("桥梁不能重叠")
+			if terrain(map_data,cell)!=".": errors.append(GameText.battle_ui("board_art_config.validate_33") % key(cell))
+			if occupied.has(cell): errors.append(GameText.battle_ui("board_art_config.validate_34"))
 			occupied[cell]=true
 	return errors
 

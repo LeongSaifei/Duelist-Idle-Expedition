@@ -393,7 +393,7 @@ static func identity_slots() -> Dictionary:
 ## - 木材是营地通用工料：营火每 150 秒产一次，同时供营火扩建和游侠的装备强化；
 ## - 其余五种是职业专属料，**只有招到对应职业的成员才会开始产出**。
 ##   所以"解锁一个职业"不只是多一个人，还打通了一条材料线——这是职业锁真正的收益。
-const MATERIALS = [
+static var MATERIALS: Array = [
 	{"id": "wood", "name": Glossary.RESOURCES["wood"], "note": Glossary.RESOURCE_NOTES["wood"]},
 	{"id": "iron", "name": Glossary.RESOURCES["iron"], "note": Glossary.RESOURCE_NOTES["iron"]},
 	{"id": "hide", "name": Glossary.RESOURCES["hide"], "note": Glossary.RESOURCE_NOTES["hide"]},
@@ -511,7 +511,7 @@ static func achievement_stage(stage: int) -> Dictionary:
 	for entry in ACHIEVEMENT_STAGES:
 		if int(entry.id) == stage:
 			return entry
-	return {"id": stage, "name": "第 %d 段" % stage, "note": ""}
+	return {"id": stage, "name": GameText.interface("game_data.achievement_stage.name") % stage, "note": ""}
 
 
 ## 成就表：解锁后到功绩阁领取金币、木材或秘银。
@@ -1135,7 +1135,7 @@ static func recruit_cost(roster_size: int, discount_rate := 0.0) -> int:
 ##
 ## 档位不是等概率（见 TALENT_TIERS）：偏弱与普通占多数，出众以上是长期的小概率惊喜。
 const TALENT_KEYS := ["hp", "atk", "spd"]
-const TALENT_LABELS := {"hp": "体质", "atk": "力量", "spd": "敏捷"}
+static var TALENT_LABELS: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/interface.json").data["game_data.talent_labels"])
 ## 天赋改成**离散档位**：每档一个固定倍率，档内不再随机。
 ## 这样界面能直接说"这是出众档"，玩家读得懂；连续倍率只能显示成一个小数。
 ##

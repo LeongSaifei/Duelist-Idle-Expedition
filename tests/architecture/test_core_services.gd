@@ -19,6 +19,10 @@ const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const PresentationCaches = preload("res://scripts/views/shared/presentation_caches.gd")
 const Preferences = preload("res://scripts/services/preferences_store.gd")
 const UiAudio = preload("res://scripts/views/shared/ui_audio.gd")
+const Glossary = preload("res://scripts/contracts/glossary.gd")
+const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
+const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
+const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const UIMotion = preload("res://scripts/views/shared/ui_motion.gd")
@@ -58,8 +62,50 @@ func _run() -> void:
 	_test_notification_service_and_logger()
 	_test_gameplay_diagnostic_bundle()
 	_test_engineering_primitives_and_hygiene()
+	_test_copy_term_references()
 	print("CORE_SERVICES_TEST_COMPLETE checks=%d failures=%d" % [checks, failures])
 	quit(0 if failures == 0 else 1)
+
+
+func _test_copy_term_references() -> void:
+	var gold := Glossary.resource_name("gold")
+	check(CopyCatalog.action_reason(&"resource.gold_shortfall", [4]) == "还差 4 " + gold,
+		"copy terms resolve before numeric formatting")
+	check(CopyCatalog.item_desc("sandglass").contains(gold),
+		"item description uses the glossary resource name")
+	var template := "[[term:ITEMS/timber_bundle]] · {count} [[term:RESOURCES/wood]]"
+	check(Glossary.resolve_copy(template).format({"count": 2}) == "%s · 2 %s" % [
+		Glossary.ITEMS["timber_bundle"], Glossary.resource_name("wood")],
+		"copy term IDs compose with named parameters")
+	var nested: Variant = Glossary.resolve_copy_data([{"value": "[[term:TEAM_NAMES/0]]", "n": 2}])
+	check(nested[0].value == Glossary.TEAM_NAMES[0] and nested[0].n == 2,
+		"nested copy expands terms and preserves non-text data")
+
+	var icon_line := "奖励 [[icon:gold]] 5 + [[icon:wood]] 2"
+	check(Glossary.resolve_copy(icon_line) == "奖励 %s 5 + %s 2" % [gold, Glossary.resource_name("wood")],
+		"inline resource icons fall back to names in ordinary labels")
+	var rich := ResourceText.new()
+	root.add_child(rich)
+	rich.set_description(icon_line)
+	check(rich.get_parsed_text().begins_with("奖励 ") and rich.get_parsed_text().ends_with(" 2")
+		and not rich.get_parsed_text().contains("[[icon:") and rich.tooltip_text.contains(gold),
+		"rich descriptions render inline resource icons with a readable hover fallback")
+	rich.free()
+
+	var button := Button.new()
+	root.add_child(button)
+	var reward := GameText.tooltips("expedition_report_presenter.show_settlement.host_settle_note", true) % 75
+	ResourceTooltip.assign(button, reward)
+	var hover = button.call("_make_custom_tooltip", button.tooltip_text)
+	check(button.tooltip_text.contains("75%") and button.tooltip_text.contains(gold)
+		and hover != null and hover.get_parsed_text().contains("75%") and hover.source_text.contains("[[icon:wood]]"),
+		"resource tooltip keeps percentage parameters and renders gold and wood by ID")
+	if hover != null:
+		hover.free()
+	ResourceTooltip.assign(button, "")
+	check(button.tooltip_text.is_empty() and button.call("_make_custom_tooltip", "") == null,
+		"removing resource tooltip text clears its previous icon markup")
+	button.free()
 
 
 func _test_app_services_scoping() -> void:
@@ -405,6 +451,17 @@ func _test_expedition_catalog() -> void:
 		return
 	var campaign := GameplayCatalog.tables("expedition").duplicate(true)
 	var layouts := GameplayCatalog.tables("expedition_layouts")
+	var specific: Dictionary = campaign.stage_templates[0].duplicate(true)
+	specific.waves[0].enemies[0].hp = 7.5
+	campaign.stage_overrides = {"stage_011": specific}
+	check(ExpeditionCatalog.stage_template(campaign, 10).waves[0].enemies[0].hp == 7.5 and ExpeditionCatalog.stage_template(campaign, 0) == campaign.stage_templates[0], "stage override changes only its canonical ID")
+	ExpeditionCatalog.validate(campaign, layouts, errors)
+	check(errors.is_empty(), "stage-specific wave validates against its own layout")
+	campaign.stage_overrides["stage_999"] = specific
+	ExpeditionCatalog.validate(campaign, layouts, errors)
+	check("\n".join(errors).contains("stage_999"), "unknown stage override is rejected")
+	campaign.erase("stage_overrides")
+	errors.clear()
 	campaign.stage_templates[0].waves[0].enemies[0].cell = [0, 2]
 	campaign.stage_templates.back().waves[0].enemies[0].boss = false
 	ExpeditionCatalog.validate(campaign, layouts, errors)

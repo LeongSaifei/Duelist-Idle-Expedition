@@ -17,7 +17,7 @@ const SILHOUETTE_TINT := Color(0.20, 0.16, 0.12, 0.78)
 const UPCOMING_TINT := Color(0.75, 0.75, 0.74, 0.90)
 const UNRECRUITED_TINT := Color(0.76, 0.76, 0.74, 0.94)
 const SEEN_TINT := Color(0.92, 0.89, 0.84, 0.96)
-const CN_DIGITS := ["", "壹", "贰", "叁", "肆", "伍", "陆", "柒", "捌", "玖"]
+static var CN_DIGITS: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/codex_ui.json").data["codex_card.cn_digits"])
 
 var entry_id := ""
 var volume_id := "monsters"
@@ -72,8 +72,8 @@ static func format_cn_serial(index: int) -> String:
 	var tens := n / 10
 	var ones := n % 10
 	if tens == 1:
-		return "拾" + CN_DIGITS[ones]
-	return CN_DIGITS[tens] + "拾" + CN_DIGITS[ones]
+		return GameText.codex_ui("codex_card.format_cn_serial") + CN_DIGITS[ones]
+	return CN_DIGITS[tens] + GameText.codex_ui("codex_card.format_cn_serial") + CN_DIGITS[ones]
 
 
 func _init() -> void:
@@ -158,7 +158,7 @@ func _init() -> void:
 		"content_margin_bottom": 1,
 	})
 	unread_stamp.add_theme_stylebox_override("panel", stamp_style)
-	unread_label.text = "新"
+	unread_label.text = GameText.codex_ui("codex_card.init.unread_label_text")
 	unread_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	Typography.apply(unread_label, &"caption")
 	unread_label.add_theme_font_size_override("font_size", 9)
@@ -254,7 +254,7 @@ func configure(library: RefCounted, id: String, volume: String, title_text: Stri
 			if is_boss:
 				_clear_tag()
 			else:
-				_set_tag("已见", "efe6d2", "7d6b52")
+				_set_tag(GameText.codex_ui("codex_card.configure"), "efe6d2", "7d6b52")
 		"defeated":
 			actor.modulate = Color.WHITE
 			_clear_tag()
@@ -266,10 +266,10 @@ func configure(library: RefCounted, id: String, volume: String, title_text: Stri
 				_clear_tag()
 		"unrecruited":
 			actor.modulate = UNRECRUITED_TINT
-			_set_tag("可募", "ede4cf", "766855")
+			_set_tag(GameText.codex_ui("codex_card.configure_2"), "ede4cf", "766855")
 		"locked":
 			actor.modulate = UNRECRUITED_TINT
-			_set_tag("未锁", "eae2cf", "7d705e")
+			_set_tag(GameText.codex_ui("codex_card.configure_3"), "eae2cf", "7d705e")
 		_:
 			actor.modulate = UPCOMING_TINT
 			if not tag_override.is_empty():
@@ -381,12 +381,12 @@ func _draw_plate_craft() -> void:
 		if _craft_tier == "unseen":
 			plate_craft.draw_rect(seal_rect, Color("8e7448", 0.24))
 			var f := Typography.CAPTION
-			plate_craft.draw_string(f, seal_rect.position + Vector2(2.5, 10.5), "主", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("856b40", 0.72))
+			plate_craft.draw_string(f, seal_rect.position + Vector2(2.5, 10.5), GameText.codex_ui("codex_card.draw_plate_craft"), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("856b40", 0.72))
 		else:
 			plate_craft.draw_rect(seal_rect, Color("a64232", 0.88))
 			plate_craft.draw_rect(Rect2(seal_rect.position + Vector2(1.0, 1.0), seal_rect.size - Vector2(2.0, 2.0)), Color("f0cf7d", 0.22), false, 1.0)
 			var f := Typography.CAPTION
-			plate_craft.draw_string(f, seal_rect.position + Vector2(2.5, 10.5), "主", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("fbf3df"))
+			plate_craft.draw_string(f, seal_rect.position + Vector2(2.5, 10.5), GameText.codex_ui("codex_card.draw_plate_craft"), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("fbf3df"))
 
 
 func _clear_tag() -> void:

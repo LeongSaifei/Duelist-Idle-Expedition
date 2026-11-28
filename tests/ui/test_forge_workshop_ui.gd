@@ -109,11 +109,11 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var uid := int(model.snapshot().forge.rack[0].uid)
 	ui.pages.forge.open_station("inscriptions")
 	await tree.process_frame
-	check.call(ui.pages.forge.salvage_btn.visible and ui.pages.forge.salvage_btn.text == "拆解",
+	check.call(ui.pages.forge.salvage_btn.visible and ui.pages.forge.salvage_btn.text == "熔毁",
 		"forge ui: unequipped inscription offers quiet salvage button")
 	ui.pages.forge.salvage_btn.pressed.emit()
 	await tree.process_frame
-	check.call(ui.pages.forge.salvage_btn.text == "确认拆解？",
+	check.call(ui.pages.forge.salvage_btn.text == "确认熔毁？",
 		"forge ui: salvage button arms 2-step confirmation before destroying inscription")
 
 	ui.pages.forge.forge_action_requested.emit("forge_equip_inscription", "%d@knight" % uid)

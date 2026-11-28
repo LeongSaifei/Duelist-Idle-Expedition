@@ -33,7 +33,7 @@ static func spend_material(state: Dictionary, mat_id: String, amount: int) -> bo
 static func workshop_shortfall(state: Dictionary, gold_need: int, mats: Dictionary) -> String:
 	var missing: Array[String] = []
 	if gold_need > 0 and int(state.gold) < gold_need:
-		missing.append("金币 %d" % (gold_need - int(state.gold)))
+		missing.append(GameText.camp_ui("camp_resources.workshop_shortfall") % (gold_need - int(state.gold)))
 	for key in mats:
 		_append_material_shortfall(missing, state, String(key), int(mats[key]))
 	return _shortfall_reason(missing)
@@ -62,7 +62,7 @@ static func bundle_shortfall(state: Dictionary, cost: Dictionary) -> String:
 		var need := int(cost[key])
 		if key == "gold":
 			if need > 0 and int(state.gold) < need:
-				missing.append("金币 %d" % (need - int(state.gold)))
+				missing.append(GameText.camp_ui("camp_resources.workshop_shortfall") % (need - int(state.gold)))
 		else:
 			_append_material_shortfall(missing, state, String(key), need)
 	return _shortfall_reason(missing)
@@ -96,4 +96,4 @@ static func _append_material_shortfall(missing: Array[String], state: Dictionary
 
 
 static func _shortfall_reason(missing: Array[String]) -> String:
-	return ("还差 " + " / ".join(missing)) if not missing.is_empty() else ""
+	return (GameText.camp_ui("camp_resources.shortfall_reason") + " / ".join(missing)) if not missing.is_empty() else ""

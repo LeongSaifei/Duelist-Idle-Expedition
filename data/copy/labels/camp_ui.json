@@ -1,0 +1,63 @@
+{
+	"camp_welcome_ceremony.intro_lines": [
+		"初入本阵，请多关照！",
+		"院子真敞亮，我来搭把手！",
+		"行囊已妥，幸会各位邻里！",
+		"闻本阵兴旺，特来投奔！"
+	],
+	"camp_management.room_tips": {
+		"store": "前往[[term:CAMP_HALLS_FULL/store]]",
+		"expansion": "前往[[term:CAMP_HALLS_FULL/expansion]]",
+		"visitors": "前往[[term:CAMP_HALLS_FULL/visitors]]",
+		"neighbors": "前往[[term:CAMP_HALLS_FULL/neighbors]]",
+		"shop": "前往[[term:CAMP_HALLS_FULL/shop]]"
+	},
+	"camp_recruit_dossier.talent_names": {
+		"hp": "体质",
+		"atk": "力量",
+		"spd": "敏捷"
+	},
+	"camp_facilities_procedural.stage_names": {
+		"roster": [
+			"草顶木旅舍",
+			"蓝瓦町家宿",
+			"温泉和风旅馆",
+			"破风武家宿馆",
+			"蓝瓦御宿大屋"
+		],
+		"forge": [
+			"野火铁匠棚",
+			"红砖水车锻坊",
+			"重铁名匠工坊",
+			"[[term:FORGE_STATIONS/smelt]]军器铁厂",
+			"双塔神锻大炉"
+		],
+		"camp": [
+			"草创营舍",
+			"瓦舍[[term:PAGE_FULL/camp]]",
+			"[[term:GUILD_NAME]]居馆",
+			"山城[[term:PAGE_FULL/camp]]",
+			"天守[[term:PAGE_FULL/camp]]"
+		],
+		"achievements": [
+			"朱柱绘马亭",
+			"铜顶鸟居社殿",
+			"金阁绘马双层楼",
+			"朱金三重[[term:PAGE_SHORT/achievements]]塔",
+			"金阁相轮大社殿"
+		],
+		"pvp": [
+			"木栅[[term:PAGE_SHORT/pvp]]场",
+			"太鼓木台斗场",
+			"朱幡[[term:PAGE_SHORT/pvp]]大擂台",
+			"石垣[[term:PAGE_SHORT/pvp]]大擂台",
+			"御前金幡大斗场"
+		]
+	},
+	"camp_courtyard_heroes.greetings": [
+		"今日休整顺遂，随时听候调遣。",
+		"院中微风正暖，正好擦拭兵刃。",
+		"本阵愈发兴旺了，待会儿再回居所修习。",
+		"方才与邻里闲聊了几句，颇有收获。"
+	]
+}
