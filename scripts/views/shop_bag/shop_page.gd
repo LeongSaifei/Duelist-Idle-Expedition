@@ -805,15 +805,19 @@ func _fill_staples_shelves() -> void:
 
 	var total := int(sel_row.price) * _staple_qty
 	var have_gold := int(_shop.get("gold", 0))
-	var ok := bool(sel_row.unlocked) and have_gold >= total and (int(sel_row.owned) + _staple_qty <= BagShop.MAX_STACK)
+	var owned := int(sel_row.owned)
 	var reason := ""
 	if not bool(sel_row.unlocked):
 		reason = GameText.shop_bag_ui("shop_page.fill_staples_shelves.reason") % int(sel_row.camp)
+	elif owned >= BagShop.MAX_STACK:
+		reason = GameText.interface("bag_shop.snapshot_shop.extra_block_2")
+	elif owned + _staple_qty > BagShop.MAX_STACK:
+		reason = CopyCatalog.ACTION_ERRORS["bag_shop.stack_full"]
 	elif have_gold < total:
 		reason = GameText.shop_bag_ui("shop_page.fill_staples_shelves.reason_2", true) % (total - have_gold)
 	var sid := String(sel_row.id)
 	var sq := _staple_qty
-	_configure_seal(GameText.shop_bag_ui("shop_page.fill_staples_shelves") % [String(sel_row.name).left(4), sq], ok, GameText.shop_bag_ui("shop_page.fill_staples_shelves_2", true) % total, reason, func():
+	_configure_seal(GameText.shop_bag_ui("shop_page.fill_staples_shelves") % [String(sel_row.name).left(4), sq], reason.is_empty(), GameText.shop_bag_ui("shop_page.fill_staples_shelves_2", true) % total, reason, func():
 		sound_requested.emit("seal")
 		stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_daily_stall_2"))
 		stage.trigger_fx("staples", true)

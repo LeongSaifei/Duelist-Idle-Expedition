@@ -124,6 +124,24 @@ func run(tree: SceneTree, check: Callable) -> void:
 		check.call(_count_option_buttons(ui.pages.shop) == 0,
 			"bag_shop ui: zero OptionButton controls in ShopPage " + st_key)
 
+	var shop_page = ui.pages.shop
+	BagShop.add_item(model.state, "timber_bundle", BagShop.MAX_STACK - 1)
+	shop_page.present(model.snapshot())
+	shop_page._sel_staple_id = "timber_bundle"
+	shop_page._staple_qty = 5
+	shop_page.open_station("staples")
+	var bulk_quote := model.availability("shop_buy_staple", "timber_bundle@5")
+	check.call(not bulk_quote.ok and not String(bulk_quote.reason).is_empty()
+		and shop_page.primary_seal_btn.disabled
+		and shop_page.ledge_cost.source_text.contains(String(bulk_quote.reason))
+		and shop_page.ledge_cost.source_text.contains("[[icon:gold]]"),
+		"bag_shop ui: a bulk purchase above capacity explains the block and keeps its price icon")
+	shop_page._staple_qty = 1
+	shop_page._rebuild_folio()
+	check.call(not shop_page.primary_seal_btn.disabled,
+		"bag_shop ui: reducing the order to fit the remaining space enables checkout")
+	BagShop.remove_item(model.state, "timber_bundle", BagShop.MAX_STACK - 1)
+
 	check.call(ui.pages.shop.handle_escape() and not ui.pages.shop.is_drawer_open(),
 		"bag_shop ui: Escape closes active merchant folio")
 
