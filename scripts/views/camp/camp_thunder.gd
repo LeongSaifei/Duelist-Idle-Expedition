@@ -1,10 +1,20 @@
 extends AudioStreamPlayer
 ## Keep each flash and its delayed rumble on the same local clock.
-const PERIOD := 7.8
-const SOUND_DELAY := 0.65
+var period := 7.8
+var delay := 0.65
+var distance := 0.4
+var _rng := RandomNumberGenerator.new()
+
 var strength := 0.0
 var age := 0.0
 var strike := 0
+
+func _next_strike() -> void:
+	strike += 1
+	distance = _rng.randf_range(0.0, 1.0)
+	period = _rng.randf_range(6.4, 13.5)
+	delay = lerpf(0.4, 1.65, distance)
+	pitch_scale = lerpf(1.03, 0.78, distance)
 
 func _ready() -> void:
 	AudioService.ensure_buses()
@@ -20,22 +30,22 @@ func set_strength(value: float) -> void:
 	if strength == 0.0:
 		stop()
 	else:
-		strike += 1
+		_next_strike()
 	set_process(strength > 0.0)
 	_update_flash()
 
 func _process(delta: float) -> void:
 	var previous := age
 	age += delta
-	if age >= PERIOD:
-		age = fposmod(age, PERIOD)
-		strike += 1
+	if age >= period:
+		age = fposmod(age, period)
+		_next_strike()
 		previous = 0.0
 	_update_flash()
-	if previous < SOUND_DELAY and age >= SOUND_DELAY and age < 1.5 and get_window().visible and get_parent().is_visible_in_tree():
+	if previous < delay and age >= delay and DisplayServer.get_name() != "headless" and get_window().visible and get_parent().is_visible_in_tree():
 		if stream == null:
 			stream = _rumble()
-		volume_db = -13.0 + linear_to_db(strength)
+		volume_db = -13.0 - distance * 7.0 + linear_to_db(strength)
 		play()
 
 func _update_flash() -> void:

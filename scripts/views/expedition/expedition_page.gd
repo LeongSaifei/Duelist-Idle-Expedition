@@ -723,6 +723,20 @@ func present_party(projection: Dictionary) -> void:
 	FormationPresenter.present_party(self, projection)
 
 
+## Follow the viewed team. From the map, an active expedition can supply the rhythm.
+func has_audible_battle() -> bool:
+	if viewing_team >= 0:
+		return _is_fighting(team_snaps.get(viewing_team, {}))
+	for team in team_snaps:
+		if _is_fighting(team_snaps[team]):
+			return true
+	return false
+
+
+static func _is_fighting(snapshot: Dictionary) -> bool:
+	return not snapshot.is_empty() and snapshot.get("phase", "") != "deploy" and not snapshot.get("finished", false) and not snapshot.has("settlement")
+
+
 func set_battle(snapshot: Dictionary, team_index := 0) -> void:
 	if battle_layer==null:return
 	# 空的快照 = 这一队回地图了（撤退 / 结算后返回），标签跟着消失。

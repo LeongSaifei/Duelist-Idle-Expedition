@@ -575,6 +575,8 @@ func _update_wind(value: float) -> void:
 			plant.texture.speed_scale = speed
 
 func set_motion_enabled(enabled: bool) -> void:
+	if is_instance_valid(ambient_audio):
+		ambient_audio.ornaments = enabled
 	TextureMotion.apply(self, enabled)
 	if is_instance_valid(scenery) and scenery.has_method("set_motion_enabled"):
 		scenery.set_motion_enabled(enabled)

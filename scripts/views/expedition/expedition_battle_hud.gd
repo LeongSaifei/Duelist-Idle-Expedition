@@ -858,6 +858,8 @@ static func _update_hud(host: Control, snapshot: Dictionary) -> void:
 	if host._settling:
 		return
 	host._settling = true
+	if host._saw_combat and host.is_visible_in_tree() and host.get_window().visible:
+		host.sound_requested.emit("victory_stamp" if host._last_won else "defeat_drum", -14.0 if host._last_won else -16.0)
 	if not host._saw_combat or not host._motion_enabled or not host.is_visible_in_tree() or not host.get_window().visible:
 		host._finish_ending()
 		return

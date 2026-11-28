@@ -454,9 +454,7 @@ static func _reveal_report(host: Control) -> void:
 			host._stamp_tween.tween_method(func(v: float):
 				banner.chop_stamp = v
 				banner.queue_redraw(), 0.0, 1.0, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-			host._stamp_tween.tween_callback(func():
-				host.sound_requested.emit("victory_stamp" if host._last_won else "defeat_drum", -14.0 if host._last_won else -16.0)
-				_trigger_scroll_shake(host))
+			host._stamp_tween.tween_callback(_trigger_scroll_shake.bind(host))
 			if host.settle_loot_tray != null and host.settle_loot_tray.visible:
 				host.settle_loot_tray.modulate.a = 0.0
 				host._stamp_tween.tween_interval(0.08)

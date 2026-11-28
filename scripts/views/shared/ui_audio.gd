@@ -2,6 +2,9 @@ extends Node
 ## Subtle procedural Japanese Foley UI audio (hinoki wood knock, washi rustle, lacquer stamp, soft temple chime).
 ## Zero external audio assets; pre-synthesizes tiny 22.05kHz PCM buffers once and stays silent in headless runs.
 
+const Foley := preload("res://scripts/views/shared/procedural_foley.gd")
+var variants := {}
+var _variant_index := {}
 const SAMPLE_RATE := 22050
 const DEFAULT_COOLDOWN_MS := 18
 const KIND_COOLDOWN_MS := {
@@ -163,7 +166,7 @@ const SHOP_VOLUME_DB := {
 	"blade_ring": -16.5,
 }
 const KNOWN_KINDS := [
-	"wood", "paper", "seal", "chime",
+	"wood", "paper", "water", "seal", "chime",
 	"book_open", "volume_turn", "page_flip", "ink_brush",
 	"bolt_on", "bolt_off", "brass_latch", "vernier_tick",
 	"ema_hover", "ema_tap", "ema_blind_tap", "focus_tick",
@@ -194,8 +197,6 @@ func _ready() -> void:
 	_is_headless = DisplayServer.get_name() == "headless"
 	if _is_headless:
 		return
-	_streams["wood"] = _build_wood_tap()
-	_streams["paper"] = _build_paper_rustle()
 	_streams["seal"] = _build_seal_stamp()
 	_streams["chime"] = _build_soft_chime()
 	_streams["ema_hover"] = _build_ema_hover()
@@ -218,9 +219,7 @@ func _ready() -> void:
 	_streams["hearth_crackle"] = _build_hearth_crackle()
 	_streams["blade_ring"] = _build_blade_ring()
 	_streams["incense_chime"] = _build_incense_chime()
-	_streams["blade_hit"] = _build_blade_hit()
 	_streams["heavy_hit"] = _build_heavy_hit()
-	_streams["arrow_hit"] = _build_arrow_hit()
 	_streams["fireball_boom"] = _build_fireball_boom()
 	_streams["unit_down"] = _build_unit_down()
 	_streams["wave_drum"] = _build_wave_drum()
@@ -228,7 +227,6 @@ func _ready() -> void:
 	_streams["defeat_drum"] = _build_defeat_drum()
 	_streams["book_open"] = _build_book_open()
 	_streams["volume_turn"] = _build_volume_turn()
-	_streams["page_flip"] = _build_page_flip()
 	_streams["ink_brush"] = _build_ink_brush()
 	_streams["bolt_on"] = _build_wood_bolt(true)
 	_streams["bolt_off"] = _build_wood_bolt(false)
@@ -240,6 +238,14 @@ func _ready() -> void:
 	_streams["abacus_clack"] = _build_abacus_clack()
 	_streams["lucky_bell"] = _build_lucky_bell()
 	_streams["chest_latch"] = _build_chest_latch()
+	for kind in ["wood", "paper", "water", "blade_hit", "arrow_hit"]:
+		var bank := []
+		for index in 3:
+			bank.append(Foley.material(kind, index))
+		variants[kind] = bank
+		_streams[kind] = bank[0]
+	variants["page_flip"] = variants["paper"]
+	_streams["page_flip"] = _streams["paper"]
 	AudioService.ensure_buses()
 	for i in 8:
 		var player := AudioStreamPlayer.new()
@@ -257,7 +263,9 @@ func clear_requested_log() -> void:
 func play_preview() -> void:
 	if _is_headless or _players.is_empty() or not _streams.has("chime"):
 		return
-	var player := _pick_player()
+	var player := _pick_player(2)
+	if not player: return
+	player.bus = AudioService.resolve_bus(AudioService.BUS_MASTER)
 	player.stream = _streams["chime"]
 	player.volume_db = -10.0
 	player.pitch_scale = 1.0
@@ -306,14 +314,9 @@ func play_forge(kind: String) -> void:
 	play(kind, float(FORGE_VOLUME_DB.get(kind, -16.0)))
 
 
-const SFX_BUS_KINDS := {
-	"blade_hit": true,
-	"arrow_hit": true,
-	"heavy_hit": true,
-	"fireball_boom": true,
-	"unit_down": true,
-	"wave_drum": true,
-}
+func play_expedition(kind: String, volume_db: float) -> void:
+	var battle := kind in ["blade_hit", "arrow_hit", "heavy_hit", "fireball_boom", "unit_down", "wave_drum", "victory_stamp", "defeat_drum"]
+	play(kind, volume_db, AudioService.BUS_SFX if battle else AudioService.BUS_UI)
 
 func play_domain(domain: StringName, kind: String) -> bool:
 	if kind.is_empty():
@@ -336,26 +339,32 @@ func play_domain(domain: StringName, kind: String) -> bool:
 		AudioService.DOMAIN_FORGE:
 			play_forge(kind)
 		AudioService.DOMAIN_BATTLE:
-			play(kind, -15.0)
+			play(kind, -15.0, AudioService.BUS_SFX)
 		_:
 			play(kind)
 	return true
 
 
-func _pick_player() -> AudioStreamPlayer:
+func _pick_player(priority: int) -> AudioStreamPlayer:
 	var n := _players.size()
+	var fallback: AudioStreamPlayer
 	for offset in n:
 		var idx := (_cursor + offset) % n
 		if not _players[idx].playing:
 			_cursor = idx + 1
+			_players[idx].set_meta("priority", priority)
 			return _players[idx]
-	var fallback := _players[_cursor % n]
+		var rank := int(_players[idx].get_meta("priority", 0))
+		if rank <= priority and (fallback == null or rank < int(fallback.get_meta("priority", 0))):
+			fallback = _players[idx]
+	if fallback != null:
+		fallback.set_meta("priority", priority)
 	_cursor += 1
 	return fallback
 
 
-func play(kind: String, volume_db := -16.0) -> void:
-	if not enabled:
+func play(kind: String, volume_db := -16.0, bus := AudioService.BUS_UI) -> void:
+	if bus == AudioService.BUS_UI and not enabled:
 		return
 	if _is_headless:
 		if not (kind in KNOWN_KINDS):
@@ -384,10 +393,23 @@ func play(kind: String, volume_db := -16.0) -> void:
 		_last_hover_ms = now
 	if _is_headless:
 		return
-	var player := _pick_player()
-	var preferred_bus := AudioService.BUS_SFX if SFX_BUS_KINDS.has(kind) else AudioService.BUS_UI
-	player.bus = AudioService.resolve_bus(preferred_bus)
-	player.stream = _streams[kind]
+	var target_bus := AudioService.resolve_bus(bus)
+	if AudioServer.is_bus_mute(AudioServer.get_bus_index(target_bus)) or AudioServer.is_bus_mute(0):
+		return
+	var priority := 1
+	if kind in ["unit_down", "heavy_hit", "claim_secret", "claim_celebrate", "milestone_chime"]:
+		priority = 2
+	if kind in ["victory_stamp", "defeat_drum"]:
+		priority = 3
+	var player := _pick_player(priority)
+	if player == null: return
+	player.bus = target_bus
+	if variants.has(kind):
+		var index := int(_variant_index.get(kind, 0))
+		player.stream = variants[kind][index]
+		_variant_index[kind] = (index + 1) % variants[kind].size()
+	else:
+		player.stream = _streams[kind]
 	player.volume_db = volume_db
 	if kind in ["claim_celebrate", "claim_secret"]:
 		player.pitch_scale = float(CLAIM_PITCHES[_claim_streak])
@@ -402,55 +424,7 @@ func play(kind: String, volume_db := -16.0) -> void:
 	player.play()
 
 static func _make_wav(samples: PackedFloat32Array) -> AudioStreamWAV:
-	var pcm := PackedByteArray()
-	pcm.resize(samples.size() * 2)
-	for i in samples.size():
-		var v := clampi(roundi(samples[i] * 32767.0), -32768, 32767)
-		pcm[i * 2] = v & 0xFF
-		pcm[i * 2 + 1] = (v >> 8) & 0xFF
-	var wav := AudioStreamWAV.new()
-	wav.format = AudioStreamWAV.FORMAT_16_BITS
-	wav.mix_rate = SAMPLE_RATE
-	wav.stereo = false
-	wav.data = pcm
-	return wav
-
-## Warm hollow hinoki wood tap with crisp contact transient (46ms).
-static func _build_wood_tap() -> AudioStreamWAV:
-	var count := int(SAMPLE_RATE * 0.046)
-	var buf := PackedFloat32Array()
-	buf.resize(count)
-	var seed_val := 1427
-	var lp := 0.0
-	for i in count:
-		var t := float(i) / float(SAMPLE_RATE)
-		seed_val = (seed_val * 1103515245 + 12345) & 0x7FFFFFFF
-		var noise := (float(seed_val) / 1073741824.0) - 1.0
-		lp = lp * 0.52 + noise * 0.48
-		var transient := lp * exp(-t * 580.0) * 0.24
-		var env := exp(-t * 102.0) * minf(1.0, t * 2100.0)
-		var tone := sin(TAU * 350.0 * t) * 0.56 + sin(TAU * 735.0 * t) * 0.29 + sin(TAU * 1340.0 * t) * exp(-t * 190.0) * 0.15
-		buf[i] = clampf((tone * env + transient) * 0.48, -1.0, 1.0)
-	return _make_wav(buf)
-
-## Whisper-soft handmade washi paper brush (68ms).
-static func _build_paper_rustle() -> AudioStreamWAV:
-	var count := int(SAMPLE_RATE * 0.068)
-	var buf := PackedFloat32Array()
-	buf.resize(count)
-	var lp := 0.0
-	var hp_prev := 0.0
-	var seed_val := 1337
-	for i in count:
-		var u := float(i) / float(count)
-		var env := sin(PI * u) * exp(-u * 1.4)
-		seed_val = (seed_val * 1103515245 + 12345) & 0x7FFFFFFF
-		var white := (float(seed_val) / 1073741824.0) - 1.0
-		lp = lp * 0.72 + white * 0.28
-		var bp := lp - hp_prev * 0.85
-		hp_prev = lp
-		buf[i] = clampf(bp * env * 0.42, -1.0, 1.0)
-	return _make_wav(buf)
+	return Foley.make_wav(samples)
 
 ## Weighted vermilion hanko stamp thud with crisp lacquer contact (60ms).
 static func _build_seal_stamp() -> AudioStreamWAV:
@@ -538,35 +512,31 @@ static func _build_ema_blind_tap() -> AudioStreamWAV:
 		buf[i] = clampf((tone * env + transient) * 0.44, -1.0, 1.0)
 	return _make_wav(buf)
 
-## Snappy shrine claim: crisp 0ms hanko stamp impact + tight rising D5->A5 kagura chime (350ms).
+## Hanko impact, rising D5–A5 bells and a fading bowl resonance (540ms).
 static func _build_claim_celebrate() -> AudioStreamWAV:
-	var count := int(SAMPLE_RATE * 0.350)
+	var count := int(SAMPLE_RATE * 0.54)
 	var buf := PackedFloat32Array()
 	buf.resize(count)
-	var seed_val := 5151
-	var lp := 0.0
 	for i in count:
 		var t := float(i) / float(SAMPLE_RATE)
-		seed_val = (seed_val * 1103515245 + 12345) & 0x7FFFFFFF
-		var noise := (float(seed_val) / 1073741824.0) - 1.0
-		lp = lp * 0.50 + noise * 0.50
-		# Immediate tactile hanko wood impact at 0ms
-		var stamp_env := exp(-t * 92.0) * minf(1.0, t * 2600.0)
-		var stamp_f := lerpf(240.0, 114.0, minf(1.0, t * 36.0))
-		var stamp := (sin(TAU * stamp_f * t) * 0.46 + lp * exp(-t * 520.0) * 0.24) * stamp_env
-		# First shrine bell (D5 = 587.33Hz) at 10ms
-		var t1 := maxf(0.0, t - 0.010)
+		# Crisp hanko stamp thud at 0ms
+		var stamp_env := exp(-t * 78.0) * minf(1.0, t * 950.0)
+		var stamp_f := lerpf(215.0, 110.0, minf(1.0, t * 26.0))
+		var stamp := sin(TAU * stamp_f * t) * 0.42 * stamp_env
+		# First shrine bell (D5 = 587.33Hz) at 14ms
+		var t1 := maxf(0.0, t - 0.014)
 		var b1 := 0.0
-		if t >= 0.010:
-			var e1 := exp(-t1 * 15.0) * minf(1.0, t1 * 720.0)
-			b1 = (sin(TAU * 587.33 * t1) * 0.56 + sin(TAU * 1174.66 * t1) * exp(-t1 * 22.0) * 0.30 + sin(TAU * 1762.0 * t1) * exp(-t1 * 34.0) * 0.14) * e1 * 0.36
-		# Second answering bell (A5 = 880.0Hz) at 56ms
-		var t2 := maxf(0.0, t - 0.056)
+		if t >= 0.014:
+			var e1 := exp(-t1 * 13.0) * minf(1.0, t1 * 380.0)
+			b1 = (sin(TAU * 587.33 * t1) * 0.56 + sin(TAU * 1174.66 * t1) * exp(-t1 * 20.0) * 0.30 + sin(TAU * 1762.0 * t1) * exp(-t1 * 32.0) * 0.14) * e1 * 0.34
+		# Second answering bell (A5 = 880.0Hz) at 74ms
+		var t2 := maxf(0.0, t - 0.074)
 		var b2 := 0.0
-		if t >= 0.056:
-			var e2 := exp(-t2 * 12.0) * minf(1.0, t2 * 760.0)
-			b2 = (sin(TAU * 880.0 * t2) * 0.58 + sin(TAU * 1760.0 * t2) * exp(-t2 * 20.0) * 0.28 + sin(TAU * 2640.0 * t2) * exp(-t2 * 32.0) * 0.14) * e2 * 0.38
-		buf[i] = clampf(stamp + b1 + b2, -1.0, 1.0)
+		if t >= 0.074:
+			var e2 := exp(-t2 * 8.5) * minf(1.0, t2 * 380.0)
+			b2 = (sin(TAU * 880.0 * t2) * 0.58 + sin(TAU * 1760.0 * t2) * exp(-t2 * 18.0) * 0.28 + sin(TAU * 2640.0 * t2) * exp(-t2 * 30.0) * 0.14) * e2 * 0.36
+		var resonance := sin(TAU * 293.66 * t) * exp(-t * 12.0) * minf(1.0, t * 95.0) * 0.09
+		buf[i] = clampf(stamp + b1 + b2 + resonance, -1.0, 1.0) * minf(1.0, (count - i) / 220.0)
 	return _make_wav(buf)
 
 ## Warm resonant temple chord for secret unsealing & mithril achievement claims (410ms).
@@ -647,21 +617,6 @@ static func _build_milestone_chime() -> AudioStreamWAV:
 	return _make_wav(buf)
 
 
-## Crisp cold-steel melee impact: short metallic ping + wooden hilt punch (58ms).
-static func _build_blade_hit() -> AudioStreamWAV:
-	var count := int(SAMPLE_RATE * 0.058)
-	var buf := PackedFloat32Array()
-	buf.resize(count)
-	var seed_val := 4099
-	for i in count:
-		var t := float(i) / float(SAMPLE_RATE)
-		seed_val = (seed_val * 1103515245 + 12345) & 0x7FFFFFFF
-		var noise := (float(seed_val) / 1073741824.0) - 1.0
-		var punch := sin(TAU * lerpf(240.0, 105.0, minf(1.0, t * 38.0)) * t) * exp(-t * 88.0) * 0.55
-		var steel := (sin(TAU * 1860.0 * t) * 0.45 + sin(TAU * 2790.0 * t) * 0.30 + noise * 0.25) * exp(-t * 95.0) * 0.34
-		buf[i] = clampf((punch + steel) * minf(1.0, t * 1400.0), -1.0, 1.0)
-	return _make_wav(buf)
-
 
 ## Heavy / Boss / Crit impact: deep taiko body + bright katana ring (105ms).
 static func _build_heavy_hit() -> AudioStreamWAV:
@@ -678,21 +633,6 @@ static func _build_heavy_hit() -> AudioStreamWAV:
 		buf[i] = clampf((drum + clang) * minf(1.0, t * 1200.0), -1.0, 1.0)
 	return _make_wav(buf)
 
-
-## Dry arrow strike: taut wooden shaft thwack (40ms).
-static func _build_arrow_hit() -> AudioStreamWAV:
-	var count := int(SAMPLE_RATE * 0.040)
-	var buf := PackedFloat32Array()
-	buf.resize(count)
-	var seed_val := 2029
-	for i in count:
-		var t := float(i) / float(SAMPLE_RATE)
-		seed_val = (seed_val * 1103515245 + 12345) & 0x7FFFFFFF
-		var noise := (float(seed_val) / 1073741824.0) - 1.0
-		var thwack := sin(TAU * lerpf(580.0, 220.0, minf(1.0, t * 48.0)) * t) * exp(-t * 115.0) * 0.50
-		var crisp := noise * exp(-t * 140.0) * 0.28
-		buf[i] = clampf((thwack + crisp) * minf(1.0, t * 1600.0), -1.0, 1.0)
-	return _make_wav(buf)
 
 
 ## Warm ember fireball detonation: low bass bloom + filtered fire crackle (170ms).
@@ -1068,26 +1008,9 @@ static func _build_volume_turn() -> AudioStreamWAV:
 	return _make_wav(buf)
 
 
-## Single handmade washi leaf turn with subtle arc frequency sweep (84ms).
-static func _build_page_flip() -> AudioStreamWAV:
-	var count := int(SAMPLE_RATE * 0.084)
-	var buf := PackedFloat32Array()
-	buf.resize(count)
-	var lp := 0.0
-	var hp_prev := 0.0
-	var seed_val := 9311
-	for i in count:
-		var u := float(i) / float(count)
-		seed_val = (seed_val * 1103515245 + 12345) & 0x7FFFFFFF
-		var white := (float(seed_val) / 1073741824.0) - 1.0
-		var alpha := lerpf(0.34, 0.18, u)
-		lp = lp * (1.0 - alpha) + white * alpha
-		var bp := lp - hp_prev * 0.88
-		hp_prev = lp
-		var env := sin(PI * u) * exp(-u * 1.35)
-		buf[i] = clampf(bp * env * 0.46, -1.0, 1.0)
-	return _make_wav(buf)
 
+static func _build_page_flip() -> AudioStreamWAV:
+	return Foley.material("paper", 0)
 
 ## Soft calligraphic brush bristle sweep across washi fiber (54ms).
 static func _build_ink_brush() -> AudioStreamWAV:

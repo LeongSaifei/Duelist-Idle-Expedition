@@ -130,6 +130,15 @@ func _test_audio_service_and_buses() -> void:
 	check(ua.last_requested_kind == "forge_anvil", "AppEventBus.audio_requested routes through AudioService -> UiAudio.play_domain")
 	svc.audio.set_ui_sfx_enabled(false)
 	check(AudioServer.is_bus_mute(AudioServer.get_bus_index(AudioService.BUS_UI)), "disabling ui_sfx mutes UI bus")
+	svc.bus.emit_audio(AudioService.DOMAIN_BATTLE, "arrow_hit")
+	check(ua.last_requested_kind == "arrow_hit", "combat remains audible with interface feedback disabled")
+	svc.audio.apply_preferences({"ui_sfx_enabled": false, "ambient_audio_enabled": false, "bgm_volume": 100})
+	check(svc.audio.is_bus_muted(AudioService.BUS_SFX) and svc.audio.get_bus_volume(AudioService.BUS_BGM) == 0, "legacy silent settings retain silence on new channels")
+	svc.audio.apply_preferences({"ui_sfx_enabled": false, "ambient_audio_enabled": false, "bgm_volume": 100, "battle_audio_enabled": true})
+	check(not svc.audio.is_bus_muted(AudioService.BUS_SFX) and svc.audio.get_bus_volume(AudioService.BUS_BGM) == 100, "explicit new mix survives reload")
+	svc.audio.set_window_silent(true)
+	check(AudioServer.is_bus_mute(0) and svc.audio.export_preferences().master_volume == 100, "hidden windows mute output without rewriting preferences")
+	svc.audio.set_window_silent(false)
 	svc.audio.set_ui_sfx_enabled(true)
 
 	# PreferencesStore preserves new per-bus volume keys while still rejecting unknown keys

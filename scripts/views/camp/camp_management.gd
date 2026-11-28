@@ -578,7 +578,7 @@ func _on_stage_gui_input(event: InputEvent) -> void:
 				return
 			if not prop_hit.is_empty():
 				art.trigger_courtyard_prop(prop_hit)
-				sound_requested.emit("wood" if prop_hit == "tsukubai" else "paper")
+				sound_requested.emit("water" if prop_hit == "tsukubai" else "paper")
 		return
 	if active_drawer != "expansion":
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and not active_drawer.is_empty():

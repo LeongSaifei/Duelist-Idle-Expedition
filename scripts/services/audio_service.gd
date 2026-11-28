@@ -44,6 +44,7 @@ var _muted: Dictionary = {
 	BUS_BGM: false,
 }
 var _duck_db: Dictionary = {}
+var _window_silent := false
 var _ui_sfx_enabled := true
 var _ambient_enabled := true
 var _thunder_enabled := true
@@ -84,7 +85,8 @@ func play(domain: StringName, kind: String) -> bool:
 	_play_history.append({"domain": domain, "kind": kind})
 	if _play_history.size() > 64:
 		_play_history.pop_front()
-	if not _ui_sfx_enabled or is_bus_muted(BUS_MASTER):
+	var bus := BUS_SFX if domain == DOMAIN_BATTLE else BUS_UI
+	if _window_silent or is_bus_muted(bus) or is_bus_muted(BUS_MASTER):
 		return false
 	if is_instance_valid(_ui_audio):
 		if _ui_audio.has_method("play_domain"):
@@ -140,6 +142,11 @@ func set_thunder_enabled(enabled: bool) -> void:
 	_thunder_enabled = enabled
 
 
+func set_window_silent(value: bool) -> void:
+	if _window_silent != value:
+		_window_silent = value
+		_apply_bus_state(BUS_MASTER)
+
 func set_bus_volume(bus_name: StringName, percent: int) -> void:
 	var clamped := clampi(percent, 0, 100)
 	_volumes[bus_name] = clamped
@@ -174,11 +181,19 @@ func apply_preferences(values: Dictionary) -> void:
 	set_bus_volume(BUS_UI, int(values.get("ui_volume", 100)))
 	set_bus_volume(BUS_SFX, int(values.get("sfx_volume", 100)))
 	set_bus_volume(BUS_AMBIENT, int(values.get("ambient_volume", 100)))
-	set_bus_volume(BUS_BGM, int(values.get("bgm_volume", 100)))
+
 	var sfx_on: Variant = values.get("ui_sfx_enabled", true)
 	set_ui_sfx_enabled(sfx_on if sfx_on is bool else true)
 	var amb_on: Variant = values.get("ambient_audio_enabled", true)
 	set_ambient_enabled(amb_on if amb_on is bool else true)
+	var battle_on: Variant = values.get("battle_audio_enabled", _ui_sfx_enabled)
+	set_bus_muted(BUS_SFX, not (battle_on if battle_on is bool else _ui_sfx_enabled))
+	var level: Variant = values.get("bgm_volume", 100)
+	var bgm := clampi(int(level), 0, 100) if level is float or level is int else 100
+	# Older builds exported the unused BGM bus at 100 even for entirely silent profiles.
+	if not values.has("battle_audio_enabled") and not _ui_sfx_enabled and not _ambient_enabled and bgm == 100:
+		bgm = 0
+	set_bus_volume(BUS_BGM, bgm)
 	var th_on: Variant = values.get("thunder_enabled", true)
 	set_thunder_enabled(th_on if th_on is bool else true)
 
@@ -190,6 +205,7 @@ func export_preferences() -> Dictionary:
 		"sfx_volume": get_bus_volume(BUS_SFX),
 		"ambient_volume": get_bus_volume(BUS_AMBIENT),
 		"bgm_volume": get_bus_volume(BUS_BGM),
+		"battle_audio_enabled": not is_bus_muted(BUS_SFX),
 		"ui_sfx_enabled": _ui_sfx_enabled,
 		"ambient_audio_enabled": _ambient_enabled,
 		"thunder_enabled": _thunder_enabled,
@@ -210,7 +226,7 @@ func _apply_bus_state(bus_name: StringName) -> void:
 	if idx < 0:
 		return
 	var percent := get_bus_volume(bus_name)
-	var muted := is_bus_muted(bus_name) or percent <= 0
+	var muted := is_bus_muted(bus_name) or percent <= 0 or (bus_name == BUS_MASTER and _window_silent)
 	AudioServer.set_bus_mute(idx, muted)
 	if not muted:
 		var base_db := linear_to_db(float(percent) / 100.0)

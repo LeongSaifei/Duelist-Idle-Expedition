@@ -22,7 +22,7 @@
 
 - **核心服务清单**：
   - `AppEventBus`（`scripts/services/app_event_bus.gd`）：跨模块事件总线（`environment_changed / motion_changed / audio_requested / page_navigated / message_posted / action_executed / npc_feedback_emitted`）。
-  - `AudioService`（`scripts/services/audio_service.gd` + `assets/audio/default_bus_layout.tres`）：`Master → UI / SFX / Ambient / BGM` 五轨总线管理；新增 `AudioStreamPlayer` 必须经 `AudioService.resolve_bus(...)` 指定分轨（UI 拟音走 `UI`，战斗特效走 `SFX`，自然白噪音走 `Ambient`），禁止硬编码 `&"Master"`。
+  - `AudioService`（`scripts/services/audio_service.gd` + `assets/audio/default_bus_layout.tres`）：`Master → UI / SFX / Ambient / BGM` 五轨总线管理；新增 `AudioStreamPlayer` 必须经 `AudioService.resolve_bus(...)` 指定分轨（UI 拟音走 `UI`，战斗特效走 `SFX`，自然白噪音走 `Ambient`，共享的营地与战斗配乐走 `BGM`），禁止硬编码 `&"Master"`。
   - `InputActions` & `InputRouter`（`scripts/services/input_actions.gd`、`input_router.gd`）：全局快捷键与 `Esc` 逐层返回必须通过语义动作与优先级栈注册（`MODAL=1000 > OVERLAY=700 > PAGE=500 > PAGE_FALLBACK=200 > WINDOW=100 > DOCK=10`），禁止在 `game_view.gd` 堆叠 `if active_page == ...` 级联分支。
   - `PageContract` & `PageRegistry`（`scripts/contracts/page_contract.gd`、`scripts/services/page_registry.gd`）：新增页面或常驻浮层必须注册至 `PageRegistry`，由注册表统一转发 `sound_requested`、单点广播 `broadcast_motion()` / `broadcast_environment()` / `reset_all_sessions()`，不再在 `game_view.gd` 手工逐个扇出。
   - `ActionRegistry`（`scripts/services/action_registry.gd` + `scripts/models/actions/*_actions.gd`）：新增玩法动作必须按业务域（`archive / npc / forge / bag_shop / roster / camp` 或新域）注册为独立 `*_actions.gd` 处理器，禁止往 `game_model.gd` 的 `availability()` / `execute()` 重新塞入巨型 `match` 分支。

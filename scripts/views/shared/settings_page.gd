@@ -648,19 +648,19 @@ func _setup_pages() -> void:
 	mute_btn.add_theme_constant_override("icon_max_width", 18)
 	_style_bell_mute_button(mute_btn)
 	$Main/Body/Pages/Display/Content/UiSfxRow/Icon.texture = _make_channel_icon()
-	var vol_slider: HSlider = $Main/Body/Pages/Display/Content/VolumeRow/Slider
 	var vol_track := GaugeTrackStyle.new()
 	vol_track.mode = "volume"
 	vol_track.content_margin_top = 4.0
 	vol_track.content_margin_bottom = 4.0
-	vol_slider.add_theme_stylebox_override("slider", vol_track)
-	vol_slider.add_theme_icon_override("grabber", _make_vernier_grabber(false))
-	vol_slider.add_theme_icon_override("grabber_highlight", _make_vernier_grabber(true))
 	var vol_fill := UI.box("b88e44", "b88e44", 2, 0)
 	vol_fill.content_margin_top = 3.5
 	vol_fill.content_margin_bottom = 3.5
-	vol_slider.add_theme_stylebox_override("grabber_area", vol_fill)
-	vol_slider.add_theme_stylebox_override("grabber_area_highlight", vol_fill)
+	for vol_slider: HSlider in [$Main/Body/Pages/Display/Content/VolumeRow/Slider, $Main/Body/Pages/Display/Content/MusicRow/Slider]:
+		vol_slider.add_theme_stylebox_override("slider", vol_track)
+		vol_slider.add_theme_icon_override("grabber", _make_vernier_grabber(false))
+		vol_slider.add_theme_icon_override("grabber_highlight", _make_vernier_grabber(true))
+		vol_slider.add_theme_stylebox_override("grabber_area", vol_fill)
+		vol_slider.add_theme_stylebox_override("grabber_area_highlight", vol_fill)
 
 	# Unified recessed parchment status strip for Progress (left: journey summary, right: save status).
 	var archive_strip: PanelContainer = $Main/Body/Pages/Progress/Content/ArchiveStrip
@@ -1379,6 +1379,7 @@ func _switches() -> Array[CheckButton]:
 		$Main/Body/Pages/Display/Content/Motion/Value,
 		$Main/Body/Pages/Display/Content/UiSfxRow/Value,
 		$Main/Body/Pages/Display/Content/UiSfxRow/AmbientAudio,
+		$Main/Body/Pages/Display/Content/UiSfxRow/Battle,
 		thunder_switch,
 	]
 
@@ -1727,6 +1728,7 @@ func reveal_control(control: Control) -> void:
 ## Refreshes label text and font colors on all Settings wooden toggle bolts after programmatic state updates.
 func sync_switches() -> void:
 	var paired_labels := {
+		$Main/Body/Pages/Display/Content/UiSfxRow/Battle: "战斗声",
 		$Main/Body/Pages/Display/Content/Pinned/DockPinned: "营地",
 		$Main/Body/Pages/Display/Content/Pinned/Value: "管理窗",
 		$Main/Body/Pages/Display/Content/UiSfxRow/Value: "微音效",

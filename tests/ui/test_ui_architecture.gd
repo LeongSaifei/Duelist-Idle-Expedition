@@ -138,6 +138,15 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var snapshot := {"map": Expedition.map_of(0), "waves": 3, "wave": 0, "units": [], "elapsed": 5.0}
 	game.expedition.set_battle(snapshot)
 	game.expedition.team_tabs.view_requested.emit(0)
+	var music := game.get_node("CampMusic")
+	check.call(music.fighting, "audio: actual combat activates the rhythm")
+	var beat: int = music.step
+	game._navigate("settings")
+	check.call(game.music == music and music.step == beat and not music.fighting, "audio: page navigation preserves the transport and returns to the camp arrangement")
+	game._navigate("expedition")
+	game.expedition.set_battle(snapshot.merged({"finished": true}, true))
+	check.call(not music.fighting, "audio: settlement removes combat rhythm")
+	game.expedition.set_battle(snapshot)
 	var layer: Control = game.expedition.battle_layer
 	layer.battle_view.set_pinned_unit("routing-test")
 	layer._on_abort_pressed()
@@ -153,6 +162,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var deployment := snapshot.duplicate()
 	deployment.phase = "deploy"
 	game.expedition.set_battle(deployment)
+	check.call(not music.fighting, "audio: pre-battle deployment stays in preparation music")
 	game.management_window.push_input(combat_esc, true)
 	check.call(cancels.size() == 1 and game.management_window.visible, "arch: Escape cancels deployment once without closing management")
 	game.queue_free()

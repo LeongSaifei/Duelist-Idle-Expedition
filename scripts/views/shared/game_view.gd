@@ -35,6 +35,8 @@ var services: AppServices
 var _owns_services := false
 var surface_effects: Node
 var motion_feedback: Node
+const CampMusic := preload("res://scripts/views/shared/camp_music.gd")
+var music: CampMusic
 var ui_audio: Node
 var _resource_values := {}
 var presentation: Dictionary = {}
@@ -111,6 +113,7 @@ var _last_nonzero_volume := 100
 var _last_chime_ms := 0
 var ui_sfx_enabled := true
 var _dragging_volume := false
+var _dragging_bgm := false
 var climate_chronicle := {"phenomena": [], "terms": []}
 ## 工坊的"材料栏"：合并到场景化界面时丢掉了，这里用兼容层补回来（见 _build_forge_materials）。
 ## 秘银也列在里面——它是货币不是材料线，只在顶栏出现的话玩家不知道去哪攒。
@@ -197,6 +200,11 @@ func _ready() -> void:
 	ui_audio = preload("res://scripts/views/shared/ui_audio.gd").new()
 	ui_audio.name = "UIAudio"
 	add_child(ui_audio)
+	music = CampMusic.new()
+	music.name = "CampMusic"
+	add_child(music)
+	for window in [get_window(), management_window, dialog_window]:
+		window.visibility_changed.connect(_sync_audio_context)
 	motion_feedback = Motion.new()
 	motion_feedback.name = "InterfaceMotion"
 	add_child(motion_feedback)
@@ -571,6 +579,7 @@ func _bind_scene() -> void:
 		_sync_dock_expedition())
 	expedition.settlement_state_changed.connect(func(waiting: bool):
 		_expedition_settled = waiting
+		_sync_audio_context()
 		if is_instance_valid(floating_status) and floating_status.has_method("set_expedition_settled"):
 			floating_status.set_expedition_settled(waiting)
 		_sync_dock_expedition())
@@ -593,7 +602,7 @@ func _bind_scene() -> void:
 			action_requested.emit("party_swap_teams", ""))
 	expedition.sound_requested.connect(func(kind: String, vol: float):
 		if ui_audio != null:
-			ui_audio.play(kind, vol))
+			ui_audio.play_expedition(kind, vol))
 	expedition.battle_layer.visibility_changed.connect(_sync_expedition_frame)
 	# 战斗结算仍可跳转到完整的旅团整备页。
 	expedition.team_selection_requested.connect(func(): _open_party_management(expedition.selected_team))
@@ -705,9 +714,7 @@ func _bind_settings_controls() -> void:
 		_save_settings())
 	if refs.has("ambient_audio"):
 		refs.ambient_audio.toggled.connect(func(enabled: bool):
-			camp_dock.set_ambient_audio_enabled(enabled)
-			if is_instance_valid(expedition) and expedition.has_method("set_ambient_audio_enabled"):
-				expedition.set_ambient_audio_enabled(enabled)
+			_apply_ambient_audio(enabled)
 			_save_settings())
 	pages.settings.temperature_previewed.connect(func(degrees: int):
 		camp_dock.calendar.overrides.temperature = degrees
@@ -743,6 +750,19 @@ func _bind_settings_controls() -> void:
 		refs.dock_pinned.toggled.connect(func(enabled: bool):
 			window_mode.set_dock_pinned(enabled)
 			_save_settings())
+	refs.battle_audio.toggled.connect(func(on: bool):
+		_services().audio.set_bus_muted(AudioService.BUS_SFX, not on)
+		_save_settings())
+	var music_slider: HSlider = refs.bgm_volume
+	music_slider.drag_started.connect(func(): _dragging_bgm = true)
+	music_slider.value_changed.connect(func(level: float):
+		_services().audio.set_bus_volume(AudioService.BUS_BGM, roundi(level))
+		refs.bgm_volume_label.text = "%d%%" % roundi(level)
+		_sync_audio_context()
+		if not _dragging_bgm: _save_settings())
+	music_slider.drag_ended.connect(func(changed: bool):
+		_dragging_bgm = false
+		if changed: _save_settings())
 	if refs.has("volume_mute"):
 		refs.volume_mute.pressed.connect(_toggle_master_mute)
 	if refs.has("master_volume"):
@@ -765,8 +785,7 @@ func _bind_settings_controls() -> void:
 	if refs.has("ui_sfx"):
 		refs.ui_sfx.toggled.connect(func(enabled: bool):
 			ui_sfx_enabled = enabled
-			if ui_audio != null and ui_audio.has_method("set_enabled"):
-				ui_audio.set_enabled(enabled)
+			_services().audio.set_ui_sfx_enabled(enabled)
 			if enabled and ui_audio != null and ui_audio.has_method("play_settings"):
 				ui_audio.play_settings("bolt_on")
 			_save_settings())
@@ -804,8 +823,39 @@ func _apply_fps_cap() -> void:
 	Engine.max_fps = clampi(target, 30, 60)
 
 
+func _apply_ambient_audio(value: bool) -> void:
+	_services().audio.set_ambient_enabled(value)
+	camp_dock.set_ambient_audio_enabled(value)
+	expedition.set_ambient_audio_enabled(value)
+
+func _sync_audio_context() -> void:
+	if not is_instance_valid(music) or not music.is_node_ready(): return
+	var visible_window := not window_mode.concealed and get_window().visible and get_window().mode != Window.MODE_MINIMIZED
+	var management_open := management_window.visible and management_window.mode != Window.MODE_MINIMIZED
+	visible_window = visible_window or management_open or (dialog_window.visible and dialog_window.mode != Window.MODE_MINIMIZED)
+	var audio := _services().audio
+	# The headless backend has no native window, but still exposes user bus settings to tests.
+	var headless := DisplayServer.get_name() == "headless"
+	var hidden := window_mode.concealed if headless else not visible_window
+	audio.set_window_silent(hidden)
+	var battle := false
+	if active_page == "expedition" and (management_open or headless):
+		battle = expedition.has_audible_battle()
+	var audible := visible_window and master_volume > 0 and audio.get_bus_volume(AudioService.BUS_BGM) > 0
+	music.set_context(audible, camp_dock.daylight.x >= 0.5, battle, refs.motion.button_pressed)
+
+func _show_audio_channels() -> void:
+	var audio := _services().audio
+	var bgm := audio.get_bus_volume(AudioService.BUS_BGM)
+	refs.bgm_volume.set_value_no_signal(bgm)
+	refs.bgm_volume_label.text = "%d%%" % bgm
+	refs.battle_audio.set_pressed_no_signal(not audio.is_bus_muted(AudioService.BUS_SFX))
+	pages.settings.sync_switches()
+	_sync_audio_context()
+
 func _apply_master_volume() -> void:
 	_services().audio.set_bus_volume(AudioService.BUS_MASTER, master_volume)
+	_sync_audio_context()
 
 
 func _play_volume_chime() -> void:
@@ -858,11 +908,9 @@ func _reset_default_preferences() -> void:
 	window_mode.set_dock_pinned(true)
 	window_mode.set_pinned(management_window, false)
 	camp_dock.set_thunder_enabled(true)
-	camp_dock.set_ambient_audio_enabled(true)
-	if is_instance_valid(expedition) and expedition.has_method("set_ambient_audio_enabled"):
-		expedition.set_ambient_audio_enabled(true)
-	if ui_audio != null and ui_audio.has_method("set_enabled"):
-		ui_audio.set_enabled(true)
+	_apply_ambient_audio(true)
+	_services().audio.apply_preferences({})
+	_show_audio_channels()
 	_apply_master_volume()
 	_apply_fps_cap()
 	_sync_portrait_playback()
@@ -1066,6 +1114,7 @@ func _open_bag_item(item_id: String) -> void:
 
 
 func _display_camp_time(minute: int) -> void:
+	_sync_audio_context()
 	_camp_clock_text = "%02d:%02d" % [minute / 60, minute % 60]
 	_sync_camp_page_environment(&"clock", minute)
 
@@ -1501,6 +1550,7 @@ func _navigate(key: String) -> void:
 		pages.almanac.show_today(false)
 	_adapt_layout()
 	window_mode.open_management(get_window(), management_window)
+	_sync_audio_context()
 	_apply_fps_cap()
 	if page_changed:
 		if key == "codex" and codex_page != null and codex_page.has_method("play_book_open"):
@@ -1732,9 +1782,7 @@ func apply_preferences(values: Dictionary) -> void:
 	var amb_on: bool = ambient_audio_pref if ambient_audio_pref is bool else true
 	if refs.has("ambient_audio"):
 		refs.ambient_audio.set_pressed_no_signal(amb_on)
-	camp_dock.set_ambient_audio_enabled(amb_on)
-	if is_instance_valid(expedition) and expedition.has_method("set_ambient_audio_enabled"):
-		expedition.set_ambient_audio_enabled(amb_on)
+	_apply_ambient_audio(amb_on)
 	var stored_chronicle: Variant = values.get("climate_chronicle", {})
 	if stored_chronicle is Dictionary:
 		var ph: Variant = stored_chronicle.get("phenomena", [])
@@ -1770,16 +1818,19 @@ func apply_preferences(values: Dictionary) -> void:
 		refs.ui_sfx.set_pressed_no_signal(ui_sfx_enabled)
 	pages.settings.sync_switches()
 	pages.settings.show_volume(master_volume)
-	_services().audio.apply_preferences({
+	var sound_preferences := {
 		"master_volume": master_volume,
 		"ui_volume": int(values.get("ui_volume", 100)),
 		"sfx_volume": int(values.get("sfx_volume", 100)),
 		"ambient_volume": int(values.get("ambient_volume", 100)),
-		"bgm_volume": int(values.get("bgm_volume", 100)),
 		"ui_sfx_enabled": ui_sfx_enabled,
 		"ambient_audio_enabled": amb_on,
 		"thunder_enabled": refs.thunder.button_pressed,
-	})
+	}
+	for key in ["bgm_volume", "battle_audio_enabled"]:
+		if values.has(key): sound_preferences[key] = values[key]
+	_services().audio.apply_preferences(sound_preferences)
+	_show_audio_channels()
 	_apply_fps_cap()
 	_sync_portrait_playback()
 	window_mode.set_dock_pinned(refs.dock_pinned.button_pressed if refs.has("dock_pinned") else true)
@@ -1803,6 +1854,7 @@ func _save_settings() -> void:
 func _sync_portrait_playback() -> void:
 	var enabled: bool = not refs.has("motion") or not refs.motion.button_pressed
 	_services().pages.broadcast_motion(enabled)
+	_sync_audio_context()
 
 func get_preferences() -> Dictionary:
 	var amb_enabled: bool = refs.ambient_audio.button_pressed if refs.has("ambient_audio") else camp_dock.ambient_audio_enabled
@@ -1819,6 +1871,7 @@ func get_preferences() -> Dictionary:
 		"ui_volume": int(audio_prefs.get("ui_volume", 100)),
 		"sfx_volume": int(audio_prefs.get("sfx_volume", 100)),
 		"ambient_volume": int(audio_prefs.get("ambient_volume", 100)),
+		"battle_audio_enabled": audio_prefs.battle_audio_enabled,
 		"bgm_volume": int(audio_prefs.get("bgm_volume", 100)),
 		"ui_sfx_enabled": ui_sfx_enabled,
 		"camp_clock_offset": camp_dock.clock_offset_seconds,

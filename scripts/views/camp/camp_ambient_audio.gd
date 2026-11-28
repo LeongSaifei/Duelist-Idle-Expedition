@@ -15,6 +15,10 @@ const LOOP_SECONDS := 4.0
 const LONG_LOOP_SECONDS := 6.0
 
 var enabled := true
+var ornaments := true
+var _drip := AudioStreamPlayer.new()
+var _drip_wait := 3.0
+var _rng := RandomNumberGenerator.new()
 var _players: Dictionary = {}
 var _targets: Dictionary = {
 	"rain": 0.0,
@@ -53,6 +57,8 @@ var _festival_fw_stream: AudioStreamWAV
 func _ready() -> void:
 	AudioService.ensure_buses()
 	var target_bus := AudioService.resolve_bus(AudioService.BUS_AMBIENT)
+	_drip.bus = target_bus
+	add_child(_drip)
 	for key: String in _targets.keys():
 		var p := AudioStreamPlayer.new()
 		p.name = key.capitalize() + "Bed"
@@ -168,6 +174,7 @@ func _sync_process() -> void:
 
 
 func _stop_all() -> void:
+	_drip.stop()
 	for k: String in _levels.keys():
 		_levels[k] = 0.0
 		var p: AudioStreamPlayer = _players.get(k)
@@ -202,7 +209,7 @@ func _process(delta: float) -> void:
 		if cur > 0.005:
 			any_nonzero = true
 
-	if not any_nonzero and not audible:
+	if not any_nonzero:
 		_stop_all()
 		return
 
@@ -223,8 +230,15 @@ func _process(delta: float) -> void:
 	for k: String in _levels.keys():
 		_drive_layer(_players.get(k), float(_levels[k]), float(LAYER_PEAK_DB.get(k, -27.0)))
 
-	if not audible and not any_nonzero:
-		_stop_all()
+	if audible and ornaments and float(_levels.rain) > 0.12:
+		_drip_wait -= delta
+		if _drip_wait <= 0.0:
+			_drip_wait = _rng.randf_range(2.7, 8.4)
+			if _drip.stream == null:
+				_drip.stream = preload("res://scripts/views/shared/procedural_foley.gd").material("water", 1)
+			_drip.volume_db = -27.0 + linear_to_db(_levels.rain)
+			_drip.pitch_scale = _rng.randf_range(0.81, 1.16)
+			_drip.play()
 
 
 static func _drive_layer(player: AudioStreamPlayer, level: float, peak_db: float) -> void:

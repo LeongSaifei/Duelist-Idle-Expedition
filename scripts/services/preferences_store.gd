@@ -17,6 +17,7 @@ const DISPLAY_KEYS: Array[String] = [
 	"sfx_volume",
 	"ambient_volume",
 	"bgm_volume",
+	"battle_audio_enabled",
 	"ui_sfx_enabled",
 	"dock",
 	"camp_clock_offset",
@@ -35,6 +36,7 @@ const DEFAULTS := {
 	"sfx_volume": 100,
 	"ambient_volume": 100,
 	"bgm_volume": 100,
+	"battle_audio_enabled": true,
 	"ui_sfx_enabled": true,
 	"camp_clock_offset": 0.0,
 }
