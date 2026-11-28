@@ -85,16 +85,28 @@ func run() -> void:
    check(viewport.encloses(active.get_global_rect()) and active.is_visible_in_tree(),"%s tab%d keeps its primary operation fully visible"%[window_size,index])
    var price=game.refs.forge_preview if index==1 else game.refs.upgrade_preview
    check(price.is_visible_in_tree() and viewport.encloses(price.get_global_rect()),"%s tab%d keeps the actual operation price visible"%[window_size,index])
+   check(absf(price.size.x - price.get_content_width()) <= 1.0,"tab%d limits the hover target to the rendered price"%index)
    if index==1:
     check(game.refs.forge_preview.is_visible_in_tree() and viewport.encloses(game.refs.forge_preview.get_global_rect()) and game.refs.forge_preview.source_text.contains("铁锭"),"equipment cost stays visible beside the preview")
    if index==0:
     browser.journal_view.scroll.scroll_vertical=99999;await frame()
     check(game.refs.hero_skill.get_global_rect().end.y<=browser.journal_view.scroll.get_global_rect().end.y+1,"scrolling the dossier reaches the final line of the skill at %s"%window_size)
    check(browser.journal_view.get_global_rect().end.x<=viewport.end.x+1,"dossier fits the window width")
+ var funded_gold: int=model.state.gold
+ var training_need: int=Data.level_cost(model.member_by_id("knight"))
+ model.state.gold=training_need-7
+ game.render(model.snapshot());await tab(browser,0)
+ var training_price: RichTextLabel=game.refs.upgrade_preview
+ var shortage_markup: String="[color=#%s]"%browser.COST_SHORTAGE_COLOR.to_html(false)
+ check(upgrade.disabled and training_price.get_parsed_text().strip_edges()==str(training_need) and training_price.text.count(shortage_markup)==1 and training_price.tooltip_text=="还差 7 金币","training shows only its required amount in shortage red and reveals the exact gold gap on hover")
+ model.state.gold=training_need
+ game.render(model.snapshot());await frame()
+ check(not upgrade.disabled and not training_price.text.contains(shortage_markup) and training_price.tooltip_text.is_empty(),"funding training restores normal price text and clears the shortage hover")
+ model.state.gold=funded_gold
  var material_id: String=Data.forge_material(model.member_by_id("knight"))
  model.state.materials[material_id]=Data.forge_amount(model.member_by_id("knight"))-7
  game.render(model.snapshot());await tab(browser,1)
- check(forge.disabled and game.refs.forge_preview.tooltip_text.contains("还差 7") and not game.refs.forge_preview.get_parsed_text().contains("缺7") and game.refs.forge_preview.text.count("[color=#ff8a77]")==1 and not game.refs.forge_reason.visible,"equipment shortage appears on hover without an inline shortage or duplicate reason")
+ check(forge.disabled and game.refs.forge_preview.tooltip_text.contains("还差 7") and not game.refs.forge_preview.get_parsed_text().contains("缺7") and game.refs.forge_preview.text.count(shortage_markup)==1 and not game.refs.forge_reason.visible,"equipment shortage appears on hover without an inline shortage or duplicate reason")
  var unchanged:=model.export_state();game.render(model.snapshot());await frame()
  check(game.refs.forge_preview.tooltip_text.contains("还差 7") and not game.refs.forge_preview.get_parsed_text().contains("缺7") and model.export_state()==unchanged,"repeated snapshots preserve the shortage and cannot spend resources")
  model.member_by_id("knight").level=int(model.snapshot().level_cap)

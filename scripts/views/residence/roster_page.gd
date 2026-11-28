@@ -3,6 +3,7 @@ extends "res://scripts/views/shared/character_browser.gd"
 ## GameView/GameController own recruitment, growth, equipment and party commands.
 
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
+const COST_SHORTAGE_COLOR := Color("ff8a77")
 
 var compact_search_row: HBoxContainer
 var upper_display: VBoxContainer
@@ -756,8 +757,10 @@ func _build_growth_tabs() -> void:
 	training.reparent(training_footer);equipment.reparent(equipment_footer)
 	training_cost = training.get_node("Preview")
 	equipment_cost = equipment.get_node("Preview")
-	training_cost.set_icon_surface(&"dark_color")
-	equipment_cost.set_icon_surface(&"dark_color")
+	for cost in [training_cost, equipment_cost]:
+		cost.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		cost.autowrap_mode = TextServer.AUTOWRAP_OFF
+		cost.set_icon_surface(&"dark_color")
 	camp_cap_bar = HBoxContainer.new()
 	camp_cap_bar.name = "CampCapBar"
 	camp_cap_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -946,6 +949,7 @@ func _style_talent_block(block: Node) -> void:
 		rows.reparent(card, false)
 		if not rows.draw.is_connected(_draw_talent_row_rules):
 			rows.draw.connect(_draw_talent_row_rules.bind(rows))
+			rows.sort_children.connect(rows.queue_redraw)
 
 func _draw_talent_heading_rule(heading: HBoxContainer) -> void:
 	if not is_instance_valid(heading) or heading.get_child_count() < 2:
@@ -1274,9 +1278,9 @@ func _refresh_action_costs() -> void:
 		preview.visible=not capped
 		if not capped:
 			var costs: Dictionary={"gold":int(offer.get("cost",0))} if entry[1]=="upgrade" else {"gold":int(offer.get("gold_cost",0)),str(growth_data.get("material","wood")):int(offer.get("cost",0))}
-			preview.set_costs(costs, stock, Color("ff8a77") if preview == equipment_cost else Color.TRANSPARENT)
+			preview.set_costs(costs, stock, COST_SHORTAGE_COLOR)
 		var reason: ResourceText=group.get_node("Reason")
-		# Material shortages already sit beside their price; camp-cap bar deduplicates verbose expansion prose.
+		# The price hover shows shortages. The cap bar covers the expansion reason.
 		var suppressed_by_cap: bool = str(entry[1]) == "upgrade" and cap_redirect_active
 		reason.visible = not suppressed_by_cap and not reason.source_text.is_empty() and not reason.source_text.begins_with("还差")
 
