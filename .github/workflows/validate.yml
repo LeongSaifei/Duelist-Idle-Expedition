@@ -17,6 +17,8 @@ jobs:
         run: |
           found=$(git ls-files -- .local .tools .godot build artifacts outputs \
             ':(top,exclude).local/.gdignore' \
+            ':(top,exclude)artifacts/.gdignore' \
+            ':(top,exclude)outputs/.gdignore' \
             ':(icase,glob)**/ExpeditionGuild*.exe' ':(icase,glob)**/ExpeditionGuild*.msi' \
             ':(icase,glob)**/ExpeditionGuild*.zip' ':(icase,glob)**/ExpeditionGuild*.dmg' \
             ':(icase,glob)**/ExpeditionGuild*.pck')
