@@ -71,7 +71,12 @@ const RECRUIT_DRAWER_W := 332.0
 @onready var store_scroll: ScrollContainer = $Drawer/Body/StorePanel/Scroll
 var materials: Container
 
-var active_drawer := ""
+signal room_changed
+var active_drawer := "":
+	set(value):
+		if active_drawer != value:
+			active_drawer = value
+			room_changed.emit()
 var selected_candidate_id := ""
 var recruit_drawer_open := false
 var ledger_open := false

@@ -137,15 +137,24 @@ func run(tree: SceneTree, check: Callable) -> void:
 	game._navigate("expedition")
 	var snapshot := {"map": Expedition.map_of(0), "waves": 3, "wave": 0, "units": [], "elapsed": 5.0}
 	game.expedition.set_battle(snapshot)
+	check.call(game.music.track_id.begins_with("region_"), "audio: background combat leaves map music audible")
 	game.expedition.team_tabs.view_requested.emit(0)
 	var music := game.get_node("CampMusic")
-	check.call(music.fighting, "audio: actual combat activates the rhythm")
-	var beat: int = music.step
+	check.call(music.fighting and music.track_id == "battle", "audio: actual combat selects its own score")
+	music.step = 5
 	game._navigate("settings")
-	check.call(game.music == music and music.step == beat and not music.fighting, "audio: page navigation preserves the transport and returns to the camp arrangement")
+	check.call(game.music == music and music.track_id == "settings" and not music.fighting, "audio: settings has its own score")
+	game._navigate("camp")
+	game.pages.camp.open_drawer("", true)
+	check.call(music.track_id == "camp", "audio: courtyard uses its own theme")
+	game.pages.camp.open_drawer("shop", true)
+	check.call(music.track_id == "shop", "audio: shop inside the courtyard selects the shop theme")
+	game._navigate("almanac")
+	check.call(music.track_id == "almanac", "audio: almanac selects its bell waltz")
 	game._navigate("expedition")
+	check.call(music.track_id == "battle" and music.step == 5, "audio: return to combat resumes its own place")
 	game.expedition.set_battle(snapshot.merged({"finished": true}, true))
-	check.call(not music.fighting, "audio: settlement removes combat rhythm")
+	check.call(not music.fighting and music.track_id.begins_with("region_"), "audio: settlement returns to its expedition region")
 	game.expedition.set_battle(snapshot)
 	var layer: Control = game.expedition.battle_layer
 	layer.battle_view.set_pinned_unit("routing-test")

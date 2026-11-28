@@ -56,6 +56,7 @@ signal deployment_confirm_requested
 signal deployment_cancel_requested
 signal battle_redeploy_requested
 signal settle_action_requested(action: String)
+signal region_changed
 signal settlement_state_changed(waiting: bool)
 signal sound_requested(kind: String, volume_db: float)
 signal codex_monster_requested(visual_id: String)
@@ -305,7 +306,10 @@ func _refresh_chapter_bar() -> void:
 	if active_info.is_empty():
 		chapter_bar.hide()
 		return
-	_chapter_region_idx = int(active_info.get("region_index", 0))
+	var region := int(active_info.get("region_index", 0))
+	if region != _chapter_region_idx:
+		_chapter_region_idx = region
+		region_changed.emit()
 	_chapter_cleared = int(active_info.get("cleared", 0))
 	_chapter_total = maxi(1, int(active_info.get("total", 5)))
 	_chapter_region_count = summary.size()
@@ -723,17 +727,13 @@ func present_party(projection: Dictionary) -> void:
 	FormationPresenter.present_party(self, projection)
 
 
-## Follow the viewed team. From the map, an active expedition can supply the rhythm.
+## Map scrolling, deployment and settlement follow the displayed region.
+func music_region() -> String:
+	var viewed: Dictionary = team_snaps.get(viewing_team, {})
+	return "region_%d" % int(viewed.get("region", _chapter_region_idx))
+
 func has_audible_battle() -> bool:
-	if viewing_team >= 0:
-		return _is_fighting(team_snaps.get(viewing_team, {}))
-	for team in team_snaps:
-		if _is_fighting(team_snaps[team]):
-			return true
-	return false
-
-
-static func _is_fighting(snapshot: Dictionary) -> bool:
+	var snapshot: Dictionary = team_snaps.get(viewing_team, {})
 	return not snapshot.is_empty() and snapshot.get("phase", "") != "deploy" and not snapshot.get("finished", false) and not snapshot.has("settlement")
 
 

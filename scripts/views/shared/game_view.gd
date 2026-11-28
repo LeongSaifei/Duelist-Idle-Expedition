@@ -577,6 +577,8 @@ func _bind_scene() -> void:
 		if active:
 			_expedition_settled = false
 		_sync_dock_expedition())
+	expedition.region_changed.connect(_sync_audio_context)
+	pages.camp.room_changed.connect(_sync_audio_context)
 	expedition.settlement_state_changed.connect(func(waiting: bool):
 		_expedition_settled = waiting
 		_sync_audio_context()
@@ -842,7 +844,12 @@ func _sync_audio_context() -> void:
 	if active_page == "expedition" and (management_open or headless):
 		battle = expedition.has_audible_battle()
 	var audible := visible_window and master_volume > 0 and audio.get_bus_volume(AudioService.BUS_BGM) > 0
-	music.set_context(audible, camp_dock.daylight.x >= 0.5, battle, refs.motion.button_pressed)
+	var location := active_page if management_open or headless else "dock"
+	if location == "camp" and not pages.camp.active_drawer.is_empty():
+		location = pages.camp.active_drawer
+	elif location == "expedition":
+		location = expedition.music_region()
+	music.set_context(audible, camp_dock.daylight.x >= 0.5, battle, refs.motion.button_pressed, location)
 
 func _show_audio_channels() -> void:
 	var audio := _services().audio
