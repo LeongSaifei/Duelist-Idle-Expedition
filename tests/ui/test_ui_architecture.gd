@@ -140,6 +140,14 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(game.music.track_id.begins_with("region_"), "audio: background combat leaves map music audible")
 	game.expedition.team_tabs.view_requested.emit(0)
 	var music := game.get_node("CampMusic")
+	for key in music.Scores.TRACKS:
+		var score: Dictionary = music.Scores.TRACKS[key]
+		var pulses: int = score.bass.size()
+		check.call(score.arpeggio.size() == pulses and score.rhythm.length() == pulses and score.thirds.size() == score.roots.size(), "audio: accompaniment fits the metre and harmony of " + key)
+		for answer in score.answers:
+			check.call(answer.size() == pulses, "audio: counter-melody fits the metre of " + key)
+		for hit in score.rhythm:
+			check.call(hit == "." or music.Ensemble.DRUMS.has(hit), "audio: playable percussion in " + key)
 	check.call(music.fighting and music.track_id == "battle", "audio: actual combat selects its own score")
 	music.step = 5
 	game._navigate("settings")

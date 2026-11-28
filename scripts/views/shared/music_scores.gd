@@ -1,9 +1,14 @@
 extends RefCounted
 ## Original scores. One cell is an eighth note. Positive numbers are MIDI notes,
 ## zero is a rest and -1 ties the previous note. Bass figures are root-relative
-## semitone offsets, with -1 marking rests.
+## semitone offsets, with -1 marking rests. Arpeggio indices address the root,
+## third, fifth and octave. Answer lines use the melody's note/rest/tie notation.
+## Rhythm: D deep drum, t hand drum, r/R soft/accented rim, w wood, m bronze, s bells.
 const TRACKS := {
 	"dock": {
+		"strings": &"koto", "reply": &"bamboo", "thirds": [4, 3, 3, 4],
+		"arpeggio": [0, -1, -1, 1, -1, -1, 2, -1], "rhythm": "....w...",
+		"answers": [[0, 0, 57, 0, 62, 0, 64, 0], [0, 69, 0, 67, 64, 0, 62, 0]],
 		"bpm": 82, "voice": &"pluck", "roots": [50, 55, 57, 50],
 		"bass": [0, -1, -1, -1, 7, -1, -1, -1],
 		"bars": [
@@ -14,6 +19,9 @@ const TRACKS := {
 		],
 	},
 	"camp": {
+		"strings": &"koto", "reply": &"sho", "thirds": [4, 4, 3, 4],
+		"arpeggio": [0, -1, 1, 2, -1, 3, 2, 1], "rhythm": "....w..s",
+		"answers": [[0, 0, 57, 59, 62, 0, 64, 0], [66, 0, 64, 62, 0, 59, 57, 0]],
 		"bpm": 78, "voice": &"reed", "roots": [50, 55, 47, 50],
 		"bass": [0, -1, -1, 7, -1, -1, 12, -1],
 		"bars": [
@@ -24,6 +32,9 @@ const TRACKS := {
 		],
 	},
 	"almanac": {
+		"strings": &"harp", "reply": &"bowed", "thirds": [4, 3, 3, 4],
+		"arpeggio": [0, -1, 2, 1, 3, -1], "rhythm": "..s...",
+		"answers": [[0, 60, 0, 65, 0, 67], [69, 0, 67, 65, 64, 0]],
 		"bpm": 68, "voice": &"bell", "roots": [53, 57, 50, 53],
 		"bass": [0, -1, 7, 12, -1, 7],
 		"bars": [
@@ -34,6 +45,9 @@ const TRACKS := {
 		],
 	},
 	"battle": {
+		"strings": &"biwa", "reply": &"horn", "thirds": [3, 4, 4, 4],
+		"arpeggio": [0, 0, 1, 2, -1, 3, 1, 2], "rhythm": "D.rD.tRt",
+		"answers": [[57, 0, 60, 62, 65, 0, 64, 62], [69, 67, 65, 0, 64, 61, 57, 0]],
 		"bpm": 142, "voice": &"snap", "roots": [50, 48, 46, 45],
 		"bass": [0, -1, 0, 7, -1, 0, 7, -1],
 		"bars": [
@@ -44,6 +58,9 @@ const TRACKS := {
 		],
 	},
 	"roster": {
+		"strings": &"koto", "reply": &"bowed", "thirds": [4, 3, 4, 4],
+		"arpeggio": [0, -1, 2, 1, -1, 2], "rhythm": ".....w",
+		"answers": [[0, 62, 64, 0, 67, 0], [71, 0, 69, 67, 0, 62]],
 		"bpm": 76, "voice": &"pluck", "roots": [55, 52, 48, 55],
 		"bass": [0, -1, 7, -1, 12, -1],
 		"bars": [
@@ -54,6 +71,9 @@ const TRACKS := {
 		],
 	},
 	"forge": {
+		"strings": &"biwa", "reply": &"bowed", "thirds": [3, 3, 4, 4],
+		"arpeggio": [0, -1, 1, 0, -1, 2, 1, 2], "rhythm": "D.m.r.mr",
+		"answers": [[52, 0, 0, 55, 57, 0, 60, 0], [62, 60, 0, 57, 56, 0, 52, 0]],
 		"bpm": 116, "voice": &"mallet", "roots": [45, 45, 50, 52],
 		"bass": [0, -1, 12, -1, 7, 0, -1, 7],
 		"bars": [
@@ -64,6 +84,9 @@ const TRACKS := {
 		],
 	},
 	"pvp": {
+		"strings": &"biwa", "reply": &"bamboo", "thirds": [3, 4, 4, 3],
+		"arpeggio": [0, -1, -1, 2, 1, 0, -1, 2], "rhythm": "D..tR..t",
+		"answers": [[59, 0, 64, 0, 67, 66, 0, 0], [71, 0, 69, 66, 64, 0, 59, 0]],
 		"bpm": 106, "voice": &"snap", "roots": [52, 50, 55, 52],
 		"bass": [0, -1, -1, 7, 0, -1, 7, -1],
 		"bars": [
@@ -74,6 +97,9 @@ const TRACKS := {
 		],
 	},
 	"achievements": {
+		"strings": &"harp", "reply": &"sho", "thirds": [4, 4, 4, 4],
+		"arpeggio": [0, -1, 1, 2, 3, -1, 2, 1], "rhythm": "D...s..m",
+		"answers": [[60, -1, 64, 0, 67, 69, 72, 0], [74, 0, 71, 67, 64, 0, 60, -1]],
 		"bpm": 88, "voice": &"horn", "roots": [48, 53, 55, 48],
 		"bass": [0, -1, -1, -1, 7, -1, 12, -1],
 		"bars": [
@@ -84,6 +110,9 @@ const TRACKS := {
 		],
 	},
 	"codex": {
+		"strings": &"harp", "reply": &"bamboo", "thirds": [3, 4, 4, 3],
+		"arpeggio": [-1, 0, -1, -1, 1, 2, -1, -1], "rhythm": "......s.",
+		"answers": [[0, 55, 0, 59, 60, 0, 64, 0], [66, 0, 0, 63, 64, 0, 59, 0]],
 		"bpm": 72, "voice": &"reed", "roots": [52, 48, 47, 52],
 		"bass": [0, -1, -1, -1, 7, -1, -1, -1],
 		"bars": [
@@ -94,6 +123,9 @@ const TRACKS := {
 		],
 	},
 	"bag": {
+		"strings": &"biwa", "reply": &"bamboo", "thirds": [3, 4, 4, 3],
+		"arpeggio": [-1, 0, 2, 1, -1, 1], "rhythm": "..w..r",
+		"answers": [[0, 64, 60, 57, 0, 60], [62, 0, 65, 64, 60, 0]],
 		"bpm": 92, "voice": &"mallet", "roots": [57, 55, 53, 57],
 		"bass": [0, -1, 7, -1, -1, 12],
 		"bars": [
@@ -104,6 +136,9 @@ const TRACKS := {
 		],
 	},
 	"shop": {
+		"strings": &"koto", "reply": &"bamboo", "thirds": [4, 4, 3, 4],
+		"arpeggio": [0, 1, 2, -1, 2, 1], "rhythm": "w.t.rt",
+		"answers": [[62, 0, 67, 69, 0, 71], [0, 76, 74, 71, 0, 67]],
 		"bpm": 122, "voice": &"snap", "roots": [55, 60, 57, 55],
 		"bass": [0, -1, 7, 12, -1, 7],
 		"bars": [
@@ -114,6 +149,9 @@ const TRACKS := {
 		],
 	},
 	"settings": {
+		"strings": &"harp", "reply": &"sho", "thirds": [4, 3, 4, 4],
+		"arpeggio": [0, -1, -1, -1, 1, -1, -1, 2], "rhythm": ".......s",
+		"answers": [[0, 0, 55, -1, 0, 0, 60, 0], [59, 0, 55, 0, 53, 0, 52, -1]],
 		"bpm": 64, "voice": &"mallet", "roots": [48, 52, 53, 48],
 		"bass": [0, -1, -1, -1, -1, -1, 7, -1],
 		"bars": [
@@ -124,6 +162,9 @@ const TRACKS := {
 		],
 	},
 	"expansion": {
+		"strings": &"koto", "reply": &"sho", "thirds": [4, 4, 4, 4],
+		"arpeggio": [0, -1, -1, 1, -1, 2, 3, -1], "rhythm": "D.....w.",
+		"answers": [[50, 0, 57, -1, 62, 0, 66, 0], [67, -1, 66, 0, 62, 59, 57, 0]],
 		"bpm": 72, "voice": &"horn", "roots": [50, 57, 55, 50],
 		"bass": [0, -1, -1, -1, 7, -1, -1, -1],
 		"bars": [
@@ -134,6 +175,9 @@ const TRACKS := {
 		],
 	},
 	"store": {
+		"strings": &"biwa", "reply": &"bowed", "thirds": [3, 4, 4, 3],
+		"arpeggio": [0, -1, -1, 2, -1, 1, 0, -1], "rhythm": "w....r..",
+		"answers": [[0, 55, 0, 58, 60, 0, 55, 0], [56, 0, 55, 51, 0, 50, 48, 0]],
 		"bpm": 84, "voice": &"mallet", "roots": [48, 46, 53, 48],
 		"bass": [0, -1, -1, 7, 12, -1, -1, -1],
 		"bars": [
@@ -144,6 +188,9 @@ const TRACKS := {
 		],
 	},
 	"visitors": {
+		"strings": &"koto", "reply": &"bamboo", "thirds": [4, 4, 3, 4],
+		"arpeggio": [0, -1, 1, 2, 1, -1], "rhythm": "...w.s",
+		"answers": [[0, 60, 65, 0, 67, 69], [71, 0, 69, 0, 65, 64]],
 		"bpm": 80, "voice": &"reed", "roots": [53, 55, 50, 53],
 		"bass": [0, -1, 7, -1, -1, 12],
 		"bars": [
@@ -154,6 +201,9 @@ const TRACKS := {
 		],
 	},
 	"neighbors": {
+		"strings": &"harp", "reply": &"bowed", "thirds": [4, 3, 4, 4],
+		"arpeggio": [-1, 0, 1, -1, 2, 1], "rhythm": "..s...",
+		"answers": [[0, 59, 0, 62, 64, 0], [66, 64, 0, 62, 59, 0]],
 		"bpm": 86, "voice": &"pluck", "roots": [55, 52, 50, 55],
 		"bass": [0, -1, -1, 7, -1, 12],
 		"bars": [
@@ -164,6 +214,9 @@ const TRACKS := {
 		],
 	},
 	"region_0": {
+		"strings": &"koto", "reply": &"bamboo", "thirds": [4, 3, 3, 4],
+		"arpeggio": [0, -1, 1, -1, 3, 2], "rhythm": "...w.s",
+		"answers": [[0, 74, 76, 0, 79, 0], [76, 0, 74, 71, 0, 67]],
 		"bpm": 94, "voice": &"reed", "roots": [55, 52, 57, 55],
 		"bass": [0, -1, 7, -1, -1, 12],
 		"bars": [
@@ -174,6 +227,9 @@ const TRACKS := {
 		],
 	},
 	"region_1": {
+		"strings": &"koto", "reply": &"bowed", "thirds": [4, 3, 4, 4],
+		"arpeggio": [0, -1, -1, 2, 1, 3, -1, 1], "rhythm": "......w.",
+		"answers": [[60, 0, 65, -1, 67, 0, 69, 0], [70, 0, 69, 65, 0, 62, 60, 0]],
 		"bpm": 86, "voice": &"pluck", "roots": [53, 50, 46, 53],
 		"bass": [0, -1, 7, -1, 12, -1, 7, -1],
 		"bars": [
@@ -184,6 +240,9 @@ const TRACKS := {
 		],
 	},
 	"region_2": {
+		"strings": &"harp", "reply": &"sho", "thirds": [3, 4, 3, 3],
+		"arpeggio": [0, -1, -1, -1, -1, 2, -1, 1], "rhythm": "m......s",
+		"answers": [[0, 0, 53, -1, 57, 0, 58, 0], [55, -1, 0, 51, 50, 0, 0, 0]],
 		"bpm": 60, "voice": &"bell", "roots": [50, 46, 48, 50],
 		"bass": [0, -1, -1, -1, -1, -1, -1, 7],
 		"bars": [
@@ -194,6 +253,9 @@ const TRACKS := {
 		],
 	},
 	"region_3": {
+		"strings": &"harp", "reply": &"bamboo", "thirds": [3, 4, 4, 3],
+		"arpeggio": [0, -1, 2, 1, -1, 3], "rhythm": "...s..",
+		"answers": [[0, 60, -1, 64, 0, 67], [65, 0, 62, -1, 64, 0]],
 		"bpm": 74, "voice": &"reed", "roots": [57, 55, 53, 57],
 		"bass": [0, -1, -1, 7, -1, -1],
 		"bars": [
@@ -204,6 +266,9 @@ const TRACKS := {
 		],
 	},
 	"region_4": {
+		"strings": &"biwa", "reply": &"bowed", "thirds": [3, 4, 3, 3],
+		"arpeggio": [-1, 0, -1, 1, 2, -1, 1], "rhythm": "w..r..w",
+		"answers": [[0, 54, 0, 59, 60, 0, 62], [61, 0, 58, 0, 54, 59, 0]],
 		"bpm": 70, "voice": &"mallet", "roots": [47, 48, 42, 47],
 		"bass": [0, -1, 7, -1, -1, 12, -1],
 		"bars": [
@@ -214,6 +279,9 @@ const TRACKS := {
 		],
 	},
 	"region_5": {
+		"strings": &"harp", "reply": &"sho", "thirds": [4, 4, 4, 4],
+		"arpeggio": [0, 1, 2, -1, 3, 2], "rhythm": ".s..m.",
+		"answers": [[0, 66, 70, 0, 73, 0], [80, 0, 78, 73, 70, 0]],
 		"bpm": 84, "voice": &"bell", "roots": [54, 59, 49, 54],
 		"bass": [0, -1, 7, 12, -1, 7],
 		"bars": [
@@ -224,6 +292,9 @@ const TRACKS := {
 		],
 	},
 	"region_6": {
+		"strings": &"koto", "reply": &"bowed", "thirds": [3, 4, 4, 3],
+		"arpeggio": [0, -1, -1, -1, 2, 1, -1, -1], "rhythm": "......s.",
+		"answers": [[0, 59, -1, 64, 0, 66, 0, 67], [64, 0, 60, -1, 59, 0, 55, 0]],
 		"bpm": 66, "voice": &"reed", "roots": [52, 50, 48, 52],
 		"bass": [0, -1, -1, -1, 7, -1, -1, -1],
 		"bars": [
@@ -234,6 +305,9 @@ const TRACKS := {
 		],
 	},
 	"region_7": {
+		"strings": &"harp", "reply": &"horn", "thirds": [4, 4, 4, 3],
+		"arpeggio": [0, -1, 1, 2, -1, 3], "rhythm": "D...m.",
+		"answers": [[62, 0, 66, 69, 0, 74], [72, -1, 69, 65, 0, 62]],
 		"bpm": 82, "voice": &"horn", "roots": [50, 55, 53, 50],
 		"bass": [0, -1, -1, 7, -1, 12],
 		"bars": [
@@ -244,6 +318,9 @@ const TRACKS := {
 		],
 	},
 	"region_8": {
+		"strings": &"biwa", "reply": &"bamboo", "thirds": [3, 4, 4, 3],
+		"arpeggio": [0, -1, 0, 1, 2, -1, 1, 2], "rhythm": "D.rt..Rr",
+		"answers": [[55, 58, 0, 60, 63, 0, 65, 0], [67, 0, 65, 63, 60, 0, 58, 0]],
 		"bpm": 108, "voice": &"snap", "roots": [48, 51, 46, 48],
 		"bass": [0, -1, 0, -1, 7, -1, 12, -1],
 		"bars": [
@@ -254,6 +331,9 @@ const TRACKS := {
 		],
 	},
 	"region_9": {
+		"strings": &"biwa", "reply": &"sho", "thirds": [3, 4, 4, 3],
+		"arpeggio": [0, -1, -1, 1, -1, 0, 2, -1], "rhythm": "D...m..r",
+		"answers": [[52, 0, 57, -1, 60, 0, 59, 0], [55, -1, 53, 0, 52, 50, 45, 0]],
 		"bpm": 72, "voice": &"horn", "roots": [45, 41, 43, 45],
 		"bass": [0, -1, -1, 7, -1, -1, 0, -1],
 		"bars": [
