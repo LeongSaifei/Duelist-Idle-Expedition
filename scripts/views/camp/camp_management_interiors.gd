@@ -222,7 +222,7 @@ static func _build_storehouse_interior(host: Control) -> void:
 	host.storehouse_stage.set_anchors_preset(Control.PRESET_FULL_RECT)
 	host.storehouse_stage.shelf_selected.connect(host._on_shelf_selected)
 	host.storehouse_stage.bay_hovered.connect(host._sync_storehouse_bay_hover)
-	host.storehouse_stage.cart_interacted.connect(func(): host.sound_requested.emit("wood"))
+	host.storehouse_stage.cart_interacted.connect(func(): host.sound_requested.emit("cart_roll"))
 	host.storehouse_stage.doorway_exit_requested.connect(func():
 		host.sound_requested.emit("wood")
 		host.open_drawer(""))

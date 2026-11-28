@@ -49,3 +49,55 @@ static func material(kind: String, variant: int) -> AudioStreamWAV:
 				sample = 0.47 * sin(phase * 227) * exp(-69*t) + 0.28 * noise * exp(-155*t) + 0.26 * sin(phase * 593) * exp(-48*t)
 		buf[i] = sample * minf(t * 1700.0, 1.0) * minf((duration - t) * 180.0, 1.0)
 	return make_wav(buf)
+
+## Each contact has two resonances (Hz), a decay rate, a noise mix and a noise filter.
+const SURFACES := {
+	"coin": [1430, 2387, 21, 0.09, 0.72],
+	"iron": [768, 1970, 26, 0.18, 0.55],
+	"stone": [465, 1055, 51, 0.24, 0.36],
+	"ceramic": [967, 2093, 28, 0.08, 0.5],
+	"wheel": [192, 510, 40, 0.36, 0.32],
+	"cloth": [128, 394, 26, 0.96, 0.52],
+	"grain": [550, 1080, 43, 0.87, 0.70],
+	"bell": [990, 2642, 12, 0.05, 0.64],
+	"body": [87, 185, 24, 0.21, 0.22],
+	"ember": [160, 480, 36, 0.90, 0.35],
+}
+## Successive contacts in seconds, with independent strength and tuning.
+const CONTACTS := {
+	"coin_spill": [[0, "coin", 0.43, 1.0], [0.035, "coin", 0.32, 1.26], [0.095, "coin", 0.21, 0.92]],
+	"ingot_clink": [[0, "iron", 0.50, 1.0], [0.022, "wheel", 0.23, 0.76]],
+	"hide_fold": [[0, "cloth", 0.55, 1.0], [0.083, "cloth", 0.36, 0.82]],
+	"powder_shift": [[0, "grain", 0.32, 1.0], [0.028, "grain", 0.40, 1.21], [0.068, "grain", 0.24, 0.9]],
+	"amber_tap": [[0, "stone", 0.41, 1.55], [0.038, "stone", 0.27, 1.32]],
+	"cart_roll": [[0, "wheel", 0.49, 0.9], [0.059, "cloth", 0.36, 1.3], [0.107, "wheel", 0.40, 1.18], [0.164, "wheel", 0.23, 0.81]],
+	"stone_lantern": [[0, "stone", 0.46, 0.87], [0.035, "ember", 0.21, 1.1]],
+	"ritual_bells": [[0, "bell", 0.37, 1.0], [0.061, "bell", 0.24, 1.5], [0.145, "bell", 0.23, 1.25]],
+	"oil_apply": [[0, "ceramic", 0.30, 1.06], [0.051, "cloth", 0.5, 0.83], [0.113, "cloth", 0.40, 1.12]],
+	"piece_set": [[0, "cloth", 0.31, 1.18], [0.047, "wheel", 0.54, 1.65]],
+	"heavy_hit": [[0, "iron", 0.48, 1.37], [0.009, "body", 0.65, 1.09], [0.044, "iron", 0.20, 0.91]],
+	"fireball_boom": [[0, "ember", 0.58, 1.35], [0.023, "body", 0.57, 0.84], [0.055, "ember", 0.51, 0.74], [0.108, "grain", 0.24, 1.4]],
+	"unit_down": [[0, "cloth", 0.53, 0.88], [0.047, "body", 0.55, 1.18], [0.077, "iron", 0.24, 0.76]],
+}
+
+static func contacts(kind: String, variant: int) -> AudioStreamWAV:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = kind.hash() + variant * 719
+	var mix := PackedFloat32Array()
+	for event in CONTACTS[kind]:
+		var surface: Array = SURFACES[event[1]]
+		var onset := roundi(float(event[0]) * RATE * rng.randf_range(0.91, 1.09))
+		var hz := float(event[3]) * rng.randf_range(0.95, 1.05)
+		var decay := float(surface[2]) * rng.randf_range(0.92, 1.08)
+		var count := ceili(6.0 * RATE / decay)
+		mix.resize(maxi(mix.size(), onset + count))
+		var low := 0.0
+		var friction: bool = event[1] in ["cloth", "grain", "ember"]
+		for i in count:
+			var t := float(i) / RATE
+			low = lerpf(low, rng.randf_range(-1.0, 1.0), surface[4])
+			var phase := TAU * t * hz
+			var ring := 0.69 * sin(phase * surface[0]) + 0.31 * sin(phase * surface[1]) * exp(-decay*t)
+			var env := minf(1, t * (65.0 if friction else 1500.0)) * exp(-decay*t)
+			mix[onset+i] += event[2] * env * lerpf(ring, low * 1.65, surface[3]) * minf(1, (count-i-1) / 32.0)
+	return make_wav(mix)

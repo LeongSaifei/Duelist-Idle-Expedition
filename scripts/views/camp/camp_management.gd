@@ -575,7 +575,7 @@ func _on_stage_gui_input(event: InputEvent) -> void:
 				var hub_d: Dictionary = _full_snapshot.get("camp_hub", {})
 				var oc_id := String(hub_d.get("ritual_id", ""))
 				art.trigger_ritual_celebration(oc_id)
-				sound_requested.emit("chime")
+				sound_requested.emit("ritual_bells")
 				if not oc_id.is_empty() and not bool(hub_d.get("ritual_claimed", false)):
 					festival_ritual_requested.emit(oc_id)
 				elif not oc_id.is_empty():
@@ -583,7 +583,7 @@ func _on_stage_gui_input(event: InputEvent) -> void:
 				return
 			if not prop_hit.is_empty():
 				art.trigger_courtyard_prop(prop_hit)
-				sound_requested.emit("water" if prop_hit == "tsukubai" else "paper")
+				sound_requested.emit("water" if prop_hit == "tsukubai" else "stone_lantern")
 		return
 	if active_drawer != "expansion":
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and not active_drawer.is_empty():
@@ -764,7 +764,8 @@ func _on_shelf_selected(res_id: String) -> void:
 		open_drawer("visitors")
 		return
 	_focused_smelt_mat = res_id if res_id in ["wood", "iron", "hide", "dust", "ash", "amber"] else ""
-	sound_requested.emit("chime" if res_id in ["gold", "dust", "metal"] else "wood")
+	var shelf_sounds := {"gold": "coin_spill", "iron": "ingot_clink", "metal": "ingot_clink", "hide": "hide_fold", "ash": "powder_shift", "dust": "powder_shift", "amber": "amber_tap"}
+	sound_requested.emit(shelf_sounds.get(res_id, "wood"))
 	if storehouse_stage != null:
 		storehouse_stage.jostle_bay(res_id)
 	if res_id == "gold" and gold_plaque != null:

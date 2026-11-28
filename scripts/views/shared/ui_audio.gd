@@ -45,6 +45,9 @@ const KIND_COOLDOWN_MS := {
 	"abacus_clack": 36,
 	"lucky_bell": 95,
 	"chest_latch": 70,
+	"ritual_bells": 350,
+	"cart_roll": 155,
+	"stone_lantern": 85,
 }
 const CLAIM_PITCHES := [1.0, 1.06, 1.122, 1.189, 1.26]
 const GROWTH_PITCHES := [1.0, 1.045, 1.095, 1.15, 1.21, 1.275, 1.345]
@@ -95,6 +98,9 @@ const CODEX_VOLUME_DB := {
 	"fireball_boom": -22.5,
 }
 const CAMP_VOLUME_DB := {
+	"coin_spill": -17.5, "ingot_clink": -17.0, "hide_fold": -14.5,
+	"powder_shift": -15.0, "amber_tap": -16.0, "cart_roll": -15.5,
+	"stone_lantern": -17.0, "ritual_bells": -17.5,
 	"ema_hover": -25.0,
 	"hall_hover": -25.5,
 	"focus_tick": -22.0,
@@ -219,9 +225,6 @@ func _ready() -> void:
 	_streams["hearth_crackle"] = _build_hearth_crackle()
 	_streams["blade_ring"] = _build_blade_ring()
 	_streams["incense_chime"] = _build_incense_chime()
-	_streams["heavy_hit"] = _build_heavy_hit()
-	_streams["fireball_boom"] = _build_fireball_boom()
-	_streams["unit_down"] = _build_unit_down()
 	_streams["wave_drum"] = _build_wave_drum()
 	_streams["victory_stamp"] = _build_victory_stamp()
 	_streams["defeat_drum"] = _build_defeat_drum()
@@ -242,6 +245,12 @@ func _ready() -> void:
 		var bank := []
 		for index in 3:
 			bank.append(Foley.material(kind, index))
+		variants[kind] = bank
+		_streams[kind] = bank[0]
+	for kind in Foley.CONTACTS:
+		var bank := []
+		for index in 3:
+			bank.append(Foley.contacts(kind, index))
 		variants[kind] = bank
 		_streams[kind] = bank[0]
 	variants["page_flip"] = variants["paper"]
@@ -367,7 +376,7 @@ func play(kind: String, volume_db := -16.0, bus := AudioService.BUS_UI) -> void:
 	if bus == AudioService.BUS_UI and not enabled:
 		return
 	if _is_headless:
-		if not (kind in KNOWN_KINDS):
+		if not (kind in KNOWN_KINDS or Foley.CONTACTS.has(kind)):
 			return
 	elif _players.is_empty() or not _streams.has(kind):
 		return
@@ -616,54 +625,6 @@ static func _build_milestone_chime() -> AudioStreamWAV:
 		buf[i] = clampf((b1 + b2 + b3) * 0.34, -1.0, 1.0)
 	return _make_wav(buf)
 
-
-
-## Heavy / Boss / Crit impact: deep taiko body + bright katana ring (105ms).
-static func _build_heavy_hit() -> AudioStreamWAV:
-	var count := int(SAMPLE_RATE * 0.105)
-	var buf := PackedFloat32Array()
-	buf.resize(count)
-	var seed_val := 7919
-	for i in count:
-		var t := float(i) / float(SAMPLE_RATE)
-		seed_val = (seed_val * 1103515245 + 12345) & 0x7FFFFFFF
-		var noise := (float(seed_val) / 1073741824.0) - 1.0
-		var drum := sin(TAU * lerpf(165.0, 62.0, minf(1.0, t * 22.0)) * t) * exp(-t * 36.0) * 0.72
-		var clang := (sin(TAU * 1320.0 * t) * 0.42 + sin(TAU * 2180.0 * t) * 0.28 + noise * 0.22) * exp(-t * 58.0) * 0.34
-		buf[i] = clampf((drum + clang) * minf(1.0, t * 1200.0), -1.0, 1.0)
-	return _make_wav(buf)
-
-
-
-## Warm ember fireball detonation: low bass bloom + filtered fire crackle (170ms).
-static func _build_fireball_boom() -> AudioStreamWAV:
-	var count := int(SAMPLE_RATE * 0.170)
-	var buf := PackedFloat32Array()
-	buf.resize(count)
-	var lp := 0.0
-	var seed_val := 9137
-	for i in count:
-		var t := float(i) / float(SAMPLE_RATE)
-		seed_val = (seed_val * 1103515245 + 12345) & 0x7FFFFFFF
-		var white := (float(seed_val) / 1073741824.0) - 1.0
-		lp = lp * 0.86 + white * 0.14
-		var bass := sin(TAU * lerpf(130.0, 48.0, minf(1.0, t * 14.0)) * t) * exp(-t * 22.0) * 0.62
-		var roar := lp * exp(-t * 16.0) * 0.65
-		buf[i] = clampf((bass + roar) * minf(1.0, t * 650.0), -1.0, 1.0)
-	return _make_wav(buf)
-
-
-## Unit defeated: crisp Japanese hyoshigi wooden clapper knock + soft fall thud (115ms).
-static func _build_unit_down() -> AudioStreamWAV:
-	var count := int(SAMPLE_RATE * 0.115)
-	var buf := PackedFloat32Array()
-	buf.resize(count)
-	for i in count:
-		var t := float(i) / float(SAMPLE_RATE)
-		var clack := (sin(TAU * 780.0 * t) * 0.45 + sin(TAU * 1560.0 * t) * 0.25) * exp(-t * 62.0)
-		var thud := sin(TAU * lerpf(175.0, 88.0, minf(1.0, t * 24.0)) * t) * exp(-t * 36.0) * 0.46
-		buf[i] = clampf((clack + thud) * minf(1.0, t * 1100.0) * 0.68, -1.0, 1.0)
-	return _make_wav(buf)
 
 
 ## Campaign taiko drum beat for wave start (220ms).

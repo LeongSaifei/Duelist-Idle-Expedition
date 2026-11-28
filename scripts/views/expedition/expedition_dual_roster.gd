@@ -1050,7 +1050,7 @@ func _emit_assign(hero_id: String, target_team: int, target_slot: int) -> void:
 		show_feedback(String(check.get("reason", "暂不可调整")))
 		sound_requested.emit("paper", -18.0)
 		return
-	sound_requested.emit("wood", -15.0)
+	sound_requested.emit("piece_set", -15.0)
 	assign_requested.emit(hero_id, target_team, target_slot)
 
 
