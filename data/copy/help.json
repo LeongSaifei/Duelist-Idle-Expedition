@@ -1,6 +1,4 @@
 {
-	"guide_title": "[[term:GUILD_NAME]]操作指南",
-	"guide_body": "【[[term:PAGE_FULL/expedition]]】[[term:TEAM_NAMES/0]]与[[term:TEAM_NAMES/1]]可同时[[term:VERBS/deploy]]。选关后布阵，点队伍标签查看战况。开启自动[[term:VERBS/retry]]，结算后等 5 秒继续。首通且下一关已解锁时前往下一关，其余情况再战本关。\n【[[term:PAGE_FULL/roster]]】可[[term:VERBS/train]]、[[term:VERBS/enhance]][[term:PAGE_SHORT/forge]]、[[term:VERBS/breakthrough]]或[[term:VERBS/awaken]]。扩建[[term:CAMPFIRE_NAME]]可提高[[term:VERBS/train]]和[[term:VERBS/recruit]]上限。\n【[[term:PAGE_FULL/camp]]】去[[term:CAMP_HALLS_FULL/expansion]]扩建、[[term:CAMP_HALLS_FULL/store]]查资材、[[term:CAMP_HALLS_FULL/visitors]][[term:VERBS/recruit]]、[[term:CAMP_HALLS_FULL/neighbors]]拜访邻里、[[term:CAMP_HALLS_FULL/shop]]买卖。\n【资材】星台每 %s 凝结 1 枚[[icon:metals]]，最多存 %d 枚。用于[[term:VERBS/breakthrough]]、重选[[term:VERBS/spec]]和[[term:VERBS/awaken]]。赢下区域决斗可提高扩建上限。\n【快捷键】1–9 切页，0 打开[[term:CAMP_HALLS_FULL/shop]]，B 打开[[term:PAGE_FULL/bag]]，Esc 返回。",
 	"settings_hint": "窗口、音效与存档均可在[[term:PAGE_SHORT/settings]]中调整。",
 	"unimplemented_preview": "此角色仅供预览，暂不可培养。",
 	"default_prefs_restored": "已恢复默认显示、帧率和音效。游戏进度保留。",

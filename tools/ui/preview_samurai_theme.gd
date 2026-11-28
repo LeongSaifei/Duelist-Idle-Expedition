@@ -33,7 +33,7 @@ func _render() -> void:
 	ui._navigate("codex")
 	await _settle()
 	entries.append(["图鉴", ImageTexture.create_from_image(ui.management_window.get_texture().get_image())])
-	ui._show_help()
+	ui._confirm_reset()
 	await _settle()
 	entries.append(["确认与说明弹窗", ImageTexture.create_from_image(ui.dialog_window.get_texture().get_image())])
 	ui._close_modal()

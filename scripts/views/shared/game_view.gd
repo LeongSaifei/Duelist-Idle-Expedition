@@ -1701,9 +1701,6 @@ func _accept_modal() -> void:
 func _show_menu() -> void:
 	GameModalController.show_menu(self)
 
-func _show_help() -> void:
-	GameModalController.show_help(self)
-
 func show_offline() -> void:
 	GameModalController.show_offline(self)
 

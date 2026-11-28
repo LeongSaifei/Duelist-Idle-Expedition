@@ -3,8 +3,6 @@ extends RefCounted
 ## Modal dialog presentation, focus trapping/restoration, archive meta summary, and import/export prompts.
 ## Stateless collaborator operating on GameView (zero RefCounted back-references).
 
-const Data = preload("res://scripts/models/game_data.gd")
-const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 
@@ -118,10 +116,6 @@ static func show_menu(view: Control) -> void:
 		view._navigate("settings")
 	show_modal(view, GameText.interface("game_modal_controller.show_menu"), CopyCatalog.HELP["settings_hint"], GameText.interface("game_modal_controller.show_menu_2"), open_settings, true)
 	view.refs.modal_cancel.text = GameText.interface("game_modal_controller.show_menu.view_refs_modal_cancel_text")
-
-
-static func show_help(view: Control) -> void:
-	show_modal(view, CopyCatalog.HELP["guide_title"], CopyCatalog.guide_body() % [CopyFormat.duration_words(Data.METAL_PERIOD), Data.METAL_CAP])
 
 
 static func show_offline(view: Control) -> void:

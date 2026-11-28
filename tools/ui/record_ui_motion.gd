@@ -31,7 +31,7 @@ func _record() -> void:
 			153: ui._navigate("settings")
 			177: ui.refs.reset_windows.grab_focus()
 			198: ui.refs.reset_windows.button_down.emit()
-			225: ui._show_help()
+			225: ui._confirm_reset()
 			282: ui._close_modal()
 			303: ui._navigate("roster")
 			324: ui.refs.roster_browser.next_entry.pressed.emit()

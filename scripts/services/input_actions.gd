@@ -14,7 +14,6 @@ const NAV_BAG := &"nav_bag"
 const NAV_SHOP := &"nav_shop"
 const BATTLE_PAUSE := &"battle_pause"
 const TOGGLE_MUTE := &"toggle_mute"
-const SHOW_HELP := &"show_help"
 
 const NAV_PAGE_ACTIONS: Array[StringName] = [
 	&"nav_page_1",
@@ -49,7 +48,6 @@ const DEFAULT_BINDINGS := {
 	&"nav_page_9": [KEY_9],
 	&"battle_pause": [KEY_SPACE],
 	&"toggle_mute": [KEY_M],
-	&"show_help": [KEY_F1],
 }
 
 static var _custom_overrides: Dictionary = {}

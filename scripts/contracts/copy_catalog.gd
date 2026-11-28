@@ -63,10 +63,6 @@ static func camp_tooltip(key: String) -> String:
 	return Glossary.resolve_copy(String(CAMP_SOURCE.data[key]), true)
 
 
-static func guide_body() -> String:
-	return Glossary.resolve_copy(String(HELP_SOURCE.data["guide_body"]), true)
-
-
 static func help_tooltip(key: String) -> String:
 	return Glossary.resolve_copy(String(HELP_SOURCE.data[key]), true)
 
@@ -124,7 +120,7 @@ static func validate_self() -> Array[String]:
 			var txt := String(tbl[k])
 			if txt.is_empty():
 				errors.append("empty copy entry: " + String(k))
-			if String(k) != "guide_body" and txt.length() > 75:
+			if txt.length() > 75:
 				errors.append("copy entry too verbose (>75 chars): %s (%d)" % [String(k), txt.length()])
 			for bad in Glossary.RETIRED_TERMS:
 				if txt.contains(String(bad)):
