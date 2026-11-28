@@ -1,5 +1,6 @@
 class_name AlmanacForecastView
 extends RefCounted
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Controller for the Almanac 7-Day Weather Forecast spread ("今朝观天" left folio + "未来七日天气" right folio).
 ## Owns forecast widget construction, 24h diurnal scrubbing, row locking/hovering, Teru Teru Bozu prayer UI,
 ## festival countdown, and instant Ukiyo-e Vista time-of-day preview without mutating the live camp clock.
@@ -761,7 +762,7 @@ func refresh_all() -> void:
 			"phenom_tag": ph_tag,
 			"tooltip": GameText.tooltips("almanac_forecast_view.refresh_all.tooltip") % [
 				Calendar.format_date(dn),
-				" · " + String(t_info.name) if bool(t_info.is_first_day) else "",
+				CopyFormat.META_SPACE + String(t_info.name) if bool(t_info.is_first_day) else "",
 				String(m_info.name),
 				String(Calendar.WEATHERS[clampi(wid, 0, Calendar.WEATHERS.size() - 1)].name),
 				bounds.x,

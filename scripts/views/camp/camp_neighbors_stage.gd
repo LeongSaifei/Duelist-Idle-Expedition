@@ -1,5 +1,6 @@
 @tool
 extends "res://scripts/views/shared/interior_stage_base.gd"
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Full-bleed 1120x700 panoramic pixel-art Teahouse Veranda ("町街茶亭暖廊") stage for Camp Neighbors.
 ## - 560x350 pure-code procedural pixel veranda & seasonal garden (2x NEAREST) + real-time daylight shader
 ## - 10 lived-in seats for named townsfolk & village pets (locked Lv.6/Lv.12 show serene empty cushions)
@@ -363,7 +364,7 @@ func play_interaction_vfx(npc_id: String, anim_kind: String, bond_delta: int, is
 	if bond_delta != 0:
 		var pop_txt := GameText.npc_interactions("camp_neighbors_stage.play_interaction_vfx.pop_txt") if is_negative else GameText.npc_interactions("camp_neighbors_stage.play_interaction_vfx.pop_txt_2")
 		if not is_negative and not reward_text.is_empty():
-			pop_txt += " · " + reward_text
+			pop_txt = CopyFormat.meta(pop_txt, reward_text)
 		_popups.append({
 			"pos": origin - Vector2(0.0, 10.0),
 			"text": pop_txt,

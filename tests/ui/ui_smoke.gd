@@ -154,7 +154,7 @@ func _test_recruit_surface() -> void:
 
 	# 3) 结算面板：三个出口，且「下一关」只在胜利时出现。
 	var layer = ui.expedition.battle_layer
-	layer.set_snapshot({"settlement": {"won": true, "stage": "风林 · 第 1 关", "waves": 3,
+	layer.set_snapshot({"settlement": {"won": true, "stage": "风林 第 1 关", "waves": 3,
 		"wave": 3, "seconds": 20, "gold": 8, "wood": 4, "metals": 0, "first_clear": true,
 		"auto": false, "rate": 0.55, "has_next": true, "next_label": "苔径",
 		"cleared_before": false, "delay": 4.0}})
@@ -166,14 +166,14 @@ func _test_recruit_surface() -> void:
 		and not layer.settle_next_button.disabled,
 		"settlement buttons are real buttons, not placeholders")
 	check(layer.settle_retry_button.text == "重玩", "a first clear offers a plain retry")
-	layer.set_snapshot({"settlement": {"won": false, "stage": "风林 · 第 1 关", "waves": 3,
+	layer.set_snapshot({"settlement": {"won": false, "stage": "风林 第 1 关", "waves": 3,
 		"wave": 2, "seconds": 9, "gold": 0, "wood": 0, "metals": 0, "first_clear": false,
 		"auto": false, "rate": 1.0, "has_next": false, "next_label": "",
 		"cleared_before": false, "delay": 4.0}})
 	await frame()
 	check(not layer.settle_next_button.visible and layer.settle_map_button.visible,
 		"a loss hides the next-stage button and keeps the way back")
-	layer.set_snapshot({"settlement": {"won": true, "stage": "风林 · 第 2 关", "waves": 3,
+	layer.set_snapshot({"settlement": {"won": true, "stage": "风林 第 2 关", "waves": 3,
 		"wave": 3, "seconds": 18, "gold": 5, "wood": 2, "metals": 0, "first_clear": false,
 		"auto": false, "rate": 0.55, "has_next": false, "next_label": "",
 		"cleared_before": true, "delay": 4.0}})
@@ -823,7 +823,7 @@ func _test_floating() -> void:
 	var moved_floating := window.position
 	ui.window_mode.tick(0.6)
 	check(window.position == moved_floating, "floating window does not snap back during polling")
-	ui.floating_status.set_activity("正在作战 · 测试状态", "第 2 波 / 共 5 波 · 由远征模块提供", 0.4)
+	ui.floating_status.set_activity("正在作战 测试状态", "第 2 波 / 共 5 波 由远征模块提供", 0.4)
 	check(ui.floating_status.heading.text.begins_with("正在作战") and ui.floating_status.progress.value == 40.0, "provider supplies battle text and measured progress")
 	var gold_before: int = app.controller.model.state.gold
 	app.controller.model.camp_clock = 0.0

@@ -4345,7 +4345,7 @@
   "charm_profiles": {
     "匠师": {
       "title": "锋刃御守",
-      "summary": "远征攻势 +8% · 强化省金 +8%",
+      "summary": "远征攻势 +8% 强化省金 +8%",
       "palette_main": "b53e2e",
       "palette_trim": "f4d47c",
       "combat_atk_bonus": 0.08,
@@ -4359,7 +4359,7 @@
     },
     "町民": {
       "title": "安行御守",
-      "summary": "远征金币 +12% · 营产 +8%",
+      "summary": "远征金币 +12% 营产 +8%",
       "palette_main": "4e857a",
       "palette_trim": "f7dc8e",
       "combat_atk_bonus": 0.0,
@@ -4373,7 +4373,7 @@
     },
     "长者": {
       "title": "清心御守",
-      "summary": "星台秘银 +15% · 远征木材 +15%",
+      "summary": "星台秘银 +15% 远征木材 +15%",
       "palette_main": "3d5478",
       "palette_trim": "f4d47c",
       "combat_atk_bonus": 0.0,
@@ -4387,7 +4387,7 @@
     },
     "灵伴": {
       "title": "招福猫犬守",
-      "summary": "远征金币 +10% · 胜场拾遗 +1料",
+      "summary": "远征金币 +10% 胜场拾遗 +1料",
       "palette_main": "cf7d36",
       "palette_trim": "fff2d6",
       "combat_atk_bonus": 0.0,
@@ -4447,13 +4447,13 @@
     "shrine_kaede": {
       "label": "摇御神签",
       "kind": "omikuji",
-      "great_tag": "御神·大吉",
+      "great_tag": "御神 大吉",
       "great_line": "大吉！清风送瑞，万事顺遂无虞。",
       "great_reward": {
         "dust": 1,
         "gold": 12
       },
-      "good_tag": "御神·中吉",
+      "good_tag": "御神 中吉",
       "good_line": "中吉之签，平顺安宁即是福缘。",
       "good_reward": {
         "gold": 12
@@ -4533,13 +4533,13 @@
     "monk_genkai": {
       "label": "抽禅语签",
       "kind": "zen_lot",
-      "great_tag": "禅签·明心",
+      "great_tag": "禅签 明心",
       "great_line": "心若止水，处处皆见明月。",
       "great_reward": {
         "ash": 1,
         "gold": 12
       },
-      "good_tag": "禅签·安然",
+      "good_tag": "禅签 安然",
       "good_line": "行住坐卧皆修行，平安即福。",
       "good_reward": {
         "wood": 14

@@ -1,5 +1,6 @@
 @tool
 extends Control
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Living high-craft Courtyard Neighbors layer ("本阵庭院漫步邻里") for the 1120x700 本阵 main screen.
 ## - Displays 3-4 unlocked named townsfolk & village pets using the 28x36 2x-NEAREST CampNpcPortrait engine
 ## - Automatically curates cast by time-of-day (day/evening/night), weather (oil-paper umbrella in rain/snow), & camp level
@@ -180,7 +181,7 @@ func apply_venue_feedback(result: Dictionary) -> void:
 			show_bubble(wid, wline, true)
 			var wpop := GameText.npc_interactions("camp_courtyard_neighbors.apply_venue_feedback.wpop")
 			if not rew.is_empty():
-				wpop += " · " + rew
+				wpop = CopyFormat.meta(wpop, rew)
 			_popups.append({"npc_id": wid, "text": wpop, "negative": false, "life": 0.0, "max_life": 2.0})
 		if has_npc(lid):
 			show_bubble(lid, lline, false)
@@ -200,7 +201,7 @@ func apply_venue_feedback(result: Dictionary) -> void:
 		var rew := String(result.get("reward_text", ""))
 		var pop := GameText.npc_interactions("camp_neighbors_stage.play_interaction_vfx.pop_txt") if is_wake else GameText.npc_interactions("camp_courtyard_neighbors.apply_venue_feedback.pop")
 		if not is_wake and not rew.is_empty():
-			pop += " · " + rew
+			pop = CopyFormat.meta(pop, rew)
 		_popups.append({
 			"npc_id": nid,
 			"text": pop,

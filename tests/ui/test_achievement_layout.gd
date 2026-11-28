@@ -197,7 +197,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	book.select_stage(4)
 	await tree.process_frame
 	await tree.process_frame
-	check.call(book.stage_label.text == "秘闻 · 已识 2 桩" and not book.stage_label.text.contains("/"), "achievements: secret stage caption displays discovered count without leaking total")
+	check.call(book.stage_label.text == "秘闻 已识 2 桩" and not book.stage_label.text.contains("/"), "achievements: secret stage caption displays discovered count without leaking total")
 	check.call(book.cards.even_keel.panel.secret_state and book.cards.even_keel.description.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART and book.cards.even_keel.description.max_lines_visible == 2 and book.cards.even_keel.description.get_line_count() <= 2, "achievements: unlocked secret plaque enables secret styling and wraps long descriptions cleanly within two lines")
 	check.call(not book.cards.camp_5.badge.is_processing(), "achievements: resting unlocked badges stay calm without continuous idle processing")
 	var ev_mouse := InputEventMouseButton.new()

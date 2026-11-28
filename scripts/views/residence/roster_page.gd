@@ -1452,7 +1452,7 @@ func _present_growth_feedback(before: Dictionary, after: Dictionary) -> void:
 		if is_zero_approx(delta):continue
 		parts.append(GameText.residence_ui("roster_page.present_growth_feedback_3")%[stat[1],delta] if stat[0]=="interval" else "%s %+d"%[stat[1],int(delta)])
 	feedback_label.text = parts[0]
-	feedback_label.tooltip_text=" · ".join(parts)
+	feedback_label.tooltip_text=CopyFormat.join_meta(parts)
 	# Never display redundant text in ActionLedge; let calligraphy VFX + bamboo highlight tell the story cleanly.
 	feedback_label.hide()
 	feedback_timer.stop()

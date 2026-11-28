@@ -1,5 +1,6 @@
 @tool
 extends "res://scripts/views/shared/interior_stage_base.gd"
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Immersive full-canvas Japanese Residence Interior Stage ("居所室内大厅"):
 ## - Pure-code 560x350 procedural 3-floor Machiya inn interior (2x integer pixel scale on 1120x700)
 ##   with shader-driven daylight/dusk/night beams, radial lantern pools & climate harmony
@@ -1714,7 +1715,7 @@ func _draw_empty_floor_whisper(room_r: Rect2) -> void:
 		return
 	var hfont: Font = font_title if font_title != null else font_caption
 	var raw_title := String(info.get("title", _floor_title_for(current_floor)))
-	var room_name := raw_title.get_slice("·", 1) if raw_title.contains("·") else raw_title
+	var room_name := CopyFormat.split_meta(raw_title, true, 1)[-1]
 	if room_name.is_empty():
 		room_name = GameText.residence_ui("residence_hall_stage.draw_empty_floor_whisper.room_name")
 	var headline := GameText.residence_ui("residence_hall_stage.draw_empty_floor_whisper.headline") % room_name

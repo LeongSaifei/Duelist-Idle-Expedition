@@ -1,4 +1,5 @@
 extends Control
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## 万屋商铺主页面（1120 × 700 和风万屋室内实景舞台 + 悬檐木额 + 三大差异化拟物工位）。
 ## - 日替特惠摊：绀青暖帘檐 + 绯红毛毡长案 + 四品漆座并列 + 红绳折价木札 + 手摇招财福铃
 ## - 常备百货架：双层厚杉木实木多宝格（行军补给六品 / 邻里风物四品）+ 层板前缘钉挂和纸价牌 + 竹筹案台
@@ -439,9 +440,9 @@ func apply_npc_feedback(result: Dictionary) -> void:
 		pop = GameText.shop_bag_ui("shop_page.apply_npc_feedback.pop") if delta > 0 else GameText.shop_bag_ui("shop_page.apply_npc_feedback.pop_2")
 		if delta > 0:
 			if not rew.is_empty():
-				pop += " · " + rew
+				pop = CopyFormat.meta(pop, rew)
 			elif not tag.is_empty():
-				pop = tag + " · " + pop
+				pop = CopyFormat.meta(tag, pop)
 	if stage != null:
 		stage.show_proprietor_bubble(line, delta > 0, pop, delta < 0)
 	if quick_menu != null and quick_menu.is_open:
@@ -575,7 +576,7 @@ func _configure_seal(label: String, enabled: bool, cost_text: String, reason: St
 	var blocked := not enabled and not reason.is_empty()
 	var details := cost_text
 	if blocked:
-		details = reason if details.is_empty() else "%s · %s" % [details, reason]
+		details = reason if details.is_empty() else CopyFormat.meta(details, reason)
 	details = ResourceTooltip.mark_amounts(details)
 	ledge_cost.add_theme_color_override("default_color", Color("f2cb8c") if blocked else Color("e8d6b7"))
 	ledge_cost.set_description(details)
@@ -939,7 +940,7 @@ func _fill_sell_counter() -> void:
 		var cell := ShopCraftChrome.PaulowniaCubbyCell.new()
 		cell.custom_minimum_size = Vector2(114, 92)
 		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		cell.item_name = String(r.name).get_slice(" ·", 0)
+		cell.item_name = CopyFormat.split_meta(String(r.name), true, 1)[0]
 		cell.price_badge = "+%d" % int(r.unit_price)
 		cell.icon_tex = UI.Icons.item(String(r.icon_id))
 		cell.qty = int(r.qty)
@@ -1144,7 +1145,7 @@ func _fill_caravan_stall() -> void:
 	sv.add_theme_constant_override("separation", 3)
 	strip.add_child(sv)
 	var reward_copy := ResourceTooltip.mark_amounts(String(cur.get("reward_text", "")))
-	var heading := ResourceText.description_label("%s · +%s" % [String(cur.get("title", "")), reward_copy], UI.INK, 13)
+	var heading := ResourceText.description_label(CopyFormat.meta(String(cur.get("title", "")), "+%s" % reward_copy), UI.INK, 13)
 	heading.role = &"heading"
 	sv.add_child(heading)
 	var sd := Label.new()
@@ -1160,7 +1161,7 @@ func _fill_caravan_stall() -> void:
 	var cost_line := GameText.shop_bag_ui("shop_page.fill_caravan_stall.cost_line") % [bought_n, offers.size()]
 	var payment := ResourceTooltip.mark_amounts(String(cur.get("cost_text", "")))
 	if not cur_bought and not payment.is_empty():
-		cost_line = "%s · %s" % [payment, cost_line]
+		cost_line = CopyFormat.meta(payment, cost_line)
 	_configure_seal(btn_txt, can_buy, cost_line, String(act.get("reason", "")), func():
 		sound_requested.emit("seal")
 		stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_daily_stall_2"))

@@ -1,4 +1,5 @@
 extends VBoxContainer
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 ## 案头演武对阵沙盘：与远征兵法沙盘一脉相承的实木对阵棋盘。
@@ -294,7 +295,7 @@ class WarriorPlinth extends Control:
 		draw_rect(Rect2(cx - 2.0, base_y + 4.0, 4.0, 2.0), Color("d14e3a") if hovered else Color("b84836"))
 		# 极简「壹 · Lv.X」铜字（绝不重复名字）
 		var num: String = preload("res://scripts/views/expedition/expedition_page_specs.gd").SLOT_NUMERALS[slot_index] if slot_index < preload("res://scripts/views/expedition/expedition_page_specs.gd").SLOT_NUMERALS.size() else str(slot_index + 1)
-		var tag := "%s · Lv.%d" % [num, level]
+		var tag := CopyFormat.meta(num, "Lv.%d" % level)
 		var font := UI.Typography.CAPTION
 		var tw := font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
 		var pill_w := roundf(tw + 12.0)
@@ -511,7 +512,7 @@ func present(projection: Dictionary) -> void:
 		if not party.is_empty() and total_hp > 0:
 			parts.append(GameText.battle_ui("pvp_page.present") % total_hp)
 			parts.append(GameText.battle_ui("pvp_page.present_2") % total_atk)
-		_stats_label.text = " · ".join(parts)
+		_stats_label.text = CopyFormat.join_meta(parts)
 		_stats_label.visible = not parts.is_empty()
 
 	for child in _deck_row.get_children():

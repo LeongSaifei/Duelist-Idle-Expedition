@@ -166,7 +166,7 @@ func _test_glossary_and_copy() -> void:
 	var safe_dog := ResourceText.format_resources("柴犬琥珀与琥珀根付")
 	check(safe_dog.count("[img ") == 0,
 		"glossary: ResourceText never turns 柴犬琥珀 or 琥珀根付 into material icons")
-	var mat_line := ResourceText.format_resources("星尘 2 · 灵灰 1 · 琥珀 3")
+	var mat_line := ResourceText.format_resources("星尘 2 灵灰 1 琥珀 3")
 	check(mat_line.count("[img ") == 3,
 		"glossary: ResourceText renders icons for 星尘, 灵灰 and 琥珀")
 	# Ensure all 6 playable jobs in Data.HEROES & Names match Glossary.JOBS.
@@ -181,12 +181,18 @@ func _test_glossary_and_copy() -> void:
 		"copy_format: negative values use Unicode minus −")
 	check(CopyFormat.amount_exact(123456) == "123,456" and CopyFormat.amount_compact(12500) == "12.5K",
 		"copy_format: exact and compact number formatting")
-	check(CopyFormat.resource_bundle({"amber": 2, "gold": 100, "dust": 3}) == "金币 100 · 星尘 3 · 琥珀 2",
+	check(CopyFormat.resource_bundle({"amber": 2, "gold": 100, "dust": 3}) == "金币 100 星尘 3 琥珀 2",
 		"copy_format: resource_bundle sorts strictly by Glossary.RESOURCE_ORDER")
-	check(CopyFormat.member_status(8, 0) == "Lv.8 · 甲队" and CopyFormat.member_status(8, -1) == "Lv.8",
+	check(CopyFormat.member_status(8, 0) == "Lv.8 甲队" and CopyFormat.member_status(8, -1) == "Lv.8",
 		"copy_format: member_status formats team suffix cleanly")
-	check(CopyFormat.join_meta(["", "兵装锻坊", "", "熔炉"]) == "兵装锻坊 · 熔炉",
+	check(CopyFormat.join_meta(["", "兵装锻坊", "", "熔炉"]) == "兵装锻坊 熔炉",
 		"copy_format: join_meta skips empty items cleanly")
+	check(CopyFormat.meta("  甲队\t", "   布阵  ") == "甲队\u2009布阵"
+		and CopyFormat.meta("", "  待命 ") == "待命",
+		"copy_format: pair spacing trims both fields and omits a gap for an empty field")
+	check(CopyFormat.split_meta("甲队    \u00b7\t  布阵") == PackedStringArray(["甲队", "布阵"])
+		and Glossary.resolve_copy("甲队    \u00b7  布阵") == "甲队\u2009布阵",
+		"copy_format: legacy middle dots with uneven spaces normalize without changing the fields")
 	# Ensure GameData.MATERIALS matches Glossary.RESOURCES without retired terms.
 	for mat in Data.MATERIALS:
 		var mname := String(mat.get("name", ""))
@@ -224,7 +230,7 @@ func _test_glossary_and_copy() -> void:
 	for npc in CampNpcs.NPCS:
 		var nid := String(npc.id)
 		check(String(npc.name) == Glossary.npc_name(nid) and String(npc.title) == Glossary.npc_title(nid),
-			"glossary: NPC %s name/title match Glossary (%s · %s)" % [nid, Glossary.npc_name(nid), Glossary.npc_title(nid)])
+			"glossary: NPC %s name/title match Glossary (%s %s)" % [nid, Glossary.npc_name(nid), Glossary.npc_title(nid)])
 	check(Glossary.npc_name("pet_kohaku") == "小珀" and Glossary.npc_title("innkeeper_osuzu") == "万屋女将" and Glossary.keepsake_name("ks_innkeeper_osuzu") == "黄杨算盘",
 		"glossary: disambiguated NPC/title/keepsake canonical terms active")
 	const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")

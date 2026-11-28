@@ -1,4 +1,5 @@
 extends RefCounted
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Presents the battle report, actions and settlement animation.
 
 
@@ -584,7 +585,7 @@ static func _show_settlement(host: Control, data: Dictionary) -> void:
 	if host.settle_scroll_paper != null:
 		host.settle_scroll_paper.queue_redraw()
 
-	host.settle_stage.text = ("%s · %s" % [team, host.stage_label.text]) if show_team else host.stage_label.text
+	host.settle_stage.text = (CopyFormat.meta(team, host.stage_label.text)) if show_team else host.stage_label.text
 	# 胜利已通关不啰嗦重复显示 3/3；仅失利未打满波次时提示进度
 	host.settle_wave.visible = (not won) and int(data.get("waves", 0)) > 1
 	host.settle_wave.text = GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_wave_text") % [int(data.get("wave", 0)), int(data.get("waves", 0))]
@@ -594,7 +595,7 @@ static func _show_settlement(host: Control, data: Dictionary) -> void:
 	if host.settle_loot_tray != null:
 		host.settle_loot_tray.visible = won
 	var notice  := str(data.get("unlock_notice", ""))
-	host.settle_unlock.text = ("· " + notice) if not notice.is_empty() else ""
+	host.settle_unlock.text = notice
 	host.settle_unlock.visible = won and not notice.is_empty()
 	var ustats: Array = data.get("unit_stats", [])
 	if won:
@@ -614,7 +615,7 @@ static func _show_settlement(host: Control, data: Dictionary) -> void:
 			b_tags.append(GameText.battle_ui("expedition_report_presenter.show_settlement_4"))
 		if host.settle_bonus_lbl != null:
 			host.settle_bonus_lbl.visible = not b_tags.is_empty()
-			host.settle_bonus_lbl.text = " · ".join(b_tags)
+			host.settle_bonus_lbl.text = CopyFormat.join_meta(b_tags)
 		var cid  := String(data.get("curio_id", ""))
 		var cname  := String(data.get("curio_name", ""))
 		var cnew  := bool(data.get("curio_is_new", false))
@@ -693,7 +694,7 @@ static func _show_settlement(host: Control, data: Dictionary) -> void:
 				names.append(label)
 		var shown  := names[0] if names.size() == 1 else (GameText.battle_ui("expedition_report_presenter.show_settlement_5") % [names[0], names.size()]) if not names.is_empty() else ""
 		host.settle_codex_button.text = ""
-		host.settle_codex_button.accessibility_name = "新图鉴 · " + shown
+		host.settle_codex_button.accessibility_name = CopyFormat.meta("新图鉴", shown)
 		host.settle_codex_button.visible = not host._settle_codex_id.is_empty()
 	else:
 		host.settle_codex_button.hide()

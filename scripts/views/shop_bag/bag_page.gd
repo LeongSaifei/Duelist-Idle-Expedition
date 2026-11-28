@@ -1,4 +1,5 @@
 extends Control
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## 随身行囊（和风桐木榫卯百宝匣 · 1120 × 700 无顶栏固定画布）。
 ## 左侧为 6 列凹刻桐木多宝格（内凹木榫阴影 + 品级锦缎袱纱座垫 + 2× 近邻像素器物 + 木刻计数角牌）；
 ## 右侧为黑漆绒垫器物展台（竖排品级印 + 暖光束）+ 手抄物性/来源/估价和纸折笺 + 沉稳木案朱砂主印，彻底消灭大面积留白。
@@ -677,7 +678,7 @@ func _refresh_header() -> void:
 		c_parts.append(GameText.shop_bag_ui("bag_page.refresh_header_4") % t_r)
 	if charm_lbl != null:
 		charm_lbl.visible = not c_parts.is_empty()
-		charm_lbl.text = " · ".join(c_parts.slice(0, 3)) + (" …" if c_parts.size() > 3 else "")
+		charm_lbl.text = CopyFormat.join_meta(c_parts.slice(0, 3)) + (" …" if c_parts.size() > 3 else "")
 		charm_lbl.tooltip_text = GameText.tooltips("bag_page.refresh_header.charm_lbl") % "\n".join(c_parts)
 
 	var counts: Dictionary = _bag.get("counts", {})
@@ -732,7 +733,7 @@ func _rebuild_grid() -> void:
 		var skey := String(s.key)
 		var cell := ShopCraftChrome.PaulowniaCubbyCell.new()
 		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		cell.item_name = String(s.name).get_slice(" ·", 0)
+		cell.item_name = CopyFormat.split_meta(String(s.name), true, 1)[0]
 		cell.icon_tex = UI.Icons.item(String(s.get("icon_id", "coin")))
 		cell.qty = int(s.get("qty", 0))
 		cell.rarity = String(s.get("rarity", "common"))
@@ -801,15 +802,11 @@ func _rebuild_detail() -> void:
 	var cat_label := String(BagShop.CATEGORY_LABELS.get(String(slot.get("category", "")), GameText.shop_bag_ui("bag_page.rebuild_detail.cat_label")))
 	var s_tag := String(slot.get("season_tag", ""))
 	detail_title.text = String(slot.name)
-	detail_meta.text = "%s · %s%s" % [
-		ItemIcons.rarity_label(rar),
-		cat_label,
-		(" · " + s_tag) if not s_tag.is_empty() else "",
-	]
+	detail_meta.text = CopyFormat.join_meta([ItemIcons.rarity_label(rar), cat_label, s_tag])
 
 	# Populate Top Lacquer Showcase Stage
 	var stage_badge := (GameText.shop_bag_ui("bag_page.rebuild_detail.stage_badge") if bool(slot.get("equipped", false)) else GameText.shop_bag_ui("bag_page.rebuild_detail.stage_badge_2")) if kind == "keepsake" else (GameText.shop_bag_ui("bag_page.rebuild_detail_4") % ResourceText.compact_amount(qty))
-	var stage_sub := ("%s · %s" % [String(slot.get("npc_name", "")), String(slot.get("npc_title", ""))]) if kind == "keepsake" else String(slot.get("short", ""))
+	var stage_sub := (CopyFormat.meta(String(slot.get("npc_name", "")), String(slot.get("npc_title", "")))) if kind == "keepsake" else String(slot.get("short", ""))
 	showcase_stage.set_artifact(
 		UI.Icons.item(String(slot.get("icon_id", "coin"))),
 		rar,
@@ -1009,7 +1006,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 				batch_row.add_child(nb)
 			washi_body.add_child(batch_row)
 		var eff_b := clampi(_use_batch, 1, qty)
-		_set_seal("%s · ×%d" % [String(slot.use_label), eff_b], true, GameText.shop_bag_ui("bag_page.build_item_controls"), func():
+		_set_seal(CopyFormat.meta(String(slot.use_label), "×%d" % eff_b), true, GameText.shop_bag_ui("bag_page.build_item_controls"), func():
 			sound_requested.emit("chest_latch")
 			stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_2"))
 			bag_action_requested.emit("bag_use", "%s@%d" % [iid, eff_b]))
@@ -1272,7 +1269,7 @@ func _curio_set_hints_for(curio_id: String) -> String:
 		var req := int(sdef.min_count)
 		var state_s := GameText.shop_bag_ui("bag_page.curio_set_hints_for.state_s") if matched >= req else ("%d/%d" % [matched, req])
 		parts.append("【%s】%s（%s）" % [String(sdef.name), String(sdef.text), state_s])
-	return " · ".join(parts)
+	return CopyFormat.join_meta(parts)
 
 
 func _refresh_curio_display_bar() -> void:
@@ -1302,7 +1299,7 @@ func _refresh_curio_display_bar() -> void:
 			curio_bonus_lbl.add_theme_color_override("font_color", Color("bda98b"))
 			curio_bonus_lbl.tooltip_text = ""
 		else:
-			curio_bonus_lbl.text = GameText.shop_bag_ui("bag_page.refresh_curio_display_bar.curio_bonus_lbl_text_2") + " · ".join(line_parts)
+			curio_bonus_lbl.text = GameText.shop_bag_ui("bag_page.refresh_curio_display_bar.curio_bonus_lbl_text_2") + CopyFormat.join_meta(line_parts)
 			curio_bonus_lbl.add_theme_color_override("font_color", Color("e6ca86"))
 			curio_bonus_lbl.tooltip_text = GameText.tooltips("bag_page.refresh_curio_display_bar.curio_bonus_lbl") % "\n• ".join(line_parts)
 	for child in curio_slots_row.get_children():
@@ -1391,7 +1388,7 @@ func _refresh_keepsake_equip_bar() -> void:
 			for idx in range(mini(4, bonus_tags.size())):
 				preview_tags.append(String(bonus_tags[idx]))
 			var suffix := (GameText.shop_bag_ui("bag_page.refresh_keepsake_equip_bar.suffix") % bonus_tags.size()) if bonus_tags.size() > 4 else ""
-			keepsake_bonus_lbl.text = GameText.shop_bag_ui("bag_page.refresh_keepsake_equip_bar.keepsake_bonus_lbl_text") % [" · ".join(preview_tags), suffix]
+			keepsake_bonus_lbl.text = GameText.shop_bag_ui("bag_page.refresh_keepsake_equip_bar.keepsake_bonus_lbl_text") % [CopyFormat.join_meta(preview_tags), suffix]
 			var all_lines: Array[String] = []
 			for t in bonus_tags:
 				all_lines.append("• %s" % String(t))

@@ -1,4 +1,5 @@
 extends Control
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Skeuomorphic 「町街茶亭暖廊」 (Camp Neighbors) room mounted as the 4th full-bleed interior inside 本阵.
 ## Composes the 1120x700 panoramic pixel veranda stage (CampNeighborsStage) with the restrained
 ## slide-out dark-walnut 茶札 dossier (CampNeighborDossier). Zero CRM lists, zero walls of text.
@@ -259,7 +260,7 @@ func apply_interaction_feedback(result: Dictionary) -> void:
 	var play_tag := String(result.get("play_tag", ""))
 	var reward_text := String(result.get("reward_text", ""))
 	if not play_tag.is_empty():
-		reward_text = play_tag if reward_text.is_empty() else ("%s · %s" % [play_tag, reward_text])
+		reward_text = play_tag if reward_text.is_empty() else (CopyFormat.meta(play_tag, reward_text))
 	var npc := CampNpcs.npc_of(npc_id)
 	var anim_kind := "wake" if verb == "wake" else String(npc.get("anim_kind", "tea_pour"))
 	var line := CampNpcs.feedback_line(result, env_context)

@@ -1,5 +1,6 @@
 @tool
 extends "res://scripts/views/shared/interior_stage_base.gd"
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Full-bleed 1120x700 Japanese Tea House ("招贤茶寮") Candidate Stage:
 ## - 560x350 pure-code procedural pixel Tea House interior (2x nearest-neighbor) + real-time daylight shader
 ## - Standing animated PixelActors in 1-2 tidy rows on tatami mats (keep_idle_scale = true, zero click shrink)
@@ -570,7 +571,7 @@ func _candidate_tooltip(cid: String) -> String:
 		parts.append(h_job)
 	if not mat_name.is_empty():
 		parts.append(GameText.camp_ui("recruit_teahouse_stage.candidate_tooltip") % mat_name)
-	return " · ".join(parts)
+	return CopyFormat.join_meta(parts)
 
 
 func _get_tooltip(at_position: Vector2) -> String:

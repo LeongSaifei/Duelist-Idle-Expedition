@@ -242,7 +242,7 @@
   "doctrines": [
     {
       "id": "tempering",
-      "subtitle": "[[term:VERBS/enhance]]增幅 · 省金",
+      "subtitle": "[[term:VERBS/enhance]]增幅 省金",
       "mats": [
         "iron",
         "wood"
@@ -250,7 +250,7 @@
     },
     {
       "id": "smelting",
-      "subtitle": "优化汇率 · 产料提速",
+      "subtitle": "优化汇率 产料提速",
       "mats": [
         "iron",
         "dust"
@@ -258,7 +258,7 @@
     },
     {
       "id": "engraving",
-      "subtitle": "[[term:FORGE_STATIONS/inscriptions]]增幅 · [[term:VERBS/salvage]]返料",
+      "subtitle": "[[term:FORGE_STATIONS/inscriptions]]增幅 [[term:VERBS/salvage]]返料",
       "mats": [
         "hide",
         "ash"
@@ -266,7 +266,7 @@
     },
     {
       "id": "provisions",
-      "subtitle": "[[term:FORGE_STATIONS/oils]]增效 · 延长场次",
+      "subtitle": "[[term:FORGE_STATIONS/oils]]增效 延长场次",
       "mats": [
         "amber",
         "wood"

@@ -3,7 +3,7 @@
   "heroes": [
     {
       "id": "knight",
-      "role": "前排 · 坚守",
+      "role": "前排 坚守",
       "visual_id": "Humans/Knight/Bulwark",
       "hp": 210,
       "atk": 15,
@@ -20,7 +20,7 @@
     },
     {
       "id": "ranger",
-      "role": "后排 · 速射",
+      "role": "后排 速射",
       "visual_id": "Humans/Ranger/Marksman",
       "hp": 122,
       "atk": 22,
@@ -37,7 +37,7 @@
     },
     {
       "id": "cleric",
-      "role": "后排 · 圣光",
+      "role": "后排 圣光",
       "visual_id": "Humans/Knight/Paladin",
       "hp": 140,
       "atk": 12,
@@ -54,7 +54,7 @@
     },
     {
       "id": "mage",
-      "role": "后排 · 群攻",
+      "role": "后排 群攻",
       "visual_id": "Humans/Warlock/Sorcerer",
       "hp": 105,
       "atk": 30,
@@ -71,7 +71,7 @@
     },
     {
       "id": "rogue",
-      "role": "前排 · 爆发",
+      "role": "前排 爆发",
       "visual_id": "Humans/Assassin/Assassin",
       "hp": 135,
       "atk": 25,
@@ -88,7 +88,7 @@
     },
     {
       "id": "warden",
-      "role": "前排 · 厚甲",
+      "role": "前排 厚甲",
       "visual_id": "Humans/Knight/Commander",
       "hp": 280,
       "atk": 12,
@@ -959,27 +959,27 @@
   "achievement_stages": [
     {
       "id": 1,
-      "name": "一 · 扎下营盘",
+      "name": "一 扎下营盘",
       "note": "先有地方住、有人可用。"
     },
     {
       "id": 2,
-      "name": "二 · 磨砺自身",
+      "name": "二 磨砺自身",
       "note": "把一个人的上限推到[[term:VERBS/breakthrough]]与[[term:VERBS/spec]]。"
     },
     {
       "id": 3,
-      "name": "三 · 远行千里",
+      "name": "三 远行千里",
       "note": "把整支[[term:GUILD_NAME]]推到上限。"
     },
     {
       "id": 5,
-      "name": "四 · 岁时风物",
+      "name": "四 岁时风物",
       "note": "观云识天、历节气与四时庆典，记录[[term:SETTLEMENT_NAME]]岁月流光。"
     },
     {
       "id": 4,
-      "name": "五 · 秘闻",
+      "name": "五 秘闻",
       "note": "不属于养成主线的事。没做到之前，册子上只留一个问号。"
     }
   ],

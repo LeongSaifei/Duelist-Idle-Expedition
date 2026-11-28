@@ -1,4 +1,5 @@
 extends RefCounted
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Pure Camp Hub rules & snapshot projector (zero scripts/views/ dependencies):
 ## 1. Almanac Caravan Market ("行商集市"): 3 deterministic limited-edition offers per market day
 ##    (discounted scarce material, favorable barter, ready-made oil or rare mithril curio).
@@ -187,7 +188,7 @@ static func _format_bundle(bundle: Dictionary) -> String:
 	if not item_id.is_empty() and int(bundle.get("item_qty", 0)) > 0:
 		var idef := BagShop.item_def(item_id)
 		parts.append("%s ×%d" % [String(idef.get("name", item_id)), int(bundle.item_qty)])
-	return " · ".join(parts)
+	return CopyFormat.join_meta(parts)
 
 
 static func caravan_offers(state: Dictionary, day_num: int, active: bool) -> Array[Dictionary]:

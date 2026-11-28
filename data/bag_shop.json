@@ -12,7 +12,7 @@
       "use_kind": "open_wood",
       "use_label": "拆封入库",
       "short": "拆开得[[term:RESOURCES/wood]]",
-      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 · [[term:CAMPFIRE_NAME]] Lv.1",
+      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 [[term:CAMPFIRE_NAME]] Lv.1",
       "codex_short": "打开立即获得[[term:RESOURCES/wood]]（随[[term:CAMPFIRE_NAME]]成长）",
       "codex_jump": "shop",
       "codex_order": 0
@@ -28,7 +28,7 @@
       "use_kind": "camp_harvest",
       "use_label": "领取产出",
       "short": "领取 30 分钟[[term:SETTLEMENT_NAME]]产出",
-      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 · [[term:CAMPFIRE_NAME]] Lv.1",
+      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 [[term:CAMPFIRE_NAME]] Lv.1",
       "codex_short": "领取 30 分钟[[term:SETTLEMENT_NAME]]产出",
       "codex_jump": "shop",
       "codex_order": 1
@@ -44,7 +44,7 @@
       "use_kind": "charm_fortune",
       "use_label": "佩带祈福",
       "short": "3 场胜利，[[term:RESOURCES/gold]]与[[term:RESOURCES/wood]]奖励 +35%",
-      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 · [[term:CAMPFIRE_NAME]] Lv.1",
+      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 [[term:CAMPFIRE_NAME]] Lv.1",
       "codex_short": "接下来 3 场[[term:PAGE_FULL/expedition]]胜利[[term:RESOURCES/gold]]与[[term:RESOURCES/wood]] +35%",
       "codex_jump": "shop",
       "codex_order": 2
@@ -60,7 +60,7 @@
       "use_kind": "open_mats",
       "use_label": "开箱收料",
       "short": "五系专属材料各 +4",
-      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 · [[term:CAMPFIRE_NAME]] Lv.2",
+      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 [[term:CAMPFIRE_NAME]] Lv.2",
       "codex_short": "五种专属材料各 +4",
       "codex_jump": "shop",
       "codex_order": 3
@@ -76,7 +76,7 @@
       "use_kind": "reroll_hero",
       "use_label": "施符[[term:VERBS/reroll]]",
       "short": "[[term:VERBS/reroll]]成员天赋，免[[term:RESOURCES/gold]]",
-      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 · [[term:CAMPFIRE_NAME]] Lv.2",
+      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 [[term:CAMPFIRE_NAME]] Lv.2",
       "codex_short": "[[term:VERBS/reroll]]成员三项天赋，免[[term:RESOURCES/gold]]",
       "codex_jump": "shop",
       "codex_order": 4
@@ -92,7 +92,7 @@
       "use_kind": "charm_edict",
       "use_label": "悬令寻珍",
       "short": "3 场胜利可多得资材，珍玩掉率翻倍",
-      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 · [[term:CAMPFIRE_NAME]] Lv.3",
+      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 [[term:CAMPFIRE_NAME]] Lv.3",
       "codex_short": "3 场胜利可多得资材，珍玩掉率翻倍",
       "codex_jump": "shop",
       "codex_order": 5
@@ -108,7 +108,7 @@
       "use_kind": "temper_forge",
       "use_label": "撒砂淬火",
       "short": "下次[[term:VERBS/inscribe]]或[[term:VERBS/refine]]，专属材料减半",
-      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 · [[term:CAMPFIRE_NAME]] Lv.2",
+      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 [[term:CAMPFIRE_NAME]] Lv.2",
       "codex_short": "下次[[term:VERBS/inscribe]]或[[term:VERBS/refine]]，专属材料减半（最多 3 次）",
       "codex_jump": "forge",
       "codex_order": 6
@@ -124,7 +124,7 @@
       "use_kind": "weather_pray",
       "use_label": "燃香领资材",
       "short": "按当前天气领取资材",
-      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 · [[term:CAMPFIRE_NAME]] Lv.1",
+      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 [[term:CAMPFIRE_NAME]] Lv.1",
       "codex_short": "按当前天气领取资材",
       "codex_jump": "bag",
       "codex_order": 7
@@ -140,7 +140,7 @@
       "use_kind": "recruit_lobby",
       "use_label": "更换来访者",
       "short": "更换来访者，至少 1 人有「[[term:TALENT_TIERS/great]]」或更好的天赋",
-      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 · [[term:CAMPFIRE_NAME]] Lv.1",
+      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 [[term:CAMPFIRE_NAME]] Lv.1",
       "codex_short": "换批后，至少 1 人有「[[term:TALENT_TIERS/great]]」或更好的天赋",
       "codex_jump": "camp",
       "codex_order": 8
@@ -156,7 +156,7 @@
       "use_kind": "charm_drum",
       "use_label": "保护[[term:FORGE_STATIONS/oils]]",
       "short": "3 场胜利不扣[[term:FORGE_STATIONS/oils]]次数",
-      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 · [[term:CAMPFIRE_NAME]] Lv.2",
+      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 [[term:CAMPFIRE_NAME]] Lv.2",
       "codex_short": "3 场胜利不扣[[term:FORGE_STATIONS/oils]]次数",
       "codex_jump": "expedition",
       "codex_order": 9
@@ -173,7 +173,7 @@
       "bond_gain": 30,
       "use_label": "赠予邻里",
       "short": "赠给已结识的邻里",
-      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 · [[term:CAMPFIRE_NAME]] Lv.1",
+      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 [[term:CAMPFIRE_NAME]] Lv.1",
       "codex_short": "赠给已结识的邻里（不占每日次数）",
       "codex_jump": "shop",
       "codex_order": 12
@@ -190,7 +190,7 @@
       "bond_gain": 38,
       "use_label": "赠予邻里",
       "short": "邻里赠礼",
-      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 · [[term:CAMPFIRE_NAME]] Lv.1",
+      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 [[term:CAMPFIRE_NAME]] Lv.1",
       "codex_short": "邻里赠礼",
       "codex_jump": "shop",
       "codex_order": 13
@@ -208,7 +208,7 @@
       "artisan_bond_gain": 48,
       "use_label": "赠予邻里",
       "short": "匠师偏爱的赠礼",
-      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 · [[term:CAMPFIRE_NAME]] Lv.2",
+      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 [[term:CAMPFIRE_NAME]] Lv.2",
       "codex_short": "匠师偏爱的赠礼",
       "codex_jump": "shop",
       "codex_order": 14
@@ -225,7 +225,7 @@
       "bond_gain": 60,
       "use_label": "赠予邻里",
       "short": "桧木雕成的赠礼",
-      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 · [[term:CAMPFIRE_NAME]] Lv.4",
+      "codex_source": "[[term:CAMP_HALLS_FULL/shop]]常备 [[term:CAMPFIRE_NAME]] Lv.4",
       "codex_short": "桧木雕成的赠礼",
       "codex_jump": "shop",
       "codex_order": 15
@@ -243,7 +243,7 @@
       "use_kind": "curio",
       "use_label": "[[term:CAMP_HALLS_FULL/shop]][[term:VERBS/sell]]",
       "short": "可收藏或[[term:VERBS/sell]]",
-      "codex_source": "全地区[[term:PAGE_FULL/expedition]]掉落 · [[term:CAMP_HALLS_FULL/shop]][[term:SHOP_STATIONS/daily]]摊",
+      "codex_source": "全地区[[term:PAGE_FULL/expedition]]掉落 [[term:CAMP_HALLS_FULL/shop]][[term:SHOP_STATIONS/daily]]摊",
       "codex_short": "可收藏或[[term:VERBS/sell]]",
       "codex_jump": "expedition",
       "codex_order": 18
@@ -261,7 +261,7 @@
       "use_kind": "curio",
       "use_label": "[[term:CAMP_HALLS_FULL/shop]][[term:VERBS/sell]]",
       "short": "可收藏或[[term:VERBS/sell]]",
-      "codex_source": "全地区[[term:PAGE_FULL/expedition]]掉落 · [[term:CAMP_HALLS_FULL/shop]][[term:SHOP_STATIONS/daily]]摊",
+      "codex_source": "全地区[[term:PAGE_FULL/expedition]]掉落 [[term:CAMP_HALLS_FULL/shop]][[term:SHOP_STATIONS/daily]]摊",
       "codex_short": "可收藏或[[term:VERBS/sell]]",
       "codex_jump": "expedition",
       "codex_order": 19
@@ -279,7 +279,7 @@
       "use_kind": "curio",
       "use_label": "[[term:CAMP_HALLS_FULL/shop]][[term:VERBS/sell]]",
       "short": "可收藏或[[term:VERBS/sell]]",
-      "codex_source": "第 2 地区起[[term:PAGE_FULL/expedition]]掉落 · [[term:CAMP_HALLS_FULL/shop]][[term:SHOP_STATIONS/daily]]摊",
+      "codex_source": "第 2 地区起[[term:PAGE_FULL/expedition]]掉落 [[term:CAMP_HALLS_FULL/shop]][[term:SHOP_STATIONS/daily]]摊",
       "codex_short": "可收藏或[[term:VERBS/sell]]",
       "codex_jump": "expedition",
       "codex_order": 20
@@ -297,7 +297,7 @@
       "use_kind": "curio",
       "use_label": "[[term:CAMP_HALLS_FULL/shop]][[term:VERBS/sell]]",
       "short": "可收藏或[[term:VERBS/sell]]",
-      "codex_source": "第 3 地区起[[term:PAGE_FULL/expedition]]掉落 · [[term:CAMP_HALLS_FULL/shop]][[term:SHOP_STATIONS/daily]]摊",
+      "codex_source": "第 3 地区起[[term:PAGE_FULL/expedition]]掉落 [[term:CAMP_HALLS_FULL/shop]][[term:SHOP_STATIONS/daily]]摊",
       "codex_short": "可收藏或[[term:VERBS/sell]]",
       "codex_jump": "expedition",
       "codex_order": 21
@@ -315,7 +315,7 @@
       "use_kind": "curio",
       "use_label": "[[term:CAMP_HALLS_FULL/shop]][[term:VERBS/sell]]",
       "short": "可收藏或[[term:VERBS/sell]]",
-      "codex_source": "第 4 地区起[[term:PAGE_FULL/expedition]]掉落 · [[term:CAMP_HALLS_FULL/shop]][[term:SHOP_STATIONS/daily]]摊",
+      "codex_source": "第 4 地区起[[term:PAGE_FULL/expedition]]掉落 [[term:CAMP_HALLS_FULL/shop]][[term:SHOP_STATIONS/daily]]摊",
       "codex_short": "可收藏或[[term:VERBS/sell]]",
       "codex_jump": "expedition",
       "codex_order": 22
@@ -333,7 +333,7 @@
       "use_kind": "curio",
       "use_label": "[[term:CAMP_HALLS_FULL/shop]][[term:VERBS/sell]]",
       "short": "可收藏或[[term:VERBS/sell]]",
-      "codex_source": "第 5 地区起[[term:PAGE_FULL/expedition]]掉落 · [[term:CAMP_HALLS_FULL/shop]][[term:SHOP_STATIONS/daily]]摊",
+      "codex_source": "第 5 地区起[[term:PAGE_FULL/expedition]]掉落 [[term:CAMP_HALLS_FULL/shop]][[term:SHOP_STATIONS/daily]]摊",
       "codex_short": "可收藏或[[term:VERBS/sell]]",
       "codex_jump": "expedition",
       "codex_order": 23
@@ -351,9 +351,9 @@
       "bond_gain": 36,
       "season_bond_gain": 52,
       "use_label": "赠予邻里",
-      "short": "春令限定 · 春日赏樱赠礼",
-      "codex_source": "春季[[term:CAMP_HALLS_FULL/shop]]每日[[term:SHOP_STATIONS/daily]] · 花见樱祭",
-      "codex_short": "春季限定 · 春日赏樱赠礼",
+      "short": "春令限定 春日赏樱赠礼",
+      "codex_source": "春季[[term:CAMP_HALLS_FULL/shop]]每日[[term:SHOP_STATIONS/daily]] 花见樱祭",
+      "codex_short": "春季限定 春日赏樱赠礼",
       "codex_jump": "shop",
       "codex_order": 16
     },
@@ -370,9 +370,9 @@
       "min_region": 0,
       "use_kind": "curio",
       "use_label": "[[term:CAMP_HALLS_FULL/shop]][[term:VERBS/sell]]",
-      "short": "春季珍玩 · 可收藏或[[term:VERBS/sell]]",
-      "codex_source": "春季[[term:PAGE_FULL/expedition]] · 春季[[term:CAMP_HALLS_FULL/shop]]或花见樱祭",
-      "codex_short": "春季珍玩 · 可收藏或[[term:VERBS/sell]]",
+      "short": "春季珍玩 可收藏或[[term:VERBS/sell]]",
+      "codex_source": "春季[[term:PAGE_FULL/expedition]] 春季[[term:CAMP_HALLS_FULL/shop]]或花见樱祭",
+      "codex_short": "春季珍玩 可收藏或[[term:VERBS/sell]]",
       "codex_jump": "expedition",
       "codex_order": 24
     },
@@ -389,9 +389,9 @@
       "bond_gain": 36,
       "season_bond_gain": 52,
       "use_label": "赠予邻里",
-      "short": "夏令限定 · 夏日消暑赠礼",
-      "codex_source": "夏季[[term:CAMP_HALLS_FULL/shop]]每日[[term:SHOP_STATIONS/daily]] · 夏祭花火",
-      "codex_short": "夏季限定 · 夏日消暑赠礼",
+      "short": "夏令限定 夏日消暑赠礼",
+      "codex_source": "夏季[[term:CAMP_HALLS_FULL/shop]]每日[[term:SHOP_STATIONS/daily]] 夏祭花火",
+      "codex_short": "夏季限定 夏日消暑赠礼",
       "codex_jump": "shop",
       "codex_order": 17
     },
@@ -408,9 +408,9 @@
       "min_region": 0,
       "use_kind": "curio",
       "use_label": "[[term:CAMP_HALLS_FULL/shop]][[term:VERBS/sell]]",
-      "short": "夏季珍玩 · 可收藏或[[term:VERBS/sell]]",
-      "codex_source": "夏季[[term:PAGE_FULL/expedition]] · 夏季[[term:CAMP_HALLS_FULL/shop]]或夏祭花火",
-      "codex_short": "夏季珍玩 · 可收藏或[[term:VERBS/sell]]",
+      "short": "夏季珍玩 可收藏或[[term:VERBS/sell]]",
+      "codex_source": "夏季[[term:PAGE_FULL/expedition]] 夏季[[term:CAMP_HALLS_FULL/shop]]或夏祭花火",
+      "codex_short": "夏季珍玩 可收藏或[[term:VERBS/sell]]",
       "codex_jump": "expedition",
       "codex_order": 25
     },
@@ -426,7 +426,7 @@
       "use_kind": "seasonal_brew",
       "use_label": "温酒助兴",
       "short": "领取 20 分钟[[term:RESOURCES/gold]]与[[term:RESOURCES/wood]]产出，接下来 2 场胜利增收",
-      "codex_source": "秋季[[term:CAMP_HALLS_FULL/shop]]每日[[term:SHOP_STATIONS/daily]] · 秋季礼仪",
+      "codex_source": "秋季[[term:CAMP_HALLS_FULL/shop]]每日[[term:SHOP_STATIONS/daily]] 秋季礼仪",
       "codex_short": "领取 20 分钟[[term:RESOURCES/gold]]与[[term:RESOURCES/wood]]产出，接下来 2 场胜利增收",
       "codex_jump": "shop",
       "codex_order": 10
@@ -444,9 +444,9 @@
       "min_region": 0,
       "use_kind": "curio",
       "use_label": "[[term:CAMP_HALLS_FULL/shop]][[term:VERBS/sell]]",
-      "short": "秋季珍玩 · 可收藏或[[term:VERBS/sell]]",
-      "codex_source": "秋季[[term:PAGE_FULL/expedition]] · 秋季[[term:CAMP_HALLS_FULL/shop]]或百鬼夜",
-      "codex_short": "秋季珍玩 · 可收藏或[[term:VERBS/sell]]",
+      "short": "秋季珍玩 可收藏或[[term:VERBS/sell]]",
+      "codex_source": "秋季[[term:PAGE_FULL/expedition]] 秋季[[term:CAMP_HALLS_FULL/shop]]或百鬼夜",
+      "codex_short": "秋季珍玩 可收藏或[[term:VERBS/sell]]",
       "codex_jump": "expedition",
       "codex_order": 26
     },
@@ -461,9 +461,9 @@
       "sell_base": 60,
       "use_kind": "seasonal_hearth",
       "use_label": "添炭暖炉",
-      "short": "获得资材 · 寻珍效果持续 2 场胜利",
-      "codex_source": "冬季[[term:CAMP_HALLS_FULL/shop]]每日[[term:SHOP_STATIONS/daily]] · 冬季礼仪",
-      "codex_short": "获得资材 · 寻珍效果持续 2 场胜利",
+      "short": "获得资材 寻珍效果持续 2 场胜利",
+      "codex_source": "冬季[[term:CAMP_HALLS_FULL/shop]]每日[[term:SHOP_STATIONS/daily]] 冬季礼仪",
+      "codex_short": "获得资材 寻珍效果持续 2 场胜利",
       "codex_jump": "shop",
       "codex_order": 11
     },
@@ -480,9 +480,9 @@
       "min_region": 0,
       "use_kind": "curio",
       "use_label": "[[term:CAMP_HALLS_FULL/shop]][[term:VERBS/sell]]",
-      "short": "冬季珍玩 · 可收藏或[[term:VERBS/sell]]",
-      "codex_source": "冬季[[term:PAGE_FULL/expedition]] · 冬季[[term:CAMP_HALLS_FULL/shop]]或除夜守岁",
-      "codex_short": "冬季珍玩 · 可收藏或[[term:VERBS/sell]]",
+      "short": "冬季珍玩 可收藏或[[term:VERBS/sell]]",
+      "codex_source": "冬季[[term:PAGE_FULL/expedition]] 冬季[[term:CAMP_HALLS_FULL/shop]]或除夜守岁",
+      "codex_short": "冬季珍玩 可收藏或[[term:VERBS/sell]]",
       "codex_jump": "expedition",
       "codex_order": 27
     }
@@ -500,7 +500,7 @@
         "bond_gain": 0.05,
         "camp_prod": 0.03
       },
-      "text": "更易增进[[term:BOND_LABEL]] · [[term:SETTLEMENT_NAME]]产出 +3%"
+      "text": "更易增进[[term:BOND_LABEL]] [[term:SETTLEMENT_NAME]]产出 +3%"
     },
     {
       "id": "gold_lacquer",
@@ -514,7 +514,7 @@
         "shop_buy_disc": 0.02,
         "shop_sell_bonus": 0.03
       },
-      "text": "[[term:CAMP_HALLS_FULL/shop]]购 −2% · 售 +3%"
+      "text": "[[term:CAMP_HALLS_FULL/shop]]购 −2% 售 +3%"
     },
     {
       "id": "star_relic",
@@ -528,7 +528,7 @@
         "curio_drop": 0.1,
         "sandglass_bonus": 0.06
       },
-      "text": "珍玩掉率 +10% · 沙漏 +6%"
+      "text": "珍玩掉率 +10% 沙漏 +6%"
     },
     {
       "id": "four_seasons",
@@ -544,7 +544,7 @@
         "camp_prod": 0.04,
         "mat_prod": 0.04
       },
-      "text": "[[term:SETTLEMENT_NAME]]产出 +4% · 专属产材 +4%"
+      "text": "[[term:SETTLEMENT_NAME]]产出 +4% 专属产材 +4%"
     }
   ],
   "curio_display_effects": {

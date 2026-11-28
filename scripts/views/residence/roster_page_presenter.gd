@@ -38,8 +38,7 @@ static func card_status(presentation: Dictionary, state: String, data: Dictionar
 		_:
 			if bool(data.get("owned", false)):
 				var team_label := team_label_of(presentation, str(data.hero.id))
-				return "Lv.%d%s" % [int(data.member.level),
-					(" · " + team_label) if not team_label.is_empty() else ""]
+				return CopyFormat.meta(CopyFormat.level(int(data.member.level)), team_label)
 			return GameText.residence_ui("roster_page_presenter.card_status_3") if not data.is_empty() else ""
 
 
@@ -221,7 +220,7 @@ static func refresh_details(view: Control) -> void:
 	refs.training_title.text = GameText.residence_ui("roster_page_presenter.refresh_details.refs_training_title_text_2") % int(member.level) if owned else GameText.residence_ui("roster_page_presenter.refresh_details.refs_training_title_text_3")
 	var stats: Dictionary = data.stats
 	refs.hero_name.text = str(hero.name)
-	refs.hero_role.text = CopyFormat.join_meta([Glossary.job_name(Data.archetype_of_member(member)), str(hero.role).replace(" · ", "")])
+	refs.hero_role.text = CopyFormat.meta(Glossary.job_name(Data.archetype_of_member(member)), hero.role)
 	refs.roster_browser.level_badge.visible = owned
 	refs.roster_browser.level_badge.text = CopyFormat.level(int(member.get("level", 1)))
 	for attribute in refs.stat_values:
@@ -241,7 +240,7 @@ static func refresh_details(view: Control) -> void:
 		refs.upgrade.disabled = true
 		refs.upgrade.tooltip_text = String(data.unlock_text)
 		refs.upgrade_preview.text = ""
-		refs.hero_reason.text = "%s · %s" % [String(data.unlock_text), String(data.unlock_hint)]
+		refs.hero_reason.text = CopyFormat.meta(String(data.unlock_text), String(data.unlock_hint))
 		return
 	var action := "upgrade" if owned else "recruit"
 	var available: Dictionary = data.actions[action]

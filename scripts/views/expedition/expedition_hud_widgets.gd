@@ -1,4 +1,5 @@
 extends RefCounted
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Reusable battle HUD controls.
 
 
@@ -543,7 +544,7 @@ class UnitInspectCard extends PanelContainer:
 			var job := str(unit.get("job", ""))
 			if job.is_empty():
 				job = class_cn
-			_role_label.text = ("Lv.%d · %s" % [lv, job]) if lv > 0 else job
+			_role_label.text = (CopyFormat.meta("Lv.%d" % lv, job)) if lv > 0 else job
 		elif _is_boss:
 			_role_label.text = GameText.battle_ui("expedition_hud_widgets.update_unit.role_label_text")
 		else:
@@ -564,7 +565,7 @@ class UnitInspectCard extends PanelContainer:
 			stat_parts.append(GameText.battle_ui("expedition_hud_widgets.update_unit_3") % itv)
 		if aoe > 0.1:
 			stat_parts.append(GameText.battle_ui("expedition_hud_widgets.update_unit_4"))
-		_stats_label.text = " · ".join(stat_parts)
+		_stats_label.text = CopyFormat.join_meta(stat_parts)
 		if not _alive:
 			_status_label.text = GameText.battle_ui("expedition_hud_widgets.update_unit.status_label_text")
 		elif deploying:

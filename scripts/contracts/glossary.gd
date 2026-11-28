@@ -12,6 +12,8 @@ extends RefCounted
 ##   3. 提交或同步前必须通过 `python3 tools/check_glossary.py --docs` 与 `tests/test_runner.gd`。
 ## 禁止在业务模型或视图脚本中硬编码重复词表或私自改名。
 
+const Spacing = preload("res://scripts/contracts/copy_spacing.gd")
+
 const GAME_TITLE := "远征旅团"
 
 ## ── 1. 八大资材（统一 2 字，按展示顺序排列）──────────────────────────────────
@@ -483,7 +485,7 @@ static var RESOURCE_SHORT_TIPS: Dictionary = resolve_copy_data(preload("res://da
 
 
 static func resolve_copy(text: String, keep_icons := false) -> String:
-	var resolved := _resolve_copy_terms(text)
+	var resolved := Spacing.replace_legacy(_resolve_copy_terms(text))
 	if not keep_icons and resolved.contains("[[icon:"):
 		for token in _icon_pattern.search_all(resolved):
 			var id := token.get_string(1)
@@ -577,7 +579,7 @@ static func window_title(page_key: String) -> String:
 	var label := page_full(page_key)
 	if label.is_empty():
 		return GAME_TITLE
-	return "%s · %s" % [GAME_TITLE, label]
+	return Spacing.join_parts([GAME_TITLE, label])
 
 
 static func facility_plaque(key: String) -> String:
@@ -667,7 +669,7 @@ static func npc_title(npc_id: String) -> String:
 static func npc_display(npc_id: String) -> String:
 	var n := npc_name(npc_id)
 	var t := npc_title(npc_id)
-	return "%s · %s" % [n, t] if not t.is_empty() else n
+	return Spacing.join_parts([n, t]) if not t.is_empty() else n
 
 
 static func region_name(index: int) -> String:

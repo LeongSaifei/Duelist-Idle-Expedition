@@ -276,7 +276,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(book.sky.get_node("Air").material.get_shader_parameter("motion_enabled") == 0.0 and not book.rain.is_processing() and not book.page_flip.active and not book.vista_window.is_processing(), "reduced motion freezes sky precipitation, card splashes, vista animation, and page-flip overlays")
 	book.set_motion_enabled(true)
 	book.get_node("Body/Cards/Month/Content/Nav/Next").pressed.emit()
-	check.call(book.get_node("Body/Cards/Month/Content/Nav/Title").text == "第 2 年 · 春季" and game.camp_dock.conditions.date == "1-4-30", "browsing seasons leaves the camp clock untouched")
+	check.call(book.get_node("Body/Cards/Month/Content/Nav/Title").text == "第 2 年 春季" and game.camp_dock.conditions.date == "1-4-30", "browsing seasons leaves the camp clock untouched")
 	check.call(book.page_flip.active and book.page_flip.mode == "month_next", "browsing to next season triggers the book page-turn animation")
 	# Year 2 Spring Day 1..7 (indices 0..6) are +1..+7 forecast; Day 8 (index 7) is > +7 and veiled!
 	check.call(book.weather_icons[0].visible and book.weather_icons[6].visible and not book.weather_icons[7].visible, "calendar predicts weather strictly for the next 7 days and veils distant dates beyond +7")
@@ -284,11 +284,11 @@ func run(tree: SceneTree, check: Callable) -> void:
 	game.camp_dock.calendar.weather_override = previous_weather
 	game.camp_dock.refresh_environment()
 	book.get_node("Body/Cards/Month/Content/Nav/Today").pressed.emit()
-	check.call(book.get_node("Body/Cards/Month/Content/Nav/Title").text == "第 1 年 · 冬季" and book.selected_day_num == game.camp_dock.conditions.day, "today returns to the current camp season and re-selects today")
+	check.call(book.get_node("Body/Cards/Month/Content/Nav/Title").text == "第 1 年 冬季" and book.selected_day_num == game.camp_dock.conditions.day, "today returns to the current camp season and re-selects today")
 	book._step_selected_day(1)
-	check.call(book.selected_day_num == 121 and book.get_node("Body/Cards/Month/Content/Nav/Title").text == "第 2 年 · 春季", "keyboard arrow stepping crosses season boundaries cleanly")
+	check.call(book.selected_day_num == 121 and book.get_node("Body/Cards/Month/Content/Nav/Title").text == "第 2 年 春季", "keyboard arrow stepping crosses season boundaries cleanly")
 	book._on_bookmark_input(season_click)
-	check.call(book.selected_day_num == 120 and book.get_node("Body/Cards/Month/Content/Nav/Title").text == "第 1 年 · 冬季", "clicking the crimson silk bookmark returns immediately to today")
+	check.call(book.selected_day_num == 120 and book.get_node("Body/Cards/Month/Content/Nav/Title").text == "第 1 年 冬季", "clicking the crimson silk bookmark returns immediately to today")
 	# Lunar phase system verification (30-day synodic cycle aligned with seasons + global sync to 本阵/居所/历书/桌面条)
 	var Cal := preload("res://scripts/views/camp/camp_calendar.gd")
 	var m1 := Cal.moon_phase_at(1)
@@ -615,7 +615,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	game.camp_dock.calendar.weather_override = -1
 	game.camp_dock.refresh_environment()
 	await tree.process_frame
-	game.show_seasonal_slip("花见樱祭 · 樱下雅集", "春樱盛放满蹊 · 金币 +10% · 招贤微折", Art.occasion_stamp_texture("hanami", true), Color("c96c82"), 4.6)
+	game.show_seasonal_slip("花见樱祭 樱下雅集", "春樱盛放满蹊 金币 +10% 招贤微折", Art.occasion_stamp_texture("hanami", true), Color("c96c82"), 4.6)
 	check.call(game.seasonal_slip_mgmt != null and game.seasonal_slip_mgmt.is_showing() and game.seasonal_slip_mgmt.current_title().contains("花见樱祭"), "SeasonalSlipToast literary slip presents cleanly with stamp and poetic copy inside visible window")
 	var slip_rclick := InputEventMouseButton.new()
 	slip_rclick.button_index = MOUSE_BUTTON_RIGHT

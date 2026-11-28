@@ -10,6 +10,7 @@ const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const LevelBadge = preload("res://scripts/views/shared/level_badge.gd")
 const Data = preload("res://scripts/models/game_data.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
 const ProceduralBuildings = preload("res://scripts/views/camp/camp_buildings_procedural.gd")
 const StorehouseStage = preload("res://scripts/views/camp/camp_storehouse_stage.gd")
@@ -92,10 +93,10 @@ static func _build_main_hall_wood_drawer(host: Control) -> void:
 
 	var income := HBoxContainer.new()
 	income.name = "MainHallIncome"
-	income.add_theme_constant_override("separation", 8)
+	income.add_theme_constant_override("separation", 0)
 	hdr_col.add_child(income)
 	host.main_hall_gold_rate = _add_hall_income_rate(income, "gold")
-	income.add_child(_hall_income_label("·"))
+	income.add_child(_hall_income_label(CopyFormat.META_SPACE))
 	host.main_hall_wood_rate = _add_hall_income_rate(income, "wood")
 
 	var ink_rule := ColorRect.new()

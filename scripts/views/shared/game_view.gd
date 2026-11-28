@@ -580,7 +580,7 @@ func _bind_scene() -> void:
 	floating_status.activity_changed.connect(func(active: bool, fraction: float, title: String, description: String):
 		_expedition_active = active
 		_expedition_fraction = fraction
-		_expedition_hint = "%s · %s" % [title, description] if not description.is_empty() else title
+		_expedition_hint = CopyFormat.meta(title, description) if not description.is_empty() else title
 		if active:
 			_expedition_settled = false
 		_sync_dock_expedition())
@@ -1051,7 +1051,7 @@ func _check_seasonal_arrival_slips() -> void:
 		var occ_col := Color(String(fest_d.get("color", ev_d.get("color", "9c3e2e"))))
 		var bl_title := String(camp_dock.climate_blessing.get("title", ""))
 		var bl_short := String(camp_dock.climate_blessing.get("short", ""))
-		var slip_title := ("%s · %s" % [occ_name, bl_title]) if not bl_title.is_empty() else occ_name
+		var slip_title := (CopyFormat.meta(occ_name, bl_title)) if not bl_title.is_empty() else occ_name
 		var slip_sub := bl_short if not bl_short.is_empty() else String(fest_d.get("desc", ev_d.get("desc", "")))
 		show_seasonal_slip(slip_title, slip_sub, AlmanacArt.occasion_stamp_texture(occ_id, true), occ_col, 4.8)
 		return
@@ -1066,8 +1066,8 @@ func _check_seasonal_arrival_slips() -> void:
 		var t_hint := String(cond.get("solar_term_hint", ""))
 		var t_phen := String(cond.get("solar_term_phenology", ""))
 		var t_custom := String(cond.get("solar_term_custom", ""))
-		var slip_title := "%s · %s" % [term_name, t_hint]
-		var slip_sub := ("%s · %s" % [t_phen, t_custom]) if not t_custom.is_empty() else t_phen
+		var slip_title := CopyFormat.meta(term_name, t_hint)
+		var slip_sub := (CopyFormat.meta(t_phen, t_custom)) if not t_custom.is_empty() else t_phen
 		show_seasonal_slip(slip_title, slip_sub, AlmanacArt.solar_term_stamp_texture(s_idx), season_accents[s_idx], 4.6)
 		return
 	_last_slip_term = term_name
@@ -1085,7 +1085,7 @@ func _check_seasonal_arrival_slips() -> void:
 		var sp_short := String(sp_bl.get("short", ""))
 		var sp_col := Color(String(spell_d.get("color", "5c7a8a")))
 		var slip_title := GameText.interface("game_view.check_seasonal_arrival_slips.slip_title") % [sp_name, sp_dur]
-		var slip_sub := ("%s · %s" % [sp_phase, sp_short]) if not sp_short.is_empty() else String(spell_d.get("desc", sp_phase))
+		var slip_sub := (CopyFormat.meta(sp_phase, sp_short)) if not sp_short.is_empty() else String(spell_d.get("desc", sp_phase))
 		show_seasonal_slip(slip_title, slip_sub, AlmanacArt.spell_stamp_texture(spell_id, true), sp_col, 4.6)
 		return
 	if spell_id.is_empty():

@@ -1,4 +1,5 @@
 extends Button
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Input stays on the fixed button; its independent paper surface lifts above it.
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
@@ -127,7 +128,7 @@ func _arrange() -> void:
 	level_badge.visible = status.text.begins_with("Lv.")
 	status.visible = not level_badge.visible
 	if level_badge.visible:
-		var pieces := status.text.trim_prefix("Lv.").split(" · ", true, 1)
+		var pieces := CopyFormat.split_meta(status.text.trim_prefix("Lv."), true, 1)
 		level_badge.set_level(int(pieces[0]), pieces[1] if pieces.size() > 1 else "")
 		level_badge.position = Vector2(7, 6)
 		level_badge.size = Vector2(size.x - 14, 18)

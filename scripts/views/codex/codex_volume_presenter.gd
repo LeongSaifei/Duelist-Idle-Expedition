@@ -1,4 +1,5 @@
 extends RefCounted
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Projects volume entries into directory cards, counts and navigation.
 
 
@@ -270,7 +271,7 @@ static func _concise_place(host: Control, enc_meta: Dictionary) -> String:
 	if raw.is_empty():
 		return ""
 	raw = raw.replace("镇守", "").replace("（区域决斗）", "").replace("出没于", "").strip_edges()
-	var segs  := raw.split(" · ")
+	var segs  := CopyFormat.split_meta(raw)
 	if segs.size() == 2 and segs[1].begins_with("第"):
 		return "%s%s" % [segs[1].strip_edges(), segs[0].strip_edges()]
 	return raw
@@ -337,7 +338,7 @@ static func _apply_filters(host: Control, reset_scroll: bool) -> void:
 	host.upcoming_grid.visible = show_upcoming_cards and upcoming_matched > 0
 	if host.upcoming_toggle_btn != null:
 		var prefix  := GameText.codex_ui("codex_volume_presenter.apply_filters.prefix") if host.active_volume == CodexContract.VOLUME_MONSTERS else GameText.codex_ui("codex_volume_presenter.apply_filters")
-		host.upcoming_toggle_btn.text = "%s · %d %s" % [prefix, upcoming_matched, "▴" if host.upcoming_grid.visible else "▾"]
+		host.upcoming_toggle_btn.text = CopyFormat.meta(prefix, "%d %s" % [upcoming_matched, "▴" if host.upcoming_grid.visible else "▾"])
 
 	var total_visible  := playable_visible + (upcoming_matched if host.upcoming_grid.visible else 0)
 	host.empty_box.visible = total_visible == 0

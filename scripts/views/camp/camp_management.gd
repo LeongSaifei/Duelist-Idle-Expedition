@@ -1646,9 +1646,9 @@ func present(snapshot: Dictionary) -> void:
 	var region_progress := int(frontier.get("progress", snapshot.get("progress", 0)))
 	var progress_text := GameText.camp_ui("camp_management.present.progress_text") % [region_progress, snapshot.get("progress_full", 0), snapshot.get("followers", 0), snapshot.get("duel_followers", 0)]
 	var gate_hint: String = CopyCatalog.CAMP["duel_unlock_cap_hint"] if bool(frontier.get("can_raise_cap", true)) else GameText.camp_ui("camp_management.present.gate_hint") % int(snapshot.get("camp_cap", level))
-	var frontier_hint: String = (region_name + " · " if not region_name.is_empty() else "") + progress_text + "\n" + gate_hint
+	var frontier_hint: String = CopyFormat.meta(region_name, progress_text) + "\n" + gate_hint
 	var benefit: Label = expansion.get_node("Benefit")
-	benefit.text = GameText.camp_ui("camp_management.present.benefit_text") % snapshot.level_cap if completed else GameText.camp_ui("camp_management.present.benefit_text_2") if capped else " · ".join(_upgrade_benefits(snapshot))
+	benefit.text = GameText.camp_ui("camp_management.present.benefit_text") % snapshot.level_cap if completed else GameText.camp_ui("camp_management.present.benefit_text_2") if capped else CopyFormat.join_meta(_upgrade_benefits(snapshot))
 	if capped and not completed and not region_name.is_empty():
 		benefit.text = GameText.camp_ui("camp_management.present.benefit_text_3") % [region_name, region_progress, snapshot.get("progress_full", 0)]
 	# Hide Benefit when normal because scale deltas now render IN-PLACE inside the 4 tiles (zero duplication!)

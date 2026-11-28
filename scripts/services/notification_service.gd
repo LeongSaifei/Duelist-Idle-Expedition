@@ -1,5 +1,6 @@
 class_name NotificationService
 extends RefCounted
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Unified notification dispatcher with deduplication cooldown, priority tagging,
 ## capped history ring, and pluggable UI presenter callbacks (toasts & seasonal slips).
 
@@ -102,7 +103,7 @@ func post_slip(title: String, subtitle: String, stamp_tex: Texture2D = null, acc
 		"kind": &"slip",
 		"title": title,
 		"subtitle": subtitle,
-		"text": "%s · %s" % [title, subtitle] if not subtitle.is_empty() else title,
+		"text": CopyFormat.meta(title, subtitle) if not subtitle.is_empty() else title,
 		"level": LEVEL_SEASONAL,
 		"priority": PRIORITY_SEASONAL,
 		"timestamp_ms": now,

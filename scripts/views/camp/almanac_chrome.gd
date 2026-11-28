@@ -115,7 +115,7 @@ static func blessing_text(blessing: Dictionary) -> String:
 	var discount := roundi(float(blessing.get("recruit_discount", 0.0)) * 100.0)
 	if discount > 0:
 		parts.append(GameText.camp_ui("almanac_chrome.blessing_text_4") % CopyFormat.percent_delta(-discount))
-	return " · ".join(parts)
+	return CopyFormat.join_meta(parts)
 
 
 static func phenomenon_text(phenomena: Dictionary) -> String:
@@ -344,8 +344,8 @@ class ForecastDayRow extends Control:
 		var lines := PackedStringArray()
 		if not bl_txt.is_empty():
 			var line := ""
-			for item in bl_txt.split(" · "):
-				var combined := item if line.is_empty() else line + " · " + item
+			for item in CopyFormat.split_meta(bl_txt):
+				var combined := CopyFormat.meta(line, item)
 				if not line.is_empty() and f_cap.get_string_size(combined, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x > right_edge - 474.0:
 					lines.append(line)
 					line = item

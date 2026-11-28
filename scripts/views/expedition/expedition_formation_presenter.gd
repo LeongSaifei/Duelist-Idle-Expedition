@@ -1,4 +1,5 @@
 extends RefCounted
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Builds team controls and projects the selected team into its formation panel.
 
 
@@ -286,7 +287,7 @@ static func _open_charm_menu(host: Control) -> void:
 		var qty  = _bag_owned_qty(host, iid)
 		var active_w  := int(charms.get(String(d.wins_key), 0))
 		var status_s  := (GameText.battle_ui("expedition_formation_presenter.open_charm_menu.status_s") % [active_w, qty]) if active_w > 0 else (GameText.battle_ui("expedition_formation_presenter.open_charm_menu.status_s_2") % qty)
-		host.charm_prep_popup.add_item("%s（%s）· %s" % [String(d.name), status_s, String(d.desc)], i)
+		host.charm_prep_popup.add_item(CopyFormat.meta("%s（%s）" % [String(d.name), status_s], String(d.desc)), i)
 		host.charm_prep_popup.set_item_metadata(i, iid)
 		host.charm_prep_popup.set_item_disabled(i, qty <= 0 or active_w >= BagShop.MAX_CHARM_WINS)
 	host.charm_prep_popup.add_separator()
@@ -340,7 +341,7 @@ static func _refresh_team_charm_button(host: Control) -> void:
 	if active_parts.size() == 1:
 		host.charm_prep_button.text = active_parts[0]
 		if host._charm_pill_label != null:
-			host._charm_pill_label.text = active_parts[0].split("·")[-1]
+			host._charm_pill_label.text = CopyFormat.split_meta(active_parts[0])[-1]
 			host._charm_pill_label.add_theme_color_override("font_color", Color("f4cc72") if dark else UI.SEAL)
 	elif active_parts.size() > 1:
 		host.charm_prep_button.text = GameText.battle_ui("expedition_formation_presenter.refresh_team_charm_button.host_charm_prep_button_text") % active_parts.size()

@@ -770,7 +770,7 @@ static func snapshot_bag(model, forge_snap: Dictionary = {}) -> Dictionary:
 			"quote": String(ks.quote),
 			"passive_text": String(ks.passive_text),
 			"equip_text": String(ks.equip_text),
-			"short": "%s · %s" % [giver_name, String(ks.equip_text)],
+			"short": CopyFormat.meta(giver_name, String(ks.equip_text)),
 			"desc": String(ks.quote),
 			"usable": true,
 			"use_kind": "equip_keepsake",

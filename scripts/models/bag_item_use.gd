@@ -1,4 +1,5 @@
 extends RefCounted
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Inventory item effects. The model is borrowed for one command, never retained.
 const BagShop = preload("res://scripts/models/bag_shop.gd")
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
@@ -149,7 +150,7 @@ static func _camp_harvest(model: RefCounted, def: Dictionary) -> Dictionary:
 			var m_amt := maxi(1, int(round(float(inc * mat_ticks) * mat_mult)))
 			model._add_material(String(mid), m_amt)
 			m_parts.append("%s +%d" % [Data.material_name(String(mid)), m_amt])
-	var tail := (" · " + "、".join(m_parts)) if not m_parts.is_empty() else ""
+	var tail := (CopyFormat.META_SPACE + "、".join(m_parts)) if not m_parts.is_empty() else ""
 	var note := GameText.interface("bag_item_use.camp_harvest.note") % [gold_gain, wood_gain, tail]
 	return {"ok": true, "note": note}
 
@@ -273,5 +274,5 @@ static func _weather_pray(model: RefCounted, item_id: String, target: String) ->
 		model._add_material(String(mk), ma)
 		grant_parts.append("%s +%d" % [Data.material_name(String(mk)), ma])
 	model._ledger("in", "camp", g_add, w_add, GameText.interface("bag_item_use.weather_pray_3") % [batch, w_label])
-	var note := GameText.interface("bag_item_use.weather_pray.note") % [batch, w_label, " · ".join(grant_parts)]
+	var note := GameText.interface("bag_item_use.weather_pray.note") % [batch, w_label, CopyFormat.join_meta(grant_parts)]
 	return {"ok": true, "used": batch, "note": note, "weather_label": w_label}

@@ -1,4 +1,5 @@
 extends RefCounted
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## 营地邻里（NPC）纯数据模型：14 位有名有姓的町民、匠师、长者与村落灵伴。
 ## 管理结识状态、情谊等级（Lv.0..5）、营历日限次节律、每日心愿、每日小托付、雅玩小戏、
 ## 围炉煮茶雅集、知交暖意加成、天时共赏彩蛋与精简情境对白。
@@ -528,7 +529,7 @@ static func schedule_summary_for(id: String) -> String:
 		var stop: Dictionary = routine.get(pair[0], {})
 		var v_id := String(stop.get("venue", "veranda"))
 		var short_v := String(VENUES.get(v_id, {}).get("short", GameText.npc_interactions("camp_npcs.schedule_summary_for.short_v")))
-		parts.append("%s·%s" % [String(pair[1]), short_v])
+		parts.append(CopyFormat.meta(String(pair[1]), short_v))
 	return " → ".join(parts)
 
 

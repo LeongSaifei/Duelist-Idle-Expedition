@@ -1,4 +1,5 @@
 extends ScrollContainer
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 
 const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
@@ -1946,7 +1947,7 @@ func _refresh_month() -> void:
 				parts.append(GameText.camp_ui("almanac_page.refresh_month_6") % _format_number(season_gold))
 			elif season_wood > 0:
 				parts.append(GameText.camp_ui("almanac_page.refresh_month_7") % _format_number(season_wood))
-			season_summary_label.text = " · ".join(parts)
+			season_summary_label.text = CopyFormat.join_meta(parts)
 			season_summary_label.visible = true
 			season_summary_label.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if season_best_day_num >= 1 else Control.CURSOR_ARROW
 			var best_hint := GameText.camp_ui("almanac_page.refresh_month.best_hint", true) % [int(Calendar.date_dict(season_best_day_num).day), _format_number(best_gold)] if season_best_day_num >= 1 else ""
@@ -1960,7 +1961,7 @@ func _refresh_month() -> void:
 
 
 func _draw_month_title(title: Label) -> void:
-	var parts := title.text.split(" · ", false, 1)
+	var parts := CopyFormat.split_meta(title.text, false, 1)
 	if parts.size() != 2:
 		return
 	var font := title.get_theme_font("font")
@@ -2164,7 +2165,7 @@ func _refresh_day_sheet() -> void:
 		int(d.year),
 		Calendar.SEASONS[season_idx],
 		term_name,
-		(" · " + day_occ_name) if not day_occ_name.is_empty() else "",
+		(CopyFormat.META_SPACE + day_occ_name) if not day_occ_name.is_empty() else "",
 	]
 	sheet_num_label.text = str(int(d.day))
 
@@ -2211,7 +2212,7 @@ func _refresh_day_sheet() -> void:
 				ph_tag = "%s %d/%d" % [String(cond.get("spell_short", "")), int(cond.get("spell_day", 0)), int(cond.get("spell_duration", 0))]
 			if bool(cond.get("prayer_active", false)):
 				var p_lbl := GameText.camp_ui("almanac_page.refresh_month_3") if String(cond.get("prayer_mode", "")) == "sunny" else GameText.camp_ui("almanac_page.refresh_month_4")
-				ph_tag = p_lbl if ph_tag.is_empty() else ("%s · %s" % [ph_tag, p_lbl])
+				ph_tag = p_lbl if ph_tag.is_empty() else (CopyFormat.meta(ph_tag, p_lbl))
 			sheet_blessing_label.text = bl_text
 			sheet_blessing_label.visible = not bl_text.is_empty()
 			sheet_phenomenon_label.text = ph_tag
@@ -2236,7 +2237,7 @@ func _refresh_day_sheet() -> void:
 		notes.append(GameText.camp_ui("almanac_page.refresh_day_sheet_3") % offline_s)
 	if battles > 0:
 		notes.append(GameText.camp_ui("almanac_page.refresh_day_sheet_4") % battles)
-	sheet_ledger_summary.text = " · ".join(notes)
+	sheet_ledger_summary.text = CopyFormat.join_meta(notes)
 
 	var shown := 0
 	for spec in UI.Resources.entries():

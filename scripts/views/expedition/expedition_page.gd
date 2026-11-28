@@ -487,7 +487,7 @@ func _refresh_tabs() -> void:
 			label += GameText.battle_ui("expedition_page.refresh_tabs_3")
 			tip = str(snap.get("stage_name", "")) + GameText.battle_ui("expedition_page.refresh_tabs.tip")
 		elif settlement.is_empty():
-			label += " · " + str(snap.get("stage_name",GameText.battle_ui("expedition_page.refresh_tabs_4")))
+			label = CopyFormat.meta(label, snap.get("stage_name", GameText.battle_ui("expedition_page.refresh_tabs_4")))
 		else:
 			var left := int(settlement.get("countdown",0))
 			label += GameText.battle_ui("expedition_page.refresh_tabs_5") + ("" if left<=0 else " %ds"%left)
@@ -582,7 +582,7 @@ func _show_stage() -> void:
 		if int(reward.get("metals", 0)) > 0: amounts.metals = int(reward.metals)
 		reward_label.set_amounts(amounts, "")
 		var reward_tip := GameText.tooltips("expedition_page.show_stage.reward_label") if previewing else (GameText.tooltips("expedition_page.show_stage.reward_label_2") if cleared else GameText.tooltips("expedition_page.show_stage.reward_label_3"))
-		var resource_line := CopyFormat.resource_bundle(amounts, CopyFormat.SEP_DOT, false, false, "", true)
+		var resource_line := CopyFormat.resource_bundle(amounts, CopyFormat.META_SPACE, false, false, "", true)
 		ResourceTooltip.assign(reward_label, reward_tip + ("\n" + resource_line if not resource_line.is_empty() else ""))
 	if previewing:
 		status.hide()
@@ -908,7 +908,7 @@ func _draw_charm_slip() -> void:
 	var font := UI.Typography.CAPTION
 	if font == null:
 		return
-	var title := "%s · %s" % [String(_active_charm_data.get("npc_name", "")), String(_active_charm_data.get("title", GameText.battle_ui("expedition_page.draw_charm_slip.title")))]
+	var title := CopyFormat.meta(String(_active_charm_data.get("npc_name", "")), String(_active_charm_data.get("title", GameText.battle_ui("expedition_page.draw_charm_slip.title"))))
 	var desc := String(_active_charm_data.get("summary", ""))
 	var w1 := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
 	var w2 := font.get_string_size(desc, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x

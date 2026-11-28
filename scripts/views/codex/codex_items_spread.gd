@@ -1,4 +1,5 @@
 extends Control
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## 「器物卷」百物器用图录 · 左目右鉴对开组件（Codex 7.0）
 ## 完整收录全仓 41 件物品（7 资材 / 8 补给 / 6 礼盒 / 10 珍玩 / 10 刀铭与油膏），
 ## 实时对接 BagShop / ForgeWorkshop / GameModel 快照，区分「持有 / 曾得 / 未拥」三阶状态，
@@ -894,7 +895,7 @@ func _refresh_detail() -> void:
 	var emeta := String(ent.get("extra_meta", ""))
 	if not emeta.is_empty():
 		sub_parts.append(emeta)
-	subtitle_label.text = "  ·  ".join(sub_parts)
+	subtitle_label.text = CopyFormat.join_meta(sub_parts)
 
 	# 情境直达按钮（持有优先行囊，未拥有直达获取处；按当前宿主支持页面动态显隐）
 	var target_jump := _resolve_jump_target(ent)

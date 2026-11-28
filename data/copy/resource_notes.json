@@ -1,10 +1,10 @@
 {
 	"gold": "[[term:VERBS/recruit]]、[[term:VERBS/train]]与[[term:CAMPFIRE_NAME]]扩建",
-	"wood": "[[term:SETTLEMENT_NAME]]通用建材 · [[term:CAMPFIRE_NAME]]扩建与[[term:JOBS/ranger]][[term:VERBS/enhance]]",
-	"iron": "[[term:JOBS/knight]]甲料 · [[term:PAGE_SHORT/forge]][[term:VERBS/enhance]]与[[term:CAMPFIRE_NAME]]扩建",
-	"hide": "[[term:JOBS/rogue]]轻甲料 · [[term:PAGE_SHORT/forge]][[term:VERBS/enhance]]",
-	"dust": "[[term:JOBS/mage]]法术料 · [[term:PAGE_SHORT/forge]][[term:VERBS/enhance]]",
-	"ash": "[[term:JOBS/cleric]]祝祷料 · [[term:PAGE_SHORT/forge]][[term:VERBS/enhance]]",
-	"amber": "[[term:JOBS/warden]]甲胄料 · [[term:PAGE_SHORT/forge]][[term:VERBS/enhance]]",
-	"metals": "[[term:VERBS/breakthrough]]与[[term:VERBS/awaken]] · 星台每 12 小时凝 1 枚"
+	"wood": "[[term:SETTLEMENT_NAME]]通用建材 [[term:CAMPFIRE_NAME]]扩建与[[term:JOBS/ranger]][[term:VERBS/enhance]]",
+	"iron": "[[term:JOBS/knight]]甲料 [[term:PAGE_SHORT/forge]][[term:VERBS/enhance]]与[[term:CAMPFIRE_NAME]]扩建",
+	"hide": "[[term:JOBS/rogue]]轻甲料 [[term:PAGE_SHORT/forge]][[term:VERBS/enhance]]",
+	"dust": "[[term:JOBS/mage]]法术料 [[term:PAGE_SHORT/forge]][[term:VERBS/enhance]]",
+	"ash": "[[term:JOBS/cleric]]祝祷料 [[term:PAGE_SHORT/forge]][[term:VERBS/enhance]]",
+	"amber": "[[term:JOBS/warden]]甲胄料 [[term:PAGE_SHORT/forge]][[term:VERBS/enhance]]",
+	"metals": "[[term:VERBS/breakthrough]]与[[term:VERBS/awaken]] 星台每 12 小时凝 1 枚"
 }

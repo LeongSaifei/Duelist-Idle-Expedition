@@ -1,4 +1,5 @@
 extends RefCounted
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## 「岁时卷」纯净四目观天岁时数据目录（Codex 8.0）
 ## 严格收录 53 枚纯气候与岁时印录，与「器物卷」（物品）及「营地历书」（预报/祈天工具）职责彻底分离：
 ##   1. phenomena — 12 罕见天象奇观
@@ -307,7 +308,7 @@ static func resolve_entries(chronicle: Dictionary, live_context := {}) -> Array[
 			"trigger_text": GameText.codex_ui("codex_almanac_catalog.resolve_entries.trigger_text_2") % [SEASON_NAMES[s_idx], d0],
 			"blessing_title": GameText.codex_ui("codex_almanac_catalog.resolve_entries.blessing_title") % tname,
 			"blessing_short": GameText.codex_ui("codex_almanac_catalog.resolve_entries.blessing_short"),
-			"lore": "%s · %s" % [phen, custom] if not custom.is_empty() else phen,
+			"lore": CopyFormat.meta(phen, custom) if not custom.is_empty() else phen,
 		})
 
 	# 4. 岁时节庆与营地事件 (12: 8 传统节庆 + 4 营地事件)
@@ -346,7 +347,7 @@ static func resolve_entries(chronicle: Dictionary, live_context := {}) -> Array[
 			"index": i,
 			"kind": kind,
 			"name": String(spec.name),
-			"subtitle": ("%s · %s" % [GameText.codex_ui("codex_almanac_catalog.resolve_entries_7") if is_fest else GameText.codex_ui("codex_almanac_catalog.resolve_entries_8"), sched_short]),
+			"subtitle": (CopyFormat.meta(GameText.codex_ui("codex_almanac_catalog.resolve_entries_7") if is_fest else GameText.codex_ui("codex_almanac_catalog.resolve_entries_8"), sched_short)),
 			"season_idx": s_idx,
 			"mood": oid,
 			"accent_hex": String(full.get("color", "9e4232")),

@@ -1,4 +1,5 @@
 extends "res://scripts/views/shared/character_browser.gd"
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Read-only character codex. New artwork never assigns combat rules or roster jobs.
 const Bindings = preload("res://scripts/views/shared/scene_bindings.gd")
 const Library = preload("res://scripts/views/shared/character_library.gd")
@@ -116,7 +117,7 @@ func select(id: String) -> void:
 	selected = id
 	_last_selection[category] = id
 	title.text = library.title(id)
-	subtitle.text = library.group_title(id) + " · " + str(library.entries[id].name)
+	subtitle.text = CopyFormat.meta(library.group_title(id), library.entries[id].name)
 	show_character(library, id, true)
 	# A matching search must preserve the chosen action and reading position.
 	# Empty results pause the preview, so restore the user's playback preference.

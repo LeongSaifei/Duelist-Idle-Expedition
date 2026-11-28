@@ -10,5 +10,5 @@
 	"stage_locked_hint": "关卡尚未解锁。查看关卡的解锁条件。",
 	"enter_battle_tip": "进入所选关卡（Enter）",
 	"load_failed_hint": "关卡加载失败。返回舆图后重试。",
-	"slot_drag_tip_fmt": "第 %d 位 · 拖动换位，拖出下阵"
+	"slot_drag_tip_fmt": "第 %d 位 拖动换位，拖出下阵"
 }

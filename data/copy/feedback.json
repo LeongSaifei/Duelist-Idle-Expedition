@@ -18,7 +18,7 @@
 	"oil_bag_desc_fmt": "%s可为%s或%s[[term:VERBS/apply_oil]]，败退不扣次数。",
 	"item_missing": "[[term:PAGE_FULL/bag]]里没有这件物品",
 	"fortune_cap_fmt": "[[term:ITEMS/fortune_omamori]]剩余场次已满（上限 %d 场）",
-	"gift_can_claim_keepsake": " · 可免费领[[term:BOND_TITLES/5]]信物",
+	"gift_can_claim_keepsake": " 可免费领[[term:BOND_TITLES/5]]信物",
 	"gift_sent_fmt": "已将「%s」送给 %s%s",
 	"sell_item_fmt": "已[[term:VERBS/sell]]「%s」×%d，获得 %d [[icon:gold]]。",
 	"sell_inscription_fmt": "已[[term:VERBS/sell]]「%s」，获得 %d [[icon:gold]]。",

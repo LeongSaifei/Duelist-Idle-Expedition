@@ -135,7 +135,7 @@ static func _lobby_card(host: Control, presentation: Dictionary, entry: Dictiona
 	var title := Label.new()
 	var hero_name := String(hero.get("name", "?"))
 	var hero_job := String(hero.get("job", ""))
-	title.text = "%s · %s" % [hero_name, hero_job] if not hero_job.is_empty() and hero_job != hero_name else hero_name
+	title.text = CopyFormat.meta(hero_name, hero_job) if not hero_job.is_empty() and hero_job != hero_name else hero_name
 	title.tooltip_text = GameText.tooltips("camp_lobby_presenter.title.format") % [hero_job, hero.get("role", "")]
 	title.mouse_filter = Control.MOUSE_FILTER_PASS
 	title.theme_type_variation = "SectionLabel"
@@ -164,7 +164,7 @@ static func _lobby_card(host: Control, presentation: Dictionary, entry: Dictiona
 			highlights.append({"hp":GameText.camp_ui("camp_lobby_presenter.lobby_card.hp"),"atk":GameText.camp_ui("camp_lobby_presenter.lobby_card.atk"),"spd":GameText.camp_ui("camp_lobby_presenter.lobby_card.spd")}[key]+str(tiers[key]))
 	talent.tooltip_text = talent.text
 	talent.mouse_filter = Control.MOUSE_FILTER_PASS
-	talent.text = " · ".join(highlights) if not highlights.is_empty() else GameText.camp_ui("camp_lobby_presenter.lobby_card.talent_text_2")
+	talent.text = CopyFormat.join_meta(highlights) if not highlights.is_empty() else GameText.camp_ui("camp_lobby_presenter.lobby_card.talent_text_2")
 	text.add_child(talent)
 	var availability := Label.new()
 	availability.theme_type_variation = "CaptionLabel"

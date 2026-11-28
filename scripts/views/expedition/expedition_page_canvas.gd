@@ -1,4 +1,5 @@
 extends RefCounted
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Builds expedition map controls, chapter chrome and the departure overlay.
 
 
@@ -475,7 +476,7 @@ static func _rebuild_chapter_popup_items(host: Control) -> void:
 		inner.add_child(col)
 
 		var title_lbl  := Label.new()
-		title_lbl.text = "%s · %s" % [num, name]
+		title_lbl.text = CopyFormat.meta(num, name)
 		title_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		UI.Typography.apply(title_lbl, &"heading" if is_current else &"body")
 		title_lbl.add_theme_font_size_override("font_size", 12)

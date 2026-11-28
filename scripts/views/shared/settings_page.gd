@@ -1,4 +1,5 @@
 extends BoxContainer
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Handcrafted Japanese pixel study desk & dual-page open washi ledger for 旅途设置 (1120x700).
 ## Zero wireframe outer borders: depth comes from 560x350 integer-pixel walnut desk art,
 ## daytime/lantern shader atmosphere, live left-folio specimen illustrations, direct-on-washi
@@ -1452,7 +1453,7 @@ func show_conditions(state: Dictionary, season: int, weather: int) -> void:
 	if not occ_name.is_empty():
 		cond_parts.append(occ_name)
 	cond_parts.append(String(Calendar.WEATHERS[_last_weather].name))
-	almanac.get_node("Summary/Report/Conditions").text = " · ".join(cond_parts)
+	almanac.get_node("Summary/Report/Conditions").text = CopyFormat.join_meta(cond_parts)
 	var blessing := Calendar.climate_blessing_at(int(state.day), _last_season, _last_weather, 720.0, String(state.get("festival_id", "")), String(state.get("special_event_id", "")))
 	var bl_lbl: Label = almanac.get_node("BlessingLine")
 	var bl_title := String(blessing.get("title", ""))

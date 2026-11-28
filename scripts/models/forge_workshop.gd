@@ -420,7 +420,7 @@ static func _combat_effect_text(rows: Array, oil: bool) -> String:
 				parts.append(GameText.forge_ui("forge_workshop.combat_effect_text_8") % snappedf(value, 0.01))
 			"backswing_sub":
 				parts.append(GameText.forge_ui("forge_workshop.combat_effect_text_9") % snappedf(value, 0.01))
-	return " · ".join(parts)
+	return CopyFormat.join_meta(parts)
 
 
 static func _effect_percent(rate: float) -> int:

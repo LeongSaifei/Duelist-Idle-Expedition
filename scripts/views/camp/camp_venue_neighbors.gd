@@ -1,5 +1,6 @@
 @tool
 extends Control
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Reusable Living Multi-Building Neighbors Layer ("营地各建筑漫步邻里") for 1120x700 architectural scenes.
 ## Mounts inside Storehouse (土藏库房), Recruit Teahouse (招贤茶寮), Residence 1F Lobby (居所町家),
 ## Sparring Dojo (演武道场), and Headquarters Courtyard (本阵庭院).
@@ -354,7 +355,7 @@ func apply_venue_feedback(result: Dictionary) -> void:
 			show_bubble(wid, wline, true)
 			var wpop := GameText.npc_interactions("camp_courtyard_neighbors.apply_venue_feedback.wpop")
 			if not rew.is_empty():
-				wpop += " · " + rew
+				wpop = CopyFormat.meta(wpop, rew)
 			_popups.append({"npc_id": wid, "text": wpop, "negative": false, "life": 0.0, "max_life": 2.0})
 			_spawn_venue_particles(_foot_for(wid) - Vector2(0.0, 38.0))
 		if has_npc(lid):
@@ -378,9 +379,9 @@ func apply_venue_feedback(result: Dictionary) -> void:
 		var pop := GameText.npc_interactions("camp_neighbors_stage.play_interaction_vfx.pop_txt") if is_wake else GameText.npc_interactions("camp_courtyard_neighbors.apply_venue_feedback.pop")
 		if not is_wake:
 			if not rew.is_empty():
-				pop += " · " + rew
+				pop = CopyFormat.meta(pop, rew)
 			elif not tag.is_empty():
-				pop = tag + " · " + pop
+				pop = CopyFormat.meta(tag, pop)
 		_popups.append({
 			"npc_id": nid,
 			"text": pop,

@@ -1,5 +1,6 @@
 @tool
 extends Control
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const Bindings = preload("res://scripts/views/shared/scene_bindings.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
@@ -639,8 +640,8 @@ func _sync_daylight(explicit_game_seconds := -1.0, manual := false, saved: Dicti
 	var hh := (minute / 60) % 24
 	var mm := minute % 60
 	var season_char: String = String(Calendar.SEASONS[season]).left(1)
-	_climate_full_text = "%s %d°C · %02d:%02d" % [season_char, roundi(temperature), hh, mm]
-	_climate_compact_text = "%s · %02d:%02d" % [season_char, hh, mm]
+	_climate_full_text = CopyFormat.meta("%s %d°C" % [season_char, roundi(temperature)], "%02d:%02d" % [hh, mm])
+	_climate_compact_text = CopyFormat.meta(season_char, "%02d:%02d" % [hh, mm])
 	var weather_name: String = Calendar.WEATHERS[int(conditions.weather)].name
 	$Almanac/Summary/SeasonIcon.season = season
 	$Almanac/Summary/SeasonIcon.visible = false
@@ -680,7 +681,7 @@ func _sync_daylight(explicit_game_seconds := -1.0, manual := false, saved: Dicti
 		extra_hint += GameText.camp_ui("camp_dock.sync_daylight_2") % [bl_title, String(climate_blessing.get("short", ""))]
 	var ph_tag := String(phenomena.get("highlight_tag", ""))
 	if not ph_tag.is_empty():
-		extra_hint += " · %s" % ph_tag
+		extra_hint = CopyFormat.meta(extra_hint, ph_tag)
 	var occ_acc := ("，%s" % occ_name) if not occ_name.is_empty() else ""
 	nav.almanac.accessibility_name = GameText.camp_ui("camp_dock.sync_daylight.nav_almanac_accessibility_name") % [Calendar.SEASONS[season], term_name, occ_acc, moon_name, weather_name, temperature]
 	nav.almanac.tooltip_text = GameText.tooltips("camp_dock.sync_daylight.nav_almanac") % [String(conditions.get("date_label", "")), term_name, moon_name, temperature, feels, weather_name, extra_hint]

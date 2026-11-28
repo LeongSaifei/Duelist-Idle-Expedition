@@ -3,14 +3,14 @@ extends RefCounted
 ##
 ## 统一约束：
 ## - 等级统一 Lv.N（不混用 LV / N级）；
-## - 数量/倍率统一 ×，负增量统一 Unicode 减号 −，演进流向统一 →，信息间隔统一「 · 」；
+## - 数量/倍率统一 ×，负增量统一 Unicode 减号 −，演进流向统一 →，并列信息用窄空格；
 ## - 资材包严格按 Glossary.RESOURCE_ORDER 顺序输出；
 ## - 按钮文案保持单动作简洁表达（≤ 6 字），详情与数值归入副注或悬浮提示。
 
 const Glossary = preload("res://scripts/contracts/glossary.gd")
+const Spacing = preload("res://scripts/contracts/copy_spacing.gd")
 
-const SEP_DOT := " · "
-const SEP_SPACE := "  "
+const META_SPACE := Spacing.GAP
 const SEP_ARROW := " → "
 const SYM_MUL := "×"
 const SYM_MINUS := "−"
@@ -121,13 +121,16 @@ static func arrow_step(before_text: String, after_text: String) -> String:
 	return "%s%s%s" % [before_text, SEP_ARROW, after_text]
 
 
-static func join_meta(parts: Array, sep := SEP_DOT) -> String:
-	var cleaned: PackedStringArray = []
-	for item in parts:
-		var text := String(item).strip_edges()
-		if not text.is_empty():
-			cleaned.append(text)
-	return sep.join(cleaned)
+static func meta(left, right) -> String:
+	return join_meta([left, right])
+
+
+static func join_meta(parts, sep := META_SPACE) -> String:
+	return Spacing.join_parts(parts, sep)
+
+
+static func split_meta(text: String, allow_empty := true, maxsplit := 0) -> PackedStringArray:
+	return Spacing.clean(text).split(META_SPACE, allow_empty, maxsplit)
 
 
 static func resource_icon(res_id: String) -> String:
@@ -146,7 +149,7 @@ static func resource_item(res_id: String, amount: int, signed := false, use_mul 
 
 static func resource_bundle(
 	bundle: Dictionary,
-	sep := SEP_DOT,
+	sep := META_SPACE,
 	signed := false,
 	use_mul := false,
 	empty_text := "",
@@ -167,12 +170,12 @@ static func resource_bundle(
 
 static func member_status(lv: int, team_index := -1) -> String:
 	if team_index >= 0:
-		return join_meta([level(lv), Glossary.team_name(team_index)])
+		return meta(level(lv), Glossary.team_name(team_index))
 	return level(lv)
 
 
 static func shortcut_hint(label: String, key_text: String) -> String:
-	return join_meta([label, key_text])
+	return meta(label, key_text)
 
 
 static func is_concise_button(label: String, max_chars := 6) -> bool:

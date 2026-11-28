@@ -705,9 +705,9 @@ func show_npc_result(result: Dictionary) -> void:
 		pop = GameText.forge_ui("forge_page.show_npc_result.pop") if delta > 0 else GameText.forge_ui("forge_page.show_npc_result.pop_2")
 		if delta > 0:
 			if not rew.is_empty():
-				pop += " · " + rew
+				pop = CopyFormat.meta(pop, rew)
 			elif not tag.is_empty():
-				pop = tag + " · " + pop
+				pop = CopyFormat.meta(tag, pop)
 	if stage != null:
 		stage.trigger_fx("genzo")
 		stage.show_genzo_bubble(line, delta > 0, pop, delta < 0)
@@ -916,7 +916,7 @@ func _configure_primary_seal(label: String, enabled: bool, cost_text: String, re
 	var blocked := not enabled and not reason.is_empty()
 	var details := cost_text
 	if blocked:
-		details = reason if details.is_empty() else "%s · %s" % [details, reason]
+		details = reason if details.is_empty() else CopyFormat.meta(details, reason)
 	details = ResourceTooltip.mark_amounts(details)
 	ledge_cost.add_theme_color_override("default_color", Color("f2cb8c") if blocked else Color("e8d6b7"))
 	ledge_cost.set_description(details)
@@ -1131,7 +1131,7 @@ func _fill_inscription_rack_mode(rack: Array) -> void:
 	if tier_val >= ForgeWorkshop.MAX_INSCRIPTION_TIER:
 		_configure_primary_seal(GameText.forge_ui("forge_page.fill_inscription_rack_mode_4"), false, "", "", Callable())
 	else:
-		var lbl := "%s · %s" % [Glossary.verb("refine"), roman[clampi(next_tier - 1, 0, 2)]]
+		var lbl := CopyFormat.meta(Glossary.verb("refine"), roman[clampi(next_tier - 1, 0, 2)])
 		var cost_txt := _cost_with_discount(selected_item.get("next_cost", {}))
 		_configure_primary_seal(lbl, bool(t_offer.get("ok", false)), cost_txt, String(t_offer.get("reason", "")), func():
 			_emit_forge("forge_upgrade_inscription", str(cur_uid), "inscriptions", "forge_anvil", GameText.forge_ui("forge_page.fill_inscription_rack_mode_5")))
@@ -1448,7 +1448,7 @@ func _fill_smelt_bench() -> void:
 		miss.append(GameText.forge_ui("forge_page.fill_smelt_bench_4", true) % (gold_need - have_gold))
 	var fee_txt := GameText.forge_ui("forge_page.fill_smelt_bench.exchange", true) % [
 		CopyFormat.resource_icon(_smelt_from), in_amt, gold_need, CopyFormat.resource_icon(_smelt_to), out_amt]
-	_configure_primary_seal("%s · +%d %s" % [Glossary.verb("smelt"), out_amt, Data.material_name(_smelt_to)], can_smelt, fee_txt, " / ".join(miss), func():
+	_configure_primary_seal(CopyFormat.meta(Glossary.verb("smelt"), "+%d %s" % [out_amt, Data.material_name(_smelt_to)]), can_smelt, fee_txt, " / ".join(miss), func():
 		_emit_forge("forge_smelt", "%s@%s@%d" % [_smelt_from, _smelt_to, _smelt_batches], "smelt", "furnace_bellows", GameText.forge_ui("forge_page.fill_smelt_bench_5")))
 
 
@@ -1619,7 +1619,7 @@ func _fill_doctrines_scroll() -> void:
 	if s_lv < s_max:
 		var offer: Dictionary = selected_doc.action
 		var did := String(selected_doc.id)
-		_configure_primary_seal("%s · Lv.%d" % [Glossary.verb("research"), s_lv + 1], bool(offer.ok), _cost_with_discount(selected_doc.cost), String(offer.reason), func():
+		_configure_primary_seal(CopyFormat.meta(Glossary.verb("research"), CopyFormat.level(s_lv + 1)), bool(offer.ok), _cost_with_discount(selected_doc.cost), String(offer.reason), func():
 			_emit_forge("forge_research", did, "doctrines", "recruit_seal", GameText.forge_ui("forge_page.fill_inscription_rack_mode_5")))
 	else:
 		_configure_primary_seal(GameText.forge_ui("forge_page.fill_doctrines_scroll_2"), false, "", "", Callable())
@@ -1725,7 +1725,7 @@ func _fill_oils_cauldron() -> void:
 		tbtn.disabled = (not can_direct_apply) and (not can_brew_apply)
 
 		if has_oil:
-			tbtn.action_sub = "%s · %d" % [active_name.left(2), charges]
+			tbtn.action_sub = CopyFormat.meta(active_name.left(2), charges)
 		elif can_direct_apply:
 			tbtn.action_sub = GameText.forge_ui("forge_page.fill_oils_cauldron.tbtn_action_sub")
 		elif can_brew_apply:
@@ -1750,7 +1750,7 @@ func _fill_oils_cauldron() -> void:
 		team_row.add_child(tbtn)
 
 	# Bottom Walnut Action Ledge: Pure Stockpile Craft Seal
-	_configure_primary_seal(Glossary.verb("brew") + " · +1", bool(brew_offer.ok), _cost_with_discount(selected_oil.cost), String(brew_offer.reason), func():
+	_configure_primary_seal(CopyFormat.meta(Glossary.verb("brew"), "+1"), bool(brew_offer.ok), _cost_with_discount(selected_oil.cost), String(brew_offer.reason), func():
 		_emit_forge("forge_brew_oil", oid, "oils", "oil_brew", GameText.forge_ui("forge_page.fill_oils_cauldron_2")))
 
 
@@ -1830,7 +1830,7 @@ static func _cost_summary(cost: Dictionary) -> String:
 		var amt := int(mats[mk])
 		if amt > 0:
 			parts.append("%s %d" % [Data.material_name(String(mk)), amt])
-	return " · ".join(parts)
+	return CopyFormat.join_meta(parts)
 
 
 func snapshot_domains() -> Array[String]:

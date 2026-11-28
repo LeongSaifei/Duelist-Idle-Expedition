@@ -143,7 +143,7 @@ func _run() -> void:
 		"wave": 2,
 		"waves": 4,
 		"seconds": 38,
-		"stage": "风林 · 第四关",
+		"stage": "风林 第四关",
 		"unit_stats": [
 			{"name": "守卫", "visual": "Humans/Knight/Knight", "damage_dealt": 640.0, "damage_taken": 1420.0, "fallen_wave": 2},
 			{"name": "弓手", "visual": "Humans/Ranger/Ranger", "damage_dealt": 980.0, "damage_taken": 510.0, "fallen_wave": 2},

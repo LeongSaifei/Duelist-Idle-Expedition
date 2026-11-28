@@ -1,4 +1,5 @@
 extends RefCounted
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Applies the active entry to the detail folio and character stage.
 
 
@@ -46,7 +47,7 @@ static func _refresh_detail(host: Control, preserve_stage := false) -> void:
 	var cn_num  := CodexCard.format_cn_serial(serial_num)
 	var place  = host._concise_place(enc_meta)
 
-	host.detail_serial.text = "%s · %s" % [vol_name, cn_num]
+	host.detail_serial.text = CopyFormat.meta(vol_name, cn_num)
 	host._refresh_page_counter()
 
 	var tier  := "unseen" if masked else ("sketch" if state in ["seen", "unrecruited", "locked"] else ("upcoming" if state == "upcoming" else ("boss" if is_boss else "collected")))
@@ -96,7 +97,7 @@ static func _refresh_detail(host: Control, preserve_stage := false) -> void:
 			var lv  := int(mdata.get("member", {}).get("level", 1))
 			var gear  := int(mdata.get("member", {}).get("gear", 0))
 			_set_detail_seal(host, GameText.codex_ui("codex_entry_presenter.refresh_detail_4"), Color("526d4a"), Color("fbf3df"), false)
-			host.detail_sub.text = ("%s  ·  Lv.%d  +%d" % [group_title, lv, gear]) if gear > 0 else ("%s  ·  Lv.%d" % [group_title, lv])
+			host.detail_sub.text = (CopyFormat.meta(group_title, "Lv.%d  +%d" % [lv, gear])) if gear > 0 else (CopyFormat.meta(group_title, "Lv.%d" % lv))
 		elif state == "recruited":
 			_set_detail_seal(host, GameText.codex_ui("codex_almanac_catalog.resolve_entries_3"), Color("526d4a"), Color("fbf3df"), false)
 			host.detail_sub.text = group_title
@@ -105,7 +106,7 @@ static func _refresh_detail(host: Control, preserve_stage := false) -> void:
 			host.detail_sub.text = group_title
 		elif state == "locked" and not mdata.is_empty():
 			_set_detail_seal(host, GameText.codex_ui("codex_entry_presenter.refresh_detail_6"), Color("8c7e6a"), Color("f6eedc"), false)
-			host.detail_sub.text = "%s  ·  %s" % [group_title, String(mdata.unlock_text)]
+			host.detail_sub.text = CopyFormat.meta(group_title, String(mdata.unlock_text))
 		else:
 			_set_detail_seal(host, GameText.codex_ui("codex_entry_presenter.refresh_detail_3"), Color("8a7c66"), Color("f6eedc"), false)
 			host.detail_sub.text = group_title

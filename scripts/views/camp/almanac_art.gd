@@ -1,4 +1,5 @@
 extends RefCounted
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 static var SHICHEN_BRANCHES: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/almanac_ui.json").data["almanac_art.shichen_branches"])
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const PixelPainter = preload("res://scripts/views/shared/pixel_painter.gd")
@@ -1741,8 +1742,8 @@ class AlmanacThermalCurve extends Control:
 			draw_circle(Vector2(sx, sy), 3.3 if pinned else 3.1, sc, true, -1, true)
 			draw_circle(Vector2(sx, sy), 1.2, Color("fbf5e7"), true, -1, true)
 			var ph_hits := active_phenomena_at(scrub_minute)
-			var ph_suffix := (" · " + ph_hits[0]) if not ph_hits.is_empty() else ""
-			var readout := "%s · %.1f°C%s" % [_clock_label(scrub_minute), st, ph_suffix]
+			var ph_suffix := (CopyFormat.META_SPACE + ph_hits[0]) if not ph_hits.is_empty() else ""
+			var readout := CopyFormat.meta(_clock_label(scrub_minute), "%.1f°C%s" % [st, ph_suffix])
 			var rw := f.get_string_size(readout, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
 			var pin_pad := 10.0 if pinned else 0.0
 			var pill_w := rw + 12.0 + pin_pad

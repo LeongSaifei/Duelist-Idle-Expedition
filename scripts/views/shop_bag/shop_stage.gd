@@ -21,7 +21,7 @@ signal empty_clicked()
 
 static var HOTSPOTS := {
 	"daily": {"rect": Rect2(28, 114, 152, 134), "label": GameText.shop_bag_ui("shop_stage.hotspots.daily.label"), "anchor_x": 0.19},
-	"proprietor": {"rect": Rect2(236, 152, 76, 62), "label": Glossary.NPC_NAMES["innkeeper_osuzu"] + " · " + Glossary.NPC_TITLES["innkeeper_osuzu"], "anchor_x": 0.49},
+	"proprietor": {"rect": Rect2(236, 152, 76, 62), "label": Glossary.npc_display("innkeeper_osuzu"), "anchor_x": 0.49},
 	"sell": {"rect": Rect2(196, 198, 166, 66), "label": GameText.shop_bag_ui("shop_stage.hotspots.sell.label"), "anchor_x": 0.50},
 	"staples": {"rect": Rect2(384, 72, 148, 174), "label": GameText.shop_bag_ui("shop_stage.hotspots.staples.label"), "anchor_x": 0.82},
 }

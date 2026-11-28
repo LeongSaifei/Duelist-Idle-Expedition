@@ -1,5 +1,6 @@
 class_name GameWindowShell
 extends RefCounted
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Dock/floating/concealed window transitions, mouse passthrough polygons, floating status bar, and management page chrome.
 ## Stateless collaborator operating on GameView (zero RefCounted back-references).
 
@@ -125,7 +126,7 @@ static func update_floating(view: Control) -> void:
 		int(first.get("cap", view.presentation.party_limit)),
 	]
 	if not second.is_empty():
-		party_label += " · %s %d/%d" % [Glossary.team_name(1), int(second.get("count", 0)), int(second.get("cap", 0))]
+		party_label = CopyFormat.meta(party_label, "%s %d/%d" % [Glossary.team_name(1), int(second.get("count", 0)), int(second.get("cap", 0))])
 	view.floating_status.set_camp_status(
 		party_label,
 		GameText.interface("game_window_shell.update_floating") % [ResourceText.compact_amount(int(view.presentation.gold)), ResourceText.compact_amount(int(view.presentation.wood))],

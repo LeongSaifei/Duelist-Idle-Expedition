@@ -219,21 +219,21 @@
 		"tooltip_text": "导出 JSON 备份"
 	},
 	"Main/Body/Pages/Progress/Content/SaveHeader/Sep1": {
-		"text": "·"
+		"text": " "
 	},
 	"Main/Body/Pages/Progress/Content/SaveHeader/ImportSaveButton": {
 		"text": "导入",
 		"tooltip_text": "导入 JSON（自动备份旧档）"
 	},
 	"Main/Body/Pages/Progress/Content/SaveHeader/Sep2": {
-		"text": "·"
+		"text": " "
 	},
 	"Main/Body/Pages/Progress/Content/SaveHeader/OpenSaveDirButton": {
 		"text": "目录",
 		"tooltip_text": "打开存档目录"
 	},
 	"Main/Body/Pages/Progress/Content/ArchiveStrip/Row/ArchiveMeta": {
-		"text": "[[term:CAMPFIRE_NAME]] Lv.1 · [[term:GUILD_NAME]] 1 人 · 第 1-1 关"
+		"text": "[[term:CAMPFIRE_NAME]] Lv.1 [[term:GUILD_NAME]] 1 人 第 1-1 关"
 	},
 	"Main/Body/Pages/Progress/Content/ArchiveStrip/Row/SettingsSave": {
 		"text": "每 10 秒及退出时自动保存"

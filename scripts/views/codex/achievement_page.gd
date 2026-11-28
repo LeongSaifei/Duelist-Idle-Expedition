@@ -823,7 +823,7 @@ func _add_stage(id: int, caption: String) -> void:
 		button.add_theme_stylebox_override(state, _category_style(state in ["pressed", "hover_pressed"], state in ["hover", "hover_pressed"]))
 	var focus := UI.make_box(Color.TRANSPARENT, Color("b28b4d"), 3, 2)
 	button.add_theme_stylebox_override("focus", focus)
-	var title := caption.get_slice("·", 1).strip_edges() if caption.contains("·") else caption
+	var title := CopyFormat.split_meta(caption, true, 1)[-1]
 	button.set_pressed_no_signal(id == 0)
 	button.mouse_entered.connect(func():
 		if is_visible_in_tree() and get_window().visible and not button.button_pressed:

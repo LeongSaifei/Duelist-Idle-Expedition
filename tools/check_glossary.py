@@ -312,6 +312,40 @@ def scan_copy_format_symbols() -> list[str]:
     return violations
 
 
+def scan_middle_dots() -> list[str]:
+    """Reject the legacy separator in authored game text and runtime literals."""
+    violations = []
+    raw_dot = re.compile(r"\u00b7|\\u00b7", re.IGNORECASE)
+    gd_tokens = re.compile(STRING_LITERAL_RE.pattern + r"|#.*$")
+    assets = ROOT / "assets/ui/icons"
+    inputs = [
+        *(ROOT / "scripts").rglob("*.gd"),
+        *(ROOT / "scenes").rglob("*.tscn"),
+        *(ROOT / "data").rglob("*.json"),
+        assets / "source/manifest.json",
+        assets / "frames/manifest.json",
+        assets / "frames/expedition/landmarks.json",
+    ]
+    for path in sorted(inputs):
+        rel = path.relative_to(ROOT).as_posix()
+        if any(part in SKIP_DIRS for part in path.relative_to(ROOT).parts):
+            continue
+        for line_no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if path.suffix == ".gd":
+                for match in gd_tokens.finditer(line):
+                    if match[1] is None:
+                        break
+                    if not raw_dot.search(match[1]):
+                        continue
+                    if rel == "scripts/contracts/copy_spacing.gd" and line.startswith("const LEGACY_GAP :="):
+                        continue
+                    violations.append(f"{rel}:{line_no}: use CopyFormat.meta() or CopyFormat.join_meta() for parallel copy")
+                    break
+            elif raw_dot.search(line):
+                violations.append(f"{rel}:{line_no}: use a single U+2009 thin space in copy templates")
+    return violations
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Check codebase and docs against Glossary retired terms.")
     parser.add_argument("--docs", action="store_true", help="Also scan active Markdown documentation.")
@@ -325,6 +359,7 @@ def main() -> int:
     errors.extend(check_character_names_sync(jobs))
     errors.extend(check_catalog_invariants(glossary_text))
     errors.extend(scan_copy_format_symbols())
+    errors.extend(scan_middle_dots())
     errors.extend(scan_scripts(retired))
     errors.extend(scan_scenes(retired))
     errors.extend(scan_data(retired))

@@ -1,4 +1,5 @@
 extends RefCounted
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Builds and updates the battle HUD, unit card and deployment bench.
 
 
@@ -650,7 +651,7 @@ static func _update_hud(host: Control, snapshot: Dictionary) -> void:
 	var wave  := clampi(int(snapshot.get("wave", 0)) + 1, 1, waves)
 	var title  := str(snapshot.get("stage_name", ""))
 	if title.is_empty():
-		title = str(snapshot.get("settlement", {}).get("stage", "")).split("·")[-1].strip_edges()
+		title = CopyFormat.split_meta(str(snapshot.get("settlement", {}).get("stage", "")))[-1]
 	host.stage_label.text = title if not title.is_empty() else str(snapshot.get("map", {}).get("name", GameText.battle_ui("expedition_provider.stage_name")))
 	if deploying:
 		if host._settling:

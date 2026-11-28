@@ -191,7 +191,7 @@ static func _present_visitors_status(host: Control, snapshot: Dictionary) -> voi
 	if full:
 		parts.append(GameText.camp_ui("camp_management_presenter.present_visitors_status_4") % [count, limit])
 		parts.append(GameText.camp_ui("camp_management_presenter.present_visitors_status_2") % next_level if next_level > 0 else GameText.camp_ui("camp_management.next_2"))
-	host.visitor_status.text = " · ".join(parts)
+	host.visitor_status.text = CopyFormat.join_meta(parts)
 	host.visitor_status.tooltip_text = host.roster_cap_plaque.tooltip_text if host.roster_cap_plaque != null else host.visitor_status.text
 
 
