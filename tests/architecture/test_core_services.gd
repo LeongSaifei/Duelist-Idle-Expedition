@@ -73,8 +73,8 @@ func _test_copy_term_references() -> void:
 		"copy terms resolve before numeric formatting")
 	check(CopyCatalog.item_desc("sandglass").contains(gold),
 		"item description uses the glossary resource name")
-	var template := "[[term:ITEMS/timber_bundle]] {count} [[term:RESOURCES/wood]]"
-	check(Glossary.resolve_copy(template).format({"count": 2}) == "%s 2 %s" % [
+	var template := "[[term:ITEMS/timber_bundle]] {count} [[term:RESOURCES/wood]]"
+	check(Glossary.resolve_copy(template).format({"count": 2}) == "%s 2 %s" % [
 		Glossary.ITEMS["timber_bundle"], Glossary.resource_name("wood")],
 		"copy term IDs compose with named parameters")
 	var nested: Variant = Glossary.resolve_copy_data([{"value": "[[term:TEAM_NAMES/0]]", "n": 2}])

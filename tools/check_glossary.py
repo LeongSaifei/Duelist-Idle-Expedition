@@ -312,10 +312,10 @@ def scan_copy_format_symbols() -> list[str]:
     return violations
 
 
-def scan_middle_dots() -> list[str]:
-    """Reject the legacy separator in authored game text and runtime literals."""
+def scan_legacy_separators() -> list[str]:
+    """Reject legacy separators in authored game text and runtime literals."""
     violations = []
-    raw_dot = re.compile(r"\u00b7|\\u00b7", re.IGNORECASE)
+    legacy_separator = re.compile(r"[\u00b7\u2009]|\\u(?:00b7|2009)", re.IGNORECASE)
     gd_tokens = re.compile(STRING_LITERAL_RE.pattern + r"|#.*$")
     assets = ROOT / "assets/ui/icons"
     inputs = [
@@ -335,14 +335,16 @@ def scan_middle_dots() -> list[str]:
                 for match in gd_tokens.finditer(line):
                     if match[1] is None:
                         break
-                    if not raw_dot.search(match[1]):
+                    if not legacy_separator.search(match[1]):
                         continue
-                    if rel == "scripts/contracts/copy_spacing.gd" and line.startswith("const LEGACY_GAP :="):
+                    if rel == "scripts/contracts/copy_spacing.gd" and line.startswith(
+                        ("const LEGACY_GAP :=", "const LEGACY_THIN_SPACE :=")
+                    ):
                         continue
                     violations.append(f"{rel}:{line_no}: use CopyFormat.meta() or CopyFormat.join_meta() for parallel copy")
                     break
-            elif raw_dot.search(line):
-                violations.append(f"{rel}:{line_no}: use a single U+2009 thin space in copy templates")
+            elif legacy_separator.search(line):
+                violations.append(f"{rel}:{line_no}: use a single U+2004 three-per-em space in copy templates")
     return violations
 
 
@@ -359,7 +361,7 @@ def main() -> int:
     errors.extend(check_character_names_sync(jobs))
     errors.extend(check_catalog_invariants(glossary_text))
     errors.extend(scan_copy_format_symbols())
-    errors.extend(scan_middle_dots())
+    errors.extend(scan_legacy_separators())
     errors.extend(scan_scripts(retired))
     errors.extend(scan_scenes(retired))
     errors.extend(scan_data(retired))

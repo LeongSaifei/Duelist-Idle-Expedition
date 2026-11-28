@@ -187,14 +187,14 @@ func _test_residence_iteration2_fixes(tree: SceneTree, check: Callable) -> void:
 
 	# 1. Verify default 1F-only owned view at Camp Lv.12, then stress-test 10-character multi-floor layout (reserved for 50-hero expansion).
 	check.call(res_page.hall_host.find_child("HallBottomHint", true, false) == null, "residence UI: bottom hint bar is completely removed from Residence Hall")
-	check.call(hall.floor_count() == 1 and String(hall.floor_plaque_text(0)) == "壹楼 大堂" and not hall._stair_up_rect.has_area(), "residence UI: Camp Lv.12 keeps Residence locked to recruited-only 1F without unrecruited guests")
+	check.call(hall.floor_count() == 1 and String(hall.floor_plaque_text(0)) == "壹楼 大堂" and not hall._stair_up_rect.has_area(), "residence UI: Camp Lv.12 keeps Residence locked to recruited-only 1F without unrecruited guests")
 	# Simulate future 50-hero (5-floor) expansion via present_roster unlocked_floors interface
 	hall.show_unrecruited_guests = true
 	game.render(snapshot)
 	await tree.process_frame
-	var plaque_clean: bool = String(hall.floor_plaque_text(0)) == "壹楼 大堂" and String(hall.floor_plaque_text(1)) == "贰楼 雅阁 名录"
+	var plaque_clean: bool = String(hall.floor_plaque_text(0)) == "壹楼 大堂" and String(hall.floor_plaque_text(1)) == "贰楼 雅阁 名录"
 	if hall.floor_count() >= 6:
-		plaque_clean = plaque_clean and String(hall.floor_plaque_text(5)) == "陆楼 别馆 名录"
+		plaque_clean = plaque_clean and String(hall.floor_plaque_text(5)) == "陆楼 别馆 名录"
 	for fi in range(hall.floor_count()):
 		var pt: String = hall.floor_plaque_text(fi)
 		plaque_clean = plaque_clean and not pt.contains("/")

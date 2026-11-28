@@ -1,6 +1,6 @@
 {
 	"banner_intro": "选摊位买卖，或与[[term:NPC_NAMES/innkeeper_osuzu]]交谈。",
-	"banner_day_fmt": "营历第 %d 日 选摊位买卖",
+	"banner_day_fmt": "营历第 %d 日 选摊位买卖",
 	"restock_tip": "摇铃更换今日[[term:SHOP_STATIONS/daily]]",
 	"sell_empty": "暂无可[[term:VERBS/sell]]物品。去[[term:PAGE_FULL/expedition]]收集珍玩。",
 	"sell_tray_hint": "选物品查看售价。[[term:RESOURCES/metals]]和信物不可[[term:VERBS/sell]]。",

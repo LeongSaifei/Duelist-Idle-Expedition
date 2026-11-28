@@ -1,6 +1,7 @@
 extends RefCounted
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const ThemeResource = preload("res://assets/ui/game_theme.tres")
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 
 func run(tree: SceneTree, check: Callable) -> void:
 	var coverage := true
@@ -27,7 +28,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 		var latin_coverage := true
 		for code in range(32, 127):
 			latin_coverage = latin_coverage and latin.has_char(code)
-		for character in "×÷−–— …１２３Ｌｖ％":
+		for character in "×÷−–—…１２３Ｌｖ％":
 			latin_coverage = latin_coverage and (latin.has_char(character.unicode_at(0)) or (chinese != null and chinese.has_char(character.unicode_at(0))))
 		check.call(latin_coverage, "readable UI font covers ASCII, UI punctuation and full-width labels: " + str(role))
 		var latin_coords := ts.font_get_variation_coordinates(font.get_rids()[0])
@@ -41,10 +42,16 @@ func run(tree: SceneTree, check: Callable) -> void:
 			check.call(is_equal_approx(float(cjk_coords.get(weight_tag, 0)), expected_cjk_w),
 				"rendered Chinese fallback RID preserves the intended real weight: " + str(role))
 		var native: int = Typography.ROLES[role].size
-		var thin_gap := font.get_string_size("\u2009", HORIZONTAL_ALIGNMENT_LEFT, -1, native).x
-		var double_gap := font.get_string_size("\u2009", HORIZONTAL_ALIGNMENT_LEFT, -1, native * 2).x
-		check.call(thin_gap > 0.0 and double_gap > thin_gap and absf(double_gap - thin_gap * 2.0) <= 1.0,
-			"thin copy spacing scales with the font size: " + str(role))
+		var small_gap_ok := true
+		for small_size in range(8, 13):
+			var together := font.get_string_size("甲队待命", HORIZONTAL_ALIGNMENT_LEFT, -1, small_size).x
+			var separated := font.get_string_size(CopyFormat.meta("甲队", "待命"), HORIZONTAL_ALIGNMENT_LEFT, -1, small_size).x
+			small_gap_ok = small_gap_ok and separated - together >= 3.0
+		check.call(small_gap_ok, "small copy spacing stays at least 3 canvas pixels: " + str(role))
+		var native_gap := font.get_string_size(CopyFormat.META_SPACE, HORIZONTAL_ALIGNMENT_LEFT, -1, native).x
+		var double_gap := font.get_string_size(CopyFormat.META_SPACE, HORIZONTAL_ALIGNMENT_LEFT, -1, native * 2).x
+		check.call(double_gap > native_gap and absf(double_gap - native_gap * 2.0) <= 1.0,
+			"copy spacing scales with the font size: " + str(role))
 		var digit_width := font.get_string_size("0", HORIZONTAL_ALIGNMENT_LEFT, -1, native).x
 		var tabular := digit_width > 0
 		for digit in "123456789":

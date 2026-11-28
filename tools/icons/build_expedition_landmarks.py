@@ -70,7 +70,7 @@ def main():
     for row, (prefix, caption) in enumerate(REGIONS):
         for column, kind in enumerate(KINDS):
             key = f"expedition_{prefix}{kind}"
-            definitions.append((key, row, column, f"{caption}\u2009{CAPTIONS[column]}"))
+            definitions.append((key, row, column, f"{caption}\u2004{CAPTIONS[column]}"))
     for key, caption in [(MASTER, "远征像素地标母版")] + [(item[0], item[3]) for item in definitions]:
         entry = {"category": "expedition", "source": f"expedition/{key}.png", "frames": ATLAS_PATH}
         catalog["icons"][key] = entry

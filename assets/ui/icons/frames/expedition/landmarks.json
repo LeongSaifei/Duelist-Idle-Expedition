@@ -1,6 +1,6 @@
 {
   "expedition_outpost": {
-    "caption": "风林 外围巡哨",
+    "caption": "风林 外围巡哨",
     "stage_id": "stage_001",
     "region_index": 0,
     "art_index": 0,
@@ -35,7 +35,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_pass": {
-    "caption": "风林 纵深推进",
+    "caption": "风林 纵深推进",
     "stage_id": "stage_002",
     "region_index": 0,
     "art_index": 1,
@@ -70,7 +70,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_supply": {
-    "caption": "风林 补给截断",
+    "caption": "风林 补给截断",
     "stage_id": "stage_003",
     "region_index": 0,
     "art_index": 2,
@@ -105,7 +105,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_camp": {
-    "caption": "风林 前锋营寨",
+    "caption": "风林 前锋营寨",
     "stage_id": "stage_004",
     "region_index": 0,
     "art_index": 3,
@@ -140,7 +140,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_duel": {
-    "caption": "风林 区域决斗",
+    "caption": "风林 区域决斗",
     "stage_id": "stage_005",
     "region_index": 0,
     "art_index": 4,
@@ -175,7 +175,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_highland_outpost": {
-    "caption": "秋原 外围巡哨",
+    "caption": "秋原 外围巡哨",
     "stage_id": "stage_006",
     "region_index": 1,
     "art_index": 5,
@@ -210,7 +210,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_highland_pass": {
-    "caption": "秋原 纵深推进",
+    "caption": "秋原 纵深推进",
     "stage_id": "stage_007",
     "region_index": 1,
     "art_index": 6,
@@ -245,7 +245,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_highland_supply": {
-    "caption": "秋原 补给截断",
+    "caption": "秋原 补给截断",
     "stage_id": "stage_008",
     "region_index": 1,
     "art_index": 7,
@@ -280,7 +280,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_highland_camp": {
-    "caption": "秋原 前锋营寨",
+    "caption": "秋原 前锋营寨",
     "stage_id": "stage_009",
     "region_index": 1,
     "art_index": 8,
@@ -315,7 +315,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_highland_duel": {
-    "caption": "秋原 区域决斗",
+    "caption": "秋原 区域决斗",
     "stage_id": "stage_010",
     "region_index": 1,
     "art_index": 9,
@@ -350,7 +350,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_ruins_outpost": {
-    "caption": "古迹 外围巡哨",
+    "caption": "古迹 外围巡哨",
     "stage_id": "stage_011",
     "region_index": 2,
     "art_index": 10,
@@ -385,7 +385,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_ruins_pass": {
-    "caption": "古迹 纵深推进",
+    "caption": "古迹 纵深推进",
     "stage_id": "stage_012",
     "region_index": 2,
     "art_index": 11,
@@ -420,7 +420,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_ruins_supply": {
-    "caption": "古迹 补给截断",
+    "caption": "古迹 补给截断",
     "stage_id": "stage_013",
     "region_index": 2,
     "art_index": 12,
@@ -455,7 +455,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_ruins_camp": {
-    "caption": "古迹 前锋营寨",
+    "caption": "古迹 前锋营寨",
     "stage_id": "stage_014",
     "region_index": 2,
     "art_index": 13,
@@ -490,7 +490,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_ruins_duel": {
-    "caption": "古迹 区域决斗",
+    "caption": "古迹 区域决斗",
     "stage_id": "stage_015",
     "region_index": 2,
     "art_index": 14,
@@ -525,7 +525,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_marsh_outpost": {
-    "caption": "苇泽 外围巡哨",
+    "caption": "苇泽 外围巡哨",
     "stage_id": "stage_016",
     "region_index": 3,
     "art_index": 15,
@@ -560,7 +560,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_marsh_pass": {
-    "caption": "苇泽 纵深推进",
+    "caption": "苇泽 纵深推进",
     "stage_id": "stage_017",
     "region_index": 3,
     "art_index": 16,
@@ -595,7 +595,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_marsh_supply": {
-    "caption": "苇泽 补给截断",
+    "caption": "苇泽 补给截断",
     "stage_id": "stage_018",
     "region_index": 3,
     "art_index": 17,
@@ -630,7 +630,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_marsh_camp": {
-    "caption": "苇泽 前锋营寨",
+    "caption": "苇泽 前锋营寨",
     "stage_id": "stage_019",
     "region_index": 3,
     "art_index": 18,
@@ -665,7 +665,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_marsh_duel": {
-    "caption": "苇泽 区域决斗",
+    "caption": "苇泽 区域决斗",
     "stage_id": "stage_020",
     "region_index": 3,
     "art_index": 19,
@@ -700,7 +700,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_fungal_outpost": {
-    "caption": "菌窟 外围巡哨",
+    "caption": "菌窟 外围巡哨",
     "stage_id": "stage_021",
     "region_index": 4,
     "art_index": 20,
@@ -735,7 +735,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_fungal_pass": {
-    "caption": "菌窟 纵深推进",
+    "caption": "菌窟 纵深推进",
     "stage_id": "stage_022",
     "region_index": 4,
     "art_index": 21,
@@ -770,7 +770,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_fungal_supply": {
-    "caption": "菌窟 补给截断",
+    "caption": "菌窟 补给截断",
     "stage_id": "stage_023",
     "region_index": 4,
     "art_index": 22,
@@ -805,7 +805,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_fungal_camp": {
-    "caption": "菌窟 前锋营寨",
+    "caption": "菌窟 前锋营寨",
     "stage_id": "stage_024",
     "region_index": 4,
     "art_index": 23,
@@ -840,7 +840,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_fungal_duel": {
-    "caption": "菌窟 区域决斗",
+    "caption": "菌窟 区域决斗",
     "stage_id": "stage_025",
     "region_index": 4,
     "art_index": 24,
@@ -875,7 +875,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_crystal_outpost": {
-    "caption": "晶洞 外围巡哨",
+    "caption": "晶洞 外围巡哨",
     "stage_id": "stage_026",
     "region_index": 5,
     "art_index": 25,
@@ -910,7 +910,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_crystal_pass": {
-    "caption": "晶洞 纵深推进",
+    "caption": "晶洞 纵深推进",
     "stage_id": "stage_027",
     "region_index": 5,
     "art_index": 26,
@@ -945,7 +945,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_crystal_supply": {
-    "caption": "晶洞 补给截断",
+    "caption": "晶洞 补给截断",
     "stage_id": "stage_028",
     "region_index": 5,
     "art_index": 27,
@@ -980,7 +980,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_crystal_camp": {
-    "caption": "晶洞 前锋营寨",
+    "caption": "晶洞 前锋营寨",
     "stage_id": "stage_029",
     "region_index": 5,
     "art_index": 28,
@@ -1015,7 +1015,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_crystal_duel": {
-    "caption": "晶洞 区域决斗",
+    "caption": "晶洞 区域决斗",
     "stage_id": "stage_030",
     "region_index": 5,
     "art_index": 29,
@@ -1050,7 +1050,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_frostwood_outpost": {
-    "caption": "霜林 外围巡哨",
+    "caption": "霜林 外围巡哨",
     "stage_id": "stage_031",
     "region_index": 6,
     "art_index": 30,
@@ -1085,7 +1085,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_frostwood_pass": {
-    "caption": "霜林 纵深推进",
+    "caption": "霜林 纵深推进",
     "stage_id": "stage_032",
     "region_index": 6,
     "art_index": 31,
@@ -1120,7 +1120,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_frostwood_supply": {
-    "caption": "霜林 补给截断",
+    "caption": "霜林 补给截断",
     "stage_id": "stage_033",
     "region_index": 6,
     "art_index": 32,
@@ -1155,7 +1155,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_frostwood_camp": {
-    "caption": "霜林 前锋营寨",
+    "caption": "霜林 前锋营寨",
     "stage_id": "stage_034",
     "region_index": 6,
     "art_index": 33,
@@ -1190,7 +1190,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_frostwood_duel": {
-    "caption": "霜林 区域决斗",
+    "caption": "霜林 区域决斗",
     "stage_id": "stage_035",
     "region_index": 6,
     "art_index": 34,
@@ -1225,7 +1225,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_snow_outpost": {
-    "caption": "雪岭 外围巡哨",
+    "caption": "雪岭 外围巡哨",
     "stage_id": "stage_036",
     "region_index": 7,
     "art_index": 35,
@@ -1260,7 +1260,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_snow_pass": {
-    "caption": "雪岭 纵深推进",
+    "caption": "雪岭 纵深推进",
     "stage_id": "stage_037",
     "region_index": 7,
     "art_index": 36,
@@ -1295,7 +1295,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_snow_supply": {
-    "caption": "雪岭 补给截断",
+    "caption": "雪岭 补给截断",
     "stage_id": "stage_038",
     "region_index": 7,
     "art_index": 37,
@@ -1330,7 +1330,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_snow_camp": {
-    "caption": "雪岭 前锋营寨",
+    "caption": "雪岭 前锋营寨",
     "stage_id": "stage_039",
     "region_index": 7,
     "art_index": 38,
@@ -1365,7 +1365,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_snow_duel": {
-    "caption": "雪岭 区域决斗",
+    "caption": "雪岭 区域决斗",
     "stage_id": "stage_040",
     "region_index": 7,
     "art_index": 39,
@@ -1400,7 +1400,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_basalt_outpost": {
-    "caption": "岩谷 外围巡哨",
+    "caption": "岩谷 外围巡哨",
     "stage_id": "stage_041",
     "region_index": 8,
     "art_index": 40,
@@ -1435,7 +1435,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_basalt_pass": {
-    "caption": "岩谷 纵深推进",
+    "caption": "岩谷 纵深推进",
     "stage_id": "stage_042",
     "region_index": 8,
     "art_index": 41,
@@ -1470,7 +1470,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_basalt_supply": {
-    "caption": "岩谷 补给截断",
+    "caption": "岩谷 补给截断",
     "stage_id": "stage_043",
     "region_index": 8,
     "art_index": 42,
@@ -1505,7 +1505,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_basalt_camp": {
-    "caption": "岩谷 前锋营寨",
+    "caption": "岩谷 前锋营寨",
     "stage_id": "stage_044",
     "region_index": 8,
     "art_index": 43,
@@ -1540,7 +1540,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_basalt_duel": {
-    "caption": "岩谷 区域决斗",
+    "caption": "岩谷 区域决斗",
     "stage_id": "stage_045",
     "region_index": 8,
     "art_index": 44,
@@ -1575,7 +1575,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_ashen_outpost": {
-    "caption": "古垒 外围巡哨",
+    "caption": "古垒 外围巡哨",
     "stage_id": "stage_046",
     "region_index": 9,
     "art_index": 45,
@@ -1610,7 +1610,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_ashen_pass": {
-    "caption": "古垒 纵深推进",
+    "caption": "古垒 纵深推进",
     "stage_id": "stage_047",
     "region_index": 9,
     "art_index": 46,
@@ -1645,7 +1645,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_ashen_supply": {
-    "caption": "古垒 补给截断",
+    "caption": "古垒 补给截断",
     "stage_id": "stage_048",
     "region_index": 9,
     "art_index": 47,
@@ -1680,7 +1680,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_ashen_camp": {
-    "caption": "古垒 前锋营寨",
+    "caption": "古垒 前锋营寨",
     "stage_id": "stage_049",
     "region_index": 9,
     "art_index": 48,
@@ -1715,7 +1715,7 @@
     "extraction": "full authored cutout with separate detail pieces"
   },
   "expedition_ashen_duel": {
-    "caption": "古垒 区域决斗",
+    "caption": "古垒 区域决斗",
     "stage_id": "stage_050",
     "region_index": 9,
     "art_index": 49,

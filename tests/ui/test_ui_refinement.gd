@@ -130,7 +130,7 @@ func run() -> void:
  var expected_yield: String="金币 +%d    木材 +%d"%[game.presentation.camp.gold_per_tick,game.presentation.camp.wood_per_tick]
  check(floating.yield_amounts.is_visible_in_tree() and floating.yield_amounts.source_text==expected_yield and not floating.detail.source_text.contains("金币"),"camp groups per-round gains with timing separately from party and costs")
  check(floating.progress_label.text=="下次产出 %d 秒"%ceili(game.camp_progress.remaining),"camp countdown shows the remaining whole seconds")
- check(floating.resources.source_text=="金币 999M 木材 999M" and floating.resources.get_line_count()==1,"floating balances keep large holdings on one readable icon-and-amount line")
+ check(floating.resources.source_text=="金币 999M 木材 999M" and floating.resources.get_line_count()==1,"floating balances keep large holdings on one readable icon-and-amount line")
  check(floating.resources.tooltip_text.is_empty(),"floating balance has no tooltip")
  floating.set_activity("远征进行中","最后一波敌人即将抵达",0.8);await settle()
  var floating_rect: Rect2=game.get_window().get_visible_rect()
@@ -426,11 +426,11 @@ func run() -> void:
  var plaque_click := InputEventMouseButton.new(); plaque_click.button_index = MOUSE_BUTTON_LEFT; plaque_click.pressed = true; plaque_click.position = plaque_center
  craft_hall._gui_input(plaque_click); await settle()
  check(craft_hall.current_floor == 1,"clicking the residence top beam plaque steps smoothly to the next floor")
- check(craft_hall.floor_info(1).is_owned_floor and craft_hall.floor_plaque_text(1) == "贰楼 雅阁" and craft_hall.actor_nameplate_rects().is_empty(),"unlocked 2F at Camp Lv.15 is a clean owned floor without unrecruited guest clutter")
+ check(craft_hall.floor_info(1).is_owned_floor and craft_hall.floor_plaque_text(1) == "贰楼 雅阁" and craft_hall.actor_nameplate_rects().is_empty(),"unlocked 2F at Camp Lv.15 is a clean owned floor without unrecruited guest clutter")
  craft_hall.go_to_floor(0, false); await settle()
  game._select_hero("knight"); await settle()
  var rb = game.refs.roster_browser
- check(is_equal_approx(rb.drawer_panel.custom_minimum_size.x, 396.0) and game.talent_rows is HBoxContainer and rb.journal_view.content.get_node("SkillHeading").text.begins_with("战技 "),"residence drawer compacts to 396px single-shell with 3-col horizontal talent strip and merged skill heading")
+ check(is_equal_approx(rb.drawer_panel.custom_minimum_size.x, 396.0) and game.talent_rows is HBoxContainer and rb.journal_view.content.get_node("SkillHeading").text.begins_with("战技 "),"residence drawer compacts to 396px single-shell with 3-col horizontal talent strip and merged skill heading")
  check(game.refs.upgrade.icon == null and game.refs.forge.icon == null,"residence primary lacquer buttons omit stranded far-left icons for pure centered typography")
  check(game.talent_attempt.text.is_empty() and game.talent_attempt.tooltip_text.is_empty() and rb.identity_header.get_node_or_null("OpenHumanCodex") == null,"residence subtracts repeated fixed-talent noise and keeps codex navigation out of the drawer header")
  rb._set_action_hover_preview(0, true)

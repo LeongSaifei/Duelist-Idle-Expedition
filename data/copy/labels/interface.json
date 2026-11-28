@@ -212,9 +212,9 @@
 		"fireball_move": "火球飞行",
 		"opening": "现身",
 		"transform": "变形",
-		"idle_closed": "待机 闭合",
-		"idle_open": "待机 展开",
-		"idle_transformed": "待机 变形"
+		"idle_closed": "待机 闭合",
+		"idle_open": "待机 展开",
+		"idle_transformed": "待机 变形"
 	},
 	"settings_page.sections": [
 		{

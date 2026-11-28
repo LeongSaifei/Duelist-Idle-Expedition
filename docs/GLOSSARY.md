@@ -198,14 +198,14 @@ flowchart LR
 | 数量 / 次数 | 乘号 `×`（U+00D7） | `CopyFormat.count(4)` | `×4`（禁 `x4`、`*4`） |
 | 折扣 / 负增量 | 数学减号 `−`（U+2212） | `CopyFormat.percent_delta(-15)` | `−15%`（禁连字符 `-15%`） |
 | 演进 / 前后对比 | 箭头 ` → ` | `CopyFormat.arrow_step("Ⅰ", "Ⅱ")` | `Ⅰ → Ⅱ` |
-| 并列信息 | 单个窄空格 `U+2009`，随字号和字体缩放 | `CopyFormat.meta(a, b)` 或 `CopyFormat.join_meta([a, b, c])` | `兵装锻坊 熔炉` |
+| 并列信息 | 单个三分之一字宽空格 `U+2004`，8–12 px 字号下至少 3 个画布像素 | `CopyFormat.meta(a, b)` 或 `CopyFormat.join_meta([a, b, c])` | `兵装锻坊 熔炉` |
 | 精确大数 | 三位逗号分隔 | `CopyFormat.amount_exact(123456)` | `123,456` |
 | 紧凑大数 | `K / M / B / T` | `CopyFormat.amount_compact(12500)` | `12.5K`（悬停展示精确值） |
-| 资材集合 | 严守 `Glossary.RESOURCE_ORDER` | `CopyFormat.resource_bundle(dict)` | `金币 100 星尘 3 琥珀 2` |
-| 成员状态签 | 等级 + 队伍名 | `CopyFormat.member_status(8, 0)` | `Lv.8 甲队` |
+| 资材集合 | 严守 `Glossary.RESOURCE_ORDER` | `CopyFormat.resource_bundle(dict)` | `金币 100 星尘 3 琥珀 2` |
+| 成员状态签 | 等级 + 队伍名 | `CopyFormat.member_status(8, 0)` | `Lv.8 甲队` |
 | 按钮文案 | 单动作 ≤ 4 字（上限 6 字） | `CopyFormat.is_concise_button(s)` | `再战`、`出征`、`铭刻`（理由放副注或提示） |
 
-玩家可见文案禁用中圆点（`U+00B7`）。JSON 固定模板在并列内容间直接使用一个 `U+2009`，保留格式占位符、图标和换行。脚本拼接两项时用 `CopyFormat.meta(a, b)`，多项用 `CopyFormat.join_meta(parts)`。接口会去除字段首尾空白并跳过空项。读取旧版并列文本时，旧分隔符及两边任意数量的空白会统一成一个窄空格。 游戏窗口标题走词典与文案目录，项目配置里的历史应用名用于定位原有存档目录。
+玩家可见文案禁用中圆点（`U+00B7`）。JSON 固定模板在并列内容间直接使用一个 `U+2004`，保留格式占位符、图标和换行。脚本拼接两项时用 `CopyFormat.meta(a, b)`，多项用 `CopyFormat.join_meta(parts)`。接口会去除字段首尾空白并跳过空项。读取旧版并列文本时，旧中圆点和旧窄空格（`U+2009`）连同两边的横向空白统一成当前分隔符。游戏窗口标题走词典与文案目录，项目配置里的历史应用名用于定位原有存档目录。
 
 ---
 
