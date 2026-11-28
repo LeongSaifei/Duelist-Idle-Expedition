@@ -1,6 +1,6 @@
 extends SceneTree
-const Level = preload("res://scripts/pve/pve_level.gd")
-const Sim = preload("res://scripts/pve/pve_sim.gd")
+const Level = preload("res://tools/pve/scripts/pve_level.gd")
+const Sim = preload("res://tools/pve/scripts/pve_sim.gd")
 const Config = preload("res://scripts/battle_core/battle_config.gd")
 var checks := 0
 var failures := 0

@@ -8,13 +8,20 @@ const FloatingStatus = preload("res://scenes/ui/windows/floating_status.tscn")
 
 class StubGameplay extends "res://scripts/contracts/gameplay_module.gd":
 	var calls := 0
+	var snapshots := 0
 	func snapshot() -> Dictionary:
-		return {"source": "teammate"}
+		snapshots += 1
+		return {"source": "teammate", "calls": calls}
 	func availability(_action: String, _id := "") -> Dictionary:
 		return {"ok": true, "reason": "", "cost": 777}
-	func execute(_action: String, _id := "") -> Dictionary:
+	func execute(action: String, _id := "") -> Dictionary:
+		if action == "reject":
+			return {"ok": false, "reason": "rejected", "cost": 0}
+		if action != "silent":
+			changed.emit()
 		calls += 1
-		changed.emit()
+		if action != "silent":
+			changed.emit()
 		return {"ok": true, "reason": "", "cost": 777}
 	func export_state() -> Dictionary:
 		return {"calls": calls}
@@ -27,8 +34,10 @@ class StubStorage extends RefCounted:
 	var writable := true
 	var warning := ""
 	var saved := {}
+	var writes := 0
 	var reset_backup := ""
 	func write(value: Dictionary) -> Error:
+		writes += 1
 		if not writable:
 			return ERR_CANT_CREATE
 		saved = value.duplicate(true)
@@ -55,6 +64,7 @@ class StubView extends Control:
 	var modal := Control.new()
 	var offline_reward := {}
 	var received := {}
+	var renders := 0
 	var pending := Callable()
 	var save_failed := false
 	var restore_available := false
@@ -62,7 +72,10 @@ class StubView extends Control:
 		modal.visible = false
 		add_child(modal)
 	func render(value: Dictionary) -> void:
+		renders += 1
 		received = value
+	func tick_display(_delta: float) -> void:
+		pass
 	func update_progress(_value: Dictionary) -> void:
 		pass
 	func show_message(_text: String) -> void:
@@ -135,10 +148,27 @@ func _test_injection(check: Callable) -> void:
 	controller.attach_view(view, false)
 	check.call(view.received.source == "teammate" and controller.actions.availability("upgrade").cost == 777, "controller accepts an alternate gameplay module without prototype rules")
 	view.action_requested.emit("upgrade", "custom-role")
-	check.call(gameplay.calls == 1 and storage.saved.calls == 1, "view intention executes once through controller and persists the result")
+	check.call(gameplay.calls == 1 and storage.writes == 0, "view intention executes immediately and queues storage")
+	controller.tick(1.0)
 	view.action_requested.emit("party", "custom-role")
 	check.call(gameplay.calls == 2 and not view.pending.is_valid() and not view.modal.visible, "party command executes immediately without a confirmation dialog")
-	check.call(storage.saved.calls == 2, "immediate party changes persist through the injected module")
+	controller.tick(0.6)
+	check.call(storage.writes == 0, "a second successful action restarts the debounce interval")
+	check.call(gameplay.snapshots == 3 and view.renders == 3 and view.received.calls == 2,
+		"multiple model signals present the final state once per command")
+	controller.perform("silent", "")
+	controller.perform("reject", "")
+	check.call(view.received.calls == 3 and storage.writes == 0 and gameplay.snapshots == 5 and view.renders == 5,
+		"silent success and rejected commands each retain their final refresh")
+	controller.tick(Controller.SAVE_DELAY)
+	check.call(storage.writes == 1 and storage.saved.calls == 3, "a burst saves the latest state once")
+	controller.tick(60.0)
+	check.call(storage.writes == 1, "idle controller skips periodic writes")
+	gameplay.changed.emit()
+	check.call(gameplay.snapshots == 6 and view.renders == 6, "changes outside commands refresh synchronously")
+	controller.flush_pending_save()
+	controller.flush_pending_save()
+	check.call(storage.writes == 2, "focus-loss flush writes a pending save exactly once")
 	storage.writable = false
 	var exits := [0]
 	controller.exit_requested.connect(func(): exits[0] += 1)
@@ -147,15 +177,33 @@ func _test_injection(check: Callable) -> void:
 	view.modal.visible = false
 	view.pending = Callable()
 	controller.new_game()
-	check.call(gameplay.calls == 2, "failed reset keeps current gameplay state")
+	check.call(gameplay.calls == 3, "failed reset keeps current gameplay state")
 	storage.writable = true
 	controller.new_game()
 	check.call(gameplay.calls == 0 and storage.saved.calls == 0, "successful reset uses the module's initial state")
+	var reset_writes := storage.writes
+	controller.tick(60.0)
+	check.call(storage.writes == reset_writes, "reset cancels a failed save's pending retry")
+	controller.perform("silent", "")
 	controller.request_quit()
-	check.call(exits[0] == 1, "successful save permits exit")
+	check.call(exits[0] == 1 and storage.saved.calls == 1, "quit immediately persists the final operation")
+	storage.writable = false
+	controller.perform("silent", "")
+	controller.tick(Controller.SAVE_DELAY)
+	check.call(view.save_failed and storage.saved.calls == 1, "failed autosave keeps the previous durable state")
+	storage.writable = true
+	controller.tick(Controller.SAVE_MAX_WAIT)
+	check.call(not view.save_failed and storage.saved.calls == 2, "autosave retries the current state after a failure")
+	var burst_writes := storage.writes
+	for i in int(Controller.SAVE_MAX_WAIT):
+		controller.perform("silent", "")
+		controller.tick(1.0)
+	check.call(storage.writes == burst_writes + 1 and storage.saved.calls == gameplay.calls,
+		"continuous successful actions cannot defer autosave beyond the maximum wait")
+	var final_calls := gameplay.calls
 	controller.dispose()
 	view.action_requested.emit("upgrade", "custom-role")
-	check.call(gameplay.calls == 0 and gameplay.changed.get_connections().is_empty(), "controller disposal disconnects module and view")
+	check.call(gameplay.calls == final_calls and gameplay.changed.get_connections().is_empty(), "controller disposal disconnects module and view")
 	view.free()
 
 func _test_expedition(tree: SceneTree, check: Callable) -> void:

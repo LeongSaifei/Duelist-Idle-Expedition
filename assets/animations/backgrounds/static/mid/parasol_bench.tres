@@ -1,9 +1,0 @@
-[gd_resource type="AtlasTexture" load_steps=2 format=3]
-
-[ext_resource type="Texture2D" path="res://assets/backgrounds/originals/mid_06.png" id="source"]
-
-[resource]
-resource_name = "伞与长凳"
-atlas = ExtResource("source")
-region = Rect2(614, 46, 326, 295)
-filter_clip = true

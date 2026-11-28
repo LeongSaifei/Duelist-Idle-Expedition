@@ -135,7 +135,7 @@ func _run() -> void:
 	editor.undo_edit()
 	editor.resize_map(10,1)
 	check(editor.data.map.crossings.is_empty() and Documents.validate_document(editor.data).is_empty(),"resizing an annotated map leaves no dangling bridge or land segment")
-	var battle=preload("res://scripts/views/expedition_battle.gd").new()
+	var battle=preload("res://scripts/views/expedition/expedition_battle.gd").new()
 	root.add_child(battle);battle.size=Vector2(1200,700)
 	battle.set_snapshot({"map":original.map,"units":[]})
 	check(is_equal_approx(battle._cell_size().x,battle._cell_size().y),"official expedition uses the same square grid layout")

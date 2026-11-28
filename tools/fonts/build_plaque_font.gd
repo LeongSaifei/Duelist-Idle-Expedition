@@ -2,7 +2,7 @@ extends SceneTree
 ## Embed licensed Ma Shan Zheng brush calligraphy font for diegetic architectural plaques
 ## (e.g. Residence Hall beam signboard "壹楼·大堂") with Noto Serif SC punctuation fallback.
 
-const SOURCE := "res://assets/fonts/plaque/MaShanZheng-Regular.ttf"
+const SOURCE := "res://archive/sources/fonts/plaque/MaShanZheng-Regular.ttf"
 const RUNTIME_TARGET := "res://assets/fonts/runtime/plaque_calligraphy.res"
 const PROFILE_TARGET := "res://assets/fonts/profiles/plaque.tres"
 const FALLBACK_SERIF := "res://assets/fonts/runtime/noto_serif_sc.res"

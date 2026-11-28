@@ -7,12 +7,12 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/Humans/Assassin/Shinobi/Shuriken/Shuriken/004.png" id="tex_4"]
 
 [resource]
-metadata/pixel_density = 2.0
+metadata/pixel_density = 1.0
 animations = [
 {"frames": [{"duration": 1, "texture": ExtResource("tex_0")},
 {"duration": 1, "texture": ExtResource("tex_1")},
 {"duration": 1, "texture": ExtResource("tex_2")},
 {"duration": 1, "texture": ExtResource("tex_3")},
 {"duration": 1, "texture": ExtResource("tex_4")}],
-"loop": true, "name": &"shuriken", "speed": 29.999999999999943}
+"loop": true, "name": &"shuriken", "speed": 12.0}
 ]

@@ -170,3 +170,14 @@ static func save_assignment(level_id: String, visual: Dictionary, path: String =
 		return ["无法替换关卡美术配置："+str(error)]
 	_stamp = -1
 	return []
+
+
+static func _static_init() -> void:
+	preload("res://scripts/services/cache_registry.gd").register(clear_cache)
+
+
+static func clear_cache() -> void:
+	_dressings.clear()
+	_catalog.clear()
+	_assignments.clear()
+	_stamp = -1

@@ -320,6 +320,8 @@ func _apply_brush(cell: Vector2i,brush: String) -> bool:
 	return before!=data
 
 func _open_isometric_reference() -> void:
+	if not ResourceLoader.exists("res://scenes/dev/previews/samurai_floating_island.tscn"):
+		return
 	var window:=Window.new()
 	window.size=Vector2i(1152,768)
 	window.title="武士空岛 · 2.5D 美术预览"

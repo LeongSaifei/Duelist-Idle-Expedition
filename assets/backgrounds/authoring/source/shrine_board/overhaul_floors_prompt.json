@@ -1,4 +1,0 @@
-{
-  "tool": "built-in image_gen",
-  "prompt": "One production texture atlas, exactly 4 columns and 2 rows evenly sized square cells filling entire 1024x512 canvas, no gutters, no labels. TOP row four complete seamless square tiles of refined dark teal blue Japanese temple slate, subtle natural mineral grain, clean unbroken large surfaces, barely visible 1px fine muted seams on border, no cracks, no concrete. BOTTOM row four complete square aged dark cedar dojo floor tiles, narrow long parallel wooden planks with fine subdued join lines, warm dark brown wood grain, no perspective. All tiles orthographic top down texture samples, no props, no leaves or debris, no lighting gradients. Exquisite high fidelity hand painted pixel game texture, quiet clean center for tactical combat, low contrast, moonlight palette. Exactly eight full squares, no margins. NOT a scene or isometric illustration."
-}

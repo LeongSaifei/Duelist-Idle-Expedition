@@ -1,49 +1,161 @@
-# 设置页面
+# 设置页面设计规范与接口契约
 
-[界面文档](README.md) · [设计理念与视觉规范](design-principles.md) · [营地天气与四季](../gameplay/CAMP_WEATHER.md)
+[界面文档](README.md) · [设计理念与视觉规范](design-principles.md) · [接口清单](../INTERFACES.md)
 
-「旅途设置」在 `1120 × 700` 无顶栏管理窗口中采用全画幅 **「像素书斋案台 + 左右对开精装和纸手记」**：底层由 `560 × 350` 整数像素精绘胡桃木拼板书案、左上角画外行灯暖晕、青瓷双峰笔山与竹毫毛笔、包浆黄铜镇纸、硬封布面与隅金具铜角、多层书口叠页、中缝和綴じ丝线与赤锦书签流苏，以及右下隅角篆文「旅」朱印落款与衬线卷号（`卷一`～`卷五`），并叠加随营地昼夜与雨雪实时响应的像素光影着色器（`settings_desk.gdshader`）。全页遵循 [视觉设计规范](design-principles.md)，零外框描边，双字族排版（Noto Serif SC 标题与 Noto Sans SC 正文），全站图标与像素场景统一使用 `TEXTURE_FILTER_NEAREST`。
+本文档是「旅途设置」（`settings_page`）的唯一规范正文，统一约束视觉克制原则、五卷信息架构、控件规格、交互契约与持久化接口。
 
-## 左右对开结构与五卷内容
+---
 
-手记左页承载克制的「旅途设置」卷首标题、织锦和纸目签、直接落于手工和纸上的 **2× 整数像素案头器物图鉴（`SettingsFolioIllustration`）**（无外框色盒、无重复文案），以及底部的浅古铜朱印「开发者模式」机关扣；右页彻底去除多层卡片套盒，直接以朱点与淡墨栏线在手工和纸上排版，配置行带微弱和纸暖晕悬停反馈，切卷配轻量纸页过渡动画与 `UIAudio` 纸声/木栓声（开启「减少动态效果」时自动静默）：
+## 一、设计规范与克制准则
 
-- **显示偏好**（左页 `视窗示意`：2× 像素微缩屏，实时联动桌面视窗比例、置顶朱针与飘叶动效）：
-  - 画面与常驻：营地尺寸（`100%` / `85%` / `70%` / `50%` 雕木下拉牌）、帧率一键双档分段木牌（`60 | 30 节能`）、窗口置顶（双木栓并排：`营地` / `管理窗`）、减少动态效果（杉木/朱砂推栓开关）。
-  - 声响与微音：主音量（可点击一键静音/恢复原音量的 2× 像素古铜铃 + 古铜游标滑块 `0%–100%`，松手自动轻鸣试音并统一控制全局总线）、音效通道（双木栓并排：`微音效` 与四季 `环境声`）。
-  - 窗口收纳：恢复窗口布局、收为小悬浮窗、隐藏到托盘，以及右上角轻印章链接「恢复默认偏好」（重置显示、帧率、置顶、声响与环境声偏好，不影响旅团存档）。所有偏好即时生效并独立写入 `PreferencesStore`，整页零滚动一屏呈现。
-- **天象气候**（左页 `观象仪盘`：2× 像素实时日晷天弧 + 随风速风向摆动的案头风旗）：
-  - 今日历候：撕页日历卡、实时气候与风况、像素气象图标（`20 分/日`），以及右上角轻印章链接态直达第 7 页的「完整历书」入口（底线贯通不割裂）；下方为默认开启的「雷声与闪电」杉木推栓开关。
-  - 天象校准（开启「开发者模式」后展开）：日期、季节/17 种天气/风向（统一以「自动」恢复默认），右上角「全部恢复自动」一键重置，以及 5 组定制 2× 像素古铜游标指针与光谱轨（带刻度的风/雨/雪轨、含 `0°C` 刻度的冷暖色温气温轨、含 `卯/午/酉` 刻度的 24 小时天色时刻轨）。天气规则见 [营地天气与四季](../gameplay/CAMP_WEATHER.md)。
-- **旅团档案**（左页 `封缄卷宗`：2× 像素二重菱纹朱印卷轴，实时反映自动保存/暂停/异常与旧档卷轴状态）：
-  - 当前进度顶栏右侧集成克制的「导出 · 导入 · 目录」印章工具链（导入需二次确认并严格校验/迁移，覆盖前自动留存旧档备份），下方为内凹和纸存档摘要条、保存状态，以及主行动排仅留的 `立即保存`（朱印主钮）与 `保存并退出`（象牙木牌次钮）。
-  - 下方并排齐平的「旧档回溯」（展示最近留存的本地时间戳）与朱砂洗底的「重新启程」（保留原有二次确认、旧档留存与控制器命令）。
-- **操作指南**（左页 `案头捷径`：2× 像素象牙鼠标与微缩窗口收起示意）：
-  - 界面切换（1～8 等比例正方形实体键帽，完整覆盖远征至异闻图鉴）、战场镜头（滚轮/中键/`F`）、窗口操作（`Esc` 与像素图标键帽：`拖动桌面窗口`、`切换小悬浮窗`）。
-- **开发工具**（左页 `大福算盘`：2× 像素菱珠和式木算盘，随经济测试状态拨珠演算；开启「开发者模式」后显现）：
-  - 经济模拟（开启态转为古铜金漆高亮）、打开账单目录、清理测试补给，以及落于行距对齐的和风红栏大福账纸面上的「账目流水」。
+### 1. 空间隐喻与固定画布
 
-全页面统一锁定 `1120 × 700` 单一标准画布比例，各分类独立保存滚动位置，切换与快照刷新均不重建控件。
+- **全画幅像素书斋手记**：无顶栏管理窗口固定锁定 **`1120 × 700`** 单一标准画布（禁止新增窄屏/最小窗重排分支，`page.compact` 恒为 `false`）。
+- **严格 2× 整数像素网格**：底层案台与精装和纸手记由 `SettingsDeskArt` 以 `560 × 350` 整数像素绘制并 2× 呈现；中缝锁于 `SPINE_X = 182`（左页 `364 px` / 右页 `756 px`），叠加随营地昼夜与雨雪响应的像素光影着色器（`assets/ui/shaders/settings_desk.gdshader`）。
+- **左页器物直落和纸**：左页实时图鉴 `SettingsFolioArt`（`112 × 76` 整数像素 2× 绘制）直接落于和纸，**零外框色盒、零重复右页文案**。
+- **首屏零滚动**：默认首卷「显示偏好」在 `1120 × 700` 下必须一屏完整呈现，禁止出现纵向或横向滚动条。
 
-## 文件与绑定
+### 2. 朱砂焦点预算与色彩 Token
+
+为保持长时间阅读的低视觉疲劳与「渋い（克制精致）」质感，全页严格执行 **朱砂焦点预算**——不在日常控件上滥用红色：
+
+| 语义角色 | Token / 色值 | 使用约束 |
+| --- | --- | --- |
+| 主纸面 / 压凹托盘 | `#faf4e6`（手记和纸） / `#f4ecda`（历候签、档案签、大福账）、`#f3ead7`（校准台） | 压凹面仅比主和纸深一阶，靠顶部 `1.5px` 柔和内阴影与底沿反光区分，**零外描边** |
+| 正文墨 / 辅注墨 | `UI.INK`（`#342b22`） / `NOTE_INK`（`#7d6f5c`） | 标题、激活态分段牌与 16 枚操作键帽统一使用深墨 `UI.INK`；副说明与非激活态使用 `NOTE_INK` |
+| 常规分节与栏线 | `QUIET_DOT`（`rgba(143,112,77,0.62)`） / `INK_RULE`（`rgba(89,66,43,0.11)`） | 常规分节标 `4 × 4px` 铜褐微点 + `1px` 淡墨栏线；配置行底线（`0.065` 淡墨）**仅绘制在相邻行之间**，每节末行无尾线 |
+| 轻操作链接 | `LINK_INK`（`#735b42`）→ 悬停 `UI.SEAL` | `恢复默认偏好`、`完整历书`、`导出 · 导入 · 目录`、`全部恢复自动` 常态保持温润褐墨，悬停转朱 |
+| 日常开关开启态 | **苔松漆木栓**（槽身 `#58745c` + 古铜刻槽 `#e0c47e` + 象牙杉木推栓） | 替代高饱和砖红，用于 `营地`/`管理窗`、`减少动态效果`、`微音效`/`环境声`、`雷声与闪电` |
+| 朱砂核心焦点（限量） | `UI.SEAL`（`#9e4232`） / 危险洗底 `rgba(173,71,56,0.042)` | 全页仅限 **当前激活目签左边线**、**`立即保存` 唯一主印章钮**、**`重新启程` 柔和危险区**、**静音态铃铛斜杠** 及 **右下低饱和「旅」朱印落款** |
+
+### 3. 控件规格、双字族与无障碍纪律
+
+- **统一按钮高度**：五卷所有主/次实体按钮统一锁定 `36 px` 高度；禁用多层卡片套盒与显性外描边（仅保留键盘焦点无障碍环）。
+- **纵轴贯通与对称网格**：
+  - 「显示偏好」5 行配置左侧图标列（含 2× 像素古铜铃与 2× 像素声波图标）与标题左轴完全对齐。
+  - 画面区的帧率选项与营地尺寸使用同款刻纹木牌。置顶与声音木栓在默认、悬停和按下时使用一致的文字边距。
+  - 「操作指南」采用上 `4 × 2`（键帽 `38 × 28`）+ 下 `4 × 2` 双栏（键帽统一 `54 × 28`，轻量 `1.5px` 倒角 + `0.09` 柔和底影）。
+- **像素采样与字体**：沿用 [字体规范](typography.md)（标题/分节由 Crimson Pro 承接数字与拉丁并回退 Noto Serif SC，正文/说明/动作为 IBM Plex Sans 回退 Noto Sans SC）；全站图标、推栓、游标、案台与器物图鉴严格使用 `TEXTURE_FILTER_NEAREST`。
+- **动效与声音克制**：切卷配 `6px` 方向落纸滑入微动；所有交互接入专属程序化「书斋手记」拟物微音效（`UIAudio.play_settings(kind)`，零外部音频文件，严格响应 `ui_sfx_enabled` 与无头静默，并标记 `ui_custom_audio` 防重复发声）：
+  - `book_open`（开页展册）、`volume_turn`（目签或 `Q / E` 翻卷）、`ema_hover`（未选目签/下拉轻拂）
+  - `bolt_on` / `bolt_off`（苔松杉木推栓启/闭升降区分）、`brass_latch`（开发者黄铜启封扣 / 经济模拟）
+  - `vernier_tick`（古铜游标滑块拖动刻格微嗒，按量化步距节流）、`ink_brush`（顶部轻印章链接）
+  - `wood`（常规木牌按钮、帧率木牌与下拉选定）、`seal`（`立即保存` 主印章 / 合法日期盖章）、`chime`（古铜铃复音 / 滑块松手试音 / 恢复默认）、`locked_thud`（无效日期拦截）
+- **减少动态静默**：开启「减少动态效果」时自动静默着色器飘尘、左页动效与翻卷动画。
+
+---
+
+## 二、五卷信息架构与交互规范
+
+| 卷号 | 分类（`SECTIONS`） | 左页 2× 器物图鉴 | 右页核心内容 |
+| --- | --- | --- | --- |
+| 卷一 | `display` · **显示偏好** | 实时联动缩放比例、双置顶朱针与飘叶的微缩视窗 | 画面（营地尺寸 `100%/85%/70%/50%`、帧率 `60 \| 30 节能` 木牌、双苔松木栓 `营地`/`管理窗`、减少动态效果）；声音（可一键静音的 2× 古铜铃 + 松手试音主音量滑块、双木栓 `微音效`/`环境声`）；窗口（恢复布局 / 小悬浮窗 / 隐藏托盘 + `恢复默认偏好`）。 |
+| 卷二 | `almanac` · **天象气候** | `观象仪盘`（实时日晷天弧、随风向倾斜的细雨/飘雪/霜线与风旗） | 今日历候（一体压凹和纸历候签：撕页日历、去重后的节气/节庆/天气与风况读数、像素气象图标与 `20 分/日` 节律，右上 `完整历书` 直达第 7 页）+ 一行 `当令天时` 玩法加成 + `雷声与闪电` 开关；开启「开发者模式」后展开柔和压凹 `天象校准` 台（日期、季节/天气/风向、8 大节假日与 4 类特殊事件即时试看、`全部恢复自动` 及 5 组 2× 古铜游标光谱轨）。 |
+| 卷三 | `progress` · **旅团档案** | `封缄卷宗`（二重菱纹朱印卷轴，实时反映保存异常/测试暂停/旧档存在） | 当前进度（右上 `导出 · 导入 · 目录` 轻链接工具链 + 左右分栏一体压凹 `ArchiveStrip` 状态签 + 仅留 `立即保存` 与 `保存并退出`）；下方齐平双栏 `旧档回溯`（展示本地时间戳）与克制洗底的 `重新启程`（二次确认并自动留存 `.before-reset` 备份）。 |
+| 卷四 | `controls` · **操作指南** | `案头捷径`（象牙鼠标与微缩窗口收起示意） | 对称 `4 × 2` 界面切换（`1–8`：远征 / 居所 / 本阵 / 演武道场 / 设置 / 功绩阁 / 营地历书 / 异闻图鉴，另支持 `9` 兵装锻坊、`0` 万屋商铺、`B` 随身行囊）与下方对称 `4 × 2` 双栏：**页内与镜头**（`Q / E`、`WASD`、`滚轮`、`F`）与 **鼠标与窗口**（`Esc` 返回或收起/支持右键、`中键` 拖移、拖动桌面窗口、切换小悬浮窗）。 |
+| 卷五 | `developer` · **开发工具**（仅开发者模式显现） | `大福算盘`（和式木算盘，随经济模拟状态拨珠） | 经济模拟（开启态转为古铜金漆高亮）、打开账单目录、清理测试补给，以及落于压凹红栏大福账纸面上的 `账目流水`。 |
+
+**快捷交互**：
+- 在设置页内按 `Q` / `E`（或 `[` / `]`）顺滑翻阅当前可见分卷（普通模式 4 卷循环，开发者模式 5 卷循环），由 `GameView._handle_page_shortcuts` 委托至 `SettingsPage.step_section(delta)`。
+- 所有状态变更严格遵循 MVC 边界：设置页仅发射信号或转发 `game_action`，不直接修改 `GameModel` 或直接读写磁盘文件；所有偏好变更立即通过 `GameView._save_settings()` 写入独立 `PreferencesStore`，不触碰旅团进度存档。
+
+---
+
+## 三、公共接口与数据契约
+
+### 1. `SettingsPage`（`scripts/views/shared/settings_page.gd`）
+
+**信号（View → `GameView`）**：
+
+| 信号 | 参数 | 触发时机与约定 |
+| --- | --- | --- |
+| `developer_changed` | `enabled: bool` | 左页底部「开发者模式」黄铜扣切换；关闭时 `GameView` 清空天象校准覆写并保存偏好 |
+| `atmosphere_chosen` | `channel: String, amount: Variant` | 开发者模式下调整 `direction` / `wind` / `rain` / `snow` / `temperature`；传 `null` 表示恢复自动 |
+| `temperature_previewed` | `degrees: int` | 拖动气温游标时的实时预览信号（不落盘，松手后通过 `atmosphere_chosen` 提交） |
+| `date_chosen` | `date: Dictionary` | 开发者模式下提交合法 `年-季-日` 日期（`{year, season, day}`） |
+| `climate_chosen` | `season: int, weather: int` | 开发者模式下选择季节/天气覆写（`-1` 表示自动） |
+| `occasion_chosen` | `festival_id: String, event_id: String` | 开发者模式下选择 8 大节假日或 4 类特殊事件即时试看（均传 `""` 表示自动） |
+| `climate_reset_requested` | 无 | 点击「全部恢复自动」时触发 |
+| `defaults_reset_requested` | 无 | 点击「恢复默认偏好」时触发（仅重置显示/帧率/置顶/声响/布局偏好，不影响存档） |
+| `fps_chosen` | `fps: int` | 点击 `60 \| 30 节能` 木牌时触发（`60` 或 `30`） |
+
+**公共方法（`GameView` / 控制器 / 测试 → View）**：
+
+| 方法 | 参数与职责 |
+| --- | --- |
+| `bind_feedback(audio: Node, motion: Node)` | 注入程序化微音效（`ui_audio`）与动效反馈节点 |
+| `play_book_open()` | 切入「旅途设置」时播放精装和纸手记展册音效（`book_open`） |
+| `set_motion_enabled(enabled: bool)` | 同步启停案台着色器飘尘、左页器物动效与切卷微动 |
+| `set_developer_mode(enabled: bool)` | 无信号切换开发者模式（显隐「天象校准」与卷五「开发工具」）；关闭时若正处于卷五自动切回卷一 |
+| `select_section(index: int, silent := false)` | 切换到指定分卷（`0..4`）；`silent = true` 抑制翻纸声与滑入动效 |
+| `step_section(delta: int) -> bool` | 在当前可见分卷间步进翻页（`Q`/`E` 入口），自动环绕 |
+| `reveal_control(control: Control)` | 定位并切至包含目标控件的分卷（必要时自动开启开发者模式）并滚入视野 |
+| `sync_switches()` | 程序化修改各 `CheckButton.button_pressed` 后统一刷新开关文案与配色 |
+| `sync_display_preview(scale_val, pinned, reduced, dock_pinned := true)` | 同步左页微缩视窗的缩放、双置顶针与动效状态 |
+| `show_volume(percent: int)` | 刷新主音量数字/「静音」文案与古铜铃静音图标 |
+| `show_fps(fps: int)` | 无信号同步 `60 \| 30 节能` 木牌选中态 |
+| `show_conditions(state: Dictionary, season: int, weather: int)` | 刷新撕页日历、去重节气/节庆/天气、`当令天时` 加成与下拉选中项 |
+| `show_occasion(fest_override: String, ev_override: String)` | 同步开发者校准台「节庆与事件」试看下拉选中项 |
+| `show_atmosphere(overrides: Dictionary, wind: float, rates: Vector2, temperature: float)` | 刷新风况读数、校准台滑块/自动钮与左页雨雪微景 |
+| `show_time(clock: String, temperature: float)` | 刷新时刻/气温读数与左页日晷太阳位置 |
+| `show_archive_meta(text: String)` | 刷新「旅团档案」一体状态签左侧建营摘要 |
+| `show_save_status(status: String, alert := false)` | 刷新「旅团档案」一体状态签右侧保存状态文案与配色（异常/测试态为提醒色，常态为 `NOTE_INK`） |
+| `sync_archive_preview(failed: bool, testing: bool, has_backup: bool)` | 同步左页「封缄卷宗」朱印状态与旧档副卷 |
+| `sync_economy_preview(active: bool, polluted: bool)` | 同步左页「大福算盘」拨珠状态 |
+
+### 2. 渲染辅助组件（`SettingsDeskArt` / `SettingsFolioArt`）
+
+- **`SettingsDeskArt`**（`scripts/views/shared/settings_desk_art.gd`）：静态缓存 `get_texture() -> ImageTexture`（`560 × 350`），公开几何常量 `W`、`H`、`BOOK_L`、`BOOK_R`、`BOOK_T`、`BOOK_B`、`SPINE_X`，供布局与卷号坐标对齐。
+- **`SettingsFolioArt`**（`scripts/views/shared/settings_folio_art.gd`）：`set_section(idx)`、`sync_display(...)`、`sync_climate(...)`、`sync_archive(...)`、`sync_economy(...)`；外部仅需通过 `SettingsPage` 同步，不直接操作内部像素缓冲。
+
+### 3. 场景元数据契约（`scenes/ui/pages/settings_page.tscn`）
+
+`GameView` 通过以下稳定节点元数据绑定引用与动作，重构布局时禁止随意更名或移除：
+
+- 页面标识：`metadata/game_page = "settings"`。
+- 引用键 `metadata/game_ref`：
+  - 显示与声响：`ui_scale`、`fps_60`、`fps_30`、`dock_pinned`、`pinned`、`motion`、`volume_mute`、`master_volume`、`master_volume_label`、`ui_sfx`、`ambient_audio`、`reset_defaults`、`reset_windows`、`hide_to_tray`。
+  - 天象与气候：`climate_blessing`、`thunder`、`reset_climate_auto`、`camp_time`、`camp_time_label`。
+  - 档案与开发：`export_save`、`import_save`、`open_save_dir`、`archive_meta`、`settings_save`、`restore_hint`、`restore_progress`、`reset_progress`、`economy_toggle`、`economy_log`、`economy_repair`、`economy_summary`。
+- 动作键 `metadata/game_action`：`_set_compact([true])`、`_set_concealed([true])`、`_navigate(["almanac"])`、`_prompt_export_save`、`_prompt_import_save`、`_open_economy_log`、`_emit_save`、`_request_quit`、`_confirm_restore`、`_confirm_new_game`、`_toggle_economy_test`、`_repair_economy`。
+
+### 4. 偏好与存档持久化契约
+
+- **`PreferencesStore`**（`scripts/services/preferences_store.gd`，文件 `user://interface_settings.cfg`，节 `[display]`）：
+  - `read() -> Dictionary` / `write(values: Dictionary) -> Error` 共同严格遵循 `DISPLAY_KEYS` 白名单，`defaults() -> Dictionary` 返回标量默认值副本。
+  - 白名单字段与默认值：
+    - `pinned` (`false`)、`dock_pinned` (`true`)、`reduce_motion` (`false`)
+    - `dock_scale` (`0.0`，对应 `100%`)、`fps_cap` (`60`，仅允许 `60` / `30`)、`dock`（窗口几何字典）
+    - `master_volume` (`100`，`0..100`)、`ui_sfx_enabled` (`true`)、`ambient_audio_enabled` (`true`)、`thunder_enabled` (`true`)
+    - `camp_clock_offset` (`0.0`)、`climate_chronicle`（已见天象/节气字典）、`camp_environment`（`calendar_version`、`origin`、`developer`、`season`、`weather`、`overrides`、`leaf_piles`、`transition`）
+- **存档导入导出与回溯**（`SaveStore` + `GameController`）：
+  - `SaveStore.export_to_file(state, dest_path) -> Error`：校验后原子写入独立 JSON（不改动主存档）。
+  - `SaveStore.import_from_file(src_path, current_state) -> Dictionary`：拒绝未来版本与损坏数据，通过校验并兼容旧版迁移后，先将当前进度存为 `.before-reset-<unix>-<usec>.json` 再覆写。
+  - `SaveStore.restore_latest() -> Dictionary` / `SaveStore.latest_reset_backup_info() -> Dictionary`：恢复最近备份并返回 `{path, name, unix}` 元信息。
+  - `GameController.export_save_to_path(dest_path) -> bool` / `import_save_from_path(src_path) -> bool`：经济测试期间阻止导出；导入前自动退出经济测试并重置会话状态。
+
+---
+
+## 四、文件映射与验证命令
 
 | 文件 | 职责 |
 | --- | --- |
-| `scripts/views/settings_desk_art.gd` | `560 × 350` 像素胡桃木案台、文房边景、精装手记、隅金具、叠页、书签带与篆文朱印绘制 |
+| `scripts/views/shared/settings_desk_art.gd` | `560 × 350` 像素胡桃木案台、文房边景、精装手记、隅金具、叠页、书签带与篆文朱印绘制 |
 | `assets/ui/shaders/settings_desk.gdshader` | 像素网格量化窗光、角落行灯暖晕、飘尘与昼夜/雨雪色温响应 |
-| `scripts/views/settings_folio_art.gd` | 左页五卷实时器物预览（视窗比例、观象仪、封缄印谱、捷径图谱、大福账算盘） |
-| `scenes/ui/pages/settings_page.tscn` | 五卷控件树、统一文案与等比例键帽、`game_ref` / `game_action` 绑定 |
-| `scripts/views/settings_page.gd` | 双页排版、织锦目签、黄铜启封扣、雕木下拉、光谱游标、大福账样式与 `reveal_control` 深链接 |
-| `scripts/views/game_view.gd` | 全幅案台窗口适配、偏好/存档/经济实时预览联动、音效与动效绑定 |
+| `scripts/views/shared/settings_folio_art.gd` | 左页五卷 2× 像素实时器物预览（视窗比例、观象仪、封缄卷宗、案头捷径、大福算盘） |
+| `scenes/ui/pages/settings_page.tscn` | 五卷控件树、统一文案与对称键帽、`game_ref` / `game_action` 契约绑定 |
+| `scripts/views/shared/settings_page.gd` | 双页排版、织锦目签、苔松漆木推栓、黄铜启封扣、雕木下拉、光谱游标、大福账样式与公共接口 |
+| `scripts/views/shared/game_view.gd` | 全幅案台窗口适配、偏好/存档/经济联动、`Q / E` 翻卷与微音效/动效绑定 |
+| `scripts/services/preferences_store.gd` | `user://interface_settings.cfg` 白名单读写与默认值定义 |
+| `scripts/services/save_store.gd` / `scripts/controllers/game_controller.gd` | 存档导出、校验导入、自动留档备份与回溯恢复 |
+| `scripts/services/save_schema.gd` | 导入或读档时调度旧档迁移和各域校验，设置页呈现控制器返回的结果 |
 
-页面保留原有关键节点路径与元属性绑定（`UiScale`、`Pinned`、`Motion`、`ResetWindows`、`SetCompactButton`、`EmitSaveButton`、`ConfirmNewGameButton`、`RequestQuitButton`、`EconomyToggle`、`EconomyLog`、`EconomyRepair`、`AdvancedToggle`）。
-
-## 验证
+验证命令（改动后按需执行）：
 
 ```sh
-/Applications/Godot.app/Contents/MacOS/Godot --path . --script tests/ui/test_settings_redesign.gd
+python3 tools/check_asset_layout.py
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script tests/ui/test_settings_redesign.gd
+/Applications/Godot.app/Contents/MacOS/Godot --path . --script tests/ui/test_settings_redesign.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script tests/ui/test_ui_refinement.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script tests/test_runner.gd
-python3 tools/check_asset_layout.py
 ```

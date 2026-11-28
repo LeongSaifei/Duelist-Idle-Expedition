@@ -4,12 +4,27 @@
 
 下文 `shell` 指主场景 `scripts/main.gd` 实例；在其 `_ready()` 完成后接入。只列已有接口和待提供内容。
 
+## 核心系统服务骨架（`AppServices / AppEventBus / AudioService / InputRouter / PageRegistry / ActionRegistry`）
+
+跨模块通用基础设施统一收口于非 Autoload 显式容器 `AppServices`（由 `scripts/main.gd` 装配并挂载在场景树根元数据中，保证无头单元测试 100% 隔离）：
+
+| 服务／契约 | 路径 | 职责与约定 |
+| --- | --- | --- |
+| `AppServices` | `scripts/services/app_services.gd` | 显式服务容器，持有 `bus / audio / input / pages / actions / notifications / logger`；通过 `AppServices.install(root, svc)` 挂载、`AppServices.of(node)` 沿场景树查找，测试可用 `push_test_scope / pop_test_scope` 隔离注入 |
+| `AppEventBus` | `scripts/services/app_event_bus.gd` | 类型化跨系统事件总线：`environment_changed`、`motion_changed`、`audio_requested(domain, kind)`、`page_navigated`、`message_posted`、`action_executed`、`npc_feedback_emitted` |
+| `AudioService` + 五轨总线 | `scripts/services/audio_service.gd`、`assets/audio/default_bus_layout.tres` | 建立 `Master → UI / SFX / Ambient / BGM` 五轨总线，收编 `UiAudio`、`CampAmbientAudio`、`ExpeditionAmbientAudio`、`CampThunder`，提供 `play(domain, kind)`、`set_bus_volume/muted`、`duck_ambient` 与偏好持久化（`PreferencesStore` 预留 `ui_volume / sfx_volume / ambient_volume / bgm_volume`） |
+| `InputActions` + `InputRouter` | `scripts/services/input_actions.gd`、`scripts/services/input_router.gd` | 规范 `InputMap` 语义动作表（`nav_back`、`nav_page_1..9`、`nav_bag`、`nav_shop`、`nav_tab_prev/next` 等，支持 `rebind / export_overrides / apply_overrides`）与声明式优先级 `Esc` 返回栈（`PRIORITY_MODAL=1000 > OVERLAY=700 > PAGE=500 > PAGE_FALLBACK=200 > WINDOW=100 > DOCK=10`） |
+| `PageContract` + `PageRegistry` | `scripts/contracts/page_contract.gd`、`scripts/services/page_registry.gd` | 页面声明 `snapshot_domains()` 并实现 `present_snapshot()`，注册表按依赖版本安排刷新。统一投递环境，分两阶段复位页面会话，并集中负责音效、动态效果与 Esc 路由。 |
+| `ActionRegistry` + 域处理器 | `scripts/services/action_registry.gd`、`scripts/models/actions/{archive,npc,forge,bag_shop,roster,camp}_actions.gd` | 按 6 大业务域（`archive / npc / forge / bag_shop / roster / camp`）注册玩法动作的 `availability` 与 `execute` 处理器，执行后向 `AppEventBus.action_executed` 发射结构化领域事件 |
+| `NotificationService` | `scripts/services/notification_service.gd` | 统一通知队列、级别分级（`info / success / warning / critical / seasonal`）、冷却去重、64 条历史环形缓冲与 `Toast / SeasonalSlip` 呈现器绑定，并同步监听 `AppEventBus.message_posted` |
+| `GameLogger` | `scripts/services/game_logger.gd` | 分级结构化诊断日志（`DEBUG / INFO / WARN / ERROR`，512 条环形缓冲），自动订阅 `action_executed / page_navigated / message_posted`，另记录存档读取与迁移、写入失败阶段和远征开战与结算。可调用 `AppServices.export_diagnostic_bundle(path)` 导出最近 120 条日志 |
+
 ## MVC 模块接入
 
 | 位置 | 成员工作范围 |
 | --- | --- |
 | `scripts/contracts/gameplay_module.gd` | 玩法模块基类；组员实现规则后，在 `main.gd` 替换默认 `Model` 和需要的存档服务 |
-| `scripts/models/` | 当前原型规则；升级、队伍限制、产出、战斗算法和数值由玩法成员维护 |
+| `scripts/models/` | 旅团状态、业务域动作、产出与结算。静态数值和内容由配置表供给，战斗算法位于 `scripts/battle_core/` |
 | `scripts/views/` | 窗口、按钮、页面；读取快照副本，不修改模型、不读写存档 |
 | `scripts/controllers/` | 接收界面请求、调用模块、刷新结果；不计算伤害或费用 |
 | `scripts/services/` | 存档和显示设置；新增持久字段由对应模块与存档成员共同接入 |
@@ -18,8 +33,8 @@
 
 | 方法／信号 | 约定 |
 | --- | --- |
-| `snapshot()` | 返回下表显示快照，不包含可变模型引用；视图不获取 `state` |
-| `availability(action, id)` / `execute(action, id)` | 返回 `{ok: bool, reason: String, cost: int}`；执行时重新校验，不能依赖此前查询结果 |
+| `snapshot()` / `snapshot_revisions()` | 返回独立的显示快照和分域版本。控制器交给界面注册表按页刷新 |
+| `availability(action, id)` / `execute(action, id)` | 返回 `ok`、页面兼容字段 `reason` 及适用的报价。已迁移的失败结果包含 `code` 与 `args`，由 `CopyCatalog` 解析。执行时重新校验 |
 | `changed` / `message(text)` | 状态变化后刷新界面／显示操作反馈 |
 | `tick(delta)` / `progress()` | 更新模块／返回 `{fraction: float, remaining: float}`；当前进度用于营地产出 |
 | `export_state()` / `restore_state(state)` | 导出／恢复独立状态副本；读档不自动开始战斗 |
@@ -31,31 +46,38 @@
 | --- | --- |
 | `gold`, `wood`, `roster_count`, `party_limit` | 整数 |
 | `party` | 上阵 ID 数组 |
-| `catalog` | 当前可展示的职业数组；每项 `{id, name, job, role, skill, detail}`；本次运行期间 ID 集合固定 |
-| `members[id]` | `{hero, member, display_member, owned, stats, actions, level_at_limit, gear_at_limit, level_growth, gear_growth}` |
+| `catalog` | 当前槽位对应的角色目录。每项包含 `id`、`visual_id`、正式名和职业，招募候选换批可更新角色映射 |
+| `members[id]` | `{hero, member, display_member, owned, unlocked, unlock_text, unlock_hint, stats, talent, talent_tiers, actions, level_cap, level_at_limit, gear_cap, gear_at_limit, level_growth, gear_growth, material, material_name, material_have}` |
 | `member` / `display_member` | `{id, level, gear}`；未拥有时 `member={}`，`display_member` 提供预览数据 |
-| `stats` / `level_growth` / `gear_growth` | 属性 `{hp, atk, def, interval}`；成长差值仅 `{hp, atk, def}` |
+| `stats` / `level_growth` / `gear_growth` | 属性 `{hp, atk, def, interval}`；成长差值 `{hp, atk, def}` |
 | `members[id].actions` | `upgrade / recruit / party / forge` 对应的可用性结果 |
-| `camp` | `{level, period, gold_per_tick, wood_per_tick, gold_growth, wood_growth, at_limit, upgrade: {gold, wood}, action}` |
+| `camp` / `camp_at_maximum` | `{level, period, gold_per_tick, wood_per_tick, gold_growth, wood_growth, at_limit, upgrade: {gold, wood}, action}`；`camp_at_maximum` 标识本阵是否已达最高档 |
+| `teams` / `material_rows` / `economy` | 双队编制（甲队 / 乙队）、职业材料实时存量与本阵/旅团产出汇总 |
+| `residence_slots_per_floor` / `residence_floors_unlocked` / `residence_floors_max` / `residence_next_floor_camp` | 居所每层席位（6 席）、当前解锁层数、最大层数与下层解锁本阵门槛 |
+| `camp_npcs` | 营地邻里情谊、每日茶兴、社交抉择、送行御守、36 件挚友信物与迎新状态只读快照，严格遵守 `scripts/contracts/camp_npc_contract.gd`；字段定义见下方「营地邻里与挚友信物契约与接口」（规则见 [营地邻里、活态小人与挚友信物](gameplay/CAMP_NPCS.md)） |
+| `forge` | 兵装锻坊只读快照，严格遵守 `scripts/contracts/forge_contract.gd`；字段定义见下方「兵装锻坊契约与接口」 |
+| `achievements` | 功绩阁只读快照，严格遵守 `scripts/contracts/achievement_contract.gd`；字段定义见下方「功绩阁与成就契约」 |
+| `codex` | 异闻图鉴只读快照，严格遵守 `scripts/contracts/codex_contract.gd`；字段定义见下方「异闻图鉴契约与接口」 |
 
-`game_model.gd` 是该契约的原型实现；具体数值和规则不是框架约束。替换模块时需配套相应存档服务；当前存档只识别原型格式。存档服务提供 `read`、`write`、`replace_with_backup`、`warning` 和 `writable`，替换失败不得覆盖当前内存状态。
+`game_model.gd` 是该契约的当前实现。替换玩法模块时，需提供与该模块状态兼容的持久化服务。存档服务提供 `read`、`write`、`replace_with_backup`、`warning` 和 `writable`，替换失败不得覆盖当前内存状态。
 
 ## PvE：关卡、编队、战斗
 
-当前主游戏的远征模型位于 `scripts/models/expedition.gd`，调用 `scripts/battle_core/point_circle/` v28 核心，保留单单位 `placement.definition` 数值覆盖。`GameData.EXPEDITION_ENABLED` 仍控制远征开放，本次工具整合不修改该开关。v28 地图开发工具在 `tools/battle_lab/`；旧波次、复活关卡工具在 `tools/pve/`、`scripts/pve/`，它们使用 `scripts/battle_core/battle_sim.gd`，不直接替换主游戏模型。两种关卡格式与工具入口应分开使用。
+当前主游戏的远征模型位于 `scripts/models/expedition.gd`，调用 `scripts/battle_core/point_circle/` v28 核心，保留单单位 `placement.definition` 数值覆盖。`GameData.EXPEDITION_ENABLED` 控制正式远征入口。正式关卡、敌阵、波次与奖励来自 [campaign.json](../data/expedition/campaign.json)，布局来自 [layouts.json](../data/expedition/layouts.json)。v28 地图开发工具在 `tools/battle_lab/`；旧波次、复活关卡工具在 `tools/pve/`，它们使用 `scripts/battle_core/battle_sim.gd`，不直接替换主游戏模型。两种关卡格式与工具入口应分开使用。
 
-入口：`shell.expedition`，实现位于 `scripts/views/expedition_page.gd`。
+入口：`shell.expedition`，实现位于 `scripts/views/expedition/expedition_page.gd`。
 
-推荐继承 `scripts/contracts/expedition_module.gd`，实现选择、校验和启动流程，然后调用 `shell.bind_expedition(provider)`。控制器负责以下信号连接；更换或移除模块时自动断开旧连接。传 `null` 移除模块并禁用入口，不负责取消成员模块后台任务，后台任务由成员自行管理。
+远征 provider 实现 `scripts/contracts/expedition_module.gd`。正式入口由主场景填充 `expedition_providers`，再调用无参数的 `shell.bind_expedition()`。测试或独立接入可直接用 `ExpeditionController.bind_provider(provider)` 绑定单队，或用 `bind_providers(list)` 绑定多队。更换或解绑时控制器断开旧信号，provider 自行管理运行状态。
 
 | 远征模块提供 | 用途 |
 | --- | --- |
 | `is_available()` / `availability_changed(available)` | 初始可用状态／运行期间开放或关闭入口 |
 | `preparation()` | 当前摘要 `{stage: String, team: String, valid: bool, reason: String}` |
 | `map_presentation()` / `map_changed(texture, locations, selected_id)` | 返回或推送地图纹理、关卡列表与选中 ID |
-| `request_stage_selection()` / `request_stage(id)` / `request_team_selection()` / `request_start()` | 响应玩家选关、编队与显式出发操作；具体流程由 PvE 实现 |
+| `request_stage_selection()` / `request_stage(id)` / `request_team_selection()` / `request_deploy()` / `request_start()` | 响应玩家选关、编队、战前排兵布阵与显式出发操作；手动进关先入 `phase="deploy"` 布阵态，自动续战直启战斗 |
+| `move_deployment(hero_id, cell)` / `deploy_bench_hero(hero_id, cell)` / `recall_deployed_hero(hero_id)` / `quick_deploy_bench_hero(hero_id)` / `reset_deployment()` / `confirm_deployment()` / `cancel_deployment()` / `redeploy_current()` | 关内战前排兵布阵与纯备战席直拖编队（场上调位/互换、备战席拖入上阵/原地替换、拖出红区或右键下阵、双击快登、重置默认阵型、确认开战、取消返图，及暂停/结算一键调阵） |
 | `preparation_changed(stage, team, valid, reason)` | 更新选择结果和开始条件 |
-| `battle_changed(snapshot)` | 推送当前战斗帧快照；空字典表示回到准备地图 |
+| `battle_changed(snapshot)` | 推送当前布阵或战斗帧快照（`phase="deploy"` 表示战前布阵态）；空字典表示回到准备地图 |
 | `abort_run()` / `settle_map()` / `settle_retry()` / `settle_next()` | 中止远征并返回地图／结算面板的返回、重玩、下一关出口 |
 | `activity_changed(title, description, fraction)` / `activity_cleared` | 更新／清除悬浮窗活动 |
 | `reset_session()` | 新旅团时清理旧关卡、任务和活动，取消旧的异步回调 |
@@ -77,7 +99,7 @@
 
 ## PvE：悬浮窗进度
 
-入口：`shell.floating_status`，实现位于 `scripts/views/floating_status.gd`。
+入口：`shell.floating_status`，实现位于 `scripts/views/shared/floating_status.gd`。
 
 | 接口 | 参数／约定 |
 | --- | --- |
@@ -97,7 +119,7 @@
 | `scenes/camp/camp_scenery.tscn`、`camp_foreground.tscn` | 远景、树木、地面与前景景物 |
 | 角色像素动画 | `CharacterLibrary` 读取 `assets/animations/characters/gallery_catalog.json`，图片在 `assets/sprites/` |
 | 插画封面 | `assets/ui/cards/humans/` 与 `assets/ui/cards/monsters/`；角色对应关系与来源见各自 manifest |
-| 材质与交互 | `scripts/views/camp_*.gd`、`assets/ui/shaders/`；保留场景 Metadata 与固定点击区域 |
+| 材质与交互 | `scripts/views/camp/camp_*.gd`、`assets/ui/shaders/`；保留场景 Metadata 与固定点击区域 |
 
 新增或移动素材前阅读 [素材整理规范](ASSET_ORGANIZATION.md)。运行图片和 Godot 动画定义分目录，建筑保持透明，图标动画不作用于建筑主体。
 
@@ -109,11 +131,155 @@
 | --- | --- |
 | `availability(action: String, id := "") -> Dictionary` | `{ok: bool, reason: String, cost: int}`，查询当前能否执行 |
 | `perform(action: String, id := "") -> Dictionary` | 重新校验并调用模型，返回同一结构 |
-| `action` | `upgrade` 升级、`recruit` 招募、`party` / `party_slot` 上下阵与调整站位、`forge` 强化、`camp` 扩建、`breakthrough` 突破、`awaken` 觉醒、`spec` 专精、`talent` 天赋刷新、`lobby` 刷新来访者、`npc_interact` 营地邻里互动、`claim_achievement` 领取成就奖励、`claim_codex_milestone` 领取图鉴里程碑奖励、`codex_read` 标记图鉴条目已读 |
-| `id` | 成员操作使用槽位 ID（`knight / ranger / cleric / mage / rogue / warden`，实际职业由槽位 `archetype` 决定）；`spec` 为 `槽位ID@专精ID`；`npc_interact` 为 `邻里ID@动作`（`talk / gift / story`，规则见 [营地邻里与活态小人](gameplay/CAMP_NPCS.md)）；`claim_achievement` 为成就 ID；`claim_codex_milestone` 为里程碑 ID；`codex_read` 为 `分卷@视觉ID`；`camp` 与 `lobby` 不需要 ID |
+| `action` | `upgrade` 升级、`recruit` 招募、`party` / `party_slot` 上下阵与调整站位、`forge` 强化、`camp` 扩建、`breakthrough` 突破、`awaken` 觉醒、`spec` 专精、`talent` 天赋刷新、`lobby` 刷新来访者、`npc_interact` 营地邻里互动、`npc_welcome_ack` 确认邻里迎新、`bag_equip_keepsake` 随身佩带/卸下挚友信物、`bag_use` 使用行囊物品、`shop_*` 万屋采买/招货/寄售、`camp_caravan_buy` 行商集市限购兑换、`camp_festival_ritual` 岁时庭院礼仪互动、`forge_smelt` 熔炉转料、`forge_craft_inscription` 铸造刀铭、`forge_upgrade_inscription` 精锻刀铭、`forge_equip_inscription` / `forge_unequip_inscription` 佩卸刀铭、`forge_salvage_inscription` 熔毁返料、`forge_research` 工坊技艺、`forge_brew_oil` 熬制药油、`forge_apply_oil` 队伍涂油、`claim_achievement` 领取成就奖励、`claim_codex_milestone` 领取图鉴里程碑奖励、`codex_read` 标记图鉴条目已读 |
+| `id` | 成员操作使用槽位 ID（`knight / ranger / cleric / mage / rogue / warden`，实际职业由槽位 `archetype` 决定）；`spec` 为 `槽位ID@专精ID`；`npc_interact` 为 `邻里ID@动作`（`greet / play / gift / favor / toast / lesson / rumor / charm / keepsake / wake / moment:<key> / venue:<venue_id>`，以及 `all@tea_party`、`all@dilemma:<pair_id>:<a\|b>`，兼容旧 `talk`）；`npc_welcome_ack` 为本阵解锁档位（`6 / 12 / 21 / 30`）；`bag_equip_keepsake` 为信物 ID（`ks_*`）；`camp_caravan_buy` 为货单槽位 ID（`supply / barter / curio`）；`camp_festival_ritual` 为节日/特别事件 ID；`forge_smelt` 为 `源料@目标料@炉次`；`forge_equip_inscription` 为 `刀铭UID@成员ID`；`forge_apply_oil` 为 `药油ID@队伍索引`；`claim_achievement` 为成就 ID；`claim_codex_milestone` 为里程碑 ID；`codex_read` 为 `分卷@视觉ID`；`camp` 与 `lobby` 不需要 ID |
 | 配置与计算 | 原型数值在 `scripts/models/game_data.gd`；规则在 `scripts/models/game_model.gd` |
 
 `cost` 是主要资源费用；营地同时消耗金币、木材和铁锭，完整条件由模型校验。界面不能直接改余额；模型通过 `changed` 刷新显示、通过 `message(text)` 发送反馈。
+
+## 居所：多楼层大厅与卷宗抽屉
+
+入口：`shell.view.pages.roster`（`scripts/views/residence/residence_page.gd`）、室内舞台 `hall_stage`（`scripts/views/residence/residence_hall_stage.gd`）与右侧卷宗抽屉 `refs.roster_browser`（`scripts/views/residence/roster_page.gd`）。完整视觉规范、交互契约与快照结构见 [居所设计规范与接口](UI/roster-preparation.md)。
+
+| 接口／信号 | 方向 | 用途与约定 |
+| --- | --- | --- |
+| `ResidenceContract`（`scripts/contracts/residence_contract.gd`） | 公共契约 | `SLOTS_PER_FLOOR := 6`、`UNIFORM_HERO_ZOOM := 1.25`、`DRAWER_WIDTH_PX := 396.0`、`SOUND_*` / `VALID_SOUNDS` / `AUDIO_SPECS`（16 项居所音效）、`LIFE_STATE_*` / `EMOTE_*`（昼夜天气原地活态作息与无框像素意象）、`MOTION` 时序表及 `validate_hall_entry()` / `validate_stage_state()` |
+| `pages.roster.present_hall(library, owned_entries, other_entries, selected_id, unlocked_floors, next_floor_camp)` / `present_npcs(full_snapshot)` | 视图协调 → 居所 | 默认仅展示已招募成员，按本阵解锁层数（`residence_floors_unlocked`，6 席/层：前排 4 + 后排素障子 2，矮前高后合照排阵）开放楼层与箱阶梯；空高楼层展示居中暖米和纸虚席签；一楼底部木质回廊（`ResidenceNeighbors`，`y=0.980..0.985`）同步展示巡游来访邻人且零遮挡前排铭牌与抽屉 |
+| `pages.roster.set_environment(daylight, season, camp_level, moon_phase)` / `set_npc_environment(...)` / `handle_escape()` | 视图协调 → 居所 | 同步昼夜、四季窗景、建筑档位（1–39 映射 0–4 档）、月相与 `residence_actor_lit/shadow.gdshader` 2.5D 三点室内受光与帧同步剪影投地影；离页与隐藏窗口时 `_process()` 完全静默；`handle_escape()` 优先收起邻人就地菜单 |
+| `hall_stage.character_clicked(visual_id)` / `empty_clicked` / `floor_changed(idx, total)` / `prop_interacted(kind)` / `feedback_audio_requested(kind)` | 居所舞台 → 视图协调 | 角色/脚下木札点选与二次点同人收抽屉、空白/右键收抽屉、仅手动切层（`last_floor_change_manual == true`）时自动收旧抽屉、器物（`lantern_sway / hearth_crackle / blade_ring / incense_chime`）与悬停/边界微音效（`UiAudio.play_residence()`） |
+| `hall_stage.focus_visual(visual_id, animate)` / `go_to_floor(idx, animate, user_initiated)` / `get_stage_state()` / `play_level_up_effect(...)` / `play_forge_effect(...)` / `play_recruit_effect(...)` | 视图协调 → 居所舞台 | 自动跨层聚焦/庆祝传 `user_initiated = false` 保留当前展开抽屉；`0.23s` 淡滑切层并立即同步 `_layout_floor_actors()` 消除旧层残影；状态契约查询；原地三段弹性起跳与马善政书法特效、非循环演武动作轮换 |
+| `roster_browser.present_growth(data, gold, camp_at_max)` / `set_drawer_open(open, animate)` / `set_growth_tab_silent(idx)` | 视图协调 → 卷宗抽屉 | 刷新 `Lv.X/Y` 凹木印牌、折耳图标卷签（`档案 / 兵装` + `0.13s` 淡入）、属性增量、三列天赋刻度条、兵装展台（双层刀光 + 新铆钉闪耀）、本阵封顶直达条、隐藏窗安全长按连发 |
+| `roster_browser.camp_expand_requested` / `forge_workshop_requested(member_id)` / `drawer_closed` / `tab_audio_requested(kind)` | 卷宗抽屉 → 视图协调 | 一键跳本阵主殿扩建、兵装锻坊刀铭工位、收起抽屉（`drawer_close`）与专属和风音效（`drawer_open / drawer_close / paper / level_up / forge_anvil / recruit_seal / locked_thud`） |
+
+## 兵装锻坊契约与接口
+
+兵装锻坊跨模型、视图与音频三层的工位键、操作动作、工坊音效事件与快照结构校验统一收口于 `scripts/contracts/forge_contract.gd`（唯一契约真相源）；完整美术管线、四大工位与键鼠体验见 [兵装锻坊](UI/forge-workshop.md)。
+
+| 模块 | 接口 / 信号 | 方向与约定 |
+| --- | --- | --- |
+| `ForgeContract` (`scripts/contracts/forge_contract.gd`) | `VALID_STATIONS`、`VALID_ACTIONS`、`VALID_SOUNDS`、`SNAPSHOT_KEYS`、`UNLOCK_KEYS`、`GENZO_KEYS`、`validate_snapshot(snap)` | 定义四工位（`smelt / inscriptions / doctrines / oils`）、9 项 `forge_*` 动作、15 类工坊音效事件及 `snapshot().forge` 完整不变量校验（禁含秘银、源藏折扣 `0..20%`、药油场次 `>= 3`） |
+| `ForgeWorkshop` (`scripts/models/forge_workshop.gd`) | `default_state`、`ensure_state`、`smelt_quote`、`inscription_cost`、`inscription_salvage_yield`、`doctrine_cost`、`oil_cost`、`combat_mods_for`、`member_inscription_snapshot`、`snapshot(model)` | 纯数据规则模型（零 `scripts/views/` 依赖）；承载刀铭实体库、六系确定性转料、四线工坊技艺、双队胜场药油与铁匠源藏情谊金币折扣 |
+| `ForgePage` (`scripts/views/forge/forge_page.gd`) | 信号：`forge_action_requested(action, payload)`、`npc_interact_requested(npc_id, verb)`、`npc_codex_requested(npc_id)`、`camp_expand_requested`、`sound_requested(kind)`；方法：`render(snapshot)`、`present(snapshot)`、`open_station(key, focus_member, target_mat)`、`open_smelt_for(mat)`、`open_inscriptions_for(member_id)`、`close_drawer()`、`step_station(dir)`、`handle_escape()`、`is_drawer_open()`、`set_motion_enabled(enabled)`、`set_environment(dl, season, moon_phase)`、`set_npc_environment(dl, env, season)`、`show_npc_result(result)` | `1120 × 700` 无顶栏锻坊主视图，右侧 `504px` 差异化工位台；铁匠源藏复用统一 `CampNpcQuickMenu`（顶部嵌 `锻造 −X% 金` 角标、`forge` 专属 `拉风试火` 与头顶气泡）；全工坊控件声明 `ui_custom_audio = true` 杜绝双响，减少动态时立即终止全部补间并静默舞台 |
+| `ForgeWorkshopStage` (`scripts/views/forge/forge_workshop_stage.gd`) | 信号：`station_clicked(key)`、`genzo_clicked`、`empty_clicked`、`feedback_audio_requested(kind)`；方法：`apply_snapshot(forge)`、`set_drawer_focus(key, width)`、`trigger_fx(key)`、`set_environment(...)`、`set_motion_enabled(enabled)`、`genzo_anchor_pos()`、`set_quick_menu_open(open)`、`show_genzo_bubble(...)` | 全幅 `560 × 350 × 2×` 锻坊舞台 + 实时 GPU 光影（`forge_interior.gdshader`）+ 3× 整数倍 `NEAREST` 清晰铁匠源藏（含头顶和纸气泡与奖励浮字）+ 渐显悬停杉木名札 + 分工位庆祝粒子 |
+| `UiAudio` (`scripts/views/shared/ui_audio.gd`) | `FORGE_VOLUME_DB`、`play_forge(kind: String)` | 集中管理 15 类工坊程序化器物音效（含专属 `furnace_bellows` 风箱炭火、`oil_brew` 陶瓶熬油、`anvil_tink` 铁砧轻叩、`forge_anvil`、`blade_ring`、`hearth_crackle` 与连锻/连炼音高递升） |
+
+## 本阵：活态庭院、五厅室内与跨系统中枢
+
+入口：`shell.view.pages.camp`（`scripts/views/camp/camp_management.gd`），统筹庭院舞台（`camp_overview_art.gd` / `camp_estate_backdrop.gd`）、跨系统中枢契约与规则（`scripts/contracts/camp_contract.gd` + `scripts/models/camp_hub.gd`）、闲暇串门队员（`camp_courtyard_heroes.gd`）、专属器物按钮渲染（`camp_craft_buttons.gd`）与五间子厅（主殿扩建卷轴、`camp_storehouse_stage.gd`、`recruit_teahouse_stage.gd` + `camp_recruit_dossier.gd`、`camp_npc_panel.gd` + `camp_neighbor_dossier.gd`、`shop_page.gd` 万屋商铺含整合的行商特惠摊）。完整视觉规范、交互契约与各子模块 API 见 [本阵设计与接口](UI/camp-headquarters.md)。
+
+| 接口／信号 | 方向 | 用途与约定 |
+| --- | --- | --- |
+| `CampContract` (`scripts/contracts/camp_contract.gd`) & `CampHub` (`scripts/models/camp_hub.gd`) | 契约与模型 | 定义本阵五厅枚举（`store / expansion / visitors / neighbors / shop`）、行商特惠（`camp_caravan_buy`，整合至万屋第 4 工位，每日确定性 3 笔限购 `supply / barter / curio`）、11 项岁时庭院礼仪（`camp_festival_ritual`，每日首点领奖、复点重放庆典）、闲暇串门队员、远征战利品序号与 `validate_hub_snapshot()` 契约校验 |
+| `pages.camp.present(snapshot)` / `present_materials(snapshot)` / `present_courtyard_visitors(rows)` / `update_progress(progress)` / `set_offline_reward(reward)` | 视图协调 → 本阵 | 单向刷新庭院、主殿自适应卷轴、库房 8 货格、来访者与闲暇队员站位、竹筒水漏进度、万屋商铺与离线账簿（天幕零多余浮钮，只读快照，不改模型不写盘） |
+| `pages.camp.set_environment(...)` / `set_npc_env_context(dl, env, season)` / `set_occasion(fest, ev, term_decor)` / `set_motion_enabled(enabled)` | 视图协调 → 本阵 | 同步昼夜、四季天气、NPC 节气上下文、节庆装饰与减少动态开关至庭院天幕、五间子厅（含嵌入万屋）与闲暇队员 |
+| `pages.camp.open_drawer(tab, instant)` / `toggle_drawer(tab)` / `open_neighbor(npc_id, instant)` / `open_shop_station(station, instant)` / `bind_shop_panel(panel)` / `handle_escape()` | 视图协调 ↔ 本阵 | 在庭院（`""`）与五厅（`"store" / "expansion" / "visitors" / "neighbors" / "shop"`）间以统一障子门与五枚图标挂札顶栏（`庭院` + `库房·主殿·招贤·邻里·万屋`）流转；`Q / E` 五厅轮切、`←/→` 或 `A/D` 切厅内工位/来客/邻里，`Esc` 与右键按「转场 → 庭院浮层/子抽屉/账簿/折帖/阿铃小茶托 → 庭院」逐层返回 |
+| `pages.camp.apply_npc_feedback(result)` / `step_teahouse_candidate(dir)` / `neighbors_panel.step_neighbor(dir)` | 视图协调 / 输入 → 子厅 | 播放邻里互动气泡/特效与键盘左右轮切来客或邻里 |
+| `pages.camp.recruit_requested(hero_id)` / `npc_interact_requested(npc_id, verb)` / `npc_codex_requested(npc_id)` / `festival_ritual_requested(occasion_id)` / `forge_smelt_requested(mat_id)` / `hero_inspect_requested(member_id)` / `sound_requested(kind)` | 本阵 → 视图协调 | 提交招募、邻里互动、节庆祈福、库房账簿直达熔炉、庭院队员直达居所档案与程序化微音效请求（行商兑换统一经 `ShopPage.shop_action_requested("camp_caravan_buy", ...)`） |
+
+## 营地邻里与挚友信物契约与接口
+
+营地邻里系统的动作名、14 项互动动词、9 处场所（含万屋与锻坊）、三进茶亭、14 件非矩形实体器物与 `snapshot().camp_npcs` 快照结构校验统一收口于 `scripts/contracts/camp_npc_contract.gd`（唯一契约真相源）；完整 36 位邻里名录、作息矩阵、社交抉择、36 件满级信物与存档规范见 [营地邻里、活态小人与挚友信物](gameplay/CAMP_NPCS.md)，随身行囊「信物」联动见 [随身行囊与万屋商铺](UI/bag-and-shop.md)。
+
+| 模块 | 接口 / 信号 | 方向与约定 |
+| --- | --- | --- |
+| `CampNpcContract` (`scripts/contracts/camp_npc_contract.gd`) | `VALID_ACTIONS`、`VALID_VERBS`、`VALID_VENUES`、`VERANDA_WING_NAMES`、`VALID_ARTIFACTS`、`TOTAL_NPCS := 36`、`MAX_EQUIPPED_KEEPSAKES := 3`、`format_interact_id / format_venue_verb / format_moment_verb / format_dilemma_verb`、`validate_snapshot(snap)` | 统一定义 `npc_interact / npc_welcome_ack / bag_equip_keepsake` 协议、9 处互动场所（含 `shop` 与 `forge`）与 `snapshot().camp_npcs` 计数、茶兴守恒及信物佩带不变量校验 |
+| `CampNpcs` (`scripts/models/camp_npcs.gd` + `camp_npc_roster_ext.gd`) | `NPCS`、`npc_of(id)`、`is_known(id)`、`is_unlocked(id, camp)`、`bond_level_for(pts)`、`current_schedule_for(id, env, dl)`、`venue_cast(venue_id, camp, env, dl)`、`action_cost_items(id, verb, snap)`、`faction_blessings(state)`、`active_charm(state, day)`、`active_dilemmas_in_venue(...)`、`pending_welcome_tier(state, camp)`、`tea_spirit_max / remaining`、`is_verb_unlocked(verb, lvl)`、`reward_mult_for(verb, lvl)`、`record_news(state, kind, day)` / `news_today(state, day)`、`contextual_line(id, env, verb, idx, lvl, day, news)` / `feedback_line(result, env)`、`snapshot(state, camp, day, env)` | 纯数据模型（零 `scripts/views/` 依赖，NPC 与信物均 O(1) 索引）；驱动 36 位具名邻里零分身调度、茶兴节律、情谊分级解锁（Lv.1 对酌 / Lv.2 请教 / Lv.4 回礼翻倍）、三档语气对白与营中大事贺词、社交抉择、4 派系常驻赋能与每日送行御守 |
+| `CampNpcKeepsakes` (`scripts/models/camp_npc_keepsakes.gd`) | `KEEPSAKES`（36 件）、`keepsake_of_npc(npc_id)`、`keepsake_of_id(ks_id)`、`is_known`、`owned_ids`、`equipped_ids`、`is_owned`、`is_npc_claimed`、`is_equipped`、`can_claim_for(state, npc_id, lvl)`、`total_bonuses(state)`、`active_bonus_summary(state)` | 纯数据模型；管理 Lv.5 满级 0 代价信物领取判定、3 槽佩带上限、收录常驻 + 随身佩带双层轻松挂机加成（接入 `GameModel` 与 `BagShop`，带零套利软上限）与实时生效总加成摘要 |
+| `CampNpcQuickMenu` (`scripts/views/camp/camp_npc_quick_menu.gd`) / `CampNpcDilemmaTray` (`camp_npc_dilemma_tray.gd`) | 信号：`interact_requested(npc_id, verb)`、`codex_jump_requested(npc_id)`、`cycle_requested(dir)`、`closed` / `choice_selected(pair_id, side)`；方法：`open_near(..., perk_badge)`、`refresh_if_open(..., perk_badge)`、`set_perk_badge(text)`、`close_menu()`、`handle_escape()`、`set_motion_enabled(enabled)` | 全 6 处漫游建筑 + 万屋阿铃（`购−X% 售+X%` 角标）+ 锻坊源藏（`锻造 −X% 金` 角标）统一复用的就地漆木小茶托，与双人茶话轻抉择暗胡桃木托盘 |
+| `CampNeighborsStage` (`scripts/views/camp/camp_neighbors_stage.gd`) / `CampNeighborDossier` (`camp_neighbor_dossier.gd`) / `CampNpcPanel` (`camp_npc_panel.gd`) | 信号：`npc_clicked(id)`、`empty_clicked`、`wing_changed(idx)`、`interact_requested(id, verb)`、`codex_jump_requested(id)`；方法：`step_wing(dir, animate)`、`can_slide_left() / can_slide_right()`、`select_npc(id, animate)`、`present_neighbor(snap, id, env, dl)`、`apply_interaction_feedback(result)` | 三进实景障子拉门茶亭（`前廊茶席 ↔ 花庭别苑 ↔ 坊肆檐廊`，0.25s 合拉转场）与底部升起素面漆木茶案 14 件实体器物台 |
+| `CampWelcomeCeremony` (`camp_welcome_ceremony.gd`) / `CampVenueNeighbors` (`camp_venue_neighbors.gd`) / `CampVillagers` (`camp_villagers.gd`) | `CampWelcomeCeremony.begin_ceremony(tier, npc_ids)` / `handle_escape()`；`CampVenueNeighbors.configure(venue_id)` / `present(snap)` / `set_environment(dl, env)`；`CampVillagers.pick_npc_at(pos)` / `show_speech_bubble(id, line)` / `trigger_tier_welcome(ids)` | 营地 Lv.6/12/21/30 首次归庭迎新演出、各建筑实时漫游邻里与桌面营地条活态小人（`MOUSE_FILTER_IGNORE`） |
+| `CampTeaArtifacts` (`camp_tea_artifacts.gd`) / `CampNpcKeepsakeIcons` (`camp_npc_keepsake_icons.gd`) | `CampTeaArtifacts.get_texture(kind, variant)` / `get_cost_icon(kind)` / `draw_cost_chip(...)` / `draw_tea_spirit_beads(...)`；`CampNpcKeepsakeIcons.has_icon(ks_id)` / `texture(ks_id)`（由 `ItemIcons.texture("ks_*")` 透明代理） | 14 件非矩形物理器物 + 代价签 + 青瓷茶兴珠绘制，及 36 枚 `32×32` 挚友信物近邻像素图标缓存 |
+
+## 功绩阁与成就契约
+
+功绩阁跨模型、视图与音频三层的常量、状态机与快照结构统一收口于 `scripts/contracts/achievement_contract.gd`（唯一契约真相源）；玩法规则见 [成就系统](gameplay/ACHIEVEMENTS.md)，视觉与交互见 [功绩阁界面与美术](UI/achievements.md)。
+
+### 1. 契约枚举与常量（`scripts/contracts/achievement_contract.gd`）
+
+| 符号 | 定义 | 用途 |
+| --- | --- | --- |
+| `STAGE_ALL` / `STAGE_CAMP` / `STAGE_TRAINING` / `STAGE_JOURNEY` / `STAGE_SEASONS` / `STAGE_SECRET` | `0 / 1 / 2 / 3 / 5 / 4`（导航序 `VALID_STAGES`、条目阶段集 `ROW_STAGES`） | 阶段筛选与分类木札页签 ID |
+| `PlaqueState` | `IN_PROGRESS`、`PENDING`、`BLOCKED`、`CLAIMED`、`MASKED` | 绘马牌唯一五态生命周期枚举 |
+| `SOUND_*` | `ema_hover`、`ema_tap`、`ema_blind_tap`、`focus_tick`、`claim_celebrate`、`claim_secret`、`milestone_chime`、`locked_thud`（集合 `VALID_SOUNDS`） | `AchievementPage.sound_requested` 事件名与 `UiAudio.play_achievement()` 键 |
+| `resolve_plaque_state(...)` / `is_state_unlocked(s)` / `is_state_actionable(s)` | 静态纯函数 | 由布尔状态推导 `PlaqueState` 并判断解锁 / 可直接领奖 |
+| `make_row(...)` / `make_snapshot(...)` / `validate_snapshot(snap)` | 静态纯函数 | 构造规范化行与快照，或在测试中逐项断言契约完整性（通过返回空数组） |
+
+### 2. `snapshot().achievements` 结构
+
+顶层字段（`SNAPSHOT_KEYS`）：
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `rows` | `Array[Dictionary]` | 全部 62 条规范化成就行，顺序与 `GameData.ACHIEVEMENTS` 一致 |
+| `stages` | `Array[Dictionary]` | 阶段元信息副本（`{id, name, note}`） |
+| `unlocked` / `total` | `int` | 公开成就已解锁数 / 公开成就总数（42）；不含秘闻 |
+| `secret_unlocked` / `secret_total` | `int` | 秘闻已发现数 / 秘闻总数（20）；前端展示仅使用 `secret_unlocked`，严禁向未发现列表泄露总数 |
+| `pending_count` | `int` | 当前已解锁且待领取的条目数 |
+
+单行字段（`ROW_KEYS`，共 14 项）：
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `id` / `name` / `desc` | `String` | 成就 ID、标题与描述；`MASKED` 态强制覆写为 `？？？` 与 `做到之后才会显现` |
+| `stage` | `int` | 所属阶段（`ROW_STAGES`：`1 / 2 / 3 / 5 / 4`） |
+| `secret` | `bool` | 是否为隐藏秘闻（替代旧版 `hidden` 行键） |
+| `unlocked` | `bool` | 是否已永久解锁（替代旧版 `done` 行键） |
+| `pending` / `claimed` | `bool` | 是否待领取 / 是否已领取（`pending` 与 `claimed` 互斥，且仅当 `unlocked == true` 时可为真） |
+| `state` | `int`（`PlaqueState`） | 该行对应的唯一五态值，由 `resolve_plaque_state()` 确定 |
+| `progress` / `goal` | `int` | 当前进度（截断至 `0..goal`，`MASKED` 强制为 `0`）与目标值（`>= 1`） |
+| `reward` / `reward_text` | `Dictionary` / `String` | 奖励字典副本与可读文案；`MASKED` 态强制为 `{}` 与 `""` |
+| `claim_reason` | `String` | 恒存在；仅当 `pending == true` 且当前不可领取（如秘银库存已满）时为非空阻断原因，其余情况为 `""` |
+
+### 3. 模型与历法分层边界
+
+| 模块 | 公开静态方法 / 职责 | 分层约束 |
+| --- | --- | --- |
+| `scripts/models/achievements.gd` | `catalog()`、`stages()`、`entry_of(id)`、`is_secret(id)`、`evaluate(state)`、`build_snapshot(state, pending_ids, claim_reason_fn)`、`newly_unlocked(state, already)`、`reward_of(id)`、`reward_text(id)`、`reward_label(reward)`、`stage_info(stage)`、`is_known(id)`、`name_of(id)` | 严禁 `preload` 或依赖任何 `scripts/views/` 脚本；天气/节假日/事件计数内置确定性缓存 |
+| `scripts/models/camp_calendar_model.gd` | 纯确定性历法、17 种天气、24 节气、节假日、特殊事件与月相计算 | 供 `achievements.gd` 与其他模型直接引用 |
+| `scripts/views/camp/camp_calendar.gd` | `extends "res://scripts/models/camp_calendar_model.gd"` | 视图侧兼容薄导出层，不复制历法算法 |
+
+### 4. 视图与音频严格接口
+
+| 组件 | 接口 / 信号 | 约定 |
+| --- | --- | --- |
+| `AchievementPage` (`scripts/views/codex/achievement_page.gd`) | 信号：`claim_requested(id)`、`sound_requested(kind)`、`npc_interact_requested(npc_id, verb)`、`npc_codex_requested(npc_id)`、`npc_veranda_requested(npc_id)`；方法：`render(data)`、`reset_session()`、`select_stage(id, interactive)`、`show_pending_reward(cycle)`、`focus_default_card(prefer_pending)`、`set_environment(daylight)`、`set_shrine_theme(enabled)`、`set_motion_enabled(enabled)`、`present_npcs(snapshot)`、`set_npc_environment(daylight, env)`、`apply_npc_feedback(result)`、`handle_escape()`、`get_selected_stage()`、`has_pending_rewards()` | 由 `GameView` 调用；切页与会话重置（`prepare_session_reset`）自动清场瞬态特效、防重领并收起檐廊邻里菜单 |
+| `AchievementCard` (`scripts/views/codex/achievement_card.gd`) | `apply_state(next_state: int, is_secret := false)`、`set_grain_variant(variant: int)`；查询：`is_unlocked()`、`is_masked()`、`is_pending()`、`is_claim_blocked()`、`is_claimed()`、`is_actionable()`；动效：`play_reveal()`、`play_claim_animation()`、`play_wake_sway()`、`play_tap_sway()`、`play_locked_shake()` | 已移除旧版多布尔 `set_earned(...)` 及零散状态布尔字段，复用单个 `EmaPlaqueStyleBox` 并统一读取 `plaque_state` |
+| `AchievementBadge` (`scripts/views/codex/achievement_badge.gd`) | `apply_state(id: String, next_state: int, is_secret := false)`；查询：`is_unlocked()`、`is_masked()`；动效：`set_hovered(active)`、`set_motion_enabled(enabled)`、`celebrate()` | 已移除旧版 `configure(id, done, hidden)` 与 `unlocked` 属性 |
+| `UiAudio` (`scripts/views/shared/ui_audio.gd`) | `ACHIEVEMENT_VOLUME_DB`、`play_achievement(kind: String)` | 集中管理 8 种功绩阁音效音量，由 `GameView` 响应 `sound_requested` 直接转发 |
+
+## 异闻图鉴契约与接口
+
+异闻图鉴跨模型、视图与音频三层的分卷、状态、音效事件与快照校验统一收口于 `scripts/contracts/codex_contract.gd`（唯一契约真相源）；完整装帧规范、微物理与音效矩阵见 [异闻图鉴设计规范与接口契约](UI/codex-system-design.md)。
+
+| 模块 | 接口 / 信号 | 方向与约定 |
+| --- | --- | --- |
+| `CodexContract` (`scripts/contracts/codex_contract.gd`) | `VALID_VOLUMES`、`DATA_VOLUMES`、`VALID_STATES`、`VALID_SOUNDS`、`ACTION_READ`、`format_read_id(volume, id)`、`validate_snapshot(snap)` | 定义六卷（`monsters / humans / neighbors / items / regions / almanac`）、条目/器物/地域三阶探索态、12 类书房/演武音效键及 `snapshot().codex` 结构与计数不变量校验 |
+| `Codex` (`scripts/models/codex.gd`) | `encounter_catalog()`、`playable_monster_ids()`、`boss_monster_ids()`、`playable_human_ids()`、`playable_neighbor_ids()`、`stage_monster_entries(idx)`、`sync_from_progress(state, mark_unread)`、`record_monster_seen / defeated`、`record_human_recruited`、`record_neighbor_met`、`mark_read`、`snapshot(state)` | 纯数据模型，严禁依赖任何 `scripts/views/` 脚本；`attention_count == unread_count`（赏金领取统一归口功绩阁） |
+| `GameView` (`scripts/views/shared/game_view.gd`) | `open_codex_entry(volume, visual_id, return_page)`、`open_codex_almanac(sub_filter, return_page)` | 供远征战帖、战斗结算、居所传记、本阵邻里与营地历书直达图鉴并挂载智能回程折签 |
+| `CodexPage` (`scripts/views/codex/codex_page.gd`) | 信号：`entry_read_requested(vol, id)`、`roster_inspect_requested(member_id)`、`neighbor_visit_requested(npc_id)`、`expedition_stage_requested(stage_id)`、`return_requested(page_key)`、`sound_requested(kind)`；方法：`render(presentation)`、`play_book_open()`、`set_environment(daylight)`、`set_climate_chronicle(chronicle)`、`set_current_solar_term(term_name)`、`set_motion_enabled(enabled)`、`open_entry(...)`、`open_almanac_chronicle(...)`、`handle_escape()`、`handle_shortcut(event, viewport)` | 常驻对开和装《异闻博物帖》主视图（书帧与御朱印折本分别委托 `codex_book_chrome.gd` / `codex_almanac_spread.gd`）；支持寻新速跳、出没关直达选关（不开战）与防抖滚轮翻页 |
+| `CodexCard` / `CodexHabitat` | `CodexCard.configure(...)` / `set_selected` / `set_motion_enabled`；`CodexHabitat.configure(...)` / `set_daylight` / `pulse_signature` / `card_texture(...)` | 三阶纸本贴画标本片与 `TEXTURE_FILTER_NEAREST` 实景像素拼贴栖境 |
+| `UiAudio` (`scripts/views/shared/ui_audio.gd`) | `CODEX_VOLUME_DB`、`play_codex(kind: String)` | 集中管理 12 种图鉴书房/演武程序化音效（含 `book_open / volume_turn / page_flip / ink_brush`），悬停全程静音 |
+
+## 营地历书与天象契约
+
+营地历书跨历法模型、视图、桌面条与音频的常量、视图模式、音效事件及数据结构校验统一收口于 `scripts/contracts/almanac_contract.gd`（唯一契约真相源）；完整装帧规范、零跳动顶底栏布局与键鼠交互矩阵见 [营地历书设计与接口规范](UI/almanac.md)，天气与四季规则见 [营地天气与四季](gameplay/CAMP_WEATHER.md)。
+
+| 模块 | 接口 / 信号 | 方向与约定 |
+| --- | --- | --- |
+| `AlmanacContract` (`scripts/contracts/almanac_contract.gd`) | `VIEW_CALENDAR / VIEW_FORECAST`、`VALID_VIEW_MODES`、`VALID_PRAYER_MODES`、`SYNOPTIC_SPELLS_COUNT`、`CHRONICLE_KEYS`、`VALID_OCCASION_KINDS`、`VALID_SOUNDS`、`CONDITIONS_KEYS`、`BLESSING_KEYS`、`is_valid_prayer_mode(m)`、`normalize_chronicle(raw)`、`validate_chronicle(c)`、`validate_blessing(b)`、`validate_conditions(cond)` | 定义月历/预报双视图、晴天娃娃三态、5 大多日锋面、岁时纪事四桶归一化（`phenomena / spells / terms / occasions`）、纯正向天时增益（`>= 1.0x`）与 `conditions` 结构校验 |
+| `CampCalendarModel` (`scripts/models/camp_calendar_model.gd`) / `CampCalendar` (`scripts/views/camp/camp_calendar.gd`) | `date_dict`、`format_date`、`solar_term_at`、`moon_phase_at`、`celestial_at`、`daylight_at_minute`、`phenomena_at`、`daily_phenomenon_windows`、`camp_festival_at`、`camp_special_event_at`、`real_world_festival_for_date`、`synoptic_spell_at`、`set_weather_prayer`、`clear_expired_prayer`、`weather_prayer_state`、`restore_weather_prayer`、`climate_blessing_at`、`conditions`、`daily_temperature_bounds`、`hourly_temperature_curve` | 纯确定性 120 日营历（四季 × 30 日、24 节气、17 种天气、5 大多日锋面季候期、8 大节假日、4 类周期事件、明日晴天娃娃祈天微调、任意时辰天色/天象窗口扫描与 3D 球面月相）；模型层零 `scripts/views/` 依赖，`camp_calendar.gd` 仅作视图侧薄继承导出 |
+| `AlmanacPage` (`scripts/views/camp/almanac_page.gd`) | 信号：`page_turned(kind)`、`codex_chronicle_requested(sub_filter)`、`weather_prayer_toggled(mode)`；方法：`bind_window(...)`、`present(...)`、`play_book_open()`、`show_today(animate := true)`、`select_day(day_num, animate)`、`set_view_mode(mode, animate)`、`set_motion_enabled(enabled)`、`set_chronicle_open(open)`、`handle_shortcut(event)`、`handle_escape()` | 由 `GameView` 强契约调用（开页静默 `show_today(false)` 后播 `play_book_open()`）；支持防跳动锚位顶栏、底左季汇/节庆直达、多日锋面连续色带、顶栏晴天娃娃祈天钮、24h 曲线悬停轻拂、翻季左右页智能联动、阻尼书签/双页淡入与全页右键快捷返回 |
+| `AlmanacArt` (`scripts/views/camp/almanac_art.gd`) / `SeasonalSlipToast` (`scripts/views/shared/seasonal_slip_toast.gd`) / `CampTactileFx` (`scripts/views/camp/camp_tactile_fx.gd`) | `AlmanacVistaWindow`、`AlmanacThermalCurve`（信号 `scrub_hour_changed(hour)` / `scrub_changed(active, min, pinned)`，方法 `set_phenomena_windows` / `pin_minute` / `unpin`）、`AlmanacCraftButtonBox`、`teru_bozu_icon_texture`、`calendar_icon_texture(id)`、`spell_stamp_texture`、`solar_term_stamp_texture`、`distant_cloud_watermark_texture`、`hanko_today_texture`、`phenomenon_stamp_texture`、`occasion_stamp_texture`、`moon_phase_icon_texture`；`SeasonalSlipToast.present_slip(...)` / `dismiss(...)`；`CampTactileFx.brush_at(...)` / `set_motion_enabled(...)` | 承载 2× `NEAREST` 浮世绘风物窗、带曲底天象色带与点击定格全联动的 24h 水墨曲线、浅色桧木和纸拟物按钮、14×14 历书小徽与晴偶图标，24×24 岁时及锋面印章从静态图集加载、和纸提示笺及桌面 100% 静音微互动 |
+| `UiAudio` / `CampAmbientAudio` | `UiAudio.ALMANAC_VOLUME_DB`、`play_almanac(kind)`；`CampAmbientAudio.set_conditions(...)` / `target_levels()` | 响应 `AlmanacContract.VALID_SOUNDS` 全部 8 类书房拟音（`book_open / month / day / seal / ink_brush / focus_tick / curve_tick / boundary`）；桌面营地条按实时天气、风力、季节、气温、昼夜与节庆驱动 7 层零外部素材自然白噪音 |
+
+## 统一术语与文案契约（`Glossary` / `CopyFormat` / `CopyCatalog`）
+
+全游戏语言层分为三份纯静态契约（零视图依赖、零磁盘 I/O）：
+- `scripts/contracts/glossary.gd`：专业术语唯一真相源（八大资材、六大职业、十一大页面与场所、28 款物品、14 项锻件、36 件挚友信物、36 位邻里姓名/头衔、十大地域及淘汰漂移词映射 `RETIRED_TERMS`）；
+- `scripts/contracts/copy_format.gd`：数字、符号与标点排版接口（`Lv.N`、`×N`、减号 `−`、资材有序输出与按钮长度校验）；
+- `scripts/contracts/copy_catalog.gd`：全游戏通俗说明、帮助指南、空态引导、弹窗与操作反馈文案总表（统一供模型与视图读取，防止文绉绉表达与重复抄写）。
+
+完整对照表与写作规范见 [术语词典与文案规范](GLOSSARY.md)，静态检查命令为 `python3 tools/check_glossary.py --docs`。
 
 ## 存档
 
@@ -123,17 +289,17 @@
 | `SaveStore.write(state: Dictionary) -> Error` | 写入前校验；调用方检查是否返回 `OK` |
 | `SaveStore.replace_with_backup(prev, init)` / `restore_latest()` | 新旅团前自动留存 `.before-reset-*` 备份；支持回溯最近一份重置备份 |
 | `SaveStore.export_to_file(state, dest_path)` / `import_from_file(src_path, current)` | 导出当前进度到外部文件；导入外部存档时严格校验/迁移，覆盖前自动留存旧档备份（由 `GameController.export_save_to_path` / `import_save_from_path` 驱动） |
-| `user://expedition_v1.json` | 游戏进度，当前存档格式为 v10（`SaveStore.CURRENT_VERSION = 10`，含待领成就、建营时间戳、营历每日产出账本、异闻图鉴 `codex` 与营地邻里情谊 `npc_bonds`），支持从 v1–v9 自动迁移 |
-| `user://interface_settings.cfg` | 独立于旅团进度的偏好配置（`PreferencesStore`）：营地尺寸、帧率上限、管理窗口/营地条独立置顶、减少动态、主音量、界面微音效、雷声闪电、自然白噪音环境音、气候纪事与历书校准状态 |
+| `user://expedition_v1.json` | 游戏进度，当前存档格式为 v15（`SaveStore.CURRENT_VERSION = 15`，含双队 `party_b`、12 槽位、待领成就、建营时间戳、营历每日产出账本、异闻图鉴 `codex`、营地邻里情谊 `npc_bonds`、兵装锻坊 `forge`、战前布阵 `formations`、本阵跨系统中枢 `camp_hub` 与随身行囊/万屋商铺 `inventory`（含 `displayed_curios / locked_items / unseen / drum_wins / temper_ready`） / `shop`），支持从 v1–v14 自动迁移 |
+| `user://interface_settings.cfg` | 独立于旅团进度的偏好配置（`PreferencesStore.read()` / `write()` / `defaults()`，严格按 `DISPLAY_KEYS` 白名单校验）：营地尺寸、帧率上限、管理窗口/营地条独立置顶、减少动态、主音量、界面微音效、雷声闪电、自然白噪音环境音、气候纪事与历书校准状态（完整字段表与 `SettingsPage` 信号/方法/元数据契约见 [设置页面设计规范与接口契约](UI/settings.md)） |
 
-新增角色实例、装备、关卡进度等持久字段，需同步修改 `save_store.gd` 的校验与迁移。当前校验不会自动保留任意新增字段。
+新增持久字段时，更新 [对应域校验器](../scripts/services/save_validation/)、[适用的历史迁移](../scripts/services/save_migrations/)及[存档样本](../tests/fixtures/saves/README.md)。`SaveSchema` 按域校验并组装白名单结果，只有完整通过才交给模型。
 
-## PvP、独立装备背包：尚无接口
+## PvP：尚无接口
 
 | 模块 | 对接成员需提供 |
 | --- | --- |
 | PvP | 房间创建／加入／退出／准备操作，房间状态，双方阵容、战斗状态、结果及错误／断线通知 |
-| 独立装备背包 | 装备实例 ID、归属、槽位、属性；穿戴、卸下、强化、出售操作及结果 |
+| 独立装备行囊 | 装备实例 ID、归属、槽位、属性；穿戴、卸下、强化、出售操作及结果 |
 
 当前 PvP 创建／加入按钮禁用，装备只有原型强化等级。具体方法名、消息结构和网络协议尚未确定，不能仅解禁按钮当作已接入。
 

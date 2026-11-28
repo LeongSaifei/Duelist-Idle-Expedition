@@ -23,157 +23,35 @@ const Config = preload("res://scripts/battle_core/point_circle/config.gd")
 const StatMapper = preload("res://scripts/models/stat_mapper.gd")
 
 const STEP := 1.0 / 60.0
-## 内核推进倍速。战斗内核是按"一刀一刀"设计的，按真实时间跑一波要 20 秒以上，
-## 玩家盯着看会觉得慢；这里把内核放大 1.6 倍速跑，屏幕上的手感就对了。
-## 只影响内核步进的快慢，不影响任何数值——双方攻速、伤害、血量都是同一套。
-const BATTLE_TEMPO := 1.6
-## 单波硬上限，单位是**真实秒**：
-## 换算成内核时间（× BATTLE_TEMPO）后作为 timeout 传下去，到点内核判和，
-## 我们按"没赢就是输"处理。正常情况下 12~20 秒就打完了，这个上限只是兜底。
-##
-## 这是**默认值**，不是全局常数：模板里可以写 `"seconds"` 覆盖（区域决斗就写了 45）。
-## 取值的唯一入口是 `wave_limit(stage_index)` —— 秒表、内核 timeout、进度条分母
-## 都从它拿，别在这里直接引用 WAVE_SECONDS。
-const WAVE_SECONDS := 30.0
-## 波次之间的补给停顿（回满血的"喘息"）。
-const WAVE_PAUSE := 1.2
+const Catalog = preload("res://scripts/models/gameplay_catalog.gd")
+const ExpeditionCatalog = preload("res://scripts/models/expedition_catalog.gd")
 
-## 区域之间的强弱差距取 REGIONS 基准值的**阻尼幂**，而不是原样相乘。
-## 原样相乘会让第三个区域变成第一区域的 4.6 倍血，那不是"更难"，那是"换了个游戏"；
-## 0.5 次幂之后差距落在 1.0 / 1.6 / 2.2 倍，正好是一轮区域养成能追上的量级。
-const REGION_DAMP := 0.5
+static var _campaign := Catalog.tables("expedition")
+static var _battle: Dictionary = _campaign.get("battle", Catalog.EMPTY_DICTIONARY)
+## 内核时间与真实时间之间的倍率，HUD 与波次时限对外仍使用真实秒。
+static var BATTLE_TEMPO: float = _battle.get("tempo", 0.0)
+static var WAVE_SECONDS: float = _battle.get("wave_seconds", 0.0)
+static var WAVE_PAUSE: float = _battle.get("wave_pause", 0.0)
+static var REGION_DAMP: float = _battle.get("region_damp", 0.0)
+static var LEVEL_HP_STEP: float = _battle.get("level_hp_step", 0.0)
+static var LEVEL_DMG_STEP: float = _battle.get("level_damage_step", 0.0)
+static var ENEMY_HP_TUNE: float = _battle.get("enemy_hp_multiplier", 0.0)
+static var ENEMY_DMG_TUNE: float = _battle.get("enemy_damage_multiplier", 0.0)
+static var WAVE_HP_DECAY: float = _battle.get("wave_hp_decay", 0.0)
 
-## 敌方数值随队伍平均等级成长：挂机游戏要的是"每关都打这么久"，
-## 而不是"练高了之后 16 秒横扫"——那样关卡时间会随养成崩掉。
-## 血量跟得紧（接近我方攻击成长），伤害跟得松（我方生命成长更快），
-## 于是"等级越高，越站得住"，进度体现在能打更后面的关，而不是把前面的关刷更快。
-const LEVEL_HP_STEP := 0.09
-const LEVEL_DMG_STEP := 0.05
+static var _layouts := Catalog.tables("expedition_layouts")
+static var MAPS: Dictionary = _layouts.get("maps", Catalog.EMPTY_DICTIONARY)
+static var STAGE_TEMPLATES: Array = _campaign.get("stage_templates", Catalog.EMPTY_ARRAY)
+static var ENEMY_VISUALS: Dictionary = _campaign.get("enemy_visuals", Catalog.EMPTY_DICTIONARY)
+static var REGION_ENEMY_VISUALS: Array = _campaign.get("region_enemy_visuals", Catalog.EMPTY_ARRAY)
+static var BOSS_VISUALS: Array = _campaign.get("boss_visuals", Catalog.EMPTY_ARRAY)
 
-## 地图一律用内核的地图格式（point-circle-battle-v1）：
-##   deployment → "1" 红方部署位 / "2" 蓝方部署位 / "0" 不可部署
-##   terrain    → "." 地面 / "#" 墙（只挡移动，不挡弹道）/ "F" 固定远程位（只允许法师与射手）
-## 省略 terrain 时整张图都是地面。墙格不允许同时是可部署格，这条由内核校验。
-const LAYOUTS_PATH := "res://data/expedition/layouts.json"
-static var _layouts: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LAYOUTS_PATH))
-static var MAPS: Dictionary = _read_maps(_layouts.maps)
-
-static func _read_maps(entries: Dictionary) -> Dictionary:
-	var maps := {}
-	for id in entries:
-		var errors: Array[String] = []
-		var map_data := Config.normalize_map(entries[id],errors)
-		if map_data.get("id") != id: errors.append("布局键与 map.id 不一致")
-		if errors.is_empty(): maps[id] = map_data
-		else: push_error("地图布局 %s：%s" % [id,"，".join(errors)])
-	return maps
 
 static func layout_id_at(index: int) -> String:
-	if index < 0 or index >= total_stages(): return "camp_road"
-	var slot := stage_of(index) - 1
-	var id := stage_id_at(index)
-	if _layouts.by_stage.has(id): return str(_layouts.by_stage[id])
-	var old_key:="r%d_s%d"%[region_of(index)+1,slot+1]
-	if _layouts.by_stage.has(old_key):return str(_layouts.by_stage[old_key])
-	return str(_layouts.default_by_slot[slot]) if slot < _layouts.default_by_slot.size() else ""
+	if index < 0 or index >= total_stages():
+		return "camp_road"
+	return ExpeditionCatalog.layout_id(_layouts, index)
 
-## 每个区域复用五个关卡模板，并从 Data.REGIONS 读取区域系数。
-## 一个区域 5 关（1~4 挑战关卡可无限刷，第 5 关是区域决斗），十个区域共 50 关。
-## 这样调整节奏只要改模板，整条阶梯跟着动；加区域也不用再抄一遍波次。
-##
-## 模板里的 hp / dmg 是**相对职业基准的倍数**，只描述"这一关是什么形状"；
-## 区域之间的强弱由 `_region_factor()` 从 Data.REGIONS 的表里推出来，不在这里写死。
-## 挂机关卡的节奏是"血厚但打得慢"——所以 hp 系数远大于 dmg 系数。
-const STAGE_TEMPLATES := [
-	{"desc": "迎击三波散兵，约需 45 秒。", "scale": 1.0,
-		"waves": [
-			{"enemies": [{"class_id": "warrior", "cell": [8, 2], "hp": 2.0, "dmg": 0.22},
-				{"class_id": "warrior", "cell": [8, 5], "hp": 2.0, "dmg": 0.22}]},
-			{"enemies": [{"class_id": "warrior", "cell": [8, 1], "hp": 2.4, "dmg": 0.24},
-				{"class_id": "archer", "cell": [9, 6], "hp": 2.2, "dmg": 0.20}]},
-			{"enemies": [{"class_id": "warrior", "cell": [8, 3], "hp": 2.8, "dmg": 0.26},
-				{"class_id": "archer", "cell": [9, 2], "hp": 2.6, "dmg": 0.22}]}]},
-	{"desc": "三波混编部队将隔墙对射。", "scale": 1.0,
-		"waves": [
-			{"enemies": [{"class_id": "tank", "cell": [8, 3], "hp": 2.2, "dmg": 0.28},
-				{"class_id": "warrior", "cell": [8, 1], "hp": 2.8, "dmg": 0.30}]},
-			{"enemies": [{"class_id": "tank", "cell": [8, 2], "hp": 2.4, "dmg": 0.30},
-				{"class_id": "archer", "cell": [9, 5], "hp": 3.0, "dmg": 0.28}]},
-			{"enemies": [{"class_id": "tank", "cell": [8, 4], "hp": 2.6, "dmg": 0.32},
-				{"class_id": "warrior", "cell": [8, 2], "hp": 3.2, "dmg": 0.34},
-				{"class_id": "archer", "cell": [9, 1], "hp": 3.2, "dmg": 0.30}]}]},
-	{"desc": "迎战三波重编部队，约需 55 秒。", "scale": 1.0,
-		"waves": [
-			{"enemies": [{"class_id": "tank", "cell": [8, 3], "hp": 2.4, "dmg": 0.34},
-				{"class_id": "mage", "cell": [9, 2], "hp": 2.6, "dmg": 0.28},
-				{"class_id": "warrior", "cell": [8, 5], "hp": 2.8, "dmg": 0.36}]},
-			{"enemies": [{"class_id": "tank", "cell": [8, 2], "hp": 2.6, "dmg": 0.36},
-				{"class_id": "mage", "cell": [9, 4], "hp": 2.9, "dmg": 0.30},
-				{"class_id": "archer", "cell": [9, 1], "hp": 3.0, "dmg": 0.36}]},
-			{"enemies": [{"class_id": "tank", "cell": [8, 4], "hp": 2.5, "dmg": 0.34},
-				{"class_id": "mage", "cell": [9, 3], "hp": 2.8, "dmg": 0.28},
-				{"class_id": "archer", "cell": [9, 5], "hp": 2.9, "dmg": 0.36},
-				{"class_id": "warrior", "cell": [8, 1], "hp": 2.9, "dmg": 0.38}]}]},
-	{"desc": "抵挡前锋营的四波攻势，约需 70 秒。", "scale": 1.0,
-		"waves": [
-			{"enemies": [{"class_id": "tank", "cell": [8, 3], "hp": 2.6, "dmg": 0.36},
-				{"class_id": "warrior", "cell": [8, 1], "hp": 3.0, "dmg": 0.38},
-				{"class_id": "archer", "cell": [9, 6], "hp": 2.8, "dmg": 0.34}]},
-			{"enemies": [{"class_id": "tank", "cell": [8, 2], "hp": 2.8, "dmg": 0.38},
-				{"class_id": "mage", "cell": [9, 4], "hp": 3.0, "dmg": 0.32},
-				{"class_id": "archer", "cell": [9, 1], "hp": 3.0, "dmg": 0.36}]},
-			{"enemies": [{"class_id": "tank", "cell": [8, 4], "hp": 3.0, "dmg": 0.40},
-				{"class_id": "warrior", "cell": [8, 2], "hp": 3.2, "dmg": 0.42},
-				{"class_id": "mage", "cell": [9, 3], "hp": 3.0, "dmg": 0.34}]},
-			{"enemies": [{"class_id": "tank", "cell": [8, 3], "hp": 3.2, "dmg": 0.42},
-				{"class_id": "warrior", "cell": [8, 5], "hp": 3.4, "dmg": 0.44},
-				{"class_id": "archer", "cell": [9, 2], "hp": 3.2, "dmg": 0.38},
-				{"class_id": "mage", "cell": [9, 6], "hp": 3.0, "dmg": 0.34}]}]},
-	# 区域决斗：单波、四打一，敌方是一个血量极高的首领 + 两个护卫。
-	# 只有一档奖励（首通给秘银），打完这一区域就结束了 —— 它是区域的收束，不是可刷的关。
-	# 单波意味着"满血打一场"，比四波的第 4 关容易得多，所以数值必须明显抬上去，
-	# 否则玩家会觉得"最后一关是白送的"，区域收束就没有分量。
-	#
-	# **首领波的时限比普通波长**（seconds 覆盖 WAVE_SECONDS）。30 秒那个上限是按
-	# "3~4 只杂兵、12~20 秒打完"标定的；首领一条命就是杂兵的 4~5 倍血，拿同一个
-	# 上限去卡它，玩家输的原因是"打不完"而不是"打不过"——两三个人的队伍在等级硬墙上
-	# 卡死在第 5 关就是这么来的（满编制打赢只要 13 秒，2 人满级也差一大截）。
-	# 45 秒不是把难度抹掉：首领血量仍然是杂兵的 3 倍以上，只是不再被秒表判负。
-	# 首领本人由 `boss: true` 标记，造型走 BOSS_VISUALS，和杂兵长得不一样。
-	{"desc": "首领决战只有一波，需要 3 名追随者。", "scale": 1.0, "duel": true,
-		"seconds": 45.0,
-		"waves": [
-			{"enemies": [{"class_id": "tank", "cell": [8, 3], "hp": 11.0, "dmg": 0.72, "boss": true},
-				{"class_id": "mage", "cell": [9, 2], "hp": 3.6, "dmg": 0.42},
-				{"class_id": "archer", "cell": [9, 5], "hp": 3.6, "dmg": 0.44}]}]},
-]
-
-## 敌方职业 → 怪物造型（Monsters 目录下的九个之一）。
-const ENEMY_VISUALS := {
-	"warrior": "Monsters/Swamp/Infiltrator",
-	"archer": "Monsters/Undead/Scout",
-	"mage": "Monsters/Void/VoidMage",
-	"tank": "Monsters/Void/Colossus",
-}
-
-## 区域首领按 Data.REGIONS 的路线顺序取造型。
-##
-## **必须和 ENEMY_VISUALS 里那四个造型全都不同**。决斗首领的战斗职业就是 tank，
-## 和前面几关的 tank 杂兵同一个 class_id；两边共用造型的话，玩家从外观上分不出
-## "这只是个厚皮前排"还是"这是这一区的收束"，会拿打杂兵的经验去接一个 11 倍血的怪，
-## 然后当场团灭。造型是最便宜的难度提示，不该省。
-const BOSS_VISUALS := [
-	"Monsters/Swamp/FungalGiant",
-	"Monsters/Swamp/Basilisk",
-	"Monsters/Void/RiftColossus",
-	"Monsters/Swamp/Hydra",
-	"Monsters/Swamp/BogHag",
-	"Monsters/Void/AstralDevourer",
-	"Monsters/Undead/Banshee",
-	"Monsters/Undead/DreadKnight",
-	"Monsters/Inferno/MagmaColossus",
-	"Monsters/Inferno/PitLord",
-]
 
 ## 奖励结构（和营地挂机刻意做出区别）：
 ## - 营地挂机：每次胜利都给全额金币/木材，并推进区域/关卡指针 → 稳定、可预期的细水长流。
@@ -199,10 +77,15 @@ var _result := ""
 var _mutual := false
 var _party: Array = []
 var _roster: Array = []
+var _unit_mods: Dictionary = {}
+var _slots: Dictionary = {}
+var _custom_placements: Dictionary = {}
 var _visuals: Dictionary = {}
 ## 这一波里哪些单位是首领（template 里带 boss: true 的那些）。
 ## 界面靠它把首领画得更大、血条换金色；结算和快照也用它。
 var _bosses: Dictionary = {}
+## 只读界面展示用单位属性缓存（攻 / 攻速 / 移速 / 范围 / 名字与职业），零侵入战斗内核。
+var _unit_meta: Dictionary = {}
 var _events: Array = []
 ## 最近的命中反馈（谁被谁打到了）。内核的 hit 事件是一次性的，
 ## 界面需要它停留几百毫秒才看得见，所以这里带一个会衰减的寿命。
@@ -229,15 +112,6 @@ var _swing_count: int = 0
 ## 本次战斗新遭遇/新击败的敌方造型队列，由 ExpeditionProvider 排空写入图鉴模型。
 var _codex_seen: Array[String] = []
 var _codex_defeated: Array[String] = []
-## 敌人整体强度（不含关卡模板系数）。
-## 波次改成"每波满血"之后，一关是一次 2~4 场独立的小战斗，而不是一条血打到底。
-## 这两条常量把波次叠加的体量压回可打的范围，数值由标定矩阵反推。
-const ENEMY_HP_TUNE := 0.72
-const ENEMY_DMG_TUNE := 0.62
-## 后续波次的敌人血量衰减系数：第 n 波实际血量 = 模板值 × 本系数^n。
-const WAVE_HP_DECAY := 0.86
-
-
 ## ── 关卡索引 ────────────────────────────────────────────────────────────────
 ## 线性索引 = 区域 × 每区关数 + (关号 - 1)。关卡表是算出来的，不是数组，
 ## 所以外部只认 (region, stage) 或 id，别再按下标猜。
@@ -358,6 +232,17 @@ static func boss_visual(stage_index: int) -> String:
 	return String(BOSS_VISUALS[region])
 
 
+## 统一解析任意关卡任意敌兵的视觉造型（首领走 BOSS_VISUALS，常规敌兵按地域走 REGION_ENEMY_VISUALS）。
+static func enemy_visual(stage_index: int, class_id: String, is_boss := false) -> String:
+	if is_boss:
+		return boss_visual(stage_index)
+	if stage_index < 0 or stage_index >= total_stages():
+		return String(ENEMY_VISUALS.get(class_id, ""))
+	var region := clampi(region_of(stage_index), 0, REGION_ENEMY_VISUALS.size() - 1)
+	var table: Dictionary = REGION_ENEMY_VISUALS[region]
+	return String(table.get(class_id, ENEMY_VISUALS.get(class_id, "")))
+
+
 ## 这一关首领的名字。用 REGIONS 里已经写好的区域首领名
 ## （古树守望者 / 琥珀石像 / 星陨看守者），不在这里另起一套。
 static func boss_title(stage_index: int) -> String:
@@ -368,7 +253,300 @@ static func boss_title(stage_index: int) -> String:
 
 
 
-func begin(stage_index: int, party: Array, roster: Array, random_seed := 0) -> Array[String]:
+static func is_ranged_class(class_id: String) -> bool:
+	return class_id == "archer" or class_id == "mage"
+
+
+static func terrain_at(map_data: Dictionary, cell: Vector2i) -> String:
+	var width := int(map_data.get("width", 0))
+	var height := int(map_data.get("height", 0))
+	if cell.x < 0 or cell.y < 0 or cell.x >= width or cell.y >= height:
+		return ""
+	var rows: Variant = map_data.get("terrain", [])
+	if rows is Array and cell.y < (rows as Array).size():
+		var row: Variant = (rows as Array)[cell.y]
+		if row is String and cell.x < (row as String).length():
+			return (row as String).substr(cell.x, 1)
+	return "."
+
+
+static func deployment_at(map_data: Dictionary, cell: Vector2i) -> String:
+	var width := int(map_data.get("width", 0))
+	var height := int(map_data.get("height", 0))
+	if cell.x < 0 or cell.y < 0 or cell.x >= width or cell.y >= height:
+		return "0"
+	var rows: Variant = map_data.get("deployment", [])
+	if rows is Array and cell.y < (rows as Array).size():
+		var row: Variant = (rows as Array)[cell.y]
+		if row is String and cell.x < (row as String).length():
+			return (row as String).substr(cell.x, 1)
+	return "0"
+
+
+## 与 battle_core/point_circle/config.gd 完全一致的格点布阵合法性判定（单一真相源）。
+static func is_cell_deployable(map_data: Dictionary, cell: Vector2i, class_id: String) -> Dictionary:
+	var width := int(map_data.get("width", 0))
+	var height := int(map_data.get("height", 0))
+	if cell.x < 0 or cell.y < 0 or cell.x >= width or cell.y >= height:
+		return {"ok": false, "reason": "超出战场边界"}
+	var t := terrain_at(map_data, cell)
+	if t == "#":
+		return {"ok": false, "reason": "此处为障碍地形"}
+	if deployment_at(map_data, cell) != "1":
+		return {"ok": false, "reason": "仅可部署在左侧我方阵地"}
+	if t == "F" and not is_ranged_class(class_id):
+		return {"ok": false, "reason": "仅远程（弓手/法师）可驻守高台"}
+	return {"ok": true, "reason": ""}
+
+
+## 收集地图内所有红方合法部署格（all）与其中的远程高台格（fixed）。
+static func deployable_cells(map_data: Dictionary) -> Dictionary:
+	var width := int(map_data.get("width", 0))
+	var height := int(map_data.get("height", 0))
+	var all_cells: Array[Vector2i] = []
+	var fixed_cells: Array[Vector2i] = []
+	for y in height:
+		for x in width:
+			var c := Vector2i(x, y)
+			var t := terrain_at(map_data, c)
+			if t != "#" and deployment_at(map_data, c) == "1":
+				all_cells.append(c)
+				if t == "F":
+					fixed_cells.append(c)
+	return {"all": all_cells, "fixed": fixed_cells}
+
+
+static func hero_archetype(hero_id: String, roster: Array, slots: Dictionary = {}) -> String:
+	var member := _member(roster, hero_id)
+	if not member.is_empty():
+		return Data.archetype_of_member(member)
+	if not slots.is_empty():
+		return Data.archetype_of_slot(slots, hero_id)
+	return Data.default_archetype(hero_id)
+
+
+static func hero_class_id(hero_id: String, roster: Array, slots: Dictionary = {}) -> String:
+	return StatMapper.battle_class(hero_archetype(hero_id, roster, slots))
+
+
+## 按地形智能生成默认站位：远程优先落位红区高台或后排，近战落位前排中路，100% 合法不重叠。
+static func smart_default_placements(map_data: Dictionary, party: Array, roster: Array, slots: Dictionary = {}) -> Dictionary:
+	var out := {}
+	var taken := {}
+	var info := deployable_cells(map_data)
+	var all_cells: Array[Vector2i] = info.all
+	var fixed_cells: Array[Vector2i] = info.fixed
+	if all_cells.is_empty():
+		for i in mini(party.size(), SLOTS.size()):
+			out[String(party[i])] = SLOTS[i]
+		return out
+	var center_y := float(int(map_data.get("height", 8))) * 0.5 - 0.5
+	var melee_candidates: Array[Vector2i] = []
+	var ranged_candidates: Array[Vector2i] = []
+	for c in fixed_cells:
+		ranged_candidates.append(c)
+	var normal_cells: Array[Vector2i] = []
+	for c in all_cells:
+		if not fixed_cells.has(c):
+			normal_cells.append(c)
+	var front_sorted := normal_cells.duplicate()
+	front_sorted.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		if a.x != b.x:
+			return a.x > b.x
+		var da := absf(float(a.y) - center_y)
+		var db := absf(float(b.y) - center_y)
+		if not is_equal_approx(da, db):
+			return da < db
+		return a.y < b.y)
+	melee_candidates.append_array(front_sorted)
+	var back_sorted := normal_cells.duplicate()
+	back_sorted.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		if a.x != b.x:
+			return a.x < b.x
+		var da := absf(float(a.y) - center_y)
+		var db := absf(float(b.y) - center_y)
+		if not is_equal_approx(da, db):
+			return da < db
+		return a.y < b.y)
+	ranged_candidates.append_array(back_sorted)
+	for i in mini(party.size(), SLOTS.size()):
+		var hid := String(party[i])
+		var cid := hero_class_id(hid, roster, slots)
+		var pool := ranged_candidates if is_ranged_class(cid) else melee_candidates
+		var chosen := Vector2i(-1, -1)
+		for cand in pool:
+			if not taken.has(cand) and bool(is_cell_deployable(map_data, cand, cid).ok):
+				chosen = cand
+				break
+		if chosen.x < 0:
+			for cand in all_cells:
+				if not taken.has(cand) and bool(is_cell_deployable(map_data, cand, cid).ok):
+					chosen = cand
+					break
+		if chosen.x >= 0:
+			out[hid] = chosen
+			taken[chosen] = true
+	return out
+
+
+## 合并已保存阵型与默认阵型：保留合法且不冲突的记忆位置，为新增或失效队员自动补位。
+static func resolve_placements(map_data: Dictionary, party: Array, roster: Array, slots: Dictionary = {}, saved: Dictionary = {}) -> Dictionary:
+	var defaults := smart_default_placements(map_data, party, roster, slots)
+	var out := {}
+	var taken := {}
+	var active_ids: Array[String] = []
+	for i in mini(party.size(), SLOTS.size()):
+		active_ids.append(String(party[i]))
+	for hid in active_ids:
+		if not saved.has(hid):
+			continue
+		var raw: Variant = saved[hid]
+		var cell := Vector2i(-1, -1)
+		if raw is Vector2i:
+			cell = raw as Vector2i
+		elif raw is Array and (raw as Array).size() == 2:
+			cell = Vector2i(int(raw[0]), int(raw[1]))
+		var cid := hero_class_id(hid, roster, slots)
+		if cell.x >= 0 and not taken.has(cell) and bool(is_cell_deployable(map_data, cell, cid).ok):
+			out[hid] = cell
+			taken[cell] = true
+	var info := deployable_cells(map_data)
+	var all_cells: Array[Vector2i] = info.all
+	for hid in active_ids:
+		if out.has(hid):
+			continue
+		var cid := hero_class_id(hid, roster, slots)
+		var pref: Vector2i = defaults.get(hid, Vector2i(-1, -1))
+		if pref.x >= 0 and not taken.has(pref) and bool(is_cell_deployable(map_data, pref, cid).ok):
+			out[hid] = pref
+			taken[pref] = true
+			continue
+		for cand in all_cells:
+			if not taken.has(cand) and bool(is_cell_deployable(map_data, cand, cid).ok):
+				out[hid] = cand
+				taken[cand] = true
+				break
+	return out
+
+
+## 构造战前布阵态快照（与战斗态完全同构，额外标注 phase="deploy" 与可部署格清单）。
+static func preview_deployment_snapshot(stage_index: int, party: Array, roster: Array, placements: Dictionary, slots: Dictionary = {}, extra: Dictionary = {}, unit_mods: Dictionary = {}) -> Dictionary:
+	var template := template_of(stage_index)
+	if template.is_empty():
+		return {}
+	var map_data := map_of(stage_index).duplicate(true)
+	var resolved := resolve_placements(map_data, party, roster, slots, placements)
+	var units: Array = []
+	var ally_names := {}
+	var total_level := 0
+	var count := 0
+	for i in mini(party.size(), SLOTS.size()):
+		var hid := String(party[i])
+		var member := _member(roster, hid)
+		if not member.is_empty():
+			total_level += int(member.get("level", 1))
+			count += 1
+	if count == 0 and not roster.is_empty():
+		for m in roster:
+			if m is Dictionary:
+				total_level += int(m.get("level", 1))
+				count += 1
+	var avg_level := float(total_level) / float(maxi(1, count))
+	for i in mini(party.size(), SLOTS.size()):
+		var hid := String(party[i])
+		var member := _member(roster, hid)
+		var arch := hero_archetype(hid, roster, slots)
+		var cid := StatMapper.battle_class(arch)
+		var def := StatMapper.definition(arch, member, unit_mods.get(hid, {})) if not member.is_empty() else StatMapper.baseline(cid)
+		var cell: Vector2i = resolved.get(hid, SLOTS[i])
+		var visual := Data.visual_of_slot(slots, hid) if not slots.is_empty() else Data.visual_of(arch)
+		var hero_name := Data.visual_name(visual, String(Data.hero(arch).get("name", hid)))
+		var job_name := String(Data.hero(arch).get("job", cid))
+		var uid := "p%d" % i
+		ally_names[uid] = hero_name
+		units.append({
+			"id": uid,
+			"hero_id": hid,
+			"name": hero_name,
+			"job": job_name,
+			"level": int(member.get("level", 1)) if not member.is_empty() else 1,
+			"cost": Data.member_cost(member) if not member.is_empty() else 0,
+			"team": "red",
+			"class_id": cid,
+			"visual": visual,
+			"position": Vector2(float(cell.x) + 0.5, float(cell.y) + 0.5),
+			"cell": cell,
+			"hp": float(def.get("hp", 100.0)),
+			"max_hp": float(def.get("hp", 100.0)),
+			"damage": float(def.get("damage", 0.0)),
+			"attack_interval": float(def.get("attack_interval", 1.0)),
+			"move_speed": float(def.get("move_speed", 0.0)),
+			"aoe_radius": float(def.get("aoe_radius", 0.0)),
+			"range": float(def.get("range", 1.2)),
+			"can_fixed": is_ranged_class(cid),
+			"phase": "idle",
+			"boss": false,
+		})
+	var waves_arr: Array = template.get("waves", [])
+	if not waves_arr.is_empty():
+		var first_wave: Dictionary = waves_arr[0]
+		var order := 0
+		for enemy in first_wave.get("enemies", []):
+			var ecell: Array = enemy.cell
+			var eid := "e%02d" % order
+			var ecid := String(enemy.class_id)
+			var edef := encounter_stats(stage_index, 0, enemy, avg_level)
+			var is_boss := bool(enemy.get("boss", false))
+			var evis := enemy_visual(stage_index, ecid, is_boss)
+			units.append({
+				"id": eid,
+				"name": boss_title(stage_index) if is_boss else "",
+				"team": "blue",
+				"class_id": ecid,
+				"visual": evis,
+				"position": Vector2(float(ecell[0]) + 0.5, float(ecell[1]) + 0.5),
+				"cell": Vector2i(int(ecell[0]), int(ecell[1])),
+				"hp": float(edef.get("hp", 100.0)),
+				"max_hp": float(edef.get("hp", 100.0)),
+				"damage": float(edef.get("damage", 0.0)),
+				"attack_interval": float(edef.get("attack_interval", 1.0)),
+				"move_speed": float(edef.get("move_speed", 0.0)),
+				"aoe_radius": float(edef.get("aoe_radius", 0.0)),
+				"range": float(edef.get("range", 1.2)),
+				"phase": "idle",
+				"boss": is_boss,
+			})
+			order += 1
+	var cells_info := deployable_cells(map_data)
+	var snap := {
+		"phase": "deploy",
+		"map": map_data,
+		"units": units,
+		"projectiles": [],
+		"hits": [],
+		"damage_popups": [],
+		"swings": {},
+		"stage_id": stage_id_at(stage_index),
+		"stage_name": stage_name_at(stage_index),
+		"wave": 0,
+		"waves": wave_count(stage_index),
+		"duel": stage_of(stage_index) == Data.DUEL_STAGE,
+		"boss_title": boss_title(stage_index) if stage_of(stage_index) == Data.DUEL_STAGE else "",
+		"elapsed": 0.0,
+		"wave_elapsed": 0.0,
+		"wave_seconds": wave_limit(stage_index),
+		"finished": false,
+		"ally_names": ally_names,
+		"deploy_cells": cells_info.all,
+		"fixed_cells": cells_info.fixed,
+		"placements": resolved,
+	}
+	for k in extra:
+		snap[k] = extra[k]
+	return snap
+
+
+func begin(stage_index: int, party: Array, roster: Array, random_seed := 0, custom_placements: Dictionary = {}, slots: Dictionary = {}, unit_mods: Dictionary = {}) -> Array[String]:
 	var errors: Array[String] = []
 	if stage_index < 0 or stage_index >= total_stages():
 		errors.append("没有这一关")
@@ -384,6 +562,9 @@ func begin(stage_index: int, party: Array, roster: Array, random_seed := 0) -> A
 	_stage = stage_index
 	_party = party.duplicate()
 	_roster = roster
+	_unit_mods = unit_mods.duplicate(true) if unit_mods is Dictionary else {}
+	_slots = slots.duplicate(true)
+	_custom_placements = resolve_placements(map_of(stage_index), _party, _roster, _slots, custom_placements) if not custom_placements.is_empty() else {}
 	_wave = 0
 	_elapsed = 0.0
 	_wave_elapsed = 0.0
@@ -394,6 +575,7 @@ func begin(stage_index: int, party: Array, roster: Array, random_seed := 0) -> A
 	_events.clear()
 	_visuals.clear()
 	_bosses.clear()
+	_unit_meta.clear()
 	_hits.clear()
 	_damage_popups.clear()
 	# 出手流水号清空、但计数器保留：新一轮的第一刀一定比上一轮见过的号大。
@@ -511,18 +693,35 @@ func _start_wave(index: int, random_seed: int) -> Array[String]:
 		return ["没有这一关"]
 	var wave: Dictionary = template.waves[index]
 	var definitions := _definitions()
+	_unit_meta.clear()
 	var placements: Array = []
 	for i in mini(_party.size(), SLOTS.size()):
 		var hero_id := String(_party[i])
-		var slot: Vector2i = SLOTS[i]
+		var slot: Vector2i = _custom_placements.get(hero_id, SLOTS[i])
+		var member := _member(_roster, hero_id)
+		var arch := hero_archetype(hero_id, _roster, _slots)
+		var cid := StatMapper.battle_class(arch)
 		var unit := {"id": "p%d" % i, "team": "red",
-			"class_id": StatMapper.battle_class(hero_id),
+			"class_id": cid,
 			"position": Vector2(float(slot.x) + 0.5, float(slot.y) + 0.5)}
 		# 同职业的两个角色（守卫/统领、法师/圣骑士）会共用 definitions 里的同一套数值，
 		# 这里给每个单位单独带一份 definition，让两个人的数值各算各的。
-		var member := _member(_roster, hero_id)
+		var udef: Dictionary = StatMapper.definition(arch, member, _unit_mods.get(hero_id, {})) if not member.is_empty() else StatMapper.baseline(cid)
 		if not member.is_empty():
-			unit["definition"] = StatMapper.definition(hero_id, member)
+			unit["definition"] = udef
+		var hero_visual := Data.visual_of_slot(_slots, hero_id) if not _slots.is_empty() else Data.visual_of(arch)
+		var hero_name := Data.visual_name(hero_visual, String(Data.hero(arch).get("name", hero_id)))
+		var job_name := String(Data.hero(arch).get("job", cid))
+		_unit_meta["p%d" % i] = {
+			"hero_id": hero_id,
+			"name": hero_name,
+			"job": job_name,
+			"level": int(member.get("level", 1)) if not member.is_empty() else 1,
+			"damage": float(udef.get("damage", 0.0)),
+			"attack_interval": float(udef.get("attack_interval", 1.0)),
+			"move_speed": float(udef.get("move_speed", 0.0)),
+			"aoe_radius": float(udef.get("aoe_radius", 0.0)),
+		}
 		# 波与波之间我方**回满血**，阵亡的成员下一波重新上场。
 		##
 		# 以前（3d2dedea）是"残血带进下一波、阵亡不复活"，理由是"三波别变成同一个过程打三遍"。
@@ -533,7 +732,7 @@ func _start_wave(index: int, random_seed: int) -> Array[String]:
 		# 现在每一波都是独立的一场：双方满血开打，清掉这一波才进下一波。
 		# "别打三遍"改由波次编排解决（每波的敌人配置/站位不同、后一波按 WAVE_HP_DECAY 略微减量），
 		# 不再靠惩罚玩家的血量来制造推进感。
-		var visual := Data.visual_of(Data.archetype_of_member(member)) if not member.is_empty() else Data.visual_of(hero_id)
+		var visual := Data.visual_of_slot(_slots, hero_id) if not _slots.is_empty() else (Data.visual_of(arch) if not member.is_empty() else Data.visual_of(hero_id))
 		_visuals["p%d" % i] = visual
 		if not _stats.has("p%d" % i):
 			_stats["p%d" % i] = {
@@ -550,16 +749,23 @@ func _start_wave(index: int, random_seed: int) -> Array[String]:
 	for enemy in wave.enemies:
 		var cell: Array = enemy.cell
 		var unit_id := "e%02d" % order
+		var edef := encounter_stats(_stage, index, enemy, average_level)
+		var is_boss := bool(enemy.get("boss", false))
 		placements.append({"id": unit_id, "team": "blue",
 			"class_id": String(enemy.class_id),
 			"position": Vector2(float(cell[0]) + 0.5, float(cell[1]) + 0.5),
-			"definition": encounter_stats(_stage, index, enemy, average_level)})
+			"definition": edef})
+		_unit_meta[unit_id] = {
+			"name": boss_title(_stage) if is_boss else "",
+			"damage": float(edef.get("damage", 0.0)),
+			"attack_interval": float(edef.get("attack_interval", 1.0)),
+			"move_speed": float(edef.get("move_speed", 0.0)),
+			"aoe_radius": float(edef.get("aoe_radius", 0.0)),
+		}
 		# 首领换一身造型：它和杂兵是同一个战斗职业，就只有造型能把"这是个大家伙"说清楚。
-		if bool(enemy.get("boss", false)):
+		if is_boss:
 			_bosses[unit_id] = true
-			_visuals[unit_id] = boss_visual(_stage)
-		else:
-			_visuals[unit_id] = String(ENEMY_VISUALS.get(String(enemy.class_id), ""))
+		_visuals[unit_id] = enemy_visual(_stage, String(enemy.class_id), is_boss)
 		var visual_id := String(_visuals.get(unit_id, ""))
 		if not visual_id.is_empty():
 			_codex_seen.append(visual_id)
@@ -567,7 +773,7 @@ func _start_wave(index: int, random_seed: int) -> Array[String]:
 	var sim: RefCounted = Sim.new()
 	sim.include_impact_directions = true
 	var started: Array[String] = sim.start(map_of(_stage).duplicate(true), placements, definitions,
-		{"random_seed": random_seed, "max_units": SLOTS.size(),
+		{"random_seed": random_seed, "max_units": ExpeditionCatalog.MAX_UNITS,
 			"timeout": wave_limit(_stage) * BATTLE_TEMPO})
 	if started.is_empty():
 		_sim = sim
@@ -594,6 +800,7 @@ func _drain() -> void:
 					"position": event.get("position", Vector2.ZERO),
 					"amount": amount,
 					"kind": String(event.get("kind", "melee")),
+					"lethal": false,
 					"life": DAMAGE_POPUP_LIFE,
 					"duration": DAMAGE_POPUP_LIFE,
 				})
@@ -603,6 +810,10 @@ func _drain() -> void:
 			_events.append(event)
 			if kind == "death":
 				var victim := String(event.get("unit_id", event.get("id", "")))
+				for pi in range(_damage_popups.size() - 1, -1, -1):
+					if String(_damage_popups[pi].get("target_id", "")) == victim:
+						_damage_popups[pi]["lethal"] = true
+						break
 				if _stats.has(victim) and int(_stats[victim]["fallen_wave"]) < 0:
 					_stats[victim]["fallen_wave"] = _wave + 1
 				if victim.begins_with("e"):
@@ -670,6 +881,10 @@ func snapshot() -> Dictionary:
 		unit["visual"] = String(_visuals.get(id, ""))
 		# 首领标记：界面据此放大贴图、把血条换成金色。
 		unit["boss"] = _bosses.has(id)
+		var meta: Dictionary = _unit_meta.get(id, {})
+		for mk in meta:
+			if not unit.has(mk) or (meta[mk] is String and not String(meta[mk]).is_empty()):
+				unit[mk] = meta[mk]
 	if _finished and _result == "defeat":
 		base["defeat_reason"] = _defeat_reason(units)
 	base["units"] = units

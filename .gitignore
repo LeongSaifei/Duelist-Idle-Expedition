@@ -4,6 +4,9 @@
 !.local/.gdignore
 build/
 artifacts/
+!/artifacts/
+/artifacts/*
+!/artifacts/.gdignore
 *.tmp
 *.log
 .DS_Store
@@ -17,6 +20,9 @@ ExpeditionGuild*.pck
 
 # Rebuildable working outputs and local high-resolution authoring images.
 outputs/
+!/outputs/
+/outputs/*
+!/outputs/.gdignore
 __pycache__/
 *.py[cod]
 ~$*

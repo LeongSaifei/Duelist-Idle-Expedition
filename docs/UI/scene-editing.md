@@ -14,14 +14,13 @@
 | `scenes/ui/windows/management_panel.tscn` | 无顶栏管理窗口壳（`1120 × 700`）、顶沿隐形拖带、角部悬停收合钮与页面实例 |
 | `scenes/ui/pages/residence_page.tscn` | 居所多楼层町家大厅容器（旧版人物/怪物切签已隐藏，怪物与人物图鉴迁至独立 `CodexPage`） |
 | `scenes/ui/pages/roster_page.tscn` | 居所人物整备：多楼层町家大厅、名录、编队、招募/修习与兵装强化 |
-| `scenes/ui/pages/camp_page.tscn` | 本阵庭院与三厅室内（主殿营建、土藏库房、招贤茶寮） |
+| `scenes/ui/pages/camp_page.tscn` | 本阵庭院与五厅室内（本阵主殿、库房、招贤馆、茶亭、万屋） |
 | `scenes/ui/pages/pvp_page.tscn` | 案头演武对阵沙盘（左侧真实 5 席战阵预览，联机对战尚未开放） |
 | `scenes/ui/pages/settings_page.tscn` | 像素书斋案台与五卷对开手记设置页 |
 | `scenes/ui/pages/almanac_page.tscn` | 独立营地历书与月历/每日账本页面（第 7 页） |
 | `scenes/ui/pages/expedition_page.tscn` | 远征沙盘绘卷与出征准备 |
 | `scenes/ui/components/expedition_preparation.tscn` | 地图、关卡/队伍选择、出发按钮 |
-| `scenes/ui/pages/monster_page.tscn` | 保留的旧版怪物图鉴共用场景（正式游戏图鉴现由独立 `CodexPage` 承载） |
-| `scenes/ui/windows/confirmation_dialog.tscn` | 手抄和纸无框确认弹窗（`scripts/views/confirmation_dialog.gd`） |
+| `scenes/ui/windows/confirmation_dialog.tscn` | 手抄和纸无框确认弹窗（`scripts/views/shared/confirmation_dialog.gd`） |
 | `scenes/ui/components/offline_receipt.tscn` | 离线收益「归营围炉」活态明信片、资源卡、时长与入账状态 |
 
 目录总览与预览 / 调试工具入口见 [场景导航](../../scenes/README.md)。
@@ -30,9 +29,9 @@
 
 营地设计画布固定为 **1280×160（8:1）**，定义在 `window_layout.gd::DOCK_CANVAS`。正常营地窗口按这个比例贴底显示，设置中的大小选项只做等比缩放。所有管理页面统一锁定为唯一固定画布尺寸 **`1120 × 700`**（`window_layout.gd::MANAGEMENT_SIZE` / `MAP_SIZE`，管理窗口 `unresizable = true`），小屏显示器整体等比缩放画布而不重排布局，不再新增 `760×300` 等窄窗口重排分支（见 [设计理念与视觉规范](design-principles.md)）。修改设计比例时同步更新 `project.godot` 的 viewport 宽高。
 
-- 营地入口使用原生 anchors / offsets 定位，可以在 2D 编辑器拖动或在 Inspector 修改。每栋建筑贴图、影子和牌匾都是原生子节点；运行时不计算地面基线，不覆盖任何素材节点的 Transform。桌面营地条上的活态像素小人由 `scripts/views/camp_villagers.gd` 按昼夜与天气程序化生成并响应环境。
+- 营地入口使用原生 anchors / offsets 定位，可以在 2D 编辑器拖动或在 Inspector 修改。每栋建筑贴图、影子和牌匾都是原生子节点；运行时不计算地面基线，不覆盖任何素材节点的 Transform。桌面营地条上的活态像素小人由 `scripts/views/camp/camp_villagers.gd` 按昼夜与天气程序化生成并响应环境。
 - 管理页面主要使用 Container 与全幅自绘舞台组合排版。调整子节点顺序、Custom Minimum Size、Size Flags，以及容器的 Separation / Margin；Container 的子节点位置由容器计算，不能通过拖动固定位置。
-- 管理窗口采用无顶栏纯净壳，所有页面自顶边全幅通铺，依靠顶沿透明拖带拖动、桌面主条或数字键 `1–8` 切页、`Esc` 或右上角悬停浮现的 `CloseWindow` 关闭。窗口尺寸和缩放逻辑集中在 `window_mode.gd` / `window_layout.gd`。
+- 管理窗口采用无顶栏纯净壳，所有页面自顶边全幅通铺，依靠顶沿透明拖带拖动、桌面主条或快捷键 `1–9` / `0`（万屋）/ `B`（行囊）切页、`Esc` 或右上角悬停浮现的 `CloseWindow` 关闭。窗口尺寸和缩放逻辑集中在 `window_mode.gd` / `window_layout.gd`。
 - 资源数值、成员名称、按钮可用状态等由数据刷新；静态布局和说明文字在场景中编辑。
 
 ## 替换素材
@@ -52,7 +51,7 @@
 
 ## 脚本与动态内容
 
-`scripts/main.gd` 组合控制器并更新已有 GameView。`game_view.gd` 绑定场景节点、连接交互、投影数据，动态填充成员卡片；`monster_page.gd` 动态填充怪物卡片和属性；`expedition_map.gd` 动态填充模块提供的关卡标记。
+`scripts/main.gd` 组合控制器并更新已有 GameView。`game_view.gd` 绑定场景节点和跨页导航，各页通过 `present_snapshot()` 更新控件，居所负责成员卡片和天赋面板；`monster_page.gd` 动态填充怪物卡片和属性；`expedition_map.gd` 动态填充模块提供的关卡标记。
 
 `scene_bindings.gd` 通过节点 Metadata 的 `game_ref`、`game_page`、`dock_ref`、`dock_nav`、`floating_ref`、`expedition_ref`、`gallery_ref` 建立语义引用。移动或重命名这些控件时保留对应 Metadata。`game_action` 保存少量固定按钮的回调方法和参数。当前主题见 [统一主题](samurai-theme.md)，整备页的布局和卡片说明见 [旅团整备](roster-preparation.md)。GameView 的组合根、原生窗口和 ExpeditionPreparation 等直接引用的组件节点名称应保留。
 
@@ -69,7 +68,7 @@
 
 ## 武者名录与图鉴的共用组件
 
-两页继承 `scenes/ui/components/character_browser.tscn`，脚本分别继承 `CharacterBrowser`（`scripts/views/character_browser.gd`）。布局、播放和响应式规则集中维护，不要在页面中另建同类控件。
+两页继承 `scenes/ui/components/character_browser.tscn`，脚本分别继承 `CharacterBrowser`（`scripts/views/shared/character_browser.gd`）。布局、播放和响应式规则集中维护，不要在页面中另建同类控件。
 
 | 共用场景 | 职责与扩展点 |
 | --- | --- |
@@ -77,7 +76,7 @@
 | `character_portrait.tscn` | 标题、程序山水背景、等比像素预览、动作、重播、暂停、倍速与翻页；Extras 接收页面专属按钮 |
 | `character_journal.tscn` | 可滚动资料与固定底部操作区；Content 接收属性/技能/本传，Actions 保留给页面专属操作；旅团不再放上下阵按钮 |
 
-`monster_page.gd` 提供怪物封面、战斗数值和招式介绍；`roster_page.gd` 提供名录特化配置与出阵成员快捷选择，`GameView` 投影养成状态，`GameController` 执行招募、升级、编队和装备命令。共用组件通过信号报告选择，不直接修改游戏模型。
+`monster_page.gd` 提供怪物封面、战斗数值和招式介绍；`roster_page.gd` 提供名录特化配置与出阵成员快捷选择，`residence_page.gd` 消费养成快照并刷新自身名册与详情，`GameController` 执行招募、升级、编队和装备命令。共用组件通过信号报告选择，不直接修改游戏模型。
 
 在上述共用子场景中调整间距、舞台和播放器会同时作用于两页。页面专属内容在各自继承场景中编辑。名录的 `game_ref` 绑定保存在场景中，进入场景树前即可读取。两页继承统一主题 `assets/ui/game_theme.tres`，主操作采用朱印色；旅团卡片使用独立浮纸材质，未实装状态由数据与提示表达。
 

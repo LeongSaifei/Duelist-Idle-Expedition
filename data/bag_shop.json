@@ -1,0 +1,576 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "id": "timber_bundle",
+      "category": "supplies",
+      "rarity": "common",
+      "camp": 1,
+      "staple": true,
+      "buy_base": 56,
+      "sell_base": 22,
+      "use_kind": "open_wood",
+      "use_label": "拆封入库",
+      "short": "拆开得木材"
+    },
+    {
+      "id": "sandglass",
+      "category": "supplies",
+      "rarity": "rare",
+      "camp": 1,
+      "staple": true,
+      "buy_base": 140,
+      "sell_base": 58,
+      "use_kind": "camp_harvest",
+      "use_label": "翻转催产",
+      "short": "瞬结 30 分钟营地产出"
+    },
+    {
+      "id": "fortune_omamori",
+      "category": "supplies",
+      "rarity": "rare",
+      "camp": 1,
+      "staple": true,
+      "buy_base": 130,
+      "sell_base": 54,
+      "use_kind": "charm_fortune",
+      "use_label": "佩带祈福",
+      "short": "3 场远征胜局金木 +35%"
+    },
+    {
+      "id": "artisan_crate",
+      "category": "supplies",
+      "rarity": "rare",
+      "camp": 2,
+      "staple": true,
+      "buy_base": 180,
+      "sell_base": 76,
+      "use_kind": "open_mats",
+      "use_label": "开箱收料",
+      "short": "五系专属材料各 +4"
+    },
+    {
+      "id": "reroll_talisman",
+      "category": "supplies",
+      "rarity": "rare",
+      "camp": 2,
+      "staple": true,
+      "buy_base": 160,
+      "sell_base": 68,
+      "use_kind": "reroll_hero",
+      "use_label": "施符洗练",
+      "short": "免费重掷成员天赋"
+    },
+    {
+      "id": "swift_edict",
+      "category": "supplies",
+      "rarity": "epic",
+      "camp": 3,
+      "staple": true,
+      "buy_base": 220,
+      "sell_base": 92,
+      "use_kind": "charm_edict",
+      "use_label": "悬令寻珍",
+      "short": "3 胜局附赠材料且珍玩掉率翻倍"
+    },
+    {
+      "id": "temper_sand",
+      "category": "supplies",
+      "rarity": "rare",
+      "camp": 2,
+      "staple": true,
+      "buy_base": 176,
+      "sell_base": 72,
+      "use_kind": "temper_forge",
+      "use_label": "撒砂淬火",
+      "short": "下次刀铭铭刻或精锻材料减半"
+    },
+    {
+      "id": "weather_incense",
+      "category": "supplies",
+      "rarity": "uncommon",
+      "camp": 1,
+      "staple": true,
+      "buy_base": 96,
+      "sell_base": 38,
+      "use_kind": "weather_pray",
+      "use_label": "燃香祈候",
+      "short": "随营地实时天气赐予当令资材"
+    },
+    {
+      "id": "recruit_invite",
+      "category": "supplies",
+      "rarity": "rare",
+      "camp": 1,
+      "staple": true,
+      "buy_base": 152,
+      "sell_base": 62,
+      "use_kind": "recruit_lobby",
+      "use_label": "递帖招贤",
+      "short": "免费刷新来访者，保底 1 名出众"
+    },
+    {
+      "id": "war_drum_order",
+      "category": "supplies",
+      "rarity": "rare",
+      "camp": 2,
+      "staple": true,
+      "buy_base": 168,
+      "sell_base": 68,
+      "use_kind": "charm_drum",
+      "use_label": "击鼓护油",
+      "short": "3 场远征胜局免扣药油次数"
+    },
+    {
+      "id": "uji_tea_box",
+      "category": "gifts",
+      "rarity": "common",
+      "camp": 1,
+      "staple": true,
+      "buy_base": 80,
+      "sell_base": 32,
+      "use_kind": "gift_npc",
+      "bond_gain": 30,
+      "use_label": "赠予邻里",
+      "short": "任意邻里情谊 +30"
+    },
+    {
+      "id": "wagashi_box",
+      "category": "gifts",
+      "rarity": "uncommon",
+      "camp": 1,
+      "staple": true,
+      "buy_base": 110,
+      "sell_base": 46,
+      "use_kind": "gift_npc",
+      "bond_gain": 38,
+      "use_label": "赠予邻里",
+      "short": "任意邻里情谊 +38"
+    },
+    {
+      "id": "whetstone_gift",
+      "category": "gifts",
+      "rarity": "uncommon",
+      "camp": 2,
+      "staple": true,
+      "buy_base": 120,
+      "sell_base": 50,
+      "use_kind": "gift_npc",
+      "bond_gain": 30,
+      "artisan_bond_gain": 48,
+      "use_label": "赠予邻里",
+      "short": "情谊 +30（匠师武人 +48）"
+    },
+    {
+      "id": "carved_inu",
+      "category": "gifts",
+      "rarity": "epic",
+      "camp": 4,
+      "staple": true,
+      "buy_base": 230,
+      "sell_base": 96,
+      "use_kind": "gift_npc",
+      "bond_gain": 60,
+      "use_label": "赠予邻里",
+      "short": "任意邻里情谊 +60"
+    },
+    {
+      "id": "celadon_censer",
+      "category": "curios",
+      "rarity": "uncommon",
+      "camp": 1,
+      "staple": false,
+      "buy_base": 240,
+      "sell_base": 105,
+      "drop_weight": 30,
+      "min_region": 0,
+      "use_kind": "curio",
+      "use_label": "万屋寄售",
+      "short": "可珍藏或于万屋高价变现"
+    },
+    {
+      "id": "makie_inro",
+      "category": "curios",
+      "rarity": "uncommon",
+      "camp": 1,
+      "staple": false,
+      "buy_base": 300,
+      "sell_base": 135,
+      "drop_weight": 26,
+      "min_region": 0,
+      "use_kind": "curio",
+      "use_label": "万屋寄售",
+      "short": "可珍藏或于万屋高价变现"
+    },
+    {
+      "id": "brocade_tea_jar",
+      "category": "curios",
+      "rarity": "rare",
+      "camp": 2,
+      "staple": false,
+      "buy_base": 440,
+      "sell_base": 195,
+      "drop_weight": 18,
+      "min_region": 1,
+      "use_kind": "curio",
+      "use_label": "万屋寄售",
+      "short": "可珍藏或于万屋高价变现"
+    },
+    {
+      "id": "amber_netsuke",
+      "category": "curios",
+      "rarity": "rare",
+      "camp": 3,
+      "staple": false,
+      "buy_base": 540,
+      "sell_base": 240,
+      "drop_weight": 14,
+      "min_region": 2,
+      "use_kind": "curio",
+      "use_label": "万屋寄售",
+      "short": "可珍藏或于万屋高价变现"
+    },
+    {
+      "id": "ancient_mirror",
+      "category": "curios",
+      "rarity": "epic",
+      "camp": 4,
+      "staple": false,
+      "buy_base": 760,
+      "sell_base": 340,
+      "drop_weight": 9,
+      "min_region": 3,
+      "use_kind": "curio",
+      "use_label": "万屋寄售",
+      "short": "可珍藏或于万屋高价变现"
+    },
+    {
+      "id": "gold_leaf_fan",
+      "category": "curios",
+      "rarity": "epic",
+      "camp": 5,
+      "staple": false,
+      "buy_base": 960,
+      "sell_base": 430,
+      "drop_weight": 6,
+      "min_region": 4,
+      "use_kind": "curio",
+      "use_label": "万屋寄售",
+      "short": "可珍藏或于万屋高价变现"
+    },
+    {
+      "id": "sakura_mochi",
+      "category": "gifts",
+      "rarity": "uncommon",
+      "season": 0,
+      "camp": 1,
+      "staple": false,
+      "buy_base": 105,
+      "sell_base": 44,
+      "use_kind": "gift_npc",
+      "bond_gain": 36,
+      "season_bond_gain": 52,
+      "use_label": "赠予邻里",
+      "short": "春令限定 · 情谊 +36（春季 +52）"
+    },
+    {
+      "id": "sakura_branch_fan",
+      "category": "curios",
+      "rarity": "rare",
+      "season": 0,
+      "camp": 1,
+      "staple": false,
+      "buy_base": 380,
+      "sell_base": 168,
+      "drop_weight": 22,
+      "min_region": 0,
+      "use_kind": "curio",
+      "use_label": "万屋寄售",
+      "short": "春季珍玩 · 收藏或高价卖出"
+    },
+    {
+      "id": "furin_chime",
+      "category": "gifts",
+      "rarity": "uncommon",
+      "season": 1,
+      "camp": 1,
+      "staple": false,
+      "buy_base": 110,
+      "sell_base": 46,
+      "use_kind": "gift_npc",
+      "bond_gain": 36,
+      "season_bond_gain": 52,
+      "use_label": "赠予邻里",
+      "short": "夏令限定 · 情谊 +36（夏季 +52）"
+    },
+    {
+      "id": "firefly_lantern",
+      "category": "curios",
+      "rarity": "rare",
+      "season": 1,
+      "camp": 1,
+      "staple": false,
+      "buy_base": 420,
+      "sell_base": 185,
+      "drop_weight": 22,
+      "min_region": 0,
+      "use_kind": "curio",
+      "use_label": "万屋寄售",
+      "short": "夏季珍玩 · 收藏或高价卖出"
+    },
+    {
+      "id": "osmanthus_sake",
+      "category": "supplies",
+      "rarity": "rare",
+      "season": 2,
+      "camp": 1,
+      "staple": false,
+      "buy_base": 145,
+      "sell_base": 60,
+      "use_kind": "seasonal_brew",
+      "use_label": "温酒助兴",
+      "short": "秋令限定 · 收 20 分产出 + 招财 2 场"
+    },
+    {
+      "id": "maple_comb",
+      "category": "curios",
+      "rarity": "rare",
+      "season": 2,
+      "camp": 1,
+      "staple": false,
+      "buy_base": 460,
+      "sell_base": 205,
+      "drop_weight": 22,
+      "min_region": 0,
+      "use_kind": "curio",
+      "use_label": "万屋寄售",
+      "short": "秋季珍玩 · 收藏或高价卖出"
+    },
+    {
+      "id": "yuzu_brazier_pack",
+      "category": "supplies",
+      "rarity": "rare",
+      "season": 3,
+      "camp": 1,
+      "staple": false,
+      "buy_base": 145,
+      "sell_base": 60,
+      "use_kind": "seasonal_hearth",
+      "use_label": "添炭暖炉",
+      "short": "冬令限定 · 赠木料 + 寻珍 2 场"
+    },
+    {
+      "id": "snow_crystal_jade",
+      "category": "curios",
+      "rarity": "epic",
+      "season": 3,
+      "camp": 1,
+      "staple": false,
+      "buy_base": 620,
+      "sell_base": 275,
+      "drop_weight": 18,
+      "min_region": 0,
+      "use_kind": "curio",
+      "use_label": "万屋寄售",
+      "short": "冬季珍玩 · 收藏或高价卖出"
+    }
+  ],
+  "curio_sets": [
+    {
+      "id": "tea_salon",
+      "name": "茶席清赏",
+      "members": [
+        "celadon_censer",
+        "brocade_tea_jar"
+      ],
+      "min_count": 2,
+      "bonuses": {
+        "bond_gain": 0.05,
+        "camp_prod": 0.03
+      },
+      "text": "情谊 +5% · 营地产出 +3%"
+    },
+    {
+      "id": "gold_lacquer",
+      "name": "金漆博物",
+      "members": [
+        "makie_inro",
+        "gold_leaf_fan"
+      ],
+      "min_count": 2,
+      "bonuses": {
+        "shop_buy_disc": 0.02,
+        "shop_sell_bonus": 0.03
+      },
+      "text": "万屋购 −2% · 售 +3%"
+    },
+    {
+      "id": "star_relic",
+      "name": "星琥寻幽",
+      "members": [
+        "amber_netsuke",
+        "ancient_mirror"
+      ],
+      "min_count": 2,
+      "bonuses": {
+        "curio_drop": 0.1,
+        "sandglass_bonus": 0.06
+      },
+      "text": "珍玩掉率 +10% · 沙漏 +6%"
+    },
+    {
+      "id": "four_seasons",
+      "name": "四时风雅",
+      "members": [
+        "sakura_branch_fan",
+        "firefly_lantern",
+        "maple_comb",
+        "snow_crystal_jade"
+      ],
+      "min_count": 2,
+      "bonuses": {
+        "camp_prod": 0.04,
+        "mat_prod": 0.04
+      },
+      "text": "营地产出 +4% · 专属产材 +4%"
+    }
+  ],
+  "curio_display_effects": {
+    "celadon_censer": {
+      "key": "bond_gain",
+      "val": 0.04,
+      "label": "邻里情谊 +4%",
+      "theme": "炉香静气"
+    },
+    "makie_inro": {
+      "key": "shop_sell_bonus",
+      "val": 0.03,
+      "label": "万屋回收 +3%",
+      "theme": "金漆识货"
+    },
+    "brocade_tea_jar": {
+      "key": "camp_prod",
+      "val": 0.04,
+      "label": "营地产出 +4%",
+      "theme": "茶席生财"
+    },
+    "amber_netsuke": {
+      "key": "curio_drop",
+      "val": 0.08,
+      "label": "珍玩掉率 +8%",
+      "theme": "古珀引珍"
+    },
+    "ancient_mirror": {
+      "key": "sandglass_bonus",
+      "val": 0.08,
+      "label": "沙漏/秋酿 +8%",
+      "theme": "镜映星移"
+    },
+    "gold_leaf_fan": {
+      "key": "shop_buy_disc",
+      "val": 0.03,
+      "label": "万屋购入 −3%",
+      "theme": "金扇招客"
+    },
+    "sakura_branch_fan": {
+      "key": "bond_gain",
+      "val": 0.04,
+      "label": "邻里情谊 +4%（春令翻倍）",
+      "theme": "春樱雅赏",
+      "season": 0
+    },
+    "firefly_lantern": {
+      "key": "camp_prod",
+      "val": 0.04,
+      "label": "营地产出 +4%（夏令翻倍）",
+      "theme": "夏萤栖庭",
+      "season": 1
+    },
+    "maple_comb": {
+      "key": "shop_sell_bonus",
+      "val": 0.03,
+      "label": "万屋回收 +3%（秋令翻倍）",
+      "theme": "秋枫映漆",
+      "season": 2
+    },
+    "snow_crystal_jade": {
+      "key": "mat_prod",
+      "val": 0.05,
+      "label": "专属产材 +5%（冬令翻倍）",
+      "theme": "冬雪凝晶",
+      "season": 3
+    }
+  },
+  "material_sell_base": {
+    "wood": 2,
+    "iron": 7,
+    "hide": 7,
+    "dust": 7,
+    "ash": 7,
+    "amber": 7
+  },
+  "daily_mat_packs": [
+    {
+      "mat": "wood",
+      "qty": 12,
+      "base_price": 72,
+      "stock": 3
+    },
+    {
+      "mat": "iron",
+      "qty": 4,
+      "base_price": 84,
+      "stock": 3
+    },
+    {
+      "mat": "hide",
+      "qty": 4,
+      "base_price": 84,
+      "stock": 3
+    },
+    {
+      "mat": "dust",
+      "qty": 4,
+      "base_price": 84,
+      "stock": 3
+    },
+    {
+      "mat": "ash",
+      "qty": 4,
+      "base_price": 84,
+      "stock": 3
+    },
+    {
+      "mat": "amber",
+      "qty": 4,
+      "base_price": 84,
+      "stock": 3
+    }
+  ],
+  "rules": {
+    "buy_discount_per_level": 0.03,
+    "sell_bonus_per_level": 0.03,
+    "restock_base_gold": 24,
+    "fortune_charm_bonus": 0.35,
+    "edict_extra_mats": 2,
+    "buy_cap_pct": 24,
+    "sell_cap_pct": 28,
+    "restock_discount_cap": 0.45,
+    "wood_bundle_base": 45,
+    "wood_bundle_per_level": 8,
+    "material_discount": [
+      20,
+      25
+    ],
+    "supply_discount": 20,
+    "gift_oil_discount": 20,
+    "curio_discount": [
+      15,
+      20
+    ],
+    "supply_stock": 2,
+    "gift_oil_stock": 2,
+    "curio_stock": 1,
+    "oil_base_price": 76
+  }
+}

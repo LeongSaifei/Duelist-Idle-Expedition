@@ -35,7 +35,7 @@ try {
         $launchArguments += @('--script', 'res://tests/battle_core/test_battle_lab_smoke.gd')
     } else {
         if ($Headless) { $launchArguments += '--headless' }
-        $launchArguments += 'res://scenes/dev/battle/battle_lab.tscn'
+        $launchArguments += 'res://tools/battle_lab/legacy/battle_lab.tscn'
     }
     & $GodotPath @launchArguments
     exit $LASTEXITCODE

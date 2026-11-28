@@ -1,0 +1,1033 @@
+extends VBoxContainer
+## Preparation sends formation and departure requests to the gameplay modules.
+const MapCanvas = preload("res://scripts/views/expedition/expedition_page_canvas.gd")
+const FormationPresenter = preload("res://scripts/views/expedition/expedition_formation_presenter.gd")
+const Specs = preload("res://scripts/views/expedition/expedition_page_specs.gd")
+const DepartureLoader = preload("res://scripts/views/expedition/expedition_departure_loader.gd")
+const Bindings=preload("res://scripts/views/shared/scene_bindings.gd")
+const BattleLayer=preload("res://scripts/views/expedition/expedition_battle_layer.gd")
+const TeamTabs=preload("res://scripts/views/expedition/expedition_team_tabs.gd")
+const Data=preload("res://scripts/models/game_data.gd")
+const Glossary = preload("res://scripts/contracts/glossary.gd")
+const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
+const BagShop = preload("res://scripts/models/bag_shop.gd")
+const UI=preload("res://scripts/views/shared/ui_theme.gd")
+const Formation = preload("res://scripts/views/expedition/expedition_formation.gd")
+const DualRoster = preload("res://scripts/views/expedition/expedition_dual_roster.gd")
+const OilPopover = preload("res://scripts/views/expedition/expedition_oil_popover.gd")
+const UIIcons = preload("res://scripts/views/shared/ui_icons.gd")
+const ItemIcons = preload("res://scripts/views/shared/item_icons.gd")
+const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
+const Habitat = preload("res://scripts/views/codex/codex_habitat.gd")
+const CodexCard = preload("res://scripts/views/codex/codex_card.gd")
+const MapChrome = preload("res://scripts/views/expedition/expedition_map_chrome.gd")
+const ExpeditionAmbientAudio = preload("res://scripts/views/expedition/expedition_ambient_audio.gd")
+const ArtifactBtn = preload("res://scripts/views/camp/camp_tea_artifact_btn.gd")
+const WALNUT_TEX = preload("res://assets/ui/samurai/textures/walnut_grain.png")
+const WASHI_TEX = preload("res://assets/ui/samurai/textures/washi_paper.png")
+const SLOT_ROLES = Specs.SLOT_ROLES
+const SLOT_NUMERALS = Specs.SLOT_NUMERALS
+
+const DeploymentCard = preload("res://scripts/views/expedition/expedition_formation_card.gd").DeploymentCard
+
+# Map scenery uses layers 0–5, including the foreground canopy and leaves.
+const MAP_OVERLAY_Z = Specs.MAP_OVERLAY_Z
+const Library=preload("res://scripts/views/shared/character_library.gd")
+signal stage_selection_requested
+signal team_selection_requested
+signal party_member_requested(id: String)
+signal party_remove_requested(id: String)
+signal party_slot_requested(id: String, slot: int)
+signal party_assign_requested(hero_id: String, target_team: int, target_slot: int)
+signal party_swap_teams_requested
+signal start_requested
+signal expand_requested
+signal stage_location_requested(id: String)
+signal abort_requested
+signal close_requested
+signal battle_pause_toggled
+signal battle_speed_requested(speed: float)
+signal deployment_move_requested(hero_id: String, cell: Vector2i)
+signal deployment_bench_drop_requested(hero_id: String, cell: Vector2i)
+signal deployment_bench_quick_requested(hero_id: String)
+signal deployment_recall_requested(hero_id: String)
+signal deployment_reset_requested
+signal deployment_confirm_requested
+signal deployment_cancel_requested
+signal battle_redeploy_requested
+signal settle_action_requested(action: String)
+signal settlement_state_changed(waiting: bool)
+signal sound_requested(kind: String, volume_db: float)
+signal codex_monster_requested(visual_id: String)
+signal forge_oil_requested(oil_id: String, team: int)
+signal forge_workshop_requested(station_key: String)
+signal bag_item_use_requested(item_id: String)
+signal bag_curio_requested(curio_id: String)
+signal shop_requested(tab: String)
+## 底部切了队伍。控制器据此把浮窗/摘要换成那一队。
+signal team_selected(team: int)
+var team_button: Button
+var roster_pill_button: Button
+var _roster_pill_icon: TextureRect
+var _roster_pill_label: Label
+var _roster_sep: ColorRect
+var dual_roster: Control
+var _team_picker_initialized := false
+var oil_button: Button
+var _oil_pill_icon: TextureRect
+var _oil_pill_label: Label
+var _oil_active_dot: Control
+var oil_slip: PanelContainer
+var oil_popup: PopupMenu
+var charm_prep_button: Button
+var _charm_pill_icon: TextureRect
+var _charm_pill_label: Label
+var charm_prep_popup: PopupMenu
+var _charm_sep: ColorRect
+var start_button: Button
+var stage_summary: Label
+var team_summary: Label
+var status: Label
+var full_view: VBoxContainer
+var compact_view: VBoxContainer
+var map_view: Control
+var preparation_row: BoxContainer
+var arena_host: Control
+var dashboard: VBoxContainer
+var party_panel: HBoxContainer
+var stage_seal: Label
+var wave_count: Label
+var stage_name: Label
+var reward_label: RichTextLabel
+var party_count: Label
+var party_grid: GridContainer
+var party_empty: Label
+var provider_available:=false
+var selection_valid:=false
+var formation := Formation.new()
+var battle_layer: Control
+## 底部选中的队伍（编队、选关、出征都作用于它）。
+var selected_team:=0
+## 正在看哪一队：-1 = 看地图。手动出征成功后切到对应战场。
+var viewing_team:=-1
+## 每一队的最后一帧战斗快照 / 地图 / 摘要。切标签时按队取，不重算。
+var team_snaps:={}
+var team_maps:={}
+var team_prep:={}
+var team_tabs: Control
+var team_picker: BoxContainer
+var team_cards: Array[Button]=[]
+var maintenance_banner: PanelContainer
+var maintenance_mode:=false
+var battle_running:=false
+var party_entries: Array=[]
+var party_cards: Array[Button]=[]
+var _party_signature:=""
+## 最近一次来自模型快照的编队投影。切队伍时用它重画，不必再等一次模型推送。
+var _projection: Dictionary={}
+var _selected_details: Dictionary={}
+var _motion_enabled:=true
+var _departing:=false
+var _departure_token:=0
+var loading_overlay: ColorRect
+var loading_title: Label
+var loading_status: Label
+var loading_progress: ProgressBar
+var loading_cancel: Button
+var loading_roster_strip: HBoxContainer
+var war_letter: PanelContainer
+var war_letter_badge: Label
+var chapter_bar: PanelContainer
+var chapter_label: Label
+var chapter_button: Button
+var chapter_crest: TextureRect
+var _chapter_crest_frame: Control
+var chapter_beads: Control
+var frontier_button: Button
+var frontier_icon: TextureRect
+var chapter_popup: PanelContainer
+var chapter_list: GridContainer
+var _popup_head_title: Label
+var _popup_total_label: Label
+var team_picker_pill: PanelContainer
+var _team_sep: ColorRect
+var _chapter_region_idx := 0
+var _chapter_cleared := 0
+var _chapter_total := 5
+var _chapter_region_count := 1
+var _ui_theme_region := -1
+var _ui_theme: Dictionary = {}
+var _ambient_audio: Node
+var _ambient_audio_enabled := true
+var _team_icon_rects: Array[TextureRect] = []
+var _team_overlay_nodes: Array[Control] = []
+var enemy_strip: HBoxContainer
+var _locked_preview: Dictionary = {}
+var _charm_holder: Control
+var _charm_pendant: ArtifactBtn
+var _charm_slip: Control
+var _charm_hovered := false
+var _active_charm_data: Dictionary = {}
+var _library:=Library.new(true)
+
+func _ready() -> void:
+	var nodes:=Bindings.collect(self,"expedition_ref")
+	for key in nodes:set(key,nodes[key])
+	map_view.location_requested.connect(func(id):
+		_locked_preview = {}
+		stage_location_requested.emit(id))
+	map_view.quick_launch_requested.connect(func(id):
+		_locked_preview = {}
+		if str(_selected_details.get("id", "")) != id:
+			stage_location_requested.emit(id)
+		_request_start())
+	map_view.locked_preview_requested.connect(_preview_locked_stage)
+	map_view.chapter_changed.connect(func(_c): _refresh_chapter_bar())
+	map_view.frontier_centered_changed.connect(func(_c): _refresh_chapter_bar())
+	map_view.blank_clicked.connect(func():
+		if chapter_popup != null and chapter_popup.visible:
+			chapter_popup.hide()
+		close_oil_slip()
+		close_formation())
+	team_button.pressed.connect(_toggle_formation)
+	start_button.pressed.connect(_request_start)
+	compact_view.get_node("Button").pressed.connect(func():expand_requested.emit())
+	_skin();_build_maintenance();_build_battle_layer();_build_tabs();_build_team_picker()
+	formation.z_index = MAP_OVERLAY_Z + 1
+	formation.quick_toggle_requested.connect(_quick_toggle_member)
+	formation.reserve_hovered.connect(_on_reserve_hovered)
+	formation.selection_changed.connect(_on_formation_selection_changed)
+	formation.drag_active_changed.connect(_on_formation_drag_active)
+	formation.quick_remove_requested.connect(func(id: String):
+		if not id.is_empty():
+			sound_requested.emit("wood", -16.0)
+			party_remove_requested.emit(id))
+	arena_host.add_child(formation)
+	dual_roster = DualRoster.new(_library)
+	dual_roster.z_index = MAP_OVERLAY_Z + 3
+	dual_roster.assign_requested.connect(func(hid: String, dst_team: int, dst_slot: int):
+		party_assign_requested.emit(hid, dst_team, dst_slot))
+	dual_roster.swap_teams_requested.connect(func():
+		party_swap_teams_requested.emit())
+	dual_roster.team_focus_requested.connect(func(t: int):
+		_set_selected_team(t, true))
+	dual_roster.sound_requested.connect(func(kind: String, vol: float):
+		sound_requested.emit(kind, vol))
+	dual_roster.closed.connect(func():
+		sound_requested.emit("paper", -18.0))
+	arena_host.add_child(dual_roster)
+	oil_slip = OilPopover.new()
+	oil_slip.z_index = MAP_OVERLAY_Z + 3
+	oil_slip.oil_apply_requested.connect(func(oid: String, t_idx: int):
+		forge_oil_requested.emit(oid, t_idx))
+	oil_slip.forge_requested.connect(func(station_key: String):
+		forge_workshop_requested.emit(station_key))
+	oil_slip.sound_requested.connect(func(kind: String, vol: float):
+		sound_requested.emit(kind, vol))
+	arena_host.add_child(oil_slip)
+	_build_active_charm_badge()
+	_build_loading()
+	_ambient_audio = ExpeditionAmbientAudio.new()
+	_ambient_audio.name = "ExpeditionAmbientAudio"
+	add_child(_ambient_audio)
+	_ambient_audio.set_enabled(_ambient_audio_enabled)
+	resized.connect(_arrange);visibility_changed.connect(_on_page_visibility_changed)
+	get_window().visibility_changed.connect(_on_page_visibility_changed)
+	_arrange();_refresh_buttons();_sync_ambient_audio()
+
+
+func _skin() -> void:
+	MapCanvas._skin(self)
+
+const CHAPTER_NUMERALS = Specs.CHAPTER_NUMERALS
+
+## 十章远征 UI 随境换肤表（昼明夜润 · 严守零外线框，通过纸面/木漆色温、高光与点缀色联动当前地域）。
+const REGION_UI_THEMES = Specs.REGION_UI_THEMES
+
+const REGION_CTA_PALETTES = Specs.REGION_CTA_PALETTES
+
+var _start_button_mode := "start"
+
+func _active_ui_theme() -> Dictionary:
+	if _ui_theme.is_empty():
+		return REGION_UI_THEMES[0]
+	return _ui_theme
+
+func _draw_stage_beads(canvas: Control, cleared: int, total: int, unlocked: bool, bead_px := 5.0, gap := 4.0) -> void:
+	MapCanvas._draw_stage_beads(self, canvas, cleared, total, unlocked, bead_px, gap)
+
+
+func _sync_chapter_trigger_size() -> void:
+	MapCanvas._sync_chapter_trigger_size(self)
+
+func _toggle_chapter_popup() -> void:
+	chapter_popup.visible = not chapter_popup.visible
+	sound_requested.emit("paper", -17.0)
+	if not chapter_popup.visible:
+		return
+	_rebuild_chapter_popup_items()
+
+func _rebuild_chapter_popup_items() -> void:
+	MapCanvas._rebuild_chapter_popup_items(self)
+
+func _apply_region_ui_theme(region_idx: int, force := false) -> void:
+	MapCanvas._apply_region_ui_theme(self, region_idx, force)
+
+func _refresh_start_button_theme() -> void:
+	MapCanvas._refresh_start_button_theme(self)
+
+func _jump_to_frontier() -> void:
+	chapter_popup.hide()
+	var fid: String = map_view.frontier_id()
+	if fid.is_empty():
+		return
+	map_view.ensure_location_visible(fid, true, true)
+	for loc in map_view.locations:
+		if str(loc.get("id", "")) == fid and bool(loc.get("available", false)):
+			_locked_preview = {}
+			stage_location_requested.emit(fid)
+			return
+
+func _refresh_chapter_bar() -> void:
+	if chapter_bar == null:
+		return
+	if not provider_available or map_view.locations.is_empty() or not map_view.scrolling_route:
+		chapter_bar.hide()
+		chapter_popup.hide()
+		return
+	var summary: Array[Dictionary] = map_view.regions_summary()
+	var current_name := str(map_view.chapter_name)
+	var active_info: Dictionary = summary[0] if not summary.is_empty() else {}
+	for info in summary:
+		if str(info.get("region_name", "")) == current_name:
+			active_info = info
+			break
+	if active_info.is_empty():
+		chapter_bar.hide()
+		return
+	_chapter_region_idx = int(active_info.get("region_index", 0))
+	_chapter_cleared = int(active_info.get("cleared", 0))
+	_chapter_total = maxi(1, int(active_info.get("total", 5)))
+	_chapter_region_count = summary.size()
+	var unlocked := bool(active_info.get("unlocked", true))
+	chapter_label.text = str(active_info.get("region_name", ""))
+	if chapter_crest != null:
+		chapter_crest.texture = MapChrome.region_crest_texture(_chapter_region_idx, unlocked)
+	if chapter_beads != null:
+		chapter_beads.queue_redraw()
+	_sync_chapter_trigger_size()
+	var fid: String = map_view.frontier_id()
+	if frontier_button != null:
+		frontier_button.visible = not fid.is_empty()
+		if frontier_button.visible:
+			var at_frontier: bool = map_view.is_location_centered(fid) and str(_selected_details.get("id", "")) == fid
+			frontier_button.modulate.a = 0.52 if at_frontier else 1.0
+			frontier_button.icon = MapChrome.frontier_flag_texture(not at_frontier)
+	chapter_button.disabled = summary.size() <= 1
+	_apply_region_ui_theme(_chapter_region_idx)
+	_sync_ambient_audio()
+	chapter_bar.show()
+
+func _preview_locked_stage(entry: Dictionary) -> void:
+	_locked_preview = entry.duplicate(true)
+	_show_stage()
+	_refresh_buttons()
+
+func _build_battle_layer() -> void:
+	battle_layer=BattleLayer.new();battle_layer.visible=false;arena_host.add_child(battle_layer)
+	battle_layer.abort_requested.connect(func():abort_requested.emit())
+	battle_layer.pause_toggled.connect(func():battle_pause_toggled.emit())
+	battle_layer.speed_requested.connect(func(speed: float):battle_speed_requested.emit(speed))
+	battle_layer.deployment_move_requested.connect(func(hero_id: String, cell: Vector2i): deployment_move_requested.emit(hero_id, cell))
+	battle_layer.deployment_bench_drop_requested.connect(func(hero_id: String, cell: Vector2i): deployment_bench_drop_requested.emit(hero_id, cell))
+	battle_layer.deployment_bench_quick_requested.connect(func(hero_id: String): deployment_bench_quick_requested.emit(hero_id))
+	battle_layer.deployment_recall_requested.connect(func(hero_id: String): deployment_recall_requested.emit(hero_id))
+	battle_layer.deployment_reset_requested.connect(func(): deployment_reset_requested.emit())
+	battle_layer.deployment_confirm_requested.connect(func(): deployment_confirm_requested.emit())
+	battle_layer.deployment_cancel_requested.connect(func(): deployment_cancel_requested.emit())
+	battle_layer.redeploy_requested.connect(func(): battle_redeploy_requested.emit())
+	battle_layer.settle_action.connect(func(action):settle_action_requested.emit(action))
+	battle_layer.sound_requested.connect(func(kind: String, vol: float): sound_requested.emit(kind, vol))
+	battle_layer.codex_requested.connect(func(id: String): codex_monster_requested.emit(id))
+	battle_layer.bag_curio_requested.connect(func(cid: String): bag_curio_requested.emit(cid))
+
+
+func show_deployment_feedback(reason: String) -> void:
+	if battle_layer != null and battle_layer.has_method("show_deployment_feedback"):
+		battle_layer.show_deployment_feedback(reason)
+
+## 悬浮标签行：仅在存在活跃远征时浮现，不占用顶部栏位，保持舆图与战场 100% 通铺。
+func _build_tabs() -> void:
+	team_tabs=TeamTabs.new();team_tabs.name="TeamTabs"
+	team_tabs.z_index = MAP_OVERLAY_Z + 1
+	team_tabs.visible = false
+	arena_host.add_child(team_tabs)
+	team_tabs.view_requested.connect(_on_tab_viewed)
+	_position_team_tabs()
+
+
+func _position_team_tabs() -> void:
+	if team_tabs == null:
+		return
+	var in_battle := viewing_team >= 0 and team_snaps.has(viewing_team)
+	team_tabs.set_battle_style(in_battle)
+	if in_battle:
+		team_tabs.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+		team_tabs.offset_left = 14.0
+		team_tabs.offset_top = 10.0
+	else:
+		team_tabs.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+		team_tabs.offset_top = 14.0
+
+## 地图右下浮托显示甲、乙队旗和人数点阵，与战令木札共用整行高度。
+func _build_team_picker() -> void:
+	FormationPresenter._build_team_picker(self)
+
+
+## 构造托盘统一 46px 高「图标在上 · 文字在下」像素按钮（同时保留 button.text 供无障碍与测试校验）。
+
+
+func _toggle_oil_slip() -> void:
+	FormationPresenter._toggle_oil_slip(self)
+
+
+func close_oil_slip() -> void:
+	FormationPresenter.close_oil_slip(self)
+
+
+func _refresh_team_oil_button() -> void:
+	FormationPresenter._refresh_team_oil_button(self)
+
+
+func _open_charm_menu() -> void:
+	FormationPresenter._open_charm_menu(self)
+
+
+func _on_charm_menu_selected(id: int) -> void:
+	FormationPresenter._on_charm_menu_selected(self, id)
+
+
+func _refresh_team_charm_button() -> void:
+	FormationPresenter._refresh_team_charm_button(self)
+
+
+func _refresh_team_icons() -> void:
+	FormationPresenter._refresh_team_icons(self)
+
+func _on_team_card_pressed(index: int) -> void:
+	FormationPresenter._on_team_card_pressed(self, index)
+
+func _on_tab_viewed(index: int) -> void:
+	# 单队处于战前布阵态时点击左上「← 返回舆图」直接取消布阵并解锁编队，不留僵尸布阵态
+	if index == -1 and viewing_team >= 0 and team_snaps.size() == 1:
+		var cur_snap: Dictionary = team_snaps.get(viewing_team, {})
+		if String(cur_snap.get("phase", "")) == "deploy":
+			deployment_cancel_requested.emit()
+			return
+	# 点了一个已经没有战场的队（比如刚结算完返回地图）：退回地图，不要显示空战场。
+	viewing_team = index if index < 0 or team_snaps.has(index) else -1
+	if viewing_team >= 0:
+		_set_selected_team(viewing_team, false)
+	_refresh_tabs()
+	_render_view()
+	# 主动点开一支有战报的队伍 = 玩家就是要看那份战报，焦点直接给它主操作。
+	if viewing_team >= 0:
+		battle_layer.call_deferred("focus_settlement")
+
+func focus_team(index: int) -> void:
+	if not team_snaps.has(index):
+		return
+	_on_tab_viewed(index)
+
+func _set_selected_team(index: int, announce: bool) -> void:
+	var next_team := clampi(index, 0, Data.EXPEDITION_TEAMS - 1)
+	if next_team != selected_team:
+		close_formation()
+	selected_team = next_team
+	if selected_team < team_cards.size():
+		team_cards[selected_team].set_pressed_no_signal(true)
+	_refresh_team_icons()
+	if not _projection.is_empty():
+		_party_signature=""
+		present_party(_projection)
+	_render_map();_render_preparation();_refresh_tabs()
+	if announce: team_selected.emit(selected_team)
+
+## 标签内容全部从"这一队有没有战场"推出来，不另存一套状态：
+## 单队在战场中时精简为单一「← 舆图（挂机）」或「← 返回舆图」，双队并行时展开紧凑队签。
+func _refresh_tabs() -> void:
+	if team_tabs==null: return
+	var keep: Array=[-1]
+	var in_battle := viewing_team >= 0 and team_snaps.has(viewing_team)
+	var single_in_battle := in_battle and team_snaps.size() == 1
+	if single_in_battle:
+		var cur_snap: Dictionary = team_snaps.get(viewing_team, {})
+		if String(cur_snap.get("phase", "")) == "deploy":
+			team_tabs.set_tab(-1, "← 舆图", false, CopyCatalog.EXPEDITION["cancel_deploy_tip"])
+		else:
+			team_tabs.set_tab(-1, "← 舆图", false, CopyCatalog.EXPEDITION["background_battle_tip"])
+		team_tabs.drop_extra(keep)
+		team_tabs.select(viewing_team)
+		team_tabs.visible = true
+		_position_team_tabs()
+		return
+	team_tabs.set_tab(-1, "舆图", false, "回到舆图，选择关卡")
+	for team_index in team_snaps.keys():
+		var snap: Dictionary = team_snaps[team_index]
+		var settlement: Dictionary = snap.get("settlement", {})
+		var label: String = Glossary.team_name(team_index)
+		var tip := label
+		if String(snap.get("phase", "")) == "deploy":
+			label += " · 布阵"
+			tip = str(snap.get("stage_name", "")) + " · 战前排兵布阵"
+		elif settlement.is_empty():
+			label += " · " + str(snap.get("stage_name","作战中"))
+			tip = str(snap.get("stage_name","")) + " · 作战中"
+		else:
+			var left := int(settlement.get("countdown",0))
+			label += " · 战报" + ("" if left<=0 else " %ds"%left)
+			tip = str(settlement.get("reason",""))
+		team_tabs.set_tab(team_index,label,viewing_team!=team_index and not settlement.is_empty(),tip)
+		keep.append(team_index)
+	team_tabs.drop_extra(keep)
+	team_tabs.select(viewing_team)
+	team_tabs.visible = not team_snaps.is_empty()
+	_position_team_tabs()
+	_refresh_team_icons()
+
+func _arrange() -> void:
+	if dashboard == null or not is_inside_tree(): return
+	var portrait_size := Vector2(62, 74)
+	formation.set_portrait_size(portrait_size)
+	party_grid.columns = maxi(1, party_cards.size())
+	party_grid.add_theme_constant_override("h_separation", 6)
+	for card in party_cards:
+		card.custom_minimum_size = portrait_size
+	preparation_row.add_theme_constant_override("separation", 16)
+	map_view.custom_minimum_size.y = 160
+
+func set_map(texture: Texture2D,locations: Array,selected_id:="",team_index:=0) -> void:
+	team_maps[team_index] = {"texture": texture, "locations": locations, "selected_id": selected_id}
+	# 不是当前选中的队伍就先存着：底下切回来的时候直接渲染，不用再问一次 provider。
+	if team_index != selected_team: return
+	_render_map()
+
+func _render_map() -> void:
+	var data: Dictionary = team_maps.get(selected_team, {})
+	var locations: Array = data.get("locations", [])
+	var selected_id := str(data.get("selected_id", ""))
+	var previous:=str(_selected_details.get("id",""))
+	map_view.set_map(data.get("texture"),locations,selected_id)
+	_selected_details={}
+	for entry in locations:
+		if str(entry.get("id", "")) == selected_id:
+			_selected_details = entry.duplicate(true)
+			break
+	if locations.is_empty() or (not selected_id.is_empty() and selected_id != previous):
+		_locked_preview = {}
+	if _departing and previous != str(_selected_details.get("id", "")): _cancel_departure()
+	_refresh_chapter_bar()
+	_show_stage()
+
+var _codex_monsters: Dictionary = {}
+var enemy_preview_row: HBoxContainer
+
+func present_codex(data: Dictionary) -> void:
+	_codex_monsters = data.get("monsters", {}).duplicate(true)
+	var entry := _locked_preview if not _locked_preview.is_empty() else _selected_details
+	if not entry.is_empty():
+		_refresh_enemy_strip(entry)
+
+func _refresh_enemy_strip(entry: Dictionary) -> void:
+	MapCanvas._refresh_enemy_strip(self, entry)
+
+func _show_stage() -> void:
+	var previewing := not _locked_preview.is_empty()
+	var entry := _locked_preview if previewing else _selected_details
+	if war_letter != null:
+		war_letter.visible = not entry.is_empty()
+	if war_letter_badge != null:
+		if not previewing and bool(entry.get("duel", false)):
+			war_letter_badge.text = "决斗"
+			war_letter_badge.visible = true
+		else:
+			war_letter_badge.text = ""
+			war_letter_badge.visible = false
+	stage_name.text = str(entry.get("label", "选择关卡"))
+	stage_seal.text = str(entry.get("terrain_name", ""))
+	# 地形直见于地图画面，关札内隐藏冗余地形名（保留 text 与悬停提示减轻阅读负担）
+	stage_seal.visible = false
+	stage_name.tooltip_text = stage_seal.text
+	wave_count.visible = not entry.is_empty()
+	var reward: Dictionary = entry.get("reward", {})
+	reward_label.visible = not reward.is_empty()
+	_refresh_enemy_strip(entry)
+	if entry.is_empty():
+		stage_seal.text = ""
+		stage_seal.tooltip_text = ""
+		reward_label.set_value("")
+		start_button.text = "启程"
+		_start_button_mode = "start"
+		_refresh_start_button_theme()
+		return
+	wave_count.text = "%d波" % int(entry.get("waves", 1))
+	stage_seal.tooltip_text = stage_seal.text
+	wave_count.tooltip_text = str(entry.get("description", ""))
+	var cleared := bool(entry.get("cleared", false))
+	if not reward.is_empty():
+		var amounts := {"gold": int(reward.get("gold", 0)), "wood": int(reward.get("wood", 0))}
+		if int(reward.get("metals", 0)) > 0: amounts.metals = int(reward.metals)
+		reward_label.set_amounts(amounts, "")
+		reward_label.tooltip_text = "首次通关奖励（尚未解锁）" if previewing else ("重复挑战奖励" if cleared else "首次通关奖励")
+	if previewing:
+		status.hide()
+		start_button.text = "未解锁"
+		_start_button_mode = "retry"
+		_refresh_start_button_theme()
+	else:
+		status.visible = not status.text.is_empty()
+		start_button.text = "再战" if cleared else "出征"
+		UI.button_icon(start_button, "retry" if cleared else "start", 18)
+		_start_button_mode = "retry" if cleared else "start"
+		_refresh_start_button_theme()
+	if war_letter != null:
+		_pin_war_letter_top_right()
+		call_deferred("_pin_war_letter_top_right")
+
+func _pin_war_letter_top_right() -> void:
+	MapCanvas._pin_war_letter_top_right(self)
+
+func _toggle_formation() -> void:
+	toggle_dual_roster()
+
+func open_dual_roster(hint := "") -> void:
+	if dual_roster == null or battle_running or _departing:
+		return
+	if chapter_popup != null and chapter_popup.visible:
+		chapter_popup.hide()
+	close_oil_slip()
+	close_formation()
+	sound_requested.emit("paper", -16.0)
+	dual_roster.open(_projection, selected_team)
+	if not hint.is_empty():
+		dual_roster.show_feedback(hint)
+
+func close_dual_roster() -> void:
+	if dual_roster != null and dual_roster.visible:
+		dual_roster.close()
+
+func toggle_dual_roster() -> void:
+	if dual_roster == null or battle_running:
+		return
+	if dual_roster.visible:
+		close_dual_roster()
+	else:
+		open_dual_roster()
+
+func close_formation() -> void:
+	if formation.visible:
+		formation.close()
+		team_button.set_pressed_no_signal(false)
+		sound_requested.emit("paper", -18.0)
+
+func handle_back() -> bool:
+	if battle_running:
+		if battle_layer != null and battle_layer.has_method("is_deploying") and battle_layer.is_deploying():
+			deployment_cancel_requested.emit()
+			sound_requested.emit("paper", -18.0)
+			return true
+		if battle_layer != null and battle_layer.has_method("disarm_retreat_if_armed") and battle_layer.disarm_retreat_if_armed():
+			return true
+		return false
+	if oil_slip != null and oil_slip.visible:
+		close_oil_slip()
+		sound_requested.emit("paper", -18.0)
+		return true
+	if dual_roster != null and dual_roster.visible:
+		close_dual_roster()
+		return true
+	if chapter_popup != null and chapter_popup.visible:
+		chapter_popup.hide()
+		sound_requested.emit("paper", -18.0)
+		return true
+	if not _locked_preview.is_empty():
+		_locked_preview = {}
+		_show_stage()
+		_refresh_buttons()
+		sound_requested.emit("paper", -18.0)
+		return true
+	if formation.visible:
+		close_formation()
+		team_button.grab_focus()
+		return true
+	return false
+
+func request_start_if_ready() -> bool:
+	if battle_running or formation.visible or (dual_roster != null and dual_roster.visible) or not _locked_preview.is_empty():
+		return false
+	if chapter_popup != null and chapter_popup.visible:
+		return false
+	if start_button == null or not start_button.visible or start_button.disabled:
+		return false
+	_request_start()
+	return true
+
+func _on_reserve_hovered(id: String, entered: bool) -> void:
+	FormationPresenter._on_reserve_hovered(self, id, entered)
+
+func _on_formation_selection_changed(id: String) -> void:
+	FormationPresenter._on_formation_selection_changed(self, id)
+
+func _on_formation_drag_active(active: bool) -> void:
+	FormationPresenter._on_formation_drag_active(self, active)
+
+func _quick_toggle_member(id: String) -> void:
+	FormationPresenter._quick_toggle_member(self, id)
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and is_visible_in_tree():
+		if not battle_running and event.keycode == KEY_T:
+			var focus_t := get_viewport().gui_get_focus_owner()
+			if not (focus_t is LineEdit or focus_t is TextEdit):
+				toggle_dual_roster()
+				get_viewport().set_input_as_handled()
+				return
+		elif not battle_running and event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
+			if not formation.visible and (dual_roster == null or not dual_roster.visible) and (chapter_popup == null or not chapter_popup.visible) and _locked_preview.is_empty():
+				if not start_button.disabled:
+					var focus := get_viewport().gui_get_focus_owner()
+					if focus == null or focus == map_view or map_view.is_ancestor_of(focus) or focus == start_button:
+						_request_start()
+						get_viewport().set_input_as_handled()
+						return
+	if chapter_popup != null and chapter_popup.visible and event is InputEventMouseButton and event.pressed:
+		var at: Vector2 = event.position
+		if not chapter_popup.get_global_rect().has_point(at) and not chapter_bar.get_global_rect().has_point(at):
+			chapter_popup.hide()
+	if oil_slip != null and oil_slip.visible and event is InputEventMouseButton and event.pressed:
+		var at_oil: Vector2 = event.position
+		if not oil_slip.get_global_rect().has_point(at_oil) and (oil_button == null or not oil_button.get_global_rect().has_point(at_oil)):
+			close_oil_slip()
+	if not formation.visible or not event is InputEventMouseButton:
+		return
+	if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		var at: Vector2 = event.position
+		if not formation.get_global_rect().has_point(at) and not party_panel.get_global_rect().has_point(at):
+			close_formation()
+
+func _slot_pressed(slot: int) -> void:
+	FormationPresenter._slot_pressed(self, slot)
+
+
+func present_party(projection: Dictionary) -> void:
+	FormationPresenter.present_party(self, projection)
+
+
+func set_battle(snapshot: Dictionary, team_index := 0) -> void:
+	if battle_layer==null:return
+	# 空的快照 = 这一队回地图了（撤退 / 结算后返回），标签跟着消失。
+	if snapshot.is_empty():
+		team_snaps.erase(team_index)
+	else:
+		team_snaps[team_index] = snapshot
+	_refresh_tabs()
+	if viewing_team >= 0 and not team_snaps.has(viewing_team):
+		viewing_team = -1
+	_render_view()
+
+
+## 按"正在看哪一队"决定战场层显示什么。**出征不经过这里**：
+## 开战只是让 team_snaps 多一条，viewing_team 不动，所以玩家仍然站在地图上。
+func _render_view() -> void:
+	var snapshot: Dictionary = team_snaps.get(viewing_team, {}) if viewing_team >= 0 else {}
+	battle_running = not snapshot.is_empty()
+	if battle_running: _cancel_departure()
+	battle_layer.set_snapshot(snapshot)
+	settlement_state_changed.emit(bool(snapshot.get("finished", false)))
+	if battle_running:
+		close_formation()
+		close_dual_roster()
+		close_oil_slip()
+		map_view.hide()
+	else:
+		map_view.visible = not (maintenance_mode and not provider_available)
+	_position_team_tabs()
+	_refresh_maintenance_layout()
+	_sync_ambient_audio()
+func _build_maintenance() -> void:
+	maintenance_banner=PanelContainer.new();maintenance_banner.visible=false
+	maintenance_banner.add_theme_stylebox_override("panel",UI.ornament("fdf3e2","c9a25e",10))
+	full_view.add_child(maintenance_banner);full_view.move_child(maintenance_banner,0)
+	var column:=VBoxContainer.new();maintenance_banner.add_child(column)
+	var title:=Label.new();title.text="远征暂未开放";title.add_theme_font_size_override("font_size",17);column.add_child(title)
+	var body:=Label.new();body.text=CopyCatalog.EXPEDITION["stage_locked_hint"];body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;body.add_theme_constant_override("line_spacing",4);column.add_child(body)
+func set_maintenance(enabled: bool) -> void:
+	maintenance_mode=enabled;maintenance_banner.visible=enabled
+	_refresh_maintenance_layout()
+	if enabled and not provider_available:
+		status.text="远征暂未开放。";map_view.hide()
+	elif not enabled:map_view.visible=not battle_running
+func _refresh_maintenance_layout() -> void:
+	var unavailable:=maintenance_mode and not provider_available
+	status.visible=_locked_preview.is_empty() and not unavailable and not battle_running and not selection_valid and not _selected_details.is_empty()
+	dashboard.visible=not battle_running and not unavailable
+	arena_host.custom_minimum_size.y=56 if unavailable else 96
+	_arrange()
+func set_provider_available(value: bool, _team_index := 0) -> void:
+	provider_available=value
+	if not value:
+		close_formation()
+		close_dual_roster()
+		close_oil_slip()
+		_cancel_departure()
+		team_maps.clear();team_prep.clear();team_snaps.clear()
+		selected_team=0;viewing_team=-1
+		_render_map();_render_view();reset_preparation()
+	else:
+		map_view.visible=not battle_running
+	map_view.set_available(value);_refresh_chapter_bar();_refresh_tabs();_refresh_maintenance_layout();_refresh_buttons()
+
+func set_preparation(stage_text: String,team_text: String,valid: bool,reason: String,team_index:=0) -> void:
+	team_prep[team_index]={"stage":stage_text,"team":team_text,"valid":valid,"reason":reason}
+	# 摘要只显示选中的那一队；另一队的更新先存着，切过去时立刻是对的。
+	if team_index != selected_team: return
+	_render_preparation()
+
+func _render_preparation() -> void:
+	var data: Dictionary = team_prep.get(selected_team, {
+		"stage":"尚未选择关卡","team":"尚未选择队伍","valid":false,
+		"reason":"请选择关卡和队伍。" if provider_available else "远征功能暂未开放。"})
+	stage_summary.text=str(data.stage);team_summary.text=str(data.team)
+	selection_valid=bool(data.valid)
+	status.text=str(data.reason)
+	status.tooltip_text=str(data.reason)
+	status.visible = _locked_preview.is_empty() and not selection_valid and dashboard.visible and not _selected_details.is_empty()
+	stage_name.tooltip_text = str(data.stage) + "\n" + str(data.team)
+	if not selection_valid and _departing:_cancel_departure()
+	_refresh_buttons()
+
+func reset_preparation() -> void:
+	_locked_preview = {}
+	close_formation()
+	_cancel_departure()
+	team_prep.clear()
+	_render_preparation()
+func set_compact(value: bool) -> void:
+	full_view.visible=not value;compact_view.visible=value
+func set_motion_enabled(value: bool) -> void:
+	_motion_enabled=value
+	if map_view!=null:map_view.set_motion_enabled(value)
+	if dual_roster != null:
+		dual_roster.set_motion_enabled(value)
+	if oil_slip != null:
+		oil_slip.set_motion_enabled(value)
+	for card in party_cards:card.set_motion_enabled(value)
+	if enemy_strip != null:
+		for slot in enemy_strip.get_children():
+			for child in slot.get_children():
+				if child.has_method("set_motion_enabled"):
+					child.set_motion_enabled(value)
+	if loading_roster_strip != null:
+		for child in loading_roster_strip.get_children():
+			if child.has_method("set_motion_enabled"):
+				child.set_motion_enabled(value)
+	if is_instance_valid(battle_layer):battle_layer.set_motion_enabled(value)
+	if is_instance_valid(_charm_pendant):_charm_pendant.set_motion_enabled(value)
+
+
+func _build_active_charm_badge() -> void:
+	if arena_host == null or _charm_holder != null:
+		return
+	_charm_holder = Control.new()
+	_charm_holder.name = "ExpeditionOmamoriHolder"
+	_charm_holder.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_charm_holder.offset_left = -68.0
+	_charm_holder.offset_top = 10.0
+	_charm_holder.offset_right = -12.0
+	_charm_holder.offset_bottom = 68.0
+	_charm_holder.z_index = MAP_OVERLAY_Z
+	_charm_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_charm_holder.visible = false
+	arena_host.add_child(_charm_holder)
+
+	_charm_pendant = ArtifactBtn.new()
+	_charm_pendant.name = "ActiveOmamoriPendant"
+	_charm_pendant.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_charm_pendant.pixel_scale = 1.15
+	_charm_pendant.grounded_plaque = false
+	_charm_pendant.hover_detail_changed.connect(func(_b: Button, active: bool):
+		_charm_hovered = active
+		if is_instance_valid(_charm_slip):
+			_charm_slip.queue_redraw())
+	_charm_holder.add_child(_charm_pendant)
+
+	_charm_slip = Control.new()
+	_charm_slip.name = "OmamoriHoverSlip"
+	_charm_slip.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_charm_slip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_charm_slip.z_index = 12
+	_charm_slip.draw.connect(_draw_charm_slip)
+	_charm_holder.add_child(_charm_slip)
+
+
+func _refresh_active_charm(charm: Dictionary) -> void:
+	_active_charm_data = charm if charm is Dictionary else {}
+	if _charm_holder == null or _charm_pendant == null:
+		return
+	var active := bool(_active_charm_data.get("active", false))
+	_charm_holder.visible = active
+	if not active:
+		return
+	var pal := "%s|%s" % [
+		String(_active_charm_data.get("palette_main", "b53e2e")),
+		String(_active_charm_data.get("palette_trim", "f4d47c")),
+	]
+	_charm_pendant.configure_artifact("omamori_charm", "", "", Color("f7dc8e"), "", pal, null, [])
+	_charm_pendant.set_motion_enabled(_motion_enabled)
+	if is_instance_valid(_charm_slip):
+		_charm_slip.queue_redraw()
+
+
+func _draw_charm_slip() -> void:
+	if not _charm_hovered or not bool(_active_charm_data.get("active", false)):
+		return
+	var font := UI.Typography.CAPTION
+	if font == null:
+		return
+	var title := "%s · %s" % [String(_active_charm_data.get("npc_name", "")), String(_active_charm_data.get("title", "送行御守"))]
+	var desc := String(_active_charm_data.get("summary", ""))
+	var w1 := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+	var w2 := font.get_string_size(desc, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+	var bw := maxf(w1, w2) + 20.0
+	var bh := 38.0
+	var bx := -bw - 6.0
+	var by := 12.0
+	var paper := Color("f7f0df")
+	_charm_slip.draw_rect(Rect2(bx + 2.0, by + 3.0, bw - 2.0, bh), Color(0.06, 0.03, 0.01, 0.30))
+	_charm_slip.draw_rect(Rect2(bx + 2.0, by, bw - 4.0, bh), paper)
+	_charm_slip.draw_rect(Rect2(bx, by + 2.0, bw, bh - 4.0), paper)
+	_charm_slip.draw_rect(Rect2(bx + 2.0, by, bw - 4.0, 2.0), Color("d9ad52"))
+	_charm_slip.draw_string(font, Vector2(bx + 10.0, by + 16.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("34291f"))
+	_charm_slip.draw_string(font, Vector2(bx + 10.0, by + 31.0), desc, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("73624e"))
+func _selected_team_locked() -> bool:
+	var teams: Array = _projection.get("teams", [])
+	return selected_team < teams.size() and bool(teams[selected_team].get("locked", false))
+
+func _refresh_buttons() -> void:
+	var team_locked := _selected_team_locked()
+	team_button.disabled=not provider_available or _departing or team_locked
+	team_button.tooltip_text = CopyCatalog.EXPEDITION["formation_locked_tip"] if team_locked else CopyCatalog.EXPEDITION["formation_toggle_tip"]
+	if roster_pill_button != null:
+		roster_pill_button.disabled = not provider_available or _departing
+	var empty_team_guide := (
+		provider_available and not _departing and _locked_preview.is_empty()
+		and not _selected_details.is_empty() and not _projection.is_empty()
+		and party_entries.is_empty() and not team_locked and dual_roster != null
+	)
+	start_button.disabled = (not empty_team_guide) and (not provider_available or not selection_valid or _departing or not _locked_preview.is_empty())
+	start_button.tooltip_text = ("%s尚未编入成员，点击展开双营点将卷" % Glossary.team_name(selected_team)) if empty_team_guide else (status.text if start_button.disabled else CopyCatalog.EXPEDITION["enter_battle_tip"])
+	for card in party_cards:card.disabled=not provider_available or _departing
+
+func _build_loading() -> void:
+	MapCanvas._build_loading(self)
+func set_ambient_audio_enabled(value: bool) -> void:
+	_ambient_audio_enabled = value
+	if _ambient_audio != null:
+		_ambient_audio.set_enabled(value)
+		_sync_ambient_audio()
+
+func _on_page_visibility_changed() -> void:
+	_cancel_if_hidden()
+	_sync_ambient_audio()
+
+func _sync_ambient_audio() -> void:
+	if _ambient_audio == null:
+		return
+	var map_shown := is_visible_in_tree() and get_window() != null and get_window().visible and not battle_running and provider_available and map_view != null and map_view.visible
+	_ambient_audio.set_region(_chapter_region_idx)
+	_ambient_audio.set_active(map_shown)
+
+func _cancel_if_hidden() -> void:
+	if not is_visible_in_tree() or not get_window().visible:
+		if _departing: _cancel_departure()
+func _cancel_departure() -> void:
+	_departure_token+=1;_departing=false
+	if is_instance_valid(loading_overlay):loading_overlay.hide()
+	if is_instance_valid(start_button):_refresh_buttons()
+func _show_loading_error(message: String) -> void:
+	_cancel_departure()
+	status.text = message
+	status.show()
+	start_button.tooltip_text = message
+
+func _request_start() -> void:
+	if not provider_available or _departing:return
+	# 选中队伍尚未编入任何成员时，优先展开「双营点将卷」引导快速点将入营
+	if not _projection.is_empty() and party_entries.is_empty() and not _selected_team_locked() and _locked_preview.is_empty() and not _selected_details.is_empty() and dual_roster != null:
+		open_dual_roster("%s暂无成员，请先从备战席点将入营" % Glossary.team_name(selected_team))
+		return
+	if not selection_valid:return
+	# Providers without detailed art projections retain their synchronous request contract.
+	if _selected_details.is_empty() or not _selected_details.has("enemy_visuals"):
+		selection_valid=false;_refresh_buttons();start_requested.emit();return
+	_departing=true;_departure_token+=1
+	var token:=_departure_token
+	var began:=Time.get_ticks_msec()
+	loading_overlay.show();loading_title.text="前往"+str(_selected_details.get("label",""))
+	if loading_roster_strip != null:
+		for child in loading_roster_strip.get_children():
+			child.free()
+		for entry in party_entries:
+			var actor := PixelActor.new()
+			actor.custom_minimum_size = Vector2(32, 34)
+			actor.focus_idle_camera = true
+			actor.preserve_relative_size = true
+			actor.scale_step = 0.5
+			actor.ground_ratio = 0.90
+			actor.set_visual(_library, str(entry.get("visual", "")))
+			actor.set_motion_enabled(_motion_enabled)
+			loading_roster_strip.add_child(actor)
+	loading_status.text="整备同行者与战场";loading_progress.value=0;_refresh_buttons()
+	var paths := DepartureLoader.paths_for(battle_layer.battle_view._art._assets, _library.entries,
+		party_entries, _selected_details.get("enemy_visuals", []))
+	var result := await DepartureLoader.prepare(get_tree(), paths, began,
+		_is_departure_current.bind(token), _update_departure_progress)
+	if not _is_departure_current(token):
+		return
+	match result.status:
+		DepartureLoader.Status.REQUEST_FAILED:
+			_show_loading_error("场景暂未准备好，请重试。")
+		DepartureLoader.Status.LOAD_FAILED:
+			_show_loading_error(CopyCatalog.EXPEDITION["load_failed_hint"])
+		DepartureLoader.Status.READY:
+			if not selection_valid:
+				return
+			_departing = false
+			loading_overlay.hide()
+			selection_valid = false
+			_refresh_buttons()
+			start_requested.emit()
+
+
+func _is_departure_current(token: int) -> bool:
+	return token == _departure_token
+
+
+func _update_departure_progress(value: float, ready_count: int, total: int) -> void:
+	if ready_count >= 0:
+		loading_status.text = "行装准备 %d / %d" % [ready_count, total]
+	loading_progress.value = value
+
+
+func snapshot_domains() -> Array[String]:
+	return ["common", "roster", "forge", "bag", "neighbors", "codex"]
+
+
+func present_snapshot(snapshot: Dictionary, _context: Dictionary) -> void:
+	set_maintenance(not bool(snapshot.get("expedition_enabled", true)))
+	present_party(snapshot)
+	present_codex(snapshot.get("codex", {}))
+
+
+func finish_session_reset(_snapshot: Dictionary) -> void:
+	reset_preparation()

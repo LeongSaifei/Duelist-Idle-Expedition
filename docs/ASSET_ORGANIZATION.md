@@ -40,7 +40,8 @@ assets/
 │   │   ├── resources/ combat/ camp/ controls/ system/ expedition/
 │   │   ├── achievement_categories/
 │   │   ├── achievements/          独立徽章包
-│   │   └── application/           独立应用图标包
+│   │   ├── application/           独立应用图标包
+│   │   └── almanac/               独立历书小徽与岁时印章包
 │   └── frames/
 │       ├── manifest.json          图片与动画元数据
 │       └── 与 source 对齐的用途分类目录
@@ -52,7 +53,7 @@ assets/
 - `source/` 与 `frames/` 保留制作阶段分工，下面再按用途分类；原图 / 帧图使用同一分类和稳定 ID，不在根目录散放图片。每个用途目录应有 README。
 - 通用 SVG、成就分类和远征地标在 `source/catalog.json` 中登记 `category`、`source`、`frames`。后两项分别相对 `source/` 与 `frames/`，格式为 `分类/文件名`。生成器统一通过 `tools/icons/icon_paths.py` 读取路径。
 - `source/manifest.json` 记录相同 ID 的中文名称；`frames/manifest.json` 的 `atlas` 相对 `frames/`，`source` 相对 `source/`，包含分类前缀。补充清单放在其分类目录，但仍遵守同样的根目录相对路径规则。
-- 成就徽章 `source/achievements/` 与应用图标 `source/application/` 是索引中显式声明的独立包，继续维护各自的清单与规格，不加入通用 SVG 动画库。
+- 成就徽章 `source/achievements/`、应用图标 `source/application/` 与历书小徽和岁时印章 `source/almanac/` 是索引中显式声明的独立包，继续维护各自的清单与规格，不加入通用 SVG 动画库。
 - 当前只有一套通用图标，不增加 `icons/samurai/` 等风格前缀。分类按含义选择，同一图标不因跨页面使用而复制多份。
 - Godot 动画定义引用分类目录内的图片，不把图片复制到 `assets/animations/icons/`。
 - `.import` 紧邻图片并保留 UID；路径变化要同步更新导入源路径、缓存目标和运行引用。帧顺序、循环、时长、像素密度、锚点与透明背景不因整理目录而改变。

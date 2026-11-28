@@ -9,7 +9,7 @@ import json
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / "assets/backgrounds/authoring/source/expedition/sunlit_valley.png"
+SOURCE = ROOT / "archive/sources/backgrounds/authoring/source/expedition/sunlit_valley.png"
 TARGET = ROOT / "assets/backgrounds/frames/expedition/mountain_valley.png"
 METADATA = ROOT / "assets/backgrounds/metadata/expedition/landscape.json"
 

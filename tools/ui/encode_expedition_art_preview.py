@@ -17,7 +17,7 @@ def main():
     atlas = Image.open(ROOT / 'assets/ui/icons/frames/expedition/expedition_landmarks.png').convert('RGBA')
     icons = Image.new('RGB', (1520, 920), '#b0b8af')
     draw = ImageDraw.Draw(icons)
-    font = ImageFont.truetype(str(ROOT/'assets/fonts/noto/NotoSansSC-VF.ttf'), 13)
+    font = ImageFont.truetype(str(ROOT/'archive/sources/fonts/noto/NotoSansSC-VF.ttf'), 13)
     for index in range(50):
         row, col = divmod(index, 5)
         sprite = atlas.crop((col*192, row*192, (col+1)*192, (row+1)*192))

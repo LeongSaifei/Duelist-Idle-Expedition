@@ -4,7 +4,7 @@ from PIL import Image, ImageOps
 import json,hashlib,argparse
 ROOT=Path(__file__).resolve().parents[2]
 BASE=ROOT/'assets/backgrounds'
-SOURCE=BASE/'authoring/source/map_themes'
+SOURCE=ROOT/'archive/sources/backgrounds/authoring/source/map_themes'
 OUT=BASE/'frames/map_themes'
 MANIFEST=BASE/'metadata/map_themes/manifest.json'
 def main():
@@ -40,7 +40,7 @@ def main():
             im.save(target)
         assert Image.open(target).size==size
         assets[('environment/' if e['kind']=='background' else 'perimeter/')+e['id']]={'atlas':str(target.relative_to(ROOT)),'file':str(target.relative_to(ROOT)),'size':list(size),'region':[0,0,*size],'anchor':[size[0]//2,size[1]-8] if e['kind']=='prop' else [0,0],'kind':e['kind'],'source':'res://'+str(src.relative_to(ROOT)),'source_sha256':hashlib.sha256(src.read_bytes()).hexdigest(),'sha256':hashlib.sha256(target.read_bytes()).hexdigest()}
-    result={'version':1,'generator':'built-in image_gen','prompt_file':'res://assets/backgrounds/authoring/source/map_themes/prompts.json','assets':assets}
+    result={'version':1,'generator':'built-in image_gen','prompt_file':'res://archive/sources/backgrounds/authoring/source/map_themes/prompts.json','assets':assets}
     if args.check:assert json.loads(MANIFEST.read_text())==result,'Seasonal asset manifest differs'
     else:MANIFEST.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
     print(f'MAP THEME ASSETS {"CHECKED" if args.check else "COMPILED"}: {len(assets)}')

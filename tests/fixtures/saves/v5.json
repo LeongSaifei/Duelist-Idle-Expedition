@@ -1,0 +1,140 @@
+{
+	"achievements": [],
+	"auto_advance": true,
+	"camp": 4,
+	"cleared": [],
+	"gold": 1239,
+	"last_seen": 1730592000,
+	"lobby_rolled": 0,
+	"materials": {
+		"amber": 0,
+		"ash": 0,
+		"dust": 0,
+		"hide": 0,
+		"iron": 12
+	},
+	"metal_clock": 0.0,
+	"metals": 2,
+	"mutual_wins": 0,
+	"party": [
+		"knight",
+		"ranger"
+	],
+	"progress": {},
+	"region": 0,
+	"roster": [
+		{
+			"archetype": "knight",
+			"awakened": false,
+			"broken": false,
+			"gear": 2,
+			"id": "knight",
+			"level": 5,
+			"spec": "",
+			"talent": {
+				"atk": 0.97,
+				"hp": 1.0,
+				"spd": 0.97
+			}
+		},
+		{
+			"archetype": "ranger",
+			"awakened": false,
+			"broken": false,
+			"gear": 0,
+			"id": "ranger",
+			"level": 1,
+			"spec": "",
+			"talent": {
+				"atk": 0.97,
+				"hp": 1.0,
+				"spd": 0.97
+			}
+		},
+		{
+			"archetype": "cleric",
+			"awakened": false,
+			"broken": false,
+			"gear": 0,
+			"id": "cleric",
+			"level": 1,
+			"spec": "",
+			"talent": {
+				"atk": 1.0,
+				"hp": 0.97,
+				"spd": 0.97
+			}
+		}
+	],
+	"seed": 0,
+	"slots": {
+		"cleric": {
+			"archetype": "cleric",
+			"name": "祈师"
+		},
+		"knight": {
+			"archetype": "knight",
+			"name": "重卫"
+		},
+		"mage": {
+			"archetype": "mage",
+			"name": "术师"
+		},
+		"ranger": {
+			"archetype": "ranger",
+			"name": "弓侍"
+		},
+		"rogue": {
+			"archetype": "rogue",
+			"name": "暗忍"
+		},
+		"warden": {
+			"archetype": "warden",
+			"name": "统帅"
+		}
+	},
+	"stage": 1,
+	"talent_free_at": 0,
+	"talents": {
+		"cleric": {
+			"atk": 1.0,
+			"attempt": 0,
+			"hp": 0.97,
+			"spd": 0.97
+		},
+		"knight": {
+			"atk": 0.97,
+			"attempt": 0,
+			"hp": 1.0,
+			"spd": 0.97
+		},
+		"mage": {
+			"atk": 1.0,
+			"attempt": 0,
+			"hp": 1.0,
+			"spd": 0.97
+		},
+		"ranger": {
+			"atk": 0.97,
+			"attempt": 0,
+			"hp": 1.0,
+			"spd": 0.97
+		},
+		"rogue": {
+			"atk": 1.0,
+			"attempt": 0,
+			"hp": 1.0,
+			"spd": 0.97
+		},
+		"warden": {
+			"atk": 0.97,
+			"attempt": 0,
+			"hp": 1.0,
+			"spd": 1.0
+		}
+	},
+	"unlocked": 0,
+	"version": 5,
+	"wins": 0,
+	"wood": 76
+}

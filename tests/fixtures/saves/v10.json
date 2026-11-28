@@ -1,0 +1,195 @@
+{
+	"achievements": [],
+	"auto_advance": true,
+	"camp": 4,
+	"cleared": [],
+	"codex": {
+		"claimed_milestones": [],
+		"humans": {
+			"Humans/Knight/Bulwark": {
+				"recruited": true,
+				"unread": false
+			},
+			"Humans/Knight/Paladin": {
+				"recruited": true,
+				"unread": false
+			},
+			"Humans/Ranger/Marksman": {
+				"recruited": true,
+				"unread": false
+			}
+		},
+		"monsters": {},
+		"neighbors": {}
+	},
+	"created_at": 1730505600,
+	"daily_logs": {},
+	"first_play_date": "2024-11-02",
+	"game_seconds": 400.0,
+	"gold": 1244,
+	"last_seen": 1730592000,
+	"lobby_rolled": 0,
+	"materials": {
+		"amber": 0,
+		"ash": 0,
+		"dust": 0,
+		"hide": 0,
+		"iron": 12
+	},
+	"metal_clock": 0.0,
+	"metals": 2,
+	"mutual_wins": 0,
+	"npc_bonds": {
+		"charm_day": 0,
+		"charm_npc_id": "",
+		"daily_tokens_day": 1,
+		"daily_tokens_used": 0,
+		"dilemma_day": 1,
+		"dilemmas_done": [],
+		"entries": {},
+		"equipped_keepsakes": [],
+		"favors_done": 0,
+		"keepsakes": [],
+		"news_day": 0,
+		"news_kind": "",
+		"rumor_day": 1,
+		"rumor_used": 0,
+		"seen_pairs": [],
+		"tea_parties": 0,
+		"tea_party_day": 0,
+		"tea_spirit_day": 1,
+		"tea_spirit_used": 0,
+		"venue_visits": 0,
+		"welcomed_tiers": [
+			1
+		]
+	},
+	"party": [
+		"knight",
+		"ranger"
+	],
+	"pending_achievement_rewards": [],
+	"progress": {},
+	"region": 0,
+	"roster": [
+		{
+			"archetype": "knight",
+			"awakened": false,
+			"broken": false,
+			"gear": 2,
+			"id": "knight",
+			"level": 5,
+			"spec": "",
+			"talent": {
+				"atk": 0.97,
+				"hp": 1.0,
+				"spd": 0.97
+			}
+		},
+		{
+			"archetype": "ranger",
+			"awakened": false,
+			"broken": false,
+			"gear": 0,
+			"id": "ranger",
+			"level": 1,
+			"spec": "",
+			"talent": {
+				"atk": 0.97,
+				"hp": 1.0,
+				"spd": 0.97
+			}
+		},
+		{
+			"archetype": "cleric",
+			"awakened": false,
+			"broken": false,
+			"gear": 0,
+			"id": "cleric",
+			"level": 1,
+			"spec": "",
+			"talent": {
+				"atk": 1.0,
+				"hp": 0.97,
+				"spd": 0.97
+			}
+		}
+	],
+	"seed": 0,
+	"slots": {
+		"cleric": {
+			"archetype": "cleric",
+			"name": "祈师",
+			"visual": "Humans/Knight/Paladin"
+		},
+		"knight": {
+			"archetype": "knight",
+			"name": "重卫",
+			"visual": "Humans/Knight/Bulwark"
+		},
+		"mage": {
+			"archetype": "mage",
+			"name": "术师",
+			"visual": "Humans/Warlock/Sorcerer"
+		},
+		"ranger": {
+			"archetype": "ranger",
+			"name": "弓侍",
+			"visual": "Humans/Ranger/Marksman"
+		},
+		"rogue": {
+			"archetype": "rogue",
+			"name": "暗忍",
+			"visual": "Humans/Assassin/Assassin"
+		},
+		"warden": {
+			"archetype": "warden",
+			"name": "统帅",
+			"visual": "Humans/Knight/Commander"
+		}
+	},
+	"stage": 1,
+	"talent_free_at": 0,
+	"talents": {
+		"cleric": {
+			"atk": 1.0,
+			"attempt": 0,
+			"hp": 0.97,
+			"spd": 0.97
+		},
+		"knight": {
+			"atk": 0.97,
+			"attempt": 0,
+			"hp": 1.0,
+			"spd": 0.97
+		},
+		"mage": {
+			"atk": 1.0,
+			"attempt": 0,
+			"hp": 1.0,
+			"spd": 0.97
+		},
+		"ranger": {
+			"atk": 0.97,
+			"attempt": 0,
+			"hp": 1.0,
+			"spd": 0.97
+		},
+		"rogue": {
+			"atk": 1.0,
+			"attempt": 0,
+			"hp": 1.0,
+			"spd": 0.97
+		},
+		"warden": {
+			"atk": 0.97,
+			"attempt": 0,
+			"hp": 1.0,
+			"spd": 1.0
+		}
+	},
+	"unlocked": 0,
+	"version": 10,
+	"wins": 0,
+	"wood": 76
+}

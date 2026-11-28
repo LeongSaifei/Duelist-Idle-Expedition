@@ -68,11 +68,32 @@ func run() -> void:
 	check(resolved_wet.theme=="art_reed_marsh" and resolved_wet.effects.profile==Library.recipe("art_reed_marsh").effects.profile and resolved_wet.effects.fog==Library.recipe("art_reed_marsh").effects.fog,"replacing a recipe inherits its light and only overrides wind")
 	check(Art.assignment(wetland)=={"theme":"art_reed_marsh","effects":{"wind":0.1}},"default recipe stored by reference")
 	check(Art.assignment({"visual":{"theme":"river_sanctuary"}})=={"theme":"art_river_sanctuary"},"legacy recipe-only maps retain their choice")
-	var layout_override: Dictionary = Expedition._layouts.by_stage.duplicate()
+	var saved_layouts: Dictionary = Expedition._layouts
+	Expedition._layouts = saved_layouts.duplicate(true)
+	var expected_s4_theme := str(Library.assignments()["stage_004"].theme)
 	Expedition._layouts.by_stage.stage_004 = "camp_road"
 	var alternate := Expedition.map_of(3)
-	check(alternate.id=="camp_road" and Art.settings(alternate).theme=="art_reed_marsh","a single stage can switch layout while retaining its recipe")
-	Expedition._layouts.by_stage = layout_override
+	check(alternate.id=="camp_road" and Art.settings(alternate).theme==expected_s4_theme,"a single stage can switch layout while retaining its recipe")
+	Expedition._layouts = saved_layouts
+	# Every campaign stage's battle-art theme must belong to its expedition region's biome pool.
+	var region_theme_pools := {
+		0: ["art_spring_shrine", "art_summer_grove", "art_tea_terraces", "art_paper_yard", "art_overgrown"],
+		1: ["art_hay_meadow", "art_wind_steppe", "art_crescent_dunes", "art_salt_pan", "art_fossil_quarry"],
+		2: ["art_shrine", "art_overgrown", "art_autumn_court", "art_mist_valley", "art_moonlit_shrine"],
+		3: ["art_river_sanctuary", "art_lotus_backwater", "art_tide_pools", "art_shingle_inlet", "art_reed_marsh"],
+		4: ["art_fungal_karst", "art_fossil_quarry"],
+		5: ["art_crystal_depths"],
+		6: ["art_frost_forest", "art_winter_shrine"],
+		7: ["art_glacial_cirque", "art_snow_pass", "art_winter_shrine"],
+		8: ["art_basalt_rift", "art_obsidian_flow", "art_cinder_caldera"],
+		9: ["art_ashen_fortress", "art_kiln_yard"],
+	}
+	for stage_idx in Expedition.total_stages():
+		var region_idx := stage_idx / 5
+		var sid := Expedition.stage_id_at(stage_idx)
+		var assigned_theme := str(Library.assignments().get(sid, {}).get("theme", ""))
+		var allowed: Array = region_theme_pools.get(region_idx, [])
+		check(allowed.has(assigned_theme), "stage %s (region %d) matches biome theme pool: %s" % [sid, region_idx, assigned_theme])
 	var renderer:=Renderer.new()
 	var rim_fixture: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/point_circle/crossing_maps.json")).complex
 	var section_atlases := {}

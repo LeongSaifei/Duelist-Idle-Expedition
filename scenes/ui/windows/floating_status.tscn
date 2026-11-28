@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/views/resource_text.gd" id="resource_text"]
-[ext_resource type="Script" path="res://scripts/views/floating_status.gd" id="1_vtilk"]
-[ext_resource type="Script" path="res://scripts/views/season_icon.gd" id="season_icon"]
-[ext_resource type="Script" path="res://scripts/views/weather_icon.gd" id="weather_icon"]
+[ext_resource type="Script" path="res://scripts/views/shared/resource_text.gd" id="resource_text"]
+[ext_resource type="Script" path="res://scripts/views/shared/floating_status.gd" id="1_vtilk"]
+[ext_resource type="Script" path="res://scripts/views/shared/season_icon.gd" id="season_icon"]
+[ext_resource type="Script" path="res://scripts/views/shared/weather_icon.gd" id="weather_icon"]
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="shared_6"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/move.svg" id="shared_10"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/system/eye.svg" id="shared_eye"]
@@ -75,7 +75,7 @@ theme_override_constants/separation = 5
 custom_minimum_size = Vector2(56, 22)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "打开本阵"
+tooltip_text = "本阵"
 mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("empty_box")
 theme_override_styles/pressed = SubResource("empty_box")
@@ -104,7 +104,7 @@ metadata/floating_ref = "level_label"
 custom_minimum_size = Vector2(54, 22)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "打开营地历书"
+tooltip_text = "历书（7）"
 mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("empty_box")
 theme_override_styles/pressed = SubResource("empty_box")

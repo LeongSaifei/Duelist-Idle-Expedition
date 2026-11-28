@@ -1,0 +1,388 @@
+{
+  "schema_version": 1,
+  "unlock_camp": {
+    "smelt": 1,
+    "oils_basic": 1,
+    "inscriptions": 2,
+    "oils_advanced": 2,
+    "doctrines": 3,
+    "tier2": 5,
+    "doctrines_mid": 5,
+    "tier3": 8,
+    "doctrines_high": 8
+  },
+  "smelting": {
+    "materials": [
+      "wood",
+      "iron",
+      "hide",
+      "dust",
+      "ash",
+      "amber"
+    ],
+    "batch_options": [
+      1,
+      3,
+      5
+    ],
+    "batch_cap": 10,
+    "picker_batch_cap": 20,
+    "base_gold": 10,
+    "ratios": [
+      {
+        "min_level": 0,
+        "wood_to_spec": {
+          "unit_in": 4,
+          "unit_out": 1
+        },
+        "spec_to_wood": {
+          "unit_in": 1,
+          "unit_out": 2
+        },
+        "spec_to_spec": {
+          "unit_in": 2,
+          "unit_out": 1
+        }
+      },
+      {
+        "min_level": 2,
+        "wood_to_spec": {
+          "unit_in": 3,
+          "unit_out": 1
+        },
+        "spec_to_wood": {
+          "unit_in": 2,
+          "unit_out": 5
+        },
+        "spec_to_spec": {
+          "unit_in": 3,
+          "unit_out": 2
+        }
+      },
+      {
+        "min_level": 4,
+        "wood_to_spec": {
+          "unit_in": 5,
+          "unit_out": 2
+        },
+        "spec_to_wood": {
+          "unit_in": 1,
+          "unit_out": 3
+        },
+        "spec_to_spec": {
+          "unit_in": 4,
+          "unit_out": 3
+        }
+      }
+    ]
+  },
+  "inscriptions": [
+    {
+      "id": "ironwall",
+      "subtitle": "生命护甲",
+      "accent": "6f8da6",
+      "mats": [
+        "iron",
+        "amber"
+      ],
+      "tiers": [
+        {
+          "hp_pct": 0.06,
+          "armor": 2.0
+        },
+        {
+          "hp_pct": 0.11,
+          "armor": 4.0
+        },
+        {
+          "hp_pct": 0.17,
+          "armor": 7.0
+        }
+      ]
+    },
+    {
+      "id": "gale",
+      "subtitle": "攻速移速",
+      "accent": "5b9478",
+      "mats": [
+        "hide",
+        "wood"
+      ],
+      "tiers": [
+        {
+          "interval_red": 0.04,
+          "move_speed_add": 0.15
+        },
+        {
+          "interval_red": 0.08,
+          "move_speed_add": 0.3
+        },
+        {
+          "interval_red": 0.12,
+          "move_speed_add": 0.45
+        }
+      ]
+    },
+    {
+      "id": "farshot",
+      "subtitle": "射程攻击",
+      "accent": "7f92b5",
+      "mats": [
+        "wood",
+        "dust"
+      ],
+      "tiers": [
+        {
+          "range_add": 0.3,
+          "atk_pct": 0.04
+        },
+        {
+          "range_add": 0.6,
+          "atk_pct": 0.08
+        },
+        {
+          "range_add": 0.9,
+          "atk_pct": 0.13
+        }
+      ]
+    },
+    {
+      "id": "ember",
+      "subtitle": "攻击溅射",
+      "accent": "c45638",
+      "mats": [
+        "dust",
+        "iron"
+      ],
+      "tiers": [
+        {
+          "atk_pct": 0.07,
+          "aoe_radius_add": 0.15,
+          "no_aoe_atk_pct": 0.02
+        },
+        {
+          "atk_pct": 0.13,
+          "aoe_radius_add": 0.3,
+          "no_aoe_atk_pct": 0.04
+        },
+        {
+          "atk_pct": 0.2,
+          "aoe_radius_add": 0.45,
+          "no_aoe_atk_pct": 0.06
+        }
+      ]
+    },
+    {
+      "id": "poise",
+      "subtitle": "攻击收招",
+      "accent": "a87c4f",
+      "mats": [
+        "ash",
+        "hide"
+      ],
+      "tiers": [
+        {
+          "backswing_sub": 0.03,
+          "atk_pct": 0.05
+        },
+        {
+          "backswing_sub": 0.05,
+          "atk_pct": 0.1
+        },
+        {
+          "backswing_sub": 0.08,
+          "atk_pct": 0.16
+        }
+      ]
+    },
+    {
+      "id": "vow",
+      "subtitle": "攻防均衡",
+      "accent": "b5924a",
+      "mats": [
+        "amber",
+        "ash"
+      ],
+      "tiers": [
+        {
+          "hp_pct": 0.05,
+          "atk_pct": 0.05
+        },
+        {
+          "hp_pct": 0.09,
+          "atk_pct": 0.09
+        },
+        {
+          "hp_pct": 0.14,
+          "atk_pct": 0.14
+        }
+      ]
+    }
+  ],
+  "inscription_tier_costs": [
+    {
+      "gold": 150,
+      "mat_a": 12,
+      "mat_b": 10,
+      "camp": 2
+    },
+    {
+      "gold": 420,
+      "mat_a": 24,
+      "mat_b": 20,
+      "camp": 5
+    },
+    {
+      "gold": 1100,
+      "mat_a": 45,
+      "mat_b": 38,
+      "camp": 8
+    }
+  ],
+  "doctrines": [
+    {
+      "id": "tempering",
+      "subtitle": "强化增幅 · 省金",
+      "mats": [
+        "iron",
+        "wood"
+      ]
+    },
+    {
+      "id": "smelting",
+      "subtitle": "优化汇率 · 产料提速",
+      "mats": [
+        "iron",
+        "dust"
+      ]
+    },
+    {
+      "id": "engraving",
+      "subtitle": "刀铭增幅 · 拆解增返",
+      "mats": [
+        "hide",
+        "ash"
+      ]
+    },
+    {
+      "id": "provisions",
+      "subtitle": "药油增效 · 延长场次",
+      "mats": [
+        "amber",
+        "wood"
+      ]
+    }
+  ],
+  "doctrine_level_costs": [
+    {
+      "gold": 180,
+      "mat_a": 10,
+      "mat_b": 10,
+      "camp": 3
+    },
+    {
+      "gold": 360,
+      "mat_a": 18,
+      "mat_b": 18,
+      "camp": 3
+    },
+    {
+      "gold": 720,
+      "mat_a": 30,
+      "mat_b": 28,
+      "camp": 5
+    },
+    {
+      "gold": 1300,
+      "mat_a": 48,
+      "mat_b": 44,
+      "camp": 5
+    },
+    {
+      "gold": 2400,
+      "mat_a": 75,
+      "mat_b": 68,
+      "camp": 8
+    }
+  ],
+  "oils": [
+    {
+      "id": "whetstone",
+      "subtitle": "提升攻击",
+      "accent": "c25036",
+      "camp": 1,
+      "gold": 40,
+      "mats": {
+        "iron": 3,
+        "wood": 4
+      },
+      "effect": {
+        "atk_pct": 0.14
+      }
+    },
+    {
+      "id": "ironwax",
+      "subtitle": "生命护甲",
+      "accent": "587c96",
+      "camp": 1,
+      "gold": 40,
+      "mats": {
+        "amber": 3,
+        "wood": 4
+      },
+      "effect": {
+        "hp_pct": 0.16,
+        "armor": 4.0
+      }
+    },
+    {
+      "id": "windbalm",
+      "subtitle": "攻速移速",
+      "accent": "4e8a6b",
+      "camp": 2,
+      "gold": 55,
+      "mats": {
+        "hide": 3,
+        "dust": 2
+      },
+      "effect": {
+        "interval_red": 0.1,
+        "move_speed_add": 0.2
+      }
+    },
+    {
+      "id": "vermilion",
+      "subtitle": "攻防射程",
+      "accent": "a83b2c",
+      "camp": 2,
+      "gold": 75,
+      "mats": {
+        "ash": 3,
+        "dust": 3
+      },
+      "effect": {
+        "atk_pct": 0.12,
+        "hp_pct": 0.12,
+        "range_add": 0.2
+      }
+    }
+  ],
+  "modifiers": {
+    "genzo_discount_per_level": 0.04,
+    "genzo_discount_cap": 0.2,
+    "salvage_base_rate": 0.5,
+    "salvage_per_engraving_level": 0.05,
+    "salvage_cap": 0.75,
+    "engraving_power_per_level": 0.1,
+    "provisions_power_per_level": 0.08,
+    "oil_charges_by_level": [
+      3,
+      3,
+      4,
+      4,
+      4,
+      5
+    ],
+    "tempered_material_multiplier": 0.5
+  }
+}

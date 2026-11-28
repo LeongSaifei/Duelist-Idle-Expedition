@@ -1,0 +1,191 @@
+extends RefCounted
+## Inventory, displayed curios, consumables and shop offers.
+const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
+const BagShop = preload("res://scripts/models/bag_shop.gd")
+const Format = preload("res://scripts/services/save_format.gd")
+
+
+static func register(registry: Dictionary) -> void:
+	registry[&"bag_shop"] = {"validate": validate_slice, "after": []}
+
+
+static func validate_slice(source: Dictionary, result: Dictionary) -> bool:
+	# 随身行囊与万屋商铺（v14）：旧档缺省时初始化为空行囊/空商铺；存在时按白名单校验。
+	if source.has("inventory"):
+		var inv_data := _inventory_block(source.get("inventory", null))
+		if inv_data.is_empty():
+			return false
+		result["inventory"] = inv_data
+	else:
+		result["inventory"] = BagShop.default_inventory()
+	if source.has("shop"):
+		var shop_data := _shop_block(source.get("shop", null))
+		if shop_data.is_empty():
+			return false
+		result["shop"] = shop_data
+	else:
+		result["shop"] = BagShop.default_shop()
+	return true
+
+
+static func _inventory_block(source: Variant) -> Dictionary:
+	if not source is Dictionary:
+		return {}
+	var raw_items: Variant = source.get("items", {})
+	if not raw_items is Dictionary:
+		return {}
+	var items := {}
+	for k in raw_items:
+		if not k is String or not BagShop.is_known_item(String(k)):
+			return {}
+		if not Format.whole(raw_items[k], 0, BagShop.MAX_STACK):
+			return {}
+		var amt := int(raw_items[k])
+		if amt > 0:
+			items[String(k)] = amt
+	var raw_disc: Variant = source.get("discovered", [])
+	if not raw_disc is Array:
+		return {}
+	var discovered: Array = []
+	for d in raw_disc:
+		if not d is String or not BagShop.is_known_item(String(d)):
+			return {}
+		if not discovered.has(String(d)):
+			discovered.append(String(d))
+	var raw_disp: Variant = source.get("displayed_curios", [])
+	if not raw_disp is Array or (raw_disp as Array).size() > BagShop.MAX_DISPLAYED_CURIOS:
+		return {}
+	var displayed_curios: Array = []
+	for dc in raw_disp:
+		if not dc is String or not BagShop.is_curio_id(String(dc)):
+			return {}
+		var sdc := String(dc)
+		if int(items.get(sdc, 0)) > 0 and not displayed_curios.has(sdc):
+			displayed_curios.append(sdc)
+	var raw_locked: Variant = source.get("locked_items", [])
+	if not raw_locked is Array:
+		return {}
+	var locked_items: Array = []
+	for li in raw_locked:
+		if not li is String or not BagShop.is_known_item(String(li)):
+			return {}
+		var sli := String(li)
+		if not locked_items.has(sli):
+			locked_items.append(sli)
+	var raw_unseen: Variant = source.get("unseen", [])
+	if not raw_unseen is Array:
+		return {}
+	var unseen: Array = []
+	for ui_id in raw_unseen:
+		if not ui_id is String or not BagShop.is_known_item(String(ui_id)):
+			return {}
+		var sui := String(ui_id)
+		if int(items.get(sui, 0)) > 0 and not unseen.has(sui):
+			unseen.append(sui)
+	var raw_charms: Variant = source.get("charms", {})
+	if not raw_charms is Dictionary:
+		return {}
+	if not Format.whole(raw_charms.get("fortune_wins", 0), 0, BagShop.MAX_CHARM_WINS):
+		return {}
+	if not Format.whole(raw_charms.get("edict_wins", 0), 0, BagShop.MAX_CHARM_WINS):
+		return {}
+	if not Format.whole(raw_charms.get("drum_wins", 0), 0, BagShop.MAX_CHARM_WINS):
+		return {}
+	if not Format.whole(raw_charms.get("temper_ready", 0), 0, BagShop.MAX_TEMPER_STACK):
+		return {}
+	var raw_stats: Variant = source.get("stats", {})
+	if not raw_stats is Dictionary:
+		return {}
+	if not Format.whole(raw_stats.get("used_total", 0), 0, 1000000000):
+		return {}
+	if not Format.whole(raw_stats.get("curios_found", 0), 0, 1000000000):
+		return {}
+	return {
+		"items": items,
+		"discovered": discovered,
+		"displayed_curios": displayed_curios,
+		"locked_items": locked_items,
+		"unseen": unseen,
+		"charms": {
+			"fortune_wins": int(raw_charms.get("fortune_wins", 0)),
+			"edict_wins": int(raw_charms.get("edict_wins", 0)),
+			"drum_wins": int(raw_charms.get("drum_wins", 0)),
+			"temper_ready": int(raw_charms.get("temper_ready", 0)),
+		},
+		"stats": {
+			"used_total": int(raw_stats.get("used_total", 0)),
+			"curios_found": int(raw_stats.get("curios_found", 0)),
+		},
+	}
+
+
+static func _shop_block(source: Variant) -> Dictionary:
+	if not source is Dictionary:
+		return {}
+	if not Format.whole(source.get("day", 0), 0, 1000000000):
+		return {}
+	if not Format.whole(source.get("restock_count", 0), 0, BagShop.MAX_DAILY_RESTOCKS):
+		return {}
+	var raw_offers: Variant = source.get("offers", [])
+	if not raw_offers is Array or (raw_offers as Array).size() > BagShop.DAILY_OFFER_COUNT:
+		return {}
+	var offers: Array = []
+	for row in raw_offers:
+		if not row is Dictionary:
+			return {}
+		var kind_raw: Variant = row.get("kind", "")
+		var tid_raw: Variant = row.get("target_id", "")
+		if not kind_raw is String or not tid_raw is String:
+			return {}
+		var kind := String(kind_raw)
+		var tid := String(tid_raw)
+		if kind == "material":
+			if not BagShop.MATERIAL_SELL_BASE.has(tid):
+				return {}
+		elif kind == "oil":
+			if ForgeWorkshop.oil_def(tid).is_empty():
+				return {}
+		elif kind == "item":
+			if not BagShop.is_known_item(tid):
+				return {}
+		else:
+			return {}
+		if not Format.whole(row.get("slot", 0), 0, BagShop.DAILY_OFFER_COUNT - 1):
+			return {}
+		if not Format.whole(row.get("qty", 1), 1, 999):
+			return {}
+		if not Format.whole(row.get("base_price", 1), 1, 1000000):
+			return {}
+		if not Format.whole(row.get("discount_pct", 0), 0, 50):
+			return {}
+		if not Format.whole(row.get("stock", 1), 1, 99):
+			return {}
+		if not Format.whole(row.get("bought", 0), 0, 99):
+			return {}
+		offers.append({
+			"slot": int(row.get("slot", 0)),
+			"kind": kind,
+			"target_id": tid,
+			"qty": int(row.get("qty", 1)),
+			"base_price": int(row.get("base_price", 1)),
+			"discount_pct": int(row.get("discount_pct", 0)),
+			"stock": int(row.get("stock", 1)),
+			"bought": mini(int(row.get("bought", 0)), int(row.get("stock", 1))),
+		})
+	var raw_stats: Variant = source.get("stats", {})
+	if not raw_stats is Dictionary:
+		return {}
+	for sk in ["bought_total", "sold_total", "gold_spent", "gold_earned"]:
+		if not Format.whole(raw_stats.get(sk, 0), 0, 1000000000000):
+			return {}
+	return {
+		"day": int(source.get("day", 0)),
+		"restock_count": int(source.get("restock_count", 0)),
+		"offers": offers,
+		"stats": {
+			"bought_total": int(raw_stats.get("bought_total", 0)),
+			"sold_total": int(raw_stats.get("sold_total", 0)),
+			"gold_spent": int(raw_stats.get("gold_spent", 0)),
+			"gold_earned": int(raw_stats.get("gold_earned", 0)),
+		},
+	}

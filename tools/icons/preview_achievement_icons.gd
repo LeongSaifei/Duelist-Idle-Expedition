@@ -1,8 +1,9 @@
 extends SceneTree
 ## Render the generated collection without loading or changing a player save.
 const Data = preload("res://scripts/models/game_data.gd")
-const UI = preload("res://scripts/views/ui_theme.gd")
-const Badge = preload("res://scripts/views/achievement_badge.gd")
+const Contract = preload("res://scripts/contracts/achievement_contract.gd")
+const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const Badge = preload("res://scripts/views/codex/achievement_badge.gd")
 
 func _initialize() -> void:
 	call_deferred("_render")
@@ -37,7 +38,7 @@ func _render() -> void:
 		badge.position = Vector2(18, 10)
 		badge.size = Vector2(184, 184)
 		card.add_child(badge)
-		badge.configure(str(entry.id), true)
+		badge.apply_state(str(entry.id), Contract.PlaqueState.CLAIMED, false)
 		badge.set_motion_enabled(false)
 		var caption := Label.new()
 		caption.text = str(entry.name)

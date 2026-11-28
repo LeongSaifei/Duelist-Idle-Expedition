@@ -1,9 +1,0 @@
-[gd_resource type="AtlasTexture" load_steps=2 format=3]
-
-[ext_resource type="Texture2D" path="res://assets/backgrounds/originals/near_02.png" id="source"]
-
-[resource]
-resource_name = "木桩"
-atlas = ExtResource("source")
-region = Rect2(952, 83, 357, 281)
-filter_clip = true

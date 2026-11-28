@@ -36,7 +36,4 @@ Godot --path . --script tests/ui/test_macos_desktop.gd -- --smoke-test
 
 ## 历史版本
 
-- [漆面金边方案](../../../../../archive/application_icon_lacquer_20261031/README.md)：包含被替换的母图、原始提示词、PNG、ICNS、ICO 与导入身份，哈希未变。
-- [早期山峰与剑图标](../../../../../archive/application_icons_20261031/README.md)：原始 SVG、PNG、ICNS 与导入身份。
-
-归档由 `archive/.gdignore` 隔离，不作为当前应用依赖。应用导出见 [启动与导出](../../../../../docs/development/getting-started.md)，素材维护遵循 [素材规范](../../../../../docs/ASSET_ORGANIZATION.md)。
+早期漆面金边方案与山峰与剑图标备份已随本地归档清理移除，如有需要可从 Git 提交历史追溯。应用导出见 [启动与导出](../../../../../docs/development/getting-started.md)，素材维护遵循 [素材规范](../../../../../docs/ASSET_ORGANIZATION.md)。

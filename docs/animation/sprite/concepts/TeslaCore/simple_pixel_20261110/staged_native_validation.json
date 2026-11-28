@@ -1,8 +1,0 @@
-{
-  "unit": "Monsters/Clockwork/TeslaCore",
-  "fingerprint": "055fd672e3d2",
-  "runtime_published": false,
-  "native_checks": "passed",
-  "samples": 24,
-  "sampling": "each animation normalized to one slow-motion cycle; runtime timing unchanged"
-}

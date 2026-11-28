@@ -36,7 +36,7 @@ func _cell_position(cell: Vector2i) -> Vector2:
 	return board.global_position + (board.size - cells * scale_value) * 0.5 + (Vector2(cell) + Vector2(0.5, 0.5)) * scale_value
 
 func _run() -> void:
-	lab = load("res://scenes/dev/battle/battle_lab.tscn").instantiate()
+	lab = load("res://tools/battle_lab/legacy/battle_lab.tscn").instantiate()
 	root.add_child(lab)
 	await process_frame
 	await process_frame

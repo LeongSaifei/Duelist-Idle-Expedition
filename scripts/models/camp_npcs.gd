@@ -1,437 +1,100 @@
 extends RefCounted
-## 营地邻里（NPC）纯数据模型：10 位有名有姓的町民、匠师、长者与村落灵伴。
-## 管理结识状态、情谊等级（Lv.0..5）、偏好赠礼、季节/天气/天象情境对白与回礼规则。
+## 营地邻里（NPC）纯数据模型：14 位有名有姓的町民、匠师、长者与村落灵伴。
+## 管理结识状态、情谊等级（Lv.0..5）、营历日限次节律、每日心愿、每日小托付、雅玩小戏、
+## 围炉煮茶雅集、知交暖意加成、天时共赏彩蛋与精简情境对白。
 ## 不依赖场景树；所有状态写入统一经 GameModel.execute("npc_interact", "<id>@<verb>")。
 
+const Catalog = preload("res://scripts/models/gameplay_catalog.gd")
+
+const Glossary = preload("res://scripts/contracts/glossary.gd")
+const Limits = preload("res://scripts/models/camp_npc_daily_limits.gd")
+const Ext = preload("res://scripts/models/camp_npc_roster_ext.gd")
+const Keepsakes = preload("res://scripts/models/camp_npc_keepsakes.gd")
+const Lines = preload("res://scripts/models/camp_npc_lines.gd")
+
 const BOND_THRESHOLDS := [0, 20, 50, 100, 180, 300]
-const BOND_TITLES := ["萍水相逢", "初识", "熟络", "知交", "莫逆", "营地挚友"]
+const BOND_TITLES := ["初见", "初识", "熟络", "知交", "莫逆", "挚友"]
 const GROUPS := ["町民", "匠师", "长者", "灵伴"]
+const UNLOCK_TIERS := [1, 6, 12, 21, 30]
+
+## 营历日（20 分钟/日）情谊节律：防连点刷满，保持跨日跨季的温和陪伴感。
+const GREET_BOND := 10
+const GIFT_BOND := 20
+const WISH_GIFT_BOND := 35
+const MOMENT_BOND := 18
+const PLAY_BOND_BASE := 12
+const PLAY_BOND_GREAT := 16
+const FAVOR_BOND := 22
+const VENUE_BOND := 14
+const WAKE_BOND_PENALTY := 5
+const TEA_PARTY_BOND := 6
+const TEA_PARTY_WOOD_COST := Limits.TEA_PARTY_WOOD_COST
+const TEA_SPIRIT_MAX := Limits.TEA_SPIRIT_MAX
+const TEA_PARTY_SPIRIT_COST := 2
+const TOAST_BOND_BASE := 16
+const TOAST_BOND_GREAT := 24
+const LESSON_BOND_BASE := 15
+const LESSON_BOND_GREAT := 25
+const RUMOR_GOLD_COST := 16
+const RUMOR_BOND := 8
+const RUMOR_DAILY_CAP := Limits.RUMOR_DAILY_CAP
+const DILEMMA_WIN_BOND := 22
+const DILEMMA_POUT_PENALTY := 3
+const DILEMMA_DAILY_CAP := Limits.DILEMMA_DAILY_CAP
+const CHARM_BOND_LEVEL := 3
+const CHARM_BOND_BONUS := 6
 const DAILY_TOKEN_CAP := 3
 
-const NPCS := [
-	{
-		"id": "innkeeper_osuzu",
-		"name": "阿铃",
-		"title": "旅店女将",
-		"group": "町民",
-		"facility": "roster",
-		"facility_label": "居所町家",
-		"villager_role": "innkeeper",
-		"archetype": "woman",
-		"garment": "kappogi",
-		"tunic": "5b8f88",
-		"accent": "f2ecde",
-		"hat": "bun",
-		"habitat": "Inn",
-		"unlock_camp": 1,
-		"talk_label": "寒暄问安",
-		"gift_label": "赠松木柴薪",
-		"story_label": "闲话町内",
-		"gift_cost": {"wood": 15},
-		"gift_name": "松木柴薪",
-		"token_reward": {"gold": 15},
-		"story_reward": {"wood": 8},
-		"clue": "常在居所门廊清扫迎客，点击或拜访寒暄即可收录。",
-		"bio": "守着居所町家十余载的利落女将，总穿着洁白割烹着围裙。谁家晒被忘了收、哪位远行武者晚归没吃热饭，全记在她的心头。",
-		"bond_note": "「其实我年轻时也想随商队去看看三境以外的海岸呢。如今守着这盏暖灯，听你们带回远方的故事，倒比亲眼走一遭更踏实。」",
-		"habit": "晴日清扫门廊、夏日撑青瓷和纸伞，傍晚准时点亮门前提灯。",
-		"greetings": {
-			"clear": "今日日头正好，我刚把客房的被褥拿出来晒透，旅团今晚一定睡得安稳。",
-			"rain": "外头落雨了，灶上刚煮好热姜茶，进门先擦擦鞋底歇口气吧。",
-			"snow": "下雪天最费炭火，我已给每间房多添了半盆白炭，暖和得很。",
-			"fog": "晨雾这么浓，门前的灯笼得多点一会儿，免得晚归的旅人找不见路。",
-			"summer_sun": "日头毒得很，出门记得避着檐阴走，桌上有刚井镇过的麦茶！",
-			"rainbow": "快看东边那道虹！雨后放晴，店里连茶香都跟着明快起来了。",
-			"evening": "暮色降下来了，居所的灯我都一一拨亮了，远征的伙伴随时能归巢。",
-			"late_night": "夜深了还不歇息么？厨房温着一碗米汤，莫要熬坏了身子。",
-		},
-		"gift_reply": "哎呀，正愁明早烧汤的松木不够干爽呢，你可真是贴心！",
-		"stories": [
-			"听过路行商说，沼泽深处的雾气带着苦草味，只有常年带草药包的旅人识得路。",
-			"咱们营地刚搭起茅檐那会儿，风一吹就哗啦作响，如今瞧瞧这满街烟火，真像梦一样。",
-			"橘猫蜜柑挑嘴得很，唯独对刚晒好的小鱼干挪不开步子，你可以去檐下逗逗它。",
-		],
-	},
-	{
-		"id": "blacksmith_genzo",
-		"name": "源藏",
-		"title": "炉火铁匠",
-		"group": "匠师",
-		"facility": "forge",
-		"facility_label": "兵装炉坊",
-		"villager_role": "blacksmith",
-		"archetype": "man",
-		"garment": "apron",
-		"tunic": "383436",
-		"accent": "99704e",
-		"hat": "headband",
-		"habitat": "Forge",
-		"unlock_camp": 1,
-		"talk_label": "问候炉火",
-		"gift_label": "赠粗炼铁锭",
-		"story_label": "请教锻艺",
-		"gift_cost": {"iron": 3},
-		"gift_name": "粗炼铁锭",
-		"token_reward": {"gold": 15},
-		"story_reward": {"gold": 12},
-		"clue": "整日在兵装炉坊前挥锤锻铁，寒暄即可收录。",
-		"bio": "话不多却从不熄火的老铁匠。额缠白布、身围厚皮围裙，锤声从清晨一直敲到日落，连深夜炭槽里都留着一线暗红余烬。",
-		"bond_note": "「好刃不靠花哨纹饰，靠的是千锤百炼后还留得住一分韧劲。你带出来的旅团，便有这股子铁性。」",
-		"habit": "白日守在铁砧旁火星四溅，起雨时麻利盖好炭窑退回檐下。",
-		"greetings": {
-			"clear": "火候正好！铁砧烧得透红，今天能打出三把好坯子。",
-			"rain": "下雨天潮气重，铁胚容易生锈，我先把风箱压小歇一会儿。",
-			"snow": "雪天反而好打铁，屋里炉火旺，外头雪花落到檐上滋滋作响。",
-			"fog": "雾重看不清远山，不过盯着炉心这一寸火光就够了。",
-			"summer_sun": "三伏天守着炭炉确实晒人，好在喝口凉井水又是一条好汉。",
-			"rainbow": "难得停锤抬头看天，这道彩虹的颜色倒像淬火时的蓝紫回火纹。",
-			"evening": "日头落了，该封炉留炭，明早一拉风箱火就又能起。",
-			"late_night": "炉底还压着暗红炭火呢，夜里冷，靠近炉坊借点暖气吧。",
-		},
-		"gift_reply": "哼，这批铁锭质地扎实、杂质少，正好拿来给旅团试打新护手！",
-		"stories": [
-			"刀刃淬火最讲究听声——入水一刹若如松涛清脆，这把器物便成了一半。",
-			"你瞧兵装坊屋檐虽未开门做买卖，可炉火一天未断，哪天真要开炉打造神兵也随时应手。",
-			"小豆总爱趴在篱笆外数火星，我专门给铁砧侧加了块木挡板，免得烫着孩子。",
-		],
-	},
-	{
-		"id": "storyteller_soan",
-		"name": "宗安翁",
-		"title": "庭院说书长者",
-		"group": "长者",
-		"facility": "camp",
-		"facility_label": "本阵庭院",
-		"villager_role": "storyteller_elder",
-		"archetype": "elder",
-		"garment": "haori_elder",
-		"tunic": "626a75",
-		"accent": "f2ecde",
-		"hat": "elder_beard",
-		"habitat": "Courtyard",
-		"unlock_camp": 1,
-		"talk_label": "拱手请安",
-		"gift_label": "奉清茶一盏",
-		"story_label": "听一段旧闻",
-		"gift_cost": {"gold": 25},
-		"gift_name": "清茶一盏",
-		"token_reward": {"wood": 10},
-		"story_reward": {"gold": 15},
-		"clue": "常在本阵门前为孩童讲古说书，寒暄即可收录。",
-		"bio": "须发银白的博学老者，一柄折扇、一根竹杖走遍旧日山川。如今定居本阵前院，天晴时便摇着折扇给小豆与路人讲起三境奇谈。",
-		"bond_note": "「老夫记了一辈子旁人的功业，如今最盼着写进竹简的，是你们这座营地从一间茅屋长成城郭的岁月。」",
-		"habit": "晴暖夏日撑素金遮阳伞，酷暑与狂风寒冬会早早回屋避寒，望夜喜出庭赏月。",
-		"greetings": {
-			"clear": "春风拂檐，正宜讲一段古。团长可有闲暇听老夫说上两句？",
-			"rain": "雨打青瓦，最添古意。老夫正坐在廊下温茶，顺道整理旧年笔录。",
-			"snow": "老骨头禁不住严霜冷雪，只在窗边看孩子们堆雪人，倒也快活。",
-			"fog": "雾锁远峰，古人谓之山灵吐息，行军切莫急躁。",
-			"summer_sun": "夏日骄阳似火，老夫撑起遮阳伞慢行两步，摇扇听蝉也是清福。",
-			"rainbow": "虹霓贯空！旧书载雨霁见虹乃祥瑞之兆，连孩童都乐得直蹦呢。",
-			"full_moon": "十五望夜月色如练，正是赏月论道的好时光。",
-			"blood_moon": "赤月悬空，古历称此夜灵气凝结，星台上的秘银怕是要多生几分辉光。",
-			"evening": "晚风渐凉，老夫收起折扇准备回屋点灯读书了。",
-		},
-		"gift_reply": "妙极，妙极！茶汤清亮回甘，今日这折旧闻老夫定要讲得格外精彩！",
-		"stories": [
-			"每逢十五望夜与赤月之宵，天象加护往往令营地星台凝聚更快，不妨多留意历书。",
-			"远征途中遇见的异兽各有习性，多翻翻异闻图鉴，往往能看出几分破敌窍门。",
-			"从前本阵门前只有三两过客，如今你看这来往推车担水的，已颇有小町气象了。",
-		],
-	},
-	{
-		"id": "shrine_kaede",
-		"name": "枫",
-		"title": "守阁巫女",
-		"group": "町民",
-		"facility": "achievements",
-		"facility_label": "功绩绘马阁",
-		"villager_role": "shrine_keeper",
-		"archetype": "woman",
-		"garment": "miko",
-		"tunic": "f2ecde",
-		"accent": "b53e2e",
-		"hat": "ribbon",
-		"habitat": "Shrine",
-		"unlock_camp": 1,
-		"talk_label": "轻声致意",
-		"gift_label": "献净坛星尘",
-		"story_label": "求一签寄语",
-		"gift_cost": {"dust": 2},
-		"gift_name": "净坛星尘",
-		"token_reward": {"gold": 15},
-		"story_reward": {"gold": 14},
-		"clue": "身着白衣绯袴守候在功绩阁鸟居旁，寒暄即可收录。",
-		"bio": "负责拂拭功绩阁绘马与记刻旅团功勋的清雅巫女。朱红发带在微风里轻轻飘动，无论晨曦还是夜灯下都从容守礼。",
-		"bond_note": "「每一枚挂上木架的绘马，都刻着旅团一步步走来的印记。愿风雪与长夜，都温柔待你们。」",
-		"habit": "晨扫鸟居石阶，夏日撑樱粉和纸遮阳伞，夏夜赏流萤、望夜立于阁前观月。",
-		"greetings": {
-			"clear": "安好。刚替功绩阁的木架拂去浮尘，今天阳光照在绘马上格外温润。",
-			"rain": "细雨洗净了鸟居的朱漆，阁内香火正静，欢迎来檐下避雨。",
-			"snow": "白雪映着朱红鸟居，是功绩阁一年里最清幽的景致。",
-			"fog": "雾气漫过石灯笼时，阁前倒像浮在云端一般静谧。",
-			"summer_sun": "盛夏正午日照灼人，撑起和纸阳伞慢行，心情也会随之澄明。",
-			"rainbow": "看啊，彩虹恰好弯在功绩阁屋檐之上，真像天赐的一笔朱彩。",
-			"fireflies": "夏夜的流萤飘过鸟居时，连灯笼的光都柔和了几分。",
-			"evening": "晚灯点亮了，阁前清静，若有未领的功绩赏赐别忘了来取。",
-		},
-		"gift_reply": "好澄澈的星尘，用来净拭绘马阁的铜铃再合适不过了，多谢你。",
-		"stories": [
-			"功绩阁里除了明面上的功勋，还留着许多「秘闻」盲印，专赏出奇制胜的旅团。",
-			"听说在望夜或风雨交加的日子出征获胜，绘马架上会悄悄显出一枚特别的旧印。",
-			"清晨薄雾未散时，偶尔能看见琥珀摇着尾巴从鸟居下钻过去追落叶呢。",
-		],
-	},
-	{
-		"id": "child_komame",
-		"name": "小豆",
-		"title": "风车童子",
-		"group": "町民",
-		"facility": "roster",
-		"facility_label": "居所空地",
-		"villager_role": "play_child_a",
-		"archetype": "child",
-		"garment": "festival_vest",
-		"tunic": "d96b38",
-		"accent": "f4d47c",
-		"hat": "child_bob",
-		"habitat": "Inn",
-		"unlock_camp": 1,
-		"talk_label": "摸头打招呼",
-		"gift_label": "递三色团子",
-		"story_label": "一起玩风车",
-		"gift_cost": {"gold": 15},
-		"gift_name": "三色团子",
-		"token_reward": {"wood": 10},
-		"story_reward": {"gold": 10},
-		"clue": "总在居所门前蹦跳玩耍的活泼孩童，寒暄即可收录。",
-		"bio": "全营地最有朝气的小家伙。春天追樱瓣、夏天换上甚平举风车追流萤、冬天套上红棉袄裹着围巾团雪球，总是跟在柴犬琥珀后头满街跑。",
-		"bond_note": "「等我再长高一截，也要背起木剑跟着团长去远征！在此之前，我先帮你把营地的风车都吹转起来！」",
-		"habit": "晴天蹦跳嬉戏、雨后爱踩小水洼、看见彩虹会举起双手跳着欢呼；刮大风或夜深时乖乖回屋。",
-		"greetings": {
-			"clear": "团长团长！你看我跑得快不快，琥珀都快追不上我啦！",
-			"rain": "呜哇下雨不能出去踩水洼了……等雨停我一定第一个冲出去看彩虹！",
-			"snow": "下小雪啦！我戴好红围巾穿好棉袄了，咱们等会儿一起堆小雪人好不好？",
-			"fog": "雾蒙蒙的，阿铃姐不让我跑太远，我就乖乖在门廊边转风车！",
-			"summer_sun": "夏天的小风车转得呼呼响！等天黑了，我还想抓一只萤火虫照亮床头！",
-			"rainbow": "哇——是七色大彩虹！！团长快看快看，它挂在天上好高呀！",
-			"fireflies": "嘿咻！萤火虫飞到那边去啦！轻一点，别吓跑它们！",
-			"evening": "阿铃姐喊我回家吃晚饭啦，明天白天再陪我玩哦！",
-		},
-		"gift_reply": "哇！是三色团子！粉的白的绿的我都最喜欢——谢谢团长！",
-		"stories": [
-			"我偷偷数过，居所屋顶下住着蜜柑，它晒太阳的时候尾巴尖会一晃一晃的！",
-			"宗安爷爷讲的沼泽巨菇怪好大好吓人，不过有团长在，我一点儿也不怕！",
-			"刚才我在路边捡到几枚圆滚滚的松果，偷偷藏在本阵台阶下当宝贝啦。",
-		],
-	},
-	{
-		"id": "watchman_tetsuzo",
-		"name": "铁造",
-		"title": "巡夜更夫",
-		"group": "匠师",
-		"facility": "camp",
-		"facility_label": "营地长街",
-		"villager_role": "watchman",
-		"archetype": "man",
-		"garment": "ronin_cloak",
-		"tunic": "383436",
-		"accent": "f4d47c",
-		"hat": "kasa",
-		"habitat": "NightRoad",
-		"unlock_camp": 1,
-		"talk_label": "问候巡夜",
-		"gift_label": "赠防风松明",
-		"story_label": "打听夜闻",
-		"gift_cost": {"wood": 12},
-		"gift_name": "防风松明",
-		"token_reward": {"gold": 15},
-		"story_reward": {"wood": 10},
-		"clue": "深夜独行提灯击柝的守夜人，于邻里名录或深夜街头寒暄即可收录。",
-		"bio": "白日歇息、深夜独挑暖黄油灯与木柝巡遍五处屋檐的寡言更夫。风雨再冷，只要非极端暴风，总能听见他笃笃安稳的击柝声。",
-		"bond_note": "「整座营地睡熟的时候，听见一两声平静的打更，大伙儿梦里都安生。能替你们守夜，是铁造的本分。」",
-		"habit": "深夜 00:00–05:00 提灯巡行全街，雨雪夜自动披草编蓑衣，赤月夜格外警觉。",
-		"greetings": {
-			"clear": "白天我多在厢房补觉，趁清闲给木柝上了点桐油，夜里敲着更脆亮。",
-			"rain": "雨夜路滑，披上蓑衣戴好斗笠照样巡完一圈，放心。",
-			"snow": "雪夜踩在积雪上咯吱响，反倒连屋顶结没结厚冰都听得一清二楚。",
-			"meteors": "刚才巡到竞技场口，抬头撞见好几道流星划过北天，真稀罕。",
-			"blood_moon": "今夜赤月挂天，我把木柝敲得密了些，巡遍五处门锁皆平安无恙。",
-			"late_night": "天干物燥，小心火烛——团长这么晚还醒着？长街一切安宁，安心歇着吧。",
-			"evening": "暮灯刚起，待会儿宵禁之后，长街就交给我来照看。",
-		},
-		"gift_reply": "上好的干松明，遇风不灭，这下大雾夜里也能照出十步远了，谢过团长！",
-		"stories": [
-			"夜里一时过后，各家窗火依次熄灭，只剩门牌与五盏街灯亮着，那光景最让人心安。",
-			"有回流星雨落满半边天，连橘猫蜜柑都蹲在窗台上盯着看了半宿。",
-			"强风暴雨时我也不会硬撑，先检查好门栓就回廊下避风——安全第一。",
-		],
-	},
-	{
-		"id": "pet_mikan",
-		"name": "蜜柑",
-		"title": "檐下橘猫",
-		"group": "灵伴",
-		"facility": "roster",
-		"facility_label": "居所暖檐",
-		"villager_role": "pet_cat",
-		"archetype": "pet_cat",
-		"garment": "cat",
-		"tunic": "d9823b",
-		"accent": "f5e5c8",
-		"hat": "none",
-		"habitat": "Inn",
-		"unlock_camp": 1,
-		"talk_label": "轻抚下巴",
-		"gift_label": "喂晒干小鱼",
-		"story_label": "晒太阳打盹",
-		"gift_cost": {"gold": 15},
-		"gift_name": "晒干小鱼",
-		"token_reward": {"gold": 12},
-		"story_reward": {"gold": 15},
-		"clue": "常在居所门廊暖檐下打盹伸懒腰的胖橘，轻抚即可收录。",
-		"bio": "一身圆滚滚柑橘虎斑毛色的旅店常客。平日最爱眯起眼睛在居所木檐下晒日光浴，心情好时会竖起白尖尾巴蹭蹭路人的靴筒。",
-		"bond_note": "「呼噜……呼噜……（它把毛茸茸的脑袋整个埋进你掌心，顺带把不知从哪儿叼来的亮晶晶小铜板推到你脚边。）」",
-		"habit": "晴暖昼夜蜷在居所檐下小憩或缓步巡游，遇雨雪寒风会立刻钻回温暖室内。",
-		"greetings": {
-			"clear": "喵呜～（蜜柑眯起眼翻了个圆润的肚皮，轻轻甩了甩白尖尾巴。）",
-			"rain": "咪……（它听见雨点打檐，缩在干爽门帘后头舔着前爪。）",
-			"snow": "喵！（雪太冷啦，蜜柑把自己团成一只橘色汤圆烤着炉火。）",
-			"summer_sun": "呼噜……（它找了块最凉快的檐阴摊成一张猫饼，耳朵微微一抖。）",
-			"rainbow": "喵？（蜜柑仰着脑袋，好奇地盯着天边飘过的七彩光晕。）",
-			"evening": "喵呜～（暖黄灯笼照在橘毛上，它满足地伸了个大大的懒腰。）",
-		},
-		"gift_reply": "喵嗷！！（蜜柑眼睛瞬间瞪圆，咔哧咔哧把小鱼干吃得干干净净，围着你转了两圈呼噜不停！）",
-		"stories": [
-			"蜜柑沿着瓦檐轻巧走了一圈，忽然跳下来，嘴里叼着一枚闪闪发亮的旧铜钱送给你！",
-			"它慢悠悠踩着你的衣摆踏起奶来，暖融融的重量让人瞬间忘了旅途疲惫。",
-			"听说蜜柑和柴犬琥珀表面互相装不熟，天冷时却会悄悄挨在门廊同一块暖阳里打盹。",
-		],
-	},
-	{
-		"id": "pet_kohaku",
-		"name": "琥珀",
-		"title": "庭院柴犬",
-		"group": "灵伴",
-		"facility": "roster",
-		"facility_label": "町街草径",
-		"villager_role": "pet_dog",
-		"archetype": "pet_dog",
-		"garment": "dog",
-		"tunic": "cf8d48",
-		"accent": "db5742",
-		"hat": "none",
-		"habitat": "Courtyard",
-		"unlock_camp": 1,
-		"talk_label": "挠挠耳朵",
-		"gift_label": "给耐咬皮绳",
-		"story_label": "抛树枝嬉戏",
-		"gift_cost": {"hide": 2},
-		"gift_name": "耐咬皮绳",
-		"token_reward": {"wood": 10},
-		"story_reward": {"wood": 12},
-		"clue": "系着红围巾在居所旁陪孩童奔跑的柴犬，互动即可收录。",
-		"bio": "戴着朱红小领巾的赤色柴犬，尾巴永远蓬松地卷在背上。只要有人路过或是雨后现出彩虹，它便会原地蹦跶着摇起螺旋桨般的尾巴。",
-		"bond_note": "「汪呜！（琥珀叼着最珍爱的小木枝一路小跑冲过来，把湿润的小鼻子轻轻顶在你手背上，满眼都是欢喜。）」",
-		"habit": "晴天陪小豆满院子撒欢，连温和的小雪天也爱在雪里打滚；下雨或夜晚乖乖回屋睡觉。",
-		"greetings": {
-			"clear": "汪！汪！（琥珀竖起尖耳朵，卷尾巴摇得飞快，在你脚边转了个圈！）",
-			"rain": "呜……（它把下巴搭在门槛上眼巴巴望着雨丝，等你摸摸头。）",
-			"snow": "汪呜！！（雪花落在它鼻尖上，琥珀兴奋地在浅雪里一跳一跳地扑雪花！）",
-			"summer_sun": "哈啊哈啊～（它吐着粉红小舌头在树荫下歇脚，看见你又立刻精神起来！）",
-			"rainbow": "汪汪！（琥珀跟着小豆一起冲着彩虹蹦高高，红领巾一甩一甩的！）",
-			"evening": "呜～（跑了一整天累啦，琥珀蜷在干草垫上轻轻摇了两下尾巴。）",
-		},
-		"gift_reply": "汪呜！！（琥珀高兴地叼起新皮绳甩来甩去，前爪欢快地拍着地面邀你拔河！）",
-		"stories": [
-			"你随手抛出一根松枝，琥珀箭一般冲出去，不到片刻竟顺带叼回了一捆整齐干木柴！",
-			"琥珀把脑袋歪成四十五度认真听你说话，红领巾下的小铃铛叮当作响。",
-			"每次远征队伍凯旋归来，总是琥珀第一个听见脚步声，提前冲到街口摇尾巴迎接。",
-		],
-	},
-	{
-		"id": "tea_maiden_hotaru",
-		"name": "萤",
-		"title": "茶屋花娘",
-		"group": "町民",
-		"facility": "camp",
-		"facility_label": "本阵茶亭",
-		"villager_role": "tea_maiden",
-		"archetype": "woman",
-		"garment": "furisode",
-		"tunic": "d98fa0",
-		"accent": "f4d47c",
-		"hat": "hairpin",
-		"habitat": "Courtyard",
-		"unlock_camp": 6,
-		"talk_label": "品茗闲谈",
-		"gift_label": "赠花蜜琥珀",
-		"story_label": "聆听茶道",
-		"gift_cost": {"amber": 2},
-		"gift_name": "花蜜琥珀",
-		"token_reward": {"gold": 18},
-		"story_reward": {"gold": 18},
-		"clue": "营地扩建至 Lv.6 后现身于本阵茶亭，寒暄即可收录。",
-		"bio": "随营地扩建而来、在本阵旁支起花茶席的温婉姑娘。发间插着椿花金簪，四季茶单从樱花煎茶换到秋桂焙茶，夏日更爱撑起淡粉和纸伞。",
-		"bond_note": "「这一盏四时茶，春借落樱、夏借清风、秋借丹枫、冬借初雪。愿团长忙里偷闲时，总能在此喝上一口热茶。」",
-		"habit": "晴日在本阵茶亭候客、夏日撑樱粉阳伞，夏夜赏流萤、望夜与长者同赏清辉。",
-		"greetings": {
-			"clear": "团长请坐，刚沏好的新茶正透着青香，不急着赶路便歇一盏茶的工夫吧。",
-			"rain": "听雨煮茶最是清雅，雨声落进廊下，茶香反倒比晴日更绵长。",
-			"snow": "雪天煮一壶炭火焙茶，配两块温热的粟米糕，最解寒意。",
-			"summer_sun": "夏日日头明艳，我撑起樱粉和纸伞替茶席遮阴，还备了冷泡青茶呢。",
-			"rainbow": "雨霁虹起，茶碗里竟也映进了一小段七彩天光，真美呀。",
-			"fireflies": "流萤点点飞过茶亭时，真像替夏夜撒了一把碎金。",
-		},
-		"gift_reply": "好透亮的花蜜琥珀！融进新茶里定会带着温柔的草木甜香，谢谢团长！",
-		"stories": [
-			"我按节气记了整整一本茶录：清明前采嫩芽，立秋后焙老叶，和营地历书正好合拍。",
-			"来茶亭歇脚的游侠们常说，咱们营地的四季风物比王都还要动人几分。",
-			"夏天我替小豆糊了一把迷你小风车，结果他欢喜得整整绕着本阵跑了三圈。",
-		],
-	},
-	{
-		"id": "monk_genkai",
-		"name": "玄海",
-		"title": "云游行脚僧",
-		"group": "长者",
-		"facility": "achievements",
-		"facility_label": "功绩阁长廊",
-		"villager_role": "chronicler",
-		"archetype": "elder",
-		"garment": "monk_robe",
-		"tunic": "647a68",
-		"accent": "f4d47c",
-		"hat": "elder_bun",
-		"habitat": "Shrine",
-		"unlock_camp": 12,
-		"talk_label": "合十问禅",
-		"gift_label": "奉沉香灵灰",
-		"story_label": "听四境见闻",
-		"gift_cost": {"ash": 2},
-		"gift_name": "沉香灵灰",
-		"token_reward": {"gold": 20},
-		"story_reward": {"wood": 14},
-		"clue": "营地扩建至 Lv.12 后驻锡功绩阁，寒暄即可收录。",
-		"bio": "身披素袍、挂着云游见闻卷轴的老禅师。踏遍远征诸境后慕营地兴盛而来，常在功绩阁碑亭前静观风雪与古卷。",
-		"bond_note": "「贫僧行脚半生，见过无数城寨兴衰。唯有心系邻里、善待一草一木一猫一犬之处，灯火方能长明。」",
-		"habit": "晴日在功绩阁读碑行禅，望夜赏月静思，风雨严寒时于阁内抄录四境风物志。",
-		"greetings": {
-			"clear": "阿弥陀佛。清风徐来，营地气象日新，团长辛苦了。",
-			"rain": "一雨滋万物，静听檐滴，亦是难得的清修光景。",
-			"snow": "雪覆千山万物静，正是整理见闻卷轴的好时节。",
-			"fog": "雾中行路不求疾，但求步步着实，治营亦如是。",
-			"rainbow": "虚空生彩霓，来去皆无碍，见之令人心生欢喜。",
-			"full_moon": "明月照大千，今夜清辉遍洒营地，殊胜难得。",
-		},
-		"gift_reply": "善哉，此沉香灵灰清正安神，夜里抄经点上一撮，满室皆宁。",
-		"stories": [
-			"贫僧曾在炼狱与虚空交界处见过异象，那些强敌虽猛，却皆畏阵型稳健之师。",
-			"异闻图鉴不仅录魔物强弱，更记下此间邻里烟火——这才是旅团真正的根脉。",
-			"若得空常与营地诸位邻里叙旧，彼此心气相通，连漫长挂机岁月也会温柔许多。",
-		],
-	},
-]
+## 营地七大可漫游建筑场所元数据（每个场所拥有独立的主题互动名称与默认回礼风格）
+static var VENUES: Dictionary = Catalog.table("camp_npcs", "venues", Catalog.EMPTY_DICTIONARY)
+static var _toast_profiles: Dictionary = Catalog.table("camp_npcs", "toast_profiles", Catalog.EMPTY_DICTIONARY)
+static var _lesson_profiles: Dictionary = Catalog.table("camp_npcs", "lesson_profiles", Catalog.EMPTY_DICTIONARY)
+static var _npc_lessons: Dictionary = Catalog.table("camp_npcs", "npc_lessons", Catalog.EMPTY_DICTIONARY)
+static var _rumor_fallbacks: Array = Catalog.table("camp_npcs", "rumor_fallbacks", Catalog.EMPTY_ARRAY)
+
+## 14 位邻里与灵伴的四时辰日常活动路径（晨 morning / 昼 midday / 暮 evening / 夜 night）
+## 每位角色都拥有连贯的营地动线，使土藏库房、招贤茶寮、居所町家、演武道场与本阵庭院随时都有鲜活邻里出入。
+static var ROUTINES: Dictionary:
+	get:
+		return Catalog.table("camp_npcs", "routines", Catalog.EMPTY_DICTIONARY)
+
+## 场所专属差异化交互库：同一位邻里在不同建筑会给出截然不同的动作名、情境台词与物资回礼！
+static var VENUE_INTERACTIONS: Dictionary:
+	get:
+		return Catalog.table("camp_npcs", "venue_interactions", Catalog.EMPTY_DICTIONARY)
+## 每位达到 Lv.3「知交」的邻里带来 +2% 营地基础金币/木材产出暖意加成（上限 +20%，纯正向）。
+const BOND_BLESSING_PER_FRIEND := 0.02
+const BOND_BLESSING_CAP := 0.20
+
+## 情谊分级功能解锁：Lv.1「初识」开放对酌、Lv.2「熟络」开放请教、Lv.4「莫逆」耗茶兴互动回礼翻倍。
+const TOAST_MIN_LEVEL := 1
+const LESSON_MIN_LEVEL := 2
+const GENEROUS_LEVEL := 4
+const GENEROUS_REWARD_MULT := 2
+const GENEROUS_VERBS := ["venue", "play", "toast", "lesson", "moment"]
+
+static var _npcs_merged: Array = []
+static var _npc_index: Dictionary = {}
+static var NPCS: Array:
+	get:
+		if _npcs_merged.is_empty():
+			_npcs_merged.append_array(BASE_NPCS)
+			_npcs_merged.append_array(Ext.EXTRA_NPCS)
+		return _npcs_merged
+
+static var BASE_NPCS: Array:
+	get:
+		return Catalog.table("camp_npcs", "base", Catalog.EMPTY_ARRAY)
+
+## 邻里雅玩小戏（每人每营历日限 1 次，免费游玩，纯正向情谊 + 小额回礼，丰富日常互动感）。
+static var PLAY_GAMES: Dictionary:
+	get:
+		return Catalog.table("camp_npcs", "play_games", Catalog.EMPTY_DICTIONARY)
+
+## 每日茶亭小托付（每营历日随机 2 位已解锁邻里发布以物易物 / 暖心小委托，+22 情谊并回赠实用物资）。
+static var DAILY_FAVORS: Dictionary:
+	get:
+		return Catalog.table("camp_npcs", "daily_favors", Catalog.EMPTY_DICTIONARY)
 
 
 static func all_ids() -> Array[String]:
@@ -442,23 +105,70 @@ static func all_ids() -> Array[String]:
 
 
 static func npc_of(id: String) -> Dictionary:
-	for entry in NPCS:
-		if String(entry.id) == id:
-			return entry
-	return {}
+	if _npc_index.is_empty():
+		for entry in NPCS:
+			_npc_index[String(entry.id)] = entry
+	return _npc_index.get(id, {})
 
 
 static func is_known(id: String) -> bool:
 	return not npc_of(id).is_empty()
 
 
+## 情谊分级功能解锁判定（未解锁的动作在茶案/小茶托中静默隐藏，模型层同样拒绝执行）。
+static func is_verb_unlocked(verb: String, bond_level: int) -> bool:
+	match verb:
+		"toast":
+			return bond_level >= TOAST_MIN_LEVEL
+		"lesson":
+			return bond_level >= LESSON_MIN_LEVEL
+		"charm":
+			return bond_level >= CHARM_BOND_LEVEL
+		"keepsake":
+			return bond_level >= Keepsakes.REQUIRED_BOND_LEVEL
+	return true
+
+
+## Lv.4「莫逆」起，耗茶兴的场所互动 / 雅玩 / 对酌 / 请教 / 共赏回礼翻倍（不含心愿、托付与问候小礼）。
+static func reward_mult_for(verb: String, bond_level: int) -> int:
+	if bond_level >= GENEROUS_LEVEL and GENEROUS_VERBS.has(verb):
+		return GENEROUS_REWARD_MULT
+	return 1
+
+
+static func scale_reward(reward: Dictionary, mult: int) -> Dictionary:
+	var out := {}
+	for k in reward:
+		out[k] = int(reward[k]) * maxi(1, mult)
+	return out
+
+
+## 营中大事（远征凯旋 / 决斗首胜 / 新人入团 / 营地扩建）记入当日标记；同日多件保留更醒目者。
+static func record_news(state: Dictionary, kind: String, current_day: int) -> void:
+	if not Lines.is_valid_news(kind):
+		return
+	var block := ensure_state(state)
+	var day_n := maxi(1, current_day)
+	var cur_kind := String(block.get("news_kind", ""))
+	if int(block.get("news_day", 0)) == day_n and not cur_kind.is_empty():
+		if int(Lines.NEWS_PRIORITY.get(kind, 0)) < int(Lines.NEWS_PRIORITY.get(cur_kind, 0)):
+			return
+	block["news_day"] = day_n
+	block["news_kind"] = kind
+
+
+static func news_today(state: Dictionary, current_day: int) -> String:
+	var block := ensure_state(state)
+	if int(block.get("news_day", 0)) != maxi(1, current_day):
+		return ""
+	var kind := String(block.get("news_kind", ""))
+	return kind if Lines.is_valid_news(kind) else ""
+
+
 static func role_to_npc_id(role_name: String) -> String:
 	for entry in NPCS:
 		if String(entry.villager_role) == role_name:
 			return String(entry.id)
-	# Also map traveling_monk to monk_genkai
-	if role_name == "traveling_monk":
-		return "monk_genkai"
 	return ""
 
 
@@ -491,6 +201,24 @@ static func default_state() -> Dictionary:
 		"entries": {},
 		"daily_tokens_day": 1,
 		"daily_tokens_used": 0,
+		"tea_spirit_day": 1,
+		"tea_spirit_used": 0,
+		"rumor_day": 1,
+		"rumor_used": 0,
+		"dilemma_day": 1,
+		"dilemmas_done": [],
+		"seen_pairs": [],
+		"charm_day": 0,
+		"charm_npc_id": "",
+		"tea_party_day": 0,
+		"tea_parties": 0,
+		"favors_done": 0,
+		"venue_visits": 0,
+		"welcomed_tiers": [1],
+		"keepsakes": [],
+		"equipped_keepsakes": [],
+		"news_day": 0,
+		"news_kind": "",
 	}
 
 
@@ -504,6 +232,42 @@ static func ensure_state(state: Dictionary) -> Dictionary:
 		block["daily_tokens_day"] = 1
 	if not (block.get("daily_tokens_used", 0) is int or block.get("daily_tokens_used", 0) is float):
 		block["daily_tokens_used"] = 0
+	if not (block.get("tea_spirit_day", 1) is int or block.get("tea_spirit_day", 1) is float):
+		block["tea_spirit_day"] = 1
+	if not (block.get("tea_spirit_used", 0) is int or block.get("tea_spirit_used", 0) is float):
+		block["tea_spirit_used"] = 0
+	if not (block.get("rumor_day", 1) is int or block.get("rumor_day", 1) is float):
+		block["rumor_day"] = 1
+	if not (block.get("rumor_used", 0) is int or block.get("rumor_used", 0) is float):
+		block["rumor_used"] = 0
+	if not (block.get("dilemma_day", 1) is int or block.get("dilemma_day", 1) is float):
+		block["dilemma_day"] = 1
+	if not block.get("dilemmas_done", null) is Array:
+		block["dilemmas_done"] = []
+	if not block.get("seen_pairs", null) is Array:
+		block["seen_pairs"] = []
+	if not (block.get("charm_day", 0) is int or block.get("charm_day", 0) is float):
+		block["charm_day"] = 0
+	if not block.get("charm_npc_id", "") is String:
+		block["charm_npc_id"] = ""
+	if not (block.get("tea_party_day", 0) is int or block.get("tea_party_day", 0) is float):
+		block["tea_party_day"] = 0
+	if not (block.get("tea_parties", 0) is int or block.get("tea_parties", 0) is float):
+		block["tea_parties"] = 0
+	if not (block.get("favors_done", 0) is int or block.get("favors_done", 0) is float):
+		block["favors_done"] = 0
+	if not (block.get("venue_visits", 0) is int or block.get("venue_visits", 0) is float):
+		block["venue_visits"] = 0
+	if not block.get("welcomed_tiers", null) is Array:
+		block["welcomed_tiers"] = [1]
+	if not block.get("keepsakes", null) is Array:
+		block["keepsakes"] = []
+	if not block.get("equipped_keepsakes", null) is Array:
+		block["equipped_keepsakes"] = []
+	if not (block.get("news_day", 0) is int or block.get("news_day", 0) is float):
+		block["news_day"] = 0
+	if not block.get("news_kind", "") is String:
+		block["news_kind"] = ""
 	return block
 
 
@@ -511,8 +275,1010 @@ static func entry_row(state: Dictionary, id: String) -> Dictionary:
 	var block := ensure_state(state)
 	var raw: Variant = block.entries.get(id, null)
 	if raw is Dictionary:
-		return raw
-	return {"met": false, "bond": 0, "talks": 0, "gifts": 0, "stories": 0}
+		return {
+			"met": bool(raw.get("met", false)),
+			"bond": int(raw.get("bond", 0)),
+			"talks": int(raw.get("talks", 0)),
+			"gifts": int(raw.get("gifts", 0)),
+			"stories": int(raw.get("stories", 0)),
+			"greet_day": int(raw.get("greet_day", 0)),
+			"gift_day": int(raw.get("gift_day", 0)),
+			"moment_day": int(raw.get("moment_day", 0)),
+			"moment_tag": String(raw.get("moment_tag", "")),
+			"play_day": int(raw.get("play_day", 0)),
+			"favor_day": int(raw.get("favor_day", 0)),
+			"venue_day": int(raw.get("venue_day", 0)),
+			"venue_last": String(raw.get("venue_last", "")),
+			"wake_day": int(raw.get("wake_day", 0)),
+			"toast_day": int(raw.get("toast_day", 0)),
+			"lesson_day": int(raw.get("lesson_day", 0)),
+			"rumor_day": int(raw.get("rumor_day", 0)),
+		}
+	return {
+		"met": false,
+		"bond": 0,
+		"talks": 0,
+		"gifts": 0,
+		"stories": 0,
+		"greet_day": 0,
+		"gift_day": 0,
+		"moment_day": 0,
+		"moment_tag": "",
+		"play_day": 0,
+		"favor_day": 0,
+		"venue_day": 0,
+		"venue_last": "",
+		"wake_day": 0,
+		"toast_day": 0,
+		"lesson_day": 0,
+		"rumor_day": 0,
+	}
+
+
+static func tea_spirit_max(state: Dictionary) -> int:
+	return Limits.tea_max(Keepsakes.total_bonuses(state))
+
+
+static func rumor_daily_cap(state: Dictionary) -> int:
+	return Limits.rumor_cap(Keepsakes.total_bonuses(state))
+
+
+static func dilemma_daily_cap(state: Dictionary) -> int:
+	return Limits.dilemma_cap(Keepsakes.total_bonuses(state))
+
+
+static func tea_party_wood_cost(state: Dictionary) -> int:
+	return Limits.tea_party_wood(Keepsakes.total_bonuses(state))
+
+
+static func tea_spirit_used_today(state: Dictionary, current_day: int) -> int:
+	return Limits.tea_used(ensure_state(state), current_day, tea_spirit_max(state))
+
+
+static func tea_spirit_remaining(state: Dictionary, current_day: int) -> int:
+	var limit := tea_spirit_max(state)
+	return limit - Limits.tea_used(ensure_state(state), current_day, limit)
+
+
+static func spend_tea_spirit(state: Dictionary, day: int, amount: int) -> void:
+	if amount > 0:
+		Limits.spend_tea(ensure_state(state), day, amount, tea_spirit_max(state))
+
+
+static func rumors_used_today(state: Dictionary, current_day: int) -> int:
+	return Limits.rumors_used(ensure_state(state), current_day, rumor_daily_cap(state))
+
+
+static func rumors_remaining(state: Dictionary, current_day: int) -> int:
+	var limit := rumor_daily_cap(state)
+	return limit - Limits.rumors_used(ensure_state(state), current_day, limit)
+
+
+static func tier_unlocked_npcs(tier_level: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for entry in NPCS:
+		if int(entry.get("unlock_camp", 1)) == tier_level:
+			out.append(entry)
+	return out
+
+
+static func pending_welcome_tier(state: Dictionary, camp_level: int) -> int:
+	var block := ensure_state(state)
+	var welcomed: Array = block.get("welcomed_tiers", [1])
+	for t in UNLOCK_TIERS:
+		if int(t) > 1 and camp_level >= int(t) and not welcomed.has(int(t)):
+			return int(t)
+	return 0
+
+
+static func ack_welcome_tier(state: Dictionary, tier_level: int) -> void:
+	var block := ensure_state(state)
+	var welcomed: Array = block.get("welcomed_tiers", [1])
+	if not welcomed.has(1):
+		welcomed.append(1)
+	if UNLOCK_TIERS.has(tier_level) and not welcomed.has(tier_level):
+		welcomed.append(tier_level)
+	block["welcomed_tiers"] = welcomed
+
+
+static func is_nocturnal(id: String) -> bool:
+	if id == "watchman_tetsuzo":
+		return true
+	var entry := npc_of(id)
+	return bool(entry.get("nocturnal", false))
+
+
+static func is_sleeping(id: String, env := {}, daylight := Vector3.ZERO) -> bool:
+	var entry := npc_of(id)
+	if entry.is_empty():
+		return false
+	if is_nocturnal(id):
+		return false
+	var phase := String(env.get("phase", ""))
+	if env.has("minute") and float(env.get("minute", -1.0)) >= 0.0:
+		var m := fposmod(float(env.get("minute", 660.0)), 1440.0)
+		var hr := m / 60.0
+		var sleep_hr := float(entry.get("sleep_hour", 21.0 if String(entry.get("archetype", "")) == "child" else 22.0))
+		if hr >= sleep_hr or hr < 5.5:
+			return true
+		return false
+	if phase == "late_night" or daylight.x >= 0.56:
+		return true
+	return false
+
+
+static func sleep_grumble_line(id: String) -> String:
+	var entry := npc_of(id)
+	var grp := String(entry.get("group", "町民"))
+	var pool: Array = Ext.WAKE_GRUMBLES.get(grp, Ext.WAKE_GRUMBLES["町民"])
+	if pool.is_empty():
+		return "唔……大晚上扰人清梦……"
+	return String(pool[posmod(absi(id.hash()), pool.size())])
+
+
+static func home_venue_of(id: String) -> String:
+	var entry := npc_of(id)
+	if entry.has("home_venue"):
+		return String(entry.home_venue)
+	var routine := _routine_of(id)
+	for slot_k in ["morning", "evening", "midday"]:
+		var v := String(routine.get(slot_k, {}).get("venue", ""))
+		if not v.is_empty() and v != "veranda":
+			return v
+	match String(entry.get("facility", "camp")):
+		"roster":
+			return "residence"
+		"forge":
+			return "storehouse"
+		"achievements":
+			return "shrine"
+		"pvp":
+			return "dojo"
+		_:
+			return "courtyard"
+
+
+static func _routine_of(id: String) -> Dictionary:
+	if ROUTINES.has(id):
+		return ROUTINES[id]
+	var entry := npc_of(id)
+	if entry.has("routine") and entry.routine is Dictionary:
+		return entry.routine
+	return {}
+
+
+static func is_valid_venue(venue_id: String) -> bool:
+	return VENUES.has(venue_id)
+
+
+static func venue_label(venue_id: String) -> String:
+	return String(VENUES.get(venue_id, {}).get("label", "营地"))
+
+
+static func time_slot_for(env := {}, daylight := Vector3.ZERO) -> String:
+	if env.has("minute") and float(env.get("minute", -1.0)) >= 0.0:
+		var m := fposmod(float(env.get("minute", 660.0)), 1440.0)
+		if m >= 330.0 and m < 630.0:
+			return "morning"
+		if m >= 630.0 and m < 990.0:
+			return "midday"
+		if m >= 990.0 and m < 1260.0:
+			return "evening"
+		return "night"
+	var phase := String(env.get("phase", ""))
+	if phase == "late_night" or daylight.x >= 0.54:
+		return "night"
+	if phase == "evening" or daylight.y >= 0.28:
+		return "evening"
+	if phase == "dawn":
+		return "morning"
+	if phase == "morning":
+		return "morning"
+	return "midday"
+
+
+static func _indoor_shelter_for(id: String) -> Dictionary:
+	match id:
+		"blacksmith_genzo", "carpenter_tatsukichi", "watchman_tetsuzo":
+			return {"venue": "storehouse", "activity": "避雨整备物料"}
+		"storyteller_soan", "tea_maiden_hotaru", "monk_genkai":
+			return {"venue": "teahouse", "activity": "馆中避雨叙话"}
+		_:
+			return {"venue": "residence", "activity": "居所檐下避雨"}
+
+
+static func current_schedule_for(id: String, env := {}, daylight := Vector3.ZERO) -> Dictionary:
+	var routine := _routine_of(id)
+	if routine.is_empty():
+		return {"slot": "midday", "venue": home_venue_of(id), "venue_label": venue_label(home_venue_of(id)), "activity": "营地闲步", "sleeping": is_sleeping(id, env, daylight)}
+	var slot := time_slot_for(env, daylight)
+	var stop: Dictionary = routine.get(slot, routine.get("midday", {"venue": home_venue_of(id), "activity": "营地闲步"}))
+	var v_id := String(stop.get("venue", home_venue_of(id)))
+	var act := String(stop.get("activity", "营地闲步"))
+	var asleep := is_sleeping(id, env, daylight)
+	if asleep:
+		act = "安稳熟睡中"
+	else:
+		# Weather-aware indoor shelter: storms & rain send outdoor walkers indoors cleanly!
+		var wmode := String(env.get("weather_mode", "clear"))
+		if wmode in ["severe", "lightning", "hurricane", "hail"] and v_id == "courtyard" and not is_nocturnal(id):
+			var sh := _indoor_shelter_for(id)
+			v_id = String(sh.venue)
+			act = String(sh.activity)
+		elif wmode in ["rain", "moderate_rain", "sleet"] and v_id == "courtyard" and (id.begins_with("pet_") or id.begins_with("child_") or id.begins_with("story_child") or id.begins_with("snow_child")):
+			var sh := _indoor_shelter_for(id)
+			v_id = String(sh.venue)
+			act = String(sh.activity)
+	return {
+		"slot": slot,
+		"venue": v_id,
+		"venue_label": venue_label(v_id),
+		"activity": act,
+		"sleeping": asleep,
+	}
+
+
+static func schedule_summary_for(id: String) -> String:
+	var routine := _routine_of(id)
+	if routine.is_empty():
+		return ""
+	var labels := [["morning", "晨"], ["midday", "昼"], ["evening", "暮"], ["night", "夜"]]
+	var parts: Array[String] = []
+	for pair in labels:
+		var stop: Dictionary = routine.get(pair[0], {})
+		var v_id := String(stop.get("venue", "veranda"))
+		var short_v := String(VENUES.get(v_id, {}).get("short", "茶亭"))
+		parts.append("%s·%s" % [String(pair[1]), short_v])
+	return " → ".join(parts)
+
+
+static func venue_interaction_spec(id: String, venue_id: String) -> Dictionary:
+	var v_meta: Dictionary = VENUES.get(venue_id, VENUES["courtyard"])
+	var entry := npc_of(id)
+	var v_acts: Dictionary = entry.get("venue_acts", {})
+	var spec: Dictionary = {}
+	if v_acts.has(venue_id):
+		spec = v_acts[venue_id]
+	else:
+		var v_map: Dictionary = VENUE_INTERACTIONS.get(venue_id, {})
+		spec = v_map.get(id, v_map.get("_default", {}))
+	var bond_amt := int(v_meta.get("bond", VENUE_BOND))
+	return {
+		"venue_id": venue_id,
+		"venue_label": String(v_meta.get("label", "营地")),
+		"verb": String(spec.get("verb", v_meta.get("action", "亲近闲叙"))),
+		"badge": String(v_meta.get("badge", "互动")),
+		"bond": bond_amt,
+		"line": String(spec.get("line", "在这儿遇见团长真巧，一起歇会儿吧！")),
+		"repeat": String(spec.get("repeat", "今日这儿已打理妥当，回头再聊。")),
+		"reward": (spec.get("reward", {"gold": 16}) as Dictionary).duplicate(true),
+	}
+
+
+## Returns unlocked NPCs strictly scheduled at `venue_id` right now (zero cross-venue cloning!).
+static func venue_cast(venue_id: String, camp_level: int, env := {}, daylight := Vector3.ZERO, max_count := 4) -> Array[Dictionary]:
+	if not VENUES.has(venue_id):
+		return []
+	var out: Array[Dictionary] = []
+	var slot := time_slot_for(env, daylight)
+	for entry in NPCS:
+		if out.size() >= max_count:
+			break
+		var id := String(entry.id)
+		if camp_level < int(entry.get("unlock_camp", 1)):
+			continue
+		var cur := current_schedule_for(id, env, daylight)
+		if String(cur.venue) == venue_id:
+			var ispec := venue_interaction_spec(id, venue_id)
+			out.append({
+				"id": id,
+				"name": String(entry.name),
+				"title": String(entry.title),
+				"activity": String(cur.activity),
+				"action_label": String(ispec.verb),
+				"venue_id": venue_id,
+				"slot": slot,
+				"sleeping": bool(cur.get("sleeping", false)),
+			})
+	return out
+
+
+## Deterministic per-camp-day Daily Favor selection (2 unlocked neighbors distinct from Daily Wishes when possible).
+static func daily_favor_ids(current_day: int, camp_level: int) -> Array[String]:
+	var pool: Array[String] = []
+	for entry in NPCS:
+		if camp_level >= int(entry.get("unlock_camp", 1)):
+			pool.append(String(entry.id))
+	if pool.is_empty():
+		return []
+	var wishes := daily_wish_ids(current_day, camp_level)
+	var preferred: Array[String] = []
+	for pid in pool:
+		if not wishes.has(pid):
+			preferred.append(pid)
+	var src: Array[String] = preferred if preferred.size() >= 2 else pool
+	var day_n := maxi(1, current_day)
+	var out: Array[String] = []
+	var first_idx := posmod(day_n * 5 + 2, src.size())
+	out.append(src[first_idx])
+	if src.size() >= 3:
+		var second_idx := posmod(first_idx + 1 + posmod(day_n, src.size() - 1), src.size())
+		if second_idx == first_idx:
+			second_idx = posmod(first_idx + 1, src.size())
+		out.append(src[second_idx])
+	return out
+
+
+static func has_daily_favor(id: String, current_day: int, camp_level: int) -> bool:
+	return daily_favor_ids(current_day, camp_level).has(id)
+
+
+static func play_spec_of(id: String) -> Dictionary:
+	if PLAY_GAMES.has(id):
+		return PLAY_GAMES[id]
+	var entry := npc_of(id)
+	if entry.has("play") and entry.play is Dictionary:
+		return entry.play
+	return {}
+
+
+static func favor_spec_of(id: String) -> Dictionary:
+	if DAILY_FAVORS.has(id):
+		return DAILY_FAVORS[id]
+	var entry := npc_of(id)
+	if entry.has("favor") and entry.favor is Dictionary:
+		return entry.favor
+	return {}
+
+
+## Deterministic-fair micro-game roll (pure-positive: ~40% great +16 / ~60% good +12, zero save-scum drift).
+static func roll_play_outcome(id: String, current_day: int, prior_count: int) -> Dictionary:
+	var spec := play_spec_of(id)
+	if spec.is_empty():
+		return {"great": false, "bond": PLAY_BOND_BASE, "tag": "尽兴而归", "line": "今日同乐甚欢。", "reward": {"gold": 10}}
+	var h := absi(id.hash() + current_day * 37 + prior_count * 13) % 10
+	var is_great := h < 4
+	return {
+		"great": is_great,
+		"bond": PLAY_BOND_GREAT if is_great else PLAY_BOND_BASE,
+		"tag": String(spec.get("great_tag" if is_great else "good_tag", "尽兴而归")),
+		"line": String(spec.get("great_line" if is_great else "good_line", "今日同乐甚欢。")),
+		"reward": (spec.get("great_reward" if is_great else "good_reward", {"gold": 10}) as Dictionary).duplicate(true),
+	}
+
+
+static func toast_spec_of(id: String) -> Dictionary:
+	var entry := npc_of(id)
+	var arch := String(entry.get("archetype", "man"))
+	var group := String(entry.get("group", "町民"))
+	var profile := "default"
+	if arch == "child":
+		profile = "child"
+	elif group == "灵伴" or arch in ["pet_cat", "pet_dog"]:
+		profile = "companion"
+	elif group == "长者":
+		profile = "elder"
+	elif group == "匠师":
+		profile = "artisan"
+	return _toast_profiles.get(profile, {}).duplicate(true)
+
+
+static func roll_toast_outcome(id: String, current_day: int, prior_count: int) -> Dictionary:
+	var spec := toast_spec_of(id)
+	var h := absi(id.hash() + current_day * 53 + prior_count * 17) % 10
+	var is_great := h < 4
+	return {
+		"great": is_great,
+		"bond": TOAST_BOND_GREAT if is_great else TOAST_BOND_BASE,
+		"tag": String(spec.get("great_tag" if is_great else "good_tag", "小酌尽欢")),
+		"line": String(spec.get("great_line" if is_great else "good_line", "这一盏喝得真痛快！")),
+		"reward": (spec.get("great_reward" if is_great else "good_reward", {"wood": 12}) as Dictionary).duplicate(true),
+	}
+
+
+static func lesson_spec_of(id: String) -> Dictionary:
+	if _npc_lessons.has(id):
+		return _npc_lessons[id].duplicate(true)
+	var entry := npc_of(id)
+	var group := String(entry.get("group", "町民"))
+	var arch := String(entry.get("archetype", "man"))
+	var profile := "default"
+	if group == "灵伴" or arch in ["pet_cat", "pet_dog"]:
+		profile = "companion"
+	elif group == "匠师":
+		profile = "artisan"
+	elif group == "长者":
+		profile = "elder"
+	elif arch == "child":
+		profile = "child"
+	return _lesson_profiles.get(profile, {}).duplicate(true)
+
+
+static func roll_lesson_outcome(id: String, current_day: int, prior_count: int) -> Dictionary:
+	var spec := lesson_spec_of(id)
+	var h := absi(id.hash() + current_day * 71 + prior_count * 19) % 10
+	var is_great := h < 4
+	return {
+		"great": is_great,
+		"bond": LESSON_BOND_GREAT if is_great else LESSON_BOND_BASE,
+		"tag": String(spec.get("great_tag" if is_great else "good_tag", "有所进益")),
+		"line": String(spec.get("great_line" if is_great else "good_line", "今日请教颇有所得。")),
+		"reward": (spec.get("great_reward" if is_great else "good_reward", {"gold": 18}) as Dictionary).duplicate(true),
+	}
+
+
+static func rumor_spec_of(id: String) -> Dictionary:
+	var entry := npc_of(id)
+	var grp := String(entry.get("group", "町民"))
+	var arch := String(entry.get("archetype", "man"))
+	var lbl := "打听风声"
+	if grp == "灵伴" or arch in ["pet_cat", "pet_dog"]:
+		lbl = "嗅探寻踪"
+	elif arch == "child":
+		lbl = "打听趣闻"
+	return {
+		"label": lbl,
+		"cost": {"gold": RUMOR_GOLD_COST},
+		"tea_cost": 0,
+	}
+
+
+static func generate_rumor_line(state: Dictionary, camp_level: int, current_day: int, speaker_id: String, _env := {}) -> Dictionary:
+	var day_n := maxi(1, current_day)
+	# 1. Reveal an unfulfilled Daily Wish holder!
+	for wid in daily_wish_ids(day_n, camp_level):
+		if wid == speaker_id:
+			continue
+		var wrow := entry_row(state, wid)
+		if int(wrow.get("gift_day", 0)) != day_n:
+			var wnpc := npc_of(wid)
+			if not wnpc.is_empty():
+				return {
+					"tag": "心愿风声",
+					"line": "听说%s今日正念着「%s」。" % [String(wnpc.name), String(wnpc.get("gift_name", "心意礼"))],
+				}
+	# 2. Reveal an unfulfilled Daily Favor holder!
+	for fid in daily_favor_ids(day_n, camp_level):
+		if fid == speaker_id:
+			continue
+		var frow := entry_row(state, fid)
+		if int(frow.get("favor_day", 0)) != day_n:
+			var fnpc := npc_of(fid)
+			var fspec := favor_spec_of(fid)
+			if not fnpc.is_empty() and not fspec.is_empty():
+				return {
+					"tag": "托付风声",
+					"line": "%s今日托办「%s」，回礼颇丰。" % [String(fnpc.name), String(fspec.get("label", "小托付"))],
+				}
+	# 3. Reveal next upcoming Camp Unlock Tier!
+	for t in UNLOCK_TIERS:
+		if int(t) > camp_level:
+			var newcomers := tier_unlocked_npcs(int(t))
+			var sample_name := String(newcomers[0].name) if not newcomers.is_empty() else "远客"
+			return {
+				"tag": "远客风声",
+				"line": "营火升至 Lv.%d，%s等新邻便会来投。" % [int(t), sample_name],
+			}
+	# 4. Rich atmospheric fallback rumor
+	var pool := _rumor_fallbacks
+	if pool.is_empty():
+		return {}
+	return {
+		"tag": "町街风声",
+		"line": String(pool[posmod(absi(speaker_id.hash() + day_n * 11), pool.size())]),
+	}
+
+
+## Curates 2-3 rich extra verbs tailored to the NPC so menus stay rich yet uncluttered (max 5-6 total artifacts).
+static func curated_extra_verbs(id: String, has_favor: bool, has_moment: bool, max_extras := 2, bond_level := 5) -> Array[String]:
+	var out: Array[String] = []
+	if has_moment and out.size() < max_extras:
+		out.append("moment")
+	if has_favor and out.size() < max_extras:
+		out.append("favor")
+	var entry := npc_of(id)
+	var grp := String(entry.get("group", "町民"))
+	var order: Array[String]
+	match grp:
+		"匠师", "灵伴":
+			order = ["lesson", "toast", "rumor"]
+		"长者":
+			order = ["rumor", "toast", "lesson"]
+		_:
+			order = ["toast", "rumor", "lesson"]
+	for v in order:
+		if out.size() >= max_extras:
+			break
+		if not out.has(v) and is_verb_unlocked(v, bond_level):
+			out.append(v)
+	return out
+
+
+static func _snap_resource_amount(snap: Dictionary, res_key: String) -> int:
+	if res_key == "gold":
+		return int(snap.get("gold", 0))
+	if res_key == "wood":
+		return int(snap.get("wood", 0))
+	var mats: Dictionary = snap.get("materials", {})
+	for mrow in snap.get("material_rows", []):
+		if mrow is Dictionary and String(mrow.get("id", "")) == res_key:
+			return int(mrow.get("amount", 0))
+	return int(mats.get(res_key, 0))
+
+
+## Single source of truth for minimalist Cost Chip hover slips: returns ONLY [{kind, amount, affordable}].
+## Returns empty Array for 0-cost or already-completed actions so zero unnecessary tooltip is ever shown!
+static func action_cost_items(id: String, verb: String, snap: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var npcs_data: Dictionary = snap.get("camp_npcs", {})
+	var tea_rem := int(npcs_data.get("tea_spirit_remaining", TEA_SPIRIT_MAX))
+	var by_id: Dictionary = npcs_data.get("by_id", {})
+	var info: Dictionary = by_id.get(id, {})
+	var entry := npc_of(id)
+	match verb:
+		"codex", "keepsake", "wake":
+			return out
+		"tea_party":
+			if bool(npcs_data.get("tea_party_done", false)):
+				return out
+			var tp_wood := int(npcs_data.get("tea_party_cost", TEA_PARTY_WOOD_COST))
+			out.append({"kind": "tea", "amount": TEA_PARTY_SPIRIT_COST, "affordable": tea_rem >= TEA_PARTY_SPIRIT_COST})
+			out.append({"kind": "wood", "amount": tp_wood, "affordable": _snap_resource_amount(snap, "wood") >= tp_wood})
+			return out
+		"greet":
+			if bool(info.get("greeted_today", false)):
+				return out
+			out.append({"kind": "tea", "amount": 1, "affordable": tea_rem >= 1})
+			return out
+		"venue":
+			if bool(info.get("venue_done_today", false)):
+				return out
+			out.append({"kind": "tea", "amount": 1, "affordable": tea_rem >= 1})
+			return out
+		"play":
+			if bool(info.get("played_today", false)):
+				return out
+			out.append({"kind": "tea", "amount": 1, "affordable": tea_rem >= 1})
+			return out
+		"moment":
+			if bool(info.get("moment_done_today", false)):
+				return out
+			out.append({"kind": "tea", "amount": 1, "affordable": tea_rem >= 1})
+			return out
+		"gift":
+			if bool(info.get("gifted_today", false)):
+				return out
+			var gcost: Dictionary = info.get("gift_cost", entry.get("gift_cost", {}))
+			for k in gcost:
+				var amt := int(gcost[k])
+				if amt > 0:
+					out.append({"kind": String(k), "amount": amt, "affordable": _snap_resource_amount(snap, String(k)) >= amt})
+			return out
+		"favor":
+			if bool(info.get("favor_done_today", false)):
+				return out
+			var fcost: Dictionary = info.get("favor_cost", favor_spec_of(id).get("cost", {}))
+			for k in fcost:
+				var amt := int(fcost[k])
+				if amt > 0:
+					out.append({"kind": String(k), "amount": amt, "affordable": _snap_resource_amount(snap, String(k)) >= amt})
+			return out
+		"toast":
+			if bool(info.get("toasted_today", false)) or not is_verb_unlocked("toast", int(info.get("bond_level", 0))):
+				return out
+			var tspec := toast_spec_of(id)
+			out.append({"kind": "tea", "amount": int(tspec.get("tea_cost", 1)), "affordable": tea_rem >= int(tspec.get("tea_cost", 1))})
+			var tcost: Dictionary = tspec.get("cost", {})
+			for k in tcost:
+				var amt := int(tcost[k])
+				if amt > 0:
+					out.append({"kind": String(k), "amount": amt, "affordable": _snap_resource_amount(snap, String(k)) >= amt})
+			return out
+		"lesson":
+			if bool(info.get("lesson_done_today", false)) or not is_verb_unlocked("lesson", int(info.get("bond_level", 0))):
+				return out
+			var lspec := lesson_spec_of(id)
+			out.append({"kind": "tea", "amount": int(lspec.get("tea_cost", 1)), "affordable": tea_rem >= int(lspec.get("tea_cost", 1))})
+			var lcost: Dictionary = lspec.get("cost", {})
+			for k in lcost:
+				var amt := int(lcost[k])
+				if amt > 0:
+					out.append({"kind": String(k), "amount": amt, "affordable": _snap_resource_amount(snap, String(k)) >= amt})
+			return out
+		"rumor":
+			if bool(info.get("rumor_done_today", false)) or int(npcs_data.get("rumors_remaining", RUMOR_DAILY_CAP)) <= 0:
+				return out
+			var rspec := rumor_spec_of(id)
+			var rcost: Dictionary = rspec.get("cost", {})
+			for k in rcost:
+				var amt := int(rcost[k])
+				if amt > 0:
+					out.append({"kind": String(k), "amount": amt, "affordable": _snap_resource_amount(snap, String(k)) >= amt})
+			return out
+		"charm":
+			if bool(npcs_data.get("charm_claimed_today", false)) or int(info.get("bond_level", 0)) < CHARM_BOND_LEVEL:
+				return out
+			out.append({"kind": "tea", "amount": 1, "affordable": tea_rem >= 1})
+			return out
+		"dilemma":
+			out.append({"kind": "tea", "amount": 1, "affordable": tea_rem >= 1})
+			return out
+	return out
+
+
+## 通俗易懂的邻里互动按钮短称与悬停说明（供小茶托、茶案与围炉共用，零视图依赖）。
+static func action_plain_ui(id: String, verb: String, snap: Dictionary, venue_id := "veranda", env := {}) -> Dictionary:
+	var npcs_data: Dictionary = snap.get("camp_npcs", {})
+	var info: Dictionary = (npcs_data.get("by_id", {}) as Dictionary).get(id, {})
+	var entry := npc_of(id)
+	var arch := String(entry.get("archetype", "man"))
+	var grp := String(entry.get("group", "町民"))
+	var is_pet := (grp == "灵伴" or arch in ["pet_cat", "pet_dog"])
+	match verb:
+		"greet":
+			if bool(info.get("greeted_today", false)):
+				return {"caption": "再聊聊", "detail": "再聊几句"}
+			var reward: Dictionary = entry.get("token_reward", {}) if int(npcs_data.get("daily_tokens_remaining", 0)) > 0 else {}
+			return {"caption": "打招呼", "detail": "聊两句，问声好", "reward_amounts": reward}
+		"venue":
+			if bool(info.get("venue_done_today", false)):
+				return {"caption": "再聊聊", "detail": "再聊几句"}
+			var vspec := venue_interaction_spec(id, venue_id)
+			var mult := reward_mult_for("venue", int(info.get("bond_level", 0)))
+			var reward := scale_reward(vspec.get("reward", {}), mult)
+			return {"caption": "打招呼", "detail": "聊两句，问声好", "reward_amounts": reward}
+		"play":
+			var pspec := play_spec_of(id)
+			var pname := String(info.get("play_label", pspec.get("label", "小游戏")))
+			if bool(info.get("played_today", false)):
+				return {"caption": "今日已玩", "detail": "今日已玩过，明日再来"}
+			return {
+				"caption": "逗逗它" if is_pet else "玩一局",
+				"detail": pname, "reward": "一份小礼物",
+			}
+		"gift":
+			if bool(info.get("gifted_today", false)):
+				return {"caption": "今日已赠", "detail": "今日已送过日常礼，明日再来"}
+			var gname := String(entry.get("gift_name", "心意礼"))
+			var wish_p := bool(info.get("wish_pending", false))
+			if wish_p:
+				return {
+					"caption": "心愿送礼",
+					"detail": "送上今天想要的“%s”" % gname,
+					"reward_amounts": entry.get("wish_reward", {}),
+				}
+			return {
+				"caption": "送礼",
+				"detail": "送出“%s”" % gname,
+			}
+		"bag_gift":
+			return {"caption": "送礼盒", "detail": "送出行囊里的礼盒，不占每日送礼次数"}
+		"favor":
+			var fspec := favor_spec_of(id)
+			var fname := String(info.get("favor_label", fspec.get("label", "小委托")))
+			if bool(info.get("favor_done_today", false)):
+				return {"caption": "今日已帮", "detail": "今日委托已完成"}
+			return {"caption": "帮个忙", "detail": fname, "reward_amounts": fspec.get("reward", {})}
+		"moment":
+			var moment := active_moment_for(id, env)
+			var mlabel := String(moment.get("label", "共赏"))
+			if bool(info.get("moment_done_today", false)):
+				return {"caption": "今日已赏", "detail": "今日已共赏过"}
+			return {"caption": mlabel, "detail": mlabel, "reward": "一份小礼物"}
+		"toast":
+			if bool(info.get("toasted_today", false)):
+				return {"caption": "今日已喂" if is_pet else "今日已喝", "detail": "今日已小聚过，明日再来"}
+			var cap := "喂零食" if is_pet else ("请喝甜茶" if arch == "child" else ("请喝茶" if grp == "长者" else "请喝一杯"))
+			return {
+				"caption": cap,
+				"detail": cap, "reward": "材料回礼",
+			}
+		"lesson":
+			var lspec := lesson_spec_of(id)
+			var lname := String(info.get("lesson_label", lspec.get("label", "请教技艺")))
+			if bool(info.get("lesson_done_today", false)):
+				return {"caption": "今日已学", "detail": "今日已请教过，明日再来"}
+			return {
+				"caption": "请教",
+				"detail": lname, "reward": "材料回礼",
+			}
+		"rumor":
+			var rem := int(npcs_data.get("rumors_remaining", RUMOR_DAILY_CAP))
+			if bool(info.get("rumor_done_today", false)) or rem <= 0:
+				return {"caption": "今日已问", "detail": "今日已打听过消息"}
+			return {
+				"caption": "打听消息",
+				"detail": "打听今日谁有心愿或委托（今余 %d 次）" % rem,
+			}
+		"charm":
+			var cspec := charm_spec_of(id)
+			var csum := String(cspec.get("summary", "今日远征与营地增益"))
+			return {"caption": "领护身符", "detail": "领取今天的护身符", "reward": csum}
+		"keepsake":
+			var ks := Keepsakes.keepsake_of_npc(id)
+			var kname := String(ks.get("name", "挚友信物"))
+			return {"caption": "领信物", "detail": "领取专属信物", "reward": kname}
+		"wake":
+			return {"caption": "叫醒", "detail": "摇铃叫醒，再聊几句"}
+		"codex":
+			return {"caption": "看档案", "detail": "打开图鉴看传记、喜好与信物"}
+		"tea_party":
+			if bool(npcs_data.get("tea_party_done", false)):
+				return {"caption": "今日已聚", "detail": "今日已围炉聚过，明日再来"}
+			return {"caption": "围炉煮茶", "detail": "邀全营邻里一起喝茶"}
+	return {"caption": "", "detail": ""}
+
+
+static func close_friend_count(state: Dictionary, factions := {}) -> int:
+	var count := 0
+	var groups: Dictionary = (faction_blessings(state) if factions.is_empty() else factions).counts
+	for group in groups:
+		count += int(groups[group])
+	return count
+
+
+## 4-Faction Differentiated Passive Warmth (Lv.3+ 知交 by group: 町民/匠师/长者/灵伴).
+static func faction_blessings(state: Dictionary) -> Dictionary:
+	var counts := {"町民": 0, "匠师": 0, "长者": 0, "灵伴": 0}
+	for entry in NPCS:
+		var id := String(entry.id)
+		if bond_level_for(int(entry_row(state, id).get("bond", 0))) >= 3:
+			var grp := String(entry.get("group", "町民"))
+			counts[grp] = int(counts.get(grp, 0)) + 1
+	var town_n := int(counts["町民"])
+	var craft_n := int(counts["匠师"])
+	var elder_n := int(counts["长者"])
+	var pet_n := int(counts["灵伴"])
+	return {
+		"counts": counts,
+		"gold_wood_bonus": minf(0.16, float(town_n) * 0.02),
+		"mat_bonus": minf(0.18, float(craft_n) * 0.03),
+		"forge_discount": minf(0.12, float(craft_n) * 0.02),
+		"metal_bonus": minf(0.16, float(elder_n) * 0.04),
+		"expedition_gold_bonus": minf(0.12, float(elder_n) * 0.03),
+		"scavenge_chance": minf(0.40, float(pet_n) * 0.20),
+	}
+
+
+## Pure-positive camp warmth blessing (preserves legacy callers while reflecting 4-faction warmth).
+static func bond_blessing_bonus(state: Dictionary, factions := {}) -> float:
+	var fb := faction_blessings(state) if factions.is_empty() else factions
+	var base := minf(BOND_BLESSING_CAP, float(close_friend_count(state, fb)) * BOND_BLESSING_PER_FRIEND)
+	return maxf(float(fb.get("gold_wood_bonus", 0.0)), base * 0.5)
+
+
+static func bond_blessing_mult(state: Dictionary, factions := {}) -> float:
+	return 1.0 + bond_blessing_bonus(state, factions)
+
+
+static func social_pair_of(pair_id: String) -> Dictionary:
+	for pair in Ext.SOCIAL_PAIRS:
+		if String(pair.id) == pair_id:
+			return pair
+	return {}
+
+
+static func is_known_pair(pair_id: String) -> bool:
+	return not social_pair_of(pair_id).is_empty()
+
+
+static func pairs_for_npc(id: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for pair in Ext.SOCIAL_PAIRS:
+		if String(pair.a) == id or String(pair.b) == id:
+			out.append(pair)
+	return out
+
+
+static func seen_pairs_for_npc(state: Dictionary, id: String) -> Array[Dictionary]:
+	var block := ensure_state(state)
+	var seen: Array = block.get("seen_pairs", [])
+	var out: Array[Dictionary] = []
+	for pair in Ext.SOCIAL_PAIRS:
+		var pid := String(pair.id)
+		if seen.has(pid) and (String(pair.a) == id or String(pair.b) == id):
+			out.append(pair)
+	return out
+
+
+static func dilemmas_done_today(state: Dictionary, current_day: int) -> Array[String]:
+	var block := ensure_state(state)
+	var day_n := maxi(1, current_day)
+	if int(block.get("dilemma_day", 1)) != day_n:
+		return []
+	var out: Array[String] = []
+	for pid in block.get("dilemmas_done", []):
+		out.append(String(pid))
+	return out
+
+
+static func dilemmas_remaining(state: Dictionary, current_day: int) -> int:
+	return maxi(0, dilemma_daily_cap(state) - dilemmas_done_today(state, current_day).size())
+
+
+## Returns all social pairs currently awake together inside `venue_id` (for silent ambient banter).
+static func ambient_pairs_in_venue(venue_id: String, camp_level: int, env := {}, daylight := Vector3.ZERO) -> Array[Dictionary]:
+	var cast := venue_cast(venue_id, camp_level, env, daylight, 8)
+	var awake_ids := {}
+	for row in cast:
+		if not bool(row.get("sleeping", false)):
+			awake_ids[String(row.id)] = true
+	var out: Array[Dictionary] = []
+	for pair in Ext.SOCIAL_PAIRS:
+		if awake_ids.has(String(pair.a)) and awake_ids.has(String(pair.b)):
+			out.append(pair)
+	return out
+
+
+## Returns unresolved social dilemmas currently available in `venue_id` (respects daily cap).
+static func active_dilemmas_in_venue(state: Dictionary, venue_id: String, camp_level: int, current_day: int, env := {}, daylight := Vector3.ZERO) -> Array[Dictionary]:
+	var done := dilemmas_done_today(state, current_day)
+	if done.size() >= dilemma_daily_cap(state):
+		return []
+	var out: Array[Dictionary] = []
+	for pair in ambient_pairs_in_venue(venue_id, camp_level, env, daylight):
+		if not done.has(String(pair.id)):
+			out.append(pair)
+	return out
+
+
+static func charm_spec_of(id: String) -> Dictionary:
+	var entry := npc_of(id)
+	if entry.is_empty():
+		return {}
+	var grp := String(entry.get("group", "町民"))
+	var base: Dictionary = (Ext.CHARM_PROFILES.get(grp, Ext.CHARM_PROFILES["町民"]) as Dictionary).duplicate(true)
+	base["npc_id"] = id
+	base["npc_name"] = String(entry.name)
+	base["group"] = grp
+	base["palette_main"] = String(entry.get("tunic", base.get("palette_main", "b53e2e")))
+	base["palette_trim"] = String(entry.get("accent", base.get("palette_trim", "f4d47c")))
+	return base
+
+
+static func active_charm(state: Dictionary, current_day: int) -> Dictionary:
+	var block := ensure_state(state)
+	var day_n := maxi(1, current_day)
+	var cid := String(block.get("charm_npc_id", ""))
+	if int(block.get("charm_day", 0)) != day_n or cid.is_empty() or not is_known(cid):
+		return {"active": false}
+	var spec := charm_spec_of(cid)
+	spec["active"] = true
+	return spec
+
+
+static func tea_party_count(state: Dictionary) -> int:
+	return int(ensure_state(state).get("tea_parties", 0))
+
+
+static func favors_completed_count(state: Dictionary) -> int:
+	return int(ensure_state(state).get("favors_done", 0))
+
+
+## Deterministic per-camp-day wish selection (1-2 unlocked neighbors, zero save RNG drift).
+static func daily_wish_ids(current_day: int, camp_level: int) -> Array[String]:
+	var pool: Array[String] = []
+	for entry in NPCS:
+		if camp_level >= int(entry.get("unlock_camp", 1)):
+			pool.append(String(entry.id))
+	if pool.is_empty():
+		return []
+	var day_n := maxi(1, current_day)
+	var out: Array[String] = []
+	# 公平轮转：步长与池大小互质，保证每位已解锁邻里都会轮到「今日心愿」（旧公式 day*3 在 36 人池中只覆盖 12 人）。
+	var n := pool.size()
+	var stride := 1
+	for s in [7, 5, 11, 13, 17, 19, 23]:
+		if n > int(s) and _gcd(int(s), n) == 1:
+			stride = int(s)
+			break
+	var first_idx := posmod((day_n - 1) * stride, n)
+	out.append(pool[first_idx])
+	if n >= 4:
+		var second_idx := posmod(first_idx + n / 2, n)
+		if second_idx == first_idx:
+			second_idx = posmod(first_idx + 1, n)
+		out.append(pool[second_idx])
+	return out
+
+
+static func _gcd(a: int, b: int) -> int:
+	var x := absi(a)
+	var y := absi(b)
+	while y != 0:
+		var t := x % y
+		x = y
+		y = t
+	return x
+
+
+static func has_daily_wish(id: String, current_day: int, camp_level: int) -> bool:
+	return daily_wish_ids(current_day, camp_level).has(id)
+
+
+## 个人天时共赏表：核心 14 人写在 BASE_NPCS.moments，扩建 22 人集中维护于 Ext.EXTRA_MOMENTS。
+static func personal_moments_of(id: String) -> Dictionary:
+	var entry := npc_of(id)
+	var own: Dictionary = entry.get("moments", {})
+	if not own.is_empty():
+		return own
+	return Ext.EXTRA_MOMENTS.get(id, {})
+
+
+## Resolves whether a special festival, weather, or phenomenon shared moment is currently available for this NPC.
+static func active_moment_for(id: String, env := {}) -> Dictionary:
+	var entry := npc_of(id)
+	if entry.is_empty():
+		return {}
+	# 1. Bespoke 12 Festivals & Special Events (every festival gets its own painted Ema, dialogue & reward!)
+	var occ := String(env.get("occasion", ""))
+	if not occ.is_empty() and Ext.FESTIVAL_MOMENTS.has(occ):
+		var fspec: Dictionary = Ext.FESTIVAL_MOMENTS[occ]
+		var grp := String(entry.get("group", "町民"))
+		var lines: Dictionary = fspec.get("lines", {})
+		return {
+			"key": "occasion:" + occ,
+			"label": String(fspec.get("label", "共庆佳节")),
+			"line": String(lines.get(grp, "佳节良辰，愿旅团常安！")),
+			"ema_variant": String(fspec.get("ema_variant", occ)),
+			"reward": (fspec.get("reward", {"gold": 20}) as Dictionary).duplicate(true),
+		}
+	var moments: Dictionary = personal_moments_of(id)
+	# 2. Sky phenomena (rainbow, blood_moon, fireflies, meteors, full_moon)
+	var phenom := String(env.get("phenomenon", ""))
+	if not phenom.is_empty():
+		if moments.has(phenom):
+			var m: Dictionary = moments[phenom]
+			return {"key": phenom, "label": String(m.get("label", "共赏天时")), "line": String(m.get("line", "")), "ema_variant": phenom}
+		match phenom:
+			"rainbow":
+				return {"key": "rainbow", "label": "同赏长虹", "line": "雨霁见长虹，今日必有好运！", "ema_variant": "rainbow"}
+			"fireflies":
+				return {"key": "fireflies", "label": "夏夜赏萤", "line": "流萤漫过屋檐，夏夜格外温柔。", "ema_variant": "fireflies"}
+			"full_moon":
+				return {"key": "full_moon", "label": "共赏清辉", "line": "十五明月当空，不妨驻足共赏。", "ema_variant": "full_moon"}
+			"blood_moon":
+				return {"key": "blood_moon", "label": "同观赤月", "line": "赤月罕见奇观，大伙守望相助。", "ema_variant": "blood_moon"}
+			"meteors":
+				return {"key": "meteors", "label": "流星许愿", "line": "流星划过夜空，许个平安愿！", "ema_variant": "meteors"}
+	# 3. Granular Weather Moments (sunshower, hoarfrost, sleet, thunderstorm, dense_fog, hail, hurricane, snow, rain, summer_sun)
+	var wkey := String(env.get("weather_key", ""))
+	if not wkey.is_empty() and Ext.WEATHER_MOMENTS.has(wkey):
+		var wm: Dictionary = Ext.WEATHER_MOMENTS[wkey]
+		return {
+			"key": "weather:" + wkey,
+			"label": String(wm.get("label", "共赏天时")),
+			"line": String(wm.get("line", "")),
+			"ema_variant": String(wm.get("ema_variant", "rain")),
+			"reward": (wm.get("reward", {"gold": 16}) as Dictionary).duplicate(true),
+		}
+	var wmode := String(env.get("weather_mode", "clear"))
+	if wmode in ["rain", "moderate_rain", "severe", "lightning"] and moments.has("rain"):
+		var m: Dictionary = moments["rain"]
+		return {"key": "rain", "label": String(m.get("label", "听雨小叙")), "line": String(m.get("line", "")), "ema_variant": "rain"}
+	if wmode == "fog" and moments.has("fog"):
+		var m: Dictionary = moments["fog"]
+		return {"key": "fog", "label": String(m.get("label", "雾晨同游")), "line": String(m.get("line", "")), "ema_variant": "fog"}
+	if wmode == "light_snow" and moments.has("light_snow"):
+		var m: Dictionary = moments["light_snow"]
+		return {"key": "light_snow", "label": String(m.get("label", "雪中同乐")), "line": String(m.get("line", "")), "ema_variant": "light_snow"}
+	if bool(env.get("summer_sun", false)) and moments.has("summer_sun"):
+		var m: Dictionary = moments["summer_sun"]
+		return {"key": "summer_sun", "label": String(m.get("label", "檐阴小憩")), "line": String(m.get("line", "")), "ema_variant": "summer_sun"}
+	return {}
+
+
+static func moment_reward_for(id: String, moment_tag: String) -> Dictionary:
+	if moment_tag.begins_with("occasion:"):
+		var occ := moment_tag.trim_prefix("occasion:")
+		if Ext.FESTIVAL_MOMENTS.has(occ):
+			return (Ext.FESTIVAL_MOMENTS[occ].get("reward", {"gold": 20}) as Dictionary).duplicate(true)
+	elif moment_tag.begins_with("weather:"):
+		var wk := moment_tag.trim_prefix("weather:")
+		if Ext.WEATHER_MOMENTS.has(wk):
+			return (Ext.WEATHER_MOMENTS[wk].get("reward", {"gold": 16}) as Dictionary).duplicate(true)
+	var entry := npc_of(id)
+	return (entry.get("moment_reward", {"gold": 14}) as Dictionary).duplicate(true)
 
 
 static func met_count(state: Dictionary) -> int:
@@ -565,17 +1331,58 @@ static func cost_label(cost: Dictionary) -> String:
 	return "、".join(parts)
 
 
-static func contextual_line(id: String, env := {}, verb := "talk", story_index := 0) -> String:
+static func short_cost_label(cost: Dictionary) -> String:
+	var names := {
+		"gold": "金",
+		"wood": "木",
+		"iron": "铁",
+		"hide": "皮",
+		"dust": "尘",
+		"ash": "灰",
+		"amber": "琥珀",
+	}
+	var parts: Array[String] = []
+	for key in cost:
+		var amt := int(cost[key])
+		if amt > 0:
+			parts.append("%d%s" % [amt, String(names.get(key, key))])
+	return "/".join(parts)
+
+
+## 情境对白择句。bond_level < 0 时保持旧版纯情境行为（兼容旧调用）；
+## bond_level >= 0 时启用情谊三档语气、营中大事贺词与复聊轻逗轮换（按营历日 / 互动序号确定性择句，零存档随机漂移）。
+static func contextual_line(id: String, env := {}, verb := "greet", story_index := 0, bond_level := -1, day := 0, news_kind := "") -> String:
 	var entry := npc_of(id)
 	if entry.is_empty():
 		return ""
+	if verb == "wish_gift":
+		return String(entry.get("wish_reply", entry.get("gift_reply", "正合心意，多谢！")))
 	if verb == "gift":
 		return String(entry.get("gift_reply", "多谢你的心意！"))
-	if verb == "story":
-		var stories: Array = entry.get("stories", [])
-		if not stories.is_empty():
-			return String(stories[posmod(story_index, stories.size())])
+	if verb == "favor":
+		var fspec := favor_spec_of(id)
+		if not fspec.is_empty():
+			return String(fspec.get("reply", "帮了大忙，多谢团长！"))
+	if verb == "moment":
+		var m := active_moment_for(id, env)
+		if not m.is_empty() and not String(m.get("line", "")).is_empty():
+			return String(m.line)
+	if verb == "repeat":
+		var g_rep: Dictionary = entry.get("greetings", {})
+		if bond_level >= 0:
+			var pool: Array[String] = []
+			if g_rep.has("repeat"):
+				pool.append(String(g_rep["repeat"]))
+			pool.append_array(Lines.poke_lines(id))
+			if not pool.is_empty():
+				return pool[posmod(story_index, pool.size())]
+		if g_rep.has("repeat"):
+			return String(g_rep["repeat"])
 	var greetings: Dictionary = entry.get("greetings", {})
+	if bond_level >= 0 and verb == "greet" and Lines.is_valid_news(news_kind):
+		var nl := Lines.news_line(news_kind, String(entry.get("group", "町民")))
+		if not nl.is_empty():
+			return nl
 	var phenom := String(env.get("phenomenon", ""))
 	if not phenom.is_empty() and greetings.has(phenom):
 		return String(greetings[phenom])
@@ -591,24 +1398,93 @@ static func contextual_line(id: String, env := {}, verb := "talk", story_index :
 		return String(greetings["fog"])
 	if bool(env.get("summer_sun", false)) and greetings.has("summer_sun"):
 		return String(greetings["summer_sun"])
-	if phase == "evening" and greetings.has("evening"):
-		return String(greetings["evening"])
-	return String(greetings.get("clear", "今日营地安好。"))
+	var plain := String(greetings.get("evening", "")) if (phase == "evening" and greetings.has("evening")) else String(greetings.get("clear", "今日营地安好。"))
+	if bond_level >= 0:
+		var tl := Lines.tier_line(id, bond_level)
+		# 平常天时：按营历日交替「情谊专属问候 / 应时问候」，挚友档更常说体己话。
+		var tier_bias := 2 if Lines.tier_of(bond_level) == Lines.TIER_FRIEND else 1
+		if not tl.is_empty() and posmod(day + absi(id.hash()) % 5, tier_bias + 1) < tier_bias:
+			return tl
+	return plain
 
 
-static func snapshot(state: Dictionary, camp_level: int, current_day: int) -> Dictionary:
-	var block := ensure_state(state)
-	var used_today := int(block.get("daily_tokens_used", 0)) if int(block.get("daily_tokens_day", 1)) == current_day else 0
+## 视图层统一反馈择句：优先模型回传的 custom_line，否则按回传的情谊等级 / 营历日 / 序号 / 大事标记择句。
+static func feedback_line(result: Dictionary, env := {}) -> String:
+	var custom := String(result.get("custom_line", ""))
+	if not custom.is_empty():
+		return custom
+	return contextual_line(
+		String(result.get("npc_id", "")),
+		env,
+		String(result.get("verb", "greet")),
+		int(result.get("line_index", 0)),
+		int(result.get("bond_level", -1)),
+		int(result.get("line_day", 0)),
+		String(result.get("news_kind", ""))
+	)
+
+
+static func snapshot(state: Dictionary, camp_level: int, current_day: int, env := {}) -> Dictionary:
+	# Read-only projection: normalize on a detached npc_bonds copy so snapshot() never mutates live state.
+	var raw_bonds: Variant = state.get("npc_bonds", null)
+	var read_state := {"npc_bonds": (raw_bonds as Dictionary).duplicate(true) if raw_bonds is Dictionary else default_state()}
+	var block := ensure_state(read_state)
+	var day_n := maxi(1, current_day)
+	var used_today := int(block.get("daily_tokens_used", 0)) if int(block.get("daily_tokens_day", 1)) == day_n else 0
+	var ks_bonuses := Keepsakes.total_bonuses(read_state)
+	var tea_max := Limits.tea_max(ks_bonuses)
+	var tea_used := Limits.tea_used(block, day_n, tea_max)
+	var tea_rem := maxi(0, tea_max - tea_used)
+	var rumor_cap := Limits.rumor_cap(ks_bonuses)
+	var rumor_used := Limits.rumors_used(block, day_n, rumor_cap)
+	var rumor_rem := maxi(0, rumor_cap - rumor_used)
+	var dil_cap := Limits.dilemma_cap(ks_bonuses)
+	var tp_wood := Limits.tea_party_wood(ks_bonuses)
+	var ks_owned := Keepsakes.owned_ids(read_state)
+	var ks_equipped := Keepsakes.equipped_ids(read_state)
+	var wishes := daily_wish_ids(day_n, camp_level)
+	var favors := daily_favor_ids(day_n, camp_level)
+	var tea_party_done := int(block.get("tea_party_day", 0)) == day_n
 	var items: Array = []
 	var by_id := {}
+	var has_attention := not tea_party_done
 	for entry in NPCS:
 		var id := String(entry.id)
-		var row := entry_row(state, id)
+		var row := entry_row(read_state, id)
 		var pts := int(row.get("bond", 0))
 		var lvl := bond_level_for(pts)
 		var unlocked := camp_level >= int(entry.unlock_camp)
 		var cur_floor := int(BOND_THRESHOLDS[lvl])
 		var nxt := next_threshold(lvl)
+		var greeted_today := int(row.get("greet_day", 0)) == day_n
+		var gifted_today := int(row.get("gift_day", 0)) == day_n
+		var moment_done_today := int(row.get("moment_day", 0)) == day_n
+		var played_today := int(row.get("play_day", 0)) == day_n
+		var favor_done_today := int(row.get("favor_day", 0)) == day_n
+		var venue_done_today := int(row.get("venue_day", 0)) == day_n
+		var toasted_today := int(row.get("toast_day", 0)) == day_n
+		var lesson_done_today := int(row.get("lesson_day", 0)) == day_n
+		var rumor_done_today := int(row.get("rumor_day", 0)) == day_n
+		var cur_sched := current_schedule_for(id, env)
+		var has_wish := unlocked and wishes.has(id)
+		var wish_pending := has_wish and not gifted_today
+		var has_favor := unlocked and favors.has(id)
+		var favor_pending := has_favor and not favor_done_today
+		var fspec := favor_spec_of(id)
+		var pspec := play_spec_of(id)
+		var tspec := toast_spec_of(id)
+		var lspec := lesson_spec_of(id)
+		var rspec := rumor_spec_of(id)
+		var ks := Keepsakes.keepsake_of_npc(id)
+		var ks_id := String(ks.get("id", ""))
+		var ks_claimed := not ks_id.is_empty() and ks_owned.has(ks_id)
+		var ks_claimable := unlocked and not ks_id.is_empty() and lvl >= Keepsakes.REQUIRED_BOND_LEVEL and not ks_claimed
+		var moment_info := active_moment_for(id, env) if unlocked else {}
+		var moment_pending := not moment_info.is_empty() and not moment_done_today
+		if unlocked and (not bool(row.get("met", false)) or wish_pending or favor_pending or moment_pending or ks_claimable):
+			has_attention = true
+		var fcost: Dictionary = (fspec.get("cost", {}) as Dictionary).duplicate(true)
+		var frew: Dictionary = (fspec.get("reward", {}) as Dictionary).duplicate(true)
 		var data := {
 			"id": id,
 			"name": String(entry.name),
@@ -631,16 +1507,74 @@ static func snapshot(state: Dictionary, camp_level: int, current_day: int) -> Di
 			"bond_floor": cur_floor,
 			"bond_next": nxt,
 			"bond_max": lvl >= BOND_THRESHOLDS.size() - 1,
+			"keepsake_id": ks_id,
+			"keepsake_name": String(ks.get("name", "")),
+			"keepsake_claimed": ks_claimed,
+			"keepsake_claimable": ks_claimable,
+			"keepsake_equipped": not ks_id.is_empty() and ks_equipped.has(ks_id),
 			"talks": int(row.get("talks", 0)),
 			"gifts": int(row.get("gifts", 0)),
 			"stories": int(row.get("stories", 0)),
-			"talk_label": String(entry.talk_label),
+			"greet_day": int(row.get("greet_day", 0)),
+			"gift_day": int(row.get("gift_day", 0)),
+			"moment_day": int(row.get("moment_day", 0)),
+			"play_day": int(row.get("play_day", 0)),
+			"favor_day": int(row.get("favor_day", 0)),
+			"venue_day": int(row.get("venue_day", 0)),
+			"venue_last": String(row.get("venue_last", "")),
+			"venue_done_today": venue_done_today,
+			"wake_day": int(row.get("wake_day", 0)),
+			"woken_today": int(row.get("wake_day", 0)) == day_n,
+			"toast_day": int(row.get("toast_day", 0)),
+			"toasted_today": toasted_today,
+			"toast_label": String(tspec.get("label", "对酌小饮")),
+			"toast_cost": (tspec.get("cost", {}) as Dictionary).duplicate(true),
+			"toast_unlocked": is_verb_unlocked("toast", lvl),
+			"lesson_day": int(row.get("lesson_day", 0)),
+			"lesson_done_today": lesson_done_today,
+			"lesson_label": String(lspec.get("label", "请教技艺")),
+			"lesson_cost": (lspec.get("cost", {}) as Dictionary).duplicate(true),
+			"lesson_unlocked": is_verb_unlocked("lesson", lvl),
+			"generous": lvl >= GENEROUS_LEVEL,
+			"rumor_day": int(row.get("rumor_day", 0)),
+			"rumor_done_today": rumor_done_today,
+			"rumor_label": String(rspec.get("label", "打听风声")),
+			"rumor_cost": (rspec.get("cost", {}) as Dictionary).duplicate(true),
+			"sleeping": bool(cur_sched.get("sleeping", false)),
+			"home_venue": home_venue_of(id),
+			"home_venue_label": venue_label(home_venue_of(id)),
+			"current_venue": String(cur_sched.get("venue", "veranda")),
+			"current_venue_label": String(cur_sched.get("venue_label", "茶亭")),
+			"current_activity": String(cur_sched.get("activity", "营地闲步")),
+			"schedule_summary": schedule_summary_for(id),
+			"greeted_today": greeted_today,
+			"gifted_today": gifted_today,
+			"moment_done_today": moment_done_today,
+			"played_today": played_today,
+			"play_label": String(pspec.get("label", "同乐一局")),
+			"play_kind": String(pspec.get("kind", "tea_guess")),
+			"has_wish": has_wish,
+			"wish_pending": wish_pending,
+			"wish_icon": String(entry.get("wish_icon", "coin")),
+			"has_favor": has_favor,
+			"favor_pending": favor_pending,
+			"favor_done_today": favor_done_today,
+			"favor_label": String(fspec.get("label", "小委托")),
+			"favor_cost": fcost,
+			"favor_short_cost": short_cost_label(fcost),
+			"favor_cost_text": cost_label(fcost),
+			"favor_reward": frew,
+			"favor_short_reward": short_cost_label(frew),
+			"favor_reward_text": cost_label(frew),
+			"moment": moment_info,
+			"moment_pending": moment_pending,
+			"greet_verb": String(entry.get("greet_verb", "打招呼")),
+			"anim_kind": String(entry.get("anim_kind", "tea_pour")),
 			"gift_label": String(entry.gift_label),
-			"story_label": String(entry.story_label),
 			"gift_name": String(entry.gift_name),
 			"gift_cost": (entry.gift_cost as Dictionary).duplicate(true),
 			"gift_cost_text": cost_label(entry.gift_cost),
-			"story_unlocked": lvl >= 1,
+			"gift_short_cost": short_cost_label(entry.gift_cost),
 			"bond_note_unlocked": lvl >= 3,
 			"clue": String(entry.clue),
 			"bio": String(entry.bio),
@@ -649,12 +1583,61 @@ static func snapshot(state: Dictionary, camp_level: int, current_day: int) -> Di
 		}
 		items.append(data)
 		by_id[id] = data
+	var close_friends := close_friend_count(read_state)
+	var fbless := faction_blessings(read_state)
+	var blessing_pct := int(round(bond_blessing_bonus(read_state) * 100.0))
+	var charm_now := active_charm(read_state, day_n)
+	var dil_done := dilemmas_done_today(read_state, day_n)
+	var seen_p: Array = (block.get("seen_pairs", []) as Array).duplicate()
+	var p_tier := pending_welcome_tier(read_state, camp_level)
+	var p_npcs: Array[String] = []
+	if p_tier > 1:
+		for ne in tier_unlocked_npcs(p_tier):
+			p_npcs.append(String(ne.id))
 	return {
+		"day": day_n,
 		"items": items,
 		"by_id": by_id,
-		"met_count": met_count(state),
+		"wish_ids": wishes,
+		"favor_ids": favors,
+		"tea_party_done": tea_party_done,
+		"tea_party_cost": tp_wood,
+		"tea_party_spirit_cost": TEA_PARTY_SPIRIT_COST,
+		"tea_spirit_max": tea_max,
+		"tea_spirit_used": tea_used,
+		"tea_spirit_remaining": tea_rem,
+		"rumor_daily_cap": rumor_cap,
+		"rumors_remaining": rumor_rem,
+		"dilemmas_done": dil_done,
+		"dilemmas_remaining": maxi(0, dil_cap - dil_done.size()),
+		"seen_pairs": seen_p,
+		"active_charm": charm_now,
+		"charm_claimed_today": bool(charm_now.get("active", false)),
+		"faction_blessings": fbless,
+		"keepsakes": ks_owned.duplicate(),
+		"equipped_keepsakes": ks_equipped.duplicate(),
+		"keepsake_bonuses": ks_bonuses,
+		"news_kind": news_today(read_state, day_n),
+		"tea_parties": int(block.get("tea_parties", 0)),
+		"favors_done": int(block.get("favors_done", 0)),
+		"venue_visits": int(block.get("venue_visits", 0)),
+		"pending_welcome_tier": p_tier,
+		"pending_welcome_npcs": p_npcs,
+		"close_friends": close_friends,
+		"bond_blessing_pct": blessing_pct,
+		"has_attention": has_attention,
+		"met_count": met_count(read_state),
 		"total": NPCS.size(),
-		"max_bond_level": max_bond_level(state),
-		"total_interactions": total_interactions(state),
+		"max_bond_level": max_bond_level(read_state),
+		"total_interactions": total_interactions(read_state),
 		"daily_tokens_remaining": maxi(0, DAILY_TOKEN_CAP - used_today),
 	}
+
+
+static func _static_init() -> void:
+	preload("res://scripts/services/cache_registry.gd").register(clear_cache)
+
+
+static func clear_cache() -> void:
+	_npcs_merged.clear()
+	_npc_index.clear()

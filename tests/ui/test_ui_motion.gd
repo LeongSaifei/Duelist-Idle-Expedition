@@ -1,5 +1,5 @@
 extends RefCounted
-const Motion = preload("res://scripts/views/ui_motion.gd")
+const Motion = preload("res://scripts/views/shared/ui_motion.gd")
 
 func run(tree: SceneTree, check: Callable) -> void:
 	var previous_fps := Engine.max_fps
@@ -74,7 +74,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var caption := Label.new()
 	caption.text = "清晰的文字"
 	panel.add_child(caption)
-	var surfaces := preload("res://scripts/views/ui_surface_effects.gd").new()
+	var surfaces := preload("res://scripts/views/shared/ui_surface_effects.gd").new()
 	panel.add_child(surfaces)
 	surfaces.configure(panel)
 	check.call(panel.material is ShaderMaterial and caption.material == null and not caption.use_parent_material, "paper shading leaves child typography on its original material")
@@ -91,8 +91,8 @@ func run(tree: SceneTree, check: Callable) -> void:
 	panel.free()
 	var card_host := Control.new()
 	tree.root.add_child(card_host)
-	var card := preload("res://scripts/views/character_card.gd").new()
-	var neighbor := preload("res://scripts/views/character_card.gd").new()
+	var card := preload("res://scripts/views/shared/character_card.gd").new()
+	var neighbor := preload("res://scripts/views/shared/character_card.gd").new()
 	card_host.add_child(card)
 	card_host.add_child(neighbor)
 	card.size = Vector2(100,150)

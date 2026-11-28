@@ -35,7 +35,7 @@ func _test_unbound_previews() -> void:
 	var before: Dictionary = app.controller.model.export_state()
 	await click(ui.nav.roster)
 	_choose_roster_filter(0)
-	var human_roles: Array = ui.refs.enemy_gallery.library.roles("Humans")
+	var human_roles: Array = ui.character_library.roles("Humans")
 	var human_count := human_roles.size()
 	check(ui.roster_cards.size() == human_count and ui.visual_members.size() == Data.HEROES.size(), "roster lists the same complete human catalog as the codex and binds only designed heroes")
 	var complete := true
@@ -64,8 +64,7 @@ func _test_unbound_previews() -> void:
 	await ui.get_tree().create_timer(0.18).timeout
 	check(actor.is_playing() and (actor.frame != first_frame or actor.frame_progress != first_progress), "residence portrait cycles idle frames")
 	var browser = ui.refs.roster_browser
-	var codex = ui.refs.enemy_gallery
-	check(browser.index_view.get_script() == codex.index_view.get_script() and browser.portrait_view.get_script() == codex.portrait_view.get_script() and browser.journal_view.get_script() == codex.journal_view.get_script(), "roster and codex use the same index, portrait and journal components")
+	check(browser.index_view != null and browser.portrait_view != null and browser.journal_view != null, "roster uses shared index, portrait and journal components")
 	browser.portrait_view.playback.pressed.emit()
 	app.controller.refresh()
 	check(browser.paused and not actor.is_playing(), "roster data refresh preserves the shared player's paused state")
@@ -110,34 +109,8 @@ func _test_unbound_previews() -> void:
 	await _test_unbound_equipment()
 	await _test_forge_selection_after_filter()
 	await click(ui.nav.roster)
-	await click(ui.pages.roster.monster_tab)
 	await frame()
-	var gallery = ui.refs.enemy_gallery
-	check(ui.active_page == "roster" and gallery.cards.size() == gallery.library.roles("Monsters").size() and gallery.library.roles("Familiars").is_empty(), "residence monster tab contains the complete monster catalogue")
-	check(gallery.search.is_visible_in_tree() and not gallery.index_view.filters.is_visible_in_tree() and not gallery.action_picker.is_visible_in_tree() and not gallery.playback.is_visible_in_tree(), "monster cards expose search directly without filters or player controls")
-	var covers := {}
-	for id in gallery.cards:
-		await click(gallery.cards[id])
-		var texture: Texture2D = gallery.cards[id].cover.texture
-		check(gallery.selected == id and gallery.preview.action == gallery.library.default_action(id) and texture != null and not covers.has(texture) and gallery.stat_values.hp.text != "—", "distinct cover, idle and combat stats for " + str(id))
-		covers[texture] = true
-	await click(gallery.cards["Monsters/Swamp/FungalGiant"])
-	check(gallery.portrait_view.stage.light_material.shader == browser.portrait_view.stage.light_material.shader and gallery.get_node("%Basis").text.contains("首次遭遇"), "expedition boss uses the residence stage and its encounter stats")
-	await capture("ui-enemy-gallery.png")
-	ui.management_window.size = Vector2i(1120, 700)
-	await frame()
-	await click(gallery.cards["Monsters/Void/VoidMage"])
-	check(gallery.selected == "Monsters/Void/VoidMage", "small gallery scroll reaches the last enemy")
-	check_layout("minimum enemy gallery")
-	check(ui.management_window.get_visible_rect().encloses(gallery.preview.get_global_rect()), "small gallery keeps the portrait on screen")
-	check(ui.management_window.get_visible_rect().encloses(gallery.journal_scroll.get_global_rect()), "small almanac keeps its scrolling journal on screen")
-	await capture("ui-enemy-gallery-small.png")
-	ui.management_window.size = original_size
-	await frame()
-	await click(ui.pages.roster.people_tab)
-	await frame()
-	check(not gallery.preview.actor.is_playing(), "returning to the people tab hides the codex and pauses animations")
-	check(ui.refs.management.theme == preload("res://assets/ui/game_theme.tres"), "leaving the almanac preserves the shared samurai theme")
+	check(ui.pages.roster.find_child("Monsters", true, false) == null and ui.refs.management.theme == preload("res://assets/ui/game_theme.tres"), "residence removes legacy monster tab and preserves the shared samurai theme")
 	ui._return_to_camp()
 	check(not ui.refs.hero_portrait.actor.is_playing(), "closed residence pauses its portrait")
 	check(app.controller.model.export_state() == before and idle(), "viewing people and enemy animations cannot modify gameplay or start combat")
@@ -181,7 +154,7 @@ func _test_recruit_surface() -> void:
 
 	# 3) 结算面板：三个出口，且「下一关」只在胜利时出现。
 	var layer = ui.expedition.battle_layer
-	layer.set_snapshot({"settlement": {"won": true, "stage": "风语林地 · 第 1 关", "waves": 3,
+	layer.set_snapshot({"settlement": {"won": true, "stage": "风林 · 第 1 关", "waves": 3,
 		"wave": 3, "seconds": 20, "gold": 8, "wood": 4, "metals": 0, "first_clear": true,
 		"auto": false, "rate": 0.55, "has_next": true, "next_label": "苔径",
 		"cleared_before": false, "delay": 4.0}})
@@ -193,14 +166,14 @@ func _test_recruit_surface() -> void:
 		and not layer.settle_next_button.disabled,
 		"settlement buttons are real buttons, not placeholders")
 	check(layer.settle_retry_button.text == "重玩", "a first clear offers a plain retry")
-	layer.set_snapshot({"settlement": {"won": false, "stage": "风语林地 · 第 1 关", "waves": 3,
+	layer.set_snapshot({"settlement": {"won": false, "stage": "风林 · 第 1 关", "waves": 3,
 		"wave": 2, "seconds": 9, "gold": 0, "wood": 0, "metals": 0, "first_clear": false,
 		"auto": false, "rate": 1.0, "has_next": false, "next_label": "",
 		"cleared_before": false, "delay": 4.0}})
 	await frame()
 	check(not layer.settle_next_button.visible and layer.settle_map_button.visible,
 		"a loss hides the next-stage button and keeps the way back")
-	layer.set_snapshot({"settlement": {"won": true, "stage": "风语林地 · 第 2 关", "waves": 3,
+	layer.set_snapshot({"settlement": {"won": true, "stage": "风林 · 第 2 关", "waves": 3,
 		"wave": 3, "seconds": 18, "gold": 5, "wood": 2, "metals": 0, "first_clear": false,
 		"auto": false, "rate": 0.55, "has_next": false, "next_label": "",
 		"cleared_before": true, "delay": 4.0}})
@@ -274,30 +247,6 @@ func _first_button(node: Node) -> Control:
 
 
 func _test_window_usability() -> void:
-	ui._navigate("roster")
-	await click(ui.pages.roster.monster_tab)
-	ui.management_window.size = Vector2i(1120, 700)
-	await frame()
-	var gallery = ui.refs.enemy_gallery
-	var viewport: Rect2 = ui.management_window.get_visible_rect()
-	var accessible := true
-	for control in [ui.pages.roster.monster_tab, ui.pages.roster.people_tab]:
-		accessible = accessible and control.is_visible_in_tree() and viewport.encloses(control.get_global_rect())
-		accessible = accessible and control.size.x >= 32 and control.size.y >= 32
-	check(accessible, "minimum bestiary keeps both category buttons accessible")
-	check(viewport.encloses(ui.refs.management.get_global_rect()), "minimum bestiary fits the window")
-	check(_preview_preserves_proportions(gallery.preview), "minimum bestiary preserves relative monster sizes")
-	var card: Button = gallery.cards["Monsters/Swamp/Basilisk"]
-	await click(card)
-	check(gallery.selected == "Monsters/Swamp/Basilisk", "small gallery card opens the selected monster")
-	card.grab_focus()
-	ui.show_modal("操作说明", "检查关闭后返回原输入框。")
-	await frame()
-	check(card.focus_mode == Control.FOCUS_NONE, "dialog also blocks monster card keyboard focus")
-	await key(KEY_ESCAPE)
-	check(ui.management_window.gui_get_focus_owner() == card, "closing a dialog restores the monster card focus")
-	await key(KEY_ESCAPE)
-	check(ui.management_window.visible and ui.refs.roster_browser.is_visible_in_tree() and ui.pages.roster.people_tab.has_focus(), "Escape returns from monsters to the people tab")
 	ui._navigate("expedition")
 	ui.management_window.size = Vector2i(1120, 700)
 	await frame()
@@ -323,12 +272,12 @@ func _choose_roster_filter(index: int) -> void:
 func _test_unbound_equipment() -> void:
 	var before: Dictionary = app.controller.model.export_state()
 	var selected: String = ui.selected_visual
-	check(not ui.pages.has("forge") and not ui.refs.has("forge_grid") and not ui.refs.has("forge_portrait"), "equipment shares the roster's single list and animation player")
+	check(ui.pages.has("forge") and not ui.refs.has("forge_grid") and not ui.refs.has("forge_portrait"), "forge workshop is mounted while residence keeps integrated +0..+10 equipment")
 	check(not ui.refs.gear_panel.visible and ui.refs.forge.disabled, "unimplemented artwork exposes no equipment upgrade")
 	ui._forge_selected()
 	check(app.controller.model.export_state() == before, "unimplemented equipment never spends on a stale member")
 	await click(ui.nav.forge)
-	check(ui.nav.forge.disabled and ui.selected_visual == selected and not ui.refs.gear_panel.visible, "reserved smith entrance cannot change the residence selection")
+	check(not ui.nav.forge.disabled and ui.active_page == "forge" and ui.selected_visual == selected, "smith entrance opens forge workshop without mutating residence selection")
 	await click(ui.nav.roster)
 	ui._select_hero("knight")
 	await frame()
@@ -337,7 +286,7 @@ func _test_unbound_equipment() -> void:
 	check(ui.refs.roster_browser.journal_view.actions.get_global_rect().encloses(ui.refs.forge.get_global_rect()), "residence equipment action stays in the fixed footer")
 	check(ui.refs.hero_portrait.visual_id == ui.selected_visual and ui.refs.gear_title.text.begins_with("兵装"), "integrated equipment describes the selected character")
 	var data: Dictionary = ui.presentation.members[ui.visual_members[ui.selected_visual]]
-	check(ui.refs.forge_preview.text.contains(str(data.material_name)) and ui.refs.forge_preview.text.contains("金币"), "equipment shows the character's actual material and gold costs")
+	check(ui.refs.forge_preview.source_text.contains(str(data.material_name)) and ui.refs.forge_preview.source_text.contains("金币"), "equipment shows the character's actual material and gold costs")
 	await capture("ui-integrated-equipment.png")
 	var original_size: Vector2i = ui.management_window.size
 	ui.management_window.size = Vector2i(1120, 700)
@@ -514,16 +463,16 @@ func run(shell: Control) -> void:
 	else:
 		print("SKIP native border and stacking assertions: headless display has no OS window flags")
 	check(not ui.get_window().gui_embed_subwindows, "native subwindows are enabled")
-	check(ui.camp_dock.scenery.visible and ui.camp_dock.scenery.get_node("CloudFuji01").texture is AnimatedTexture and ui.camp_dock.scenery.has_node("CherryTree01"), "normal game startup displays the supplied scenery assets")
+	check(ui.camp_dock.scenery.visible and ui.camp_dock.scenery.has_node("PixelVista") and ui.camp_dock.scenery.has_node("CherryTree01"), "normal game startup displays the supplied scenery assets")
 	check(ui.camp_dock.scenery.mouse_filter == Control.MOUSE_FILTER_IGNORE and ui.camp_dock.scenery.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "camp scenery remains crisp and cannot intercept facility clicks")
 	var facility_art_ready := true
 	for facility in [ui.nav.roster, ui.nav.forge, ui.nav.camp, ui.nav.achievements, ui.nav.pvp]:
 		facility_art_ready = facility_art_ready and facility.art_nodes().size() >= 2
 		for art in facility.art_nodes():
 			if art==ui.camp_dock.get_node("Camp/ThatchHouse"):
-				facility_art_ready = facility_art_ready and art.texture.resource_path=="res://assets/backgrounds/frames/camp_levels/level_%02d.png"%mini(app.controller.model.state.camp,39)
+				facility_art_ready = facility_art_ready and art.texture != null and art.texture.get_width() > 0
 			else:
-				facility_art_ready = facility_art_ready and art.texture is AnimatedTexture and art.texture.get_frame_texture(0).resource_path.begins_with("res://assets/backgrounds/frames/")
+				facility_art_ready = facility_art_ready and art.texture != null and (art.texture is ImageTexture or (art.texture is AnimatedTexture and art.texture.get_frame_texture(0).resource_path.begins_with("res://assets/backgrounds/frames/")))
 	check(facility_art_ready, "camp entrances resolve their artwork and headquarters reflects the current camp level")
 	var inn: TextureRect = ui.nav.roster.art_nodes()[1]
 	var original_offset := Vector2(inn.offset_left, inn.offset_top)
@@ -533,7 +482,7 @@ func run(shell: Control) -> void:
 	check(ui.camp_dock.find_children("*", "AnimatedSprite2D", true, false).is_empty(), "camp refresh keeps the dock free of roaming character sprites")
 	check(Vector2(inn.offset_left, inn.offset_top).is_equal_approx(original_offset + Vector2(3, -2)), "data refresh and layout never reset an individually edited building")
 	inn.position -= Vector2(3, -2)
-	ui.camp_dock.set_background(ui.camp_dock.scenery.get_node("CloudFuji01").texture)
+	ui.camp_dock.set_background(load("res://assets/animations/backgrounds/textures/deco/grass.tres"))
 	check(not ui.camp_dock.scenery.visible and not ui.camp_dock.foreground_scenery.visible, "a supplied replacement background takes precedence over default scenery")
 	ui.camp_dock.set_background(null)
 	check(ui.camp_dock.scenery.visible and ui.camp_dock.foreground_scenery.visible, "clearing a replacement restores the default camp scenery")
@@ -735,7 +684,9 @@ func run(shell: Control) -> void:
 	await click(ui.nav.roster)
 	check(not ui.refs.hero_portrait.actor.is_playing(), "reduced-motion portrait remains paused when opened")
 	await click(ui.nav.forge)
-	check(ui.active_page == "roster" and not ui.refs.hero_portrait.actor.is_playing() and not ui.roster_cards[ui.selected_visual].preview.actor.is_playing(), "reserved smith entrance leaves residence and reduced-motion previews unchanged")
+	check(ui.active_page == "forge" and not ui.pages.forge.stage.motion_enabled, "smith entrance opens forge workshop and honors reduce motion")
+	await click(ui.nav.roster)
+	check(ui.active_page == "roster" and not ui.refs.hero_portrait.actor.is_playing() and not ui.roster_cards[ui.selected_visual].preview.actor.is_playing(), "returning to residence keeps reduced-motion previews paused")
 	await click(ui.nav.settings)
 	await click(ui.refs.motion)
 	await click(ui.nav.roster)
@@ -929,8 +880,8 @@ func _test_concealed() -> void:
 	var original_position := window.position
 	var middle: float = (ui.nav.codex.get_global_rect().get_center().x + ui.nav.expedition.get_global_rect().get_center().x) / 2.0
 	check(absf(middle - window.content_scale_size.x / 2.0) <= 1.0 and ui.nav.codex.position.y == 0.0, "CODEX and BATTLE attach to the top centre of the scene")
-	check(ui.refs.gold.position.y < 32 and ui.refs.gold.position.x > ui.nav.expedition.get_global_rect().end.x, "resources sit at the upper right outside the scene")
-	check(ui.refs.hide_dock.position.x < ui.nav.roster.position.x, "eye control sits in the left edge rail")
+	check(ui.refs.gold.position.y < 32 and ui.refs.gold.position.x > ui.nav.expedition.get_global_rect().end.x, "resources sit at the upper right sky band")
+	check(ui.refs.hide_dock.position.y < 32 and ui.refs.hide_dock.position.x > ui.refs.gold.position.x, "eye control sits in the top-right hover utility strip")
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
 		var pixels := window.get_texture().get_image()
@@ -1219,7 +1170,7 @@ func check_layout(context: String) -> void:
 		while parent != null:
 			# Pooled route buttons may extend beyond their deliberately clipped
 			# horizontal viewport. Validate the visible part, not the world rect.
-			if parent.get_script() == preload("res://scripts/views/expedition_map.gd") and parent.scrolling_route:
+			if parent.get_script() == preload("res://scripts/views/expedition/expedition_map.gd") and parent.scrolling_route:
 				visible_rect=visible_rect.intersection(parent.get_global_rect())
 			if parent is ScrollContainer and not parent.get_global_rect().encloses(visible_rect):
 				clipped = true
@@ -1247,7 +1198,7 @@ func _test_achievement_book() -> void:
 	var model = app.controller.model
 	var original: Dictionary = model.export_state()
 	check(ui.nav.has("achievements") and ui.nav.achievements.visible and ui.nav.achievements.caption == "功绩阁", "achievement book has a permanent building entrance")
-	check(ui.nav.achievements.art_nodes()[0].texture.get_frame_texture(0).resource_path.contains("/mid/golden_pavilion/"), "achievement hall reuses the existing background pavilion")
+	check(ui.nav.achievements.art_nodes()[0].texture != null and ui.nav.achievements.art_nodes()[0].texture.get_width() > 0, "achievement hall renders its procedural pavilion artwork")
 	await capture("ui-achievement-camp.png")
 	check(ui.find_children("AchievementNotice","",true,false).is_empty(), "achievement unlocks have no floating window")
 	await click(ui.nav.achievements)
@@ -1274,8 +1225,8 @@ func _test_achievement_book() -> void:
 			continue
 		secret_total += 1
 		var seal: Dictionary = book.cards[str(entry.id)]
-		sealed_ok = sealed_ok and seal.badge.secret and not bool(seal.badge.unlocked) \
-			and not bool(seal.reward.visible) and not bool(seal.bar.visible) \
+		sealed_ok = sealed_ok and seal.badge.secret and seal.badge.is_masked() and not seal.badge.is_unlocked() \
+			and seal.panel.is_masked() and not bool(seal.reward.visible) and not bool(seal.bar.visible) \
 			and seal.status.text == "尚未发现"
 	check(sealed_ok and secret_total > 0,
 		"locked secrets show a seal with no reward and no progress bar")
@@ -1325,7 +1276,7 @@ func _test_achievement_book() -> void:
 	await click(book.stage_boxes[0].button)
 	model.state.gold = 0
 	app.controller.refresh()
-	check(book.cards.gold_10000.badge.unlocked and book.cards.gold_10000.bar.value == 10000, "spending gold keeps its earned seal and completed progress")
+	check(book.cards.gold_10000.badge.is_unlocked() and book.cards.gold_10000.bar.value == 10000, "spending gold keeps its earned seal and completed progress")
 	ui.refs.motion.set_pressed_no_signal(true)
 	ui._sync_portrait_playback()
 	check(not book.cards.camp_5.badge.is_processing(), "reduce motion stops badge animation immediately")

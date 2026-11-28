@@ -4,7 +4,7 @@ const Art=preload("res://scripts/battle_art/board_art_config.gd")
 const Library=preload("res://scripts/battle_art/board_art_library.gd")
 const Expedition=preload("res://scripts/models/expedition.gd")
 const Board=preload("res://tools/battle_lab/ui/board.gd")
-const UI=preload("res://scripts/views/ui_theme.gd")
+const UI=preload("res://scripts/views/shared/ui_theme.gd")
 
 signal close_requested
 var assignment_path:=Library.ASSIGNMENTS

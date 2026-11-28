@@ -1,9 +1,0 @@
-{
-  "method": "built-in image_gen",
-  "prompt": "Use case: stylized-concept. Create ONE truly transparent2D PIXEL ART creek-and-bank cutout matching this game's camp. Reference1 is the existing camp forge and defines thin charcoal pixel outlines and finely shaded matte materials. Reference2 is its maple tree and defines deliberate fine foliage clusters. Reference3 is ONLY the desired winding creek geometry, not its coarse rendering style. Rebuild that creek with much finer, careful craftsmanship matching references1 and2: small slate pebbles with thin selective dark contours, a few delicate sage reeds, modest moss, a little cream grass; no big flat moss platforms or broad polygon rocks. Clear shallow blue-celadon water, fine pixel current highlights, upper-left sun and cool lower-right shade. Continuous creek flows from near lower-left toward distant upper-right. Gently elevated front-facing2D game view, never isometric. A cohesive native sprite around700x170 pixels, many clean small connected clusters;2–3 shades per individual material, rich but restrained camp colors, no forced limited global palette. Small bank details taper into tiny grass blades and transparent gaps. Natural irregular banks; no oval island silhouette, no thick dark outline around the entire asset. Transparent surroundings with generous empty margin. No background landscape, sky, mountains, people, buildings, labels or text. No watercolor, blurry painterly masses, anti-aliased fuzz,3D gloss, bloom, halos or checkerboard.",
-  "references": [
-    "assets/backgrounds/frames/town/forge/000.png",
-    "assets/backgrounds/frames/mid/maple_tree/000.png",
-    "assets/backgrounds/authoring/source/expedition/layers/creek.png"
-  ]
-}

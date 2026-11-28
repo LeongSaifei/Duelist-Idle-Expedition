@@ -16,7 +16,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE_DIR = ROOT / "assets/ui/icons/source/expedition"
-REGION_BRIEF = ROOT / "assets/backgrounds/authoring/source/expedition/biomes/regions.art.json"
+REGION_BRIEF = ROOT / "archive/sources/backgrounds/authoring/source/expedition/biomes/regions.art.json"
 KINDS = ["outpost", "pass", "supply", "camp", "duel"]
 
 # Logical canvas 96x96 -> 2x NEAREST -> 192x192.
@@ -25,68 +25,68 @@ W, H = 96, 96
 CX = 48
 GROUND = 87  # Bottommost pixel row -> 2x bottom edge = 176 (exact foot anchor!)
 
-# 10 chapter ukiyo-e palettes:
+# 10 chapter ukiyo-e mineral palettes (high-contrast & vivid so every miniature pops on the scroll):
 # wall_hi, wall_mid, wall_lo, wood_hi, wood_mid, wood_lo, roof_hi, roof_mid, roof_lo, accent, accent_hi, ink
 PALETTES = {
-    "": (  # 0 forest: warm hinoki + pine-malachite roofs + vermilion shrine lacquer
-        (246, 236, 210), (228, 214, 182), (196, 180, 146),
-        (184, 140, 92), (144, 102, 62), (96, 66, 40),
-        (108, 146, 114), (76, 112, 86), (50, 76, 60),
-        (196, 68, 48), (236, 116, 78), (44, 34, 24),
+    "": (  # 0 风林: warm sunlit ivory plaster + rich toasted hinoki + deep pine-malachite roofs + vivid vermilion
+        (252, 244, 222), (232, 218, 186), (192, 174, 138),
+        (196, 142, 82), (148, 98, 52), (92, 58, 30),
+        (82, 146, 104), (48, 104, 74), (28, 66, 48),
+        (218, 56, 38), (248, 110, 68), (28, 22, 16),
     ),
-    "highland_": (  # 1 highland: ochre sandstone + autumn cedar + russet terracotta
-        (242, 224, 186), (218, 194, 150), (182, 156, 114),
-        (178, 130, 82), (138, 94, 54), (92, 62, 36),
-        (172, 118, 76), (138, 86, 52), (96, 58, 36),
-        (210, 104, 52), (244, 162, 86), (48, 34, 24),
+    "highland_": (  # 1 秋原: golden sandstone + rich autumn cedar + deep burnt-terracotta roofs + fiery persimmon
+        (248, 228, 184), (222, 192, 138), (178, 146, 96),
+        (190, 130, 70), (142, 88, 44), (88, 52, 26),
+        (196, 98, 52), (156, 66, 34), (104, 42, 22),
+        (232, 92, 34), (252, 168, 72), (32, 22, 14),
     ),
-    "ruins_": (  # 2 ruins: weathered pale limestone + mossy slate roofs + verdigris bronze
-        (228, 224, 204), (198, 194, 174), (162, 160, 142),
-        (150, 134, 108), (114, 100, 78), (78, 68, 54),
-        (114, 138, 128), (82, 104, 98), (56, 72, 68),
-        (98, 152, 126), (150, 196, 162), (40, 42, 38),
+    "ruins_": (  # 2 古迹 (月夜): crisp moonlit limestone + aged cedar + deep Prussian-indigo tiles + verdigris & lantern gold
+        (236, 236, 226), (202, 204, 194), (156, 162, 156),
+        (158, 136, 102), (114, 96, 70), (72, 60, 44),
+        (82, 122, 158), (48, 82, 118), (28, 50, 78),
+        (78, 168, 138), (144, 218, 186), (20, 24, 34),
     ),
-    "marsh_": (  # 3 marsh: reed thatch + damp cypress + muted celadon-teal
-        (226, 222, 196), (198, 196, 168), (160, 160, 134),
-        (158, 132, 96), (118, 98, 70), (80, 66, 48),
-        (146, 148, 106), (114, 118, 82), (78, 84, 58),
-        (82, 146, 134), (134, 192, 174), (38, 44, 36),
+    "marsh_": (  # 3 苇泽 (烟雨): reed-cream plaster + wet dark cypress + rich celadon-teal roofs + vermilion bridge accent
+        (236, 232, 208), (204, 202, 172), (160, 160, 132),
+        (164, 128, 84), (118, 88, 56), (72, 54, 36),
+        (72, 134, 124), (46, 98, 94), (28, 64, 64),
+        (206, 66, 46), (242, 124, 82), (22, 28, 26),
     ),
-    "fungal_": (  # 4 fungal_cavern: cave limestone + dark mine timber + luminous sage-turquoise fungi
-        (206, 202, 188), (174, 170, 158), (138, 136, 126),
-        (146, 114, 82), (110, 82, 58), (74, 54, 38),
-        (110, 126, 120), (78, 94, 90), (52, 64, 62),
-        (84, 178, 156), (146, 226, 198), (36, 36, 36),
+    "fungal_": (  # 4 菌窟 (幽暮): crisp cave limestone + deep oak timber + dark teal-slate roofs + luminous jade-cyan fungi
+        (220, 220, 210), (182, 184, 174), (138, 142, 136),
+        (156, 116, 76), (112, 78, 50), (70, 48, 30),
+        (72, 118, 114), (44, 82, 82), (26, 52, 54),
+        (56, 214, 176), (148, 250, 222), (20, 24, 26),
     ),
-    "crystal_": (  # 5 crystal_cavern: pale quartz stone + indigo timber + Prussian cobalt crystals
-        (226, 232, 238), (194, 204, 216), (156, 168, 184),
-        (140, 134, 126), (104, 98, 96), (68, 64, 68),
-        (106, 146, 194), (74, 110, 158), (48, 76, 116),
-        (86, 162, 224), (164, 218, 250), (36, 42, 56),
+    "crystal_": (  # 5 晶洞 (星夜): bright quartz white-blue + dark indigo timber + vivid Prussian cobalt crystals
+        (238, 244, 252), (200, 214, 232), (154, 172, 198),
+        (146, 134, 126), (104, 94, 94), (62, 56, 64),
+        (84, 142, 214), (48, 96, 168), (28, 58, 114),
+        (72, 182, 248), (176, 236, 255), (18, 24, 40),
     ),
-    "frostwood_": (  # 6 frostwood: frost-kissed cedar + snow-capped slate + ice blue
-        (238, 240, 236), (210, 216, 218), (174, 182, 188),
-        (164, 132, 98), (124, 96, 70), (84, 64, 48),
-        (236, 242, 246), (194, 210, 222), (132, 154, 172),
-        (106, 160, 198), (172, 214, 240), (40, 46, 56),
+    "frostwood_": (  # 6 霜林 (冬晨): warm frost cedar + contrasting deep indigo-slate eaves under crisp white snow
+        (246, 248, 246), (216, 224, 230), (172, 184, 196),
+        (182, 134, 86), (134, 94, 58), (82, 56, 36),
+        (98, 134, 168), (58, 92, 128), (34, 58, 86),
+        (74, 162, 214), (168, 224, 252), (22, 28, 40),
     ),
-    "snow_": (  # 7 snow_peaks: crisp white plaster + Hokusai Prussian blue roofs + crimson accents
-        (246, 246, 240), (222, 226, 228), (186, 194, 202),
-        (158, 122, 88), (118, 88, 62), (78, 58, 42),
-        (114, 146, 182), (76, 108, 148), (48, 74, 108),
-        (194, 64, 52), (236, 116, 94), (38, 44, 58),
+    "snow_": (  # 7 雪岭 (暮雪): crisp ivory castle plaster + bold Hokusai Prussian-blue roofs + vivid crimson lacquer
+        (252, 250, 244), (224, 228, 234), (180, 190, 204),
+        (174, 126, 82), (126, 86, 54), (78, 52, 34),
+        (84, 130, 184), (46, 86, 142), (28, 54, 96),
+        (218, 56, 44), (248, 118, 88), (22, 26, 40),
     ),
-    "basalt_": (  # 8 basalt: charcoal volcanic stone + roasted ironwood + molten amber-lava
-        (178, 168, 158), (144, 134, 126), (108, 100, 96),
-        (134, 96, 68), (98, 68, 48), (64, 44, 32),
-        (110, 96, 92), (78, 68, 66), (52, 44, 44),
-        (224, 96, 42), (252, 176, 74), (30, 24, 22),
+    "basalt_": (  # 8 岩谷 (熔霞): dark volcanic basalt + roasted ironwood + blazing molten orange-gold magma
+        (194, 182, 170), (154, 142, 134), (112, 102, 98),
+        (148, 100, 66), (104, 68, 44), (62, 40, 28),
+        (114, 96, 92), (74, 62, 62), (44, 36, 38),
+        (242, 98, 32), (255, 192, 72), (22, 16, 16),
     ),
-    "ashen_": (  # 9 ashen_fort: smoked castle plaster + charred lacquer + imperial crimson-gold
-        (216, 204, 190), (184, 170, 158), (146, 134, 126),
-        (124, 86, 66), (88, 58, 46), (56, 36, 30),
-        (98, 86, 86), (68, 58, 60), (44, 38, 40),
-        (196, 54, 40), (242, 122, 76), (28, 22, 22),
+    "ashen_": (  # 9 古垒 (烬夜): ivory-gold castle plaster + jet-black lacquer roofs + imperial crimson & bright gold
+        (234, 222, 206), (196, 182, 168), (150, 138, 130),
+        (138, 92, 64), (96, 60, 42), (56, 34, 26),
+        (92, 80, 84), (54, 46, 52), (30, 26, 32),
+        (222, 48, 36), (252, 128, 72), (18, 14, 18),
     ),
 }
 
@@ -180,10 +180,12 @@ def draw_japanese_roof(img, cx: int, bottom_y: int, half_w: int, h: int, r_hi, r
         if dy >= 2 and dy < h - 1:
             for rx in range(cx - hw + 3, cx + hw - 2, 4):
                 px(img, rx, y, r_lo if not snow else (196, 210, 224))
-    # Upturned eave tips
+    # Upturned eave tips + crisp underside eave shadow line for 3D overhang volume
+    hline(img, cx - half_w + 1, cx + half_w - 1, bottom_y + 1, r_lo)
     for s in (-1, 1):
         px(img, cx + s * (half_w + 1), bottom_y - 1, r_mid)
         px(img, cx + s * (half_w + 1), bottom_y - 2, SNOW_HI if snow else r_hi)
+        px(img, cx + s * (half_w + 2), bottom_y - 2, SNOW_HI if snow else r_hi)
     # Ridge cap (大棟)
     ridge_col = GOLD if ridge_gold else (SNOW_HI if snow else r_hi)
     hline(img, cx - top_half - 1, cx + top_half + 1, top_y - 1, r_lo)
@@ -192,6 +194,7 @@ def draw_japanese_roof(img, cx: int, bottom_y: int, half_w: int, h: int, r_hi, r
         for s in (-1, 1):
             px(img, cx + s * (top_half + 1), top_y - 3, GOLD_HI)
             px(img, cx + s * (top_half + 2), top_y - 4, GOLD)
+            px(img, cx + s * (top_half + 2), top_y - 5, GOLD_HI)
 
 
 def draw_stone_base(img, cx: int, half_w: int, h: int, pal, mossy: bool = False):
@@ -214,10 +217,13 @@ def draw_stone_base(img, cx: int, half_w: int, h: int, pal, mossy: bool = False)
 
 
 def draw_lantern(img, x: int, y: int):
+    # Radiant Japanese paper chochin lantern with bright warm core (auto-glows at night!).
+    rect(img, x - 2, y - 2, x + 2, y + 1, (246, 178, 72))
     rect(img, x - 1, y - 2, x + 1, y + 1, LANTERN)
-    px(img, x, y - 1, LANTERN_HI)
-    hline(img, x - 1, x + 1, y - 3, (66, 48, 34))
-    hline(img, x - 1, x + 1, y + 2, (66, 48, 34))
+    rect(img, x - 1, y - 1, x, y, LANTERN_HI)
+    hline(img, x - 1, x + 1, y - 3, (56, 38, 26))
+    hline(img, x - 1, x + 1, y + 2, (56, 38, 26))
+    px(img, x, y + 3, (198, 56, 40))
 
 
 def draw_campfire(img, cx: int, y: int):
@@ -987,8 +993,9 @@ def draw_duel(img, r: int, pal):
         for base_y, wall_hw, roof_hw, wall_h in tiers:
             rect(img, CX - wall_hw, base_y - wall_h, CX + wall_hw, base_y, w_mid)
             rect(img, CX - wall_hw, base_y - wall_h, CX - wall_hw + 3, base_y, w_hi)
-            rect(img, CX - 2, base_y - wall_h + 2, CX + 2, base_y - 1, (52, 54, 48))
-            draw_japanese_roof(img, CX, base_y - wall_h + 1, roof_hw, 7, r_hi, r_mid, r_lo)
+            rect(img, CX - 2, base_y - wall_h + 2, CX + 2, base_y - 1, LANTERN)
+            px(img, CX, base_y - wall_h + 3, LANTERN_HI)
+            draw_japanese_roof(img, CX, base_y - wall_h + 1, roof_hw, 7, r_hi, r_mid, r_lo, ridge_gold=(wall_hw <= 9))
         # Tall bronze sōrin spire (相轮) reaching toward top!
         vline(img, CX, 12, GROUND - 58, acc)
         vline(img, CX - 1, 16, GROUND - 58, acc_hi)
@@ -1116,11 +1123,85 @@ BUILDERS = {
 }
 
 
+def seat_on_diorama_terrace(img: Image.Image, region_idx: int, kind: str, pal) -> Image.Image:
+    """Seat every miniature landmark on a grounded cut-stone / timber terrace plinth
+    with sunlit bevel, masonry seams, and warm flanking shrine lanterns on Duel & night chapters."""
+    bbox = img.getbbox()
+    if not bbox:
+        return img
+    w_hi, w_mid, w_lo, wd_hi, wd_mid, wd_lo, r_hi, r_mid, r_lo, acc, acc_hi, ink = pal
+    # Measure horizontal footprint near the bottom of the building.
+    sp = img.load()
+    xs = [x for y in range(max(8, GROUND - 12), GROUND + 1) for x in range(4, W - 4) if sp[x, y][3] > 0]
+    if not xs:
+        xs = [bbox[0], bbox[2] - 1]
+    left_x = max(6, min(xs) - 3)
+    right_x = min(W - 7, max(xs) + 3)
+    # Shift architecture up cleanly by 4px to make room for the 5px grounded stone terrace.
+    terrace_h = 5 if kind == "duel" else 4
+    shift_y = min(terrace_h, max(0, bbox[1] - 9))
+    out = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    if shift_y > 0:
+        out.alpha_composite(img, (0, -shift_y))
+    else:
+        out.alpha_composite(img, (0, 0))
+
+    # Choose region-authentic terrace stone / snow / water-pier colors.
+    if region_idx in (6, 7):
+        top_c, mid_c, bot_c = SNOW_HI, (176, 192, 210), (112, 130, 152)
+    elif region_idx == 3:
+        top_c, mid_c, bot_c = wd_hi, wd_mid, wd_lo
+    elif region_idx in (8, 9):
+        top_c, mid_c, bot_c = (146, 132, 126), (96, 86, 84), (56, 48, 50)
+    else:
+        top_c, mid_c, bot_c = w_hi, w_mid, w_lo
+
+    # Tapered bevelled stone diorama base right at GROUND!
+    y_top = GROUND - terrace_h + 1
+    for dy in range(terrace_h):
+        y = y_top + dy
+        expand = dy // 2
+        x0 = max(5, left_x - expand)
+        x1 = min(W - 6, right_x + expand)
+        col = top_c if dy == 0 else (mid_c if dy < terrace_h - 1 else bot_c)
+        hline(out, x0, x1, y, col)
+        # Left sunlit highlight & right shaded masonry edge
+        hline(out, x0, min(x1, x0 + 5), y, top_c if dy < terrace_h - 1 else mid_c)
+        hline(out, max(x0, x1 - 5), x1, y, bot_c)
+        if dy == 1 or dy == 3:
+            for sx in range(x0 + 4, x1 - 3, 6):
+                px(out, sx, y, bot_c)
+    # Center stepping stone accent (entrance threshold)
+    step_hw = 5 if kind == "duel" else 3
+    hline(out, CX - step_hw, CX + step_hw, y_top, GOLD_HI if kind == "duel" else top_c)
+    if kind == "duel":
+        hline(out, CX - step_hw - 1, CX + step_hw + 1, y_top + 1, GOLD)
+
+    # Re-composite the shifted architecture cleanly over the terrace top lip so doors/stairs sit flush!
+    if shift_y > 0:
+        out.alpha_composite(img, (0, -shift_y))
+
+    # Draw glowing warm lanterns in front of terrace corners on Duel monuments & night/cavern stages!
+    is_nocturnal = region_idx in (2, 4, 5, 7, 8, 9)
+    if kind == "duel":
+        lx0 = max(7, left_x - 1)
+        lx1 = min(W - 8, right_x + 1)
+        for lx in (lx0, lx1):
+            vline(out, lx, y_top - 6, y_top, w_lo)
+            draw_lantern(out, lx, y_top - 8)
+    elif is_nocturnal and kind in ("pass", "supply", "outpost"):
+        lx = min(W - 8, right_x)
+        vline(out, lx, y_top - 5, y_top, wd_lo)
+        draw_lantern(out, lx, y_top - 7)
+    return out
+
+
 def build_landmark(prefix: str, region_idx: int, kind: str) -> Image.Image:
     pal = PALETTES[prefix]
     ink = pal[11]
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     BUILDERS[kind](img, region_idx, pal)
+    img = seat_on_diorama_terrace(img, region_idx, kind, pal)
     add_outline(img, ink)
     # 2x strict nearest-neighbor upscale -> 192x192 binary alpha!
     return img.resize((W * 2, H * 2), Image.Resampling.NEAREST)

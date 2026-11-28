@@ -1,8 +1,0 @@
-{
-  "action": "Idle",
-  "index": "001",
-  "pose": "Subtle breathing idle variation; shoulders settle slightly, same physical body size and stance.",
-  "effect": false,
-  "source": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-ef0d86e5-0f78-4558-822e-f578843216ba.png",
-  "prompt": "Exactly ONE full-body pixel-art game character pose. First attached image is STYLE ONLY: use its SIMPLE LOW-RES flat pixel construction; do not copy its mage identity or background. Large flat connected square pixel clusters, minimal face marks, about 12–18 solid design colors, broad material shapes, no fine ornaments or texture. Look like a nearest-neighbor enlarged tiny sprite, NOT a high-definition illustration. No gradients, glossy highlights, lighting shadows, blur, antialiasing, bloom or glow. Genuine alpha-transparent PNG, outside subject alpha 0. NO backdrop, painted checkerboard, floor, ground/contact/cast/drop shadow, ambient occlusion, text, panels, sprite sheet, duplicate figure or extra character. Fixed right-facing three-quarter view, complete body and equipment visible with transparent margins. Banneret 执旗官. Armored standard bearer in iron-blue armor and red sash, compact helmet, holding one iron spear with a small muted red rectangular battle banner near its tip. Broad clean fabric and armor regions, no heraldic lettering. Standard idle body height 50 logical pixels, 3.5 head-height body proportions. Second image is CANONICAL IDENTITY: keep the exact same character, palette, equipment and anatomy. Preserve physical body scale; do not zoom in on crouched/fallen poses. ONE pose at this instant: Subtle breathing idle variation; shoulders settle slightly, same physical body size and stance."
-}

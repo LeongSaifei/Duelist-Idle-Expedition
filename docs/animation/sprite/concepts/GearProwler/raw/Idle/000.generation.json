@@ -1,9 +1,0 @@
-{
-  "action": "Idle",
-  "index": "000",
-  "pose": "Neutral ready idle pose, whole creature and equipment visible.",
-  "effect": false,
-  "source": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-93eb86df-e726-4238-982f-54de87863094.png",
-  "prompt": "Exactly ONE pixel-art game sprite pose. First attached image is STYLE ONLY: use its SIMPLE LOW-RES flat pixel construction; do not copy its mage identity or background. Large flat connected square pixel clusters, minimal face marks, about 12–18 solid design colors, broad material shapes, no fine ornaments or texture. Look like a nearest-neighbor enlarged tiny sprite, NOT a high-definition illustration. No gradients, glossy highlights, lighting shadows, blur, antialiasing, bloom or glow. Genuine alpha-transparent PNG, outside subject alpha 0. NO backdrop, painted checkerboard, floor, ground/contact/cast/drop shadow, ambient occlusion, text, panels, sprite sheet, duplicate figure or extra character. Fixed right-facing three-quarter view, complete subject and equipment visible with transparent margins. GearProwler 齿轮潜伏. One quadruped mechanical cheetah automaton, four articulated brass legs and steel paws, broad bronze torso, short segmented metal tail, angular cat head with one cyan eye, one large clock spring on its back. No insect parts. Flat grouped metal shapes, Japanese antique clockwork fantasy. Standard idle body height 28 logical pixels, 2 head-height proportions. ONE pose at this instant: Neutral ready idle pose, whole creature and equipment visible.",
-  "date": "2026-10-29"
-}

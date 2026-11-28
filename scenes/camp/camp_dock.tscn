@@ -1,34 +1,19 @@
 [gd_scene format=3 uid="uid://ctxe7v2e7076v"]
 
-[ext_resource type="Script" path="res://scripts/views/camp_thunder.gd" id="thunder_sound"]
-[ext_resource type="Script" uid="uid://bwi60agbic765" path="res://scripts/views/camp_dock.gd" id="1_hy3a6"]
-[ext_resource type="Script" path="res://scripts/views/level_badge.gd" id="level_badge"]
-[ext_resource type="Script" path="res://scripts/views/season_icon.gd" id="season_icon"]
-[ext_resource type="Script" path="res://scripts/views/weather_icon.gd" id="weather_icon"]
-[ext_resource type="Script" path="res://scripts/views/camp_frame_shadow.gd" id="frame_shadow"]
+[ext_resource type="Script" path="res://scripts/views/camp/camp_thunder.gd" id="thunder_sound"]
+[ext_resource type="Script" uid="uid://bwi60agbic765" path="res://scripts/views/camp/camp_dock.gd" id="1_hy3a6"]
+[ext_resource type="Script" path="res://scripts/views/shared/level_badge.gd" id="level_badge"]
+[ext_resource type="Script" path="res://scripts/views/shared/season_icon.gd" id="season_icon"]
+[ext_resource type="Script" path="res://scripts/views/shared/weather_icon.gd" id="weather_icon"]
+[ext_resource type="Script" path="res://scripts/views/camp/camp_frame_shadow.gd" id="frame_shadow"]
 [ext_resource type="PackedScene" uid="uid://du3llfgiq1xm8" path="res://scenes/camp/camp_scenery.tscn" id="2_6syqt"]
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/town/town_lantern.tres" id="19_cnwr6"]
-[ext_resource type="Script" uid="uid://bw7ke6816d03i" path="res://scripts/views/camp_facility.gd" id="24_0buih"]
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/town/barracks.tres" id="25_epsjq"]
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/town/inn.tres" id="26_6q0lf"]
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/town/stone_well.tres" id="27_okm3i"]
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/town/grain_store.tres" id="28_u63hs"]
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/town/forge.tres" id="29_688qs"]
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/cart.tres" id="30_rnbb4"]
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/near/barrel_pile.tres" id="31_rvp15"]
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/tea_house.tres" id="32_dfpng"]
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/thatch_house.tres" id="33_od3us"]
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/parasol_bench.tres" id="34_68lqi"]
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/town/watchtower.tres" id="35_4vyuu"]
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/town/palisade_gate.tres" id="36_qnhl5"]
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/near/barrel_stack.tres" id="37_aollr"]
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/near/weapons.tres" id="38_wovpg"]
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/votive_board.tres" id="achievement_board"]
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/golden_pavilion.tres" id="achievement_hall"]
+[ext_resource type="Script" uid="uid://bw7ke6816d03i" path="res://scripts/views/camp/camp_facility.gd" id="24_0buih"]
 [ext_resource type="PackedScene" uid="uid://b7e6dpp48ipv6" path="res://scenes/camp/camp_foreground.tscn" id="camp_foreground"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/resources/reward.svg" id="plaque_achievements"]
 [ext_resource type="Texture2D" uid="uid://c6gkdb0g4exr5" path="res://assets/ui/icons/source/camp/camp.svg" id="plaque_camp"]
 [ext_resource type="Texture2D" uid="uid://03t2cbdvxa2p" path="res://assets/ui/icons/source/camp/forge.svg" id="plaque_forge"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/camp/shop.svg" id="plaque_shop"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/source/camp/bag.svg" id="shared_bag"]
 [ext_resource type="StyleBox" uid="uid://cakcxx05qvcsw" path="res://assets/ui/samurai/camp_plaque_normal.tres" id="plaque_normal"]
 [ext_resource type="Texture2D" uid="uid://dy65xnc8gtfwr" path="res://assets/ui/icons/source/combat/pvp.svg" id="plaque_pvp"]
 [ext_resource type="Texture2D" uid="uid://dalxxl0wv5dr0" path="res://assets/ui/icons/source/camp/member.svg" id="plaque_roster"]
@@ -107,24 +92,24 @@ content_margin_left = 20.0
 content_margin_right = 20.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ogott"]
-content_margin_left = 20.0
-content_margin_right = 20.0
+content_margin_left = 10.0
+content_margin_right = 10.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_2sa4p"]
-content_margin_left = 20.0
-content_margin_right = 20.0
+content_margin_left = 10.0
+content_margin_right = 10.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_r7laq"]
-content_margin_left = 20.0
-content_margin_right = 20.0
+content_margin_left = 10.0
+content_margin_right = 10.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5w43g"]
-content_margin_left = 20.0
-content_margin_right = 20.0
+content_margin_left = 10.0
+content_margin_right = 10.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_1sqko"]
-content_margin_left = 20.0
-content_margin_right = 20.0
+content_margin_left = 10.0
+content_margin_right = 10.0
 
 [node name="CampDock" type="Control" unique_id=841014373]
 material = SubResource("chrome_material")
@@ -145,10 +130,10 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 30.0
-offset_top = 32.0
-offset_right = -30.0
-offset_bottom = -1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -179,6 +164,29 @@ expand_icon = true
 metadata/game_ref = "home"
 metadata/dock_ref = "home"
 
+[node name="Bag" type="Button" parent="."]
+texture_filter = 1
+layout_mode = 0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -98.0
+offset_right = -33.0
+offset_bottom = 32.0
+tooltip_text = "行囊（B）"
+mouse_default_cursor_shape = 2
+theme_override_constants/h_separation = 4
+theme_override_constants/icon_max_width = 16
+theme_override_styles/normal = SubResource("StyleBoxEmpty_ogott")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_2sa4p")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_r7laq")
+theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_5w43g")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_1sqko")
+toggle_mode = true
+text = "行囊"
+icon = ExtResource("shared_bag")
+expand_icon = true
+metadata/dock_nav = "bag"
+
 [node name="Codex" type="Button" parent="."]
 texture_filter = 1
 layout_mode = 0
@@ -187,7 +195,7 @@ anchor_right = 0.5
 offset_left = -98.0
 offset_right = 0.0
 offset_bottom = 32.0
-tooltip_text = "异闻图鉴 · 快捷键 8"
+tooltip_text = "图鉴（8）"
 mouse_default_cursor_shape = 2
 theme_override_constants/h_separation = 6
 theme_override_constants/icon_max_width = 18
@@ -245,7 +253,7 @@ offset_top = 2.0
 offset_bottom = 30.0
 flat = true
 mouse_default_cursor_shape = 2
-tooltip_text = "打开本阵"
+tooltip_text = "本阵"
 accessibility_name = "营地等级，打开本阵"
 metadata/game_ref = "camp_shortcut"
 metadata/dock_ref = "camp_shortcut"
@@ -279,7 +287,7 @@ offset_bottom = 30.0
 toggle_mode = true
 flat = true
 mouse_default_cursor_shape = 2
-tooltip_text = "打开营地历书"
+tooltip_text = "历书（7）"
 accessibility_name = "营地历书"
 metadata/dock_nav = "almanac"
 
@@ -380,11 +388,10 @@ layout_mode = 1
 anchors_preset = -1
 anchor_right = 0.2
 anchor_bottom = 1.0
-offset_left = 31.0
+offset_left = 24.0
 offset_top = 35.0
-offset_right = 18.6
+offset_right = 4.0
 offset_bottom = -3.0
-tooltip_text = "居所 · 成员档案、修习与兵装强化"
 mouse_default_cursor_shape = 2
 theme_type_variation = &"FacilityButton"
 toggle_mode = true
@@ -406,7 +413,6 @@ offset_bottom = -23.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-texture = ExtResource("25_epsjq")
 expand_mode = 1
 metadata/roof_tile = 46
 metadata/camp_artwork = true
@@ -447,7 +453,6 @@ offset_bottom = -20.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-texture = ExtResource("26_6q0lf")
 expand_mode = 1
 stretch_mode = 4
 metadata/window_tile = 39
@@ -487,7 +492,6 @@ offset_top = -48.0
 offset_right = 76.39999
 offset_bottom = -18.0
 mouse_filter = 2
-texture = ExtResource("27_okm3i")
 expand_mode = 1
 metadata/roof_tile = 51
 metadata/camp_artwork = true
@@ -562,62 +566,18 @@ texture_filter = 1
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.2
-anchor_right = 0.4
+anchor_right = 0.38
 anchor_bottom = 1.0
-offset_left = 18.6
+offset_left = 4.0
 offset_top = 35.0
-offset_right = 6.2
+offset_right = 0.0
 offset_bottom = -3.0
-tooltip_text = "兵装暂未开放"
-focus_mode = 0
-mouse_default_cursor_shape = 0
+focus_mode = 2
+mouse_default_cursor_shape = 2
 theme_type_variation = &"FacilityButton"
 toggle_mode = true
 script = ExtResource("24_0buih")
 metadata/dock_nav = "forge"
-disabled = true
-
-[node name="GrainStore" type="TextureRect" parent="Forge" unique_id=1016906766]
-texture_filter = 1
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -3.8000183
-offset_top = -72.0
-offset_right = 56.19998
-offset_bottom = -23.0
-grow_horizontal = 2
-grow_vertical = 0
-mouse_filter = 2
-texture = ExtResource("28_u63hs")
-expand_mode = 1
-stretch_mode = 4
-metadata/roof_tile = 47
-metadata/camp_artwork = true
-
-[node name="SoftShadow" type="ColorRect" parent="Forge/GrainStore" unique_id=1037866941]
-material = SubResource("backdrop_material")
-show_behind_parent = true
-layout_mode = 0
-offset_left = 3.0
-offset_top = 62.0
-offset_right = 65.0
-offset_bottom = 63.0
-mouse_filter = 2
-color = Color(0.32549, 0.388235, 0.266667, 0.188235)
-
-[node name="ContactShadow" type="ColorRect" parent="Forge/GrainStore" unique_id=436912940]
-show_behind_parent = true
-layout_mode = 0
-offset_left = 5.0
-offset_top = 61.0
-offset_right = 63.0
-offset_bottom = 64.0
-mouse_filter = 2
-color = Color(0.32549, 0.388235, 0.266667, 0.270588)
 
 [node name="Forge" type="TextureRect" parent="Forge" unique_id=1069028836]
 texture_filter = 1
@@ -627,14 +587,13 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -81.800026
+offset_left = -52.0
 offset_top = -98.0
-offset_right = 19.99997
+offset_right = 49.8
 offset_bottom = -20.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-texture = ExtResource("29_688qs")
 expand_mode = 1
 stretch_mode = 4
 metadata/window_tile = 40
@@ -662,6 +621,44 @@ offset_bottom = 69.0
 mouse_filter = 2
 color = Color(0.32549, 0.388235, 0.266667, 0.270588)
 
+[node name="BarrelPile" type="TextureRect" parent="Forge" unique_id=1752305642]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -64.0
+offset_top = -31.0
+offset_right = -38.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+expand_mode = 1
+metadata/camp_artwork = true
+
+[node name="SoftShadow" type="ColorRect" parent="Forge/BarrelPile" unique_id=994317739]
+material = SubResource("backdrop_material")
+show_behind_parent = true
+layout_mode = 0
+offset_top = 19.0
+offset_right = 26.0
+offset_bottom = 20.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.188235)
+
+[node name="ContactShadow" type="ColorRect" parent="Forge/BarrelPile" unique_id=524073538]
+show_behind_parent = true
+layout_mode = 0
+offset_left = 2.0
+offset_top = 18.0
+offset_right = 24.0
+offset_bottom = 21.0
+mouse_filter = 2
+color = Color(0.32549, 0.388235, 0.266667, 0.270588)
+
 [node name="Cart" type="TextureRect" parent="Forge" unique_id=2055930991]
 texture_filter = 1
 layout_mode = 1
@@ -670,14 +667,13 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = 37.19998
+offset_left = 36.0
 offset_top = -47.0
-offset_right = 87.19998
+offset_right = 86.0
 offset_bottom = -18.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-texture = ExtResource("30_rnbb4")
 expand_mode = 1
 metadata/camp_artwork = true
 
@@ -702,45 +698,6 @@ offset_bottom = 31.0
 mouse_filter = 2
 color = Color(0.32549, 0.388235, 0.266667, 0.270588)
 
-[node name="BarrelPile" type="TextureRect" parent="Forge" unique_id=1752305642]
-texture_filter = 1
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -85.60001
-offset_top = -31.0
-offset_right = -59.60001
-offset_bottom = -12.0
-grow_horizontal = 2
-grow_vertical = 0
-mouse_filter = 2
-texture = ExtResource("31_rvp15")
-expand_mode = 1
-metadata/camp_artwork = true
-
-[node name="SoftShadow" type="ColorRect" parent="Forge/BarrelPile" unique_id=994317739]
-material = SubResource("backdrop_material")
-show_behind_parent = true
-layout_mode = 0
-offset_top = 19.0
-offset_right = 26.0
-offset_bottom = 20.0
-mouse_filter = 2
-color = Color(0.32549, 0.388235, 0.266667, 0.188235)
-
-[node name="ContactShadow" type="ColorRect" parent="Forge/BarrelPile" unique_id=524073538]
-show_behind_parent = true
-layout_mode = 0
-offset_left = 2.0
-offset_top = 18.0
-offset_right = 24.0
-offset_bottom = 21.0
-mouse_filter = 2
-color = Color(0.32549, 0.388235, 0.266667, 0.270588)
-
 [node name="Plaque" type="Panel" parent="Forge" unique_id=1234164389]
 material = SubResource("chrome_material")
 layout_mode = 0
@@ -748,9 +705,9 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -41.0
+offset_left = -36.0
 offset_top = -19.0
-offset_right = 41.0
+offset_right = 36.0
 offset_bottom = -1.0
 mouse_filter = 2
 theme_override_styles/panel = ExtResource("plaque_normal")
@@ -789,12 +746,12 @@ metadata/facility_ref = "caption"
 [node name="Camp" type="Button" parent="." unique_id=1334673403]
 texture_filter = 1
 layout_mode = 0
-anchor_left = 0.4
-anchor_right = 0.6
+anchor_left = 0.38
+anchor_right = 0.62
 anchor_bottom = 1.0
-offset_left = 6.2
+offset_left = 0.0
 offset_top = 35.0
-offset_right = -6.2
+offset_right = 0.0
 offset_bottom = -3.0
 mouse_default_cursor_shape = 2
 theme_type_variation = &"FacilityButton"
@@ -818,7 +775,6 @@ offset_bottom = -24.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-texture = ExtResource("32_dfpng")
 expand_mode = 1
 metadata/window_tile = 44
 metadata/camp_artwork = true
@@ -860,7 +816,6 @@ offset_bottom = -19.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-texture = ExtResource("33_od3us")
 expand_mode = 1
 stretch_mode = 4
 metadata/window_tile = 45
@@ -903,7 +858,6 @@ offset_bottom = -18.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-texture = ExtResource("34_68lqi")
 expand_mode = 1
 metadata/roof_tile = 50
 metadata/camp_artwork = true
@@ -978,14 +932,13 @@ metadata/facility_ref = "caption"
 texture_filter = 1
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.6
+anchor_left = 0.62
 anchor_right = 0.8
 anchor_bottom = 1.0
-offset_left = -6.2
+offset_left = 0.0
 offset_top = 35.0
-offset_right = -18.6
+offset_right = -4.0
 offset_bottom = -3.0
-tooltip_text = "功绩阁 · 成就册 · 6"
 mouse_default_cursor_shape = 2
 theme_type_variation = &"FacilityButton"
 toggle_mode = true
@@ -1007,7 +960,6 @@ offset_bottom = -20.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-texture = ExtResource("achievement_hall")
 expand_mode = 1
 stretch_mode = 4
 metadata/window_tile = 41
@@ -1047,7 +999,6 @@ offset_top = -48.0
 offset_right = 86.39999
 offset_bottom = -18.0
 mouse_filter = 2
-texture = ExtResource("achievement_board")
 expand_mode = 1
 metadata/roof_tile = 49
 metadata/camp_artwork = true
@@ -1137,9 +1088,9 @@ layout_mode = 0
 anchor_left = 0.8
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -18.6
+offset_left = -4.0
 offset_top = 35.0
-offset_right = -31.0
+offset_right = -24.0
 offset_bottom = -3.0
 mouse_default_cursor_shape = 2
 theme_type_variation = &"FacilityButton"
@@ -1162,7 +1113,6 @@ offset_bottom = -6.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-texture = ExtResource("35_4vyuu")
 expand_mode = 1
 stretch_mode = 4
 metadata/window_tile = 42
@@ -1201,7 +1151,6 @@ offset_top = -79.0
 offset_right = 40.39999
 offset_bottom = -20.0
 mouse_filter = 2
-texture = ExtResource("36_qnhl5")
 expand_mode = 1
 metadata/roof_tile = 48
 metadata/camp_artwork = true
@@ -1239,7 +1188,6 @@ offset_top = -39.0
 offset_right = -59.60001
 offset_bottom = -18.0
 mouse_filter = 2
-texture = ExtResource("37_aollr")
 expand_mode = 1
 metadata/camp_artwork = true
 
@@ -1275,7 +1223,6 @@ offset_top = -42.0
 offset_right = 79.39999
 offset_bottom = -18.0
 mouse_filter = 2
-texture = ExtResource("38_wovpg")
 expand_mode = 1
 metadata/camp_artwork = true
 
@@ -1339,7 +1286,7 @@ layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"CaptionLabel"
 theme_override_colors/font_color = Color(0.203922, 0.266667, 0.243137, 1)
-text = "竞技场"
+text = "演武道场"
 horizontal_alignment = 1
 vertical_alignment = 1
 metadata/facility_ref = "caption"
@@ -1348,9 +1295,9 @@ metadata/facility_ref = "caption"
 layout_mode = 1
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 30.0
-offset_top = 32.0
-offset_right = -30.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
 offset_bottom = -24.0
 mouse_filter = 2
 material = SubResource("air_material")
@@ -1361,9 +1308,9 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 30.0
+offset_left = 0.0
 offset_top = 32.0
-offset_right = -30.0
+offset_right = 0.0
 offset_bottom = -1.0
 grow_horizontal = 2
 grow_vertical = 2
@@ -1384,7 +1331,6 @@ offset_bottom = -20.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-texture = ExtResource("19_cnwr6")
 expand_mode = 1
 metadata/ground_light = Vector4(0.5, 1.0, 1.7, 0.67)
 
@@ -1413,10 +1359,10 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 30.0
-offset_top = 32.0
-offset_right = -30.0
-offset_bottom = -1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2

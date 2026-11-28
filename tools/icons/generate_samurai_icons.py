@@ -7,6 +7,7 @@ tracing, embedded fonts, external images, filters or third-party Python modules.
 from pathlib import Path
 import hashlib
 import json
+import math
 from icon_paths import source_file, source_uri
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -119,26 +120,6 @@ add('armor','兵装',
  body=path('M6.4 4 L9.5 5.4 H14.4 L17.6 4 L20.8 8.7 L17.7 11.4 L18.5 20.4 Q12 22 5.4 20.3 L6.3 11.3 L3.2 8.6 Z','iron'),
  plates=path('M8.5 7.5 H15.4 L16.4 18.5 H7.7 Z','lacquer')+line('M8.3 10.2 H15.6 M8.1 13 H15.9 M7.9 15.8 H16.1',LIGHT,.65)+line('M10.2 8.6 V17.4 M13.8 8.6 V17.4',SOFT,.45),
  straps=path('M5.1 7.2 L7.6 6.2 L8 10 L5.6 11 Z','leather')+path('M16.4 6.2 L18.8 7.1 L18.1 11 L15.9 10 Z','leather'))
-add('accessory','护符',
- cord=line('M10 6 C5.4 2.6 10.3 .9 12.5 5.1 C17 1 20 5.1 15.2 7.4',RED,1),
- pouch=path('M7 8.6 L12 5 L17 8.5 L18.5 19.6 Q12 22.4 5.6 19.7 Z','lacquer')+path('M8.6 10.7 H15.2 L15.7 17.6 H8.2 Z','paper')+line('M11.8 11.7 L10.7 14.2 H13.5 L12.4 16.3',RED,.8),
- tassel=line('M10.6 21 L9.9 22.4 M12.7 21 V22.6 M14.4 20.7 L15 22.3',GOLD,.7))
-add('skill','战技',
- ring=line('M6.9 5.4 Q12 2.9 17.3 6.7 M18.9 10 Q21.1 16.8 14.7 20.5 M9.5 20.5 Q3.4 19 3.6 12.5',SOFT,.75),
- seal=path('M12 3.4 L14.4 9.3 L20.5 11.8 L14.5 14.7 L12.3 20.7 L9.6 14.8 L3.5 12.3 L9.7 9.3 Z','lacquer')+path('M12 8.1 L15.9 12 L12.1 16 L8 12.1 Z','brass'),
- core=dot(12,12,1.2,LIGHT))
-add('health','生命',
- heart=path('M12 7.1 C8.3 1 2.6 4.2 3.2 9.7 C3.7 14 8.2 18.5 12 21 C16 18.5 20.2 14.3 20.8 9.7 C21.5 4.3 15.8 1 12 7.1 Z','lacquer'),
- light=line('M6.2 8.1 Q6.7 5.6 9 6.6 M5.8 10.2 L6.6 12.3',LIGHT,.8),
- stitch=line('M13.8 17.8 L15.3 16.4',GOLD,.7))
-add('defense','防御',
- shield=path('M4.2 5.1 L12 2.9 L19.8 5.1 L19 13.8 Q16.9 18.6 12 21.5 Q7.1 18.7 5 13.9 Z','iron'),
- boss=path('M7.1 7.6 L12 6.1 L16.8 7.5 L16.3 12.8 Q14.7 16.1 12 17.8 Q9.1 16.1 7.7 12.9 Z','brass')+line('M12 6.7 V16.9',LIGHT,.7),
- rivets=dot(5.8,6.3,.45,LIGHT)+dot(18.1,6.3,.45,LIGHT)+line('M7.8 16.4 L8.5 15.2',SOFT,.6))
-add('speed','攻击间隔',
- clock=ellipse(12,13.2,8,8,'brass')+ellipse(12,13.2,6.2,6.2,'paper',SOFT,.65),
- handle=path('M9.2 2.8 H14.8 V5.1 H9.2 Z','iron')+line('M18 5.7 L19.4 7.2',SOFT,1.6),
- hand=line('M12 8.4 V13.3 L15.4 15.6',RED,1.05)+dot(12,13.2,.85,GOLD)+line('M6.7 13.2 H7.8 M16.2 13.2 H17.3 M12 17.6 V18.6',SOFT,.6))
 
 # Travel, records and camp actions.
 add('home','本阵',
@@ -196,9 +177,19 @@ add('reset','重新启程',
 add('help','操作指南',
  page=path('M5 4.4 H18.7 V20.8 H5 Z','paper')+rect(3.2,3.1,3.4,18.7,'wood',1)+rect(17.4,3.1,3.4,18.7,'wood',1),
  question=line('M9.3 8.4 Q9.6 5.7 12.6 6.2 Q16 6.7 14.6 9.7 Q14.1 10.7 12.2 11.7 V14',RED,1.35)+dot(12.2,16.8,.85,RED))
+def _gear_path(cx=12.0, cy=12.0, teeth=6, r_out=9.3, r_in=6.5, tip_half=11.0, base_half=16.5):
+ pts = []
+ for i in range(teeth):
+  a = i * (360.0 / teeth) - 90.0
+  for deg, r in [(a - base_half, r_in), (a - tip_half, r_out), (a + tip_half, r_out), (a + base_half, r_in)]:
+   rad = math.radians(deg)
+   pts.append(f'{cx + r * math.cos(rad):.2f} {cy + r * math.sin(rad):.2f}')
+ return 'M' + ' L'.join(pts) + ' Z'
+
+_gear_ring = 'M12 7.4 A4.6 4.6 0 1 1 11.99 7.4 Z M12 10.0 A2.0 2.0 0 1 0 12.01 10.0 Z'
 add('settings','设置',
- cog=path('M9.6 2.9 H14.3 L14.8 5.7 L17.1 6.8 L19.6 5.8 L21.7 9.4 L19.6 11.2 V13.7 L21.2 15.7 L18.7 19.1 L16.3 17.9 L14.1 19 L13.8 21.3 H9.7 L9.1 18.9 L6.9 17.8 L4.4 18.9 L2.5 15.4 L4.5 13.5 V11 L2.3 9.2 L4.6 5.8 L7.1 6.8 L9.3 5.6 Z','iron'),
- hub=ellipse(12,12.1,4.4,4.4,'brass')+ellipse(12,12.1,2.3,2.3,'#655744',SOFT,.65)+line('M11.5 10.6 L12.8 13.2',LIGHT,.75))
+ cog=path(_gear_path(),'iron'),
+ hub=path(_gear_ring,'brass',fill_rule='evenodd')+line('M9.4 9.7 A3.6 3.6 0 0 1 13.6 8.6',LIGHT,.75))
 add('move','移动窗口',
  compass=path('M12 2.3 L15.1 6.3 L13.2 6.1 V10.7 H17.6 V8.7 L21.8 12 L17.6 15.2 V13.2 H13.2 V17.6 H15.2 L12 21.9 L8.8 17.6 H10.7 V13.2 H6.2 V15.1 L2.2 12 L6.2 8.8 V10.7 H10.7 V6.1 H8.9 Z','paper'),
  hub=ellipse(12,12,2.6,2.6,'brass')+dot(12,12,.6,LIGHT))
@@ -210,8 +201,8 @@ add('exit','退出游戏',
  door=path('M4.6 4 H15.7 V20.7 H4.6 Z','wood')+path('M7 6.7 H13.7 V18.8 H7 Z','#64513e')+path('M7 6.7 L10.2 8.4 V18.2 L7 18.8 Z','leather')+dot(9,13.2,.4,LIGHT),
  arrow=path('M12 10.4 H17 V7.9 L22 12.1 L17 16.6 V13.9 H12 Z','paper'))
 add('compact','悬浮窗口',
- frame=rect(2.9,3.7,17.9,15.3,'iron',1)+path('M3 4 H20.7 V7.6 H3 Z','wood')+dot(5.2,5.8,.45,LIGHT)+dot(7,5.8,.45,LIGHT),
- small=rect(12,12.2,9.2,8.8,'paper',.8)+line('M14.2 16.8 L17.6 19.3 M17.6 16.2 V19.3 H14.7',RED,.9))
+ frame=rect(2.8,3.2,17.4,14.2,'paper',1.2)+path('M2.8 4.4 Q2.8 3.2 4.0 3.2 H19.0 Q20.2 3.2 20.2 4.4 V6.6 H2.8 Z','wood')+line('M6.6 9.0 L11.4 12.8 M11.4 9.5 V12.8 H8.0',RED,1.35),
+ small=rect(10.8,12.8,10.4,8.0,'brass',1.1)+line('M12.6 14.9 H19.4',LIGHT,.85)+dot(18.2,18.2,.9,RED))
 add('pvp','切磋',
  left=path('M4.1 3.8 L7.9 5.1 L17.4 17 L15.2 18.8 L5 7.9 Z','iron')+path('M13.4 18.1 L18 14.4 L19.5 16.1 L15 20 Z','brass')+path('M16 19.1 L18 17.4 L21.1 20.7 L19 22 Z','lacquer'),
  right=path('M19.8 3.8 L16.1 5.1 L6.5 17 L8.8 18.8 L19 7.9 Z','iron')+path('M10.6 18.1 L6 14.4 L4.5 16.1 L9 20 Z','brass')+path('M8 19.1 L6 17.4 L2.9 20.7 L5 22 Z','lacquer'))
@@ -245,10 +236,6 @@ add('monster','魔物',
  face=path('M5.5 9.1 L8.5 5.5 L15.6 5.4 L18.6 9.1 L18.4 16.4 L14.8 21 H9.1 L5.6 16.4 Z','lacquer'),
  eyes=path('M7.3 10.3 L10.4 11.5 L9.3 13.3 L6.9 12.4 Z','paper')+path('M16.7 10.3 L13.6 11.5 L14.7 13.3 L17.1 12.4 Z','paper'),
  fangs=path('M9.1 16.2 L10.5 16.7 L9.7 19 Z','paper',SOFT,.5)+path('M14.9 16.2 L13.5 16.7 L14.3 19 Z','paper',SOFT,.5))
-add('familiar','灵宠',
- ears=path('M4.4 11.8 L5.6 3.5 L10.4 7.7 Z','paper')+path('M19.6 11.8 L18.4 3.5 L13.6 7.7 Z','paper')+line('M6.3 6.5 L6.4 9.9 M17.7 6.5 L17.6 9.9',RED,.8),
- head=path('M5.3 9.2 L9.1 6.9 H14.9 L18.7 9.2 L20.5 14 L15.6 18.8 L12 21.1 L8.4 18.8 L3.5 14 Z','paper')+path('M8.2 13.5 L12 17.4 L15.8 13.5 L15 18.6 L12 20.2 L9 18.6 Z','leather',SOFT,.5),
- eyes=line('M6.8 12.4 L9.3 13.4 M17.2 12.4 L14.7 13.4',RED,1)+path('M10.6 16.9 H13.4 L12 18.4 Z',INK,INK,.5))
 
 # Separate symbols for formerly unrelated actions that shared one old glyph.
 add('refresh','刷新天赋',
@@ -295,6 +282,64 @@ add('tools','开发工具',
 add('folder','打开目录',
  back=path('M3.1 5 H9.6 L11.3 7 H20.6 V20.2 H3.1 Z','wood'),
  front=path('M3.4 10 H21.8 L19.9 20.4 H2.4 Z','paper')+line('M5.4 12 H18.9',LIGHT,.7))
+
+# Expanded Edo domain icons: Forge stations, Camp social/almanac/ema, Audio & Save I/O.
+add('inscription','刀铭',
+ blade=path('M6.8 16.8 L16.2 4.6 L20.2 3.8 L19.4 7.8 L10.0 19.4 Z','iron')+line('M9.2 15.8 L17.6 6.2',LIGHT,.7),
+ runes=line('M11.6 12.6 L13.4 10.6 M14.2 9.6 L15.8 7.8',GOLD,1.15)+dot(16.8,6.5,.65,GOLD),
+ tassel=path('M4.0 18.2 L7.2 15.6 L9.4 17.8 L6.2 20.6 Z','lacquer')+line('M4.6 19.6 L3.6 21.0',GOLD,.8))
+add('smelt','熔炉',
+ crucible=path('M4.4 11.2 H19.6 L18.0 20.2 H6.0 Z','iron')+path('M5.6 12.4 H18.4 L17.4 18.6 H6.6 Z','#586b64')+line('M7.0 19.2 H17.0',SOFT,.8),
+ molten=ellipse(12,11.2,7.2,2.1,'amber')+ellipse(12,11.0,4.6,1.1,'brass','none',0),
+ flames=path('M8.0 10.4 Q9.4 6.2 12.0 4.0 Q14.8 6.4 16.0 10.4 Z','lacquer')+path('M10.0 10.4 Q11.4 7.4 12.2 6.0 Q13.4 7.8 14.0 10.4 Z','brass'))
+add('doctrine','军械研造',
+ scroll=path('M4.2 4.8 H18.2 V19.2 H4.2 Z','paper')+rect(3.0,3.8,16.4,2.4,'wood',.6)+rect(3.0,17.8,16.4,2.4,'wood',.6)+line('M6.8 8.8 H14.8 M6.8 11.8 H13.0 M6.8 14.8 H11.6',SOFT,.8),
+ brush=path('M14.2 14.4 L19.6 8.2 L21.0 9.6 L15.6 15.8 L13.4 16.6 Z','lacquer')+dot(13.6,16.4,.7,INK))
+add('oil','战备油膏',
+ bottle=path('M9.4 6.6 H14.6 V9.4 L18.2 13.0 Q19.2 18.6 15.4 20.4 H8.6 Q4.8 18.6 5.8 13.0 L9.4 9.4 Z','jade')+path('M7.2 14.6 H16.8 Q16.8 18.4 14.2 19.2 H9.8 Q7.2 18.4 7.2 14.6 Z','amber',SOFT,.5),
+ stopper=rect(9.6,3.8,4.8,3.0,'wood',.6),
+ drop=path('M18.0 6.2 Q19.8 8.4 18.0 10.2 Q16.2 8.4 18.0 6.2 Z','amber',INK,.65))
+add('almanac','营地历书',
+ page=rect(4.0,5.0,16.0,15.6,'paper',.9)+path('M4.0 5.0 H20.0 V9.4 H4.0 Z','lacquer')+dot(8.2,7.2,.8,LIGHT)+dot(15.8,7.2,.8,LIGHT),
+ rings=line('M8.2 3.4 V6.4 M15.8 3.4 V6.4',GOLD,1.3),
+ moon=path('M12.6 11.6 A3.4 3.4 0 1 0 15.4 16.6 A2.6 2.6 0 1 1 12.6 11.6 Z','brass',INK,.65)+line('M7.2 18.0 H16.8',SOFT,.7))
+add('ema','功绩绘马',
+ cord=line('M9.4 5.6 Q12.0 2.4 14.6 5.6',RED,1.1),
+ board=path('M12.0 5.4 L19.8 9.2 V19.8 H4.2 V9.2 Z','wood')+path('M12.0 6.6 L18.4 9.8 V18.4 H5.6 V9.8 Z','leather',SOFT,.45)+dot(12.0,8.2,.8,INK),
+ seal=rect(9.4,11.6,5.2,5.0,'lacquer',.4)+line('M10.6 14.1 H13.4 M12.0 12.6 V15.6',LIGHT,.7))
+add('tea','茶话',
+ bowl=path('M4.2 11.6 H19.8 Q19.2 18.8 15.2 20.2 H8.8 Q4.8 18.8 4.2 11.6 Z','wood')+ellipse(12,11.6,7.8,2.2,'jade')+line('M7.4 17.6 Q12.0 19.0 16.6 17.6',LIGHT,.6),
+ steam=line('M9.2 8.4 C7.8 6.8 10.6 5.4 9.4 3.6 M14.8 8.4 C16.2 6.8 13.4 5.4 14.6 3.6',LIGHT,.95))
+add('gift','赠礼',
+ box=rect(4.2,9.2,15.6,11.2,'lacquer',.9)+rect(3.4,7.4,17.2,3.4,'lacquer',.7)+path('M10.4 7.4 H13.6 V20.4 H10.4 Z','brass',INK,.65)+path('M4.2 13.6 H19.8 V15.8 H4.2 Z','brass',INK,.55),
+ bow=path('M12.0 7.4 Q8.4 3.4 6.6 5.6 Q6.4 7.8 11.2 7.6 Z','brass')+path('M12.0 7.4 Q15.6 3.4 17.4 5.6 Q17.6 7.8 12.8 7.6 Z','brass'))
+add('bond','情谊',
+ petals=ellipse(12.0,7.2,3.1,3.1,'lacquer')+ellipse(7.4,10.6,3.1,3.1,'lacquer')+ellipse(16.6,10.6,3.1,3.1,'lacquer')+ellipse(9.2,15.8,3.1,3.1,'lacquer')+ellipse(14.8,15.8,3.1,3.1,'lacquer'),
+ core=ellipse(12.0,11.8,2.8,2.8,'brass')+dot(12.0,11.8,.9,LIGHT),
+ tassel=line('M10.2 18.4 L8.8 20.8 M13.8 18.4 L15.2 20.8',GOLD,1.1))
+add('audio','声响',
+ bell=path('M12.0 4.4 Q16.6 5.4 16.8 11.8 L18.4 15.8 H5.6 L7.2 11.8 Q7.4 5.4 12.0 4.4 Z','brass')+ellipse(12.0,17.2,2.2,2.0,'wood')+dot(12.0,4.0,.9,GOLD),
+ waves=line('M19.2 8.2 Q21.2 11.6 19.2 15.0 M4.8 8.2 Q2.8 11.6 4.8 15.0',GOLD,1.1))
+add('mute','静音',
+ bell=path('M12.0 4.4 Q16.6 5.4 16.8 11.8 L18.4 15.8 H5.6 L7.2 11.8 Q7.4 5.4 12.0 4.4 Z','iron')+ellipse(12.0,17.2,2.2,2.0,'wood'),
+ slash=line('M4.6 4.8 L19.4 19.4',RED,2.2)+line('M5.0 4.4 L19.8 19.0',LIGHT,.65))
+add('export','导出存档',
+ tray=path('M4.0 12.6 H6.8 V17.6 H17.2 V12.6 H20.0 V20.4 H4.0 Z','wood')+line('M7.0 18.8 H17.0',LIGHT,.65),
+ arrow=path('M12.0 3.6 L17.6 9.4 H14.2 V15.4 H9.8 V9.4 H6.4 Z','brass'))
+add('import','导入存档',
+ tray=path('M4.0 12.6 H6.8 V17.6 H17.2 V12.6 H20.0 V20.4 H4.0 Z','wood')+line('M7.0 18.8 H17.0',LIGHT,.65),
+ arrow=path('M9.8 3.6 H14.2 V9.6 H17.6 L12.0 15.4 L6.4 9.6 H9.8 Z','jade'))
+add('fast_forward','战斗倍速',
+ left=path('M4.2 5.4 L12.4 12.0 L4.2 18.6 Z','brass'),
+ right=path('M11.8 5.4 L20.0 12.0 L11.8 18.6 Z','brass'))
+add('bag','行囊',
+ body=path('M5.2 9.4 Q5 19.6 7.4 20.6 H16.6 Q19 19.6 18.8 9.4 Z','leather')+line('M7.4 16.8 H16.6',SOFT,.65),
+ flap=path('M4.6 8.2 Q12 5.4 19.4 8.2 L18.2 13.6 Q12 15.2 5.8 13.6 Z','wood')+path('M8.8 6.4 Q12 3.2 15.2 6.4','none',INK,1.3),
+ clasp=rect(10.6,12.2,2.8,3.2,'brass',.4)+dot(12,13.8,.5,LIGHT))
+add('shop','万屋',
+ roof=path('M2.6 8.2 L5.2 4.2 H18.8 L21.4 8.2 Z','lacquer')+line('M5.4 6.2 H18.6',LIGHT,.65),
+ noren=rect(4.2,8.4,4.8,6.0,'jade',.2)+rect(9.6,8.4,4.8,6.0,'jade',.2)+rect(15.0,8.4,4.8,6.0,'jade',.2)+line('M6.6 10.2 V12.6 M12 10.2 V12.6 M17.4 10.2 V12.6',LIGHT,.65),
+ counter=rect(3.8,14.8,16.4,5.6,'wood',.3)+rect(6.2,16.2,11.6,2.2,'brass',.3))
 
 
 def main():

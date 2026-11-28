@@ -6,7 +6,7 @@ from PIL import Image
 from build_expedition_layers import normals
 
 ROOT=Path(__file__).resolve().parents[2]
-SOURCE=ROOT/'assets/backgrounds/authoring/source/expedition/roadside'
+SOURCE=ROOT/'archive/sources/backgrounds/authoring/source/expedition/roadside'
 TARGET=ROOT/'assets/backgrounds/frames/expedition/roadside'
 LAYERS=ROOT/'assets/backgrounds/frames/expedition/layers'
 NAMES=['reed_clump','moss_boulders','road_shrine','rope_fence','supply_stack','flower_bank']
@@ -32,7 +32,7 @@ def main():
     # Retain the newer cloud/river drawings at a finer native grid with their
     # original colors, rather than forcing the coarse valley palette onto them.
     for name,size in [('cloud_banks',(720,96)),('creek',(768,224))]:
-        path=SOURCE/'creek_detail.png' if name=='creek' else ROOT/'assets/backgrounds/authoring/source/expedition/layers'/(name+'.png')
+        path=SOURCE/'creek_detail.png' if name=='creek' else ROOT/'archive/sources/backgrounds/authoring/source/expedition/layers'/(name+'.png')
         original=Image.open(path).convert('RGBA')
         original.putalpha(original.getchannel('A').point(lambda a:255 if a>=220 else 0))
         canvas=Image.new('RGBA',size)
@@ -63,7 +63,7 @@ def main():
         metadata['layers'][name]['active']=False
     metadata['layers']['cloud_banks']['native_size']=[720,96]
     metadata['layers']['creek']['native_size']=[768,224]
-    metadata['layers']['creek']['source']='assets/backgrounds/authoring/source/expedition/roadside/creek_detail.png'
+    metadata['layers']['creek']['source']='archive/sources/backgrounds/authoring/source/expedition/roadside/creek_detail.png'
     metadata['layers']['creek']['sha256']=hashlib.sha256((SOURCE/'creek_detail.png').read_bytes()).hexdigest()
     metadata['active_camp_animations']=['mid/maple_tree','mid/boulder','mid/stone_pagoda']
     layer_meta.write_text(json.dumps(metadata,ensure_ascii=False,indent=2)+'\n')

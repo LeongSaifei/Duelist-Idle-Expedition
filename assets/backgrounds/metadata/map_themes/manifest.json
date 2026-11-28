@@ -4,92 +4,80 @@
   "prompt_file": "res://assets/backgrounds/authoring/source/map_themes/prompts.json",
   "assets": {
     "environment/spring_mist": {
-      "atlas": "assets/backgrounds/frames/map_themes/spring_mist.png",
-      "file": "assets/backgrounds/frames/map_themes/spring_mist.png",
+      "atlas": "assets/backgrounds/frames/map_themes/fieldwork/spring_shrine_vista.png",
+      "file": "assets/backgrounds/frames/map_themes/fieldwork/spring_shrine_vista.png",
       "size": [
-        1536,
-        1024
+        576,
+        384
       ],
       "region": [
         0,
         0,
-        1536,
-        1024
+        576,
+        384
       ],
       "anchor": [
         0,
         0
       ],
-      "kind": "background",
-      "source": "res://assets/backgrounds/authoring/source/map_themes/spring_mist.png",
-      "source_sha256": "94a46001ec99fed6fda74fbbcf8dfb4ccd356b884e1cba16401ecbcf30f2fb67",
-      "sha256": "e6b72507991420d8c922f6c9818f0e113b6379d9325d3061c599f082b04e1dde"
+      "kind": "background"
     },
     "environment/summer_peaks": {
-      "atlas": "assets/backgrounds/frames/map_themes/summer_peaks.png",
-      "file": "assets/backgrounds/frames/map_themes/summer_peaks.png",
+      "atlas": "assets/backgrounds/frames/map_themes/fieldwork/summer_grove_vista.png",
+      "file": "assets/backgrounds/frames/map_themes/fieldwork/summer_grove_vista.png",
       "size": [
-        1536,
-        1024
+        576,
+        384
       ],
       "region": [
         0,
         0,
-        1536,
-        1024
+        576,
+        384
       ],
       "anchor": [
         0,
         0
       ],
-      "kind": "background",
-      "source": "res://assets/backgrounds/authoring/source/map_themes/summer_peaks.png",
-      "source_sha256": "e33e7afb3bbca069451bfcfc72c2cb7414ef56839358f4dae993570bc2e2ed4b",
-      "sha256": "3789573b43fb38ded5d6e5c811e784ed4296b150d0f8ecf326e82696f90a3a57"
+      "kind": "background"
     },
     "environment/autumn_mountains": {
-      "atlas": "assets/backgrounds/frames/map_themes/autumn_mountains.png",
-      "file": "assets/backgrounds/frames/map_themes/autumn_mountains.png",
+      "atlas": "assets/backgrounds/frames/map_themes/fieldwork/autumn_court_vista.png",
+      "file": "assets/backgrounds/frames/map_themes/fieldwork/autumn_court_vista.png",
       "size": [
-        1536,
-        1024
+        576,
+        384
       ],
       "region": [
         0,
         0,
-        1536,
-        1024
+        576,
+        384
       ],
       "anchor": [
         0,
         0
       ],
-      "kind": "background",
-      "source": "res://assets/backgrounds/authoring/source/map_themes/autumn_mountains.png",
-      "source_sha256": "ea7d74e8a0a083c03cfae16f1998a358bf8ddef61561a319d3e44410fb1fc5af",
-      "sha256": "357c8193194fc762ec55a829e80da0f67d095c592573c0438685d9f0eb0f0926"
+      "kind": "background"
     },
     "environment/winter_mountains": {
-      "atlas": "assets/backgrounds/frames/map_themes/winter_mountains.png",
-      "file": "assets/backgrounds/frames/map_themes/winter_mountains.png",
+      "atlas": "assets/backgrounds/frames/map_themes/fieldwork/winter_shrine_vista.png",
+      "file": "assets/backgrounds/frames/map_themes/fieldwork/winter_shrine_vista.png",
       "size": [
-        1536,
-        1024
+        576,
+        384
       ],
       "region": [
         0,
         0,
-        1536,
-        1024
+        576,
+        384
       ],
       "anchor": [
         0,
         0
       ],
-      "kind": "background",
-      "source": "res://assets/backgrounds/authoring/source/map_themes/winter_mountains.png",
-      "source_sha256": "9909e53d2cb77db84183a53d983effeeb8e92e05102f509b43d99b2d72256684",
-      "sha256": "9f5ef1dd40224e6db80a0bf6092922f8f4c0152c459cd5df44a3d681adec29ec"
+      "kind": "background"
     },
     "perimeter/sakura": {
       "atlas": "assets/backgrounds/frames/map_themes/sakura.png",

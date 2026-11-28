@@ -163,7 +163,7 @@ func run() -> void:
 	await create_timer(.15).timeout
 	check(map._clock==clock and map._landscape.get_shader_parameter("clock_seconds")==shader_time,"reduced motion freezes the current cloud frame without jumping to time zero")
 	check(not lit_marker.motion_enabled and is_zero_approx(lit_marker.press_amount), "reduced motion settles the active landmark's interaction effect")
-	var camp_source: AnimatedTexture=load("res://assets/animations/backgrounds/textures/far/pine_peak.tres")
+	var camp_source: AnimatedTexture=load("res://assets/animations/backgrounds/textures/deco/grass.tres")
 	var was_paused:=camp_source.pause
 	var frozen_far: Texture2D=map.world.far_nodes[0].texture
 	await create_timer(.3).timeout

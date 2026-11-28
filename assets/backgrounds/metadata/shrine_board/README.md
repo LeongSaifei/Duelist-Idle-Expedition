@@ -2,7 +2,7 @@
 
 [背景素材目录](../../README.md) · [关卡美术编辑器](../../../../docs/battle/MAP_ART_EDITOR.md) · [验收记录](VALIDATION.md)
 
-本包提供基础战斗棋盘的暖和纸地砖、富士淡墨远景、浮世绘卷云、石桥、空岛模块与外围建筑素材，由 `tools/backgrounds/build_shrine_board.py` 统一构建；精确色表保存在 `manifest.json` 的 `palette`。可变尺寸程序地图已接入正式远征战斗与 `scenes/dev/battle/map_art_editor.tscn`（按 F6 运行），详见 [浮世绘卷默认渲染](../../../../docs/battle/MAP_ART_EDITOR.md#浮世绘卷默认渲染空岛与动态光影)；`scenes/dev/previews/shrine_board.tscn`（`assembled_0.png` / `assembled.gif`）保留为固定画幅美术参考，不拉伸作正式战斗棋盘。
+本包提供基础战斗棋盘的暖和纸地砖、浮世绘卷云、石桥、空岛模块与外围建筑图集，精确色表保存在 `manifest.json` 的 `palette`。可变尺寸程序地图已接入正式远征战斗与 `scenes/dev/battle/map_art_editor.tscn`（按 F6 运行），详见 [浮世绘卷默认渲染](../../../../docs/battle/MAP_ART_EDITOR.md#浮世绘卷默认渲染空岛与动态光影)；旧版固定画幅预览场景与被 `fieldwork/` 远景取代的高分辨率背景图集已清理，`environment/washi_sky` 已直接复用 `frames/map_themes/fieldwork/shrine_vista.png`。
 
 ## 文件位置
 

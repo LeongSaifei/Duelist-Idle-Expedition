@@ -1061,22 +1061,22 @@
       ]
     },
     "environment/washi_sky": {
-      "file": "assets/backgrounds/frames/shrine_board/environment/washi_sky.png",
+      "file": "assets/backgrounds/frames/map_themes/fieldwork/shrine_vista.png",
       "size": [
-        1536,
-        1024
+        576,
+        384
       ],
       "kind": "background",
       "anchor": [
         0,
         0
       ],
-      "atlas": "assets/backgrounds/atlases/shrine_board/washi_sky.png",
+      "atlas": "assets/backgrounds/frames/map_themes/fieldwork/shrine_vista.png",
       "region": [
         0,
         0,
-        1536,
-        1024
+        576,
+        384
       ]
     },
     "environment/ukiyoe_clouds": {
@@ -8730,118 +8730,6 @@
         192
       ]
     },
-    "environment/frame": {
-      "file": "assets/backgrounds/frames/shrine_board/environment/frame.png",
-      "size": [
-        1408,
-        1152
-      ],
-      "kind": "environment",
-      "anchor": [
-        0,
-        0
-      ],
-      "layout": "fixed_frame_16x9",
-      "atlas": "assets/backgrounds/atlases/shrine_board/environment_frame.png",
-      "region": [
-        0,
-        0,
-        1408,
-        1152
-      ]
-    },
-    "environment/quadrant_nw": {
-      "file": "assets/backgrounds/frames/shrine_board/environment/quadrant_nw.png",
-      "size": [
-        704,
-        576
-      ],
-      "kind": "environment",
-      "anchor": [
-        0,
-        0
-      ],
-      "placement": [
-        0,
-        0
-      ],
-      "atlas": "assets/backgrounds/atlases/shrine_board/environment_quadrants.png",
-      "region": [
-        0,
-        0,
-        704,
-        576
-      ]
-    },
-    "environment/quadrant_ne": {
-      "file": "assets/backgrounds/frames/shrine_board/environment/quadrant_ne.png",
-      "size": [
-        704,
-        576
-      ],
-      "kind": "environment",
-      "anchor": [
-        0,
-        0
-      ],
-      "placement": [
-        704,
-        0
-      ],
-      "atlas": "assets/backgrounds/atlases/shrine_board/environment_quadrants.png",
-      "region": [
-        704,
-        0,
-        704,
-        576
-      ]
-    },
-    "environment/quadrant_sw": {
-      "file": "assets/backgrounds/frames/shrine_board/environment/quadrant_sw.png",
-      "size": [
-        704,
-        576
-      ],
-      "kind": "environment",
-      "anchor": [
-        0,
-        0
-      ],
-      "placement": [
-        0,
-        576
-      ],
-      "atlas": "assets/backgrounds/atlases/shrine_board/environment_quadrants.png",
-      "region": [
-        0,
-        576,
-        704,
-        576
-      ]
-    },
-    "environment/quadrant_se": {
-      "file": "assets/backgrounds/frames/shrine_board/environment/quadrant_se.png",
-      "size": [
-        704,
-        576
-      ],
-      "kind": "environment",
-      "anchor": [
-        0,
-        0
-      ],
-      "placement": [
-        704,
-        576
-      ],
-      "atlas": "assets/backgrounds/atlases/shrine_board/environment_quadrants.png",
-      "region": [
-        704,
-        576,
-        704,
-        576
-      ]
-    },
     "environment/waterfall": {
       "file": "assets/backgrounds/frames/shrine_board/environment/waterfall.png",
       "size": [
@@ -8860,189 +8748,6 @@
         0,
         192,
         288
-      ]
-    },
-    "scene_layers/terrain": {
-      "file": "assets/backgrounds/frames/shrine_board/scene_layers/terrain.png",
-      "size": [
-        1408,
-        1152
-      ],
-      "kind": "scene_layer",
-      "anchor": [
-        0,
-        0
-      ],
-      "atlas": "assets/backgrounds/atlases/shrine_board/scene_layers.png",
-      "region": [
-        0,
-        0,
-        1408,
-        1152
-      ]
-    },
-    "scene_layers/shoreline": {
-      "file": "assets/backgrounds/frames/shrine_board/scene_layers/shoreline.png",
-      "size": [
-        1408,
-        1152
-      ],
-      "kind": "scene_layer",
-      "anchor": [
-        0,
-        0
-      ],
-      "atlas": "assets/backgrounds/atlases/shrine_board/scene_layers.png",
-      "region": [
-        1408,
-        0,
-        1408,
-        1152
-      ]
-    },
-    "scene_layers/bridges": {
-      "file": "assets/backgrounds/frames/shrine_board/scene_layers/bridges.png",
-      "size": [
-        1408,
-        1152
-      ],
-      "kind": "scene_layer",
-      "anchor": [
-        0,
-        0
-      ],
-      "atlas": "assets/backgrounds/atlases/shrine_board/scene_layers.png",
-      "region": [
-        2816,
-        0,
-        1408,
-        1152
-      ]
-    },
-    "scene_layers/accents": {
-      "file": "assets/backgrounds/frames/shrine_board/scene_layers/accents.png",
-      "size": [
-        1408,
-        1152
-      ],
-      "kind": "scene_layer",
-      "anchor": [
-        0,
-        0
-      ],
-      "atlas": "assets/backgrounds/atlases/shrine_board/scene_layers.png",
-      "region": [
-        0,
-        1152,
-        1408,
-        1152
-      ]
-    },
-    "scene_layers/waterfall": {
-      "file": "assets/backgrounds/frames/shrine_board/scene_layers/waterfall.png",
-      "size": [
-        1408,
-        1152
-      ],
-      "kind": "scene_layer",
-      "anchor": [
-        0,
-        0
-      ],
-      "atlas": "assets/backgrounds/atlases/shrine_board/scene_layers.png",
-      "region": [
-        1408,
-        1152,
-        1408,
-        1152
-      ]
-    },
-    "scene_layers/water_0": {
-      "file": "assets/backgrounds/frames/shrine_board/scene_layers/water_0.png",
-      "size": [
-        1408,
-        1152
-      ],
-      "kind": "scene_layer",
-      "anchor": [
-        0,
-        0
-      ],
-      "frame": 0,
-      "fps": 4,
-      "loop": true,
-      "atlas": "assets/backgrounds/atlases/shrine_board/scene_layers.png",
-      "region": [
-        2816,
-        1152,
-        1408,
-        1152
-      ]
-    },
-    "scene_layers/water_1": {
-      "file": "assets/backgrounds/frames/shrine_board/scene_layers/water_1.png",
-      "size": [
-        1408,
-        1152
-      ],
-      "kind": "scene_layer",
-      "anchor": [
-        0,
-        0
-      ],
-      "frame": 1,
-      "fps": 4,
-      "loop": true,
-      "atlas": "assets/backgrounds/atlases/shrine_board/scene_layers.png",
-      "region": [
-        0,
-        2304,
-        1408,
-        1152
-      ]
-    },
-    "scene_layers/water_2": {
-      "file": "assets/backgrounds/frames/shrine_board/scene_layers/water_2.png",
-      "size": [
-        1408,
-        1152
-      ],
-      "kind": "scene_layer",
-      "anchor": [
-        0,
-        0
-      ],
-      "frame": 2,
-      "fps": 4,
-      "loop": true,
-      "atlas": "assets/backgrounds/atlases/shrine_board/scene_layers.png",
-      "region": [
-        1408,
-        2304,
-        1408,
-        1152
-      ]
-    },
-    "scene_layers/water_3": {
-      "file": "assets/backgrounds/frames/shrine_board/scene_layers/water_3.png",
-      "size": [
-        1408,
-        1152
-      ],
-      "kind": "scene_layer",
-      "anchor": [
-        0,
-        0
-      ],
-      "frame": 3,
-      "fps": 4,
-      "loop": true,
-      "atlas": "assets/backgrounds/atlases/shrine_board/scene_layers.png",
-      "region": [
-        2816,
-        2304,
-        1408,
-        1152
       ]
     },
     "perimeter/pine": {

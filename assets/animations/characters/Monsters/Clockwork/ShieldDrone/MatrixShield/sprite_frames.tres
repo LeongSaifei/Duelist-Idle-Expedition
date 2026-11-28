@@ -8,7 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/Monsters/Clockwork/ShieldDrone/MatrixShield/MatrixShield/005.png" id="tex_5"]
 
 [resource]
-metadata/pixel_density = 2.0
+metadata/pixel_density = 1.0
 animations = [
 {"frames": [{"duration": 1, "texture": ExtResource("tex_0")},
 {"duration": 1, "texture": ExtResource("tex_1")},
@@ -16,5 +16,5 @@ animations = [
 {"duration": 1, "texture": ExtResource("tex_3")},
 {"duration": 1, "texture": ExtResource("tex_4")},
 {"duration": 1, "texture": ExtResource("tex_5")}],
-"loop": true, "name": &"matrixshield", "speed": 18.0}
+"loop": true, "name": &"matrixshield", "speed": 12.0}
 ]

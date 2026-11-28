@@ -1,0 +1,201 @@
+extends SceneTree
+## 回归测试：远征页极简拖拽「和纸双营点将卷」（无卡片按钮/无完成键/自动保存）、图上字下底栏与极简竖排和纸药油浮笺。
+const ExpeditionPage = preload("res://scenes/ui/components/expedition_preparation.tscn")
+const FloatingStatus = preload("res://scenes/ui/windows/floating_status.tscn")
+const Model = preload("res://scripts/models/game_model.gd")
+const Provider = preload("res://scripts/models/expedition_provider.gd")
+const Controller = preload("res://scripts/controllers/expedition_controller.gd")
+const Expedition = preload("res://scripts/models/expedition.gd")
+const ItemIcons = preload("res://scripts/views/shared/item_icons.gd")
+
+var checks := 0
+var failures := 0
+
+func check(cond: bool, msg: String) -> void:
+	checks += 1
+	if cond:
+		print("PASS: " + msg)
+	else:
+		failures += 1
+		push_error("FAIL: " + msg)
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _frames(n := 3) -> void:
+	for _i in n:
+		await process_frame
+
+func _run() -> void:
+	var model := Model.new()
+	var saved := model.export_state()
+	saved.party = ["knight", "ranger", "cleric"]
+	saved.party_b = ["cleric"]
+	model.restore_state(saved)
+	check(model.party_of(0) == ["knight", "ranger"] and model.party_of(1).is_empty(),
+		"restore: trimming Team A at capacity keeps its discarded member in reserve")
+	saved.party = ["unknown"]
+	saved.party_b = ["knight", "cleric"]
+	model.restore_state(saved)
+	check(model.party_of(0) == ["knight"] and model.party_of(1) == ["cleric"] and not model.battle_started,
+		"restore: an empty Team A takes the first roster member before Team B is restored")
+	model.state.camp = 12
+	model.state.unlocked = 3
+	model.state.gold = 99999
+	for mat in ["wood", "iron", "hide", "dust", "ash", "amber"]:
+		model.state.materials[mat] = 50
+	for sid in ["ranger", "cleric", "mage", "rogue", "warden"]:
+		model.recruit(sid)
+	model.state.party = ["knight", "ranger", "cleric"]
+	model.state.party_b = ["mage"]
+	# 给仓库备上两瓶药油用于校验油笺浮层
+	model.execute("forge_brew_oil", "whetstone")
+	model.execute("forge_brew_oil", "ironwax")
+
+	# 1. 模型层原子跨营直调 / 原位互换 / 整队互换 / 约束校验
+	var r1 := model.execute("party_assign", "rogue@1@-1")
+	check(bool(r1.ok) and model.party_of(1) == ["mage", "rogue"], "model: assign reserve hero directly into Team B")
+
+	var r2 := model.execute("party_assign", "cleric@1@-1")
+	check(bool(r2.ok) and model.party_of(0) == ["knight", "ranger"] and model.party_of(1) == ["mage", "rogue", "cleric"], "model: atomic cross-team transfer from Team A to Team B in one step")
+
+	var r3 := model.execute("party_assign", "knight@1@0")
+	check(bool(r3.ok) and model.party_of(0) == ["mage", "ranger"] and model.party_of(1) == ["knight", "rogue", "cleric"], "model: atomic cross-team swap exchanges occupants in one step")
+
+	var r_swap := model.execute("party_swap_teams", "")
+	check(bool(r_swap.ok) and model.party_of(0) == ["knight", "rogue", "cleric"] and model.party_of(1) == ["mage", "ranger"], "model: party_swap_teams swaps Team A and Team B rosters atomically")
+
+	model.execute("party_assign", "mage@-1@-1")
+	model.execute("party_assign", "ranger@-1@-1")
+	check(model.party_of(1).is_empty(), "model: Team B can be emptied back to reserve")
+	var r_swap_empty := model.execute("party_swap_teams", "")
+	check(not bool(r_swap_empty.ok) and String(r_swap_empty.reason).contains("暂无成员"), "model: party_swap_teams rejects when Team B is empty")
+
+	model.execute("party_assign", "rogue@-1@-1")
+	model.execute("party_assign", "cleric@-1@-1")
+	var r_last := model.execute("party_assign", "knight@-1@-1")
+	check(not bool(r_last.ok) and String(r_last.reason).contains("至少保留 1 名"), "model: Team A cannot remove its last remaining member")
+
+	model.set_expedition_party_locked(0, true)
+	check(not bool(model.execute("party_assign", "ranger@0@-1").ok), "model: locked Team A rejects additions")
+	check(bool(model.execute("party_assign", "ranger@1@-1").ok), "model: idle Team B remains editable while Team A is locked")
+	check(not bool(model.execute("party_swap_teams", "").ok), "model: party_swap_teams rejects when Team A is locked")
+	model.set_expedition_party_locked(0, false)
+
+	# 2. UI 层集成：图上字下托盘 + 零按钮拖拽双营点将卷 + 极简竖排药油浮笺
+	model.state.party = ["knight", "ranger", "cleric"]
+	model.state.party_b = ["mage", "rogue"]
+	var page = ExpeditionPage.instantiate()
+	page.theme = load("res://assets/ui/game_theme.tres")
+	page.size = Vector2(1120, 700)
+	root.add_child(page)
+	var status = FloatingStatus.instantiate()
+	root.add_child(status)
+	var prov_a := Provider.new(model, 0)
+	var prov_b := Provider.new(model, 1)
+	var controller := Controller.new(page, status)
+	controller.bind_providers([prov_a, prov_b])
+
+	page.party_assign_requested.connect(func(hid: String, dst_team: int, dst_slot: int):
+		model.execute("party_assign", "%s@%d@%d" % [hid, dst_team, dst_slot])
+		page.present_party(model.snapshot()))
+	page.party_swap_teams_requested.connect(func():
+		model.execute("party_swap_teams", "")
+		page.present_party(model.snapshot()))
+	page.forge_oil_requested.connect(func(oid: String, team_idx: int):
+		model.execute("forge_apply_oil", "%s@%d" % [oid, team_idx])
+		page.present_party(model.snapshot()))
+	page.present_party(model.snapshot())
+	await _frames(4)
+
+	# 图上字下底栏校验
+	check(page._roster_pill_icon != null and page._roster_pill_icon.texture != null and page._roster_pill_label.text == "编队", "ui: roster pill button displays pixel icon above '编队' caption")
+	check(page._oil_pill_icon != null and page._oil_pill_icon.texture != null and page._oil_pill_label.text == "药油", "ui: oil pill button displays pixel icon above '药油' caption")
+	check(is_equal_approx(page.roster_pill_button.custom_minimum_size.y, 46.0) and is_equal_approx(page.oil_button.custom_minimum_size.y, 46.0), "ui: pill buttons match 46px war-order button height")
+
+	# 极简拖拽点将卷校验（无完成键、卡片零按钮）
+	page.roster_pill_button.pressed.emit()
+	await _frames(3)
+	check(page.dual_roster.visible, "ui: clicking '编队' opens drag-first dual-team scroll")
+	check(page.dual_roster.close_button != null and page.dual_roster.close_button.text == "×", "ui: header uses minimal '×' close button instead of verbose text")
+	var res_tile = page.dual_roster.reserve_row.get_child(0)
+	# 双击备战角色快速入当前队
+	res_tile.quick_assign_active.emit("warden")
+	await _frames(2)
+	check(model.party_of(0).has("warden") and page.dual_roster.reserve_row.get_child_count() == 0, "ui: double-click/quick-assign moves reserve hero into active team with auto-save")
+
+	# 拖拽原位互换（拖 mage 到 knight 所在槽位）
+	var camp0_first = page.dual_roster.camp_slots_rows[0].get_child(0)
+	camp0_first.dropped_on_tile.emit("mage", 0, 0)
+	await _frames(2)
+	check(model.party_of(0)[0] == "mage" and model.party_of(1).has("knight"), "ui: dropping hero onto another camp's tile swaps them atomically")
+
+	var roster = page.dual_roster
+	var card: Control = roster.camp_slots_rows[0].get_child(0)
+	card._get_drag_data(card.size * 0.5)
+	check(is_instance_valid(roster._drag_card) and card.modulate.a < 1.0,
+		"ui: pickup shows a full card and dims its source")
+	await create_timer(0.15).timeout
+	check(roster._drag_card.scale.x > 1.0 and roster._drag_card.size.is_equal_approx(card.size),
+		"ui: the lifted card scales up from its original dimensions")
+	roster._finish_drag_card()
+	await create_timer(0.24).timeout
+	check(roster._drag_card == null and card.modulate.a == 1.0 and model.party_of(0)[0] == "mage",
+		"ui: an unsuccessful drop lands back at its source")
+	roster.set_motion_enabled(false)
+	card._get_drag_data(card.size * 0.5)
+	check(roster._drag_card.scale == Vector2.ONE, "ui: reduced motion keeps the follow card at its natural size")
+	roster._finish_drag_card()
+	check(roster._drag_card == null and card.modulate.a == 1.0, "ui: reduced motion settles the card immediately")
+	roster.set_motion_enabled(true)
+
+	# 悬停属性预览条
+	page.dual_roster._on_member_hovered("mage", true)
+	check(page.dual_roster.inspect_strip_label.text.contains("生命") and page.dual_roster.inspect_strip_label.text.contains("战力"), "ui: hovering hero updates live stat strip")
+
+	# Esc 收起点将卷
+	check(page.handle_back() and not page.dual_roster.visible, "ui: Esc / handle_back cleanly closes dual roster scroll")
+
+	# 极简竖排和纸药油浮笺校验
+	page.oil_button.pressed.emit()
+	await _frames(3)
+	check(page.oil_slip != null and page.oil_slip.visible, "ui: clicking oil button opens frameless vertical washi oil slip")
+	check(page.oil_slip.rows_box.get_child_count() == 4, "ui: oil slip displays all 4 vertical oil flask rows")
+	var whet_row: Button = page.oil_slip.rows_box.get_node("OilRow_whetstone")
+	check(whet_row != null and not whet_row.disabled, "ui: stocked oil row is clickable")
+	whet_row.pressed.emit()
+	await _frames(3)
+	check(not page.oil_slip.visible, "ui: applying oil closes slip smoothly")
+	check(page.oil_button.text.contains("余") and page._oil_pill_icon.texture == ItemIcons.texture("oil_whetstone") and page._oil_active_dot.visible, "ui: active oil swaps top icon to colored pixel flask and shows remaining charges below")
+
+	# 再次打开药油浮笺后 Esc 收起
+	page.oil_button.pressed.emit()
+	await _frames(2)
+	check(page.oil_slip.visible and page.oil_slip.active_status_label.text.contains("余"), "ui: oil slip header reflects active oil charges")
+	check(page.handle_back() and not page.oil_slip.visible, "ui: Esc cleanly dismisses oil slip")
+
+	# 选中空乙队点出征自动打开点将卷
+	model.state.party_b = []
+	prov_b.request_stage(Expedition.stage_id_at(0))
+	page.present_party(model.snapshot())
+	page._set_selected_team(1, true)
+	await _frames(2)
+	page.start_button.pressed.emit()
+	await _frames(2)
+	check(page.dual_roster.visible and page.dual_roster.feedback_label.visible, "ui: pressing start on empty Team B opens dual roster with guidance")
+
+	# 回归校验：「第X关」战报卡连续切换多关/多章后右缘始终钉死在距右沿 18px，绝不向左漂移
+	page.close_dual_roster()
+	page._set_selected_team(0, true)
+	model.state.unlocked = 9
+	var pinned_ok := true
+	for st_idx in [0, 2, 4, 12, 17, 37, 42, 49, 1]:
+		prov_a.request_stage(Expedition.stage_id_at(st_idx))
+		await _frames(3)
+		var right_gap: float = absf((page.map_view.size.x - (page.war_letter.position.x + page.war_letter.size.x)) - 18.0)
+		if right_gap > 1.5 or absf(page.war_letter.offset_right + 18.0) > 1.0:
+			pinned_ok = false
+	check(pinned_ok, "ui: WarLetter stage card stays pinned 18px from right edge across repeated stage switches (no leftward drift)")
+
+	print("RESULT: %d checks, %d failures" % [checks, failures])
+	quit(1 if failures > 0 else 0)

@@ -1,5 +1,5 @@
 extends SceneTree
-const Level = preload("res://scripts/pve/pve_level.gd")
+const Level = preload("res://tools/pve/scripts/pve_level.gd")
 var checks := 0
 var failures := 0
 func check(ok: bool, label: String) -> void:
@@ -26,7 +26,7 @@ func click(position: Vector2, button: int = MOUSE_BUTTON_LEFT) -> void:
 		await process_frame
 func run() -> void:
 	root.size=Vector2i(1440,900)
-	var editor=load("res://scenes/dev/battle/pve_editor.tscn").instantiate()
+	var editor=load("res://tools/pve/scenes/pve_editor.tscn").instantiate()
 	root.add_child(editor)
 	await process_frame
 	await process_frame
@@ -94,7 +94,7 @@ func run() -> void:
 		check(editor.get("_root").visible and editor.get_document().name=="未保存的试运行草稿","return from preview retains unsaved edits")
 	editor.queue_free()
 	await process_frame
-	var tester=load("res://scenes/dev/battle/pve_tester.tscn").instantiate()
+	var tester=load("res://tools/pve/scenes/pve_tester.tscn").instantiate()
 	root.add_child(tester)
 	await process_frame
 	await process_frame

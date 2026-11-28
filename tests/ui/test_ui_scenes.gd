@@ -1,6 +1,6 @@
 extends RefCounted
 ## Guard the editor contract: fixed controls exist before _ready and keep edits.
-const Bindings = preload("res://scripts/views/scene_bindings.gd")
+const Bindings = preload("res://scripts/views/shared/scene_bindings.gd")
 const Floating = preload("res://scenes/ui/windows/floating_status.tscn")
 const Dock = preload("res://scenes/camp/camp_dock.tscn")
 const Game = preload("res://scenes/ui/game_view.tscn")
@@ -9,7 +9,7 @@ const Preparation = preload("res://scenes/ui/components/expedition_preparation.t
 func run(tree: SceneTree, check: Callable) -> void:
 	var game := Game.instantiate()
 	var pages := Bindings.collect(game, "game_page")
-	check.call(pages.size() == 6 and pages.has("almanac") and not pages.has("forge"), "six management pages including the almanac exist in the saved scene before ready")
+	check.call(pages.size() == 9 and pages.has("almanac") and pages.has("forge") and pages.has("bag") and pages.has("shop"), "nine management pages including almanac, forge, bag and shop exist in the saved scene before ready")
 	check.call(pages.roster.scene_file_path.ends_with("residence_page.tscn") and pages.settings.scene_file_path.ends_with("settings_page.tscn"), "management pages are reusable external scene instances")
 	var refs := Bindings.collect(game, "game_ref")
 	check.call(refs.roster_grid.get_child_count() == 0 and refs.has("gear_panel") and not refs.has("forge_grid"), "roster owns one card host and an integrated equipment panel")
@@ -50,7 +50,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 		expected[key] = []
 		for art in Bindings.collect(dock, "dock_nav")[key].art_nodes():
 			expected[key].append(art.size)
-	check.call(inn.texture is Texture2D and flower.texture is Texture2D and dock.get_node("Scenery/CherryTree01") is TextureRect, "buildings, trees and flowers are independent native nodes before ready")
+	check.call(inn is TextureRect and flower.texture is Texture2D and dock.get_node("Scenery/CherryTree01") is TextureRect, "buildings, trees and flowers are independent native nodes before ready")
 	var packed := PackedScene.new()
 	check.call(packed.pack(dock) == OK, "edited camp transforms can be serialized to a PackedScene")
 	var restored := packed.instantiate()
@@ -78,11 +78,13 @@ func run(tree: SceneTree, check: Callable) -> void:
 		check.call(unchanged, "running the camp preserves editor-authored building sizes: " + key)
 	var icon: TextureRect = facility.get_node("Plaque/Content/Icon")
 	check.call(icon.mouse_filter == Control.MOUSE_FILTER_IGNORE and flower.mouse_filter == Control.MOUSE_FILTER_IGNORE, "decorative nodes pass input through to the building entrance")
+	var texture_motion = preload("res://scripts/views/camp/camp_texture_motion.gd")
+	texture_motion.apply(dock, false)
 	facility.set_motion_enabled(false)
-	check.call(inn.texture.pause and inn.texture.current_frame == 0, "reduced motion freezes native building animation without moving it")
+	check.call(flower.texture.pause and flower.texture.current_frame == 0, "reduced motion freezes native scenic animation without moving it")
+	texture_motion.apply(dock, true)
 	facility.set_motion_enabled(true)
-	check.call(not inn.texture.pause and Vector2(inn.offset_left, inn.offset_top) == building_offset, "resuming animation preserves manually edited transforms")
-	var texture_motion = preload("res://scripts/views/camp_texture_motion.gd")
+	check.call(not flower.texture.pause and Vector2(inn.offset_left, inn.offset_top) == building_offset, "resuming animation preserves manually edited transforms")
 	texture_motion.apply(dock, false)
 	facility.set_motion_enabled(false)
 	var lighting_nodes := [dock.get_node("Scenery/GrassGround"), dock.get_node("Scenery/Path"), dock.get_node("Scenery/Sky"), dock.get_node("Atmosphere"), inn]

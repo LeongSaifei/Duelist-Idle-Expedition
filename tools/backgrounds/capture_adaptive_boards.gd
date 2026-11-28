@@ -36,7 +36,7 @@ func _run() -> void:
 		viewport.queue_free();await process_frame
 	var actual_viewport:=SubViewport.new();actual_viewport.size=Vector2i(1200,800)
 	actual_viewport.render_target_update_mode=SubViewport.UPDATE_ALWAYS;root.add_child(actual_viewport)
-	var battle=preload("res://scripts/views/expedition_battle.gd").new()
+	var battle=preload("res://scripts/views/expedition/expedition_battle.gd").new()
 	actual_viewport.add_child(battle);battle.size=Vector2(1200,800)
 	var actual:=Examples.expedition_map("pass")
 	battle.set_snapshot({"map":actual.map,"units":[

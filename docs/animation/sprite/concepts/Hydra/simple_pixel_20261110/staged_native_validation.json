@@ -1,8 +1,0 @@
-{
-  "unit": "Monsters/Swamp/Hydra",
-  "fingerprint": "0684a2808386",
-  "runtime_published": false,
-  "native_checks": "passed",
-  "samples": 24,
-  "sampling": "each animation normalized to one slow-motion cycle; runtime timing unchanged"
-}

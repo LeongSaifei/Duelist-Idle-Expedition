@@ -1,10 +1,10 @@
 extends SceneTree
 ## Rebuild the single-source-of-truth unified samurai Design System theme (game_theme.tres).
 ## All 5 button tiers, borderless shoji CheckButton, recessed LineEdit, HSlider, OptionButton, ScrollBar, and ProgressBar live here.
-const UI = preload("res://scripts/views/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/ui_theme.gd")
 
 func box(bg: String, border: String, padding := 6, kind := "panel", sunken := false, selected := false, variant := "") -> StyleBox:
-	var style := preload("res://scripts/views/samurai_style_box.gd").new()
+	var style := preload("res://scripts/views/shared/samurai_style_box.gd").new()
 	style.kind = kind
 	style.bg_color = Color(bg)
 	style.border_color = Color(border)
@@ -151,21 +151,21 @@ func _initialize() -> void:
 	theme.set_color("font_hover_color", "PopupMenu", UI.SEAL)
 	theme.set_constant("v_separation", "PopupMenu", 5)
 	theme.set_stylebox("panel", "PanelContainer", box("f2ead7", "8b6b49", 10, "panel"))
-	var tooltip_box := StyleBoxFlat.new()
-	tooltip_box.bg_color = Color("faf4e6")
-	tooltip_box.set_border_width_all(0)
-	tooltip_box.border_width_top = 1
-	tooltip_box.border_color = Color(1.0, 0.99, 0.96, 0.92)
-	tooltip_box.set_corner_radius_all(3)
-	tooltip_box.shadow_color = Color(0.14, 0.10, 0.06, 0.22)
-	tooltip_box.shadow_size = 8
-	tooltip_box.shadow_offset = Vector2(0, 3)
-	tooltip_box.content_margin_left = 10.0
-	tooltip_box.content_margin_right = 10.0
-	tooltip_box.content_margin_top = 6.0
-	tooltip_box.content_margin_bottom = 6.0
-	theme.set_stylebox("panel", "TooltipPanel", tooltip_box)
-	theme.set_color("font_color", "TooltipLabel", ink)
+	# Shared smoked-lacquer tooltip with warm ivory text.
+	var tooltip_panel := pad_box("1d1814", "8b6b49", 12.0, 7.0, "panel", false, false, "tooltip")
+	tooltip_panel.bg_color = Color(0.115, 0.095, 0.08, 0.96)
+	tooltip_panel.content_margin_left = 13.0
+	theme.set_stylebox("panel", "TooltipPanel", tooltip_panel)
+	for state in ["font_color", "font_focus_color", "font_hover_color", "font_hover_pressed_color", "font_pressed_color"]:
+		theme.set_color(state, "TooltipLabel", Color("f6efe0"))
+	for state in ["font_disabled_color", "font_placeholder_color"]:
+		theme.set_color(state, "TooltipLabel", Color(0.75, 0.71, 0.64))
+	theme.set_color("font_shadow_color", "TooltipLabel", Color(0.03, 0.02, 0.01, 0.72))
+	theme.set_constant("shadow_offset_x", "TooltipLabel", 0)
+	theme.set_constant("shadow_offset_y", "TooltipLabel", 1)
+	theme.set_font("font", "TooltipLabel", UI.Typography.BODY)
+	theme.set_font_size("font_size", "TooltipLabel", 12)
+	theme.set_constant("line_spacing", "TooltipLabel", 4)
 	UI.configure_scrollbars(theme)
 
 	var divider := StyleBoxLine.new()

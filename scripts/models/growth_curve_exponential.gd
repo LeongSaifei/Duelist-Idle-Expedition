@@ -11,20 +11,24 @@ extends RefCounted
 ## 0→10 级累计：(7 × (1.6^9 − 1)) / 0.6 = 790 金币。
 ## 0→10 强化累计：材料 15 × (1.35^10 − 1)/0.35 = 819（专属料 ×1.35 = 1,106），金币 382。
 
-const COST_BASE := 7.0
-const COST_RATE := 1.6
+const Catalog = preload("res://scripts/models/gameplay_catalog.gd")
 
-const GEAR_STEP := 1.05
-const GEAR_SPEED_STEP := 0.98
+static var _values: Dictionary = Catalog.table("game_balance", "economy", Catalog.EMPTY_DICTIONARY).get("growth", Catalog.EMPTY_DICTIONARY)
+
+static var COST_BASE: float = _values.get("cost_base", 0.0)
+static var COST_RATE: float = _values.get("cost_rate", 0.0)
+
+static var GEAR_STEP: float = _values.get("gear_step", 0.0)
+static var GEAR_SPEED_STEP: float = _values.get("gear_speed_step", 0.0)
 
 ## 强化同时吃"材料 + 金币"两种资源：
 ## - 材料走该角色自己的线（木材 / 铁锭 / 兽皮 / 晶尘 / 圣灰 / 琥珀脂）
 ## - 金币是通用门票，所有角色一个价
 ## 两个底数分开定（不是共用比例），因为金币还要付升级和扩建，不能跟着材料一起疯涨。
 ## 材料是副轴、金币是主轴：按营火 Lv.20 的产出，材料吃到 9~11 小时、金币吃到 60 小时。
-const FORGE_BASE := 15.0
-const FORGE_RATE := 1.35
-const FORGE_GOLD_BASE := 7.0
+static var FORGE_BASE: float = _values.get("forge_base", 0.0)
+static var FORGE_RATE: float = _values.get("forge_rate", 0.0)
+static var FORGE_GOLD_BASE: float = _values.get("forge_gold_base", 0.0)
 
 
 ## 复利：从 1 级走到 steps 步之后的倍率。

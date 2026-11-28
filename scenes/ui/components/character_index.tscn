@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/views/overlay_scroll_container.gd" id="overlay_scroll"]
-[ext_resource type="Script" path="res://scripts/views/character_index.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/views/shared/overlay_scroll_container.gd" id="overlay_scroll"]
+[ext_resource type="Script" path="res://scripts/views/shared/character_index.gd" id="script"]
 [ext_resource type="StyleBox" path="res://assets/ui/codex/index.tres" id="paper"]
 
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/controls/search.svg" id="samurai_search"]

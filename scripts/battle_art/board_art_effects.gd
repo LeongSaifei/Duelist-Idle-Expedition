@@ -1,6 +1,7 @@
 extends Node2D
 ## Independent shader layers behind the host's units, hit markers and UI drawing.
 signal actor_light_changed(ambient: Vector3, frost: float, key: Vector3, elevation: float)
+const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const Art=preload("res://scripts/battle_art/board_art_config.gd")
 const ArtFlow=preload("res://scripts/battle_art/board_art_rivers.gd")
 const Life=preload("res://scripts/battle_art/board_art_life.gd")
@@ -44,10 +45,14 @@ var board_rect:=Rect2()
 var layers: Dictionary={}
 var materials: Dictionary={}
 var clock:=0.0
-var motion_override:=true
+var motion_override := true:
+	set(value):
+		motion_override = value
+		_sync_playback()
 var enabled:=false
 var manual_time:=false
 var rebuild_count:=0
+var _redraw_clock := MotionGuard.RedrawClock.new()
 var mask_texture: ImageTexture
 var _revision:=-1
 var _scene_lights: Dictionary={}
@@ -74,21 +79,28 @@ func setup(owner_view: Control,shared_renderer: RefCounted) -> void:
 		add_child(layer);layers[pass_name]=layer
 
 	life=Life.new();add_child(life)
+	MotionGuard.bind(self, _sync_playback)
 
 func sync(value: Dictionary,rect: Rect2,mode: String) -> bool:
 	map_data=value;board_rect=rect
-	if map_data.is_empty() or not rect.has_area():visible=false;enabled=false;return false
+	if map_data.is_empty() or not rect.has_area():
+		enabled = false
+		hide()
+		_sync_playback()
+		return false
 	var settings:=Art.settings(map_data)
 	_fx_settings=settings.effects.duplicate(true)
 	enabled=bool(settings.effects.enabled) and mode!="logic"
 	visible=enabled
 	if not enabled:
+		_sync_playback()
 		if not _settings_signature.is_empty():
 			_settings_signature = ""
 			actor_light_changed.emit(Vector3.ONE, 0.0, Vector3.ZERO, 1.0)
 		return false
 	var commands: Dictionary=renderer.plan(map_data)
-	if renderer.build_count!=_revision:
+	var rebuilt: bool = renderer.build_count != _revision
+	if rebuilt:
 		_revision=renderer.build_count
 		_build_mask(commands)
 		var marsh:=Art.is_marsh_island(settings)
@@ -172,7 +184,8 @@ func sync(value: Dictionary,rect: Rect2,mode: String) -> bool:
 		for layer in layers.values():layer.queue_redraw()
 	life.sync(_scene_lights,rect,Vector2i(map_data.width,map_data.height))
 	var settings_signature:=JSON.stringify([settings.theme,settings.effects,settings.ground_cover,settings.weather,settings.seed])
-	if settings_signature!=_settings_signature:
+	var settings_changed := settings_signature != _settings_signature
+	if settings_changed:
 		_settings_signature=settings_signature
 		_fx_settings=settings.effects.duplicate(true)
 		_apply_settings(settings.effects, settings.theme, settings.ground_cover == "frost")
@@ -180,6 +193,9 @@ func sync(value: Dictionary,rect: Rect2,mode: String) -> bool:
 		var litter := ["none","petals","leaves"].find(settings.ground_cover)
 		materials.water.set_shader_parameter("water_litter",maxi(litter,0))
 		life.configure_weather(settings)
+	_sync_playback()
+	if rebuilt or settings_changed:
+		_update_clock()
 	return true
 
 func _apply_settings(fx: Dictionary, theme: String, frost: bool) -> void:
@@ -208,17 +224,31 @@ func _apply_settings(fx: Dictionary, theme: String, frost: bool) -> void:
 	materials.ground.set_shader_parameter("meadow_wind",float(fx.wind))
 	materials.air.set_shader_parameter("fog_strength",float(fx.fog))
 
+func _sync_playback() -> void:
+	var playing := enabled and MotionGuard.visible(self) and not manual_time and motion_override and bool(_fx_settings.get("motion", true))
+	if not playing:
+		_redraw_clock.reset()
+	if is_processing() != playing:
+		set_process(playing)
+		if is_instance_valid(life):
+			life.update_time(clock, playing)
+
+
 func _process(delta: float) -> void:
-	if map_data.is_empty() or not is_instance_valid(host) or not host.is_visible_in_tree():
-		if is_instance_valid(life):life.update_time(clock,false)
+	if not is_processing():
 		return
-	if not manual_time and motion_override and _fx_settings.get("motion",true):
-		clock+=minf(delta,.1)
-	if enabled:_update_clock()
-	elif is_instance_valid(life):life.update_time(clock,false)
+	var step := minf(delta, 0.1)
+	clock += step
+	if _redraw_clock.step(step):
+		_update_clock()
+
 
 func set_time(value: float) -> void:
-	manual_time=true;clock=value;_update_clock()
+	manual_time = true
+	clock = value
+	_sync_playback()
+	_update_clock()
+
 
 func _update_clock() -> void:
 	if _moving_landmark and enabled:
@@ -227,7 +257,7 @@ func _update_clock() -> void:
 			_landmark_frame=frame
 			layers.solid.queue_redraw()
 	for mat in materials.values():mat.set_shader_parameter("clock_seconds",clock)
-	if is_instance_valid(life):life.update_time(clock,enabled and not manual_time and motion_override and _fx_settings.get("motion",true))
+	if is_instance_valid(life):life.update_time(clock, is_processing())
 
 func _build_mask(commands: Dictionary) -> void:
 	var dims:=Vector2i(int(map_data.width)+4,int(map_data.height)+4)*TEXELS

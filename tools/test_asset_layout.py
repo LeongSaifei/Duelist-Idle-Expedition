@@ -1,9 +1,10 @@
 """Regression tests for the layout mistakes the asset policy must reject."""
 from pathlib import Path
+import hashlib
 import json
 import tempfile
 import unittest
-from check_asset_layout import validate
+from check_asset_layout import ALMANAC_ARCHIVED_FILES, ALMANAC_AUTHORING_FILES, ALMANAC_STAMP_ARCHIVE, validate
 
 
 class AssetLayoutTests(unittest.TestCase):
@@ -24,6 +25,39 @@ class AssetLayoutTests(unittest.TestCase):
         (self.frames / 'combat/weapon.png').write_bytes(b'PNG fixture')
         (self.frames / 'manifest.json').write_text(json.dumps({'weapon': {'atlas': 'combat/weapon.png'}}))
         (self.animations / 'icon_animations.tres').write_text('[gd_resource type="SpriteFrames" format=3]\n')
+
+        self.stamp_archive = self.root / ALMANAC_STAMP_ARCHIVE
+        hashes = {}
+        for name in sorted(ALMANAC_ARCHIVED_FILES):
+            path = self.stamp_archive / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            contents = name.encode()
+            path.write_bytes(contents)
+            hashes[name] = hashlib.sha256(contents).hexdigest()
+        (self.stamp_archive / 'archive_manifest.json').write_text(json.dumps({'algorithm': 'sha256', 'files': hashes}))
+        for name in ALMANAC_AUTHORING_FILES:
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text('Authoring fixture')
+
+    def test_rejects_missing_archived_stamp_source(self):
+        (self.stamp_archive / 'export_stamps.gd').unlink()
+        self.assertTrue(any('protected almanac stamp archive source is missing' in item for item in validate(self.root)))
+
+    def test_rejects_changed_archived_stamp_source(self):
+        (self.stamp_archive / 'export_stamps.gd').write_text('changed')
+        self.assertTrue(any('protected almanac stamp archive SHA-256 mismatch' in item for item in validate(self.root)))
+
+    def test_rejects_shrinking_stamp_archive_manifest(self):
+        path = self.stamp_archive / 'archive_manifest.json'
+        content = json.loads(path.read_text())
+        del content['files']['export_stamps.gd']
+        path.write_text(json.dumps(content))
+        self.assertTrue(any('must list all original source files' in item for item in validate(self.root)))
+
+    def test_rejects_missing_stamp_builder(self):
+        (self.root / 'tools/icons/build_almanac_stamps.gd').unlink()
+        self.assertTrue(any('required almanac stamp authoring file is missing' in item for item in validate(self.root)))
 
     def test_accepts_image_and_resource_separation(self):
         self.assertEqual(validate(self.root), [])

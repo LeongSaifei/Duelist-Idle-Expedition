@@ -1,10 +1,10 @@
 extends Control
 ## Isolated formal expedition renderer. Never reads or writes a player save.
-const Layer=preload("res://scripts/views/expedition_battle_layer.gd")
+const Layer=preload("res://scripts/views/expedition/expedition_battle_layer.gd")
 const Expedition=preload("res://scripts/models/expedition.gd")
 const Data=preload("res://scripts/models/game_data.gd")
 const Library=preload("res://scripts/battle_art/board_art_library.gd")
-const UI=preload("res://scripts/views/ui_theme.gd")
+const UI=preload("res://scripts/views/shared/ui_theme.gd")
 var battle: Control
 var layer: Control
 var simulation=Expedition.new()

@@ -33,7 +33,7 @@ try {
         } finally { $env:APPDATA = $priorAppData }
     } else {
         if ($Headless) { $arguments += '--headless' }
-        $arguments += ('res://scenes/dev/battle/pve_' + $Mode + '.tscn')
+        $arguments += ('res://tools/pve/scenes/pve_' + $Mode + '.tscn')
         & $GodotPath @arguments
         exit $LASTEXITCODE
     }

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Capture the active animation contract before moving files.
-const Library = preload("res://scripts/views/character_library.gd")
+const Library = preload("res://scripts/views/shared/character_library.gd")
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()

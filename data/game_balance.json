@@ -1,0 +1,1253 @@
+{
+  "schema_version": 1,
+  "heroes": [
+    {
+      "id": "knight",
+      "role": "前排 · 坚守",
+      "visual_id": "Humans/Knight/Bulwark",
+      "hp": 210,
+      "atk": 15,
+      "def": 7,
+      "interval": 1.5,
+      "range": 0.15,
+      "hp_step": 1.1,
+      "atk_step": 1.07,
+      "color": "84b5cf",
+      "skill": "盾击",
+      "detail": "前排近战，护甲折算成生命，替队伍吃下第一波冲击。",
+      "material": "iron",
+      "job_group": "Knight"
+    },
+    {
+      "id": "ranger",
+      "role": "后排 · 速射",
+      "visual_id": "Humans/Ranger/Marksman",
+      "hp": 122,
+      "atk": 22,
+      "def": 2,
+      "interval": 1.05,
+      "range": 3.5,
+      "hp_step": 1.075,
+      "atk_step": 1.095,
+      "color": "9bc383",
+      "skill": "连射",
+      "detail": "远程射手，箭矢射程 3.8 格，是全场出手最快的一档。",
+      "material": "wood",
+      "job_group": "Ranger"
+    },
+    {
+      "id": "cleric",
+      "role": "后排 · 圣光",
+      "visual_id": "Humans/Knight/Paladin",
+      "hp": 140,
+      "atk": 12,
+      "def": 3,
+      "interval": 1.6,
+      "range": 2.5,
+      "hp_step": 1.06,
+      "atk_step": 1.11,
+      "color": "ebcd87",
+      "skill": "圣光冲击",
+      "detail": "远程圣光弹，命中处溅射 0.8 格；攻击成长最高的一档。",
+      "material": "ash",
+      "job_group": "Knight"
+    },
+    {
+      "id": "mage",
+      "role": "后排 · 群攻",
+      "visual_id": "Humans/Warlock/Sorcerer",
+      "hp": 105,
+      "atk": 30,
+      "def": 1,
+      "interval": 1.9,
+      "range": 2.5,
+      "hp_step": 1.06,
+      "atk_step": 1.11,
+      "color": "b49ed8",
+      "skill": "流星火花",
+      "detail": "远程火球，命中处溅射 0.8 格，清小怪最快。",
+      "material": "dust",
+      "job_group": "Warlock"
+    },
+    {
+      "id": "rogue",
+      "role": "前排 · 爆发",
+      "visual_id": "Humans/Assassin/Assassin",
+      "hp": 135,
+      "atk": 25,
+      "def": 3,
+      "interval": 1.2,
+      "range": 0.15,
+      "hp_step": 1.07,
+      "atk_step": 1.1,
+      "color": "d69bad",
+      "skill": "影袭",
+      "detail": "前排近战，伤害最高、身板最脆，靠抢先手换血。",
+      "material": "hide",
+      "job_group": "Assassin"
+    },
+    {
+      "id": "warden",
+      "role": "前排 · 厚甲",
+      "visual_id": "Humans/Knight/Commander",
+      "hp": 280,
+      "atk": 12,
+      "def": 11,
+      "interval": 1.8,
+      "range": 0.15,
+      "hp_step": 1.1,
+      "atk_step": 1.07,
+      "color": "c7a67c",
+      "skill": "战旗坚守",
+      "detail": "前排厚甲，护甲与生命成长最高，站在最前面拖住敌人。",
+      "material": "amber",
+      "job_group": "Knight"
+    }
+  ],
+  "specs": {
+    "knight": [
+      {
+        "id": "bulwark",
+        "name": "铁壁",
+        "desc": "生命成长 +15%，后摇 0.15 → 0.10 秒",
+        "hp_mult": 1.15,
+        "backswing": 0.1
+      },
+      {
+        "id": "vanguard",
+        "name": "先锋",
+        "desc": "攻击成长 +15%，移速 1.5 → 1.8 格/秒",
+        "atk_mult": 1.15,
+        "move_speed": 1.8
+      }
+    ],
+    "warden": [
+      {
+        "id": "bark",
+        "name": "树皮",
+        "desc": "生命成长 +15%，护甲 +3",
+        "hp_mult": 1.15,
+        "armor": 3
+      },
+      {
+        "id": "thorn",
+        "name": "荆棘",
+        "desc": "攻击成长 +15%，射程 0.15 → 0.6 格",
+        "atk_mult": 1.15,
+        "range": 0.6
+      }
+    ],
+    "rogue": [
+      {
+        "id": "shadow",
+        "name": "影刃",
+        "desc": "攻击成长 +20%，攻击间隔 +10%",
+        "atk_mult": 1.2,
+        "interval_mult": 1.1
+      },
+      {
+        "id": "swift",
+        "name": "迅刃",
+        "desc": "攻击间隔 −12%，攻击成长 −8%",
+        "atk_mult": 0.92,
+        "interval_mult": 0.88
+      }
+    ],
+    "ranger": [
+      {
+        "id": "sniper",
+        "name": "狙击",
+        "desc": "射程 3.5 → 4.2 格，攻击间隔 +8%",
+        "range": 4.2,
+        "interval_mult": 1.08
+      },
+      {
+        "id": "rapid",
+        "name": "连射",
+        "desc": "攻击间隔 −15%，射程 3.5 → 3.2 格",
+        "range": 3.2,
+        "interval_mult": 0.85
+      }
+    ],
+    "mage": [
+      {
+        "id": "flame",
+        "name": "炎术",
+        "desc": "溅射半径 0.8 → 1.1 格",
+        "aoe_radius": 1.1
+      },
+      {
+        "id": "arcane",
+        "name": "秘术",
+        "desc": "射程 2.5 → 3.1 格",
+        "range": 3.1
+      }
+    ],
+    "cleric": [
+      {
+        "id": "zeal",
+        "name": "狂信",
+        "desc": "攻击成长 +15%，射程 2.5 → 2.8 格",
+        "atk_mult": 1.15,
+        "range": 2.8
+      },
+      {
+        "id": "grace",
+        "name": "恩泽",
+        "desc": "生命成长 +15%，后摇 0.2 → 0.12 秒",
+        "hp_mult": 1.15,
+        "backswing": 0.12
+      }
+    ]
+  },
+  "unlocks": {
+    "rogue": {
+      "of": "knight",
+      "level": 5
+    },
+    "mage": {
+      "of": "cleric",
+      "level": 8
+    },
+    "warden": {
+      "of": "ranger",
+      "level": 12,
+      "camp": 6
+    }
+  },
+  "talent_tiers": [
+    {
+      "id": "weak",
+      "name": "偏弱",
+      "mult": 0.97,
+      "weight": 40.0,
+      "camp": 1
+    },
+    {
+      "id": "plain",
+      "name": "普通",
+      "mult": 1.0,
+      "weight": 34.0,
+      "camp": 1
+    },
+    {
+      "id": "good",
+      "name": "良好",
+      "mult": 1.05,
+      "weight": 18.0,
+      "camp": 3
+    },
+    {
+      "id": "great",
+      "name": "出众",
+      "mult": 1.12,
+      "weight": 6.0,
+      "camp": 6
+    },
+    {
+      "id": "peerless",
+      "name": "绝世",
+      "mult": 1.18,
+      "weight": 2.0,
+      "camp": 10
+    }
+  ],
+  "achievements": [
+    {
+      "id": "first_party",
+      "name": "初结旅团",
+      "desc": "招募第 4 名成员",
+      "kind": "roster",
+      "goal": 4,
+      "stage": 1,
+      "reward": {
+        "wood": 40
+      }
+    },
+    {
+      "id": "camp_5",
+      "name": "薪火渐旺",
+      "desc": "营火扩建到 Lv.5",
+      "kind": "camp",
+      "goal": 5,
+      "stage": 1,
+      "reward": {
+        "wood": 80
+      }
+    },
+    {
+      "id": "level_5",
+      "name": "小有所成",
+      "desc": "任意成员达到 Lv.5",
+      "kind": "any_level",
+      "goal": 5,
+      "stage": 1,
+      "reward": {
+        "gold": 120
+      }
+    },
+    {
+      "id": "first_clear",
+      "name": "初踏征途",
+      "desc": "首通任意 1 关远征",
+      "kind": "cleared",
+      "goal": 1,
+      "stage": 1,
+      "reward": {
+        "gold": 60
+      }
+    },
+    {
+      "id": "npc_first_greet",
+      "name": "初闻烟火",
+      "desc": "结识第 1 位营地邻里或灵伴",
+      "kind": "npc_met",
+      "goal": 1,
+      "stage": 1,
+      "reward": {
+        "gold": 60
+      }
+    },
+    {
+      "id": "forge_smelt_first",
+      "name": "炭火初融",
+      "desc": "在兵装锻坊完成首次材料转化",
+      "kind": "forge_smelts",
+      "goal": 1,
+      "stage": 1,
+      "reward": {
+        "wood": 30
+      }
+    },
+    {
+      "id": "forge_first",
+      "name": "开炉淬火",
+      "desc": "任意成员装备强化到 +1",
+      "kind": "any_gear",
+      "goal": 1,
+      "stage": 2,
+      "reward": {
+        "wood": 30
+      }
+    },
+    {
+      "id": "forge_inscription_first",
+      "name": "铭印落刃",
+      "desc": "打造并装备第 1 枚刀铭",
+      "kind": "forge_inscriptions_equipped",
+      "goal": 1,
+      "stage": 2,
+      "reward": {
+        "gold": 50
+      }
+    },
+    {
+      "id": "break_first",
+      "name": "初破桎梏",
+      "desc": "首次完成突破",
+      "kind": "broken",
+      "goal": 1,
+      "stage": 2,
+      "reward": {
+        "gold": 400
+      }
+    },
+    {
+      "id": "spec_first",
+      "name": "道有专攻",
+      "desc": "首次选定专精",
+      "kind": "spec",
+      "goal": 1,
+      "stage": 2,
+      "reward": {
+        "wood": 150
+      }
+    },
+    {
+      "id": "gear_5",
+      "name": "初试锋芒",
+      "desc": "任意成员装备强化到 +5",
+      "kind": "any_gear",
+      "goal": 5,
+      "stage": 2,
+      "reward": {
+        "gold": 600
+      }
+    },
+    {
+      "id": "forge_doctrine_5",
+      "name": "百工精研",
+      "desc": "工坊技艺累计达到 5 级",
+      "kind": "forge_doctrine_total",
+      "goal": 5,
+      "stage": 2,
+      "reward": {
+        "gold": 70
+      }
+    },
+    {
+      "id": "first_duel",
+      "name": "初克强敌",
+      "desc": "首通任意 1 处区域决斗",
+      "kind": "duels",
+      "goal": 1,
+      "stage": 2,
+      "reward": {
+        "gold": 200
+      }
+    },
+    {
+      "id": "codex_half",
+      "name": "初识百怪",
+      "desc": "图鉴收录 25 种远征敌兵",
+      "kind": "codex_monsters",
+      "goal": 25,
+      "stage": 2,
+      "reward": {
+        "gold": 200
+      }
+    },
+    {
+      "id": "npc_meet_all",
+      "name": "满城故交",
+      "desc": "结识并收录 10 位营地邻里与灵伴",
+      "kind": "npc_met",
+      "goal": 10,
+      "stage": 2,
+      "reward": {
+        "wood": 180
+      }
+    },
+    {
+      "id": "level_10",
+      "name": "独当一面",
+      "desc": "任意成员达到 Lv.10",
+      "kind": "any_level",
+      "goal": 10,
+      "stage": 2,
+      "reward": {
+        "gold": 1200
+      }
+    },
+    {
+      "id": "camp_10",
+      "name": "灯火可亲",
+      "desc": "营火扩建到 Lv.10",
+      "kind": "camp",
+      "goal": 10,
+      "stage": 2,
+      "reward": {
+        "wood": 400
+      }
+    },
+    {
+      "id": "gold_10000",
+      "name": "小有积蓄",
+      "desc": "同时持有 10,000 金币",
+      "kind": "gold",
+      "goal": 10000,
+      "stage": 2,
+      "reward": {
+        "wood": 300
+      }
+    },
+    {
+      "id": "full_party",
+      "name": "五骑齐发",
+      "desc": "同时派出 5 名成员出战",
+      "kind": "party",
+      "goal": 5,
+      "stage": 3,
+      "reward": {
+        "wood": 150
+      }
+    },
+    {
+      "id": "full_roster",
+      "name": "群英荟萃",
+      "desc": "集齐全部 6 名成员",
+      "kind": "roster",
+      "goal": 6,
+      "stage": 3,
+      "reward": {
+        "wood": 700
+      }
+    },
+    {
+      "id": "spec_all",
+      "name": "博采众长",
+      "desc": "集齐 8 种专精",
+      "kind": "spec",
+      "goal": 8,
+      "stage": 3,
+      "reward": {
+        "gold": 2300
+      }
+    },
+    {
+      "id": "gear_10",
+      "name": "百炼成钢",
+      "desc": "任意成员装备强化到 +10",
+      "kind": "any_gear",
+      "goal": 10,
+      "stage": 3,
+      "reward": {
+        "gold": 2800
+      }
+    },
+    {
+      "id": "forge_oil_win",
+      "name": "砺刃破阵",
+      "desc": "涂抹战备药油赢得 3 场远征胜利",
+      "kind": "forge_oil_wins",
+      "goal": 3,
+      "stage": 3,
+      "reward": {
+        "wood": 45
+      }
+    },
+    {
+      "id": "duels_5",
+      "name": "五境扬名",
+      "desc": "首通 5 处区域决斗",
+      "kind": "duels",
+      "goal": 5,
+      "stage": 3,
+      "reward": {
+        "metals": 1
+      }
+    },
+    {
+      "id": "codex_complete",
+      "name": "群魔尽录",
+      "desc": "图鉴收录全部 50 种远征敌兵",
+      "kind": "codex_monsters",
+      "goal": 50,
+      "stage": 3,
+      "reward": {
+        "metals": 1
+      }
+    },
+    {
+      "id": "npc_best_friend",
+      "name": "莫逆之交",
+      "desc": "与任意营地邻里情谊达到 Lv.5 挚友",
+      "kind": "npc_max_bond",
+      "goal": 5,
+      "stage": 3,
+      "reward": {
+        "gold": 400
+      }
+    },
+    {
+      "id": "camp_20",
+      "name": "灯火通明",
+      "desc": "营火扩建到 Lv.20",
+      "kind": "camp",
+      "goal": 20,
+      "stage": 3,
+      "reward": {
+        "wood": 800
+      }
+    },
+    {
+      "id": "level_20",
+      "name": "登峰造极",
+      "desc": "任意成员达到 Lv.20",
+      "kind": "any_level",
+      "goal": 20,
+      "stage": 3,
+      "reward": {
+        "gold": 3500
+      }
+    },
+    {
+      "id": "all_level_10",
+      "name": "齐头并进",
+      "desc": "所有已招募成员达到 Lv.10",
+      "kind": "all_level",
+      "goal": 10,
+      "stage": 3,
+      "reward": {
+        "metals": 1
+      }
+    },
+    {
+      "id": "weather_6",
+      "name": "观云识天",
+      "desc": "历经 6 种不同营地天气",
+      "kind": "weather_types",
+      "goal": 6,
+      "stage": 5,
+      "reward": {
+        "wood": 120
+      }
+    },
+    {
+      "id": "weather_12",
+      "name": "风云变幻",
+      "desc": "历经 12 种不同营地天气",
+      "kind": "weather_types",
+      "goal": 12,
+      "stage": 5,
+      "reward": {
+        "gold": 80
+      }
+    },
+    {
+      "id": "solar_terms_6",
+      "name": "初识节候",
+      "desc": "历经 6 个营地二十四节气",
+      "kind": "solar_terms",
+      "goal": 6,
+      "stage": 5,
+      "reward": {
+        "wood": 60
+      }
+    },
+    {
+      "id": "solar_terms_24",
+      "name": "二十四番",
+      "desc": "历经营地全部 24 个节气",
+      "kind": "solar_terms",
+      "goal": 24,
+      "stage": 5,
+      "reward": {
+        "gold": 120
+      }
+    },
+    {
+      "id": "four_seasons",
+      "name": "四时更迭",
+      "desc": "历经春夏秋冬四季流转",
+      "kind": "seasons",
+      "goal": 4,
+      "stage": 5,
+      "reward": {
+        "gold": 300
+      }
+    },
+    {
+      "id": "full_year",
+      "name": "岁华一轮",
+      "desc": "营地历法迈入第 2 年",
+      "kind": "camp_days",
+      "goal": 121,
+      "stage": 5,
+      "reward": {
+        "gold": 120
+      }
+    },
+    {
+      "id": "festival_2",
+      "name": "佳节频逢",
+      "desc": "历经 2 个营地大节假日",
+      "kind": "festivals",
+      "goal": 2,
+      "stage": 5,
+      "reward": {
+        "gold": 80
+      }
+    },
+    {
+      "id": "festival_all",
+      "name": "岁时同欢",
+      "desc": "历经全部 8 个营地大节假日",
+      "kind": "festivals",
+      "goal": 8,
+      "stage": 5,
+      "reward": {
+        "metals": 1
+      }
+    },
+    {
+      "id": "event_all",
+      "name": "四方雅集",
+      "desc": "历经全部 4 类营地特殊事件",
+      "kind": "special_events",
+      "goal": 4,
+      "stage": 5,
+      "reward": {
+        "wood": 80
+      }
+    },
+    {
+      "id": "festival_battle",
+      "name": "佳节挥锋",
+      "desc": "在节假日或特殊事件日获胜",
+      "kind": "festival_battles",
+      "goal": 1,
+      "stage": 5,
+      "reward": {
+        "gold": 100
+      }
+    },
+    {
+      "id": "synoptic_spells_all",
+      "name": "五令风信",
+      "desc": "历经樱吹雪、梅雨、台风、寒潮与飞雪五段季候锋面",
+      "kind": "synoptic_spells",
+      "goal": 5,
+      "stage": 5,
+      "reward": {
+        "metals": 1
+      }
+    },
+    {
+      "id": "seasonal_items_4",
+      "name": "时令雅藏",
+      "desc": "收集并收录 4 件春夏秋冬四时风物",
+      "kind": "seasonal_items",
+      "goal": 4,
+      "stage": 5,
+      "reward": {
+        "metals": 1
+      }
+    },
+    {
+      "id": "seasonal_items_all",
+      "name": "四季满匣",
+      "desc": "集齐春夏秋冬全部 8 件四时风物",
+      "kind": "seasonal_items",
+      "goal": 8,
+      "stage": 5,
+      "reward": {
+        "metals": 1
+      }
+    },
+    {
+      "id": "lone_wolf",
+      "name": "独行客",
+      "desc": "只带一个人上阵，还连赢三关",
+      "test": "lone_wolf",
+      "goal": 1,
+      "stage": 4,
+      "hidden": true,
+      "reward": {
+        "gold": 600
+      }
+    },
+    {
+      "id": "bare_hands",
+      "name": "赤手空拳",
+      "desc": "全员装备 +0，打穿任意一个区域的决斗",
+      "test": "bare_hands",
+      "goal": 1,
+      "stage": 4,
+      "hidden": true,
+      "reward": {
+        "gold": 800
+      }
+    },
+    {
+      "id": "even_keel",
+      "name": "步调一致",
+      "desc": "四人以上、等级完全齐平，且都到 Lv.5",
+      "test": "even_keel",
+      "goal": 1,
+      "stage": 4,
+      "hidden": true,
+      "reward": {
+        "wood": 300
+      }
+    },
+    {
+      "id": "carry",
+      "name": "一人成军",
+      "desc": "某人的等级比第二高的人高出 10 级",
+      "test": "carry",
+      "goal": 1,
+      "stage": 4,
+      "hidden": true,
+      "reward": {
+        "gold": 500
+      }
+    },
+    {
+      "id": "hoarder",
+      "name": "仓廪实",
+      "desc": "六条材料线各囤到 60，一条都没花掉",
+      "test": "hoarder",
+      "goal": 1,
+      "stage": 4,
+      "hidden": true,
+      "reward": {
+        "gold": 800
+      }
+    },
+    {
+      "id": "gambler",
+      "name": "手气不错",
+      "desc": "大厅「换一批」累计 25 次",
+      "test": "gambler",
+      "goal": 1,
+      "stage": 4,
+      "hidden": true,
+      "reward": {
+        "wood": 400
+      }
+    },
+    {
+      "id": "awakened",
+      "name": "破茧",
+      "desc": "让一名成员完成觉醒",
+      "test": "awakened",
+      "goal": 1,
+      "stage": 4,
+      "hidden": true,
+      "reward": {
+        "gold": 1200
+      }
+    },
+    {
+      "id": "mutual",
+      "name": "同归于尽",
+      "desc": "最后一刀换掉了最后一个敌人，自己也躺下了",
+      "test": "mutual_wipe",
+      "goal": 1,
+      "stage": 4,
+      "hidden": true,
+      "reward": {
+        "gold": 600
+      }
+    },
+    {
+      "id": "all_clear",
+      "name": "走遍三境",
+      "desc": "首通前三个区域的全部 15 关",
+      "test": "all_clear",
+      "goal": 1,
+      "stage": 4,
+      "hidden": true,
+      "reward": {
+        "metals": 1
+      }
+    },
+    {
+      "id": "peerless",
+      "name": "天选之人",
+      "desc": "旅团中有成员拥有「绝世」天赋",
+      "test": "peerless",
+      "goal": 1,
+      "stage": 4,
+      "hidden": true,
+      "reward": {
+        "gold": 120
+      }
+    },
+    {
+      "id": "minimalist",
+      "name": "精兵简政",
+      "desc": "仅凭初始 3 名成员，打穿任意区域决斗",
+      "test": "minimalist",
+      "goal": 1,
+      "stage": 4,
+      "hidden": true,
+      "reward": {
+        "gold": 180
+      }
+    },
+    {
+      "id": "hearth_keeper",
+      "name": "安土重迁",
+      "desc": "营火升到 Lv.12，却一关远征也没打过",
+      "test": "hearth_keeper",
+      "goal": 1,
+      "stage": 4,
+      "hidden": true,
+      "reward": {
+        "wood": 180
+      }
+    },
+    {
+      "id": "storm_battle",
+      "name": "风雨无阻",
+      "desc": "在暴雨、雷暴或大雪等恶劣天气日赢得战斗",
+      "test": "storm_battle",
+      "goal": 1,
+      "stage": 4,
+      "hidden": true,
+      "reward": {
+        "gold": 200
+      }
+    },
+    {
+      "id": "moonlit_battle",
+      "name": "月下试剑",
+      "desc": "在望夜（每季十五满月日）赢得一场战斗",
+      "test": "moonlit_battle",
+      "goal": 1,
+      "stage": 4,
+      "hidden": true,
+      "reward": {
+        "wood": 120
+      }
+    },
+    {
+      "id": "codex_boss_hunter",
+      "name": "四脉伏首",
+      "desc": "击败沼泽、虚空、亡灵与炼狱四系首领",
+      "test": "codex_factions",
+      "goal": 1,
+      "stage": 4,
+      "hidden": true,
+      "reward": {
+        "gold": 300
+      }
+    },
+    {
+      "id": "all_weathers",
+      "name": "阅尽晴雪",
+      "desc": "历经营地全部 17 种天气（含雾霜晴雪）",
+      "test": "all_weathers",
+      "goal": 1,
+      "stage": 4,
+      "hidden": true,
+      "reward": {
+        "wood": 150
+      }
+    },
+    {
+      "id": "npc_pet_whisperer",
+      "name": "猫狗双全",
+      "desc": "将橘猫蜜柑与柴犬小珀的情谊都提升至 Lv.3 知交",
+      "test": "npc_pet_whisperer",
+      "goal": 1,
+      "stage": 4,
+      "hidden": true,
+      "reward": {
+        "gold": 260
+      }
+    },
+    {
+      "id": "christmas_battle",
+      "name": "雪夜赠礼",
+      "desc": "在圣夜圣诞或除夜岁末获胜",
+      "test": "holiday_winter_battle",
+      "goal": 1,
+      "stage": 4,
+      "hidden": true,
+      "reward": {
+        "gold": 100
+      }
+    },
+    {
+      "id": "solstice_battle",
+      "name": "二至论剑",
+      "desc": "在夏至或冬至当日赢得战斗",
+      "test": "solstice_battle",
+      "goal": 1,
+      "stage": 4,
+      "hidden": true,
+      "reward": {
+        "wood": 60
+      }
+    },
+    {
+      "id": "spell_battle",
+      "name": "风雪兼程",
+      "desc": "在樱吹雪、梅雨、台风、寒潮或飞雪锋面期赢得战斗",
+      "test": "spell_battle",
+      "goal": 1,
+      "stage": 4,
+      "hidden": true,
+      "reward": {
+        "metals": 1
+      }
+    }
+  ],
+  "achievement_stages": [
+    {
+      "id": 1,
+      "name": "一 · 扎下营盘",
+      "note": "先有地方住、有人可用。"
+    },
+    {
+      "id": 2,
+      "name": "二 · 磨砺自身",
+      "note": "把一个人的上限推到突破与专精。"
+    },
+    {
+      "id": 3,
+      "name": "三 · 远行千里",
+      "note": "把整支旅团推到上限。"
+    },
+    {
+      "id": 5,
+      "name": "四 · 岁时风物",
+      "note": "观云识天、历节气与四时庆典，记录营地岁月流光。"
+    },
+    {
+      "id": 4,
+      "name": "五 · 秘闻",
+      "note": "不属于养成主线的事。没做到之前，册子上只留一个问号。"
+    }
+  ],
+  "hero_cost": {
+    "knight": 4,
+    "ranger": 3,
+    "cleric": 3,
+    "mage": 4,
+    "rogue": 3,
+    "warden": 5
+  },
+  "talent_cost_bonus": {
+    "weak": 0,
+    "plain": 0,
+    "good": 1,
+    "great": 2,
+    "peerless": 3
+  },
+  "economy": {
+    "price_scale": 5,
+    "expansion": {
+      "camp_cap_base": 12,
+      "camp_cap_step": 9,
+      "early_region_count": 2,
+      "late_cap_step": 1,
+      "camp_upgrade_rate": 1.7,
+      "camp_upgrade_rate_late": 1.35,
+      "camp_upgrade_knee": 10,
+      "camp_upgrade_gold": 20.0,
+      "camp_upgrade_wood": 10.0,
+      "camp_upgrade_iron": 1.0,
+      "level_cap_base": 5,
+      "party_base": 2,
+      "party_step": 4
+    },
+    "production": {
+      "camp_period": 30.0,
+      "camp_gold_per_level": 0.15,
+      "camp_wood_per_level": 0.08,
+      "material_every_n_camp_ticks": 3,
+      "material_base": 1,
+      "material_level_step": 8,
+      "metal_period": 43200,
+      "offline_cap_seconds": 28800,
+      "smelting_material_bonus_per_level": 0.08
+    },
+    "recruitment": {
+      "recruit_base": 30,
+      "recruit_step": 20,
+      "recruit_included_members": 3,
+      "recruit_discount_cap": 0.25,
+      "recruit_discount_label_threshold": 0.005,
+      "talent_refresh_cost": 100,
+      "talent_free_period": 86400,
+      "lobby_refresh_cost": 300,
+      "roster_base": 4,
+      "roster_step": 5,
+      "job_base": 4,
+      "job_step": 4
+    },
+    "growth": {
+      "cost_base": 7.0,
+      "cost_rate": 1.6,
+      "gear_step": 1.05,
+      "gear_speed_step": 0.98,
+      "forge_base": 15.0,
+      "forge_rate": 1.35,
+      "forge_gold_base": 7.0,
+      "specialty_forge_rate": 1.35,
+      "tempering_gear_bonus_per_level": 0.1,
+      "tempering_gold_discount_per_level": 0.04,
+      "forge_bonus_discount_cap": 0.45
+    }
+  },
+  "visual_pools": {
+    "knight": [
+      "Humans/Knight/Bulwark",
+      "Humans/Knight/Guardian",
+      "Humans/Knight/Crusader",
+      "Humans/Knight/Cavalry",
+      "Humans/Samurai/Blademaster",
+      "Humans/Samurai/SwordSaint",
+      "Humans/Monk/IronFist",
+      "Humans/Monk/DrunkenFist"
+    ],
+    "ranger": [
+      "Humans/Ranger/Marksman",
+      "Humans/Ranger/Sharpshooter",
+      "Humans/Ranger/Windrunner",
+      "Humans/Ranger/Ballista",
+      "Humans/Ranger/Cannoneer",
+      "Humans/Ranger/Falconer",
+      "Humans/Ranger/Trapper",
+      "Humans/Ranger/Skirmisher",
+      "Humans/Alchemist/Bapper"
+    ],
+    "cleric": [
+      "Humans/Knight/Paladin",
+      "Humans/Knight/Inquisitor",
+      "Humans/Knight/Banneret",
+      "Humans/Monk/ZenMaster",
+      "Humans/Warlock/Chronomancer",
+      "Humans/Warlock/Archon",
+      "Humans/Alchemist/PlagueDoctor",
+      "Humans/Alchemist/MadChemist"
+    ],
+    "mage": [
+      "Humans/Warlock/Sorcerer",
+      "Humans/Warlock/Pyromancer",
+      "Humans/Warlock/Warlock",
+      "Humans/Warlock/Evoker",
+      "Humans/Warlock/Necromancer",
+      "Humans/Warlock/Electromancer",
+      "Humans/Alchemist/Pyromaniac",
+      "Humans/Alchemist/Toxicologist"
+    ],
+    "rogue": [
+      "Humans/Assassin/Assassin",
+      "Humans/Assassin/Duelist",
+      "Humans/Assassin/Shinobi",
+      "Humans/Assassin/Rogue",
+      "Humans/Assassin/ShadowBlade",
+      "Humans/Assassin/Nightstalker",
+      "Humans/Assassin/PhantomThief",
+      "Humans/Assassin/Poisoner",
+      "Humans/Monk/WindDancer"
+    ],
+    "warden": [
+      "Humans/Knight/Commander",
+      "Humans/Samurai/Warlord",
+      "Humans/Samurai/Kensei",
+      "Humans/Samurai/Berserker",
+      "Humans/Samurai/Executioner",
+      "Humans/Samurai/Spellblade",
+      "Humans/Samurai/Ronin",
+      "Humans/Monk/TigerClaw"
+    ]
+  },
+  "hire_names": [
+    "莱恩",
+    "希尔",
+    "露米",
+    "薇拉",
+    "夜雀",
+    "奥恩",
+    "陶恩",
+    "米拉",
+    "塞琳",
+    "柯尔",
+    "诺娅",
+    "格里姆",
+    "伊莎",
+    "洛肯",
+    "瑟拉",
+    "阿尔文",
+    "黛丝",
+    "卡伊",
+    "梅芙",
+    "洛尔",
+    "希雅",
+    "维恩",
+    "塔娜",
+    "艾德",
+    "芙蕾",
+    "莱戈",
+    "宁芙",
+    "铎尔",
+    "薇恩",
+    "桑达",
+    "塞恩",
+    "凯恩",
+    "泰伦",
+    "索尔",
+    "亚瑟",
+    "泽尔",
+    "恩佐",
+    "古斯",
+    "赫斯",
+    "维克",
+    "沃恩",
+    "西德",
+    "亚兰",
+    "哲罗",
+    "雷格",
+    "达伦",
+    "巴洛",
+    "霍尔",
+    "格雷",
+    "奥托",
+    "塞拉菲",
+    "奥菲",
+    "罗莎",
+    "达莲",
+    "埃德加",
+    "希尔达",
+    "洛薇",
+    "诺兰",
+    "艾琳",
+    "贝拉",
+    "露娜",
+    "蕾娜",
+    "温蒂",
+    "阿黛",
+    "波琳",
+    "采薇",
+    "黛安",
+    "菲奥",
+    "露西",
+    "诺瓦",
+    "索菲",
+    "泰莎",
+    "薇琪",
+    "雪伦",
+    "伊莎贝尔",
+    "玛尔",
+    "尤拉",
+    "米娅",
+    "艾薇",
+    "希尔薇",
+    "卡缪",
+    "伊莱",
+    "米尔",
+    "阿尔托",
+    "莱茵",
+    "葛雷",
+    "洛兰",
+    "提姆",
+    "克斯",
+    "席恩",
+    "艾德加",
+    "奥德",
+    "德文",
+    "芬恩",
+    "加洛",
+    "海伦",
+    "伊果",
+    "朱诺",
+    "马修",
+    "尼尔",
+    "欧文",
+    "帕姆",
+    "昆恩",
+    "乌玛",
+    "维托",
+    "西格",
+    "阿诺",
+    "贝恩",
+    "卡洛",
+    "迪兰",
+    "埃文",
+    "佛朗",
+    "盖尔",
+    "海德",
+    "杰斯",
+    "柯南",
+    "拉斐",
+    "摩根",
+    "诺依",
+    "奥林",
+    "佩斯",
+    "罗宾",
+    "陶乐",
+    "乌尔",
+    "沃克",
+    "希德",
+    "伊万",
+    "泽恩",
+    "特雷",
+    "兰斯"
+  ]
+}

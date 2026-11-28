@@ -2,24 +2,27 @@
 
 [文档首页](../README.md) · [场景导航](../../scenes/README.md)
 
-当前正式界面遵循 [设计理念与视觉规范](design-principles.md)，采用无顶栏 `1120 × 700` 固定画布、Crimson Pro / IBM Plex Sans + Noto Serif/Sans SC 双轨混排字体、暖米和纸与木构材质光影、零外描边层级及全站近邻像素图标。历史截图可能与当前版本不同。
+当前正式界面遵循 [设计理念与视觉规范](design-principles.md)，采用无顶栏 `1120 × 700` 固定画布、Crimson Pro / IBM Plex Sans + Noto Serif/Sans SC 双轨混排字体、暖米和纸与木构材质光影、零外描边层级及全站近邻像素图标。历史截图可能与当前版本不同。设计总纲规定全局规则，默认主题提供控件外观，各界面的样式、文案和同屏验收规则见对应专题。
 
 ## 当前指南
 
 | 文档 | 内容 |
 | --- | --- |
-| [设计理念与视觉规范](design-principles.md) | 无边框材质光影、无顶栏窗口、底层 Design System、五级按钮与全像素图标规范 |
-| [本阵庭院](camp-headquarters.md) | 全屏活态庭院、土蔵库房、等比来访者与右侧按需悬浮抽屉 |
+| [设计理念与视觉规范](design-principles.md) | 全局界面规则、子界面规范的适用范围、按钮角色与像素图标 |
+| [本阵设计与接口](camp-headquarters.md) | 活态庭院、五厅拟物室内（库房/主殿/招贤/茶亭/万屋）、器物按钮谱系、交互契约与模块接口 |
+| [兵装锻坊](forge-workshop.md) | 全幅和风铁匠锻坊舞台、刀铭刃架、六系熔炉、工坊技艺、战备药油与源藏联动 |
+| [随身行囊与万屋商铺](bag-and-shop.md) | 和风漆木桐箱百宝匣、560×350 万屋室内舞台、46 枚 32×32 像素物品图标（含 8 件四时风物）与阿铃商铺体系 |
 | [场景编辑](scene-editing.md) | 场景入口、固定与动态节点、布局适配、替换素材 |
-| [旅团整备](roster-preparation.md) | 三栏布局、插画卡片、拖放编队与动画比例 |
+| [居所设计与接口](roster-preparation.md) | 多楼层町家大厅、396px 单层胡桃木卷宗、书法木匾、天赋刻度条、统一 `Lv.N` 规范与模块接口 |
 | [远征整备](expedition-preparation.md) | 行军绘卷、50 关长路线、关卡简报、编队与资源加载 |
 | [远征 50 关美术库](expedition-art-catalog.md) | 10 组路线地貌、50 张独立地标与预览入口 |
-| [设置页面](settings.md) | 分区导航、营地历书、窗口偏好、旅团档案与开发工具 |
+| [设置页面](settings.md) | 像素书斋手记设计规范、朱砂焦点预算、五卷架构、公共接口与偏好持久化契约 |
+| [营地历书设计与接口](almanac.md) | 双开线装历书、浅色桧木拟物按钮、四级节庆标记、月历⇄七日预报、24h 曲线悬停读数与契约接口 |
 | [营地天气与四季](../gameplay/CAMP_WEATHER.md) | 营地日历、月历窗口、17 种天气、24 节气、风与气温、地表积水冰雪及历书预览 |
-| [成就册](../gameplay/ACHIEVEMENTS.md) | 神社绘马挂架、40 条成就与 40 枚像素徽章、阶段筛选、手动领奖与秘闻遮蔽 |
-| [异闻图鉴](codex-system-design.md) | 顶栏入口、纯像素博物书案、系谱像素栖境标本墙、右侧「博物详录」抽屉与跨界面联动 |
+| [功绩阁](achievements.md) | 暖杉木绘马挂架、五态桧木绘马牌、62 枚像素徽章管线、键盘导航与微音效（规则见 [成就系统](../gameplay/ACHIEVEMENTS.md)） |
+| [异闻图鉴设计与接口](codex-system-design.md) | 对开和装《异闻博物帖》六卷（魔物/人物/邻里/器物 45 件/地志/岁时 53 条）、实景像素栖境、书房微物理音效与完整接口契约 |
 | [角色图鉴](character-codex.md) | 图录数据、名称表、展示文案与共用组件维护说明 |
-| [统一主题](samurai-theme.md) | 全局 Theme、公共样式、边框与纸面 |
+| [默认主题与共享样式](samurai-theme.md) | 基础控件默认外观、共享函数与材质参考 |
 | [字体规范](typography.md) | Crimson Pro / IBM Plex Sans 数字拉丁双轨 + Noto Serif/Sans SC 回退、等宽字号与渲染 |
 | [资源图标](resource-icons.md) | 图标清晰度、全部材料、费用与奖励的统一显示 |
 | [动效规范](motion.md) | 操作反馈、减少动态效果、帧率和验证 |
@@ -28,19 +31,22 @@
 
 | 内容 | 入口 |
 | --- | --- |
-| 全局主题与样式 | `assets/ui/game_theme.tres`、`assets/ui/samurai/`、`scripts/views/ui_theme.gd`、`scripts/views/samurai_style_box.gd` |
-| 公共纸面与昼夜穿透材质 | `scripts/views/ui_surface_effects.gd`、`assets/ui/shaders/paper_surface.gdshader` |
-| 卡片颗粒、光照与柔和投影 | `scripts/views/character_card.gd`、`assets/ui/shaders/floating_card_*.gdshader` |
-| 居所多楼层室内大厅与兵装图集 | `scripts/views/residence_hall_stage.gd`、`residence_interior_art.gd`、`weapon_forge_art.gd`、`assets/ui/shaders/residence_interior.gdshader` |
-| 本阵庭院、专属器物按钮与库房/茶寮室内 | `scripts/views/camp_management.gd`、`camp_craft_buttons.gd`、`camp_estate_backdrop.gd`、`camp_storehouse_stage.gd`、`recruit_teahouse_stage.gd`、`assets/ui/shaders/{storehouse_interior,recruit_teahouse}.gdshader` |
-| 角色展示台、远山与水岸 | `scripts/views/codex_stage.gd`、`assets/ui/shaders/portrait_stage_light.gdshader` |
-| 独立营地历书与案台设置 | `scripts/views/almanac_*.gd`、`settings_desk_art.gd`、`settings_folio_art.gd`、`assets/ui/shaders/{almanac_book,settings_desk}.gdshader` |
-| 营地建筑、桌面小人与悬浮反馈 | `scripts/views/camp_facility.gd`、`scripts/views/camp_dock.gd`、`scripts/views/camp_villagers.gd`、`assets/ui/shaders/camp_building.gdshader` |
-| 营地景物、四季天气与动态 | `scripts/views/camp_scenery.gd`、`camp_calendar.gd`、`camp_weather_transition.gd`、`camp_falling_leaves.gd`、`camp_thunder.gd`、`camp_ambient_audio.gd`、`camp_texture_motion.gd`、`assets/ui/shaders/camp_*.gdshader` |
-| 案头演武对阵沙盘（PvP） | `scripts/views/pvp_page.gd`、`scenes/ui/pages/pvp_page.tscn` |
-| 异闻图鉴博物书案、栖境与详录抽屉 | `scripts/models/codex.gd`、`scripts/views/codex_page.gd`、`scripts/views/codex_card.gd`、`scripts/views/codex_habitat.gd` |
-| 手抄和纸弹窗与离线「归营围炉」明信片 | `scripts/views/confirmation_dialog.gd`、`scripts/views/offline_receipt.gd`、`scripts/views/offline_camp_vignette.gd` |
-| 公共按钮反馈、微音效与减少动态 | `scripts/views/ui_motion.gd`、`scripts/views/ui_button_feedback.gd`、`scripts/views/ui_audio.gd` |
+| 全局主题与样式 | `assets/ui/game_theme.tres`、`assets/ui/samurai/`、`scripts/views/shared/ui_theme.gd`、`scripts/views/shared/samurai_style_box.gd` |
+| 公共纸面与昼夜穿透材质 | `scripts/views/shared/ui_surface_effects.gd`、`assets/ui/shaders/paper_surface.gdshader` |
+| 卡片颗粒、光照与柔和投影 | `scripts/views/shared/character_card.gd`、`assets/ui/shaders/floating_card_*.gdshader` |
+| 居所多楼层室内大厅、契约与 2.5D 光影 | `scripts/contracts/residence_contract.gd`、`scripts/views/residence/residence_hall_stage.gd`、`residence_interior_art.gd`、`weapon_forge_art.gd`、`assets/ui/shaders/{residence_interior,residence_actor_lit,residence_actor_shadow}.gdshader` |
+| 兵装锻坊室内舞台、契约与四工位折帖 | `scripts/contracts/forge_contract.gd`、`scripts/models/forge_workshop.gd`、`scripts/views/forge/forge_{page,workshop_stage,interior_art,craft_buttons}.gd`、`assets/ui/shaders/forge_interior.gdshader`、`scenes/ui/pages/forge_page.tscn` |
+| 随身行囊、万屋商铺与 46 枚像素物品图集 | `scripts/models/bag_shop.gd`、`scripts/views/shared/item_icons.gd`、`scripts/views/shop_bag/bag_page.gd`、`scripts/views/shop_bag/shop_{page,stage,interior_art}.gd`、`assets/ui/shaders/shop_interior.gdshader`、`assets/ui/samurai/{items,shop}/`、`scenes/ui/pages/{bag,shop}_page.tscn` |
+| 本阵庭院、专属器物按钮与五厅室内 | `scripts/views/camp/camp_management.gd`、`camp_craft_buttons.gd`、`camp_estate_backdrop.gd`、`camp_overview_art.gd`、`camp_storehouse_stage.gd`、`recruit_teahouse_stage.gd`、`camp_recruit_dossier.gd`、`camp_npc_panel.gd`、`camp_neighbor_dossier.gd`、`assets/ui/shaders/{camp_backdrop,camp_overview,storehouse_interior,recruit_teahouse,teahouse_actor_light}.gdshader` |
+| 角色展示台、远山与水岸 | `scripts/views/codex/codex_stage.gd`、`assets/ui/shaders/portrait_stage_light.gdshader` |
+| 独立营地历书与案台设置 | `scripts/contracts/almanac_contract.gd`、`scripts/views/camp/almanac_*.gd`、`settings_desk_art.gd`、`settings_folio_art.gd`、`assets/ui/shaders/{almanac_book,settings_desk}.gdshader` |
+| 功绩阁绘马挂架与五态绘马牌 | `scripts/contracts/achievement_contract.gd`、`scripts/views/codex/achievement_{page,card,badge}.gd`、`assets/ui/icons/source/achievements/`、`assets/ui/icons/frames/achievement_categories/` |
+| 营地建筑、桌面小人与悬浮反馈 | `scripts/views/camp/camp_facility.gd`、`scripts/views/camp/camp_dock.gd`、`scripts/views/camp/camp_villagers.gd`、`assets/ui/shaders/camp_building.gdshader` |
+| 营地景物、四季天气与动态 | `scripts/models/camp_calendar_model.gd`、`scripts/views/camp/camp_scenery.gd`、`camp_calendar.gd`、`camp_weather_transition.gd`、`camp_falling_leaves.gd`、`camp_thunder.gd`、`camp_ambient_audio.gd`、`camp_texture_motion.gd`、`assets/ui/shaders/camp_*.gdshader` |
+| 案头演武对阵沙盘（PvP） | `scripts/views/expedition/pvp_page.gd`、`scenes/ui/pages/pvp_page.tscn` |
+| 异闻图鉴对开博物帖、栖境与契约 | `scripts/contracts/codex_contract.gd`、`scripts/models/codex.gd`、`scripts/views/codex/codex_{page,book_chrome,almanac_spread,card,habitat}.gd` |
+| 手抄和纸弹窗与离线「归营围炉」明信片 | `scripts/views/shared/confirmation_dialog.gd`、`scripts/views/camp/offline_receipt.gd`、`scripts/views/camp/offline_camp_vignette.gd` |
+| 公共按钮反馈、微音效与减少动态 | `scripts/views/shared/ui_motion.gd`、`scripts/views/shared/ui_button_feedback.gd`、`scripts/views/shared/ui_audio.gd` |
 
 原生窗口预览和回归命令见 [检查与验收](../development/testing.md)。界面图片、动画和 Shader 的放置规则见 [素材规范](../ASSET_ORGANIZATION.md)。
 

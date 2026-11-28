@@ -1,0 +1,1457 @@
+{
+  "camp_npcs": {
+    "base": [
+      {
+        "id": "string",
+        "group": "string",
+        "facility": "string",
+        "facility_label": "string",
+        "villager_role": "string",
+        "archetype": "string",
+        "garment": "string",
+        "tunic": "string",
+        "accent": "string",
+        "hat": "string",
+        "habitat": "string",
+        "unlock_camp": "int",
+        "greet_verb": "string",
+        "anim_kind": "string",
+        "gift_label": "string",
+        "gift_cost": {
+          "*": "int"
+        },
+        "gift_name": "string",
+        "wish_icon": "string",
+        "token_reward": {
+          "*": "int"
+        },
+        "wish_reward": {
+          "*": "int"
+        },
+        "moment_reward": {
+          "*": "int"
+        },
+        "clue": "string",
+        "bio": "string",
+        "bond_note": "string",
+        "habit": "string",
+        "moments": {
+          "rainbow?": {
+            "label": "string",
+            "line": "string"
+          },
+          "summer_sun?": {
+            "label": "string",
+            "line": "string"
+          },
+          "occasion": {
+            "label": "string",
+            "line": "string"
+          },
+          "light_snow?": {
+            "label": "string",
+            "line": "string"
+          },
+          "full_moon?": {
+            "label": "string",
+            "line": "string"
+          },
+          "blood_moon?": {
+            "label": "string",
+            "line": "string"
+          },
+          "fireflies?": {
+            "label": "string",
+            "line": "string"
+          },
+          "meteors?": {
+            "label": "string",
+            "line": "string"
+          },
+          "rain?": {
+            "label": "string",
+            "line": "string"
+          },
+          "fog?": {
+            "label": "string",
+            "line": "string"
+          }
+        },
+        "greetings": {
+          "clear": "string",
+          "rain": "string",
+          "snow": "string",
+          "fog?": "string",
+          "summer_sun?": "string",
+          "rainbow?": "string",
+          "evening?": "string",
+          "late_night?": "string",
+          "repeat": "string",
+          "full_moon?": "string",
+          "blood_moon?": "string",
+          "fireflies?": "string",
+          "meteors?": "string"
+        },
+        "gift_reply": "string",
+        "wish_reply": "string"
+      }
+    ],
+    "extra": [
+      {
+        "id": "string",
+        "group": "string",
+        "facility": "string",
+        "facility_label": "string",
+        "villager_role": "string",
+        "archetype": "string",
+        "garment": "string",
+        "tunic": "string",
+        "accent": "string",
+        "hat": "string",
+        "habitat": "string",
+        "unlock_camp": "int",
+        "home_venue": "string",
+        "sleep_hour": "float",
+        "greet_verb": "string",
+        "anim_kind": "string",
+        "gift_label": "string",
+        "gift_cost": {
+          "*": "int"
+        },
+        "gift_name": "string",
+        "wish_icon": "string",
+        "token_reward": {
+          "*": "int"
+        },
+        "wish_reward": {
+          "*": "int"
+        },
+        "moment_reward": {
+          "*": "int"
+        },
+        "clue": "string",
+        "bio": "string",
+        "bond_note": "string",
+        "habit": "string",
+        "greetings": {
+          "clear": "string",
+          "rain": "string",
+          "snow": "string",
+          "fog?": "string",
+          "evening?": "string",
+          "repeat": "string",
+          "summer_sun?": "string",
+          "full_moon?": "string",
+          "fireflies?": "string",
+          "late_night?": "string"
+        },
+        "gift_reply": "string",
+        "wish_reply": "string",
+        "play": {
+          "label": "string",
+          "kind": "string",
+          "great_tag": "string",
+          "great_line": "string",
+          "great_reward": {
+            "*": "int"
+          },
+          "good_tag": "string",
+          "good_line": "string",
+          "good_reward": {
+            "*": "int"
+          }
+        },
+        "favor": {
+          "label": "string",
+          "cost": {
+            "*": "int"
+          },
+          "reward": {
+            "*": "int"
+          },
+          "reply": "string"
+        },
+        "routine": {
+          "morning": {
+            "venue": "string",
+            "activity": "string"
+          },
+          "midday": {
+            "venue": "string",
+            "activity": "string"
+          },
+          "evening": {
+            "venue": "string",
+            "activity": "string"
+          },
+          "night": {
+            "venue": "string",
+            "activity": "string"
+          }
+        },
+        "venue_acts": {
+          "storehouse?": {
+            "verb": "string",
+            "line": "string",
+            "repeat": "string",
+            "reward": {
+              "*": "int"
+            }
+          },
+          "courtyard?": {
+            "verb": "string",
+            "line": "string",
+            "repeat": "string",
+            "reward": {
+              "*": "int"
+            }
+          },
+          "residence?": {
+            "verb": "string",
+            "line": "string",
+            "repeat": "string",
+            "reward": {
+              "*": "int"
+            }
+          },
+          "teahouse?": {
+            "verb": "string",
+            "line": "string",
+            "repeat": "string",
+            "reward": {
+              "*": "int"
+            }
+          },
+          "dojo?": {
+            "verb": "string",
+            "line": "string",
+            "repeat": "string",
+            "reward": {
+              "*": "int"
+            }
+          },
+          "shrine?": {
+            "verb": "string",
+            "line": "string",
+            "repeat": "string",
+            "reward": {
+              "*": "int"
+            }
+          }
+        },
+        "nocturnal?": "bool"
+      }
+    ],
+    "bond_lines": {
+      "*": [
+        "string"
+      ]
+    },
+    "news_lines": {
+      "*": {
+        "町民": "string",
+        "匠师": "string",
+        "长者": "string",
+        "灵伴": "string"
+      }
+    },
+    "extra_moments": {
+      "*": {
+        "full_moon?": {
+          "label": "string",
+          "line": "string"
+        },
+        "rain?": {
+          "label": "string",
+          "line": "string"
+        },
+        "summer_sun?": {
+          "label": "string",
+          "line": "string"
+        },
+        "light_snow?": {
+          "label": "string",
+          "line": "string"
+        },
+        "rainbow?": {
+          "label": "string",
+          "line": "string"
+        },
+        "fog?": {
+          "label": "string",
+          "line": "string"
+        },
+        "meteors?": {
+          "label": "string",
+          "line": "string"
+        },
+        "fireflies?": {
+          "label": "string",
+          "line": "string"
+        },
+        "blood_moon?": {
+          "label": "string",
+          "line": "string"
+        }
+      }
+    },
+    "festival_moments": {
+      "*": {
+        "label": "string",
+        "ema_variant": "string",
+        "reward": {
+          "*": "int"
+        },
+        "lines": {
+          "町民": "string",
+          "匠师": "string",
+          "长者": "string",
+          "灵伴": "string"
+        }
+      }
+    },
+    "weather_moments": {
+      "*": {
+        "label": "string",
+        "ema_variant": "string",
+        "line": "string",
+        "reward": {
+          "*": "int"
+        }
+      }
+    },
+    "wake_grumbles": {
+      "*": [
+        "string"
+      ]
+    },
+    "social_pairs": [
+      {
+        "id": "string",
+        "a": "string",
+        "b": "string",
+        "relation": "string",
+        "ambient_a": "string",
+        "ambient_b": "string",
+        "topic": "string",
+        "choice_a": "string",
+        "choice_b": "string",
+        "win_a": "string",
+        "pout_b": "string",
+        "win_b": "string",
+        "pout_a": "string",
+        "reward_a": {
+          "*": "int"
+        },
+        "reward_b": {
+          "*": "int"
+        }
+      }
+    ],
+    "charm_profiles": {
+      "*": {
+        "title": "string",
+        "summary": "string",
+        "palette_main": "string",
+        "palette_trim": "string",
+        "combat_atk_bonus": "float",
+        "forge_discount_extra": "float",
+        "expedition_gold_mult": "float",
+        "expedition_wood_mult": "float",
+        "camp_prod_bonus": "float",
+        "metal_speed_bonus": "float",
+        "expedition_bonus_mat": "int",
+        "line": "string"
+      }
+    },
+    "play_games": {
+      "*": {
+        "label": "string",
+        "kind": "string",
+        "great_tag": "string",
+        "great_line": "string",
+        "great_reward": {
+          "*": "int"
+        },
+        "good_tag": "string",
+        "good_line": "string",
+        "good_reward": {
+          "*": "int"
+        }
+      }
+    },
+    "daily_favors": {
+      "*": {
+        "label": "string",
+        "cost": {
+          "*": "int"
+        },
+        "reward": {
+          "*": "int"
+        },
+        "reply": "string"
+      }
+    },
+    "routines": {
+      "*": {
+        "morning": {
+          "venue": "string",
+          "activity": "string"
+        },
+        "midday": {
+          "venue": "string",
+          "activity": "string"
+        },
+        "evening": {
+          "venue": "string",
+          "activity": "string"
+        },
+        "night": {
+          "venue": "string",
+          "activity": "string"
+        }
+      }
+    },
+    "venue_interactions": {
+      "*": {
+        "*": {
+          "verb": "string",
+          "line": "string",
+          "repeat": "string",
+          "reward": {
+            "*": "int"
+          }
+        }
+      }
+    },
+    "venues": {
+      "*": {
+        "label": "string",
+        "short": "string",
+        "action": "string",
+        "badge": "string",
+        "bond": {
+          "$number": "int",
+          "min": 0,
+          "max": 300
+        },
+        "outdoor": "bool"
+      }
+    },
+    "keepsakes": [
+      {
+        "id": "string",
+        "npc_id": "string",
+        "shape": "string",
+        "pal_main": "string",
+        "pal_trim": "string",
+        "quote": "string",
+        "passive_key": "string",
+        "passive_val": {
+          "$number": "float",
+          "min": 0,
+          "max": 10
+        },
+        "passive_text": "string",
+        "equip_key": "string",
+        "equip_val": {
+          "$number": "float",
+          "min": 0,
+          "max": 10
+        },
+        "equip_text": "string"
+      }
+    ],
+    "toast_profiles": {
+      "*": {
+        "label": "string",
+        "cost": {
+          "*": {
+            "$number": "int",
+            "min": 1,
+            "max": 999999
+          }
+        },
+        "tea_cost": {
+          "$number": "int",
+          "min": 0,
+          "max": 20
+        },
+        "great_tag": "string",
+        "good_tag": "string",
+        "great_line": "string",
+        "good_line": "string",
+        "great_reward": {
+          "*": {
+            "$number": "int",
+            "min": 1,
+            "max": 999999
+          }
+        },
+        "good_reward": {
+          "*": {
+            "$number": "int",
+            "min": 1,
+            "max": 999999
+          }
+        }
+      }
+    },
+    "lesson_profiles": {
+      "*": {
+        "label": "string",
+        "cost": {
+          "*": {
+            "$number": "int",
+            "min": 1,
+            "max": 999999
+          }
+        },
+        "tea_cost": {
+          "$number": "int",
+          "min": 0,
+          "max": 20
+        },
+        "great_tag": "string",
+        "good_tag": "string",
+        "great_line": "string",
+        "good_line": "string",
+        "great_reward": {
+          "*": {
+            "$number": "int",
+            "min": 1,
+            "max": 999999
+          }
+        },
+        "good_reward": {
+          "*": {
+            "$number": "int",
+            "min": 1,
+            "max": 999999
+          }
+        }
+      }
+    },
+    "npc_lessons": {
+      "*": {
+        "label": "string",
+        "cost": {
+          "*": {
+            "$number": "int",
+            "min": 1,
+            "max": 999999
+          }
+        },
+        "tea_cost": {
+          "$number": "int",
+          "min": 0,
+          "max": 20
+        },
+        "great_tag": "string",
+        "good_tag": "string",
+        "great_line": "string",
+        "good_line": "string",
+        "great_reward": {
+          "*": {
+            "$number": "int",
+            "min": 1,
+            "max": 999999
+          }
+        },
+        "good_reward": {
+          "*": {
+            "$number": "int",
+            "min": 1,
+            "max": 999999
+          }
+        }
+      }
+    },
+    "rumor_fallbacks": [
+      "string"
+    ]
+  },
+  "bag_shop": {
+    "items": [
+      {
+        "id": "string",
+        "category": "string",
+        "rarity": "string",
+        "camp": "int",
+        "staple": "bool",
+        "buy_base": "int",
+        "sell_base": "int",
+        "use_kind": "string",
+        "use_label": "string",
+        "short": "string",
+        "bond_gain?": "int",
+        "artisan_bond_gain?": "int",
+        "drop_weight?": "int",
+        "min_region?": "int",
+        "season?": "int",
+        "season_bond_gain?": "int"
+      }
+    ],
+    "curio_sets": [
+      {
+        "id": "string",
+        "name": "string",
+        "members": [
+          "string"
+        ],
+        "min_count": "int",
+        "bonuses": {
+          "*": "float"
+        },
+        "text": "string"
+      }
+    ],
+    "curio_display_effects": {
+      "*": {
+        "key": "string",
+        "val": "float",
+        "label": "string",
+        "theme": "string",
+        "season?": "int"
+      }
+    },
+    "material_sell_base": {
+      "*": "int"
+    },
+    "daily_mat_packs": [
+      {
+        "mat": "string",
+        "qty": "int",
+        "base_price": "int",
+        "stock": "int"
+      }
+    ],
+    "rules": {
+      "buy_discount_per_level": {
+        "$number": "float",
+        "min": 0,
+        "max": 1
+      },
+      "sell_bonus_per_level": {
+        "$number": "float",
+        "min": 0,
+        "max": 1
+      },
+      "restock_base_gold": {
+        "$number": "int",
+        "min": 1,
+        "max": 999999
+      },
+      "fortune_charm_bonus": {
+        "$number": "float",
+        "min": 0,
+        "max": 1
+      },
+      "edict_extra_mats": {
+        "$number": "int",
+        "min": 1,
+        "max": 999999
+      },
+      "buy_cap_pct": {
+        "$number": "int",
+        "min": 0,
+        "max": 30
+      },
+      "sell_cap_pct": {
+        "$number": "int",
+        "min": 0,
+        "max": 30
+      },
+      "restock_discount_cap": {
+        "$number": "float",
+        "min": 0,
+        "max": 1
+      },
+      "wood_bundle_base": {
+        "$number": "int",
+        "min": 1,
+        "max": 999999
+      },
+      "wood_bundle_per_level": {
+        "$number": "int",
+        "min": 1,
+        "max": 999999
+      },
+      "material_discount": [
+        {
+          "$number": "int",
+          "min": 0,
+          "max": 30
+        }
+      ],
+      "supply_discount": {
+        "$number": "int",
+        "min": 0,
+        "max": 30
+      },
+      "gift_oil_discount": {
+        "$number": "int",
+        "min": 0,
+        "max": 30
+      },
+      "curio_discount": [
+        {
+          "$number": "int",
+          "min": 0,
+          "max": 30
+        }
+      ],
+      "supply_stock": {
+        "$number": "int",
+        "min": 1,
+        "max": 99
+      },
+      "gift_oil_stock": {
+        "$number": "int",
+        "min": 1,
+        "max": 99
+      },
+      "curio_stock": {
+        "$number": "int",
+        "min": 1,
+        "max": 99
+      },
+      "oil_base_price": {
+        "$number": "int",
+        "min": 1,
+        "max": 999999
+      }
+    }
+  },
+  "game_balance": {
+    "heroes": [
+      {
+        "id": "string",
+        "role": "string",
+        "visual_id": "string",
+        "hp": "int",
+        "atk": "int",
+        "def": "int",
+        "interval": "float",
+        "range": "float",
+        "hp_step": "float",
+        "atk_step": "float",
+        "color": "string",
+        "skill": "string",
+        "detail": "string",
+        "material": "string",
+        "job_group": "string"
+      }
+    ],
+    "specs": {
+      "*": [
+        {
+          "id": "string",
+          "name": "string",
+          "desc": "string",
+          "hp_mult?": "float",
+          "backswing?": "float",
+          "atk_mult?": "float",
+          "move_speed?": "float",
+          "armor?": "int",
+          "range?": "float",
+          "interval_mult?": "float",
+          "aoe_radius?": "float"
+        }
+      ]
+    },
+    "unlocks": {
+      "*": {
+        "of": "string",
+        "level": "int",
+        "camp?": "int"
+      }
+    },
+    "talent_tiers": [
+      {
+        "id": "string",
+        "name": "string",
+        "mult": "float",
+        "weight": "float",
+        "camp": "int"
+      }
+    ],
+    "achievements": [
+      {
+        "id": "string",
+        "name": "string",
+        "desc": "string",
+        "kind?": "string",
+        "goal": "int",
+        "stage": "int",
+        "reward": {
+          "*": "int"
+        },
+        "test?": "string",
+        "hidden?": "bool"
+      }
+    ],
+    "achievement_stages": [
+      {
+        "id": "int",
+        "name": "string",
+        "note": "string"
+      }
+    ],
+    "hero_cost": {
+      "*": "int"
+    },
+    "talent_cost_bonus": {
+      "*": "int"
+    },
+    "economy": {
+      "price_scale": {
+        "$number": "int",
+        "min": 1
+      },
+      "expansion": {
+        "camp_cap_base": {
+          "$number": "int",
+          "min": 1
+        },
+        "camp_cap_step": {
+          "$number": "int",
+          "min": 0
+        },
+        "early_region_count": {
+          "$number": "int",
+          "min": 0
+        },
+        "late_cap_step": {
+          "$number": "int",
+          "min": 0
+        },
+        "camp_upgrade_rate": {
+          "$number": "float",
+          "min": 1
+        },
+        "camp_upgrade_rate_late": {
+          "$number": "float",
+          "min": 1
+        },
+        "camp_upgrade_knee": {
+          "$number": "int",
+          "min": 0
+        },
+        "camp_upgrade_gold": {
+          "$number": "float",
+          "min": 0.1
+        },
+        "camp_upgrade_wood": {
+          "$number": "float",
+          "min": 0.0
+        },
+        "camp_upgrade_iron": {
+          "$number": "float",
+          "min": 0.0
+        },
+        "level_cap_base": {
+          "$number": "int",
+          "min": 1
+        },
+        "party_base": {
+          "$number": "int",
+          "min": 1
+        },
+        "party_step": {
+          "$number": "int",
+          "min": 1
+        }
+      },
+      "production": {
+        "camp_period": {
+          "$number": "float",
+          "min": 0.001
+        },
+        "camp_gold_per_level": {
+          "$number": "float",
+          "min": 0.0
+        },
+        "camp_wood_per_level": {
+          "$number": "float",
+          "min": 0.0
+        },
+        "material_every_n_camp_ticks": {
+          "$number": "int",
+          "min": 1
+        },
+        "material_base": {
+          "$number": "int",
+          "min": 1
+        },
+        "material_level_step": {
+          "$number": "int",
+          "min": 1
+        },
+        "metal_period": {
+          "$number": "int",
+          "min": 1
+        },
+        "offline_cap_seconds": {
+          "$number": "int",
+          "min": 0
+        },
+        "smelting_material_bonus_per_level": {
+          "$number": "float",
+          "min": 0.0
+        }
+      },
+      "recruitment": {
+        "recruit_base": {
+          "$number": "int",
+          "min": 1
+        },
+        "recruit_step": {
+          "$number": "int",
+          "min": 0
+        },
+        "recruit_included_members": {
+          "$number": "int",
+          "min": 0
+        },
+        "recruit_discount_cap": {
+          "$number": "float",
+          "min": 0.0,
+          "max": 1.0
+        },
+        "recruit_discount_label_threshold": {
+          "$number": "float",
+          "min": 0.0,
+          "max": 1.0
+        },
+        "talent_refresh_cost": {
+          "$number": "int",
+          "min": 0
+        },
+        "talent_free_period": {
+          "$number": "int",
+          "min": 1
+        },
+        "lobby_refresh_cost": {
+          "$number": "int",
+          "min": 0
+        },
+        "roster_base": {
+          "$number": "int",
+          "min": 1
+        },
+        "roster_step": {
+          "$number": "int",
+          "min": 1
+        },
+        "job_base": {
+          "$number": "int",
+          "min": 1
+        },
+        "job_step": {
+          "$number": "int",
+          "min": 1
+        }
+      },
+      "growth": {
+        "cost_base": {
+          "$number": "float",
+          "min": 0.1
+        },
+        "cost_rate": {
+          "$number": "float",
+          "min": 1.0
+        },
+        "gear_step": {
+          "$number": "float",
+          "min": 1.0
+        },
+        "gear_speed_step": {
+          "$number": "float",
+          "min": 0.001,
+          "max": 1.0
+        },
+        "forge_base": {
+          "$number": "float",
+          "min": 0.1
+        },
+        "forge_rate": {
+          "$number": "float",
+          "min": 1.0
+        },
+        "forge_gold_base": {
+          "$number": "float",
+          "min": 0.1
+        },
+        "specialty_forge_rate": {
+          "$number": "float",
+          "min": 1.0
+        },
+        "tempering_gear_bonus_per_level": {
+          "$number": "float",
+          "min": 0.0
+        },
+        "tempering_gold_discount_per_level": {
+          "$number": "float",
+          "min": 0.0,
+          "max": 0.2
+        },
+        "forge_bonus_discount_cap": {
+          "$number": "float",
+          "min": 0.0,
+          "max": 1.0
+        }
+      }
+    },
+    "visual_pools": {
+      "*": [
+        "string"
+      ]
+    },
+    "hire_names": [
+      "string"
+    ]
+  },
+  "forge_workshop": {
+    "unlock_camp": {
+      "smelt": {
+        "$number": "int",
+        "min": 1
+      },
+      "oils_basic": {
+        "$number": "int",
+        "min": 1
+      },
+      "inscriptions": {
+        "$number": "int",
+        "min": 1
+      },
+      "oils_advanced": {
+        "$number": "int",
+        "min": 1
+      },
+      "doctrines": {
+        "$number": "int",
+        "min": 1
+      },
+      "tier2": {
+        "$number": "int",
+        "min": 1
+      },
+      "doctrines_mid": {
+        "$number": "int",
+        "min": 1
+      },
+      "tier3": {
+        "$number": "int",
+        "min": 1
+      },
+      "doctrines_high": {
+        "$number": "int",
+        "min": 1
+      }
+    },
+    "smelting": {
+      "materials": [
+        "string"
+      ],
+      "batch_options": [
+        {
+          "$number": "int",
+          "min": 1
+        }
+      ],
+      "batch_cap": {
+        "$number": "int",
+        "min": 1
+      },
+      "picker_batch_cap": {
+        "$number": "int",
+        "min": 1
+      },
+      "base_gold": {
+        "$number": "int",
+        "min": 1
+      },
+      "ratios": [
+        {
+          "min_level": {
+            "$number": "int",
+            "min": 0
+          },
+          "wood_to_spec": {
+            "unit_in": {
+              "$number": "int",
+              "min": 1
+            },
+            "unit_out": {
+              "$number": "int",
+              "min": 1
+            }
+          },
+          "spec_to_wood": {
+            "unit_in": {
+              "$number": "int",
+              "min": 1
+            },
+            "unit_out": {
+              "$number": "int",
+              "min": 1
+            }
+          },
+          "spec_to_spec": {
+            "unit_in": {
+              "$number": "int",
+              "min": 1
+            },
+            "unit_out": {
+              "$number": "int",
+              "min": 1
+            }
+          }
+        }
+      ]
+    },
+    "inscriptions": [
+      {
+        "id": "string",
+        "subtitle": "string",
+        "accent": "string",
+        "mats": [
+          "string"
+        ],
+        "tiers": [
+          {
+            "hp_pct?": {
+              "$number": "float",
+              "min": 0.0,
+              "max": 1.0
+            },
+            "atk_pct?": {
+              "$number": "float",
+              "min": 0.0,
+              "max": 1.0
+            },
+            "armor?": {
+              "$number": "float",
+              "min": 0.0
+            },
+            "interval_red?": {
+              "$number": "float",
+              "min": 0.0,
+              "max": 1.0
+            },
+            "move_speed_add?": {
+              "$number": "float",
+              "min": 0.0
+            },
+            "range_add?": {
+              "$number": "float",
+              "min": 0.0
+            },
+            "aoe_radius_add?": {
+              "$number": "float",
+              "min": 0.0
+            },
+            "no_aoe_atk_pct?": {
+              "$number": "float",
+              "min": 0.0,
+              "max": 1.0
+            },
+            "backswing_sub?": {
+              "$number": "float",
+              "min": 0.0
+            }
+          }
+        ]
+      }
+    ],
+    "inscription_tier_costs": [
+      {
+        "gold": {
+          "$number": "int",
+          "min": 0
+        },
+        "mat_a": {
+          "$number": "int",
+          "min": 1
+        },
+        "mat_b": {
+          "$number": "int",
+          "min": 1
+        },
+        "camp": {
+          "$number": "int",
+          "min": 1
+        }
+      }
+    ],
+    "doctrines": [
+      {
+        "id": "string",
+        "subtitle": "string",
+        "mats": [
+          "string"
+        ]
+      }
+    ],
+    "doctrine_level_costs": [
+      {
+        "gold": {
+          "$number": "int",
+          "min": 0
+        },
+        "mat_a": {
+          "$number": "int",
+          "min": 1
+        },
+        "mat_b": {
+          "$number": "int",
+          "min": 1
+        },
+        "camp": {
+          "$number": "int",
+          "min": 1
+        }
+      }
+    ],
+    "oils": [
+      {
+        "id": "string",
+        "subtitle": "string",
+        "accent": "string",
+        "camp": {
+          "$number": "int",
+          "min": 1
+        },
+        "gold": {
+          "$number": "int",
+          "min": 0
+        },
+        "mats": {
+          "*": {
+            "$number": "int",
+            "min": 1
+          }
+        },
+        "effect": {
+          "hp_pct?": {
+            "$number": "float",
+            "min": 0.0,
+            "max": 1.0
+          },
+          "atk_pct?": {
+            "$number": "float",
+            "min": 0.0,
+            "max": 1.0
+          },
+          "armor?": {
+            "$number": "float",
+            "min": 0.0
+          },
+          "interval_red?": {
+            "$number": "float",
+            "min": 0.0,
+            "max": 1.0
+          },
+          "move_speed_add?": {
+            "$number": "float",
+            "min": 0.0
+          },
+          "range_add?": {
+            "$number": "float",
+            "min": 0.0
+          }
+        }
+      }
+    ],
+    "modifiers": {
+      "genzo_discount_per_level": {
+        "$number": "float",
+        "min": 0.0,
+        "max": 1.0
+      },
+      "genzo_discount_cap": {
+        "$number": "float",
+        "min": 0.0,
+        "max": 1.0
+      },
+      "salvage_base_rate": {
+        "$number": "float",
+        "min": 0.0,
+        "max": 1.0
+      },
+      "salvage_per_engraving_level": {
+        "$number": "float",
+        "min": 0.0,
+        "max": 1.0
+      },
+      "salvage_cap": {
+        "$number": "float",
+        "min": 0.0,
+        "max": 1.0
+      },
+      "engraving_power_per_level": {
+        "$number": "float",
+        "min": 0.0,
+        "max": 1.0
+      },
+      "provisions_power_per_level": {
+        "$number": "float",
+        "min": 0.0,
+        "max": 1.0
+      },
+      "tempered_material_multiplier": {
+        "$number": "float",
+        "min": 0.0,
+        "max": 1.0
+      },
+      "oil_charges_by_level": [
+        {
+          "$number": "int",
+          "min": 1
+        }
+      ]
+    }
+  },
+  "expedition": {
+    "regions": [
+      {
+        "name": "string",
+        "subtitle": "string",
+        "enemy": "string",
+        "boss": "string",
+        "hp": {
+          "$number": "int",
+          "min": 1
+        },
+        "atk": {
+          "$number": "int",
+          "min": 0
+        },
+        "gold": {
+          "$number": "int",
+          "min": 0
+        },
+        "wood": {
+          "$number": "int",
+          "min": 0
+        },
+        "color": "string"
+      }
+    ],
+    "stage_templates": [
+      {
+        "desc": "string",
+        "scale": {
+          "$number": "float",
+          "min": 0.001
+        },
+        "duel?": "bool",
+        "seconds?": {
+          "$number": "float",
+          "min": 0.001
+        },
+        "waves": [
+          {
+            "enemies": [
+              {
+                "class_id": "string",
+                "cell": [
+                  {
+                    "$number": "int",
+                    "min": 0
+                  }
+                ],
+                "hp": {
+                  "$number": "float",
+                  "min": 0.001
+                },
+                "dmg": {
+                  "$number": "float",
+                  "min": 0
+                },
+                "boss?": "bool"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "enemy_visuals": {
+      "warrior": "string",
+      "archer": "string",
+      "mage": "string",
+      "tank": "string"
+    },
+    "boss_visuals": [
+      "string"
+    ],
+    "battle": {
+      "tempo": {
+        "$number": "float",
+        "min": 0.001
+      },
+      "wave_seconds": {
+        "$number": "float",
+        "min": 0.001
+      },
+      "wave_pause": {
+        "$number": "float",
+        "min": 0
+      },
+      "region_damp": {
+        "$number": "float",
+        "min": 0
+      },
+      "level_hp_step": {
+        "$number": "float",
+        "min": 0
+      },
+      "level_damage_step": {
+        "$number": "float",
+        "min": 0
+      },
+      "enemy_hp_multiplier": {
+        "$number": "float",
+        "min": 0.001
+      },
+      "enemy_damage_multiplier": {
+        "$number": "float",
+        "min": 0
+      },
+      "wave_hp_decay": {
+        "$number": "float",
+        "min": 0.001,
+        "max": 1.0
+      }
+    },
+    "rewards": {
+      "stage_step": {
+        "$number": "float",
+        "min": 0
+      },
+      "duel_multiplier": {
+        "$number": "int",
+        "min": 1
+      },
+      "duel_metals": {
+        "$number": "int",
+        "min": 0
+      },
+      "repeat_rate": {
+        "$number": "float",
+        "min": 0.0,
+        "max": 1.0
+      }
+    },
+    "region_enemy_visuals": [
+      {
+        "warrior": "string",
+        "archer": "string",
+        "mage": "string",
+        "tank": "string"
+      }
+    ]
+  }
+}

@@ -14,7 +14,7 @@ scenes/
 ├── ui/
 │   ├── game_view.tscn          # 正式界面的组合根
 │   ├── windows/               # 无顶栏管理窗口壳、悬浮窗、确认弹窗
-│   ├── pages/                 # 远征、居所/旅团/怪物、本阵、对战沙盘、设置、营地历书页面
+│   ├── pages/                 # 远征、居所/旅团/怪物、兵装锻坊、随身行囊、万屋商铺、本阵、对战沙盘、设置、营地历书页面
 │   └── components/            # 角色浏览、图鉴、远征准备等复用组件
 └── dev/
     ├── battle/                # 战斗实验室、PvE 编辑器与测试器
@@ -33,45 +33,40 @@ scenes/
 | 手抄和纸无框确认弹窗（含离线「归营围炉」结算明信片） | [ui/windows/confirmation_dialog.tscn](ui/windows/confirmation_dialog.tscn)、[ui/components/offline_receipt.tscn](ui/components/offline_receipt.tscn) |
 | 居所多楼层町家大厅容器（旧版怪物切签已隐藏，图鉴迁至独立异闻图鉴） | [ui/pages/residence_page.tscn](ui/pages/residence_page.tscn) |
 | 居所多楼层室内大厅与旅团整备 | [ui/pages/roster_page.tscn](ui/pages/roster_page.tscn) |
-| 本阵庭院与三厅室内（主殿/库房/茶寮） | [ui/pages/camp_page.tscn](ui/pages/camp_page.tscn) |
+| 本阵庭院与四厅室内（主殿/库房/茶寮/邻里茶亭） | [ui/pages/camp_page.tscn](ui/pages/camp_page.tscn) |
+| 兵装锻坊室内工坊与四大玩法（第 9 页） | [ui/pages/forge_page.tscn](ui/pages/forge_page.tscn) |
+| 随身行囊和风桐木百宝匣（快捷键 `B`） | [ui/pages/bag_page.tscn](ui/pages/bag_page.tscn) |
+| 万屋商铺室内舞台与三大交易工位（快捷键 `0`） | [ui/pages/shop_page.tscn](ui/pages/shop_page.tscn) |
 | 案头演武对阵沙盘（联机待开放） | [ui/pages/pvp_page.tscn](ui/pages/pvp_page.tscn) |
 | 像素书斋案台设置页 | [ui/pages/settings_page.tscn](ui/pages/settings_page.tscn) |
 | 独立营地历书与每日账本（第 7 页） | [ui/pages/almanac_page.tscn](ui/pages/almanac_page.tscn) |
 | 远征页面 | [ui/pages/expedition_page.tscn](ui/pages/expedition_page.tscn) |
 | 远征准备地图与操作区 | [ui/components/expedition_preparation.tscn](ui/components/expedition_preparation.tscn) |
-| 居所怪物图鉴 | [ui/pages/monster_page.tscn](ui/pages/monster_page.tscn) |
 | 共用角色索引、播放器、资料区 | [ui/components/character_browser.tscn](ui/components/character_browser.tscn) 及同目录 `character_*` |
 | 角色动画预览 | [dev/previews/sprite_animation_preview.tscn](dev/previews/sprite_animation_preview.tscn) |
 | 魔物动画重绘（已接入） | [制作索引](../docs/animation/sprite/MONSTER_PIXEL_REVISION.md)；打开[动画预览](dev/previews/sprite_animation_preview.tscn)按F6，可查看41只魔物的整套动作与所属特效；旧待机基准仅保留制作历史 |
 | 背景动画预览 | [dev/previews/background_animation_preview.tscn](dev/previews/background_animation_preview.tscn) |
-| 横版背景预览 | [dev/previews/background_side_scroller.tscn](dev/previews/background_side_scroller.tscn) |
+| 旧横版背景预览 | 历史场景，保留作制作参考 |
 | 远征50地标与10组场景美术预览 | [dev/previews/expedition_art_gallery.tscn](dev/previews/expedition_art_gallery.tscn)，仅美术、无存档或战斗 |
-| 战斗棋盘完整场景 | [dev/previews/shrine_board.tscn](dev/previews/shrine_board.tscn) |
 | 正式远征战斗表现预览 | [dev/battle/combat_preview.tscn](dev/battle/combat_preview.tscn)（滚轮缩放、中键拖动、F 复位；空格暂停、R 重播） |
 | 关卡美术编辑器 | [dev/battle/map_art_editor.tscn](dev/battle/map_art_editor.tscn) |
 
 旅团信息栏、上阵卡片和部分装饰在运行时由脚本创建或重排，Local 场景树不完全代表最终布局。当前整备结构见 [旅团整备说明](../docs/UI/roster-preparation.md)。
 
-战斗棋盘是项目组合的场景预览，放在 `dev/previews/`；图片与水流动画定义分别保留在 `assets/backgrounds/`、`assets/animations/backgrounds/textures/`。完整窗口预览使用 `Godot --path . --script tools/backgrounds/preview_shrine_board.gd`，素材及重建说明见 [棋盘场景包](../assets/backgrounds/metadata/shrine_board/README.md)。
-
-为正式关卡配置美术时打开 `dev/battle/map_art_editor.tscn` 后按 F6，选择方案和光照并预览，详见 [地图美术编辑说明](../docs/battle/MAP_ART_EDITOR.md)。
+为正式关卡配置美术时打开 `dev/battle/map_art_editor.tscn` 后按 F6，选择方案和光照并预览，详见 [地图美术编辑说明](../docs/battle/MAP_ART_EDITOR.md)；基础棋盘图集说明见 [棋盘场景包](../assets/backgrounds/metadata/shrine_board/README.md)。
 
 远征准备界面以行军图、关卡简报和真实出战角色卡组合，场景及数据说明见 [远征整备](../docs/UI/expedition-preparation.md)。
 
-具体拖动、替换素材和子场景编辑方法见 [场景编辑说明](../docs/UI/scene-editing.md)。成就册由 `scripts/views/achievement_page.gd` 动态构建（入口建筑在 `camp/camp_dock.tscn`）；异闻图鉴由 `scripts/views/codex_page.gd` 动态挂载（入口在营地顶栏「图鉴」标签 / 快捷键 `8`）。
+具体拖动、替换素材和子场景编辑方法见 [场景编辑说明](../docs/UI/scene-editing.md)。功绩阁由 `scripts/views/codex/achievement_page.gd` 动态构建（入口建筑在 `camp/camp_dock.tscn`）；异闻图鉴由 `scripts/views/codex/codex_page.gd` 动态挂载（入口在营地顶栏「图鉴」标签 / 快捷键 `8`）。
 
-战斗实验室、PvE 编辑器与测试器已整合远端脚本，正式入口位于 `dev/battle/`。旧场景快照保存在 [旧场景归档](../archive/legacy_scenes/README.md)。
-
-开发工具：`dev/battle/battle_lab.tscn`、`dev/battle/pve_editor.tscn`、`dev/battle/pve_tester.tscn`。
+开发工具入口为 [战斗实验室](../tools/battle_lab/legacy/battle_lab.tscn)、[PvE 编辑器](../tools/pve/scenes/pve_editor.tscn)和 [PvE 测试器](../tools/pve/scenes/pve_tester.tscn)。旧场景快照保存在 [旧场景归档](../archive/legacy_scenes/README.md)。
 
 ## 新场景的归类
 
 - 根目录只放游戏入口 `main.tscn`。
 - 营地的建筑与景物场景放 `camp/`；业务整页放 `ui/pages/`；复用界面组合放 `ui/components/`；独立窗口放 `ui/windows/`。
-- 预览、编辑和调试工具场景放 `dev/`。场景对应脚本继续使用现有 `scripts/` 分类。
+- 项目内的美术预览放 `dev/`。仅供开发的独立工具入口和脚本放在对应的 `tools/` 子目录。
 - 素材包自带的角色 / 背景动画场景继续留在 `assets/animations/`，遵循 [素材整理规范](../docs/ASSET_ORGANIZATION.md)。
 - 移动场景时保留场景 UID、节点、资源 ID、布局及 `.uid` 等关联文件，并同步更新引用、测试、工具和文档。
 
 文档总入口见 [文档导航](../docs/README.md)，完整代码和素材分工见 [工程目录](../docs/development/project-structure.md)。
-
-武士空岛 2.5D 新美术方向：[预览场景](dev/previews/samurai_floating_island.tscn)，完整透明图与接入边界见 [说明](../assets/backgrounds/metadata/samurai_island/README.md)。

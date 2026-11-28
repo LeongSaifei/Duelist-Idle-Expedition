@@ -2,7 +2,7 @@ extends SceneTree
 
 const Config = preload("res://scripts/battle_core/point_circle/config.gd")
 const Sim = preload("res://scripts/battle_core/point_circle/sim.gd")
-const ToolWindow = preload("res://scripts/views/tool_window.gd")
+const ToolWindow = preload("res://scripts/views/shared/tool_window.gd")
 var failures := 0
 var checks := 0
 
@@ -32,7 +32,7 @@ func run() -> void:
 		else:
 			check(unit.max_hp == definitions[unit.class_id].hp, "override does not leak to other units")
 	check(found and data.classes == definitions, "shared class definitions remain unchanged")
-	for scene in ["res://tools/battle_lab/main.tscn", "res://scenes/dev/battle/battle_lab.tscn", "res://scenes/dev/battle/pve_editor.tscn", "res://scenes/dev/battle/pve_tester.tscn"]:
+	for scene in ["res://tools/battle_lab/main.tscn", "res://tools/battle_lab/legacy/battle_lab.tscn", "res://tools/pve/scenes/pve_editor.tscn", "res://tools/pve/scenes/pve_tester.tscn"]:
 		root.unfocusable = true
 		root.content_scale_size = Vector2i(1280, 160)
 		root.size = Vector2i.ONE

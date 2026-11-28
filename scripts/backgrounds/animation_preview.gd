@@ -2,8 +2,8 @@ extends Node2D
 ## All 98 assets, paginated, with original/animated comparisons in each card.
 const Paths = preload("res://scripts/backgrounds/background_paths.gd")
 const PAGE_SIZE := 12
-const Typography = preload("res://scripts/views/typography.gd")
-const FEATURED := ["far/waterfall_cliff", "far/cloud_fuji", "mid/cherry_tree", "mid/watermill", "near/banner", "near/curtain", "mid/stone_lantern", "town/inn", "town/forge", "mid/tea_house", "deco/grass", "deco/rock_pile"]
+const Typography = preload("res://scripts/views/shared/typography.gd")
+const FEATURED := ["deco/flowers", "deco/grass", "deco/leaves", "deco/moss_rock"]
 var _assets: Array = []
 var _filtered: Array = []
 var _page := 0

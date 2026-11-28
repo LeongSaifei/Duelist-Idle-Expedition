@@ -1,163 +1,915 @@
 extends RefCounted
-## 营地邻里（NPC）专项测试：10 位人物与灵伴、情谊互动、天象情境对白、4 枚成就、图鉴「邻里卷」、v9→v10 存档迁移与桌面/本阵交互。
+## Verification suite for Camp NPCs:
+## - 36 named townsfolk & village pets across Lv.1/6/12/21/30, 4-slot routines, home venues & night sleep
+## - 12 festivals/events + 17 weathers bespoke moments, Ema paintings & festival headgear
+## - Contextual CampNpcQuickMenu beside any clicked NPC + -5 bond wake penalty
+## - Dual-stage Camp Upgrade Welcome & Entrance Ceremony (pending_welcome_tier + npc_welcome_ack)
+## - All 7 camp venues (courtyard, storehouse, teahouse, residence, dojo, shrine, 3-wing veranda)
+## - Codex 邻里卷 (36 entries, milestones codex_n_4..codex_n_36) & SaveStore persistence
+
 const Data = preload("res://scripts/models/game_data.gd")
 const Model = preload("res://scripts/models/game_model.gd")
-const SaveStore = preload("res://scripts/services/save_store.gd")
-const Codex = preload("res://scripts/models/codex.gd")
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
-const Achievements = preload("res://scripts/models/achievements.gd")
-const Game = preload("res://scenes/ui/game_view.tscn")
+const CampNpcContract = preload("res://scripts/contracts/camp_npc_contract.gd")
+const Keepsakes = preload("res://scripts/models/camp_npc_keepsakes.gd")
+const KeepsakeIcons = preload("res://scripts/views/camp/camp_npc_keepsake_icons.gd")
+const NpcSprites = preload("res://scripts/views/camp/camp_npc_sprites.gd")
+const TeaArtifacts = preload("res://scripts/views/camp/camp_tea_artifacts.gd")
+const Codex = preload("res://scripts/models/codex.gd")
+const NeighborSave = preload("res://scripts/services/save_validation/neighbors.gd")
+const SaveStore = preload("res://scripts/services/save_store.gd")
+const GameViewScene = preload("res://scenes/ui/game_view.tscn")
 
 
 func run(tree: SceneTree, check: Callable) -> void:
-	_test_model_achievements_and_save(check)
+	_test_model_and_pacing(check)
+	_test_festivals_weather_sleep_and_welcome(check)
+	_test_save_migration_and_validation(check)
 	await _test_ui_and_codex_flow(tree, check)
 
 
-func _test_model_achievements_and_save(check: Callable) -> void:
-	check.call(CampNpcs.NPCS.size() == 10 and Codex.VOLUMES.size() == 3,
-		"npc: catalog defines 10 named camp NPCs & pets and registers 3 Codex volumes")
+func _test_model_and_pacing(check: Callable) -> void:
+	check.call(CampNpcs.NPCS.size() == 36 and Codex.VOLUMES.size() == 3,
+		"npc: catalog defines 36 named camp NPCs & pets across all tiers and registers 3 Codex volumes")
+
+	# Verify high-craft 28x36 / 28x26 pixel sprites (idle/blink/react/sleep & silhouette) exist for all 36 NPCs
+	var sprites_ok := true
+	for entry in CampNpcs.NPCS:
+		var sid := String(entry.id)
+		var exp_sz := NpcSprites.sprite_size_for(sid)
+		var t0 := NpcSprites.get_texture(sid, "idle_0", false)
+		var tb := NpcSprites.get_texture(sid, "blink", false)
+		var tr := NpcSprites.get_texture(sid, "react", false)
+		var tsl := NpcSprites.get_texture(sid, "sleep", false)
+		var ts := NpcSprites.get_texture(sid, "idle_0", true)
+		if t0 == null or tb == null or tr == null or tsl == null or ts == null or t0.get_size() != Vector2(exp_sz):
+			sprites_ok = false
+			break
+	check.call(sprites_ok,
+		"npc art: CampNpcSprites generates valid 28x36/28x26 idle/blink/react/sleep & silhouette textures for all 36 NPCs")
+
+	# Verify tier unlock counts: Lv.1=20, Lv.6=24 (+4), Lv.12=28 (+4), Lv.21=32 (+4), Lv.30=36 (+4)
+	var count_at := func(lvl: int) -> int:
+		var c := 0
+		for e in CampNpcs.NPCS:
+			if CampNpcs.is_unlocked(String(e.id), lvl):
+				c += 1
+		return c
+	check.call(
+		count_at.call(1) == 20
+		and count_at.call(6) == 24
+		and count_at.call(12) == 28
+		and count_at.call(21) == 32
+		and count_at.call(30) == 36
+		and CampNpcs.tier_unlocked_npcs(6).size() == 4
+		and CampNpcs.tier_unlocked_npcs(12).size() == 4
+		and CampNpcs.tier_unlocked_npcs(21).size() == 4
+		and CampNpcs.tier_unlocked_npcs(30).size() == 4,
+		"npc: unlock tiers expand cleanly from 20 (Lv.1) -> 24 (Lv.6) -> 28 (Lv.12) -> 32 (Lv.21) -> 36 (Lv.30)")
 
 	var model := Model.new()
-	model.state.gold = 2000
-	model.state.wood = 500
-	model.state.materials = {"iron": 50, "hide": 50, "dust": 50, "ash": 50, "amber": 50}
+	# Lv.1 locks Lv.6 (萤/辰吉/小梅/铃子), Lv.12 (玄海), Lv.21 (青岚), Lv.30 (藤夫人)
+	var locked_tea := model.availability("npc_interact", "tea_maiden_hotaru@greet")
+	var locked_carp := model.availability("npc_interact", "carpenter_tatsukichi@greet")
+	var locked_monk := model.availability("npc_interact", "monk_genkai@greet")
+	var locked_21 := model.availability("npc_interact", "scholar_seiran@greet")
+	var locked_30 := model.availability("npc_interact", "noble_lady_fuji@greet")
+	var open_herb := model.availability("npc_interact", "herbalist_chizuru@greet")
+	var open_drum := model.availability("npc_interact", "drummer_raizo@greet")
+	check.call(not bool(locked_tea.ok) and not bool(locked_carp.ok) and not bool(locked_monk.ok)
+		and not bool(locked_21.ok) and not bool(locked_30.ok)
+		and bool(open_herb.ok) and bool(open_drum.ok),
+		"npc: higher-tier camp NPCs require camp Lv.6 / Lv.12 / Lv.21 / Lv.30 while Lv.1 unlocks starter cast")
 
-	# Lv.1 lock check: Lv.6 tea_maiden_hotaru & Lv.12 monk_genkai are locked until camp expands
-	check.call(not bool(model.availability("npc_interact", "tea_maiden_hotaru@talk").ok)
-		and not bool(model.availability("npc_interact", "monk_genkai@talk").ok),
-		"npc: higher-tier camp NPCs require camp Lv.6 / Lv.12 before interaction")
-
-	# First greeting: grants bond, daily token reward, records into Codex 邻里卷 & unlocks npc_first_greet
+	# First greet on Day 1 grants +10 bond, daily token reward, records Codex 邻里卷 & unlocks npc_first_greet
 	var gold_before := int(model.state.gold)
-	var talk1 := model.execute("npc_interact", "innkeeper_osuzu@talk")
-	check.call(bool(talk1.ok) and bool(talk1.newly_met) and int(talk1.bond) == 12
-		and int(model.state.gold) == gold_before + 15
-		and model.state.achievements.has("npc_first_greet")
-		and int(model.codex_snapshot().neighbors_met) == 1,
+	var r_greet := model.execute("npc_interact", "innkeeper_osuzu@greet")
+	check.call(bool(r_greet.ok) and bool(r_greet.newly_met) and int(r_greet.bond_delta) == CampNpcs.GREET_BOND
+		and int(model.state.gold) > gold_before
+		and bool(model.codex_snapshot().neighbors["innkeeper_osuzu"].met)
+		and model.state.achievements.has("npc_first_greet"),
 		"npc: first greeting records NPC in Codex 邻里卷, awards daily token and unlocks npc_first_greet")
 
-	# Story locked until Bond Lv.1 (>= 20), unlocks right after gift or 2nd talk
-	check.call(not bool(model.availability("npc_interact", "innkeeper_osuzu@story").ok),
-		"npc: folklore story interaction stays gated until Bond Lv.1 初识")
-	var wood_before := int(model.state.wood)
-	var gift1 := model.execute("npc_interact", "innkeeper_osuzu@gift")
-	check.call(bool(gift1.ok) and int(model.state.wood) == wood_before - 15 and int(gift1.bond_level) >= 1
-		and bool(model.availability("npc_interact", "innkeeper_osuzu@story").ok),
-		"npc: gifting preferred resource consumes exact cost, raises bond to Lv.1 and unlocks story interaction")
-	var story1 := model.execute("npc_interact", "innkeeper_osuzu@story")
-	check.call(bool(story1.ok) and int(story1.bond) == 65 and int(story1.bond_level) == 2,
-		"npc: story interaction raises bond smoothly into Lv.2 熟络")
+	# Anti-spam pacing: repeating greet on the same camp day stays playful (ok=true) but adds 0 bond!
+	var r_repeat := model.execute("npc_interact", "innkeeper_osuzu@greet")
+	check.call(bool(r_repeat.ok) and bool(r_repeat.already_counted) and int(r_repeat.bond_delta) == 0
+		and int(r_repeat.bond) == CampNpcs.GREET_BOND,
+		"npc: repeating greet on the same camp day stays playful without granting extra bond")
 
-	# Contextual weather / phenomena dialogues adapt dynamically
-	var rb_line := CampNpcs.contextual_line("child_komame", {"weather_mode": "clear", "phenomenon": "rainbow"}, "talk")
-	var rain_line := CampNpcs.contextual_line("innkeeper_osuzu", {"weather_mode": "rain", "phenomenon": ""}, "talk")
-	check.call(rb_line.contains("彩虹") and rain_line.contains("雨"),
-		"npc: contextual dialogue adapts to camp weather and special phenomena")
+	check.call(r_repeat.raw_verb == "greet" and r_repeat.verb == "repeat"
+		and not r_repeat.newly_met and r_repeat.reward_text.is_empty() and r_repeat.custom_line.is_empty(),
+		"npc: repeat feedback keeps the requested verb and carries no reward or line from the previous visit")
 
-	# Pet secret achievement: raise both Mikan (cat) & Kohaku (Shiba) to Lv.3 知交 (>= 100 bond)
-	for _i in 3:
+	# Advancing 1 camp day (1200s) re-enables daily greet bond gain (+10 -> Lv.1 初识)
+	model.state.game_seconds = float(model.state.game_seconds) + float(Data.CAMP_DAY_SECONDS)
+	var r_day2 := model.execute("npc_interact", "innkeeper_osuzu@greet")
+	check.call(bool(r_day2.ok) and not bool(r_day2.already_counted)
+		and int(r_day2.bond_delta) == CampNpcs.GREET_BOND and int(r_day2.bond_level) == 1,
+		"npc: advancing to the next camp day restores per-NPC daily greet bond gain")
+
+	# Daily wish vs normal gift + same-day gift cap
+	model.state.wood = 200
+	model.state.gold = 500
+	model.state.materials = {"iron": 20, "hide": 20, "dust": 20, "ash": 20, "amber": 20}
+	var cur_day := model.journey_day()
+	var wishes := CampNpcs.daily_wish_ids(cur_day, int(model.state.camp))
+	check.call(wishes.size() == 2, "npc: daily wish selector picks 2 unlocked neighbors deterministically per camp day")
+	var wish_id: String = wishes[0]
+	var r_wish := model.execute("npc_interact", wish_id + "@gift")
+	check.call(bool(r_wish.ok) and bool(r_wish.wish_hit) and int(r_wish.bond_delta) == CampNpcs.WISH_GIFT_BOND
+		and not String(r_wish.reward_text).is_empty(),
+		"npc: gifting a neighbor's Daily Wish grants +35 bond and a bonus return gift")
+	var r_gift_again := model.availability("npc_interact", wish_id + "@gift")
+	check.call(not bool(r_gift_again.ok),
+		"npc: gifting the same neighbor a second time on the same camp day is blocked")
+
+	# Free Tea-House Micro-Game ("雅玩"): +12..16 bond + reward, 1x/camp-day per NPC
+	var r_play := model.execute("npc_interact", "shrine_kaede@play")
+	var r_play_again := model.availability("npc_interact", "shrine_kaede@play")
+	check.call(bool(r_play.ok) and int(r_play.bond_delta) >= CampNpcs.PLAY_BOND_BASE
+		and not String(r_play.play_tag).is_empty() and not bool(r_play_again.ok),
+		"npc: free daily tea-house micro-game grants bond & fortune tag once per camp day")
+
+	# Daily Favor Barter ("茶亭小托付"): 2 unlocked neighbors/camp-day, +22 bond + barter reward
+	var favors := CampNpcs.daily_favor_ids(cur_day, int(model.state.camp))
+	check.call(favors.size() == 2, "npc: daily favor selector picks 2 unlocked neighbors per camp day")
+	var favor_id: String = favors[0]
+	var r_favor := model.execute("npc_interact", favor_id + "@favor")
+	var r_favor_again := model.availability("npc_interact", favor_id + "@favor")
+	check.call(bool(r_favor.ok) and int(r_favor.bond_delta) == CampNpcs.FAVOR_BOND
+		and not String(r_favor.reward_text).is_empty() and not bool(r_favor_again.ok),
+		"npc: completing a neighbor's Daily Favor grants +22 bond & barter reward once per camp day")
+
+	# Camp-wide Tea Gathering ("全廊围炉煮茶"): costs 10 wood + 2 tea spirit, boosts all 20 Lv.1 unlocked neighbors +6
+	var tea_before_party := CampNpcs.tea_spirit_remaining(model.state, model.journey_day())
+	var r_party := model.execute("npc_interact", "all@tea_party")
+	var r_party_again := model.availability("npc_interact", "all@tea_party")
+	check.call(bool(r_party.ok) and (r_party.guests as Array).size() == 20
+		and int(r_party.bond_delta) == CampNpcs.TEA_PARTY_BOND and not bool(r_party_again.ok)
+		and CampNpcs.tea_spirit_remaining(model.state, model.journey_day()) == tea_before_party - CampNpcs.TEA_PARTY_SPIRIT_COST,
+		"npc: camp-wide Tea Gathering costs wood + 2 tea spirit and boosts all 20 Lv.1 unlocked neighbors +6 once per day")
+
+	# New depth verbs (toast / lesson / rumor) + daily Tea Spirit (6/day) depletion & next-day refill
+	model.state.game_seconds = float(model.state.game_seconds) + float(Data.CAMP_DAY_SECONDS)
+	check.call(CampNpcs.tea_spirit_remaining(model.state, model.journey_day()) == CampNpcs.TEA_SPIRIT_MAX,
+		"npc: advancing to next camp day refills daily Tea Spirit to 6/6")
+	var gold_before_toast := int(model.state.gold)
+	# Toast unlocks at Lv.1, lesson at Lv.2: raise Genzo to 熟络 before the depth verbs.
+	var gz_row := CampNpcs.entry_row(model.state, "blacksmith_genzo")
+	gz_row["bond"] = maxi(int(gz_row.get("bond", 0)), 60)
+	CampNpcs.ensure_state(model.state).entries["blacksmith_genzo"] = gz_row
+	var r_toast := model.execute("npc_interact", "blacksmith_genzo@toast")
+	var r_lesson := model.execute("npc_interact", "blacksmith_genzo@lesson")
+	var tea_after_tl := CampNpcs.tea_spirit_remaining(model.state, model.journey_day())
+	var r_rumor := model.execute("npc_interact", "storyteller_soan@rumor")
+	check.call(bool(r_toast.ok) and int(r_toast.bond_delta) >= CampNpcs.TOAST_BOND_BASE
+		and bool(r_lesson.ok) and int(r_lesson.bond_delta) >= CampNpcs.LESSON_BOND_BASE
+		and tea_after_tl == CampNpcs.TEA_SPIRIT_MAX - 2
+		and bool(r_rumor.ok) and int(r_rumor.bond_delta) == CampNpcs.RUMOR_BOND
+		and not String(r_rumor.custom_line).is_empty()
+		and CampNpcs.tea_spirit_remaining(model.state, model.journey_day()) == tea_after_tl
+		and int(model.state.gold) != gold_before_toast,
+		"npc: toast & lesson spend tea spirit + resources for deep rewards; rumor spends gold only and reveals camp intel")
+	# Drain remaining 4 tea spirit on the same day -> next paid tea action is blocked, free repeat poke still works!
+	model.execute("npc_interact", "innkeeper_osuzu@greet")
+	model.execute("npc_interact", "shrine_kaede@greet")
+	model.execute("npc_interact", "child_komame@greet")
+	model.execute("npc_interact", "watchman_tetsuzo@greet")
+	var blocked_by_tea := model.availability("npc_interact", "pet_mikan@greet")
+	var free_repeat_ok := model.execute("npc_interact", "innkeeper_osuzu@greet")
+	check.call(CampNpcs.tea_spirit_remaining(model.state, model.journey_day()) == 0
+		and not bool(blocked_by_tea.ok) and bool(free_repeat_ok.ok) and bool(free_repeat_ok.already_counted),
+		"npc: depleting all 6 daily Tea Spirit blocks new tea-cost actions while keeping 0-cost repeat poke open")
+
+	# Raising both pets to Bond Lv.3 unlocks hidden secret npc_pet_whisperer (across camp days)
+	for day_step in range(5):
+		model.state.game_seconds = float(model.state.game_seconds) + float(Data.CAMP_DAY_SECONDS)
 		model.execute("npc_interact", "pet_mikan@gift")
 		model.execute("npc_interact", "pet_kohaku@gift")
 	check.call(model.state.achievements.has("npc_pet_whisperer"),
 		"npc: raising both ginger cat Mikan and Shiba Kohaku to Bond Lv.3 unlocks secret npc_pet_whisperer")
 
-	# Expand camp to Lv.12 and meet all 10 NPCs + push one to Lv.5 营地挚友 -> unlocks npc_meet_all, npc_best_friend & Codex milestones
-	model.state.camp = 12
+	# Meeting all 36 neighbors at Lv.30 (advancing days as Tea Spirit refills) unlocks npc_meet_all & Codex milestones
+	model.state.camp = 30
+	var greet_batch := 0
 	for id in CampNpcs.all_ids():
-		model.execute("npc_interact", id + "@talk")
-	for _j in 8:
+		if CampNpcs.tea_spirit_remaining(model.state, model.journey_day()) <= 0:
+			model.state.game_seconds = float(model.state.game_seconds) + float(Data.CAMP_DAY_SECONDS)
+		model.execute("npc_interact", id + "@greet")
+		greet_batch += 1
+	for day_step in range(15):
+		model.state.game_seconds = float(model.state.game_seconds) + float(Data.CAMP_DAY_SECONDS)
+		model.execute("npc_interact", "innkeeper_osuzu@greet")
 		model.execute("npc_interact", "innkeeper_osuzu@gift")
-	var csnap := model.codex_snapshot()
-	check.call(int(csnap.neighbors_met) == 10
-		and model.state.achievements.has("npc_meet_all")
-		and model.state.achievements.has("npc_best_friend"),
-		"npc: meeting all 10 neighbors and reaching Lv.5 bond unlocks npc_meet_all and npc_best_friend")
-	var m_claim := model.execute("claim_codex_milestone", "codex_n_10")
-	check.call(bool(m_claim.ok), "npc: Codex 邻里卷 milestone codex_n_10 can be claimed once all 10 neighbors are met")
+	check.call(model.state.achievements.has("npc_meet_all") and model.state.achievements.has("npc_best_friend")
+		and CampNpcs.bond_blessing_mult(model.state) > 1.0,
+		"npc: meeting all 36 neighbors and reaching Lv.5 unlocks achievements and pure-positive bond warmth")
 
-	# Save v9 -> v10 migration & tamper rejection
-	var v9 := Data.starting_state()
-	v9.version = 9
+	var claim_10 := model.execute("claim_codex_milestone", "codex_n_10")
+	var claim_14 := model.execute("claim_codex_milestone", "codex_n_14")
+	var claim_24 := model.execute("claim_codex_milestone", "codex_n_24")
+	var claim_36 := model.execute("claim_codex_milestone", "codex_n_36")
+	check.call(bool(claim_10.ok) and bool(claim_14.ok) and bool(claim_24.ok) and bool(claim_36.ok)
+		and model.state.codex.claimed_milestones.has("codex_n_36"),
+		"npc: Codex 邻里卷 milestones codex_n_10, 14, 24 & 36 can be claimed once all 36 neighbors are met")
+
+
+func _test_festivals_weather_sleep_and_welcome(check: Callable) -> void:
+	# 1. All 12 festivals & special events surface bespoke moments, Ema art & festive rewards
+	var all_occasions := [
+		"new_year", "hanami", "tanabata", "summer_matsuri", "mid_autumn", "halloween", "christmas", "new_years_eve",
+		"caravan_market", "lantern_night", "bonfire_feast", "starlight_watch",
+	]
+	var fest_ok := true
+	for occ in all_occasions:
+		var env := {"weather_mode": "clear", "phase": "day", "phenomenon": "", "occasion": String(occ)}
+		var m := CampNpcs.active_moment_for("innkeeper_osuzu", env)
+		var tex := TeaArtifacts.get_texture("ema_plaque", String(occ))
+		var rew := CampNpcs.moment_reward_for("innkeeper_osuzu", "occasion:" + String(occ))
+		if m.is_empty() or String(m.key) != ("occasion:" + String(occ)) or tex == null or rew.is_empty():
+			fest_ok = false
+			break
+	check.call(fest_ok,
+		"npc: all 12 festivals & special events expose bespoke moments, painted Ema plaques & festive rewards")
+
+	# 2. Granular weather moments (7 rare weathers + rainbow) + contextual dialogue
+	var sunshower_m := CampNpcs.active_moment_for("innkeeper_osuzu", {"weather_mode": "rain", "weather_key": "sunshower", "phase": "day", "occasion": ""})
+	var frost_m := CampNpcs.active_moment_for("blacksmith_genzo", {"weather_mode": "clear", "weather_key": "hoarfrost", "phase": "day", "occasion": ""})
+	var rb_env := {"weather_mode": "clear", "phase": "day", "phenomenon": "rainbow", "summer_sun": false, "occasion": ""}
+	var rb_m := CampNpcs.active_moment_for("child_komame", rb_env)
+	var rb_line := CampNpcs.contextual_line("child_komame", rb_env, "greet")
+	var snow_line := CampNpcs.contextual_line("pet_kohaku", {"weather_mode": "light_snow", "phase": "day"}, "greet")
+	check.call(String(sunshower_m.get("key", "")) == "weather:sunshower"
+		and String(frost_m.get("key", "")) == "weather:hoarfrost"
+		and String(rb_m.get("key", "")) == "rainbow"
+		and rb_line.contains("彩虹") and snow_line.contains("雪") and rb_line.length() <= 24,
+		"npc: granular weather & phenomenon moments and concise contextual lines work across weathers")
+
+	# 3. Multi-building 4-slot routines & all 6 live building venues (including shrine) + storm indoor sheltering
+	var routines_ok := true
+	for id in CampNpcs.all_ids():
+		var sum_txt := CampNpcs.schedule_summary_for(String(id))
+		if sum_txt.is_empty() or not sum_txt.contains("晨") or not sum_txt.contains("夜"):
+			routines_ok = false
+			break
+	var venues_populated := true
+	var zero_clones := true
+	for slot_min in [480.0, 780.0, 1080.0, 1380.0]:
+		for clvl in [1, 12]:
+			var seen_in_slot := {}
+			for vid in ["courtyard", "storehouse", "teahouse", "residence", "dojo", "shrine"]:
+				var cast := CampNpcs.venue_cast(String(vid), int(clvl), {"weather_mode": "clear", "minute": float(slot_min)})
+				if cast.size() < 2:
+					venues_populated = false
+				for row in cast:
+					var nid := String(row.id)
+					if seen_in_slot.has(nid):
+						zero_clones = false
+					seen_in_slot[nid] = String(vid)
+	var shelter_sched := CampNpcs.current_schedule_for("child_komame", {"weather_mode": "severe", "minute": 480.0})
+	check.call(routines_ok and venues_populated and zero_clones and String(shelter_sched.venue) == "residence",
+		"npc: all 36 NPCs have 4-slot routines, all 6 live venues stay populated (>=2) across all 4 slots with ZERO cross-venue clones & storms shelter kids indoors")
+
+	# 4. Nighttime sleep detection & -5 bond wake penalty vs nocturnal roles
+	var night_env := {"weather_mode": "clear", "phase": "late_night", "minute": 23.0 * 60.0}
+	var osuzu_sleep := CampNpcs.is_sleeping("innkeeper_osuzu", night_env, Vector3(0.8, 0.0, 0.0))
+	var watch_awake := not CampNpcs.is_sleeping("watchman_tetsuzo", night_env, Vector3(0.8, 0.0, 0.0))
+	var ayane_awake := not CampNpcs.is_sleeping("lantern_ayane", night_env, Vector3(0.8, 0.0, 0.0))
+	var wmodel := Model.new()
+	wmodel.state.camp = 6
+	wmodel.execute("npc_interact", "innkeeper_osuzu@greet") # bond = 10
+	var r_wake := wmodel.execute("npc_interact", "innkeeper_osuzu@wake")
+	check.call(osuzu_sleep and watch_awake and ayane_awake
+		and bool(r_wake.ok) and bool(r_wake.woken)
+		and int(r_wake.bond_delta) == -CampNpcs.WAKE_BOND_PENALTY
+		and int(r_wake.bond) == (CampNpcs.GREET_BOND - CampNpcs.WAKE_BOND_PENALTY)
+		and not String(r_wake.custom_line).is_empty(),
+		"npc: non-nocturnal residents sleep at night while night-watch stay awake, and waking deducts -5 bond")
+
+	# 5. Venue interactions across all 6 venues (including shrine)
+	var vmodel := Model.new()
+	vmodel.state.camp = 12
+	var st_res := vmodel.execute("npc_interact", "blacksmith_genzo@venue:storehouse")
+	var st_rep := vmodel.execute("npc_interact", "blacksmith_genzo@venue:storehouse")
+	var th_res := vmodel.execute("npc_interact", "storyteller_soan@venue:teahouse")
+	var rs_res := vmodel.execute("npc_interact", "innkeeper_osuzu@venue:residence")
+	var dj_res := vmodel.execute("npc_interact", "drummer_raizo@venue:dojo")
+	var sh_res := vmodel.execute("npc_interact", "shrine_kaede@venue:shrine")
+	var cy_res := vmodel.execute("npc_interact", "child_komame@venue:courtyard")
+	check.call(bool(st_res.ok) and int(st_res.bond_delta) == CampNpcs.VENUE_BOND
+		and bool(st_rep.ok) and int(st_rep.bond_delta) == 0 and bool(st_rep.already_counted)
+		and bool(th_res.ok) and bool(rs_res.ok) and bool(dj_res.ok) and bool(sh_res.ok) and bool(cy_res.ok)
+		and String(st_res.play_tag) != String(sh_res.play_tag)
+		and String(sh_res.venue_id) == "shrine",
+		"npc: venue-specific interactions work across all 6 buildings including 功绩绘马阁 (shrine)")
+
+	# 6. Pending Camp Upgrade Welcome Tier & npc_welcome_ack
+	var cmodel := Model.new()
+	check.call(CampNpcs.pending_welcome_tier(cmodel.state, int(cmodel.state.camp)) == 0,
+		"npc: Lv.1 starts with no pending upgrade welcome ceremony")
+	cmodel.state.camp = 6
+	check.call(CampNpcs.pending_welcome_tier(cmodel.state, int(cmodel.state.camp)) == 6,
+		"npc: upgrading camp to Lv.6 queues pending_welcome_tier = 6")
+	var ack_res := cmodel.execute("npc_welcome_ack", "6")
+	check.call(bool(ack_res.ok) and CampNpcs.pending_welcome_tier(cmodel.state, int(cmodel.state.camp)) == 0
+		and (cmodel.state.npc_bonds.welcomed_tiers as Array).has(6),
+		"npc: npc_welcome_ack clears pending_welcome_tier and records tier 6 in welcomed_tiers")
+
+	# 7. NPC 2.0: Live Social Pairs, Dramatic Dilemma (+22 winner / -3 pout), 4-Faction Blessings & Send-off Omamori Charm
+	var smodel := Model.new()
+	smodel.state.camp = 6
+	# Pre-seed bond so pout -3 is verifiable cleanly, and Genzo is Lv.3 知交 for Omamori charm
+	var sblock := CampNpcs.ensure_state(smodel.state)
+	var genzo_r := CampNpcs.entry_row(smodel.state, "blacksmith_genzo")
+	genzo_r["met"] = true
+	genzo_r["bond"] = 100
+	sblock.entries["blacksmith_genzo"] = genzo_r
+	var shinta_r := CampNpcs.entry_row(smodel.state, "forge_hand_shinta")
+	shinta_r["met"] = true
+	shinta_r["bond"] = 20
+	sblock.entries["forge_hand_shinta"] = shinta_r
+	var mikan_r := CampNpcs.entry_row(smodel.state, "pet_mikan")
+	mikan_r["met"] = true
+	mikan_r["bond"] = 100
+	sblock.entries["pet_mikan"] = mikan_r
+	var fb := CampNpcs.faction_blessings(smodel.state)
+	var morning_store_dils := CampNpcs.active_dilemmas_in_venue(smodel.state, "storehouse", 6, smodel.journey_day(), {"weather_mode": "clear", "minute": 480.0})
+	var r_dil := smodel.execute("npc_interact", "all@dilemma:genzo_shinta:a")
+	var r_dil_dup := smodel.availability("npc_interact", "all@dilemma:genzo_shinta:b")
+	var r_charm := smodel.execute("npc_interact", "blacksmith_genzo@charm")
+	var r_charm_dup := smodel.availability("npc_interact", "pet_mikan@charm")
+	var charm_now := CampNpcs.active_charm(smodel.state, smodel.journey_day())
+	var omamori_tex := TeaArtifacts.get_texture("omamori_charm", "b53e2e|f4d47c")
+	check.call(
+		float(fb.mat_bonus) > 0.0 and float(fb.scavenge_chance) > 0.0
+		and not morning_store_dils.is_empty()
+		and bool(r_dil.ok) and int(r_dil.bond_delta) == CampNpcs.DILEMMA_WIN_BOND
+		and int(r_dil.partner_delta) == -CampNpcs.DILEMMA_POUT_PENALTY
+		and int(CampNpcs.entry_row(smodel.state, "forge_hand_shinta").bond) == 17
+		and (smodel.state.npc_bonds.seen_pairs as Array).has("genzo_shinta")
+		and not bool(r_dil_dup.ok)
+		and bool(r_charm.ok) and bool(charm_now.active) and String(charm_now.npc_id) == "blacksmith_genzo"
+		and not bool(r_charm_dup.ok)
+		and omamori_tex != null and omamori_tex.get_width() >= 24,
+		"npc 2.0: social dilemmas (+22/-3 + seen_pairs), 4-faction blessings & daily Send-off Omamori charm work end-to-end")
+
+	# SaveStore round-trip for NPC 2.0 fields (dilemmas_done, seen_pairs, charm_day, charm_npc_id)
+	var guard_m := smodel.member_by_id("guard")
+	var base_fg := Data.forge_gold_cost(guard_m)
+	var disc_fg := smodel._effective_forge_gold_cost(guard_m)
+	smodel.begin_battle()
+	var base_atk := int(Data.stats(guard_m).atk)
+	var charm_atk := int(smodel.allies[0].atk) if not smodel.allies.is_empty() else 0
+	check.call(disc_fg < base_fg and charm_atk > base_atk,
+		"npc 2.0: craft Lv.3 forge discount (%d < %d) and Blade Omamori atk boost (%d > %d) apply in live gameplay" % [disc_fg, base_fg, charm_atk, base_atk])
+	var srt := SaveStore.validate(smodel.export_state())
+	check.call(not srt.is_empty()
+		and (srt.npc_bonds.seen_pairs as Array).has("genzo_shinta")
+		and (srt.npc_bonds.dilemmas_done as Array).has("genzo_shinta")
+		and String(srt.npc_bonds.charm_npc_id) == "blacksmith_genzo"
+		and int(srt.npc_bonds.charm_day) == smodel.journey_day(),
+		"npc 2.0: dilemmas_done, seen_pairs & active Send-off Omamori charm survive SaveStore round-trip")
+
+
+func _test_save_migration_and_validation(check: Callable) -> void:
+	var v9 := Data.starting_state(42)
+	v9["version"] = 9
 	v9.erase("npc_bonds")
 	v9.codex.erase("neighbors")
-	var migrated := SaveStore.validate(v9)
-	check.call(not migrated.is_empty() and int(migrated.version) == SaveStore.CURRENT_VERSION and migrated.has("npc_bonds"),
-		"npc: v9 save migrates cleanly to v10 with npc_bonds and codex.neighbors")
-	var roundtrip := SaveStore.validate(model.export_state())
-	check.call(not roundtrip.is_empty() and CampNpcs.met_count(roundtrip) == 10,
-		"npc: v10 npc_bonds and codex.neighbors survive SaveStore round-trip")
-	var bad_npc := Data.starting_state()
-	bad_npc.npc_bonds.entries["ghost_npc"] = {"met": true, "bond": 10, "talks": 1, "gifts": 0, "stories": 0}
-	check.call(SaveStore.validate(bad_npc).is_empty(),
+	var validated := SaveStore.validate(v9)
+	check.call(not validated.is_empty() and int(validated.version) == SaveStore.CURRENT_VERSION
+		and validated.has("npc_bonds") and validated.codex.has("neighbors"),
+		"npc: v9 save migrates cleanly with npc_bonds and codex.neighbors")
+
+	# Round-trip v12 npc_bonds including tea_spirit, toast/lesson/rumor, wake_day and welcomed_tiers
+	var model := Model.new()
+	model.state.camp = 6
+	model.state.gold = 300
+	model.state.wood = 200
+	model.state.materials = {"iron": 10, "hide": 10, "dust": 10, "ash": 10, "amber": 10}
+	model.execute("npc_interact", "pet_mikan@greet")
+	model.execute("npc_interact", "pet_mikan@gift")
+	model.execute("npc_interact", "pet_mikan@play")
+	model.execute("npc_interact", "pet_mikan@venue:residence")
+	model.execute("npc_interact", "innkeeper_osuzu@greet")
+	model.execute("npc_interact", "innkeeper_osuzu@wake")
+	model.execute("npc_interact", "storyteller_soan@rumor")
+	model.execute("npc_welcome_ack", "6")
+	# Advance day so tea spirit refills cleanly, then test toast + lesson + tea_party round-trip
+	model.state.game_seconds = float(model.state.game_seconds) + float(Data.CAMP_DAY_SECONDS)
+	var day2 := model.journey_day()
+	var gz_rt := CampNpcs.entry_row(model.state, "blacksmith_genzo")
+	gz_rt["bond"] = maxi(int(gz_rt.get("bond", 0)), 60)
+	CampNpcs.ensure_state(model.state).entries["blacksmith_genzo"] = gz_rt
+	model.execute("npc_interact", "blacksmith_genzo@toast")
+	model.execute("npc_interact", "blacksmith_genzo@lesson")
+	model.execute("npc_interact", "all@tea_party")
+	var exported := model.export_state()
+	var rt := SaveStore.validate(exported)
+	check.call(not rt.is_empty()
+		and int(rt.npc_bonds.entries["pet_mikan"].gift_day) == day2 - 1
+		and int(rt.npc_bonds.entries["pet_mikan"].play_day) == day2 - 1
+		and int(rt.npc_bonds.entries["pet_mikan"].venue_day) == day2 - 1
+		and int(rt.npc_bonds.entries["innkeeper_osuzu"].wake_day) == day2 - 1
+		and int(rt.npc_bonds.entries["blacksmith_genzo"].toast_day) == day2
+		and int(rt.npc_bonds.entries["blacksmith_genzo"].lesson_day) == day2
+		and int(rt.npc_bonds.entries["storyteller_soan"].rumor_day) == day2 - 1
+		and int(rt.npc_bonds.tea_spirit_day) == day2
+		and int(rt.npc_bonds.tea_spirit_used) == 4
+		and (rt.npc_bonds.welcomed_tiers as Array).has(6)
+		and int(rt.npc_bonds.venue_visits) == 1
+		and int(rt.npc_bonds.tea_party_day) == day2
+		and bool(rt.codex.neighbors["pet_mikan"].met),
+		"npc: tea_spirit, toast/lesson/rumor, wake_day, welcomed_tiers and tea_party survive SaveStore round-trip")
+
+	# Tamper rejection: unknown NPC id in npc_bonds
+	var bad := exported.duplicate(true)
+	bad.npc_bonds.entries["ghost_npc_999"] = {"met": true, "bond": 999, "talks": 1, "gifts": 0, "stories": 0}
+	check.call(SaveStore.validate(bad).is_empty(),
 		"npc: SaveStore rejects unknown NPC ids in npc_bonds")
 
 
 func _test_ui_and_codex_flow(tree: SceneTree, check: Callable) -> void:
-	var game := Game.instantiate()
-	tree.root.add_child(game)
 	var model := Model.new()
-	model.state.gold = 500
+	model.state.gold = 300
 	model.state.wood = 200
-	model.execute("npc_interact", "innkeeper_osuzu@talk")
-	model.execute("npc_interact", "pet_mikan@talk")
+	model.execute("npc_interact", "pet_mikan@greet")
+	model.execute("npc_interact", "innkeeper_osuzu@greet")
+	var snap := model.snapshot()
+
+	var game := GameViewScene.instantiate()
+	tree.root.add_child(game)
+	await tree.process_frame
+	game.pages.camp.set_motion_enabled(false)
+	game.render(snap)
+	await tree.process_frame
+
+	# 1. Courtyard exposes visible 4th landmark Hotspot_neighbors + strolling courtyard neighbors
+	game.camp_dock.nav.camp.pressed.emit()
+	await tree.process_frame
+	await tree.process_frame
+	var camp_page = game.pages.camp
+	camp_page._layout_stage_objects()
+	var h_neigh: Button = camp_page._hotspot_buttons.get("neighbors", null)
+	var h_house: Button = camp_page._hotspot_buttons.get("expansion", null)
+	var h_store: Button = camp_page._hotspot_buttons.get("store", null)
+	var h_visit: Button = camp_page._hotspot_buttons.get("visitors", null)
+	var no_overlap := h_neigh != null and h_neigh.visible \
+		and not Rect2(h_neigh.position, h_neigh.size).intersects(Rect2(h_store.position, h_store.size)) \
+		and not Rect2(h_neigh.position, h_neigh.size).intersects(Rect2(h_visit.position, h_visit.size))
+	check.call(h_neigh != null and h_neigh.visible and h_neigh.get_node("Plaque").text == "茶亭"
+		and h_house != null and no_overlap,
+		"npc ui: 本阵 Courtyard mounts visible 4th landmark '茶亭' cleanly separated from other buildings")
+
+	var cy_npcs = camp_page.courtyard_neighbors
+	var cy_clear: bool = cy_npcs != null and bool(cy_npcs.visible) and (cy_npcs.active_npc_ids() as Array).size() >= 3
+	check.call(cy_clear,
+		"npc ui: 本阵 Courtyard mounts 3-4 living 28x36 strolling neighbors")
+
+	# 1b. Contextual QuickMenu: minimalist cost-only hover, zero duplicate tooltips, 1-click NPC switch & Esc close
+	var cy_ids: Array = cy_npcs.active_npc_ids()
+	var cy_first: String = String(cy_ids[0])
+	var cy_second: String = String(cy_ids[1])
+	cy_npcs.open_quick_menu_for(cy_first)
+	await tree.process_frame
+	var qm = cy_npcs.quick_menu
+	var qm_open: bool = qm != null and qm.is_open and not qm.is_sleeping_mode()
+	var cost_only_ok: bool = qm._play_btn.tooltip_text == "" and qm._play_btn.badge_text == "" \
+		and not qm._play_btn.cost_items.is_empty() and qm._codex_btn.cost_items.is_empty()
+	# 1-click direct switch to the second courtyard NPC without closing first
+	var second_hit: Control = null
+	for a in cy_npcs.actors:
+		if String(a.npc_id) == cy_second:
+			second_hit = a.hit_ctrl
+			break
+	var switched_in_one: bool = second_hit != null \
+		and bool(cy_npcs._handle_quick_menu_outside_click(second_hit.position + second_hit.size * 0.5)) \
+		and qm.is_open and qm.current_npc_id == cy_second
+	var esc_closed: bool = camp_page.handle_escape() and not qm.is_open
+	check.call(qm_open and cost_only_ok and switched_in_one and esc_closed,
+		"npc ui: QuickMenu exposes pure cost-only artifacts (zero spoiler badges/tooltips), 1-click NPC switching & Esc close")
+
+	# 1c. Multi-building scheduled roaming NPCs mount cleanly in all 5 indoor buildings including 功绩绘马阁 (shrine)
+	var multi_venue_ok: bool = camp_page.storehouse_neighbors != null \
+		and (camp_page.storehouse_neighbors.active_npc_ids() as Array).size() >= 2 \
+		and camp_page.teahouse_neighbors != null \
+		and (camp_page.teahouse_neighbors.active_npc_ids() as Array).size() >= 2 \
+		and game.pages.roster.residence_neighbors != null \
+		and (game.pages.roster.residence_neighbors.active_npc_ids() as Array).size() >= 2 \
+		and game.pages.pvp.dojo_neighbors != null \
+		and (game.pages.pvp.dojo_neighbors.active_npc_ids() as Array).size() >= 2 \
+		and game.achievement_page.shrine_neighbors != null \
+		and (game.achievement_page.shrine_neighbors.active_npc_ids() as Array).size() >= 2
+	check.call(multi_venue_ok,
+		"npc ui: scheduled roaming neighbors mount cleanly in 土藏库房, 招贤茶寮, 居所町家, 演武道场 and 功绩绘马阁")
+
+	# 1d. Camp Upgrade Welcome Entrance Ceremony activates on first Courtyard view when pending_welcome_tier == 6
+	model.state.camp = 6
 	game.render(model.snapshot())
-	game.management_window.size = Vector2i(1120, 700)
 	await tree.process_frame
+	var cer_active: bool = camp_page.welcome_ceremony != null and camp_page.welcome_ceremony.is_active \
+		and camp_page.welcome_ceremony.active_tier == 6 and camp_page.welcome_ceremony._newcomers.size() == 4
+	var cer_esc: bool = camp_page.handle_escape() and not camp_page.welcome_ceremony.is_active
+	check.call(cer_active and cer_esc,
+		"npc ui: upgrading camp to Lv.6 triggers Courtyard CampWelcomeCeremony with 4 newcomers and dismisses on Esc")
+
+	# 2. Desktop CampDock villagers: MOUSE_FILTER_IGNORE, pick_npc_at, hover nameplate & commuter click
+	var dock = game.camp_dock
+	dock.calendar.season_override = 0
+	dock.calendar.weather_override = 0
+	dock.preview_clock(11 * 60)
+	dock.refresh_environment()
+	dock.villagers.snap_to_environment()
 	await tree.process_frame
+	var cat_pos := Vector2.ZERO
+	for pet in dock.villagers.pets:
+		if String(pet.get("kind", "")) == "cat":
+			cat_pos = Vector2(pet.get("pos", pet.base_pos))
+	var picked: String = dock.villagers.pick_npc_at(cat_pos)
+	dock.villagers.set_hovered_npc(picked)
+	var commuter_hit := false
+	for c in dock.villagers.commuters:
+		if String(c.get("state", "inside")) != "inside" and float(c.get("alpha", 0.0)) >= 0.5:
+			commuter_hit = dock.villagers.interact_commuter_at(Vector2(float(c.x), float(c.y)))
+			if commuter_hit:
+				break
+	check.call(dock.villagers.mouse_filter == Control.MOUSE_FILTER_IGNORE
+		and picked == "pet_mikan" and dock.villagers.hovered_npc_id == "pet_mikan"
+		and dock.has_signal("npc_quick_greet_requested") and commuter_hit,
+		"npc ui: CampVillagers resolves named NPCs, exposes quick greet & passing commuters respond on click")
 
-	# 1. CampVillagers picking & speech bubble (preserving MOUSE_FILTER_IGNORE!)
-	var v = game.camp_dock.villagers
-	game.camp_dock.calendar.season_override = 0
-	game.camp_dock.calendar.weather_override = 0
-	game.camp_dock.calendar.overrides = {"wind": 10, "direction": 1, "temperature": 18}
-	game.camp_dock.preview_clock(11 * 60)
-	game.camp_dock.refresh_environment()
-	game.camp_dock.weather.settle(0)
-	game.camp_dock.arrange()
-	game.camp_dock._sync_daylight()
-	v.snap_to_environment()
-	var cat_pos: Vector2 = Vector2(v.pets[0].pos)
-	var picked: String = v.pick_npc_at(cat_pos)
-	check.call(picked == "pet_mikan" and v.mouse_filter == Control.MOUSE_FILTER_IGNORE,
-		"npc ui: CampVillagers resolves clicked named NPC/pet while keeping MOUSE_FILTER_IGNORE")
-	v.show_speech_bubble("pet_mikan", "喵呜～", true)
-	check.call(v.speech_bubbles.size() == 1, "npc ui: speech bubble mounts cleanly above interacted villager/pet")
-
-	# 2. Clicking NPC on desktop dock opens 本阵 -> 邻里 focused on that NPC
-	game.camp_dock.npc_clicked.emit("pet_mikan")
+	# 3. 3-Wing Veranda hosts all 36 portraits (12 per wing), auto-switches wings & renders all 12 artifact shapes + cost icons
+	dock.npc_clicked.emit("pet_mikan")
 	await tree.process_frame
-	check.call(game.active_page == "camp" and game.pages.camp.active_drawer == "neighbors"
-		and game.pages.camp.neighbors_panel.visible
-		and game.pages.camp.neighbors_panel.selected_npc_id == "pet_mikan",
-		"npc ui: clicking a camp strip NPC opens the 本阵 邻里 menu focused on that character")
+	var npanel = camp_page.neighbors_panel
+	var play_r: Rect2 = Rect2(npanel.dossier._play_btn.global_position, npanel.dossier._play_btn.size)
+	var gift_r: Rect2 = Rect2(npanel.dossier._gift_btn.global_position, npanel.dossier._gift_btn.size)
+	var tray_ok: bool = play_r.size.x >= 70.0 and gift_r.size.x >= 70.0 and not play_r.intersects(gift_r) and absf(play_r.position.y - gift_r.position.y) < 4.0
+	var dossier_clean_ok: bool = npanel.dossier._play_btn.tooltip_text == "" and npanel.dossier._gift_btn.badge_text == "" \
+		and not npanel.dossier._gift_btn.cost_items.is_empty() and npanel.tea_party_btn.cost_items.size() == 2
+	var table_r: Rect2 = Rect2(npanel.dossier_slot.position, npanel.dossier_slot.size)
+	var brazier_r: Rect2 = Rect2(npanel.tea_party_btn.position, npanel.tea_party_btn.size)
+	var table_geo_ok: bool = table_r.size.x >= 700.0 and table_r.position.y > 460.0 \
+		and not table_r.intersects(brazier_r) and float(npanel.stage.offset_top) < -40.0
+	var all_art_ok := TeaArtifacts.get_cost_icon("tea") != null and TeaArtifacts.get_cost_icon("bond") != null
+	for akind in ["seal_hanko", "teacup_poke", "omikuji_box", "furoshiki_bundle", "favor_scroll", "ema_plaque", "codex_book", "brazier_kettle", "wake_bell", "sake_cup", "craft_lesson", "rumor_fan", "omamori_charm", "keepsake_box"]:
+		var atex: Texture2D = TeaArtifacts.get_texture(String(akind), "normal")
+		if atex == null or atex.get_width() < 24 or atex.get_height() < 24:
+			all_art_ok = false
+			break
+	var wing1_id := ""
+	for idx in range(12, 24):
+		var cid := String(CampNpcs.NPCS[idx].id)
+		if CampNpcs.is_unlocked(cid, 6):
+			wing1_id = cid
+			break
+	npanel.select_npc(wing1_id, false)
+	var switched_wing: bool = not wing1_id.is_empty() and int(npanel.stage.current_wing) == 1
+	var shoji_linear_ok: bool = npanel.stage.can_slide_left() and npanel.stage.can_slide_right() \
+		and npanel.stage.step_wing(-1, false) and int(npanel.stage.current_wing) == 0 and not npanel.stage.can_slide_left() \
+		and npanel.stage.step_wing(1, false) and npanel.stage.step_wing(1, false) and int(npanel.stage.current_wing) == 2 and not npanel.stage.can_slide_right()
+	check.call(game.active_page == "camp" and camp_page.active_drawer == "neighbors"
+		and npanel.visible and npanel.dossier_open and switched_wing and shoji_linear_ok
+		and npanel.stage != null and npanel.stage._portraits.size() == 36
+		and npanel.tea_party_btn != null and npanel.tea_party_btn.visible
+		and not camp_page.courtyard_neighbors.visible
+		and tray_ok and dossier_clean_ok and table_geo_ok and all_art_ok,
+		"npc ui: 3-wing 町街茶亭暖廊 hosts all 36 portraits, linear Shoji sliding doors, pure cost-chip artifacts & all 12 craft objects")
 
-	# 3. Clicking 邻里图鉴 -> jumps straight into Codex 邻里卷 detail drawer with return button
-	game.pages.camp.neighbors_panel.codex_link_btn.pressed.emit()
+	# 4. Two-step Esc & Codex 邻里卷 (36 entries, silhouettes & Visit jump)
+	check.call(camp_page.handle_escape() and not npanel.dossier_open and camp_page.active_drawer == "neighbors",
+		"npc ui: first Esc in 町街茶亭 closes the Lacquer Tea Table while staying in the Veranda")
+
+	npanel.select_npc("pet_mikan", false)
+	await tree.process_frame
+	npanel.dossier._codex_btn.pressed.emit()
 	await tree.process_frame
 	var cpage = game.codex_page
 	check.call(game.active_page == "codex" and cpage.active_volume == "neighbors"
 		and cpage.active_detail_id == "pet_mikan" and cpage.is_detail_open()
 		and cpage.origin_back_btn.visible and cpage.origin_back_btn.text == "返回邻里",
-		"npc ui: jumping from 邻里茶话 opens Codex 邻里卷 drawer with return-to-neighbors shortcut")
+		"npc ui: jumping from 茶札 opens Codex 邻里卷 drawer with return-to-neighbors shortcut")
 
-	# 4. Codex 邻里卷 displays all 10 cards, silhouette for unmet & color portrait for met, and Visit button
 	cpage.close_detail(true)
 	await tree.process_frame
-	check.call(cpage.cards.size() == 10 and cpage.tally_label.text == "已录 2 / 10"
+	var unmet_cap: String = String(cpage.cards["blacksmith_genzo"].caption.text)
+	check.call(cpage.cards.size() == 36 and cpage.tally_label.text.contains("2 / 36")
 		and cpage.cards["pet_mikan"].caption.text == "蜜柑"
-		and cpage.cards["blacksmith_genzo"].caption.text == "未识"
+		and not unmet_cap.is_empty() and not unmet_cap.contains("源造")
 		and cpage.cards["blacksmith_genzo"].npc_portrait.masked,
-		"npc ui: Codex 邻里卷 renders met NPCs in color and unmet NPCs as silhouettes without leaking names")
+		"npc ui: Codex 邻里卷 renders all 36 entries with color met NPCs and masked silhouettes for unmet ones")
 
 	cpage.open_entry("neighbors", "blacksmith_genzo")
 	await tree.process_frame
-	check.call(cpage.detail_visit_btn.visible, "npc ui: Codex 邻里卷 detail drawer exposes Visit button")
 	cpage.detail_visit_btn.pressed.emit()
 	await tree.process_frame
-	check.call(game.active_page == "camp" and game.pages.camp.active_drawer == "neighbors"
-		and game.pages.camp.neighbors_panel.selected_npc_id == "blacksmith_genzo",
-		"npc ui: clicking 去拜访 in Codex jumps straight to that NPC in 邻里茶话")
+	check.call(game.active_page == "camp" and camp_page.active_drawer == "neighbors"
+		and npanel.selected_npc_id == "blacksmith_genzo" and npanel.dossier_open,
+		"npc ui: clicking 去拜访 in Codex jumps straight to that NPC in 町街茶亭暖廊")
+
+	# 5. Lv.5 Max-Bond Exclusive Keepsakes (36 items, 36 bespoke 32x32 icons, 0-cost ritual, 3-slot equip, QoL bonuses & SaveStore round-trip)
+	var all_36_ks_ok := Keepsakes.KEEPSAKES.size() == 36
+	var seen_ks_ids := {}
+	for entry in CampNpcs.NPCS:
+		var ks := Keepsakes.keepsake_of_npc(String(entry.id))
+		if ks.is_empty() or seen_ks_ids.has(String(ks.id)):
+			all_36_ks_ok = false
+			break
+		seen_ks_ids[String(ks.id)] = true
+		var ktex: Texture2D = KeepsakeIcons.texture(String(ks.id))
+		if ktex == null or ktex.get_width() != 32 or ktex.get_height() != 32:
+			all_36_ks_ok = false
+			break
+	check.call(all_36_ks_ok, "keepsake catalog: all 36 NPCs have unique Lv.5 keepsakes with valid 32x32 pixel icons")
+
+	var kmodel := Model.new()
+	kmodel.state.camp = 30
+	kmodel.state.gold = 9999
+	kmodel.state.wood = 9999
+	# Lv.4 cannot claim keepsake
+	var kb := CampNpcs.ensure_state(kmodel.state)
+	kb.entries["innkeeper_osuzu"] = {"met": true, "bond": 299}
+	kb.entries["blacksmith_genzo"] = {"met": true, "bond": 300}
+	kb.entries["storyteller_soan"] = {"met": true, "bond": 300}
+	kb.entries["shrine_kaede"] = {"met": true, "bond": 300}
+	kb.entries["tea_maiden_hotaru"] = {"met": true, "bond": 300}
+	var lv4_fail := kmodel.execute("npc_interact", "innkeeper_osuzu@keepsake")
+	check.call(not bool(lv4_fail.ok), "keepsake ritual: Lv.4 neighbor cannot claim Lv.5 keepsake")
+
+	# Lv.5 claims at 0 cost (tea spirit unchanged), duplicate claim blocked
+	var tea_before := CampNpcs.tea_spirit_remaining(kmodel.state, kmodel.journey_day())
+	var claim_genzo := kmodel.execute("npc_interact", "blacksmith_genzo@keepsake")
+	var tea_after := CampNpcs.tea_spirit_remaining(kmodel.state, kmodel.journey_day())
+	var dup_fail := kmodel.execute("npc_interact", "blacksmith_genzo@keepsake")
+	check.call(bool(claim_genzo.ok) and tea_before == tea_after and not bool(dup_fail.ok)
+		and Keepsakes.is_npc_claimed(kmodel.state, "blacksmith_genzo")
+		and CampNpcs.action_cost_items("blacksmith_genzo", "keepsake", kmodel.snapshot()).is_empty(),
+		"keepsake ritual: Lv.5 claims at 0 cost, grants keepsake, and blocks duplicate claim")
+
+	# Claim 3 more keepsakes -> test 3-slot equip cap, unequip toggle & live QoL bonuses (tea_spirit_max + forge_discount)
+	kmodel.execute("npc_interact", "storyteller_soan@keepsake")
+	kmodel.execute("npc_interact", "shrine_kaede@keepsake")
+	kmodel.execute("npc_interact", "tea_maiden_hotaru@keepsake")
+	var ks_genzo := String(Keepsakes.keepsake_of_npc("blacksmith_genzo").id)
+	var ks_soan := String(Keepsakes.keepsake_of_npc("storyteller_soan").id)
+	var ks_kaede := String(Keepsakes.keepsake_of_npc("shrine_kaede").id)
+	var ks_hotaru := String(Keepsakes.keepsake_of_npc("tea_maiden_hotaru").id)
+	var eq1 := kmodel.execute("bag_equip_keepsake", ks_genzo)
+	var eq2 := kmodel.execute("bag_equip_keepsake", ks_soan)
+	var eq3 := kmodel.execute("bag_equip_keepsake", ks_hotaru)
+	var eq4_cap := kmodel.execute("bag_equip_keepsake", ks_kaede)
+	var tea_cap_boosted := CampNpcs.tea_spirit_max(kmodel.state)
+	var unq := kmodel.execute("bag_equip_keepsake", ks_soan)
+	var eq4_after := kmodel.execute("bag_equip_keepsake", ks_kaede)
+	var ksb := Keepsakes.total_bonuses(kmodel.state)
+	check.call(bool(eq1.ok) and bool(eq2.ok) and bool(eq3.ok) and not bool(eq4_cap.ok)
+		and bool(unq.ok) and bool(eq4_after.ok)
+		and Keepsakes.equipped_ids(kmodel.state).size() == 3
+		and tea_cap_boosted >= CampNpcs.TEA_SPIRIT_MAX + 1
+		and float(ksb.get("forge_discount", 0.0)) >= 0.09,
+		"keepsake equip & bonuses: 3-slot cap, toggle unequip, +1 Tea Spirit cap & forge discount active")
+
+	# Tea Table UI displays 0-cost keepsake_box at Lv.5 unclaimed and hides it after claim
+	var ui_nb := CampNpcs.ensure_state(model.state)
+	ui_nb.entries["blacksmith_genzo"] = {"met": true, "bond": 300}
+	npanel.present(model.snapshot())
+	npanel.select_npc("blacksmith_genzo", false)
+	await tree.process_frame
+	var ks_btn_before: bool = npanel.dossier._keepsake_btn.visible and npanel.dossier._keepsake_btn.cost_items.is_empty()
+	model.execute("npc_interact", "blacksmith_genzo@keepsake")
+	npanel.present(model.snapshot())
+	npanel.select_npc("blacksmith_genzo", false)
+	await tree.process_frame
+	var ks_btn_after: bool = not npanel.dossier._keepsake_btn.visible
+	check.call(ks_btn_before and ks_btn_after,
+		"keepsake ui: 0-cost keepsake_box appears on Tea Table at Lv.5 and clears cleanly after claiming")
+
+	# SaveStore round-trip & tamper validation
+	var saved_ks: Dictionary = NeighborSave.validate_bonds(kmodel.state.npc_bonds, 30)
+	var bad_unknown: Dictionary = kmodel.state.npc_bonds.duplicate(true)
+	bad_unknown["keepsakes"] = ["ks_hacked_fake"]
+	var bad_over_eq: Dictionary = kmodel.state.npc_bonds.duplicate(true)
+	bad_over_eq["equipped_keepsakes"] = [ks_genzo, ks_soan, ks_kaede, ks_hotaru]
+	check.call(not saved_ks.is_empty() and (saved_ks.get("keepsakes", []) as Array).size() == 4
+		and (saved_ks.get("equipped_keepsakes", []) as Array).size() == 3
+		and NeighborSave.validate_bonds(bad_unknown, 30).is_empty()
+		and NeighborSave.validate_bonds(bad_over_eq, 30).is_empty(),
+		"keepsake save: SaveStore persists owned & equipped keepsakes and rejects tampered data")
+
+	var contract_errs := CampNpcContract.validate_snapshot(kmodel.snapshot().camp_npcs)
+	check.call(contract_errs.is_empty(),
+		"npc contract: CampNpcContract.validate_snapshot() passes with zero errors (%s)" % str(contract_errs))
+
+	# ── Polish & Bugfix Regression Suite (36 crests, Forge/Shop venues, 8-bead QuickMenu, copy guards, multi-tier welcome) ──
+	var all_36_crests := true
+	var copy_clean := true
+	for entry in CampNpcs.NPCS:
+		var nid := String(entry.id)
+		if not npanel.dossier.CREST_GLYPHS.has(nid):
+			all_36_crests = false
+		if String(entry.get("bio", "")).length() > 30:
+			copy_clean = false
+		var ks_e := Keepsakes.keepsake_of_npc(nid)
+		if String(ks_e.get("quote", "")).length() > 18 or String(ks_e.get("quote", "")).contains("（"):
+			copy_clean = false
+		var greets: Dictionary = entry.get("greetings", {})
+		for gk in greets:
+			if String(greets[gk]).contains("（"):
+				copy_clean = false
+	check.call(all_36_crests, "npc polish: all 36 NPCs have bespoke Hanko crests in CampNeighborDossier.CREST_GLYPHS")
+	check.call(copy_clean, "npc polish: all 36 NPC bios (<=30), keepsake quotes (<=18) & greetings stay concise with zero parenthetical narration")
+
+	# Forge & Shop venues + 7-arg QuickMenu with 8 Tea-Spirit beads
+	var fmodel := Model.new()
+	fmodel.state.camp = 30
+	fmodel.state.gold = 9999
+	fmodel.state.wood = 9999
+	var forge_res := fmodel.execute("npc_interact", "blacksmith_genzo@venue:forge")
+	var shop_res := fmodel.execute("npc_interact", "innkeeper_osuzu@venue:shop")
+	check.call(bool(forge_res.ok) and bool(shop_res.ok),
+		"npc venues: forge (Genzo) & shop (Osuzu) venue interactions succeed cleanly")
+
+	# Multi-tier welcome queue (Lv.1 -> Lv.12 queues tier 6 first, then tier 12 after ack)
+	var mt_model := Model.new()
+	mt_model.state.camp = 12
+	var t_first := CampNpcs.pending_welcome_tier(mt_model.state, int(mt_model.state.camp))
+	mt_model.execute("npc_welcome_ack", "6")
+	var t_second := CampNpcs.pending_welcome_tier(mt_model.state, int(mt_model.state.camp))
+	mt_model.execute("npc_welcome_ack", "12")
+	var t_done := CampNpcs.pending_welcome_tier(mt_model.state, int(mt_model.state.camp))
+	check.call(t_first == 6 and t_second == 12 and t_done == 0,
+		"npc welcome: jumping Lv.1->Lv.12 queues tier 6 then tier 12 without skipping newcomers")
+
+	# Keepsake active bonus summary helper + 8-bead QuickMenu 7-arg layout check
+	var summary_tags := Keepsakes.active_bonus_summary(kmodel.state)
+	check.call(not summary_tags.is_empty(),
+		"keepsakes summary: CampNpcKeepsakes.active_bonus_summary() formats live bonuses cleanly")
+
+	var qm_test := preload("res://scripts/views/camp/camp_npc_quick_menu.gd").new()
+	tree.root.add_child(qm_test)
+	qm_test.size = Vector2(1120, 700)
+	# Give 2 tea_spirit_max keepsakes (so _tea_max == 8!)
+	var k8 := Model.new()
+	k8.state.camp = 30
+	var kb8 := CampNpcs.ensure_state(k8.state)
+	kb8.entries["storyteller_soan"] = {"met": true, "bond": 300}
+	kb8.entries["monk_genkai"] = {"met": true, "bond": 300}
+	kb8.entries["blacksmith_genzo"] = {"met": true, "bond": 300}
+	k8.execute("npc_interact", "storyteller_soan@keepsake")
+	k8.execute("npc_interact", "monk_genkai@keepsake")
+	k8.execute("bag_equip_keepsake", "ks_storyteller_soan")
+	k8.execute("bag_equip_keepsake", "ks_monk_genkai")
+	qm_test.open_near(Vector2(560, 420), k8.snapshot(), "blacksmith_genzo", "forge", {}, Vector3.ZERO, "锻造 −10% 金")
+	await tree.process_frame
+	check.call(qm_test.is_open and qm_test.perk_badge_text == "锻造 −10% 金" and qm_test._tea_max == 8 and qm_test._tray.size.x >= 320.0,
+		"npc quickmenu: 7-arg open_near renders perk_badge_text cleanly with 8 celadon Tea-Spirit beads")
+	qm_test.queue_free()
+
+	# ── NPC 3.0: bond-tier dialogue, camp news, bond-gated verbs & Lv.4 generous rewards ──
+	var Lines := preload("res://scripts/models/camp_npc_lines.gd")
+	var lines_ok := Lines.BOND_LINES.size() == CampNpcs.NPCS.size()
+	for entry in CampNpcs.NPCS:
+		var row_l: Array = Lines.BOND_LINES.get(String(entry.id), [])
+		if row_l.size() != 5:
+			lines_ok = false
+			continue
+		for ln in row_l:
+			if String(ln).length() > 16 or String(ln).contains("（"):
+				lines_ok = false
+		if String(row_l[0]) == String(row_l[2]):
+			lines_ok = false
+	for nk in Lines.NEWS_KINDS:
+		for grp in CampNpcs.GROUPS:
+			var nl := Lines.news_line(String(nk), String(grp))
+			if nl.is_empty() or nl.length() > 16 or nl.contains("（"):
+				lines_ok = false
+	check.call(lines_ok, "npc 3.0: all 36 NPCs have 3 bond-tier greetings + 2 rotating pokes and 16 camp-news lines (<=16 chars, no parentheses)")
+
+	var t_env := {"weather_mode": "clear", "phase": "day"}
+	var stranger_seen := {}
+	var friend_seen := {}
+	for d in range(1, 8):
+		stranger_seen[CampNpcs.contextual_line("innkeeper_osuzu", t_env, "greet", 0, 0, d)] = true
+		friend_seen[CampNpcs.contextual_line("innkeeper_osuzu", t_env, "greet", 0, 5, d)] = true
+	var pokes_seen := {}
+	for i in range(3):
+		pokes_seen[CampNpcs.contextual_line("innkeeper_osuzu", t_env, "repeat", i, 3, 1)] = true
+	var legacy_line := CampNpcs.contextual_line("innkeeper_osuzu", t_env, "greet")
+	check.call(stranger_seen.has(Lines.tier_line("innkeeper_osuzu", 0)) and friend_seen.has(Lines.tier_line("innkeeper_osuzu", 5))
+		and not stranger_seen.has(Lines.tier_line("innkeeper_osuzu", 5)) and pokes_seen.size() == 3
+		and legacy_line == String(CampNpcs.npc_of("innkeeper_osuzu").greetings.clear),
+		"npc 3.0: greetings shift tone with bond tier, repeat pokes rotate, legacy 3-arg calls stay unchanged")
+
+	var g_model := Model.new()
+	g_model.state.camp = 30
+	g_model.state.gold = 9999
+	g_model.state.wood = 9999
+	g_model.state.materials = {"iron": 50, "hide": 50, "dust": 50, "ash": 50, "amber": 50}
+	var gate_toast0 := g_model.availability("npc_interact", "well_goro@toast")
+	var gate_lesson0 := g_model.availability("npc_interact", "well_goro@lesson")
+	var gb := CampNpcs.ensure_state(g_model.state)
+	gb.entries["well_goro"] = {"met": true, "bond": 20}
+	var gate_toast1 := g_model.availability("npc_interact", "well_goro@toast")
+	var gate_lesson1 := g_model.availability("npc_interact", "well_goro@lesson")
+	gb.entries["well_goro"] = {"met": true, "bond": 50}
+	var gate_lesson2 := g_model.availability("npc_interact", "well_goro@lesson")
+	var hidden_lv0 := CampNpcs.curated_extra_verbs("well_goro", false, false, 3, 0)
+	var shown_lv2 := CampNpcs.curated_extra_verbs("well_goro", false, false, 3, 2)
+	check.call(not bool(gate_toast0.ok) and not bool(gate_lesson0.ok) and bool(gate_toast1.ok) and not bool(gate_lesson1.ok) and bool(gate_lesson2.ok)
+		and not hidden_lv0.has("toast") and not hidden_lv0.has("lesson") and shown_lv2.has("toast") and shown_lv2.has("lesson"),
+		"npc 3.0: toast unlocks at Lv.1 and lesson at Lv.2 in both model validation and curated table artifacts")
+
+	# Lv.4 generous: venue reward doubles vs Lv.3 for the same spec
+	gb.entries["steward_kurobe"] = {"met": true, "bond": 100}
+	var gold_a := int(g_model.state.gold)
+	g_model.execute("npc_interact", "steward_kurobe@venue:storehouse")
+	var gain_lv3 := int(g_model.state.gold) - gold_a
+	gb.entries["steward_kurobe"] = {"met": true, "bond": 180}
+	g_model.state.game_seconds = float(g_model.state.game_seconds) + float(Data.CAMP_DAY_SECONDS)
+	var gold_b := int(g_model.state.gold)
+	g_model.execute("npc_interact", "steward_kurobe@venue:storehouse")
+	var gain_lv4 := int(g_model.state.gold) - gold_b
+	check.call(gain_lv3 > 0 and gain_lv4 == gain_lv3 * CampNpcs.GENEROUS_REWARD_MULT
+		and CampNpcs.reward_mult_for("favor", 5) == 1 and CampNpcs.reward_mult_for("play", 4) == 2,
+		"npc 3.0: Lv.4 莫逆 doubles tea-spirit interaction rewards (venue x2) while favor barter stays x1")
+
+	# Camp news: recruiting today makes the first daily greeting carry a faction congratulation
+	var n_model := Model.new()
+	n_model.state.camp = 30
+	CampNpcs.record_news(n_model.state, "recruit", n_model.journey_day())
+	CampNpcs.record_news(n_model.state, "expedition", n_model.journey_day())
+	var g_first := n_model.execute("npc_interact", "blacksmith_genzo@greet")
+	var g_again := n_model.execute("npc_interact", "blacksmith_genzo@greet")
+	var news_line := CampNpcs.feedback_line(g_first, t_env)
+	check.call(String(g_first.news_kind) == "recruit" and news_line == Lines.news_line("recruit", "匠师")
+		and String(g_again.news_kind).is_empty() and String(g_again.verb) == "repeat",
+		"npc 3.0: camp news keeps the higher-priority event and colors only the first daily greeting")
+	var n_saved: Dictionary = NeighborSave.validate_bonds(n_model.state.npc_bonds, 30)
+	var n_bad: Dictionary = n_model.state.npc_bonds.duplicate(true)
+	n_bad["news_kind"] = "hacked"
+	check.call(String(n_saved.get("news_kind", "")) == "recruit" and int(n_saved.get("news_day", 0)) == n_model.journey_day()
+		and NeighborSave.validate_bonds(n_bad, 30).is_empty(),
+		"npc 3.0: SaveStore persists camp news and rejects unknown news kinds")
+
+	# ── NPC 3.1: wish fairness, personal moments for all 36, 16 co-located social pairs, no emoji glyphs ──
+	var wish_hits := {}
+	for d in range(1, 61):
+		for w in CampNpcs.daily_wish_ids(d, 30):
+			wish_hits[w] = int(wish_hits.get(w, 0)) + 1
+	var wish_fair := true
+	for entry in CampNpcs.NPCS:
+		if int(wish_hits.get(String(entry.id), 0)) < 2:
+			wish_fair = false
+	var lv1_hits := {}
+	for d in range(1, 31):
+		var pair_w := CampNpcs.daily_wish_ids(d, 1)
+		if pair_w.size() != 2 or pair_w[0] == pair_w[1]:
+			wish_fair = false
+		for w in pair_w:
+			lv1_hits[w] = true
+	check.call(wish_fair and lv1_hits.size() == CampNpcs.tier_unlocked_npcs(1).size(),
+		"npc 3.1: daily wishes rotate fairly so every unlocked neighbor gets a turn (Lv.30 & Lv.1 pools)")
+
+	var moments_ok := true
+	for entry in CampNpcs.NPCS:
+		var pm := CampNpcs.personal_moments_of(String(entry.id))
+		if pm.is_empty():
+			moments_ok = false
+		for mk in pm:
+			var mrow: Dictionary = pm[mk]
+			if String(mrow.get("line", "")).length() > 16 or String(mrow.get("label", "")).length() > 6 or String(mrow.get("line", "")).contains("（"):
+				moments_ok = false
+	var snow_m := CampNpcs.active_moment_for("snow_worker_yohei", {"weather_mode": "light_snow", "phase": "day"})
+	check.call(moments_ok and String(snow_m.get("label", "")) == "初雪清径",
+		"npc 3.1: all 36 neighbors own personal sky/weather moments (expanded residents included)")
+
+	var Ext := preload("res://scripts/models/camp_npc_roster_ext.gd")
+	var slot_minutes := [480.0, 780.0, 1140.0, 1290.0]
+	var pairs_ok := Ext.SOCIAL_PAIRS.size() == 16
+	var pair_people := {}
+	for pair in Ext.SOCIAL_PAIRS:
+		pair_people[String(pair.a)] = true
+		pair_people[String(pair.b)] = true
+		for key in ["ambient_a", "ambient_b", "win_a", "win_b", "pout_a", "pout_b", "topic"]:
+			if String(pair.get(key, "")).length() > 18 or String(pair.get(key, "")).is_empty():
+				pairs_ok = false
+		var met_once := false
+		for mnt in slot_minutes:
+			for v in ["courtyard", "storehouse", "teahouse", "residence", "dojo", "shrine", "veranda"]:
+				for p in CampNpcs.ambient_pairs_in_venue(v, 30, {"weather_mode": "clear", "phase": "day", "minute": mnt}):
+					if String(p.id) == String(pair.id):
+						met_once = true
+		if not met_once:
+			pairs_ok = false
+	check.call(pairs_ok and pair_people.size() >= 28,
+		"npc 3.1: 16 social pairs (28 neighbors) each share a room awake in at least one time slot")
+
+	var emoji_free := true
+	for vpath in ["res://scripts/views/camp/camp_neighbor_dossier.gd", "res://scripts/views/camp/camp_venue_neighbors.gd", "res://scripts/views/camp/camp_courtyard_neighbors.gd", "res://scripts/views/camp/camp_npc_quick_menu.gd"]:
+		var src := FileAccess.get_file_as_string(vpath)
+		if src.contains("🌙"):
+			emoji_free = false
+	check.call(emoji_free, "npc 3.1: NPC views use font-safe text (no emoji glyphs missing from Noto/Crimson/Plex)")
 
 	game.queue_free()
 	await tree.process_frame

@@ -130,9 +130,9 @@ call([py,'tools/sprite_cleanup/publish_current.py'])
 for relative,expected in before_rebuild.items():
  assert hashlib.sha256((root/relative).read_bytes()).hexdigest()==expected
 (root/'project.godot').write_text('config_version=5\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n')
-script=root/'scripts/views/character_library.gd';script.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(real/'scripts/views/character_library.gd',script)
+script=root/'scripts/views/shared/character_library.gd';script.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(real/'scripts/views/shared/character_library.gd',script)
 (root/'probe.gd').write_text('''extends SceneTree
-const Library = preload("res://scripts/views/character_library.gd")
+const Library = preload("res://scripts/views/shared/character_library.gd")
 func _initialize() -> void:
  var lib := Library.new(true)
  assert(lib.entries.size() == 5)

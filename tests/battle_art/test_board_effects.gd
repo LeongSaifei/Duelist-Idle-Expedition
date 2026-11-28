@@ -53,7 +53,7 @@ func _run() -> void:
 	fx.manual_time=false
 	document.map.visual.effects.motion=false
 	fx.sync(document.map,rect,"art");fx._process(1.0)
-	check(is_equal_approx(fx.clock,3.25),"pause freezes procedural motion and flicker")
+	check(not fx.is_processing() and is_equal_approx(fx.clock,3.25),"pause disables processing and freezes procedural motion")
 	document.map.visual.effects.enabled=false
 	check(not fx.sync(document.map,rect,"art") and not fx.visible,"shader-off mode uses full flat fallback")
 	fx._process(1.0)
@@ -63,7 +63,11 @@ func _run() -> void:
 	check(is_equal_approx(fx.clock,3.25),"reduce-motion override preserves static lighting")
 	board.set_motion_enabled(true);fx._process(.1)
 	check(fx.life.leaves.speed_scale>0,"particles resume with the shared motion override")
-	check(fx.clock>3.25,"animation resumes after motion override is released")
+	check(fx.is_processing() and fx.clock>3.25,"animation resumes after motion override is released")
+	board.hide()
+	check(not fx.is_processing() and is_zero_approx(fx.life.leaves.speed_scale), "hidden boards stop both environmental callbacks and particles")
+	board.show()
+	check(fx.is_processing() and fx.life.leaves.speed_scale > 0.0, "showing a board resumes its environmental effects")
 	var renderer=board.get("_art")
 	var plan_count: int=renderer.build_count;var mask_count: int=fx.rebuild_count
 	document.map.visual.effects.profile="night"

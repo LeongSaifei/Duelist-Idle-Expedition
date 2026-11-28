@@ -20,7 +20,7 @@
 
 - **悬浮空岛（`board_art_island.gd`）**：默认以整体青墨斧劈石体（`island_mass.gdshader`）与河口水幕托底，下缘渐隐入暖白卷云海（`air.gdshader`）；外围自然裁切不改变矩形逻辑棋盘与碰撞。旧岩壁与古根素材仍保存在库中供兼容参考。
 - **多层光影与显式时钟（`board_art_effects.gd`、`board_art_life.gd`）**：提供清晨 / 白昼 / 黄昏 / 月夜光照预设及光度、风、雾参数；灯笼使用真实 `PointLight2D`（仅作用于地面 mask=2，不影响角色与 HUD），枫松与战旗采用根部固定风动，飘叶使用 `GPUParticles2D`。所有 Shader 与粒子共享显式时钟，关闭动态、开启「减少动态效果」或隐藏窗口即同时冻结；关闭光影回退纯贴图绘制。各 Shader 职责见 [战斗背景 Shader](../../assets/shaders/battle/README.md)。
-- **2.5D 参考预览**：顶部「2.5D 场景预览」独立打开 [武士空岛参考场景](../../assets/backgrounds/metadata/samurai_island/README.md)（静态构图参考，不改变草稿或正式战斗投影）。
+- **2.5D 参考预览**：顶部「2.5D 场景预览」独立打开 `武士空岛参考场景`（静态构图参考，不改变草稿或正式战斗投影）。
 
 ## 地图 JSON 格式（`point-circle-battle-v1`）
 

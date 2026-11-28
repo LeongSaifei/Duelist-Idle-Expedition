@@ -51,6 +51,14 @@ func _run() -> void:
 	ui.window_mode._on_tray_menu(4)
 	await process_frame
 	check(FileAccess.file_exists(app.controller.saves.path), "status menu explicitly saves progress")
+	var saved_level: int = app.controller.saves.read().roster[0].level
+	app.controller.model.state.gold += 100
+	var upgraded: Dictionary = app.controller.perform("upgrade", "knight")
+	check(bool(upgraded.ok) and int(app.controller.saves.read().roster[0].level) == saved_level,
+		"gameplay command returns with the previous save still on disk")
+	app.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	check(int(app.controller.saves.read().roster[0].level) == saved_level + 1,
+		"application focus loss flushes the queued progress to disk")
 	ui.handle_desktop_action("compact")
 	check(ui.window_mode.compact, "menu switches to floating mode")
 	ui.handle_desktop_action("show")

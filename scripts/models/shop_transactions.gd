@@ -1,0 +1,179 @@
+extends RefCounted
+## Executes Yorozuya purchases, restocks and consignments against the current model.
+const Rewards = preload("res://scripts/models/reward_pipeline.gd")
+const BagShop = preload("res://scripts/models/bag_shop.gd")
+const Data = preload("res://scripts/models/game_data.gd")
+const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
+const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
+
+
+static func buy_daily(model: RefCounted, slot_idx: int) -> bool:
+	var state: Dictionary = model.state
+	var offers := BagShop.ensure_daily_offers(state, model.journey_day())
+	if slot_idx < 0 or slot_idx >= offers.size():
+		return false
+	var row: Dictionary = offers[slot_idx]
+	if int(row.bought) >= int(row.stock):
+		return false
+	var price := BagShop.buy_price_of(state, int(row.base_price), int(row.discount_pct))
+	if int(state.gold) < price:
+		return false
+	var kind := String(row.kind)
+	var target_id := String(row.target_id)
+	var qty := int(row.qty)
+	var label := target_id
+	if kind == "material":
+		Rewards.grant(model, {"materials": {target_id: qty}}, "shop", {"record_daily": false, "record_ledger": false, "check_achievements": false})
+		label = "%s ×%d" % [Data.material_name(target_id), qty]
+	elif kind == "oil":
+		var forge := ForgeWorkshop.ensure_state(state)
+		var oil_stock := int((forge.oils as Dictionary).get(target_id, 0))
+		if oil_stock >= ForgeWorkshop.OIL_STOCK_CAP:
+			return false
+		Rewards.grant(model, {"oils": {target_id: qty}}, "shop", {"record_daily": false, "record_ledger": false, "check_achievements": false})
+		label = String(ForgeWorkshop.oil_def(target_id).get("name", target_id))
+	else:
+		if BagShop.item_qty(state, target_id) >= BagShop.MAX_STACK:
+			return false
+		Rewards.grant(model, {"items": {target_id: qty}}, "shop", {"record_daily": false, "record_ledger": false, "check_achievements": false})
+		label = String(BagShop.item_def(target_id).get("name", target_id))
+	state.gold = int(state.gold) - price
+	row["bought"] = int(row.bought) + 1
+	_record_purchase(model, 1, price, "万屋特惠：%s" % label)
+	model._check_achievements()
+	model.message.emit("万屋购入特惠「%s」（花费 %d 金币）。" % [label, price])
+	model.changed.emit()
+	return true
+
+
+static func buy_staple(model: RefCounted, item_id: String, qty := 1) -> bool:
+	var state: Dictionary = model.state
+	var def := BagShop.item_def(item_id)
+	if def.is_empty() or not bool(def.get("staple", false)):
+		return false
+	if int(state.camp) < int(def.camp):
+		return false
+	var count := clampi(qty, 1, 10)
+	var cur := BagShop.item_qty(state, item_id)
+	if cur + count > BagShop.MAX_STACK:
+		return false
+	var total := BagShop.item_buy_price(state, item_id, 0) * count
+	if int(state.gold) < total:
+		return false
+	state.gold = int(state.gold) - total
+	Rewards.grant(model, {"items": {item_id: count}}, "shop", {"record_daily": false, "record_ledger": false, "check_achievements": false})
+	_record_purchase(model, count, total, "万屋常备：%s ×%d" % [String(def.name), count])
+	model.message.emit("万屋购入「%s」×%d（花费 %d 金币）。" % [String(def.name), count, total])
+	model.changed.emit()
+	return true
+
+
+static func restock(model: RefCounted) -> bool:
+	var state: Dictionary = model.state
+	var shop := BagShop.ensure_shop(state)
+	var day: int = model.journey_day()
+	BagShop.ensure_daily_offers(state, day)
+	if int(shop.get("restock_count", 0)) >= BagShop.MAX_DAILY_RESTOCKS:
+		return false
+	var cost := BagShop.restock_cost(state)
+	if int(state.gold) < cost:
+		return false
+	state.gold = int(state.gold) - cost
+	BagShop.reroll_daily_offers(state, day)
+	model._ledger("out", "shop", cost, 0, "万屋招来新货")
+	model.message.emit("阿铃摇铃招来一批新货，今日特惠已刷新（花费 %d 金币）。" % cost)
+	model.changed.emit()
+	return true
+
+
+static func sell_item(model: RefCounted, item_id: String, qty := 1) -> bool:
+	var state: Dictionary = model.state
+	var def := BagShop.item_def(item_id)
+	if def.is_empty():
+		return false
+	var offer := BagShop.can_sell_item_qty(state, item_id, 1)
+	if not bool(offer.ok):
+		return false
+	var count := clampi(qty, 1, int(offer.max_qty))
+	if count <= 0:
+		return false
+	var payout := BagShop.item_sell_price(state, item_id) * count
+	BagShop.remove_item(state, item_id, count)
+	return _settle_sale(model, count, payout,
+		"万屋寄售：%s ×%d" % [String(def.name), count],
+		CopyCatalog.FEEDBACK["sell_item_fmt"] % [String(def.name), count, payout])
+
+
+static func sell_material(model: RefCounted, mat_id: String, qty := 1) -> bool:
+	var state: Dictionary = model.state
+	if not BagShop.MATERIAL_SELL_BASE.has(mat_id):
+		return false
+	var have: int = model.material_amount(mat_id)
+	var count := clampi(qty, 1, have)
+	if have <= 0 or count <= 0:
+		return false
+	var payout := BagShop.material_sell_price(state, mat_id) * count
+	if not model._spend_material(mat_id, count):
+		return false
+	return _settle_sale(model, count, payout,
+		"万屋回收：%s ×%d" % [Data.material_name(mat_id), count],
+		"万屋回收「%s」×%d，入账 +%d 金币。" % [Data.material_name(mat_id), count, payout])
+
+
+static func sell_inscription(model: RefCounted, uid: int) -> bool:
+	var state: Dictionary = model.state
+	var item := ForgeWorkshop.inscription_by_uid(state, uid)
+	if item.is_empty() or not String(item.get("owner", "")).is_empty():
+		return false
+	var tier := int(item.tier)
+	var name := ForgeWorkshop.inscription_label(item)
+	var payout := BagShop.inscription_sell_price(state, tier)
+	var forge := ForgeWorkshop.ensure_state(state)
+	var inscriptions: Array = forge.inscriptions
+	for i in inscriptions.size():
+		if int(inscriptions[i].uid) == uid:
+			inscriptions.remove_at(i)
+			break
+	return _settle_sale(model, 1, payout,
+		"万屋寄售刀铭：%s" % name,
+		CopyCatalog.FEEDBACK["sell_inscription_fmt"] % [name, payout])
+
+
+static func sell_curios_all(model: RefCounted) -> bool:
+	var state: Dictionary = model.state
+	var total_sold := 0
+	var total_gold := 0
+	for entry: Dictionary in BagShop.curio_defs():
+		var item_id := String(entry.id)
+		if BagShop.is_item_locked(state, item_id):
+			continue
+		var have := BagShop.item_qty(state, item_id)
+		if have > 1:
+			var excess := have - 1
+			var payout := BagShop.item_sell_price(state, item_id) * excess
+			BagShop.remove_item(state, item_id, excess)
+			total_sold += excess
+			total_gold += payout
+	if total_sold <= 0:
+		return false
+	return _settle_sale(model, total_sold, total_gold,
+		CopyCatalog.FEEDBACK["sell_batch_short_fmt"] % total_sold,
+		CopyCatalog.FEEDBACK["shop_batch_sold_fmt"] % [total_sold, total_gold])
+
+
+static func _record_purchase(model: RefCounted, count: int, total: int, note: String) -> void:
+	var stats: Dictionary = BagShop.ensure_shop(model.state).stats
+	stats.bought_total = int(stats.get("bought_total", 0)) + count
+	stats.gold_spent = int(stats.get("gold_spent", 0)) + total
+	model._ledger("out", "shop", total, 0, note)
+
+
+static func _settle_sale(model: RefCounted, count: int, payout: int, note: String, feedback: String) -> bool:
+	Rewards.grant(model, {"gold": payout}, "shop",
+		{"note": note, "record_empty": true, "record_daily": false, "check_achievements": false})
+	var stats: Dictionary = BagShop.ensure_shop(model.state).stats
+	stats.sold_total = int(stats.get("sold_total", 0)) + count
+	stats.gold_earned = int(stats.get("gold_earned", 0)) + payout
+	model.message.emit(feedback)
+	model.changed.emit()
+	return true

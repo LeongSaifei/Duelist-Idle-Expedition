@@ -48,7 +48,7 @@
 | `art_frost_forest` | 苔石山径 | 霜林哨庭远景 | 清晨 | 轻雪 | 岛缘薄霜 |
 | `art_snow_pass` | 青灰石庭 | 雪岭关台远景 | 白昼 | 轻雪 | 岛缘薄霜 |
 | `art_basalt_rift` | 玄岩裂台 | 玄岩营垒远景 | 黄昏 | 轻灰 | 落叶点缀 |
-| `art_ashen_fortress` | 残院旧石 | 灰烬古垒远景 | 清晨 | 轻灰 | 落叶点缀 |
+| `art_ashen_fortress` | 残院旧石 | 古垒残垣远景 | 清晨 | 轻灰 | 落叶点缀 |
 | `art_river_sanctuary` | 残院旧石 | 溪谷残院远景 | 清晨 | 飞絮 | 无额外覆盖 |
 | `art_crescent_dunes` | 风纹砂地 | 沙丘地平线 | 白昼 | 贴地飞砂 | 细砂波脊 |
 | `art_tide_pools` | 青灰石庭 | 海蚀柱与潮线 | 清晨 | 浪沫 | 潮线藻屑 |

@@ -5,19 +5,24 @@ description: Create simple low-resolution pixel-art character poses matching the
 
 # Sprite Forge
 
-为《Duelist-Idle-Expedition》制作角色与附属特效：单姿势透明母图 → 锚点标定 → C 方案二倍精度 → 原色直接发布 → 图鉴与清单登记。
+为《Duelist-Idle-Expedition》制作角色与附属特效（**方案 C v2：单张原生 `1×` 无线稿暗黑基准图 → 14 色标杆校色 → 2D 层次骨骼 + `#1–#26` 骨白月牙刀光烘焙 → 原生 `1×` 发布与严格防抖验收**）。
 
-## 首要风格：简约低分辨率像素
+## 首要风格：原生 `1×` 暗黑无线稿像素（深度对齐 `#1–#26`）
 
-生图前读取 [风格规格](references/simple_pixel_style.md)，查看并附上[用户选定的风格图](references/simple_pixel_reference.png)。以图中的大像素阶梯轮廓、平涂色块、简化脸部为准。背景、法杖、兜帽、紫色衣服和老年男性身份不属于必须复制的风格。
+生图前必须附上[无线稿暗黑标杆参考板](references/hero_lineless_1x_reference.png)（采样自 `#01 Berserker`、`#02 Blademaster`、`#03 Executioner`、`#04 SwordSaint`、`#05 Warlord`、`#06 Bulwark`、`#09 Paladin`、`#12 Necromancer`；必要时辅以[全阵营参考板](references/hero_pixel_1x_reference.png)）。
 
-- 按 **20–64px 逻辑身体高度的可读性**设计，不画高细节角色插画再靠缩小制造像素感。高分辨率母图应像低分辨率像素角色的等比放大图，不能包含更多解剖、材质或装饰细节。
-- 每种主要材质使用少量平涂色块区分结构，不画光照阴影或高光效果。默认目标约12–18个可见设计色，复杂角色可到24色；这是造型预算，不是生成工具能保证的精确颜色数。
-- 脸部只留少量像素标记；衣服用大块面与少量主要折面；毛发、甲片、鳞片以成组轮廓暗示，不逐根逐片描绘。日本武士特征也用少量衣襟、腰带或武器轮廓表达。
-- 不用高清立绘、细腻日系插画、精致3D公仔、写实纹理、细线勾边、连续渐变、镜面高光或大片发光雾来定义角色。特效使用稀疏像素弧、少量火舌与色块，不能吞没角色剪影。
-- **2×是资源密度，不是细节预算翻倍。** 逻辑身体50px的角色即使导出为100个资源像素高，也仍按50px角色的色块与细节设计。后处理不能修复过度复杂的母图；不能把通过调色/尺寸检查当作风格已达标。
-
-本次只更新后续制作规则。未被用户要求重做的已有素材不自动重生或重新调色。
+- **每角色仅需 1 张 `Base` 母图（节省 75% 生图额度）**：使用 `image-generator` 生成单张四分之三朝右战斗立姿 `Base`（纯白/纯绿单一背景，`transparent_background: true`，无地面阴影、无文字、无网格、无多余特效），存入 `docs/animation/sprite/concepts/<Unit>/pixel_1x_20261127/raw/Base/000.png`。
+- **对齐 `#1–#26` 视觉基因**：
+  - **纯原生 `1×` 像素精度（`pixel_density = 1.0`）**：标准画布 `162×162`，根锚点 `(81, 101)`，场景 `scale = Vector2(1, 1)`，彻底杜绝 Mixels。
+  - **无线稿 / 冷灰紫暗部色块 + 严格 14 色低饱和调色板**：禁用厚重纯黑外描边与高饱和霓虹配色；经 `rig_bake_1x.harmonize_to_house_style()` 统一校色至 `#1–#26` 实测区间（`14` 色、`med_sat ≈ 0.35`、`p90_sat ≤ 0.56`、冷灰紫阴影 `#221C2E`）。
+  - **2D 层次骨骼与 4× EPX RotSprite 无损旋转**：由 `tools/sprite_cleanup/rig_bake_1x.py` 将单张 `Base` 拆件补全关节并驱动全套动作（`Idle / Run / Attack1 / Attack2 / Special / Hit / Death`）；地面待机严格锁脚 `foot_y_range = 0.0 px`、`8 fps`、**无悬浮噪点粒子**、`mean_churn <= 30%`。
+  - **`#02 剑客` / `#05 战将` 招牌骨白月牙刀光与受击反馈**：攻击峰值帧绘制实心羊皮骨白（`#F2EACE`）大弧月牙 + 极克制低饱和元素镶边，下一帧急速收细为 1–3px 锐利残弧并辅以 `#01 狂战` 式 `1px` 气劲电丝（禁止违和街机大星芒与大面积棋盘格残影）；受击首帧统一为 `#02 剑客` 经典纯骨白剪影。
+- **透明硬边与零后期滤镜**：PNG 必须为真实 Alpha 透明（`Alpha ∈ {0, 255}`），严禁半透明抗锯齿像素、地面投影、Bloom、Sepia 或锐化滤镜。
+- **质检、发布与安全同步（方案 C v3 闭环）**：
+  - 生成前可用 `python3 tools/sprite_cleanup/forge_unit_1x.py --unit <UnitId> --print-prompt --desc "<外观特征>"` 生成标准「开放轮廓无线稿暗黑风」提示词；
+  - 单角色一键执行 `python3 tools/sprite_cleanup/forge_unit_1x.py --unit <UnitId> --src <BaseImg>`（内置 `humanoid / floating / quadruped / amorphous` 4 套拓扑骨架，普攻纯骨白月牙 + 大招分阵营 `#01–#26` 低饱和像素特效，自动跑**防断肢连通性门禁**与严格防抖审计，若极端姿势触发断肢则自动无损降级为分层防抖+大招合成并登记 `rig_modes`）；
+  - 批次完成后用 `python3 tools/sprite_cleanup/render_qa_sheet.py --units ... --out-png ... --out-gif ...` 输出质检接触表与动态对比 GIF；
+  - 同步至主工作区统一使用 `python3 tools/sprite_cleanup/sync_to_main.py`（自动执行 6 职业 `glossary.gd` 防回退守卫与主仓全套校验）。
 
 ## 不变要求
 

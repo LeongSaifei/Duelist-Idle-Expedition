@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/icons"))
 from build_expedition_landmarks import isolated_sprite
 
-SOURCE = ROOT / "assets/backgrounds/authoring/source/expedition/scenery.png"
+SOURCE = ROOT / "archive/sources/backgrounds/authoring/source/expedition/scenery.png"
 TARGET = ROOT / "assets/backgrounds/frames/expedition/scenery.png"
 METADATA = ROOT / "assets/backgrounds/metadata/expedition/scenery.json"
 NAMES = ["pine", "rocks", "grass", "cairn", "lantern", "campfire"]

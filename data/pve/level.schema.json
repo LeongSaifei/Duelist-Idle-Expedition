@@ -2,7 +2,7 @@
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
 	"$id": "https://duelist-idle-expedition.invalid/schema/pve-level-v1.json",
 	"title": "PvE level (schema v1)",
-	"description": "PvE 关卡文档 v1。部署字符 1 表示允许红方玩家部署，0 表示不可部署；敌兵可在棋盘任意格生成。校验规则以 scripts/pve/pve_level.gd 为准：所有数值必须有限，整数可用数学上取整的 JSON 数值表示。",
+	"description": "PvE 关卡文档 v1。部署字符 1 表示允许红方玩家部署，0 表示不可部署；敌兵可在棋盘任意格生成。校验规则以 tools/pve/scripts/pve_level.gd 为准：所有数值必须有限，整数可用数学上取整的 JSON 数值表示。",
 	"type": "object",
 	"additionalProperties": false,
 	"required": ["schema_version", "id", "name", "map", "enemy_templates", "spawns"],

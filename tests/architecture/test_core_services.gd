@@ -1,0 +1,744 @@
+extends SceneTree
+## Automated unit tests for core architectural services:
+## AppServices, AppEventBus, AudioService + 5-bus AudioBusLayout,
+## InputActions + InputRouter Esc stack, PageContract + PageRegistry, and ActionRegistry.
+
+const SaveStore = preload("res://scripts/services/save_store.gd")
+const Forge = preload("res://scripts/models/forge_workshop.gd")
+const Expedition = preload("res://scripts/models/expedition.gd")
+const ExpeditionProvider = preload("res://scripts/models/expedition_provider.gd")
+const StatMapper = preload("res://scripts/models/stat_mapper.gd")
+const Modifiers = preload("res://scripts/models/modifier_pipeline.gd")
+const Rewards = preload("res://scripts/models/reward_pipeline.gd")
+const GameplayCatalog = preload("res://scripts/models/gameplay_catalog.gd")
+const ExpeditionCatalog = preload("res://scripts/models/expedition_catalog.gd")
+const Model = preload("res://scripts/models/game_model.gd")
+const Framework = preload("res://tests/test_framework.gd")
+const Controller = preload("res://scripts/controllers/game_controller.gd")
+const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
+const PresentationCaches = preload("res://scripts/views/shared/presentation_caches.gd")
+const Preferences = preload("res://scripts/services/preferences_store.gd")
+const UiAudio = preload("res://scripts/views/shared/ui_audio.gd")
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
+const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UIMotion = preload("res://scripts/views/shared/ui_motion.gd")
+const WindowShadow = preload("res://scripts/views/shared/window_shadow.gd")
+const BoardArtRenderer = preload("res://scripts/battle_art/board_art_renderer.gd")
+
+var checks := 0
+var failures := 0
+
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error("FAIL: " + label)
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	_test_app_services_scoping()
+	_test_audio_service_and_buses()
+	_test_input_actions_and_router()
+	_test_page_registry_and_event_bus()
+	_test_controller_environment_bus()
+	_test_presentation_cache_lifetime()
+	_test_action_registry_and_model_compat()
+	_test_expedition_catalog()
+	_test_modifier_and_reward_pipeline()
+	_test_historical_save_fixtures()
+	_test_daily_production_retention()
+	_test_production_clock_lifetime()
+	_test_snapshot_projections()
+	_test_snapshot_revisions()
+	_test_notification_service_and_logger()
+	_test_gameplay_diagnostic_bundle()
+	_test_engineering_primitives_and_hygiene()
+	print("CORE_SERVICES_TEST_COMPLETE checks=%d failures=%d" % [checks, failures])
+	quit(0 if failures == 0 else 1)
+
+
+func _test_app_services_scoping() -> void:
+	var host := Node.new()
+	var child := Node.new()
+	var leaf := Node.new()
+	host.add_child(child)
+	child.add_child(leaf)
+	root.add_child(host)
+
+	var svc := AppServices.new()
+	AppServices.install(host, svc)
+	check(AppServices.of(leaf) == svc, "AppServices.of(leaf) resolves ancestor container without Autoloads")
+	check(AppServices.of(host) == svc, "AppServices.of(host) resolves self")
+
+	var isolated := Node.new()
+	root.add_child(isolated)
+	check(AppServices.of(isolated) == null, "isolated node without scope returns null")
+
+	var scoped := AppServices.new()
+	AppServices.push_test_scope(scoped)
+	check(AppServices.of(isolated) == scoped, "push_test_scope provides isolated test fallback")
+	check(AppServices.of(leaf) == svc, "ancestor-installed AppServices takes priority over test scope")
+	AppServices.pop_test_scope()
+	check(AppServices.of(isolated) == null, "pop_test_scope cleanly restores null")
+
+	AppServices.uninstall(host)
+	check(AppServices.of(leaf) == null, "uninstall removes metadata cleanly")
+	svc.dispose()
+	scoped.dispose()
+	host.free()
+	isolated.free()
+
+
+func _test_audio_service_and_buses() -> void:
+	var svc := AppServices.new()
+	for bus_name in AudioService.ALL_BUSES:
+		var idx := AudioServer.get_bus_index(bus_name)
+		check(idx >= 0, "AudioBusLayout bus exists: " + String(bus_name))
+		if bus_name != AudioService.BUS_MASTER and idx >= 0:
+			check(AudioServer.get_bus_send(idx) == AudioService.BUS_MASTER, "bus routes to Master: " + String(bus_name))
+
+	var ua := UiAudio.new()
+	root.add_child(ua)
+	svc.audio.bind_backends(ua)
+
+	svc.audio.apply_preferences({
+		"master_volume": 80,
+		"ui_volume": 65,
+		"sfx_volume": 75,
+		"ambient_volume": 50,
+		"bgm_volume": 40,
+		"ui_sfx_enabled": true,
+		"ambient_audio_enabled": true,
+	})
+	var exported := svc.audio.export_preferences()
+	check(exported.master_volume == 80 and exported.ui_volume == 65 and exported.sfx_volume == 75 and exported.ambient_volume == 50 and exported.bgm_volume == 40, "AudioService applies and exports 5-bus volumes")
+
+	svc.audio.duck_ambient(-8.0)
+	var amb_idx := AudioServer.get_bus_index(AudioService.BUS_AMBIENT)
+	var expected_ducked := linear_to_db(0.5) - 8.0
+	check(is_equal_approx(AudioServer.get_bus_volume_db(amb_idx), expected_ducked), "AudioService ambient duck applies exact dB offset")
+	svc.audio.clear_ambient_duck()
+	check(is_equal_approx(AudioServer.get_bus_volume_db(amb_idx), linear_to_db(0.5)), "AudioService clear_ambient_duck restores base dB")
+
+	ua.clear_requested_log()
+	svc.bus.emit_audio(AudioService.DOMAIN_FORGE, "forge_anvil")
+	check(ua.last_requested_kind == "forge_anvil", "AppEventBus.audio_requested routes through AudioService -> UiAudio.play_domain")
+	svc.audio.set_ui_sfx_enabled(false)
+	check(AudioServer.is_bus_mute(AudioServer.get_bus_index(AudioService.BUS_UI)), "disabling ui_sfx mutes UI bus")
+	svc.audio.set_ui_sfx_enabled(true)
+
+	# PreferencesStore preserves new per-bus volume keys while still rejecting unknown keys
+	var prefs_path := "user://core_services_prefs_%d.cfg" % OS.get_process_id()
+	var store := Preferences.new(prefs_path)
+	check(store.write({"master_volume": 70, "ui_volume": 60, "sfx_volume": 55, "ambient_volume": 45, "bgm_volume": 35, "injected_bad": 999}) == OK, "PreferencesStore writes per-bus volume keys")
+	var loaded := store.read()
+	check(int(loaded.get("ui_volume", -1)) == 60 and int(loaded.get("bgm_volume", -1)) == 35 and not loaded.has("injected_bad"), "PreferencesStore reloads per-bus keys and enforces whitelist")
+	DirAccess.remove_absolute(prefs_path)
+
+	# Reset buses to 100% unmuted so other tests aren't affected
+	svc.audio.apply_preferences(Preferences.defaults())
+	svc.dispose()
+	ua.free()
+
+
+func _test_input_actions_and_router() -> void:
+	InputActions.reset_to_defaults()
+	InputActions.ensure_registered()
+	check(InputMap.has_action(InputActions.NAV_BACK) and InputMap.has_action(InputActions.NAV_BAG), "InputActions registers canonical InputMap actions")
+
+	var esc_ev := InputEventKey.new()
+	esc_ev.pressed = true
+	esc_ev.keycode = KEY_ESCAPE
+	check(InputActions.matches(esc_ev, InputActions.NAV_BACK), "InputActions matches default Escape -> nav_back")
+
+	var k3 := InputEventKey.new()
+	k3.pressed = true
+	k3.keycode = KEY_3
+	check(InputActions.matched_page_index(k3) == 2, "InputActions.matched_page_index resolves KEY_3 -> index 2")
+
+	# Rebind & export/restore overrides
+	check(InputActions.rebind(InputActions.NAV_BAG, [KEY_I]), "InputActions.rebind succeeds for registered action")
+	var key_i := InputEventKey.new()
+	key_i.pressed = true
+	key_i.keycode = KEY_I
+	check(InputActions.matches(key_i, InputActions.NAV_BAG), "rebound key matches nav_bag")
+	var saved_overrides := InputActions.export_overrides()
+	InputActions.reset_to_defaults()
+	check(not InputActions.matches(key_i, InputActions.NAV_BAG), "reset_to_defaults clears rebind")
+	InputActions.apply_overrides(saved_overrides)
+	check(InputActions.matches(key_i, InputActions.NAV_BAG), "apply_overrides restores saved rebind")
+	InputActions.reset_to_defaults()
+
+	# Priority-ordered Esc stack
+	var router := InputRouter.new()
+	var trace: Array[String] = []
+	var state := {"modal": true, "drawer": true, "window": true}
+	router.register_back_handler(&"window", InputRouter.PRIORITY_WINDOW, func() -> bool:
+		if state.window:
+			state.window = false
+			trace.append("window")
+			return true
+		return false, true)
+	router.register_back_handler(&"drawer", InputRouter.PRIORITY_PAGE, func() -> bool:
+		if state.drawer:
+			state.drawer = false
+			trace.append("drawer")
+			return true
+		return false)
+	router.register_back_handler(&"modal", InputRouter.PRIORITY_MODAL, func() -> bool:
+		if state.modal:
+			state.modal = false
+			trace.append("modal")
+			return true
+		return false)
+
+	check(router.back_handler_order() == [&"modal", &"drawer", &"window"], "InputRouter orders back handlers strictly by priority")
+	check(router.dispatch_back(true) and trace == ["modal"], "1st Esc consumes modal first")
+	check(router.dispatch_back(true) and trace == ["modal", "drawer"], "2nd Esc consumes page drawer second")
+	check(not router.dispatch_back(false), "right-click back (allow_close_window=false) does not close top window")
+	check(router.dispatch_back(true) and trace == ["modal", "drawer", "window"], "3rd Esc closes window when allowed")
+	router.register_back_handler(&"keyboard_overlay", InputRouter.PRIORITY_OVERLAY, func() -> bool:
+		trace.append("keyboard_overlay")
+		return true, false, true)
+	check(not router.dispatch_back(false), "mouse Back skips keyboard-only overlays")
+	check(router.dispatch_back(true, true) and trace.back() == "keyboard_overlay", "keyboard Back reaches the registered overlay")
+	router.clear()
+
+
+class DummyPage extends Node:
+	signal sound_requested(kind: String)
+	var motion_value := true
+	var env_daylight := -1.0
+	var escaped := false
+	var reset_called := 0
+	var finished_with := 0
+	var presentation_count := 0
+	func snapshot_domains() -> Array[String]:
+		return ["stock"]
+	func snapshot_environment_stamp() -> float:
+		return env_daylight
+	func present_snapshot(_snapshot: Dictionary, _context: Dictionary) -> void:
+		presentation_count += 1
+	func set_motion_enabled(v: bool) -> void:
+		motion_value = v
+	func apply_environment_context(env: Dictionary) -> void:
+		env_daylight = float(env.get("daylight", -1.0))
+	func handle_escape() -> bool:
+		escaped = true
+		return true
+	func reset_session() -> void:
+		reset_called += 1
+	func finish_session_reset(snapshot: Dictionary) -> void:
+		finished_with = int(snapshot.stock)
+
+
+func _test_page_registry_and_event_bus() -> void:
+	var svc := AppServices.new()
+	var page := DummyPage.new()
+	root.add_child(page)
+	svc.pages.register("dummy", page, {"audio_domain": AudioService.DOMAIN_CAMP})
+
+	var received_audio := []
+	svc.bus.audio_requested.connect(func(d: StringName, k: String): received_audio.append([d, k]))
+	page.sound_requested.emit("wood")
+	check(received_audio.size() == 1 and received_audio[0][0] == AudioService.DOMAIN_CAMP and received_audio[0][1] == "wood", "PageRegistry forwards page sound_requested to AppEventBus with domain")
+
+	var motion_hits := svc.pages.broadcast_motion(false)
+	check(motion_hits == 1 and page.motion_value == false and svc.bus.last_motion_enabled == false, "PageRegistry.broadcast_motion fans out and emits AppEventBus.motion_changed")
+
+	var env := {"daylight": 0.42, "season": 2}
+	var env_hits := svc.pages.broadcast_environment(env)
+	check(env_hits == 1 and is_equal_approx(page.env_daylight, 0.42) and is_equal_approx(float(svc.bus.last_environment.get("daylight", 0.0)), 0.42), "PageRegistry.broadcast_environment fans out and emits AppEventBus.environment_changed")
+
+	check(svc.pages.dispatch_escape("dummy") and page.escaped, "PageRegistry.dispatch_escape delegates to active page")
+	var other := DummyPage.new()
+	root.add_child(other)
+	svc.pages.register("other", other)
+	var snapshot := {"stock": 12}
+	var revisions := {"source": 1, "stock": 1, "unrelated": 1}
+	svc.pages.present_page("dummy", snapshot, revisions, {})
+	revisions.unrelated += 1
+	svc.pages.present_page("dummy", snapshot, revisions, {})
+	check(page.presentation_count == 1 and other.presentation_count == 0, "only the requested page consumes its declared snapshot domains")
+	svc.pages.present_page("other", snapshot, revisions, {})
+	revisions.stock += 1
+	svc.pages.present_page("dummy", snapshot, revisions, {})
+	svc.pages.apply_environment("dummy", {"daylight": 0.82})
+	svc.pages.present_page("dummy", snapshot, revisions, {})
+	check(page.presentation_count == 3 and other.presentation_count == 1, "model and environment changes refresh only the requested page")
+	svc.pages.unregister("other")
+	other.free()
+	check(svc.pages.reset_all_sessions() == 1 and page.reset_called == 1, "PageRegistry.reset_all_sessions invokes reset_session on registered pages")
+	svc.pages.present_page("dummy", snapshot, revisions, {})
+	svc.pages.finish_session_reset(snapshot)
+	check(page.presentation_count == 4 and page.finished_with == 12, "session reset invalidates version stamps and delivers the restored snapshot")
+
+	svc.pages.clear()
+	page.sound_requested.emit("wood")
+	check(received_audio.size() == 1, "PageRegistry.clear disconnects sound_requested without leaking signals")
+
+	svc.dispose()
+	page.free()
+
+
+func _test_controller_environment_bus() -> void:
+	var services := AppServices.new()
+	var model := Model.new()
+	var storage := Framework.StubStorage.new()
+	var controller := Controller.new(model, storage, Preferences.new(), services)
+	var view := Framework.StubView.new()
+	root.add_child(view)
+	var context := {"day": 4, "occasion_id": "test_occasion", "blessing": {"recruit_discount": 0.05}}
+	services.bus.emit_environment({"calendar_context": context})
+	controller.attach_view(view, false)
+	check(model.camp_calendar_context == context and is_equal_approx(model.recruit_discount_rate(), 0.05),
+		"controller picks up the initial calendar context from its event bus")
+	var previous_renders := view.renders
+	context.day = 5
+	context.blessing.recruit_discount = 0.10
+	services.bus.emit_environment({"calendar_context": context})
+	check(model.camp_calendar_context.day == 5 and view.renders == previous_renders + 1,
+		"calendar changes reach the game model and refresh when the recruit price changes")
+	storage.writable = false
+	controller.save(false)
+	check(services.logger.entries(GameLogger.Level.WARN, &"save").size() == 1,
+		"save failures reach the session diagnostic logger")
+	controller.dispose()
+	context.day = 6
+	services.bus.emit_environment({"calendar_context": context})
+	check(model.camp_calendar_context.day == 5, "controller disconnects from environment events on disposal")
+	view.free()
+	services.dispose()
+
+
+func _test_presentation_cache_lifetime() -> void:
+	var before := UI.pixel_box("d7bc92").texture
+	check(UI.pixel_box("d7bc92").texture == before, "presentation texture is reused within a session")
+	PresentationCaches.clear_all()
+	PresentationCaches.clear_all()
+	var after := UI.pixel_box("d7bc92").texture
+	check(after != before and after.get_image().get_data() == before.get_image().get_data(),
+		"presentation texture is rebuilt with the same pixels after cache cleanup")
+	PresentationCaches.clear_all()
+
+
+func _test_action_registry_and_model_compat() -> void:
+	var svc := AppServices.new()
+	var model := Model.new(false, svc.actions)
+	model.bind_services(svc)
+
+	var domains := svc.actions.registered_domains()
+	for expected_domain in ["archive", "npc", "forge", "bag_shop", "roster", "camp"]:
+		check(domains.has(expected_domain), "ActionRegistry registers domain: " + expected_domain)
+	check(svc.actions.domain_of("forge_smelt") == &"forge" and svc.actions.domain_of("shop_restock") == &"bag_shop" and svc.actions.domain_of("npc_interact") == &"npc" and svc.actions.domain_of("codex_read") == &"archive" and svc.actions.domain_of("upgrade") == &"roster" and svc.actions.domain_of("camp") == &"camp", "ActionRegistry maps all 6 domains cleanly")
+
+	var emitted := []
+	svc.bus.action_executed.connect(func(a: String, i: String, d: StringName, r: Dictionary):
+		emitted.append({"action": a, "id": i, "domain": d, "ok": bool(r.get("ok", false))}))
+
+	var avail := model.availability("bag_mark_seen", "")
+	check(avail.ok, "ActionRegistry availability resolves bag_mark_seen")
+	var res := model.execute("bag_mark_seen", "")
+	check(res.ok and emitted.size() == 1 and emitted[0].action == "bag_mark_seen" and emitted[0].domain == &"bag_shop", "GameModel.execute routes domain action through ActionRegistry and emits AppEventBus.action_executed")
+
+	# Verify extracted camp & roster domains + unknown action rejection
+	var camp_avail := model.availability("camp", "")
+	check(camp_avail.has("ok") and camp_avail.has("cost"), "CampActions preserves exact availability contract")
+	var unknown := model.availability("nonexistent_action_xyz", "")
+	check(not unknown.ok and unknown.reason == "暂不支持此操作", "unknown action cleanly returns standard rejection")
+	var rejected := model.execute("claim_codex_milestone", "missing")
+	check(not rejected.ok and rejected.code == &"archive.milestone_missing" and rejected.args.is_empty()
+		and rejected.reason == "找不到这项图鉴里程碑", "stable error code is projected to the existing player copy")
+	var locale := TranslationServer.get_locale()
+	var translation := Translation.new()
+	translation.locale = "en"
+	translation.add_message(&"archive.milestone_missing", &"Unknown milestone")
+	TranslationServer.add_translation(translation)
+	TranslationServer.set_locale("en")
+	check(model.execute("claim_codex_milestone", "missing").reason == "Unknown milestone",
+		"a locale can translate the same structured rejection without changing the handler")
+	TranslationServer.remove_translation(translation)
+	TranslationServer.set_locale(locale)
+
+	var empty_handler := func(_m, _a, _id): return {}
+	svc.actions.register_prefix("test_empty_", empty_handler, empty_handler, &"test")
+	var event_count := emitted.size()
+	check(svc.actions.execute(model, "missing", "").is_empty() and model.execute("missing") == unknown,
+		"registry and model preserve their missing-action results")
+	check(model.execute("test_empty_action").is_empty() and model.availability("test_empty_action").is_empty()
+		and emitted.size() == event_count, "empty prefix results stay empty and emit no action event")
+	unknown["reason"] = ""
+	check(model.availability("missing").reason == "暂不支持此操作",
+		"modifying a rejection leaves the next missing-action result intact")
+
+	# Rebinding the same services must preserve handlers installed after initialization.
+	var override_query := func(_model, _action, _id): return {"ok": true, "cost": 17}
+	svc.actions.register_action("camp", override_query, override_query, &"test")
+	model.bind_services(svc)
+	check(model.availability("camp").cost == 17, "rebinding the same services preserves an installed handler")
+	var other := AppServices.new()
+	model.bind_services(other)
+	check(other.actions.domain_of("camp") == &"camp", "binding a fresh registry installs default handlers")
+	other.dispose()
+
+	svc.dispose()
+
+
+func _test_expedition_catalog() -> void:
+	var errors := GameplayCatalog.validation_errors()
+	check(errors.is_empty(), "authored expedition catalogs pass startup validation: " + str(errors))
+	if not errors.is_empty():
+		return
+	var campaign := GameplayCatalog.tables("expedition").duplicate(true)
+	var layouts := GameplayCatalog.tables("expedition_layouts")
+	campaign.stage_templates[0].waves[0].enemies[0].cell = [0, 2]
+	campaign.stage_templates.back().waves[0].enemies[0].boss = false
+	ExpeditionCatalog.validate(campaign, layouts, errors)
+	var report := "\n".join(errors)
+	check(report.contains("stage_templates/0/waves/0") and report.contains("stage_001") and report.contains("不允许 blue 方部署"),
+		"expedition startup validation reports a wrong-side spawn with its wave and stage")
+	check(report.contains("expected exactly one boss"), "expedition startup validation requires a duel boss")
+
+
+func _test_daily_production_retention() -> void:
+	var state := {"daily_logs": {}}
+	var limit := Model.MAX_DAILY_LOGS
+	for day in range(1, limit + 1):
+		state.daily_logs[str(day)] = {"wood": 1}
+	var midnight := float(limit * Model.CAMP_DAY_SECONDS)
+	Model.DailyProductionLog.record_offline(state, midnight - 10.0, midnight + 10.0, {"gold": 3})
+	var logs: Dictionary = state.daily_logs
+	check(logs.size() == limit and not logs.has("1"), "cross-day production evicts only the oldest day")
+	check(logs[str(limit)] == {"wood": 1, "gold": 1, "offline_s": 10}
+		and logs[str(limit + 1)] == {"gold": 2, "offline_s": 10},
+		"equal offline spans preserve existing gains and award the odd unit to the later day")
+
+
+func _test_production_clock_lifetime() -> void:
+	var a := Model.new()
+	var b := Model.new()
+	var gain := Model.Data.camp_gold(int(a.state.camp))
+	var period := Model.Data.CAMP_PERIOD
+	var blessing := {"gold_mult": 1.0 + 0.75 / float(gain)}
+	for model in [a, b]:
+		model.set_climate_blessing(blessing)
+	var before := int(a.state.gold)
+	a.tick(period)
+	check(a.state.gold - before == gain, "fractional production bonus carries forward")
+	a.restore_state(a.export_state())
+	before = int(a.state.gold)
+	a.tick(period)
+	check(a.state.gold - before == gain + 1, "restore preserves in-memory blessing rounding")
+	before = int(b.state.gold)
+	b.tick(period)
+	check(b.state.gold - before == gain, "production carries are isolated by model instance")
+
+
+func _test_snapshot_projections() -> void:
+	var model := Model.new()
+	model.state.forge.team_oils[0] = {"id": "whetstone", "charges": 2}
+	var snapshot := model.snapshot()
+	check(snapshot.lobby == model.lobby(), "combined and standalone candidate projections agree")
+	var candidate: Dictionary = snapshot.lobby[0]
+	var candidate_id := String(candidate.id)
+	candidate.talent.hp = -1.0
+	candidate.hero.name = ""
+	check(snapshot.members[candidate_id].talent.hp > 0 and not String(snapshot.members[candidate_id].hero.name).is_empty(),
+		"editing a candidate in a snapshot preserves the independent member sheet")
+	check(snapshot.bag == Model.BagShop.snapshot_bag(model), "combined and standalone bag projections agree")
+	check(snapshot.shop == Model.BagShop.snapshot_shop(model), "combined and standalone shop projections agree")
+	snapshot.bag.team_oils[0].charges = 0
+	check(snapshot.forge.team_oils[0].charges == 2 and model.state.forge.team_oils[0].charges == 2,
+		"bag projection edits stay isolated from forge and live state")
+
+	for row: Dictionary in snapshot.members.values():
+		var member: Dictionary = row.display_member
+		var mods: Dictionary = row.forge_mods
+		var upgraded := member.duplicate()
+		upgraded.gear += 1
+		var before := Model.Data.stats(member, mods)
+		var after := Model.Data.stats(upgraded, mods)
+		check(row.stats == before and row.gear_interval_growth == snappedf(before.interval - after.interval, 0.01),
+			"growth preview follows displayed stat rounding for %s" % row.slot)
+
+
+func _test_snapshot_revisions() -> void:
+	var model := Model.new()
+	model.state.forge.team_oils[0] = {"id": "whetstone", "charges": 2}
+	var initial := model.snapshot()
+	var revisions := model.snapshot_revisions()
+	initial.bag.team_oils[0].charges = 0
+	check(model.snapshot().bag.team_oils[0].charges == 2 and model.snapshot_revisions() == revisions,
+		"cached projections stay detached and identical snapshots keep their revisions")
+
+	model.state.game_seconds += 1.0
+	model.snapshot()
+	var clock_revisions := model.snapshot_revisions()
+	var expected := revisions.duplicate()
+	expected.clock += 1
+	check(clock_revisions == expected, "sub-day clock changes leave other snapshot domains clean")
+
+	model.set_expedition_party_locked(0, true)
+	var locked := model.snapshot()
+	var locked_revisions := model.snapshot_revisions()
+	check(locked.forge.team_oils[0].locked and locked_revisions.forge > clock_revisions.forge
+		and locked_revisions.bag > clock_revisions.bag and locked_revisions.neighbors == clock_revisions.neighbors,
+		"runtime expedition locks refresh forge and its dependent bag projection")
+
+	var saved := model.export_state()
+	saved.gold += 50
+	model.restore_state(saved)
+	check(model.snapshot().gold == saved.gold and model.snapshot_revisions().common > locked_revisions.common,
+		"restoring a save refreshes affected cached projections")
+
+
+func _test_notification_service_and_logger() -> void:
+	var svc := AppServices.new()
+	var shown_toasts: Array[Dictionary] = []
+	var shown_slips: Array[String] = []
+	svc.notifications.bind_presenters(
+		func(text: String, level: StringName) -> void:
+			shown_toasts.append({"text": text, "level": level}),
+		func(title: String, _sub: String, _tex: Texture2D, _acc: Color, _dur: float) -> void:
+			shown_slips.append(title)
+	)
+
+	check(svc.notifications.notify("保存失败：磁盘已满"), "NotificationService delivers critical message")
+	check(shown_toasts.size() == 1 and shown_toasts[0].level == NotificationService.LEVEL_CRITICAL, "NotificationService auto-classifies critical level")
+	check(not svc.notifications.notify("保存失败：磁盘已满"), "NotificationService deduplicates identical message within cooldown")
+	check(svc.notifications.notify("已保存旅团进度", &"", "save_ok", 0), "dedupe_ms=0 allows immediate distinct delivery")
+	check(svc.notifications.post_slip("春分", "昼夜均分"), "NotificationService posts seasonal slip")
+	check(shown_slips == ["春分"] and svc.notifications.history().size() == 3, "NotificationService records toast & slip history ring")
+
+	# GameLogger auto-traces bus notifications, navigation, and actions + exports diagnostic JSON
+	svc.bus.emit_page_navigated("camp", "forge")
+	svc.logger.warn(&"qa", "synthetic warning", {"step": 1})
+	var nav_logs := svc.logger.entries(GameLogger.Level.INFO, &"navigation")
+	check(nav_logs.size() == 1 and nav_logs[0].message == "camp -> forge", "GameLogger auto-traces page navigation events")
+	var warn_logs := svc.logger.entries(GameLogger.Level.WARN, &"qa")
+	check(warn_logs.size() == 1, "GameLogger filters by min_level and domain")
+
+	var diag_path := "user://core_services_diag_%d.json" % OS.get_process_id()
+	check(svc.export_diagnostic_bundle(diag_path, {"probe": "ok"}) == OK, "AppServices exports diagnostic JSON bundle")
+	var parsed: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(diag_path))
+	check(parsed.has("recent_logs") and parsed.has("context") and parsed.context.active_page == "forge" and parsed.context.probe == "ok", "diagnostic bundle preserves active page, context, and structured logs")
+	DirAccess.remove_absolute(diag_path)
+
+	svc.dispose()
+
+
+func _test_gameplay_diagnostic_bundle() -> void:
+	var svc := AppServices.new()
+	var path := "user://diagnostics-save-%d.json" % OS.get_process_id()
+	var report_path := path + ".report"
+	var fixture := FileAccess.get_file_as_string("res://tests/fixtures/saves/v5.json")
+	var store := SaveStore.new(path, svc.logger)
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	check(file != null, "diagnostics open a test save")
+	if file == null:
+		svc.dispose()
+		return
+	file.store_string(fixture)
+	file.close()
+	var state := store.read()
+	check(not state.is_empty() and store.write(state) == OK, "diagnostics create a valid recovery copy")
+	file = FileAccess.open(path, FileAccess.WRITE)
+	check(file != null, "diagnostics can damage the test primary")
+	if file != null:
+		file.store_string("{invalid")
+		file.close()
+	check(not store.read().is_empty(), "diagnostics recover the historical backup")
+
+	var model := Model.new()
+	var blocked_path := path + ".missing/progress.json"
+	var controller := Controller.new(model, SaveStore.new(blocked_path, svc.logger), Preferences.new(), svc)
+	var view := Framework.StubView.new()
+	controller.attach_view(view, false)
+	check(not controller.save(false) and view.save_failed, "diagnostics handle a failed primary write")
+	controller.dispose()
+	view.free()
+	# The future version uses the isolated fixture, leaving the recovery copy available.
+	file = FileAccess.open(path, FileAccess.WRITE)
+	if file != null:
+		var future: Dictionary = JSON.parse_string(fixture)
+		future["version"] = SaveStore.CURRENT_VERSION + 1
+		file.store_string(JSON.stringify(future))
+		file.close()
+	check(store.read().is_empty() and not store.writable, "diagnostics preserve a future save")
+
+	model.state.camp = 8
+	model.state.party = ["knight", "ranger", "cleric"]
+	var provider := ExpeditionProvider.new(model, 0, svc.logger)
+	provider.auto_repeat = false
+	provider._seed = 7
+	provider.request_stage(Expedition.stage_id_at(0))
+	var gold_before: int = model.state.gold
+	svc.bus.emit_page_navigated("camp", "expedition")
+	provider.request_start()
+	for step in 60 * 400:
+		if not provider.run.active():
+			break
+		provider.tick(1.0 / 60.0)
+	check(svc.export_diagnostic_bundle(report_path) == OK, "export includes real gameplay logs")
+	var report: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(report_path))
+	var records := {}
+	for entry: Dictionary in report.get("recent_logs", []):
+		records[entry.message] = entry.get("context", {})
+	check(records.get("Save migrated", {}).get("from_version") == 5
+		and records.get("Save migrated", {}).get("to_version") == SaveStore.CURRENT_VERSION,
+		"bundle records the migration path")
+	check(records.get("Save recovered from backup", {}).get("reason") == "primary_invalid",
+		"bundle explains why the backup was selected")
+	check(records.get("Save write failed", {}).get("phase") == "stage_primary", "bundle records the failed write phase")
+	check(records.get("Primary save version protected", {}).get("version") == SaveStore.CURRENT_VERSION + 1,
+		"bundle identifies unsupported save versions")
+	check(records.get("camp -> expedition", {}).get("to") == "expedition", "bundle records navigation")
+	check(records.get("Battle started", {}).get("seed") == 7, "bundle records the battle seed")
+	var settlement: Dictionary = records.get("Battle settled", {})
+	check(settlement.get("outcome") == "victory" and settlement.get("stage_id") == Expedition.stage_id_at(0)
+		and settlement.get("gold") == int(model.state.gold) - gold_before,
+		"bundle records the outcome and actual reward")
+	check(not JSON.stringify(report).contains(path), "bundle omits the save path")
+	for suffix in ["", ".bak", ".tmp", ".damaged", ".report"]:
+		if FileAccess.file_exists(path + suffix):
+			DirAccess.remove_absolute(path + suffix)
+	svc.dispose()
+
+
+func _test_engineering_primitives_and_hygiene() -> void:
+	# CopyFormat single-source formatting
+	check(CopyFormat.amount_exact(1234567, true) == "1,234,567" and CopyFormat.amount_exact(-4200, true) == "-4,200", "CopyFormat.amount_exact formats grouped ASCII integers")
+	check(CopyFormat.amount_short_exact(82000) == "82k" and CopyFormat.amount_short_exact(12500) == "12.5k" and CopyFormat.amount_short_exact(3447055) == "3447055", "CopyFormat.amount_short_exact never invents rounded precision")
+
+	# Unified Typography single source
+	check(UI.Typography.PLAQUE != null and UI.Typography.NUMERAL_SERIF != null, "Typography exposes PLAQUE and NUMERAL_SERIF masters")
+
+	# UI.make_box lightweight factory
+	var box := UI.make_box(Color("faf4e6"), Color("927858"), 4, 1, 10.0, 6.0)
+	check(box.border_width_left == 1 and box.corner_radius_top_left == 4 and is_equal_approx(box.content_margin_left, 10.0), "UI.make_box constructs configured StyleBoxFlat")
+	check(box == UI.make_box(Color("faf4e6"), Color("927858"), 4, 1, 10.0, 6.0)
+		and box != UI.make_box(Color("faf4e6"), Color("927858"), 4, 1, 10.0, 7.0),
+		"flat styles share resources only when their visual properties match")
+	var private_box := box.duplicate() as StyleBoxFlat
+	private_box.bg_color = Color.RED
+	check(box.bg_color == Color("faf4e6"), "dynamic tinting uses a private copy")
+	PresentationCaches.clear_all()
+	check(box != UI.make_box(Color("faf4e6"), Color("927858"), 4, 1, 10.0, 6.0), "registry drops interned styles between sessions")
+
+	var popup := Window.new()
+	popup.hide()
+	root.add_child(popup)
+	var effect := Control.new()
+	popup.add_child(effect)
+	MotionGuard.bind(effect, func(): MotionGuard.sync(effect, true))
+	check(not effect.is_processing(), "motion guard stops a visible control inside a hidden window")
+	popup.show()
+	check(effect.is_processing(), "opening the window resumes the control")
+	effect.hide()
+	check(not effect.is_processing(), "hidden page stops the control inside the open window")
+	popup.free()
+
+	# UIMotion safe tween restart / kill
+	var dummy := Control.new()
+	root.add_child(dummy)
+	var t1 := UIMotion.restart_tween(dummy, &"probe")
+	var t2 := UIMotion.restart_tween(dummy, &"probe")
+	check(t1 != t2 and not t1.is_valid() and t2.is_valid(), "UIMotion.restart_tween kills prior tween in same slot before creating next")
+	UIMotion.kill_tween(dummy, &"probe")
+	check(not t2.is_valid(), "UIMotion.kill_tween cleanly terminates slot tween")
+	dummy.free()
+
+	# Static caches & cleanup
+	var r1 := BoardArtRenderer.new()
+	var r2 := BoardArtRenderer.new()
+	check(r1._assets == r2._assets and not r1._assets.is_empty(), "BoardArtRenderer shares parsed manifest cache across instances")
+	WindowShadow.clear_cache()
+
+	# Non-runtime root folders protected by .gdignore
+	for ignored_dir in ["archive", "docs", "outputs", "artifacts"]:
+		check(FileAccess.file_exists("res://%s/.gdignore" % ignored_dir), "%s/.gdignore prevents Godot scanning and UID duplicates" % ignored_dir)
+
+
+func _test_modifier_and_reward_pipeline() -> void:
+	var ordered := Modifiers.evaluate({"hp": 100.0}, [
+		Modifiers.entry(&"gear", &"hp", &"add", 20.0),
+		Modifiers.entry(&"oil", &"hp", &"pct", 0.25),
+		Modifiers.entry(&"other", &"hp", &"mul", 2.0),
+	])
+	check(is_equal_approx(ordered.hp, 300.0), "modifier pipeline applies stacking in input order")
+	var model := Model.new()
+	var id := String(model.state.party[0])
+	var member: Dictionary = model.member_by_id(id)
+	var forge := Forge.ensure_state(model.state)
+	forge.team_oils[0] = {"id": "ironwax", "charges": 2}
+	var profile := Forge.combat_profile(model.state, id, model.archetype_of(id), 0)
+	var without_oil: Dictionary = model.combat_mods_for(id, -1)
+	check(profile.entries.size() > 1 and profile.totals != without_oil and not model.snapshot().members[id].modifier_entries.is_empty(),
+		"combat terms are traceable and team oils remain scoped to the expedition")
+	check(Forge.inscription_effect_text(model.state, "ember", 3, "knight").contains("+27%"),
+		"inscription text reflects multiplicative attack stacking")
+	var mods := {id: profile.totals}
+	var deploy := Expedition.preview_deployment_snapshot(0, [id], model.state.roster, {}, model.state.slots, {}, mods)
+	var battle := Expedition.new()
+	var errors: Array[String] = battle.begin(0, [id], model.state.roster, 101, {}, model.state.slots, mods)
+	check(errors.is_empty() and not deploy.is_empty(), "battle and deployment accept the same team modifiers")
+	if errors.is_empty() and not deploy.is_empty():
+		var preview_unit: Dictionary = deploy.units[0]
+		var definition := StatMapper.definition(model.archetype_of(id), member, profile.totals)
+		var live: Array = battle.snapshot().units
+		var matching := live.filter(func(unit): return unit.id == preview_unit.id)
+		check(not matching.is_empty() and is_equal_approx(float(preview_unit.hp), float(definition.hp))
+			and is_equal_approx(float(preview_unit.hp), float(matching[0].hp)),
+			"deployment health agrees with mapped battle-entry health")
+	model.state.metals = Model.Data.METAL_CAP - 1
+	model.BagShop.add_item(model.state, "makie_inro", model.BagShop.MAX_STACK - 1)
+	var receipt := Rewards.grant(model, {"gold": 8, "materials": {"wood": 3, "iron": 4},
+		"metals": 3, "items": {"makie_inro": 2}}, "stage", {"note": "fixture", "day": 2})
+	var daily: Dictionary = model.state.daily_logs["2"]
+	check(receipt.metals == 1 and receipt.metals_overflow == 2 and receipt.items.makie_inro == 1
+		and daily.gold == 8 and daily.wood == 3 and daily.iron == 4 and daily.metals == 1,
+		"reward receipt and daily log carry actual credited amounts after caps")
+	var standard := Rewards.grant(model, {"gold": 2}, "fixture")
+	var current_day := str(model.journey_day())
+	check(standard.source == "fixture" and model.state.daily_logs[current_day].gold == 2,
+		"new reward sources opt in to daily accounting by default")
+
+
+func _test_historical_save_fixtures() -> void:
+	var prefix := "user://schema-fixture-%d" % Time.get_ticks_usec()
+	for version in range(5, 16):
+		var path := "%s-v%d.json" % [prefix, version]
+		var fixture := FileAccess.get_file_as_bytes("res://tests/fixtures/saves/v%d.json" % version)
+		var file := FileAccess.open(path, FileAccess.WRITE)
+		if file == null:
+			check(false, "cannot stage migration sample")
+			continue
+		file.store_buffer(fixture)
+		file.close()
+		var store := SaveStore.new(path)
+		var restored := store.read()
+		var label := "v%d save fixture" % version
+		check(not restored.is_empty(), label + " loads through SaveStore")
+		if not restored.is_empty():
+			check(restored.version == SaveStore.CURRENT_VERSION and restored.gold == 1234 + version
+				and restored.wood == 76 and restored.metals == 2 and restored.materials.iron == 12
+				and restored.roster[0].level == 5 and restored.roster[0].gear == 2
+				and restored.slots.size() == 12 and restored.party_b.size() == int(version >= 11)
+				and restored.forge.doctrines.tempering == int(version >= 12)
+				and int(restored.inventory.items.get("makie_inro", 0)) == (2 if version >= 14 else 0)
+				and restored.inventory.locked_items.has("makie_inro") == (version >= 15)
+				and restored.inventory.displayed_curios.has("makie_inro") == (version >= 15),
+				label + " preserves assets and applicable progression")
+			var ok := store.write(restored) == OK
+			var reread := SaveStore.new(path).read()
+			restored.erase("last_seen")
+			reread.erase("last_seen")
+			check(ok and reread == restored, label + " round-trips after migration")
+		for suffix in ["", ".bak", ".tmp", ".damaged"]:
+			if FileAccess.file_exists(path + suffix):
+				DirAccess.remove_absolute(path + suffix)

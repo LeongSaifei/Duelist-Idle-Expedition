@@ -43,6 +43,14 @@ func bind_providers(list: Array) -> void:
 	page.settle_action_requested.connect(_on_settle_action)
 	page.battle_pause_toggled.connect(_on_battle_pause_toggled)
 	page.battle_speed_requested.connect(_on_battle_speed_requested)
+	page.deployment_move_requested.connect(_on_deployment_move)
+	page.deployment_bench_drop_requested.connect(_on_deployment_bench_drop)
+	page.deployment_bench_quick_requested.connect(_on_deployment_bench_quick)
+	page.deployment_recall_requested.connect(_on_deployment_recall)
+	page.deployment_reset_requested.connect(_on_deployment_reset)
+	page.deployment_confirm_requested.connect(_on_deployment_confirm)
+	page.deployment_cancel_requested.connect(_on_deployment_cancel)
+	page.battle_redeploy_requested.connect(_on_battle_redeploy)
 	page.team_selected.connect(_on_team_selected)
 	_refresh_each()
 	var first: Module = providers[0]
@@ -149,11 +157,77 @@ func _on_start() -> void:
 	var provider := _active()
 	if provider == null:
 		return
-	provider.request_start()
-	# 出征成功就把界面挪到这一队的战场（地图标签保留，随时能点回去）。
-	# 出征被拒时这一队不会有战场快照，focus_team 自己会什么都不做 —— 判断留在页面里，
-	# 这一层不需要知道"失败的原因"，也就不用再抄一遍 request_start 的门槛。
+	provider.request_deploy()
+	# 进入布阵（或测试 stub 直接开战）成功后把界面挪到这一队的战场。
 	page.focus_team(team_index)
+
+
+func _on_deployment_move(hero_id: String, cell: Vector2i) -> void:
+	var provider := _viewing()
+	if provider == null:
+		return
+	var res: Dictionary = provider.move_deployment(hero_id, cell)
+	if not bool(res.get("ok", false)) and page.has_method("show_deployment_feedback"):
+		var reason := String(res.get("reason", ""))
+		if not reason.is_empty():
+			page.show_deployment_feedback(reason)
+
+
+func _on_deployment_bench_drop(hero_id: String, cell: Vector2i) -> void:
+	var provider := _viewing()
+	if provider == null:
+		return
+	var res: Dictionary = provider.deploy_bench_hero(hero_id, cell)
+	if not bool(res.get("ok", false)) and page.has_method("show_deployment_feedback"):
+		var reason := String(res.get("reason", ""))
+		if not reason.is_empty():
+			page.show_deployment_feedback(reason)
+
+
+func _on_deployment_bench_quick(hero_id: String) -> void:
+	var provider := _viewing()
+	if provider == null:
+		return
+	var res: Dictionary = provider.quick_deploy_bench_hero(hero_id)
+	if not bool(res.get("ok", false)) and page.has_method("show_deployment_feedback"):
+		var reason := String(res.get("reason", ""))
+		if not reason.is_empty():
+			page.show_deployment_feedback(reason)
+
+
+func _on_deployment_recall(hero_id: String) -> void:
+	var provider := _viewing()
+	if provider == null:
+		return
+	var res: Dictionary = provider.recall_deployed_hero(hero_id)
+	if not bool(res.get("ok", false)) and page.has_method("show_deployment_feedback"):
+		var reason := String(res.get("reason", ""))
+		if not reason.is_empty():
+			page.show_deployment_feedback(reason)
+
+
+func _on_deployment_reset() -> void:
+	var provider := _viewing()
+	if provider != null:
+		provider.reset_deployment()
+
+
+func _on_deployment_confirm() -> void:
+	var provider := _viewing()
+	if provider != null:
+		provider.confirm_deployment()
+
+
+func _on_deployment_cancel() -> void:
+	var provider := _viewing()
+	if provider != null:
+		provider.cancel_deployment()
+
+
+func _on_battle_redeploy() -> void:
+	var provider := _viewing()
+	if provider != null:
+		provider.redeploy_current()
 
 
 func _on_abort() -> void:
@@ -196,6 +270,8 @@ func _on_settle_action(action: String) -> void:
 			page.team_selection_requested.emit()
 		"retry":
 			provider.settle_retry()
+		"redeploy":
+			provider.redeploy_current()
 		"next":
 			provider.settle_next()
 		_:
@@ -253,6 +329,14 @@ func unbind_provider() -> void:
 			[page.settle_action_requested, _on_settle_action],
 			[page.battle_pause_toggled, _on_battle_pause_toggled],
 			[page.battle_speed_requested, _on_battle_speed_requested],
+			[page.deployment_move_requested, _on_deployment_move],
+			[page.deployment_bench_drop_requested, _on_deployment_bench_drop],
+			[page.deployment_bench_quick_requested, _on_deployment_bench_quick],
+			[page.deployment_recall_requested, _on_deployment_recall],
+			[page.deployment_reset_requested, _on_deployment_reset],
+			[page.deployment_confirm_requested, _on_deployment_confirm],
+			[page.deployment_cancel_requested, _on_deployment_cancel],
+			[page.battle_redeploy_requested, _on_battle_redeploy],
 			[page.team_selected, _on_team_selected]]:
 			if pair[0].is_connected(pair[1]):
 				pair[0].disconnect(pair[1])

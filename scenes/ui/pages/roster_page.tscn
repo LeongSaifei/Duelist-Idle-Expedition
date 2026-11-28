@@ -1,10 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/ui/components/character_browser.tscn" id="browser"]
-[ext_resource type="Script" path="res://scripts/views/roster_page.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/views/residence/roster_page.gd" id="script"]
 [ext_resource type="PackedScene" path="res://scenes/ui/components/growth_action.tscn" id="growth"]
-[ext_resource type="Script" path="res://scripts/views/resource_text.gd" id="resource_text"]
-[ext_resource type="Script" path="res://scripts/views/roster_filter_button.gd" id="roster_filter"]
+[ext_resource type="Script" path="res://scripts/views/shared/resource_text.gd" id="resource_text"]
+[ext_resource type="Script" path="res://scripts/views/residence/roster_filter_button.gd" id="roster_filter"]
 
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/camp/party.svg" id="samurai_party"]
 

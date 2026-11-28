@@ -1,7 +1,7 @@
 extends RefCounted
-const Library = preload("res://scripts/views/character_library.gd")
-const PixelActor = preload("res://scripts/views/pixel_actor.gd")
-const Card = preload("res://scripts/views/character_card.gd")
+const Library = preload("res://scripts/views/shared/character_library.gd")
+const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
+const Card = preload("res://scripts/views/shared/character_card.gd")
 
 func run(tree: SceneTree, check: Callable) -> void:
 	var library := Library.new()
@@ -88,12 +88,9 @@ func run(tree: SceneTree, check: Callable) -> void:
 	preview.set_visual(library, "Humans/Knight/Bulwark")
 	var knight_height := preview.visible_bounds.size.y * preview.actor.scale.y
 	check.call(is_equal_approx(necromancer_height / knight_height, 104.0 / 38.0), "tall necromancer remains proportionally larger than the small knight")
-	# 战场体型：**不是**保留原画比例，而是把每个单位归一到"这张贴图该占的格数"。
-	# 这条以前断言的是"同一把人类标尺 + pixel_density 换算"，等于让**原画画多大**
-	# 直接决定体型：FungalGiant 的设计高度是人类最高的 0.66 倍、首领再乘 1.3，
-	# 于是怪物在屏幕上比玩家高一倍多。玩家操控的只是一个人，靠天赋/强化/突破变强，
-	# 怪物没有理由比他大一圈 —— 所以现在体型只由 FIGURE_CELLS × 贴图系数决定。
-	var battle := preload("res://scripts/views/expedition_battle.gd").new()
+	# 战场体型采用全战场统一像素密度原画标尺（AUTHORED_BODY_RULER = 50px 对应 FIGURE_CELLS 格）：
+	# 所有人类与魔物共享同一逻辑像素缩放倍率，颗粒粗细全局一致，真实保留原图高矮差。
+	var battle := preload("res://scripts/views/expedition/expedition_battle.gd").new()
 	tree.root.add_child(battle)
 	var units := [
 		{"id": "small", "visual": "Humans/Knight/Bulwark", "team": "red"},
@@ -107,8 +104,11 @@ func run(tree: SceneTree, check: Callable) -> void:
 		battle._sprites[String(unit.id)] = sprite
 		return battle.unit_height(String(unit.id))
 	var reference: float = place.call(units[0])
-	check.call(is_equal_approx(place.call(units[1]), reference),
-		"battle gives humanoids one body height whatever their source art is: " + String(units[1].visual))
+	var tall_height: float = place.call(units[1])
+	var small_scale: float = battle._sprites["small"].scale.x * library.pixel_density(String(units[0].visual))
+	var tall_scale: float = battle._sprites["tall"].scale.x * library.pixel_density(String(units[1].visual))
+	check.call(is_equal_approx(small_scale, tall_scale) and is_equal_approx(tall_height / reference, 104.0 / 38.0),
+		"battle gives humanoids one pixel-density ruler while preserving authored body ratios: " + String(units[1].visual))
 	# 同一张贴图只能有一种显示大小：boss 标记不能改变体型（用户口径）。
 	var boss := {"id": "boss", "visual": "Monsters/Swamp/FungalGiant", "team": "blue", "boss": true}
 	var same_art_mob := {"id": "same", "visual": "Monsters/Swamp/FungalGiant", "team": "blue"}
@@ -120,7 +120,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 		"a giant's art stays within a head of a humanoid (%.2fx)" % (giant_height / maxf(1.0, reference)))
 	battle.queue_free()
 	# 暖纸战场使用柔和玉绿 / 灰蓝；可读性来自明暗反差，而不是荧光饱和度。
-	var bar := preload("res://scripts/views/expedition_battle.gd").new()
+	var bar := preload("res://scripts/views/expedition/expedition_battle.gd").new()
 	tree.root.add_child(bar)
 	var fills := {"ally": bar.BAR_ALLY, "enemy": bar.BAR_ENEMY,
 		"mid": bar.BAR_MID, "low": bar.BAR_LOW}

@@ -2,18 +2,21 @@
 
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="theme"]
 [ext_resource type="StyleBox" path="res://assets/ui/samurai/frame.tres" id="frame"]
-[ext_resource type="Script" path="res://scripts/views/input_surface.gd" id="input"]
+[ext_resource type="Script" path="res://scripts/views/shared/input_surface.gd" id="input"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pages/expedition_page.tscn" id="expedition"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pages/residence_page.tscn" id="roster"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pages/forge_page.tscn" id="forge"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pages/camp_page.tscn" id="camp"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pages/pvp_page.tscn" id="pvp"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pages/settings_page.tscn" id="settings"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pages/almanac_page.tscn" id="almanac"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pages/bag_page.tscn" id="bag"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pages/shop_page.tscn" id="shop"]
 
 [ext_resource type="Shader" path="res://assets/ui/shaders/camp_sky.gdshader" id="sky"]
 [ext_resource type="Shader" path="res://assets/ui/shaders/camp_air.gdshader" id="air"]
-[ext_resource type="Script" path="res://scripts/views/almanac_rain.gd" id="rain"]
-[ext_resource type="Script" path="res://scripts/views/camp_estate_backdrop.gd" id="camp_backdrop"]
+[ext_resource type="Script" path="res://scripts/views/camp/almanac_rain.gd" id="rain"]
+[ext_resource type="Script" path="res://scripts/views/camp/camp_estate_backdrop.gd" id="camp_backdrop"]
 
 [sub_resource type="ShaderMaterial" id="sky_mat"]
 resource_local_to_scene = true
@@ -84,6 +87,10 @@ visible = false
 [node name="RosterPage" parent="Management/Layout/Pages" instance=ExtResource("roster")]
 layout_mode = 2
 
+[node name="ForgePage" parent="Management/Layout/Pages" instance=ExtResource("forge")]
+layout_mode = 2
+visible = false
+
 [node name="CampPage" parent="Management/Layout/Pages" instance=ExtResource("camp")]
 layout_mode = 2
 visible = false
@@ -97,6 +104,14 @@ layout_mode = 2
 visible = false
 
 [node name="AlmanacPage" parent="Management/Layout/Pages" instance=ExtResource("almanac")]
+layout_mode = 2
+visible = false
+
+[node name="BagPage" parent="Management/Layout/Pages" instance=ExtResource("bag")]
+layout_mode = 2
+visible = false
+
+[node name="ShopPage" parent="Management/Layout/Pages" instance=ExtResource("shop")]
 layout_mode = 2
 visible = false
 

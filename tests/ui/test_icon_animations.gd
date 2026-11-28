@@ -1,7 +1,8 @@
 extends RefCounted
-const UI = preload("res://scripts/views/ui_theme.gd")
-const Player = preload("res://scripts/views/icon_animation_player.gd")
-const Motion = preload("res://scripts/views/ui_motion.gd")
+const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const IconSurface = preload("res://scripts/views/shared/icon_surface.gd")
+const Player = preload("res://scripts/views/shared/icon_animation_player.gd")
+const Motion = preload("res://scripts/views/shared/ui_motion.gd")
 const Dock = preload("res://scenes/camp/camp_dock.tscn")
 
 func run(tree: SceneTree, check: Callable) -> void:
@@ -128,12 +129,43 @@ func run(tree: SceneTree, check: Callable) -> void:
 	pa.play()
 	a.free()
 	check.call(not pa.playing and pa.watched_window == null, "removing an animated control releases its native window watcher")
+	# Drain any accumulated wall-clock delta from the synchronous pixel validation loop before timing playback.
+	await tree.process_frame
 	await tree.process_frame
 	await tree.process_frame
 	pb.play()
-	await tree.create_timer(0.12).timeout
+	await tree.create_timer(0.16).timeout
 	check.call(pb.playing and pb.current_frame > 0 and b.icon == pb.frames[pb.current_frame] and Player.symbol_for(b.icon) == "save", "real elapsed playback displays a concrete frame with its semantic identity")
 	await tree.create_timer(pb.duration + 0.05).timeout
 	check.call(not pb.playing and b.icon == UI.icon("save"), "one-shot playback finishes on the exact neutral artwork")
+
+	# Dual-surface runtime adaptation contract (single-source light/dark parity + zero disk duplication)
+	check.call(IconSurface.resolve_surface("settings", &"dark") == &"dark_ivory" and IconSurface.resolve_surface("eye", &"dark") == &"dark_ivory" and IconSurface.resolve_surface("retreat", &"dark") == &"dark_ivory", "system/control glyphs auto-route to warm-ivory maki-e ramp on dark surfaces")
+	check.call(IconSurface.resolve_surface("coin", &"dark") == &"dark_color" and IconSurface.resolve_surface("book", &"dark") == &"dark_color" and IconSurface.resolve_surface("start", &"dark") == &"dark_color" and IconSurface.resolve_surface("monster", &"dark") == &"dark_color", "concrete mineral objects auto-route to lifted dark_color with micro-backlight on dark surfaces")
+	var all_dark_valid := true
+	var all_dark_edges_clear := true
+	for key in UI.ICONS:
+		var dark_tex := UI.icon(key, &"dark")
+		var img := dark_tex.get_image()
+		var resolved := IconSurface.resolve_surface(key, &"dark")
+		all_dark_valid = all_dark_valid and dark_tex != UI.icon(key) and img.get_size() == Vector2i(48, 48) and img.get_used_rect().has_area() and Player.symbol_for(dark_tex) == key and dark_tex.get_meta("icon_surface") == resolved
+		for edge in 48:
+			for pt in [Vector2i(edge, 0), Vector2i(edge, 47), Vector2i(0, edge), Vector2i(47, edge)]:
+				all_dark_edges_clear = all_dark_edges_clear and img.get_pixelv(pt).a <= 0.08
+	check.call(all_dark_valid, "every UI icon derives a cached 48x48 dark-surface texture preserving samurai_symbol and icon_surface metadata")
+	check.call(all_dark_edges_clear, "dark-surface micro-backlight and ivory shadows strictly respect the outer transparent perimeter")
+	var dark_frames := Player.make_frames("settings", &"dark")
+	check.call(dark_frames.size() == 16 and dark_frames[0] == UI.icon("settings", &"dark") and dark_frames[15] == UI.icon("settings", &"dark") and Player.symbol_for(dark_frames[5]) == "settings" and dark_frames[5].get_meta("icon_surface") == &"dark_ivory", "dark-surface 16-frame animations share neutral frames and preserve symbol/surface metadata across every frame")
+	var dark_btn := Button.new()
+	dark_btn.text = "设置"
+	UI.button_icon(dark_btn, "settings", 16)
+	host.add_child(dark_btn)
+	await tree.process_frame
+	UI.set_icon_surface(dark_btn, &"dark")
+	var dark_player = dark_btn.get_meta("ui_icon_player")
+	check.call(dark_player.surface == &"dark_ivory" and dark_btn.icon == UI.icon("settings", &"dark") and dark_btn.get_theme_color("icon_normal_color") == Color.WHITE, "switching a mounted control to dark surface updates its animated player and clears multiplicative darkening tints")
+	UI.set_icon_surface(dark_btn, &"light")
+	check.call(dark_player.surface == &"light" and dark_btn.icon == UI.icon("settings", &"light"), "switching a control back to light surface restores original warm-washi textures cleanly")
+
 	host.free()
 	Engine.max_fps = previous_fps

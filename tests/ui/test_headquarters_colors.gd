@@ -1,7 +1,7 @@
 extends SceneTree
 ## Check authored base colors independently from environmental and interaction effects.
 const Dock = preload("res://scenes/camp/camp_dock.tscn")
-const TextureMotion = preload("res://scripts/views/camp_texture_motion.gd")
+const TextureMotion = preload("res://scripts/views/camp/camp_texture_motion.gd")
 var failures := 0
 func _initialize() -> void: run.call_deferred()
 func settle() -> void:

@@ -1,7 +1,7 @@
 extends SceneTree
 ## Godot --path . --script tools/ui/preview_samurai_theme.gd -- --smoke-test
 ## Uses the shell's isolated smoke-test storage; never loads player progress.
-const UI = preload("res://scripts/views/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/ui_theme.gd")
 class PreviewShell extends "res://scripts/main.gd":
 	func _run_smoke() -> void:
 		pass
@@ -81,7 +81,7 @@ func _render() -> void:
 		var panel := PanelContainer.new()
 		panel.position = origin + Vector2(0, 28)
 		panel.size = Vector2(466, 268)
-		panel.add_theme_stylebox_override("panel", preload("res://assets/ui/samurai/paper_8.tres"))
+		panel.add_theme_stylebox_override("panel", preload("res://assets/ui/samurai/paper_12.tres"))
 		board.add_child(panel)
 		var preview := TextureRect.new()
 		preview.texture = entries[index][1]

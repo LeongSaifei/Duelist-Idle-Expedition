@@ -1,5 +1,6 @@
 """Check the repository's icon/image versus Godot animation directory contract."""
 from pathlib import Path
+import hashlib
 import json
 import re
 import sys
@@ -9,6 +10,21 @@ IMAGE_EXTENSIONS = {'.png', '.svg', '.jpg', '.jpeg', '.webp', '.gif', '.bmp'}
 TEXT_EXTENSIONS = {'.gd', '.py', '.tscn', '.tres', '.json', '.import'}
 RESOURCE_EXTENSIONS = {'.tres', '.res', '.tscn'}
 RESOURCE_TYPES = {'SpriteFrames', 'AnimatedTexture', 'AtlasTexture', 'Animation', 'AnimationLibrary', 'ImageTexture'}
+
+
+ALMANAC_STAMP_ARCHIVE = Path('archive/ui/almanac_stamp_generators_20261128')
+ALMANAC_ARCHIVED_FILES = {
+    'README.md',
+    'export_stamps.gd',
+    'scripts/views/almanac_art.gd',
+    'scripts/views/almanac_solar_stamps.gd',
+    'scripts/views/almanac_solar_stamps.gd.uid',
+    'scripts/views/codex_almanac_art.gd',
+}
+ALMANAC_AUTHORING_FILES = (
+    'assets/ui/icons/source/almanac/README.md',
+    'tools/icons/build_almanac_stamps.gd',
+)
 
 
 def validate(root: Path) -> list[str]:
@@ -51,6 +67,25 @@ def validate(root: Path) -> list[str]:
         except (OSError, ValueError) as exc:
             error(path, f'invalid or missing manifest ({exc})')
             return {}
+
+    # The historical generators are the only source for the original stamp artwork.
+    archive = root / ALMANAC_STAMP_ARCHIVE
+    archive_manifest = archive / 'archive_manifest.json'
+    archive_metadata = manifest(archive_manifest)
+    digests = archive_metadata.get('files')
+    if archive_metadata.get('algorithm') != 'sha256' or not isinstance(digests, dict) or set(digests) != ALMANAC_ARCHIVED_FILES:
+        error(archive_manifest, 'protected almanac stamp archive must list all original source files with SHA-256')
+        digests = {}
+    for name in sorted(ALMANAC_ARCHIVED_FILES):
+        path = archive / name
+        if path.is_symlink() or not path.is_file():
+            error(path, 'protected almanac stamp archive source is missing or replaced with a symlink')
+        elif name in digests and hashlib.sha256(path.read_bytes()).hexdigest() != digests[name]:
+            error(path, 'protected almanac stamp archive SHA-256 mismatch')
+    for name in ALMANAC_AUTHORING_FILES:
+        path = root / name
+        if not path.is_file():
+            error(path, 'required almanac stamp authoring file is missing')
 
     docs = root / 'docs'
     if docs.is_dir():

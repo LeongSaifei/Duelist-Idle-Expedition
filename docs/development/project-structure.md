@@ -7,20 +7,33 @@
 | 路径 | 职责 |
 | --- | --- |
 | `scripts/main.gd` | 创建模块、连接控制器与界面，作为模块接入入口 |
-| `scripts/contracts/` | 玩法与远征契约及战斗地图通路标注校验，未实现的入口默认不可用 |
-| `scripts/models/` | 游戏状态、配置、玩法规则、远征模型、异闻图鉴模型（`codex.gd`）、营地邻里模型（`camp_npcs.gd`）与角色正式名表 |
-| `scripts/views/` | 数据展示、各拟物室内页面与舞台、异闻图鉴（`codex_page.gd`、`codex_card.gd`、`codex_habitat.gd`）、营地邻里茶话与像素立绘（`camp_npc_panel.gd`、`camp_npc_portrait.gd`）、本阵专属器物按钮（`camp_craft_buttons.gd`）、和纸弹窗与离线「归营围炉」明信片（`confirmation_dialog.gd`、`offline_camp_vignette.gd`）、营地日历/天气/活态小人（`camp_villagers.gd`）、和风微音效（`ui_audio.gd`）、窗口和交互信号 |
+| `scripts/contracts/` | 统一术语词典、格式与通俗文案（`glossary.gd`、`copy_format.gd`、`copy_catalog.gd`）、页面统一契约（`page_contract.gd`）、玩法、远征、功绩阁（`achievement_contract.gd`）、营地历书（`almanac_contract.gd`）、异闻图鉴（`codex_contract.gd`）、居所（`residence_contract.gd`）、兵装锻坊（`forge_contract.gd`）与本阵跨系统中枢（`camp_contract.gd`）契约及战斗地图通路标注校验，未实现的入口默认不可用 |
+| `scripts/models/` | 游戏状态、配置、玩法规则、按业务域拆分的动作处理器（`actions/*_actions.gd`）、兵装锻坊（`forge_workshop.gd`）、随身行囊与万屋商铺（`bag_shop.gd`）、本阵跨系统中枢（`camp_hub.gd`）、成就判定、确定性营地历法（`camp_calendar_model.gd`）、远征模型、异闻图鉴模型与器物图录（`codex.gd` + `codex_item_catalog.gd`）、营地邻里与信物模型（`camp_npcs.gd` + `camp_npc_roster_ext.gd` + `camp_npc_keepsakes.gd`）与角色正式名表（`character_names.gd`） |
+| `scripts/views/camp/` | 本阵、营地条、邻里、营地历书、天气与离线回执 |
+| `scripts/views/expedition/` | 远征地图、双队整备、战斗表现与对战沙盘 |
+| `scripts/views/codex/` | 异闻博物帖、怪物浏览与功绩阁 |
+| `scripts/views/forge/` | 兵装锻坊、工位与锻坊美术 |
+| `scripts/views/residence/` | 居所大厅、队员列表与详情 |
+| `scripts/views/shop_bag/` | 随身行囊、万屋商铺与交易工位 |
+| `scripts/views/shared/` | 界面组合根、设置、窗口、共享控件、角色素材、主题和音效 |
 | `scripts/controllers/` | 操作执行、刷新、保存、退出与模块绑定 |
-| `scripts/services/` | 存档（v10）与显示设置读写 |
+| `scripts/services/` | 零 Autoload 服务骨架（`AppServices`、`AppEventBus`、`AudioService`、`InputRouter`、`InputActions`、`PageRegistry`、`ActionRegistry`、`NotificationService`、`GameLogger`）、存档（v15）与显示设置读写（详见 [工程性能与统一服务规范](engineering-standards.md)） |
+| `scripts/dev/` | 保留的开发调参脚本，当前主场景没有调参服务启动入口 |
 | `scripts/battle_core/` | 战斗模拟核心（`point_circle/` v28 及旧 `battle_sim.gd`），调用链见战斗文档 |
 | `scripts/battle_art/` | 战斗棋盘美术配置、布局规划、水系、岛体、像素轮廓受击（`impact_silhouette.gd`）、着色与实战预览 |
-| `scripts/battle_lab/`、`scripts/pve/` | 独立战斗测试台与旧 PvE 工具支持脚本 |
+| `tools/battle_lab/`、`tools/pve/` | 独立战斗实验室与旧 PvE 工具，发行预设排除 `tools/*` |
 | `scripts/backgrounds/`、`scripts/sprites/` | 背景与角色素材路径及辅助脚本 |
-| `scripts/legacy/` | 未接入当前界面的旧战斗显示参考 |
 | `addons/trimmed_pose/` | Godot 编辑器导入插件：裁切角色独立帧透明留白并保留原画布信息 |
-| `data/` | 角色图鉴文案、正式远征布局（`expedition/`）、关卡外观方案（`map_art/`）与旧 PvE 关卡（`pve/`） |
+| `data/` | 邻里、交易、成长经济、锻坊、远征、图鉴和地图美术配置。玩法表在启动时通过 `gameplay_schema.json` 和跨表引用校验 |
 
-View 显示数据副本并发出操作信号，Controller 调用 Model 并保存。对接约定见 [接口清单](../INTERFACES.md)。
+### 当前运行链路
+
+1. [主场景](../../scripts/main.gd)装配 `AppServices`、玩法模型、控制器与两队远征 provider。启动时先校验玩法配置，再加载进度和偏好。
+2. 玩家管理操作通过 `GameController` 与 `ActionRegistry` 进入业务域。营火产出与远征模拟从各自的运行入口推进。进度由控制器合并保存。
+3. `GameSnapshotBuilder` 生成独立快照与分域版本。各页面声明依赖、应用环境并复位自己的会话，`PageRegistry` 统一调度。窗口与跨页导航由 `GameView` 协调。
+4. 存储核维护原子读写和备份，`SaveSchema` 组织 [各域校验](../../scripts/services/save_validation/)与[旧档迁移](../../scripts/services/save_migrations/)。
+
+方法与字段见 [接口清单](../INTERFACES.md)。
 
 ## 场景
 
@@ -28,10 +41,13 @@ View 显示数据副本并发出操作信号，Controller 调用 Model 并保存
 
 - `scenes/camp/`：营地建筑、景物与前景。
 - `scenes/ui/windows/`：管理窗口、悬浮窗、确认弹窗。
-- `scenes/ui/pages/`：居所大厅（`residence_page.tscn` / `roster_page.tscn`）、保留的旧怪物浏览页（`monster_page.tscn`）、远征、本阵、对战沙盘、设置与营地历书（`almanac_page.tscn`）；功绩阁与异闻图鉴由脚本动态挂载。
+- `scenes/ui/pages/`：居所大厅（`residence_page.tscn` / `roster_page.tscn`）、兵装锻坊（`forge_page.tscn`）、随身行囊（`bag_page.tscn`）、万屋商铺（`shop_page.tscn`）、远征、本阵、对战沙盘、设置与营地历书（`almanac_page.tscn`）；功绩阁与异闻图鉴由脚本动态挂载。
 - `scenes/ui/components/`：名录、角色展示、资料区、上阵栏、远征准备、离线收益等复用组件。
-- `scenes/dev/previews/`：角色与背景预览、远征 50 关美术画廊、战斗棋盘参考与横版美术示例。
-- `scenes/dev/battle/`：正式战斗表现预览、关卡美术编辑器、战斗实验室、PvE 编辑器与测试器。
+- `scenes/dev/previews/`：角色与背景预览、远征 50 关美术画廊、战斗棋盘参考。
+- `scenes/dev/battle/`：正式战斗表现预览和关卡美术编辑器。
+- `tools/battle_lab/legacy/` 与 `tools/pve/scenes/`：旧战斗实验室、PvE 编辑器与测试器。
+
+发行包保留文本场景和资源格式。Godot 4.7.2 的二进制转换会丢失本项目继承场景中的部分节点与尺寸，导致打包后启动失败。
 
 固定节点主要保存在 `.tscn`；数据卡片、整备页的信息栏重排、属性分组和部分装饰由表现脚本在运行时创建。编辑时同时参考 [场景编辑](../UI/scene-editing.md)。
 
@@ -44,9 +60,8 @@ View 显示数据副本并发出操作信号，Controller 调用 Model 并保存
 | `assets/backgrounds/` | 背景图片、制作源图、切片、营地光照/屋面图集与动画帧 |
 | `assets/animations/backgrounds/` | 背景纹理定义与可复用场景 |
 | `assets/shaders/battle/` | 战斗地面、水系、岛体、氛围、植被与角色 Shader |
-| `assets/ui/cards/` | 人物与怪物插画封面、提示词、来源清单与参考图 |
 | `assets/ui/shaders/` | UI 纸面、卡片光影、各拟物室内舞台、远征地图及营地光照天气材质 |
-| `assets/ui/`、`assets/fonts/` | 主题、无描边样式、室内像素图集（`samurai/{camp,residence,textures}/`）、图标与双轨混排字体（`numerals/` Crimson Pro & IBM Plex Sans + `noto/` Noto Serif/Sans SC）；细分规则见素材规范 |
+| `assets/ui/`、`assets/fonts/` | 主题、无描边样式、室内像素图集（`samurai/{camp,residence,textures}/`）、图标与双轨混排字体（`numerals/` Crimson Pro & IBM Plex Sans + `noto/` Noto Serif/Sans SC + `plaque/` 建筑匾额毛笔楷书）；细分规则见素材规范 |
 | `tools/` | 启动、安装与检查；制作工具按用途放入子目录 |
 | `tests/` | 测试入口与界面、战斗核心、战斗美术、角色、背景专项检查 |
 | `docs/` | 当前维护指南、设计资料和历史记录 |

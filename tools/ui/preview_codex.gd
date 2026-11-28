@@ -42,6 +42,10 @@ func _run() -> void:
 	model.mark_codex_read("monsters", "Monsters/Swamp/Infiltrator")
 	model.mark_codex_read("monsters", "Monsters/Undead/Scout")
 	model.state.cleared = [Expedition.stage_id_at(0), Expedition.stage_id_at(1)]
+	game.action_requested.connect(func(action: String, id: String):
+		if action == "codex_read":
+			model.execute(action, id)
+			game.render(model.snapshot()))
 	game.render(model.snapshot())
 	game.refs.motion.set_pressed(true)
 	await _settle(10)
@@ -67,13 +71,74 @@ func _run() -> void:
 	game.codex_page.open_entry("humans", "Humans/Knight/Bulwark", false, "roster")
 	await _capture_window(game.management_window, "06-codex-human-drawer.png")
 
-	game.codex_page.set_climate_chronicle({
-		"phenomena": ["rainbow", "full_moon", "morning_mist"],
-		"occasions": ["spring_new_year", "mid_autumn"],
-		"terms": ["立春", "雨水", "惊蛰", "春分"],
-	})
-	game.codex_page.open_almanac_chronicle("", "")
+	model.execute("npc_interact", "pet_mikan@talk")
+	model.execute("npc_interact", "innkeeper_osuzu@talk")
+	game.render(model.snapshot())
+	game.codex_page.open_entry("neighbors", "pet_mikan", false, "camp")
+	await _capture_window(game.management_window, "09-codex-neighbors-spread.png")
+
+	game.codex_page.clear_return_origin()
+	game.climate_chronicle = {
+		"phenomena": ["rainbow", "fireflies", "full_moon", "morning_mist", "first_snow"],
+		"spells": ["sakura_blizzard", "plum_rain", "winter_blizzard"],
+		"terms": ["立春", "清明", "立夏", "夏至", "秋分", "霜降", "立冬", "冬至"],
+		"occasions": ["new_year", "hanami", "mid_autumn", "caravan_market"],
+	}
+	game.codex_page.set_climate_chronicle(game.climate_chronicle)
+	game.codex_page.set_current_climate({"solar_term_name": "立春", "spell_id": "sakura_blizzard", "occasion_id": ""}, ["rainbow"])
+	game.codex_page.open_almanac_chronicle("phenomena", "almanac")
 	await _capture_window(game.management_window, "08-codex-almanac-chronicle.png")
+
+	# 8b. 岁时卷 · 二十四节气（左页春夏秋冬 4×6 圆形物候像素章零滚动 + 右页立春当令时令景窗）
+	game.codex_page.almanac_spread.select_category("terms", false)
+	await _capture_window(game.management_window, "10-codex-almanac-solar-terms.png")
+
+	# 8b2. 岁时卷 · 季候锋面（左页 5 条多日锋面演变长牌 + 右页樱吹雪当令景窗）
+	game.codex_page.almanac_spread.select_category("spells", false)
+	await _capture_window(game.management_window, "13-codex-almanac-spells.png")
+
+	# 8b3. 岁时卷 · 岁时节庆（左页 8 传统节庆 + 4 营地事件分层展印 + 右页中秋望月夜空景窗）
+	game.codex_page.almanac_spread.select_category("occasions", false)
+	game.codex_page.almanac_spread.select_entry("occasions:mid_autumn", false)
+	await _capture_window(game.management_window, "14-codex-almanac-occasions.png")
+	game.codex_page.clear_return_origin()
+
+	# 8c. 地志卷 · 十大远征地域名所图会（展示踏破全彩泥金 / 初抵淡彩 / 未至墨拓三阶工艺 + 五关珠轨 + 栖息魔物直跳）
+	var region_cleared: Array[String] = []
+	for si in 12:
+		region_cleared.append(Expedition.stage_id_at(si))
+	model.state.cleared = region_cleared
+	game.render(model.snapshot())
+	game.codex_page._select_volume("regions", true, false)
+	game.codex_page.regions_spread.select_region(0, false)
+	await _capture_window(game.management_window, "11-codex-regions-spread.png")
+
+	# 8d. 器物卷 · 百物器用图录（展示持有 / 曾得 / 未拥三阶工艺 + 32x32 2x/3x 像素器物 + 床之间花台）
+	var item_pres := model.snapshot()
+	item_pres["wood"] = 186
+	item_pres["iron"] = 24
+	item_pres["metals"] = 3
+	item_pres["bag"] = {
+		"slots": [
+			{"kind": "material", "id": "wood", "qty": 186, "sell_unit": 2},
+			{"kind": "material", "id": "iron", "qty": 24, "sell_unit": 7},
+			{"kind": "material", "id": "metal", "qty": 3, "sell_unit": 0},
+			{"kind": "item", "id": "sandglass", "qty": 2, "sell_unit": 58},
+			{"kind": "item", "id": "fortune_omamori", "qty": 3, "sell_unit": 54},
+			{"kind": "item", "id": "uji_tea_box", "qty": 4, "sell_unit": 32},
+			{"kind": "item", "id": "celadon_censer", "qty": 1, "sell_unit": 105},
+			{"kind": "item", "id": "sakura_branch_fan", "qty": 1, "sell_unit": 168},
+			{"kind": "inscription", "id": "ironwall", "tier": 2, "owner_name": "铁卫"},
+			{"kind": "oil", "id": "whetstone", "qty": 3},
+		],
+		"discovered": ["timber_bundle", "sandglass", "fortune_omamori", "uji_tea_box", "wagashi_box", "celadon_censer", "sakura_branch_fan"],
+		"seasonal_discovered_ids": ["sakura_mochi", "sakura_branch_fan"],
+	}
+	game.codex_page.render(item_pres)
+	game.codex_page.set_item_jumps({"bag": true, "shop": true, "forge": true, "expedition": true})
+	game.codex_page.open_item_codex("item:sakura_branch_fan", "bag")
+	await _capture_window(game.management_window, "12-codex-items-spread.png")
+	game.codex_page.clear_return_origin()
 
 	var provider := Provider.new(model)
 	var controller := Controller.new(game.expedition, game.floating_status)

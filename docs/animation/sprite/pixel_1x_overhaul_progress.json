@@ -1,0 +1,617 @@
+{
+  "campaign": "pixel_1x_overhaul_20261127",
+  "target_total_units": 74,
+  "completed_published_units": [
+    "Humans/Samurai/Spellblade",
+    "Humans/Samurai/Kensei",
+    "Humans/Samurai/Ronin",
+    "Humans/Knight/Crusader",
+    "Humans/Knight/Inquisitor",
+    "Humans/Knight/Guardian",
+    "Humans/Knight/Banneret",
+    "Humans/Warlock/Chronomancer",
+    "Humans/Warlock/Pyromancer",
+    "Humans/Warlock/Electromancer",
+    "Humans/Warlock/Archon",
+    "Humans/Ranger/Ballista",
+    "Humans/Ranger/Trapper",
+    "Humans/Ranger/Windrunner",
+    "Humans/Ranger/Cannoneer",
+    "Humans/Ranger/Falconer",
+    "Humans/Ranger/Sharpshooter",
+    "Humans/Assassin/ShadowBlade",
+    "Humans/Assassin/Poisoner",
+    "Humans/Assassin/Duelist",
+    "Humans/Assassin/PhantomThief",
+    "Humans/Assassin/Nightstalker",
+    "Humans/Assassin/Shinobi",
+    "Monsters/Clockwork/SteamGoliath",
+    "Monsters/Undead/BoneReaper",
+    "Humans/Monk/IronFist",
+    "Humans/Monk/WindDancer",
+    "Humans/Monk/DrunkenFist",
+    "Humans/Monk/ZenMaster",
+    "Humans/Monk/TigerClaw",
+    "Humans/Alchemist/MadChemist",
+    "Humans/Alchemist/Pyromaniac",
+    "Humans/Alchemist/Toxicologist",
+    "Humans/Alchemist/Bapper",
+    "Humans/Alchemist/PlagueDoctor",
+    "Monsters/Swamp/Basilisk",
+    "Monsters/Swamp/BogHag",
+    "Monsters/Swamp/Hydra",
+    "Monsters/Swamp/FungalGiant",
+    "Monsters/Swamp/MireFiend",
+    "Monsters/Undead/Banshee",
+    "Monsters/Undead/Abomination",
+    "Monsters/Undead/DreadKnight",
+    "Monsters/Undead/Lich",
+    "Monsters/Undead/GraveDigger",
+    "Monsters/Undead/Wraith",
+    "Monsters/Void/RiftStalker",
+    "Monsters/Void/AbyssTentacle",
+    "Monsters/Void/AstralDevourer",
+    "Monsters/Void/CosmicWeaver",
+    "Monsters/Void/VoidLarva",
+    "Monsters/Void/RiftColossus",
+    "Monsters/Void/VoidBehemoth",
+    "Monsters/Clockwork/ClockworkSniper",
+    "Monsters/Clockwork/TeslaCore",
+    "Monsters/Clockwork/SawbladeScamp",
+    "Monsters/Clockwork/GearProwler",
+    "Monsters/Clockwork/ClockworkKing",
+    "Monsters/Clockwork/FlameAutomaton",
+    "Monsters/Clockwork/ShieldDrone",
+    "Monsters/Abyssal/CrabBrute",
+    "Monsters/Abyssal/DrownedCaptain",
+    "Monsters/Abyssal/Siren",
+    "Monsters/Abyssal/AnglerCultist",
+    "Monsters/Abyssal/TideCaller",
+    "Monsters/Abyssal/Krakenspawn",
+    "Monsters/Abyssal/DeepseaHunter",
+    "Monsters/Abyssal/BarnacleGolem",
+    "Monsters/Inferno/Hellhound",
+    "Monsters/Inferno/PitLord",
+    "Monsters/Inferno/FireImp",
+    "Monsters/Inferno/MagmaColossus",
+    "Monsters/Inferno/BrimstoneDemon",
+    "Monsters/Inferno/FlameDancer"
+  ],
+  "partial_masters_saved": {},
+  "quota_note": "All 74/74 characters individually polished with Option C v5: 25 multi-pose AI keyframes restored with locked Base palette, 30+ bespoke weapon/role/monster signature VFX + origin_rel calibration, and #01-#38 per-unit palette overrides.",
+  "pending_batches": {},
+  "status": "COMPLETE_74_OF_74",
+  "method_breakdown": {
+    "brand_new_ai_1x_redrawn": [
+      "Humans/Samurai/Spellblade",
+      "Humans/Samurai/Kensei",
+      "Humans/Samurai/Ronin",
+      "Humans/Knight/Crusader",
+      "Humans/Knight/Inquisitor",
+      "Humans/Knight/Guardian",
+      "Humans/Knight/Banneret",
+      "Humans/Warlock/Chronomancer",
+      "Humans/Warlock/Pyromancer",
+      "Humans/Warlock/Electromancer",
+      "Humans/Warlock/Archon",
+      "Humans/Ranger/Ballista",
+      "Humans/Ranger/Trapper",
+      "Humans/Ranger/Windrunner",
+      "Humans/Ranger/Cannoneer",
+      "Humans/Ranger/Falconer",
+      "Humans/Ranger/Sharpshooter",
+      "Humans/Assassin/ShadowBlade",
+      "Humans/Assassin/Poisoner",
+      "Humans/Assassin/Duelist",
+      "Humans/Assassin/PhantomThief",
+      "Humans/Assassin/Nightstalker",
+      "Humans/Assassin/Shinobi",
+      "Monsters/Clockwork/SteamGoliath",
+      "Monsters/Undead/BoneReaper",
+      "Humans/Monk/IronFist",
+      "Humans/Monk/WindDancer",
+      "Humans/Monk/DrunkenFist",
+      "Humans/Monk/ZenMaster",
+      "Humans/Monk/TigerClaw",
+      "Humans/Alchemist/Toxicologist",
+      "Humans/Alchemist/Pyromaniac",
+      "Humans/Alchemist/Bapper",
+      "Humans/Alchemist/MadChemist",
+      "Humans/Alchemist/PlagueDoctor",
+      "Monsters/Swamp/BogHag",
+      "Monsters/Swamp/MireFiend",
+      "Monsters/Swamp/Hydra",
+      "Monsters/Swamp/Basilisk",
+      "Monsters/Swamp/FungalGiant",
+      "Monsters/Undead/Lich",
+      "Monsters/Undead/Banshee",
+      "Monsters/Undead/Wraith",
+      "Monsters/Undead/Abomination",
+      "Monsters/Undead/DreadKnight",
+      "Monsters/Undead/GraveDigger",
+      "Monsters/Void/RiftStalker",
+      "Monsters/Void/AstralDevourer",
+      "Monsters/Void/AbyssTentacle",
+      "Monsters/Void/CosmicWeaver",
+      "Monsters/Void/VoidLarva",
+      "Monsters/Void/RiftColossus",
+      "Monsters/Void/VoidBehemoth",
+      "Monsters/Clockwork/ClockworkSniper",
+      "Monsters/Clockwork/TeslaCore",
+      "Monsters/Clockwork/SawbladeScamp",
+      "Monsters/Clockwork/GearProwler",
+      "Monsters/Clockwork/ClockworkKing",
+      "Monsters/Clockwork/FlameAutomaton",
+      "Monsters/Clockwork/ShieldDrone",
+      "Monsters/Abyssal/CrabBrute",
+      "Monsters/Abyssal/DrownedCaptain",
+      "Monsters/Abyssal/Siren",
+      "Monsters/Abyssal/AnglerCultist",
+      "Monsters/Abyssal/TideCaller",
+      "Monsters/Abyssal/Krakenspawn",
+      "Monsters/Abyssal/DeepseaHunter",
+      "Monsters/Abyssal/BarnacleGolem",
+      "Monsters/Inferno/Hellhound",
+      "Monsters/Inferno/PitLord",
+      "Monsters/Inferno/MagmaColossus",
+      "Monsters/Inferno/FireImp",
+      "Monsters/Inferno/BrimstoneDemon",
+      "Monsters/Inferno/FlameDancer"
+    ],
+    "archive_dark_fantasy_1x_recompiled": []
+  },
+  "pipeline_note": "Option C v2 (single AI Base + 2D Skeleton Rig + #1-#26 house-style bone-ivory crescent VFX) deployed for all 5 Monks (30/74 AI-based total, 44 archive-recompiled pending 05:56 auto-upgrade).",
+  "rig_modes": {
+    "Humans/Alchemist/Toxicologist": "layered_fallback",
+    "Humans/Alchemist/Pyromaniac": "layered_fallback",
+    "Humans/Alchemist/Bapper": "layered_fallback",
+    "Humans/Alchemist/MadChemist": "layered_fallback",
+    "Humans/Alchemist/PlagueDoctor": "skeletal:humanoid",
+    "Monsters/Swamp/BogHag": "layered_fallback",
+    "Monsters/Swamp/MireFiend": "skeletal:quadruped",
+    "Monsters/Swamp/Hydra": "skeletal:amorphous",
+    "Monsters/Swamp/Basilisk": "layered_fallback",
+    "Monsters/Swamp/FungalGiant": "layered_fallback",
+    "Monsters/Undead/Lich": "layered_fallback",
+    "Monsters/Undead/Banshee": "layered_fallback",
+    "Monsters/Undead/Wraith": "skeletal:floating",
+    "Monsters/Undead/Abomination": "layered_fallback",
+    "Monsters/Undead/DreadKnight": "layered_fallback",
+    "Monsters/Undead/GraveDigger": "layered_fallback",
+    "Monsters/Void/RiftStalker": "layered_fallback",
+    "Monsters/Void/AstralDevourer": "skeletal:amorphous",
+    "Monsters/Void/AbyssTentacle": "skeletal:amorphous",
+    "Monsters/Void/CosmicWeaver": "layered_fallback",
+    "Monsters/Void/VoidLarva": "skeletal:amorphous",
+    "Monsters/Void/RiftColossus": "layered_fallback",
+    "Monsters/Void/VoidBehemoth": "skeletal:humanoid",
+    "Monsters/Clockwork/ClockworkSniper": "skeletal:humanoid",
+    "Monsters/Clockwork/TeslaCore": "skeletal:floating",
+    "Monsters/Clockwork/SawbladeScamp": "skeletal:quadruped",
+    "Monsters/Clockwork/GearProwler": "layered_fallback",
+    "Monsters/Clockwork/ClockworkKing": "skeletal:floating",
+    "Monsters/Clockwork/FlameAutomaton": "skeletal:humanoid",
+    "Monsters/Clockwork/ShieldDrone": "skeletal:floating",
+    "Monsters/Abyssal/CrabBrute": "skeletal:quadruped",
+    "Monsters/Abyssal/DrownedCaptain": "layered_fallback",
+    "Monsters/Abyssal/Siren": "skeletal:floating",
+    "Monsters/Abyssal/AnglerCultist": "skeletal:humanoid",
+    "Monsters/Abyssal/TideCaller": "layered_fallback",
+    "Monsters/Abyssal/Krakenspawn": "skeletal:quadruped",
+    "Monsters/Abyssal/DeepseaHunter": "layered_fallback",
+    "Monsters/Abyssal/BarnacleGolem": "skeletal:humanoid",
+    "Monsters/Inferno/Hellhound": "skeletal:quadruped",
+    "Monsters/Inferno/PitLord": "layered_fallback",
+    "Monsters/Inferno/MagmaColossus": "skeletal:humanoid",
+    "Monsters/Inferno/FireImp": "skeletal:humanoid",
+    "Monsters/Inferno/BrimstoneDemon": "skeletal:humanoid",
+    "Monsters/Inferno/FlameDancer": "layered_fallback",
+    "Humans/Assassin/Duelist": "multipose:4",
+    "Humans/Assassin/Nightstalker": "multipose:4",
+    "Humans/Assassin/PhantomThief": "multipose:4",
+    "Humans/Assassin/Poisoner": "multipose:4",
+    "Humans/Assassin/ShadowBlade": "multipose:4",
+    "Humans/Assassin/Shinobi": "multipose:4",
+    "Humans/Knight/Banneret": "multipose:6",
+    "Humans/Knight/Crusader": "multipose:6",
+    "Humans/Knight/Guardian": "multipose:6",
+    "Humans/Knight/Inquisitor": "multipose:6",
+    "Humans/Monk/DrunkenFist": "skeletal:humanoid",
+    "Humans/Monk/IronFist": "layered_fallback",
+    "Humans/Monk/TigerClaw": "skeletal:humanoid",
+    "Humans/Monk/WindDancer": "layered_fallback",
+    "Humans/Monk/ZenMaster": "skeletal:floating",
+    "Humans/Ranger/Ballista": "multipose:4",
+    "Humans/Ranger/Cannoneer": "multipose:4",
+    "Humans/Ranger/Falconer": "multipose:5",
+    "Humans/Ranger/Sharpshooter": "multipose:4",
+    "Humans/Ranger/Trapper": "multipose:5",
+    "Humans/Ranger/Windrunner": "multipose:4",
+    "Humans/Samurai/Kensei": "multipose:6",
+    "Humans/Samurai/Ronin": "multipose:6",
+    "Humans/Samurai/Spellblade": "multipose:6",
+    "Humans/Warlock/Archon": "multipose:3",
+    "Humans/Warlock/Chronomancer": "multipose:6",
+    "Humans/Warlock/Electromancer": "multipose:3",
+    "Humans/Warlock/Pyromancer": "multipose:5",
+    "Monsters/Clockwork/SteamGoliath": "multipose:6",
+    "Monsters/Undead/BoneReaper": "multipose:6"
+  },
+  "engine_version": "option_c_v5",
+  "color_profiles": {
+    "Humans/Alchemist/Bapper": "human_bright",
+    "Humans/Alchemist/MadChemist": "human_bright",
+    "Humans/Alchemist/PlagueDoctor": "human_bright",
+    "Humans/Alchemist/Pyromaniac": "human_bright",
+    "Humans/Alchemist/Toxicologist": "human_bright",
+    "Humans/Assassin/Duelist": "human_martial",
+    "Humans/Assassin/Nightstalker": "human_martial",
+    "Humans/Assassin/PhantomThief": "human_martial",
+    "Humans/Assassin/Poisoner": "human_martial",
+    "Humans/Assassin/ShadowBlade": "human_martial",
+    "Humans/Assassin/Shinobi": "human_martial",
+    "Humans/Knight/Banneret": "human_bright",
+    "Humans/Knight/Crusader": "human_bright",
+    "Humans/Knight/Guardian": "human_bright",
+    "Humans/Knight/Inquisitor": "human_bright",
+    "Humans/Monk/DrunkenFist": "human_bright",
+    "Humans/Monk/IronFist": "human_bright",
+    "Humans/Monk/TigerClaw": "human_bright",
+    "Humans/Monk/WindDancer": "human_bright",
+    "Humans/Monk/ZenMaster": "human_bright",
+    "Humans/Ranger/Ballista": "human_bright",
+    "Humans/Ranger/Cannoneer": "human_bright",
+    "Humans/Ranger/Falconer": "human_bright",
+    "Humans/Ranger/Sharpshooter": "human_bright",
+    "Humans/Ranger/Trapper": "human_bright",
+    "Humans/Ranger/Windrunner": "human_bright",
+    "Humans/Samurai/Kensei": "human_martial",
+    "Humans/Samurai/Ronin": "human_martial",
+    "Humans/Samurai/Spellblade": "human_martial",
+    "Humans/Warlock/Archon": "human_bright",
+    "Humans/Warlock/Chronomancer": "human_bright",
+    "Humans/Warlock/Electromancer": "human_bright",
+    "Humans/Warlock/Pyromancer": "human_bright",
+    "Monsters/Abyssal/AnglerCultist": "monster_vivid",
+    "Monsters/Abyssal/BarnacleGolem": "monster_vivid",
+    "Monsters/Abyssal/CrabBrute": "monster_vivid",
+    "Monsters/Abyssal/DeepseaHunter": "monster_vivid",
+    "Monsters/Abyssal/DrownedCaptain": "monster_vivid",
+    "Monsters/Abyssal/Krakenspawn": "monster_vivid",
+    "Monsters/Abyssal/Siren": "monster_vivid",
+    "Monsters/Abyssal/TideCaller": "monster_vivid",
+    "Monsters/Clockwork/ClockworkKing": "monster_vivid",
+    "Monsters/Clockwork/ClockworkSniper": "monster_vivid",
+    "Monsters/Clockwork/FlameAutomaton": "monster_vivid",
+    "Monsters/Clockwork/GearProwler": "monster_vivid",
+    "Monsters/Clockwork/SawbladeScamp": "monster_vivid",
+    "Monsters/Clockwork/ShieldDrone": "monster_vivid",
+    "Monsters/Clockwork/SteamGoliath": "monster_vivid",
+    "Monsters/Clockwork/TeslaCore": "monster_vivid",
+    "Monsters/Inferno/BrimstoneDemon": "monster_inferno",
+    "Monsters/Inferno/FireImp": "monster_inferno",
+    "Monsters/Inferno/FlameDancer": "monster_inferno",
+    "Monsters/Inferno/Hellhound": "monster_inferno",
+    "Monsters/Inferno/MagmaColossus": "monster_inferno",
+    "Monsters/Inferno/PitLord": "monster_inferno",
+    "Monsters/Swamp/Basilisk": "monster_vivid",
+    "Monsters/Swamp/BogHag": "monster_vivid",
+    "Monsters/Swamp/FungalGiant": "monster_vivid",
+    "Monsters/Swamp/Hydra": "monster_vivid",
+    "Monsters/Swamp/MireFiend": "monster_vivid",
+    "Monsters/Undead/Abomination": "monster_arcane",
+    "Monsters/Undead/Banshee": "monster_arcane",
+    "Monsters/Undead/BoneReaper": "monster_arcane",
+    "Monsters/Undead/DreadKnight": "monster_arcane",
+    "Monsters/Undead/GraveDigger": "monster_arcane",
+    "Monsters/Undead/Lich": "monster_arcane",
+    "Monsters/Undead/Wraith": "monster_arcane",
+    "Monsters/Void/AbyssTentacle": "monster_arcane",
+    "Monsters/Void/AstralDevourer": "monster_arcane",
+    "Monsters/Void/CosmicWeaver": "monster_arcane",
+    "Monsters/Void/RiftColossus": "monster_arcane",
+    "Monsters/Void/RiftStalker": "monster_arcane",
+    "Monsters/Void/VoidBehemoth": "monster_arcane",
+    "Monsters/Void/VoidLarva": "monster_arcane"
+  },
+  "attack_archetypes": {
+    "Humans/Alchemist/Bapper": {
+      "attack": "ranged_throw"
+    },
+    "Humans/Alchemist/MadChemist": {
+      "attack": "ranged_throw",
+      "drink_potion": "drink"
+    },
+    "Humans/Alchemist/PlagueDoctor": {
+      "attack": "spear_thrust",
+      "heal": "heal_cross"
+    },
+    "Humans/Alchemist/Pyromaniac": {
+      "attack": "breath_stream",
+      "fire_wave": "breath_stream"
+    },
+    "Humans/Alchemist/Toxicologist": {
+      "attack": "ranged_throw",
+      "toss": "breath_stream"
+    },
+    "Humans/Assassin/Duelist": {
+      "attack1": "blade_horizontal",
+      "attack2": "spear_thrust"
+    },
+    "Humans/Assassin/Nightstalker": {
+      "attack1": "claw_rake",
+      "attack2": "blade_horizontal",
+      "runfast": "dash",
+      "shadowstep": "dash"
+    },
+    "Humans/Assassin/PhantomThief": {
+      "attack": "blade_horizontal",
+      "vanish": "vanish_smoke"
+    },
+    "Humans/Assassin/Poisoner": {
+      "attack": "ranged_throw",
+      "roll": "dash",
+      "smoke": "breath_stream"
+    },
+    "Humans/Assassin/ShadowBlade": {
+      "attack1": "blade_horizontal",
+      "attack2": "blade_uppercut",
+      "crouch": "parry",
+      "slide": "dash"
+    },
+    "Humans/Assassin/Shinobi": {
+      "attack1": "blade_horizontal",
+      "shurikenthrow": "ranged_throw"
+    },
+    "Humans/Knight/Banneret": {
+      "attack1": "spear_thrust",
+      "flagplant": "flag_rally"
+    },
+    "Humans/Knight/Crusader": {
+      "attack1": "blade_overhead",
+      "attack2": "blade_horizontal"
+    },
+    "Humans/Knight/Guardian": {
+      "attack1": "spear_thrust",
+      "attack2": "blade_overhead",
+      "block": "shield"
+    },
+    "Humans/Knight/Inquisitor": {
+      "attack": "whip_lash",
+      "silence_cast": "silence_seal"
+    },
+    "Humans/Monk/DrunkenFist": {
+      "attack1": "fist_punch",
+      "attack2": "fist_punch",
+      "drink": "drink"
+    },
+    "Humans/Monk/IronFist": {
+      "attack1": "fist_punch",
+      "attack2": "fist_punch",
+      "parry": "parry"
+    },
+    "Humans/Monk/TigerClaw": {
+      "attack1": "claw_rake",
+      "attack2": "claw_rake",
+      "pounce": "pounce"
+    },
+    "Humans/Monk/WindDancer": {
+      "attack": "fist_punch",
+      "step_dash": "dash"
+    },
+    "Humans/Monk/ZenMaster": {
+      "attack": "magic_orb",
+      "shield": "shield"
+    },
+    "Humans/Ranger/Ballista": {
+      "attack": "ranged_bow"
+    },
+    "Humans/Ranger/Cannoneer": {
+      "attack": "ranged_gun"
+    },
+    "Humans/Ranger/Falconer": {
+      "attack": "ranged_throw",
+      "attack_bow": "ranged_bow"
+    },
+    "Humans/Ranger/Sharpshooter": {
+      "attack": "ranged_bow"
+    },
+    "Humans/Ranger/Trapper": {
+      "attack": "ranged_throw",
+      "trap_place": "trap_snap"
+    },
+    "Humans/Ranger/Windrunner": {
+      "attack1": "ranged_bow",
+      "attack2": "ranged_bow"
+    },
+    "Humans/Samurai/Kensei": {
+      "attack1": "blade_overhead",
+      "attack2": "heavy_slam"
+    },
+    "Humans/Samurai/Ronin": {
+      "attack1": "blade_horizontal",
+      "attack2": "blade_uppercut",
+      "dash": "dash"
+    },
+    "Humans/Samurai/Spellblade": {
+      "attack1": "blade_horizontal",
+      "attack2": "blade_overhead",
+      "dash": "dash"
+    },
+    "Humans/Warlock/Archon": {
+      "attack": "magic_orb",
+      "hover": "hover_glide"
+    },
+    "Humans/Warlock/Chronomancer": {
+      "attack": "magic_orb",
+      "time_rewind": "time_clock"
+    },
+    "Humans/Warlock/Electromancer": {
+      "attack": "magic_orb"
+    },
+    "Humans/Warlock/Pyromancer": {
+      "attack": "breath_stream"
+    },
+    "Monsters/Abyssal/AnglerCultist": {
+      "attack": "magic_orb",
+      "flash_blind": "lure_flash"
+    },
+    "Monsters/Abyssal/BarnacleGolem": {
+      "attack": "heavy_slam"
+    },
+    "Monsters/Abyssal/CrabBrute": {
+      "attack": "pincer_crush",
+      "shell_guard": "shield"
+    },
+    "Monsters/Abyssal/DeepseaHunter": {
+      "attack1": "spear_thrust",
+      "attack2": "spear_thrust",
+      "waterdash": "dash"
+    },
+    "Monsters/Abyssal/DrownedCaptain": {
+      "attack": "blade_overhead",
+      "ghost_anchor": "hook_chain"
+    },
+    "Monsters/Abyssal/Krakenspawn": {
+      "attack": "whip_lash",
+      "ink": "ink_splatter"
+    },
+    "Monsters/Abyssal/Siren": {
+      "attack": "magic_orb",
+      "charm_song": "breath_stream"
+    },
+    "Monsters/Abyssal/TideCaller": {
+      "attack": "magic_orb",
+      "wave": "tidal_wave"
+    },
+    "Monsters/Clockwork/ClockworkKing": {
+      "attack": "magic_orb",
+      "hover": "hover_glide",
+      "overload": "steam_vent"
+    },
+    "Monsters/Clockwork/ClockworkSniper": {
+      "attack": "ranged_gun",
+      "laser_aim": "laser_aim"
+    },
+    "Monsters/Clockwork/FlameAutomaton": {
+      "attack": "heavy_slam",
+      "spew": "breath_stream"
+    },
+    "Monsters/Clockwork/GearProwler": {
+      "attack": "monster_bite",
+      "pounce": "pounce"
+    },
+    "Monsters/Clockwork/SawbladeScamp": {
+      "attack": "saw_sparks",
+      "charge": "dash"
+    },
+    "Monsters/Clockwork/ShieldDrone": {
+      "attack": "laser_pulse",
+      "shield": "shield"
+    },
+    "Monsters/Clockwork/SteamGoliath": {
+      "attack": "heavy_slam",
+      "steam_burst": "steam_vent"
+    },
+    "Monsters/Clockwork/TeslaCore": {
+      "attack": "magic_orb",
+      "overload_pulse": "breath_stream"
+    },
+    "Monsters/Inferno/BrimstoneDemon": {
+      "attack1": "blade_overhead",
+      "attack2": "blade_horizontal"
+    },
+    "Monsters/Inferno/FireImp": {
+      "attack": "magic_orb",
+      "hop": "dash"
+    },
+    "Monsters/Inferno/FlameDancer": {
+      "attack": "whip_lash",
+      "whippull": "whip_lash"
+    },
+    "Monsters/Inferno/Hellhound": {
+      "attack": "monster_bite",
+      "flame_breath": "breath_stream"
+    },
+    "Monsters/Inferno/MagmaColossus": {
+      "attack": "heavy_slam",
+      "eruption": "magma_eruption"
+    },
+    "Monsters/Inferno/PitLord": {
+      "attack": "blade_overhead",
+      "rain_of_fire": "meteor_rain"
+    },
+    "Monsters/Swamp/Basilisk": {
+      "attack": "monster_bite"
+    },
+    "Monsters/Swamp/BogHag": {
+      "attack": "ranged_throw",
+      "spore": "breath_stream"
+    },
+    "Monsters/Swamp/FungalGiant": {
+      "attack": "heavy_slam",
+      "spore_aura": "breath_stream"
+    },
+    "Monsters/Swamp/Hydra": {
+      "attack": "triple_venom_bite",
+      "revive": "regen_spiral"
+    },
+    "Monsters/Swamp/MireFiend": {
+      "attack": "claw_rake"
+    },
+    "Monsters/Undead/Abomination": {
+      "attack1": "blade_overhead",
+      "attack2": "hook_chain"
+    },
+    "Monsters/Undead/Banshee": {
+      "attack1": "claw_rake",
+      "attack2": "breath_stream"
+    },
+    "Monsters/Undead/BoneReaper": {
+      "attack1": "blade_overhead",
+      "spin": "blade_horizontal"
+    },
+    "Monsters/Undead/DreadKnight": {
+      "attack1": "blade_overhead",
+      "attack2": "blade_horizontal"
+    },
+    "Monsters/Undead/GraveDigger": {
+      "attack": "heavy_slam",
+      "tomb_place": "grave_summon"
+    },
+    "Monsters/Undead/Lich": {
+      "attack": "magic_orb",
+      "frost_cast": "breath_stream"
+    },
+    "Monsters/Undead/Wraith": {
+      "attack": "claw_rake",
+      "phase": "dash"
+    },
+    "Monsters/Void/AbyssTentacle": {
+      "attack": "whip_lash"
+    },
+    "Monsters/Void/AstralDevourer": {
+      "attack": "monster_bite"
+    },
+    "Monsters/Void/CosmicWeaver": {
+      "attack": "magic_orb",
+      "gravity_net": "gravity_web"
+    },
+    "Monsters/Void/RiftColossus": {
+      "attack": "heavy_slam",
+      "rift_open": "rift_crack"
+    },
+    "Monsters/Void/RiftStalker": {
+      "attack1": "claw_rake",
+      "roll": "dash"
+    },
+    "Monsters/Void/VoidBehemoth": {
+      "attack": "heavy_slam",
+      "blackhole": "blackhole_vortex"
+    },
+    "Monsters/Void/VoidLarva": {
+      "attack": "monster_bite",
+      "infest": "breath_stream"
+    }
+  }
+}

@@ -1,5 +1,5 @@
 extends RefCounted
-const Typography = preload("res://scripts/views/typography.gd")
+const Typography = preload("res://scripts/views/shared/typography.gd")
 const ThemeResource = preload("res://assets/ui/game_theme.tres")
 
 func run(tree: SceneTree, check: Callable) -> void:

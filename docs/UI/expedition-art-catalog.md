@@ -6,16 +6,16 @@
 
 | 美术编号 | 场景 | 地形与氛围 |
 | --- | --- | --- |
-| 1–5 | 风语林地 | 苔岩、疏林、溪瀑、灰绿雾谷 |
-| 6–10 | 琥珀荒原 | 页岩、碎石高地、深谷和风尘 |
-| 11–15 | 暮色遗迹 | 残桥、古石柱、侵蚀基座和冷雾 |
-| 16–20 | 苍苇泽地 | 苇沼、泥炭湿岩、根系和细雨 |
-| 21–25 | 幽菌岩窟 | 石灰岩、菌架、矿道木架和孢子 |
-| 26–30 | 苍晶深窟 | 板岩、低饱和度苍晶、地下水和细微反光 |
-| 31–35 | 霜枝寒林 | 霜枝、冻土、薄雪和冷杉根系 |
-| 36–40 | 寂雪群岭 | 风蚀雪岭、冻裂花岗岩和碎雪 |
-| 41–45 | 玄岩裂谷 | 玄武岩柱、干涸裂谷和微量灰烬 |
-| 46–50 | 灰烬古垒 | 旧堡残墙、石砌基座、枯根和灰尘 |
+| 1–5 | 风林 | 苔岩、疏林、溪瀑、灰绿雾谷 |
+| 6–10 | 秋原 | 页岩、碎石高地、深谷和风尘 |
+| 11–15 | 古迹 | 残桥、古石柱、侵蚀基座和冷雾 |
+| 16–20 | 苇泽 | 苇沼、泥炭湿岩、根系和细雨 |
+| 21–25 | 菌窟 | 石灰岩、菌架、矿道木架和孢子 |
+| 26–30 | 晶洞 | 板岩、低饱和度苍晶、地下水和细微反光 |
+| 31–35 | 霜林 | 霜枝、冻土、薄雪和冷杉根系 |
+| 36–40 | 雪岭 | 风蚀雪岭、冻裂花岗岩和碎雪 |
+| 41–45 | 岩谷 | 玄武岩柱、干涸裂谷和微量灰烬 |
+| 46–50 | 古垒 | 旧堡残墙、石砌基座、枯根和灰尘 |
 
 全部沿用正面2D像素风、统一左上受光、低饱和度材料色和透明轮廓。地标均有独立原图与轮廓，不以换色替代新图。画面文字继续仅显示「第一关」至「第五十关」，无文字底板。
 
@@ -29,16 +29,18 @@
 
 | 内容 | 文件 |
 | --- | --- |
-| 分组与材质制作说明 | [regions.art.json](../../assets/backgrounds/authoring/source/expedition/biomes/regions.art.json) |
-| 场景源图与完整提示词 | [biomes/](../../assets/backgrounds/authoring/source/expedition/biomes/README.md)、[expansion.prompts.json](../../assets/backgrounds/authoring/source/expedition/biomes/expansion.prompts.json) |
-| 35张新增地标完整提示词及源图路径 | [landmarks.expansion-prompts.json](../../assets/ui/icons/source/expedition/landmarks.expansion-prompts.json) |
+| 分组与材质制作说明 | [regions.art.json](../../archive/sources/backgrounds/authoring/source/expedition/biomes/regions.art.json) |
+| 场景源图与完整提示词 | biomes/、expansion.prompts.json |
+| 历史地标生图提示词归档 | retired_expedition_shaders_and_prompts_20261128 |
 | 50张运行地标及锚点、哈希 | [expedition_landmarks.png](../../assets/ui/icons/frames/expedition/expedition_landmarks.png)、[landmarks.json](../../assets/ui/icons/frames/expedition/landmarks.json) |
 | 场景运行清单 | [regions.json](../../assets/backgrounds/metadata/expedition/regions.json)、[biomes.json](../../assets/backgrounds/metadata/expedition/biomes.json) |
 | 独立可交互美术预览 | [expedition_art_gallery.tscn](../../scenes/dev/previews/expedition_art_gallery.tscn) |
 
-源图由内置`image_gen`逐件生成，保留原图颜色。编译器使用近邻采样和二值透明，地标192×192、脚底(96,176)，远景与岩土768×384，前景192×192。共享远景和岩土图集为768×3840，各有法线；渲染只采样当前位置相邻的两种地貌。
+早期制作源图与提示词存放在归档目录。当前地标及地貌层的像素版本由下方生成器重绘，编译器读取生成结果。编译器使用近邻采样和二值透明，地标192×192、脚底(96,176)，远景与岩土768×384，前景192×192。共享远景和岩土图集为768×3840，各有法线；渲染只采样当前位置相邻的两种地貌。
 
 ```sh
+uv run --with pillow python tools/icons/generate_shogi_landmarks.py
+uv run --with pillow python tools/backgrounds/generate_pixel_expedition_biomes.py
 uv run --with pillow python tools/icons/build_expedition_landmarks.py
 uv run --with pillow python tools/backgrounds/build_expedition_layers.py
 uv run --with pillow python tools/check_expedition_art.py
@@ -54,4 +56,4 @@ Godot --path . scenes/dev/previews/expedition_art_gallery.tscn
 为与本阵、居所、历书及全站无描边像素规范保持同一精细像素质感，50 枚远征地标与 10 组路线地貌已升级为程序化精绘像素版本（沿用既有路径、尺寸、脚底锚点 `(96,176)` 与 Godot 导入身份）：
 
 - **浮世绘和风微缩建筑地标**：`tools/icons/generate_shogi_landmarks.py` 在 `96×96` 逻辑网格（2× 近邻放大至 `192×192`）上按 10 个章节各自的矿彩色板与地貌特征，为 5 类关卡分别绘制轮廓鲜明的和风微缩建筑（`outpost` 瞭望哨塔/石灯笼、`pass` 鸟居/拱桥/关隘、`supply` 栈仓/补给棚、`camp` 阵幕营帐与篝火、`duel` 多层神社大殿/城楼天守），再经 `tools/icons/build_expedition_landmarks.py` 打包至 `expedition_landmarks.png`。升级前旧版地标归档于 `archive/icons/expedition_landmarks_before_shogi_20261127/`。
-- **兵法沙盘等高像素地貌**：`tools/backgrounds/generate_pixel_expedition_biomes.py` 在 `384×192` 精细像素网格（2× 近邻放大至 `768×384`）上重绘 10 组远景、岩土剖面与 `sunlit_valley.png`，采用暖和纸矿彩色阶与等高台地浮雕。升级前地貌源图归档于 `archive/backgrounds/expedition_biomes_before_pixel_20261127/`。
+- **兵法沙盘等高像素地貌**：`tools/backgrounds/generate_pixel_expedition_biomes.py` 在原生 `768×384` 全分辨率像素网格上绘制 10 组远景、岩土剖面与 `sunlit_valley.png`，采用浮世绘青绿和纸矿彩色阶与等高台地浮雕（旧版暗岩归档包已按设计基调统一决策清理）。

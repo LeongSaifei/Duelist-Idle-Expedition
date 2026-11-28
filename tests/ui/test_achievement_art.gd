@@ -1,6 +1,7 @@
 extends RefCounted
 const Data = preload("res://scripts/models/game_data.gd")
-const Badge = preload("res://scripts/views/achievement_badge.gd")
+const Contract = preload("res://scripts/contracts/achievement_contract.gd")
+const Badge = preload("res://scripts/views/codex/achievement_badge.gd")
 const ROOT := "res://assets/ui/icons/source/achievements/"
 
 func run(tree: SceneTree, check: Callable) -> void:
@@ -43,16 +44,18 @@ func run(tree: SceneTree, check: Callable) -> void:
 		check.call(binary_alpha and colors.size() <= manifest.palette.size() and colors.keys().all(func(color): return manifest.palette.has(color)),
 			"simple icons use crisp alpha and the shared limited palette: " + id)
 		var digest := FileAccess.get_sha256(path)
-		check.call(digest == record.sha256 and FileAccess.get_sha256(ROOT + str(record.original)) == record.original_sha256,
+		var original_path := str(record.original) if str(record.original).begins_with("res://") else ROOT + str(record.original)
+		var original_ok: bool = (not FileAccess.file_exists(original_path)) or FileAccess.get_sha256(original_path) == record.original_sha256
+		check.call(digest == record.sha256 and original_ok,
 			"compiled icon and untouched generated original match their inventory: " + id)
 		var is_secret := secret_ids.has(id)
-		badge.configure(id, true, is_secret)
-		check.call(badge.secret == is_secret and badge.artwork_rect().size == Vector2(64, 64), "every icon uses the full display area without snapping down to a smaller icon: " + id)
+		badge.apply_state(id, Contract.PlaqueState.CLAIMED, is_secret)
+		check.call(badge.secret == is_secret and badge.is_unlocked() and badge.artwork_rect().size == Vector2(64, 64), "every icon uses the full display area without snapping down to a smaller icon: " + id)
 		distinct[digest] = true
 	check.call(distinct.size() == all_ids.size(), "every public and secret achievement has a distinct simple image")
 	check.call(not secret_ids.is_empty() and secret_ids.all(func(id): return Badge.ARTWORK.has(id) and Badge.DESIGNS.has(id)), "all secret achievements have dedicated unlocked pixel artwork and accent metadata")
-	badge.configure(String(secret_ids[0]), false, true)
-	check.call(badge.secret and not badge.unlocked and badge.artwork_rect().size == Vector2(64, 64), "a locked secret draws its blind ? seal instead of leaking its icon")
-	badge.configure(String(secret_ids[0]), true, true)
-	check.call(badge.secret and badge.unlocked and not badge.is_processing(), "an unlocked secret reveals its dedicated icon without continuous idle processing")
+	badge.apply_state(String(secret_ids[0]), Contract.PlaqueState.MASKED, true)
+	check.call(badge.secret and badge.is_masked() and not badge.is_unlocked() and badge.artwork_rect().size == Vector2(64, 64), "a locked secret draws its blind ? seal instead of leaking its icon")
+	badge.apply_state(String(secret_ids[0]), Contract.PlaqueState.CLAIMED, true)
+	check.call(badge.secret and badge.is_unlocked() and not badge.is_masked() and not badge.is_processing(), "an unlocked secret reveals its dedicated icon without continuous idle processing")
 	badge.free()

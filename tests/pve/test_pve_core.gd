@@ -5,8 +5,8 @@ extends SceneTree
 ## 形态：SceneTree 脚本，_initialize() 跑全部用例，逐条 PASS/FAIL，末尾 SUMMARY。
 ## 只读实现与 data/pve/**；本文件是唯一可写产品文件。
 
-const Level = preload("res://scripts/pve/pve_level.gd")
-const Sim = preload("res://scripts/pve/pve_sim.gd")
+const Level = preload("res://tools/pve/scripts/pve_level.gd")
+const Sim = preload("res://tools/pve/scripts/pve_sim.gd")
 const Config = preload("res://scripts/battle_core/battle_config.gd")
 
 const STEP := 1.0 / 60.0

@@ -1,0 +1,88 @@
+class_name AppServices
+extends RefCounted
+## Explicit, non-Autoload service container assembled at the composition root (main.gd).
+## Supports tree-scoped lookup via AppServices.of(node) and stackable test scopes so
+## headless unit tests stay 100% isolated without global singleton leaks.
+
+const META_KEY := &"app_services"
+
+var bus: AppEventBus
+var audio: AudioService
+var input: InputRouter
+var pages: PageRegistry
+var actions: ActionRegistry
+var notifications: NotificationService
+var logger: GameLogger
+
+static var _test_scopes: Array[AppServices] = []
+
+
+func _init() -> void:
+	bus = AppEventBus.new()
+	audio = AudioService.new(bus)
+	input = InputRouter.new()
+	pages = PageRegistry.new(bus)
+	actions = ActionRegistry.new(bus)
+	notifications = NotificationService.new(bus)
+	logger = GameLogger.new(bus)
+
+
+static func install(root_node: Node, services: AppServices) -> void:
+	if is_instance_valid(root_node):
+		root_node.set_meta(META_KEY, services)
+
+
+static func uninstall(root_node: Node) -> void:
+	if is_instance_valid(root_node) and root_node.has_meta(META_KEY):
+		root_node.remove_meta(META_KEY)
+
+
+static func push_test_scope(services: AppServices) -> void:
+	_test_scopes.append(services)
+
+
+static func pop_test_scope() -> void:
+	if not _test_scopes.is_empty():
+		_test_scopes.pop_back()
+
+
+static func of(node: Node = null) -> AppServices:
+	var cursor := node
+	while is_instance_valid(cursor):
+		if cursor.has_meta(META_KEY):
+			var found: Variant = cursor.get_meta(META_KEY)
+			if found is AppServices:
+				return found
+		cursor = cursor.get_parent()
+	if not _test_scopes.is_empty():
+		return _test_scopes[_test_scopes.size() - 1]
+	return null
+
+
+func export_diagnostic_bundle(path: String, extra: Dictionary = {}) -> Error:
+	if logger == null:
+		return ERR_UNAVAILABLE
+	var ctx := {
+		"active_page": bus.last_page if bus != null else "",
+		"motion_enabled": bus.last_motion_enabled if bus != null else true,
+		"audio": audio.export_preferences() if audio != null else {},
+		"registered_pages": pages.keys() if pages != null else [],
+		"action_domains": actions.registered_domains() if actions != null else {},
+		"recent_notifications": notifications.history(24) if notifications != null else [],
+	}
+	ctx.merge(extra, true)
+	return logger.export_diagnostic_json(path, ctx)
+
+
+func dispose() -> void:
+	if notifications != null:
+		notifications.clear_presenters()
+		notifications.clear_history()
+	if logger != null:
+		logger.clear()
+	if pages != null:
+		pages.clear()
+	if input != null:
+		input.clear()
+	if bus != null:
+		bus.clear_all()

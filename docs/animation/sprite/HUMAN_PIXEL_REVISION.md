@@ -5,9 +5,9 @@
 本轮完成后期31位人类角色及41个附属特效资源；原前38号素材与已确认的时灵法师造型保持不变。
 正式PNG共1559张：角色动作1332张、附属特效227张。
 
-![正式场景总览](previews/humans_simple_20261110/overview.png)
+`正式场景总览`（旧过程素材已清理）
 
-[待机动画总览](previews/humans_simple_20261110/overview.gif)包含31位本轮角色与时灵法师基准，来自Godot正式场景，共用3倍世界比例。
+`待机动画总览`包含31位本轮角色与时灵法师基准，来自Godot正式场景，共用3倍世界比例。
 
 ## 统一标准
 
@@ -25,37 +25,37 @@
 
 | 编号 | 角色 | 身体净高 | 正式PNG | 工作目录与预览 |
 | ---: | --- | ---: | ---: | --- |
-| 47 | 重弩士 · Ballista | 48px | 38 | [Ballista](concepts/Ballista/simple_pixel_20261109/README.md) · [动画](concepts/Ballista/simple_pixel_20261109/preview.gif) |
-| 48 | 荒原陷捕 · Trapper | 40px | 56 | [Trapper](concepts/Trapper/simple_pixel_20261109/README.md) · [动画](concepts/Trapper/simple_pixel_20261109/preview.gif) |
-| 49 | 风行者 · Windrunner | 40px | 45 | [Windrunner](concepts/Windrunner/simple_pixel_20261109/README.md) · [动画](concepts/Windrunner/simple_pixel_20261109/preview.gif) |
-| 50 | 剧毒使 · Poisoner | 38px | 55 | [Poisoner](concepts/Poisoner/simple_pixel_20261109/README.md) · [动画](concepts/Poisoner/simple_pixel_20261109/preview.gif) |
-| 51 | 决斗家 · Duelist | 48px | 44 | [Duelist](concepts/Duelist/simple_pixel_20261109/README.md) · [动画](concepts/Duelist/simple_pixel_20261109/preview.gif) |
-| 66 | 符文魔剑 · Spellblade | 50px | 54 | [Spellblade](concepts/Spellblade/simple_pixel_20261109/README.md) · [动画](concepts/Spellblade/simple_pixel_20261109/preview.gif) |
-| 67 | 异端审判 · Inquisitor | 52px | 46 | [Inquisitor](concepts/Inquisitor/simple_pixel_20261109/README.md) · [动画](concepts/Inquisitor/simple_pixel_20261109/preview.gif) |
-| 69 | 火炮重手 · Cannoneer | 48px | 43 | [Cannoneer](concepts/Cannoneer/simple_pixel_20261109/README.md) · [动画](concepts/Cannoneer/simple_pixel_20261109/preview.gif) |
-| 70 | 训鹰猎侠 · Falconer | 42px | 59 | [Falconer](concepts/Falconer/simple_pixel_20261109/README.md) · [动画](concepts/Falconer/simple_pixel_20261109/preview.gif) |
-| 71 | 怪盗幻影 · PhantomThief | 38px | 48 | [PhantomThief](concepts/PhantomThief/simple_pixel_20261109/README.md) · [动画](concepts/PhantomThief/simple_pixel_20261109/preview.gif) |
-| 86 | 铁拳武僧 · IronFist | 50px | 54 | [IronFist](concepts/IronFist/simple_pixel_20261109/README.md) · [动画](concepts/IronFist/simple_pixel_20261109/preview.gif) |
-| 87 | 狂人药剂 · MadChemist | 42px | 61 | [MadChemist](concepts/MadChemist/simple_pixel_20261109/README.md) · [动画](concepts/MadChemist/simple_pixel_20261109/preview.gif) |
-| 88 | 灵风行者 · WindDancer | 40px | 46 | [WindDancer](concepts/WindDancer/simple_pixel_20261109/README.md) · [动画](concepts/WindDancer/simple_pixel_20261109/preview.gif) |
-| 89 | 纵火先锋 · Pyromaniac | 48px | 52 | [Pyromaniac](concepts/Pyromaniac/simple_pixel_20261109/README.md) · [动画](concepts/Pyromaniac/simple_pixel_20261109/preview.gif) |
-| 97 | 浪人 · Ronin | 50px | 50 | [Ronin](concepts/Ronin/simple_pixel_20261109/README.md) · [动画](concepts/Ronin/simple_pixel_20261109/preview.gif) |
-| 98 | 破军 · Kensei | 52px | 50 | [Kensei](concepts/Kensei/simple_pixel_20261109/README.md) · [动画](concepts/Kensei/simple_pixel_20261109/preview.gif) |
-| 99 | 禁卫 · Guardian | 52px | 50 | [Guardian](concepts/Guardian/simple_pixel_20261109/README.md) · [动画](concepts/Guardian/simple_pixel_20261109/preview.gif) |
-| 100 | 十字军 · Crusader | 52px | 50 | [Crusader](concepts/Crusader/simple_pixel_20261109/README.md) · [动画](concepts/Crusader/simple_pixel_20261109/preview.gif) |
-| 101 | 执旗官 · Banneret | 50px | 48 | [Banneret](concepts/Banneret/simple_pixel_20261109/README.md) · [动画](concepts/Banneret/simple_pixel_20261109/preview.gif) |
-| 102 | 火炎术士 · Pyromancer | 61px | 54 | [Pyromancer](concepts/Pyromancer/simple_pixel_20261109/README.md) · [动画](concepts/Pyromancer/simple_pixel_20261109/preview.gif) |
-| 103 | 雷鸣术士 · Electromancer | 61px | 42 | [Electromancer](concepts/Electromancer/simple_pixel_20261109/README.md) · [动画](concepts/Electromancer/simple_pixel_20261109/preview.gif) |
-| 104 | 执政官 · Archon | 61px | 48 | [Archon](concepts/Archon/simple_pixel_20261109/README.md) · [动画](concepts/Archon/simple_pixel_20261109/preview.gif) |
-| 105 | 狙击手 · Sharpshooter | 40px | 54 | [Sharpshooter](concepts/Sharpshooter/simple_pixel_20261109/README.md) · [动画](concepts/Sharpshooter/simple_pixel_20261109/preview.gif) |
-| 106 | 夜行猎手 · Nightstalker | 38px | 50 | [Nightstalker](concepts/Nightstalker/simple_pixel_20261109/README.md) · [动画](concepts/Nightstalker/simple_pixel_20261109/preview.gif) |
-| 107 | 影忍 · Shinobi | 38px | 53 | [Shinobi](concepts/Shinobi/simple_pixel_20261109/README.md) · [动画](concepts/Shinobi/simple_pixel_20261109/preview.gif) |
-| 108 | 醉拳宗师 · DrunkenFist | 50px | 56 | [DrunkenFist](concepts/DrunkenFist/simple_pixel_20261109/README.md) · [动画](concepts/DrunkenFist/simple_pixel_20261109/preview.gif) |
-| 109 | 禅心尊者 · ZenMaster | 58px | 48 | [ZenMaster](concepts/ZenMaster/simple_pixel_20261109/README.md) · [动画](concepts/ZenMaster/simple_pixel_20261109/preview.gif) |
-| 110 | 虎拳煞 · TigerClaw | 50px | 50 | [TigerClaw](concepts/TigerClaw/simple_pixel_20261109/README.md) · [动画](concepts/TigerClaw/simple_pixel_20261109/preview.gif) |
-| 111 | 萃毒师 · Toxicologist | 42px | 59 | [Toxicologist](concepts/Toxicologist/simple_pixel_20261109/README.md) · [动画](concepts/Toxicologist/simple_pixel_20261109/preview.gif) |
-| 112 | 投弹工匠 · Bapper | 40px | 48 | [Bapper](concepts/Bapper/simple_pixel_20261109/README.md) · [动画](concepts/Bapper/simple_pixel_20261109/preview.gif) |
-| 113 | 鸟嘴医者 · PlagueDoctor | 58px | 48 | [PlagueDoctor](concepts/PlagueDoctor/simple_pixel_20261109/README.md) · [动画](concepts/PlagueDoctor/simple_pixel_20261109/preview.gif) |
+| 47 | 重弩士 · Ballista | 48px | 38 | `Ballista` · `动画` |
+| 48 | 荒原陷捕 · Trapper | 40px | 56 | `Trapper` · `动画` |
+| 49 | 风行者 · Windrunner | 40px | 45 | `Windrunner` · `动画` |
+| 50 | 剧毒使 · Poisoner | 38px | 55 | `Poisoner` · `动画` |
+| 51 | 决斗家 · Duelist | 48px | 44 | `Duelist` · `动画` |
+| 66 | 符文魔剑 · Spellblade | 50px | 54 | `Spellblade` · `动画` |
+| 67 | 异端审判 · Inquisitor | 52px | 46 | `Inquisitor` · `动画` |
+| 69 | 火炮重手 · Cannoneer | 48px | 43 | `Cannoneer` · `动画` |
+| 70 | 训鹰猎侠 · Falconer | 42px | 59 | `Falconer` · `动画` |
+| 71 | 怪盗幻影 · PhantomThief | 38px | 48 | `PhantomThief` · `动画` |
+| 86 | 铁拳武僧 · IronFist | 50px | 54 | `IronFist` · `动画` |
+| 87 | 狂人药剂 · MadChemist | 42px | 61 | `MadChemist` · `动画` |
+| 88 | 灵风行者 · WindDancer | 40px | 46 | `WindDancer` · `动画` |
+| 89 | 纵火先锋 · Pyromaniac | 48px | 52 | `Pyromaniac` · `动画` |
+| 97 | 浪人 · Ronin | 50px | 50 | `Ronin` · `动画` |
+| 98 | 破军 · Kensei | 52px | 50 | `Kensei` · `动画` |
+| 99 | 禁卫 · Guardian | 52px | 50 | `Guardian` · `动画` |
+| 100 | 十字军 · Crusader | 52px | 50 | `Crusader` · `动画` |
+| 101 | 执旗官 · Banneret | 50px | 48 | `Banneret` · `动画` |
+| 102 | 火炎术士 · Pyromancer | 61px | 54 | `Pyromancer` · `动画` |
+| 103 | 雷鸣术士 · Electromancer | 61px | 42 | `Electromancer` · `动画` |
+| 104 | 执政官 · Archon | 61px | 48 | `Archon` · `动画` |
+| 105 | 狙击手 · Sharpshooter | 40px | 54 | `Sharpshooter` · `动画` |
+| 106 | 夜行猎手 · Nightstalker | 38px | 50 | `Nightstalker` · `动画` |
+| 107 | 影忍 · Shinobi | 38px | 53 | `Shinobi` · `动画` |
+| 108 | 醉拳宗师 · DrunkenFist | 50px | 56 | `DrunkenFist` · `动画` |
+| 109 | 禅心尊者 · ZenMaster | 58px | 48 | `ZenMaster` · `动画` |
+| 110 | 虎拳煞 · TigerClaw | 50px | 50 | `TigerClaw` · `动画` |
+| 111 | 萃毒师 · Toxicologist | 42px | 59 | `Toxicologist` · `动画` |
+| 112 | 投弹工匠 · Bapper | 40px | 48 | `Bapper` · `动画` |
+| 113 | 鸟嘴医者 · PlagueDoctor | 58px | 48 | `PlagueDoctor` · `动画` |
 
 ## 可追溯修复
 

@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/views/overlay_scroll_container.gd" id="overlay_scroll"]
-[ext_resource type="Script" path="res://scripts/views/pvp_page.gd" id="pvp_page_script"]
+[ext_resource type="Script" path="res://scripts/views/shared/overlay_scroll_container.gd" id="overlay_scroll"]
+[ext_resource type="Script" path="res://scripts/views/expedition/pvp_page.gd" id="pvp_page_script"]
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="shared_6"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/source/camp/party.svg" id="samurai_party"]
 
@@ -43,7 +43,7 @@ size_flags_horizontal = 3
 size_flags_vertical = 4
 theme_override_colors/font_color = Color(0.28627451, 0.23137255, 0.17647059, 1)
 text = "出战 3 / 4 人
-莱恩 · 守卫  /  希尔 · 游侠  /  露米 · 圣骑士"
+莱恩 · 重卫  /  希尔 · 弓侍  /  露米 · 祈师"
 autowrap_mode = 3
 metadata/game_ref = "pvp_party"
 

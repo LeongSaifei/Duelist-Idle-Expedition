@@ -1,5 +1,5 @@
 extends SceneTree
-const Library = preload("res://scripts/views/character_library.gd")
+const Library = preload("res://scripts/views/shared/character_library.gd")
 var checks := 0
 var failures := 0
 

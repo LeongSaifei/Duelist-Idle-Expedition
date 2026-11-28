@@ -36,3 +36,11 @@ static func texture(kind: String, vertical: bool=false) -> Texture2D:
 	if vertical:image.rotate_90(CLOCKWISE)
 	_textures[key]=ImageTexture.create_from_image(image)
 	return _textures[key]
+
+
+static func _static_init() -> void:
+	preload("res://scripts/services/cache_registry.gd").register(clear_cache)
+
+
+static func clear_cache() -> void:
+	_textures.clear()

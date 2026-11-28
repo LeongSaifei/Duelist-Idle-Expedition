@@ -1,5 +1,7 @@
 # 后续魔物简约像素重绘
 
+各批次页面保留姿势、锚点、提示词和可用的生成记录。部分批次未随当前工作树附带独立母图，最终角色资源与早期版本的去向见各页所列目录。
+
 [角色资料说明](README.md) · [动画与美术资料](../README.md) · [素材表](sprite_list.xlsx)
 
 本轮41只魔物及其43套附属特效已全部接入游戏，过时的正式素材及制作输入已归档。
@@ -15,47 +17,47 @@
 
 | 编号 | 魔物 | 待补母图 | PNG | 当前状态 |
 | ---: | --- | ---: | ---: | --- |
-| 39 | [哀恸女妖](concepts/Banshee/simple_pixel_20261110/) | 0 | 44 | 已接入 |
-| 40 | [憎恶巨怪](concepts/Abomination/simple_pixel_20261110/) | 0 | 50 | 已接入 |
-| 41 | [天灾死骑](concepts/DreadKnight/simple_pixel_20261110/) | 0 | 44 | 已接入 |
-| 42 | [裂隙刃魔](concepts/RiftStalker/simple_pixel_20261110/) | 0 | 42 | 已接入 |
-| 43 | [深渊触手](concepts/AbyssTentacle/simple_pixel_20261110/) | 0 | 28 | 已接入 |
-| 44 | [星界噬者](concepts/AstralDevourer/simple_pixel_20261110/) | 0 | 48 | 已接入 |
-| 45 | [石化巨蜥](concepts/Basilisk/simple_pixel_20261110/) | 0 | 36 | 已接入 |
-| 46 | [沼泽巫妪](concepts/BogHag/simple_pixel_20261110/) | 0 | 54 | 已接入 |
-| 58 | [天灾巫妖](concepts/Lich/simple_pixel_20261110/) | 0 | 48 | 已接入 |
-| 59 | [白骨收割](concepts/BoneReaper/simple_pixel_20261110/) | 0 | 42 | 已接入 |
-| 60 | [掘墓人](concepts/GraveDigger/simple_pixel_20261110/) | 0 | 49 | 已接入 |
-| 61 | [星界织机](concepts/CosmicWeaver/simple_pixel_20261110/) | 0 | 54 | 已接入 |
-| 62 | [虚空幼虫](concepts/VoidLarva/simple_pixel_20261110/) | 0 | 54 | 已接入 |
-| 63 | [裂隙巨神](concepts/RiftColossus/simple_pixel_20261110/) | 0 | 49 | 已接入 |
-| 64 | [毒沼九头](concepts/Hydra/simple_pixel_20261110/) | 0 | 48 | 已接入 |
-| 65 | [菌丝巨人](concepts/FungalGiant/simple_pixel_20261110/) | 0 | 48 | 已接入 |
-| 78 | [蒸汽巨像](concepts/SteamGoliath/simple_pixel_20261110/) | 0 | 48 | 已接入 |
-| 79 | [发条狙手](concepts/ClockworkSniper/simple_pixel_20261110/) | 0 | 48 | 已接入 |
-| 80 | [磁暴球核](concepts/TeslaCore/simple_pixel_20261110/) | 0 | 54 | 已接入 |
-| 81 | [锯刃发条](concepts/SawbladeScamp/simple_pixel_20261110/) | 0 | 48 | 已接入 |
-| 82 | [巨螯潮蟹](concepts/CrabBrute/simple_pixel_20261110/) | 0 | 42 | 已接入 |
-| 83 | [溺亡船长](concepts/DrownedCaptain/simple_pixel_20261110/) | 0 | 54 | 已接入 |
-| 84 | [深海塞壬](concepts/Siren/simple_pixel_20261110/) | 0 | 60 | 已接入 |
-| 85 | [鮟鱇密使](concepts/AnglerCultist/simple_pixel_20261110/) | 0 | 48 | 已接入 |
-| 90 | [地狱恶犬](concepts/Hellhound/simple_pixel_20261110/) | 0 | 54 | 已接入 |
-| 91 | [深渊狱主](concepts/PitLord/simple_pixel_20261110/) | 0 | 54 | 已接入 |
-| 114 | [泥沼魔怪](concepts/MireFiend/simple_pixel_20261110/) | 0 | 42 | 已接入 |
-| 115 | [幽魂恶鬼](concepts/Wraith/simple_pixel_20261110/) | 0 | 48 | 已接入 |
-| 116 | [虚空巨怪](concepts/VoidBehemoth/simple_pixel_20261110/) | 0 | 48 | 已接入 |
-| 117 | [齿轮潜伏](concepts/GearProwler/simple_pixel_20261110/) | 0 | 48 | 已接入 |
-| 118 | [机巧工皇](concepts/ClockworkKing/simple_pixel_20261110/) | 0 | 48 | 已接入 |
-| 119 | [炽炉傀儡](concepts/FlameAutomaton/simple_pixel_20261110/) | 0 | 48 | 已接入 |
-| 120 | [护盾工蜂](concepts/ShieldDrone/simple_pixel_20261110/) | 0 | 54 | 已接入 |
-| 121 | [潮汐先知](concepts/TideCaller/simple_pixel_20261110/) | 0 | 48 | 已接入 |
-| 122 | [海妖幼体](concepts/Krakenspawn/simple_pixel_20261110/) | 0 | 48 | 已接入 |
-| 123 | [深渊猎手](concepts/DeepseaHunter/simple_pixel_20261110/) | 0 | 56 | 已接入 |
-| 124 | [藤壶魔像](concepts/BarnacleGolem/simple_pixel_20261110/) | 0 | 42 | 已接入 |
-| 125 | [烈焰炎鬼](concepts/FireImp/simple_pixel_20261110/) | 0 | 54 | 已接入 |
-| 126 | [熔岩巨神](concepts/MagmaColossus/simple_pixel_20261110/) | 0 | 48 | 已接入 |
-| 127 | [硫磺魔将](concepts/BrimstoneDemon/simple_pixel_20261110/) | 0 | 50 | 已接入 |
-| 128 | [烈焰魅魔](concepts/FlameDancer/simple_pixel_20261110/) | 0 | 48 | 已接入 |
+| 39 | `哀恸女妖` | 0 | 44 | 已接入 |
+| 40 | `憎恶巨怪` | 0 | 50 | 已接入 |
+| 41 | `天灾死骑` | 0 | 44 | 已接入 |
+| 42 | `裂隙刃魔` | 0 | 42 | 已接入 |
+| 43 | `深渊触手` | 0 | 28 | 已接入 |
+| 44 | `星界噬者` | 0 | 48 | 已接入 |
+| 45 | `石化巨蜥` | 0 | 36 | 已接入 |
+| 46 | `沼泽巫妪` | 0 | 54 | 已接入 |
+| 58 | `天灾巫妖` | 0 | 48 | 已接入 |
+| 59 | `白骨收割` | 0 | 42 | 已接入 |
+| 60 | `掘墓人` | 0 | 49 | 已接入 |
+| 61 | `星界织机` | 0 | 54 | 已接入 |
+| 62 | `虚空幼虫` | 0 | 54 | 已接入 |
+| 63 | `裂隙巨神` | 0 | 49 | 已接入 |
+| 64 | `毒沼九头` | 0 | 48 | 已接入 |
+| 65 | `菌丝巨人` | 0 | 48 | 已接入 |
+| 78 | `蒸汽巨像` | 0 | 48 | 已接入 |
+| 79 | `发条狙手` | 0 | 48 | 已接入 |
+| 80 | `磁暴球核` | 0 | 54 | 已接入 |
+| 81 | `锯刃发条` | 0 | 48 | 已接入 |
+| 82 | `巨螯潮蟹` | 0 | 42 | 已接入 |
+| 83 | `溺亡船长` | 0 | 54 | 已接入 |
+| 84 | `深海塞壬` | 0 | 60 | 已接入 |
+| 85 | `鮟鱇密使` | 0 | 48 | 已接入 |
+| 90 | `地狱恶犬` | 0 | 54 | 已接入 |
+| 91 | `深渊狱主` | 0 | 54 | 已接入 |
+| 114 | `泥沼魔怪` | 0 | 42 | 已接入 |
+| 115 | `幽魂恶鬼` | 0 | 48 | 已接入 |
+| 116 | `虚空巨怪` | 0 | 48 | 已接入 |
+| 117 | `齿轮潜伏` | 0 | 48 | 已接入 |
+| 118 | `机巧工皇` | 0 | 48 | 已接入 |
+| 119 | `炽炉傀儡` | 0 | 48 | 已接入 |
+| 120 | `护盾工蜂` | 0 | 54 | 已接入 |
+| 121 | `潮汐先知` | 0 | 48 | 已接入 |
+| 122 | `海妖幼体` | 0 | 48 | 已接入 |
+| 123 | `深渊猎手` | 0 | 56 | 已接入 |
+| 124 | `藤壶魔像` | 0 | 42 | 已接入 |
+| 125 | `烈焰炎鬼` | 0 | 54 | 已接入 |
+| 126 | `熔岩巨神` | 0 | 48 | 已接入 |
+| 127 | `硫磺魔将` | 0 | 50 | 已接入 |
+| 128 | `烈焰魅魔` | 0 | 48 | 已接入 |
 
 ## 查看已完成素材
 

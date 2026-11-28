@@ -116,16 +116,19 @@ void fragment() {
 		lan_l = vec2(0.279, 0.246);
 		lan_r = vec2(0.639, 0.246);
 	}
-	float lan_power = mix(0.10, 0.30, max(night, twilight * 0.55)) * (1.0 + min(tier, 4.0) * 0.04);
-	float pool_l = radial_pool(q_uv, lan_l, vec2(0.13, 0.21)) * flicker_a;
-	float pool_r = radial_pool(q_uv, lan_r, vec2(0.13, 0.21)) * flicker_b;
-	color += vec3(1.0, 0.78, 0.38) * (pool_l + pool_r) * lan_power;
+	float lan_power = mix(0.18, 0.36, max(night, twilight * 0.55)) * (1.0 + min(tier, 4.0) * 0.04);
+	float pool_l = radial_pool(q_uv, lan_l, vec2(0.16, 0.26)) * flicker_a;
+	float pool_r = radial_pool(q_uv, lan_r, vec2(0.16, 0.26)) * flicker_b;
+	// Wide warm ambient scatter from overhead lanterns bathing the upper tatami & standing troupe
+	float scatter_l = radial_pool(q_uv, lan_l + vec2(0.02, 0.34), vec2(0.24, 0.30)) * flicker_a * 0.42;
+	float scatter_r = radial_pool(q_uv, lan_r + vec2(-0.02, 0.34), vec2(0.24, 0.30)) * flicker_b * 0.42;
+	color += vec3(1.0, 0.82, 0.46) * (pool_l + pool_r + scatter_l + scatter_r) * lan_power;
 
 	// 3. 1F Hibachi brazier ember pool (intensifies when clicked!) & stairwell glow
 	if (floor_idx < 0.5) {
 		float hearth_flick = 0.90 + 0.10 * sin(t * 8.5);
-		float hearth_pool = radial_pool(q_uv, vec2(0.740, 0.482), vec2(0.088, 0.130)) * hearth_flick;
-		color += vec3(1.0, 0.54, 0.18) * hearth_pool * (mix(0.14, 0.30, night) + hibachi_flare * 0.28);
+		float hearth_pool = radial_pool(q_uv, vec2(0.740, 0.482), vec2(0.115, 0.165)) * hearth_flick;
+		color += vec3(1.0, 0.58, 0.22) * hearth_pool * (mix(0.18, 0.34, night) + hibachi_flare * 0.28);
 	} else {
 		float down_pool = radial_pool(q_uv, vec2(0.048, 0.48), vec2(0.08, 0.16));
 		color += vec3(1.0, 0.82, 0.48) * down_pool * mix(0.06, 0.16, night);

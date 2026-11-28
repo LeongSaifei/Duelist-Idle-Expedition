@@ -4,27 +4,24 @@
   "prompt_file": "res://assets/backgrounds/authoring/source/map_themes/expansion/prompts.json",
   "assets": {
     "environment/reed_mist": {
-      "atlas": "assets/backgrounds/frames/map_themes/expansion/reed_mist.png",
-      "file": "assets/backgrounds/frames/map_themes/expansion/reed_mist.png",
+      "atlas": "assets/backgrounds/frames/map_themes/marsh_ferry/backwater.png",
+      "file": "assets/backgrounds/frames/map_themes/marsh_ferry/backwater.png",
       "size": [
-        1536,
-        1024
+        768,
+        512
       ],
       "region": [
         0,
         0,
-        1536,
-        1024
+        768,
+        512
       ],
       "anchor": [
         0,
         0
       ],
       "kind": "background",
-      "role": "background",
-      "source": "res://assets/backgrounds/authoring/source/map_themes/expansion/reed_mist.png",
-      "source_sha256": "bbea152cd34e3e65623c9194c3601e872c27de109d6cbf541aa73fde9374e3d9",
-      "sha256": "fd8fc54f98fbcafedc4ded493de3da05ddbc5360998f7894d3d3a91ecb685645"
+      "role": "background"
     },
     "perimeter/marsh_pavilion": {
       "atlas": "assets/backgrounds/frames/map_themes/expansion/marsh_pavilion.png",
@@ -73,27 +70,24 @@
       "sha256": "a18a06ed04409b406a777cd6a1b5a4a919e3b29cf4beae5b3de2894fd89da112"
     },
     "environment/karst_ink": {
-      "atlas": "assets/backgrounds/frames/map_themes/expansion/karst_ink.png",
-      "file": "assets/backgrounds/frames/map_themes/expansion/karst_ink.png",
+      "atlas": "assets/backgrounds/frames/map_themes/fieldwork/fungal_karst_vista.png",
+      "file": "assets/backgrounds/frames/map_themes/fieldwork/fungal_karst_vista.png",
       "size": [
-        1536,
-        1024
+        576,
+        384
       ],
       "region": [
         0,
         0,
-        1536,
-        1024
+        576,
+        384
       ],
       "anchor": [
         0,
         0
       ],
       "kind": "background",
-      "role": "background",
-      "source": "res://assets/backgrounds/authoring/source/map_themes/expansion/karst_ink.png",
-      "source_sha256": "c68962c0aded90263e4953d657ef219c8e7323d17e669e35182c72f0765ce61a",
-      "sha256": "6c340e08c87b22c073169fce0f71e28fc3da70487abd0ec48aed1f532fae785a"
+      "role": "background"
     },
     "perimeter/cave_watchhouse": {
       "atlas": "assets/backgrounds/frames/map_themes/expansion/cave_watchhouse.png",
@@ -142,27 +136,24 @@
       "sha256": "654fe96f1c2b0eb0230312d0907a2c692b44e48335d83ee0db1d0aa3bf975d9a"
     },
     "environment/quartz_haze": {
-      "atlas": "assets/backgrounds/frames/map_themes/expansion/quartz_haze.png",
-      "file": "assets/backgrounds/frames/map_themes/expansion/quartz_haze.png",
+      "atlas": "assets/backgrounds/frames/map_themes/fieldwork/crystal_depths_vista.png",
+      "file": "assets/backgrounds/frames/map_themes/fieldwork/crystal_depths_vista.png",
       "size": [
-        1536,
-        1024
+        576,
+        384
       ],
       "region": [
         0,
         0,
-        1536,
-        1024
+        576,
+        384
       ],
       "anchor": [
         0,
         0
       ],
       "kind": "background",
-      "role": "background",
-      "source": "res://assets/backgrounds/authoring/source/map_themes/expansion/quartz_haze.png",
-      "source_sha256": "c5d42452db65c9523190ab8efc18356d5ed32ca009c749ce2471280d30ecc418",
-      "sha256": "e7d1f972142f33618b4cb208659034fd29ac3a77bffad46771882a5c9218355c"
+      "role": "background"
     },
     "perimeter/quartz_gate": {
       "atlas": "assets/backgrounds/frames/map_themes/expansion/quartz_gate.png",
@@ -211,27 +202,24 @@
       "sha256": "1b5eba881f762df89e6737ce395eb4a440a3a82350a3007583daf2366163c277"
     },
     "environment/frost_forest_ink": {
-      "atlas": "assets/backgrounds/frames/map_themes/expansion/frost_forest_ink.png",
-      "file": "assets/backgrounds/frames/map_themes/expansion/frost_forest_ink.png",
+      "atlas": "assets/backgrounds/frames/map_themes/fieldwork/frost_forest_vista.png",
+      "file": "assets/backgrounds/frames/map_themes/fieldwork/frost_forest_vista.png",
       "size": [
-        1536,
-        1024
+        576,
+        384
       ],
       "region": [
         0,
         0,
-        1536,
-        1024
+        576,
+        384
       ],
       "anchor": [
         0,
         0
       ],
       "kind": "background",
-      "role": "background",
-      "source": "res://assets/backgrounds/authoring/source/map_themes/expansion/frost_forest_ink.png",
-      "source_sha256": "1fd573d2d87575ec3ed6d9a3b8e1e636bb9b8838f73e7cd137cf7c7afa955f33",
-      "sha256": "b1580553b10af75ee1504fa0e16d99e779fa143e4d1b3c55706697bcaf69a686"
+      "role": "background"
     },
     "perimeter/frost_guardhouse": {
       "atlas": "assets/backgrounds/frames/map_themes/expansion/frost_guardhouse.png",
@@ -280,27 +268,24 @@
       "sha256": "8ec322a79ef5761e605dbb285ee0cf1409067c6ccb2aaa57ce75940737d22ec4"
     },
     "environment/snow_pass_ink": {
-      "atlas": "assets/backgrounds/frames/map_themes/expansion/snow_pass_ink.png",
-      "file": "assets/backgrounds/frames/map_themes/expansion/snow_pass_ink.png",
+      "atlas": "assets/backgrounds/frames/map_themes/fieldwork/snow_pass_vista.png",
+      "file": "assets/backgrounds/frames/map_themes/fieldwork/snow_pass_vista.png",
       "size": [
-        1536,
-        1024
+        576,
+        384
       ],
       "region": [
         0,
         0,
-        1536,
-        1024
+        576,
+        384
       ],
       "anchor": [
         0,
         0
       ],
       "kind": "background",
-      "role": "background",
-      "source": "res://assets/backgrounds/authoring/source/map_themes/expansion/snow_pass_ink.png",
-      "source_sha256": "7880d10bcfc767c3fa2a2ad9a97d50368344288310e4492abeb8929569982076",
-      "sha256": "1fd83c7cc73be743e23a280017d06eec4cad8400ee497dd7565f87d4773c08b4"
+      "role": "background"
     },
     "perimeter/snow_pass_gate": {
       "atlas": "assets/backgrounds/frames/map_themes/expansion/snow_pass_gate.png",
@@ -349,27 +334,24 @@
       "sha256": "f87737c233ae70a54e69d94293143639269f1da904a24bdbe75a4dd7dfab739b"
     },
     "environment/basalt_ink": {
-      "atlas": "assets/backgrounds/frames/map_themes/expansion/basalt_ink.png",
-      "file": "assets/backgrounds/frames/map_themes/expansion/basalt_ink.png",
+      "atlas": "assets/backgrounds/frames/map_themes/fieldwork/basalt_rift_vista.png",
+      "file": "assets/backgrounds/frames/map_themes/fieldwork/basalt_rift_vista.png",
       "size": [
-        1536,
-        1024
+        576,
+        384
       ],
       "region": [
         0,
         0,
-        1536,
-        1024
+        576,
+        384
       ],
       "anchor": [
         0,
         0
       ],
       "kind": "background",
-      "role": "background",
-      "source": "res://assets/backgrounds/authoring/source/map_themes/expansion/basalt_ink.png",
-      "source_sha256": "1c72f74907cae40645b3c43d3df77055f48f7de6537ded7d8e8a57e530ae8b19",
-      "sha256": "27c9dec0cfa00dd97a29020c891d5bf008db053148ac230ac14904a2be7e2dfe"
+      "role": "background"
     },
     "perimeter/basalt_shrine": {
       "atlas": "assets/backgrounds/frames/map_themes/expansion/basalt_shrine.png",
@@ -418,27 +400,24 @@
       "sha256": "6b05bdd677d4d222638c25a8d3451aa95f061ffa91bd7c4c6a53cc7d5a01e95e"
     },
     "environment/ashen_ink": {
-      "atlas": "assets/backgrounds/frames/map_themes/expansion/ashen_ink.png",
-      "file": "assets/backgrounds/frames/map_themes/expansion/ashen_ink.png",
+      "atlas": "assets/backgrounds/frames/map_themes/fieldwork/ashen_fortress_vista.png",
+      "file": "assets/backgrounds/frames/map_themes/fieldwork/ashen_fortress_vista.png",
       "size": [
-        1536,
-        1024
+        576,
+        384
       ],
       "region": [
         0,
         0,
-        1536,
-        1024
+        576,
+        384
       ],
       "anchor": [
         0,
         0
       ],
       "kind": "background",
-      "role": "background",
-      "source": "res://assets/backgrounds/authoring/source/map_themes/expansion/ashen_ink.png",
-      "source_sha256": "4c0163a09e867d43b49e370984520229c9b67c1fd4f0578c76b78959442943bf",
-      "sha256": "db9c11718f87d240faaa61da4935c7ca0b7eb6de3287f8c3ee2262a143c78002"
+      "role": "background"
     },
     "perimeter/ash_bastion": {
       "atlas": "assets/backgrounds/frames/map_themes/expansion/ash_bastion.png",
@@ -487,27 +466,24 @@
       "sha256": "52ed6bc0b529e49ab206292015e9fb0bdf98806ffdc46d6b3d79e40a3f51a2b3"
     },
     "environment/river_sanctuary_ink": {
-      "atlas": "assets/backgrounds/frames/map_themes/expansion/river_sanctuary_ink.png",
-      "file": "assets/backgrounds/frames/map_themes/expansion/river_sanctuary_ink.png",
+      "atlas": "assets/backgrounds/frames/map_themes/fieldwork/river_sanctuary_vista.png",
+      "file": "assets/backgrounds/frames/map_themes/fieldwork/river_sanctuary_vista.png",
       "size": [
-        1536,
-        1024
+        576,
+        384
       ],
       "region": [
         0,
         0,
-        1536,
-        1024
+        576,
+        384
       ],
       "anchor": [
         0,
         0
       ],
       "kind": "background",
-      "role": "background",
-      "source": "res://assets/backgrounds/authoring/source/map_themes/expansion/river_sanctuary_ink.png",
-      "source_sha256": "43428cd7d8e8b1e382a6089342429d889f4c7ebe65ed993f88b28b40ba51b257",
-      "sha256": "0875c058794205121418d75efaf100d06fb9e95ad0cf54d35af47d60563b0ff0"
+      "role": "background"
     },
     "perimeter/river_pavilion": {
       "atlas": "assets/backgrounds/frames/map_themes/expansion/river_pavilion.png",

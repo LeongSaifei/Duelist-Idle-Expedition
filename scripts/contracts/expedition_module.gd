@@ -33,6 +33,34 @@ func request_team_selection() -> void:
 func request_start() -> void:
 	pass
 
+## 战前排兵布阵契约：默认回退为直接开战，保持外部/测试 stub 完全兼容。
+func request_deploy() -> void:
+	request_start()
+
+func move_deployment(_hero_id: String, _cell: Vector2i) -> Dictionary:
+	return {"ok": false, "reason": ""}
+
+func deploy_bench_hero(_hero_id: String, _cell: Vector2i) -> Dictionary:
+	return {"ok": false, "reason": ""}
+
+func recall_deployed_hero(_hero_id: String) -> Dictionary:
+	return {"ok": false, "reason": ""}
+
+func quick_deploy_bench_hero(_hero_id: String) -> Dictionary:
+	return {"ok": false, "reason": ""}
+
+func reset_deployment() -> void:
+	pass
+
+func confirm_deployment() -> void:
+	pass
+
+func cancel_deployment() -> void:
+	pass
+
+func redeploy_current() -> void:
+	pass
+
 ## 中止正在进行的远征并回到地图（不发奖励）。默认实现什么都不做，
 ## 返回 true 表示"确实停掉了一场正在运行的远征"。
 func abort_run() -> bool:

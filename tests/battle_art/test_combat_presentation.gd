@@ -1,5 +1,5 @@
 extends SceneTree
-const Battle=preload("res://scripts/views/expedition_battle.gd")
+const Battle=preload("res://scripts/views/expedition/expedition_battle.gd")
 const Examples=preload("res://scripts/battle_art/board_art_examples.gd")
 var checks:=0
 var failures:=0
@@ -19,12 +19,17 @@ func run() -> void:
 	battle.set_snapshot(state)
 	var cell: Vector2=battle._cell_size()
 	var human_height:=battle.unit_height("human")
-	check(human_height>=cell.y*.90,"human readable height is close to a full square")
-	check(battle.unit_height("rat")<human_height*.30,"rat stays visibly smaller than a human")
-	check(battle.unit_height("bat")<human_height*.50,"bat remains a small flying creature")
+	var expected_ruler: float = cell.y * battle.FIGURE_CELLS / battle.AUTHORED_BODY_RULER
+	check(is_equal_approx(battle._sprites.human.scale.x * battle._library.pixel_density("Humans/Knight/Bulwark"), expected_ruler),"human uses the shared world pixel ruler")
+	check(is_equal_approx(battle._sprites.rat.scale.x * battle._library.pixel_density("Monsters/Swamp/Infiltrator"), expected_ruler),"rat shares the exact same world pixel density as humans")
+	check(is_equal_approx(battle._sprites.bat.scale.x * battle._library.pixel_density("Monsters/Undead/Scout"), expected_ruler),"bat shares the exact same world pixel density as humans")
+	check(human_height>=cell.y*.75,"human readable height preserves source-art proportions")
+	check(battle.unit_height("rat")<human_height*.60,"rat stays visibly smaller than a human at source pixel density")
+	var bat_bounds: Rect2=battle._figure_bounds["Monsters/Undead/Scout"]
+	check(is_equal_approx(battle.unit_height("bat"), bat_bounds.size.y * expected_ruler / battle._library.pixel_density("Monsters/Undead/Scout")),"bat preserves its true source-art height at shared pixel density")
 	var rat: AnimatedSprite2D=battle._sprites.rat
 	var rat_bounds: Rect2=battle._figure_bounds["Monsters/Swamp/Infiltrator"]
-	check(rat_bounds.size.x*rat.scale.x<=cell.x*.55+.01,"flattened animal width cannot balloon after normalization")
+	check(is_equal_approx(rat_bounds.size.x*rat.scale.x, rat_bounds.size.x * expected_ruler / battle._library.pixel_density("Monsters/Swamp/Infiltrator")),"animal width follows true source-art aspect and world pixel density")
 	for id in ["human","rat","bat"]:
 		var sprite: AnimatedSprite2D=battle._sprites[id]
 		var bounds: Rect2=battle._figure_bounds[String(sprite.get_meta("visual"))]
@@ -64,7 +69,7 @@ func run() -> void:
 	var first:=battle._place_bar(chief,cell,mixed)
 	var second:=battle._place_bar(units[0],cell,mixed)
 	check(second.end.y<=first.position.y-3 and second.size.y<first.size.y, "crowded regular and boss bars leave room for their pixel terminals")
-	var tiny:=battle._place_bar(units[2],cell,[])
+	var tiny:=battle._place_bar(units[1],cell,[])
 	check(tiny.size.x<bar.size.x and tiny.size.y==2, "small creatures get a short two-pixel lane")
 	state.hits=[{"source_id":"human","target_id":"rat","position":Vector2(5,3),"life":.26}]
 	battle.set_snapshot(state);battle._process(.08)
@@ -104,7 +109,7 @@ func run() -> void:
 	check(battle._fade.rat==faded,"death without a clip keeps fading across snapshots")
 	var height_before: float=battle.unit_height("human")
 	battle.size=Vector2(900,700);battle._sync_sprites()
-	check(battle.unit_height("human")<height_before and battle.unit_height("human")>=battle._cell_size().y*.90,"resizing preserves per-tile body proportions")
+	check(battle.unit_height("human")<height_before and battle.unit_height("human")>=battle._cell_size().y*.75,"resizing preserves per-tile source-art body proportions")
 	var authored_units: Array=[
 		actor("knight","Monsters/Undead/DreadKnight",Vector2(2,2)),
 		actor("core","Monsters/Clockwork/TeslaCore",Vector2(4,2),"blue"),
@@ -132,15 +137,16 @@ func run() -> void:
 	check(is_equal_approx(battle.unit_height("core")/battle.unit_height("knight"),26.0/50.0),"small hovering core keeps its designed scale beside the knight")
 	check(is_equal_approx(battle.unit_height("giant")/battle.unit_height("knight"),64.0/50.0),"giant keeps its designed scale beside the knight")
 	check(battle.unit_height("larva")<battle.unit_height("knight")*.45,"tiny larva remains small in combat")
-	check(is_equal_approx(battle.visual_cells("Monsters/Swamp/FungalGiant"),1.25),"authored geometry retains the giant's established display size")
+	check(is_equal_approx(battle.visual_cells("Monsters/Swamp/FungalGiant"),54.0/50.0),"authored geometry keeps the giant's true world-pixel height ratio")
 	var core: AnimatedSprite2D=battle._sprites.core
 	var core_bounds: Rect2=battle._figure_bounds["Monsters/Clockwork/TeslaCore"]
 	var core_canvas: Vector2=core.sprite_frames.get_frame_texture(&"idle",0).get_size()
 	check((core_bounds.end.y-core_canvas.y*.5+core.offset.y)*core.scale.y< -1.0,"hovering core keeps its authored gap above the ground")
 	var shadow_visual:="Humans/Assassin/ShadowBlade"
-	check(is_equal_approx(battle.visual_cells(shadow_visual),1.0),"human source ruler does not shrink ShadowBlade in combat")
+	check(is_equal_approx(battle.visual_cells(shadow_visual),38.0/50.0),"ShadowBlade uses its true 38px logical body height on the shared pixel ruler")
 	battle.set_snapshot({"map":state.map,"units":[actor("shadow",shadow_visual,Vector2(3,3))],"hits":[],"swings":{}})
-	check(battle.unit_height("shadow")>=battle._cell_size().y*.90,"updated ShadowBlade retains a readable human combat height")
+	check(is_equal_approx(battle._sprites.shadow.scale.x*battle._library.pixel_density(shadow_visual),battle._cell_size().y*battle.FIGURE_CELLS/50.0),"ShadowBlade matches the global world pixel density")
+	check(battle.unit_height("shadow")>=battle._cell_size().y*.75,"updated ShadowBlade retains a readable source-proportion combat height")
 	check(battle._sprites.shadow.sprite_frames.has_animation(&"run"),"updated ShadowBlade has a dedicated movement animation")
 	_check_impacts(battle,state.map)
 	_check_impact_protocol()

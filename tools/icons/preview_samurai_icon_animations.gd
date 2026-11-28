@@ -1,7 +1,7 @@
 extends SceneTree
 ## Native animated-texture gallery: all canonical gestures, plus small button examples.
-const UI = preload("res://scripts/views/ui_theme.gd")
-const Player = preload("res://scripts/views/icon_animation_player.gd")
+const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const Player = preload("res://scripts/views/shared/icon_animation_player.gd")
 var players: Array = []
 
 func _initialize() -> void:

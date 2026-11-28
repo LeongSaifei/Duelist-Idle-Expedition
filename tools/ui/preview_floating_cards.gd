@@ -1,9 +1,9 @@
 extends SceneTree
 ## Shader-only native card material demo; no player progress is loaded.
 ## Godot --path . --script tools/ui/preview_floating_cards.gd -- --smoke-test
-const Card = preload("res://scripts/views/character_card.gd")
-const Library = preload("res://scripts/views/character_library.gd")
-const UI = preload("res://scripts/views/ui_theme.gd")
+const Card = preload("res://scripts/views/shared/character_card.gd")
+const Library = preload("res://scripts/views/shared/character_library.gd")
+const UI = preload("res://scripts/views/shared/ui_theme.gd")
 var previous_mouse := Vector2i.ZERO
 func _initialize() -> void:
 	if not OS.get_cmdline_user_args().has("--smoke-test"):
@@ -43,7 +43,6 @@ func _capture() -> void:
 		card.status.text = "Lv.28 · 阵"
 		card.caption.text = "夜雀 · 刺客"
 		card.preview.set_visual(library,"Humans/Assassin/Assassin")
-		card.set_cover("Humans/Assassin/Assassin")
 		board.add_child(card)
 		card.set_pressed_no_signal(index == 1)
 		cards.append(card)

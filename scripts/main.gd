@@ -1,16 +1,18 @@
 extends Control
 ## Composition root: choose implementations and connect the MVC objects.
-const MacOSMenu = preload("res://scripts/views/macos_menu.gd")
+const MacOSMenu = preload("res://scripts/views/shared/macos_menu.gd")
 const Model = preload("res://scripts/models/game_model.gd")
+const GameplayCatalog = preload("res://scripts/models/gameplay_catalog.gd")
 const SaveStore = preload("res://scripts/services/save_store.gd")
 const Preferences = preload("res://scripts/services/preferences_store.gd")
-const GameView = preload("res://scripts/views/game_view.gd")
+const CacheRegistry = preload("res://scripts/services/cache_registry.gd")
+const GameView = preload("res://scripts/views/shared/game_view.gd")
 const GameController = preload("res://scripts/controllers/game_controller.gd")
 const ExpeditionController = preload("res://scripts/controllers/expedition_controller.gd")
 const ExpeditionProvider = preload("res://scripts/models/expedition_provider.gd")
 const Data = preload("res://scripts/models/game_data.gd")
-const SmokeTest = preload("res://tests/ui/ui_smoke.gd")
 @onready var view: GameView = $GameView
+var services: AppServices
 var controller: GameController
 var expedition_controller: ExpeditionController
 ## 每队一个 provider：它们各自跑到哪一关、打到第几波都是独立的，只有"同一关不能两队
@@ -32,16 +34,30 @@ var nav: Dictionary:
 var actions: RefCounted:
 	get: return controller.actions
 
+func _enter_tree() -> void:
+	services = AppServices.new()
+	AppServices.install(self, services)
+
+
 func _ready() -> void:
+	var catalog_errors := GameplayCatalog.validation_errors()
+	if not catalog_errors.is_empty():
+		set_process(false)
+		push_error("\n".join(catalog_errors))
+		get_tree().quit(1)
+		return
 	Engine.max_fps = 60
 	var smoke := OS.get_cmdline_user_args().has("--smoke-test")
 	_smoke_mode = smoke
-	var storage := SaveStore.new("user://ui_smoke_%d.json" % Time.get_ticks_usec()) if smoke else SaveStore.new()
+	var save_path := "user://ui_smoke_%d.json" % Time.get_ticks_usec() if smoke else SaveStore.DEFAULT_PATH
+	var storage := SaveStore.new(save_path, services.logger)
 	var preferences := Preferences.new("user://ui_smoke_settings.cfg") if smoke else Preferences.new()
-	controller = GameController.new(Model.new(), storage, preferences)
+	var model := Model.new(false, services.actions)
+	controller = GameController.new(model, storage, preferences, services)
 	if not smoke:
 		controller.load_progress()
-	view.render(controller.model.snapshot())
+	# Restore the game clock before preferences restore weather and leaf piles.
+	view.render_model_snapshot(model.snapshot(), model.snapshot_revisions())
 	controller.attach_view(view, not smoke)
 	controller.exit_requested.connect(func(): get_tree().quit())
 	expedition_controller = ExpeditionController.new(expedition, floating_status)
@@ -65,7 +81,7 @@ func _ready() -> void:
 func _setup_expedition_teams() -> void:
 	expedition_providers = []
 	for index in Data.EXPEDITION_TEAMS:
-		expedition_providers.append(ExpeditionProvider.new(controller.model, index))
+		expedition_providers.append(ExpeditionProvider.new(controller.model, index, services.logger))
 	for provider in expedition_providers:
 		provider.peers = expedition_providers
 	expedition_provider = expedition_providers[0]
@@ -82,6 +98,8 @@ func _process(delta: float) -> void:
 		provider.tick(delta)
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and controller != null:
+		controller.flush_pending_save()
 	if what == NOTIFICATION_WM_ABOUT and is_instance_valid(view):
 		view.handle_desktop_action("about")
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and controller != null:
@@ -90,8 +108,16 @@ func _notification(what: int) -> void:
 func _exit_tree() -> void:
 	if expedition_controller != null:
 		expedition_controller.unbind_provider()
+	# Providers share this array. Empty it to release their peer references.
+	expedition_providers.clear()
+	expedition_provider = null
 	if controller != null:
 		controller.dispose()
+	AppServices.uninstall(self)
+	if services != null:
+		services.dispose()
+		services = null
+	CacheRegistry.clear_all()
 	if _smoke_mode:
 		_cleanup_smoke_files()
 
@@ -104,11 +130,17 @@ const SMOKE_TIMEOUT := 300.0
 
 
 func _run_smoke() -> void:
+	const SMOKE_SCRIPT := "res://tests/ui/ui_smoke.gd"
+	if not ResourceLoader.exists(SMOKE_SCRIPT):
+		push_error("UI smoke test requires the source project.")
+		get_tree().quit(1)
+		return
+	var test := load(SMOKE_SCRIPT) as Script
 	var watchdog := get_tree().create_timer(SMOKE_TIMEOUT, true, false, true)
 	watchdog.timeout.connect(func():
 		push_error("UI_SMOKE_TIMEOUT: 超过 %d 秒仍未结束，强制退出以免留下僵尸窗口" % int(SMOKE_TIMEOUT))
 		get_tree().quit(1))
-	await SmokeTest.new().run(self)
+	await test.new().run(self)
 
 
 ## 清理这一次冒烟测试自己写出来的临时存档。

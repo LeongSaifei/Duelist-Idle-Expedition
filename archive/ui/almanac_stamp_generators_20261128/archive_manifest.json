@@ -1,0 +1,11 @@
+{
+  "algorithm": "sha256",
+  "files": {
+    "README.md": "9ae8ea7d56e8e734567db27b6ad805b0afc49f60e95e05b5ee8542eacc6427c4",
+    "export_stamps.gd": "f7904d3a11d4f14650b11dce2487fc94f64b64b93aee9172d9423ded09908068",
+    "scripts/views/almanac_art.gd": "e17378f406edf88e55c3996b823092c67232352e6f1c4e8e278ec87a161de14c",
+    "scripts/views/almanac_solar_stamps.gd": "62dc1f0ac1520393840b7e102ed2379b29046d6e77e1571c3d2897eac0d6bb3c",
+    "scripts/views/almanac_solar_stamps.gd.uid": "c0154bebedb31af63ab7d54e4f792f97cd0fef8ee6363a8c51b35c724825af94",
+    "scripts/views/codex_almanac_art.gd": "820d70e01059e5c8b48b8bff08ce7559599dea7fe744175c656cda1b896f746e"
+  }
+}

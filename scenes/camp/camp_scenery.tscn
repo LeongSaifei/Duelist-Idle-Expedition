@@ -1,30 +1,16 @@
 [gd_scene format=3 uid="uid://du3llfgiq1xm8"]
 
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/far/sand_hills.tres" id="art_0"]
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/far/cloud_fuji.tres" id="art_1"]
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/far/hill_castle.tres" id="art_2"]
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/far/pine_peak.tres" id="art_3"]
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/far/twin_waterfall.tres" id="art_4"]
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/far/bonsai_islands.tres" id="art_5"]
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/far/shrine_island.tres" id="art_6"]
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/far/castle_city.tres" id="art_7"]
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/far/mountain_monastery.tres" id="art_8"]
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/far/golden_hall.tres" id="art_9"]
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/ginkgo.tres" id="art_10"]
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/maple_tree.tres" id="art_11"]
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/mid/cherry_tree.tres" id="art_12"]
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/near/bamboo.tres" id="art_14"]
-[ext_resource type="Script" uid="uid://che10fifd4dvp" path="res://scripts/views/camp_scenery.gd" id="script"]
+[ext_resource type="Script" uid="uid://che10fifd4dvp" path="res://scripts/views/camp/camp_scenery.gd" id="script"]
 
 [ext_resource type="Shader" path="res://assets/ui/shaders/camp_sky.gdshader" id="sky_shader"]
 [ext_resource type="Shader" path="res://assets/ui/shaders/camp_ground.gdshader" id="ground_shader"]
 [ext_resource type="Shader" path="res://assets/ui/shaders/camp_foliage.gdshader" id="foliage_shader"]
 
 [ext_resource type="Shader" path="res://assets/ui/shaders/camp_backdrop.gdshader" id="backdrop_shader"]
-[ext_resource type="Script" path="res://scripts/views/camp_falling_leaves.gd" id="leaf_script"]
+[ext_resource type="Script" path="res://scripts/views/camp/camp_falling_leaves.gd" id="leaf_script"]
 [ext_resource type="Shader" path="res://assets/ui/shaders/camp_leaf_piles.gdshader" id="pile_shader"]
-[ext_resource type="Script" path="res://scripts/views/camp_pixel_vista.gd" id="pixel_vista_script"]
-[ext_resource type="Script" path="res://scripts/views/camp_pixel_trees.gd" id="pixel_trees_script"]
+[ext_resource type="Script" path="res://scripts/views/camp/camp_pixel_vista.gd" id="pixel_vista_script"]
+[ext_resource type="Script" path="res://scripts/views/camp/camp_pixel_trees.gd" id="pixel_trees_script"]
 
 [sub_resource type="ShaderMaterial" id="pile_material"]
 resource_local_to_scene = true
@@ -62,8 +48,8 @@ texture_filter = 1
 clip_contents = true
 layout_mode = 3
 anchors_preset = 0
-offset_right = 1208.0
-offset_bottom = 127.0
+offset_right = 1280.0
+offset_bottom = 160.0
 mouse_filter = 2
 script = ExtResource("script")
 
@@ -99,7 +85,6 @@ offset_top = 79.0
 offset_right = 118.0
 offset_bottom = 134.0
 mouse_filter = 2
-texture = ExtResource("art_0")
 expand_mode = 1
 
 [node name="SandHills02" type="TextureRect" parent="." unique_id=160729770]
@@ -112,7 +97,6 @@ offset_top = 79.0
 offset_right = 516.0
 offset_bottom = 134.0
 mouse_filter = 2
-texture = ExtResource("art_0")
 expand_mode = 1
 
 [node name="SandHills03" type="TextureRect" parent="." unique_id=1696403925]
@@ -125,7 +109,6 @@ offset_top = 93.0
 offset_right = 947.0
 offset_bottom = 134.0
 mouse_filter = 2
-texture = ExtResource("art_0")
 expand_mode = 1
 flip_h = true
 
@@ -139,7 +122,6 @@ offset_top = 79.0
 offset_right = 1415.0
 offset_bottom = 134.0
 mouse_filter = 2
-texture = ExtResource("art_0")
 expand_mode = 1
 flip_h = true
 
@@ -153,7 +135,6 @@ offset_top = 27.0
 offset_right = 1026.0
 offset_bottom = 109.0
 mouse_filter = 2
-texture = ExtResource("art_1")
 expand_mode = 1
 
 [node name="HillCastle01" type="TextureRect" parent="." unique_id=829451534]
@@ -166,7 +147,6 @@ offset_top = 58.0
 offset_right = 109.0
 offset_bottom = 120.0
 mouse_filter = 2
-texture = ExtResource("art_2")
 expand_mode = 1
 
 [node name="PinePeak01" type="TextureRect" parent="." unique_id=1373252369]
@@ -179,7 +159,6 @@ offset_top = 42.0
 offset_right = 452.0
 offset_bottom = 125.0
 mouse_filter = 2
-texture = ExtResource("art_3")
 expand_mode = 1
 
 [node name="TwinWaterfall01" type="TextureRect" parent="." unique_id=1703446900]
@@ -192,7 +171,6 @@ offset_top = 11.0
 offset_right = 579.0
 offset_bottom = 123.0
 mouse_filter = 2
-texture = ExtResource("art_4")
 expand_mode = 1
 
 [node name="BonsaiIslands01" type="TextureRect" parent="." unique_id=2030719207]
@@ -205,7 +183,6 @@ offset_top = 70.0
 offset_right = 325.0
 offset_bottom = 123.0
 mouse_filter = 2
-texture = ExtResource("art_5")
 expand_mode = 1
 
 [node name="ShrineIsland01" type="TextureRect" parent="." unique_id=539523405]
@@ -218,7 +195,6 @@ offset_top = 55.0
 offset_right = 1063.0
 offset_bottom = 117.0
 mouse_filter = 2
-texture = ExtResource("art_6")
 expand_mode = 1
 
 [node name="CastleCity01" type="TextureRect" parent="." unique_id=1795678567]
@@ -231,7 +207,6 @@ offset_top = 43.0
 offset_right = 203.0
 offset_bottom = 124.0
 mouse_filter = 2
-texture = ExtResource("art_7")
 expand_mode = 1
 
 [node name="MountainMonastery01" type="TextureRect" parent="." unique_id=793985352]
@@ -244,7 +219,6 @@ offset_top = 65.0
 offset_right = 761.0
 offset_bottom = 129.0
 mouse_filter = 2
-texture = ExtResource("art_8")
 expand_mode = 1
 
 [node name="GoldenHall01" type="TextureRect" parent="." unique_id=1119842250]
@@ -257,27 +231,29 @@ offset_top = 56.0
 offset_right = 1215.0
 offset_bottom = 125.0
 mouse_filter = 2
-texture = ExtResource("art_9")
 expand_mode = 1
 
 [node name="GrassGround" type="ColorRect" parent="." unique_id=1303316214]
 material = SubResource("grass_material")
 metadata/camp_shader_motion = true
-layout_mode = 0
-offset_top = 95.0
+layout_mode = 1
+anchor_top = 1.0
 anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -33.0
 offset_right = 0.0
-offset_bottom = 111.0
+offset_bottom = -17.0
 mouse_filter = 2
 color = Color(0.65098, 0.709804, 0.552941, 1)
 
 [node name="Path" type="ColorRect" parent="." unique_id=1249437249]
 material = SubResource("ground_material")
 metadata/camp_shader_motion = true
-layout_mode = 0
-offset_top = 111.0
+layout_mode = 1
+anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_top = -17.0
 offset_right = 0.0
 offset_bottom = 0.0
 mouse_filter = 2
@@ -303,13 +279,14 @@ modulate = Color(1, 1, 1, 0.74)
 texture_filter = 1
 layout_mode = 1
 anchor_left = 0.6
+anchor_top = 1.0
 anchor_right = 0.6
+anchor_bottom = 1.0
 offset_left = -26.0
-offset_top = 59.0
+offset_top = -69.0
 offset_right = 22.0
-offset_bottom = 103.0
+offset_bottom = -25.0
 mouse_filter = 2
-texture = ExtResource("art_11")
 expand_mode = 1
 
 [node name="Ginkgo02" type="TextureRect" parent="." unique_id=1161103738]
@@ -320,13 +297,14 @@ modulate = Color(1, 1, 1, 0.74)
 texture_filter = 1
 layout_mode = 1
 anchor_left = 0.8
+anchor_top = 1.0
 anchor_right = 0.8
+anchor_bottom = 1.0
 offset_left = -6.0
-offset_top = 47.0
+offset_top = -81.0
 offset_right = 29.0
-offset_bottom = 100.0
+offset_bottom = -28.0
 mouse_filter = 2
-texture = ExtResource("art_10")
 expand_mode = 1
 flip_h = true
 
@@ -335,13 +313,14 @@ visible = false
 material = SubResource("cherry_material")
 metadata/camp_shader_motion = true
 texture_filter = 1
-layout_mode = 0
-offset_left = -12.0
-offset_top = 42.0
-offset_right = 64.0
-offset_bottom = 104.0
+layout_mode = 1
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = -86.0
+offset_right = 84.0
+offset_bottom = -24.0
 mouse_filter = 2
-texture = ExtResource("art_12")
 expand_mode = 1
 
 [node name="Bamboo01" type="TextureRect" parent="." unique_id=658015223]
@@ -350,14 +329,15 @@ material = SubResource("foliage_material")
 metadata/camp_shader_motion = true
 texture_filter = 1
 layout_mode = 1
-anchor_left = 1
-anchor_right = 1
-offset_left = -30.0
-offset_top = 64.0
-offset_right = 2.0
-offset_bottom = 105.0
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -40.0
+offset_top = -64.0
+offset_right = -8.0
+offset_bottom = -23.0
 mouse_filter = 2
-texture = ExtResource("art_14")
 expand_mode = 1
 
 [node name="PixelTrees" type="Control" parent="."]
@@ -373,9 +353,12 @@ script = ExtResource("pixel_trees_script")
 
 [node name="LeafPiles" type="TextureRect" parent="."]
 material = SubResource("pile_material")
+layout_mode = 1
+anchor_top = 1.0
 anchor_right = 1.0
-offset_top = 103.0
-offset_bottom = 119.0
+anchor_bottom = 1.0
+offset_top = -25.0
+offset_bottom = -9.0
 texture_filter = 1
 expand_mode = 1
 mouse_filter = 2

@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/views/character_portrait.gd" id="script"]
-[ext_resource type="Script" path="res://scripts/views/pixel_actor.gd" id="actor"]
-[ext_resource type="Script" path="res://scripts/views/codex_stage.gd" id="art"]
+[ext_resource type="Script" path="res://scripts/views/shared/character_portrait.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/views/shared/pixel_actor.gd" id="actor"]
+[ext_resource type="Script" path="res://scripts/views/codex/codex_stage.gd" id="art"]
 [ext_resource type="StyleBox" path="res://assets/ui/codex/paper.tres" id="paper"]
 [ext_resource type="StyleBox" path="res://assets/ui/codex/stage.tres" id="stage"]
 

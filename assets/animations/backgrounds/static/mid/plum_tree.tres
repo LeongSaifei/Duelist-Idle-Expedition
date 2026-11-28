@@ -1,9 +1,0 @@
-[gd_resource type="AtlasTexture" load_steps=2 format=3]
-
-[ext_resource type="Texture2D" path="res://assets/backgrounds/originals/mid_04.png" id="source"]
-
-[resource]
-resource_name = "梅树"
-atlas = ExtResource("source")
-region = Rect2(556, 408, 406, 345)
-filter_clip = true

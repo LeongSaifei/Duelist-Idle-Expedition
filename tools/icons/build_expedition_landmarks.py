@@ -17,7 +17,7 @@ FRAMES = ROOT / "assets/ui/icons/frames"
 MASTER = "expedition_landmark_sheet"
 KINDS = ["outpost", "pass", "supply", "camp", "duel"]
 CAPTIONS = ["外围巡哨", "纵深推进", "补给截断", "前锋营寨", "区域决斗"]
-REGION_BRIEF = ROOT / 'assets/backgrounds/authoring/source/expedition/biomes/regions.art.json'
+REGION_BRIEF = ROOT / 'archive/sources/backgrounds/authoring/source/expedition/biomes/regions.art.json'
 CELL = (192, 192)
 FOOT = (96, 176)
 ATLAS_PATH = "expedition/expedition_landmarks.png"
@@ -96,7 +96,9 @@ def main():
         image.putalpha(image.getchannel("A").point(lambda a:255 if a>=220 else 0))
         if not image.getbbox():raise ValueError(f"Empty landmark: {key}")
         image = image.crop(image.getbbox())
-        image.thumbnail((168, 160), Image.Resampling.NEAREST)
+        # Boss Duel landmarks get grander 1.16x diorama presence within the 192x192 cell.
+        box_limit = (186, 174) if KINDS[column] == "duel" else (164, 154)
+        image.thumbnail(box_limit, Image.Resampling.NEAREST)
         # The native pixel frame has opaque pixels and genuinely empty gutters.
         image.putalpha(image.getchannel("A").point(lambda alpha: 255 if alpha >= 128 else 0))
         origin = (column * CELL[0] + FOOT[0] - image.width // 2,

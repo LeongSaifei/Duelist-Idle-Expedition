@@ -10,7 +10,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/samurai/slider_grabber.svg" id="9_11n8b"]
 [ext_resource type="Texture2D" path="res://assets/ui/samurai/slider_grabber_hover.svg" id="10_p7lt3"]
 [ext_resource type="StyleBox" path="res://assets/ui/samurai/facility_clear.tres" id="samurai_facility_clear"]
-[ext_resource type="Script" path="res://scripts/views/samurai_style_box.gd" id="samurai_ornament_script"]
+[ext_resource type="Script" path="res://scripts/views/shared/samurai_style_box.gd" id="samurai_ornament_script"]
 [ext_resource type="StyleBox" path="res://assets/ui/samurai/progress_fill.tres" id="samurai_progress_fill"]
 [ext_resource type="StyleBox" path="res://assets/ui/samurai/progress_track.tres" id="samurai_progress_track"]
 [ext_resource type="Texture2D" path="res://assets/ui/samurai/switch_off.svg" id="samurai_switch_off"]
@@ -50,6 +50,7 @@ content_margin_bottom = 5.0
 script = ExtResource("samurai_ornament_script")
 kind = "button"
 bg_color = Color(0.98039216, 0.95686275, 0.9019608, 1)
+style_variant = "button_hover"
 
 [sub_resource type="StyleBox" id="StyleBox_1diyo"]
 resource_local_to_scene = false
@@ -121,6 +122,7 @@ content_margin_bottom = 5.0
 script = ExtResource("samurai_ornament_script")
 kind = "button"
 bg_color = Color(0.98039216, 0.95686275, 0.9019608, 1)
+style_variant = "button_hover"
 
 [sub_resource type="StyleBox" id="StyleBox_rpbut"]
 resource_local_to_scene = false
@@ -182,6 +184,7 @@ content_margin_bottom = 4.0
 script = ExtResource("samurai_ornament_script")
 kind = "button"
 bg_color = Color(0.98039216, 0.95686275, 0.9019608, 1)
+style_variant = "quiet_hover"
 
 [sub_resource type="StyleBox" id="StyleBox_jltdk"]
 resource_local_to_scene = false
@@ -221,6 +224,18 @@ kind = "focus"
 bg_color = Color(0, 0, 0, 0)
 border_color = Color(0.61960787, 0.25882354, 0.19607843, 1)
 
+[sub_resource type="StyleBox" id="StyleBox_check_hov"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 4.0
+content_margin_top = 2.0
+content_margin_right = 4.0
+content_margin_bottom = 2.0
+script = ExtResource("samurai_ornament_script")
+kind = "button"
+bg_color = Color(0.98039216, 0.95686275, 0.9019608, 1)
+style_variant = "check_hover"
+
 [sub_resource type="StyleBox" id="StyleBox_eko2w"]
 resource_local_to_scene = false
 resource_name = ""
@@ -256,6 +271,7 @@ script = ExtResource("samurai_ornament_script")
 kind = "button"
 bg_color = Color(0.9843137, 0.93333334, 0.9098039, 1)
 border_color = Color(0.61960787, 0.25882354, 0.19607843, 1)
+style_variant = "button_hover"
 
 [sub_resource type="StyleBox" id="StyleBox_ogql3"]
 resource_local_to_scene = false
@@ -451,6 +467,7 @@ content_margin_bottom = 5.0
 script = ExtResource("samurai_ornament_script")
 kind = "button"
 bg_color = Color(0.98039216, 0.95686275, 0.9019608, 1)
+style_variant = "button_hover"
 
 [sub_resource type="StyleBox" id="StyleBox_1h0c0"]
 resource_local_to_scene = false
@@ -508,24 +525,16 @@ script = ExtResource("samurai_ornament_script")
 bg_color = Color(0.89411765, 0.84705883, 0.74509805, 1)
 style_variant = "cubby"
 
-[sub_resource type="StyleBoxFlat" id="StyleBox_y60re"]
+[sub_resource type="StyleBox" id="StyleBox_y60re"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
+script = ExtResource("samurai_ornament_script")
 bg_color = Color(0.9647059, 0.9372549, 0.87058824, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.18, 0.13, 0.08, 0.24)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-shadow_color = Color(0.07, 0.05, 0.03, 0.30)
-shadow_size = 12
-shadow_offset = Vector2(0, 4)
+style_variant = "folio"
 
 [sub_resource type="StyleBox" id="StyleBox_5dk8t"]
 resource_local_to_scene = false
@@ -562,6 +571,7 @@ script = ExtResource("samurai_ornament_script")
 kind = "primary"
 bg_color = Color(0.7058824, 0.30588236, 0.23529412, 1)
 border_color = Color(0.50980395, 0.2, 0.14509805, 1)
+style_variant = "button_hover"
 
 [sub_resource type="StyleBox" id="StyleBox_vo3ur"]
 resource_local_to_scene = false
@@ -623,6 +633,7 @@ content_margin_bottom = 4.0
 script = ExtResource("samurai_ornament_script")
 kind = "button"
 bg_color = Color(0.98039216, 0.95686275, 0.9019608, 1)
+style_variant = "quiet_hover"
 
 [sub_resource type="StyleBox" id="StyleBox_r22od"]
 resource_local_to_scene = false
@@ -683,7 +694,8 @@ content_margin_right = 10.0
 content_margin_bottom = 5.0
 script = ExtResource("samurai_ornament_script")
 kind = "tab"
-bg_color = Color(0.9490196, 0.91764706, 0.84313726, 0.5019608)
+bg_color = Color(0.9490196, 0.91764706, 0.84313726, 0.82)
+style_variant = "tab_hover"
 
 [sub_resource type="StyleBox" id="StyleBox_hfuso"]
 resource_local_to_scene = false
@@ -723,24 +735,16 @@ bg_color = Color(0.98039216, 0.95686275, 0.9019608, 1)
 border_color = Color(0.61960787, 0.25882354, 0.19607843, 1)
 selected = true
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_edxh7"]
-content_margin_left = 10.0
-content_margin_top = 6.0
-content_margin_right = 10.0
-content_margin_bottom = 6.0
-bg_color = Color(0.98039216, 0.95686275, 0.9019608, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.18, 0.13, 0.08, 0.22)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-shadow_color = Color(0.07, 0.05, 0.03, 0.30)
-shadow_size = 10
-shadow_offset = Vector2(0, 4)
+[sub_resource type="StyleBox" id="StyleBox_edxh7"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 13.0
+content_margin_top = 7.0
+content_margin_right = 12.0
+content_margin_bottom = 7.0
+script = ExtResource("samurai_ornament_script")
+bg_color = Color(0.115, 0.095, 0.08, 0.96)
+style_variant = "tooltip"
 
 [sub_resource type="StyleBox" id="StyleBox_rucbk"]
 resource_local_to_scene = false
@@ -764,6 +768,7 @@ content_margin_bottom = 4.0
 script = ExtResource("samurai_ornament_script")
 kind = "button"
 bg_color = Color(0.98039216, 0.95686275, 0.9019608, 1)
+style_variant = "quiet_hover"
 
 [sub_resource type="StyleBox" id="StyleBox_0fnx3"]
 resource_local_to_scene = false
@@ -976,8 +981,8 @@ CheckButton/icons/unchecked_disabled_mirrored = ExtResource("samurai_switch_off"
 CheckButton/icons/unchecked_mirrored = ExtResource("samurai_switch_off")
 CheckButton/styles/disabled = SubResource("StyleBoxEmpty_nm723")
 CheckButton/styles/focus = SubResource("StyleBox_hy415")
-CheckButton/styles/hover = SubResource("StyleBoxEmpty_nm723")
-CheckButton/styles/hover_pressed = SubResource("StyleBoxEmpty_nm723")
+CheckButton/styles/hover = SubResource("StyleBox_check_hov")
+CheckButton/styles/hover_pressed = SubResource("StyleBox_check_hov")
 CheckButton/styles/normal = SubResource("StyleBoxEmpty_nm723")
 CheckButton/styles/pressed = SubResource("StyleBoxEmpty_nm723")
 DangerButton/base_type = &"Button"
@@ -1233,15 +1238,19 @@ TabButton/styles/hover = SubResource("StyleBox_b8m7n")
 TabButton/styles/hover_pressed = SubResource("StyleBox_hfuso")
 TabButton/styles/normal = SubResource("StyleBox_7cso0")
 TabButton/styles/pressed = SubResource("StyleBox_5jg71")
-TooltipLabel/colors/font_color = Color(0.20392157, 0.16862746, 0.13333334, 1)
-TooltipLabel/colors/font_disabled_color = Color(0.4509804, 0.40784314, 0.34509805, 1)
-TooltipLabel/colors/font_focus_color = Color(0.20392157, 0.16862746, 0.13333334, 1)
-TooltipLabel/colors/font_hover_color = Color(0.20392157, 0.16862746, 0.13333334, 1)
-TooltipLabel/colors/font_hover_pressed_color = Color(0.20392157, 0.16862746, 0.13333334, 1)
-TooltipLabel/colors/font_placeholder_color = Color(0.4509804, 0.40784314, 0.34509805, 1)
-TooltipLabel/colors/font_pressed_color = Color(0.20392157, 0.16862746, 0.13333334, 1)
+TooltipLabel/colors/font_color = Color(0.9647059, 0.9372549, 0.8784314, 1)
+TooltipLabel/colors/font_disabled_color = Color(0.75, 0.71, 0.64, 1)
+TooltipLabel/colors/font_focus_color = Color(0.9647059, 0.9372549, 0.8784314, 1)
+TooltipLabel/colors/font_hover_color = Color(0.9647059, 0.9372549, 0.8784314, 1)
+TooltipLabel/colors/font_hover_pressed_color = Color(0.9647059, 0.9372549, 0.8784314, 1)
+TooltipLabel/colors/font_placeholder_color = Color(0.75, 0.71, 0.64, 1)
+TooltipLabel/colors/font_pressed_color = Color(0.9647059, 0.9372549, 0.8784314, 1)
+TooltipLabel/colors/font_shadow_color = Color(0.03, 0.02, 0.01, 0.72)
+TooltipLabel/constants/line_spacing = 4
+TooltipLabel/constants/shadow_offset_x = 0
+TooltipLabel/constants/shadow_offset_y = 1
 TooltipLabel/font_sizes/font_size = 12
-TooltipLabel/fonts/font = ExtResource("3_885pg")
+TooltipLabel/fonts/font = ExtResource("2_f3l4u")
 TooltipPanel/colors/font_color = Color(0.20392157, 0.16862746, 0.13333334, 1)
 TooltipPanel/colors/font_disabled_color = Color(0.4509804, 0.40784314, 0.34509805, 1)
 TooltipPanel/colors/font_focus_color = Color(0.20392157, 0.16862746, 0.13333334, 1)
@@ -1249,7 +1258,7 @@ TooltipPanel/colors/font_hover_color = Color(0.20392157, 0.16862746, 0.13333334,
 TooltipPanel/colors/font_hover_pressed_color = Color(0.20392157, 0.16862746, 0.13333334, 1)
 TooltipPanel/colors/font_placeholder_color = Color(0.4509804, 0.40784314, 0.34509805, 1)
 TooltipPanel/colors/font_pressed_color = Color(0.20392157, 0.16862746, 0.13333334, 1)
-TooltipPanel/styles/panel = SubResource("StyleBoxFlat_edxh7")
+TooltipPanel/styles/panel = SubResource("StyleBox_edxh7")
 UtilityButton/base_type = &"Button"
 UtilityButton/colors/font_color = Color(0.20392157, 0.16862746, 0.13333334, 1)
 UtilityButton/colors/font_disabled_color = Color(0.6039216, 0.56078434, 0.49019608, 1)

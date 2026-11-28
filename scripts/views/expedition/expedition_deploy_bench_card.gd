@@ -1,0 +1,161 @@
+extends Button
+## Deployment bench portrait, tooltips and drag payload.
+const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const Library = preload("res://scripts/views/shared/character_library.gd")
+const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
+
+## 关卡内底部纯备战席单卡（高对比净和纸衬底 + 清晰大像素立绘 + 角色短名 + 原生拖入棋盘/双击快登）。
+signal quick_deploy_requested(hero_id: String)
+var hero_id := ""
+var class_id := "warrior"
+var can_fixed := false
+var atk_range := 1.2
+var busy_label := ""
+var _stage := Control.new()
+var _actor := PixelActor.new()
+var _level_tag := Label.new()
+var _name_tag := Label.new()
+var _motion_enabled := true
+
+func _init(library: Library, entry: Dictionary, motion: bool) -> void:
+	hero_id = str(entry.get("id", ""))
+	class_id = str(entry.get("class_id", "warrior"))
+	can_fixed = bool(entry.get("can_fixed", false))
+	atk_range = float(entry.get("range", 1.2))
+	busy_label = str(entry.get("busy_label", ""))
+	_motion_enabled = motion
+	var busy := not busy_label.is_empty()
+	custom_minimum_size = Vector2(68, 84)
+	focus_mode = Control.FOCUS_NONE
+	disabled = busy
+	mouse_default_cursor_shape = Control.CURSOR_FORBIDDEN if busy else Control.CURSOR_POINTING_HAND
+	# 完全去框：备战英雄直接无框立于天然浅桧木点将长栏的开阔空气中，辅以柔和晨光背晕确保暗色地形上轮廓一眼清晰
+	var empty := StyleBoxEmpty.new()
+	for st in ["normal", "disabled", "hover", "pressed", "hover_pressed", "focus"]:
+		add_theme_stylebox_override(st, empty)
+
+	var vis := str(entry.get("visual", ""))
+	_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stage.position = Vector2(0, 0)
+	_stage.size = Vector2(68, 84)
+	_stage.draw.connect(func():
+		var s := _stage.size
+		var cx := s.x * 0.5
+		# 极克制柔和日影分离（无发光光晕感，仅令暗衣角色在溪水上保持清晰剪影）
+		var halo_tex := _get_halo_texture("bench_halo_busy" if busy else "bench_halo", Color("f7f0de"), 0.14 if busy else 0.20, 0.22)
+		_stage.draw_texture_rect(halo_tex, Rect2(cx - 28.0, 10.0, 56.0, 52.0), false)
+		if is_hovered() and not busy:
+			var hov_tex := _get_halo_texture("bench_hover", Color("f8df9c"), 0.36, 0.30)
+			_stage.draw_texture_rect(hov_tex, Rect2(cx - 32.0, 8.0, 64.0, 56.0), false)
+			_stage.draw_rect(Rect2(10.0, 60.0, s.x - 20.0, 2.0), Color("c48a3a", 0.82))
+		# 落在桧木长栏台面上的柔和脚底墨影
+		var sh_w := 30.0
+		_stage.draw_rect(Rect2((s.x - sh_w) * 0.5, 57.0, sh_w, 3.0), Color(0.20, 0.14, 0.08, 0.30 if not busy else 0.18)))
+	add_child(_stage)
+
+	# 清晰大像素立绘（直接站在长栏之上，无白底方框遮挡实景）
+	_actor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_actor.position = Vector2(1, 0)
+	_actor.size = Vector2(66, 62)
+	_actor.focus_idle_camera = true
+	_actor.preserve_relative_size = false
+	_actor.scale_step = 0.25
+	_actor.ground_ratio = 0.94
+	_actor.set_visual(library, vis)
+	_actor.set_motion_enabled(false)
+	if busy:
+		_actor.modulate = Color(0.68, 0.64, 0.58, 0.76)
+	add_child(_actor)
+
+	# 等级移入悬停提示，备战席单卡只留纯净立绘 + 木栏上的深墨短名
+	var hlv := int(entry.get("level", 1))
+	_level_tag.visible = false
+
+	var hname := str(entry.get("name", hero_id))
+	var hjob := str(entry.get("job", ""))
+	var hcost := int(entry.get("cost", 0))
+	_name_tag.text = busy_label if busy else hname
+	_name_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_name_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_name_tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_name_tag.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_name_tag.position = Vector2(2, 62)
+	_name_tag.size = Vector2(64, 18)
+	UI.Typography.apply(_name_tag, &"caption")
+	_name_tag.add_theme_font_size_override("font_size", 11)
+	_name_tag.add_theme_color_override("font_color", Color("8a765c") if busy else UI.INK)
+	add_child(_name_tag)
+
+	if busy:
+		tooltip_text = "%s · Lv.%d（%s）· 已在%s" % [hname, hlv, hjob, busy_label]
+	else:
+		var fixed_txt := " · 可驻高台" if can_fixed else ""
+		tooltip_text = "%s · Lv.%d（%s）· 费 %d%s\n拖入红区上阵 · 双击快捷入阵" % [hname, hlv, hjob, hcost, fixed_txt]
+
+	mouse_entered.connect(func():
+		if not busy:
+			_actor.set_motion_enabled(_motion_enabled)
+			_stage.queue_redraw())
+	mouse_exited.connect(func():
+		_actor.set_motion_enabled(false)
+		_stage.queue_redraw())
+
+func _gui_input(event: InputEvent) -> void:
+	if disabled:
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and event.double_click:
+		quick_deploy_requested.emit(hero_id)
+		accept_event()
+
+func _get_drag_data(_at: Vector2) -> Variant:
+	if disabled or hero_id.is_empty():
+		return null
+	if _actor.actor.sprite_frames != null:
+		var tex := _actor.actor.sprite_frames.get_frame_texture(_actor.action, _actor.actor.frame)
+		if tex != null:
+			var img := TextureRect.new()
+			img.texture = tex
+			img.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			img.custom_minimum_size = Vector2(44, 44)
+			set_drag_preview(img)
+	return {
+		"kind": "bench_hero",
+		"hero_id": hero_id,
+		"class_id": class_id,
+		"can_fixed": can_fixed,
+		"range": atk_range,
+	}
+
+
+static var _cache: Dictionary = {}
+
+static func _get_halo_texture(key: String, rgb: Color, peak_alpha: float, core_stop: float = 0.42) -> GradientTexture2D:
+	if _cache.has(key):
+		return _cache[key] as GradientTexture2D
+	var grad := Gradient.new()
+	grad.offsets = PackedFloat32Array([0.0, core_stop, lerpf(core_stop, 1.0, 0.52), 1.0])
+	grad.colors = PackedColorArray([
+		Color(rgb.r, rgb.g, rgb.b, peak_alpha),
+		Color(rgb.r, rgb.g, rgb.b, peak_alpha * 0.86),
+		Color(rgb.r, rgb.g, rgb.b, peak_alpha * 0.28),
+		Color(rgb.r, rgb.g, rgb.b, 0.0),
+	])
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 128
+	tex.height = 64
+	_cache[key] = tex
+	return tex
+
+
+static func _static_init() -> void:
+	preload("res://scripts/services/cache_registry.gd").register(clear_cache)
+
+
+static func clear_cache() -> void:
+	_cache.clear()

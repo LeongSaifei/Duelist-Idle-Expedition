@@ -1,9 +1,0 @@
-[gd_resource type="AtlasTexture" load_steps=2 format=3]
-
-[ext_resource type="Texture2D" path="res://assets/backgrounds/originals/town_03.png" id="source"]
-
-[resource]
-resource_name = "粮仓"
-atlas = ExtResource("source")
-region = Rect2(594, 342, 343, 314)
-filter_clip = true

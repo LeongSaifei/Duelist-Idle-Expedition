@@ -1,5 +1,5 @@
 extends RefCounted
-const Overlay = preload("res://scripts/views/overlay_scroll_container.gd")
+const Overlay = preload("res://scripts/views/shared/overlay_scroll_container.gd")
 
 func run(tree: SceneTree, check: Callable) -> void:
 	var view := Overlay.new()

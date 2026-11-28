@@ -27,6 +27,7 @@ void fragment() {
 	float t = elapsed * motion_enabled;
 	float night = clamp(camp_daylight.x, 0.0, 1.0);
 	float twilight = clamp(camp_daylight.y, 0.0, 1.0);
+	float is_dusk = smoothstep(-0.15, 0.15, camp_daylight.z);
 	float rain = clamp(camp_precipitation.x, 0.0, 1.0);
 	float snow = clamp(camp_precipitation.y, 0.0, 1.0);
 
@@ -34,17 +35,18 @@ void fragment() {
 	float lum = dot(color, vec3(0.299, 0.587, 0.114));
 	float is_paper = smoothstep(0.45, 0.72, lum);
 
-	// Subtle ambient daylight & weather temperature bleed (keeps washi bright & crisp for reading).
-	color = mix(color, color * vec3(1.022, 0.990, 0.948), twilight * 0.50 * is_paper);
-	color = mix(color, color * vec3(0.975, 0.960, 0.935), night * 0.40 * is_paper);
-	color = mix(color, color * vec3(0.972, 0.986, 1.012), rain * 0.35 * is_paper);
-	color = mix(color, color * vec3(0.990, 1.004, 1.020), snow * 0.28 * is_paper);
+	// Subtle ambient daylight & weather temperature bleed (distinct dawn apricot vs dusk persimmon; keeps washi crisp).
+	vec3 twi_mul = mix(vec3(1.022, 0.996, 0.966), vec3(1.030, 0.986, 0.938), is_dusk);
+	color = mix(color, color * twi_mul, twilight * 0.56 * is_paper);
+	color = mix(color, color * vec3(0.970, 0.956, 0.930), night * 0.44 * is_paper);
+	color = mix(color, color * vec3(0.968, 0.986, 1.014), rain * 0.38 * is_paper);
+	color = mix(color, color * vec3(0.990, 1.004, 1.022), snow * 0.32 * is_paper);
 
 	// 1. Soft diagonal shoji window light shaft slanting gently from upper-left across the open ledger.
 	vec3 day_beam = vec3(1.00, 0.96, 0.84);
-	vec3 dusk_beam = vec3(1.00, 0.76, 0.46);
+	vec3 twi_beam = mix(vec3(1.00, 0.86, 0.66), vec3(1.00, 0.74, 0.44), is_dusk);
 	vec3 night_beam = vec3(0.64, 0.78, 1.00);
-	vec3 beam_col = mix(day_beam, dusk_beam, twilight * 0.85);
+	vec3 beam_col = mix(day_beam, twi_beam, twilight * 0.85);
 	beam_col = mix(beam_col, night_beam, night * 0.82);
 
 	float y_prog = clamp(q_uv.y / 0.78, 0.0, 1.0);

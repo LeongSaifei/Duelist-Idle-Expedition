@@ -1,9 +1,0 @@
-{
-  "action": "GasCloud/GasCloud",
-  "index": "000",
-  "pose": "Initial compact state of one isolated low green poison cloud made from a few hard-edged clustered pixel puffs, transparent gaps, no character, ground or solid floor disk.",
-  "effect": true,
-  "height": 56,
-  "source": "/Users/wangyanlin/.codex/generated_images/01a16358-99e3-7670-8484-4a5ad7936816/exec-4577a869-afc1-4044-b26c-fa98d877fe73.png",
-  "prompt": "Exactly ONE full-body pixel-art game character pose. First attached image is STYLE ONLY: use its SIMPLE LOW-RES flat pixel construction; do not copy its mage identity or background. Large flat connected square pixel clusters, minimal face marks, about 12–18 solid design colors, broad material shapes, no fine ornaments or texture. Look like a nearest-neighbor enlarged tiny sprite, NOT a high-definition illustration. No gradients, glossy highlights, lighting shadows, blur, antialiasing, bloom or glow. Genuine alpha-transparent PNG, outside subject alpha 0. NO backdrop, painted checkerboard, floor, ground/contact/cast/drop shadow, ambient occlusion, text, panels, sprite sheet, duplicate figure or extra character. Fixed right-facing three-quarter view, complete body and equipment visible with transparent margins. ONLY one isolated VFX state; no character, person or caster. About 56 logical pixels across. Initial compact state of one isolated low green poison cloud made from a few hard-edged clustered pixel puffs, transparent gaps, no character, ground or solid floor disk."
-}
