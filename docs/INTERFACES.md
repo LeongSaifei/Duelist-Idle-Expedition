@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | `AppServices` | `scripts/services/app_services.gd` | 显式服务容器，持有 `bus / audio / input / pages / actions / notifications / logger`；通过 `AppServices.install(root, svc)` 挂载、`AppServices.of(node)` 沿场景树查找，测试可用 `push_test_scope / pop_test_scope` 隔离注入 |
 | `AppEventBus` | `scripts/services/app_event_bus.gd` | 类型化跨系统事件总线：`environment_changed`、`motion_changed`、`audio_requested(domain, kind)`、`page_navigated`、`message_posted`、`action_executed`、`npc_feedback_emitted` |
-| `AudioService` + 五轨总线 | `scripts/services/audio_service.gd`、`assets/audio/default_bus_layout.tres` | 建立 `Master → UI / SFX / Ambient / BGM` 五轨总线，收编 `UiAudio`、`CampAmbientAudio`、`ExpeditionAmbientAudio`、`CampThunder`，提供 `play(domain, kind)`、`set_bus_volume/muted`、`duck_ambient` 与偏好持久化（`PreferencesStore` 预留 `ui_volume / sfx_volume / ambient_volume / bgm_volume`） |
+| `AudioService` + 五轨总线 | `scripts/services/audio_service.gd`、`assets/audio/default_bus_layout.tres` | 建立 `Master → UI / SFX / Ambient / BGM` 五轨总线，收编 `UiAudio`、`CampAmbientAudio`、`ExpeditionAmbientAudio`、`CampThunder`，提供 `play(domain, kind)`、`set_bus_volume/muted`、`duck_ambient` 与音频偏好读写；各轨控制及播放入口见[游戏音频](development/audio.md) |
 | `InputActions` + `InputRouter` | `scripts/services/input_actions.gd`、`scripts/services/input_router.gd` | 规范 `InputMap` 语义动作表（`nav_back`、`nav_page_1..9`、`nav_bag`、`nav_shop`、`nav_tab_prev/next` 等，支持 `rebind / export_overrides / apply_overrides`）与声明式优先级 `Esc` 返回栈（`PRIORITY_MODAL=1000 > OVERLAY=700 > PAGE=500 > PAGE_FALLBACK=200 > WINDOW=100 > DOCK=10`） |
 | `PageContract` + `PageRegistry` | `scripts/contracts/page_contract.gd`、`scripts/services/page_registry.gd` | 页面声明 `snapshot_domains()` 并实现 `present_snapshot()`，注册表按依赖版本安排刷新。统一投递环境，分两阶段复位页面会话，并集中负责音效、动态效果与 Esc 路由。 |
 | `ActionRegistry` + 域处理器 | `scripts/services/action_registry.gd`、`scripts/models/actions/{archive,npc,forge,bag_shop,roster,camp}_actions.gd` | 按 6 大业务域（`archive / npc / forge / bag_shop / roster / camp`）注册玩法动作的 `availability` 与 `execute` 处理器，执行后向 `AppEventBus.action_executed` 发射结构化领域事件 |
@@ -253,12 +253,12 @@
 
 | 模块 | 接口 / 信号 | 方向与约定 |
 | --- | --- | --- |
-| `CodexContract` (`scripts/contracts/codex_contract.gd`) | `VALID_VOLUMES`、`DATA_VOLUMES`、`VALID_STATES`、`VALID_SOUNDS`、`ACTION_READ`、`format_read_id(volume, id)`、`validate_snapshot(snap)` | 定义六卷（`monsters / humans / neighbors / items / regions / almanac`）、条目/器物/地域三阶探索态、12 类书房/演武音效键及 `snapshot().codex` 结构与计数不变量校验 |
+| `CodexContract` (`scripts/contracts/codex_contract.gd`) | `VALID_VOLUMES`、`DATA_VOLUMES`、`VALID_STATES`、`VALID_SOUNDS`、`ACTION_READ`、`format_read_id(volume, id)`、`validate_snapshot(snap)` | 定义六卷（`monsters / humans / neighbors / items / regions / almanac`）、条目/器物/地域三阶探索态、固定书房音效及由 `is_valid_sound()` 校验的动态招式键及 `snapshot().codex` 结构与计数不变量校验 |
 | `Codex` (`scripts/models/codex.gd`) | `encounter_catalog()`、`playable_monster_ids()`、`boss_monster_ids()`、`playable_human_ids()`、`playable_neighbor_ids()`、`stage_monster_entries(idx)`、`sync_from_progress(state, mark_unread)`、`record_monster_seen / defeated`、`record_human_recruited`、`record_neighbor_met`、`mark_read`、`snapshot(state)` | 纯数据模型，严禁依赖任何 `scripts/views/` 脚本；`attention_count == unread_count`（赏金领取统一归口功绩阁） |
 | `GameView` (`scripts/views/shared/game_view.gd`) | `open_codex_entry(volume, visual_id, return_page)`、`open_codex_almanac(sub_filter, return_page)` | 供远征战帖、战斗结算、居所传记、本阵邻里与营地历书直达图鉴并挂载智能回程折签 |
 | `CodexPage` (`scripts/views/codex/codex_page.gd`) | 信号：`entry_read_requested(vol, id)`、`roster_inspect_requested(member_id)`、`neighbor_visit_requested(npc_id)`、`expedition_stage_requested(stage_id)`、`return_requested(page_key)`、`sound_requested(kind)`；方法：`render(presentation)`、`play_book_open()`、`set_environment(daylight)`、`set_climate_chronicle(chronicle)`、`set_current_solar_term(term_name)`、`set_motion_enabled(enabled)`、`open_entry(...)`、`open_almanac_chronicle(...)`、`handle_escape()`、`handle_shortcut(event, viewport)` | 常驻对开和装《异闻博物帖》主视图（书帧与御朱印折本分别委托 `codex_book_chrome.gd` / `codex_almanac_spread.gd`）；支持寻新速跳、出没关直达选关（不开战）与防抖滚轮翻页 |
 | `CodexCard` / `CodexHabitat` | `CodexCard.configure(...)` / `set_selected` / `set_motion_enabled`；`CodexHabitat.configure(...)` / `set_daylight` / `pulse_signature` / `card_texture(...)` | 三阶纸本贴画标本片与 `TEXTURE_FILTER_NEAREST` 实景像素拼贴栖境 |
-| `UiAudio` (`scripts/views/shared/ui_audio.gd`) | `CODEX_VOLUME_DB`、`play_codex(kind: String)` | 集中管理 12 种图鉴书房/演武程序化音效（含 `book_open / volume_turn / page_flip / ink_brush`），悬停全程静音 |
+| `UiAudio` (`scripts/views/shared/ui_audio.gd`) | `CODEX_VOLUME_DB`、`play_codex(kind: String)` | 路由图鉴书房与角色演武的程序化音效（含 `book_open / volume_turn / page_flip / ink_brush`），悬停全程静音 |
 
 ## 营地历书与天象契约
 
@@ -290,7 +290,7 @@
 | `SaveStore.replace_with_backup(prev, init)` / `restore_latest()` | 新旅团前自动留存 `.before-reset-*` 备份；支持回溯最近一份重置备份 |
 | `SaveStore.export_to_file(state, dest_path)` / `import_from_file(src_path, current)` | 导出当前进度到外部文件；导入外部存档时严格校验/迁移，覆盖前自动留存旧档备份（由 `GameController.export_save_to_path` / `import_save_from_path` 驱动） |
 | `user://expedition_v1.json` | 游戏进度，当前存档格式为 v15（`SaveStore.CURRENT_VERSION = 15`，含双队 `party_b`、12 槽位、待领成就、建营时间戳、营历每日产出账本、异闻图鉴 `codex`、营地邻里情谊 `npc_bonds`、兵装锻坊 `forge`、战前布阵 `formations`、本阵跨系统中枢 `camp_hub` 与随身行囊/万屋商铺 `inventory`（含 `displayed_curios / locked_items / unseen / drum_wins / temper_ready`） / `shop`），支持从 v1–v14 自动迁移 |
-| `user://interface_settings.cfg` | 独立于旅团进度的偏好配置（`PreferencesStore.read()` / `write()` / `defaults()`，严格按 `DISPLAY_KEYS` 白名单校验）：营地尺寸、帧率上限、管理窗口/营地条独立置顶、减少动态、主音量、界面微音效、雷声闪电、自然白噪音环境音、气候纪事与历书校准状态（完整字段表与 `SettingsPage` 信号/方法/元数据契约见 [设置页面设计规范与接口契约](UI/settings.md)） |
+| `user://interface_settings.cfg` | 独立于旅团进度的偏好配置（`PreferencesStore.read()` / `write()` / `defaults()`，严格按 `DISPLAY_KEYS` 白名单校验）：营地尺寸、帧率上限、管理窗口/营地条独立置顶、减少动态、主音量、背景音乐音量、战斗声、界面微音效、雷声闪电、自然白噪音环境音、气候纪事与历书校准状态（完整字段表与 `SettingsPage` 信号/方法/元数据契约见 [设置页面设计规范与接口契约](UI/settings.md)） |
 
 新增持久字段时，更新 [对应域校验器](../scripts/services/save_validation/)、[适用的历史迁移](../scripts/services/save_migrations/)及[存档样本](../tests/fixtures/saves/README.md)。`SaveSchema` 按域校验并组装白名单结果，只有完整通过才交给模型。
 

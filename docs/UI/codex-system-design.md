@@ -89,18 +89,22 @@
 
 ### 2. 书房程序化音效矩阵（零外部音频文件）
 
-全站零外部 `.wav`/`.ogg` 资产，全部由 `scripts/views/shared/ui_audio.gd` 在非无头环境下一次性合成 22.05kHz PCM 缓冲，并由 `UiAudio.play_codex(kind)` 按 `CODEX_VOLUME_DB` 统一路由；**鼠标悬停全程静音**。
+书房的翻页与笔锋声在启动时准备，角色招式在首次播放时按造型与动画合成并缓存。图鉴通过 `UiAudio.play_codex(kind)` 送入 `UI` 总线；**鼠标悬停全程静音**。
 
-| 语义事件 (`CodexContract.SOUND_*`) | 触发时机 | 音量 (`dB`) | 冷却 (`ms`) | 质感特征 |
+| 声音事件键 | 触发时机 | 音量 (`dB`) | 冷却 (`ms`) | 质感特征 |
 | --- | --- | --- | --- | --- |
 | `book_open` | 由他页切入图鉴（`play_book_open()`） | `-15.5` | `180` | 布面古籍轻落胡桃木案 + 宣纸展页（145ms） |
-| `volume_turn` | 切换四卷书签或按 `Q / E` | `-16.5` | `95` | 厚叠书页连翻 + 丝签轻拂（128ms） |
-| `page_flip` | 翻阅已录非未读条目或 `← / →` 翻页 | `-18.0` | `45` | 单页宣纸脆爽弧线扫过（84ms） |
+| `volume_turn` | 切换分卷书签或按 `Q / E` | `-16.5` | `95` | 厚叠书页连翻 + 丝签轻拂（128ms） |
+| `page_flip` | 翻阅已录非未读条目或 `← / →` 翻页 | `-18.0` | `45` | 先掀纸角，再落下纸面（190ms） |
 | `ink_brush` | 切换系谱筛选 / 切换非战斗演武动作 | `-19.5` | `40` | 兼毫笔锋拂过宣纸纤维（54ms） |
 | `seal` | 首阅未读条目 / 点击已录岁时御朱印 | `-15.0` | `18` | 木印压实宣纸的温润落印声 |
 | `ema_blind_tap` | 点击未识墨拓片 / 未遇邻里 / 未遇御朱印 | `-18.0` | `18` | 轻柔空叩盲压纸木声 |
 | `chime` | 点击已录岁时御朱印伴音 | `-23.0` | `18` | 极克制远景铜铃余韵 |
-| `blade_hit` / `heavy_hit` / `arrow_hit` / `fireball_boom` | 画窗试招 / 点击战斗动作签 | `-22.5` | `55–130` | 柔化远景兵刃/术法回响 |
+| `blade_hit` / `heavy_hit` / `arrow_hit` / `fireball_boom` | 通用受击或缺少专属配方时的演武反馈 | `-22.5` | `55–130` | 柔化远景兵刃/术法回响 |
+| `actor:<visual_id>:<action>` | 画窗试招或点击角色动作签 | `-17.0` | `110` | 与战场同招同声，由微音效开关控制 |
+| `unit_down` | 演示倒地动作 | `-22.5` | `110` | 衣料、落地与护具余响 |
+
+[角色招式试听与接入](../development/audio.md)
 
 ---
 
@@ -110,7 +114,7 @@
 
 | 层级 | 文件 | 职责 |
 | --- | --- | --- |
-| 跨层契约 | `scripts/contracts/codex_contract.gd` | 唯一契约真相源：分卷 ID、条目状态、动作名、12 项音效事件枚举与 `validate_snapshot()` 校验器 |
+| 跨层契约 | `scripts/contracts/codex_contract.gd` | 唯一契约真相源：分卷 ID、条目状态、动作名、固定音效与动态招式键与 `validate_snapshot()` 校验器 |
 | 纯数据模型 | `scripts/models/codex.gd` | 可遭遇图录推导、三级解锁状态更新、旧档补全与只读快照构造（严禁依赖视图脚本） |
 | 玩法与存档 | `scripts/models/game_model.gd`、`scripts/services/save_validation/codex.gd` | `codex_read` 执行、遭遇与击败记录、图鉴存档域校验 |
 | 视图主控 | `scripts/views/codex/codex_page.gd` | 六卷调度、左目右鉴考据、寻新速跳、页底落款、滚轮/键盘路由与书本微物理状态机 |
@@ -126,7 +130,7 @@
 | `VOLUME_*` / `VALID_VOLUMES` / `DATA_VOLUMES` | `"monsters" / "humans" / "neighbors" / "items" / "regions" / "almanac"` | 六卷导航顺序与持久数据卷集合（器物卷由 `bag`/`forge`/资材实时推导，地志卷由 `cleared_stages` 实时推导，岁时卷由 `climate_chronicle` 驱动） |
 | `STATE_*` / `VALID_STATES` | `"unseen" / "seen" / "defeated" / "locked" / "unrecruited" / "recruited" / "upcoming" / "unvisited" / "visited" / "cleared" / "unowned" / "discovered" / "owned"` | 条目、器物与地域展示态枚举 |
 | `ACTION_READ` / `ACTION_CLAIM_MILESTONE` | `"codex_read"` / `"claim_codex_milestone"` | `GameModel.execute()` 动作标识（赏金领取已归口功绩阁，后项仅保留存档兼容） |
-| `SOUND_*` / `VALID_SOUNDS` | 12 项图鉴音效键（见上节音效矩阵） | `CodexPage.sound_requested` 允许发射的全部音效名 |
+| `SOUND_*` / `VALID_SOUNDS` | 固定图鉴音效键（见上节音效矩阵） | `CodexPage.sound_requested` 固定事件清单；动态招式键另由 `is_valid_sound()` 校验 |
 | `format_read_id(volume, visual_id)` | 静态纯函数 | 拼装 `codex_read` 参数 `"%s@%s"` |
 | `validate_snapshot(snapshot)` | 静态纯函数 | 校验 `snapshot().codex` 顶层键、分卷行键、计数一致性与 `attention_count == unread_count`，通过返回空数组 |
 

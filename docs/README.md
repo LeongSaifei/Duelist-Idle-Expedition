@@ -40,6 +40,7 @@ flowchart TB
 | 了解代码分层、场景与目录职责 | [工程目录与运行链路](development/project-structure.md#当前运行链路) | [场景导航](../scenes/README.md) |
 | 接入跨系统服务、性能优化与 DRY 约束 | [工程性能与统一服务规范](development/engineering-standards.md) | [接口清单](INTERFACES.md) |
 | 对接玩法模型、快照 Schema 与存档 v15 | [接口清单](INTERFACES.md) | [存档损坏修复手册](development/save-repair.md) |
+| 编写场景配乐、器物声或角色招式音效 | [游戏音频](development/audio.md) | [声音设置](UI/settings.md#配乐与混音) |
 | 修改任意游戏界面、主题、字体或动效 | [界面文档导航](UI/README.md) | [界面设计理念与视觉规范](UI/design-principles.md) |
 | 查养成数值、锻坊、行囊万屋、成就、邻里或天气 | [玩法文档导航](gameplay/README.md) | [现行养成与经济规则](gameplay/GROWTH_RULES.md) |
 | 开发战斗内核、表现、地图主题与编辑器 | [战斗文档导航](battle/README.md) | [战斗接入导航](battle/integration.md) |
