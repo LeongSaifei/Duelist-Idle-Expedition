@@ -593,7 +593,7 @@ func _display_amount(value: int) -> String:
 
 
 func _number(value: int) -> String:
-	return ResourceText._exact_amount(maxi(0, value))
+	return CopyFormat.amount_exact(maxi(0, value))
 
 
 func finish_session_reset(_snapshot: Dictionary) -> void:

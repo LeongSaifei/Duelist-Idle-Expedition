@@ -44,7 +44,10 @@ static func card_status(presentation: Dictionary, state: String, data: Dictionar
 
 static func bind_availability(button: Button, reason: Control, result: Dictionary) -> void:
 	button.disabled = not result.ok
-	UI.set_copy(reason, str(result.reason))
+	if reason.has_method("set_value"):
+		reason.set_value(str(result.reason))
+	else:
+		UI.set_copy(reason, str(result.reason))
 
 
 static func refresh_roster(view: Control) -> void:
@@ -182,7 +185,7 @@ static func refresh_details(view: Control) -> void:
 			value.text = "—"
 		refs.hero_move.hide()
 		refs.member_status.text = GameText.residence_ui("roster_page_presenter.card_status")
-		refs.upgrade_preview.text = ""
+		refs.upgrade_preview.set_value("")
 		UI.set_copy(refs.hero_reason, GameText.residence_ui("roster_page_presenter.refresh_details.refs_hero_reason_text"))
 		UI.set_copy(refs.upgrade, GameText.residence_ui("roster_page_presenter.refresh_details.refs_upgrade_text"))
 		refs.upgrade.disabled = true
@@ -210,7 +213,7 @@ static func refresh_details(view: Control) -> void:
 		UI.set_copy(refs.upgrade, GameText.residence_ui("roster_page_presenter.card_status_2"))
 		refs.upgrade.icon = null
 		refs.upgrade.disabled = true
-		refs.upgrade_preview.text = ""
+		refs.upgrade_preview.set_value("")
 		UI.set_copy(refs.hero_reason, CopyFormat.meta(String(data.unlock_text), String(data.unlock_hint)))
 		return
 	var action := "upgrade" if owned else "recruit"
@@ -220,7 +223,8 @@ static func refresh_details(view: Control) -> void:
 		var wall := int(data.get("level_cap", 40))
 		var ceiling := int(presentation.get("level_cap_max", 40))
 		UI.set_copy(refs.upgrade, GameText.residence_ui("roster_page_presenter.refresh_details.refs_upgrade_text_3") if wall >= ceiling else (GameText.residence_ui("roster_page_presenter.refresh_details") if bool(presentation.get("camp_at_maximum", false)) else GameText.residence_ui("roster_page_presenter.refresh_details_2")))
-	refs.upgrade_preview.text = GameText.residence_ui("roster_page_presenter.refresh_details.refs_upgrade_preview_text", true) % view._number(int(available.cost)) if not (owned and data.level_at_limit) else ""
+	var price := GameText.residence_ui("roster_page_presenter.refresh_details.refs_upgrade_preview_text", true) % view._number(int(available.cost))
+	refs.upgrade_preview.set_value("" if owned and data.level_at_limit else price)
 	bind_availability(refs.upgrade, refs.hero_reason, available)
 
 
@@ -228,8 +232,6 @@ static func refresh_equipment(view: Control) -> void:
 	var refs: Dictionary = view.refs
 	var presentation: Dictionary = view.presentation
 	refs.roster_browser._sync_identity()
-	refs.upgrade_preview.set_value(refs.upgrade_preview.text)
-	refs.hero_reason.set_value(refs.hero_reason.text)
 	var id := str(view.visual_members.get(view.selected_visual, ""))
 	var data: Dictionary = presentation.members.get(id, {})
 	refs.gear_panel.visible = bool(data.get("owned", false))
@@ -240,13 +242,11 @@ static func refresh_equipment(view: Control) -> void:
 	UI.set_copy(refs.gear_title, GameText.residence_ui("roster_page.present_growth.equipment_readout_text_2") % CopyFormat.level(int(data.member.gear)))
 	var offer: Dictionary = data.actions.forge
 	if not data.gear_at_limit:
-		refs.forge_preview.text = GameText.residence_ui("roster_page_presenter.refresh_equipment.refs_forge_preview_text", true) % [
-			view._number(int(offer.gold_cost)), CopyFormat.resource_icon(String(data.material)), view._number(int(offer.cost))]
+		refs.forge_preview.set_value(GameText.residence_ui("roster_page_presenter.refresh_equipment.refs_forge_preview_text", true) % [
+			view._number(int(offer.gold_cost)), CopyFormat.resource_icon(String(data.material)), view._number(int(offer.cost))])
 	else:
-		refs.forge_preview.text = ""
+		refs.forge_preview.set_value("")
 	UI.set_copy(refs.forge, GameText.residence_ui("roster_page_presenter.refresh_equipment.refs_forge_text") % CopyFormat.level(int(data.member.gear) + 1) if not data.gear_at_limit else GameText.residence_ui("roster_page_presenter.refresh_equipment.refs_forge_text_2"))
 	bind_availability(refs.forge, refs.forge_reason, offer)
-	refs.forge_reason.visible = not data.gear_at_limit and not refs.forge_reason.text.is_empty()
-	refs.forge_preview.set_value(refs.forge_preview.text)
-	refs.forge_reason.set_value(refs.forge_reason.text)
+	refs.forge_reason.visible = not data.gear_at_limit and not str(offer.reason).is_empty()
 	refs.roster_browser.present_growth(data, int(presentation.get("gold", 0)), bool(presentation.get("camp_at_maximum", false)))

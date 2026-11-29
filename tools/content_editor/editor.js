@@ -344,21 +344,49 @@ function displayTerms(text) {
 }
 
 function renderCopyPreview(host, text) {
-  const parts = text.split(/(\[\[icon:[a-z0-9_]+\]\])/g);
-  host.replaceChildren(
-    ...parts.map((part, index) => {
-      if (index % 2 === 0) return document.createTextNode(part);
-      const id = part.slice(7, -2);
-      const name = catalog.copy_terms[`RESOURCES/${id}`];
-      if (!name) return document.createTextNode(part);
+  const nodes = [];
+  const pattern = /\[\[icon:([a-z0-9_]+(?:\/[a-z0-9_]+)*(?::[a-z0-9_]+)?)(?:\|([^\[\]\r\n]+))?\]\]/g;
+  let from = 0;
+  for (const match of text.matchAll(pattern)) {
+    const [token, id, alt] = match;
+    const at = match.index;
+    nodes.push(document.createTextNode(text.slice(from, at)));
+    const resource = id.replace(/^resources\//, "");
+    const name = catalog.copy_terms[`RESOURCES/${resource}`];
+    if (name) {
       const image = el("img");
       image.className = "inline-resource-icon";
-      image.src = `/resource-icon/${id}`;
-      image.alt = name;
-      image.title = name;
-      return image;
-    }),
-  );
+      image.src = `/resource-icon/${resource}`;
+      image.alt = alt || name;
+      nodes.push(image);
+    } else if (catalog.copy_icons?.[id]) {
+      const spec = catalog.copy_icons[id];
+      const url = `/icon-image/${encodeURIComponent(id)}`;
+      if (spec.region && spec.sheet) {
+        const [x, y, width, height] = spec.region;
+        const [sheetWidth, sheetHeight] = spec.sheet;
+        const image = el("span");
+        image.className = "inline-resource-icon";
+        image.setAttribute("role", "img");
+        image.setAttribute("aria-label", alt || "");
+        image.style.backgroundImage = `url("${url}")`;
+        image.style.backgroundSize = `${100 * sheetWidth / width}% ${100 * sheetHeight / height}%`;
+        image.style.backgroundPosition = `${100 * x / Math.max(1, sheetWidth - width)}% ${100 * y / Math.max(1, sheetHeight - height)}%`;
+        nodes.push(image);
+      } else {
+        const image = el("img");
+        image.className = "inline-resource-icon";
+        image.src = url;
+        image.alt = alt || "";
+        nodes.push(image);
+      }
+    } else {
+      nodes.push(document.createTextNode(alt || token));
+    }
+    from = at + token.length;
+  }
+  nodes.push(document.createTextNode(text.slice(from)));
+  host.replaceChildren(...nodes);
 }
 
 function addTermPicker() {

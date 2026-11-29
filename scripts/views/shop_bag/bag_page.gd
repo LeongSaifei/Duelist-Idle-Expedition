@@ -742,7 +742,6 @@ func _rebuild_detail() -> void:
 	if desc.contains("[[icon:"):
 		var rich_desc := ResourceText.new()
 		rich_desc.role = &"body"
-		rich_desc.icon_extent = 14
 		rich_desc.add_theme_color_override("default_color", UI.INK)
 		washi_body.add_child(rich_desc)
 		rich_desc.add_theme_font_size_override("normal_font_size", 12)

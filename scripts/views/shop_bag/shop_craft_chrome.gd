@@ -601,10 +601,9 @@ class LuckyBellButton extends Button:
 
 
 static func draw_gold_amount(canvas: CanvasItem, at: Vector2, font: Font, amount: String, font_size: int, ink: Color, surface := &"light") -> void:
-	var width := font.get_string_size(amount, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	var left := floorf(at.x - (width + 17.0) * 0.5)
-	canvas.draw_texture_rect(UIIcons.texture_at("gold", 14, surface), Rect2(left, at.y - 12.0, 14.0, 14.0), false)
-	canvas.draw_string(font, Vector2(left + 17.0, at.y), amount, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, ink)
+	var icon := UIIcons.text_texture("gold", font_size, surface)
+	var left := floorf(at.x - Typography.icon_text_width(font, amount, font_size, icon) * 0.5)
+	Typography.draw_icon_text(canvas, font, Vector2(left, at.y), amount, font_size, ink, icon)
 
 
 ## ── 7. 购/售/刷新即时朱砂落印动效 ─────────────────────────────────────────────────

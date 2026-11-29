@@ -39,7 +39,6 @@ static func _popup(owner: Control, body: String) -> Control:
 	line.name = "InlineResourceTooltip"
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	line.set_icon_surface(&"dark")
-	line.icon_extent = 14
 	line.autowrap_mode = TextServer.AUTOWRAP_OFF
 	var font := owner.get_theme_font("font", &"TooltipLabel")
 	var font_size := owner.get_theme_font_size("font_size", &"TooltipLabel")

@@ -149,7 +149,16 @@ class Catalog:
         self.refresh_icons()
         records = []
         copy_terms = read_terms(self.root)
-        result = {"records": records, "copy_terms": copy_terms, "icons": self.icons, "workspace": str(self.root)}
+        result = {
+            "records": records,
+            "copy_terms": {key: value for key, value in copy_terms.items() if not key.startswith("@icon/")},
+            "copy_icons": {
+                key: {field: entry[field] for field in ("region", "sheet") if field in entry}
+                for key, entry in self.icon_directory.items() if entry.get("image") and entry.get("sizes")
+            },
+            "icons": self.icons,
+            "workspace": str(self.root),
+        }
 
         def includes(*modules):
             return module is None or module in modules

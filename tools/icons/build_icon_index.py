@@ -259,6 +259,13 @@ def build_sizes(root, catalog, directory):
         + table("GENERAL", {size: preload(f"_generated/sizes/{size}.png") for size in manifest["atlases"]})
         + table("ITEMS", {size: preload(f"_generated/sizes/items-{size}.png") for size in manifest["items"]})
         + table("DISPLAY_CELLS", displays)
+        + table("TEXT_SOURCE_SIZES", {
+            id: json.dumps([size for size in entry["sizes"] if isinstance(size, int)])
+            for id, entry in directory.entries.items()
+            if entry.get("sizes") and id not in displays
+            and not id.startswith(("items/", "keepsakes/"))
+            and entry.get("image") not in by_image
+        })
         + table("DISPLAY_ATLASES", display_atlases)
         + table("LANDMARK_NORMALS", landmark_normals).removesuffix("\n")
     )

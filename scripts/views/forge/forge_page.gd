@@ -934,7 +934,6 @@ func _configure_inscription_seal(label: String, quote: Dictionary, offer: Dictio
 		var cost := ResourceText.new()
 		cost.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		cost.autowrap_mode = TextServer.AUTOWRAP_OFF
-		cost.icon_extent = 14
 		cost.set_icon_surface(&"dark")
 		cost.add_theme_color_override("default_color", COST_TEXT_COLOR)
 		inscription_costs.add_child(cost)

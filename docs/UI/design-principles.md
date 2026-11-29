@@ -139,7 +139,8 @@
 - **气象与季节图标**：历书与桌面主条的 17 种天气（`assets/icons/almanac/weather_icon.gd`）与 4 种季节（`scripts/views/shared/season_icon.gd`）统一按 **`16×16` 整数像素网格**程序化绘制，配 `#2e231b` 暖墨外廓。
 - **偶数像素尺寸阶梯与图文间距**：
   - 每枚通用图标完整适配 **`12 / 14 / 16 / 18 / 20 / 22 / 24 px`**。按钮、独立图标、内联图标和场景资源通过 `UIIcons.texture_at(id, size_px, surface, variant)` 选择对应像素稿，场景用 `RegisteredIcon.size_px`。尺寸为逻辑画布像素，长方形专题图标可指定宽和高。
-  - 内联资材从字号加 2 像素起取最近的较大标准档，上限 24 像素。按钮默认 20 像素。专题图标按用途登记。需要额外尺寸时，在原登记处加入适配稿与尺寸，完成静态、动态和深浅底色复核后再引用。
+  - 图标与文字同排时，逻辑显示尺寸等于实际字号。统一走 `UIIcons.text_texture()`，优先取同尺寸稿。缺档由接口从最近的已登记稿近邻生成并注册为该字号的显示档，等距优先取大稿。独立图标与上下叠放的图标按组件声明的尺寸走 `UIIcons.texture_at()`。
+  - 混排段落通过 `UI.set_copy(RichTextLabel, value)` 或 `ResourceText.set_description()` 输入。使用 `[[icon:用途/图标|替代文字]]`，资材保留 `[[icon:gold]]` 简写。图标与当行文字居中对齐，并随段落换行。
   - 图文水平间距由 `UI.button_icon(...)` 统一收口：`width <= 16` 采用 `h_separation = 6`，`width >= 18` 采用 `h_separation = 8`。
 - **采样纪律**：全站所有 UI 图标、资源内联图标、设施牌匾图标与木栓/滑块控件统一使用 `TEXTURE_FILTER_NEAREST`（近邻采样），严禁与 `LINEAR` 混用造成像素模糊或边缘发虚。
 - **单源双态深浅承载面适配规范**（`scripts/views/shared/icon_surface.gd`）：

@@ -301,8 +301,7 @@ func _draw_brazier_slip() -> void:
 		HoverPlacement.rect_in(_brazier_slip, tea_party_btn),
 		tea_party_btn.detail_text,
 		tea_party_btn.cost_items,
-		font,
-		Callable(UI, "resource_icon")
+		font
 	)
 
 

@@ -146,6 +146,10 @@ static func resource_icon(res_id: String) -> String:
 	return "[[icon:%s]]" % res_id if Glossary.is_known_resource(res_id) else Glossary.resource_name(res_id)
 
 
+static func inline_icon(id: String, alt: String) -> String:
+	return "[[icon:%s|%s]]" % [id, alt]
+
+
 static func resource_item(res_id: String, amount: int, signed := false, use_mul := false, icons := false) -> String:
 	var label := resource_icon(res_id) if icons else Glossary.resource_name(res_id)
 	if use_mul:

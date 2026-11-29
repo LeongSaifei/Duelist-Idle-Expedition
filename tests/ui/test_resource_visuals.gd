@@ -17,12 +17,35 @@ func run(tree: SceneTree,check: Callable) -> void:
  row.set_amounts(values)
  await tree.process_frame
  check.call(paths.size()==8,"resource: all eight resources have distinct artwork, no generic forge fallback")
- check.call(row.text.count("[img ")==8 and not row.get_parsed_text().contains("金币") and row.get_parsed_text().contains("321"),"resource: amounts render actual inline textures and numeric values")
+ check.call(row.get_parsed_text().count("  321")==8 and not row.get_parsed_text().contains("金币"),"resource: amounts render inline image positions and numeric values")
  check.call(row.tooltip_text.is_empty() and row.source_text.contains("星尘") and not row.hint_underlined and row.focus_mode==Control.FOCUS_NONE,"resource: plain descriptions remain available without dotted underlines or extra keyboard stops")
  row.set_value("金币 15 [url=https://example.invalid]不要打开[/url]")
- check.call(not row.text.contains("[url=") and row.text.count("[img ")==1,"resource: arbitrary presentation text cannot inject BBCode or links")
+ check.call(row.get_parsed_text().contains("[url=https://example.invalid]不要打开[/url]"),"resource: arbitrary presentation text is displayed literally")
+ row.add_theme_font_size_override("normal_font_size",13)
+ var mix := "按[[icon:controls/search|查找]]查看[[level:5]]，花[[icon:gold]] 8。"
+ UI.set_copy(row,mix)
+ check.call(row.get_parsed_text()=="按 查看Lv 5，花  8。" and row.get_theme_font_size("normal_font_size")==13
+  and UI.Icons.text_texture("controls/search",13).get_size()==Vector2(13,13)
+  and UI.Icons.text_texture("gold",13).get_size()==Vector2(13,13),
+  "resource: paragraphs mix regular icons, resources and levels at their exact font size")
+ var plain:=Label.new()
+ UI.set_copy(plain,mix)
+ check.call(plain.text=="按查找查看Lv 5，花金币 8。","resource: text-only controls retain the icon alternative text")
+ plain.free()
  row.set_value("[[term:VERBS/buy]]")
  check.call(row.get_parsed_text()=="购入","resource: amount rows resolve glossary IDs in text-only labels too")
+ var pair:=HBoxContainer.new()
+ var side:=UI.icon_rect("controls/search",16)
+ var caption:=Label.new()
+ caption.add_theme_font_size_override("font_size",17)
+ caption.text="图鉴"
+ pair.add_child(caption)
+ pair.add_child(side)
+ host.add_child(pair)
+ UI.Typography.bind_icon_row(pair)
+ await tree.process_frame
+ check.call(side.texture.get_size()==Vector2(17,17) and side.custom_minimum_size==Vector2(17,17),
+  "resource: horizontal rows also match a registered icon placed after the caption")
  host.free()
  var game:=Game.instantiate();tree.root.add_child(game)
  check.call(game.codex_page == null and game.achievement_page == null, "camp shell does not mount the books")
@@ -56,6 +79,7 @@ func run(tree: SceneTree,check: Callable) -> void:
    previous_end=label.get_rect().end.x
    var font: Font=label.get_theme_font("font")
    var font_size:=label.get_theme_font_size("font_size")
+   check.call(icon.texture.get_size()==Vector2.ONE*font_size,"resource: the dock matches its compact amount font")
    check.call(font.get_string_size(label.text,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x<=label.size.x,"resource: content-sized amount fits its actual font")
   else:
    check.call(not label.visible and not icon.visible and dock._materials_rows.has(entry.key) and dock._materials_rows[entry.key].amount.text==label.text,"resource: advanced material folds cleanly into secondary menu for "+entry.key)
@@ -95,15 +119,15 @@ func run(tree: SceneTree,check: Callable) -> void:
  game.render(model.snapshot())
  var browser=game.refs.roster_browser
  check.call(game.refs.search.icon_expand_mode!=LineEdit.EXPAND_MODE_FIT_TO_TEXT
-  and game.refs.search.right_icon.get_size()==Vector2(16,16)
+  and game.refs.search.right_icon.get_size()==Vector2.ONE * game.refs.search.get_theme_font_size("font_size")
   and game.refs.search.get_combined_minimum_size().y<=44,
-  "resource: the registered 16px search icon fits without changing field height")
- check.call(not browser.balance.visible and game.refs.upgrade_preview.text.count("[img ")==1 and game.refs.upgrade_preview.tooltip_text.is_empty(),"resource: residence prioritizes actual cost and shows no tooltip for affordable costs")
+  "resource: the search icon is registered at the input's font size without changing field height")
+ check.call(not browser.balance.visible and _icon_count(game.refs.upgrade_preview)==1 and game.refs.upgrade_preview.tooltip_text.is_empty(),"resource: residence prioritizes actual cost and shows no tooltip for affordable costs")
  browser.set_growth_tab_silent(1)
- check.call(game.refs.forge_preview.text.count("[img ")==2 and game.refs.forge_preview.source_text.contains("铁锭"),"resource: enhancement cost shows both currency and the correct material")
+ check.call(_icon_count(game.refs.forge_preview)==2 and game.refs.forge_preview.source_text.contains("铁锭"),"resource: enhancement cost shows both currency and the correct material")
  var action=game.refs.forge
  game.render(model.snapshot());game.render(model.snapshot())
- check.call(action==game.refs.forge and game.refs.forge_preview.text.count("[img ")==2 and not game.refs.forge_preview.text.contains("[lb]hint"),"resource: repeated snapshots never recreate actions or double-format resource markup")
+ check.call(action==game.refs.forge and _icon_count(game.refs.forge_preview)==2 and not game.refs.forge_preview.get_parsed_text().contains("[hint"),"resource: repeated snapshots never recreate actions or double-format resource markup")
  game._navigate("camp")
  var camp=game.pages.camp
  for key in ["gold","wood"]:
@@ -133,12 +157,12 @@ func run(tree: SceneTree,check: Callable) -> void:
  var public_rewards:=true;var secret_rewards:=true
  for card in book.cards.values():
   if card.badge.is_masked():secret_rewards=secret_rewards and not card.reward.visible
-  elif not card.reward.source_text.is_empty():public_rewards=public_rewards and card.reward.text.contains("[img ")
+  elif not card.reward.source_text.is_empty():public_rewards=public_rewards and _icon_count(card.reward)>0
  check.call(public_rewards and secret_rewards,"resource: achievement rewards use icons while undiscovered rewards stay hidden")
  game._navigate("expedition")
  var expedition=game.expedition
  expedition.set_map(null,[{"id":"reward_test","label":"测试关卡","reward":{"gold":45,"wood":23,"metals":1},"available":true,"position":Vector2(.5,.5)}],"reward_test")
- check.call(expedition.reward_label.text.count("[img ")==3 and expedition.reward_label.source_text.contains("45"),"resource: stage preview covers gold, wood and first-clear mithril")
+ check.call(_icon_count(expedition.reward_label)==3 and expedition.reward_label.source_text.contains("45"),"resource: stage preview covers gold, wood and first-clear mithril")
  expedition.battle_layer.set_snapshot({"settlement":{"won":true,"gold":87,"wood":39,"metals":2,"bonus_mat":"iron"}})
  var settle_loot: RichTextLabel = expedition.battle_layer.settle_loot
  check.call(expedition.battle_layer.settle_loot.source_text.count("[[icon:")==3 and settle_loot.get_parsed_text().contains("+87"),"resource: settlement uses the actual paid reward values")
@@ -181,5 +205,11 @@ func run(tree: SceneTree,check: Callable) -> void:
  check.call(game.refs.modal_body.visible and not receipt.visible and not game.refs.modal_body.text.contains("[img ") and game.window_mode.dialog_canvas==game.window_mode.Layout.DIALOG_SIZE,"resource: explanatory dialogs restore their full layout after the compact receipt")
  game._close_modal()
  var reward_card: Dictionary = game.achievement_page.cards.first_party
- check.call(reward_card.reward.text.contains("[img "), "resource: achievement cards show the authored reward with its icon")
+ check.call(_icon_count(reward_card.reward)>0, "resource: achievement cards show the authored reward with its icon")
  game.free();await tree.process_frame
+
+static func _icon_count(view: RichTextLabel) -> int:
+ var count: int = view._copy.count("[[icon:") if view._parts.is_empty() else 0
+ for part in view._parts:
+  count += String(part[0]).count("[[icon:")
+ return count

@@ -1375,8 +1375,9 @@ func _arrange_resources() -> void:
 		if not label.visible:
 			continue
 		label.add_theme_font_size_override("font_size", font_sz)
-		var text_width := ceilf(label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_sz).x)
-		var width := 16.0 + icon_gap + text_width + item_pad
+		UI.Typography.fit_label_icon(rect, label)
+		var text_width := ceilf(UI.Typography.text_width(label.get_theme_font("font"), label.text, font_sz))
+		var width := font_sz + icon_gap + text_width + item_pad
 		if widths[-1] + width > available and not rows[-1].is_empty():
 			rows.append([])
 			widths.append(0.0)
@@ -1398,8 +1399,8 @@ func _arrange_resources() -> void:
 			var label: Label = item.label
 			var rect: TextureRect = item.icon
 			rect.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-			rect.position = Vector2(left, clampf(center_y - 8.0, 0.0, TOP - 16.0))
-			rect.size = Vector2(16, 16)
+			rect.position = Vector2(left, clampf(center_y - font_sz * 0.5, 0.0, TOP - font_sz))
+			rect.size = Vector2.ONE * font_sz
 			SkyRibbon.set_cursor_safe(rect, Control.CURSOR_POINTING_HAND)
 			label.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 			label.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -1407,7 +1408,7 @@ func _arrange_resources() -> void:
 			label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			var lbl_h := maxf(height, label.get_combined_minimum_size().y)
-			label.position = Vector2(left + 16.0 + icon_gap, center_y - lbl_h * 0.5)
+			label.position = Vector2(left + font_sz + icon_gap, center_y - lbl_h * 0.5)
 			label.size = Vector2(item.text_width, lbl_h)
 			visual_left = minf(visual_left, rect.position.x)
 			visual_right = maxf(visual_right, label.position.x + label.size.x)

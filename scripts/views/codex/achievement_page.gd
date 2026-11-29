@@ -1437,7 +1437,6 @@ func _build_card(row: Dictionary) -> void:
 	footer.add_child(reward_row)
 	var reward := preload("res://scripts/views/shared/resource_text.gd").new()
 
-	reward.icon_extent = 16
 	reward.autowrap_mode = TextServer.AUTOWRAP_OFF
 	reward.max_lines_visible = 1
 	reward.custom_minimum_size.x = 30

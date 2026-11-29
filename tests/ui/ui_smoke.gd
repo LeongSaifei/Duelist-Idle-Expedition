@@ -555,7 +555,7 @@ func run(shell: Control) -> void:
 	check(app.controller.model.member_by_id("knight").level == 2 and app.controller.model.state.gold == gold_before_upgrade - level_cost, "upgrade button charges shown cost once")
 	app.controller.model.state.gold = 0
 	app.controller.refresh()
-	check(ui.refs.upgrade.disabled and ui.refs.hero_reason.text.contains("还差"), "unaffordable upgrade has disabled state and reason")
+	check(ui.refs.upgrade.disabled and ui.refs.hero_reason.get_parsed_text().contains("还差"), "unaffordable upgrade has disabled state and reason")
 	await click(ui.refs.upgrade)
 	check(app.controller.model.member_by_id("knight").level == 2, "disabled upgrade cannot spend or level")
 	ui.refs.search.grab_focus()

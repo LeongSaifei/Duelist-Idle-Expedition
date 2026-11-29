@@ -11,6 +11,8 @@ const PLAQUE = preload("res://assets/fonts/profiles/plaque.tres")
 const NUMERAL_SERIF = preload("res://assets/fonts/numerals/CrimsonPro-VF.ttf")
 const Spacing = preload("res://scripts/contracts/copy_spacing.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
+const Glossary = preload("res://scripts/contracts/glossary.gd")
+const Icons = preload("res://scripts/views/shared/ui_icons.gd")
 const ROLES := {
 	&"caption": {"font": CAPTION, "size": 12, "line_spacing": 3},
 	&"body": {"font": BODY, "size": 14, "line_spacing": 5},
@@ -23,6 +25,7 @@ const ROLES := {
 static var _level_tag_font: FontVariation
 static var _level_number_font: FontVariation
 static var _level_runs := RegEx.create_from_string(Spacing.LEVEL_PREFIX + "(\\d+)(" + CopyFormat.SEP_ARROW + "\\d+)?")
+static var _icon_runs := RegEx.create_from_string(Glossary.COPY_ICON_PATTERN)
 
 
 static func level_font(prefix := false) -> FontVariation:
@@ -76,6 +79,18 @@ static func text_width(font: Font, value: String, size: int) -> float:
 	return draw_text(null, font, Vector2.ZERO, value, size, Color.WHITE)
 
 
+static func icon_text_width(font: Font, value: String, size: int, icon: Texture2D) -> float:
+	return text_width(font, value, size) + (size + 3.0 if icon != null else 0.0)
+
+
+static func draw_icon_text(canvas: CanvasItem, font: Font, baseline: Vector2, value: String, size: int, ink: Color, icon: Texture2D) -> void:
+	if icon != null:
+		var top := (font.get_descent(size) - font.get_ascent(size) - size) * 0.5
+		canvas.draw_texture(icon, (baseline + Vector2(0.0, top)).round())
+		baseline.x += size + 3.0
+	draw_text(canvas, font, baseline.round(), value, size, ink)
+
+
 static func draw_text(canvas: CanvasItem, font: Font, baseline: Vector2, value: String, size: int, ink: Color) -> float:
 	var pos := 0
 	var offset := 0.0
@@ -120,15 +135,14 @@ static func _copy_runs(value: String, font: Font, size: int) -> Array[Array]:
 	return runs
 
 
-static func add_level_runs(label: RichTextLabel, value: String, markup := false) -> void:
-	var plain := label.append_text if markup else label.add_text
+static func _add_level_runs(label: RichTextLabel, value: String) -> void:
 	if not has_levels(value):
-		plain.call(value)
+		label.add_text(value)
 		return
 	var size := label.get_theme_font_size("normal_font_size")
 	var pos := 0
 	for level in _level_runs.search_all(value):
-		plain.call(value.substr(pos, level.get_start() - pos))
+		label.add_text(value.substr(pos, level.get_start() - pos))
 		label.push_font(level_font(true), level_tag_size(size))
 		label.add_text(Spacing.LEVEL_TAG + Spacing.GAP)
 		label.pop()
@@ -136,7 +150,106 @@ static func add_level_runs(label: RichTextLabel, value: String, markup := false)
 		label.add_text(level.get_string(1) + level.get_string(2))
 		label.pop()
 		pos = level.get_end()
-	plain.call(value.substr(pos))
+	label.add_text(value.substr(pos))
+
+
+static func add_copy_runs(label: RichTextLabel, value: String, surface: StringName = &"light") -> void:
+	if not value.contains("[[icon:"):
+		_add_level_runs(label, value)
+		return
+	var size := label.get_theme_font_size("normal_font_size")
+	var index := 0
+	for token in _icon_runs.search_all(value):
+		_add_level_runs(label, value.substr(index, token.get_start() - index))
+		var id := token.get_string(1)
+		var alt := Glossary.icon_alt(id, token.get_string(2))
+		var texture := Icons.text_texture(id, size, surface)
+		if texture == null:
+			label.add_text(alt if not alt.is_empty() else token.get_string())
+		else:
+			label.add_image(texture, size, size, Color.WHITE, INLINE_ALIGNMENT_CENTER,
+				Rect2(), null, false, "", RichTextLabel.IMAGE_UNIT_PIXEL, RichTextLabel.IMAGE_UNIT_PIXEL, alt)
+		index = token.get_end()
+	_add_level_runs(label, value.substr(index))
+
+
+static func set_rich_copy(label: RichTextLabel, value: String) -> void:
+	if not label.has_meta("ui_rich_copy"):
+		label.theme_changed.connect(_sync_rich_copy.bind(label))
+	label.set_meta("ui_rich_copy", Glossary.resolve_copy(value, true))
+	_sync_rich_copy(label)
+
+
+static func _sync_rich_copy(label: RichTextLabel) -> void:
+	label.clear()
+	label.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_copy_runs(label, label.get_meta("ui_rich_copy"),
+		StringName(label.get_meta("ui_icon_surface", &"light")))
+
+
+## Bind a paragraph-wide font and the nearest registered artwork to an icon next to a label.
+static func bind_icon_row(row: HBoxContainer) -> void:
+	if row.has_meta("ui_text_icon_row"):
+		return
+	row.set_meta("ui_text_icon_row", true)
+	row.sort_children.connect(_sync_icon_row.bind(row))
+	_sync_icon_row.call_deferred(row)
+
+
+static func _sync_icon_row(row: Variant) -> void:
+	if not is_instance_valid(row):
+		return
+	var children: Array[Node] = row.get_children()
+	for index in children.size():
+		var icon := children[index] as TextureRect
+		if icon == null or icon.texture == null:
+			continue
+		var label := children[index + 1] as Label if index + 1 < children.size() else null
+		if label == null and index > 0:
+			label = children[index - 1] as Label
+		if label != null:
+			fit_label_icon(icon, label)
+
+
+static func fit_label_icon(icon: TextureRect, label: Label) -> void:
+	var size := label.label_settings.font_size if label.label_settings != null else label.get_theme_font_size("font_size")
+	var extent := Vector2.ONE * size
+	if not _fit_control_icon(icon, &"texture", size):
+		return
+	icon.custom_minimum_size = extent
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+
+
+static func fit_input_icon(input: Variant) -> void:
+	if is_instance_valid(input) and _fit_control_icon(input, &"right_icon", input.get_theme_font_size("font_size")):
+		input.icon_expand_mode = LineEdit.EXPAND_MODE_ORIGINAL_SIZE
+
+
+static func _fit_control_icon(control: Control, property: StringName, size: int) -> bool:
+	var current: Texture2D = control.get(property)
+	var id := Icons.id_of(current)
+	if id.is_empty():
+		return false
+	var variant := Icons.variant_of(current)
+	if control.get_meta("ui_icon_text_sized", false) and current.get_size() == Vector2.ONE * size:
+		return true
+	var surface := StringName(control.get_meta("ui_icon_surface", current.get_meta("icon_surface", &"light")))
+	var texture := Icons.text_texture(id, size, surface, variant)
+	if texture == null:
+		return false
+	control.set_meta("ui_icon_id", id)
+	control.set_meta("ui_icon_variant", variant)
+	control.set_meta("ui_icon_size", size)
+	control.set_meta("ui_icon_text_sized", true)
+	control.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var player = control.get_meta("ui_icon_player") if control.has_meta("ui_icon_player") else null
+	var symbol := Icons.symbol_of(texture)
+	if player != null and not symbol.is_empty():
+		player.set_symbol(symbol, surface, size, true)
+	else:
+		control.set(property, texture)
+	return true
 
 
 static func _static_init() -> void:
@@ -148,10 +261,16 @@ static func clear_cache() -> void:
 	_level_number_font = null
 
 
-static func apply(control: Control, role: StringName) -> void:
+static func apply(control: Control, role: StringName, size_px := 0) -> void:
 	var spec: Dictionary = ROLES[role]
+	var size := size_px if size_px > 0 else int(spec.size)
+	if control is RichTextLabel:
+		control.add_theme_font_override("normal_font", spec.font)
+		control.add_theme_font_size_override("normal_font_size", size)
+		control.add_theme_constant_override("line_separation", spec.line_spacing)
+		return
 	control.add_theme_font_override("font", spec.font)
-	control.add_theme_font_size_override("font_size", spec.size)
+	control.add_theme_font_size_override("font_size", size)
 	if control is Label:
 		control.add_theme_constant_override("line_spacing", spec.line_spacing)
 

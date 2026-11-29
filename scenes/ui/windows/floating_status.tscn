@@ -355,7 +355,6 @@ mouse_filter = 2
 horizontal_alignment = 2
 vertical_alignment = 1
 script = ExtResource("resource_text")
-icon_extent = 14
 metadata/floating_ref = "yield_amounts"
 
 [node name="Progress" type="ProgressBar" parent="Root/ContentMargin/Body/Timing" unique_id=1098192570]
@@ -384,7 +383,6 @@ size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
 vertical_alignment = 1
 script = ExtResource("resource_text")
-icon_extent = 14
 metadata/floating_ref = "resources"
 
 [node name="ExpeditionButton" type="Button" parent="Root/ContentMargin/Body/Footer" unique_id=937511542]

@@ -94,16 +94,15 @@ func run() -> void:
  model.state.gold=training_need-7
  game.render(model.snapshot());await tab(browser,0)
  var training_price: RichTextLabel=game.refs.upgrade_preview
- var shortage_markup: String="[color=#%s]"%browser.COST_SHORTAGE_COLOR.to_html(false)
- check(upgrade.disabled and training_price.get_parsed_text().strip_edges()==str(training_need) and training_price.text.count(shortage_markup)==1 and training_price.tooltip_text=="还差 7 金币","training shows only its required amount in shortage red and reveals the exact gold gap on hover")
+ check(upgrade.disabled and training_price.get_parsed_text().strip_edges()==str(training_need) and training_price._parts.count([str(training_need), browser.COST_SHORTAGE_COLOR])==1 and training_price.tooltip_text=="还差 7 金币","training shows only its required amount in shortage red and reveals the exact gold gap on hover")
  model.state.gold=training_need
  game.render(model.snapshot());await frame()
- check(not upgrade.disabled and not training_price.text.contains(shortage_markup) and training_price.tooltip_text.is_empty(),"funding training restores normal price text and clears the shortage hover")
+ check(not upgrade.disabled and not training_price._parts.any(func(part): return part[1]==browser.COST_SHORTAGE_COLOR) and training_price.tooltip_text.is_empty(),"funding training restores normal price text and clears the shortage hover")
  model.state.gold=funded_gold
  var material_id: String=Data.forge_material(model.member_by_id("knight"))
  model.state.materials[material_id]=Data.forge_amount(model.member_by_id("knight"))-7
  game.render(model.snapshot());await tab(browser,1)
- check(forge.disabled and game.refs.forge_preview.tooltip_text.contains("还差 7") and not game.refs.forge_preview.get_parsed_text().contains("缺7") and game.refs.forge_preview.text.count(shortage_markup)==1 and not game.refs.forge_reason.visible,"equipment shortage appears on hover without an inline shortage or duplicate reason")
+ check(forge.disabled and game.refs.forge_preview.tooltip_text.contains("还差 7") and not game.refs.forge_preview.get_parsed_text().contains("缺7") and game.refs.forge_preview._parts.any(func(part): return part[1]==browser.COST_SHORTAGE_COLOR) and not game.refs.forge_reason.visible,"equipment shortage appears on hover without an inline shortage or duplicate reason")
  var unchanged:=model.export_state();game.render(model.snapshot());await frame()
  check(game.refs.forge_preview.tooltip_text.contains("还差 7") and not game.refs.forge_preview.get_parsed_text().contains("缺7") and model.export_state()==unchanged,"repeated snapshots preserve the shortage and cannot spend resources")
  model.member_by_id("knight").level=int(model.snapshot().level_cap)

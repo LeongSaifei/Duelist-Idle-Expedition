@@ -18,7 +18,6 @@ signal close_requested
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const UIMotion = preload("res://scripts/views/shared/ui_motion.gd")
-const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
 const CraftButtons = preload("res://scripts/views/camp/camp_craft_buttons.gd")
 
 const INK := Color("34291f")
@@ -350,7 +349,7 @@ func present_candidate(snapshot: Dictionary, hero_id: String) -> void:
 
 	_full_redirect = (not can_recruit) and roster_full
 	_recruit_price.get_parent().visible = gold_cost > 0 and not _full_redirect
-	_recruit_price_amount.text = ResourceText._exact_amount(gold_cost)
+	_recruit_price_amount.text = CopyFormat.amount_exact(gold_cost)
 	_recruit_price_amount.add_theme_color_override("font_color", Color("ff8a77") if shortage > 0 else IVORY)
 	ResourceTooltip.set_shortages(_recruit_price, {"gold": shortage})
 

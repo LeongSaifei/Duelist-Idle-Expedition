@@ -647,7 +647,7 @@ func _draw_hover_slip() -> void:
 		var txt := GameText.npc_interactions("camp_neighbor_dossier.draw_hover_slip.txt") % [_tea_rem, _tea_max]
 		anchor.position.x = _beads_rect.get_center().x
 		anchor.size.x = 0.0
-		Artifacts.draw_action_slip(_hover_overlay, anchor, txt, [], font, Callable(UI, "resource_icon"))
+		Artifacts.draw_action_slip(_hover_overlay, anchor, txt, [], font)
 		return
 	if _hovered_artifact == null or not is_instance_valid(_hovered_artifact) or not _hovered_artifact.visible:
 		return
@@ -661,7 +661,6 @@ func _draw_hover_slip() -> void:
 		_hovered_artifact.detail_text,
 		_hovered_artifact.cost_items,
 		font,
-		Callable(UI, "resource_icon"),
 		_hovered_artifact.reward_text,
 		_hovered_artifact.reward_amounts,
 		_hovered_artifact.reward_options

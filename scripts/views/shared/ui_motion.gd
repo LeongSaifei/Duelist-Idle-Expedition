@@ -71,6 +71,8 @@ func _scan(node: Node) -> void:
 		_bind(node)
 	elif node is TextureRect or node is LineEdit:
 		_bind_icon(node)
+	elif node is HBoxContainer:
+		UI.Typography.bind_icon_row(node)
 	for child in node.get_children():
 		_scan(child)
 
@@ -81,6 +83,8 @@ func _node_added(node: Node) -> void:
 		call_deferred("_bind_by_id", node.get_instance_id())
 	elif node is TextureRect or node is LineEdit:
 		call_deferred("_bind_icon_by_id", node.get_instance_id())
+	elif node is HBoxContainer:
+		UI.Typography.bind_icon_row(node)
 
 
 func _bind_by_id(instance_id: int) -> void:
@@ -105,6 +109,8 @@ func _bind(button: BaseButton) -> void:
 	button.focus_exited.connect(_hover.bind(button))
 	button.button_down.connect(_press.bind(button))
 	button.draw.connect(_sync_effect.bind(button))
+	if button is Button:
+		UI.Icons.sync_button_font_size(button)
 	_bind_icon(button)
 
 func _bind_icon(control: Control) -> void:
@@ -123,6 +129,10 @@ func _bind_icon(control: Control) -> void:
 		property = "texture"
 		symbol = IconPlayer.symbol_for(control.texture)
 	elif control is LineEdit:
+		if not control.has_meta("ui_input_icon_fit"):
+			control.set_meta("ui_input_icon_fit", true)
+			control.theme_changed.connect(UI.Typography.fit_input_icon.bind(control), CONNECT_DEFERRED)
+		UI.Typography.fit_input_icon(control)
 		property = "right_icon"
 		symbol = IconPlayer.symbol_for(control.right_icon)
 	if symbol.is_empty():
@@ -139,7 +149,7 @@ func _bind_icon(control: Control) -> void:
 	var extent := int(control.get_meta("ui_icon_size", source.get_meta("ui_icon_size", 0)))
 	if source is RegisteredIcon:
 		extent = source.size_px
-	player.configure(control, property, symbol, surface, extent)
+	player.configure(control, property, symbol, surface, extent, bool(control.get_meta("ui_icon_text_sized", false)))
 	player.set_enabled(enabled and not (control is BaseButton and control.disabled))
 	control.set_meta("ui_icon_player", player)
 	if surface != &"light":
@@ -175,15 +185,16 @@ func _reserve_icon_space(button: Button) -> void:
 		return
 	if not button.has_meta("ui_icon_minimum_base"):
 		button.set_meta("ui_icon_minimum_base", button.custom_minimum_size.x)
-	if button.get_meta("ui_icon_caption", "") == button.text:
-		return
-	button.set_meta("ui_icon_caption", button.text)
 	var font := button.get_theme_font("font")
 	var font_size := button.get_theme_font_size("font_size")
-	var text_width := font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	var icon_width := button.get_theme_constant("icon_max_width")
 	if icon_width <= 0:
-		icon_width = 20
+		icon_width = int(button.icon.get_width())
+	var caption := [button.text, font.get_instance_id(), font_size, icon_width]
+	if button.get_meta("ui_icon_caption", []) == caption:
+		return
+	button.set_meta("ui_icon_caption", caption)
+	var text_width := UI.Typography.text_width(font, button.text, font_size)
 	var padding := button.get_theme_stylebox("normal").get_minimum_size().x
 	var minimum := ceilf(text_width + padding + icon_width + button.get_theme_constant("h_separation"))
 	button.custom_minimum_size.x = maxf(float(button.get_meta("ui_icon_minimum_base")), minimum)
@@ -235,6 +246,8 @@ func _sync_effect(button: BaseButton) -> void:
 	if button.has_meta("ui_icon_player"):
 		button.get_meta("ui_icon_player").set_enabled(enabled and not button.disabled)
 	if button is Button:
+		if UI.Icons.button_font_size_pending(button):
+			UI.Icons.sync_button_font_size.call_deferred(button)
 		_reserve_icon_space(button)
 	if button.has_meta("ui_motion_effect"):
 		var effect: Node2D = button.get_meta("ui_motion_effect")

@@ -14,6 +14,7 @@ const SYMBOLS := Index.SYMBOLS
 const RESOURCE_ALIASES := Index.RESOURCE_ALIASES
 static var _sized_textures := {}
 static var _atlas_images := {}
+static var _text_sizes := {}
 
 const ACHIEVEMENT_CATEGORY_IDS := {
 	AchievementContract.STAGE_ALL: "achievements/achievement_all",
@@ -45,11 +46,43 @@ static func _symbol(id: String) -> String:
 	return String(Index.QUALIFIED_SYMBOLS.get(id, resource_symbol(id)))
 
 
-static func inline_size(font_size: int) -> int:
-	for size in Sizes.GENERAL_SIZES:
-		if size >= font_size + 2:
-			return size
-	return Sizes.GENERAL_SIZES.back()
+## Register the exact display size for one text use. On a tie, start from the larger artwork.
+static func text_source_size(id: String, font_size: int, variant: StringName = &"default") -> int:
+	if font_size <= 0:
+		return 0
+	var key := _symbol(id)
+	var registration := "%s:%s:%d" % [id, variant, font_size]
+	if _text_sizes.has(registration):
+		return _text_sizes[registration]
+	var candidates: Array = []
+	if variant != &"inventory" and Sizes.ROWS.has(key):
+		candidates = Sizes.GENERAL_SIZES + Sizes.EXTRA.get(key, [])
+	elif not _item_id_at(id, variant).is_empty():
+		candidates = Sizes.ITEM_SIZES
+	elif Sizes.DISPLAY_CELLS.has(id):
+		var pack: String = Sizes.DISPLAY_CELLS[id][0]
+		for atlas_id: String in Sizes.DISPLAY_ATLASES:
+			if atlas_id.begins_with(pack + "/"):
+				candidates.append(int(atlas_id.get_slice("/", 1)))
+	else:
+		candidates = Sizes.TEXT_SOURCE_SIZES.get(id, [])
+	var best := 0
+	for size: int in candidates:
+		if not supports_size(id, size, variant):
+			continue
+		if best == 0 or absi(size - font_size) < absi(best - font_size) or (
+			absi(size - font_size) == absi(best - font_size) and size > best):
+			best = size
+	_text_sizes[registration] = best
+	return best
+
+
+static func text_texture(id: String, font_size: int, surface: StringName = &"light", variant: StringName = &"default") -> Texture2D:
+	var source := text_source_size(id, font_size, variant)
+	if source == 0:
+		return null
+	var base := texture_at(id, source, surface, variant)
+	return _fit_texture(base, Vector2i.ONE * font_size)
 
 
 static func fitting_size(id: String, available: float) -> int:
@@ -123,7 +156,7 @@ static func texture_at(id: String, size: Variant, surface: StringName = &"light"
 		result = _atlas_cell(Sizes.DISPLAY_ATLASES["%s/%s" % [cell[0], logical]], cell[1], extent.x)
 	elif Index.SIZED_PROVIDER_IDS.has(id):
 		var provider = Index.PROVIDERS[Index.PROVIDER_IDS[id]]
-		return provider.icon_texture_at(id.get_slice("/", 1), extent.x, surface, variant)
+		return _tag_icon(provider.icon_texture_at(id.get_slice("/", 1), extent.x, surface, variant), id, variant, extent)
 	else:
 		var item_id := _item_id_at(id, variant)
 		var item_key := item_id.get_slice("/", 1)
@@ -131,22 +164,32 @@ static func texture_at(id: String, size: Variant, surface: StringName = &"light"
 			result = _atlas_cell(Sizes.ITEMS[logical], Index.ITEM_SLOTS[item_key], extent.x)
 		else:
 			var base := item(item_id, surface) if not item_id.is_empty() else texture(id, surface, variant)
-			return adapt_procedural(id, base, extent)
+			result = adapt_procedural(id, base, extent)
+			return _tag_icon(result, id, variant, extent)
 	if Sizes.DISPLAY_CELLS.has(id) and Sizes.DISPLAY_CELLS[id][0] == "landmarks":
 		_sized_textures[cache_key] = result
 		return result
 	if IconSurface.resolve_surface(key, surface) != &"light":
 		result = _adapt_cell(result as AtlasTexture, key, surface)
-	_sized_textures[cache_key] = result
+	_sized_textures[cache_key] = _tag_icon(result, id, variant, extent)
 	return result
 
 
-static func frame_at(symbol: String, size: int, index: int, surface: StringName) -> Texture2D:
+static func _tag_icon(texture: Texture2D, id: String, variant: StringName, extent: Vector2i) -> Texture2D:
+	if texture != null:
+		texture.set_meta("ui_icon_id", id)
+		texture.set_meta("ui_icon_variant", variant)
+		texture.set_meta("ui_icon_size", extent.x if extent.x == extent.y else extent)
+	return texture
+
+
+static func frame_at(symbol: String, size: int, index: int, surface: StringName, text_sized := false) -> Texture2D:
 	var key := _symbol(symbol)
-	if not _has_general_size(key, Vector2i.ONE * size):
+	var source := text_source_size(symbol, size) if text_sized else size
+	if not _has_general_size(key, Vector2i.ONE * source):
 		return null
-	var region := _atlas_cell(Sizes.GENERAL[str(size)], Vector2i(index + 1, Sizes.ROWS[key]), size, key)
-	return _adapt_cell(region, key, surface)
+	var region := _atlas_cell(Sizes.GENERAL[str(source)], Vector2i(index + 1, Sizes.ROWS[key]), source, key)
+	return _fit_texture(_adapt_cell(region, key, surface), Vector2i.ONE * size)
 
 
 static func _adapt_cell(region: AtlasTexture, key: String, surface: StringName) -> Texture2D:
@@ -215,6 +258,12 @@ static func adapt_procedural(id: String, base: Texture2D, size: Variant) -> Text
 	if not supports_size(id, extent):
 		push_error("Unregistered display size for icon %s: %s" % [id, _size_key(extent)])
 		return null
+	return _fit_texture(base, extent)
+
+
+static func _fit_texture(base: Texture2D, extent: Vector2i) -> Texture2D:
+	if base == null:
+		return null
 	if Vector2i(base.get_size()) == extent:
 		return base
 	var key := "%s:%s" % [base.get_instance_id(), extent]
@@ -231,7 +280,17 @@ static func adapt_procedural(id: String, base: Texture2D, size: Variant) -> Text
 			image.convert(Image.FORMAT_RGBA8)
 			canvas.blit_rect(image, Rect2i(Vector2i.ZERO, fitted), (extent - fitted) / 2)
 			image = canvas
-		_sized_textures[key] = ImageTexture.create_from_image(image)
+		var texture := ImageTexture.create_from_image(image)
+		var symbol := symbol_of(base)
+		if not symbol.is_empty():
+			texture.set_meta("samurai_symbol", symbol)
+		texture.set_meta("ui_icon_size", extent.x if extent.x == extent.y else extent)
+		if base.has_meta("icon_surface"):
+			texture.set_meta("icon_surface", base.get_meta("icon_surface"))
+		for tag in ["ui_icon_id", "ui_icon_variant"]:
+			if base.has_meta(tag):
+				texture.set_meta(tag, base.get_meta(tag))
+		_sized_textures[key] = texture
 	return _sized_textures[key]
 
 
@@ -242,6 +301,7 @@ static func _static_init() -> void:
 static func clear_cache() -> void:
 	_sized_textures.clear()
 	_atlas_images.clear()
+	_text_sizes.clear()
 
 
 static func has_any(id: String) -> bool:
@@ -318,12 +378,27 @@ static func symbol_of(tex: Texture2D) -> String:
 	return str(key) if key != null else ""
 
 
+static func id_of(tex: Texture2D) -> String:
+	if tex is RegisteredIcon:
+		return tex.icon_id
+	return str(tex.get_meta("ui_icon_id", symbol_of(tex))) if tex != null else ""
+
+
+static func variant_of(tex: Texture2D) -> StringName:
+	if tex is RegisteredIcon:
+		return tex.variant
+	return StringName(tex.get_meta("ui_icon_variant", &"default")) if tex != null else &"default"
+
+
 ## Apply dual-surface adaptation cleanly to any Button, TextureRect, or LineEdit (including animated IconAnimationPlayer).
 static func set_surface(control: Control, surface: StringName) -> void:
 	if control == null:
 		return
 	var normalized: StringName = surface if surface != &"" else &"light"
 	control.set_meta("ui_icon_surface", normalized)
+	if control is RichTextLabel and control.has_method("set_icon_surface"):
+		control.set_icon_surface(normalized)
+		return
 	var player = control.get_meta("ui_icon_player", null) if control.has_meta("ui_icon_player") else null
 	if player != null and not player.symbol.is_empty():
 		player.set_surface(normalized)
@@ -352,7 +427,10 @@ static func set_surface(control: Control, surface: StringName) -> void:
 			if id.is_empty():
 				id = symbol_of(current)
 			if not id.is_empty():
-				control.set(prop, texture_at(id, extent, normalized, variant) if _extent(extent).x > 0 else texture(id, normalized, variant))
+				if control.get_meta("ui_icon_text_sized", false):
+					control.set(prop, text_texture(id, int(extent), normalized, variant))
+				else:
+					control.set(prop, texture_at(id, extent, normalized, variant) if _extent(extent).x > 0 else texture(id, normalized, variant))
 	if control is Button:
 		var btn := control as Button
 		if normalized != &"light":
@@ -369,32 +447,77 @@ static func set_surface(control: Control, surface: StringName) -> void:
 
 
 ## Bind a crisp nearest-neighbor pixel icon to a Button with automatic IconAnimationPlayer + surface sync.
-static func apply_button(button: Button, symbol: String, width := 20, surface: StringName = &"") -> void:
+static func apply_button(button: Button, symbol: String, width := 20, surface: StringName = &"", variant: StringName = &"default") -> void:
 	if button == null:
 		return
 	var effective: StringName = surface if surface != &"" else StringName(button.get_meta("ui_icon_surface", &"light"))
 	if surface != &"":
 		button.set_meta("ui_icon_surface", surface)
+	button.set_meta("ui_icon_base_size", width)
+	if not button.has_meta("ui_icon_font_bound"):
+		button.set_meta("ui_icon_font_bound", true)
+		button.theme_changed.connect(sync_button_font_size.bind(button), CONNECT_DEFERRED)
+	_set_button_icon(button, symbol, variant, effective, width, button_uses_text_size(button))
+	if surface != &"" or effective != &"light":
+		set_surface(button, effective)
+
+
+static func button_uses_text_size(button: Button) -> bool:
+	return not button.text.is_empty() and button.vertical_icon_alignment == VERTICAL_ALIGNMENT_CENTER
+
+
+static func button_font_size_pending(button: Button) -> bool:
+	var current := button.icon
+	if current == null or id_of(current).is_empty():
+		return false
+	var text_sized := button_uses_text_size(button)
+	if not text_sized:
+		return bool(button.get_meta("ui_icon_text_sized", false))
+	var font_size := button.get_theme_font_size("font_size")
+	return (not button.get_meta("ui_icon_text_sized", false)
+		or Vector2i(current.get_size()) != Vector2i.ONE * font_size
+		or _symbol(id_of(current)) != _symbol(str(button.get_meta("ui_icon_id", "")))
+		or variant_of(current) != button.get_meta("ui_icon_variant", &"default")
+		or button.get_theme_constant("icon_max_width") != font_size)
+
+
+static func sync_button_font_size(button: Variant) -> void:
+	if not is_instance_valid(button) or not button_font_size_pending(button):
+		return
+	var current: Texture2D = button.icon
+	var id := id_of(current)
+	var base_size := int(button.get_meta("ui_icon_base_size", current.get_width()))
+	button.set_meta("ui_icon_base_size", base_size)
+	_set_button_icon(button, id, variant_of(current),
+		StringName(button.get_meta("ui_icon_surface", current.get_meta("icon_surface", &"light"))),
+		base_size, button_uses_text_size(button))
+
+
+static func _set_button_icon(button: Button, symbol: String, variant: StringName, surface: StringName, width: int, text_sized: bool) -> void:
+	var extent := button.get_theme_font_size("font_size") if text_sized else width
+	var artwork := text_texture(symbol, extent, surface, variant) if text_sized else texture_at(symbol, extent, surface, variant)
+	if artwork == null:
+		return
 	button.set_meta("ui_icon_id", symbol)
-	button.set_meta("ui_icon_variant", &"default")
-	button.set_meta("ui_icon_size", width)
-	var key: String = Index.QUALIFIED_SYMBOLS.get(symbol, resource_symbol(symbol))
-	button.icon = texture_at(symbol, width, effective)
+	button.set_meta("ui_icon_variant", variant)
+	button.set_meta("ui_icon_size", extent)
+	button.set_meta("ui_icon_text_sized", text_sized)
+	var key := _symbol(symbol)
 	button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	button.expand_icon = true
-	button.add_theme_constant_override("icon_max_width", width)
-	button.add_theme_constant_override("h_separation", 8 if width >= 18 else 6)
+	if button.icon != artwork:
+		button.icon = artwork
+	button.expand_icon = not text_sized
+	button.add_theme_constant_override("icon_max_width", extent)
+	button.add_theme_constant_override("h_separation", 8 if extent >= 18 else 6)
 	if not button.has_meta("ui_icon_player") and button.has_meta("ui_motion_icon_bind"):
 		var bind_icon: Callable = button.get_meta("ui_motion_icon_bind")
 		if bind_icon.is_valid():
 			bind_icon.call(button)
 	if button.has_meta("ui_icon_player"):
 		var player = button.get_meta("ui_icon_player")
-		player.set_symbol(key, effective, width)
-		if player.symbol.is_empty():
-			button.icon = texture_at(symbol, width, effective)
-	if surface != &"" or effective != &"light":
-		set_surface(button, effective)
+		player.set_symbol(key, surface, extent, text_sized)
+		if button.icon != artwork and player.symbol.is_empty():
+			button.icon = artwork
 
 
 ## One-line factory for a crisp nearest-neighbor pixel TextureRect from any pre-resolved Texture2D (stamps, banners, crests).

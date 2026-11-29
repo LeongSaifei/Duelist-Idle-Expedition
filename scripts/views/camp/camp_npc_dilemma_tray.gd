@@ -290,6 +290,6 @@ func _draw_hover_slip() -> void:
 	Artifacts.draw_action_slip(
 		_hover_slip,
 		HoverPlacement.rect_in(_hover_slip, target_btn),
-		"", _cost_items, font, Callable(UI, "resource_icon"), "",
+		"", _cost_items, font, "",
 		current_pair.get("reward_a" if _hovered_side == "a" else "reward_b", {})
 	)

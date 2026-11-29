@@ -19,6 +19,18 @@
 | `NotificationService` | `scripts/services/notification_service.gd` | 统一通知队列、级别分级（`info / success / warning / critical / seasonal`）、冷却去重、64 条历史环形缓冲与 `Toast / SeasonalSlip` 呈现器绑定，并同步监听 `AppEventBus.message_posted` |
 | `GameLogger` | `scripts/services/game_logger.gd` | 分级结构化诊断日志（`DEBUG / INFO / WARN / ERROR`，512 条环形缓冲），自动订阅 `action_executed / page_navigated / message_posted`，另记录存档读取与迁移、写入失败阶段和远征开战与结算。可调用 `AppServices.export_diagnostic_bundle(path)` 导出最近 120 条日志 |
 
+## 图标与文字排版
+
+| 接口 | 用途 |
+| --- | --- |
+| `UIIcons.texture_at(id, size_px, surface, variant)` | 按图标原登记尺寸取独立图稿 |
+| `UIIcons.text_texture(id, font_size, surface, variant)` | 按实际字号取图，缺档时登记并缓存由最近稿派生的同字号纹理 |
+| `UI.button_icon()` / `UI.Typography.fit_label_icon()` | 图文按钮与手工横排 |
+| `UI.Typography.icon_text_width()` / `draw_icon_text()` | 自绘图文的测量与绘制，图标由字号入口取图 |
+| `UI.set_copy()` / `CopyFormat.inline_icon()` | 段落内联图标、等级和普通文字。纯文本控件读替代文字 |
+
+字号、深浅底色与文案标记见[图标与混排规范](UI/resource-icons.md)。
+
 ## MVC 模块接入
 
 | 位置 | 成员工作范围 |

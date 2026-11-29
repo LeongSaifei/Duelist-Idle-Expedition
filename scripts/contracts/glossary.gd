@@ -169,7 +169,7 @@ static var _term_sources: Dictionary = _public.buckets.merged({
 })
 
 
-const COPY_ICON_PATTERN := "\\[\\[icon:([a-z0-9_]+)\\]\\]"
+const COPY_ICON_PATTERN := "\\[\\[icon:([a-z0-9_]+(?:/[a-z0-9_]+)*(?::[a-z0-9_]+)?)(?:\\|([^\\[\\]\\r\\n]+))?\\]\\]"
 static var _icon_pattern := RegEx.create_from_string(COPY_ICON_PATTERN)
 
 
@@ -184,9 +184,14 @@ static func resolve_copy(text: String, keep_icons := false) -> String:
 	if not keep_icons and resolved.contains("[[icon:"):
 		for token in _icon_pattern.search_all(resolved):
 			var id := token.get_string(1)
-			if RESOURCES.has(id):
-				resolved = resolved.replace(token.get_string(), String(RESOURCES[id]))
+			resolved = resolved.replace(token.get_string(), icon_alt(id, token.get_string(2)))
 	return resolved
+
+
+static func icon_alt(id: String, supplied := "") -> String:
+	if not supplied.is_empty():
+		return supplied
+	return String(RESOURCES.get(id.trim_prefix("resources/"), ""))
 
 
 static func _resolve_copy_terms(text: String) -> String:

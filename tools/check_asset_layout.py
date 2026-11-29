@@ -117,7 +117,6 @@ def validate(root: Path) -> list[str]:
     native_icon_access = {
         "scripts/views/camp/almanac_art.gd",  # Cropped 1:1 calendar label artwork.
         "scripts/views/shared/icon_animation_player.gd",  # Original artwork for authoring previews.
-        "scripts/views/shared/resource_text.gd",  # Source paths for RichTextLabel BBCode.
         "scripts/views/shared/window_mode.gd",  # Native application and status indicators.
     }
     unsized_icon = re.compile(r"\b(?:UI\.icon|UI\.resource_icon|UI(?:\.Icons|Icons)\.(?:texture|resolve|get_texture|item)|ItemIcons\.texture|UIResources\.icon)\s*\(")

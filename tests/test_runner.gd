@@ -185,11 +185,11 @@ func _test_glossary_and_copy() -> void:
 	check(ResourceText.NAMES == Glossary.RESOURCES,
 		"glossary: ResourceText.NAMES binds directly to Glossary.RESOURCES")
 	# Ensure ResourceText regex matches canonical 2-char amber without corrupting 柴犬琥珀 or 琥珀挂坠.
-	var safe_dog := ResourceText.format_resources("柴犬琥珀与琥珀挂坠")
-	check(safe_dog.count("[img ") == 0,
+	var safe_dog := ResourceText.mark_amounts("柴犬琥珀与琥珀挂坠")
+	check(safe_dog.count("[[icon:") == 0,
 		"glossary: ResourceText never turns 柴犬琥珀 or 琥珀挂坠 into material icons")
-	var mat_line := ResourceText.format_resources("星尘 2 灵灰 1 琥珀 3")
-	check(mat_line.count("[img ") == 3,
+	var mat_line := ResourceText.mark_amounts("星尘 2 灵灰 1 琥珀 3")
+	check(mat_line.count("[[icon:") == 3,
 		"glossary: ResourceText renders icons for 星尘, 灵灰 and 琥珀")
 	# Ensure all 6 playable jobs in Data.HEROES & Names match Glossary.JOBS.
 	for hero in Data.HEROES:

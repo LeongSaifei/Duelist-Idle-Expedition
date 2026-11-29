@@ -493,7 +493,10 @@ class ContentEditing(unittest.TestCase):
             "text": "{neighbor}想要“{gift}”，可用 [[icon:gold]] 购入。"
         }
         self.assertTrue(self.store.proposal(request)[1])
-        for value in ("[[icon:not_a_resource]]", "[[icon:gold", "[[icon:../coin]]"):
+        request["value"]["text"] = "{neighbor}想要“{gift}”，用 [[icon:controls/search|查找]] 查看。"
+        self.assertTrue(self.store.proposal(request)[1])
+        for value in ("[[icon:not_a_resource]]", "[[icon:gold", "[[icon:../coin]]",
+                      "[[icon:controls/not_an_icon|找不到]]", "[[icon:controls/search]]"):
             request["value"]["text"] = "{neighbor}{gift}" + value
             with self.assertRaises(ValueError):
                 self.store.proposal(request)

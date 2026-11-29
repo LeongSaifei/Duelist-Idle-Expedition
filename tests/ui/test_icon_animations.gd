@@ -55,7 +55,10 @@ func run(tree: SceneTree, check: Callable) -> void:
 			and sized_frames[4].get_size() == Vector2.ONE * extent, "size-specific hover frames share the neutral dark artwork at %d px" % extent)
 	check.call(Icons.texture_at("items/coin", 36).get_size() == Vector2(36, 36)
 		and Icons.team_banner(1, 32).get_size() == Vector2(32, 32)
-		and Icons.inline_size(12) == 14, "item art, team flags and text resolve their declared sizes")
+		and Icons.text_source_size("controls/back", 12) == 12
+		and Icons.text_source_size("controls/back", 13) == 14
+		and Icons.text_texture("controls/back", 13).get_size() == Vector2(13, 13),
+		"font-sized icons use exact art or register a nearest-grid rendition")
 	for extent in [16, 20, 22, 26, 32]:
 		for team in [0, 1]:
 			var active := Icons.team_banner(team, extent)
@@ -107,6 +110,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	a.size = Vector2(120, 32)
 	host.add_child(a)
 	var b := Button.new()
+	b.text = "保存"
 	UI.button_icon(b, "save")
 	host.add_child(b)
 	var resource := TextureRect.new()
@@ -130,7 +134,9 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var pa = a.get_meta("ui_icon_player")
 	var pb = b.get_meta("ui_icon_player")
 	check.call(pa != pb and pa.frames.is_empty() and pb.frames.is_empty() and a.icon == b.icon and not a.icon is AnimatedTexture, "each button owns its playback clock and starts with shared neutral artwork")
-	check.call(pa.texture.get_size() == Vector2(20, 20) and a.icon.get_image().get_size() == Vector2i(20, 20) and a.icon == Icons.texture_at("save", 20), "displayed textures contain individual frames on the button's logical grid")
+	var button_size := a.get_theme_font_size("font_size")
+	check.call(pa.texture.get_size() == Vector2.ONE * button_size and a.icon.get_image().get_size() == Vector2i.ONE * button_size
+		and a.icon == Icons.text_texture("save", button_size), "horizontal button frames match the caption's logical grid")
 	check.call(resource.has_meta("ui_icon_player") and search.has_meta("ui_icon_player") and not facility.plaque_icon is AnimatedTexture and facility.get_node("Plaque/Content/Icon").texture == facility.plaque_icon, "resource icons, search fields and transparent building plaques receive their own animations")
 	check.call(facility.get_meta("ui_icon_player").symbol == "book", "facility animation uses the editor-authored plaque texture instead of a hardcoded symbol")
 	var plaque: Panel = facility.get_node("Plaque")
@@ -149,7 +155,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	pa.hover_to(false)
 	check.call(not pa.playing and pa.current_frame == 0, "leaving an icon restores the exact neutral frame")
 	UI.button_icon(a, "play")
-	check.call(pa.symbol == "play" and a.icon == Icons.texture_at("play", 20) and pa.frames.is_empty(), "changing an action updates its matching animated symbol")
+	check.call(pa.symbol == "play" and a.icon == Icons.text_texture("play", button_size) and pa.frames.is_empty(), "changing an action updates its matching animated symbol")
 	a.disabled = true
 	check.call(not pa.play() and not pa.playing, "disabled actions cannot start their icon animation")
 	a.disabled = false
@@ -173,7 +179,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	await tree.create_timer(0.16).timeout
 	check.call(pb.playing and pb.current_frame > 0 and b.icon == pb.frames[pb.current_frame] and Player.symbol_for(b.icon) == "save", "real elapsed playback displays a concrete frame with its semantic identity")
 	await tree.create_timer(pb.duration + 0.05).timeout
-	check.call(not pb.playing and b.icon == Icons.texture_at("save", 20), "one-shot playback finishes on the exact neutral artwork")
+	check.call(not pb.playing and b.icon == Icons.text_texture("save", b.get_theme_font_size("font_size")), "one-shot playback finishes on the exact neutral artwork")
 
 	# Dual-surface runtime adaptation contract (single-source light/dark parity + zero disk duplication)
 	check.call(IconSurface.resolve_surface("settings", &"dark") == &"dark_ivory" and IconSurface.resolve_surface("eye", &"dark") == &"dark_ivory" and IconSurface.resolve_surface("retreat", &"dark") == &"dark_ivory", "system/control glyphs auto-route to warm-ivory maki-e ramp on dark surfaces")
@@ -199,9 +205,16 @@ func run(tree: SceneTree, check: Callable) -> void:
 	await tree.process_frame
 	UI.set_icon_surface(dark_btn, &"dark")
 	var dark_player = dark_btn.get_meta("ui_icon_player")
-	check.call(dark_player.surface == &"dark_ivory" and dark_btn.icon == Icons.texture_at("settings", 16, &"dark_ivory") and dark_btn.get_theme_color("icon_normal_color") == Color.WHITE, "switching a mounted control to dark surface updates its animated player and clears multiplicative darkening tints")
+	var dark_size := dark_btn.get_theme_font_size("font_size")
+	check.call(dark_player.surface == &"dark_ivory" and dark_btn.icon == Icons.text_texture("settings", dark_size, &"dark_ivory") and dark_btn.get_theme_color("icon_normal_color") == Color.WHITE, "switching a mounted control to dark surface updates its animated player and clears multiplicative darkening tints")
 	UI.set_icon_surface(dark_btn, &"light")
-	check.call(dark_player.surface == &"light" and dark_btn.icon == Icons.texture_at("settings", 16), "switching a control back to light surface restores original warm-washi textures cleanly")
+	check.call(dark_player.surface == &"light" and dark_btn.icon == Icons.text_texture("settings", dark_size), "switching a control back to light surface restores original warm-washi textures cleanly")
+	dark_btn.add_theme_font_size_override("font_size", 15)
+	UI.Icons.sync_button_font_size(dark_btn)
+	var font_frames := Player.make_frames("settings", &"light", 15, true)
+	check.call(dark_btn.icon.get_size() == Vector2(15, 15) and dark_player.size_px == 15
+		and font_frames.all(func(frame): return frame.get_size() == Vector2(15, 15)),
+		"font change resizes the button and its complete hover clip to the registered text grid")
 
 	host.free()
 	Engine.max_fps = previous_fps

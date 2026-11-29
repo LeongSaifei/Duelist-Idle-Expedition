@@ -19,6 +19,8 @@
 
 六个语义角色保持原有资源路径与 UID。标题组合用 `runtime/title_cjk.tres`，正文组用 `runtime/body_cjk.tres`。原有 Noto Serif SC 和 Noto Sans SC 继续补齐缺失字符。
 
+横排图文使用有效字号作为统一像素尺寸。按钮与场景的注册图标从控件字号取值，自定义横排可调用 `UI.Typography.fit_label_icon(icon, label)`。段落由 `UI.set_copy()` 将图标、文字和等级数字排在同一行，优先读取对应字号的像素稿。缺档规则和文案格式见[图标尺寸与混排](resource-icons.md)。
+
 - **场景书法（`plaque`）**使用字酷堂匡山楷书简，例如居所横梁的“壹楼 大堂”。`profiles/plaque.tres` 引用随包的 `runtime/plaque_calligraphy.res`，缺字走标题组中文链。
 - **等级（`Lv 12`）**使用专用 Crimson Pro 变体。参见[等级排版](design-principles.md#5-中文排版可读性底线与行距纪律)。
 

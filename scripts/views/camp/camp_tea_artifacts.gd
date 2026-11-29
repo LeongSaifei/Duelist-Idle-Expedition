@@ -138,17 +138,18 @@ static func get_cost_icon(kind: String) -> ImageTexture:
 ## Keep exact quantities beside their icons, with one row per possible reward.
 static func draw_action_slip(
 	canvas: CanvasItem, anchor: Rect2,
-	detail_text: String, cost_items: Array, font: Font, resource_icon_fn: Callable,
+	detail_text: String, cost_items: Array, font: Font,
 	reward_text := "", reward_amounts: Dictionary = {}, reward_options: Dictionary = {}
 ) -> void:
 	if font == null:
 		return
+	var font_size := 11
 	var entries: Array[Dictionary] = []
 	for label: String in [detail_text.strip_edges(), reward_text]:
 		if not label.is_empty():
 			entries.append({"text": label, "column": true})
-	_append_resource_entries(entries, _reward_items(reward_amounts), true, resource_icon_fn)
-	var is_short := _append_resource_entries(entries, cost_items, false, resource_icon_fn)
+	_append_resource_entries(entries, _reward_items(reward_amounts), true, font_size)
+	var is_short := _append_resource_entries(entries, cost_items, false, font_size)
 	var rows: Array = [entries] if not entries.is_empty() else []
 	for outcome: String in ["good", "great"]:
 		var rewards := _reward_items(reward_options.get(outcome, {}))
@@ -156,21 +157,18 @@ static func draw_action_slip(
 			continue
 		var title := GameText.npc_interactions("hover.reward_good" if outcome == "good" else "hover.reward_great")
 		var row: Array[Dictionary] = [{"text": title, "column": true}]
-		_append_resource_entries(row, rewards, true, resource_icon_fn)
+		_append_resource_entries(row, rewards, true, font_size)
 		rows.append(row)
 	if rows.is_empty():
 		return
 	var pad_x := 9.0
 	var row_height := 20.0
-	var icon_size := 14.0
 	var width := 0.0
 	for row: Array in rows:
 		var row_width := 0.0
 		for i in row.size():
 			var item: Dictionary = row[i]
-			item.width = Typography.text_width(font, item.text, 11)
-			if item.get("icon") != null:
-				item.width += icon_size + 3.0
+			item.width = Typography.icon_text_width(font, item.text, font_size, item.get("icon"))
 			row_width += item.width + (0.0 if i == 0 else (12.0 if item.column else 7.0))
 		width = maxf(width, row_width)
 	var bw := ceilf(2.0 * pad_x + width)
@@ -194,12 +192,8 @@ static func draw_action_slip(
 				if item.column:
 					canvas.draw_rect(Rect2(floorf(cur_x + 6.0), row_y + 5.0, 1.0, 12.0), Color(0.45, 0.37, 0.28, 0.28))
 				cur_x += 12.0 if item.column else 7.0
-			var text_x := cur_x
-			var icon: Texture2D = item.get("icon")
-			if icon != null:
-				canvas.draw_texture_rect(icon, Rect2(floorf(cur_x), floorf(row_y + 5.0), icon_size, icon_size), false)
-				text_x += icon_size + 3.0
-			Typography.draw_text(canvas, font, Vector2(floorf(text_x), floorf(row_y + 15.0)), item.text, 11, item.get("color", INK))
+			Typography.draw_icon_text(canvas, font, Vector2(cur_x, row_y + 15.0),
+				item.text, font_size, item.get("color", INK), item.get("icon"))
 			cur_x += float(item.width)
 
 
@@ -212,7 +206,7 @@ static func _reward_items(amounts: Dictionary) -> Array[Dictionary]:
 	return items
 
 
-static func _append_resource_entries(entries: Array[Dictionary], items: Array, is_reward: bool, icon_fn: Callable) -> bool:
+static func _append_resource_entries(entries: Array[Dictionary], items: Array, is_reward: bool, font_size: int) -> bool:
 	var first := true
 	var is_short := false
 	for item in items:
@@ -222,7 +216,7 @@ static func _append_resource_entries(entries: Array[Dictionary], items: Array, i
 		if kind != "tea" and not Glossary.is_known_resource(kind):
 			continue
 		var affordable := bool(item.get("affordable", true))
-		var texture: Texture2D = UIIcons.texture_at("camp/tea", 14) if kind == "tea" else (UIIcons.texture_at(kind, 14) if UIIcons.supports_size(kind, 14) else icon_fn.call(kind))
+		var texture := UIIcons.text_texture("camp/tea" if kind == "tea" else kind, font_size)
 		is_short = is_short or not affordable
 		entries.append({
 			"text": ("+%d" if is_reward else "−%d") % int(item.amount),

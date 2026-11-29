@@ -127,7 +127,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var dust_price: RichTextLabel = forge.inscription_costs.get_child(2)
 	check.call(forge.primary_seal_btn.disabled and not forge.ledge_cost.visible
 		and dust_price.get_parsed_text().strip_edges() == str(dust_needed)
-		and dust_price.text.contains("[color=#ff8a77]") and dust_price.tooltip_text == "还差 1 星尘"
+		and dust_price._parts.has([str(dust_needed), Color("ff8a77")]) and dust_price.tooltip_text == "还差 1 星尘"
 		and forge.inscription_costs.get_child(0).tooltip_text.is_empty()
 		and forge.inscription_costs.get_child(1).tooltip_text.is_empty(),
 		"forge ui: only the deficient inscription material shows a red amount and shortage tooltip")

@@ -1,6 +1,7 @@
 extends RefCounted
 ## Unified Design Tokens & Japanese material skin (single source of truth across every page).
 const Typography = preload("res://scripts/views/shared/typography.gd")
+const Glossary = preload("res://scripts/contracts/glossary.gd")
 const IconSurface = preload("res://scripts/views/shared/icon_surface.gd")
 const Icons = preload("res://scripts/views/shared/ui_icons.gd")
 const Resources = preload("res://scripts/views/shared/ui_resources.gd")
@@ -41,7 +42,13 @@ static var _flat_boxes: Dictionary = {}
 static var pixel_textures := {}
 
 static func set_copy(control: Control, value: String) -> void:
-	preload("res://scripts/views/shared/level_copy.gd").set_text(control, value)
+	if control is RichTextLabel:
+		if control.has_method("set_description"):
+			control.set_description(value)
+		else:
+			Typography.set_rich_copy(control, value)
+		return
+	preload("res://scripts/views/shared/level_copy.gd").set_text(control, Glossary.resolve_copy(value))
 
 
 static func pixel_box(background: String, border := "78685e", padding := 8) -> StyleBoxTexture:
@@ -92,6 +99,8 @@ static func _symbol_of_texture(tex: Texture2D) -> String:
 
 static func set_icon_surface(control: Control, surface: StringName) -> void:
 	Icons.set_surface(control, surface)
+	if control is RichTextLabel and control.has_meta("ui_rich_copy"):
+		Typography.set_rich_copy(control, control.get_meta("ui_rich_copy"))
 
 static func button_icon(button: Button, symbol: String, width := 20, surface: StringName = &"") -> void:
 	Icons.apply_button(button, symbol, width, surface)

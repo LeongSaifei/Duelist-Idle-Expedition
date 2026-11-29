@@ -316,8 +316,11 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 55vh; overflow
 
 
 .inline-resource-icon {
-  width: 1.3em;
-  height: 1.3em;
-  vertical-align: -0.23em;
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.15em;
+  object-fit: contain;
+  background-repeat: no-repeat;
   image-rendering: pixelated;
 }

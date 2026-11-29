@@ -8,7 +8,7 @@ ACHIEVEMENT_NAME_LIMIT = 7
 ITEMS = "data/bag_shop.json"
 NEIGHBORS = "data/camp_npcs.json"
 REFERENCE = re.compile(r"\[\[term:([A-Z_]+(?:/[a-zA-Z0-9_]+)*)\]\]")
-ICON_REFERENCE = re.compile(r"\[\[icon:([a-z0-9_]+)\]\]")
+ICON_REFERENCE = re.compile(r"\[\[icon:([a-z0-9_]+(?:/[a-z0-9_]+)*(?::[a-z0-9_]+)?)(?:\|([^\[\]\r\n]+))?\]\]")
 LEVEL_REFERENCE = re.compile(r"\[\[level:(\d+|%d|\{[a-z_]+\})\]\]")
 QUOTED = r'"(?:[^"\\]|\\.)*"'
 CONSTANT = re.compile(
@@ -57,6 +57,8 @@ def read_terms(root, read_text=None):
     terms.update({f"REGIONS/{i}": row["name"] for i, row in enumerate(regions)})
     for venue, (bucket, key, suffix) in definition["CAMP_VENUE_NAMES"].items():
         terms[f"CAMP_VENUE_NAMES/{venue}"] = terms[f"{bucket}/{key}"] + suffix
+    icon_directory = json.loads(read_text("assets/icons/_generated/directory.json"))
+    terms.update({f"@icon/{id}": True for id, row in icon_directory.items() if row.get("sizes")})
     return terms
 
 
@@ -67,14 +69,19 @@ def resolve(text, terms):
         return terms[match[1]]
 
     def replace_icon(match):
-        key = f"RESOURCES/{match[1]}"
-        if key not in terms:
-            raise ValueError(f"未知资材图标 ID：{match[1]}")
-        return terms[key]
+        icon_id, alt = match.groups()
+        key = f"RESOURCES/{icon_id.removeprefix('resources/')}"
+        if key in terms and ("/" not in icon_id or icon_id.startswith("resources/")):
+            return alt or terms[key]
+        if not terms.get(f"@icon/{icon_id}"):
+            raise ValueError(f"未知或未登记尺寸的图标 ID：{icon_id}")
+        if not alt or not alt.strip():
+            raise ValueError(f"图标 {icon_id} 需要提供替代文字")
+        return alt
 
     result = ICON_REFERENCE.sub(replace_icon, REFERENCE.sub(replace, text))
     if "[[icon:" in result:
-        raise ValueError("资材图标引用格式应为 [[icon:gold]]")
+        raise ValueError("图标引用格式应为 [[icon:gold]] 或 [[icon:controls/search|查找]]")
     if "[[term:" in result:
         raise ValueError("术语引用格式应为 [[term:RESOURCES/gold]]")
     result = LEVEL_REFERENCE.sub(lambda match: "Lv\u2004" + match[1], result)
