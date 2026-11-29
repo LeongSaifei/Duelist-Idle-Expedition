@@ -7,7 +7,7 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Calendar = preload("res://scripts/views/camp/camp_calendar.gd")
-const WeatherIcon = preload("res://assets/icons/almanac/weather_icon.gd")
+const WeatherIcon = preload("res://scripts/views/shared/weather_badge.gd")
 const AlmanacArt = preload("res://scripts/views/camp/almanac_art.gd")
 const AlmanacContract = preload("res://scripts/contracts/almanac_contract.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")

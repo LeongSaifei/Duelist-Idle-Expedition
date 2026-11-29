@@ -28,7 +28,7 @@ class ContentEditing(unittest.TestCase):
             *set().union(*people.SOURCES.values()),
             *stages.FILES,
             stages.LANDMARKS,
-            catalog.ICON_SCRIPT,
+            catalog.ICON_DIRECTORY,
             catalog.INTERFACE_COPY,
             "scripts/contracts/glossary.gd",
             "data/copy/npc_dialogue.json",
@@ -52,6 +52,19 @@ class ContentEditing(unittest.TestCase):
             "key": "editor_test_bundle",
             "value": {**base["value"], "id": "editor_test_bundle", "name": "试制木箱"},
         }
+
+    def test_independent_item_icon_keeps_its_qualified_id_on_save(self):
+        index = self.root / catalog.ICON_DIRECTORY
+        entries = json.loads(index.read_text())
+        entries['items/trial_lamp'] = {'image':'items/trial_lamp/icon.png'}
+        index.write_text(json.dumps(entries))
+        self.store = Catalog(self.root)
+        req = self.fresh()
+        req['value']['icon_id'] = 'items/trial_lamp'
+        raw, changes, _ = self.store.proposal(req)
+        self.store.commit(raw, changes)
+        row = next(row for row in json.loads((self.root/SHOP).read_text())['items'] if row['id']==req['key'])
+        self.assertEqual(row['icon_id'], 'items/trial_lamp')
 
     def test_item_and_keepsake_names_allow_short_and_long_names(self):
         for name in ("茶罐", "手工彩绘茶罐"):
@@ -150,7 +163,7 @@ class ContentEditing(unittest.TestCase):
             request=req, note="", title=req["title"], files=req["files"], before={}
         ))
         self.assertTrue(report["applied"])
-        self.assertEqual(report["entry"]["values"]["icon_id"], "coin")
+        self.assertEqual(report["entry"]["values"]["icon_id"], "items/coin")
         self.assertIn(SHOP, report["entry"]["source_files"])
 
         target = report["entry"]["icon"]
@@ -160,9 +173,10 @@ class ContentEditing(unittest.TestCase):
         # The editor only offers the generated asset after the index is rebuilt.
         self.store.refresh_icons()
         self.assertNotIn(target["id"], self.store.icons)
-        index = self.root / catalog.ICON_INDEX
-        index.parent.mkdir(parents=True)
-        index.write_text(f'preload("res://{target["path"]}")')
+        index = self.root / catalog.ICON_DIRECTORY
+        entries = json.loads(index.read_bytes())
+        entries[target["id"]] = {"image": image.relative_to(self.root / "assets/icons").as_posix()}
+        index.write_text(json.dumps(entries))
         record = next(r for r in self.store.index("items")["records"] if r["key"] == req["key"])
         payload = {**record, "value": {**record["value"], "icon_id": ai_tasks.AI_ICON}}
         report = ai_tasks.save(self.store, dict(

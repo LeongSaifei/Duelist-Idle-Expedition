@@ -7,31 +7,13 @@
 [ext_resource type="Script" uid="uid://bwi60agbic765" path="res://scripts/views/camp/camp_dock.gd" id="1_hy3a6"]
 [ext_resource type="Script" path="res://scripts/views/shared/level_badge.gd" id="level_badge"]
 [ext_resource type="Script" path="res://scripts/views/shared/season_icon.gd" id="season_icon"]
-[ext_resource type="Script" path="res://assets/icons/almanac/weather_icon.gd" id="weather_icon"]
+[ext_resource type="Script" path="res://scripts/views/shared/weather_badge.gd" id="weather_icon"]
 [ext_resource type="Script" path="res://scripts/views/camp/camp_frame_shadow.gd" id="frame_shadow"]
 [ext_resource type="PackedScene" uid="uid://du3llfgiq1xm8" path="res://scenes/camp/camp_scenery.tscn" id="2_6syqt"]
 [ext_resource type="Script" uid="uid://bw7ke6816d03i" path="res://scripts/views/camp/camp_facility.gd" id="24_0buih"]
 [ext_resource type="PackedScene" uid="uid://b7e6dpp48ipv6" path="res://scenes/camp/camp_foreground.tscn" id="camp_foreground"]
-[ext_resource type="Texture2D" path="res://assets/icons/resources/reward/icon.svg" id="plaque_achievements"]
-[ext_resource type="Texture2D" uid="uid://c6gkdb0g4exr5" path="res://assets/icons/camp/camp/icon.svg" id="plaque_camp"]
-[ext_resource type="Texture2D" uid="uid://03t2cbdvxa2p" path="res://assets/icons/camp/forge/icon.svg" id="plaque_forge"]
-[ext_resource type="Texture2D" path="res://assets/icons/camp/shop/icon.svg" id="plaque_shop"]
-[ext_resource type="Texture2D" path="res://assets/icons/camp/bag/icon.svg" id="shared_bag"]
 [ext_resource type="StyleBox" uid="uid://cakcxx05qvcsw" path="res://assets/ui/samurai/camp_plaque_normal.tres" id="plaque_normal"]
-[ext_resource type="Texture2D" uid="uid://dy65xnc8gtfwr" path="res://assets/icons/combat/pvp/icon.svg" id="plaque_pvp"]
-[ext_resource type="Texture2D" uid="uid://dalxxl0wv5dr0" path="res://assets/icons/camp/member/icon.svg" id="plaque_roster"]
 [ext_resource type="Theme" uid="uid://be2e33xkxrds6" path="res://assets/ui/game_theme.tres" id="shared_6"]
-[ext_resource type="Texture2D" uid="uid://c7a7un3gaatfh" path="res://assets/icons/camp/home/icon.svg" id="shared_7"]
-[ext_resource type="Texture2D" path="res://assets/icons/expedition/start/icon.svg" id="shared_8"]
-[ext_resource type="Texture2D" path="res://assets/icons/controls/book/icon.svg" id="shared_book"]
-[ext_resource type="Texture2D" uid="uid://bfufp757syuwj" path="res://assets/icons/resources/gold/icon.svg" id="shared_9"]
-[ext_resource type="Texture2D" uid="uid://comheiv84415x" path="res://assets/icons/resources/wood/icon.svg" id="shared_10"]
-[ext_resource type="Texture2D" uid="uid://ci2p7imu1bco1" path="res://assets/icons/system/compact/icon.svg" id="shared_14"]
-[ext_resource type="Texture2D" uid="uid://fw004e7xrpvw" path="res://assets/icons/system/save/icon.svg" id="shared_15"]
-[ext_resource type="Texture2D" uid="uid://dyufxevtixb0s" path="res://assets/icons/system/eye/icon.svg" id="shared_16"]
-[ext_resource type="Texture2D" uid="uid://omluke78k8sk" path="res://assets/icons/system/move/icon.svg" id="shared_17"]
-[ext_resource type="Texture2D" uid="uid://dkwx4viemf220" path="res://assets/icons/system/settings/icon.svg" id="shared_18"]
-[ext_resource type="Texture2D" uid="uid://dnmr8s8sv0ah3" path="res://assets/icons/system/exit/icon.svg" id="shared_19"]
 
 [ext_resource type="Texture2D" path="res://assets/backgrounds/frames/camp_lighting/roofs.png" id="roof_atlas"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/frames/camp_lighting/windows.png" id="window_atlas"]
@@ -39,6 +21,80 @@
 [ext_resource type="Shader" path="res://assets/ui/shaders/camp_chrome.gdshader" id="chrome_shader"]
 [ext_resource type="Shader" path="res://assets/ui/shaders/camp_building.gdshader" id="decoration_shader"]
 [ext_resource type="Shader" path="res://assets/ui/shaders/camp_backdrop.gdshader" id="backdrop_shader"]
+
+[ext_resource type="Script" path="res://scripts/views/shared/registered_icon.gd" id="registered_icon"]
+
+[sub_resource type="AtlasTexture" id="icon_plaque_achievements"]
+script = ExtResource("registered_icon")
+icon_id = "resources/reward"
+
+[sub_resource type="AtlasTexture" id="icon_plaque_camp"]
+script = ExtResource("registered_icon")
+icon_id = "camp/camp"
+
+[sub_resource type="AtlasTexture" id="icon_plaque_forge"]
+script = ExtResource("registered_icon")
+icon_id = "camp/forge"
+
+[sub_resource type="AtlasTexture" id="icon_plaque_shop"]
+script = ExtResource("registered_icon")
+icon_id = "camp/shop"
+
+[sub_resource type="AtlasTexture" id="icon_shared_bag"]
+script = ExtResource("registered_icon")
+icon_id = "camp/bag"
+
+[sub_resource type="AtlasTexture" id="icon_plaque_pvp"]
+script = ExtResource("registered_icon")
+icon_id = "combat/pvp"
+
+[sub_resource type="AtlasTexture" id="icon_plaque_roster"]
+script = ExtResource("registered_icon")
+icon_id = "camp/member"
+
+[sub_resource type="AtlasTexture" id="icon_shared_7"]
+script = ExtResource("registered_icon")
+icon_id = "camp/home"
+
+[sub_resource type="AtlasTexture" id="icon_shared_8"]
+script = ExtResource("registered_icon")
+icon_id = "expedition/start"
+
+[sub_resource type="AtlasTexture" id="icon_shared_book"]
+script = ExtResource("registered_icon")
+icon_id = "controls/book"
+
+[sub_resource type="AtlasTexture" id="icon_shared_9"]
+script = ExtResource("registered_icon")
+icon_id = "resources/gold"
+
+[sub_resource type="AtlasTexture" id="icon_shared_10"]
+script = ExtResource("registered_icon")
+icon_id = "resources/wood"
+
+[sub_resource type="AtlasTexture" id="icon_shared_14"]
+script = ExtResource("registered_icon")
+icon_id = "system/compact"
+
+[sub_resource type="AtlasTexture" id="icon_shared_15"]
+script = ExtResource("registered_icon")
+icon_id = "system/save"
+
+[sub_resource type="AtlasTexture" id="icon_shared_16"]
+script = ExtResource("registered_icon")
+icon_id = "system/eye"
+
+[sub_resource type="AtlasTexture" id="icon_shared_17"]
+script = ExtResource("registered_icon")
+icon_id = "system/move"
+
+[sub_resource type="AtlasTexture" id="icon_shared_18"]
+script = ExtResource("registered_icon")
+icon_id = "system/settings"
+
+[sub_resource type="AtlasTexture" id="icon_shared_19"]
+script = ExtResource("registered_icon")
+icon_id = "system/exit"
 
 [sub_resource type="ShaderMaterial" id="backdrop_material"]
 shader = ExtResource("backdrop_shader")
@@ -160,7 +216,7 @@ theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_86ign")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_66dp2")
 toggle_mode = true
 button_pressed = true
-icon = ExtResource("shared_7")
+icon = SubResource("icon_shared_7")
 icon_alignment = 2
 expand_icon = true
 metadata/game_ref = "home"
@@ -184,7 +240,7 @@ theme_override_styles/hover = SubResource("StyleBoxEmpty_r7laq")
 theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_5w43g")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_1sqko")
 toggle_mode = true
-icon = ExtResource("shared_bag")
+icon = SubResource("icon_shared_bag")
 expand_icon = true
 metadata/dock_nav = "bag"
 text = "@copy"
@@ -206,7 +262,7 @@ theme_override_styles/hover = SubResource("StyleBoxEmpty_r7laq")
 theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_5w43g")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_1sqko")
 toggle_mode = true
-icon = ExtResource("shared_book")
+icon = SubResource("icon_shared_book")
 expand_icon = true
 metadata/dock_nav = "codex"
 text = "@copy"
@@ -242,7 +298,7 @@ theme_override_styles/hover = SubResource("StyleBoxEmpty_r7laq")
 theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_5w43g")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_1sqko")
 toggle_mode = true
-icon = ExtResource("shared_8")
+icon = SubResource("icon_shared_8")
 expand_icon = true
 metadata/dock_nav = "expedition"
 text = "@copy"
@@ -358,7 +414,7 @@ offset_left = -336.0
 offset_top = 12.0
 offset_right = -320.0
 offset_bottom = 28.0
-texture = ExtResource("shared_9")
+texture = SubResource("icon_shared_9")
 expand_mode = 1
 stretch_mode = 5
 metadata/game_ref = "gold_icon"
@@ -373,7 +429,7 @@ offset_left = -251.0
 offset_top = 12.0
 offset_right = -235.0
 offset_bottom = 28.0
-texture = ExtResource("shared_10")
+texture = SubResource("icon_shared_10")
 expand_mode = 1
 stretch_mode = 5
 metadata/game_ref = "wood_icon"
@@ -544,7 +600,7 @@ custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-texture = ExtResource("plaque_roster")
+texture = SubResource("icon_plaque_roster")
 expand_mode = 1
 metadata/facility_ref = "icon"
 
@@ -726,7 +782,7 @@ custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-texture = ExtResource("plaque_forge")
+texture = SubResource("icon_plaque_forge")
 expand_mode = 1
 metadata/facility_ref = "icon"
 
@@ -911,7 +967,7 @@ custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-texture = ExtResource("plaque_camp")
+texture = SubResource("icon_plaque_camp")
 expand_mode = 1
 metadata/facility_ref = "icon"
 
@@ -1051,7 +1107,7 @@ custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-texture = ExtResource("plaque_achievements")
+texture = SubResource("icon_plaque_achievements")
 expand_mode = 1
 metadata/facility_ref = "icon"
 
@@ -1274,7 +1330,7 @@ custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-texture = ExtResource("plaque_pvp")
+texture = SubResource("icon_plaque_pvp")
 expand_mode = 1
 metadata/facility_ref = "icon"
 
@@ -1378,7 +1434,7 @@ offset_bottom = 40.0
 mouse_default_cursor_shape = 2
 theme_type_variation = &"UtilityButton"
 theme_override_constants/icon_max_width = 18
-icon = ExtResource("shared_14")
+icon = SubResource("icon_shared_14")
 icon_alignment = 1
 expand_icon = true
 metadata/game_ref = "compact_dock"
@@ -1399,7 +1455,7 @@ focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_type_variation = &"UtilityButton"
 theme_override_constants/icon_max_width = 18
-icon = ExtResource("shared_15")
+icon = SubResource("icon_shared_15")
 icon_alignment = 1
 expand_icon = true
 metadata/game_ref = "save"
@@ -1418,7 +1474,7 @@ offset_bottom = 24.0
 mouse_default_cursor_shape = 2
 theme_type_variation = &"UtilityButton"
 theme_override_constants/icon_max_width = 18
-icon = ExtResource("shared_16")
+icon = SubResource("icon_shared_16")
 icon_alignment = 1
 expand_icon = true
 metadata/game_ref = "hide_dock"
@@ -1440,7 +1496,7 @@ focus_mode = 0
 mouse_default_cursor_shape = 13
 theme_type_variation = &"UtilityButton"
 theme_override_constants/icon_max_width = 18
-icon = ExtResource("shared_17")
+icon = SubResource("icon_shared_17")
 icon_alignment = 1
 expand_icon = true
 metadata/game_ref = "dock_drag"
@@ -1462,7 +1518,7 @@ mouse_default_cursor_shape = 2
 theme_type_variation = &"UtilityButton"
 theme_override_constants/icon_max_width = 18
 toggle_mode = true
-icon = ExtResource("shared_18")
+icon = SubResource("icon_shared_18")
 icon_alignment = 1
 expand_icon = true
 metadata/dock_nav = "settings"
@@ -1482,7 +1538,7 @@ offset_bottom = 24.0
 mouse_default_cursor_shape = 2
 theme_type_variation = &"UtilityButton"
 theme_override_constants/icon_max_width = 18
-icon = ExtResource("shared_19")
+icon = SubResource("icon_shared_19")
 icon_alignment = 1
 expand_icon = true
 metadata/game_ref = "quit"

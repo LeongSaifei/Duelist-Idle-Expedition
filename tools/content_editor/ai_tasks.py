@@ -94,11 +94,11 @@ def save(store, task):
         if module != "items" or not re.fullmatch(r"[a-z][a-z0-9_]{1,63}", key):
             raise ValueError("新图标需要有效的小写物品 ID。")
         target = f"items/{key}"
-        if target in store.icons or key in store.icons:
-            value["icon_id"] = target if target in store.icons else key
+        if target in store.icons:
+            value["icon_id"] = target
             icon = None
         else:
-            value["icon_id"] = current["value"]["icon_id"] if current else "coin"
+            value["icon_id"] = current["value"]["icon_id"] if current else "items/coin"
             icon = {
                 "id": target, "path": f"assets/icons/{target}/icon.png",
                 "size": "32 × 32，透明底", "bind": {"item_id": key, "icon_id": target},

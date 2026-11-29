@@ -53,6 +53,8 @@ git diff --check
 
 目录或素材变化时按上述顺序执行。GitHub Actions（`.github/workflows/validate.yml`）还会自动拦截误提交的 `.local/`、`.tools/`、`.godot/` 与打包产物，并执行归档哈希与背景资源检查。界面冒烟使用图形窗口；`--headless` 不能替代原生鼠标、桌面隐藏和系统托盘验收。
 
+原生键盘冒烟使用隔离存档，从功绩绘马、居所楼层、本阵主殿和远征双队编成等实际入口检查操作。默认的 `Godot --path . -- --smoke-test` 使用原生窗口鼠标输入，加 `--keyboard-smoke` 可复测键盘路径。两种完整运行都应输出 `UI_SMOKE_COMPLETE`、`failures=0` 并以 0 退出。可加 `--expedition-only` 单测远征选关和出发；`--layout-only --interact` 在模拟屏幕尺寸下验证视口交互。
+
 ## Windows 入口
 
 ```powershell
@@ -91,3 +93,5 @@ git diff --check
 卡片预览截图写入 `.local/artifacts/roster-redesign/` 与 `.local/artifacts/floating-cards/`。部分主题工具会更新 `docs/UI/` 中已跟踪的预览图，运行后检查 diff 再决定是否保留。
 
 单独运行的界面专项可能覆盖一键 QA 之外的场景，报告中需分别列出结果。验证数量、失败项和性能数据随版本变化，历史数字见 [版本说明](../RELEASE_NOTES.md)。报告时记录执行环境、实际命令与失败内容，不把旧日志当成当前通过证明。
+
+全量 QA 同时运行图标登记与内容编辑器回归，覆盖跨来源重名、生成中断回滚、页面直引图片、独立物品图标预览目录与正式 ID 写入。

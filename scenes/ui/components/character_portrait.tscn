@@ -9,13 +9,27 @@
 [ext_resource type="StyleBox" path="res://assets/ui/codex/paper.tres" id="paper"]
 [ext_resource type="StyleBox" path="res://assets/ui/codex/stage.tres" id="stage"]
 
-[ext_resource type="Texture2D" path="res://assets/icons/controls/replay/icon.svg" id="samurai_restore"]
 
-[ext_resource type="Texture2D" path="res://assets/icons/controls/pause/icon.svg" id="samurai_pause"]
 
-[ext_resource type="Texture2D" path="res://assets/icons/controls/previous/icon.svg" id="samurai_previous"]
 
-[ext_resource type="Texture2D" path="res://assets/icons/controls/next/icon.svg" id="samurai_next"]
+
+[ext_resource type="Script" path="res://scripts/views/shared/registered_icon.gd" id="registered_icon"]
+
+[sub_resource type="AtlasTexture" id="icon_samurai_restore"]
+script = ExtResource("registered_icon")
+icon_id = "controls/replay"
+
+[sub_resource type="AtlasTexture" id="icon_samurai_pause"]
+script = ExtResource("registered_icon")
+icon_id = "controls/pause"
+
+[sub_resource type="AtlasTexture" id="icon_samurai_previous"]
+script = ExtResource("registered_icon")
+icon_id = "controls/previous"
+
+[sub_resource type="AtlasTexture" id="icon_samurai_next"]
+script = ExtResource("registered_icon")
+icon_id = "controls/next"
 
 [node name="CharacterPortrait" type="PanelContainer"]
 layout_mode = 2
@@ -80,7 +94,7 @@ layout_mode = 2
 custom_minimum_size = Vector2(32, 32)
 icon_alignment = 1
 mouse_default_cursor_shape = 2
-icon = ExtResource("samurai_restore")
+icon = SubResource("icon_samurai_restore")
 theme_override_constants/icon_max_width = 20
 expand_icon = true
 
@@ -96,7 +110,7 @@ layout_mode = 2
 mouse_default_cursor_shape = 2
 custom_minimum_size = Vector2(32, 32)
 theme_type_variation = "QuietButton"
-icon = ExtResource("samurai_previous")
+icon = SubResource("icon_samurai_previous")
 theme_override_constants/icon_max_width = 20
 icon_alignment = 1
 expand_icon = true
@@ -106,7 +120,7 @@ layout_mode = 2
 custom_minimum_size = Vector2(32, 32)
 mouse_default_cursor_shape = 2
 theme_type_variation = "QuietButton"
-icon = ExtResource("samurai_pause")
+icon = SubResource("icon_samurai_pause")
 theme_override_constants/icon_max_width = 20
 icon_alignment = 1
 expand_icon = true
@@ -134,7 +148,7 @@ layout_mode = 2
 custom_minimum_size = Vector2(32, 32)
 mouse_default_cursor_shape = 2
 theme_type_variation = "QuietButton"
-icon = ExtResource("samurai_next")
+icon = SubResource("icon_samurai_next")
 theme_override_constants/icon_max_width = 20
 
 icon_alignment = 1

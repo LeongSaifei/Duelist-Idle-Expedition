@@ -10,9 +10,17 @@
 [ext_resource type="Script" path="res://scripts/views/shared/confirmation_dialog.gd" id="1_d0y11"]
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="shared_6"]
 
-[ext_resource type="Texture2D" path="res://assets/icons/controls/close/icon.svg" id="samurai_close"]
 
-[ext_resource type="Texture2D" path="res://assets/icons/controls/confirm/icon.svg" id="samurai_confirm"]
+
+[ext_resource type="Script" path="res://scripts/views/shared/registered_icon.gd" id="registered_icon"]
+
+[sub_resource type="AtlasTexture" id="icon_samurai_close"]
+script = ExtResource("registered_icon")
+icon_id = "controls/close"
+
+[sub_resource type="AtlasTexture" id="icon_samurai_confirm"]
+script = ExtResource("registered_icon")
+icon_id = "controls/confirm"
 
 [sub_resource type="StyleBoxEmpty" id="dialog_paper"]
 
@@ -88,7 +96,7 @@ custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 metadata/game_ref = "modal_cancel"
-icon = ExtResource("samurai_close")
+icon = SubResource("icon_samurai_close")
 theme_override_constants/icon_max_width = 20
 expand_icon = true
 text = "@copy"
@@ -98,7 +106,7 @@ custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 metadata/game_ref = "modal_ok"
-icon = ExtResource("samurai_confirm")
+icon = SubResource("icon_samurai_confirm")
 theme_override_constants/icon_max_width = 20
 expand_icon = true
 theme_type_variation = "PrimaryButton"

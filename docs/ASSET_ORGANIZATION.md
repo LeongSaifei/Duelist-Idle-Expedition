@@ -27,7 +27,7 @@
 
 ## 2. 图标目录
 
-普通图标以 `assets/icons/<用途>/<名字>/icon.svg` 或 `icon.png` 登记一次，动画图集放在同目录的 `hover.png`。运行 `python3 tools/icons/build_icon_index.py` 生成 Godot 资源引用。共享图集、程序绘制图标与普通图标均通过 `UIIcons.texture(id)` 提供给界面。示例、用途分类及专题包见[图标目录指南](../assets/icons/README.md)。
+普通图标以 `assets/icons/<用途>/<名字>/icon.svg` 或 `icon.png` 登记一次，动画图集放在同目录的 `hover.png`。运行 `python3 tools/icons/build_icon_index.py` 同时生成 Godot 资源引用与编辑器目录。所有来源共享唯一的用途 ID；重名时按报错中的两处登记位置处理。共享图集、程序绘制图标与普通图标均通过 `UIIcons.texture(id)` 提供给界面。示例、用途分类及专题包见[图标目录指南](../assets/icons/README.md)。
 
 ## 3. 命名和原始文件
 

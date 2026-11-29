@@ -6,13 +6,27 @@
 [ext_resource type="Script" path="res://scripts/views/shared/resource_text.gd" id="resource_text"]
 [ext_resource type="Script" path="res://scripts/views/shared/floating_status.gd" id="1_vtilk"]
 [ext_resource type="Script" path="res://scripts/views/shared/season_icon.gd" id="season_icon"]
-[ext_resource type="Script" path="res://assets/icons/almanac/weather_icon.gd" id="weather_icon"]
+[ext_resource type="Script" path="res://scripts/views/shared/weather_badge.gd" id="weather_icon"]
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="shared_6"]
-[ext_resource type="Texture2D" path="res://assets/icons/system/move/icon.svg" id="shared_10"]
-[ext_resource type="Texture2D" path="res://assets/icons/system/eye/icon.svg" id="shared_eye"]
-[ext_resource type="Texture2D" path="res://assets/icons/system/settings/icon.svg" id="shared_11"]
-[ext_resource type="Texture2D" path="res://assets/icons/system/exit/icon.svg" id="shared_12"]
 [ext_resource type="Shader" path="res://assets/ui/shaders/camp_chrome.gdshader" id="chrome_shader"]
+
+[ext_resource type="Script" path="res://scripts/views/shared/registered_icon.gd" id="registered_icon"]
+
+[sub_resource type="AtlasTexture" id="icon_shared_10"]
+script = ExtResource("registered_icon")
+icon_id = "system/move"
+
+[sub_resource type="AtlasTexture" id="icon_shared_eye"]
+script = ExtResource("registered_icon")
+icon_id = "system/eye"
+
+[sub_resource type="AtlasTexture" id="icon_shared_11"]
+script = ExtResource("registered_icon")
+icon_id = "system/settings"
+
+[sub_resource type="AtlasTexture" id="icon_shared_12"]
+script = ExtResource("registered_icon")
+icon_id = "system/exit"
 
 [sub_resource type="ShaderMaterial" id="chrome_material"]
 shader = ExtResource("chrome_shader")
@@ -168,7 +182,7 @@ focus_mode = 0
 mouse_default_cursor_shape = 13
 theme_type_variation = &"QuietButton"
 theme_override_constants/icon_max_width = 13
-icon = ExtResource("shared_10")
+icon = SubResource("icon_shared_10")
 icon_alignment = 1
 expand_icon = true
 metadata/floating_ref = "drag_handle"
@@ -180,7 +194,7 @@ layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_type_variation = &"QuietButton"
 theme_override_constants/icon_max_width = 14
-icon = ExtResource("shared_eye")
+icon = SubResource("icon_shared_eye")
 icon_alignment = 1
 expand_icon = true
 metadata/floating_ref = "hide_button"
@@ -192,7 +206,7 @@ layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_type_variation = &"QuietButton"
 theme_override_constants/icon_max_width = 14
-icon = ExtResource("shared_11")
+icon = SubResource("icon_shared_11")
 icon_alignment = 1
 expand_icon = true
 metadata/floating_ref = "settings_button"
@@ -204,7 +218,7 @@ layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_type_variation = &"QuietButton"
 theme_override_constants/icon_max_width = 14
-icon = ExtResource("shared_12")
+icon = SubResource("icon_shared_12")
 icon_alignment = 1
 expand_icon = true
 metadata/floating_ref = "quit_button"

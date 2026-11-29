@@ -43,11 +43,11 @@ static func has_any(id: String) -> bool:
 		return true
 	if id.begins_with("almanac/") and id.contains(":"):
 		return Stamps.has_icon(id.trim_prefix("almanac/"))
-	var provider = Index.PROVIDERS.get(id.get_slice("/", 0)) if id.contains("/") else null
+	var provider = Index.PROVIDERS.get(Index.PROVIDER_IDS.get(id, ""))
 	if provider and provider.has_icon(id.get_slice("/", 1)):
 		return true
-	if id.begins_with("items/"):
-		return ItemIconsRef.has_icon(id.get_slice("/", 1))
+	if id.contains("/"):
+		return false
 	if SYMBOLS.has(id) or SYMBOLS.has(resource_symbol(id)):
 		return true
 	return ItemIconsRef.has_icon(id)
@@ -129,10 +129,16 @@ static func set_surface(control: Control, surface: StringName) -> void:
 		if not prop.is_empty():
 			var current: Texture2D = control.get(prop)
 			var id := str(control.get_meta("ui_icon_id", ""))
+			var variant := StringName(control.get_meta("ui_icon_variant", &"default"))
+			if current is RegisteredIcon:
+				id = current.icon_id
+				variant = current.variant
+				control.set_meta("ui_icon_id", id)
+				control.set_meta("ui_icon_variant", variant)
 			if id.is_empty():
 				id = symbol_of(current)
 			if not id.is_empty():
-				control.set(prop, texture(id, normalized))
+				control.set(prop, texture(id, normalized, variant))
 	if control is Button:
 		var btn := control as Button
 		if normalized != &"light":
@@ -156,6 +162,7 @@ static func apply_button(button: Button, symbol: String, width := 20, surface: S
 	if surface != &"":
 		button.set_meta("ui_icon_surface", surface)
 	button.set_meta("ui_icon_id", symbol)
+	button.set_meta("ui_icon_variant", &"default")
 	var key: String = Index.QUALIFIED_SYMBOLS.get(symbol, resource_symbol(symbol))
 	button.icon = texture(key, effective)
 	if not button.has_meta("ui_icon_player") and button.has_meta("ui_motion_icon_bind"):
@@ -207,20 +214,19 @@ static func make_resource_rect(resource_key: String, extent := 16, surface: Stri
 static func texture(id: String, surface: StringName = &"light", variant: StringName = &"default") -> Texture2D:
 	if Index.QUALIFIED_SYMBOLS.has(id):
 		var symbol: String = Index.QUALIFIED_SYMBOLS[id]
-		if variant == &"inventory" and id.begins_with("resources/") and ItemIconsRef.has_icon(symbol):
-			return item(symbol, surface)
+		if variant == &"inventory" and id.begins_with("resources/") and ItemIconsRef.has_icon("items/" + symbol):
+			return item("items/" + symbol, surface)
 		return get_texture(symbol, surface)
 	if Index.PACK_TEXTURES.has(id):
 		var base: Texture2D = Index.PACK_TEXTURES[id]
 		return base if surface == &"light" or surface == &"" else IconSurface.get_icon(id, base, surface)
 	var key := id.get_slice("/", 1)
-	if id.begins_with("items/"):
-		if ItemIconsRef.has_icon(key):
-			return item(key, surface)
 	if Index.REGIONS.has(id):
+		if id.begins_with("items/"):
+			return item(id, surface)
 		var region: Texture2D = Index.REGIONS[id]
 		return region if surface in [&"", &"light"] else IconSurface.get_icon(id, region, surface)
-	var provider = Index.PROVIDERS.get(id.get_slice("/", 0))
+	var provider = Index.PROVIDERS.get(Index.PROVIDER_IDS.get(id, ""))
 	if provider and provider.has_icon(key):
 		return provider.icon_texture(key, surface, variant)
 	if id.begins_with("almanac/") and Stamps.has_icon(key):

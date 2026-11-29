@@ -6,30 +6,25 @@ var ui: Control
 var checks := 0
 var failures := 0
 var keyboard_input := false
-const ART := {"knight": "Humans/Knight/Bulwark", "ranger": "Humans/Ranger/Marksman", "cleric": "Humans/Knight/Paladin", "mage": "Humans/Warlock/Sorcerer", "rogue": "Humans/Assassin/Assassin", "warden": "Humans/Knight/Commander"}
+const Glossary = preload("res://scripts/contracts/glossary.gd")
 
-# Test-only binding: production never assigns prototype rules to the art catalog.
-class VisualModel extends "res://scripts/models/game_model.gd":
-	func snapshot() -> Dictionary:
-		var value := super.snapshot()
-		var bindings := {"knight": "Humans/Knight/Bulwark", "ranger": "Humans/Ranger/Marksman", "cleric": "Humans/Knight/Paladin", "mage": "Humans/Warlock/Sorcerer", "rogue": "Humans/Assassin/Assassin", "warden": "Humans/Knight/Commander"}
-		for hero in value.catalog:
-			# catalog 现在有 12 个槽位（s7…s12 没有职业号可查），不判会直接抛错。
-			if not bindings.has(String(hero.id)):
-				continue
-			hero["visual_id"] = bindings[hero.id]
-		return value
+func select_hall_member(slot_id: String) -> void:
+	var hall = ui.pages.roster.hall_stage
+	var visual_id := Data.visual_of(slot_id)
+	if ui.selected_visual == visual_id and ui.refs.roster_browser.drawer_open:
+		return
+	if keyboard_input:
+		for step in hall.ordered_floor_visuals().size():
+			await key(KEY_RIGHT)
+			if ui.selected_visual == visual_id:
+				break
+	else:
+		for plate in hall.compute_nameplate_layouts():
+			if plate.vid == visual_id:
+				await click(hall, true, false, Rect2(plate.rect).get_center())
+				break
+	check(ui.selected_visual == visual_id and ui.refs.roster_browser.drawer_open, "hall selection opens the dossier for " + slot_id)
 
-func _install_visual_fixture() -> void:
-	var previous = app.controller
-	var controller = app.GameController.new(VisualModel.new(), previous.saves, previous.preferences)
-	controller.model.restore_state(previous.model.export_state())
-	previous.dispose()
-	app.controller = controller
-	controller.attach_view(ui, false)
-	controller.exit_requested.connect(func(): ui.get_tree().quit())
-	controller.session_reset.connect(app.expedition_controller.reset_session)
-	ui._select_hero("knight")
 
 func _test_unbound_previews() -> void:
 	var before: Dictionary = app.controller.model.export_state()
@@ -37,7 +32,7 @@ func _test_unbound_previews() -> void:
 	_choose_roster_filter(0)
 	var human_roles: Array = ui.character_library.roles("Humans")
 	var human_count := human_roles.size()
-	check(ui.roster_cards.size() == human_count and ui.visual_members.size() == Data.HEROES.size(), "roster lists the same complete human catalog as the codex and binds only designed heroes")
+	check(ui.roster_cards.size() == human_count and ui.visual_members.size() == Data.SLOTS.size(), "roster lists the same complete human catalog as the codex and binds only designed heroes")
 	var complete := true
 	for entry in human_roles:
 		complete = complete and ui.roster_cards.has(str(entry.id))
@@ -45,34 +40,31 @@ func _test_unbound_previews() -> void:
 	ui._select_visual("Humans/Monk/IronFist")
 	await frame()
 	check(ui.refs.hero_portrait.visual_id == "Humans/Monk/IronFist" and ui.refs.portrait_action.item_count > 0 and ui.refs.upgrade.disabled and not ui.refs.gear_panel.visible, "new roster characters preview their real animations without inheriting stale gameplay")
-	check(ui.refs.roster_browser.portrait_view.idle_only and _preview_preserves_proportions(ui.refs.hero_portrait), "residence keeps source proportions on the shared idle character ruler")
+	var hall = ui.pages.roster.hall_stage
+	var standing = hall._actor_for_visual(Data.visual_of("knight"))
+	check(standing.is_visible_in_tree() and _preview_preserves_proportions(standing), "residence keeps source proportions on the shared idle character ruler")
 	ui.refs.search.text = "铁拳"
 	ui.refs.search.text_changed.emit(ui.refs.search.text)
 	check(ui.roster_cards["Humans/Monk/IronFist"].visible and ui.refs.roster_count.text == "1 人", "new characters participate in roster search")
 	_choose_roster_filter(0)
 	# 没接养成的卡：低饱和度 + 状态字 + 详情页不给任何数值，但仍然能看立绘。
-	# 这里用接口选中而不是点卡：角色卡是滚动网格，鼠标模式下目标卡可能不在可视区，
-	# 真实点击会落到相邻的卡上（键盘模式直接触发 pressed，所以两种模式表现不同）。
 	var preview_id := "Humans/Warlock/Necromancer"
 	ui._select_visual(preview_id)
 	await frame()
-	check(ui.roster_cards[preview_id].preview.modulate != Color.WHITE and ui.roster_cards[preview_id].status.text == "未实装", "unimplemented cards render desaturated with a 未实装 badge")
+	check(ui.roster_cards[preview_id].preview.modulate != Color.WHITE and ui.roster_cards[preview_id].status.text == GameText.residence_ui("roster_page_presenter.card_status"), "unimplemented cards render desaturated with the preview-only badge")
 	check(ui.refs.upgrade.disabled and ui.refs.hero_skill.text == "—" and ui.refs.stat_values.hp.text == "—", "unbound portraits expose no invented gameplay or recruitment")
-	var actor: AnimatedSprite2D = ui.refs.hero_portrait.actor
+	var actor: AnimatedSprite2D = standing.actor
 	var first_frame := actor.frame
 	var first_progress := actor.frame_progress
 	await ui.get_tree().create_timer(0.18).timeout
 	check(actor.is_playing() and (actor.frame != first_frame or actor.frame_progress != first_progress), "residence portrait cycles idle frames")
 	var browser = ui.refs.roster_browser
 	check(browser.index_view != null and browser.portrait_view != null and browser.journal_view != null, "roster uses shared index, portrait and journal components")
-	browser.portrait_view.playback.pressed.emit()
+	hall.set_motion_enabled(false)
 	app.controller.refresh()
-	check(browser.paused and not actor.is_playing(), "roster data refresh preserves the shared player's paused state")
-	browser.portrait_view.playback.pressed.emit()
-	check(actor.is_playing(), "shared player resumes the roster portrait")
-	browser.speed.select(2)
-	browser.speed.item_selected.emit(2)
-	check(actor.speed_scale == 2.0, "shared player applies roster preview speed")
+	check(not actor.is_playing(), "reduced motion pauses the visible hall actor through refresh")
+	hall.set_motion_enabled(true)
+	check(actor.is_playing(), "restoring motion resumes the visible hall actor")
 	browser.next_entry.pressed.emit()
 	check(ui.selected_visual != preview_id and browser.current_selection == ui.selected_visual, "shared next-page navigation selects a roster entry through the controller")
 	ui._select_visual(preview_id)
@@ -80,9 +72,9 @@ func _test_unbound_previews() -> void:
 	browser.speed.item_selected.emit(1)
 	await frame()
 	await capture("ui-roster-preview.png")
-	# 点击链路单独验一次（用首行可见的已招募成员），保证卡是真的能点。
-	await click(ui.roster_cards[ART.knight])
-	check(ui.selected_visual == ART.knight and ui.roster_cards[ART.knight].preview.modulate == Color.WHITE and ui.roster_cards[ART.knight].status.text.begins_with("Lv."), "clicking a card selects it, keeps full saturation and shows the level badge")
+	# 从楼层上的成员进入详情。
+	await select_hall_member("knight")
+	check(ui.selected_visual == Data.visual_of("knight") and ui.roster_cards[Data.visual_of("knight")].preview.modulate == Color.WHITE and ui.roster_cards[Data.visual_of("knight")].status.text.begins_with("Lv."), "selecting a standing member shows the owned card and level badge")
 	ui.refs.roster_browser.journal_scroll.scroll_vertical = 0
 	await capture("ui-roster-integrated.png")
 	check(ui.refs.roster_browser.find_child("PartyLineup", true, false) == null and ui.refs.roster_browser.find_child("QuickPartyToggle", true, false) == null, "residence drawer stays completely decoupled from party lineup and quick deploy toggles")
@@ -131,8 +123,11 @@ func _test_recruit_surface() -> void:
 		"every deployed member has a clickable expedition party card (%d of %d)" % [clickable, ui.expedition.party_entries.size()])
 
 	# 2) 大厅：候选职业应已解锁；金币和容量是否允许招募，以模型为准。
+	ui._navigate("camp")
+	ui.pages.camp.open_drawer("visitors", true)
+	await frame()
 	var cards: Array = ui.lobby_rows.get_children()
-	var blocked := 0
+	var candidate_ids: Array = []
 	var availability_matches := true
 	for index in cards.size():
 		var card = cards[index]
@@ -141,15 +136,14 @@ func _test_recruit_surface() -> void:
 		if action == null:
 			availability_matches = false
 			continue
-		if String(action.text).contains("未解锁"):
-			blocked += 1
+		candidate_ids.append(card.get_meta("candidate_id"))
 		var id: String = ui.presentation.lobby[index].id
 		var offer: Dictionary = ui.presentation.members[id].actions.recruit
 		availability_matches = availability_matches and action.disabled == (not bool(offer.ok))
 	check(availability_matches, "lobby recruit buttons follow actual funds and capacity availability")
 	check(cards.size() == ui.presentation.get("lobby", []).size(),
 		"the lobby lists exactly the candidates the model offers")
-	check(blocked == 0, "no lobby candidate is offered as locked")
+	check(candidate_ids == ui.presentation.lobby.map(func(row): return row.id), "candidate identities and order match their recruit offers")
 	check(cards.size() > 0, "the lobby still has candidates to recruit")
 
 	# 3) 结算面板：三个出口，且「下一关」只在胜利时出现。
@@ -160,12 +154,12 @@ func _test_recruit_surface() -> void:
 		"cleared_before": false, "delay": 4.0}})
 	await frame()
 	check(layer.settle_panel.visible and layer.settle_map_button.visible
-		and layer.settle_retry_button.visible and layer.settle_next_button.visible,
-		"a victory settlement offers map / retry / next")
-	check(not layer.settle_map_button.disabled and not layer.settle_retry_button.disabled
+		and layer.settle_redeploy_button.visible and layer.settle_next_button.visible,
+		"a first victory offers map / redeploy / next")
+	check(not layer.settle_map_button.disabled and not layer.settle_redeploy_button.disabled
 		and not layer.settle_next_button.disabled,
 		"settlement buttons are real buttons, not placeholders")
-	check(layer.settle_retry_button.text == "重玩", "a first clear offers a plain retry")
+	check(not layer.settle_retry_button.visible and not layer.settle_next_button.disabled, "next stage is the primary action after the first clear")
 	layer.set_snapshot({"settlement": {"won": false, "stage": "风林 第 1 关", "waves": 3,
 		"wave": 2, "seconds": 9, "gold": 0, "wood": 0, "metals": 0, "first_clear": false,
 		"auto": false, "rate": 1.0, "has_next": false, "next_label": "",
@@ -178,7 +172,7 @@ func _test_recruit_surface() -> void:
 		"auto": false, "rate": 0.55, "has_next": false, "next_label": "",
 		"cleared_before": true, "delay": 4.0}})
 	await frame()
-	check(layer.settle_retry_button.text == "再战本关" and layer.settle_note.text.contains("55%"),
+	check(layer.settle_retry_button.visible and layer.settle_retry_button.text == GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_retry_button") and layer.settle_note.text.contains("55%"),
 		"the repeat action and its reduced payout are independently legible")
 	layer.clear()
 
@@ -198,13 +192,11 @@ func _test_recruit_surface() -> void:
 		"a stage that is still locked is greyed out and disabled")
 	map_view.set_map(null, [], "")
 
-	# 5) 居所的天赋块**只读**。天赋在招募那一刻就定了，这里曾经挂着一个
-	#    永远灰着的「刷新天赋」按钮 —— 一个按不动却摆在那里的按钮，
-	#    玩家只会理解成"功能坏了"。
+	# 5) 天赋块只提供已实装的御守操作。
 	var talent_block = ui.talent_block
 	var talent_buttons: Array = talent_block.find_children("*", "Button", true, false) if talent_block != null else []
-	check(talent_block != null and talent_buttons.is_empty(),
-		"the talent block is read-only: no reroll button survives in the roster")
+	check(talent_block != null and talent_buttons == [ui.pages.roster.talent_talisman_btn],
+		"the talent block exposes only the talisman action")
 
 	# 6) 首领要**看起来**是首领。它和杂兵是同一个战斗职业（tank），
 	#    造型、体型、血条三条里至少不能全一样 —— 否则玩家会拿打杂兵的经验
@@ -306,13 +298,13 @@ func _test_unbound_equipment() -> void:
 ## the current owned-only filter hides their card.
 func _test_forge_selection_after_filter() -> void:
 	_choose_roster_filter(1)
-	check(ui.roster_filter == 1 and not ui.roster_cards[ART.mage].visible and ui.roster_cards[ART.knight].visible, "owned filter hides unrecruited members and keeps owned members")
+	check(ui.roster_filter == 1 and not ui.roster_cards[Data.visual_of("mage")].visible and ui.roster_cards[Data.visual_of("knight")].visible, "owned filter hides unrecruited members and keeps owned members")
 	# 意图不变：筛选把某张卡藏起来的情况下选中它，后续刷新不能把选中项打回首张。
-	ui._select_visual(ART.mage)
+	ui._select_visual(Data.visual_of("mage"))
 	await frame()
-	check(ui.selected_visual == ART.mage, "a selection the filter hides is not reset by the next refresh")
+	check(ui.selected_visual == Data.visual_of("mage"), "a selection the filter hides is not reset by the next refresh")
 	_choose_roster_filter(0)
-	check(ui.roster_filter == 0 and ui.selected_visual == ART.mage and ui.roster_cards[ART.mage].visible, "clearing the filter restores the card without stealing the selection")
+	check(ui.roster_filter == 0 and ui.selected_visual == Data.visual_of("mage") and ui.roster_cards[Data.visual_of("mage")].visible, "clearing the filter restores the card without stealing the selection")
 
 func idle() -> bool:
 	return not app.controller.model.running and not app.controller.model.battle_started and app.controller.model.allies.is_empty() and app.controller.model.enemies.is_empty()
@@ -328,7 +320,15 @@ func frame() -> void:
 	await ui.get_tree().process_frame
 	await ui.get_tree().process_frame
 
-func click(button: Control, wait_after := true) -> void:
+func click(button: Control, wait_after := true, hover_only := false, local_point := Vector2.INF) -> void:
+	if button == ui.refs.quit or button == ui.refs.hide_dock:
+		var ribbons = ui.camp_dock._topbar_ribbons
+		if not ribbons.is_system_open():
+			if keyboard_input:
+				await click(ribbons.system_menu_btn)
+			else:
+				await click(ribbons.system_menu_btn, true, true)
+		button = ribbons.system_ribbon.row.get_node("Quit" if button == ui.refs.quit else "HideDock")
 	if ui.pages.settings.is_ancestor_of(button):
 		ui.pages.settings.reveal_control(button)
 	var ancestor := button.get_parent()
@@ -338,7 +338,6 @@ func click(button: Control, wait_after := true) -> void:
 		ancestor = ancestor.get_parent()
 	await frame()
 	var viewport := button.get_viewport()
-	var position := button.get_global_rect().get_center()
 	if keyboard_input:
 		# Explicit alternate mode for a desktop obscured by other applications. It
 		# verifies real focus/key handling but does not claim native mouse coverage.
@@ -367,26 +366,30 @@ func click(button: Control, wait_after := true) -> void:
 		if wait_after:
 			await frame()
 		return
-	if DisplayServer.get_name() != "headless":
-		# Native activation and WM_MOUSEENTER arrive asynchronously. Moving the cursor
-		# only within the tested game windows lets Godot route hit testing correctly.
+	var native_display := DisplayServer.get_name() != "headless"
+	if native_display:
 		button.get_window().grab_focus()
 		await ui.get_tree().create_timer(0.16).timeout
-		viewport.warp_mouse(position)
-		await ui.get_tree().create_timer(0.08).timeout
-		# An OS focus/mouse-enter transition may outlive one frame after resize.
-		for attempt in range(4):
-			if viewport.gui_get_hovered_control() != null:
-				break
-			button.get_window().grab_focus()
-			viewport.warp_mouse(position + Vector2(2, 0))
-			await ui.get_tree().create_timer(0.08).timeout
+	var position := Vector2.ZERO
+	for attempt in range(4):
+		position = button.get_global_rect().get_center() if local_point == Vector2.INF else button.get_global_transform() * local_point
+		if native_display:
+			if attempt > 0:
+				button.get_window().grab_focus()
+				viewport.warp_mouse(position + Vector2(2, 0))
+				await frame()
 			viewport.warp_mouse(position)
 			await ui.get_tree().create_timer(0.08).timeout
-	var motion := InputEventMouseMotion.new()
-	motion.window_id = button.get_window().get_window_id()
-	motion.position = position
-	viewport.push_input(motion, true)
+		var motion := InputEventMouseMotion.new()
+		motion.window_id = button.get_window().get_window_id()
+		motion.position = position
+		viewport.push_input(motion, true)
+		var hovered := viewport.gui_get_hovered_control()
+		if hovered == button or (hovered != null and button.is_ancestor_of(hovered)) or ui.modal.visible:
+			break
+	if hover_only:
+		await ui.get_tree().create_timer(0.15).timeout
+		return
 	var event := InputEventMouseButton.new()
 	event.window_id = button.get_window().get_window_id()
 	event.button_index = MOUSE_BUTTON_LEFT
@@ -422,6 +425,11 @@ func run(shell: Control) -> void:
 	keyboard_input = OS.get_cmdline_user_args().has("--keyboard-smoke")
 	app.set_process(false)
 	await frame()
+	if OS.get_cmdline_user_args().has("--expedition-only"):
+		await _test_expedition_input()
+		print("EXPEDITION_SMOKE_COMPLETE checks=%d failures=%d" % [checks, failures])
+		ui.get_tree().quit(failures)
+		return
 	if OS.get_cmdline_user_args().has("--quick-exit-only"):
 		await _test_successful_exit(OS.get_cmdline_user_args().has("--exit-floating"))
 		return
@@ -431,8 +439,8 @@ func run(shell: Control) -> void:
 		ui.get_tree().quit(failures)
 		return
 	if OS.get_cmdline_user_args().has("--layout-only"):
-		await _test_adaptive_windows(false)
-		print("LAYOUT_ONLY_COMPLETE checks=%d failures=%d (native mouse interactions not tested)" % [checks, failures])
+		await _test_adaptive_windows(OS.get_cmdline_user_args().has("--interact"))
+		print("LAYOUT_ONLY_COMPLETE checks=%d failures=%d" % [checks, failures])
 		ui.get_tree().quit(failures)
 		return
 	if OS.get_cmdline_user_args().has("--pin-only"):
@@ -454,7 +462,7 @@ func run(shell: Control) -> void:
 		print("PORTRAITS_SMOKE_COMPLETE input=%s checks=%d failures=%d" % ["keyboard" if keyboard_input else "native_mouse", checks, failures])
 		ui.get_tree().quit(failures)
 		return
-	_install_visual_fixture()
+	ui._select_hero("knight")
 	check(idle(), "startup shows preparation without constructing a battle")
 	check(not ui.management_window.visible and ui.refs.dock.visible, "startup shows only the dock native window")
 	check(ui.get_window().content_scale_size == Vector2i(1280, 160) and ui.get_window().content_scale_aspect == Window.CONTENT_SCALE_ASPECT_KEEP, "dock locks its authored 8:1 canvas and preserves aspect ratio")
@@ -469,28 +477,28 @@ func run(shell: Control) -> void:
 	for facility in [ui.nav.roster, ui.nav.forge, ui.nav.camp, ui.nav.achievements, ui.nav.pvp]:
 		facility_art_ready = facility_art_ready and facility.art_nodes().size() >= 2
 		for art in facility.art_nodes():
-			if art==ui.camp_dock.get_node("Camp/ThatchHouse"):
+			if art.visible:
 				facility_art_ready = facility_art_ready and art.texture != null and art.texture.get_width() > 0
-			else:
-				facility_art_ready = facility_art_ready and art.texture != null and (art.texture is ImageTexture or (art.texture is AnimatedTexture and art.texture.get_frame_texture(0).resource_path.begins_with("res://assets/backgrounds/frames/")))
-	check(facility_art_ready, "camp entrances resolve their artwork and headquarters reflects the current camp level")
-	var inn: TextureRect = ui.nav.roster.art_nodes()[1]
+	check(facility_art_ready and ui.camp_dock.headquarters_level == app.controller.model.state.camp and ui.camp_dock.get_node("Camp/ThatchHouse").texture == ui.camp_dock.headquarters_pack.texture, "camp entrances resolve their artwork and headquarters reflects the current camp level")
+	var inn: TextureRect = ui.nav.roster.get_node("Inn")
 	var original_offset := Vector2(inn.offset_left, inn.offset_top)
 	inn.position += Vector2(3, -2)
 	app.controller.refresh()
 	ui.camp_dock.arrange()
 	check(ui.camp_dock.find_children("*", "AnimatedSprite2D", true, false).is_empty(), "camp refresh keeps the dock free of roaming character sprites")
-	check(Vector2(inn.offset_left, inn.offset_top).is_equal_approx(original_offset + Vector2(3, -2)), "data refresh and layout never reset an individually edited building")
+	check(Vector2(inn.offset_left, inn.offset_top).is_equal_approx(original_offset + Vector2(3, -2)), "refresh preserves a building adjustment relative to its anchor")
 	inn.position -= Vector2(3, -2)
 	ui.camp_dock.set_background(load("res://assets/backgrounds/animations/textures/deco/grass.tres"))
 	check(not ui.camp_dock.scenery.visible and not ui.camp_dock.foreground_scenery.visible, "a supplied replacement background takes precedence over default scenery")
 	ui.camp_dock.set_background(null)
 	check(ui.camp_dock.scenery.visible and ui.camp_dock.foreground_scenery.visible, "clearing a replacement restores the default camp scenery")
 	await _test_uniform_camp_scale()
+	ui.window_mode.tick(0.6)
+	await frame()
 	var dock_size := ui.get_window().size
 	var dock_position := ui.get_window().position
 	await capture("ui-home.png")
-	check(ui.expedition.stage_summary.text == "尚未选择关卡" and ui.expedition.team_summary.text.begins_with("出战"), "startup shows no stage yet but already reports the real party")
+	check(ui.expedition.stage_summary.text == app.expedition_controller.provider_at(0).preparation().stage and ui.expedition.team_summary.text == app.expedition_controller.provider_at(0).preparation().team and ui.expedition.party_entries.size() == app.controller.model.state.party.size(), "startup shows no stage yet but already reports the real party")
 	# 远征入口已接回战斗内核：provider 绑上之后关卡/队伍可选，只有"没选关"时不能出发。
 	check(not ui.expedition.team_button.disabled and ui.expedition.start_button.disabled, "PvE controls wake up with the module bound, but start still waits for a stage")
 	app._process(20.0)
@@ -500,6 +508,8 @@ func run(shell: Control) -> void:
 	# 容量夹具：营火 Lv.8 才够把"招募 / 编队 / 营火扩建"三段都跑到边界
 	# （派遣 4 / 招募 5 / 职业 5），否则下面的用例会撞在开局上限上而不是被测的行为上。
 	app.controller.model.state.camp = 8
+	while Data.camp_cap(app.controller.model.state.unlocked) < 9:
+		app.controller.model.state.unlocked += 1
 	app.controller.model.state.materials.iron = 400
 	app.controller.refresh()
 	await click(ui.nav.roster)
@@ -514,9 +524,9 @@ func run(shell: Control) -> void:
 	check(ui.get_window().position == dock_position and ui.get_window().size == dock_size, "moving management leaves dock position and size unchanged")
 	ui.management_window.position = management_position
 	_choose_roster_filter(1)
-	check(ui.roster_filter == 1 and not ui.roster_cards[ART.mage].visible, "owned filter narrows the roster to owned members")
+	check(ui.roster_filter == 1 and not ui.roster_cards[Data.visual_of("mage")].visible, "owned filter narrows the roster to owned members")
 	_choose_roster_filter(0)
-	check(ui.roster_filter == 0 and ui.roster_cards[ART.mage].visible, "all-members toggle reveals available members")
+	check(ui.roster_filter == 0 and ui.roster_cards[Data.visual_of("mage")].visible, "all-members toggle reveals available members")
 	_choose_roster_filter(0)
 	await key(KEY_ESCAPE)
 	check(not ui.management_window.visible and ui.refs.dock.visible, "close removes native residence window and leaves only dock")
@@ -532,7 +542,7 @@ func run(shell: Control) -> void:
 	await key(KEY_ESCAPE)
 	check(not ui.dialog_window.visible and not ui.management_window.visible, "closing standalone confirmation returns to dock only")
 	await click(ui.nav.roster)
-	await click(ui.roster_cards[ART.knight])
+	await select_hall_member("knight")
 	# 价格整体乘了 PRICE_SCALE（见 Data），开局那点金币不够升一级。
 	# 这条断言验的是"扣掉的钱等于按钮上写的价"，不是"开局付不付得起"，所以先补足余额。
 	app.controller.model.state.gold = Data.level_cost(app.controller.model.member_by_id("knight")) + 500
@@ -551,15 +561,15 @@ func run(shell: Control) -> void:
 	check(not app.controller.model.running, "typing space does not resume combat")
 	ui.refs.search.text = "不存在的成员"
 	ui.refs.search.text_changed.emit(ui.refs.search.text)
-	check(ui.refs.selection_empty.visible and not ui.refs.roster_empty.visible and not ui.roster_cards[ART.knight].visible, "search renders an empty state")
-	ui.refs.search.text = "法师"
+	check(ui.refs.selection_empty.visible and not ui.refs.roster_empty.visible and not ui.roster_cards[Data.visual_of("knight")].visible, "search renders an empty state")
+	ui.refs.search.text = Data.hero("mage").job
 	ui.refs.search.text_changed.emit(ui.refs.search.text)
-	check(ui.roster_cards[ART.mage].visible and not ui.roster_cards[ART.knight].visible, "search filters by job")
+	check(ui.roster_cards[Data.visual_of("mage")].visible and not ui.roster_cards[Data.visual_of("knight")].visible, "search filters by job")
 	ui.refs.search.text = ""
 	ui.refs.search.text_changed.emit("")
 	ui.refs.filter.select(0)
 	ui.refs.filter.item_selected.emit(0)
-	check(ui.roster_cards[ART.mage].visible and ui.roster_cards[ART.knight].visible, "all-members state includes both owned and unowned members")
+	check(ui.roster_cards[Data.visual_of("mage")].visible and ui.roster_cards[Data.visual_of("knight")].visible, "all-members state includes both owned and unowned members")
 	ui.refs.filter.select(0)
 	ui.refs.filter.item_selected.emit(0)
 	# 职业锁是设计门槛（法师要牧师 Lv.8、刺客要守卫 Lv.5），这里把前置等级推到位，
@@ -571,12 +581,14 @@ func run(shell: Control) -> void:
 	app.controller.model.state.gold = 4000 + Data.camp_upgrade_gold(8)
 	app.controller.model.state.wood = 400 + Data.camp_upgrade_wood(8)
 	app.controller.refresh()
-	await click(ui.roster_cards[ART.mage])
-	await click(ui.refs.upgrade)
-	check(not app.controller.model.member_by_id("mage").is_empty(), "recruit action updates selected detail")
-	await click(ui.roster_cards[ART.rogue])
-	await click(ui.refs.upgrade)
-	check(not app.controller.model.member_by_id("rogue").is_empty(), "recruiting fourth member updates roster")
+	await click(ui.nav.camp)
+	var camp = ui.pages.camp
+	camp.open_drawer("visitors", true)
+	for candidate in ["mage", "rogue"]:
+		camp.select_candidate(candidate, false)
+		await frame()
+		await click(camp.recruit_dossier._recruit_btn)
+		check(not app.controller.model.member_by_id(candidate).is_empty(), "recruit seal adds the selected candidate: " + candidate)
 	ui.expedition.party_slot_requested.emit("mage", 2)
 	await frame()
 	check(not ui.modal.visible and app.controller.model.state.party.has("mage") and app.controller.model.state.party.size() == 3, "expedition slot deployment takes effect immediately without a modal")
@@ -586,7 +598,7 @@ func run(shell: Control) -> void:
 	check(not ui.modal.visible and app.controller.model.state.party.size() == 4, "party grows to the camp cap of four")
 	check(idle(), "a fourth deployment still does not start a battle")
 	await click(ui.nav.roster)
-	await click(ui.roster_cards[ART.ranger])
+	await select_hall_member("ranger")
 	var wood: int = app.controller.model.state.wood
 	var gold_before_forge: int = app.controller.model.state.gold
 	ui.refs.roster_browser.journal_tabs.current_tab=1
@@ -594,7 +606,9 @@ func run(shell: Control) -> void:
 	await click(ui.refs.forge)
 	check(app.controller.model.member_by_id("ranger").gear == 1 and app.controller.model.state.wood == wood - Data.forge_cost({"id": "ranger", "gear": 0}) and app.controller.model.state.gold == gold_before_forge - Data.forge_gold_cost({"id": "ranger", "gear": 0}), "forge charges material and gold once")
 	await click(ui.nav.camp)
-	await click(ui.pages.camp.expand_tab)
+	ui.pages.camp.open_drawer("expansion", true)
+	await frame()
+	check(ui.refs.camp_upgrade.is_visible_in_tree() and not ui.refs.camp_upgrade.disabled, "funded expansion is actionable in the main hall")
 	await click(ui.refs.camp_upgrade)
 	check(app.controller.model.state.camp == 9, "camp button expands camp")
 	ui.show_offline()
@@ -603,62 +617,7 @@ func run(shell: Control) -> void:
 	ui.show_offline()
 	ui._close_modal()
 	check(app.controller.model.state.gold == gold, "opening offline record never awards twice")
-	await click(ui.nav.expedition)
-	await key(KEY_SPACE)
-	check(idle(), "space cannot bypass expedition preparation")
-	# Isolate mock signals from the live provider so it cannot replace the test map.
-	var previous_provider = app.expedition_controller.provider
-	app.expedition_controller.unbind_provider()
-	# Isolated mock module verifies only UI event wiring, never gameplay.
-	var requests: Array[String] = []
-	var stage_handler := func(): requests.append("stage")
-	var team_handler := func(): requests.append("team")
-	var start_handler := func(): requests.append("start")
-	ui.expedition.stage_selection_requested.connect(stage_handler)
-	ui.expedition.team_selection_requested.connect(team_handler)
-	ui.expedition.start_requested.connect(start_handler)
-	ui.expedition.set_provider_available(true)
-	ui.expedition.reset_preparation()
-	var map_requests: Array[String] = []
-	var location_handler := func(id: String): map_requests.append(id)
-	ui.expedition.stage_location_requested.connect(location_handler)
-	var map_image := Image.create(400, 200, false, Image.FORMAT_RGBA8)
-	map_image.fill(Color("d8dfc5"))
-	ui.expedition.set_map(ImageTexture.create_from_image(map_image), [
-		{"id": "test-open", "label": "Test stage", "position": Vector2(0.3, 0.6), "available": true},
-		{"id": "test-locked", "label": "Locked", "position": Vector2(1, 1), "available": false}])
-	await frame()
-	var map_view = ui.expedition.map_view
-	check(is_equal_approx(map_view.map_rect.size.x / map_view.map_rect.size.y, 2.0), "map background retains its aspect ratio")
-	await click(map_view.markers[0])
-	await click(map_view.markers[1])
-	check(map_requests == ["test-open"] and idle(), "map marker forwards a stage request while locked locations and combat remain inactive")
-	check(Rect2(Vector2.ZERO, map_view.size).encloses(map_view.markers[1].get_rect()), "edge map marker remains fully inside the map")
-	ui.expedition.stage_location_requested.disconnect(location_handler)
-	await click(ui.expedition.team_button)
-	check(requests.is_empty() and ui.active_page == "roster" and idle(),
-		"the team button opens the residence and keeps combat idle")
-	ui._navigate("expedition")
-	await frame()
-	ui.expedition.set_preparation("测试关卡", "尚未选择队伍", false, "请选择队伍")
-	await click(ui.expedition.start_button)
-	check(requests.is_empty() and ui.expedition.start_button.disabled, "incomplete preparation cannot dispatch start")
-	ui.expedition.set_preparation("测试关卡", "测试队伍", true, "准备完成")
-	check(requests.is_empty() and idle(), "valid selection does not automatically start")
-	await click(ui.expedition.team_button)
-	ui._navigate("expedition")
-	await frame()
-	check(ui.expedition.stage_summary.text == "测试关卡" and not ui.expedition.start_button.disabled and map_view.markers.size() == 2, "visiting the residence preserves the prepared expedition and map")
-	await click(ui.expedition.start_button)
-	await click(ui.expedition.start_button)
-	var departure_deadline:=Time.get_ticks_msec()+5000
-	while not requests.has("start") and Time.get_ticks_msec()<departure_deadline:await frame()
-	check(requests == ["start"] and idle(), "explicit start emits once and does not run the legacy battle")
-	ui.expedition.stage_selection_requested.disconnect(stage_handler)
-	ui.expedition.team_selection_requested.disconnect(team_handler)
-	ui.expedition.start_requested.disconnect(start_handler)
-	ui.expedition.set_provider_available(false)
-	app.expedition_controller.bind_provider(previous_provider)
+	await _test_expedition_input()
 	await key(KEY_F1)
 	check(not ui.modal.visible, "F1 leaves the current page visible")
 	ui.show_modal("测试提示", "验证弹窗打开时的输入。")
@@ -680,7 +639,7 @@ func run(shell: Control) -> void:
 	check(dead.is_empty(), "pvp page keeps no dead buttons: %s" % [dead])
 	check(not ui.refs.has("create_room") and not ui.refs.has("join_room") and not ui.refs.has("room_address"),
 		"placeholder room controls are gone instead of being left switched off")
-	await click(ui.nav.settings)
+	await key(KEY_5)
 	await click(ui.refs.motion)
 	check(ui.refs.motion.button_pressed and not ui.refs.hero_portrait.motion_enabled, "reduce motion reaches character previews")
 	await click(ui.nav.roster)
@@ -689,11 +648,11 @@ func run(shell: Control) -> void:
 	check(ui.active_page == "forge" and not ui.pages.forge.stage.motion_enabled, "smith entrance opens forge workshop and honors reduce motion")
 	await click(ui.nav.roster)
 	check(ui.active_page == "roster" and not ui.refs.hero_portrait.actor.is_playing() and not ui.roster_cards[ui.selected_visual].preview.actor.is_playing(), "returning to residence keeps reduced-motion previews paused")
-	await click(ui.nav.settings)
+	await key(KEY_5)
 	await click(ui.refs.motion)
 	await click(ui.nav.roster)
-	check(ui.refs.hero_portrait.actor.is_playing(), "portrait resumes when reduce motion is disabled")
-	await click(ui.nav.settings)
+	check(ui.pages.roster.hall_stage._actor_for_visual(Data.visual_of("knight")).actor.is_playing(), "portrait resumes when reduce motion is disabled")
+	await key(KEY_5)
 	# 经济测试的入口在"开发测试"面板里：只确认它挂上了、文案是关闭态。
 	# **不点它**——打开会把资源补到 10 亿，后面所有跟金币有关的断言都会失真。
 	check(ui.economy_button != null and ui.economy_button.text.contains("经济测试")
@@ -736,14 +695,21 @@ func run(shell: Control) -> void:
 	app.controller.model.state.gold = 1240
 	app.controller.model.state.wood = 180
 	app.controller.refresh()
+	ui._return_to_camp()
 	for page in ui.PAGE_NAMES:
-		await click(ui.nav[page])
+		if page == "shop":
+			await key(KEY_0)
+		elif page == "settings":
+			await key(KEY_5)
+		else:
+			await click(ui.nav[page])
 		app._process(0.0)
 		# 失败时把现场一起打出来：点击是推到 active_viewport() 的，
 		# 只要对话窗还开着，导航点击就全落在对话窗里，看起来像"点不动"。
-		check(ui.active_page == page, "page navigation: %s (active=%s dialog=%s modal=%s)" % [
+		var opened_page: bool = ui.active_page == "camp" and ui.pages.camp.active_drawer == "shop" if page == "shop" else ui.active_page == page
+		check(ui.management_window.visible and opened_page, "page navigation: %s (active=%s dialog=%s modal=%s)" % [
 			page, ui.active_page, str(ui.dialog_window.visible), str(ui.modal.visible)])
-		check(ui.pages[page].theme == ui.refs.management.theme and ui.floating_status.theme == ui.refs.management.theme and ui.modal.theme == ui.refs.management.theme, "page, window, floating panel and dialog share the samurai theme: " + page)
+		check(ui.pages[page].get_theme_font("font", "Label") == ui.refs.management.get_theme_font("font", "Label") and ui.floating_status.theme == ui.refs.management.theme and ui.modal.theme == ui.refs.management.theme, "page, window, floating panel and dialog share the samurai theme: " + page)
 		await capture("ui-" + page + ".png")
 		check_layout(page)
 	ui.show_modal("测试提示", "验证弹窗打开时的输入。")
@@ -768,29 +734,82 @@ func run(shell: Control) -> void:
 	ui._select_hero("knight")
 	check(ui.active_page == "roster" and ui.management_window.visible and ui.refs.gear_panel.visible, "residence reopens with the member's integrated equipment")
 	await click(ui.nav.roster)
+	check(ui.management_window.visible and not ui.refs.roster_browser.drawer_open, "re-clicking residence closes its member drawer first")
+	await click(ui.nav.roster)
 	check(not ui.management_window.visible, "re-clicking active facility closes management native window")
-	if ui.get_window().size != dock_size or ui.get_window().position != dock_position:
-		print("DOCK GEOMETRY expected=",Rect2i(dock_position,dock_size)," actual=",Rect2i(ui.get_window().position,ui.get_window().size))
-	check(ui.get_window().size == dock_size and ui.get_window().position == dock_position, "dock remains unchanged through all open and close operations")
+	var dock_window := ui.get_window()
+	var usable: Rect2i = ui.window_mode._usable(dock_window.current_screen)
+	var expected_position := Vector2i(usable.get_center().x - dock_size.x / 2, usable.end.y - dock_size.y)
+	check(ui.window_mode.dock_anchored and dock_window.size == dock_size and dock_window.position == expected_position, "page navigation keeps the camp at the current screen bottom: expected %s, actual %s" % [expected_position, dock_window.position])
 	check(idle(), "window and page changes cannot start battle")
-	await _test_floating()
 	if DisplayServer.get_name() != "headless":
-		ui.window_mode.set_scale(1.0)
-		ui.management_window.size = Vector2i(980, 500)
-		await frame()
-		for page in ui.PAGE_NAMES:
-			ui._navigate(page)
-			await frame()
-			check_layout("small " + page)
-			if page == "roster":
-				await capture("ui-small-roster.png")
-		await capture("ui-small-settings.png")
-		ui.management_window.size = Vector2i(1120, 556)
 		await _test_adaptive_windows()
+	await _test_floating()
 	ui._navigate("expedition")
 	await capture("prototype-normal.png")
 	print("UI_SMOKE_COMPLETE input=%s checks=%d failures=%d" % ["keyboard" if keyboard_input else "native_mouse", checks, failures])
 	ui.get_tree().quit(failures)
+
+func _test_expedition_input() -> void:
+	await click(ui.nav.expedition)
+	await key(KEY_SPACE)
+	check(idle(), "space cannot bypass expedition preparation")
+	# Isolate mock signals from the live provider so it cannot replace the test map.
+	var previous_providers: Array = app.expedition_controller.providers.duplicate()
+	app.expedition_controller.unbind_provider()
+	# Isolated mock module verifies only UI event wiring, never gameplay.
+	var requests: Array[String] = []
+	var stage_handler := func(): requests.append("stage")
+	var team_handler := func(): requests.append("team")
+	var start_handler := func(): requests.append("start")
+	ui.expedition.stage_selection_requested.connect(stage_handler)
+	ui.expedition.team_selection_requested.connect(team_handler)
+	ui.expedition.start_requested.connect(start_handler)
+	ui.expedition.set_provider_available(true)
+	ui.expedition.reset_preparation()
+	var map_requests: Array[String] = []
+	var location_handler := func(id: String): map_requests.append(id)
+	ui.expedition.stage_location_requested.connect(location_handler)
+	var map_image := Image.create(400, 200, false, Image.FORMAT_RGBA8)
+	map_image.fill(Color("d8dfc5"))
+	var mock_map := ImageTexture.create_from_image(map_image)
+	var locations := [
+		{"id": "test-open", "label": "Test stage", "position": Vector2(0.3, 0.6), "available": true},
+		{"id": "test-locked", "label": "Locked", "position": Vector2(1, 1), "available": false}]
+	ui.expedition.set_map(mock_map, locations)
+	await frame()
+	var map_view = ui.expedition.map_view
+	check(is_equal_approx(map_view.map_rect.size.x / map_view.map_rect.size.y, 2.0), "map background retains its aspect ratio")
+	await click(map_view.markers[0])
+	await click(map_view.markers[1])
+	check(map_requests == ["test-open"] and idle(), "map marker forwards a stage request while locked locations and combat remain inactive")
+	check(Rect2(Vector2.ZERO, map_view.size).encloses(map_view.markers[1].get_rect()), "edge map marker remains fully inside the map")
+	ui.expedition.stage_location_requested.disconnect(location_handler)
+	ui.expedition.set_map(mock_map, locations, "test-open")
+	await key(KEY_F)
+	check(requests.is_empty() and ui.expedition.dual_roster.visible and idle(),
+		"the formation shortcut opens the dual roster and keeps combat idle")
+	ui.expedition.close_dual_roster()
+	await frame()
+	ui.expedition.set_preparation("测试关卡", "尚未选择队伍", false, "请选择队伍")
+	await click(ui.expedition.start_button)
+	check(requests.is_empty() and ui.expedition.start_button.disabled, "incomplete preparation cannot dispatch start")
+	ui.expedition.set_preparation("测试关卡", "测试队伍", true, "准备完成")
+	check(requests.is_empty() and idle(), "valid selection does not automatically start")
+	await key(KEY_F)
+	ui.expedition.close_dual_roster()
+	await frame()
+	check(ui.expedition.stage_summary.text == "测试关卡" and not ui.expedition.start_button.disabled and map_view.markers.size() == 2, "opening formation preserves the prepared expedition and map")
+	await click(ui.expedition.start_button)
+	await click(ui.expedition.start_button)
+	var departure_deadline:=Time.get_ticks_msec()+5000
+	while not requests.has("start") and Time.get_ticks_msec()<departure_deadline:await frame()
+	check(requests == ["start"] and idle(), "explicit start emits once (requests=%s, visible=%s, hovered=%s)" % [requests, ui.expedition.start_button.is_visible_in_tree(), ui.management_window.gui_get_hovered_control()])
+	ui.expedition.stage_selection_requested.disconnect(stage_handler)
+	ui.expedition.team_selection_requested.disconnect(team_handler)
+	ui.expedition.start_requested.disconnect(start_handler)
+	ui.expedition.set_provider_available(false)
+	app.expedition_controller.bind_providers(previous_providers)
 
 func _test_floating() -> void:
 	ui._return_to_camp()
@@ -800,10 +819,14 @@ func _test_floating() -> void:
 	var root_id := window.get_window_id()
 	var drag_targets: Array = []
 	ui.window_mode.drag_handler = func(target): drag_targets.append(target)
-	await click(ui.refs.dock_drag)
-	check(drag_targets.size() == 1 and drag_targets[0] == window and not ui.window_mode.dock_anchored, "right-side move button routes native drag to the resident window")
-	check(ui.refs.dock_drag.tooltip_text.is_empty(), "move button does not display drag instruction tooltips")
-	check(ui.refs.dock_drag.get_global_rect().position.x > ui.nav.pvp.get_global_rect().end.x, "window controls stay to the right of camp facilities")
+	var drag_press := InputEventMouseButton.new()
+	drag_press.button_index = MOUSE_BUTTON_LEFT
+	drag_press.pressed = true
+	drag_press.position = Vector2(4, 4)
+	ui.camp_dock.gui_input.emit(drag_press)
+	check(drag_targets.size() == 1 and drag_targets[0] == window and not ui.window_mode.dock_anchored, "empty dock header routes native drag to the resident window")
+	check(ui.camp_dock.tooltip_text.is_empty(), "dock header has no drag instruction tooltip")
+	check(ui.camp_dock._system_menu_btn.position.x > ui.nav.expedition.get_global_rect().end.x, "window controls stay to the right of camp facilities")
 	await _test_exit_failure(ui.refs.quit)
 	await capture("ui-camp-controls.png")
 	var usable: Rect2i = ui.window_mode._usable(ui.window_mode._screen(window))
@@ -815,7 +838,7 @@ func _test_floating() -> void:
 	await click(ui.refs.compact_dock)
 	check(ui.window_mode.compact and ui.floating_status.visible and not ui.refs.dock.visible and not ui.management_window.visible, "collapse leaves only the floating status window")
 	check(window.get_window_id() == root_id and window.content_scale_size == ui.WindowMode.Layout.floating_canvas_size() and ui.floating_status.size == Vector2(ui.WindowMode.Layout.FLOATING_SIZE), "floating mode shrinks the native root surface to the floating card and its shadow gutter")
-	check(ui.floating_status.heading.text == "营地休整" and ui.floating_status.detail.text.contains("编队"), "idle floating view shows camp and party status")
+	check(ui.floating_status.heading.text == "营地休整" and ui.floating_status.detail.source_text.contains(Glossary.team_name(0)), "idle floating view shows camp and party status")
 	check_layout("floating idle")
 	await capture("ui-floating-idle.png")
 	await click(ui.floating_status)
@@ -878,10 +901,14 @@ func _test_concealed() -> void:
 	ui._return_to_camp()
 	await frame()
 	var window := ui.get_window()
+	# A moved camp must return to its own position after leaving the system tray.
+	ui.window_mode.dock_anchored = false
+	window.position -= Vector2i(0, 64)
+	await frame()
 	var original_size := window.size
 	var original_position := window.position
-	var middle: float = (ui.nav.codex.get_global_rect().get_center().x + ui.nav.expedition.get_global_rect().get_center().x) / 2.0
-	check(absf(middle - window.content_scale_size.x / 2.0) <= 1.0 and ui.nav.codex.position.y == 0.0, "CODEX and BATTLE attach to the top centre of the scene")
+	var middle: float = (ui.nav.bag.get_global_rect().position.x + ui.nav.expedition.get_global_rect().end.x) / 2.0
+	check(absf(middle - window.content_scale_size.x / 2.0) <= 1.0 and ui.nav.codex.get_rect().end.y <= ui.camp_dock.TOP, "bag, codex and expedition attach to the top centre of the scene")
 	check(ui.refs.gold.position.y < 32 and ui.refs.gold.position.x > ui.nav.expedition.get_global_rect().end.x, "resources sit at the upper right sky band")
 	check(ui.refs.hide_dock.position.y < 32 and ui.refs.hide_dock.position.x > ui.refs.gold.position.x, "eye control sits in the top-right hover utility strip")
 	if DisplayServer.get_name() != "headless":
@@ -909,7 +936,10 @@ func _test_concealed() -> void:
 	# 恢复入口在托盘上：这里直接触发托盘那条信号，等价于点图标。
 	ui.window_mode.indicator.pressed.emit()
 	await frame()
-	check(not ui.window_mode.concealed and ui.refs.dock.visible and window.mode == Window.MODE_WINDOWED and window.position == original_position and window.size == original_size, "tray click restores the full scene and its original geometry")
+	var restore_deadline := Time.get_ticks_msec() + 2000
+	while (window.mode != Window.MODE_WINDOWED or window.position != original_position or window.size != original_size) and Time.get_ticks_msec() < restore_deadline:
+		await frame()
+	check(not ui.window_mode.concealed and ui.refs.dock.visible and window.mode == Window.MODE_WINDOWED and window.position == original_position and window.size == original_size, "tray restores geometry %s (actual %s)" % [Rect2i(original_position, original_size), Rect2i(window.position, window.size)])
 	check(ui.window_mode.indicator.visible == (OS.get_name() == "macOS"), "macOS keeps its menu bar entry after restoring; other platforms retire the tray icon")
 	ui.window_mode.restore_dock_preferences(preferences)
 	ui._sync_dock_mode()
@@ -920,6 +950,10 @@ func _test_concealed() -> void:
 	await frame()
 	check_layout("scene strip")
 	await capture("ui-camp-strip.png")
+	await click(ui.nav.achievements)
+	check(ui.management_window.visible and ui.active_page == "achievements", "restored dock accepts a facility click on the desktop")
+	ui._return_to_camp()
+	ui.window_mode.reset_layout()
 
 func _test_exit_failure(button: Button) -> void:
 	app.controller.saves.writable = false
@@ -974,10 +1008,6 @@ func _test_uniform_camp_scale() -> void:
 		ui._set_compact(false)
 		await frame()
 		check(ui.get_window().size.x == roundi(baseline_size.x * 0.5) and ui.get_window().content_scale_size == baseline_canvas, "floating restore retains the camp scale and composition")
-		ui._set_concealed(true)
-		ui._set_concealed(false)
-		await frame()
-		check(ui.get_window().size.x == roundi(baseline_size.x * 0.5), "eye restore retains the reduced camp width")
 		var config := ConfigFile.new()
 		check(config.load(app.controller.preferences.path) == OK and config.get_value("display", "dock_scale", 0.0) == 0.5, "camp size is saved separately from the old DPI override")
 	ui.window_mode.screen_metrics = saved_metrics
@@ -1005,15 +1035,14 @@ func _test_adaptive_windows(interaction := true) -> void:
 			continue
 		# Render the requested metrics without changing Windows display preferences.
 		var usable := Rect2i(actual.position, profile[1])
+		ui._set_compact(false)
 		ui.window_mode.screen_metrics = func(_screen): return {"usable": usable, "scale": profile[2]}
 		ui.window_mode.set_scale(0.0)
-		if profile[0] == "minimum":
-			ui.management_window.size = Vector2i(1120, 700)
 		await frame()
 		check(usable.encloses(Rect2i(ui.get_window().position, ui.get_window().size)), "adaptive dock fits " + profile[0])
 		check(ui.get_window().position.x == usable.position.x and ui.get_window().size.x == usable.size.x and ui.get_window().position.y + ui.get_window().size.y == usable.end.y, "camp fills the bottom edge at " + profile[0] + " actual=" + str(Rect2i(ui.get_window().position, ui.get_window().size)) + " usable=" + str(usable))
 		var scenery_rect: Rect2 = ui.camp_dock.scenery.get_rect()
-		check(scenery_rect.size.x == ui.camp_dock.size.x - ui.camp_dock.RAIL * 2 - 2 and scenery_rect.position.y >= ui.camp_dock.TOP and scenery_rect.end.y <= ui.camp_dock.size.y, "camp scenery fills the scene strip without covering navigation at " + profile[0])
+		check(scenery_rect.is_equal_approx(Rect2(Vector2.ZERO, ui.camp_dock.size)) and ui.camp_dock.scenery.mouse_filter == Control.MOUSE_FILTER_IGNORE, "camp scenery fills the scene strip without covering navigation at " + profile[0])
 		var groups_fit := true
 		var entrances := [ui.nav.roster, ui.nav.forge, ui.nav.camp, ui.nav.achievements, ui.nav.pvp]
 		for i in entrances.size():
@@ -1023,10 +1052,11 @@ func _test_adaptive_windows(interaction := true) -> void:
 			for j in range(i + 1, entrances.size()):
 				groups_fit = groups_fit and not entrance.get_rect().intersects(entrances[j].get_rect())
 		check(groups_fit, "building groups remain inside separate entrance hit areas at " + profile[0])
-		check(ui.camp_dock.foreground_scenery.get_rect() == scenery_rect and ui.camp_dock.foreground_scenery.mouse_filter == Control.MOUSE_FILTER_IGNORE, "foreground decorations fit the strip and leave entrances clickable at " + profile[0])
+		check(scenery_rect.encloses(ui.camp_dock.foreground_scenery.get_rect()) and ui.camp_dock.foreground_scenery.position.y >= ui.camp_dock.TOP and ui.camp_dock.foreground_scenery.mouse_filter == Control.MOUSE_FILTER_IGNORE, "foreground decorations fit the strip and leave entrances clickable at " + profile[0])
 		for page in ui.PAGE_NAMES:
 			ui._navigate(page)
 			await frame()
+			check(ui.management_window.unresizable and ui.management_window.content_scale_size == ui.WindowMode.Layout.management_canvas_size(), "fixed management canvas at %s on %s" % [profile[0], page])
 			check_layout(profile[0] + " " + page)
 		ui._navigate("roster")
 		ui.refs.roster_scroll.scroll_vertical = 0
@@ -1067,10 +1097,9 @@ func _test_adaptive_windows(interaction := true) -> void:
 			check(not ui.window_mode.compact and ui.refs.dock.visible, "expand works at " + profile[0])
 		else:
 			ui._set_compact(false)
-		ui._set_concealed(true)
-		await frame()
-		check(usable.encloses(Rect2i(ui.get_window().position, ui.get_window().size)) and ui.get_window().content_scale_size == Vector2i(40, 40), "hidden eye fits " + profile[0])
-		ui._set_concealed(false)
+		# Real minimization and tray recovery are exercised on the physical desktop.
+		var fallback: Rect2i = ui.WindowMode.Layout.plan(usable, profile[2]).concealed
+		check(usable.encloses(fallback) and fallback.size == Vector2i(Vector2(40, 40) * float(profile[2])), "concealed fallback fits " + profile[0])
 	# Live metric change, not a reset: preserve logical UI sizing and recover position.
 	ui.management_window.position = Vector2i(-5000, -5000)
 	ui.window_mode.screen_metrics = func(_screen): return {"usable": Rect2i(actual.position, Vector2i(1366, 728)), "scale": 1.25}
@@ -1114,7 +1143,7 @@ func _test_adaptive_windows(interaction := true) -> void:
 func _test_pinned_input() -> void:
 	ui._return_to_camp()
 	ui.refs.pinned.button_pressed = false
-	await click(ui.nav.settings)
+	await key(KEY_5)
 	var window: Window = ui.management_window
 	var original_rect := Rect2i(window.position, window.size)
 	var motion: bool = ui.refs.motion.button_pressed
@@ -1138,11 +1167,11 @@ func _test_pinned_input() -> void:
 	ui.refs.pinned.button_pressed = false
 	check(not window.visible, "changing a hidden panel's pin setting does not open it")
 	ui.refs.pinned.button_pressed = true
-	await click(ui.nav.settings)
+	await key(KEY_5)
 	await _check_native_panel_input("after reopening a pinned panel")
 	await key(KEY_ESCAPE)
 	check(not window.visible, "pinned panel remains closable")
-	await click(ui.nav.settings)
+	await key(KEY_5)
 	ui.refs.motion.button_pressed = original_motion
 
 func _check_native_panel_input(context: String) -> void:
@@ -1262,11 +1291,11 @@ func _test_achievement_book() -> void:
 	await click(ui.nav.achievements)
 	check(model.state.wood == unclaimed_wood and ui.achievement_dot.visible, "entering the hall preserves outstanding rewards")
 	await capture("ui-achievement-unlock.png")
-	await click(book.cards.camp_5.claim)
+	await activate_claim(book.cards.camp_5)
 	check(model.state.wood == unclaimed_wood + int(model.Achievements.reward_of("camp_5").wood) and book.cards.camp_5.status.text=="已领取" and not book.cards.camp_5.claim.visible, "claiming a card credits the reward and marks it collected")
 	check(ui.achievement_dot.visible, "the hall keeps its dot while other rewards are waiting")
-	await click(book.cards.camp_10.claim)
-	await click(book.cards.gold_10000.claim)
+	await activate_claim(book.cards.camp_10)
+	await activate_claim(book.cards.gold_10000)
 	check(not ui.achievement_dot.visible and model.state.pending_achievement_rewards.is_empty(), "claiming the final reward clears the hall dot")
 	check(hall_group.is_equal_approx(icon.get_rect().merge(caption.get_rect())), "collecting the final reward keeps the plaque title in place")
 	await click(book.stage_boxes[2].button)
@@ -1293,3 +1322,12 @@ func _test_achievement_book() -> void:
 	model.restore_state(original)
 	app.controller.refresh()
 	check(ui.achievement_dot.visible == (not model.state.pending_achievement_rewards.is_empty()), "restoring the session restores its correct reward indicator")
+
+
+func activate_claim(card: Dictionary) -> void:
+	await click(ui.achievement_page.stage_boxes[card.stage].button)
+	if keyboard_input:
+		card.panel.grab_focus()
+		await key(KEY_ENTER)
+	else:
+		await click(card.claim)

@@ -4,8 +4,8 @@
 
 游戏使用统一暖纸、墨线、旧金与朱红和风像素图标体系，全部采用 `TEXTURE_FILTER_NEAREST` 近邻采样：
 
-- **通用 UI 图标（61 枚运行态）**：通用 SVG 图标包包含 62 套源图与 16 帧像素动画图集，`ui_theme.gd` 在运行界面注册其中 61 枚（`familiar` 随灵宠归档不再挂入运行主题）；`resource_symbol()` 将金币映射到 `coin`、秘银映射到 `metal`，木材、铁锭、兽皮、星尘、灵灰与琥珀各有独立图像，严禁用通用锻造图标替代。
-- **物品像素图集（46 枚 `32 × 32`）**：`assets/icons/items/item_icons_atlas.png` 经 `scripts/views/shared/item_icons.gd`（`ItemIcons.texture(id)`）缓存裁剪，覆盖 8 种资材、28 款行囊/商铺物品、6 款实体刀铭与 4 款战备药油；**36 枚满级挚友信物**（`32 × 32`）由 `assets/icons/keepsakes/keepsake_icons.gd` 通过 `ItemIcons.texture("ks_*")` 统一代理。
+- 通用图标、物品图集和信物使用同一套用途 ID。费用栏用 `resources/gold`，行囊可指定 `inventory` 变体。
+- 页面通过 `UIIcons.texture(id)` 或 `UIIcons.bind_button()` 取图，场景纹理属性使用 `RegisteredIcon`。编辑器按同一目录显示物品图标。
 
 ## 尺寸与清晰度
 
@@ -30,7 +30,7 @@
 
 ## 维护与验证
 
-先执行 `tools/icons/generate_samurai_icons.py` 和 `tools/icons/build_samurai_icon_animations.py`，再用 Godot 执行 `tools/icons/compile_pixel_icons.gd`（输出 24×24 像素 SVG 与 48×48 近邻像素 16 帧图集）。物品图集生成脚本为 `tools/ui/generate_item_and_shop_art.py`。素材均使用现有目录，不更换图片导入身份；清单、动画资源与构建脚本同时更新。
+新增普通图标遵循[图标维护指南](../../assets/icons/README.md)。已有分层原画的重绘工具仅用于重建对应美术。
 
 `tests/ui/test_resource_visuals.gd` 纳入全量测试：检查全部资源图像独立、高清尺寸、真实金额、页面覆盖、重复快照、未发现秘闻、BBCode 转义和只读结算。动画测试继续验证全部首尾帧、透明度、时长与独立播放。居所原生交互：`Godot --path . --script tests/ui/test_ui_polish.gd`。
 

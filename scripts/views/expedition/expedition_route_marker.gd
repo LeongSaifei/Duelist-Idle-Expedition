@@ -1,7 +1,9 @@
 extends Button
 ## A landmark is the button. Its footprint never moves with hover or animation.
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
-const ATLAS=preload("res://assets/icons/expedition/landmarks/expedition_landmarks.png")
+static var ATLAS: Texture2D:
+	get:
+		return (UIIcons.texture("expedition/expedition_outpost") as AtlasTexture).atlas
 const INK=preload("res://assets/ui/shaders/expedition_landmark.gdshader")
 const SHADOW = preload("res://assets/ui/shaders/expedition_shadow.gdshader")
 const NORMAL=preload("res://assets/backgrounds/frames/expedition/layers/landmarks_normal.png")

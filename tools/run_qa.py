@@ -81,6 +81,8 @@ def main() -> int:
         ])
         if args.full:
             steps.extend([
+                ("icon_registration_tests", [py, "-m", "unittest", "discover", "-s", "tools", "-p", "test_asset_layout.py"], ()),
+                ("content_editor_tests", [py, "-m", "unittest", "discover", "-s", "tools/content_editor", "-p", "test_*.py"], ()),
                 ("godot_import_uid", base + ["--import"], ("UID duplicate", "SCRIPT ERROR")),
                 ("test_board_island", base + ["-s", "res://tests/battle_art/test_board_island.gd"], ("SCRIPT ERROR", "FAIL:")),
                 ("test_background_assets", base + ["-s", "res://tests/backgrounds/test_background_assets.gd"], ("SCRIPT ERROR", "FAIL:")),

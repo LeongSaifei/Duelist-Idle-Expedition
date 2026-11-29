@@ -72,24 +72,23 @@ async function api(path, payload) {
 }
 function icon(key) {
   const tile = el("span");
+  tile.className = "tile";
   if (key === "__ai_icon__") {
     tile.textContent = "AI";
-    tile.className = "tile";
     return tile;
   }
-  if (catalog.icons[key] === null) {
-    const img = el("img");
-    img.src = "/item-icon/" + encodeURIComponent(key.slice(6));
-    img.width = img.height = 32;
-    img.alt = "";
-    tile.className = "tile";
-    tile.append(img);
-    return tile;
-  }
-  const cell = el("span"), pos = catalog.icons[key] || catalog.icons[key?.replace(/^items\//, "")] || [0, 0];
-  tile.className = "tile";
+  const cell = el("span");
+  const id = key?.includes("/") ? key : "items/" + key;
+  const entry = catalog.icons[id];
   cell.className = "icon";
-  cell.style.backgroundPosition = `-${pos[0] * 32}px -${pos[1] * 32}px`;
+  if (entry) {
+    cell.style.backgroundImage = `url("/icon-image/${encodeURIComponent(id)}")`;
+    if (entry.region) {
+      const [x, y, w, h] = entry.region;
+      cell.style.backgroundSize = `${entry.sheet[0] * 32 / w}px ${entry.sheet[1] * 32 / h}px`;
+      cell.style.backgroundPosition = `${-x * 32 / w}px ${-y * 32 / h}px`;
+    }
+  }
   tile.append(cell);
   return tile;
 }

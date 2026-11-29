@@ -67,7 +67,14 @@ def wave_template(spec, board):
 def index(store):
     raw, data = read(store)
     campaign, layouts, library = (data[p] for p in (CAMPAIGN, LAYOUTS, WAVES))
-    landmarks = data[LANDMARKS]
+    store.refresh_icons()
+    landmarks = {
+        key: {
+            "key": key, "icon_id": "expedition/" + key, "name": spec["caption"],
+            "rect": store.icon_directory["expedition/" + key]["region"],
+        }
+        for key, spec in data[LANDMARKS].items()
+    }
     revision = store.revision(raw)
     records = []
     stages = ids(campaign)
@@ -85,7 +92,7 @@ def index(store):
                 files=[path, WAVES, LAYOUTS, THEMES, LANDMARKS],
                 base=base, overridden=row["waves"] != slot_wave(slot),
                 wave_id=row["waves"], home_wave=slot_wave(slot),
-                landmark=dict(key=row["landmark"], rect=landmark["region"], name=landmark["caption"]),
+                landmark=landmark,
                 shared=[k for k in stages if data[stage_path(k)]["waves"] == row["waves"]],
                 value=dict(
                     scope="local", wave_id=row["waves"], template=wave_template(spec, row["board"]),
@@ -100,7 +107,7 @@ def index(store):
     return records, dict(
         maps=layouts["maps"], themes=list(data[THEMES]["themes"]),
         classes=CLASSES, profiles=PROFILES, weather=WEATHER,
-        landmarks={key: dict(key=key, rect=v["region"], name=v["caption"]) for key, v in landmarks.items()},
+        landmarks=landmarks,
         waves=library,
         routes={key: data[stage_path(key)]["waves"] for key in stages},
     )

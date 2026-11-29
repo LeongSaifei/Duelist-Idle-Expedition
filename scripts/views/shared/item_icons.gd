@@ -13,21 +13,23 @@ static var _aliases := {}
 
 
 
-static func has_icon(icon_id: String) -> bool:
-	if icon_id.begins_with("ks_"):
-		return KeepsakeIcons.has_icon(icon_id)
-	var id := "items/" + str(_aliases.get(icon_id, icon_id)).trim_prefix("items/")
-	return Index.REGIONS.has(id) or Index.QUALIFIED_SYMBOLS.has(id) or Index.PACK_TEXTURES.has(id)
+static func _id(value: String) -> String:
+	var key := str(_aliases.get(value, value))
+	if key.contains("/"):
+		return key
+	return ("keepsakes/" if key.begins_with("ks_") else "items/") + key
 
+static func has_icon(icon_id: String) -> bool:
+	var id := _id(icon_id)
+	return Index.REGIONS.has(id) or Index.QUALIFIED_SYMBOLS.has(id) or Index.PROVIDER_IDS.has(id) or Index.PACK_TEXTURES.has(id)
 
 static func texture(icon_id: String) -> Texture2D:
-	if icon_id.begins_with("ks_"):
-		return KeepsakeIcons.texture(icon_id)
-	var id := "items/" + str(_aliases.get(icon_id, icon_id)).trim_prefix("items/")
+	var id := _id(icon_id)
+	if id.begins_with("keepsakes/"):
+		return KeepsakeIcons.texture(id.trim_prefix("keepsakes/"))
 	if Index.QUALIFIED_SYMBOLS.has(id):
 		return Index.SYMBOLS[Index.QUALIFIED_SYMBOLS[id]]
 	return Index.PACK_TEXTURES.get(id, Index.REGIONS.get(id, Index.REGIONS["items/coin"]))
-
 
 static func rarity_color(rarity: String) -> Color:
 	match rarity:

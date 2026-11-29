@@ -9,19 +9,42 @@
 [ext_resource type="Script" path="res://scripts/views/shared/resource_text.gd" id="resource_text"]
 [ext_resource type="Script" path="res://scripts/views/residence/roster_filter_button.gd" id="roster_filter"]
 
-[ext_resource type="Texture2D" path="res://assets/icons/camp/party/icon.svg" id="samurai_party"]
 
-[ext_resource type="Texture2D" path="res://assets/icons/combat/health/icon.svg" id="stat_health"]
 
-[ext_resource type="Texture2D" path="res://assets/icons/combat/weapon/icon.svg" id="stat_weapon"]
 
-[ext_resource type="Texture2D" path="res://assets/icons/combat/defense/icon.svg" id="stat_defense"]
 
-[ext_resource type="Texture2D" path="res://assets/icons/combat/speed/icon.svg" id="stat_speed"]
 
-[ext_resource type="Texture2D" path="res://assets/icons/camp/recruit/icon.svg" id="samurai_recruit"]
 
-[ext_resource type="Texture2D" path="res://assets/icons/camp/forge/icon.svg" id="samurai_forge"]
+
+[ext_resource type="Script" path="res://scripts/views/shared/registered_icon.gd" id="registered_icon"]
+
+[sub_resource type="AtlasTexture" id="icon_samurai_party"]
+script = ExtResource("registered_icon")
+icon_id = "camp/party"
+
+[sub_resource type="AtlasTexture" id="icon_stat_health"]
+script = ExtResource("registered_icon")
+icon_id = "combat/health"
+
+[sub_resource type="AtlasTexture" id="icon_stat_weapon"]
+script = ExtResource("registered_icon")
+icon_id = "combat/weapon"
+
+[sub_resource type="AtlasTexture" id="icon_stat_defense"]
+script = ExtResource("registered_icon")
+icon_id = "combat/defense"
+
+[sub_resource type="AtlasTexture" id="icon_stat_speed"]
+script = ExtResource("registered_icon")
+icon_id = "combat/speed"
+
+[sub_resource type="AtlasTexture" id="icon_samurai_recruit"]
+script = ExtResource("registered_icon")
+icon_id = "camp/recruit"
+
+[sub_resource type="AtlasTexture" id="icon_samurai_forge"]
+script = ExtResource("registered_icon")
+icon_id = "camp/forge"
 
 [node name="RosterPage" instance=ExtResource("browser")]
 script = ExtResource("script")
@@ -56,7 +79,7 @@ custom_minimum_size = Vector2(18, 18)
 size_flags_vertical = 4
 mouse_filter = 2
 texture_filter = 1
-texture = ExtResource("stat_health")
+texture = SubResource("icon_stat_health")
 expand_mode = 1
 stretch_mode = 5
 
@@ -81,7 +104,7 @@ custom_minimum_size = Vector2(18, 18)
 size_flags_vertical = 4
 mouse_filter = 2
 texture_filter = 1
-texture = ExtResource("stat_weapon")
+texture = SubResource("icon_stat_weapon")
 expand_mode = 1
 stretch_mode = 5
 
@@ -106,7 +129,7 @@ custom_minimum_size = Vector2(18, 18)
 size_flags_vertical = 4
 mouse_filter = 2
 texture_filter = 1
-texture = ExtResource("stat_defense")
+texture = SubResource("icon_stat_defense")
 expand_mode = 1
 stretch_mode = 5
 
@@ -131,7 +154,7 @@ custom_minimum_size = Vector2(18, 18)
 size_flags_vertical = 4
 mouse_filter = 2
 texture_filter = 1
-texture = ExtResource("stat_speed")
+texture = SubResource("icon_stat_speed")
 expand_mode = 1
 stretch_mode = 5
 
@@ -183,7 +206,7 @@ metadata/game_ref = "hero_reason"
 theme_type_variation = "PrimaryButton"
 texture_filter = 1
 metadata/game_ref = "upgrade"
-icon = ExtResource("samurai_recruit")
+icon = SubResource("icon_samurai_recruit")
 theme_override_constants/icon_max_width = 18
 theme_override_constants/h_separation = 8
 expand_icon = true
@@ -207,7 +230,7 @@ metadata/game_ref = "forge_reason"
 theme_type_variation = "PrimaryButton"
 texture_filter = 1
 metadata/game_ref = "forge"
-icon = ExtResource("samurai_forge")
+icon = SubResource("icon_samurai_forge")
 theme_override_constants/icon_max_width = 18
 theme_override_constants/h_separation = 8
 expand_icon = true
@@ -263,6 +286,6 @@ metadata/game_ref = "selection_empty"
 [node name="Content" parent="Details/Journal/Body/Scroll"]
 theme_override_constants/separation = 6
 
-[node name="SceneCopy" type="Node" parent="."]
+[node name="RosterCopy" type="Node" parent="."]
 script = ExtResource("scene_copy")
 labels = ExtResource("copy_data")

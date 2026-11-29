@@ -112,6 +112,8 @@ def validate(root: Path) -> list[str]:
             if path.suffix not in TEXT_EXTENSIONS:
                 continue
             for uri in pattern.findall(path.read_text()):
+                if area in ("scripts", "scenes") and Path(uri).suffix in (".png", ".svg"):
+                    error(path, f"bind the registered icon ID instead of its image path: {uri}")
                 target = root / uri.removeprefix('res://')
                 if target.suffix and not any(c in uri for c in ('%', '{', '*')) and not target.exists():
                     error(path, f'missing referenced icon resource: {uri}')

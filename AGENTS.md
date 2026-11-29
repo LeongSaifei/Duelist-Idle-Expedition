@@ -48,7 +48,7 @@
 
 新增、移动、重命名、归档或重新生成素材之前，先阅读 [素材整理规范](docs/ASSET_ORGANIZATION.md)：
 
-- **目录与职责分离**：角色图片、动画及特效同存于 `assets/characters/{Humans,Monsters}/<角色>/`；图标以 `assets/icons/<用途>/<名字>/icon.svg|png` 注册，同目录可放 `hover.png` 与 `icon.json`；专题图集在对应包内维护。运行 `python3 tools/icons/build_icon_index.py` 生成运行索引。背景动画位于 `assets/backgrounds/animations/`。角色现役类别仅限 `Humans` / `Monsters`（灵宠已归档，不得恢复）。
+- **目录与职责分离**：角色图片、动画及特效同存于 `assets/characters/{Humans,Monsters}/<角色>/`；图标以 `assets/icons/<用途>/<名字>/icon.svg|png` 注册，同目录可放 `hover.png` 与 `icon.json`；专题图集在对应包内维护。运行 `python3 tools/icons/build_icon_index.py` 生成游戏与内容编辑器共享的索引。页面禁止直引图标图片，场景纹理属性用 `RegisteredIcon`，代码用 `UIIcons`；仅平台启动与导出配置按平台要求使用文件路径。背景动画位于 `assets/backgrounds/animations/`。角色现役类别仅限 `Humans` / `Monsters`（灵宠已归档，不得恢复）。
 - **路径变更同步**：移动资源须保留 `.import` / `.uid` 身份，同步更新生成器、运行引用、清单、测试与文档并由 Godot 重新导入；不得破坏帧序、循环、速度、像素密度、锚点或透明背景。
 - **过时素材归档与仓库清洁**：经全仓脚本、场景、测试与 UID 核验零引用的过时素材/脚本，连同 `.import` / `.uid` 按原路径归档至 `archive/<category>/<name>_YYYYMMDD/`，附 `README.md` 与 SHA-256 `archive_manifest.json`（排除 `.DS_Store`）并更新 [archive/README.md](archive/README.md)。**严禁改动受哈希保护的历史归档**（`archive/character_assets_20261026/`、`archive/retired_familiars_20261111/`、`archive/ui/almanac_stamp_generators_20261128/`）。岁时印章的素材 README 与现行生成脚本由素材门禁检查，后续改稿复用生成脚本。`docs/`、`archive/`、`outputs/`、`artifacts/` 须保持 `.gdignore`，禁止在 `docs/` 残留 `.import` / `.uid`；本地缓存、截图与构建产物统一放 `.godot/`、`.tools/`、`.local/`，严禁提交。
 

@@ -149,7 +149,7 @@ func _draw() -> void:
 		draw_circle(center, dish_r, Color("dfd2b8", 0.36))
 		draw_arc(center, dish_r, PI * 1.12, PI * 1.88, 20, Color("8a7456", 0.16), 1.0, true)
 		draw_arc(center, dish_r, PI * 0.12, PI * 0.88, 20, Color(1.0, 0.98, 0.92, 0.44), 1.0, true)
-	var artwork: Texture2D = ARTWORK.get(achievement_id, ARTWORK.first_party)
+	var artwork: Texture2D = UIIcons.texture("achievements/" + (achievement_id if ARTWORK.has(achievement_id) else "first_party"))
 	var destination := artwork_rect()
 	if pop != 1.0:
 		var scaled_size := destination.size * pop

@@ -19,8 +19,7 @@ from check_glossary import parse_gd_dict, strip_allowed
 from copy_terms import read_terms, resolve, supports_copy, DESCRIPTION_FIELDS
 
 SHOP = "data/bag_shop.json"
-ICON_SCRIPT = "assets/icons/items/pack.json"
-ICON_INDEX = "assets/icons/_generated/index.gd"
+ICON_DIRECTORY = "assets/icons/_generated/directory.json"
 ITEM_FILES = (SHOP,)
 EDITOR_MODULES = {"items", "terms", "copy", "stages", *people.MODULES, *editorial.MODULES}
 FIELD_NAMES = (
@@ -106,25 +105,18 @@ class Catalog:
         self.cache_dir = root / ".local/content-editor"
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         self.journal = self.cache_dir / "pending.json"
+        self._icon_version = None
         self.refresh_icons()
         self.recover()
 
     def refresh_icons(self):
-        self.icons = json.loads((self.root / ICON_SCRIPT).read_bytes())["cells"]
-        self.icon_files = {}
-        index = self.root / ICON_INDEX
-        registered = index.read_text(encoding="utf-8") if index.exists() else ""
-        for package in (self.root / "assets/icons/items").iterdir():
-            if not re.fullmatch(r"[a-z][a-z0-9_]*", package.name):
-                continue
-            for extension in ("png", "svg"):
-                path = package / f"icon.{extension}"
-                if (path.is_file() and path.resolve().is_relative_to(package.parent.resolve())
-                    and f'"res://{path.relative_to(self.root).as_posix()}"' in registered):
-                    key = "items/" + package.name
-                    self.icon_files[key] = path
-                    self.icons[key] = None
-                    break
+        path = self.root / ICON_DIRECTORY
+        stat = path.stat()
+        version = (stat.st_ino, stat.st_size, stat.st_mtime_ns)
+        if version != self._icon_version:
+            self.icon_directory = json.loads(path.read_text(encoding="utf-8"))
+            self.icons = {key: entry for key, entry in self.icon_directory.items() if key.startswith("items/")}
+            self._icon_version = version
 
     def recover(self):
         if self.journal.exists():
@@ -189,7 +181,7 @@ class Catalog:
                 key = row["id"]
                 if includes("items"):
                     value = {field: row[field] for field in FIELD_NAMES if field in row}
-                    value["icon_id"] = row.get("icon_id", key)
+                    value["icon_id"] = self.item_icon_id(row.get("icon_id", key))
                     records.append(dict(module="items", key=key, title=row["name"], group=row["category"],
                                         revision=item_revision, value=value, files=ITEM_FILES))
                 if includes("terms"):
@@ -251,6 +243,7 @@ class Catalog:
         return result
 
     def proposal(self, req):
+        self.refresh_icons()
         module, key, value = req["module"], req["key"], req["value"]
         if not isinstance(value, dict) or not isinstance(key, str):
             raise ValueError("条目格式无效")
@@ -308,7 +301,6 @@ class Catalog:
                 if creating:
                     if (
                         row is not None
-                        or key in self.icons
                         or key.startswith(("ks_", "ins_", "oil_"))
                     ):
                         raise ValueError("物品 ID 已被占用。")
@@ -322,7 +314,7 @@ class Catalog:
                     rows.append(row)
                 if row is None or value.get("id") != key:
                     raise ValueError("已发布物品的 ID 不可修改。")
-                self.update_item(row, value)
+                self.update_item(row, value, creating)
                 row["desc"] = self.text(value["desc"], allow_terms=True)
                 params = set(re.findall(r"\{([a-zA-Z_]\w*)\}", row["desc"]))
                 supported = {"amount"} if row["use_kind"] in ("open_wood", "open_mats") else set()
@@ -449,7 +441,11 @@ class Catalog:
                         matches.append(f"{p.relative_to(self.root)}:{i}")
         return list(dict.fromkeys(matches))
 
-    def update_item(self, row, v):
+    @staticmethod
+    def item_icon_id(key):
+        return key if "/" in key else "items/" + key
+
+    def update_item(self, row, v, creating=False):
         for k in ("camp", "buy_base", "sell_base"):
             if (
                 type(v[k]) is not int
@@ -457,8 +453,10 @@ class Catalog:
             ):
                 raise ValueError("营火门槛须为正整数，基价须为非负整数。")
         icon_id = v["icon_id"]
-        if (v["rarity"] not in RARITY_KEYS or not isinstance(icon_id, str)
-            or (icon_id not in self.icons and icon_id.removeprefix("items/") not in self.icons)):
+        if not isinstance(icon_id, str):
+            raise ValueError("图标 ID 须为文字。")
+        selected = self.item_icon_id(icon_id)
+        if v["rarity"] not in RARITY_KEYS or selected not in self.icons:
             raise ValueError("未知稀有度或图标。")
         if (
             v["codex_jump"] != row.get("codex_jump")
@@ -483,10 +481,8 @@ class Catalog:
             "codex_jump",
         ):
             row[key] = v[key]
-        if v["icon_id"] != row["id"]:
-            row["icon_id"] = v["icon_id"]
-        else:
-            row.pop("icon_id", None)
+        if creating or selected != self.item_icon_id(row.get("icon_id", row["id"])):
+            row["icon_id"] = selected
 
     def commit(self, raw, changed):
         if not changed:

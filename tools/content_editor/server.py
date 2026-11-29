@@ -10,7 +10,7 @@ import tempfile
 import webbrowser
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 import base64
 import stages
@@ -18,11 +18,9 @@ import people
 import editorial
 import ai_tasks
 from catalog import Catalog, Conflict
-from copy_terms import read_terms
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-ATLAS = "assets/icons/items/item_icons_atlas.png"
 
 
 class Editor(BaseHTTPRequestHandler):
@@ -60,38 +58,26 @@ class Editor(BaseHTTPRequestHandler):
                 return self.reply(200, self.server.store.index(module))
             except (KeyError, ValueError, OSError) as exc:
                 return self.reply(422, {"error": str(exc)})
-        if path.startswith("/item-icon/"):
+        if path.startswith(("/icon-image/", "/resource-icon/")):
+            id = unquote(path.removeprefix("/icon-image/")) if path.startswith("/icon-image/") else "resources/" + path.removeprefix("/resource-icon/")
             self.server.store.refresh_icons()
-            key = "items/" + path.removeprefix("/item-icon/")
-            file = self.server.store.icon_files.get(key)
-            if file is None:
-                return self.reply(404, {"error": "未知物品图标"})
-            mime = "image/png" if file.suffix == ".png" else "image/svg+xml"
-            return self.reply(200, file.read_bytes(), mime)
-        if path.startswith("/resource-icon/"):
-            key = path.removeprefix("/resource-icon/")
-            if f"RESOURCES/{key}" not in read_terms(self.server.store.root):
-                return self.reply(404, {"error": "未知资材图标"})
-            file = (
-                self.server.store.root
-                / "assets/icons/resources" / key / "icon.svg"
-            )
-            return self.reply(200, file.read_bytes(), "image/svg+xml")
+            image = self.server.store.icon_directory.get(id, {}).get("image")
+            if not image:
+                return self.reply(404, {"error": "未知图标"})
+            root = self.server.store.root / "assets/icons"
+            file = (root / image).resolve()
+            if root.resolve() not in file.parents or not file.is_file():
+                return self.reply(404, {"error": "图标文件不存在"})
+            return self.reply(200, file.read_bytes(), "image/svg+xml" if file.suffix == ".svg" else "image/png")
         assets = {
             "/": (HERE / "index.html", "text/html; charset=utf-8"),
             "/handoff.js": (HERE / "handoff.js", "text/javascript"),
             "/people.js": (HERE / "people.js", "text/javascript"),
             "/stages.js": (HERE / "stages.js", "text/javascript"),
-            "/landmarks.png": (
-                self.server.store.root
-                / "assets/icons/expedition/landmarks/expedition_landmarks.png",
-                "image/png",
-            ),
             "/editor.js": (HERE / "editor.js", "text/javascript"),
             "/dom.js": (HERE / "dom.js", "text/javascript"),
             "/editor.css": (HERE / "editor.css", "text/css"),
             "/bootstrap.css": (HERE / "vendor/bootstrap-5.3.8.min.css", "text/css"),
-            "/atlas.png": (self.server.store.root / ATLAS, "image/png"),
         }
         if path not in assets:
             return self.reply(404, {"error": "未知地址"})

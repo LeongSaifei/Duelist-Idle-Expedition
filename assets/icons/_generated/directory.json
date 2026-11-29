@@ -1,0 +1,2779 @@
+{
+  "achievements/achievement_all": {
+    "owner": "achievements/categories/manifest.json",
+    "image": "achievements/categories/achievement_all.png"
+  },
+  "achievements/achievement_almanac": {
+    "owner": "achievements/categories/manifest.json",
+    "image": "achievements/categories/achievement_almanac.png"
+  },
+  "achievements/achievement_camp": {
+    "owner": "achievements/categories/manifest.json",
+    "image": "achievements/categories/achievement_camp.png"
+  },
+  "achievements/achievement_journey": {
+    "owner": "achievements/categories/manifest.json",
+    "image": "achievements/categories/achievement_journey.png"
+  },
+  "achievements/achievement_secret": {
+    "owner": "achievements/categories/manifest.json",
+    "image": "achievements/categories/achievement_secret.png"
+  },
+  "achievements/achievement_training": {
+    "owner": "achievements/categories/manifest.json",
+    "image": "achievements/categories/achievement_training.png"
+  },
+  "achievements/all_clear": {
+    "owner": "achievements/all_clear.png",
+    "image": "achievements/all_clear.png"
+  },
+  "achievements/all_level_10": {
+    "owner": "achievements/all_level_10.png",
+    "image": "achievements/all_level_10.png"
+  },
+  "achievements/all_weathers": {
+    "owner": "achievements/all_weathers.png",
+    "image": "achievements/all_weathers.png"
+  },
+  "achievements/awakened": {
+    "owner": "achievements/awakened.png",
+    "image": "achievements/awakened.png"
+  },
+  "achievements/bare_hands": {
+    "owner": "achievements/bare_hands.png",
+    "image": "achievements/bare_hands.png"
+  },
+  "achievements/break_first": {
+    "owner": "achievements/break_first.png",
+    "image": "achievements/break_first.png"
+  },
+  "achievements/camp_10": {
+    "owner": "achievements/camp_10.png",
+    "image": "achievements/camp_10.png"
+  },
+  "achievements/camp_20": {
+    "owner": "achievements/camp_20.png",
+    "image": "achievements/camp_20.png"
+  },
+  "achievements/camp_5": {
+    "owner": "achievements/camp_5.png",
+    "image": "achievements/camp_5.png"
+  },
+  "achievements/carry": {
+    "owner": "achievements/carry.png",
+    "image": "achievements/carry.png"
+  },
+  "achievements/christmas_battle": {
+    "owner": "achievements/christmas_battle.png",
+    "image": "achievements/christmas_battle.png"
+  },
+  "achievements/codex_boss_hunter": {
+    "owner": "achievements/codex_boss_hunter.png",
+    "image": "achievements/codex_boss_hunter.png"
+  },
+  "achievements/codex_complete": {
+    "owner": "achievements/codex_complete.png",
+    "image": "achievements/codex_complete.png"
+  },
+  "achievements/codex_half": {
+    "owner": "achievements/codex_half.png",
+    "image": "achievements/codex_half.png"
+  },
+  "achievements/duels_5": {
+    "owner": "achievements/duels_5.png",
+    "image": "achievements/duels_5.png"
+  },
+  "achievements/even_keel": {
+    "owner": "achievements/even_keel.png",
+    "image": "achievements/even_keel.png"
+  },
+  "achievements/event_all": {
+    "owner": "achievements/event_all.png",
+    "image": "achievements/event_all.png"
+  },
+  "achievements/festival_2": {
+    "owner": "achievements/festival_2.png",
+    "image": "achievements/festival_2.png"
+  },
+  "achievements/festival_all": {
+    "owner": "achievements/festival_all.png",
+    "image": "achievements/festival_all.png"
+  },
+  "achievements/festival_battle": {
+    "owner": "achievements/festival_battle.png",
+    "image": "achievements/festival_battle.png"
+  },
+  "achievements/first_clear": {
+    "owner": "achievements/first_clear.png",
+    "image": "achievements/first_clear.png"
+  },
+  "achievements/first_duel": {
+    "owner": "achievements/first_duel.png",
+    "image": "achievements/first_duel.png"
+  },
+  "achievements/first_party": {
+    "owner": "achievements/first_party.png",
+    "image": "achievements/first_party.png"
+  },
+  "achievements/forge_doctrine_5": {
+    "owner": "achievements/forge_doctrine_5.png",
+    "image": "achievements/forge_doctrine_5.png"
+  },
+  "achievements/forge_first": {
+    "owner": "achievements/forge_first.png",
+    "image": "achievements/forge_first.png"
+  },
+  "achievements/forge_inscription_first": {
+    "owner": "achievements/forge_inscription_first.png",
+    "image": "achievements/forge_inscription_first.png"
+  },
+  "achievements/forge_oil_win": {
+    "owner": "achievements/forge_oil_win.png",
+    "image": "achievements/forge_oil_win.png"
+  },
+  "achievements/forge_smelt_first": {
+    "owner": "achievements/forge_smelt_first.png",
+    "image": "achievements/forge_smelt_first.png"
+  },
+  "achievements/four_seasons": {
+    "owner": "achievements/four_seasons.png",
+    "image": "achievements/four_seasons.png"
+  },
+  "achievements/full_party": {
+    "owner": "achievements/full_party.png",
+    "image": "achievements/full_party.png"
+  },
+  "achievements/full_roster": {
+    "owner": "achievements/full_roster.png",
+    "image": "achievements/full_roster.png"
+  },
+  "achievements/full_year": {
+    "owner": "achievements/full_year.png",
+    "image": "achievements/full_year.png"
+  },
+  "achievements/gambler": {
+    "owner": "achievements/gambler.png",
+    "image": "achievements/gambler.png"
+  },
+  "achievements/gear_10": {
+    "owner": "achievements/gear_10.png",
+    "image": "achievements/gear_10.png"
+  },
+  "achievements/gear_5": {
+    "owner": "achievements/gear_5.png",
+    "image": "achievements/gear_5.png"
+  },
+  "achievements/gold_10000": {
+    "owner": "achievements/gold_10000.png",
+    "image": "achievements/gold_10000.png"
+  },
+  "achievements/hearth_keeper": {
+    "owner": "achievements/hearth_keeper.png",
+    "image": "achievements/hearth_keeper.png"
+  },
+  "achievements/hoarder": {
+    "owner": "achievements/hoarder.png",
+    "image": "achievements/hoarder.png"
+  },
+  "achievements/level_10": {
+    "owner": "achievements/level_10.png",
+    "image": "achievements/level_10.png"
+  },
+  "achievements/level_20": {
+    "owner": "achievements/level_20.png",
+    "image": "achievements/level_20.png"
+  },
+  "achievements/level_5": {
+    "owner": "achievements/level_5.png",
+    "image": "achievements/level_5.png"
+  },
+  "achievements/lone_wolf": {
+    "owner": "achievements/lone_wolf.png",
+    "image": "achievements/lone_wolf.png"
+  },
+  "achievements/minimalist": {
+    "owner": "achievements/minimalist.png",
+    "image": "achievements/minimalist.png"
+  },
+  "achievements/moonlit_battle": {
+    "owner": "achievements/moonlit_battle.png",
+    "image": "achievements/moonlit_battle.png"
+  },
+  "achievements/mutual": {
+    "owner": "achievements/mutual.png",
+    "image": "achievements/mutual.png"
+  },
+  "achievements/npc_best_friend": {
+    "owner": "achievements/npc_best_friend.png",
+    "image": "achievements/npc_best_friend.png"
+  },
+  "achievements/npc_first_greet": {
+    "owner": "achievements/npc_first_greet.png",
+    "image": "achievements/npc_first_greet.png"
+  },
+  "achievements/npc_meet_all": {
+    "owner": "achievements/npc_meet_all.png",
+    "image": "achievements/npc_meet_all.png"
+  },
+  "achievements/npc_pet_whisperer": {
+    "owner": "achievements/npc_pet_whisperer.png",
+    "image": "achievements/npc_pet_whisperer.png"
+  },
+  "achievements/peerless": {
+    "owner": "achievements/peerless.png",
+    "image": "achievements/peerless.png"
+  },
+  "achievements/seasonal_items_4": {
+    "owner": "achievements/seasonal_items_4.png",
+    "image": "achievements/seasonal_items_4.png"
+  },
+  "achievements/seasonal_items_all": {
+    "owner": "achievements/seasonal_items_all.png",
+    "image": "achievements/seasonal_items_all.png"
+  },
+  "achievements/solar_terms_24": {
+    "owner": "achievements/solar_terms_24.png",
+    "image": "achievements/solar_terms_24.png"
+  },
+  "achievements/solar_terms_6": {
+    "owner": "achievements/solar_terms_6.png",
+    "image": "achievements/solar_terms_6.png"
+  },
+  "achievements/solstice_battle": {
+    "owner": "achievements/solstice_battle.png",
+    "image": "achievements/solstice_battle.png"
+  },
+  "achievements/spec_all": {
+    "owner": "achievements/spec_all.png",
+    "image": "achievements/spec_all.png"
+  },
+  "achievements/spec_first": {
+    "owner": "achievements/spec_first.png",
+    "image": "achievements/spec_first.png"
+  },
+  "achievements/spell_battle": {
+    "owner": "achievements/spell_battle.png",
+    "image": "achievements/spell_battle.png"
+  },
+  "achievements/storm_battle": {
+    "owner": "achievements/storm_battle.png",
+    "image": "achievements/storm_battle.png"
+  },
+  "achievements/synoptic_spells_all": {
+    "owner": "achievements/synoptic_spells_all.png",
+    "image": "achievements/synoptic_spells_all.png"
+  },
+  "achievements/weather_12": {
+    "owner": "achievements/weather_12.png",
+    "image": "achievements/weather_12.png"
+  },
+  "achievements/weather_6": {
+    "owner": "achievements/weather_6.png",
+    "image": "achievements/weather_6.png"
+  },
+  "almanac/bonfire_feast": {
+    "owner": "almanac/bonfire_feast.png",
+    "image": "almanac/bonfire_feast.png"
+  },
+  "almanac/caravan_market": {
+    "owner": "almanac/caravan_market.png",
+    "image": "almanac/caravan_market.png"
+  },
+  "almanac/christmas": {
+    "owner": "almanac/christmas.png",
+    "image": "almanac/christmas.png"
+  },
+  "almanac/halloween": {
+    "owner": "almanac/halloween.png",
+    "image": "almanac/halloween.png"
+  },
+  "almanac/hanami": {
+    "owner": "almanac/hanami.png",
+    "image": "almanac/hanami.png"
+  },
+  "almanac/lantern_night": {
+    "owner": "almanac/lantern_night.png",
+    "image": "almanac/lantern_night.png"
+  },
+  "almanac/mid_autumn": {
+    "owner": "almanac/mid_autumn.png",
+    "image": "almanac/mid_autumn.png"
+  },
+  "almanac/new_year": {
+    "owner": "almanac/new_year.png",
+    "image": "almanac/new_year.png"
+  },
+  "almanac/new_years_eve": {
+    "owner": "almanac/new_years_eve.png",
+    "image": "almanac/new_years_eve.png"
+  },
+  "almanac/occasions:bonfire_feast": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ]
+  },
+  "almanac/occasions:caravan_market": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ]
+  },
+  "almanac/occasions:christmas": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ]
+  },
+  "almanac/occasions:halloween": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ]
+  },
+  "almanac/occasions:hanami": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ]
+  },
+  "almanac/occasions:lantern_night": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ]
+  },
+  "almanac/occasions:mid_autumn": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ]
+  },
+  "almanac/occasions:new_year": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ]
+  },
+  "almanac/occasions:new_years_eve": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ]
+  },
+  "almanac/occasions:starlight_watch": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ]
+  },
+  "almanac/occasions:summer_matsuri": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ]
+  },
+  "almanac/occasions:tanabata": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ]
+  },
+  "almanac/phenomena:blood_moon": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ]
+  },
+  "almanac/phenomena:dense_fog": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ]
+  },
+  "almanac/phenomena:fireflies": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ]
+  },
+  "almanac/phenomena:first_snow": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ]
+  },
+  "almanac/phenomena:full_moon": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ]
+  },
+  "almanac/phenomena:hoarfrost": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ]
+  },
+  "almanac/phenomena:meteors": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ]
+  },
+  "almanac/phenomena:morning_mist": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ]
+  },
+  "almanac/phenomena:rainbow": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ]
+  },
+  "almanac/phenomena:sleet": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ]
+  },
+  "almanac/phenomena:sunshower": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ]
+  },
+  "almanac/phenomena:thunderstorm": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ]
+  },
+  "almanac/season:0": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "default"
+    ]
+  },
+  "almanac/season:1": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "default"
+    ]
+  },
+  "almanac/season:2": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "default"
+    ]
+  },
+  "almanac/season:3": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "default"
+    ]
+  },
+  "almanac/season_0": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": []
+  },
+  "almanac/season_1": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": []
+  },
+  "almanac/season_2": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": []
+  },
+  "almanac/season_3": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": []
+  },
+  "almanac/slip_spells:autumn_chill": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ]
+  },
+  "almanac/slip_spells:plum_rain": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ]
+  },
+  "almanac/slip_spells:sakura_blizzard": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ]
+  },
+  "almanac/slip_spells:typhoon_transit": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ]
+  },
+  "almanac/slip_spells:winter_blizzard": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ]
+  },
+  "almanac/solar_00": {
+    "owner": "almanac/solar_00.png",
+    "image": "almanac/solar_00.png"
+  },
+  "almanac/solar_01": {
+    "owner": "almanac/solar_01.png",
+    "image": "almanac/solar_01.png"
+  },
+  "almanac/solar_02": {
+    "owner": "almanac/solar_02.png",
+    "image": "almanac/solar_02.png"
+  },
+  "almanac/solar_03": {
+    "owner": "almanac/solar_03.png",
+    "image": "almanac/solar_03.png"
+  },
+  "almanac/solar_04": {
+    "owner": "almanac/solar_04.png",
+    "image": "almanac/solar_04.png"
+  },
+  "almanac/solar_05": {
+    "owner": "almanac/solar_05.png",
+    "image": "almanac/solar_05.png"
+  },
+  "almanac/solar_06": {
+    "owner": "almanac/solar_06.png",
+    "image": "almanac/solar_06.png"
+  },
+  "almanac/solar_07": {
+    "owner": "almanac/solar_07.png",
+    "image": "almanac/solar_07.png"
+  },
+  "almanac/solar_08": {
+    "owner": "almanac/solar_08.png",
+    "image": "almanac/solar_08.png"
+  },
+  "almanac/solar_09": {
+    "owner": "almanac/solar_09.png",
+    "image": "almanac/solar_09.png"
+  },
+  "almanac/solar_10": {
+    "owner": "almanac/solar_10.png",
+    "image": "almanac/solar_10.png"
+  },
+  "almanac/solar_11": {
+    "owner": "almanac/solar_11.png",
+    "image": "almanac/solar_11.png"
+  },
+  "almanac/solar_12": {
+    "owner": "almanac/solar_12.png",
+    "image": "almanac/solar_12.png"
+  },
+  "almanac/solar_13": {
+    "owner": "almanac/solar_13.png",
+    "image": "almanac/solar_13.png"
+  },
+  "almanac/solar_14": {
+    "owner": "almanac/solar_14.png",
+    "image": "almanac/solar_14.png"
+  },
+  "almanac/solar_15": {
+    "owner": "almanac/solar_15.png",
+    "image": "almanac/solar_15.png"
+  },
+  "almanac/solar_16": {
+    "owner": "almanac/solar_16.png",
+    "image": "almanac/solar_16.png"
+  },
+  "almanac/solar_17": {
+    "owner": "almanac/solar_17.png",
+    "image": "almanac/solar_17.png"
+  },
+  "almanac/solar_18": {
+    "owner": "almanac/solar_18.png",
+    "image": "almanac/solar_18.png"
+  },
+  "almanac/solar_19": {
+    "owner": "almanac/solar_19.png",
+    "image": "almanac/solar_19.png"
+  },
+  "almanac/solar_20": {
+    "owner": "almanac/solar_20.png",
+    "image": "almanac/solar_20.png"
+  },
+  "almanac/solar_21": {
+    "owner": "almanac/solar_21.png",
+    "image": "almanac/solar_21.png"
+  },
+  "almanac/solar_22": {
+    "owner": "almanac/solar_22.png",
+    "image": "almanac/solar_22.png"
+  },
+  "almanac/solar_23": {
+    "owner": "almanac/solar_23.png",
+    "image": "almanac/solar_23.png"
+  },
+  "almanac/spells:autumn_chill": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ]
+  },
+  "almanac/spells:plum_rain": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ]
+  },
+  "almanac/spells:sakura_blizzard": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ]
+  },
+  "almanac/spells:typhoon_transit": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ]
+  },
+  "almanac/spells:winter_blizzard": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ]
+  },
+  "almanac/stamps": {
+    "owner": "almanac/stamps.png",
+    "image": "almanac/stamps.png"
+  },
+  "almanac/starlight_watch": {
+    "owner": "almanac/starlight_watch.png",
+    "image": "almanac/starlight_watch.png"
+  },
+  "almanac/summer_matsuri": {
+    "owner": "almanac/summer_matsuri.png",
+    "image": "almanac/summer_matsuri.png"
+  },
+  "almanac/tanabata": {
+    "owner": "almanac/tanabata.png",
+    "image": "almanac/tanabata.png"
+  },
+  "almanac/terms:0": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected",
+      "current"
+    ]
+  },
+  "almanac/terms:1": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected",
+      "current"
+    ]
+  },
+  "almanac/terms:10": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected",
+      "current"
+    ]
+  },
+  "almanac/terms:11": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected",
+      "current"
+    ]
+  },
+  "almanac/terms:12": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected",
+      "current"
+    ]
+  },
+  "almanac/terms:13": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected",
+      "current"
+    ]
+  },
+  "almanac/terms:14": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected",
+      "current"
+    ]
+  },
+  "almanac/terms:15": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected",
+      "current"
+    ]
+  },
+  "almanac/terms:16": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected",
+      "current"
+    ]
+  },
+  "almanac/terms:17": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected",
+      "current"
+    ]
+  },
+  "almanac/terms:18": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected",
+      "current"
+    ]
+  },
+  "almanac/terms:19": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected",
+      "current"
+    ]
+  },
+  "almanac/terms:2": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected",
+      "current"
+    ]
+  },
+  "almanac/terms:20": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected",
+      "current"
+    ]
+  },
+  "almanac/terms:21": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected",
+      "current"
+    ]
+  },
+  "almanac/terms:22": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected",
+      "current"
+    ]
+  },
+  "almanac/terms:23": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected",
+      "current"
+    ]
+  },
+  "almanac/terms:3": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected",
+      "current"
+    ]
+  },
+  "almanac/terms:4": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected",
+      "current"
+    ]
+  },
+  "almanac/terms:5": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected",
+      "current"
+    ]
+  },
+  "almanac/terms:6": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected",
+      "current"
+    ]
+  },
+  "almanac/terms:7": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected",
+      "current"
+    ]
+  },
+  "almanac/terms:8": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected",
+      "current"
+    ]
+  },
+  "almanac/terms:9": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected",
+      "current"
+    ]
+  },
+  "almanac/weather_0": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ]
+  },
+  "almanac/weather_1": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ]
+  },
+  "almanac/weather_10": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ]
+  },
+  "almanac/weather_11": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ]
+  },
+  "almanac/weather_12": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ]
+  },
+  "almanac/weather_13": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ]
+  },
+  "almanac/weather_14": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ]
+  },
+  "almanac/weather_15": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ]
+  },
+  "almanac/weather_16": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ]
+  },
+  "almanac/weather_2": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ]
+  },
+  "almanac/weather_3": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ]
+  },
+  "almanac/weather_4": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ]
+  },
+  "almanac/weather_5": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ]
+  },
+  "almanac/weather_6": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ]
+  },
+  "almanac/weather_7": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ]
+  },
+  "almanac/weather_8": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ]
+  },
+  "almanac/weather_9": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ]
+  },
+  "application/expedition-guild": {
+    "owner": "application/expedition-guild.png",
+    "image": "application/expedition-guild.png"
+  },
+  "application/menu_bar": {
+    "owner": "application/menu_bar.svg",
+    "image": "application/menu_bar.svg"
+  },
+  "camp/almanac": {
+    "owner": "camp/almanac/icon.svg",
+    "image": "camp/almanac/icon.svg",
+    "animated": true
+  },
+  "camp/bag": {
+    "owner": "camp/bag/icon.svg",
+    "image": "camp/bag/icon.svg",
+    "animated": true
+  },
+  "camp/bond": {
+    "owner": "camp/bond/icon.svg",
+    "image": "camp/bond/icon.svg",
+    "animated": true
+  },
+  "camp/camp": {
+    "owner": "camp/camp/icon.svg",
+    "image": "camp/camp/icon.svg",
+    "animated": true
+  },
+  "camp/classes": {
+    "owner": "camp/classes/icon.svg",
+    "image": "camp/classes/icon.svg",
+    "animated": true
+  },
+  "camp/doctrine": {
+    "owner": "camp/doctrine/icon.svg",
+    "image": "camp/doctrine/icon.svg",
+    "animated": true
+  },
+  "camp/ema": {
+    "owner": "camp/ema/icon.svg",
+    "image": "camp/ema/icon.svg",
+    "animated": true
+  },
+  "camp/expand": {
+    "owner": "camp/expand/icon.svg",
+    "image": "camp/expand/icon.svg",
+    "animated": true
+  },
+  "camp/forge": {
+    "owner": "camp/forge/icon.svg",
+    "image": "camp/forge/icon.svg",
+    "animated": true
+  },
+  "camp/gift": {
+    "owner": "camp/gift/icon.svg",
+    "image": "camp/gift/icon.svg",
+    "animated": true
+  },
+  "camp/home": {
+    "owner": "camp/home/icon.svg",
+    "image": "camp/home/icon.svg",
+    "animated": true
+  },
+  "camp/member": {
+    "owner": "camp/member/icon.svg",
+    "image": "camp/member/icon.svg",
+    "animated": true
+  },
+  "camp/party": {
+    "owner": "camp/party/icon.svg",
+    "image": "camp/party/icon.svg",
+    "animated": true
+  },
+  "camp/recruit": {
+    "owner": "camp/recruit/icon.svg",
+    "image": "camp/recruit/icon.svg",
+    "animated": true
+  },
+  "camp/refresh": {
+    "owner": "camp/refresh/icon.svg",
+    "image": "camp/refresh/icon.svg",
+    "animated": true
+  },
+  "camp/shop": {
+    "owner": "camp/shop/icon.svg",
+    "image": "camp/shop/icon.svg",
+    "animated": true
+  },
+  "camp/smelt": {
+    "owner": "camp/smelt/icon.svg",
+    "image": "camp/smelt/icon.svg",
+    "animated": true
+  },
+  "camp/tea": {
+    "owner": "camp/tea/icon.svg",
+    "image": "camp/tea/icon.svg",
+    "animated": true
+  },
+  "camp/training": {
+    "owner": "camp/training/icon.svg",
+    "image": "camp/training/icon.svg",
+    "animated": true
+  },
+  "camp/upgrade": {
+    "owner": "camp/upgrade/icon.svg",
+    "image": "camp/upgrade/icon.svg",
+    "animated": true
+  },
+  "combat/armor": {
+    "owner": "combat/armor/icon.svg",
+    "image": "combat/armor/icon.svg",
+    "animated": true
+  },
+  "combat/defense": {
+    "owner": "combat/defense/icon.svg",
+    "image": "combat/defense/icon.svg",
+    "animated": true
+  },
+  "combat/health": {
+    "owner": "combat/health/icon.svg",
+    "image": "combat/health/icon.svg",
+    "animated": true
+  },
+  "combat/inscription": {
+    "owner": "combat/inscription/icon.svg",
+    "image": "combat/inscription/icon.svg",
+    "animated": true
+  },
+  "combat/monster": {
+    "owner": "combat/monster/icon.svg",
+    "image": "combat/monster/icon.svg",
+    "animated": true
+  },
+  "combat/oil": {
+    "owner": "combat/oil/icon.svg",
+    "image": "combat/oil/icon.svg",
+    "animated": true
+  },
+  "combat/pvp": {
+    "owner": "combat/pvp/icon.svg",
+    "image": "combat/pvp/icon.svg",
+    "animated": true
+  },
+  "combat/skill": {
+    "owner": "combat/skill/icon.svg",
+    "image": "combat/skill/icon.svg",
+    "animated": true
+  },
+  "combat/speed": {
+    "owner": "combat/speed/icon.svg",
+    "image": "combat/speed/icon.svg",
+    "animated": true
+  },
+  "combat/weapon": {
+    "owner": "combat/weapon/icon.svg",
+    "image": "combat/weapon/icon.svg",
+    "animated": true
+  },
+  "controls/back": {
+    "owner": "controls/back/icon.svg",
+    "image": "controls/back/icon.svg",
+    "animated": true
+  },
+  "controls/book": {
+    "owner": "controls/book/icon.svg",
+    "image": "controls/book/icon.svg",
+    "animated": true
+  },
+  "controls/close": {
+    "owner": "controls/close/icon.svg",
+    "image": "controls/close/icon.svg",
+    "animated": true
+  },
+  "controls/confirm": {
+    "owner": "controls/confirm/icon.svg",
+    "image": "controls/confirm/icon.svg",
+    "animated": true
+  },
+  "controls/fast_forward": {
+    "owner": "controls/fast_forward/icon.svg",
+    "image": "controls/fast_forward/icon.svg",
+    "animated": true
+  },
+  "controls/join": {
+    "owner": "controls/join/icon.svg",
+    "image": "controls/join/icon.svg",
+    "animated": true
+  },
+  "controls/next": {
+    "owner": "controls/next/icon.svg",
+    "image": "controls/next/icon.svg",
+    "animated": true
+  },
+  "controls/pause": {
+    "owner": "controls/pause/icon.svg",
+    "image": "controls/pause/icon.svg",
+    "animated": true
+  },
+  "controls/play": {
+    "owner": "controls/play/icon.svg",
+    "image": "controls/play/icon.svg",
+    "animated": true
+  },
+  "controls/previous": {
+    "owner": "controls/previous/icon.svg",
+    "image": "controls/previous/icon.svg",
+    "animated": true
+  },
+  "controls/replay": {
+    "owner": "controls/replay/icon.svg",
+    "image": "controls/replay/icon.svg",
+    "animated": true
+  },
+  "controls/room": {
+    "owner": "controls/room/icon.svg",
+    "image": "controls/room/icon.svg",
+    "animated": true
+  },
+  "controls/search": {
+    "owner": "controls/search/icon.svg",
+    "image": "controls/search/icon.svg",
+    "animated": true
+  },
+  "expedition/expedition_ashen_camp": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      576,
+      1728,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_ashen_duel": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      768,
+      1728,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_ashen_outpost": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      0,
+      1728,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_ashen_pass": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      192,
+      1728,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_ashen_supply": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      384,
+      1728,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_basalt_camp": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      576,
+      1536,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_basalt_duel": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      768,
+      1536,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_basalt_outpost": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      0,
+      1536,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_basalt_pass": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      192,
+      1536,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_basalt_supply": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      384,
+      1536,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_camp": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      576,
+      0,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_crystal_camp": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      576,
+      960,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_crystal_duel": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      768,
+      960,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_crystal_outpost": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      0,
+      960,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_crystal_pass": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      192,
+      960,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_crystal_supply": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      384,
+      960,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_duel": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      768,
+      0,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_frostwood_camp": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      576,
+      1152,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_frostwood_duel": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      768,
+      1152,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_frostwood_outpost": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      0,
+      1152,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_frostwood_pass": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      192,
+      1152,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_frostwood_supply": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      384,
+      1152,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_fungal_camp": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      576,
+      768,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_fungal_duel": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      768,
+      768,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_fungal_outpost": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      0,
+      768,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_fungal_pass": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      192,
+      768,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_fungal_supply": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      384,
+      768,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_highland_camp": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      576,
+      192,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_highland_duel": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      768,
+      192,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_highland_outpost": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      0,
+      192,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_highland_pass": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      192,
+      192,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_highland_supply": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      384,
+      192,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_marsh_camp": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      576,
+      576,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_marsh_duel": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      768,
+      576,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_marsh_outpost": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      0,
+      576,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_marsh_pass": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      192,
+      576,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_marsh_supply": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      384,
+      576,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_outpost": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      0,
+      0,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_pass": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      192,
+      0,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_ruins_camp": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      576,
+      384,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_ruins_duel": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      768,
+      384,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_ruins_outpost": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      0,
+      384,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_ruins_pass": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      192,
+      384,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_ruins_supply": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      384,
+      384,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_snow_camp": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      576,
+      1344,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_snow_duel": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      768,
+      1344,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_snow_outpost": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      0,
+      1344,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_snow_pass": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      192,
+      1344,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_snow_supply": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      384,
+      1344,
+      192,
+      192
+    ]
+  },
+  "expedition/expedition_supply": {
+    "owner": "expedition/landmarks/landmarks.json",
+    "image": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      384,
+      0,
+      192,
+      192
+    ]
+  },
+  "expedition/map": {
+    "owner": "expedition/map/icon.svg",
+    "image": "expedition/map/icon.svg",
+    "animated": true
+  },
+  "expedition/retreat": {
+    "owner": "expedition/retreat/icon.svg",
+    "image": "expedition/retreat/icon.svg",
+    "animated": true
+  },
+  "expedition/retry": {
+    "owner": "expedition/retry/icon.svg",
+    "image": "expedition/retry/icon.svg",
+    "animated": true
+  },
+  "expedition/start": {
+    "owner": "expedition/start/icon.svg",
+    "image": "expedition/start/icon.svg",
+    "animated": true
+  },
+  "items/amber": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      192,
+      0,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/amber_netsuke": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      96,
+      128,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/ancient_mirror": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      128,
+      128,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/artisan_crate": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      96,
+      32,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/ash": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      160,
+      0,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/brocade_tea_jar": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      64,
+      128,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/carved_inu": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      96,
+      64,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/celadon_censer": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      0,
+      128,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/coin": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      0,
+      0,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/dust": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      128,
+      0,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/firefly_lantern": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      96,
+      160,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/fortune_omamori": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      64,
+      32,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/furin_chime": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      64,
+      160,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/gold_leaf_fan": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      160,
+      128,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/hide": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      96,
+      0,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/ins_breaker": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      128,
+      96,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/ins_ember": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      96,
+      96,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/ins_farshot": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      64,
+      96,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/ins_gale": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      32,
+      96,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/ins_ironwall": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      0,
+      96,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/ins_poise": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      128,
+      96,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/ins_vow": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      160,
+      96,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/ins_ward": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      160,
+      96,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/iron": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      64,
+      0,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/makie_inro": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      32,
+      128,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/maple_comb": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      160,
+      160,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/metal": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      224,
+      0,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/oil_ironwax": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      160,
+      64,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/oil_vermilion": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      224,
+      64,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/oil_whetstone": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      128,
+      64,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/oil_windbalm": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      192,
+      64,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/osmanthus_sake": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      128,
+      160,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/recruit_invite": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      192,
+      96,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/reroll_talisman": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      128,
+      32,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/sakura_branch_fan": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      32,
+      160,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/sakura_mochi": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      0,
+      160,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/sandglass": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      32,
+      32,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/snow_crystal_jade": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      224,
+      160,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/swift_edict": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      160,
+      32,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/temper_sand": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      192,
+      32,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/timber_bundle": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      0,
+      32,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/uji_tea_box": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      0,
+      64,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/wagashi_box": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      32,
+      64,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/war_drum_order": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      224,
+      96,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/weather_incense": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      224,
+      32,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/whetstone_gift": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      64,
+      64,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/wood": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      32,
+      0,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "items/yuzu_brazier_pack": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      192,
+      160,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      192
+    ]
+  },
+  "keepsakes/ks_arena_kid_ryota": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "keepsakes/ks_arena_master_gan": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "keepsakes/ks_banner_man_kage": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "keepsakes/ks_bellows_boy_toru": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "keepsakes/ks_blacksmith_genzo": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "keepsakes/ks_carpenter_tatsukichi": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "keepsakes/ks_child_komame": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "keepsakes/ks_child_koume": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "keepsakes/ks_drummer_raizo": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "keepsakes/ks_festival_child_maru": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "keepsakes/ks_forge_hand_shinta": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "keepsakes/ks_guard_toranosuke": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "keepsakes/ks_herb_grandma_sae": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "keepsakes/ks_herbalist_chizuru": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "keepsakes/ks_innkeeper_osuzu": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "keepsakes/ks_lantern_ayane": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "keepsakes/ks_leaf_woman_akine": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "keepsakes/ks_market_woman_kayo": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "keepsakes/ks_monk_genkai": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "keepsakes/ks_neighbor_oharu": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "keepsakes/ks_noble_lady_fuji": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "keepsakes/ks_pet_kohaku": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "keepsakes/ks_pet_mikan": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "keepsakes/ks_shrine_kaede": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "keepsakes/ks_snow_child_yuki": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "keepsakes/ks_snow_worker_yohei": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "keepsakes/ks_sparrer_kenji": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "keepsakes/ks_steward_kurobe": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "keepsakes/ks_story_child_kanta": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "keepsakes/ks_storyteller_soan": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "keepsakes/ks_taiko_master_jin": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "keepsakes/ks_tea_elder_moku": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "keepsakes/ks_tea_maiden_hotaru": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "keepsakes/ks_wandering_monk_ku": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "keepsakes/ks_watchman_tetsuzo": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "keepsakes/ks_well_goro": {
+    "owner": "keepsakes/provider.json",
+    "provider": "keepsakes",
+    "variants": []
+  },
+  "resources/amber": {
+    "owner": "resources/amber/icon.svg",
+    "image": "resources/amber/icon.svg",
+    "animated": true,
+    "variants": [
+      "inventory"
+    ]
+  },
+  "resources/ash": {
+    "owner": "resources/ash/icon.svg",
+    "image": "resources/ash/icon.svg",
+    "animated": true,
+    "variants": [
+      "inventory"
+    ]
+  },
+  "resources/dust": {
+    "owner": "resources/dust/icon.svg",
+    "image": "resources/dust/icon.svg",
+    "animated": true,
+    "variants": [
+      "inventory"
+    ]
+  },
+  "resources/gold": {
+    "owner": "resources/gold/icon.svg",
+    "image": "resources/gold/icon.svg",
+    "animated": true,
+    "variants": [
+      "inventory"
+    ]
+  },
+  "resources/hide": {
+    "owner": "resources/hide/icon.svg",
+    "image": "resources/hide/icon.svg",
+    "animated": true,
+    "variants": [
+      "inventory"
+    ]
+  },
+  "resources/iron": {
+    "owner": "resources/iron/icon.svg",
+    "image": "resources/iron/icon.svg",
+    "animated": true,
+    "variants": [
+      "inventory"
+    ]
+  },
+  "resources/metals": {
+    "owner": "resources/metals/icon.svg",
+    "image": "resources/metals/icon.svg",
+    "animated": true,
+    "variants": [
+      "inventory"
+    ]
+  },
+  "resources/reward": {
+    "owner": "resources/reward/icon.svg",
+    "image": "resources/reward/icon.svg",
+    "animated": true
+  },
+  "resources/wood": {
+    "owner": "resources/wood/icon.svg",
+    "image": "resources/wood/icon.svg",
+    "animated": true,
+    "variants": [
+      "inventory"
+    ]
+  },
+  "system/audio": {
+    "owner": "system/audio/icon.svg",
+    "image": "system/audio/icon.svg",
+    "animated": true
+  },
+  "system/compact": {
+    "owner": "system/compact/icon.svg",
+    "image": "system/compact/icon.svg",
+    "animated": true
+  },
+  "system/display": {
+    "owner": "system/display/icon.svg",
+    "image": "system/display/icon.svg",
+    "animated": true
+  },
+  "system/exit": {
+    "owner": "system/exit/icon.svg",
+    "image": "system/exit/icon.svg",
+    "animated": true
+  },
+  "system/export": {
+    "owner": "system/export/icon.svg",
+    "image": "system/export/icon.svg",
+    "animated": true
+  },
+  "system/eye": {
+    "owner": "system/eye/icon.svg",
+    "image": "system/eye/icon.svg",
+    "animated": true
+  },
+  "system/folder": {
+    "owner": "system/folder/icon.svg",
+    "image": "system/folder/icon.svg",
+    "animated": true
+  },
+  "system/help": {
+    "owner": "system/help/icon.svg",
+    "image": "system/help/icon.svg",
+    "animated": true
+  },
+  "system/history": {
+    "owner": "system/history/icon.svg",
+    "image": "system/history/icon.svg",
+    "animated": true
+  },
+  "system/import": {
+    "owner": "system/import/icon.svg",
+    "image": "system/import/icon.svg",
+    "animated": true
+  },
+  "system/lock": {
+    "owner": "system/lock/icon.svg",
+    "image": "system/lock/icon.svg",
+    "animated": true
+  },
+  "system/motion": {
+    "owner": "system/motion/icon.svg",
+    "image": "system/motion/icon.svg",
+    "animated": true
+  },
+  "system/move": {
+    "owner": "system/move/icon.svg",
+    "image": "system/move/icon.svg",
+    "animated": true
+  },
+  "system/mute": {
+    "owner": "system/mute/icon.svg",
+    "image": "system/mute/icon.svg",
+    "animated": true
+  },
+  "system/pin": {
+    "owner": "system/pin/icon.svg",
+    "image": "system/pin/icon.svg",
+    "animated": true
+  },
+  "system/reset": {
+    "owner": "system/reset/icon.svg",
+    "image": "system/reset/icon.svg",
+    "animated": true
+  },
+  "system/restore": {
+    "owner": "system/restore/icon.svg",
+    "image": "system/restore/icon.svg",
+    "animated": true
+  },
+  "system/save": {
+    "owner": "system/save/icon.svg",
+    "image": "system/save/icon.svg",
+    "animated": true
+  },
+  "system/settings": {
+    "owner": "system/settings/icon.svg",
+    "image": "system/settings/icon.svg",
+    "animated": true
+  },
+  "system/tools": {
+    "owner": "system/tools/icon.svg",
+    "image": "system/tools/icon.svg",
+    "animated": true
+  }
+}

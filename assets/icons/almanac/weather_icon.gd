@@ -1,24 +1,9 @@
 @tool
-extends Control
-## Crisp 16x16 pixel-art Almanac weather icons matching the unified Japanese pixel icon palette.
+extends RefCounted
 
-var weather := 0:
-	set(value):
-		if weather != value:
-			weather = value
-			queue_redraw()
-
-var night := false:
-	set(value):
-		if night != value:
-			night = value
-			queue_redraw()
-
-var bright := false:
-	set(value):
-		if bright != value:
-			bright = value
-			queue_redraw()
+var weather := 0
+var night := false
+var bright := false
 
 const INK := Color("2e231b")
 const GOLD := Color("d9a84a")
@@ -37,10 +22,14 @@ static var _textures := {}
 var _image: Image
 
 static func has_icon(key: String) -> bool:
+	if key in ["season_0", "season_1", "season_2", "season_3"]:
+		return true
 	var number := key.trim_prefix("weather_")
 	return key.begins_with("weather_") and number.is_valid_int() and int(number) in range(17)
 
 static func icon_texture(key: String, surface: StringName, variant: StringName) -> Texture2D:
+	if key.begins_with("season_"):
+		return preload("res://assets/icons/almanac/season_emblem.gd").texture(int(key.trim_prefix("season_")))
 	return texture_for(int(key.trim_prefix("weather_")), variant == &"night", surface not in [&"", &"light"])
 
 static func texture_for(kind: int, at_night: bool, bright_ink: bool) -> Texture2D:
@@ -53,7 +42,6 @@ static func texture_for(kind: int, at_night: bool, bright_ink: bool) -> Texture2
 		painter._image = Image.create(16, 16, false, Image.FORMAT_RGBA8)
 		painter._paint(1.0, Vector2.ZERO)
 		_textures[key] = ImageTexture.create_from_image(painter._image)
-		painter.free()
 	return _textures[key]
 
 static func clear_cache() -> void:
@@ -63,10 +51,8 @@ static func _static_init() -> void:
 	preload("res://scripts/services/cache_registry.gd").register(clear_cache)
 
 func _px(x: int, y: int, w: int, h: int, col: Color, u: float, o: Vector2, raw := false) -> void:
-	if _image != null:
-		_image.fill_rect(Rect2i(x, y, w, h), col if raw else _ink(col))
-		return
-	draw_rect(Rect2(o.x + float(x) * u, o.y + float(y) * u, float(w) * u, float(h) * u), col if raw else _ink(col))
+	_image.fill_rect(Rect2i(x, y, w, h), col if raw else _ink(col))
+
 
 func _ink(color: Color) -> Color:
 	if not bright:
@@ -74,14 +60,6 @@ func _ink(color: Color) -> Color:
 	if color == INK:
 		return Color("522017")
 	return color.lightened(0.55)
-
-func _draw() -> void:
-	var side := minf(size.x, size.y)
-	var u := maxf(1.0, floorf(side / 16.0))
-	if side < 16.0:
-		u = side / 16.0
-	var o := ((size - Vector2.ONE * (16.0 * u)) * 0.5).floor()
-	_paint(u, o)
 
 func _paint(u: float, o: Vector2) -> void:
 	match weather:

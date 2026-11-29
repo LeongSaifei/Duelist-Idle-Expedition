@@ -137,7 +137,7 @@ func _build_system_ribbon() -> void:
 	system_menu_btn = Button.new()
 	system_menu_btn.name = "SystemMenuButton"
 	system_menu_btn.accessibility_name = GameText.camp_ui("camp_topbar_ribbons.build_system_ribbon.system_menu_btn_accessibility_name")
-	system_menu_btn.focus_mode = Control.FOCUS_NONE
+	system_menu_btn.focus_mode = Control.FOCUS_ALL
 	system_menu_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	system_menu_btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	system_menu_btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -170,6 +170,7 @@ func _build_system_ribbon() -> void:
 		if _dock_refs.has("hide_dock") and is_instance_valid(_dock_refs.hide_dock):
 			_dock_refs.hide_dock.pressed.emit(),
 		cancel_close_check, schedule_close_check)
+	hide_btn.name = "HideDock"
 	system_ribbon.row.add_child(hide_btn)
 	system_ribbon.row.add_child(Ribbon.make_hairline())
 
@@ -178,6 +179,7 @@ func _build_system_ribbon() -> void:
 		if _dock_refs.has("quit") and is_instance_valid(_dock_refs.quit):
 			_dock_refs.quit.pressed.emit(),
 		cancel_close_check, schedule_close_check)
+	quit_btn.name = "Quit"
 	system_ribbon.row.add_child(quit_btn)
 
 
