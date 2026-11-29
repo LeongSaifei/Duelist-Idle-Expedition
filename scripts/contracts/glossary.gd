@@ -81,6 +81,7 @@ static var ROSTER_BOOK_NAME: String = _public.buckets["ROSTER_BOOK_NAME"]
 
 ## ── 4. 双队并行编制（统一 2 字和风）──────────────────────────────────────────
 static var TEAM_NAMES: Array[String] = _strings("TEAM_NAMES")
+static var TEAM_STATUS: Dictionary = _public.buckets["TEAM_STATUS"]
 static var RESERVE_LABEL: String = _public.buckets["RESERVE_LABEL"]
 static var RESERVE_SEAT: String = _public.buckets["RESERVE_SEAT"]
 
@@ -305,6 +306,10 @@ static func team_stage_busy_reason(index: int) -> String:
 
 static func bond_title(level: int) -> String:
 	return BOND_TITLES[clampi(level, 0, BOND_TITLES.size() - 1)]
+
+
+static func team_status(id: String) -> String:
+	return String(TEAM_STATUS.get(id, ""))
 
 
 static func talent_tier_name(tier_id: String) -> String:

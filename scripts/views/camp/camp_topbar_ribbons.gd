@@ -1,11 +1,15 @@
 class_name CampTopbarRibbons
 extends Node
 ## Coordinator for CampDock's mutually-exclusive 2nd-row hover-unfurl sky ribbons
-## (MaterialsRibbon + SystemRibbon), diagonal hover-bridge grace timer, and sky canopy animation.
+## (MaterialsRibbon, ExpeditionRibbon, SystemRibbon), diagonal hover-bridge grace timer, and sky canopy animation.
 
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const Glossary = preload("res://scripts/contracts/glossary.gd")
+const TeamStatus = preload("res://scripts/contracts/expedition_team_status.gd")
+const MapChrome = preload("res://scripts/views/expedition/expedition_map_chrome.gd")
 const Ribbon = preload("res://scripts/views/shared/sky_hover_ribbon.gd")
+const SECOND_ROW_FONT_SIZE := 11
 
 signal canopy_changed(value: float)
 signal storehouse_requested
@@ -15,6 +19,8 @@ signal chrome_dirty
 var host: Control
 var materials_ribbon: SkyHoverRibbon
 var system_ribbon: SkyHoverRibbon
+var expedition_ribbon: SkyHoverRibbon
+var _team_rows: Array[Dictionary] = []
 var system_menu_btn: Button
 var system_settings_btn: Button
 var system_save_row: Button
@@ -27,6 +33,7 @@ var _canopy_tween: Tween
 var _ribbon_y := 28.0
 var _ribbon_h := 26.0
 var _utility_margin_r := 8.0
+var _expedition_right_fn: Callable
 var _resource_rect_fn: Callable = Callable()
 var _utility_rect_fn: Callable = Callable()
 var _is_res_point_fn: Callable = Callable()
@@ -47,7 +54,8 @@ func setup(
 	p_resource_rect_fn: Callable,
 	p_utility_rect_fn: Callable,
 	p_is_res_point_fn: Callable,
-	p_active_page_fn: Callable
+	p_active_page_fn: Callable,
+	p_expedition_right_fn: Callable
 ) -> void:
 	host = p_host
 	_nav_refs = p_nav
@@ -59,9 +67,11 @@ func setup(
 	_utility_rect_fn = p_utility_rect_fn
 	_is_res_point_fn = p_is_res_point_fn
 	_active_page_fn = p_active_page_fn
+	_expedition_right_fn = p_expedition_right_fn
 	_ensure_close_timer()
 	_build_materials_ribbon(p_resources, p_base_keys)
 	_build_system_ribbon()
+	_build_expedition_ribbon()
 
 
 func _ensure_close_timer() -> void:
@@ -123,12 +133,96 @@ func _build_materials_ribbon(resources: Array[Dictionary], base_keys: Dictionary
 		amt_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		amt_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		amt_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		UI.apply_sky_ink(amt_l, UI.SKY_INK, 12, 0.42, 0.78)
+		UI.apply_sky_ink(amt_l, UI.SKY_INK, SECOND_ROW_FONT_SIZE, 0.42, 0.78)
 		inner.add_child(amt_l)
 		item_btn.add_child(wrap)
 		wrap.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		materials_ribbon.row.add_child(item_btn)
 		materials_rows[key] = {"button": item_btn, "icon": ico, "amount": amt_l, "wrap": wrap, "color": String(entry.color)}
+
+
+func _build_expedition_ribbon() -> void:
+	var trigger: Button = _nav_refs.expedition
+	expedition_ribbon = _create_ribbon("ExpeditionRibbon", 0.0, 10)
+	trigger.mouse_entered.connect(open_expedition)
+	trigger.mouse_exited.connect(schedule_close_check)
+	trigger.pressed.connect(close_all)
+	for team in 2:
+		var group := HBoxContainer.new()
+		group.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		group.add_theme_constant_override("separation", 3)
+		expedition_ribbon.row.add_child(group)
+		var flag := TextureRect.new()
+		flag.texture = MapChrome.team_banner_texture(team, &"dark")
+		flag.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		flag.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		flag.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		flag.custom_minimum_size = Vector2(15, 15)
+		flag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		group.add_child(flag)
+		var caption := Label.new()
+		UI.apply_sky_ink(caption, UI.SKY_INK, SECOND_ROW_FONT_SIZE, 0.42, 0.78)
+		caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		group.add_child(caption)
+		var pie := Control.new()
+		pie.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pie.custom_minimum_size = Vector2(9, 9)
+		pie.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		pie.draw.connect(_draw_expedition_pie.bind(pie, team))
+		group.add_child(pie)
+		_team_rows.append({"caption": caption, "pie": pie, "progress": 0.0})
+		set_team_status(team, {})
+
+
+func set_team_status(team: int, snapshot: Dictionary) -> void:
+	if team < 0 or team >= _team_rows.size():
+		return
+	var entry := _team_rows[team]
+	var caption: Label = entry.caption
+	var pie: Control = entry.pie
+	var kind := TeamStatus.kind(snapshot)
+	var show_pie := kind == TeamStatus.Kind.STAGE
+	var label := TeamStatus.label(snapshot)
+	if caption.text != label or pie.visible != show_pie:
+		caption.text = label
+		caption.accessibility_name = "%s，%s" % [Glossary.team_name(team), label]
+		caption.add_theme_color_override("font_color", Color("ffae96") if kind == TeamStatus.Kind.FAILED else UI.SKY_INK)
+		pie.visible = show_pie
+		if expedition_ribbon.visible:
+			arrange()
+	var progress := clampf(float(snapshot.get("progress", 1.0 if snapshot.has("settlement") else 0.0)), 0.0, 1.0)
+	if not is_equal_approx(float(entry.progress), progress):
+		entry.progress = progress
+		if expedition_ribbon.visible and show_pie:
+			pie.queue_redraw()
+
+
+func _draw_expedition_pie(pie: Control, team: int) -> void:
+	var center := pie.size * 0.5
+	var radius := 4.0
+	pie.draw_circle(center, radius, Color(UI.SKY_INK, 0.26), true, -1.0, true)
+	var progress := float(_team_rows[team].progress)
+	if progress >= 1.0:
+		pie.draw_circle(center, radius, UI.SKY_INK, true, -1.0, true)
+	elif progress > 0.0:
+		var end := -PI * 0.5 + TAU * progress
+		var points := PackedVector2Array([center])
+		var steps := maxi(2, ceili(progress * 20.0))
+		for i in range(steps + 1):
+			points.append(center + Vector2.from_angle(lerpf(-PI * 0.5, end, float(i) / steps)) * radius)
+		pie.draw_colored_polygon(points, UI.SKY_INK)
+
+
+func _expedition_trigger_rect() -> Rect2:
+	var trigger: Button = _nav_refs.expedition
+	return Rect2(trigger.position, trigger.size)
+
+
+func open_expedition() -> void:
+	_open_exclusive(expedition_ribbon)
+	for entry in _team_rows:
+		entry.pie.queue_redraw()
 
 
 func _build_system_ribbon() -> void:
@@ -192,7 +286,7 @@ func is_system_open() -> bool:
 
 
 func is_any_open() -> bool:
-	return is_materials_open() or is_system_open()
+	return is_materials_open() or is_system_open() or expedition_ribbon.visible
 
 
 func cancel_close_check() -> void:
@@ -218,7 +312,7 @@ func point_in_active_zone(p: Vector2) -> bool:
 		var sys_rect := Rect2(system_menu_btn.position, system_menu_btn.size)
 		if system_ribbon.contains_hover_bridge(p, sys_rect):
 			return true
-	return false
+	return expedition_ribbon.contains_hover_bridge(p, _expedition_trigger_rect())
 
 
 func _check_hover_close() -> void:
@@ -274,6 +368,11 @@ func arrange() -> void:
 		var util_rect: Rect2 = _utility_rect_fn.call() if _utility_rect_fn.is_valid() else Rect2()
 		var anchor_r := util_rect.end.x if util_rect.has_area() else (w - _utility_margin_r)
 		system_ribbon.arrange_in(w, anchor_r)
+	if is_instance_valid(expedition_ribbon):
+		# Align the status text with the button caption even when its pie sits to the right.
+		var right_pie: Control = _team_rows.back().pie
+		var pie_space := right_pie.custom_minimum_size.x + 3.0 if right_pie.visible else 0.0
+		expedition_ribbon.arrange_in(w, float(_expedition_right_fn.call()) + 2.0 + pie_space)
 
 
 func sync_materials_widths() -> void:
@@ -282,7 +381,7 @@ func sync_materials_widths() -> void:
 		var btn: Button = entry.button
 		var amt_l: Label = entry.amount
 		var font := amt_l.get_theme_font("font")
-		var tw := ceilf(font.get_string_size(amt_l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x) if font != null else 14.0
+		var tw := ceilf(font.get_string_size(amt_l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, SECOND_ROW_FONT_SIZE).x) if font != null else 14.0
 		btn.custom_minimum_size = Vector2(4.0 + 15.0 + 3.0 + tw + 4.0, 24.0)
 
 
@@ -302,11 +401,8 @@ func update_material_row(key: String, compact_text: String, amount: int) -> void
 func open_materials() -> void:
 	if not is_instance_valid(materials_ribbon):
 		return
-	if is_system_open():
-		system_ribbon.visible = false
 	sync_materials_widths()
-	_show_ribbon(materials_ribbon)
-	chrome_dirty.emit()
+	_open_exclusive(materials_ribbon)
 
 
 func toggle_materials() -> void:
@@ -321,14 +417,10 @@ func toggle_materials() -> void:
 func open_system() -> void:
 	if not is_instance_valid(system_ribbon) or not is_instance_valid(system_menu_btn):
 		return
-	if is_materials_open():
-		materials_ribbon.visible = false
 	var cur_page: String = String(_active_page_fn.call()) if _active_page_fn.is_valid() else ""
 	if is_instance_valid(system_settings_btn):
 		system_settings_btn.add_theme_color_override("font_color", Color("ffe7b5") if cur_page == "settings" else UI.SKY_INK)
-	_show_ribbon(system_ribbon)
-	utility_visibility_changed.emit(true)
-	chrome_dirty.emit()
+	_open_exclusive(system_ribbon)
 
 
 func toggle_system() -> void:
@@ -340,15 +432,21 @@ func toggle_system() -> void:
 	open_system()
 
 
+func _open_exclusive(active: SkyHoverRibbon) -> void:
+	for ribbon in [materials_ribbon, system_ribbon, expedition_ribbon]:
+		if ribbon != active:
+			ribbon.hide()
+	_show_ribbon(active)
+	utility_visibility_changed.emit(active == system_ribbon)
+	chrome_dirty.emit()
+
+
 func close_all() -> bool:
 	cancel_close_check()
-	var changed := false
-	if is_materials_open():
-		materials_ribbon.visible = false
-		changed = true
-	if is_system_open():
-		system_ribbon.visible = false
-		changed = true
+	var changed := is_any_open()
+	if changed:
+		for ribbon in [materials_ribbon, system_ribbon, expedition_ribbon]:
+			ribbon.hide()
 	if changed or canopy_expand > 0.001:
 		_animate_canopy(false)
 		utility_visibility_changed.emit(false)
@@ -366,5 +464,6 @@ func dismiss_on_outside_click(event: InputEvent) -> void:
 			var in_mat := is_materials_open() and (Rect2(materials_ribbon.position, materials_ribbon.size).has_point(p) or (_is_res_point_fn.is_valid() and bool(_is_res_point_fn.call(p))))
 			var sys_rect := Rect2(system_menu_btn.position, system_menu_btn.size) if is_instance_valid(system_menu_btn) else Rect2()
 			var in_sys := is_system_open() and system_ribbon.contains_direct_hit(p, sys_rect)
-			if not in_mat and not in_sys:
+			var in_exp := expedition_ribbon.contains_direct_hit(p, _expedition_trigger_rect())
+			if not in_mat and not in_sys and not in_exp:
 				close_all()

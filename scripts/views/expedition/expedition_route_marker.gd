@@ -164,7 +164,7 @@ func refresh_art() -> void:
 	if illustration==null:return
 	var assignment: Dictionary = entry.get("assignment", {})
 	battle_team = int(assignment.team) if assignment.get("state") == "battle" else -1
-	battle_flag = ExpeditionMapChrome.team_banner_texture(battle_team, true) if battle_team >= 0 else null
+	battle_flag = ExpeditionMapChrome.team_banner_texture(battle_team) if battle_team >= 0 else null
 	var region := atlas_region()
 	if not illustration.texture is AtlasTexture or illustration.texture.region!=region:
 		var tile := UI.Icons.texture("expedition/" + landmark_id())

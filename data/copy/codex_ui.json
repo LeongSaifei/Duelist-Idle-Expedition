@@ -82,7 +82,6 @@
 	"achievement_page.render.card_status_text_3": "已达成",
 	"achievement_page.render.card_status_text_4": "尚未发现",
 	"achievement_page.update_stage_counts.pend_note": " 待[[term:VERBS/claim]] %d",
-	"achievement_page.update_stage_header.text": "%s 已识 %d 桩",
 	"codex_entry_presenter.refresh_detail.vol_name": "人物卷",
 	"codex_entry_presenter.refresh_detail.host_detail_name_text": "未知首领",
 	"codex_entry_presenter.refresh_detail.host_detail_name_text_2": "未知魔物",

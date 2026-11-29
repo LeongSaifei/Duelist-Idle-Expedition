@@ -3,6 +3,7 @@ const Layer=preload("res://scripts/views/expedition/expedition_battle_layer.gd")
 const Examples=preload("res://scripts/battle_art/board_art_examples.gd")
 const Game=preload("res://scenes/ui/game_view.tscn")
 const Model=preload("res://scripts/models/game_model.gd")
+const MapChrome = preload("res://scripts/views/expedition/expedition_map_chrome.gd")
 var checks:=0
 var failures:=0
 func check(value: bool,message: String) -> void:
@@ -101,11 +102,32 @@ func run() -> void:
 	check(is_equal_approx(battle._effects.life.leaves.scale.x,next.size.x/10),"GPU leaves scale in world units alongside the arena")
 	check(battle._art.build_count==builds,"camera movement does not rebuild terrain or navigation data")
 	var pan_start:=Vector2(900,650)
+	var actor: AnimatedSprite2D = battle._sprites.r
+	var pose_before_pan := actor.position
 	motion(pan_start);button(pan_start,MOUSE_BUTTON_MIDDLE)
 	motion(pan_start+Vector2(37,-24),Vector2(37,-24),MOUSE_BUTTON_MASK_MIDDLE)
+	var board_delta: Vector2 = battle._board_rect().position - next.position
+	check(not board_delta.is_zero_approx() and (actor.position - pose_before_pan).is_equal_approx(board_delta),
+		"actor feet move with the board in the input frame before any animation interpolation")
+	var moving_state := state.duplicate(true)
+	moving_state.units[0].position += Vector2(0.1, 0.1)
+	layer.set_snapshot(moving_state)
+	battle.set_process(false)
+	var movement_remaining: Vector2 = battle._sprite_targets.r - actor.position
+	motion(pan_start+Vector2(31,-19),Vector2(-6,5),MOUSE_BUTTON_MASK_MIDDLE)
+	check(not movement_remaining.is_zero_approx() and movement_remaining.is_equal_approx(battle._sprite_targets.r - actor.position),
+		"panning preserves a moving unit's interpolation without introducing camera lag")
+	motion(pan_start+Vector2(37,-24),Vector2(6,-5),MOUSE_BUTTON_MASK_MIDDLE)
+	battle._shake_offset = Vector2(2, 3)
+	battle._apply_shake_offset()
+	check(battle._actors.position.is_zero_approx() and battle._overlay.position.is_zero_approx(),
+		"combat shake cannot offset the actor layers from the board during a drag")
+	battle._shake_offset = Vector2.ZERO
 	button(pan_start+Vector2(37,-24),MOUSE_BUTTON_MIDDLE,false);await frame()
 	check((battle._board_rect().position-next.position).distance_to(Vector2(37,-24))<.001,"middle-button drag moves the whole battlefield in viewport pixels")
 	check(not battle._panning,"releasing middle mouse ends the drag")
+	layer.set_snapshot(state)
+	battle.set_process(false)
 	var fixed: Rect2=battle._board_rect()
 	motion(pan_start);button(pan_start,MOUSE_BUTTON_LEFT)
 	motion(pan_start+Vector2(15,0),Vector2(15,0),MOUSE_BUTTON_MASK_LEFT);button(pan_start,MOUSE_BUTTON_LEFT,false)
@@ -203,7 +225,7 @@ func run() -> void:
 		and live_layer.abort_button.size == Vector2(60, 42),
 		"retreat confirmation fits without shifting the other controls after window UI effects bind")
 	live_layer.disarm_retreat_if_armed()
-	check(live_layer.command_team_buttons[0].text == "当前" and live_layer.command_team_buttons[1].text == "未出征"
+	check(live_layer.command_team_buttons[0].text == "当前" and live_layer.command_team_buttons[1].text == "闲置"
 		and live_layer.command_team_buttons[1].disabled,
 		"combat team flags identify the current team and disable the idle team")
 	var next_wave := state.duplicate(true)
@@ -230,22 +252,53 @@ func run() -> void:
 		"moving out leaves the current wave announcement visible")
 	await create_timer(0.7).timeout
 	check(live_layer.hud_status_face.visible and not live_layer.wave_title.visible
-		and live_layer.wave_label.text == "3/3" and live_layer.hud.get_global_rect() == stage_strip,
+		and live_layer.wave_label.text == "3/3 波" and live_layer.hud.get_global_rect() == stage_strip,
 		"the same panel restores current wave progress after the announcement")
+	var surface := &"dark" if live_layer._hud_palette.dark else &"light"
+	check(live_layer.team_flag.texture == MapChrome.team_banner_texture(0, surface)
+		and live_layer.team_flag.get_global_rect().end.x < live_layer.stage_label.global_position.x
+		and live_layer.stage_label.get_global_rect().end.x < live_layer.wave_label.global_position.x,
+		"the compact status caption reads team flag, stage title, then wave progress")
+	var resting := state.duplicate(true)
+	resting.team = 1
+	resting.waves = 4
+	resting.wave_pause = true
+	resting.wave_pause_remaining = 0.8
+	game.expedition.set_battle(resting, 1)
+	game.expedition.focus_team(1)
+	await frame()
+	check(live_layer.team_flag.texture == MapChrome.team_banner_texture(1, surface)
+		and live_layer.wave_label.text == "下波 0.8 秒" and live_layer.hud.get_global_rect() == stage_strip,
+		"switching teams to an intermission replaces wave progress with its countdown in the same panel")
+	var ticking := resting.duplicate(true)
+	ticking.wave_pause_remaining = 0.3
+	game.expedition.set_battle(ticking, 1)
+	await frame()
+	check(live_layer.wave_label.text == "下波 0.3 秒", "each intermission snapshot updates the remaining seconds")
+	var resumed := ticking.duplicate(true)
+	resumed.wave = 1
+	resumed.wave_pause = false
+	game.expedition.set_battle(resumed, 1)
+	await frame()
+	check(live_layer.wave_label.text == "2/4 波", "the next wave restores the fraction")
+	game.expedition.focus_team(0)
+	game.expedition.set_battle({}, 1)
 	var duel_state := state.duplicate(true)
 	duel_state.waves = 1
 	duel_state.duel = true
 	duel_state.boss_title = "古树守望者"
 	duel_state.units.append({"id":"boss","visual":"Monsters/Swamp/FungalGiant","team":"blue","boss":true,"position":Vector2(7,4),"hp":120.0,"max_hp":200.0})
 	duel_state.damage_popups = [{"serial": 901, "target_id": "boss", "source_id": "r", "position": Vector2(7, 4), "amount": 42.0, "kind": "melee", "life": 0.5, "duration": 0.58}]
-	duel_state.wave_pause = true
-	duel_state.wave_pause_remaining = 0.8
+	duel_state.wave_seconds = 10.0
+	duel_state.wave_elapsed = 7.2
 	duel_state.playback_speed = 2.0
 	duel_state.paused = true
 	game.expedition.set_battle(duel_state);await frame()
 	check(live_layer.tug_of_war_bar != null and is_equal_approx(live_layer.tug_of_war_bar.ally_share, 80.0 / 200.0), "tug-of-war momentum bar reflects live ally vs enemy HP balance")
-	check(live_layer.wave_label.text.contains("古树守望者") and live_layer.battle_detail.visible,
-		"duel header shows the boss title and integrates the rest countdown")
+	check(live_layer.wave_label.text == "1/1 波" and not live_layer.wave_bar.visible,
+		"single-wave duels show their wave count above the boss health bar")
+	check(live_layer.wave_timeout_warning.visible and live_layer.wave_timeout_warning.text == "3 秒",
+		"the active-wave timeout warning remains separate from the centered status caption")
 	check(live_layer.speed_button.text == "2×" and live_layer.pause_button.text == "继续" and live_layer.battle_view._popups.size() == 1, "playback controls and restrained pixel damage popups reflect live combat state")
 	check(not live_layer.roster_label.visible and live_layer.pause_scrim.mouse_filter == Control.MOUSE_FILTER_IGNORE and live_layer.pause_redeploy_button.visible, "top HUD omits redundant roster_label and interactive pause leaves battlefield inspectable with a redeploy button")
 	# 战前布阵态交互：顶部共用菜单，拖拽落格仍触发 deployment_drop_requested。

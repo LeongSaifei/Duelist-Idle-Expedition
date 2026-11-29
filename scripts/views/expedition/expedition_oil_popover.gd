@@ -74,7 +74,7 @@ func _build() -> void:
 	head.add_theme_constant_override("separation", 8)
 	col.add_child(head)
 
-	team_icon = UI.texture_rect(MapChrome.team_banner_texture(0, true), 16)
+	team_icon = UI.texture_rect(MapChrome.team_banner_texture(0), 16)
 	team_icon.custom_minimum_size = Vector2(16, 16)
 	head.add_child(team_icon)
 
@@ -131,7 +131,7 @@ func set_motion_enabled(enabled: bool) -> void:
 
 func present(forge_snap: Dictionary, selected_team: int) -> void:
 	_selected_team = clampi(selected_team, 0, TEAM_COLORS.size() - 1)
-	team_icon.texture = MapChrome.team_banner_texture(_selected_team, true)
+	team_icon.texture = MapChrome.team_banner_texture(_selected_team)
 	var tname := Glossary.team_name(_selected_team)
 	title_label.text = GameText.battle_ui("expedition_oil_popover.present.title_label_text") % tname
 	title_label.add_theme_color_override("font_color", TEAM_COLORS[_selected_team])

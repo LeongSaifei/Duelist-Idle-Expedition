@@ -53,13 +53,11 @@ var _hud_visual: Dictionary = {}
 var _hud_palette: Dictionary = {}
 var stage_label: Label
 var battle_notice: Label
-## 关卡名旁边那一小块"一队 / 二队"。两支队伍可以同时在不同关卡上打，
-## 顶部不写清楚是哪一队，玩家切过来只会看到"同一关有两个进度"的错觉。
-var team_label: Label
+var team_flag: TextureRect
 ## 参战名单（名字 · 职业），悬浮与小窗时可退化为人数提示。
 var roster_label: Label
-var battle_detail: Label
 var wave_label: Label
+var wave_timeout_warning: Label
 var wave_bar: ProgressBar
 var tug_of_war_bar: Control
 var _wave_track: StyleBoxFlat
@@ -145,7 +143,6 @@ var _retreat_armed := false
 var _retreat_arm_timer := 0.0
 var _primary_settle_button: Button
 
-const FieldStandard = preload("res://scripts/views/expedition/expedition_hud_widgets.gd").FieldStandard
 const TugOfWarBar = preload("res://scripts/views/expedition/expedition_hud_widgets.gd").TugOfWarBar
 const AllyToken = preload("res://scripts/views/expedition/expedition_hud_widgets.gd").AllyToken
 const UnitInspectCard = preload("res://scripts/views/expedition/expedition_hud_widgets.gd").UnitInspectCard

@@ -12,13 +12,14 @@ signal team_focus_requested(team: int)
 signal closed
 signal sound_requested(kind: String, volume_db: float)
 
+const TeamStatus = preload("res://scripts/contracts/expedition_team_status.gd")
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Data = preload("res://scripts/models/game_data.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const Library = preload("res://scripts/views/shared/character_library.gd")
 const UIMotion = preload("res://scripts/views/shared/ui_motion.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
-const MapChrome = preload("res://scripts/views/expedition/expedition_map_chrome.gd")
 const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")
 
 const TEAM_COLORS: Array[Color] = [Color("b43726"), Color("2e5673")]
@@ -43,17 +44,17 @@ var _feedback_tween: Tween
 var veil: ColorRect
 var scroll_panel: PanelContainer
 var swap_button: Button
-var close_button: Button
 var feedback_label: Label
 var camp_panels: Array[PanelContainer] = []
 var camp_slots_rows: Array[HBoxContainer] = []
-var camp_meta_labels: Array[Label] = []
-var camp_active_badges: Array[Label] = []
+var camp_banners: Array[Button] = []
+var camp_meta_labels: Array[Array] = []
 var camp_lock_overlays: Array[Control] = []
 var camp_drop_overlays: Array[Control] = []
 var reserve_panel: PanelContainer
 var reserve_count_label: Label
 var inspect_strip_label: Label
+var reserve_scroller: ScrollContainer
 var reserve_row: HBoxContainer
 var reserve_empty_label: Label
 var reserve_drop_overlay: Control
@@ -466,28 +467,6 @@ func _build() -> void:
 		swap_teams_requested.emit())
 	head_row.add_child(swap_button)
 
-	close_button = Button.new()
-	close_button.name = "DualRosterCloseButton"
-	close_button.text = "×"
-	close_button.custom_minimum_size = Vector2(26, 26)
-	close_button.focus_mode = Control.FOCUS_NONE
-	close_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	UI.Typography.apply(close_button, &"heading")
-	close_button.add_theme_font_size_override("font_size", 16)
-	close_button.add_theme_color_override("font_color", UI.MUTED)
-	close_button.add_theme_color_override("font_hover_color", UI.INK)
-	close_button.add_theme_color_override("font_pressed_color", UI.SEAL)
-	var cn := UI.make_box(Color("e8dec8", 0.55), Color.TRANSPARENT, 3)
-	var ch := UI.make_box(Color("dfd2b5", 0.92), Color.TRANSPARENT, 3)
-	close_button.add_theme_stylebox_override("normal", cn)
-	close_button.add_theme_stylebox_override("hover", ch)
-	close_button.add_theme_stylebox_override("pressed", ch)
-	close_button.add_theme_stylebox_override("focus", ch)
-	close_button.pressed.connect(func():
-		sound_requested.emit("paper", -18.0)
-		close())
-	head_row.add_child(close_button)
-
 	var rule1 := ColorRect.new()
 	rule1.color = Color("9c8668", 0.20)
 	rule1.custom_minimum_size = Vector2(0, 1)
@@ -503,9 +482,10 @@ func _build() -> void:
 	camp_panels.clear()
 	camp_slots_rows.clear()
 	camp_meta_labels.clear()
-	camp_active_badges.clear()
+	camp_banners.clear()
 	camp_lock_overlays.clear()
 	camp_drop_overlays.clear()
+	var banner_group := ButtonGroup.new()
 	for t_idx in Data.EXPEDITION_TEAMS:
 		var camp := CampDropZone.new()
 		camp.name = "DualCamp_%d" % t_idx
@@ -520,7 +500,7 @@ func _build() -> void:
 			"content_margin_left": 12,
 			"content_margin_right": 12,
 			"content_margin_top": 10,
-			"content_margin_bottom": 26,
+			"content_margin_bottom": 16,
 		})
 		camp.add_theme_stylebox_override("panel", cbox)
 		var team_i := t_idx
@@ -542,65 +522,46 @@ func _build() -> void:
 		chead.add_theme_constant_override("separation", 6)
 		ccol.add_child(chead)
 
-		var banner_btn := Button.new()
-		banner_btn.focus_mode = Control.FOCUS_NONE
-		banner_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		banner_btn.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
-		var bhov := UI.make_box(Color("dfd3b8", 0.45), Color.TRANSPARENT, 3)
-		banner_btn.add_theme_stylebox_override("hover", bhov)
-		banner_btn.add_theme_stylebox_override("pressed", bhov)
-		banner_btn.pressed.connect(func():
+		var banner := Button.new()
+		banner.focus_mode = Control.FOCUS_NONE
+		banner.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		banner.toggle_mode = true
+		banner.button_group = banner_group
+		banner.accessibility_name = Glossary.team_name(t_idx)
+		UI.Typography.apply(banner, &"heading")
+		banner.add_theme_font_size_override("font_size", 14)
+		for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+			banner.add_theme_color_override(state, TEAM_COLORS[t_idx])
+		var normal := UI.make_box(Color.TRANSPARENT, Color.TRANSPARENT, 3, 0, 3.0, 2.0)
+		var highlight := UI.make_box(Color(TEAM_COLORS[t_idx], 0.10), Color.TRANSPARENT, 3, 0, 3.0, 2.0)
+		banner.add_theme_stylebox_override("normal", normal)
+		for state in ["hover", "pressed", "hover_pressed"]:
+			banner.add_theme_stylebox_override(state, highlight)
+		banner.custom_minimum_size.y = 24.0
+		UI.button_icon(banner, "expedition/team_a" if t_idx == 0 else "expedition/team_b", 20, &"light")
+		banner.add_theme_constant_override("h_separation", 5)
+		banner.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		banner.pressed.connect(func():
 			sound_requested.emit("paper", -17.0)
 			team_focus_requested.emit(team_i))
-		var brow_in := HBoxContainer.new()
-		brow_in.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		brow_in.add_theme_constant_override("separation", 5)
-		banner_btn.add_child(brow_in)
-		var bicon := UI.texture_rect(MapChrome.team_banner_texture(t_idx, true), 20)
-		bicon.custom_minimum_size = Vector2(20, 20)
-		brow_in.add_child(bicon)
-		var bname := Label.new()
-		bname.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		bname.text = Glossary.team_name(t_idx)
-		UI.Typography.apply(bname, &"heading")
-		bname.add_theme_font_size_override("font_size", 14)
-		bname.add_theme_color_override("font_color", TEAM_COLORS[t_idx])
-		brow_in.add_child(bname)
-		banner_btn.custom_minimum_size = Vector2(62, 24)
-		chead.add_child(banner_btn)
+		chead.add_child(banner)
+		camp_banners.append(banner)
 
-		var act_badge := Label.new()
-		act_badge.text = GameText.battle_ui("expedition_dual_roster.build.act_badge_text")
-		act_badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		UI.Typography.apply(act_badge, &"caption")
-		act_badge.add_theme_font_size_override("font_size", 10)
-		act_badge.add_theme_color_override("font_color", Color("faf4e6"))
-		var badge_box := UI.flat_box({
-			"bg_color": TEAM_COLORS[t_idx],
-			"corner_radius_top_left": 2,
-			"corner_radius_top_right": 2,
-			"corner_radius_bottom_left": 2,
-			"corner_radius_bottom_right": 2,
-			"content_margin_left": 5,
-			"content_margin_right": 5,
-			"content_margin_top": 1,
-			"content_margin_bottom": 1,
-		})
-		act_badge.add_theme_stylebox_override("normal", badge_box)
-		chead.add_child(act_badge)
-		camp_active_badges.append(act_badge)
-
-		var csp := Control.new()
-		csp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		chead.add_child(csp)
-
-		var meta_lbl := Label.new()
-		meta_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		UI.Typography.apply(meta_lbl, &"caption")
-		meta_lbl.add_theme_font_size_override("font_size", 11)
-		meta_lbl.add_theme_color_override("font_color", Color("5c4d3b"))
-		chead.add_child(meta_lbl)
-		camp_meta_labels.append(meta_lbl)
+		var meta := HBoxContainer.new()
+		meta.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		meta.alignment = BoxContainer.ALIGNMENT_END
+		meta.add_theme_constant_override("separation", 10)
+		chead.add_child(meta)
+		var labels: Array[Label] = []
+		for i in 3:
+			var label := Label.new()
+			label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			UI.Typography.apply(label, &"caption")
+			label.add_theme_font_size_override("font_size", 11)
+			label.add_theme_color_override("font_color", Color("5c4d3b"))
+			meta.add_child(label)
+			labels.append(label)
+		camp_meta_labels.append(labels)
 
 		var slots_row := HBoxContainer.new()
 		slots_row.name = "CampSlots_%d" % t_idx
@@ -622,12 +583,7 @@ func _build() -> void:
 		lock_ov.visible = false
 		lock_ov.draw.connect(func():
 			var ls := lock_ov.size
-			lock_ov.draw_rect(Rect2(-12.0, -10.0, ls.x + 24.0, ls.y + 36.0), Color("ede6d8", 0.28))
-			var txt := GameText.battle_ui("expedition_dual_roster.build.txt")
-			var tw := UI.Typography.CAPTION.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-			var pr := Rect2(roundf((ls.x - tw - 18.0) * 0.5), ls.y + 4.0, tw + 18.0, 18.0)
-			lock_ov.draw_rect(pr, Color("2b2118", 0.84))
-			lock_ov.draw_string(UI.Typography.CAPTION, Vector2(pr.position.x + 9.0, pr.position.y + 13.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("faf0d7")))
+			lock_ov.draw_rect(Rect2(-12.0, -10.0, ls.x + 24.0, ls.y + 26.0), Color("ede6d8", 0.28)))
 		camp.add_child(lock_ov)
 		camp_lock_overlays.append(lock_ov)
 
@@ -688,33 +644,27 @@ func _build() -> void:
 	inspect_strip_label.add_theme_color_override("font_color", Color("66543f"))
 	rhead.add_child(inspect_strip_label)
 
-	var scroller := ScrollContainer.new()
-	scroller.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroller.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	scroller.custom_minimum_size = Vector2(0, 114)
-	scroller.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rcol.add_child(scroller)
-
-	var rwrap := HBoxContainer.new()
-	rwrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rwrap.add_theme_constant_override("separation", 8)
-	scroller.add_child(rwrap)
+	reserve_scroller = ScrollContainer.new()
+	reserve_scroller.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	reserve_scroller.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	reserve_scroller.custom_minimum_size.y = 114.0
+	rcol.add_child(reserve_scroller)
 
 	reserve_row = HBoxContainer.new()
 	reserve_row.name = "DualReserveRow"
 	reserve_row.add_theme_constant_override("separation", 8)
-	rwrap.add_child(reserve_row)
+	reserve_scroller.add_child(reserve_row)
 
 	reserve_empty_label = Label.new()
 	reserve_empty_label.text = GameText.battle_ui("expedition_dual_roster.build.reserve_empty_label_text")
-	reserve_empty_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	reserve_empty_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	reserve_empty_label.custom_minimum_size.y = reserve_scroller.custom_minimum_size.y
 	reserve_empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	reserve_empty_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	UI.Typography.apply(reserve_empty_label, &"caption")
 	reserve_empty_label.add_theme_font_size_override("font_size", 12)
 	reserve_empty_label.add_theme_color_override("font_color", UI.MUTED)
 	reserve_empty_label.visible = false
-	rwrap.add_child(reserve_empty_label)
+	rcol.add_child(reserve_empty_label)
 
 	reserve_drop_overlay = Control.new()
 	reserve_drop_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -789,7 +739,8 @@ func present(projection: Dictionary, selected_team: int) -> void:
 	var cap := maxi(1, int(projection.get("party_limit", 5)))
 	var budget := maxi(1, int(projection.get("party_budget", 20)))
 
-	var sig := JSON.stringify([teams, cap, budget, _selected_team, _motion_enabled, members.keys().size()])
+	camp_banners[_selected_team].set_pressed_no_signal(true)
+	var sig := JSON.stringify([teams, cap, budget, _motion_enabled, members.keys().size()])
 	var owned_sig: Array = []
 	for id in members:
 		var m: Dictionary = members[id]
@@ -824,9 +775,11 @@ func present(projection: Dictionary, selected_team: int) -> void:
 			in_any_team[sid] = t
 			if members.has(sid):
 				total_power += int((members[sid] as Dictionary).get("power", 0))
-		camp_active_badges[t].visible = (t == _selected_team)
 		camp_lock_overlays[t].visible = team_locked[t]
-		camp_meta_labels[t].text = GameText.battle_ui("expedition_dual_roster.present.text") % [ids.size(), cap, team_costs[t], budget, total_power]
+		var labels := camp_meta_labels[t]
+		labels[0].text = "%d/%d" % [ids.size(), cap]
+		labels[1].text = GameText.battle_ui("expedition_dual_roster.present.cost") % [team_costs[t], budget]
+		labels[2].text = GameText.battle_ui("expedition_dual_roster.present.power") % total_power
 
 		var srow := camp_slots_rows[t]
 		for child in srow.get_children():
@@ -881,7 +834,23 @@ func present(projection: Dictionary, selected_team: int) -> void:
 		_wire_tile(tile)
 		reserve_row.add_child(tile)
 	reserve_empty_label.visible = reserve_entries.is_empty()
+	reserve_scroller.visible = not reserve_empty_label.visible
 	reserve_count_label.text = (GameText.battle_ui("expedition_dual_roster.present.reserve_count_label_text") % reserve_entries.size()) if not reserve_entries.is_empty() else ""
+
+
+func present_team_status(team: int, snapshot: Dictionary) -> void:
+	if team < 0 or team >= camp_banners.size():
+		return
+	var kind := TeamStatus.kind(snapshot)
+	var caption := "" if kind == TeamStatus.Kind.IDLE else TeamStatus.label(snapshot)
+	var banner := camp_banners[team]
+	if banner.text == caption:
+		return
+	banner.text = caption
+	banner.accessibility_name = CopyFormat.meta(Glossary.team_name(team), caption) if not caption.is_empty() else Glossary.team_name(team)
+	var ink := UI.SEAL if kind == TeamStatus.Kind.FAILED else TEAM_COLORS[team]
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		banner.add_theme_color_override(state, ink)
 
 
 func _wire_tile(tile: HeroTile) -> void:

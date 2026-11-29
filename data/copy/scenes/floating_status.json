@@ -2,11 +2,8 @@
 	"Root/ContentMargin/Body/Status/Header/Heading": {
 		"text": "[[term:SETTLEMENT_NAME]]休整"
 	},
-	"Root/ContentMargin/Body/Status/Detail": {
-		"text": "编队 2/2    [[term:STATS/cost]] 8/9"
-	},
 	"Root/ContentMargin/Body/Timing/Readout/ProgressLabel": {
-		"text": "下次产出 16 秒"
+		"text": "16秒"
 	},
 	"Root/ContentMargin/Body/Footer/StockLabel": {
 		"text": "库存"

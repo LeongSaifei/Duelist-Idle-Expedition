@@ -43,12 +43,13 @@
 
 ## 四、运行期多 Provider 架构与视图交互
 
-- **每队独立 `ExpeditionProvider` 实例**：`scripts/main.gd::_setup_expedition_teams()` 按 `Data.EXPEDITION_TEAMS` 创建 2 个独立 Provider 实例并互挂 `peers`，各自维护独立 `Expedition` 运行态、波次与 5 秒自动续战倒计时（`_repeat_clock`）；控制器通过 `.bind(team)` 路由信号，无需改写原有单队信号签名。
+- **每队独立 `ExpeditionProvider` 实例**：`scripts/main.gd::_setup_expedition_teams()` 按 `Data.EXPEDITION_TEAMS` 创建 2 个独立 Provider 实例并互挂 `peers`，各自维护独立 `Expedition` 运行态、波次与胜利后的 5 秒自动续战倒计时（`_repeat_clock`）；控制器通过 `.bind(team)` 路由信号，无需改写原有单队信号签名。
+- **队伍状态**：`expedition_team_status.gd` 从各队战斗快照统一生成「闲置」「第 N 关」「战败」。战斗和胜利续战倒计时显示关名，战败停在战报时显示「战败」，布阵和其余待命情况显示「闲置」。
 - **同关互斥门禁**：`_stage_gate(stage_index)` 检查 `occupied_by(stage_index)`；若另一队正在该关作战或处于结算倒计时，则阻止出发并在地图地标与状态栏标示占用队名（`甲队` / `乙队`）。
 - **页面视图状态（`1120 × 700` 固定画布）**：
   - `viewing_team = -1` 显示远征舆图，`0 / 1` 显示对应队伍战场；
   - 舆图通过地标上方的队旗和同色关名展示作战队伍。点击底部队旗可查看该队正在进行的布阵、作战或结算；战场提供返回地图的入口。
-  - 手动点击「出征」后自动切入该队战场；5 秒倒计时自动续战绝不抢夺玩家当前视图；
+  - 手动点击「出征」后自动切入该队战场；5 秒倒计时自动续战绝不抢夺玩家当前视图。战败立即解锁编队并保留战报，由玩家手动重试、重新布阵或返回舆图；
   - 底部 `PreparationRow` 提供 `[甲队]` / `[乙队]` 选队切签、编队拖拽与战备药油 / 符令快捷托盘。
 
 ---

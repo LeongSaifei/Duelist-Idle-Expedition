@@ -152,6 +152,9 @@
 
 | 术语 ID | 正式名 |
 | --- | --- |
+| `TEAM_STATUS/stage` | 第%s关 |
+| `TEAM_STATUS/idle` | 闲置 |
+| `TEAM_STATUS/defeated` | 战败 |
 | `TALENT_TIERS/weak` | 偏弱 |
 | `TALENT_TIERS/plain` | 普通 |
 | `TALENT_TIERS/good` | 良好 |
@@ -398,6 +401,7 @@ NPC 的日程与互动见 [营地邻里](gameplay/CAMP_NPCS.md)。
 | 场景 | 规范格式 | 接口调用 | 正例 / 反例 |
 | --- | --- | --- | --- |
 | 按钮、正文、角色与营火等级 | 统一 `Lv N`，大小写固定，间距由排版接口提供 | `CopyFormat.level(5)` / JSON `[[level:5]]` | `Lv 5` |
+| 升级预览 | 前后等级数字使用同一字号、字体与字色 | `CopyFormat.level_step(6, 7)` / `LevelBadge.set_transition(6, 7)` | `Lv 6 → 7` |
 | 装备强化等级 | 居所卷宗用 `Lv N`，其他使用通用 `+N` 格式的界面沿用原格式 | `CopyFormat.level(3)` / `CopyFormat.gear_level(3)` | `Lv 3` / `+3` |
 | 实体刀铭名称 | 基础名后直接接 `I`、`II` 或 `III` | `CopyFormat.inscription_name("疾风铭", 1)` | `疾风铭I` |
 | 中文句中计数 | 阿拉伯数字与前后汉字各留一个半角空格 | 文案模板 | `欢迎 4 位新邻里` |

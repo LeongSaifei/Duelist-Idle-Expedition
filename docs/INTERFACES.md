@@ -85,10 +85,10 @@
 | `map_presentation()` / `map_changed(texture, locations, selected_id)` | 返回或推送地图纹理、关卡列表与选中 ID |
 | `request_stage_selection()` / `request_stage(id)` / `request_team_selection()` / `request_deploy()` / `request_start()` | 响应玩家选关、编队、战前排兵布阵与显式出发操作；手动进关先入 `phase="deploy"` 布阵态，自动续战直启战斗 |
 | `move_deployment(hero_id, cell)` / `deploy_bench_hero(hero_id, cell)` / `recall_deployed_hero(hero_id)` / `quick_deploy_bench_hero(hero_id)` / `reset_deployment()` / `confirm_deployment()` / `cancel_deployment()` / `redeploy_current()` | 关内战前排兵布阵与纯备战席直拖编队（场上调位/互换、备战席拖入上阵/原地替换、拖出红区或右键下阵、双击快登、重置默认阵型、确认开战、取消返图，及暂停/结算一键调阵） |
+| 布阵快照 `bench_members` | 每个备战成员的 `deploy_targets` 为允许追加或替换的格子，`can_quick_deploy` 表示可双击加入空格。界面按合法格子置灰，执行时再次验证。 |
 | `preparation_changed(stage, team, valid, reason)` | 更新选择结果和开始条件 |
-| `battle_changed(snapshot)` | 推送当前布阵或战斗帧快照（`phase="deploy"` 表示战前布阵态）；空字典表示回到准备地图 |
+| `battle_changed(snapshot)` | 推送布阵、战斗或结算快照（`phase="deploy"` 表示布阵）；`progress` 为 0 到 1 的模拟进度，空字典表示回到准备地图。只有胜利自动续战时 `settlement.auto` 为真。 |
 | `abort_run()` / `settle_map()` / `settle_retry()` / `settle_next()` | 中止远征并返回地图／结算面板的返回、重玩、下一关出口 |
-| `activity_changed(title, description, fraction)` / `activity_cleared` | 更新／清除悬浮窗活动 |
 | `reset_session()` | 新旅团时清理旧关卡、任务和活动，取消旧的异步回调 |
 
 以下直接操作页面的接口继续保留；使用绑定方式时不要重复手动连接同一请求。
@@ -101,21 +101,15 @@
 | `set_provider_available(available: bool)` | PvE → 界面 | 接入完成后开放入口；传 `false` 同时清空准备状态 |
 | `set_preparation(stage_text: String, team_text: String, valid: bool, reason: String)` | PvE → 界面 | 更新关卡、队伍摘要、是否允许开始及状态文字 |
 | `reset_preparation()` | PvE → 界面 | 清除准备状态 |
+| `team_status_changed(team, snapshot)` | 远征页面 → 营地条和小悬浮窗 | 按队转发战斗快照，营地条与远征界面共用 [队伍状态契约](../scripts/contracts/expedition_team_status.gd) 读取「闲置」「第 N 关」「战败」。 |
 
 - 关卡 ID、队伍 ID、校验、战斗和奖励由 PvE 模块持有；界面只显示摘要、发送请求。
 - 先连接信号，再开放入口。点击开始后按钮立即禁用；需要重试时由 PvE 再次调用 `set_preparation(...)`。
 - 启动、读档、切页、修改成员不启动战斗。`game_model.gd` 的 `begin_battle()` 是旧原型入口，当前界面未调用。
 
-## PvE：悬浮窗进度
+## PvE：小悬浮窗队伍状态
 
-入口：`shell.floating_status`，实现位于 `scripts/views/shared/floating_status.gd`。
-
-| 接口 | 参数／约定 |
-| --- | --- |
-| `set_activity(title: String, description: String, fraction := -1.0)` | `fraction` 为 0—1；未知进度传 `-1`，隐藏进度条 |
-| `clear_activity()` | 活动结束或取消时调用，恢复营地状态 |
-
-显示活动不会开始战斗、计算奖励或修改资源；资源余额继续读取模型。临时活动不存档，重启后由 PvE 恢复真实状态再推送。
+入口为 `shell.floating_status`，实现位于 `scripts/views/shared/floating_status.gd`。远征控制器转接每队的 `team_status_changed(team, snapshot)`，小悬浮窗调用 `set_expedition_team_status(team, snapshot)` 更新抬头。两队均闲置时显示「营地休整」。营地产出倒计时、进度和余额由 `set_camp_status()` 独立更新。
 
 ## 美术：营地背景、设施
 
@@ -222,7 +216,7 @@
 | `rows` | `Array[Dictionary]` | 全部 62 条规范化成就行，顺序与 `GameData.ACHIEVEMENTS` 一致 |
 | `stages` | `Array[Dictionary]` | 阶段元信息副本（`{id, name, note}`） |
 | `unlocked` / `total` | `int` | 公开成就已解锁数 / 公开成就总数（42）；不含秘闻 |
-| `secret_unlocked` / `secret_total` | `int` | 秘闻已发现数 / 秘闻总数（20）；前端展示仅使用 `secret_unlocked`，严禁向未发现列表泄露总数 |
+| `secret_unlocked` / `secret_total` | `int` | 秘闻已发现数 / 秘闻总数（20）；这两项数值保留在快照内，功绩阁分类标题只显示「秘闻」 |
 | `pending_count` | `int` | 当前已解锁且待领取的条目数 |
 
 单行字段（`ROW_KEYS`，共 14 项）：

@@ -1,5 +1,6 @@
 extends VBoxContainer
 ## Preparation sends formation and departure requests to the gameplay modules.
+const TeamStatus = preload("res://scripts/contracts/expedition_team_status.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const MapCanvas = preload("res://scripts/views/expedition/expedition_page_canvas.gd")
 const FormationPresenter = preload("res://scripts/views/expedition/expedition_formation_presenter.gd")
@@ -59,6 +60,7 @@ signal battle_redeploy_requested
 signal settle_action_requested(action: String)
 signal region_changed
 signal settlement_state_changed(waiting: bool)
+signal team_status_changed(team: int, snapshot: Dictionary)
 signal sound_requested(kind: String, volume_db: float)
 signal codex_monster_requested(visual_id: String)
 signal forge_oil_requested(oil_id: String, team: int)
@@ -156,6 +158,7 @@ var _ui_theme: Dictionary = {}
 var _ambient_audio: Node
 var _ambient_audio_enabled := true
 var _team_icon_rects: Array[TextureRect] = []
+var _team_captions: Array[Label] = []
 var _team_overlay_nodes: Array[Control] = []
 var enemy_strip: HBoxContainer
 var _locked_preview: Dictionary = {}
@@ -480,8 +483,8 @@ func _refresh_tabs() -> void:
 		var label: String = Glossary.team_name(team_index)
 		if String(snap.get("phase", "")) == "deploy":
 			label += GameText.battle_ui("expedition_page.refresh_tabs_3")
-		elif settlement.is_empty():
-			label = CopyFormat.meta(label, snap.get("stage_name", GameText.battle_ui("expedition_page.refresh_tabs_4")))
+		elif TeamStatus.kind(snap) != TeamStatus.Kind.IDLE:
+			label = CopyFormat.meta(label, TeamStatus.label(snap))
 		else:
 			var left := int(settlement.get("countdown",0))
 			label += GameText.battle_ui("expedition_page.refresh_tabs_5") + ("" if left<=0 else " %ds"%left)
@@ -616,6 +619,8 @@ func open_dual_roster(hint := "") -> void:
 	close_oil_slip()
 	close_formation()
 	sound_requested.emit("paper", -16.0)
+	for team in Data.EXPEDITION_TEAMS:
+		dual_roster.present_team_status(team, team_snaps.get(team, {}))
 	dual_roster.open(_projection, selected_team)
 	if not hint.is_empty():
 		dual_roster.show_feedback(hint)
@@ -734,7 +739,7 @@ func has_audible_battle() -> bool:
 
 func is_team_fighting(team_index: int) -> bool:
 	var snapshot: Dictionary = team_snaps.get(team_index, {})
-	return not snapshot.is_empty() and snapshot.get("phase", "") != "deploy" and not snapshot.get("finished", false) and not snapshot.has("settlement")
+	return TeamStatus.is_fighting(snapshot)
 
 
 func set_battle(snapshot: Dictionary, team_index := 0) -> void:
@@ -744,6 +749,9 @@ func set_battle(snapshot: Dictionary, team_index := 0) -> void:
 		team_snaps.erase(team_index)
 	else:
 		team_snaps[team_index] = snapshot
+	team_status_changed.emit(team_index, snapshot)
+	if is_instance_valid(dual_roster) and dual_roster.visible:
+		dual_roster.present_team_status(team_index, snapshot)
 	_refresh_tabs()
 	if viewing_team >= 0 and not team_snaps.has(viewing_team):
 		viewing_team = -1
@@ -796,6 +804,8 @@ func set_provider_available(value: bool, _team_index := 0) -> void:
 		close_dual_roster()
 		close_oil_slip()
 		_cancel_departure()
+		for team in team_snaps.keys():
+			team_status_changed.emit(int(team), {})
 		team_maps.clear();team_prep.clear();team_snaps.clear()
 		selected_team=0;viewing_team=-1
 		_render_map();_render_view();reset_preparation()

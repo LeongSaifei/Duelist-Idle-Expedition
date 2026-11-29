@@ -2,6 +2,9 @@ extends PanelContainer
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const Bindings = preload("res://scripts/views/shared/scene_bindings.gd")
 const LevelBadge = preload("res://scripts/views/shared/level_badge.gd")
+const TeamStatus = preload("res://scripts/contracts/expedition_team_status.gd")
+const Glossary = preload("res://scripts/contracts/glossary.gd")
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 ## Desktop companion mini-widget ("案头微景卡片", 360x160).
 ## Features a full-bleed 36px living pixel camp horizon banner, hover-reveal quiet utility strip
@@ -17,7 +20,6 @@ signal storehouse_requested
 signal expedition_requested
 signal settings_requested
 signal quit_requested
-signal activity_changed(active: bool, fraction: float, title: String, description: String)
 
 var drag_handle: Button
 var camp_button: Button
@@ -26,11 +28,13 @@ var utility_strip: PanelContainer
 var hide_button: Button
 var settings_button: Button
 var quit_button: Button
+var heading_row: HBoxContainer
 var heading: Label
+var team_a_caption: Label
+var team_b_caption: Label
 var level_label: LevelBadge
 var season_icon: Control
 var weather_icon: Control
-var detail: RichTextLabel
 var progress: ProgressBar
 var progress_label: Label
 var yield_amounts: RichTextLabel
@@ -38,9 +42,8 @@ var resources: RichTextLabel
 var expand_button: Button
 var expedition_button: Button
 
-var activity := {}
-var camp := {}
-var expedition_settled := false
+var _team_captions: Array[Label] = []
+var _team_kinds: Array[int] = [TeamStatus.Kind.IDLE, TeamStatus.Kind.IDLE]
 
 # Live camp environment mirrored into the full-bleed 36px top micro-horizon banner
 var env_daylight := Vector3.ZERO
@@ -49,8 +52,6 @@ var env_weather := 0
 var env_snow_depth := 0.0
 var env_camp_level := 1
 
-var _camp_fill: StyleBoxFlat
-var _battle_fill: StyleBoxFlat
 var _utility_glass: StyleBoxFlat
 var _card_hovered := false
 var _resources_hovered := false
@@ -65,26 +66,21 @@ func _ready() -> void:
 
 	level_label.set_number_size(12)
 	level_label.set_ink(Color(0.243, 0.2, 0.157))
+	_team_captions.assign([team_a_caption, team_b_caption])
 	heading.mouse_filter = Control.MOUSE_FILTER_PASS
 	_style_controls()
 	_wire_interactions()
 	_sync_env_badges()
 	_sync_utility_visibility(true)
-	_render()
 
 
 func _style_controls() -> void:
-	_camp_fill = StyleBoxFlat.new()
-	_camp_fill.bg_color = Color("526d4a")
-	_camp_fill.border_width_top = 1
-	_camp_fill.border_color = Color(0.58, 0.72, 0.53, 0.72)
-	_camp_fill.set_corner_radius_all(2)
-
-	_battle_fill = StyleBoxFlat.new()
-	_battle_fill.bg_color = Color("b04833")
-	_battle_fill.border_width_top = 1
-	_battle_fill.border_color = Color(0.86, 0.50, 0.38, 0.75)
-	_battle_fill.set_corner_radius_all(2)
+	var camp_fill := StyleBoxFlat.new()
+	camp_fill.bg_color = Color("526d4a")
+	camp_fill.border_width_top = 1
+	camp_fill.border_color = Color(0.58, 0.72, 0.53, 0.72)
+	camp_fill.set_corner_radius_all(2)
+	progress.add_theme_stylebox_override("fill", camp_fill)
 
 	# Frosted warm-washi pill behind hover-revealed top-right utility trio (crisp on any sky!)
 	_utility_glass = StyleBoxFlat.new()
@@ -268,15 +264,6 @@ func set_environment(daylight: Vector3, season: int, weather: int, snow_depth :=
 		queue_redraw()
 
 
-func set_expedition_settled(settled: bool) -> void:
-	if expedition_settled == settled:
-		return
-	expedition_settled = settled
-	if is_instance_valid(expedition_button):
-		expedition_button.queue_redraw()
-	queue_redraw()
-
-
 func _sync_env_badges() -> void:
 	if is_instance_valid(season_icon):
 		season_icon.season = env_season
@@ -289,61 +276,54 @@ func _sync_env_badges() -> void:
 		camp_button.custom_minimum_size.x = 58.0 if env_camp_level >= 10 else 52.0
 
 
-func set_camp_status(description: String, resource_text: String, fraction: float, caption: String, yield_text: String = "") -> void:
-	camp = {"title": GameText.interface("floating_status.set_camp_status.title"), "detail": description, "progress": clampf(fraction, 0.0, 1.0), "caption": caption}
+func set_camp_status(resource_text: String, fraction: float, caption: String, yield_text: String = "") -> void:
 	if yield_amounts.source_text != yield_text:
 		yield_amounts.set_value(yield_text)
+	yield_amounts.visible = not yield_text.is_empty()
 	if resources.source_text != resource_text:
 		resources.set_value(resource_text)
-	_render()
+		if _resources_hovered:
+			queue_redraw()
+	progress.value = clampf(fraction, 0.0, 1.0) * 100.0
+	if progress_label.text != caption:
+		progress_label.text = caption
 
 
-func set_activity(title: String, description: String, fraction := -1.0) -> void:
-	# -1 means the provider has no measured progress; do not fabricate a percentage.
-	var measured := clampf(fraction, 0.0, 1.0) if is_finite(fraction) and fraction >= 0.0 else -1.0
-	activity = {"title": title, "detail": description, "progress": measured}
-	_render()
-	activity_changed.emit(true, measured, title, description)
-
-
-func clear_activity() -> void:
-	activity.clear()
-	_render()
-	activity_changed.emit(false, -1.0, "", "")
-
-
-func _render() -> void:
-	if heading == null:
+func set_expedition_team_status(team: int, snapshot: Dictionary) -> void:
+	if team < 0 or team >= _team_captions.size():
 		return
-	var in_activity := not activity.is_empty()
-	var status := activity if in_activity else camp
-	heading.text = str(status.get("title", GameText.interface("floating_status.set_camp_status.title")))
-	var description := str(status.get("detail", ""))
-	if detail.source_text != description:
-		detail.set_value(description)
-	yield_amounts.visible = not in_activity and not yield_amounts.source_text.is_empty()
-	var fraction := float(status.get("progress", -1.0))
-	progress.visible = fraction >= 0.0
-	progress.value = fraction * 100.0
-	if _camp_fill != null and _battle_fill != null:
-		progress.add_theme_stylebox_override("fill", _battle_fill if in_activity else _camp_fill)
-	progress_label.text = str(status.get("caption", "%d%%" % roundi(fraction * 100.0) if fraction >= 0.0 else GameText.interface("floating_status.render")))
-	if is_instance_valid(expedition_button):
-		expedition_button.queue_redraw()
+	var kind := TeamStatus.kind(snapshot)
+	var label := _team_captions[team]
+	var caption := "" if kind == TeamStatus.Kind.IDLE else TeamStatus.label(snapshot)
+	if _team_kinds[team] == kind and label.text == caption:
+		return
+	_team_kinds[team] = kind
+	label.text = caption
+	label.add_theme_color_override("font_color", UI.SEAL if kind == TeamStatus.Kind.FAILED else UI.INK)
+	label.accessibility_name = CopyFormat.meta(Glossary.team_name(team), caption) if not caption.is_empty() else ""
+	label.get_parent().visible = kind != TeamStatus.Kind.IDLE
+	heading.visible = not _has_team_status()
+	expedition_button.queue_redraw()
 	queue_redraw()
 
 
+func clear_team_status() -> void:
+	for team in _team_captions.size():
+		set_expedition_team_status(team, {})
+
+
+func _has_team_status() -> bool:
+	return _team_kinds.has(TeamStatus.Kind.STAGE) or _team_kinds.has(TeamStatus.Kind.FAILED)
+
+
 func _draw_expedition_pip() -> void:
-	if not is_instance_valid(expedition_button):
-		return
-	var in_activity := not activity.is_empty()
-	if not (in_activity or expedition_settled):
+	if not is_instance_valid(expedition_button) or not _has_team_status():
 		return
 	var s := expedition_button.size
 	var pip := Vector2(s.x - 5.0, 5.0)
 	expedition_button.draw_circle(pip, 4.2, Color(0.76, 0.27, 0.19, 0.24))
 	expedition_button.draw_circle(pip, 2.8, Color("faf4e6"))
-	expedition_button.draw_circle(pip, 1.9, Color("b83c2a") if expedition_settled else Color("cb5d3c"))
+	expedition_button.draw_circle(pip, 1.9, Color("b83c2a") if _team_kinds.has(TeamStatus.Kind.FAILED) else Color("cb5d3c"))
 
 
 func _draw_chevron(cx: float, cy: float, col: Color) -> void:
@@ -356,7 +336,7 @@ func _draw() -> void:
 	var h := size.y
 	if w < 80.0 or h < 64.0:
 		return
-	var in_activity := not activity.is_empty()
+	var in_activity := _has_team_status()
 	var banner_h := 36.0
 	var paper := Color("f6f0e2")
 
@@ -372,7 +352,7 @@ func _draw() -> void:
 	var top_c: Color = sky_tops[env_season].lerp(Color("414763"), dusk * 0.82).lerp(Color("19253e"), dark * 0.92)
 	var bot_c: Color = sky_bots[env_season].lerp(Color("dc9257"), dusk * 0.82).lerp(Color("344968"), dark * 0.86)
 	if in_activity:
-		# Subtle dramatic warm ember sky accent during active expedition combat
+		# Subtle warm sky tint while a team status is shown
 		top_c = top_c.lerp(Color("452a2e"), 0.34)
 		bot_c = bot_c.lerp(Color("c46945"), 0.30)
 
@@ -472,8 +452,8 @@ func _draw() -> void:
 
 	# 3. Left quiet bookmark status accent beside Heading
 	var accent := Color("b04833") if in_activity else Color("526d4a")
-	if is_instance_valid(heading):
-		var hy := heading.get_global_rect().position.y - global_position.y
+	if is_instance_valid(heading_row):
+		var hy := heading_row.get_global_rect().position.y - global_position.y
 		draw_rect(Rect2(6.0, hy + 4.0, 2.5, 13.0), accent)
 
 	# 4. Subtle footer hairline divider + hover highlight on clickable resource readout
@@ -490,4 +470,4 @@ func _draw() -> void:
 
 
 func finish_session_reset(_snapshot: Dictionary) -> void:
-	clear_activity()
+	clear_team_status()

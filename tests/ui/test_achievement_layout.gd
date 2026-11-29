@@ -12,7 +12,12 @@ func run(tree: SceneTree, check: Callable) -> void:
 	model.state.achievements=["camp_5"]
 	book.render(model.achievement_snapshot())
 	check.call(book.find_children("*","OptionButton",true,false).is_empty(),"achievements: redundant state dropdown is absent")
-	check.call(book.summary.text=="%d/%d"%[model.achievement_snapshot().unlocked,model.achievement_snapshot().total] and book.overall.value==model.achievement_snapshot().unlocked and book.overall.get_parent()==book.summary.get_parent(),"achievements: left progress bar and compact counter share actual public completion data")
+	var snapshot := model.achievement_snapshot()
+	var total := int(snapshot.total) + int(snapshot.secret_total)
+	check.call(book.summary.text == "%d/%d" % [int(snapshot.unlocked), total]
+		and book.overall.value == int(snapshot.unlocked) and book.overall.max_value == total
+		and book.overall.get_parent() == book.summary.get_parent(),
+		"achievements: the tally and bar count the whole catalog")
 	check.call(book.cards.camp_5.badge.burst==0.0,"achievements: existing unlocks do not replay celebration specks on first display")
 	model.state.achievements.append("camp_10")
 	book.render(model.achievement_snapshot())
@@ -25,6 +30,19 @@ func run(tree: SceneTree, check: Callable) -> void:
 		if book.scroll.get_global_rect().encloses(card.panel.get_global_rect()):
 			visible_count += 1
 	check.call(visible_count >= 12, "achievements: a 1080x440 page fits at least twelve complete cards")
+	var long_card: Dictionary = book.cards.npc_meet_all
+	var description: Label = long_card.description
+	check.call(description.get_line_count() >= 2 and description.get_visible_line_count() == description.get_line_count()
+		and _unclaimed_content_is_centered(long_card),
+		"achievements: the NPC collection condition wraps in full above its progress footer")
+	var original_description := description.text
+	description.text = original_description.repeat(4)
+	for frame in 4:
+		await tree.process_frame
+	check.call(description.get_line_count() > 2 and description.get_visible_line_count() == description.get_line_count()
+		and long_card.panel.get_global_rect().encloses(long_card.footer.get_global_rect()),
+		"achievements: the plaque grows beyond two lines and keeps the progress footer inside")
+	description.text = original_description
 	book.select_stage(2)
 	var selected: Button=book.stage_boxes[2].button
 	var active: StyleBoxFlat=selected.get_theme_stylebox("pressed")
@@ -55,6 +73,8 @@ func run(tree: SceneTree, check: Callable) -> void:
 			protected = protected and secret_card.panel.is_masked() and not secret_card.column.visible and not secret_card.title.visible and not secret_card.description.visible and not secret_card.status.visible and secret_card.status.text == "尚未发现" and not secret_card.reward.visible and not secret_card.bar.visible and not secret_card.panel.tooltip_text.contains(str(entry.name))
 	check.call(protected and not book.stage_boxes[4].button.tooltip_text.contains("/"), "achievements: undiscovered secrets hide identities, rewards and totals in every presentation")
 	book.select_stage(0)
+	for frame in 3:
+		await tree.process_frame
 	var card: Dictionary = book.cards.first_party
 	var hit_rect: Rect2 = card.panel.get_global_rect()
 	card.panel.mouse_entered.emit()
@@ -107,6 +127,9 @@ func run(tree: SceneTree, check: Callable) -> void:
 	await tree.process_frame
 	check.call(book.cards.level_5.footer.visible and book.cards.level_5.claim.visible and book.cards.level_5.reward.visible and not book.cards.level_5.bar.visible, "achievements: pending plaques foreground reward and claim button while omitting the redundant full progress bar")
 	check.call(book.cards.first_party.bar.visible and book.cards.first_party.status.visible and book.cards.first_party.status.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT, "achievements: in-progress plaques right-align progress counters flush with the card edge above the progress bar")
+	await tree.process_frame
+	check.call(_unclaimed_content_is_centered(book.cards.first_party), "achievements: progressing plaques center all three sections with equal gaps")
+	check.call(_unclaimed_content_is_centered(book.cards.level_5), "achievements: claimable plaques center all three sections with equal gaps")
 	book.select_stage(1, true)
 	check.call(sounds.has("ema_tap") and book.stage_label.text == "扎下营盘", "achievements: selecting category tab interactively emits wood tap sound and updates stage caption")
 	book.cards.level_5.panel.card_clicked.emit()
@@ -132,6 +155,8 @@ func run(tree: SceneTree, check: Callable) -> void:
 	# Verify 2D grid keyboard navigation, focus auto-advance, wake sway, and 15/15 public completion ritual.
 	book.select_stage(0)
 	await tree.process_frame
+	await tree.process_frame
+	check.call(_unclaimed_content_is_centered(book.cards.all_level_10), "achievements: blocked plaques center all three sections with equal gaps")
 	var ordered: Array[Dictionary] = book._visible_cards_in_order()
 	ordered[0].panel.grab_focus()
 	sounds.clear()
@@ -157,7 +182,10 @@ func run(tree: SceneTree, check: Callable) -> void:
 	book.render(model.achievement_snapshot())
 	book.show_pending_reward()
 	await tree.process_frame
-	check.call(book._public_complete and book.summary.text == "%d/%d" % [public_ids.size(), public_ids.size()] and book.get_selected_stage() == Contract.STAGE_ALL and book.has_pending_rewards(), "achievements: full public completion displays complete tally and show_pending_reward targets the all-items rack")
+	check.call(book.summary.text == "%d/%d" % [public_ids.size(), total]
+		and is_equal_approx(book._bar_target_ratio, float(public_ids.size()) / total)
+		and book.get_selected_stage() == Contract.STAGE_ALL and book.has_pending_rewards(),
+		"achievements: pending rewards count as completed and the bar stays proportional to the whole catalog")
 	book.select_stage(4)
 	sounds.clear()
 	var ev_jump := InputEventMouseButton.new()
@@ -187,7 +215,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(Contract.VALID_SOUNDS.all(func(kind): return UiAudio.ACHIEVEMENT_VOLUME_DB.has(kind)), "achievements: ui_audio centralizes volume presets for every contracted achievement sound")
 	check.call(UiAudio.HOVER_GLIDE_PITCHES.size() >= 4 and int(UiAudio.KIND_COOLDOWN_MS.get("ema_hover", 999)) <= 50 and int(UiAudio.KIND_COOLDOWN_MS.get("focus_tick", 999)) <= 35, "achievements: hover and focus Foley use tight responsive cooldowns with gentle glide pitch progression")
 
-	# Verify unlocked secret styling, 2-line wrapped descriptions, secret discovered counter (without "/"), keyboard-only focus ring, and Q/E tab cycling.
+	# Verify unlocked secret styling, 2-line wrapped descriptions, plain secret category caption, keyboard-only focus ring, and Q/E tab cycling.
 	book.set_motion_enabled(true)
 	var all_with_secrets: Array = public_ids.duplicate()
 	all_with_secrets.append_array(["lone_wolf", "even_keel"])
@@ -197,8 +225,13 @@ func run(tree: SceneTree, check: Callable) -> void:
 	book.select_stage(4)
 	await tree.process_frame
 	await tree.process_frame
-	check.call(book.stage_label.text == "秘闻 已识 2 桩" and not book.stage_label.text.contains("/"), "achievements: secret stage caption displays discovered count without leaking total")
-	check.call(book.cards.even_keel.panel.secret_state and book.cards.even_keel.description.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART and book.cards.even_keel.description.max_lines_visible == 2 and book.cards.even_keel.description.get_line_count() <= 2, "achievements: unlocked secret plaque enables secret styling and wraps long descriptions cleanly within two lines")
+	check.call(book.stage_label.text == "秘闻", "achievements: secret stage caption shows only the category name even after discovery")
+	check.call(book.cards.even_keel.panel.secret_state and book.cards.even_keel.description.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART
+		and book.cards.even_keel.description.max_lines_visible == -1,
+		"achievements: discovered secrets also support full wrapped descriptions")
+	check.call(book.summary.text == "%d/%d" % [all_with_secrets.size(), total] and book.overall.value == all_with_secrets.size()
+		and is_equal_approx(book._bar_target_ratio, float(all_with_secrets.size()) / total),
+		"achievements: discovering secrets advances the same counter and bar")
 	check.call(not book.cards.camp_5.badge.is_processing(), "achievements: resting unlocked badges stay calm without continuous idle processing")
 	var ev_mouse := InputEventMouseButton.new()
 	ev_mouse.pressed = true
@@ -413,3 +446,14 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(book.sections.columns==3 and not book.veranda_floor.visible and not book.shrine_neighbors.visible and book.scroll.get_h_scroll_bar().max_value <= book.scroll.get_h_scroll_bar().page, "achievements: a narrow page keeps three readable columns and hides veranda cleanly without horizontal overflow")
 	book.free()
 	await tree.process_frame
+
+
+func _unclaimed_content_is_centered(card: Dictionary) -> bool:
+	var title: Control = card.title
+	var description: Control = card.description
+	var footer: Control = card.footer
+	var column: Control = card.column
+	var title_gap := description.position.y - title.position.y - title.size.y
+	var footer_gap := footer.position.y - description.position.y - description.size.y
+	var bottom_padding := column.size.y - footer.position.y - footer.size.y
+	return footer.is_visible_in_tree() and title_gap > 0.0 and is_equal_approx(title_gap, footer_gap) and absf(title.position.y - bottom_padding) <= 1.0

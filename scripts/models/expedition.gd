@@ -17,6 +17,7 @@ extends RefCounted
 ## （sim.gd 里标了 [PvE 扩展] 的那几行），所以同职业的两个己方角色、以及敌方的
 ## 逐关成长都不会互相污染。
 
+const Glossary = preload("res://scripts/contracts/glossary.gd")
 const Data = preload("res://scripts/models/game_data.gd")
 const Sim = preload("res://scripts/battle_core/point_circle/sim.gd")
 const Config = preload("res://scripts/battle_core/point_circle/config.gd")
@@ -158,7 +159,7 @@ static func stage_name_at(index: int) -> String:
 		numeral = digits[number]
 	elif number < 100:
 		numeral = (digits[number / 10] if number >= 20 else "") + GameText.battle_ui("expedition.stage_name_at") + (digits[number % 10] if number % 10 > 0 else "")
-	return GameText.battle_ui("expedition.stage_name_at_2") % numeral
+	return Glossary.team_status("stage") % numeral
 
 
 static func is_duel(index: int) -> bool:

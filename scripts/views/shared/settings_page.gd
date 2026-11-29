@@ -14,7 +14,7 @@ const Calendar = preload("res://scripts/views/camp/camp_calendar.gd")
 const DeskArt = preload("res://scripts/views/shared/settings_desk_art.gd")
 const DESK_SHADER = preload("res://assets/settings/shaders/settings_desk.gdshader")
 
-## Emitted when the left-folio developer mode latch is toggled.
+## Emitted when developer mode is changed from the settings UI.
 signal developer_changed(enabled: bool)
 ## Emitted when a developer climate channel (`direction`/`wind`/`rain`/`snow`/`temperature`) changes; `null` restores auto.
 signal atmosphere_chosen(channel: String, amount: Variant)
@@ -129,49 +129,6 @@ class FolioTabStyle extends StyleBox:
 		elif hovered:
 			RenderingServer.canvas_item_add_rect(canvas, Rect2(x + 2.0, y + 1.0, rect.size.x - 4.0, rect.size.y - 2.0), Color(0.38, 0.28, 0.18, 0.08))
 			RenderingServer.canvas_item_add_rect(canvas, Rect2(x + 2.0, y + 6.0, 2.0, maxf(4.0, rect.size.y - 12.0)), Color(0.62, 0.26, 0.20, 0.42))
-
-
-## Restrained inlaid antique brass & vermilion seal clasp for 开发者模式 on the warm left folio.
-## Never heavier or darker than the primary heading or active bookmark tab.
-class BrassLatchStyle extends StyleBox:
-	var active := false
-	var hovered := false
-
-	func _draw(canvas: RID, rect: Rect2) -> void:
-		if rect.size.x < 16.0 or rect.size.y < 14.0:
-			return
-		var x := rect.position.x
-		var y := rect.position.y
-		var r := rect.end.x
-		var b := rect.end.y
-		var pts := PackedVector2Array([
-			Vector2(x + 3.0, y), Vector2(r - 3.0, y),
-			Vector2(r, y + 3.0), Vector2(r, b - 3.0),
-			Vector2(r - 3.0, b), Vector2(x + 3.0, b),
-			Vector2(x, b - 3.0), Vector2(x, y + 3.0),
-		])
-		if active:
-			# Sunlit warm antique-gold & washi clasp with crimson wax-seal bead (lightweight & cohesive).
-			RenderingServer.canvas_item_add_rect(canvas, Rect2(x + 1.0, y + 2.0, rect.size.x - 2.0, rect.size.y), Color(0.18, 0.12, 0.06, 0.12))
-			RenderingServer.canvas_item_add_polygon(canvas, pts, PackedColorArray([
-				Color("f7ebcd") if hovered else Color("f2e3be")
-			]))
-			RenderingServer.canvas_item_add_rect(canvas, Rect2(x + 3.0, y, rect.size.x - 6.0, 1.5), Color(0.99, 0.96, 0.86, 0.90))
-			RenderingServer.canvas_item_add_rect(canvas, Rect2(x + 3.0, b - 1.5, rect.size.x - 6.0, 1.5), Color("c49b4e"))
-			RenderingServer.canvas_item_add_rect(canvas, Rect2(x, y + 5.0, 3.0, maxf(4.0, rect.size.y - 10.0)), Color("9e4232"))
-		else:
-			RenderingServer.canvas_item_add_polygon(canvas, pts, PackedColorArray([
-				Color("ece1c8") if hovered else Color("e6dac0")
-			]))
-			RenderingServer.canvas_item_add_rect(canvas, Rect2(x + 3.0, y, rect.size.x - 6.0, 1.2), Color(0.24, 0.17, 0.10, 0.18))
-			RenderingServer.canvas_item_add_rect(canvas, Rect2(x + 3.0, b - 1.0, rect.size.x - 6.0, 1.0), Color(1.0, 0.98, 0.93, 0.65))
-		var dot := Vector2(x + 18.0, rect.get_center().y)
-		if active:
-			RenderingServer.canvas_item_add_circle(canvas, dot, 4.6, Color("cfa046"))
-			RenderingServer.canvas_item_add_circle(canvas, dot, 2.7, Color("a63d2d"))
-		else:
-			RenderingServer.canvas_item_add_circle(canvas, dot, 3.8, Color(0.32, 0.23, 0.14, 0.28))
-			RenderingServer.canvas_item_add_circle(canvas, dot, 2.0, Color("aa9779"))
 
 
 ## Carved ivory-and-cedar plaque StyleBox for OptionButton dropdowns (zero wireframe border).
@@ -553,10 +510,6 @@ func _setup_ledger_chrome() -> void:
 		button.mouse_entered.connect(func():
 			if i != selected_section and not button.disabled:
 				_play_sound("ema_hover"))
-
-	var adv_btn: Button = $Navigation/Body/AdvancedToggle
-	adv_btn.set_meta("ui_custom_audio", true)
-	_style_advanced_toggle(adv_btn)
 
 	for node in find_children("*", "CanvasItem", true, false):
 		if node is Button or node is TextureRect or node is HSlider:
@@ -1280,10 +1233,7 @@ func _connect_controls() -> void:
 
 	resized.connect(_arrange)
 	visibility_changed.connect(_arrange)
-	$Navigation/Body/AdvancedToggle.toggled.connect(func(enabled):
-		set_developer_mode(enabled)
-		_play_sound("brass_latch")
-		developer_changed.emit(enabled))
+	folio_plate.triple_clicked.connect(func(): _change_developer_mode(not advanced_open))
 
 	season_options.add_item(GameText.settings_ui("settings_page.connect_controls"))
 	weather_options.add_item(GameText.settings_ui("settings_page.connect_controls"))
@@ -1388,28 +1338,6 @@ func _style_auto_pill(button: Button) -> void:
 	button.add_theme_color_override("font_hover_pressed_color", UI.GREEN)
 
 
-func _style_advanced_toggle(button: Button) -> void:
-	var make_style := func(active: bool, hovered: bool) -> StyleBox:
-		var st := BrassLatchStyle.new()
-		st.active = active
-		st.hovered = hovered
-		st.content_margin_left = 26.0
-		st.content_margin_right = 18.0
-		st.content_margin_top = 6.0
-		st.content_margin_bottom = 6.0
-		return st
-	button.add_theme_stylebox_override("normal", make_style.call(false, false))
-	button.add_theme_stylebox_override("hover", make_style.call(false, true))
-	button.add_theme_stylebox_override("pressed", make_style.call(true, false))
-	button.add_theme_stylebox_override("hover_pressed", make_style.call(true, true))
-	button.add_theme_stylebox_override("focus", UI.ornament("00000000", "9e4232", 4, "focus"))
-	button.add_theme_color_override("font_color", UI.MUTED)
-	button.add_theme_color_override("font_hover_color", UI.INK)
-	button.add_theme_color_override("font_focus_color", UI.INK)
-	button.add_theme_color_override("font_pressed_color", UI.SEAL_PRESSED)
-	button.add_theme_color_override("font_hover_pressed_color", UI.SEAL_PRESSED)
-
-
 func _apply_date() -> void:
 	if not advanced_open:
 		return
@@ -1422,10 +1350,15 @@ func _apply_date() -> void:
 		_play_sound("locked_thud")
 
 
+func _change_developer_mode(enabled: bool) -> void:
+	set_developer_mode(enabled)
+	_play_sound("brass_latch")
+	developer_changed.emit(enabled)
+
+
 ## Shows or hides developer controls (`天象校准` and the `开发工具` folio) without emitting `developer_changed`.
 func set_developer_mode(enabled: bool) -> void:
 	advanced_open = enabled
-	$Navigation/Body/AdvancedToggle.set_pressed_no_signal(enabled)
 	editor.visible = enabled
 	editor.get_node("Error").hide()
 	if not enabled and selected_section == 4:
@@ -1710,7 +1643,7 @@ func reveal_control(control: Control) -> void:
 	for i in sections.size():
 		if sections[i].is_ancestor_of(control):
 			if i == 4 and not advanced_open:
-				$Navigation/Body/AdvancedToggle.button_pressed = true
+				_change_developer_mode(true)
 			select_section(i, true)
 			sections[i].call_deferred("ensure_control_visible", control)
 			return

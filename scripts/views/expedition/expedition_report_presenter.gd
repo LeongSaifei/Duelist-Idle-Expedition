@@ -569,7 +569,7 @@ static func _show_settlement(host: Control, data: Dictionary) -> void:
 	var first  := bool(data.get("first_clear", false))
 	var defeat_reason  := str(data.get("defeat_reason", ""))
 	var team  := str(data.get("team_label", ""))
-	var show_team  = (int(data.get("team", 0)) > 0 or (host.team_label != null and host.team_label.visible)) and not team.is_empty()
+	var show_team  = (int(data.get("team", 0)) > 0 or bool(host._last_snapshot.get("dual_active", false))) and not team.is_empty()
 	host.settle_title.text = GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_title_text") if mutual else (GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_title_text_2") if won else GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_title_text_3"))
 	if host.settle_seal is TriumphBanner:
 		var seal_glyph  := GameText.battle_ui("expedition_report_presenter.show_settlement.seal_glyph") if mutual else (GameText.battle_ui("expedition_report_presenter.show_settlement.seal_glyph_2") if won else GameText.battle_ui("expedition_report_presenter.show_settlement.seal_glyph_3"))

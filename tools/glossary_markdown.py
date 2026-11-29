@@ -104,7 +104,7 @@ def tables(root, terms, read_text=None):
             (f"`{group}/{key}`", name) for group in buckets for key, name in bucket(group)
         ])
 
-    yield "labels", reference(("TALENT_TIERS", "STATS", "VERBS", "FORGE_STATIONS", "SHOP_STATIONS"))
+    yield "labels", reference(("TEAM_STATUS", "TALENT_TIERS", "STATS", "VERBS", "FORGE_STATIONS", "SHOP_STATIONS"))
     yield "items", reference(("ITEMS", "INSCRIPTIONS", "OILS", "DOCTRINES", "KEEPSAKES"))
     yield "neighbors", table(("邻里 ID", "姓名", "头衔"), [
         (f"`{key}`", name, terms[f"NPC_TITLES/{key}"]) for key, name in bucket("NPC_NAMES")

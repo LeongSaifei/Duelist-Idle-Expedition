@@ -44,9 +44,6 @@ var presentation: Dictionary = {}
 var _domain_rev: Dictionary = {}
 var _camp_clock_text := "12:00"
 var camp_progress := {"fraction": 0.0, "remaining": 0.0}
-var _expedition_active := false
-var _expedition_settled := false
-var _expedition_fraction := -1.0
 var window_mode := WindowMode.new()
 var floating_status: PanelContainer
 var dragging_camp_time := false
@@ -101,7 +98,6 @@ var economy_open_button: Button
 var economy_repair_button: Button
 var economy_summary: Label
 var achievement_page: VBoxContainer
-var achievement_dot: Panel
 var codex_page: Control
 var codex_entry: Button
 var restore_available := false
@@ -178,13 +174,6 @@ func _sync_dock_progress() -> void:
 	if camp_dock == null:
 		return
 	camp_dock.set_camp_progress(float(camp_progress.get("fraction", 0.0)))
-
-func _sync_dock_expedition() -> void:
-	if camp_dock == null:
-		return
-	var viewing_expedition := management_window != null and management_window.visible and active_page == "expedition"
-	camp_dock.set_expedition_status(_expedition_active, _expedition_settled and not viewing_expedition, _expedition_fraction)
-
 
 func _ready() -> void:
 	_bind_scene()
@@ -569,20 +558,10 @@ func _bind_scene() -> void:
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and not event.double_click and event.position.y < camp_dock.TOP and (modal == null or not modal.visible):
 			if not camp_dock.is_resource_strip_point(event.position):
 				window_mode.drag(get_window()))
-	floating_status.activity_changed.connect(func(active: bool, fraction: float, _title: String, _description: String):
-		_expedition_active = active
-		_expedition_fraction = fraction
-		if active:
-			_expedition_settled = false
-		_sync_dock_expedition())
+	expedition.team_status_changed.connect(camp_dock.set_expedition_team_status)
 	expedition.region_changed.connect(_sync_audio_context)
 	pages.camp.room_changed.connect(_sync_audio_context)
-	expedition.settlement_state_changed.connect(func(waiting: bool):
-		_expedition_settled = waiting
-		_sync_audio_context()
-		if is_instance_valid(floating_status) and floating_status.has_method("set_expedition_settled"):
-			floating_status.set_expedition_settled(waiting)
-		_sync_dock_expedition())
+	expedition.settlement_state_changed.connect(func(_waiting: bool): _sync_audio_context())
 	refs.compact_dock.pressed.connect(_set_compact.bind(true))
 	refs.hide_dock.pressed.connect(_set_concealed.bind(true))
 	# 真隐藏之后窗口不在了，恢复入口只剩系统托盘 —— 托盘点一下就回到营地。
@@ -1167,7 +1146,6 @@ func _build_achievement_panel() -> void:
 	achievement_page.visible = false
 	pages.settings.get_parent().add_child(achievement_page)
 	pages["achievements"] = achievement_page
-	achievement_dot = nav.achievements.get_node("Plaque/Content/Caption/PendingReward")
 	achievement_page.claim_requested.connect(func(id: String):
 		action_requested.emit("claim_achievement", id))
 	if achievement_page.has_signal("npc_interact_requested"):
@@ -1177,11 +1155,6 @@ func _build_achievement_panel() -> void:
 			open_codex_entry("neighbors", npc_id))
 	if achievement_page.has_signal("npc_veranda_requested"):
 		achievement_page.npc_veranda_requested.connect(_open_neighbor_from_dock)
-
-func _refresh_achievement_badge() -> void:
-	var data: Dictionary = presentation.get("achievements", {})
-	var pending := int(data.get("pending_count", 0))
-	achievement_dot.visible = pending > 0
 
 func _build_codex_panel() -> void:
 	codex_page = CodexPage.new()
@@ -1516,9 +1489,6 @@ func _navigate(key: String) -> void:
 	active_page = key
 	if page_changed:
 		_services().bus.emit_page_navigated(prev_page, key)
-	if key == "expedition":
-		_expedition_settled = false
-	_sync_dock_expedition()
 	management_window.title = Glossary.window_title(key)
 	_apply_page_chrome(key, key == "expedition" and expedition.battle_running)
 	window_mode.set_management_layout("map" if key == "expedition" else "panel")

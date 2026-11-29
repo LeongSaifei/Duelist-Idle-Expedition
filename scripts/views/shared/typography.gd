@@ -10,6 +10,7 @@ const DISPLAY = preload("res://assets/fonts/profiles/display.tres")
 const PLAQUE = preload("res://assets/fonts/profiles/plaque.tres")
 const NUMERAL_SERIF = preload("res://assets/fonts/numerals/CrimsonPro-VF.ttf")
 const Spacing = preload("res://scripts/contracts/copy_spacing.gd")
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const ROLES := {
 	&"caption": {"font": CAPTION, "size": 12, "line_spacing": 3},
 	&"body": {"font": BODY, "size": 14, "line_spacing": 5},
@@ -21,7 +22,7 @@ const ROLES := {
 
 static var _level_tag_font: FontVariation
 static var _level_number_font: FontVariation
-static var _level_runs := RegEx.create_from_string(Spacing.LEVEL_PREFIX + "(\\d+)")
+static var _level_runs := RegEx.create_from_string(Spacing.LEVEL_PREFIX + "(\\d+)(" + CopyFormat.SEP_ARROW + "\\d+)?")
 
 
 static func level_font(prefix := false) -> FontVariation:
@@ -29,6 +30,12 @@ static func level_font(prefix := false) -> FontVariation:
 		_level_number_font = FontVariation.new()
 		_level_number_font.base_font = NUMERAL_SERIF
 		_level_number_font.variation_opentype = {&"wght": 720}
+		_level_number_font.opentype_features = {TextServerManager.get_primary_interface().name_to_tag("lnum"): 1}
+		# The heading arrow sits slightly above the lining figures' optical center.
+		var arrow_font := FontVariation.new()
+		arrow_font.base_font = CJK_SERIF
+		arrow_font.baseline_offset = 0.055
+		_level_number_font.fallbacks = [arrow_font]
 		_level_tag_font = FontVariation.new()
 		_level_tag_font.base_font = NUMERAL_SERIF
 		_level_tag_font.variation_opentype = {&"wght": 600}
@@ -79,6 +86,7 @@ static func draw_text(canvas: CanvasItem, font: Font, baseline: Vector2, value: 
 			if canvas != null:
 				draw_level(canvas, baseline + Vector2(offset, 0), number, size, ink)
 			offset += level_width(number, size)
+			offset += _draw_run(canvas, level_font(), baseline + Vector2(offset, 0), level.get_string(2), size, ink)
 			pos = level.get_end()
 	return offset + _draw_run(canvas, font, baseline + Vector2(offset, 0), value.substr(pos), size, ink)
 
@@ -106,7 +114,7 @@ static func _copy_runs(value: String, font: Font, size: int) -> Array[Array]:
 		runs.append([value.substr(pos, level.get_start() - pos), font, size])
 		runs.append([Spacing.LEVEL_TAG, level_font(true), level_tag_size(size)])
 		runs.append([level_gap(size), level.get_start()])
-		runs.append([level.get_string(1), level_font(), size])
+		runs.append([level.get_string(1) + level.get_string(2), level_font(), size])
 		pos = level.get_end()
 	runs.append([value.substr(pos), font, size])
 	return runs
@@ -125,7 +133,7 @@ static func add_level_runs(label: RichTextLabel, value: String, markup := false)
 		label.add_text(Spacing.LEVEL_TAG + Spacing.GAP)
 		label.pop()
 		label.push_font(level_font(), size)
-		label.add_text(level.get_string(1))
+		label.add_text(level.get_string(1) + level.get_string(2))
 		label.pop()
 		pos = level.get_end()
 	plain.call(value.substr(pos))

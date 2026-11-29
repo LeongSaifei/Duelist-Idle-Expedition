@@ -59,6 +59,11 @@
       "甲队",
       "乙队"
     ],
+    "TEAM_STATUS": {
+      "stage": "第%s关",
+      "idle": "闲置",
+      "defeated": "战败"
+    },
     "RESERVE_LABEL": "备战",
     "RESERVE_SEAT": "备战席",
     "BOND_LABEL": "情谊",

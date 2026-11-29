@@ -128,16 +128,18 @@ func run() -> void:
  game.render(model.snapshot());game._set_compact(true);await settle()
  var floating=game.floating_status
  var expected_yield: String="金币 +%d    木材 +%d"%[game.presentation.camp.gold_per_tick,game.presentation.camp.wood_per_tick]
- check(floating.yield_amounts.is_visible_in_tree() and floating.yield_amounts.source_text==expected_yield and not floating.detail.source_text.contains("金币"),"camp groups per-round gains with timing separately from party and costs")
- check(floating.progress_label.text=="下次产出 %d 秒"%ceili(game.camp_progress.remaining),"camp countdown shows the remaining whole seconds")
+ check(floating.yield_amounts.is_visible_in_tree() and floating.yield_amounts.source_text==expected_yield and floating.find_child("Detail", true, false) == null,"camp shows per-round gains with timing and omits the party summary")
+ check(floating.progress_label.text=="%d秒"%ceili(game.camp_progress.remaining),"camp countdown shows the remaining whole seconds")
  check(floating.resources.source_text=="金币 999M 木材 999M" and floating.resources.get_line_count()==1,"floating balances keep large holdings on one readable icon-and-amount line")
  check(floating.resources.tooltip_text.is_empty(),"floating balance has no tooltip")
- floating.set_activity("远征进行中","最后一波敌人即将抵达",0.8);await settle()
+ game.expedition.set_battle({"stage_name": "第九关"}, 0)
+ game.expedition.set_battle({"finished": true, "settlement": {"won": false}}, 1)
+ await settle()
  var floating_rect: Rect2=game.get_window().get_visible_rect()
- check(not floating.yield_amounts.is_visible_in_tree() and floating.progress.visible and floating.progress_label.text=="80%","active progress replaces the camp countdown and its yields")
+ check(floating.yield_amounts.is_visible_in_tree() and floating.progress.visible and floating.progress_label.text=="%d秒"%ceili(game.camp_progress.remaining) and floating.team_a_caption.text=="第九关" and floating.team_b_caption.text=="战败","both teams show status while the camp countdown and yield stay visible")
  check(floating_rect.encloses(floating.resources.get_global_rect()) and floating_rect.encloses(floating.expedition_button.get_global_rect()) and floating.resources.tooltip_text.is_empty(),"active expedition keeps the compact balances and navigation within the floating window")
- floating.clear_activity();await settle()
- check(floating.yield_amounts.is_visible_in_tree() and floating.yield_amounts.source_text==expected_yield,"returning from an activity restores the camp yields")
+ game.expedition.set_battle({}, 0);game.expedition.set_battle({}, 1);await settle()
+ check(floating.heading.visible and floating.yield_amounts.is_visible_in_tree() and floating.yield_amounts.source_text==expected_yield,"idle status restores the camp heading without changing yield amounts")
  game._set_compact(false)
  game._navigate("expedition");game.management_window.size=Vector2i(1120,700);await settle()
  var layer=game.expedition.battle_layer
@@ -193,11 +195,11 @@ func run() -> void:
  game._navigate("achievements")
  game.management_window.size=Vector2i(1120,700);await settle()
  var camp_card: Dictionary=game.achievement_page.cards.camp_5
- check(game.achievement_dot.visible and game.achievement_page.scroll.get_global_rect().encloses(camp_card.panel.get_global_rect()) and camp_card.claim.is_visible_in_tree(),"功绩阁 opens on a pending reward even after browsing another category")
+ check(game.nav.achievements.attention_active and game.achievement_page.scroll.get_global_rect().encloses(camp_card.panel.get_global_rect()) and camp_card.claim.is_visible_in_tree(),"功绩阁 opens on a pending reward even after browsing another category")
  var untouched:=book_model.export_state()
  check(book_model.state.pending_achievement_rewards.size()==3 and game.find_children("AchievementNotice","",true,false).is_empty(),"multiple unlocks show one plaque dot without spawning a popup")
  game._navigate("camp")
- check(book_model.export_state()==untouched and game.achievement_dot.visible,"opening and leaving the book keeps rewards pending")
+ check(book_model.export_state()==untouched and game.nav.achievements.attention_active,"opening and leaving the book keeps rewards pending")
  var final_model:=Model.new()
  final_model.state.unlocked=Data.REGIONS.size()-1
  final_model.state.camp=Data.camp_cap(final_model.state.unlocked)

@@ -6,7 +6,7 @@ const Model = preload("res://scripts/models/game_model.gd")
 const Provider = preload("res://scripts/models/expedition_provider.gd")
 const Controller = preload("res://scripts/controllers/expedition_controller.gd")
 const Expedition = preload("res://scripts/models/expedition.gd")
-const ItemIcons = preload("res://scripts/views/shared/item_icons.gd")
+const UIIcons = preload("res://scripts/views/shared/ui_icons.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 
 var checks := 0
@@ -119,16 +119,48 @@ func _run() -> void:
 	check(page._oil_pill_icon != null and page._oil_pill_icon.texture != null and page._oil_pill_label.text == "药油", "ui: oil pill button displays pixel icon above '药油' caption")
 	check(is_equal_approx(page.roster_pill_button.custom_minimum_size.y, 46.0) and is_equal_approx(page.oil_button.custom_minimum_size.y, 46.0), "ui: pill buttons match 46px war-order button height")
 
+	var pill_buttons: Array[Button] = [page.team_cards[0], page.team_cards[1], page.roster_pill_button, page.oil_button]
+	var pill_icons: Array[TextureRect] = [page._team_icon_rects[0], page._team_icon_rects[1], page._roster_pill_icon, page._oil_pill_icon]
+	var pill_captions: Array[Label] = [page._team_captions[0], page._team_captions[1], page._roster_pill_label, page._oil_pill_label]
+	for i in pill_buttons.size():
+		check(pill_buttons[i].size == Vector2(56, 46) and pill_icons[i].size == Vector2(24, 24)
+			and pill_captions[i].get_theme_font_size("font_size") == 10, "ui: all map pills use a fixed button size and shared icon and caption sizes")
+
 	# 极简拖拽点将卷校验（无完成键、卡片零按钮）
 	page.roster_pill_button.pressed.emit()
 	await _frames(3)
 	check(page.dual_roster.visible, "ui: clicking '编队' opens drag-first dual-team scroll")
-	check(page.dual_roster.close_button != null and page.dual_roster.close_button.text == "×", "ui: header uses minimal '×' close button instead of verbose text")
+	check(page.dual_roster.find_child("DualRosterCloseButton", true, false) == null,
+		"ui: header omits the close button")
+	var banners: Array[Button] = page.dual_roster.camp_banners
+	check(banners[0].text.is_empty() and banners[1].text.is_empty()
+		and banners[0].icon != null and banners[1].icon != null,
+		"ui: idle teams show flags without status text")
+	var first_slot: Control = page.dual_roster.camp_slots_rows[0].get_child(0)
+	page.set_battle({"stage_name": "第九关"}, 0)
+	page.set_battle({"finished": true, "settlement": {"won": false}}, 1)
+	check(banners[0].text == "第九关" and banners[1].text == "战败"
+		and first_slot == page.dual_roster.camp_slots_rows[0].get_child(0),
+		"ui: the open roster updates both status captions without rebuilding the tiles")
+	page.set_battle({}, 0)
+	page.set_battle({}, 1)
+	check(banners[0].text.is_empty() and banners[1].text.is_empty(),
+		"ui: returning to idle clears both status captions")
+	var readouts: Array = page.dual_roster.camp_meta_labels[0]
+	check(readouts.size() == 3 and readouts[1].position.x > readouts[0].position.x + readouts[0].size.x
+		and readouts[2].position.x > readouts[1].position.x + readouts[1].size.x,
+		"ui: headcount, cost and combat power have separate spacing")
 	var res_tile = page.dual_roster.reserve_row.get_child(0)
 	# 双击备战角色快速入当前队
 	res_tile.quick_assign_active.emit("warden")
 	await _frames(2)
 	check(model.party_of(0).has("warden") and page.dual_roster.reserve_row.get_child_count() == 0, "ui: double-click/quick-assign moves reserve hero into active team with auto-save")
+	var empty_reserve: Label = page.dual_roster.reserve_empty_label
+	check(empty_reserve.visible and not page.dual_roster.reserve_scroller.visible
+		and empty_reserve.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER
+		and empty_reserve.vertical_alignment == VERTICAL_ALIGNMENT_CENTER
+		and empty_reserve.size.y >= 114.0,
+		"ui: an empty reserve centers the caption within the full card area")
 
 	# 拖拽原位互换（拖 mage 到 knight 所在槽位）
 	var camp0_first = page.dual_roster.camp_slots_rows[0].get_child(0)
@@ -175,7 +207,16 @@ func _run() -> void:
 	whet_row.pressed.emit()
 	await _frames(3)
 	check(not page.oil_slip.visible, "ui: applying oil closes slip smoothly")
-	check(page.oil_button.text.contains("余") and page._oil_pill_icon.texture == ItemIcons.texture("oil_whetstone") and page._oil_active_dot.visible, "ui: active oil swaps top icon to colored pixel flask and shows remaining charges below")
+	check(page._oil_pill_label.text.contains("余") and page._oil_pill_icon.texture == UIIcons.item("oil_whetstone", &"light") and page._oil_active_dot.visible, "ui: active oil swaps top icon to colored pixel flask and shows remaining charges below")
+
+	page._apply_region_ui_theme(2, true)
+	var dark_ink: Color = page._active_ui_theme().ink
+	check(page._active_ui_theme().dark and page._team_captions[0].get_theme_color("font_color") == dark_ink and page._team_captions[1].get_theme_color("font_color") == dark_ink,
+		"ui: idle team captions follow the map palette even without a new battle snapshot")
+	check(page._oil_pill_icon.texture == UIIcons.item("oil_whetstone", &"dark") and page._oil_pill_icon.texture.get_meta("icon_surface", &"") == &"dark_color",
+		"ui: active oil uses the shared colored dark-surface item icon")
+	check(pill_buttons.all(func(button: Button): return button.size == Vector2(56, 46)), "ui: oil activation and dark palette preserve pill widths")
+	page._apply_region_ui_theme(0, true)
 
 	# 再次打开药油浮笺后 Esc 收起
 	page.oil_button.pressed.emit()
@@ -263,11 +304,11 @@ func _run() -> void:
 	page._set_selected_team(1, true)
 	var first: Dictionary = prov_b.map_presentation().locations[0]
 	page.map_view.locked_preview_requested.emit(first)
-	check(page.start_button.text == "正在作战" and page.start_button.disabled and page.start_button.icon == ExpeditionMapChrome.team_banner_texture(0, true), "occupied preview shows the fighting team's banner and battle label")
+	check(page.start_button.text == "正在作战" and page.start_button.disabled and page.start_button.icon == ExpeditionMapChrome.team_banner_texture(0), "occupied preview shows the fighting team's banner and battle label")
 	var marker = page.map_view.marker_for(first.id)
 	check(marker != null and marker.battle_team == 0 and not page.team_tabs.visible, "occupied landmark identifies Team A without a map header")
-	var team_a_caption: Label = page._team_overlay_nodes[0].get_node("StageCaption")
-	var team_b_caption: Label = page._team_overlay_nodes[1].get_node("StageCaption")
+	var team_a_caption: Label = page._team_captions[0]
+	var team_b_caption: Label = page._team_captions[1]
 	check(team_a_caption.text == first.label and team_b_caption.text == "闲置", "each team flag shows its live stage or idle state")
 	check(marker.ink_material.get_shader_parameter("outlined") == true, "occupied preview outlines the selected landmark")
 	var other_marker = page.map_view.marker_for(Expedition.stage_id_at(1))
@@ -289,7 +330,7 @@ func _run() -> void:
 		prov_a.tick(1.0 / 30.0)
 	check(prov_a.team_phase() == Provider.TeamPhase.COUNTDOWN and prov_b.can_deploy(0).reason == prov_a.occupies_stage(0).reason, "real settlement transitions to countdown and updates the peer's reason")
 	check(page.start_button.text == "等待出发" and marker.battle_team == -1, "open preview follows settlement and the combat flag clears")
-	check(team_a_caption.text == "闲置", "settlement clears the fighting stage caption")
+	check(team_a_caption.text == first.label, "automatic victory countdown retains the stage caption")
 	var prep := prov_a.preparation()
 	var location: Dictionary = prov_a.map_presentation().locations[0]
 	check(not prep.valid and not location.available and prep.reason == location.reason, "countdown disables both preparation and map before any request")
@@ -300,6 +341,7 @@ func _run() -> void:
 	check(not prov_b.preparation().valid and prov_b.occupied_by(0) == 0, "countdown reserves the stage against the other team")
 	prov_a.return_to_map()
 	check(prov_a.preparation().valid and prov_b.preparation().valid and prov_b.occupied_by(0) < 0, "returning to the map releases both teams")
+	await _check_deployment_bench(model, page, prov_a)
 	prov_b.peers.clear()
 	prov_a.map_changed.connect(_on_map_observer)
 	controller.bind_providers([prov_a, prov_b])
@@ -310,3 +352,48 @@ func _run() -> void:
 	check(observed_maps == before + 1 and prov_a.map_changed.get_connections().size() == 1, "rebind and repeated unbind preserve the independent map observer")
 	print("RESULT: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
+
+
+func _check_deployment_bench(model: Model, page: Control, provider: Provider) -> void:
+	model.state.camp = 1
+	model.state.party = ["knight", "mage"]
+	model.state.party_b = ["ranger"]
+	for id in ["knight", "ranger", "cleric", "mage"]:
+		model.member_by_id(id).talent = {}
+	model.member_by_id("rogue").talent = {"hp": 2.0}
+	model.set_expedition_party_locked(1, true)
+	provider.request_deploy()
+	page.focus_team(0)
+	await _frames(3)
+	var bench_by_id := {}
+	for card in page.battle_layer.deploy_bench_row.get_children():
+		bench_by_id[card.hero_id] = card
+	for blocked_id in ["ranger", "rogue"]:
+		var blocked_card: Button = bench_by_id[blocked_id]
+		var portrait: ShaderMaterial = blocked_card._actor.actor.material
+		check(blocked_card.disabled and blocked_card._get_drag_data(Vector2.ZERO) == null
+			and blocked_card._name_tag.text == model.hero_of(blocked_id).name
+			and blocked_card._name_tag.get_theme_color("font_color") != UI.INK
+			and portrait != null and portrait.get_shader_parameter("muted") == true,
+			"ui: a member away with Team B or over budget retains their name in a fully gray disabled bench card")
+	var cleric_card: Button = bench_by_id.cleric
+	check(not cleric_card.disabled and not cleric_card._can_quick_deploy, "ui: a full team still allows valid replacements without enabling quick add")
+	var battle_view: Control = page.battle_layer.battle_view
+	var bench_payload := {"kind": "bench_hero", "hero_id": "cleric"}
+	var donor_cell: Vector2i = provider._deploy_cells.mage
+	var empty_cell: Vector2i = Expedition.deployable_cells(Expedition.map_of(0)).all.filter(
+		func(cell: Vector2i) -> bool: return not provider._deploy_cells.values().has(cell))[0]
+	check(battle_view._bench_hover_state(donor_cell, bench_payload).swap and not battle_view._bench_hover_state(empty_cell, bench_payload).valid,
+		"ui: a full team highlights only replaceable cells for the available reserve")
+	page.deployment_bench_quick_requested.emit("cleric")
+	check(not page.battle_layer.deploy_feedback_pill.visible and not model.party_of(0).has("cleric"),
+		"ui: a blocked quick add neither changes the team nor displays the full-team message")
+	check(provider.recall_deployed_hero("mage").ok, "model: recalling a member frees a seat")
+	await _frames(3)
+	for card in page.battle_layer.deploy_bench_row.get_children():
+		if card.hero_id == "cleric":
+			cleric_card = card
+	check(not cleric_card.disabled and cleric_card._can_quick_deploy, "ui: the bench immediately enables quick add when a seat opens")
+	provider.cancel_deployment()
+	model.set_expedition_party_locked(1, false)
+	model.state.camp = 12

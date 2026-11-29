@@ -56,6 +56,11 @@ static func _apply_tint(host: Control) -> void:
 
 
 static func _sync_sprites(host: Control) -> void:
+	var board: Rect2 = host._board_rect()
+	var previous: Rect2 = host._sprite_board_rect
+	# Keep the displayed pose on the board during translation so only unit movement is interpolated.
+	var camera_delta := board.position - previous.position if previous.has_area() and previous.size.is_equal_approx(board.size) else Vector2.ZERO
+	host._sprite_board_rect = board
 	var cell  = host._cell_size()
 	var seen  := {}
 	for unit in host.snapshot.get("units", []):
@@ -76,6 +81,8 @@ static func _sync_sprites(host: Control) -> void:
 			host._sprites[id] = sprite
 			if is_instance_valid(host._actors):host._actors.add_child(sprite)
 			else:host.add_child(sprite)
+		elif id != host._dragging_unit_id:
+			sprite.position += camera_delta
 		_place(host, sprite, unit, cell)
 		_play(host, sprite, id, unit)
 	for id in host._sprites.keys():

@@ -798,6 +798,34 @@ func _test_topbar_redesign_and_popovers(dock: Control, check: Callable) -> void:
 	dock.close_ribbons()
 	check.call(not dock._materials_popup.visible and not dock._system_popup.visible and dock._canopy_expand < 0.01, "topbar: leaving hover zone folds Row 2 and restores single-row sky canopy")
 
+	var ribbons = dock._topbar_ribbons
+	var expedition_row: Control = ribbons.expedition_ribbon
+	dock.set_expedition_team_status(0, {"stage_name": "第九关", "progress": 0.42})
+	dock.set_expedition_team_status(1, {"settlement": {"won": false}})
+	dock.nav.expedition.mouse_entered.emit()
+	var team_a: Dictionary = ribbons._team_rows[0]
+	var team_b: Dictionary = ribbons._team_rows[1]
+	check.call(expedition_row.visible and expedition_row.get_theme_stylebox("panel") is StyleBoxEmpty
+		and expedition_row.position.y == dock.RIBBON_Y
+		and absf(expedition_row.get_rect().end.x - 2.0 - dock._expedition_caption.right_edge()) <= 0.5,
+		"topbar: expedition unfolds the shared ribbon below the button and aligns with its caption")
+	check.call(dock.expedition_active and dock.expedition_failed and team_a.caption.text == "第九关"
+		and team_a.pie.visible and is_equal_approx(team_a.progress, 0.42)
+		and team_b.caption.text == "战败" and not team_b.pie.visible,
+		"topbar: a live stage and progress pie can coexist with the other team's defeat")
+	dock.set_expedition_team_status(1, {"stage_name": "第十七关", "progress": 0.63})
+	check.call(not dock.expedition_failed and team_b.pie.visible
+		and absf(expedition_row.get_rect().end.x - 14.0 - dock._expedition_caption.right_edge()) <= 0.5,
+		"topbar: the final status text stays aligned when its progress pie appears")
+	dock._open_materials_ribbon()
+	check.call(dock._materials_popup.visible and not expedition_row.visible,
+		"topbar: opening materials folds the expedition ribbon")
+	dock.set_expedition_team_status(0, {})
+	dock.set_expedition_team_status(1, {})
+	dock.close_ribbons()
+	check.call(not dock.expedition_active and not dock.expedition_failed and team_b.caption.text == "闲置",
+		"topbar: clearing both snapshots returns both teams to idle")
+
 	# 5. Narrow 800px + active festival zero-overlap contract across all 3 top-bar zones
 	dock.set_occasion_override("new_year", "")
 	for w in [800.0, 1280.0]:

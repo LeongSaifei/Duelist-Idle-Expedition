@@ -38,7 +38,7 @@
 - **像素采样与字体**：沿用 [字体规范](typography.md)（标题/分节由 Crimson Pro 承接数字与拉丁并回退 方正FW筑紫A老明朝简D，正文/说明/动作为 IBM Plex Sans 回退 霞鹜文楷）；全站图标、推栓、游标、案台与器物图鉴严格使用 `TEXTURE_FILTER_NEAREST`。
 - **动效与声音克制**：切卷配 `6px` 方向落纸滑入微动；所有交互接入专属程序化「书斋手记」拟物微音效（`UIAudio.play_settings(kind)`，零外部音频文件，严格响应 `ui_sfx_enabled` 与无头静默，并标记 `ui_custom_audio` 防重复发声）：
   - `book_open`（开页展册）、`volume_turn`（目签或 `Q / E` 翻卷）、`ema_hover`（未选目签/下拉轻拂）
-  - `bolt_on` / `bolt_off`（苔松杉木推栓启/闭升降区分）、`brass_latch`（开发者黄铜启封扣 / 经济模拟）
+  - `bolt_on` / `bolt_off`（苔松杉木推栓启/闭升降区分）、`brass_latch`（开发者模式切换 / 经济模拟）
   - `vernier_tick`（古铜游标滑块拖动刻格微嗒，按量化步距节流）、`ink_brush`（顶部轻印章链接）
   - `wood`（常规木牌按钮、帧率木牌与下拉选定）、`seal`（`立即保存` 主印章 / 合法日期盖章）、`chime`（古铜铃复音 / 滑块松手试音 / 恢复默认）、`locked_thud`（无效日期拦截）
 - **减少动态静默**：开启「减少动态效果」时自动静默着色器飘尘、左页动效与翻卷动画。
@@ -55,7 +55,7 @@
 | 卷四 | `controls` · **操作指南** | `案头捷径`（象牙鼠标与微缩窗口收起示意） | 对称 `4 × 2` 界面切换（`1–8`：远征 / 居所 / 本阵 / 道场 / 设置 / 功绩阁 / 历书 / 图鉴，另支持 `9` 锻造坊、`0` 商铺、`B` 行囊）与下方对称 `4 × 2` 双栏：**页内与镜头**（`Q / E`、`WASD`、`滚轮`、`F`）与 **鼠标与窗口**（`Esc` 返回或收起/支持右键、`中键` 拖移、拖动桌面窗口、切换小悬浮窗）。 |
 | 卷五 | `developer` · **开发工具**（仅开发者模式显现） | `大福算盘`（和式木算盘，随经济模拟状态拨珠） | 经济模拟（开启态转为古铜金漆高亮）、打开账单目录、清理测试补给，以及落于压凹红栏大福账纸面上的 `账目流水`。 |
 
-**小悬浮窗**的资源读数可点击打开库房。悬停高亮按实际显示的图标和数字宽度绘制，两侧各留 5 px。
+**小悬浮窗**的资源读数可点击打开库房。悬停高亮按实际显示的图标和数字宽度绘制，两侧各留 5 px。抬头按甲乙顺序显示有状态的队旗和「第 N 关」或「战败」，两队都闲置时显示「营地休整」。营地产出只显示剩余秒数，并保留本轮收益。
 
 **快捷交互**：
 - 在设置页内按 `Q` / `E`（或 `[` / `]`）顺滑翻阅当前可见分卷（普通模式 4 卷循环，开发者模式 5 卷循环），由 `GameView._handle_page_shortcuts` 委托至 `SettingsPage.step_section(delta)`。
@@ -71,7 +71,7 @@
 
 | 信号 | 参数 | 触发时机与约定 |
 | --- | --- | --- |
-| `developer_changed` | `enabled: bool` | 左页底部「开发者模式」黄铜扣切换；关闭时 `GameView` 清空天象校准覆写并保存偏好 |
+| `developer_changed` | `enabled: bool` | 连续三次左键点击左页插画切换开发者模式。三次点击须在 1.2 秒内完成。关闭时 `GameView` 清空天象校准覆写并保存偏好 |
 | `atmosphere_chosen` | `channel: String, amount: Variant` | 开发者模式下调整 `direction` / `wind` / `rain` / `snow` / `temperature`；传 `null` 表示恢复自动 |
 | `temperature_previewed` | `degrees: int` | 拖动气温游标时的实时预览信号（不落盘，松手后通过 `atmosphere_chosen` 提交） |
 | `date_chosen` | `date: Dictionary` | 开发者模式下提交合法 `年-季-日` 日期（`{year, season, day}`） |
@@ -108,7 +108,7 @@
 ### 2. 渲染辅助组件（`SettingsDeskArt` / `SettingsFolioArt`）
 
 - **`SettingsDeskArt`**（`scripts/views/shared/settings_desk_art.gd`）：静态缓存 `get_texture() -> ImageTexture`（`560 × 350`），公开几何常量 `W`、`H`、`BOOK_L`、`BOOK_R`、`BOOK_T`、`BOOK_B`、`SPINE_X`，供布局与卷号坐标对齐。
-- **`SettingsFolioArt`**（`scripts/views/shared/settings_folio_art.gd`）：`set_section(idx)`、`sync_display(...)`、`sync_climate(...)`、`sync_archive(...)`、`sync_economy(...)`；外部仅需通过 `SettingsPage` 同步，不直接操作内部像素缓冲。
+- **`SettingsFolioArt`**（`scripts/views/shared/settings_folio_art.gd`）：`set_section(idx)`、`sync_display(...)`、`sync_climate(...)`、`sync_archive(...)`、`sync_economy(...)`；绘制与鼠标命中共用插画区域，完成手势后发出 `triple_clicked`，由 `SettingsPage` 切换模式。
 
 ### 3. 场景元数据契约（`scenes/ui/pages/settings_page.tscn`）
 

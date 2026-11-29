@@ -2413,7 +2413,7 @@ func _test_expedition_abort() -> void:
 		"abort: after retreating, another stage can be picked")
 
 
-## 挂机循环的节拍：结算面板停 REPEAT_DELAY 秒自己往下走 —— 首通进下一关、刷关/打输原地重开。
+## 挂机循环的节拍：结算面板停 REPEAT_DELAY 秒自己往下走 —— 首通进下一关、刷关原地重开，败北等待手动操作。
 ## 曾经这里被关成 auto_repeat = false，打过的关会永远卡在结算面板上，
 ## 而挂机游戏的卖点正好是"不用管它也会继续打"，所以这几条断言盯的是"有没有自己动"。
 func _test_expedition_auto_continue() -> void:
@@ -2477,7 +2477,7 @@ func _test_expedition_auto_continue() -> void:
 		"auto: a repeat clear replays the same stage once the countdown ends")
 	farm.abort_run()
 
-	# 打输也一样：挂机游戏里输一场不该停在那里等玩家发现。
+	# 战败停在战报，直到玩家操作。
 	var lose_model := Model.new()
 	lose_model.state.camp = 8
 	lose_model.state.party = ["knight", "ranger", "cleric"]
@@ -2487,12 +2487,16 @@ func _test_expedition_auto_continue() -> void:
 	loser.battle_changed.connect(func(snap): lose_pushed.append(snap))
 	loser._settle({"result": "defeat", "elapsed": 30.0, "wave": 1, "waves": 3, "defeat_reason": "timeout"})
 	var lose_settle: Dictionary = lose_pushed[-1].settlement
-	check(bool(lose_settle.get("auto", false)) and not bool(lose_settle.get("auto_next", true)),
-		"auto: a defeat also schedules a retry")
+	check(not bool(lose_settle.get("auto", true)) and int(lose_settle.get("countdown", -1)) == 0,
+		"auto: a defeat has no automatic countdown")
 	for i in range(60 * int(delay) + 4):
 		loser.tick(1.0 / 60.0)
-	check(loser.stage_index == 0 and loser.run.active(),
-		"auto: a defeat retries the same stage once the countdown ends")
+	check(loser.stage_index == 0 and not loser.run.active() and lose_pushed.size() == 1,
+		"auto: a defeat remains settled beyond the old retry delay")
+	loser.settle_retry()
+	check(loser.stage_index == 0 and loser.run.active() and loser._last_snap.is_empty(),
+		"auto: a manual retry resumes the defeated team")
+	loser.abort_run()
 
 	# 已经到最后一关：没有「下一关」可去，倒计时结束后原地重开，不许弹回地图。
 	var last_index := Expedition.total_stages() - 1

@@ -146,6 +146,10 @@
       "source": "combat/pvp/icon.svg",
       "frames": "combat/pvp/hover.png"
     },
+    "combat__range": {
+      "category": "combat",
+      "source": "combat/range/icon.svg"
+    },
     "skill": {
       "category": "combat",
       "source": "combat/skill/icon.svg",
@@ -320,6 +324,14 @@
       "category": "expedition",
       "source": "expedition/start/icon.svg",
       "frames": "expedition/start/hover.png"
+    },
+    "expedition__team_a": {
+      "category": "expedition",
+      "source": "expedition/team_a/icon.svg"
+    },
+    "expedition__team_b": {
+      "category": "expedition",
+      "source": "expedition/team_b/icon.svg"
     },
     "audio": {
       "category": "system",

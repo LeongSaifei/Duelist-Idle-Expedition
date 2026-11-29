@@ -36,6 +36,31 @@ func click(button: Control) -> void:
   event.button_index=MOUSE_BUTTON_LEFT;event.pressed=pressed
   button.get_viewport().push_input(event,true);await process_frame
  await frame()
+func click_folio_three_times(page: Control) -> void:
+ var plate: Control = page.folio_plate
+ var viewport := plate.get_viewport()
+ var at: Vector2 = plate.get_global_transform() * plate._illustration_rect().get_center()
+ if native:
+  plate.get_window().grab_focus()
+  viewport.warp_mouse(at)
+  await frame()
+ var was_open: bool = page.advanced_open
+ for click_index in 3:
+  for pressed in [true, false]:
+   var event := InputEventMouseButton.new()
+   event.position = at
+   event.global_position = at
+   event.button_index = MOUSE_BUTTON_LEFT
+   event.pressed = pressed
+   if viewport is Window:
+    event.window_id = viewport.get_window_id()
+   viewport.push_input(event, true)
+   await process_frame
+  if click_index < 2:
+   check(page.advanced_open == was_open, "the illustration requires three clicks")
+ await frame()
+ check(page.advanced_open != was_open, "the third illustration click toggles developer mode")
+
 func check_camp_time(game: Control, prefs: Array) -> void:
  var slider: HSlider=game.refs.camp_time
  var viewport:=slider.get_viewport()
@@ -96,6 +121,8 @@ func run() -> void:
  var page=game.pages.settings
  check(page.selected_section==0 and page.sections[0].visible and not page.sections[4].visible,"ordinary settings open first, developer controls stay out of the initial screen")
  check(not page.nav_buttons[4].visible and not page.advanced_open,"developer navigation stays folded until advanced options are requested")
+ for button: Button in [game.refs.fps_60, game.refs.fps_30]:
+  check(game.refs.ui_scale.get_theme_font_size("font_size") == button.get_theme_font_size("font_size"), "camp size and frame rate use the same caption size")
  var previous_bindings := InputActions.export_overrides()
  InputActions.rebind(InputActions.NAV_TAB_NEXT, [KEY_J])
  await key(game.management_window, KEY_E)
@@ -110,7 +137,7 @@ func run() -> void:
  check(game.refs.thunder.is_visible_in_tree() and game.refs.thunder.button_pressed, "thunder defaults to enabled in the ordinary almanac")
  await click(game.refs.thunder)
  check(not game.camp_dock.thunder_enabled and not prefs[-1].thunder_enabled, "the ordinary thunder switch applies and saves immediately")
- await click(page.get_node("Navigation/Body/AdvancedToggle"))
+ await click_folio_three_times(page)
  check(page.nav_buttons[4].visible and page.advanced_open,"advanced options reveal the real developer navigation")
  check(not game.refs.has("window_title") and game.active_page=="settings","settings use the headerless management window")
  page.date_input.text="1-5-01"
@@ -162,10 +189,10 @@ func run() -> void:
  await frame()
  await check_camp_time(game,prefs)
  check(page.advanced_open and page.weather_options.selected==13 and page.season_options.selected==2,"developer mode and climate choices survive reloading preferences")
- await click(page.get_node("Navigation/Body/AdvancedToggle"))
+ await click_folio_three_times(page)
  check(not game.camp_dock.thunder_enabled, "exiting developer mode preserves the ordinary thunder preference")
  check(not page.editor.visible and overrides.is_empty() and game.camp_dock.calendar.weather_override==-1 and game.camp_dock.calendar.origin==0 and game.camp_dock.conditions.season==0,"leaving developer mode hides editing, clears date preview origin, and resumes the natural calendar season and daily weather")
- await click(page.get_node("Navigation/Body/AdvancedToggle"))
+ await click_folio_three_times(page)
  await click(page.nav_buttons[0])
  var initial:=prefs.size()
  await click(game.refs.pinned)
@@ -363,9 +390,9 @@ func run() -> void:
  vol_slider.drag_started.emit();vol_slider.value=40;vol_slider.drag_ended.emit(false)
  check("vernier_tick" in game.ui_audio.recent_requested_kinds,"dragging vernier slider triggers quantized vernier_tick foley")
  game.ui_audio.clear_requested_log()
- await click(page.get_node("Navigation/Body/AdvancedToggle"))
+ await click_folio_three_times(page)
  check("brass_latch" in game.ui_audio.recent_requested_kinds,"toggling developer mode latch triggers brass_latch foley")
- await click(page.get_node("Navigation/Body/AdvancedToggle"))
+ await click_folio_three_times(page)
  game.ui_audio.clear_requested_log()
  await click(page.nav_buttons[1])
  page.date_input.text="bad-date"

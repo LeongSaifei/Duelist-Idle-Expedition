@@ -384,6 +384,7 @@ static func _build_storehouse_interior(host: Control) -> void:
 		smelt_link.add_theme_stylebox_override(state, normal_style)
 
 	host.storehouse_stage.resized.connect(host._layout_storehouse_overlays)
+	host.ledger_popover.minimum_size_changed.connect(host._layout_ledger_popover, CONNECT_DEFERRED)
 
 
 static func _build_teahouse_interior(host: Control) -> void:
@@ -520,6 +521,7 @@ static func _build_room_top_bar(host: Control) -> void:
 		host.sound_requested.emit("paper")
 		host.set_ledger_open(not host.ledger_open))
 	left_rail.add_child(host.ledger_btn)
+	host.ledger_btn.item_rect_changed.connect(host._layout_ledger_popover)
 
 	host.roster_cap_plaque = _create_room_plaque(host, "RosterCapPlaque", "camp/room_capacity", "", "")
 	host.roster_cap_plaque.hide()

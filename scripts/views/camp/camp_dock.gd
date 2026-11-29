@@ -31,6 +31,8 @@ const CampBuildingFx = preload("res://scripts/views/camp/camp_building_fx.gd")
 const CampTactileFx = preload("res://scripts/views/camp/camp_tactile_fx.gd")
 const CampAmbientAudio = preload("res://scripts/views/camp/camp_ambient_audio.gd")
 const SkyRibbon = preload("res://scripts/views/shared/sky_hover_ribbon.gd")
+const TeamStatus = preload("res://scripts/contracts/expedition_team_status.gd")
+const ExpeditionCaption = preload("res://scripts/views/camp/camp_expedition_caption.gd")
 const TopbarRibbons = preload("res://scripts/views/camp/camp_topbar_ribbons.gd")
 const BUILDING_SHADER = preload("res://assets/camp/shaders/camp_building.gdshader")
 const BACKDROP_SHADER = preload("res://assets/camp/shaders/camp_backdrop.gdshader")
@@ -99,8 +101,10 @@ var resource_dividers: Array[Rect2] = []
 var camp_progress_fraction := 0.0
 var camp_upgrade_ready := false
 var expedition_active := false
-var expedition_settled := false
-var expedition_fraction := -1.0
+var expedition_failed := false
+var _expedition_team_fighting := [false, false]
+var _expedition_team_failed := [false, false]
+var _expedition_caption: ExpeditionCaption
 var active_page := ""
 var _camp_plaque_rect := Rect2()
 var _almanac_plaque_rect := Rect2()
@@ -168,10 +172,8 @@ func _sync_facility_attentions_visuals() -> void:
 		else:
 			nav.camp.set_attention(false)
 	if nav.has("achievements") and nav.achievements.has_method("set_attention"):
-		var ach_btn: Control = nav.achievements
-		var legacy_dot: CanvasItem = ach_btn.get_node_or_null("Plaque/Content/Caption/PendingReward") as CanvasItem
-		var use_pip: bool = _achievement_claim_ready and (legacy_dot == null or not legacy_dot.visible)
-		ach_btn.set_attention(use_pip, Color("e8b95a"))
+		nav.achievements.set_attention(_achievement_claim_ready, Color("e8b95a"))
+
 
 func is_resource_strip_point(point: Vector2) -> bool:
 	return _resource_strip_rect.has_area() and _resource_strip_rect.has_point(point)
@@ -592,6 +594,7 @@ func _update_wind(value: float) -> void:
 
 func set_motion_enabled(enabled: bool) -> void:
 	_weather_motion_enabled = enabled
+	_expedition_caption.set_playing(expedition_active and enabled)
 	WeatherMotion.sync(self, weather.active and enabled)
 	if is_instance_valid(ambient_audio):
 		ambient_audio.ornaments = enabled
@@ -868,14 +871,21 @@ func set_camp_progress(fraction: float) -> void:
 		camp_progress_fraction = clamped
 		queue_redraw()
 
-func set_expedition_status(active: bool, settled: bool, fraction := -1.0) -> void:
-	var measured := clampf(fraction, 0.0, 1.0) if active and is_finite(fraction) and fraction >= 0.0 else -1.0
-	var changed := expedition_active != active or expedition_settled != settled or not is_equal_approx(expedition_fraction, measured)
-	expedition_active = active
-	expedition_settled = settled and not active
-	expedition_fraction = measured
-	if changed:
+func set_expedition_team_status(team: int, snapshot: Dictionary) -> void:
+	if team < 0 or team >= _expedition_team_fighting.size():
+		return
+	_topbar_ribbons.set_team_status(team, snapshot)
+	_expedition_team_fighting[team] = TeamStatus.is_fighting(snapshot)
+	_expedition_team_failed[team] = TeamStatus.kind(snapshot) == TeamStatus.Kind.FAILED
+	var active := _expedition_team_fighting.has(true)
+	var failed := _expedition_team_failed.has(true)
+	if active != expedition_active:
+		expedition_active = active
+		_expedition_caption.set_playing(active and _weather_motion_enabled)
+	if failed != expedition_failed:
+		expedition_failed = failed
 		queue_redraw()
+
 
 func _set_thermal_clock(season: int, effective_seconds := game_seconds + clock_offset_seconds, wall_now := Time.get_unix_time_from_system(), day_num := -1, forecast_id := -1, wind_val := 0.0) -> void:
 	weather.held_temperature = calendar.overrides.get("temperature", NAN)
@@ -991,7 +1001,8 @@ func _ensure_topbar_ribbons() -> void:
 		func() -> Rect2: return _resource_strip_rect,
 		func() -> Rect2: return _utility_strip_rect,
 		is_resource_strip_point,
-		func() -> String: return active_page
+		func() -> String: return active_page,
+		func() -> float: return _expedition_caption.right_edge()
 	)
 	_topbar_ribbons.canopy_changed.connect(func(v: float):
 		_canopy_expand = v
@@ -1096,6 +1107,9 @@ func _arrange_center_tabs() -> void:
 				sb.content_margin_right = pad_x
 				sb.content_margin_top = 0.0
 				sb.content_margin_bottom = 0.0
+		if btn == nav.expedition:
+			_expedition_caption.position.x = pad_x + 14.0 + 4.0
+			_expedition_caption.arrange()
 
 
 func _arrange_utility_strip() -> void:
@@ -1720,6 +1734,8 @@ func _style_chrome() -> void:
 			pad.content_margin_left = 8.0
 			pad.content_margin_right = 8.0
 			button.add_theme_stylebox_override(st, pad)
+	_expedition_caption = ExpeditionCaption.new()
+	_expedition_caption.setup(nav.expedition)
 	for entry in RESOURCES:
 		var icon_key := String(entry.key) + "_icon"
 		if refs.has(icon_key) and is_instance_valid(refs[icon_key]):
@@ -1865,21 +1881,15 @@ func _draw_sky_chrome() -> void:
 		if selected or hovered:
 			var bg := Color(0.07, 0.065, 0.06, 0.40 if selected else 0.34)
 			target.draw_style_box(_make_sky_slip_box(bg, Color(1.0, 0.96, 0.88, 0.22), 4), seg_rect)
-		if i == exp_idx and expedition_active and expedition_fraction >= 0.0:
-			var prog_x := seg_rect.position.x + 6.0
-			var prog_w := seg_rect.size.x - 12.0
-			target.draw_rect(Rect2(prog_x, seg_rect.end.y - 2.0, prog_w, 2.0), Color(1.0, 0.95, 0.85, 0.22))
-			target.draw_rect(Rect2(prog_x, seg_rect.end.y - 2.0, maxf(2.0, prog_w * expedition_fraction), 2.0), Color("e57a54"))
+		if i == exp_idx:
+			if expedition_failed:
+				var pip := Vector2(seg_rect.end.x - 5.5, seg_rect.position.y + 5.0)
+				target.draw_circle(pip, 3.6, Color(0.92, 0.42, 0.28, 0.34))
+				target.draw_circle(pip, 2.0, Color("e5704a"))
 		elif selected:
 			target.draw_rect(Rect2(seg_rect.position.x + 8.0, seg_rect.end.y - 2.0, seg_rect.size.x - 16.0, 2.0), Color("e86d4c"))
 		elif hovered:
 			target.draw_rect(Rect2(seg_rect.position.x + 10.0, seg_rect.end.y - 1.5, seg_rect.size.x - 20.0, 1.5), Color(0.96, 0.84, 0.60, 0.62))
-		if i == exp_idx and (expedition_active or expedition_settled):
-			var pip := Vector2(seg_rect.end.x - 5.5, seg_rect.position.y + 5.0)
-			var halo := Color(0.92, 0.42, 0.28, 0.34) if expedition_settled else Color(0.92, 0.48, 0.30, 0.24)
-			var core := Color("f4b862") if expedition_settled else Color("e5704a")
-			target.draw_circle(pip, 3.6, halo)
-			target.draw_circle(pip, 2.0, core)
 	# Consistent whisper 1x10px vertical hairlines dividing the 3 center navigation items
 	for sep_i in range(1, top_tabs.size()):
 		var sep_x := roundf(rail_left + seg_w * float(sep_i))

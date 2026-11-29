@@ -1,5 +1,5 @@
 extends RefCounted
-const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
+const Glossary = preload("res://scripts/contracts/glossary.gd")
 ## Reusable battle HUD controls.
 
 
@@ -34,19 +34,6 @@ const HUD_INK = Specs.HUD_INK
 const TRACK_INK = Specs.TRACK_INK
 
 
-
-
-class FieldStandard extends Control:
-	## 微型战旗锚标（兼作顶沿拖拽视觉提示）
-	func _draw() -> void:
-		draw_colored_polygon(PackedVector2Array([Vector2(2, 3), Vector2(12, 3), Vector2(12, 20),
-			Vector2(7, 17), Vector2(2, 21)]), Color("2b221b", 0.72))
-		draw_colored_polygon(PackedVector2Array([Vector2(3, 2), Vector2(11, 2), Vector2(11, 18),
-			Vector2(7, 15.5), Vector2(3, 19)]), Color("a84031"))
-		draw_rect(Rect2(4, 3, 2, 12), Color("cb5d49"))
-		draw_colored_polygon(PackedVector2Array([Vector2(7, 6), Vector2(9.5, 9), Vector2(7, 12), Vector2(4.5, 9)]), Color("efd5a2"))
-		draw_rect(Rect2(1, 1, 12, 2), Color("544232"))
-		draw_rect(Rect2(2, 1, 10, 1), Color("dfbe87"))
 
 
 class TugOfWarBar extends Control:
@@ -190,7 +177,7 @@ class TugOfWarBar extends Control:
 
 
 class AllyToken extends Button:
-	## 左下我方队伍命牌（清爽实战版）：64×74 暖和纸浮牌 + 像素立绘 + 短名 + 血条与数值 + 受击瞬红闪 + 阵亡灰标 + 点击跟镜定格。
+	## 左下我方队伍命牌（清爽实战版）：64×74 暖和纸浮牌 + 像素立绘 + 短名 + 血条与数值 + 受击瞬红闪 + 阵亡淡化 + 点击跟镜定格。
 	signal hovered_changed(unit_id: String, entered: bool)
 	signal focus_requested(unit_id: String)
 	var unit_id := ""
@@ -336,9 +323,6 @@ class AllyToken extends Button:
 			_overlay.draw_rect(Rect2(bar.position.x, bar.position.y, fill_w, 1.0), fill_col.lightened(0.24))
 		else:
 			_overlay.draw_rect(Rect2(bar.position, Vector2(bar.size.x, 1.0)), Color("6a5e52", 0.65))
-			# 右上角克制朱墨阵亡小印
-			_overlay.draw_rect(Rect2(w - 15.0, 4.0, 11.0, 11.0), Color("8d3629", 0.88))
-			_overlay.draw_string(UI.Typography.CAPTION, Vector2(w - 13.5, 13.0), GameText.battle_ui("expedition_hud_widgets.draw_overlay"), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("faf2df"))
 
 		# 血量数字（底行等宽清晰读数）
 		var hp_txt := ("%d/%d" % [_hp_val, _max_hp_val]) if alive else GameText.battle_ui("expedition_hud_widgets.draw_overlay.hp_txt")
@@ -359,7 +343,7 @@ class AllyToken extends Button:
 
 
 class UnitInspectCard extends PanelContainer:
-	static var CLASS_CN: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/battle_ui.json").data["expedition_hud_widgets.class_cn"])
+	static var CLASS_CN: Dictionary = Glossary.resolve_copy_data(preload("res://data/copy/labels/battle_ui.json").data["expedition_hud_widgets.class_cn"])
 	## 右下角和纸浮笺单位信息卡（左键定格实时追踪 · 零外描边，靠色眉与柔和 AO 投影塑形）。
 	var _library: Library
 	var _team := "red"
@@ -368,16 +352,14 @@ class UnitInspectCard extends PanelContainer:
 	var _hp_ratio := 1.0
 	var _hp_echo := 1.0
 	var _alive := true
-	var _pinned := false
 	var _actor := PixelActor.new()
 	var _name_label := Label.new()
 	var _role_label := Label.new()
 	var _level_badge := preload("res://scripts/views/shared/level_badge.gd").new()
-	var _pin_label := Label.new()
 	var _hp_bar := Control.new()
 	var _hp_num := Label.new()
-	var _stats_label := Label.new()
-	var _status_label := Label.new()
+	var _stat_values: Array[Label] = []
+	var _splash_label := Label.new()
 
 	func _init(library: Library) -> void:
 		_library = library
@@ -429,7 +411,7 @@ class UnitInspectCard extends PanelContainer:
 		_actor.set_motion_enabled(false)
 		alcove.add_child(_actor)
 
-		# 右侧四行紧凑战况信息
+		# 右侧角色、血量与属性读数
 		var col := VBoxContainer.new()
 		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -459,19 +441,6 @@ class UnitInspectCard extends PanelContainer:
 		_level_badge.hide()
 		head.add_child(_level_badge)
 
-		var hsp := Control.new()
-		hsp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		hsp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		head.add_child(hsp)
-
-		_pin_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_pin_label.text = GameText.battle_ui("expedition_hud_widgets.init.pin_label_text")
-		UI.Typography.apply(_pin_label, &"caption")
-		_pin_label.add_theme_font_size_override("font_size", 10)
-		_pin_label.add_theme_color_override("font_color", UI.SEAL)
-		_pin_label.visible = false
-		head.add_child(_pin_label)
-
 		# 血条 + 等宽数值
 		var hp_row := HBoxContainer.new()
 		hp_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -491,20 +460,38 @@ class UnitInspectCard extends PanelContainer:
 		_hp_num.add_theme_color_override("font_color", UI.INK)
 		hp_row.add_child(_hp_num)
 
-		# 核心战斗四维（攻 / 射 / 隔 / 范围）
-		_stats_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		UI.Typography.apply(_stats_label, &"caption")
-		_stats_label.add_theme_font_size_override("font_size", 10)
-		_stats_label.add_theme_color_override("font_color", Color("4a3d2f"))
-		col.add_child(_stats_label)
+		var stats := HBoxContainer.new()
+		stats.name = "CombatStats"
+		stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		stats.add_theme_constant_override("separation", 8)
+		col.add_child(stats)
+		for symbol in ["weapon", "combat/range", "speed"]:
+			var entry := HBoxContainer.new()
+			entry.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			entry.add_theme_constant_override("separation", 3)
+			entry.add_child(UI.icon_rect(symbol, 14))
+			var value := Label.new()
+			_style_stat_value(value)
+			entry.add_child(value)
+			stats.add_child(entry)
+			_stat_values.append(value)
+		_style_stat_value(_splash_label)
+		_splash_label.text = GameText.battle_ui("expedition_hud_widgets.update_unit_4")
+		stats.add_child(_splash_label)
 
-		# 实时目标 / 行动状态 / 取消定格提示
-		_status_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_status_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		UI.Typography.apply(_status_label, &"caption")
-		_status_label.add_theme_font_size_override("font_size", 10)
-		_status_label.add_theme_color_override("font_color", UI.MUTED)
-		col.add_child(_status_label)
+	func _style_stat_value(label: Label) -> void:
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		UI.Typography.apply(label, &"caption")
+		label.add_theme_font_size_override("font_size", 11)
+		label.add_theme_color_override("font_color", Color("4a3d2f"))
+
+	func _set_stat(index: int, value: String, caption: String) -> void:
+		var label := _stat_values[index]
+		label.get_parent().visible = not value.is_empty()
+		if label.text != value:
+			label.text = value
+			label.accessibility_name = "%s %s" % [caption, value]
 
 	func _draw_card_bg() -> void:
 		var s := size
@@ -539,7 +526,7 @@ class UnitInspectCard extends PanelContainer:
 		_hp_bar.draw_rect(Rect2(0.0, y, fill_w, h), col)
 		_hp_bar.draw_rect(Rect2(0.0, y, fill_w, 1.0), col.lightened(0.24))
 
-	func update_unit(unit: Dictionary, display_name: String, target_name: String, pinned: bool, deploying: bool) -> void:
+	func update_unit(unit: Dictionary, display_name: String) -> void:
 		var next_vis := str(unit.get("visual", ""))
 		var next_team := str(unit.get("team", "red"))
 		var next_boss := bool(unit.get("boss", false))
@@ -555,7 +542,6 @@ class UnitInspectCard extends PanelContainer:
 		_alive = hp > 0.0
 		_team = next_team
 		_is_boss = next_boss
-		_pinned = pinned
 		if next_vis != _visual_id and not next_vis.is_empty():
 			_visual_id = next_vis
 			_actor.set_visual(_library, next_vis)
@@ -578,43 +564,15 @@ class UnitInspectCard extends PanelContainer:
 			_role_label.text = GameText.battle_ui("expedition_hud_widgets.update_unit.role_label_text")
 		else:
 			_role_label.text = GameText.battle_ui("expedition_hud_widgets.update_unit.role_label_text_2") % class_cn
-		_pin_label.visible = pinned
 		_hp_num.text = ("%d / %d" % [roundi(hp), roundi(max_hp)]) if _alive else GameText.battle_ui("expedition_hud_widgets.draw_overlay.hp_txt")
 		_hp_num.add_theme_color_override("font_color", UI.SEAL if (not _alive or (_team == "red" and _hp_ratio <= 0.25)) else UI.INK)
 		var dmg := float(unit.get("damage", 0.0))
 		var rng := float(unit.get("range", 0.0))
 		var itv := float(unit.get("attack_interval", 0.0))
-		var aoe := float(unit.get("aoe_radius", 0.0))
-		var stat_parts: PackedStringArray = PackedStringArray()
-		if dmg > 0.0:
-			stat_parts.append(GameText.battle_ui("expedition_hud_widgets.update_unit") % roundi(dmg))
-		if rng > 0.0:
-			stat_parts.append(GameText.battle_ui("expedition_hud_widgets.update_unit_2") % rng)
-		if itv > 0.0:
-			stat_parts.append(GameText.battle_ui("expedition_hud_widgets.update_unit_3") % itv)
-		if aoe > 0.1:
-			stat_parts.append(GameText.battle_ui("expedition_hud_widgets.update_unit_4"))
-		_stats_label.text = CopyFormat.join_meta(stat_parts)
-		if not _alive:
-			_status_label.text = GameText.battle_ui("expedition_hud_widgets.update_unit.status_label_text")
-		elif deploying:
-			if _team == "red":
-				var fixed_tag := GameText.battle_ui("expedition_hud_widgets.update_unit.fixed_tag") if bool(unit.get("can_fixed", false)) else ""
-				_status_label.text = GameText.battle_ui("expedition_hud_widgets.update_unit.status_label_text_2") % fixed_tag
-			else:
-				_status_label.text = GameText.battle_ui("expedition_hud_widgets.update_unit.status_label_text_3") if pinned else GameText.battle_ui("expedition_hud_widgets.update_unit.status_label_text_4")
-		else:
-			var ph := str(unit.get("phase", "idle"))
-			var act := GameText.battle_ui("expedition_hud_widgets.update_unit.act")
-			if not target_name.is_empty():
-				if ph == "moving":
-					act = GameText.battle_ui("expedition_hud_widgets.update_unit.act_2") % target_name
-				elif ph in ["windup", "backswing", "cooldown"]:
-					act = GameText.battle_ui("expedition_hud_widgets.update_unit.act_3") % target_name
-				else:
-					act = GameText.battle_ui("expedition_hud_widgets.update_unit.act_4") % target_name
-			elif bool(unit.get("fixed", false)):
-				act = GameText.battle_ui("expedition_hud_widgets.update_unit.act_5")
-			_status_label.text = (GameText.battle_ui("expedition_hud_widgets.update_unit.status_label_text_5") % act) if pinned else act
+		_set_stat(0, str(roundi(dmg)) if dmg > 0.0 else "", Glossary.stat_name("atk"))
+		_set_stat(1, "%.1f" % rng if rng > 0.0 else "", Glossary.stat_name("range"))
+		_set_stat(2, GameText.battle_ui("expedition_hud_widgets.attack_interval_seconds") % itv if itv > 0.0 else "",
+			GameText.battle_ui("expedition_hud_widgets.attack_interval_name"))
+		_splash_label.visible = float(unit.get("aoe_radius", 0.0)) > 0.1
 		queue_redraw()
 		_hp_bar.queue_redraw()

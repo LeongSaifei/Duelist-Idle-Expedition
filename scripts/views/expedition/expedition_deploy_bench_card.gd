@@ -11,7 +11,7 @@ var hero_id := ""
 var class_id := "warrior"
 var can_fixed := false
 var atk_range := 1.2
-var busy_label := ""
+var _can_quick_deploy := false
 var _stage := Control.new()
 var _actor := PixelActor.new()
 var _name_tag := Label.new()
@@ -23,14 +23,14 @@ func _init(library: Library, entry: Dictionary, motion: bool) -> void:
 	class_id = str(entry.get("class_id", "warrior"))
 	can_fixed = bool(entry.get("can_fixed", false))
 	atk_range = float(entry.get("range", 1.2))
-	busy_label = str(entry.get("busy_label", ""))
+	_can_quick_deploy = bool(entry.get("can_quick_deploy", false))
 	_motion_enabled = motion
-	var busy := not busy_label.is_empty()
+	var blocked: bool = entry.get("deploy_targets", []).is_empty()
 	custom_minimum_size = Vector2(68, 84)
 	focus_mode = Control.FOCUS_NONE
-	disabled = busy
+	disabled = blocked
 	set_meta("ui_custom_feedback", true)
-	mouse_default_cursor_shape = Control.CURSOR_FORBIDDEN if busy else Control.CURSOR_POINTING_HAND
+	mouse_default_cursor_shape = Control.CURSOR_FORBIDDEN if blocked else Control.CURSOR_POINTING_HAND
 	# 完全去框：备战英雄直接无框立于天然浅桧木点将长栏的开阔空气中，辅以柔和晨光背晕确保暗色地形上轮廓一眼清晰
 	var empty := StyleBoxEmpty.new()
 	for st in ["normal", "disabled", "hover", "pressed", "hover_pressed", "focus"]:
@@ -44,14 +44,14 @@ func _init(library: Library, entry: Dictionary, motion: bool) -> void:
 		var s := _stage.size
 		var cx := s.x * 0.5
 		# 极克制柔和日影分离（无发光光晕感，仅令暗衣角色在溪水上保持清晰剪影）
-		var halo_tex := _get_halo_texture("bench_halo_busy" if busy else "bench_halo", Color("f7f0de"), 0.14 if busy else 0.20, 0.22)
+		var halo_tex := _get_halo_texture("bench_halo_blocked" if blocked else "bench_halo", Color("f7f0de"), 0.14 if blocked else 0.20, 0.22)
 		_stage.draw_texture_rect(halo_tex, Rect2(cx - 28.0, 10.0, 56.0, 52.0), false)
-		if is_hovered() and not busy:
+		if is_hovered() and not blocked:
 			var hov_tex := _get_halo_texture("bench_hover", Color("f8df9c"), 0.36, 0.30)
 			_stage.draw_texture_rect(hov_tex, Rect2(cx - 32.0, 8.0, 64.0, 56.0), false)
 		# 落在桧木长栏台面上的柔和脚底墨影
 		var sh_w := 30.0
-		_stage.draw_rect(Rect2((s.x - sh_w) * 0.5, 57.0, sh_w, 3.0), Color(0.20, 0.14, 0.08, 0.30 if not busy else 0.18)))
+		_stage.draw_rect(Rect2((s.x - sh_w) * 0.5, 57.0, sh_w, 3.0), Color(0.20, 0.14, 0.08, 0.30 if not blocked else 0.18)))
 	add_child(_stage)
 
 	# 清晰大像素立绘（直接站在长栏之上，无白底方框遮挡实景）
@@ -64,8 +64,8 @@ func _init(library: Library, entry: Dictionary, motion: bool) -> void:
 	_actor.ground_ratio = 0.94
 	_actor.set_visual(library, vis)
 	_actor.set_motion_enabled(false)
-	if busy:
-		_actor.modulate = Color(0.68, 0.64, 0.58, 0.76)
+	if blocked:
+		_actor.actor.material = _blocked_portrait_material()
 	else:
 		_outline = ShaderMaterial.new()
 		_outline.shader = HOVER_OUTLINE
@@ -75,7 +75,7 @@ func _init(library: Library, entry: Dictionary, motion: bool) -> void:
 
 	# 备战席单卡只显示立绘和木栏短名
 	var hname := str(entry.get("name", hero_id))
-	_name_tag.text = busy_label if busy else hname
+	_name_tag.text = hname
 	_name_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_name_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_name_tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -84,19 +84,19 @@ func _init(library: Library, entry: Dictionary, motion: bool) -> void:
 	_name_tag.size = Vector2(64, 18)
 	UI.Typography.apply(_name_tag, &"caption")
 	_name_tag.add_theme_font_size_override("font_size", 11)
-	_name_tag.add_theme_color_override("font_color", Color("8a765c") if busy else UI.INK)
+	_name_tag.add_theme_color_override("font_color", Color("706e68") if blocked else UI.INK)
 	add_child(_name_tag)
 
-	mouse_entered.connect(func():
-		if not busy:
+	if not blocked:
+		mouse_entered.connect(func():
 			_actor.actor.material = _outline
 			_sync_outline_frame()
 			_actor.set_motion_enabled(_motion_enabled)
 			_stage.queue_redraw())
-	mouse_exited.connect(func():
-		_actor.actor.material = null
-		_actor.set_motion_enabled(false)
-		_stage.queue_redraw())
+		mouse_exited.connect(func():
+			_actor.actor.material = null
+			_actor.set_motion_enabled(false)
+			_stage.queue_redraw())
 
 func _sync_outline_frame() -> void:
 	var sprite := _actor.actor
@@ -112,7 +112,7 @@ func _sync_outline_frame() -> void:
 	_outline.set_shader_parameter("frame_uv", bounds)
 
 func _gui_input(event: InputEvent) -> void:
-	if disabled:
+	if disabled or not _can_quick_deploy:
 		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and event.double_click:
 		quick_deploy_requested.emit(hero_id)
@@ -141,6 +141,15 @@ func _get_drag_data(_at: Vector2) -> Variant:
 
 
 static var _cache: Dictionary = {}
+static var _muted_material: ShaderMaterial
+
+
+static func _blocked_portrait_material() -> ShaderMaterial:
+	if _muted_material == null:
+		_muted_material = ShaderMaterial.new()
+		_muted_material.shader = HOVER_OUTLINE
+		_muted_material.set_shader_parameter("muted", true)
+	return _muted_material
 
 static func _get_halo_texture(key: String, rgb: Color, peak_alpha: float, core_stop: float = 0.42) -> GradientTexture2D:
 	if _cache.has(key):
@@ -170,3 +179,4 @@ static func _static_init() -> void:
 
 static func clear_cache() -> void:
 	_cache.clear()
+	_muted_material = null

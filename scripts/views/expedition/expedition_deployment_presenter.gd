@@ -101,21 +101,14 @@ static func _deploy_hover_state(host: Control, cell: Vector2i) -> Dictionary:
 
 
 static func _bench_hover_state(host: Control, cell: Vector2i, data: Dictionary) -> Dictionary:
-	if host.snapshot.is_empty() or data.is_empty():
-		return {"valid": false, "swap": false, "reason": ""}
-	var map_data: Dictionary = host.snapshot.get("map", {})
-	var width  := int(map_data.get("width", 0))
-	var height  := int(map_data.get("height", 0))
-	if cell.x < 0 or cell.y < 0 or cell.x >= width or cell.y >= height:
-		return {"valid": false, "swap": false, "reason": GameText.battle_ui("expedition_deployment_presenter.bench_hover_state.reason")}
-	var t  := ArtConfig.terrain(map_data, cell)
-	if t == "#":
-		return {"valid": false, "swap": false, "reason": GameText.battle_ui("expedition.is_cell_deployable.reason_2")}
-	if ArtRenderer.deployment(map_data, cell) != "1":
-		return {"valid": false, "swap": false, "reason": GameText.battle_ui("expedition_deployment_presenter.bench_hover_state.reason")}
-	var can_f  := bool(data.get("can_fixed", false))
-	if t == "F" and not can_f:
-		return {"valid": false, "swap": false, "reason": GameText.battle_ui("expedition.is_cell_deployable.reason_4")}
+	var hero_id := String(data.get("hero_id", ""))
+	var eligible := false
+	for entry in host.snapshot.get("bench_members", []):
+		if entry is Dictionary and String(entry.get("id", "")) == hero_id:
+			eligible = cell in entry.get("deploy_targets", [])
+			break
+	if not eligible:
+		return {"valid": false, "swap": false}
 	var swap  := false
 	for unit in host.snapshot.get("units", []):
 		if not unit is Dictionary or String(unit.get("team", "")) != "red":
@@ -124,7 +117,7 @@ static func _bench_hover_state(host: Control, cell: Vector2i, data: Dictionary) 
 		if Vector2i(floori(pos.x), floori(pos.y)) == cell:
 			swap = true
 			break
-	return {"valid": true, "swap": swap, "reason": ""}
+	return {"valid": true, "swap": swap}
 
 
 static func _can_drop_data(host: Control, at: Vector2, data: Variant) -> bool:
@@ -159,10 +152,6 @@ static func _drop_data(host: Control, at: Vector2, data: Variant) -> void:
 	if bool(state.valid) and not hero_id.is_empty():
 		host.sfx_requested.emit("wood", -15.0)
 		host.bench_drop_requested.emit(hero_id, target_cell)
-	else:
-		var reason  := String(state.reason)
-		if not reason.is_empty():
-			host.deployment_feedback.emit(reason)
 
 
 static func _gui_input(host: Control, event: InputEvent) -> void:
@@ -229,6 +218,8 @@ static func _gui_input(host: Control, event: InputEvent) -> void:
 			host._panning=event.pressed
 			host._pan_button = event.button_index if event.pressed else MOUSE_BUTTON_NONE
 			host.mouse_default_cursor_shape=Control.CURSOR_DRAG if host._panning else Control.CURSOR_ARROW
+			if host._panning:
+				host._apply_shake_offset()
 			host.accept_event()
 		elif event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 			var direction :=1.0 if event.button_index==MOUSE_BUTTON_WHEEL_UP else -1.0

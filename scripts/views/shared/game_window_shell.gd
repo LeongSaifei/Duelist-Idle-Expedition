@@ -1,10 +1,8 @@
 class_name GameWindowShell
 extends RefCounted
-const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Dock/floating/concealed window transitions, mouse passthrough polygons, floating status bar, and management page chrome.
 ## Stateless collaborator operating on GameView (zero RefCounted back-references).
 
-const Glossary = preload("res://scripts/contracts/glossary.gd")
 const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
 
 
@@ -116,18 +114,7 @@ static func update_floating(view: Control) -> void:
 			"weather": dock.conditions.get("weather", 0), "snow_depth": dock.weather.snow_depth.y,
 			"camp_level": camp.get("level", 1),
 		})
-	var teams: Array = view.presentation.get("teams", [])
-	var first: Dictionary = teams[0] if teams.size() > 0 else {}
-	var second: Dictionary = teams[1] if teams.size() > 1 else {}
-	var party_label := "%s %d/%d" % [
-		Glossary.team_name(0),
-		int(first.get("count", view.presentation.party.size())),
-		int(first.get("cap", view.presentation.party_limit)),
-	]
-	if not second.is_empty():
-		party_label = CopyFormat.meta(party_label, "%s %d/%d" % [Glossary.team_name(1), int(second.get("count", 0)), int(second.get("cap", 0))])
 	view.floating_status.set_camp_status(
-		party_label,
 		GameText.interface("game_window_shell.update_floating") % [ResourceText.compact_amount(int(view.presentation.gold)), ResourceText.compact_amount(int(view.presentation.wood))],
 		view.camp_progress.fraction,
 		GameText.interface("game_window_shell.update_floating_2") % ceili(maxf(0.0, float(view.camp_progress.remaining))),

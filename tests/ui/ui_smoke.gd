@@ -7,7 +7,6 @@ var ui: Control
 var checks := 0
 var failures := 0
 var keyboard_input := false
-const Glossary = preload("res://scripts/contracts/glossary.gd")
 
 func select_hall_member(slot_id: String) -> void:
 	var hall = ui.pages.roster.hall_stage
@@ -831,7 +830,7 @@ func _test_floating() -> void:
 	await click(ui.refs.compact_dock)
 	check(ui.window_mode.compact and ui.floating_status.visible and not ui.refs.dock.visible and not ui.management_window.visible, "collapse leaves only the floating status window")
 	check(window.get_window_id() == root_id and window.content_scale_size == ui.WindowMode.Layout.floating_canvas_size() and ui.floating_status.size == Vector2(ui.WindowMode.Layout.FLOATING_SIZE), "floating mode shrinks the native root surface to the floating card and its shadow gutter")
-	check(ui.floating_status.heading.text == "营地休整" and ui.floating_status.detail.source_text.contains(Glossary.team_name(0)), "idle floating view shows camp and party status")
+	check(ui.floating_status.heading.text == "营地休整" and ui.floating_status.heading.visible and ui.floating_status.find_child("Detail", true, false) == null, "idle floating view restores the camp heading")
 	check_layout("floating idle")
 	await capture("ui-floating-idle.png")
 	await click(ui.floating_status)
@@ -841,18 +840,29 @@ func _test_floating() -> void:
 	var moved_floating := window.position
 	ui.window_mode.tick(0.6)
 	check(window.position == moved_floating, "floating window does not snap back during polling")
-	ui.floating_status.set_activity("正在作战 测试状态", "第 2 波 / 共 5 波 由远征模块提供", 0.4)
-	check(ui.floating_status.heading.text.begins_with("正在作战") and ui.floating_status.progress.value == 40.0, "provider supplies battle text and measured progress")
+	ui.expedition.set_battle({"stage_name": "第九关"}, 0)
+	check(not ui.floating_status.heading.visible and ui.floating_status.team_a_caption.text == "第九关"
+		and not ui.floating_status.team_b_caption.get_parent().visible, "a single active team shows its own banner and stage")
+	ui.expedition.set_battle({"finished": true, "settlement": {"won": false}}, 1)
+	await frame()
+	var left: Control = ui.floating_status.team_a_caption.get_parent()
+	var right: Control = ui.floating_status.team_b_caption.get_parent()
+	check(left.get_child(0).texture != null and right.get_child(0).texture != null
+		and ui.floating_status.team_b_caption.text == "战败"
+		and right.get_global_rect().position.x - left.get_global_rect().end.x >= 12.0,
+		"both statuses use their banners with a clear gap")
 	var gold_before: int = app.controller.model.state.gold
 	app.controller.model.camp_clock = 0.0
 	app._process(Data.CAMP_PERIOD)
-	check(app.controller.model.state.gold == gold_before + Data.camp_gold(int(app.controller.model.state.camp)) and ui.floating_status.heading.text.begins_with("正在作战"), "camp production continues without overwriting activity status")
-	check(idle(), "displaying an activity snapshot cannot start combat")
+	check(app.controller.model.state.gold == gold_before + Data.camp_gold(int(app.controller.model.state.camp))
+		and ui.floating_status.team_a_caption.text == "第九关"
+		and ui.floating_status.progress_label.text == "%d秒" % ceili(ui.camp_progress.remaining),
+		"camp production and its seconds readout stay visible alongside team status")
+	check(idle(), "displaying a team snapshot cannot start combat")
 	await capture("ui-floating-activity.png")
-	ui.floating_status.set_activity("远征进行中", "模块没有提供进度")
-	check(not ui.floating_status.progress.visible and ui.floating_status.progress_label.text == "进行中", "unknown progress is not fabricated")
-	ui.floating_status.clear_activity()
-	check(ui.floating_status.heading.text == "营地休整" and ui.floating_status.progress.visible, "clearing activity restores the latest camp display")
+	ui.expedition.set_battle({}, 0)
+	ui.expedition.set_battle({}, 1)
+	check(ui.floating_status.heading.visible and ui.floating_status.progress.visible, "two idle teams restore the camp heading")
 	await click(ui.floating_status.expedition_button)
 	check(ui.management_window.visible and ui.active_page == "expedition" and ui.window_mode.compact, "floating expedition entry opens preparation while keeping the small window")
 	await key(KEY_ESCAPE)
@@ -1265,12 +1275,12 @@ func _test_achievement_book() -> void:
 	ui.tick_display(0)
 	await frame()
 	var unclaimed_wood: int = model.state.wood
-	check(ui.achievement_dot.visible and model.state.pending_achievement_rewards.size()==3, "three unlocks light the dot beside the hall caption")
+	check(ui.nav.achievements.attention_active and model.state.pending_achievement_rewards.size()==3, "three unlocks activate the hall attention dot")
 	var plaque: Panel = ui.nav.achievements.get_node("Plaque")
 	var caption: Label = plaque.get_node("Content/Caption")
 	var icon: TextureRect = plaque.get_node("Content/Icon")
 	var hall_group := icon.get_rect().merge(caption.get_rect())
-	check(ui.achievement_dot.get_global_rect().position.x > caption.get_global_rect().end.x, "the reward dot sits to the right of the hall title")
+	check(ui.nav.achievements.attention_color == Color("e8b95a") and caption.get_node_or_null("PendingReward") == null, "the hall uses only the yellow corner dot")
 	for key in ["roster", "forge", "camp", "achievements", "pvp"]:
 		var sign: Panel = ui.nav[key].get_node("Plaque")
 		var symbol: Control = sign.get_node("Content/Icon")
@@ -1282,14 +1292,14 @@ func _test_achievement_book() -> void:
 	await frame()
 	await capture("ui-achievement-camp.png")
 	await click(ui.nav.achievements)
-	check(model.state.wood == unclaimed_wood and ui.achievement_dot.visible, "entering the hall preserves outstanding rewards")
+	check(model.state.wood == unclaimed_wood and ui.nav.achievements.attention_active, "entering the hall preserves outstanding rewards")
 	await capture("ui-achievement-unlock.png")
 	await activate_claim(book.cards.camp_5)
 	check(model.state.wood == unclaimed_wood + int(model.Achievements.reward_of("camp_5").wood) and book.cards.camp_5.status.text=="已领取" and not book.cards.camp_5.claim.visible, "claiming a card credits the reward and marks it collected")
-	check(ui.achievement_dot.visible, "the hall keeps its dot while other rewards are waiting")
+	check(ui.nav.achievements.attention_active, "the hall keeps its dot while other rewards are waiting")
 	await activate_claim(book.cards.camp_10)
 	await activate_claim(book.cards.gold_10000)
-	check(not ui.achievement_dot.visible and model.state.pending_achievement_rewards.is_empty(), "claiming the final reward clears the hall dot")
+	check(not ui.nav.achievements.attention_active and model.state.pending_achievement_rewards.is_empty(), "claiming the final reward clears the hall dot")
 	check(hall_group.is_equal_approx(icon.get_rect().merge(caption.get_rect())), "collecting the final reward keeps the plaque title in place")
 	await click(book.stage_boxes[2].button)
 	check(not book.cards.camp_5.panel.visible and book.cards.gear_5.panel.visible and book.stage_boxes[2].button.button_pressed, "training category selects its achievements with a persistent active state")
@@ -1314,7 +1324,7 @@ func _test_achievement_book() -> void:
 	check(not book.cards.camp_5.badge.is_processing(), "hidden management window stops achievement animation")
 	model.restore_state(original)
 	app.controller.refresh()
-	check(ui.achievement_dot.visible == (not model.state.pending_achievement_rewards.is_empty()), "restoring the session restores its correct reward indicator")
+	check(ui.nav.achievements.attention_active == (not model.state.pending_achievement_rewards.is_empty()), "restoring the session restores its correct reward indicator")
 
 
 func activate_claim(card: Dictionary) -> void:

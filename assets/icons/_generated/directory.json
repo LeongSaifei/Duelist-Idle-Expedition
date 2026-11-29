@@ -1205,6 +1205,11 @@
     "image": "combat/pvp/icon.svg",
     "animated": true
   },
+  "combat/range": {
+    "owner": "combat/range/icon.svg",
+    "image": "combat/range/icon.svg",
+    "animated": false
+  },
   "combat/skill": {
     "owner": "combat/skill/icon.svg",
     "image": "combat/skill/icon.svg",
@@ -1804,6 +1809,16 @@
     "owner": "expedition/start/icon.svg",
     "image": "expedition/start/icon.svg",
     "animated": true
+  },
+  "expedition/team_a": {
+    "owner": "expedition/team_a/icon.svg",
+    "image": "expedition/team_a/icon.svg",
+    "animated": false
+  },
+  "expedition/team_b": {
+    "owner": "expedition/team_b/icon.svg",
+    "image": "expedition/team_b/icon.svg",
+    "animated": false
   },
   "items/amber": {
     "owner": "items/pack.json",

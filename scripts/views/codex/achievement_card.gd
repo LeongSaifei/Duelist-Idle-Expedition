@@ -5,6 +5,7 @@ const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const Contract = preload("res://scripts/contracts/achievement_contract.gd")
 const EMA_ROOF_DROP := 5.5
+const BODY_INSETS := Vector2(24, 18)
 
 signal card_clicked
 signal hover_entered_audio
@@ -108,8 +109,13 @@ func _init() -> void:
 	surface.add_child(body)
 	ornament.draw.connect(_draw_ema_ornament)
 	body.add_theme_constant_override("separation", 10)
+	body.minimum_size_changed.connect(update_minimum_size)
 	apply_state(Contract.PlaqueState.IN_PROGRESS, false)
 	set_process(false)
+
+
+func _get_minimum_size() -> Vector2:
+	return Vector2(0.0, body.get_combined_minimum_size().y + BODY_INSETS.y)
 
 
 func _ready() -> void:
@@ -638,7 +644,7 @@ func _arrange_surface() -> void:
 	var press_compress := clampf(_press_dip / 2.2, 0.0, 1.0) * 0.006
 	paper.scale = Vector2(1.0 + elevation * 0.005 - absf(pointer.x) * 0.003 - press_compress, 1.0 - absf(pointer.y) * 0.002 - press_compress)
 	body.position = Vector2(12, 11)
-	body.size = (size - Vector2(24, 18)).max(Vector2.ONE)
+	body.size = (size - BODY_INSETS).max(Vector2.ONE)
 	shadow.position = paper.position - Vector2(12, 12)
 	shadow.size = paper.size + Vector2(24, 24)
 	shadow.pivot_offset = Vector2(shadow.size.x * 0.5, 16.0)

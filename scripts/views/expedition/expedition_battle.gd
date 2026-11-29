@@ -304,6 +304,9 @@ func zoom_at(factor: float,at: Vector2) -> void:
 
 func pan_by(delta: Vector2) -> void:
 	if not camera_enabled or snapshot.is_empty():return
+	if _focus_tween != null:
+		_focus_tween.kill()
+		_focus_tween = null
 	_set_follow_unit("")
 	_camera_touched=true
 	view_pan+=delta
@@ -331,6 +334,13 @@ func _cancel_pan() -> void:
 	_left_drag_pending = false
 	_cancel_deploy_drag()
 	mouse_default_cursor_shape=Control.CURSOR_ARROW
+
+func _apply_shake_offset() -> void:
+	var offset := Vector2.ZERO if _panning else _shake_offset
+	if is_instance_valid(_actors):
+		_actors.position = offset
+	if is_instance_valid(_overlay):
+		_overlay.position = offset
 
 
 func _cancel_deploy_drag() -> void:
@@ -404,6 +414,7 @@ var _actors: Node2D
 var _overlay: Node2D
 var _figure_bounds: Dictionary = {}
 var _sprite_targets: Dictionary = {}
+var _sprite_board_rect := Rect2()
 var _hit_marks: Dictionary = {}
 var _audio_unit_states := {}
 var _spell_targets: Dictionary = {}
@@ -541,6 +552,7 @@ func set_snapshot(value: Dictionary) -> void:
 		_cancel_deploy_drag()
 	if map_key != _camera_map_key:
 		_camera_map_key = map_key
+		_sprite_board_rect = Rect2()
 		view_zoom = HOME_ZOOM
 		view_pan = Vector2.ZERO
 		_camera_touched = false
@@ -741,8 +753,7 @@ func _process(delta: float) -> void:
 			if _shake_amp > 0.12:
 				_shake_phase += delta * 76.0
 				_shake_offset = Vector2(roundf(sin(_shake_phase) * _shake_amp), roundf(cos(_shake_phase * 1.37) * _shake_amp * 0.7))
-				if is_instance_valid(_actors):_actors.position = _shake_offset
-				if is_instance_valid(_overlay):_overlay.position = _shake_offset
+			_apply_shake_offset()
 			_apply_tint()
 			queue_redraw()
 			if is_instance_valid(_overlay):_overlay.queue_redraw()
@@ -831,10 +842,7 @@ func _process(delta: float) -> void:
 	else:
 		_shake_amp = 0.0
 		_shake_offset = Vector2.ZERO
-	if is_instance_valid(_actors):
-		_actors.position = _shake_offset
-	if is_instance_valid(_overlay):
-		_overlay.position = _shake_offset
+	_apply_shake_offset()
 	for id in _attack_hold.keys():
 		_attack_hold[id]=float(_attack_hold[id])-delta
 		if float(_attack_hold[id])<=0.0:
@@ -885,6 +893,7 @@ func clear() -> void:
 	_fall_occluders.clear()
 	_attack_hold.clear()
 	_figures.clear();_sprite_targets.clear();_health_trails.clear();_hit_marks.clear();_spell_targets.clear()
+	_sprite_board_rect = Rect2()
 	_popups.clear();_popup_seen.clear();_death_bursts.clear()
 	_slash_arcs.clear();_scorch_marks.clear();_step_dust.clear();_finisher_rings.clear();_finisher_slowmo = 0.0;_finisher_flash = 0.0;_recoil.clear();_step_cooldown.clear()
 	_hovered_unit_id = "";_focused_unit_id = "";_pinned_unit_id = ""

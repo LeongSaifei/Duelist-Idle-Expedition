@@ -1,4 +1,5 @@
 extends RefCounted
+const TeamStatus = preload("res://scripts/contracts/expedition_team_status.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Builds and updates the battle HUD, unit card and deployment bench.
 
@@ -13,10 +14,11 @@ const HUD_INK = Specs.HUD_INK
 const TRACK_INK = Specs.TRACK_INK
 const BATTLE_CONTROL_SIZE := Vector2(60, 42)
 const BATTLE_CONTROL_ICON_SIZE := 20
+const BOTTOM_HUD_INSET := 12.0
+const INSPECT_LEFT_INSET := 282.0
 const MapChrome = preload("res://scripts/views/expedition/expedition_map_chrome.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
-const FieldStandard = preload("res://scripts/views/expedition/expedition_hud_widgets.gd").FieldStandard
 const TugOfWarBar = preload("res://scripts/views/expedition/expedition_hud_widgets.gd").TugOfWarBar
 const AllyToken = preload("res://scripts/views/expedition/expedition_hud_widgets.gd").AllyToken
 const UnitInspectCard = preload("res://scripts/views/expedition/expedition_hud_widgets.gd").UnitInspectCard
@@ -67,34 +69,39 @@ static func _build_hud(host: Control) -> void:
 	host.hud_status_face = col
 	host._hud_face = col
 
-	var caption_row  := HBoxContainer.new()
+	var caption_frame := Control.new()
+	caption_frame.custom_minimum_size.y = 24
+	caption_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(caption_frame)
+	var caption_row := HBoxContainer.new()
 	caption_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	caption_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	caption_row.add_theme_constant_override("separation", 10)
-	col.add_child(caption_row)
+	caption_row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	caption_frame.add_child(caption_row)
 
-	var standard  := FieldStandard.new()
-	standard.custom_minimum_size = Vector2(14, 21)
-	standard.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	standard.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	caption_row.add_child(standard)
+	host.team_flag = UI.Icons.make_texture_rect(MapChrome.team_banner_texture(0), 24)
+	caption_row.add_child(host.team_flag)
 
 	host.stage_label = host._paper_label(GameText.battle_ui("expedition_provider.stage_name"), 14, UI.INK)
 	host.stage_label.add_theme_font_override("font", UI.Typography.HEADING)
 	host.stage_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	host.stage_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	caption_row.add_child(host.stage_label)
 
-	host.team_label = host._paper_label("", 11, UI.SEAL)
-	host.team_label.mouse_filter = Control.MOUSE_FILTER_PASS
-	host.team_label.visible = false
-	caption_row.add_child(host.team_label)
-
-	host.wave_label = host._paper_label(GameText.battle_ui("expedition_battle_hud.build_hud.host_wave_label"), 11, UI.MUTED)
+	host.wave_label = host._paper_label("", 12, UI.MUTED)
 	host.wave_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	host.wave_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	caption_row.add_child(host.wave_label)
 
-	host.battle_detail = host._paper_label("00:00", 11, UI.SEAL)
-	caption_row.add_child(host.battle_detail)
+	host.wave_timeout_warning = host._paper_label("", 11, UI.SEAL)
+	host.wave_timeout_warning.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	host.wave_timeout_warning.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	host.wave_timeout_warning.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	host.wave_timeout_warning.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
+	host.wave_timeout_warning.offset_left = -64.0
+	host.wave_timeout_warning.hide()
+	caption_frame.add_child(host.wave_timeout_warning)
 
 	host.tug_of_war_bar = TugOfWarBar.new()
 	host.tug_of_war_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -165,7 +172,7 @@ static func _build_hud(host: Control) -> void:
 
 	for index in range(2):
 		var team_button := _battle_control("", "")
-		team_button.icon = MapChrome.team_banner_texture(index, true)
+		team_button.icon = MapChrome.team_banner_texture(index)
 		team_button.pressed.connect(func(): host.battle_view_requested.emit(index))
 		host.command_team_buttons.append(team_button)
 		btn_row.add_child(team_button)
@@ -198,7 +205,7 @@ static func _build_hud(host: Control) -> void:
 	ally_dock.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ally_dock.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	ally_dock.offset_left = 14
-	ally_dock.offset_bottom = -12
+	ally_dock.offset_bottom = -BOTTOM_HUD_INSET
 	ally_dock.offset_top = -88
 	ally_dock.offset_right = 460
 	host.add_child(ally_dock)
@@ -209,14 +216,14 @@ static func _build_hud(host: Control) -> void:
 	host.ally_strip.visible = false
 	ally_dock.add_child(host.ally_strip)
 
-	# 右下角和纸浮笺单位信息卡（左键定格实时追踪 · 布阵态自动抬升避让开战按钮）
+	# 右下角单位信息卡与队伍命牌、备战席共用底边。
 	host.unit_inspect_card = UnitInspectCard.new(host._library)
 	host.unit_inspect_card.z_index = 3
 	host.unit_inspect_card.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	host.unit_inspect_card.offset_left = -282
+	host.unit_inspect_card.offset_left = -INSPECT_LEFT_INSET
 	host.unit_inspect_card.offset_right = -14
-	host.unit_inspect_card.offset_top = -118
-	host.unit_inspect_card.offset_bottom = -12
+	host.unit_inspect_card.offset_top = -BOTTOM_HUD_INSET - host.unit_inspect_card.custom_minimum_size.y
+	host.unit_inspect_card.offset_bottom = -BOTTOM_HUD_INSET
 	host.add_child(host.unit_inspect_card)
 
 	# 可观察暂歇态氛围层：仅极淡暖墨压色，绝不拦截鼠标（暂停期间可自由悬停单位、缩放与拖镜观战）
@@ -270,7 +277,7 @@ static func _build_hud(host: Control) -> void:
 	host.deploy_dock.offset_left = 18
 	host.deploy_dock.offset_right = -18
 	host.deploy_dock.offset_top = -110
-	host.deploy_dock.offset_bottom = -12
+	host.deploy_dock.offset_bottom = -BOTTOM_HUD_INSET
 	host.deploy_dock.visible = false
 	host.add_child(host.deploy_dock)
 	var bench_center := CenterContainer.new()
@@ -312,10 +319,14 @@ static func _build_hud(host: Control) -> void:
 		host.deploy_bench_panel.draw_rect(Rect2(0.0, plank_y + 2.0, 4.0, plank_h - 3.0), Color("b8986b", 0.92))
 		host.deploy_bench_panel.draw_rect(Rect2(s.x - 4.0, plank_y + 2.0, 4.0, plank_h - 3.0), Color("b8986b", 0.92)))
 	bench_center.add_child(host.deploy_bench_panel)
+	var bench_scroll := ScrollContainer.new()
+	bench_scroll.name = "BenchScroll"
+	bench_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	host.deploy_bench_panel.add_child(bench_scroll)
 	var bench_shell  := HBoxContainer.new()
 	bench_shell.alignment = BoxContainer.ALIGNMENT_CENTER
 	bench_shell.add_theme_constant_override("separation", 8)
-	host.deploy_bench_panel.add_child(bench_shell)
+	bench_scroll.add_child(bench_shell)
 	host.deploy_budget_label = host._paper_label("", 10, Color("6c573f"))
 	host.deploy_budget_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	host.deploy_budget_label.size_flags_vertical = Control.SIZE_SHRINK_END
@@ -335,6 +346,22 @@ static func _build_hud(host: Control) -> void:
 	host.deploy_bench_empty.mouse_filter = Control.MOUSE_FILTER_PASS
 	host.deploy_bench_empty.visible = false
 	bench_shell.add_child(host.deploy_bench_empty)
+
+	# Keep the centered bench clear of the card even with a full roster.
+	var layout_bench := func():
+		var shell_width := bench_shell.get_combined_minimum_size().x
+		var rail_width := rail_margin.get_minimum_size().x
+		var inspect_left := host.size.x - INSPECT_LEFT_INSET
+		var centered_right := (host.size.x + shell_width + rail_width) * 0.5
+		var reserve: bool = host.unit_inspect_card.visible and centered_right > inspect_left - BOTTOM_HUD_INSET
+		var right_inset := INSPECT_LEFT_INSET + BOTTOM_HUD_INSET if reserve else 18.0
+		host.deploy_dock.offset_right = -right_inset
+		var available := maxf(0.0, host.size.x - host.deploy_dock.offset_left - right_inset - rail_width)
+		bench_scroll.custom_minimum_size.x = minf(shell_width, available)
+	host.resized.connect(layout_bench)
+	host.unit_inspect_card.visibility_changed.connect(layout_bench)
+	bench_shell.minimum_size_changed.connect(layout_bench)
+	layout_bench.call()
 
 	# 战前非法落格轻提示条（无弹窗打断）
 	host.deploy_feedback_pill = PanelContainer.new()
@@ -465,23 +492,12 @@ static func _refresh_inspect_card(host: Control) -> void:
 		if host.battle_view != null and host.battle_view.has_method("set_pinned_unit"):
 			host.battle_view.set_pinned_unit("")
 		pinned_id = ""
-	var target_id := pinned_id
-	if target_id.is_empty() or not by_id.has(target_id):
+	if pinned_id.is_empty():
 		_hide_inspect_card(host, false)
 		return
-	var unit: Dictionary = by_id[target_id]
-	var uname  = _resolve_unit_name(host, unit, host._last_snapshot)
-	var foe_id  := str(unit.get("target_id", ""))
-	var foe_name  = _resolve_unit_name(host, by_id[foe_id], host._last_snapshot) if by_id.has(foe_id) else ""
-	var is_pinned  = (target_id == pinned_id)
-	# 布阵态自动抬升至「开战」按钮上方，战斗态贴合右下角留白区，零遮挡
-	if host._is_deploying:
-		host.unit_inspect_card.offset_bottom = -70
-		host.unit_inspect_card.offset_top = -176
-	else:
-		host.unit_inspect_card.offset_bottom = -12
-		host.unit_inspect_card.offset_top = -118
-	(host.unit_inspect_card as UnitInspectCard).update_unit(unit, uname, foe_name, is_pinned, host._is_deploying)
+	var unit: Dictionary = by_id[pinned_id]
+	var unit_name := _resolve_unit_name(host, unit, host._last_snapshot)
+	(host.unit_inspect_card as UnitInspectCard).update_unit(unit, unit_name)
 	if not host._inspect_visible:
 		host._inspect_visible = true
 		if host._inspect_tween != null:
@@ -638,7 +654,6 @@ static func _update_hud(host: Control, snapshot: Dictionary, previous: Dictionar
 		if host._settling:
 			host._reset_ending()
 		host._saw_combat = false
-		_update_roster(host, snapshot)
 		var pcount  := int(snapshot.get("party_count", 0))
 		if not snapshot.has("party_count"):
 			for unit in snapshot.get("units", []):
@@ -672,7 +687,6 @@ static func _update_hud(host: Control, snapshot: Dictionary, previous: Dictionar
 		host.deploy_dock.visible = false
 	if host.deploy_feedback_pill != null:
 		host.deploy_feedback_pill.visible = false
-	host.battle_detail.visible = true
 	host.tug_of_war_bar.visible = true
 
 	var ally_alive  := 0
@@ -700,17 +714,7 @@ static func _update_hud(host: Control, snapshot: Dictionary, previous: Dictionar
 				boss_hp += hp
 				boss_max_hp += maxf(1.0, float(unit.get("max_hp", 1.0)))
 
-	var boss_name  := str(snapshot.get("boss_title", ""))
-	var is_duel  := bool(snapshot.get("duel", false)) or has_boss
-	if is_duel and not boss_name.is_empty() and waves == 1:
-		host.wave_label.visible = true
-		host.wave_label.text = boss_name
-	elif waves <= 1:
-		host.wave_label.visible = false
-		host.wave_label.text = ""
-	else:
-		host.wave_label.visible = true
-		host.wave_label.text = "%d/%d" % [wave, waves]
+	var is_duel := bool(snapshot.get("duel", false)) or has_boss
 
 	if host.tug_of_war_bar is TugOfWarBar:
 		var bar  := host.tug_of_war_bar as TugOfWarBar
@@ -722,16 +726,12 @@ static func _update_hud(host: Control, snapshot: Dictionary, previous: Dictionar
 	var wave_left  := maxf(0.0, wave_seconds - wave_elapsed)
 	var resting := bool(snapshot.get("wave_pause", false)) and not bool(snapshot.get("finished", false))
 	var timeout_warn := wave_seconds > 0.0 and wave_left <= 5.0 and not resting and not bool(snapshot.get("finished", false))
-	# 平时隐藏跳动秒表减轻视线负担，仅临近单波超时最后 5 秒浮现倒计时预警
-	host.battle_detail.visible = timeout_warn or resting
-	host.battle_detail.text = "%ds" % ceili(wave_left) if timeout_warn else ""
-	host.battle_detail.add_theme_color_override("font_color", _alert_ink(host))
-	if resting:
-		host.battle_detail.text = GameText.battle_ui("expedition_battle_hud.update_hud.host_wave_pause_label_text") % maxf(0.0, float(snapshot.get("wave_pause_remaining", 0.0)))
-		host.battle_detail.add_theme_color_override("font_color", _action_accent(host))
+	_update_status_caption(host, snapshot, wave, waves, resting, timeout_warn)
+	host.wave_timeout_warning.visible = timeout_warn
+	if timeout_warn:
+		host.wave_timeout_warning.text = GameText.battle_ui("expedition_battle_hud.wave_timeout_warning") % ceili(wave_left)
 	if host._wave_fill != null:
 		host._wave_fill.bg_color = Color("d8684e") if timeout_warn else Color("e0c28a", 0.90)
-	host.battle_detail.mouse_filter = Control.MOUSE_FILTER_PASS
 
 	var progress  := float(snapshot.get("progress", 0.0))
 	if bool(snapshot.get("finished", false)):
@@ -742,7 +742,6 @@ static func _update_hud(host: Control, snapshot: Dictionary, previous: Dictionar
 
 	var settlement: Dictionary = snapshot.get("settlement", {})
 	var live  := settlement.is_empty()
-	_update_roster(host, snapshot)
 	host.battle_view.set_camera_enabled(live)
 	_sync_ally_strip(host, snapshot.get("units", []), live)
 	_sync_camera_reset_state(host)
@@ -820,16 +819,23 @@ static func _update_hud(host: Control, snapshot: Dictionary, previous: Dictionar
 	host._ending_tween.tween_callback(host._finish_ending)
 
 
-## 战场顶部精简队伍标识：单队作战时隐藏冗余队名，仅双队并行或二队出战时标示。
-static func _update_roster(host: Control, snapshot: Dictionary) -> void:
-	if host.roster_label != null:
-		host.roster_label.visible = false
-		host.roster_label.text = ""
-	if host.team_label != null:
-		var team  := str(snapshot.get("team_label", ""))
-		var show_team  := bool(snapshot.get("dual_active", false)) and not team.is_empty()
-		host.team_label.text = team if show_team else ""
-		host.team_label.visible = show_team
+static func _update_status_caption(host: Control, snapshot: Dictionary, wave: int, waves: int,
+		resting: bool, timeout_warn: bool) -> void:
+	var team := int(snapshot.get("team", 0))
+	var surface := &"dark" if host._hud_palette.dark else &"light"
+	host.team_flag.texture = MapChrome.team_banner_texture(team, surface)
+	host.team_flag.accessibility_name = Glossary.team_name(team)
+	var ink: Color = host._hud_palette.muted
+	if resting:
+		var remaining := maxf(0.0, float(snapshot.get("wave_pause_remaining", 0.0)))
+		host.wave_label.text = GameText.battle_ui("expedition_battle_hud.next_wave_countdown") % remaining
+		ink = _action_accent(host)
+	else:
+		host.wave_label.text = GameText.battle_ui("expedition_battle_hud.wave_progress") % [wave, waves]
+		if timeout_warn:
+			ink = _alert_ink(host)
+	if host.wave_label.get_theme_color("font_color") != ink:
+		host.wave_label.add_theme_color_override("font_color", ink)
 
 
 static func _whisper_pill(host: Control) -> StyleBoxFlat:
@@ -884,10 +890,8 @@ static func present_team_navigation(host: Control, current_team: int, snapshots:
 		var copy := CopyCatalog.EXPEDITION
 		if current:
 			button.text = copy["team_current"]
-		elif idle:
-			button.text = copy["team_idle"]
 		else:
-			button.text = String(snapshot.get("stage_name", copy["team_active"]))
+			button.text = TeamStatus.label(snapshot)
 		button.accessibility_name = "%s，%s" % [Glossary.team_name(index), button.text]
 		button.disabled = current or idle
 		button.add_theme_color_override("font_disabled_color", _alert_ink(host) if current else host._hud_palette.muted)
@@ -939,8 +943,7 @@ static func _apply_battle_palette(host: Control, map_data: Dictionary) -> void:
 	panel.shadow_color = palette.shadow
 	host.hud.queue_redraw()
 	host.stage_label.add_theme_color_override("font_color", palette.ink)
-	host.wave_label.add_theme_color_override("font_color", palette.muted)
-	host.team_label.add_theme_color_override("font_color", _alert_ink(host))
+	host.wave_timeout_warning.add_theme_color_override("font_color", _alert_ink(host))
 	host.wave_title.add_theme_color_override("font_color", _action_accent(host))
 
 	var surface := &"dark" if palette.dark else &"light"

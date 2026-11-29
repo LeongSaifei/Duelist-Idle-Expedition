@@ -30,11 +30,10 @@ func bind_providers(list: Array) -> void:
 		if provider == null:
 			continue
 		_listen(provider.preparation_changed, _on_preparation.bind(i))
-		_listen(provider.activity_changed, _on_activity.bind(i))
-		_listen(provider.activity_cleared, _on_activity_cleared.bind(i))
 		_listen(provider.availability_changed, _on_availability.bind(i))
 		_listen(provider.map_changed, _on_map.bind(i))
 		_listen(provider.battle_changed, _on_battle.bind(i))
+	_listen(page.team_status_changed, status.set_expedition_team_status)
 	_listen(page.stage_selection_requested, _on_stage_selection)
 	_listen(page.stage_location_requested, _on_stage_location)
 	_listen(page.team_selection_requested, _on_team_selection)
@@ -92,17 +91,6 @@ func _refresh_each() -> void:
 
 func _on_preparation(stage_text: String, team_text: String, valid: bool, reason: String, team_index: int) -> void:
 	page.set_preparation(stage_text, team_text, valid, reason, team_index)
-
-
-func _on_activity(title: String, description: String, fraction: float, team_index: int) -> void:
-	# 浮窗只有一行：只显示玩家正选中那一队的进度，另一队的变化在标签上提示。
-	if team_index == int(page.selected_team):
-		status.set_activity(title, description, fraction)
-
-
-func _on_activity_cleared(team_index: int) -> void:
-	if team_index == int(page.selected_team):
-		status.clear_activity()
 
 
 func _on_availability(available: bool, team_index: int) -> void:
@@ -180,22 +168,14 @@ func _on_deployment_bench_drop(hero_id: String, cell: Vector2i) -> void:
 	var provider := _viewing()
 	if provider == null:
 		return
-	var res: Dictionary = provider.deploy_bench_hero(hero_id, cell)
-	if not bool(res.get("ok", false)) and page.has_method("show_deployment_feedback"):
-		var reason := String(res.get("reason", ""))
-		if not reason.is_empty():
-			page.show_deployment_feedback(reason)
+	provider.deploy_bench_hero(hero_id, cell)
 
 
 func _on_deployment_bench_quick(hero_id: String) -> void:
 	var provider := _viewing()
 	if provider == null:
 		return
-	var res: Dictionary = provider.quick_deploy_bench_hero(hero_id)
-	if not bool(res.get("ok", false)) and page.has_method("show_deployment_feedback"):
-		var reason := String(res.get("reason", ""))
-		if not reason.is_empty():
-			page.show_deployment_feedback(reason)
+	provider.quick_deploy_bench_hero(hero_id)
 
 
 func _on_deployment_recall(hero_id: String) -> void:
@@ -302,7 +282,7 @@ func reset_session() -> void:
 		var map_data: Dictionary = provider.map_presentation()
 		page.set_map(map_data.get("texture"), map_data.get("locations", []), str(map_data.get("selected_id", "")), i)
 	page.reset_preparation()
-	status.clear_activity()
+	status.clear_team_status()
 	for i in providers.size():
 		page.set_battle({}, i)
 
@@ -320,5 +300,5 @@ func unbind_provider() -> void:
 	_connections.clear()
 	providers.clear()
 	page.set_provider_available(false)
-	status.clear_activity()
+	status.clear_team_status()
 	page.set_battle({})

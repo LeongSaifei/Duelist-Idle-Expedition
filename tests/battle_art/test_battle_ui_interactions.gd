@@ -1,5 +1,5 @@
 extends SceneTree
-## 回归校验战斗界面交互升级：单位信息卡（悬停/定格/Esc取消/布阵避让）、防重叠四级飘字与终结「破」标、
+## 回归校验战斗界面交互升级：单位信息卡（定格/Esc取消/底边对齐）、防重叠四级飘字与终结「破」标、
 ## 左下我方命牌条升级与点选跟镜定格、结算按钮快速浮现与「再战收益 55%」极简双行战报、地图锁关门槛去重。
 const ExpeditionPage = preload("res://scenes/ui/components/expedition_preparation.tscn")
 const FloatingStatus = preload("res://scenes/ui/windows/floating_status.tscn")
@@ -63,7 +63,7 @@ func _run() -> void:
 	var reason := String(provider.preparation().get("reason", ""))
 	check(reason.count("区域进度 0/4") == 1, "locked stage gate reason is never duplicated after repeated clicks")
 
-	# 2. 布阵态单位信息卡：悬停/定格自动抬升避让「开战」按钮，且包含真实属性读数
+	# 2. 布阵态单位信息卡：与备战席底边对齐，且包含真实属性读数
 	provider.request_stage(Expedition.stage_id_at(3))
 	provider.request_deploy()
 	page.focus_team(0)
@@ -80,9 +80,14 @@ func _run() -> void:
 			break
 	bv.set_pinned_unit(enemy_id)
 	await _frames(3)
-	check(card.visible and card.offset_bottom <= -60.0, "deploy unit inspect card lifts cleanly above the deploy start button")
-	check(layer.unit_inspect_card._pin_label.visible, "pinned unit inspect card displays pin badge")
-	check(not String(layer.unit_inspect_card._stats_label.text).is_empty(), "unit inspect card shows combat stats text")
+	var deploy_inset: float = card.offset_bottom
+	check(card.visible and deploy_inset == layer.deploy_dock.offset_bottom, "deploy unit inspect card aligns with the reserve dock")
+	var stat_icons: Array[String] = []
+	for label: Label in card._stat_values:
+		var icon: TextureRect = label.get_parent().get_child(0)
+		if icon.texture != null and not label.text.is_empty():
+			stat_icons.append(str(icon.get_meta("ui_icon_id")))
+	check(stat_icons == ["weapon", "combat/range", "speed"], "inspect card pairs the three live stat values with registered icons")
 
 	# Esc 优先取消定格而不撤出布阵
 	layer.handle_keyboard_back()
@@ -115,7 +120,9 @@ func _run() -> void:
 	first_tok.pressed.emit()
 	await _frames(4)
 	check(bv.get_pinned_unit() == first_tok.unit_id, "clicking ally token pins unit inspect card alongside camera follow")
-	check(card.visible and card.offset_bottom >= -20.0, "live combat inspect card anchors cleanly in bottom-right corner")
+	check(card.visible and card.offset_bottom == deploy_inset and card.offset_bottom == layer.ally_strip.get_parent().offset_bottom
+		and card.anchor_right == 1.0 and card.anchor_bottom == 1.0,
+		"live inspect card keeps the deployment position and aligns with the ally dock")
 
 	# 4. 结算态：再战收益 55% 文案清晰、底栏按钮快速显现、败北显示诊因
 	for i in 4000:

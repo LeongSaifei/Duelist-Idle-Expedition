@@ -172,7 +172,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	ui.pages.forge.forge_action_requested.emit("forge_apply_oil", "whetstone@0")
 	await tree.process_frame
 	ui._navigate("expedition")
-	check.call(ui.expedition.oil_button != null and ui.expedition.oil_button.text.contains("余3"),
+	check.call(ui.expedition.oil_button != null and ui.expedition._oil_pill_label.text == "余3场",
 		"forge ui: expedition bar shows active team oil and remaining charges")
 
 	ui._navigate("forge")

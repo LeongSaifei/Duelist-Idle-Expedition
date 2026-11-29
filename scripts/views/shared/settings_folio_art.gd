@@ -3,12 +3,15 @@ extends Control
 ## left folio of the open Settings ledger. Zero heavy box frame, zero redundant right-page text:
 ## every pixel sits on the exact same 2x grid as SettingsDeskArt (560x350 -> 1120x700).
 
+signal triple_clicked
+
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Calendar = preload("res://scripts/views/camp/camp_calendar.gd")
 
 const PW := 112
 const PH := 76
+const TRIPLE_CLICK_WINDOW_MS := 1200
 
 var section := 0
 var elapsed := 0.0
@@ -41,11 +44,14 @@ var _tex: ImageTexture
 var _buf := PackedByteArray()
 var _dirty := true
 var _anim_accum := 0.0
+var _click_count := 0
+var _first_click_ms := 0
 
 
 func _ready() -> void:
 	MotionGuard.bind(self, _sync_process, false)
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mouse_exited.connect(_reset_click_streak)
+	visibility_changed.connect(_reset_click_streak)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	custom_minimum_size = Vector2(224, 176)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -57,6 +63,28 @@ func _ready() -> void:
 	_sync_process()
 
 
+
+
+func _has_point(point: Vector2) -> bool:
+	return _illustration_rect().has_point(point)
+
+
+func _gui_input(event: InputEvent) -> void:
+	if not (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed):
+		return
+	accept_event()
+	var now := Time.get_ticks_msec()
+	if _click_count == 0 or now - _first_click_ms > TRIPLE_CLICK_WINDOW_MS:
+		_first_click_ms = now
+		_click_count = 0
+	_click_count += 1
+	if _click_count == 3:
+		_reset_click_streak()
+		triple_clicked.emit()
+
+
+func _reset_click_streak() -> void:
+	_click_count = 0
 
 
 func _sync_process() -> void:
@@ -78,6 +106,7 @@ func _process(delta: float) -> void:
 
 func set_section(idx: int) -> void:
 	if section != idx:
+		_reset_click_streak()
 		section = idx
 		_dirty = true
 		queue_redraw()
@@ -607,11 +636,9 @@ func _paint_bead(cx: int, cy: int, gilded: bool) -> void:
 	_px(cx + 4, cy, sh)
 
 
-func _draw() -> void:
+func _illustration_rect() -> Rect2:
 	if size.x < 80.0 or size.y < 80.0:
-		return
-	if _dirty or _tex == null:
-		_rebuild_texture()
+		return Rect2()
 	# Center crisp exact 2x pixel vignette directly on the handmade washi left page (zero grey box!).
 	var draw_w := float(PW * 2)
 	var draw_h := float(PH * 2)
@@ -621,11 +648,20 @@ func _draw() -> void:
 		draw_h = float(PH) * maxf(1.0, s)
 	var ox := floorf((size.x - draw_w) * 0.5)
 	var oy := floorf((size.y - draw_h - 14.0) * 0.5) + 12.0
+	return Rect2(ox, oy, draw_w, draw_h)
+
+
+func _draw() -> void:
+	var illustration := _illustration_rect()
+	if not illustration.has_area():
+		return
+	if _dirty or _tex == null:
+		_rebuild_texture()
 	# Quiet 4-character woodblock vignette label directly in muted ink (zero redundant status text!).
 	var titles := ["", GameText.settings_ui("settings_folio_art.draw.titles"), GameText.settings_ui("settings_folio_art.draw.titles_2"), GameText.settings_ui("settings_folio_art.draw.titles_3"), GameText.settings_ui("settings_folio_art.draw.titles_4")]
 	if _font != null and section >= 0 and section < titles.size() and not titles[section].is_empty():
 		var title: String = titles[section]
 		var sz := _font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 11)
-		draw_string(_font, Vector2(floorf((size.x - sz.x) * 0.5), floorf(oy - 4.0)), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.MUTED)
+		draw_string(_font, Vector2(floorf((size.x - sz.x) * 0.5), floorf(illustration.position.y - 4.0)), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.MUTED)
 	if _tex != null:
-		draw_texture_rect(_tex, Rect2(ox, oy, draw_w, draw_h), false)
+		draw_texture_rect(_tex, illustration, false)

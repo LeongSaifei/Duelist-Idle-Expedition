@@ -36,7 +36,7 @@ var run := Expedition.new()
 var stage_index := -1
 ## 结算之后自动继续 —— 挂机游戏的默认行为，不等玩家点按钮：
 ## - 第一次打通某一关：自动进入下一关；
-## - 重复通关（刷关）或打输：自动重开这一关。
+## - 重复通关（刷关）：自动重开这一关。打输后等玩家操作。
 ## 面板上的「返回地图 / 整备旅团 / 重玩 / 下一关」依然有效，点任何一个都会立刻取消倒计时。
 var auto_repeat := true
 var paused := false
@@ -353,29 +353,40 @@ func _dual_active() -> bool:
 
 
 func _bench_members() -> Array:
-	var deployed := _party_ids()
-	var other_busy := {}
-	for t in Data.EXPEDITION_TEAMS:
-		if t == team:
-			continue
-		var lbl := Glossary.team_name(t)
-		for mid in model.party_of(t):
-			other_busy[String(mid)] = lbl
+	var party := _party_ids()
+	var map_data := Expedition.map_of(stage_index)
+	var cells := Expedition.deployable_cells(map_data)
+	var occupied := {}
+	for slot in party.size():
+		var hero_id: String = party[slot]
+		if _deploy_cells.has(hero_id):
+			occupied[_deploy_cells[hero_id]] = slot
 	var slots: Dictionary = model.state.get("slots", {})
-	var ready: Array = []
-	var busy_list: Array = []
+	var bench: Array = []
 	for member in model.state.roster:
 		if not member is Dictionary:
 			continue
 		var hid := String(member.get("id", ""))
-		if hid.is_empty() or deployed.has(hid):
+		if hid.is_empty() or party.has(hid):
 			continue
 		var arch := Expedition.hero_archetype(hid, model.state.roster, slots)
 		var cid := StatMapper.battle_class(arch)
 		var def := StatMapper.definition(arch, member)
 		var hero_meta: Dictionary = model.hero_of(hid)
-		var busy_lbl := String(other_busy.get(hid, ""))
-		var entry := {
+		var ranged := Expedition.is_ranged_class(cid)
+		var can_add := bool(model.can_join(team, hid, -1).ok)
+		var targets: Array[Vector2i] = []
+		var can_quick_deploy := false
+		for cell: Vector2i in cells.all:
+			if not ranged and cells.fixed.has(cell):
+				continue
+			if occupied.has(cell):
+				if bool(model.can_join(team, hid, occupied[cell]).ok):
+					targets.append(cell)
+			elif can_add:
+				targets.append(cell)
+				can_quick_deploy = true
+		bench.append({
 			"id": hid,
 			"name": String(hero_meta.get("name", Data.slot_name(slots, hid))),
 			"job": String(hero_meta.get("job", cid)),
@@ -384,15 +395,11 @@ func _bench_members() -> Array:
 			"level": int(member.get("level", 1)),
 			"cost": Data.member_cost(member),
 			"range": float(def.get("range", 1.2)),
-			"can_fixed": Expedition.is_ranged_class(cid),
-			"busy_label": busy_lbl,
-		}
-		if busy_lbl.is_empty():
-			ready.append(entry)
-		else:
-			busy_list.append(entry)
-	ready.append_array(busy_list)
-	return ready
+			"can_fixed": ranged,
+			"deploy_targets": targets,
+			"can_quick_deploy": can_quick_deploy,
+		})
+	return bench
 
 
 func _emit_deploy_snapshot() -> void:
@@ -414,6 +421,13 @@ func _emit_deploy_snapshot() -> void:
 		"bench_members": _bench_members(),
 	}, _team_combat_modifiers(party))
 	battle_changed.emit(snap)
+
+
+func _publish_deployment_party_change() -> void:
+	_emit_deploy_snapshot()
+	for peer in peers:
+		if peer != null and peer != self:
+			peer._emit_deploy_snapshot()
 
 
 ## 进入战前排兵布阵阶段：允许空队进关并开放纯备战席直拖增减与换位（开战时再锁队）。
@@ -470,7 +484,7 @@ func deploy_bench_hero(hero_id: String, cell: Vector2i) -> Dictionary:
 		_deploy_cells[hero_id] = cell
 	_combat_roster = roster_line()
 	PartyRosterRules.set_formation_for_map(model, _current_map_id(), _deploy_cells)
-	_emit_deploy_snapshot()
+	_publish_deployment_party_change()
 	return {"ok": true, "reason": ""}
 
 
@@ -488,7 +502,7 @@ func recall_deployed_hero(hero_id: String) -> Dictionary:
 	_deploy_cells.erase(hero_id)
 	_combat_roster = roster_line()
 	PartyRosterRules.set_formation_for_map(model, _current_map_id(), _deploy_cells)
-	_emit_deploy_snapshot()
+	_publish_deployment_party_change()
 	return {"ok": true, "reason": ""}
 
 
@@ -496,6 +510,9 @@ func recall_deployed_hero(hero_id: String) -> Dictionary:
 func quick_deploy_bench_hero(hero_id: String) -> Dictionary:
 	if not _deploying or stage_index < 0:
 		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.deploy_bench_hero.reason")}
+	var join_check: Dictionary = model.can_join(team, hero_id, -1)
+	if not bool(join_check.ok):
+		return join_check
 	var map_data := Expedition.map_of(stage_index)
 	var slots: Dictionary = model.state.get("slots", {})
 	var cid := Expedition.hero_class_id(hero_id, model.state.roster, slots)
@@ -507,6 +524,7 @@ func quick_deploy_bench_hero(hero_id: String) -> Dictionary:
 	var defaults := Expedition.smart_default_placements(map_data, probe_party, model.state.roster, slots)
 	var chosen: Vector2i = defaults.get(hero_id, Vector2i(-1, -1))
 	if chosen.x < 0 or taken.has(chosen) or not bool(Expedition.is_cell_deployable(map_data, chosen, cid).ok):
+		chosen = Vector2i(-1, -1)
 		var info := Expedition.deployable_cells(map_data)
 		for cand in info.all:
 			if not taken.has(cand) and bool(Expedition.is_cell_deployable(map_data, cand, cid).ok):
@@ -587,7 +605,6 @@ func redeploy_current() -> void:
 	if stage_index < 0:
 		return
 	_stop()
-	activity_cleared.emit()
 	request_deploy()
 
 
@@ -636,7 +653,6 @@ func _start_with_placements(placements: Dictionary) -> void:
 	_run_codex_seen.clear()
 	_run_codex_defeated.clear()
 	_sync_codex_events()
-	activity_changed.emit(_stage_name() + GameText.battle_ui("expedition_provider.start_with_placements") % Expedition.wave_count(stage_index), GameText.battle_ui("camp_battle_loop.begin.model_status_2"), 0.0)
 	_combat_roster = roster_line()
 	model.set_expedition_party_locked(team, true)
 	var opening := _decorate_snapshot(run.snapshot())
@@ -701,11 +717,8 @@ func tick(delta: float) -> void:
 	run.tick(scaled)
 	_sync_codex_events()
 	var snap := _decorate_snapshot(run.snapshot())
-	var progress := float(snap.progress)
-	activity_changed.emit(_stage_name() + GameText.battle_ui("expedition_provider.tick") % [int(snap.wave) + 1, int(snap.waves)],
-		GameText.battle_ui("camp_battle_loop.begin.model_status_2"), progress)
 	_push_clock += delta
-	if _push_clock >= PUSH_INTERVAL:
+	if _push_clock >= PUSH_INTERVAL and not bool(snap.get("finished", false)):
 		_push_clock = 0.0
 		battle_changed.emit(snap)
 	if not bool(snap.get("finished", false)):
@@ -729,7 +742,7 @@ func _publish_countdown() -> void:
 	battle_changed.emit(_last_snap)
 
 
-## 倒计时结束：首通就往下走，其余（刷关、打输、已经到最后一关）都重开这一关。
+## 倒计时结束：首通就往下走，其余（刷关、已经到最后一关）都重开这一关。
 ##
 ## "首通但下一关打不开" 也走重开：决斗没解锁时往下走会撞门，
 ## 与其把玩家踢回地图，不如让挂机继续在能打的那一关转。
@@ -760,7 +773,6 @@ func abort_run() -> bool:
 		})
 	_stop()
 	_result_text = GameText.battle_ui("expedition_provider.abort_run.result_text")
-	activity_cleared.emit()
 	battle_changed.emit({})
 	_emit_map()
 	_emit_preparation()
@@ -844,7 +856,6 @@ func reset_session() -> void:
 	paused = false
 	playback_speed = 1.0
 	_result_text = ""
-	activity_cleared.emit()
 	battle_changed.emit({})
 	_emit_map()
 	_emit_preparation()
@@ -929,12 +940,14 @@ func _settle(snap: Dictionary) -> void:
 	for visual in _run_codex_seen:
 		if not _run_codex_defeated.has(visual):
 			codex_updates.append({"id": visual, "name": Names.title(visual), "kind": "seen"})
+	var repeat_delay := REPEAT_DELAY if won and auto_repeat else 0.0
+	snap["stage_name"] = _stage_name()
 	snap["settlement"] = {"won": won, "stage": _stage_name(), "stage_id": stage_id,
 		"mutual": mutual, "defeat_reason": str(snap.get("defeat_reason", "")),
 		"waves": int(snap.get("waves", 0)), "wave": int(snap.get("wave", 0)) + 1,
 		"seconds": int(round(seconds)), "gold": int(payout.gold), "wood": int(payout.wood),
 		"metals": int(payout.metals), "metals_overflow": int(payout.get("metals_overflow", 0)),
-		"first_clear": first, "auto": auto_repeat,
+		"first_clear": first, "auto": repeat_delay > 0.0,
 		"unlock_notice": unlock_notice, "unit_stats": unit_stats,
 		# 面板标题要写清是哪一队打下来的；两队并行时"胜利"两个字不够。
 		"team": team, "team_label": _team_label(),
@@ -954,14 +967,13 @@ func _settle(snap: Dictionary) -> void:
 		"edict_used": bool(payout.get("edict_used", false)),
 		# 倒计时结束后的去向：首通进下一关，其余重开这一关。界面据此写清"自动去哪"。
 		"auto_next": won and first and has_next,
-		"delay": REPEAT_DELAY, "countdown": int(ceilf(REPEAT_DELAY)),
+		"delay": repeat_delay, "countdown": int(ceilf(repeat_delay)),
 		"reason": _result_text}
 	_last_snap = snap
 	_settle_advance = won and first and has_next
-	_countdown_shown = int(ceilf(REPEAT_DELAY))
-	_repeat_clock = REPEAT_DELAY if auto_repeat else 0.0
+	_countdown_shown = int(ceilf(repeat_delay))
+	_repeat_clock = repeat_delay
 	model.set_expedition_party_locked(team, _repeat_clock > 0.0)
-	activity_cleared.emit()
 	battle_changed.emit(snap)
 	_emit_map()
 	_emit_preparation()

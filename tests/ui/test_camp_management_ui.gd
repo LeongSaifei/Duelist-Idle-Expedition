@@ -84,6 +84,13 @@ func run() -> void:
  check(not page.veranda_dock.visible and close_hidden and page.room_top_bar.visible,"sub-views hide veranda dock and close button while showing minimalist top plaques")
  page.open_drawer("expansion");await settle()
  check(page.last_transition_kind=="room_slide_left","switching right-to-left from tea house to main hall records directional horizontal slide")
+ var header = page.drawer_title
+ check(header.number.text=="1 → 2" and not header.suffix.visible
+  and header.number.get_theme_font("font")==header.Typography.level_font()
+  and header.number.get_theme_font("font").has_char(0x2192)
+  and header.number.get_theme_font_size("font_size")==23,"expansion lays out both levels and the arrow in the same 23 px text run")
+ var lining_tag := TextServerManager.get_primary_interface().name_to_tag("lnum")
+ check(header.Typography.level_font().opentype_features.get(lining_tag, 0)==1,"level numerals use lining figures to keep their visible heights aligned")
  var shortage_iron_chip: HBoxContainer = page.expansion.get_node("Costs/iron")
  var iron_cost: Label = shortage_iron_chip.get_child(1)
  var cost_snapshot: Dictionary = model.snapshot()
@@ -161,6 +168,7 @@ func run() -> void:
  page.open_drawer("expansion")
  model.state.camp=Data.camp_cap(0);game.render(model.snapshot());await settle()
  check(page.expansion.get_node("NextLevel").text=="当前上限已满" and not game.refs.camp_upgrade.visible,"regional ceiling retains its existing gate presentation")
+ check(page.drawer_title.number.text.is_valid_int(),"single-level header clears the upgrade preview at the regional ceiling")
  await activate(page.expansion.get_node("Expedition"),false)
  check(game.active_page=="expedition","regional gate navigates to the expedition with the keyboard")
  model.state.unlocked=Data.REGIONS.size()-1;model.state.camp=Data.camp_cap(model.state.unlocked)
@@ -192,6 +200,14 @@ func run() -> void:
  check(page.storehouse_stage._popups.size()>=2,"live resource delivery spawns floating +N popups above receiving bay plaques")
  page.set_offline_reward({"seconds":10,"gold":0,"wood":0});page.set_ledger_open(true);await process_frame
  check(page.ledger_entries_box.get_child_count()>=2,"ledger popover falls back to hourly efficiency instead of blank sheet when offline duration yielded zero ticks")
+ await settle()
+ var plaque_rect: Rect2 = page.ledger_btn.get_global_rect()
+ var rates_rect: Rect2 = page.ledger_popover.get_global_rect()
+ check(is_equal_approx(rates_rect.position.x, plaque_rect.position.x) and is_equal_approx(rates_rect.position.y - plaque_rect.end.y, 8.0), "ledger opens below its wooden plaque with aligned left edges")
+ page.set_offline_reward({"seconds":60,"gold":5});await settle()
+ var offline_rect: Rect2 = page.ledger_popover.get_global_rect()
+ check(offline_rect.position.is_equal_approx(rates_rect.position) and offline_rect.size.y < rates_rect.size.y and page.storehouse_view.get_global_rect().encloses(offline_rect), "ledger stays anchored and shrinks to fit shorter offline receipts")
+ page.set_offline_reward({})
  page.set_ledger_open(false)
  # 5) 2-row Tea House layout (6 candidates) non-overlapping back/front hitboxes
  var six_snap:=model.snapshot().duplicate(true)

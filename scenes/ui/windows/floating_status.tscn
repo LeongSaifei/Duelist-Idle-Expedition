@@ -29,6 +29,14 @@ icon_id = "system/settings"
 script = ExtResource("registered_icon")
 icon_id = "system/exit"
 
+[sub_resource type="AtlasTexture" id="icon_team_a"]
+script = ExtResource("registered_icon")
+icon_id = "expedition/team_a"
+
+[sub_resource type="AtlasTexture" id="icon_team_b"]
+script = ExtResource("registered_icon")
+icon_id = "expedition/team_b"
+
 [sub_resource type="ShaderMaterial" id="chrome_material"]
 shader = ExtResource("chrome_shader")
 
@@ -243,7 +251,9 @@ theme_override_constants/separation = 1
 [node name="Header" type="HBoxContainer" parent="Root/ContentMargin/Body/Status" unique_id=486157410]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 14
+custom_minimum_size = Vector2(0, 22)
+metadata/floating_ref = "heading_row"
 
 [node name="Heading" type="Label" parent="Root/ContentMargin/Body/Status/Header" unique_id=1119130257]
 layout_mode = 2
@@ -254,14 +264,53 @@ text_overrun_behavior = 3
 metadata/floating_ref = "heading"
 text = "@copy"
 
-[node name="Detail" type="RichTextLabel" parent="Root/ContentMargin/Body/Status" unique_id=2143554608]
+[node name="TeamA" type="HBoxContainer" parent="Root/ContentMargin/Body/Status/Header"]
+visible = false
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/default_color = Color(0.451, 0.408, 0.345, 1)
-script = ExtResource("resource_text")
-max_lines_visible = 1
-metadata/floating_ref = "detail"
-text = "@copy"
+theme_override_constants/separation = 5
+
+[node name="Flag" type="TextureRect" parent="Root/ContentMargin/Body/Status/Header/TeamA"]
+texture_filter = 1
+custom_minimum_size = Vector2(17, 17)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = SubResource("icon_team_a")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Caption" type="Label" parent="Root/ContentMargin/Body/Status/Header/TeamA"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 16
+vertical_alignment = 1
+metadata/floating_ref = "team_a_caption"
+
+[node name="TeamB" type="HBoxContainer" parent="Root/ContentMargin/Body/Status/Header"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Flag" type="TextureRect" parent="Root/ContentMargin/Body/Status/Header/TeamB"]
+texture_filter = 1
+custom_minimum_size = Vector2(17, 17)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = SubResource("icon_team_b")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Caption" type="Label" parent="Root/ContentMargin/Body/Status/Header/TeamB"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 16
+vertical_alignment = 1
+metadata/floating_ref = "team_b_caption"
 
 [node name="Timing" type="VBoxContainer" parent="Root/ContentMargin/Body"]
 layout_mode = 2

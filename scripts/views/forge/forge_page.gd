@@ -1697,7 +1697,7 @@ func _fill_oils_cauldron() -> void:
 		tbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tbtn.team_idx = t
 		tbtn.team_label = String(to.get("label", GameText.forge_ui("forge_workshop.snapshot") if t == 0 else GameText.forge_ui("forge_workshop.snapshot_2")))
-		tbtn.banner_tex = MapChrome.team_banner_texture(t, true)
+		tbtn.banner_tex = MapChrome.team_banner_texture(t)
 		tbtn.active_oil_name = active_name
 		tbtn.charges = charges
 		tbtn.max_pips = max_chg

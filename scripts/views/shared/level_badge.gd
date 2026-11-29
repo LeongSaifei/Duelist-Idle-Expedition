@@ -12,13 +12,17 @@ var number := Label.new()
 var suffix := Label.new()
 var text: String:
 	get:
-		return CopyFormat.meta(CopyFormat.level(int(number.text)), suffix.text)
+		if _target_level >= 0:
+			return CopyFormat.level_step(_level, _target_level)
+		return CopyFormat.meta(CopyFormat.level(_level), suffix.text)
 
 var _sky_crest := PanelContainer.new()
 var _sky_glyph := Control.new()
 var _sky_rim_col := Color("d8b882")
 var _sky_mode := false
 var _row := HBoxContainer.new()
+var _level := 1
+var _target_level := -1
 
 
 func _init() -> void:
@@ -75,19 +79,33 @@ func set_sky_mode(enabled: bool) -> void:
 			label.remove_theme_constant_override("outline_size")
 			label.remove_theme_constant_override("shadow_offset_x")
 			label.remove_theme_constant_override("shadow_offset_y")
-	set_level(int(number.text), suffix.text)
+	_refresh_level()
 
 
+## Show an upgrade with a shared typeface, point size and ink for both levels.
 func set_transition(current: int, target: int) -> void:
-	set_level(current, CopyFormat.arrow_step("", str(target)).strip_edges())
+	_level = maxi(0, current)
+	_target_level = maxi(0, target)
+	suffix.text = ""
+	_refresh_level()
 
 
 func set_level(value: int, detail := "") -> void:
-	number.text = str(maxi(0, value))
+	_level = maxi(0, value)
+	_target_level = -1
 	suffix.text = detail
-	suffix.visible = not detail.is_empty() and not _sky_mode
-	if not _sky_mode:
-		return
+	_refresh_level()
+
+
+func _refresh_level() -> void:
+	var current := str(_level)
+	number.text = CopyFormat.arrow_step(current, str(_target_level)) if _target_level >= 0 and not _sky_mode else current
+	suffix.visible = not suffix.text.is_empty() and not _sky_mode
+	if _sky_mode:
+		_update_crest_level(_level)
+
+
+func _update_crest_level(value: int) -> void:
 	if value >= 30:
 		_sky_rim_col = Color("f7dc88")
 	elif value >= 20:

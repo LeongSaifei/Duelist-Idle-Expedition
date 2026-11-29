@@ -954,7 +954,7 @@ func set_ledger_open(open: bool) -> void:
 		ledger_popover.visible = ledger_open
 		if ledger_open:
 			_refresh_ledger_popover()
-			_layout_storehouse_overlays.call_deferred()
+			_layout_ledger_popover.call_deferred()
 	if ledger_btn != null:
 		_style_wood_plaque_button(ledger_btn, ledger_open)
 
@@ -1534,10 +1534,16 @@ func _layout_storehouse_overlays() -> void:
 		var gr: Rect2 = storehouse_stage.plaque_rect("gold")
 		gold_plaque.position = gr.position
 		gold_plaque.size = gr.size
-	if ledger_popover != null and ledger_popover.visible:
-		ledger_popover.position = Vector2(104.0, 48.0)
-		var min_sz := ledger_popover.get_combined_minimum_size()
-		ledger_popover.size = Vector2(maxf(328.0, min_sz.x), min_sz.y)
+	_layout_ledger_popover()
+
+
+func _layout_ledger_popover() -> void:
+	if not is_instance_valid(ledger_btn) or not ledger_popover.is_visible_in_tree():
+		return
+	var plaque_transform := storehouse_view.get_global_transform().affine_inverse() * ledger_btn.get_global_transform()
+	var plaque_bottom_left := plaque_transform * Vector2(0.0, ledger_btn.size.y)
+	ledger_popover.position = plaque_bottom_left + Vector2(0.0, 8.0)
+	ledger_popover.size = ledger_popover.get_combined_minimum_size()
 
 
 func present_courtyard_visitors(rows: Array) -> void:

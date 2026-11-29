@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" shape-rendering="crispEdges">
+  <g id="pole">
+    <path fill="#2e231b" d="M3 2h4v18h2v2H2v-2h1z"/>
+    <path fill="#8d6644" d="M4 5h2v15H4z"/>
+    <path fill="#e4c794" d="M4 2h2v2H4z"/>
+    <path fill="#c29463" d="M4 5h1v15H4z"/>
+  </g>
+  <g id="field">
+    <path fill="#2e231b" d="M6 4h15v1h1v13h-1v1H6z"/>
+    <path fill="#a64232" d="M7 5h14v13H7z"/>
+    <path fill="#d16a52" d="M7 5h14v1H7z"/>
+    <path fill="#6e2a20" d="M20 6h1v12H7v-1h13z"/>
+  </g>
+  <g id="jia" fill="#f8edd6">
+    <path fill-rule="evenodd" d="M9 7h10v9H9z M10 9v2h8V9z M10 12v2h8v-2z"/>
+    <path d="M13 8h2v10h-2z"/>
+  </g>
+</svg>

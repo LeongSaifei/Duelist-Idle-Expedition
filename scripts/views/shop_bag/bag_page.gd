@@ -1512,7 +1512,7 @@ func _build_oil_controls(slot: Dictionary) -> void:
 		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		tbtn.add_child(tr)
 
-		tr.add_child(UI.texture_rect(MapChrome.team_banner_texture(t, true), 22))
+		tr.add_child(UI.texture_rect(MapChrome.team_banner_texture(t), 22))
 
 		var tc := VBoxContainer.new()
 		tc.size_flags_horizontal = Control.SIZE_EXPAND_FILL

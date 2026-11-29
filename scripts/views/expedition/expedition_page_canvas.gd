@@ -617,8 +617,7 @@ static func _apply_region_ui_theme(host: Control, region_idx: int, force := fals
 		var ta  := btn.get_theme_stylebox("pressed") as StyleBoxFlat
 		if ta != null:
 			ta.bg_color = t.chip_active if i == 0 else t.chip_alt
-	for ov in host._team_overlay_nodes:
-		ov.queue_redraw()
+	host._refresh_team_icons()
 	var dark_ui  := bool(t.get("dark", false))
 	var surf: StringName = &"dark" if dark_ui else &"light"
 	if host._roster_sep != null:
@@ -664,7 +663,7 @@ static func _refresh_start_button_theme(host: Control) -> void:
 				host.start_button.get_meta("ui_icon_player").set_symbol("", &"light")
 			if host.start_button.has_meta("ui_icon_id"):
 				host.start_button.remove_meta("ui_icon_id")
-			host.start_button.icon = ExpeditionMapChrome.team_banner_texture(assignment.team, true)
+			host.start_button.icon = ExpeditionMapChrome.team_banner_texture(assignment.team)
 			host.start_button.add_theme_constant_override("icon_max_width", 22)
 			host.start_button.add_theme_color_override("icon_disabled_color", Color.WHITE)
 

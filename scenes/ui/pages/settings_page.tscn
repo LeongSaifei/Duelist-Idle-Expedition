@@ -168,22 +168,13 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 custom_minimum_size = Vector2(220, 178)
-mouse_filter = 2
+mouse_filter = 1
 script = ExtResource("folio_art")
 
 [node name="SpineRule" type="Control" parent="Navigation/Body"]
 layout_mode = 2
 custom_minimum_size = Vector2(0, 2)
 mouse_filter = 2
-
-[node name="AdvancedToggle" type="Button" parent="Navigation/Body"]
-layout_mode = 2
-theme_type_variation = "CaptionButton"
-toggle_mode = true
-custom_minimum_size = Vector2(0, 34)
-mouse_default_cursor_shape = 2
-texture_filter = 1
-text = "@copy"
 
 [node name="Version" type="Label" parent="Navigation/Body"]
 layout_mode = 2
@@ -264,6 +255,7 @@ text = "@copy"
 [node name="UiScale" type="OptionButton" parent="Main/Body/Pages/Display/Content/Scale" unique_id=1905621689]
 layout_mode = 2
 custom_minimum_size = Vector2(96, 36)
+theme_type_variation = "CaptionButton"
 size_flags_vertical = 4
 mouse_default_cursor_shape = 2
 texture_filter = 1

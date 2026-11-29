@@ -49,7 +49,6 @@ var _tray_style := StyleBoxFlat.new()
 var _vfx_overlay: Control
 var shrine_neighbors: VenueNeighbors
 var _daylight := Vector3.ZERO
-var _public_complete := false
 var _public_all_claimed := false
 var _veranda_lane_y := -1.0
 var _keyboard_nav_active := false
@@ -298,7 +297,6 @@ func reset_session() -> void:
 	_pending_ids.clear()
 	_inflight_claims.clear()
 	_pending_jump_cursor = -1
-	_public_complete = false
 	_public_all_claimed = false
 	_has_pending_claimable = false
 	_bar_visual_ratio = 0.0
@@ -521,8 +519,8 @@ func _draw_progress_tray() -> void:
 	progress_box.draw_circle(Vector2(cx, cy - 5.2), 1.4, Color("b84430") if shrine_theme else Color("f6e8c8"))
 	progress_box.draw_rect(Rect2(cx - 2.5, cy - 0.5, 5.0, 4.5), Color("b84430") if shrine_theme else Color("f6e8c8"))
 
-	# Dedicated gilded vermilion "满" completion seal on the right side once all public achievements are unlocked.
-	if _public_complete:
+	# Gilded completion seal once the overall count is full.
+	if _bar_target_ratio >= 1.0:
 		var sx := s.x - 15.0
 		var sy := s.y * 0.5
 		var seal_r := Rect2(sx - 7.0, sy - 7.0, 14.0, 14.0)
@@ -544,13 +542,13 @@ func _draw_overall_bar() -> void:
 	# Recessed carved timber channel: soft top inner AO + warm bottom rim catch-light.
 	overall.draw_rect(Rect2(2.0, 0.0, s.x - 4.0, 2.0), Color(0.03, 0.02, 0.01, 0.48 if shrine_theme else 0.18))
 	overall.draw_rect(Rect2(2.0, s.y - 1.0, s.x - 4.0, 1.0), Color(0.94, 0.82, 0.60, 0.22 if shrine_theme else 0.58))
-	# Rich multi-stop lacquer fill (vermilion -> warm persimmon -> gilded amber, or full gilded gold at full public completion).
+	# Rich multi-stop lacquer fill (vermilion -> warm persimmon -> gilded amber, or full gilded gold when complete).
 	var inner_w := maxf(0.0, s.x - 4.0)
 	var fill_w := floorf(inner_w * ratio)
 	if fill_w >= 2.0:
-		var c_left := Color("cf8a3a") if _public_complete else (Color("bd4931") if shrine_theme else Color("9e4430"))
-		var c_mid := Color("ebc064") if _public_complete else (Color("df843d") if shrine_theme else Color("c97436"))
-		var c_right := Color("fae29d") if _public_complete else (Color("f0be64") if shrine_theme else Color("df9f4a"))
+		var c_left := Color("cf8a3a") if _bar_target_ratio >= 1.0 else (Color("bd4931") if shrine_theme else Color("9e4430"))
+		var c_mid := Color("ebc064") if _bar_target_ratio >= 1.0 else (Color("df843d") if shrine_theme else Color("c97436"))
+		var c_right := Color("fae29d") if _bar_target_ratio >= 1.0 else (Color("f0be64") if shrine_theme else Color("df9f4a"))
 		var mid_x := 2.0 + fill_w * 0.55
 		overall.draw_polygon(
 			PackedVector2Array([Vector2(2.0, 2.0), Vector2(mid_x, 2.0), Vector2(mid_x, s.y - 2.0), Vector2(2.0, s.y - 2.0)]),
@@ -835,7 +833,7 @@ func _add_stage(id: int, caption: String) -> void:
 	button.pressed.connect(func(): select_stage(id, true))
 	button.draw.connect(_draw_category_tag_detail.bind(button, id))
 	tabs.add_child(button)
-	stage_boxes[id] = {"button": button, "caption": title, "ids": [], "secret": id == 4, "pending": 0}
+	stage_boxes[id] = {"button": button, "caption": title, "ids": [], "pending": 0}
 
 
 func _draw_category_tag_detail(button: Button, stage_id: int) -> void:
@@ -995,16 +993,18 @@ func render(data: Dictionary) -> void:
 			existing_card.panel.set_nested_hovered(false)
 			existing_card.badge.burst = 0.0
 	latest = data.duplicate(true)
-	var total := maxi(1, int(data.get("total", 0)))
+	var public_total := int(data.get("total", 0))
+	var public_complete := public_total > 0 and unlocked >= public_total
+	var total := public_total + int(data.get("secret_total", 0))
+	var completed := unlocked + int(data.get("secret_unlocked", 0))
 	var was_public_all_claimed := _public_all_claimed
-	_public_complete = unlocked >= total and total > 0
-	if pad_r != null:
-		pad_r.custom_minimum_size.x = 26.0 if _public_complete else 6.0
-	summary.text = "%d/%d" % [unlocked, int(data.get("total", 0))]
-	overall.max_value = total
-	overall.value = unlocked
 	var prev_ratio := _bar_target_ratio
-	_bar_target_ratio = clampf(float(unlocked) / float(total), 0.0, 1.0)
+	_bar_target_ratio = clampf(float(completed) / float(maxi(1, total)), 0.0, 1.0)
+	if pad_r != null:
+		pad_r.custom_minimum_size.x = 26.0 if _bar_target_ratio >= 1.0 else 6.0
+	summary.text = "%d/%d" % [completed, total]
+	overall.max_value = maxi(1, total)
+	overall.value = completed
 	if suppress_fx or not motion_enabled or not is_visible_in_tree():
 		_bar_visual_ratio = _bar_target_ratio
 	elif _bar_target_ratio != prev_ratio:
@@ -1067,11 +1067,9 @@ func render(data: Dictionary) -> void:
 		# - In progress: calm reward preview + flush-right progress counter + fine progress bar.
 		var keepsake := plaque_state == Contract.PlaqueState.CLAIMED
 		card.column.visible = not masked
-		card.column.alignment = BoxContainer.ALIGNMENT_CENTER if keepsake else BoxContainer.ALIGNMENT_BEGIN
 		card.column.add_theme_constant_override("separation", 4 if keepsake else (3 if pending else 2))
 		card.title.visible = not masked
 		card.description.visible = not masked
-		card.spacer.visible = not masked and not keepsake
 		card.footer.visible = not masked and not keepsake
 		card.reward.visible = not masked and not keepsake
 		card.status.visible = not pending and not masked and not keepsake
@@ -1120,7 +1118,7 @@ func render(data: Dictionary) -> void:
 				card.panel.play_tap_sway()
 
 	_pending_ids = next_pending
-	_public_all_claimed = _public_complete and not has_public_pending
+	_public_all_claimed = public_complete and not has_public_pending
 	_update_stage_counts()
 	_apply_filter()
 	_apply_columns()
@@ -1351,14 +1349,10 @@ func _update_stage_counts() -> void:
 		if stage == 0:
 			continue
 		var box: Dictionary = stage_boxes[stage]
-		var done := 0
 		var pend := 0
 		for id in box.ids:
-			if cards[id].badge.is_unlocked():
-				done += 1
 			if _pending_ids.has(id):
 				pend += 1
-		box.done = done
 		box.pending = pend
 		all_pending += pend
 		box.button.queue_redraw()
@@ -1376,13 +1370,7 @@ func _update_stage_header(animate := false) -> void:
 		return
 	var text := ""
 	if selected_stage != 0 and stage_boxes.has(selected_stage):
-		var box: Dictionary = stage_boxes[selected_stage]
-		var caption := str(box.caption)
-		if bool(box.get("secret", false)):
-			var discovered := int(box.get("done", 0))
-			text = GameText.codex_ui("achievement_page.update_stage_header.text") % [caption, discovered] if discovered > 0 else caption
-		else:
-			text = caption
+		text = str(stage_boxes[selected_stage].caption)
 	stage_label.text = text
 	if animate and motion_enabled and is_visible_in_tree() and not text.is_empty():
 		if _stage_tween != null:
@@ -1410,8 +1398,6 @@ func _build_card(row: Dictionary) -> void:
 	if not stage_boxes.has(stage):
 		stage = Contract.STAGE_CAMP
 	stage_boxes[stage].ids.append(id)
-	if bool(row.secret):
-		stage_boxes[stage].secret = true
 	var panel := Card.new()
 	panel.set_grain_variant(cards.size())
 	sections.add_child(panel)
@@ -1432,25 +1418,27 @@ func _build_card(row: Dictionary) -> void:
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_theme_constant_override("separation", 2)
 	panel.body.add_child(column)
 	var title := _label(str(row.name), &"section")
-	column.add_child(title)
 	var description := _label(str(row.desc), &"caption")
-	description.clip_text = false
-	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	description.max_lines_visible = 2
-	description.add_theme_constant_override("line_spacing", 1)
+	for line in [title, description]:
+		line.clip_text = false
+		line.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		line.add_theme_constant_override("line_spacing", 4)
+	column.add_child(title)
 	description.add_theme_color_override("font_color", UI.MUTED)
 	column.add_child(description)
-	var spacer := Control.new()
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_child(spacer)
-	var footer := HBoxContainer.new()
+	var footer := VBoxContainer.new()
 	footer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	footer.add_theme_constant_override("separation", 6)
+	footer.add_theme_constant_override("separation", 2)
 	column.add_child(footer)
+	var reward_row := HBoxContainer.new()
+	reward_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	reward_row.add_theme_constant_override("separation", 6)
+	footer.add_child(reward_row)
 	var reward := preload("res://scripts/views/shared/resource_text.gd").new()
 
 	reward.icon_extent = 15
@@ -1460,12 +1448,12 @@ func _build_card(row: Dictionary) -> void:
 	reward.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	reward.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	reward.add_theme_color_override("default_color", UI.GREEN)
-	footer.add_child(reward)
+	reward_row.add_child(reward)
 	var status := _label("", &"caption")
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	status.custom_minimum_size.x = 32
-	footer.add_child(status)
+	reward_row.add_child(status)
 	var claim := Button.new()
 	claim.name = "ClaimReward"
 	claim.theme_type_variation = "PrimaryButton"
@@ -1487,7 +1475,7 @@ func _build_card(row: Dictionary) -> void:
 		if panel.motion_enabled and panel.is_visible_in_tree():
 			panel._animate_press_dip(0.0))
 	claim.pressed.connect(_request_claim.bind(id))
-	footer.add_child(claim)
+	reward_row.add_child(claim)
 	var bar := ProgressBar.new()
 	bar.custom_minimum_size.y = 3
 	bar.show_percentage = false
@@ -1497,8 +1485,8 @@ func _build_card(row: Dictionary) -> void:
 	fill.set_corner_radius_all(1)
 	bar.add_theme_stylebox_override("background", track)
 	bar.add_theme_stylebox_override("fill", fill)
-	column.add_child(bar)
-	var card_entry := {"panel": panel, "badge": badge, "column": column, "spacer": spacer, "footer": footer, "status": status, "claim": claim, "bar": bar, "reward": reward, "title": title, "description": description, "fill": fill, "stage": stage}
+	footer.add_child(bar)
+	var card_entry := {"panel": panel, "badge": badge, "column": column, "footer": footer, "status": status, "claim": claim, "bar": bar, "reward": reward, "title": title, "description": description, "fill": fill, "stage": stage}
 	cards[id] = card_entry
 	_card_by_panel[panel] = card_entry
 

@@ -45,8 +45,9 @@ func run(tree: SceneTree, check: Callable) -> void:
 		if card.get("hero_id") == "ranger":
 			ranger_card = card
 			break
-	check.call(ranger_card != null and ranger_card.disabled and String(ranger_card.get("busy_label")) == "甲队",
-		"party: a member held by the first team is marked busy on the in-stage bench")
+	check.call(ranger_card != null and ranger_card.disabled
+		and ranger_card._name_tag.text == model.hero_of("ranger").name,
+		"party: a member held by the first team keeps their name on the disabled in-stage bench card")
 	page.deployment_bench_drop_requested.emit("cleric", Vector2i(1, 2))
 	check.call(model.party_of(1) == ["cleric"] and model.party_of(0) == ["knight", "ranger"],
 		"party: dropping from the in-stage bench deploys only into team two")
