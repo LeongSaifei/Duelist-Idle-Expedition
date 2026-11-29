@@ -179,7 +179,7 @@ func run() -> void:
  game.expedition.team_tabs.view_requested.emit(0)
  await settle()
  check(game.management_window.gui_get_focus_owner()==layer.settle_map_button,"opening a settlement tab restores keyboard access to its actions")
- layer._update_hud({"settlement":{"won":true,"gold":8,"wood":4,"metals":0,"first_clear":true,"has_next":true}})
+ layer.set_snapshot({"settlement":{"won":true,"gold":8,"wood":4,"metals":0,"first_clear":true,"has_next":true}})
  check(not layer.settle_team_button.visible and layer.settle_next_button.visible,"victory restores the original map, retry and next-stage actions")
  # Legacy MonsterPage is fully removed from Residence Hall (monster codex lives in CodexPage).
  game.expedition.set_battle({});game._navigate("roster")
