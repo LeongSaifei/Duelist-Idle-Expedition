@@ -1,5 +1,6 @@
 extends SceneTree
 const Data = preload("res://scripts/models/game_data.gd")
+const LegacyCampModel = preload("res://tests/fixtures/legacy_camp_battle/model.gd")
 const Model = preload("res://scripts/models/game_model.gd")
 const SaveStore = preload("res://scripts/services/save_store.gd")
 const StatMapper = preload("res://scripts/models/stat_mapper.gd")
@@ -143,7 +144,7 @@ func _test_glossary_and_copy() -> void:
 	check(greeting.contains("铃子姐") and not greeting.contains("[[term:"),
 		"copy: neighbor dialogue resolves the current NPC name by ID")
 	var rumor := GameText.npc_dialogue("rumor.wish", {"neighbor": "甲", "gift": "乙"})
-	check(rumor.contains("甲") and rumor.contains("“乙”") and not rumor.contains("{"),
+	check(rumor.contains("甲") and rumor.contains("乙") and not rumor.contains("{"),
 		"copy: rumor substitutes the neighbor and requested gift")
 	var settings_scene := preload("res://scenes/ui/pages/settings_page.tscn").instantiate()
 	var defaults: Dictionary = preload("res://data/copy/scenes/settings_page.json").data
@@ -300,11 +301,11 @@ func _test_window_layout() -> void:
 
 func _test_idle_start() -> void:
 	var model := Model.new()
-	check(not model.running and not model.battle_started and model.allies.is_empty() and model.enemies.is_empty(), "default model waits for explicit expedition start")
+	check(not model.has_method("begin_battle"), "default model waits for explicit expedition start")
 	model.state.stage = 4
 	model.state.wins = 7
 	model.state.gold = 1000
-	var restored := Model.new()
+	var restored := LegacyCampModel.new()
 	restored.state = model.state.duplicate(true)
 	restored.tick(Data.CAMP_PERIOD)
 	check(restored.state.stage == 4 and restored.state.wins == 7 and restored.combat_clock == 0, "loading progress and waiting cannot advance combat")
@@ -325,7 +326,7 @@ func _test_idle_start() -> void:
 	check(not restored.battle_started and not restored.running and restored.enemies.is_empty() and restored.state.wins == 7, "stop clears battle without changing saved progression")
 
 func _test_economy() -> void:
-	var model := Model.new(true)
+	var model := Model.new()
 	# 价格整体乘了 PRICE_SCALE（见 Data），开局那点金币不够升一级，先补足。
 	model.state.gold = Data.level_cost({"id": "knight", "level": 1}) + 500
 	var previous: int = model.state.gold
@@ -416,7 +417,7 @@ func _test_economy() -> void:
 
 
 func _test_combat() -> void:
-	var model := Model.new(true)
+	var model := LegacyCampModel.new(true)
 	model.state.auto_advance = false
 	advance(model, 35)
 	check(model.state.wins >= 1 and model.state.gold > Data.starting_state().gold, "starter team wins and gains loot")
@@ -430,15 +431,15 @@ func _test_combat() -> void:
 	advance(model, Data.CAMP_PERIOD * 2.0 + 1.0)
 	check(model.allies[0].health == health, "pause stops combat")
 	check(model.state.gold == gold + Data.camp_gold(int(model.state.camp)) * 2, "camp produces while combat paused")
-	var faster := Model.new(true)
-	var normal := Model.new(true)
+	var faster := LegacyCampModel.new(true)
+	var normal := LegacyCampModel.new(true)
 	faster.speed = 2
 	normal.running = false
 	faster.running = false
 	advance(faster, 10)
 	advance(normal, 10)
 	check(faster.state.gold == normal.state.gold, "battle speed does not multiply passive production")
-	model = Model.new(true)
+	model = LegacyCampModel.new()
 	for member in model.state.roster:
 		member.level = 30
 	# 区域决斗的门槛：进度满 + 追随者够。追随者只来自首次通关，所以这里直接铺一份"前 3 关都通过"的记录。
@@ -451,11 +452,11 @@ func _test_combat() -> void:
 	check(model.state.unlocked >= 1 and model.state.region >= 1, "boss victory unlocks and advances region")
 	check(not model.select_region(3) and not model.select_region(-1), "invalid regions rejected")
 	# 门槛没到就别把人丢进决斗：开场拦回第 4 关，而不是让玩家白打一场必败的首领战。
-	var gated := Model.new()
+	var gated := LegacyCampModel.new()
 	gated.state.stage = Data.DUEL_STAGE
 	gated.begin_battle()
 	check(gated.state.stage == Data.DUEL_STAGE - 1, "an unqualified duel falls back to the last challenge stage")
-	model = Model.new(true)
+	model = LegacyCampModel.new()
 	check(not model.select_region(1), "locked regions rejected")
 	model.state.region = 2
 	model.state.unlocked = 2
@@ -471,7 +472,7 @@ func _test_combat() -> void:
 	check(saw_retreat and model.state.wins == 0 and model.state.gold >= Data.starting_state().gold, "defeat preserves resources and enters recovery")
 	advance(model, 8.5)
 	check(model.allies[0].health > 0, "party revives automatically after retreat")
-	var healer := Model.new(true)
+	var healer := LegacyCampModel.new()
 	# 开局只派 2 人（营火 Lv.1 的派遣上限），这里显式把露米换进来再测治疗。
 	healer.state.party = ["knight", "cleric"]
 	healer.begin_battle()
@@ -480,7 +481,7 @@ func _test_combat() -> void:
 	healer.allies[1].timer = 0
 	healer.tick(0.05)
 	check(healer.allies[0].health > 30, "cleric heals the weakest living teammate")
-	var mage := Model.new(true)
+	var mage := LegacyCampModel.new()
 	mage.state.gold = 1000
 	mage.member_by_id("cleric").level = 8
 	mage.state.camp = 4
@@ -493,7 +494,7 @@ func _test_combat() -> void:
 	check(mage.enemies[1].health < mage.enemies[1].hp and mage.enemies[2].health < mage.enemies[2].hp, "mage skill damages multiple enemies")
 
 func _test_party() -> void:
-	var model := Model.new(true)
+	var model := Model.new()
 	model.state.gold = 10000
 	# 开局编队 2 人（营火 Lv.1 的上限）：先拆到只剩 1 人，再验证"不能拆空"。
 	check(model.toggle_party("ranger") and model.state.party.size() == 1, "can remove members")
@@ -548,7 +549,7 @@ func _test_party() -> void:
 	check(reason.contains("旅团已满"), "roster cap explains itself instead of hiding behind gold")
 
 func _test_offline() -> void:
-	var model := Model.new(true)
+	var model := Model.new()
 	model.state.last_seen = 1000
 	# 周期改成 150 秒之后，"离线多久 = 几跳"必须一律从 Data.CAMP_PERIOD 推，
 	# 不许再写死 30 —— 这条测试以前就是这么写死的，改周期时它第一个红。
@@ -1183,7 +1184,7 @@ func _test_achievements() -> void:
 	var lone: Dictionary = secret_state.call()
 	lone.party = ["knight"]
 	lone.cleared = ["stage_001", "stage_002", "stage_003"]
-	check(secret_done.call(lone, "lone_wolf"), "achievement: solo three clears unlocks 独行客")
+	check(secret_done.call(lone, "lone_wolf"), "achievement: solo three clears unlocks 单枪匹马三连胜")
 	var paired: Dictionary = secret_state.call()
 	paired.party = ["knight", "ranger"]
 	paired.cleared = ["stage_001", "stage_002", "stage_003"]
@@ -1191,7 +1192,7 @@ func _test_achievements() -> void:
 
 	var bare: Dictionary = secret_state.call()
 	bare.cleared = [Data.stage_id(0, Data.DUEL_STAGE)]
-	check(secret_done.call(bare, "bare_hands"), "achievement: clearing a duel without gear unlocks 赤手空拳")
+	check(secret_done.call(bare, "bare_hands"), "achievement: clearing a duel without gear unlocks 铁匠看了直摇头")
 	var armed: Dictionary = secret_state.call()
 	armed.cleared = [Data.stage_id(0, Data.DUEL_STAGE)]
 	armed.roster[0].gear = 1
@@ -1202,15 +1203,15 @@ func _test_achievements() -> void:
 		"broken": false, "awakened": false, "spec": ""})
 	for member in even.roster:
 		member.level = 5
-	check(secret_done.call(even, "even_keel"), "achievement: four members on the exact same level unlock 步调一致")
+	check(secret_done.call(even, "even_keel"), "achievement: four members on the exact same level unlock 强迫症极度舒适")
 	even.roster[0].level = 6
-	check(not secret_done.call(even, "even_keel"), "achievement: one level of drift breaks 步调一致")
+	check(not secret_done.call(even, "even_keel"), "achievement: one level of drift breaks 强迫症极度舒适")
 
 	var carried: Dictionary = secret_state.call()
 	carried.roster[0].level = 15
 	for index in range(1, carried.roster.size()):
 		carried.roster[index].level = 5
-	check(secret_done.call(carried, "carry"), "achievement: a ten-level lead unlocks 一人成军")
+	check(secret_done.call(carried, "carry"), "achievement: a ten-level lead unlocks 大爹带飞全场")
 	carried.roster[0].level = 14
 	check(not secret_done.call(carried, "carry"), "achievement: nine levels ahead is not a carry")
 
@@ -1219,61 +1220,61 @@ func _test_achievements() -> void:
 	for entry in Data.MATERIALS:
 		if String(entry.id) != "wood":
 			hoard.materials[String(entry.id)] = 60
-	check(secret_done.call(hoard, "hoarder"), "achievement: sixty of every material unlocks 仓廪实")
+	check(secret_done.call(hoard, "hoarder"), "achievement: sixty of every material unlocks 只进不出貔貅命")
 	hoard.materials["iron"] = 59
-	check(not secret_done.call(hoard, "hoarder"), "achievement: one spent line breaks 仓廪实")
+	check(not secret_done.call(hoard, "hoarder"), "achievement: one spent line breaks 只进不出貔貅命")
 
 	var lucky: Dictionary = secret_state.call()
 	lucky.lobby_rolled = 25
-	check(secret_done.call(lucky, "gambler"), "achievement: twenty-five rerolls unlock 手气不错")
+	check(secret_done.call(lucky, "gambler"), "achievement: twenty-five rerolls unlock 刷新键快按烂了")
 	lucky.lobby_rolled = 24
 	check(not secret_done.call(lucky, "gambler"), "achievement: twenty-four rerolls is not enough")
 
 	var woke: Dictionary = secret_state.call()
 	woke.roster[0].awakened = true
-	check(secret_done.call(woke, "awakened"), "achievement: an awakened member unlocks 破茧")
+	check(secret_done.call(woke, "awakened"), "achievement: an awakened member unlocks 血脉觉醒")
 
 	var swept: Dictionary = secret_state.call()
 	for region in 3:
 		for stage in range(1, Data.STAGES_PER_REGION + 1):
 			swept.cleared.append(Data.stage_id(region, stage))
-	check(secret_done.call(swept, "all_clear"), "achievement: the first three completed regions unlock 走遍三境")
+	check(secret_done.call(swept, "all_clear"), "achievement: the first three completed regions unlock 前三章全制霸")
 	swept.cleared.pop_back()
-	check(not secret_done.call(swept, "all_clear"), "achievement: one missing stage keeps 走遍三境 locked")
+	check(not secret_done.call(swept, "all_clear"), "achievement: one missing stage keeps 前三章全制霸 locked")
 
 	# 新增公开成就（远征推图、首锻、满编出战、五境决斗）
 	var clear_state: Dictionary = secret_state.call()
-	check(not secret_done.call(clear_state, "first_clear"), "achievement: 初踏征途 stays locked before any clear")
+	check(not secret_done.call(clear_state, "first_clear"), "achievement: 第一关拿下 stays locked before any clear")
 	clear_state.cleared = [Data.stage_id(0, 1)]
-	check(secret_done.call(clear_state, "first_clear"), "achievement: clearing any first stage unlocks 初踏征途")
-	check(not secret_done.call(clear_state, "first_duel"), "achievement: a normal stage does not unlock 初克强敌")
+	check(secret_done.call(clear_state, "first_clear"), "achievement: clearing any first stage unlocks 第一关拿下")
+	check(not secret_done.call(clear_state, "first_duel"), "achievement: a normal stage does not unlock 踢馆成功")
 	clear_state.cleared.append(Data.stage_id(0, Data.DUEL_STAGE))
-	check(secret_done.call(clear_state, "first_duel"), "achievement: clearing a region duel unlocks 初克强敌")
+	check(secret_done.call(clear_state, "first_duel"), "achievement: clearing a region duel unlocks 踢馆成功")
 	for r in range(1, 4):
 		clear_state.cleared.append(Data.stage_id(r, Data.DUEL_STAGE))
-	check(not secret_done.call(clear_state, "duels_5"), "achievement: four region duels keep 五境扬名 locked")
+	check(not secret_done.call(clear_state, "duels_5"), "achievement: four region duels keep 连踢五馆 locked")
 	clear_state.cleared.append(Data.stage_id(4, Data.DUEL_STAGE))
-	check(secret_done.call(clear_state, "duels_5"), "achievement: five region duels unlock 五境扬名")
+	check(secret_done.call(clear_state, "duels_5"), "achievement: five region duels unlock 连踢五馆")
 
 	var forge_state: Dictionary = secret_state.call()
-	check(not secret_done.call(forge_state, "forge_first"), "achievement: 开炉淬火 stays locked at +0 gear")
+	check(not secret_done.call(forge_state, "forge_first"), "achievement: 给武器开个光 stays locked at +0 gear")
 	forge_state.roster[0].gear = 1
-	check(secret_done.call(forge_state, "forge_first"), "achievement: forging any gear to +1 unlocks 开炉淬火")
+	check(secret_done.call(forge_state, "forge_first"), "achievement: forging any gear to +1 unlocks 给武器开个光")
 
 	var party_state: Dictionary = secret_state.call()
 	party_state.party = ["knight", "ranger", "cleric", "mage"]
-	check(not secret_done.call(party_state, "full_party"), "achievement: four deployed members keep 五骑齐发 locked")
+	check(not secret_done.call(party_state, "full_party"), "achievement: four deployed members keep 五黑小队集结 locked")
 	party_state.party.append("rogue")
-	check(secret_done.call(party_state, "full_party"), "achievement: deploying five members unlocks 五骑齐发")
+	check(secret_done.call(party_state, "full_party"), "achievement: deploying five members unlocks 五黑小队集结")
 	var team_b_party: Dictionary = secret_state.call()
 	team_b_party.party = ["knight"]
 	team_b_party.party_b = ["ranger", "cleric", "mage", "rogue", "paladin"]
-	check(secret_done.call(team_b_party, "full_party"), "achievement: deploying five members in Team 2 (party_b) also unlocks 五骑齐发")
+	check(secret_done.call(team_b_party, "full_party"), "achievement: deploying five members in Team 2 (party_b) also unlocks 五黑小队集结")
 	var split_lone: Dictionary = secret_state.call()
 	split_lone.party = ["knight"]
 	split_lone.party_b = ["ranger"]
 	split_lone.cleared = ["stage_001", "stage_002", "stage_003"]
-	check(not secret_done.call(split_lone, "lone_wolf"), "achievement: deploying a second team prevents 独行客 solo exploit")
+	check(not secret_done.call(split_lone, "lone_wolf"), "achievement: deploying a second team prevents 单枪匹马三连胜 solo exploit")
 
 	# Direct forge_* model methods must also check achievements immediately (not solely via execute()).
 	var forge_model := Model.new()
@@ -1282,22 +1283,22 @@ func _test_achievements() -> void:
 	forge_model.state.wood = 200000
 	for mk in ["iron", "hide", "dust", "ash", "amber"]:
 		forge_model.state.materials[mk] = 200000
-	check(forge_model.forge_smelt("wood", "iron", 1) and forge_model.state.achievements.has("forge_smelt_first"), "achievement: direct forge_smelt immediately unlocks 炭火初融")
-	check(forge_model.forge_craft_inscription("ironwall") and forge_model.forge_equip_inscription(1, "knight") and forge_model.state.achievements.has("forge_inscription_first"), "achievement: direct forge_equip_inscription immediately unlocks 铭印落刃")
+	check(forge_model.forge_smelt("wood", "iron", 1) and forge_model.state.achievements.has("forge_smelt_first"), "achievement: direct forge_smelt immediately unlocks 回炉重造")
+	check(forge_model.forge_craft_inscription("ironwall") and forge_model.forge_equip_inscription(1, "knight") and forge_model.state.achievements.has("forge_inscription_first"), "achievement: direct forge_equip_inscription immediately unlocks 这把刀姓我的")
 	for _i in range(5):
 		forge_model.forge_research("tempering")
-	check(forge_model.state.achievements.has("forge_doctrine_5"), "achievement: direct forge_research immediately unlocks 百工精研")
+	check(forge_model.state.achievements.has("forge_doctrine_5"), "achievement: direct forge_research immediately unlocks 工坊卷王")
 
 	# Legacy stage IDs ("r1_s5" etc.) must canonicalize consistently across duel & all_clear checks.
 	var legacy_duel: Dictionary = secret_state.call()
 	legacy_duel.cleared = ["r1_s5"]
-	check(secret_done.call(legacy_duel, "first_duel"), "achievement: legacy stage id r1_s5 canonicalizes for 初克强敌")
+	check(secret_done.call(legacy_duel, "first_duel"), "achievement: legacy stage id r1_s5 canonicalizes for 踢馆成功")
 	var legacy_all: Dictionary = secret_state.call()
 	legacy_all.cleared = []
 	for r in 3:
 		for s in range(1, Data.STAGES_PER_REGION + 1):
 			legacy_all.cleared.append("r%d_s%d" % [r + 1, s])
-	check(secret_done.call(legacy_all, "all_clear"), "achievement: legacy stage ids r1_s1..r3_s5 canonicalize for 走遍三境")
+	check(secret_done.call(legacy_all, "all_clear"), "achievement: legacy stage ids r1_s1..r3_s5 canonicalize for 前三章全制霸")
 
 	# Camp day rollover inside tick(delta) must unlock calendar/weather achievements immediately without waiting for CAMP_PERIOD.
 	var day_model := Model.new()
@@ -1305,99 +1306,99 @@ func _test_achievements() -> void:
 	day_model.tick(1.0)
 	check(day_model.state.achievements.has("weather_6") and day_model.state.achievements.has("festival_2") and day_model.state.pending_achievement_rewards.has("festival_2"), "achievement: crossing into a new camp day in tick() immediately unlocks and queues calendar/weather achievements")
 
-	# 新增秘闻：天选之人 / 精兵简政 / 安土重迁
+	# 新增秘闻：天选之子入队 / 老三样打天下 / 大本营钉子户
 	var chosen: Dictionary = secret_state.call()
 	chosen.roster[0].talent = {"hp": 1.12, "atk": 1.00, "spd": 1.05}
-	check(not secret_done.call(chosen, "peerless"), "achievement: great talent alone does not unlock 天选之人")
+	check(not secret_done.call(chosen, "peerless"), "achievement: great talent alone does not unlock 天选之子入队")
 	chosen.roster[0].talent = {"hp": 1.18, "atk": 1.00, "spd": 1.00}
-	check(secret_done.call(chosen, "peerless"), "achievement: a peerless talent member unlocks 天选之人")
+	check(secret_done.call(chosen, "peerless"), "achievement: a peerless talent member unlocks 天选之子入队")
 
 	var trio: Dictionary = secret_state.call()
 	trio.cleared = [Data.stage_id(0, Data.DUEL_STAGE)]
-	check(secret_done.call(trio, "minimalist"), "achievement: clearing a duel with only the initial 3 members unlocks 精兵简政")
+	check(secret_done.call(trio, "minimalist"), "achievement: clearing a duel with only the initial 3 members unlocks 老三样打天下")
 	trio.roster.append({"id": "mage", "archetype": "mage", "level": 1, "gear": 0, "broken": false, "awakened": false, "spec": ""})
-	check(not secret_done.call(trio, "minimalist"), "achievement: recruiting a 4th member breaks 精兵简政")
+	check(not secret_done.call(trio, "minimalist"), "achievement: recruiting a 4th member breaks 老三样打天下")
 
 	var homebody: Dictionary = secret_state.call()
 	homebody.camp = Data.CAMP_CAP_BASE - 1
-	check(not secret_done.call(homebody, "hearth_keeper"), "achievement: camp Lv.11 keeps 安土重迁 locked")
+	check(not secret_done.call(homebody, "hearth_keeper"), "achievement: camp Lv.11 keeps 大本营钉子户 locked")
 	homebody.camp = Data.CAMP_CAP_BASE
-	check(secret_done.call(homebody, "hearth_keeper"), "achievement: camp Lv.12 with zero cleared stages unlocks 安土重迁")
+	check(secret_done.call(homebody, "hearth_keeper"), "achievement: camp Lv.12 with zero cleared stages unlocks 大本营钉子户")
 	homebody.cleared = [Data.stage_id(0, 1)]
-	check(not secret_done.call(homebody, "hearth_keeper"), "achievement: clearing any stage breaks 安土重迁")
+	check(not secret_done.call(homebody, "hearth_keeper"), "achievement: clearing any stage breaks 大本营钉子户")
 
-	# 天气与四季成就（观云识天 / 四时更迭 / 阅尽晴雪 / 风雨无阻 / 月下试剑）
+	# 天气与四季成就（阴晴不定 / 陪你走过四季 / 老天爷全套皮肤 / 顶风冒雪去干架 / 赏月顺便打个架）
 	var climate_state: Dictionary = secret_state.call()
 	climate_state.game_seconds = 400.0
-	check(not secret_done.call(climate_state, "weather_6"), "achievement: day 1 keeps 观云识天 locked")
-	check(not secret_done.call(climate_state, "four_seasons"), "achievement: spring keeps 四时更迭 locked")
-	check(not secret_done.call(climate_state, "all_weathers"), "achievement: day 1 keeps 阅尽晴雪 locked")
+	check(not secret_done.call(climate_state, "weather_6"), "achievement: day 1 keeps 阴晴不定 locked")
+	check(not secret_done.call(climate_state, "four_seasons"), "achievement: spring keeps 陪你走过四季 locked")
+	check(not secret_done.call(climate_state, "all_weathers"), "achievement: day 1 keeps 老天爷全套皮肤 locked")
 	climate_state.game_seconds = 14.5 * float(Data.CAMP_DAY_SECONDS) # Day 15 (6 distinct weathers)
-	check(secret_done.call(climate_state, "weather_6"), "achievement: experiencing 6 weather types unlocks 观云识天")
-	check(not secret_done.call(climate_state, "four_seasons"), "achievement: day 15 keeps 四时更迭 locked")
+	check(secret_done.call(climate_state, "weather_6"), "achievement: experiencing 6 weather types unlocks 阴晴不定")
+	check(not secret_done.call(climate_state, "four_seasons"), "achievement: day 15 keeps 陪你走过四季 locked")
 	climate_state.game_seconds = 90.5 * float(Data.CAMP_DAY_SECONDS) # Day 91 (Winter Day 1 -> all 4 seasons)
-	check(secret_done.call(climate_state, "four_seasons"), "achievement: reaching winter after spring/summer/autumn unlocks 四时更迭")
+	check(secret_done.call(climate_state, "four_seasons"), "achievement: reaching winter after spring/summer/autumn unlocks 陪你走过四季")
 	climate_state.game_seconds = 239.5 * float(Data.CAMP_DAY_SECONDS) # Day 240 (all 17 weathers incl. hail/hurricane/fog/frost/sunshower/sleet)
-	check(secret_done.call(climate_state, "all_weathers"), "achievement: experiencing all 17 camp weathers unlocks 阅尽晴雪")
+	check(secret_done.call(climate_state, "all_weathers"), "achievement: experiencing all 17 camp weathers unlocks 老天爷全套皮肤")
 
 	# 岁时风物专类（天气/节气/历年/节假日/特殊事件成就与节气冬节秘闻）
 	var almanac_ach: Dictionary = secret_state.call()
-	almanac_ach.game_seconds = 400.0 # Day 1: 立春 + 元日新年 (1 festival, 0 events, 1 solar term)
+	almanac_ach.game_seconds = 400.0 # Day 1: 立春 + 新年 (1 festival, 0 events, 1 solar term)
 	check(not secret_done.call(almanac_ach, "weather_12") and not secret_done.call(almanac_ach, "solar_terms_6") and not secret_done.call(almanac_ach, "solar_terms_24") and not secret_done.call(almanac_ach, "full_year") and not secret_done.call(almanac_ach, "festival_2") and not secret_done.call(almanac_ach, "festival_all") and not secret_done.call(almanac_ach, "event_all") and not secret_done.call(almanac_ach, "festival_battle"), "achievement: day 1 keeps all 岁时风物 category achievements locked")
-	almanac_ach.game_seconds = 14.5 * float(Data.CAMP_DAY_SECONDS) # Day 15 (Spring Day 15 = 花见樱祭 -> 2 festivals)
-	check(secret_done.call(almanac_ach, "festival_2"), "achievement: experiencing 2 camp festivals unlocks 佳节频逢")
+	almanac_ach.game_seconds = 14.5 * float(Data.CAMP_DAY_SECONDS) # Day 15 (Spring Day 15 = 花见 -> 2 festivals)
+	check(secret_done.call(almanac_ach, "festival_2"), "achievement: experiencing 2 camp festivals unlocks 好事成双")
 	almanac_ach.game_seconds = 25.5 * float(Data.CAMP_DAY_SECONDS) # Day 26 (6th solar term 谷雨)
-	check(secret_done.call(almanac_ach, "solar_terms_6") and not secret_done.call(almanac_ach, "solar_terms_24"), "achievement: experiencing 6 solar terms unlocks 初识节候")
-	almanac_ach.game_seconds = 119.5 * float(Data.CAMP_DAY_SECONDS) # Day 120 (Year 1 Winter Day 30 = 除夜岁末 -> 24 terms, 8 festivals, 4 events, >=12 weathers, but still Year 1)
-	check(secret_done.call(almanac_ach, "weather_12") and secret_done.call(almanac_ach, "solar_terms_24") and secret_done.call(almanac_ach, "festival_all") and secret_done.call(almanac_ach, "event_all") and not secret_done.call(almanac_ach, "full_year"), "achievement: completing Year 1 Winter Day 30 unlocks 风云变幻, 二十四番, 岁时同欢, 四方雅集 while keeping 岁华一轮 locked until Year 2")
+	check(secret_done.call(almanac_ach, "solar_terms_6") and not secret_done.call(almanac_ach, "solar_terms_24"), "achievement: experiencing 6 solar terms unlocks 一晃眼过一季")
+	almanac_ach.game_seconds = 119.5 * float(Data.CAMP_DAY_SECONDS) # Day 120 (Year 1 Winter Day 30 = 除夜 -> 24 terms, 8 festivals, 4 events, >=12 weathers, but still Year 1)
+	check(secret_done.call(almanac_ach, "weather_12") and secret_done.call(almanac_ach, "solar_terms_24") and secret_done.call(almanac_ach, "festival_all") and secret_done.call(almanac_ach, "event_all") and not secret_done.call(almanac_ach, "full_year"), "achievement: completing Year 1 Winter Day 30 unlocks 老天爷花样真多, 老黄历翻烂了, 逢节必过, 凑热闹专业户 while keeping 跨年成功 locked until Year 2")
 	almanac_ach.game_seconds = 120.5 * float(Data.CAMP_DAY_SECONDS) # Day 121 (Year 2 Spring Day 1)
-	check(secret_done.call(almanac_ach, "full_year"), "achievement: entering Year 2 (Day 121) unlocks 岁华一轮")
+	check(secret_done.call(almanac_ach, "full_year"), "achievement: entering Year 2 (Day 121) unlocks 跨年成功")
 
 	var holiday_fight: Dictionary = secret_state.call()
 	holiday_fight.daily_logs = {"2": {"battles": 1}} # Day 2 is ordinary spring day (numeric save key)
 	check(not secret_done.call(holiday_fight, "festival_battle") and not secret_done.call(holiday_fight, "christmas_battle") and not secret_done.call(holiday_fight, "solstice_battle"), "achievement: fighting on an ordinary day keeps festival and solstice battle achievements locked")
-	holiday_fight.daily_logs = {"115": {"battles": 1}} # Day 115 = Year 1 Winter Day 25 (圣夜圣诞, numeric save key!)
-	check(secret_done.call(holiday_fight, "festival_battle") and secret_done.call(holiday_fight, "christmas_battle") and not secret_done.call(holiday_fight, "solstice_battle"), "achievement: winning a battle on Christmas (numeric daily_logs key 115) unlocks 佳节挥锋 and 雪夜赠礼")
+	holiday_fight.daily_logs = {"115": {"battles": 1}} # Day 115 = Year 1 Winter Day 25 (圣诞, numeric save key!)
+	check(secret_done.call(holiday_fight, "festival_battle") and secret_done.call(holiday_fight, "christmas_battle") and not secret_done.call(holiday_fight, "solstice_battle"), "achievement: winning a battle on Christmas (numeric daily_logs key 115) unlocks 节假日三倍工资 and 别人团圆我打怪")
 	holiday_fight.daily_logs = {"1-4-16": {"battles": 1}} # Year 1 Winter Day 16 = 冬至
-	check(secret_done.call(holiday_fight, "solstice_battle"), "achievement: winning a battle on Winter Solstice unlocks 二至论剑")
+	check(secret_done.call(holiday_fight, "solstice_battle"), "achievement: winning a battle on Winter Solstice unlocks 不是最热就最冷")
 
 	var weather_fight: Dictionary = secret_state.call()
 	weather_fight.daily_logs = {"1-1-01": {"battles": 1}} # Day 1 is calm spring day, not full moon
-	check(not secret_done.call(weather_fight, "storm_battle"), "achievement: fighting on a calm day keeps 风雨无阻 locked")
-	check(not secret_done.call(weather_fight, "moonlit_battle"), "achievement: fighting on day 1 keeps 月下试剑 locked")
+	check(not secret_done.call(weather_fight, "storm_battle"), "achievement: fighting on a calm day keeps 顶风冒雪去干架 locked")
+	check(not secret_done.call(weather_fight, "moonlit_battle"), "achievement: fighting on day 1 keeps 赏月顺便打个架 locked")
 	weather_fight.daily_logs = {"1-1-15": {"battles": 0}} # zero battles on day 15 should not trigger
 	check(not secret_done.call(weather_fight, "storm_battle") and not secret_done.call(weather_fight, "moonlit_battle"),
 		"achievement: zero battles on a storm or full-moon day keeps battle secrets locked")
 	weather_fight.daily_logs = {"1-1-15": {"battles": 1}} # Day 15 is both severe weather and full moon (望月)
-	check(secret_done.call(weather_fight, "storm_battle"), "achievement: winning a battle on a severe weather day unlocks 风雨无阻")
-	check(secret_done.call(weather_fight, "moonlit_battle"), "achievement: winning a battle on a full moon day unlocks 月下试剑")
+	check(secret_done.call(weather_fight, "storm_battle"), "achievement: winning a battle on a severe weather day unlocks 顶风冒雪去干架")
+	check(secret_done.call(weather_fight, "moonlit_battle"), "achievement: winning a battle on a full moon day unlocks 赏月顺便打个架")
 
-	# 图鉴成就（初识百怪 / 群魔尽录 / 四脉伏首）
+	# 图鉴成就（小本本记了一半 / 远征怪物全摸透 / 四大天王全放倒）
 	var codex_state: Dictionary = secret_state.call()
 	codex_state.cleared = [Data.stage_id(0, 1), Data.stage_id(0, 2), Data.stage_id(0, 3)] # 4 regular enemies
-	check(not secret_done.call(codex_state, "codex_half"), "achievement: 4 regular enemies keep 初识百怪 locked")
+	check(not secret_done.call(codex_state, "codex_half"), "achievement: 4 regular enemies keep 小本本记了一半 locked")
 	for r in range(5):
 		for s in range(1, Data.STAGES_PER_REGION + 1):
 			var sid := Data.stage_id(r, s)
 			if not codex_state.cleared.has(sid):
 				codex_state.cleared.append(sid) # 5 regions * 5 unique monsters = 25
-	check(secret_done.call(codex_state, "codex_half"), "achievement: recording 25 distinct expedition enemies unlocks 初识百怪")
-	check(not secret_done.call(codex_state, "codex_boss_hunter"), "achievement: missing undead and inferno bosses keeps 四脉伏首 locked")
+	check(secret_done.call(codex_state, "codex_half"), "achievement: recording 25 distinct expedition enemies unlocks 小本本记了一半")
+	check(not secret_done.call(codex_state, "codex_boss_hunter"), "achievement: missing undead and inferno bosses keeps 四大天王全放倒 locked")
 	codex_state.cleared.append_array([Data.stage_id(6, 5), Data.stage_id(8, 5)]) # +Undead & Inferno bosses
-	check(secret_done.call(codex_state, "codex_boss_hunter"), "achievement: defeating bosses of all 4 factions unlocks 四脉伏首")
-	check(not secret_done.call(codex_state, "codex_complete"), "achievement: partial regional roster keeps 群魔尽录 locked")
+	check(secret_done.call(codex_state, "codex_boss_hunter"), "achievement: defeating bosses of all 4 factions unlocks 四大天王全放倒")
+	check(not secret_done.call(codex_state, "codex_complete"), "achievement: partial regional roster keeps 远征怪物全摸透 locked")
 	for r in Data.REGIONS.size():
 		for s in range(1, Data.STAGES_PER_REGION + 1):
 			var sid := Data.stage_id(r, s)
 			if not codex_state.cleared.has(sid):
 				codex_state.cleared.append(sid)
-	check(secret_done.call(codex_state, "codex_complete"), "achievement: recording all 50 expedition enemies unlocks 群魔尽录")
+	check(secret_done.call(codex_state, "codex_complete"), "achievement: recording all 50 expedition enemies unlocks 远征怪物全摸透")
 
-	# 同归于尽：判定只看存档里有没有"换家"记录，记录本身由远征结算写。
+	# 双双躺平：判定只看存档里有没有"换家"记录，记录本身由远征结算写。
 	var mutual_state: Dictionary = secret_state.call()
-	check(not secret_done.call(mutual_state, "mutual"), "achievement: 同归于尽 stays locked before any mutual finish")
+	check(not secret_done.call(mutual_state, "mutual"), "achievement: 双双躺平 stays locked before any mutual finish")
 	mutual_state.mutual_wins = 1
-	check(secret_done.call(mutual_state, "mutual"), "achievement: one mutual finish unlocks 同归于尽")
+	check(secret_done.call(mutual_state, "mutual"), "achievement: one mutual finish unlocks 双双躺平")
 
 	# 结算口径：内核把"和"拆成超时/全灭两种，远征只认后者算过。
 	check(Expedition.wave_outcome("red", "") == "victory", "expedition: a clean win is a win")
@@ -1418,7 +1419,7 @@ func _test_achievements() -> void:
 	check(int(mutual_model.state.gold) == 100 and int(mutual_model.state.wood) == 50,
 		"expedition: victory credits the stage payout and leaves its achievement reward pending")
 	check(mutual_model.state.achievements.has("mutual"),
-		"achievement: the mutual finish unlocks 同归于尽 on the spot")
+		"achievement: the mutual finish unlocks 双双躺平 on the spot")
 	mutual_model.grant_expedition_reward(100, 50, 0, 0, 1, false)
 	check(int(mutual_model.state.mutual_wins) == 1 and String(mutual_model.recent_loot).begins_with("远征胜利"),
 		"expedition: a normal win never bumps the mutual counter")
@@ -1427,7 +1428,7 @@ func _test_achievements() -> void:
 	var revealed: Dictionary = secret_state.call()
 	revealed.achievements = ["gambler"]
 	var shown: Dictionary = Achievements.evaluate(revealed).filter(func(row): return String(row.id) == "gambler")[0]
-	check(String(shown.name) == "手气不错" and not String(shown.reward_text).is_empty() and bool(shown.unlocked),
+	check(String(shown.name) == "刷新键快按烂了" and not String(shown.reward_text).is_empty() and bool(shown.unlocked),
 		"achievement: an unlocked secret reveals its name and reward for good")
 
 	# 契约与架构守卫：快照严格符合 AchievementContract，模型层不依赖 scripts/views/，历法模型与视图重导出等价，确定性天气缓存准确。
@@ -1818,8 +1819,14 @@ func _test_economy_pollution() -> void:
 		"economy: a repaired save passes the pollution check afterwards")
 
 
+class NeutralCalendar extends Data.Calendar:
+	func gameplay_at(_seconds: float) -> Dictionary:
+		return {"blessing": {}}
+
+
 func _test_economy_camp_output() -> void:
 	var model := Model.new()
+	model.calendar = NeutralCalendar.new()
 	check(model.state.party.size() == 2, "economy: the calibration case is a two-person party")
 	model.ledger.set_test_mode(model, true)
 	var ticks := int(3600.0 / Data.CAMP_PERIOD)
@@ -2807,8 +2814,11 @@ func _test_saves() -> void:
 	var external := state.duplicate(true)
 	external.gold = 4521
 	check(SaveStore.new(store.path).write(external) == OK, "another store can replace the primary")
-	check(store.write(state) == OK and SaveStore.new(store.path + ".bak").read().gold == 4521,
-		"backup validates and preserves a primary changed by another store")
+	check(store.write(state) == ERR_BUSY and not store.writable and SaveStore.new(store.path).read().gold == 4521,
+		"a stale session cannot overwrite another store's primary")
+	store = SaveStore.new(store.path)
+	check(store.read().gold == 4521 and store.write(state) == OK and SaveStore.new(store.path + ".bak").read().gold == 4521,
+		"a freshly loaded store can update the primary and retains its previous contents")
 	var blocked_backup := store.path + ".bak.tmp"
 	check(DirAccess.make_dir_absolute(blocked_backup) == OK, "backup write failure fixture is mounted")
 	external.gold += 1

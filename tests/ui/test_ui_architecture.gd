@@ -37,23 +37,30 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(item_light != null and item_dark != null and item_dark != item_light, "arch: UIIcons.resolve supports ItemIcons with cached dark-surface adaptation")
 	check.call(UIIconsRef.has_any("uji_tea_box") and UIIconsRef.has_any("gold") and UIIconsRef.has_any("settings"), "arch: UIIcons.has_any spans symbols, resource aliases, and item icons")
 	for stage in [AchievementContract.STAGE_ALL, AchievementContract.STAGE_CAMP, AchievementContract.STAGE_TRAINING, AchievementContract.STAGE_JOURNEY, AchievementContract.STAGE_SEASONS, AchievementContract.STAGE_SECRET]:
-		check.call(UIIconsRef.achievement_category(stage) != null, "arch: UIIcons centralizes achievement category icon: %d" % stage)
+		var category := UIIconsRef.achievement_category(stage, 24)
+		check.call(category != null and category.get_size() == Vector2(24, 24), "arch: UIIcons centralizes the native-size achievement category icon: %d" % stage)
 
 	check.call(UIIconsRef.texture("resources/gold") == UIIconsRef.resolve("gold"), "canonical gold ID resolves its existing symbol")
 	check.call(UIIconsRef.texture("resources/gold", &"light", &"inventory") == UIIconsRef.item("coin"), "inventory gold uses the item atlas")
+	check.call(UIIconsRef.supports_size("resources/gold", 36, &"inventory")
+		and UIIconsRef.texture_at("resources/gold", 36, &"light", &"inventory").get_size() == Vector2(36, 36)
+		and not UIIconsRef.supports_size("resources/reward", 36, &"inventory")
+		and not UIIconsRef.supports_size("resources/reward", 18, &"inventory"),
+		"sized inventory variants require a real tile and reject the ordinary symbol's sizes")
 	check.call(UIIconsRef.texture("almanac/weather_16").get_size() == Vector2(16, 16), "procedural sleet resolves by ID")
 	check.call(UIIconsRef.texture("achievements/first_party").get_width() == 96, "badge resolves by ID")
 	check.call(UIIconsRef.texture("expedition/expedition_outpost") is AtlasTexture, "landmark resolves its packed region")
 
 	var binding := RegisteredIcon.new()
-	binding.icon_id = "resources/gold"
+	binding.size_px = 32
 	binding.variant = &"inventory"
+	binding.icon_id = "resources/gold"
 	var bound_rect := TextureRect.new()
 	bound_rect.texture = binding
 	UIIconsRef.set_surface(bound_rect, &"dark")
-	check.call(bound_rect.texture == UIIconsRef.texture("resources/gold", &"dark", &"inventory"), "scene texture binding preserves the inventory variant on dark surfaces")
+	check.call(bound_rect.texture == UIIconsRef.texture_at("resources/gold", 32, &"dark", &"inventory"), "scene texture binding preserves the inventory variant on dark surfaces")
 	UIIconsRef.set_surface(bound_rect, &"light")
-	check.call(bound_rect.texture == UIIconsRef.item("coin"), "scene texture binding restores inventory rendition on light surfaces")
+	check.call(bound_rect.texture == UIIconsRef.texture_at("resources/gold", 32, &"light", &"inventory"), "scene texture binding restores inventory rendition on light surfaces")
 	bound_rect.free()
 	check.call(UIIconsRef.texture("almanac/season_0").get_width() == 16 and UIIconsRef.texture("almanac/season:0").get_width() == 24, "camp season emblem and collected seasons stamp keep distinct identities")
 
@@ -65,14 +72,14 @@ func run(tree: SceneTree, check: Callable) -> void:
 
 	# 4. One-line crisp icon widget factory & button binder (including custom procedural textures)
 	var rect := UI.icon_rect("gold", 16, &"dark_color", true)
-	check.call(rect.custom_minimum_size == Vector2(16, 16) and rect.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST and rect.expand_mode == TextureRect.EXPAND_IGNORE_SIZE and rect.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_CENTERED and rect.mouse_filter == Control.MOUSE_FILTER_IGNORE and rect.texture == coin_dark, "arch: UI.icon_rect creates crisp pixel-aligned dark-surface TextureRect in one call")
+	check.call(rect.custom_minimum_size == Vector2(16, 16) and rect.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST and rect.expand_mode == TextureRect.EXPAND_IGNORE_SIZE and rect.stretch_mode == TextureRect.STRETCH_KEEP_CENTERED and rect.mouse_filter == Control.MOUSE_FILTER_IGNORE and rect.texture == UIIconsRef.texture_at("gold", 16, &"dark_color"), "arch: UI.icon_rect creates crisp pixel-aligned dark-surface TextureRect in one call")
 	rect.free()
 	var custom_rect := UI.texture_rect(coin_light, 28, true)
 	check.call(custom_rect.custom_minimum_size == Vector2(28, 28) and custom_rect.texture == coin_light and custom_rect.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST and custom_rect.expand_mode == TextureRect.EXPAND_IGNORE_SIZE and custom_rect.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_CENTERED and custom_rect.mouse_filter == Control.MOUSE_FILTER_IGNORE, "arch: UI.texture_rect wraps arbitrary pixel textures with uniform nearest-neighbor layout")
 	custom_rect.free()
 	var btn := Button.new()
 	UI.button_icon(btn, "settings", 16, &"dark_color")
-	check.call(btn.icon == UI.icon("settings", &"dark_color") and btn.get_theme_constant("icon_max_width") == 16 and btn.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "arch: UI.button_icon applies dual-surface crisp pixel icon cleanly")
+	check.call(btn.icon == UIIconsRef.texture_at("settings", 16, &"dark_color") and btn.get_theme_constant("icon_max_width") == 16 and btn.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "arch: UI.button_icon applies dual-surface crisp pixel icon cleanly")
 	btn.free()
 
 	# 5. Unified UIResources synced 100% with Glossary (zero terminology drift!)
@@ -160,6 +167,13 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var music := game.get_node("CampMusic")
 	for key in music.Scores.TRACKS:
 		var score: Dictionary = music.Scores.TRACKS[key]
+		if key == "battle":
+			check.call(score.piano.size() == 16 and score.piano.size() == score.bass.size() and score.piano.size() == score.organ.size() and score.piano.size() == score.answer.size() and score.piano.size() == score.drums.size(), "audio: battle score has four written phrases")
+			for bar in score.piano.size():
+				check.call(score.piano[bar].size() == 8 and score.bass[bar].size() == 8 and score.answer[bar].size() == 8 and score.organ[bar].size() == 3 and score.drums[bar].length() == 8, "audio: battle parts fit bar %d" % bar)
+				for hit in score.drums[bar]:
+					check.call(hit == "." or music.Ensemble.BATTLE_DRUMS.has(hit), "audio: playable battle percussion")
+			continue
 		var pulses: int = score.bass.size()
 		check.call(score.arpeggio.size() == pulses and score.rhythm.length() == pulses and score.thirds.size() == score.roots.size(), "audio: accompaniment fits the metre and harmony of " + key)
 		for answer in score.answers:
@@ -167,6 +181,13 @@ func run(tree: SceneTree, check: Callable) -> void:
 		for hit in score.rhythm:
 			check.call(hit == "." or music.Ensemble.DRUMS.has(hit), "audio: playable percussion in " + key)
 	check.call(music.fighting and music.track_id == "battle", "audio: actual combat selects its own score")
+	game.expedition.team_snaps[0] = snapshot.merged({"wave_seconds": 40.0, "wave_elapsed": 30.0, "playback_speed": 2.0})
+	check.call(game.expedition.battle_music_context().get("climax", false), "audio: double-speed combat triggers the climax before its real-time deadline")
+	var near_finish := {"wave_seconds": 25.0, "wave_elapsed": 8.0, "units": [
+		{"team": "red", "hp": 90, "max_hp": 100}, {"team": "blue", "hp": 30, "max_hp": 100}]}
+	game.expedition.team_snaps[0] = snapshot.merged(near_finish, true)
+	check.call(game.expedition.battle_music_context().get("climax", false), "audio: a wounded last enemy triggers the climax before the timer")
+	game.expedition.team_snaps[0] = snapshot
 	music.step = 5
 	game._navigate("settings")
 	check.call(game.music == music and music.track_id == "settings" and not music.fighting, "audio: settings has its own score")

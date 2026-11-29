@@ -19,10 +19,11 @@ NAMES = "data/characters.json"
 GLOSSARY = "data/terms.json"
 GALLERY = "assets/characters/gallery_catalog.json"
 MODULES = ("humans", "monsters", "neighbors")
-PROFILE = ("role", "skill_name", "story")
+PROFILE = ("skill_name", "story")
 STATS = ("hp", "atk", "def", "interval", "range", "hp_step", "atk_step")
 NPC_PROFILE = (
     "bio",
+    "personality",
     "habit",
     "clue",
     "bond_note",
@@ -166,7 +167,6 @@ def index(store):
         value = {
             "name": names[key],
             "profile": {k: profile[k] for k in PROFILE},
-            "lore": actor.get("lore", ""),
         }
         row = dict(
             module=module,
@@ -190,11 +190,13 @@ def index(store):
                     k: default[k] for k in (*STATS, "skill", "role")
                 }
         else:
+            value["lore"] = actor.get("lore", "")
             row["stages"] = snapshots.get(key, [])
             value["assignments"] = []
         records.append(row)
     for i, npc in enumerate(npcs["neighbors"]):
         key = npc["id"]
+        npc.setdefault("personality", "")
         texts, schedule = field_paths(npcs, i)
         keepsake = next((k for k in npcs["keepsakes"] if k["npc_id"] == key), None)
         records.append(
@@ -202,7 +204,7 @@ def index(store):
                 module="neighbors",
                 key=key,
                 title=npc_names[key],
-                group=npc["group"],
+                group=terms[f'NPC_GROUP_NAMES/{npc["group"]}'],
                 revision=signed["neighbors"],
                 files=[NEIGHBORS],
                 title_text=npc["title"],
@@ -259,6 +261,7 @@ def prepare(store, req):
             or any(n["name"] == name and n["id"] != key for n in npc["neighbors"])):
             raise ValueError("邻里需要唯一的单行姓名和四字头衔")
         row.update(name=name, title=title)
+        row.setdefault("personality", "")
         texts, sched = field_paths(npc, found)
         if (
             value["texts"].keys() != texts.keys()
@@ -289,23 +292,19 @@ def prepare(store, req):
             "Humans" if module == "humans" else "Monsters"
         ):
             raise ValueError("未知外观")
-        if set(value["profile"]) != set(PROFILE):
+        if set(value["profile"]) != set(PROFILE) or (module == "humans" and "lore" in value):
             raise ValueError("资料字段无效")
         actor = records[key]
         profile = actor["profile"]
         for k in PROFILE:
-            profile[k] = checked_text(
-                store,
-                value["profile"][k],
-                profile[k],
-                allow_terms=k == "role",
-            )
-        if not isinstance(value["lore"], str):
-            raise ValueError("图鉴故事须为文字")
-        if value["lore"]:
-            actor["lore"] = checked_text(store, value["lore"], actor.get("lore", ""))
-        else:
-            actor.pop("lore", None)
+            profile[k] = checked_text(store, value["profile"][k], profile[k])
+        if module == "monsters":
+            if not isinstance(value["lore"], str):
+                raise ValueError("图鉴短文须为文字")
+            if value["lore"]:
+                actor["lore"] = checked_text(store, value["lore"], actor.get("lore", ""))
+            else:
+                actor.pop("lore", None)
         data = {NAMES: records}
         if module == "humans":
             balance = parse(raw, BALANCE)
@@ -423,6 +422,8 @@ def clip(store, key, action):
 
 
 def verify(store, module, key):
+    from copy_terms import read_terms, resolve
+
     record = next(
         (r for r in index(store)[0] if r["module"] == module and r["key"] == key), None
     )
@@ -430,10 +431,13 @@ def verify(store, module, key):
         raise ValueError("未知条目")
     value = record["value"]
     if module == "neighbors":
+        terms = read_terms(store.root)
         expected = dict(
-            gift=value["texts"]["profile/gift_reply"], unlock_camp=value["unlock_camp"]
+            gift=resolve(value["texts"]["profile/gift_reply"], terms),
+            personality=resolve(value["texts"]["profile/personality"], terms),
+            unlock_camp=value["unlock_camp"],
         )
-        message = "已核对赠礼回应与营火门槛。"
+        message = "已核对性格、赠礼回应与营火门槛。"
     elif module == "humans":
         job = value["pool"] or record["default_for"]
         expected = dict(job=job, registered=bool(job), name=value["name"])

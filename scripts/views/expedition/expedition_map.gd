@@ -173,6 +173,8 @@ func set_environment_time(value: float) -> void:
 	queue_redraw()
 
 func set_map(texture: Texture2D,entries: Array,selection: String) -> void:
+	if not locations.is_empty() and texture == background and selection == selected_id and entries == locations:
+		return
 	var previous:=selected_id
 	background=texture;locations=[];_indices.clear()
 	for entry in entries:

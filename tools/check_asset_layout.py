@@ -103,14 +103,24 @@ def validate(root: Path) -> list[str]:
         uri = 'res://' + image.relative_to(root).as_posix()
         if not image.is_file() or f'source_file="{uri}"' not in path.read_text():
             error(path, 'source_file must follow the image location')
+    icon_sizes = {}
     try:
-        for name, content in build(icons).items():
+        outputs = build(icons)
+        icon_sizes = json.loads(outputs["directory.json"])
+        for name, content in outputs.items():
             path = icons / '_generated' / name
             if not path.is_file() or path.read_text() != content:
                 error(path, 'stale icon index; run python3 tools/icons/build_icon_index.py')
     except (ValueError, OSError, TypeError, KeyError) as exc:
         errors.append(str(exc))
     pattern = re.compile(r"""res://assets/icons/[^"'\s)\]>]+""")
+    native_icon_access = {
+        "scripts/views/camp/almanac_art.gd",  # Cropped 1:1 calendar label artwork.
+        "scripts/views/shared/icon_animation_player.gd",  # Original artwork for authoring previews.
+        "scripts/views/shared/resource_text.gd",  # Source paths for RichTextLabel BBCode.
+        "scripts/views/shared/window_mode.gd",  # Native application and status indicators.
+    }
+    unsized_icon = re.compile(r"\b(?:UI\.icon|UI\.resource_icon|UI(?:\.Icons|Icons)\.(?:texture|resolve|get_texture|item)|ItemIcons\.texture|UIResources\.icon)\s*\(")
     retired_uri = re.compile(r'res://assets/(?:backgrounds|shaders|ui/(?:shaders|samurai|codex))/')
     owned_uri = re.compile(r'["\']res://(assets/(?:' + '|'.join(owned) + r')/[^"\']+\.(?:gdshaderinc|gdshader|tres|tscn|png|svg|json))["\']')
     for area in ['scripts', 'scenes', 'tests', 'assets', 'tools']:
@@ -120,6 +130,58 @@ def validate(root: Path) -> list[str]:
             if path == Path(__file__).resolve():
                 continue
             contents = path.read_text()
+            relative = path.relative_to(root).as_posix()
+            if relative.startswith("scripts/views/") and path.suffix == ".gd" and relative not in native_icon_access:
+                if any(unsized_icon.search(line) for line in contents.splitlines() if not line.lstrip().startswith("#")):
+                    error(path, "use a registered display size to draw a UI icon")
+            if icon_sizes and path.suffix in ('.tscn', '.tres') and 'registered_icon.gd' in contents:
+                registered_extents = {}
+                for block in re.split(r'(?m)(?=^\[)', contents):
+                    icon_id = re.search(r'(?m)^icon_id = "([^"]+)"', block)
+                    if icon_id is None:
+                        continue
+                    size = re.search(r'(?m)^size_px = (\d+)$', block)
+                    height = re.search(r'(?m)^height_px = (\d+)$', block)
+                    variant = re.search(r'(?m)^variant = &"([^"]+)"', block)
+                    info = icon_sizes.get(icon_id[1], {})
+                    sizes = info.get("sizes", [])
+                    if variant and variant[1] == "inventory":
+                        sizes = info.get("variant_sizes", {}).get("inventory", sizes if icon_id[1].startswith("items/") else [])
+                    extent = None if size is None else int(size[1])
+                    if height and height[1] != "0" and extent != int(height[1]):
+                        extent = f"{extent}x{height[1]}"
+                    if extent not in sizes:
+                        error(path, f'unregistered scene icon size: {icon_id[1]}')
+                    resource = re.search(r'^\[sub_resource[^\n]*\bid="([^"]+)"', block)
+                    if resource and extent in sizes:
+                        registered_extents[resource[1]] = extent
+                for block in re.split(r'(?m)(?=^\[node )', contents):
+                    node = re.match(r'^\[node name="([^"]+)" type="([^"]+)"', block)
+                    if not node:
+                        continue
+                    props = dict(re.findall(r'(?m)^([\w/]+) = ([^\n]+)$', block))
+                    property_name = {"TextureRect": "texture", "LineEdit": "right_icon"}.get(node[2], "icon")
+                    binding = re.fullmatch(r'SubResource\("([^"]+)"\)', props.get(property_name, ""))
+                    if not binding or binding[1] not in registered_extents:
+                        continue
+                    extent = registered_extents[binding[1]]
+                    width = int(str(extent).split("x")[0])
+                    limit = int(props.get("theme_override_constants/icon_max_width", "0"))
+                    if limit > 0 and (limit < width or (limit != width and props.get("expand_icon") == "true")):
+                        error(path, f'scene icon display size mismatch: {node[1]} uses {extent}px art with a {limit}px width limit')
+                    if node[2] == "LineEdit" and props.get("icon_expand_mode", "0") != "0":
+                        error(path, f'scene icon display size mismatch: {node[1]} scales registered art with its text')
+                    if node[2] == "TextureRect" and props.get("stretch_mode", "0") not in {"1", "2", "3"}:
+                        axes = (("left", "right"), ("top", "bottom"))
+                        if props.get("layout_mode") == "0" and all(
+                            float(props.get(f"anchor_{start}", "0")) == float(props.get(f"anchor_{end}", "0"))
+                            for start, end in axes
+                        ):
+                            box = tuple(float(props.get(f"offset_{end}", "0")) - float(props.get(f"offset_{start}", "0"))
+                                        for start, end in axes)
+                            height = int(str(extent).split("x")[-1])
+                            if min(box) > 0 and box != (width, height):
+                                error(path, f'scene icon display size mismatch: {node[1]} scales {extent}px art to {box[0]:g}×{box[1]:g}px')
             if retired_uri.search(contents):
                 error(path, 'reference to a retired asset directory')
             for name in owned_uri.findall(contents):

@@ -22,8 +22,8 @@ static func display_curio(model: RefCounted, id: String, apply: bool) -> Diction
 	BagShop.ensure_inventory(state)["displayed_curios"] = displayed
 	var name := String(BagShop.item_def(id).get("name", id))
 	var note := (GameText.interface("bag_arrangement.display_curio.note") if adding else GameText.interface("bag_arrangement.display_curio.note_2")) % name
-	model.message.emit(note)
-	model.changed.emit()
+	model.notify_message(note)
+	model.notify_changed()
 	return {"ok": true, "item_id": id, "displayed": adding, "note": note}
 
 
@@ -46,8 +46,8 @@ static func equip_keepsake(model: RefCounted, id: String, apply: bool) -> Dictio
 	_set_selected(equipped, id, adding)
 	state.npc_bonds["equipped_keepsakes"] = equipped
 	var note := (GameText.interface("bag_arrangement.equip_keepsake.note") if adding else GameText.interface("bag_arrangement.equip_keepsake.note_2")) % String(keepsake.name)
-	model.message.emit(note)
-	model.changed.emit()
+	model.notify_message(note)
+	model.notify_changed()
 	return {"ok": true, "keepsake_id": id, "equipped": adding, "note": note}
 
 
@@ -62,8 +62,8 @@ static func toggle_lock(model: RefCounted, id: String, apply: bool) -> Dictionar
 	_set_selected(locked, id, adding)
 	var name := String(BagShop.item_def(id).get("name", id))
 	var note := (GameText.interface("bag_arrangement.toggle_lock.note") if adding else GameText.interface("bag_arrangement.toggle_lock.note_2")) % name
-	model.message.emit(note)
-	model.changed.emit()
+	model.notify_message(note)
+	model.notify_changed()
 	return {"ok": true, "item_id": id, "locked": adding, "note": note}
 
 

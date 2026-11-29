@@ -18,7 +18,6 @@ const Glossary = preload("res://scripts/contracts/glossary.gd")
 const Library = preload("res://scripts/views/shared/character_library.gd")
 const UIMotion = preload("res://scripts/views/shared/ui_motion.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
-const MapChrome = preload("res://scripts/views/expedition/expedition_map_chrome.gd")
 const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")
 
 const TEAM_COLORS: Array[Color] = [Color("b43726"), Color("2e5673")]
@@ -556,7 +555,7 @@ func _build() -> void:
 		brow_in.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		brow_in.add_theme_constant_override("separation", 5)
 		banner_btn.add_child(brow_in)
-		var bicon := UI.texture_rect(MapChrome.team_banner_texture(t_idx, true), 20)
+		var bicon := UI.texture_rect(UIIcons.team_banner(t_idx, 20), 20)
 		bicon.custom_minimum_size = Vector2(20, 20)
 		brow_in.add_child(bicon)
 		var bname := Label.new()
@@ -711,7 +710,6 @@ func _build() -> void:
 	reserve_empty_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	reserve_empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	UI.Typography.apply(reserve_empty_label, &"caption")
-	reserve_empty_label.add_theme_font_size_override("font_size", 12)
 	reserve_empty_label.add_theme_color_override("font_color", UI.MUTED)
 	reserve_empty_label.visible = false
 	rwrap.add_child(reserve_empty_label)

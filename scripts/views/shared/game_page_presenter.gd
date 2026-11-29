@@ -4,7 +4,7 @@ extends RefCounted
 
 static func refresh_status(view: Control) -> void:
 	if view.presentation.has("game_seconds"):
-		view.camp_dock.set_game_clock(float(view.presentation.get("game_seconds", 400.0)))
+		view.camp_dock.set_game_clock(float(view.presentation.get("game_seconds", 400.0)), view.presentation.get("camp_calendar", {}))
 	view.camp_dock.queue_redraw()
 	view.camp_dock.present_resources(view.presentation)
 	view._sync_dock_progress()

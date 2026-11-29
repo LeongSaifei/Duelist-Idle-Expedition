@@ -86,7 +86,6 @@ func _build_layers() -> void:
 	_hover_slip.add_theme_stylebox_override("panel", sb)
 	_hover_lbl = Label.new()
 	Typography.apply(_hover_lbl, &"caption")
-	_hover_lbl.add_theme_font_size_override("font_size", 12)
 	_hover_lbl.add_theme_color_override("font_color", Color("f7ecd6"))
 	_hover_slip.add_child(_hover_lbl)
 	add_child(_hover_slip)

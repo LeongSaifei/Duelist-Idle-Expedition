@@ -151,9 +151,16 @@ static func _same_ids(actual: Dictionary, expected: Dictionary, path: String) ->
 static func _check_references() -> void:
 	var npc: Dictionary = _tables.camp_npcs
 	var neighbors := _ids(npc.neighbors, "camp_npcs/neighbors")
+	var groups := Glossary.NPC_GROUP_NAMES
+	_same_ids(npc.wake_grumbles, groups, "camp_npcs/wake_grumbles")
+	_same_ids(npc.charm_profiles, groups, "camp_npcs/charm_profiles")
+	for kind: String in npc.news_lines:
+		_same_ids(npc.news_lines[kind], groups, "camp_npcs/news_lines/" + kind)
 	npc.by_id = {}
 	for row: Dictionary in npc.neighbors:
 		npc.by_id[row.id] = row
+		if not groups.has(row.group):
+			_errors.append("camp_npcs/neighbors/%s: unknown group %s" % [row.id, row.group])
 		if row.bond_lines.size() != 5:
 			_errors.append("camp_npcs/neighbors/%s/bond_lines: expected five lines" % row.id)
 		for venue: String in row.get("venue_acts", {}):

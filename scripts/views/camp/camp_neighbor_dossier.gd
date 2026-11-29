@@ -146,7 +146,6 @@ func _ready() -> void:
 	_name_label = Label.new()
 	_name_label.name = "NeighborName"
 	Typography.apply(_name_label, &"heading")
-	_name_label.add_theme_font_size_override("font_size", 18)
 	_name_label.add_theme_color_override("font_color", INK)
 	title_col.add_child(_name_label)
 
@@ -470,7 +469,7 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 			_gift_btn.disabled = not _costs_affordable(gift_costs)
 			_gift_btn.configure_artifact(
 				"furoshiki_bundle", String(gift_ui.caption), "", GOLD_HI if wish_pending else WARM_SUB, String(gift_ui.detail),
-				"wish" if wish_pending else "normal", UI.icon(wish_icon_key), gift_costs, "", gift_ui.get("reward_amounts", {})
+				"wish" if wish_pending else "normal", UIIcons.texture_at(wish_icon_key, 18), gift_costs, "", gift_ui.get("reward_amounts", {})
 			)
 
 		# 4. Curated 2 Extra Verbs on the Lacquer Tea Table (reserving slots for keepsake_box & omamori_charm!)

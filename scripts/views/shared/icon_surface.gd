@@ -48,7 +48,7 @@ static func get_icon(symbol: String, base_texture: Texture2D, surface: StringNam
 	var resolved := resolve_surface(symbol, surface)
 	if resolved == SURFACE_LIGHT:
 		return base_texture
-	var cache_key := "%s::%s" % [symbol, String(resolved)]
+	var cache_key := "%s::%s::%s" % [symbol, String(resolved), base_texture.get_instance_id()]
 	if static_cache.has(cache_key):
 		return static_cache[cache_key]
 	var tex := transform_texture(symbol, base_texture, resolved)
@@ -70,6 +70,8 @@ static func transform_texture(symbol: String, base_texture: Texture2D, surface: 
 	var out := ImageTexture.create_from_image(img)
 	if not symbol.is_empty():
 		out.set_meta("samurai_symbol", symbol)
+	if base_texture.has_meta("ui_icon_size"):
+		out.set_meta("ui_icon_size", base_texture.get_meta("ui_icon_size"))
 	out.set_meta("icon_surface", resolved)
 	if not base_texture.resource_path.is_empty():
 		out.set_meta("source_resource_path", base_texture.resource_path)

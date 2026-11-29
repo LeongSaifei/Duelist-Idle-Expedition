@@ -11,6 +11,27 @@
     {
       "prefix": "season_",
       "count": 4
+    },
+    {
+      "prefix": "moon_phase_",
+      "count": 30,
+      "sizes": [
+        10,
+        12,
+        13
+      ]
+    },
+    {
+      "prefix": "teru_bozu_",
+      "count": 1,
+      "variants": [
+        "sunny",
+        "rainy"
+      ],
+      "sizes": [
+        12,
+        14
+      ]
     }
   ]
 }

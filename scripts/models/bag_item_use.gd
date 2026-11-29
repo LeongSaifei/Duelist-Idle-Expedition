@@ -157,8 +157,8 @@ static func apply(model: RefCounted, item_id: String, target: String) -> Diction
 		result.erase("used")
 		if def.use_kind == "gift_npc":
 			model._check_achievements()
-		model.message.emit(result.note)
-		model.changed.emit()
+		model.notify_message(result.note)
+		model.notify_changed()
 	return result
 
 

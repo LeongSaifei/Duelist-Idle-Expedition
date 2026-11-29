@@ -190,7 +190,7 @@ static func execute(model: RefCounted, action: String, raw_id: String) -> Dictio
 		"npc_welcome_ack":
 			CampNpcs.ack_welcome_tier(model.state, int(id))
 			result.ok = true
-			model.changed.emit()
+			model.notify_changed()
 	if not result.ok:
 		result["code"] = &"action.state_changed"
 		result["args"] = []

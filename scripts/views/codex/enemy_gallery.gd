@@ -120,7 +120,7 @@ func set_enemy_details(values: Dictionary) -> void:
 func _refresh_details() -> void:
 	var data: Dictionary = enemy_details.get(selected, {})
 	var profile: Dictionary = almanac.get(selected, {})
-	story.text = CopyFormat.quote(str(profile.get("story", "")))
+	story.text = str(profile.get("story", ""))
 	role_badge.hide()
 	var signature_index := _signature_index()
 	signature_play.disabled = signature_index < 0
@@ -132,7 +132,11 @@ func _refresh_details() -> void:
 	entry_number.text = GameText.codex_ui("enemy_gallery.refresh_details.entry_number_text") % [Library.CATEGORIES[category], position]
 	var attributes: Dictionary = data.get("attributes", {})
 	if attributes.is_empty() and library.entries.has(selected):
-		attributes = {GameText.codex_ui("enemy_gallery.attribute.category"): Library.CATEGORIES[category], GameText.codex_ui("enemy_gallery.attribute.lineage"): library.group_title(selected), GameText.codex_ui("enemy_gallery.attribute.role"): str(profile.get("role", "")), GameText.codex_ui("enemy_gallery.attribute.moves"): GameText.codex_ui("enemy_gallery.refresh_details") % library.entries[selected].animations.size()}
+		attributes = {
+			GameText.codex_ui("enemy_gallery.attribute.category"): Library.CATEGORIES[category],
+			GameText.codex_ui("enemy_gallery.attribute.lineage"): library.group_title(selected),
+			GameText.codex_ui("enemy_gallery.attribute.moves"): GameText.codex_ui("enemy_gallery.refresh_details") % library.entries[selected].animations.size(),
+		}
 	var facts: Array = []
 	for key in attributes:
 		facts.append(["attr_%d" % facts.size(), str(key), str(attributes[key])])

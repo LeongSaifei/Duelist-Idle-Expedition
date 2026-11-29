@@ -66,6 +66,7 @@ func verify(entry: Dictionary) -> bool:
 						"祝福名称": "blessing_title",
 						"祝福说明": "blessing_short",
 						"详情": "lore",
+						"图鉴正文": "story",
 					}
 					if key.begins_with("phenomena:"):
 						fields["提示"] = "lore"
@@ -77,6 +78,10 @@ func verify(entry: Dictionary) -> bool:
 						if values.has(label) and row.phases[i] != values[label]:
 							return false
 					return true
+		"occasion":
+			for row in Almanac.resolve_entries({}):
+				if row.key == "occasions:" + key:
+					return row.name == values["名称"] and row.story == values.get("图鉴正文", "")
 		"glossary":
 			var script := Glossary as Script
 			var path: Array = entry.fields["词条"][1]

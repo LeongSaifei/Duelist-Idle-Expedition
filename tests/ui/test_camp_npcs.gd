@@ -8,6 +8,7 @@ extends RefCounted
 ## - Codex 邻里卷 (36 entries, milestones codex_n_4..codex_n_36) & SaveStore persistence
 
 const Data = preload("res://scripts/models/game_data.gd")
+const LegacyCampModel = preload("res://tests/fixtures/legacy_camp_battle/model.gd")
 const Model = preload("res://scripts/models/game_model.gd")
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
 const CampNpcContract = preload("res://scripts/contracts/camp_npc_contract.gd")
@@ -360,7 +361,7 @@ func _test_festivals_weather_sleep_and_welcome(check: Callable) -> void:
 		"npc: npc_welcome_ack clears pending_welcome_tier and records tier 6 in welcomed_tiers")
 
 	# 7. NPC 2.0: Live Social Pairs, Dramatic Dilemma (+22 winner / -3 pout), 4-Faction Blessings & Send-off Omamori Charm
-	var smodel := Model.new()
+	var smodel := LegacyCampModel.new()
 	smodel.state.camp = 6
 	# Pre-seed bond so pout -3 is verifiable cleanly, and Genzo is Lv.3 知交 for Omamori charm
 	var sblock := CampNpcs.ensure_state(smodel.state)
@@ -533,6 +534,7 @@ func _test_ui_and_codex_flow(tree: SceneTree, check: Callable) -> void:
 	check.call(qm_open and cost_only_ok and switched_in_one and esc_closed,
 		"npc ui: QuickMenu exposes pure cost-only artifacts (zero spoiler badges/tooltips), 1-click NPC switching & Esc close")
 
+	game._services().pages.mount_page("achievements")
 	# 1c. Multi-building scheduled roaming NPCs mount cleanly in all 5 indoor buildings including 功绩阁 (shrine)
 	var multi_venue_ok: bool = camp_page.storehouse_neighbors != null \
 		and (camp_page.storehouse_neighbors.active_npc_ids() as Array).size() >= 2 \
@@ -750,7 +752,7 @@ func _test_ui_and_codex_flow(tree: SceneTree, check: Callable) -> void:
 		var nid := String(entry.id)
 		if not npanel.dossier.CREST_GLYPHS.has(nid):
 			all_36_crests = false
-		if String(entry.get("bio", "")).length() > 30:
+		if String(entry.get("bio", "")).strip_edges().is_empty() or String(entry.get("personality", "")).strip_edges().is_empty():
 			copy_clean = false
 		var ks_e := Keepsakes.keepsake_of_npc(nid)
 		if String(ks_e.get("quote", "")).length() > 18 or String(ks_e.get("quote", "")).contains("（"):
@@ -760,7 +762,7 @@ func _test_ui_and_codex_flow(tree: SceneTree, check: Callable) -> void:
 			if String(greets[gk]).contains("（"):
 				copy_clean = false
 	check.call(all_36_crests, "npc polish: all 36 NPCs have bespoke Hanko crests in CampNeighborDossier.CREST_GLYPHS")
-	check.call(copy_clean, "npc polish: all 36 NPC bios (<=30), keepsake quotes (<=18) & greetings stay concise with zero parenthetical narration")
+	check.call(copy_clean, "npc polish: all 36 NPCs have a bio and personality, with concise keepsake quotes and no parenthetical narration in greetings")
 
 	# Forge & Shop venues + 7-arg QuickMenu with 8 Tea-Spirit beads
 	var fmodel := Model.new()
@@ -884,7 +886,7 @@ func _test_ui_and_codex_flow(tree: SceneTree, check: Callable) -> void:
 	var g_first := n_model.execute("npc_interact", "blacksmith_genzo@greet")
 	var g_again := n_model.execute("npc_interact", "blacksmith_genzo@greet")
 	var news_line := CampNpcs.feedback_line(g_first, t_env)
-	check.call(String(g_first.news_kind) == "recruit" and news_line == Lines.news_line("recruit", "匠师")
+	check.call(String(g_first.news_kind) == "recruit" and news_line == Lines.news_line("recruit", "artisan")
 		and String(g_again.news_kind).is_empty() and String(g_again.verb) == "repeat",
 		"npc 3.0: camp news keeps the higher-priority event and colors only the first daily greeting")
 	var n_saved: Dictionary = NeighborSave.validate_bonds(n_model.state.npc_bonds, 30)

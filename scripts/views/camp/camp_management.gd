@@ -35,7 +35,6 @@ const StorehouseStage = preload("res://scripts/views/camp/camp_storehouse_stage.
 const StorehouseBayContainer = preload("res://scripts/views/camp/storehouse_bay_container.gd")
 const TeahouseStage = preload("res://scripts/views/camp/recruit_teahouse_stage.gd")
 const RecruitDossier = preload("res://scripts/views/camp/camp_recruit_dossier.gd")
-const ShopPageScene = preload("res://scenes/ui/pages/shop_page.tscn")
 const CourtyardHeroes = preload("res://scripts/views/camp/camp_courtyard_heroes.gd")
 const CraftButtons = preload("res://scripts/views/camp/camp_craft_buttons.gd")
 const CampNpcPanel = preload("res://scripts/views/camp/camp_npc_panel.gd")
@@ -175,6 +174,7 @@ var room_switcher: HBoxContainer
 var room_switch_buttons := {} # "store" | "expansion" | "visitors" | "neighbors" | "shop" -> Button
 var neighbors_panel: CampNpcPanel
 var shop_panel: Control
+var shop_factory := Callable()
 var courtyard_neighbors: CourtyardNeighbors
 var courtyard_heroes: CourtyardHeroes
 var storehouse_neighbors: VenueNeighbors
@@ -284,9 +284,6 @@ func _ready() -> void:
 
 	# 4b. Build Full-Bleed 1120x700 「邻里茶话」 Camp Neighbors Interaction Room
 	_build_neighbors_interior()
-
-	# 4b2. Build Default Standalone 5th Sub-Room 「商铺」 (rebound to pages.shop by GameView)
-	_build_shop_interior()
 
 	# 4c. Build On-Demand Cross-System Hub Bridges (Visiting Heroes)
 	_build_hub_bridges()
@@ -562,10 +559,10 @@ func _on_stage_gui_input(event: InputEvent) -> void:
 				var hub_d: Dictionary = _full_snapshot.get("camp_hub", {})
 				var oc_id := String(hub_d.get("ritual_id", ""))
 				art.trigger_ritual_celebration(oc_id)
-				sound_requested.emit("ritual_bells")
 				if not oc_id.is_empty() and not bool(hub_d.get("ritual_claimed", false)):
 					festival_ritual_requested.emit(oc_id)
 				elif not oc_id.is_empty():
+					sound_requested.emit("focus_tick")
 					show_notice(GameText.camp_ui("camp_management.on_stage_gui_input") % String(hub_d.get("ritual_title", GameText.camp_ui("camp_management.on_stage_gui_input_2"))))
 				return
 			if not prop_hit.is_empty():
@@ -641,7 +638,6 @@ func handle_shortcut(event: InputEventKey, viewport: Viewport) -> bool:
 		open_drawer(target)
 		return true
 	if active_drawer == "store" and kc in [KEY_TAB, KEY_L]:
-		sound_requested.emit("paper")
 		set_ledger_open(not ledger_open)
 		return true
 	if active_drawer == "expansion":
@@ -947,7 +943,10 @@ func toggle_drawer(tab: String) -> void:
 
 
 func set_ledger_open(open: bool) -> void:
+	var was_open := ledger_open
 	ledger_open = open and active_drawer == "store"
+	if ledger_open and not was_open and is_visible_in_tree():
+		sound_requested.emit("ledger_open")
 	if ledger_dismiss != null:
 		ledger_dismiss.visible = ledger_open
 	if ledger_popover != null:
@@ -1078,6 +1077,11 @@ func open_drawer(tab: String, instant := false) -> void:
 		return
 	var prev := active_drawer
 	var next := tab if CampContract.is_valid_room(tab) else ""
+	if next == "shop" and not is_instance_valid(shop_panel):
+		if shop_factory.is_valid():
+			shop_factory.call()
+		else:
+			_build_shop_interior()
 	if transition_active and next == _pending_room:
 		return
 	if prev == next and not transition_active:
@@ -1125,9 +1129,14 @@ func open_drawer(tab: String, instant := false) -> void:
 			teahouse_stage.set_selected_candidate("", false)
 			teahouse_stage.set_drawer_transition(0.0, 0.0, false)
 
+	var audible_transition := prev != next and is_visible_in_tree()
+	if audible_transition:
+		sound_requested.emit("shoji_slide")
 	var can_animate := not instant and motion_enabled and is_visible_in_tree() and size.x > 80.0 and size.y > 80.0
 	if not can_animate or kind == "main_hall_drawer" or kind == "instant":
 		_apply_room_state(next, prev, can_animate)
+		if audible_transition:
+			sound_requested.emit("shoji_settle")
 		return
 
 	# Animated shoji-screen spatial transition!
@@ -1183,6 +1192,8 @@ func _set_shoji_progress(val: float) -> void:
 
 
 func _finish_room_transition() -> void:
+	if is_visible_in_tree():
+		sound_requested.emit("shoji_settle")
 	transition_active = false
 	_transition_tween = null
 	_pending_room = ""
@@ -1412,7 +1423,7 @@ func _apply_courtyard_text_theme() -> void:
 	for key in ["Gold", "Wood"]:
 		var row := overview.get_node("Income/" + key)
 		var icon: TextureRect = row.get_node("Icon")
-		icon.texture = UI.resource_icon(key.to_lower())
+		icon.texture = UIIcons.texture_at(key.to_lower(), 18, &"dark_color")
 		UI.set_icon_surface(icon, &"dark_color")
 		row.get_node("Unit").add_theme_color_override("font_color", WOOD_WARM)
 		var amount: Label = row.get_node("Amount")
@@ -1926,6 +1937,12 @@ func _draw_veranda_water_clock() -> void:
 
 func _draw_scroll_seal_stamp() -> void:
 	CampManagementCanvas.draw_scroll_seal_stamp(self)
+
+
+func reset_session() -> void:
+	_seen_spoils_seq = 0
+	if is_instance_valid(storehouse_stage):
+		storehouse_stage.reset_session()
 
 
 func finish_session_reset(_snapshot: Dictionary) -> void:

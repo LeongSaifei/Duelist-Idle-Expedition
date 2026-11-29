@@ -373,7 +373,6 @@ class UnitInspectCard extends PanelContainer:
 	var _name_label := Label.new()
 	var _role_label := Label.new()
 	var _level_badge := preload("res://scripts/views/shared/level_badge.gd").new()
-	var _pin_label := Label.new()
 	var _hp_bar := Control.new()
 	var _hp_num := Label.new()
 	var _stats_label := Label.new()
@@ -459,19 +458,6 @@ class UnitInspectCard extends PanelContainer:
 		_level_badge.hide()
 		head.add_child(_level_badge)
 
-		var hsp := Control.new()
-		hsp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		hsp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		head.add_child(hsp)
-
-		_pin_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_pin_label.text = GameText.battle_ui("expedition_hud_widgets.init.pin_label_text")
-		UI.Typography.apply(_pin_label, &"caption")
-		_pin_label.add_theme_font_size_override("font_size", 10)
-		_pin_label.add_theme_color_override("font_color", UI.SEAL)
-		_pin_label.visible = false
-		head.add_child(_pin_label)
-
 		# 血条 + 等宽数值
 		var hp_row := HBoxContainer.new()
 		hp_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -498,7 +484,7 @@ class UnitInspectCard extends PanelContainer:
 		_stats_label.add_theme_color_override("font_color", Color("4a3d2f"))
 		col.add_child(_stats_label)
 
-		# 实时目标 / 行动状态 / 取消定格提示
+		# 实时目标与行动状态
 		_status_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_status_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		UI.Typography.apply(_status_label, &"caption")
@@ -578,7 +564,6 @@ class UnitInspectCard extends PanelContainer:
 			_role_label.text = GameText.battle_ui("expedition_hud_widgets.update_unit.role_label_text")
 		else:
 			_role_label.text = GameText.battle_ui("expedition_hud_widgets.update_unit.role_label_text_2") % class_cn
-		_pin_label.visible = pinned
 		_hp_num.text = ("%d / %d" % [roundi(hp), roundi(max_hp)]) if _alive else GameText.battle_ui("expedition_hud_widgets.draw_overlay.hp_txt")
 		_hp_num.add_theme_color_override("font_color", UI.SEAL if (not _alive or (_team == "red" and _hp_ratio <= 0.25)) else UI.INK)
 		var dmg := float(unit.get("damage", 0.0))
@@ -615,6 +600,6 @@ class UnitInspectCard extends PanelContainer:
 					act = GameText.battle_ui("expedition_hud_widgets.update_unit.act_4") % target_name
 			elif bool(unit.get("fixed", false)):
 				act = GameText.battle_ui("expedition_hud_widgets.update_unit.act_5")
-			_status_label.text = (GameText.battle_ui("expedition_hud_widgets.update_unit.status_label_text_5") % act) if pinned else act
+			_status_label.text = act
 		queue_redraw()
 		_hp_bar.queue_redraw()

@@ -49,7 +49,7 @@ func run() -> void:
 	root.content_scale_size = root.size
 	root.add_child(battle)
 	battle.size = root.size
-	battle.sfx_requested.connect(func(kind: String, _db: float): heard.append(kind))
+	battle.sfx_requested.connect(func(kind: String, _db: float, _side: int): heard.append(kind))
 	check_live_shots()
 	check_melee_contact_recipes()
 	var units := combat_units()

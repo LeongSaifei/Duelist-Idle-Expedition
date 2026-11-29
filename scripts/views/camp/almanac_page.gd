@@ -5,6 +5,7 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 signal page_turned(kind: String)
 signal codex_chronicle_requested(sub_filter: String)
+signal weather_preview_requested(rates: Vector2, wind: float)
 signal weather_prayer_toggled(mode: String)
 
 const AlmanacContract = preload("res://scripts/contracts/almanac_contract.gd")
@@ -763,6 +764,7 @@ func _build_forecast_views() -> void:
 	forecast_view.jump_to_day_requested.connect(_jump_from_forecast_to_day)
 	forecast_view.weather_prayer_toggled.connect(func(mode: String): weather_prayer_toggled.emit(mode))
 	forecast_view.sound_requested.connect(func(kind: String): page_turned.emit(kind))
+	forecast_view.weather_preview_requested.connect(func(rates: Vector2, wind: float): weather_preview_requested.emit(rates, wind))
 	forecast_view.quick_back_requested.connect(_handle_quick_back)
 	forecast_view.quick_back_input.connect(_on_quick_back_input)
 	forecast_view.footer_chronicle_input.connect(_on_footer_chronicle_input)
@@ -1513,6 +1515,11 @@ func _cell() -> Label:
 	return label
 
 
+func on_page_opened(changed: bool) -> void:
+	if changed:
+		show_today(false)
+
+
 func snapshot_domains() -> Array[String]:
 	return ["calendar", "clock"]
 func apply_environment_context(env: Dictionary) -> void:
@@ -1804,13 +1811,12 @@ func _refresh_month() -> void:
 		var moon := Calendar.moon_phase_at(day_num)
 		var fest_d: Dictionary = cond.get("festival", {})
 		var ev_d: Dictionary = cond.get("special_event", {})
-		var occ_short := String(cond.get("occasion_short", ""))
 		var occ_name := String(cond.get("occasion_name", ""))
 		var occ_kind := String(cond.get("occasion_kind", ""))
 		var occ_col_hex := String(fest_d.get("color", ev_d.get("color", "9c3e2e")))
-		var is_today_festival := is_today and occ_kind == "festival" and not occ_short.is_empty()
+		var is_today_festival := is_today and occ_kind == "festival" and not occ_name.is_empty()
 
-		cell.text = occ_short if is_today_festival else str(day)
+		cell.text = occ_name if is_today_festival else str(day)
 		cell.add_theme_font_size_override("font_size", 15 if is_today_festival else 18)
 		cell.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		weather_icons[i].weather = int(cond.weather)
@@ -1847,9 +1853,9 @@ func _refresh_month() -> void:
 		var tag_icon: Texture2D
 		var tag_icon_bounds := Rect2i()
 		if not is_today_festival:
-			tag_text = occ_short if not occ_short.is_empty() else (String(term.name) if term.is_first_day else "")
+			tag_text = occ_name if not occ_name.is_empty() else (String(term.name) if term.is_first_day else "")
 			if not tag_text.is_empty():
-				var icon_id := String(cond.occasion_id) if not occ_short.is_empty() else "solar_%02d" % int(term.index)
+				var icon_id := String(cond.occasion_id) if not occ_name.is_empty() else "solar_%02d" % int(term.index)
 				tag_icon = AlmanacArt.calendar_icon_texture(icon_id)
 				if not _calendar_tag_icon_bounds.has(icon_id):
 					_calendar_tag_icon_bounds[icon_id] = tag_icon.get_image().get_used_rect()
@@ -1872,7 +1878,6 @@ func _refresh_month() -> void:
 			"moon_name": String(moon.name),
 			"is_key_moon": bool(moon.is_key),
 			"occasion_id": String(cond.get("occasion_id", "")),
-			"occasion_short": occ_short,
 			"occasion_name": occ_name,
 			"occasion_kind": occ_kind,
 			"occasion_color": occ_col_hex,
@@ -1957,7 +1962,7 @@ func _draw_day_cell_decor(cell_index: int) -> void:
 	var is_key_moon := bool(meta.get("is_key_moon", false))
 	var cell_moon_phase := float(meta.get("moon_phase", 0.5))
 	var occ_id := String(meta.get("occasion_id", ""))
-	var occ_short := String(meta.get("occasion_short", ""))
+	var occ_name := String(meta.get("occasion_name", ""))
 	var occ_kind := String(meta.get("occasion_kind", ""))
 	var occ_col := Color(String(meta.get("occasion_color", "9c3e2e")))
 	var f: Font = Typography.CAPTION
@@ -1974,12 +1979,12 @@ func _draw_day_cell_decor(cell_index: int) -> void:
 
 	var tag_pad_b := 12.0 if is_today else 9.0
 	if is_key_moon:
-		var moon_tex := AlmanacArt.moon_phase_icon_texture(cell_moon_phase, 10, false)
+		var moon_tex := UIIcons.moon_phase(cell_moon_phase, 10, false)
 		var m_off_r := 20.0 if is_today else 18.0
 		var m_off_t := 10.0 if is_today else 8.0
 		cell.draw_texture_rect(moon_tex, Rect2(cell.size.x - m_off_r, m_off_t, 10.0, 10.0), false, Color(1.0, 1.0, 1.0, 0.80))
 	if bool(meta.get("prayer_active", false)):
-		var p_tex := AlmanacArt.teru_bozu_icon_texture(String(meta.get("prayer_mode", "")))
+		var p_tex := UIIcons.teru_bozu(String(meta.get("prayer_mode", "")), 12)
 		var p_off_r := (34.0 if is_key_moon else 20.0) if not is_today else (36.0 if is_key_moon else 22.0)
 		var p_off_t := 9.0 if is_today else 7.0
 		cell.draw_texture_rect(p_tex, Rect2(cell.size.x - p_off_r, p_off_t, 12.0, 12.0), false)
@@ -2004,7 +2009,7 @@ func _draw_day_cell_decor(cell_index: int) -> void:
 	# Today is a Major Festival: top-left numeral is cleanly replaced by the festival name + crisp 14x14 mini-emblem right beside it
 	if is_today_festival:
 		var f_disp: Font = Typography.DISPLAY
-		var title_w := f_disp.get_string_size(occ_short, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+		var title_w := f_disp.get_string_size(occ_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 		var mini_tex := AlmanacArt.calendar_icon_texture(occ_id)
 		var em_x := floorf(12.0 + title_w + 4.0)
 		if em_x + 14.0 < cell.size.x - 20.0:
@@ -2109,7 +2114,7 @@ func _refresh_day_sheet() -> void:
 
 	var day_moon := Calendar.moon_phase_at(day_num)
 	if sheet_moon_icon != null and sheet_moon_label != null:
-		sheet_moon_icon.texture = AlmanacArt.moon_phase_icon_texture(float(day_moon.phase), 13, false)
+		sheet_moon_icon.texture = UIIcons.moon_phase(float(day_moon.phase), 13, false)
 		sheet_moon_label.text = String(day_moon.name)
 
 	if is_distant:

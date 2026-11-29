@@ -216,10 +216,24 @@ func _test_oils_and_expedition_consumption(check: Callable) -> void:
 		m.level = 6
 		m.gear = 3
 	prov.request_start()
+	prov.auto_repeat = true
+	var commits := []
+	var capture_commit := func() -> void:
+		if not prov.run.active():
+			commits.append([
+				model.expedition_cleared(Expedition.stage_id_at(0)),
+				int(ForgeWorkshop.team_oil_state(model.state, 0).charges),
+				prov.team_phase() == Provider.TeamPhase.COUNTDOWN,
+				model.expedition_party_locked(0),
+			])
+	model.changed.connect(capture_commit)
 	var guard := 0
 	while prov.run.active() and guard < 4000:
 		prov.tick(0.05)
 		guard += 1
+	model.changed.disconnect(capture_commit)
+	check.call(commits == [[true, 2, true, true]], "forge: terminal frame commits clear, oil and countdown together")
+	prov.return_to_map()
 	check.call(int(ForgeWorkshop.team_oil_state(model.state, 0).charges) == 2,
 		"forge: expedition victory consumes exactly 1 oil charge")
 	check.call(int(model.state.forge.stats.oil_wins) == 1,

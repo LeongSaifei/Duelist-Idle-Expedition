@@ -21,6 +21,8 @@
 
 全部沿用正面2D像素风、统一左上受光、低饱和度材料色和透明轮廓。地标均有独立原图与轮廓，不以换色替代新图。画面文字继续仅显示「第一关」至「第五十关」，无文字底板。
 
+地图地标以 192 像素母稿编译 121 像素的正式路线稿和 32 像素的紧凑路线稿。每档以相同的格位发布彩色、法线图集，阴影、指针命中和队旗定位均从显示档取值。运行时以统一图标 ID 和逻辑尺寸读取对应切片。
+
 ## 分层与动态
 
 每组远景与地层在对应的图集中各占一行，法线图按相同的行序排列。云影和地标法线单独保存。
@@ -35,7 +37,8 @@
 | 山谷底图母版 | [sunlit_valley.png](../../archive/sources/backgrounds/authoring/source/expedition/sunlit_valley.png)（历史制作参考）。现役天空由着色器绘制 |
 | 像素地貌制作中间图 | 生成后位于 `.local/artifacts/expedition/biomes/` |
 | 历史地标生图提示词归档 | retired_expedition_shaders_and_prompts_20261128 |
-| 50张运行地标及锚点、哈希 | [expedition_landmarks.png](../../assets/icons/expedition/landmarks/expedition_landmarks.png)、[landmarks.json](../../assets/icons/expedition/landmarks/landmarks.json) |
+| 50 张地标母稿及锚点、哈希 | [expedition_landmarks.png](../../assets/icons/expedition/landmarks/expedition_landmarks.png)、[landmarks.json](../../assets/icons/expedition/landmarks/landmarks.json) |
+| 地标显示尺寸与发布图集 | [尺寸登记](../../assets/icons/expedition/landmarks/display.json)、[发布目录](../../assets/icons/_generated/sizes/) |
 | 场景运行清单 | [regions.json](../../assets/expedition/map/regions.json)、[biomes.json](../../assets/expedition/map/biomes.json) |
 | 独立可交互美术预览 | [expedition_art_gallery.tscn](../../scenes/dev/previews/expedition_art_gallery.tscn) |
 
@@ -46,6 +49,7 @@ uv run --with pillow python tools/icons/generate_shogi_landmarks.py
 uv run --with pillow python tools/backgrounds/generate_pixel_expedition_biomes.py
 uv run --with pillow python tools/icons/build_expedition_landmarks.py
 uv run --with pillow python tools/backgrounds/build_expedition_layers.py
+uv run --with pillow python tools/icons/build_icon_index.py --rebuild-sizes
 uv run --with pillow python tools/check_expedition_art.py
 python3 tools/check_asset_layout.py
 Godot --headless --path . --editor --import --quit

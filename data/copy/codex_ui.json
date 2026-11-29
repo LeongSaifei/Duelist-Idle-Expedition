@@ -11,6 +11,7 @@
 	"fact.move": "招式",
 	"fact.description": "说明",
 	"fact.title": "称号",
+	"fact.personality": "性格",
 	"fact.category": "类别",
 	"fact.season": "时节",
 	"fact.other": "附记",
@@ -19,7 +20,6 @@
 	"fact.region_order": "地域顺序",
 	"fact.progress": "通关进度",
 	"fact.blessing": "祝福",
-	"fact.role": "定位",
 	"fact.growth": "成长",
 	"codex_entry_presenter.region_stage_fmt": "%s%s",
 	"codex_almanac_catalog.format_real_dates": "%d 月 %d 日",
@@ -227,6 +227,5 @@
 	"codex_page_specs.volume_tabs.tip_6": "岁时卷 天象、季候天气、二十四节气与节庆",
 	"enemy_gallery.attribute.category": "归属",
 	"enemy_gallery.attribute.lineage": "分类",
-	"enemy_gallery.attribute.role": "定位",
 	"enemy_gallery.attribute.moves": "招式"
 }

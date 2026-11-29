@@ -182,6 +182,10 @@ func _draw_stepped_rect(r: Rect2, col: Color, step := 2.0) -> void:
 	draw_rect(Rect2(r.position.x, r.position.y + step, r.size.x, r.size.y - step * 2.0), col)
 
 
+static func stamp_size(compact: bool) -> int:
+	return 22 if compact else 26
+
+
 func _draw() -> void:
 	if size.x < 60.0 or size.y < 24.0:
 		return
@@ -207,7 +211,7 @@ func _draw() -> void:
 	# 4. Crisp NEAREST pixel woodblock stamp on the left
 	var text_x := body.position.x + 14.0
 	if _stamp_tex != null:
-		var st_sz := 22.0 if compact_mode else 26.0
+		var st_sz := stamp_size(compact_mode)
 		var st_x := floorf(body.position.x + 12.0)
 		var st_y := floorf(body.position.y + (body.size.y - st_sz) * 0.5)
 		draw_texture_rect(_stamp_tex, Rect2(st_x, st_y, st_sz, st_sz), false)

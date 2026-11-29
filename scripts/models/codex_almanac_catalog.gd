@@ -31,6 +31,8 @@ static var CATEGORY_TITLES := {
 static var SEASON_NAMES: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/almanac_ui.json").data["codex_almanac_catalog.season_names"])
 static var SEASON_SHORT: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/almanac_ui.json").data["codex_almanac_catalog.season_short"])
 
+static var ENTRY_STORIES: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/almanac_ui.json").data["codex_almanac_catalog.entry_stories"])
+
 ## 12 天象奇观精准触发条件与天时加成（与 camp_calendar_model.gd 评估规则严格一致）
 static var PHENOMENA_META := {
 	"rainbow": {
@@ -362,6 +364,9 @@ static func resolve_entries(chronicle: Dictionary, live_context := {}) -> Array[
 			"blessing_short": String(bl.get("short", "")),
 			"lore": String(full.get("desc", spec.hint)),
 		})
+
+	for entry in out:
+		entry["story"] = String(ENTRY_STORIES.get(entry.key, ""))
 
 	return out
 

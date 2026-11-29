@@ -9,6 +9,8 @@ Modes:
 from __future__ import annotations
 
 import argparse
+import json
+import statistics
 import os
 import shutil
 import subprocess
@@ -63,12 +65,25 @@ def _isolated_project(stack: ExitStack) -> Path:
     return project
 
 
+GATE_TIMEOUTS = {"test_runner": 600, "godot_import_uid": 300, "native_mouse": 330, "native_keyboard": 330}
+DEFAULT_GATE_TIMEOUT = 180
+
+
 def _run_step(name: str, cmd: list[str], fail_patterns: tuple[str, ...] = ()) -> tuple[bool, float, str]:
     t0 = time.monotonic()
-    proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+    limit = GATE_TIMEOUTS.get(name, DEFAULT_GATE_TIMEOUT)
+    try:
+        proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=limit)
+    except subprocess.TimeoutExpired as exc:
+        logs = []
+        for stream in (exc.stdout, exc.stderr):
+            if stream:
+                logs.extend(stream.decode(errors="replace").splitlines()[-10:])
+        return False, time.monotonic() - t0, "\n".join([f"{name} timed out after {limit}s", *logs])
     dt = time.monotonic() - t0
     combined = (proc.stdout or "") + ("\n" + proc.stderr if proc.stderr else "")
-    ok = proc.returncode == 0
+    unknown_icon_size = "Unregistered display size for icon"
+    ok = proc.returncode == 0 and unknown_icon_size not in combined
     for pat in fail_patterns:
         if pat in combined:
             ok = False
@@ -78,18 +93,35 @@ def _run_step(name: str, cmd: list[str], fail_patterns: tuple[str, ...] = ()) ->
         return ok, dt, summary
     important = [
         l for l in lines
-        if any(tok in l for tok in ("FAIL:", "SCRIPT ERROR", "Parse Error", "Compile Error", "RESULT:", "FAILED", DUPLICATE_DIALOG, *EXIT_LEAK_MESSAGES))
+        if any(tok in l for tok in ("FAIL:", "SCRIPT ERROR", "Parse Error", "Compile Error", "RESULT:", "FAILED", unknown_icon_size, DUPLICATE_DIALOG, *EXIT_LEAK_MESSAGES))
     ][:12]
     tail_lines = lines[-6:]
     chosen = important + [l for l in tail_lines if l not in important]
     return ok, dt, "\n".join(chosen) if chosen else f"exit={proc.returncode}"
 
 
+def _startup_timings(native: list[str]) -> str:
+    samples = []
+    for _ in range(3):
+        proc = subprocess.run(native + ["-s", "res://tests/ui/benchmark_startup.gd"],
+                              cwd=ROOT, capture_output=True, text=True, timeout=90)
+        row = next((line.removeprefix("STARTUP_TIMINGS ") for line in proc.stdout.splitlines()
+                    if line.startswith("STARTUP_TIMINGS ")), None)
+        if proc.returncode or row is None or "SCRIPT ERROR" in proc.stderr:
+            raise ValueError((proc.stderr or proc.stdout)[-1500:])
+        samples.append(json.loads(row))
+    return ", ".join(f"{key}={statistics.median(sample[key] for sample in samples):.0f} ms"
+                     for key in samples[0])
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--static", action="store_true", help="Run only Python static gates.")
     parser.add_argument("--full", action="store_true", help="Run full regression suite including test_runner.gd and asset/import checks.")
+    parser.add_argument("--native", action="store_true", help="Run native mouse and keyboard smoke plus startup timings on the local desktop.")
     args = parser.parse_args()
+    if args.static and args.native:
+        parser.error("--native requires the Godot runtime")
 
     with ExitStack() as stack:
         project = None if args.static else _isolated_project(stack)
@@ -133,9 +165,18 @@ def _run_gates(args: argparse.Namespace, project: Path | None) -> int:
                 ("test_runner", base + ["-s", "res://tests/test_runner.gd"], ("SCRIPT ERROR", "FAIL:", *EXIT_LEAK_MESSAGES)),
             ])
 
+        if args.native:
+            native = [godot, "--path", str(project)]
+            smoke = native + ["--", "--smoke-test"]
+            steps.extend([
+                ("native_mouse", smoke, ("UI FAILED", "SCRIPT ERROR", "UI_SMOKE_TIMEOUT")),
+                ("native_keyboard", smoke + ["--keyboard-smoke"], ("UI FAILED", "SCRIPT ERROR", "UI_SMOKE_TIMEOUT")),
+            ])
+
     failed: list[str] = []
     total_t = 0.0
-    print(f"Running {len(steps)} QA gate(s)...")
+    gate_count = len(steps) + int(args.native)
+    print(f"Running {gate_count} QA gate(s)...")
     for name, cmd, pats in steps:
         ok, dt, info = _run_step(name, cmd, pats)
         total_t += dt
@@ -146,11 +187,21 @@ def _run_gates(args: argparse.Namespace, project: Path | None) -> int:
             for line in info.splitlines():
                 print(f"       {line}")
 
+    if args.native:
+        started = time.monotonic()
+        try:
+            timings = _startup_timings(native)
+        except (ValueError, OSError, subprocess.SubprocessError) as exc:
+            failed.append("native_startup")
+            print(f"[FAIL] native_startup  {exc}")
+        else:
+            print(f"[PASS] native_startup  {timings}")
+        total_t += time.monotonic() - started
     print("-" * 72)
     if failed:
-        print(f"QA FAILED: {len(failed)}/{len(steps)} gate(s) failed in {total_t:.1f}s -> {', '.join(failed)}")
+        print(f"QA FAILED: {len(failed)}/{gate_count} gate(s) failed in {total_t:.1f}s -> {', '.join(failed)}")
         return 1
-    print(f"QA PASSED: {len(steps)}/{len(steps)} gate(s) passed in {total_t:.1f}s")
+    print(f"QA PASSED: {gate_count}/{gate_count} gate(s) passed in {total_t:.1f}s")
     return 0
 
 

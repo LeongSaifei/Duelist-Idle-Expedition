@@ -15,6 +15,9 @@ class AssetLayoutTests(unittest.TestCase):
         import shutil
         self.icons = self.root / 'assets/icons'
         shutil.copytree(Path(__file__).resolve().parents[1] / 'assets/icons', self.icons)
+        normal = Path("assets/expedition/map/frames/layers/landmarks_normal.png")
+        (self.root / normal).parent.mkdir(parents=True)
+        shutil.copyfile(Path(__file__).resolve().parents[1] / normal, self.root / normal)
 
         (self.root/"data").mkdir()
         shutil.copyfile(Path(__file__).resolve().parents[1]/"data/camp_npcs.json",self.root/"data/camp_npcs.json")
@@ -60,10 +63,10 @@ class AssetLayoutTests(unittest.TestCase):
         folder = self.icons / 'controls/example'
         folder.mkdir()
         (folder/'icon.svg').write_text('<svg/>')
-        outputs = build(self.icons)
+        outputs = build(self.icons, include_sizes=False)
         self.assertIn('controls/example', outputs['index.gd'])
         self.assertNotIn('atlas_example', outputs['icon_animations.tres'])
-        self.assertTrue(any('stale icon index' in msg for msg in validate(self.root)))
+        self.assertTrue(any('do not cover every general icon' in msg for msg in validate(self.root)))
 
     def test_cross_family_duplicates_report_both_sources(self):
         from icons.build_icon_index import build
@@ -88,6 +91,28 @@ class AssetLayoutTests(unittest.TestCase):
         page.write_text('[ext_resource type="Texture2D" path="res://assets/icons/controls/back/icon.svg" id="1"]')
         self.assertTrue(any('bind the registered icon ID' in msg for msg in validate(self.root)))
 
+    def test_scene_rejects_undeclared_icon_size(self):
+        scene = self.root / "scenes/example.tscn"
+        scene.parent.mkdir()
+        scene.write_text(
+            '[ext_resource type="Script" path="res://scripts/views/shared/registered_icon.gd" id="1"]\n'
+            '[sub_resource type="AtlasTexture" id="badge"]\n'
+            'script = ExtResource("1")\nsize_px = 15\nicon_id = "controls/back"\n'
+        )
+        self.assertTrue(any("unregistered scene icon size" in error for error in validate(self.root)))
+
+    def test_scene_rejects_scaling_registered_icon_to_different_size(self):
+        scene = self.root / "scenes/example.tscn"
+        scene.parent.mkdir()
+        scene.write_text(
+            '[ext_resource type="Script" path="res://scripts/views/shared/registered_icon.gd" id="1"]\n'
+            '[sub_resource type="AtlasTexture" id="badge"]\n'
+            'script = ExtResource("1")\nsize_px = 20\nicon_id = "controls/back"\n'
+            '[node name="Marker" type="TextureRect"]\nlayout_mode = 0\n'
+            'offset_right = 16.0\noffset_bottom = 16.0\nstretch_mode = 5\ntexture = SubResource("badge")\n'
+        )
+        self.assertTrue(any("scales 20px art to 16×16px" in error for error in validate(self.root)))
+
     def test_index_publication_rolls_back_failed_replacement(self):
         from icons.build_icon_index import publish
         from unittest.mock import patch
@@ -111,7 +136,7 @@ class AssetLayoutTests(unittest.TestCase):
             folder = self.icons/purpose/'counter'
             folder.mkdir()
             (folder/'icon.svg').write_text('<svg/>')
-        index = build(self.icons)['index.gd']
+        index = build(self.icons, include_sizes=False)['index.gd']
         self.assertIn('"controls/counter": "controls__counter"', index)
         self.assertIn('"combat/counter": "combat__counter"', index)
 

@@ -17,18 +17,22 @@
 
 [sub_resource type="AtlasTexture" id="icon_samurai_restore"]
 script = ExtResource("registered_icon")
+size_px = 20
 icon_id = "controls/replay"
 
 [sub_resource type="AtlasTexture" id="icon_samurai_pause"]
 script = ExtResource("registered_icon")
+size_px = 20
 icon_id = "controls/pause"
 
 [sub_resource type="AtlasTexture" id="icon_samurai_previous"]
 script = ExtResource("registered_icon")
+size_px = 20
 icon_id = "controls/previous"
 
 [sub_resource type="AtlasTexture" id="icon_samurai_next"]
 script = ExtResource("registered_icon")
+size_px = 20
 icon_id = "controls/next"
 
 [node name="CharacterPortrait" type="PanelContainer"]

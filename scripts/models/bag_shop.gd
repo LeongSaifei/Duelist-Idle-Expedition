@@ -76,7 +76,7 @@ const ARTISAN_NPCS := ["blacksmith_genzo", "carpenter_tatsukichi", "drummer_raiz
 static func is_artisan_npc(npc_id: String) -> bool:
 	if ARTISAN_NPCS.has(npc_id):
 		return true
-	return String(CampNpcs.npc_of(npc_id).get("group", "")) == "匠师"
+	return String(CampNpcs.npc_of(npc_id).get("group", "")) == "artisan"
 
 ## 16 款行囊与商铺专属实体物品（全部满足 sell_base <= 0.48 * buy_base，零套利）
 static var ITEMS: Array:
@@ -629,18 +629,64 @@ static func _read_inventory(state: Dictionary) -> Dictionary:
 	return ensure_inventory(probe)
 
 
-static func _read_shop(state: Dictionary) -> Dictionary:
-	var raw: Variant = state.get("shop", null)
-	var probe := {"shop": (raw as Dictionary).duplicate(true) if raw is Dictionary else default_shop()}
-	return ensure_shop(probe)
+static func _shop_for_day(state: Dictionary, day: int) -> Dictionary:
+	var read := state.duplicate(true)
+	ensure_daily_offers(read, day)
+	return read
 
 
-static func _read_daily_offers(state: Dictionary, sh: Dictionary, current_day: int) -> Array:
-	var day_n := maxi(1, current_day)
-	var existing: Array = sh.get("offers", []) if sh.get("offers") is Array else []
-	if int(sh.get("day", 0)) == day_n and existing.size() == DAILY_OFFER_COUNT:
-		return existing
-	return _roll_daily_offers(state, day_n, 0)
+## Normalize the day's shelf on a detached state. A rejected command never rolls the live shelf.
+static func purchase_quote(state: Dictionary, day: int, action: String, id := "", qty := 1) -> Dictionary:
+	var read := _shop_for_day(state, day)
+	return _purchase_quote(read, read.shop.offers, action, id, qty)
+
+
+static func _purchase_quote(read: Dictionary, offers: Array, action: String, id := "", qty := 1) -> Dictionary:
+	var price := 0
+	var code: StringName = &""
+	var args := []
+	var remaining := 0
+	var count := clampi(qty, 1, 10)
+	var used := int(read.shop.restock_count)
+	match action:
+		"shop_buy_daily":
+			var index := int(id) if id.is_valid_int() else -1
+			if index < 0 or index >= offers.size():
+				code = &"bag_shop.offer_missing"
+			else:
+				var row: Dictionary = offers[index]
+				count = int(row.qty)
+				remaining = maxi(0, int(row.stock) - int(row.bought))
+				price = buy_price_of(read, int(row.base_price), int(row.discount_pct))
+				if remaining == 0:
+					code = &"bag_shop.offer_sold_out"
+				elif row.kind == "oil" and int(ForgeWorkshop._read_block(read).oils.get(row.target_id, 0)) + count > ForgeWorkshop.OIL_STOCK_CAP:
+					code = &"bag_shop.stack_full"
+				elif row.kind == "item" and item_qty(read, row.target_id) + count > MAX_STACK:
+					code = &"bag_shop.stack_full"
+		"shop_buy_staple":
+			var def := item_def(id)
+			if def.is_empty() or not def.get("staple", false):
+				code = &"bag_shop.staple_missing"
+			else:
+				price = item_buy_price(read, id, 0) * count
+				remaining = MAX_STACK - item_qty(read, id)
+				if int(read.camp) < int(def.camp):
+					code = &"bag_shop.staple_level"
+					args = [int(def.camp)]
+				elif count > remaining:
+					code = &"bag_shop.stack_full"
+		"shop_restock":
+			price = restock_cost(read)
+			if used >= MAX_DAILY_RESTOCKS:
+				code = &"bag_shop.restock_limit"
+		_:
+			code = &"action.unsupported"
+	if code == &"" and int(read.gold) < price:
+		code = &"resource.gold_shortfall"
+		args = [price - int(read.gold)]
+	return {"ok": code == &"", "reason": CopyCatalog.action_reason(code, args), "code": code, "args": args,
+		"cost": 0, "gold_cost": price, "qty": count, "remaining": remaining, "used": used}
 
 
 static func snapshot_bag(model, forge_snap: Dictionary = {}) -> Dictionary:
@@ -916,13 +962,12 @@ static func snapshot_bag(model, forge_snap: Dictionary = {}) -> Dictionary:
 
 
 static func snapshot_shop(model, forge_snap: Dictionary = {}) -> Dictionary:
-	var st: Dictionary = model.state
-	var camp := maxi(1, int(st.get("camp", 1)))
 	var day_n: int = model.journey_day()
-	var sh := _read_shop(st)
-	var raw_offers := _read_daily_offers(st, sh, day_n)
+	var st := _shop_for_day(model.state, day_n)
+	var camp := maxi(1, int(st.get("camp", 1)))
+	var raw_offers: Array = st.shop.offers
+	var sh: Dictionary = st.shop
 	var gold := int(st.get("gold", 0))
-	var forge_block := ForgeWorkshop._read_block(st)
 
 	# 1. Daily Rotating Offers
 	var daily_out: Array = []
@@ -932,17 +977,15 @@ static func snapshot_shop(model, forge_snap: Dictionary = {}) -> Dictionary:
 		var tid := String(row.target_id)
 		var qty := int(row.qty)
 		var stock := int(row.stock)
-		var bought := int(row.bought)
-		var rem := maxi(0, stock - bought)
+		var quote := _purchase_quote(st, raw_offers, "shop_buy_daily", str(i))
 		var disc := int(row.discount_pct)
-		var price := buy_price_of(st, int(row.base_price), disc)
+		var price := int(quote.gold_cost)
 		var orig_price := buy_price_of(st, int(row.base_price), 0)
 		var label := tid
 		var icon_id := tid
 		var rarity := "common"
 		var short_txt := ""
 		var desc_txt := ""
-		var extra_block := ""
 		var season_tag := ""
 		if kind == "material":
 			label = "%s ×%d" % [Data.material_name(tid), qty]
@@ -957,8 +1000,6 @@ static func snapshot_shop(model, forge_snap: Dictionary = {}) -> Dictionary:
 			rarity = "rare" if int(odef.get("camp", 1)) >= 2 else "uncommon"
 			short_txt = String(odef.get("effect_text", GameText.interface("bag_shop.snapshot_shop.short_txt_2")))
 			desc_txt = String(odef.get("desc", ""))
-			if int((forge_block.oils as Dictionary).get(tid, 0)) >= ForgeWorkshop.OIL_STOCK_CAP:
-				extra_block = GameText.interface("bag_shop.snapshot_shop.extra_block") % [ForgeWorkshop.OIL_STOCK_CAP, ForgeWorkshop.OIL_STOCK_CAP]
 		else:
 			var idef := item_def(tid)
 			label = String(idef.get("name", tid))
@@ -967,15 +1008,6 @@ static func snapshot_shop(model, forge_snap: Dictionary = {}) -> Dictionary:
 			short_txt = String(idef.get("short", ""))
 			desc_txt = String(idef.get("desc", ""))
 			season_tag = season_tag_for(idef)
-			if item_qty(st, tid) >= MAX_STACK:
-				extra_block = GameText.interface("bag_shop.snapshot_shop.extra_block_2")
-		var reason := ""
-		if rem <= 0:
-			reason = GameText.interface("bag_shop.snapshot_shop.reason")
-		elif not extra_block.is_empty():
-			reason = extra_block
-		elif gold < price:
-			reason = GameText.interface("bag_shop.snapshot_shop.reason_2") % (price - gold)
 		daily_out.append({
 			"slot": i,
 			"kind": kind,
@@ -989,10 +1021,10 @@ static func snapshot_shop(model, forge_snap: Dictionary = {}) -> Dictionary:
 			"price": price,
 			"orig_price": orig_price,
 			"stock": stock,
-			"remaining": rem,
+			"remaining": quote.remaining,
 			"short": short_txt,
 			"desc": desc_txt,
-			"action": {"ok": reason.is_empty(), "reason": reason},
+			"action": quote,
 		})
 
 	# 2. Permanent Staples Shelf
@@ -1003,16 +1035,13 @@ static func snapshot_shop(model, forge_snap: Dictionary = {}) -> Dictionary:
 		var iid := String(entry.id)
 		var req_camp := int(entry.camp)
 		var unlocked := camp >= req_camp
-		var price := item_buy_price(st, iid, 0)
+		var quotes := {}
+		for count in [1, 5]:
+			quotes[count] = _purchase_quote(st, raw_offers, "shop_buy_staple", iid, count)
+		var quote: Dictionary = quotes[1]
+		var price := int(quote.gold_cost)
 		var owned := item_qty(st, iid)
 		var desc_txt := item_description(entry, camp)
-		var reason := ""
-		if not unlocked:
-			reason = GameText.interface("bag_shop.snapshot_shop.reason_3") % req_camp
-		elif owned >= MAX_STACK:
-			reason = GameText.interface("bag_shop.snapshot_shop.extra_block_2")
-		elif gold < price:
-			reason = GameText.interface("bag_shop.snapshot_shop.reason_2") % (price - gold)
 		staples_out.append({
 			"id": iid,
 			"icon_id": iid,
@@ -1023,9 +1052,10 @@ static func snapshot_shop(model, forge_snap: Dictionary = {}) -> Dictionary:
 			"unlocked": unlocked,
 			"price": price,
 			"owned": owned,
+			"quotes": quotes,
 			"short": String(entry.short),
 			"desc": desc_txt,
-			"action": {"ok": reason.is_empty(), "reason": reason},
+			"action": quote,
 		})
 
 	# 3. Consignment Sellable Rows (curios first, then gifts/supplies, then materials, then unequipped inscriptions)
@@ -1098,14 +1128,7 @@ static func snapshot_shop(model, forge_snap: Dictionary = {}) -> Dictionary:
 			"short": String(ins.get("effect_text", "")),
 		})
 
-	var rc := restock_cost(st)
-	var r_used := int(sh.get("restock_count", 0))
-	var r_reason := ""
-	if r_used >= MAX_DAILY_RESTOCKS:
-		r_reason = GameText.interface("bag_shop.snapshot_shop.r_reason") % MAX_DAILY_RESTOCKS
-	elif gold < rc:
-		r_reason = GameText.interface("bag_shop.snapshot_shop.reason_2") % (rc - gold)
-
+	var restock := _purchase_quote(st, raw_offers, "shop_restock")
 	return {
 		"day": day_n,
 		"camp": camp,
@@ -1116,11 +1139,11 @@ static func snapshot_shop(model, forge_snap: Dictionary = {}) -> Dictionary:
 		"dup_curio_count": dup_curio_count,
 		"dup_curio_gold": dup_curio_gold,
 		"restock": {
-			"cost": rc,
-			"used": r_used,
+			"cost": restock.gold_cost,
+			"used": restock.used,
 			"max": MAX_DAILY_RESTOCKS,
-			"ok": r_reason.is_empty(),
-			"reason": r_reason,
+			"ok": restock.ok,
+			"reason": restock.reason,
 		},
 		"proprietor": _proprietor_snapshot(st),
 		"stats": (sh.get("stats", {}) as Dictionary).duplicate(true),

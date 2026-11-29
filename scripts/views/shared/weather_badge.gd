@@ -21,11 +21,12 @@ var bright := false:
 			queue_redraw()
 
 func _draw() -> void:
-	var side := minf(size.x, size.y)
-	var u := maxf(1.0, floorf(side / 16.0))
-	if side < 16.0:
-		u = side / 16.0
-	var o := ((size - Vector2.ONE * (16.0 * u)) * 0.5).floor()
+	var id := "almanac/weather_%d" % weather
+	var extent := UIIcons.fitting_size(id, minf(size.x, size.y))
+	if extent == 0:
+		return
+	var destination := Vector2.ONE * extent
+	var origin := ((size - destination) * 0.5).floor()
 	texture_filter = TEXTURE_FILTER_NEAREST
-	var icon := UIIcons.texture("almanac/weather_%d" % weather, &"dark" if bright else &"light", &"night" if night else &"default")
-	draw_texture_rect(icon, Rect2(o, Vector2.ONE * 16 * u), false)
+	var icon := UIIcons.texture_at(id, extent, &"dark" if bright else &"light", &"night" if night else &"default")
+	draw_texture_rect(icon, Rect2(origin, destination), false)

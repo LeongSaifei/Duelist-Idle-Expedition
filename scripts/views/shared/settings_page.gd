@@ -631,9 +631,9 @@ func _setup_pages() -> void:
 	# FPS choices use the same carved plaque as the scale selector.
 	_setup_fps_segment()
 
-	# Canonical pixel antique bronze bell mute button (UI.icon("audio"/"mute")) + channel wave icon + brass vernier volume gauge.
-	_bell_tex = UI.icon("audio")
-	_bell_muted_tex = UI.icon("mute")
+	# Canonical pixel antique bronze bell mute button + channel wave icon + brass vernier volume gauge.
+	_bell_tex = UIIcons.texture_at("audio", 18)
+	_bell_muted_tex = UIIcons.texture_at("mute", 18)
 	var mute_btn: Button = $Main/Body/Pages/Display/Content/VolumeRow/MuteButton
 	mute_btn.icon = _bell_tex
 	mute_btn.expand_icon = true
@@ -1451,7 +1451,7 @@ func show_conditions(state: Dictionary, season: int, weather: int) -> void:
 		cond_parts.append(occ_name)
 	cond_parts.append(String(Calendar.WEATHERS[_last_weather].name))
 	almanac.get_node("Summary/Report/Conditions").text = CopyFormat.join_meta(cond_parts)
-	var blessing := Calendar.climate_blessing_at(int(state.day), _last_season, _last_weather, 720.0, String(state.get("festival_id", "")), String(state.get("special_event_id", "")))
+	var blessing: Dictionary = state.get("blessing", {})
 	var bl_lbl: Label = almanac.get_node("BlessingLine")
 	var bl_title := String(blessing.get("title", ""))
 	if not bl_title.is_empty():
@@ -1753,6 +1753,10 @@ func _sync_switches() -> void:
 
 func snapshot_domains() -> Array[String]:
 	return ["common", "calendar", "economy"]
+
+
+func snapshot_context_keys() -> Array[String]:
+	return ["restore_available", "backup_info", "save_status", "save_failed"]
 
 
 func present_snapshot(snapshot: Dictionary, context: Dictionary) -> void:

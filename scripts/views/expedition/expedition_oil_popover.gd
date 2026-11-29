@@ -14,7 +14,6 @@ signal closed
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const ItemIcons = preload("res://scripts/views/shared/item_icons.gd")
-const MapChrome = preload("res://scripts/views/expedition/expedition_map_chrome.gd")
 const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")
 
 const TEAM_COLORS: Array[Color] = [Color("b43726"), Color("2e5673")]
@@ -74,7 +73,7 @@ func _build() -> void:
 	head.add_theme_constant_override("separation", 8)
 	col.add_child(head)
 
-	team_icon = UI.texture_rect(MapChrome.team_banner_texture(0, true), 16)
+	team_icon = UI.texture_rect(UIIcons.team_banner(0, 16), 16)
 	team_icon.custom_minimum_size = Vector2(16, 16)
 	head.add_child(team_icon)
 
@@ -131,7 +130,7 @@ func set_motion_enabled(enabled: bool) -> void:
 
 func present(forge_snap: Dictionary, selected_team: int) -> void:
 	_selected_team = clampi(selected_team, 0, TEAM_COLORS.size() - 1)
-	team_icon.texture = MapChrome.team_banner_texture(_selected_team, true)
+	team_icon.texture = UIIcons.team_banner(_selected_team, 16)
 	var tname := Glossary.team_name(_selected_team)
 	title_label.text = GameText.battle_ui("expedition_oil_popover.present.title_label_text") % tname
 	title_label.add_theme_color_override("font_color", TEAM_COLORS[_selected_team])
@@ -229,7 +228,7 @@ func _build_oil_row(entry: Dictionary, active_id: String, active_charges: int) -
 
 	var flask := TextureRect.new()
 	flask.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	flask.texture = ItemIcons.texture("oil_" + oid)
+	flask.texture = UIIcons.item_at("oil_" + oid, 26)
 	flask.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	flask.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	flask.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -305,7 +304,7 @@ func _build_oil_row(entry: Dictionary, active_id: String, active_charges: int) -
 	detail_line.add_child(stock_lbl)
 
 	btn.pressed.connect(func():
-		sound_requested.emit("oil_apply", -15.0)
+		sound_requested.emit("paper", -19.0)
 		oil_apply_requested.emit(oid, _selected_team)
 		close())
 	return btn

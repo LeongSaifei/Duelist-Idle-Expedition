@@ -10,18 +10,22 @@
 
 [sub_resource type="AtlasTexture" id="icon_coin"]
 script = ExtResource("registered_icon")
+size_px = 24
 icon_id = "resources/gold"
 
 [sub_resource type="AtlasTexture" id="icon_wood"]
 script = ExtResource("registered_icon")
+size_px = 24
 icon_id = "resources/wood"
 
 [sub_resource type="AtlasTexture" id="icon_reward"]
 script = ExtResource("registered_icon")
+size_px = 22
 icon_id = "resources/reward"
 
 [sub_resource type="AtlasTexture" id="icon_camp"]
 script = ExtResource("registered_icon")
+size_px = 24
 icon_id = "camp/camp"
 
 [node name="OfflineReceipt" type="VBoxContainer"]
@@ -44,7 +48,7 @@ layout_mode = 2
 custom_minimum_size = Vector2(22, 22)
 texture = SubResource("icon_reward")
 expand_mode = 1
-stretch_mode = 5
+stretch_mode = 3
 mouse_filter = 2
 
 [node name="Message" type="Label" parent="Welcome"]
@@ -96,7 +100,7 @@ layout_mode = 2
 size_flags_horizontal = 4
 texture = SubResource("icon_coin")
 expand_mode = 1
-stretch_mode = 5
+stretch_mode = 3
 mouse_filter = 2
 
 [node name="Name" type="Label" parent="Rewards/Gold/Content/Caption"]
@@ -133,7 +137,7 @@ layout_mode = 2
 size_flags_horizontal = 4
 texture = SubResource("icon_wood")
 expand_mode = 1
-stretch_mode = 5
+stretch_mode = 3
 mouse_filter = 2
 
 [node name="Name" type="Label" parent="Rewards/Wood/Content/Caption"]
@@ -161,7 +165,7 @@ custom_minimum_size = Vector2(44, 44)
 size_flags_vertical = 4
 texture = SubResource("icon_camp")
 expand_mode = 1
-stretch_mode = 5
+stretch_mode = 3
 mouse_filter = 2
 
 [node name="Message" type="Label" parent="Empty"]

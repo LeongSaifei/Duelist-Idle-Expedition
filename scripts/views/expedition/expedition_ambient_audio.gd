@@ -8,7 +8,7 @@ extends Node
 ##   4 菌窟 / 5 晶洞: airy subterranean cavern breeze + soft crystalline/cavern resonance
 ##   6 霜林 / 7 雪岭: winter wind + crisp snow breeze (+ subtle hearth warmth in dusk peaks)
 ##   8 岩谷 / 9 古垒: crackling ember hearth + low dusk/night breeze
-## Completely silent in headless mode, hidden windows, battle view, or when ambient audio is disabled.
+## Completely silent in headless mode, hidden windows, or when ambient audio is disabled.
 
 const MIX_RATE := 11025
 const LOOP_SECONDS := 4.0
@@ -21,6 +21,7 @@ const LAYER_PEAK_DB := {
 	"cricket": -27.5,
 	"hearth": -26.5,
 	"bell": -30.0,
+	"marsh": -34.0, "crystal": -33.0, "snow": -34.0,
 }
 
 # Per-region target mix profiles (indexed 0..9 matching Data.REGIONS)
@@ -39,6 +40,8 @@ const REGION_MIXES := [
 
 var enabled := true
 var active := false
+const BATTLE_BEDS := {3: "marsh", 5: "crystal", 7: "snow"}
+var _in_battle := false
 var _region_idx := 0
 var _players: Dictionary = {}
 var _targets: Dictionary = {"wind": 0.0, "rain": 0.0, "bird": 0.0, "cricket": 0.0, "hearth": 0.0, "bell": 0.0}
@@ -50,6 +53,9 @@ var _streams_ready := false
 func _ready() -> void:
 	AudioService.ensure_buses()
 	var target_bus := AudioService.resolve_bus(AudioService.BUS_AMBIENT)
+	for key: String in BATTLE_BEDS.values():
+		_targets[key] = 0.0
+		_levels[key] = 0.0
 	for key: String in _targets.keys():
 		var p := AudioStreamPlayer.new()
 		p.name = "Exp" + key.capitalize() + "Bed"
@@ -80,11 +86,12 @@ func set_active(value: bool) -> void:
 		_apply_targets()
 
 
-func set_region(region_idx: int) -> void:
+func set_region(region_idx: int, in_battle := false) -> void:
 	var clamped := clampi(region_idx, 0, REGION_MIXES.size() - 1)
-	if clamped == _region_idx and active:
+	if clamped == _region_idx and in_battle == _in_battle and active:
 		return
 	_region_idx = clamped
+	_in_battle = in_battle
 	if active:
 		_apply_targets()
 
@@ -92,7 +99,9 @@ func set_region(region_idx: int) -> void:
 func _apply_targets() -> void:
 	var mix: Dictionary = REGION_MIXES[_region_idx] if active and enabled else {}
 	for key: String in _targets.keys():
-		_targets[key] = float(mix.get(key, 0.0))
+		_targets[key] = float(mix.get(key, 0.0)) * (0.22 if _in_battle else 1.0)
+	if _in_battle and active and enabled and BATTLE_BEDS.has(_region_idx):
+		_targets[BATTLE_BEDS[_region_idx]] = 0.85
 	_wind_pitch = float(mix.get("wind_pitch", 1.0))
 	_sync_process()
 
@@ -151,7 +160,9 @@ func _process(delta: float) -> void:
 		var p: AudioStreamPlayer = _players[key]
 		if cur > 0.008:
 			_ensure_streams()
-			if not p.playing and p.stream != null:
+			if p.stream == null:
+				p.stream = _make_battle_bed(key)
+			if not p.playing:
 				p.play()
 			if key == "wind":
 				p.pitch_scale = lerpf(p.pitch_scale, _wind_pitch, step)
@@ -291,3 +302,31 @@ func _make_bell_loop() -> AudioStreamWAV:
 		var s := sin(TAU * 224.0 * t) * 0.55 + sin(TAU * 448.0 * t) * 0.28 + sin(TAU * 676.0 * t) * 0.14
 		out[start + k] = s * env * 0.36
 	return _pack_loop(out)
+
+func _make_battle_bed(kind: String) -> AudioStreamWAV:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = kind.hash()
+	var samples := PackedFloat32Array()
+	samples.resize(MIX_RATE * 8)
+	var low := 0.0
+	for i in samples.size():
+		var t := float(i) / MIX_RATE
+		var white := rng.randf_range(-1.0, 1.0)
+		low = lerpf(low, white, 0.06)
+		match kind:
+			"marsh":
+				var ripple := pow(maxf(0.0, sin(TAU * 0.68 * t)), 4)
+				var reed := 0.5 + 0.35 * sin(TAU * 0.41 * t)
+				samples[i] = (white - low) * 0.1 * reed + low * 0.5 * ripple
+				samples[i] += sin(TAU * (610 * t + 0.3 * sin(TAU * 2.3 * t))) * ripple * 0.065
+			"snow":
+				var gust := 0.55 + 0.4 * sin(TAU * 0.32 * t)
+				var scuff := pow(maxf(0.0, sin(TAU * 0.79 * t)), 12)
+				samples[i] = low * 0.65 * gust + (white - low) * 0.14 * scuff
+			"crystal":
+				var strike := fmod(t, 2.71)
+				var chime := sin(TAU * 1050 * strike) + 0.42 * sin(TAU * 1531 * strike)
+				var echo := maxf(0.0, strike - 0.095)
+				samples[i] = low * 0.07 + chime * minf(1.0, strike * 500) * exp(-strike * 26) * 0.16
+				samples[i] += sin(TAU * 1050 * echo) * exp(-echo * 17) * minf(1.0, echo * 500) * 0.065
+	return _pack_loop(samples)

@@ -77,10 +77,18 @@ func run() -> void:
 		var definition: Dictionary = candidate.definitions[candidate.landmark_id()]
 		correct_binding = correct_binding and str(definition.stage_id) == Expedition.stage_id_at(index)
 		unique_art[str(candidate.atlas_region())] = true
-		pixel_sampling = pixel_sampling and candidate.atlas_region().size == Vector2(192, 192) and candidate.illustration.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST
+		pixel_sampling = pixel_sampling and (
+			candidate.illustration.texture.get_size() == candidate.illustration.size
+			and candidate.cast_shadow.texture == candidate.illustration.texture
+			and candidate.illustration.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST)
 	check(unique_art.size() == Expedition.total_stages(), "all fifty real stages resolve to their own landmark regions")
 	check(correct_binding, "recycled landmark controls retain each stage's exact art identity across chapters")
-	check(pixel_sampling, "every camp-style landmark retains its192-pixel source cell and nearest-neighbor sampling")
+	check(pixel_sampling, "every landmark draws a size-matched atlas tile for its art and shadow")
+	for extent in [32, 121]:
+		var tile := UIIcons.texture_at("expedition/expedition_outpost", extent) as AtlasTexture
+		var normals := UIIcons.landmark_normals(extent)
+		check(tile.get_size() == Vector2.ONE * extent and normals.get_size() == tile.atlas.get_size(),
+			"each landmark art grid has an equally sized normal atlas")
 	var terrain=map.world.layers.valley_terrain.get_node("TrailTerrain")
 	var grounded:=true
 	for index in Expedition.total_stages():

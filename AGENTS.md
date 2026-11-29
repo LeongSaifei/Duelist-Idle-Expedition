@@ -16,7 +16,7 @@
 | --- | --- |
 | 公共术语与淘汰词 | `data/terms.json`。实体正式名在所属记录，运行时由 `Glossary` 统一解析。 |
 | 人物、魔物、邻里 | `data/characters.json` 维护正式名、六职业或魔物族群、档案与图鉴资料。邻里的个人作息、对白和图鉴资料写入 `data/camp_npcs.json` 对应记录，共用或双人对白留在共享定义。信物用 `npc_id` 关联。邻里姓名用好读、好记的和风名字，职务和尊称独立维护。历史工作簿只用于查资料。 |
-| 物品、锻件、节庆 | `data/bag_shop.json`、`data/forge_workshop.json`、`data/occasions.json` 的业务记录维护正式名、说明及各自图鉴资料。图鉴由内容来源构建，禁止新增重复的物品或邻里图鉴名册。独立的收集奖励规则见[内容注册指南](docs/development/content-registration.md#图鉴如何收录)。 |
+| 物品、锻件、节庆 | `data/bag_shop.json`、`data/forge_workshop.json`、`data/occasions.json` 的业务记录维护正式名、说明及各自图鉴资料。节庆和营地事件统一使用 `name`，跨处文案按 `OCCASIONS/ID` 引用。图鉴由内容来源构建，禁止新增重复的物品或邻里图鉴名册。独立的收集奖励规则见[内容注册指南](docs/development/content-registration.md#图鉴如何收录)。 |
 | 物品效果、功绩条件 | `data/item_effects.json` 声明行为及参数，由 `BagItemUse` 实施。运行结果、预览和可计算说明共用同一规则。功绩记录引用 `data/progress_metrics.json` 已登记的条件。新增机制实现一次处理器或进度提供者，并同时接入校验、编辑器与回归。 |
 | 正式远征 | `data/expedition/stages/stage_*.json` 一关一文件，引用棋盘库、波次库、主题库和地标。波次声明兼容棋盘。修改共享波次要核对所有受影响的关卡，单关调整可复制波次。游戏和编辑器验证共用 `expedition_stage_files.gd` 的解析与校验。 `data/pve/levels/` 是独立测试用例。 |
 | 内容编辑器 | 预览、直接保存和 AI 交付复用同一发布校验。写入前核对当前修订及被引用的共享资源。发生冲突保留草稿，按磁盘最新内容应用修改。待补全字段留在本地草稿和任务书，通过校验后才进入正式配置。 |
@@ -36,7 +36,7 @@
 - **严格 MVC，玩家主动开战。** 视图只消费快照副本并发信号。玩家的管理动作由控制器经 `GameModel.execute()` 和 `ActionRegistry` 校验执行，新增动作归对应的 `scripts/models/actions/`。产出与战斗结算由业务域推进，持久化由控制器调度。启动、读档、切页、选关和调整编队不得自行开战。
 - **服务与页面有明确入口。** 禁止在 `project.godot` 新增 Autoload。跨系统用 `AppServices.of(self)`，测试用 `push_test_scope()` 与 `pop_test_scope()` 隔离。页面注册到 `PageRegistry` 并声明快照域、表现、环境与会话复位。全局快捷键和 `Esc` 注册到 `InputRouter`。分轨走 `AudioService.resolve_bus()`，音频使用项目内程序化实现，响应隐藏静默及设置中的节能策略，禁用外部音频文件。
 - **隐藏视图主动停更。** 隐藏或开启「减少动态效果」时停掉相应非必要轮询和动效。绘制和高频路径避免重复分配资源或读静态 JSON。静态缓存提供 `clear_cache()` 并接入统一清理。复用格式、字体、图标、补间和样式入口，详见[工程性能规范](docs/development/engineering-standards.md)。
-- **兼容旧存档并隔离验证。** 现用 `SaveStore.CURRENT_VERSION = 15`，进度为 `user://expedition_v1.json`，偏好为独立文件 `user://interface_settings.cfg`。持久结构变更同步域校验、兼容迁移、存档样本与文档。游戏测试、工具验证、预览及截图一律用[隔离存档](docs/development/testing.md)，禁止读写玩家真实存档。
+- **兼容旧存档并隔离验证。** 现用 `SaveStore.CURRENT_VERSION = 16`，进度为 `user://expedition_v1.json`，偏好为独立文件 `user://interface_settings.cfg`。持久结构变更同步域校验、兼容迁移、存档样本与文档。游戏测试、工具验证、预览及截图一律用[隔离存档](docs/development/testing.md)，禁止读写玩家真实存档。
 
 ## 5. 界面边界
 
@@ -47,7 +47,7 @@
 
 ## 6. 素材与仓库清洁
 
-- 角色动画与特效放在 `assets/characters/{Humans,Monsters}/<角色>/`。图标按用途和 ID 放在 `assets/icons/` 对应包，运行 `python3 tools/icons/build_icon_index.py` 生成共享索引。场景用 `RegisteredIcon`，脚本用 `UIIcons`。平台启动及导出按平台要求引用文件。页面素材归对应的专题目录。营地前景装饰由 `camp_decoration_art.gd` 绘制，天气使用营地共享着色器。清理素材时从正式游戏入口核对实际绘制。
+- 角色动画与特效放在 `assets/characters/{Humans,Monsters}/<角色>/`。图标按用途和 ID 放在 `assets/icons/` 对应包。通用图标交付 12、14、16、18、20、22、24 像素七档，特殊尺寸须在原包登记并适配后使用。运行 `python3 tools/icons/build_icon_index.py --rebuild-sizes` 生成尺寸图集与共享索引。场景用 `RegisteredIcon` 声明尺寸，脚本用 `UIIcons.texture_at()`。平台启动及导出按平台要求引用文件。页面素材归对应的专题目录。营地前景装饰由 `camp_decoration_art.gd` 绘制，天气使用营地共享着色器。清理素材时从正式游戏入口核对实际绘制。
 - 移动素材保留 `.import` 和 `.uid` 身份，更新引用、生成器、清单和文档，再用 Godot 导入。保持帧序、速度、像素密度和锚点。归档前核对脚本、场景、测试和 UID 均无引用，连同导入元数据按原路径归档，附说明与 SHA-256 清单，并更新[归档索引](archive/README.md)。受哈希保护的历史归档禁止改动。
 - 保持 `docs/`、`archive/`、`outputs/`、`artifacts/` 的 `.gdignore`。禁止提交缓存、临时配置、截图或构建产物，统一存入 `.godot/`、`.tools/` 或 `.local/`。
 

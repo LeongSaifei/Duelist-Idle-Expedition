@@ -24,6 +24,11 @@ func request_stage_selection() -> void:
 func map_presentation() -> Dictionary:
 	return {"texture": null, "locations": [], "selected_id": ""}
 
+## Inputs that affect another team's route. Unknown providers keep unconditional refreshes.
+func shared_map_inputs() -> Array:
+	return []
+
+
 func request_stage(id: String) -> void:
 	request_stage_selection()
 

@@ -21,7 +21,7 @@ const UIIcons = preload("res://scripts/views/shared/ui_icons.gd")
 const ItemIcons = preload("res://scripts/views/shared/item_icons.gd")
 const Habitat = preload("res://scripts/views/codex/codex_habitat.gd")
 const CodexCard = preload("res://scripts/views/codex/codex_card.gd")
-const MapChrome = preload("res://scripts/views/expedition/expedition_map_chrome.gd")
+const MotionGuard := preload("res://scripts/views/shared/motion_guard.gd")
 const ExpeditionAmbientAudio = preload("res://scripts/views/expedition/expedition_ambient_audio.gd")
 const ArtifactBtn = preload("res://scripts/views/camp/camp_tea_artifact_btn.gd")
 const WALNUT_TEX = preload("res://assets/ui/textures/walnut_grain.png")
@@ -310,7 +310,7 @@ func _refresh_chapter_bar() -> void:
 	var unlocked := bool(active_info.get("unlocked", true))
 	chapter_label.text = str(active_info.get("region_name", ""))
 	if chapter_crest != null:
-		chapter_crest.texture = MapChrome.region_crest_texture(_chapter_region_idx, unlocked)
+		chapter_crest.texture = UIIcons.region_crest(_chapter_region_idx, 30, unlocked)
 	if chapter_beads != null:
 		chapter_beads.queue_redraw()
 	_sync_chapter_trigger_size()
@@ -320,7 +320,7 @@ func _refresh_chapter_bar() -> void:
 		if frontier_button.visible:
 			var at_frontier: bool = map_view.is_location_centered(fid) and str(_selected_details.get("id", "")) == fid
 			frontier_button.modulate.a = 0.52 if at_frontier else 1.0
-			frontier_button.icon = MapChrome.frontier_flag_texture(not at_frontier)
+			frontier_button.icon = UIIcons.frontier_flag(not at_frontier)
 	chapter_button.disabled = summary.size() <= 1
 	_apply_region_ui_theme(_chapter_region_idx)
 	_sync_ambient_audio()
@@ -732,6 +732,56 @@ func has_audible_battle() -> bool:
 	return is_team_fighting(viewing_team)
 
 
+func is_viewed_battle_paused() -> bool:
+	var viewed: Dictionary = team_snaps.get(viewing_team, {})
+	return bool(viewed.get("paused", false))
+
+
+func battle_music_context() -> Dictionary:
+	var viewed: Dictionary = team_snaps.get(viewing_team, {})
+	if viewed.is_empty():
+		return {}
+	if viewed.get("phase", "") == "deploy":
+		return {"deploying": true}
+	if viewed.has("settlement"):
+		return {"settling": true}
+	if not has_audible_battle():
+		return {}
+	var wave := int(viewed.get("wave", 0))
+	var boss := false
+	var boss_low := false
+	var ally_hp := 0.0
+	var ally_max_hp := 0.0
+	var enemy_hp := 0.0
+	var enemy_max_hp := 0.0
+	for unit in viewed.get("units", []):
+		if not unit is Dictionary:
+			continue
+		var hp := maxf(0.0, float(unit.get("hp", 0.0)))
+		var max_hp := maxf(1.0, float(unit.get("max_hp", hp)))
+		match unit.get("team"):
+			"red":
+				ally_hp += hp
+				ally_max_hp += max_hp
+			"blue":
+				enemy_hp += hp
+				enemy_max_hp += max_hp
+				if hp > 0.0 and unit.get("boss", false):
+					boss = true
+					boss_low = boss_low or hp <= max_hp * 0.32
+	var speed := maxf(1.0, float(viewed.get("playback_speed", 1.0)))
+	var duration := float(viewed.get("wave_seconds", 0.0)) / speed
+	var elapsed := float(viewed.get("wave_elapsed", 0.0)) / speed
+	var clock_close := duration > 0.0 and duration - elapsed <= clampf(duration * 0.25, 4.5, 7.0)
+	var enemies_close := enemy_hp > 0.0 and enemy_hp <= enemy_max_hp * 0.34
+	var allies_close := ally_hp > 0.0 and ally_hp <= ally_max_hp * 0.22
+	var health_close := elapsed >= 2.0 and (boss_low or enemies_close or allies_close)
+	return {"key": "%d/%s/%d/%d" % [viewing_team, viewed.get("stage_id", ""), viewed.get("encounter_id", 0), wave],
+		"wave": wave, "boss": boss, "rest": bool(viewed.get("wave_pause", false)),
+		"rest_left": float(viewed.get("wave_pause_remaining", 0.0)),
+		"climax": clock_close or health_close}
+
+
 func is_team_fighting(team_index: int) -> bool:
 	var snapshot: Dictionary = team_snaps.get(team_index, {})
 	return not snapshot.is_empty() and snapshot.get("phase", "") != "deploy" and not snapshot.get("finished", false) and not snapshot.has("settlement")
@@ -946,12 +996,21 @@ func _on_page_visibility_changed() -> void:
 	_cancel_if_hidden()
 	_sync_ambient_audio()
 
+var _audio_window_visible := true
+
+func set_audio_window_visible(value: bool) -> void:
+	if value != _audio_window_visible:
+		_audio_window_visible = value
+		_sync_ambient_audio()
+
 func _sync_ambient_audio() -> void:
 	if _ambient_audio == null:
 		return
 	var map_shown := is_visible_in_tree() and get_window() != null and get_window().visible and not battle_running and provider_available and map_view != null and map_view.visible
-	_ambient_audio.set_region(_chapter_region_idx)
-	_ambient_audio.set_active(map_shown)
+	var viewed: Dictionary = team_snaps.get(viewing_team, {})
+	var battle_shown := has_audible_battle() and MotionGuard.visible(battle_layer)
+	_ambient_audio.set_region(int(viewed.get("region", _chapter_region_idx)) if battle_shown else _chapter_region_idx, battle_shown)
+	_ambient_audio.set_active(_audio_window_visible and (map_shown or battle_shown))
 
 func _cancel_if_hidden() -> void:
 	if not is_visible_in_tree() or not get_window().visible:
@@ -998,6 +1057,11 @@ func _request_start() -> void:
 
 func _is_departure_current(token: int) -> bool:
 	return token == _departure_token
+
+
+func on_page_focused(_changed: bool) -> void:
+	if battle_layer.settle_panel.is_visible_in_tree() and not battle_layer.settle_map_button.disabled:
+		battle_layer.settle_map_button.grab_focus()
 
 
 func snapshot_domains() -> Array[String]:

@@ -874,7 +874,7 @@ func _draw_front_overlay() -> void:
 				ov.draw_rect(Rect2(bx + 2.0, by, bw - 4.0, bh), Color("f2e8d4d8"))
 				ov.draw_rect(Rect2(bx, by + 2.0, bw, bh - 4.0), Color("f2e8d4d8"))
 				ov.draw_rect(Rect2(bx + 3.0, by, bw - 6.0, 1.5), Color("c9a252", 0.80))
-				var icon_tex := UI.icon(String(info.get("wish_icon", "coin")))
+				var icon_tex := UIIcons.texture_at(String(info.get("wish_icon", "coin")), 14)
 				if icon_tex != null:
 					ov.draw_texture_rect(icon_tex, Rect2(bx + 4.0, by + 3.0, 14.0, 14.0), false)
 			elif bool(info.get("favor_pending", false)):

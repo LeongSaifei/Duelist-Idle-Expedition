@@ -116,7 +116,7 @@ func _build_materials_ribbon(resources: Array[Dictionary], base_keys: Dictionary
 		inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		inner.add_theme_constant_override("separation", 3)
 		wrap.add_child(inner)
-		var ico := UI.icon_rect(String(entry.icon), 15, &"dark_color", true)
+		var ico := UI.icon_rect(String(entry.icon), 16, &"dark_color", true)
 		inner.add_child(ico)
 		var amt_l := Label.new()
 		amt_l.text = "0"

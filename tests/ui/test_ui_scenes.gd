@@ -9,7 +9,7 @@ const Preparation = preload("res://scenes/ui/components/expedition_preparation.t
 func run(tree: SceneTree, check: Callable) -> void:
 	var game := Game.instantiate()
 	var pages := Bindings.collect(game, "game_page")
-	check.call(pages.size() == 9 and pages.has("almanac") and pages.has("forge") and pages.has("bag") and pages.has("shop"), "nine management pages including almanac, forge, bag and shop exist in the saved scene before ready")
+	check.call(pages.keys() == ["expedition", "roster", "camp", "settings"], "the saved shell mounts only expedition, residence, camp and settings")
 	check.call(pages.roster.scene_file_path.ends_with("residence_page.tscn") and pages.settings.scene_file_path.ends_with("settings_page.tscn"), "management pages are reusable external scene instances")
 	var refs := Bindings.collect(game, "game_ref")
 	check.call(refs.roster_grid.get_child_count() == 0 and refs.has("gear_panel") and not refs.has("forge_grid"), "roster owns one card host and an integrated equipment panel")

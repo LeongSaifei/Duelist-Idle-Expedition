@@ -6,7 +6,6 @@ const Model = preload("res://scripts/models/game_model.gd")
 const Provider = preload("res://scripts/models/expedition_provider.gd")
 const Controller = preload("res://scripts/controllers/expedition_controller.gd")
 const Expedition = preload("res://scripts/models/expedition.gd")
-const ItemIcons = preload("res://scripts/views/shared/item_icons.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 
 var checks := 0
@@ -44,7 +43,7 @@ func _run() -> void:
 	saved.party = ["unknown"]
 	saved.party_b = ["knight", "cleric"]
 	model.restore_state(saved)
-	check(model.party_of(0) == ["knight"] and model.party_of(1) == ["cleric"] and not model.battle_started,
+	check(model.party_of(0) == ["knight"] and model.party_of(1) == ["cleric"] and not model.has_method("begin_battle"),
 		"restore: an empty Team A takes the first roster member before Team B is restored")
 	model.state.camp = 12
 	model.state.unlocked = 3
@@ -102,6 +101,19 @@ func _run() -> void:
 	var prov_b := Provider.new(model, 1)
 	var controller := Controller.new(page, status)
 	controller.bind_providers([prov_a, prov_b])
+
+	var peer_locations: Array = page.team_maps[1].locations
+	prov_a.request_stage(Expedition.stage_id_at(1))
+	check(is_same(page.team_maps[1].locations, peer_locations), "idle browsing keeps the peer's published route")
+	var duel := Expedition.map_location(4, false)
+	var monster: Dictionary = duel.enemy_entries[0]
+	check(monster.boss and duel.reward.first_clear, "cached duel row keeps boss first and first-clear rewards")
+	monster.name = "mutated"
+	duel.reward.gold = -1
+	var repeat := Expedition.map_location(4, true)
+	check(repeat.enemy_entries[0].name != "mutated" and repeat.reward == Expedition.reward_for(4, false)
+		and Expedition.map_location(4, false).reward == Expedition.reward_for(4, true),
+		"callers cannot mutate shared monster data or either payout")
 
 	page.party_assign_requested.connect(func(hid: String, dst_team: int, dst_slot: int):
 		model.execute("party_assign", "%s@%d@%d" % [hid, dst_team, dst_slot])
@@ -176,7 +188,7 @@ func _run() -> void:
 	whet_row.pressed.emit()
 	await _frames(3)
 	check(not page.oil_slip.visible, "ui: applying oil closes slip smoothly")
-	check(page.oil_button.text.contains("余") and page._oil_pill_icon.texture == ItemIcons.texture("oil_whetstone") and page._oil_active_dot.visible, "ui: active oil swaps top icon to colored pixel flask and shows remaining charges below")
+	check(page.oil_button.text.contains("余") and page._oil_pill_icon.texture == UIIcons.item_at("oil_whetstone", 20) and page._oil_active_dot.visible, "ui: active oil swaps top icon to colored pixel flask and shows remaining charges below")
 
 	# 再次打开药油浮笺后 Esc 收起
 	page.oil_button.pressed.emit()

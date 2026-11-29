@@ -50,14 +50,14 @@ def validate(root=ROOT):
         row = records[owner]
         assert row["name"].strip(), owner
         profile = row["profile"]
-        assert all(isinstance(profile[k], str) for k in ("role", "skill_name", "story")), owner
-        assert not {"skill", "summary", "advice"}.intersection(profile), owner
-        assert isinstance(row.get("lore", ""), str), owner
+        assert all(isinstance(profile[k], str) for k in ("skill_name", "story")), owner
+        assert not {"role", "skill", "summary", "advice"}.intersection(profile), owner
         assert row.get("expedition_class", "") in {"", "tank", "warrior", "archer", "mage"}, owner
         if category == "Humans":
-            assert row["job"] in jobs and "family" not in row, owner
+            assert row["job"] in jobs and "family" not in row and "lore" not in row, owner
         else:
             assert category == "Monsters" and row["family"] and "job" not in row, owner
+            assert isinstance(row.get("lore", ""), str), owner
         path = assets / category / owner.split("/")[-1]
         if "parent_id" in role:
             path /= role["id"].removeprefix(owner + "/")

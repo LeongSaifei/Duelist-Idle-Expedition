@@ -23,7 +23,7 @@ func _ready() -> void:
 	autowrap_mode = TextServer.AUTOWRAP_OFF
 	horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	icon_extent = 13
+	icon_extent = 14
 	set_icon_surface(&"dark")
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var style := _button.get_theme_stylebox("normal")

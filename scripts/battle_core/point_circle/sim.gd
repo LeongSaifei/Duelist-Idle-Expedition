@@ -95,6 +95,7 @@ var include_impact_directions := false
 var sync_attack_poses := false
 const CONTACT_WINDUP := 8.0 / 60.0
 var impact_bosses: Dictionary = {}
+var include_audio_release_ticks := false
 
 func configure_source_visibility(cells: bool, blocker: bool, divisions: int = 1) -> void:
 	_source_cells_enabled = cells
@@ -303,6 +304,15 @@ func _ensure_terrain() -> void:
 	if _terrain_ready and is_same(_terrain_map, _map):
 		return
 	_reset_terrain()
+
+
+func windup_ids() -> Array[String]:
+	var ids: Array[String] = []
+	if sync_attack_poses:
+		for unit in _units:
+			if unit.phase == "windup":
+				ids.append(String(unit.id))
+	return ids
 
 
 ## 分离的深拷贝快照；调用方可随意修改返回值。
@@ -626,7 +636,8 @@ func _release_attack(unit: Dictionary, target: Dictionary, tick: int, pending_da
 			"target_id": target_id,
 			"amount": damage,
 			"position": target_position,
-			"kind": kind
+			"kind": kind,
+			"release_tick": tick
 		})
 		var impact := _emit_contact(tick, {
 			"source_id": source_id,
@@ -634,7 +645,7 @@ func _release_attack(unit: Dictionary, target: Dictionary, tick: int, pending_da
 			"position": target_position,
 			"kind": kind,
 			"aoe_radius": 0.0
-		}, target_position-origin, int(unit.get("release_index", 0)))
+		}, target_position-origin, int(unit.get("release_index", 0)), tick)
 		if include_impact_directions:
 			pending_damage.back()["impact"] = impact
 	else:
@@ -719,7 +730,8 @@ func _advance_projectiles(tick: int, pending_damage: Array) -> void:
 						"target_id": String(target["id"]),
 						"amount": float(projectile["damage"]),
 						"position": contact,
-						"kind": kind
+						"kind": kind,
+						"release_tick": int(projectile.get("spawn_tick", -1))
 					})
 					var impact := _emit_contact(tick, {
 						"source_id": String(projectile["source_id"]),
@@ -727,7 +739,7 @@ func _advance_projectiles(tick: int, pending_damage: Array) -> void:
 						"position": contact,
 						"kind": kind,
 						"aoe_radius": 0.0
-					}, delta, int(projectile.get("release_index", 0)))
+					}, delta, int(projectile.get("release_index", 0)), int(projectile.get("spawn_tick", -1)))
 					if include_impact_directions:
 						impact["projectile_id"] = projectile.id
 						pending_damage.back()["impact"] = impact
@@ -760,6 +772,8 @@ func _explode(projectile: Dictionary, center: Vector2, tick: int, pending_damage
 	}
 	# The event and its pending damage entries share this list until the tick ends.
 	# Only applied damage can add a recipient, including when two blasts land together.
+	if include_audio_release_ticks and projectile.has("spawn_tick"):
+		impact["release_tick"] = projectile.spawn_tick
 	if include_impact_directions:
 		impact["recipients"] = []
 		impact["heavy_recipients"] = []
@@ -808,13 +822,16 @@ func _apply_damage(pending_damage: Array, tick: int) -> void:
 					impact.heavy_recipients.append(String(entry.target_id))
 		if entry.has("recipients") and amount > 0.0:
 			entry.recipients.append(String(entry.target_id))
-		_emit(tick, "damage", {
+		var damage_event := {
 			"source_id": String(entry["source_id"]),
 			"target_id": String(entry["target_id"]),
 			"amount": amount,
 			"position": entry["position"],
 			"kind": String(entry["kind"])
-		})
+		}
+		if include_audio_release_ticks and entry.has("release_tick"):
+			damage_event["release_tick"] = entry.release_tick
+		_emit(tick, "damage", damage_event)
 	for unit in _units:
 		if float(unit["hp"]) > 0.0:
 			continue
@@ -1454,7 +1471,9 @@ static func _ticks_for_seconds(seconds: float) -> int:
 	return int(ceil(seconds / STEP - 1e-6))
 
 
-func _emit_contact(tick: int, hit: Dictionary, approach: Vector2, release_index := 0) -> Dictionary:
+func _emit_contact(tick: int, hit: Dictionary, approach: Vector2, release_index := 0, release_tick := -1) -> Dictionary:
+	if include_audio_release_ticks and release_tick >= 0:
+		hit["release_tick"] = release_tick
 	if include_impact_directions:
 		hit["incoming"] = approach.normalized()
 		if release_index > 0:

@@ -250,7 +250,7 @@ func apply_interaction_feedback(result: Dictionary) -> void:
 		var guests: Array = result.get("guests", [])
 		if stage != null:
 			stage.play_tea_party_celebration(guests)
-		sound_requested.emit("chime")
+		sound_requested.emit("tea_served")
 		return
 	var npc_id := String(result.get("npc_id", selected_npc_id))
 	var delta := int(result.get("bond_delta", 0))

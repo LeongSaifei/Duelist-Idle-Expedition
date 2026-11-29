@@ -19,7 +19,6 @@ const StorehouseStage = preload("res://scripts/views/camp/camp_storehouse_stage.
 const StorehouseBayContainer = preload("res://scripts/views/camp/storehouse_bay_container.gd")
 const TeahouseStage = preload("res://scripts/views/camp/recruit_teahouse_stage.gd")
 const RecruitDossier = preload("res://scripts/views/camp/camp_recruit_dossier.gd")
-const ShopPageScene = preload("res://scenes/ui/pages/shop_page.tscn")
 const CourtyardHeroes = preload("res://scripts/views/camp/camp_courtyard_heroes.gd")
 const CraftButtons = preload("res://scripts/views/camp/camp_craft_buttons.gd")
 const CampNpcPanel = preload("res://scripts/views/camp/camp_npc_panel.gd")

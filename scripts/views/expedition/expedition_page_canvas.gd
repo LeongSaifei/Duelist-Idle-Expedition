@@ -10,7 +10,6 @@ const UIIcons = preload("res://scripts/views/shared/ui_icons.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
 const Habitat = preload("res://scripts/views/codex/codex_habitat.gd")
 const CodexCard = preload("res://scripts/views/codex/codex_card.gd")
-const MapChrome = preload("res://scripts/views/expedition/expedition_map_chrome.gd")
 const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")
 const MAP_OVERLAY_Z = Specs.MAP_OVERLAY_Z
 static var CHAPTER_NUMERALS := Specs.CHAPTER_NUMERALS
@@ -395,7 +394,7 @@ static func _build_chapter_plaque(host: Control) -> void:
 	host.frontier_button.focus_mode = Control.FOCUS_ALL
 	host.frontier_button.custom_minimum_size = Vector2(62, 22)
 	_style_cedar_action(host, host.frontier_button)
-	host.frontier_button.icon = MapChrome.frontier_flag_texture(true)
+	host.frontier_button.icon = UIIcons.frontier_flag(true)
 	host.frontier_button.expand_icon = false
 	host.frontier_button.pressed.connect(host._jump_to_frontier)
 	popup_head.add_child(host.frontier_button)
@@ -468,7 +467,7 @@ static func _rebuild_chapter_popup_items(host: Control) -> void:
 		inner.offset_bottom = -5.0
 		btn.add_child(inner)
 
-		inner.add_child(UI.texture_rect(MapChrome.region_crest_texture(r, unlocked), 28))
+		inner.add_child(UI.texture_rect(UIIcons.region_crest(r, 28, unlocked), 28))
 
 		var col  := VBoxContainer.new()
 		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -628,7 +627,7 @@ static func _apply_region_ui_theme(host: Control, region_idx: int, force := fals
 		if rh != null:
 			rh.bg_color = t.hover
 		if host._roster_pill_icon != null:
-			host._roster_pill_icon.texture = UIIcons.get_texture("party", surf)
+			host._roster_pill_icon.texture = UIIcons.texture_at("party", 20, surf)
 		if host._roster_pill_label != null:
 			host._roster_pill_label.add_theme_color_override("font_color", Color(t.ink))
 	if host.oil_button != null:
@@ -664,7 +663,7 @@ static func _refresh_start_button_theme(host: Control) -> void:
 				host.start_button.get_meta("ui_icon_player").set_symbol("", &"light")
 			if host.start_button.has_meta("ui_icon_id"):
 				host.start_button.remove_meta("ui_icon_id")
-			host.start_button.icon = ExpeditionMapChrome.team_banner_texture(assignment.team, true)
+			host.start_button.icon = UIIcons.team_banner(assignment.team, 22)
 			host.start_button.add_theme_constant_override("icon_max_width", 22)
 			host.start_button.add_theme_color_override("icon_disabled_color", Color.WHITE)
 

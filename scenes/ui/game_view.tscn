@@ -15,6 +15,7 @@
 
 [sub_resource type="AtlasTexture" id="icon_7"]
 script = ExtResource("registered_icon")
+size_px = 24
 icon_id = "system/eye"
 
 [node name="GameView" type="Control"]

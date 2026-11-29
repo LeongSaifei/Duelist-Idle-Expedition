@@ -54,10 +54,11 @@ function indexFor(module) {
   return indexes.get(module);
 }
 
-async function api(path, payload) {
+async function api(path, payload, keepalive = false) {
   const options = payload
     ? {
         method: "POST",
+        keepalive,
         headers: {
           "Content-Type": "application/json",
           "X-Content-Editor": "1",
@@ -985,6 +986,20 @@ window.addEventListener("beforeunload", (e) => {
     e.returnValue = "";
   }
 });
+// Each document keeps its own lease so closing one tab leaves the others running.
+const sessionId = crypto.randomUUID();
+const reportSession = (active) => {
+  void api("editor-session", { id: sessionId, active }, true).catch(() => {});
+};
+const keepSession = () => reportSession(true);
+window.addEventListener("pageshow", keepSession);
+window.addEventListener("pagehide", () => reportSession(false));
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) keepSession();
+});
+setInterval(keepSession, 25_000);
+keepSession();
+
 const params = new URL(location.href).searchParams;
 const person = params.get("person");
 const stage = params.get("stage");
