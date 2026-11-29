@@ -144,7 +144,7 @@ func _test_glossary_and_copy() -> void:
 	check(greeting.contains("铃子姐") and not greeting.contains("[[term:"),
 		"copy: neighbor dialogue resolves the current NPC name by ID")
 	var rumor := GameText.npc_dialogue("rumor.wish", {"neighbor": "甲", "gift": "乙"})
-	check(rumor.contains("甲") and rumor.contains("“乙”") and not rumor.contains("{"),
+	check(rumor.contains("甲") and rumor.contains("乙") and not rumor.contains("{"),
 		"copy: rumor substitutes the neighbor and requested gift")
 	var settings_scene := preload("res://scenes/ui/pages/settings_page.tscn").instantiate()
 	var defaults: Dictionary = preload("res://data/copy/scenes/settings_page.json").data

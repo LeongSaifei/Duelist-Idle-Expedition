@@ -91,7 +91,6 @@ func build(lib: Library, apply_ink_tab_skin: Callable, focus_ring_fn: Callable, 
 	title.name = "RegionsTitle"
 	title.text = GameText.codex_ui("codex_regions_spread.build.title_text")
 	Typography.apply(title, &"heading")
-	title.add_theme_font_size_override("font_size", 18)
 	title.add_theme_color_override("font_color", UI.INK)
 	left_head.add_child(title)
 
@@ -104,7 +103,6 @@ func build(lib: Library, apply_ink_tab_skin: Callable, focus_ring_fn: Callable, 
 	tally_label.name = "RegionsTally"
 	tally_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	Typography.apply(tally_label, &"caption")
-	tally_label.add_theme_font_size_override("font_size", 12)
 	tally_label.add_theme_color_override("font_color", Color("8a7c68"))
 	left_head.add_child(tally_label)
 
@@ -220,7 +218,6 @@ func build(lib: Library, apply_ink_tab_skin: Callable, focus_ring_fn: Callable, 
 	name_label = Label.new()
 	name_label.name = "RegionName"
 	Typography.apply(name_label, &"display")
-	name_label.add_theme_font_size_override("font_size", 24)
 	name_label.add_theme_color_override("font_color", Color("2c231b"))
 	head_row.add_child(name_label)
 

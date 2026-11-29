@@ -128,7 +128,6 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	title.name = "ItemsTitle"
 	title.text = GameText.codex_ui("codex_items_spread.build.title_text")
 	Typography.apply(title, &"heading")
-	title.add_theme_font_size_override("font_size", 18)
 	title.add_theme_color_override("font_color", UI.INK)
 	left_head.add_child(title)
 
@@ -141,7 +140,6 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	tally_label.name = "ItemsTally"
 	tally_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	Typography.apply(tally_label, &"caption")
-	tally_label.add_theme_font_size_override("font_size", 12)
 	tally_label.add_theme_color_override("font_color", Color("8a7c68"))
 	left_head.add_child(tally_label)
 
@@ -351,7 +349,6 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	name_label = Label.new()
 	name_label.name = "ItemDetailName"
 	Typography.apply(name_label, &"display")
-	name_label.add_theme_font_size_override("font_size", 24)
 	name_label.add_theme_color_override("font_color", Color("2c231b"))
 	head_row.add_child(name_label)
 

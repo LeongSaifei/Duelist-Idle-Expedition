@@ -710,7 +710,6 @@ func _build() -> void:
 	reserve_empty_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	reserve_empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	UI.Typography.apply(reserve_empty_label, &"caption")
-	reserve_empty_label.add_theme_font_size_override("font_size", 12)
 	reserve_empty_label.add_theme_color_override("font_color", UI.MUTED)
 	reserve_empty_label.visible = false
 	rwrap.add_child(reserve_empty_label)
