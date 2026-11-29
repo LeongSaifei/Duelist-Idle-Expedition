@@ -1016,6 +1016,7 @@ func _present_seasonal_slip(title: String, subtitle: String, stamp_tex: Texture2
 func _check_seasonal_arrival_slips() -> void:
 	if not is_instance_valid(camp_dock) or camp_dock.conditions.is_empty():
 		return
+	var stamp_size := SeasonalSlipToast.stamp_size(not management_window.visible)
 	var cond: Dictionary = camp_dock.conditions
 	var day_num := int(cond.get("day", 1))
 	var occ_id := String(cond.get("occasion_id", ""))
@@ -1047,7 +1048,7 @@ func _check_seasonal_arrival_slips() -> void:
 		var bl_short := String(camp_dock.climate_blessing.get("short", ""))
 		var slip_title := (CopyFormat.meta(occ_name, bl_title)) if not bl_title.is_empty() else occ_name
 		var slip_sub := bl_short if not bl_short.is_empty() else String(fest_d.get("desc", ev_d.get("desc", "")))
-		show_seasonal_slip(slip_title, slip_sub, AlmanacArt.occasion_stamp_texture(occ_id, true), occ_col, 4.8)
+		show_seasonal_slip(slip_title, slip_sub, AlmanacArt.occasion_stamp_texture(occ_id, true, stamp_size), occ_col, 4.8)
 		return
 	if occ_id.is_empty():
 		_last_slip_occ = ""
@@ -1062,7 +1063,7 @@ func _check_seasonal_arrival_slips() -> void:
 		var t_custom := String(cond.get("solar_term_custom", ""))
 		var slip_title := CopyFormat.meta(term_name, t_hint)
 		var slip_sub := (CopyFormat.meta(t_phen, t_custom)) if not t_custom.is_empty() else t_phen
-		show_seasonal_slip(slip_title, slip_sub, AlmanacArt.solar_term_stamp_texture(s_idx), season_accents[s_idx], 4.6)
+		show_seasonal_slip(slip_title, slip_sub, AlmanacArt.solar_term_stamp_texture(s_idx, stamp_size), season_accents[s_idx], 4.6)
 		return
 	_last_slip_term = term_name
 
@@ -1080,7 +1081,7 @@ func _check_seasonal_arrival_slips() -> void:
 		var sp_col := Color(String(spell_d.get("color", "5c7a8a")))
 		var slip_title := GameText.interface("game_view.check_seasonal_arrival_slips.slip_title") % [sp_name, sp_dur]
 		var slip_sub := (CopyFormat.meta(sp_phase, sp_short)) if not sp_short.is_empty() else String(spell_d.get("desc", sp_phase))
-		show_seasonal_slip(slip_title, slip_sub, AlmanacArt.spell_stamp_texture(spell_id, true), sp_col, 4.6)
+		show_seasonal_slip(slip_title, slip_sub, AlmanacArt.spell_stamp_texture(spell_id, true, stamp_size), sp_col, 4.6)
 		return
 	if spell_id.is_empty():
 		_last_slip_spell = ""
@@ -1101,7 +1102,7 @@ func _check_seasonal_arrival_slips() -> void:
 						break
 				if not p_name.is_empty():
 					var p_col := Color("9c3e2e") if pid == "blood_moon" else (Color("43684a") if pid == "fireflies" else Color("3d6278"))
-					show_seasonal_slip(GameText.interface("game_view.check_seasonal_arrival_slips") % p_name, p_hint, AlmanacArt.phenomenon_stamp_texture(pid, true), p_col, 4.4)
+					show_seasonal_slip(GameText.interface("game_view.check_seasonal_arrival_slips") % p_name, p_hint, AlmanacArt.phenomenon_stamp_texture(pid, true, stamp_size), p_col, 4.4)
 					return
 
 func _display_conditions(_state: Dictionary) -> void:

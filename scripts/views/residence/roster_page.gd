@@ -587,7 +587,7 @@ func _build_growth_tabs() -> void:
 	for tab_spec in [[GameText.residence_ui("roster_page.build_growth_tabs"), "member"], [GameText.residence_ui("roster_page.build_growth_tabs_2"), "forge"]]:
 		var ti := journal_tabs.tab_count
 		journal_tabs.add_tab(tab_spec[0])
-		journal_tabs.set_tab_icon(ti, UI.icon(tab_spec[1], &"light" if ti == 0 else &"dark_color"))
+		journal_tabs.set_tab_icon(ti, UIIcons.texture_at(tab_spec[1], 14, &"light" if ti == 0 else &"dark_color"))
 	journal_tabs.tab_alignment=TabBar.ALIGNMENT_CENTER
 	journal_tabs.add_theme_constant_override("h_separation", 6)
 	journal_tabs.add_theme_constant_override("icon_max_width", 14)
@@ -1207,8 +1207,8 @@ func _present_stat_grid(grid: GridContainer,data: Dictionary,delta_key: String) 
 func _sync_growth_tab_icons(index: int) -> void:
 	if not is_instance_valid(journal_tabs) or journal_tabs.tab_count < 2:
 		return
-	journal_tabs.set_tab_icon(0, UI.icon("member", &"light" if index == 0 else &"dark_color"))
-	journal_tabs.set_tab_icon(1, UI.icon("forge", &"light" if index == 1 else &"dark_color"))
+	journal_tabs.set_tab_icon(0, UIIcons.texture_at("member", 14, &"light" if index == 0 else &"dark_color"))
+	journal_tabs.set_tab_icon(1, UIIcons.texture_at("forge", 14, &"light" if index == 1 else &"dark_color"))
 
 func _show_growth_tab(index: int) -> void:
 	_sync_growth_tab_icons(index)

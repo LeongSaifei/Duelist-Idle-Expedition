@@ -12,6 +12,7 @@
 
 [sub_resource type="AtlasTexture" id="icon_samurai_search"]
 script = ExtResource("registered_icon")
+size_px = 16
 icon_id = "controls/search"
 
 [node name="CharacterIndex" type="PanelContainer"]
@@ -45,7 +46,6 @@ layout_mode = 2
 [node name="Search" type="LineEdit" parent="Content"]
 layout_mode = 2
 right_icon = SubResource("icon_samurai_search")
-icon_expand_mode = 1
 clear_button_enabled = true
 placeholder_text = "@copy"
 

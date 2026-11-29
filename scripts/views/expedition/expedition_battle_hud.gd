@@ -13,7 +13,6 @@ const HUD_INK = Specs.HUD_INK
 const TRACK_INK = Specs.TRACK_INK
 const BATTLE_CONTROL_SIZE := Vector2(60, 42)
 const BATTLE_CONTROL_ICON_SIZE := 20
-const MapChrome = preload("res://scripts/views/expedition/expedition_map_chrome.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const FieldStandard = preload("res://scripts/views/expedition/expedition_hud_widgets.gd").FieldStandard
@@ -165,7 +164,7 @@ static func _build_hud(host: Control) -> void:
 
 	for index in range(2):
 		var team_button := _battle_control("", "")
-		team_button.icon = MapChrome.team_banner_texture(index, true)
+		team_button.icon = UIIcons.team_banner(index, BATTLE_CONTROL_ICON_SIZE)
 		team_button.pressed.connect(func(): host.battle_view_requested.emit(index))
 		host.command_team_buttons.append(team_button)
 		btn_row.add_child(team_button)

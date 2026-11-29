@@ -24,74 +24,92 @@
 
 [sub_resource type="AtlasTexture" id="icon_plaque_achievements"]
 script = ExtResource("registered_icon")
+size_px = 16
 icon_id = "resources/reward"
 
 [sub_resource type="AtlasTexture" id="icon_plaque_camp"]
 script = ExtResource("registered_icon")
+size_px = 16
 icon_id = "camp/camp"
 
 [sub_resource type="AtlasTexture" id="icon_plaque_forge"]
 script = ExtResource("registered_icon")
+size_px = 16
 icon_id = "camp/forge"
 
 [sub_resource type="AtlasTexture" id="icon_plaque_shop"]
 script = ExtResource("registered_icon")
+size_px = 20
 icon_id = "camp/shop"
 
 [sub_resource type="AtlasTexture" id="icon_shared_bag"]
 script = ExtResource("registered_icon")
+size_px = 16
 icon_id = "camp/bag"
 
 [sub_resource type="AtlasTexture" id="icon_plaque_pvp"]
 script = ExtResource("registered_icon")
+size_px = 16
 icon_id = "combat/pvp"
 
 [sub_resource type="AtlasTexture" id="icon_plaque_roster"]
 script = ExtResource("registered_icon")
+size_px = 16
 icon_id = "camp/member"
 
 [sub_resource type="AtlasTexture" id="icon_shared_7"]
 script = ExtResource("registered_icon")
+size_px = 18
 icon_id = "camp/home"
 
 [sub_resource type="AtlasTexture" id="icon_shared_8"]
 script = ExtResource("registered_icon")
+size_px = 18
 icon_id = "expedition/start"
 
 [sub_resource type="AtlasTexture" id="icon_shared_book"]
 script = ExtResource("registered_icon")
+size_px = 18
 icon_id = "controls/book"
 
 [sub_resource type="AtlasTexture" id="icon_shared_9"]
 script = ExtResource("registered_icon")
+size_px = 16
 icon_id = "resources/gold"
 
 [sub_resource type="AtlasTexture" id="icon_shared_10"]
 script = ExtResource("registered_icon")
+size_px = 16
 icon_id = "resources/wood"
 
 [sub_resource type="AtlasTexture" id="icon_shared_14"]
 script = ExtResource("registered_icon")
+size_px = 18
 icon_id = "system/compact"
 
 [sub_resource type="AtlasTexture" id="icon_shared_15"]
 script = ExtResource("registered_icon")
+size_px = 18
 icon_id = "system/save"
 
 [sub_resource type="AtlasTexture" id="icon_shared_16"]
 script = ExtResource("registered_icon")
+size_px = 18
 icon_id = "system/eye"
 
 [sub_resource type="AtlasTexture" id="icon_shared_17"]
 script = ExtResource("registered_icon")
+size_px = 18
 icon_id = "system/move"
 
 [sub_resource type="AtlasTexture" id="icon_shared_18"]
 script = ExtResource("registered_icon")
+size_px = 18
 icon_id = "system/settings"
 
 [sub_resource type="AtlasTexture" id="icon_shared_19"]
 script = ExtResource("registered_icon")
+size_px = 18
 icon_id = "system/exit"
 
 [sub_resource type="ShaderMaterial" id="backdrop_material"]

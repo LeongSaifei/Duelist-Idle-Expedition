@@ -221,7 +221,7 @@ func _build_ui() -> void:
 	var purse := HBoxContainer.new()
 	purse.add_theme_constant_override("separation", 5)
 	purse.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	purse.add_child(UI.icon_rect("gold", 15, &"dark"))
+	purse.add_child(UI.icon_rect("gold", 16, &"dark"))
 	drawer_gold_lbl = Label.new()
 	drawer_gold_lbl.text = "0"
 	Typography.apply(drawer_gold_lbl, &"heading")
@@ -610,7 +610,7 @@ func _fill_daily_stall() -> void:
 		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tile.item_name = String(row.name)
 		tile.season_tag = String(row.get("season_tag", ""))
-		tile.icon_tex = UI.Icons.item(String(row.icon_id))
+		tile.icon_tex = UIIcons.texture_at(ItemIcons.id_for(String(row.icon_id)), 56)
 		tile.price = int(row.price)
 		tile.orig_price = int(row.orig_price)
 		tile.discount_pct = int(row.discount_pct)
@@ -633,7 +633,7 @@ func _fill_daily_stall() -> void:
 	var sh := HBoxContainer.new()
 	sh.add_theme_constant_override("separation", 10)
 	strip.add_child(sh)
-	sh.add_child(UI.icon_rect(String(cur.icon_id), 36))
+	sh.add_child(UI.icon_rect(ItemIcons.id_for(String(cur.icon_id)), 36))
 	var tv := VBoxContainer.new()
 	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tv.add_theme_constant_override("separation", 2)
@@ -737,7 +737,7 @@ func _fill_staples_shelves() -> void:
 	row.add_theme_constant_override("separation", 12)
 	strip.add_child(row)
 
-	row.add_child(UI.icon_rect(String(sel_row.icon_id), 36))
+	row.add_child(UI.icon_rect(ItemIcons.id_for(String(sel_row.icon_id)), 36))
 
 	var desc_col := VBoxContainer.new()
 	desc_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -796,7 +796,7 @@ func _make_shelf_tile(r: Dictionary, min_w: float) -> ShopCraftChrome.ShelfGoods
 	tile.custom_minimum_size = Vector2(min_w, 134)
 	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tile.item_name = String(r.name)
-	tile.icon_tex = UI.Icons.item(String(r.icon_id))
+	tile.icon_tex = UIIcons.texture_at(ItemIcons.id_for(String(r.icon_id)), 50)
 	tile.price = int(r.price)
 	tile.owned = int(r.owned)
 	tile.unlocked = bool(r.unlocked)
@@ -907,7 +907,7 @@ func _fill_sell_counter() -> void:
 		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cell.item_name = CopyFormat.split_meta(String(r.name), true, 1)[0]
 		cell.price_badge = "+%d" % int(r.unit_price)
-		cell.icon_tex = UI.Icons.item(String(r.icon_id))
+		cell.icon_tex = UIIcons.texture_at(ItemIcons.id_for(String(r.icon_id)), 48)
 		cell.qty = int(r.qty)
 		cell.rarity = String(r.get("rarity", "common"))
 		cell.is_selected = is_sel
@@ -927,7 +927,7 @@ func _fill_sell_counter() -> void:
 
 	var scale := ShopCraftChrome.BrassBalanceScale.new()
 	scale.motion_enabled = motion_enabled
-	scale.set_appraisal(UI.Icons.item(String(sel_row.icon_id)), payout)
+	scale.set_appraisal(UIIcons.texture_at(ItemIcons.id_for(String(sel_row.icon_id)), 36), payout)
 	right_col.add_child(scale)
 
 	# Ruled Washi Daifukucho Receipt Slip (大福帐估价单) with subtle bottom-right vermilion "大福" stamp

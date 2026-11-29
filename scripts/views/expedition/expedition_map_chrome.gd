@@ -215,11 +215,18 @@ static func team_banner_color(team_index: int) -> Color:
 	return Color("b33526") if team_index == 0 else Color("2e5673")
 
 
-static func team_banner_texture(team_index: int, active: bool) -> ImageTexture:
-	var key := "%d_%d" % [team_index, 1 if active else 0]
+static func _banner_rect(image: Image, x: int, y: int, width: int, height: int, color: Color) -> void:
+	var scale := image.get_width() / 22.0
+	var start := Vector2i((Vector2(x, y) * scale).round())
+	var end := Vector2i((Vector2(x + width, y + height) * scale).round())
+	image.fill_rect(Rect2i(start, (end - start).max(Vector2i.ONE)), color)
+
+
+static func team_banner_texture(team_index: int, active: bool, size_px := 22) -> ImageTexture:
+	var key := Vector3i(team_index, int(active), size_px)
 	if _team_cache.has(key):
 		return _team_cache[key]
-	var img := Image.create(22, 22, false, Image.FORMAT_RGBA8)
+	var img := Image.create(size_px, size_px, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
 
 	var pole := Color("3d2b1c") if active else Color("776550")
@@ -234,27 +241,27 @@ static func team_banner_texture(team_index: int, active: bool) -> ImageTexture:
 		var crest := Color("faf2df") if active else Color("efe6d2")
 
 		# 旗杆与横挑杆
-		_vline(img, 5, 3, 19, pole)
-		_vline(img, 6, 4, 19, pole_hi)
-		_hline(img, 4, 7, 19, pole)
-		PixelPainter.rect(img, 5, 1, 2, 2, finial)
-		_hline(img, 6, 17, 4, pole)
+		_banner_rect(img, 5, 3, 1, 17, pole)
+		_banner_rect(img, 6, 4, 1, 16, pole_hi)
+		_banner_rect(img, 4, 19, 4, 1, pole)
+		_banner_rect(img, 5, 1, 2, 2, finial)
+		_banner_rect(img, 6, 4, 12, 1, pole)
 
 		# 主旗布面（微微飘逸的像素边缘）
-		PixelPainter.rect(img, 7, 5, 10, 11, body)
-		_vline(img, 17, 6, 15, shade)
-		_hline(img, 7, 16, 15, shade)
-		_hline(img, 7, 16, 5, hi)
+		_banner_rect(img, 7, 5, 10, 11, body)
+		_banner_rect(img, 17, 6, 1, 10, shade)
+		_banner_rect(img, 7, 15, 10, 1, shade)
+		_banner_rect(img, 7, 5, 10, 1, hi)
 		# 挂绳耳扣
-		PixelPainter.pixel(img, 8, 4, finial); PixelPainter.pixel(img, 12, 4, finial); PixelPainter.pixel(img, 16, 4, finial)
+		_banner_rect(img, 8, 4, 1, 1, finial); _banner_rect(img, 12, 4, 1, 1, finial); _banner_rect(img, 16, 4, 1, 1, finial)
 
 		# 「甲」的中竖伸出外框底部。
-		_vline(img, 9, 7, 11, crest)
-		_vline(img, 15, 7, 11, crest)
-		_hline(img, 9, 15, 7, crest)
-		_hline(img, 9, 15, 9, crest)
-		_hline(img, 9, 15, 11, crest)
-		_vline(img, 12, 7, 13, crest)
+		_banner_rect(img, 9, 7, 1, 5, crest)
+		_banner_rect(img, 15, 7, 1, 5, crest)
+		_banner_rect(img, 9, 7, 7, 1, crest)
+		_banner_rect(img, 9, 9, 7, 1, crest)
+		_banner_rect(img, 9, 11, 7, 1, crest)
+		_banner_rect(img, 12, 7, 1, 7, crest)
 	else:
 		# 乙队：靛金燕尾旗
 		var body := team_banner_color(team_index) if active else Color("8b877c")
@@ -263,33 +270,33 @@ static func team_banner_texture(team_index: int, active: bool) -> ImageTexture:
 		var crest := Color("f3dca4") if active else Color("ece4d2")
 
 		# 旗杆与横挑杆
-		_vline(img, 5, 3, 19, pole)
-		_vline(img, 6, 4, 19, pole_hi)
-		_hline(img, 4, 7, 19, pole)
-		PixelPainter.rect(img, 5, 1, 2, 2, finial)
-		_hline(img, 6, 17, 4, pole)
+		_banner_rect(img, 5, 3, 1, 17, pole)
+		_banner_rect(img, 6, 4, 1, 16, pole_hi)
+		_banner_rect(img, 4, 19, 4, 1, pole)
+		_banner_rect(img, 5, 1, 2, 2, finial)
+		_banner_rect(img, 6, 4, 12, 1, pole)
 
 		# 燕尾旗面（下方 V 形缺口）
-		PixelPainter.rect(img, 7, 5, 10, 9, body)
-		_vline(img, 17, 6, 14, shade)
-		_hline(img, 7, 16, 5, hi)
+		_banner_rect(img, 7, 5, 10, 9, body)
+		_banner_rect(img, 17, 6, 1, 9, shade)
+		_banner_rect(img, 7, 5, 10, 1, hi)
 		# 左侧燕尾
-		PixelPainter.rect(img, 7, 14, 4, 2, body)
-		PixelPainter.rect(img, 7, 16, 2, 1, shade)
+		_banner_rect(img, 7, 14, 4, 2, body)
+		_banner_rect(img, 7, 16, 2, 1, shade)
 		# 右侧燕尾
-		PixelPainter.rect(img, 13, 14, 4, 2, body)
-		PixelPainter.rect(img, 15, 16, 2, 1, shade)
+		_banner_rect(img, 13, 14, 4, 2, body)
+		_banner_rect(img, 15, 16, 2, 1, shade)
 		# 挂绳耳扣
-		PixelPainter.pixel(img, 8, 4, finial); PixelPainter.pixel(img, 12, 4, finial); PixelPainter.pixel(img, 16, 4, finial)
+		_banner_rect(img, 8, 4, 1, 1, finial); _banner_rect(img, 12, 4, 1, 1, finial); _banner_rect(img, 16, 4, 1, 1, finial)
 
 		# 「乙」的折笔从上横向左下，末端向上收钩。
-		_hline(img, 9, 15, 7, crest)
-		_hline(img, 13, 14, 8, crest)
-		_hline(img, 12, 13, 9, crest)
-		_hline(img, 11, 12, 10, crest)
-		_vline(img, 10, 11, 12, crest)
-		_hline(img, 10, 15, 12, crest)
-		_vline(img, 15, 11, 12, crest)
+		_banner_rect(img, 9, 7, 7, 1, crest)
+		_banner_rect(img, 13, 8, 2, 1, crest)
+		_banner_rect(img, 12, 9, 2, 1, crest)
+		_banner_rect(img, 11, 10, 2, 1, crest)
+		_banner_rect(img, 10, 11, 1, 2, crest)
+		_banner_rect(img, 10, 12, 6, 1, crest)
+		_banner_rect(img, 15, 11, 1, 2, crest)
 
 	var tex := ImageTexture.create_from_image(img)
 	_team_cache[key] = tex

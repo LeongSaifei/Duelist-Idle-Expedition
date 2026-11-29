@@ -1979,12 +1979,12 @@ func _draw_day_cell_decor(cell_index: int) -> void:
 
 	var tag_pad_b := 12.0 if is_today else 9.0
 	if is_key_moon:
-		var moon_tex := AlmanacArt.moon_phase_icon_texture(cell_moon_phase, 10, false)
+		var moon_tex := UIIcons.moon_phase(cell_moon_phase, 10, false)
 		var m_off_r := 20.0 if is_today else 18.0
 		var m_off_t := 10.0 if is_today else 8.0
 		cell.draw_texture_rect(moon_tex, Rect2(cell.size.x - m_off_r, m_off_t, 10.0, 10.0), false, Color(1.0, 1.0, 1.0, 0.80))
 	if bool(meta.get("prayer_active", false)):
-		var p_tex := AlmanacArt.teru_bozu_icon_texture(String(meta.get("prayer_mode", "")))
+		var p_tex := UIIcons.teru_bozu(String(meta.get("prayer_mode", "")), 12)
 		var p_off_r := (34.0 if is_key_moon else 20.0) if not is_today else (36.0 if is_key_moon else 22.0)
 		var p_off_t := 9.0 if is_today else 7.0
 		cell.draw_texture_rect(p_tex, Rect2(cell.size.x - p_off_r, p_off_t, 12.0, 12.0), false)
@@ -2114,7 +2114,7 @@ func _refresh_day_sheet() -> void:
 
 	var day_moon := Calendar.moon_phase_at(day_num)
 	if sheet_moon_icon != null and sheet_moon_label != null:
-		sheet_moon_icon.texture = AlmanacArt.moon_phase_icon_texture(float(day_moon.phase), 13, false)
+		sheet_moon_icon.texture = UIIcons.moon_phase(float(day_moon.phase), 13, false)
 		sheet_moon_label.text = String(day_moon.name)
 
 	if is_distant:

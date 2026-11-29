@@ -14,6 +14,7 @@
 
 [sub_resource type="AtlasTexture" id="icon_samurai_book"]
 script = ExtResource("registered_icon")
+size_px = 20
 icon_id = "controls/book"
 
 [node name="CharacterBrowser" type="HBoxContainer"]

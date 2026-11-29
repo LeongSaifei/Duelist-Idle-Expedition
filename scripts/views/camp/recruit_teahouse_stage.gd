@@ -819,7 +819,7 @@ func _draw_foreground_overlay() -> void:
 			_draw_ellipse(ov, center, total_w * 0.5 + 2.0, 6.8, Color(mist_rgb.r, mist_rgb.g, mist_rgb.b, 0.56 * mist_boost), 24)
 
 			# Crisp 14x14 material pixel icon
-			var mat_tex := UI.icon(UI.resource_symbol(String(entry.material)), icon_surface)
+			var mat_tex := UIIcons.texture_at(String(entry.material), 14, icon_surface)
 			if mat_tex != null:
 				ov.draw_texture_rect(mat_tex, Rect2(x0, y0 + 2.0, icon_sz, icon_sz), false)
 

@@ -81,7 +81,8 @@ func _run() -> void:
 	bv.set_pinned_unit(enemy_id)
 	await _frames(3)
 	check(card.visible and card.offset_bottom <= -60.0, "deploy unit inspect card lifts cleanly above the deploy start button")
-	check(layer.unit_inspect_card._pin_label.visible, "pinned unit inspect card displays pin badge")
+	check(card.find_children("*", "Label", true, false).all(func(label): return label.text != "定格"),
+		"pinned unit inspect card has no pin badge")
 	check(not String(layer.unit_inspect_card._stats_label.text).is_empty(), "unit inspect card shows combat stats text")
 
 	# Esc 优先取消定格而不撤出布阵
@@ -115,6 +116,12 @@ func _run() -> void:
 	first_tok.pressed.emit()
 	await _frames(4)
 	check(bv.get_pinned_unit() == first_tok.unit_id, "clicking ally token pins unit inspect card alongside camera follow")
+	check(not card._status_label.text.is_empty() and not card._status_label.text.contains("Esc"),
+		"combat status keeps action text without a shortcut hint")
+	layer.handle_keyboard_back()
+	check(String(bv.get_pinned_unit()).is_empty(), "Esc still unpins the card during combat")
+	bv.set_pinned_unit(first_tok.unit_id)
+	await _frames(3)
 	check(card.visible and card.offset_bottom >= -20.0, "live combat inspect card anchors cleanly in bottom-right corner")
 
 	# 4. 结算态：再战收益 55% 文案清晰、底栏按钮快速显现、败北显示诊因

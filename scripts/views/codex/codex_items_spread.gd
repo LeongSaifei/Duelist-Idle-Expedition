@@ -601,7 +601,7 @@ func _create_item_tile(ent: Dictionary) -> Button:
 
 	var icon := TextureRect.new()
 	icon.name = "Icon"
-	icon.texture = ItemIcons.texture(String(ent.icon_id))
+	icon.texture = UIIcons.item_at(String(ent.icon_id), 48)
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -842,7 +842,7 @@ func _draw_stage_item() -> void:
 	var ent := _active_entry()
 	if ent.is_empty():
 		return
-	var tex := ItemIcons.texture(String(ent.icon_id))
+	var tex := UIIcons.item_at(String(ent.icon_id), 96)
 	if tex == null:
 		return
 	var st := String(ent.state)

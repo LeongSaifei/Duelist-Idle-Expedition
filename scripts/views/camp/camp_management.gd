@@ -1423,7 +1423,7 @@ func _apply_courtyard_text_theme() -> void:
 	for key in ["Gold", "Wood"]:
 		var row := overview.get_node("Income/" + key)
 		var icon: TextureRect = row.get_node("Icon")
-		icon.texture = UI.resource_icon(key.to_lower())
+		icon.texture = UIIcons.texture_at(key.to_lower(), 18, &"dark_color")
 		UI.set_icon_surface(icon, &"dark_color")
 		row.get_node("Unit").add_theme_color_override("font_color", WOOD_WARM)
 		var amount: Label = row.get_node("Amount")

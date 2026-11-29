@@ -13,8 +13,24 @@ extends AtlasTexture
 		variant = value
 		_resolve()
 
+@export_range(1, 512) var size_px := 20:
+	set(value):
+		size_px = value
+		_resolve()
+
+@export_range(0, 512) var height_px := 0:
+	set(value):
+		height_px = value
+		_resolve()
+
+func logical_size() -> Variant:
+	return size_px if height_px == 0 else Vector2i(size_px, height_px)
+
+
 func _resolve() -> void:
-	atlas = UIIcons.texture(icon_id, &"light", variant) if not icon_id.is_empty() else null
+	var extent: Variant = logical_size()
+	# Scene fields and Inspector edits can arrive in any order.
+	atlas = UIIcons.texture_at(icon_id, extent, &"light", variant) if UIIcons.supports_size(icon_id, extent, variant) else null
 	if atlas != null:
 		var symbol := UIIcons.symbol_of(atlas)
 		if not symbol.is_empty():

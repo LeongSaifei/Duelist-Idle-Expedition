@@ -1,6 +1,8 @@
 """Compile assets/icons into exportable Godot references. Run after adding artwork."""
 
 from pathlib import Path
+from hashlib import sha256
+from fnmatch import fnmatchcase
 import argparse
 import json
 import re
@@ -142,7 +144,127 @@ def build_regions(root, directory):
     )
 
 
-def build(root=ROOT):
+def display_pack_specs(root):
+    badges = read(root / "achievements/manifest.json")["entries"]
+    categories = read(root / "achievements/categories/manifest.json")
+    landmarks = read(root / "expedition/landmarks/landmarks.json")
+    return {
+        "achievements": {
+            "config": "achievements/display.json",
+            "catalog": "achievements/manifest.json",
+            "entries": {f"achievements/{key}": (f"achievements/{row['file']}", None) for key, row in badges.items()},
+        },
+        "achievement-categories": {
+            "config": "achievements/categories/display.json",
+            "catalog": "achievements/categories/manifest.json",
+            "entries": {f"achievements/{key}": (row["atlas"], None) for key, row in categories.items()},
+        },
+        "landmarks": {
+            "config": "expedition/landmarks/display.json",
+            "catalog": "expedition/landmarks/landmarks.json",
+            "entries": {f"expedition/{key}": (row["atlas"], row["region"]) for key, row in landmarks.items()},
+            "normal": "../expedition/map/frames/layers/landmarks_normal.png",
+        },
+    }
+
+
+def build_sizes(root, catalog, directory):
+    policy = read(root / "size_policy.json")
+    generated = root / "_generated" / "sizes"
+    manifest = read(generated / "manifest.json")
+    common = {key: info for key, info in catalog.items() if info["category"] in policy["general_purposes"]}
+    if set(common) != set(manifest["entries"]):
+        raise ValueError("Size atlases do not cover every general icon. Run tools/icons/build_icon_sizes.py.")
+    available = {size for entry in manifest["entries"].values() for size in entry["sizes"]}
+    if set(map(int, manifest["atlases"])) != available or set(map(int, manifest["items"])) != set(policy["item_sizes"]):
+        raise ValueError("Size atlas dimensions disagree with the size policy.")
+    for name, digest in manifest["sources"].items():
+        if sha256((root / name).read_bytes()).hexdigest() != digest:
+            raise ValueError(f"{name}: artwork changed. Rebuild the icon sizes.")
+    tracked = set(manifest["sources"])
+    for key, info in common.items():
+        source = root / info["source"]
+        paths = [source, *source.parent.glob("sizes/*.png")]
+        config = source.parent / "icon.json"
+        settings = {}
+        if config.is_file():
+            paths.append(config)
+            settings = read(config)
+        if info.get("frames"):
+            paths.append(root / info["frames"])
+        expected_sizes = sorted(set(policy["general_sizes"]) | set(settings.get("display_sizes", [])))
+        entry = manifest["entries"][key]
+        if entry["sizes"] != expected_sizes or entry["frames"] != (settings.get("frames", 16) if info.get("frames") else 0):
+            raise ValueError(f"{source}: registered sizes or animation frames have not been compiled.")
+        if any(path.relative_to(root).as_posix() not in tracked for path in paths):
+            raise ValueError(f"{source}: uncompiled size artwork.")
+    for group, prefix in [("atlases", ""), ("items", "items-")]:
+        for size, digest in manifest[group].items():
+            if sha256((generated / f"{prefix}{size}.png").read_bytes()).hexdigest() != digest:
+                raise ValueError(f"{group} {size}: generated size atlas was modified.")
+    rows = {key: str(value["row"]) for key, value in manifest["entries"].items()}
+    by_image = {info["source"]: manifest["entries"][key]["sizes"] for key, info in common.items()}
+    displays, display_atlases, landmark_normals = {}, {}, {}
+    for group, spec in display_pack_specs(root).items():
+        saved = manifest["display"][group]
+        sizes = read(root / spec["config"])["sizes"]
+        if set(map(int, saved["atlases"])) != set(sizes) or set(saved["cells"]) != set(spec["entries"]):
+            raise ValueError(f"{group}: out-of-date display atlas coverage.")
+        required = {spec["config"], spec["catalog"], *(image for image, _ in spec["entries"].values())}
+        if "normal" in spec:
+            required.add(spec["normal"])
+            if set(map(int, saved["normals"])) != set(sizes):
+                raise ValueError(f"{group}: missing display normal atlases.")
+        if not required <= tracked:
+            raise ValueError(f"{group}: untracked display source artwork.")
+        for kind, files in ((group, saved["atlases"]), ("landmark-normals", saved.get("normals", {}))):
+            for size, digest in files.items():
+                name = f"{kind}-{size}.png"
+                width, height = png_size(generated / name)
+                cell = int(size) + 2
+                if sha256((generated / name).read_bytes()).hexdigest() != digest or any(
+                    min(x, y) < 0 or (x + 1) * cell > width or (y + 1) * cell > height
+                    for x, y in saved["cells"].values()
+                ):
+                    raise ValueError(f"{name}: modified or invalid display atlas.")
+                reference = preload(f"_generated/sizes/{name}")
+                if kind == group:
+                    display_atlases[f"{group}/{size}"] = reference
+                else:
+                    landmark_normals[size] = reference
+        for id, (x, y) in saved["cells"].items():
+            displays[id] = f'["{group}", Vector2i({x}, {y})]'
+            directory.entries[id]["sizes"] = sizes
+    for id, entry in directory.entries.items():
+        if "sizes" in entry:
+            continue
+        if entry.get("image") in by_image:
+            entry["sizes"] = by_image[entry["image"]]
+        elif id.startswith(("items/", "keepsakes/")):
+            entry["sizes"] = policy["item_sizes"]
+        else:
+            specialty = {size for pattern, sizes in policy["specialty"].items() if fnmatchcase(id, pattern) for size in sizes}
+            if specialty:
+                entry["sizes"] = sorted(specialty, key=str)
+        if "inventory" in entry.get("variants", []):
+            entry["variant_sizes"] = {"inventory": policy["item_sizes"]}
+    return (
+        "# Generated by tools/icons/build_icon_index.py\n@tool\nextends RefCounted\n\n"
+        + "const GENERAL_SIZES := " + json.dumps(policy["general_sizes"]) + "\n"
+        + "const ITEM_SIZES := " + json.dumps(policy["item_sizes"]) + "\n"
+        + table("SPECIALTY", {key: json.dumps(sizes) for key, sizes in policy["specialty"].items()})
+        + table("ROWS", rows)
+        + table("EXTRA", {key: json.dumps([size for size in entry["sizes"] if size not in policy["general_sizes"]])
+                          for key, entry in manifest["entries"].items() if len(entry["sizes"]) > len(policy["general_sizes"])})
+        + table("GENERAL", {size: preload(f"_generated/sizes/{size}.png") for size in manifest["atlases"]})
+        + table("ITEMS", {size: preload(f"_generated/sizes/items-{size}.png") for size in manifest["items"]})
+        + table("DISPLAY_CELLS", displays)
+        + table("DISPLAY_ATLASES", display_atlases)
+        + table("LANDMARK_NORMALS", landmark_normals).removesuffix("\n")
+    )
+
+
+def build(root=ROOT, include_sizes=True):
     directory = Directory(root)
     surfaces = {}
     symbols, aliases, catalog, metadata, clips = {}, {}, {}, {}, {}
@@ -260,6 +382,7 @@ def build(root=ROOT):
     gd += table("RESOURCE_ALIASES", resource_aliases)
     providers = {}
     by_id = {}
+    sized_provider_ids = {}
     for purpose in PURPOSES:
         path = root / purpose / "provider.json"
         if path.exists():
@@ -274,11 +397,22 @@ def build(root=ROOT):
                     keys = [row["id"] for row in rows]
                 else:
                     keys = [series["prefix"] + str(i) for i in range(series["count"])]
+                variants = series.get("variants", [])
+                sizes = series.get("sizes")
+                if sizes is not None and (
+                    not isinstance(sizes, list)
+                    or not sizes
+                    or any(type(size) is not int or size <= 0 for size in sizes)
+                    or sizes != sorted(set(sizes))
+                ):
+                    raise ValueError(f"{path}: provider sizes must be positive, unique and sorted")
                 for key in keys:
                     id = f"{purpose}/{key}"
-                    directory.add(
-                        id, path, provider=purpose, variants=series.get("variants", [])
-                    )
+                    fields = dict(provider=purpose, variants=variants)
+                    if sizes is not None:
+                        fields["sizes"] = sizes
+                        sized_provider_ids[id] = json.dumps(dict(sizes=sizes, variants=variants))
+                    directory.add(id, path, **fields)
                     by_id[id] = json.dumps(purpose)
     stamp_pack = root / "almanac/stamps.tres"
     stamps = {}
@@ -288,6 +422,7 @@ def build(root=ROOT):
     for key, variants in stamps.items():
         directory.add("almanac/" + key, stamp_pack, variants=variants)
     gd += table("PROVIDER_IDS", by_id)
+    gd += table("SIZED_PROVIDER_IDS", sized_provider_ids)
     gd += table("PROVIDERS", providers)
     gd += table("BADGES", badges) + table("ITEM_SLOTS", slots)
     gd += f"const ITEM_ATLAS := {preload('items/' + pack['atlas'])}\nconst ITEM_TILE := {pack['tile']}\n"
@@ -332,6 +467,9 @@ def build(root=ROOT):
         ):
             directory.entries[id]["variants"] = ["inventory"]
     captions = {k: metadata.get(k, {}).get("caption", k) for k in catalog}
+    sized = {}
+    if include_sizes and (root / "size_policy.json").is_file():
+        sized["sizes.gd"] = build_sizes(root, catalog, directory)
     return {
         "directory.json": dump(dict(sorted(directory.entries.items()))),
         "palette.gd": "@tool\nextends RefCounted\n\n"
@@ -343,13 +481,20 @@ def build(root=ROOT):
         "source/catalog.json": dump({"version": 2, "icons": catalog}),
         "source/manifest.json": dump(captions),
         "frames/manifest.json": dump(metadata),
+        **sized,
     }
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--rebuild-sizes", action="store_true", help="Compile size-specific artwork before publishing the index")
     args = parser.parse_args()
+    if args.rebuild_sizes:
+        if args.check:
+            parser.error("--check and --rebuild-sizes cannot be used together")
+        from build_icon_sizes import main as compile_sizes
+        compile_sizes()
     outputs = build()
     changed = {
         name: text

@@ -125,7 +125,6 @@ func _bind_icon(control: Control) -> void:
 	elif control is LineEdit:
 		property = "right_icon"
 		symbol = IconPlayer.symbol_for(control.right_icon)
-		control.icon_expand_mode=LineEdit.EXPAND_MODE_FIT_TO_TEXT
 	if symbol.is_empty():
 		return
 	control.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -136,7 +135,11 @@ func _bind_icon(control: Control) -> void:
 	elif surface == &"":
 		surface = &"light"
 	var player := IconPlayer.new()
-	player.configure(control, property, symbol, surface)
+	var source: Texture2D = control.get(property)
+	var extent := int(control.get_meta("ui_icon_size", source.get_meta("ui_icon_size", 0)))
+	if source is RegisteredIcon:
+		extent = source.size_px
+	player.configure(control, property, symbol, surface, extent)
 	player.set_enabled(enabled and not (control is BaseButton and control.disabled))
 	control.set_meta("ui_icon_player", player)
 	if surface != &"light":

@@ -15,38 +15,47 @@
 
 [sub_resource type="AtlasTexture" id="icon_expand"]
 script = ExtResource("registered_icon")
+size_px = 18
 icon_id = "camp/expand"
 
 [sub_resource type="AtlasTexture" id="icon_reward"]
 script = ExtResource("registered_icon")
+size_px = 16
 icon_id = "system/history"
 
 [sub_resource type="AtlasTexture" id="icon_capacity_Training"]
 script = ExtResource("registered_icon")
+size_px = 18
 icon_id = "camp/training"
 
 [sub_resource type="AtlasTexture" id="icon_capacity_Party"]
 script = ExtResource("registered_icon")
+size_px = 18
 icon_id = "camp/party"
 
 [sub_resource type="AtlasTexture" id="icon_capacity_Roster"]
 script = ExtResource("registered_icon")
+size_px = 18
 icon_id = "camp/member"
 
 [sub_resource type="AtlasTexture" id="icon_capacity_Jobs"]
 script = ExtResource("registered_icon")
+size_px = 18
 icon_id = "camp/classes"
 
 [sub_resource type="AtlasTexture" id="icon_recruit"]
 script = ExtResource("registered_icon")
+size_px = 18
 icon_id = "camp/recruit"
 
 [sub_resource type="AtlasTexture" id="icon_bag"]
 script = ExtResource("registered_icon")
+size_px = 18
 icon_id = "resources/wood"
 
 [sub_resource type="AtlasTexture" id="icon_close_icon"]
 script = ExtResource("registered_icon")
+size_px = 12
 icon_id = "controls/close"
 
 [node name="CampPage" type="Control" unique_id=770041894]

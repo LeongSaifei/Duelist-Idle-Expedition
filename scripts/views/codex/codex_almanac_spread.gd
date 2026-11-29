@@ -882,7 +882,7 @@ func _refresh_detail() -> void:
 
 	if stage != null:
 		var bg_tex := AlmanacArtHelper.showcase_backdrop_texture(mood, s_idx, lit)
-		var st_tex := AlmanacArtHelper.entry_stamp_texture(ent)
+		var st_tex := AlmanacArtHelper.entry_stamp_texture(ent, 72)
 		stage.configure(ent, bg_tex, st_tex)
 		stage.set_motion(motion_enabled and is_visible_in_tree())
 

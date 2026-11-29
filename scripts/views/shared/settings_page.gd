@@ -631,9 +631,9 @@ func _setup_pages() -> void:
 	# FPS choices use the same carved plaque as the scale selector.
 	_setup_fps_segment()
 
-	# Canonical pixel antique bronze bell mute button (UI.icon("audio"/"mute")) + channel wave icon + brass vernier volume gauge.
-	_bell_tex = UI.icon("audio")
-	_bell_muted_tex = UI.icon("mute")
+	# Canonical pixel antique bronze bell mute button + channel wave icon + brass vernier volume gauge.
+	_bell_tex = UIIcons.texture_at("audio", 18)
+	_bell_muted_tex = UIIcons.texture_at("mute", 18)
 	var mute_btn: Button = $Main/Body/Pages/Display/Content/VolumeRow/MuteButton
 	mute_btn.icon = _bell_tex
 	mute_btn.expand_icon = true

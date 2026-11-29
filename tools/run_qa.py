@@ -82,7 +82,8 @@ def _run_step(name: str, cmd: list[str], fail_patterns: tuple[str, ...] = ()) ->
         return False, time.monotonic() - t0, "\n".join([f"{name} timed out after {limit}s", *logs])
     dt = time.monotonic() - t0
     combined = (proc.stdout or "") + ("\n" + proc.stderr if proc.stderr else "")
-    ok = proc.returncode == 0
+    unknown_icon_size = "Unregistered display size for icon"
+    ok = proc.returncode == 0 and unknown_icon_size not in combined
     for pat in fail_patterns:
         if pat in combined:
             ok = False
@@ -92,7 +93,7 @@ def _run_step(name: str, cmd: list[str], fail_patterns: tuple[str, ...] = ()) ->
         return ok, dt, summary
     important = [
         l for l in lines
-        if any(tok in l for tok in ("FAIL:", "SCRIPT ERROR", "Parse Error", "Compile Error", "RESULT:", "FAILED", DUPLICATE_DIALOG, *EXIT_LEAK_MESSAGES))
+        if any(tok in l for tok in ("FAIL:", "SCRIPT ERROR", "Parse Error", "Compile Error", "RESULT:", "FAILED", unknown_icon_size, DUPLICATE_DIALOG, *EXIT_LEAK_MESSAGES))
     ][:12]
     tail_lines = lines[-6:]
     chosen = important + [l for l in tail_lines if l not in important]

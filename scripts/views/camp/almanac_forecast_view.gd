@@ -212,7 +212,7 @@ func mount(details: VBoxContainer, colophon_idx: int, month_panel: PanelContaine
 	teru_bozu_btn.name = "TeruBozuBtn"
 	teru_bozu_btn.set_meta("ui_custom_audio", true)
 	teru_bozu_btn.text = GameText.camp_ui("almanac_forecast_view.mount.teru_bozu_btn_text")
-	teru_bozu_btn.icon = AlmanacArt.teru_bozu_icon_texture("")
+	teru_bozu_btn.icon = UIIcons.teru_bozu("", 14)
 	teru_bozu_btn.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	teru_bozu_btn.add_theme_constant_override("h_separation", 4)
 	teru_bozu_btn.add_theme_constant_override("icon_max_width", 14)
@@ -608,7 +608,7 @@ func apply_moment() -> void:
 	var wind_dir := GameText.camp_ui("almanac_forecast_view.apply_moment.wind_dir") if wind < -0.02 else (GameText.camp_ui("almanac_forecast_view.apply_moment.wind_dir_2") if wind > 0.02 else GameText.camp_ui("almanac_forecast_view.apply_moment.wind_dir_3"))
 	wind_val.text = GameText.camp_ui("almanac_forecast_view.apply_moment.wind_dir_3") if strength == 0 else "%s %d%%" % [wind_dir, strength]
 	hum_val.text = "%d%%" % roundi(float(intra.get("humidity", 0.5)) * 100.0)
-	moon_icon.texture = AlmanacArt.moon_phase_icon_texture(float(moon.phase), 12, false)
+	moon_icon.texture = UIIcons.moon_phase(float(moon.phase), 12, false)
 	moon_val.text = "%s" % String(moon.name)
 
 	var fest_id := String(cond.get("festival_id", ""))
@@ -672,7 +672,7 @@ func refresh_all() -> void:
 	if teru_bozu_btn != null:
 		var prayer_valid := calendar.prayer_target_day == today_day_num or calendar.prayer_target_day == today_day_num + 1
 		var p_mode := calendar.prayer_mode if prayer_valid else ""
-		teru_bozu_btn.icon = AlmanacArt.teru_bozu_icon_texture(p_mode)
+		teru_bozu_btn.icon = UIIcons.teru_bozu(p_mode, 14)
 		match p_mode:
 			"sunny":
 				teru_bozu_btn.text = GameText.camp_ui("almanac_forecast_view.refresh_all.teru_bozu_btn_text")
@@ -788,7 +788,7 @@ func refresh_all() -> void:
 			next_festival_day_num = today_day_num + look
 			break
 	if not next_fest_id.is_empty():
-		countdown_icon.texture = AlmanacArt.calendar_icon_texture(next_fest_id)
+		countdown_icon.texture = AlmanacArt.calendar_icon_texture(next_fest_id, 14)
 		countdown_icon.visible = true
 		if next_fest_days == 0:
 			countdown_label.text = GameText.camp_ui("almanac_forecast_view.refresh_all.countdown_label_text") % next_fest_name

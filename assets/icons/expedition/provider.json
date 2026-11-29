@@ -1,0 +1,33 @@
+{
+  "script": "map_icons.gd",
+  "series": [
+    {
+      "prefix": "team_banner_",
+      "count": 2,
+      "variants": [
+        "inactive"
+      ],
+      "sizes": [
+        16,
+        20,
+        22,
+        26,
+        32
+      ]
+    },
+    {
+      "prefix": "frontier_flag_",
+      "count": 1,
+      "variants": [
+        "inactive"
+      ]
+    },
+    {
+      "prefix": "region_crest_",
+      "count": 10,
+      "variants": [
+        "inactive"
+      ]
+    }
+  ]
+}

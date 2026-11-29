@@ -6,7 +6,6 @@ const Model = preload("res://scripts/models/game_model.gd")
 const Provider = preload("res://scripts/models/expedition_provider.gd")
 const Controller = preload("res://scripts/controllers/expedition_controller.gd")
 const Expedition = preload("res://scripts/models/expedition.gd")
-const ItemIcons = preload("res://scripts/views/shared/item_icons.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 
 var checks := 0
@@ -188,7 +187,7 @@ func _run() -> void:
 	whet_row.pressed.emit()
 	await _frames(3)
 	check(not page.oil_slip.visible, "ui: applying oil closes slip smoothly")
-	check(page.oil_button.text.contains("余") and page._oil_pill_icon.texture == ItemIcons.texture("oil_whetstone") and page._oil_active_dot.visible, "ui: active oil swaps top icon to colored pixel flask and shows remaining charges below")
+	check(page.oil_button.text.contains("余") and page._oil_pill_icon.texture == UIIcons.item_at("oil_whetstone", 20) and page._oil_active_dot.visible, "ui: active oil swaps top icon to colored pixel flask and shows remaining charges below")
 
 	# 再次打开药油浮笺后 Esc 收起
 	page.oil_button.pressed.emit()

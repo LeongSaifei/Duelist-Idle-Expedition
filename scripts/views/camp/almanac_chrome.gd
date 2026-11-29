@@ -298,10 +298,10 @@ class ForecastDayRow extends Control:
 		var w_name := String(data.get("weather_name", ""))
 		draw_string(f_body, Vector2(166.0, mid_y + 5.0), w_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, INK_DARK)
 		if bool(data.get("prayer_active", false)):
-			var p_tex := AlmanacArt.teru_bozu_icon_texture(String(data.get("prayer_mode", "")))
+			var p_tex := UIIcons.teru_bozu(String(data.get("prayer_mode", "")), 14)
 			draw_texture_rect(p_tex, Rect2(207.0, floorf(mid_y - 7.0), 14.0, 14.0), false)
 		if bool(data.get("is_key_moon", false)):
-			var m_tex := AlmanacArt.moon_phase_icon_texture(float(data.get("moon_phase", 0.5)), 10, false)
+			var m_tex := UIIcons.moon_phase(float(data.get("moon_phase", 0.5)), 10, false)
 			draw_texture_rect(m_tex, Rect2(224.0, floorf(mid_y - 5.0), 10.0, 10.0), false)
 
 		# Column 3 (x = 248..466): Normalized 8-day temperature range track & refined 5px silk gradient bar

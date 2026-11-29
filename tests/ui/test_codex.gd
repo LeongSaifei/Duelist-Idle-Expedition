@@ -368,13 +368,13 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 		for collected in [false, true]:
 			entry.collected = collected
 			var stamp: Texture2D = AlmanacArtHelper.entry_stamp_texture(entry)
-			all_stamps_ok = all_stamps_ok and stamp is AtlasTexture and stamp.get_size() == Vector2(24, 24)
+			all_stamps_ok = all_stamps_ok and stamp != null and stamp.get_size() == Vector2(48, 48)
 		if entry.category == AlmanacCatalog.CAT_TERMS:
 			entry.active = true
 			var current_stamp: Texture2D = AlmanacArtHelper.entry_stamp_texture(entry)
-			all_stamps_ok = all_stamps_ok and current_stamp is AtlasTexture and current_stamp.get_size() == Vector2(24, 24)
+			all_stamps_ok = all_stamps_ok and current_stamp != null and current_stamp.get_size() == Vector2(48, 48)
 	check.call(all_stamps_ok and AlmanacArtHelper.showcase_backdrop_texture("rainbow", 0, true).get_size() == Vector2(224, 98),
-		"codex art: all 53 entries load their 24x24 atlas textures, including current solar terms")
+		"codex art: all 53 entries resolve the 48px stamp grid, including current solar terms")
 	var mock_chronicle := {
 		"phenomena": ["rainbow", "full_moon"],
 		"spells": ["sakura_blizzard"],

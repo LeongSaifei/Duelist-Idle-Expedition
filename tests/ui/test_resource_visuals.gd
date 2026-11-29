@@ -94,7 +94,10 @@ func run(tree: SceneTree,check: Callable) -> void:
  check.call(game.refs.gold.tooltip_text.is_empty() and game.refs.gold_icon.tooltip_text.is_empty(),"resource: header labels and icons show no stock tooltip")
  game.render(model.snapshot())
  var browser=game.refs.roster_browser
- check.call(game.refs.search.icon_expand_mode==LineEdit.EXPAND_MODE_FIT_TO_TEXT and game.refs.search.get_combined_minimum_size().y<=44,"resource: high-density search art does not increase field height")
+ check.call(game.refs.search.icon_expand_mode!=LineEdit.EXPAND_MODE_FIT_TO_TEXT
+  and game.refs.search.right_icon.get_size()==Vector2(16,16)
+  and game.refs.search.get_combined_minimum_size().y<=44,
+  "resource: the registered 16px search icon fits without changing field height")
  check.call(not browser.balance.visible and game.refs.upgrade_preview.text.count("[img ")==1 and game.refs.upgrade_preview.tooltip_text.is_empty(),"resource: residence prioritizes actual cost and shows no tooltip for affordable costs")
  browser.set_growth_tab_silent(1)
  check.call(game.refs.forge_preview.text.count("[img ")==2 and game.refs.forge_preview.source_text.contains("铁锭"),"resource: enhancement cost shows both currency and the correct material")
@@ -150,7 +153,7 @@ func run(tree: SceneTree,check: Callable) -> void:
  var receipt=game.refs.offline_receipt
  receipt.set_motion_enabled(false)
  game.offline_reward={"seconds":1800,"gold":1200,"wood":800};game.show_offline()
- check.call(receipt.visible and not game.refs.modal_body.visible and receipt.gold.text=="+1,200" and receipt.wood.text=="+800" and receipt.get_node("Rewards/Gold/Content/Caption/Icon").texture==UI.icon("coin") and receipt.get_node("Rewards/Wood/Content/Caption/Icon").texture==UI.icon("wood"),"resource: offline receipt shows actual credited values and canonical currency imagery")
+ check.call(receipt.visible and not game.refs.modal_body.visible and receipt.gold.text=="+1,200" and receipt.wood.text=="+800" and UIIcons.symbol_of(receipt.get_node("Rewards/Gold/Content/Caption/Icon").texture)=="coin" and UIIcons.symbol_of(receipt.get_node("Rewards/Wood/Content/Caption/Icon").texture)=="wood" and receipt.get_node("Rewards/Gold/Content/Caption/Icon").texture.get_size()==Vector2(24,24),"resource: offline receipt shows actual credited values and canonical currency imagery")
  game.offline_reward={"seconds":28800,"gold":123456789012,"wood":98765432109,"materials":["铁锭 +640","星尘 +320"],"metals":1};game.show_offline()
  await tree.process_frame;await tree.process_frame
  check.call(receipt.gold.text=="+123B" and receipt.wood.text=="+98.7B" and receipt.get_node("Rewards/Gold").tooltip_text.is_empty() and receipt.get_node("Rewards/Wood").tooltip_text.is_empty(),"resource: large offline totals stay compact without stock tooltips")

@@ -9,6 +9,7 @@ static var frame_cache := {}
 var owner_ref: WeakRef
 var property := "icon"
 var symbol := ""
+var size_px := 0
 var surface: StringName = &"light"
 var texture: Texture2D
 var frames: Array[Texture2D] = []
@@ -24,13 +25,20 @@ static func symbol_for(source: Texture2D) -> String:
 	var key := Icons.symbol_of(source)
 	return key if (not key.is_empty() and BANK.has_animation(key)) else ""
 
-static func make_frames(key: String, target_surface: StringName = &"light") -> Array[Texture2D]:
+static func make_frames(key: String, target_surface: StringName = &"light", extent := 0) -> Array[Texture2D]:
 	if not BANK.has_animation(key):
 		return []
 	var resolved := IconSurface.resolve_surface(key, target_surface)
-	var cache_key := key if resolved == &"light" else "%s::%s" % [key, String(resolved)]
+	var cache_key := "%s::%s::%d" % [key, resolved, extent]
 	if not frame_cache.has(cache_key):
-		if resolved == &"light":
+		if extent > 0:
+			var sized: Array[Texture2D] = []
+			var neutral := Icons.texture_at(key, extent, resolved)
+			var count := BANK.get_frame_count(key)
+			for index in count:
+				sized.append(neutral if index == 0 or index == count - 1 else Icons.frame_at(key, extent, index, resolved))
+			frame_cache[cache_key] = sized
+		elif resolved == &"light":
 			# AnimatedTexture proxies do not preserve AtlasTexture UV regions.
 			# Extract each high-density frame once, then share those tiny textures globally.
 			var first: AtlasTexture = BANK.get_frame_texture(key, 0)
@@ -64,11 +72,11 @@ static func make_frames(key: String, target_surface: StringName = &"light") -> A
 			frame_cache[cache_key] = adapted
 	return frame_cache[cache_key]
 
-func configure(owner: Control, target_property: String, key: String, target_surface: StringName = &"light") -> void:
+func configure(owner: Control, target_property: String, key: String, target_surface: StringName = &"light", extent := 0) -> void:
 	owner_ref = weakref(owner)
 	property = target_property
 	surface = IconSurface.resolve_surface(key, target_surface)
-	set_symbol(key, surface)
+	set_symbol(key, surface, extent)
 	owner.visibility_changed.connect(_visibility_changed)
 	owner.tree_entered.connect(_attach_window)
 	owner.tree_exiting.connect(_detach_window)
@@ -83,17 +91,17 @@ func set_surface(target_surface: StringName) -> void:
 		return
 	surface = resolved
 	if playing:
-		frames = make_frames(symbol, surface)
+		frames = make_frames(symbol, surface, size_px)
 		texture = frames[current_frame]
 	else:
 		frames = []
 		current_frame = 0
-		texture = UI.icon(symbol, surface)
+		texture = _neutral()
 	var owner: Control = owner_ref.get_ref() if owner_ref != null else null
 	if is_instance_valid(owner) and owner.get(property) != texture:
 		owner.set(property, texture)
 
-func set_symbol(key: String, target_surface: StringName = &"") -> void:
+func set_symbol(key: String, target_surface: StringName = &"", extent := -1) -> void:
 	if not BANK.has_animation(key):
 		stop()
 		# Frames are shared through frame_cache. Release only this player's reference.
@@ -101,14 +109,16 @@ func set_symbol(key: String, target_surface: StringName = &"") -> void:
 		symbol = ""
 		return
 	var next_surface := IconSurface.resolve_surface(key, target_surface if target_surface != &"" else surface)
-	var changed := symbol != key or surface != next_surface or texture == null
+	var next_size := size_px if extent < 0 else extent
+	var changed := symbol != key or surface != next_surface or size_px != next_size or texture == null
 	if changed:
 		symbol = key
+		size_px = next_size
 		surface = next_surface
 		stop()
 		frames = []
 		current_frame = 0
-		texture = UI.icon(key, surface)
+		texture = _neutral()
 		duration = 0.0
 		for index in BANK.get_frame_count(key):
 			duration += BANK.get_frame_duration(key, index) / BANK.get_animation_speed(key)
@@ -117,6 +127,10 @@ func set_symbol(key: String, target_surface: StringName = &"") -> void:
 		owner.set(property, texture)
 	if changed and hovering and enabled:
 		play()
+
+func _neutral() -> Texture2D:
+	return Icons.texture_at(symbol, size_px, surface) if size_px > 0 else UI.icon(symbol, surface)
+
 
 func set_enabled(value: bool) -> void:
 	if enabled == value:
@@ -144,7 +158,7 @@ func play() -> bool:
 		return false
 	stop()
 	if frames.is_empty():
-		frames = make_frames(symbol, surface)
+		frames = make_frames(symbol, surface, size_px)
 	playing = true
 	_show_frame(0)
 	playback = TweenSlots.restart_tween(owner, &"playback")

@@ -13,14 +13,17 @@
 
 [sub_resource type="AtlasTexture" id="icon_samurai_member"]
 script = ExtResource("registered_icon")
+size_px = 20
 icon_id = "camp/member"
 
 [sub_resource type="AtlasTexture" id="icon_samurai_monster"]
 script = ExtResource("registered_icon")
+size_px = 20
 icon_id = "combat/monster"
 
 [sub_resource type="AtlasTexture" id="icon_samurai_skill"]
 script = ExtResource("registered_icon")
+size_px = 20
 icon_id = "combat/skill"
 
 [node name="EnemyGallery" instance=ExtResource("browser")]

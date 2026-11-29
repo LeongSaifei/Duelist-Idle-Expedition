@@ -21,7 +21,6 @@ const UIIcons = preload("res://scripts/views/shared/ui_icons.gd")
 const ItemIcons = preload("res://scripts/views/shared/item_icons.gd")
 const Habitat = preload("res://scripts/views/codex/codex_habitat.gd")
 const CodexCard = preload("res://scripts/views/codex/codex_card.gd")
-const MapChrome = preload("res://scripts/views/expedition/expedition_map_chrome.gd")
 const MotionGuard := preload("res://scripts/views/shared/motion_guard.gd")
 const ExpeditionAmbientAudio = preload("res://scripts/views/expedition/expedition_ambient_audio.gd")
 const ArtifactBtn = preload("res://scripts/views/camp/camp_tea_artifact_btn.gd")
@@ -311,7 +310,7 @@ func _refresh_chapter_bar() -> void:
 	var unlocked := bool(active_info.get("unlocked", true))
 	chapter_label.text = str(active_info.get("region_name", ""))
 	if chapter_crest != null:
-		chapter_crest.texture = MapChrome.region_crest_texture(_chapter_region_idx, unlocked)
+		chapter_crest.texture = UIIcons.region_crest(_chapter_region_idx, 30, unlocked)
 	if chapter_beads != null:
 		chapter_beads.queue_redraw()
 	_sync_chapter_trigger_size()
@@ -321,7 +320,7 @@ func _refresh_chapter_bar() -> void:
 		if frontier_button.visible:
 			var at_frontier: bool = map_view.is_location_centered(fid) and str(_selected_details.get("id", "")) == fid
 			frontier_button.modulate.a = 0.52 if at_frontier else 1.0
-			frontier_button.icon = MapChrome.frontier_flag_texture(not at_frontier)
+			frontier_button.icon = UIIcons.frontier_flag(not at_frontier)
 	chapter_button.disabled = summary.size() <= 1
 	_apply_region_ui_theme(_chapter_region_idx)
 	_sync_ambient_audio()

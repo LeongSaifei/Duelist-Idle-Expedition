@@ -46,7 +46,7 @@ static func _add_hall_income_rate(income: HBoxContainer, resource: String) -> La
 
 	var amount := _hall_income_label("")
 	rate.add_child(amount)
-	rate.add_child(UI.texture_rect(UI.resource_icon(resource), 14))
+	rate.add_child(UI.icon_rect(resource, 14))
 	rate.add_child(_hall_income_label(GameText.camp_ui("camp_management_interiors.add_hall_income_rate")))
 	return amount
 

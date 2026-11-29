@@ -14,7 +14,6 @@ const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
 const CraftButtons = preload("res://scripts/views/camp/camp_craft_buttons.gd")
 const ForgeButtons = preload("res://scripts/views/forge/forge_craft_buttons.gd")
-const MapChrome = preload("res://scripts/views/expedition/expedition_map_chrome.gd")
 
 const WALNUT_TEX: Texture2D = preload("res://assets/ui/textures/walnut_grain.png")
 
@@ -658,7 +657,7 @@ func _rebuild_grid() -> void:
 		var cell := ShopCraftChrome.PaulowniaCubbyCell.new()
 		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cell.item_name = CopyFormat.split_meta(String(s.name), true, 1)[0]
-		cell.icon_tex = UI.Icons.item(String(s.get("icon_id", "coin")))
+		cell.icon_tex = UIIcons.texture_at(ItemIcons.id_for(String(s.get("icon_id", "coin"))), 48)
 		cell.qty = int(s.get("qty", 0))
 		cell.rarity = String(s.get("rarity", "common"))
 		cell.owner_str = String(s.get("owner", ""))
@@ -701,7 +700,7 @@ func _rebuild_detail() -> void:
 	if slot.is_empty():
 		detail_title.text = GameText.shop_bag_ui("bag_page.build_ui.detail_title_text")
 		detail_meta.text = GameText.shop_bag_ui("bag_page.rebuild_detail.detail_meta_text")
-		showcase_stage.set_artifact(UI.Icons.item("coin"), "common", GameText.shop_bag_ui("bag_page.rebuild_detail"), "", CopyCatalog.BAG["empty_bag_title"])
+		showcase_stage.set_artifact(UIIcons.item_at("coin", 68), "common", GameText.shop_bag_ui("bag_page.rebuild_detail"), "", CopyCatalog.BAG["empty_bag_title"])
 		var l := Label.new()
 		l.text = GameText.shop_bag_ui("bag_page.rebuild_detail.l_text")
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -730,7 +729,7 @@ func _rebuild_detail() -> void:
 	var stage_badge := (GameText.shop_bag_ui("bag_page.rebuild_detail.stage_badge") if bool(slot.get("equipped", false)) else GameText.shop_bag_ui("bag_page.rebuild_detail.stage_badge_2")) if kind == "keepsake" else (GameText.shop_bag_ui("bag_page.rebuild_detail_4") % ResourceText.compact_amount(qty))
 	var stage_sub := (CopyFormat.meta(String(slot.get("npc_name", "")), String(slot.get("npc_title", "")))) if kind == "keepsake" else String(slot.get("short", ""))
 	showcase_stage.set_artifact(
-		UI.Icons.item(String(slot.get("icon_id", "coin"))),
+		UIIcons.texture_at(ItemIcons.id_for(String(slot.get("icon_id", "coin"))), 68),
 		rar,
 		GameText.shop_bag_ui("bag_page.rebuild_detail_5") if kind == "keepsake" else ItemIcons.rarity_label(rar),
 		stage_badge,
@@ -743,7 +742,7 @@ func _rebuild_detail() -> void:
 	if desc.contains("[[icon:"):
 		var rich_desc := ResourceText.new()
 		rich_desc.role = &"body"
-		rich_desc.icon_extent = 13
+		rich_desc.icon_extent = 14
 		rich_desc.add_theme_color_override("default_color", UI.INK)
 		washi_body.add_child(rich_desc)
 		rich_desc.add_theme_font_size_override("normal_font_size", 12)
@@ -1512,7 +1511,7 @@ func _build_oil_controls(slot: Dictionary) -> void:
 		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		tbtn.add_child(tr)
 
-		tr.add_child(UI.texture_rect(MapChrome.team_banner_texture(t, true), 22))
+		tr.add_child(UI.texture_rect(UIIcons.team_banner(t, 22), 22))
 
 		var tc := VBoxContainer.new()
 		tc.size_flags_horizontal = Control.SIZE_EXPAND_FILL

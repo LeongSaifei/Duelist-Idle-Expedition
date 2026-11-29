@@ -13,59 +13,108 @@
 
 [sub_resource type="AtlasTexture" id="icon_restore"]
 script = ExtResource("registered_icon")
+size_px = 16
 icon_id = "system/restore"
 
 [sub_resource type="AtlasTexture" id="icon_compact"]
 script = ExtResource("registered_icon")
+size_px = 16
 icon_id = "system/compact"
 
 [sub_resource type="AtlasTexture" id="icon_save"]
 script = ExtResource("registered_icon")
+size_px = 16
 icon_id = "system/save"
 
 [sub_resource type="AtlasTexture" id="icon_exit"]
 script = ExtResource("registered_icon")
+size_px = 16
 icon_id = "system/exit"
 
 [sub_resource type="AtlasTexture" id="icon_book"]
 script = ExtResource("registered_icon")
+size_px = 18
 icon_id = "controls/book"
 
 [sub_resource type="AtlasTexture" id="icon_display"]
 script = ExtResource("registered_icon")
+size_px = 20
 icon_id = "system/display"
 
 [sub_resource type="AtlasTexture" id="icon_pin"]
 script = ExtResource("registered_icon")
+size_px = 20
 icon_id = "system/pin"
 
 [sub_resource type="AtlasTexture" id="icon_motion"]
 script = ExtResource("registered_icon")
+size_px = 20
 icon_id = "system/motion"
 
 [sub_resource type="AtlasTexture" id="icon_reset"]
 script = ExtResource("registered_icon")
+size_px = 16
 icon_id = "system/reset"
 
 [sub_resource type="AtlasTexture" id="icon_tools"]
 script = ExtResource("registered_icon")
+size_px = 16
 icon_id = "system/tools"
 
 [sub_resource type="AtlasTexture" id="icon_folder"]
 script = ExtResource("registered_icon")
+size_px = 16
 icon_id = "system/folder"
 
 [sub_resource type="AtlasTexture" id="icon_clock"]
 script = ExtResource("registered_icon")
+size_px = 14
 icon_id = "system/history"
 
 [sub_resource type="AtlasTexture" id="icon_move"]
 script = ExtResource("registered_icon")
+size_px = 16
 icon_id = "system/move"
 
 [sub_resource type="AtlasTexture" id="icon_eye"]
 script = ExtResource("registered_icon")
+size_px = 16
 icon_id = "system/eye"
+
+[sub_resource type="AtlasTexture" id="icon_display_18"]
+script = ExtResource("registered_icon")
+size_px = 18
+icon_id = "system/display"
+
+[sub_resource type="AtlasTexture" id="icon_clock_18"]
+script = ExtResource("registered_icon")
+size_px = 18
+icon_id = "system/history"
+
+[sub_resource type="AtlasTexture" id="icon_save_18"]
+script = ExtResource("registered_icon")
+size_px = 18
+icon_id = "system/save"
+
+[sub_resource type="AtlasTexture" id="icon_tools_18"]
+script = ExtResource("registered_icon")
+size_px = 18
+icon_id = "system/tools"
+
+[sub_resource type="AtlasTexture" id="icon_reset_14"]
+script = ExtResource("registered_icon")
+size_px = 14
+icon_id = "system/reset"
+
+[sub_resource type="AtlasTexture" id="icon_restore_14"]
+script = ExtResource("registered_icon")
+size_px = 14
+icon_id = "system/restore"
+
+[sub_resource type="AtlasTexture" id="icon_folder_14"]
+script = ExtResource("registered_icon")
+size_px = 14
+icon_id = "system/folder"
 
 [node name="SettingsPage" type="BoxContainer" unique_id=1207242942]
 script = ExtResource("script")
@@ -114,7 +163,7 @@ theme_type_variation = "QuietButton"
 custom_minimum_size = Vector2(0, 36)
 mouse_default_cursor_shape = 2
 texture_filter = 1
-icon = SubResource("icon_display")
+icon = SubResource("icon_display_18")
 expand_icon = true
 theme_override_constants/icon_max_width = 18
 text = "@copy"
@@ -125,7 +174,7 @@ theme_type_variation = "QuietButton"
 custom_minimum_size = Vector2(0, 36)
 mouse_default_cursor_shape = 2
 texture_filter = 1
-icon = SubResource("icon_clock")
+icon = SubResource("icon_clock_18")
 expand_icon = true
 theme_override_constants/icon_max_width = 18
 text = "@copy"
@@ -136,7 +185,7 @@ theme_type_variation = "QuietButton"
 custom_minimum_size = Vector2(0, 36)
 mouse_default_cursor_shape = 2
 texture_filter = 1
-icon = SubResource("icon_save")
+icon = SubResource("icon_save_18")
 expand_icon = true
 theme_override_constants/icon_max_width = 18
 text = "@copy"
@@ -158,7 +207,7 @@ theme_type_variation = "QuietButton"
 custom_minimum_size = Vector2(0, 36)
 mouse_default_cursor_shape = 2
 texture_filter = 1
-icon = SubResource("icon_tools")
+icon = SubResource("icon_tools_18")
 expand_icon = true
 theme_override_constants/icon_max_width = 18
 text = "@copy"
@@ -602,7 +651,7 @@ theme_type_variation = "CaptionButton"
 custom_minimum_size = Vector2(0, 26)
 mouse_default_cursor_shape = 2
 texture_filter = 1
-icon = SubResource("icon_reset")
+icon = SubResource("icon_reset_14")
 expand_icon = true
 theme_override_constants/icon_max_width = 14
 theme_override_constants/h_separation = 5
@@ -834,7 +883,7 @@ theme_type_variation = "CaptionButton"
 custom_minimum_size = Vector2(0, 26)
 mouse_default_cursor_shape = 2
 texture_filter = 1
-icon = SubResource("icon_restore")
+icon = SubResource("icon_restore_14")
 expand_icon = true
 theme_override_constants/icon_max_width = 14
 theme_override_constants/h_separation = 5
@@ -1274,7 +1323,7 @@ theme_type_variation = "CaptionButton"
 custom_minimum_size = Vector2(0, 26)
 mouse_default_cursor_shape = 2
 texture_filter = 1
-icon = SubResource("icon_folder")
+icon = SubResource("icon_folder_14")
 expand_icon = true
 theme_override_constants/icon_max_width = 14
 theme_override_constants/h_separation = 4

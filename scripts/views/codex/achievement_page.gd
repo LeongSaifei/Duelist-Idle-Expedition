@@ -10,7 +10,7 @@ const Card = preload("res://scripts/views/codex/achievement_card.gd")
 const Contract = preload("res://scripts/contracts/achievement_contract.gd")
 const Data = preload("res://scripts/models/game_data.gd")
 const VenueNeighbors = preload("res://scripts/views/camp/camp_venue_neighbors.gd")
-const CATEGORY_ICONS := UI.Icons.ACHIEVEMENT_CATEGORIES
+const CATEGORY_ICON_SIZE := 24
 const MAX_GRID_COLUMNS := 5
 const VERANDA_HEIGHT := 88.0
 const VERANDA_MIN_PAGE_HEIGHT := 520.0
@@ -803,10 +803,7 @@ func _category_style(active: bool, hover: bool = false) -> StyleBoxFlat:
 
 
 func _category_icon_for(id: int, active: bool) -> Texture2D:
-	var base: Texture2D = CATEGORY_ICONS.get(id)
-	if base == null or not active:
-		return base
-	return UI.IconSurface.get_icon("achievement_cat_%d" % id, base, &"dark_color")
+	return UIIcons.achievement_category(id, CATEGORY_ICON_SIZE, &"dark_color" if active else &"light")
 
 
 func _add_stage(id: int, caption: String) -> void:
@@ -820,9 +817,8 @@ func _add_stage(id: int, caption: String) -> void:
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	button.icon = _category_icon_for(id, id == 0)
-	button.expand_icon = true
 	button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	button.add_theme_constant_override("icon_max_width", 24)
+	button.add_theme_constant_override("icon_max_width", CATEGORY_ICON_SIZE)
 	for state in ["normal", "hover", "pressed", "hover_pressed"]:
 		button.add_theme_stylebox_override(state, _category_style(state in ["pressed", "hover_pressed"], state in ["hover", "hover_pressed"]))
 	var focus := UI.make_box(Color.TRANSPARENT, Color("b28b4d"), 3, 2)
@@ -1202,7 +1198,7 @@ func _spawn_claim_vfx(panel: Control, reward_text: String, reward: Dictionary, s
 		if amount > 0:
 			var label_name := str({"gold": GameText.codex_ui("codex.reward_label.label"), "wood": GameText.codex_ui("codex.reward_label"), "metals": GameText.codex_ui("codex.reward_label_2")}.get(key, key))
 			entries.append({
-				"icon": UI.icon(UI.resource_symbol(key)),
+				"icon": UIIcons.texture_at(key, 16),
 				"text": "%s +%d" % [label_name, amount],
 			})
 	if not entries.is_empty() or not reward_text.is_empty():
@@ -1453,7 +1449,7 @@ func _build_card(row: Dictionary) -> void:
 	column.add_child(footer)
 	var reward := preload("res://scripts/views/shared/resource_text.gd").new()
 
-	reward.icon_extent = 15
+	reward.icon_extent = 16
 	reward.autowrap_mode = TextServer.AUTOWRAP_OFF
 	reward.max_lines_visible = 1
 	reward.custom_minimum_size.x = 30

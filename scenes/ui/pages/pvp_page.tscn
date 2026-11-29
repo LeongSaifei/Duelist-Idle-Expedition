@@ -11,6 +11,7 @@
 
 [sub_resource type="AtlasTexture" id="icon_samurai_party"]
 script = ExtResource("registered_icon")
+size_px = 18
 icon_id = "camp/party"
 
 [node name="PvpPage" type="VBoxContainer" unique_id=1031022020]

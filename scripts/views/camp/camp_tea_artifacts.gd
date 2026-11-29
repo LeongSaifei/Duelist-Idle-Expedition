@@ -162,7 +162,7 @@ static func draw_action_slip(
 		return
 	var pad_x := 9.0
 	var row_height := 20.0
-	var icon_size := 13.0
+	var icon_size := 14.0
 	var width := 0.0
 	for row: Array in rows:
 		var row_width := 0.0
@@ -222,7 +222,7 @@ static func _append_resource_entries(entries: Array[Dictionary], items: Array, i
 		if kind != "tea" and not Glossary.is_known_resource(kind):
 			continue
 		var affordable := bool(item.get("affordable", true))
-		var texture: Texture2D = get_cost_icon("tea") if kind == "tea" else icon_fn.call(kind)
+		var texture: Texture2D = UIIcons.texture_at("camp/tea", 14) if kind == "tea" else (UIIcons.texture_at(kind, 14) if UIIcons.supports_size(kind, 14) else icon_fn.call(kind))
 		is_short = is_short or not affordable
 		entries.append({
 			"text": ("+%d" if is_reward else "−%d") % int(item.amount),

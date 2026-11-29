@@ -422,7 +422,7 @@ func _populate() -> void:
 			_gift_btn.disabled = not _costs_affordable(gcosts)
 			_gift_btn.configure_artifact(
 				"furoshiki_bundle", String(gui.caption), "", GOLD_HI if wish_p else IVORY, String(gui.detail),
-				"wish" if wish_p else "normal", UI.icon(String(entry.get("wish_icon", "coin"))), gcosts, "", gui.get("reward_amounts", {})
+				"wish" if wish_p else "normal", UIIcons.texture_at(String(entry.get("wish_icon", "coin")), 18), gcosts, "", gui.get("reward_amounts", {})
 			)
 
 		# 3b. Quiet Conditional Bag Gift Box Tray ("送礼盒", visible ONLY when owning >= 1 gift box)
@@ -430,7 +430,7 @@ func _populate() -> void:
 		if not owned_gifts.is_empty():
 			_bag_gift_btn.show()
 			_bag_gift_btn.disabled = false
-			var best_ico: Texture2D = UI.Icons.item(String((owned_gifts[0] as Dictionary).get("icon_id", "uji_tea_box")))
+			var best_ico: Texture2D = UIIcons.item_at(String((owned_gifts[0] as Dictionary).get("icon_id", "uji_tea_box")), 18)
 			var bgui := CampNpcs.action_plain_ui(current_npc_id, "bag_gift", _snapshot, current_venue_id, _env)
 			_bag_gift_btn.configure_artifact("furoshiki_bundle", String(bgui.caption), "", GOLD_HI, String(bgui.detail), "wish", best_ico, [])
 
@@ -544,7 +544,7 @@ func _open_bag_gift_menu() -> void:
 	for i in gifts.size():
 		var g: Dictionary = gifts[i]
 		var gid := String(g.id)
-		_bag_gift_popup.add_icon_item(UI.Icons.item(String(g.get("icon_id", gid))), "%s ×%d" % [String(g.name), int(g.qty)], i)
+		_bag_gift_popup.add_icon_item(UIIcons.item_at(String(g.get("icon_id", gid)), 24), "%s ×%d" % [String(g.name), int(g.qty)], i)
 		_bag_gift_popup.set_item_metadata(i, gid)
 	var r := _bag_gift_btn.get_global_rect()
 	_bag_gift_popup.position = Vector2i(int(r.position.x), int(r.position.y - maxi(72, gifts.size() * 28 + 16)))

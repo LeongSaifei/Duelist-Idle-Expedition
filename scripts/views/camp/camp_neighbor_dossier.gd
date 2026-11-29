@@ -470,7 +470,7 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 			_gift_btn.disabled = not _costs_affordable(gift_costs)
 			_gift_btn.configure_artifact(
 				"furoshiki_bundle", String(gift_ui.caption), "", GOLD_HI if wish_pending else WARM_SUB, String(gift_ui.detail),
-				"wish" if wish_pending else "normal", UI.icon(wish_icon_key), gift_costs, "", gift_ui.get("reward_amounts", {})
+				"wish" if wish_pending else "normal", UIIcons.texture_at(wish_icon_key, 18), gift_costs, "", gift_ui.get("reward_amounts", {})
 			)
 
 		# 4. Curated 2 Extra Verbs on the Lacquer Tea Table (reserving slots for keepsake_box & omamori_charm!)

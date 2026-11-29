@@ -818,7 +818,7 @@ func _sync_occasion_badge() -> void:
 		return
 	_occasion_badge_label.text = occ_name
 	var occ_id := active_festival_id if is_fest else active_event_id
-	_occasion_badge_icon.texture = AlmanacArt.calendar_icon_texture(occ_id)
+	_occasion_badge_icon.texture = AlmanacArt.calendar_icon_texture(occ_id, 14)
 	var spec: Dictionary = Calendar.festival_by_id(active_festival_id) if is_fest else Calendar.special_event_by_id(active_event_id)
 	var tint := Color(String(spec.get("color", "b53a2a" if is_fest else "45648a")))
 	var veil := tint.darkened(0.28 if is_fest else 0.32)

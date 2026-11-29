@@ -22,6 +22,11 @@ func run(tree: SceneTree, check: Callable) -> void:
 	badge.size = Vector2(64, 64)
 	check.call(badge.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "achievement badges use crisp NEAREST pixel sampling")
 	for id in all_ids:
+		var display := UIIcons.texture_at("achievements/" + id, 50)
+		var large_display := UIIcons.texture_at("achievements/" + id, 64)
+		check.call(display is AtlasTexture and display.get_size() == Vector2(50, 50)
+			and large_display is AtlasTexture and large_display.get_size() == Vector2(64, 64),
+			"achievement has both compiled display grids: " + id)
 		var texture := UIIcons.texture("achievements/" + id)
 		var path := texture.resource_path if texture != null else ""
 		var image := texture.get_image() if texture != null else null

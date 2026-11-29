@@ -41,11 +41,11 @@ static func _hash2(x: int, y: int, seed_val: int) -> float:
 	return float(h) / 10000.0
 
 
-static func entry_stamp_texture(entry: Dictionary) -> Texture2D:
+static func entry_stamp_texture(entry: Dictionary, size_px := 48) -> Texture2D:
 	var active := bool(entry.get("active", false))
 	var lit := active or bool(entry.get("collected", false))
 	var current: bool = active and entry.get("category") == AlmanacCatalog.CAT_TERMS
-	return UIIcons.texture("almanac/" + String(entry.get("key", "phenomena:rainbow")), &"light", &"current" if current else (&"collected" if lit else &"unseen"))
+	return UIIcons.texture_at("almanac/" + String(entry.get("key", "phenomena:rainbow")), size_px, &"light", &"current" if current else (&"collected" if lit else &"unseen"))
 
 
 ## 224×98 时令浮世绘景窗底图（已录/当令为清透矿彩景窗，未遇为沉静古宣拓纸景）

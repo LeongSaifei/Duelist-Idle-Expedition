@@ -1,317 +1,917 @@
 {
   "achievements/achievement_all": {
     "owner": "achievements/categories/manifest.json",
-    "image": "achievements/categories/achievement_all.png"
+    "image": "achievements/categories/achievement_all.png",
+    "sizes": [
+      24
+    ]
   },
   "achievements/achievement_almanac": {
     "owner": "achievements/categories/manifest.json",
-    "image": "achievements/categories/achievement_almanac.png"
+    "image": "achievements/categories/achievement_almanac.png",
+    "sizes": [
+      24
+    ]
   },
   "achievements/achievement_camp": {
     "owner": "achievements/categories/manifest.json",
-    "image": "achievements/categories/achievement_camp.png"
+    "image": "achievements/categories/achievement_camp.png",
+    "sizes": [
+      24
+    ]
   },
   "achievements/achievement_journey": {
     "owner": "achievements/categories/manifest.json",
-    "image": "achievements/categories/achievement_journey.png"
+    "image": "achievements/categories/achievement_journey.png",
+    "sizes": [
+      24
+    ]
   },
   "achievements/achievement_secret": {
     "owner": "achievements/categories/manifest.json",
-    "image": "achievements/categories/achievement_secret.png"
+    "image": "achievements/categories/achievement_secret.png",
+    "sizes": [
+      24
+    ]
   },
   "achievements/achievement_training": {
     "owner": "achievements/categories/manifest.json",
-    "image": "achievements/categories/achievement_training.png"
+    "image": "achievements/categories/achievement_training.png",
+    "sizes": [
+      24
+    ]
   },
   "achievements/all_clear": {
     "owner": "achievements/all_clear.png",
-    "image": "achievements/all_clear.png"
+    "image": "achievements/all_clear.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/all_level_10": {
     "owner": "achievements/all_level_10.png",
-    "image": "achievements/all_level_10.png"
+    "image": "achievements/all_level_10.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/all_weathers": {
     "owner": "achievements/all_weathers.png",
-    "image": "achievements/all_weathers.png"
+    "image": "achievements/all_weathers.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/awakened": {
     "owner": "achievements/awakened.png",
-    "image": "achievements/awakened.png"
+    "image": "achievements/awakened.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/bare_hands": {
     "owner": "achievements/bare_hands.png",
-    "image": "achievements/bare_hands.png"
+    "image": "achievements/bare_hands.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/break_first": {
     "owner": "achievements/break_first.png",
-    "image": "achievements/break_first.png"
+    "image": "achievements/break_first.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/camp_10": {
     "owner": "achievements/camp_10.png",
-    "image": "achievements/camp_10.png"
+    "image": "achievements/camp_10.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/camp_20": {
     "owner": "achievements/camp_20.png",
-    "image": "achievements/camp_20.png"
+    "image": "achievements/camp_20.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/camp_5": {
     "owner": "achievements/camp_5.png",
-    "image": "achievements/camp_5.png"
+    "image": "achievements/camp_5.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/carry": {
     "owner": "achievements/carry.png",
-    "image": "achievements/carry.png"
+    "image": "achievements/carry.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/christmas_battle": {
     "owner": "achievements/christmas_battle.png",
-    "image": "achievements/christmas_battle.png"
+    "image": "achievements/christmas_battle.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/codex_boss_hunter": {
     "owner": "achievements/codex_boss_hunter.png",
-    "image": "achievements/codex_boss_hunter.png"
+    "image": "achievements/codex_boss_hunter.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/codex_complete": {
     "owner": "achievements/codex_complete.png",
-    "image": "achievements/codex_complete.png"
+    "image": "achievements/codex_complete.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/codex_half": {
     "owner": "achievements/codex_half.png",
-    "image": "achievements/codex_half.png"
+    "image": "achievements/codex_half.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/duels_5": {
     "owner": "achievements/duels_5.png",
-    "image": "achievements/duels_5.png"
+    "image": "achievements/duels_5.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/even_keel": {
     "owner": "achievements/even_keel.png",
-    "image": "achievements/even_keel.png"
+    "image": "achievements/even_keel.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/event_all": {
     "owner": "achievements/event_all.png",
-    "image": "achievements/event_all.png"
+    "image": "achievements/event_all.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/festival_2": {
     "owner": "achievements/festival_2.png",
-    "image": "achievements/festival_2.png"
+    "image": "achievements/festival_2.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/festival_all": {
     "owner": "achievements/festival_all.png",
-    "image": "achievements/festival_all.png"
+    "image": "achievements/festival_all.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/festival_battle": {
     "owner": "achievements/festival_battle.png",
-    "image": "achievements/festival_battle.png"
+    "image": "achievements/festival_battle.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/first_clear": {
     "owner": "achievements/first_clear.png",
-    "image": "achievements/first_clear.png"
+    "image": "achievements/first_clear.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/first_duel": {
     "owner": "achievements/first_duel.png",
-    "image": "achievements/first_duel.png"
+    "image": "achievements/first_duel.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/first_party": {
     "owner": "achievements/first_party.png",
-    "image": "achievements/first_party.png"
+    "image": "achievements/first_party.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/forge_doctrine_5": {
     "owner": "achievements/forge_doctrine_5.png",
-    "image": "achievements/forge_doctrine_5.png"
+    "image": "achievements/forge_doctrine_5.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/forge_first": {
     "owner": "achievements/forge_first.png",
-    "image": "achievements/forge_first.png"
+    "image": "achievements/forge_first.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/forge_inscription_first": {
     "owner": "achievements/forge_inscription_first.png",
-    "image": "achievements/forge_inscription_first.png"
+    "image": "achievements/forge_inscription_first.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/forge_oil_win": {
     "owner": "achievements/forge_oil_win.png",
-    "image": "achievements/forge_oil_win.png"
+    "image": "achievements/forge_oil_win.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/forge_smelt_first": {
     "owner": "achievements/forge_smelt_first.png",
-    "image": "achievements/forge_smelt_first.png"
+    "image": "achievements/forge_smelt_first.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/four_seasons": {
     "owner": "achievements/four_seasons.png",
-    "image": "achievements/four_seasons.png"
+    "image": "achievements/four_seasons.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/full_party": {
     "owner": "achievements/full_party.png",
-    "image": "achievements/full_party.png"
+    "image": "achievements/full_party.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/full_roster": {
     "owner": "achievements/full_roster.png",
-    "image": "achievements/full_roster.png"
+    "image": "achievements/full_roster.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/full_year": {
     "owner": "achievements/full_year.png",
-    "image": "achievements/full_year.png"
+    "image": "achievements/full_year.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/gambler": {
     "owner": "achievements/gambler.png",
-    "image": "achievements/gambler.png"
+    "image": "achievements/gambler.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/gear_10": {
     "owner": "achievements/gear_10.png",
-    "image": "achievements/gear_10.png"
+    "image": "achievements/gear_10.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/gear_5": {
     "owner": "achievements/gear_5.png",
-    "image": "achievements/gear_5.png"
+    "image": "achievements/gear_5.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/gold_10000": {
     "owner": "achievements/gold_10000.png",
-    "image": "achievements/gold_10000.png"
+    "image": "achievements/gold_10000.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/hearth_keeper": {
     "owner": "achievements/hearth_keeper.png",
-    "image": "achievements/hearth_keeper.png"
+    "image": "achievements/hearth_keeper.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/hoarder": {
     "owner": "achievements/hoarder.png",
-    "image": "achievements/hoarder.png"
+    "image": "achievements/hoarder.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/level_10": {
     "owner": "achievements/level_10.png",
-    "image": "achievements/level_10.png"
+    "image": "achievements/level_10.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/level_20": {
     "owner": "achievements/level_20.png",
-    "image": "achievements/level_20.png"
+    "image": "achievements/level_20.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/level_5": {
     "owner": "achievements/level_5.png",
-    "image": "achievements/level_5.png"
+    "image": "achievements/level_5.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/lone_wolf": {
     "owner": "achievements/lone_wolf.png",
-    "image": "achievements/lone_wolf.png"
+    "image": "achievements/lone_wolf.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/minimalist": {
     "owner": "achievements/minimalist.png",
-    "image": "achievements/minimalist.png"
+    "image": "achievements/minimalist.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/moonlit_battle": {
     "owner": "achievements/moonlit_battle.png",
-    "image": "achievements/moonlit_battle.png"
+    "image": "achievements/moonlit_battle.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/mutual": {
     "owner": "achievements/mutual.png",
-    "image": "achievements/mutual.png"
+    "image": "achievements/mutual.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/npc_best_friend": {
     "owner": "achievements/npc_best_friend.png",
-    "image": "achievements/npc_best_friend.png"
+    "image": "achievements/npc_best_friend.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/npc_first_greet": {
     "owner": "achievements/npc_first_greet.png",
-    "image": "achievements/npc_first_greet.png"
+    "image": "achievements/npc_first_greet.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/npc_meet_all": {
     "owner": "achievements/npc_meet_all.png",
-    "image": "achievements/npc_meet_all.png"
+    "image": "achievements/npc_meet_all.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/npc_pet_whisperer": {
     "owner": "achievements/npc_pet_whisperer.png",
-    "image": "achievements/npc_pet_whisperer.png"
+    "image": "achievements/npc_pet_whisperer.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/peerless": {
     "owner": "achievements/peerless.png",
-    "image": "achievements/peerless.png"
+    "image": "achievements/peerless.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/seasonal_items_4": {
     "owner": "achievements/seasonal_items_4.png",
-    "image": "achievements/seasonal_items_4.png"
+    "image": "achievements/seasonal_items_4.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/seasonal_items_all": {
     "owner": "achievements/seasonal_items_all.png",
-    "image": "achievements/seasonal_items_all.png"
+    "image": "achievements/seasonal_items_all.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/solar_terms_24": {
     "owner": "achievements/solar_terms_24.png",
-    "image": "achievements/solar_terms_24.png"
+    "image": "achievements/solar_terms_24.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/solar_terms_6": {
     "owner": "achievements/solar_terms_6.png",
-    "image": "achievements/solar_terms_6.png"
+    "image": "achievements/solar_terms_6.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/solstice_battle": {
     "owner": "achievements/solstice_battle.png",
-    "image": "achievements/solstice_battle.png"
+    "image": "achievements/solstice_battle.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/spec_all": {
     "owner": "achievements/spec_all.png",
-    "image": "achievements/spec_all.png"
+    "image": "achievements/spec_all.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/spec_first": {
     "owner": "achievements/spec_first.png",
-    "image": "achievements/spec_first.png"
+    "image": "achievements/spec_first.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/spell_battle": {
     "owner": "achievements/spell_battle.png",
-    "image": "achievements/spell_battle.png"
+    "image": "achievements/spell_battle.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/storm_battle": {
     "owner": "achievements/storm_battle.png",
-    "image": "achievements/storm_battle.png"
+    "image": "achievements/storm_battle.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/synoptic_spells_all": {
     "owner": "achievements/synoptic_spells_all.png",
-    "image": "achievements/synoptic_spells_all.png"
+    "image": "achievements/synoptic_spells_all.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/weather_12": {
     "owner": "achievements/weather_12.png",
-    "image": "achievements/weather_12.png"
+    "image": "achievements/weather_12.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "achievements/weather_6": {
     "owner": "achievements/weather_6.png",
-    "image": "achievements/weather_6.png"
+    "image": "achievements/weather_6.png",
+    "sizes": [
+      50,
+      64
+    ]
   },
   "almanac/bonfire_feast": {
     "owner": "almanac/bonfire_feast.png",
-    "image": "almanac/bonfire_feast.png"
+    "image": "almanac/bonfire_feast.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/caravan_market": {
     "owner": "almanac/caravan_market.png",
-    "image": "almanac/caravan_market.png"
+    "image": "almanac/caravan_market.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/christmas": {
     "owner": "almanac/christmas.png",
-    "image": "almanac/christmas.png"
+    "image": "almanac/christmas.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/halloween": {
     "owner": "almanac/halloween.png",
-    "image": "almanac/halloween.png"
+    "image": "almanac/halloween.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/hanami": {
     "owner": "almanac/hanami.png",
-    "image": "almanac/hanami.png"
+    "image": "almanac/hanami.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/lantern_night": {
     "owner": "almanac/lantern_night.png",
-    "image": "almanac/lantern_night.png"
+    "image": "almanac/lantern_night.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/mid_autumn": {
     "owner": "almanac/mid_autumn.png",
-    "image": "almanac/mid_autumn.png"
+    "image": "almanac/mid_autumn.png",
+    "sizes": [
+      14
+    ]
+  },
+  "almanac/moon_phase_0": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [],
+    "sizes": [
+      10,
+      12,
+      13
+    ]
+  },
+  "almanac/moon_phase_1": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [],
+    "sizes": [
+      10,
+      12,
+      13
+    ]
+  },
+  "almanac/moon_phase_10": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [],
+    "sizes": [
+      10,
+      12,
+      13
+    ]
+  },
+  "almanac/moon_phase_11": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [],
+    "sizes": [
+      10,
+      12,
+      13
+    ]
+  },
+  "almanac/moon_phase_12": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [],
+    "sizes": [
+      10,
+      12,
+      13
+    ]
+  },
+  "almanac/moon_phase_13": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [],
+    "sizes": [
+      10,
+      12,
+      13
+    ]
+  },
+  "almanac/moon_phase_14": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [],
+    "sizes": [
+      10,
+      12,
+      13
+    ]
+  },
+  "almanac/moon_phase_15": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [],
+    "sizes": [
+      10,
+      12,
+      13
+    ]
+  },
+  "almanac/moon_phase_16": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [],
+    "sizes": [
+      10,
+      12,
+      13
+    ]
+  },
+  "almanac/moon_phase_17": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [],
+    "sizes": [
+      10,
+      12,
+      13
+    ]
+  },
+  "almanac/moon_phase_18": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [],
+    "sizes": [
+      10,
+      12,
+      13
+    ]
+  },
+  "almanac/moon_phase_19": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [],
+    "sizes": [
+      10,
+      12,
+      13
+    ]
+  },
+  "almanac/moon_phase_2": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [],
+    "sizes": [
+      10,
+      12,
+      13
+    ]
+  },
+  "almanac/moon_phase_20": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [],
+    "sizes": [
+      10,
+      12,
+      13
+    ]
+  },
+  "almanac/moon_phase_21": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [],
+    "sizes": [
+      10,
+      12,
+      13
+    ]
+  },
+  "almanac/moon_phase_22": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [],
+    "sizes": [
+      10,
+      12,
+      13
+    ]
+  },
+  "almanac/moon_phase_23": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [],
+    "sizes": [
+      10,
+      12,
+      13
+    ]
+  },
+  "almanac/moon_phase_24": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [],
+    "sizes": [
+      10,
+      12,
+      13
+    ]
+  },
+  "almanac/moon_phase_25": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [],
+    "sizes": [
+      10,
+      12,
+      13
+    ]
+  },
+  "almanac/moon_phase_26": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [],
+    "sizes": [
+      10,
+      12,
+      13
+    ]
+  },
+  "almanac/moon_phase_27": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [],
+    "sizes": [
+      10,
+      12,
+      13
+    ]
+  },
+  "almanac/moon_phase_28": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [],
+    "sizes": [
+      10,
+      12,
+      13
+    ]
+  },
+  "almanac/moon_phase_29": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [],
+    "sizes": [
+      10,
+      12,
+      13
+    ]
+  },
+  "almanac/moon_phase_3": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [],
+    "sizes": [
+      10,
+      12,
+      13
+    ]
+  },
+  "almanac/moon_phase_4": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [],
+    "sizes": [
+      10,
+      12,
+      13
+    ]
+  },
+  "almanac/moon_phase_5": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [],
+    "sizes": [
+      10,
+      12,
+      13
+    ]
+  },
+  "almanac/moon_phase_6": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [],
+    "sizes": [
+      10,
+      12,
+      13
+    ]
+  },
+  "almanac/moon_phase_7": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [],
+    "sizes": [
+      10,
+      12,
+      13
+    ]
+  },
+  "almanac/moon_phase_8": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [],
+    "sizes": [
+      10,
+      12,
+      13
+    ]
+  },
+  "almanac/moon_phase_9": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [],
+    "sizes": [
+      10,
+      12,
+      13
+    ]
   },
   "almanac/new_year": {
     "owner": "almanac/new_year.png",
-    "image": "almanac/new_year.png"
+    "image": "almanac/new_year.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/new_years_eve": {
     "owner": "almanac/new_years_eve.png",
-    "image": "almanac/new_years_eve.png"
+    "image": "almanac/new_years_eve.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/occasions:bonfire_feast": {
     "owner": "almanac/stamps.tres",
     "variants": [
       "unseen",
       "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/occasions:caravan_market": {
@@ -319,6 +919,13 @@
     "variants": [
       "unseen",
       "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/occasions:christmas": {
@@ -326,6 +933,13 @@
     "variants": [
       "unseen",
       "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/occasions:halloween": {
@@ -333,6 +947,13 @@
     "variants": [
       "unseen",
       "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/occasions:hanami": {
@@ -340,6 +961,13 @@
     "variants": [
       "unseen",
       "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/occasions:lantern_night": {
@@ -347,6 +975,13 @@
     "variants": [
       "unseen",
       "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/occasions:mid_autumn": {
@@ -354,6 +989,13 @@
     "variants": [
       "unseen",
       "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/occasions:new_year": {
@@ -361,6 +1003,13 @@
     "variants": [
       "unseen",
       "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/occasions:new_years_eve": {
@@ -368,6 +1017,13 @@
     "variants": [
       "unseen",
       "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/occasions:starlight_watch": {
@@ -375,6 +1031,13 @@
     "variants": [
       "unseen",
       "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/occasions:summer_matsuri": {
@@ -382,6 +1045,13 @@
     "variants": [
       "unseen",
       "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/occasions:tanabata": {
@@ -389,6 +1059,13 @@
     "variants": [
       "unseen",
       "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/phenomena:blood_moon": {
@@ -396,6 +1073,13 @@
     "variants": [
       "unseen",
       "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/phenomena:dense_fog": {
@@ -403,6 +1087,13 @@
     "variants": [
       "unseen",
       "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/phenomena:fireflies": {
@@ -410,6 +1101,13 @@
     "variants": [
       "unseen",
       "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/phenomena:first_snow": {
@@ -417,6 +1115,13 @@
     "variants": [
       "unseen",
       "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/phenomena:full_moon": {
@@ -424,6 +1129,13 @@
     "variants": [
       "unseen",
       "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/phenomena:hoarfrost": {
@@ -431,6 +1143,13 @@
     "variants": [
       "unseen",
       "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/phenomena:meteors": {
@@ -438,6 +1157,13 @@
     "variants": [
       "unseen",
       "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/phenomena:morning_mist": {
@@ -445,6 +1171,13 @@
     "variants": [
       "unseen",
       "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/phenomena:rainbow": {
@@ -452,6 +1185,13 @@
     "variants": [
       "unseen",
       "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/phenomena:sleet": {
@@ -459,6 +1199,13 @@
     "variants": [
       "unseen",
       "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/phenomena:sunshower": {
@@ -466,6 +1213,13 @@
     "variants": [
       "unseen",
       "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/phenomena:thunderstorm": {
@@ -473,57 +1227,131 @@
     "variants": [
       "unseen",
       "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/season:0": {
     "owner": "almanac/stamps.tres",
     "variants": [
       "default"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/season:1": {
     "owner": "almanac/stamps.tres",
     "variants": [
       "default"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/season:2": {
     "owner": "almanac/stamps.tres",
     "variants": [
       "default"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/season:3": {
     "owner": "almanac/stamps.tres",
     "variants": [
       "default"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/season_0": {
     "owner": "almanac/provider.json",
     "provider": "almanac",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
+    ]
   },
   "almanac/season_1": {
     "owner": "almanac/provider.json",
     "provider": "almanac",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
+    ]
   },
   "almanac/season_2": {
     "owner": "almanac/provider.json",
     "provider": "almanac",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
+    ]
   },
   "almanac/season_3": {
     "owner": "almanac/provider.json",
     "provider": "almanac",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
+    ]
   },
   "almanac/slip_spells:autumn_chill": {
     "owner": "almanac/stamps.tres",
     "variants": [
       "unseen",
       "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/slip_spells:plum_rain": {
@@ -531,6 +1359,13 @@
     "variants": [
       "unseen",
       "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/slip_spells:sakura_blizzard": {
@@ -538,6 +1373,13 @@
     "variants": [
       "unseen",
       "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/slip_spells:typhoon_transit": {
@@ -545,6 +1387,13 @@
     "variants": [
       "unseen",
       "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/slip_spells:winter_blizzard": {
@@ -552,109 +1401,195 @@
     "variants": [
       "unseen",
       "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/solar_00": {
     "owner": "almanac/solar_00.png",
-    "image": "almanac/solar_00.png"
+    "image": "almanac/solar_00.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/solar_01": {
     "owner": "almanac/solar_01.png",
-    "image": "almanac/solar_01.png"
+    "image": "almanac/solar_01.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/solar_02": {
     "owner": "almanac/solar_02.png",
-    "image": "almanac/solar_02.png"
+    "image": "almanac/solar_02.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/solar_03": {
     "owner": "almanac/solar_03.png",
-    "image": "almanac/solar_03.png"
+    "image": "almanac/solar_03.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/solar_04": {
     "owner": "almanac/solar_04.png",
-    "image": "almanac/solar_04.png"
+    "image": "almanac/solar_04.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/solar_05": {
     "owner": "almanac/solar_05.png",
-    "image": "almanac/solar_05.png"
+    "image": "almanac/solar_05.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/solar_06": {
     "owner": "almanac/solar_06.png",
-    "image": "almanac/solar_06.png"
+    "image": "almanac/solar_06.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/solar_07": {
     "owner": "almanac/solar_07.png",
-    "image": "almanac/solar_07.png"
+    "image": "almanac/solar_07.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/solar_08": {
     "owner": "almanac/solar_08.png",
-    "image": "almanac/solar_08.png"
+    "image": "almanac/solar_08.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/solar_09": {
     "owner": "almanac/solar_09.png",
-    "image": "almanac/solar_09.png"
+    "image": "almanac/solar_09.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/solar_10": {
     "owner": "almanac/solar_10.png",
-    "image": "almanac/solar_10.png"
+    "image": "almanac/solar_10.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/solar_11": {
     "owner": "almanac/solar_11.png",
-    "image": "almanac/solar_11.png"
+    "image": "almanac/solar_11.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/solar_12": {
     "owner": "almanac/solar_12.png",
-    "image": "almanac/solar_12.png"
+    "image": "almanac/solar_12.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/solar_13": {
     "owner": "almanac/solar_13.png",
-    "image": "almanac/solar_13.png"
+    "image": "almanac/solar_13.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/solar_14": {
     "owner": "almanac/solar_14.png",
-    "image": "almanac/solar_14.png"
+    "image": "almanac/solar_14.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/solar_15": {
     "owner": "almanac/solar_15.png",
-    "image": "almanac/solar_15.png"
+    "image": "almanac/solar_15.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/solar_16": {
     "owner": "almanac/solar_16.png",
-    "image": "almanac/solar_16.png"
+    "image": "almanac/solar_16.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/solar_17": {
     "owner": "almanac/solar_17.png",
-    "image": "almanac/solar_17.png"
+    "image": "almanac/solar_17.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/solar_18": {
     "owner": "almanac/solar_18.png",
-    "image": "almanac/solar_18.png"
+    "image": "almanac/solar_18.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/solar_19": {
     "owner": "almanac/solar_19.png",
-    "image": "almanac/solar_19.png"
+    "image": "almanac/solar_19.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/solar_20": {
     "owner": "almanac/solar_20.png",
-    "image": "almanac/solar_20.png"
+    "image": "almanac/solar_20.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/solar_21": {
     "owner": "almanac/solar_21.png",
-    "image": "almanac/solar_21.png"
+    "image": "almanac/solar_21.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/solar_22": {
     "owner": "almanac/solar_22.png",
-    "image": "almanac/solar_22.png"
+    "image": "almanac/solar_22.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/solar_23": {
     "owner": "almanac/solar_23.png",
-    "image": "almanac/solar_23.png"
+    "image": "almanac/solar_23.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/spells:autumn_chill": {
     "owner": "almanac/stamps.tres",
     "variants": [
       "unseen",
       "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/spells:plum_rain": {
@@ -662,6 +1597,13 @@
     "variants": [
       "unseen",
       "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/spells:sakura_blizzard": {
@@ -669,6 +1611,13 @@
     "variants": [
       "unseen",
       "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/spells:typhoon_transit": {
@@ -676,6 +1625,13 @@
     "variants": [
       "unseen",
       "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/spells:winter_blizzard": {
@@ -683,23 +1639,42 @@
     "variants": [
       "unseen",
       "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/stamps": {
     "owner": "almanac/stamps.png",
-    "image": "almanac/stamps.png"
+    "image": "almanac/stamps.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/starlight_watch": {
     "owner": "almanac/starlight_watch.png",
-    "image": "almanac/starlight_watch.png"
+    "image": "almanac/starlight_watch.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/summer_matsuri": {
     "owner": "almanac/summer_matsuri.png",
-    "image": "almanac/summer_matsuri.png"
+    "image": "almanac/summer_matsuri.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/tanabata": {
     "owner": "almanac/tanabata.png",
-    "image": "almanac/tanabata.png"
+    "image": "almanac/tanabata.png",
+    "sizes": [
+      14
+    ]
   },
   "almanac/terms:0": {
     "owner": "almanac/stamps.tres",
@@ -707,6 +1682,13 @@
       "unseen",
       "collected",
       "current"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/terms:1": {
@@ -715,6 +1697,13 @@
       "unseen",
       "collected",
       "current"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/terms:10": {
@@ -723,6 +1712,13 @@
       "unseen",
       "collected",
       "current"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/terms:11": {
@@ -731,6 +1727,13 @@
       "unseen",
       "collected",
       "current"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/terms:12": {
@@ -739,6 +1742,13 @@
       "unseen",
       "collected",
       "current"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/terms:13": {
@@ -747,6 +1757,13 @@
       "unseen",
       "collected",
       "current"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/terms:14": {
@@ -755,6 +1772,13 @@
       "unseen",
       "collected",
       "current"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/terms:15": {
@@ -763,6 +1787,13 @@
       "unseen",
       "collected",
       "current"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/terms:16": {
@@ -771,6 +1802,13 @@
       "unseen",
       "collected",
       "current"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/terms:17": {
@@ -779,6 +1817,13 @@
       "unseen",
       "collected",
       "current"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/terms:18": {
@@ -787,6 +1832,13 @@
       "unseen",
       "collected",
       "current"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/terms:19": {
@@ -795,6 +1847,13 @@
       "unseen",
       "collected",
       "current"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/terms:2": {
@@ -803,6 +1862,13 @@
       "unseen",
       "collected",
       "current"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/terms:20": {
@@ -811,6 +1877,13 @@
       "unseen",
       "collected",
       "current"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/terms:21": {
@@ -819,6 +1892,13 @@
       "unseen",
       "collected",
       "current"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/terms:22": {
@@ -827,6 +1907,13 @@
       "unseen",
       "collected",
       "current"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/terms:23": {
@@ -835,6 +1922,13 @@
       "unseen",
       "collected",
       "current"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/terms:3": {
@@ -843,6 +1937,13 @@
       "unseen",
       "collected",
       "current"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/terms:4": {
@@ -851,6 +1952,13 @@
       "unseen",
       "collected",
       "current"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/terms:5": {
@@ -859,6 +1967,13 @@
       "unseen",
       "collected",
       "current"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/terms:6": {
@@ -867,6 +1982,13 @@
       "unseen",
       "collected",
       "current"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/terms:7": {
@@ -875,6 +1997,13 @@
       "unseen",
       "collected",
       "current"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/terms:8": {
@@ -883,6 +2012,13 @@
       "unseen",
       "collected",
       "current"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
     ]
   },
   "almanac/terms:9": {
@@ -891,6 +2027,25 @@
       "unseen",
       "collected",
       "current"
+    ],
+    "sizes": [
+      14,
+      22,
+      26,
+      48,
+      72
+    ]
+  },
+  "almanac/teru_bozu_0": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "sunny",
+      "rainy"
+    ],
+    "sizes": [
+      12,
+      14
     ]
   },
   "almanac/weather_0": {
@@ -898,6 +2053,14 @@
     "provider": "almanac",
     "variants": [
       "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
     ]
   },
   "almanac/weather_1": {
@@ -905,6 +2068,14 @@
     "provider": "almanac",
     "variants": [
       "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
     ]
   },
   "almanac/weather_10": {
@@ -912,6 +2083,14 @@
     "provider": "almanac",
     "variants": [
       "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
     ]
   },
   "almanac/weather_11": {
@@ -919,6 +2098,14 @@
     "provider": "almanac",
     "variants": [
       "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
     ]
   },
   "almanac/weather_12": {
@@ -926,6 +2113,14 @@
     "provider": "almanac",
     "variants": [
       "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
     ]
   },
   "almanac/weather_13": {
@@ -933,6 +2128,14 @@
     "provider": "almanac",
     "variants": [
       "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
     ]
   },
   "almanac/weather_14": {
@@ -940,6 +2143,14 @@
     "provider": "almanac",
     "variants": [
       "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
     ]
   },
   "almanac/weather_15": {
@@ -947,6 +2158,14 @@
     "provider": "almanac",
     "variants": [
       "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
     ]
   },
   "almanac/weather_16": {
@@ -954,6 +2173,14 @@
     "provider": "almanac",
     "variants": [
       "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
     ]
   },
   "almanac/weather_2": {
@@ -961,6 +2188,14 @@
     "provider": "almanac",
     "variants": [
       "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
     ]
   },
   "almanac/weather_3": {
@@ -968,6 +2203,14 @@
     "provider": "almanac",
     "variants": [
       "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
     ]
   },
   "almanac/weather_4": {
@@ -975,6 +2218,14 @@
     "provider": "almanac",
     "variants": [
       "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
     ]
   },
   "almanac/weather_5": {
@@ -982,6 +2233,14 @@
     "provider": "almanac",
     "variants": [
       "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
     ]
   },
   "almanac/weather_6": {
@@ -989,6 +2248,14 @@
     "provider": "almanac",
     "variants": [
       "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
     ]
   },
   "almanac/weather_7": {
@@ -996,6 +2263,14 @@
     "provider": "almanac",
     "variants": [
       "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
     ]
   },
   "almanac/weather_8": {
@@ -1003,6 +2278,14 @@
     "provider": "almanac",
     "variants": [
       "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
     ]
   },
   "almanac/weather_9": {
@@ -1010,6 +2293,14 @@
     "provider": "almanac",
     "variants": [
       "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
     ]
   },
   "application/expedition-guild": {
@@ -1023,267 +2314,744 @@
   "camp/almanac": {
     "owner": "camp/almanac/icon.svg",
     "image": "camp/almanac/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "camp/bag": {
     "owner": "camp/bag/icon.svg",
     "image": "camp/bag/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "camp/bond": {
     "owner": "camp/bond/icon.svg",
     "image": "camp/bond/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "camp/camp": {
     "owner": "camp/camp/icon.svg",
     "image": "camp/camp/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "camp/classes": {
     "owner": "camp/classes/icon.svg",
     "image": "camp/classes/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "camp/doctrine": {
     "owner": "camp/doctrine/icon.svg",
     "image": "camp/doctrine/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "camp/ema": {
     "owner": "camp/ema/icon.svg",
     "image": "camp/ema/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "camp/expand": {
     "owner": "camp/expand/icon.svg",
     "image": "camp/expand/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "camp/forge": {
     "owner": "camp/forge/icon.svg",
     "image": "camp/forge/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "camp/gift": {
     "owner": "camp/gift/icon.svg",
     "image": "camp/gift/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "camp/home": {
     "owner": "camp/home/icon.svg",
     "image": "camp/home/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "camp/member": {
     "owner": "camp/member/icon.svg",
     "image": "camp/member/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "camp/party": {
     "owner": "camp/party/icon.svg",
     "image": "camp/party/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "camp/recruit": {
     "owner": "camp/recruit/icon.svg",
     "image": "camp/recruit/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "camp/refresh": {
     "owner": "camp/refresh/icon.svg",
     "image": "camp/refresh/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "camp/room_capacity": {
     "owner": "camp/room_capacity/icon.png",
     "image": "camp/room_capacity/icon.png",
-    "animated": false
+    "animated": false,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "camp/room_courtyard": {
     "owner": "camp/room_courtyard/icon.png",
     "image": "camp/room_courtyard/icon.png",
-    "animated": false
+    "animated": false,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "camp/room_hall": {
     "owner": "camp/room_hall/icon.png",
     "image": "camp/room_hall/icon.png",
-    "animated": false
+    "animated": false,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "camp/room_invite": {
     "owner": "camp/room_invite/icon.png",
     "image": "camp/room_invite/icon.png",
-    "animated": false
+    "animated": false,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "camp/room_ledger": {
     "owner": "camp/room_ledger/icon.png",
     "image": "camp/room_ledger/icon.png",
-    "animated": false
+    "animated": false,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "camp/room_recruit": {
     "owner": "camp/room_recruit/icon.png",
     "image": "camp/room_recruit/icon.png",
-    "animated": false
+    "animated": false,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "camp/room_refresh": {
     "owner": "camp/room_refresh/icon.png",
     "image": "camp/room_refresh/icon.png",
-    "animated": false
+    "animated": false,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "camp/room_shop": {
     "owner": "camp/room_shop/icon.png",
     "image": "camp/room_shop/icon.png",
-    "animated": false
+    "animated": false,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "camp/room_store": {
     "owner": "camp/room_store/icon.png",
     "image": "camp/room_store/icon.png",
-    "animated": false
+    "animated": false,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "camp/room_tea": {
     "owner": "camp/room_tea/icon.png",
     "image": "camp/room_tea/icon.png",
-    "animated": false
+    "animated": false,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "camp/shop": {
     "owner": "camp/shop/icon.svg",
     "image": "camp/shop/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "camp/smelt": {
     "owner": "camp/smelt/icon.svg",
     "image": "camp/smelt/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "camp/tea": {
     "owner": "camp/tea/icon.svg",
     "image": "camp/tea/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "camp/training": {
     "owner": "camp/training/icon.svg",
     "image": "camp/training/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "camp/upgrade": {
     "owner": "camp/upgrade/icon.svg",
     "image": "camp/upgrade/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "combat/armor": {
     "owner": "combat/armor/icon.svg",
     "image": "combat/armor/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "combat/defense": {
     "owner": "combat/defense/icon.svg",
     "image": "combat/defense/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "combat/health": {
     "owner": "combat/health/icon.svg",
     "image": "combat/health/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "combat/inscription": {
     "owner": "combat/inscription/icon.svg",
     "image": "combat/inscription/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "combat/monster": {
     "owner": "combat/monster/icon.svg",
     "image": "combat/monster/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "combat/oil": {
     "owner": "combat/oil/icon.svg",
     "image": "combat/oil/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "combat/pvp": {
     "owner": "combat/pvp/icon.svg",
     "image": "combat/pvp/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "combat/skill": {
     "owner": "combat/skill/icon.svg",
     "image": "combat/skill/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "combat/speed": {
     "owner": "combat/speed/icon.svg",
     "image": "combat/speed/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "combat/weapon": {
     "owner": "combat/weapon/icon.svg",
     "image": "combat/weapon/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "controls/back": {
     "owner": "controls/back/icon.svg",
     "image": "controls/back/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "controls/book": {
     "owner": "controls/book/icon.svg",
     "image": "controls/book/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "controls/close": {
     "owner": "controls/close/icon.svg",
     "image": "controls/close/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "controls/confirm": {
     "owner": "controls/confirm/icon.svg",
     "image": "controls/confirm/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "controls/fast_forward": {
     "owner": "controls/fast_forward/icon.svg",
     "image": "controls/fast_forward/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "controls/join": {
     "owner": "controls/join/icon.svg",
     "image": "controls/join/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "controls/next": {
     "owner": "controls/next/icon.svg",
     "image": "controls/next/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "controls/pause": {
     "owner": "controls/pause/icon.svg",
     "image": "controls/pause/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "controls/play": {
     "owner": "controls/play/icon.svg",
     "image": "controls/play/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "controls/previous": {
     "owner": "controls/previous/icon.svg",
     "image": "controls/previous/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "controls/replay": {
     "owner": "controls/replay/icon.svg",
     "image": "controls/replay/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "controls/room": {
     "owner": "controls/room/icon.svg",
     "image": "controls/room/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "controls/search": {
     "owner": "controls/search/icon.svg",
     "image": "controls/search/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "expedition/expedition_ashen_camp": {
     "owner": "expedition/landmarks/landmarks.json",
@@ -1293,6 +3061,10 @@
       1728,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_ashen_duel": {
@@ -1303,6 +3075,10 @@
       1728,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_ashen_outpost": {
@@ -1313,6 +3089,10 @@
       1728,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_ashen_pass": {
@@ -1323,6 +3103,10 @@
       1728,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_ashen_supply": {
@@ -1333,6 +3117,10 @@
       1728,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_basalt_camp": {
@@ -1343,6 +3131,10 @@
       1536,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_basalt_duel": {
@@ -1353,6 +3145,10 @@
       1536,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_basalt_outpost": {
@@ -1363,6 +3159,10 @@
       1536,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_basalt_pass": {
@@ -1373,6 +3173,10 @@
       1536,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_basalt_supply": {
@@ -1383,6 +3187,10 @@
       1536,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_camp": {
@@ -1393,6 +3201,10 @@
       0,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_crystal_camp": {
@@ -1403,6 +3215,10 @@
       960,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_crystal_duel": {
@@ -1413,6 +3229,10 @@
       960,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_crystal_outpost": {
@@ -1423,6 +3243,10 @@
       960,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_crystal_pass": {
@@ -1433,6 +3257,10 @@
       960,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_crystal_supply": {
@@ -1443,6 +3271,10 @@
       960,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_duel": {
@@ -1453,6 +3285,10 @@
       0,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_frostwood_camp": {
@@ -1463,6 +3299,10 @@
       1152,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_frostwood_duel": {
@@ -1473,6 +3313,10 @@
       1152,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_frostwood_outpost": {
@@ -1483,6 +3327,10 @@
       1152,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_frostwood_pass": {
@@ -1493,6 +3341,10 @@
       1152,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_frostwood_supply": {
@@ -1503,6 +3355,10 @@
       1152,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_fungal_camp": {
@@ -1513,6 +3369,10 @@
       768,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_fungal_duel": {
@@ -1523,6 +3383,10 @@
       768,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_fungal_outpost": {
@@ -1533,6 +3397,10 @@
       768,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_fungal_pass": {
@@ -1543,6 +3411,10 @@
       768,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_fungal_supply": {
@@ -1553,6 +3425,10 @@
       768,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_highland_camp": {
@@ -1563,6 +3439,10 @@
       192,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_highland_duel": {
@@ -1573,6 +3453,10 @@
       192,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_highland_outpost": {
@@ -1583,6 +3467,10 @@
       192,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_highland_pass": {
@@ -1593,6 +3481,10 @@
       192,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_highland_supply": {
@@ -1603,6 +3495,10 @@
       192,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_marsh_camp": {
@@ -1613,6 +3509,10 @@
       576,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_marsh_duel": {
@@ -1623,6 +3523,10 @@
       576,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_marsh_outpost": {
@@ -1633,6 +3537,10 @@
       576,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_marsh_pass": {
@@ -1643,6 +3551,10 @@
       576,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_marsh_supply": {
@@ -1653,6 +3565,10 @@
       576,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_outpost": {
@@ -1663,6 +3579,10 @@
       0,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_pass": {
@@ -1673,6 +3593,10 @@
       0,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_ruins_camp": {
@@ -1683,6 +3607,10 @@
       384,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_ruins_duel": {
@@ -1693,6 +3621,10 @@
       384,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_ruins_outpost": {
@@ -1703,6 +3635,10 @@
       384,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_ruins_pass": {
@@ -1713,6 +3649,10 @@
       384,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_ruins_supply": {
@@ -1723,6 +3663,10 @@
       384,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_snow_camp": {
@@ -1733,6 +3677,10 @@
       1344,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_snow_duel": {
@@ -1743,6 +3691,10 @@
       1344,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_snow_outpost": {
@@ -1753,6 +3705,10 @@
       1344,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_snow_pass": {
@@ -1763,6 +3719,10 @@
       1344,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_snow_supply": {
@@ -1773,6 +3733,10 @@
       1344,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
     ]
   },
   "expedition/expedition_supply": {
@@ -1783,27 +3747,215 @@
       0,
       192,
       192
+    ],
+    "sizes": [
+      32,
+      121
+    ]
+  },
+  "expedition/frontier_flag_0": {
+    "owner": "expedition/provider.json",
+    "provider": "expedition",
+    "variants": [
+      "inactive"
+    ],
+    "sizes": [
+      12
     ]
   },
   "expedition/map": {
     "owner": "expedition/map/icon.svg",
     "image": "expedition/map/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
+  },
+  "expedition/region_crest_0": {
+    "owner": "expedition/provider.json",
+    "provider": "expedition",
+    "variants": [
+      "inactive"
+    ],
+    "sizes": [
+      28,
+      30
+    ]
+  },
+  "expedition/region_crest_1": {
+    "owner": "expedition/provider.json",
+    "provider": "expedition",
+    "variants": [
+      "inactive"
+    ],
+    "sizes": [
+      28,
+      30
+    ]
+  },
+  "expedition/region_crest_2": {
+    "owner": "expedition/provider.json",
+    "provider": "expedition",
+    "variants": [
+      "inactive"
+    ],
+    "sizes": [
+      28,
+      30
+    ]
+  },
+  "expedition/region_crest_3": {
+    "owner": "expedition/provider.json",
+    "provider": "expedition",
+    "variants": [
+      "inactive"
+    ],
+    "sizes": [
+      28,
+      30
+    ]
+  },
+  "expedition/region_crest_4": {
+    "owner": "expedition/provider.json",
+    "provider": "expedition",
+    "variants": [
+      "inactive"
+    ],
+    "sizes": [
+      28,
+      30
+    ]
+  },
+  "expedition/region_crest_5": {
+    "owner": "expedition/provider.json",
+    "provider": "expedition",
+    "variants": [
+      "inactive"
+    ],
+    "sizes": [
+      28,
+      30
+    ]
+  },
+  "expedition/region_crest_6": {
+    "owner": "expedition/provider.json",
+    "provider": "expedition",
+    "variants": [
+      "inactive"
+    ],
+    "sizes": [
+      28,
+      30
+    ]
+  },
+  "expedition/region_crest_7": {
+    "owner": "expedition/provider.json",
+    "provider": "expedition",
+    "variants": [
+      "inactive"
+    ],
+    "sizes": [
+      28,
+      30
+    ]
+  },
+  "expedition/region_crest_8": {
+    "owner": "expedition/provider.json",
+    "provider": "expedition",
+    "variants": [
+      "inactive"
+    ],
+    "sizes": [
+      28,
+      30
+    ]
+  },
+  "expedition/region_crest_9": {
+    "owner": "expedition/provider.json",
+    "provider": "expedition",
+    "variants": [
+      "inactive"
+    ],
+    "sizes": [
+      28,
+      30
+    ]
   },
   "expedition/retreat": {
     "owner": "expedition/retreat/icon.svg",
     "image": "expedition/retreat/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "expedition/retry": {
     "owner": "expedition/retry/icon.svg",
     "image": "expedition/retry/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "expedition/start": {
     "owner": "expedition/start/icon.svg",
     "image": "expedition/start/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
+  },
+  "expedition/team_banner_0": {
+    "owner": "expedition/provider.json",
+    "provider": "expedition",
+    "variants": [
+      "inactive"
+    ],
+    "sizes": [
+      16,
+      20,
+      22,
+      26,
+      32
+    ]
+  },
+  "expedition/team_banner_1": {
+    "owner": "expedition/provider.json",
+    "provider": "expedition",
+    "variants": [
+      "inactive"
+    ],
+    "sizes": [
+      16,
+      20,
+      22,
+      26,
+      32
+    ]
   },
   "items/amber": {
     "owner": "items/pack.json",
@@ -1817,6 +3969,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/amber_netsuke": {
@@ -1831,6 +3999,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/ancient_mirror": {
@@ -1845,6 +4029,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/artisan_crate": {
@@ -1859,6 +4059,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/ash": {
@@ -1873,6 +4089,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/brocade_tea_jar": {
@@ -1887,6 +4119,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/carved_inu": {
@@ -1901,6 +4149,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/celadon_censer": {
@@ -1915,6 +4179,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/coin": {
@@ -1929,6 +4209,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/dust": {
@@ -1943,6 +4239,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/firefly_lantern": {
@@ -1957,6 +4269,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/fortune_omamori": {
@@ -1971,6 +4299,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/furin_chime": {
@@ -1985,6 +4329,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/gold_leaf_fan": {
@@ -1999,6 +4359,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/hide": {
@@ -2013,6 +4389,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/ins_breaker": {
@@ -2027,6 +4419,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/ins_ember": {
@@ -2041,6 +4449,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/ins_farshot": {
@@ -2055,6 +4479,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/ins_gale": {
@@ -2069,6 +4509,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/ins_ironwall": {
@@ -2083,6 +4539,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/ins_poise": {
@@ -2097,6 +4569,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/ins_vow": {
@@ -2111,6 +4599,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/ins_ward": {
@@ -2125,6 +4629,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/iron": {
@@ -2139,6 +4659,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/makie_inro": {
@@ -2153,6 +4689,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/maple_comb": {
@@ -2167,6 +4719,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/metal": {
@@ -2181,6 +4749,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/oil_ironwax": {
@@ -2195,6 +4779,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/oil_vermilion": {
@@ -2209,6 +4809,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/oil_whetstone": {
@@ -2223,6 +4839,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/oil_windbalm": {
@@ -2237,6 +4869,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/osmanthus_sake": {
@@ -2251,6 +4899,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/recruit_invite": {
@@ -2265,6 +4929,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/reroll_talisman": {
@@ -2279,6 +4959,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/sakura_branch_fan": {
@@ -2293,6 +4989,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/sakura_mochi": {
@@ -2307,6 +5019,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/sandglass": {
@@ -2321,6 +5049,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/snow_crystal_jade": {
@@ -2335,6 +5079,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/swift_edict": {
@@ -2349,6 +5109,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/temper_sand": {
@@ -2363,6 +5139,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/timber_bundle": {
@@ -2377,6 +5169,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/uji_tea_box": {
@@ -2391,6 +5199,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/wagashi_box": {
@@ -2405,6 +5229,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/war_drum_order": {
@@ -2419,6 +5259,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/weather_incense": {
@@ -2433,6 +5289,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/whetstone_gift": {
@@ -2447,6 +5319,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/wood": {
@@ -2461,6 +5349,22 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "items/yuzu_brazier_pack": {
@@ -2475,187 +5379,779 @@
     "sheet": [
       256,
       192
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
     ]
   },
   "keepsakes/ks_arena_kid_ryota": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "keepsakes/ks_arena_master_gan": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "keepsakes/ks_banner_man_kage": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "keepsakes/ks_bellows_boy_toru": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "keepsakes/ks_blacksmith_genzo": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "keepsakes/ks_carpenter_tatsukichi": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "keepsakes/ks_child_komame": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "keepsakes/ks_child_koume": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "keepsakes/ks_drummer_raizo": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "keepsakes/ks_festival_child_maru": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "keepsakes/ks_forge_hand_shinta": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "keepsakes/ks_guard_toranosuke": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "keepsakes/ks_herb_grandma_sae": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "keepsakes/ks_herbalist_chizuru": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "keepsakes/ks_innkeeper_osuzu": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "keepsakes/ks_lantern_ayane": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "keepsakes/ks_leaf_woman_akine": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "keepsakes/ks_market_woman_kayo": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "keepsakes/ks_monk_genkai": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "keepsakes/ks_neighbor_oharu": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "keepsakes/ks_noble_lady_fuji": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "keepsakes/ks_pet_kohaku": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "keepsakes/ks_pet_mikan": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "keepsakes/ks_shrine_kaede": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "keepsakes/ks_snow_child_yuki": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "keepsakes/ks_snow_worker_yohei": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "keepsakes/ks_sparrer_kenji": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "keepsakes/ks_steward_kurobe": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "keepsakes/ks_story_child_kanta": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "keepsakes/ks_storyteller_soan": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "keepsakes/ks_taiko_master_jin": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "keepsakes/ks_tea_elder_moku": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "keepsakes/ks_tea_maiden_hotaru": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "keepsakes/ks_wandering_monk_ku": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "keepsakes/ks_watchman_tetsuzo": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "keepsakes/ks_well_goro": {
     "owner": "keepsakes/provider.json",
     "provider": "keepsakes",
-    "variants": []
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
   },
   "resources/amber": {
     "owner": "resources/amber/icon.svg",
@@ -2663,7 +6159,34 @@
     "animated": true,
     "variants": [
       "inventory"
-    ]
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ],
+    "variant_sizes": {
+      "inventory": [
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        32,
+        36,
+        38,
+        48,
+        50,
+        56,
+        68,
+        96
+      ]
+    }
   },
   "resources/ash": {
     "owner": "resources/ash/icon.svg",
@@ -2671,7 +6194,34 @@
     "animated": true,
     "variants": [
       "inventory"
-    ]
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ],
+    "variant_sizes": {
+      "inventory": [
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        32,
+        36,
+        38,
+        48,
+        50,
+        56,
+        68,
+        96
+      ]
+    }
   },
   "resources/dust": {
     "owner": "resources/dust/icon.svg",
@@ -2679,7 +6229,34 @@
     "animated": true,
     "variants": [
       "inventory"
-    ]
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ],
+    "variant_sizes": {
+      "inventory": [
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        32,
+        36,
+        38,
+        48,
+        50,
+        56,
+        68,
+        96
+      ]
+    }
   },
   "resources/gold": {
     "owner": "resources/gold/icon.svg",
@@ -2687,7 +6264,34 @@
     "animated": true,
     "variants": [
       "inventory"
-    ]
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ],
+    "variant_sizes": {
+      "inventory": [
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        32,
+        36,
+        38,
+        48,
+        50,
+        56,
+        68,
+        96
+      ]
+    }
   },
   "resources/hide": {
     "owner": "resources/hide/icon.svg",
@@ -2695,7 +6299,34 @@
     "animated": true,
     "variants": [
       "inventory"
-    ]
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ],
+    "variant_sizes": {
+      "inventory": [
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        32,
+        36,
+        38,
+        48,
+        50,
+        56,
+        68,
+        96
+      ]
+    }
   },
   "resources/iron": {
     "owner": "resources/iron/icon.svg",
@@ -2703,7 +6334,34 @@
     "animated": true,
     "variants": [
       "inventory"
-    ]
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ],
+    "variant_sizes": {
+      "inventory": [
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        32,
+        36,
+        38,
+        48,
+        50,
+        56,
+        68,
+        96
+      ]
+    }
   },
   "resources/metals": {
     "owner": "resources/metals/icon.svg",
@@ -2711,12 +6369,48 @@
     "animated": true,
     "variants": [
       "inventory"
-    ]
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ],
+    "variant_sizes": {
+      "inventory": [
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        32,
+        36,
+        38,
+        48,
+        50,
+        56,
+        68,
+        96
+      ]
+    }
   },
   "resources/reward": {
     "owner": "resources/reward/icon.svg",
     "image": "resources/reward/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "resources/wood": {
     "owner": "resources/wood/icon.svg",
@@ -2724,106 +6418,313 @@
     "animated": true,
     "variants": [
       "inventory"
-    ]
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ],
+    "variant_sizes": {
+      "inventory": [
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        32,
+        36,
+        38,
+        48,
+        50,
+        56,
+        68,
+        96
+      ]
+    }
   },
   "system/audio": {
     "owner": "system/audio/icon.svg",
     "image": "system/audio/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "system/compact": {
     "owner": "system/compact/icon.svg",
     "image": "system/compact/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "system/display": {
     "owner": "system/display/icon.svg",
     "image": "system/display/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "system/exit": {
     "owner": "system/exit/icon.svg",
     "image": "system/exit/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "system/export": {
     "owner": "system/export/icon.svg",
     "image": "system/export/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "system/eye": {
     "owner": "system/eye/icon.svg",
     "image": "system/eye/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "system/folder": {
     "owner": "system/folder/icon.svg",
     "image": "system/folder/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "system/help": {
     "owner": "system/help/icon.svg",
     "image": "system/help/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "system/history": {
     "owner": "system/history/icon.svg",
     "image": "system/history/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "system/import": {
     "owner": "system/import/icon.svg",
     "image": "system/import/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "system/lock": {
     "owner": "system/lock/icon.svg",
     "image": "system/lock/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "system/motion": {
     "owner": "system/motion/icon.svg",
     "image": "system/motion/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "system/move": {
     "owner": "system/move/icon.svg",
     "image": "system/move/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "system/mute": {
     "owner": "system/mute/icon.svg",
     "image": "system/mute/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "system/pin": {
     "owner": "system/pin/icon.svg",
     "image": "system/pin/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "system/reset": {
     "owner": "system/reset/icon.svg",
     "image": "system/reset/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "system/restore": {
     "owner": "system/restore/icon.svg",
     "image": "system/restore/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "system/save": {
     "owner": "system/save/icon.svg",
     "image": "system/save/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "system/settings": {
     "owner": "system/settings/icon.svg",
     "image": "system/settings/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   },
   "system/tools": {
     "owner": "system/tools/icon.svg",
     "image": "system/tools/icon.svg",
-    "animated": true
+    "animated": true,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
   }
 }
