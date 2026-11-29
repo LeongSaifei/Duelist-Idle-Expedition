@@ -19,10 +19,9 @@ from check_glossary import parse_gd_dict, strip_allowed
 from copy_terms import read_terms, resolve, supports_copy, DESCRIPTION_FIELDS
 
 SHOP = "data/bag_shop.json"
-NAMES = "data/copy/item_names.json"
-DESCS = "data/copy/item_descs.json"
 ICON_SCRIPT = "assets/icons/items/pack.json"
-ITEM_FILES = (SHOP, NAMES, DESCS)
+ICON_INDEX = "assets/icons/_generated/index.gd"
+ITEM_FILES = (SHOP,)
 EDITOR_MODULES = {"items", "terms", "copy", "stages", *people.MODULES, *editorial.MODULES}
 FIELD_NAMES = (
     "id",
@@ -107,8 +106,25 @@ class Catalog:
         self.cache_dir = root / ".local/content-editor"
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         self.journal = self.cache_dir / "pending.json"
-        self.icons = json.loads((root / ICON_SCRIPT).read_text(encoding="utf-8"))["cells"]
+        self.refresh_icons()
         self.recover()
+
+    def refresh_icons(self):
+        self.icons = json.loads((self.root / ICON_SCRIPT).read_bytes())["cells"]
+        self.icon_files = {}
+        index = self.root / ICON_INDEX
+        registered = index.read_text(encoding="utf-8") if index.exists() else ""
+        for package in (self.root / "assets/icons/items").iterdir():
+            if not re.fullmatch(r"[a-z][a-z0-9_]*", package.name):
+                continue
+            for extension in ("png", "svg"):
+                path = package / f"icon.{extension}"
+                if (path.is_file() and path.resolve().is_relative_to(package.parent.resolve())
+                    and f'"res://{path.relative_to(self.root).as_posix()}"' in registered):
+                    key = "items/" + package.name
+                    self.icon_files[key] = path
+                    self.icons[key] = None
+                    break
 
     def recover(self):
         if self.journal.exists():
@@ -129,7 +145,6 @@ class Catalog:
         return {
             p.relative_to(self.root).as_posix()
             for p in (self.root / "data/copy").rglob("*.json")
-            if p.relative_to(self.root).as_posix() not in (NAMES, DESCS)
         }
 
     def read(self, files):
@@ -144,6 +159,7 @@ class Catalog:
     def index(self, module=None):
         if module is not None and module not in EDITOR_MODULES:
             raise ValueError("未知内容模块")
+        self.refresh_icons()
         records = []
         copy_terms = read_terms(self.root)
         result = {"records": records, "copy_terms": copy_terms, "icons": self.icons, "workspace": str(self.root)}
@@ -159,7 +175,7 @@ class Catalog:
 
         if includes("items", "terms", "copy"):
             raw = self.read(ITEM_FILES)
-            shop, names, descs = (json.loads(raw[k]) for k in ITEM_FILES)
+            shop = json.loads(raw[SHOP])
             item_revision = self.revision(raw)
             if includes("items"):
                 copy = json.loads((self.root / INTERFACE_COPY).read_text(encoding="utf-8"))
@@ -167,22 +183,22 @@ class Catalog:
                     "rarities": {key: display(copy[label]) for key, label in RARITY_KEYS.items()},
                     "jumps": {key: copy_terms[f"PAGE_NAMES/{key}"] for key in ITEM_JUMPS},
                     "effects": SUPPLY_EFFECTS,
+                    "parameters": {"open_wood": ["amount"], "open_mats": ["amount"]},
                 })
-            descriptions_revision = self.revision({DESCS: raw[DESCS]})
             for row in shop["items"]:
                 key = row["id"]
                 if includes("items"):
                     value = {field: row[field] for field in FIELD_NAMES if field in row}
-                    value.update(name=names[key], desc=descs[key], icon_id=row.get("icon_id", key))
-                    records.append(dict(module="items", key=key, title=names[key], group=row["category"],
+                    value["icon_id"] = row.get("icon_id", key)
+                    records.append(dict(module="items", key=key, title=row["name"], group=row["category"],
                                         revision=item_revision, value=value, files=ITEM_FILES))
                 if includes("terms"):
-                    records.append(dict(module="terms", key=key, title=names[key], group="物品正式名",
-                                        revision=item_revision, value={"text": names[key]}, files=[NAMES]))
+                    records.append(dict(module="terms", key=key, title=row["name"], group="物品正式名",
+                                        revision=item_revision, value={"text": row["name"]}, files=[SHOP]))
                 if includes("copy"):
-                    records.append(dict(module="copy", key=json.dumps([DESCS, key], ensure_ascii=False),
-                                        title=display(descs[key]), group="item_descs",
-                                        revision=descriptions_revision, value={"text": descs[key]}, files=[DESCS]))
+                    records.append(dict(module="copy", key=json.dumps([SHOP, key], ensure_ascii=False),
+                                        title=display(row["desc"]), group="item_descs",
+                                        revision=item_revision, value={"text": row["desc"]}, files=[SHOP]))
 
         if includes("copy"):
             for file in sorted(self.copy_files()):
@@ -198,6 +214,16 @@ class Catalog:
         if includes("stages"):
             stage_rows, result["stage_schema"] = stages.index(self)
             records.extend(stage_rows)
+        if includes("achievements"):
+            raw = self.read([editorial.BALANCE])
+            data = json.loads(raw[editorial.BALANCE])
+            result["achievement_schema"] = {
+                "revision": self.revision(raw),
+                "conditions": {
+                    row["kind"]: row["name"] for row in reversed(data["achievements"]) if row.get("kind")
+                },
+                "groups": {row["id"]: row["name"] for row in data["achievement_stages"]},
+            }
         if includes(*editorial.MODULES):
             for row in editorial.index(self):
                 if includes(row["module"]):
@@ -215,6 +241,13 @@ class Catalog:
                     for actor in actors
                 )
             records.extend(actor for actor in actors if includes(actor["module"]))
+        if includes("codex"):
+            raw = self.read(ITEM_FILES)
+            records.extend(
+                dict(module="codex", key=row["id"], title=row["name"], group="物品卷",
+                     revision=self.revision(raw), value=row, files=ITEM_FILES, target="items")
+                for row in json.loads(raw[SHOP])["items"]
+            )
         return result
 
     def proposal(self, req):
@@ -231,7 +264,7 @@ class Catalog:
             return self.diff(raw, data)
         if module == "copy":
             file, *parts = json.loads(key)
-            if file not in self.copy_files() | {DESCS} or not parts:
+            if file not in self.copy_files() | {SHOP} or not parts:
                 raise ValueError("未知文案")
             files = [file]
         elif module in ("items", "terms"):
@@ -243,18 +276,26 @@ class Catalog:
             raise Conflict("源文件已变更，请重新载入条目后再编辑。")
         data = {k: json.loads(v) for k, v in raw.items()}
         if module == "copy":
-            if tuple(parts) not in dict(walk(data[file])):
-                raise ValueError("未知或不可编辑的文字字段")
             target = data[file]
-            for part in parts[:-1]:
-                target = target[part]
+            if file == SHOP:
+                if len(parts) != 1:
+                    raise ValueError("未知物品说明")
+                target = next((row for row in target["items"] if row["id"] == parts[0]), {})
+                parts = ["desc"]
+            else:
+                if tuple(parts) not in dict(walk(target)):
+                    raise ValueError("未知或不可编辑的文字字段")
+                for part in parts[:-1]:
+                    target = target[part]
             old = target[parts[-1]]
             new = self.text(value["text"], allow_terms=True)
             if not isinstance(old, str) or not self.same_format(old, new):
                 raise ValueError("请保留命名参数、格式标记以及位置参数的顺序。")
             target[parts[-1]] = new
         else:
-            rows, names = data[SHOP]["items"], data[NAMES]
+            rows = data[SHOP]["items"]
+            names = {row["id"]: row["name"] for row in rows}
+            row = next((r for r in rows if r["id"] == key), None)
             if module == "terms" and key not in names:
                 raise ValueError("未知物品术语")
             name = self.text(value["text"] if module == "terms" else value["name"])
@@ -264,7 +305,6 @@ class Catalog:
                 raise ValueError("物品名称须为唯一的单行名称。")
             if module == "items":
                 creating = req.get("create") is True
-                row = next((r for r in rows if r["id"] == key), None)
                 if creating:
                     if (
                         row is not None
@@ -283,8 +323,12 @@ class Catalog:
                 if row is None or value.get("id") != key:
                     raise ValueError("已发布物品的 ID 不可修改。")
                 self.update_item(row, value)
-                data[DESCS][key] = self.text(value["desc"], allow_terms=True)
-            names[key] = name
+                row["desc"] = self.text(value["desc"], allow_terms=True)
+                params = set(re.findall(r"\{([a-zA-Z_]\w*)\}", row["desc"]))
+                supported = {"amount"} if row["use_kind"] in ("open_wood", "open_mats") else set()
+                if params - supported:
+                    raise ValueError("说明包含当前效果无法提供的参数：" + "、".join(sorted(params - supported)))
+            row["name"] = name
         return self.diff(raw, data)
 
     @staticmethod
@@ -362,16 +406,16 @@ class Catalog:
             ):
                 raise ValueError("未知关卡")
             needle = json.dumps(key)
-            paths = [self.root / p for p in (*stages.FILES, stages.LANDMARKS)]
+            paths = [self.root / p for p in (*stages.FILES, stages.stage_path(key))]
         elif module in ("items", "terms"):
-            names = json.loads((self.root / NAMES).read_text(encoding="utf-8"))
+            names = {row["id"] for row in json.loads((self.root / SHOP).read_bytes())["items"]}
             if key not in names:
                 raise ValueError("未知物品")
             needle = json.dumps(key, ensure_ascii=False)
-            paths = [self.root / SHOP, self.root / NAMES, self.root / DESCS]
+            paths = [self.root / SHOP]
         elif module == "copy":
             file, *parts = json.loads(key)
-            if file not in self.copy_files() | {DESCS} or not parts:
+            if file not in self.copy_files() | {SHOP} or not parts:
                 raise ValueError("未知文案")
             needle = json.dumps(parts[-1], ensure_ascii=False)
             if file.startswith("data/copy/scenes/"):
@@ -412,7 +456,9 @@ class Catalog:
                 or not (1 if k == "camp" else 0) <= v[k] <= 2**53 - 1
             ):
                 raise ValueError("营火门槛须为正整数，基价须为非负整数。")
-        if v["rarity"] not in RARITY_KEYS or v["icon_id"] not in self.icons:
+        icon_id = v["icon_id"]
+        if (v["rarity"] not in RARITY_KEYS or not isinstance(icon_id, str)
+            or (icon_id not in self.icons and icon_id.removeprefix("items/") not in self.icons)):
             raise ValueError("未知稀有度或图标。")
         if (
             v["codex_jump"] != row.get("codex_jump")

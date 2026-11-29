@@ -1,0 +1,13 @@
+{
+  "id": "stage_029",
+  "region": 5,
+  "slot": 4,
+  "board": "pass",
+  "waves": "wave_slot_4",
+  "art": {
+    "theme": "art_crystal_depths"
+  },
+  "landmark": "expedition_crystal_camp",
+  "unlock": "previous",
+  "reward": "regional"
+}

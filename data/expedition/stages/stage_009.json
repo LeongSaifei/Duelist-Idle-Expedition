@@ -1,0 +1,16 @@
+{
+  "id": "stage_009",
+  "region": 1,
+  "slot": 4,
+  "board": "pass",
+  "waves": "wave_slot_4",
+  "art": {
+    "theme": "art_salt_pan",
+    "effects": {
+      "profile": "day"
+    }
+  },
+  "landmark": "expedition_highland_camp",
+  "unlock": "previous",
+  "reward": "regional"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "stage_044",
+  "region": 8,
+  "slot": 4,
+  "board": "layout_braided_channels",
+  "waves": "wave_slot_4",
+  "art": {
+    "theme": "art_cinder_caldera"
+  },
+  "landmark": "expedition_basalt_camp",
+  "unlock": "previous",
+  "reward": "regional"
+}

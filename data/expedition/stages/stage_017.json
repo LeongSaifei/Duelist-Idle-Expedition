@@ -1,0 +1,13 @@
+{
+  "id": "stage_017",
+  "region": 3,
+  "slot": 2,
+  "board": "layout_wide_ford",
+  "waves": "wave_slot_2",
+  "art": {
+    "theme": "art_lotus_backwater"
+  },
+  "landmark": "expedition_marsh_pass",
+  "unlock": "previous",
+  "reward": "regional"
+}

@@ -1,0 +1,487 @@
+{
+  "wave_slot_1": {
+    "boards": [
+      "camp_road",
+      "layout_headwaters",
+      "layout_moated_islet",
+      "layout_tidal_inlet",
+      "layout_watch_lines"
+    ],
+    "template": {
+      "desc": "迎击三波散兵，约需 45 秒。",
+      "scale": 1.0,
+      "waves": [
+        {
+          "enemies": [
+            {
+              "class_id": "warrior",
+              "cell": [
+                8,
+                2
+              ],
+              "hp": 2.0,
+              "dmg": 0.22
+            },
+            {
+              "class_id": "warrior",
+              "cell": [
+                8,
+                5
+              ],
+              "hp": 2.0,
+              "dmg": 0.22
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "class_id": "warrior",
+              "cell": [
+                8,
+                1
+              ],
+              "hp": 2.4,
+              "dmg": 0.24
+            },
+            {
+              "class_id": "archer",
+              "cell": [
+                9,
+                6
+              ],
+              "hp": 2.2,
+              "dmg": 0.2
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "class_id": "warrior",
+              "cell": [
+                8,
+                3
+              ],
+              "hp": 2.8,
+              "dmg": 0.26
+            },
+            {
+              "class_id": "archer",
+              "cell": [
+                9,
+                2
+              ],
+              "hp": 2.6,
+              "dmg": 0.22
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "wave_slot_2": {
+    "boards": [
+      "layout_braided_channels",
+      "layout_delta_fan",
+      "layout_diagonal_reach",
+      "layout_headwaters",
+      "layout_oxbow",
+      "layout_wide_ford",
+      "pass"
+    ],
+    "template": {
+      "desc": "三波混编部队将隔墙对射。",
+      "scale": 1.0,
+      "waves": [
+        {
+          "enemies": [
+            {
+              "class_id": "tank",
+              "cell": [
+                8,
+                3
+              ],
+              "hp": 2.2,
+              "dmg": 0.28
+            },
+            {
+              "class_id": "warrior",
+              "cell": [
+                8,
+                1
+              ],
+              "hp": 2.8,
+              "dmg": 0.3
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "class_id": "tank",
+              "cell": [
+                8,
+                2
+              ],
+              "hp": 2.4,
+              "dmg": 0.3
+            },
+            {
+              "class_id": "archer",
+              "cell": [
+                9,
+                5
+              ],
+              "hp": 3.0,
+              "dmg": 0.28
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "class_id": "tank",
+              "cell": [
+                8,
+                4
+              ],
+              "hp": 2.6,
+              "dmg": 0.32
+            },
+            {
+              "class_id": "warrior",
+              "cell": [
+                8,
+                2
+              ],
+              "hp": 3.2,
+              "dmg": 0.34
+            },
+            {
+              "class_id": "archer",
+              "cell": [
+                9,
+                1
+              ],
+              "hp": 3.2,
+              "dmg": 0.3
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "wave_slot_3": {
+    "boards": [
+      "camp_road",
+      "layout_delta_fan",
+      "layout_headwaters",
+      "layout_oxbow",
+      "layout_staggered_isles",
+      "layout_twin_basins",
+      "layout_wide_ford"
+    ],
+    "template": {
+      "desc": "迎战三波重编部队，约需 55 秒。",
+      "scale": 1.0,
+      "waves": [
+        {
+          "enemies": [
+            {
+              "class_id": "tank",
+              "cell": [
+                8,
+                3
+              ],
+              "hp": 2.4,
+              "dmg": 0.34
+            },
+            {
+              "class_id": "mage",
+              "cell": [
+                9,
+                2
+              ],
+              "hp": 2.6,
+              "dmg": 0.28
+            },
+            {
+              "class_id": "warrior",
+              "cell": [
+                8,
+                5
+              ],
+              "hp": 2.8,
+              "dmg": 0.36
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "class_id": "tank",
+              "cell": [
+                8,
+                2
+              ],
+              "hp": 2.6,
+              "dmg": 0.36
+            },
+            {
+              "class_id": "mage",
+              "cell": [
+                9,
+                4
+              ],
+              "hp": 2.9,
+              "dmg": 0.3
+            },
+            {
+              "class_id": "archer",
+              "cell": [
+                9,
+                1
+              ],
+              "hp": 3.0,
+              "dmg": 0.36
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "class_id": "tank",
+              "cell": [
+                8,
+                4
+              ],
+              "hp": 2.5,
+              "dmg": 0.34
+            },
+            {
+              "class_id": "mage",
+              "cell": [
+                9,
+                3
+              ],
+              "hp": 2.8,
+              "dmg": 0.28
+            },
+            {
+              "class_id": "archer",
+              "cell": [
+                9,
+                5
+              ],
+              "hp": 2.9,
+              "dmg": 0.36
+            },
+            {
+              "class_id": "warrior",
+              "cell": [
+                8,
+                1
+              ],
+              "hp": 2.9,
+              "dmg": 0.38
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "wave_slot_4": {
+    "boards": [
+      "layout_braided_channels",
+      "layout_diagonal_reach",
+      "layout_oxbow",
+      "layout_staggered_isles",
+      "pass"
+    ],
+    "template": {
+      "desc": "抵挡前锋营的四波攻势，约需 70 秒。",
+      "scale": 1.0,
+      "waves": [
+        {
+          "enemies": [
+            {
+              "class_id": "tank",
+              "cell": [
+                8,
+                3
+              ],
+              "hp": 2.6,
+              "dmg": 0.36
+            },
+            {
+              "class_id": "warrior",
+              "cell": [
+                8,
+                1
+              ],
+              "hp": 3.0,
+              "dmg": 0.38
+            },
+            {
+              "class_id": "archer",
+              "cell": [
+                9,
+                6
+              ],
+              "hp": 2.8,
+              "dmg": 0.34
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "class_id": "tank",
+              "cell": [
+                8,
+                2
+              ],
+              "hp": 2.8,
+              "dmg": 0.38
+            },
+            {
+              "class_id": "mage",
+              "cell": [
+                9,
+                4
+              ],
+              "hp": 3.0,
+              "dmg": 0.32
+            },
+            {
+              "class_id": "archer",
+              "cell": [
+                9,
+                1
+              ],
+              "hp": 3.0,
+              "dmg": 0.36
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "class_id": "tank",
+              "cell": [
+                8,
+                4
+              ],
+              "hp": 3.0,
+              "dmg": 0.4
+            },
+            {
+              "class_id": "warrior",
+              "cell": [
+                8,
+                2
+              ],
+              "hp": 3.2,
+              "dmg": 0.42
+            },
+            {
+              "class_id": "mage",
+              "cell": [
+                9,
+                3
+              ],
+              "hp": 3.0,
+              "dmg": 0.34
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "class_id": "tank",
+              "cell": [
+                8,
+                3
+              ],
+              "hp": 3.2,
+              "dmg": 0.42
+            },
+            {
+              "class_id": "warrior",
+              "cell": [
+                8,
+                5
+              ],
+              "hp": 3.4,
+              "dmg": 0.44
+            },
+            {
+              "class_id": "archer",
+              "cell": [
+                9,
+                2
+              ],
+              "hp": 3.2,
+              "dmg": 0.38
+            },
+            {
+              "class_id": "mage",
+              "cell": [
+                9,
+                6
+              ],
+              "hp": 3.0,
+              "dmg": 0.34
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "wave_slot_5": {
+    "boards": [
+      "camp_road"
+    ],
+    "template": {
+      "desc": "首领决战只有一波，需要 3 名追随者。",
+      "scale": 1.0,
+      "duel": true,
+      "seconds": 45.0,
+      "waves": [
+        {
+          "enemies": [
+            {
+              "class_id": "tank",
+              "cell": [
+                8,
+                3
+              ],
+              "hp": 11.0,
+              "dmg": 0.72,
+              "boss": true
+            },
+            {
+              "class_id": "mage",
+              "cell": [
+                9,
+                2
+              ],
+              "hp": 3.6,
+              "dmg": 0.42
+            },
+            {
+              "class_id": "archer",
+              "cell": [
+                9,
+                5
+              ],
+              "hp": 3.6,
+              "dmg": 0.44
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

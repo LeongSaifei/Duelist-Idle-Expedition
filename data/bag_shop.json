@@ -15,7 +15,9 @@
       "codex_source": "[[term:PAGE_NAMES/shop]]常备 [[term:CAMPFIRE_NAME]] Lv.1",
       "codex_short": "打开立即获得[[term:RESOURCES/wood]]（随[[term:CAMPFIRE_NAME]]成长）",
       "codex_jump": "shop",
-      "codex_order": 0
+      "codex_order": 0,
+      "name": "松木捆",
+      "desc": "拆封获得[[icon:wood]]，数量为 45 + 8 × [[term:CAMPFIRE_NAME]]等级。"
     },
     {
       "id": "sandglass",
@@ -31,7 +33,9 @@
       "codex_source": "[[term:PAGE_NAMES/shop]]常备 [[term:CAMPFIRE_NAME]] Lv.1",
       "codex_short": "[[term:VERBS/claim]] 30 分钟[[term:SETTLEMENT_NAME]]产出",
       "codex_jump": "shop",
-      "codex_order": 1
+      "codex_order": 1,
+      "name": "加速沙漏",
+      "desc": "[[term:VERBS/claim]] 30 分钟的[[icon:gold]]、[[icon:wood]]和已投产资材，不占离线额度。"
     },
     {
       "id": "fortune_omamori",
@@ -47,7 +51,9 @@
       "codex_source": "[[term:PAGE_NAMES/shop]]常备 [[term:CAMPFIRE_NAME]] Lv.1",
       "codex_short": "接下来 3 场[[term:PAGE_NAMES/expedition]]胜利[[term:RESOURCES/gold]]与[[term:RESOURCES/wood]] +35%",
       "codex_jump": "shop",
-      "codex_order": 2
+      "codex_order": 2,
+      "name": "招财符",
+      "desc": "接下来 3 场胜利，[[icon:gold]]和[[icon:wood]]奖励 +35%。"
     },
     {
       "id": "artisan_crate",
@@ -63,7 +69,9 @@
       "codex_source": "[[term:PAGE_NAMES/shop]]常备 [[term:CAMPFIRE_NAME]] Lv.2",
       "codex_short": "五种专属材料各 +4",
       "codex_jump": "shop",
-      "codex_order": 3
+      "codex_order": 3,
+      "name": "材料箱",
+      "desc": "打开后获得[[icon:iron]]、[[icon:hide]]、[[icon:dust]]、[[icon:ash]]、[[icon:amber]]各 4 份。"
     },
     {
       "id": "reroll_talisman",
@@ -79,7 +87,9 @@
       "codex_source": "[[term:PAGE_NAMES/shop]]常备 [[term:CAMPFIRE_NAME]] Lv.2",
       "codex_short": "[[term:VERBS/reroll]]成员三项天赋，免[[term:RESOURCES/gold]]",
       "codex_jump": "shop",
-      "codex_order": 4
+      "codex_order": 4,
+      "name": "天赋洗练符",
+      "desc": "消耗 1 枚符，随机[[term:VERBS/reroll]]已入团成员的三项天赋。不花[[term:RESOURCES/gold]]，不占免费机会。"
     },
     {
       "id": "swift_edict",
@@ -95,7 +105,9 @@
       "codex_source": "[[term:PAGE_NAMES/shop]]常备 [[term:CAMPFIRE_NAME]] Lv.3",
       "codex_short": "3 场胜利可多得资材，珍玩掉率翻倍",
       "codex_jump": "shop",
-      "codex_order": 5
+      "codex_order": 5,
+      "name": "寻宝符",
+      "desc": "接下来 3 场胜利，每场多得 2 份专属材料，珍玩掉率翻倍。"
     },
     {
       "id": "temper_sand",
@@ -111,7 +123,9 @@
       "codex_source": "[[term:PAGE_NAMES/shop]]常备 [[term:CAMPFIRE_NAME]] Lv.2",
       "codex_short": "下次[[term:VERBS/inscribe]]或[[term:VERBS/refine]]，专属材料减半（最多 3 次）",
       "codex_jump": "forge",
-      "codex_order": 6
+      "codex_order": 6,
+      "name": "刀铭省料砂",
+      "desc": "下次[[term:VERBS/inscribe]]或[[term:VERBS/refine]][[term:FORGE_STATIONS/inscriptions]]时，专属材料用量减半。最多存 3 次。"
     },
     {
       "id": "weather_incense",
@@ -127,7 +141,9 @@
       "codex_source": "[[term:PAGE_NAMES/shop]]常备 [[term:CAMPFIRE_NAME]] Lv.1",
       "codex_short": "按当前天气[[term:VERBS/claim]]资材",
       "codex_jump": "bag",
-      "codex_order": 7
+      "codex_order": 7,
+      "name": "祈材线香",
+      "desc": "按当前天气获得材料和少量[[icon:gold]]，天气照常变化。"
     },
     {
       "id": "recruit_invite",
@@ -143,7 +159,9 @@
       "codex_source": "[[term:PAGE_NAMES/shop]]常备 [[term:CAMPFIRE_NAME]] Lv.1",
       "codex_short": "换批后，至少 1 人有「[[term:TALENT_TIERS/great]]」或更好的天赋",
       "codex_jump": "camp",
-      "codex_order": 8
+      "codex_order": 8,
+      "name": "招贤帖",
+      "desc": "换一批来访者，至少一人有「[[term:TALENT_TIERS/great]]」或更好的天赋。不花[[term:RESOURCES/gold]]，不占免费换批机会。"
     },
     {
       "id": "war_drum_order",
@@ -159,7 +177,9 @@
       "codex_source": "[[term:PAGE_NAMES/shop]]常备 [[term:CAMPFIRE_NAME]] Lv.2",
       "codex_short": "3 场胜利不扣[[term:FORGE_STATIONS/oils]]次数",
       "codex_jump": "expedition",
-      "codex_order": 9
+      "codex_order": 9,
+      "name": "护油战鼓",
+      "desc": "接下来 3 场胜利不扣[[term:FORGE_STATIONS/oils]]次数，最多累积 9 场。"
     },
     {
       "id": "uji_tea_box",
@@ -176,7 +196,9 @@
       "codex_source": "[[term:PAGE_NAMES/shop]]常备 [[term:CAMPFIRE_NAME]] Lv.1",
       "codex_short": "赠给已结识的邻里（不占每日次数）",
       "codex_jump": "shop",
-      "codex_order": 12
+      "codex_order": 12,
+      "name": "茶叶礼盒",
+      "desc": "把茶叶送给已结识的邻里，不占每日赠礼次数。"
     },
     {
       "id": "wagashi_box",
@@ -193,7 +215,9 @@
       "codex_source": "[[term:PAGE_NAMES/shop]]常备 [[term:CAMPFIRE_NAME]] Lv.1",
       "codex_short": "邻里赠礼",
       "codex_jump": "shop",
-      "codex_order": 13
+      "codex_order": 13,
+      "name": "点心礼盒",
+      "desc": "把点心送给已结识的邻里，不占每日赠礼次数。"
     },
     {
       "id": "whetstone_gift",
@@ -211,7 +235,9 @@
       "codex_source": "[[term:PAGE_NAMES/shop]]常备 [[term:CAMPFIRE_NAME]] Lv.2",
       "codex_short": "匠师偏爱的赠礼",
       "codex_jump": "shop",
-      "codex_order": 14
+      "codex_order": 14,
+      "name": "磨刀石",
+      "desc": "可送给邻里，匠师尤其喜欢这块[[term:ITEMS/whetstone_gift]]。"
     },
     {
       "id": "carved_inu",
@@ -228,7 +254,9 @@
       "codex_source": "[[term:PAGE_NAMES/shop]]常备 [[term:CAMPFIRE_NAME]] Lv.4",
       "codex_short": "木雕摆件，可赠给邻里",
       "codex_jump": "shop",
-      "codex_order": 15
+      "codex_order": 15,
+      "name": "木雕小狗",
+      "desc": "精雕的[[term:ITEMS/carved_inu]]，可送给已结识的邻里，不占每日赠礼次数。"
     },
     {
       "id": "celadon_censer",
@@ -246,7 +274,9 @@
       "codex_source": "全地区[[term:PAGE_NAMES/expedition]]掉落 [[term:PAGE_NAMES/shop]][[term:SHOP_STATIONS/daily]]摊",
       "codex_short": "可收藏或[[term:VERBS/sell]]",
       "codex_jump": "expedition",
-      "codex_order": 18
+      "codex_order": 18,
+      "name": "青瓷香炉",
+      "desc": "[[term:PAGE_NAMES/expedition]]可得的[[term:ITEMS/celadon_censer]]。首件自动入藏，多余的可[[term:VERBS/sell]]。"
     },
     {
       "id": "makie_inro",
@@ -264,7 +294,9 @@
       "codex_source": "全地区[[term:PAGE_NAMES/expedition]]掉落 [[term:PAGE_NAMES/shop]][[term:SHOP_STATIONS/daily]]摊",
       "codex_short": "可收藏或[[term:VERBS/sell]]",
       "codex_jump": "expedition",
-      "codex_order": 19
+      "codex_order": 19,
+      "name": "描金药匣",
+      "desc": "[[term:PAGE_NAMES/expedition]]可得的[[term:ITEMS/makie_inro]]，可收藏或[[term:VERBS/sell]]。"
     },
     {
       "id": "brocade_tea_jar",
@@ -282,7 +314,9 @@
       "codex_source": "第 2 地区起[[term:PAGE_NAMES/expedition]]掉落 [[term:PAGE_NAMES/shop]][[term:SHOP_STATIONS/daily]]摊",
       "codex_short": "可收藏或[[term:VERBS/sell]]",
       "codex_jump": "expedition",
-      "codex_order": 20
+      "codex_order": 20,
+      "name": "锦纹茶罐",
+      "desc": "第二域起可获得的[[term:ITEMS/brocade_tea_jar]]，可收藏或[[term:VERBS/sell]]。"
     },
     {
       "id": "amber_netsuke",
@@ -300,7 +334,9 @@
       "codex_source": "第 3 地区起[[term:PAGE_NAMES/expedition]]掉落 [[term:PAGE_NAMES/shop]][[term:SHOP_STATIONS/daily]]摊",
       "codex_short": "可收藏或[[term:VERBS/sell]]",
       "codex_jump": "expedition",
-      "codex_order": 21
+      "codex_order": 21,
+      "name": "琥珀挂坠",
+      "desc": "第三域起可获得的[[term:ITEMS/amber_netsuke]]，可收藏或[[term:VERBS/sell]]。"
     },
     {
       "id": "ancient_mirror",
@@ -318,7 +354,9 @@
       "codex_source": "第 4 地区起[[term:PAGE_NAMES/expedition]]掉落 [[term:PAGE_NAMES/shop]][[term:SHOP_STATIONS/daily]]摊",
       "codex_short": "可收藏或[[term:VERBS/sell]]",
       "codex_jump": "expedition",
-      "codex_order": 22
+      "codex_order": 22,
+      "name": "古铜镜碎片",
+      "desc": "第四域起可获得的[[term:ITEMS/ancient_mirror]]，可收藏或[[term:VERBS/sell]]。"
     },
     {
       "id": "gold_leaf_fan",
@@ -336,7 +374,9 @@
       "codex_source": "第 5 地区起[[term:PAGE_NAMES/expedition]]掉落 [[term:PAGE_NAMES/shop]][[term:SHOP_STATIONS/daily]]摊",
       "codex_short": "可收藏或[[term:VERBS/sell]]",
       "codex_jump": "expedition",
-      "codex_order": 23
+      "codex_order": 23,
+      "name": "金箔折扇",
+      "desc": "第五域起可获得的[[term:ITEMS/gold_leaf_fan]]，可收藏或[[term:VERBS/sell]]。"
     },
     {
       "id": "sakura_mochi",
@@ -355,7 +395,9 @@
       "codex_source": "春季[[term:PAGE_NAMES/shop]]每日[[term:SHOP_STATIONS/daily]] 花见樱祭",
       "codex_short": "春季限定 春日赏樱赠礼",
       "codex_jump": "shop",
-      "codex_order": 16
+      "codex_order": 16,
+      "name": "樱花年糕",
+      "desc": "春日茶点，趁樱花开时送给邻里最应景。"
     },
     {
       "id": "sakura_branch_fan",
@@ -374,7 +416,9 @@
       "codex_source": "春季[[term:PAGE_NAMES/expedition]] 春季[[term:PAGE_NAMES/shop]]或花见樱祭",
       "codex_short": "春季珍玩 可收藏或[[term:VERBS/sell]]",
       "codex_jump": "expedition",
-      "codex_order": 24
+      "codex_order": 24,
+      "name": "樱花团扇",
+      "desc": "春季[[term:PAGE_NAMES/expedition]]、[[term:PAGE_NAMES/shop]][[term:SHOP_STATIONS/daily]]或花见樱祭可得。可收藏或[[term:VERBS/sell]]。"
     },
     {
       "id": "furin_chime",
@@ -393,7 +437,9 @@
       "codex_source": "夏季[[term:PAGE_NAMES/shop]]每日[[term:SHOP_STATIONS/daily]] 夏祭花火",
       "codex_short": "夏季限定 夏日消暑赠礼",
       "codex_jump": "shop",
-      "codex_order": 17
+      "codex_order": 17,
+      "name": "玻璃风铃",
+      "desc": "适合夏日的礼物，风一吹就响。"
     },
     {
       "id": "firefly_lantern",
@@ -412,7 +458,9 @@
       "codex_source": "夏季[[term:PAGE_NAMES/expedition]] 夏季[[term:PAGE_NAMES/shop]]或夏祭花火",
       "codex_short": "夏季珍玩 可收藏或[[term:VERBS/sell]]",
       "codex_jump": "expedition",
-      "codex_order": 25
+      "codex_order": 25,
+      "name": "萤火虫竹笼",
+      "desc": "夏季[[term:PAGE_NAMES/expedition]]、[[term:PAGE_NAMES/shop]][[term:SHOP_STATIONS/daily]]或夏祭礼仪可得。可收藏或[[term:VERBS/sell]]。"
     },
     {
       "id": "osmanthus_sake",
@@ -429,7 +477,9 @@
       "codex_source": "秋季[[term:PAGE_NAMES/shop]]每日[[term:SHOP_STATIONS/daily]] 秋季礼仪",
       "codex_short": "[[term:VERBS/claim]] 20 分钟[[term:RESOURCES/gold]]与[[term:RESOURCES/wood]]产出，接下来 2 场胜利增收",
       "codex_jump": "shop",
-      "codex_order": 10
+      "codex_order": 10,
+      "name": "桂花酒",
+      "desc": "[[term:VERBS/claim]] 20 分钟的[[icon:gold]]和[[icon:wood]]产出。接下来 2 场胜利，这两项奖励 +35%。"
     },
     {
       "id": "maple_comb",
@@ -448,7 +498,9 @@
       "codex_source": "秋季[[term:PAGE_NAMES/expedition]] 秋季[[term:PAGE_NAMES/shop]]或百鬼夜",
       "codex_short": "秋季珍玩 可收藏或[[term:VERBS/sell]]",
       "codex_jump": "expedition",
-      "codex_order": 26
+      "codex_order": 26,
+      "name": "红叶木梳",
+      "desc": "秋季[[term:PAGE_NAMES/expedition]]、[[term:PAGE_NAMES/shop]][[term:SHOP_STATIONS/daily]]或百鬼夜礼仪可得。可收藏或[[term:VERBS/sell]]。"
     },
     {
       "id": "yuzu_brazier_pack",
@@ -465,7 +517,9 @@
       "codex_source": "冬季[[term:PAGE_NAMES/shop]]每日[[term:SHOP_STATIONS/daily]] 冬季礼仪",
       "codex_short": "获得资材 接下来 2 场胜利提高掉落",
       "codex_jump": "shop",
-      "codex_order": 11
+      "codex_order": 11,
+      "name": "柚香炭包",
+      "desc": "获得半捆[[icon:wood]]和两种专属材料（各 3 份），接下来 2 场胜利可多得材料，提高珍玩掉率。"
     },
     {
       "id": "snow_crystal_jade",
@@ -484,7 +538,9 @@
       "codex_source": "冬季[[term:PAGE_NAMES/expedition]] 冬季[[term:PAGE_NAMES/shop]]或除夜守岁",
       "codex_short": "冬季珍玩 可收藏或[[term:VERBS/sell]]",
       "codex_jump": "expedition",
-      "codex_order": 27
+      "codex_order": 27,
+      "name": "雪纹玉坠",
+      "desc": "冬季[[term:PAGE_NAMES/expedition]]、[[term:PAGE_NAMES/shop]][[term:SHOP_STATIONS/daily]]或除夜守岁可得。可收藏或[[term:VERBS/sell]]。"
     }
   ],
   "curio_sets": [

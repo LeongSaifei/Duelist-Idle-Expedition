@@ -1,0 +1,13 @@
+{
+  "id": "stage_043",
+  "region": 8,
+  "slot": 3,
+  "board": "layout_oxbow",
+  "waves": "wave_slot_3",
+  "art": {
+    "theme": "art_basalt_rift"
+  },
+  "landmark": "expedition_basalt_supply",
+  "unlock": "previous",
+  "reward": "regional"
+}

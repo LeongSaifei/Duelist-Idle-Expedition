@@ -1,5 +1,5 @@
 import { element as el } from "./dom.js";
-import { setupHandoff } from "./handoff.js";
+import { downloadHandoff } from "./handoff.js";
 import { editPerson } from "./people.js";
 import { editStage } from "./stages.js";
 const $ = (id) => document.getElementById(id);
@@ -15,14 +15,19 @@ const modules = {
   codex: "图鉴",
   glossary: "术语",
   shared_npc: "共用对白",
+  occasions: "节庆",
 };
-const editorial = ["achievements", "codex", "glossary", "shared_npc"];
+const editorial = ["achievements", "codex", "glossary", "shared_npc", "occasions"];
+const aiDraftModules = ["items", "achievements", "neighbors", "occasions", "humans", "monsters", "stages"];
 const categories = { supplies: "补给", curios: "珍玩", gifts: "礼物" };
 const PAGE_SIZE = 60;
 const indexes = new Map();
 const workspace = document.querySelector(".workspace");
 let catalog, tab = "items", active, draft, dirty = false, creating = false;
-let page = 0, proposal, loadSequence = 0, searchFrame;
+let page = 0, loadSequence = 0, searchFrame;
+const aiQueue = new Map();
+let pendingAI = new Map();
+const taskKey = (module, key) => JSON.stringify([module, key]);
 
 function status(text) {
   $("status").textContent = text;
@@ -66,9 +71,22 @@ async function api(path, payload) {
   return data;
 }
 function icon(key) {
-  const tile = el("span"),
-    cell = el("span"),
-    pos = catalog.icons[key] || [0, 0];
+  const tile = el("span");
+  if (key === "__ai_icon__") {
+    tile.textContent = "AI";
+    tile.className = "tile";
+    return tile;
+  }
+  if (catalog.icons[key] === null) {
+    const img = el("img");
+    img.src = "/item-icon/" + encodeURIComponent(key.slice(6));
+    img.width = img.height = 32;
+    img.alt = "";
+    tile.className = "tile";
+    tile.append(img);
+    return tile;
+  }
+  const cell = el("span"), pos = catalog.icons[key] || catalog.icons[key?.replace(/^items\//, "")] || [0, 0];
   tile.className = "tile";
   cell.className = "icon";
   cell.style.backgroundPosition = `-${pos[0] * 32}px -${pos[1] * 32}px`;
@@ -76,7 +94,9 @@ function icon(key) {
   return tile;
 }
 function okLeave() {
-  return !dirty || confirm("放弃当前尚未写入的修改？");
+  if ($("handoff-open").disabled) return false;
+  if (dirty && active && !active.target) queueCurrent();
+  return true;
 }
 function label(group) {
   return categories[group] || group;
@@ -141,17 +161,23 @@ function openRecord(record, isNew = false, fromList = false) {
   if (record && !isNew) address.searchParams.set("entry", record.key);
   else address.searchParams.delete("entry");
   history.replaceState(null, "", address);
-  creating = isNew;
+  creating = isNew || Boolean(record?.localDraft);
   dirty = isNew;
-  proposal = null;
   $("empty").hidden = !!record;
   $("detail").hidden = !record;
   if (record) {
-    draft = structuredClone(record.value);
+    const local = aiQueue.get(taskKey(tab, record.key));
+    const saved = pendingAI.get(taskKey(tab, record.key));
+    const canRestore = saved?.pending_validation && (record.localDraft ||
+      saved.source_revision === record.revision ||
+      JSON.stringify(saved.baseline) === JSON.stringify(record.value));
+    draft = structuredClone(local?.request.value ?? (canRestore ? saved.values : record.value));
+    dirty = isNew || Boolean(local);
+    if (canRestore && !record.localDraft) dirty = true;
     renderForm();
     $("editor-body").scrollTop = 0;
     $("refs").parentElement.open = false;
-    status(isNew ? "新物品尚未写入" : "");
+    status(record.localDraft ? "草稿已保存，待完善" : isNew ? "新物品尚未写入" : "");
   }
   if (fromList) {
     workspace.dataset.pane = "detail";
@@ -204,14 +230,25 @@ async function switchTab(target, key, reload = false) {
     else button.removeAttribute("aria-current");
   }
   try {
-    const data = await indexFor(target);
+    const [source] = await Promise.all([indexFor(target), refreshAITasks()]);
+    const data = { ...source, records: [...source.records], byKey: new Map(source.byKey), searchText: new Map(source.searchText) };
+    const base = source.byKey.get("timber_bundle") ?? source.records[0];
+    for (const entry of pendingAI.values()) {
+      if (entry.module !== target || !entry.pending_validation || data.byKey.has(entry.id) || !base) continue;
+      const record = { ...base, title: entry.name, key: entry.id, files: entry.source_files, value: entry.values,
+        localDraft: true, draftOnly: !["items", "achievements"].includes(target) };
+      data.records.unshift(record);
+      data.byKey.set(record.key, record);
+      data.searchText.set(record.key, (record.key + " " + record.title).toLowerCase());
+    }
     if (sequence !== loadSequence) return false;
     catalog = data;
     $("worktree").textContent = data.workspace;
     $("worktree").title = data.workspace;
     groupOptions(group);
     $("search").disabled = $("filter").disabled = false;
-    $("create").hidden = tab !== "items";
+    $("create").hidden = !aiDraftModules.includes(tab);
+    $("create").textContent = tab === "items" ? "新建物品" : "新建草稿";
     const record = catalog.byKey.get(key) ?? catalog.records[0];
     if (key && record) page = Math.floor(catalog.records.indexOf(record) / PAGE_SIZE);
     showList();
@@ -245,6 +282,7 @@ function field(
   lab.append(el("span", title));
   const inp = el(options ? "select" : multi ? "textarea" : "input");
   inp.id = "field-" + key;
+  inp.setAttribute("aria-label", title);
   if (
     (tab === "copy" && key === "text") ||
     (tab === "items" &&
@@ -262,6 +300,7 @@ function field(
   } else if (number) {
     inp.type = "number";
     inp.min = key === "camp" ? "1" : "0";
+    inp.step = tab === "occasions" ? "any" : "1";
   }
   inp.value = String(draft[key] ?? "");
   inp.oninput = () => {
@@ -276,7 +315,10 @@ function field(
     status("有未写入的修改");
     if (key === "icon_id") $("bigicon").replaceChildren(icon(inp.value));
     if (key === "text" || key === "文字") renderSample(draft[key]);
-    if (tab === "items") renderItemPreview();
+    if (tab === "items") {
+      renderItemPreview();
+      if (key === "use_kind") $("item-amount").hidden = !catalog.item_schema.parameters[draft.use_kind];
+    }
   };
   lab.append(inp);
   parent.append(lab);
@@ -290,7 +332,7 @@ function section(title) {
 }
 function displayTerms(text) {
   return text.replace(
-    /\[\[term:([A-Z_]+(?:\/[a-zA-Z0-9_]+)?)\]\]/g,
+    /\[\[term:([A-Z_]+(?:\/[a-zA-Z0-9_]+)*)\]\]/g,
     (token, id) => catalog.copy_terms[id] ?? token,
   );
 }
@@ -434,7 +476,7 @@ function renderForm() {
   $("bigicon").replaceChildren();
   $("context").textContent = modules[tab] + " / " + label(active.group);
   $("title").textContent = creating
-    ? "新建补给物品"
+    ? "新建" + (tab === "items" ? "补给物品" : "草稿")
     : tab === "copy"
       ? "编辑文案"
       : active.title;
@@ -451,7 +493,7 @@ function renderForm() {
       "monsters",
       "neighbors",
       "terms",
-      ...editorial,
+      ...editorial.filter((module) => module !== "occasions"),
     ].includes(tab) || creating;
   if (active.target) {
     $("preview").hidden = true;
@@ -460,6 +502,25 @@ function renderForm() {
     link.onclick = () =>
       switchTab(active.target, active.key);
     section(active.group).append(link);
+  } else if (creating && tab === "achievements") {
+    const identity = section("功绩");
+    field(identity, "name", "名称");
+    field(identity, "id", "功绩 ID");
+    field(identity, "desc", "说明", { wide: true, multi: true });
+    field(identity, "kind", "达成条件", { options: {
+      "": "交给 AI 完善",
+      ...Object.fromEntries(Object.entries(catalog.achievement_schema.conditions).map(([kind, name]) => [kind, name + " (" + kind + ")"])),
+    } });
+    field(identity, "goal", "目标", { number: true });
+    field(identity, "stage", "分组", { number: true, options: catalog.achievement_schema.groups });
+    field(identity, "gold", "奖励金币", { number: true });
+    field(identity, "wood", "奖励木材", { number: true });
+    field(identity, "metals", "奖励秘银", { number: true });
+  } else if (active.draftOnly) {
+    $("preview").hidden = true;
+    const identity = section("草稿");
+    field(identity, "name", "名称");
+    field(identity, "id", "计划使用的 ID");
   } else if (editorial.includes(tab)) {
     const f = section(active.group);
     if (active.note)
@@ -497,9 +558,11 @@ function renderForm() {
     field(f, "id", "物品 ID", { disabled: !creating });
     field(f, "rarity", "稀有度", { options: catalog.item_schema.rarities });
     field(f, "icon_id", "图标", {
-      options: Object.fromEntries(
-        Object.keys(catalog.icons).map((k) => [k, k]),
-      ),
+      options: {
+        ...Object.fromEntries(Object.keys(catalog.icons).map((k) => [k, k])),
+        [draft.icon_id]: draft.icon_id,
+        __ai_icon__: "让 AI 生成并注册",
+      },
     });
     field(f, "desc", "物品说明", { wide: true, multi: true });
     f = section("商铺与使用");
@@ -509,9 +572,21 @@ function renderForm() {
     field(f, "sell_base", "寄售基价", { number: true });
     const choices =
       active.group === "supplies" ? { ...catalog.item_schema.effects } : {};
+    choices.__ai_effect__ = "交给 AI 实现新效果";
     choices[draft.use_kind] =
       catalog.item_schema.effects[draft.use_kind] ?? draft.use_kind;
     field(f, "use_kind", "使用效果", { options: choices });
+    const amount = el("button", "在说明中插入产出数量");
+    amount.id = "item-amount";
+    amount.type = "button";
+    amount.hidden = !catalog.item_schema.parameters[draft.use_kind];
+    amount.onclick = () => {
+      const input = $("field-desc");
+      input.setRangeText("{amount}", input.selectionStart, input.selectionEnd, "end");
+      input.dispatchEvent(new Event("input"));
+      input.focus();
+    };
+    f.append(amount);
     field(f, "use_label", "动作文字");
     field(f, "short", "行囊短说明", { wide: true });
     f = section("物品图鉴");
@@ -572,6 +647,41 @@ function renderForm() {
       renderSample();
     }
   }
+  if (!active.target) {
+    const task = aiQueue.get(taskKey(tab, active.key)) ?? pendingAI.get(taskKey(tab, active.key));
+    const author = section("交给 AI 完善");
+    const note = el("textarea");
+    note.id = "ai-note";
+    note.className = "form-control wide";
+    note.setAttribute("aria-label", "交给 AI 完善");
+    note.placeholder = "填写想要的效果、文案、图标构图或其他要求";
+    note.maxLength = 4000;
+    note.value = task?.note ?? task?.author_request ?? "";
+    note.oninput = () => {
+      dirty = true;
+      status("有未写入的修改");
+    };
+    const video = el("input");
+    video.type = "checkbox";
+    video.id = "ai-video";
+    video.checked = Boolean(task?.video);
+    video.onchange = note.oninput;
+    const label = el("label");
+    label.append(video, document.createTextNode(" 制作演示视频"));
+    author.append(note, label);
+    if (tab === "achievements" && (creating || active.runtime === "achievement")) {
+      const badgeLabel = el("label");
+      const badge = el("input");
+      badge.type = "checkbox";
+      badge.id = "ai-badge";
+      badge.checked = Boolean(task?.badge || task?.icon);
+      badge.onchange = note.oninput;
+      badgeLabel.append(badge, document.createTextNode(" 让 AI 生成并注册徽章"));
+      author.append(badgeLabel);
+    }
+    if (task?.pending_validation) author.append(el("p", task.pending_validation));
+  }
+  $("handoff-open").hidden = Boolean(active.target);
   addTermPicker();
   $("refs").replaceChildren(
     ...active.files.map((f) =>
@@ -604,13 +714,31 @@ function renderForm() {
     $("refs").append(b);
   }
 }
-function newItem() {
+function newEntry() {
   if (!okLeave()) return;
+  const key = "draft_" + crypto.randomUUID().replaceAll("-", "").slice(0, 12);
+  if (tab === "achievements") {
+    const schema = catalog.achievement_schema;
+    openRecord({
+      key, title: "新建功绩", group: "功绩", revision: schema.revision,
+      files: ["data/game_balance.json"],
+      value: { id: "", name: "", desc: "", kind: "", goal: null, stage: 1, gold: 0, wood: 0, metals: 0 },
+    }, true, true);
+    $("field-name").focus();
+    return;
+  }
+  if (tab !== "items") {
+    const base = catalog.records.find((record) => !record.localDraft);
+    if (!base) return;
+    openRecord({ ...base, key, title: "新建草稿", draftOnly: true, value: { id: "", name: "" } }, true, true);
+    $("field-name").focus();
+    return;
+  }
   const base = catalog.byKey.get("timber_bundle");
   openRecord(
     {
       ...base,
-      key: "",
+      key,
       title: "新建物品",
       value: {
         ...base.value,
@@ -627,30 +755,79 @@ function newItem() {
   );
   $("field-name").focus();
 }
-function dialog(title, text, save) {
+function dialog(title, text) {
   $("dialogtitle").textContent = title;
   $("output").textContent = text;
-  $("save").hidden = !save;
   if (!$("dialog").open) $("dialog").showModal();
 }
 function request() {
   return {
     module: tab,
-    key: creating ? draft.id : active.key,
+    key: creating ? (draft.id.trim() || active.key) : active.key,
     value: structuredClone(draft),
     revision: active.revision,
     create: creating,
+    draft_only: creating && (Boolean(active.draftOnly) || !draft.id.trim()),
   };
 }
-setupHandoff(() => ({
-  module: active.target ?? tab,
-  id: creating ? String(draft.id ?? "").trim() : active.key,
-  name: draft.name || draft["名称"] || active.title,
-  state: dirty ? "未写入草稿" : "工作树快照",
-  source_files: active.files,
-  source_revision: active.revision,
-  values: draft,
-}));
+function queueCurrent() {
+  const pending = request();
+  const key = taskKey(tab, pending.key);
+  if (creating && active.key && active.key !== pending.key) aiQueue.delete(taskKey(tab, active.key));
+  aiQueue.set(key, {
+    request: pending,
+    title: active.title,
+    files: active.files,
+    before: active.value,
+    draft_key: creating ? active.key : undefined,
+    note: $("ai-note")?.value ?? "",
+    video: $("ai-video")?.checked ?? false,
+    badge: $("ai-badge")?.checked ?? false,
+  });
+}
+
+async function refreshAITasks() {
+  pendingAI = new Map((await api("ai-tasks")).map((entry) => [taskKey(entry.module, entry.id), entry]));
+}
+
+$("handoff-open").onclick = async () => {
+  if (dirty || $("ai-note")?.value || $("ai-video")?.checked || $("ai-badge")?.checked) queueCurrent();
+  if (!aiQueue.size && !pendingAI.size) {
+    status("先修改条目或填写交给 AI 的要求");
+    return;
+  }
+  const button = $("handoff-open");
+  button.disabled = true;
+  const results = new Map(pendingAI);
+  const errors = [];
+  let video = false, applied = 0;
+  status("正在保存并生成任务书…");
+  try {
+    for (const [key, task] of aiQueue) {
+      try {
+        const result = await api("ai-save", task);
+        results.set(key, result.entry);
+        pendingAI = new Map(result.pending.map((entry) => [taskKey(entry.module, entry.id), entry]));
+        video ||= task.video;
+        applied += Number(result.applied);
+        aiQueue.delete(key);
+      } catch (error) {
+        errors.push((task.request.key || task.title) + "  " + error.message);
+      }
+    }
+    if (results.size) downloadHandoff([...results.values()], video || [...results.values()].some((entry) => entry.video));
+    const key = request().key;
+    if (!errors.length) {
+      dirty = false;
+      button.disabled = false;
+      await switchTab(tab, key, true);
+    }
+    status(errors.length ? errors.join("；") : `已写入 ${applied} 项，${pendingAI.size} 项待 AI 完善。任务书已下载。`);
+  } finally {
+    button.disabled = false;
+  }
+};
+
 $("preview").onclick = async () => {
   const button = $("preview");
   const record = active;
@@ -664,8 +841,7 @@ $("preview").onclick = async () => {
       status("草稿已有新修改，请重新查看变更");
       return;
     }
-    proposal = pending;
-    dialog("变更预览", result.diff || "没有改动。", Boolean(result.diff));
+    dialog("变更预览", result.diff || "没有改动。", false);
     status(dirty ? "有未写入的修改" : "");
   } catch (error) {
     if (active === record) {
@@ -674,22 +850,6 @@ $("preview").onclick = async () => {
     }
   } finally {
     button.disabled = false;
-  }
-};
-$("save").onclick = async () => {
-  const b = $("save");
-  b.disabled = true;
-  try {
-    const key = proposal.key;
-    await api("save", proposal);
-    dirty = false;
-    const loaded = await switchTab(tab, key, true);
-    $("dialog").close();
-    if (loaded) status("已写入工作树");
-  } catch (e) {
-    dialog("写入失败", e.message, false);
-  } finally {
-    b.disabled = false;
   }
 };
 $("verify").onclick = async () => {
@@ -716,7 +876,7 @@ $("verify").onclick = async () => {
     b.disabled = false;
   }
 };
-$("create").onclick = newItem;
+$("create").onclick = newEntry;
 $("reload").onclick = () => switchTab(tab, active?.key, true);
 $("show-list").onclick = () => {
   workspace.dataset.pane = "list";

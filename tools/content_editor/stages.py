@@ -13,8 +13,10 @@ CAMPAIGN = "data/expedition/campaign.json"
 LAYOUTS = "data/expedition/layouts.json"
 ART = "data/map_art/assignments.json"
 THEMES = "data/map_art/themes.json"
+WAVES = "data/expedition/waves.json"
+STAGE_DIR = "data/expedition/stages"
 LANDMARKS = "assets/icons/expedition/landmarks/landmarks.json"
-FILES = (CAMPAIGN, LAYOUTS, ART, THEMES)
+FILES = (CAMPAIGN, LAYOUTS, ART, THEMES, WAVES, LANDMARKS)
 CLASSES = ("warrior", "archer", "mage", "tank")
 PROFILES = ("morning", "day", "dusk", "night")
 WEATHER = (
@@ -37,73 +39,70 @@ WEATHER = (
 
 
 def ids(campaign):
-    slots = len(campaign["stage_templates"])
     return {
-        f"stage_{n + 1:03}": (n // slots, n % slots)
-        for n in range(len(campaign["regions"]) * slots)
+        f"stage_{n + 1:03}": divmod(n, 5)
+        for n in range(len(campaign["regions"]) * 5)
     }
 
 
-def layout_for(layouts, key, region, slot):
-    by_stage = layouts["by_stage"]
-    return by_stage.get(
-        key,
-        by_stage.get(f"r{region + 1}_s{slot + 1}", layouts["default_by_slot"][slot]),
-    )
+def stage_path(key):
+    return f"{STAGE_DIR}/{key}.json"
+
+
+def read(store):
+    raw = store.read(FILES)
+    campaign = json.loads(raw[CAMPAIGN])
+    raw.update(store.read(stage_path(key) for key in ids(campaign)))
+    return raw, {key: json.loads(value) for key, value in raw.items()}
+
+
+def slot_wave(slot):
+    return f"wave_slot_{slot + 1}"
+
+
+def wave_template(spec, board):
+    return spec.get("by_board", {}).get(board, spec["template"])
 
 
 def index(store):
-    raw = store.read(FILES)
-    campaign, layouts, art, themes = (json.loads(raw[p]) for p in FILES)
-    landmarks = json.loads((store.root / LANDMARKS).read_bytes())
-    landmark_for = {
-        v["stage_id"]: dict(key=k, rect=v["region"], name=v["caption"])
-        for k, v in landmarks.items()
-        if v.get("stage_id")
-    }
+    raw, data = read(store)
+    campaign, layouts, library = (data[p] for p in (CAMPAIGN, LAYOUTS, WAVES))
+    landmarks = data[LANDMARKS]
     revision = store.revision(raw)
-    stages = ids(campaign)
     records = []
-    overrides = campaign.get("stage_overrides", {})
+    stages = ids(campaign)
     for n, (key, (region, slot)) in enumerate(stages.items(), 1):
-        base = campaign["stage_templates"][slot]
-        assignment = art["levels"].get(key, {})
+        path = stage_path(key)
+        row = data[path]
+        base = library[slot_wave(slot)]["template"]
+        spec = library[row["waves"]]
+        appearance = row["art"]
+        landmark = landmarks[row["landmark"]]
         records.append(
             dict(
-                module="stages",
-                key=key,
-                title=f"第 {n} 关",
-                group=campaign["regions"][region]["name"],
-                revision=revision,
-                files=[CAMPAIGN, LAYOUTS, ART],
-                default_layout=layouts["default_by_slot"][slot],
-                base=base,
-                overridden=key in overrides,
-                landmark=landmark_for.get(key),
-                shared=[
-                    k
-                    for k, (_, s) in stages.items()
-                    if s == slot and k not in overrides
-                ],
+                module="stages", key=key, title=f"第 {n} 关",
+                group=campaign["regions"][region]["name"], revision=revision,
+                files=[path, WAVES, LAYOUTS, THEMES, LANDMARKS],
+                base=base, overridden=row["waves"] != slot_wave(slot),
+                wave_id=row["waves"], home_wave=slot_wave(slot),
+                landmark=dict(key=row["landmark"], rect=landmark["region"], name=landmark["caption"]),
+                shared=[k for k in stages if data[stage_path(k)]["waves"] == row["waves"]],
                 value=dict(
-                    scope="local",
-                    inherit_layout=key not in layouts["by_stage"]
-                    and f"r{region + 1}_s{slot + 1}" not in layouts["by_stage"],
-                    template=overrides.get(key, base),
-                    layout=layout_for(layouts, key, region, slot),
-                    weather=assignment.get("weather", ""),
-                    fog=assignment.get("effects", {}).get("fog"),
-                    theme=assignment.get("theme", "art_shrine"),
-                    profile=assignment.get("effects", {}).get("profile", ""),
+                    scope="local", wave_id=row["waves"], template=wave_template(spec, row["board"]),
+                    layout=row["board"], landmark=row["landmark"],
+                    weather=appearance.get("weather", ""),
+                    fog=appearance.get("effects", {}).get("fog"),
+                    theme=appearance.get("theme", "art_shrine"),
+                    profile=appearance.get("effects", {}).get("profile", ""),
                 ),
             )
         )
     return records, dict(
-        maps=layouts["maps"],
-        themes=list(themes["themes"]),
-        classes=CLASSES,
-        profiles=PROFILES,
-        weather=WEATHER,
+        maps=layouts["maps"], themes=list(data[THEMES]["themes"]),
+        classes=CLASSES, profiles=PROFILES, weather=WEATHER,
+        landmarks={key: dict(key=key, rect=v["region"], name=v["caption"]) for key, v in landmarks.items()},
+        waves=library,
+        routes={key: data[stage_path(key)]["waves"] for key in stages},
     )
 
 
@@ -155,49 +154,51 @@ def validate_template(template, base, store):
 
 
 def prepare(store, req):
-    raw = store.read(FILES)
+    raw, data = read(store)
     if req["revision"] != store.revision(raw):
         from catalog import Conflict
 
-        raise Conflict("关卡或美术配置已变更，请重新载入。")
-    data = {k: json.loads(v) for k, v in raw.items()}
-    campaign, layouts, art, themes = (data[k] for k in FILES)
+        raise Conflict("关卡或素材库已变更，请重新载入。")
     key, v = req["key"], req["value"]
-    stages = ids(campaign)
+    stages = ids(data[CAMPAIGN])
     if key not in stages:
         raise ValueError("未知关卡")
-    region, slot = stages[key]
-    base = campaign["stage_templates"][slot]
+    row = data[stage_path(key)]
+    _, slot = stages[key]
+    library = data[WAVES]
+    base_id = slot_wave(slot)
+    base = library[base_id]["template"]
     scope = v["scope"]
-    if scope == "inherit":
-        campaign.get("stage_overrides", {}).pop(key, None)
-        if not campaign.get("stage_overrides"):
-            campaign.pop("stage_overrides", None)
-    elif scope in ("shared", "local"):
-        template = v["template"]
-        validate_template(template, base, store)
-        if scope == "shared":
-            campaign["stage_templates"][slot] = template
-        elif template != campaign.get("stage_overrides", {}).get(key, base):
-            campaign.setdefault("stage_overrides", {})[key] = template
-    else:
-        raise ValueError("未知波次修改范围")
-    if (
-        v["layout"] not in layouts["maps"]
-        or v["theme"] not in themes["themes"]
-        or v["profile"] not in ("", *PROFILES)
-    ):
+    board = v["layout"]
+    if board not in data[LAYOUTS]["maps"] or v["theme"] not in data[THEMES]["themes"] or v["profile"] not in ("", *PROFILES):
         raise ValueError("未知棋盘、美术主题或光照")
-    if v.get("inherit_layout"):
-        layouts["by_stage"].pop(key, None)
-        layouts["by_stage"].pop(f"r{region + 1}_s{slot + 1}", None)
-    elif (
-        v["layout"] != layout_for(layouts, key, region, slot)
-        or key not in layouts["by_stage"]
-        and f"r{region + 1}_s{slot + 1}" not in layouts["by_stage"]
-    ):
-        layouts["by_stage"][key] = v["layout"]
-    old = art["levels"].get(key, {})
+    wave_id = base_id if scope == "inherit" else v["wave_id"]
+    if wave_id not in library or (scope != "fork" and board not in library[wave_id]["boards"]):
+        raise ValueError("所选波次未声明支持当前棋盘，请选择兼容波次。")
+    if scope not in ("local", "shared", "inherit", "fork"):
+        raise ValueError("未知波次修改范围")
+    original = wave_template(library[wave_id], board)
+    template = original if scope == "inherit" else v["template"]
+    validate_template(template, base, store)
+    if scope == "shared":
+        spec = library[wave_id]
+        if board in spec.get("by_board", {}):
+            spec["by_board"][board] = template
+        else:
+            spec["template"] = template
+    elif scope == "fork" or (scope == "local" and template != original):
+        wave_id = f"{key}_local"
+        while wave_id in library and any(
+            other != key and data[stage_path(other)]["waves"] == wave_id for other in stages
+        ):
+            wave_id += "_copy"
+        library[wave_id] = {"boards": [board], "template": template}
+    row["board"], row["waves"] = board, wave_id
+    landmark = v["landmark"]
+    if landmark not in data[LANDMARKS]:
+        raise ValueError("未知舆图地标")
+    row["landmark"] = landmark
+    old = row["art"]
     appearance = deepcopy(old)
     if v["theme"] != appearance.get("theme", "art_shrine"):
         appearance["theme"] = v["theme"]
@@ -223,11 +224,33 @@ def prepare(store, req):
         if not appearance["effects"]:
             del appearance["effects"]
     if old != appearance:
-        art["levels"][key] = appearance
+        row["art"] = appearance
     return raw, data
 
 
+def expanded(data):
+    """Adapt the editor draft to the existing Godot deployment validator."""
+    campaign, layouts, art = (deepcopy(data[p]) for p in (CAMPAIGN, LAYOUTS, ART))
+    library = data[WAVES]
+    campaign["stage_templates"] = [library[slot_wave(slot)]["template"] for slot in range(5)]
+    campaign["stage_overrides"] = {}
+    layouts["by_stage"] = {}
+    for key, (_, slot) in ids(campaign).items():
+        stage = data[stage_path(key)]
+        layouts["by_stage"][key] = stage["board"]
+        art["levels"][key] = stage["art"]
+        wave_id = stage["waves"]
+        spec = library[wave_id]
+        if stage["board"] not in spec["boards"]:
+            raise ValueError(f"{key} 的棋盘与波次不兼容")
+        if wave_id != slot_wave(slot) or stage["board"] in spec.get("by_board", {}):
+            campaign["stage_overrides"][key] = wave_template(spec, stage["board"])
+    layouts["default_by_slot"] = [layouts["by_stage"][f"stage_{slot:03}"] for slot in range(1, 6)]
+    return dict(zip((CAMPAIGN, LAYOUTS, ART), (campaign, layouts, art)))
+
+
 def engine(root, key, data, render=False):
+    expanded_data = expanded(data)
     godot = (
         os.environ.get("GODOT_BIN")
         or shutil.which("godot")
@@ -237,7 +260,7 @@ def engine(root, key, data, render=False):
         folder = Path(t)
         for path in (CAMPAIGN, LAYOUTS, ART):
             (folder / Path(path).name).write_text(
-                json.dumps(data[path], ensure_ascii=False), encoding="utf-8"
+                json.dumps(expanded_data[path], ensure_ascii=False), encoding="utf-8"
             )
         cmd = [
             godot,

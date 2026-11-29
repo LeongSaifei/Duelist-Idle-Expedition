@@ -1,0 +1,13 @@
+{
+  "id": "stage_046",
+  "region": 9,
+  "slot": 1,
+  "board": "layout_watch_lines",
+  "waves": "wave_slot_1",
+  "art": {
+    "theme": "art_ashen_fortress"
+  },
+  "landmark": "expedition_ashen_outpost",
+  "unlock": "region",
+  "reward": "regional"
+}

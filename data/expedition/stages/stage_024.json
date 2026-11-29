@@ -1,0 +1,16 @@
+{
+  "id": "stage_024",
+  "region": 4,
+  "slot": 4,
+  "board": "layout_staggered_isles",
+  "waves": "wave_slot_4",
+  "art": {
+    "theme": "art_fungal_karst",
+    "effects": {
+      "profile": "dusk"
+    }
+  },
+  "landmark": "expedition_fungal_camp",
+  "unlock": "previous",
+  "reward": "regional"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "stage_037",
+  "region": 7,
+  "slot": 2,
+  "board": "pass",
+  "waves": "wave_slot_2",
+  "art": {
+    "theme": "art_snow_pass"
+  },
+  "landmark": "expedition_snow_pass",
+  "unlock": "previous",
+  "reward": "regional"
+}

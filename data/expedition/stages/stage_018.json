@@ -1,0 +1,13 @@
+{
+  "id": "stage_018",
+  "region": 3,
+  "slot": 3,
+  "board": "layout_delta_fan",
+  "waves": "wave_slot_3",
+  "art": {
+    "theme": "art_tide_pools"
+  },
+  "landmark": "expedition_marsh_supply",
+  "unlock": "previous",
+  "reward": "regional"
+}

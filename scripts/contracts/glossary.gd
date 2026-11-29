@@ -203,7 +203,25 @@ const VERBS := {
 }
 
 ## ── 8. 行囊、商铺与锻造坊的物品正式名────
-static var ITEMS: Dictionary = preload("res://data/copy/item_names.json").data
+static var CHARACTERS: Dictionary = _character_terms()
+static var OCCASIONS: Dictionary = _named_rows(preload("res://data/occasions.json").data, "name")
+static var _npc_rows: Dictionary = preload("res://data/camp_npcs.json").data
+static var ITEMS: Dictionary = _named_rows(preload("res://data/bag_shop.json").data.items, "name")
+
+
+static func _character_terms() -> Dictionary:
+	var names := {}
+	var rows: Dictionary = preload("res://data/characters.json").data
+	for id: String in rows:
+		names[id] = rows[id].name
+	return names
+
+
+static func _named_rows(rows: Array, field: String) -> Dictionary:
+	var names := {}
+	for row: Dictionary in rows:
+		names[row.id] = row.get(field, "")
+	return names
 
 # 刀铭配方基础名。实体刀铭名称由 CopyFormat.inscription_name() 加上阶数。
 const INSCRIPTIONS := {
@@ -230,123 +248,12 @@ const DOCTRINES := {
 }
 
 ## ── 9. 36 件挚友信物正式名（零资材撞词）──────────────────────
-const KEEPSAKES := {
-	"ks_innkeeper_osuzu": "木算盘",
-	"ks_blacksmith_genzo": "铁匠印章",
-	"ks_storyteller_soan": "说书折扇",
-	"ks_shrine_kaede": "祈福铃",
-	"ks_child_komame": "彩纸风车",
-	"ks_watchman_tetsuzo": "巡夜铜灯",
-	"ks_pet_mikan": "小猫铃铛",
-	"ks_pet_kohaku": "小狗项圈",
-	"ks_tea_maiden_hotaru": "樱花发簪",
-	"ks_monk_genkai": "檀木念珠",
-	"ks_herbalist_chizuru": "草药香包",
-	"ks_drummer_raizo": "道场战鼓",
-	"ks_carpenter_tatsukichi": "木工墨斗",
-	"ks_child_koume": "金箔纸鹤",
-	"ks_steward_kurobe": "库房钥匙",
-	"ks_well_goro": "竹水瓢",
-	"ks_neighbor_oharu": "蓝布手巾",
-	"ks_tea_elder_moku": "陶茶碗",
-	"ks_story_child_kanta": "小木剑",
-	"ks_forge_hand_shinta": "铜矿石",
-	"ks_sparrer_kenji": "白布护腕",
-	"ks_snow_worker_yohei": "夹炭钳",
-	"ks_snow_child_yuki": "玻璃雪兔",
-	"ks_leaf_woman_akine": "红枫书签",
-	"ks_taiko_master_jin": "木鼓槌",
-	"ks_herb_grandma_sae": "银杏药罐",
-	"ks_bellows_boy_toru": "火折子",
-	"ks_arena_kid_ryota": "道场小旗",
-	"ks_market_woman_kayo": "秤砣",
-	"ks_guard_toranosuke": "城门通行牌",
-	"ks_lantern_ayane": "红漆灯坠",
-	"ks_arena_master_gan": "石印章",
-	"ks_wandering_monk_ku": "星纹手杖",
-	"ks_banner_man_kage": "金线旗穗",
-	"ks_noble_lady_fuji": "紫藤香盒",
-	"ks_festival_child_maru": "金鱼面具",
-}
+static var KEEPSAKES: Dictionary = _named_rows(_npc_rows.keepsakes, "name")
 
 ## ── 10. 36 位营地邻里正式姓名与头衔（姓名全局唯一、头衔统一 4 字）──────────────
-const NPC_NAMES := {
-	"innkeeper_osuzu": "阿铃",
-	"blacksmith_genzo": "源藏",
-	"storyteller_soan": "宗安翁",
-	"shrine_kaede": "枫",
-	"child_komame": "小豆",
-	"watchman_tetsuzo": "铁造",
-	"pet_mikan": "蜜柑",
-	"pet_kohaku": "小珀",
-	"tea_maiden_hotaru": "萤",
-	"monk_genkai": "玄海",
-	"herbalist_chizuru": "千鹤",
-	"drummer_raizo": "雷藏",
-	"carpenter_tatsukichi": "辰吉",
-	"child_koume": "小梅",
-	"steward_kurobe": "九郎兵卫",
-	"well_goro": "五郎",
-	"neighbor_oharu": "阿春",
-	"tea_elder_moku": "茂久翁",
-	"story_child_kanta": "勘太",
-	"forge_hand_shinta": "新太",
-	"sparrer_kenji": "健司",
-	"snow_worker_yohei": "与平",
-	"snow_child_yuki": "阿雪",
-	"leaf_woman_akine": "秋音",
-	"taiko_master_jin": "仁助",
-	"herb_grandma_sae": "佐江婆",
-	"bellows_boy_toru": "彻",
-	"arena_kid_ryota": "良太",
-	"market_woman_kayo": "加代",
-	"guard_toranosuke": "虎之助",
-	"lantern_ayane": "绫音",
-	"arena_master_gan": "岩翁",
-	"wandering_monk_ku": "空海师",
-	"banner_man_kage": "景胜",
-	"noble_lady_fuji": "藤夫人",
-	"festival_child_maru": "小丸",
-}
+static var NPC_NAMES: Dictionary = _named_rows(_npc_rows.base + _npc_rows.extra, "name")
 
-const NPC_TITLES := {
-	"innkeeper_osuzu": "万屋女将",
-	"blacksmith_genzo": "炉火铁匠",
-	"storyteller_soan": "说书长者",
-	"shrine_kaede": "守阁巫女",
-	"child_komame": "风车童子",
-	"watchman_tetsuzo": "巡夜更夫",
-	"pet_mikan": "檐下橘猫",
-	"pet_kohaku": "庭院柴犬",
-	"tea_maiden_hotaru": "茶屋花娘",
-	"monk_genkai": "云游行僧",
-	"herbalist_chizuru": "町街药师",
-	"drummer_raizo": "演武鼓手",
-	"carpenter_tatsukichi": "本阵栋梁",
-	"child_koume": "捕萤童女",
-	"steward_kurobe": "本阵管事",
-	"well_goro": "汲水伙计",
-	"neighbor_oharu": "织布邻妇",
-	"tea_elder_moku": "长椅茶客",
-	"story_child_kanta": "听书小童",
-	"forge_hand_shinta": "运矿学徒",
-	"sparrer_kenji": "演武剑手",
-	"snow_worker_yohei": "铲雪壮工",
-	"snow_child_yuki": "堆雪童子",
-	"leaf_woman_akine": "扫叶清妇",
-	"taiko_master_jin": "擂鼓师兄",
-	"herb_grandma_sae": "晒药采娘",
-	"bellows_boy_toru": "司炉学童",
-	"arena_kid_ryota": "演武学童",
-	"market_woman_kayo": "市集货娘",
-	"guard_toranosuke": "本阵门卫",
-	"lantern_ayane": "提灯巫女",
-	"arena_master_gan": "道场宗师",
-	"wandering_monk_ku": "苦行禅师",
-	"banner_man_kage": "掌旗武士",
-	"noble_lady_fuji": "雅席贵妇",
-	"festival_child_maru": "祭典欢童",
-}
+static var NPC_TITLES: Dictionary = _named_rows(_npc_rows.base + _npc_rows.extra, "title")
 
 ## ── 11. 十大远征地域正式名（统一 2 字和风）────────────────────────────────────
 const REGIONS: Array[String] = [
@@ -517,13 +424,13 @@ static func has_retired_term(text: String, term: String) -> bool:
 
 
 ## Resolves explicit references before any caller fills positional or named parameters.
-static var _term_pattern := RegEx.create_from_string("\\[\\[term:([A-Z_]+)(?:/([a-zA-Z0-9_]+))?\\]\\]")
+static var _term_pattern := RegEx.create_from_string("\\[\\[term:([A-Z_]+)(?:/([a-zA-Z0-9_]+(?:/[a-zA-Z0-9_]+)*))?\\]\\]")
 static var _term_sources := {
 	"RESOURCES": RESOURCES, "JOBS": JOBS, "PAGE_NAMES": PAGE_NAMES,
 	"CAMP_HALLS": CAMP_HALLS, "CAMP_VENUE_NAMES": CAMP_VENUE_NAMES, "EQUIPMENT_NAME": EQUIPMENT_NAME,
 	"FORGE_STATIONS": FORGE_STATIONS, "SHOP_STATIONS": SHOP_STATIONS,
 	"TALENT_TIERS": TALENT_TIERS, "STATS": STATS, "VERBS": VERBS,
-	"ITEMS": ITEMS, "INSCRIPTIONS": INSCRIPTIONS, "OILS": OILS, "DOCTRINES": DOCTRINES,
+	"ITEMS": ITEMS, "CHARACTERS": CHARACTERS, "OCCASIONS": OCCASIONS, "INSCRIPTIONS": INSCRIPTIONS, "OILS": OILS, "DOCTRINES": DOCTRINES,
 	"KEEPSAKES": KEEPSAKES, "NPC_NAMES": NPC_NAMES, "NPC_TITLES": NPC_TITLES,
 	"GAME_TITLE": GAME_TITLE, "SETTLEMENT_NAME": SETTLEMENT_NAME, "CAMPFIRE_NAME": CAMPFIRE_NAME,
 	"GUILD_NAME": GUILD_NAME, "ROSTER_BOOK_NAME": ROSTER_BOOK_NAME, "RESERVE_LABEL": RESERVE_LABEL,
@@ -749,10 +656,8 @@ static func validate_self() -> Array[String]:
 		errors.append("REGIONS must define 10 expedition regions")
 	if ITEMS.is_empty():
 		errors.append("ITEMS is empty")
-	if KEEPSAKES.size() != 36:
-		errors.append("KEEPSAKES must define 36 keepsakes")
-	if NPC_NAMES.size() != 36 or NPC_TITLES.size() != 36:
-		errors.append("NPC_NAMES and NPC_TITLES must define 36 camp neighbors")
+	if NPC_NAMES.is_empty() or NPC_TITLES.size() != NPC_NAMES.size():
+		errors.append("NPC names and titles must match")
 	var res_set := {}
 	for rv in RESOURCES.values():
 		res_set[String(rv)] = true

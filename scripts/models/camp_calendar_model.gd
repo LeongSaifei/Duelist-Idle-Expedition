@@ -1,4 +1,6 @@
 extends RefCounted
+
+const Occasions = preload("res://scripts/models/occasion_catalog.gd")
 static var SPECS: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/almanac_ui.json").data["camp_calendar_model.specs"])
 
 ## 营地专属历法：从建营第 1 日起算第 1 年，一年四季（春/夏/秋/冬），每季固定 30 日，无星期。
@@ -41,83 +43,13 @@ static var SOLAR_TERMS := [
 ]
 
 ## 八大岁时节假日（双轨触发：固定排入 120 日营历四季各 2 节 + 现实公历日期自动叠放）。
-static var FESTIVALS := [
-	{
-		"id": "new_year", "name": GameText.almanac_ui("camp_calendar_model.festivals.new_year.name"), "short": GameText.almanac_ui("camp_calendar_model.festivals.new_year.short"), "season": 0, "day": 1,
-		"real_dates": [[1, 1], [1, 2], [1, 3]], "color": "b53a2a",
-		"desc": GameText.almanac_ui("camp_calendar_model.festivals.new_year.desc"),
-		"blessing": {"title": GameText.almanac_ui("camp_calendar_model.festivals.blessing.title"), "short": GameText.almanac_ui("camp_calendar_model.festivals.blessing.short"), "gold_mult": 1.12, "wood_mult": 1.12, "metal_mult": 1.0, "material_mult": 1.0},
-	},
-	{
-		"id": "hanami", "name": GameText.almanac_ui("camp_calendar_model.festivals.hanami.name"), "short": GameText.almanac_ui("camp_calendar_model.festivals.hanami.short"), "season": 0, "day": 15,
-		"real_dates": [[4, 1], [4, 2], [4, 3], [4, 4], [4, 5]], "color": "c96c82",
-		"desc": GameText.almanac_ui("camp_calendar_model.festivals.hanami.desc"),
-		"blessing": {"title": GameText.almanac_ui("camp_calendar_model.festivals.blessing.title_2"), "short": GameText.almanac_ui("camp_calendar_model.festivals.blessing.short_2"), "gold_mult": 1.10, "wood_mult": 1.05, "metal_mult": 1.0, "material_mult": 1.0, "recruit_discount": 0.10},
-	},
-	{
-		"id": "tanabata", "name": GameText.almanac_ui("camp_calendar_model.festivals.tanabata.name"), "short": GameText.almanac_ui("camp_calendar_model.festivals.tanabata.short"), "season": 1, "day": 7,
-		"real_dates": [[7, 7]], "color": "4e6fa8",
-		"desc": GameText.almanac_ui("camp_calendar_model.festivals.tanabata.desc"),
-		"blessing": {"title": GameText.almanac_ui("camp_calendar_model.festivals.blessing.title_3"), "short": GameText.almanac_ui("camp_calendar_model.festivals.blessing.short_3"), "gold_mult": 1.0, "wood_mult": 1.0, "metal_mult": 1.12, "material_mult": 1.10},
-	},
-	{
-		"id": "summer_matsuri", "name": GameText.almanac_ui("camp_calendar_model.festivals.summer_matsuri.name"), "short": GameText.almanac_ui("camp_calendar_model.festivals.summer_matsuri.short"), "season": 1, "day": 22,
-		"real_dates": [[8, 13], [8, 14], [8, 15], [8, 16]], "color": "c74934",
-		"desc": GameText.almanac_ui("camp_calendar_model.festivals.summer_matsuri.desc"),
-		"blessing": {"title": GameText.almanac_ui("camp_calendar_model.festivals.blessing.title_4"), "short": GameText.almanac_ui("camp_calendar_model.festivals.blessing.short_4"), "gold_mult": 1.12, "wood_mult": 1.0, "metal_mult": 1.0, "material_mult": 1.10},
-	},
-	{
-		"id": "mid_autumn", "name": GameText.almanac_ui("camp_calendar_model.festivals.mid_autumn.name"), "short": GameText.almanac_ui("camp_calendar_model.festivals.mid_autumn.short"), "season": 2, "day": 15,
-		"real_dates": [[9, 15], [9, 16], [9, 17]], "color": "c99234",
-		"desc": GameText.almanac_ui("camp_calendar_model.festivals.mid_autumn.desc"),
-		"blessing": {"title": GameText.almanac_ui("camp_calendar_model.festivals.blessing.title_5"), "short": GameText.almanac_ui("camp_calendar_model.festivals.blessing.short_5"), "gold_mult": 1.10, "wood_mult": 1.0, "metal_mult": 1.15, "material_mult": 1.0},
-	},
-	{
-		"id": "halloween", "name": GameText.almanac_ui("camp_calendar_model.festivals.halloween.name"), "short": GameText.almanac_ui("camp_calendar_model.festivals.halloween.short"), "season": 2, "day": 28,
-		"real_dates": [[10, 30], [10, 31]], "color": "cf7228",
-		"desc": GameText.almanac_ui("camp_calendar_model.festivals.halloween.desc"),
-		"blessing": {"title": GameText.almanac_ui("camp_calendar_model.festivals.blessing.title_6"), "short": GameText.almanac_ui("camp_calendar_model.festivals.blessing.short_6"), "gold_mult": 1.10, "wood_mult": 1.0, "metal_mult": 1.0, "material_mult": 1.15},
-	},
-	{
-		"id": "christmas", "name": GameText.almanac_ui("camp_calendar_model.festivals.christmas.name"), "short": GameText.almanac_ui("camp_calendar_model.festivals.christmas.short"), "season": 3, "day": 25,
-		"real_dates": [[12, 24], [12, 25], [12, 26]], "color": "b5362e",
-		"desc": GameText.almanac_ui("camp_calendar_model.festivals.christmas.desc"),
-		"blessing": {"title": GameText.almanac_ui("camp_calendar_model.festivals.blessing.title_7"), "short": GameText.almanac_ui("camp_calendar_model.festivals.blessing.short_7"), "gold_mult": 1.15, "wood_mult": 1.0, "metal_mult": 1.0, "material_mult": 1.12},
-	},
-	{
-		"id": "new_years_eve", "name": GameText.almanac_ui("camp_calendar_model.festivals.new_years_eve.name"), "short": GameText.almanac_ui("camp_calendar_model.festivals.new_years_eve.short"), "season": 3, "day": 30,
-		"real_dates": [[12, 31]], "color": "b8442a",
-		"desc": GameText.almanac_ui("camp_calendar_model.festivals.new_years_eve.desc"),
-		"blessing": {"title": GameText.almanac_ui("camp_calendar_model.festivals.blessing.title_8"), "short": GameText.almanac_ui("camp_calendar_model.festivals.blessing.short_8"), "gold_mult": 1.12, "wood_mult": 1.12, "metal_mult": 1.10, "material_mult": 1.0},
-	},
-]
+static var FESTIVALS: Array = Occasions.calendar("festival")
 
 ## 四类周期特殊事件（按季避开大节稳定排布，并可在开发模式一键试看）。
-static var SPECIAL_EVENTS := [
-	{
-		"id": "caravan_market", "name": GameText.almanac_ui("camp_calendar_model.special_events.caravan_market.name"), "short": GameText.almanac_ui("camp_calendar_model.special_events.caravan_market.short"), "color": "b87d32",
-		"desc": GameText.almanac_ui("camp_calendar_model.special_events.caravan_market.desc"),
-		"blessing": {"title": GameText.almanac_ui("camp_calendar_model.special_events.blessing.title"), "short": GameText.almanac_ui("camp_calendar_model.special_events.blessing.short"), "gold_mult": 1.10, "wood_mult": 1.0, "metal_mult": 1.0, "material_mult": 1.0, "recruit_discount": 0.12},
-	},
-	{
-		"id": "lantern_night", "name": GameText.almanac_ui("camp_calendar_model.special_events.lantern_night.name"), "short": GameText.almanac_ui("camp_calendar_model.special_events.lantern_night.short"), "color": "d48d36",
-		"desc": GameText.almanac_ui("camp_calendar_model.special_events.lantern_night.desc"),
-		"blessing": {"title": GameText.almanac_ui("camp_calendar_model.special_events.blessing.title_2"), "short": GameText.almanac_ui("camp_calendar_model.special_events.blessing.short_2"), "gold_mult": 1.0, "wood_mult": 1.0, "metal_mult": 1.12, "material_mult": 1.08},
-	},
-	{
-		"id": "bonfire_feast", "name": GameText.almanac_ui("camp_calendar_model.special_events.bonfire_feast.name"), "short": GameText.almanac_ui("camp_calendar_model.special_events.bonfire_feast.short"), "color": "c4542e",
-		"desc": GameText.almanac_ui("camp_calendar_model.special_events.bonfire_feast.desc"),
-		"blessing": {"title": GameText.almanac_ui("camp_calendar_model.special_events.blessing.title_3"), "short": GameText.almanac_ui("camp_calendar_model.special_events.blessing.short_3"), "gold_mult": 1.10, "wood_mult": 1.15, "metal_mult": 1.0, "material_mult": 1.0},
-	},
-	{
-		"id": "starlight_watch", "name": GameText.almanac_ui("camp_calendar_model.special_events.starlight_watch.name"), "short": GameText.almanac_ui("camp_calendar_model.special_events.starlight_watch.short"), "color": "45648a",
-		"desc": GameText.almanac_ui("camp_calendar_model.special_events.starlight_watch.desc"),
-		"blessing": {"title": GameText.almanac_ui("camp_calendar_model.special_events.blessing.title_4"), "short": GameText.almanac_ui("camp_calendar_model.special_events.blessing.short_4"), "gold_mult": 1.0, "wood_mult": 1.0, "metal_mult": 1.15, "material_mult": 1.10},
-	},
-]
+static var SPECIAL_EVENTS: Array = Occasions.calendar("event")
 
 ## 岁时节庆目录（12 项：8 大节假日 + 4 类营地事件）。
-static var OCCASIONS_CATALOG: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/almanac_ui.json").data["camp_calendar_model.occasions_catalog"])
+static var OCCASIONS_CATALOG: Array = Occasions.ROWS
 
 ## 五大标志性连日天气（每季固定展开 3~4 天连贯天气变化，避开八大节假日）。
 static var SYNOPTIC_SPELLS := [

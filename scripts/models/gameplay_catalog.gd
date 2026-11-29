@@ -3,6 +3,7 @@ extends RefCounted
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const ExpeditionCatalog = preload("res://scripts/models/expedition_catalog.gd")
+const StageFiles = preload("res://scripts/models/expedition_stage_files.gd")
 const Names = preload("res://scripts/models/character_names.gd")
 const EMPTY_ARRAY := []
 const EMPTY_DICTIONARY := {}
@@ -58,7 +59,11 @@ static func _load() -> void:
 	if not _errors.is_empty():
 		return
 	var layouts := _read(ExpeditionCatalog.LAYOUTS_PATH)
-	if not layouts.is_empty():
+	if layouts.get("maps") is Dictionary:
+		StageFiles.bind(_tables.expedition, layouts, _errors,
+			func(value: Variant, path: String) -> void: _check(value, schema.expedition_wave, path))
+		if not _errors.is_empty():
+			return
 		_tables.expedition_layouts = ExpeditionCatalog.prepare_layouts(_tables.expedition, layouts, _errors)
 	ExpeditionCatalog.validate(_tables.expedition, _tables.get("expedition_layouts", EMPTY_DICTIONARY), _errors)
 	_bind_names()
@@ -125,8 +130,8 @@ static func _check(value: Variant, shape: Variant, path: String) -> Variant:
 static func _resolve_description_terms() -> void:
 	var fields := {
 		"bag_shop": {"items": ["short", "use_label", "codex_source", "codex_short"], "curio_sets": ["text"]},
-		"forge_workshop": {"inscriptions": ["subtitle"], "doctrines": ["subtitle"], "oils": ["subtitle"]},
-		"game_balance": {"achievements": ["desc"], "achievement_stages": ["note"], "heroes": ["detail", "role"]},
+		"forge_workshop": {"inscriptions": ["subtitle", "codex_source", "codex_short"], "doctrines": ["subtitle"], "oils": ["subtitle", "codex_source", "codex_short"]},
+		"game_balance": {"achievements": ["desc"], "collection_milestones": ["desc"], "achievement_stages": ["note"], "heroes": ["detail", "role"]},
 		"camp_npcs": {"base": ["facility_label"], "extra": ["facility_label"], "keepsakes": ["passive_text", "equip_text"]},
 	}
 	for catalog in fields:
@@ -138,15 +143,8 @@ static func _resolve_description_terms() -> void:
 
 
 static func _bind_names() -> void:
-	var npc_rows: Array = _tables.camp_npcs.base + _tables.camp_npcs.extra
-	for row: Dictionary in npc_rows:
-		_bind(row, "name", row.id, Glossary.NPC_NAMES, "camp_npcs")
-		_bind(row, "title", row.id, Glossary.NPC_TITLES, "camp_npcs")
-	for row: Dictionary in _tables.camp_npcs.keepsakes:
-		_bind(row, "name", row.id, Glossary.KEEPSAKES, "camp_npcs/keepsakes")
 	for row: Dictionary in _tables.bag_shop.items:
-		_bind(row, "name", row.id, Glossary.ITEMS, "bag_shop")
-		_bind(row, "desc", row.id, CopyCatalog.ITEM_DESCS, "bag_shop")
+		row.desc = CopyCatalog.item_desc(row.id)
 	_tables.game_balance.characters_by_job = Names.recruits_by_job()
 	for row: Dictionary in _tables.game_balance.heroes:
 		_bind(row, "name", row.visual_id, Names.NAMES, "game_balance")
@@ -252,6 +250,7 @@ static func _check_references() -> void:
 	_same_ids(balance.talent_cost_bonus, tiers, "game_balance/talent_cost_bonus")
 	var stages := _ids(balance.achievement_stages, "game_balance/achievement_stages")
 	_ids(balance.achievements, "game_balance/achievements")
+	_ids(balance.collection_milestones, "game_balance/collection_milestones")
 	for achievement: Dictionary in balance.achievements:
 		if not stages.has(achievement.stage):
 			_errors.append("game_balance/achievements/%s: unknown stage" % achievement.id)

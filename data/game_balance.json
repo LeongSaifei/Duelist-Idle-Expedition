@@ -950,6 +950,186 @@
       }
     }
   ],
+  "collection_milestones": [
+    {
+      "id": "codex_m_1",
+      "volume": "monsters",
+      "name": "初绘异兽",
+      "desc": "击败并收录 1 种[[term:PAGE_NAMES/expedition]]魔物",
+      "kind": "monsters_defeated",
+      "goal": 1,
+      "reward": {
+        "gold": 60
+      }
+    },
+    {
+      "id": "codex_m_4",
+      "volume": "monsters",
+      "name": "荒野识途",
+      "desc": "击败并收录 4 种[[term:PAGE_NAMES/expedition]]魔物",
+      "kind": "monsters_defeated",
+      "goal": 4,
+      "reward": {
+        "wood": 60
+      }
+    },
+    {
+      "id": "codex_m_8",
+      "volume": "monsters",
+      "name": "异闻渐丰",
+      "desc": "击败并收录 8 种[[term:PAGE_NAMES/expedition]]魔物",
+      "kind": "monsters_defeated",
+      "goal": 8,
+      "reward": {
+        "gold": 400
+      }
+    },
+    {
+      "id": "codex_m_14",
+      "volume": "monsters",
+      "name": "万妖入卷",
+      "desc": "击败并收录 14 种[[term:PAGE_NAMES/expedition]]魔物",
+      "kind": "monsters_defeated",
+      "goal": 14,
+      "reward": {
+        "metals": 1
+      }
+    },
+    {
+      "id": "codex_m_30",
+      "volume": "monsters",
+      "name": "百鬼巡游",
+      "desc": "击败并收录 30 种[[term:PAGE_NAMES/expedition]]魔物",
+      "kind": "monsters_defeated",
+      "goal": 30,
+      "reward": {
+        "gold": 900,
+        "wood": 450
+      }
+    },
+    {
+      "id": "codex_m_50",
+      "volume": "monsters",
+      "name": "群魔全录",
+      "desc": "击败并收录全部 50 种[[term:PAGE_NAMES/expedition]]魔物",
+      "kind": "monsters_defeated",
+      "goal": 50,
+      "reward": {
+        "gold": 1800,
+        "wood": 900,
+        "metals": 1
+      }
+    },
+    {
+      "id": "codex_h_6",
+      "volume": "humans",
+      "name": "群侠留影",
+      "desc": "收录 6 位[[term:GUILD_NAME]]武者",
+      "kind": "humans_recruited",
+      "goal": 6,
+      "reward": {
+        "gold": 300,
+        "wood": 150
+      }
+    },
+    {
+      "id": "codex_h_18",
+      "volume": "humans",
+      "name": "英杰云集",
+      "desc": "收录 18 位[[term:GUILD_NAME]]武者",
+      "kind": "humans_recruited",
+      "goal": 18,
+      "reward": {
+        "gold": 600,
+        "wood": 300
+      }
+    },
+    {
+      "id": "codex_h_36",
+      "volume": "humans",
+      "name": "群星荟萃",
+      "desc": "收录 36 位[[term:GUILD_NAME]]武者",
+      "kind": "humans_recruited",
+      "goal": 36,
+      "reward": {
+        "gold": 1200,
+        "wood": 600
+      }
+    },
+    {
+      "id": "codex_h_50",
+      "volume": "humans",
+      "name": "五十英杰",
+      "desc": "收录全部 50 位[[term:GUILD_NAME]]武者",
+      "kind": "humans_recruited",
+      "goal": 50,
+      "reward": {
+        "gold": 2000,
+        "wood": 1000,
+        "metals": 1
+      }
+    },
+    {
+      "id": "codex_n_4",
+      "volume": "neighbors",
+      "name": "初闻烟火",
+      "desc": "结识并收录 4 位[[term:SETTLEMENT_NAME]]邻里",
+      "kind": "neighbors_met",
+      "goal": 4,
+      "reward": {
+        "gold": 80
+      }
+    },
+    {
+      "id": "codex_n_10",
+      "volume": "neighbors",
+      "name": "十里芳邻",
+      "desc": "结识并收录 10 位[[term:SETTLEMENT_NAME]]邻里",
+      "kind": "neighbors_met",
+      "goal": 10,
+      "reward": {
+        "gold": 240,
+        "wood": 160
+      }
+    },
+    {
+      "id": "codex_n_14",
+      "volume": "neighbors",
+      "name": "满城烟火",
+      "desc": "结识并收录 14 位[[term:SETTLEMENT_NAME]]邻里",
+      "kind": "neighbors_met",
+      "goal": 14,
+      "reward": {
+        "gold": 360,
+        "wood": 240
+      }
+    },
+    {
+      "id": "codex_n_24",
+      "volume": "neighbors",
+      "name": "街巷盈春",
+      "desc": "结识并收录 24 位[[term:SETTLEMENT_NAME]]邻里",
+      "kind": "neighbors_met",
+      "goal": 24,
+      "reward": {
+        "gold": 520,
+        "wood": 320
+      }
+    },
+    {
+      "id": "codex_n_36",
+      "volume": "neighbors",
+      "name": "万家灯火",
+      "desc": "结识并收录 36 位[[term:SETTLEMENT_NAME]]邻里",
+      "kind": "neighbors_met",
+      "goal": 36,
+      "reward": {
+        "gold": 800,
+        "wood": 480,
+        "metals": 1
+      }
+    }
+  ],
   "achievement_stages": [
     {
       "id": 1,

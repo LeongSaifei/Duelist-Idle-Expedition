@@ -36,6 +36,7 @@
           <div class="module-label">文字</div>
           <button class="nav-link" data-tab="copy" type="button">文案</button>
           <button class="nav-link" data-tab="shared_npc" type="button">共用对白</button>
+          <button class="nav-link" data-tab="occasions" type="button">节庆</button>
           <button class="nav-link" data-tab="glossary" type="button">术语</button>
           <button class="nav-link" data-tab="terms" type="button">物品术语</button>
         </div>
@@ -83,9 +84,9 @@
           </div>
           <footer class="editor-actions">
             <span role="status" id="status"></span>
-            <button class="btn btn-outline-secondary btn-sm" id="handoff-open" type="button">模型任务书</button>
             <button class="btn btn-outline-secondary btn-sm" id="verify" type="button">运行验证</button>
-            <button class="btn btn-primary primary btn-sm" id="preview" type="button">查看变更</button>
+            <button class="btn btn-outline-secondary btn-sm" id="preview" type="button">查看变更</button>
+            <button class="btn btn-primary primary btn-sm px-3" id="handoff-open" type="button" title="保存并下载 AI 任务书">AI</button>
           </footer>
         </div>
       </article>
@@ -98,43 +99,7 @@
       </div>
       <pre id="output"></pre>
       <div class="dialogfoot">
-        <button class="btn btn-outline-secondary" id="back" type="button">返回编辑</button
-        ><button class="btn btn-primary primary" id="save" type="button">写入工作树</button>
-      </div>
-    </dialog>
-    <dialog id="handoff" aria-labelledby="handoff-title">
-      <form method="dialog">
-        <div class="dialoghead">
-          <h2 id="handoff-title">导出模型任务书</h2>
-          <button class="btn-close" aria-label="关闭任务书"></button>
-        </div>
-      </form>
-      <p>加入要交给模型的条目，可跨页面收集。</p>
-      <button class="btn btn-sm btn-outline-primary" id="handoff-add" type="button">加入当前条目</button>
-      <ul id="handoff-list"></ul>
-      <fieldset class="handoff-goals">
-        <legend>交给模型的工作</legend>
-        <label
-          ><input name="handoff-goal" type="checkbox" value="icons" checked />
-          补充图标</label
-        >
-        <label
-          ><input name="handoff-goal" type="checkbox" value="video" checked />
-          制作演示视频</label
-        >
-        <label
-          ><input name="handoff-goal" type="checkbox" value="refine" checked />
-          完善内容</label
-        >
-      </fieldset>
-      <label class="field"
-        ><span>补充要求（可选）</span><textarea class="form-control" id="handoff-notes"></textarea>
-      </label>
-      <div class="dialogfoot">
-        <span id="handoff-status" role="status"></span>
-        <button type="button" class="btn btn-primary primary" id="handoff-download" disabled>
-          下载 Markdown
-        </button>
+        <button class="btn btn-outline-secondary" id="back" type="button">返回编辑</button>
       </div>
     </dialog>
   </body>

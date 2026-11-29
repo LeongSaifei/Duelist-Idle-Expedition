@@ -1,0 +1,16 @@
+{
+  "id": "stage_035",
+  "region": 6,
+  "slot": 5,
+  "board": "camp_road",
+  "waves": "wave_slot_5",
+  "art": {
+    "theme": "art_frost_forest",
+    "effects": {
+      "profile": "night"
+    }
+  },
+  "landmark": "expedition_frostwood_duel",
+  "unlock": "duel",
+  "reward": "regional"
+}

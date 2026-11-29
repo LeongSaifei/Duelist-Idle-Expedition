@@ -30,8 +30,10 @@ def table(headers, rows):
     )
 
 
-def tables(root, terms):
-    runtime = gd_literals((root / GLOSSARY).read_text(encoding="utf-8"))
+def tables(root, terms, read_text=None):
+    if read_text is None:
+        read_text = lambda path: (root / path).read_text(encoding="utf-8")
+    runtime = gd_literals(read_text(GLOSSARY))
 
     def retired(name):
         return "、".join(f"~~{old}~~" for old, new in runtime["RETIRED_TERMS"].items() if new == name) or "—"
@@ -39,8 +41,7 @@ def tables(root, terms):
     def bucket(name):
         return ((key.partition("/")[2], value) for key, value in terms.items() if key.startswith(name + "/"))
 
-    def source(path):
-        return (root / path).read_text(encoding="utf-8")
+    source = read_text
 
     notes = json.loads(source("data/copy/resource_notes.json"))
     resources = dict(bucket("RESOURCES"))
@@ -112,14 +113,13 @@ def tables(root, terms):
         (f"`{key}`", name, terms[f"NPC_TITLES/{key}"]) for key, name in bucket("NPC_NAMES")
     ])
     yield "regions", reference(("REGIONS",))
+    yield "occasions", reference(("OCCASIONS",))
 
 
-def sync(root, terms, write=False):
-    path = root / DOCUMENT
-    original = path.read_text(encoding="utf-8")
+def render(root, original, terms, *, write=False, read_text=None):
     updated = original
     errors = []
-    for name, body in tables(root, terms):
+    for name, body in tables(root, terms, read_text):
         start = f"<!-- glossary:{name}:begin -->"
         end = f"<!-- glossary:{name}:end -->"
         pattern = re.compile(rf"^{re.escape(start)}\n(.*?)^{re.escape(end)}$", re.M | re.S)
@@ -141,6 +141,13 @@ def sync(root, terms, write=False):
             offset = next((i for i, (old, new) in enumerate(zip(actual, wanted)) if old != new),
                           min(len(actual), len(wanted)))
             errors.append(f"{DOCUMENT}:{first_line + offset}: 术语表 {name} 已过期，请运行 {REGENERATE}")
+    return updated, errors
+
+
+def sync(root, terms, write=False):
+    path = root / DOCUMENT
+    original = path.read_text(encoding="utf-8")
+    updated, errors = render(root, original, terms, write=write)
     if write and not errors and original != updated:
         path.write_text(updated, encoding="utf-8")
     return errors

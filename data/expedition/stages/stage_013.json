@@ -1,0 +1,13 @@
+{
+  "id": "stage_013",
+  "region": 2,
+  "slot": 3,
+  "board": "layout_twin_basins",
+  "waves": "wave_slot_3",
+  "art": {
+    "theme": "art_autumn_court"
+  },
+  "landmark": "expedition_ruins_supply",
+  "unlock": "previous",
+  "reward": "regional"
+}

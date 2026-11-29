@@ -3,6 +3,8 @@
     "base": [
       {
         "id": "string",
+        "name": "string",
+        "title": "string",
         "group": "string",
         "facility": "string",
         "facility_label": "string",
@@ -99,6 +101,8 @@
     "extra": [
       {
         "id": "string",
+        "name": "string",
+        "title": "string",
         "group": "string",
         "facility": "string",
         "facility_label": "string",
@@ -295,21 +299,6 @@
         }
       }
     },
-    "festival_moments": {
-      "*": {
-        "label": "string",
-        "ema_variant": "string",
-        "reward": {
-          "*": "int"
-        },
-        "lines": {
-          "町民": "string",
-          "匠师": "string",
-          "长者": "string",
-          "灵伴": "string"
-        }
-      }
-    },
     "weather_moments": {
       "*": {
         "label": "string",
@@ -439,6 +428,7 @@
     "keepsakes": [
       {
         "id": "string",
+        "name": "string",
         "npc_id": "string",
         "shape": "string",
         "pal_main": "string",
@@ -573,6 +563,8 @@
     "items": [
       {
         "id": "string",
+        "name": "string",
+        "desc": "string",
         "category": "string",
         "rarity": "string",
         "camp": "int",
@@ -1007,6 +999,19 @@
     },
     "hire_names": [
       "string"
+    ],
+    "collection_milestones": [
+      {
+        "id": "string",
+        "volume": "string",
+        "name": "string",
+        "desc": "string",
+        "kind": "string",
+        "goal": "int",
+        "reward": {
+          "*": "int"
+        }
+      }
     ]
   },
   "forge_workshop": {
@@ -1160,7 +1165,9 @@
               "min": 0.0
             }
           }
-        ]
+        ],
+        "codex_source": "string",
+        "codex_short": "string"
       }
     ],
     "inscription_tier_costs": [
@@ -1259,7 +1266,9 @@
             "$number": "float",
             "min": 0.0
           }
-        }
+        },
+        "codex_source": "string",
+        "codex_short": "string"
       }
     ],
     "modifiers": {
@@ -1335,44 +1344,6 @@
           "min": 0
         },
         "color": "string"
-      }
-    ],
-    "stage_templates": [
-      {
-        "desc": "string",
-        "scale": {
-          "$number": "float",
-          "min": 0.001
-        },
-        "duel?": "bool",
-        "seconds?": {
-          "$number": "float",
-          "min": 0.001
-        },
-        "waves": [
-          {
-            "enemies": [
-              {
-                "class_id": "string",
-                "cell": [
-                  {
-                    "$number": "int",
-                    "min": 0
-                  }
-                ],
-                "hp": {
-                  "$number": "float",
-                  "min": 0.001
-                },
-                "dmg": {
-                  "$number": "float",
-                  "min": 0
-                },
-                "boss?": "bool"
-              }
-            ]
-          }
-        ]
       }
     ],
     "enemy_visuals": {
@@ -1488,5 +1459,41 @@
         ]
       }
     }
+  },
+  "expedition_wave": {
+    "desc": "string",
+    "scale": {
+      "$number": "float",
+      "min": 0.001
+    },
+    "duel?": "bool",
+    "seconds?": {
+      "$number": "float",
+      "min": 0.001
+    },
+    "waves": [
+      {
+        "enemies": [
+          {
+            "class_id": "string",
+            "cell": [
+              {
+                "$number": "int",
+                "min": 0
+              }
+            ],
+            "hp": {
+              "$number": "float",
+              "min": 0.001
+            },
+            "dmg": {
+              "$number": "float",
+              "min": 0
+            },
+            "boss?": "bool"
+          }
+        ]
+      }
+    ]
   }
 }

@@ -98,7 +98,9 @@
           "hp_pct": 0.17,
           "armor": 7.0
         }
-      ]
+      ],
+      "codex_source": "[[term:PAGE_NAMES/forge]] [[term:RESOURCES/iron]] + [[term:RESOURCES/amber]][[term:VERBS/inscribe]]",
+      "codex_short": "重甲护体 提升[[term:STATS/hp]]与[[term:STATS/def]]（Ⅰ~Ⅲ阶）"
     },
     {
       "id": "gale",
@@ -121,7 +123,9 @@
           "interval_red": 0.12,
           "move_speed_add": 0.45
         }
-      ]
+      ],
+      "codex_source": "[[term:PAGE_NAMES/forge]] [[term:RESOURCES/hide]] + [[term:RESOURCES/wood]][[term:VERBS/inscribe]]",
+      "codex_short": "轻锋疾进 缩短[[term:STATS/spd]]间隔与移速"
     },
     {
       "id": "farshot",
@@ -144,7 +148,9 @@
           "range_add": 0.9,
           "atk_pct": 0.13
         }
-      ]
+      ],
+      "codex_source": "[[term:PAGE_NAMES/forge]] [[term:RESOURCES/wood]] + [[term:RESOURCES/dust]][[term:VERBS/inscribe]]",
+      "codex_short": "远望贯空 延展[[term:STATS/range]]与[[term:STATS/atk]]"
     },
     {
       "id": "ember",
@@ -170,7 +176,9 @@
           "aoe_radius_add": 0.45,
           "no_aoe_atk_pct": 0.06
         }
-      ]
+      ],
+      "codex_source": "[[term:PAGE_NAMES/forge]] [[term:RESOURCES/dust]] + [[term:RESOURCES/iron]][[term:VERBS/inscribe]]",
+      "codex_short": "炽焰广域 [[term:VERBS/enhance]][[term:STATS/atk]]与法术溅射"
     },
     {
       "id": "poise",
@@ -193,7 +201,9 @@
           "backswing_sub": 0.08,
           "atk_pct": 0.16
         }
-      ]
+      ],
+      "codex_source": "[[term:PAGE_NAMES/forge]] [[term:RESOURCES/ash]] + [[term:RESOURCES/hide]][[term:VERBS/inscribe]]",
+      "codex_short": "收招更快，[[term:STATS/atk]]提高"
     },
     {
       "id": "vow",
@@ -216,7 +226,9 @@
           "hp_pct": 0.14,
           "atk_pct": 0.14
         }
-      ]
+      ],
+      "codex_source": "[[term:PAGE_NAMES/forge]] [[term:RESOURCES/amber]] + [[term:RESOURCES/ash]][[term:VERBS/inscribe]]",
+      "codex_short": "攻守兼修 均衡增益[[term:STATS/hp]]与[[term:STATS/atk]]"
     }
   ],
   "inscription_tier_costs": [
@@ -318,7 +330,9 @@
       },
       "effect": {
         "atk_pct": 0.14
-      }
+      },
+      "codex_source": "[[term:PAGE_NAMES/forge]]调配 [[term:PAGE_NAMES/shop]][[term:SHOP_STATIONS/daily]]",
+      "codex_short": "全队[[term:STATS/atk]] +14%（按胜场计次）"
     },
     {
       "id": "ironwax",
@@ -333,7 +347,9 @@
       "effect": {
         "hp_pct": 0.16,
         "armor": 4.0
-      }
+      },
+      "codex_source": "[[term:PAGE_NAMES/forge]]调配 [[term:PAGE_NAMES/shop]][[term:SHOP_STATIONS/daily]]",
+      "codex_short": "全队[[term:STATS/hp]] +16% [[term:STATS/def]] +4"
     },
     {
       "id": "windbalm",
@@ -348,7 +364,9 @@
       "effect": {
         "interval_red": 0.1,
         "move_speed_add": 0.2
-      }
+      },
+      "codex_source": "[[term:PAGE_NAMES/forge]]调配 [[term:CAMPFIRE_NAME]] Lv.2",
+      "codex_short": "出手间隔 −10% 移速 +0.2"
     },
     {
       "id": "vermilion",
@@ -364,7 +382,9 @@
         "atk_pct": 0.12,
         "hp_pct": 0.12,
         "range_add": 0.2
-      }
+      },
+      "codex_source": "[[term:PAGE_NAMES/forge]]调配 [[term:CAMPFIRE_NAME]] Lv.2",
+      "codex_short": "全队攻防 +12% [[term:STATS/range]] +0.2"
     }
   ],
   "modifiers": {

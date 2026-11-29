@@ -1,0 +1,16 @@
+{
+  "id": "stage_023",
+  "region": 4,
+  "slot": 3,
+  "board": "layout_headwaters",
+  "waves": "wave_slot_3",
+  "art": {
+    "theme": "art_fossil_quarry",
+    "effects": {
+      "profile": "night"
+    }
+  },
+  "landmark": "expedition_fungal_supply",
+  "unlock": "previous",
+  "reward": "regional"
+}

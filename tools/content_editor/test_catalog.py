@@ -11,7 +11,8 @@ import stages
 import people
 import editorial
 import catalog
-from catalog import Catalog, Conflict, DESCS, ITEM_FILES, NAMES, SHOP
+import ai_tasks
+from catalog import Catalog, Conflict, ITEM_FILES, SHOP
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -35,6 +36,7 @@ class ContentEditing(unittest.TestCase):
             dst = self.root / f
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / f, dst)
+        shutil.copytree(ROOT / stages.STAGE_DIR, self.root / stages.STAGE_DIR)
         self.store = Catalog(self.root)
         self.records = self.store.index()["records"]
 
@@ -56,14 +58,14 @@ class ContentEditing(unittest.TestCase):
             record = self.fresh()
             record["value"]["name"] = name
             _, changes, _ = self.store.proposal(record)
-            self.assertIn(name, changes[NAMES])
+            self.assertIn(name, changes[SHOP])
         record = next(
             r for r in self.records
             if r["module"] == "glossary" and r["key"] == "KEEPSAKES/ks_pet_kohaku"
         )
         record["value"]["词条"] = "小狗的布项圈"
         _, changes, _ = self.store.proposal(record)
-        self.assertIn("小狗的布项圈", changes[people.GLOSSARY])
+        self.assertIn("小狗的布项圈", changes[people.NEIGHBORS])
 
     def test_module_index_is_scoped_and_preserves_record_revisions(self):
         for module in sorted(catalog.EDITOR_MODULES):
@@ -93,37 +95,82 @@ class ContentEditing(unittest.TestCase):
         record["value"]["template"]["waves"][0]["enemies"][0]["hp"] = 7
         record["value"]["profile"] = "night"
         raw, data = stages.prepare(self.store, record)
-        overrides = data[stages.CAMPAIGN]["stage_overrides"]
-        self.assertEqual(set(overrides), {"stage_011"})
-        self.assertNotEqual(
-            data[stages.CAMPAIGN]["stage_templates"][0]["waves"][0]["enemies"][0]["hp"],
-            7,
-        )
-        self.assertEqual(
-            data[stages.ART]["levels"]["stage_011"]["effects"]["profile"], "night"
-        )
+        path = stages.stage_path("stage_011")
+        wave_id = data[path]["waves"]
+        self.assertNotEqual(wave_id, "wave_slot_1")
+        self.assertEqual(data[stages.WAVES][wave_id]["template"]["waves"][0]["enemies"][0]["hp"], 7)
+        self.assertEqual(data[path]["art"]["effects"]["profile"], "night")
         self.store.commit(raw, self.store.diff(raw, data)[1])
         self.assertRaises(Conflict, stages.prepare, self.store, record)
         record = stage()
         record["value"]["scope"] = "inherit"
         raw, data = stages.prepare(self.store, record)
-        self.assertNotIn("stage_overrides", data[stages.CAMPAIGN])
-        self.assertEqual(set(self.store.diff(raw, data)[1]), {stages.CAMPAIGN})
+        self.assertEqual(data[path]["waves"], "wave_slot_1")
+        self.assertEqual(set(self.store.diff(raw, data)[1]), {path})
         record["value"]["scope"] = "shared"
+        record["value"]["wave_id"] = "wave_slot_1"
         record["value"]["template"]["desc"] = "共享波次"
         raw, data = stages.prepare(self.store, record)
-        self.assertEqual(
-            data[stages.CAMPAIGN]["stage_templates"][0]["desc"], "共享波次"
+        self.assertEqual(data[stages.WAVES]["wave_slot_1"]["template"]["desc"], "共享波次")
+        self.assertNotEqual(data[stages.WAVES][wave_id]["template"]["desc"], "共享波次")
+
+    def test_reject_wave_for_incompatible_board(self):
+        record = next(r for r in self.records if r["key"] == "stage_011")
+        record["value"]["layout"] = next(
+            key for key in stages.index(self.store)[1]["maps"]
+            if key not in stages.index(self.store)[1]["waves"][record["value"]["wave_id"]]["boards"]
         )
-        self.assertNotEqual(
-            data[stages.CAMPAIGN]["stage_overrides"]["stage_011"]["desc"], "共享波次"
-        )
+        with self.assertRaisesRegex(ValueError, "支持当前棋盘"):
+            stages.prepare(self.store, record)
 
     def test_invalid_stage_payload(self):
         record = next(r for r in self.records if r["key"] == "stage_011")
         record["value"]["template"]["waves"][0]["enemies"][0]["hp"] = -1
         with self.assertRaises(ValueError):
             stages.prepare(self.store, record)
+
+    def test_ai_only_draft_keeps_game_files_untouched(self):
+        req = self.fresh()
+        req["value"].update(icon_id=ai_tasks.AI_ICON, use_kind="__ai_effect__", desc="")
+        before = self.store.read(ITEM_FILES)
+        report = ai_tasks.save(self.store, dict(
+            request=req, note="用于回营", title=req["title"], files=req["files"], before={}
+        ))
+        self.assertFalse(report["applied"])
+        self.assertEqual(before, self.store.read(ITEM_FILES))
+        entry = report["entry"]
+        self.assertEqual(entry["icon"]["bind"]["item_id"], req["key"])
+        self.assertIn("动态参数", entry["pending_validation"])
+        self.assertEqual(list(ai_tasks.pending(Catalog(self.root)).values()), [entry])
+
+    def test_ai_registered_placeholder_then_new_icon_binding(self):
+        req = self.fresh()
+        req["value"].update(icon_id=ai_tasks.AI_ICON)
+        report = ai_tasks.save(self.store, dict(
+            request=req, note="", title=req["title"], files=req["files"], before={}
+        ))
+        self.assertTrue(report["applied"])
+        self.assertEqual(report["entry"]["values"]["icon_id"], "coin")
+        self.assertIn(SHOP, report["entry"]["source_files"])
+
+        target = report["entry"]["icon"]
+        image = self.root / target["path"]
+        image.parent.mkdir(parents=True)
+        image.write_bytes(b"icon fixture")
+        # The editor only offers the generated asset after the index is rebuilt.
+        self.store.refresh_icons()
+        self.assertNotIn(target["id"], self.store.icons)
+        index = self.root / catalog.ICON_INDEX
+        index.parent.mkdir(parents=True)
+        index.write_text(f'preload("res://{target["path"]}")')
+        record = next(r for r in self.store.index("items")["records"] if r["key"] == req["key"])
+        payload = {**record, "value": {**record["value"], "icon_id": ai_tasks.AI_ICON}}
+        report = ai_tasks.save(self.store, dict(
+            request=payload, note="", title=record["title"], files=record["files"], before=record["value"]
+        ))
+        self.assertTrue(report["applied"])
+        self.assertEqual(report["entry"]["values"]["icon_id"], target["id"])
+        self.assertEqual(report["pending"], [])
 
     def test_preview_then_save(self):
         req = self.fresh()
@@ -149,17 +196,17 @@ class ContentEditing(unittest.TestCase):
         atomic = catalog.atomic
 
         def fail(path, content):
-            if path == self.root / NAMES:
+            if path == self.root / SHOP:
                 raise OSError("disk unavailable")
             atomic(path, content)
 
         with patch.object(catalog, "atomic", fail), self.assertRaises(OSError):
             self.store.commit(raw, changes)
         self.assertEqual(self.store.read(ITEM_FILES), raw)
-        (self.root / DESCS).write_bytes(raw[DESCS] + b"\n")
+        (self.root / SHOP).write_bytes(raw[SHOP] + b"\n")
         with self.assertRaises(Conflict):
             self.store.commit(raw, changes)
-        self.assertEqual((self.root / SHOP).read_bytes(), raw[SHOP])
+        self.assertEqual((self.root / SHOP).read_bytes(), raw[SHOP] + b"\n")
 
     def test_wish_template_and_private_bond(self):
         wish = next(r for r in self.records if "rumor.wish" in r["key"])

@@ -1,0 +1,16 @@
+{
+  "id": "stage_041",
+  "region": 8,
+  "slot": 1,
+  "board": "layout_tidal_inlet",
+  "waves": "wave_slot_1",
+  "art": {
+    "theme": "art_basalt_rift",
+    "effects": {
+      "profile": "morning"
+    }
+  },
+  "landmark": "expedition_basalt_outpost",
+  "unlock": "region",
+  "reward": "regional"
+}

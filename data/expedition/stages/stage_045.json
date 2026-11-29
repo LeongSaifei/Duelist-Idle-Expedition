@@ -1,0 +1,16 @@
+{
+  "id": "stage_045",
+  "region": 8,
+  "slot": 5,
+  "board": "camp_road",
+  "waves": "wave_slot_5",
+  "art": {
+    "theme": "art_cinder_caldera",
+    "effects": {
+      "profile": "night"
+    }
+  },
+  "landmark": "expedition_basalt_duel",
+  "unlock": "duel",
+  "reward": "regional"
+}

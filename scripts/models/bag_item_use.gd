@@ -104,7 +104,7 @@ static func _open_materials(model: RefCounted, def: Dictionary, target: String) 
 	var state: Dictionary = model.state
 	var item_id := String(def.id)
 	var batch := clampi(int(target) if target.is_valid_int() else 1, 1, BagShop.item_qty(state, item_id))
-	var each := 4 * batch
+	var each := BagShop.MATERIAL_PACK_AMOUNT * batch
 	BagShop.remove_item(state, item_id, batch)
 	for mk: String in ["iron", "hide", "dust", "ash", "amber"]:
 		model._add_material(mk, each)

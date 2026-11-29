@@ -4,6 +4,7 @@ extends RefCounted
 ## 运行时直接读取 presentation.bag / presentation.forge / presentation.material_rows 实时推导
 ## 「持有（owned）/ 曾得（discovered）/ 未拥（unowned）」三阶收录态与当前持有数、估值、来源线索。
 
+const BagShop = preload("res://scripts/models/bag_shop.gd")
 const Data = preload("res://scripts/models/game_data.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const CodexContract = preload("res://scripts/contracts/codex_contract.gd")
@@ -56,56 +57,32 @@ static var _materials := [
 
 ]
 
-static var _gear := [
-	# ── 装备锻件与战备药油（10：6 实体刀铭 + 4 战备药油）──
-	{"id": "ins_ironwall", "kind": "inscription", "forge_kind": "ironwall", "icon_id": "ins_ironwall", "name": Glossary.INSCRIPTIONS["ironwall"], "category": "gear", "rarity": "rare",
-		"camp": 2, "source": GameText.codex_ui("codex_item_catalog.catalog.ins_ironwall.source"), "jump": "forge",
-		"short": GameText.codex_ui("codex_item_catalog.catalog.ins_ironwall.short"),
-		"desc": CopyCatalog.INSCRIPTION_DESCS["ironwall"]},
-	{"id": "ins_gale", "kind": "inscription", "forge_kind": "gale", "icon_id": "ins_gale", "name": Glossary.INSCRIPTIONS["gale"], "category": "gear", "rarity": "rare",
-		"camp": 2, "source": GameText.codex_ui("codex_item_catalog.catalog.ins_gale.source"), "jump": "forge",
-		"short": GameText.codex_ui("codex_item_catalog.catalog.ins_gale.short"),
-		"desc": CopyCatalog.INSCRIPTION_DESCS["gale"]},
-	{"id": "ins_farshot", "kind": "inscription", "forge_kind": "farshot", "icon_id": "ins_farshot", "name": Glossary.INSCRIPTIONS["farshot"], "category": "gear", "rarity": "rare",
-		"camp": 2, "source": GameText.codex_ui("codex_item_catalog.catalog.ins_farshot.source"), "jump": "forge",
-		"short": GameText.codex_ui("codex_item_catalog.catalog.ins_farshot.short"),
-		"desc": CopyCatalog.INSCRIPTION_DESCS["farshot"]},
-	{"id": "ins_ember", "kind": "inscription", "forge_kind": "ember", "icon_id": "ins_ember", "name": Glossary.INSCRIPTIONS["ember"], "category": "gear", "rarity": "rare",
-		"camp": 2, "source": GameText.codex_ui("codex_item_catalog.catalog.ins_ember.source"), "jump": "forge",
-		"short": GameText.codex_ui("codex_item_catalog.catalog.ins_ember.short"),
-		"desc": CopyCatalog.INSCRIPTION_DESCS["ember"]},
-	{"id": "ins_poise", "kind": "inscription", "forge_kind": "poise", "icon_id": "ins_poise", "name": Glossary.INSCRIPTIONS["poise"], "category": "gear", "rarity": "rare",
-		"camp": 2, "source": GameText.codex_ui("codex_item_catalog.catalog.ins_poise.source"), "jump": "forge",
-		"short": GameText.codex_ui("codex_item_catalog.catalog.ins_poise.short"),
-		"desc": CopyCatalog.INSCRIPTION_DESCS["poise"]},
-	{"id": "ins_vow", "kind": "inscription", "forge_kind": "vow", "icon_id": "ins_vow", "name": Glossary.INSCRIPTIONS["vow"], "category": "gear", "rarity": "rare",
-		"camp": 2, "source": GameText.codex_ui("codex_item_catalog.catalog.ins_vow.source"), "jump": "forge",
-		"short": GameText.codex_ui("codex_item_catalog.catalog.ins_vow.short"),
-		"desc": CopyCatalog.INSCRIPTION_DESCS["vow"]},
-	{"id": "oil_whetstone", "kind": "oil", "oil_id": "whetstone", "icon_id": "oil_whetstone", "name": Glossary.OILS["whetstone"], "category": "gear", "rarity": "uncommon",
-		"camp": 1, "source": GameText.codex_ui("codex_item_catalog.catalog.oil_whetstone.source"), "jump": "forge",
-		"short": GameText.codex_ui("codex_item_catalog.catalog.oil_whetstone.short"),
-		"desc": CopyCatalog.OIL_DESCS["whetstone"]},
-	{"id": "oil_ironwax", "kind": "oil", "oil_id": "ironwax", "icon_id": "oil_ironwax", "name": Glossary.OILS["ironwax"], "category": "gear", "rarity": "uncommon",
-		"camp": 1, "source": GameText.codex_ui("codex_item_catalog.catalog.oil_ironwax.source"), "jump": "forge",
-		"short": GameText.codex_ui("codex_item_catalog.catalog.oil_ironwax.short"),
-		"desc": CopyCatalog.OIL_DESCS["ironwax"]},
-	{"id": "oil_windbalm", "kind": "oil", "oil_id": "windbalm", "icon_id": "oil_windbalm", "name": Glossary.OILS["windbalm"], "category": "gear", "rarity": "rare",
-		"camp": 2, "source": GameText.codex_ui("codex_item_catalog.catalog.oil_windbalm.source"), "jump": "forge",
-		"short": GameText.codex_ui("codex_item_catalog.catalog.oil_windbalm.short"),
-		"desc": CopyCatalog.OIL_DESCS["windbalm"]},
-	{"id": "oil_vermilion", "kind": "oil", "oil_id": "vermilion", "icon_id": "oil_vermilion", "name": Glossary.OILS["vermilion"], "category": "gear", "rarity": "rare",
-		"camp": 2, "source": GameText.codex_ui("codex_item_catalog.catalog.oil_vermilion.source"), "jump": "forge",
-		"short": GameText.codex_ui("codex_item_catalog.catalog.oil_vermilion.short"),
-		"desc": CopyCatalog.OIL_DESCS["vermilion"]},
-]
+const GameplayCatalog = preload("res://scripts/models/gameplay_catalog.gd")
+
+
+static func _gear_entries() -> Array:
+	var entries := []
+	for section: String in ["inscriptions", "oils"]:
+		var inscription := section == "inscriptions"
+		for row: Dictionary in GameplayCatalog.table("forge_workshop", section, []):
+			var id := ("ins_" if inscription else "oil_") + String(row.id)
+			var camp := int(row.get("camp", 2))
+			var entry := {
+				"id": id, "icon_id": id, "name": row.name, "category": "gear", "camp": camp,
+				"kind": "inscription" if inscription else "oil",
+				"rarity": "rare" if camp >= 2 else "uncommon", "jump": "forge",
+				"source": row.codex_source, "short": row.codex_short, "desc": row.desc,
+			}
+			entry["forge_kind" if inscription else "oil_id"] = row.id
+			entries.append(entry)
+	return entries
 
 
 static var _catalog: Array = []
 static var CATALOG: Array:
 	get:
 		if _catalog.is_empty():
-			var items: Array = preload("res://scripts/models/bag_shop.gd").ITEMS.duplicate()
+			var items: Array = BagShop.ITEMS.duplicate()
 			items.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.codex_order < b.codex_order)
 			_catalog.append_array(_materials)
 			for item: Dictionary in items:
@@ -113,7 +90,7 @@ static var CATALOG: Array:
 				entry.merge({"kind": "item", "icon_id": item.id, "jump": item.codex_jump,
 					"source": item.codex_source, "short": item.codex_short}, true)
 				_catalog.append(entry)
-			_catalog.append_array(_gear)
+			_catalog.append_array(_gear_entries())
 		return _catalog
 
 
@@ -209,6 +186,8 @@ static func resolve_entries(presentation: Dictionary) -> Array[Dictionary]:
 			else:
 				qty = int(base_mats.get(cid, 0))
 		elif kind == "item":
+			if live_desc.contains("{amount}"):
+				live_desc = BagShop.item_description(spec, int((presentation.get("camp", {}) as Dictionary).get("level", 1)))
 			if slot_by_id.has(cid):
 				var srow: Dictionary = slot_by_id[cid]
 				qty = int(srow.get("qty", 0))

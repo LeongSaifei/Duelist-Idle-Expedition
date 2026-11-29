@@ -127,8 +127,8 @@
 
 ## 配置一关
 
-1. 在布局库的 `by_stage` 中为关卡指定布局 ID。未单独指定时，读取区域内相应序号的 `default_by_slot`。例如 `"stage_004": "pass"`。 [布局库](../../data/expedition/layouts.json)
-2. 在外观表的 `levels` 下，为同一关卡直接填写美术方案。第四关使用 `"stage_004": {"theme": "art_reed_marsh", "seed": 20264040}`。`seed` 是可选的细节种子。 [外观分配](../../data/map_art/assignments.json)
+1. 在关卡配置的 `board` 字段引用[棋盘库](../../data/expedition/layouts.json)中的布局 ID。
+2. 在同一关卡的 `art` 字段选择美术主题，可设 `seed` 固定细节。 [第四关示例](../../data/expedition/stages/stage_004.json)
 3. 在 Godot 打开 `scenes/dev/battle/combat_preview.tscn`，按 **F6**。顶部可选择地图布局、美术方案和光照。选择方案时先显示其默认光照；单独切换光照会保留当前战斗时刻与镜头。空格暂停，R 重播。
 
 ### 布局从文件到战场
@@ -180,7 +180,7 @@
 
 滚轮缩放，中键拖动，「全岛视角」按岛面、岩壁和外围景物的实际范围取景，适配宽岛和纵长岛。点「保存样式」后，游戏下次进入该关就会读取新外观。保存前点「还原」可恢复本关已保存的画面。带着修改切关或关闭窗口时，可以选择继续编辑。
 
-关卡分配写入 `data/map_art/assignments.json`。只调光照会保留旧配置里的局部外观。更换并保存新方案会采用该方案的完整配置，沿用本关种子。地图河流、桥、陆路与定点格始终取自布局。地图制作与独立 JSON 调试可使用[战斗测试台](../../tools/battle_lab/README.md)。
+关卡分配写入对应的 `data/expedition/stages/stage_###.json` 的 `art` 字段。只调光照会保留旧配置里的局部外观。更换并保存新方案会采用该方案的完整配置，沿用本关种子。地图河流、桥、陆路与定点格始终取自布局。地图制作与独立 JSON 调试可使用[战斗测试台](../../tools/battle_lab/README.md)。
 
 ## 后续扩展与验证
 

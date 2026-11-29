@@ -1,0 +1,16 @@
+{
+  "id": "stage_006",
+  "region": 1,
+  "slot": 1,
+  "board": "camp_road",
+  "waves": "wave_slot_1",
+  "art": {
+    "theme": "art_hay_meadow",
+    "effects": {
+      "profile": "morning"
+    }
+  },
+  "landmark": "expedition_highland_outpost",
+  "unlock": "region",
+  "reward": "regional"
+}

@@ -1,0 +1,615 @@
+[
+  {
+    "id": "new_year",
+    "name": "元日新年",
+    "kind": "festival",
+    "hint": "春初立门松挂祈福绳，辞旧迎新",
+    "short": "新年",
+    "season": 0,
+    "day": 1,
+    "real_dates": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "color": "b53a2a",
+    "desc": "岁首立门松挂祈福绳，全营张灯结彩迎春贺岁",
+    "blessing": {
+      "title": "贺岁迎春",
+      "short": "[[term:RESOURCES/gold]] +12% [[term:RESOURCES/wood]] +12%",
+      "gold_mult": 1.12,
+      "wood_mult": 1.12,
+      "metal_mult": 1.0,
+      "material_mult": 1.0
+    },
+    "art_id": "new_year",
+    "ritual": {
+      "title": "门松迎岁礼",
+      "verb": "叩门迎春",
+      "flavor": "轻叩门松祈福绳，岁首钟鸣纳新福",
+      "gold_base": 45,
+      "mat": "wood",
+      "mat_amt": 12,
+      "metals": 0,
+      "seasonal_item": "sakura_mochi"
+    },
+    "dialogue": {
+      "label": "共饮屠苏酒",
+      "ema_variant": "new_year",
+      "reward": {
+        "gold": 26,
+        "wood": 12
+      },
+      "lines": {
+        "町民": "元日门松立，愿旅团万事胜意！",
+        "匠师": "岁首开新炉，今年必出好装备！",
+        "长者": "屠苏辞旧岁，敬团长岁岁安康。",
+        "灵伴": "喵汪！戴红金结围门松欢跳！"
+      }
+    }
+  },
+  {
+    "id": "hanami",
+    "name": "花见樱祭",
+    "kind": "festival",
+    "hint": "仲春樱灯红毯，赏花雅集",
+    "short": "花见",
+    "season": 0,
+    "day": 15,
+    "real_dates": [
+      [
+        4,
+        1
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        4,
+        4
+      ],
+      [
+        4,
+        5
+      ]
+    ],
+    "color": "c96c82",
+    "desc": "春樱满街盛放，樱色灯笼与野餐红毯装点营地",
+    "blessing": {
+      "title": "樱下雅集",
+      "short": "[[term:RESOURCES/gold]] +10% [[term:VERBS/recruit]]优惠",
+      "gold_mult": 1.1,
+      "wood_mult": 1.05,
+      "metal_mult": 1.0,
+      "material_mult": 1.0,
+      "recruit_discount": 0.1
+    },
+    "art_id": "hanami",
+    "ritual": {
+      "title": "樱下飞花席",
+      "verb": "掬樱祈愿",
+      "flavor": "轻拂垂樱暖帘，漫庭花吹雪落入茶盏",
+      "gold_base": 40,
+      "mat": "amber",
+      "mat_amt": 3,
+      "metals": 0,
+      "seasonal_item": "sakura_branch_fan"
+    },
+    "dialogue": {
+      "label": "樱下分团子",
+      "ema_variant": "hanami",
+      "reward": {
+        "gold": 22,
+        "wood": 14
+      },
+      "lines": {
+        "町民": "落樱入茶盏，趁春风吃团子！",
+        "匠师": "难得歇手，樱下痛饮花见酒！",
+        "长者": "春樱年年开，同赏最觉珍贵。",
+        "灵伴": "扑追落樱瓣，头顶沾了粉樱！"
+      }
+    }
+  },
+  {
+    "id": "tanabata",
+    "name": "星河七夕",
+    "kind": "festival",
+    "hint": "夏夜翠竹祈福签，星灯许愿",
+    "short": "七夕",
+    "season": 1,
+    "day": 7,
+    "real_dates": [
+      [
+        7,
+        7
+      ]
+    ],
+    "color": "4e6fa8",
+    "desc": "翠竹挂满五色许愿祈福签，夏夜星灯摇曳",
+    "blessing": {
+      "title": "星河祈愿",
+      "short": "[[term:RESOURCES/metals]] +12% 材料 +10%",
+      "gold_mult": 1.0,
+      "wood_mult": 1.0,
+      "metal_mult": 1.12,
+      "material_mult": 1.1
+    },
+    "art_id": "tanabata",
+    "ritual": {
+      "title": "翠竹挂祈福签",
+      "verb": "悬签许愿",
+      "flavor": "向星河竹枝系上和纸祈福签，微风吹响铜铃",
+      "gold_base": 35,
+      "mat": "dust",
+      "mat_amt": 3,
+      "metals": 1,
+      "seasonal_item": "furin_chime"
+    },
+    "dialogue": {
+      "label": "同系五色祈福签",
+      "ema_variant": "tanabata",
+      "reward": {
+        "dust": 1,
+        "gold": 18
+      },
+      "lines": {
+        "町民": "五色祈福签系上最高翠竹啦！",
+        "匠师": "愿远征军备永固、同袍无伤！",
+        "长者": "星河澄澈，竹叶沙沙皆心愿。",
+        "灵伴": "仰望五色祈福签摇曳，轻轻摇尾。"
+      }
+    }
+  },
+  {
+    "id": "summer_matsuri",
+    "name": "夏祭花火",
+    "kind": "festival",
+    "hint": "红白祭灯摊位，夜空烟花",
+    "short": "夏祭",
+    "season": 1,
+    "day": 22,
+    "real_dates": [
+      [
+        8,
+        13
+      ],
+      [
+        8,
+        14
+      ],
+      [
+        8,
+        15
+      ],
+      [
+        8,
+        16
+      ]
+    ],
+    "color": "c74934",
+    "desc": "红白灯笼与夜市摊位沿街点亮，夜空绽放像素烟花",
+    "blessing": {
+      "title": "夏祭盛典",
+      "short": "[[term:RESOURCES/gold]] +12% 材料 +10%",
+      "gold_mult": 1.12,
+      "wood_mult": 1.0,
+      "metal_mult": 1.0,
+      "material_mult": 1.1
+    },
+    "art_id": "summer_matsuri",
+    "ritual": {
+      "title": "夏祭花火架",
+      "verb": "燃放花火",
+      "flavor": "点亮夏夜烟火筒，赤金像素花火映亮飞檐",
+      "gold_base": 50,
+      "mat": "iron",
+      "mat_amt": 3,
+      "metals": 0,
+      "seasonal_item": "firefly_lantern"
+    },
+    "dialogue": {
+      "label": "檐下观花火",
+      "ema_variant": "summer_matsuri",
+      "reward": {
+        "gold": 26,
+        "amber": 1
+      },
+      "lines": {
+        "町民": "金色花火绽夜空，真耀眼！",
+        "匠师": "太鼓配花火，今晚尽兴而归！",
+        "长者": "红白灯火映笑颜，老夫也年轻。",
+        "灵伴": "戴着小狐面，仰头看夜空烟火！"
+      }
+    }
+  },
+  {
+    "id": "mid_autumn",
+    "name": "中秋望月",
+    "kind": "festival",
+    "hint": "中秋团子赏月，玉兔金灯",
+    "short": "中秋",
+    "season": 2,
+    "day": 15,
+    "real_dates": [
+      [
+        9,
+        15
+      ],
+      [
+        9,
+        16
+      ],
+      [
+        9,
+        17
+      ]
+    ],
+    "color": "c99234",
+    "desc": "金秋满月当空，团子赏月台与玉兔灯映亮庭院",
+    "blessing": {
+      "title": "月满秋实",
+      "short": "[[term:RESOURCES/metals]] +15% [[term:RESOURCES/gold]] +10%",
+      "gold_mult": 1.1,
+      "wood_mult": 1.0,
+      "metal_mult": 1.15,
+      "material_mult": 1.0
+    },
+    "art_id": "mid_autumn",
+    "ritual": {
+      "title": "月见供团台",
+      "verb": "拜月奉茶",
+      "flavor": "玉兔灯暖，明月芒草间共饮桂花新酿",
+      "gold_base": 40,
+      "mat": "ash",
+      "mat_amt": 3,
+      "metals": 1,
+      "seasonal_item": "osmanthus_sake"
+    },
+    "dialogue": {
+      "label": "月见分团子",
+      "ema_variant": "mid_autumn",
+      "reward": {
+        "gold": 24,
+        "dust": 1
+      },
+      "lines": {
+        "町民": "玉盘当空，摆好月见团子啦！",
+        "匠师": "明月照铁砧，举盏共邀清辉！",
+        "长者": "丹桂飘香，人月团圆即至福。",
+        "灵伴": "蹲玉兔灯旁盯着白胖团子。"
+      }
+    }
+  },
+  {
+    "id": "halloween",
+    "name": "万圣百鬼夜",
+    "kind": "festival",
+    "hint": "南瓜灯阵夜游，孩童讨糖",
+    "short": "万圣",
+    "season": 2,
+    "day": 28,
+    "real_dates": [
+      [
+        10,
+        30
+      ],
+      [
+        10,
+        31
+      ]
+    ],
+    "color": "cf7228",
+    "desc": "南瓜灯映照深秋街巷，孩童戴巫帽提篮夜游讨糖",
+    "blessing": {
+      "title": "百鬼嘉年",
+      "short": "材料 +15% [[term:RESOURCES/gold]] +10%",
+      "gold_mult": 1.1,
+      "wood_mult": 1.0,
+      "metal_mult": 1.0,
+      "material_mult": 1.15
+    },
+    "art_id": "halloween",
+    "ritual": {
+      "title": "南瓜百鬼灯",
+      "verb": "点亮鬼灯",
+      "flavor": "提亮暖橙南瓜灯阵，幽蓝磷火嬉戏庭前",
+      "gold_base": 48,
+      "mat": "hide",
+      "mat_amt": 3,
+      "metals": 0,
+      "seasonal_item": "maple_comb"
+    },
+    "dialogue": {
+      "label": "南瓜灯讨糖",
+      "ema_variant": "halloween",
+      "reward": {
+        "amber": 1,
+        "gold": 22
+      },
+      "lines": {
+        "町民": "不给糖就捣蛋，分你南瓜糖！",
+        "匠师": "亲手雕的鬼面南瓜灯，够气派！",
+        "长者": "深秋百鬼夜游，提灯倒也热闹。",
+        "灵伴": "戴小巫帽，拿鼻尖轻拱南瓜灯。"
+      }
+    }
+  },
+  {
+    "id": "christmas",
+    "name": "圣夜圣诞",
+    "kind": "festival",
+    "hint": "松柏彩灯礼盒，红帽迎雪",
+    "short": "圣诞",
+    "season": 3,
+    "day": 25,
+    "real_dates": [
+      [
+        12,
+        24
+      ],
+      [
+        12,
+        25
+      ],
+      [
+        12,
+        26
+      ]
+    ],
+    "color": "b5362e",
+    "desc": "松柏点亮彩灯与礼盒堆，全营戴红帽欢度圣诞",
+    "blessing": {
+      "title": "圣夜馈赠",
+      "short": "[[term:RESOURCES/gold]] +15% 材料 +12%",
+      "gold_mult": 1.15,
+      "wood_mult": 1.0,
+      "metal_mult": 1.0,
+      "material_mult": 1.12
+    },
+    "art_id": "christmas",
+    "ritual": {
+      "title": "圣夜松灯礼",
+      "verb": "摇响松铃",
+      "flavor": "摇响冬青铜铃，松顶星辉洒满霜雪石阶",
+      "gold_base": 55,
+      "mat": "amber",
+      "mat_amt": 3,
+      "metals": 0,
+      "seasonal_item": "yuzu_brazier_pack"
+    },
+    "dialogue": {
+      "label": "拆圣夜礼盒",
+      "ema_variant": "christmas",
+      "reward": {
+        "gold": 30,
+        "wood": 15
+      },
+      "lines": {
+        "町民": "圣夜快乐！彩松下藏了礼盒！",
+        "匠师": "白雪烤栗子，今晚炉火格外旺！",
+        "长者": "岁寒灯暖，小礼寄满营温情。",
+        "灵伴": "戴红绒帽，欢快叼来蝴蝶结礼盒！"
+      }
+    }
+  },
+  {
+    "id": "new_years_eve",
+    "name": "除夜岁末",
+    "kind": "festival",
+    "hint": "守岁篝火钟声，跨年烟火",
+    "short": "除夜",
+    "season": 3,
+    "day": 30,
+    "real_dates": [
+      [
+        12,
+        31
+      ]
+    ],
+    "color": "b8442a",
+    "desc": "岁末篝火映雪守岁，跨年烟火辞旧迎新",
+    "blessing": {
+      "title": "守岁迎新",
+      "short": "[[term:RESOURCES/gold]]/[[term:RESOURCES/wood]] +12% [[term:RESOURCES/metals]] +10%",
+      "gold_mult": 1.12,
+      "wood_mult": 1.12,
+      "metal_mult": 1.1,
+      "material_mult": 1.0
+    },
+    "art_id": "new_years_eve",
+    "ritual": {
+      "title": "除夜守岁炉",
+      "verb": "添柴守岁",
+      "flavor": "往除夜篝火添入新炭，辞旧钟声回荡山城",
+      "gold_base": 50,
+      "mat": "wood",
+      "mat_amt": 15,
+      "metals": 1,
+      "seasonal_item": "snow_crystal_jade"
+    },
+    "dialogue": {
+      "label": "围炉听除夕钟",
+      "ema_variant": "new_years_eve",
+      "reward": {
+        "gold": 28,
+        "ash": 1
+      },
+      "lines": {
+        "町民": "除夜钟响啦，一起守岁迎春！",
+        "匠师": "篝火辞旧岁，明年更上层楼！",
+        "长者": "共食跨年荞麦，岁岁长乐安康。",
+        "灵伴": "暖烘烘团在篝火旁眯眼打盹。"
+      }
+    }
+  },
+  {
+    "id": "caravan_market",
+    "name": "[[term:SHOP_STATIONS/caravan]]集市",
+    "kind": "event",
+    "hint": "商队彩棚货摊，热闹采买",
+    "short": "集市",
+    "color": "b87d32",
+    "desc": "远方商队入营支起彩棚货摊，居民围观采买好物",
+    "blessing": {
+      "title": "商队惠市",
+      "short": "[[term:RESOURCES/gold]] +10% [[term:VERBS/recruit]]优惠",
+      "gold_mult": 1.1,
+      "wood_mult": 1.0,
+      "metal_mult": 1.0,
+      "material_mult": 1.0,
+      "recruit_discount": 0.12
+    },
+    "art_id": "caravan_market",
+    "dialogue": {
+      "label": "集市淘奇物",
+      "ema_variant": "caravan_market",
+      "reward": {
+        "gold": 28,
+        "iron": 1
+      },
+      "lines": {
+        "町民": "商队好物云集，挑了件稀罕货！",
+        "匠师": "跟行商换了块异域好矿胚！",
+        "长者": "远商入营，带来三境新鲜见闻。",
+        "灵伴": "闻着香料袋好奇地竖起耳朵。"
+      }
+    }
+  },
+  {
+    "id": "lantern_night",
+    "name": "天灯夜游",
+    "kind": "event",
+    "hint": "暖金天灯升空，满城星火",
+    "short": "天灯",
+    "color": "d48d36",
+    "desc": "傍晚暖金天灯缓缓升空，照亮夜色山峦",
+    "blessing": {
+      "title": "天灯寄福",
+      "short": "[[term:RESOURCES/metals]] +12% 材料 +8%",
+      "gold_mult": 1.0,
+      "wood_mult": 1.0,
+      "metal_mult": 1.12,
+      "material_mult": 1.08
+    },
+    "art_id": "lantern_night",
+    "ritual": {
+      "title": "暖金天灯台",
+      "verb": "放飞天灯",
+      "flavor": "托起暖金孔明灯冉冉升空，寄托旅团远志",
+      "gold_base": 36,
+      "mat": "dust",
+      "mat_amt": 3,
+      "metals": 1
+    },
+    "dialogue": {
+      "label": "共放祈福天灯",
+      "ema_variant": "lantern_night",
+      "reward": {
+        "dust": 1,
+        "gold": 22
+      },
+      "lines": {
+        "町民": "暖金天灯升空，托心愿入星海！",
+        "匠师": "满城灯火如星雨，壮阔良宵！",
+        "长者": "千灯齐飞，愿旅团前途光明。",
+        "灵伴": "仰望满天暖金天灯，眼睛发亮。"
+      }
+    }
+  },
+  {
+    "id": "bonfire_feast",
+    "name": "篝火丰宴",
+    "kind": "event",
+    "hint": "围炉大锅欢宴，炊烟举杯",
+    "short": "丰宴",
+    "color": "c4542e",
+    "desc": "营地支起大锅篝火，众人围炉举杯共庆丰收",
+    "blessing": {
+      "title": "围炉丰宴",
+      "short": "[[term:RESOURCES/wood]] +15% [[term:RESOURCES/gold]] +10%",
+      "gold_mult": 1.1,
+      "wood_mult": 1.15,
+      "metal_mult": 1.0,
+      "material_mult": 1.0
+    },
+    "art_id": "bonfire_feast",
+    "ritual": {
+      "title": "丰宴篝火锅",
+      "verb": "添薪共饮",
+      "flavor": "拨旺庭中大锅篝火，全营欢腾共庆丰收",
+      "gold_base": 45,
+      "mat": "wood",
+      "mat_amt": 16,
+      "metals": 0
+    },
+    "dialogue": {
+      "label": "篝火举杯宴",
+      "ema_variant": "bonfire_feast",
+      "reward": {
+        "wood": 18,
+        "gold": 20
+      },
+      "lines": {
+        "町民": "炖肉香飘满街，趁热盛一大碗！",
+        "匠师": "围篝火大碗干杯，今夜尽欢！",
+        "长者": "炊烟欢笑满营，正是丰年景致。",
+        "灵伴": "围篝火摇尾，开心啃起肉骨鱼！"
+      }
+    }
+  },
+  {
+    "id": "starlight_watch",
+    "name": "星夜观象",
+    "kind": "event",
+    "hint": "清夜庭院观星，银河低垂",
+    "short": "观象",
+    "color": "45648a",
+    "desc": "夜空澄澈星河低垂，众人共聚庭院观赏星空",
+    "blessing": {
+      "title": "观星悟道",
+      "short": "[[term:RESOURCES/metals]] +15% 材料 +10%",
+      "gold_mult": 1.0,
+      "wood_mult": 1.0,
+      "metal_mult": 1.15,
+      "material_mult": 1.1
+    },
+    "art_id": "starlight_watch",
+    "ritual": {
+      "title": "星夜铜浑仪",
+      "verb": "校准星仪",
+      "flavor": "转动铜仪承接星轨微光，凝结夜露星辉",
+      "gold_base": 35,
+      "mat": "ash",
+      "mat_amt": 3,
+      "metals": 1
+    },
+    "dialogue": {
+      "label": "铜仪共观星河",
+      "ema_variant": "starlight_watch",
+      "reward": {
+        "dust": 2,
+        "gold": 18
+      },
+      "lines": {
+        "町民": "银河垂得好近，伸手似可摘星！",
+        "匠师": "铜仪辨星位，夜行远征不迷途！",
+        "长者": "星汉灿烂，观象方知天地辽阔。",
+        "灵伴": "静静坐脚边，同仰澄澈星河。"
+      }
+    }
+  }
+]

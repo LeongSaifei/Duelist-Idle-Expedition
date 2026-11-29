@@ -1,0 +1,13 @@
+{
+  "id": "stage_003",
+  "region": 0,
+  "slot": 3,
+  "board": "camp_road",
+  "waves": "wave_slot_3",
+  "art": {
+    "theme": "art_tea_terraces"
+  },
+  "landmark": "expedition_supply",
+  "unlock": "previous",
+  "reward": "regional"
+}

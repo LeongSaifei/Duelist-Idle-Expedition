@@ -16,6 +16,7 @@ import base64
 import stages
 import people
 import editorial
+import ai_tasks
 from catalog import Catalog, Conflict
 from copy_terms import read_terms
 
@@ -51,12 +52,22 @@ class Editor(BaseHTTPRequestHandler):
         path = address.path
         if path == "/favicon.ico":
             return self.reply(204, b"", "image/x-icon")
+        if path == "/api/ai-tasks":
+            return self.reply(200, list(ai_tasks.pending(self.server.store).values()))
         if path == "/api/catalog":
             module = parse_qs(address.query).get("module", [None])[0]
             try:
                 return self.reply(200, self.server.store.index(module))
             except (KeyError, ValueError, OSError) as exc:
                 return self.reply(422, {"error": str(exc)})
+        if path.startswith("/item-icon/"):
+            self.server.store.refresh_icons()
+            key = "items/" + path.removeprefix("/item-icon/")
+            file = self.server.store.icon_files.get(key)
+            if file is None:
+                return self.reply(404, {"error": "未知物品图标"})
+            mime = "image/png" if file.suffix == ".png" else "image/svg+xml"
+            return self.reply(200, file.read_bytes(), mime)
         if path.startswith("/resource-icon/"):
             key = path.removeprefix("/resource-icon/")
             if f"RESOURCES/{key}" not in read_terms(self.server.store.root):
@@ -102,6 +113,8 @@ class Editor(BaseHTTPRequestHandler):
                 raise ValueError("请求大小无效")
             req = json.loads(self.rfile.read(length))
             store = self.server.store
+            if self.path == "/api/ai-save":
+                return self.reply(200, ai_tasks.save(store, req))
             if self.path == "/api/actor-clip":
                 return self.reply(200, people.clip(store, req["key"], req["action"]))
             if self.path == "/api/references":
@@ -132,11 +145,7 @@ class Editor(BaseHTTPRequestHandler):
                     200, {"message": stages.engine(store.root, req["key"], data)}
                 )
             if self.path == "/api/verify":
-                if req["key"] not in json.loads(
-                    (store.root / "data/copy/item_names.json").read_text(
-                        encoding="utf-8"
-                    )
-                ):
+                if not any(row["key"] == req["key"] for row in store.index("items")["records"]):
                     raise ValueError("请先保存物品")
                 godot = (
                     os.environ.get("GODOT_BIN")

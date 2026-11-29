@@ -1,0 +1,16 @@
+{
+  "id": "stage_048",
+  "region": 9,
+  "slot": 3,
+  "board": "layout_staggered_isles",
+  "waves": "wave_slot_3",
+  "art": {
+    "theme": "art_ashen_fortress",
+    "effects": {
+      "profile": "dusk"
+    }
+  },
+  "landmark": "expedition_ashen_supply",
+  "unlock": "previous",
+  "reward": "regional"
+}

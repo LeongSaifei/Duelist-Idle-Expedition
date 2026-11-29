@@ -1,0 +1,16 @@
+{
+  "id": "stage_047",
+  "region": 9,
+  "slot": 2,
+  "board": "layout_headwaters",
+  "waves": "wave_slot_2",
+  "art": {
+    "theme": "art_kiln_yard",
+    "effects": {
+      "profile": "day"
+    }
+  },
+  "landmark": "expedition_ashen_pass",
+  "unlock": "previous",
+  "reward": "regional"
+}

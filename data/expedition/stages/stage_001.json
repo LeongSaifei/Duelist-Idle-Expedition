@@ -1,0 +1,13 @@
+{
+  "id": "stage_001",
+  "region": 0,
+  "slot": 1,
+  "board": "camp_road",
+  "waves": "wave_slot_1",
+  "art": {
+    "theme": "art_spring_shrine"
+  },
+  "landmark": "expedition_outpost",
+  "unlock": "region",
+  "reward": "regional"
+}

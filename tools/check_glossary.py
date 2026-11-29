@@ -101,7 +101,7 @@ def scan_scenes(retired: dict[str, str]) -> list[str]:
 def scan_data(retired: dict[str, str]) -> list[str]:
     violations: list[str] = []
     data_root = ROOT / "data"
-    names = ("character_almanac.json", "character_codex.json", "camp_npcs.json", "bag_shop.json", "game_balance.json", "forge_workshop.json", "expedition/campaign.json")
+    names = ("character_almanac.json", "character_codex.json", "camp_npcs.json", "occasions.json", "bag_shop.json", "game_balance.json", "forge_workshop.json", "expedition/campaign.json")
     from copy_terms import DESCRIPTION_FIELDS, resolve, supports_copy
 
     terms = read_terms(ROOT)
@@ -219,10 +219,13 @@ def scan_docs(retired, terms):
 def check_catalog_invariants(glossary_text: str) -> list[str]:
     errors: list[str] = []
     resources = set(parse_gd_dict(glossary_text, "RESOURCES").values())
-    items = json.loads((ROOT / "data/copy/item_names.json").read_text(encoding="utf-8"))
-    keepsakes = parse_gd_dict(glossary_text, "KEEPSAKES")
-    npc_names = parse_gd_dict(glossary_text, "NPC_NAMES")
-    npc_titles = parse_gd_dict(glossary_text, "NPC_TITLES")
+    terms = read_terms(ROOT)
+    def registry(bucket):
+        return {key.split("/", 1)[1]: name for key, name in terms.items() if key.startswith(bucket + "/")}
+
+    items, keepsakes, npc_names, npc_titles = map(
+        registry, ("ITEMS", "KEEPSAKES", "NPC_NAMES", "NPC_TITLES")
+    )
 
     if not items:
         errors.append("Glossary.ITEMS is empty")
@@ -232,8 +235,6 @@ def check_catalog_invariants(glossary_text: str) -> list[str]:
             errors.append(f"Glossary.ITEMS empty or duplicate name: {iid} -> '{nm}'")
         seen_items.add(nm)
 
-    if len(keepsakes) != 36:
-        errors.append(f"Glossary.KEEPSAKES expected 36 entries, got {len(keepsakes)}")
     seen_ks: set[str] = set()
     for kid, nm in keepsakes.items():
         if not nm.strip() or nm in seen_ks:
@@ -243,8 +244,6 @@ def check_catalog_invariants(glossary_text: str) -> list[str]:
             if rv in nm:
                 errors.append(f"Glossary.KEEPSAKES '{nm}' collides with resource '{rv}'")
 
-    if len(npc_names) != 36 or len(npc_titles) != 36:
-        errors.append(f"Glossary NPC tables expected 36 entries, got names={len(npc_names)} titles={len(npc_titles)}")
     seen_npcs: set[str] = set()
     for nid, nm in npc_names.items():
         if not nm or nm in seen_npcs:
@@ -258,9 +257,9 @@ def check_catalog_invariants(glossary_text: str) -> list[str]:
 
     # These catalogs resolve their display strings by ID at startup.
     for filename, tables, expected, reserved in [
-        ("bag_shop.json", ("items",), items, {"name", "desc"}),
-        ("camp_npcs.json", ("base", "extra"), npc_names, {"name", "title"}),
-        ("camp_npcs.json", ("keepsakes",), parse_gd_dict(glossary_text, "KEEPSAKES"), {"name"}),
+        ("bag_shop.json", ("items",), items, set()),
+        ("camp_npcs.json", ("base", "extra"), npc_names, set()),
+        ("camp_npcs.json", ("keepsakes",), keepsakes, set()),
         ("forge_workshop.json", ("inscriptions",), parse_gd_dict(glossary_text, "INSCRIPTIONS"), {"name", "desc"}),
         ("forge_workshop.json", ("doctrines",), parse_gd_dict(glossary_text, "DOCTRINES"), {"name", "desc"}),
         ("forge_workshop.json", ("oils",), parse_gd_dict(glossary_text, "OILS"), {"name", "desc"}),
@@ -398,7 +397,11 @@ def main() -> int:
         return 1
 
     scope = "scripts, scenes, data, docs" if args.docs else "scripts, scenes, data"
-    print(f"GLOSSARY OK: {len(retired)} retired-term rules, CopyFormat symbols, CopyCatalog, item IDs, 36 keepsakes, 36 NPCs & 6 jobs verified across {scope}.")
+    keepsakes = sum(key.startswith("KEEPSAKES/") for key in terms)
+    neighbors = sum(key.startswith("NPC_NAMES/") for key in terms)
+    jobs = sum(key.startswith("JOBS/") for key in terms)
+    print(f"GLOSSARY OK: {len(retired)} retired-term rules, CopyFormat symbols, CopyCatalog, item IDs, "
+          f"{keepsakes} keepsakes, {neighbors} NPCs & {jobs} jobs verified across {scope}.")
     return 0
 
 

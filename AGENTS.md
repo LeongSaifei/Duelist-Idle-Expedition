@@ -9,7 +9,7 @@
 新增功能、改界面、加物品/NPC/职业或改文档前，先查阅 [术语词典与文案规范](docs/GLOSSARY.md)：
 
 - **有新术语必更新词典（三同步铁律）**：凡新增或修改任何游戏术语（资材、职业、角色正式名、页面/建筑/工位、物品/刀铭/药油/技艺/信物/珍玩套组、品质档位、NPC/头衔/互动动作、地域、图鉴分卷、功绩分类、气候系统等），**必须同步完成三件事**：
-  1. 更新运行时唯一真相源：`scripts/contracts/glossary.gd`（含 `RETIRED_TERMS` 与 `validate_self()`）、`scripts/contracts/copy_format.gd`、`scripts/contracts/copy_catalog.gd`；100 位角色/魔物正式名只改 `data/characters.json` 并运行 `python3 tools/check_characters.py`；
+  1. 更新运行时唯一真相源：`scripts/contracts/glossary.gd`（含 `RETIRED_TERMS` 与 `validate_self()`）、`scripts/contracts/copy_format.gd`、`scripts/contracts/copy_catalog.gd`；100 位角色/魔物正式名只改 `data/characters.json` 并运行 `python3 tools/check_characters.py`。物品、邻里、信物与节庆名称直接维护在 `data/bag_shop.json`、`data/camp_npcs.json` 与 `data/occasions.json`，由 Glossary 读取。
   2. 运行 `python3 tools/check_glossary.py --write-docs` 生成 [docs/GLOSSARY.md](docs/GLOSSARY.md) 的术语表，并更新对应业务文档；
   3. 提交或同步前必跑 `python3 tools/check_glossary.py --docs` 与回归测试通过。**严禁只在单个页面或文档里私自造词或改名。**
 - **术语雅而短、文案白而明**：固定专名保持和风精炼且全仓单源引用；说明、空态引导、操作提示、拦截反馈与 NPC 互动说明必须通俗易懂、一句讲清（收口至 `CopyCatalog` 或 `CampNpcs.action_plain_ui()`，单条非指南文案 ≤ 75 字、零淘汰词）。NPC 小茶托顶栏只显纯净姓名与情谊（不拼冗长 `姓名 · 职业`），悬停必配和纸白话说明与消耗图标（`Artifacts.draw_action_slip()`）。

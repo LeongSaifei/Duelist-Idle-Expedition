@@ -445,6 +445,23 @@ static func wood_bundle_amount(camp: int) -> int:
 	return int(_rules.wood_bundle_base) + maxi(1, camp) * int(_rules.wood_bundle_per_level)
 
 
+const MATERIAL_PACK_AMOUNT := 4
+
+
+static func item_description(entry: Dictionary, camp: int) -> String:
+	var desc := String(entry.desc)
+	if desc.contains("{amount}"):
+		var amount: int
+		match String(entry.use_kind):
+			"open_wood": amount = wood_bundle_amount(camp)
+			"open_mats": amount = MATERIAL_PACK_AMOUNT
+			_: return desc
+		return CopyCatalog.item_desc_template(String(entry.id)).format({"amount": amount})
+	if String(entry.id) == "timber_bundle" and String(entry.use_kind) == "open_wood":
+		return CopyCatalog.feedback_for_rich_text("timber_bundle_desc_fmt") % wood_bundle_amount(camp)
+	return desc
+
+
 ## ── 营历日替特惠摊（确定性 4 格，绝不含秘银）─────────────────────────────────────
 static func ensure_daily_offers(state: Dictionary, current_day: int) -> Array:
 	var sh := ensure_shop(state)
@@ -689,10 +706,8 @@ static func snapshot_bag(model, forge_snap: Dictionary = {}) -> Dictionary:
 		if qty <= 0:
 			continue
 		var use_kind := String(entry.use_kind)
-		var desc_txt := String(entry.desc)
+		var desc_txt := item_description(entry, camp)
 		var item_season := int(entry.get("season", -1))
-		if use_kind == "open_wood":
-			desc_txt = CopyCatalog.feedback_for_rich_text("timber_bundle_desc_fmt") % wood_bundle_amount(camp)
 		var is_disp := curio_disp.has(iid)
 		var is_locked := locked_list.has(iid)
 		var is_unseen := unseen_list.has(iid)
@@ -990,9 +1005,7 @@ static func snapshot_shop(model, forge_snap: Dictionary = {}) -> Dictionary:
 		var unlocked := camp >= req_camp
 		var price := item_buy_price(st, iid, 0)
 		var owned := item_qty(st, iid)
-		var desc_txt := String(entry.desc)
-		if String(entry.use_kind) == "open_wood":
-			desc_txt = CopyCatalog.feedback_for_rich_text("timber_bundle_desc_fmt") % wood_bundle_amount(camp)
+		var desc_txt := item_description(entry, camp)
 		var reason := ""
 		if not unlocked:
 			reason = GameText.interface("bag_shop.snapshot_shop.reason_3") % req_camp

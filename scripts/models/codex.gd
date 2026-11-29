@@ -11,38 +11,7 @@ const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
 static var VOLUMES: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/codex_ui.json").data["codex.volumes"])
 
 ## 图鉴收集里程碑奖励（手动领取，不破坏战斗数值校准）。
-static var MILESTONES := [
-	{"id": "codex_m_1", "volume": "monsters", "name": GameText.codex_ui("codex.milestones.codex_m_1.name"), "desc": GameText.codex_ui("codex.milestones.codex_m_1.desc"),
-		"kind": "monsters_defeated", "goal": 1, "reward": {"gold": 60}},
-	{"id": "codex_m_4", "volume": "monsters", "name": GameText.codex_ui("codex.milestones.codex_m_4.name"), "desc": GameText.codex_ui("codex.milestones.codex_m_4.desc"),
-		"kind": "monsters_defeated", "goal": 4, "reward": {"wood": 60}},
-	{"id": "codex_m_8", "volume": "monsters", "name": GameText.codex_ui("codex.milestones.codex_m_8.name"), "desc": GameText.codex_ui("codex.milestones.codex_m_8.desc"),
-		"kind": "monsters_defeated", "goal": 8, "reward": {"gold": 400}},
-	{"id": "codex_m_14", "volume": "monsters", "name": GameText.codex_ui("codex.milestones.codex_m_14.name"), "desc": GameText.codex_ui("codex.milestones.codex_m_14.desc"),
-		"kind": "monsters_defeated", "goal": 14, "reward": {"metals": 1}},
-	{"id": "codex_m_30", "volume": "monsters", "name": GameText.codex_ui("codex.milestones.codex_m_30.name"), "desc": GameText.codex_ui("codex.milestones.codex_m_30.desc"),
-		"kind": "monsters_defeated", "goal": 30, "reward": {"gold": 900, "wood": 450}},
-	{"id": "codex_m_50", "volume": "monsters", "name": GameText.codex_ui("codex.milestones.codex_m_50.name"), "desc": GameText.codex_ui("codex.milestones.codex_m_50.desc"),
-		"kind": "monsters_defeated", "goal": 50, "reward": {"gold": 1800, "wood": 900, "metals": 1}},
-	{"id": "codex_h_6", "volume": "humans", "name": GameText.codex_ui("codex.milestones.codex_h_6.name"), "desc": GameText.codex_ui("codex.milestones.codex_h_6.desc"),
-		"kind": "humans_recruited", "goal": 6, "reward": {"gold": 300, "wood": 150}},
-	{"id": "codex_h_18", "volume": "humans", "name": GameText.codex_ui("codex.milestones.codex_h_18.name"), "desc": GameText.codex_ui("codex.milestones.codex_h_18.desc"),
-		"kind": "humans_recruited", "goal": 18, "reward": {"gold": 600, "wood": 300}},
-	{"id": "codex_h_36", "volume": "humans", "name": GameText.codex_ui("codex.milestones.codex_h_36.name"), "desc": GameText.codex_ui("codex.milestones.codex_h_36.desc"),
-		"kind": "humans_recruited", "goal": 36, "reward": {"gold": 1200, "wood": 600}},
-	{"id": "codex_h_50", "volume": "humans", "name": GameText.codex_ui("codex.milestones.codex_h_50.name"), "desc": GameText.codex_ui("codex.milestones.codex_h_50.desc"),
-		"kind": "humans_recruited", "goal": 50, "reward": {"gold": 2000, "wood": 1000, "metals": 1}},
-	{"id": "codex_n_4", "volume": "neighbors", "name": GameText.codex_ui("codex.milestones.codex_n_4.name"), "desc": GameText.codex_ui("codex.milestones.codex_n_4.desc"),
-		"kind": "neighbors_met", "goal": 4, "reward": {"gold": 80}},
-	{"id": "codex_n_10", "volume": "neighbors", "name": GameText.codex_ui("codex.milestones.codex_n_10.name"), "desc": GameText.codex_ui("codex.milestones.codex_n_10.desc"),
-		"kind": "neighbors_met", "goal": 10, "reward": {"gold": 240, "wood": 160}},
-	{"id": "codex_n_14", "volume": "neighbors", "name": GameText.codex_ui("codex.milestones.codex_n_14.name"), "desc": GameText.codex_ui("codex.milestones.codex_n_14.desc"),
-		"kind": "neighbors_met", "goal": 14, "reward": {"gold": 360, "wood": 240}},
-	{"id": "codex_n_24", "volume": "neighbors", "name": GameText.codex_ui("codex.milestones.codex_n_24.name"), "desc": GameText.codex_ui("codex.milestones.codex_n_24.desc"),
-		"kind": "neighbors_met", "goal": 24, "reward": {"gold": 520, "wood": 320}},
-	{"id": "codex_n_36", "volume": "neighbors", "name": GameText.codex_ui("codex.milestones.codex_n_36.name"), "desc": GameText.codex_ui("codex.milestones.codex_n_36.desc"),
-		"kind": "neighbors_met", "goal": 36, "reward": {"gold": 800, "wood": 480, "metals": 1}},
-]
+static var MILESTONES: Array = preload("res://scripts/models/gameplay_catalog.gd").table("game_balance", "collection_milestones", [])
 
 static var _encounter_cache: Dictionary = {}
 static var _playable_monsters_cache: Array[String] = []

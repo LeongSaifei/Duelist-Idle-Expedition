@@ -1,0 +1,16 @@
+{
+  "id": "stage_010",
+  "region": 1,
+  "slot": 5,
+  "board": "camp_road",
+  "waves": "wave_slot_5",
+  "art": {
+    "theme": "art_fossil_quarry",
+    "effects": {
+      "profile": "dusk"
+    }
+  },
+  "landmark": "expedition_highland_duel",
+  "unlock": "duel",
+  "reward": "regional"
+}

@@ -15,9 +15,7 @@ static var EXTRA_MOMENTS: Dictionary:
 		return Catalog.table("camp_npcs", "extra_moments", Catalog.EMPTY_DICTIONARY)
 
 ## 12 大节庆与特殊事件专属互动表（每节皆有独立手绘绘马图案、专属动作名、分性格台词、头饰与节庆回礼！）
-static var FESTIVAL_MOMENTS: Dictionary:
-	get:
-		return Catalog.table("camp_npcs", "festival_moments", Catalog.EMPTY_DICTIONARY)
+static var FESTIVAL_MOMENTS: Dictionary = preload("res://scripts/models/occasion_catalog.gd").by_field("dialogue")
 
 ## 细化特殊天气共赏绘马（覆盖太阳雨、寒霜、冻雨、雷阵雨、浓雾、初雪、暴雪等全天气谱！）
 static var WEATHER_MOMENTS: Dictionary:

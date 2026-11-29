@@ -197,7 +197,7 @@
 
 ### 7. 行囊与商铺物品、锻件与挚友信物
 
-物品名优先写清用途或器物本身。补给按效果命名，礼物、珍玩和信物用常见的材料或器物名，长度随内容调整。物品正式名来自 [item_names.json](../data/copy/item_names.json)，由 `Glossary.ITEMS` 读取。信物效果与获取条件见 [营地邻里与挚友信物](gameplay/CAMP_NPCS.md#3-36-位具名邻里与挚友信物全录)。
+物品名优先写清用途或器物本身。补给按效果命名，礼物、珍玩和信物用常见的材料或器物名，长度随内容调整。物品正式名来自 [物品记录](../data/bag_shop.json)，由 `Glossary.ITEMS` 读取。信物效果与获取条件见 [营地邻里与挚友信物](gameplay/CAMP_NPCS.md#3-36-位具名邻里与挚友信物全录)。
 
 <!-- glossary:items:begin -->
 
@@ -213,23 +213,23 @@
 | `ITEMS/weather_incense` | 祈材线香 |
 | `ITEMS/recruit_invite` | 招贤帖 |
 | `ITEMS/war_drum_order` | 护油战鼓 |
-| `ITEMS/osmanthus_sake` | 桂花酒 |
-| `ITEMS/yuzu_brazier_pack` | 柚香炭包 |
 | `ITEMS/uji_tea_box` | 茶叶礼盒 |
 | `ITEMS/wagashi_box` | 点心礼盒 |
 | `ITEMS/whetstone_gift` | 磨刀石 |
 | `ITEMS/carved_inu` | 木雕小狗 |
-| `ITEMS/sakura_mochi` | 樱花年糕 |
-| `ITEMS/furin_chime` | 玻璃风铃 |
 | `ITEMS/celadon_censer` | 青瓷香炉 |
 | `ITEMS/makie_inro` | 描金药匣 |
 | `ITEMS/brocade_tea_jar` | 锦纹茶罐 |
 | `ITEMS/amber_netsuke` | 琥珀挂坠 |
 | `ITEMS/ancient_mirror` | 古铜镜碎片 |
 | `ITEMS/gold_leaf_fan` | 金箔折扇 |
+| `ITEMS/sakura_mochi` | 樱花年糕 |
 | `ITEMS/sakura_branch_fan` | 樱花团扇 |
+| `ITEMS/furin_chime` | 玻璃风铃 |
 | `ITEMS/firefly_lantern` | 萤火虫竹笼 |
+| `ITEMS/osmanthus_sake` | 桂花酒 |
 | `ITEMS/maple_comb` | 红叶木梳 |
+| `ITEMS/yuzu_brazier_pack` | 柚香炭包 |
 | `ITEMS/snow_crystal_jade` | 雪纹玉坠 |
 | `INSCRIPTIONS/ironwall` | 铁壁铭 |
 | `INSCRIPTIONS/gale` | 疾风铭 |
@@ -347,6 +347,27 @@ NPC 的日程与互动见 [营地邻里](gameplay/CAMP_NPCS.md)。
 | `REGIONS/9` | 古垒 |
 
 <!-- glossary:regions:end -->
+
+### 节庆与营地事件
+
+<!-- glossary:occasions:begin -->
+
+| 术语 ID | 正式名 |
+| --- | --- |
+| `OCCASIONS/new_year` | 元日新年 |
+| `OCCASIONS/hanami` | 花见樱祭 |
+| `OCCASIONS/tanabata` | 星河七夕 |
+| `OCCASIONS/summer_matsuri` | 夏祭花火 |
+| `OCCASIONS/mid_autumn` | 中秋望月 |
+| `OCCASIONS/halloween` | 万圣百鬼夜 |
+| `OCCASIONS/christmas` | 圣夜圣诞 |
+| `OCCASIONS/new_years_eve` | 除夜岁末 |
+| `OCCASIONS/caravan_market` | [[term:SHOP_STATIONS/caravan]]集市 |
+| `OCCASIONS/lantern_night` | 天灯夜游 |
+| `OCCASIONS/bonfire_feast` | 篝火丰宴 |
+| `OCCASIONS/starlight_watch` | 星夜观象 |
+
+<!-- glossary:occasions:end -->
 
 
 ### 9. 品质四档、珍玩展台、图鉴六卷、功绩分类与岁时气候术语

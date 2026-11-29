@@ -582,41 +582,5 @@
         }
       ]
     }
-  },
-  "default_by_slot": [
-    "camp_road",
-    "pass",
-    "camp_road",
-    "pass",
-    "camp_road"
-  ],
-  "by_stage": {
-    "stage_011": "layout_moated_islet",
-    "stage_012": "layout_diagonal_reach",
-    "stage_013": "layout_twin_basins",
-    "stage_016": "layout_watch_lines",
-    "stage_017": "layout_wide_ford",
-    "stage_018": "layout_delta_fan",
-    "stage_019": "layout_oxbow",
-    "stage_021": "layout_tidal_inlet",
-    "stage_022": "layout_braided_channels",
-    "stage_023": "layout_headwaters",
-    "stage_024": "layout_staggered_isles",
-    "stage_026": "layout_moated_islet",
-    "stage_028": "layout_wide_ford",
-    "stage_031": "layout_watch_lines",
-    "stage_032": "layout_oxbow",
-    "stage_033": "layout_twin_basins",
-    "stage_034": "layout_braided_channels",
-    "stage_036": "layout_headwaters",
-    "stage_038": "layout_wide_ford",
-    "stage_039": "layout_diagonal_reach",
-    "stage_041": "layout_tidal_inlet",
-    "stage_042": "layout_delta_fan",
-    "stage_043": "layout_oxbow",
-    "stage_044": "layout_braided_channels",
-    "stage_046": "layout_watch_lines",
-    "stage_047": "layout_headwaters",
-    "stage_048": "layout_staggered_isles"
   }
 }

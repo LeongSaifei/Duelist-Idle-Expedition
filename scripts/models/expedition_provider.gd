@@ -141,8 +141,8 @@ func _stage_gate(index: int) -> Dictionary:
 	var region := Expedition.region_of(index)
 	if region > int(model.state.unlocked):
 		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.stage_gate.reason_3") % String(Data.REGIONS[region].name)}
-	var stage := Expedition.stage_of(index)
-	if stage == Data.DUEL_STAGE:
+	var unlock: String = Expedition.stage_record(index).unlock
+	if unlock == "duel":
 		var gate := RegionProgression.duel_gate(model.state, region)
 		if gate == RegionProgression.DuelGate.NEED_PROGRESS:
 			return {"ok": false, "reason": GameText.battle_ui("expedition_provider.stage_gate.reason_4") % [
@@ -151,7 +151,7 @@ func _stage_gate(index: int) -> Dictionary:
 			return {"ok": false, "reason": GameText.battle_ui("expedition_provider.stage_gate.reason_5") % [
 				model.followers(), Data.DUEL_FOLLOWERS]}
 		return {"ok": true, "reason": ""}
-	if stage > 1:
+	if unlock == "previous":
 		var previous := Expedition.stage_id_at(index - 1)
 		if not model.expedition_cleared(previous):
 			return {"ok": false, "reason": GameText.battle_ui("expedition_provider.stage_gate.reason_6") % Expedition.stage_name_at(index - 1)}
@@ -176,7 +176,7 @@ func map_presentation() -> Dictionary:
 			note = String(gate.reason)
 		var entry := {"id": Expedition.stage_id_at(i), "label": Expedition.stage_name_at(i),
 			"route_index": i, "route_focus": i == focus_index,
-			"landmark_id": Expedition.stage_id_at(i),
+			"landmark_id": Expedition.stage_record(i).landmark,
 			"landmark_kind": "duel" if stage == Data.DUEL_STAGE else LANDMARKS[(stage-1)%LANDMARKS.size()],
 			"available": not run.active() and not _deploying and bool(gate.ok),
 			# 哪一队正在打这一关。界面只负责画，不自己拼队名。

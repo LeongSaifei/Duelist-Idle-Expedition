@@ -61,7 +61,9 @@
         "repeat": "茶还热着呢，歇够了再忙。"
       },
       "gift_reply": "松木干爽耐烧，你可真贴心！",
-      "wish_reply": "正愁明早没柴，团长送得真及时！"
+      "wish_reply": "正愁明早没柴，团长送得真及时！",
+      "name": "阿铃",
+      "title": "万屋女将"
     },
     {
       "id": "blacksmith_genzo",
@@ -123,7 +125,9 @@
         "repeat": "拉风箱的力道稳当，有长进。"
       },
       "gift_reply": "好铁！我正想打副新护手。",
-      "wish_reply": "正缺这批粗铁，手痒得很呐！"
+      "wish_reply": "正缺这批粗铁，手痒得很呐！",
+      "name": "源藏",
+      "title": "炉火铁匠"
     },
     {
       "id": "storyteller_soan",
@@ -190,7 +194,9 @@
         "repeat": "哈哈，这一盏茶回甘绵长呐。"
       },
       "gift_reply": "茶汤清亮回甘，今日定讲个痛快！",
-      "wish_reply": "老夫正惦记这口新茶。坐，一起喝。"
+      "wish_reply": "老夫正惦记这口新茶。坐，一起喝。",
+      "name": "宗安翁",
+      "title": "说书长者"
     },
     {
       "id": "shrine_kaede",
@@ -252,7 +258,9 @@
         "repeat": "铜铃轻响一声，愿你今日顺遂。"
       },
       "gift_reply": "好干净的星尘，正好擦一擦铜铃。",
-      "wish_reply": "正需星尘净坛，有劳团长挂心！"
+      "wish_reply": "正需星尘净坛，有劳团长挂心！",
+      "name": "枫",
+      "title": "守阁巫女"
     },
     {
       "id": "child_komame",
@@ -318,7 +326,9 @@
         "repeat": "呼——风车转起来啦，哈哈！"
       },
       "gift_reply": "哇是三色团子！粉的白的我都爱！",
-      "wish_reply": "馋了一上午的团子！谢谢团长！"
+      "wish_reply": "馋了一上午的团子！谢谢团长！",
+      "name": "小豆",
+      "title": "风车童子"
     },
     {
       "id": "watchman_tetsuzo",
@@ -379,7 +389,9 @@
         "repeat": "灯芯拨亮了，照十步都清清楚楚。"
       },
       "gift_reply": "好松明！雾再浓，也照得清路。",
-      "wish_reply": "正愁松明见底，谢过团长雪中送炭！"
+      "wish_reply": "正愁松明见底，谢过团长雪中送炭！",
+      "name": "铁造",
+      "title": "巡夜更夫"
     },
     {
       "id": "pet_mikan",
@@ -439,7 +451,9 @@
         "repeat": "呼噜呼噜……舒服眯起双眼。"
       },
       "gift_reply": "喵嗷！咔哧吃完小鱼绕你呼噜。",
-      "wish_reply": "喵呜！叼来亮铜板推你脚边！"
+      "wish_reply": "喵呜！叼来亮铜板推你脚边！",
+      "name": "蜜柑",
+      "title": "檐下橘猫"
     },
     {
       "id": "pet_kohaku",
@@ -499,7 +513,9 @@
         "repeat": "汪呜！敏捷叼回松枝邀玩！"
       },
       "gift_reply": "汪呜！叼起新皮绳邀你拔河！",
-      "wish_reply": "汪汪！林边叼回一捆干木柴！"
+      "wish_reply": "汪汪！林边叼回一捆干木柴！",
+      "name": "小珀",
+      "title": "庭院柴犬"
     },
     {
       "id": "tea_maiden_hotaru",
@@ -563,7 +579,9 @@
         "repeat": "再续半盏清茶，歇一歇眉眼吧。"
       },
       "gift_reply": "透亮的花蜜琥珀，融进新茶格外甜！",
-      "wish_reply": "正想调一壶琥珀花蜜茶，多谢团长！"
+      "wish_reply": "正想调一壶琥珀花蜜茶，多谢团长！",
+      "name": "萤",
+      "title": "茶屋花娘"
     },
     {
       "id": "monk_genkai",
@@ -623,7 +641,9 @@
         "repeat": "心静茶自甘，团长不必挂怀尘务。"
       },
       "gift_reply": "善哉，此沉香灵灰清正安神。",
-      "wish_reply": "夜里抄经正需此香，功德无量！"
+      "wish_reply": "夜里抄经正需此香，功德无量！",
+      "name": "玄海",
+      "title": "云游行僧"
     },
     {
       "id": "herbalist_chizuru",
@@ -688,7 +708,9 @@
         "repeat": "这味陈皮配清茶，最是舒缓眉眼。"
       },
       "gift_reply": "星尘清冽纯净，研药提香再好不过！",
-      "wish_reply": "正缺这味晨露星尘收方，多谢团长！"
+      "wish_reply": "正缺这味晨露星尘收方，多谢团长！",
+      "name": "千鹤",
+      "title": "町街药师"
     },
     {
       "id": "drummer_raizo",
@@ -749,7 +771,9 @@
         "repeat": "咚！这一槌力道足，好身手！"
       },
       "gift_reply": "好一张厚实牛皮，绷新鼓面正合适！",
-      "wish_reply": "正愁旧鼓皮松了，团长送得太及时！"
+      "wish_reply": "正愁旧鼓皮松了，团长送得太及时！",
+      "name": "雷藏",
+      "title": "演武鼓手"
     },
     {
       "id": "carpenter_tatsukichi",
@@ -810,7 +834,9 @@
         "repeat": "这一推刨稳当，丝滑得像绸缎！"
       },
       "gift_reply": "年轮细密的好杉木，做新茶几绝配！",
-      "wish_reply": "正缺老杉木修茶亭栏杆，谢过团长！"
+      "wish_reply": "正缺老杉木修茶亭栏杆，谢过团长！",
+      "name": "辰吉",
+      "title": "本阵栋梁"
     },
     {
       "id": "child_koume",
@@ -876,7 +902,9 @@
         "repeat": "嘿嘿，这只纸鹤送给团长当护身符！"
       },
       "gift_reply": "哇像糖块一样透亮的琥珀！我珍藏好！",
-      "wish_reply": "找了好久的亮晶晶琥珀！团长最好啦！"
+      "wish_reply": "找了好久的亮晶晶琥珀！团长最好啦！",
+      "name": "小梅",
+      "title": "捕萤童女"
     }
   ],
   "extra": [
@@ -985,7 +1013,9 @@
             "wood": 14
           }
         }
-      }
+      },
+      "name": "九郎兵卫",
+      "title": "本阵管事"
     },
     {
       "id": "well_goro",
@@ -1092,7 +1122,9 @@
             "gold": 18
           }
         }
-      }
+      },
+      "name": "五郎",
+      "title": "汲水伙计"
     },
     {
       "id": "neighbor_oharu",
@@ -1199,7 +1231,9 @@
             "gold": 20
           }
         }
-      }
+      },
+      "name": "阿春",
+      "title": "织布邻妇"
     },
     {
       "id": "tea_elder_moku",
@@ -1297,7 +1331,9 @@
             "gold": 18
           }
         }
-      }
+      },
+      "name": "茂久翁",
+      "title": "长椅茶客"
     },
     {
       "id": "story_child_kanta",
@@ -1403,7 +1439,9 @@
             "gold": 18
           }
         }
-      }
+      },
+      "name": "勘太",
+      "title": "听书小童"
     },
     {
       "id": "forge_hand_shinta",
@@ -1510,7 +1548,9 @@
             "gold": 18
           }
         }
-      }
+      },
+      "name": "新太",
+      "title": "运矿学徒"
     },
     {
       "id": "sparrer_kenji",
@@ -1608,7 +1648,9 @@
             "gold": 22
           }
         }
-      }
+      },
+      "name": "健司",
+      "title": "演武剑手"
     },
     {
       "id": "snow_worker_yohei",
@@ -1713,7 +1755,9 @@
             "wood": 14
           }
         }
-      }
+      },
+      "name": "与平",
+      "title": "铲雪壮工"
     },
     {
       "id": "snow_child_yuki",
@@ -1819,7 +1863,9 @@
             "wood": 12
           }
         }
-      }
+      },
+      "name": "阿雪",
+      "title": "堆雪童子"
     },
     {
       "id": "leaf_woman_akine",
@@ -1926,7 +1972,9 @@
             "gold": 18
           }
         }
-      }
+      },
+      "name": "秋音",
+      "title": "扫叶清妇"
     },
     {
       "id": "taiko_master_jin",
@@ -2032,7 +2080,9 @@
             "wood": 16
           }
         }
-      }
+      },
+      "name": "仁助",
+      "title": "擂鼓师兄"
     },
     {
       "id": "herb_grandma_sae",
@@ -2140,7 +2190,9 @@
             "amber": 1
           }
         }
-      }
+      },
+      "name": "佐江婆",
+      "title": "晒药采娘"
     },
     {
       "id": "bellows_boy_toru",
@@ -2248,7 +2300,9 @@
             "gold": 20
           }
         }
-      }
+      },
+      "name": "彻",
+      "title": "司炉学童"
     },
     {
       "id": "arena_kid_ryota",
@@ -2353,7 +2407,9 @@
             "wood": 12
           }
         }
-      }
+      },
+      "name": "良太",
+      "title": "演武学童"
     },
     {
       "id": "market_woman_kayo",
@@ -2459,7 +2515,9 @@
             "gold": 26
           }
         }
-      }
+      },
+      "name": "加代",
+      "title": "市集货娘"
     },
     {
       "id": "guard_toranosuke",
@@ -2568,7 +2626,9 @@
             "iron": 1
           }
         }
-      }
+      },
+      "name": "虎之助",
+      "title": "本阵门卫"
     },
     {
       "id": "lantern_ayane",
@@ -2678,7 +2738,9 @@
             "gold": 22
           }
         }
-      }
+      },
+      "name": "绫音",
+      "title": "提灯巫女"
     },
     {
       "id": "arena_master_gan",
@@ -2785,7 +2847,9 @@
             "gold": 24
           }
         }
-      }
+      },
+      "name": "岩翁",
+      "title": "道场宗师"
     },
     {
       "id": "wandering_monk_ku",
@@ -2894,7 +2958,9 @@
             "gold": 26
           }
         }
-      }
+      },
+      "name": "空海师",
+      "title": "苦行禅师"
     },
     {
       "id": "banner_man_kage",
@@ -3002,7 +3068,9 @@
             "iron": 1
           }
         }
-      }
+      },
+      "name": "景胜",
+      "title": "掌旗武士"
     },
     {
       "id": "noble_lady_fuji",
@@ -3108,7 +3176,9 @@
             "gold": 28
           }
         }
-      }
+      },
+      "name": "藤夫人",
+      "title": "雅席贵妇"
     },
     {
       "id": "festival_child_maru",
@@ -3217,7 +3287,9 @@
             "wood": 15
           }
         }
-      }
+      },
+      "name": "小丸",
+      "title": "祭典欢童"
     }
   ],
   "bond_lines": {
@@ -3719,176 +3791,6 @@
       "meteors": {
         "label": "流星烟火",
         "line": "流星像烟火一样亮！"
-      }
-    }
-  },
-  "festival_moments": {
-    "new_year": {
-      "label": "共饮屠苏酒",
-      "ema_variant": "new_year",
-      "reward": {
-        "gold": 26,
-        "wood": 12
-      },
-      "lines": {
-        "町民": "元日门松立，愿旅团万事胜意！",
-        "匠师": "岁首开新炉，今年必出好装备！",
-        "长者": "屠苏辞旧岁，敬团长岁岁安康。",
-        "灵伴": "喵汪！戴红金结围门松欢跳！"
-      }
-    },
-    "hanami": {
-      "label": "樱下分团子",
-      "ema_variant": "hanami",
-      "reward": {
-        "gold": 22,
-        "wood": 14
-      },
-      "lines": {
-        "町民": "落樱入茶盏，趁春风吃团子！",
-        "匠师": "难得歇手，樱下痛饮花见酒！",
-        "长者": "春樱年年开，同赏最觉珍贵。",
-        "灵伴": "扑追落樱瓣，头顶沾了粉樱！"
-      }
-    },
-    "tanabata": {
-      "label": "同系五色祈福签",
-      "ema_variant": "tanabata",
-      "reward": {
-        "dust": 1,
-        "gold": 18
-      },
-      "lines": {
-        "町民": "五色祈福签系上最高翠竹啦！",
-        "匠师": "愿远征军备永固、同袍无伤！",
-        "长者": "星河澄澈，竹叶沙沙皆心愿。",
-        "灵伴": "仰望五色祈福签摇曳，轻轻摇尾。"
-      }
-    },
-    "summer_matsuri": {
-      "label": "檐下观花火",
-      "ema_variant": "summer_matsuri",
-      "reward": {
-        "gold": 26,
-        "amber": 1
-      },
-      "lines": {
-        "町民": "金色花火绽夜空，真耀眼！",
-        "匠师": "太鼓配花火，今晚尽兴而归！",
-        "长者": "红白灯火映笑颜，老夫也年轻。",
-        "灵伴": "戴着小狐面，仰头看夜空烟火！"
-      }
-    },
-    "mid_autumn": {
-      "label": "月见分团子",
-      "ema_variant": "mid_autumn",
-      "reward": {
-        "gold": 24,
-        "dust": 1
-      },
-      "lines": {
-        "町民": "玉盘当空，摆好月见团子啦！",
-        "匠师": "明月照铁砧，举盏共邀清辉！",
-        "长者": "丹桂飘香，人月团圆即至福。",
-        "灵伴": "蹲玉兔灯旁盯着白胖团子。"
-      }
-    },
-    "halloween": {
-      "label": "南瓜灯讨糖",
-      "ema_variant": "halloween",
-      "reward": {
-        "amber": 1,
-        "gold": 22
-      },
-      "lines": {
-        "町民": "不给糖就捣蛋，分你南瓜糖！",
-        "匠师": "亲手雕的鬼面南瓜灯，够气派！",
-        "长者": "深秋百鬼夜游，提灯倒也热闹。",
-        "灵伴": "戴小巫帽，拿鼻尖轻拱南瓜灯。"
-      }
-    },
-    "christmas": {
-      "label": "拆圣夜礼盒",
-      "ema_variant": "christmas",
-      "reward": {
-        "gold": 30,
-        "wood": 15
-      },
-      "lines": {
-        "町民": "圣夜快乐！彩松下藏了礼盒！",
-        "匠师": "白雪烤栗子，今晚炉火格外旺！",
-        "长者": "岁寒灯暖，小礼寄满营温情。",
-        "灵伴": "戴红绒帽，欢快叼来蝴蝶结礼盒！"
-      }
-    },
-    "new_years_eve": {
-      "label": "围炉听除夕钟",
-      "ema_variant": "new_years_eve",
-      "reward": {
-        "gold": 28,
-        "ash": 1
-      },
-      "lines": {
-        "町民": "除夜钟响啦，一起守岁迎春！",
-        "匠师": "篝火辞旧岁，明年更上层楼！",
-        "长者": "共食跨年荞麦，岁岁长乐安康。",
-        "灵伴": "暖烘烘团在篝火旁眯眼打盹。"
-      }
-    },
-    "caravan_market": {
-      "label": "集市淘奇物",
-      "ema_variant": "caravan_market",
-      "reward": {
-        "gold": 28,
-        "iron": 1
-      },
-      "lines": {
-        "町民": "商队好物云集，挑了件稀罕货！",
-        "匠师": "跟行商换了块异域好矿胚！",
-        "长者": "远商入营，带来三境新鲜见闻。",
-        "灵伴": "闻着香料袋好奇地竖起耳朵。"
-      }
-    },
-    "lantern_night": {
-      "label": "共放祈福天灯",
-      "ema_variant": "lantern_night",
-      "reward": {
-        "dust": 1,
-        "gold": 22
-      },
-      "lines": {
-        "町民": "暖金天灯升空，托心愿入星海！",
-        "匠师": "满城灯火如星雨，壮阔良宵！",
-        "长者": "千灯齐飞，愿旅团前途光明。",
-        "灵伴": "仰望满天暖金天灯，眼睛发亮。"
-      }
-    },
-    "bonfire_feast": {
-      "label": "篝火举杯宴",
-      "ema_variant": "bonfire_feast",
-      "reward": {
-        "wood": 18,
-        "gold": 20
-      },
-      "lines": {
-        "町民": "炖肉香飘满街，趁热盛一大碗！",
-        "匠师": "围篝火大碗干杯，今夜尽欢！",
-        "长者": "炊烟欢笑满营，正是丰年景致。",
-        "灵伴": "围篝火摇尾，开心啃起肉骨鱼！"
-      }
-    },
-    "starlight_watch": {
-      "label": "铜仪共观星河",
-      "ema_variant": "starlight_watch",
-      "reward": {
-        "dust": 2,
-        "gold": 18
-      },
-      "lines": {
-        "町民": "银河垂得好近，伸手似可摘星！",
-        "匠师": "铜仪辨星位，夜行远征不迷途！",
-        "长者": "星汉灿烂，观象方知天地辽阔。",
-        "灵伴": "静静坐脚边，同仰澄澈星河。"
       }
     }
   },
@@ -5549,7 +5451,8 @@
       "passive_text": "[[term:PAGE_NAMES/shop]][[term:VERBS/sell]]溢价 +1.5%",
       "equip_key": "shop_buy_disc",
       "equip_val": 0.06,
-      "equip_text": "[[term:PAGE_NAMES/shop]]采买折上折 −6%"
+      "equip_text": "[[term:PAGE_NAMES/shop]]采买折上折 −6%",
+      "name": "木算盘"
     },
     {
       "id": "ks_blacksmith_genzo",
@@ -5563,7 +5466,8 @@
       "passive_text": "[[term:DOCTRINES/tempering]]省金 +1.5%",
       "equip_key": "forge_discount",
       "equip_val": 0.08,
-      "equip_text": "[[term:DOCTRINES/tempering]]再省金 +8%"
+      "equip_text": "[[term:DOCTRINES/tempering]]再省金 +8%",
+      "name": "铁匠印章"
     },
     {
       "id": "ks_storyteller_soan",
@@ -5577,7 +5481,8 @@
       "passive_text": "[[term:SETTLEMENT_NAME]]金木产出 +1.5%",
       "equip_key": "tea_spirit_max",
       "equip_val": 1.0,
-      "equip_text": "每日茶兴上限 +1"
+      "equip_text": "每日茶兴上限 +1",
+      "name": "说书折扇"
     },
     {
       "id": "ks_shrine_kaede",
@@ -5591,7 +5496,8 @@
       "passive_text": "星台[[term:RESOURCES/metals]]提速 +2%",
       "equip_key": "metal_speed",
       "equip_val": 0.15,
-      "equip_text": "星台[[term:RESOURCES/metals]]产出提速 +15%"
+      "equip_text": "星台[[term:RESOURCES/metals]]产出提速 +15%",
+      "name": "祈福铃"
     },
     {
       "id": "ks_child_komame",
@@ -5605,7 +5511,8 @@
       "passive_text": "[[term:PAGE_NAMES/expedition]]结算金木 +1.5%",
       "equip_key": "expedition_loot",
       "equip_val": 0.12,
-      "equip_text": "[[term:PAGE_NAMES/expedition]]结算金木 +12%"
+      "equip_text": "[[term:PAGE_NAMES/expedition]]结算金木 +12%",
+      "name": "彩纸风车"
     },
     {
       "id": "ks_watchman_tetsuzo",
@@ -5619,7 +5526,8 @@
       "passive_text": "[[term:ITEMS/sandglass]]收益 +2%",
       "equip_key": "sandglass_bonus",
       "equip_val": 0.18,
-      "equip_text": "[[term:ITEMS/sandglass]]收益 +18%"
+      "equip_text": "[[term:ITEMS/sandglass]]收益 +18%",
+      "name": "巡夜铜灯"
     },
     {
       "id": "ks_pet_mikan",
@@ -5633,7 +5541,8 @@
       "passive_text": "风雅珍玩掉率 +3%",
       "equip_key": "curio_drop",
       "equip_val": 0.25,
-      "equip_text": "[[term:PAGE_NAMES/expedition]]风雅珍玩掉率 +25%"
+      "equip_text": "[[term:PAGE_NAMES/expedition]]风雅珍玩掉率 +25%",
+      "name": "小猫铃铛"
     },
     {
       "id": "ks_pet_kohaku",
@@ -5647,7 +5556,8 @@
       "passive_text": "[[term:PAGE_NAMES/expedition]]凯旋额外特产概率 +2%",
       "equip_key": "scavenge_chance",
       "equip_val": 0.2,
-      "equip_text": "[[term:PAGE_NAMES/expedition]]凯旋额外衔回特产 +20%"
+      "equip_text": "[[term:PAGE_NAMES/expedition]]凯旋额外衔回特产 +20%",
+      "name": "小狗项圈"
     },
     {
       "id": "ks_tea_maiden_hotaru",
@@ -5661,7 +5571,8 @@
       "passive_text": "更易增进[[term:BOND_LABEL]]",
       "equip_key": "bond_gain",
       "equip_val": 0.15,
-      "equip_text": "更易与全营邻里增进[[term:BOND_LABEL]]"
+      "equip_text": "更易与全营邻里增进[[term:BOND_LABEL]]",
+      "name": "樱花发簪"
     },
     {
       "id": "ks_monk_genkai",
@@ -5675,7 +5586,8 @@
       "passive_text": "星台[[term:RESOURCES/metals]]提速 +2%",
       "equip_key": "tea_spirit_max",
       "equip_val": 1.0,
-      "equip_text": "每日茶兴上限 +1"
+      "equip_text": "每日茶兴上限 +1",
+      "name": "檀木念珠"
     },
     {
       "id": "ks_herbalist_chizuru",
@@ -5689,7 +5601,8 @@
       "passive_text": "[[term:SETTLEMENT_NAME]]专属材料产出 +2%",
       "equip_key": "mat_prod",
       "equip_val": 0.12,
-      "equip_text": "[[term:SETTLEMENT_NAME]]五系特产材料 +12%"
+      "equip_text": "[[term:SETTLEMENT_NAME]]五系特产材料 +12%",
+      "name": "草药香包"
     },
     {
       "id": "ks_drummer_raizo",
@@ -5703,7 +5616,8 @@
       "passive_text": "[[term:PAGE_NAMES/expedition]]结算金木 +1.5%",
       "equip_key": "expedition_loot",
       "equip_val": 0.12,
-      "equip_text": "[[term:PAGE_NAMES/expedition]]结算金木 +12%"
+      "equip_text": "[[term:PAGE_NAMES/expedition]]结算金木 +12%",
+      "name": "道场战鼓"
     },
     {
       "id": "ks_carpenter_tatsukichi",
@@ -5717,7 +5631,8 @@
       "passive_text": "[[term:SETTLEMENT_NAME]]金木产出 +1.5%",
       "equip_key": "camp_prod",
       "equip_val": 0.1,
-      "equip_text": "[[term:SETTLEMENT_NAME]]金木产出 +10%"
+      "equip_text": "[[term:SETTLEMENT_NAME]]金木产出 +10%",
+      "name": "木工墨斗"
     },
     {
       "id": "ks_child_koume",
@@ -5731,7 +5646,8 @@
       "passive_text": "风雅珍玩掉率 +3%",
       "equip_key": "dilemma_cap",
       "equip_val": 1.0,
-      "equip_text": "每日双人茶话评理 +1 次"
+      "equip_text": "每日双人茶话评理 +1 次",
+      "name": "金箔纸鹤"
     },
     {
       "id": "ks_steward_kurobe",
@@ -5745,7 +5661,8 @@
       "passive_text": "[[term:SETTLEMENT_NAME]]金木产出 +1.5%",
       "equip_key": "camp_prod",
       "equip_val": 0.1,
-      "equip_text": "[[term:SETTLEMENT_NAME]]金木产出 +10%"
+      "equip_text": "[[term:SETTLEMENT_NAME]]金木产出 +10%",
+      "name": "库房钥匙"
     },
     {
       "id": "ks_well_goro",
@@ -5759,7 +5676,8 @@
       "passive_text": "[[term:SETTLEMENT_NAME]]金木产出 +1.5%",
       "equip_key": "tea_party_wood_disc",
       "equip_val": 4.0,
-      "equip_text": "围炉煮茶省木 −4"
+      "equip_text": "围炉煮茶省木 −4",
+      "name": "竹水瓢"
     },
     {
       "id": "ks_neighbor_oharu",
@@ -5773,7 +5691,8 @@
       "passive_text": "[[term:PAGE_NAMES/shop]][[term:VERBS/sell]]溢价 +1.5%",
       "equip_key": "shop_sell_bonus",
       "equip_val": 0.1,
-      "equip_text": "[[term:PAGE_NAMES/shop]][[term:VERBS/sell]]全品溢价 +10%"
+      "equip_text": "[[term:PAGE_NAMES/shop]][[term:VERBS/sell]]全品溢价 +10%",
+      "name": "蓝布手巾"
     },
     {
       "id": "ks_tea_elder_moku",
@@ -5787,7 +5706,8 @@
       "passive_text": "更易增进[[term:BOND_LABEL]]",
       "equip_key": "bond_gain",
       "equip_val": 0.15,
-      "equip_text": "更易与全营邻里增进[[term:BOND_LABEL]]"
+      "equip_text": "更易与全营邻里增进[[term:BOND_LABEL]]",
+      "name": "陶茶碗"
     },
     {
       "id": "ks_story_child_kanta",
@@ -5801,7 +5721,8 @@
       "passive_text": "更易增进[[term:BOND_LABEL]]",
       "equip_key": "rumor_cap",
       "equip_val": 1.0,
-      "equip_text": "每日打听风声上限 +1"
+      "equip_text": "每日打听风声上限 +1",
+      "name": "小木剑"
     },
     {
       "id": "ks_forge_hand_shinta",
@@ -5815,7 +5736,8 @@
       "passive_text": "[[term:SETTLEMENT_NAME]]专属材料产出 +2%",
       "equip_key": "mat_prod",
       "equip_val": 0.12,
-      "equip_text": "[[term:SETTLEMENT_NAME]]五系特产材料 +12%"
+      "equip_text": "[[term:SETTLEMENT_NAME]]五系特产材料 +12%",
+      "name": "铜矿石"
     },
     {
       "id": "ks_sparrer_kenji",
@@ -5829,7 +5751,8 @@
       "passive_text": "[[term:DOCTRINES/tempering]]省金 +1.5%",
       "equip_key": "forge_discount",
       "equip_val": 0.08,
-      "equip_text": "[[term:DOCTRINES/tempering]]再省金 +8%"
+      "equip_text": "[[term:DOCTRINES/tempering]]再省金 +8%",
+      "name": "白布护腕"
     },
     {
       "id": "ks_snow_worker_yohei",
@@ -5843,7 +5766,8 @@
       "passive_text": "[[term:ITEMS/sandglass]]收益 +2%",
       "equip_key": "sandglass_bonus",
       "equip_val": 0.18,
-      "equip_text": "[[term:ITEMS/sandglass]]收益 +18%"
+      "equip_text": "[[term:ITEMS/sandglass]]收益 +18%",
+      "name": "夹炭钳"
     },
     {
       "id": "ks_snow_child_yuki",
@@ -5857,7 +5781,8 @@
       "passive_text": "风雅珍玩掉率 +3%",
       "equip_key": "curio_drop",
       "equip_val": 0.25,
-      "equip_text": "[[term:PAGE_NAMES/expedition]]风雅珍玩掉率 +25%"
+      "equip_text": "[[term:PAGE_NAMES/expedition]]风雅珍玩掉率 +25%",
+      "name": "玻璃雪兔"
     },
     {
       "id": "ks_leaf_woman_akine",
@@ -5871,7 +5796,8 @@
       "passive_text": "更易增进[[term:BOND_LABEL]]",
       "equip_key": "tea_party_wood_disc",
       "equip_val": 4.0,
-      "equip_text": "围炉煮茶省木 −4"
+      "equip_text": "围炉煮茶省木 −4",
+      "name": "红枫书签"
     },
     {
       "id": "ks_taiko_master_jin",
@@ -5885,7 +5811,8 @@
       "passive_text": "[[term:PAGE_NAMES/expedition]]结算金木 +1.5%",
       "equip_key": "scavenge_chance",
       "equip_val": 0.2,
-      "equip_text": "[[term:PAGE_NAMES/expedition]]凯旋额外衔回特产 +20%"
+      "equip_text": "[[term:PAGE_NAMES/expedition]]凯旋额外衔回特产 +20%",
+      "name": "木鼓槌"
     },
     {
       "id": "ks_herb_grandma_sae",
@@ -5899,7 +5826,8 @@
       "passive_text": "[[term:SETTLEMENT_NAME]]专属材料产出 +2%",
       "equip_key": "mat_prod",
       "equip_val": 0.12,
-      "equip_text": "[[term:SETTLEMENT_NAME]]五系特产材料 +12%"
+      "equip_text": "[[term:SETTLEMENT_NAME]]五系特产材料 +12%",
+      "name": "银杏药罐"
     },
     {
       "id": "ks_bellows_boy_toru",
@@ -5913,7 +5841,8 @@
       "passive_text": "[[term:DOCTRINES/tempering]]省金 +1.5%",
       "equip_key": "sandglass_bonus",
       "equip_val": 0.18,
-      "equip_text": "[[term:ITEMS/sandglass]]收益 +18%"
+      "equip_text": "[[term:ITEMS/sandglass]]收益 +18%",
+      "name": "火折子"
     },
     {
       "id": "ks_arena_kid_ryota",
@@ -5927,7 +5856,8 @@
       "passive_text": "[[term:PAGE_NAMES/expedition]]凯旋额外特产概率 +2%",
       "equip_key": "expedition_loot",
       "equip_val": 0.12,
-      "equip_text": "[[term:PAGE_NAMES/expedition]]结算金木 +12%"
+      "equip_text": "[[term:PAGE_NAMES/expedition]]结算金木 +12%",
+      "name": "道场小旗"
     },
     {
       "id": "ks_market_woman_kayo",
@@ -5941,7 +5871,8 @@
       "passive_text": "[[term:PAGE_NAMES/shop]]招货省金 −3%",
       "equip_key": "restock_disc",
       "equip_val": 0.25,
-      "equip_text": "[[term:PAGE_NAMES/shop]]手摇招货省金 −25%"
+      "equip_text": "[[term:PAGE_NAMES/shop]]手摇招货省金 −25%",
+      "name": "秤砣"
     },
     {
       "id": "ks_guard_toranosuke",
@@ -5955,7 +5886,8 @@
       "passive_text": "[[term:SETTLEMENT_NAME]]金木产出 +1.5%",
       "equip_key": "camp_prod",
       "equip_val": 0.1,
-      "equip_text": "[[term:SETTLEMENT_NAME]]金木产出 +10%"
+      "equip_text": "[[term:SETTLEMENT_NAME]]金木产出 +10%",
+      "name": "城门通行牌"
     },
     {
       "id": "ks_lantern_ayane",
@@ -5969,7 +5901,8 @@
       "passive_text": "风雅珍玩掉率 +3%",
       "equip_key": "curio_drop",
       "equip_val": 0.25,
-      "equip_text": "[[term:PAGE_NAMES/expedition]]风雅珍玩掉率 +25%"
+      "equip_text": "[[term:PAGE_NAMES/expedition]]风雅珍玩掉率 +25%",
+      "name": "红漆灯坠"
     },
     {
       "id": "ks_arena_master_gan",
@@ -5983,7 +5916,8 @@
       "passive_text": "[[term:DOCTRINES/tempering]]省金 +1.5%",
       "equip_key": "forge_discount",
       "equip_val": 0.08,
-      "equip_text": "[[term:DOCTRINES/tempering]]再省金 +8%"
+      "equip_text": "[[term:DOCTRINES/tempering]]再省金 +8%",
+      "name": "石印章"
     },
     {
       "id": "ks_wandering_monk_ku",
@@ -5997,7 +5931,8 @@
       "passive_text": "星台[[term:RESOURCES/metals]]提速 +2%",
       "equip_key": "metal_speed",
       "equip_val": 0.15,
-      "equip_text": "星台[[term:RESOURCES/metals]]产出提速 +15%"
+      "equip_text": "星台[[term:RESOURCES/metals]]产出提速 +15%",
+      "name": "星纹手杖"
     },
     {
       "id": "ks_banner_man_kage",
@@ -6011,7 +5946,8 @@
       "passive_text": "[[term:PAGE_NAMES/expedition]]凯旋额外特产概率 +2%",
       "equip_key": "scavenge_chance",
       "equip_val": 0.2,
-      "equip_text": "[[term:PAGE_NAMES/expedition]]凯旋额外衔回特产 +20%"
+      "equip_text": "[[term:PAGE_NAMES/expedition]]凯旋额外衔回特产 +20%",
+      "name": "金线旗穗"
     },
     {
       "id": "ks_noble_lady_fuji",
@@ -6025,7 +5961,8 @@
       "passive_text": "[[term:PAGE_NAMES/shop]]采买折上折 −1%",
       "equip_key": "shop_sell_bonus",
       "equip_val": 0.1,
-      "equip_text": "[[term:PAGE_NAMES/shop]][[term:VERBS/sell]]全品溢价 +10%"
+      "equip_text": "[[term:PAGE_NAMES/shop]][[term:VERBS/sell]]全品溢价 +10%",
+      "name": "紫藤香盒"
     },
     {
       "id": "ks_festival_child_maru",
@@ -6039,7 +5976,8 @@
       "passive_text": "更易增进[[term:BOND_LABEL]]",
       "equip_key": "rumor_cap",
       "equip_val": 1.0,
-      "equip_text": "每日打听风声上限 +1"
+      "equip_text": "每日打听风声上限 +1",
+      "name": "金鱼面具"
     }
   ],
   "toast_profiles": {

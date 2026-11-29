@@ -319,6 +319,12 @@ function neighbor(record, draft, schema, section, changed) {
       record.group +
       (record.keepsake ? " · 信物：" + record.keepsake : ""),
   );
+  for (const [key, label] of [["name", "姓名"], ["title", "头衔"]]) {
+    edit(host, label, draft[key], (value) => {
+      draft[key] = value;
+      changed();
+    });
+  }
   edit(
     host,
     "入住营火等级",

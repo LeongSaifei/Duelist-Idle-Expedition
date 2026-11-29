@@ -3,6 +3,7 @@ extends RefCounted
 const Data = preload("res://scripts/models/game_data.gd")
 static var LIGHT_LABELS: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/battle_ui.json").data["board_art_library.light_labels"])
 const CATALOG := "res://data/map_art/themes.json"
+const StageFiles = preload("res://scripts/models/expedition_stage_files.gd")
 const ASSIGNMENTS := "res://data/map_art/assignments.json"
 const SCENE_EXPANSION := "res://data/map_art/scene_expansion.json"
 static var _dressings: Dictionary={}
@@ -79,6 +80,12 @@ static func _levels(path: String) -> Dictionary:
 				var key := Data.canonical_stage_id(str(id))
 				if key!=id and raw.has(key): continue
 				levels[key]=appearance_only(raw[id]) if raw[id] is Dictionary else raw[id]
+		if path == ASSIGNMENTS:
+			for index in Data.REGIONS.size() * Data.STAGES_PER_REGION:
+				var id := "stage_%03d" % (index + 1)
+				var row := StageFiles.read(StageFiles.path_for(id))
+				if row.get("art") is Dictionary:
+					levels[id] = appearance_only(row.art)
 		for id in levels.keys():
 			var errors := selection_errors(levels[id]) if levels[id] is Dictionary else [GameText.battle_ui("board_art_library.levels.errors")]
 			if not errors.is_empty():
@@ -151,10 +158,18 @@ static func save_assignment(level_id: String, visual: Dictionary, path: String =
 		if not parsed is Dictionary or not parsed.get("levels") is Dictionary or parsed.get("version",1)!=1:
 			return [GameText.battle_ui("board_art_library.save_assignment_3")]
 		document=parsed
-	var levels: Dictionary=document.levels
 	var skin := appearance_only(visual)
 	skin.theme = selected_recipe(visual)
-	levels[Data.canonical_stage_id(level_id)] = skin
+	var id := Data.canonical_stage_id(level_id)
+	var stage_path := StageFiles.path_for(id)
+	if path == ASSIGNMENTS and FileAccess.file_exists(stage_path):
+		document = StageFiles.read(stage_path)
+		if document.get("id") != id:
+			return [GameText.battle_ui("board_art_library.save_assignment_3")]
+		document.art = skin
+		path = stage_path
+	else:
+		document.levels[id] = skin
 	var absolute := ProjectSettings.globalize_path(path)
 	var temp := absolute+".tmp"
 	var file := FileAccess.open(temp,FileAccess.WRITE)

@@ -1,4 +1,6 @@
 extends RefCounted
+
+const Occasions = preload("res://scripts/models/occasion_catalog.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Pure Camp Hub rules & snapshot projector (zero scripts/views/ dependencies):
 ## 1. Almanac Caravan Market ("行商集市"): 3 deterministic limited-edition offers per market day
@@ -17,52 +19,7 @@ const SPECIALTY_MATS := ["iron", "hide", "dust", "ash", "amber"]
 const CARAVAN_SLOTS := ["supply", "barter", "curio"]
 
 ## Festive / Special-event courtyard rituals (all 8 festivals + 3 non-caravan special events).
-static var RITUAL_DEFS := {
-	"new_year": {
-		"title": GameText.camp_ui("camp_hub.ritual_defs.new_year.title"), "verb": GameText.camp_ui("camp_hub.ritual_defs.new_year.verb"), "flavor": GameText.camp_ui("camp_hub.ritual_defs.new_year.flavor"),
-		"gold_base": 45, "mat": "wood", "mat_amt": 12, "metals": 0, "seasonal_item": "sakura_mochi",
-	},
-	"hanami": {
-		"title": GameText.camp_ui("camp_hub.ritual_defs.hanami.title"), "verb": GameText.camp_ui("camp_hub.ritual_defs.hanami.verb"), "flavor": GameText.camp_ui("camp_hub.ritual_defs.hanami.flavor"),
-		"gold_base": 40, "mat": "amber", "mat_amt": 3, "metals": 0, "seasonal_item": "sakura_branch_fan",
-	},
-	"tanabata": {
-		"title": GameText.camp_ui("camp_hub.ritual_defs.tanabata.title"), "verb": GameText.camp_ui("camp_hub.ritual_defs.tanabata.verb"), "flavor": GameText.camp_ui("camp_hub.ritual_defs.tanabata.flavor"),
-		"gold_base": 35, "mat": "dust", "mat_amt": 3, "metals": 1, "seasonal_item": "furin_chime",
-	},
-	"summer_matsuri": {
-		"title": GameText.camp_ui("camp_hub.ritual_defs.summer_matsuri.title"), "verb": GameText.camp_ui("camp_hub.ritual_defs.summer_matsuri.verb"), "flavor": GameText.camp_ui("camp_hub.ritual_defs.summer_matsuri.flavor"),
-		"gold_base": 50, "mat": "iron", "mat_amt": 3, "metals": 0, "seasonal_item": "firefly_lantern",
-	},
-	"mid_autumn": {
-		"title": GameText.camp_ui("camp_hub.ritual_defs.mid_autumn.title"), "verb": GameText.camp_ui("camp_hub.ritual_defs.mid_autumn.verb"), "flavor": GameText.camp_ui("camp_hub.ritual_defs.mid_autumn.flavor"),
-		"gold_base": 40, "mat": "ash", "mat_amt": 3, "metals": 1, "seasonal_item": "osmanthus_sake",
-	},
-	"halloween": {
-		"title": GameText.camp_ui("camp_hub.ritual_defs.halloween.title"), "verb": GameText.camp_ui("camp_hub.ritual_defs.halloween.verb"), "flavor": GameText.camp_ui("camp_hub.ritual_defs.halloween.flavor"),
-		"gold_base": 48, "mat": "hide", "mat_amt": 3, "metals": 0, "seasonal_item": "maple_comb",
-	},
-	"christmas": {
-		"title": GameText.camp_ui("camp_hub.ritual_defs.christmas.title"), "verb": GameText.camp_ui("camp_hub.ritual_defs.christmas.verb"), "flavor": GameText.camp_ui("camp_hub.ritual_defs.christmas.flavor"),
-		"gold_base": 55, "mat": "amber", "mat_amt": 3, "metals": 0, "seasonal_item": "yuzu_brazier_pack",
-	},
-	"new_years_eve": {
-		"title": GameText.camp_ui("camp_hub.ritual_defs.new_years_eve.title"), "verb": GameText.camp_ui("camp_hub.ritual_defs.new_years_eve.verb"), "flavor": GameText.camp_ui("camp_hub.ritual_defs.new_years_eve.flavor"),
-		"gold_base": 50, "mat": "wood", "mat_amt": 15, "metals": 1, "seasonal_item": "snow_crystal_jade",
-	},
-	"lantern_night": {
-		"title": GameText.camp_ui("camp_hub.ritual_defs.lantern_night.title"), "verb": GameText.camp_ui("camp_hub.ritual_defs.lantern_night.verb"), "flavor": GameText.camp_ui("camp_hub.ritual_defs.lantern_night.flavor"),
-		"gold_base": 36, "mat": "dust", "mat_amt": 3, "metals": 1,
-	},
-	"bonfire_feast": {
-		"title": GameText.camp_ui("camp_hub.ritual_defs.bonfire_feast.title"), "verb": GameText.camp_ui("camp_hub.ritual_defs.bonfire_feast.verb"), "flavor": GameText.camp_ui("camp_hub.ritual_defs.bonfire_feast.flavor"),
-		"gold_base": 45, "mat": "wood", "mat_amt": 16, "metals": 0,
-	},
-	"starlight_watch": {
-		"title": GameText.camp_ui("camp_hub.ritual_defs.starlight_watch.title"), "verb": GameText.camp_ui("camp_hub.ritual_defs.starlight_watch.verb"), "flavor": GameText.camp_ui("camp_hub.ritual_defs.starlight_watch.flavor"),
-		"gold_base": 35, "mat": "ash", "mat_amt": 3, "metals": 1,
-	},
-}
+static var RITUAL_DEFS: Dictionary = Occasions.by_field("ritual")
 
 
 static func default_state() -> Dictionary:

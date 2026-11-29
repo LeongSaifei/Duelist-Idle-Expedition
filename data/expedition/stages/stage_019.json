@@ -1,0 +1,13 @@
+{
+  "id": "stage_019",
+  "region": 3,
+  "slot": 4,
+  "board": "layout_oxbow",
+  "waves": "wave_slot_4",
+  "art": {
+    "theme": "art_shingle_inlet"
+  },
+  "landmark": "expedition_marsh_camp",
+  "unlock": "previous",
+  "reward": "regional"
+}

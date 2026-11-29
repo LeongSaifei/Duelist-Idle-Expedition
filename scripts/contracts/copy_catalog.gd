@@ -56,8 +56,15 @@ static func feedback_for_rich_text(key: String) -> String:
 ## ── 7. 资材与 28 款物品统一通俗说明（BagShop 与 CodexItemCatalog 唯一共享）──
 static var MATERIAL_DESCS: Dictionary = Glossary.resolve_copy_data(preload("res://data/copy/material_descs.json").data)
 
-const ITEM_DESC_SOURCE = preload("res://data/copy/item_descs.json")
-static var ITEM_DESCS: Dictionary = Glossary.resolve_copy_data(ITEM_DESC_SOURCE.data)
+static var _item_desc_source: Dictionary = _item_descriptions()
+static var ITEM_DESCS: Dictionary = Glossary.resolve_copy_data(_item_desc_source)
+
+
+static func _item_descriptions() -> Dictionary:
+	var descriptions := {}
+	for row: Dictionary in preload("res://data/bag_shop.json").data.items:
+		descriptions[row.id] = row.desc
+	return descriptions
 
 
 static func bag_tooltip(key: String) -> String:
@@ -73,8 +80,12 @@ static func help_tooltip(key: String) -> String:
 
 
 ## Preserve an explicit icon only when the view is displaying the authored description.
+static func item_desc_template(item_id: String) -> String:
+	return Glossary.resolve_copy(String(_item_desc_source.get(item_id, "")), true)
+
+
 static func item_desc_for_rich_text(item_id: String, fallback: String) -> String:
-	var source := String(ITEM_DESC_SOURCE.data.get(item_id, ""))
+	var source := String(_item_desc_source.get(item_id, ""))
 	if source.contains("[[icon:") and fallback == item_desc(item_id):
 		return Glossary.resolve_copy(source, true)
 	return fallback

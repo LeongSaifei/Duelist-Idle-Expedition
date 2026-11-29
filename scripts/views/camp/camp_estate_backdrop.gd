@@ -1,4 +1,6 @@
 extends Control
+
+const Occasions = preload("res://scripts/models/occasion_catalog.gd")
 ## Full-bleed close-up 16-bit pixel-art samurai estate courtyard enclosure.
 ## Clean ukiyo-e pixel sky + pine grove canopy + tiled Japanese plastered compound wall (瓦塀) + raked courtyard ground.
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
@@ -91,6 +93,8 @@ func set_horizon(value: float) -> void:
 
 
 func set_occasion(new_fest: String, new_ev: String, new_term_decor: String) -> void:
+	new_fest = Occasions.art_id(new_fest)
+	new_ev = Occasions.art_id(new_ev)
 	if festival_id == new_fest and event_id == new_ev and term_decor == new_term_decor:
 		return
 	festival_id = new_fest

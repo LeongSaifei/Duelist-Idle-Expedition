@@ -20,7 +20,7 @@ export function buildHandoff(entries, selected, notes) {
   const lines = [
     "# 远征旅团 · 内容制作任务书",
     "",
-    "请在《远征旅团》的项目工作区继续制作。先核对下面的条目 ID、源文件和项目规范，再按勾选的工作范围处理。条目数据是编辑器导出时的快照。若字段已经在工作区更新，请先核对差异。标记为「未写入草稿」的值需通过编辑器或现有登记流程核对后再应用。",
+    "请在《远征旅团》的项目工作区继续制作。先核对条目 ID、改动前后值、源文件与校验结果。作者要求和缺失依赖列在各条目中。若工作区已有更新，先核对差异。草稿是制作输入，补齐并通过验证后再写入正式配置。",
     "",
     "## 工作范围",
     "",
@@ -28,7 +28,7 @@ export function buildHandoff(entries, selected, notes) {
     "",
     "## 条目与源文件",
     "",
-    block("json", JSON.stringify(entries, null, 2)),
+    block("json", JSON.stringify(entries.map(({ baseline, ...task }) => task), null, 2)),
   ];
   if (notes.trim())
     lines.push("", "## 作者补充要求", "", block("text", notes.trim()));
@@ -46,8 +46,8 @@ export function buildHandoff(entries, selected, notes) {
       "",
       "## 图标",
       "",
-      "- 用条目的名称、用途、说明和现用图标 ID 确定图案。可复用符合语义的图标。需要新图时，用可用的图像生成工具做候选，保留原图并检查透明背景、和风像素风格及实际使用尺寸。以 `docs/ASSET_ORGANIZATION.md`、`assets/icons/README.md` 和对应素材包为准。",
-      "- 物品图标按 32×32 预览，按稳定的 `icon_id` 绑定。可从 `assets/icons/items/pack.json` 找到图集映射，参考 `tools/ui/generate_item_and_shop_art.py` 的像素画布与输出约定。该脚本会重建图集和商铺素材，仅在需要同步重建时运行。",
+      "- 用条目的名称、用途、说明和现用图标 ID 确定图案。存在明确图标任务时按任务中的 ID、路径、尺寸及绑定关系制作。需要新图时，用可用的图像生成工具做候选，保留原图并检查透明背景、和风像素风格及实际使用尺寸。以 `docs/ASSET_ORGANIZATION.md`、`assets/icons/README.md` 和对应素材包为准。",
+      "- 物品图标按 32×32 预览，按稳定的 `icon_id` 绑定。新增后运行 `python3 tools/icons/build_icon_index.py`。",
       "- 通用 SVG 及帧图可复用 `tools/icons/generate_samurai_icons.py` 和 `tools/icons/build_samurai_icon_animations.py`。功绩徽章、历书印章与远征地标先核对各自清单和生成器。",
     );
   }
@@ -91,76 +91,15 @@ export function buildHandoff(entries, selected, notes) {
   return lines.join("\n") + "\n";
 }
 
-export function setupHandoff(getEntry) {
-  const entries = new Map();
-  const dialog = document.getElementById("handoff");
-  const list = document.getElementById("handoff-list");
-  const open = document.getElementById("handoff-open");
-  const status = document.getElementById("handoff-status");
-  const download = document.getElementById("handoff-download");
-  const selection = () =>
-    Array.from(
-      dialog.querySelectorAll("[name=handoff-goal]:checked"),
-      (box) => box.value,
-    );
-
-  function render() {
-    list.replaceChildren();
-    for (const [key, entry] of entries) {
-      const row = document.createElement("li");
-      const title = document.createElement("span");
-      title.textContent = `${entry.name} · ${entry.id || "无 ID"} · ${entry.state}`;
-      const remove = document.createElement("button");
-      remove.className = "btn btn-sm btn-outline-secondary";
-      remove.type = "button";
-      remove.textContent = "移除";
-      remove.setAttribute("aria-label", `移除 ${entry.name}`);
-      remove.onclick = () => {
-        entries.delete(key);
-        render();
-      };
-      row.append(title, remove);
-      list.append(row);
-    }
-    open.textContent = entries.size
-      ? `模型任务书（${entries.size}）`
-      : "模型任务书";
-    download.disabled = !entries.size || !selection().length;
-  }
-
-  open.onclick = () => {
-    const entry = getEntry();
-    document.getElementById("handoff-add").textContent =
-      `加入当前条目 · ${entry.name}`;
-    status.textContent = "";
-    render();
-    dialog.showModal();
-  };
-  document.getElementById("handoff-add").onclick = () => {
-    const entry = getEntry();
-    if (!entry.id) {
-      status.textContent = "先填写当前条目的 ID。";
-      return;
-    }
-    entries.set(
-      JSON.stringify([entry.module, entry.id]),
-      structuredClone(entry),
-    );
-    status.textContent = "已加入当前快照。";
-    render();
-  };
-  dialog.addEventListener("change", render);
-  download.onclick = () => {
-    const notes = document.getElementById("handoff-notes").value;
-    const content = buildHandoff([...entries.values()], selection(), notes);
-    const url = URL.createObjectURL(
-      new Blob([content], { type: "text/markdown;charset=utf-8" }),
-    );
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "远征旅团-模型任务书.md";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    status.textContent = "任务书已导出。";
-  };
+export function downloadHandoff(entries, video = false) {
+  const selected = ["refine"];
+  if (entries.some((entry) => entry.icon)) selected.push("icons");
+  if (video) selected.push("video");
+  const content = buildHandoff(entries, selected, "");
+  const url = URL.createObjectURL(new Blob([content], { type: "text/markdown;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "远征旅团-模型任务书.md";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

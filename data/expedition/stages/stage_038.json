@@ -1,0 +1,13 @@
+{
+  "id": "stage_038",
+  "region": 7,
+  "slot": 3,
+  "board": "layout_wide_ford",
+  "waves": "wave_slot_3",
+  "art": {
+    "theme": "art_winter_shrine"
+  },
+  "landmark": "expedition_snow_supply",
+  "unlock": "previous",
+  "reward": "regional"
+}

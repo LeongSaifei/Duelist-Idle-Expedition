@@ -1,0 +1,13 @@
+{
+  "id": "stage_049",
+  "region": 9,
+  "slot": 4,
+  "board": "pass",
+  "waves": "wave_slot_4",
+  "art": {
+    "theme": "art_kiln_yard"
+  },
+  "landmark": "expedition_ashen_camp",
+  "unlock": "previous",
+  "reward": "regional"
+}

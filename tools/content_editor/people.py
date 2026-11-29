@@ -63,13 +63,15 @@ def roster(campaign, region):
     return {**lineup, "boss": campaign["boss_visuals"][region]}
 
 
-def encounters(campaign):
+def encounters(store, campaign):
+    from stages import WAVES, stage_path, wave_template
+
+    waves = json.loads((store.root / WAVES).read_bytes())
     stages = {}
-    for stage, (region, slot) in ids(campaign).items():
+    for stage, (region, _) in ids(campaign).items():
         lineup = roster(campaign, region)
-        template = campaign.get("stage_overrides", {}).get(
-            stage, campaign["stage_templates"][slot]
-        )
+        record = json.loads((store.root / stage_path(stage)).read_bytes())
+        template = wave_template(waves[record["waves"]], record["board"])
         for wave in template["waves"]:
             for enemy in wave["enemies"]:
                 key = lineup["boss" if enemy.get("boss") else enemy["class_id"]]
@@ -155,9 +157,7 @@ def index(store):
     names = actor_names(raw)
     characters = parse(raw, NAMES)
     families = parse_gd_dict((store.root / "scripts/models/character_names.gd").read_text(), "FAMILIES")
-    npc_names = parse_gd_dict(raw[GLOSSARY].decode(), "NPC_NAMES")
-    titles = parse_gd_dict(raw[GLOSSARY].decode(), "NPC_TITLES")
-    keepsakes = parse_gd_dict(raw[GLOSSARY].decode(), "KEEPSAKES")
+    npc_names = {row["id"]: row["name"] for row in npcs["base"] + npcs["extra"]}
     signed = {
         m: store.revision({p: raw[p] for p in files}) for m, files in SOURCES.items()
     }
@@ -168,7 +168,7 @@ def index(store):
     ]
     terms = read_terms(store.root)
     venues = {k: terms[f"CAMP_VENUE_NAMES/{k}"] for k in npcs["venues"]}
-    snapshots = encounters(campaign)
+    snapshots = encounters(store, campaign)
     gallery = {
         r["id"]: r for r in parse(raw, GALLERY)["roles"] if not r.get("parent_id")
     }
@@ -218,10 +218,10 @@ def index(store):
                     group=npc["group"],
                     revision=signed["neighbors"],
                     files=[NEIGHBORS],
-                    title_text=titles[key],
-                    keepsake=keepsakes[keepsake["id"]] if keepsake else "",
+                    title_text=npc["title"],
+                    keepsake=keepsake["name"] if keepsake else "",
                     value=dict(
-                        unlock_camp=npc["unlock_camp"],
+                        name=npc["name"], title=npc["title"], unlock_camp=npc["unlock_camp"],
                         texts={k: get(npcs, p) for k, p in texts.items()},
                         schedule={
                             k: {f: get(npcs, p)[f] for f in ("activity", "venue")}
@@ -270,6 +270,16 @@ def prepare(store, req):
         )
         if found is None:
             raise ValueError("未知邻里")
+        row = npc[found[0]][found[1]]
+        name, title = value["name"], value["title"]
+        checked_text(store, name, row["name"])
+        checked_text(store, title, row["title"])
+        if (not name.strip() or name != name.strip() or len(name.splitlines()) != 1
+            or len(title) != 4 or title != title.strip()
+            or any(c in name + title for c in "%{}[]\r\n")
+            or any(n["name"] == name and n["id"] != key for n in npc["base"] + npc["extra"])):
+            raise ValueError("邻里需要唯一的单行姓名和四字头衔")
+        row.update(name=name, title=title)
         texts, sched = field_paths(npc, *found)
         if (
             value["texts"].keys() != texts.keys()

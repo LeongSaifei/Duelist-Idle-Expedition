@@ -1,0 +1,16 @@
+{
+  "id": "stage_040",
+  "region": 7,
+  "slot": 5,
+  "board": "camp_road",
+  "waves": "wave_slot_5",
+  "art": {
+    "theme": "art_snow_pass",
+    "effects": {
+      "profile": "dusk"
+    }
+  },
+  "landmark": "expedition_snow_duel",
+  "unlock": "duel",
+  "reward": "regional"
+}

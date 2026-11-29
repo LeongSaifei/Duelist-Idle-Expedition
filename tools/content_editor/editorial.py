@@ -8,14 +8,15 @@ from pathlib import Path
 
 import people
 
-MODULES = ("achievements", "codex", "glossary", "shared_npc")
+MODULES = ("achievements", "codex", "glossary", "shared_npc", "occasions")
 GLOSSARY = people.GLOSSARY
 BALANCE = people.BALANCE
 NPC = people.NEIGHBORS
 CODEX = "data/copy/codex_ui.json"
 ALMANAC = "data/copy/almanac_ui.json"
 LABELS = "data/copy/labels/almanac_ui.json"
-NAMES = "data/copy/item_names.json"
+OCCASIONS = "data/occasions.json"
+FORGE = "data/forge_workshop.json"
 TERMS = {
     "RESOURCES": "资材",
     "JOBS": "职业",
@@ -48,7 +49,6 @@ TERMS = {
 }
 SHARED = {
     "news_lines": "营地消息",
-    "festival_moments": "节庆对白",
     "weather_moments": "天气对白",
     "wake_grumbles": "叫醒回应",
     "charm_profiles": "御守文案",
@@ -67,9 +67,9 @@ SOURCES = (
     CODEX,
     ALMANAC,
     LABELS,
-    NAMES,
+    OCCASIONS,
+    FORGE,
     "data/bag_shop.json",
-    "data/copy/item_descs.json",
     "data/copy/material_descs.json",
     "data/copy/inscription_descs.json",
     "data/copy/oil_descs.json",
@@ -89,6 +89,8 @@ def term_literals(source):
             source,
             re.M,
         )
+        if not match:
+            continue
         literal = match[1]
         offset = match.start(1)
         if literal.startswith("{"):
@@ -111,6 +113,17 @@ def term_literals(source):
                 json.loads(token[index]),
                 (offset + start, offset + end),
             )
+
+
+def leaves(value, path=()):
+    if isinstance(value, dict):
+        for key, child in value.items():
+            yield from leaves(child, (*path, key))
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            yield from leaves(child, (*path, index))
+    else:
+        yield path, value
 
 
 def records(store, raw):
@@ -209,6 +222,18 @@ def records(store, raw):
             runtime="glossary",
         )
 
+    for table in ("base", "extra", "keepsakes"):
+        for i, row in enumerate(doc[NPC][table]):
+            fields = (("KEEPSAKES", "name"),) if table == "keepsakes" else (
+                ("NPC_NAMES", "name"), ("NPC_TITLES", "title"),
+            )
+            for bucket, field in fields:
+                yield record(
+                    "glossary", f"{bucket}/{row['id']}", row[field], TERMS[bucket],
+                    {"词条": (NPC, (table, i, field))},
+                    runtime="glossary",
+                )
+
     for group, label in SHARED.items():
         for parts, line in walk(doc[NPC][group]):
             if group == "venue_interactions" and "_default" not in parts:
@@ -229,21 +254,7 @@ def records(store, raw):
                 "shared_npc", key, line, label, {"文字": (file, (key,))}, runtime=name
             )
 
-    for i, item in enumerate(doc["data/bag_shop.json"]["items"]):
-        key = item["id"]
-        yield record(
-            "codex",
-            key,
-            doc[NAMES][key],
-            "物品卷",
-            {
-                "来源": ("data/bag_shop.json", ("items", i, "codex_source")),
-                "短说明": ("data/bag_shop.json", ("items", i, "codex_short")),
-                "详情": ("data/copy/item_descs.json", (key,)),
-            },
-            runtime="item",
-            extra=(NAMES,),
-        )
+
     for key in (
         m.removeprefix("codex_item_catalog.catalog.").removesuffix(".short")
         for m in doc[CODEX]
@@ -275,17 +286,31 @@ def records(store, raw):
             runtime="item",
             extra=(GLOSSARY,),
         )
-    for k, name in doc[CODEX].items():
-        if k.startswith("codex.milestones.") and k.endswith(".name"):
-            p = k.removesuffix(".name")
+    for table, prefix, bucket, file in (
+        ("inscriptions", "ins_", "INSCRIPTIONS", "inscription_descs"),
+        ("oils", "oil_", "OILS", "oil_descs"),
+    ):
+        for i, row in enumerate(doc[FORGE][table]):
+            key = row["id"]
             yield record(
-                "codex",
-                p.rsplit(".", 1)[-1],
-                name,
-                "收集里程碑",
-                {"名称": (CODEX, (k,)), "说明": (CODEX, (p + ".desc",))},
-                runtime="milestone",
+                "codex", prefix + key, terms[bucket, key][0], "物品卷",
+                {"来源": (FORGE, (table, i, "codex_source")),
+                 "短说明": (FORGE, (table, i, "codex_short")),
+                 "详情": (f"data/copy/{file}.json", (key,))},
+                runtime="item", extra=(GLOSSARY,),
             )
+    for i, row in enumerate(data["collection_milestones"]):
+        fields = {
+            "名称": (BALANCE, ("collection_milestones", i, "name")),
+            "说明": (BALANCE, ("collection_milestones", i, "desc")),
+            "目标": (BALANCE, ("collection_milestones", i, "goal")),
+            **{
+                f"奖励 / {terms['RESOURCES', k][0]}": (BALANCE, ("collection_milestones", i, "reward", k))
+                for k in row["reward"]
+            },
+        }
+        yield record("achievements", row["id"], row["name"], "收集进度奖励", fields, runtime="milestone",
+                     note="条件 " + row["kind"])
     yield from almanac_rows(record, doc)
 
 
@@ -297,51 +322,39 @@ def almanac_rows(record, doc):
         "spells": "历书卷 · 季候",
         "terms": "历书卷 · 节气",
     }
-    for category in ("phenomena", "occasions"):
-        table = f"camp_calendar_model.{category}_catalog"
-        for i, row in enumerate(doc[LABELS][table]):
-            key = row["id"]
-            fields = {
-                "名称": (LABELS, (table, i, "name")),
-                "提示": (LABELS, (table, i, "hint")),
-            }
-            if category == "phenomena":
-                prefix = f"codex_almanac_catalog.phenomena_meta.{key}"
-                fields.update(
-                    {
-                        label: (ALMANAC, (f"{prefix}.{k}",))
-                        for k, label in (
-                            ("season_text", "季节"),
-                            ("window_text", "出现时段"),
-                            ("trigger", "出现条件"),
-                            ("blessing_title", "祝福名称"),
-                            ("blessing_short", "祝福说明"),
-                        )
-                    }
+    for i, row in enumerate(doc[LABELS]["camp_calendar_model.phenomena_catalog"]):
+        key = row["id"]
+        prefix = f"codex_almanac_catalog.phenomena_meta.{key}"
+        fields = {
+            "名称": (LABELS, ("camp_calendar_model.phenomena_catalog", i, "name")),
+            "提示": (LABELS, ("camp_calendar_model.phenomena_catalog", i, "hint")),
+            **{
+                label: (ALMANAC, (f"{prefix}.{k}",))
+                for k, label in (
+                    ("season_text", "季节"), ("window_text", "出现时段"),
+                    ("trigger", "出现条件"), ("blessing_title", "祝福名称"),
+                    ("blessing_short", "祝福说明"),
                 )
-            else:
-                table_name = (
-                    "festivals" if row["kind"] == "festival" else "special_events"
-                )
-                prefix = f"camp_calendar_model.{table_name}.{key}"
-                fields.update(
-                    {
-                        label: (ALMANAC, (f"{prefix}.{k}",))
-                        for k, label in (
-                            ("name", "营地名称"),
-                            ("short", "营地短称"),
-                            ("desc", "详情"),
-                        )
-                    }
-                )
-            yield record(
-                "codex",
-                f"{category}:{key}",
-                row["name"],
-                groups[category],
-                fields,
-                runtime="almanac",
-            )
+            },
+        }
+        yield record("codex", f"phenomena:{key}", row["name"], groups["phenomena"], fields, runtime="almanac")
+
+    for i, row in enumerate(doc[OCCASIONS]):
+        key = row["id"]
+        fields = {
+            label: (OCCASIONS, (i, field))
+            for label, field in (
+                ("名称", "name"), ("短称", "short"), ("描述", "desc"),
+                ("线索", "hint"), ("游戏内季节", "season"), ("游戏内日期", "day")
+            ) if field in row
+        }
+        for field, label in (("blessing", "祝福"), ("ritual", "仪式"), ("dialogue", "对白"), ("real_dates", "现实日期")):
+            for path, value in leaves(row.get(field, {})):
+                if isinstance(value, (str, int, float)) and not isinstance(value, bool) and path != ("ema_variant",):
+                    fields[label + " / " + " / ".join(str(p) for p in path)] = (OCCASIONS, (i, field, *path))
+        group = "节庆" if row["kind"] == "festival" else "营地事件"
+        yield record("occasions", key, row["name"], group, fields, runtime="occasion")
+
     pattern = r"camp_calendar_model\.solar_terms\.name(?:_(\d+))?"
     for k, name in text.items():
         match = re.fullmatch(pattern, k)
@@ -397,10 +410,41 @@ def index(store):
     return list(records(store, store.read(SOURCES)))
 
 
+def create_achievement(store, req):
+    from catalog import Conflict
+
+    raw = store.read([BALANCE])
+    if store.revision(raw) != req["revision"]:
+        raise Conflict("功绩目录已变更，请重新载入。")
+    data = json.loads(raw[BALANCE])
+    key, form = req["key"], req["value"]
+    if not re.fullmatch(r"[a-z][a-z0-9_]{1,63}", key) or any(row["id"] == key for row in data["achievements"] + data["collection_milestones"]):
+        raise ValueError("功绩需要唯一的小写 ID。")
+    kind = form.get("kind")
+    if not kind or kind not in {row.get("kind") for row in data["achievements"]}:
+        raise ValueError("请选择已有条件，或在任务书交给 AI 接入新条件。")
+    goal, stage = form.get("goal"), form.get("stage")
+    if type(goal) is not int or not 1 <= goal <= 2147483647:
+        raise ValueError("功绩目标须为正整数。")
+    if type(stage) is not int or stage not in {row["id"] for row in data["achievement_stages"]}:
+        raise ValueError("请选择现有功绩分组。")
+    reward = {k: form.get(k, 0) for k in ("gold", "wood", "metals")}
+    if not all(type(v) is int and 0 <= v <= 2147483647 for v in reward.values()):
+        raise ValueError("功绩奖励须为非负整数。")
+    data["achievements"].append(dict(
+        id=key, name=store.text(form.get("name", "")),
+        desc=store.text(form.get("desc", ""), allow_terms=True),
+        kind=kind, goal=goal, stage=stage, reward={k: v for k, v in reward.items() if v},
+    ))
+    return store.diff(raw, {BALANCE: data})
+
+
 def prepare(store, req):
     from catalog import Conflict
     from copy_terms import supports_copy
 
+    if req["module"] == "achievements" and req.get("create") is True:
+        return create_achievement(store, req)
     all_raw = store.read(SOURCES)
     row = next(
         (
@@ -434,6 +478,15 @@ def prepare(store, req):
                 r["id"] for r in data[BALANCE]["achievement_stages"]
             }:
                 raise ValueError("请选择现有功绩分组")
+        if row["runtime"] == "occasion":
+            if isinstance(old, (int, float)) and (
+                type(new) not in (int, float) or not 0 <= new <= 2147483647
+            ):
+                raise ValueError(f"{label}须为非负数字")
+            if label == "游戏内季节" and not 0 <= new <= 3:
+                raise ValueError("游戏内季节须为 0–3")
+            if label == "游戏内日期" and not 1 <= new <= 30:
+                raise ValueError("游戏内日期须为 1–30")
         if old == new:
             continue
         if isinstance(old, str):
@@ -444,6 +497,17 @@ def prepare(store, req):
                 )
             elif not store.same_format(old, new):
                 raise ValueError("请保留原句中的格式参数")
+        if file == NPC and row["runtime"] == "glossary":
+            table, _, field = path
+            if not new.strip() or new != new.strip() or any(c in new for c in "%{}[]\r\n"):
+                raise ValueError("请输入单行术语")
+            if field == "title" and len(new) != 4:
+                raise ValueError("邻里称号须为四字")
+            if field == "name":
+                tables = ("keepsakes",) if table == "keepsakes" else ("base", "extra")
+                if any(entry["id"] != row["key"].split("/", 1)[1] and entry["name"] == new
+                       for group in tables for entry in data[NPC][group]):
+                    raise ValueError("同类正式名须唯一")
         if file == GLOSSARY:
             bucket, key = path
             if (
@@ -469,6 +533,23 @@ def prepare(store, req):
         else:
             people.get(data[file], path[:-1])[path[-1]] = new
 
+    if OCCASIONS in data:
+        from datetime import date
+        from copy_terms import read_terms
+
+        resources = {term.split("/", 1)[1] for term in read_terms(store.root) if term.startswith("RESOURCES/")}
+        item_ids = {row["id"] for row in json.loads((store.root / "data/bag_shop.json").read_bytes())["items"]}
+        dates = set()
+        for event in data[OCCASIONS]:
+            for month, day in event.get("real_dates", []):
+                actual = date(2000, month, day)
+                if actual in dates:
+                    raise ValueError("节庆现实日期重叠")
+                dates.add(actual)
+            if event.get("ritual"):
+                ritual = event["ritual"]
+                if ritual["mat"] not in resources or (ritual.get("seasonal_item") and ritual["seasonal_item"] not in item_ids):
+                    raise ValueError("仪式引用了未知资材或物品 ID")
     _, changes, _ = store.diff({f: raw[f] for f in data}, data)
     if GLOSSARY in raw and source != raw[GLOSSARY].decode():
         changes[GLOSSARY] = source

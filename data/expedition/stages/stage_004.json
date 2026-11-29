@@ -1,0 +1,13 @@
+{
+  "id": "stage_004",
+  "region": 0,
+  "slot": 4,
+  "board": "pass",
+  "waves": "wave_slot_4",
+  "art": {
+    "theme": "art_paper_yard"
+  },
+  "landmark": "expedition_camp",
+  "unlock": "previous",
+  "reward": "regional"
+}

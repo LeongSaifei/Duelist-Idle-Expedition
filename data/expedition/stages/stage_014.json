@@ -1,0 +1,16 @@
+{
+  "id": "stage_014",
+  "region": 2,
+  "slot": 4,
+  "board": "pass",
+  "waves": "wave_slot_4",
+  "art": {
+    "theme": "art_mist_valley",
+    "effects": {
+      "profile": "dusk"
+    }
+  },
+  "landmark": "expedition_ruins_camp",
+  "unlock": "previous",
+  "reward": "regional"
+}

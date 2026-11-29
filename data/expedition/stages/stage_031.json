@@ -1,0 +1,13 @@
+{
+  "id": "stage_031",
+  "region": 6,
+  "slot": 1,
+  "board": "layout_watch_lines",
+  "waves": "wave_slot_1",
+  "art": {
+    "theme": "art_frost_forest"
+  },
+  "landmark": "expedition_frostwood_outpost",
+  "unlock": "region",
+  "reward": "regional"
+}

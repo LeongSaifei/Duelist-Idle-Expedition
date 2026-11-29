@@ -77,17 +77,17 @@ export function editStage({
     image.hidden = true;
   }
   const layoutOptions = [
-    ["", "跟随关位默认 · " + schema.maps[record.default_layout].name],
     ...Object.entries(schema.maps).map(([id, m]) => [id, m.name + " · " + id]),
   ];
   art.append(
     select(
       "棋盘布局",
       layoutOptions,
-      draft.inherit_layout ? "" : draft.layout,
+      draft.layout,
       (v) => {
-        write("layout", v || record.default_layout);
-        draft.inherit_layout = !v;
+        write("layout", v);
+        const variant = schema.waves[draft.wave_id].by_board?.[v];
+        if (variant) draft.template = clone(variant);
         draw();
       },
     ),
@@ -97,6 +97,10 @@ export function editStage({
       draft.theme,
       (v) => write("theme", v),
     ),
+    select("舆图地标", Object.values(schema.landmarks).map((m) => [m.key, m.name]), draft.landmark, (v) => {
+      write("landmark", v);
+      drawLandmark();
+    }),
     select("光照", Object.entries(profiles), draft.profile, (v) =>
       write("profile", v),
     ),
@@ -136,27 +140,18 @@ export function editStage({
   });
   art.append(render, image);
   const fieldset = section("波次与敌人");
-  const scopes = [["local", "仅修改当前关卡"]];
-  if (!record.overridden) scopes.push(["shared", "修改所有继承此模板的关卡"]);
-  if (record.overridden) scopes.push(["inherit", "恢复继承共享模板"]);
-  const scope = select("波次修改范围", scopes, draft.scope, (v) => {
-    const original =
-      draft.scope === "local" ? record.value.template : record.base;
-    if (
-      JSON.stringify(draft.template) !== JSON.stringify(original) &&
-      !confirm("切换范围将重新载入波次，继续吗？")
-    ) {
-      scope.querySelector("select").value = draft.scope;
-      return;
-    }
+  const scope = select("波次修改范围", [
+    ["local", "仅修改当前关卡"],
+    ["shared", "修改共用波次"],
+    ["fork", "复制当前波次，适配所选棋盘"],
+  ], draft.scope, (v) => {
     draft.scope = v;
-    draft.template = clone(v === "local" ? record.value.template : record.base);
-    wi = 0;
-    ei = 0;
     changed();
     draw();
   });
   fieldset.append(scope);
+  const waveChoice = node("div");
+  fieldset.append(waveChoice);
   const info = node("p");
   info.className = "wide meta";
   fieldset.append(info);
@@ -168,15 +163,24 @@ export function editStage({
     image.hidden = true;
     const t = draft.template;
     panel.replaceChildren();
-    panel.inert = draft.scope === "inherit";
-    info.textContent =
-      draft.scope === "shared"
-        ? "共同使用此模板：" + record.shared.join("、")
-        : draft.scope === "inherit"
-          ? "保存后将移除本关覆盖，跟随共享模板。"
-          : record.overridden
-            ? "当前使用本关专属模板。"
-            : "当前继承共享模板；编辑波次会为本关创建覆盖。";
+    waveChoice.replaceChildren(select("兼容波次", [
+      ...(schema.waves[draft.wave_id].boards.includes(draft.layout) ? [] : [[draft.wave_id, draft.wave_id + "（与当前棋盘不兼容）"]]),
+      ...Object.entries(schema.waves).filter(([, wave]) => wave.boards.includes(draft.layout))
+        .map(([id]) => [id, id]),
+    ], draft.wave_id, (id) => {
+      draft.wave_id = id;
+      draft.template = clone(schema.waves[id].by_board?.[draft.layout] ?? schema.waves[id].template);
+      wi = 0;
+      ei = 0;
+      changed();
+      draw();
+    }));
+    const linked = Object.keys(schema.routes).filter((id) => schema.routes[id] === draft.wave_id);
+    info.textContent = draft.scope === "shared"
+      ? "受影响的关卡 " + linked.join("、")
+      : draft.scope === "fork"
+        ? "保存时检查当前棋盘的所有出生格，生成本关专属波次。"
+        : "编辑波次会建立本关专用版本。";
     const values = node("div");
     values.className = "stage-fields";
     values.append(
@@ -404,10 +408,13 @@ export function editStage({
       );
     panel.append(details);
   }
-  draw();
-  if (record.landmark) {
-    const l = section("舆图地标"),
-      [x, y, w, h] = record.landmark.rect,
+  const landmarkPreview = node("div");
+  section("舆图地标预览").append(landmarkPreview);
+  function drawLandmark() {
+    const landmark = schema.landmarks[draft.landmark];
+    landmarkPreview.replaceChildren();
+    const l = landmarkPreview,
+      [x, y, w, h] = landmark.rect,
       cut = node("div");
     cut.className = "landmark";
     cut.style.width = w + "px";
@@ -415,7 +422,9 @@ export function editStage({
     cut.style.backgroundPosition = `-${x}px -${y}px`;
     l.append(
       cut,
-      node("small", record.landmark.name + " · " + record.landmark.key),
+      node("small", landmark.name + " · " + landmark.key),
     );
   }
+  drawLandmark();
+  draw();
 }

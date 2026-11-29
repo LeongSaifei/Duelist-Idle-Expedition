@@ -47,6 +47,10 @@ static var REGION_ENEMY_VISUALS: Array = _campaign.get("region_enemy_visuals", C
 static var BOSS_VISUALS: Array = _campaign.get("boss_visuals", Catalog.EMPTY_ARRAY)
 
 
+static func stage_record(index: int) -> Dictionary:
+	return _campaign.get("stage_records", {}).get(stage_id_at(index), {})
+
+
 static func layout_id_at(index: int) -> String:
 	if index < 0 or index >= total_stages():
 		return "camp_road"

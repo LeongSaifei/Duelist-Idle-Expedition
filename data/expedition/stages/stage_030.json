@@ -1,0 +1,13 @@
+{
+  "id": "stage_030",
+  "region": 5,
+  "slot": 5,
+  "board": "camp_road",
+  "waves": "wave_slot_5",
+  "art": {
+    "theme": "art_crystal_depths"
+  },
+  "landmark": "expedition_crystal_duel",
+  "unlock": "duel",
+  "reward": "regional"
+}

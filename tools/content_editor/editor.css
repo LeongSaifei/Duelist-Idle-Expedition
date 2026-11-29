@@ -314,38 +314,6 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 55vh; overflow
   border-radius: 4px;
 }
 
-#handoff-list {
-  display: grid;
-  gap: 8px;
-  padding-left: 0;
-  list-style: none;
-}
-#handoff-list li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  overflow-wrap: anywhere;
-}
-#handoff-list button {
-  flex: none;
-}
-.handoff-goals {
-  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-  margin-bottom: 16px;
-}
-#handoff .dialogfoot {
-  margin-top: 16px;
-}
-.handoff-goals label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.handoff-goals input {
-  width: auto;
-  accent-color: var(--leaf);
-}
 
 .inline-resource-icon {
   width: 1.3em;

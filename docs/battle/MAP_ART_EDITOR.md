@@ -4,7 +4,7 @@
 
 ## 快速启动：为正式关卡配置外观
 
-在 Godot 打开 `scenes/dev/battle/map_art_editor.tscn` 按 **F6**（或命令行运行 `Godot --path . res://scenes/dev/battle/map_art_editor.tscn`）：从正式关卡列表选一关，再选 `art_*` 美术方案与清晨 / 白昼 / 黄昏 / 月夜四档光照；滚轮缩放、中键平移预览，点击「保存样式」写入 `data/map_art/assignments.json`，点「还原」放弃未保存修改。完整配方与保存流程见 [打开与保存](MAP_THEMES.md#打开与保存)。
+在 Godot 打开 `scenes/dev/battle/map_art_editor.tscn` 按 **F6**（或命令行运行 `Godot --path . res://scenes/dev/battle/map_art_editor.tscn`）：从正式关卡列表选一关，再选 `art_*` 美术方案与清晨 / 白昼 / 黄昏 / 月夜四档光照；滚轮缩放、中键平移预览，点击「保存样式」写入 对应的 `data/expedition/stages/stage_###.json` 的 `art` 字段，点「还原」放弃未保存修改。完整配方与保存流程见 [打开与保存](MAP_THEMES.md#打开与保存)。
 
 ## 战斗测试台逻辑地图编辑（兼容工具）
 
