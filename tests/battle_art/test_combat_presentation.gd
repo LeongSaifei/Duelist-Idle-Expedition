@@ -231,6 +231,7 @@ func _check_spell_impacts(battle: Battle, art_map: Dictionary) -> void:
 	var sim := preload("res://scripts/battle_core/point_circle/sim.gd").new()
 	var expedition := preload("res://scripts/models/expedition.gd").new()
 	sim.include_impact_directions=true
+	sim.include_audio_release_ticks = true
 	var layout := {"id":"blasts","name":"blasts","width":8,"height":1,
 		"terrain":["........"],"deployment":["10002220"]}
 	var positions := [0,4,5,6]
@@ -241,7 +242,7 @@ func _check_spell_impacts(battle: Battle, art_map: Dictionary) -> void:
 	check(errors.is_empty(),"spell readback fixture starts")
 	if not errors.is_empty():return
 	var pending := []
-	var spell := {"aoe_radius":1.1,"damage":2.,"source_id":"0","team":"red"}
+	var spell := {"aoe_radius":1.1,"damage":2.,"source_id":"0","team":"red","spawn_tick":0}
 	sim._units_by_id["5"].hp=1.
 	for x in [4.5,6.5,.5]:
 		sim._explode(spell,Vector2(x,.5),1,pending)
@@ -249,6 +250,7 @@ func _check_spell_impacts(battle: Battle, art_map: Dictionary) -> void:
 	expedition._sim=sim
 	expedition._drain()
 	var hits := expedition._hits
+	check(hits.size() == 3 and hits[0].get("release_tick", -1) == 0, "expedition preserves projectile release tick in the hit snapshot")
 	check(hits.size()==3 and hits[0].recipients==["4","5"] and hits[1].recipients==["6"],
 		"simultaneous blasts keep their individual damage recipients, including a shared lethal target")
 	check(hits[2].position==Vector2(.5,.5) and hits[2].recipients.is_empty(),"a miss records the actual landing point without tagging a nearby ally")
@@ -266,7 +268,7 @@ func _test_combat_sounds(battle: Control, layout: Dictionary) -> void:
 	battle.clear()
 	battle.set_motion_enabled(false)
 	var heard: Array[String] = []
-	battle.sfx_requested.connect(func(kind: String, _volume: float): heard.append(kind))
+	battle.sfx_requested.connect(func(kind: String, _volume: float, _side: int): heard.append(kind))
 	var archer := actor("a", "Humans/Knight/Bulwark", Vector2(2, 3))
 	archer.class_id = "archer"
 	var boss := actor("b", "Monsters/Void/VoidMage", Vector2(5, 3), "blue")
@@ -301,3 +303,21 @@ func _test_combat_sounds(battle: Control, layout: Dictionary) -> void:
 	battle.show()
 	battle.set_snapshot(state)
 	check(heard.is_empty(), "returning to the board does not replay an offscreen shot")
+
+	battle._record_landing("caster", 18, "Monsters/Undead/Lich", "frost_cast")
+	battle._record_landing("caster", 23, "Monsters/Undead/Lich", "attack")
+	check(battle._landing_cue({"source_id": "caster", "release_tick": 18}, "fireball_boom") == "ice_impact"
+		and battle._landing_cue({"source_id": "caster", "release_tick": 23}, "fireball_boom") == "fireball_boom",
+		"a later cast does not replace an earlier projectile's landing timbre")
+
+	battle.clear()
+	heard.clear()
+	archer.hp = 100
+	boss.hp = 100
+	boss.boss = false
+	state.swings = {}
+	state.hits = [{"serial": 101, "source_id": "a", "target_id": "b", "release_tick": 34, "kind": "melee", "life": 0.3}]
+	state.damage_popups = [{"serial": 102, "source_id": "a", "target_id": "b", "release_tick": 34, "kind": "melee", "amount": 40.0}]
+	battle.set_snapshot(state)
+	battle.set_snapshot(state)
+	check(heard.count("heavy_hit") == 1 and not heard.has("blade_hit"), "one heavy contact replaces its ordinary impact, including on duplicate snapshots")

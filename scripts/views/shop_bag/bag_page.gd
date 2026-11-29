@@ -933,7 +933,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 			washi_body.add_child(batch_row)
 		var eff_b := clampi(_use_batch, 1, qty)
 		_set_seal(CopyFormat.meta(String(slot.use_label), "×%d" % eff_b), true, GameText.shop_bag_ui("bag_page.build_item_controls"), func():
-			sound_requested.emit("chest_latch")
+			sound_requested.emit("focus_tick")
 			stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_2"))
 			bag_action_requested.emit("bag_use", "%s@%d" % [iid, eff_b]))
 
@@ -962,7 +962,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 			washi_body.add_child(batch_row)
 		var eff_b := clampi(_use_batch, 1, qty)
 		_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_3") % eff_b, true, GameText.shop_bag_ui("bag_page.build_item_controls_4") % String(wp.label), func():
-			sound_requested.emit("seal")
+			sound_requested.emit("focus_tick")
 			stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_5"))
 			bag_action_requested.emit("bag_use", "%s@%s:%d" % [iid, _live_weather_cat, eff_b]))
 
@@ -981,7 +981,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 		washi_body.add_child(go_row)
 		_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_6") if can_t else GameText.shop_bag_ui("bag_page.build_item_controls_7") % [tr, BagShop.MAX_TEMPER_STACK], can_t,
 			GameText.shop_bag_ui("bag_page.build_item_controls_8"), func():
-				sound_requested.emit("blade_ring")
+				sound_requested.emit("focus_tick")
 				stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_9"))
 				bag_action_requested.emit("bag_use", iid))
 
@@ -998,7 +998,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 		go_row.add_child(go_lobby)
 		washi_body.add_child(go_row)
 		_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_10") if can_r else GameText.shop_bag_ui("bag_page.build_item_controls_11"), can_r, "", func():
-				sound_requested.emit("seal")
+				sound_requested.emit("focus_tick")
 				stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_13"))
 				bag_action_requested.emit("bag_use", iid))
 
@@ -1017,7 +1017,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 		washi_body.add_child(go_row)
 		_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_14") if can_d else GameText.shop_bag_ui("bag_page.build_item_controls_15") % [dw, BagShop.MAX_CHARM_WINS], can_d,
 			CopyCatalog.BAG["oil_protect_hint"], func():
-				sound_requested.emit("seal")
+				sound_requested.emit("focus_tick")
 				stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_16"))
 				bag_action_requested.emit("bag_use", iid))
 
@@ -1031,7 +1031,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 			seal_lbl = GameText.shop_bag_ui("bag_page.build_item_controls.seal_lbl_2") % [int(charms_cur.get("edict_wins", 0)), BagShop.MAX_CHARM_WINS]
 		var hint: String = GameText.shop_bag_ui("bag_page.build_item_controls.hint") if use_kind == "camp_harvest" else (GameText.shop_bag_ui("bag_page.build_item_controls_17") if use_kind == "seasonal_brew" else (CopyCatalog.BAG["winter_pack_short"] if use_kind == "seasonal_hearth" else GameText.shop_bag_ui("bag_page.build_item_controls_18")))
 		_set_seal(seal_lbl, can_use, hint, func():
-			sound_requested.emit("seal")
+			sound_requested.emit("focus_tick")
 			stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_daily_stall_2"))
 			bag_action_requested.emit("bag_use", iid))
 
@@ -1078,7 +1078,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 		var ok := (not _selected_hero_id.is_empty()) and (not sel_locked)
 		var note := (GameText.shop_bag_ui("bag_page.build_item_controls.note") % sel_name) if ok else GameText.shop_bag_ui("bag_page.build_item_controls.note_2")
 		_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_19"), ok, note, func():
-			sound_requested.emit("seal")
+			sound_requested.emit("focus_tick")
 			stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_daily_stall_2"))
 			bag_action_requested.emit("bag_use", "%s@%s" % [iid, _selected_hero_id]))
 
@@ -1128,7 +1128,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 		var ok := not _selected_npc_id.is_empty()
 		var gift_note: String = CopyCatalog.BAG["gift_seasonal_hint"] if (is_in_season and season_gain > 0) else CopyCatalog.BAG["gift_instant_hint"]
 		_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_20") % sel_npc_name, ok, gift_note, func():
-			sound_requested.emit("seal")
+			sound_requested.emit("focus_tick")
 			stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_21"))
 			bag_action_requested.emit("bag_use", "%s@%s" % [iid, _selected_npc_id]))
 
@@ -1550,7 +1550,7 @@ func _on_quick_sell_pressed() -> void:
 		_sell_armed_key = ""
 		_sell_timer = 0.0
 		set_process(false)
-		sound_requested.emit("seal")
+		sound_requested.emit("focus_tick")
 		stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_sell_counter_7"))
 		var kind := String(slot.kind)
 		if kind == "item":

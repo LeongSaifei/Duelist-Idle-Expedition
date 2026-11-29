@@ -110,6 +110,7 @@ var _damage_serial := 0
 ## 改成由内核的 attack 事件打一个递增的号，界面看到号变了就整段播完，与快照频率无关。
 ## 计数器**不随 begin() 归零**：同一次会话里号只会变大，界面就不会把旧号误判成新的一刀。
 var _swings: Dictionary = {}
+var _swing_ticks: Dictionary = {}
 var _stats: Dictionary = {}
 var _impact_serial := 0
 var _swing_count: int = 0
@@ -585,6 +586,7 @@ func begin(stage_index: int, party: Array, roster: Array, random_seed := 0, cust
 	_damage_popups.clear()
 	# 出手流水号清空、但计数器保留：新一轮的第一刀一定比上一轮见过的号大。
 	_swings.clear()
+	_swing_ticks.clear()
 	_stats.clear()
 	_codex_seen.clear()
 	_codex_defeated.clear()
@@ -777,6 +779,7 @@ func _start_wave(index: int, random_seed: int) -> Array[String]:
 		order += 1
 	var sim: RefCounted = Sim.new()
 	sim.include_impact_directions = true
+	sim.include_audio_release_ticks = true
 	var started: Array[String] = sim.start(map_of(_stage).duplicate(true), placements, definitions,
 		{"random_seed": random_seed, "max_units": ExpeditionCatalog.MAX_UNITS,
 			"timeout": wave_limit(_stage) * BATTLE_TEMPO})
@@ -805,6 +808,7 @@ func _drain() -> void:
 					"position": event.get("position", Vector2.ZERO),
 					"amount": amount,
 					"kind": String(event.get("kind", "melee")),
+					"release_tick": int(event.get("release_tick", -1)),
 					"lethal": false,
 					"life": DAMAGE_POPUP_LIFE,
 					"duration": DAMAGE_POPUP_LIFE,
@@ -828,7 +832,9 @@ func _drain() -> void:
 		elif kind == "attack":
 			# 出手了。记一个递增的号，界面据此整段播放攻击动作。
 			_swing_count += 1
-			_swings[String(event.get("source_id", ""))] = _swing_count
+			var source := String(event.get("source_id", ""))
+			_swings[source] = _swing_count
+			_swing_ticks[source] = int(event.get("tick", -1))
 		elif kind == "hit":
 			# 命中：位置是受击点，界面据此闪一下并画一个小火花。
 			_impact_serial += 1
@@ -839,6 +845,8 @@ func _drain() -> void:
 				"kind": String(event.get("kind", "melee")),
 				"aoe_radius": float(event.get("aoe_radius", 0.0)),
 				"life": HIT_LIFE}
+			if event.has("release_tick"):
+				hit["release_tick"] = event.release_tick
 			if hit.kind == "fireball":
 				hit["recipients"] = event.get("recipients", [])
 				hit["duration"] = SPELL_HIT_LIFE
@@ -873,7 +881,7 @@ func snapshot() -> Dictionary:
 		"hits": _hits.duplicate(true), "hit_life": HIT_LIFE,
 		"damage_popups": _damage_popups.duplicate(true),
 		# 出手流水号：界面比较自己见过的号，变大了就播一次攻击动作。
-		"swings": _swings.duplicate()}
+		"swings": _swings.duplicate(), "swing_ticks": _swing_ticks.duplicate()}
 	if _sim == null:
 		base["units"] = []
 		base["projectiles"] = []

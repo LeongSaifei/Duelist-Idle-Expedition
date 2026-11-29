@@ -36,6 +36,9 @@ var services: AppServices
 var _owns_services := false
 var surface_effects: Node
 var motion_feedback: Node
+const AudioItems := preload("res://scripts/models/bag_shop.gd")
+const AudioItemEffects := preload("res://scripts/contracts/item_effects.gd")
+
 const CampMusic := preload("res://scripts/views/shared/camp_music.gd")
 var music: CampMusic
 var ui_audio: Node
@@ -198,6 +201,7 @@ func _ready() -> void:
 	ui_audio.name = "UIAudio"
 	add_child(ui_audio)
 	music = CampMusic.new()
+	music.battle_mix_probe = ui_audio.battle_mix_busy
 	music.name = "CampMusic"
 	add_child(music)
 	for window in [get_window(), management_window, dialog_window]:
@@ -435,6 +439,9 @@ func _bind_scene() -> void:
 		pages.almanac.page_turned.connect(func(kind: String):
 			if ui_audio != null:
 				ui_audio.play_almanac(kind))
+	pages.almanac.weather_preview_requested.connect(func(rates: Vector2, wind: float):
+		if is_instance_valid(camp_dock.ambient_audio):
+			camp_dock.ambient_audio.preview_weather(rates, wind))
 	if pages.almanac.has_signal("weather_prayer_toggled"):
 		pages.almanac.weather_prayer_toggled.connect(func(mode: String):
 			if is_instance_valid(camp_dock) and camp_dock.has_method("set_weather_prayer"):
@@ -600,9 +607,8 @@ func _bind_scene() -> void:
 	if expedition.has_signal("party_swap_teams_requested"):
 		expedition.party_swap_teams_requested.connect(func():
 			action_requested.emit("party_swap_teams", ""))
-	expedition.sound_requested.connect(func(kind: String, vol: float):
-		if ui_audio != null:
-			ui_audio.play_expedition(kind, vol))
+	expedition.sound_requested.connect(_play_expedition_audio)
+	expedition.battle_layer.positioned_sound_requested.connect(_play_expedition_audio)
 	expedition.battle_layer.visibility_changed.connect(_sync_expedition_frame)
 	# 战斗结算仍可跳转到完整的旅团整备页。
 	expedition.team_selection_requested.connect(func(): _open_party_management(expedition.selected_team))
@@ -827,6 +833,52 @@ func _apply_ambient_audio(value: bool) -> void:
 	camp_dock.set_ambient_audio_enabled(value)
 	expedition.set_ambient_audio_enabled(value)
 
+func play_action_success(action: String, payload: String) -> void:
+	var cue := ""
+	match action:
+		"camp_festival_ritual": cue = "ritual_bells"
+		"forge_smelt": cue = "furnace_bellows"
+		"npc_interact":
+			if payload.get_slice("@", 1) == "tea_party" and is_instance_valid(camp_dock.ambient_audio):
+				camp_dock.ambient_audio.add_room_activity()
+	if action == "forge_smelt" and is_instance_valid(camp_dock.ambient_audio):
+		camp_dock.ambient_audio.add_room_activity()
+	if action.begins_with("shop_buy_") or action == "camp_caravan_buy":
+		cue = "purchase_receipt"
+	elif action.begins_with("shop_sell_"):
+		cue = "sale_receipt"
+	elif action == "forge_apply_oil" and active_page in ["bag", "expedition"]:
+		cue = "oil_apply"
+	elif action == "bag_use":
+		var item := AudioItems.item_def(payload.get_slice("@", 0))
+		var effect := AudioItemEffects.spec(String(item.get("use_kind", "")))
+		match effect.get("handler", ""):
+			"weather": cue = "incense_chime"
+			"wood", "materials", "gift", "recruit": cue = "item_unwrap"
+			"charge": cue = "oil_apply" if item.get("use_kind") == "temper_forge" else "item_uncork"
+			_: cue = "item_uncork"
+	if not cue.is_empty() and is_instance_valid(ui_audio):
+		ui_audio.play(cue, -16.0)
+
+
+func _play_expedition_audio(kind: String, volume: float, side := 0) -> void:
+	if not is_instance_valid(ui_audio):
+		return
+	if kind == "wave_drum" and is_instance_valid(music) and music.owns_wave_downbeat():
+		return
+	if not ui_audio.play_expedition(kind, volume, side):
+		return
+	if not is_instance_valid(music) or AudioServer.is_bus_mute(0):
+		return
+	var sfx_bus := AudioService.resolve_bus(AudioService.BUS_SFX)
+	if AudioServer.is_bus_mute(AudioServer.get_bus_index(sfx_bus)):
+		return
+	match kind:
+		"battle_start", "boss_windup": music.duck_for_cue(-3.0, 0.22)
+		"victory_stamp", "mutual_stamp", "timeout_drum", "wipe_drum", "defeat_drum":
+			music.duck_for_cue(-6.0, 0.46)
+
+
 func _sync_audio_context() -> void:
 	if not is_inside_tree() or not is_instance_valid(music) or not music.is_node_ready():
 		return
@@ -839,6 +891,8 @@ func _sync_audio_context() -> void:
 	var headless := DisplayServer.get_name() == "headless"
 	var hidden := window_mode.concealed if headless else not visible_window
 	audio.set_window_silent(hidden)
+	if is_instance_valid(expedition):
+		expedition.set_audio_window_visible(management_open or headless)
 	var battle := false
 	if active_page == "expedition" and (management_open or headless):
 		battle = expedition.has_audible_battle()
@@ -848,8 +902,15 @@ func _sync_audio_context() -> void:
 		location = pages.camp.active_drawer
 	elif location == "expedition":
 		location = expedition.music_region()
+	if is_instance_valid(camp_dock.ambient_audio):
+		var space := location if not location.begins_with("region_") and active_page != "expedition" else ""
+		if not management_open and not headless:
+			space = "dock"
+		camp_dock.ambient_audio.set_space(space, visible_window and master_volume > 0)
 	var route_moving := Callable(expedition, &"is_music_route_moving") if location.begins_with("region_") and not battle else Callable()
-	music.set_context(audible, camp_dock.daylight.x >= 0.5, battle, refs.motion.button_pressed, location, route_moving)
+	var battle_cue: Dictionary = expedition.battle_music_context() if active_page == "expedition" and (management_open or headless) else {}
+	music.set_context(audible, camp_dock.daylight.x >= 0.5, battle, refs.motion.button_pressed,
+		location, route_moving, battle and expedition.is_viewed_battle_paused(), battle_cue)
 
 func _show_audio_channels() -> void:
 	var audio := _services().audio

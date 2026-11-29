@@ -87,6 +87,76 @@ func run() -> void:
 	music.set_context(false, false, false, false, "camp")
 	assert(music._active == null and not music._mixing and muted.timer.is_stopped(), "explicit mute must stop immediately")
 
+	music.set_context(true, false, true, false)
+	assert(await until(func(): return music._active != null and not music._mixing), "battle score must start")
+	var battle := music._active
+	assert(is_equal_approx(battle.output_gain(), 0.5), "battle score must leave headroom for impacts")
+	for voice in [&"piano", &"organ", &"cello", &"floor_tom", &"field_snare"]:
+		assert(battle.ensemble.samples.has(voice), "the arrangement prepares %s before battle" % voice)
+	var voices: Array[StringName] = []
+	var collect := func(voice: StringName, _note: int, _gate: float, _db: float): voices.append(voice)
+	Music.Ensemble.arrange_battle(battle.score, 0, 4, false, 0.0, collect)
+	assert(&"piano" in voices and &"tsuzumi" in voices and &"bowed" in voices, "open beats carry melody, hand drum and response")
+	voices.clear()
+	Music.Ensemble.arrange_battle(battle.score, 0, 4, true, 0.0, collect)
+	assert(voices == [&"piano", &"cello"], "dense combat retains the motif and bass while thinning the accompaniment")
+	voices.clear()
+	Music.Ensemble.arrange_battle(battle.score, 12, 0, true, 0.0, collect, true)
+	assert(&"gong" in voices and &"taiko" not in voices, "the boss entrance replaces the regular downbeat with one gong")
+	voices.clear()
+	Music.Ensemble.arrange_battle(battle.score.climax, 0, 0, true, 0.0, collect, false, true)
+	assert(&"piano" in voices and &"horn" in voices and &"taiko" in voices, "the climax remains recognizable during dense hits")
+	music.set_context(true, false, true, false, "dock", Callable(), true)
+	var paused_step := battle.step
+	await create_timer(0.5).timeout
+	assert(battle.step == paused_step and battle.output_gain() < battle.gain, "pause holds the beat and quiets the lane")
+	music.set_context(true, false, true, false)
+	assert(music._active == battle and battle.step == paused_step and not battle.timer.paused, "resume keeps the same lane and beat")
+	music.duck_for_cue(-8.0, 0.24)
+	await create_timer(0.12).timeout
+	assert(battle.output_gain() <= 0.21, "settlement cue briefly lowers the score")
+	assert(await until(func(): return is_equal_approx(battle.output_gain(), battle.gain * 0.5)), "cue attenuation must release")
+	var wave := {"key": "0/stage_001/0", "wave": 0}
+	var pulse := battle.timer.wait_time
+	music.set_context(true, false, true, false, "dock", Callable(), false, wave)
+	assert(await until(func(): return battle.wave_key == wave.key and battle.step == 1), "first wave lands at the first downbeat")
+	battle.step = Music.BOSS_BAR * battle.score.piano[0].size()
+	assert(await until(func(): return battle.step == 1), "a long ordinary wave loops without entering the boss phrase")
+	var rest := wave.merged({"rest": true, "rest_left": 0.55})
+	music.set_context(true, false, true, false, "dock", Callable(), false, rest)
+	assert(await until(func(): return battle.phrase == Music.BattlePhrase.REST and battle.played_pickup), "inter-wave rest plays a single pickup")
+	var boss := {"key": "0/stage_001/1", "wave": 1, "boss": true}
+	music.set_context(true, false, true, false, "dock", Callable(), false, boss)
+	assert(await until(func(): return battle.wave_key == boss.key), "new wave updates context at a musical pulse")
+	assert(battle.phrase == Music.BattlePhrase.BOSS and battle.step == 12 * battle.score.piano[0].size() + 1, "boss wave starts on its own downbeat")
+	var boss_entry := battle.step
+	music.set_context(true, false, true, false, "dock", Callable(), false, boss)
+	assert(await until(func(): return battle.step > boss_entry), "unchanged snapshots let the phrase advance")
+	var climax := boss.merged({"climax": true})
+	music.set_context(true, false, true, false, "dock", Callable(), false, climax)
+	assert(battle.phrase == Music.BattlePhrase.BOSS, "a climax waits for the next musical accent")
+	assert(await until(func(): return battle.phrase == Music.BattlePhrase.CLIMAX and battle.step == 1), "the climax enters on a new downbeat")
+	music.set_context(true, false, true, false, "dock", Callable(), false, boss)
+	battle.step = battle.score.climax.piano.size() * battle.score.piano[0].size()
+	assert(await until(func(): return battle.phrase == Music.BattlePhrase.CLIMAX and battle.step == 1), "a long finish loops the climax until the wave ends")
+	assert(is_equal_approx(battle.timer.wait_time, pulse), "section changes preserve the tempo")
+
+	var final_step := battle.step
+	music.set_context(true, false, false, false, "camp", Callable(), false, {"settling": true})
+	await create_timer(0.24).timeout
+	assert(music._active == battle and battle.step == final_step, "settlement holds the region score back while the result cue sounds")
+	assert(await until(func(): return music._outgoing == battle), "settlement starts the return to the location score")
+	await create_timer(pulse * 2.0).timeout
+	assert(battle.step == final_step and battle.gain > 0.0, "settlement fades existing tails without starting more battle notes")
+	assert(await until(func(): return not music._mixing and music._active.id == "camp"), "the location score resumes")
+	var region := music._active
+	music.set_context(true, false, true, false, "camp", Callable(), false, wave)
+	assert(await until(func(): return music._outgoing == region), "battle enters from an audible location score")
+	assert(music._active.gain >= Music.BATTLE_ENTRY_GAIN, "the first battle accent is audible during the fade")
+	var region_step := region.step
+	await create_timer(0.45).timeout
+	assert(region.step == region_step, "the outgoing location score leaves tails without adding notes under the entrance")
+
 	music.free()
 	print("BGM_TRANSITIONS_COMPLETE failures=0")
 	quit()

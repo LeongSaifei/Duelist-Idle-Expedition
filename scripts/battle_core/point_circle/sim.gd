@@ -91,6 +91,7 @@ var _source_cell_divisions := 1
 # Expedition requests projectile origins, impact directions, and per-blast damage
 # recipients. Deterministic replays keep the standard snapshot and event format.
 var include_impact_directions := false
+var include_audio_release_ticks := false
 
 func configure_source_visibility(cells: bool, blocker: bool, divisions: int = 1) -> void:
 	_source_cells_enabled = cells
@@ -612,7 +613,8 @@ func _release_attack(unit: Dictionary, target: Dictionary, tick: int, pending_da
 			"target_id": target_id,
 			"amount": damage,
 			"position": target_position,
-			"kind": kind
+			"kind": kind,
+			"release_tick": tick
 		})
 		_emit_contact(tick, {
 			"source_id": source_id,
@@ -620,7 +622,7 @@ func _release_attack(unit: Dictionary, target: Dictionary, tick: int, pending_da
 			"position": target_position,
 			"kind": kind,
 			"aoe_radius": 0.0
-		}, target_position-origin)
+		}, target_position-origin, tick)
 	else:
 		var aoe_radius := float(unit["aoe_radius"]) if kind == "fireball" else 0.0
 		var projectile_id := "proj_%d" % _next_projectile_number
@@ -702,7 +704,8 @@ func _advance_projectiles(tick: int, pending_damage: Array) -> void:
 						"target_id": String(target["id"]),
 						"amount": float(projectile["damage"]),
 						"position": contact,
-						"kind": kind
+						"kind": kind,
+						"release_tick": int(projectile.get("spawn_tick", -1))
 					})
 					_emit_contact(tick, {
 						"source_id": String(projectile["source_id"]),
@@ -710,7 +713,7 @@ func _advance_projectiles(tick: int, pending_damage: Array) -> void:
 						"position": contact,
 						"kind": kind,
 						"aoe_radius": 0.0
-					}, delta)
+					}, delta, int(projectile.get("spawn_tick", -1)))
 					settled = true
 		else:
 			var destination: Vector2 = projectile["destination"]
@@ -740,6 +743,8 @@ func _explode(projectile: Dictionary, center: Vector2, tick: int, pending_damage
 	}
 	# The event and its pending damage entries share this list until the tick ends.
 	# Only applied damage can add a recipient, including when two blasts land together.
+	if include_audio_release_ticks and projectile.has("spawn_tick"):
+		impact["release_tick"] = projectile.spawn_tick
 	if include_impact_directions:
 		impact["recipients"] = []
 	_emit(tick, "hit", impact)
@@ -774,13 +779,16 @@ func _apply_damage(pending_damage: Array, tick: int) -> void:
 		target["hp"] = maxf(0.0, float(target["hp"]) - amount)
 		if entry.has("recipients") and amount > 0.0:
 			entry.recipients.append(String(entry.target_id))
-		_emit(tick, "damage", {
+		var damage_event := {
 			"source_id": String(entry["source_id"]),
 			"target_id": String(entry["target_id"]),
 			"amount": amount,
 			"position": entry["position"],
 			"kind": String(entry["kind"])
-		})
+		}
+		if include_audio_release_ticks and entry.has("release_tick"):
+			damage_event["release_tick"] = entry.release_tick
+		_emit(tick, "damage", damage_event)
 	for unit in _units:
 		if float(unit["hp"]) > 0.0:
 			continue
@@ -1420,7 +1428,9 @@ static func _ticks_for_seconds(seconds: float) -> int:
 	return int(ceil(seconds / STEP - 1e-6))
 
 
-func _emit_contact(tick: int, hit: Dictionary, approach: Vector2) -> void:
+func _emit_contact(tick: int, hit: Dictionary, approach: Vector2, release_tick := -1) -> void:
+	if include_audio_release_ticks and release_tick >= 0:
+		hit["release_tick"] = release_tick
 	if include_impact_directions:
 		hit["incoming"] = approach.normalized()
 	_emit(tick,"hit",hit)

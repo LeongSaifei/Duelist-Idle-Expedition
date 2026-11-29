@@ -173,6 +173,31 @@ func _test_audio_service_and_buses() -> void:
 	svc.audio.clear_ambient_duck()
 	check(is_equal_approx(AudioServer.get_bus_volume_db(amb_idx), linear_to_db(0.5)), "AudioService clear_ambient_duck restores base dB")
 
+	var mono := UiAudio._build_page_flip()
+	var left := UiAudio._side_sample(mono, -1)
+	var right := UiAudio._side_sample(mono, 1)
+	var pcm := mono.data
+	var offset := 0
+	while offset < pcm.size() - 2 and absi(pcm.decode_s16(offset)) < 500:
+		offset += 2
+	var left_peak := absi(left.data.decode_s16(2 * offset))
+	var right_peak := absi(right.data.decode_s16(2 * offset + 2))
+	check(left.stereo and right.stereo and left_peak == right_peak and left_peak > absi(left.data.decode_s16(2 * offset + 2)), "battle spatial samples favor opposite stereo channels")
+	ua.clear_requested_log()
+	ua.play_expedition("armor_hit", -20, -1)
+	ua.play_expedition("armor_hit", -20, -1)
+	ua.play_expedition("armor_hit", -20, 1)
+	check(ua.recent_requested_kinds.count("armor_hit") == 2, "battle coalesces same-side impacts while accepting the opposite side")
+	check(not ua.play_expedition("blade_sweep", -22, 0), "mixed ordinary cues share a global window")
+	check(ua.play_expedition("boss_windup", -19, 0), "boss warning bypasses a saturated ordinary window")
+	check(ua.play_expedition("ally_down", -17, -1), "ally fall bypasses a saturated window")
+	check(ua.play_expedition("victory_stamp", -14, 0), "settlement bypasses a saturated window")
+	check(ua.battle_mix_busy() == false, "ordinary cue count alone does not suppress the score")
+	for i in 4:
+		ua.play_expedition("heavy_hit", -19, 0)
+	check(ua.battle_mix_busy(), "dense impact attempts thin the score even if the impact never takes a voice")
+	ua._background_window.clear()
+	ua._battle_window.clear()
 	ua.clear_requested_log()
 	svc.bus.emit_audio(AudioService.DOMAIN_FORGE, "forge_anvil")
 	check(ua.last_requested_kind == "forge_anvil", "AppEventBus.audio_requested routes through AudioService -> UiAudio.play_domain")

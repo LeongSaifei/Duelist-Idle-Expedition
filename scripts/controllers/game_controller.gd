@@ -175,6 +175,8 @@ func perform(action: String, id: String) -> Dictionary:
 		view.show_message(result.reason)
 	if not refreshed:
 		refresh()
+	if result.ok and is_instance_valid(view) and view.has_method("play_action_success"):
+		view.play_action_success(action, id)
 	if result.ok and action == "npc_interact":
 		if services != null and services.bus != null:
 			services.bus.emit_npc_feedback(result)

@@ -1434,7 +1434,7 @@ func _fill_smelt_bench() -> void:
 		CopyFormat.amount_exact(in_amt), CopyFormat.resource_icon(_smelt_from),
 		CopyFormat.amount_exact(gold_need), CopyFormat.amount_exact(out_amt), CopyFormat.resource_icon(_smelt_to)]
 	_configure_primary_seal(CopyFormat.meta(Glossary.verb("smelt"), "+%d %s" % [out_amt, Data.material_name(_smelt_to)]), can_smelt, fee_txt, " / ".join(miss), func():
-		_emit_forge("forge_smelt", "%s@%s@%d" % [_smelt_from, _smelt_to, _smelt_batches], "smelt", "furnace_bellows", GameText.forge_ui("forge_page.fill_smelt_bench_5")))
+		_emit_forge("forge_smelt", "%s@%s@%d" % [_smelt_from, _smelt_to, _smelt_batches], "smelt", "focus_tick", GameText.forge_ui("forge_page.fill_smelt_bench_5")))
 
 
 func _build_smelt_picker_col(heading: String, is_source: bool, mats: Dictionary, accent: Color) -> VBoxContainer:

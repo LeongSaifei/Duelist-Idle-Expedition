@@ -160,6 +160,13 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var music := game.get_node("CampMusic")
 	for key in music.Scores.TRACKS:
 		var score: Dictionary = music.Scores.TRACKS[key]
+		if key == "battle":
+			check.call(score.piano.size() == 16 and score.piano.size() == score.bass.size() and score.piano.size() == score.organ.size() and score.piano.size() == score.answer.size() and score.piano.size() == score.drums.size(), "audio: battle score has four written phrases")
+			for bar in score.piano.size():
+				check.call(score.piano[bar].size() == 8 and score.bass[bar].size() == 8 and score.answer[bar].size() == 8 and score.organ[bar].size() == 3 and score.drums[bar].length() == 8, "audio: battle parts fit bar %d" % bar)
+				for hit in score.drums[bar]:
+					check.call(hit == "." or music.Ensemble.BATTLE_DRUMS.has(hit), "audio: playable battle percussion")
+			continue
 		var pulses: int = score.bass.size()
 		check.call(score.arpeggio.size() == pulses and score.rhythm.length() == pulses and score.thirds.size() == score.roots.size(), "audio: accompaniment fits the metre and harmony of " + key)
 		for answer in score.answers:
@@ -167,6 +174,13 @@ func run(tree: SceneTree, check: Callable) -> void:
 		for hit in score.rhythm:
 			check.call(hit == "." or music.Ensemble.DRUMS.has(hit), "audio: playable percussion in " + key)
 	check.call(music.fighting and music.track_id == "battle", "audio: actual combat selects its own score")
+	game.expedition.team_snaps[0] = snapshot.merged({"wave_seconds": 40.0, "wave_elapsed": 30.0, "playback_speed": 2.0})
+	check.call(game.expedition.battle_music_context().get("climax", false), "audio: double-speed combat triggers the climax before its real-time deadline")
+	var near_finish := {"wave_seconds": 25.0, "wave_elapsed": 8.0, "units": [
+		{"team": "red", "hp": 90, "max_hp": 100}, {"team": "blue", "hp": 30, "max_hp": 100}]}
+	game.expedition.team_snaps[0] = snapshot.merged(near_finish, true)
+	check.call(game.expedition.battle_music_context().get("climax", false), "audio: a wounded last enemy triggers the climax before the timer")
+	game.expedition.team_snaps[0] = snapshot
 	music.step = 5
 	game._navigate("settings")
 	check.call(game.music == music and music.track_id == "settings" and not music.fighting, "audio: settings has its own score")

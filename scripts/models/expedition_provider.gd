@@ -673,6 +673,7 @@ func _decorate_snapshot(snap: Dictionary) -> Dictionary:
 	snap["progress"] = _fraction(snap)
 	snap["paused"] = paused
 	snap["playback_speed"] = playback_speed
+	snap["encounter_id"] = _seed - 1
 	var names := {}
 	var stats: Dictionary = snap.get("unit_stats", {})
 	for unit_id in stats:

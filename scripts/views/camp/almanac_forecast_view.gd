@@ -17,6 +17,7 @@ const FORECAST_DAYS := AlmanacContract.FORECAST_DAYS
 
 signal back_requested
 signal jump_to_day_requested(day_num: int)
+signal weather_preview_requested(rates: Vector2, wind: float)
 signal weather_prayer_toggled(mode: String)
 signal sound_requested(kind: String)
 signal quick_back_requested
@@ -395,6 +396,7 @@ func lock_row(row_idx: int, play_audio := true) -> void:
 		thermal_curve.clear_scrub()
 	if play_audio and changed:
 		sound_requested.emit(AlmanacContract.SOUND_FOCUS_TICK)
+		_preview_selected_weather(target)
 	refresh_left_folio()
 
 
@@ -435,12 +437,24 @@ func set_selected_row(idx: int, play_audio := false) -> void:
 			rows[i].queue_redraw()
 	if play_audio and changed and selected_row >= 0:
 		sound_requested.emit(AlmanacContract.SOUND_FOCUS_TICK)
+		_preview_selected_weather(selected_row)
 	var ctx := _ctx()
 	if String(ctx.get("view_mode", "calendar")) == "forecast" and next_idx >= 0:
 		if thermal_curve != null and thermal_curve.pinned:
 			_was_curve_pinned = false
 			thermal_curve.clear_scrub()
 		refresh_left_folio()
+
+
+func _preview_selected_weather(offset: int) -> void:
+	var ctx := _ctx()
+	var calendar = ctx.get("calendar")
+	if ctx.get("view_mode", "") != "forecast" or calendar == null:
+		return
+	var day := int(ctx.get("today_day_num", 1)) + offset
+	var weather := int(ctx.get("live_weather", 0)) if offset == 0 else int(calendar.conditions(day, false).get("weather", 0))
+	var rates := Calendar.default_rates(weather)
+	weather_preview_requested.emit(rates, calendar.wind_at(day, 720.0, offset == 0))
 
 
 func _on_countdown_input(event: InputEvent) -> void:

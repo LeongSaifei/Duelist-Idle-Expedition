@@ -305,7 +305,7 @@ func _build_oil_row(entry: Dictionary, active_id: String, active_charges: int) -
 	detail_line.add_child(stock_lbl)
 
 	btn.pressed.connect(func():
-		sound_requested.emit("oil_apply", -15.0)
+		sound_requested.emit("paper", -19.0)
 		oil_apply_requested.emit(oid, _selected_team)
 		close())
 	return btn

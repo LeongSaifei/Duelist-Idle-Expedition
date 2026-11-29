@@ -517,7 +517,6 @@ static func _build_room_top_bar(host: Control) -> void:
 		GameText.camp_ui("camp_management_interiors.build_room_top_bar.host_ledger_btn_2"))
 	host.ledger_btn.hide()
 	host.ledger_btn.pressed.connect(func():
-		host.sound_requested.emit("paper")
 		host.set_ledger_open(not host.ledger_open))
 	left_rail.add_child(host.ledger_btn)
 

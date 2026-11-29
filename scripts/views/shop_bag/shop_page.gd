@@ -656,7 +656,7 @@ func _fill_daily_stall() -> void:
 	var cost_txt := GameText.shop_bag_ui("shop_page.fill_daily_stall.cost_txt", true) % [int(cur.price), int(cur.orig_price), disc_note]
 	var slot_i := _sel_daily_slot
 	_configure_seal(GameText.shop_bag_ui("shop_page.fill_daily_stall") % int(cur.price), bool(act.ok), cost_txt, String(act.reason), func():
-		sound_requested.emit("seal")
+		sound_requested.emit("focus_tick")
 		stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_daily_stall_2"))
 		stage.trigger_fx("daily", true)
 		shop_action_requested.emit("shop_buy_daily", str(slot_i)), true)
@@ -794,7 +794,7 @@ func _fill_staples_shelves() -> void:
 	var sid := String(sel_row.id)
 	var sq := _staple_qty
 	_configure_seal(GameText.shop_bag_ui("shop_page.fill_staples_shelves") % sq, reason.is_empty(), GameText.shop_bag_ui("shop_page.fill_staples_shelves_2", true) % total, reason, func():
-		sound_requested.emit("seal")
+		sound_requested.emit("focus_tick")
 		stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_daily_stall_2"))
 		stage.trigger_fx("staples", true)
 		shop_action_requested.emit("shop_buy_staple", "%s@%d" % [sid, sq]))
@@ -1008,7 +1008,7 @@ func _fill_sell_counter() -> void:
 	var ruid := int(sel_row.get("uid", 0))
 	var sq := _sell_qty
 	_configure_seal(GameText.shop_bag_ui("shop_page.fill_sell_counter_5") % payout, true, GameText.shop_bag_ui("shop_page.fill_sell_counter_6", true) % [payout, int(sel_row.unit_price), bonus_note], "", func():
-		sound_requested.emit("seal")
+		sound_requested.emit("focus_tick")
 		stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_sell_counter_7"))
 		stage.trigger_fx("sell", true)
 		if kind == "item":
@@ -1026,7 +1026,7 @@ func _fill_sell_counter() -> void:
 		ForgeButtons.style_quiet_salvage(dup_btn, false)
 		UI.button_icon(dup_btn, UI.resource_symbol("gold"), 14)
 		dup_btn.pressed.connect(func():
-			sound_requested.emit("seal")
+			sound_requested.emit("focus_tick")
 			stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_sell_counter_7"))
 			stage.trigger_fx("sell", true)
 			shop_action_requested.emit("shop_sell_curios_all", ""))
@@ -1137,7 +1137,7 @@ func _fill_caravan_stall() -> void:
 	if not cur_bought and not payment.is_empty():
 		cost_line = CopyFormat.meta(payment, cost_line)
 	_configure_seal(btn_txt, can_buy, cost_line, String(act.get("reason", "")), func():
-		sound_requested.emit("seal")
+		sound_requested.emit("focus_tick")
 		stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_daily_stall_2"))
 		stage.trigger_fx("daily", true)
 		shop_action_requested.emit("camp_caravan_buy", cur_id))

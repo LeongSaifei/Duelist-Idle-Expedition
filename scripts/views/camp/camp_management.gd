@@ -562,10 +562,10 @@ func _on_stage_gui_input(event: InputEvent) -> void:
 				var hub_d: Dictionary = _full_snapshot.get("camp_hub", {})
 				var oc_id := String(hub_d.get("ritual_id", ""))
 				art.trigger_ritual_celebration(oc_id)
-				sound_requested.emit("ritual_bells")
 				if not oc_id.is_empty() and not bool(hub_d.get("ritual_claimed", false)):
 					festival_ritual_requested.emit(oc_id)
 				elif not oc_id.is_empty():
+					sound_requested.emit("focus_tick")
 					show_notice(GameText.camp_ui("camp_management.on_stage_gui_input") % String(hub_d.get("ritual_title", GameText.camp_ui("camp_management.on_stage_gui_input_2"))))
 				return
 			if not prop_hit.is_empty():
@@ -641,7 +641,6 @@ func handle_shortcut(event: InputEventKey, viewport: Viewport) -> bool:
 		open_drawer(target)
 		return true
 	if active_drawer == "store" and kc in [KEY_TAB, KEY_L]:
-		sound_requested.emit("paper")
 		set_ledger_open(not ledger_open)
 		return true
 	if active_drawer == "expansion":
@@ -947,7 +946,10 @@ func toggle_drawer(tab: String) -> void:
 
 
 func set_ledger_open(open: bool) -> void:
+	var was_open := ledger_open
 	ledger_open = open and active_drawer == "store"
+	if ledger_open and not was_open and is_visible_in_tree():
+		sound_requested.emit("ledger_open")
 	if ledger_dismiss != null:
 		ledger_dismiss.visible = ledger_open
 	if ledger_popover != null:
@@ -1125,9 +1127,14 @@ func open_drawer(tab: String, instant := false) -> void:
 			teahouse_stage.set_selected_candidate("", false)
 			teahouse_stage.set_drawer_transition(0.0, 0.0, false)
 
+	var audible_transition := prev != next and is_visible_in_tree()
+	if audible_transition:
+		sound_requested.emit("shoji_slide")
 	var can_animate := not instant and motion_enabled and is_visible_in_tree() and size.x > 80.0 and size.y > 80.0
 	if not can_animate or kind == "main_hall_drawer" or kind == "instant":
 		_apply_room_state(next, prev, can_animate)
+		if audible_transition:
+			sound_requested.emit("shoji_settle")
 		return
 
 	# Animated shoji-screen spatial transition!
@@ -1183,6 +1190,8 @@ func _set_shoji_progress(val: float) -> void:
 
 
 func _finish_room_transition() -> void:
+	if is_visible_in_tree():
+		sound_requested.emit("shoji_settle")
 	transition_active = false
 	_transition_tween = null
 	_pending_room = ""

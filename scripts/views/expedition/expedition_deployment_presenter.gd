@@ -157,7 +157,7 @@ static func _drop_data(host: Control, at: Vector2, data: Variant) -> void:
 	if is_instance_valid(host._overlay):
 		host._overlay.queue_redraw()
 	if bool(state.valid) and not hero_id.is_empty():
-		host.sfx_requested.emit("wood", -15.0)
+		host.sfx_requested.emit("wood", -15.0, 0)
 		host.bench_drop_requested.emit(hero_id, target_cell)
 	else:
 		var reason  := String(state.reason)
@@ -182,7 +182,7 @@ static func _gui_input(host: Control, event: InputEvent) -> void:
 					host._drag_screen_pos = event.position
 					host._drag_hover_cell = ArtLayout.cell_at(host._board_rect(), Vector2i(host._cols, host._rows), event.position)
 					host.mouse_default_cursor_shape = Control.CURSOR_DRAG
-					host.sfx_requested.emit("paper", -18.0)
+					host.sfx_requested.emit("paper", -18.0, 0)
 					host.queue_redraw()
 					if is_instance_valid(host._overlay):
 						host._overlay.queue_redraw()
@@ -191,7 +191,7 @@ static func _gui_input(host: Control, event: InputEvent) -> void:
 				var clicked_any  = _unit_at(host, event.position, false)
 				if not clicked_any.is_empty():
 					var cid  = host._unit_key(clicked_any)
-					host.sfx_requested.emit("paper", -18.0)
+					host.sfx_requested.emit("paper", -18.0, 0)
 					host.set_pinned_unit("" if host._pinned_unit_id == cid else cid)
 					host.accept_event()
 					return
@@ -208,7 +208,7 @@ static func _gui_input(host: Control, event: InputEvent) -> void:
 			var clicked  = _unit_at(host, event.position, false)
 			if not clicked.is_empty():
 				var uid  = host._unit_key(clicked)
-				host.sfx_requested.emit("paper", -18.0)
+				host.sfx_requested.emit("paper", -18.0, 0)
 				host.set_pinned_unit("" if host._pinned_unit_id == uid else uid)
 				host.accept_event()
 				return
@@ -221,7 +221,7 @@ static func _gui_input(host: Control, event: InputEvent) -> void:
 			if not ally_rc.is_empty():
 				var recall_id  := str(ally_rc.get("hero_id", ""))
 				if not recall_id.is_empty():
-					host.sfx_requested.emit("wood", -16.0)
+					host.sfx_requested.emit("wood", -16.0, 0)
 					host.deployment_recall_requested.emit(recall_id)
 					host.accept_event()
 					return
@@ -269,10 +269,10 @@ static func _finish_deploy_drag(host: Control, release_pos: Vector2) -> void:
 			host.set_pinned_unit("" if host._pinned_unit_id == dragged_id else dragged_id)
 		return
 	if bool(state.valid):
-		host.sfx_requested.emit("wood", -15.0)
+		host.sfx_requested.emit("wood", -15.0, 0)
 		host.deployment_drop_requested.emit(hero_id, target_cell)
 	elif bool(state.get("recall", false)):
-		host.sfx_requested.emit("wood", -16.0)
+		host.sfx_requested.emit("wood", -16.0, 0)
 		host.deployment_recall_requested.emit(hero_id)
 	else:
 		var reason  := String(state.reason)

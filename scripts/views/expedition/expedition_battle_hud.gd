@@ -764,9 +764,21 @@ static func _update_hud(host: Control, snapshot: Dictionary, previous: Dictionar
 
 	var wave_index := int(snapshot.get("wave", 0))
 	var previous_wave := int(previous.get("wave", 0))
-	var same_battle: bool = not previous.is_empty() and previous.get("phase", "combat") != "deploy" \
+	var same_encounter: bool = not previous.is_empty() \
 		and previous.get("stage_id", previous.get("stage")) == snapshot.get("stage_id", snapshot.get("stage")) \
 		and int(previous.get("team", 0)) == int(snapshot.get("team", 0))
+	var same_battle: bool = same_encounter and previous.get("phase", "combat") != "deploy"
+	if live and not snapshot.get("finished", false) and host.is_visible_in_tree() and host.get_window().visible \
+		and (DisplayServer.get_name() == "headless" or host.get_window().mode != Window.MODE_MINIMIZED):
+		if same_encounter and previous.get("phase") == "deploy" and wave_index == 0:
+			host.sound_requested.emit("battle_start", -15.5)
+		elif same_battle and bool(snapshot.get("paused", false)) != bool(previous.get("paused", false)):
+			host.sound_requested.emit("battle_pause" if snapshot.get("paused", false) else "battle_resume", -19.0)
+	var previous_left := float(previous.get("wave_seconds", 0.0)) - float(previous.get("wave_elapsed", 0.0))
+	if timeout_warn and previous_left > 5.0 and same_battle and wave_index == previous_wave \
+		and host.command_menu_available and host.is_visible_in_tree() and host.get_window().visible \
+		and (DisplayServer.get_name() == "headless" or host.get_window().mode != Window.MODE_MINIMIZED):
+		host.sound_requested.emit("timeout_warning", -18.0)
 	if not same_battle or not host.command_menu_available or wave_index < previous_wave:
 		if not host._wave_notice_timer.is_stopped():
 			_clear_wave_notice(host, true)
@@ -793,7 +805,8 @@ static func _update_hud(host: Control, snapshot: Dictionary, previous: Dictionar
 		return
 	host._settling = true
 	if host._saw_combat and host.is_visible_in_tree() and host.get_window().visible:
-		host.sound_requested.emit("victory_stamp" if host._last_won else "defeat_drum", -14.0 if host._last_won else -16.0)
+		var cue := settlement_cue(settlement, host._last_won)
+		host.sound_requested.emit(cue, -14.0 if cue == "victory_stamp" else -16.0)
 	if not host._saw_combat or not host._motion_enabled or not host.is_visible_in_tree() or not host.get_window().visible:
 		host._finish_ending()
 		return
@@ -1020,3 +1033,11 @@ static func _style_hud_action(host: Control, button: Button) -> void:
 	button.add_theme_stylebox_override("pressed", pressed)
 	button.add_theme_stylebox_override("hover_pressed", pressed)
 	UI.set_icon_surface(button, &"light")
+
+static func settlement_cue(settlement: Dictionary, won: bool) -> String:
+	if won:
+		return "mutual_stamp" if settlement.get("mutual", false) else "victory_stamp"
+	match settlement.get("defeat_reason", ""):
+		"timeout": return "timeout_drum"
+		"wipe": return "wipe_drum"
+		_: return "defeat_drum"

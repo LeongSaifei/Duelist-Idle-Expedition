@@ -68,6 +68,7 @@ const MINUTES_PER_DAY := 1440
 const STARTING_GAME_SECONDS := 400.0
 var game_seconds := STARTING_GAME_SECONDS
 var _clock_synced := false
+var _ambient_weather_wait := 0.0
 var clock_offset_seconds := 0.0
 var preview_minute := -1
 ## 顶栏仅展示基础货币，其余高级资材由悬停展开的第二行呈现；术语与顺序统一取自 UI.Resources / Glossary。
@@ -469,6 +470,12 @@ func advance_game_clock(delta: float) -> void:
 	var curr_day := Calendar.game_day(maxf(0.0, game_seconds + clock_offset_seconds))
 	if preview_minute < 0 and curr_day != prev_day:
 		_sync_daylight()
+	elif not is_processing() and weather.active and is_instance_valid(ambient_audio) and ambient_audio.has_audible_space():
+		_ambient_weather_wait -= delta
+		if _ambient_weather_wait <= 0.0:
+			_ambient_weather_wait = 0.5
+			weather.sample(Time.get_unix_time_from_system())
+			_sync_ambient_conditions()
 
 
 func restore_environment(values: Dictionary) -> void:
@@ -550,7 +557,13 @@ func set_ambient_audio_enabled(enabled: bool) -> void:
 	if is_instance_valid(ambient_audio):
 		ambient_audio.set_enabled(enabled)
 		if enabled:
-			ambient_audio.set_conditions(weather.rates.x, wind, int(conditions.get("season", 0)), daylight.x, weather.rates.y, weather.storm.y, active_festival_id, active_event_id, active_term_decor, temperature)
+			_sync_ambient_conditions()
+
+func _sync_ambient_conditions() -> void:
+	if is_instance_valid(ambient_audio):
+		ambient_audio.set_conditions(weather.rates.x, wind, int(conditions.get("season", 0)), daylight.x,
+			weather.rates.y, weather.storm.y, active_festival_id, active_event_id, active_term_decor, temperature)
+
 
 func _sync_weather_visibility() -> void:
 	if WeatherMotion.visible(self) and not conditions.is_empty():
@@ -561,6 +574,7 @@ func _sync_weather_visibility() -> void:
 
 func _update_weather(now: float) -> void:
 	weather.sample(now)
+	_sync_ambient_conditions()
 	var dock_visible := WeatherMotion.visible(self)
 	if dock_visible:
 		scenery.get_node("FallingLeaves").set_surface(weather.wetness + weather.ice, weather.snow_depth.y)
@@ -594,7 +608,7 @@ func set_motion_enabled(enabled: bool) -> void:
 	_weather_motion_enabled = enabled
 	WeatherMotion.sync(self, weather.active and enabled)
 	if is_instance_valid(ambient_audio):
-		ambient_audio.ornaments = enabled
+		ambient_audio.set_ornaments(enabled)
 	TextureMotion.apply(self, enabled)
 	if is_instance_valid(scenery) and scenery.has_method("set_motion_enabled"):
 		scenery.set_motion_enabled(enabled)
@@ -699,8 +713,7 @@ func _sync_daylight(explicit_game_seconds := -1.0, manual := false, saved: Dicti
 	var intra_mist: float = float(intra_dict.get("mist_boost", 0.0))
 	if intra_mist > 0.01 and calendar.weather_override < 0:
 		RenderingServer.global_shader_parameter_set(&"camp_climate", Vector4(conditions.season, weather.sky.x, weather.sky.y, clampf(weather.sky.z + intra_mist, 0.0, 2.0)))
-	if is_instance_valid(ambient_audio):
-		ambient_audio.set_conditions(weather.rates.x, wind, season, daylight.x, weather.rates.y, weather.storm.y, active_festival_id, active_event_id, active_term_decor, temperature)
+	_sync_ambient_conditions()
 	RenderingServer.global_shader_parameter_set(&"camp_night_schedule", Calendar.night_schedule_vec4(current_minute, 0.5, sun_sr, sun_ss))
 	if dock_visible:
 		_sync_facility_lighting()

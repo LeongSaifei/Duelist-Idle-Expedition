@@ -15,6 +15,7 @@ signal speed_requested(speed: float)
 signal battle_view_requested(index: int)
 signal settle_action(action: String)
 signal sound_requested(kind: String, volume_db: float)
+signal positioned_sound_requested(kind: String, volume_db: float, side: int)
 ## 结算面板点击新收录魔物直达图鉴。
 signal codex_requested(visual_id: String)
 ## 结算面板点击拾得的风雅珍玩直达行囊。
@@ -163,7 +164,11 @@ func _ready() -> void:
 	battle_view.visible = false
 	battle_view.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(battle_view)
-	battle_view.sfx_requested.connect(func(kind: String, vol: float): sound_requested.emit(kind, vol))
+	battle_view.sfx_requested.connect(func(kind: String, vol: float, side: int):
+		if kind in ["wood", "paper"]:
+			sound_requested.emit(kind, vol)
+		else:
+			positioned_sound_requested.emit(kind, vol, side))
 	battle_view.deployment_drop_requested.connect(func(hero_id: String, cell: Vector2i): deployment_move_requested.emit(hero_id, cell))
 	battle_view.bench_drop_requested.connect(func(hero_id: String, cell: Vector2i): deployment_bench_drop_requested.emit(hero_id, cell))
 	battle_view.deployment_recall_requested.connect(func(hero_id: String): deployment_recall_requested.emit(hero_id))
