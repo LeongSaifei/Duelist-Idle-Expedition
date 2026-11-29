@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cy0rdpml00pty"
+path="res://.godot/imported/002.png-ecfa4f0cf826278a7e0ba8d49c98f1dc.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Guardian/Death/002.png"
+dest_files=["res://.godot/imported/002.png-ecfa4f0cf826278a7e0ba8d49c98f1dc.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,10 +1,10 @@
 extends RefCounted
 ## Art catalog only. Gameplay modules bind members with hero.visual_id.
-const CATALOG := "res://assets/animations/characters/catalog.json"
-const GALLERY_CATALOG := "res://assets/animations/characters/gallery_catalog.json"
+const CATALOG := "res://assets/characters/catalog.json"
+const GALLERY_CATALOG := "res://assets/characters/gallery_catalog.json"
 const Names = preload("res://scripts/models/character_names.gd")
 const CATEGORIES := Names.CATEGORIES
-const GROUPS := Names.GROUPS
+
 static var ACTIONS: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/interface.json").data["character_library.actions"])
 var entries: Dictionary = {}
 var _frames: Dictionary = {}

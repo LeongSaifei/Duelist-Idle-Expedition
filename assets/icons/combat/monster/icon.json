@@ -1,0 +1,9 @@
+{
+  "caption": "魔物",
+  "gesture": "鬼面眼神眯起，獠牙轻动",
+  "duration": 0.9,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "monster"
+}

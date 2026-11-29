@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://c062ulbte8rh1"
+path="res://.godot/imported/001.png-c05efe02fed2467b7f1e85135728fa23.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/MireFiend/Walk/001.png"
+dest_files=["res://.godot/imported/001.png-c05efe02fed2467b7f1e85135728fa23.res"]
+
+[params]
+
+process/fix_alpha_border=true

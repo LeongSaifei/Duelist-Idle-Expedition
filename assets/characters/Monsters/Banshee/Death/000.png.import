@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bb1u4ow8374om"
+path="res://.godot/imported/000.png-1bec35828195c5b4bf0bc289c40fe6ea.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Banshee/Death/000.png"
+dest_files=["res://.godot/imported/000.png-1bec35828195c5b4bf0bc289c40fe6ea.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://gfctxaku07gs"
+path="res://.godot/imported/004.png-225cb4f40fd95b008931413236d46111.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Krakenspawn/Ink/004.png"
+dest_files=["res://.godot/imported/004.png-225cb4f40fd95b008931413236d46111.res"]
+
+[params]
+
+process/fix_alpha_border=true

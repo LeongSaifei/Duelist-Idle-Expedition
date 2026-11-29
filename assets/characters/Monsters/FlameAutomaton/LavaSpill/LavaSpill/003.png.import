@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b26mfpecpit3o"
+path="res://.godot/imported/003.png-0b98f15d05144e281850f6b3dae30bde.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/FlameAutomaton/LavaSpill/LavaSpill/003.png"
+dest_files=["res://.godot/imported/003.png-0b98f15d05144e281850f6b3dae30bde.res"]
+
+[params]
+
+process/fix_alpha_border=true

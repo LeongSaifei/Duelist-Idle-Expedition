@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bgwvq5sx21mh0"
+path="res://.godot/imported/005.png-03f1f6d7df3ded0aa1389d970227009a.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/ClockworkKing/GearBurst/GearBurst/005.png"
+dest_files=["res://.godot/imported/005.png-03f1f6d7df3ded0aa1389d970227009a.res"]
+
+[params]
+
+process/fix_alpha_border=true

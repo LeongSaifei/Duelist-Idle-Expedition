@@ -1,0 +1,9 @@
+{
+  "caption": "刷新天赋",
+  "gesture": "签筒保持稳固，竹签上下错落抽动",
+  "duration": 0.95,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "refresh"
+}

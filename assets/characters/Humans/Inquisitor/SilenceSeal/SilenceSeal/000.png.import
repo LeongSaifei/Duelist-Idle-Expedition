@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://banwxajb28i4y"
+path="res://.godot/imported/000.png-3ebeafb01101b83a59adb80d76a024ca.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Inquisitor/SilenceSeal/SilenceSeal/000.png"
+dest_files=["res://.godot/imported/000.png-3ebeafb01101b83a59adb80d76a024ca.res"]
+
+[params]
+
+process/fix_alpha_border=true

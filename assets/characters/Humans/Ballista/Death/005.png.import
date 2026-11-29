@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cxfpwwhrrqnkn"
+path="res://.godot/imported/005.png-08511160fa3a5fdb0f0989db1a657698.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Ballista/Death/005.png"
+dest_files=["res://.godot/imported/005.png-08511160fa3a5fdb0f0989db1a657698.res"]
+
+[params]
+
+process/fix_alpha_border=true

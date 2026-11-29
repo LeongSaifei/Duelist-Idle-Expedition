@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://0g4v3egfx5hp"
+path="res://.godot/imported/007.png-8ff12f79b12a10274c20891b6e3921b2.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Cannoneer/Idle/007.png"
+dest_files=["res://.godot/imported/007.png-8ff12f79b12a10274c20891b6e3921b2.res"]
+
+[params]
+
+process/fix_alpha_border=true

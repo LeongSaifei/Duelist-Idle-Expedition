@@ -4,17 +4,15 @@
 
 本文件是本仓库新增、移动、生成、引用素材时的统一目录规范。先检查已有目录及本文件，再确定输出位置；不要根据口头名称或记忆另建近似目录。
 
-## 1. 图片素材与 Godot 动画资源分开
+## 1. 角色按实体归档，图标与背景按用途归档
 
 | 类别 | 正式位置 | 存放内容 |
 | --- | --- | --- |
-| 图标原图 | `assets/ui/icons/source/` | 原始 SVG、静态 PNG 等图片，静态图标清单及对应 `.import` |
-| 图标动画图片 | `assets/ui/icons/frames/` | PNG 帧图集或序列帧、动作素材清单及对应 `.import` |
-| 图标 Godot 动画 | `assets/animations/icons/` | `SpriteFrames`、`AnimatedTexture`、关联 `AtlasTexture` 等 `.tres` / `.res`，必要的动画组件场景 |
-| 角色图片 | `assets/sprites/` | 按类别、系谱、角色、动作组织的正式 PNG |
-| 角色 Godot 动画 | `assets/animations/characters/` | SpriteFrames、可复用角色场景、角色图录及动画元数据 |
+| 图标与动画 | `assets/icons/` | 按用途与 ID 存放静态图和可选悬停图集，专题图集保留自己的切片信息 |
+| 角色图片 | `assets/characters/` | 按类别、角色、动作组织的正式 PNG；角色的动画定义与图片放在同一个目录 |
+| 角色 Godot 动画 | `assets/characters/` | SpriteFrames、可复用角色场景、角色图录及动画元数据 |
 | 背景图片 | `assets/backgrounds/` | 原图、参考图、制作源图、帧图片、图集、预览与图片元数据，各自分目录 |
-| 背景 Godot 动画 | `assets/animations/backgrounds/` | 静态纹理定义、动画纹理定义和可复用动画场景 |
+| 背景 Godot 动画 | `assets/backgrounds/animations/` | 静态纹理定义、动画纹理定义和可复用动画场景 |
 | UI 主题与样式 | `assets/ui/` 中相应样式目录 | Theme、StyleBox 等非动画资源；不能仅因后缀是 `.tres` 就搬进动画目录 |
 | 战斗背景 Shader | `assets/shaders/battle/` | `.gdshader`、共享 `.gdshaderinc` 与使用说明；不放入图片或动画资源目录 |
 | 字体 | `assets/fonts/` | 字体原文件、运行封装与角色配置，按各自子目录保存 |
@@ -22,42 +20,14 @@
 | 历史素材 | `archive/` | 被替代的源图和历史版本，不作为当前运行依赖 |
 | 临时与检查输出 | `.local/artifacts/`、`.local/outputs/` | 中间构建数据、临时帧截图与本地检查结果，不作为运行依赖 |
 
-**动画资源目录统一拼写为 `assets/animations/`，使用复数。禁止创建 `assets/animation/`。** `docs/animation/` 是历史美术资料目录，不作为运行素材目录。
 
 按素材的用途分类，不只看文件后缀。例如 `.tres` 可以是 UI 样式、字体配置或动画资源，分别留在自己的业务目录；PNG 即使包含动画帧，依然是图片素材，应放在相应图片目录。
 
 角色独立编号帧保留完整原图。Godot 的角色帧导入器把可见区域及边缘像素存入运行纹理，并记录原画布尺寸、裁切位置和可见边界。角色发布工具会为新帧配置导入器。手动添加编号帧后可运行 `python tools/sprite_cleanup/configure_pose_imports.py`，再执行 Godot 导入。传统整张动作图继续使用其原有的分帧区域。
 
-## 2. 图标目录的最终结构
+## 2. 图标目录
 
-```text
-assets/
-├── ui/icons/
-│   ├── README.md                  分类索引和扩展步骤
-│   ├── source/
-│   │   ├── catalog.json           ID、分类和原图 / 帧图路径
-│   │   ├── manifest.json          ID 与中文名称
-│   │   ├── resources/ combat/ camp/ controls/ system/ expedition/
-│   │   ├── achievement_categories/
-│   │   ├── achievements/          独立徽章包
-│   │   ├── application/           独立应用图标包
-│   │   └── almanac/               独立历书小徽与岁时印章包
-│   └── frames/
-│       ├── manifest.json          图片与动画元数据
-│       └── 与 source 对齐的用途分类目录
-└── animations/icons/
-    ├── README.md
-    └── icon_animations.tres
-```
-
-- `source/` 与 `frames/` 保留制作阶段分工，下面再按用途分类；原图 / 帧图使用同一分类和稳定 ID，不在根目录散放图片。每个用途目录应有 README。
-- 通用 SVG、成就分类和远征地标在 `source/catalog.json` 中登记 `category`、`source`、`frames`。后两项分别相对 `source/` 与 `frames/`，格式为 `分类/文件名`。生成器统一通过 `tools/icons/icon_paths.py` 读取路径。
-- `source/manifest.json` 记录相同 ID 的中文名称；`frames/manifest.json` 的 `atlas` 相对 `frames/`，`source` 相对 `source/`，包含分类前缀。补充清单放在其分类目录，但仍遵守同样的根目录相对路径规则。
-- 成就徽章 `source/achievements/`、应用图标 `source/application/` 与历书小徽和岁时印章 `source/almanac/` 是索引中显式声明的独立包，继续维护各自的清单与规格，不加入通用 SVG 动画库。
-- 当前只有一套通用图标，不增加 `icons/samurai/` 等风格前缀。分类按含义选择，同一图标不因跨页面使用而复制多份。
-- Godot 动画定义引用分类目录内的图片，不把图片复制到 `assets/animations/icons/`。
-- `.import` 紧邻图片并保留 UID；路径变化要同步更新导入源路径、缓存目标和运行引用。帧顺序、循环、时长、像素密度、锚点与透明背景不因整理目录而改变。
-- 分类规则、注册示例、各类型生成器与维护命令见 [图标目录指南](../assets/ui/icons/README.md)。
+普通图标以 `assets/icons/<用途>/<名字>/icon.svg` 或 `icon.png` 登记一次，动画图集放在同目录的 `hover.png`。运行 `python3 tools/icons/build_icon_index.py` 生成 Godot 资源引用。共享图集、程序绘制图标与普通图标均通过 `UIIcons.texture(id)` 提供给界面。示例、用途分类及专题包见[图标目录指南](../assets/icons/README.md)。
 
 ## 3. 命名和原始文件
 
@@ -104,4 +74,4 @@ Godot --path . -- --smoke-test --keyboard-smoke
 
 `scenes/` 的目录导航见 [场景导航](../scenes/README.md)。根目录只保留 `main.tscn`；营地布局放 `scenes/camp/`，界面窗口、业务页面和复用组件分别放 `scenes/ui/windows/`、`scenes/ui/pages/`、`scenes/ui/components/`，预览 / 调试工具放 `scenes/dev/`。正式界面的组合根为 `scenes/ui/game_view.tscn`。
 
-素材包自带的角色、背景动画场景仍放 `assets/animations/` 中的既有分类。移动游戏场景需要保留 UID、节点资源 ID、布局和已有子场景覆盖，只更新文件位置及相关路径；同步更新运行引用、测试、生成工具和文档，再执行本文件第 5 节的验证。
+角色素材包的场景放入角色目录，背景动画场景放入 `assets/backgrounds/animations/`。移动游戏场景需要保留 UID、节点资源 ID、布局和已有子场景覆盖，只更新文件位置及相关路径；同步更新运行引用、测试、生成工具和文档，再执行本文件第 5 节的验证。

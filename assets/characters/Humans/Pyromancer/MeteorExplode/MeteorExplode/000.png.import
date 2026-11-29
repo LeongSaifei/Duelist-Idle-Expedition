@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dftmxekdj6tkm"
+path="res://.godot/imported/000.png-1fd24474324b1e54253f04ff829c8266.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Pyromancer/MeteorExplode/MeteorExplode/000.png"
+dest_files=["res://.godot/imported/000.png-1fd24474324b1e54253f04ff829c8266.res"]
+
+[params]
+
+process/fix_alpha_border=true

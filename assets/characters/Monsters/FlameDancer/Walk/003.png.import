@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://duk4j0kcsqsja"
+path="res://.godot/imported/003.png-b3255811c52cb0fe08b8249685c579e4.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/FlameDancer/Walk/003.png"
+dest_files=["res://.godot/imported/003.png-b3255811c52cb0fe08b8249685c579e4.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,665 @@
+{
+  "version": 2,
+  "icons": {
+    "back": {
+      "category": "controls",
+      "source": "controls/back/icon.svg",
+      "frames": "controls/back/hover.png"
+    },
+    "book": {
+      "category": "controls",
+      "source": "controls/book/icon.svg",
+      "frames": "controls/book/hover.png"
+    },
+    "close": {
+      "category": "controls",
+      "source": "controls/close/icon.svg",
+      "frames": "controls/close/hover.png"
+    },
+    "confirm": {
+      "category": "controls",
+      "source": "controls/confirm/icon.svg",
+      "frames": "controls/confirm/hover.png"
+    },
+    "fast_forward": {
+      "category": "controls",
+      "source": "controls/fast_forward/icon.svg",
+      "frames": "controls/fast_forward/hover.png"
+    },
+    "join": {
+      "category": "controls",
+      "source": "controls/join/icon.svg",
+      "frames": "controls/join/hover.png"
+    },
+    "next": {
+      "category": "controls",
+      "source": "controls/next/icon.svg",
+      "frames": "controls/next/hover.png"
+    },
+    "pause": {
+      "category": "controls",
+      "source": "controls/pause/icon.svg",
+      "frames": "controls/pause/hover.png"
+    },
+    "play": {
+      "category": "controls",
+      "source": "controls/play/icon.svg",
+      "frames": "controls/play/hover.png"
+    },
+    "previous": {
+      "category": "controls",
+      "source": "controls/previous/icon.svg",
+      "frames": "controls/previous/hover.png"
+    },
+    "replay": {
+      "category": "controls",
+      "source": "controls/replay/icon.svg",
+      "frames": "controls/replay/hover.png"
+    },
+    "room": {
+      "category": "controls",
+      "source": "controls/room/icon.svg",
+      "frames": "controls/room/hover.png"
+    },
+    "search": {
+      "category": "controls",
+      "source": "controls/search/icon.svg",
+      "frames": "controls/search/hover.png"
+    },
+    "amber": {
+      "category": "resources",
+      "source": "resources/amber/icon.svg",
+      "frames": "resources/amber/hover.png"
+    },
+    "ash": {
+      "category": "resources",
+      "source": "resources/ash/icon.svg",
+      "frames": "resources/ash/hover.png"
+    },
+    "dust": {
+      "category": "resources",
+      "source": "resources/dust/icon.svg",
+      "frames": "resources/dust/hover.png"
+    },
+    "coin": {
+      "category": "resources",
+      "source": "resources/gold/icon.svg",
+      "frames": "resources/gold/hover.png"
+    },
+    "hide": {
+      "category": "resources",
+      "source": "resources/hide/icon.svg",
+      "frames": "resources/hide/hover.png"
+    },
+    "iron": {
+      "category": "resources",
+      "source": "resources/iron/icon.svg",
+      "frames": "resources/iron/hover.png"
+    },
+    "metal": {
+      "category": "resources",
+      "source": "resources/metals/icon.svg",
+      "frames": "resources/metals/hover.png"
+    },
+    "reward": {
+      "category": "resources",
+      "source": "resources/reward/icon.svg",
+      "frames": "resources/reward/hover.png"
+    },
+    "wood": {
+      "category": "resources",
+      "source": "resources/wood/icon.svg",
+      "frames": "resources/wood/hover.png"
+    },
+    "armor": {
+      "category": "combat",
+      "source": "combat/armor/icon.svg",
+      "frames": "combat/armor/hover.png"
+    },
+    "defense": {
+      "category": "combat",
+      "source": "combat/defense/icon.svg",
+      "frames": "combat/defense/hover.png"
+    },
+    "health": {
+      "category": "combat",
+      "source": "combat/health/icon.svg",
+      "frames": "combat/health/hover.png"
+    },
+    "inscription": {
+      "category": "combat",
+      "source": "combat/inscription/icon.svg",
+      "frames": "combat/inscription/hover.png"
+    },
+    "monster": {
+      "category": "combat",
+      "source": "combat/monster/icon.svg",
+      "frames": "combat/monster/hover.png"
+    },
+    "oil": {
+      "category": "combat",
+      "source": "combat/oil/icon.svg",
+      "frames": "combat/oil/hover.png"
+    },
+    "pvp": {
+      "category": "combat",
+      "source": "combat/pvp/icon.svg",
+      "frames": "combat/pvp/hover.png"
+    },
+    "skill": {
+      "category": "combat",
+      "source": "combat/skill/icon.svg",
+      "frames": "combat/skill/hover.png"
+    },
+    "speed": {
+      "category": "combat",
+      "source": "combat/speed/icon.svg",
+      "frames": "combat/speed/hover.png"
+    },
+    "weapon": {
+      "category": "combat",
+      "source": "combat/weapon/icon.svg",
+      "frames": "combat/weapon/hover.png"
+    },
+    "almanac": {
+      "category": "camp",
+      "source": "camp/almanac/icon.svg",
+      "frames": "camp/almanac/hover.png"
+    },
+    "bag": {
+      "category": "camp",
+      "source": "camp/bag/icon.svg",
+      "frames": "camp/bag/hover.png"
+    },
+    "bond": {
+      "category": "camp",
+      "source": "camp/bond/icon.svg",
+      "frames": "camp/bond/hover.png"
+    },
+    "camp": {
+      "category": "camp",
+      "source": "camp/camp/icon.svg",
+      "frames": "camp/camp/hover.png"
+    },
+    "classes": {
+      "category": "camp",
+      "source": "camp/classes/icon.svg",
+      "frames": "camp/classes/hover.png"
+    },
+    "doctrine": {
+      "category": "camp",
+      "source": "camp/doctrine/icon.svg",
+      "frames": "camp/doctrine/hover.png"
+    },
+    "ema": {
+      "category": "camp",
+      "source": "camp/ema/icon.svg",
+      "frames": "camp/ema/hover.png"
+    },
+    "expand": {
+      "category": "camp",
+      "source": "camp/expand/icon.svg",
+      "frames": "camp/expand/hover.png"
+    },
+    "forge": {
+      "category": "camp",
+      "source": "camp/forge/icon.svg",
+      "frames": "camp/forge/hover.png"
+    },
+    "gift": {
+      "category": "camp",
+      "source": "camp/gift/icon.svg",
+      "frames": "camp/gift/hover.png"
+    },
+    "home": {
+      "category": "camp",
+      "source": "camp/home/icon.svg",
+      "frames": "camp/home/hover.png"
+    },
+    "member": {
+      "category": "camp",
+      "source": "camp/member/icon.svg",
+      "frames": "camp/member/hover.png"
+    },
+    "party": {
+      "category": "camp",
+      "source": "camp/party/icon.svg",
+      "frames": "camp/party/hover.png"
+    },
+    "recruit": {
+      "category": "camp",
+      "source": "camp/recruit/icon.svg",
+      "frames": "camp/recruit/hover.png"
+    },
+    "refresh": {
+      "category": "camp",
+      "source": "camp/refresh/icon.svg",
+      "frames": "camp/refresh/hover.png"
+    },
+    "shop": {
+      "category": "camp",
+      "source": "camp/shop/icon.svg",
+      "frames": "camp/shop/hover.png"
+    },
+    "smelt": {
+      "category": "camp",
+      "source": "camp/smelt/icon.svg",
+      "frames": "camp/smelt/hover.png"
+    },
+    "tea": {
+      "category": "camp",
+      "source": "camp/tea/icon.svg",
+      "frames": "camp/tea/hover.png"
+    },
+    "training": {
+      "category": "camp",
+      "source": "camp/training/icon.svg",
+      "frames": "camp/training/hover.png"
+    },
+    "upgrade": {
+      "category": "camp",
+      "source": "camp/upgrade/icon.svg",
+      "frames": "camp/upgrade/hover.png"
+    },
+    "map": {
+      "category": "expedition",
+      "source": "expedition/map/icon.svg",
+      "frames": "expedition/map/hover.png"
+    },
+    "retreat": {
+      "category": "expedition",
+      "source": "expedition/retreat/icon.svg",
+      "frames": "expedition/retreat/hover.png"
+    },
+    "retry": {
+      "category": "expedition",
+      "source": "expedition/retry/icon.svg",
+      "frames": "expedition/retry/hover.png"
+    },
+    "start": {
+      "category": "expedition",
+      "source": "expedition/start/icon.svg",
+      "frames": "expedition/start/hover.png"
+    },
+    "audio": {
+      "category": "system",
+      "source": "system/audio/icon.svg",
+      "frames": "system/audio/hover.png"
+    },
+    "compact": {
+      "category": "system",
+      "source": "system/compact/icon.svg",
+      "frames": "system/compact/hover.png"
+    },
+    "display": {
+      "category": "system",
+      "source": "system/display/icon.svg",
+      "frames": "system/display/hover.png"
+    },
+    "exit": {
+      "category": "system",
+      "source": "system/exit/icon.svg",
+      "frames": "system/exit/hover.png"
+    },
+    "export": {
+      "category": "system",
+      "source": "system/export/icon.svg",
+      "frames": "system/export/hover.png"
+    },
+    "eye": {
+      "category": "system",
+      "source": "system/eye/icon.svg",
+      "frames": "system/eye/hover.png"
+    },
+    "folder": {
+      "category": "system",
+      "source": "system/folder/icon.svg",
+      "frames": "system/folder/hover.png"
+    },
+    "help": {
+      "category": "system",
+      "source": "system/help/icon.svg",
+      "frames": "system/help/hover.png"
+    },
+    "history": {
+      "category": "system",
+      "source": "system/history/icon.svg",
+      "frames": "system/history/hover.png"
+    },
+    "import": {
+      "category": "system",
+      "source": "system/import/icon.svg",
+      "frames": "system/import/hover.png"
+    },
+    "lock": {
+      "category": "system",
+      "source": "system/lock/icon.svg",
+      "frames": "system/lock/hover.png"
+    },
+    "motion": {
+      "category": "system",
+      "source": "system/motion/icon.svg",
+      "frames": "system/motion/hover.png"
+    },
+    "move": {
+      "category": "system",
+      "source": "system/move/icon.svg",
+      "frames": "system/move/hover.png"
+    },
+    "mute": {
+      "category": "system",
+      "source": "system/mute/icon.svg",
+      "frames": "system/mute/hover.png"
+    },
+    "pin": {
+      "category": "system",
+      "source": "system/pin/icon.svg",
+      "frames": "system/pin/hover.png"
+    },
+    "reset": {
+      "category": "system",
+      "source": "system/reset/icon.svg",
+      "frames": "system/reset/hover.png"
+    },
+    "restore": {
+      "category": "system",
+      "source": "system/restore/icon.svg",
+      "frames": "system/restore/hover.png"
+    },
+    "save": {
+      "category": "system",
+      "source": "system/save/icon.svg",
+      "frames": "system/save/hover.png"
+    },
+    "settings": {
+      "category": "system",
+      "source": "system/settings/icon.svg",
+      "frames": "system/settings/hover.png"
+    },
+    "tools": {
+      "category": "system",
+      "source": "system/tools/icon.svg",
+      "frames": "system/tools/hover.png"
+    },
+    "expedition_outpost": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_outpost.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_pass": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_pass.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_supply": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_supply.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_camp": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_camp.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_duel": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_duel.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_highland_outpost": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_highland_outpost.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_highland_pass": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_highland_pass.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_highland_supply": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_highland_supply.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_highland_camp": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_highland_camp.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_highland_duel": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_highland_duel.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_ruins_outpost": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_ruins_outpost.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_ruins_pass": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_ruins_pass.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_ruins_supply": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_ruins_supply.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_ruins_camp": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_ruins_camp.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_ruins_duel": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_ruins_duel.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_marsh_outpost": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_marsh_outpost.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_marsh_pass": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_marsh_pass.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_marsh_supply": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_marsh_supply.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_marsh_camp": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_marsh_camp.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_marsh_duel": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_marsh_duel.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_fungal_outpost": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_fungal_outpost.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_fungal_pass": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_fungal_pass.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_fungal_supply": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_fungal_supply.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_fungal_camp": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_fungal_camp.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_fungal_duel": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_fungal_duel.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_crystal_outpost": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_crystal_outpost.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_crystal_pass": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_crystal_pass.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_crystal_supply": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_crystal_supply.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_crystal_camp": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_crystal_camp.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_crystal_duel": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_crystal_duel.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_frostwood_outpost": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_frostwood_outpost.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_frostwood_pass": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_frostwood_pass.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_frostwood_supply": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_frostwood_supply.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_frostwood_camp": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_frostwood_camp.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_frostwood_duel": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_frostwood_duel.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_snow_outpost": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_snow_outpost.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_snow_pass": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_snow_pass.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_snow_supply": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_snow_supply.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_snow_camp": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_snow_camp.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_snow_duel": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_snow_duel.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_basalt_outpost": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_basalt_outpost.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_basalt_pass": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_basalt_pass.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_basalt_supply": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_basalt_supply.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_basalt_camp": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_basalt_camp.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_basalt_duel": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_basalt_duel.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_ashen_outpost": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_ashen_outpost.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_ashen_pass": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_ashen_pass.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_ashen_supply": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_ashen_supply.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_ashen_camp": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_ashen_camp.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "expedition_ashen_duel": {
+      "category": "expedition/landmarks",
+      "source": "expedition/landmarks/originals/expedition_ashen_duel.png",
+      "frames": "expedition/landmarks/expedition_landmarks.png"
+    },
+    "achievement_all": {
+      "category": "achievements/categories",
+      "source": "achievements/categories/originals/achievement_all.png",
+      "frames": "achievements/categories/achievement_all.png"
+    },
+    "achievement_camp": {
+      "category": "achievements/categories",
+      "source": "achievements/categories/originals/achievement_camp.png",
+      "frames": "achievements/categories/achievement_camp.png"
+    },
+    "achievement_training": {
+      "category": "achievements/categories",
+      "source": "achievements/categories/originals/achievement_training.png",
+      "frames": "achievements/categories/achievement_training.png"
+    },
+    "achievement_journey": {
+      "category": "achievements/categories",
+      "source": "achievements/categories/originals/achievement_journey.png",
+      "frames": "achievements/categories/achievement_journey.png"
+    },
+    "achievement_secret": {
+      "category": "achievements/categories",
+      "source": "achievements/categories/originals/achievement_secret.png",
+      "frames": "achievements/categories/achievement_secret.png"
+    },
+    "achievement_almanac": {
+      "category": "achievements/categories",
+      "source": "achievements/categories/originals/achievement_almanac.png",
+      "frames": "achievements/categories/achievement_almanac.png"
+    }
+  }
+}

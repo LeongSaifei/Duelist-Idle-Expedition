@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://d3ux2c3qf7ph5"
+path="res://.godot/imported/000.png-06b8cf1cf92c23f01e168a6af4605fbd.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/GraveDigger/Tombstone/Tomb_Static/000.png"
+dest_files=["res://.godot/imported/000.png-06b8cf1cf92c23f01e168a6af4605fbd.res"]
+
+[params]
+
+process/fix_alpha_border=true

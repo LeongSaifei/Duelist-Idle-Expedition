@@ -8,15 +8,15 @@
 
 ## 1. 全套和风像素物品图标体系
 
-- **通用 24×24 导航图标**：在 `assets/ui/icons/source/catalog.json`（`camp` 分类）包含 `bag`（行囊）与 `shop`（商铺）两枚 24×24 分层 SVG 原图及 16 帧 48×48 像素悬停动画（`tools/icons/generate_samurai_icons.py` + `build_samurai_icon_animations.py` + `compile_pixel_icons.gd`），接入 `UI.icon("bag")` / `UI.icon("shop")` 与深浅面自动适配。
-- **46 枚 `32 × 32` 物品像素图标图集**：由 `tools/ui/generate_item_and_shop_art.py` 离线生成 `assets/ui/samurai/items/item_icons_atlas.png`（`256 × 192`，`TEXTURE_FILTER_NEAREST`），经 `scripts/views/shared/item_icons.gd`（`ItemIcons.texture(id)`）缓存裁剪，完整覆盖：
+- **通用 24×24 导航图标**：在 `assets/icons/_generated/source/catalog.json`（`camp` 分类）包含 `bag`（行囊）与 `shop`（商铺）两枚 24×24 分层 SVG 原图及 16 帧 48×48 像素悬停动画（`tools/icons/generate_samurai_icons.py` + `build_samurai_icon_animations.py` + `compile_pixel_icons.gd`），接入 `UI.icon("bag")` / `UI.icon("shop")` 与深浅面自动适配。
+- **46 枚 `32 × 32` 物品像素图标图集**：由 `tools/ui/generate_item_and_shop_art.py` 离线生成 `assets/icons/items/item_icons_atlas.png`（`256 × 192`，`TEXTURE_FILTER_NEAREST`），经 `scripts/views/shared/item_icons.gd`（`ItemIcons.texture(id)`）缓存裁剪，完整覆盖：
   - **8 种资材**：金币、木材、铁锭、兽皮、星尘、灵灰、琥珀、秘银；
   - **10 款常备消耗补给**：松木捆、加速沙漏、招财符、材料箱、天赋洗练符、寻宝符、**刀铭省料砂**（刀铭铸造/精锻专属材料减半，最多叠 3 次）、**祈材线香**（依实时营地天时祈得对应金木与专属材料，支持批量燃香且不改动真实天时）、**招贤帖**（免费换新招贤馆且不占每日免费额，必出一名含「出众」天赋的旅人）、**护油战鼓**（3 场远征胜局保护出征队战备药油不扣次，败退不耗）；
   - **4 款常备邻里风物礼盒**：茶叶礼盒、点心礼盒、磨刀石（11 位匠师额外 +48 情谊）、木雕小狗；
   - **10 款风雅珍玩**（6 款远征古器 + 4 款四时珍玩）：青瓷香炉、描金药匣、锦纹茶罐、琥珀挂坠、古铜镜碎片、金箔折扇、樱花团扇、萤火虫竹笼、红叶木梳、雪纹玉坠（远征胜利与决斗关确定性掉落，支持 **「床之间」最多 3 件陈设 + 4 组雅赏套组共鸣 + 当令翻倍** 与高价寄售）；
   - **10 款装备与药油**：锻造坊 6 款实体刀铭徽记与 4 款釉陶战备药油瓶；
   - **4 款四时风物补给/礼盒**：樱花年糕、玻璃风铃、桂花酒、柚香炭包；
-  - **36 枚挚友信物像素图标**：由 `scripts/views/camp/camp_npc_keepsake_icons.gd`（`ItemIcons.texture("ks_*")` 透明代理）覆盖 18 种和风器物剪影 × 36 位满级邻里专属色板（详见 [营地邻里、活态小人与挚友信物](../gameplay/CAMP_NPCS.md)）。
+  - **36 枚挚友信物像素图标**：由 `assets/icons/keepsakes/keepsake_icons.gd`（`ItemIcons.texture("ks_*")` 透明代理）覆盖 18 种和风器物剪影 × 36 位满级邻里专属色板（详见 [营地邻里、活态小人与挚友信物](../gameplay/CAMP_NPCS.md)）。
 
 ## 2. 行囊（`BagPage` · 和风桐木榫卯百宝匣）
 

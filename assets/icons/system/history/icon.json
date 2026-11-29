@@ -1,0 +1,9 @@
+{
+  "caption": "结算记录",
+  "gesture": "结算卷页轻翻，记录表针回转",
+  "duration": 0.9,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "history"
+}

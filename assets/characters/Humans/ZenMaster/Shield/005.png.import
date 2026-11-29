@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bbsh73dp8fu5t"
+path="res://.godot/imported/005.png-edaefe4da389452f6785773070181ce1.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/ZenMaster/Shield/005.png"
+dest_files=["res://.godot/imported/005.png-edaefe4da389452f6785773070181ce1.res"]
+
+[params]
+
+process/fix_alpha_border=true

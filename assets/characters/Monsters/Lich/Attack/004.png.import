@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://chf8yl5tgf1ys"
+path="res://.godot/imported/004.png-6e404ad9833afe9c37185761384ed744.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Lich/Attack/004.png"
+dest_files=["res://.godot/imported/004.png-6e404ad9833afe9c37185761384ed744.res"]
+
+[params]
+
+process/fix_alpha_border=true

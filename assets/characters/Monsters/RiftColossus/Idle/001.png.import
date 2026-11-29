@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cksnvwmbtpgrt"
+path="res://.godot/imported/001.png-678daeeba58b35d91e6734a4c6a8a322.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/RiftColossus/Idle/001.png"
+dest_files=["res://.godot/imported/001.png-678daeeba58b35d91e6734a4c6a8a322.res"]
+
+[params]
+
+process/fix_alpha_border=true

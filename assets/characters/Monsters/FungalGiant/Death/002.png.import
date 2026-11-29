@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cf2ei7rejj5cs"
+path="res://.godot/imported/002.png-5a614d3563bdb2ad3ccf980dfe27db09.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/FungalGiant/Death/002.png"
+dest_files=["res://.godot/imported/002.png-5a614d3563bdb2ad3ccf980dfe27db09.res"]
+
+[params]
+
+process/fix_alpha_border=true

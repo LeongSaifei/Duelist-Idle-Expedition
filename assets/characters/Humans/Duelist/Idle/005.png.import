@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cmkkf8heqtq86"
+path="res://.godot/imported/005.png-e48db16fdea5fef124d526ac20a5a3b7.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Duelist/Idle/005.png"
+dest_files=["res://.godot/imported/005.png-e48db16fdea5fef124d526ac20a5a3b7.res"]
+
+[params]
+
+process/fix_alpha_border=true

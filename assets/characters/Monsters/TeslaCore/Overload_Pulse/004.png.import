@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://c5wheyhoc3dbm"
+path="res://.godot/imported/004.png-8f2f6c51ad079a9f6e42e9f2e48600f6.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/TeslaCore/Overload_Pulse/004.png"
+dest_files=["res://.godot/imported/004.png-8f2f6c51ad079a9f6e42e9f2e48600f6.res"]
+
+[params]
+
+process/fix_alpha_border=true

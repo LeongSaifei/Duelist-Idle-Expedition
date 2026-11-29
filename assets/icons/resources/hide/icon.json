@@ -1,0 +1,9 @@
+{
+  "caption": "兽皮",
+  "gesture": "皮革折角舒展，绑带随之摆动",
+  "duration": 0.9,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "hide"
+}

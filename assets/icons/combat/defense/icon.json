@@ -1,0 +1,9 @@
+{
+  "caption": "防御",
+  "gesture": "盾面偏转格挡，盾心反射亮光",
+  "duration": 0.75,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "defense"
+}

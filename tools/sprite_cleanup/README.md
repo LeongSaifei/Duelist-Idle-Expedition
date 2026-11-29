@@ -6,10 +6,10 @@
 
 游戏只使用两个正式目录：
 
-- `assets/sprites/`：全部当前 PNG。
-- `assets/animations/characters/`：全部当前 SpriteFrames、独立角色场景、图录和校验清单。
+- `assets/characters/`：全部当前 PNG。
+- `assets/characters/`：全部当前 SpriteFrames、独立角色场景、图录和校验清单。
 
-当前角色、附属效果及动画数量以 `assets/animations/characters/gallery_catalog.json` 为准，PNG 与资源契约以同目录 `asset_manifest.json` 为准。早期多帧图集保持已有样式；序号不代表制作流程，37号人类影刃是后补独立帧，已按用户要求单独重绘。后期独立帧资源使用 C 方案二倍精度，直接发布未加后期滤镜的原色版本。逻辑体型、锚点与动画时间信息保持不变。
+当前角色、附属效果及动画数量以 `assets/characters/gallery_catalog.json` 为准，PNG 与资源契约以同目录 `asset_manifest.json` 为准。早期多帧图集保持已有样式；序号不代表制作流程，37号人类影刃是后补独立帧，已按用户要求单独重绘。后期独立帧资源使用 C 方案二倍精度，直接发布未加后期滤镜的原色版本。逻辑体型、锚点与动画时间信息保持不变。
 
 ## 按角色新增素材
 
@@ -46,7 +46,7 @@ python3 tools/sprite_cleanup/revise_single_unit.py \
 
 `simple_pixel_v1.json` 供新绘制的简约像素角色选用：角色全帧共用最多 18 色，边缘 Alpha 以 128 为阈值转为 0/255，消除透明毛边；不改变像素位置、锚点或动作时长。默认旧流程保持原有 Alpha，旧图集不经过此配置。2×资源密度不增加逻辑造型复杂度。
 
-素材表登记可先运行技能的 `register_sprite.py --inventory-json <检查输出.json>`，从正式资源读取帧数、FPS、循环和所属效果，再用工作表编辑工具更新 `docs/animation/sprite/sprite_list.xlsx` 中的对应记录及动画明细；该参数只输出数据，不改工作簿。
+新增角色时在 `data/characters.json` 登记正式名与职业或族群，运行 `python3 tools/check_characters.py` 核对图录覆盖。动作和特效明细保存在 `assets/characters/gallery_catalog.json`。
 
 ### 批量重绘的源图、锚点与消失状态
 
@@ -62,7 +62,7 @@ python3 tools/sprite_cleanup/revise_single_unit.py \
 
 ## 历史与制作目录
 
-旧的 `assets/sprites`、制作版动画和 `assets/pixel_style` 已原样归档到 `archive/character_assets_20261026/`。此目录不导入、不打包。高分辨率母图仍在制作文档的 concepts 目录中。
+旧的 `assets/characters`、制作版动画和 `assets/pixel_style` 已原样归档到 `archive/character_assets_20261026/`。此目录不导入、不打包。高分辨率母图仍在制作文档的 concepts 目录中。
 
 `asset_paths.py` 区分只读归档、工作目录和正式目录。后续生成的中间版本写入被 Git 忽略的 `.tools/sprite_cleanup/work/versions/`，不覆盖历史文件。`publish_current.py` 将最新版本发布到正式目录，保留早期多帧图集的现有效果。
 
@@ -111,7 +111,7 @@ Godot --headless --path . --script tests/sprites/test_gallery.gd
 
 发布器在写入前校验全部图片和动画结构，统一复制到正式目录。`asset_manifest.json` 记录图片哈希、来源、精度、所有动作帧尺寸 / 时长 / FPS / 循环及独立场景的 scale / offset。首次整理还与迁移前的 Godot 原生快照逐项比较，确保目录变化不改变角色表现。
 
-在 Godot 编辑器中可直接浏览 `assets/sprites` 或拖入 `assets/animations/characters/.../animated_sprite.tscn`。正式高精度场景自带 scale=0.5；图鉴通过 pixel_density 统一像素尺度。
+在 Godot 编辑器中可直接浏览 `assets/characters` 或拖入 `assets/characters/.../animated_sprite.tscn`。正式高精度场景自带 scale=0.5；图鉴通过 pixel_density 统一像素尺度。
 
 ## 第一版清理工具
 

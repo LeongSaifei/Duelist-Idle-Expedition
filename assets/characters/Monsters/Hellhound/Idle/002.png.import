@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dvd5qcb5ajrhx"
+path="res://.godot/imported/002.png-898d0bdf85f44920a0f651fc3d967102.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Hellhound/Idle/002.png"
+dest_files=["res://.godot/imported/002.png-898d0bdf85f44920a0f651fc3d967102.res"]
+
+[params]
+
+process/fix_alpha_border=true

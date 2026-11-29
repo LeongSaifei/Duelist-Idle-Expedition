@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://c2i27pr822872"
+path="res://.godot/imported/000.png-af87c34eaff1114a3d09ecf4270422fc.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/PhantomThief/VanishPuff/Vanish/000.png"
+dest_files=["res://.godot/imported/000.png-af87c34eaff1114a3d09ecf4270422fc.res"]
+
+[params]
+
+process/fix_alpha_border=true

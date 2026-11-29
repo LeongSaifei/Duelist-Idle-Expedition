@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://i42fmt3w3s0x"
+path="res://.godot/imported/001.png-f70c05eab17568938899bc6f1cbedcb5.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/SteamGoliath/Steam_Burst/001.png"
+dest_files=["res://.godot/imported/001.png-f70c05eab17568938899bc6f1cbedcb5.res"]
+
+[params]
+
+process/fix_alpha_border=true

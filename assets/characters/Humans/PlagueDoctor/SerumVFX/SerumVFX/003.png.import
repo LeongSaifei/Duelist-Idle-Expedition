@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bxne2u0qri11r"
+path="res://.godot/imported/003.png-f698aa991d291e0634b3c1d1e0bee77b.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/PlagueDoctor/SerumVFX/SerumVFX/003.png"
+dest_files=["res://.godot/imported/003.png-f698aa991d291e0634b3c1d1e0bee77b.res"]
+
+[params]
+
+process/fix_alpha_border=true

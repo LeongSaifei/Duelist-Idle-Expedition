@@ -1,0 +1,9 @@
+{
+  "caption": "退出游戏",
+  "gesture": "木门保持开启，箭头穿门向外移动",
+  "duration": 0.85,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "exit"
+}

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://blv4jul2i0fct"
+path="res://.godot/imported/000.png-a63a2624e53358950eae780ef1731961.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Archon/Hover/000.png"
+dest_files=["res://.godot/imported/000.png-a63a2624e53358950eae780ef1731961.res"]
+
+[params]
+
+process/fix_alpha_border=true

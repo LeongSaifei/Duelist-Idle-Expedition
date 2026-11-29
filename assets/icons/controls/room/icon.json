@@ -1,0 +1,9 @@
+{
+  "caption": "房间",
+  "gesture": "客栈木牌绕挂钩轻轻摆动",
+  "duration": 0.95,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "room"
+}

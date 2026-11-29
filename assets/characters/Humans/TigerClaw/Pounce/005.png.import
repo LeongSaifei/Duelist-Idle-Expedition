@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://wn825rkkwn4s"
+path="res://.godot/imported/005.png-cdbefc3e65d6a9ac21c43cc6156f9e66.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/TigerClaw/Pounce/005.png"
+dest_files=["res://.godot/imported/005.png-cdbefc3e65d6a9ac21c43cc6156f9e66.res"]
+
+[params]
+
+process/fix_alpha_border=true

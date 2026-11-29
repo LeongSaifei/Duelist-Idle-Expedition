@@ -1,0 +1,9 @@
+{
+  "caption": "修习上限",
+  "gesture": "木桩草靶受击偏转，横臂随之轻震",
+  "duration": 0.8,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "training"
+}

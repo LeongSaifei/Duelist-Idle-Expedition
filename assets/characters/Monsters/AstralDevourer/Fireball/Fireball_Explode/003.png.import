@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bllqsmokgvk5e"
+path="res://.godot/imported/003.png-35561cc2ba5eb644ee9d6c40e33fff2a.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/AstralDevourer/Fireball/Fireball_Explode/003.png"
+dest_files=["res://.godot/imported/003.png-35561cc2ba5eb644ee9d6c40e33fff2a.res"]
+
+[params]
+
+process/fix_alpha_border=true

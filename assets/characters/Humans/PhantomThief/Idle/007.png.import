@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cwl250m7gtvbg"
+path="res://.godot/imported/007.png-ee361f904ef954f86dc56d358dd9b97a.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/PhantomThief/Idle/007.png"
+dest_files=["res://.godot/imported/007.png-ee361f904ef954f86dc56d358dd9b97a.res"]
+
+[params]
+
+process/fix_alpha_border=true

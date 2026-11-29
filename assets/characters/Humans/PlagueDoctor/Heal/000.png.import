@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://0w0hnqpqlid5"
+path="res://.godot/imported/000.png-818277d509df725391bd3952a42ab40a.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/PlagueDoctor/Heal/000.png"
+dest_files=["res://.godot/imported/000.png-818277d509df725391bd3952a42ab40a.res"]
+
+[params]
+
+process/fix_alpha_border=true

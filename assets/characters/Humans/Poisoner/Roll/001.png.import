@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cmjr32ai4untk"
+path="res://.godot/imported/001.png-d3b77df3cbe6dd3701b37e6820aa4123.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Poisoner/Roll/001.png"
+dest_files=["res://.godot/imported/001.png-d3b77df3cbe6dd3701b37e6820aa4123.res"]
+
+[params]
+
+process/fix_alpha_border=true

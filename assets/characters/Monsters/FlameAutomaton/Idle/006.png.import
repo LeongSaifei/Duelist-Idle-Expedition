@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://05dxab4igqwo"
+path="res://.godot/imported/006.png-80807e5be3d8ca274c19725f92032d87.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/FlameAutomaton/Idle/006.png"
+dest_files=["res://.godot/imported/006.png-80807e5be3d8ca274c19725f92032d87.res"]
+
+[params]
+
+process/fix_alpha_border=true

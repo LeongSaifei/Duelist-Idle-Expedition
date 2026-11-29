@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://2y7hk3p2udds"
+path="res://.godot/imported/001.png-7cda11836e25145442c097f1eb310e61.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Nightstalker/ShadowStep/001.png"
+dest_files=["res://.godot/imported/001.png-7cda11836e25145442c097f1eb310e61.res"]
+
+[params]
+
+process/fix_alpha_border=true

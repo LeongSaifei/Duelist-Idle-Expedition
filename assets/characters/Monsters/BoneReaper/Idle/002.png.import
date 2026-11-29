@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bp6j7nhk70y1x"
+path="res://.godot/imported/002.png-76aea59b7b84c9c45806fa64b9c099fd.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/BoneReaper/Idle/002.png"
+dest_files=["res://.godot/imported/002.png-76aea59b7b84c9c45806fa64b9c099fd.res"]
+
+[params]
+
+process/fix_alpha_border=true

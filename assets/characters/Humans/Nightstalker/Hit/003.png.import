@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://syfcr6jivgy3"
+path="res://.godot/imported/003.png-c32b7c928c1d7e90dcb0da93574835ec.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Nightstalker/Hit/003.png"
+dest_files=["res://.godot/imported/003.png-c32b7c928c1d7e90dcb0da93574835ec.res"]
+
+[params]
+
+process/fix_alpha_border=true

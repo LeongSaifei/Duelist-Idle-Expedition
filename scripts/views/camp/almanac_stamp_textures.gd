@@ -1,7 +1,7 @@
 extends RefCounted
 ## Shared 24×24 stamp textures. The resource stores the atlas regions for each state.
 
-const PACK_PATH := "res://assets/ui/codex/almanac_stamps.tres"
+const PACK_PATH := "res://assets/icons/almanac/stamps.tres"
 
 static var _textures: Dictionary = {}
 static var _loaded := false
@@ -14,6 +14,16 @@ static func texture(id: String, collected: bool, current := false) -> Texture2D:
 
 static func season_texture(season: int) -> Texture2D:
 	return _get_texture("season:%d" % clampi(season, 0, 3))
+
+
+static func has_icon(id: String) -> bool:
+	return _get_texture(id + "/unseen") != null or _get_texture(id) != null
+
+
+static func resolve(id: String, variant: StringName) -> Texture2D:
+	if id.begins_with("season:"):
+		return _get_texture(id)
+	return texture(id, variant == &"collected", variant == &"current")
 
 
 static func _get_texture(key: String) -> Texture2D:

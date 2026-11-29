@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://7lvm1tq6n3a4"
+path="res://.godot/imported/000.png-c21bba30dc24ea0a8acfd4e0ffb1c878.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Poisoner/Idle/000.png"
+dest_files=["res://.godot/imported/000.png-c21bba30dc24ea0a8acfd4e0ffb1c878.res"]
+
+[params]
+
+process/fix_alpha_border=true

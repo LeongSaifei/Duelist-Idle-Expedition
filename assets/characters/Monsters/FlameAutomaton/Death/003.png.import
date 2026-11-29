@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://buno4hjoo1f5"
+path="res://.godot/imported/003.png-34222fec57cdcca04daa2fc5b91654e3.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/FlameAutomaton/Death/003.png"
+dest_files=["res://.godot/imported/003.png-34222fec57cdcca04daa2fc5b91654e3.res"]
+
+[params]
+
+process/fix_alpha_border=true

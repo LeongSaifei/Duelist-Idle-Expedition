@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://drb7nu7mw6twv"
+path="res://.godot/imported/006.png-4f3f28b2ec4236e8dc549f71462c81f1.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/BarnacleGolem/Idle/006.png"
+dest_files=["res://.godot/imported/006.png-4f3f28b2ec4236e8dc549f71462c81f1.res"]
+
+[params]
+
+process/fix_alpha_border=true

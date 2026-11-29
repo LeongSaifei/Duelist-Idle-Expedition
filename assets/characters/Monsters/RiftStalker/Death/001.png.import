@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dtl50ca1r7raq"
+path="res://.godot/imported/001.png-6b1582aa90650240c2222c0899b934b0.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/RiftStalker/Death/001.png"
+dest_files=["res://.godot/imported/001.png-6b1582aa90650240c2222c0899b934b0.res"]
+
+[params]
+
+process/fix_alpha_border=true

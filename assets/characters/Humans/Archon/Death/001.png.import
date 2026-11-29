@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dvxtrdefarura"
+path="res://.godot/imported/001.png-bd3e2f608543f6db7a2f2053767c504c.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Archon/Death/001.png"
+dest_files=["res://.godot/imported/001.png-bd3e2f608543f6db7a2f2053767c504c.res"]
+
+[params]
+
+process/fix_alpha_border=true

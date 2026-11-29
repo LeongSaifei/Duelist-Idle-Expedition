@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://djf3ij5bulvjs"
+path="res://.godot/imported/005.png-418a1e553b7e2b694082123dbf86c02d.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Ronin/Run/005.png"
+dest_files=["res://.godot/imported/005.png-418a1e553b7e2b694082123dbf86c02d.res"]
+
+[params]
+
+process/fix_alpha_border=true

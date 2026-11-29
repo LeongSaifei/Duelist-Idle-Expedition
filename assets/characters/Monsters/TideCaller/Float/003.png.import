@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dxqef07r8cqqk"
+path="res://.godot/imported/003.png-6289224d0ccae21a3a7e5a73a6c9d77a.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/TideCaller/Float/003.png"
+dest_files=["res://.godot/imported/003.png-6289224d0ccae21a3a7e5a73a6c9d77a.res"]
+
+[params]
+
+process/fix_alpha_border=true

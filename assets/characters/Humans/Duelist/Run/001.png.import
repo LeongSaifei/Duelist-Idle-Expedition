@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dtqi7tso8ss8d"
+path="res://.godot/imported/001.png-3c5fc84b086ed9c17dc608035cd20d5e.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Duelist/Run/001.png"
+dest_files=["res://.godot/imported/001.png-3c5fc84b086ed9c17dc608035cd20d5e.res"]
+
+[params]
+
+process/fix_alpha_border=true

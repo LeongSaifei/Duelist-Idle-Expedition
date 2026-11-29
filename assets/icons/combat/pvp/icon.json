@@ -1,0 +1,9 @@
+{
+  "caption": "切磋",
+  "gesture": "两柄练习剑向中心交击后分开",
+  "duration": 0.8,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "pvp"
+}

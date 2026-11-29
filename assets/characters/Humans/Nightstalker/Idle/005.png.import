@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cgb3a8cjvcagx"
+path="res://.godot/imported/005.png-5afe8e95d84b3cc2ec23ff83306bc594.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Nightstalker/Idle/005.png"
+dest_files=["res://.godot/imported/005.png-5afe8e95d84b3cc2ec23ff83306bc594.res"]
+
+[params]
+
+process/fix_alpha_border=true

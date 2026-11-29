@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://byv80h4512fes"
+path="res://.godot/imported/004.png-f9a94ee758fb5c83811555155a509e12.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Guardian/Idle/004.png"
+dest_files=["res://.godot/imported/004.png-f9a94ee758fb5c83811555155a509e12.res"]
+
+[params]
+
+process/fix_alpha_border=true

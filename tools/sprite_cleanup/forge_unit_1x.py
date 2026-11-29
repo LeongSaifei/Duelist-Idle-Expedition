@@ -35,7 +35,6 @@ import migrate_vfx_1x
 import pixelize_1x
 import revise_pixel_1x
 import rig_bake_1x as rb
-import sync_1x_excel
 import synth_idle_1x
 
 FACTION_ACCENTS: dict[str, tuple[int, int, int]] = {
@@ -758,7 +757,6 @@ def forge_unit(
     src_path: Path,
     topology_override: str | None = None,
     target_h_override: int | None = None,
-    sync_excel: bool = True,
 ) -> dict[str, Any]:
     (body_role, body_man), _ = build_batch_1x._discover_existing_contract(unit_id)
     unit_name = unit_id.split("/")[-1]
@@ -901,10 +899,6 @@ def forge_unit(
         prog.setdefault("attack_archetypes", {})[unit_id] = {k: v[0] for k, v in action_styles.items()}
         prog_path.write_text(json.dumps(prog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    if sync_excel:
-        sync_1x_excel.sync_units([unit_id])
-        subprocess.check_call([sys.executable, str(ROOT / "tools/sprite_cleanup/sync_character_names.py")])
-
     atk_summary = ",".join(f"{k}:{v[0]}" for k, v in action_styles.items())
     print(f"FORGED Option C v5 [{rig_mode}|{profile}]: {unit_id} ({len(pal)} cols, {atk_summary}, audit=PASS)")
     return report
@@ -918,14 +912,13 @@ def main() -> int:
     ap.add_argument("--desc", default="", help="Optional visual trait summary for --print-prompt")
     ap.add_argument("--topology", choices=["humanoid", "floating", "quadruped", "amorphous"], default=None)
     ap.add_argument("--target-height", type=int, default=None)
-    ap.add_argument("--no-excel", action="store_true", help="Skip immediate Excel sync (batch sync at end)")
     args = ap.parse_args()
     if args.print_prompt:
         print(build_open_stance_prompt(args.unit, args.desc))
         return 0
     if not args.src:
         ap.error("--src is required unless --print-prompt is set")
-    forge_unit(args.unit, Path(args.src), args.topology, args.target_height, sync_excel=not args.no_excel)
+    forge_unit(args.unit, Path(args.src), args.topology, args.target_height)
     return 0
 
 

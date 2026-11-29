@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cayr0ho3dpttr"
+path="res://.godot/imported/004.png-cb114ac01c1565ee9bcd48a0a223d0e0.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Wraith/Float/004.png"
+dest_files=["res://.godot/imported/004.png-cb114ac01c1565ee9bcd48a0a223d0e0.res"]
+
+[params]
+
+process/fix_alpha_border=true

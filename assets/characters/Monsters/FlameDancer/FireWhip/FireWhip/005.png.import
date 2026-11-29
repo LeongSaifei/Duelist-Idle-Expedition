@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dxhsv60ebw6br"
+path="res://.godot/imported/005.png-395f2423cc0079de52aa8facd8fc3d45.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/FlameDancer/FireWhip/FireWhip/005.png"
+dest_files=["res://.godot/imported/005.png-395f2423cc0079de52aa8facd8fc3d45.res"]
+
+[params]
+
+process/fix_alpha_border=true

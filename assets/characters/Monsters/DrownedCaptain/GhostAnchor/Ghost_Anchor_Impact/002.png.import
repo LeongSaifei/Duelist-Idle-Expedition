@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://clmgccl5sau1f"
+path="res://.godot/imported/002.png-e39425debfdd35f46cd3ab0580f85ea0.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/DrownedCaptain/GhostAnchor/Ghost_Anchor_Impact/002.png"
+dest_files=["res://.godot/imported/002.png-e39425debfdd35f46cd3ab0580f85ea0.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://c1t880anf6sod"
+path="res://.godot/imported/001.png-1fe72c3d84d52f075cf306c3c7afb355.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/PlagueDoctor/Attack/001.png"
+dest_files=["res://.godot/imported/001.png-1fe72c3d84d52f075cf306c3c7afb355.res"]
+
+[params]
+
+process/fix_alpha_border=true

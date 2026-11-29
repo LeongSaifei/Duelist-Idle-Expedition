@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bdahe4v1gfjhw"
+path="res://.godot/imported/004.png-d6a6245ca36c3b0c35e1185e7a802391.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Inquisitor/Death/004.png"
+dest_files=["res://.godot/imported/004.png-d6a6245ca36c3b0c35e1185e7a802391.res"]
+
+[params]
+
+process/fix_alpha_border=true

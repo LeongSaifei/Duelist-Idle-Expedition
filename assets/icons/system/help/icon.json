@@ -1,0 +1,9 @@
+{
+  "caption": "操作指南",
+  "gesture": "操作卷轴横向展开，问号浮现",
+  "duration": 0.95,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "help"
+}

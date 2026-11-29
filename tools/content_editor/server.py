@@ -17,11 +17,11 @@ import stages
 import people
 import editorial
 from catalog import Catalog, Conflict
-from copy_terms import read_terms, resource_icon_filename
+from copy_terms import read_terms
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-ATLAS = "assets/ui/samurai/items/item_icons_atlas.png"
+ATLAS = "assets/icons/items/item_icons_atlas.png"
 
 
 class Editor(BaseHTTPRequestHandler):
@@ -63,8 +63,7 @@ class Editor(BaseHTTPRequestHandler):
                 return self.reply(404, {"error": "未知资材图标"})
             file = (
                 self.server.store.root
-                / "assets/ui/icons/source/resources"
-                / resource_icon_filename(key)
+                / "assets/icons/resources" / key / "icon.svg"
             )
             return self.reply(200, file.read_bytes(), "image/svg+xml")
         assets = {
@@ -74,7 +73,7 @@ class Editor(BaseHTTPRequestHandler):
             "/stages.js": (HERE / "stages.js", "text/javascript"),
             "/landmarks.png": (
                 self.server.store.root
-                / "assets/ui/icons/frames/expedition/expedition_landmarks.png",
+                / "assets/icons/expedition/landmarks/expedition_landmarks.png",
                 "image/png",
             ),
             "/editor.js": (HERE / "editor.js", "text/javascript"),

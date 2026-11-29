@@ -1,0 +1,1752 @@
+{
+  "expedition_outpost": {
+    "caption": "风林 外围巡哨",
+    "stage_id": "stage_001",
+    "region_index": 0,
+    "art_index": 0,
+    "art_only": false,
+    "landmark_kind": "outpost",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      0,
+      0,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_outpost.png",
+    "source_sha256": "da705702c05844969c9eb64f0d5effe91de62828fa4e8a6487bfa5ee57679241",
+    "master_region": [
+      0,
+      0,
+      192,
+      192
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_pass": {
+    "caption": "风林 纵深推进",
+    "stage_id": "stage_002",
+    "region_index": 0,
+    "art_index": 1,
+    "art_only": false,
+    "landmark_kind": "pass",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      192,
+      0,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_pass.png",
+    "source_sha256": "bf074220cf42f9095aa3e15b69518140d2422e5d2ad33184fa7ea25dc60736b9",
+    "master_region": [
+      192,
+      0,
+      384,
+      192
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_supply": {
+    "caption": "风林 补给截断",
+    "stage_id": "stage_003",
+    "region_index": 0,
+    "art_index": 2,
+    "art_only": false,
+    "landmark_kind": "supply",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      384,
+      0,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_supply.png",
+    "source_sha256": "67b3ad7ddac6fa67e64bbfe3fbea56c5367d03ed3fd54a34a7eb27112435fdb2",
+    "master_region": [
+      384,
+      0,
+      576,
+      192
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_camp": {
+    "caption": "风林 前锋营寨",
+    "stage_id": "stage_004",
+    "region_index": 0,
+    "art_index": 3,
+    "art_only": false,
+    "landmark_kind": "camp",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      576,
+      0,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_camp.png",
+    "source_sha256": "35d103a3f43ca8ecf25d977bd9c81c9291bc808adc27cc2fc12afbffb7b0b438",
+    "master_region": [
+      576,
+      0,
+      768,
+      192
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_duel": {
+    "caption": "风林 区域决斗",
+    "stage_id": "stage_005",
+    "region_index": 0,
+    "art_index": 4,
+    "art_only": false,
+    "landmark_kind": "duel",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      768,
+      0,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_duel.png",
+    "source_sha256": "d7c54f09cff4abaab1026e97969ff96c6a955da816be660210253b7c7e719415",
+    "master_region": [
+      768,
+      0,
+      960,
+      192
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_highland_outpost": {
+    "caption": "秋原 外围巡哨",
+    "stage_id": "stage_006",
+    "region_index": 1,
+    "art_index": 5,
+    "art_only": false,
+    "landmark_kind": "outpost",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      0,
+      192,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_highland_outpost.png",
+    "source_sha256": "0e6808da4f12e9f3e4fb6bab7da986f5aceb04629e13c3bf51f69a98253e67ad",
+    "master_region": [
+      0,
+      192,
+      192,
+      384
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_highland_pass": {
+    "caption": "秋原 纵深推进",
+    "stage_id": "stage_007",
+    "region_index": 1,
+    "art_index": 6,
+    "art_only": false,
+    "landmark_kind": "pass",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      192,
+      192,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_highland_pass.png",
+    "source_sha256": "1f379f2000cd5ae22852d7d31ef91fdc42db09cb3a95f8d043e0f55b1ea67d6e",
+    "master_region": [
+      192,
+      192,
+      384,
+      384
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_highland_supply": {
+    "caption": "秋原 补给截断",
+    "stage_id": "stage_008",
+    "region_index": 1,
+    "art_index": 7,
+    "art_only": false,
+    "landmark_kind": "supply",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      384,
+      192,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_highland_supply.png",
+    "source_sha256": "ea1c2dfafcaf141d208e8dc2c6d64b94767f9204ec0ea0b3164f22e9ed7fde09",
+    "master_region": [
+      384,
+      192,
+      576,
+      384
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_highland_camp": {
+    "caption": "秋原 前锋营寨",
+    "stage_id": "stage_009",
+    "region_index": 1,
+    "art_index": 8,
+    "art_only": false,
+    "landmark_kind": "camp",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      576,
+      192,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_highland_camp.png",
+    "source_sha256": "e1fffd7b576c02b3310ce39788d8df87b786bfd3cbb35e3b7c3f91c6a3a51bfc",
+    "master_region": [
+      576,
+      192,
+      768,
+      384
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_highland_duel": {
+    "caption": "秋原 区域决斗",
+    "stage_id": "stage_010",
+    "region_index": 1,
+    "art_index": 9,
+    "art_only": false,
+    "landmark_kind": "duel",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      768,
+      192,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_highland_duel.png",
+    "source_sha256": "bc4852f5dc51006fb2c2acb20abbd7374fd5f87308abbc2a3d02784755e4a17c",
+    "master_region": [
+      768,
+      192,
+      960,
+      384
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_ruins_outpost": {
+    "caption": "古迹 外围巡哨",
+    "stage_id": "stage_011",
+    "region_index": 2,
+    "art_index": 10,
+    "art_only": false,
+    "landmark_kind": "outpost",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      0,
+      384,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_ruins_outpost.png",
+    "source_sha256": "e3323fc313a452c3da48077b6d8249ebdd1048cbe3c82e4084b9e30e20ea93be",
+    "master_region": [
+      0,
+      384,
+      192,
+      576
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_ruins_pass": {
+    "caption": "古迹 纵深推进",
+    "stage_id": "stage_012",
+    "region_index": 2,
+    "art_index": 11,
+    "art_only": false,
+    "landmark_kind": "pass",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      192,
+      384,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_ruins_pass.png",
+    "source_sha256": "4daae4e998562be7113f868debfe5a136bcc0fc6a70e4055f5151e5073f546ec",
+    "master_region": [
+      192,
+      384,
+      384,
+      576
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_ruins_supply": {
+    "caption": "古迹 补给截断",
+    "stage_id": "stage_013",
+    "region_index": 2,
+    "art_index": 12,
+    "art_only": false,
+    "landmark_kind": "supply",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      384,
+      384,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_ruins_supply.png",
+    "source_sha256": "5b27a59341414d4fc759abfed634efed271d4007b7f3b8a8586e3023631cd6c2",
+    "master_region": [
+      384,
+      384,
+      576,
+      576
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_ruins_camp": {
+    "caption": "古迹 前锋营寨",
+    "stage_id": "stage_014",
+    "region_index": 2,
+    "art_index": 13,
+    "art_only": false,
+    "landmark_kind": "camp",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      576,
+      384,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_ruins_camp.png",
+    "source_sha256": "faabb85555353c59f87f2da8e01423b148f9f96a9cd472f12553868c32427895",
+    "master_region": [
+      576,
+      384,
+      768,
+      576
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_ruins_duel": {
+    "caption": "古迹 区域决斗",
+    "stage_id": "stage_015",
+    "region_index": 2,
+    "art_index": 14,
+    "art_only": false,
+    "landmark_kind": "duel",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      768,
+      384,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_ruins_duel.png",
+    "source_sha256": "4582ecc3456624ff1e8ca67f683107f68483d9a6fcff3e93f451ce40a0569d0f",
+    "master_region": [
+      768,
+      384,
+      960,
+      576
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_marsh_outpost": {
+    "caption": "苇泽 外围巡哨",
+    "stage_id": "stage_016",
+    "region_index": 3,
+    "art_index": 15,
+    "art_only": true,
+    "landmark_kind": "outpost",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      0,
+      576,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_marsh_outpost.png",
+    "source_sha256": "e159d535c26c8e4d90fce28ae8bc76a3fda310221c684c111dd6c5249922fa74",
+    "master_region": [
+      0,
+      576,
+      192,
+      768
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_marsh_pass": {
+    "caption": "苇泽 纵深推进",
+    "stage_id": "stage_017",
+    "region_index": 3,
+    "art_index": 16,
+    "art_only": true,
+    "landmark_kind": "pass",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      192,
+      576,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_marsh_pass.png",
+    "source_sha256": "021bb540702978d8b68f208ae1f4e9fc54b7edcf7c502e1ad14924e9daca8c32",
+    "master_region": [
+      192,
+      576,
+      384,
+      768
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_marsh_supply": {
+    "caption": "苇泽 补给截断",
+    "stage_id": "stage_018",
+    "region_index": 3,
+    "art_index": 17,
+    "art_only": true,
+    "landmark_kind": "supply",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      384,
+      576,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_marsh_supply.png",
+    "source_sha256": "c03475150b2bd206022bfdddf6a170fd782a3d18931afd01cbc1c22ea4acfb82",
+    "master_region": [
+      384,
+      576,
+      576,
+      768
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_marsh_camp": {
+    "caption": "苇泽 前锋营寨",
+    "stage_id": "stage_019",
+    "region_index": 3,
+    "art_index": 18,
+    "art_only": true,
+    "landmark_kind": "camp",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      576,
+      576,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_marsh_camp.png",
+    "source_sha256": "a48ae5f0166a8e84e6871322761cbb46bd869730f8f7d84723e451f75957f93f",
+    "master_region": [
+      576,
+      576,
+      768,
+      768
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_marsh_duel": {
+    "caption": "苇泽 区域决斗",
+    "stage_id": "stage_020",
+    "region_index": 3,
+    "art_index": 19,
+    "art_only": true,
+    "landmark_kind": "duel",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      768,
+      576,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_marsh_duel.png",
+    "source_sha256": "fa52412a9b9f694e16de18e402dece08b541b2395388e4bb9e4b2df32fcd86ae",
+    "master_region": [
+      768,
+      576,
+      960,
+      768
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_fungal_outpost": {
+    "caption": "菌窟 外围巡哨",
+    "stage_id": "stage_021",
+    "region_index": 4,
+    "art_index": 20,
+    "art_only": true,
+    "landmark_kind": "outpost",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      0,
+      768,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_fungal_outpost.png",
+    "source_sha256": "50fec865819460cf50a40c1fb33ac922154fe532c4047fd6afca5117a35648d5",
+    "master_region": [
+      0,
+      768,
+      192,
+      960
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_fungal_pass": {
+    "caption": "菌窟 纵深推进",
+    "stage_id": "stage_022",
+    "region_index": 4,
+    "art_index": 21,
+    "art_only": true,
+    "landmark_kind": "pass",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      192,
+      768,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_fungal_pass.png",
+    "source_sha256": "3feb9d264c20cb641fee0299195ce2abbaf7fb7763f7e3e0b8e83711e5882c96",
+    "master_region": [
+      192,
+      768,
+      384,
+      960
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_fungal_supply": {
+    "caption": "菌窟 补给截断",
+    "stage_id": "stage_023",
+    "region_index": 4,
+    "art_index": 22,
+    "art_only": true,
+    "landmark_kind": "supply",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      384,
+      768,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_fungal_supply.png",
+    "source_sha256": "e3da26bfb54e4ba9be5a95b894d261d5295ecdc05aaf5322c47526187c51d11c",
+    "master_region": [
+      384,
+      768,
+      576,
+      960
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_fungal_camp": {
+    "caption": "菌窟 前锋营寨",
+    "stage_id": "stage_024",
+    "region_index": 4,
+    "art_index": 23,
+    "art_only": true,
+    "landmark_kind": "camp",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      576,
+      768,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_fungal_camp.png",
+    "source_sha256": "ceaa2e43cf7d0a450d3a32a1cc38ab3ab3eaa56d9afe9b554ab559f82565810f",
+    "master_region": [
+      576,
+      768,
+      768,
+      960
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_fungal_duel": {
+    "caption": "菌窟 区域决斗",
+    "stage_id": "stage_025",
+    "region_index": 4,
+    "art_index": 24,
+    "art_only": true,
+    "landmark_kind": "duel",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      768,
+      768,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_fungal_duel.png",
+    "source_sha256": "1d876eaac1ab7df6dd764cd90fba99207a8b480177fea4830570ce179b253737",
+    "master_region": [
+      768,
+      768,
+      960,
+      960
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_crystal_outpost": {
+    "caption": "晶洞 外围巡哨",
+    "stage_id": "stage_026",
+    "region_index": 5,
+    "art_index": 25,
+    "art_only": true,
+    "landmark_kind": "outpost",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      0,
+      960,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_crystal_outpost.png",
+    "source_sha256": "74ce486e0a86a9b37d0c37451cdd908b758e26bd5652a8293b606e9505786117",
+    "master_region": [
+      0,
+      960,
+      192,
+      1152
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_crystal_pass": {
+    "caption": "晶洞 纵深推进",
+    "stage_id": "stage_027",
+    "region_index": 5,
+    "art_index": 26,
+    "art_only": true,
+    "landmark_kind": "pass",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      192,
+      960,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_crystal_pass.png",
+    "source_sha256": "ed172df2da9b1ac458dc11c990b88c839788d97ae7dc8135cb349c78393fff0d",
+    "master_region": [
+      192,
+      960,
+      384,
+      1152
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_crystal_supply": {
+    "caption": "晶洞 补给截断",
+    "stage_id": "stage_028",
+    "region_index": 5,
+    "art_index": 27,
+    "art_only": true,
+    "landmark_kind": "supply",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      384,
+      960,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_crystal_supply.png",
+    "source_sha256": "5c6bd1b5a909ddf0321f9657581d77c8f92a0f8a859876733e3745815eac14c4",
+    "master_region": [
+      384,
+      960,
+      576,
+      1152
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_crystal_camp": {
+    "caption": "晶洞 前锋营寨",
+    "stage_id": "stage_029",
+    "region_index": 5,
+    "art_index": 28,
+    "art_only": true,
+    "landmark_kind": "camp",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      576,
+      960,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_crystal_camp.png",
+    "source_sha256": "afe0aede1ac79e6c775c061d0a0aa47359953318756e4e1a6ed7db9f08dd67c3",
+    "master_region": [
+      576,
+      960,
+      768,
+      1152
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_crystal_duel": {
+    "caption": "晶洞 区域决斗",
+    "stage_id": "stage_030",
+    "region_index": 5,
+    "art_index": 29,
+    "art_only": true,
+    "landmark_kind": "duel",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      768,
+      960,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_crystal_duel.png",
+    "source_sha256": "e6172d4ac164bc58597e83e515004f5748e5db8973894308dc012d1233fe3452",
+    "master_region": [
+      768,
+      960,
+      960,
+      1152
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_frostwood_outpost": {
+    "caption": "霜林 外围巡哨",
+    "stage_id": "stage_031",
+    "region_index": 6,
+    "art_index": 30,
+    "art_only": true,
+    "landmark_kind": "outpost",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      0,
+      1152,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_frostwood_outpost.png",
+    "source_sha256": "b179933af2b4b6cea9a47d3308e42e600710348fa9acefef22f750d8717a05f9",
+    "master_region": [
+      0,
+      1152,
+      192,
+      1344
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_frostwood_pass": {
+    "caption": "霜林 纵深推进",
+    "stage_id": "stage_032",
+    "region_index": 6,
+    "art_index": 31,
+    "art_only": true,
+    "landmark_kind": "pass",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      192,
+      1152,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_frostwood_pass.png",
+    "source_sha256": "d66897e715cd3ad9ac0555867e4e2f63257109a55d4bd7022c8825c9916700b3",
+    "master_region": [
+      192,
+      1152,
+      384,
+      1344
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_frostwood_supply": {
+    "caption": "霜林 补给截断",
+    "stage_id": "stage_033",
+    "region_index": 6,
+    "art_index": 32,
+    "art_only": true,
+    "landmark_kind": "supply",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      384,
+      1152,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_frostwood_supply.png",
+    "source_sha256": "d2dd9438fd1def3ead81bae2fbc8031b5cad4e4ba2f47ca9b685ce922cdca624",
+    "master_region": [
+      384,
+      1152,
+      576,
+      1344
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_frostwood_camp": {
+    "caption": "霜林 前锋营寨",
+    "stage_id": "stage_034",
+    "region_index": 6,
+    "art_index": 33,
+    "art_only": true,
+    "landmark_kind": "camp",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      576,
+      1152,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_frostwood_camp.png",
+    "source_sha256": "1f2ff4a2de8c7d864c137d96e821705841ed3ee1299a0cc3698778b95c56892a",
+    "master_region": [
+      576,
+      1152,
+      768,
+      1344
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_frostwood_duel": {
+    "caption": "霜林 区域决斗",
+    "stage_id": "stage_035",
+    "region_index": 6,
+    "art_index": 34,
+    "art_only": true,
+    "landmark_kind": "duel",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      768,
+      1152,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_frostwood_duel.png",
+    "source_sha256": "0613fa8d8bcb8d66e50b9a8ea988b9d019a85804a316dbbdc586cc869ec837a2",
+    "master_region": [
+      768,
+      1152,
+      960,
+      1344
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_snow_outpost": {
+    "caption": "雪岭 外围巡哨",
+    "stage_id": "stage_036",
+    "region_index": 7,
+    "art_index": 35,
+    "art_only": true,
+    "landmark_kind": "outpost",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      0,
+      1344,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_snow_outpost.png",
+    "source_sha256": "d20e55dec93bd26354577e64ed79b09cb388c7d33edf6596cf1335387cef360c",
+    "master_region": [
+      0,
+      1344,
+      192,
+      1536
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_snow_pass": {
+    "caption": "雪岭 纵深推进",
+    "stage_id": "stage_037",
+    "region_index": 7,
+    "art_index": 36,
+    "art_only": true,
+    "landmark_kind": "pass",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      192,
+      1344,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_snow_pass.png",
+    "source_sha256": "3f44de8a47b17c3227ccb937fcbdf5db1a94be080ca52705a93c940f9d7acc2c",
+    "master_region": [
+      192,
+      1344,
+      384,
+      1536
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_snow_supply": {
+    "caption": "雪岭 补给截断",
+    "stage_id": "stage_038",
+    "region_index": 7,
+    "art_index": 37,
+    "art_only": true,
+    "landmark_kind": "supply",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      384,
+      1344,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_snow_supply.png",
+    "source_sha256": "5a65e293acacc9e2ddc4964339ea06a9bc6bd20905f4d84760cae79b61223862",
+    "master_region": [
+      384,
+      1344,
+      576,
+      1536
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_snow_camp": {
+    "caption": "雪岭 前锋营寨",
+    "stage_id": "stage_039",
+    "region_index": 7,
+    "art_index": 38,
+    "art_only": true,
+    "landmark_kind": "camp",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      576,
+      1344,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_snow_camp.png",
+    "source_sha256": "3f2052884bf93b593f865e2bd4efe670c1b7067720ff516260e4848ae06ea945",
+    "master_region": [
+      576,
+      1344,
+      768,
+      1536
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_snow_duel": {
+    "caption": "雪岭 区域决斗",
+    "stage_id": "stage_040",
+    "region_index": 7,
+    "art_index": 39,
+    "art_only": true,
+    "landmark_kind": "duel",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      768,
+      1344,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_snow_duel.png",
+    "source_sha256": "c525df56306c0a06fe6b96815dfd6fab8eb36679f6c6dfee1dc38bc2d3b0b00d",
+    "master_region": [
+      768,
+      1344,
+      960,
+      1536
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_basalt_outpost": {
+    "caption": "岩谷 外围巡哨",
+    "stage_id": "stage_041",
+    "region_index": 8,
+    "art_index": 40,
+    "art_only": true,
+    "landmark_kind": "outpost",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      0,
+      1536,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_basalt_outpost.png",
+    "source_sha256": "323d616124579d508fe4e4da561e18ca96a31b41580e89c43a35335329f56bd3",
+    "master_region": [
+      0,
+      1536,
+      192,
+      1728
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_basalt_pass": {
+    "caption": "岩谷 纵深推进",
+    "stage_id": "stage_042",
+    "region_index": 8,
+    "art_index": 41,
+    "art_only": true,
+    "landmark_kind": "pass",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      192,
+      1536,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_basalt_pass.png",
+    "source_sha256": "8a1c072a3426c9c06b735893a7f493886255a52cb153d974adb1a8c9f3f3d1ef",
+    "master_region": [
+      192,
+      1536,
+      384,
+      1728
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_basalt_supply": {
+    "caption": "岩谷 补给截断",
+    "stage_id": "stage_043",
+    "region_index": 8,
+    "art_index": 42,
+    "art_only": true,
+    "landmark_kind": "supply",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      384,
+      1536,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_basalt_supply.png",
+    "source_sha256": "6b9e7238e04bbe54f78ead873bc197475834637aa1b0e360b4f9ae0992eb2b0f",
+    "master_region": [
+      384,
+      1536,
+      576,
+      1728
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_basalt_camp": {
+    "caption": "岩谷 前锋营寨",
+    "stage_id": "stage_044",
+    "region_index": 8,
+    "art_index": 43,
+    "art_only": true,
+    "landmark_kind": "camp",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      576,
+      1536,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_basalt_camp.png",
+    "source_sha256": "cded76eb71a841d6ab15994f85e148bc9043b7cbf2e1d22315a2e78864150d47",
+    "master_region": [
+      576,
+      1536,
+      768,
+      1728
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_basalt_duel": {
+    "caption": "岩谷 区域决斗",
+    "stage_id": "stage_045",
+    "region_index": 8,
+    "art_index": 44,
+    "art_only": true,
+    "landmark_kind": "duel",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      768,
+      1536,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_basalt_duel.png",
+    "source_sha256": "a325bdde8e9bd04f3a8e7e4428f874a3a85c895f2816a6256dd810bead1780f2",
+    "master_region": [
+      768,
+      1536,
+      960,
+      1728
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_ashen_outpost": {
+    "caption": "古垒 外围巡哨",
+    "stage_id": "stage_046",
+    "region_index": 9,
+    "art_index": 45,
+    "art_only": true,
+    "landmark_kind": "outpost",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      0,
+      1728,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_ashen_outpost.png",
+    "source_sha256": "1598bd323b21d65ab478e5d5557438b03e342e3645e1c7c69cf14a1416d64284",
+    "master_region": [
+      0,
+      1728,
+      192,
+      1920
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_ashen_pass": {
+    "caption": "古垒 纵深推进",
+    "stage_id": "stage_047",
+    "region_index": 9,
+    "art_index": 46,
+    "art_only": true,
+    "landmark_kind": "pass",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      192,
+      1728,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_ashen_pass.png",
+    "source_sha256": "f2af89a92c4829283edd465d33d472b6c3b7d8cd1388c75c1a01b97e0c67500a",
+    "master_region": [
+      192,
+      1728,
+      384,
+      1920
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_ashen_supply": {
+    "caption": "古垒 补给截断",
+    "stage_id": "stage_048",
+    "region_index": 9,
+    "art_index": 47,
+    "art_only": true,
+    "landmark_kind": "supply",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      384,
+      1728,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_ashen_supply.png",
+    "source_sha256": "9fba1279b15025a2459d8b23ba6965d6c732764ca3a565ba1355cdb1244f2a59",
+    "master_region": [
+      384,
+      1728,
+      576,
+      1920
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_ashen_camp": {
+    "caption": "古垒 前锋营寨",
+    "stage_id": "stage_049",
+    "region_index": 9,
+    "art_index": 48,
+    "art_only": true,
+    "landmark_kind": "camp",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      576,
+      1728,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_ashen_camp.png",
+    "source_sha256": "b765d22de5005c751fd418709ed9b1a8802b43b862212c16dbc0ae1a7e92e32f",
+    "master_region": [
+      576,
+      1728,
+      768,
+      1920
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  },
+  "expedition_ashen_duel": {
+    "caption": "古垒 区域决斗",
+    "stage_id": "stage_050",
+    "region_index": 9,
+    "art_index": 49,
+    "art_only": true,
+    "landmark_kind": "duel",
+    "atlas": "expedition/landmarks/expedition_landmarks.png",
+    "region": [
+      768,
+      1728,
+      192,
+      192
+    ],
+    "foot": [
+      96,
+      176
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "kind": "static_landmark",
+    "source": "expedition/landmarks/originals/expedition_ashen_duel.png",
+    "source_sha256": "941421ba192401b8b2725da4202a93aae3881e0400e784c317c0586341508651",
+    "master_region": [
+      768,
+      1728,
+      960,
+      1920
+    ],
+    "sampling": "nearest",
+    "palette": "authored camp colors preserved",
+    "extraction": "full authored cutout with separate detail pieces"
+  }
+}

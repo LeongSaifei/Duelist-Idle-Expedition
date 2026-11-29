@@ -1,0 +1,9 @@
+{
+  "caption": "未解锁",
+  "gesture": "闭锁锁梁轻试后归位，锁孔始终闭合",
+  "duration": 0.75,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "lock"
+}

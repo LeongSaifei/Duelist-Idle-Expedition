@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://reurka7keaxb"
+path="res://.godot/imported/004.png-4d4e0934fa34b31766bce30da61376e8.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/PitLord/Death/004.png"
+dest_files=["res://.godot/imported/004.png-4d4e0934fa34b31766bce30da61376e8.res"]
+
+[params]
+
+process/fix_alpha_border=true

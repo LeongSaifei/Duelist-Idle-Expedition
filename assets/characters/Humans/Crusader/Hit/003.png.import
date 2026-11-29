@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://ubmfdbdwgeol"
+path="res://.godot/imported/003.png-4536fa3ba944bc6e57a3ea4fcacaa633.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Crusader/Hit/003.png"
+dest_files=["res://.godot/imported/003.png-4536fa3ba944bc6e57a3ea4fcacaa633.res"]
+
+[params]
+
+process/fix_alpha_border=true

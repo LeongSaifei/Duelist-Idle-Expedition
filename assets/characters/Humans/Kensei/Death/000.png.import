@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://xnw6fd5yx4fp"
+path="res://.godot/imported/000.png-a396f20eebaea7910fea6a6d304cab95.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Kensei/Death/000.png"
+dest_files=["res://.godot/imported/000.png-a396f20eebaea7910fea6a6d304cab95.res"]
+
+[params]
+
+process/fix_alpha_border=true

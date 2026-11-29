@@ -1,7 +1,7 @@
 extends RefCounted
 const Library = preload("res://scripts/views/shared/character_library.gd")
-const ROOT := "res://assets/animations/characters/"
-const SPRITES := "res://assets/sprites/"
+const ROOT := "res://assets/characters/"
+const SPRITES := "res://assets/characters/"
 const MANIFEST := ROOT + "asset_manifest.json"
 
 func run(_tree: SceneTree, check: Callable) -> void:
@@ -14,7 +14,7 @@ func run(_tree: SceneTree, check: Callable) -> void:
 		var role: Dictionary = catalog.entries[id]
 		var expected: Dictionary = manifest.roles.get(id, {})
 		var frames: SpriteFrames = catalog.frames(id)
-		all_textures = all_textures and frames != null and frames.resource_path == ROOT + str(id) + "/sprite_frames.tres"
+		all_textures = all_textures and frames != null and frames.resource_path == ROOT + str(id).get_slice("/", 0) + "/" + "/".join(str(id).split("/").slice(2)) + "/sprite_frames.tres"
 		if frames == null or expected.is_empty():
 			animation_data = false
 			continue
@@ -37,7 +37,7 @@ func run(_tree: SceneTree, check: Callable) -> void:
 					texture = texture.atlas
 				all_textures = all_textures and texture != null and texture.resource_path.begins_with(SPRITES)
 		var packed := load(role.scene) as PackedScene
-		all_scenes = all_scenes and str(role.scene) == ROOT + str(id) + "/animated_sprite.tscn"
+		all_scenes = all_scenes and str(role.scene) == ROOT + str(id).get_slice("/", 0) + "/" + "/".join(str(id).split("/").slice(2)) + "/animated_sprite.tscn"
 		if packed == null:
 			all_scenes = false
 		else:
@@ -45,7 +45,7 @@ func run(_tree: SceneTree, check: Callable) -> void:
 			all_scenes = all_scenes and actor != null and actor.sprite_frames.resource_path.begins_with(ROOT)
 			if actor != null:
 				actor.free()
-	check.call(all_textures and catalog.entries.size() == manifest.roles.size(), "all active role and effect textures use canonical assets/sprites without archive references")
+	check.call(all_textures and catalog.entries.size() == manifest.roles.size(), "all active role and effect textures use their character folder without archive references")
 	check.call(all_scenes, "all canonical character scenes resolve their current SpriteFrames")
 	check.call(animation_data, "asset reorganization preserves every recorded action, frame size, duration, speed and loop flag")
 	var legacy := Library.new()

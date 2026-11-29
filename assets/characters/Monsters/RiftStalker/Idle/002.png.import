@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cp5b28tr2x3im"
+path="res://.godot/imported/002.png-d5c081d126a1d8d0dd46855c31fc2c24.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/RiftStalker/Idle/002.png"
+dest_files=["res://.godot/imported/002.png-d5c081d126a1d8d0dd46855c31fc2c24.res"]
+
+[params]
+
+process/fix_alpha_border=true

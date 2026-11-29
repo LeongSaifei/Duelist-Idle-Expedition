@@ -16,7 +16,7 @@
 | 原始母版与实际提示词 | `assets/backgrounds/authoring/source/shrine_board/` |
 | 清单、锚点、图集区域与组合布局 | `assets/backgrounds/metadata/shrine_board/` |
 | Godot 组合场景 | `scenes/dev/previews/shrine_board.tscn` |
-| 水面、环境效果 SpriteFrames | `assets/animations/backgrounds/textures/shrine_board/` |
+| 水面、环境效果 SpriteFrames | `assets/backgrounds/animations/textures/shrine_board/` |
 | 图片导出入口 | `tools/backgrounds/build_shrine_board.py` |
 | 场景层组合器 | `tools/backgrounds/shrine_scene_builder.py` |
 | 原生预览和加载检查 | `tools/backgrounds/preview_shrine_board.gd` |

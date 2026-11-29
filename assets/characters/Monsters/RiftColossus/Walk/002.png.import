@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bbjxct6s2f0xw"
+path="res://.godot/imported/002.png-02f05f9c00f3e7ea471844f9bcfa5b73.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/RiftColossus/Walk/002.png"
+dest_files=["res://.godot/imported/002.png-02f05f9c00f3e7ea471844f9bcfa5b73.res"]
+
+[params]
+
+process/fix_alpha_border=true

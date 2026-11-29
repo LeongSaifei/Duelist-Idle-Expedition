@@ -255,7 +255,7 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 	await tree.process_frame
 	check.call(page.cards.size() == 50 and page.gallery_grid.get_child_count() == 50
 		and page.tally_label.text == "3 / 50" and not page.upcoming_section.visible
-		and page.lineage_buttons.has("Monk") and page.lineage_buttons.has("Alchemist")
+		and page.lineage_buttons.size() == 7 and page.lineage_buttons.has_all(["knight", "ranger", "cleric", "mage", "rogue", "warden"])
 		and heard_sounds.has("volume_turn"),
 		"codex ui: Humans volume displays all 50 playable heroes cleanly with pure tally 3 / 50 and volume_turn cue")
 	page.open_entry("humans", "Humans/Knight/Bulwark")

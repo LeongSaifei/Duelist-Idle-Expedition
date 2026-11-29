@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cq7et8bk8rljd"
+path="res://.godot/imported/004.png-2b3532ee8fb5709339138c911d691b94.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/FlameAutomaton/Walk/004.png"
+dest_files=["res://.godot/imported/004.png-2b3532ee8fb5709339138c911d691b94.res"]
+
+[params]
+
+process/fix_alpha_border=true

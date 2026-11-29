@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://br03bofx6yrmt"
+path="res://.godot/imported/006.png-5c8583a62dc8d7e23e72a94c3ecee910.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Lich/Idle/006.png"
+dest_files=["res://.godot/imported/006.png-5c8583a62dc8d7e23e72a94c3ecee910.res"]
+
+[params]
+
+process/fix_alpha_border=true

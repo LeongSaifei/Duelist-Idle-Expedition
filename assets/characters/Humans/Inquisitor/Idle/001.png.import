@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dcyv05twh6j4j"
+path="res://.godot/imported/001.png-c7a2d1398b3ae0b5bfaa3e3ba98e4eea.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Inquisitor/Idle/001.png"
+dest_files=["res://.godot/imported/001.png-c7a2d1398b3ae0b5bfaa3e3ba98e4eea.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://ck8j5fc2qljti"
+path="res://.godot/imported/007.png-c1d7bc15c83d16e061fccc8d2455f62a.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Abomination/Idle/007.png"
+dest_files=["res://.godot/imported/007.png-c1d7bc15c83d16e061fccc8d2455f62a.res"]
+
+[params]
+
+process/fix_alpha_border=true

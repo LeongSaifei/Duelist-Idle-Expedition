@@ -60,7 +60,7 @@
 | --- | --- | --- |
 | 数字千分位与精确缩写 | `CopyFormat.amount_exact()` / `amount_compact()` / `amount_short_exact()` | 在控制器或页面私自手写 `_grouped` / `_number` |
 | 字体与字号体系 | `UI.Typography`（含 `CAPTION / BODY / ACTION / SECTION / HEADING / DISPLAY / PLAQUE / NUMERAL_SERIF`） | 在业务视图直接 `preload("res://assets/fonts/...")` |
-| 通用图标与双面适配 | `UIIcons` / `UI.icon(id, surface)` / `UI.button_icon()` / `ItemIcons` | 在业务页面散落 `preload("res://assets/ui/icons/...")` |
+| 通用图标与双面适配 | `UIIcons` / `UI.icon(id, surface)` / `UI.button_icon()` / `ItemIcons` | 在业务页面散落 `preload("res://assets/icons/...")` |
 | 安全补间重入 | `UIMotion.restart_tween(owner, slot)` / `UIMotion.kill_tween(owner, slot)` | 连续触发交互时直接裸调 `create_tween()` 不清理旧补间 |
 | 轻量圆角/面板样板 | `UI.make_box(bg, border, radius, border_w, pad_x, pad_y)` / `UI.flat_box(properties)` / `UI.floating_slip()` | 重复粘贴 8 行 `StyleBoxFlat.new()` 样板 |
 

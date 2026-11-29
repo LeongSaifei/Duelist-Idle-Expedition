@@ -12,99 +12,19 @@ const IconSurface = preload("res://scripts/views/shared/icon_surface.gd")
 const ItemIconsRef = preload("res://scripts/views/shared/item_icons.gd")
 const AchievementContract = preload("res://scripts/contracts/achievement_contract.gd")
 
-const SOURCE_PREFIX := "res://assets/ui/icons/source/"
+const Index = preload("res://assets/icons/_generated/index.gd")
+const Stamps = preload("res://scripts/views/camp/almanac_stamp_textures.gd")
+const SYMBOLS := Index.SYMBOLS
 
-const SYMBOLS := {
-	"home": preload("res://assets/ui/icons/source/camp/home.svg"),
-	"weapon": preload("res://assets/ui/icons/source/combat/weapon.svg"),
-	"member": preload("res://assets/ui/icons/source/camp/member.svg"),
-	"party": preload("res://assets/ui/icons/source/camp/party.svg"),
-	"recruit": preload("res://assets/ui/icons/source/camp/recruit.svg"),
-	"book": preload("res://assets/ui/icons/source/controls/book.svg"),
-	"coin": preload("res://assets/ui/icons/source/resources/coin.svg"),
-	"wood": preload("res://assets/ui/icons/source/resources/wood.svg"),
-	"iron": preload("res://assets/ui/icons/source/resources/iron.svg"),
-	"metal": preload("res://assets/ui/icons/source/resources/metal.svg"),
-	"hide": preload("res://assets/ui/icons/source/resources/hide.svg"),
-	"dust": preload("res://assets/ui/icons/source/resources/dust.svg"),
-	"ash": preload("res://assets/ui/icons/source/resources/ash.svg"),
-	"amber": preload("res://assets/ui/icons/source/resources/amber.svg"),
-	"armor": preload("res://assets/ui/icons/source/combat/armor.svg"),
-	"skill": preload("res://assets/ui/icons/source/combat/skill.svg"),
-	"forge": preload("res://assets/ui/icons/source/camp/forge.svg"),
-	"bag": preload("res://assets/ui/icons/source/camp/bag.svg"),
-	"shop": preload("res://assets/ui/icons/source/camp/shop.svg"),
-	"camp": preload("res://assets/ui/icons/source/camp/camp.svg"),
-	"pvp": preload("res://assets/ui/icons/source/combat/pvp.svg"),
-	"settings": preload("res://assets/ui/icons/source/system/settings.svg"),
-	"save": preload("res://assets/ui/icons/source/system/save.svg"),
-	"move": preload("res://assets/ui/icons/source/system/move.svg"),
-	"eye": preload("res://assets/ui/icons/source/system/eye.svg"),
-	"exit": preload("res://assets/ui/icons/source/system/exit.svg"),
-	"compact": preload("res://assets/ui/icons/source/system/compact.svg"),
-	"map": preload("res://assets/ui/icons/source/expedition/map.svg"),
-	"start": preload("res://assets/ui/icons/source/expedition/start.svg"),
-	"upgrade": preload("res://assets/ui/icons/source/camp/upgrade.svg"),
-	"expand": preload("res://assets/ui/icons/source/camp/expand.svg"),
-	"reward": preload("res://assets/ui/icons/source/resources/reward.svg"),
-	"restore": preload("res://assets/ui/icons/source/system/restore.svg"),
-	"reset": preload("res://assets/ui/icons/source/system/reset.svg"),
-	"help": preload("res://assets/ui/icons/source/system/help.svg"),
-	"close": preload("res://assets/ui/icons/source/controls/close.svg"),
-	"confirm": preload("res://assets/ui/icons/source/controls/confirm.svg"),
-	"play": preload("res://assets/ui/icons/source/controls/play.svg"),
-	"pause": preload("res://assets/ui/icons/source/controls/pause.svg"),
-	"previous": preload("res://assets/ui/icons/source/controls/previous.svg"),
-	"next": preload("res://assets/ui/icons/source/controls/next.svg"),
-	"room": preload("res://assets/ui/icons/source/controls/room.svg"),
-	"join": preload("res://assets/ui/icons/source/controls/join.svg"),
-	"monster": preload("res://assets/ui/icons/source/combat/monster.svg"),
-	"search": preload("res://assets/ui/icons/source/controls/search.svg"),
-	"health": preload("res://assets/ui/icons/source/combat/health.svg"),
-	"defense": preload("res://assets/ui/icons/source/combat/defense.svg"),
-	"speed": preload("res://assets/ui/icons/source/combat/speed.svg"),
-	"lock": preload("res://assets/ui/icons/source/system/lock.svg"),
-	"refresh": preload("res://assets/ui/icons/source/camp/refresh.svg"),
-	"training": preload("res://assets/ui/icons/source/camp/training.svg"),
-	"classes": preload("res://assets/ui/icons/source/camp/classes.svg"),
-	"history": preload("res://assets/ui/icons/source/system/history.svg"),
-	"retry": preload("res://assets/ui/icons/source/expedition/retry.svg"),
-	"replay": preload("res://assets/ui/icons/source/controls/replay.svg"),
-	"back": preload("res://assets/ui/icons/source/controls/back.svg"),
-	"retreat": preload("res://assets/ui/icons/source/expedition/retreat.svg"),
-	"display": preload("res://assets/ui/icons/source/system/display.svg"),
-	"pin": preload("res://assets/ui/icons/source/system/pin.svg"),
-	"motion": preload("res://assets/ui/icons/source/system/motion.svg"),
-	"tools": preload("res://assets/ui/icons/source/system/tools.svg"),
-	"folder": preload("res://assets/ui/icons/source/system/folder.svg"),
-	"inscription": preload("res://assets/ui/icons/source/combat/inscription.svg"),
-	"smelt": preload("res://assets/ui/icons/source/camp/smelt.svg"),
-	"doctrine": preload("res://assets/ui/icons/source/camp/doctrine.svg"),
-	"oil": preload("res://assets/ui/icons/source/combat/oil.svg"),
-	"almanac": preload("res://assets/ui/icons/source/camp/almanac.svg"),
-	"ema": preload("res://assets/ui/icons/source/camp/ema.svg"),
-	"tea": preload("res://assets/ui/icons/source/camp/tea.svg"),
-	"gift": preload("res://assets/ui/icons/source/camp/gift.svg"),
-	"bond": preload("res://assets/ui/icons/source/camp/bond.svg"),
-	"audio": preload("res://assets/ui/icons/source/system/audio.svg"),
-	"mute": preload("res://assets/ui/icons/source/system/mute.svg"),
-	"export": preload("res://assets/ui/icons/source/system/export.svg"),
-	"import": preload("res://assets/ui/icons/source/system/import.svg"),
-	"fast_forward": preload("res://assets/ui/icons/source/controls/fast_forward.svg"),
-}
-
-const RESOURCE_ALIASES := {
-	"gold": "coin",
-	"metals": "metal",
-}
+const RESOURCE_ALIASES := Index.RESOURCE_ALIASES
 
 const ACHIEVEMENT_CATEGORIES := {
-	AchievementContract.STAGE_ALL: preload("res://assets/ui/icons/frames/achievement_categories/achievement_all.png"),
-	AchievementContract.STAGE_CAMP: preload("res://assets/ui/icons/frames/achievement_categories/achievement_camp.png"),
-	AchievementContract.STAGE_TRAINING: preload("res://assets/ui/icons/frames/achievement_categories/achievement_training.png"),
-	AchievementContract.STAGE_JOURNEY: preload("res://assets/ui/icons/frames/achievement_categories/achievement_journey.png"),
-	AchievementContract.STAGE_SEASONS: preload("res://assets/ui/icons/frames/achievement_categories/achievement_almanac.png"),
-	AchievementContract.STAGE_SECRET: preload("res://assets/ui/icons/frames/achievement_categories/achievement_secret.png"),
+	AchievementContract.STAGE_ALL: Index.PACK_TEXTURES["achievements/achievement_all"],
+	AchievementContract.STAGE_CAMP: Index.PACK_TEXTURES["achievements/achievement_camp"],
+	AchievementContract.STAGE_TRAINING: Index.PACK_TEXTURES["achievements/achievement_training"],
+	AchievementContract.STAGE_JOURNEY: Index.PACK_TEXTURES["achievements/achievement_journey"],
+	AchievementContract.STAGE_SEASONS: Index.PACK_TEXTURES["achievements/achievement_almanac"],
+	AchievementContract.STAGE_SECRET: Index.PACK_TEXTURES["achievements/achievement_secret"],
 }
 
 
@@ -117,13 +37,26 @@ static func has_symbol(symbol: String) -> bool:
 
 
 static func has_any(id: String) -> bool:
+	if Index.QUALIFIED_SYMBOLS.has(id) or Index.PACK_TEXTURES.has(id):
+		return true
+	if Index.REGIONS.has(id):
+		return true
+	if id.begins_with("almanac/") and id.contains(":"):
+		return Stamps.has_icon(id.trim_prefix("almanac/"))
+	var provider = Index.PROVIDERS.get(id.get_slice("/", 0)) if id.contains("/") else null
+	if provider and provider.has_icon(id.get_slice("/", 1)):
+		return true
+	if id.begins_with("items/"):
+		return ItemIconsRef.has_icon(id.get_slice("/", 1))
 	if SYMBOLS.has(id) or SYMBOLS.has(resource_symbol(id)):
 		return true
 	return ItemIconsRef.has_icon(id)
 
 
-## Fetch a canonical UI SVG icon adapted for the requested surface (&"light", &"dark", &"dark_color", &"dark_ivory").
+## Fetch a canonical UI icon adapted for the requested surface (&"light", &"dark", &"dark_color", &"dark_ivory").
 static func get_texture(symbol: String, surface: StringName = &"light") -> Texture2D:
+	if symbol.contains("/"):
+		return texture(symbol, surface)
 	if not SYMBOLS.has(symbol):
 		push_warning("Unknown UI icon: " + symbol)
 	var base: Texture2D = SYMBOLS.get(symbol, SYMBOLS.member)
@@ -153,6 +86,8 @@ static func achievement_category(stage_id: int) -> Texture2D:
 
 ## Universal resolver: accepts any UI symbol, resource key ("gold"/"metals"), item ID, or keepsake ID ("ks_*").
 static func resolve(id: String, surface: StringName = &"light") -> Texture2D:
+	if id.contains("/"):
+		return texture(id, surface)
 	if SYMBOLS.has(id):
 		return get_texture(id, surface)
 	var res_sym := resource_symbol(id)
@@ -170,11 +105,8 @@ static func symbol_of(tex: Texture2D) -> String:
 	if tex.has_meta("samurai_symbol"):
 		var tagged := str(tex.get_meta("samurai_symbol"))
 		return tagged if SYMBOLS.has(tagged) else ""
-	var path := tex.resource_path
-	if path.begins_with(SOURCE_PREFIX) and path.ends_with(".svg"):
-		var key := path.get_file().get_basename()
-		return key if SYMBOLS.has(key) else ""
-	return ""
+	var key = SYMBOLS.find_key(tex)
+	return str(key) if key != null else ""
 
 
 ## Apply dual-surface adaptation cleanly to any Button, TextureRect, or LineEdit (including animated IconAnimationPlayer).
@@ -183,10 +115,9 @@ static func set_surface(control: Control, surface: StringName) -> void:
 		return
 	var normalized: StringName = surface if surface != &"" else &"light"
 	control.set_meta("ui_icon_surface", normalized)
-	if control.has_meta("ui_icon_player"):
-		var player = control.get_meta("ui_icon_player")
-		if player != null and player.has_method("set_surface"):
-			player.set_surface(normalized)
+	var player = control.get_meta("ui_icon_player", null) if control.has_meta("ui_icon_player") else null
+	if player != null and not player.symbol.is_empty():
+		player.set_surface(normalized)
 	else:
 		var prop := ""
 		if control is Button:
@@ -197,9 +128,11 @@ static func set_surface(control: Control, surface: StringName) -> void:
 			prop = "right_icon"
 		if not prop.is_empty():
 			var current: Texture2D = control.get(prop)
-			var sym := symbol_of(current)
-			if not sym.is_empty():
-				control.set(prop, get_texture(sym, normalized))
+			var id := str(control.get_meta("ui_icon_id", ""))
+			if id.is_empty():
+				id = symbol_of(current)
+			if not id.is_empty():
+				control.set(prop, texture(id, normalized))
 	if control is Button:
 		var btn := control as Button
 		if normalized != &"light":
@@ -222,11 +155,19 @@ static func apply_button(button: Button, symbol: String, width := 20, surface: S
 	var effective: StringName = surface if surface != &"" else StringName(button.get_meta("ui_icon_surface", &"light"))
 	if surface != &"":
 		button.set_meta("ui_icon_surface", surface)
+	button.set_meta("ui_icon_id", symbol)
+	var key: String = Index.QUALIFIED_SYMBOLS.get(symbol, resource_symbol(symbol))
+	button.icon = texture(key, effective)
+	if not button.has_meta("ui_icon_player") and button.has_meta("ui_motion_icon_bind"):
+		var bind_icon: Callable = button.get_meta("ui_motion_icon_bind")
+		if bind_icon.is_valid():
+			bind_icon.call(button)
 	if button.has_meta("ui_icon_player"):
-		button.get_meta("ui_icon_player").set_symbol(symbol, effective)
-	else:
-		button.icon = get_texture(symbol, effective)
-	if effective != &"light":
+		var player = button.get_meta("ui_icon_player")
+		player.set_symbol(key, effective)
+		if player.symbol.is_empty():
+			button.icon = texture(key, effective)
+	if surface != &"" or effective != &"light":
 		set_surface(button, effective)
 	button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	button.expand_icon = true
@@ -252,6 +193,7 @@ static func make_texture_rect(tex: Texture2D, extent := 16, ignore_mouse := true
 static func make_rect(id: String, extent := 16, surface: StringName = &"light", ignore_mouse := true) -> TextureRect:
 	var tex: Texture2D = resolve(id, surface) if not id.is_empty() else null
 	var rect := make_texture_rect(tex, extent, ignore_mouse)
+	rect.set_meta("ui_icon_id", id)
 	if surface != &"" and surface != &"light":
 		rect.set_meta("ui_icon_surface", surface)
 	return rect
@@ -260,3 +202,36 @@ static func make_rect(id: String, extent := 16, surface: StringName = &"light", 
 ## Convenience factory for resource icons using canonical resource keys ("gold", "wood", "iron", "metals", etc.).
 static func make_resource_rect(resource_key: String, extent := 16, surface: StringName = &"light", ignore_mouse := true) -> TextureRect:
 	return make_rect(resource_symbol(resource_key), extent, surface, ignore_mouse)
+
+## Stable purpose/name ID. Inventory uses the 32px rendition of a resource.
+static func texture(id: String, surface: StringName = &"light", variant: StringName = &"default") -> Texture2D:
+	if Index.QUALIFIED_SYMBOLS.has(id):
+		var symbol: String = Index.QUALIFIED_SYMBOLS[id]
+		if variant == &"inventory" and id.begins_with("resources/") and ItemIconsRef.has_icon(symbol):
+			return item(symbol, surface)
+		return get_texture(symbol, surface)
+	if Index.PACK_TEXTURES.has(id):
+		var base: Texture2D = Index.PACK_TEXTURES[id]
+		return base if surface == &"light" or surface == &"" else IconSurface.get_icon(id, base, surface)
+	var key := id.get_slice("/", 1)
+	if id.begins_with("items/"):
+		if ItemIconsRef.has_icon(key):
+			return item(key, surface)
+	if Index.REGIONS.has(id):
+		var region: Texture2D = Index.REGIONS[id]
+		return region if surface in [&"", &"light"] else IconSurface.get_icon(id, region, surface)
+	var provider = Index.PROVIDERS.get(id.get_slice("/", 0))
+	if provider and provider.has_icon(key):
+		return provider.icon_texture(key, surface, variant)
+	if id.begins_with("almanac/") and Stamps.has_icon(key):
+		return Stamps.resolve(key, variant)
+	if not id.contains("/"):
+		return resolve(id, surface)
+	push_warning("Unknown icon ID: " + id)
+	return SYMBOLS.member
+
+
+static func bind_button(button: Button, id: String, width := 20, surface: StringName = &"light") -> void:
+	if button == null:
+		return
+	apply_button(button, id, width, surface)

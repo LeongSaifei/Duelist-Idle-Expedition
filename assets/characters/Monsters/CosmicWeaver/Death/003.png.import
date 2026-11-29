@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dyhntj034cc"
+path="res://.godot/imported/003.png-2c228a87fb943ba3fa958d9459996395.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/CosmicWeaver/Death/003.png"
+dest_files=["res://.godot/imported/003.png-2c228a87fb943ba3fa958d9459996395.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -16,7 +16,7 @@ import shutil
 import build_hd
 import publish_current
 from configure_pose_imports import configure
-from asset_paths import ROOT, uri, is_active_role
+from asset_paths import character_path, ROOT, uri, is_active_role
 
 
 def sha(path):
@@ -87,7 +87,7 @@ def validate_prepared_hd(directory, jobs, style=None):
 def revise(unit, manifest, stamp, backup, style=None, prepared_hd=None):
     if not is_active_role(unit):
         raise ValueError('Retired category cannot be published: ' + unit)
-    if not re.fullmatch(r'(Humans|Monsters|Familiars)/[A-Za-z]+/[A-Z][A-Za-z]*', unit):
+    if not re.fullmatch(r'(Humans|Monsters|Familiars)/(?:[A-Za-z]+/)?[A-Z][A-Za-z]*', unit):
         raise ValueError('Expected a full canonical unit ID')
     if not re.fullmatch(r'[A-Za-z0-9_-]+', stamp):
         raise ValueError('Stamp must be one safe directory name')
@@ -95,7 +95,7 @@ def revise(unit, manifest, stamp, backup, style=None, prepared_hd=None):
     config = json.loads(manifest.read_text())
     jobs = [(unit, manifest)]
     for effect in config.get('effects', []):
-        if not effect['id'].startswith(unit+'/') or effect['id'].count('/') != 3:
+        if not effect['id'].startswith(unit+'/') or effect['id'].count('/') != unit.count('/') + 1:
             raise ValueError('Effects must belong directly to this unit')
         jobs.append((effect['id'], manifest.parent/effect['manifest']))
     if len(set(id for id, _ in jobs)) != len(jobs):
@@ -103,19 +103,19 @@ def revise(unit, manifest, stamp, backup, style=None, prepared_hd=None):
     if prepared_hd is not None:
         prepared_hd=validate_prepared_hd(prepared_hd,jobs,style)
     selected = {id for id, _ in jobs}
-    catalog_path = ROOT/'assets/animations/characters/gallery_catalog.json'
+    catalog_path = ROOT/'assets/characters/gallery_catalog.json'
     inventory_path = catalog_path.with_name('asset_manifest.json')
     catalog, inventory = json.loads(catalog_path.read_text()), json.loads(inventory_path.read_text())
     existing = {r['id']: r for r in catalog['roles']}
     if not selected <= set(existing):
         raise ValueError('This revision entry requires existing roles')
     baseline, old_textures = {}, set()
-    for base in ['assets/sprites', 'assets/animations/characters']:
+    for base in ['assets/characters']:
         for path in (ROOT/base).rglob('*'):
             if not path.is_file() or path.name in ['gallery_catalog.json','asset_manifest.json','.DS_Store']:
                 continue
             relative = path.relative_to(ROOT)
-            belongs = any(relative.as_posix().startswith(base+'/'+id+'/') for id in selected)
+            belongs = any(relative.as_posix().startswith(base+'/'+character_path(id)+'/') for id in selected)
             if belongs:
                 archived = backup/relative
                 if not archived.is_file() or sha(path) != sha(archived):
@@ -123,7 +123,7 @@ def revise(unit, manifest, stamp, backup, style=None, prepared_hd=None):
             else:
                 baseline[relative.as_posix()] = sha(path)
     for id in selected:
-        resource = ROOT/'assets/animations/characters'/id/'sprite_frames.tres'
+        resource = ROOT/'assets/characters'/character_path(id)/'sprite_frames.tres'
         old_textures.update(publish_current.texture_map(resource.read_text()).values())
     spec = importlib.util.spec_from_file_location('anchored_export',ROOT/'.agents/skills/sprite-forge/scripts/export_animation.py')
     exporter = importlib.util.module_from_spec(spec);spec.loader.exec_module(exporter)
@@ -157,20 +157,20 @@ def revise(unit, manifest, stamp, backup, style=None, prepared_hd=None):
         signatures[id] = publish_current.contract(text,scene,2)
         for source_uri in publish_current.texture_map(text).values():
             source = ROOT/source_uri.removeprefix('res://')
-            target_uri = 'res://assets/sprites/'+source_uri.split('/sprites/',1)[1]
+            target_uri = 'res://assets/characters/' + character_path(source_uri.split('/sprites/',1)[1])
             digest = sha(source)
             images[target_uri] = {'sha256':digest,'source_archive':str(source.relative_to(ROOT)),
                                   'source_sha256':digest,'color_processing':'none'}
             text = text.replace('path="'+source_uri+'"','path="'+target_uri+'"')
-        runtime = 'res://assets/animations/characters/'+id+'/sprite_frames.tres'
+        runtime = 'res://assets/characters/'+character_path(id) +'/sprite_frames.tres'
         scene = scene.replace(role['resource'],runtime)
         text = re.sub(r'^metadata/pixel_density = .*\n','',text,flags=re.M)
         text = text.replace('[resource]\n','[resource]\nmetadata/pixel_density = 2.0\n',1)
-        target = ROOT/'assets/animations/characters'/id
+        target = ROOT/'assets/characters'/character_path(id)
         text = retain_uid(text,(target/'sprite_frames.tres').read_text())
         scene = retain_uid(scene,(target/'animated_sprite.tscn').read_text())
         updated = copy.deepcopy(existing[id]);updated.update(copy.deepcopy(role))
-        updated.update(resource=runtime,scene='res://assets/animations/characters/'+id+'/animated_sprite.tscn',pixel_density=2)
+        updated.update(resource=runtime,scene='res://assets/characters/'+character_path(id) +'/animated_sprite.tscn',pixel_density=2)
         authored=json.loads(dict(jobs)[id].read_text())
         updated.update(logical_canvas=authored['canvas'],logical_pivot=authored['pivot'])
         if id==unit:updated['logical_body_height']=authored['scale_reference']['target_height_px']
@@ -188,10 +188,10 @@ def revise(unit, manifest, stamp, backup, style=None, prepared_hd=None):
         target = ROOT/target_uri.removeprefix('res://')
         if not target.is_file() or sha(target) != record['sha256']:
             raise AssertionError('Published texture missing or changed: '+target_uri)
-    configure(ROOT / 'assets/sprites' / unit)
+    configure(ROOT / 'assets/characters' / character_path(unit))
     updated_roles = {r['id']:r for r,_,_ in prepared}
     for role,text,scene in prepared:
-        target = ROOT/'assets/animations/characters'/role['id']
+        target = ROOT/'assets/characters'/character_path(role['id'])
         (target/'sprite_frames.tres').write_text(text);(target/'animated_sprite.tscn').write_text(scene)
     catalog['roles'] = [updated_roles.get(r['id'],r) for r in catalog['roles']]
     catalog['animation_count'] = sum(len(r['animations']) for r in catalog['roles'])

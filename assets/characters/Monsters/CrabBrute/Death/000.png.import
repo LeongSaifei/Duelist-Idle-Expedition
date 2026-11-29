@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cogos0h2db85m"
+path="res://.godot/imported/000.png-a719de5da1c301ffc1e3104dbdedc3c5.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/CrabBrute/Death/000.png"
+dest_files=["res://.godot/imported/000.png-a719de5da1c301ffc1e3104dbdedc3c5.res"]
+
+[params]
+
+process/fix_alpha_border=true

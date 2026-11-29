@@ -482,7 +482,7 @@ func run(shell: Control) -> void:
 	check(ui.camp_dock.find_children("*", "AnimatedSprite2D", true, false).is_empty(), "camp refresh keeps the dock free of roaming character sprites")
 	check(Vector2(inn.offset_left, inn.offset_top).is_equal_approx(original_offset + Vector2(3, -2)), "data refresh and layout never reset an individually edited building")
 	inn.position -= Vector2(3, -2)
-	ui.camp_dock.set_background(load("res://assets/animations/backgrounds/textures/deco/grass.tres"))
+	ui.camp_dock.set_background(load("res://assets/backgrounds/animations/textures/deco/grass.tres"))
 	check(not ui.camp_dock.scenery.visible and not ui.camp_dock.foreground_scenery.visible, "a supplied replacement background takes precedence over default scenery")
 	ui.camp_dock.set_background(null)
 	check(ui.camp_dock.scenery.visible and ui.camp_dock.foreground_scenery.visible, "clearing a replacement restores the default camp scenery")

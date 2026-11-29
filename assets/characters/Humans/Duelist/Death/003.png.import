@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dlu5mmg0j1nqk"
+path="res://.godot/imported/003.png-c43fd1da04e6f97719a59229b41955bb.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Duelist/Death/003.png"
+dest_files=["res://.godot/imported/003.png-c43fd1da04e6f97719a59229b41955bb.res"]
+
+[params]
+
+process/fix_alpha_border=true

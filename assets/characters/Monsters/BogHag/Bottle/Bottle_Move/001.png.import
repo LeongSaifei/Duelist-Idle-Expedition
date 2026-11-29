@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://q8ir7nvm1bnr"
+path="res://.godot/imported/001.png-7e295cabe5ce98fdae18bad0efe55000.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/BogHag/Bottle/Bottle_Move/001.png"
+dest_files=["res://.godot/imported/001.png-7e295cabe5ce98fdae18bad0efe55000.res"]
+
+[params]
+
+process/fix_alpha_border=true

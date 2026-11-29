@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://c5q77c0bq6urh"
+path="res://.godot/imported/002.png-d2b28f7a97495b8959e927f58b004968.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/AnglerCultist/Idle/002.png"
+dest_files=["res://.godot/imported/002.png-d2b28f7a97495b8959e927f58b004968.res"]
+
+[params]
+
+process/fix_alpha_border=true

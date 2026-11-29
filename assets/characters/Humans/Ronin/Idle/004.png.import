@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bekdao1cyfsl4"
+path="res://.godot/imported/004.png-a8ecd75f5dfba0d6a6b4d7dc85e74758.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Ronin/Idle/004.png"
+dest_files=["res://.godot/imported/004.png-a8ecd75f5dfba0d6a6b4d7dc85e74758.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bxjkqo7ky6aef"
+path="res://.godot/imported/001.png-f106afdda5fb00becd23cbb131dd08d3.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/ClockworkKing/Overload/001.png"
+dest_files=["res://.godot/imported/001.png-f106afdda5fb00becd23cbb131dd08d3.res"]
+
+[params]
+
+process/fix_alpha_border=true

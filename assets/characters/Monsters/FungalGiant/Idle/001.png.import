@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bhw0ukghm5scy"
+path="res://.godot/imported/001.png-9c621f8342dd31da39a8c59d03d27258.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/FungalGiant/Idle/001.png"
+dest_files=["res://.godot/imported/001.png-9c621f8342dd31da39a8c59d03d27258.res"]
+
+[params]
+
+process/fix_alpha_border=true

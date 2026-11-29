@@ -1,0 +1,9 @@
+{
+  "caption": "保存旅程",
+  "gesture": "旅程卷宗不动，蜡封由高处压下",
+  "duration": 0.8,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "save"
+}

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dc3c2xegwas5u"
+path="res://.godot/imported/001.png-41954b7403d6b3bf598efa438b7b5eb0.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Ballista/Idle/001.png"
+dest_files=["res://.godot/imported/001.png-41954b7403d6b3bf598efa438b7b5eb0.res"]
+
+[params]
+
+process/fix_alpha_border=true

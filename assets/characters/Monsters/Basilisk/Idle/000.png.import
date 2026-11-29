@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dm4njctmjsjs6"
+path="res://.godot/imported/000.png-c10639f1af858af5ad972374b02f1823.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Basilisk/Idle/000.png"
+dest_files=["res://.godot/imported/000.png-c10639f1af858af5ad972374b02f1823.res"]
+
+[params]
+
+process/fix_alpha_border=true

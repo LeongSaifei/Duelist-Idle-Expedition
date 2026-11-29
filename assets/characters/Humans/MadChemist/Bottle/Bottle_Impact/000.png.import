@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dgdh2ttypmbhv"
+path="res://.godot/imported/000.png-74c487a4e8c26872af5d668eb1d4302f.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/MadChemist/Bottle/Bottle_Impact/000.png"
+dest_files=["res://.godot/imported/000.png-74c487a4e8c26872af5d668eb1d4302f.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://e1m224fqljjw"
+path="res://.godot/imported/001.png-0f763f82ccdd13f652c4b4b3be6705e7.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Hellhound/DeathBlast/Death_Blast/001.png"
+dest_files=["res://.godot/imported/001.png-0f763f82ccdd13f652c4b4b3be6705e7.res"]
+
+[params]
+
+process/fix_alpha_border=true

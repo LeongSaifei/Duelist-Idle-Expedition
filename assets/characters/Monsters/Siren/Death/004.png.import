@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://c2o7t8h4opviy"
+path="res://.godot/imported/004.png-ae590c7be781103202eb2225cb23e0a9.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Siren/Death/004.png"
+dest_files=["res://.godot/imported/004.png-ae590c7be781103202eb2225cb23e0a9.res"]
+
+[params]
+
+process/fix_alpha_border=true

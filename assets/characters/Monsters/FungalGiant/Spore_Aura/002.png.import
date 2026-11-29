@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://mbimd3f86w6d"
+path="res://.godot/imported/002.png-f7269293bd103d918a50bc23b80ba66a.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/FungalGiant/Spore_Aura/002.png"
+dest_files=["res://.godot/imported/002.png-f7269293bd103d918a50bc23b80ba66a.res"]
+
+[params]
+
+process/fix_alpha_border=true

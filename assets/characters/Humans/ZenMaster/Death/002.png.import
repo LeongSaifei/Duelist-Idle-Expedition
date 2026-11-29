@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cru2pvp42mjxt"
+path="res://.godot/imported/002.png-eb7de958eb917e3ae9fe8a2dfbe46745.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/ZenMaster/Death/002.png"
+dest_files=["res://.godot/imported/002.png-eb7de958eb917e3ae9fe8a2dfbe46745.res"]
+
+[params]
+
+process/fix_alpha_border=true

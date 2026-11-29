@@ -1,0 +1,9 @@
+{
+  "caption": "木材",
+  "gesture": "前后木段轻滚，束绳随木料回落",
+  "duration": 0.75,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "wood"
+}

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://5sjlkg8lsi21"
+path="res://.godot/imported/002.png-af02c6950f31bb543cf373f2962cad29.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Pyromaniac/Run/002.png"
+dest_files=["res://.godot/imported/002.png-af02c6950f31bb543cf373f2962cad29.res"]
+
+[params]
+
+process/fix_alpha_border=true

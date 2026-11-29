@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://byi88o585e0q3"
+path="res://.godot/imported/005.png-3768f64c3d59445cbda1798a4b1a7e0b.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Kensei/GroundShatter/GroundShatter/005.png"
+dest_files=["res://.godot/imported/005.png-3768f64c3d59445cbda1798a4b1a7e0b.res"]
+
+[params]
+
+process/fix_alpha_border=true

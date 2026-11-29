@@ -32,7 +32,7 @@ Current Roster: `BladeCaller` (唤刃), `Scout` (斥候).
 - **CLI Pipeline Commands**:
   ```bash
   python3 .agents/skills/sprite-forge/scripts/generate_prompt.py --faction Monsters --subclass Undead --name-en Abomination --name-cn 憎恶巨怪 --height-tier 3.5head --traits "stitched decaying undead flesh, iron staples, bloated diseased belly" --weapon-traits "rusted butcher cleaver and barbed meat hook" --action Attack1
-  python3 .agents/skills/sprite-forge/scripts/register_sprite.py --faction Monsters --subclass Undead --name-en Abomination --name-cn 憎恶巨怪 --skill "腐肉缝合·血腥肉钩" --action-plan "Abomination_Idle, Attack1/2, Run, Hit, Death" --mechanic "开局钩拽最远后排，受击吸血自愈"
+  python3 tools/check_characters.py
   ```
 
 ---

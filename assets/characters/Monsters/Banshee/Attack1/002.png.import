@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://df63id4g8nh2r"
+path="res://.godot/imported/002.png-be76fd31702443155f40586772544d2f.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Banshee/Attack1/002.png"
+dest_files=["res://.godot/imported/002.png-be76fd31702443155f40586772544d2f.res"]
+
+[params]
+
+process/fix_alpha_border=true

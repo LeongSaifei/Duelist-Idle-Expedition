@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bbr156vmlnxt3"
+path="res://.godot/imported/004.png-b2d631bbd2b685628c85bdbc080b3134.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Poisoner/SmokeCloud/Smoke_Cloud/004.png"
+dest_files=["res://.godot/imported/004.png-b2d631bbd2b685628c85bdbc080b3134.res"]
+
+[params]
+
+process/fix_alpha_border=true

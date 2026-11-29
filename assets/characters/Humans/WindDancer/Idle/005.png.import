@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cim3p5r8jurpl"
+path="res://.godot/imported/005.png-a36601506948a3232c292724eaa677e5.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/WindDancer/Idle/005.png"
+dest_files=["res://.godot/imported/005.png-a36601506948a3232c292724eaa677e5.res"]
+
+[params]
+
+process/fix_alpha_border=true

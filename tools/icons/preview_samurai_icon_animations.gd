@@ -37,7 +37,7 @@ func _render() -> void:
 	canvas.add_child(backdrop)
 	_label(canvas, "武士旅团 · %d 枚独立图标动画" % UI.ICONS.size(), Vector2(28, 16), 24)
 	_label(canvas, "逐个部件绘制 / 悬停播放一次 / 离开恢复静态 / 点击可重播 / 每个按钮独立播放", Vector2(28, 54), 14, UI.MUTED)
-	var metadata: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/ui/icons/frames/manifest.json"))
+	var metadata: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/icons/_generated/frames/manifest.json"))
 	var index := 0
 	for key in keys:
 		var origin := Vector2(28 + (index % columns) * 139, 94 + (index / columns) * 132)

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://d32deg34bommx"
+path="res://.godot/imported/002.png-22ac3ee5d343b9075639df15c99ca2e5.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Wraith/Phase/002.png"
+dest_files=["res://.godot/imported/002.png-22ac3ee5d343b9075639df15c99ca2e5.res"]
+
+[params]
+
+process/fix_alpha_border=true

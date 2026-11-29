@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://sw00m1jtx86d"
+path="res://.godot/imported/004.png-cc0afcca63c3a2603878c30340afa100.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/BogHag/Death/004.png"
+dest_files=["res://.godot/imported/004.png-cc0afcca63c3a2603878c30340afa100.res"]
+
+[params]
+
+process/fix_alpha_border=true

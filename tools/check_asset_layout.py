@@ -4,12 +4,10 @@ import hashlib
 import json
 import re
 import sys
+from icons.build_icon_index import PURPOSES, build
 
 ROOT = Path(__file__).resolve().parents[1]
-IMAGE_EXTENSIONS = {'.png', '.svg', '.jpg', '.jpeg', '.webp', '.gif', '.bmp'}
 TEXT_EXTENSIONS = {'.gd', '.py', '.tscn', '.tres', '.json', '.import'}
-RESOURCE_EXTENSIONS = {'.tres', '.res', '.tscn'}
-RESOURCE_TYPES = {'SpriteFrames', 'AnimatedTexture', 'AtlasTexture', 'Animation', 'AnimationLibrary', 'ImageTexture'}
 
 
 ALMANAC_STAMP_ARCHIVE = Path('archive/ui/almanac_stamp_generators_20261128')
@@ -22,7 +20,7 @@ ALMANAC_ARCHIVED_FILES = {
     'scripts/views/codex_almanac_art.gd',
 }
 ALMANAC_AUTHORING_FILES = (
-    'assets/ui/icons/source/almanac/README.md',
+    'assets/icons/almanac/README.md',
     'tools/icons/build_almanac_stamps.gd',
 )
 
@@ -30,23 +28,20 @@ ALMANAC_AUTHORING_FILES = (
 def validate(root: Path) -> list[str]:
     errors = []
     # Retired character images and animations must never return to runtime.
-    for base in ['assets/sprites', 'assets/animations/characters']:
-        retired = root / base / 'Familiars'
-        if retired.exists():
-            errors.append(f'{retired.relative_to(root)}: retired familiars belong in archive/')
+    for obsolete in ('assets/sprites', 'assets/animations/characters'):
+        if (root / obsolete).exists():
+            errors.append(f'{obsolete}: put character images and animations together in assets/characters/')
+    if (root / 'assets/characters/Familiars').exists():
+        errors.append('Retired familiars belong in archive/')
     for name in ['catalog.json', 'gallery_catalog.json', 'asset_manifest.json']:
-        catalog_path = root / 'assets/animations/characters' / name
+        catalog_path = root / 'assets/characters' / name
         if catalog_path.is_file():
             content = json.loads(catalog_path.read_text())
             roles = content.get('roles', [])
             ids = roles.keys() if isinstance(roles, dict) else (role['id'] for role in roles)
             if any(id.startswith('Familiars/') for id in ids):
                 errors.append(f'{catalog_path.relative_to(root)}: retired familiar is still in runtime catalog')
-    icons = root / 'assets/ui/icons'
-    source = icons / 'source'
-    frames = icons / 'frames'
-    animations = root / 'assets/animations/icons'
-    obsolete = '/'.join(('assets', 'animation', ''))
+    icons = root / 'assets/icons'
 
     def error(path: Path, message: str) -> None:
         errors.append(f'{path.relative_to(root)}: {message}')
@@ -93,125 +88,32 @@ def validate(root: Path) -> list[str]:
             if path.name.casefold() == 'animation' and path.name != 'animation':
                 error(path, 'art documentation must use the lowercase docs/animation directory')
 
-    for path in [source, frames, animations]:
-        if not path.is_dir():
-            error(path, 'required asset directory is missing')
-    if (root / 'assets' / 'animation').exists():
-        error(root / 'assets' / 'animation', 'use the existing plural animations directory')
-    if icons.is_dir():
-        for path in icons.iterdir():
-            if not path.name.startswith('.') and path.name not in {'source', 'frames', 'README.md'}:
-                error(path, 'classify icon images under source/ or frames/; do not add style-prefix layers')
-    for folder in [source, frames]:
-        for path in folder.rglob('*'):
-            if path.is_file() and path.suffix.lower() in RESOURCE_EXTENSIONS:
-                error(path, 'Godot icon animation resources belong in assets/animations/icons/')
-            if path.is_file() and path.suffix == '.import':
-                image = path.with_suffix('')
-                expected = 'res://' + image.relative_to(root).as_posix()
-                if not image.is_file():
-                    error(path, 'orphan import settings without the corresponding image')
-                elif f'source_file="{expected}"' not in path.read_text(encoding='utf-8'):
-                    error(path, 'source_file must follow the image location')
-    for path in animations.rglob('*'):
-        if not path.is_file() or path.name.startswith('.'):
-            continue
-        if path.suffix.lower() not in RESOURCE_EXTENSIONS | {'.md', '.uid'}:
-            error(path, 'this directory stores Godot animation definitions, not images or image manifests')
-        if path.suffix == '.tres':
-            header = path.read_text(encoding='utf-8').splitlines()[0]
-            match = re.search(r'\[gd_resource type="([^"]+)"', header)
-            if not match or match[1] not in RESOURCE_TYPES:
-                error(path, 'resource is not an animation/associated texture definition')
-
-    originals = manifest(source / 'manifest.json')
-    animated = manifest(frames / 'manifest.json')
-    catalog_path = source / 'catalog.json'
-    catalog = manifest(catalog_path)
-    if catalog.get('version') != 1:
-        error(catalog_path, 'unsupported or missing catalog version')
-    registered = catalog.get('icons', {})
-    categories = catalog.get('categories', {})
-    standalone = catalog.get('standalone_packs', {})
-    if not all(isinstance(value, dict) for value in [registered, categories, standalone]):
-        error(catalog_path, 'icons, categories and standalone_packs must be objects')
-        registered, categories, standalone = {}, {}, {}
-    if set(registered) != set(originals):
-        error(catalog_path, 'catalog IDs must match the static image manifest')
-    described_sources = set()
-    for key, entry in registered.items():
-        if not isinstance(entry, dict):
-            error(catalog_path, f'invalid catalog entry for {key!r}')
-            continue
-        category = entry.get('category')
-        if category not in categories:
-            error(catalog_path, f'unregistered category for {key!r}')
-        for field, base in [('source', source), ('frames', frames)]:
-            filename = entry.get(field, '')
-            path = Path(filename) if isinstance(filename, str) else Path()
-            if path.is_absolute() or '..' in path.parts or len(path.parts) != 2 or path.parts[0] != category:
-                error(catalog_path, f'{key!r}: {field} must be category/filename')
+    for name in ('assets/ui/icons', 'assets/animations', 'assets/animation'):
+        if (root / name).exists():
+            error(root/name, 'retired layout; use the owning asset directory')
+    for folder in icons.iterdir() if icons.exists() else []:
+        if folder.is_dir() and folder.name not in (*PURPOSES, '_generated'):
+            error(folder, 'unknown icon purpose')
+    for path in icons.rglob('*.import'):
+        image = path.with_suffix('')
+        uri = 'res://' + image.relative_to(root).as_posix()
+        if not image.is_file() or f'source_file="{uri}"' not in path.read_text():
+            error(path, 'source_file must follow the image location')
+    try:
+        for name, content in build(icons).items():
+            path = icons / '_generated' / name
+            if not path.is_file() or path.read_text() != content:
+                error(path, 'stale icon index; run python3 tools/icons/build_icon_index.py')
+    except (ValueError, OSError, TypeError, KeyError) as exc:
+        errors.append(str(exc))
+    pattern = re.compile(r"""res://assets/icons/[^"'\s)\]>]+""")
+    for area in ['scripts', 'scenes', 'tests', 'assets']:
+        for path in (root/area).rglob('*'):
+            if path.suffix not in TEXT_EXTENSIONS:
                 continue
-            if not (base / path).is_file() or path.suffix.lower() not in IMAGE_EXTENSIONS:
-                error(catalog_path, f'{key!r}: missing registered {field} image {filename!r}')
-            if field == 'source':
-                if filename in described_sources or path.stem != key:
-                    error(catalog_path, f'{key!r}: source must have a unique matching image ID')
-                described_sources.add(filename)
-        if not isinstance(animated.get(key), dict) or animated[key].get('atlas') != entry.get('frames'):
-            error(catalog_path, f'{key!r}: frame manifest and catalog paths must agree')
-    # Badge/application families maintain their own metadata and image formats.
-    # Their roots are explicit, so newly added unregistered directories cannot
-    # silently escape the recursive source-image inventory.
-    for folder in standalone:
-        if Path(folder).is_absolute() or len(Path(folder).parts) != 1 or folder in categories or not (source / folder / 'manifest.json').is_file():
-            error(catalog_path, f'invalid standalone pack {folder!r}')
-    actual_sources = {p.relative_to(source).as_posix() for p in source.rglob('*')
-                      if p.is_file() and p.suffix.lower() in IMAGE_EXTENSIONS
-                      and p.relative_to(source).parts[0] not in standalone}
-    if actual_sources != described_sources:
-        error(catalog_path, 'source image files must match the categorized catalog; no loose or unregistered images')
-    described_images = set()
-    for key, entry in animated.items():
-        if key not in originals:
-            error(frames / 'manifest.json', f'animated icon {key!r} has no original image')
-        if not isinstance(entry, dict):
-            error(frames / 'manifest.json', f'animation {key!r} must contain image metadata')
-            continue
-        files = [entry['atlas']] if 'atlas' in entry else entry.get('files', [])
-        if not files or not isinstance(files, list):
-            error(frames / 'manifest.json', f'animation {key!r} must name its atlas or frame files')
-            continue
-        for filename in files:
-            if not isinstance(filename, str):
-                error(frames / 'manifest.json', f'invalid image filename for {key!r}')
-                continue
-            image = frames / filename
-            if image.resolve().is_relative_to(frames.resolve()) and image.is_file() and image.suffix.lower() in IMAGE_EXTENSIONS:
-                described_images.add(image.relative_to(frames).as_posix())
-            else:
-                error(frames / 'manifest.json', f'image {filename!r} must exist inside the frame image directory')
-    actual_frames = {p.relative_to(frames).as_posix() for p in frames.rglob('*') if p.is_file() and p.suffix.lower() in IMAGE_EXTENSIONS}
-    if actual_frames != described_images:
-        error(frames / 'manifest.json', 'frame image files must match the animation image manifest')
-
-    # Historical prose may discuss old paths; active source/import references may not.
-    reference = re.compile(r'''res://assets/(?:ui/icons|animations/icons)/[^"'\s)\]>]+''')
-    for area in ['scripts', 'tools', 'tests', 'scenes', 'assets']:
-        for path in (root / area).rglob('*'):
-            if not path.is_file() or path.suffix not in TEXT_EXTENSIONS:
-                continue
-            if any(part in {'.git', '.godot', '__pycache__', 'godot_autobattler_reference-main'} for part in path.relative_to(root).parts):
-                continue
-            text = path.read_text(encoding='utf-8')
-            if obsolete in text:
-                error(path, 'active reference still uses the obsolete singular animation directory')
-            for match in reference.finditer(text):
-                uri = match[0]
+            for uri in pattern.findall(path.read_text()):
                 target = root / uri.removeprefix('res://')
-                if uri.startswith('res://assets/animations/icons/') and target.suffix.lower() in IMAGE_EXTENSIONS:
-                    error(path, f'animation definition references an image in the wrong category: {uri}')
-                if not any(marker in uri for marker in ('%', '{', '}', '*')) and not target.exists():
+                if target.suffix and not any(c in uri for c in ('%', '{', '*')) and not target.exists():
                     error(path, f'missing referenced icon resource: {uri}')
     return errors
 
@@ -223,7 +125,7 @@ def main() -> int:
         for item in errors:
             print(' - ' + item)
         return 1
-    print('ASSET LAYOUT OK: original images, frame images and Godot animation resources are separated.')
+    print('ASSET LAYOUT OK: icon packages, generated indexes and protected artwork verified.')
     return 0
 
 

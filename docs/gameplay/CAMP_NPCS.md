@@ -50,7 +50,7 @@ flowchart LR
 | 视图（交互与演出） | `scripts/views/camp/camp_npc_quick_menu.gd`、`camp_npc_dilemma_tray.gd`、`camp_welcome_ceremony.gd` | 全建筑就地悬浮小茶托、双人茶话轻抉择暗胡桃木托盘、本阵升级首次归庭非阻塞迎新入场动画与「新邻入营帖」 |
 | 视图（三进茶亭与全场景） | `scripts/views/camp/camp_neighbors_art.gd`、`camp_neighbors_stage.gd`、`camp_neighbor_dossier.gd`、`camp_npc_panel.gd`、`camp_courtyard_neighbors.gd`、`camp_venue_neighbors.gd`、`camp_villagers.gd` | 三进专属 `560×350` 茶亭画卷 + 线性实景障子拉门（凹刻青铜引手、悬停微开与 0.25s 合拉转场）、底部素面漆木茶案器物台、全 6 处建筑实时漫游邻里与桌面小人映射 |
 | 视图（跨页联动） | `scripts/views/expedition/expedition_page.gd`、`codex_page.gd`、`bag_page.gd`（主工作区） | 远征页右上角随风微摆送行御守；图鉴邻里卷「邻里羁绊」与「挚友信物」状态；行囊「信物」专属分类与 3 格「随身佩带」暗胡桃木条 |
-| 美术与测试 | `assets/ui/icons/source/achievements/npc_*.png`、`tests/ui/test_camp_npcs.gd` | 4 枚 96×96 邻里成就徽章；全链路模型、契约、UI、信物与存档防篡改自动化回归 |
+| 美术与测试 | `assets/icons/achievements/npc_*.png`、`tests/ui/test_camp_npcs.gd` | 4 枚 96×96 邻里成就徽章；全链路模型、契约、UI、信物与存档防篡改自动化回归 |
 
 ---
 

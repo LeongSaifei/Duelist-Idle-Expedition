@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bjnwfls1hxc43"
+path="res://.godot/imported/003.png-4de77a5d6859b96b02a5358ef56431a1.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Poisoner/Run/003.png"
+dest_files=["res://.godot/imported/003.png-4de77a5d6859b96b02a5358ef56431a1.res"]
+
+[params]
+
+process/fix_alpha_border=true

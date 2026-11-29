@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://u8fq1pwm2ys4"
+path="res://.godot/imported/002.png-e72be8c1998e9f0fc76efa659c0161af.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/FlameDancer/WhipPull/002.png"
+dest_files=["res://.godot/imported/002.png-e72be8c1998e9f0fc76efa659c0161af.res"]
+
+[params]
+
+process/fix_alpha_border=true

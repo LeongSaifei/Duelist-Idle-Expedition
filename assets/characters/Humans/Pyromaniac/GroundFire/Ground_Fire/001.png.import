@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://us8a47skl7r7"
+path="res://.godot/imported/001.png-658bf02b024325e2edc408a6c1e8c105.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Pyromaniac/GroundFire/Ground_Fire/001.png"
+dest_files=["res://.godot/imported/001.png-658bf02b024325e2edc408a6c1e8c105.res"]
+
+[params]
+
+process/fix_alpha_border=true

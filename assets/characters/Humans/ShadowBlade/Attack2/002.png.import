@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://daslresl8er2u"
+path="res://.godot/imported/002.png-62c7dc658df5af2df8fe714ccea4f22a.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/ShadowBlade/Attack2/002.png"
+dest_files=["res://.godot/imported/002.png-62c7dc658df5af2df8fe714ccea4f22a.res"]
+
+[params]
+
+process/fix_alpha_border=true

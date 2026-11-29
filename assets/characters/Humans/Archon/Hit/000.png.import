@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://but68yf602xbo"
+path="res://.godot/imported/000.png-492a5d117b46ea459b6e68d4d0ac66c9.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Archon/Hit/000.png"
+dest_files=["res://.godot/imported/000.png-492a5d117b46ea459b6e68d4d0ac66c9.res"]
+
+[params]
+
+process/fix_alpha_border=true

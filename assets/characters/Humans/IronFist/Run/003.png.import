@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dh3cxs3iodfup"
+path="res://.godot/imported/003.png-dd9c0c9d7d0b61c8022abc771ed78e77.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/IronFist/Run/003.png"
+dest_files=["res://.godot/imported/003.png-dd9c0c9d7d0b61c8022abc771ed78e77.res"]
+
+[params]
+
+process/fix_alpha_border=true

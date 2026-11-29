@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://73pylnk5d0p7"
+path="res://.godot/imported/003.png-8e5c9433bd9d42b7933813c57c75288c.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Basilisk/Walk/003.png"
+dest_files=["res://.godot/imported/003.png-8e5c9433bd9d42b7933813c57c75288c.res"]
+
+[params]
+
+process/fix_alpha_border=true

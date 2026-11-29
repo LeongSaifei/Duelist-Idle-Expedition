@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dvw416mfnxden"
+path="res://.godot/imported/004.png-ee3dbe8c70e101334573b05dd4aa6522.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Chronomancer/Death/004.png"
+dest_files=["res://.godot/imported/004.png-ee3dbe8c70e101334573b05dd4aa6522.res"]
+
+[params]
+
+process/fix_alpha_border=true

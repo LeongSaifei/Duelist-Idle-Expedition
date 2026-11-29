@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://gtjlmkqqlqy1"
+path="res://.godot/imported/002.png-883fcadcff052769899e21e833804550.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/ShadowBlade/Crouch/002.png"
+dest_files=["res://.godot/imported/002.png-883fcadcff052769899e21e833804550.res"]
+
+[params]
+
+process/fix_alpha_border=true

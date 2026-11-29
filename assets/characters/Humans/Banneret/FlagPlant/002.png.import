@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://f806vgwdnjxt"
+path="res://.godot/imported/002.png-d399e3651b60b25454ece3ac04e9c6fd.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Banneret/FlagPlant/002.png"
+dest_files=["res://.godot/imported/002.png-d399e3651b60b25454ece3ac04e9c6fd.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -97,6 +97,7 @@ func _bind(button: BaseButton) -> void:
 	if not is_instance_valid(button) or button.has_meta("ui_motion_bound"):
 		return
 	button.set_meta("ui_motion_bound", true)
+	button.set_meta("ui_motion_icon_bind", _bind_icon)
 	button.mouse_entered.connect(_hover.bind(button))
 	button.mouse_exited.connect(_hover.bind(button))
 	button.focus_entered.connect(_hover.bind(button))

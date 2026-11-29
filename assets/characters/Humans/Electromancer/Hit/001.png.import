@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dtwvlbxha71mo"
+path="res://.godot/imported/001.png-8d030a6a21dfc4292eebd8dfcdd68546.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Electromancer/Hit/001.png"
+dest_files=["res://.godot/imported/001.png-8d030a6a21dfc4292eebd8dfcdd68546.res"]
+
+[params]
+
+process/fix_alpha_border=true

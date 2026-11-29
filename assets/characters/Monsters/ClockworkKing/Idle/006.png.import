@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dsiqv2rjia1pg"
+path="res://.godot/imported/006.png-bf1917a61556a1cdec9a80aabf448985.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/ClockworkKing/Idle/006.png"
+dest_files=["res://.godot/imported/006.png-bf1917a61556a1cdec9a80aabf448985.res"]
+
+[params]
+
+process/fix_alpha_border=true

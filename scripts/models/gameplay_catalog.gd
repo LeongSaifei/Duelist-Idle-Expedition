@@ -147,10 +147,10 @@ static func _bind_names() -> void:
 	for row: Dictionary in _tables.bag_shop.items:
 		_bind(row, "name", row.id, Glossary.ITEMS, "bag_shop")
 		_bind(row, "desc", row.id, CopyCatalog.ITEM_DESCS, "bag_shop")
+	_tables.game_balance.characters_by_job = Names.recruits_by_job()
 	for row: Dictionary in _tables.game_balance.heroes:
 		_bind(row, "name", row.visual_id, Names.NAMES, "game_balance")
-		_bind(row, "job", row.job_group, Names.GROUPS, "game_balance")
-		row.erase("job_group")
+		_bind(row, "job", row.id, Glossary.JOBS, "game_balance")
 
 	var forge: Dictionary = _tables.forge_workshop
 	for row: Dictionary in forge.inscriptions:
@@ -232,14 +232,14 @@ static func _check_references() -> void:
 	var heroes := _ids(balance.heroes, "game_balance/heroes")
 	_same_ids(balance.specs, heroes, "game_balance/specs")
 	_same_ids(balance.hero_cost, heroes, "game_balance/hero_cost")
-	_same_ids(balance.visual_pools, heroes, "game_balance/visual_pools")
+	_same_ids(balance.characters_by_job, heroes, "game_balance/characters_by_job")
 	var visuals := {}
-	for hero: String in balance.visual_pools:
-		if balance.visual_pools[hero].is_empty():
-			_errors.append("game_balance/visual_pools/%s: expected at least one visual" % hero)
-		for visual: String in balance.visual_pools[hero]:
+	for hero: String in balance.characters_by_job:
+		if balance.characters_by_job[hero].is_empty():
+			_errors.append("game_balance/characters_by_job/%s: expected at least one visual" % hero)
+		for visual: String in balance.characters_by_job[hero]:
 			if not Names.NAMES.has(visual) or visuals.has(visual):
-				_errors.append("game_balance/visual_pools/%s: unknown or duplicate visual %s" % [hero, visual])
+				_errors.append("game_balance/characters_by_job/%s: unknown or duplicate visual %s" % [hero, visual])
 			visuals[visual] = true
 	if balance.hire_names.is_empty() or balance.hire_names.has(""):
 		_errors.append("game_balance/hire_names: expected non-empty names")

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://coowt5wifat6r"
+path="res://.godot/imported/003.png-b79676f5f63bbb431a65681573490792.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/CosmicWeaver/Idle/003.png"
+dest_files=["res://.godot/imported/003.png-b79676f5f63bbb431a65681573490792.res"]
+
+[params]
+
+process/fix_alpha_border=true

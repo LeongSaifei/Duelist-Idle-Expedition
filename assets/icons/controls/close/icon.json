@@ -1,0 +1,9 @@
+{
+  "caption": "关闭",
+  "gesture": "交叉两笔轻错位，随后严整合拢",
+  "duration": 0.6,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "close"
+}

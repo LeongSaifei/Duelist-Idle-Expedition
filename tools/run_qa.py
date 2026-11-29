@@ -64,7 +64,7 @@ def main() -> int:
     steps: list[tuple[str, list[str], tuple[str, ...]]] = [
         ("asset_layout", [py, "tools/check_asset_layout.py"], ()),
         ("glossary", [py, "tools/check_glossary.py", "--docs"], ()),
-        ("character_names", [py, "tools/sprite_cleanup/sync_character_names.py", "--check"], ()),
+        ("character_names", [py, "tools/check_characters.py"], ()),
         ("engineering_standards", [py, "tools/check_engineering_standards.py"], ()),
         ("tooltip_policy", [py, "tools/check_tooltip_policy.py"], ()),
     ]

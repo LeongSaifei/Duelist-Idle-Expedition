@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from asset_paths import ROOT, RUNTIME_ANIMATIONS
+from asset_paths import character_path, ROOT, RUNTIME_ANIMATIONS
 
 
 def parse_sprite_frames(tres_path: Path) -> tuple[float, dict[str, dict]]:
@@ -87,7 +87,7 @@ def _load_rgba(item: tuple) -> np.ndarray:
 
 
 def audit_unit(unit_id: str, floating: bool = False) -> dict:
-    tres = RUNTIME_ANIMATIONS / unit_id / "sprite_frames.tres"
+    tres = RUNTIME_ANIMATIONS / character_path(unit_id) / "sprite_frames.tres"
     density, anims = parse_sprite_frames(tres)
     issues: list[str] = []
     if density != 1.0:

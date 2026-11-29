@@ -1,6 +1,6 @@
 extends SceneTree
 ## Rasterize the editable vector mark and package native application icons.
-const DEST := "res://assets/ui/icons/source/application/"
+const DEST := "res://assets/icons/application/"
 const STEM := "expedition-guild"
 const ICONSET := "res://.local/artifacts/application.iconset"
 var source_svg := ""

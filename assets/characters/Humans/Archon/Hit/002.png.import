@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://mchds548najb"
+path="res://.godot/imported/002.png-4fcb0451968f52306ccfcfa1adb886b6.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Archon/Hit/002.png"
+dest_files=["res://.godot/imported/002.png-4fcb0451968f52306ccfcfa1adb886b6.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cbd48w0432sh2"
+path="res://.godot/imported/006.png-1ef662e8c8727c8ea8efc42c5e36afb8.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/MagmaColossus/Idle/006.png"
+dest_files=["res://.godot/imported/006.png-1ef662e8c8727c8ea8efc42c5e36afb8.res"]
+
+[params]
+
+process/fix_alpha_border=true

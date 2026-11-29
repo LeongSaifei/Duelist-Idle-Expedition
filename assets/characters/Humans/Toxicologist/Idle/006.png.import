@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dfs0c1pvjs400"
+path="res://.godot/imported/006.png-656c2204be32000fd93eef3e45468db5.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Toxicologist/Idle/006.png"
+dest_files=["res://.godot/imported/006.png-656c2204be32000fd93eef3e45468db5.res"]
+
+[params]
+
+process/fix_alpha_border=true

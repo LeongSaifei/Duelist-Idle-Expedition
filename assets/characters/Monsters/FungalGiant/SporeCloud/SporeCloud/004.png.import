@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://2l5xads36e8h"
+path="res://.godot/imported/004.png-c0685cbdc6569aacd6fd51c0536c1a65.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/FungalGiant/SporeCloud/SporeCloud/004.png"
+dest_files=["res://.godot/imported/004.png-c0685cbdc6569aacd6fd51c0536c1a65.res"]
+
+[params]
+
+process/fix_alpha_border=true

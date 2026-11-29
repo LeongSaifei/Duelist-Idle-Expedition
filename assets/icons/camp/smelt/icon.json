@@ -1,0 +1,9 @@
+{
+  "caption": "熔炉",
+  "gesture": "坩埚炭焰跃动，熔金表面起微光",
+  "duration": 0.9,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "smelt"
+}

@@ -7,11 +7,11 @@ const Dock = preload("res://scenes/camp/camp_dock.tscn")
 
 func run(tree: SceneTree, check: Callable) -> void:
 	var bank := Player.BANK
-	var descriptions: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/ui/icons/frames/manifest.json"))
-	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/ui/icons/source/catalog.json")).icons
-	var svg_keys := catalog.keys().filter(func(key):return str(catalog[key].source).ends_with(".svg"))
-	var animated_keys:=descriptions.keys().filter(func(key):return not str(descriptions[key].get("kind","")).begins_with("static_"))
-	check.call(bank.get_animation_names().size() == svg_keys.size() and animated_keys.size() == svg_keys.size() and svg_keys.all(func(key):return bank.has_animation(key) and animated_keys.has(key)) and UI.ICONS.keys().all(func(key):return svg_keys.has(key)), "every registered SVG has an animation and semantic description; active UI symbols belong to the catalog")
+	var descriptions: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/icons/_generated/frames/manifest.json"))
+	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/icons/_generated/source/catalog.json")).icons
+	var animated_keys := descriptions.keys().filter(func(key): return not str(descriptions[key].get("kind", "")).begins_with("static_"))
+	check.call(bank.get_animation_names().size() == animated_keys.size() and animated_keys.all(func(key): return bank.has_animation(key)), "all registered hover atlases play through the shared bank")
+	var svg_keys := animated_keys.filter(func(key): return descriptions[key].has("gesture") and str(catalog[key].source).ends_with(".svg"))
 	var gestures := {}
 	for key in svg_keys:
 		var count := bank.get_frame_count(key)
@@ -19,7 +19,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 		var image := first.atlas.get_image()
 		var neutral := image.get_region(Rect2i(first.region))
 		var original := Image.new()
-		original.load_svg_from_string(FileAccess.get_file_as_string("res://assets/ui/icons/source/" + str(catalog[key].source)),2.0)
+		original.load_svg_from_string(FileAccess.get_file_as_string("res://assets/icons/" + str(catalog[key].source)),2.0)
 		original.convert(Image.FORMAT_RGBA8)
 		var last: AtlasTexture = bank.get_frame_texture(key, count - 1)
 		var variants := {}

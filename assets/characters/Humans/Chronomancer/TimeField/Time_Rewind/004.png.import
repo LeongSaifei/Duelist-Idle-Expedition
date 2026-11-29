@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b5m0y4rvmqwuk"
+path="res://.godot/imported/004.png-c0af6db4eaf1d0357f9036f3de5a85a0.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Chronomancer/TimeField/Time_Rewind/004.png"
+dest_files=["res://.godot/imported/004.png-c0af6db4eaf1d0357f9036f3de5a85a0.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b6n01mo7soql"
+path="res://.godot/imported/005.png-40068bb66c7c36770298cd6dfb97c2a9.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/PitLord/Attack/005.png"
+dest_files=["res://.godot/imported/005.png-40068bb66c7c36770298cd6dfb97c2a9.res"]
+
+[params]
+
+process/fix_alpha_border=true

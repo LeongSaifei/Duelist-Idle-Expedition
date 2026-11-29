@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cu6rkcxa522ke"
+path="res://.godot/imported/004.png-892523eea9f7715d692b80e734f36cc1.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Trapper/Death/004.png"
+dest_files=["res://.godot/imported/004.png-892523eea9f7715d692b80e734f36cc1.res"]
+
+[params]
+
+process/fix_alpha_border=true

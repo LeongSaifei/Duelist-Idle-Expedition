@@ -1,0 +1,9 @@
+{
+  "caption": "秘银",
+  "gesture": "矿石上的秘银晶簇浮起，晶面折光",
+  "duration": 0.95,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "metal"
+}

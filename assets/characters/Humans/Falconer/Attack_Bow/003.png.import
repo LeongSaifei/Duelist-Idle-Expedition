@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b76mj2q0rhu6q"
+path="res://.godot/imported/003.png-8ccd120101a43513249468c68e51bcbe.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Falconer/Attack_Bow/003.png"
+dest_files=["res://.godot/imported/003.png-8ccd120101a43513249468c68e51bcbe.res"]
+
+[params]
+
+process/fix_alpha_border=true

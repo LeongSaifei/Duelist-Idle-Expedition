@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://8mcolva2vr7u"
+path="res://.godot/imported/003.png-8139655fd6d2dc3b2b6bb077d33f1406.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/TigerClaw/Death/003.png"
+dest_files=["res://.godot/imported/003.png-8139655fd6d2dc3b2b6bb077d33f1406.res"]
+
+[params]
+
+process/fix_alpha_border=true

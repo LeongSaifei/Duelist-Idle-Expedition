@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cq3w810c1qksy"
+path="res://.godot/imported/001.png-6fd01baa6d274335d90875fbcfa46571.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Trapper/Trap/Trap_Poison/001.png"
+dest_files=["res://.godot/imported/001.png-6fd01baa6d274335d90875fbcfa46571.res"]
+
+[params]
+
+process/fix_alpha_border=true

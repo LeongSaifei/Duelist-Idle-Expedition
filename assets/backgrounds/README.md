@@ -1,6 +1,6 @@
 # 背景素材目录
 
-图片统一放在本目录，Godot 定义统一放在 `assets/animations/backgrounds/`。
+图片统一放在本目录，Godot 定义统一放在 `assets/backgrounds/animations/`。
 新增 [四季远景与环境组件](metadata/map_themes/README.md)，由关卡美术工作区组合美术方案、背景、昼夜和外围景组；地图源文件继续决定尺寸与规则。使用流程见 [关卡主题](../../docs/battle/MAP_THEMES.md)。
 原图、制作源素材和生成结果分开保存。当前现役营地前景装饰使用 `frames/deco/`；战斗棋盘素材使用 `atlases/shrine_board/`、`frames/map_themes/fieldwork/` 与 `frames/map_themes/marsh_ferry/`；远征行军图使用 `frames/expedition/` 与 `frames/expedition_landmarks/`。
 
@@ -18,17 +18,17 @@
 | 历史预览 | GIF 对照 | 查看制作记录 |
 | `metadata/` | 切片布局、素材目录、动画清单和动作配置 | 脚本读取 |
 
-Godot 背景动画定义放在 `assets/animations/backgrounds/`：
+Godot 背景动画定义放在 `assets/backgrounds/animations/`：
 
 ```text
-assets/animations/backgrounds/
+assets/backgrounds/animations/
   textures/<分类>/<物件>.tres   # AnimatedTexture，引用 backgrounds/frames 中的图片
   scenes/<分类>/<物件>.tscn     # 可直接拖入场景的 Sprite2D，底部中心锚点
 ```
 
 例如草丛动画图片为 `frames/deco/grass/`，
-草丛动画定义：`assets/animations/backgrounds/textures/deco/grass.tres`；
-草丛场景：`assets/animations/backgrounds/scenes/deco/grass.tscn`。
+草丛动画定义：`assets/backgrounds/animations/textures/deco/grass.tres`；
+草丛场景：`assets/backgrounds/animations/scenes/deco/grass.tscn`。
 
 现行物件与播放规格以 `metadata/catalog.json` 和 `metadata/manifest.json` 为准。原图和早期切片、静态定义及预览保存在对应归档目录。
 

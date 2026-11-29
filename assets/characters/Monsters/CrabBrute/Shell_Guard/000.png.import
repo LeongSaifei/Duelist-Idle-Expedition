@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dt3buiuxb0aow"
+path="res://.godot/imported/000.png-cedce03a28297edfbe6d3c813bc5e711.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/CrabBrute/Shell_Guard/000.png"
+dest_files=["res://.godot/imported/000.png-cedce03a28297edfbe6d3c813bc5e711.res"]
+
+[params]
+
+process/fix_alpha_border=true

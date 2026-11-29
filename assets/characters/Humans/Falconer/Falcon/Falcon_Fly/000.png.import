@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://duc6taweyp5lv"
+path="res://.godot/imported/000.png-22bb7d969f27dd7db6bfd246fc975cb0.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Falconer/Falcon/Falcon_Fly/000.png"
+dest_files=["res://.godot/imported/000.png-22bb7d969f27dd7db6bfd246fc975cb0.res"]
+
+[params]
+
+process/fix_alpha_border=true

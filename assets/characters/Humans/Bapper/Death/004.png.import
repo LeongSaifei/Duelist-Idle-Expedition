@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dm3og8safu1bp"
+path="res://.godot/imported/004.png-4ee2ab1a23799eebd92068f54b8e40f5.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Bapper/Death/004.png"
+dest_files=["res://.godot/imported/004.png-4ee2ab1a23799eebd92068f54b8e40f5.res"]
+
+[params]
+
+process/fix_alpha_border=true

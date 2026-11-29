@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dwna4h8a15gvj"
+path="res://.godot/imported/005.png-6d71aea001d17886dad93e0daa8201f6.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/GearProwler/SpringCharge/SpringCharge/005.png"
+dest_files=["res://.godot/imported/005.png-6d71aea001d17886dad93e0daa8201f6.res"]
+
+[params]
+
+process/fix_alpha_border=true

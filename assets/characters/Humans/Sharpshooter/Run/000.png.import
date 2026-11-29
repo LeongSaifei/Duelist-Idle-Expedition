@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cavie8tkig51r"
+path="res://.godot/imported/000.png-77f5a77a7e4e903f6ed5c8c705b0ab20.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Sharpshooter/Run/000.png"
+dest_files=["res://.godot/imported/000.png-77f5a77a7e4e903f6ed5c8c705b0ab20.res"]
+
+[params]
+
+process/fix_alpha_border=true

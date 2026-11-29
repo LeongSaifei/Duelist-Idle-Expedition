@@ -1,4 +1,5 @@
 extends RefCounted
+const CharacterRecords = preload("res://scripts/models/character_names.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Applies the active entry to the detail folio and character stage.
 
@@ -51,7 +52,7 @@ static func _refresh_detail(host: Control, preserve_stage := false) -> void:
 	host._refresh_page_counter()
 
 	var tier  := "unseen" if masked else ("sketch" if state in ["seen", "unrecruited", "locked"] else ("upcoming" if state == "upcoming" else ("boss" if is_boss else "collected")))
-	var group  = id.get_slice("/", 1)
+	var group  = CharacterRecords.group_id(id)
 	if not keep_stage:
 		host.habitat_stage.set_daylight(host.daylight)
 		host.habitat_stage.configure(group, not is_monster, masked, state == "upcoming", tier, maxi(0, serial_num - 1))

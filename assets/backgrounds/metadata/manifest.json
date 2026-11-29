@@ -29,8 +29,8 @@
         "dapple"
       ],
       "description": "上部枝叶随风轻摆；根部固定",
-      "texture": "res://assets/animations/backgrounds/textures/deco/grass.tres",
-      "scene": "res://assets/animations/backgrounds/scenes/deco/grass.tscn",
+      "texture": "res://assets/backgrounds/animations/textures/deco/grass.tres",
+      "scene": "res://assets/backgrounds/animations/scenes/deco/grass.tscn",
       "atlas_folder": "res://assets/backgrounds/atlases/deco_01"
     },
     {
@@ -58,8 +58,8 @@
         "dapple"
       ],
       "description": "上部枝叶随风轻摆；根部固定",
-      "texture": "res://assets/animations/backgrounds/textures/deco/flowers.tres",
-      "scene": "res://assets/animations/backgrounds/scenes/deco/flowers.tscn",
+      "texture": "res://assets/backgrounds/animations/textures/deco/flowers.tres",
+      "scene": "res://assets/backgrounds/animations/scenes/deco/flowers.tscn",
       "atlas_folder": "res://assets/backgrounds/atlases/deco_01"
     },
     {
@@ -86,8 +86,8 @@
         "dapple"
       ],
       "description": "局部斑驳光影掠过表面；结构固定",
-      "texture": "res://assets/animations/backgrounds/textures/deco/moss_rock.tres",
-      "scene": "res://assets/animations/backgrounds/scenes/deco/moss_rock.tscn",
+      "texture": "res://assets/backgrounds/animations/textures/deco/moss_rock.tres",
+      "scene": "res://assets/backgrounds/animations/scenes/deco/moss_rock.tscn",
       "atlas_folder": "res://assets/backgrounds/atlases/deco_01"
     },
     {
@@ -115,8 +115,8 @@
         "dapple"
       ],
       "description": "上部枝叶随风轻摆；根部固定",
-      "texture": "res://assets/animations/backgrounds/textures/deco/leaves.tres",
-      "scene": "res://assets/animations/backgrounds/scenes/deco/leaves.tscn",
+      "texture": "res://assets/backgrounds/animations/textures/deco/leaves.tres",
+      "scene": "res://assets/backgrounds/animations/scenes/deco/leaves.tscn",
       "atlas_folder": "res://assets/backgrounds/atlases/deco_01"
     }
   ]

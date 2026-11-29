@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dqmxfvm4wl8b2"
+path="res://.godot/imported/003.png-87549b413ccab70ebfcb05da74d62ff3.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Hellhound/FlameBreath/Flame_Breath/003.png"
+dest_files=["res://.godot/imported/003.png-87549b413ccab70ebfcb05da74d62ff3.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,9 @@
+{
+  "caption": "攻击间隔",
+  "gesture": "计时表指针转过一圈归零",
+  "duration": 0.7,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "speed"
+}

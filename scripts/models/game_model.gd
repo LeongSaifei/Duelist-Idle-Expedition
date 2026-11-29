@@ -604,7 +604,7 @@ func restore_state(value: Dictionary) -> void:
 	speed = 1
 	camp_clock = 0.0
 	_production_clock.material_cycles = 0
-	state["slots"] = Data.normalize_slots(state.get("slots", {}))
+	Data.restore_character_jobs(state)
 	PartyRosterRules.restore_parties(self)
 	RegionProgression.normalize_stage(state)
 	CampTime.restore(state)

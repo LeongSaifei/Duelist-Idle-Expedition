@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://da1lmwi360cq0"
+path="res://.godot/imported/002.png-cf8a9a75cfa7c032a2ed83a0399e6e3a.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Pyromancer/Walk/002.png"
+dest_files=["res://.godot/imported/002.png-cf8a9a75cfa7c032a2ed83a0399e6e3a.res"]
+
+[params]
+
+process/fix_alpha_border=true

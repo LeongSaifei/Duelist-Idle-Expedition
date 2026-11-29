@@ -1,0 +1,9 @@
+{
+  "caption": "暂停",
+  "gesture": "双竖杆略分开，稳稳停住",
+  "duration": 0.65,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "pause"
+}

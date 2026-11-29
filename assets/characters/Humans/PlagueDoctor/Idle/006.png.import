@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://c1833bb7wt0fk"
+path="res://.godot/imported/006.png-19c14a5a547c8673361d0b3eec0b753a.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/PlagueDoctor/Idle/006.png"
+dest_files=["res://.godot/imported/006.png-19c14a5a547c8673361d0b3eec0b753a.res"]
+
+[params]
+
+process/fix_alpha_border=true

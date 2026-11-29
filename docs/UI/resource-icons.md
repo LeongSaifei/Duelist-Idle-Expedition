@@ -1,11 +1,11 @@
 # 资源图标与数量显示
 
-[界面文档](README.md) · [设计理念与视觉规范](design-principles.md) · [图标目录指南](../../assets/ui/icons/README.md)
+[界面文档](README.md) · [设计理念与视觉规范](design-principles.md) · [图标目录指南](../../assets/icons/README.md)
 
 游戏使用统一暖纸、墨线、旧金与朱红和风像素图标体系，全部采用 `TEXTURE_FILTER_NEAREST` 近邻采样：
 
 - **通用 UI 图标（61 枚运行态）**：通用 SVG 图标包包含 62 套源图与 16 帧像素动画图集，`ui_theme.gd` 在运行界面注册其中 61 枚（`familiar` 随灵宠归档不再挂入运行主题）；`resource_symbol()` 将金币映射到 `coin`、秘银映射到 `metal`，木材、铁锭、兽皮、星尘、灵灰与琥珀各有独立图像，严禁用通用锻造图标替代。
-- **物品像素图集（46 枚 `32 × 32`）**：`assets/ui/samurai/items/item_icons_atlas.png` 经 `scripts/views/shared/item_icons.gd`（`ItemIcons.texture(id)`）缓存裁剪，覆盖 8 种资材、28 款行囊/商铺物品、6 款实体刀铭与 4 款战备药油；**36 枚满级挚友信物**（`32 × 32`）由 `scripts/views/camp/camp_npc_keepsake_icons.gd` 通过 `ItemIcons.texture("ks_*")` 统一代理。
+- **物品像素图集（46 枚 `32 × 32`）**：`assets/icons/items/item_icons_atlas.png` 经 `scripts/views/shared/item_icons.gd`（`ItemIcons.texture(id)`）缓存裁剪，覆盖 8 种资材、28 款行囊/商铺物品、6 款实体刀铭与 4 款战备药油；**36 枚满级挚友信物**（`32 × 32`）由 `assets/icons/keepsakes/keepsake_icons.gd` 通过 `ItemIcons.texture("ks_*")` 统一代理。
 
 ## 尺寸与清晰度
 
@@ -34,4 +34,4 @@
 
 `tests/ui/test_resource_visuals.gd` 纳入全量测试：检查全部资源图像独立、高清尺寸、真实金额、页面覆盖、重复快照、未发现秘闻、BBCode 转义和只读结算。动画测试继续验证全部首尾帧、透明度、时长与独立播放。居所原生交互：`Godot --path . --script tests/ui/test_ui_polish.gd`。
 
-图标图片按制作阶段和用途分类，登记路径见 `assets/ui/icons/source/catalog.json`。完整目录索引和新增步骤见 [图标目录与扩展指南](../../assets/ui/icons/README.md)。
+图标按用途与 ID 组织，生成索引见 `assets/icons/_generated/source/catalog.json`。完整目录索引和新增步骤见 [图标目录与扩展指南](../../assets/icons/README.md)。

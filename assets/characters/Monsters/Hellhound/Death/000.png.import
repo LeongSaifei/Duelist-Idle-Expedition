@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://7n11a1fwysrr"
+path="res://.godot/imported/000.png-d348d0d12e3501ae9ee9600b3f6c1612.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Hellhound/Death/000.png"
+dest_files=["res://.godot/imported/000.png-d348d0d12e3501ae9ee9600b3f6c1612.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://c56me1ncgl8f0"
+path="res://.godot/imported/007.png-c4c1e464f7fa33dd179f0b2ec3ded284.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Banshee/Idle/007.png"
+dest_files=["res://.godot/imported/007.png-c4c1e464f7fa33dd179f0b2ec3ded284.res"]
+
+[params]
+
+process/fix_alpha_border=true

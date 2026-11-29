@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b30nxgt0hvu0h"
+path="res://.godot/imported/002.png-fee164c93960071e345b3aee95b22f2b.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/TideCaller/Attack/002.png"
+dest_files=["res://.godot/imported/002.png-fee164c93960071e345b3aee95b22f2b.res"]
+
+[params]
+
+process/fix_alpha_border=true

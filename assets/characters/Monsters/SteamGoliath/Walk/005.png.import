@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://ctythr4x0yk2d"
+path="res://.godot/imported/005.png-d82c8c4a690da03a48e28db42a120d11.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/SteamGoliath/Walk/005.png"
+dest_files=["res://.godot/imported/005.png-d82c8c4a690da03a48e28db42a120d11.res"]
+
+[params]
+
+process/fix_alpha_border=true

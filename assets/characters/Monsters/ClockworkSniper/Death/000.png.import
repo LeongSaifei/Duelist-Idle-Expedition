@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cx2dclgw0hbo8"
+path="res://.godot/imported/000.png-2afc91117946b38eb20843b61346e379.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/ClockworkSniper/Death/000.png"
+dest_files=["res://.godot/imported/000.png-2afc91117946b38eb20843b61346e379.res"]
+
+[params]
+
+process/fix_alpha_border=true

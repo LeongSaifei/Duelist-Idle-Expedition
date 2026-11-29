@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://mx8j86qh8ldy"
+path="res://.godot/imported/002.png-cf41a33241a57c88779eec56b29719c7.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/DreadKnight/Idle/002.png"
+dest_files=["res://.godot/imported/002.png-cf41a33241a57c88779eec56b29719c7.res"]
+
+[params]
+
+process/fix_alpha_border=true

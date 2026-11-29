@@ -1,0 +1,9 @@
+{
+  "caption": "远征地图",
+  "gesture": "地图折痕舒展，路线末端地标抬起",
+  "duration": 0.9,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "map"
+}

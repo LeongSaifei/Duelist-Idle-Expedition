@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dbe18wt3wp04n"
+path="res://.godot/imported/003.png-6451c20ea22278b32d84f680fca8ba66.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/MadChemist/Run/003.png"
+dest_files=["res://.godot/imported/003.png-6451c20ea22278b32d84f680fca8ba66.res"]
+
+[params]
+
+process/fix_alpha_border=true

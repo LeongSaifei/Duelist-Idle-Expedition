@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dfhwojhtg8rl7"
+path="res://.godot/imported/004.png-1e13feb0d0fe121ce7bda6b8e6ed3e56.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/TideCaller/Wave/004.png"
+dest_files=["res://.godot/imported/004.png-1e13feb0d0fe121ce7bda6b8e6ed3e56.res"]
+
+[params]
+
+process/fix_alpha_border=true

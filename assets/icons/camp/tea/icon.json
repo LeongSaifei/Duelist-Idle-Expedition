@@ -1,0 +1,9 @@
+{
+  "caption": "茶话",
+  "gesture": "抹茶陶碗静置，两缕茶烟徐徐上升",
+  "duration": 1.05,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "tea"
+}

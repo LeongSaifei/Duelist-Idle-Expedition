@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dqbf46aasv0ce"
+path="res://.godot/imported/000.png-38cd722962dd2457528f86f0b4d91fb0.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/DrunkenFist/Death/000.png"
+dest_files=["res://.godot/imported/000.png-38cd722962dd2457528f86f0b4d91fb0.res"]
+
+[params]
+
+process/fix_alpha_border=true

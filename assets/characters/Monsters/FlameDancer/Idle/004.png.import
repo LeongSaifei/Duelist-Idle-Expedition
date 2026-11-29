@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://c4s2smcpj6kdc"
+path="res://.godot/imported/004.png-d9b30772206008a7e0108ca4e6259d10.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/FlameDancer/Idle/004.png"
+dest_files=["res://.godot/imported/004.png-d9b30772206008a7e0108ca4e6259d10.res"]
+
+[params]
+
+process/fix_alpha_border=true

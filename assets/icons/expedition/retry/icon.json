@@ -1,0 +1,9 @@
+{
+  "caption": "重试关卡",
+  "gesture": "检查点旗不动，重试环箭绕旗回转",
+  "duration": 0.85,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "retry"
+}

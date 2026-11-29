@@ -1,0 +1,9 @@
+{
+  "caption": "搜索",
+  "gesture": "镜面沿小弧搜索，镜内扫过亮线",
+  "duration": 0.9,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "search"
+}

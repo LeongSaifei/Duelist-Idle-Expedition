@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://jmbfvfgt5edp"
+path="res://.godot/imported/000.png-d1afca1a856b0016b89da695cc974eae.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/CosmicWeaver/Float/000.png"
+dest_files=["res://.godot/imported/000.png-d1afca1a856b0016b89da695cc974eae.res"]
+
+[params]
+
+process/fix_alpha_border=true

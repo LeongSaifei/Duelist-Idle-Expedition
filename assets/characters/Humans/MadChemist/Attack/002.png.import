@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dhtrs5ol7c3uc"
+path="res://.godot/imported/002.png-90cecf5e9fa353064873825a94a0a012.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/MadChemist/Attack/002.png"
+dest_files=["res://.godot/imported/002.png-90cecf5e9fa353064873825a94a0a012.res"]
+
+[params]
+
+process/fix_alpha_border=true

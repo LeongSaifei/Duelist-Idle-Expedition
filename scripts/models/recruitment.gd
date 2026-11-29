@@ -218,7 +218,7 @@ static func roll_batch(model: RefCounted, invitation := "") -> Dictionary:
 	for i in open_slots.size():
 		var sid := String(open_slots[i])
 		var entry: Dictionary = slots.get(sid, {}).duplicate(true)
-		entry["archetype"] = Data.archetype_of_slot(slots, sid)
+		entry["archetype"] = Data.archetype_for_visual(visuals[i])
 		entry["visual"] = visuals[i]
 		if i < names.size():
 			entry["name"] = String(names[i])

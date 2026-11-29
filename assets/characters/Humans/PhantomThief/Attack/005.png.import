@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://d03agkwnpcjjm"
+path="res://.godot/imported/005.png-aff71ef46694e1fe295d2cf6b8df3eed.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/PhantomThief/Attack/005.png"
+dest_files=["res://.godot/imported/005.png-aff71ef46694e1fe295d2cf6b8df3eed.res"]
+
+[params]
+
+process/fix_alpha_border=true

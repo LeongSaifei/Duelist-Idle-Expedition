@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b5r1njc5hkes"
+path="res://.godot/imported/004.png-b828bfc6155b6d498911c87895138232.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/MadChemist/AcidPuddle/Acid_Puddle/004.png"
+dest_files=["res://.godot/imported/004.png-b828bfc6155b6d498911c87895138232.res"]
+
+[params]
+
+process/fix_alpha_border=true

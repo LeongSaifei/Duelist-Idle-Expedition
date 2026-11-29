@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://yydq8ba3inoc"
+path="res://.godot/imported/000.png-33be52d7f2c1b6fc9365398dff0f6125.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Banneret/BattleFlag/BattleFlag/000.png"
+dest_files=["res://.godot/imported/000.png-33be52d7f2c1b6fc9365398dff0f6125.res"]
+
+[params]
+
+process/fix_alpha_border=true

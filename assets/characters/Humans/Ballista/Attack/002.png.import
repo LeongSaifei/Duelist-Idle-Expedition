@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://d3med3gqckqmr"
+path="res://.godot/imported/002.png-1e788b5ad419785e00d7d9ad20fc26bc.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Ballista/Attack/002.png"
+dest_files=["res://.godot/imported/002.png-1e788b5ad419785e00d7d9ad20fc26bc.res"]
+
+[params]
+
+process/fix_alpha_border=true

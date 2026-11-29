@@ -8,7 +8,7 @@ import shutil
 from PIL import Image
 import openpyxl
 
-from asset_paths import ROOT
+from asset_paths import ROOT, character_path
 
 
 def sha(path):
@@ -28,12 +28,20 @@ def restore(project, source_root, workbook, minimum, maximum, output, apply=Fals
              if isinstance(row[0], int) and minimum <= row[0] <= maximum}
     if not units:
         raise ValueError('No character IDs selected')
-    manifest_path = project / 'assets/animations/characters/asset_manifest.json'
+    by_folder = {character_path(unit): unit for unit in units}
+    manifest_path = project / 'assets/characters/asset_manifest.json'
+    if not manifest_path.exists():
+        manifest_path = project / 'assets/animations/characters/asset_manifest.json'
     inventory = json.loads(manifest_path.read_text())
     jobs, skipped, reports = [], [], {}
     for uri, entry in inventory['images'].items():
-        relative = uri.removeprefix('res://assets/sprites/')
-        unit = '/'.join(relative.split('/')[:3])
+        if uri.startswith('res://assets/characters/'):
+            category, folder, filename = uri.removeprefix('res://assets/characters/').split('/', 2)
+            unit = by_folder.get(category + '/' + folder, '')
+            relative = unit + '/' + filename
+        else:
+            relative = uri.removeprefix('res://assets/sprites/')
+            unit = '/'.join(relative.split('/')[:3])
         if unit not in units:
             continue
         target = project / uri.removeprefix('res://')
@@ -95,7 +103,9 @@ def restore(project, source_root, workbook, minimum, maximum, output, apply=Fals
                                  'preserve_legacy_sheets': True}
     manifest_path.write_text(json.dumps(inventory, ensure_ascii=False, indent=2) + '\n')
     result = {'selected_characters': len(units), 'restored_characters': sorted({
-        '/'.join(uri.removeprefix('res://assets/sprites/').split('/')[:3]) for uri, *_ in jobs}),
+        by_folder['/'.join(uri.removeprefix('res://assets/characters/').split('/')[:2])]
+        if uri.startswith('res://assets/characters/') else '/'.join(uri.removeprefix('res://assets/sprites/').split('/')[:3])
+        for uri, *_ in jobs}),
         'restored_images': len(jobs), 'already_unfiltered_images': len(skipped),
         'units': units, 'images': {uri: {'before_sha256': inventory['images'][uri]['previous_color_source']['sha256'],
                                       'after_sha256': digest, 'source': path}
@@ -108,7 +118,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--project-root', type=Path, default=ROOT)
     parser.add_argument('--source-root', type=Path, default=ROOT)
-    parser.add_argument('--workbook', type=Path, default=ROOT / 'docs/animation/sprite/sprite_list.xlsx')
+    parser.add_argument('--workbook', type=Path, default=ROOT / 'archive/characters/workbook_20261129/docs/animation/sprite/sprite_list.xlsx')
     parser.add_argument('--min-id', type=int, default=39)
     parser.add_argument('--max-id', type=int, default=128)
     parser.add_argument('--output', type=Path, default=ROOT / '.local/outputs/remove-sprite-filters-20261030')

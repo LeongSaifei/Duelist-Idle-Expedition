@@ -25,8 +25,8 @@ const Calendar = preload("res://scripts/views/camp/camp_calendar.gd")
 func run(tree: SceneTree, check: Callable) -> void:
 	# 1. Single source of truth for UI icon registry (UI.ICONS aliases UIIcons.SYMBOLS)
 	check.call(UI.ICONS == UIIconsRef.SYMBOLS and UI.Icons == UIIconsRef, "arch: UI.ICONS aliases canonical UIIcons.SYMBOLS registry")
-	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/ui/icons/source/catalog.json")).icons
-	var svg_keys := catalog.keys().filter(func(k): return str(catalog[k].source).ends_with(".svg"))
+	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/icons/_generated/source/catalog.json")).icons
+	var svg_keys := catalog.keys().filter(func(k): return str(catalog[k].source).get_file() in ["icon.svg", "icon.png"])
 	check.call(UIIconsRef.SYMBOLS.size() == svg_keys.size() and svg_keys.all(func(k): return UIIconsRef.has_symbol(str(k))), "arch: UIIcons.SYMBOLS covers 100%% of registered SVG catalog symbols (%d)" % svg_keys.size())
 
 	# 2. Unified resolver handles SVG symbols, resource key aliases, 32x32 ItemIcons, and neighbor keepsakes
@@ -38,6 +38,12 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(UIIconsRef.has_any("uji_tea_box") and UIIconsRef.has_any("gold") and UIIconsRef.has_any("settings"), "arch: UIIcons.has_any spans symbols, resource aliases, and item icons")
 	for stage in [AchievementContract.STAGE_ALL, AchievementContract.STAGE_CAMP, AchievementContract.STAGE_TRAINING, AchievementContract.STAGE_JOURNEY, AchievementContract.STAGE_SEASONS, AchievementContract.STAGE_SECRET]:
 		check.call(UIIconsRef.achievement_category(stage) != null, "arch: UIIcons centralizes achievement category icon: %d" % stage)
+
+	check.call(UIIconsRef.texture("resources/gold") == UIIconsRef.resolve("gold"), "canonical gold ID resolves its existing symbol")
+	check.call(UIIconsRef.texture("resources/gold", &"light", &"inventory") == UIIconsRef.item("coin"), "inventory gold uses the item atlas")
+	check.call(UIIconsRef.texture("almanac/weather_16").get_size() == Vector2(16, 16), "procedural sleet resolves by ID")
+	check.call(UIIconsRef.texture("achievements/first_party").get_width() == 96, "badge resolves by ID")
+	check.call(UIIconsRef.texture("expedition/expedition_outpost") is AtlasTexture, "landmark resolves its packed region")
 
 	# 3. Canonical reverse symbol lookup parity (raw SVG + dark-surface ImageTexture + IconAnimationPlayer)
 	var coin_light := UIIconsRef.get_texture("coin", &"light")

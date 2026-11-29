@@ -9,7 +9,7 @@ from typing import Any
 import numpy as np
 from PIL import Image, ImageOps
 
-from asset_paths import ROOT, RUNTIME_SPRITES
+from asset_paths import character_path, ROOT, RUNTIME_SPRITES
 import compose_action_1x
 import migrate_vfx_1x
 import pixelize_1x
@@ -25,7 +25,7 @@ def _vfx_source_dir(rel_subpath: str) -> Path:
     archived = BACKUP_DIR / "assets/sprites" / rel_subpath
     if archived.is_dir() and any(archived.glob("*.png")):
         return archived
-    return RUNTIME_SPRITES / rel_subpath
+    return RUNTIME_SPRITES / character_path(rel_subpath)
 
 
 def _save_seq(out_dir: Path, frames: list[Image.Image], durations: list[float]) -> list[dict[str, Any]]:

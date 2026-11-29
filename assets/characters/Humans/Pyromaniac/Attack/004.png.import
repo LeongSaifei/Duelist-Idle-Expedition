@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://d2n7flqqprvwf"
+path="res://.godot/imported/004.png-590711d1db4682115ffca2b5e5d33973.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Pyromaniac/Attack/004.png"
+dest_files=["res://.godot/imported/004.png-590711d1db4682115ffca2b5e5d33973.res"]
+
+[params]
+
+process/fix_alpha_border=true

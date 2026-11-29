@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://d4fkaf15rskc6"
+path="res://.godot/imported/002.png-1fc457035330705153e6b86df52eb7dc.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/ClockworkKing/Hit/002.png"
+dest_files=["res://.godot/imported/002.png-1fc457035330705153e6b86df52eb7dc.res"]
+
+[params]
+
+process/fix_alpha_border=true

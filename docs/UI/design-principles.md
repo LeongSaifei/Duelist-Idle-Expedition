@@ -136,13 +136,13 @@
     Godot --headless --path . --script tools/icons/compile_pixel_icons.gd
     Godot --headless --path . --editor --import --quit
     ```
-- **气象与季节图标**：历书与桌面主条的 17 种天气（`scripts/views/shared/weather_icon.gd`）与 4 种季节（`scripts/views/shared/season_icon.gd`）统一按 **`16×16` 整数像素网格**程序化绘制，配 `#2e231b` 暖墨外廓。
+- **气象与季节图标**：历书与桌面主条的 17 种天气（`assets/icons/almanac/weather_icon.gd`）与 4 种季节（`scripts/views/shared/season_icon.gd`）统一按 **`16×16` 整数像素网格**程序化绘制，配 `#2e231b` 暖墨外廓。
 - **偶数像素尺寸阶梯与图文间距**：
   - 所有通用像素图标显示宽度严格对齐 **`14 / 16 / 18 / 24px`** 偶数阶梯（严禁使用 `15px`、`26px` 等奇数或破格宽度导致 24×24 像素格采样畸变）。
   - 图文水平间距由 `UI.button_icon(...)` 统一收口：`width <= 16` 采用 `h_separation = 6`，`width >= 18` 采用 `h_separation = 8`。
 - **采样纪律**：全站所有 UI 图标、资源内联图标、设施牌匾图标与木栓/滑块控件统一使用 `TEXTURE_FILTER_NEAREST`（近邻采样），严禁与 `LINEAR` 混用造成像素模糊或边缘发虚。
 - **单源双态深浅承载面适配规范**（`scripts/views/shared/icon_surface.gd`）：
-  - **严禁在磁盘复制两套深浅图标**：遵循 `docs/ASSET_ORGANIZATION.md` 的单源原则，所有 62 枚通用图标仅保留一套和纸原图（`assets/ui/icons/source/`）与一套 16 帧动画图集（`assets/ui/icons/frames/`），深色承载面变体统一由运行时像素引擎按需派生并全局缓存，静态与 16 帧悬停动画同步零闪烁适配。
+  - **严禁在磁盘复制两套深浅图标**：遵循 `docs/ASSET_ORGANIZATION.md` 的单源原则，所有 62 枚通用图标仅保留一套和纸原图（`assets/icons/`）与一套 16 帧动画图集（`assets/icons/`），深色承载面变体统一由运行时像素引擎按需派生并全局缓存，静态与 16 帧悬停动画同步零闪烁适配。
   - **四态语义分层**：
     - `&"light"`（默认）：浅和纸、浅桧木牍签（`style_cedar_slip_button` / `style_tablet_button` / `style_chest_clasp_button`）与路沿牌匾，直接透传原图。
     - `&"dark_ivory"`（象牙蒔絵 4 阶暖象牙浮雕）：用于深胡桃木顶栏、烟墨玻璃顶条、暗木战场 HUD 上的系统/控件符号（`system/*`、`controls/*`、`retry`、`retreat`）；内部明度按 4 阶象牙金（`#fef9ea` → `#f0e1be` → `#cbb283` → `#9b7e54`）保留结构层次，外缘 `#2e231b` 转为轻柔接地阴影，内部眼瞳/孔槽保留暖浓墨。

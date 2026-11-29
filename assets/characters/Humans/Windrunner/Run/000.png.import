@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cs7vqqwwrg6sw"
+path="res://.godot/imported/000.png-04d09da49a9783f9956315d5b4135abd.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Windrunner/Run/000.png"
+dest_files=["res://.godot/imported/000.png-04d09da49a9783f9956315d5b4135abd.res"]
+
+[params]
+
+process/fix_alpha_border=true

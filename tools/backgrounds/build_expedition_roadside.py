@@ -26,7 +26,7 @@ def main():
                        'region':[x,y,128,128],'foot':[64,116]}
     atlas.save(TARGET/'roadside.png',optimize=True)
     normals(atlas,.45).save(TARGET/'roadside_normal.png',optimize=True)
-    landmarks=Image.open(ROOT/'assets/ui/icons/frames/expedition/expedition_landmarks.png').convert('RGBA')
+    landmarks=Image.open(ROOT/'assets/icons/expedition/landmarks/expedition_landmarks.png').convert('RGBA')
     normals(landmarks,.45).save(LAYERS/'landmarks_normal.png',optimize=True)
     normals(Image.open(ROOT/'assets/backgrounds/frames/expedition/scenery.png').convert('RGBA'),.45).save(LAYERS/'scenery_normal.png',optimize=True)
     # Retain the newer cloud/river drawings at a finer native grid with their

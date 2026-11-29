@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bjts50do6ah71"
+path="res://.godot/imported/002.png-11729935e7881d7ece828aa3f3dbf87f.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Toxicologist/PoisonBottleImpact/PoisonBottleImpact/002.png"
+dest_files=["res://.godot/imported/002.png-11729935e7881d7ece828aa3f3dbf87f.res"]
+
+[params]
+
+process/fix_alpha_border=true

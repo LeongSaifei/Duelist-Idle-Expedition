@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cfdwlkeptsm1q"
+path="res://.godot/imported/004.png-09a03f4c3e1d38b886ee167d40a0fd94.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Falconer/Death/004.png"
+dest_files=["res://.godot/imported/004.png-09a03f4c3e1d38b886ee167d40a0fd94.res"]
+
+[params]
+
+process/fix_alpha_border=true

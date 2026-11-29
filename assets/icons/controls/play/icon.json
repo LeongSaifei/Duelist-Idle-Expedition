@@ -1,0 +1,9 @@
+{
+  "caption": "播放",
+  "gesture": "播放铜标蓄力并向右推进",
+  "duration": 0.65,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "play"
+}

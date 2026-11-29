@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://5t2g1vcotixj"
+path="res://.godot/imported/000.png-efb191d784d4a7e5982864eded1cf753.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Hellhound/Attack/000.png"
+dest_files=["res://.godot/imported/000.png-efb191d784d4a7e5982864eded1cf753.res"]
+
+[params]
+
+process/fix_alpha_border=true

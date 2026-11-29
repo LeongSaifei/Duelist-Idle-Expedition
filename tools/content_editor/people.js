@@ -446,19 +446,19 @@ export function editPerson({ record, draft, schema, section, changed, api }) {
     },
     { single: true },
   );
-  note(identity, "保存会同时更新角色工作簿和游戏名表。");
+  note(identity, "正式名保存在角色表中。");
   animation(record, section, api);
   if (record.module === "humans") {
     const f = section("招募与职业");
     edit(
       f,
-      "招募外观池",
+      "所属职业",
       draft.pool,
       (v) => {
         draft.pool = v;
         changed();
       },
-      { choices: { "": "不加入招募池", ...schema.jobs } },
+      { choices: schema.jobs },
     );
     if (record.default_for) {
       note(

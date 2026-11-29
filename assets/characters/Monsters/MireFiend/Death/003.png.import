@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://csdo0b34yddx5"
+path="res://.godot/imported/003.png-dc85e49edc4b6bfd1ad15cc93393a972.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/MireFiend/Death/003.png"
+dest_files=["res://.godot/imported/003.png-dc85e49edc4b6bfd1ad15cc93393a972.res"]
+
+[params]
+
+process/fix_alpha_border=true

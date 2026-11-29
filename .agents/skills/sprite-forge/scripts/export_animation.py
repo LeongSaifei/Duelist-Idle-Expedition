@@ -88,8 +88,8 @@ def export(manifest_path, sprite_dir, animation_dir, project, dry_run=False):
     for dest in (sprite_dir, animation_dir):
         if dest.exists() and (not dest.is_dir() or any(dest.iterdir())):
             raise ValueError(f'Choose a new or empty output directory: {dest}')
-    if sprite_dir == animation_dir or sprite_dir in animation_dir.parents or animation_dir in sprite_dir.parents:
-        raise ValueError('Sprite and animation output directories must be separate')
+    if sprite_dir in animation_dir.parents or animation_dir in sprite_dir.parents:
+        raise ValueError('Output directories cannot be nested')
 
     # Preflight every source and visible pixel before writing any output.
     prepared, report, clips, texture_lines = [], [], [], []
@@ -177,12 +177,12 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--manifest', type=Path, required=True)
     p.add_argument('--sprite-dir', type=Path, required=True)
-    p.add_argument('--animation-dir', type=Path, required=True)
+    p.add_argument('--animation-dir', type=Path, help='Defaults to the character folder')
     p.add_argument('--project-root', type=Path, default=PROJECT)
     p.add_argument('--dry-run', action='store_true', help='Preflight only; write nothing')
     args = p.parse_args()
     try:
-        report = export(args.manifest, args.sprite_dir, args.animation_dir, args.project_root, args.dry_run)
+        report = export(args.manifest, args.sprite_dir, args.animation_dir or args.sprite_dir, args.project_root, args.dry_run)
     except (ValueError, KeyError, TypeError, OSError) as exc:
         p.error(str(exc))
     print(f'{"Preflight" if args.dry_run else "Exported"}: {report["unit_name"]}, '

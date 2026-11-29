@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://ckmo0f3irtd4h"
+path="res://.godot/imported/003.png-7e8641fc8e3b105ac85e0b9374e9d9ec.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Bapper/Idle/003.png"
+dest_files=["res://.godot/imported/003.png-7e8641fc8e3b105ac85e0b9374e9d9ec.res"]
+
+[params]
+
+process/fix_alpha_border=true

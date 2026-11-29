@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cs5jg1kerabnr"
+path="res://.godot/imported/000.png-7ed10c647edb45cfddbcb93be479380e.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/VoidBehemoth/BlackholeVFX/BlackholeVFX/000.png"
+dest_files=["res://.godot/imported/000.png-7ed10c647edb45cfddbcb93be479380e.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dow2jjjom6gc2"
+path="res://.godot/imported/001.png-5f69deee97dc7d1752a5c3cdb0abe6cd.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/CosmicWeaver/GravityNet/GravityNet_Open/001.png"
+dest_files=["res://.godot/imported/001.png-5f69deee97dc7d1752a5c3cdb0abe6cd.res"]
+
+[params]
+
+process/fix_alpha_border=true

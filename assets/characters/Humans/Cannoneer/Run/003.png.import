@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://lp7qpxgamnyx"
+path="res://.godot/imported/003.png-edbd597044bfdf19ae45214ce950a475.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Cannoneer/Run/003.png"
+dest_files=["res://.godot/imported/003.png-edbd597044bfdf19ae45214ce950a475.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -10,7 +10,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from asset_paths import ROOT
 import forge_unit_1x
-import sync_1x_excel
 
 
 def main() -> int:
@@ -29,7 +28,7 @@ def main() -> int:
         if not raw_p.is_file():
             raise FileNotFoundError(f"Missing raw Base master for {uid}: {raw_p}")
         print(f"[{idx:02d}/{len(all74)}] ", end="", flush=True)
-        forge_unit_1x.forge_unit(uid, raw_p, sync_excel=False)
+        forge_unit_1x.forge_unit(uid, raw_p)
 
     # Update summary note & sync Excel + character names once cleanly at the end
     prog = json.loads(prog_path.read_text(encoding="utf-8"))
@@ -40,8 +39,7 @@ def main() -> int:
     )
     prog_path.write_text(json.dumps(prog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    sync_1x_excel.sync_units(all74)
-    subprocess.check_call([sys.executable, str(ROOT / "tools/sprite_cleanup/sync_character_names.py")])
+    subprocess.check_call([sys.executable, str(ROOT / "tools/check_characters.py")])
     print(f"REBAKE COMPLETE: {len(all74)}/{len(all74)} characters upgraded to Option C v5.")
     return 0
 

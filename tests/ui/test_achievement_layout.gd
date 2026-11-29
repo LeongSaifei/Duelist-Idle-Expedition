@@ -33,7 +33,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(selected.button_pressed and contrast>=3.0 and active.border_width_bottom>resting.border_width_bottom,"achievements: selected category has a distinct contrasting fill and physical underline")
 	var dedicated: Dictionary={}
 	for box in book.stage_boxes.values():dedicated[String(box.button.icon.get_meta("source_resource_path",box.button.icon.resource_path))]=true
-	check.call(dedicated.size()==Data.ACHIEVEMENT_STAGES.size()+1 and dedicated.keys().all(func(path):return str(path).get_base_dir()=="res://assets/ui/icons/frames/achievement_categories" and str(path).get_file().begins_with("achievement_")) and selected.icon.get_meta("icon_surface",&"light")==&"dark_color","achievements: all dedicated category artworks replace borrowed utility icons")
+	check.call(dedicated.size()==Data.ACHIEVEMENT_STAGES.size()+1 and dedicated.keys().all(func(path):return str(path).get_base_dir()=="res://assets/icons/achievements/categories" and str(path).get_file().begins_with("achievement_")) and selected.icon.get_meta("icon_surface",&"light")==&"dark_color","achievements: all dedicated category artworks replace borrowed utility icons")
 	book.select_stage(5)
 	var almanac_vis := 0
 	for card in book.cards.values():

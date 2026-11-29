@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dvseksdfh3k2c"
+path="res://.godot/imported/000.png-c964ec69ef13a0a0b11ae8cc0f27d306.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/BrimstoneDemon/Hit/000.png"
+dest_files=["res://.godot/imported/000.png-c964ec69ef13a0a0b11ae8cc0f27d306.res"]
+
+[params]
+
+process/fix_alpha_border=true

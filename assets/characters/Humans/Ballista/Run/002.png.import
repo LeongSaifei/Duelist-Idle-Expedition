@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://wlajjykhfe4w"
+path="res://.godot/imported/002.png-ece0277e7a550b6fd0a018ff71baa8f8.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Ballista/Run/002.png"
+dest_files=["res://.godot/imported/002.png-ece0277e7a550b6fd0a018ff71baa8f8.res"]
+
+[params]
+
+process/fix_alpha_border=true

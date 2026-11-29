@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cicx3nabydauw"
+path="res://.godot/imported/003.png-c21403beff7aee0c7c455fd5abfded4c.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Electromancer/Death/003.png"
+dest_files=["res://.godot/imported/003.png-c21403beff7aee0c7c455fd5abfded4c.res"]
+
+[params]
+
+process/fix_alpha_border=true

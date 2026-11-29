@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://crjnd5ydx8m68"
+path="res://.godot/imported/001.png-aea1d63c5a8f42f2944a0125c07e7e80.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Falconer/Run/001.png"
+dest_files=["res://.godot/imported/001.png-aea1d63c5a8f42f2944a0125c07e7e80.res"]
+
+[params]
+
+process/fix_alpha_border=true

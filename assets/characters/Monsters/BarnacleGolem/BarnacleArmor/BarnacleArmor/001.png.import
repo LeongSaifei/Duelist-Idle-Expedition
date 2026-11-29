@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://djx7f7wsvu3lg"
+path="res://.godot/imported/001.png-d0b5c801ca4c3e3fcb17edba974c4732.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/BarnacleGolem/BarnacleArmor/BarnacleArmor/001.png"
+dest_files=["res://.godot/imported/001.png-d0b5c801ca4c3e3fcb17edba974c4732.res"]
+
+[params]
+
+process/fix_alpha_border=true

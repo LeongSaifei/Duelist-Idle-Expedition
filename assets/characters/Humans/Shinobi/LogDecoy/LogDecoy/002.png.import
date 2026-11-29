@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dxrhaq7la8i6d"
+path="res://.godot/imported/002.png-e31bf8f814b3e717a49b4a859f02274c.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Shinobi/LogDecoy/LogDecoy/002.png"
+dest_files=["res://.godot/imported/002.png-e31bf8f814b3e717a49b4a859f02274c.res"]
+
+[params]
+
+process/fix_alpha_border=true

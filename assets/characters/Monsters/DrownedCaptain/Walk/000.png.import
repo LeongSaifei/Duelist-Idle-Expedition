@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dg1pfp48od88x"
+path="res://.godot/imported/000.png-9fc0e508229d1b2c1ece6ec808b93f65.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/DrownedCaptain/Walk/000.png"
+dest_files=["res://.godot/imported/000.png-9fc0e508229d1b2c1ece6ec808b93f65.res"]
+
+[params]
+
+process/fix_alpha_border=true

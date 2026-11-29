@@ -7,7 +7,7 @@
 - **运行时术语唯一真相源**：[glossary.gd](../scripts/contracts/glossary.gd)（纯静态契约，零视图依赖、零磁盘 I/O）
 - **运行时文案格式唯一真相源**：[copy_format.gd](../scripts/contracts/copy_format.gd)（等级、数量、符号、资材包与按钮长度契约）
 - **运行时文案**按用途维护在 [data/copy](../data/copy/)。共用说明沿用 `CopyCatalog` 接口。
-- **100 位角色/魔物正式名唯一真相源**：[sprite_list.xlsx](animation/sprite/sprite_list.xlsx)（经 `python3 tools/sprite_cleanup/sync_character_names.py` 生成 [character_names.gd](../scripts/models/character_names.gd)）
+- **角色登记**：[data/characters.json](../data/characters.json) 直接供游戏读取。
 - **自动化防漂移门禁**：`python3 tools/check_glossary.py --docs` 与 `tests/test_runner.gd::_test_glossary_and_copy()`
 
 ---
@@ -46,50 +46,24 @@
 
 > **内联图标防误伤约定**：`ResourceText` 统一读取 `Glossary.RESOURCES` 与 `Glossary.resource_regex_pattern()`，自动排除珍玩「琥珀挂坠」等含资材字的复合专名（庭院柴犬正式名亦已避撞定为「小珀」），避免误转为资材图标。
 
-### 2. 职业、系谱、立绘与角色正式名规范（`Glossary.JOBS` / `Data.VISUAL_POOLS` / `sprite_list.xlsx`）
+### 2. 角色与职业
 
-为防止开发与文档中混淆「槽位」「职业」「系谱」「立绘」「角色名」，全项目统一遵守以下四层语义边界：
-
-| 概念 | 代码字段 / 来源 | 负责什么 | 数量 / 范围 |
-| --- | --- | --- | --- |
-| **槽位（Slot）** | `Data.SLOTS`、`member.id` | 旅团编制位置与存档主键（可重复职业，绝不重复立绘） | 12 槽（`knight`～`warden` + `s7`～`s12`） |
-| **职业（Job / Archetype）** | `Glossary.JOBS`、`member.archetype`、`Data.HEROES` | **战斗与养成数值模板**：基础属性、成长曲线、技能、专精路线与专属材料产出线 | 6 大可玩职业 |
-| **系谱（Group / Lineage）** | `character_names.gd::GROUPS`、`visual_id` 第二段 | **美术与图鉴大类分类**：决定图鉴筛选签与像素栖境底景 | 人类 7 系谱（武士 / 骑士 / 术士 / 射手 / 刺客 / 武僧 / 炼金）<br>魔物 6 系谱（沼泽 / 亡灵 / 虚空 / 机巧 / 深海 / 炼狱） |
-| **立绘与角色正式名（Visual & Formal Name）** | `visual_id`、`character_names.gd::NAMES`（由 `sprite_list.xlsx` 生成） | **具体角色的外观、像素动画与唯一正式名**（格式 `阵营/系谱/角色`） | 现役 100 位（50 人类 + 50 魔物），50 位人类均接入可招募立绘池 |
-
-#### 关系图与核心规则
-
-```mermaid
-flowchart LR
-    G["美术系谱 (GROUPS)\n人类 7 类 / 魔物 6 类"] -->|"一对多（文件夹与图鉴栖境）"| V["具体立绘 (visual_id)\n50 人类角色各带唯一正式名"]
-    S["旅团槽位 (12 槽)\nknight..warden, s7..s12"] -->|"1 槽绑定 1 职业（可重复）"| J["可玩职业 (6 模板)\n属性 / 技能 / 专精 / 专属材料"]
-    S -->|"1 槽绑定 1 立绘（全局唯一）"| V
-    J -.->|"六个职业立绘池 (VISUAL_POOLS, 共 50 张)"| V
-```
-
-- **唯一显示名铁律（禁止重名、禁止显示 `nickname`）**：招贤馆、居所、远征、战斗、战报与招募账本统一经 `Data.slot_hero()` / `Data.visual_name()` 展示该槽位 `visual_id` 在 `character_names.gd::NAMES` 中的**唯一正式名**。因 12 槽位立绘全局互不重复且可招募立绘正式名两两唯一，招贤馆与旅团绝不会出现重名角色。旧版 `slots[id].name`（`nickname` / `HIRE_NAMES`）**仅为历史存档结构兼容字段，严禁在任何界面、战斗或日志中作为角色显示名**。
-- **系谱与职业并非一对一**：
-  - 一个系谱可分属多个职业（如 `Knight` 骑士系谱同时支撑 **重卫、祈师、统帅** 3 个职业）；
-  - 一个职业也可跨系谱借用立绘（如 **统帅** `warden` 池中第 3 张立绘为 `Samurai` 武士系谱的 **战将** `Humans/Samurai/Warlord`）；
-  - 居所卷宗副标题按成员职业 ID 使用 `Glossary.job_name()`，图鉴人物卷筛选按 `visual_id` 第二段的美术系谱归类。
-- **单真相源协作纪律**：修改角色正式名必须只改 [sprite_list.xlsx](animation/sprite/sprite_list.xlsx) 并运行 `python3 tools/sprite_cleanup/sync_character_names.py` 重新生成 `character_names.gd`；并行分支同步 `.xlsx` 时须基于主分支最新表增量更新，禁止用旧分支 `.xlsx` 整表覆盖把 6 大职业名冲回淘汰词。
-
-#### 六大可玩职业与立绘池示例
-
-与 100 位角色表保持零重名（`术士` 留给 `Humans/Warlock/Warlock`，`影忍` 留给 `Humans/Assassin/Shinobi`，`影刃` 留给 `Humans/Assassin/ShadowBlade`）：
+每个可招募角色在 [角色表](../data/characters.json) 有一个正式名和一个职业。人物卷、居所和招募共用六个职业。魔物由同一表登记正式名和族群。角色标识用于关联存档、图鉴与战斗记录，目录使用类别和角色文件夹名。
 
 <!-- glossary:jobs:begin -->
 
-| 职业 ID | 正式名 | 专属材料 | 模板系谱 | 立绘池前三项 | 淘汰词 |
-| --- | --- | --- | --- | --- | --- |
-| `knight` | **重卫** | 铁锭（`iron`） | 骑士 | **重卫**（`Humans/Knight/Bulwark`）、**禁卫**（`Humans/Knight/Guardian`）、**十字军**（`Humans/Knight/Crusader`） | ~~铁卫~~ |
-| `ranger` | **弓侍** | 木材（`wood`） | 射手 | **弓侍**（`Humans/Ranger/Marksman`）、**狙击手**（`Humans/Ranger/Sharpshooter`）、**风行者**（`Humans/Ranger/Windrunner`） | ~~神射手~~ |
-| `cleric` | **祈师** | 灵灰（`ash`） | 骑士 | **祈师**（`Humans/Knight/Paladin`）、**异端审判**（`Humans/Knight/Inquisitor`）、**执旗官**（`Humans/Knight/Banneret`） | ~~圣骑~~、~~圣职~~ |
-| `mage` | **术师** | 星尘（`dust`） | 术士 | **术师**（`Humans/Warlock/Sorcerer`）、**火炎术士**（`Humans/Warlock/Pyromancer`）、**术士**（`Humans/Warlock/Warlock`） | — |
-| `rogue` | **暗忍** | 兽皮（`hide`） | 刺客 | **暗忍**（`Humans/Assassin/Assassin`）、**决斗家**（`Humans/Assassin/Duelist`）、**影忍**（`Humans/Assassin/Shinobi`） | — |
-| `warden` | **统帅** | 琥珀（`amber`） | 骑士 | **统帅**（`Humans/Knight/Commander`）、**战将**（`Humans/Samurai/Warlord`）、**破军**（`Humans/Samurai/Kensei`） | ~~统领~~、~~守望~~ |
+| 职业 ID | 正式名 | 专属材料 | 可招募示例 | 淘汰词 |
+| --- | --- | --- | --- | --- |
+| `knight` | **重卫** | 铁锭（`iron`） | **重卫**（`Humans/Knight/Bulwark`）、**禁卫**（`Humans/Knight/Guardian`）、**十字军**（`Humans/Knight/Crusader`） | ~~铁卫~~ |
+| `ranger` | **弓侍** | 木材（`wood`） | **弓侍**（`Humans/Ranger/Marksman`）、**狙击手**（`Humans/Ranger/Sharpshooter`）、**风行者**（`Humans/Ranger/Windrunner`） | ~~神射手~~ |
+| `cleric` | **祈师** | 灵灰（`ash`） | **祈师**（`Humans/Knight/Paladin`）、**异端审判**（`Humans/Knight/Inquisitor`）、**执旗官**（`Humans/Knight/Banneret`） | ~~圣骑~~、~~圣职~~ |
+| `mage` | **术师** | 星尘（`dust`） | **术师**（`Humans/Warlock/Sorcerer`）、**火炎术士**（`Humans/Warlock/Pyromancer`）、**术士**（`Humans/Warlock/Warlock`） | — |
+| `rogue` | **暗忍** | 兽皮（`hide`） | **暗忍**（`Humans/Assassin/Assassin`）、**决斗家**（`Humans/Assassin/Duelist`）、**影忍**（`Humans/Assassin/Shinobi`） | — |
+| `warden` | **统帅** | 琥珀（`amber`） | **统帅**（`Humans/Knight/Commander`）、**战将**（`Humans/Samurai/Warlord`）、**破军**（`Humans/Samurai/Kensei`） | ~~统领~~、~~守望~~ |
 
 <!-- glossary:jobs:end -->
+
+旅团有十二个槽位，每个槽位引用一个角色。例：战将属于统帅，角色图片、动作、特效与 Godot 场景均放在 `assets/characters/Humans/Warlord/`。旧存档角色键继续有效。若旧槽位的职业与角色表不同，读档保留角色、成长及专精分支顺序，并使用该角色的职业。
 
 ### 3. 管理页面、营地建筑与室内子厅（`Glossary.PAGE_NAMES` / `CAMP_HALLS`）
 
@@ -439,7 +413,7 @@ NPC 的日程与互动见 [营地邻里](gameplay/CAMP_NPCS.md)。
    - 系统与实体术语 → 更新 [glossary.gd](../scripts/contracts/glossary.gd)（同步 `RETIRED_TERMS` 与 `validate_self()`）；
    - 数字、符号与按钮格式 → 复用或扩展 [copy_format.gd](../scripts/contracts/copy_format.gd)；
    - 通俗说明、引导与反馈写入 [data/copy](../data/copy/) 对应的 JSON，保持短句，单条非指南文案 ≤ 75 字；
-   - 角色/魔物正式名与系谱 → 只修改 [sprite_list.xlsx](animation/sprite/sprite_list.xlsx) 后运行 `python3 tools/sprite_cleanup/sync_character_names.py`（并行工作树同步 `.xlsx` 时须基于主分支最新表增量合并，严禁旧表整文件覆盖）。
+   - 角色正式名、职业和魔物族群 → 只修改 [data/characters.json](../data/characters.json) 后运行 `python3 tools/check_characters.py`。
 2. **再同步权威文档与业务文档（文档侧）**：
    - 运行 `python3 tools/check_glossary.py --write-docs`，由源码重新生成本页带标记的表格。说明段落按需更新；
    - 同步更新相关玩法文档、界面文档、[版本说明](RELEASE_NOTES.md) 与 [工程目录](development/project-structure.md)，确保文档中的名称、数量与存档版本号与源码 100% 一致。
@@ -456,7 +430,7 @@ CI 在每次 push 和 PR 上检查生成表以及现行 Markdown。词典中登�
 
 ```sh
 python3 tools/check_glossary.py --docs
-python3 tools/sprite_cleanup/sync_character_names.py --check
+python3 tools/check_characters.py
 python3 tools/check_asset_layout.py
 Godot --headless --path . --script tests/test_runner.gd
 ```

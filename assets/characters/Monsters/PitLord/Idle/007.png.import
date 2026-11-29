@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cbqfyi82ov6qi"
+path="res://.godot/imported/007.png-2acab5a09d3ef1dfb3df2efa5c44fb91.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/PitLord/Idle/007.png"
+dest_files=["res://.godot/imported/007.png-2acab5a09d3ef1dfb3df2efa5c44fb91.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://ur0skypka88e"
+path="res://.godot/imported/001.png-7f03fb45af314f1715059335fb03cf22.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Abomination/Death/001.png"
+dest_files=["res://.godot/imported/001.png-7f03fb45af314f1715059335fb03cf22.res"]
+
+[params]
+
+process/fix_alpha_border=true

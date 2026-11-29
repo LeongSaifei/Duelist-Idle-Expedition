@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cxnpetehwcnx1"
+path="res://.godot/imported/005.png-5511413ae9ce63d655165909c6c9d16d.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/ShieldDrone/LaserShot/LaserShot/005.png"
+dest_files=["res://.godot/imported/005.png-5511413ae9ce63d655165909c6c9d16d.res"]
+
+[params]
+
+process/fix_alpha_border=true

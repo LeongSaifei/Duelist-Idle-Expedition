@@ -1,0 +1,9 @@
+{
+  "caption": "静音",
+  "gesture": "静音朱斜线轻震回正，摇铃静止无声",
+  "duration": 0.75,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "mute"
+}

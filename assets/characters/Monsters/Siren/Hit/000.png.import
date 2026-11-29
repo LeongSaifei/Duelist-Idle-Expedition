@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cxo28y7medmo"
+path="res://.godot/imported/000.png-6351aa50f871db95a2b281a97b8b8817.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Siren/Hit/000.png"
+dest_files=["res://.godot/imported/000.png-6351aa50f871db95a2b281a97b8b8817.res"]
+
+[params]
+
+process/fix_alpha_border=true

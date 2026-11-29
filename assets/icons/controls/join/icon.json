@@ -1,0 +1,9 @@
+{
+  "caption": "加入房间",
+  "gesture": "绿色加入箭头穿入木门内侧",
+  "duration": 0.85,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "join"
+}

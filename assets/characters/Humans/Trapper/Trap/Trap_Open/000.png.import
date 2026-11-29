@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://c7mvtg4lbvrns"
+path="res://.godot/imported/000.png-2acf741244abc4d9e98afd169798e319.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Trapper/Trap/Trap_Open/000.png"
+dest_files=["res://.godot/imported/000.png-2acf741244abc4d9e98afd169798e319.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://buovaxrol481w"
+path="res://.godot/imported/002.png-9a8c8346720360148e9ff4f531befe49.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/BoneReaper/Spin/002.png"
+dest_files=["res://.godot/imported/002.png-9a8c8346720360148e9ff4f531befe49.res"]
+
+[params]
+
+process/fix_alpha_border=true

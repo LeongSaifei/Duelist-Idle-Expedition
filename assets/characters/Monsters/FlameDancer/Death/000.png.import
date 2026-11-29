@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cafy7aj3pa54j"
+path="res://.godot/imported/000.png-2cd3a36f079cf6d08d2b82bb4f979b83.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/FlameDancer/Death/000.png"
+dest_files=["res://.godot/imported/000.png-2cd3a36f079cf6d08d2b82bb4f979b83.res"]
+
+[params]
+
+process/fix_alpha_border=true

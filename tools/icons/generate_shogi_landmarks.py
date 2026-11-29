@@ -15,7 +15,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE_DIR = ROOT / "assets/ui/icons/source/expedition"
+SOURCE_DIR = ROOT / "assets/icons/expedition/landmarks/originals"
 REGION_BRIEF = ROOT / "archive/sources/backgrounds/authoring/source/expedition/biomes/regions.art.json"
 KINDS = ["outpost", "pass", "supply", "camp", "duel"]
 

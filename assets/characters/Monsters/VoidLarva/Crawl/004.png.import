@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://6qqwsef8eiy2"
+path="res://.godot/imported/004.png-809a52ea274badbec8900fcab7a1bf67.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/VoidLarva/Crawl/004.png"
+dest_files=["res://.godot/imported/004.png-809a52ea274badbec8900fcab7a1bf67.res"]
+
+[params]
+
+process/fix_alpha_border=true

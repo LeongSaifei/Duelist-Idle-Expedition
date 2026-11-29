@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://rll1a16m5tra"
+path="res://.godot/imported/000.png-300aee0f0db5d92195a86f260e536ac3.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Lich/Frost_Cast/000.png"
+dest_files=["res://.godot/imported/000.png-300aee0f0db5d92195a86f260e536ac3.res"]
+
+[params]
+
+process/fix_alpha_border=true

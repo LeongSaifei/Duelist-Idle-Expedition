@@ -256,7 +256,7 @@ static func _condition(state: Dictionary, name: String, ctx: Dictionary = {}) ->
 				var beat := cleared_set.has(Data.stage_id(region, Data.DUEL_STAGE)) or bool(codex_monsters.get(boss_id, {}).get("defeated", false))
 				if not beat:
 					continue
-				var faction := boss_id.get_slice("/", 1)
+				var faction := preload("res://scripts/models/character_names.gd").group_id(boss_id)
 				if BOSS_FACTIONS.has(faction):
 					factions[faction] = true
 			return factions.size() >= BOSS_FACTIONS.size()

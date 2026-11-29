@@ -91,7 +91,7 @@ def main():
                        'normal':(TARGET/(name+'_normal.png')).relative_to(ROOT).as_posix(),'native_size':list(size)}
     # Existing props and buildings keep their exact source art, frame order and foot anchors.
     for name,path in [('scenery',ROOT/'assets/backgrounds/frames/expedition/scenery.png'),
-                      ('landmarks',ROOT/'assets/ui/icons/frames/expedition/expedition_landmarks.png')]:
+                      ('landmarks',ROOT/'assets/icons/expedition/landmarks/expedition_landmarks.png')]:
         normals(Image.open(path).convert('RGBA'),.85).save(TARGET/(name+'_normal.png'),optimize=True)
     METADATA.write_text(json.dumps({'reference':'archive/sources/backgrounds/authoring/source/expedition/sunlit_valley.png',
        'sampling':'nearest','alpha':'binary','sun_direction':[-.55,-.36,1.0],

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b1tiuem1j85q0"
+path="res://.godot/imported/004.png-25224e5f7e1564eed6a9a2a8a4e381eb.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/TigerClaw/Run/004.png"
+dest_files=["res://.godot/imported/004.png-25224e5f7e1564eed6a9a2a8a4e381eb.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cucmfx57v1k7k"
+path="res://.godot/imported/002.png-e3a814b411aeea8e4224ee82dc33909e.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/WindDancer/WindGust/Wind_Gust/002.png"
+dest_files=["res://.godot/imported/002.png-e3a814b411aeea8e4224ee82dc33909e.res"]
+
+[params]
+
+process/fix_alpha_border=true

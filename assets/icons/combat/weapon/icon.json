@@ -1,0 +1,9 @@
+{
+  "caption": "攻击 / 武器",
+  "gesture": "刀刃划过短弧，刀镡与柄随腕回正",
+  "duration": 0.65,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "weapon"
+}

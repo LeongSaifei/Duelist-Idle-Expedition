@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cch4s5uhwf6lw"
+path="res://.godot/imported/004.png-8193038eb263ebc549ec6077a6fb3ba2.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Bapper/BombExplode/BombExplode/004.png"
+dest_files=["res://.godot/imported/004.png-8193038eb263ebc549ec6077a6fb3ba2.res"]
+
+[params]
+
+process/fix_alpha_border=true

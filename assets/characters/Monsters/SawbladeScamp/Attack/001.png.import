@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://ba7wasf842jdg"
+path="res://.godot/imported/001.png-976272106bd4159521f8b6331742e1aa.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/SawbladeScamp/Attack/001.png"
+dest_files=["res://.godot/imported/001.png-976272106bd4159521f8b6331742e1aa.res"]
+
+[params]
+
+process/fix_alpha_border=true

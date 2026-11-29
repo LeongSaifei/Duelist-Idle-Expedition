@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dgxfptrhhrlsn"
+path="res://.godot/imported/000.png-6dc1f76d1eaa647bca6631c28d37fb0b.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/VoidLarva/VoidAcid/Acid_Puddle/000.png"
+dest_files=["res://.godot/imported/000.png-6dc1f76d1eaa647bca6631c28d37fb0b.res"]
+
+[params]
+
+process/fix_alpha_border=true

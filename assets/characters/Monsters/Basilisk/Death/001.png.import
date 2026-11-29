@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://naaankogvkbi"
+path="res://.godot/imported/001.png-82c124edd460cc6b9c56d6dde5d2507f.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Basilisk/Death/001.png"
+dest_files=["res://.godot/imported/001.png-82c124edd460cc6b9c56d6dde5d2507f.res"]
+
+[params]
+
+process/fix_alpha_border=true

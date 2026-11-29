@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://coi8rvcakvrum"
+path="res://.godot/imported/003.png-a1c14a4a3dff6d9857499b4999979a31.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Crusader/Idle/003.png"
+dest_files=["res://.godot/imported/003.png-a1c14a4a3dff6d9857499b4999979a31.res"]
+
+[params]
+
+process/fix_alpha_border=true

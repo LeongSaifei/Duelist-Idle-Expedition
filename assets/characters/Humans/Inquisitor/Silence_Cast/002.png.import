@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bw1lptlfrljsp"
+path="res://.godot/imported/002.png-7f8b6f5fda4b53c15f43410484a96fcf.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Inquisitor/Silence_Cast/002.png"
+dest_files=["res://.godot/imported/002.png-7f8b6f5fda4b53c15f43410484a96fcf.res"]
+
+[params]
+
+process/fix_alpha_border=true

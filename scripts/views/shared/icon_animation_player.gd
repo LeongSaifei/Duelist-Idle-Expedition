@@ -4,9 +4,8 @@ const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const IconSurface = preload("res://scripts/views/shared/icon_surface.gd")
 const Icons = preload("res://scripts/views/shared/ui_icons.gd")
-const BANK: SpriteFrames = preload("res://assets/animations/icons/icon_animations.tres")
+const BANK: SpriteFrames = preload("res://assets/icons/_generated/icon_animations.tres")
 static var frame_cache := {}
-const PREFIX := Icons.SOURCE_PREFIX
 var owner_ref: WeakRef
 var property := "icon"
 var symbol := ""
@@ -94,6 +93,9 @@ func set_surface(target_surface: StringName) -> void:
 
 func set_symbol(key: String, target_surface: StringName = &"") -> void:
 	if not BANK.has_animation(key):
+		stop()
+		frames.clear()
+		symbol = ""
 		return
 	var next_surface := IconSurface.resolve_surface(key, target_surface if target_surface != &"" else surface)
 	var changed := symbol != key or surface != next_surface or texture == null
@@ -132,7 +134,7 @@ func hover_to(active: bool) -> bool:
 
 func play() -> bool:
 	var owner: Control = owner_ref.get_ref()
-	if not enabled or not is_instance_valid(owner) or not owner.is_visible_in_tree() or not owner.get_window().visible:
+	if frames.is_empty() or not enabled or not is_instance_valid(owner) or not owner.is_visible_in_tree() or not owner.get_window().visible:
 		return false
 	if owner is BaseButton and owner.disabled:
 		return false

@@ -111,7 +111,7 @@ static func _upscale_nearest(grid: Image) -> Image:
 	return out
 
 func _initialize() -> void:
-	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/ui/icons/source/catalog.json")).icons
+	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/icons/_generated/source/catalog.json")).icons
 	var jobs: Array = JSON.parse_string(FileAccess.get_file_as_string("res://.local/artifacts/icon-animation-build.json"))
 	for job in jobs:
 		var key := str(job.key)
@@ -143,7 +143,7 @@ func _initialize() -> void:
 				frame_img = _upscale_nearest(grid)
 			atlas.blit_rect(frame_img, Rect2i(0, 0, PIXELS, PIXELS), Vector2i(index % 4 * PIXELS, index / 4 * PIXELS))
 		# Write pixel-art source SVG into canonical source/<category>/<key>.svg
-		var src_path := "res://assets/ui/icons/source/" + str(catalog[key].source)
+		var src_path := "res://assets/icons/" + str(catalog[key].source)
 		var f := FileAccess.open(src_path, FileAccess.WRITE)
 		f.store_string(neutral_svg)
 		f.close()

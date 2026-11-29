@@ -2,7 +2,7 @@
 
 各批次页面保留姿势、锚点、提示词和可用的生成记录。部分批次未随当前工作树附带独立母图，最终角色资源与早期版本的去向见各页所列目录。
 
-[角色资料说明](README.md) · [动画与美术资料](../README.md) · [素材表](sprite_list.xlsx)
+[角色资料说明](README.md) · [动画与美术资料](../README.md) · [素材表](../../../archive/characters/workbook_20261129/docs/animation/sprite/sprite_list.xlsx)
 
 本轮41只魔物及其43套附属特效已全部接入游戏，过时的正式素材及制作输入已归档。
 正式PNG位于`assets/sprites/Monsters/`，SpriteFrames与角色场景位于`assets/animations/characters/Monsters/`。

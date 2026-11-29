@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://63o42nyr02k8"
+path="res://.godot/imported/007.png-04734ca58235f3188d7ed73285b04507.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/CrabBrute/Idle/007.png"
+dest_files=["res://.godot/imported/007.png-04734ca58235f3188d7ed73285b04507.res"]
+
+[params]
+
+process/fix_alpha_border=true

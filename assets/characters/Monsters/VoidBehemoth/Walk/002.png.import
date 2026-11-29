@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://du0exydf5bnrm"
+path="res://.godot/imported/002.png-85a1947f555c50d4e6f7d30ac2a2c124.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/VoidBehemoth/Walk/002.png"
+dest_files=["res://.godot/imported/002.png-85a1947f555c50d4e6f7d30ac2a2c124.res"]
+
+[params]
+
+process/fix_alpha_border=true

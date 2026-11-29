@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bm3or2mj5601c"
+path="res://.godot/imported/001.png-d30d1b07bd220c9cd9ee846b04378b56.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Pyromaniac/Idle/001.png"
+dest_files=["res://.godot/imported/001.png-d30d1b07bd220c9cd9ee846b04378b56.res"]
+
+[params]
+
+process/fix_alpha_border=true

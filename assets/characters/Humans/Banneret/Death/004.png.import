@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://ck8feomse3vnc"
+path="res://.godot/imported/004.png-03a32351e91bc46ce98f3c94e3d71dd4.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Banneret/Death/004.png"
+dest_files=["res://.godot/imported/004.png-03a32351e91bc46ce98f3c94e3d71dd4.res"]
+
+[params]
+
+process/fix_alpha_border=true

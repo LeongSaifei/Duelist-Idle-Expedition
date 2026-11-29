@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bievbkhxnyx2v"
+path="res://.godot/imported/001.png-b1660852a3492d7dc49166d1db3dc1d9.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/VoidLarva/Infest/001.png"
+dest_files=["res://.godot/imported/001.png-b1660852a3492d7dc49166d1db3dc1d9.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bs33ifd1kyqv1"
+path="res://.godot/imported/004.png-eaa1e3556ebf1a4b90ca7347cc54c8cf.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/WindDancer/Death/004.png"
+dest_files=["res://.godot/imported/004.png-eaa1e3556ebf1a4b90ca7347cc54c8cf.res"]
+
+[params]
+
+process/fix_alpha_border=true

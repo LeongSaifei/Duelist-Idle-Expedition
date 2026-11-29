@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bh3llcmbii1ea"
+path="res://.godot/imported/000.png-67586d7270e6230b191a9ca6a16b1b5e.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/RiftStalker/Roll/000.png"
+dest_files=["res://.godot/imported/000.png-67586d7270e6230b191a9ca6a16b1b5e.res"]
+
+[params]
+
+process/fix_alpha_border=true

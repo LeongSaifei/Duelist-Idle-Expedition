@@ -1,134 +1,52 @@
 extends RefCounted
-## Generated from docs/animation/sprite/sprite_list.xlsx.
-## Regenerate: python3 tools/sprite_cleanup/sync_character_names.py
+## Stable record IDs also identify existing saves. Read classification from the record.
 
 const CATEGORIES := {
 	"Humans": "人类",
 	"Monsters": "魔物"
 }
 
-const GROUPS := {
-	"Samurai": "武士",
-	"Knight": "骑士",
-	"Warlock": "术士",
-	"Ranger": "射手",
-	"Assassin": "刺客",
+const Glossary = preload("res://scripts/contracts/glossary.gd")
+const FAMILIES := {
 	"Swamp": "沼泽",
 	"Undead": "亡灵",
 	"Void": "虚空",
 	"Clockwork": "机巧",
 	"Abyssal": "深海",
-	"Monk": "武僧",
-	"Alchemist": "炼金",
 	"Inferno": "炼狱"
 }
+static var records: Dictionary = preload("res://data/characters.json").data
+static var NAMES: Dictionary = {}
 
-const NAMES := {
-	"Humans/Samurai/Berserker": "狂战",
-	"Humans/Samurai/Blademaster": "剑客",
-	"Humans/Samurai/Executioner": "判官",
-	"Humans/Samurai/SwordSaint": "剑圣",
-	"Humans/Samurai/Warlord": "战将",
-	"Humans/Knight/Bulwark": "重卫",
-	"Humans/Knight/Cavalry": "重骑",
-	"Humans/Knight/Commander": "统帅",
-	"Humans/Knight/Paladin": "祈师",
-	"Humans/Warlock/Warlock": "术士",
-	"Humans/Warlock/Sorcerer": "术师",
-	"Humans/Warlock/Necromancer": "死灵法师",
-	"Humans/Warlock/Evoker": "爆破法师",
-	"Humans/Ranger/Marksman": "弓侍",
-	"Humans/Ranger/Skirmisher": "标枪使",
-	"Humans/Assassin/Assassin": "暗忍",
-	"Humans/Assassin/Rogue": "游荡者",
-	"Monsters/Swamp/Bomber": "投弹手",
-	"Monsters/Swamp/Divider": "分裂怪",
-	"Monsters/Swamp/Infiltrator": "潜伏者",
-	"Monsters/Swamp/Shaman": "咒术师",
-	"Monsters/Undead/BladeCaller": "念刃使",
-	"Monsters/Undead/Scout": "斥候",
-	"Monsters/Void/VoidMage": "虚空术士",
-	"Monsters/Void/Trickster": "奇袭者",
-	"Monsters/Void/Colossus": "巨兽",
-	"Humans/Assassin/ShadowBlade": "影刃",
-	"Monsters/Undead/Banshee": "哀恸女妖",
-	"Monsters/Undead/Abomination": "憎恶巨怪",
-	"Monsters/Undead/DreadKnight": "天灾死骑",
-	"Monsters/Void/RiftStalker": "裂隙刃魔",
-	"Monsters/Void/AbyssTentacle": "深渊触手",
-	"Monsters/Void/AstralDevourer": "星界噬者",
-	"Monsters/Swamp/Basilisk": "石化巨蜥",
-	"Monsters/Swamp/BogHag": "沼泽巫妪",
-	"Humans/Ranger/Ballista": "重弩士",
-	"Humans/Ranger/Trapper": "荒原陷捕",
-	"Humans/Ranger/Windrunner": "风行者",
-	"Humans/Assassin/Poisoner": "剧毒使",
-	"Humans/Assassin/Duelist": "决斗家",
-	"Monsters/Undead/Lich": "天灾巫妖",
-	"Monsters/Undead/BoneReaper": "白骨收割",
-	"Monsters/Undead/GraveDigger": "掘墓人",
-	"Monsters/Void/CosmicWeaver": "星界织机",
-	"Monsters/Void/VoidLarva": "虚空幼虫",
-	"Monsters/Void/RiftColossus": "裂隙巨神",
-	"Monsters/Swamp/Hydra": "毒沼九头",
-	"Monsters/Swamp/FungalGiant": "菌丝巨人",
-	"Humans/Samurai/Spellblade": "符文魔剑",
-	"Humans/Knight/Inquisitor": "异端审判",
-	"Humans/Warlock/Chronomancer": "时灵法师",
-	"Humans/Ranger/Cannoneer": "火炮重手",
-	"Humans/Ranger/Falconer": "训鹰猎侠",
-	"Humans/Assassin/PhantomThief": "怪盗幻影",
-	"Monsters/Clockwork/SteamGoliath": "蒸汽巨像",
-	"Monsters/Clockwork/ClockworkSniper": "发条狙手",
-	"Monsters/Clockwork/TeslaCore": "磁暴球核",
-	"Monsters/Clockwork/SawbladeScamp": "锯刃发条",
-	"Monsters/Abyssal/CrabBrute": "巨螯潮蟹",
-	"Monsters/Abyssal/DrownedCaptain": "溺亡船长",
-	"Monsters/Abyssal/Siren": "深海塞壬",
-	"Monsters/Abyssal/AnglerCultist": "鮟鱇密使",
-	"Humans/Monk/IronFist": "铁拳武僧",
-	"Humans/Alchemist/MadChemist": "狂人药剂",
-	"Humans/Monk/WindDancer": "灵风行者",
-	"Humans/Alchemist/Pyromaniac": "纵火先锋",
-	"Monsters/Inferno/Hellhound": "地狱恶犬",
-	"Monsters/Inferno/PitLord": "深渊狱主",
-	"Humans/Samurai/Ronin": "浪人",
-	"Humans/Samurai/Kensei": "破军",
-	"Humans/Knight/Guardian": "禁卫",
-	"Humans/Knight/Crusader": "十字军",
-	"Humans/Knight/Banneret": "执旗官",
-	"Humans/Warlock/Pyromancer": "火炎术士",
-	"Humans/Warlock/Electromancer": "雷鸣术士",
-	"Humans/Warlock/Archon": "执政官",
-	"Humans/Ranger/Sharpshooter": "狙击手",
-	"Humans/Assassin/Nightstalker": "夜行猎手",
-	"Humans/Assassin/Shinobi": "影忍",
-	"Humans/Monk/DrunkenFist": "醉拳宗师",
-	"Humans/Monk/ZenMaster": "禅心尊者",
-	"Humans/Monk/TigerClaw": "虎拳煞",
-	"Humans/Alchemist/Toxicologist": "萃毒师",
-	"Humans/Alchemist/Bapper": "投弹工匠",
-	"Humans/Alchemist/PlagueDoctor": "鸟嘴医者",
-	"Monsters/Swamp/MireFiend": "泥沼魔怪",
-	"Monsters/Undead/Wraith": "幽魂恶鬼",
-	"Monsters/Void/VoidBehemoth": "虚空巨怪",
-	"Monsters/Clockwork/GearProwler": "齿轮潜伏",
-	"Monsters/Clockwork/ClockworkKing": "机巧工皇",
-	"Monsters/Clockwork/FlameAutomaton": "炽炉傀儡",
-	"Monsters/Clockwork/ShieldDrone": "护盾工蜂",
-	"Monsters/Abyssal/TideCaller": "潮汐先知",
-	"Monsters/Abyssal/Krakenspawn": "海妖幼体",
-	"Monsters/Abyssal/DeepseaHunter": "深渊猎手",
-	"Monsters/Abyssal/BarnacleGolem": "藤壶魔像",
-	"Monsters/Inferno/FireImp": "烈焰炎鬼",
-	"Monsters/Inferno/MagmaColossus": "熔岩巨神",
-	"Monsters/Inferno/BrimstoneDemon": "硫磺魔将",
-	"Monsters/Inferno/FlameDancer": "烈焰魅魔"
-}
+
+static func _static_init() -> void:
+	for id in records:
+		NAMES[id] = records[id].name
 
 
 static func title(id: String) -> String:
 	return str(NAMES.get(id, id.get_file()))
 
+
+static func group_id(id: String) -> String:
+	var row: Dictionary = records.get(id, {})
+	return str(row.get("job", row.get("family", "")))
+
+
+static func group_label(key: String) -> String:
+	return str(Glossary.JOBS.get(key, FAMILIES.get(key, key)))
+
+
 static func group_title(id: String) -> String:
-	return str(GROUPS.get(id.get_slice("/", 1), id.get_slice("/", 1)))
+	return group_label(group_id(id))
+
+
+static func recruits_by_job() -> Dictionary:
+	var groups := {}
+	for id in records:
+		var row: Dictionary = records[id]
+		if row.has("job"):
+			if not groups.has(row.job):
+				groups[row.job] = []
+			groups[row.job].append(id)
+	return groups

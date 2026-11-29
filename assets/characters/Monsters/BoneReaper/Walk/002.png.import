@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://batrkbwgjvdvn"
+path="res://.godot/imported/002.png-d837ed3fc019dee51ae36c565790d670.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/BoneReaper/Walk/002.png"
+dest_files=["res://.godot/imported/002.png-d837ed3fc019dee51ae36c565790d670.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dlkgbl3nue3i5"
+path="res://.godot/imported/002.png-06eda4e232425a89e5190155fdc1070b.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/BogHag/Idle/002.png"
+dest_files=["res://.godot/imported/002.png-06eda4e232425a89e5190155fdc1070b.res"]
+
+[params]
+
+process/fix_alpha_border=true

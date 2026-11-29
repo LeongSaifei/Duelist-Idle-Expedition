@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://byyfscc8fov2m"
+path="res://.godot/imported/002.png-bfdbaad6509fe2db1ff8e61a1b4e380c.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/AbyssTentacle/Death/002.png"
+dest_files=["res://.godot/imported/002.png-bfdbaad6509fe2db1ff8e61a1b4e380c.res"]
+
+[params]
+
+process/fix_alpha_border=true

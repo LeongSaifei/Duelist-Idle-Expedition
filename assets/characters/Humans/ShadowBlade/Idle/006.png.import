@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cw8536mywhwc2"
+path="res://.godot/imported/006.png-89f75ae05a3851054fee49fa87a4c668.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/ShadowBlade/Idle/006.png"
+dest_files=["res://.godot/imported/006.png-89f75ae05a3851054fee49fa87a4c668.res"]
+
+[params]
+
+process/fix_alpha_border=true

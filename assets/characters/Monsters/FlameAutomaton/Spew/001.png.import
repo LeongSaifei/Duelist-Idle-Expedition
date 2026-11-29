@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cmyqlrpl50oq4"
+path="res://.godot/imported/001.png-672091a86503254dfb2fd2fcbb6ba86a.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/FlameAutomaton/Spew/001.png"
+dest_files=["res://.godot/imported/001.png-672091a86503254dfb2fd2fcbb6ba86a.res"]
+
+[params]
+
+process/fix_alpha_border=true

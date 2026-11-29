@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://djsafequd4dv0"
+path="res://.godot/imported/006.png-3877183d17ec8b5e9a68b7fe18ba28a6.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Electromancer/Idle/006.png"
+dest_files=["res://.godot/imported/006.png-3877183d17ec8b5e9a68b7fe18ba28a6.res"]
+
+[params]
+
+process/fix_alpha_border=true

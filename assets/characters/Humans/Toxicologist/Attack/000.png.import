@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://14jfo0ri2cwb"
+path="res://.godot/imported/000.png-a51f5e5b60180c2ec253ec17c99a4e5e.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Toxicologist/Attack/000.png"
+dest_files=["res://.godot/imported/000.png-a51f5e5b60180c2ec253ec17c99a4e5e.res"]
+
+[params]
+
+process/fix_alpha_border=true

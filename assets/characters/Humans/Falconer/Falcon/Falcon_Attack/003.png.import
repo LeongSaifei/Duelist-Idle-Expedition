@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cm1ftfr5athmp"
+path="res://.godot/imported/003.png-f50707ce364e0b4b202ff88997332d5a.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Falconer/Falcon/Falcon_Attack/003.png"
+dest_files=["res://.godot/imported/003.png-f50707ce364e0b4b202ff88997332d5a.res"]
+
+[params]
+
+process/fix_alpha_border=true

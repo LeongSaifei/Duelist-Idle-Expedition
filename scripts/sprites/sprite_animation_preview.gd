@@ -1,6 +1,6 @@
 extends Control
 
-const CATALOG := "res://assets/animations/characters/catalog.json"
+const CATALOG := "res://assets/characters/catalog.json"
 
 var roles: Array = []
 var character_picker: OptionButton

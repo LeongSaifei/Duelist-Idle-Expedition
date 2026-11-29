@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://syktyxrr16pu"
+path="res://.godot/imported/002.png-87820930c85a78b5c14a839dd2ecbf7d.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Wraith/Idle/002.png"
+dest_files=["res://.godot/imported/002.png-87820930c85a78b5c14a839dd2ecbf7d.res"]
+
+[params]
+
+process/fix_alpha_border=true

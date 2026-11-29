@@ -7,7 +7,7 @@
 [ext_resource type="Script" path="res://scripts/views/shared/character_index.gd" id="script"]
 [ext_resource type="StyleBox" path="res://assets/ui/codex/index.tres" id="paper"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/controls/search.svg" id="samurai_search"]
+[ext_resource type="Texture2D" path="res://assets/icons/controls/search/icon.svg" id="samurai_search"]
 
 [node name="CharacterIndex" type="PanelContainer"]
 layout_mode = 2

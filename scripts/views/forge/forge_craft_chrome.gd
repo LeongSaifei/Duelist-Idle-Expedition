@@ -22,7 +22,7 @@ const WASHI_TEX: Texture2D = preload("res://assets/ui/samurai/textures/washi_pap
 
 static func inscription_icon_id(recipe_id: String) -> String:
 	var key := "ins_" + recipe_id
-	if ItemIcons.SLOTS.has(key):
+	if ItemIcons.has_icon(key):
 		return key
 	return "ins_ironwall"
 

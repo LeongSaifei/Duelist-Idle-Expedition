@@ -16,7 +16,7 @@ flowchart TB
     UI["UI/\n设计理念 · 11 页界面规范 · 主题 / 字体 / 图标 / 动效"]
     GP["gameplay/\n现行养成经济 · 双队远征 · 成就 · 邻里与信物 · 四季天气"]
     BT["battle/\n战斗接入 · v28 核心 · 缓冲 · 战斗表现 · 地图主题与编辑器"]
-    Art["animation/\n角色表 sprite_list.xlsx · 重绘记录 · 背景制作资料"]
+    Art["animation/\n角色表 data/characters.json · 重绘记录 · 背景制作资料"]
     Hist["历史快照与归档（只读参考）\narchive/docs/ · archive/"]
 
     Root --> Core
@@ -56,7 +56,7 @@ flowchart TB
 
 | 目录 / 文件 | 类型 | 职责说明 |
 | --- | --- | --- |
-| `docs/GLOSSARY.md` | **现行权威** | 全游戏术语词典、槽位/职业/系谱/立绘四层边界、通俗文案与标点规范及三同步治理铁律 |
+| `docs/GLOSSARY.md` | **现行权威** | 全游戏术语词典、角色与职业、通俗文案与标点规范及三同步治理铁律 |
 | `docs/INTERFACES.md` | **现行权威** | 玩法模型、契约层、只读快照 Schema、存档 v15 与模块对外接口清单 |
 | `docs/ASSET_ORGANIZATION.md` | **现行权威** | 动画、图标、字体、背景与归档目录边界，及 `.import` / `.uid` / `.gdignore` 规范 |
 | `docs/RELEASE_NOTES.md` | **现行摘要** | 近期集成交付总览与历史交付索引 |
@@ -64,7 +64,7 @@ flowchart TB
 | [UI/](UI/README.md) | **界面与视觉** | 设计理念、各页面（本阵/居所/锻造坊/行囊商铺/远征/历书/图鉴/功绩阁/设置）规范与主题字体动效 |
 | [gameplay/](gameplay/README.md) | **玩法与数值** | 现行养成与经济规则、双队并行远征、62 项成就、36 位邻里与信物、四季天气与历法 |
 | [battle/](battle/README.md) | **战斗与地图** | 战斗接入链路、v28 模拟核心、预计算缓冲、战斗表现、30 套地图美术主题与编辑器 |
-| [animation/](animation/README.md) | **美术资料** | 100 角色唯一名表 `sprite_list.xlsx`、简约像素重绘记录、制作元数据与背景参考（不作运行根目录） |
+| [animation/](animation/README.md) | **美术资料** | 100 角色唯一名表 `data/characters.json`、简约像素重绘记录、制作元数据与背景参考（不作运行根目录） |
 | [archive/](../archive/README.md) | **静态归档** | 历史文档归档（[`legacy_docs_20261128/`](../archive/docs/legacy_docs_20261128/README.md) 等）、零引用废弃素材、停用灵宠与旧皮肤（部分受 SHA-256 哈希保护，严禁改动） |
 
 ---

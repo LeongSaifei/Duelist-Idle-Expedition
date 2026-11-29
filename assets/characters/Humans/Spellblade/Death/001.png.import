@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://6glg6l638unx"
+path="res://.godot/imported/001.png-3a6e4f68eee48f21825ec5a13c32dbe6.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Spellblade/Death/001.png"
+dest_files=["res://.godot/imported/001.png-3a6e4f68eee48f21825ec5a13c32dbe6.res"]
+
+[params]
+
+process/fix_alpha_border=true

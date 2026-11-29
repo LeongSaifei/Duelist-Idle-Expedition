@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://csd2w2v6b1rk0"
+path="res://.godot/imported/000.png-095c08043f626f8062cbcf96abd22063.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Cannoneer/Death/000.png"
+dest_files=["res://.godot/imported/000.png-095c08043f626f8062cbcf96abd22063.res"]
+
+[params]
+
+process/fix_alpha_border=true

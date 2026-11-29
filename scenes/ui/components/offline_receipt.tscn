@@ -5,10 +5,10 @@
 
 [ext_resource type="Script" path="res://scripts/views/camp/offline_receipt.gd" id="receipt"]
 [ext_resource type="StyleBox" path="res://assets/ui/samurai/paper_12.tres" id="paper"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/resources/coin.svg" id="coin"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/resources/wood.svg" id="wood"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/resources/reward.svg" id="reward"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/camp/camp.svg" id="camp"]
+[ext_resource type="Texture2D" path="res://assets/icons/resources/gold/icon.svg" id="coin"]
+[ext_resource type="Texture2D" path="res://assets/icons/resources/wood/icon.svg" id="wood"]
+[ext_resource type="Texture2D" path="res://assets/icons/resources/reward/icon.svg" id="reward"]
+[ext_resource type="Texture2D" path="res://assets/icons/camp/camp/icon.svg" id="camp"]
 
 [node name="OfflineReceipt" type="VBoxContainer"]
 visible = false

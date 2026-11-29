@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://5e8rr62apx5n"
+path="res://.godot/imported/005.png-d67cef1f2199a5c6ded8f19ceac2dd03.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Shinobi/Idle/005.png"
+dest_files=["res://.godot/imported/005.png-d67cef1f2199a5c6ded8f19ceac2dd03.res"]
+
+[params]
+
+process/fix_alpha_border=true

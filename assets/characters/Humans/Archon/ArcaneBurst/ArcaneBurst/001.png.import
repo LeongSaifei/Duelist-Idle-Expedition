@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bspvlyttvtr63"
+path="res://.godot/imported/001.png-5876b459c9fc233372219c49a03bebbd.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Archon/ArcaneBurst/ArcaneBurst/001.png"
+dest_files=["res://.godot/imported/001.png-5876b459c9fc233372219c49a03bebbd.res"]
+
+[params]
+
+process/fix_alpha_border=true

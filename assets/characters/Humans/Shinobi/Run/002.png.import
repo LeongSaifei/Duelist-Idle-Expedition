@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cf4bgnvkmkwv"
+path="res://.godot/imported/002.png-08ba7c41a182f6327f5f2821f3d94cda.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Shinobi/Run/002.png"
+dest_files=["res://.godot/imported/002.png-08ba7c41a182f6327f5f2821f3d94cda.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -21,7 +21,7 @@ from typing import Any
 import numpy as np
 from PIL import Image
 
-from asset_paths import ROOT, RUNTIME_ANIMATIONS, RUNTIME_SPRITES
+from asset_paths import character_path, ROOT, RUNTIME_ANIMATIONS, RUNTIME_SPRITES
 import build_batch_1x
 import compose_action_1x
 import migrate_vfx_1x
@@ -365,7 +365,7 @@ def compile_and_publish_unit(unit_id: str) -> dict[str, Any]:
         # Check if current runtime action ends in an intentional blank frame
         cur_dir = (BACKUP_DIR / "assets/sprites" / unit_id / folder)
         if not cur_dir.is_dir():
-            cur_dir = RUNTIME_SPRITES / unit_id / folder
+            cur_dir = RUNTIME_SPRITES / character_path(unit_id) / folder
         cur_pngs = sorted(cur_dir.glob("*.png")) if cur_dir.is_dir() else []
         has_blank_tail = False
         if cur_pngs:

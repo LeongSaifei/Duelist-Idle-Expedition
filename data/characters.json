@@ -1,0 +1,402 @@
+{
+  "Humans/Knight/Bulwark": {
+    "name": "重卫",
+    "job": "knight"
+  },
+  "Humans/Knight/Guardian": {
+    "name": "禁卫",
+    "job": "knight"
+  },
+  "Humans/Knight/Crusader": {
+    "name": "十字军",
+    "job": "knight"
+  },
+  "Humans/Knight/Cavalry": {
+    "name": "重骑",
+    "job": "knight"
+  },
+  "Humans/Samurai/Blademaster": {
+    "name": "剑客",
+    "job": "knight"
+  },
+  "Humans/Samurai/SwordSaint": {
+    "name": "剑圣",
+    "job": "knight"
+  },
+  "Humans/Monk/IronFist": {
+    "name": "铁拳武僧",
+    "job": "knight"
+  },
+  "Humans/Monk/DrunkenFist": {
+    "name": "醉拳宗师",
+    "job": "knight"
+  },
+  "Humans/Ranger/Marksman": {
+    "name": "弓侍",
+    "job": "ranger"
+  },
+  "Humans/Ranger/Sharpshooter": {
+    "name": "狙击手",
+    "job": "ranger"
+  },
+  "Humans/Ranger/Windrunner": {
+    "name": "风行者",
+    "job": "ranger"
+  },
+  "Humans/Ranger/Ballista": {
+    "name": "重弩士",
+    "job": "ranger"
+  },
+  "Humans/Ranger/Cannoneer": {
+    "name": "火炮重手",
+    "job": "ranger"
+  },
+  "Humans/Ranger/Falconer": {
+    "name": "训鹰猎侠",
+    "job": "ranger"
+  },
+  "Humans/Ranger/Trapper": {
+    "name": "荒原陷捕",
+    "job": "ranger"
+  },
+  "Humans/Ranger/Skirmisher": {
+    "name": "标枪使",
+    "job": "ranger"
+  },
+  "Humans/Alchemist/Bapper": {
+    "name": "投弹工匠",
+    "job": "ranger"
+  },
+  "Humans/Knight/Paladin": {
+    "name": "祈师",
+    "job": "cleric"
+  },
+  "Humans/Knight/Inquisitor": {
+    "name": "异端审判",
+    "job": "cleric"
+  },
+  "Humans/Knight/Banneret": {
+    "name": "执旗官",
+    "job": "cleric"
+  },
+  "Humans/Monk/ZenMaster": {
+    "name": "禅心尊者",
+    "job": "cleric"
+  },
+  "Humans/Warlock/Chronomancer": {
+    "name": "时灵法师",
+    "job": "cleric"
+  },
+  "Humans/Warlock/Archon": {
+    "name": "执政官",
+    "job": "cleric"
+  },
+  "Humans/Alchemist/PlagueDoctor": {
+    "name": "鸟嘴医者",
+    "job": "cleric"
+  },
+  "Humans/Alchemist/MadChemist": {
+    "name": "狂人药剂",
+    "job": "cleric"
+  },
+  "Humans/Warlock/Sorcerer": {
+    "name": "术师",
+    "job": "mage"
+  },
+  "Humans/Warlock/Pyromancer": {
+    "name": "火炎术士",
+    "job": "mage"
+  },
+  "Humans/Warlock/Warlock": {
+    "name": "术士",
+    "job": "mage"
+  },
+  "Humans/Warlock/Evoker": {
+    "name": "爆破法师",
+    "job": "mage"
+  },
+  "Humans/Warlock/Necromancer": {
+    "name": "死灵法师",
+    "job": "mage"
+  },
+  "Humans/Warlock/Electromancer": {
+    "name": "雷鸣术士",
+    "job": "mage"
+  },
+  "Humans/Alchemist/Pyromaniac": {
+    "name": "纵火先锋",
+    "job": "mage"
+  },
+  "Humans/Alchemist/Toxicologist": {
+    "name": "萃毒师",
+    "job": "mage"
+  },
+  "Humans/Assassin/Assassin": {
+    "name": "暗忍",
+    "job": "rogue"
+  },
+  "Humans/Assassin/Duelist": {
+    "name": "决斗家",
+    "job": "rogue"
+  },
+  "Humans/Assassin/Shinobi": {
+    "name": "影忍",
+    "job": "rogue"
+  },
+  "Humans/Assassin/Rogue": {
+    "name": "游荡者",
+    "job": "rogue"
+  },
+  "Humans/Assassin/ShadowBlade": {
+    "name": "影刃",
+    "job": "rogue"
+  },
+  "Humans/Assassin/Nightstalker": {
+    "name": "夜行猎手",
+    "job": "rogue"
+  },
+  "Humans/Assassin/PhantomThief": {
+    "name": "怪盗幻影",
+    "job": "rogue"
+  },
+  "Humans/Assassin/Poisoner": {
+    "name": "剧毒使",
+    "job": "rogue"
+  },
+  "Humans/Monk/WindDancer": {
+    "name": "灵风行者",
+    "job": "rogue"
+  },
+  "Humans/Knight/Commander": {
+    "name": "统帅",
+    "job": "warden"
+  },
+  "Humans/Samurai/Warlord": {
+    "name": "战将",
+    "job": "warden"
+  },
+  "Humans/Samurai/Kensei": {
+    "name": "破军",
+    "job": "warden"
+  },
+  "Humans/Samurai/Berserker": {
+    "name": "狂战",
+    "job": "warden"
+  },
+  "Humans/Samurai/Executioner": {
+    "name": "判官",
+    "job": "warden"
+  },
+  "Humans/Samurai/Spellblade": {
+    "name": "符文魔剑",
+    "job": "warden"
+  },
+  "Humans/Samurai/Ronin": {
+    "name": "浪人",
+    "job": "warden"
+  },
+  "Humans/Monk/TigerClaw": {
+    "name": "虎拳煞",
+    "job": "warden"
+  },
+  "Monsters/Swamp/Bomber": {
+    "name": "投弹手",
+    "family": "Swamp"
+  },
+  "Monsters/Swamp/Divider": {
+    "name": "分裂怪",
+    "family": "Swamp"
+  },
+  "Monsters/Swamp/Infiltrator": {
+    "name": "潜伏者",
+    "family": "Swamp"
+  },
+  "Monsters/Swamp/Shaman": {
+    "name": "咒术师",
+    "family": "Swamp"
+  },
+  "Monsters/Undead/BladeCaller": {
+    "name": "念刃使",
+    "family": "Undead"
+  },
+  "Monsters/Undead/Scout": {
+    "name": "斥候",
+    "family": "Undead"
+  },
+  "Monsters/Void/VoidMage": {
+    "name": "虚空术士",
+    "family": "Void"
+  },
+  "Monsters/Void/Trickster": {
+    "name": "奇袭者",
+    "family": "Void"
+  },
+  "Monsters/Void/Colossus": {
+    "name": "巨兽",
+    "family": "Void"
+  },
+  "Monsters/Undead/Banshee": {
+    "name": "哀恸女妖",
+    "family": "Undead"
+  },
+  "Monsters/Undead/Abomination": {
+    "name": "憎恶巨怪",
+    "family": "Undead"
+  },
+  "Monsters/Undead/DreadKnight": {
+    "name": "天灾死骑",
+    "family": "Undead"
+  },
+  "Monsters/Void/RiftStalker": {
+    "name": "裂隙刃魔",
+    "family": "Void"
+  },
+  "Monsters/Void/AbyssTentacle": {
+    "name": "深渊触手",
+    "family": "Void"
+  },
+  "Monsters/Void/AstralDevourer": {
+    "name": "星界噬者",
+    "family": "Void"
+  },
+  "Monsters/Swamp/Basilisk": {
+    "name": "石化巨蜥",
+    "family": "Swamp"
+  },
+  "Monsters/Swamp/BogHag": {
+    "name": "沼泽巫妪",
+    "family": "Swamp"
+  },
+  "Monsters/Undead/Lich": {
+    "name": "天灾巫妖",
+    "family": "Undead"
+  },
+  "Monsters/Undead/BoneReaper": {
+    "name": "白骨收割",
+    "family": "Undead"
+  },
+  "Monsters/Undead/GraveDigger": {
+    "name": "掘墓人",
+    "family": "Undead"
+  },
+  "Monsters/Void/CosmicWeaver": {
+    "name": "星界织机",
+    "family": "Void"
+  },
+  "Monsters/Void/VoidLarva": {
+    "name": "虚空幼虫",
+    "family": "Void"
+  },
+  "Monsters/Void/RiftColossus": {
+    "name": "裂隙巨神",
+    "family": "Void"
+  },
+  "Monsters/Swamp/Hydra": {
+    "name": "毒沼九头",
+    "family": "Swamp"
+  },
+  "Monsters/Swamp/FungalGiant": {
+    "name": "菌丝巨人",
+    "family": "Swamp"
+  },
+  "Monsters/Clockwork/SteamGoliath": {
+    "name": "蒸汽巨像",
+    "family": "Clockwork"
+  },
+  "Monsters/Clockwork/ClockworkSniper": {
+    "name": "发条狙手",
+    "family": "Clockwork"
+  },
+  "Monsters/Clockwork/TeslaCore": {
+    "name": "磁暴球核",
+    "family": "Clockwork"
+  },
+  "Monsters/Clockwork/SawbladeScamp": {
+    "name": "锯刃发条",
+    "family": "Clockwork"
+  },
+  "Monsters/Abyssal/CrabBrute": {
+    "name": "巨螯潮蟹",
+    "family": "Abyssal"
+  },
+  "Monsters/Abyssal/DrownedCaptain": {
+    "name": "溺亡船长",
+    "family": "Abyssal"
+  },
+  "Monsters/Abyssal/Siren": {
+    "name": "深海塞壬",
+    "family": "Abyssal"
+  },
+  "Monsters/Abyssal/AnglerCultist": {
+    "name": "鮟鱇密使",
+    "family": "Abyssal"
+  },
+  "Monsters/Inferno/Hellhound": {
+    "name": "地狱恶犬",
+    "family": "Inferno"
+  },
+  "Monsters/Inferno/PitLord": {
+    "name": "深渊狱主",
+    "family": "Inferno"
+  },
+  "Monsters/Swamp/MireFiend": {
+    "name": "泥沼魔怪",
+    "family": "Swamp"
+  },
+  "Monsters/Undead/Wraith": {
+    "name": "幽魂恶鬼",
+    "family": "Undead"
+  },
+  "Monsters/Void/VoidBehemoth": {
+    "name": "虚空巨怪",
+    "family": "Void"
+  },
+  "Monsters/Clockwork/GearProwler": {
+    "name": "齿轮潜伏",
+    "family": "Clockwork"
+  },
+  "Monsters/Clockwork/ClockworkKing": {
+    "name": "机巧工皇",
+    "family": "Clockwork"
+  },
+  "Monsters/Clockwork/FlameAutomaton": {
+    "name": "炽炉傀儡",
+    "family": "Clockwork"
+  },
+  "Monsters/Clockwork/ShieldDrone": {
+    "name": "护盾工蜂",
+    "family": "Clockwork"
+  },
+  "Monsters/Abyssal/TideCaller": {
+    "name": "潮汐先知",
+    "family": "Abyssal"
+  },
+  "Monsters/Abyssal/Krakenspawn": {
+    "name": "海妖幼体",
+    "family": "Abyssal"
+  },
+  "Monsters/Abyssal/DeepseaHunter": {
+    "name": "深渊猎手",
+    "family": "Abyssal"
+  },
+  "Monsters/Abyssal/BarnacleGolem": {
+    "name": "藤壶魔像",
+    "family": "Abyssal"
+  },
+  "Monsters/Inferno/FireImp": {
+    "name": "烈焰炎鬼",
+    "family": "Inferno"
+  },
+  "Monsters/Inferno/MagmaColossus": {
+    "name": "熔岩巨神",
+    "family": "Inferno"
+  },
+  "Monsters/Inferno/BrimstoneDemon": {
+    "name": "硫磺魔将",
+    "family": "Inferno"
+  },
+  "Monsters/Inferno/FlameDancer": {
+    "name": "烈焰魅魔",
+    "family": "Inferno"
+  }
+}

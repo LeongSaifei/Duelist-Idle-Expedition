@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://itx8f8g36e8w"
+path="res://.godot/imported/002.png-c2949a102aa3ca44565116f60cd84dca.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Chronomancer/Run/002.png"
+dest_files=["res://.godot/imported/002.png-c2949a102aa3ca44565116f60cd84dca.res"]
+
+[params]
+
+process/fix_alpha_border=true

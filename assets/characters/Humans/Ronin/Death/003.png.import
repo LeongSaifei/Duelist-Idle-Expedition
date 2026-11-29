@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b5o6nd5w2a4s7"
+path="res://.godot/imported/003.png-869110d1560c225483d53a1cfaf55db4.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Ronin/Death/003.png"
+dest_files=["res://.godot/imported/003.png-869110d1560c225483d53a1cfaf55db4.res"]
+
+[params]
+
+process/fix_alpha_border=true

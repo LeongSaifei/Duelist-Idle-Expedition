@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bwhhqep6n3dq8"
+path="res://.godot/imported/006.png-49091c6b8d722004dde2c819ed3766b8.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Trapper/Idle/006.png"
+dest_files=["res://.godot/imported/006.png-49091c6b8d722004dde2c819ed3766b8.res"]
+
+[params]
+
+process/fix_alpha_border=true

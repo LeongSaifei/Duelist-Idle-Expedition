@@ -1,0 +1,9 @@
+{
+  "caption": "圣灰",
+  "gesture": "灰碗保持不动，两缕烟灰徐徐上升",
+  "duration": 1.1,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "ash"
+}

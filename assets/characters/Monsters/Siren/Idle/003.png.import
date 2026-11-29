@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dkbdowjmn4an8"
+path="res://.godot/imported/003.png-0ad1efec25e183b94038f0fad932a708.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Siren/Idle/003.png"
+dest_files=["res://.godot/imported/003.png-0ad1efec25e183b94038f0fad932a708.res"]
+
+[params]
+
+process/fix_alpha_border=true

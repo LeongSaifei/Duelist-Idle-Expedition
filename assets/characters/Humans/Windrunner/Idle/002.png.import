@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b67vo71ec8g68"
+path="res://.godot/imported/002.png-629164dda00314a064998d44c1064971.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Windrunner/Idle/002.png"
+dest_files=["res://.godot/imported/002.png-629164dda00314a064998d44c1064971.res"]
+
+[params]
+
+process/fix_alpha_border=true

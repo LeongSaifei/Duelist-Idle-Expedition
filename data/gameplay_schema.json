@@ -742,8 +742,7 @@
         "color": "string",
         "skill": "string",
         "detail": "string",
-        "material": "string",
-        "job_group": "string"
+        "material": "string"
       }
     ],
     "specs": {
@@ -1005,11 +1004,6 @@
           "max": 1.0
         }
       }
-    },
-    "visual_pools": {
-      "*": [
-        "string"
-      ]
     },
     "hire_names": [
       "string"

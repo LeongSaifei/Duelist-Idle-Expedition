@@ -12,11 +12,11 @@
 
 ## 数据与资源
 
-角色正式名、一级阵营和二级系谱以 `docs/animation/sprite/sprite_list.xlsx` 为唯一来源。修改表格后执行 `python3 tools/sprite_cleanup/sync_character_names.py`，生成 `scripts/models/character_names.gd`；`--check` 校验名称同步和完整图录覆盖。招贤馆、居所、远征、战斗与图鉴统一按 `visual_id` 显示此表中的唯一正式名（历史存档随机 `nickname` 仅保留结构兼容，不再用于显示）；职业、系谱、立绘与 50 位可招募角色完整对照见 [术语词典与文案规范](../GLOSSARY.md)。
+人物卷按职业、魔物卷按族群筛选。两卷从 `data/characters.json` 取得正式名和归属。
 
 `data/character_almanac.json` 保存按完整 ID 区分的展示文案：`summary`、`role`、`skill_name`、`skill`、`advice`、`story`，可选 `action` 指定代表动作。定位、招式和故事属于图鉴设定文案，不写入战斗模型，也不从图像推断生命、伤害、价格或概率。居所使用远征配置计算首次遭遇值。
 
-完整图鉴运行时读取 `assets/animations/characters/gallery_catalog.json`，角色 PNG 位于 `assets/sprites/`，动画定义与独立场景位于 `assets/animations/characters/`。显示时按 `pixel_density` 保持体型比例。当前资源统计与颜色来源见 [美术资料](../animation/README.md)，具体动作、FPS 和循环以图录及 SpriteFrames 为准。
+完整图鉴运行时读取 `assets/characters/gallery_catalog.json`，每个角色文件夹同时存放 PNG、动画定义与独立场景。显示时按 `pixel_density` 保持体型比例。当前资源统计与颜色来源见 [美术资料](../animation/README.md)，具体动作、FPS 和循环以图录及 SpriteFrames 为准。
 
 新增资源先遵循 [素材整理规范](../ASSET_ORGANIZATION.md) 和 [角色处理工具](../../tools/sprite_cleanup/README.md) 中的发布流程。当前 HD 正式素材保留滤镜前原色，不应为了更新图鉴批量执行旧调色流程。发布后更新展示文案、重新导入并运行图录与界面检查。
 

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dkrlob8kx6g24"
+path="res://.godot/imported/003.png-ea9b2e53c8ab6ed1c4edf85c08bb6185.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/GraveDigger/Death/003.png"
+dest_files=["res://.godot/imported/003.png-ea9b2e53c8ab6ed1c4edf85c08bb6185.res"]
+
+[params]
+
+process/fix_alpha_border=true

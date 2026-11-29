@@ -11,7 +11,6 @@ import math
 from icon_paths import source_file, source_uri
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / 'assets/ui/icons/source'
 INK = '#2f241c'
 SOFT = '#6e5a44'
 LIGHT = '#faf1d8'
@@ -343,15 +342,10 @@ add('shop','商铺',
 
 
 def main():
- OUT.mkdir(parents=True, exist_ok=True)
  for key,(_,art) in icons.items():
   destination=source_file(key)
   destination.parent.mkdir(parents=True,exist_ok=True)
   destination.write_text(svg(art),encoding='utf-8')
- manifest_path=OUT/'manifest.json'
- manifest=json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
- manifest.update({key:value[0] for key,value in icons.items()})
- manifest_path.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
  for key in icons:
   source=source_uri(key)
   config=Path(str(source_file(key))+'.import')

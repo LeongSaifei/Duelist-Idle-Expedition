@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dbyl67n5buyyb"
+path="res://.godot/imported/002.png-c2a0236ce7f20b5c13cc925f6233748a.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/PhantomThief/Death/002.png"
+dest_files=["res://.godot/imported/002.png-c2a0236ce7f20b5c13cc925f6233748a.res"]
+
+[params]
+
+process/fix_alpha_border=true

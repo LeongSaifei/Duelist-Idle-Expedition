@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cohk7wl803ndf"
+path="res://.godot/imported/001.png-173816fd1e2221faca6980fc8487e693.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Kensei/Idle/001.png"
+dest_files=["res://.godot/imported/001.png-173816fd1e2221faca6980fc8487e693.res"]
+
+[params]
+
+process/fix_alpha_border=true

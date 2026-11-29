@@ -40,7 +40,7 @@ python3 tools/run_qa.py --full
 python3 tools/check_engineering_standards.py
 python3 tools/check_tooltip_policy.py
 python3 tools/check_glossary.py --docs
-python3 tools/sprite_cleanup/sync_character_names.py --check
+python3 tools/check_characters.py
 python3 tools/check_asset_layout.py
 python3 -m unittest discover -s tools -p 'test_asset_layout.py'
 Godot --headless --path . --editor --import --quit

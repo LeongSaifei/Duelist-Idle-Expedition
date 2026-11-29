@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://wlw7s8js1trj"
+path="res://.godot/imported/002.png-9dfe6530bf94a45e2f8f7f5b51b3aa55.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Inquisitor/Attack/002.png"
+dest_files=["res://.godot/imported/002.png-9dfe6530bf94a45e2f8f7f5b51b3aa55.res"]
+
+[params]
+
+process/fix_alpha_border=true

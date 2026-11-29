@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://up71ybo3k8lu"
+path="res://.godot/imported/000.png-9bc5bb380fb8079f6a545723feb78abd.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/GearProwler/Pounce/000.png"
+dest_files=["res://.godot/imported/000.png-9bc5bb380fb8079f6a545723feb78abd.res"]
+
+[params]
+
+process/fix_alpha_border=true

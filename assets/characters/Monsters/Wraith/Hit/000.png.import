@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://buem0snh6nmew"
+path="res://.godot/imported/000.png-0f11aa6e7856c43cec82f07f97399a48.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Wraith/Hit/000.png"
+dest_files=["res://.godot/imported/000.png-0f11aa6e7856c43cec82f07f97399a48.res"]
+
+[params]
+
+process/fix_alpha_border=true

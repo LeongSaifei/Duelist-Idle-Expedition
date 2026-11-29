@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b01tx014n42ox"
+path="res://.godot/imported/000.png-a18419ccf199c0ede0f9b993626f272d.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/BarnacleGolem/Death/000.png"
+dest_files=["res://.godot/imported/000.png-a18419ccf199c0ede0f9b993626f272d.res"]
+
+[params]
+
+process/fix_alpha_border=true

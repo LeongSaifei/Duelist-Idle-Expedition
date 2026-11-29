@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://xqw7w1pnyqqj"
+path="res://.godot/imported/000.png-9adce78c033391c43e9e36d555bb5b0a.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Ronin/Attack1/000.png"
+dest_files=["res://.godot/imported/000.png-9adce78c033391c43e9e36d555bb5b0a.res"]
+
+[params]
+
+process/fix_alpha_border=true

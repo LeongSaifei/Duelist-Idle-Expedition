@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://d14uk7fds2uc4"
+path="res://.godot/imported/000.png-8e4c9efefdab7eb71beca74b9961a23d.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Siren/WaterOrb/Water_Impact/000.png"
+dest_files=["res://.godot/imported/000.png-8e4c9efefdab7eb71beca74b9961a23d.res"]
+
+[params]
+
+process/fix_alpha_border=true

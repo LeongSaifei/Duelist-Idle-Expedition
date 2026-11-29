@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://brmtfyy4vnm8p"
+path="res://.godot/imported/000.png-d9319dc6d4dbd3298b84648e409afeb6.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Nightstalker/RunFast/000.png"
+dest_files=["res://.godot/imported/000.png-d9319dc6d4dbd3298b84648e409afeb6.res"]
+
+[params]
+
+process/fix_alpha_border=true

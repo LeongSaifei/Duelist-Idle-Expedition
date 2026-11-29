@@ -1,0 +1,9 @@
+{
+  "caption": "窗口置顶",
+  "gesture": "铜图钉向下按入，再轻轻回弹",
+  "duration": 0.7,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "pin"
+}

@@ -1,0 +1,151 @@
+{
+  "bonfire_feast": {
+    "name": "篝火丰宴",
+    "source": "almanac/bonfire_feast.png"
+  },
+  "caravan_market": {
+    "name": "行商集市",
+    "source": "almanac/caravan_market.png"
+  },
+  "christmas": {
+    "name": "圣夜圣诞",
+    "source": "almanac/christmas.png"
+  },
+  "halloween": {
+    "name": "万圣百鬼夜",
+    "source": "almanac/halloween.png"
+  },
+  "hanami": {
+    "name": "花见樱祭",
+    "source": "almanac/hanami.png"
+  },
+  "lantern_night": {
+    "name": "天灯夜游",
+    "source": "almanac/lantern_night.png"
+  },
+  "mid_autumn": {
+    "name": "中秋望月",
+    "source": "almanac/mid_autumn.png"
+  },
+  "new_year": {
+    "name": "元日新年",
+    "source": "almanac/new_year.png"
+  },
+  "new_years_eve": {
+    "name": "除夜岁末",
+    "source": "almanac/new_years_eve.png"
+  },
+  "solar_00": {
+    "name": "立春",
+    "source": "almanac/solar_00.png"
+  },
+  "solar_01": {
+    "name": "雨水",
+    "source": "almanac/solar_01.png"
+  },
+  "solar_02": {
+    "name": "惊蛰",
+    "source": "almanac/solar_02.png"
+  },
+  "solar_03": {
+    "name": "春分",
+    "source": "almanac/solar_03.png"
+  },
+  "solar_04": {
+    "name": "清明",
+    "source": "almanac/solar_04.png"
+  },
+  "solar_05": {
+    "name": "谷雨",
+    "source": "almanac/solar_05.png"
+  },
+  "solar_06": {
+    "name": "立夏",
+    "source": "almanac/solar_06.png"
+  },
+  "solar_07": {
+    "name": "小满",
+    "source": "almanac/solar_07.png"
+  },
+  "solar_08": {
+    "name": "芒种",
+    "source": "almanac/solar_08.png"
+  },
+  "solar_09": {
+    "name": "夏至",
+    "source": "almanac/solar_09.png"
+  },
+  "solar_10": {
+    "name": "小暑",
+    "source": "almanac/solar_10.png"
+  },
+  "solar_11": {
+    "name": "大暑",
+    "source": "almanac/solar_11.png"
+  },
+  "solar_12": {
+    "name": "立秋",
+    "source": "almanac/solar_12.png"
+  },
+  "solar_13": {
+    "name": "处暑",
+    "source": "almanac/solar_13.png"
+  },
+  "solar_14": {
+    "name": "白露",
+    "source": "almanac/solar_14.png"
+  },
+  "solar_15": {
+    "name": "秋分",
+    "source": "almanac/solar_15.png"
+  },
+  "solar_16": {
+    "name": "寒露",
+    "source": "almanac/solar_16.png"
+  },
+  "solar_17": {
+    "name": "霜降",
+    "source": "almanac/solar_17.png"
+  },
+  "solar_18": {
+    "name": "立冬",
+    "source": "almanac/solar_18.png"
+  },
+  "solar_19": {
+    "name": "小雪",
+    "source": "almanac/solar_19.png"
+  },
+  "solar_20": {
+    "name": "大雪",
+    "source": "almanac/solar_20.png"
+  },
+  "solar_21": {
+    "name": "冬至",
+    "source": "almanac/solar_21.png"
+  },
+  "solar_22": {
+    "name": "小寒",
+    "source": "almanac/solar_22.png"
+  },
+  "solar_23": {
+    "name": "大寒",
+    "source": "almanac/solar_23.png"
+  },
+  "starlight_watch": {
+    "name": "星夜观象",
+    "source": "almanac/starlight_watch.png"
+  },
+  "summer_matsuri": {
+    "name": "夏祭花火",
+    "source": "almanac/summer_matsuri.png"
+  },
+  "tanabata": {
+    "name": "星河七夕",
+    "source": "almanac/tanabata.png"
+  },
+  "stamps": {
+    "name": "岁时印章图集",
+    "source": "almanac/stamps.png",
+    "resource": "res://assets/icons/almanac/stamps.tres"
+  }
+}

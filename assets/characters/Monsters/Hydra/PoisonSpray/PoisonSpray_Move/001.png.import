@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://p4uak1swxsr2"
+path="res://.godot/imported/001.png-54af2c03f21e36bf3af84df7a9a64c82.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Hydra/PoisonSpray/PoisonSpray_Move/001.png"
+dest_files=["res://.godot/imported/001.png-54af2c03f21e36bf3af84df7a9a64c82.res"]
+
+[params]
+
+process/fix_alpha_border=true

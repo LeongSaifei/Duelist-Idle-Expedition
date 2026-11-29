@@ -1,13 +1,13 @@
 extends Button
 ## A landmark is the button. Its footprint never moves with hover or animation.
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
-const ATLAS=preload("res://assets/ui/icons/frames/expedition/expedition_landmarks.png")
+const ATLAS=preload("res://assets/icons/expedition/landmarks/expedition_landmarks.png")
 const INK=preload("res://assets/ui/shaders/expedition_landmark.gdshader")
 const SHADOW = preload("res://assets/ui/shaders/expedition_shadow.gdshader")
 const NORMAL=preload("res://assets/backgrounds/frames/expedition/layers/landmarks_normal.png")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const KINDS=["outpost","pass","supply","camp","duel"]
-const METADATA := "res://assets/ui/icons/frames/expedition/landmarks.json"
+const METADATA := "res://assets/icons/expedition/landmarks/landmarks.json"
 const CELL_SIZE := 192.0
 const NATIVE_FOOT := Vector2(96, 176)
 signal double_clicked
@@ -145,7 +145,7 @@ func refresh_art() -> void:
 	if illustration==null:return
 	var region := atlas_region()
 	if not illustration.texture is AtlasTexture or illustration.texture.region!=region:
-		var tile:=AtlasTexture.new();tile.atlas=ATLAS;tile.region=region;tile.filter_clip=true
+		var tile := UI.Icons.texture("expedition/" + landmark_id())
 		illustration.texture=tile
 		cast_shadow.texture=tile
 	var extent := CELL_SIZE * artwork_scale(size.x)

@@ -7,7 +7,6 @@ import subprocess
 from pathlib import Path
 
 import people
-import workbook
 
 MODULES = ("achievements", "codex", "glossary", "shared_npc")
 GLOSSARY = people.GLOSSARY
@@ -80,7 +79,6 @@ SOURCES = (
     "data/expedition/campaign.json",
     people.NAMES,
     people.GALLERY,
-    workbook.SOURCE,
 )
 
 
@@ -199,7 +197,7 @@ def records(store, raw):
         # The campaign has its own name field for the same region index.
         extra = {
             "REGIONS": ("data/expedition/campaign.json",),
-            "JOBS": (BALANCE, people.GALLERY, people.NAMES, workbook.SOURCE),
+            "JOBS": (BALANCE, people.GALLERY, people.NAMES),
         }.get(bucket, ())
         yield record(
             "glossary",
@@ -422,7 +420,6 @@ def prepare(store, req):
         raise ValueError("条目字段无效")
     data = {f: json.loads(v) for f, v in raw.items() if f.endswith(".json")}
     source = raw.get(GLOSSARY, b"").decode()
-    rename = None
     for label, (file, path) in row["fields"].items():
         old, new = row["value"][label], values[label]
         if type(old) is bool and type(new) is not bool:
@@ -467,11 +464,6 @@ def prepare(store, req):
                 span for b, k, _, _, span in entries if (b, k) == tuple(path)
             )
             source = source[:start] + json.dumps(new, ensure_ascii=False) + source[end:]
-            if bucket == "JOBS":
-                visual = next(
-                    h["visual_id"] for h in data[BALANCE]["heroes"] if h["id"] == key
-                )
-                rename = (visual, old, new)
             if bucket == "REGIONS":
                 data["data/expedition/campaign.json"]["regions"][int(key)]["name"] = new
         else:
@@ -481,10 +473,6 @@ def prepare(store, req):
     if GLOSSARY in raw and source != raw[GLOSSARY].decode():
         changes[GLOSSARY] = source
     diff = make_diff(raw, changes)
-    if rename:
-        name_changes, name_diff = rename_actor(store, raw, *rename)
-        changes.update(name_changes)
-        diff += name_diff
     return raw, changes, diff
 
 
@@ -495,14 +483,13 @@ def replace_term(source, bucket, key, new):
     return source[:start] + json.dumps(new, ensure_ascii=False) + source[end:]
 
 
-def rename_actor(store, raw, key, old, new):
-    try:
-        updated, generated = workbook.rename(store.root, raw[workbook.SOURCE], key, new)
-    except (AssertionError, workbook.zipfile.BadZipFile, workbook.ET.ParseError) as exc:
-        raise ValueError(f"无法同步角色工作簿：{exc}") from exc
-    changes = {workbook.SOURCE: updated, people.NAMES: generated}
-    diff = f"{workbook.SOURCE} · {key}\n- {old}\n+ {new}\n"
-    return changes, diff + make_diff(raw, {people.NAMES: generated})
+def rename_actor(store, raw, key, old, new, records=None):
+    records = records if records is not None else json.loads(raw[people.NAMES])
+    if any(k != key and row["name"] == new for k, row in records.items()):
+        raise ValueError("角色正式名须唯一")
+    records[key]["name"] = new
+    _, changes, diff = store.diff({people.NAMES: raw[people.NAMES]}, {people.NAMES: records})
+    return changes, diff
 
 
 def make_diff(raw, changes):

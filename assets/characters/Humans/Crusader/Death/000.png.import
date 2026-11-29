@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dl56uegf4tadn"
+path="res://.godot/imported/000.png-55c5835163f121eac7295a3bcb3f42d3.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Crusader/Death/000.png"
+dest_files=["res://.godot/imported/000.png-55c5835163f121eac7295a3bcb3f42d3.res"]
+
+[params]
+
+process/fix_alpha_border=true

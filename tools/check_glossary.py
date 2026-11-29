@@ -20,7 +20,6 @@ from copy_terms import read_terms
 
 ROOT = Path(__file__).resolve().parent.parent
 GLOSSARY_GD = ROOT / "scripts/contracts/glossary.gd"
-NAMES_GD = ROOT / "scripts/models/character_names.gd"
 
 # Legitimate non-conflicting compound words that happen to contain a retired substring.
 ALLOWED_COMPOUNDS = {
@@ -60,24 +59,6 @@ def strip_allowed(text: str, term: str) -> str:
         if not re.search(context, cleaned):
             return ""
     return cleaned
-
-
-def check_character_names_sync(jobs: dict[str, str]) -> list[str]:
-    errors: list[str] = []
-    if not NAMES_GD.exists():
-        return [f"Missing {NAMES_GD.relative_to(ROOT)}"]
-    names_text = NAMES_GD.read_text(encoding="utf-8")
-    heroes = json.loads((ROOT / "data/game_balance.json").read_text(encoding="utf-8"))["heroes"]
-    expected_visuals = {row["id"]: row["visual_id"] for row in heroes}
-    for jid, vid in expected_visuals.items():
-        canonical = jobs.get(jid, "")
-        m = re.search(rf'"{re.escape(vid)}"\s*:\s*"([^"]+)"', names_text)
-        actual = m.group(1) if m else "<missing>"
-        if actual != canonical:
-            errors.append(
-                f"character_names.gd mismatch for {jid} ({vid}): expected '{canonical}' from Glossary, got '{actual}'"
-            )
-    return errors
 
 
 def scan_scripts(retired: dict[str, str]) -> list[str]:
@@ -341,14 +322,14 @@ def scan_legacy_separators() -> list[str]:
     violations = []
     legacy_separator = re.compile(r"[\u00b7\u2009]|\\u(?:00b7|2009)", re.IGNORECASE)
     gd_tokens = re.compile(STRING_LITERAL_RE.pattern + r"|#.*$")
-    assets = ROOT / "assets/ui/icons"
+    assets = ROOT / "assets/icons"
     inputs = [
         *(ROOT / "scripts").rglob("*.gd"),
         *(ROOT / "scenes").rglob("*.tscn"),
         *(ROOT / "data").rglob("*.json"),
-        assets / "source/manifest.json",
-        assets / "frames/manifest.json",
-        assets / "frames/expedition/landmarks.json",
+        assets / "_generated/source/manifest.json",
+        assets / "_generated/frames/manifest.json",
+        assets / "expedition/landmarks/landmarks.json",
     ]
     for path in sorted(inputs):
         rel = path.relative_to(ROOT).as_posix()
@@ -397,7 +378,6 @@ def main() -> int:
             return int(bool(doc_errors))
 
     errors: list[str] = []
-    errors.extend(check_character_names_sync(jobs))
     errors.extend(check_catalog_invariants(glossary_text))
     errors.extend(scan_copy_format_symbols())
     errors.extend(scan_legacy_separators())

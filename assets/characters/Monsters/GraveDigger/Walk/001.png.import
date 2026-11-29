@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cfvp75rl0d126"
+path="res://.godot/imported/001.png-59b818fecea7b8bdeeb329defc830b0a.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/GraveDigger/Walk/001.png"
+dest_files=["res://.godot/imported/001.png-59b818fecea7b8bdeeb329defc830b0a.res"]
+
+[params]
+
+process/fix_alpha_border=true

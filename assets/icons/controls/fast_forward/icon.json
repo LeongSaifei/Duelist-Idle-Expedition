@@ -1,0 +1,9 @@
+{
+  "caption": "战斗倍速",
+  "gesture": "双枚疾风箭标依次向右推进后归位",
+  "duration": 0.7,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "fast_forward"
+}

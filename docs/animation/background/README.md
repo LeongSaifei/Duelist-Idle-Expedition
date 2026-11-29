@@ -2,7 +2,7 @@
 
 `reference/background_table.sketch` 为背景设计表源文件；`reference/background_table.png` 为对应历史预览。它们不作为正式背景资源清单。
 
-正式图片在 [assets/backgrounds](../../../assets/backgrounds/)，Godot 背景动画在 [assets/animations/backgrounds](../../../assets/animations/backgrounds/)。制作工具见 [tools/backgrounds](../../../tools/backgrounds/)，目录规范见 [素材整理规范](../../ASSET_ORGANIZATION.md)。
+正式图片在 [assets/backgrounds](../../../assets/backgrounds/)，Godot 背景动画在 [assets/backgrounds/animations](../../../assets/backgrounds/animations/)。制作工具见 [tools/backgrounds](../../../tools/backgrounds/)，目录规范见 [素材整理规范](../../ASSET_ORGANIZATION.md)。
 
 ## 预览与制作记录
 
@@ -12,7 +12,7 @@
 
 历史表格预览与可编辑 Sketch 原稿保留在本目录的 `reference/` 中。
 
-- 将 `assets/animations/backgrounds/scenes/<分类>/*.tscn` 拖入场景即可摆放 Sprite2D；原点统一为物件底边中央。
+- 将 `assets/backgrounds/animations/scenes/<分类>/*.tscn` 拖入场景即可摆放 Sprite2D；原点统一为物件底边中央。
 - `textures/` 保存运行时使用的 AnimatedTexture。
 - 所有图片保存在 `assets/backgrounds/`，其中 `frames/` 是独立动画帧，`atlases/` 是完整动画图集。
 - `assets/backgrounds/metadata/catalog.json` 记录名称、来源、切片区域、纹理和唯一场景路径。

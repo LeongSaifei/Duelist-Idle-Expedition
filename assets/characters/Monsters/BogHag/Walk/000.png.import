@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://blipwmhelc1xa"
+path="res://.godot/imported/000.png-6cf32fa6df3c37364b94a71c7f0244c1.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/BogHag/Walk/000.png"
+dest_files=["res://.godot/imported/000.png-6cf32fa6df3c37364b94a71c7f0244c1.res"]
+
+[params]
+
+process/fix_alpha_border=true

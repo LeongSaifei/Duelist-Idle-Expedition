@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://wnksss7k3qkx"
+path="res://.godot/imported/002.png-4fa5ebc9810570aedf63d254351c999d.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Sharpshooter/ArrowImpact/ArrowImpact/002.png"
+dest_files=["res://.godot/imported/002.png-4fa5ebc9810570aedf63d254351c999d.res"]
+
+[params]
+
+process/fix_alpha_border=true

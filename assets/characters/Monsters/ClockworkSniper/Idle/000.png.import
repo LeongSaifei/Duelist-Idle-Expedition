@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://coyfwnr1l0fgt"
+path="res://.godot/imported/000.png-4164f75be1921bcc71f652aab1bdf581.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/ClockworkSniper/Idle/000.png"
+dest_files=["res://.godot/imported/000.png-4164f75be1921bcc71f652aab1bdf581.res"]
+
+[params]
+
+process/fix_alpha_border=true

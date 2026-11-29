@@ -1,0 +1,9 @@
+{
+  "caption": "生命",
+  "gesture": "红色心脏轻缓双拍，亮纹随之起伏",
+  "duration": 0.95,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "health"
+}

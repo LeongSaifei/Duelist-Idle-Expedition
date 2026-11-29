@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cqeo2grtbp8up"
+path="res://.godot/imported/000.png-f0ab80c33cd32aadabfa84a255a3eb95.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Shinobi/Shuriken/Shuriken/000.png"
+dest_files=["res://.godot/imported/000.png-f0ab80c33cd32aadabfa84a255a3eb95.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -66,7 +66,7 @@ scenes/
 - 根目录只放游戏入口 `main.tscn`。
 - 营地的建筑与景物场景放 `camp/`；业务整页放 `ui/pages/`；复用界面组合放 `ui/components/`；独立窗口放 `ui/windows/`。
 - 项目内的美术预览放 `dev/`。仅供开发的独立工具入口和脚本放在对应的 `tools/` 子目录。
-- 素材包自带的角色 / 背景动画场景继续留在 `assets/animations/`，遵循 [素材整理规范](../docs/ASSET_ORGANIZATION.md)。
+- 角色与背景动画场景分别放在 `assets/characters/`、`assets/backgrounds/animations/`，遵循 [素材整理规范](../docs/ASSET_ORGANIZATION.md)。
 - 移动场景时保留场景 UID、节点、资源 ID、布局及 `.uid` 等关联文件，并同步更新引用、测试、工具和文档。
 
 文档总入口见 [文档导航](../docs/README.md)，完整代码和素材分工见 [工程目录](../docs/development/project-structure.md)。

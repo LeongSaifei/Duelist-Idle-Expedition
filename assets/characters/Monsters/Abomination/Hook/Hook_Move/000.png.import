@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://mumeoljhu8di"
+path="res://.godot/imported/000.png-6ef14725d01e07dbb373307bc49c0c38.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Abomination/Hook/Hook_Move/000.png"
+dest_files=["res://.godot/imported/000.png-6ef14725d01e07dbb373307bc49c0c38.res"]
+
+[params]
+
+process/fix_alpha_border=true

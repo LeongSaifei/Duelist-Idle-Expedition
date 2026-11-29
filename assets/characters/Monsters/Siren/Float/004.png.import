@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cn0c6tsdyniu1"
+path="res://.godot/imported/004.png-759b46a6741d1f32e5e62e2c2c57bbd0.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Siren/Float/004.png"
+dest_files=["res://.godot/imported/004.png-759b46a6741d1f32e5e62e2c2c57bbd0.res"]
+
+[params]
+
+process/fix_alpha_border=true

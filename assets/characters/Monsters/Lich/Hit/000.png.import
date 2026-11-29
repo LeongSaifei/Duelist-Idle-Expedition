@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cweldk1movy6"
+path="res://.godot/imported/000.png-a7ce52aa29629593aea31cda80b27e1a.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Lich/Hit/000.png"
+dest_files=["res://.godot/imported/000.png-a7ce52aa29629593aea31cda80b27e1a.res"]
+
+[params]
+
+process/fix_alpha_border=true

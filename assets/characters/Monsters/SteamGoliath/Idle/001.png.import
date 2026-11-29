@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b5330due6s8fm"
+path="res://.godot/imported/001.png-413cbd81943e6501deb4229c316bafce.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/SteamGoliath/Idle/001.png"
+dest_files=["res://.godot/imported/001.png-413cbd81943e6501deb4229c316bafce.res"]
+
+[params]
+
+process/fix_alpha_border=true

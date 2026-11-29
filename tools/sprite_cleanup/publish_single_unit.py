@@ -17,7 +17,7 @@ import build_hd
 import grade_hd
 import publish_current
 from configure_pose_imports import configure
-from asset_paths import ROOT, uri, is_active_role
+from asset_paths import character_path, ROOT, uri, is_active_role
 
 
 def dump(path, value):
@@ -29,11 +29,11 @@ def publish(unit, manifest, stamp, apply_tone=False):
         raise ValueError('Retired category cannot be published: ' + unit)
     manifest = manifest.resolve()
     config = json.loads(manifest.read_text())
-    if not re.fullmatch(r'(Humans|Monsters|Familiars)/[A-Za-z]+/[A-Z][A-Za-z]*', unit):
-        raise ValueError('Expected Category/Subclass/PascalCase unit ID')
+    if not re.fullmatch(r'(Humans|Monsters|Familiars)/(?:[A-Za-z]+/)?[A-Z][A-Za-z]*', unit):
+        raise ValueError('Expected Category/Character ID')
     jobs = [(unit, manifest)]
     for effect in config.get('effects', []):
-        if not effect['id'].startswith(unit + '/') or effect['id'].count('/') != 3:
+        if not effect['id'].startswith(unit + '/') or effect['id'].count('/') != unit.count('/') + 1:
             raise ValueError('An effect must belong directly to the requested unit')
         jobs.append((effect['id'], manifest.parent / effect['manifest']))
     if len(set(id for id, _ in jobs)) != len(jobs):
@@ -43,11 +43,11 @@ def publish(unit, manifest, stamp, apply_tone=False):
     exporter = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(exporter)
     baseline = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
-                for directory in ('assets/sprites', 'assets/animations/characters')
+                for directory in ('assets/characters',)
                 for p in (ROOT / directory).rglob('*') if p.is_file()
                 and p.name not in ('gallery_catalog.json', 'asset_manifest.json')}
     for id, source_manifest in jobs:
-        if (ROOT / 'assets/animations/characters' / id / 'sprite_frames.tres').exists():
+        if (ROOT / 'assets/characters' / character_path(id) / 'sprite_frames.tres').exists():
             raise ValueError('Resource already published; preserve its history before replacing: ' + id)
         exporter.export(source_manifest, work / 'source/sprites' / id,
                         work / 'source/animations/characters' / id, ROOT, dry_run=True)
@@ -83,7 +83,7 @@ def publish(unit, manifest, stamp, apply_tone=False):
         signatures[id] = publish_current.contract(text, scene, 2)
         for source_uri in publish_current.texture_map(text).values():
             source = ROOT / source_uri.removeprefix('res://')
-            target_uri = 'res://assets/sprites/' + source_uri.split('/sprites/', 1)[1]
+            target_uri = 'res://assets/characters/' + character_path(source_uri.split('/sprites/', 1)[1])
             target = ROOT / target_uri.removeprefix('res://')
             if target.exists():
                 raise ValueError('Refusing to overwrite existing PNG: ' + target_uri)
@@ -91,14 +91,14 @@ def publish(unit, manifest, stamp, apply_tone=False):
             images[target_uri] = {'sha256': digest, 'source_archive': str(source.relative_to(ROOT)),
                                   'source_sha256': digest, 'color_processing': 'tone' if apply_tone else 'none'}
             text = text.replace('path="' + source_uri + '"', 'path="' + target_uri + '"')
-        runtime_resource = 'res://assets/animations/characters/' + id + '/sprite_frames.tres'
+        runtime_resource = 'res://assets/characters/' + character_path(id) + '/sprite_frames.tres'
         scene = scene.replace(role['resource'], runtime_resource)
         text = re.sub(r'\s+uid="uid://[^\"]+"', '', text)
         text = text.replace('[resource]\n', '[resource]\nmetadata/pixel_density = 2.0\n', 1)
         role = copy.deepcopy(role)
-        role.update(resource=runtime_resource, scene='res://assets/animations/characters/' + id + '/animated_sprite.tscn', pixel_density=2)
+        role.update(resource=runtime_resource, scene='res://assets/characters/' + character_path(id) + '/animated_sprite.tscn', pixel_density=2)
         prepared.append((role, text, scene))
-    catalog_path = ROOT / 'assets/animations/characters/gallery_catalog.json'
+    catalog_path = ROOT / 'assets/characters/gallery_catalog.json'
     catalog = json.loads(catalog_path.read_text())
     if any(r['id'] in sources for r in catalog['roles']):
         raise ValueError('A resource was concurrently added to the current catalog')
@@ -107,12 +107,12 @@ def publish(unit, manifest, stamp, apply_tone=False):
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / image['source_archive'], target)
     for role, text, scene in prepared:
-        target = ROOT / 'assets/animations/characters' / role['id']
+        target = ROOT / 'assets/characters' / character_path(role['id'])
         target.mkdir(parents=True, exist_ok=True)
         (target / 'sprite_frames.tres').write_text(text)
         (target / 'animated_sprite.tscn').write_text(scene)
         catalog['roles'].append(role)
-    configure(ROOT / 'assets/sprites' / unit)
+    configure(ROOT / 'assets/characters' / character_path(unit))
     catalog['roles'].sort(key=lambda r: r['id'])
     catalog['character_count'] = sum('parent_id' not in r for r in catalog['roles'])
     catalog['effect_count'] = len(catalog['roles']) - catalog['character_count']

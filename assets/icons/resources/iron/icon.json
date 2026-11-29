@@ -1,0 +1,9 @@
+{
+  "caption": "铁锭",
+  "gesture": "上层铁锭轻落，下层承接震动",
+  "duration": 0.7,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "iron"
+}

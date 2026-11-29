@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cronrtjshn6mq"
+path="res://.godot/imported/001.png-529d783e4d588bc11e9a4b1778019a7c.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Wraith/Death/001.png"
+dest_files=["res://.godot/imported/001.png-529d783e4d588bc11e9a4b1778019a7c.res"]
+
+[params]
+
+process/fix_alpha_border=true

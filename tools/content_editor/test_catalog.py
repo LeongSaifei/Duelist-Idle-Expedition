@@ -203,10 +203,7 @@ class ContentEditing(unittest.TestCase):
         new = "mage" if old != "mage" else "knight"
         human["value"]["pool"] = new
         raw, changes, _ = self.store.proposal(human)
-        pools = json.loads(changes[people.BALANCE])["visual_pools"]
-        self.assertEqual(
-            [j for j, pool in pools.items() if human["key"] in pool], [new]
-        )
+        self.assertEqual(json.loads(changes[people.NAMES])[human["key"]]["job"], new)
         monster = next(r for r in self.records if r["module"] == "monsters")
         campaign = json.loads((self.root / people.CAMPAIGN).read_bytes())
         region = next(
@@ -229,7 +226,7 @@ class ContentEditing(unittest.TestCase):
             if record["module"] in editorial.MODULES and not record.get("target"):
                 self.assertFalse(self.store.proposal(record)[1], record["key"])
 
-    def test_rename_default_keeps_workbook_and_glossary_in_sync(self):
+    def test_character_and_job_can_be_renamed_independently(self):
         for module, key, field in (
             ("humans", "Humans/Knight/Bulwark", "name"),
             ("glossary", "JOBS/knight", "词条"),
@@ -241,19 +238,14 @@ class ContentEditing(unittest.TestCase):
             )
             row["value"][field] += "武士"
             raw, changes, diff = self.store.proposal(row)
-            self.assertIn(editorial.workbook.SOURCE, diff)
-            self.assertEqual(
-                set(changes), {editorial.workbook.SOURCE, people.NAMES, people.GLOSSARY}
-            )
+            target = people.NAMES if module == "humans" else people.GLOSSARY
+            self.assertIn(target, diff)
+            self.assertEqual(set(changes), {target})
             self.store.commit(raw, changes)
-            self.assertEqual(
-                editorial.workbook.sync.render(self.root),
-                (self.root / people.NAMES).read_text(),
-            )
             with self.assertRaises(Conflict):
                 self.store.proposal(row)
 
-    def test_binary_workbook_rolls_back_if_name_table_write_fails(self):
+    def test_character_rename_write_failure_preserves_source(self):
         row = next(r for r in self.records if r["module"] == "monsters")
         row["value"]["name"] = "改名样本"
         raw, changes, _ = self.store.proposal(row)

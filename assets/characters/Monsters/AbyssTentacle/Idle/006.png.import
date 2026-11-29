@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bwps1jey774u0"
+path="res://.godot/imported/006.png-3b0ae0295df152c075137bac97ce1b81.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/AbyssTentacle/Idle/006.png"
+dest_files=["res://.godot/imported/006.png-3b0ae0295df152c075137bac97ce1b81.res"]
+
+[params]
+
+process/fix_alpha_border=true

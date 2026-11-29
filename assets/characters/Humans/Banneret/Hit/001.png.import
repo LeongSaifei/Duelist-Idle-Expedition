@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cdmdsiplqdhic"
+path="res://.godot/imported/001.png-39d49a94054709b0725bc3aa9f0101c4.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Banneret/Hit/001.png"
+dest_files=["res://.godot/imported/001.png-39d49a94054709b0725bc3aa9f0101c4.res"]
+
+[params]
+
+process/fix_alpha_border=true

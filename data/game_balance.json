@@ -15,8 +15,7 @@
       "color": "84b5cf",
       "skill": "盾击",
       "detail": "前排近战，[[term:STATS/def]]折算成[[term:STATS/hp]]，替队伍吃下第一波冲击。",
-      "material": "iron",
-      "job_group": "Knight"
+      "material": "iron"
     },
     {
       "id": "ranger",
@@ -32,8 +31,7 @@
       "color": "9bc383",
       "skill": "连射",
       "detail": "远程射手，箭矢[[term:STATS/range]] 3.8 格，是全场出手最快的一档。",
-      "material": "wood",
-      "job_group": "Ranger"
+      "material": "wood"
     },
     {
       "id": "cleric",
@@ -49,8 +47,7 @@
       "color": "ebcd87",
       "skill": "圣光冲击",
       "detail": "远程圣光弹，命中处溅射 0.8 格；[[term:STATS/atk]]成长最高的一档。",
-      "material": "ash",
-      "job_group": "Knight"
+      "material": "ash"
     },
     {
       "id": "mage",
@@ -66,8 +63,7 @@
       "color": "b49ed8",
       "skill": "流星火花",
       "detail": "远程火球，命中处溅射 0.8 格，清小怪最快。",
-      "material": "dust",
-      "job_group": "Warlock"
+      "material": "dust"
     },
     {
       "id": "rogue",
@@ -83,8 +79,7 @@
       "color": "d69bad",
       "skill": "影袭",
       "detail": "前排近战，伤害最高、身板最脆，靠抢先手换血。",
-      "material": "hide",
-      "job_group": "Assassin"
+      "material": "hide"
     },
     {
       "id": "warden",
@@ -100,8 +95,7 @@
       "color": "c7a67c",
       "skill": "战旗坚守",
       "detail": "前排厚甲，[[term:STATS/def]]与[[term:STATS/hp]]成长最高，站在最前面拖住敌人。",
-      "material": "amber",
-      "job_group": "Knight"
+      "material": "amber"
     }
   ],
   "specs": {
@@ -1053,70 +1047,6 @@
       "tempering_gold_discount_per_level": 0.04,
       "forge_bonus_discount_cap": 0.45
     }
-  },
-  "visual_pools": {
-    "knight": [
-      "Humans/Knight/Bulwark",
-      "Humans/Knight/Guardian",
-      "Humans/Knight/Crusader",
-      "Humans/Knight/Cavalry",
-      "Humans/Samurai/Blademaster",
-      "Humans/Samurai/SwordSaint",
-      "Humans/Monk/IronFist",
-      "Humans/Monk/DrunkenFist"
-    ],
-    "ranger": [
-      "Humans/Ranger/Marksman",
-      "Humans/Ranger/Sharpshooter",
-      "Humans/Ranger/Windrunner",
-      "Humans/Ranger/Ballista",
-      "Humans/Ranger/Cannoneer",
-      "Humans/Ranger/Falconer",
-      "Humans/Ranger/Trapper",
-      "Humans/Ranger/Skirmisher",
-      "Humans/Alchemist/Bapper"
-    ],
-    "cleric": [
-      "Humans/Knight/Paladin",
-      "Humans/Knight/Inquisitor",
-      "Humans/Knight/Banneret",
-      "Humans/Monk/ZenMaster",
-      "Humans/Warlock/Chronomancer",
-      "Humans/Warlock/Archon",
-      "Humans/Alchemist/PlagueDoctor",
-      "Humans/Alchemist/MadChemist"
-    ],
-    "mage": [
-      "Humans/Warlock/Sorcerer",
-      "Humans/Warlock/Pyromancer",
-      "Humans/Warlock/Warlock",
-      "Humans/Warlock/Evoker",
-      "Humans/Warlock/Necromancer",
-      "Humans/Warlock/Electromancer",
-      "Humans/Alchemist/Pyromaniac",
-      "Humans/Alchemist/Toxicologist"
-    ],
-    "rogue": [
-      "Humans/Assassin/Assassin",
-      "Humans/Assassin/Duelist",
-      "Humans/Assassin/Shinobi",
-      "Humans/Assassin/Rogue",
-      "Humans/Assassin/ShadowBlade",
-      "Humans/Assassin/Nightstalker",
-      "Humans/Assassin/PhantomThief",
-      "Humans/Assassin/Poisoner",
-      "Humans/Monk/WindDancer"
-    ],
-    "warden": [
-      "Humans/Knight/Commander",
-      "Humans/Samurai/Warlord",
-      "Humans/Samurai/Kensei",
-      "Humans/Samurai/Berserker",
-      "Humans/Samurai/Executioner",
-      "Humans/Samurai/Spellblade",
-      "Humans/Samurai/Ronin",
-      "Humans/Monk/TigerClaw"
-    ]
   },
   "hire_names": [
     "莱恩",

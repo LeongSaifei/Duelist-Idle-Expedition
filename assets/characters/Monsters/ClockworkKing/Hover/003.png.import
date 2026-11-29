@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bdaab6lt11c03"
+path="res://.godot/imported/003.png-8679ae3d2a9adc02424495ac88c249f9.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/ClockworkKing/Hover/003.png"
+dest_files=["res://.godot/imported/003.png-8679ae3d2a9adc02424495ac88c249f9.res"]
+
+[params]
+
+process/fix_alpha_border=true

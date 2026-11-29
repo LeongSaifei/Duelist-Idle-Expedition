@@ -40,7 +40,7 @@
 | 本阵庭院、专属器物按钮与五厅室内 | `scripts/views/camp/camp_management.gd`、`camp_craft_buttons.gd`、`camp_estate_backdrop.gd`、`camp_overview_art.gd`、`camp_storehouse_stage.gd`、`recruit_teahouse_stage.gd`、`camp_recruit_dossier.gd`、`camp_npc_panel.gd`、`camp_neighbor_dossier.gd`、`assets/ui/shaders/{camp_backdrop,camp_overview,storehouse_interior,recruit_teahouse,teahouse_actor_light}.gdshader` |
 | 角色展示台、远山与水岸 | `scripts/views/codex/codex_stage.gd`、`assets/ui/shaders/portrait_stage_light.gdshader` |
 | 独立历书与案台设置 | `scripts/contracts/almanac_contract.gd`、`scripts/views/camp/almanac_*.gd`、`settings_desk_art.gd`、`settings_folio_art.gd`、`assets/ui/shaders/{almanac_book,settings_desk}.gdshader` |
-| 功绩阁绘马挂架与五态绘马牌 | `scripts/contracts/achievement_contract.gd`、`scripts/views/codex/achievement_{page,card,badge}.gd`、`assets/ui/icons/source/achievements/`、`assets/ui/icons/frames/achievement_categories/` |
+| 功绩阁绘马挂架与五态绘马牌 | `scripts/contracts/achievement_contract.gd`、`scripts/views/codex/achievement_{page,card,badge}.gd`、`assets/icons/achievements/`、`assets/icons/achievements/categories/` |
 | 营地建筑、桌面小人与悬浮反馈 | `scripts/views/camp/camp_facility.gd`、`scripts/views/camp/camp_dock.gd`、`scripts/views/camp/camp_villagers.gd`、`assets/ui/shaders/camp_building.gdshader` |
 | 营地景物、四季天气与动态 | `scripts/models/camp_calendar_model.gd`、`scripts/views/camp/camp_scenery.gd`、`camp_calendar.gd`、`camp_weather_transition.gd`、`camp_falling_leaves.gd`、`camp_thunder.gd`、`camp_ambient_audio.gd`、`camp_texture_motion.gd`、`assets/ui/shaders/camp_*.gdshader` |
 | 案头演武对阵沙盘（PvP） | `scripts/views/expedition/pvp_page.gd`、`scenes/ui/pages/pvp_page.tscn` |

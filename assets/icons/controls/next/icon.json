@@ -1,0 +1,9 @@
+{
+  "caption": "下一项",
+  "gesture": "纸质后项箭头向右探出后回位",
+  "duration": 0.75,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "next"
+}

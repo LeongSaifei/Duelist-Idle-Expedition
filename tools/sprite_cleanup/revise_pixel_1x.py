@@ -20,7 +20,7 @@ from typing import Any
 
 from PIL import Image
 
-from asset_paths import ROOT, RUNTIME_ANIMATIONS, RUNTIME_SPRITES, is_active_role
+from asset_paths import character_path, ROOT, RUNTIME_ANIMATIONS, RUNTIME_SPRITES, is_active_role
 from configure_pose_imports import configure
 import publish_current
 
@@ -51,12 +51,12 @@ def ensure_archive_backup(role_ids: set[str], backup_dir: Path) -> None:
     else:
         manifest = {"schema_version": 1, "files": {}}
 
-    for base in ("assets/sprites", "assets/animations/characters"):
+    for base in ("assets/characters",):
         for path in sorted((ROOT / base).rglob("*")):
             if not path.is_file() or path.name in ("gallery_catalog.json", "asset_manifest.json", ".DS_Store"):
                 continue
             rel = path.relative_to(ROOT).as_posix()
-            if not any(rel.startswith(f"{base}/{rid}/") for rid in role_ids):
+            if not any(rel.startswith(f"{base}/{character_path(rid)}/") for rid in role_ids):
                 continue
             dst = backup_dir / rel
             if not dst.is_file():
@@ -82,7 +82,7 @@ def build_sprite_frames_tres(
 
     for anim in sorted(animations_spec, key=lambda a: a["name"]):
         for fr in anim["frames"]:
-            uri = f"res://assets/sprites/{role_id}/{anim['folder']}/{fr['file']}"
+            uri = f"res://assets/characters/{character_path(role_id)}/{anim['folder']}/{fr['file']}"
             if uri not in tex_ids:
                 tid = f"tex_{tex_counter}"
                 tex_counter += 1
@@ -95,7 +95,7 @@ def build_sprite_frames_tres(
     for anim in sorted(animations_spec, key=lambda a: a["name"]):
         frame_entries = []
         for fr in anim["frames"]:
-            uri = f"res://assets/sprites/{role_id}/{anim['folder']}/{fr['file']}"
+            uri = f"res://assets/characters/{character_path(role_id)}/{anim['folder']}/{fr['file']}"
             tid = tex_ids[uri]
             dur = fr.get("duration", 1.0)
             dur_str = str(int(dur)) if float(dur).is_integer() else f"{float(dur):.6g}"
@@ -141,7 +141,7 @@ def build_animated_sprite_tscn(
     is_effect: bool = False,
 ) -> str:
     node_name = role_id.split("/")[-1]
-    res_uri = f"res://assets/animations/characters/{role_id}/sprite_frames.tres"
+    res_uri = f"res://assets/characters/{character_path(role_id)}/sprite_frames.tres"
     ox, oy = -int(pivot[0]), -int(pivot[1])
     lines = [
         "[gd_scene load_steps=2 format=3]",
@@ -204,18 +204,18 @@ def publish_unit_1x(
 
     # 2. Record baseline hashes of all unrelated runtime files
     baseline: dict[str, str] = {}
-    for base in ("assets/sprites", "assets/animations/characters"):
+    for base in ("assets/characters",):
         for path in (ROOT / base).rglob("*"):
             if not path.is_file() or path.name in ("gallery_catalog.json", "asset_manifest.json", ".DS_Store"):
                 continue
             rel = path.relative_to(ROOT).as_posix()
-            if not any(rel.startswith(f"{base}/{rid}/") for rid in selected):
+            if not any(rel.startswith(f"{base}/{character_path(rid)}/") for rid in selected):
                 baseline[rel] = sha(path)
 
     # Collect old texture URIs to clean up obsolete frames
     old_textures: set[str] = set()
     for rid in selected:
-        res_file = RUNTIME_ANIMATIONS / rid / "sprite_frames.tres"
+        res_file = RUNTIME_ANIMATIONS / character_path(rid) / "sprite_frames.tres"
         old_textures.update(publish_current.texture_map(res_file.read_text(encoding="utf-8")).values())
 
     # 3. Validate staged images and write new 1x PNGs
@@ -239,7 +239,7 @@ def publish_unit_1x(
                 with Image.open(src_p) as im:
                     if im.size != canvas:
                         raise ValueError(f"Frame {src_p} size {im.size} != expected canvas {canvas}")
-                rel_uri = f"res://assets/sprites/{rid}/{anim['folder']}/{fr['file']}"
+                rel_uri = f"res://assets/characters/{character_path(rid)}/{anim['folder']}/{fr['file']}"
                 dst_p = ROOT / rel_uri.removeprefix("res://")
                 dst_p.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(src_p, dst_p)
@@ -263,7 +263,7 @@ def publish_unit_1x(
 
         tres_text, cat_anims = build_sprite_frames_tres(rid, anim_entries)
         tscn_text = build_animated_sprite_tscn(rid, pivot=pivot, is_effect=bool(spec.get("is_effect", False)))
-        target_dir = RUNTIME_ANIMATIONS / rid
+        target_dir = RUNTIME_ANIMATIONS / character_path(rid)
         tres_text = retain_uid(tres_text, (target_dir / "sprite_frames.tres").read_text(encoding="utf-8"))
         tscn_text = retain_uid(tscn_text, (target_dir / "animated_sprite.tscn").read_text(encoding="utf-8"))
 
@@ -286,10 +286,10 @@ def publish_unit_1x(
         Path(str(p) + ".import").unlink(missing_ok=True)
 
     # 5. Configure lossless pose imports (preserving UIDs) & write .tres/.tscn
-    configure(RUNTIME_SPRITES / unit_id)
+    configure(RUNTIME_SPRITES / character_path(unit_id))
     updated_map = {r["id"]: r for r, _, _ in prepared_roles}
     for role, tres_text, tscn_text in prepared_roles:
-        tdir = RUNTIME_ANIMATIONS / role["id"]
+        tdir = RUNTIME_ANIMATIONS / character_path(role["id"])
         (tdir / "sprite_frames.tres").write_text(tres_text, encoding="utf-8")
         (tdir / "animated_sprite.tscn").write_text(tscn_text, encoding="utf-8")
 

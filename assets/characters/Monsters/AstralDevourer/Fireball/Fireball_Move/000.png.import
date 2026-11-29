@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cuvx5o04xk7t7"
+path="res://.godot/imported/000.png-34df15ce5dd4c21474281d291fc74aba.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/AstralDevourer/Fireball/Fireball_Move/000.png"
+dest_files=["res://.godot/imported/000.png-34df15ce5dd4c21474281d291fc74aba.res"]
+
+[params]
+
+process/fix_alpha_border=true

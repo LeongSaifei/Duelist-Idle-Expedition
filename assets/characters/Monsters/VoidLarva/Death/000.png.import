@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://wl5l55024p6"
+path="res://.godot/imported/000.png-26097ca0ffea70c60956189c9f3e5bef.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/VoidLarva/Death/000.png"
+dest_files=["res://.godot/imported/000.png-26097ca0ffea70c60956189c9f3e5bef.res"]
+
+[params]
+
+process/fix_alpha_border=true

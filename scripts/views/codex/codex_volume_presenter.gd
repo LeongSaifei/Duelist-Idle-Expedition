@@ -1,4 +1,5 @@
 extends RefCounted
+const CharacterRecords = preload("res://scripts/models/character_names.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Projects volume entries into directory cards, counts and navigation.
 
@@ -53,12 +54,12 @@ static func _load_catalogs(host: Control) -> void:
 static func _available_lineages(host: Control, volume: String, include_upcoming: bool) -> Array[String]:
 	var out: Array[String] = []
 	for id in host.playable_order.get(volume, []):
-		var g  := String(id).get_slice("/", 1)
+		var g  := CharacterRecords.group_id(String(id))
 		if not g.is_empty() and not out.has(g):
 			out.append(g)
 	if include_upcoming:
 		for id in host.upcoming_order.get(volume, []):
-			var g  := String(id).get_slice("/", 1)
+			var g  := CharacterRecords.group_id(String(id))
 			if not g.is_empty() and not out.has(g):
 				out.append(g)
 	return out
@@ -82,7 +83,7 @@ static func _rebuild_lineage_bar(host: Control) -> void:
 	if not host.active_lineage.is_empty() and not groups.has(host.active_lineage):
 		host.active_lineage = ""
 	for group in groups:
-		var title  := String(Library.GROUPS.get(group, group))
+		var title  := CharacterRecords.group_label(group)
 		_add_lineage_button(host, group, title)
 	_sync_lineage_pressed(host)
 
@@ -305,7 +306,7 @@ static func _matches_entry(host: Control, id: String) -> bool:
 		return true
 	if host.active_volume == CodexContract.VOLUME_NEIGHBORS:
 		return String(CampNpcs.npc_of(id).get("group", "")) == host.active_lineage
-	return id.get_slice("/", 1) == host.active_lineage
+	return CharacterRecords.group_id(id) == host.active_lineage
 
 
 static func _apply_filters(host: Control, reset_scroll: bool) -> void:

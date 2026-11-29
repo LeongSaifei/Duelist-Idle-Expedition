@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://rpqlbl232j7o"
+path="res://.godot/imported/005.png-4a8b49c13c16ce60692a38a36da0de31.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Guardian/Block/005.png"
+dest_files=["res://.godot/imported/005.png-4a8b49c13c16ce60692a38a36da0de31.res"]
+
+[params]
+
+process/fix_alpha_border=true

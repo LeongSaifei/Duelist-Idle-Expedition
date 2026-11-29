@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dby38bmrk21tq"
+path="res://.godot/imported/000.png-7782efd1ab9053b70278d4e980011582.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/TideCaller/Death/000.png"
+dest_files=["res://.godot/imported/000.png-7782efd1ab9053b70278d4e980011582.res"]
+
+[params]
+
+process/fix_alpha_border=true

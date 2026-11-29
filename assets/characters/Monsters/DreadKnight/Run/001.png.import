@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://d1o5vab21xirt"
+path="res://.godot/imported/001.png-5a98852ea74f2a6e0d4c0ee0e020f35d.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/DreadKnight/Run/001.png"
+dest_files=["res://.godot/imported/001.png-5a98852ea74f2a6e0d4c0ee0e020f35d.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://by2aqi704e6c1"
+path="res://.godot/imported/000.png-6b34477fb150066a7907c5d058e0e6ce.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/DrownedCaptain/Idle/000.png"
+dest_files=["res://.godot/imported/000.png-6b34477fb150066a7907c5d058e0e6ce.res"]
+
+[params]
+
+process/fix_alpha_border=true

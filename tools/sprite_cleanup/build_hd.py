@@ -78,7 +78,7 @@ def collect_sources():
         for resource in sorted(root.rglob('sprite_frames.tres')):
             id = resource.parent.relative_to(root).as_posix()
             parts = id.split('/')
-            if len(parts) < 3 or parts[0] not in ['Humans', 'Monsters', 'Familiars']:
+            if len(parts) < 2 or parts[0] not in ['Humans', 'Monsters', 'Familiars']:
                 raise ValueError('Expected Category/Subclass/Unit[/Effect]: ' + id)
             if not is_active_role(id):
                 continue
@@ -177,8 +177,9 @@ def run(rebuild=False):
             replacement = {'id': id, 'name': id.split('/')[-1], 'animations': [
                 {'name': a['name'], 'frame_count': len(a['frames']), 'fps': a['fps'], 'loop': a['loop']}
                 for a in signature['animations']]}
-            if len(id.split('/')) > 3:
-                replacement['parent_id'] = '/'.join(id.split('/')[:3])
+            parent = id.rpartition('/')[0]
+            if parent in updated or parent in by_id:
+                replacement['parent_id'] = parent
             by_id[id] = replacement
     catalog['roles'] = sorted(by_id.values(), key=lambda r:r['id'])
     catalog['character_count'] = sum('parent_id' not in r for r in catalog['roles'])

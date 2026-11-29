@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://d1uwsgc4bdgt5"
+path="res://.godot/imported/000.png-0aa917884d207ab2ecdd869d0f6ab305.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/AstralDevourer/Walk/000.png"
+dest_files=["res://.godot/imported/000.png-0aa917884d207ab2ecdd869d0f6ab305.res"]
+
+[params]
+
+process/fix_alpha_border=true

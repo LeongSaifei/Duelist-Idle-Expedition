@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://s1nucs7clcbl"
+path="res://.godot/imported/004.png-8f6dc1e28786560afe37d6da0253ddc7.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Spellblade/Run/004.png"
+dest_files=["res://.godot/imported/004.png-8f6dc1e28786560afe37d6da0253ddc7.res"]
+
+[params]
+
+process/fix_alpha_border=true

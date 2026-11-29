@@ -188,8 +188,8 @@ func _test_glossary_and_copy() -> void:
 	# Ensure all 6 playable jobs in Data.HEROES & Names match Glossary.JOBS.
 	for hero in Data.HEROES:
 		var jid := String(hero.get("id", ""))
-		check(String(hero.get("name", "")) == Glossary.job_name(jid),
-			"glossary: hero archetype %s formal name matches Glossary & sprite_list.xlsx (%s)" % [jid, Glossary.job_name(jid)])
+		check(String(hero.get("job", "")) == Glossary.job_name(jid),
+			"glossary: hero archetype %s job label matches Glossary (%s)" % [jid, Glossary.job_name(jid)])
 	# CopyFormat contract checks.
 	check(CopyFormat.level(5) == "Lv.5" and CopyFormat.gear_level(3) == "+3" and CopyFormat.count(4) == "×4",
 		"copy_format: level, gear and count follow canonical symbols")
@@ -967,7 +967,7 @@ func _test_materials() -> void:
 ## 这一条以前没人守，合并 main 之后 6 个角色全都没了 visual_id，界面上属性表全是「—」、
 ## 「已编队」列表空着、突破/专精/觉醒三个按钮根本点不进去，但所有测试都是绿的。
 func _test_art_binding() -> void:
-	var raw := FileAccess.get_file_as_string("res://assets/animations/characters/catalog.json")
+	var raw := FileAccess.get_file_as_string("res://assets/characters/catalog.json")
 	var parsed: Variant = JSON.parse_string(raw)
 	check(parsed is Dictionary, "art: catalog.json 可解析")
 	if not parsed is Dictionary:
@@ -986,7 +986,7 @@ func _test_art_binding() -> void:
 		used[visual_id] = true
 	check(used.size() == Data.HEROES.size(), "art: 每个角色都有独立的美术绑定")
 	# 全百名角色接入守卫：50 位人类全在 VISUAL_POOLS，50 种魔物全在十境远征（40 常规 + 10 首领，零重复零撞车）。
-	var gallery_raw := FileAccess.get_file_as_string("res://assets/animations/characters/gallery_catalog.json")
+	var gallery_raw := FileAccess.get_file_as_string("res://assets/characters/gallery_catalog.json")
 	var gallery_parsed: Variant = JSON.parse_string(gallery_raw)
 	check(gallery_parsed is Dictionary, "art: gallery_catalog.json 可解析")
 	if gallery_parsed is Dictionary:

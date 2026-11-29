@@ -49,7 +49,7 @@ func _render() -> void:
 	var canvas := surface(Vector2i(1320,1070))
 	label(canvas,"旅团行装 · SVG 图标",Vector2(28,18),24)
 	label(canvas,"%d 枚独立图形    暖墨 / 旧铜 / 木料 / 皮革    每格展示 48 / 24 / 18 px" % UI.ICONS.size(),Vector2(28,56),14,UI.MUTED)
-	var names: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/ui/icons/source/manifest.json"))
+	var names: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/icons/_generated/source/manifest.json"))
 	var i := 0
 	for key in UI.ICONS:
 		var p := Vector2(28+(i%9)*142,96+(i/9)*120)

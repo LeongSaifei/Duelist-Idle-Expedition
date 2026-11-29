@@ -1,0 +1,9 @@
+{
+  "caption": "赠礼",
+  "gesture": "风吕敷礼匣轻抬，顶部金结轻颤",
+  "duration": 0.85,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "gift"
+}

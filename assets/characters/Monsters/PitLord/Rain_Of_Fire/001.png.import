@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cs3v7jnhyg3m0"
+path="res://.godot/imported/001.png-a872c542f061b47218b7670017d70686.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/PitLord/Rain_Of_Fire/001.png"
+dest_files=["res://.godot/imported/001.png-a872c542f061b47218b7670017d70686.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,9 @@
+{
+  "caption": "营地历书",
+  "gesture": "和纸历书轻颤，月相金徽浮光",
+  "duration": 0.95,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "almanac"
+}

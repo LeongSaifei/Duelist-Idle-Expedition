@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b32qt2u8kw1ds"
+path="res://.godot/imported/000.png-fbfc48734ba0796facbc800ad8678844.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/PlagueDoctor/Death/000.png"
+dest_files=["res://.godot/imported/000.png-fbfc48734ba0796facbc800ad8678844.res"]
+
+[params]
+
+process/fix_alpha_border=true

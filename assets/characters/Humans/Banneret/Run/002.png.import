@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://31yccrbx7m7r"
+path="res://.godot/imported/002.png-fbd55247404d3ad58e353d4e9ffa240a.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Banneret/Run/002.png"
+dest_files=["res://.godot/imported/002.png-fbd55247404d3ad58e353d4e9ffa240a.res"]
+
+[params]
+
+process/fix_alpha_border=true

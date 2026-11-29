@@ -1,0 +1,198 @@
+{
+  "atlas": "item_icons_atlas.png",
+  "tile": 32,
+  "cells": {
+    "coin": [
+      0,
+      0
+    ],
+    "wood": [
+      1,
+      0
+    ],
+    "iron": [
+      2,
+      0
+    ],
+    "hide": [
+      3,
+      0
+    ],
+    "dust": [
+      4,
+      0
+    ],
+    "ash": [
+      5,
+      0
+    ],
+    "amber": [
+      6,
+      0
+    ],
+    "metal": [
+      7,
+      0
+    ],
+    "timber_bundle": [
+      0,
+      1
+    ],
+    "sandglass": [
+      1,
+      1
+    ],
+    "fortune_omamori": [
+      2,
+      1
+    ],
+    "artisan_crate": [
+      3,
+      1
+    ],
+    "reroll_talisman": [
+      4,
+      1
+    ],
+    "swift_edict": [
+      5,
+      1
+    ],
+    "temper_sand": [
+      6,
+      1
+    ],
+    "weather_incense": [
+      7,
+      1
+    ],
+    "uji_tea_box": [
+      0,
+      2
+    ],
+    "wagashi_box": [
+      1,
+      2
+    ],
+    "whetstone_gift": [
+      2,
+      2
+    ],
+    "carved_inu": [
+      3,
+      2
+    ],
+    "oil_whetstone": [
+      4,
+      2
+    ],
+    "oil_ironwax": [
+      5,
+      2
+    ],
+    "oil_windbalm": [
+      6,
+      2
+    ],
+    "oil_vermilion": [
+      7,
+      2
+    ],
+    "ins_ironwall": [
+      0,
+      3
+    ],
+    "ins_gale": [
+      1,
+      3
+    ],
+    "ins_farshot": [
+      2,
+      3
+    ],
+    "ins_ember": [
+      3,
+      3
+    ],
+    "ins_breaker": [
+      4,
+      3
+    ],
+    "ins_ward": [
+      5,
+      3
+    ],
+    "ins_poise": [
+      4,
+      3
+    ],
+    "ins_vow": [
+      5,
+      3
+    ],
+    "recruit_invite": [
+      6,
+      3
+    ],
+    "war_drum_order": [
+      7,
+      3
+    ],
+    "celadon_censer": [
+      0,
+      4
+    ],
+    "makie_inro": [
+      1,
+      4
+    ],
+    "brocade_tea_jar": [
+      2,
+      4
+    ],
+    "amber_netsuke": [
+      3,
+      4
+    ],
+    "ancient_mirror": [
+      4,
+      4
+    ],
+    "gold_leaf_fan": [
+      5,
+      4
+    ],
+    "sakura_mochi": [
+      0,
+      5
+    ],
+    "sakura_branch_fan": [
+      1,
+      5
+    ],
+    "furin_chime": [
+      2,
+      5
+    ],
+    "firefly_lantern": [
+      3,
+      5
+    ],
+    "osmanthus_sake": [
+      4,
+      5
+    ],
+    "maple_comb": [
+      5,
+      5
+    ],
+    "yuzu_brazier_pack": [
+      6,
+      5
+    ],
+    "snow_crystal_jade": [
+      7,
+      5
+    ]
+  }
+}

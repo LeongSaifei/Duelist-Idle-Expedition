@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cxguaeklqfekx"
+path="res://.godot/imported/003.png-1f9c17dd55bb9258ea6309be5a896749.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Lich/FrostStorm/FrostStorm/003.png"
+dest_files=["res://.godot/imported/003.png-1f9c17dd55bb9258ea6309be5a896749.res"]
+
+[params]
+
+process/fix_alpha_border=true

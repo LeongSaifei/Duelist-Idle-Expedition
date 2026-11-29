@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cratgndconndb"
+path="res://.godot/imported/004.png-0cbe3ea6cc5ea0ab735171520fa4c457.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/IronFist/Parry/004.png"
+dest_files=["res://.godot/imported/004.png-0cbe3ea6cc5ea0ab735171520fa4c457.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dibjc1r37u3a5"
+path="res://.godot/imported/003.png-d0054b1afb2c530a23409783cd8b5fdb.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Inquisitor/Run/003.png"
+dest_files=["res://.godot/imported/003.png-d0054b1afb2c530a23409783cd8b5fdb.res"]
+
+[params]
+
+process/fix_alpha_border=true

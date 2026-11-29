@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://d2y8vfm2a3kwk"
+path="res://.godot/imported/001.png-4645623ee7d6052439703f151fe4f02c.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/MireFiend/Idle/001.png"
+dest_files=["res://.godot/imported/001.png-4645623ee7d6052439703f151fe4f02c.res"]
+
+[params]
+
+process/fix_alpha_border=true

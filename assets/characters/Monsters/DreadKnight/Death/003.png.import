@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://f7s75nwcsa8p"
+path="res://.godot/imported/003.png-a96ae15b9d0831213d8102519dfb3a84.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/DreadKnight/Death/003.png"
+dest_files=["res://.godot/imported/003.png-a96ae15b9d0831213d8102519dfb3a84.res"]
+
+[params]
+
+process/fix_alpha_border=true

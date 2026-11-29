@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b6q4cwdioek5g"
+path="res://.godot/imported/001.png-c87ab48b4a74d4248fc60aca9691f240.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Hellhound/Run/001.png"
+dest_files=["res://.godot/imported/001.png-c87ab48b4a74d4248fc60aca9691f240.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://of1y5ai7nfpe"
+path="res://.godot/imported/004.png-52f8e07681221daf5b60a20f1aa805d1.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Cannoneer/ShellExplosion/Shell_Explode/004.png"
+dest_files=["res://.godot/imported/004.png-52f8e07681221daf5b60a20f1aa805d1.res"]
+
+[params]
+
+process/fix_alpha_border=true

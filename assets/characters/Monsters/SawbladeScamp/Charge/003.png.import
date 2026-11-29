@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://c2rww7h7u1pg4"
+path="res://.godot/imported/003.png-364de7de37f6c8593fba298ebbc3379f.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/SawbladeScamp/Charge/003.png"
+dest_files=["res://.godot/imported/003.png-364de7de37f6c8593fba298ebbc3379f.res"]
+
+[params]
+
+process/fix_alpha_border=true

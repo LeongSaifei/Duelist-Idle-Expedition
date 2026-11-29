@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://by5uf5eqiobyx"
+path="res://.godot/imported/002.png-12d9483b10cca03c89b9179057d8d555.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Windrunner/Death/002.png"
+dest_files=["res://.godot/imported/002.png-12d9483b10cca03c89b9179057d8d555.res"]
+
+[params]
+
+process/fix_alpha_border=true

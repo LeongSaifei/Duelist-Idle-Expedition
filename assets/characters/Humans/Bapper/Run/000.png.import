@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://6d4ax5v0mk15"
+path="res://.godot/imported/000.png-28ba94f1b28e5d646b4d7f17ee26c24f.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Bapper/Run/000.png"
+dest_files=["res://.godot/imported/000.png-28ba94f1b28e5d646b4d7f17ee26c24f.res"]
+
+[params]
+
+process/fix_alpha_border=true

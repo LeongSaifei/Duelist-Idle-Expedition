@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cp5i3l4uwn6tu"
+path="res://.godot/imported/006.png-714a92dec971846c241f88faf7d90bdb.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/AstralDevourer/Idle/006.png"
+dest_files=["res://.godot/imported/006.png-714a92dec971846c241f88faf7d90bdb.res"]
+
+[params]
+
+process/fix_alpha_border=true

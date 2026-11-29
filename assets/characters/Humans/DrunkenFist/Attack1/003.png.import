@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cx6skpv7msg38"
+path="res://.godot/imported/003.png-450e233cc71ad475916c59de01d79f4e.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/DrunkenFist/Attack1/003.png"
+dest_files=["res://.godot/imported/003.png-450e233cc71ad475916c59de01d79f4e.res"]
+
+[params]
+
+process/fix_alpha_border=true

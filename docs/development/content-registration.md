@@ -7,7 +7,7 @@
 | 功绩阁成就 | [game_balance.json](../../data/game_balance.json) 的 `achievements` | 成就 `id` |
 | 图鉴条目 | 对应分卷的收录来源和详情表，见下文 | 外观 ID、NPC ID 或物品卷条目 ID |
 | 行囊／商铺物品 | [bag_shop.json](../../data/bag_shop.json) 的 `items` | 物品 `id`，使用行为另用 `use_kind` |
-| 可招募角色 | [角色工作簿](../animation/sprite/sprite_list.xlsx)、[game_balance.json](../../data/game_balance.json) | 外观 `visual_id`，职业原型 `heroes[].id` |
+| 可招募角色 | [角色表](../../data/characters.json)、[game_balance.json](../../data/game_balance.json) | 外观 `visual_id`，职业原型 `heroes[].id` |
 | 远征魔物 | [campaign.json](../../data/expedition/campaign.json) 的区域阵容和波次 | 战斗 `class_id` → 区域外观 ID |
 | 正式远征关卡 | [campaign.json](../../data/expedition/campaign.json)、[layouts.json](../../data/expedition/layouts.json) | 全局关卡 `stage_NNN`、布局 ID |
 | 战场美术／远征舆图地标 | [逐关美术分配](../../data/map_art/assignments.json)／[地标编译器](../../tools/icons/build_expedition_landmarks.py) | 关卡 ID → 主题 ID／地标键 |
@@ -59,7 +59,7 @@
 
 - **远征关卡**页按地域筛选，支持用 `stage_011` 搜索。选中一波并点击或拖动敌人可调整出生格，也可增删波次、敌人，编辑职业、生命和伤害倍率。默认仅为当前关卡保存专属波次。若选“修改所有继承此模板的关卡”，页面会列出受影响的关卡 ID。切换到“恢复继承共享模板”会在写入时移除本关覆盖。
 - 同页可选择现有棋盘和美术主题，覆盖光照、天气与雾量。选择默认棋盘或跟随主题可恢复对应字段的继承。“生成战场实景”用 Godot 渲染当前草稿，图下方的舆图地标供核对。查看差异和保存时，Godot 都会检查波次、首领数量和实际部署格。美术实景需本机可用的图形环境。源码入口见[远征编辑模块](../../tools/content_editor/stages.py)。
-- **人物**页按系谱查找外观，可改人物详录、图鉴故事与招募职业池。六位职业默认外观还可编辑职业基础属性、成长和技能说明；这些字段影响使用该职业的所有成员。人物与魔物的正式名可直接修改，保存会更新角色工作簿并重新生成游戏名表。职业默认人物改名还会同步术语中的职业名。动画预览直接读取该外观的 Godot 帧资源，可切换动作或暂停。
+- **人物**页按职业查找角色，可改人物详录、图鉴故事与招募职业池。六位职业默认外观还可编辑职业基础属性、成长和技能说明；这些字段影响使用该职业的所有成员。人物与魔物的正式名可直接修改，保存会更新角色表。职业名由术语表独立维护。动画预览直接读取该外观的 Godot 帧资源，可切换动作或暂停。
 - **魔物**页列出魔物实际出现的关卡，可直接打开关卡编辑器。替换一个地域的职业席位或首领时，所有使用该席位的波次一起更新；独立波次也按实际使用的席位计算。可在写入前核对地域、旧魔物和新魔物。
 - **营地邻里**页可改入住门槛、分时段作息、资料与个人对白。先选文案用途，再选情境，能编辑问候、赠礼、托付、同乐和场所互动等已有文本。按人物配对的闲谈可改双方共用的话题及当前人物的回应。可在“共用对白”页按节庆、天气、营地消息、叫醒、互动模板等用途筛选。带参数的模板可试填预览，保存会校验原有参数。对白只表达关系变化，情谊点数和增减量留给玩家探索。
 - 三类条目均支持“运行验证”，通过游戏实际的读取接口核对当前人物的职业与收录、当前魔物的出场关卡，或当前邻里的赠礼回应与入住门槛。实现见[人物、魔物和邻里模块](../../tools/content_editor/people.py)。
@@ -77,15 +77,15 @@
 
 `knight` 是职业原型，`Humans/Knight/Bulwark` 是重卫外观。前者关联成长、编队费用和专精，后者关联正式名、动画和人物资料。同一职业可从外观池中招到不同形象。
 
-1. **接入新外观**。按[素材规范](../ASSET_ORGANIZATION.md)准备 `Humans/<系谱>/<角色>` 对应的动画资源。可对照[重卫动画](../../assets/animations/characters/Humans/Knight/Bulwark/sprite_frames.tres)。正式名在[角色工作簿](../animation/sprite/sprite_list.xlsx)维护，运行 [sync_character_names.py](../../tools/sprite_cleanup/sync_character_names.py) 同步运行时名表。完整图集目录由 [generate_gallery_catalog.gd](../../tools/sprite_cleanup/generate_gallery_catalog.gd) 从现有动画生成。默认动画目录和完整展示目录的选择见 [CharacterLibrary](../../scripts/views/shared/character_library.gd)。
-2. **加入招募**。把外观 ID 加入 [game_balance.json](../../data/game_balance.json) 的 `visual_pools.knight`。若还要改变职业默认形象，再改 `heroes[id=knight].visual_id`。沿用既有职业时无须复制其成长数值。用同一外观 ID 补角色详录，人物卷名单由默认外观与外观池推导。
-3. **新增职业时**，另查 `heroes`、`specs`、`hero_cost`、`visual_pools` 及有前置条件时的 `unlocks`，同步词典职业、材料关系与战斗职业映射。由 [hero_class_id()](../../scripts/models/expedition.gd) 可追到战斗映射器。验收时分开确认能招到该形象，以及出战后使用了预期职业。
+1. **接入新外观**。按[素材规范](../ASSET_ORGANIZATION.md)准备 `Humans/<角色>` 对应的动画资源。可对照[重卫动画](../../assets/characters/Humans/Bulwark/sprite_frames.tres)。正式名在[角色表](../../data/characters.json)维护，运行 [角色表校验](../../tools/check_characters.py) 验证角色表。完整图集目录由 [generate_gallery_catalog.gd](../../tools/sprite_cleanup/generate_gallery_catalog.gd) 从现有动画生成。默认动画目录和完整展示目录的选择见 [CharacterLibrary](../../scripts/views/shared/character_library.gd)。
+2. **加入招募**。在角色表中为新人物登记 `name` 和 `job`。六个职业的招募名单由该字段生成。职业默认角色仍由 `heroes[].visual_id` 引用。
+3. **新增职业时**，另查 `heroes`、`specs`、`hero_cost` 及有前置条件时的 `unlocks`，同步词典职业、材料关系与战斗职业映射。由 [hero_class_id()](../../scripts/models/expedition.gd) 可追到战斗映射器。验收时分开确认能招到该形象，以及出战后使用了预期职业。
 
 ## 5. 远征魔物 · 潜伏者
 
 潜伏者的外观 ID 是 `Monsters/Swamp/Infiltrator`。在[战役配置](../../data/expedition/campaign.json)中，第一区域的 `region_enemy_visuals[0].warrior` 指向它。第一关模板的波次使用 `class_id: "warrior"` 并给出出生格、生命和伤害倍率。二者在开战时关联。
 
-- **加一款魔物形象**：按角色素材流程接入 `Monsters/<系谱>/<魔物>` 的动画和正式名，再在目标区域的 `region_enemy_visuals` 绑定已有战斗职业。全局默认映射在 `enemy_visuals`。改变区域映射会影响该区域使用此职业的普通敌人。[外观选择](../../scripts/models/expedition.gd)
+- **加一款魔物形象**：按角色素材流程接入 `Monsters/<魔物>` 的动画和正式名，再在目标区域的 `region_enemy_visuals` 绑定已有战斗职业。全局默认映射在 `enemy_visuals`。改变区域映射会影响该区域使用此职业的普通敌人。[外观选择](../../scripts/models/expedition.gd)
 - **加敌人或换首领**：改变出场数量、位置或强度，编辑 `stage_templates[].waves[].enemies[]`。首领需由波次标记 `boss`，并由对应区域的 `boss_visuals` 选择形象。若确需新增战斗职业，还要扩展战斗内核支持的 `class_id` 和行为。[波次与出场校验](../../scripts/models/expedition_catalog.gd)
 - **补图鉴**：按外观 ID 编辑角色详录和需要的短文。魔物卷从波次推导名单与出没地点。素材库能预览、实际战斗能遇到、图鉴显示资料是三个独立的检查点。
 
@@ -108,7 +108,7 @@
 | --- | --- | --- |
 | 战斗中可通行的棋盘 | `stage_011 → layout_moated_islet` | [layouts.json](../../data/expedition/layouts.json) 的 `by_stage` 选择布局，`maps` 定义几何、驻守区等。缺少逐关覆盖时按 `default_by_slot` 取默认布局。 |
 | 战斗中的地表、背景和光照 | `levels.stage_011.theme = art_shrine`，本关另设 `effects.profile = dusk` | 复用主题只改 [assignments.json](../../data/map_art/assignments.json)。新增主题先在 [themes.json](../../data/map_art/themes.json) 定义配方，再分配给关卡。若引入新布景，按 `dressing` 核对 [scene_expansion.json](../../data/map_art/scene_expansion.json) 及相应图集资源。新增专属棋盘图集时还要接入[战场素材构建](../../tools/backgrounds/build_battle_biomes.py)。加载与逐关覆盖见 [BoardArtLibrary](../../scripts/battle_art/board_art_library.gd)。 |
-| 远征舆图上的可选地标 | `stage_011 → expedition_ruins_outpost`，属于第三组地貌，`art_index = 10` | 地标原图由[图标清单](../../assets/ui/icons/source/catalog.json)定位。[编译器](../../tools/icons/build_expedition_landmarks.py)按地域与关位打包，写入[地标索引](../../assets/ui/icons/frames/expedition/landmarks.json)及图集。编译器从[地域制作表](../../archive/sources/backgrounds/authoring/source/expedition/biomes/regions.art.json)读取地域前缀及顺序。扩充地域需同步舆图地貌层与[地域范围](../../assets/backgrounds/metadata/expedition/regions.json)，流程见[舆图美术规范](../UI/expedition-art-catalog.md)。 |
+| 远征舆图上的可选地标 | `stage_011 → expedition_ruins_outpost`，属于第三组地貌，`art_index = 10` | 地标原图由[图标清单](../../assets/icons/_generated/source/catalog.json)定位。[编译器](../../tools/icons/build_expedition_landmarks.py)按地域与关位打包，写入[地标索引](../../assets/icons/expedition/landmarks/landmarks.json)及图集。编译器从[地域制作表](../../archive/sources/backgrounds/authoring/source/expedition/biomes/regions.art.json)读取地域前缀及顺序。扩充地域需同步舆图地貌层与[地域范围](../../assets/backgrounds/metadata/expedition/regions.json)，流程见[舆图美术规范](../UI/expedition-art-catalog.md)。 |
 
 **需要分别登记的是关卡与布局、关卡与战场主题，以及舆图地标素材。** 地标索引、图集坐标和哈希随编译生成。核对战场时用[关卡美术编辑器](../battle/MAP_ART_EDITOR.md)，核对舆图时用[舆图美术预览场景](../../scenes/dev/previews/expedition_art_gallery.tscn)。
 
@@ -129,5 +129,5 @@
 ## 核对与验收
 
 - 对照本文示例，可用 `rg -n 'timber_bundle' data scripts tests` 找出定义、引用、图鉴副本和测试。关卡按 `stage_011`、`layout_moated_islet`、`art_shrine` 三个键分别查找，才能看到共享范围。
-- 数据与文案改动运行 `python3 tools/check_glossary.py --docs` 和项目对应回归。新增正式名后运行 `python3 tools/sprite_cleanup/sync_character_names.py --check` 核对工作簿同步结果。素材及路径改动按[素材规范](../ASSET_ORGANIZATION.md)依次做布局检查、Godot 导入与全量回归。舆图另有 [check_expedition_art.py](../../tools/check_expedition_art.py) 检查地标数量、索引与图集。
+- 数据与文案改动运行 `python3 tools/check_glossary.py --docs` 和项目对应回归。新增正式名后运行 `python3 tools/check_characters.py` 核对工作簿同步结果。素材及路径改动按[素材规范](../ASSET_ORGANIZATION.md)依次做布局检查、Godot 导入与全量回归。舆图另有 [check_expedition_art.py](../../tools/check_expedition_art.py) 检查地标数量、索引与图集。
 - 用隔离存档实际走一次目标流程，例如购买 → 拆封 → 查看物品卷，或舆图选关 → 开战遇敌 → 查看魔物出没记录。命令与存档隔离方式见[检查与验收](testing.md)。

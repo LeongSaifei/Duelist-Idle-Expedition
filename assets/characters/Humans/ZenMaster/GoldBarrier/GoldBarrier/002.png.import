@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://gr3xahcbt0e4"
+path="res://.godot/imported/002.png-420daaa699208a472acccf0363944715.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/ZenMaster/GoldBarrier/GoldBarrier/002.png"
+dest_files=["res://.godot/imported/002.png-420daaa699208a472acccf0363944715.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dqexwe7r5chf0"
+path="res://.godot/imported/000.png-100af86c0bd67d5f77a330a72feb599d.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/AnglerCultist/Walk/000.png"
+dest_files=["res://.godot/imported/000.png-100af86c0bd67d5f77a330a72feb599d.res"]
+
+[params]
+
+process/fix_alpha_border=true

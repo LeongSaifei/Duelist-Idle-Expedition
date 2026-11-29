@@ -1,4 +1,5 @@
 extends RefCounted
+const CharacterRecords = preload("res://scripts/models/character_names.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Builds expedition map controls, chapter chrome and the departure overlay.
 
@@ -680,7 +681,7 @@ static func _refresh_enemy_strip(host: Control, entry: Dictionary) -> void:
 		var m_info: Dictionary = host._codex_monsters.get(visual, {})
 		var seen  := bool(m_info.get("seen", false)) or bool(m_info.get("defeated", false))
 		var masked  := not seen
-		var group  := visual.get_slice("/", 1)
+		var group  := CharacterRecords.group_id(visual)
 		var is_human  := visual.begins_with("Humans/")
 
 		# Clean frameless recessed specimen pocket adapting to current region theme.

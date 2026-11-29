@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://di8vlu2y24kox"
+path="res://.godot/imported/003.png-5923916d8eb64cf1134bab83cbadc7d1.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/DeepseaHunter/Idle/003.png"
+dest_files=["res://.godot/imported/003.png-5923916d8eb64cf1134bab83cbadc7d1.res"]
+
+[params]
+
+process/fix_alpha_border=true

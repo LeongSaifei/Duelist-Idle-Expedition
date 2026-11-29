@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from PIL import Image, ImageDraw
 
+from asset_paths import character_path
 import build_batch_1x
 from build_batch3_1x import std_run, std_death_from_down
 
@@ -334,7 +335,7 @@ def main() -> None:
         sheet.alpha_composite(crop_norm(Image.open(backup / f"assets/sprites/{rel}/Idle/000.png").convert("RGBA"), 2), (x0, hdr))
         d.rectangle([x0, 0, x0+cell, hdr], fill=(120, 44, 42, 255)); d.text((x0+6, 5), f"BEFORE 2x: {un}", fill=(252,240,236,255))
         y1 = cell + hdr
-        sheet.alpha_composite(crop_norm(Image.open(f"assets/sprites/{rel}/Idle/000.png").convert("RGBA"), 1), (x0, y1+hdr))
+        sheet.alpha_composite(crop_norm(Image.open(f"assets/characters/{character_path(rel)}/Idle/000.png").convert("RGBA"), 1), (x0, y1+hdr))
         d.rectangle([x0, y1, x0+cell, y1+hdr], fill=(42, 78, 92, 255)); d.text((x0+6, y1+5), f"AFTER 1x: {un}", fill=(240,248,252,255))
     sheet.save(ART / "batch4_before_after.png")
     print("Saved batch4_before_after.png")

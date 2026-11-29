@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bd3ix58bcwwgp"
+path="res://.godot/imported/000.png-8e336bda896198cc7d23786d75e078d0.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Crusader/HolyBeam/HolyBeam/000.png"
+dest_files=["res://.godot/imported/000.png-8e336bda896198cc7d23786d75e078d0.res"]
+
+[params]
+
+process/fix_alpha_border=true

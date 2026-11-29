@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://0hat6kts6b7t"
+path="res://.godot/imported/006.png-bab8abdf8feb714f866b71a7995d4c14.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/TigerClaw/Idle/006.png"
+dest_files=["res://.godot/imported/006.png-bab8abdf8feb714f866b71a7995d4c14.res"]
+
+[params]
+
+process/fix_alpha_border=true

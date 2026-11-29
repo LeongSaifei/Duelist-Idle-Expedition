@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://gkeu5ed1n6rn"
+path="res://.godot/imported/004.png-60ba7219f045c79a941463025d53f8cb.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/GraveDigger/Tomb_Place/004.png"
+dest_files=["res://.godot/imported/004.png-60ba7219f045c79a941463025d53f8cb.res"]
+
+[params]
+
+process/fix_alpha_border=true

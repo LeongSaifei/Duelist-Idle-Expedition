@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cnklyccdeptru"
+path="res://.godot/imported/004.png-a42cf755dc6b77eabd5487d11dc1df3d.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Sharpshooter/Death/004.png"
+dest_files=["res://.godot/imported/004.png-a42cf755dc6b77eabd5487d11dc1df3d.res"]
+
+[params]
+
+process/fix_alpha_border=true

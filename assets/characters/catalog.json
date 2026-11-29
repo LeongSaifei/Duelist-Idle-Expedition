@@ -1,0 +1,2364 @@
+{
+  "roles": [
+    {
+      "id": "Humans/Assassin/Assassin",
+      "name": "Assassin",
+      "animations": [
+        {
+          "name": "idle",
+          "source": "res://assets/characters/Humans/Assassin/Assassin_Idle.png",
+          "frame_size": [
+            200,
+            200
+          ],
+          "frame_count": 4,
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "name": "attack1",
+          "source": "res://assets/characters/Humans/Assassin/Attack1.png",
+          "frame_size": [
+            200,
+            200
+          ],
+          "frame_count": 4,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "attack2",
+          "source": "res://assets/characters/Humans/Assassin/Attack2.png",
+          "frame_size": [
+            200,
+            200
+          ],
+          "frame_count": 4,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "death",
+          "source": "res://assets/characters/Humans/Assassin/Death.png",
+          "frame_size": [
+            200,
+            200
+          ],
+          "frame_count": 7,
+          "fps": 8,
+          "loop": false
+        },
+        {
+          "name": "fall",
+          "source": "res://assets/characters/Humans/Assassin/Fall.png",
+          "frame_size": [
+            200,
+            200
+          ],
+          "frame_count": 2,
+          "fps": 10,
+          "loop": true
+        },
+        {
+          "name": "hit",
+          "source": "res://assets/characters/Humans/Assassin/Hit.png",
+          "frame_size": [
+            200,
+            200
+          ],
+          "frame_count": 3,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "jump",
+          "source": "res://assets/characters/Humans/Assassin/Jump.png",
+          "frame_size": [
+            200,
+            200
+          ],
+          "frame_count": 2,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "run",
+          "source": "res://assets/characters/Humans/Assassin/Run.png",
+          "frame_size": [
+            200,
+            200
+          ],
+          "frame_count": 8,
+          "fps": 12,
+          "loop": true
+        }
+      ],
+      "resource": "res://assets/characters/Humans/Assassin/sprite_frames.tres",
+      "scene": "res://assets/characters/Humans/Assassin/animated_sprite.tscn",
+      "pixel_density": 1
+    },
+    {
+      "id": "Humans/Assassin/Rogue",
+      "name": "Rogue",
+      "animations": [
+        {
+          "name": "attack3",
+          "source": "res://assets/characters/Humans/Rogue/Attack3.png",
+          "frame_size": [
+            184,
+            137
+          ],
+          "frame_count": 4,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "crouch",
+          "source": "res://assets/characters/Humans/Rogue/Crouch.png",
+          "frame_size": [
+            184,
+            137
+          ],
+          "frame_count": 4,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "idle",
+          "source": "res://assets/characters/Humans/Rogue/Rogue_Idle.png",
+          "frame_size": [
+            184,
+            137
+          ],
+          "frame_count": 4,
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "name": "roll",
+          "source": "res://assets/characters/Humans/Rogue/Roll.png",
+          "frame_size": [
+            184,
+            137
+          ],
+          "frame_count": 4,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "run_fast",
+          "source": "res://assets/characters/Humans/Rogue/RunFast.png",
+          "frame_size": [
+            184,
+            137
+          ],
+          "frame_count": 8,
+          "fps": 12,
+          "loop": true
+        },
+        {
+          "name": "slide",
+          "source": "res://assets/characters/Humans/Rogue/Slide.png",
+          "frame_size": [
+            184,
+            137
+          ],
+          "frame_count": 2,
+          "fps": 10,
+          "loop": false
+        }
+      ],
+      "resource": "res://assets/characters/Humans/Rogue/sprite_frames.tres",
+      "scene": "res://assets/characters/Humans/Rogue/animated_sprite.tscn",
+      "pixel_density": 1
+    },
+    {
+      "id": "Humans/Knight/Bulwark",
+      "name": "Bulwark",
+      "animations": [
+        {
+          "name": "attack1",
+          "source": "res://assets/characters/Humans/Bulwark/Attack1.png",
+          "frame_size": [
+            135,
+            135
+          ],
+          "frame_count": 4,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "attack2",
+          "source": "res://assets/characters/Humans/Bulwark/Attack2.png",
+          "frame_size": [
+            135,
+            135
+          ],
+          "frame_count": 4,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "attack3",
+          "source": "res://assets/characters/Humans/Bulwark/Attack3.png",
+          "frame_size": [
+            135,
+            135
+          ],
+          "frame_count": 5,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "idle",
+          "source": "res://assets/characters/Humans/Bulwark/Bulwark_Idle.png",
+          "frame_size": [
+            135,
+            135
+          ],
+          "frame_count": 10,
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "name": "death",
+          "source": "res://assets/characters/Humans/Bulwark/Death.png",
+          "frame_size": [
+            135,
+            135
+          ],
+          "frame_count": 9,
+          "fps": 8,
+          "loop": false
+        },
+        {
+          "name": "fall",
+          "source": "res://assets/characters/Humans/Bulwark/Fall.png",
+          "frame_size": [
+            135,
+            135
+          ],
+          "frame_count": 2,
+          "fps": 10,
+          "loop": true
+        },
+        {
+          "name": "hit",
+          "source": "res://assets/characters/Humans/Bulwark/Hit.png",
+          "frame_size": [
+            135,
+            135
+          ],
+          "frame_count": 3,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "jump",
+          "source": "res://assets/characters/Humans/Bulwark/Jump.png",
+          "frame_size": [
+            135,
+            135
+          ],
+          "frame_count": 2,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "run",
+          "source": "res://assets/characters/Humans/Bulwark/Run.png",
+          "frame_size": [
+            135,
+            135
+          ],
+          "frame_count": 6,
+          "fps": 12,
+          "loop": true
+        }
+      ],
+      "resource": "res://assets/characters/Humans/Bulwark/sprite_frames.tres",
+      "scene": "res://assets/characters/Humans/Bulwark/animated_sprite.tscn",
+      "pixel_density": 1
+    },
+    {
+      "id": "Humans/Knight/Cavalry",
+      "name": "Cavalry",
+      "animations": [
+        {
+          "name": "attack",
+          "source": "res://assets/characters/Humans/Cavalry/Attack.png",
+          "frame_size": [
+            140,
+            140
+          ],
+          "frame_count": 6,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "idle",
+          "source": "res://assets/characters/Humans/Cavalry/Cavalry_Idle.png",
+          "frame_size": [
+            140,
+            140
+          ],
+          "frame_count": 11,
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "name": "dash",
+          "source": "res://assets/characters/Humans/Cavalry/Dash.png",
+          "frame_size": [
+            140,
+            140
+          ],
+          "frame_count": 4,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "death",
+          "source": "res://assets/characters/Humans/Cavalry/Death.png",
+          "frame_size": [
+            140,
+            140
+          ],
+          "frame_count": 9,
+          "fps": 8,
+          "loop": false
+        },
+        {
+          "name": "fall",
+          "source": "res://assets/characters/Humans/Cavalry/Fall.png",
+          "frame_size": [
+            140,
+            140
+          ],
+          "frame_count": 4,
+          "fps": 10,
+          "loop": true
+        },
+        {
+          "name": "hit",
+          "source": "res://assets/characters/Humans/Cavalry/Hit.png",
+          "frame_size": [
+            140,
+            140
+          ],
+          "frame_count": 4,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "jump",
+          "source": "res://assets/characters/Humans/Cavalry/Jump.png",
+          "frame_size": [
+            140,
+            140
+          ],
+          "frame_count": 4,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "run",
+          "source": "res://assets/characters/Humans/Cavalry/Run.png",
+          "frame_size": [
+            140,
+            140
+          ],
+          "frame_count": 8,
+          "fps": 12,
+          "loop": true
+        }
+      ],
+      "resource": "res://assets/characters/Humans/Cavalry/sprite_frames.tres",
+      "scene": "res://assets/characters/Humans/Cavalry/animated_sprite.tscn",
+      "pixel_density": 1
+    },
+    {
+      "id": "Humans/Knight/Commander",
+      "name": "Commander",
+      "animations": [
+        {
+          "name": "attack1",
+          "source": "res://assets/characters/Humans/Commander/Attack1.png",
+          "frame_size": [
+            155,
+            155
+          ],
+          "frame_count": 6,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "attack2",
+          "source": "res://assets/characters/Humans/Commander/Attack2.png",
+          "frame_size": [
+            155,
+            155
+          ],
+          "frame_count": 6,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "idle",
+          "source": "res://assets/characters/Humans/Commander/Commander_Idle.png",
+          "frame_size": [
+            155,
+            155
+          ],
+          "frame_count": 6,
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "name": "death",
+          "source": "res://assets/characters/Humans/Commander/Death.png",
+          "frame_size": [
+            155,
+            155
+          ],
+          "frame_count": 11,
+          "fps": 8,
+          "loop": false
+        },
+        {
+          "name": "fall",
+          "source": "res://assets/characters/Humans/Commander/Fall.png",
+          "frame_size": [
+            155,
+            155
+          ],
+          "frame_count": 2,
+          "fps": 10,
+          "loop": true
+        },
+        {
+          "name": "hit",
+          "source": "res://assets/characters/Humans/Commander/Hit.png",
+          "frame_size": [
+            155,
+            155
+          ],
+          "frame_count": 4,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "jump",
+          "source": "res://assets/characters/Humans/Commander/Jump.png",
+          "frame_size": [
+            155,
+            155
+          ],
+          "frame_count": 2,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "run",
+          "source": "res://assets/characters/Humans/Commander/Run.png",
+          "frame_size": [
+            155,
+            155
+          ],
+          "frame_count": 8,
+          "fps": 12,
+          "loop": true
+        }
+      ],
+      "resource": "res://assets/characters/Humans/Commander/sprite_frames.tres",
+      "scene": "res://assets/characters/Humans/Commander/animated_sprite.tscn",
+      "pixel_density": 1
+    },
+    {
+      "id": "Humans/Knight/Paladin",
+      "name": "Paladin",
+      "animations": [
+        {
+          "name": "attack1",
+          "source": "res://assets/characters/Humans/Paladin/Attack1.png",
+          "frame_size": [
+            180,
+            180
+          ],
+          "frame_count": 7,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "attack2",
+          "source": "res://assets/characters/Humans/Paladin/Attack2.png",
+          "frame_size": [
+            180,
+            180
+          ],
+          "frame_count": 7,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "death",
+          "source": "res://assets/characters/Humans/Paladin/Death.png",
+          "frame_size": [
+            180,
+            180
+          ],
+          "frame_count": 11,
+          "fps": 8,
+          "loop": false
+        },
+        {
+          "name": "fall",
+          "source": "res://assets/characters/Humans/Paladin/Fall.png",
+          "frame_size": [
+            180,
+            180
+          ],
+          "frame_count": 3,
+          "fps": 10,
+          "loop": true
+        },
+        {
+          "name": "hit",
+          "source": "res://assets/characters/Humans/Paladin/Hit.png",
+          "frame_size": [
+            180,
+            180
+          ],
+          "frame_count": 4,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "jump",
+          "source": "res://assets/characters/Humans/Paladin/Jump.png",
+          "frame_size": [
+            180,
+            180
+          ],
+          "frame_count": 3,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "idle",
+          "source": "res://assets/characters/Humans/Paladin/Paladin_Idle.png",
+          "frame_size": [
+            180,
+            180
+          ],
+          "frame_count": 11,
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "name": "run",
+          "source": "res://assets/characters/Humans/Paladin/Run.png",
+          "frame_size": [
+            180,
+            180
+          ],
+          "frame_count": 8,
+          "fps": 12,
+          "loop": true
+        }
+      ],
+      "resource": "res://assets/characters/Humans/Paladin/sprite_frames.tres",
+      "scene": "res://assets/characters/Humans/Paladin/animated_sprite.tscn",
+      "pixel_density": 1
+    },
+    {
+      "id": "Humans/Ranger/Marksman",
+      "name": "Marksman",
+      "animations": [
+        {
+          "name": "arrow_move",
+          "source": "res://assets/characters/Humans/Marksman/Arrow_Move.png",
+          "frame_size": [
+            24,
+            5
+          ],
+          "frame_count": 2,
+          "fps": 10,
+          "loop": true
+        },
+        {
+          "name": "arrow_static",
+          "source": "res://assets/characters/Humans/Marksman/Arrow_Static.png",
+          "frame_size": [
+            24,
+            5
+          ],
+          "frame_count": 1,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "attack",
+          "source": "res://assets/characters/Humans/Marksman/Attack.png",
+          "frame_size": [
+            100,
+            100
+          ],
+          "frame_count": 6,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "death",
+          "source": "res://assets/characters/Humans/Marksman/Death.png",
+          "frame_size": [
+            100,
+            100
+          ],
+          "frame_count": 10,
+          "fps": 8,
+          "loop": false
+        },
+        {
+          "name": "fall",
+          "source": "res://assets/characters/Humans/Marksman/Fall.png",
+          "frame_size": [
+            100,
+            100
+          ],
+          "frame_count": 2,
+          "fps": 10,
+          "loop": true
+        },
+        {
+          "name": "hit",
+          "source": "res://assets/characters/Humans/Marksman/Hit.png",
+          "frame_size": [
+            100,
+            100
+          ],
+          "frame_count": 3,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "jump",
+          "source": "res://assets/characters/Humans/Marksman/Jump.png",
+          "frame_size": [
+            100,
+            100
+          ],
+          "frame_count": 2,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "idle",
+          "source": "res://assets/characters/Humans/Marksman/Marksman_Idle.png",
+          "frame_size": [
+            100,
+            100
+          ],
+          "frame_count": 10,
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "name": "run",
+          "source": "res://assets/characters/Humans/Marksman/Run.png",
+          "frame_size": [
+            100,
+            100
+          ],
+          "frame_count": 8,
+          "fps": 12,
+          "loop": true
+        }
+      ],
+      "resource": "res://assets/characters/Humans/Marksman/sprite_frames.tres",
+      "scene": "res://assets/characters/Humans/Marksman/animated_sprite.tscn",
+      "pixel_density": 1
+    },
+    {
+      "id": "Humans/Ranger/Skirmisher",
+      "name": "Skirmisher",
+      "animations": [
+        {
+          "name": "attack1",
+          "source": "res://assets/characters/Humans/Skirmisher/Attack1.png",
+          "frame_size": [
+            150,
+            150
+          ],
+          "frame_count": 5,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "attack2",
+          "source": "res://assets/characters/Humans/Skirmisher/Attack2.png",
+          "frame_size": [
+            150,
+            150
+          ],
+          "frame_count": 5,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "attack3",
+          "source": "res://assets/characters/Humans/Skirmisher/Attack3.png",
+          "frame_size": [
+            150,
+            150
+          ],
+          "frame_count": 7,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "death",
+          "source": "res://assets/characters/Humans/Skirmisher/Death.png",
+          "frame_size": [
+            150,
+            150
+          ],
+          "frame_count": 8,
+          "fps": 8,
+          "loop": false
+        },
+        {
+          "name": "fall",
+          "source": "res://assets/characters/Humans/Skirmisher/Fall.png",
+          "frame_size": [
+            150,
+            150
+          ],
+          "frame_count": 2,
+          "fps": 10,
+          "loop": true
+        },
+        {
+          "name": "hit",
+          "source": "res://assets/characters/Humans/Skirmisher/Hit.png",
+          "frame_size": [
+            150,
+            150
+          ],
+          "frame_count": 3,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "jump",
+          "source": "res://assets/characters/Humans/Skirmisher/Jump.png",
+          "frame_size": [
+            150,
+            150
+          ],
+          "frame_count": 2,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "run",
+          "source": "res://assets/characters/Humans/Skirmisher/Run.png",
+          "frame_size": [
+            150,
+            150
+          ],
+          "frame_count": 8,
+          "fps": 12,
+          "loop": true
+        },
+        {
+          "name": "idle",
+          "source": "res://assets/characters/Humans/Skirmisher/Skirmisher_Idle.png",
+          "frame_size": [
+            150,
+            150
+          ],
+          "frame_count": 8,
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "name": "spear",
+          "source": "res://assets/characters/Humans/Skirmisher/Spear.png",
+          "frame_size": [
+            60,
+            20
+          ],
+          "frame_count": 1,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "spear_move",
+          "source": "res://assets/characters/Humans/Skirmisher/SpearMove.png",
+          "frame_size": [
+            60,
+            20
+          ],
+          "frame_count": 4,
+          "fps": 10,
+          "loop": true
+        }
+      ],
+      "resource": "res://assets/characters/Humans/Skirmisher/sprite_frames.tres",
+      "scene": "res://assets/characters/Humans/Skirmisher/animated_sprite.tscn",
+      "pixel_density": 1
+    },
+    {
+      "id": "Humans/Samurai/Berserker",
+      "name": "Berserker",
+      "animations": [
+        {
+          "name": "attack1",
+          "source": "res://assets/characters/Humans/Berserker/Attack1.png",
+          "frame_size": [
+            162,
+            162
+          ],
+          "frame_count": 7,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "attack2",
+          "source": "res://assets/characters/Humans/Berserker/Attack2.png",
+          "frame_size": [
+            162,
+            162
+          ],
+          "frame_count": 7,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "attack3",
+          "source": "res://assets/characters/Humans/Berserker/Attack3.png",
+          "frame_size": [
+            162,
+            162
+          ],
+          "frame_count": 8,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "idle",
+          "source": "res://assets/characters/Humans/Berserker/Berserker_Idle.png",
+          "frame_size": [
+            162,
+            162
+          ],
+          "frame_count": 10,
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "name": "death",
+          "source": "res://assets/characters/Humans/Berserker/Death.png",
+          "frame_size": [
+            162,
+            162
+          ],
+          "frame_count": 7,
+          "fps": 8,
+          "loop": false
+        },
+        {
+          "name": "fall",
+          "source": "res://assets/characters/Humans/Berserker/Fall.png",
+          "frame_size": [
+            162,
+            162
+          ],
+          "frame_count": 3,
+          "fps": 10,
+          "loop": true
+        },
+        {
+          "name": "hit",
+          "source": "res://assets/characters/Humans/Berserker/Hit.png",
+          "frame_size": [
+            162,
+            162
+          ],
+          "frame_count": 3,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "jump",
+          "source": "res://assets/characters/Humans/Berserker/Jump.png",
+          "frame_size": [
+            162,
+            162
+          ],
+          "frame_count": 3,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "run",
+          "source": "res://assets/characters/Humans/Berserker/Run.png",
+          "frame_size": [
+            162,
+            162
+          ],
+          "frame_count": 8,
+          "fps": 12,
+          "loop": true
+        }
+      ],
+      "resource": "res://assets/characters/Humans/Berserker/sprite_frames.tres",
+      "scene": "res://assets/characters/Humans/Berserker/animated_sprite.tscn",
+      "pixel_density": 1
+    },
+    {
+      "id": "Humans/Samurai/Blademaster",
+      "name": "Blademaster",
+      "animations": [
+        {
+          "name": "attack1",
+          "source": "res://assets/characters/Humans/Blademaster/Attack1.png",
+          "frame_size": [
+            200,
+            200
+          ],
+          "frame_count": 6,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "attack2",
+          "source": "res://assets/characters/Humans/Blademaster/Attack2.png",
+          "frame_size": [
+            200,
+            200
+          ],
+          "frame_count": 6,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "idle",
+          "source": "res://assets/characters/Humans/Blademaster/Blademaster_Idle.png",
+          "frame_size": [
+            200,
+            200
+          ],
+          "frame_count": 8,
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "name": "death",
+          "source": "res://assets/characters/Humans/Blademaster/Death.png",
+          "frame_size": [
+            200,
+            200
+          ],
+          "frame_count": 6,
+          "fps": 8,
+          "loop": false
+        },
+        {
+          "name": "fall",
+          "source": "res://assets/characters/Humans/Blademaster/Fall.png",
+          "frame_size": [
+            200,
+            200
+          ],
+          "frame_count": 2,
+          "fps": 10,
+          "loop": true
+        },
+        {
+          "name": "hit",
+          "source": "res://assets/characters/Humans/Blademaster/Hit.png",
+          "frame_size": [
+            200,
+            200
+          ],
+          "frame_count": 4,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "hit_white_silhouette",
+          "source": "res://assets/characters/Humans/Blademaster/Hit_WhiteSilhouette.png",
+          "frame_size": [
+            200,
+            200
+          ],
+          "frame_count": 4,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "jump",
+          "source": "res://assets/characters/Humans/Blademaster/Jump.png",
+          "frame_size": [
+            200,
+            200
+          ],
+          "frame_count": 2,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "run",
+          "source": "res://assets/characters/Humans/Blademaster/Run.png",
+          "frame_size": [
+            200,
+            200
+          ],
+          "frame_count": 8,
+          "fps": 12,
+          "loop": true
+        }
+      ],
+      "resource": "res://assets/characters/Humans/Blademaster/sprite_frames.tres",
+      "scene": "res://assets/characters/Humans/Blademaster/animated_sprite.tscn",
+      "pixel_density": 1
+    },
+    {
+      "id": "Humans/Samurai/Executioner",
+      "name": "Executioner",
+      "animations": [
+        {
+          "name": "attack1",
+          "source": "res://assets/characters/Humans/Executioner/Attack1.png",
+          "frame_size": [
+            150,
+            150
+          ],
+          "frame_count": 4,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "attack2",
+          "source": "res://assets/characters/Humans/Executioner/Attack2.png",
+          "frame_size": [
+            150,
+            150
+          ],
+          "frame_count": 4,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "attack3",
+          "source": "res://assets/characters/Humans/Executioner/Attack3.png",
+          "frame_size": [
+            150,
+            150
+          ],
+          "frame_count": 4,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "attack4",
+          "source": "res://assets/characters/Humans/Executioner/Attack4.png",
+          "frame_size": [
+            150,
+            150
+          ],
+          "frame_count": 4,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "death",
+          "source": "res://assets/characters/Humans/Executioner/Death.png",
+          "frame_size": [
+            150,
+            150
+          ],
+          "frame_count": 6,
+          "fps": 8,
+          "loop": false
+        },
+        {
+          "name": "idle",
+          "source": "res://assets/characters/Humans/Executioner/Executioner_Idle.png",
+          "frame_size": [
+            150,
+            150
+          ],
+          "frame_count": 8,
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "name": "fall",
+          "source": "res://assets/characters/Humans/Executioner/Fall.png",
+          "frame_size": [
+            150,
+            150
+          ],
+          "frame_count": 2,
+          "fps": 10,
+          "loop": true
+        },
+        {
+          "name": "hit",
+          "source": "res://assets/characters/Humans/Executioner/Hit.png",
+          "frame_size": [
+            150,
+            150
+          ],
+          "frame_count": 4,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "hit_white_silhouette",
+          "source": "res://assets/characters/Humans/Executioner/Hit_WhiteSilhouette.png",
+          "frame_size": [
+            150,
+            150
+          ],
+          "frame_count": 4,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "jump",
+          "source": "res://assets/characters/Humans/Executioner/Jump.png",
+          "frame_size": [
+            150,
+            150
+          ],
+          "frame_count": 2,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "run",
+          "source": "res://assets/characters/Humans/Executioner/Run.png",
+          "frame_size": [
+            150,
+            150
+          ],
+          "frame_count": 8,
+          "fps": 12,
+          "loop": true
+        }
+      ],
+      "resource": "res://assets/characters/Humans/Executioner/sprite_frames.tres",
+      "scene": "res://assets/characters/Humans/Executioner/animated_sprite.tscn",
+      "pixel_density": 1
+    },
+    {
+      "id": "Humans/Samurai/SwordSaint",
+      "name": "SwordSaint",
+      "animations": [
+        {
+          "name": "attack1",
+          "source": "res://assets/characters/Humans/SwordSaint/Attack1.png",
+          "frame_size": [
+            126,
+            126
+          ],
+          "frame_count": 7,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "attack2",
+          "source": "res://assets/characters/Humans/SwordSaint/Attack2.png",
+          "frame_size": [
+            126,
+            126
+          ],
+          "frame_count": 6,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "attack3",
+          "source": "res://assets/characters/Humans/SwordSaint/Attack3.png",
+          "frame_size": [
+            126,
+            126
+          ],
+          "frame_count": 9,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "death",
+          "source": "res://assets/characters/Humans/SwordSaint/Death.png",
+          "frame_size": [
+            126,
+            126
+          ],
+          "frame_count": 11,
+          "fps": 8,
+          "loop": false
+        },
+        {
+          "name": "going_down",
+          "source": "res://assets/characters/Humans/SwordSaint/GoingDown.png",
+          "frame_size": [
+            126,
+            126
+          ],
+          "frame_count": 3,
+          "fps": 10,
+          "loop": true
+        },
+        {
+          "name": "going_up",
+          "source": "res://assets/characters/Humans/SwordSaint/GoingUp.png",
+          "frame_size": [
+            126,
+            126
+          ],
+          "frame_count": 3,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "hit",
+          "source": "res://assets/characters/Humans/SwordSaint/Hit.png",
+          "frame_size": [
+            126,
+            126
+          ],
+          "frame_count": 3,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "run",
+          "source": "res://assets/characters/Humans/SwordSaint/Run.png",
+          "frame_size": [
+            126,
+            126
+          ],
+          "frame_count": 8,
+          "fps": 12,
+          "loop": true
+        },
+        {
+          "name": "idle",
+          "source": "res://assets/characters/Humans/SwordSaint/SwordSaint_Idle.png",
+          "frame_size": [
+            126,
+            126
+          ],
+          "frame_count": 10,
+          "fps": 8,
+          "loop": true
+        }
+      ],
+      "resource": "res://assets/characters/Humans/SwordSaint/sprite_frames.tres",
+      "scene": "res://assets/characters/Humans/SwordSaint/animated_sprite.tscn",
+      "pixel_density": 1
+    },
+    {
+      "id": "Humans/Samurai/Warlord",
+      "name": "Warlord",
+      "animations": [
+        {
+          "name": "attack1",
+          "source": "res://assets/characters/Humans/Warlord/Attack1.png",
+          "frame_size": [
+            160,
+            111
+          ],
+          "frame_count": 4,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "attack2",
+          "source": "res://assets/characters/Humans/Warlord/Attack2.png",
+          "frame_size": [
+            160,
+            111
+          ],
+          "frame_count": 4,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "attack3",
+          "source": "res://assets/characters/Humans/Warlord/Attack3.png",
+          "frame_size": [
+            160,
+            111
+          ],
+          "frame_count": 4,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "death",
+          "source": "res://assets/characters/Humans/Warlord/Death.png",
+          "frame_size": [
+            160,
+            111
+          ],
+          "frame_count": 6,
+          "fps": 8,
+          "loop": false
+        },
+        {
+          "name": "fall",
+          "source": "res://assets/characters/Humans/Warlord/Fall.png",
+          "frame_size": [
+            160,
+            111
+          ],
+          "frame_count": 2,
+          "fps": 10,
+          "loop": true
+        },
+        {
+          "name": "hit",
+          "source": "res://assets/characters/Humans/Warlord/Hit.png",
+          "frame_size": [
+            160,
+            111
+          ],
+          "frame_count": 4,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "hit_white_silhouette",
+          "source": "res://assets/characters/Humans/Warlord/Hit_WhiteSilhouette.png",
+          "frame_size": [
+            160,
+            111
+          ],
+          "frame_count": 4,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "jump",
+          "source": "res://assets/characters/Humans/Warlord/Jump.png",
+          "frame_size": [
+            160,
+            111
+          ],
+          "frame_count": 2,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "run",
+          "source": "res://assets/characters/Humans/Warlord/Run.png",
+          "frame_size": [
+            160,
+            111
+          ],
+          "frame_count": 8,
+          "fps": 12,
+          "loop": true
+        },
+        {
+          "name": "idle",
+          "source": "res://assets/characters/Humans/Warlord/Warlord_Idle.png",
+          "frame_size": [
+            160,
+            111
+          ],
+          "frame_count": 8,
+          "fps": 8,
+          "loop": true
+        }
+      ],
+      "resource": "res://assets/characters/Humans/Warlord/sprite_frames.tres",
+      "scene": "res://assets/characters/Humans/Warlord/animated_sprite.tscn",
+      "pixel_density": 1
+    },
+    {
+      "id": "Humans/Warlock/Evoker",
+      "name": "Evoker",
+      "animations": [
+        {
+          "name": "attack",
+          "source": "res://assets/characters/Humans/Evoker/Attack.png",
+          "frame_size": [
+            140,
+            140
+          ],
+          "frame_count": 13,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "death",
+          "source": "res://assets/characters/Humans/Evoker/Death.png",
+          "frame_size": [
+            140,
+            140
+          ],
+          "frame_count": 18,
+          "fps": 8,
+          "loop": false
+        },
+        {
+          "name": "idle",
+          "source": "res://assets/characters/Humans/Evoker/Evoker_Idle.png",
+          "frame_size": [
+            140,
+            140
+          ],
+          "frame_count": 10,
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "name": "fall",
+          "source": "res://assets/characters/Humans/Evoker/Fall.png",
+          "frame_size": [
+            140,
+            140
+          ],
+          "frame_count": 3,
+          "fps": 10,
+          "loop": true
+        },
+        {
+          "name": "hit",
+          "source": "res://assets/characters/Humans/Evoker/Hit.png",
+          "frame_size": [
+            140,
+            140
+          ],
+          "frame_count": 3,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "jump",
+          "source": "res://assets/characters/Humans/Evoker/Jump.png",
+          "frame_size": [
+            140,
+            140
+          ],
+          "frame_count": 3,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "orb_explode",
+          "source": "res://assets/characters/Humans/Evoker/Orb_Explode.png",
+          "frame_size": [
+            50,
+            50
+          ],
+          "frame_count": 7,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "orb_move",
+          "source": "res://assets/characters/Humans/Evoker/Orb_Move.png",
+          "frame_size": [
+            50,
+            50
+          ],
+          "frame_count": 4,
+          "fps": 10,
+          "loop": true
+        },
+        {
+          "name": "run",
+          "source": "res://assets/characters/Humans/Evoker/Run.png",
+          "frame_size": [
+            140,
+            140
+          ],
+          "frame_count": 8,
+          "fps": 12,
+          "loop": true
+        },
+        {
+          "name": "walk",
+          "source": "res://assets/characters/Humans/Evoker/Walk.png",
+          "frame_size": [
+            140,
+            140
+          ],
+          "frame_count": 8,
+          "fps": 10,
+          "loop": true
+        }
+      ],
+      "resource": "res://assets/characters/Humans/Evoker/sprite_frames.tres",
+      "scene": "res://assets/characters/Humans/Evoker/animated_sprite.tscn",
+      "pixel_density": 1
+    },
+    {
+      "id": "Humans/Warlock/Necromancer",
+      "name": "Necromancer",
+      "animations": [
+        {
+          "name": "attack1",
+          "source": "res://assets/characters/Humans/Necromancer/Attack1.png",
+          "frame_size": [
+            250,
+            250
+          ],
+          "frame_count": 8,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "attack2",
+          "source": "res://assets/characters/Humans/Necromancer/Attack2.png",
+          "frame_size": [
+            250,
+            250
+          ],
+          "frame_count": 8,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "death",
+          "source": "res://assets/characters/Humans/Necromancer/Death.png",
+          "frame_size": [
+            250,
+            250
+          ],
+          "frame_count": 7,
+          "fps": 8,
+          "loop": false
+        },
+        {
+          "name": "fall",
+          "source": "res://assets/characters/Humans/Necromancer/Fall.png",
+          "frame_size": [
+            250,
+            250
+          ],
+          "frame_count": 2,
+          "fps": 10,
+          "loop": true
+        },
+        {
+          "name": "hit",
+          "source": "res://assets/characters/Humans/Necromancer/Hit.png",
+          "frame_size": [
+            250,
+            250
+          ],
+          "frame_count": 3,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "jump",
+          "source": "res://assets/characters/Humans/Necromancer/Jump.png",
+          "frame_size": [
+            250,
+            250
+          ],
+          "frame_count": 2,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "idle",
+          "source": "res://assets/characters/Humans/Necromancer/Necromancer_Idle.png",
+          "frame_size": [
+            250,
+            250
+          ],
+          "frame_count": 8,
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "name": "run",
+          "source": "res://assets/characters/Humans/Necromancer/Run.png",
+          "frame_size": [
+            250,
+            250
+          ],
+          "frame_count": 8,
+          "fps": 12,
+          "loop": true
+        }
+      ],
+      "resource": "res://assets/characters/Humans/Necromancer/sprite_frames.tres",
+      "scene": "res://assets/characters/Humans/Necromancer/animated_sprite.tscn",
+      "pixel_density": 1
+    },
+    {
+      "id": "Humans/Warlock/Sorcerer",
+      "name": "Sorcerer",
+      "animations": [
+        {
+          "name": "attack1",
+          "source": "res://assets/characters/Humans/Sorcerer/Attack1.png",
+          "frame_size": [
+            231,
+            190
+          ],
+          "frame_count": 8,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "attack2",
+          "source": "res://assets/characters/Humans/Sorcerer/Attack2.png",
+          "frame_size": [
+            231,
+            190
+          ],
+          "frame_count": 8,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "death",
+          "source": "res://assets/characters/Humans/Sorcerer/Death.png",
+          "frame_size": [
+            231,
+            190
+          ],
+          "frame_count": 7,
+          "fps": 8,
+          "loop": false
+        },
+        {
+          "name": "fall",
+          "source": "res://assets/characters/Humans/Sorcerer/Fall.png",
+          "frame_size": [
+            231,
+            190
+          ],
+          "frame_count": 2,
+          "fps": 10,
+          "loop": true
+        },
+        {
+          "name": "hit",
+          "source": "res://assets/characters/Humans/Sorcerer/Hit.png",
+          "frame_size": [
+            231,
+            190
+          ],
+          "frame_count": 4,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "jump",
+          "source": "res://assets/characters/Humans/Sorcerer/Jump.png",
+          "frame_size": [
+            231,
+            190
+          ],
+          "frame_count": 2,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "run",
+          "source": "res://assets/characters/Humans/Sorcerer/Run.png",
+          "frame_size": [
+            231,
+            190
+          ],
+          "frame_count": 8,
+          "fps": 12,
+          "loop": true
+        },
+        {
+          "name": "idle",
+          "source": "res://assets/characters/Humans/Sorcerer/Sorcerer_Idle.png",
+          "frame_size": [
+            231,
+            190
+          ],
+          "frame_count": 6,
+          "fps": 8,
+          "loop": true
+        }
+      ],
+      "resource": "res://assets/characters/Humans/Sorcerer/sprite_frames.tres",
+      "scene": "res://assets/characters/Humans/Sorcerer/animated_sprite.tscn",
+      "pixel_density": 1
+    },
+    {
+      "id": "Humans/Warlock/Warlock",
+      "name": "Warlock",
+      "animations": [
+        {
+          "name": "attack",
+          "source": "res://assets/characters/Humans/Warlock/Attack.png",
+          "frame_size": [
+            150,
+            150
+          ],
+          "frame_count": 8,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "death",
+          "source": "res://assets/characters/Humans/Warlock/Death.png",
+          "frame_size": [
+            150,
+            150
+          ],
+          "frame_count": 5,
+          "fps": 8,
+          "loop": false
+        },
+        {
+          "name": "hit",
+          "source": "res://assets/characters/Humans/Warlock/Hit.png",
+          "frame_size": [
+            150,
+            150
+          ],
+          "frame_count": 4,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "move",
+          "source": "res://assets/characters/Humans/Warlock/Move.png",
+          "frame_size": [
+            150,
+            150
+          ],
+          "frame_count": 8,
+          "fps": 10,
+          "loop": true
+        },
+        {
+          "name": "idle",
+          "source": "res://assets/characters/Humans/Warlock/Warlock_Idle.png",
+          "frame_size": [
+            150,
+            150
+          ],
+          "frame_count": 8,
+          "fps": 8,
+          "loop": true
+        }
+      ],
+      "resource": "res://assets/characters/Humans/Warlock/sprite_frames.tres",
+      "scene": "res://assets/characters/Humans/Warlock/animated_sprite.tscn",
+      "pixel_density": 1
+    },
+    {
+      "id": "Monsters/Swamp/Bomber",
+      "name": "Bomber",
+      "animations": [
+        {
+          "name": "attack",
+          "source": "res://assets/characters/Monsters/Bomber/Attack.png",
+          "frame_size": [
+            150,
+            150
+          ],
+          "frame_count": 12,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "bomb",
+          "source": "res://assets/characters/Monsters/Bomber/Bomb.png",
+          "frame_size": [
+            100,
+            100
+          ],
+          "frame_count": 19,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "idle",
+          "source": "res://assets/characters/Monsters/Bomber/Bomber_Idle.png",
+          "frame_size": [
+            150,
+            150
+          ],
+          "frame_count": 12,
+          "fps": 8,
+          "loop": true
+        }
+      ],
+      "resource": "res://assets/characters/Monsters/Bomber/sprite_frames.tres",
+      "scene": "res://assets/characters/Monsters/Bomber/animated_sprite.tscn",
+      "pixel_density": 1
+    },
+    {
+      "id": "Monsters/Swamp/Divider",
+      "name": "Divider",
+      "animations": [
+        {
+          "name": "attack",
+          "source": "res://assets/characters/Monsters/Divider/Attack.png",
+          "frame_size": [
+            156,
+            156
+          ],
+          "frame_count": 19,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "death",
+          "source": "res://assets/characters/Monsters/Divider/Death.png",
+          "frame_size": [
+            156,
+            156
+          ],
+          "frame_count": 11,
+          "fps": 8,
+          "loop": false
+        },
+        {
+          "name": "idle",
+          "source": "res://assets/characters/Monsters/Divider/Divider_Idle.png",
+          "frame_size": [
+            156,
+            156
+          ],
+          "frame_count": 14,
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "name": "hit",
+          "source": "res://assets/characters/Monsters/Divider/Hit.png",
+          "frame_size": [
+            156,
+            156
+          ],
+          "frame_count": 3,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "walk",
+          "source": "res://assets/characters/Monsters/Divider/Walk.png",
+          "frame_size": [
+            156,
+            156
+          ],
+          "frame_count": 6,
+          "fps": 10,
+          "loop": true
+        }
+      ],
+      "resource": "res://assets/characters/Monsters/Divider/sprite_frames.tres",
+      "scene": "res://assets/characters/Monsters/Divider/animated_sprite.tscn",
+      "pixel_density": 1
+    },
+    {
+      "id": "Monsters/Swamp/Infiltrator",
+      "name": "Infiltrator",
+      "animations": [
+        {
+          "name": "attack",
+          "source": "res://assets/characters/Monsters/Infiltrator/Attack.png",
+          "frame_size": [
+            70,
+            70
+          ],
+          "frame_count": 12,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "death",
+          "source": "res://assets/characters/Monsters/Infiltrator/Death.png",
+          "frame_size": [
+            70,
+            70
+          ],
+          "frame_count": 6,
+          "fps": 8,
+          "loop": false
+        },
+        {
+          "name": "hit",
+          "source": "res://assets/characters/Monsters/Infiltrator/Hit.png",
+          "frame_size": [
+            70,
+            70
+          ],
+          "frame_count": 3,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "idle",
+          "source": "res://assets/characters/Monsters/Infiltrator/Infiltrator_Idle.png",
+          "frame_size": [
+            70,
+            70
+          ],
+          "frame_count": 10,
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "name": "run",
+          "source": "res://assets/characters/Monsters/Infiltrator/Run.png",
+          "frame_size": [
+            70,
+            70
+          ],
+          "frame_count": 8,
+          "fps": 12,
+          "loop": true
+        }
+      ],
+      "resource": "res://assets/characters/Monsters/Infiltrator/sprite_frames.tres",
+      "scene": "res://assets/characters/Monsters/Infiltrator/animated_sprite.tscn",
+      "pixel_density": 1
+    },
+    {
+      "id": "Monsters/Swamp/Shaman",
+      "name": "Shaman",
+      "animations": [
+        {
+          "name": "attack",
+          "source": "res://assets/characters/Monsters/Shaman/Attack.png",
+          "frame_size": [
+            150,
+            150
+          ],
+          "frame_count": 11,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "idle",
+          "source": "res://assets/characters/Monsters/Shaman/Shaman_Idle.png",
+          "frame_size": [
+            150,
+            150
+          ],
+          "frame_count": 11,
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "name": "spore",
+          "source": "res://assets/characters/Monsters/Shaman/Spore.png",
+          "frame_size": [
+            50,
+            50
+          ],
+          "frame_count": 8,
+          "fps": 10,
+          "loop": false
+        }
+      ],
+      "resource": "res://assets/characters/Monsters/Shaman/sprite_frames.tres",
+      "scene": "res://assets/characters/Monsters/Shaman/animated_sprite.tscn",
+      "pixel_density": 1
+    },
+    {
+      "id": "Monsters/Undead/BladeCaller",
+      "name": "BladeCaller",
+      "animations": [
+        {
+          "name": "attack",
+          "source": "res://assets/characters/Monsters/BladeCaller/Attack.png",
+          "frame_size": [
+            150,
+            150
+          ],
+          "frame_count": 6,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "idle",
+          "source": "res://assets/characters/Monsters/BladeCaller/BladeCaller_Idle.png",
+          "frame_size": [
+            150,
+            150
+          ],
+          "frame_count": 6,
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "name": "sword",
+          "source": "res://assets/characters/Monsters/BladeCaller/Sword.png",
+          "frame_size": [
+            92,
+            102
+          ],
+          "frame_count": 8,
+          "fps": 10,
+          "loop": false
+        }
+      ],
+      "resource": "res://assets/characters/Monsters/BladeCaller/sprite_frames.tres",
+      "scene": "res://assets/characters/Monsters/BladeCaller/animated_sprite.tscn",
+      "pixel_density": 1
+    },
+    {
+      "id": "Monsters/Undead/Scout",
+      "name": "Scout",
+      "animations": [
+        {
+          "name": "attack",
+          "source": "res://assets/characters/Monsters/Scout/Attack.png",
+          "frame_size": [
+            87,
+            87
+          ],
+          "frame_count": 11,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "death",
+          "source": "res://assets/characters/Monsters/Scout/Death.png",
+          "frame_size": [
+            87,
+            87
+          ],
+          "frame_count": 4,
+          "fps": 8,
+          "loop": false
+        },
+        {
+          "name": "fall",
+          "source": "res://assets/characters/Monsters/Scout/Fall.png",
+          "frame_size": [
+            87,
+            87
+          ],
+          "frame_count": 5,
+          "fps": 10,
+          "loop": true
+        },
+        {
+          "name": "fly",
+          "source": "res://assets/characters/Monsters/Scout/Fly.png",
+          "frame_size": [
+            87,
+            87
+          ],
+          "frame_count": 11,
+          "fps": 10,
+          "loop": true
+        },
+        {
+          "name": "fly_to_fall",
+          "source": "res://assets/characters/Monsters/Scout/FlyToFall.png",
+          "frame_size": [
+            87,
+            87
+          ],
+          "frame_count": 3,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "hit",
+          "source": "res://assets/characters/Monsters/Scout/Hit.png",
+          "frame_size": [
+            87,
+            87
+          ],
+          "frame_count": 3,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "idle",
+          "source": "res://assets/characters/Monsters/Scout/Scout_Idle.png",
+          "frame_size": [
+            87,
+            87
+          ],
+          "frame_count": 11,
+          "fps": 8,
+          "loop": true
+        }
+      ],
+      "resource": "res://assets/characters/Monsters/Scout/sprite_frames.tres",
+      "scene": "res://assets/characters/Monsters/Scout/animated_sprite.tscn",
+      "pixel_density": 1
+    },
+    {
+      "id": "Monsters/Void/Colossus",
+      "name": "Colossus",
+      "animations": [
+        {
+          "name": "attack",
+          "source": "res://assets/characters/Monsters/Colossus/Attack.png",
+          "frame_size": [
+            90,
+            90
+          ],
+          "frame_count": 16,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "idle",
+          "source": "res://assets/characters/Monsters/Colossus/Colossus_Idle.png",
+          "frame_size": [
+            90,
+            90
+          ],
+          "frame_count": 9,
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "name": "death",
+          "source": "res://assets/characters/Monsters/Colossus/Death.png",
+          "frame_size": [
+            90,
+            90
+          ],
+          "frame_count": 8,
+          "fps": 8,
+          "loop": false
+        },
+        {
+          "name": "fireball_explode",
+          "source": "res://assets/characters/Monsters/Colossus/Fireball_Explode.png",
+          "frame_size": [
+            46,
+            46
+          ],
+          "frame_count": 7,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "fireball_move",
+          "source": "res://assets/characters/Monsters/Colossus/Fireball_Move.png",
+          "frame_size": [
+            46,
+            46
+          ],
+          "frame_count": 6,
+          "fps": 10,
+          "loop": true
+        },
+        {
+          "name": "hit",
+          "source": "res://assets/characters/Monsters/Colossus/Hit.png",
+          "frame_size": [
+            90,
+            90
+          ],
+          "frame_count": 3,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "walk",
+          "source": "res://assets/characters/Monsters/Colossus/Walk.png",
+          "frame_size": [
+            90,
+            90
+          ],
+          "frame_count": 9,
+          "fps": 10,
+          "loop": true
+        }
+      ],
+      "resource": "res://assets/characters/Monsters/Colossus/sprite_frames.tres",
+      "scene": "res://assets/characters/Monsters/Colossus/animated_sprite.tscn",
+      "pixel_density": 1
+    },
+    {
+      "id": "Monsters/Void/Trickster",
+      "name": "Trickster",
+      "animations": [
+        {
+          "name": "attack1",
+          "source": "res://assets/characters/Monsters/Trickster/Attack1.png",
+          "frame_size": [
+            146,
+            146
+          ],
+          "frame_count": 14,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "attack2",
+          "source": "res://assets/characters/Monsters/Trickster/Attack2.png",
+          "frame_size": [
+            146,
+            146
+          ],
+          "frame_count": 13,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "death",
+          "source": "res://assets/characters/Monsters/Trickster/Death.png",
+          "frame_size": [
+            146,
+            146
+          ],
+          "frame_count": 6,
+          "fps": 8,
+          "loop": false
+        },
+        {
+          "name": "hit",
+          "source": "res://assets/characters/Monsters/Trickster/Hit.png",
+          "frame_size": [
+            146,
+            146
+          ],
+          "frame_count": 3,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "opening",
+          "source": "res://assets/characters/Monsters/Trickster/Opening.png",
+          "frame_size": [
+            146,
+            146
+          ],
+          "frame_count": 6,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "transform",
+          "source": "res://assets/characters/Monsters/Trickster/Transform.png",
+          "frame_size": [
+            146,
+            146
+          ],
+          "frame_count": 7,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "idle",
+          "source": "res://assets/characters/Monsters/Trickster/Trickster_Idle.png",
+          "frame_size": [
+            146,
+            146
+          ],
+          "frame_count": 1,
+          "fps": 8,
+          "loop": true
+        },
+        {
+          "name": "idle_closed",
+          "source": "res://assets/characters/Monsters/Trickster/Trickster_IdleClosed.png",
+          "frame_size": [
+            146,
+            146
+          ],
+          "frame_count": 1,
+          "fps": 10,
+          "loop": true
+        },
+        {
+          "name": "idle_open",
+          "source": "res://assets/characters/Monsters/Trickster/Trickster_IdleOpen.png",
+          "frame_size": [
+            146,
+            146
+          ],
+          "frame_count": 1,
+          "fps": 10,
+          "loop": true
+        },
+        {
+          "name": "idle_transformed",
+          "source": "res://assets/characters/Monsters/Trickster/Trickster_IdleTransformed.png",
+          "frame_size": [
+            146,
+            146
+          ],
+          "frame_count": 9,
+          "fps": 10,
+          "loop": true
+        },
+        {
+          "name": "walk",
+          "source": "res://assets/characters/Monsters/Trickster/Walk.png",
+          "frame_size": [
+            146,
+            146
+          ],
+          "frame_count": 6,
+          "fps": 10,
+          "loop": true
+        }
+      ],
+      "resource": "res://assets/characters/Monsters/Trickster/sprite_frames.tres",
+      "scene": "res://assets/characters/Monsters/Trickster/animated_sprite.tscn",
+      "pixel_density": 1
+    },
+    {
+      "id": "Monsters/Void/VoidMage",
+      "name": "VoidMage",
+      "animations": [
+        {
+          "name": "attack",
+          "source": "res://assets/characters/Monsters/VoidMage/Attack.png",
+          "frame_size": [
+            150,
+            150
+          ],
+          "frame_count": 6,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "poison",
+          "source": "res://assets/characters/Monsters/VoidMage/Poison.png",
+          "frame_size": [
+            48,
+            48
+          ],
+          "frame_count": 8,
+          "fps": 10,
+          "loop": false
+        },
+        {
+          "name": "idle",
+          "source": "res://assets/characters/Monsters/VoidMage/VoidMage_Idle.png",
+          "frame_size": [
+            150,
+            150
+          ],
+          "frame_count": 6,
+          "fps": 8,
+          "loop": true
+        }
+      ],
+      "resource": "res://assets/characters/Monsters/VoidMage/sprite_frames.tres",
+      "scene": "res://assets/characters/Monsters/VoidMage/animated_sprite.tscn",
+      "pixel_density": 1
+    }
+  ],
+  "role_count": 26,
+  "animation_count": 193,
+  "frame_count": 1188
+}

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://ddcggbixu8rsy"
+path="res://.godot/imported/002.png-3f41386445d2fe14d8bd1ce57bde59b3.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/VoidBehemoth/Death/002.png"
+dest_files=["res://.godot/imported/002.png-3f41386445d2fe14d8bd1ce57bde59b3.res"]
+
+[params]
+
+process/fix_alpha_border=true

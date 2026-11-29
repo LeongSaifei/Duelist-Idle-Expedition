@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://djtcqs0rnqx3f"
+path="res://.godot/imported/000.png-b843eb2a7f17925e1f2a9f35177a20c2.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Basilisk/Hit/000.png"
+dest_files=["res://.godot/imported/000.png-b843eb2a7f17925e1f2a9f35177a20c2.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -92,6 +92,7 @@ static func validate_slice(source: Dictionary, result: Dictionary) -> bool:
 			block["attempt"] = maxi(0, int(entry.get("attempt", 0)))
 			talents[key] = block
 	result.talents = talents
+	Data.restore_character_jobs(result)
 	return true
 
 

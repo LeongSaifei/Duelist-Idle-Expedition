@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://byo4byxptan3t"
+path="res://.godot/imported/001.png-b2e1a1008a7cd3e95145d8ff6c987c67.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/AstralDevourer/Death/001.png"
+dest_files=["res://.godot/imported/001.png-b2e1a1008a7cd3e95145d8ff6c987c67.res"]
+
+[params]
+
+process/fix_alpha_border=true

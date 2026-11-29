@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cqhaysununcy8"
+path="res://.godot/imported/001.png-f0efbc8158689aafc1853c4e7edbfd14.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Poisoner/Death/001.png"
+dest_files=["res://.godot/imported/001.png-f0efbc8158689aafc1853c4e7edbfd14.res"]
+
+[params]
+
+process/fix_alpha_border=true

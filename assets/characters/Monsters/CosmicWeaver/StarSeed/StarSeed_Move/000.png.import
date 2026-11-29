@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://df5u0ldwyhleh"
+path="res://.godot/imported/000.png-1baa312d615a8004b1b3aff77e7fde46.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/CosmicWeaver/StarSeed/StarSeed_Move/000.png"
+dest_files=["res://.godot/imported/000.png-1baa312d615a8004b1b3aff77e7fde46.res"]
+
+[params]
+
+process/fix_alpha_border=true

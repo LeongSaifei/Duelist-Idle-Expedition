@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bv2m0j3qxwxpb"
+path="res://.godot/imported/000.png-782f4b5e54b68af4475084cc00c03ef6.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Pyromaniac/FlameWave/Fire_Wave/000.png"
+dest_files=["res://.godot/imported/000.png-782f4b5e54b68af4475084cc00c03ef6.res"]
+
+[params]
+
+process/fix_alpha_border=true

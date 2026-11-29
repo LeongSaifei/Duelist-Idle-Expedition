@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b1qd07vppx2m5"
+path="res://.godot/imported/005.png-749bc7e434fc20bb521dd25db08aac0e.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/FungalGiant/Walk/005.png"
+dest_files=["res://.godot/imported/005.png-749bc7e434fc20bb521dd25db08aac0e.res"]
+
+[params]
+
+process/fix_alpha_border=true

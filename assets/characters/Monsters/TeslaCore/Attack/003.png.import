@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://8q2n0hww7u8w"
+path="res://.godot/imported/003.png-63f8dcec169347d5181bac4cd5e33686.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/TeslaCore/Attack/003.png"
+dest_files=["res://.godot/imported/003.png-63f8dcec169347d5181bac4cd5e33686.res"]
+
+[params]
+
+process/fix_alpha_border=true

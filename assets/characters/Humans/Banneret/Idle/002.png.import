@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bc1gl52ffiyry"
+path="res://.godot/imported/002.png-7a54ea879accb3a942933a032cdcfebf.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Banneret/Idle/002.png"
+dest_files=["res://.godot/imported/002.png-7a54ea879accb3a942933a032cdcfebf.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -316,7 +316,7 @@ static func _palette_for(group_key: String, human: bool, db: int) -> Dictionary:
 		}
 	elif human:
 		match group_key:
-			"Knight":
+			"knight":
 				pal = {
 					"sky": [Color("7ea0b8"), Color("b8ced6"), Color("e8e1cc"), Color("f5ead2")],
 					"mtn_far": Color("7f96a6"), "mtn_far_rim": Color("a6bbc7"),
@@ -327,7 +327,7 @@ static func _palette_for(group_key: String, human: bool, db: int) -> Dictionary:
 					"foliage_dk": Color("2a4731"), "foliage": Color("446b49"), "foliage_hi": Color("689167"),
 					"particle": Color("f5d798"),
 				}
-			"Ranger":
+			"ranger":
 				pal = {
 					"sky": [Color("8aa8b0"), Color("c4d4cc"), Color("eae2cc"), Color("f3e5c8")],
 					"mtn_far": Color("7e948c"), "mtn_far_rim": Color("99afa6"),
@@ -338,7 +338,7 @@ static func _palette_for(group_key: String, human: bool, db: int) -> Dictionary:
 					"foliage_dk": Color("822d1f"), "foliage": Color("c45433"), "foliage_hi": Color("e88e54"),
 					"particle": Color("eb9e60"),
 				}
-			"Warlock":
+			"mage":
 				pal = {
 					"sky": [Color("59698c"), Color("8694b0"), Color("c4c6d4"), Color("e0dbe0")],
 					"mtn_far": Color("616c87"), "mtn_far_rim": Color("7d88a3"),
@@ -494,13 +494,13 @@ static func _render_diorama(w: int, h: int, group_key: String, human: bool, tier
 	_draw_clouds(img, w, gy - 12, Color(pal.orb.r, pal.orb.g, pal.orb.b, 0.58), Color(sky[2].r, sky[2].g, sky[2].b, 0.42), v, is_card)
 
 	# 4. 双层远山与空气透视薄雾
-	if group_key == "Knight" and human:
+	if group_key == "knight" and human:
 		# 骑士卷远景富士山雪顶剪影
 		_draw_fuji_peak(img, w, gy, pal.mtn_far, Color("f2f0e6"), v, is_card)
 	else:
 		_draw_mountain_ridge(img, w, gy, int(float(gy) * 0.28), int(float(gy) * 0.16), 1.15, float(v) * 1.1, pal.mtn_far, pal.mtn_far_rim, false)
 	PixelPainter.tint_rect(img, 0, gy - 10, w, 10, Color(sky[3].r, sky[3].g, sky[3].b, 0.26))
-	_draw_mountain_ridge(img, w, gy, int(float(gy) * 0.14), int(float(gy) * 0.10), 1.65, float(v) * 1.9 + 0.7, pal.mtn_mid, pal.mtn_mid_rim, group_key in ["Swamp", "Knight", "Ranger", "Town_Shrine", "Town_Inn", "Town"])
+	_draw_mountain_ridge(img, w, gy, int(float(gy) * 0.14), int(float(gy) * 0.10), 1.65, float(v) * 1.9 + 0.7, pal.mtn_mid, pal.mtn_mid_rim, group_key in ["Swamp", "knight", "ranger", "Town_Shrine", "Town_Inn", "Town"])
 	PixelPainter.tint_rect(img, 0, gy - 4, w, 4, Color(sky[3].r, sky[3].g, sky[3].b, 0.24))
 
 	# 4b. 中景空气透视退让（柔化中央人物身后的山脊对比度，使背景自然退后、人物立体浮出且零视觉负担）
@@ -621,7 +621,7 @@ static func _draw_ground_detail(img: Image, w: int, h: int, gy: int, group_key: 
 			var ry := gy + row * maxi(3, gh / 4)
 			if ry < h - 1:
 				_hline(img, 0, w - 1, ry, plank_line)
-	elif group_key in ["Undead", "Void", "Warlock", "Assassin", "Town_Craft"]:
+	elif group_key in ["Undead", "Void", "mage", "rogue", "Town_Craft"]:
 		# 古石板路接缝
 		var seam := Color(0.18, 0.16, 0.20, 0.22)
 		var mid_y := gy + gh / 2
@@ -675,20 +675,20 @@ static func _draw_theme_props(img: Image, w: int, h: int, gy: int, group_key: St
 		_draw_brass_gear(img, 18 if not flip else w - 18, gy - (22 if is_card else 30), 10 if is_card else 15, pal)
 		if not is_card:
 			_draw_brass_gear(img, w - 24 if not flip else 24, gy - 20, 11, pal)
-	elif group_key == "Knight" and human:
+	elif group_key == "knight" and human:
 		# 城垣石基白壁瓦塀 + 松枝
 		_draw_castle_wall(img, 0 if not flip else w - (30 if is_card else 62), gy, 30 if is_card else 62, 22 if is_card else 32, pal)
 		_draw_pine_bough(img, w - 16 if not flip else 14, gy, 28 if is_card else 44, pal)
-	elif group_key == "Ranger" and human:
+	elif group_key == "ranger" and human:
 		# 枫林古道 + 远方木制物见橹
 		_draw_blossom_tree(img, 10 if not flip else w - 22, gy, 30 if is_card else 48, pal)
 		if not is_card:
 			_draw_watchtower(img, w - 38 if not flip else 16, gy, pal)
-	elif group_key == "Warlock" and human:
+	elif group_key == "mage" and human:
 		# 古社朱栏 + 点灯石灯笼
 		_draw_stone_lantern_or_tomb(img, 14 if not flip else w - 24, gy, pal, false, maxi(1, db), is_card)
 		_draw_torii(img, w - (32 if is_card else 50) if not flip else 10, gy, 24 if is_card else 38, 28 if is_card else 42, pal.accent, pal.accent.lightened(0.14), INK, false)
-	elif group_key == "Assassin" and human:
+	elif group_key == "rogue" and human:
 		# 夜雾竹庭 + 暖灯障子远檐
 		_draw_bamboo_cluster(img, 10 if not flip else w - 20, gy, 34 if is_card else 52, pal)
 		_draw_shoji_eave(img, w - (28 if is_card else 52) if not flip else 0, gy, 28 if is_card else 52, 24 if is_card else 36, pal, true)

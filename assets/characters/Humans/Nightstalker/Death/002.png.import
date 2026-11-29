@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cp37jha6uxji3"
+path="res://.godot/imported/002.png-d2d5173bced8b5fd00cbb536dbb28359.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Nightstalker/Death/002.png"
+dest_files=["res://.godot/imported/002.png-d2d5173bced8b5fd00cbb536dbb28359.res"]
+
+[params]
+
+process/fix_alpha_border=true

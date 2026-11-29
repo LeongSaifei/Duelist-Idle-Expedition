@@ -1,0 +1,9 @@
+{
+  "caption": "打开目录",
+  "gesture": "账单目录前封轻轻展开，内页可见",
+  "duration": 0.85,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "folder"
+}

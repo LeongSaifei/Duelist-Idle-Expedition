@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dyvgdkrtbeyek"
+path="res://.godot/imported/002.png-53b74da5b35fc2bc13437f6640922043.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Spellblade/Dash/002.png"
+dest_files=["res://.godot/imported/002.png-53b74da5b35fc2bc13437f6640922043.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bxy88xx5u6upg"
+path="res://.godot/imported/002.png-a4b7d419bbfd640bae074e94d30afd3d.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/RiftColossus/Rift_Open/002.png"
+dest_files=["res://.godot/imported/002.png-a4b7d419bbfd640bae074e94d30afd3d.res"]
+
+[params]
+
+process/fix_alpha_border=true

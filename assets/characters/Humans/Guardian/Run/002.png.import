@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cw5mr2lg4hhih"
+path="res://.godot/imported/002.png-7ad1966211a63aee35899bc2c9ad28ed.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Guardian/Run/002.png"
+dest_files=["res://.godot/imported/002.png-7ad1966211a63aee35899bc2c9ad28ed.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -30,7 +30,7 @@ def main():
         image.thumbnail((56, 56), Image.Resampling.NEAREST)
         atlas.alpha_composite(image, (column * 64 + 32 - image.width // 2, row * 64 + 58 - image.height))
         entries[name] = {"region": [column * 64, row * 64, 64, 64], "foot": [32, 58], "source_region": list(bounds)}
-    colors = json.loads((ROOT / "assets/ui/icons/source/expedition/landmarks.palette.json").read_text())["colors"]
+    colors = json.loads((ROOT / "assets/icons/expedition/landmarks/originals/landmarks.palette.json").read_text())["colors"]
     colors += [[246, 215, 156], [213, 150, 88], [255, 243, 201]]
     channels = [channel for color in colors for channel in color]
     palette = Image.new("P", (1, 1))

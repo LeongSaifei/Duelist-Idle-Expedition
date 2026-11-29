@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dsul3bk4ei82r"
+path="res://.godot/imported/005.png-99e5560b8aa68e14b72b4e60c0cbe4c9.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/PhantomThief/Run/005.png"
+dest_files=["res://.godot/imported/005.png-99e5560b8aa68e14b72b4e60c0cbe4c9.res"]
+
+[params]
+
+process/fix_alpha_border=true

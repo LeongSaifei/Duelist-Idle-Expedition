@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://b7e6dpp48ipv6"]
 
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/deco/grass.tres" id="art_0"]
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/deco/moss_rock.tres" id="art_1"]
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/deco/flowers.tres" id="art_2"]
-[ext_resource type="Texture2D" path="res://assets/animations/backgrounds/textures/deco/leaves.tres" id="art_3"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/animations/textures/deco/grass.tres" id="art_0"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/animations/textures/deco/moss_rock.tres" id="art_1"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/animations/textures/deco/flowers.tres" id="art_2"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/animations/textures/deco/leaves.tres" id="art_3"]
 [ext_resource type="Script" uid="uid://che10fifd4dvp" path="res://scripts/views/camp/camp_scenery.gd" id="script"]
 
 [ext_resource type="Shader" path="res://assets/ui/shaders/camp_foliage.gdshader" id="foliage_shader"]

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://d3cy8qoe7gnth"
+path="res://.godot/imported/004.png-2684c52d2329a9ccc3ae1be23f03cd7c.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Hydra/Walk/004.png"
+dest_files=["res://.godot/imported/004.png-2684c52d2329a9ccc3ae1be23f03cd7c.res"]
+
+[params]
+
+process/fix_alpha_border=true

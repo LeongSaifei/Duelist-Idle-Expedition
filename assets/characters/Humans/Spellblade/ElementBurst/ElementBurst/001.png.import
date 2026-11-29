@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://yhlinlyog38f"
+path="res://.godot/imported/001.png-1455c5e91534275db0460d1c6913ffc0.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Spellblade/ElementBurst/ElementBurst/001.png"
+dest_files=["res://.godot/imported/001.png-1455c5e91534275db0460d1c6913ffc0.res"]
+
+[params]
+
+process/fix_alpha_border=true

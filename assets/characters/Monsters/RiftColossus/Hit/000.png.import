@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cqslxfh7mtf5h"
+path="res://.godot/imported/000.png-484557029a0ad970001a05a13680a18d.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/RiftColossus/Hit/000.png"
+dest_files=["res://.godot/imported/000.png-484557029a0ad970001a05a13680a18d.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://creg1w8crgygc"
+path="res://.godot/imported/000.png-c630a02b847d22edcf893ac6c43d308e.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/CrabBrute/Walk/000.png"
+dest_files=["res://.godot/imported/000.png-c630a02b847d22edcf893ac6c43d308e.res"]
+
+[params]
+
+process/fix_alpha_border=true

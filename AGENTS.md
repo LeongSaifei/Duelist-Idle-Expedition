@@ -9,11 +9,11 @@
 新增功能、改界面、加物品/NPC/职业或改文档前，先查阅 [术语词典与文案规范](docs/GLOSSARY.md)：
 
 - **有新术语必更新词典（三同步铁律）**：凡新增或修改任何游戏术语（资材、职业、角色正式名、页面/建筑/工位、物品/刀铭/药油/技艺/信物/珍玩套组、品质档位、NPC/头衔/互动动作、地域、图鉴分卷、功绩分类、气候系统等），**必须同步完成三件事**：
-  1. 更新运行时唯一真相源：`scripts/contracts/glossary.gd`（含 `RETIRED_TERMS` 与 `validate_self()`）、`scripts/contracts/copy_format.gd`、`scripts/contracts/copy_catalog.gd`；100 位角色/魔物正式名只改 `docs/animation/sprite/sprite_list.xlsx` 并运行 `python3 tools/sprite_cleanup/sync_character_names.py`；
+  1. 更新运行时唯一真相源：`scripts/contracts/glossary.gd`（含 `RETIRED_TERMS` 与 `validate_self()`）、`scripts/contracts/copy_format.gd`、`scripts/contracts/copy_catalog.gd`；100 位角色/魔物正式名只改 `data/characters.json` 并运行 `python3 tools/check_characters.py`；
   2. 运行 `python3 tools/check_glossary.py --write-docs` 生成 [docs/GLOSSARY.md](docs/GLOSSARY.md) 的术语表，并更新对应业务文档；
   3. 提交或同步前必跑 `python3 tools/check_glossary.py --docs` 与回归测试通过。**严禁只在单个页面或文档里私自造词或改名。**
 - **术语雅而短、文案白而明**：固定专名保持和风精炼且全仓单源引用；说明、空态引导、操作提示、拦截反馈与 NPC 互动说明必须通俗易懂、一句讲清（收口至 `CopyCatalog` 或 `CampNpcs.action_plain_ui()`，单条非指南文案 ≤ 75 字、零淘汰词）。NPC 小茶托顶栏只显纯净姓名与情谊（不拼冗长 `姓名 · 职业`），悬停必配和纸白话说明与消耗图标（`Artifacts.draw_action_slip()`）。
-- **槽位 / 职业 / 系谱 / 立绘四层边界**：招贤馆、居所、远征、战斗、战报与招募账本统一经 `Data.slot_hero()` / `Data.visual_name()` 按 `visual_id` 显示 `character_names.gd` 中的唯一正式名（确保 12 槽位零重名、与图鉴 100% 同名）。历史随机 `nickname` 仅保留旧档兼容、**严禁显示**；系谱（美术分类）与职业（数值模板）并非 1:1，不得混用。
+- **角色与职业**：角色表 `data/characters.json` 统一提供正式名及分类，人物仅按六个职业分组，魔物按族群分组。存档使用稳定标识；各页按角色正式名展示。
 
 ---
 
@@ -48,7 +48,7 @@
 
 新增、移动、重命名、归档或重新生成素材之前，先阅读 [素材整理规范](docs/ASSET_ORGANIZATION.md)：
 
-- **目录与职责分离**：动画根目录必须是 `assets/animations/`（复数，禁建 `assets/animation/`）；图标原图放 `assets/ui/icons/source/`、序列帧/图集放 `assets/ui/icons/frames/` 并在 `source/catalog.json` 登记，禁止新增 `icons/samurai/` 类风格前缀层；图标 Godot 动画放 `assets/animations/icons/`，PNG/SVG 不得混入。角色现役类别仅限 `Humans` / `Monsters`（灵宠已归档，不得恢复）。
+- **目录与职责分离**：角色图片、动画及特效同存于 `assets/characters/{Humans,Monsters}/<角色>/`；图标以 `assets/icons/<用途>/<名字>/icon.svg|png` 注册，同目录可放 `hover.png` 与 `icon.json`；专题图集在对应包内维护。运行 `python3 tools/icons/build_icon_index.py` 生成运行索引。背景动画位于 `assets/backgrounds/animations/`。角色现役类别仅限 `Humans` / `Monsters`（灵宠已归档，不得恢复）。
 - **路径变更同步**：移动资源须保留 `.import` / `.uid` 身份，同步更新生成器、运行引用、清单、测试与文档并由 Godot 重新导入；不得破坏帧序、循环、速度、像素密度、锚点或透明背景。
 - **过时素材归档与仓库清洁**：经全仓脚本、场景、测试与 UID 核验零引用的过时素材/脚本，连同 `.import` / `.uid` 按原路径归档至 `archive/<category>/<name>_YYYYMMDD/`，附 `README.md` 与 SHA-256 `archive_manifest.json`（排除 `.DS_Store`）并更新 [archive/README.md](archive/README.md)。**严禁改动受哈希保护的历史归档**（`archive/character_assets_20261026/`、`archive/retired_familiars_20261111/`、`archive/ui/almanac_stamp_generators_20261128/`）。岁时印章的素材 README 与现行生成脚本由素材门禁检查，后续改稿复用生成脚本。`docs/`、`archive/`、`outputs/`、`artifacts/` 须保持 `.gdignore`，禁止在 `docs/` 残留 `.import` / `.uid`；本地缓存、截图与构建产物统一放 `.godot/`、`.tools/`、`.local/`，严禁提交。
 
@@ -56,10 +56,10 @@
 
 ## 5. 并行 Worktree 协作与变更验收
 
-- **并行工作树防覆盖纪律**：独立任务在独立 worktree 开发；向主工作区同步前必须先比对文件修改时间与 `diff`，遇并发改动必须执行无损三路合并，严禁盲目整文件覆盖。二进制表 `docs/animation/sprite/sprite_list.xlsx` 严禁用旧分支整表覆盖，必须基于主分支最新表增量修改后重跑 `sync_character_names.py`。
+- **并行工作树防覆盖纪律**：独立任务在独立 worktree 开发；向主工作区同步前必须先比对文件修改时间与 `diff`，遇并发改动必须执行无损三路合并，严禁盲目整文件覆盖。角色表按记录增量合并。
 - **必过验收清单**（完整专项命令见 [检查与验收](docs/development/testing.md) 与 [工程规范](docs/development/engineering-standards.md)）：
   - **一键 QA 门禁**：日常开发跑 `python3 tools/run_qa.py`（静态门禁 + 5 套核心 Godot 回归），合并/重大改动前跑 `python3 tools/run_qa.py --full`（含 `test_runner.gd`、`--import` UID 查重与棋盘/背景套件）；
   - **工程规范与棘轮门禁**：`python3 tools/check_engineering_standards.py`（零 Autoload / 字体与音频总线单源 / `.gdignore` / 快照只读纯度硬阻断 + 超大脚本行数/`StyleBoxFlat.new()`/`create_tween()` 棘轮只降不升）；
-  - **术语与名表**：`python3 tools/check_glossary.py --docs` 与 `python3 tools/sprite_cleanup/sync_character_names.py --check`；
+  - **术语与名表**：`python3 tools/check_glossary.py --docs` 与 `python3 tools/check_characters.py`；
   - **素材与归档**：`python3 tools/check_asset_layout.py`、Godot 无头导入（`--headless --path . --editor --import --quit`）；涉及角色目录或历史归档时加跑 `python3 tools/sprite_cleanup/verify_current.py --archive`；
   - **视觉与文档**：UI 改动须截取实机运行图逐页复核光影、对比度与排版；功能、接口、存档版本或目录变更须同步更新对应文档，确认相对链接有效且 `git diff --check` 无告警。

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cn50srum7uga8"
+path="res://.godot/imported/002.png-919c17fcd13821b3714d862de2787ef2.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/CosmicWeaver/Attack/002.png"
+dest_files=["res://.godot/imported/002.png-919c17fcd13821b3714d862de2787ef2.res"]
+
+[params]
+
+process/fix_alpha_border=true

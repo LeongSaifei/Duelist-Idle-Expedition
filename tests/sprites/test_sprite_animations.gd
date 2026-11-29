@@ -10,7 +10,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(
-		"res://assets/animations/characters/catalog.json"))
+		"res://assets/characters/catalog.json"))
 	for role in catalog["roles"]:
 		var frames := load(role["resource"]) as SpriteFrames
 		check(frames != null, "SpriteFrames loads: " + role["id"])
@@ -54,9 +54,9 @@ func _run() -> void:
 		["Humans/Ranger/Marksman", "arrow_static", 1],
 		["Humans/Ranger/Marksman", "arrow_move", 2],
 	]:
-		var resource := load("res://assets/animations/characters/%s/sprite_frames.tres" % sample[0]) as SpriteFrames
+		var resource := preload("res://scripts/views/shared/character_library.gd").new(true).frames(sample[0])
 		check(resource.get_frame_count(sample[1]) == sample[2], "Rectangular sheet: " + sample[0] + "/" + sample[1])
-	var actor := load("res://assets/animations/characters/Humans/Assassin/Assassin/animated_sprite.tscn").instantiate() as AnimatedSprite2D
+	var actor := load("res://assets/characters/Humans/Assassin/animated_sprite.tscn").instantiate() as AnimatedSprite2D
 	root.add_child(actor)
 	actor.speed_scale = 20
 	actor.play("death")

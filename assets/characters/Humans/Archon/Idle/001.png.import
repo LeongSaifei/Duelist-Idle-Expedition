@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://pxg6s3x2s83q"
+path="res://.godot/imported/001.png-73ba33eb9c6a792af8bb5118bfda2fb6.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Archon/Idle/001.png"
+dest_files=["res://.godot/imported/001.png-73ba33eb9c6a792af8bb5118bfda2fb6.res"]
+
+[params]
+
+process/fix_alpha_border=true

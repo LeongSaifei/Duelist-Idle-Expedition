@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://o3vvrfrm2oag"
+path="res://.godot/imported/002.png-de63762a20de120f0c60ad3ecc4366c5.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Electromancer/Float/002.png"
+dest_files=["res://.godot/imported/002.png-de63762a20de120f0c60ad3ecc4366c5.res"]
+
+[params]
+
+process/fix_alpha_border=true

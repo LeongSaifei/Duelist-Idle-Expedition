@@ -1,0 +1,9 @@
+{
+  "caption": "恢复存档",
+  "gesture": "存档卷页展开，恢复箭头沿弧线回转",
+  "duration": 0.9,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "restore"
+}

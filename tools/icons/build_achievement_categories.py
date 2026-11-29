@@ -1,4 +1,4 @@
-"""Normalize five image_gen originals onto one shared category-icon pixel grid.
+"""Normalize the image_gen originals onto one shared category-icon pixel grid.
 
 Only transparent crop, nearest resampling and padding; originals stay unchanged.
 Run with Pillow installed: python3 tools/icons/build_achievement_categories.py
@@ -7,19 +7,16 @@ from pathlib import Path
 import hashlib
 import json
 from PIL import Image
-from icon_paths import source_file, frame_file, relative
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / 'assets/ui/icons/source'
-FRAMES = ROOT / 'assets/ui/icons/frames'
+SOURCE = ROOT / 'assets/icons/achievements/categories/originals'
+FRAMES = ROOT / 'assets/icons/achievements/categories'
 
 def main():
-    plan = json.loads((SOURCE / 'achievement_categories/prompts.json').read_text())
-    originals = json.loads((SOURCE / 'manifest.json').read_text())
-    frames = json.loads((FRAMES / 'manifest.json').read_text())
+    plan = json.loads((SOURCE / 'prompts.json').read_text())
     entries = {}
     for job in plan['entries']:
-        source = source_file(job['id'])
+        source = SOURCE / job['source']
         original = Image.open(source).convert('RGBA')
         alpha = original.getchannel('A')
         if alpha.getextrema()[0] != 0:
@@ -33,21 +30,17 @@ def main():
         canvas = Image.new('RGBA', (48, 48))
         canvas.alpha_composite(image, ((48-image.width)//2, (48-image.height)//2))
         canvas = canvas.resize((96, 96), Image.Resampling.NEAREST)
-        destination = frame_file(job['id'])
+        destination = FRAMES / (job['id'] + '.png')
         destination.parent.mkdir(parents=True, exist_ok=True)
         canvas.save(destination, optimize=True)
         metadata = {'caption': job['caption'], 'kind': 'static_category',
-                    'atlas': relative(job['id'], 'frames'), 'region': [0, 0, 96, 96],
-                    'source': relative(job['id'], 'source'), 'source_crop': list(bounds),
+                    'atlas': destination.relative_to(ROOT / 'assets/icons').as_posix(), 'region': [0, 0, 96, 96],
+                    'source': source.relative_to(ROOT / 'assets/icons').as_posix(), 'source_crop': list(bounds),
                     'design_grid': [48, 48], 'logical_size': 26,
                     'source_sha256': hashlib.sha256(source.read_bytes()).hexdigest(),
                     'sha256': hashlib.sha256(destination.read_bytes()).hexdigest()}
-        originals[job['id']] = job['caption']
-        frames[job['id']] = metadata
         entries[job['id']] = metadata
-    for path, data in [(SOURCE/'manifest.json', originals), (FRAMES/'manifest.json', frames),
-                       (FRAMES/'achievement_categories/manifest.json', entries)]:
-        path.write_text(json.dumps(data, ensure_ascii=False, indent=2)+'\n')
+    (FRAMES / "manifest.json").write_text(json.dumps(entries, ensure_ascii=False, indent=2) + "\n")
     print(f'ACHIEVEMENT CATEGORIES COMPILED: {len(entries)} transparent 96px icons, shared 48px design grid')
 
 if __name__ == '__main__':

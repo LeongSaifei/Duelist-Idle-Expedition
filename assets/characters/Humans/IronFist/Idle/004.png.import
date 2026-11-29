@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b6x7yigw4atms"
+path="res://.godot/imported/004.png-e18dc2623e17edbb6bd5d4b4030c6b36.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/IronFist/Idle/004.png"
+dest_files=["res://.godot/imported/004.png-e18dc2623e17edbb6bd5d4b4030c6b36.res"]
+
+[params]
+
+process/fix_alpha_border=true

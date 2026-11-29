@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://c1s5x8struoa6"
+path="res://.godot/imported/000.png-a992d516b9f799c3030d55b1da6549b0.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/ShieldDrone/MatrixShield/MatrixShield/000.png"
+dest_files=["res://.godot/imported/000.png-a992d516b9f799c3030d55b1da6549b0.res"]
+
+[params]
+
+process/fix_alpha_border=true

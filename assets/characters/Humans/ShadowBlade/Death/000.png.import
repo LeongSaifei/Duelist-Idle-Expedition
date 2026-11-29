@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://df55xg05jihuu"
+path="res://.godot/imported/000.png-9642e7d4c65584f5289d1a93f64c31c1.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/ShadowBlade/Death/000.png"
+dest_files=["res://.godot/imported/000.png-9642e7d4c65584f5289d1a93f64c31c1.res"]
+
+[params]
+
+process/fix_alpha_border=true

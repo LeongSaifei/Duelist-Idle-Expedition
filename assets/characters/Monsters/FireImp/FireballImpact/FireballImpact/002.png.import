@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dpaojqbogpb5h"
+path="res://.godot/imported/002.png-9d91f6891e6347da3342c0a2d98a23cd.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/FireImp/FireballImpact/FireballImpact/002.png"
+dest_files=["res://.godot/imported/002.png-9d91f6891e6347da3342c0a2d98a23cd.res"]
+
+[params]
+
+process/fix_alpha_border=true

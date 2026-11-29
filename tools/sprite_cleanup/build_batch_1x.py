@@ -21,7 +21,7 @@ from typing import Any
 import numpy as np
 from PIL import Image, ImageOps
 
-from asset_paths import ROOT, RUNTIME_ANIMATIONS, RUNTIME_SPRITES
+from asset_paths import character_path, ROOT, RUNTIME_ANIMATIONS, RUNTIME_SPRITES
 import compose_action_1x
 import migrate_vfx_1x
 import pixelize_1x
@@ -47,7 +47,7 @@ def _vfx_source_dir(rel_subpath: str) -> Path:
     archived = BACKUP_DIR / "assets/sprites" / rel_subpath
     if archived.is_dir() and any(archived.glob("*.png")):
         return archived
-    return RUNTIME_SPRITES / rel_subpath
+    return RUNTIME_SPRITES / character_path(rel_subpath)
 
 
 def _extract_master(src_path: Path, dst_path: Path, bg_tolerance: float = 36.0) -> Path:
@@ -136,7 +136,7 @@ def _resolve_folder_case(role_id: str, action_name: str) -> str:
     """Preserve exact folder capitalization from archived/runtime sprite_frames.tres or filesystem."""
     import re
     for tres_base in (BACKUP_DIR / "assets/animations/characters", RUNTIME_ANIMATIONS):
-        tres = tres_base / role_id / "sprite_frames.tres"
+        tres = tres_base / (character_path(role_id) if tres_base == RUNTIME_ANIMATIONS else role_id) / "sprite_frames.tres"
         if tres.is_file():
             text = tres.read_text(encoding="utf-8")
             ext = {m.group(2): m.group(1) for m in re.finditer(r'\[ext_resource\s+[^\]]*path="([^"]+)"[^\]]*id="([^"]+)"', text)}
@@ -145,11 +145,11 @@ def _resolve_folder_case(role_id: str, action_name: str) -> str:
                 tm = re.search(r'ExtResource\("([^"]+)"\)', m.group(1))
                 if tm and tm.group(1) in ext:
                     uri = ext[tm.group(1)]
-                    prefix = f"res://assets/sprites/{role_id}/"
+                    prefix = (f"res://assets/characters/{character_path(role_id)}/" if tres_base == RUNTIME_ANIMATIONS else f"res://assets/sprites/{role_id}/")
                     if uri.startswith(prefix):
                         return uri[len(prefix):].split("/", 1)[0]
     for root_base in (BACKUP_DIR / "assets/sprites", RUNTIME_SPRITES):
-        d = root_base / role_id
+        d = root_base / (character_path(role_id) if root_base == RUNTIME_SPRITES else role_id)
         if d.is_dir():
             for child in sorted(d.iterdir()):
                 if child.is_dir() and child.name.lower() == action_name.lower():

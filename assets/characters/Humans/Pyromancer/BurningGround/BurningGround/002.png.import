@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://deaj0wxsbkda"
+path="res://.godot/imported/002.png-aaa0ec386402bee2422318fce83b53bd.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Pyromancer/BurningGround/BurningGround/002.png"
+dest_files=["res://.godot/imported/002.png-aaa0ec386402bee2422318fce83b53bd.res"]
+
+[params]
+
+process/fix_alpha_border=true

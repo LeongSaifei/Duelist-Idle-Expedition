@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b5x0d8b5qqcu0"
+path="res://.godot/imported/001.png-1f9d402b1a5526f05c5023c869fda48f.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/AnglerCultist/Hit/001.png"
+dest_files=["res://.godot/imported/001.png-1f9d402b1a5526f05c5023c869fda48f.res"]
+
+[params]
+
+process/fix_alpha_border=true

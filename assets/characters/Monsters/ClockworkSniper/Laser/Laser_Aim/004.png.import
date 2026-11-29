@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://co6wajn3q5lsl"
+path="res://.godot/imported/004.png-90b484a820d2ff40b90d97b5a61e6a4c.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/ClockworkSniper/Laser/Laser_Aim/004.png"
+dest_files=["res://.godot/imported/004.png-90b484a820d2ff40b90d97b5a61e6a4c.res"]
+
+[params]
+
+process/fix_alpha_border=true

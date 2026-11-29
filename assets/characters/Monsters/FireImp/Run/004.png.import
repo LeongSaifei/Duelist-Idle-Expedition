@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://c3yr5hh5u2mgu"
+path="res://.godot/imported/004.png-9fb50cb4c69aebaa1aba1190b858e0c9.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/FireImp/Run/004.png"
+dest_files=["res://.godot/imported/004.png-9fb50cb4c69aebaa1aba1190b858e0c9.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://r3itiiaycqsa"
+path="res://.godot/imported/005.png-df2b54b348e6cea99339528ae158cdfe.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/BrimstoneDemon/Death/005.png"
+dest_files=["res://.godot/imported/005.png-df2b54b348e6cea99339528ae158cdfe.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://ked4rq33jshc"
+path="res://.godot/imported/003.png-d4e95b67ffdef902518aaa764ebc1729.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/MadChemist/Death/003.png"
+dest_files=["res://.godot/imported/003.png-d4e95b67ffdef902518aaa764ebc1729.res"]
+
+[params]
+
+process/fix_alpha_border=true

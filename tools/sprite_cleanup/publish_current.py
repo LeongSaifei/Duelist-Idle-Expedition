@@ -10,7 +10,7 @@ import re
 import shutil
 from configure_pose_imports import configure
 from PIL import Image
-from asset_paths import ROOT, ARCHIVE, SOURCE_SPRITES, RUNTIME_SPRITES, RUNTIME_ANIMATIONS, V1, V3, resolve_version, version_dir
+from asset_paths import character_path, ROOT, ARCHIVE, SOURCE_SPRITES, RUNTIME_SPRITES, RUNTIME_ANIMATIONS, V1, V3, resolve_version, version_dir
 from asset_paths import active_catalog
 
 
@@ -76,7 +76,7 @@ def publish(snapshot=None, color_mode='unfiltered'):
             source = resolve_version(uri)
             # Both retained legacy and final graded assets share this structure.
             relative = Path(uri.split('/sprites/', 1)[1])
-            target_uri = 'res://assets/sprites/' + relative.as_posix()
+            target_uri = 'res://assets/characters/' + character_path(relative.as_posix())
             expected = {'sha256': sha(source), 'source_archive': str(source.relative_to(ROOT)),
                         'source_sha256': sha(source)}
             if target_uri in images and images[target_uri] != expected:
@@ -97,7 +97,7 @@ def publish(snapshot=None, color_mode='unfiltered'):
             raise ValueError('Working export omits published resources; use per-character publishing instead: ' + repr(sorted(missing)[:8]))
     # All input hashes and contracts have been checked before updating runtime files.
     for uri, image in images.items():
-        relative = Path(uri.removeprefix('res://assets/sprites/'))
+        relative = Path(uri.removeprefix('res://assets/characters/'))
         target = RUNTIME_SPRITES / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / image['source_archive'], target)
@@ -107,7 +107,7 @@ def publish(snapshot=None, color_mode='unfiltered'):
             shutil.copyfile(original_import, target_import)
     configure(RUNTIME_SPRITES)
     for role, text, scene_text, replacements in prepared:
-        target = RUNTIME_ANIMATIONS / role['id']
+        target = RUNTIME_ANIMATIONS / character_path(role['id'])
         target.mkdir(parents=True, exist_ok=True)
         for old, new in replacements.items():
             text = text.replace('path="'+old+'"', 'path="'+new+'"')
@@ -116,18 +116,18 @@ def publish(snapshot=None, color_mode='unfiltered'):
         text = text.replace('[resource]\n', '[resource]\nmetadata/pixel_density = '+str(float(role.get('pixel_density', 1)))+'\n', 1)
         (target / 'sprite_frames.tres').write_text(text)
         source_scene = role['resource']
-        new_resource = 'res://assets/animations/characters/' + role['id'] + '/sprite_frames.tres'
+        new_resource = 'res://assets/characters/' + character_path(role['id']) + '/sprite_frames.tres'
         scene_text = re.sub(r'\s+uid="uid://[^\"]+"', '', scene_text)
         (target / 'animated_sprite.tscn').write_text(scene_text.replace(source_scene, new_resource))
     for filename, source in [('catalog.json', V1), ('gallery_catalog.json', V3)]:
         values = active_catalog(json.loads((source / filename).read_text()))
         for role in values['roles']:
-            role['resource'] = 'res://assets/animations/characters/' + role['id'] + '/sprite_frames.tres'
-            role['scene'] = 'res://assets/animations/characters/' + role['id'] + '/animated_sprite.tscn'
+            role['resource'] = 'res://assets/characters/' + character_path(role['id']) + '/sprite_frames.tres'
+            role['scene'] = 'res://assets/characters/' + character_path(role['id']) + '/animated_sprite.tscn'
             role['pixel_density'] = signatures[role['id']]['pixel_density']
             for action in role['animations']:
                 if 'source' in action:
-                    action['source'] = 'res://assets/sprites/' + action['source'].split('/sprites/', 1)[1]
+                    action['source'] = 'res://assets/characters/' + character_path(action['source'].split('/sprites/', 1)[1])
         (RUNTIME_ANIMATIONS / filename).write_text(json.dumps(values, ensure_ascii=False, indent=2)+'\n')
     manifest = {'schema_version': 1, 'roles': signatures, 'images': images,
                 'archive': str(ARCHIVE.relative_to(ROOT)), 'character_count': catalog['character_count'],

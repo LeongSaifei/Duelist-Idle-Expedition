@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://5j3txxkkvp07"
+path="res://.godot/imported/002.png-627462ecf83b009b818d15444566a3ac.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/TeslaCore/Death/002.png"
+dest_files=["res://.godot/imported/002.png-627462ecf83b009b818d15444566a3ac.res"]
+
+[params]
+
+process/fix_alpha_border=true

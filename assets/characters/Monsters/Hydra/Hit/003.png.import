@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cjbwwp0as1co8"
+path="res://.godot/imported/003.png-ee394c5062ae94ea1b705c9dd166a433.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Hydra/Hit/003.png"
+dest_files=["res://.godot/imported/003.png-ee394c5062ae94ea1b705c9dd166a433.res"]
+
+[params]
+
+process/fix_alpha_border=true

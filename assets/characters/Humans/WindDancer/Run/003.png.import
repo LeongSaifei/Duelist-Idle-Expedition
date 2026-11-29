@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://d2phys5wsv85b"
+path="res://.godot/imported/003.png-5511b4577a6c2a6d061783a42b5d311c.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/WindDancer/Run/003.png"
+dest_files=["res://.godot/imported/003.png-5511b4577a6c2a6d061783a42b5d311c.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://coxnv28wfsje5"
+path="res://.godot/imported/000.png-e0adc3abec35abd733685c51e29fd983.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Sharpshooter/SniperArrow/SniperArrow/000.png"
+dest_files=["res://.godot/imported/000.png-e0adc3abec35abd733685c51e29fd983.res"]
+
+[params]
+
+process/fix_alpha_border=true

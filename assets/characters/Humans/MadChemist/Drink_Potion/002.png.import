@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://3yoekyutgsaq"
+path="res://.godot/imported/002.png-770f7d3c564147b70717e451b9b786ab.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/MadChemist/Drink_Potion/002.png"
+dest_files=["res://.godot/imported/002.png-770f7d3c564147b70717e451b9b786ab.res"]
+
+[params]
+
+process/fix_alpha_border=true

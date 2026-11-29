@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://s60ocuppw0uh"
+path="res://.godot/imported/000.png-1cb187ab3d0004a7eab9ec2362f56086.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/BrimstoneDemon/Idle/000.png"
+dest_files=["res://.godot/imported/000.png-1cb187ab3d0004a7eab9ec2362f56086.res"]
+
+[params]
+
+process/fix_alpha_border=true

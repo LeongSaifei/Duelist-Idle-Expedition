@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://diobg47h0e1uw"
+path="res://.godot/imported/002.png-9dd8c2ec34bd9fa004eb224d35a189b4.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Pyromaniac/Death/002.png"
+dest_files=["res://.godot/imported/002.png-9dd8c2ec34bd9fa004eb224d35a189b4.res"]
+
+[params]
+
+process/fix_alpha_border=true

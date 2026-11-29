@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b488uy5n1gig0"
+path="res://.godot/imported/002.png-2f348be88ea13d619fce840f8329d49a.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Shinobi/Death/002.png"
+dest_files=["res://.godot/imported/002.png-2f348be88ea13d619fce840f8329d49a.res"]
+
+[params]
+
+process/fix_alpha_border=true

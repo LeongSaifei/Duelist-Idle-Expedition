@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dgb2hv1irm6th"
+path="res://.godot/imported/002.png-2326b531c7ce95a26822856b8389e646.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/AnglerCultist/Death/002.png"
+dest_files=["res://.godot/imported/002.png-2326b531c7ce95a26822856b8389e646.res"]
+
+[params]
+
+process/fix_alpha_border=true

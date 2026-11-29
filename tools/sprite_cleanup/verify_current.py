@@ -23,13 +23,13 @@ def main():
     manifest = json.loads((RUNTIME_ANIMATIONS / 'asset_manifest.json').read_text())
     for uri, expected in manifest['images'].items():
         path = ROOT / uri.removeprefix('res://')
-        assert uri.startswith('res://assets/sprites/'), uri
+        assert uri.startswith('res://assets/characters/'), uri
         assert hashlib.sha256(path.read_bytes()).hexdigest() == expected['sha256'], path
     for filename in ['catalog.json', 'gallery_catalog.json']:
         catalog = json.loads((RUNTIME_ANIMATIONS / filename).read_text())
         for role in catalog['roles']:
-            assert role['resource'].startswith('res://assets/animations/characters/'), role['id']
-            assert role['scene'].startswith('res://assets/animations/characters/'), role['id']
+            assert role['resource'].startswith('res://assets/characters/'), role['id']
+            assert role['scene'].startswith('res://assets/characters/'), role['id']
     for path in RUNTIME_ANIMATIONS.rglob('*'):
         if path.suffix not in ['.tres', '.tscn']:
             continue

@@ -1,0 +1,9 @@
+{
+  "caption": "设置",
+  "gesture": "旧金属齿轮围绕固定铜轴转动",
+  "duration": 0.9,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "settings"
+}

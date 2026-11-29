@@ -3,8 +3,8 @@ extends SceneTree
 
 const Catalog = preload("res://scripts/models/codex_almanac_catalog.gd")
 
-const ATLAS_PATH := "res://assets/ui/icons/source/almanac/stamps.png"
-const TABLE_PATH := "res://assets/ui/codex/almanac_stamps.tres"
+const ATLAS_PATH := "res://assets/icons/almanac/stamps.png"
+const TABLE_PATH := "res://assets/icons/almanac/stamps.tres"
 const CELL := Vector2i(24, 24)
 const COLUMNS := 16
 

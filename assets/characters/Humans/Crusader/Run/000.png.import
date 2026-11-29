@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://duw705nplulhs"
+path="res://.godot/imported/000.png-c4f209426a505ea1382c34f6811f1227.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Crusader/Run/000.png"
+dest_files=["res://.godot/imported/000.png-c4f209426a505ea1382c34f6811f1227.res"]
+
+[params]
+
+process/fix_alpha_border=true

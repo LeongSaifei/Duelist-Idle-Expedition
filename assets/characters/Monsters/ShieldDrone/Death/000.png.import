@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://ixrlae3f003j"
+path="res://.godot/imported/000.png-902c348a918c66d4d177b5ac7599df02.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/ShieldDrone/Death/000.png"
+dest_files=["res://.godot/imported/000.png-902c348a918c66d4d177b5ac7599df02.res"]
+
+[params]
+
+process/fix_alpha_border=true

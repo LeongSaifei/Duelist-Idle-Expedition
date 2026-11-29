@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://d70o1c7cvffe"
+path="res://.godot/imported/005.png-972798e54ca029a16e75c1059ea72363.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Hydra/Death/005.png"
+dest_files=["res://.godot/imported/005.png-972798e54ca029a16e75c1059ea72363.res"]
+
+[params]
+
+process/fix_alpha_border=true

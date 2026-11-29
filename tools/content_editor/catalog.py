@@ -21,7 +21,7 @@ from copy_terms import read_terms, resolve, supports_copy, DESCRIPTION_FIELDS
 SHOP = "data/bag_shop.json"
 NAMES = "data/copy/item_names.json"
 DESCS = "data/copy/item_descs.json"
-ICON_SCRIPT = "scripts/views/shared/item_icons.gd"
+ICON_SCRIPT = "assets/icons/items/pack.json"
 ITEM_FILES = (SHOP, NAMES, DESCS)
 EDITOR_MODULES = {"items", "terms", "copy", "stages", *people.MODULES, *editorial.MODULES}
 FIELD_NAMES = (
@@ -107,13 +107,7 @@ class Catalog:
         self.cache_dir = root / ".local/content-editor"
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         self.journal = self.cache_dir / "pending.json"
-        self.icons = {
-            key: [int(x), int(y)]
-            for key, x, y in re.findall(
-                r'"(\w+)": Vector2i\((\d+), (\d+)\)',
-                (root / ICON_SCRIPT).read_text(encoding="utf-8"),
-            )
-        }
+        self.icons = json.loads((root / ICON_SCRIPT).read_text(encoding="utf-8"))["cells"]
         self.recover()
 
     def recover(self):
@@ -347,7 +341,7 @@ class Catalog:
         if module in people.MODULES:
             needle = json.dumps(key, ensure_ascii=False)
             paths = [
-                self.root / p for p in people.SOURCES[module] if not p.endswith(".xlsx")
+                self.root / p for p in people.SOURCES[module]
             ]
         elif module in editorial.MODULES:
             row = next(
@@ -361,7 +355,7 @@ class Catalog:
             if row is None:
                 raise ValueError("未知条目")
             needle = json.dumps(key.rsplit("/", 1)[-1], ensure_ascii=False)
-            paths = [self.root / p for p in row["files"] if not p.endswith(".xlsx")]
+            paths = [self.root / p for p in row["files"]]
         elif module == "stages":
             if key not in stages.ids(
                 json.loads((self.root / stages.CAMPAIGN).read_bytes())

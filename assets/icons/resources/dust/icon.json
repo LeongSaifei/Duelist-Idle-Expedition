@@ -1,0 +1,9 @@
+{
+  "caption": "晶尘",
+  "gesture": "晶尘从袋口缓缓悬起再落下",
+  "duration": 1.05,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "dust"
+}

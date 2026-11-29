@@ -4,7 +4,7 @@
 
 居所承载旅团成员的**多楼层活态町家大厅浏览、等级修习、天赋查阅与装备淬炼**，严格运行于 `1120 × 700` 无顶栏固定画布（管理窗口 `unresizable = true`，小屏按比例整体缩放而非重排）。旧版居所内「人物 / 怪物」切签、顶部检索栏及出征编队槽已退场：魔物与人物传记归口 [图鉴](codex-system-design.md)，出征编队归口 [远征整备](expedition-preparation.md)。
 
-角色正式名与类别唯一真相源为 `docs/animation/sprite/sprite_list.xlsx`，经 `scripts/models/character_names.gd` 与图鉴、玩法模板共享；修改名称表后运行 `python3 tools/sprite_cleanup/sync_character_names.py`。
+角色正式名与类别唯一真相源为 `data/characters.json`，经 `scripts/models/character_names.gd` 与图鉴、玩法模板共享；修改名称表后运行 `python3 tools/check_characters.py`。
 
 ---
 

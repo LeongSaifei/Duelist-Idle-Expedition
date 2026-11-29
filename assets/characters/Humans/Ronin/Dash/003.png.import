@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://2v6g0nfvut35"
+path="res://.godot/imported/003.png-68649a0d1ce748f7d32d053ddfc70547.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Ronin/Dash/003.png"
+dest_files=["res://.godot/imported/003.png-68649a0d1ce748f7d32d053ddfc70547.res"]
+
+[params]
+
+process/fix_alpha_border=true

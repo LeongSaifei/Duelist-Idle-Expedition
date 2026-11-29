@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cwfnkup88wyt6"
+path="res://.godot/imported/001.png-6b83bc7a147a733a1311a2bcc883a6ae.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/MagmaColossus/Walk/001.png"
+dest_files=["res://.godot/imported/001.png-6b83bc7a147a733a1311a2bcc883a6ae.res"]
+
+[params]
+
+process/fix_alpha_border=true

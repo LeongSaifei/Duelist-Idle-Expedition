@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://c8g25nw0mlctn"
+path="res://.godot/imported/003.png-f8e0fd702178df149922cebd8bec5a50.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Electromancer/LightningStrike/LightningStrike/003.png"
+dest_files=["res://.godot/imported/003.png-f8e0fd702178df149922cebd8bec5a50.res"]
+
+[params]
+
+process/fix_alpha_border=true

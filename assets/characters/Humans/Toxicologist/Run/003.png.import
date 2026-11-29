@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bjh30kaxq57f2"
+path="res://.godot/imported/003.png-cd01e30099dad0339f0e016b9be83cdd.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Toxicologist/Run/003.png"
+dest_files=["res://.godot/imported/003.png-cd01e30099dad0339f0e016b9be83cdd.res"]
+
+[params]
+
+process/fix_alpha_border=true

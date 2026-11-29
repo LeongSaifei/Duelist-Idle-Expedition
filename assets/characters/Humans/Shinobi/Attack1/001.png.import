@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cv5nq4sl6ljol"
+path="res://.godot/imported/001.png-f5247b16b886f6c2359d4cd4d4389c8e.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Shinobi/Attack1/001.png"
+dest_files=["res://.godot/imported/001.png-f5247b16b886f6c2359d4cd4d4389c8e.res"]
+
+[params]
+
+process/fix_alpha_border=true

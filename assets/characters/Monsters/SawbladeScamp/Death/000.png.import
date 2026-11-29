@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://8u4v0jgc0o4"
+path="res://.godot/imported/000.png-48bba27230d762979f561223f3d2cb71.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/SawbladeScamp/Death/000.png"
+dest_files=["res://.godot/imported/000.png-48bba27230d762979f561223f3d2cb71.res"]
+
+[params]
+
+process/fix_alpha_border=true

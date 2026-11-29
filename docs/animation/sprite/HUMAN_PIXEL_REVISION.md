@@ -1,6 +1,6 @@
 # 人类角色简约像素重绘
 
-[角色资料说明](README.md) · [动画与美术资料](../README.md) · [素材表](sprite_list.xlsx)
+[角色资料说明](README.md) · [动画与美术资料](../README.md) · [素材表](../../../archive/characters/workbook_20261129/docs/animation/sprite/sprite_list.xlsx)
 
 本轮完成后期31位人类角色及41个附属特效资源；原前38号素材与已确认的时灵法师造型保持不变。
 正式PNG共1559张：角色动作1332张、附属特效227张。
@@ -66,7 +66,7 @@ Shinobi手里剑和Toxicologist飞瓶循环各使用5个获接受的独立姿势
 
 上一版正式素材与登记表保存在`archive/character_revisions/humans_simple_20261109/`。Windrunner透明边缘修复前另存于`archive/character_revisions/windrunner_pixel_cleanup_20261110/`。原始素材归档`archive/character_assets_20261026/`保持不变。
 重新生成运行资源应从本轮各角色animation.json导出逻辑母版，再通过C流程生成2倍PNG；不要从旧归档重建本轮造型。processing字段记录18色、硬边透明与128阈值，供后续重建沿用。
-登记表：[`sprite_list.xlsx`](sprite_list.xlsx)。本轮不修改角色数值、技能实现或职业机制。
+登记表：[`sprite_list.xlsx`](../../../archive/characters/workbook_20261129/docs/animation/sprite/sprite_list.xlsx)。本轮不修改角色数值、技能实现或职业机制。
 
 ## 验证
 

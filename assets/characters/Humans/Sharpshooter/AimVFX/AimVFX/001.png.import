@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://c4vmuu4xfdym0"
+path="res://.godot/imported/001.png-13a59dfb8236375e5f1bd2e619c6cec8.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Sharpshooter/AimVFX/AimVFX/001.png"
+dest_files=["res://.godot/imported/001.png-13a59dfb8236375e5f1bd2e619c6cec8.res"]
+
+[params]
+
+process/fix_alpha_border=true

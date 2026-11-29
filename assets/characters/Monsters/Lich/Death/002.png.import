@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://8ngsl0epf52l"
+path="res://.godot/imported/002.png-5fc05ec2caebf5c6f37b23b580ca9c6b.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Lich/Death/002.png"
+dest_files=["res://.godot/imported/002.png-5fc05ec2caebf5c6f37b23b580ca9c6b.res"]
+
+[params]
+
+process/fix_alpha_border=true

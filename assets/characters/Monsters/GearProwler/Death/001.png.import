@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b01b6rosks1oc"
+path="res://.godot/imported/001.png-d0733e75b5eacc8560891e314f122b2e.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/GearProwler/Death/001.png"
+dest_files=["res://.godot/imported/001.png-d0733e75b5eacc8560891e314f122b2e.res"]
+
+[params]
+
+process/fix_alpha_border=true

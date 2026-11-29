@@ -1,0 +1,9 @@
+{
+  "caption": "出征",
+  "gesture": "出征旗迎风展开，足印沿前路迈进",
+  "duration": 0.7,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "start"
+}

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dr8hs5in40kv8"
+path="res://.godot/imported/003.png-9cfacd1b14a9278e03d00c01e0403b6a.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/BarnacleGolem/Walk/003.png"
+dest_files=["res://.godot/imported/003.png-9cfacd1b14a9278e03d00c01e0403b6a.res"]
+
+[params]
+
+process/fix_alpha_border=true

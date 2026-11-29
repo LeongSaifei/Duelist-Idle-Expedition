@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bqtnda3bg8jhx"
+path="res://.godot/imported/000.png-35998dccd5bce74028d64ffc6efb88c5.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Crusader/Attack1/000.png"
+dest_files=["res://.godot/imported/000.png-35998dccd5bce74028d64ffc6efb88c5.res"]
+
+[params]
+
+process/fix_alpha_border=true

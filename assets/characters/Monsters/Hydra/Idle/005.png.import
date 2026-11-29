@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cqhg12t4hsudk"
+path="res://.godot/imported/005.png-b2af849d2b645aca85e00e2559bafe5d.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Hydra/Idle/005.png"
+dest_files=["res://.godot/imported/005.png-b2af849d2b645aca85e00e2559bafe5d.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://jhsq2uusq88r"
+path="res://.godot/imported/000.png-1fb3880efd0648cb2940e4e7378cb1a3.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Krakenspawn/Crawl/000.png"
+dest_files=["res://.godot/imported/000.png-1fb3880efd0648cb2940e4e7378cb1a3.res"]
+
+[params]
+
+process/fix_alpha_border=true

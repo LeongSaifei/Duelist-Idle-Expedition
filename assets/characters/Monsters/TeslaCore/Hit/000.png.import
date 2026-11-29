@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://ccefep2bf3tq0"
+path="res://.godot/imported/000.png-67befeb3a22b01696541b937bcdf22f3.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/TeslaCore/Hit/000.png"
+dest_files=["res://.godot/imported/000.png-67befeb3a22b01696541b937bcdf22f3.res"]
+
+[params]
+
+process/fix_alpha_border=true

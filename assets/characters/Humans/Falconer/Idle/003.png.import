@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dyxnpoj5yiujg"
+path="res://.godot/imported/003.png-20ff0e4c655c931d3f4902c3d95e95bd.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Falconer/Idle/003.png"
+dest_files=["res://.godot/imported/003.png-20ff0e4c655c931d3f4902c3d95e95bd.res"]
+
+[params]
+
+process/fix_alpha_border=true

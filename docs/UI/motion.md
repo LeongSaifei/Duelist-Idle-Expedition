@@ -62,7 +62,7 @@
 ## 三、帧率策略与图标动画
 
 - **帧率控制**：可在设置页通过分段木牌切换 `60 FPS` 或 `30 FPS 节能`；默认交互、管理窗口或弹窗打开时使用 60 FPS，返回仅显示营地条且 `400ms` 无交互后自动降至 30 FPS 节能。
-- **62 枚图标专属动画**：每枚 16 帧（共 992 帧），由 `icon_animation_player.gd` 按按钮独立时钟播放，采用 `TEXTURE_FILTER_NEAREST` 近邻像素采样，不移动文字与点击区；编译与资产说明见 [图标动画资源](../../assets/animations/icons/README.md)。
+- **62 枚图标专属动画**：每枚 16 帧（共 992 帧），由 `icon_animation_player.gd` 按按钮独立时钟播放，采用 `TEXTURE_FILTER_NEAREST` 近邻像素采样，不移动文字与点击区；编译与资产说明见 [图标动画资源](../../assets/icons/_generated/README.md)。
 - **浮纸卡片与远征绘卷**：浮纸卡片由 `character_card.gd` 通过 `ui_custom_feedback` 独立处理微倾与软阴影；远征绘卷的显式时钟与冻结机制见 [远征整备](expedition-preparation.md)。
 
 ---

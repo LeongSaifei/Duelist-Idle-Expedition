@@ -1,0 +1,9 @@
+{
+  "caption": "收获",
+  "gesture": "行囊口轻张，结绳与收获签摆动",
+  "duration": 0.95,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "reward"
+}

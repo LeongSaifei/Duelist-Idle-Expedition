@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bk31ivo5yrrd8"
+path="res://.godot/imported/000.png-d78ee168143d3a8eaa57478f120812dd.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Archon/ArcaneShield/ArcaneShield/000.png"
+dest_files=["res://.godot/imported/000.png-d78ee168143d3a8eaa57478f120812dd.res"]
+
+[params]
+
+process/fix_alpha_border=true

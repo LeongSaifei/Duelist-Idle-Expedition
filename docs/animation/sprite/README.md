@@ -1,20 +1,8 @@
 # 角色素材资料
 
-## 表格如何使用
+## 角色登记
 
-唯一维护表为 [sprite_list.xlsx](sprite_list.xlsx)，不在 assets 下另建副本。
-
-| 工作表 | 用途 |
-| --- | --- |
-| 架构统计 (Overview) | 按阵营、子分类汇总角色与资源数量；保留分类羁绊策划 |
-| sprite list | 128 个稳定序号的角色总表；保留技能、动作需求与战斗说明；实际动作只列名称 |
-| 动画明细 | 一行一个本体或附属特效动作，记录帧数、FPS、循环、精度及资源位置 |
-
-总表按序号排列；可用筛选器查看阵营、子分类或角色。序号不随排序重新编号。唯一角色键为完整路径 `阵营/子分类/英文名`，不能只用英文名匹配：不同分类可以同名。总表中的 PNG 数是物理文件数；动画帧数请查动画明细。统计只汇总本体动作与特效资源套数，不能把特效当成新角色。
-
-2026-11-11停用灵宠：保留全部128个原编号、历史数量和960行动画明细，不删除、不重新编号。28位灵宠在「核对说明」标为已归档，动画明细的资源路径改指归档；合计明确包含历史资源。当前游戏仅载入人类与魔物，运行名称生成器会跳过已停用类别。[归档说明](../../../archive/retired_familiars_20261111/README.md)。
-
-G、H、P 列保留原有策划输入。I–N 列、Q–U 列与「动画明细」来自正式资源；O 列说明完整文件清单的位置。资源存在不代表战斗逻辑实现。精度、锚点、画布等具体参数读取正式 manifest，不从人物头身比反推。
+[角色表](../../../data/characters.json) 保存正式名与职业或魔物族群。角色文件夹直接存放 PNG、动作帧、SpriteFrames 和场景。当前动作、帧数、FPS 与循环见[动画图录](../../../assets/characters/gallery_catalog.json)。旧编号、制作说明和表格留在[历史工作簿](../../../archive/characters/workbook_20261129/README.md)。
 
 后期[人类像素重绘](HUMAN_PIXEL_REVISION.md)（31位人类角色及41套附属特效）与[魔物像素重绘](MONSTER_PIXEL_REVISION.md)（41只魔物及43套附属特效）均已接入；2026-11-27 进一步完成全部 74 位后期角色及 97 套附属特效向 `#1–#26` 对齐的**原生 1× 暗黑精炼像素与抗抖动重构**（详见 [pixel_1x_overhaul_progress.json](pixel_1x_overhaul_progress.json) 与归档 [pixel_1x_overhaul_20261127](../../../archive/character_revisions/pixel_1x_overhaul_20261127/README.md)），全仓 100 位现役角色统一为 `pixel_density = 1`，素材表已同步正式帧数及动作明细。
 
@@ -23,7 +11,6 @@ G、H、P 列保留原有策划输入。I–N 列、Q–U 列与「动画明细�
 ```text
 sprite/
 ├── README.md
-├── sprite_list.xlsx
 ├── concepts/            # 稳定生产路径，角色及本地母图
 ├── records/
 │   ├── 98-113/          # README、batch.json、preview.png、validation_日期.json
@@ -35,16 +22,15 @@ sprite/
 
 ## 更新顺序
 
-1. 在总表维护角色名、招牌技能、动作需求与策划说明。
-2. 使用 sprite-forge 生成并发布正式素材；从正式图录同步总表与动画明细。
-3. 使用既有 register_sprite.py 登记角色时，保留稳定 ID 与策划文字；不要将每个 PNG 文件名塞回总表。
-4. 若新增角色行，必须扩展原生表格与统计公式范围，并同步动画明细。资源目录变化按仓库素材规范验证。
+1. 在角色表登记正式名和归属，人物使用 `job`，魔物使用 `family`。
+2. 将角色图片、动画场景和附属特效发布至同一角色目录，再更新图录。
+3. 运行 `python3 tools/check_characters.py`、Godot 导入与动画校验。
 
 批次历史见 `98–113`、`114–128`。来源、当前与历史文件的判定见 [制作资料索引](concepts/README.md)。
 
 ## 在 Godot 中使用
 
-正式 PNG 位于 `assets/sprites/`，Godot 定义位于 `assets/animations/characters/`。完整目录读取 `gallery_catalog.json`；`catalog.json` 保留早期图集兼容用途，不代表当前全部资源。
+正式 PNG 位于 `assets/characters/`，Godot 定义位于 `assets/characters/`。完整目录读取 `gallery_catalog.json`；`catalog.json` 保留早期图集兼容用途，不代表当前全部资源。
 
 将角色的 `animated_sprite.tscn` 拖入场景即可播放，或将 `sprite_frames.tres` 赋给 AnimatedSprite2D。角色场景已包含对应精度的显示缩放；不要为了统一画布尺寸改写源帧和锚点。
 

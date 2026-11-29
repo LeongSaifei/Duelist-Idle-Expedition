@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dnwk6comefbni"
+path="res://.godot/imported/003.png-3a553c8809c9bafe07bf541ac9b0280d.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/ClockworkKing/Death/003.png"
+dest_files=["res://.godot/imported/003.png-3a553c8809c9bafe07bf541ac9b0280d.res"]
+
+[params]
+
+process/fix_alpha_border=true

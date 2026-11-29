@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dqhtcy0y5idix"
+path="res://.godot/imported/001.png-f3f9e9e003715958a0017b0f7f88d3fc.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/WindDancer/Attack/001.png"
+dest_files=["res://.godot/imported/001.png-f3f9e9e003715958a0017b0f7f88d3fc.res"]
+
+[params]
+
+process/fix_alpha_border=true

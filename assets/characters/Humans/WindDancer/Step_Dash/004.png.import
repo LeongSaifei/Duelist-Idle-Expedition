@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://blreeer0o1ekv"
+path="res://.godot/imported/004.png-9a6dbae620f33ae51925170ce67c1830.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/WindDancer/Step_Dash/004.png"
+dest_files=["res://.godot/imported/004.png-9a6dbae620f33ae51925170ce67c1830.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-import workbook
+
 
 from stages import CAMPAIGN, CLASSES, ids
 
@@ -17,9 +17,9 @@ ALMANAC = "data/character_almanac.json"
 LORE = "data/character_codex.json"
 BALANCE = "data/game_balance.json"
 NEIGHBORS = "data/camp_npcs.json"
-NAMES = "scripts/models/character_names.gd"
+NAMES = "data/characters.json"
 GLOSSARY = "scripts/contracts/glossary.gd"
-GALLERY = "assets/animations/characters/gallery_catalog.json"
+GALLERY = "assets/characters/gallery_catalog.json"
 MODULES = ("humans", "monsters", "neighbors")
 PROFILE = ("role", "skill_name", "skill", "summary", "story", "advice")
 STATS = ("hp", "atk", "def", "interval", "range", "hp_step", "atk_step")
@@ -47,13 +47,11 @@ NPC_TEXT_KEYS = {
 }
 SOURCES = {
     "humans": (ALMANAC, LORE, BALANCE, NAMES, GALLERY, GLOSSARY),
-    "monsters": (ALMANAC, LORE, CAMPAIGN, NAMES, GALLERY),
+    "monsters": (ALMANAC, LORE, CAMPAIGN, NAMES, GALLERY, "scripts/models/character_names.gd"),
     "neighbors": (NEIGHBORS, GLOSSARY),
 }
 
 
-for module in ("humans", "monsters"):
-    SOURCES[module] += (workbook.SOURCE,)
 
 
 def parse(raw, path):
@@ -143,9 +141,7 @@ def get(obj, path):
 
 
 def actor_names(raw):
-    from check_glossary import parse_gd_dict
-
-    return parse_gd_dict(raw[NAMES].decode(), "NAMES")
+    return {key: row["name"] for key, row in parse(raw, NAMES).items()}
 
 
 def index(store):
@@ -157,7 +153,8 @@ def index(store):
         parse(raw, k) for k in (ALMANAC, LORE, BALANCE, CAMPAIGN, NEIGHBORS)
     )
     names = actor_names(raw)
-    groups = parse_gd_dict(raw[NAMES].decode(), "GROUPS")
+    characters = parse(raw, NAMES)
+    families = parse_gd_dict((store.root / "scripts/models/character_names.gd").read_text(), "FAMILIES")
     npc_names = parse_gd_dict(raw[GLOSSARY].decode(), "NPC_NAMES")
     titles = parse_gd_dict(raw[GLOSSARY].decode(), "NPC_TITLES")
     keepsakes = parse_gd_dict(raw[GLOSSARY].decode(), "KEEPSAKES")
@@ -187,17 +184,14 @@ def index(store):
             module=module,
             key=key,
             title=names[key],
-            group=groups[key.split("/")[1]],
+            group=jobs[characters[key]["job"]] if module == "humans" else families[characters[key]["family"]],
             revision=signed[module],
-            files=(*SOURCES[module][:3], workbook.SOURCE, NAMES),
+            files=(*SOURCES[module][:3], NAMES),
             value=value,
             animations=[a["name"] for a in gallery[key]["animations"]],
         )
         if module == "humans":
-            value["pool"] = next(
-                (job for job, pool in balance["visual_pools"].items() if key in pool),
-                "",
-            )
+            value["pool"] = characters[key]["job"]
             default = next(
                 (h for h in balance["heroes"] if h["visual_id"] == key), None
             )
@@ -324,20 +318,15 @@ def prepare(store, req):
         data = {ALMANAC: profiles, LORE: lore}
         if module == "humans":
             balance = parse(raw, BALANCE)
-            pools = balance["visual_pools"]
+            records = parse(raw, NAMES)
             job = value["pool"]
-            if job != "" and job not in pools:
-                raise ValueError("未知职业池")
-            for jid, pool in pools.items():
-                if jid != job and key in pool:
-                    pool.remove(key)
-                elif jid == job and key not in pool:
-                    pool.append(key)
-            if any(not pool for pool in pools.values()):
-                raise ValueError("每个职业至少需要一个可招募外观")
-            default = next(
-                (h for h in balance["heroes"] if h["visual_id"] == key), None
-            )
+            if job not in {h["id"] for h in balance["heroes"]}:
+                raise ValueError("请选择现有职业")
+            default = next((h for h in balance["heroes"] if h["visual_id"] == key), None)
+            if default and job != default["id"]:
+                raise ValueError("默认角色必须属于对应职业")
+            records[key]["job"] = job
+            data[NAMES] = records
             if default:
                 archetype = value["archetype"]
                 for k in STATS:
@@ -397,21 +386,11 @@ def prepare(store, req):
                 or any(ord(c) < 32 or c in '"\\' for c in name)
             ):
                 raise ValueError("请输入 1 至 24 字的单行正式名")
-            from editorial import rename_actor, replace_term, make_diff
+            from editorial import rename_actor
 
-            name_changes, name_diff = rename_actor(store, raw, key, old, name)
+            name_changes, name_diff = rename_actor(store, raw, key, old, name, data.get(NAMES))
             changes.update(name_changes)
             diff += name_diff
-            default = (
-                next((h for h in balance["heroes"] if h["visual_id"] == key), None)
-                if module == "humans"
-                else None
-            )
-            if default:
-                changes[GLOSSARY] = replace_term(
-                    raw[GLOSSARY].decode(), "JOBS", default["id"], name
-                )
-                diff += make_diff(raw, {GLOSSARY: changes[GLOSSARY]})
     return raw, changes, diff
 
 
@@ -466,10 +445,6 @@ def verify(store, module, key):
     if record is None:
         raise ValueError("未知条目")
     value = record["value"]
-    if module != "neighbors" and workbook.sync.render(store.root) != (
-        store.root / NAMES
-    ).read_text(encoding="utf-8"):
-        raise ValueError("工作簿与游戏名表不一致")
     if module == "neighbors":
         expected = dict(
             gift=value["texts"]["profile/gift_reply"], unlock_camp=value["unlock_camp"]

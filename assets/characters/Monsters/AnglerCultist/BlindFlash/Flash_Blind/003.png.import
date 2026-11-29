@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://mhk3jt3g2o2m"
+path="res://.godot/imported/003.png-a3c4b9aace638d4c556f4effeef0ad7a.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/AnglerCultist/BlindFlash/Flash_Blind/003.png"
+dest_files=["res://.godot/imported/003.png-a3c4b9aace638d4c556f4effeef0ad7a.res"]
+
+[params]
+
+process/fix_alpha_border=true

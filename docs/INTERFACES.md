@@ -117,7 +117,7 @@
 | `shell.camp_dock.set_background(texture: Texture2D)` | 保留的静态背景纹理接口，不负责生成四季动画或布局 |
 | `scenes/camp/camp_dock.tscn` | 各建筑的独立透明贴图、影子、牌匾与入口范围；在场景中编辑 |
 | `scenes/camp/camp_scenery.tscn`、`camp_foreground.tscn` | 远景、树木、地面与前景景物 |
-| 角色像素动画 | `CharacterLibrary` 读取 `assets/animations/characters/gallery_catalog.json`，图片在 `assets/sprites/` |
+| 角色像素动画 | `CharacterLibrary` 读取 `assets/characters/gallery_catalog.json`，图片在 `assets/characters/` |
 | 插画封面 | `assets/ui/cards/humans/` 与 `assets/ui/cards/monsters/`；角色对应关系与来源见各自 manifest |
 | 材质与交互 | `scripts/views/camp/camp_*.gd`、`assets/ui/shaders/`；保留场景 Metadata 与固定点击区域 |
 

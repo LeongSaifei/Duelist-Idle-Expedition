@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bk8rp703me6xv"
+path="res://.godot/imported/004.png-fa0af3beefb56995e7a8a026379f6b9c.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Banshee/Move/004.png"
+dest_files=["res://.godot/imported/004.png-fa0af3beefb56995e7a8a026379f6b9c.res"]
+
+[params]
+
+process/fix_alpha_border=true

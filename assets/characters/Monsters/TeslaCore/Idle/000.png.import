@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://m7oev8luers7"
+path="res://.godot/imported/000.png-a7ef18509e8113fcea139d45af94733a.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/TeslaCore/Idle/000.png"
+dest_files=["res://.godot/imported/000.png-a7ef18509e8113fcea139d45af94733a.res"]
+
+[params]
+
+process/fix_alpha_border=true

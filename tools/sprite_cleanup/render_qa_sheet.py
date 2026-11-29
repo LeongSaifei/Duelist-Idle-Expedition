@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-from asset_paths import ROOT, RUNTIME_SPRITES
+from asset_paths import character_path, ROOT, RUNTIME_SPRITES
 
 
 def _load_seq(unit_dir: Path, candidates: list[str]) -> tuple[str, list[Image.Image]]:
@@ -55,7 +55,7 @@ def render_qa_bundle(unit_ids: list[str], out_png: Path, out_gif: Path | None = 
 
     unit_seqs = []
     for r_i, uid in enumerate(unit_ids):
-        udir = RUNTIME_SPRITES / uid
+        udir = RUNTIME_SPRITES / character_path(uid)
         _, seq_idle = _load_seq(udir, ["idle"])
         m_name, seq_move = _load_seq(udir, ["run", "walk", "float", "move", "crawl"])
         a1_name, seq_a1 = _load_seq(udir, ["attack1", "attack"])

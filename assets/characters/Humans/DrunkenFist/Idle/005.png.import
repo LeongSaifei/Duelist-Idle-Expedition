@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://d15qeqv5i0og6"
+path="res://.godot/imported/005.png-48a11fd022b4fe6d65625862b6e26992.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/DrunkenFist/Idle/005.png"
+dest_files=["res://.godot/imported/005.png-48a11fd022b4fe6d65625862b6e26992.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cpvil0jqrk6tp"
+path="res://.godot/imported/000.png-a922808854e9f4b7da8729d5d709b2ac.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Chronomancer/Idle/000.png"
+dest_files=["res://.godot/imported/000.png-a922808854e9f4b7da8729d5d709b2ac.res"]
+
+[params]
+
+process/fix_alpha_border=true

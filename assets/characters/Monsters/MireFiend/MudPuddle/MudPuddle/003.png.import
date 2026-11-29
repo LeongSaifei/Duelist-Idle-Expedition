@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://damymxbi6nr34"
+path="res://.godot/imported/003.png-8fbd83fed5dd7b7516c79d9d00f06c9f.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/MireFiend/MudPuddle/MudPuddle/003.png"
+dest_files=["res://.godot/imported/003.png-8fbd83fed5dd7b7516c79d9d00f06c9f.res"]
+
+[params]
+
+process/fix_alpha_border=true

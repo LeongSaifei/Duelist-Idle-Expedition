@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://coftkugju7gkq"
+path="res://.godot/imported/001.png-276c720363b6ab8d2c1d1269663ed0d2.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/FireImp/Death/001.png"
+dest_files=["res://.godot/imported/001.png-276c720363b6ab8d2c1d1269663ed0d2.res"]
+
+[params]
+
+process/fix_alpha_border=true

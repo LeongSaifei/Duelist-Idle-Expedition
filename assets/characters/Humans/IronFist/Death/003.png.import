@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bw0ynt7mu21fp"
+path="res://.godot/imported/003.png-7a4e91118738f19e93ea1243a8b3c4a5.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/IronFist/Death/003.png"
+dest_files=["res://.godot/imported/003.png-7a4e91118738f19e93ea1243a8b3c4a5.res"]
+
+[params]
+
+process/fix_alpha_border=true

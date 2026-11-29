@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cvle5x0uqfnqp"
+path="res://.godot/imported/002.png-48da372c40ae1581521885dfcd4d856f.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Kensei/Run/002.png"
+dest_files=["res://.godot/imported/002.png-48da372c40ae1581521885dfcd4d856f.res"]
+
+[params]
+
+process/fix_alpha_border=true

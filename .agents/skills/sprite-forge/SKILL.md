@@ -1,6 +1,6 @@
 ---
 name: sprite-forge
-description: Create simple low-resolution pixel-art character poses matching the project's visual reference for Duelist-Idle-Expedition, then export anchored Godot animations and register the sprite workbook.
+description: Create simple low-resolution pixel-art character poses matching the project's visual reference for Duelist-Idle-Expedition, then export anchored Godot animations and register the character in the JSON catalog.
 ---
 
 # Sprite Forge
@@ -47,8 +47,7 @@ description: Create simple low-resolution pixel-art character poses matching the
 
 用户指定净高优先；90×90 或特殊特效画布单独标定后同比乘 2。净高只约束标准待机身体，不限制下蹲、腾空、突刺和死亡的包围盒。武器、披风、翅膀、特效外沿不能充当身体标尺。
 
-- 正式 PNG：`assets/sprites/{Category}/{Subclass}/{Unit}/`。
-- 正式动画：`assets/animations/characters/{Category}/{Subclass}/{Unit}/`。
+- 正式 PNG、动画场景和附属特效放在同一角色目录 `assets/characters/{Humans,Monsters}/{Unit}/`。
 - 附属特效放所属角色下一级，例如 `{Unit}/Arrow/`；只在图鉴动作菜单中展示，不混作角色卡。
 - 母图 / manifest：`docs/animation/sprite/concepts/{Unit}/`。
 - 制作暂存：`.tools/sprite_cleanup/work/source/{sprites,animations/characters}/`；历史暂存移到 `work/history/`，不要在角色目录里套 `v2/frames-v2`。
@@ -58,9 +57,9 @@ description: Create simple low-resolution pixel-art character poses matching the
 
 1. **计划角色与动作。** 先遵守上面的风格规格，再明确身份、逻辑净高、画布、相机、根锚点与必要关键姿势，用时长和计划内复用表达节奏，不强制每个动作八帧。先读 [specifications.md](references/specifications.md)；按需读 [animation_reference.md](references/animation_reference.md)。
 2. **保留标准参考和单姿势母图。** 每张源图存 `raw/{Action}/000.png`。记录参考身体净高和各帧实际源锚点；不可按 Alpha 包围盒自动底对齐或缩放。漂移仅用有根据的 `source_pixel_ratio` 标定。
-3. **制作 manifest，并导出逻辑暂存。** 按 [export_workflow.md](references/export_workflow.md) 使用 `export_animation.py`。此阶段的 1× PNG 用于标定和记录，**不是最终交付**；不得直接覆盖正式 `assets/sprites`。
+3. **制作 manifest，并导出逻辑暂存。** 按 [export_workflow.md](references/export_workflow.md) 使用 `export_animation.py`。此阶段的 1× PNG 用于标定和记录，**不是最终交付**；不得直接覆盖正式 `assets/characters`。
 4. **C 导出、原色发布。** 按 [processing_pipeline.md](references/processing_pipeline.md) 运行 `--hd` 并直接发布未加滤镜的 HD 文件。从母图 BOX 面积平均缩小至二倍目标精度，共用角色全帧色板；不再增加调色、柔光或锐化。单角色发布器默认无滤镜，新暂存角色会覆盖同 ID 的制作输入，不改归档。
-5. **接入图鉴和登记。** 更新中文显示名、该角色的图鉴本传 / 定位 / 招式 / 手记与必要动作译名；不捏造实装战斗数值。用最终 `assets/sprites/...` 执行 `register_sprite.py`，默认登记文档中的素材表，不在素材目录新建表格副本。
+5. **接入图鉴和登记。** 更新中文显示名、该角色的图鉴本传 / 定位 / 招式 / 手记与必要动作译名；不捏造实装战斗数值。在 `data/characters.json` 登记正式名和职业或族群，再运行 `python3 tools/check_characters.py`。
 6. **检查并交付。** 确认正式引用、Alpha、画布、pixel_density、根位置与动画时间正确；旧图集不变。报告实际生成帧数、逻辑与资源尺寸、最终路径及缺失项。不得把标定暂存或中间版本当成已交付游戏素材。
 
 单姿势提示词可使用 `scripts/generate_prompt.py`，详见 [prompt_templates.md](references/prompt_templates.md)。导出依赖 Pillow，C 方案依赖 numpy，登记依赖 openpyxl；优先使用项目或捆绑 Python。默认制作不依赖 Core Image / Xcode；游戏运行不依赖这些制作工具。

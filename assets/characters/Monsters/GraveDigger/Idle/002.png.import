@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cl0dtusvx5733"
+path="res://.godot/imported/002.png-b0a68dc0f677d3c7aff7d1b654288a34.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/GraveDigger/Idle/002.png"
+dest_files=["res://.godot/imported/002.png-b0a68dc0f677d3c7aff7d1b654288a34.res"]
+
+[params]
+
+process/fix_alpha_border=true

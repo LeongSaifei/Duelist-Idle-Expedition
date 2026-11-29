@@ -14,7 +14,7 @@ def main():
         source = source.resize((500,281), Image.Resampling.LANCZOS)
         scenes.paste(source, ((index % 2)*500, (index // 2)*282))
     scenes.save(OUT / 'scenes-overview.png')
-    atlas = Image.open(ROOT / 'assets/ui/icons/frames/expedition/expedition_landmarks.png').convert('RGBA')
+    atlas = Image.open(ROOT / 'assets/icons/expedition/landmarks/expedition_landmarks.png').convert('RGBA')
     icons = Image.new('RGB', (1520, 920), '#b0b8af')
     draw = ImageDraw.Draw(icons)
     font = ImageFont.truetype(str(ROOT/'archive/sources/fonts/noto/NotoSansSC-VF.ttf'), 13)

@@ -72,7 +72,7 @@ static func resource_symbol(key: String) -> String:
 	return Icons.resource_symbol(key)
 
 static func icon(symbol: String, surface: StringName = &"light") -> Texture2D:
-	return Icons.get_texture(symbol, surface)
+	return Icons.texture(symbol, surface)
 
 static func resource_icon(resource_key: String, surface: StringName = &"light") -> Texture2D:
 	return Icons.resource(resource_key, surface)

@@ -1,0 +1,9 @@
+{
+  "caption": "重新启程",
+  "gesture": "沙漏缓缓翻转一周，细沙随之下落",
+  "duration": 1.05,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "reset"
+}

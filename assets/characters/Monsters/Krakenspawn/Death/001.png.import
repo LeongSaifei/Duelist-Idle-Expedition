@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bqhss4wxtru3f"
+path="res://.godot/imported/001.png-0892cd489a06a7cedce2232e7cdd796d.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Krakenspawn/Death/001.png"
+dest_files=["res://.godot/imported/001.png-0892cd489a06a7cedce2232e7cdd796d.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -196,7 +196,7 @@ def build_scene(images,records,save,atlas):
 
 
 def write_native_scene(records):
-    root=ROOT/'assets/animations/backgrounds'
+    root=ROOT/'assets/backgrounds/animations'
     scene_path=ROOT/'scenes/dev/previews/shrine_board.tscn'
     resource=root/'textures/shrine_board/scene_water_frames.tres'
     scene_path.parent.mkdir(parents=True,exist_ok=True)
@@ -211,7 +211,7 @@ def write_native_scene(records):
     paths=[records['scene_layers/'+n]['file'] for n in layers]+[records['environment/frame']['file']]
     lines=['[gd_scene load_steps=8 format=3]','']
     for i,path in enumerate(paths):lines.append(f'[ext_resource type="Texture2D" path="res://{path}" id="{i+1}"]')
-    lines+=['[ext_resource type="SpriteFrames" path="res://assets/animations/backgrounds/textures/shrine_board/scene_water_frames.tres" id="7"]','',
+    lines+=['[ext_resource type="SpriteFrames" path="res://assets/backgrounds/animations/textures/shrine_board/scene_water_frames.tres" id="7"]','',
             '[node name="ShrineBoard" type="Node2D"]','texture_filter = 1','metadata/canvas_size = Vector2i(1408, 1152)',
             'metadata/tile_size = Vector2i(64, 64)','metadata/board_origin = Vector2i(192, 288)',
             'metadata/safe_deployment_rect = Rect2i(1, 1, 14, 7)','',

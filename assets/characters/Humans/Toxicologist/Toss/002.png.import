@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bf50uxvn1hyh7"
+path="res://.godot/imported/002.png-d85c91cc69ea7edcd89bc618852402af.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Toxicologist/Toss/002.png"
+dest_files=["res://.godot/imported/002.png-d85c91cc69ea7edcd89bc618852402af.res"]
+
+[params]
+
+process/fix_alpha_border=true

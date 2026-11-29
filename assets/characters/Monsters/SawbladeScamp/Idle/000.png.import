@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cxgk7io6agn5u"
+path="res://.godot/imported/000.png-0d8a966ce3ce56d804009ffe2c01059c.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/SawbladeScamp/Idle/000.png"
+dest_files=["res://.godot/imported/000.png-0d8a966ce3ce56d804009ffe2c01059c.res"]
+
+[params]
+
+process/fix_alpha_border=true

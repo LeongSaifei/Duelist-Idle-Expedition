@@ -5,7 +5,7 @@ func _initialize() -> void:
 	if args.size() != 3:
 		quit(1)
 		return
-	var frames := load("res://assets/animations/characters/%s/sprite_frames.tres" % args[0]) as SpriteFrames
+	var frames := preload("res://scripts/views/shared/character_library.gd").new(true).frames(args[0])
 	var clip := StringName(args[1])
 	if frames == null or not frames.has_animation(clip):
 		quit(1)

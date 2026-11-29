@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bc34oib60c8be"
+path="res://.godot/imported/000.png-b38a377192fff2e5e142b0d659717f07.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/SteamGoliath/Attack/000.png"
+dest_files=["res://.godot/imported/000.png-b38a377192fff2e5e142b0d659717f07.res"]
+
+[params]
+
+process/fix_alpha_border=true

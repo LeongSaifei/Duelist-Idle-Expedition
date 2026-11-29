@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://g8xt77lvmj1m"
+path="res://.godot/imported/000.png-7a18c3eebd9a4350be13e22e1a5eab85.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Windrunner/Hit/000.png"
+dest_files=["res://.godot/imported/000.png-7a18c3eebd9a4350be13e22e1a5eab85.res"]
+
+[params]
+
+process/fix_alpha_border=true

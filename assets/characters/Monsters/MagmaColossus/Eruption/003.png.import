@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://w14r0jes4g2b"
+path="res://.godot/imported/003.png-98780228669a6e9a204254fd2043abce.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/MagmaColossus/Eruption/003.png"
+dest_files=["res://.godot/imported/003.png-98780228669a6e9a204254fd2043abce.res"]
+
+[params]
+
+process/fix_alpha_border=true

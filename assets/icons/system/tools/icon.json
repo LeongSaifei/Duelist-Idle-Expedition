@@ -1,0 +1,9 @@
+{
+  "caption": "开发工具",
+  "gesture": "木工直角尺固定，量规绕支点轻摆",
+  "duration": 0.85,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "tools"
+}

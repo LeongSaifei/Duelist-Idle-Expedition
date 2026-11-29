@@ -14,10 +14,10 @@ def check():
     assert len(regions) == 10 and len({r['id'] for r in regions}) == 10
     for i, region in enumerate(regions):
         assert region['index'] == i and region['stage_range'] == [i * 5 + 1, i * 5 + 5]
-    entries = read('assets/ui/icons/frames/expedition/landmarks.json')
+    entries = read('assets/icons/expedition/landmarks/landmarks.json')
     assert len(entries) == 50
     assert {e['art_index'] for e in entries.values()} == set(range(50))
-    atlas = Image.open(ROOT / 'assets/ui/icons/frames/expedition/expedition_landmarks.png').convert('RGBA')
+    atlas = Image.open(ROOT / 'assets/icons/expedition/landmarks/expedition_landmarks.png').convert('RGBA')
     assert atlas.size == (960, 1920)
     source_hashes = set()
     atlas_hashes = set()
@@ -26,7 +26,7 @@ def check():
         assert entry['stage_id'] == f"stage_{entry['art_index']+1:03d}"
         assert entry['region_index'] == row and entry['foot'] == [96, 176]
         assert entry['region'] == [column*192, row*192, 192, 192]
-        source = ROOT / 'assets/ui/icons/source' / entry['source']
+        source = ROOT / 'assets/icons' / entry['source']
         source_alpha = Image.open(source).convert('RGBA').getchannel('A')
         assert source_alpha.getextrema()[0] == 0 and source_alpha.getextrema()[1] >= 220, f'Missing transparent cutout: {key}'
         digest = hashlib.sha256(source.read_bytes()).hexdigest()

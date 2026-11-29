@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b5xl0we5g1k48"
+path="res://.godot/imported/003.png-21b0758c44a45391143fc14446b51c98.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Trapper/Run/003.png"
+dest_files=["res://.godot/imported/003.png-21b0758c44a45391143fc14446b51c98.res"]
+
+[params]
+
+process/fix_alpha_border=true

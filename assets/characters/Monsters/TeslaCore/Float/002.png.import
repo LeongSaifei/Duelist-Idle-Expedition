@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bljtvbq55eggj"
+path="res://.godot/imported/002.png-838ffaa46278bc9d313983dbfbacd209.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/TeslaCore/Float/002.png"
+dest_files=["res://.godot/imported/002.png-838ffaa46278bc9d313983dbfbacd209.res"]
+
+[params]
+
+process/fix_alpha_border=true

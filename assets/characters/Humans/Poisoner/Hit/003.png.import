@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bwlwux2uyauec"
+path="res://.godot/imported/003.png-96b29c0532d50a52c629a23e729777f0.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Poisoner/Hit/003.png"
+dest_files=["res://.godot/imported/003.png-96b29c0532d50a52c629a23e729777f0.res"]
+
+[params]
+
+process/fix_alpha_border=true

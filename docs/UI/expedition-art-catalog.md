@@ -32,7 +32,7 @@
 | 分组与材质制作说明 | [regions.art.json](../../archive/sources/backgrounds/authoring/source/expedition/biomes/regions.art.json) |
 | 场景源图与完整提示词 | biomes/、expansion.prompts.json |
 | 历史地标生图提示词归档 | retired_expedition_shaders_and_prompts_20261128 |
-| 50张运行地标及锚点、哈希 | [expedition_landmarks.png](../../assets/ui/icons/frames/expedition/expedition_landmarks.png)、[landmarks.json](../../assets/ui/icons/frames/expedition/landmarks.json) |
+| 50张运行地标及锚点、哈希 | [expedition_landmarks.png](../../assets/icons/expedition/landmarks/expedition_landmarks.png)、[landmarks.json](../../assets/icons/expedition/landmarks/landmarks.json) |
 | 场景运行清单 | [regions.json](../../assets/backgrounds/metadata/expedition/regions.json)、[biomes.json](../../assets/backgrounds/metadata/expedition/biomes.json) |
 | 独立可交互美术预览 | [expedition_art_gallery.tscn](../../scenes/dev/previews/expedition_art_gallery.tscn) |
 

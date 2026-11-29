@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://x1kdiklkscpk"
+path="res://.godot/imported/003.png-7dfa1baf42028229df3905afd56293bb.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/IronFist/Attack1/003.png"
+dest_files=["res://.godot/imported/003.png-7dfa1baf42028229df3905afd56293bb.res"]
+
+[params]
+
+process/fix_alpha_border=true

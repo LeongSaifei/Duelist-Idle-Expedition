@@ -9,19 +9,19 @@
 [ext_resource type="Script" path="res://scripts/views/shared/resource_text.gd" id="resource_text"]
 [ext_resource type="Script" path="res://scripts/views/residence/roster_filter_button.gd" id="roster_filter"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/camp/party.svg" id="samurai_party"]
+[ext_resource type="Texture2D" path="res://assets/icons/camp/party/icon.svg" id="samurai_party"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/combat/health.svg" id="stat_health"]
+[ext_resource type="Texture2D" path="res://assets/icons/combat/health/icon.svg" id="stat_health"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/combat/weapon.svg" id="stat_weapon"]
+[ext_resource type="Texture2D" path="res://assets/icons/combat/weapon/icon.svg" id="stat_weapon"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/combat/defense.svg" id="stat_defense"]
+[ext_resource type="Texture2D" path="res://assets/icons/combat/defense/icon.svg" id="stat_defense"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/combat/speed.svg" id="stat_speed"]
+[ext_resource type="Texture2D" path="res://assets/icons/combat/speed/icon.svg" id="stat_speed"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/camp/recruit.svg" id="samurai_recruit"]
+[ext_resource type="Texture2D" path="res://assets/icons/camp/recruit/icon.svg" id="samurai_recruit"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/camp/forge.svg" id="samurai_forge"]
+[ext_resource type="Texture2D" path="res://assets/icons/camp/forge/icon.svg" id="samurai_forge"]
 
 [node name="RosterPage" instance=ExtResource("browser")]
 script = ExtResource("script")

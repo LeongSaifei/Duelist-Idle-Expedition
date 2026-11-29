@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b7b1gqjptya38"
+path="res://.godot/imported/005.png-1b1c3d015b0b03806e4a6977ce91477b.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/SawbladeScamp/GearExplosion/Death_Explosion/005.png"
+dest_files=["res://.godot/imported/005.png-1b1c3d015b0b03806e4a6977ce91477b.res"]
+
+[params]
+
+process/fix_alpha_border=true

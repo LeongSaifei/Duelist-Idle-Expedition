@@ -1,0 +1,9 @@
+{
+  "caption": "返回",
+  "gesture": "返回箭沿弯折方向向左轻移",
+  "duration": 0.75,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "back"
+}

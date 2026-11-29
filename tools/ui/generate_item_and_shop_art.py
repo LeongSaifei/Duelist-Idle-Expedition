@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Offline handcrafted pixel-art generator for:
-1) assets/ui/samurai/items/item_icons_atlas.png (256x160 = 8x5 grid of 32x32 Japanese pixel item icons)
+1) assets/icons/items/item_icons_atlas.png (256x160 = 8x5 grid of 32x32 Japanese pixel item icons)
 2) assets/ui/samurai/shop/yorozuya_base.png (560x350 Yorozuya merchant shop interior w/ transparent lattice windows)
 3) assets/ui/samurai/shop/yorozuya_tier_mid.png (560x350 Camp Lv.5+ prosperity overlay)
 4) assets/ui/samurai/shop/yorozuya_tier_high.png (560x350 Camp Lv.8+ grand merchant overlay)
@@ -11,7 +11,7 @@ from pathlib import Path
 import math, struct, zlib
 
 ROOT = Path(__file__).resolve().parents[2]
-ITEMS_DIR = ROOT / "assets/ui/samurai/items"
+ITEMS_DIR = ROOT / "assets/icons/items"
 SHOP_DIR = ROOT / "assets/ui/samurai/shop"
 
 

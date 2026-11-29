@@ -1,0 +1,9 @@
+{
+  "caption": "金币",
+  "gesture": "方孔铜钱沿竖轴翻转，金属刻面转光",
+  "duration": 0.8,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "coin"
+}

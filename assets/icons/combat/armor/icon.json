@@ -1,0 +1,9 @@
+{
+  "caption": "兵装",
+  "gesture": "胸前甲片起伏，肩带收紧",
+  "duration": 0.8,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "armor"
+}

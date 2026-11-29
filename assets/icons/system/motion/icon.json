@@ -1,0 +1,9 @@
+{
+  "caption": "动态效果",
+  "gesture": "叶片随风偏转，细风线舒展回收",
+  "duration": 1,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "motion"
+}

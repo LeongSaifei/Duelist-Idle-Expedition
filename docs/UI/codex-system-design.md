@@ -25,14 +25,14 @@
 ### 2. 常驻对开「左目右鉴」（魔物 / 人物 / 邻里三卷）
 
 - **左页（3 列标本贴画目录）**：
-  - 顶部保留卷名、纯数字计数（`X / Y`）、存在未读时按需浮现的朱墨速跳签（`未读 N →`，一键直达下一条未读条目并自动跨卷），以及动态系谱墨字筛行（折叠未登场条目时自动剪去空系谱）；去除冗余搜索框与「未录」开关，保持书页清净。
+  - 顶部保留卷名、纯数字计数（`X / Y`）、存在未读时按需浮现的朱墨速跳签（`未读 N →`，一键直达下一条未读条目并自动跨卷），以及动态分类墨字筛行（折叠未登场条目时自动剪去空分类）；去除冗余搜索框与「未录」开关，保持书页清净。
   - 3 列标本墙恒定不跳变，**左页卡面统一归一化适配**（`preserve_relative_size = false`、`keep_idle_scale = true`）保证九宫格缩略齐整且悬停演示不跳缩放；魔物卷完整实装全部 50 种远征魔物（十境常规魔物 40 种 + 区域首领 10 位，覆盖沼泽 / 亡灵 / 虚空 / 机巧 / 深海 / 炼狱六系），人物卷完整实装全部 50 位可招募人类武者（跨六大职业立绘池在招贤馆轮番登场），邻里卷收录 36 位具名营地邻里与猫犬灵伴（统一接入 `camp_npc_sprites.gd` 28×36 / 28×26 高精像素精灵，卡面与画窗统一 `2×` 整数近邻采样，详见 [营地邻里与活态小人](../gameplay/CAMP_NPCS.md)）；百名角色均已正式接入，不再留存折叠的未登场条目。
 - **三阶纸本工艺**（`scripts/views/codex/codex_card.gd`）：
   - **未遇见（古籍石拓片）**：纯净色带古宣纸、淡墨远山拓影、微光晕与四隅古拓角印，去除满屏重复文案，仅以极浅汉字版号（`〇柒 / 〇捌`）落款；
   - **已遇见（炭笔淡彩草绘）**：低饱和素宣晕染配极轻「已见」墨签（人物未招募 / 未解锁标「可募」「未锁」）；
   - **已收录（浮世绘全彩贴画）**：手工宣纸对角裱角 + 16-bit 手工像素栖境底景；区域首领额外叠加画幅上隅泥金霞纹与左上朱金方印「主」。
 - **纯手工 16-bit 浮世绘像素栖境引擎与前景立体分离**（`scripts/views/codex/codex_habitat.gd`、`assets/ui/shaders/codex_figure_depth.gdshader`）：
-  - 彻底弃用旧版双线性拉伸的背景切片拼贴，改用原生整数网格渲染（左页卡面 `112 × 94`、右页生态画窗 `224 × 108` 严格 `2×` `TEXTURE_FILTER_NEAREST` 近邻放大），采用「浮世绘ぼかし」平滑色带天色（消除满屏棋盘格噪点）、日月云带、双层远山（骑士卷含富士山雪溪剪影）与系谱专属左右翼手绘像素风物（沼泽幽竹/苔石/浮萍水洼、亡灵石碑/枯柳、虚空月蚀/符文方尖碑/紫晶、炼狱火山岩/焦黑鸟居/熔岩裂隙、骑士城郭漆喰白壁/曲干古松、射手红枫/瞭望塔、术士月夜朱鸟居/石灯笼、刺客竹影障子檐，以及邻里四类独立町家场景 `Town_Inn` 暖帘樱木、`Town_Craft` 暖炉木坊、`Town_Shrine` 神社鸟居、`Town_Pet` 中景留白竹篱与绯毛毡茶几），叠加 2px 整数对齐系谱活态微粒与昼夜色温穿透。
+  - 彻底弃用旧版双线性拉伸的背景切片拼贴，改用原生整数网格渲染（左页卡面 `112 × 94`、右页生态画窗 `224 × 108` 严格 `2×` `TEXTURE_FILTER_NEAREST` 近邻放大），采用「浮世绘ぼかし」平滑色带天色（消除满屏棋盘格噪点）、日月云带、双层远山（骑士卷含富士山雪溪剪影）与分类专属左右翼手绘像素风物（沼泽幽竹/苔石/浮萍水洼、亡灵石碑/枯柳、虚空月蚀/符文方尖碑/紫晶、炼狱火山岩/焦黑鸟居/熔岩裂隙、骑士城郭漆喰白壁/曲干古松、射手红枫/瞭望塔、术士月夜朱鸟居/石灯笼、刺客竹影障子檐，以及邻里四类独立町家场景 `Town_Inn` 暖帘樱木、`Town_Craft` 暖炉木坊、`Town_Shrine` 神社鸟居、`Town_Pet` 中景留白竹篱与绯毛毡茶几），叠加 2px 整数对齐分类活态微粒与昼夜色温穿透。
   - **三层克制立体分离（零视觉负担）**：① 中景空气透视退让与中央暖光地池（仅柔化角色正后方山脊对比度，保留两翼景物清晰度）；② 贴合各角色真实足宽的动态双层接地投影（紧贴足底核心 AO 影 + 顺左上日光斜向轻投影，按体型自适应伸缩）；③ 角色前景 2.5D 受光材质 `codex_figure_depth.gdshader`（左上暖色日光肩线高光 + 右下冷调背光体积收边 + 仅落于背光侧的极淡 `1-texel` 立体浮雕影，绝不加四边描边或刺眼外发光；未识墨拓自动关闭 `strength = 0.0`）。
 - **右页（真实世界比例考据舞台 + 页底平衡落款栏）**：
   - 顶栏仅留极简翻页箭头 `‹ ›`，支持右页防抖滚轮（`220ms`）顺手翻页；
@@ -43,7 +43,7 @@
 
 ### 3. 器物卷专属装帧：全仓 45 件物品「百物器用图录」（`scripts/models/codex_item_catalog.gd`、`scripts/views/codex/codex_items_spread.gd`）
 
-- **实时对接物品系统（零存档结构变更）**：完整收录全仓 **45 件物品**（7 种资材 + 12 款消耗补给 + 6 款邻里礼盒 + 10 款风雅与四时珍玩 + 6 款刀铭 + 4 款战备药油），共用 `ItemIcons`（`assets/ui/samurai/items/item_icons_atlas.png`）`32×32 NEAREST` 像素图标，实时读取 `presentation.bag`（含 `slots` 与 `discovered`）、`presentation.forge` 与基础资材字段自动推导三阶状态：
+- **实时对接物品系统（零存档结构变更）**：完整收录全仓 **45 件物品**（7 种资材 + 12 款消耗补给 + 6 款邻里礼盒 + 10 款风雅与四时珍玩 + 6 款刀铭 + 4 款战备药油），共用 `ItemIcons`（`assets/icons/items/item_icons_atlas.png`）`32×32 NEAREST` 像素图标，实时读取 `presentation.bag`（含 `slots` 与 `discovered`）、`presentation.forge` 与基础资材字段自动推导三阶状态：
   - **已拥有（`owned`）**：当前行囊 / 仓库 / 刃架持有 `qty > 0`，全彩 `2×` 图标 + 品质矿彩点 + 数量标（`×N`）；
   - **曾拥有（`discovered`）**：曾获得但当前已使用或出售（`qty == 0` 且在 `inventory.discovered` 中），温润淡彩 + 右上「曾」字轻印；
   - **未拥有（`unowned`）**：尚未获得，古宣盲压四隅角痕 + 柔和棕褐墨拓剪影，保留清晰名称与来源线索方便定向收集。
@@ -61,7 +61,7 @@
 
 ### 5. 岁时卷专属装帧：纯净四目观天岁时「左目右鉴」（`scripts/models/codex_almanac_catalog.gd`、`scripts/views/codex/codex_almanac_art.gd`、`scripts/views/codex/codex_almanac_spread.gd`、`scripts/views/camp/almanac_stamp_textures.gd`）
 
-- 左页索引与右页特写共用 [24×24 岁时印章 PNG 图集](../../assets/ui/icons/source/almanac/README.md)。图集保存未遇、已收录和当令节气的印面，景窗与天气动效由岁时卷继续绘制。
+- 左页索引与右页特写共用 [24×24 岁时印章 PNG 图集](../../assets/icons/almanac/README.md)。图集保存未遇、已收录和当令节气的印面，景窗与天气动效由岁时卷继续绘制。
 - **职责彻底纯化（零跨卷重复、零非收集凑格）**：严格收录 **53 条纯气候与岁时条目**（12 罕见天象 + 5 多日季候天气 + 24 节气 + 12 岁时节庆与营地事件）；8 款四时风物物品专归「器物卷」，晴天娃娃祈天工具与七日预报/24h 曲线专归「历书」，职责 100% 清晰无重叠。
 - **与其他五卷 100% 同构的「左目右鉴」与克制降噪（8.1）**：
   - **左页四目零滚动展陈**：顶行 4 枚朱笔墨签（`天象 / 季候天气 / 节气 / 节庆`；去掉页签冗余小红点，总计统一纯数字 `X / 53`，选中卡片统一采用与其他五卷一致的底部朱砂细线），四目均零滚动一屏见底：
@@ -85,7 +85,7 @@
   - **垂落朱红丝带**：开卷 / 换卷 / 翻页时施加轻量角速度冲量，以阻尼弹簧在 `±3.5°`（`±0.062 rad`）内轻摆，静止阈值到达后自动 `set_process(false)` 零空闲开销。
   - **织锦书签抽拉**：切卷时以 `0.18s` `TRANS_CUBIC` 平滑抽拉书签宽度与伸出位置。
   - **方向性宣纸翻页扫影**：`← / →` 与目录点选按前后方向以 `0.22s` 柔和折影掠过右页；底角宣纸折角支持弹性悬停翘曲与点击轻弹。
-  - **朱笔墨痕与朱泥落印**：系谱筛选与演武切换时朱笔底线由左向右 `0.14s` 挥毫（以 `WeakRef` 防止动态按钮释放产生悬空捕获）；首阅未读条目触发朱泥印章 `1.28 → 0.95 → 1.0` 压实回弹 + 外扩淡朱墨晕。
+  - **朱笔墨痕与朱泥落印**：分类筛选与演武切换时朱笔底线由左向右 `0.14s` 挥毫（以 `WeakRef` 防止动态按钮释放产生悬空捕获）；首阅未读条目触发朱泥印章 `1.28 → 0.95 → 1.0` 压实回弹 + 外扩淡朱墨晕。
   - **演武单轮收势**：画窗试招触发脚下水墨/暖金涟漪，监听 `stage_actor.actor.animation_finished` 与 `animation_looped` 在完整演完一轮后优雅回落 `idle`（不修改共享 `SpriteFrames`）。
 - **无障碍「减少动态效果」**：`set_motion_enabled(false)` 立即终止所有 Tween、归零丝带摆角与翻页进度并同步至全部子卡与舞台。
 
@@ -98,7 +98,7 @@
 | `book_open` | 由他页切入图鉴（`play_book_open()`） | `-15.5` | `180` | 布面古籍轻落胡桃木案 + 宣纸展页（145ms） |
 | `volume_turn` | 切换分卷书签或按 `Q / E` | `-16.5` | `95` | 厚叠书页连翻 + 丝签轻拂（128ms） |
 | `page_flip` | 翻阅已录非未读条目或 `← / →` 翻页 | `-18.0` | `45` | 先掀纸角，再落下纸面（190ms） |
-| `ink_brush` | 切换系谱筛选 / 切换非战斗演武动作 | `-19.5` | `40` | 兼毫笔锋拂过宣纸纤维（54ms） |
+| `ink_brush` | 切换分类筛选 / 切换非战斗演武动作 | `-19.5` | `40` | 兼毫笔锋拂过宣纸纤维（54ms） |
 | `seal` | 首阅未读条目 / 点击已录岁时御朱印 | `-15.0` | `18` | 木印压实宣纸的温润落印声 |
 | `ema_blind_tap` | 点击未识墨拓片 / 未遇邻里 / 未遇御朱印 | `-18.0` | `18` | 轻柔空叩盲压纸木声 |
 | `chime` | 点击已录岁时御朱印伴音 | `-23.0` | `18` | 极克制远景铜铃余韵 |
@@ -121,9 +121,9 @@
 | 玩法与存档 | `scripts/models/game_model.gd`、`scripts/services/save_validation/codex.gd` | `codex_read` 执行、遭遇与击败记录、图鉴存档域校验 |
 | 视图主控 | `scripts/views/codex/codex_page.gd` | 六卷调度、左目右鉴考据、寻新速跳、页底落款、滚轮/键盘路由与书本微物理状态机 |
 | 书帧、器物、地志与岁时子模块 | `scripts/views/codex/codex_book_chrome.gd`、`scripts/models/codex_item_catalog.gd`、`scripts/views/codex/codex_items_spread.gd`、`scripts/views/codex/codex_regions_spread.gd`、`scripts/views/codex/codex_region_art.gd`、`scripts/models/codex_almanac_catalog.gd`、`scripts/views/codex/codex_almanac_art.gd`、`scripts/views/codex/codex_almanac_spread.gd`、`scripts/views/camp/almanac_stamp_textures.gd` | 和装书案/书衣/灯晕纸面/折角与翻页掠影绘制；器物卷 45 件物品三阶目录与床之间花台大展；地志卷十域一域一景名所版画与五关珠轨/栖息联动；岁时卷纯净四目 53 印目录、224×98 时令浮世绘景窗、5 枚锋面印章与 24 枚独立手绘圆形物候像素章 |
-| 子视图组件 | `scripts/views/codex/codex_card.gd`、`scripts/views/codex/codex_habitat.gd` | 三阶纸本贴画标本片（接入 `camp_npc_sprites.gd` 高精邻里精灵）、实景像素栖境与系谱微粒 |
+| 子视图组件 | `scripts/views/codex/codex_card.gd`、`scripts/views/codex/codex_habitat.gd` | 三阶纸本贴画标本片（接入 `camp_npc_sprites.gd` 高精邻里精灵）、实景像素栖境与分类微粒 |
 | 壳层与音效 | `scripts/views/shared/game_view.gd`、`scripts/views/shared/ui_audio.gd` | 跨页直达调度、`play_book_open()` 衔接、`play_codex()` 统一音频路由 |
-| 文案与图录 | `data/character_almanac.json`、`docs/animation/sprite/sprite_list.xlsx`、`assets/animations/characters/gallery_catalog.json` | 100 角色设定文案、唯一正式名称表与像素动画目录 |
+| 文案与图录 | `data/character_almanac.json`、`data/characters.json`、`assets/characters/gallery_catalog.json` | 100 角色设定文案、唯一正式名称表与像素动画目录 |
 
 ### 2. 跨层契约（`scripts/contracts/codex_contract.gd`）
 
@@ -187,8 +187,8 @@
 # 1. 素材布局与空白格式检查
 python3 tools/check_asset_layout.py && git diff --check
 
-# 2. 角色名称表同步校验（仅修改 sprite_list.xlsx 后）
-python3 tools/sprite_cleanup/sync_character_names.py --check
+# 2. 角色名称表同步校验（仅修改 data/characters.json 后）
+python3 tools/check_characters.py
 
 # 3. 无头全量回归（内含 tests/ui/test_codex.gd、test_camp_npcs.gd、test_growth_panels.gd、test_ui_motion.gd）
 Godot --headless --path . --script tests/test_runner.gd

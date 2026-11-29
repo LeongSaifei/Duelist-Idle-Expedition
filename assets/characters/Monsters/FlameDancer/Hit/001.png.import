@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://ccoxqww7oakmn"
+path="res://.godot/imported/001.png-06c17db8d89f072231acdbea0642205d.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/FlameDancer/Hit/001.png"
+dest_files=["res://.godot/imported/001.png-06c17db8d89f072231acdbea0642205d.res"]
+
+[params]
+
+process/fix_alpha_border=true

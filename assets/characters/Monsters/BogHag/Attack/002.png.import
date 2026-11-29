@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://tsaoe5ij0dr3"
+path="res://.godot/imported/002.png-66512fb2f6792ab6d7535cff2b77af02.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/BogHag/Attack/002.png"
+dest_files=["res://.godot/imported/002.png-66512fb2f6792ab6d7535cff2b77af02.res"]
+
+[params]
+
+process/fix_alpha_border=true

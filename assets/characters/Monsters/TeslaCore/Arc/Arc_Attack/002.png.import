@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://c63sdnkrkdmt6"
+path="res://.godot/imported/002.png-36dc2f9b8789bf2327a706d5e658869a.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/TeslaCore/Arc/Arc_Attack/002.png"
+dest_files=["res://.godot/imported/002.png-36dc2f9b8789bf2327a706d5e658869a.res"]
+
+[params]
+
+process/fix_alpha_border=true

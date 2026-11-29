@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dlqb1i3v4hovg"
+path="res://.godot/imported/000.png-9fec22d8ee7a2b72ce0545cf1024494a.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Banshee/Hit/000.png"
+dest_files=["res://.godot/imported/000.png-9fec22d8ee7a2b72ce0545cf1024494a.res"]
+
+[params]
+
+process/fix_alpha_border=true

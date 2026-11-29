@@ -1,0 +1,9 @@
+{
+  "caption": "移动窗口",
+  "gesture": "四向罗盘沿拖动轨迹短移回正",
+  "duration": 0.85,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "move"
+}

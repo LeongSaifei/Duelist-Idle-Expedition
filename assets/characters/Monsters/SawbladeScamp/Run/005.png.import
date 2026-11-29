@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b8w1moxp5e6b3"
+path="res://.godot/imported/005.png-9e50119a9c6bd4d34486e577a4aaaf37.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/SawbladeScamp/Run/005.png"
+dest_files=["res://.godot/imported/005.png-9e50119a9c6bd4d34486e577a4aaaf37.res"]
+
+[params]
+
+process/fix_alpha_border=true

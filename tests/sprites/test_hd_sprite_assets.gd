@@ -1,6 +1,6 @@
 extends RefCounted
 const Library = preload("res://scripts/views/shared/character_library.gd")
-const MANIFEST := "res://assets/animations/characters/asset_manifest.json"
+const MANIFEST := "res://assets/characters/asset_manifest.json"
 
 func run(_tree: SceneTree, check: Callable) -> void:
 	var library := Library.new(true)

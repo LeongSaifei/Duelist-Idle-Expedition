@@ -1,0 +1,9 @@
+{
+  "caption": "招募",
+  "gesture": "招募文书展开，朱色录用印落定",
+  "duration": 0.95,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "recruit"
+}

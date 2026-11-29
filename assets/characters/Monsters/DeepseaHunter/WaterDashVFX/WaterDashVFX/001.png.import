@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://c52e4cxrgbssx"
+path="res://.godot/imported/001.png-6d51ad40f3667647b07c62f0372a3044.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/DeepseaHunter/WaterDashVFX/WaterDashVFX/001.png"
+dest_files=["res://.godot/imported/001.png-6d51ad40f3667647b07c62f0372a3044.res"]
+
+[params]
+
+process/fix_alpha_border=true

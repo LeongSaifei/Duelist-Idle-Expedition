@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cja8wwwd8y1ak"
+path="res://.godot/imported/005.png-17b26808dce3b865a03c7b8b286a66fa.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/BoneReaper/Death/005.png"
+dest_files=["res://.godot/imported/005.png-17b26808dce3b865a03c7b8b286a66fa.res"]
+
+[params]
+
+process/fix_alpha_border=true

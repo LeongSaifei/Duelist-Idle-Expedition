@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bocd71ime4xi2"
+path="res://.godot/imported/001.png-2b5fe5d75d622ecf124336f2ece33cf6.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Toxicologist/GasCloud/GasCloud/001.png"
+dest_files=["res://.godot/imported/001.png-2b5fe5d75d622ecf124336f2ece33cf6.res"]
+
+[params]
+
+process/fix_alpha_border=true

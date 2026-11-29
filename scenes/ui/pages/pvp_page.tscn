@@ -6,7 +6,7 @@
 [ext_resource type="Script" path="res://scripts/views/shared/overlay_scroll_container.gd" id="overlay_scroll"]
 [ext_resource type="Script" path="res://scripts/views/expedition/pvp_page.gd" id="pvp_page_script"]
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="shared_6"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/source/camp/party.svg" id="samurai_party"]
+[ext_resource type="Texture2D" path="res://assets/icons/camp/party/icon.svg" id="samurai_party"]
 
 [node name="PvpPage" type="VBoxContainer" unique_id=1031022020]
 layout_mode = 2

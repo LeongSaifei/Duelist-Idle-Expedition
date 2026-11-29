@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://7c8oh1lmtkkw"
+path="res://.godot/imported/005.png-a3110313a43417f286274ba981fd4597.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/MagmaColossus/LavaEruption/LavaEruption/005.png"
+dest_files=["res://.godot/imported/005.png-a3110313a43417f286274ba981fd4597.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://s153af83ngyn"
+path="res://.godot/imported/001.png-ac60fbc980430bc8484be8a632ab99b6.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/GearProwler/Hit/001.png"
+dest_files=["res://.godot/imported/001.png-ac60fbc980430bc8484be8a632ab99b6.res"]
+
+[params]
+
+process/fix_alpha_border=true

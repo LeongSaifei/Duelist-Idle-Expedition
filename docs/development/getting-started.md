@@ -21,7 +21,7 @@ mkdir -p .local/build/macos
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --export-release macOS
 ```
 
-输出为 `.local/build/macos/ExpeditionGuild.zip`，内含带原生图标的 `.app`。预设使用本地临时签名；公开分发仍需开发者签名与公证。应用图标源文件与重建命令见 [应用图标说明](../../assets/ui/icons/source/application/README.md)。
+输出为 `.local/build/macos/ExpeditionGuild.zip`，内含带原生图标的 `.app`。预设使用本地临时签名；公开分发仍需开发者签名与公证。应用图标源文件与重建命令见 [应用图标说明](../../assets/icons/application/README.md)。
 
 也可用 Godot 4.7.2 标准版导入 `project.godot`，按 F5 运行。界面采用随项目打包的专用数字/拉丁（Crimson Pro / IBM Plex Sans，全角色开启等宽数字）+ 中文双字族回退（Noto Serif SC / Noto Sans SC）可变字体；字号与字重见 [字体规范](../UI/typography.md)。
 

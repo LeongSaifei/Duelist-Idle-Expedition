@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b0nf5shcbgh4n"
+path="res://.godot/imported/001.png-078db478ee0f39b42effd5d16dcab3d7.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/SteamGoliath/Death/001.png"
+dest_files=["res://.godot/imported/001.png-078db478ee0f39b42effd5d16dcab3d7.res"]
+
+[params]
+
+process/fix_alpha_border=true

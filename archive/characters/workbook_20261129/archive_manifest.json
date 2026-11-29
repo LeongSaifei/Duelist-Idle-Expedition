@@ -1,0 +1,9 @@
+{
+  "files": {
+    "docs/animation/sprite/sprite_list.xlsx": "32f2d2359d7d405fbc92ea0743c3fb5243309771e74fce0b3a617367d56e376f",
+    "tools/sprite_cleanup/sync_1x_excel.py": "69c0a68ce383fad5e8d82681994e18f2f574c2504375dce9d3c454224d1e35a5",
+    "tools/sprite_cleanup/sync_character_names.py": "b459362c0568be571eb926cabfb59d02a46b63f996a5659f882137d658266181",
+    "tools/content_editor/workbook.py": "cf1d4efcd04c929e2be9636b39784af4167982a01c1675960cb3ff039c9544d3",
+    ".agents/skills/sprite-forge/scripts/register_sprite.py": "92b17e8c47e238d8fc8688a02dca98bdf2b9a4e72428443734377cdf6cf8f3fd"
+  }
+}

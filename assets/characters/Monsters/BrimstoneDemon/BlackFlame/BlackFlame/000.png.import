@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b7l5uv2oa6g8y"
+path="res://.godot/imported/000.png-db1363da916bbdf104aa420fe57fa881.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/BrimstoneDemon/BlackFlame/BlackFlame/000.png"
+dest_files=["res://.godot/imported/000.png-db1363da916bbdf104aa420fe57fa881.res"]
+
+[params]
+
+process/fix_alpha_border=true

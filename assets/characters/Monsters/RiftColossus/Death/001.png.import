@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b64hdlgnkwfh5"
+path="res://.godot/imported/001.png-f4c088f7b97cc52a297af9ab099d40c1.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/RiftColossus/Death/001.png"
+dest_files=["res://.godot/imported/001.png-f4c088f7b97cc52a297af9ab099d40c1.res"]
+
+[params]
+
+process/fix_alpha_border=true

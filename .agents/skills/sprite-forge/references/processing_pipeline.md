@@ -49,7 +49,7 @@ python3 tools/sprite_cleanup/publish_current.py
 
 ## 5. 图鉴、清单与检查
 
-新增角色时补齐 `scripts/views/shared/character_library.gd` 的中文名、必要动作译名，以及 `data/character_almanac.json` 的完整 ID 条目：summary、role、skill_name、skill、advice、story；需要时用 action 指定已有代表动作。文案保持角色设定，不捏造已实装伤害、生命、概率或价格。独立特效不建角色卡。
+新增角色时补齐 `data/characters.json` 的正式名和职业或族群、必要动作译名，以及 `data/character_almanac.json` 的完整 ID 条目：summary、role、skill_name、skill、advice、story；需要时用 action 指定已有代表动作。文案保持角色设定，不捏造已实装伤害、生命、概率或价格。独立特效不建角色卡。
 
 ```sh
 Godot --headless --path . --editor --import --quit
@@ -59,9 +59,7 @@ Godot --headless --path . --script tests/sprites/test_gallery.gd
 # 下面的 python3 应使用具备依赖的解释器
 python3 tools/sprite_cleanup/verify_current.py --archive
 python3 tools/sprite_cleanup/verify_hd.py
-python3 .agents/skills/sprite-forge/scripts/register_sprite.py \
-  --faction Humans --subclass Assassin --name-en Duelist --name-cn 决斗家 \
-  --folder assets/sprites/Humans/Assassin/Duelist
+python3 tools/check_characters.py
 ```
 
 `Godot` 表示实际检测到的 Godot 4 可执行文件，不假设此命令已在 PATH。验证针对文件、几何、精度、时间与引用，不触发生图审美 / 重叠检查循环。需要批量时按角色逐个完成母图与暂存，再统一执行本地后处理；生图工具限额中断时登记实际待补项。

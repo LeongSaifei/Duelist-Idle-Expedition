@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://daewikfqv0sh8"
+path="res://.godot/imported/002.png-8f5a113551eff8b983fd299228896dc5.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Kensei/Hit/002.png"
+dest_files=["res://.godot/imported/002.png-8f5a113551eff8b983fd299228896dc5.res"]
+
+[params]
+
+process/fix_alpha_border=true

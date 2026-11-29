@@ -1,0 +1,9 @@
+{
+  "caption": "图鉴",
+  "gesture": "右页沿书脊翻过，书签轻晃",
+  "duration": 0.95,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "book"
+}

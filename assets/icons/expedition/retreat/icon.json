@@ -1,0 +1,9 @@
+{
+  "caption": "撤离战斗",
+  "gesture": "白旗轻卷，撤离箭向后退回",
+  "duration": 0.9,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "retreat"
+}

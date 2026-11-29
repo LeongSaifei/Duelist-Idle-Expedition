@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b4pc2tu1e8ltg"
+path="res://.godot/imported/002.png-c24370e154a6009f4c979a2c701e52cb.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Pyromancer/Hit/002.png"
+dest_files=["res://.godot/imported/002.png-c24370e154a6009f4c979a2c701e52cb.res"]
+
+[params]
+
+process/fix_alpha_border=true

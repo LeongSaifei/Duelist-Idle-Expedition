@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dqk7u35rdq0fs"
+path="res://.godot/imported/000.png-11e5403227dee89c87fb555bacdf39f7.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Bapper/Attack/000.png"
+dest_files=["res://.godot/imported/000.png-11e5403227dee89c87fb555bacdf39f7.res"]
+
+[params]
+
+process/fix_alpha_border=true

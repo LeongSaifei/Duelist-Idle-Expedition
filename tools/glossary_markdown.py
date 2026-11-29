@@ -50,18 +50,19 @@ def tables(root, terms):
           resolve(notes[key], terms), retired(resources[key])) for key in runtime["RESOURCE_ORDER"]],
     )
 
-    characters = gd_literals(source("scripts/models/character_names.gd"))
+    characters = json.loads(source("data/characters.json"))
     balance = json.loads(source("data/game_balance.json"))
     heroes = {hero["id"]: hero for hero in balance["heroes"]}
     jobs = dict(bucket("JOBS"))
     job_rows = []
     for key in runtime["JOB_ORDER"]:
         material = runtime["JOB_MATERIALS"][key]
-        examples = "、".join(f"**{characters['NAMES'][visual]}**（`{visual}`）"
-                             for visual in balance["visual_pools"][key][:3])
+        default = heroes[key]["visual_id"]
+        pool = [default, *(visual for visual, actor in characters.items() if visual != default and actor.get("job") == key)]
+        examples = "、".join(f"**{characters[visual]['name']}**（`{visual}`）" for visual in pool[:3])
         job_rows.append((f"`{key}`", f"**{jobs[key]}**", f"{resources[material]}（`{material}`）",
-                         characters["GROUPS"][heroes[key]["job_group"]], examples, retired(jobs[key])))
-    yield "jobs", table(("职业 ID", "正式名", "专属材料", "模板系谱", "立绘池前三项", "淘汰词"), job_rows)
+                         examples, retired(jobs[key])))
+    yield "jobs", table(("职业 ID", "正式名", "专属材料", "可招募示例", "淘汰词"), job_rows)
 
     input_actions = source("scripts/services/input_actions.gd")
     numbered = re.search(r"^const NAV_PAGE_ACTIONS[^=]+=\s*\[(.*?)\]", input_actions, re.M | re.S)[1]

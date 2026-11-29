@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dlo8d763hxago"
+path="res://.godot/imported/003.png-2e90c131ef1e8c405124a5a085c7925e.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/PitLord/Walk/003.png"
+dest_files=["res://.godot/imported/003.png-2e90c131ef1e8c405124a5a085c7925e.res"]
+
+[params]
+
+process/fix_alpha_border=true

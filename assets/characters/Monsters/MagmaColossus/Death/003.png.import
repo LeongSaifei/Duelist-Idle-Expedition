@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://brhir5qnnyu8x"
+path="res://.godot/imported/003.png-f7004e629ff6edb0cc5135e8f09094d3.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/MagmaColossus/Death/003.png"
+dest_files=["res://.godot/imported/003.png-f7004e629ff6edb0cc5135e8f09094d3.res"]
+
+[params]
+
+process/fix_alpha_border=true

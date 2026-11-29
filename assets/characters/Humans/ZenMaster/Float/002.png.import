@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dutak3fuphwfs"
+path="res://.godot/imported/002.png-56689211f187fc5c4cc42cbb803b7588.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/ZenMaster/Float/002.png"
+dest_files=["res://.godot/imported/002.png-56689211f187fc5c4cc42cbb803b7588.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bb8qwr2hm24vf"
+path="res://.godot/imported/001.png-a9837d0884263e711f2b2dadcd20201c.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Spellblade/Idle/001.png"
+dest_files=["res://.godot/imported/001.png-a9837d0884263e711f2b2dadcd20201c.res"]
+
+[params]
+
+process/fix_alpha_border=true

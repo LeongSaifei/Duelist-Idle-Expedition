@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bg8vtjpmstqgi"
+path="res://.godot/imported/001.png-d0f50d693c3c4ee3a32d6b2390cacf68.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/BarnacleGolem/Attack/001.png"
+dest_files=["res://.godot/imported/001.png-d0f50d693c3c4ee3a32d6b2390cacf68.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bimxqiqwlxfd1"
+path="res://.godot/imported/001.png-d90a3d6ae98c2f2c56ca0268d7632c8e.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/ClockworkSniper/Walk/001.png"
+dest_files=["res://.godot/imported/001.png-d90a3d6ae98c2f2c56ca0268d7632c8e.res"]
+
+[params]
+
+process/fix_alpha_border=true

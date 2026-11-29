@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://keich33co408"
+path="res://.godot/imported/002.png-107bbff0757d58a948611568d37e564d.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/DeepseaHunter/Run/002.png"
+dest_files=["res://.godot/imported/002.png-107bbff0757d58a948611568d37e564d.res"]
+
+[params]
+
+process/fix_alpha_border=true

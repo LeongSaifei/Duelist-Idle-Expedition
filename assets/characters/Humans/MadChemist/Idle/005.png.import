@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://du5rkombbj7ba"
+path="res://.godot/imported/005.png-04fdd1b6e028b7962792713bd2e38e00.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/MadChemist/Idle/005.png"
+dest_files=["res://.godot/imported/005.png-04fdd1b6e028b7962792713bd2e38e00.res"]
+
+[params]
+
+process/fix_alpha_border=true

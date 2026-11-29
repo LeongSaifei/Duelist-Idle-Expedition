@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://c8knnpmiavgej"
+path="res://.godot/imported/003.png-25dbc2a354ae6208f428689e0ee48302.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Lich/Float/003.png"
+dest_files=["res://.godot/imported/003.png-25dbc2a354ae6208f428689e0ee48302.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://ba3skijyofugg"
+path="res://.godot/imported/001.png-cbbe3b24791851d15250820e6b2e7a19.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/ZenMaster/Idle/001.png"
+dest_files=["res://.godot/imported/001.png-cbbe3b24791851d15250820e6b2e7a19.res"]
+
+[params]
+
+process/fix_alpha_border=true

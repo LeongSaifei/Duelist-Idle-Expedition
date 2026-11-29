@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cxxvstr0s7ysj"
+path="res://.godot/imported/005.png-b01c169024f5a464d8fc7f8a4fa40a99.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Sharpshooter/Attack/005.png"
+dest_files=["res://.godot/imported/005.png-b01c169024f5a464d8fc7f8a4fa40a99.res"]
+
+[params]
+
+process/fix_alpha_border=true

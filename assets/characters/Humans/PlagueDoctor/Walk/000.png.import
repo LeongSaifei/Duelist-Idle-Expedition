@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dywnixlsudyqb"
+path="res://.godot/imported/000.png-b1a0a0610d3b7aa1b3c0cc21b59f0949.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/PlagueDoctor/Walk/000.png"
+dest_files=["res://.godot/imported/000.png-b1a0a0610d3b7aa1b3c0cc21b59f0949.res"]
+
+[params]
+
+process/fix_alpha_border=true

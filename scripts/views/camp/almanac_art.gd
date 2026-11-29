@@ -9,45 +9,6 @@ const PixelPainter = preload("res://scripts/views/shared/pixel_painter.gd")
 
 const StampTextures = preload("res://scripts/views/camp/almanac_stamp_textures.gd")
 
-const CALENDAR_ICONS := {
-	"bonfire_feast": preload("res://assets/ui/icons/source/almanac/bonfire_feast.png"),
-	"caravan_market": preload("res://assets/ui/icons/source/almanac/caravan_market.png"),
-	"christmas": preload("res://assets/ui/icons/source/almanac/christmas.png"),
-	"halloween": preload("res://assets/ui/icons/source/almanac/halloween.png"),
-	"hanami": preload("res://assets/ui/icons/source/almanac/hanami.png"),
-	"lantern_night": preload("res://assets/ui/icons/source/almanac/lantern_night.png"),
-	"mid_autumn": preload("res://assets/ui/icons/source/almanac/mid_autumn.png"),
-	"new_year": preload("res://assets/ui/icons/source/almanac/new_year.png"),
-	"new_years_eve": preload("res://assets/ui/icons/source/almanac/new_years_eve.png"),
-	"solar_00": preload("res://assets/ui/icons/source/almanac/solar_00.png"),
-	"solar_01": preload("res://assets/ui/icons/source/almanac/solar_01.png"),
-	"solar_02": preload("res://assets/ui/icons/source/almanac/solar_02.png"),
-	"solar_03": preload("res://assets/ui/icons/source/almanac/solar_03.png"),
-	"solar_04": preload("res://assets/ui/icons/source/almanac/solar_04.png"),
-	"solar_05": preload("res://assets/ui/icons/source/almanac/solar_05.png"),
-	"solar_06": preload("res://assets/ui/icons/source/almanac/solar_06.png"),
-	"solar_07": preload("res://assets/ui/icons/source/almanac/solar_07.png"),
-	"solar_08": preload("res://assets/ui/icons/source/almanac/solar_08.png"),
-	"solar_09": preload("res://assets/ui/icons/source/almanac/solar_09.png"),
-	"solar_10": preload("res://assets/ui/icons/source/almanac/solar_10.png"),
-	"solar_11": preload("res://assets/ui/icons/source/almanac/solar_11.png"),
-	"solar_12": preload("res://assets/ui/icons/source/almanac/solar_12.png"),
-	"solar_13": preload("res://assets/ui/icons/source/almanac/solar_13.png"),
-	"solar_14": preload("res://assets/ui/icons/source/almanac/solar_14.png"),
-	"solar_15": preload("res://assets/ui/icons/source/almanac/solar_15.png"),
-	"solar_16": preload("res://assets/ui/icons/source/almanac/solar_16.png"),
-	"solar_17": preload("res://assets/ui/icons/source/almanac/solar_17.png"),
-	"solar_18": preload("res://assets/ui/icons/source/almanac/solar_18.png"),
-	"solar_19": preload("res://assets/ui/icons/source/almanac/solar_19.png"),
-	"solar_20": preload("res://assets/ui/icons/source/almanac/solar_20.png"),
-	"solar_21": preload("res://assets/ui/icons/source/almanac/solar_21.png"),
-	"solar_22": preload("res://assets/ui/icons/source/almanac/solar_22.png"),
-	"solar_23": preload("res://assets/ui/icons/source/almanac/solar_23.png"),
-	"starlight_watch": preload("res://assets/ui/icons/source/almanac/starlight_watch.png"),
-	"summer_matsuri": preload("res://assets/ui/icons/source/almanac/summer_matsuri.png"),
-	"tanabata": preload("res://assets/ui/icons/source/almanac/tanabata.png"),
-}
-
 const Calendar = preload("res://scripts/views/camp/camp_calendar.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const SEASON_VIGNETTE_CACHE := {}
@@ -1408,7 +1369,7 @@ static func occasion_stamp_texture(occ_id: String, collected: bool) -> Texture2D
 
 ## Shared calendar tags and occasion badges use the packaged 14×14 PNGs.
 static func calendar_icon_texture(id: String) -> Texture2D:
-	return CALENDAR_ICONS[id]
+	return UIIcons.texture("almanac/" + id)
 
 
 static func solar_term_stamp_texture(season: int) -> Texture2D:

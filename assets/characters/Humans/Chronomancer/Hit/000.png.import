@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dun1jobjwy71b"
+path="res://.godot/imported/000.png-0e68b02f37128a2e253648e75bc8cafa.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Chronomancer/Hit/000.png"
+dest_files=["res://.godot/imported/000.png-0e68b02f37128a2e253648e75bc8cafa.res"]
+
+[params]
+
+process/fix_alpha_border=true

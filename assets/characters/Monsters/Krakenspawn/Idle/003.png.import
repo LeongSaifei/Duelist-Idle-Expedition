@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://80xwdx5vk5ge"
+path="res://.godot/imported/003.png-5acdaee5f4f14abcbe960c63d6662b75.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Krakenspawn/Idle/003.png"
+dest_files=["res://.godot/imported/003.png-5acdaee5f4f14abcbe960c63d6662b75.res"]
+
+[params]
+
+process/fix_alpha_border=true

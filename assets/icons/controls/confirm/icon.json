@@ -1,0 +1,9 @@
+{
+  "caption": "确认",
+  "gesture": "确认勾按笔势轻抬再落稳",
+  "duration": 0.75,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "confirm"
+}

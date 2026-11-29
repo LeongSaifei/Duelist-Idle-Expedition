@@ -55,13 +55,14 @@
 
 | 路径 | 内容 |
 | --- | --- |
-| `assets/sprites/` | 正式像素角色 PNG（`Humans/`、`Monsters/`） |
-| `assets/animations/characters/` | 角色 SpriteFrames、场景、图录与清单 |
+| `assets/characters/` | 正式像素角色 PNG（`Humans/`、`Monsters/`） |
+| `assets/characters/` | 角色 SpriteFrames、场景、图录与清单 |
 | `assets/backgrounds/` | 背景图片、制作源图、切片、营地光照/屋面图集与动画帧 |
-| `assets/animations/backgrounds/` | 背景纹理定义与可复用场景 |
+| `assets/backgrounds/animations/` | 背景纹理定义与可复用场景 |
 | `assets/shaders/battle/` | 战斗地面、水系、岛体、氛围、植被与角色 Shader |
 | `assets/ui/shaders/` | UI 纸面、卡片光影、各拟物室内舞台、远征地图及营地光照天气材质 |
-| `assets/ui/`、`assets/fonts/` | 主题、无描边样式、室内像素图集（`samurai/{camp,residence,textures}/`）、图标与双轨混排字体（`numerals/` Crimson Pro & IBM Plex Sans + `noto/` Noto Serif/Sans SC + `plaque/` 建筑匾额毛笔楷书）；细分规则见素材规范 |
+| `assets/icons/` | 按用途和 ID 组织图标、悬停图集与程序绘图入口，详见[图标指南](../../assets/icons/README.md) |
+| `assets/ui/`、`assets/fonts/` | 主题、无描边样式、室内像素图集（`samurai/{camp,residence,textures}/`）与双轨混排字体（`numerals/` Crimson Pro & IBM Plex Sans + `noto/` Noto Serif/Sans SC + `plaque/` 建筑匾额毛笔楷书）；细分规则见素材规范 |
 | `tools/` | 启动、安装与检查；制作工具按用途放入子目录 |
 | `tests/` | 测试入口与界面、战斗核心、战斗美术、角色、背景专项检查 |
 | `docs/` | 当前维护指南、设计资料和历史记录 |

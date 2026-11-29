@@ -1,0 +1,9 @@
+{
+  "caption": "隐藏窗口",
+  "gesture": "眼睑轻合一次，瞳孔回到中央",
+  "duration": 0.95,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "eye"
+}

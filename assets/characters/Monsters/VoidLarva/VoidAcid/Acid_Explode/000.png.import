@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://ca7lblgyfrvsm"
+path="res://.godot/imported/000.png-18cf843ee243ccf7a1c9b6d21730d424.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/VoidLarva/VoidAcid/Acid_Explode/000.png"
+dest_files=["res://.godot/imported/000.png-18cf843ee243ccf7a1c9b6d21730d424.res"]
+
+[params]
+
+process/fix_alpha_border=true

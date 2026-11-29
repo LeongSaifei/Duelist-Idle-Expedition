@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://qs5l0x0n1qi0"
+path="res://.godot/imported/003.png-9b2782163d77e109dc5d70d9ab4adb34.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/DeepseaHunter/Death/003.png"
+dest_files=["res://.godot/imported/003.png-9b2782163d77e109dc5d70d9ab4adb34.res"]
+
+[params]
+
+process/fix_alpha_border=true

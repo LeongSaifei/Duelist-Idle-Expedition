@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b5pa7mfukgiel"
+path="res://.godot/imported/005.png-c9fa92f0e9227b33f1a97ff0188f1554.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/DrunkenFist/Drink/005.png"
+dest_files=["res://.godot/imported/005.png-c9fa92f0e9227b33f1a97ff0188f1554.res"]
+
+[params]
+
+process/fix_alpha_border=true

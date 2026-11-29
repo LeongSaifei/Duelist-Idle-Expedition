@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://btx7ckdbbcelv"
+path="res://.godot/imported/005.png-9258ca0183416f7887a57bb4e25abfbe.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/VoidLarva/Idle/005.png"
+dest_files=["res://.godot/imported/005.png-9258ca0183416f7887a57bb4e25abfbe.res"]
+
+[params]
+
+process/fix_alpha_border=true

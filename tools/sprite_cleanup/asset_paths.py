@@ -14,9 +14,20 @@ def version_dir(name):
 V1 = version_dir('samurai_dark_v1')
 V2 = version_dir('samurai_hd_v2')
 V3 = version_dir('samurai_tone_v3')
-RUNTIME_SPRITES = ROOT / 'assets/sprites'
-RUNTIME_ANIMATIONS = ROOT / 'assets/animations/characters'
+RUNTIME_SPRITES = ROOT / 'assets/characters'
+RUNTIME_ANIMATIONS = RUNTIME_SPRITES
 ACTIVE_CATEGORIES = ('Humans', 'Monsters')
+
+
+def character_path(role_id):
+    """Map stable save/catalog IDs to their flat on-disk character folder."""
+    parts = str(role_id).split('/')
+    # Only older IDs carry this historical segment. New records use Category/Character.
+    old_groups = {'Assassin', 'Warlock', 'Monk', 'Knight', 'Ranger', 'Samurai', 'Alchemist',
+                  'Swamp', 'Undead', 'Void', 'Abyssal', 'Inferno', 'Clockwork'}
+    if len(parts) > 2 and parts[1] in old_groups:
+        return '/'.join([parts[0], *parts[2:]])
+    return '/'.join(parts)
 
 
 def is_active_role(role_id):

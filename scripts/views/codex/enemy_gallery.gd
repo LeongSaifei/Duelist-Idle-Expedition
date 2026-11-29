@@ -1,4 +1,5 @@
 extends "res://scripts/views/shared/character_browser.gd"
+const CharacterRecords = preload("res://scripts/models/character_names.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Read-only character codex. New artwork never assigns combat rules or roster jobs.
 const Bindings = preload("res://scripts/views/shared/scene_bindings.gd")
@@ -73,11 +74,11 @@ func set_category(value: String) -> void:
 	filter.set_item_metadata(0, "")
 	var groups: Array = []
 	for role in library.roles(category):
-		var group: String = role.id.get_slice("/", 1)
+		var group: String = CharacterRecords.group_id(role.id)
 		if not groups.has(group):
 			groups.append(group)
 	for group in groups:
-		filter.add_item(str(Library.GROUPS.get(group, group)))
+		filter.add_item(CharacterRecords.group_label(group))
 		filter.set_item_metadata(filter.item_count - 1, group)
 	filter.select(0)
 	selected = str(_last_selection.get(category, ""))
@@ -90,7 +91,7 @@ func _filter(index: int) -> void:
 	var group := str(filter.get_item_metadata(index)) if index >= 0 else ""
 	for id in cards:
 		var card = cards[id]
-		var matches: bool = id.begins_with(category + "/") and (group.is_empty() or id.get_slice("/", 1) == group)
+		var matches: bool = id.begins_with(category + "/") and (group.is_empty() or CharacterRecords.group_id(id) == group)
 		matches = matches and (query.is_empty() or (library.title(id) + " " + str(id) + " " + library.group_title(id)).to_lower().contains(query))
 		card.visible = matches
 		if matches:

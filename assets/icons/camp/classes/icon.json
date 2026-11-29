@@ -1,0 +1,9 @@
+{
+  "caption": "职业种类",
+  "gesture": "弓、杖与刀三类兵器依次舒展",
+  "duration": 0.9,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "classes"
+}

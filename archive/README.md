@@ -30,3 +30,5 @@
 | [`legacy_scenes/`](legacy_scenes/README.md) | 三个缺少脚本依赖的旧战斗工具场景（`battle_lab.tscn`、`pve_editor.tscn`、`pve_tester.tscn`），附原路径、UID 与哈希记录 |
 | `legacy_scripts_20261128/` | 2026-11-28 归档的零引用旧版工具与脚本 |
 | `docs/` | 历史文档归档：包含 [`legacy_docs_20261128/`](docs/legacy_docs_20261128/README.md)（2026-11-28 归档的 10 份已冻结/历史文档：`GROWTH_SYSTEM.md`、`BATTLE_CORE_API/V28/BUFFERING_ACCEPTANCE/METRICS/PROVENANCE`、`WALL_UNION_FIX.md`、`TARGETING_COMPARISON.md` 与 `releases/2026-10-27/28.md`，附 SHA-256 清单）、`previous-index.md`（旧文档索引）、`reviews/DESIGN_REVIEW_2026-10-23.md`（早期设计评审）、`ui/`（早期暗色管理界面 `dark-art-direction.md` 与 `ui-refinement-20261108.md` 阶段复查记录）、`animation/`（12 份历史角色批量生成记录）及 `pve-legacy/`（旧 PvE 与圆形战斗核心的交接、验收和规划记录；恢复的开发场景位于 `scenes/dev/battle/`）。当前文档入口在根目录 [README.md](../README.md)，成员对接见 [接口清单](../docs/INTERFACES.md) |
+
+[历史角色工作簿与同步工具](characters/workbook_20261129/README.md)

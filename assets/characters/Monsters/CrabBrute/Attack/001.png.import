@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://c6i65qh8lid53"
+path="res://.godot/imported/001.png-7d40bc5de50fee9d9ecc29a873bac2f7.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/CrabBrute/Attack/001.png"
+dest_files=["res://.godot/imported/001.png-7d40bc5de50fee9d9ecc29a873bac2f7.res"]
+
+[params]
+
+process/fix_alpha_border=true

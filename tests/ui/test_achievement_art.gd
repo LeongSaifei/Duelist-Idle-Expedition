@@ -2,7 +2,7 @@ extends RefCounted
 const Data = preload("res://scripts/models/game_data.gd")
 const Contract = preload("res://scripts/contracts/achievement_contract.gd")
 const Badge = preload("res://scripts/views/codex/achievement_badge.gd")
-const ROOT := "res://assets/ui/icons/source/achievements/"
+const ROOT := "res://assets/icons/achievements/"
 
 func run(tree: SceneTree, check: Callable) -> void:
 	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ROOT + "manifest.json"))

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://l1kpgfkswxt8"
+path="res://.godot/imported/001.png-529c7a1171865d5ceb2b2e22a56e3a18.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Toxicologist/Death/001.png"
+dest_files=["res://.godot/imported/001.png-529c7a1171865d5ceb2b2e22a56e3a18.res"]
+
+[params]
+
+process/fix_alpha_border=true

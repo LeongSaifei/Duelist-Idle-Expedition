@@ -307,7 +307,7 @@ func _ensure_indicator() -> StatusIndicator:
 		return indicator
 	indicator = StatusIndicator.new()
 	indicator.name = "TrayIndicator"
-	indicator.icon = load("res://assets/ui/icons/source/application/menu_bar.svg" if OS.get_name() == "macOS" else "res://assets/ui/icons/source/application/expedition-guild.png")
+	indicator.icon = UIIcons.texture("application/menu_bar" if OS.get_name() == "macOS" else "application/expedition-guild")
 	dock.add_child(indicator)
 	var menu := PopupMenu.new()
 	menu.name = "TrayMenu"

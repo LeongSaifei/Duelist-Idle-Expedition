@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://d0hf0vvibdesc"
+path="res://.godot/imported/000.png-aa54bf915d768b7753b72f662db2ca8b.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Hydra/Revive/000.png"
+dest_files=["res://.godot/imported/000.png-aa54bf915d768b7753b72f662db2ca8b.res"]
+
+[params]
+
+process/fix_alpha_border=true

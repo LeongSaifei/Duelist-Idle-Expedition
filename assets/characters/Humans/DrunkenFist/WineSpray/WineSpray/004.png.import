@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://05xoks1dsdis"
+path="res://.godot/imported/004.png-f736177d76356275df4299355581222b.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/DrunkenFist/WineSpray/WineSpray/004.png"
+dest_files=["res://.godot/imported/004.png-f736177d76356275df4299355581222b.res"]
+
+[params]
+
+process/fix_alpha_border=true

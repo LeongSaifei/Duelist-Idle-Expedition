@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bbbeyiojtinrl"
+path="res://.godot/imported/004.png-98a7f47828f1aad53dd558652e6081ec.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/PitLord/MeteorImpact/Meteor_Impact/004.png"
+dest_files=["res://.godot/imported/004.png-98a7f47828f1aad53dd558652e6081ec.res"]
+
+[params]
+
+process/fix_alpha_border=true

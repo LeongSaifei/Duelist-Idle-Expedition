@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://btle5y6ur8g7w"
+path="res://.godot/imported/003.png-b716c9612e06b092f274afad19725aae.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Krakenspawn/BlackInk/BlackInk/003.png"
+dest_files=["res://.godot/imported/003.png-b716c9612e06b092f274afad19725aae.res"]
+
+[params]
+
+process/fix_alpha_border=true

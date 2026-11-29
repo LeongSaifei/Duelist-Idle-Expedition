@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cijqfx7n3nqj"
+path="res://.godot/imported/002.png-6984a9ba659ec09e986b7a6edc1d6553.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Abomination/Run/002.png"
+dest_files=["res://.godot/imported/002.png-6984a9ba659ec09e986b7a6edc1d6553.res"]
+
+[params]
+
+process/fix_alpha_border=true

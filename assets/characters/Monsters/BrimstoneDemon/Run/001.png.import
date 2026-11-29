@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://tepxe1aydljk"
+path="res://.godot/imported/001.png-796d50849a6e31617cad1d5a527f00c4.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/BrimstoneDemon/Run/001.png"
+dest_files=["res://.godot/imported/001.png-796d50849a6e31617cad1d5a527f00c4.res"]
+
+[params]
+
+process/fix_alpha_border=true

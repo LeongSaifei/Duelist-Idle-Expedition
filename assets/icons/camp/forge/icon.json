@@ -1,0 +1,9 @@
+{
+  "caption": "锻造",
+  "gesture": "锻锤抬起后敲向铁砧，短促火星散开",
+  "duration": 0.8,
+  "frames": 16,
+  "frame_size": 48,
+  "logical_size": 24,
+  "alias": "forge"
+}

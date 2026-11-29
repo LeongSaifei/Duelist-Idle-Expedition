@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://4ieptwminepd"
+path="res://.godot/imported/001.png-46d8d7dbf863e86f0a7712c55fae7b1f.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/GearProwler/Idle/001.png"
+dest_files=["res://.godot/imported/001.png-46d8d7dbf863e86f0a7712c55fae7b1f.res"]
+
+[params]
+
+process/fix_alpha_border=true

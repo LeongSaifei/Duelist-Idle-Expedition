@@ -107,8 +107,8 @@
 ### 1. 62 枚成就像素徽章
 
 - **目录布局**（遵守 [素材整理规范](../ASSET_ORGANIZATION.md)）：
-  - 原图：`assets/ui/icons/source/achievements/originals/<id>.png`
-  - 正式运行图：`assets/ui/icons/source/achievements/<id>.png`（62 张，覆盖全部 42 公开 + 20 秘闻）
+  - 原图：`assets/icons/achievements/originals/<id>.png`
+  - 正式运行图：`assets/icons/achievements/<id>.png`（62 张，覆盖全部 42 公开 + 20 秘闻）
   - 清单与提示词：`manifest.json`、`prompts.json`、`README.md`
   - 历史归档：早期复杂勋章保存在 `archive/achievement_art/ornate/`
 - **编译标准**：统一 `96 × 96` RGBA 画布，主体最长边归一化至 `80px`，光学居中留白 ≥ `8px`，共享 11 色矿彩像素色板与清晰二值透明边缘（零半透明脏边）。
@@ -123,8 +123,8 @@ Godot --path . --script tools/icons/preview_achievement_icons.gd
 
 ### 2. 6 枚专属分类图标
 
-- 原图：`assets/ui/icons/source/achievement_categories/achievement_{all,camp,training,journey,almanac,secret}.png`（附 `prompts.json`）
-- 运行图：`assets/ui/icons/frames/achievement_categories/achievement_{all,camp,training,journey,almanac,secret}.png`（96×96 RGBA，按 48px 网格归一化，附 `manifest.json`）
+- 原图：`assets/icons/achievements/categories/originals/achievement_{all,camp,training,journey,almanac,secret}.png`（附 `prompts.json`）
+- 运行图：`assets/icons/achievements/categories/achievement_{all,camp,training,journey,almanac,secret}.png`（96×96 RGBA，按 48px 网格归一化，附 `manifest.json`）
 
 ```sh
 uv run --with pillow python tools/icons/build_achievement_categories.py

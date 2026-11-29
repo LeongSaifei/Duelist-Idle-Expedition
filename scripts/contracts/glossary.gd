@@ -48,7 +48,7 @@ const RESOURCES := {
 	"metals": "秘银",
 }
 
-## ── 2. 六大可玩职业（零重名和风 2 字，与 docs/animation/sprite/sprite_list.xlsx 同步）──
+## ── 2. 六大可玩职业（角色表以职业 ID 引用）──
 const JOB_ORDER: Array[String] = [
 	"knight",
 	"ranger",
