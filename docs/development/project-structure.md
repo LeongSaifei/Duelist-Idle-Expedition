@@ -17,7 +17,7 @@
 | `scripts/views/shop_bag/` | 行囊、商铺与交易工位 |
 | `scripts/views/shared/` | 界面组合根、设置、窗口、共享控件、角色素材、主题和音效 |
 | `scripts/controllers/` | 操作执行、刷新、保存、退出与模块绑定 |
-| `scripts/services/` | 零 Autoload 服务骨架（`AppServices`、`AppEventBus`、`AudioService`、`InputRouter`、`InputActions`、`PageRegistry`、`ActionRegistry`、`NotificationService`、`GameLogger`）、存档（v15）与显示设置读写（详见 [工程性能与统一服务规范](engineering-standards.md)） |
+| `scripts/services/` | 零 Autoload 服务骨架（`AppServices`、`AppEventBus`、`AudioService`、`InputRouter`、`InputActions`、`PageRegistry`、`ActionRegistry`、`NotificationService`、`GameLogger`）、存档（v16）与显示设置读写（详见 [工程性能与统一服务规范](engineering-standards.md)） |
 | `scripts/dev/` | 保留的开发调参脚本，当前主场景没有调参服务启动入口 |
 | `scripts/battle_core/` | 战斗模拟核心（`point_circle/` v28 及旧 `battle_sim.gd`），调用链见战斗文档 |
 | `scripts/battle_art/` | 战斗棋盘美术配置、布局规划、水系、岛体、像素轮廓受击（`impact_silhouette.gd`）、着色与实战预览 |

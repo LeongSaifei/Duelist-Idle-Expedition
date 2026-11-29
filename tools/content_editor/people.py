@@ -19,7 +19,7 @@ NAMES = "data/characters.json"
 GLOSSARY = "data/terms.json"
 GALLERY = "assets/characters/gallery_catalog.json"
 MODULES = ("humans", "monsters", "neighbors")
-PROFILE = ("role", "skill_name", "story")
+PROFILE = ("skill_name", "story")
 STATS = ("hp", "atk", "def", "interval", "range", "hp_step", "atk_step")
 NPC_PROFILE = (
     "bio",
@@ -166,7 +166,6 @@ def index(store):
         value = {
             "name": names[key],
             "profile": {k: profile[k] for k in PROFILE},
-            "lore": actor.get("lore", ""),
         }
         row = dict(
             module=module,
@@ -190,6 +189,7 @@ def index(store):
                     k: default[k] for k in (*STATS, "skill", "role")
                 }
         else:
+            value["lore"] = actor.get("lore", "")
             row["stages"] = snapshots.get(key, [])
             value["assignments"] = []
         records.append(row)
@@ -202,7 +202,7 @@ def index(store):
                 module="neighbors",
                 key=key,
                 title=npc_names[key],
-                group=npc["group"],
+                group=terms[f'NPC_GROUP_NAMES/{npc["group"]}'],
                 revision=signed["neighbors"],
                 files=[NEIGHBORS],
                 title_text=npc["title"],
@@ -289,23 +289,19 @@ def prepare(store, req):
             "Humans" if module == "humans" else "Monsters"
         ):
             raise ValueError("未知外观")
-        if set(value["profile"]) != set(PROFILE):
+        if set(value["profile"]) != set(PROFILE) or (module == "humans" and "lore" in value):
             raise ValueError("资料字段无效")
         actor = records[key]
         profile = actor["profile"]
         for k in PROFILE:
-            profile[k] = checked_text(
-                store,
-                value["profile"][k],
-                profile[k],
-                allow_terms=k == "role",
-            )
-        if not isinstance(value["lore"], str):
-            raise ValueError("图鉴故事须为文字")
-        if value["lore"]:
-            actor["lore"] = checked_text(store, value["lore"], actor.get("lore", ""))
-        else:
-            actor.pop("lore", None)
+            profile[k] = checked_text(store, value["profile"][k], profile[k])
+        if module == "monsters":
+            if not isinstance(value["lore"], str):
+                raise ValueError("图鉴短文须为文字")
+            if value["lore"]:
+                actor["lore"] = checked_text(store, value["lore"], actor.get("lore", ""))
+            else:
+                actor.pop("lore", None)
         data = {NAMES: records}
         if module == "humans":
             balance = parse(raw, BALANCE)

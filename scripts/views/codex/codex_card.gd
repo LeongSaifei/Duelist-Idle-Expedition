@@ -184,7 +184,7 @@ func configure(library: RefCounted, id: String, volume: String, title_text: Stri
 	is_boss_entry = is_boss
 	plate_index = maxi(1, serial_num)
 	var is_neighbor := volume == "neighbors"
-	var group := CharacterRecords.group_id(id) if not is_neighbor else Habitat.neighbor_habitat_key(String(CampNpcs.npc_of(id).get("group", "町民")))
+	var group := CharacterRecords.group_id(id) if not is_neighbor else Habitat.neighbor_habitat_key(String(CampNpcs.npc_of(id).get("group", "resident")))
 	var is_upcoming := state == "upcoming"
 	var masked := state == "unseen" or (is_neighbor and is_upcoming)
 	var is_human := volume == "humans" or is_neighbor

@@ -395,7 +395,7 @@ static func _draw_brazier(canvas: CanvasItem, base: Vector2, ctx: Dictionary, sc
 
 
 # ---------------------------------------------------------------------------
-# 1. 元日新年 (new_year): Kadomatsu, Shimenawa, Nobori Banners, Sun-Fans, Kites & Gold Confetti
+# 1. 新年 (new_year): Kadomatsu, Shimenawa, Nobori Banners, Sun-Fans, Kites & Gold Confetti
 # ---------------------------------------------------------------------------
 static func _draw_new_year(canvas: CanvasItem, ctx: Dictionary) -> void:
 	var s: Vector2 = ctx.size
@@ -480,7 +480,7 @@ static func _draw_new_year(canvas: CanvasItem, ctx: Dictionary) -> void:
 
 
 # ---------------------------------------------------------------------------
-# 2. 花见樱祭 (hanami): Bonbori Avenue, Nodate Crimson Parasols, Felt Mats, Saké Barrels & Sakura Blizzard
+# 2. 花见 (hanami): Bonbori Avenue, Nodate Crimson Parasols, Felt Mats, Saké Barrels & Sakura Blizzard
 # ---------------------------------------------------------------------------
 static func _draw_hanami(canvas: CanvasItem, ctx: Dictionary) -> void:
 	var s: Vector2 = ctx.size
@@ -580,7 +580,7 @@ static func _draw_hanami(canvas: CanvasItem, ctx: Dictionary) -> void:
 
 
 # ---------------------------------------------------------------------------
-# 3. 星河七夕 (tanabata): Bamboo Wish Groves on All 5 Zones, Fukinagashi Streamers & Milky Way Veil
+# 3. 七夕 (tanabata): Bamboo Wish Groves on All 5 Zones, Fukinagashi Streamers & Milky Way Veil
 # ---------------------------------------------------------------------------
 static func _draw_tanabata(canvas: CanvasItem, ctx: Dictionary) -> void:
 	var s: Vector2 = ctx.size
@@ -656,7 +656,7 @@ static func _draw_tanabata(canvas: CanvasItem, ctx: Dictionary) -> void:
 
 
 # ---------------------------------------------------------------------------
-# 4. 夏祭花火 (summer_matsuri): 3 Distinct Yatai Stalls, Taiko Stand, Full Chochin Rows & Layered Fireworks
+# 4. 夏祭 (summer_matsuri): 3 Distinct Yatai Stalls, Taiko Stand, Full Chochin Rows & Layered Fireworks
 # ---------------------------------------------------------------------------
 static func _draw_summer_matsuri(canvas: CanvasItem, ctx: Dictionary) -> void:
 	var s: Vector2 = ctx.size
@@ -747,7 +747,7 @@ static func _draw_yatai_frame(canvas: CanvasItem, sx: float, sy: float, w: float
 
 
 # ---------------------------------------------------------------------------
-# 5. 中秋望月 (mid_autumn): Luminous Moon Halo, Dango Altar, Pampas Grass, Rabbit Lanterns & Osmanthus Rain
+# 5. 中秋 (mid_autumn): Luminous Moon Halo, Dango Altar, Pampas Grass, Rabbit Lanterns & Osmanthus Rain
 # ---------------------------------------------------------------------------
 static func _draw_mid_autumn(canvas: CanvasItem, ctx: Dictionary) -> void:
 	var s: Vector2 = ctx.size
@@ -821,7 +821,7 @@ static func _draw_mid_autumn(canvas: CanvasItem, ctx: Dictionary) -> void:
 
 
 # ---------------------------------------------------------------------------
-# 6. 万圣百鬼夜 (halloween): Stacked Pumpkins, Witch Cauldron, Eave Cobwebs, Bats & Ghost Wisps
+# 6. 万圣 (halloween): Stacked Pumpkins, Witch Cauldron, Eave Cobwebs, Bats & Ghost Wisps
 # ---------------------------------------------------------------------------
 static func _draw_halloween(canvas: CanvasItem, ctx: Dictionary) -> void:
 	var s: Vector2 = ctx.size
@@ -933,7 +933,7 @@ static func _draw_halloween(canvas: CanvasItem, ctx: Dictionary) -> void:
 
 
 # ---------------------------------------------------------------------------
-# 7. 圣夜圣诞 (christmas): Twin Pine Trees, Snowman, Evergreen Holly Garlands, Stockings, Sleigh & Star Snow
+# 7. 圣诞 (christmas): Twin Pine Trees, Snowman, Evergreen Holly Garlands, Stockings, Sleigh & Star Snow
 # ---------------------------------------------------------------------------
 static func _draw_christmas(canvas: CanvasItem, ctx: Dictionary) -> void:
 	var s: Vector2 = ctx.size
@@ -1045,7 +1045,7 @@ static func _draw_christmas(canvas: CanvasItem, ctx: Dictionary) -> void:
 
 
 # ---------------------------------------------------------------------------
-# 8. 除夜岁末 (new_years_eve): Temple Bell with Golden Ripple Rings, 3 Watch-Night Braziers, Brocade Drapes & Finale Fireworks
+# 8. 除夜 (new_years_eve): Temple Bell with Golden Ripple Rings, 3 Watch-Night Braziers, Brocade Drapes & Finale Fireworks
 # ---------------------------------------------------------------------------
 static func _draw_new_years_eve(canvas: CanvasItem, ctx: Dictionary) -> void:
 	var s: Vector2 = ctx.size
@@ -1105,7 +1105,7 @@ static func _draw_new_years_eve(canvas: CanvasItem, ctx: Dictionary) -> void:
 
 
 # ---------------------------------------------------------------------------
-# 9. 行商集市 (caravan_market): 3 Distinct Merchant Canopies/Wagon, Crisp Triangle Pennants & Silk Rugs
+# 9. 集市 (caravan_market): 3 Distinct Merchant Canopies/Wagon, Crisp Triangle Pennants & Silk Rugs
 # ---------------------------------------------------------------------------
 static func _draw_caravan_market(canvas: CanvasItem, ctx: Dictionary) -> void:
 	var s: Vector2 = ctx.size
@@ -1175,7 +1175,7 @@ static func _draw_caravan_market(canvas: CanvasItem, ctx: Dictionary) -> void:
 
 
 # ---------------------------------------------------------------------------
-# 10. 天灯夜游 (lantern_night): 3-Depth Sky Lantern Sea, Launch Tables & Roadside Ground Luminaries
+# 10. 天灯 (lantern_night): 3-Depth Sky Lantern Sea, Launch Tables & Roadside Ground Luminaries
 # ---------------------------------------------------------------------------
 static func _draw_lantern_night(canvas: CanvasItem, ctx: Dictionary) -> void:
 	var s: Vector2 = ctx.size
@@ -1245,7 +1245,7 @@ static func _draw_lantern_night(canvas: CanvasItem, ctx: Dictionary) -> void:
 
 
 # ---------------------------------------------------------------------------
-# 11. 篝火丰宴 (bonfire_feast): Central Roaring Cauldron Bonfire, Banquet Table, Grill, Kegs & Torches
+# 11. 丰宴 (bonfire_feast): Central Roaring Cauldron Bonfire, Banquet Table, Grill, Kegs & Torches
 # ---------------------------------------------------------------------------
 static func _draw_bonfire_feast(canvas: CanvasItem, ctx: Dictionary) -> void:
 	var s: Vector2 = ctx.size
@@ -1321,7 +1321,7 @@ static func _draw_bonfire_feast(canvas: CanvasItem, ctx: Dictionary) -> void:
 
 
 # ---------------------------------------------------------------------------
-# 12. 星夜观象 (starlight_watch): Milky Way & Constellations, Shooting Stars, Brass Armillary & Telescope
+# 12. 观象 (starlight_watch): Milky Way & Constellations, Shooting Stars, Brass Armillary & Telescope
 # ---------------------------------------------------------------------------
 static func _draw_starlight_watch(canvas: CanvasItem, ctx: Dictionary) -> void:
 	var s: Vector2 = ctx.size

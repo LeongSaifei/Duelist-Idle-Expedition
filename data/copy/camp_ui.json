@@ -74,7 +74,7 @@
 	"camp_occasion_transactions.caravan_2": "今日此项[[term:SHOP_STATIONS/daily]]已售罄",
 	"camp_occasion_transactions.caravan_3": "[[term:RESOURCES/metals]]放不下，腾出库存后可[[term:VERBS/buy]]",
 	"camp_occasion_transactions.caravan_4": "[[term:FORGE_STATIONS/oils]]库存已满",
-	"camp_occasion_transactions.caravan_5": "[[term:SHOP_STATIONS/caravan]]集市 %s",
+	"camp_occasion_transactions.caravan_5": "[[term:OCCASIONS/caravan_market]] %s",
 	"camp_occasion_transactions.caravan_6": "状态已变化，请重试",
 	"camp_occasion_transactions.caravan_7": "[[term:SHOP_STATIONS/caravan]]成交：%s（获得 %s）",
 	"camp_occasion_transactions.ritual": "今日并非此项岁时节庆日",

@@ -14,7 +14,7 @@
 
 人物卷按职业、魔物卷按族群筛选。两卷从 `data/characters.json` 取得正式名和归属。
 
-`data/characters.json` 的 `profile` 保存按完整 ID 区分的展示文案：`role`、`skill_name`、`story`，可选 `action` 指定代表动作。定位、招式和故事属于图鉴设定文案，不写入战斗模型，也不从图像推断生命、伤害、价格或概率。魔物卷使用远征配置计算首次遭遇值。
+`data/characters.json` 按完整 ID 维护图鉴资料。人物的 `profile` 保存招式名 `skill_name` 和图鉴故事 `story`，可选 `action` 指定代表动作。故事区直接展示叙事和角色原话。魔物也使用招式名和图鉴故事，角色表可保留补充短文 `lore`，首次遭遇数值取自远征配置。职业部署定位和战斗属性由职业及业务模型提供。
 
 完整图鉴运行时读取 `assets/characters/gallery_catalog.json`，每个角色文件夹同时存放 PNG、动画定义与独立场景。显示时按 `pixel_density` 保持体型比例。当前资源统计与颜色来源见 [美术资料](../animation/README.md)，具体动作、FPS 和循环以图录及 SpriteFrames 为准。
 

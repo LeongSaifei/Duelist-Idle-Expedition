@@ -123,6 +123,19 @@ func set_motion_enabled(enabled: bool) -> void:
 	_redraw_all()
 
 
+func reset_session() -> void:
+	stocks.clear()
+	_last_progress = 0.0
+	_spoils_crate_timer = 0.0
+	_popups.clear()
+	_shelf_bounce.clear()
+	_cart_dust.clear()
+	_cart_jostle = 0.0
+	_door_flash = 0.0
+	_sync_process()
+	_redraw_all()
+
+
 func set_environment(new_daylight: Vector3, new_season := -1, new_level := -1) -> void:
 	var changed := not daylight.is_equal_approx(new_daylight)
 	daylight = new_daylight

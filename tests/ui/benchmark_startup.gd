@@ -1,0 +1,35 @@
+extends SceneTree
+## Native first-frame timings from the isolated QA project.
+
+func _initialize() -> void:
+	call_deferred("_measure")
+
+
+func _measure() -> void:
+	if DisplayServer.get_name() == "headless":
+		quit(1)
+		return
+	var app := (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	root.add_child(app)
+	current_scene = app
+	await RenderingServer.frame_post_draw
+	var view: Control = app.get_node("GameView")
+	var deferred_pages := ["forge", "bag", "pvp", "almanac", "shop", "codex", "achievements"]
+	for key in deferred_pages:
+		if view.pages.has(key):
+			push_error("The camp startup mounted a lazy page: " + key)
+			quit(1)
+			return
+	var timings := {"camp_first_frame": Time.get_ticks_msec()}
+	for key in deferred_pages:
+		var started := Time.get_ticks_msec()
+		view._navigate(key)
+		await process_frame
+		await RenderingServer.frame_post_draw
+		if not view.management_window.visible or not view.pages.has(key) or not view.pages[key].visible:
+			push_error("The page did not open: " + key)
+			quit(1)
+			return
+		timings[key + "_first_open"] = Time.get_ticks_msec() - started
+	print("STARTUP_TIMINGS ", JSON.stringify(timings))
+	quit()

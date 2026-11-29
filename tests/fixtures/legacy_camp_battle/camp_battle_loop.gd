@@ -1,6 +1,6 @@
 extends RefCounted
 ## 营地战斗的开战、固定步长模拟、休整与再出发。
-const Turns = preload("res://scripts/models/camp_battle_turns.gd")
+const Turns = preload("res://tests/fixtures/legacy_camp_battle/camp_battle_turns.gd")
 const Data = preload("res://scripts/models/game_data.gd")
 const RegionProgression = preload("res://scripts/models/region_progression.gd")
 const ExpeditionRewards = preload("res://scripts/models/expedition_rewards.gd")

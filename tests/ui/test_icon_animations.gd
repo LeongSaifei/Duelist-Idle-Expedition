@@ -94,8 +94,8 @@ func run(tree: SceneTree, check: Callable) -> void:
 	motion.configure(host, func(): return true)
 	var pa = a.get_meta("ui_icon_player")
 	var pb = b.get_meta("ui_icon_player")
-	check.call(pa != pb and pa.frames[0] == pb.frames[0] and not a.icon is AnimatedTexture, "each button owns its playback clock while sharing the compiled frame textures")
-	check.call(pa.texture.get_size() == Vector2(48, 48) and pa.frames[0].get_image().get_size() == Vector2i(48, 48) and pa.frames[0] == UI.icon("save"), "displayed textures contain individual frames, never the complete atlas sheet")
+	check.call(pa != pb and pa.frames.is_empty() and pb.frames.is_empty() and a.icon == b.icon and not a.icon is AnimatedTexture, "each button owns its playback clock and starts with shared neutral artwork")
+	check.call(pa.texture.get_size() == Vector2(48, 48) and a.icon.get_image().get_size() == Vector2i(48, 48) and a.icon == UI.icon("save"), "displayed textures contain individual frames, never the complete atlas sheet")
 	check.call(resource.has_meta("ui_icon_player") and search.has_meta("ui_icon_player") and not facility.plaque_icon is AnimatedTexture and facility.get_node("Plaque/Content/Icon").texture == facility.plaque_icon, "resource icons, search fields and transparent building plaques receive their own animations")
 	check.call(facility.get_meta("ui_icon_player").symbol == "book", "facility animation uses the editor-authored plaque texture instead of a hardcoded symbol")
 	var plaque: Panel = facility.get_node("Plaque")
@@ -114,7 +114,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	pa.hover_to(false)
 	check.call(not pa.playing and pa.current_frame == 0, "leaving an icon restores the exact neutral frame")
 	UI.button_icon(a, "play")
-	check.call(pa.symbol == "play" and pa.frames[0] == UI.icon("play") and pa.frames.size() == 16, "changing an action updates its matching animated symbol")
+	check.call(pa.symbol == "play" and a.icon == UI.icon("play") and pa.frames.is_empty(), "changing an action updates its matching animated symbol")
 	a.disabled = true
 	check.call(not pa.play() and not pa.playing, "disabled actions cannot start their icon animation")
 	a.disabled = false

@@ -28,7 +28,7 @@ static func _migrate_v11(raw: Dictionary) -> Dictionary:
 	return migrated
 
 
-## v12→v13：补齐本阵跨系统中枢（行商集市每日限购与岁时庭院礼仪防刷）默认状态。
+## v12→v13：补齐本阵跨系统中枢（集市每日限购与岁时庭院礼仪防刷）默认状态。
 static func _migrate_v12(raw: Dictionary) -> Dictionary:
 	var migrated := raw.duplicate(true)
 	migrated["version"] = 13

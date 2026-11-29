@@ -4,6 +4,7 @@ const Format = preload("res://scripts/services/save_format.gd")
 const Schema = preload("res://scripts/services/save_schema.gd")
 const CURRENT_VERSION := Format.CURRENT_VERSION
 const DEFAULT_PATH := "user://expedition_v1.json"
+const WRITE_LOCK := ".write-lock"
 
 ## 重置前保留的备份格式：`<存档名>.before-reset-<Unix 秒>-<同秒序号>.json`
 const RESET_PREFIX := ".before-reset-"
@@ -12,19 +13,30 @@ var warning := ""
 var writable := true
 var last_write_phase := ""
 var _last_written := PackedByteArray()
+var _expected_primary: Variant
+var _known_backup: Variant
 var _logger: GameLogger
 
 func _init(save_path := DEFAULT_PATH, logger: GameLogger = null) -> void:
-	path = save_path
+	path = save_path.simplify_path()
+	_expected_primary = _read_bytes(path)
 	_logger = logger
 
 func replace_with_backup(previous: Dictionary, initial: Dictionary) -> Error:
-	if not writable:
-		last_write_phase = "validation"
-		warning = GameText.settings_ui("save_store.replace_with_backup.warning")
-		return ERR_UNAUTHORIZED
+	var checked := _begin_write(initial)
+	if checked != OK:
+		if warning.is_empty():
+			warning = GameText.settings_ui("save_store.replace_with_backup.warning_3")
+		return checked
+	var result := _replace_locked(previous, initial)
+	_release_write_lock()
+	return result
+
+
+func _replace_locked(previous: Dictionary, initial: Dictionary) -> Error:
 	var now := int(Time.get_unix_time_from_system())
-	var latest := _reset_backup_info(now)
+	var backups := _reset_backups(now)
+	var latest := backups[0] if not backups.is_empty() else {}
 	var sequence := int(latest.get("sequence", -1)) + 1
 	var backup = get_script().new(path + RESET_PREFIX + "%d-%d.json" % [now, sequence])
 	var result: Error = backup.write(previous)
@@ -32,8 +44,9 @@ func replace_with_backup(previous: Dictionary, initial: Dictionary) -> Error:
 		last_write_phase = "reset_backup"
 		warning = GameText.settings_ui("save_store.replace_with_backup.warning_2")
 		return result
-	result = write(initial)
+	result = _write_locked(initial)
 	if result != OK:
+		DirAccess.remove_absolute(backup.path)
 		warning = GameText.settings_ui("save_store.replace_with_backup.warning_3")
 	return result
 
@@ -42,12 +55,13 @@ func replace_with_backup(previous: Dictionary, initial: Dictionary) -> Error:
 func restore_latest() -> Dictionary:
 	if not writable:
 		return {"ok": false, "reason": GameText.settings_ui("save_store.restore_latest.reason"), "state": {}}
-	var file := latest_reset_backup()
-	if file.is_empty():
-		return {"ok": false, "reason": GameText.settings_ui("save_store.restore_latest.reason_2"), "state": {}}
-	var data := _validate_for_read(_decode(file), "reset_backup")
-	if data.is_empty():
-		return {"ok": false, "reason": GameText.settings_ui("save_store.restore_latest.reason_3"), "state": {}}
+	var backups := _reset_backups()
+	var candidate := _recoverable_backup(backups, true)
+	if candidate.is_empty():
+		var key := "save_store.restore_latest.reason_2" if backups.is_empty() else "save_store.restore_latest.reason_3"
+		return {"ok": false, "reason": GameText.settings_ui(key), "state": {}}
+	var file: String = candidate.info.path
+	var data: Dictionary = candidate.state
 	var error := write(data)
 	if error != OK:
 		_log(GameLogger.Level.WARN, "Restore write failed", {"phase": last_write_phase, "error": int(error)})
@@ -58,16 +72,25 @@ func restore_latest() -> Dictionary:
 
 ## 返回最近一次重置/导入前备份的元信息（路径与 unix 秒级时间戳），供档案页展示。
 func latest_reset_backup_info() -> Dictionary:
-	return _reset_backup_info()
+	return _recoverable_backup(_reset_backups()).get("info", {})
 
 
-func _reset_backup_info(only_second := -1) -> Dictionary:
-	var best := {}
+func _recoverable_backup(backups: Array[Dictionary], log_recovery := false) -> Dictionary:
+	for info in backups:
+		var raw: Variant = _decode(info.path)
+		var state := _validate_for_read(raw, "reset_backup") if log_recovery else validate(raw)
+		if not state.is_empty():
+			return {"info": info, "state": state}
+	return {}
+
+
+func _reset_backups(only_second := -1) -> Array[Dictionary]:
+	var backups: Array[Dictionary] = []
 	var folder := path.get_base_dir()
 	var prefix := path.get_file() + RESET_PREFIX
 	var dir := DirAccess.open(folder)
 	if dir == null:
-		return {}
+		return backups
 	for entry in dir.get_files():
 		if not entry.begins_with(prefix) or not entry.ends_with(".json"):
 			continue
@@ -78,9 +101,10 @@ func _reset_backup_info(only_second := -1) -> Dictionary:
 		if only_second >= 0 and unix != only_second:
 			continue
 		var sequence := int(parts[1])
-		if best.is_empty() or unix > int(best.unix) or (unix == int(best.unix) and sequence > int(best.sequence)):
-			best = {"path": folder.path_join(entry), "name": entry, "unix": unix, "sequence": sequence}
-	return best
+		backups.append({"path": folder.path_join(entry), "name": entry, "unix": unix, "sequence": sequence})
+	backups.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return a.sequence > b.sequence if a.unix == b.unix else a.unix > b.unix)
+	return backups
 
 
 ## 导出当前有效存档到指定路径（原子写入，不改动主存档）。
@@ -98,12 +122,12 @@ func export_to_file(state: Dictionary, dest_path: String) -> Error:
 		if not folder.is_case_sensitive(dest.get_base_dir()):
 			name = name.to_lower()
 			reserved = reserved.to_lower()
-		if name in [reserved, reserved + ".bak", reserved + ".tmp", reserved + ".bak.tmp", reserved + ".damaged"] or name.begins_with(reserved + RESET_PREFIX):
+		if name in [reserved, reserved + ".bak", reserved + ".tmp", reserved + ".bak.tmp", reserved + ".damaged"] or name.begins_with(reserved + RESET_PREFIX) or name.begins_with(reserved + WRITE_LOCK):
 			return ERR_UNAUTHORIZED
 	# Existing staging files may belong to another writer or link to a protected file.
 	if folder.file_exists(dest.get_file() + ".tmp") or folder.is_link(dest.get_file() + ".tmp"):
 		return ERR_ALREADY_IN_USE
-	var error := _stage_file(dest_path, _encode(state))
+	var error := _stage_file(dest_path, _encode(state, "\t"))
 	if error != OK:
 		return error
 	return _publish_staged_file(dest_path)
@@ -135,34 +159,42 @@ func latest_reset_backup() -> String:
 
 
 func read() -> Dictionary:
-	warning = ""
-	if not FileAccess.file_exists(path):
-		if FileAccess.file_exists(path + ".bak"):
-			var backup := _validate_for_read(_decode(path + ".bak"), "backup")
+	if writable:
+		warning = ""
+	_expected_primary = _read_bytes(path)
+	var raw: Variant = _parse_bytes(_expected_primary)
+	var backup_bytes: Variant = _read_bytes(path + ".bak")
+	var backup_raw: Variant = _parse_bytes(backup_bytes)
+	if _is_future(raw):
+		_protect_future(raw, "primary")
+		return {}
+	if _is_future(backup_raw):
+		_protect_future(backup_raw, "backup")
+	else:
+		_known_backup = backup_bytes
+	if _expected_primary == null:
+		if _is_future(backup_raw):
+			return {}
+		if backup_raw != null:
+			var backup := _validate_for_read(backup_raw, "backup")
 			if not backup.is_empty():
 				warning = GameText.settings_ui("save_store.read.warning")
 				_log(GameLogger.Level.WARN, "Save recovered from backup", {"reason": "primary_missing"})
 				return backup
 		_log(GameLogger.Level.INFO, "No primary save found")
 		return {}
-	var raw: Variant = _decode(path)
-	# 版本号超过本机支持的上界（CURRENT_VERSION）才算"来自更新版本"。
-	# 这条一定要跟着 CURRENT_VERSION 一起改，否则新档会被自己判成未来档。
-	if raw is Dictionary and int(raw.get("version", 0)) > CURRENT_VERSION:
-		warning = GameText.settings_ui("save_store.read.warning_2")
-		writable = false
-		_log(GameLogger.Level.WARN, "Primary save version protected", {"version": int(raw.version), "supported_version": CURRENT_VERSION})
-		return {}
 	var data := _validate_for_read(raw, "primary")
 	if not data.is_empty():
 		_log(GameLogger.Level.INFO, "Save loaded", {"version": CURRENT_VERSION})
 		return data
 	if FileAccess.file_exists(path + ".bak"):
-		data = _validate_for_read(_decode(path + ".bak"), "backup")
+		data = _validate_for_read(backup_raw, "backup")
 		if not data.is_empty():
 			warning = GameText.settings_ui("save_store.read.warning_3")
 			_log(GameLogger.Level.WARN, "Save recovered from backup", {"reason": "primary_invalid"})
 			return data
+	if not writable:
+		return {}
 	warning = GameText.settings_ui("save_store.read.warning_4")
 	var copy_error := DirAccess.copy_absolute(path, path + ".damaged")
 	_log(GameLogger.Level.ERROR, "Save recovery unavailable", {"damaged_copy_error": int(copy_error)})
@@ -187,10 +219,128 @@ func _log(level: int, message: String, context: Dictionary = {}) -> void:
 		_logger.log_event(level, &"save", message, context)
 
 
-func write(state: Dictionary) -> Error:
+static func _read_bytes(file_path: String) -> Variant:
+	return FileAccess.get_file_as_bytes(file_path) if FileAccess.file_exists(file_path) else null
+
+
+static func _parse_bytes(bytes: Variant) -> Variant:
+	return _parse(bytes.get_string_from_utf8()) if bytes is PackedByteArray else null
+
+
+static func _is_future(raw: Variant) -> bool:
+	if not raw is Dictionary:
+		return false
+	var version: Variant = raw.get("version")
+	return (version is int or version is float) and version > CURRENT_VERSION
+
+
+func _protect_future(raw: Dictionary, role: String) -> void:
+	writable = false
+	warning = GameText.settings_ui("save_store.read.warning_2")
+	var notice := "Primary save version protected" if role == "primary" else "Backup save version protected"
+	_log(GameLogger.Level.WARN, notice, {"version": int(raw.version), "supported_version": CURRENT_VERSION})
+
+
+func _acquire_write_lock() -> Error:
+	var lock_path := path + WRITE_LOCK
+	var pid := OS.get_process_id()
+	var candidate := lock_path + "-%d-%d-%d" % [pid, Time.get_ticks_usec(), get_instance_id()]
+	var error := DirAccess.make_dir_absolute(candidate)
+	if error != OK:
+		return error
+	var marker := FileAccess.open(candidate.path_join(str(pid)), FileAccess.WRITE)
+	if marker == null:
+		DirAccess.remove_absolute(candidate)
+		return ERR_CANT_CREATE
+	marker.close()
+	# Publish the nonempty directory atomically. A second writer cannot replace it.
+	if DirAccess.rename_absolute(candidate, lock_path) == OK:
+		return OK
+	var existing := DirAccess.open(lock_path)
+	if existing != null:
+		var owners := existing.get_files()
+		if owners.size() == 1 and owners[0].is_valid_int():
+			if _write_owner_exited(int(owners[0])):
+				DirAccess.remove_absolute(lock_path.path_join(owners[0]))
+		# Removing a directory only succeeds if it has no owner marker.
+		DirAccess.remove_absolute(lock_path)
+	if DirAccess.rename_absolute(candidate, lock_path) == OK:
+		return OK
+	DirAccess.remove_absolute(candidate.path_join(str(pid)))
+	DirAccess.remove_absolute(candidate)
+	return ERR_BUSY
+
+
+static func _write_owner_exited(pid: int) -> bool:
+	if pid <= 0 or pid == OS.get_process_id():
+		return false
+	# Godot's Unix process API only checks child processes. Query the OS on lock contention.
+	var output: Array = []
+	match OS.get_name():
+		"macOS", "Linux", "FreeBSD", "NetBSD", "OpenBSD", "BSD":
+			var status := OS.execute("/bin/ps", ["-p", str(pid), "-o", "pid="], output, true)
+			return status == 1 and not output.is_empty() and String(output[0]).strip_edges().is_empty()
+		"Windows":
+			var status := OS.execute("tasklist.exe", ["/FI", "PID eq %d" % pid, "/FO", "CSV", "/NH"], output, true)
+			if status != 0 or output.is_empty() or String(output[0]).strip_edges().is_empty():
+				return false
+			# The filtered CSV lists only the requested PID. An informational line means no match.
+			return not String(output[0]).strip_edges().begins_with("\"")
+	return false
+
+
+func _release_write_lock() -> void:
+	var lock_path := path + WRITE_LOCK
+	DirAccess.remove_absolute(lock_path.path_join(str(OS.get_process_id())))
+	DirAccess.remove_absolute(lock_path)
+
+
+func _begin_write(state: Dictionary) -> Error:
 	last_write_phase = "validation"
-	if not writable or validate(state).is_empty():
+	if not writable:
+		return ERR_UNAUTHORIZED
+	if validate(state).is_empty():
 		return ERR_INVALID_DATA
+	last_write_phase = "stage_primary"
+	var error := _acquire_write_lock()
+	if error != OK:
+		if error == ERR_BUSY:
+			last_write_phase = "write_lock"
+		return error
+	var primary: Variant = _read_bytes(path)
+	var raw: Variant = _parse_bytes(primary) if primary != _last_written else null
+	if _is_future(raw):
+		_protect_future(raw, "primary")
+	else:
+		var backup_bytes: Variant = _read_bytes(path + ".bak")
+		if backup_bytes != _known_backup:
+			var backup: Variant = _parse_bytes(backup_bytes)
+			if _is_future(backup):
+				_protect_future(backup, "backup")
+			else:
+				_known_backup = backup_bytes
+	if not writable:
+		_release_write_lock()
+		return ERR_UNAUTHORIZED
+	if primary != _expected_primary:
+		last_write_phase = "external_change"
+		writable = false
+		warning = GameText.settings_ui("save_store.external_change")
+		_release_write_lock()
+		return ERR_BUSY
+	return OK
+
+
+func write(state: Dictionary) -> Error:
+	var checked := _begin_write(state)
+	if checked != OK:
+		return checked
+	var result := _write_locked(state)
+	_release_write_lock()
+	return result
+
+
+func _write_locked(state: Dictionary) -> Error:
 	var payload := _encode(state)
 	last_write_phase = "stage_primary"
 	var error := _stage_file(path, payload)
@@ -209,19 +359,21 @@ func write(state: Dictionary) -> Error:
 			if error != OK:
 				DirAccess.remove_absolute(path + ".tmp")
 				return error
+			_known_backup = previous
 	last_write_phase = "publish_primary"
 	error = _publish_staged_file(path)
 	if error == OK:
+		_expected_primary = payload
 		_last_written = payload
 		last_write_phase = ""
 	return error
 
 
-static func _encode(state: Dictionary) -> PackedByteArray:
+static func _encode(state: Dictionary, indent := "") -> PackedByteArray:
 	# Only the top-level timestamp changes. Encoding is synchronous.
 	var saved := state.duplicate()
 	saved.last_seen = maxi(int(saved.last_seen), int(Time.get_unix_time_from_system()))
-	return JSON.stringify(saved, "\t").to_utf8_buffer()
+	return JSON.stringify(saved, indent, true, true).to_utf8_buffer()
 
 
 static func _stage_file(destination: String, payload: PackedByteArray) -> Error:

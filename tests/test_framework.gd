@@ -1,10 +1,21 @@
 extends RefCounted
+const LegacyCampModel = preload("res://tests/fixtures/legacy_camp_battle/model.gd")
 const Model = preload("res://scripts/models/game_model.gd")
 const Actions = preload("res://scripts/controllers/game_actions.gd")
 const Controller = preload("res://scripts/controllers/game_controller.gd")
 const ExpeditionController = preload("res://scripts/controllers/expedition_controller.gd")
 const ExpeditionPage = preload("res://scenes/ui/components/expedition_preparation.tscn")
 const FloatingStatus = preload("res://scenes/ui/windows/floating_status.tscn")
+
+class CalendarFixtureModel extends Model:
+	func set_climate_blessing(blessing: Dictionary) -> void:
+		camp_calendar_context.blessing = blessing.duplicate(true)
+
+
+	func set_camp_calendar_context(ctx: Dictionary) -> void:
+		var current := camp_calendar_context
+		current.clear()
+		current.merge(ctx.duplicate(true), true)
 
 class StubGameplay extends "res://scripts/contracts/gameplay_module.gd":
 	var calls := 0
@@ -32,6 +43,7 @@ class StubGameplay extends "res://scripts/contracts/gameplay_module.gd":
 
 class StubStorage extends RefCounted:
 	var writable := true
+	var write_error: Error = OK
 	var warning := ""
 	var saved := {}
 	var writes := 0
@@ -40,6 +52,8 @@ class StubStorage extends RefCounted:
 		writes += 1
 		if not writable:
 			return ERR_CANT_CREATE
+		if write_error != OK:
+			return write_error
 		saved = value.duplicate(true)
 		return OK
 	func replace_with_backup(_previous: Dictionary, initial: Dictionary) -> Error:
@@ -135,10 +149,10 @@ func _test_snapshots(check: Callable) -> void:
 	model.state.gold = 0
 	check.call(not actions.perform("upgrade", "knight").ok and model.member_by_id("knight").level == 1, "stale availability cannot bypass model validation")
 	var saved := model.initial_state()
-	model.begin_battle()
-	model.restore_state(saved)
+	var legacy := LegacyCampModel.new(true)
+	legacy.restore_state(saved)
 	saved.party.clear()
-	check.call(not model.running and model.allies.is_empty() and model.state.party.size() == 2, "restoring state is isolated and never starts combat")
+	check.call(not legacy.running and legacy.allies.is_empty() and legacy.state.party.size() == 2, "restoring state is isolated and never starts combat")
 
 func _test_injection(check: Callable) -> void:
 	var gameplay := StubGameplay.new()
@@ -187,11 +201,11 @@ func _test_injection(check: Callable) -> void:
 	controller.perform("silent", "")
 	controller.request_quit()
 	check.call(exits[0] == 1 and storage.saved.calls == 1, "quit immediately persists the final operation")
-	storage.writable = false
+	storage.write_error = ERR_CANT_CREATE
 	controller.perform("silent", "")
 	controller.tick(Controller.SAVE_DELAY)
 	check.call(view.save_failed and storage.saved.calls == 1, "failed autosave keeps the previous durable state")
-	storage.writable = true
+	storage.write_error = OK
 	controller.tick(Controller.SAVE_MAX_WAIT)
 	check.call(not view.save_failed and storage.saved.calls == 2, "autosave retries the current state after a failure")
 	var burst_writes := storage.writes

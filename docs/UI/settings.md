@@ -134,7 +134,7 @@
   - `SaveStore.export_to_file(state, dest_path) -> Error`：校验后原子写入独立 JSON（不改动主存档）。
   - `SaveStore.import_from_file(src_path, current_state) -> Dictionary`：拒绝未来版本与损坏数据，通过校验并兼容旧版迁移后，先将当前进度存为 `.before-reset-<unix>-<usec>.json` 再覆写。
   - `SaveStore.restore_latest() -> Dictionary` / `SaveStore.latest_reset_backup_info() -> Dictionary`：恢复最近备份并返回 `{path, name, unix}` 元信息。
-  - `GameController.export_save_to_path(dest_path) -> bool` / `import_save_from_path(src_path) -> bool`：经济测试期间阻止导出；导入前自动退出经济测试并重置会话状态。
+  - `GameController.export_save_to_path(dest_path) -> bool` / `import_save_from_path(src_path) -> bool`：经济测试期间阻止导出。导入会先校验文件、备份正式进度并写入主档。成功后退出经济测试并切回远征页，失败时保留当前页面、进度和测试模式。
 
 ---
 

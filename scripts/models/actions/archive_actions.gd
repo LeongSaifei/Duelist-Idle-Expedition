@@ -68,5 +68,5 @@ static func execute(model: RefCounted, action: String, raw_id: String) -> Dictio
 	else:
 		model._check_achievements()
 		if action in ["claim_achievement", "claim_codex_milestone"]:
-			model.changed.emit()
+			model.notify_changed()
 	return result

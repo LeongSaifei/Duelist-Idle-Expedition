@@ -243,7 +243,7 @@
   "achievements": [
     {
       "id": "first_party",
-      "name": "初结旅团",
+      "name": "凑齐一桌麻将",
       "desc": "[[term:VERBS/recruit]]第 4 名成员",
       "kind": "roster",
       "goal": 4,
@@ -254,7 +254,7 @@
     },
     {
       "id": "camp_5",
-      "name": "薪火渐旺",
+      "name": "火势见涨",
       "desc": "[[term:CAMPFIRE_NAME]]扩建到 [[level:5]]",
       "kind": "camp",
       "goal": 5,
@@ -265,7 +265,7 @@
     },
     {
       "id": "level_5",
-      "name": "小有所成",
+      "name": "脱离菜鸟保护期",
       "desc": "任意成员达到 [[level:5]]",
       "kind": "any_level",
       "goal": 5,
@@ -276,7 +276,7 @@
     },
     {
       "id": "first_clear",
-      "name": "初踏征途",
+      "name": "开门红",
       "desc": "首通任意 1 关[[term:PAGE_NAMES/expedition]]",
       "kind": "cleared",
       "goal": 1,
@@ -287,8 +287,8 @@
     },
     {
       "id": "npc_first_greet",
-      "name": "初闻烟火",
-      "desc": "结识第 1 位[[term:SETTLEMENT_NAME]]邻里或灵伴",
+      "name": "扩列成功",
+      "desc": "结识第 1 位[[term:SETTLEMENT_NAME]]邻里或[[term:NPC_GROUP_NAMES/pet]]",
       "kind": "npc_met",
       "goal": 1,
       "stage": 1,
@@ -298,7 +298,7 @@
     },
     {
       "id": "forge_smelt_first",
-      "name": "炭火初融",
+      "name": "回炉重造",
       "desc": "在[[term:PAGE_NAMES/forge]]完成首次材料转化",
       "kind": "forge_smelts",
       "goal": 1,
@@ -309,7 +309,7 @@
     },
     {
       "id": "forge_first",
-      "name": "开炉淬火",
+      "name": "给武器开个光",
       "desc": "任意成员[[term:DOCTRINES/tempering]]到 +1",
       "kind": "any_gear",
       "goal": 1,
@@ -320,7 +320,7 @@
     },
     {
       "id": "forge_inscription_first",
-      "name": "铭印落刃",
+      "name": "这把刀姓我的",
       "desc": "[[term:VERBS/inscribe]]并装备第 1 枚[[term:FORGE_STATIONS/inscriptions]]",
       "kind": "forge_inscriptions_equipped",
       "goal": 1,
@@ -331,7 +331,7 @@
     },
     {
       "id": "break_first",
-      "name": "初破桎梏",
+      "name": "上限被捅穿了",
       "desc": "首次完成[[term:VERBS/breakthrough]]",
       "kind": "broken",
       "goal": 1,
@@ -342,7 +342,7 @@
     },
     {
       "id": "spec_first",
-      "name": "道有专攻",
+      "name": "专业对口",
       "desc": "首次选定[[term:VERBS/spec]]",
       "kind": "spec",
       "goal": 1,
@@ -353,7 +353,7 @@
     },
     {
       "id": "gear_5",
-      "name": "初试锋芒",
+      "name": "锤子抡冒烟了",
       "desc": "任意成员[[term:DOCTRINES/tempering]]到 +5",
       "kind": "any_gear",
       "goal": 5,
@@ -364,7 +364,7 @@
     },
     {
       "id": "forge_doctrine_5",
-      "name": "百工精研",
+      "name": "工坊卷王",
       "desc": "工坊[[term:FORGE_STATIONS/doctrines]]累计研习 5 次",
       "kind": "forge_doctrine_total",
       "goal": 5,
@@ -375,7 +375,7 @@
     },
     {
       "id": "first_duel",
-      "name": "初克强敌",
+      "name": "踢馆成功",
       "desc": "首通任意 1 处区域决斗",
       "kind": "duels",
       "goal": 1,
@@ -386,7 +386,7 @@
     },
     {
       "id": "codex_half",
-      "name": "初识百怪",
+      "name": "小本本记了一半",
       "desc": "[[term:PAGE_NAMES/codex]]收录 25 种[[term:PAGE_NAMES/expedition]]敌兵",
       "kind": "codex_monsters",
       "goal": 25,
@@ -397,8 +397,8 @@
     },
     {
       "id": "npc_meet_all",
-      "name": "满城故交",
-      "desc": "结识并收录 10 位[[term:SETTLEMENT_NAME]]邻里与灵伴",
+      "name": "没有我不认识的",
+      "desc": "结识并收录 10 位[[term:SETTLEMENT_NAME]]邻里与[[term:NPC_GROUP_NAMES/pet]]",
       "kind": "npc_met",
       "goal": 10,
       "stage": 2,
@@ -419,7 +419,7 @@
     },
     {
       "id": "camp_10",
-      "name": "灯火可亲",
+      "name": "十里外都看得见",
       "desc": "[[term:CAMPFIRE_NAME]]扩建到 [[level:10]]",
       "kind": "camp",
       "goal": 10,
@@ -430,7 +430,7 @@
     },
     {
       "id": "gold_10000",
-      "name": "小有积蓄",
+      "name": "实现金币自由",
       "desc": "同时持有 10,000 [[term:RESOURCES/gold]]",
       "kind": "gold",
       "goal": 10000,
@@ -441,7 +441,7 @@
     },
     {
       "id": "full_party",
-      "name": "五骑齐发",
+      "name": "五黑小队集结",
       "desc": "同时派出 5 名成员出战",
       "kind": "party",
       "goal": 5,
@@ -452,7 +452,7 @@
     },
     {
       "id": "full_roster",
-      "name": "群英荟萃",
+      "name": "全家福",
       "desc": "集齐全部 6 名成员",
       "kind": "roster",
       "goal": 6,
@@ -463,7 +463,7 @@
     },
     {
       "id": "spec_all",
-      "name": "博采众长",
+      "name": "八项全能",
       "desc": "集齐 8 种[[term:VERBS/spec]]",
       "kind": "spec",
       "goal": 8,
@@ -474,7 +474,7 @@
     },
     {
       "id": "gear_10",
-      "name": "百炼成钢",
+      "name": "铁砧都敲裂了",
       "desc": "任意成员[[term:DOCTRINES/tempering]]到 +10",
       "kind": "any_gear",
       "goal": 10,
@@ -485,7 +485,7 @@
     },
     {
       "id": "forge_oil_win",
-      "name": "砺刃破阵",
+      "name": "全靠药油加持",
       "desc": "[[term:VERBS/apply_oil]]战备[[term:FORGE_STATIONS/oils]]赢得 3 场[[term:PAGE_NAMES/expedition]]胜利",
       "kind": "forge_oil_wins",
       "goal": 3,
@@ -496,7 +496,7 @@
     },
     {
       "id": "duels_5",
-      "name": "五境扬名",
+      "name": "连踢五馆",
       "desc": "首通 5 处区域决斗",
       "kind": "duels",
       "goal": 5,
@@ -507,7 +507,7 @@
     },
     {
       "id": "codex_complete",
-      "name": "群魔尽录",
+      "name": "远征怪物全摸透",
       "desc": "[[term:PAGE_NAMES/codex]]收录全部 50 种[[term:PAGE_NAMES/expedition]]敌兵",
       "kind": "codex_monsters",
       "goal": 50,
@@ -518,7 +518,7 @@
     },
     {
       "id": "npc_best_friend",
-      "name": "莫逆之交",
+      "name": "铁瓷",
       "desc": "与任意[[term:SETTLEMENT_NAME]]邻里[[term:BOND_LABEL]]达到 [[level:5]] [[term:BOND_TITLES/5]]",
       "kind": "npc_max_bond",
       "goal": 5,
@@ -529,7 +529,7 @@
     },
     {
       "id": "camp_20",
-      "name": "灯火通明",
+      "name": "半夜亮如白昼",
       "desc": "[[term:CAMPFIRE_NAME]]扩建到 [[level:20]]",
       "kind": "camp",
       "goal": 20,
@@ -540,7 +540,7 @@
     },
     {
       "id": "level_20",
-      "name": "登峰造极",
+      "name": "一代宗师",
       "desc": "任意成员达到 [[level:20]]",
       "kind": "any_level",
       "goal": 20,
@@ -551,7 +551,7 @@
     },
     {
       "id": "all_level_10",
-      "name": "齐头并进",
+      "name": "一个都不落下",
       "desc": "所有已[[term:VERBS/recruit]]成员达到 [[level:10]]",
       "kind": "all_level",
       "goal": 10,
@@ -562,7 +562,7 @@
     },
     {
       "id": "weather_6",
-      "name": "观云识天",
+      "name": "阴晴不定",
       "desc": "历经 6 种不同[[term:SETTLEMENT_NAME]]天气",
       "kind": "weather_types",
       "goal": 6,
@@ -573,7 +573,7 @@
     },
     {
       "id": "weather_12",
-      "name": "风云变幻",
+      "name": "老天爷花样真多",
       "desc": "历经 12 种不同[[term:SETTLEMENT_NAME]]天气",
       "kind": "weather_types",
       "goal": 12,
@@ -584,7 +584,7 @@
     },
     {
       "id": "solar_terms_6",
-      "name": "初识节候",
+      "name": "一晃眼过一季",
       "desc": "历经 6 个[[term:SETTLEMENT_NAME]]二十四节气",
       "kind": "solar_terms",
       "goal": 6,
@@ -595,7 +595,7 @@
     },
     {
       "id": "solar_terms_24",
-      "name": "二十四番",
+      "name": "老黄历翻烂了",
       "desc": "历经[[term:SETTLEMENT_NAME]]全部 24 个节气",
       "kind": "solar_terms",
       "goal": 24,
@@ -606,7 +606,7 @@
     },
     {
       "id": "four_seasons",
-      "name": "四时更迭",
+      "name": "陪你走过四季",
       "desc": "历经春夏秋冬四季流转",
       "kind": "seasons",
       "goal": 4,
@@ -617,7 +617,7 @@
     },
     {
       "id": "full_year",
-      "name": "岁华一轮",
+      "name": "跨年成功",
       "desc": "[[term:SETTLEMENT_NAME]]历法迈入第 2 年",
       "kind": "camp_days",
       "goal": 121,
@@ -628,7 +628,7 @@
     },
     {
       "id": "festival_2",
-      "name": "佳节频逢",
+      "name": "好事成双",
       "desc": "历经 2 个[[term:SETTLEMENT_NAME]]大节假日",
       "kind": "festivals",
       "goal": 2,
@@ -639,7 +639,7 @@
     },
     {
       "id": "festival_all",
-      "name": "岁时同欢",
+      "name": "逢节必过",
       "desc": "历经全部 8 个[[term:SETTLEMENT_NAME]]大节假日",
       "kind": "festivals",
       "goal": 8,
@@ -650,7 +650,7 @@
     },
     {
       "id": "event_all",
-      "name": "四方雅集",
+      "name": "凑热闹专业户",
       "desc": "历经全部 4 类[[term:SETTLEMENT_NAME]]特殊事件",
       "kind": "special_events",
       "goal": 4,
@@ -661,7 +661,7 @@
     },
     {
       "id": "festival_battle",
-      "name": "佳节挥锋",
+      "name": "节假日三倍工资",
       "desc": "在节假日或特殊事件日获胜",
       "kind": "festival_battles",
       "goal": 1,
@@ -672,7 +672,7 @@
     },
     {
       "id": "synoptic_spells_all",
-      "name": "五令风信",
+      "name": "风里雨里雪里",
       "desc": "历经樱吹雪、梅雨、台风、寒潮与飞雪五段季候锋面",
       "kind": "synoptic_spells",
       "goal": 5,
@@ -683,7 +683,7 @@
     },
     {
       "id": "seasonal_items_4",
-      "name": "时令雅藏",
+      "name": "攒下四件纪念品",
       "desc": "收集并收录 4 件春夏秋冬四时风物",
       "kind": "seasonal_items",
       "goal": 4,
@@ -694,7 +694,7 @@
     },
     {
       "id": "seasonal_items_all",
-      "name": "四季满匣",
+      "name": "四季限定全制霸",
       "desc": "集齐春夏秋冬全部 8 件四时风物",
       "kind": "seasonal_items",
       "goal": 8,
@@ -705,7 +705,7 @@
     },
     {
       "id": "lone_wolf",
-      "name": "独行客",
+      "name": "单枪匹马三连胜",
       "desc": "只带一个人上阵，还连赢三关",
       "test": "lone_wolf",
       "goal": 1,
@@ -717,7 +717,7 @@
     },
     {
       "id": "bare_hands",
-      "name": "赤手空拳",
+      "name": "铁匠看了直摇头",
       "desc": "全员装备 +0，打穿任意一个区域的决斗",
       "test": "bare_hands",
       "goal": 1,
@@ -729,7 +729,7 @@
     },
     {
       "id": "even_keel",
-      "name": "步调一致",
+      "name": "强迫症极度舒适",
       "desc": "四人以上、等级完全齐平，且都到 [[level:5]]",
       "test": "even_keel",
       "goal": 1,
@@ -741,7 +741,7 @@
     },
     {
       "id": "carry",
-      "name": "一人成军",
+      "name": "大爹带飞全场",
       "desc": "等级最高的成员与第二名相差至少 10",
       "test": "carry",
       "goal": 1,
@@ -753,7 +753,7 @@
     },
     {
       "id": "hoarder",
-      "name": "仓廪实",
+      "name": "只进不出貔貅命",
       "desc": "六条材料线各囤到 60，一条都没花掉",
       "test": "hoarder",
       "goal": 1,
@@ -765,7 +765,7 @@
     },
     {
       "id": "gambler",
-      "name": "手气不错",
+      "name": "刷新键快按烂了",
       "desc": "大厅“换一批”累计 25 次",
       "test": "gambler",
       "goal": 1,
@@ -777,7 +777,7 @@
     },
     {
       "id": "awakened",
-      "name": "破茧",
+      "name": "血脉觉醒",
       "desc": "让一名成员完成[[term:VERBS/awaken]]",
       "test": "awakened",
       "goal": 1,
@@ -789,7 +789,7 @@
     },
     {
       "id": "mutual",
-      "name": "同归于尽",
+      "name": "双双躺平",
       "desc": "最后一刀换掉了最后一个敌人，自己也躺下了",
       "test": "mutual_wipe",
       "goal": 1,
@@ -801,7 +801,7 @@
     },
     {
       "id": "all_clear",
-      "name": "走遍三境",
+      "name": "前三章全制霸",
       "desc": "首通前三个区域的全部 15 关",
       "test": "all_clear",
       "goal": 1,
@@ -813,7 +813,7 @@
     },
     {
       "id": "peerless",
-      "name": "天选之人",
+      "name": "天选之子入队",
       "desc": "[[term:GUILD_NAME]]中有成员拥有“[[term:TALENT_TIERS/peerless]]”天赋",
       "test": "peerless",
       "goal": 1,
@@ -825,7 +825,7 @@
     },
     {
       "id": "minimalist",
-      "name": "精兵简政",
+      "name": "老三样打天下",
       "desc": "仅凭初始 3 名成员，打穿任意区域决斗",
       "test": "minimalist",
       "goal": 1,
@@ -837,7 +837,7 @@
     },
     {
       "id": "hearth_keeper",
-      "name": "安土重迁",
+      "name": "大本营钉子户",
       "desc": "[[term:CAMPFIRE_NAME]]升到 [[level:12]]，却一关[[term:PAGE_NAMES/expedition]]也没打过",
       "test": "hearth_keeper",
       "goal": 1,
@@ -849,7 +849,7 @@
     },
     {
       "id": "storm_battle",
-      "name": "风雨无阻",
+      "name": "顶风冒雪去干架",
       "desc": "在暴雨、雷暴或大雪等恶劣天气日赢得战斗",
       "test": "storm_battle",
       "goal": 1,
@@ -861,7 +861,7 @@
     },
     {
       "id": "moonlit_battle",
-      "name": "月下试剑",
+      "name": "赏月顺便打个架",
       "desc": "在望夜（每季十五满月日）赢得一场战斗",
       "test": "moonlit_battle",
       "goal": 1,
@@ -873,7 +873,7 @@
     },
     {
       "id": "codex_boss_hunter",
-      "name": "四脉伏首",
+      "name": "四大天王全放倒",
       "desc": "击败沼泽、虚空、亡灵与炼狱四系首领",
       "test": "codex_factions",
       "goal": 1,
@@ -885,7 +885,7 @@
     },
     {
       "id": "all_weathers",
-      "name": "阅尽晴雪",
+      "name": "老天爷全套皮肤",
       "desc": "历经[[term:SETTLEMENT_NAME]]全部 17 种天气（含雾霜晴雪）",
       "test": "all_weathers",
       "goal": 1,
@@ -909,8 +909,8 @@
     },
     {
       "id": "christmas_battle",
-      "name": "雪夜赠礼",
-      "desc": "在圣夜圣诞或除夜岁末获胜",
+      "name": "别人团圆我打怪",
+      "desc": "在[[term:OCCASIONS/christmas]]或[[term:OCCASIONS/new_years_eve]]获胜",
       "test": "holiday_winter_battle",
       "goal": 1,
       "stage": 4,
@@ -921,7 +921,7 @@
     },
     {
       "id": "solstice_battle",
-      "name": "二至论剑",
+      "name": "不是最热就最冷",
       "desc": "在夏至或冬至当日赢得战斗",
       "test": "solstice_battle",
       "goal": 1,
@@ -933,7 +933,7 @@
     },
     {
       "id": "spell_battle",
-      "name": "风雪兼程",
+      "name": "台风天照样出勤",
       "desc": "在樱吹雪、梅雨、台风、寒潮或飞雪锋面期赢得战斗",
       "test": "spell_battle",
       "goal": 1,

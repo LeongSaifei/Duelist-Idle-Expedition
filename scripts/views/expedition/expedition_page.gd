@@ -1000,6 +1000,11 @@ func _is_departure_current(token: int) -> bool:
 	return token == _departure_token
 
 
+func on_page_focused(_changed: bool) -> void:
+	if battle_layer.settle_panel.is_visible_in_tree() and not battle_layer.settle_map_button.disabled:
+		battle_layer.settle_map_button.grab_focus()
+
+
 func snapshot_domains() -> Array[String]:
 	return ["common", "roster", "forge", "bag", "neighbors", "codex"]
 

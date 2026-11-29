@@ -33,6 +33,7 @@ TERMS = {
     "OILS": "药油",
     "DOCTRINES": "战策",
     "KEEPSAKES": "信物",
+    "NPC_GROUP_NAMES": "邻里分组",
     "NPC_NAMES": "邻里名字",
     "NPC_TITLES": "邻里称号",
     "GAME_TITLE": "通用名称",
@@ -107,9 +108,11 @@ def leaves(value, path=()):
 
 def records(store, raw):
     from catalog import walk
+    from copy_terms import ACHIEVEMENT_NAME_LIMIT
 
     doc = {f: json.loads(v) for f, v in raw.items() if f.endswith(".json")}
     terms = {(bucket, key): value for bucket, key, _, value, _ in term_fields(doc[GLOSSARY])}
+    npc_group_names = doc[GLOSSARY]["buckets"]["NPC_GROUP_NAMES"]
     versions = {}
 
     def record(module, key, title, group, fields, *, note="", runtime="", extra=()):
@@ -159,7 +162,7 @@ def records(store, raw):
             row["name"],
             stage_names[row["stage"]],
             fields,
-            note="条件：" + row.get("kind", row.get("test", "")),
+            note=f"名称最多 {ACHIEVEMENT_NAME_LIMIT} 字，条件 ID 为 " + row.get("kind", row.get("test", "")),
             runtime="achievement",
         )
     for i, row in enumerate(data["achievement_stages"]):
@@ -209,6 +212,8 @@ def records(store, raw):
                 line,
                 label,
                 {"文字": (NPC, path)},
+                note=npc_group_names.get(parts[1 if group == "news_lines" else 0], "")
+                if group in {"news_lines", "wake_grumbles", "charm_profiles"} else "",
                 runtime="npc",
             )
     for name, label in COPY_GROUPS.items():
@@ -275,11 +280,16 @@ def records(store, raw):
         }
         yield record("achievements", row["id"], row["name"], "收集进度奖励", fields, runtime="milestone",
                      note="条件 " + row["kind"])
-    yield from almanac_rows(record, doc)
+    yield from almanac_rows(record, doc, npc_group_names)
 
 
-def almanac_rows(record, doc):
+def almanac_rows(record, doc, npc_group_names):
     text = doc[ALMANAC]
+    story_key = "codex_almanac_catalog.entry_stories"
+    story_fields = {
+        key: {"图鉴正文": (LABELS, (story_key, key))}
+        for key in doc[LABELS].get(story_key, {})
+    }
     groups = {
         "phenomena": "历书卷 · 天象",
         "occasions": "历书卷 · 节庆",
@@ -301,23 +311,29 @@ def almanac_rows(record, doc):
                 )
             },
         }
-        yield record("codex", f"phenomena:{key}", row["name"], groups["phenomena"], fields, runtime="almanac")
+        entry_id = f"phenomena:{key}"
+        fields.update(story_fields.get(entry_id, {}))
+        yield record("codex", entry_id, row["name"], groups["phenomena"], fields, runtime="almanac")
 
     for i, row in enumerate(doc[OCCASIONS]):
         key = row["id"]
         fields = {
             label: (OCCASIONS, (i, field))
             for label, field in (
-                ("名称", "name"), ("短称", "short"), ("描述", "desc"),
+                ("名称", "name"), ("描述", "desc"),
                 ("线索", "hint"), ("游戏内季节", "season"), ("游戏内日期", "day")
             ) if field in row
         }
         for field, label in (("blessing", "祝福"), ("ritual", "仪式"), ("dialogue", "对白"), ("real_dates", "现实日期")):
             for path, value in leaves(row.get(field, {})):
                 if isinstance(value, (str, int, float)) and not isinstance(value, bool) and path != ("ema_variant",):
-                    fields[label + " / " + " / ".join(str(p) for p in path)] = (OCCASIONS, (i, field, *path))
+                    display_path = path
+                    if field == "dialogue" and len(path) == 2 and path[0] == "lines":
+                        display_path = ("分组", npc_group_names.get(path[1], path[1]))
+                    fields[label + " / " + " / ".join(map(str, display_path))] = (OCCASIONS, (i, field, *path))
         group = "节庆" if row["kind"] == "festival" else "营地事件"
-        yield record("occasions", key, row["name"], group, fields, runtime="occasion")
+        fields.update(story_fields.get(f"occasions:{key}", {}))
+        yield record("occasions", key, row["name"], group, fields, runtime="occasion", extra=(GLOSSARY,))
 
     pattern = r"camp_calendar_model\.solar_terms\.name(?:_(\d+))?"
     for k, name in text.items():
@@ -333,9 +349,11 @@ def almanac_rows(record, doc):
                 )
                 if f"camp_calendar_model.solar_terms.{field}{suffix}" in text
             }
+            entry_id = f"terms:{int(match[1] or 1) - 1}"
+            fields.update(story_fields.get(entry_id, {}))
             yield record(
                 "codex",
-                f"terms:{int(match[1] or 1) - 1}",
+                entry_id,
                 name,
                 groups["terms"],
                 fields,
@@ -360,9 +378,11 @@ def almanac_rows(record, doc):
                 if re.fullmatch(re.escape(prefix) + r"(?:_\d+)?", key)
             ):
                 fields[f"天气阶段 {j + 1}"] = (ALMANAC, (phase,))
+            entry_id = f"spells:{match[1]}"
+            fields.update(story_fields.get(entry_id, {}))
             yield record(
                 "codex",
-                f"spells:{match[1]}",
+                entry_id,
                 name,
                 groups["spells"],
                 fields,
@@ -372,6 +392,14 @@ def almanac_rows(record, doc):
 
 def index(store):
     return list(records(store, store.read(SOURCES)))
+
+
+def checked_achievement_name(store, value):
+    from copy_terms import ACHIEVEMENT_NAME_LIMIT, is_achievement_name
+
+    if not is_achievement_name(value):
+        raise ValueError(f"功绩名称须为 1–{ACHIEVEMENT_NAME_LIMIT} 个字符的单行文字。")
+    return store.text(value)
 
 
 def create_achievement(store, req):
@@ -397,7 +425,7 @@ def create_achievement(store, req):
     if not all(type(v) is int and 0 <= v <= 2147483647 for v in reward.values()):
         raise ValueError("功绩奖励须为非负整数。")
     data["achievements"].append(dict(
-        id=key, name=store.text(form.get("name", "")),
+        id=key, name=checked_achievement_name(store, form.get("name", "")),
         desc=store.text(form.get("desc", ""), allow_terms=True),
         goal=goal, stage=stage, reward={k: v for k, v in reward.items() if v},
         **({"test": kind} if metric["mode"] == "test" else {"kind": kind}),
@@ -445,6 +473,10 @@ def prepare(store, req):
             }:
                 raise ValueError("请选择现有功绩分组")
         if row["runtime"] == "occasion":
+            if label == "名称" and (
+                not isinstance(new, str) or not new.strip() or new != new.strip() or any(c in new for c in "%{}[]\r\n")
+            ):
+                raise ValueError("请输入单行节庆名称")
             if isinstance(old, (int, float)) and (
                 type(new) not in (int, float) or not 0 <= new <= 2147483647
             ):
@@ -455,7 +487,9 @@ def prepare(store, req):
                 raise ValueError("游戏内日期须为 1–30")
         if old == new:
             continue
-        if isinstance(old, str):
+        if row["runtime"] == "achievement" and label == "名称":
+            checked_achievement_name(store, new)
+        elif isinstance(old, str):
             # Almanac sections may use an intentionally empty description.
             if new != "" or row["runtime"] != "almanac":
                 people.checked_text(

@@ -44,7 +44,7 @@ static func poke_lines(npc_id: String) -> Array[String]:
 
 static func news_line(kind: String, group: String) -> String:
 	var block: Dictionary = NEWS_LINES.get(kind, {})
-	return String(block.get(group, block.get("町民", "")))
+	return String(block.get(group, block.get("resident", "")))
 
 
 static func is_valid_news(kind: String) -> bool:

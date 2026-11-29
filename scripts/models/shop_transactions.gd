@@ -9,15 +9,12 @@ const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 
 static func buy_daily(model: RefCounted, slot_idx: int) -> bool:
 	var state: Dictionary = model.state
-	var offers := BagShop.ensure_daily_offers(state, model.journey_day())
-	if slot_idx < 0 or slot_idx >= offers.size():
+	var day: int = model.journey_day()
+	var quote := BagShop.purchase_quote(state, day, "shop_buy_daily", str(slot_idx))
+	if not quote.ok:
 		return false
-	var row: Dictionary = offers[slot_idx]
-	if int(row.bought) >= int(row.stock):
-		return false
-	var price := BagShop.buy_price_of(state, int(row.base_price), int(row.discount_pct))
-	if int(state.gold) < price:
-		return false
+	var row: Dictionary = BagShop.ensure_daily_offers(state, day)[slot_idx]
+	var price := int(quote.gold_cost)
 	var kind := String(row.kind)
 	var target_id := String(row.target_id)
 	var qty := int(row.qty)
@@ -26,63 +23,49 @@ static func buy_daily(model: RefCounted, slot_idx: int) -> bool:
 		Rewards.grant(model, {"materials": {target_id: qty}}, "shop", {"record_daily": false, "record_ledger": false, "check_achievements": false})
 		label = "%s ×%d" % [Data.material_name(target_id), qty]
 	elif kind == "oil":
-		var forge := ForgeWorkshop.ensure_state(state)
-		var oil_stock := int((forge.oils as Dictionary).get(target_id, 0))
-		if oil_stock >= ForgeWorkshop.OIL_STOCK_CAP:
-			return false
 		Rewards.grant(model, {"oils": {target_id: qty}}, "shop", {"record_daily": false, "record_ledger": false, "check_achievements": false})
 		label = String(ForgeWorkshop.oil_def(target_id).get("name", target_id))
 	else:
-		if BagShop.item_qty(state, target_id) >= BagShop.MAX_STACK:
-			return false
 		Rewards.grant(model, {"items": {target_id: qty}}, "shop", {"record_daily": false, "record_ledger": false, "check_achievements": false})
 		label = String(BagShop.item_def(target_id).get("name", target_id))
 	state.gold = int(state.gold) - price
 	row["bought"] = int(row.bought) + 1
 	_record_purchase(model, 1, price, GameText.interface("shop_transactions.buy_daily") % label)
 	model._check_achievements()
-	model.message.emit(GameText.interface("shop_transactions.buy_daily_2") % [label, price])
-	model.changed.emit()
+	model.notify_message(GameText.interface("shop_transactions.buy_daily_2") % [label, price])
+	model.notify_changed()
 	return true
 
 
 static func buy_staple(model: RefCounted, item_id: String, qty := 1) -> bool:
 	var state: Dictionary = model.state
+	var quote := BagShop.purchase_quote(state, model.journey_day(), "shop_buy_staple", item_id, qty)
+	if not quote.ok:
+		return false
 	var def := BagShop.item_def(item_id)
-	if def.is_empty() or not bool(def.get("staple", false)):
-		return false
-	if int(state.camp) < int(def.camp):
-		return false
-	var count := clampi(qty, 1, 10)
-	var cur := BagShop.item_qty(state, item_id)
-	if cur + count > BagShop.MAX_STACK:
-		return false
-	var total := BagShop.item_buy_price(state, item_id, 0) * count
-	if int(state.gold) < total:
-		return false
+	var total := int(quote.gold_cost)
+	var count := int(quote.qty)
 	state.gold = int(state.gold) - total
 	Rewards.grant(model, {"items": {item_id: count}}, "shop", {"record_daily": false, "record_ledger": false, "check_achievements": false})
 	_record_purchase(model, count, total, GameText.interface("shop_transactions.buy_staple") % [String(def.name), count])
-	model.message.emit(GameText.interface("shop_transactions.buy_staple_2") % [String(def.name), count, total])
-	model.changed.emit()
+	model.notify_message(GameText.interface("shop_transactions.buy_staple_2") % [String(def.name), count, total])
+	model.notify_changed()
 	return true
 
 
 static func restock(model: RefCounted) -> bool:
 	var state: Dictionary = model.state
-	var shop := BagShop.ensure_shop(state)
 	var day: int = model.journey_day()
+	var quote := BagShop.purchase_quote(state, day, "shop_restock")
+	if not quote.ok:
+		return false
 	BagShop.ensure_daily_offers(state, day)
-	if int(shop.get("restock_count", 0)) >= BagShop.MAX_DAILY_RESTOCKS:
-		return false
-	var cost := BagShop.restock_cost(state)
-	if int(state.gold) < cost:
-		return false
+	var cost := int(quote.gold_cost)
 	state.gold = int(state.gold) - cost
 	BagShop.reroll_daily_offers(state, day)
 	model._ledger("out", "shop", cost, 0, GameText.interface("shop_transactions.restock"))
-	model.message.emit(GameText.interface("shop_transactions.restock_2") % cost)
-	model.changed.emit()
+	model.notify_message(GameText.interface("shop_transactions.restock_2") % cost)
+	model.notify_changed()
 	return true
 
 
@@ -174,6 +157,6 @@ static func _settle_sale(model: RefCounted, count: int, payout: int, note: Strin
 	var stats: Dictionary = BagShop.ensure_shop(model.state).stats
 	stats.sold_total = int(stats.get("sold_total", 0)) + count
 	stats.gold_earned = int(stats.get("gold_earned", 0)) + payout
-	model.message.emit(feedback)
-	model.changed.emit()
+	model.notify_message(feedback)
+	model.notify_changed()
 	return true

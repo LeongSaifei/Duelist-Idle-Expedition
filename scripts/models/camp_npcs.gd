@@ -1,6 +1,6 @@
 extends RefCounted
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
-## 营地邻里（NPC）纯数据模型：14 位有名有姓的町民、匠师、长者与村落灵伴。
+## 营地邻里的数据模型，涵盖居民、工匠、长者与宠物。
 ## 管理结识状态、情谊等级（Lv.0..5）、营历日限次节律、每日心愿、每日小托付、雅玩小戏、
 ## 围炉煮茶雅集、知交暖意加成、天时共赏彩蛋与精简情境对白。
 ## 不依赖场景树；所有状态写入统一经 GameModel.execute("npc_interact", "<id>@<verb>")。
@@ -15,7 +15,7 @@ const Lines = preload("res://scripts/models/camp_npc_lines.gd")
 
 const BOND_THRESHOLDS := [0, 20, 50, 100, 180, 300]
 static var BOND_TITLES: Array[String] = Glossary.BOND_TITLES
-const GROUPS := ["町民", "匠师", "长者", "灵伴"]
+const GROUPS = preload("res://scripts/contracts/camp_npc_contract.gd").VALID_GROUPS
 const UNLOCK_TIERS := [1, 6, 12, 21, 30]
 
 ## 营历日（20 分钟/日）情谊节律：防连点刷满，保持跨日跨季的温和陪伴感。
@@ -350,6 +350,10 @@ static func ack_welcome_tier(state: Dictionary, tier_level: int) -> void:
 	block["welcomed_tiers"] = welcomed
 
 
+static func group_label(group_id: String) -> String:
+	return String(Glossary.NPC_GROUP_NAMES.get(group_id, ""))
+
+
 static func is_nocturnal(id: String) -> bool:
 	if id == "watchman_tetsuzo":
 		return true
@@ -378,8 +382,8 @@ static func is_sleeping(id: String, env := {}, daylight := Vector3.ZERO) -> bool
 
 static func sleep_grumble_line(id: String) -> String:
 	var entry := npc_of(id)
-	var grp := String(entry.get("group", "町民"))
-	var pool: Array = Ext.WAKE_GRUMBLES.get(grp, Ext.WAKE_GRUMBLES["町民"])
+	var grp := String(entry.get("group", "resident"))
+	var pool: Array = Ext.WAKE_GRUMBLES.get(grp, Ext.WAKE_GRUMBLES["resident"])
 	if pool.is_empty():
 		return GameText.npc_dialogue("camp_npcs.sleep_grumble_line")
 	return String(pool[posmod(absi(id.hash()), pool.size())])
@@ -616,15 +620,15 @@ static func roll_play_outcome(id: String, current_day: int, prior_count: int) ->
 static func toast_spec_of(id: String) -> Dictionary:
 	var entry := npc_of(id)
 	var arch := String(entry.get("archetype", "man"))
-	var group := String(entry.get("group", "町民"))
+	var group := String(entry.get("group", "resident"))
 	var profile := "default"
 	if arch == "child":
 		profile = "child"
-	elif group == "灵伴" or arch in ["pet_cat", "pet_dog"]:
+	elif group == "pet" or arch in ["pet_cat", "pet_dog"]:
 		profile = "companion"
-	elif group == "长者":
+	elif group == "elder":
 		profile = "elder"
-	elif group == "匠师":
+	elif group == "artisan":
 		profile = "artisan"
 	return _toast_profiles.get(profile, {}).duplicate(true)
 
@@ -646,14 +650,14 @@ static func lesson_spec_of(id: String) -> Dictionary:
 	var entry := npc_of(id)
 	if entry.has("lesson"):
 		return entry.lesson.duplicate(true)
-	var group := String(entry.get("group", "町民"))
+	var group := String(entry.get("group", "resident"))
 	var arch := String(entry.get("archetype", "man"))
 	var profile := "default"
-	if group == "灵伴" or arch in ["pet_cat", "pet_dog"]:
+	if group == "pet" or arch in ["pet_cat", "pet_dog"]:
 		profile = "companion"
-	elif group == "匠师":
+	elif group == "artisan":
 		profile = "artisan"
-	elif group == "长者":
+	elif group == "elder":
 		profile = "elder"
 	elif arch == "child":
 		profile = "child"
@@ -675,10 +679,10 @@ static func roll_lesson_outcome(id: String, current_day: int, prior_count: int) 
 
 static func rumor_spec_of(id: String) -> Dictionary:
 	var entry := npc_of(id)
-	var grp := String(entry.get("group", "町民"))
+	var grp := String(entry.get("group", "resident"))
 	var arch := String(entry.get("archetype", "man"))
 	var lbl := GameText.npc_interactions("camp_npcs.rumor_spec_of.lbl")
-	if grp == "灵伴" or arch in ["pet_cat", "pet_dog"]:
+	if grp == "pet" or arch in ["pet_cat", "pet_dog"]:
 		lbl = GameText.npc_interactions("camp_npcs.rumor_spec_of.lbl_2")
 	elif arch == "child":
 		lbl = GameText.npc_interactions("camp_npcs.rumor_spec_of.lbl_3")
@@ -743,12 +747,12 @@ static func curated_extra_verbs(id: String, has_favor: bool, has_moment: bool, m
 	if has_favor and out.size() < max_extras:
 		out.append("favor")
 	var entry := npc_of(id)
-	var grp := String(entry.get("group", "町民"))
+	var grp := String(entry.get("group", "resident"))
 	var order: Array[String]
 	match grp:
-		"匠师", "灵伴":
+		"artisan", "pet":
 			order = ["lesson", "toast", "rumor"]
-		"长者":
+		"elder":
 			order = ["rumor", "toast", "lesson"]
 		_:
 			order = ["toast", "rumor", "lesson"]
@@ -878,8 +882,8 @@ static func action_plain_ui(id: String, verb: String, snap: Dictionary, venue_id
 	var info: Dictionary = (npcs_data.get("by_id", {}) as Dictionary).get(id, {})
 	var entry := npc_of(id)
 	var arch := String(entry.get("archetype", "man"))
-	var grp := String(entry.get("group", "町民"))
-	var is_pet := (grp == "灵伴" or arch in ["pet_cat", "pet_dog"])
+	var grp := String(entry.get("group", "resident"))
+	var is_pet := (grp == "pet" or arch in ["pet_cat", "pet_dog"])
 	match verb:
 		"greet":
 			if bool(info.get("greeted_today", false)):
@@ -935,7 +939,7 @@ static func action_plain_ui(id: String, verb: String, snap: Dictionary, venue_id
 		"toast":
 			if bool(info.get("toasted_today", false)):
 				return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.toast.caption") if is_pet else GameText.npc_interactions("camp_npcs.action_plain_ui.toast"), "detail": GameText.npc_interactions("camp_npcs.action_plain_ui.toast.detail")}
-			var cap := GameText.npc_interactions("camp_npcs.action_plain_ui.toast.cap") if is_pet else (GameText.npc_interactions("camp_npcs.action_plain_ui.toast.cap_2") if arch == "child" else (GameText.npc_interactions("camp_npcs.action_plain_ui.toast_2") if grp == "长者" else GameText.npc_interactions("camp_npcs.action_plain_ui.toast_3")))
+			var cap := GameText.npc_interactions("camp_npcs.action_plain_ui.toast.cap") if is_pet else (GameText.npc_interactions("camp_npcs.action_plain_ui.toast.cap_2") if arch == "child" else (GameText.npc_interactions("camp_npcs.action_plain_ui.toast_2") if grp == "elder" else GameText.npc_interactions("camp_npcs.action_plain_ui.toast_3")))
 			return _roll_reward_preview(cap, cap, toast_spec_of(id), "toast", int(info.get("bond_level", 0)), TOAST_DEFAULT_REWARD)
 		"lesson":
 			var lspec := lesson_spec_of(id)
@@ -981,18 +985,18 @@ static func close_friend_count(state: Dictionary, factions := {}) -> int:
 	return count
 
 
-## 4-Faction Differentiated Passive Warmth (Lv.3+ 知交 by group: 町民/匠师/长者/灵伴).
+## 4-Faction Differentiated Passive Warmth (Lv.3+ 知交 by group: 居民/工匠/长者/宠物).
 static func faction_blessings(state: Dictionary) -> Dictionary:
-	var counts := {"町民": 0, "匠师": 0, "长者": 0, "灵伴": 0}
+	var counts := {"resident": 0, "artisan": 0, "elder": 0, "pet": 0}
 	for entry in NPCS:
 		var id := String(entry.id)
 		if bond_level_for(int(entry_row(state, id).get("bond", 0))) >= 3:
-			var grp := String(entry.get("group", "町民"))
+			var grp := String(entry.get("group", "resident"))
 			counts[grp] = int(counts.get(grp, 0)) + 1
-	var town_n := int(counts["町民"])
-	var craft_n := int(counts["匠师"])
-	var elder_n := int(counts["长者"])
-	var pet_n := int(counts["灵伴"])
+	var town_n := int(counts["resident"])
+	var craft_n := int(counts["artisan"])
+	var elder_n := int(counts["elder"])
+	var pet_n := int(counts["pet"])
 	return {
 		"counts": counts,
 		"gold_wood_bonus": minf(0.16, float(town_n) * 0.02),
@@ -1090,8 +1094,8 @@ static func charm_spec_of(id: String) -> Dictionary:
 	var entry := npc_of(id)
 	if entry.is_empty():
 		return {}
-	var grp := String(entry.get("group", "町民"))
-	var base: Dictionary = (Ext.CHARM_PROFILES.get(grp, Ext.CHARM_PROFILES["町民"]) as Dictionary).duplicate(true)
+	var grp := String(entry.get("group", "resident"))
+	var base: Dictionary = (Ext.CHARM_PROFILES.get(grp, Ext.CHARM_PROFILES["resident"]) as Dictionary).duplicate(true)
 	base["npc_id"] = id
 	base["npc_name"] = String(entry.name)
 	base["group"] = grp
@@ -1174,7 +1178,7 @@ static func active_moment_for(id: String, env := {}) -> Dictionary:
 	var occ := String(env.get("occasion", ""))
 	if not occ.is_empty() and Ext.FESTIVAL_MOMENTS.has(occ):
 		var fspec: Dictionary = Ext.FESTIVAL_MOMENTS[occ]
-		var grp := String(entry.get("group", "町民"))
+		var grp := String(entry.get("group", "resident"))
 		var lines: Dictionary = fspec.get("lines", {})
 		return {
 			"key": "occasion:" + occ,
@@ -1331,7 +1335,7 @@ static func contextual_line(id: String, env := {}, verb := "greet", story_index 
 			return String(g_rep["repeat"])
 	var greetings: Dictionary = entry.get("greetings", {})
 	if bond_level >= 0 and verb == "greet" and Lines.is_valid_news(news_kind):
-		var nl := Lines.news_line(news_kind, String(entry.get("group", "町民")))
+		var nl := Lines.news_line(news_kind, String(entry.get("group", "resident")))
 		if not nl.is_empty():
 			return nl
 	var phenom := String(env.get("phenomenon", ""))

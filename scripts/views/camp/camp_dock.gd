@@ -61,6 +61,7 @@ var phenomena_vec := Vector4.ZERO
 var celestial := {}
 var celestial_vec := Vector4(0.5, 0.72, 0.25, -0.5)
 var climate_blessing := {}
+var _gameplay_calendar := {}
 var active_festival_id := ""
 var active_event_id := ""
 var active_term_decor := ""
@@ -80,6 +81,8 @@ var daylight := Vector3.ZERO
 var scenery: Control
 const WeatherMotion = preload("res://scripts/views/shared/motion_guard.gd")
 var _weather_motion_enabled := true
+var _weather_sample_clock := 0.0
+const WEATHER_SAMPLE_INTERVAL := 1.0 / 15.0
 var foreground_scenery: Control
 var building_fx: Control
 var tactile_fx: Control
@@ -114,8 +117,6 @@ var _occasion_pill: PanelContainer
 var _occasion_pill_style: StyleBoxFlat
 var _occasion_badge_icon: TextureRect
 var _occasion_badge_label: Label
-var _occasion_full_text := ""
-var _occasion_short_text := ""
 var _climate_full_text := ""
 var _climate_compact_text := ""
 var _topbar_ribbons: CampTopbarRibbons
@@ -445,7 +446,9 @@ static func daylight_at(seconds: float, sunrise_min := -1.0, sunset_min := -1.0)
 static func _phase_for_minute(minute: int) -> float:
 	return (float(minute) / MINUTES_PER_DAY - 0.5) * DAY_CYCLE_SECONDS
 
-func set_game_clock(seconds: float) -> void:
+func set_game_clock(seconds: float, gameplay_calendar: Dictionary = {}) -> void:
+	var calendar_changed := _gameplay_calendar != gameplay_calendar
+	_gameplay_calendar = gameplay_calendar
 	var clamped := maxf(0.0, seconds)
 	var day_before := int(conditions.get("day", -1))
 	var first_sync := not _clock_synced
@@ -457,8 +460,8 @@ func set_game_clock(seconds: float) -> void:
 		# Heal legacy or out-of-range offsets instead of locking the player on Day 1 forever.
 		calendar.origin = 0
 	var next_day := maxi(1, base_day + calendar.origin)
-	if first_sync or moved or next_day != day_before:
-		_sync_daylight()
+	if first_sync or moved or calendar_changed or next_day != day_before:
+		_sync_daylight(-1.0, false, {}, gameplay_calendar)
 
 
 func advance_game_clock(delta: float) -> void:
@@ -474,25 +477,9 @@ func advance_game_clock(delta: float) -> void:
 func restore_environment(values: Dictionary) -> void:
 	var stored: Variant = values.get("camp_environment", {})
 	var state: Dictionary = stored if stored is Dictionary else {}
-	var offset: Variant = values.get("camp_clock_offset", 0.0)
 	preview_minute = -1
-	clock_offset_seconds = 0.0
-	if (offset is float or offset is int) and is_finite(float(offset)):
-		clock_offset_seconds = fposmod(float(offset), DAY_CYCLE_SECONDS)
-	calendar.origin = 0
-	var origin: Variant = state.get("origin")
-	var cal_ver := int(state.get("calendar_version", 1))
-	var valid_origin: bool = state.get("developer", false) == true and origin is int and absi(int(origin)) <= 120000
-	if cal_ver < 2 and origin is int and origin < -1000:
-		# Legacy Unix-epoch origins (around -1.47M) would clamp every advancing day to Day 1.
-		valid_origin = false
-	if valid_origin:
-		calendar.origin = int(origin)
-	calendar.season_override = _read_override(state, "season", Calendar.SEASONS.size())
-	calendar.weather_override = _read_override(state, "weather", Calendar.WEATHERS.size())
-	calendar.festival_override = ""
-	calendar.event_override = ""
-	calendar.restore_weather_prayer(state.get("weather_prayer"))
+	calendar.apply_gameplay_settings(values)
+	clock_offset_seconds = calendar.clock_offset_seconds
 	calendar.overrides.clear()
 	var overrides: Variant = state.get("overrides", {})
 	if overrides is Dictionary and state.get("developer", false) == true:
@@ -506,10 +493,6 @@ func restore_environment(values: Dictionary) -> void:
 	var saved: Variant = state.get("transition", {})
 	_sync_daylight(-1.0, false, saved if saved is Dictionary else {})
 	scenery.get_node("FallingLeaves").restore(state.get("leaf_piles"), conditions.day, calendar.season_override >= 0)
-
-func _read_override(state: Dictionary, key: String, count: int) -> int:
-	var selection: Variant = state.get(key, -1)
-	return selection if selection is int and selection >= -1 and selection < count and state.get("developer", false) == true else -1
 
 func refresh_environment() -> void:
 	_sync_daylight(-1.0, true)
@@ -533,13 +516,14 @@ func resume_clock() -> void:
 	preview_minute = -1
 	_sync_daylight()
 
-func _process(_delta: float) -> void:
-	var now := Time.get_unix_time_from_system()
+func _process(delta: float) -> void:
+	_weather_sample_clock += delta
 	var effective := maxf(0.0, game_seconds + clock_offset_seconds)
 	if preview_minute < 0 and maxi(1, Calendar.game_day(effective) + calendar.origin) != conditions.get("day", 1):
 		_sync_daylight()
-	else:
-		_update_weather(now)
+	elif _weather_sample_clock >= WEATHER_SAMPLE_INTERVAL:
+		_weather_sample_clock = fposmod(_weather_sample_clock, WEATHER_SAMPLE_INTERVAL)
+		_update_weather(Time.get_unix_time_from_system())
 
 func set_thunder_enabled(enabled: bool) -> void:
 	thunder_enabled = enabled
@@ -606,18 +590,19 @@ func set_motion_enabled(enabled: bool) -> void:
 	if is_instance_valid(villagers):
 		villagers.set_motion_enabled(enabled)
 
-func _sync_daylight(explicit_game_seconds := -1.0, manual := false, saved: Dictionary = {}) -> void:
+func _sync_daylight(explicit_game_seconds := -1.0, manual := false, saved: Dictionary = {}, daily: Dictionary = {}) -> void:
 	var wall_now := Time.get_unix_time_from_system()
 	var base_seconds := explicit_game_seconds if explicit_game_seconds >= 0.0 else game_seconds
 	var effective_seconds := maxf(0.0, base_seconds + clock_offset_seconds)
 	var day := maxi(1, Calendar.game_day(effective_seconds) + calendar.origin)
 	if preview_minute >= 0 and not manual:
 		day = int(conditions.get("day", day))
-	var env_dirty: bool = manual or int(conditions.get("day", -1)) != day
+	var has_model_day: bool = daily.get("day") == day
+	var env_dirty: bool = manual or int(conditions.get("day", -1)) != day or (has_model_day and conditions != daily)
 	if env_dirty:
 		var previous_day: int = int(conditions.get("day", day + 1))
 		calendar.clear_expired_prayer(day)
-		conditions = calendar.conditions(day)
+		conditions = daily if has_model_day else calendar.conditions(day)
 		_sync_teru_bozu_visual()
 		var forecast: int = int(conditions.weather)
 		var rates := calendar.precipitation(forecast)
@@ -680,7 +665,7 @@ func _sync_daylight(explicit_game_seconds := -1.0, manual := false, saved: Dicti
 	if int(conditions.weather) in [0, 1] and weather.wetness >= 0.14 and weather.rates.x <= 0.35 and weather.target_rates.x < 0.12 and daylight.x < 0.58:
 		var wet_rb := clampf(smoothstep(0.14, 0.45, weather.wetness) * (1.0 - smoothstep(0.32, 0.58, daylight.x)), 0.0, 1.0)
 		phenomena_vec.x = maxf(phenomena_vec.x, wet_rb)
-	climate_blessing = Calendar.climate_blessing_at(day, season, int(conditions.weather), current_minute, active_festival_id, active_event_id)
+	climate_blessing = conditions.blessing
 	var occ_name := String(conditions.get("occasion_name", ""))
 	var moon_name: String = String(conditions.get("moon_name", GameText.camp_ui("camp_dock.sync_daylight.string")))
 	var occ_acc := ("，%s" % occ_name) if not occ_name.is_empty() else ""
@@ -808,21 +793,17 @@ func _sync_occasion_badge() -> void:
 	_ensure_occasion_badge()
 	if not is_instance_valid(_occasion_pill):
 		return
-	var occ_short := String(conditions.get("occasion_short", ""))
-	if occ_short.is_empty():
-		occ_short = String(conditions.get("occasion_name", ""))
+	var occ_name := String(conditions.get("occasion_name", ""))
 	var is_fest := not active_festival_id.is_empty()
 	var is_ev := not active_event_id.is_empty()
-	var show_badge := (is_fest or is_ev) and not occ_short.is_empty()
+	var show_badge := (is_fest or is_ev) and not occ_name.is_empty()
 	_occasion_pill.visible = show_badge
 	_occasion_badge_icon.visible = show_badge
 	_occasion_badge_label.visible = show_badge
-	_occasion_full_text = occ_short
-	_occasion_short_text = occ_short
 	if not show_badge:
 		_occasion_badge_label.text = ""
 		return
-	_occasion_badge_label.text = occ_short
+	_occasion_badge_label.text = occ_name
 	var occ_id := active_festival_id if is_fest else active_event_id
 	_occasion_badge_icon.texture = AlmanacArt.calendar_icon_texture(occ_id)
 	var spec: Dictionary = Calendar.festival_by_id(active_festival_id) if is_fest else Calendar.special_event_by_id(active_event_id)
@@ -863,10 +844,15 @@ func _sync_facility_lighting() -> void:
 	queue_redraw()
 
 func set_camp_progress(fraction: float) -> void:
-	var clamped := clampf(fraction, 0.0, 1.0)
-	if not is_equal_approx(camp_progress_fraction, clamped):
-		camp_progress_fraction = clamped
+	var bar_width := maxf(0.0, _camp_plaque_rect.size.x - 12.0)
+	var previous := _camp_progress_pixels(camp_progress_fraction, bar_width)
+	camp_progress_fraction = clampf(fraction, 0.0, 1.0)
+	if previous != _camp_progress_pixels(camp_progress_fraction, bar_width):
 		queue_redraw()
+
+
+static func _camp_progress_pixels(fraction: float, width: float) -> int:
+	return maxi(2, roundi(width * fraction)) if fraction > 0.0 else 0
 
 func set_expedition_status(active: bool, settled: bool, fraction := -1.0) -> void:
 	var measured := clampf(fraction, 0.0, 1.0) if active and is_finite(fraction) and fraction >= 0.0 else -1.0
@@ -1165,22 +1151,11 @@ func _arrange_top_left() -> void:
 	if is_instance_valid(_occasion_pill) and _occasion_pill.visible and is_instance_valid(_occasion_badge_label):
 		var o_font := _occasion_badge_label.get_theme_font("font")
 		var o_size := _occasion_badge_label.get_theme_font_size("font_size")
-		var full_occ_w := ceilf(o_font.get_string_size(_occasion_full_text, HORIZONTAL_ALIGNMENT_LEFT, -1, o_size).x)
-		var short_occ_w := ceilf(o_font.get_string_size(_occasion_short_text, HORIZONTAL_ALIGNMENT_LEFT, -1, o_size).x)
-		var pill_chrome := 6.0 + 5.0 + 14.0 + 4.0 + 6.0
-		var full_pill := pill_chrome + full_occ_w
-		var short_pill := pill_chrome + short_occ_w
-		if base_chrome_w + full_temp_w + full_pill <= avail_w:
-			_occasion_badge_label.text = _occasion_full_text
-			occ_extra = full_pill
-		elif base_chrome_w + full_temp_w + short_pill <= avail_w:
-			_occasion_badge_label.text = _occasion_short_text
-			occ_extra = short_pill
-		else:
+		var occ_width := ceilf(o_font.get_string_size(_occasion_badge_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, o_size).x)
+		occ_extra = 6.0 + 5.0 + 14.0 + 4.0 + 6.0 + occ_width
+		if base_chrome_w + full_temp_w + occ_extra > avail_w:
 			chosen_temp = _climate_compact_text if not _climate_compact_text.is_empty() else chosen_temp
 			chosen_temp_w = compact_temp_w
-			_occasion_badge_label.text = _occasion_short_text
-			occ_extra = short_pill
 
 	if not chosen_temp.is_empty():
 		temp_lbl.text = chosen_temp
@@ -1831,7 +1806,7 @@ func _draw_sky_chrome() -> void:
 		var bar_w := _camp_plaque_rect.size.x - 12.0
 		var bar_y := _camp_plaque_rect.end.y - 1.5
 		target.draw_rect(Rect2(bar_x, bar_y, bar_w, 1.5), Color(1.0, 0.96, 0.88, 0.16))
-		var fill_w := maxf(2.0, bar_w * camp_progress_fraction)
+		var fill_w := _camp_progress_pixels(camp_progress_fraction, bar_w)
 		target.draw_rect(Rect2(bar_x, bar_y, fill_w, 1.5), Color("8cc07c"))
 	if camp_upgrade_ready and _camp_plaque_rect.has_area():
 		var dot := Vector2(_camp_plaque_rect.end.x - 2.5, _camp_plaque_rect.position.y + 4.0)

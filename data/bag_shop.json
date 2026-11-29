@@ -231,13 +231,13 @@
       "bond_gain": 30,
       "artisan_bond_gain": 48,
       "use_label": "赠予邻里",
-      "short": "匠师偏爱的赠礼",
+      "short": "[[term:NPC_GROUP_NAMES/artisan]]偏爱的赠礼",
       "codex_source": "[[term:PAGE_NAMES/shop]]常备 [[term:CAMPFIRE_NAME]] [[level:2]]",
-      "codex_short": "匠师偏爱的赠礼",
+      "codex_short": "[[term:NPC_GROUP_NAMES/artisan]]偏爱的赠礼",
       "codex_jump": "shop",
       "codex_order": 14,
       "name": "磨刀石",
-      "desc": "可送给邻里，匠师尤其喜欢这块[[term:ITEMS/whetstone_gift]]。"
+      "desc": "可送给邻里，[[term:NPC_GROUP_NAMES/artisan]]尤其喜欢这块[[term:ITEMS/whetstone_gift]]。"
     },
     {
       "id": "carved_inu",
@@ -392,7 +392,7 @@
       "season_bond_gain": 52,
       "use_label": "赠予邻里",
       "short": "春令限定 春日赏樱赠礼",
-      "codex_source": "春季[[term:PAGE_NAMES/shop]]每日[[term:SHOP_STATIONS/daily]] 花见樱祭",
+      "codex_source": "春季[[term:PAGE_NAMES/shop]]每日[[term:SHOP_STATIONS/daily]] [[term:OCCASIONS/hanami]]",
       "codex_short": "春季限定 春日赏樱赠礼",
       "codex_jump": "shop",
       "codex_order": 16,
@@ -413,12 +413,12 @@
       "use_kind": "curio",
       "use_label": "[[term:PAGE_NAMES/shop]][[term:VERBS/sell]]",
       "short": "春季珍玩 可收藏或[[term:VERBS/sell]]",
-      "codex_source": "春季[[term:PAGE_NAMES/expedition]] 春季[[term:PAGE_NAMES/shop]]或花见樱祭",
+      "codex_source": "春季[[term:PAGE_NAMES/expedition]] 春季[[term:PAGE_NAMES/shop]]或[[term:OCCASIONS/hanami]]",
       "codex_short": "春季珍玩 可收藏或[[term:VERBS/sell]]",
       "codex_jump": "expedition",
       "codex_order": 24,
       "name": "樱花团扇",
-      "desc": "春季[[term:PAGE_NAMES/expedition]]、[[term:PAGE_NAMES/shop]][[term:SHOP_STATIONS/daily]]或花见樱祭可得。可收藏或[[term:VERBS/sell]]。"
+      "desc": "春季[[term:PAGE_NAMES/expedition]]、[[term:PAGE_NAMES/shop]][[term:SHOP_STATIONS/daily]]或[[term:OCCASIONS/hanami]]可得。可收藏或[[term:VERBS/sell]]。"
     },
     {
       "id": "furin_chime",
@@ -434,7 +434,7 @@
       "season_bond_gain": 52,
       "use_label": "赠予邻里",
       "short": "夏令限定 夏日消暑赠礼",
-      "codex_source": "夏季[[term:PAGE_NAMES/shop]]每日[[term:SHOP_STATIONS/daily]] 夏祭花火",
+      "codex_source": "夏季[[term:PAGE_NAMES/shop]]每日[[term:SHOP_STATIONS/daily]] [[term:OCCASIONS/summer_matsuri]]",
       "codex_short": "夏季限定 夏日消暑赠礼",
       "codex_jump": "shop",
       "codex_order": 17,
@@ -455,12 +455,12 @@
       "use_kind": "curio",
       "use_label": "[[term:PAGE_NAMES/shop]][[term:VERBS/sell]]",
       "short": "夏季珍玩 可收藏或[[term:VERBS/sell]]",
-      "codex_source": "夏季[[term:PAGE_NAMES/expedition]] 夏季[[term:PAGE_NAMES/shop]]或夏祭花火",
+      "codex_source": "夏季[[term:PAGE_NAMES/expedition]] 夏季[[term:PAGE_NAMES/shop]]或[[term:OCCASIONS/summer_matsuri]]",
       "codex_short": "夏季珍玩 可收藏或[[term:VERBS/sell]]",
       "codex_jump": "expedition",
       "codex_order": 25,
       "name": "萤火虫竹笼",
-      "desc": "夏季[[term:PAGE_NAMES/expedition]]、[[term:PAGE_NAMES/shop]][[term:SHOP_STATIONS/daily]]或夏祭礼仪可得。可收藏或[[term:VERBS/sell]]。"
+      "desc": "夏季[[term:PAGE_NAMES/expedition]]、[[term:PAGE_NAMES/shop]][[term:SHOP_STATIONS/daily]]或[[term:OCCASIONS/summer_matsuri]]礼仪可得。可收藏或[[term:VERBS/sell]]。"
     },
     {
       "id": "osmanthus_sake",
@@ -535,12 +535,12 @@
       "use_kind": "curio",
       "use_label": "[[term:PAGE_NAMES/shop]][[term:VERBS/sell]]",
       "short": "冬季珍玩 可收藏或[[term:VERBS/sell]]",
-      "codex_source": "冬季[[term:PAGE_NAMES/expedition]] 冬季[[term:PAGE_NAMES/shop]]或除夜守岁",
+      "codex_source": "冬季[[term:PAGE_NAMES/expedition]] 冬季[[term:PAGE_NAMES/shop]]或[[term:OCCASIONS/new_years_eve]]守岁",
       "codex_short": "冬季珍玩 可收藏或[[term:VERBS/sell]]",
       "codex_jump": "expedition",
       "codex_order": 27,
       "name": "雪纹玉坠",
-      "desc": "冬季[[term:PAGE_NAMES/expedition]]、[[term:PAGE_NAMES/shop]][[term:SHOP_STATIONS/daily]]或除夜守岁可得。可收藏或[[term:VERBS/sell]]。"
+      "desc": "冬季[[term:PAGE_NAMES/expedition]]、[[term:PAGE_NAMES/shop]][[term:SHOP_STATIONS/daily]]或[[term:OCCASIONS/new_years_eve]]守岁可得。可收藏或[[term:VERBS/sell]]。"
     }
   ],
   "curio_sets": [

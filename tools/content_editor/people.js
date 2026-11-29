@@ -5,7 +5,6 @@ const titles = {
   win: "得到支持的回应",
   pout: "对方得到支持时的回应",
   topic: "双方共用的话题",
-  role: "定位",
   skill_name: "招式名",
   story: "故事",
   bio: "介绍",
@@ -472,7 +471,7 @@ export function editPerson({ record, draft, schema, section, changed, api }) {
       for (const [k, v] of Object.entries(draft.archetype))
         edit(
           f,
-          k === "skill" ? "职业招式名" : title(k),
+          k === "skill" ? "职业招式名" : k === "role" ? "职业部署定位" : title(k),
           v,
           (n) => {
             draft.archetype[k] = n;
@@ -497,14 +496,15 @@ export function editPerson({ record, draft, schema, section, changed, api }) {
       },
       { wide: k === "story" },
     );
-  edit(
-    f,
-    "图鉴短文（可选）",
-    draft.lore,
-    (v) => {
-      draft.lore = v;
-      changed();
-    },
-    { wide: true },
-  );
+  if (record.module === "monsters")
+    edit(
+      f,
+      "图鉴短文（可选）",
+      draft.lore,
+      (v) => {
+        draft.lore = v;
+        changed();
+      },
+      { wide: true },
+    );
 }

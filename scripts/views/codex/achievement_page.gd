@@ -1709,6 +1709,11 @@ func handle_escape() -> bool:
 	return false
 
 
+func on_page_focused(changed: bool) -> void:
+	if changed:
+		focus_default_card(true)
+
+
 func snapshot_domains() -> Array[String]:
 	return ["common", "achievements", "neighbors", "bag"]
 

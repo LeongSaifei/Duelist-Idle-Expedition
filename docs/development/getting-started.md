@@ -32,7 +32,7 @@ mkdir -p .local/build/macos
 
 ## 存档与 Windows 导出
 
-进度写入 `user://expedition_v1.json`（格式 v15）。普通操作等待约 1.5 秒合并保存，连续操作最多等待 10 秒。失焦时会尝试写入待保存进度，手动保存和退出则立即尝试写盘。写入会保留经校验的上一份主档作为 `.bak`。如遇损坏或升级异常，按 [存档损坏修复手册](save-repair.md) 排查。Windows 默认存档目录为 `%APPDATA%\Godot\app_userdata\远征旅团 · Expedition Guild\`，macOS 为 `~/Library/Application Support/Godot/app_userdata/远征旅团 · Expedition Guild/`。可以在 **设置 → 旅团档案** 点击「打开存档目录」、执行「导出存档… / 导入存档…」或从「旧档回溯」恢复最近一份新旅团备份。显示、帧率上限、独立置顶、主音量、界面微音效、自然环境音与历书偏好保存在同目录 `interface_settings.cfg`，可在设置页「恢复默认偏好」而不影响旅团存档。
+进度写入 `user://expedition_v1.json`（格式 v16）。普通操作等待约 1.5 秒合并保存，连续操作最多等待 10 秒。失焦时会尝试写入待保存进度，手动保存和退出则立即尝试写盘。写入会保留经校验的上一份主档作为 `.bak`。如遇损坏或升级异常，按 [存档损坏修复手册](save-repair.md) 排查。Windows 默认存档目录为 `%APPDATA%\Godot\app_userdata\远征旅团 · Expedition Guild\`，macOS 为 `~/Library/Application Support/Godot/app_userdata/远征旅团 · Expedition Guild/`。可以在 **设置 → 旅团档案** 点击「打开存档目录」、执行「导出存档… / 导入存档…」或从「旧档回溯」恢复最近一份新旅团备份。显示、帧率上限、独立置顶、主音量、界面微音效、自然环境音与历书偏好保存在同目录 `interface_settings.cfg`，可在设置页「恢复默认偏好」而不影响旅团存档。
 
 安装 Godot 同版本导出模板后，使用 `Windows Desktop` 预设：
 

@@ -35,7 +35,6 @@ const StorehouseStage = preload("res://scripts/views/camp/camp_storehouse_stage.
 const StorehouseBayContainer = preload("res://scripts/views/camp/storehouse_bay_container.gd")
 const TeahouseStage = preload("res://scripts/views/camp/recruit_teahouse_stage.gd")
 const RecruitDossier = preload("res://scripts/views/camp/camp_recruit_dossier.gd")
-const ShopPageScene = preload("res://scenes/ui/pages/shop_page.tscn")
 const CourtyardHeroes = preload("res://scripts/views/camp/camp_courtyard_heroes.gd")
 const CraftButtons = preload("res://scripts/views/camp/camp_craft_buttons.gd")
 const CampNpcPanel = preload("res://scripts/views/camp/camp_npc_panel.gd")
@@ -175,6 +174,7 @@ var room_switcher: HBoxContainer
 var room_switch_buttons := {} # "store" | "expansion" | "visitors" | "neighbors" | "shop" -> Button
 var neighbors_panel: CampNpcPanel
 var shop_panel: Control
+var shop_factory := Callable()
 var courtyard_neighbors: CourtyardNeighbors
 var courtyard_heroes: CourtyardHeroes
 var storehouse_neighbors: VenueNeighbors
@@ -284,9 +284,6 @@ func _ready() -> void:
 
 	# 4b. Build Full-Bleed 1120x700 「邻里茶话」 Camp Neighbors Interaction Room
 	_build_neighbors_interior()
-
-	# 4b2. Build Default Standalone 5th Sub-Room 「商铺」 (rebound to pages.shop by GameView)
-	_build_shop_interior()
 
 	# 4c. Build On-Demand Cross-System Hub Bridges (Visiting Heroes)
 	_build_hub_bridges()
@@ -1078,6 +1075,11 @@ func open_drawer(tab: String, instant := false) -> void:
 		return
 	var prev := active_drawer
 	var next := tab if CampContract.is_valid_room(tab) else ""
+	if next == "shop" and not is_instance_valid(shop_panel):
+		if shop_factory.is_valid():
+			shop_factory.call()
+		else:
+			_build_shop_interior()
 	if transition_active and next == _pending_room:
 		return
 	if prev == next and not transition_active:
@@ -1926,6 +1928,12 @@ func _draw_veranda_water_clock() -> void:
 
 func _draw_scroll_seal_stamp() -> void:
 	CampManagementCanvas.draw_scroll_seal_stamp(self)
+
+
+func reset_session() -> void:
+	_seen_spoils_seq = 0
+	if is_instance_valid(storehouse_stage):
+		storehouse_stage.reset_session()
 
 
 func finish_session_reset(_snapshot: Dictionary) -> void:

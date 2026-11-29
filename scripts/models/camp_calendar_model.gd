@@ -149,6 +149,52 @@ var prayer_target_day := 0 # 1-based camp day that this prayer gently nudges (al
 # Missing channels follow the almanac. Percentages and direction can be pinned separately.
 var overrides := {}
 
+var clock_offset_seconds := 0.0
+var _gameplay_day := -1
+var _gameplay_origin := 0
+var _gameplay_context := {}
+
+
+func apply_gameplay_settings(values: Dictionary, festival := "", event := "") -> void:
+	var raw: Variant = values.get("camp_environment", {})
+	var settings: Dictionary = raw if raw is Dictionary else {}
+	var developer: bool = settings.get("developer", false) == true
+	var offset: Variant = values.get("camp_clock_offset", 0.0)
+	clock_offset_seconds = fposmod(float(offset), CYCLE) if (offset is float or offset is int) and is_finite(float(offset)) else 0.0
+	var shift: Variant = settings.get("origin", 0)
+	origin = shift if developer and shift is int and absi(shift) <= 120000 else 0
+	if int(settings.get("calendar_version", 1)) < 2 and origin < -1000:
+		origin = 0
+	season_override = _override_index(settings.get("season"), SEASONS.size()) if developer else -1
+	weather_override = _override_index(settings.get("weather"), WEATHERS.size()) if developer else -1
+	festival_override = festival if developer else ""
+	event_override = event if developer else ""
+	restore_weather_prayer(settings.get("weather_prayer"))
+	_gameplay_day = -1
+
+
+static func _override_index(value: Variant, count: int) -> int:
+	return value if value is int and value >= -1 and value < count else -1
+
+
+func normalize_gameplay_origin(seconds: float) -> void:
+	var base_day := game_day(maxf(0.0, seconds + clock_offset_seconds))
+	if base_day + origin < 1:
+		origin = 0
+		_gameplay_day = -1
+
+
+func gameplay_at(seconds: float) -> Dictionary:
+	var base_day := game_day(maxf(0.0, seconds + clock_offset_seconds))
+	var effective_origin := origin if base_day + origin >= 1 else 0
+	var day := base_day + effective_origin
+	if day != _gameplay_day or effective_origin != _gameplay_origin:
+		_gameplay_context = conditions(day, true, effective_origin)
+		_gameplay_day = day
+		_gameplay_origin = effective_origin
+	return _gameplay_context
+
+
 static var _season_weather_cache: Dictionary = {}
 
 ## 连续全年气温曲线（0..120 营历年内连续日序），在四季中点精确过各季基准范围且跨季平滑无悬崖跳变。
@@ -772,7 +818,7 @@ static func camp_festival_at(day_num: int, season_override_idx := -1) -> Diction
 
 
 ## 双轨节日解析：开发试看 > 营历固定节日 > 现实日期自动叠放。
-func active_festival(day_num: int, apply_overrides := true, real_date: Dictionary = {}) -> Dictionary:
+func active_festival(day_num: int, apply_overrides := true, real_date: Dictionary = {}, effective_origin: Variant = null) -> Dictionary:
 	if apply_overrides and not festival_override.is_empty():
 		var forced := festival_by_id(festival_override)
 		if not forced.is_empty():
@@ -784,7 +830,8 @@ func active_festival(day_num: int, apply_overrides := true, real_date: Dictionar
 	var cal_fest := camp_festival_at(day_num, s_ovr)
 	if not cal_fest.is_empty():
 		return cal_fest
-	if apply_overrides and real_world_festivals_enabled and origin == 0 and season_override < 0:
+	var festival_origin: int = origin if effective_origin == null else int(effective_origin)
+	if apply_overrides and real_world_festivals_enabled and festival_origin == 0 and season_override < 0:
 		return real_world_festival_for_date(real_date)
 	return {}
 
@@ -1186,7 +1233,7 @@ static func _season_weather_block(block_idx: int, season: int, depth := 0) -> Pa
 	_season_weather_cache[key] = seq
 	return seq
 
-func conditions(day: int, apply_overrides := true) -> Dictionary:
+func conditions(day: int, apply_overrides := true, effective_origin: Variant = null) -> Dictionary:
 	var safe_day := maxi(1, day)
 	var d := date_dict(safe_day)
 	var season := season_override if apply_overrides else -1
@@ -1207,14 +1254,14 @@ func conditions(day: int, apply_overrides := true) -> Dictionary:
 	var term := solar_term_at(safe_day, season)
 	var sun := sun_window_at(safe_day, season)
 	var moon := moon_phase_at(safe_day)
-	var fest := active_festival(safe_day, apply_overrides)
+	var fest := active_festival(safe_day, apply_overrides, {}, effective_origin)
 	var ev := {} if not fest.is_empty() else active_special_event(safe_day, weather, apply_overrides)
 	var occ_id := String(fest.get("id", ev.get("id", "")))
 	var occ_name := String(fest.get("name", ev.get("name", "")))
-	var occ_short := String(fest.get("short", ev.get("short", "")))
 	var occ_kind := "festival" if not fest.is_empty() else ("event" if not ev.is_empty() else "")
 	return {
 		"day": safe_day,
+		"blessing": climate_blessing_at(safe_day, season, weather, 720.0, str(fest.get("id", "")), str(ev.get("id", ""))),
 		"year": int(d.year),
 		"season_natural": int(d.season),
 		"day_of_season": int(d.day),
@@ -1235,15 +1282,12 @@ func conditions(day: int, apply_overrides := true) -> Dictionary:
 		"festival": fest,
 		"festival_id": String(fest.get("id", "")),
 		"festival_name": String(fest.get("name", "")),
-		"festival_short": String(fest.get("short", "")),
 		"festival_source": String(fest.get("source", "")),
 		"special_event": ev,
 		"special_event_id": String(ev.get("id", "")),
 		"special_event_name": String(ev.get("name", "")),
-		"special_event_short": String(ev.get("short", "")),
 		"occasion_id": occ_id,
 		"occasion_name": occ_name,
-		"occasion_short": occ_short,
 		"occasion_kind": occ_kind,
 		"sunrise": float(sun.sunrise),
 		"sunset": float(sun.sunset),

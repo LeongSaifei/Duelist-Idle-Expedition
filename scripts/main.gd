@@ -52,12 +52,13 @@ func _ready() -> void:
 	var save_path := "user://ui_smoke_%d.json" % Time.get_ticks_usec() if smoke else SaveStore.DEFAULT_PATH
 	var storage := SaveStore.new(save_path, services.logger)
 	var preferences := Preferences.new("user://ui_smoke_settings.cfg") if smoke else Preferences.new()
-	var model := Model.new(false, services.actions)
+	var model := Model.new(services.actions)
 	controller = GameController.new(model, storage, preferences, services)
 	if not smoke:
 		controller.load_progress()
 	# Restore the game clock before preferences restore weather and leaf piles.
-	view.render_model_snapshot(model.snapshot(), model.snapshot_revisions())
+	view.bind_snapshot_source(Callable(model, "project_domains"))
+	view.refresh_model_projection()
 	controller.attach_view(view, not smoke)
 	controller.exit_requested.connect(func(): get_tree().quit())
 	expedition_controller = ExpeditionController.new(expedition, floating_status)
