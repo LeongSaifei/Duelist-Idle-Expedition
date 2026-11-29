@@ -29,13 +29,15 @@ func run() -> void:
 	window.get_texture().get_image().save_png(OUT+"preparation.png")
 	game.expedition.team_button.pressed.emit();await settle()
 	window.get_texture().get_image().save_png(OUT+"formation.png")
-	game.expedition.start_button.pressed.emit();await settle(2)
-	assert(game.expedition.loading_overlay.visible)
-	window.get_texture().get_image().save_png(OUT+"loading.png")
+	game.expedition.close_formation()
+	game.expedition.start_button.pressed.emit()
 	var guard:=0
 	while not game.expedition.battle_running and guard<600:
 		await process_frame;guard+=1
-	assert(game.expedition.battle_running,"Departure did not reach the actual combat renderer")
+	assert(provider.team_phase() == Provider.TeamPhase.DEPLOYMENT, "Departure did not reach deployment")
+	window.get_texture().get_image().save_png(OUT+"deployment.png")
+	provider.confirm_deployment()
+	assert(provider.run.active(), "Deployment did not start combat")
 	for i in range(210):provider.tick(1.0/60.0)
 	await settle(8)
 	window.get_texture().get_image().save_png(OUT+"battle.png")
@@ -45,5 +47,5 @@ func run() -> void:
 	game.expedition.team_button.pressed.emit();await settle()
 	window.get_texture().get_image().save_png(OUT+"formation-minimum.png")
 	controller.unbind_provider();game.free();await process_frame
-	print("PASS: native formation shelf and preparation, selected stage, real resource progress, loaded battle, minimum layout")
+	print("PASS: native formation shelf and preparation, selected stage, deployment, live battle, minimum layout")
 	quit()

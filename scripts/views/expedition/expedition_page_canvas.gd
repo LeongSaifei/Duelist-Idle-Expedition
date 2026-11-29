@@ -99,7 +99,7 @@ static func _skin(host: Control) -> void:
 	# 复古锻铁护角朱漆军令木牌（与本阵木札体系同源）
 	UI.button_icon(host.start_button, "start", 18)
 	host.start_button.custom_minimum_size = Vector2(130, 46)
-	host.start_button.size_flags_vertical = Control.SIZE_SHRINK_END
+	host.start_button.size_flags_vertical = Control.SIZE_FILL
 	host.start_button.add_theme_font_size_override("font_size", 15)
 	host.start_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	UI.style_war_order_button(host.start_button, "vermilion", 22.0, 8.0)
@@ -257,10 +257,10 @@ static func _build_chapter_plaque(host: Control) -> void:
 		"shadow_size": 7,
 		"shadow_offset": Vector2(0, 2),
 		"shadow_color": Color(0.12, 0.08, 0.05, 0.18),
-		"content_margin_left": 6.0,
-		"content_margin_right": 8.0,
-		"content_margin_top": 5.0,
-		"content_margin_bottom": 5.0,
+		"content_margin_left": 0.0,
+		"content_margin_right": 0.0,
+		"content_margin_top": 0.0,
+		"content_margin_bottom": 0.0,
 	}).duplicate() as StyleBoxFlat
 	host.chapter_bar.add_theme_stylebox_override("panel", box)
 	host.chapter_bar.draw.connect(func():
@@ -279,7 +279,11 @@ static func _build_chapter_plaque(host: Control) -> void:
 	host.chapter_button.name = "ChapterTrigger"
 	host.chapter_button.text = ""
 	host.chapter_button.focus_mode = Control.FOCUS_ALL
+	host.chapter_button.set_meta("ui_custom_feedback", true)
 	_style_cedar_action(host, host.chapter_button)
+	host.chapter_button.remove_theme_stylebox_override("focus")
+	var hover := host.chapter_button.get_theme_stylebox("hover") as StyleBoxFlat
+	hover.set_corner_radius_all(3)
 	host.chapter_button.pressed.connect(host._toggle_chapter_popup)
 	host.chapter_bar.add_child(host.chapter_button)
 
@@ -410,8 +414,8 @@ static func _sync_chapter_trigger_size(host: Control) -> void:
 	if row == null:
 		return
 	var min_s  := row.get_combined_minimum_size()
-	host.chapter_button.custom_minimum_size = Vector2(min_s.x + 8.0, maxf(36.0, min_s.y + 4.0))
-	row.position = Vector2(4.0, roundf((host.chapter_button.custom_minimum_size.y - min_s.y) * 0.5))
+	host.chapter_button.custom_minimum_size = Vector2(min_s.x + 22.0, maxf(46.0, min_s.y + 14.0))
+	row.position = Vector2(10.0, roundf((host.chapter_button.custom_minimum_size.y - min_s.y) * 0.5))
 
 
 static func _rebuild_chapter_popup_items(host: Control) -> void:
@@ -801,23 +805,3 @@ static func _pin_war_letter_top_right(host: Control) -> void:
 	host.war_letter.offset_left = -18.0 - w
 	host.war_letter.offset_top = 16.0
 	host.war_letter.offset_bottom = 16.0 + h
-
-
-static func _build_loading(host: Control) -> void:
-	host.loading_overlay=ColorRect.new();host.loading_overlay.color=Color(0.93, 0.89, 0.79, 0.94);host.loading_overlay.z_index=MAP_OVERLAY_Z+2
-	host.arena_host.add_child(host.loading_overlay);host.loading_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var center :=CenterContainer.new();host.loading_overlay.add_child(center);center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	center.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	var panel :=PanelContainer.new();panel.custom_minimum_size=Vector2(300,0);panel.add_theme_stylebox_override("panel",UI.ornament("f2ead7","866d4e",18,"panel","folio"));center.add_child(panel)
-	var column :=VBoxContainer.new();column.add_theme_constant_override("separation",10);panel.add_child(column)
-	host.loading_title=Label.new();host.loading_title.text=GameText.battle_ui("expedition_page_canvas.build_loading.host_loading_title_text");UI.Typography.apply(host.loading_title, &"heading");host.loading_title.add_theme_color_override("font_color", UI.INK);column.add_child(host.loading_title)
-	host.loading_roster_strip=HBoxContainer.new();host.loading_roster_strip.add_theme_constant_override("separation",6);host.loading_roster_strip.alignment=BoxContainer.ALIGNMENT_CENTER;column.add_child(host.loading_roster_strip)
-	host.loading_status=Label.new();UI.Typography.apply(host.loading_status, &"caption");host.loading_status.add_theme_color_override("font_color", UI.MUTED);column.add_child(host.loading_status)
-	host.loading_progress=ProgressBar.new();host.loading_progress.show_percentage=false;host.loading_progress.custom_minimum_size.y=4
-	var pbg := UI.make_box(Color("dcd0b6"), Color.TRANSPARENT, 2)
-	var pfill := UI.make_box(UI.GOLD, Color.TRANSPARENT, 2)
-	host.loading_progress.add_theme_stylebox_override("background", pbg)
-	host.loading_progress.add_theme_stylebox_override("fill", pfill)
-	column.add_child(host.loading_progress)
-	host.loading_cancel=Button.new();host.loading_cancel.text=GameText.battle_ui("expedition_page_canvas.build_loading.host_loading_cancel_text");UI.style_tablet_button(host.loading_cancel,14.0,5.0);host.loading_cancel.pressed.connect(host._cancel_departure);column.add_child(host.loading_cancel)
-	host.loading_overlay.hide()

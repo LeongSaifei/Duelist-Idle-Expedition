@@ -185,17 +185,17 @@ func run() -> void:
 		game.management_window.push_input(click, true)
 	check(dragged == [game.management_window], "the campaign flag takes over window dragging during combat")
 	var live_layer: Layer = game.expedition.battle_layer
+	var stage_strip := live_layer.hud.get_global_rect()
 	var menu_motion := InputEventMouseMotion.new()
 	menu_motion.position = live_layer.hud.get_global_rect().get_center()
 	game.management_window.push_input(menu_motion, true)
-	await frame()
+	await create_timer(0.18).timeout
 	var map_strip := live_layer.map_button.get_global_rect()
-	var stage_strip := live_layer.hud.get_global_rect()
 	var controls_strip := live_layer.controls_bar.get_global_rect()
 	check(controls_strip.encloses(map_strip) and map_strip.position.x < live_layer.reset_cam_button.global_position.x
-		and stage_strip.end.y <= controls_strip.position.y
-		and is_equal_approx(stage_strip.get_center().x, controls_strip.get_center().x),
-		"stage and shared command tray are centered, with the map tab alongside the controls")
+		and stage_strip.encloses(controls_strip) and live_layer.hud.get_global_rect() == stage_strip
+		and live_layer.controls_bar.visible and not live_layer.hud_status_face.visible,
+		"commands replace status inside the same fixed battle panel")
 	var retreat_rect := live_layer.abort_button.get_global_rect()
 	live_layer._on_abort_pressed()
 	await frame()
@@ -206,11 +206,32 @@ func run() -> void:
 	check(live_layer.command_team_buttons[0].text == "当前" and live_layer.command_team_buttons[1].text == "未出征"
 		and live_layer.command_team_buttons[1].disabled,
 		"combat team flags identify the current team and disable the idle team")
+	var next_wave := state.duplicate(true)
+	next_wave.wave = 1
+	game.expedition.set_battle(next_wave)
+	await create_timer(0.18).timeout
+	check(not live_layer.controls_bar.visible and not live_layer.hud_status_face.visible
+		and live_layer.wave_title.visible and live_layer.wave_title.text == "第 2 波"
+		and live_layer.hud.get_global_rect() == stage_strip,
+		"the wave announcement takes priority over hovered commands inside the same fixed panel")
+	await create_timer(0.7).timeout
+	check(live_layer.controls_bar.visible and not live_layer.wave_title.visible,
+		"commands return when the pointer stays inside through the wave announcement")
+	var final_wave := next_wave.duplicate(true)
+	final_wave.wave = 2
+	game.expedition.set_battle(final_wave)
 	menu_motion = InputEventMouseMotion.new()
 	menu_motion.position = live_layer.get_global_rect().get_center()
 	game.management_window.push_input(menu_motion, true)
-	await frame()
-	check(not live_layer.controls_bar.visible, "the command menu closes outside the header and tray")
+	await create_timer(0.18).timeout
+	check(not live_layer.controls_bar.visible and not live_layer.hud_status_face.visible
+		and live_layer.wave_title.visible and live_layer.wave_title.text == "第 3 波"
+		and live_layer.hud.get_global_rect() == stage_strip,
+		"moving out leaves the current wave announcement visible")
+	await create_timer(0.7).timeout
+	check(live_layer.hud_status_face.visible and not live_layer.wave_title.visible
+		and live_layer.wave_label.text == "3/3" and live_layer.hud.get_global_rect() == stage_strip,
+		"the same panel restores current wave progress after the announcement")
 	var duel_state := state.duplicate(true)
 	duel_state.waves = 1
 	duel_state.duel = true
@@ -223,10 +244,11 @@ func run() -> void:
 	duel_state.paused = true
 	game.expedition.set_battle(duel_state);await frame()
 	check(live_layer.tug_of_war_bar != null and is_equal_approx(live_layer.tug_of_war_bar.ally_share, 80.0 / 200.0), "tug-of-war momentum bar reflects live ally vs enemy HP balance")
-	check(live_layer.wave_label.text.contains("古树守望者") and live_layer.wave_pause_banner.visible, "duel header shows boss title once and wave-pause whisper renders during rest")
+	check(live_layer.wave_label.text.contains("古树守望者") and live_layer.battle_detail.visible,
+		"duel header shows the boss title and integrates the rest countdown")
 	check(live_layer.speed_button.text == "2×" and live_layer.pause_button.text == "继续" and live_layer.battle_view._popups.size() == 1, "playback controls and restrained pixel damage popups reflect live combat state")
 	check(not live_layer.roster_label.visible and live_layer.pause_scrim.mouse_filter == Control.MOUSE_FILTER_IGNORE and live_layer.pause_redeploy_button.visible, "top HUD omits redundant roster_label and interactive pause leaves battlefield inspectable with a redeploy button")
-	# 战前布阵态交互：拖拽落格触发 deployment_drop_requested，且底部开战/重置浮控可见
+	# 战前布阵态交互：顶部共用菜单，拖拽落格仍触发 deployment_drop_requested。
 	var deploy_state := state.duplicate(true)
 	deploy_state.phase = "deploy"
 	deploy_state.units[0]["hero_id"] = "knight"
@@ -238,7 +260,16 @@ func run() -> void:
 	game.expedition.set_battle(deploy_state);await frame()
 	var drops: Array = []
 	live_layer.deployment_move_requested.connect(func(hid, cell): drops.append([hid, cell]))
-	check(live_layer.deploy_dock.visible and not live_layer.controls_bar.visible and not live_layer.tug_of_war_bar.visible, "deployment phase presents clean deployment controls without live combat bars")
+	check(live_layer.deploy_dock.visible and live_layer.controls_bar.visible and not live_layer.hud_status_face.visible
+		and live_layer.pause_button.disabled and live_layer.pause_button.text == "暂停"
+		and live_layer.abort_button.text == "开战" and not live_layer.abort_button.disabled
+		and live_layer.reset_cam_button.text == "重置" and not live_layer.reset_cam_button.disabled
+		and not game.expedition.team_tabs.visible and live_layer.hud.get_global_rect() == stage_strip,
+		"deployment keeps the shared command menu visible with Start and Reset, without duplicate navigation")
+	var reset_requests: Array = []
+	live_layer.deployment_reset_requested.connect(func(): reset_requests.append(true))
+	live_layer.reset_cam_button.pressed.emit()
+	check(reset_requests.size() == 1, "the shared reset slot sends a deployment reset")
 	var bview = live_layer.battle_view
 	var brect: Rect2 = bview._board_rect()
 	var bcell: float = brect.size.x / 10.0

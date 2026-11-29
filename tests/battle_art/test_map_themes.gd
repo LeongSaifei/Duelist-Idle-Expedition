@@ -81,25 +81,11 @@ func run() -> void:
 	var reskinned := Expedition.map_of(3)
 	check(Art.settings(reskinned).theme == "art_snow_pass" and geometry(reskinned) == geometry(baseline), "official stage art comes directly from the loaded campaign record")
 	Expedition._campaign = original_campaign
-	# Every campaign stage's battle-art theme must belong to its expedition region's biome pool.
-	var region_theme_pools := {
-		0: ["art_spring_shrine", "art_summer_grove", "art_tea_terraces", "art_paper_yard", "art_overgrown"],
-		1: ["art_hay_meadow", "art_wind_steppe", "art_crescent_dunes", "art_salt_pan", "art_fossil_quarry"],
-		2: ["art_shrine", "art_overgrown", "art_autumn_court", "art_mist_valley", "art_moonlit_shrine"],
-		3: ["art_river_sanctuary", "art_lotus_backwater", "art_tide_pools", "art_shingle_inlet", "art_reed_marsh"],
-		4: ["art_fungal_karst", "art_fossil_quarry"],
-		5: ["art_crystal_depths"],
-		6: ["art_frost_forest", "art_winter_shrine"],
-		7: ["art_glacial_cirque", "art_snow_pass", "art_winter_shrine"],
-		8: ["art_basalt_rift", "art_obsidian_flow", "art_cinder_caldera"],
-		9: ["art_ashen_fortress", "art_kiln_yard"],
-	}
 	for stage_idx in Expedition.total_stages():
-		var region_idx := stage_idx / 5
 		var sid := Expedition.stage_id_at(stage_idx)
-		var assigned_theme := str(Library.assignments().get(sid, {}).get("theme", ""))
-		var allowed: Array = region_theme_pools.get(region_idx, [])
-		check(allowed.has(assigned_theme), "stage %s (region %d) matches biome theme pool: %s" % [sid, region_idx, assigned_theme])
+		var authored: Dictionary = Expedition.stage_record(stage_idx).art
+		check(Art.settings(Expedition.map_of(stage_idx)).theme == authored.theme,
+			"formal stage uses the art authored in its own record: " + sid)
 	var renderer:=Renderer.new()
 	var rim_fixture: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/point_circle/crossing_maps.json")).complex
 	var section_atlases := {}

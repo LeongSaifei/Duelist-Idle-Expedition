@@ -848,7 +848,8 @@ func _sync_audio_context() -> void:
 		location = pages.camp.active_drawer
 	elif location == "expedition":
 		location = expedition.music_region()
-	music.set_context(audible, camp_dock.daylight.x >= 0.5, battle, refs.motion.button_pressed, location)
+	var route_moving := Callable(expedition, &"is_music_route_moving") if location.begins_with("region_") and not battle else Callable()
+	music.set_context(audible, camp_dock.daylight.x >= 0.5, battle, refs.motion.button_pressed, location, route_moving)
 
 func _show_audio_channels() -> void:
 	var audio := _services().audio

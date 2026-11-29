@@ -409,18 +409,14 @@ static func _trigger_scroll_shake(host: Control) -> void:
 
 static func _reveal_report(host: Control) -> void:
 	host.hud.hide()
-	if host.controls_bar != null:
-		host.controls_bar.hide()
 	if host.ally_strip != null:
 		host.ally_strip.hide()
 	if host.pause_scrim != null:
 		host.pause_scrim.hide()
-	if host.wave_pause_banner != null:
-		host.wave_pause_banner.hide()
 	if host.pause_banner != null:
 		host.pause_banner.hide()
 	host._disarm_retreat()
-	host._hide_wave_banner()
+	host._clear_wave_notice()
 	host.settle_panel.show()
 	host.settle_scrim.show()
 	if host.battle_view != null and host.battle_view.has_method("set_actors_visibility_for_settlement"):
@@ -489,18 +485,14 @@ static func _finish_ending(host: Control) -> void:
 		host._shake_tween.kill()
 		host._shake_tween = null
 	host.hud.hide()
-	if host.controls_bar != null:
-		host.controls_bar.hide()
 	if host.ally_strip != null:
 		host.ally_strip.hide()
 	if host.pause_scrim != null:
 		host.pause_scrim.hide()
-	if host.wave_pause_banner != null:
-		host.wave_pause_banner.hide()
 	if host.pause_banner != null:
 		host.pause_banner.hide()
 	host._disarm_retreat()
-	host._hide_wave_banner()
+	host._clear_wave_notice()
 	host.settle_panel.show()
 	host.settle_scrim.show()
 	if host.battle_view != null and host.battle_view.has_method("set_actors_visibility_for_settlement"):

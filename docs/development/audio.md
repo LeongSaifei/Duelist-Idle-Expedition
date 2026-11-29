@@ -8,7 +8,7 @@
 | --- | --- |
 | 重弩士、风行者、训鹰猎侠 | 重弩士有低弦和木机落响。风行者的第二式用更紧凑的连矢节奏。训鹰猎侠的弓击中夹有短促鹰鸣。 |
 | 地狱恶犬、天灾巫妖 | 分别比较各自的普通攻击和冥火吐息、极寒风暴。恶犬保留低吼并延长火息，巫妖保留高音碎冰并在施法末尾追加冰裂。 |
-| 本阵、历书、远征 | 用 `3` 和 `7` 对照庭院管乐与历书钟音。进入远征地图先听地域主题，实际观看交战时切入战斗曲，结算后回到地域主题。 |
+| 本阵、历书、远征 | 用 `3` 和 `7` 对照庭院管乐与历书钟音。舆图按视口所在地域选曲，布阵和结算按关卡所属地域选曲。正在观看的战斗使用共用战斗曲。战场美术方案暂不参与配乐选择。 |
 
 ## 分轨与播放入口
 
@@ -24,6 +24,10 @@
 
 `GameView._sync_audio_context()` 汇总桌面条、管理窗与对话窗的可见状态。所有窗口隐藏或最小化后总输出静默。两窗并存时共享一个配乐播放器组，每首曲目在本次会话内分别记住拍位。夜间和「减少动态效果」会收起部分配器；后者仍保留重击、倒地等听觉反馈。[窗口与音频状态](../../scripts/views/shared/game_view.gd) · [配乐播放与后台音色准备](../../scripts/views/shared/camp_music.gd)
 
+所有场景共用双路配乐播放器。新曲在后台准备好后从旧曲的下一拍接入。两首曲子在约 1.25 秒内同时推进，音量以等功率曲线交叠淡入淡出。连续换页时保留最新的选曲请求。场景无需配乐时传空曲目，旧曲渐弱后停止。非循环曲目播完且没有接续曲目时，余音渐弱收尾。显式静音和窗口隐藏时立即静音。
+
+舆图拖动、滚动和镜头滑行期间继续播放当前曲目。视口停止移动约 350 ms 后，将最后停留的地域交给同一套配乐切换机制。
+
 ## 新增或修改角色招式
 
 1. 从角色图录取完整造型 ID 和动画名。例如地狱恶犬的吐息键为 `actor:Monsters/Inferno/Hellhound:flame_breath`。同职业的角色可有不同造型，同一造型的 `attack`、`attack2` 和具名动画也可发出不同声音。中文名用于展示。[角色图录](../../assets/characters/gallery_catalog.json) · [角色名与招式说明](../../data/characters.json)
@@ -33,7 +37,7 @@
 
 ## 新增场景配乐或器物音效
 
-- **配乐。** 在 `music_scores.gd` 的 `TRACKS` 中编写曲谱，并核对 `GameView._sync_audio_context()` 选用的地点键。每格是一个八分音符。主旋律与应答用正数表示 MIDI 音高，`0` 休止，`-1` 延音；低音表中 `0` 表示根音，`-1` 才是休止。琶音与鼓点的格数要和该曲每小节的脉冲数一致。当前 26 首均以十六小节为一轮。[乐谱及记谱说明](../../scripts/views/shared/music_scores.gd) · [合奏与打击乐](../../scripts/views/shared/music_ensemble.gd)
+- **配乐。** 在 `music_scores.gd` 的 `TRACKS` 中编写曲谱，并核对 `GameView._sync_audio_context()` 选用的地点键。每格是一个八分音符。主旋律与应答用正数表示 MIDI 音高，`0` 休止，`-1` 延音；低音表中 `0` 表示根音，`-1` 才是休止。琶音与鼓点的格数要和该曲每小节的脉冲数一致。当前 26 首均以十六小节为一轮，默认循环，可用 `loop: false` 播放一轮后收尾。[乐谱及记谱说明](../../scripts/views/shared/music_scores.gd) · [合奏与打击乐](../../scripts/views/shared/music_ensemble.gd)
 - **器物。** 对连续接触的声音，在 `ProceduralFoley.CONTACTS` 编写各次接触的起音秒数、材质、力度和调音倍率。例如 `coin_spill` 有三次依次变轻的钱币碰响。此类音效启动时预生成三个变体。将动作接到页面已有的 `sound_requested`，并核对所属页面契约与路由。战场声音由 `play_expedition()` 分到 `SFX`，远征整备操作走 `UI`。[材质与接触序列](../../scripts/views/shared/procedural_foley.gd) · [本阵事件契约](../../scripts/contracts/camp_contract.gd)
 - **环境。** 营地与远征各有环境声后端。天气底噪、檐滴、雷声和地域声景从各自后端进入 `Ambient`，单独调低背景音乐仍能听清环境。[营地环境声](../../scripts/views/camp/camp_ambient_audio.gd) · [雷鸣](../../scripts/views/camp/camp_thunder.gd) · [远征环境声](../../scripts/views/expedition/expedition_ambient_audio.gd)
 
@@ -46,4 +50,4 @@
 | 总线与旧偏好 | 运行 `Godot --headless --path . --script tests/architecture/test_core_services.gd`。再分别关闭微音效和战斗声，对照图鉴试招与战场出手。 |
 | 动作同步与去重 | 运行 `Godot --headless --path . --script tests/battle_art/test_combat_presentation.gd`。同一快照重复提交时只响一次；隐藏战场后重新打开，期间的攻击不会补播。 |
 | 名册覆盖与音色 | 运行 `Godot --headless --path . --script tests/test_runner.gd`，其中包含图鉴专项。实机先比较两个同职业角色，再比较同角色的两招，最后进多人战斗听首领提示与结算。 |
-| 配乐与环境 | 连续切换本阵、历书和远征，检查返回同页可续播、两窗同时可见时只有一份配乐。分别测试雨天、雷暴开关及全部窗口隐藏后恢复。 |
+| 配乐与环境 | 运行原生窗口检查 `Godot --path . --script tests/ui/test_bgm_transitions.gd`，检查交叠播放、连续换曲、无接续曲和显式静音。拖动舆图跨过多个地域，停稳后核对最终地域配乐，进入布阵、交战及结算确认对应曲目。分别测试雨天、雷暴开关及全部窗口隐藏后恢复。 |

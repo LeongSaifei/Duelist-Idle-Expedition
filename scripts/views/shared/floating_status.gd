@@ -479,14 +479,14 @@ func _draw() -> void:
 	# 4. Subtle footer hairline divider + hover highlight on clickable resource readout
 	var footer_y := h - 40.0
 	draw_rect(Rect2(14.0, footer_y, w - 28.0, 1.0), Color(0.45, 0.37, 0.27, 0.13))
-	if _resources_hovered and is_instance_valid(resources):
+	if _resources_hovered and is_instance_valid(resources) and not resources.source_text.is_empty():
 		var rpos := resources.get_global_rect().position - global_position
-		var pill_w := minf(resources.size.x - 4.0, maxf(138.0, resources.get_content_width() + 24.0))
-		var rr := Rect2(rpos.x - 5.0, rpos.y - 1.0, pill_w, resources.size.y + 2.0)
+		var padding := 5.0
+		var content_width := minf(resources.get_content_width(), resources.size.x)
+		var rr := Rect2(rpos.x - padding, rpos.y - 1.0, content_width + 2.0 * padding, resources.size.y + 2.0)
 		draw_rect(Rect2(rr.position + Vector2(0.0, 1.0), rr.size), Color(0.14, 0.10, 0.05, 0.09))
 		draw_rect(rr, Color("fbf6ea"))
 		draw_rect(Rect2(rr.position.x + 1.0, rr.position.y, rr.size.x - 2.0, 1.0), Color(1.0, 0.99, 0.96, 0.88))
-		_draw_chevron(rr.end.x - 6.0, rr.get_center().y, Color("9e4232"))
 
 
 func finish_session_reset(_snapshot: Dictionary) -> void:

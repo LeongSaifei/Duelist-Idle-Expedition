@@ -30,7 +30,6 @@ const IVORY := Color("fbf1dc")
 const INK := Color("34291f")
 
 var venue_id := "courtyard"
-var show_tooltips := true
 var lanes: Array = [] # Array of {x_min, x_max, y, speed, phase}
 var allow_umbrellas := false
 var sprite_scale := 2.0
@@ -84,7 +83,6 @@ func _ready() -> void:
 
 	quick_menu = QuickMenu.new()
 	quick_menu.name = "VenueNpcQuickMenu"
-	quick_menu.show_tooltips = show_tooltips
 	quick_menu.outside_click_handler = Callable(self, "_handle_quick_menu_outside_click")
 	quick_menu.interact_requested.connect(func(nid: String, verb: String):
 		npc_interact_requested.emit(nid, verb)

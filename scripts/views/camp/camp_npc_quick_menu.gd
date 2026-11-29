@@ -45,7 +45,6 @@ var _bond_level := 0
 var _tea_rem := CampNpcs.TEA_SPIRIT_MAX
 var _tea_max := CampNpcs.TEA_SPIRIT_MAX
 var _beads_rect := Rect2()
-var show_tooltips := true
 var _beads_hovered := false
 var _hovered_btn: ArtifactBtn = null
 
@@ -663,8 +662,6 @@ func _draw_tray_bg() -> void:
 
 
 func _draw_hover_slip() -> void:
-	if not show_tooltips:
-		return
 	var font := Typography.CAPTION
 	if font == null:
 		return

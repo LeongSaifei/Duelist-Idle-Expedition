@@ -369,19 +369,18 @@ func _build_ui() -> void:
 
 	var tcol := HBoxContainer.new()
 	tcol.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tcol.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	tcol.add_theme_constant_override("separation", 8)
 	hdr.add_child(tcol)
 
 	drawer_title = Label.new()
-	drawer_title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	drawer_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	Typography.apply(drawer_title, &"heading")
 	drawer_title.add_theme_font_size_override("font_size", 16)
 	drawer_title.add_theme_color_override("font_color", Color("fbf1dc"))
 	tcol.add_child(drawer_title)
 
 	drawer_sub = Label.new()
-	drawer_sub.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	drawer_sub.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	Typography.apply(drawer_sub, &"caption")
 	drawer_sub.add_theme_font_size_override("font_size", 11)
 	drawer_sub.add_theme_color_override("font_color", Color("d6b87c"))
@@ -393,7 +392,6 @@ func _build_ui() -> void:
 
 	var purse := HBoxContainer.new()
 	purse.add_theme_constant_override("separation", 4)
-	purse.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var p_ico := TextureRect.new()
 	p_ico.texture = UI.icon("coin", &"dark")
 	p_ico.custom_minimum_size = Vector2(14, 14)
@@ -407,7 +405,7 @@ func _build_ui() -> void:
 	Typography.apply(drawer_gold_lbl, &"heading")
 	drawer_gold_lbl.add_theme_font_size_override("font_size", 13)
 	drawer_gold_lbl.add_theme_color_override("font_color", Color("f4d793"))
-	drawer_gold_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	drawer_gold_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	purse.add_child(drawer_gold_lbl)
 	header_actions.add_child(purse)
 
@@ -419,6 +417,11 @@ func _build_ui() -> void:
 	close_btn.add_theme_font_size_override("font_size", 15)
 	close_btn.set_meta("ui_custom_audio", true)
 	CraftButtons.style_quiet_close(close_btn)
+	# The × glyph sits below the text row's optical center in the button font.
+	for state: StringName in [&"normal", &"hover", &"pressed"]:
+		var box := close_btn.get_theme_stylebox(state)
+		box.set_content_margin(SIDE_BOTTOM, box.get_margin(SIDE_TOP) + 2.0)
+	close_btn.add_theme_stylebox_override(&"hover_pressed", close_btn.get_theme_stylebox(&"pressed"))
 	close_btn.pressed.connect(close_drawer)
 	header_actions.add_child(close_btn)
 
@@ -1428,7 +1431,8 @@ func _fill_smelt_bench() -> void:
 	if have_gold < gold_need:
 		miss.append(GameText.forge_ui("forge_page.fill_smelt_bench_4", true) % (gold_need - have_gold))
 	var fee_txt := GameText.forge_ui("forge_page.fill_smelt_bench.exchange", true) % [
-		CopyFormat.resource_icon(_smelt_from), in_amt, gold_need, CopyFormat.resource_icon(_smelt_to), out_amt]
+		CopyFormat.amount_exact(in_amt), CopyFormat.resource_icon(_smelt_from),
+		CopyFormat.amount_exact(gold_need), CopyFormat.amount_exact(out_amt), CopyFormat.resource_icon(_smelt_to)]
 	_configure_primary_seal(CopyFormat.meta(Glossary.verb("smelt"), "+%d %s" % [out_amt, Data.material_name(_smelt_to)]), can_smelt, fee_txt, " / ".join(miss), func():
 		_emit_forge("forge_smelt", "%s@%s@%d" % [_smelt_from, _smelt_to, _smelt_batches], "smelt", "furnace_bellows", GameText.forge_ui("forge_page.fill_smelt_bench_5")))
 

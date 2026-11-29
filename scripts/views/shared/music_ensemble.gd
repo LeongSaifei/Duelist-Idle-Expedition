@@ -5,6 +5,7 @@ const DRUMS := {"D": &"taiko", "t": &"tsuzumi", "r": &"rim", "R": &"rim", "w": &
 const PANS := {&"koto": -0.44, &"biwa": -0.36, &"harp": -0.50, &"bamboo": 0.31, &"sho": 0.36, &"bowed": 0.42, &"horn": 0.26, &"wood": -0.34, &"suzu": 0.48, &"rim": 0.25}
 var samples := {}
 var _players: Array[AudioStreamPlayer] = []
+var _gain := 1.0
 
 func _ready() -> void:
 	for i in 16:
@@ -16,6 +17,21 @@ func _ready() -> void:
 func silence() -> void:
 	for player in _players:
 		player.stop()
+
+func set_mix(gain: float) -> void:
+	_gain = gain
+	for player in _players:
+		mix_voice(player, gain)
+
+static func play_voice(player: AudioStreamPlayer, sample: AudioStream, db: float, gain: float) -> void:
+	player.stream = sample
+	player.set_meta(&"music_note_db", db)
+	player.volume_db = db + linear_to_db(maxf(gain, 0.0001))
+	player.play()
+
+static func mix_voice(player: AudioStreamPlayer, gain: float) -> void:
+	if player.playing:
+		player.volume_db = float(player.get_meta(&"music_note_db")) + linear_to_db(maxf(gain, 0.0001))
 
 static func arrange(score: Dictionary, section_bar: int, phrase: int, beat: int, quiet: bool, gain: float, emit_note: Callable) -> void:
 	var root := int(score.roots[phrase])
@@ -55,10 +71,8 @@ func play_note(voice: StringName, note: int, gate: float, db: float) -> void:
 	var spec := sample_spec(voice, note, gate)
 	for player in _players:
 		if not player.playing:
-			player.stream = samples[voice][spec]
 			player.pitch_scale = pow(2.0, (note - spec.x) / 12.0)
-			player.volume_db = db
-			player.play()
+			play_voice(player, samples[voice][spec], db, _gain)
 			return
 
 static func _sample(voice: StringName, note: int, length: int) -> AudioStreamWAV:

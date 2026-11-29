@@ -34,7 +34,6 @@ const HUD_INK = Specs.HUD_INK
 const TRACK_INK = Specs.TRACK_INK
 
 
-static var WAVE_CN := Specs.WAVE_CN
 
 
 class FieldStandard extends Control:
@@ -619,39 +618,3 @@ class UnitInspectCard extends PanelContainer:
 			_status_label.text = (GameText.battle_ui("expedition_hud_widgets.update_unit.status_label_text_5") % act) if pinned else act
 		queue_redraw()
 		_hp_bar.queue_redraw()
-
-
-class WaveBanner extends Control:
-	## 素雅日本和风宣纸短册波次签（明朝体 + 暖米和纸 + 左右朱砂细竖线，零武侠云雾）
-	var text := ""
-
-	func _ready() -> void:
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		visible = false
-
-	func _draw() -> void:
-		if text.is_empty() or size.x < 80.0:
-			return
-		var w := size.x
-		var h := size.y
-		var cx := roundf(w * 0.5)
-		var cy := roundf(h * 0.5)
-		var font := UI.Typography.DISPLAY
-		var fsize := 15
-		var tw := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
-		var slip_w := roundf(clampf(tw + 52.0, 132.0, w * 0.42))
-		var slip_h := 28.0
-		var r := Rect2(roundf(cx - slip_w * 0.5), roundf(cy - slip_h * 0.5), slip_w, slip_h)
-
-		# 柔和落地 AO 投影 + 暖米和纸短册底面（无外框线）
-		draw_rect(Rect2(r.position + Vector2(0.0, 2.0), r.size), Color(0.14, 0.10, 0.06, 0.20))
-		draw_rect(r, Color("f6f0e2", 0.94))
-		draw_texture_rect(WASHI_TEX, r, true, Color(0.96, 0.92, 0.80, 0.38))
-		draw_rect(Rect2(r.position, Vector2(r.size.x, 1.0)), Color(1.0, 0.99, 0.95, 0.86))
-		draw_rect(Rect2(r.position.x, r.end.y - 1.5, r.size.x, 1.5), Color(0.36, 0.27, 0.16, 0.16))
-		# 左右克制 2px 朱砂短竖记号（传统和风短册收边）
-		draw_rect(Rect2(r.position.x + 10.0, r.position.y + 8.0, 2.0, slip_h - 16.0), Color("a83b2b", 0.84))
-		draw_rect(Rect2(r.end.x - 12.0, r.position.y + 8.0, 2.0, slip_h - 16.0), Color("a83b2b", 0.84))
-
-		var at := Vector2(roundf(cx - tw * 0.5), roundf(cy + 5.5))
-		draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, UI.INK)

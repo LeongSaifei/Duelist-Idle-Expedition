@@ -15,6 +15,7 @@ const Biomes=preload("res://scripts/views/expedition/expedition_biomes.gd")
 const STEP:=196.0
 const MARGIN:=86.0
 const DRAG_THRESHOLD:=7.0
+const ROUTE_SETTLE_MS := 350
 const FOLDS:=[.64,.52,.36,.47,.60,.38,.20,.30,.51,.43,.31,.50,.64,.49,.36]
 signal location_requested(id: String)
 signal quick_launch_requested(id: String)
@@ -66,6 +67,7 @@ var _scroll_velocity := 0.0
 var _last_drag_x := 0.0
 var _last_drag_msec := 0
 var _smooth_scroll_tween: Tween
+var _route_moved_at := -ROUTE_SETTLE_MS
 var _last_click_id := ""
 var _last_click_msec := 0
 var _last_frontier_centered := false
@@ -239,6 +241,7 @@ func max_scroll() -> float:
 func set_scroll_offset(value: float) -> void:
 	var next:=clampf(value,0,max_scroll())
 	if is_equal_approx(next,scroll_offset):return
+	_route_moved_at = Time.get_ticks_msec()
 	scroll_offset=next;_landscape.set_shader_parameter("camera_x",scroll_offset)
 	_mist.set_shader_parameter("camera_x",scroll_offset)
 	_sync_visible()
@@ -446,6 +449,11 @@ func _visibility_changed() -> void:
 		_clear_marker_hover()
 		_finish_gesture()
 	_sync_process()
+
+func is_route_moving() -> bool:
+	return is_visible_in_tree() and (
+		(_pointer_down and _dragged) or Time.get_ticks_msec() - _route_moved_at < ROUTE_SETTLE_MS
+	)
 
 func _pointer_over_map(at: Vector2) -> bool:
 	if not get_global_rect().has_point(at):

@@ -106,19 +106,33 @@ func run() -> void:
 	page.set_motion_enabled(true)
 	var starts: Array=[];page.start_requested.connect(func():starts.append(true))
 	page.start_button.pressed.emit();page.start_button.pressed.emit()
-	check(page.loading_overlay.visible and not provider.run.active() and starts.is_empty(),"departure waits for resource readiness instead of starting behind a loading screen")
-	page.loading_cancel.pressed.emit();await create_timer(.25).timeout
-	check(starts.is_empty() and not page._departing and not page.loading_overlay.visible and not page.start_button.disabled,"cancelling loading restores preparation and never emits start")
-	check(model.export_state()==before,"selection and cancelled loading cannot change saved gameplay state")
-	page.start_button.pressed.emit();game._navigate("roster");await create_timer(.25).timeout
-	check(starts.is_empty() and not page._departing,"leaving preparation cancels any pending departure")
+	check((page._departing or provider._deploying) and not provider.run.active()
+		and starts.size() <= 1, "departure prepares the selected stage at most once and waits for explicit battle confirmation")
+	check(page.handle_back(), "Escape cancels either pending preparation or the deployment it opened")
+	var starts_after_cancel := starts.size()
+	await create_timer(.25).timeout
+	check(starts.size() == starts_after_cancel and not page._departing and not page.battle_running
+		and not page.start_button.disabled, "cancelling restores preparation without a late departure signal")
+	check(model.export_state()==before,"selection and cancellation cannot change saved gameplay state")
+	starts.clear()
+	page.start_button.pressed.emit()
+	var starts_before_leave := starts.size()
+	game._navigate("roster");await create_timer(.25).timeout
+	check(starts.size() == starts_before_leave and not page._departing, "leaving preparation cancels any pending departure")
+	provider.cancel_deployment()
+	starts.clear()
 	game._navigate("expedition");provider.request_stage(Expedition.stage_id_at(0));await frame()
+	var loader := preload("res://scripts/views/expedition/expedition_departure_loader.gd")
+	var paths := loader.paths_for(page.battle_layer.battle_view._art._assets, page._library.entries,
+		page.party_entries, page._selected_details.get("enemy_visuals", []))
+	var cached: Array[Resource] = []
+	for path in paths:
+		cached.append(ResourceLoader.load(path))
 	page.start_button.pressed.emit();page.start_button.pressed.emit()
-	var guard:=0
-	while not provider._deploying and not provider.run.active() and guard<600:
-		await process_frame;guard+=1
+	check(provider._deploying and starts.size() == 1 and not provider.run.active(),
+		"fully cached departure enters deployment in the same frame and ignores the duplicate press")
 	if provider._deploying:
-		page.battle_layer.deploy_start_button.pressed.emit()
+		page.battle_layer.abort_button.pressed.emit()
 		await frame()
 	check(starts.size()==1 and provider.run.active() and page.battle_running,"restarting after cancellation loads resources and dispatches exactly one real battle")
 	var rendered: Array=provider.run.snapshot().units.filter(func(unit):return str(unit.team)=="red")

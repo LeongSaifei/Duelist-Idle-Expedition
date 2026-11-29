@@ -19,7 +19,6 @@ const DualRoster = preload("res://scripts/views/expedition/expedition_dual_roste
 const OilPopover = preload("res://scripts/views/expedition/expedition_oil_popover.gd")
 const UIIcons = preload("res://scripts/views/shared/ui_icons.gd")
 const ItemIcons = preload("res://scripts/views/shared/item_icons.gd")
-const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
 const Habitat = preload("res://scripts/views/codex/codex_habitat.gd")
 const CodexCard = preload("res://scripts/views/codex/codex_card.gd")
 const MapChrome = preload("res://scripts/views/expedition/expedition_map_chrome.gd")
@@ -132,12 +131,6 @@ var _selected_details: Dictionary={}
 var _motion_enabled:=true
 var _departing:=false
 var _departure_token:=0
-var loading_overlay: ColorRect
-var loading_title: Label
-var loading_status: Label
-var loading_progress: ProgressBar
-var loading_cancel: Button
-var loading_roster_strip: HBoxContainer
 var war_letter: PanelContainer
 var war_letter_badge: Label
 var chapter_bar: PanelContainer
@@ -229,7 +222,6 @@ func _ready() -> void:
 		sound_requested.emit(kind, vol))
 	arena_host.add_child(oil_slip)
 	_build_active_charm_badge()
-	_build_loading()
 	_ambient_audio = ExpeditionAmbientAudio.new()
 	_ambient_audio.name = "ExpeditionAmbientAudio"
 	add_child(_ambient_audio)
@@ -335,6 +327,8 @@ func _refresh_chapter_bar() -> void:
 	chapter_bar.show()
 
 func _preview_locked_stage(entry: Dictionary) -> void:
+	if _departing:
+		_cancel_departure()
 	_locked_preview = entry.duplicate(true)
 	_show_stage()
 	_refresh_buttons()
@@ -448,6 +442,8 @@ func focus_team(index: int) -> void:
 func _set_selected_team(index: int, announce: bool) -> void:
 	var next_team := clampi(index, 0, Data.EXPEDITION_TEAMS - 1)
 	if next_team != selected_team:
+		if _departing:
+			_cancel_departure()
 		close_formation()
 	selected_team = next_team
 	if selected_team < team_cards.size():
@@ -643,6 +639,9 @@ func close_formation() -> void:
 		sound_requested.emit("paper", -18.0)
 
 func handle_back() -> bool:
+	if _departing:
+		_cancel_departure()
+		return true
 	if battle_running:
 		if battle_layer != null and battle_layer.has_method("is_deploying") and battle_layer.is_deploying():
 			deployment_cancel_requested.emit()
@@ -725,6 +724,9 @@ func present_party(projection: Dictionary) -> void:
 func music_region() -> String:
 	var viewed: Dictionary = team_snaps.get(viewing_team, {})
 	return "region_%d" % int(viewed.get("region", _chapter_region_idx))
+
+func is_music_route_moving() -> bool:
+	return viewing_team < 0 and map_view.is_route_moving()
 
 func has_audible_battle() -> bool:
 	return is_team_fighting(viewing_team)
@@ -839,10 +841,6 @@ func set_motion_enabled(value: bool) -> void:
 			for child in slot.get_children():
 				if child.has_method("set_motion_enabled"):
 					child.set_motion_enabled(value)
-	if loading_roster_strip != null:
-		for child in loading_roster_strip.get_children():
-			if child.has_method("set_motion_enabled"):
-				child.set_motion_enabled(value)
 	if is_instance_valid(battle_layer):battle_layer.set_motion_enabled(value)
 	if is_instance_valid(_charm_pendant):_charm_pendant.set_motion_enabled(value)
 
@@ -938,8 +936,6 @@ func _refresh_buttons() -> void:
 	start_button.disabled = _start_button_mode == "occupied" or (not empty_team_guide) and (not provider_available or not selection_valid or _departing or not _locked_preview.is_empty())
 	for card in party_cards:card.disabled=not provider_available or _departing
 
-func _build_loading() -> void:
-	MapCanvas._build_loading(self)
 func set_ambient_audio_enabled(value: bool) -> void:
 	_ambient_audio_enabled = value
 	if _ambient_audio != null:
@@ -962,7 +958,6 @@ func _cancel_if_hidden() -> void:
 		if _departing: _cancel_departure()
 func _cancel_departure() -> void:
 	_departure_token+=1;_departing=false
-	if is_instance_valid(loading_overlay):loading_overlay.hide()
 	if is_instance_valid(start_button):_refresh_buttons()
 func _show_loading_error(message: String) -> void:
 	_cancel_departure()
@@ -970,7 +965,7 @@ func _show_loading_error(message: String) -> void:
 	status.show()
 
 func _request_start() -> void:
-	if not provider_available or _departing:return
+	if not provider_available or _departing or battle_running:return
 	# 选中队伍尚未编入任何成员时，优先展开「双营点将卷」引导快速点将入营
 	if not _projection.is_empty() and party_entries.is_empty() and not _selected_team_locked() and _locked_preview.is_empty() and not _selected_details.is_empty() and dual_roster != null:
 		open_dual_roster(GameText.battle_ui("expedition_page.request_start") % Glossary.team_name(selected_team))
@@ -981,26 +976,10 @@ func _request_start() -> void:
 		selection_valid=false;_refresh_buttons();start_requested.emit();return
 	_departing=true;_departure_token+=1
 	var token:=_departure_token
-	var began:=Time.get_ticks_msec()
-	loading_overlay.show();loading_title.text=GameText.battle_ui("expedition_page.request_start.loading_title_text")+str(_selected_details.get("label",""))
-	if loading_roster_strip != null:
-		for child in loading_roster_strip.get_children():
-			child.free()
-		for entry in party_entries:
-			var actor := PixelActor.new()
-			actor.custom_minimum_size = Vector2(32, 34)
-			actor.focus_idle_camera = true
-			actor.preserve_relative_size = true
-			actor.scale_step = 0.5
-			actor.ground_ratio = 0.90
-			actor.set_visual(_library, str(entry.get("visual", "")))
-			actor.set_motion_enabled(_motion_enabled)
-			loading_roster_strip.add_child(actor)
-	loading_status.text=GameText.battle_ui("expedition_page.request_start.loading_status_text");loading_progress.value=0;_refresh_buttons()
+	_refresh_buttons()
 	var paths := DepartureLoader.paths_for(battle_layer.battle_view._art._assets, _library.entries,
 		party_entries, _selected_details.get("enemy_visuals", []))
-	var result := await DepartureLoader.prepare(get_tree(), paths, began,
-		_is_departure_current.bind(token), _update_departure_progress)
+	var result := await DepartureLoader.prepare(get_tree(), paths, _is_departure_current.bind(token))
 	if not _is_departure_current(token):
 		return
 	match result.status:
@@ -1012,7 +991,6 @@ func _request_start() -> void:
 			if not selection_valid:
 				return
 			_departing = false
-			loading_overlay.hide()
 			selection_valid = false
 			_refresh_buttons()
 			start_requested.emit()
@@ -1020,12 +998,6 @@ func _request_start() -> void:
 
 func _is_departure_current(token: int) -> bool:
 	return token == _departure_token
-
-
-func _update_departure_progress(value: float, ready_count: int, total: int) -> void:
-	if ready_count >= 0:
-		loading_status.text = GameText.battle_ui("expedition_page.update_departure_progress.loading_status_text") % [ready_count, total]
-	loading_progress.value = value
 
 
 func snapshot_domains() -> Array[String]:

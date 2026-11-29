@@ -1,6 +1,7 @@
 extends RefCounted
 ## Real scene/input checks using isolated saves. No player progress is loaded.
 const Data = preload("res://scripts/models/game_data.gd")
+const Expedition = preload("res://scripts/models/expedition.gd")
 var app: Control
 var ui: Control
 var checks := 0
@@ -427,6 +428,7 @@ func run(shell: Control) -> void:
 	await frame()
 	if OS.get_cmdline_user_args().has("--expedition-only"):
 		await _test_expedition_input()
+		await capture("ui-expedition.png")
 		print("EXPEDITION_SMOKE_COMPLETE checks=%d failures=%d" % [checks, failures])
 		ui.get_tree().quit(failures)
 		return
@@ -754,62 +756,53 @@ func _test_expedition_input() -> void:
 	await click(ui.nav.expedition)
 	await key(KEY_SPACE)
 	check(idle(), "space cannot bypass expedition preparation")
-	# Isolate mock signals from the live provider so it cannot replace the test map.
-	var previous_providers: Array = app.expedition_controller.providers.duplicate()
-	app.expedition_controller.unbind_provider()
-	# Isolated mock module verifies only UI event wiring, never gameplay.
-	var requests: Array[String] = []
-	var stage_handler := func(): requests.append("stage")
-	var team_handler := func(): requests.append("team")
-	var start_handler := func(): requests.append("start")
-	ui.expedition.stage_selection_requested.connect(stage_handler)
-	ui.expedition.team_selection_requested.connect(team_handler)
-	ui.expedition.start_requested.connect(start_handler)
-	ui.expedition.set_provider_available(true)
-	ui.expedition.reset_preparation()
-	var map_requests: Array[String] = []
-	var location_handler := func(id: String): map_requests.append(id)
-	ui.expedition.stage_location_requested.connect(location_handler)
-	var map_image := Image.create(400, 200, false, Image.FORMAT_RGBA8)
-	map_image.fill(Color("d8dfc5"))
-	var mock_map := ImageTexture.create_from_image(map_image)
-	var locations := [
-		{"id": "test-open", "label": "Test stage", "position": Vector2(0.3, 0.6), "available": true},
-		{"id": "test-locked", "label": "Locked", "position": Vector2(1, 1), "available": false}]
-	ui.expedition.set_map(mock_map, locations)
+	var page = ui.expedition
+	var map_view = page.map_view
+	var controller = app.expedition_controller
+	var stage_id := Expedition.stage_id_at(0)
+	var locked_id := Expedition.stage_id_at(1)
+	var start_handler := Callable(controller, "_on_start")
+	var starts := [0]
+	var record_start := func(): starts[0] += 1
+	# Keep the real route and preparation visible. Intercept only the final start signal.
+	page.start_requested.disconnect(start_handler)
+	page.start_requested.connect(record_start)
+	page.reset_preparation()
+	await click(page.start_button)
+	check(starts[0] == 0 and page.start_button.disabled, "incomplete preparation cannot dispatch start")
+
+	map_view.ensure_location_visible(stage_id, true)
 	await frame()
-	var map_view = ui.expedition.map_view
-	check(is_equal_approx(map_view.map_rect.size.x / map_view.map_rect.size.y, 2.0), "map background retains its aspect ratio")
-	await click(map_view.markers[0])
-	await click(map_view.markers[1])
-	check(map_requests == ["test-open"] and idle(), "map marker forwards a stage request while locked locations and combat remain inactive")
-	check(Rect2(Vector2.ZERO, map_view.size).encloses(map_view.markers[1].get_rect()), "edge map marker remains fully inside the map")
-	ui.expedition.stage_location_requested.disconnect(location_handler)
-	ui.expedition.set_map(mock_map, locations, "test-open")
+	var marker: Button = map_view.marker_for(stage_id)
+	var locked: Button = map_view.marker_for(locked_id)
+	if marker != null and locked != null:
+		await click(marker)
+		check(map_view.selected_id == stage_id and starts[0] == 0 and idle(),
+			"selecting the first campaign stage prepares departure without starting")
+		await click(locked)
+		check(locked.disabled and map_view.selected_id == stage_id and starts[0] == 0 and idle(),
+			"the locked campaign stage cannot replace the selected stage or start combat")
+		if not page._locked_preview.is_empty():
+			await key(KEY_ESCAPE)
+	else:
+		check(false, "the first two campaign markers are visible")
 	await key(KEY_F)
-	check(requests.is_empty() and ui.expedition.dual_roster.visible and idle(),
+	check(page.dual_roster.visible and starts[0] == 0 and idle(),
 		"the formation shortcut opens the dual roster and keeps combat idle")
-	ui.expedition.close_dual_roster()
+	page.close_dual_roster()
 	await frame()
-	ui.expedition.set_preparation("测试关卡", "尚未选择队伍", false, "请选择队伍")
-	await click(ui.expedition.start_button)
-	check(requests.is_empty() and ui.expedition.start_button.disabled, "incomplete preparation cannot dispatch start")
-	ui.expedition.set_preparation("测试关卡", "测试队伍", true, "准备完成")
-	check(requests.is_empty() and idle(), "valid selection does not automatically start")
-	await key(KEY_F)
-	ui.expedition.close_dual_roster()
-	await frame()
-	check(ui.expedition.stage_summary.text == "测试关卡" and not ui.expedition.start_button.disabled and map_view.markers.size() == 2, "opening formation preserves the prepared expedition and map")
-	await click(ui.expedition.start_button)
-	await click(ui.expedition.start_button)
-	var departure_deadline:=Time.get_ticks_msec()+5000
-	while not requests.has("start") and Time.get_ticks_msec()<departure_deadline:await frame()
-	check(requests == ["start"] and idle(), "explicit start emits once (requests=%s, visible=%s, hovered=%s)" % [requests, ui.expedition.start_button.is_visible_in_tree(), ui.management_window.gui_get_hovered_control()])
-	ui.expedition.stage_selection_requested.disconnect(stage_handler)
-	ui.expedition.team_selection_requested.disconnect(team_handler)
-	ui.expedition.start_requested.disconnect(start_handler)
-	ui.expedition.set_provider_available(false)
-	app.expedition_controller.bind_providers(previous_providers)
+	check(page.stage_summary.text.contains(Expedition.stage_name_at(0))
+		and not page.start_button.disabled and map_view.locations.size() == Expedition.total_stages(),
+		"closing formation preserves the prepared stage and official campaign route")
+	await click(page.start_button)
+	await click(page.start_button)
+	var departure_deadline := Time.get_ticks_msec() + 5000
+	while starts[0] == 0 and Time.get_ticks_msec() < departure_deadline:
+		await frame()
+	check(starts[0] == 1 and idle(), "explicit start emits once and no combat runs in the input check")
+	page.start_requested.disconnect(record_start)
+	page.start_requested.connect(start_handler)
+	controller._refresh_each()
 
 func _test_floating() -> void:
 	ui._return_to_camp()

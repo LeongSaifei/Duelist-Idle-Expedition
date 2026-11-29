@@ -248,7 +248,6 @@ func _ready() -> void:
 	# Visiting neighbors strolling along the dedicated cedar veranda deck below the Ema rack (zero overlap with plaques).
 	shrine_neighbors = VenueNeighbors.new()
 	shrine_neighbors.name = "ShrineNeighbors"
-	shrine_neighbors.show_tooltips = false
 	shrine_neighbors.visible = false
 	shrine_neighbors.configure_venue("shrine", [
 		{"x_min": 0.12, "x_max": 0.30, "y": 0.976, "speed": 16.0, "phase": 0.6},
