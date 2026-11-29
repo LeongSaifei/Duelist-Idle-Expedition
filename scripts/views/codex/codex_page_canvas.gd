@@ -332,7 +332,6 @@ static func _build_left_directory(host: Control) -> void:
 	host.volume_title_label.name = "VolumeTitle"
 	host.volume_title_label.text = GameText.codex_ui("codex_page_canvas.build_left_directory.host_volume_title_label_text")
 	Typography.apply(host.volume_title_label, &"heading")
-	host.volume_title_label.add_theme_font_size_override("font_size", 18)
 	host.volume_title_label.add_theme_color_override("font_color", UI.INK)
 	top_row.add_child(host.volume_title_label)
 
@@ -345,7 +344,6 @@ static func _build_left_directory(host: Control) -> void:
 	host.tally_label.name = "CollectionCount"
 	host.tally_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	Typography.apply(host.tally_label, &"caption")
-	host.tally_label.add_theme_font_size_override("font_size", 12)
 	host.tally_label.add_theme_color_override("font_color", Color("8a7c68"))
 	top_row.add_child(host.tally_label)
 
@@ -619,7 +617,6 @@ static func _build_right_monograph(host: Control) -> void:
 	host.detail_name = Label.new()
 	host.detail_name.name = "DetailName"
 	Typography.apply(host.detail_name, &"display")
-	host.detail_name.add_theme_font_size_override("font_size", 24)
 	host.detail_name.add_theme_color_override("font_color", Color("2c231b"))
 	head_row.add_child(host.detail_name)
 

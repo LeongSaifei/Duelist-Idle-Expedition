@@ -105,7 +105,6 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	title.name = "AlmanacTitle"
 	title.text = GameText.codex_ui("codex_almanac_spread.build.title_text")
 	Typography.apply(title, &"heading")
-	title.add_theme_font_size_override("font_size", 18)
 	title.add_theme_color_override("font_color", UI.INK)
 	left_head.add_child(title)
 
@@ -118,7 +117,6 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	tally_label.name = "AlmanacTally"
 	tally_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	Typography.apply(tally_label, &"caption")
-	tally_label.add_theme_font_size_override("font_size", 12)
 	tally_label.add_theme_color_override("font_color", Color("8a7c68"))
 	left_head.add_child(tally_label)
 

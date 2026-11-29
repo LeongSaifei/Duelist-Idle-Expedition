@@ -314,7 +314,6 @@ func _build_ui() -> void:
 		chip.add_theme_constant_override("icon_max_width", 16)
 		chip.add_theme_constant_override("h_separation", 6)
 		Typography.apply(chip, &"caption")
-		chip.add_theme_font_size_override("font_size", 12)
 		var c_norm := UI.flat_box({
 			"bg_color": Color("261910a8"),
 			"corner_radius_top_left": 2, "corner_radius_top_right": 2,
@@ -1666,7 +1665,6 @@ func _fill_oils_cauldron() -> void:
 	var o_eff := Label.new()
 	o_eff.text = GameText.forge_ui("forge_page.fill_oils_cauldron.o_eff_text") % [String(selected_oil.effect_text), int(selected_oil.charges)]
 	Typography.apply(o_eff, &"caption")
-	o_eff.add_theme_font_size_override("font_size", 12)
 	o_eff.add_theme_color_override("font_color", UI.GREEN)
 	hdr.add_child(o_eff)
 

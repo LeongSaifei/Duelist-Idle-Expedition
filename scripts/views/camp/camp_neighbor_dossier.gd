@@ -146,7 +146,6 @@ func _ready() -> void:
 	_name_label = Label.new()
 	_name_label.name = "NeighborName"
 	Typography.apply(_name_label, &"heading")
-	_name_label.add_theme_font_size_override("font_size", 18)
 	_name_label.add_theme_color_override("font_color", INK)
 	title_col.add_child(_name_label)
 

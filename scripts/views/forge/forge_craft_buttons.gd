@@ -275,7 +275,6 @@ static func style_medallion_tile(btn: Button, selected: bool, accent := Color("a
 
 static func style_hero_slip(btn: Button, equipped: bool, locked := false) -> void:
 	Typography.apply(btn, &"caption")
-	btn.add_theme_font_size_override("font_size", 12)
 	_apply(btn, "hero_slip", 12.0 if equipped else 10.0, 5.0, equipped)
 	btn.add_theme_color_override("font_color", Color("fbf0d6") if equipped else Color("3a2d21"))
 	btn.add_theme_color_override("font_hover_color", Color("fff7e3") if equipped else Color("241a12"))
@@ -302,7 +301,6 @@ static func style_swap_glyph(btn: Button) -> void:
 
 static func style_bamboo_notch(btn: Button, active: bool) -> void:
 	Typography.apply(btn, &"caption")
-	btn.add_theme_font_size_override("font_size", 12)
 	_apply(btn, "bamboo_notch", 10.0, 4.0, active)
 	btn.add_theme_color_override("font_color", Color("fbf0d6") if active else Color("4d3d2e"))
 	btn.add_theme_color_override("font_hover_color", Color("fff7e3") if active else Color("2d2118"))
@@ -310,7 +308,6 @@ static func style_bamboo_notch(btn: Button, active: bool) -> void:
 
 static func style_material_cell(btn: Button, selected: bool, accent := Color("c44a32")) -> void:
 	Typography.apply(btn, &"caption")
-	btn.add_theme_font_size_override("font_size", 12)
 	_apply(btn, "material_cell", 8.0, 6.0, selected, accent)
 	btn.add_theme_color_override("font_color", Color("2d2118"))
 	btn.add_theme_color_override("font_hover_color", Color("2d2118"))
