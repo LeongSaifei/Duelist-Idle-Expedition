@@ -54,7 +54,7 @@ static var _npc_lessons: Dictionary = Catalog.table("camp_npcs", "npc_lessons", 
 static var _rumor_fallbacks: Array = Catalog.table("camp_npcs", "rumor_fallbacks", Catalog.EMPTY_ARRAY)
 
 ## 14 位邻里与灵伴的四时辰日常活动路径（晨 morning / 昼 midday / 暮 evening / 夜 night）
-## 每位角色都拥有连贯的营地动线，使土藏库房、招贤茶寮、居所町家、演武道场与本阵庭院随时都有鲜活邻里出入。
+## 每位角色都拥有连贯的营地动线，使土藏库房、招贤茶寮、居所町家、道场与本阵庭院随时都有鲜活邻里出入。
 static var ROUTINES: Dictionary:
 	get:
 		return Catalog.table("camp_npcs", "routines", Catalog.EMPTY_DICTIONARY)
@@ -453,7 +453,7 @@ static func is_valid_venue(venue_id: String) -> bool:
 
 
 static func venue_label(venue_id: String) -> String:
-	return String(VENUES.get(venue_id, {}).get("label", GameText.npc_interactions("camp_npcs.venue_label")))
+	return Glossary.camp_venue_name(venue_id)
 
 
 static func time_slot_for(env := {}, daylight := Vector3.ZERO) -> String:
@@ -528,8 +528,7 @@ static func schedule_summary_for(id: String) -> String:
 	for pair in labels:
 		var stop: Dictionary = routine.get(pair[0], {})
 		var v_id := String(stop.get("venue", "veranda"))
-		var short_v := String(VENUES.get(v_id, {}).get("short", GameText.npc_interactions("camp_npcs.schedule_summary_for.short_v")))
-		parts.append(CopyFormat.meta(String(pair[1]), short_v))
+		parts.append(CopyFormat.meta(String(pair[1]), venue_label(v_id)))
 	return " → ".join(parts)
 
 
@@ -546,7 +545,7 @@ static func venue_interaction_spec(id: String, venue_id: String) -> Dictionary:
 	var bond_amt := int(v_meta.get("bond", VENUE_BOND))
 	return {
 		"venue_id": venue_id,
-		"venue_label": String(v_meta.get("label", GameText.npc_interactions("camp_npcs.venue_label"))),
+		"venue_label": venue_label(venue_id),
 		"verb": String(spec.get("verb", v_meta.get("action", GameText.npc_interactions("camp_npcs.venue_interaction_spec")))),
 		"badge": String(v_meta.get("badge", GameText.npc_interactions("camp_npcs.venue_interaction_spec_2"))),
 		"bond": bond_amt,
@@ -1552,7 +1551,7 @@ static func snapshot(state: Dictionary, camp_level: int, current_day: int, env :
 			"home_venue": home_venue_of(id),
 			"home_venue_label": venue_label(home_venue_of(id)),
 			"current_venue": String(cur_sched.get("venue", "veranda")),
-			"current_venue_label": String(cur_sched.get("venue_label", GameText.npc_interactions("camp_npcs.schedule_summary_for.short_v"))),
+			"current_venue_label": String(cur_sched.get("venue_label", venue_label("veranda"))),
 			"current_activity": String(cur_sched.get("activity", GameText.npc_interactions("camp_npcs.current_schedule_for.activity"))),
 			"schedule_summary": schedule_summary_for(id),
 			"greeted_today": greeted_today,

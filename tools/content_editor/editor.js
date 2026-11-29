@@ -1,9 +1,8 @@
+import { element as el } from "./dom.js";
 import { setupHandoff } from "./handoff.js";
 import { editPerson } from "./people.js";
 import { editStage } from "./stages.js";
 const $ = (id) => document.getElementById(id);
-const el = (tag, text) =>
-  Object.assign(document.createElement(tag), { textContent: text ?? "" });
 const modules = {
   items: "物品",
   stages: "远征关卡",
@@ -12,22 +11,44 @@ const modules = {
   neighbors: "邻里",
   copy: "文案",
   terms: "物品术语",
-  achievements: "功绩",
+  achievements: "功绩阁",
   codex: "图鉴",
   glossary: "术语",
   shared_npc: "共用对白",
 };
 const editorial = ["achievements", "codex", "glossary", "shared_npc"];
 const categories = { supplies: "补给", curios: "珍玩", gifts: "礼物" };
-let catalog,
-  tab = "items",
-  active,
-  draft,
-  dirty = false,
-  creating = false,
-  limit = 80,
-  proposal;
-const status = (text) => ($("status").textContent = text);
+const PAGE_SIZE = 60;
+const indexes = new Map();
+const workspace = document.querySelector(".workspace");
+let catalog, tab = "items", active, draft, dirty = false, creating = false;
+let page = 0, proposal, loadSequence = 0, searchFrame;
+
+function status(text) {
+  $("status").textContent = text;
+  $("draft-state").textContent = dirty ? "未写入" : "已保存";
+  $("draft-state").classList.toggle("text-bg-warning", dirty);
+  $("draft-state").classList.toggle("text-bg-light", !dirty);
+}
+
+function indexFor(module) {
+  if (!indexes.has(module)) {
+    const path = "catalog?" + new URLSearchParams({ module });
+    const fetching = api(path).then((data) => {
+      data.byKey = new Map(data.records.map((record) => [record.key, record]));
+      data.searchText = new Map(data.records.map((record) => [
+        record.key, [record.title, record.key, JSON.stringify(record.value)].join(" ").toLowerCase(),
+      ]));
+      return data;
+    }).catch((error) => {
+      if (indexes.get(module) === fetching) indexes.delete(module);
+      throw error;
+    });
+    indexes.set(module, fetching);
+  }
+  return indexes.get(module);
+}
+
 async function api(path, payload) {
   const options = payload
     ? {
@@ -60,99 +81,153 @@ function okLeave() {
 function label(group) {
   return categories[group] || group;
 }
+function selectRow() {
+  for (const button of $("records").children) {
+    const selected = active?.key === button.dataset.key && !creating;
+    button.classList.toggle("active", selected);
+    if (selected) button.setAttribute("aria-current", "true");
+    else button.removeAttribute("aria-current");
+  }
+}
+
 function showList() {
-  const q = $("search").value.toLowerCase(),
-    group = $("filter").value;
-  const rows = catalog.records.filter(
-    (r) =>
-      r.module === tab &&
-      (!group || r.group === group) &&
-      (r.title + " " + r.key + " " + JSON.stringify(r.value))
-        .toLowerCase()
-        .includes(q),
+  const q = $("search").value.trim().toLowerCase();
+  const group = $("filter").value;
+  const rows = catalog.records.filter((row) =>
+    (!group || row.group === group) && (!q || catalog.searchText.get(row.key).includes(q)),
   );
+  const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  page = Math.min(page, pages - 1);
+  const start = page * PAGE_SIZE;
   $("count").textContent = rows.length + " 条";
-  $("records").replaceChildren();
-  for (const r of rows.slice(0, limit)) {
-    const b = el("button"),
-      span = el("span");
-    b.className =
-      "record" + (active?.key === r.key && !creating ? " active" : "");
-    if (tab === "items") b.append(icon(r.value.icon_id));
-    span.append(
-      el("strong", r.title),
-      el("small", tab === "copy" ? r.group : r.key),
-    );
-    b.append(span);
-    b.onclick = () => {
-      if (okLeave()) openRecord(r);
-    };
-    $("records").append(b);
+  const fragment = document.createDocumentFragment();
+  for (const row of rows.slice(start, start + PAGE_SIZE)) {
+    const button = el("button");
+    const caption = el("span");
+    button.type = "button";
+    button.className = "record list-group-item list-group-item-action";
+    button.dataset.key = row.key;
+    if (tab === "items") button.append(icon(row.value.icon_id));
+    caption.append(el("strong", row.title), el("small", tab === "copy" ? row.group : row.key));
+    button.append(caption);
+    fragment.append(button);
   }
-  $("more").hidden = rows.length <= limit;
-  return rows;
+  $("records").replaceChildren(fragment);
+  $("records").scrollTop = 0;
+  selectRow();
+  $("list-message").hidden = rows.length > 0;
+  $("list-message").textContent = "没有匹配的条目";
+  $("pager").hidden = pages === 1;
+  $("prev").disabled = page === 0;
+  $("more").disabled = page + 1 === pages;
+  $("range").textContent = (start + 1) + "–" + Math.min(start + PAGE_SIZE, rows.length) + " / " + rows.length;
 }
-function groupOptions() {
-  const f = $("filter");
-  f.replaceChildren(
-    new Option(
-      tab === "stages"
-        ? "全部地域"
-        : ["humans", "monsters", "neighbors"].includes(tab)
-          ? "全部分组"
-          : "全部用途",
-      "",
-    ),
-  );
-  [
-    ...new Set(
-      catalog.records.filter((r) => r.module === tab).map((r) => r.group),
-    ),
-  ].forEach((g) => f.add(new Option(label(g), g)));
+
+function groupOptions(preferred = "") {
+  const filter = $("filter");
+  const groups = [...new Set(catalog.records.map((row) => row.group))];
+  filter.replaceChildren(new Option(tab === "stages" ? "全部地域" : "全部分组", ""));
+  for (const group of groups) filter.add(new Option(label(group), group));
+  filter.value = groups.includes(preferred) ? preferred : "";
+  filter.hidden = groups.length < 2;
 }
-function openRecord(r, isNew = false) {
-  active = r;
+
+function openRecord(record, isNew = false, fromList = false) {
+  active = record;
   const address = new URL(location.href);
-  if (tab === "stages" && r) address.searchParams.set("stage", r.key);
-  else address.searchParams.delete("stage");
-  if (["humans", "monsters", "neighbors"].includes(tab) && r)
-    address.searchParams.set("person", r.key);
-  else address.searchParams.delete("person");
-  if (editorial.includes(tab) && r) {
-    address.searchParams.set("module", tab);
-    address.searchParams.set("entry", r.key);
-  } else {
-    address.searchParams.delete("module");
-    address.searchParams.delete("entry");
-  }
+  address.searchParams.delete("stage");
+  address.searchParams.delete("person");
+  address.searchParams.set("module", tab);
+  if (record && !isNew) address.searchParams.set("entry", record.key);
+  else address.searchParams.delete("entry");
   history.replaceState(null, "", address);
   creating = isNew;
   dirty = isNew;
   proposal = null;
-  $("empty").hidden = !!r;
-  $("detail").hidden = !r;
-  if (r) {
-    draft = structuredClone(r.value);
+  $("empty").hidden = !!record;
+  $("detail").hidden = !record;
+  if (record) {
+    draft = structuredClone(record.value);
     renderForm();
+    $("editor-body").scrollTop = 0;
+    $("refs").parentElement.open = false;
     status(isNew ? "新物品尚未写入" : "");
   }
-  showList();
+  if (fromList) {
+    workspace.dataset.pane = "detail";
+    if (matchMedia("(max-width: 720px)").matches) {
+      $("title").tabIndex = -1;
+      $("title").focus();
+    }
+  }
+  selectRow();
 }
-function switchTab(target, preferred) {
-  if (!okLeave()) return;
+
+async function switchTab(target, key, reload = false) {
+  if (catalog && tab === target && key === undefined && !reload) {
+    workspace.dataset.pane = "list";
+    return true;
+  }
+  if (!okLeave()) return false;
+  const sequence = ++loadSequence;
+  cancelAnimationFrame(searchFrame);
+  const group = reload ? $("filter").value : "";
+  if (reload) {
+    indexes.clear();
+    $("copy-term-options").replaceChildren();
+  } else {
+    $("search").value = "";
+    page = 0;
+  }
   tab = target;
   dirty = false;
   active = null;
-  limit = 80;
+  catalog = null;
+  workspace.dataset.pane = "list";
   $("listtitle").textContent = modules[tab];
-  $("create").hidden = tab !== "items";
-  $("search").value = "";
-  document
-    .querySelectorAll("[data-tab]")
-    .forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
-  groupOptions();
-  openRecord(preferred ?? showList()[0]);
+  $("count").textContent = "";
+  $("detail").hidden = true;
+  $("empty").hidden = false;
+  $("empty").textContent = "正在载入条目…";
+  $("create").hidden = true;
+  $("pager").hidden = true;
+  $("records").replaceChildren();
+  $("records").setAttribute("aria-busy", "true");
+  $("list-message").hidden = false;
+  $("list-message").textContent = "正在载入条目…";
+  $("search").disabled = $("filter").disabled = true;
+  $("filter").hidden = true;
+  for (const button of document.querySelectorAll("[data-tab]")) {
+    const selected = button.dataset.tab === target;
+    button.classList.toggle("active", selected);
+    if (selected) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  }
+  try {
+    const data = await indexFor(target);
+    if (sequence !== loadSequence) return false;
+    catalog = data;
+    $("worktree").textContent = data.workspace;
+    $("worktree").title = data.workspace;
+    groupOptions(group);
+    $("search").disabled = $("filter").disabled = false;
+    $("create").hidden = tab !== "items";
+    const record = catalog.byKey.get(key) ?? catalog.records[0];
+    if (key && record) page = Math.floor(catalog.records.indexOf(record) / PAGE_SIZE);
+    showList();
+    $("empty").textContent = "没有可编辑的条目";
+    openRecord(record, false, Boolean(key));
+    return true;
+  } catch (error) {
+    if (sequence !== loadSequence) return false;
+    $("empty").textContent = "请重新载入后再试";
+    $("list-message").textContent = error.message;
+    return false;
+  } finally {
+    if (sequence === loadSequence) $("records").setAttribute("aria-busy", "false");
+  }
 }
+
 function field(
   parent,
   key,
@@ -251,10 +326,10 @@ function addTermPicker() {
   input.placeholder = "搜索名称或术语 ID";
   input.setAttribute("aria-label", "搜索术语");
   input.setAttribute("list", "copy-term-options");
-  const options = el("datalist");
-  options.id = "copy-term-options";
-  for (const [id, name] of Object.entries(catalog.copy_terms))
-    options.append(new Option(name, id));
+  const options = $("copy-term-options");
+  if (!options.hasChildNodes()) {
+    options.append(...Object.entries(catalog.copy_terms).map(([id, name]) => new Option(name, id)));
+  }
   const insert = el("button", "插入术语");
   insert.type = "button";
   insert.disabled = true;
@@ -281,10 +356,10 @@ function addTermPicker() {
   insertIcon.type = "button";
   insertIcon.onclick = () => insertToken("icon", resource.value);
   if (targets.length > 1) {
-    target.className = "wide";
+    target.classList.add("wide");
     area.append(target);
   }
-  area.append(input, options, insert, resource, insertIcon);
+  area.append(input, insert, resource, insertIcon);
   const hint = el(
     "small",
     "指南、器物详情及已接入的消耗和奖励提示可显示图标。普通标签显示资材名称。",
@@ -383,12 +458,7 @@ function renderForm() {
     const link = el("button", "打开资料编辑");
     link.type = "button";
     link.onclick = () =>
-      switchTab(
-        active.target,
-        catalog.records.find(
-          (r) => r.module === active.target && r.key === active.key,
-        ),
-      );
+      switchTab(active.target, active.key);
     section(active.group).append(link);
   } else if (editorial.includes(tab)) {
     const f = section(active.group);
@@ -432,7 +502,7 @@ function renderForm() {
       ),
     });
     field(f, "desc", "物品说明", { wide: true, multi: true });
-    f = section("万屋与使用");
+    f = section("商铺与使用");
     field(f, "camp", "营火等级", { number: true });
     field(f, "staple", "常备上架", { options: { true: "是", false: "否" } });
     field(f, "buy_base", "购买基价", { number: true });
@@ -529,20 +599,14 @@ function renderForm() {
     const b = el("button", tab === "terms" ? "打开对应物品" : "打开正式名");
     b.type = "button";
     b.onclick = () => {
-      if (!okLeave()) return;
-      dirty = false;
-      const id = active.key;
-      switchTab(tab === "items" ? "terms" : "items");
-      openRecord(catalog.records.find((r) => r.module === tab && r.key === id));
+      switchTab(tab === "items" ? "terms" : "items", active.key);
     };
     $("refs").append(b);
   }
 }
 function newItem() {
   if (!okLeave()) return;
-  const base = catalog.records.find(
-    (r) => r.module === "items" && r.key === "timber_bundle",
-  );
+  const base = catalog.byKey.get("timber_bundle");
   openRecord(
     {
       ...base,
@@ -559,6 +623,7 @@ function newItem() {
       },
     },
     true,
+    true,
   );
   $("field-name").focus();
 }
@@ -572,18 +637,10 @@ function request() {
   return {
     module: tab,
     key: creating ? draft.id : active.key,
-    value: draft,
+    value: structuredClone(draft),
     revision: active.revision,
     create: creating,
   };
-}
-async function refresh(key) {
-  catalog = await api("catalog");
-  groupOptions();
-  const rows = showList();
-  openRecord(
-    catalog.records.find((r) => r.module === tab && r.key === key) ?? rows[0],
-  );
 }
 setupHandoff(() => ({
   module: active.target ?? tab,
@@ -595,12 +652,28 @@ setupHandoff(() => ({
   values: draft,
 }));
 $("preview").onclick = async () => {
+  const button = $("preview");
+  const record = active;
+  const pending = request();
+  button.disabled = true;
+  status("正在检查变更…");
   try {
-    proposal = request();
-    const r = await api("preview", proposal);
-    dialog("变更预览", r.diff || "没有改动。", !!r.diff);
-  } catch (e) {
-    dialog("请检查输入", e.message, false);
+    const result = await api("preview", pending);
+    if (active !== record) return;
+    if (JSON.stringify(pending.value) !== JSON.stringify(draft)) {
+      status("草稿已有新修改，请重新查看变更");
+      return;
+    }
+    proposal = pending;
+    dialog("变更预览", result.diff || "没有改动。", Boolean(result.diff));
+    status(dirty ? "有未写入的修改" : "");
+  } catch (error) {
+    if (active === record) {
+      dialog("请检查输入", error.message, false);
+      status("变更检查未通过");
+    }
+  } finally {
+    button.disabled = false;
   }
 };
 $("save").onclick = async () => {
@@ -610,9 +683,9 @@ $("save").onclick = async () => {
     const key = proposal.key;
     await api("save", proposal);
     dirty = false;
-    await refresh(key);
+    const loaded = await switchTab(tab, key, true);
     $("dialog").close();
-    status("已写入工作树");
+    if (loaded) status("已写入工作树");
   } catch (e) {
     dialog("写入失败", e.message, false);
   } finally {
@@ -644,22 +717,28 @@ $("verify").onclick = async () => {
   }
 };
 $("create").onclick = newItem;
-$("reload").onclick = () => {
-  if (okLeave())
-    refresh(active?.key).catch((e) => dialog("载入失败", e.message, false));
+$("reload").onclick = () => switchTab(tab, active?.key, true);
+$("show-list").onclick = () => {
+  workspace.dataset.pane = "list";
+  ($("records").querySelector('[aria-current="true"]') ?? $("search")).focus();
+};
+$("records").onclick = (event) => {
+  const button = event.target.closest("button[data-key]");
+  if (button && okLeave()) openRecord(catalog.byKey.get(button.dataset.key), false, true);
 };
 $("back").onclick = $("close").onclick = () => $("dialog").close();
 for (const b of document.querySelectorAll("[data-tab]"))
   b.onclick = () => switchTab(b.dataset.tab);
-for (const node of [$("search"), $("filter")])
-  node.oninput = () => {
-    limit = 80;
-    showList();
-  };
-$("more").onclick = () => {
-  limit += 80;
-  showList();
-};
+function updateSearch() {
+  page = 0;
+  cancelAnimationFrame(searchFrame);
+  searchFrame = requestAnimationFrame(() => {
+    if (catalog) showList();
+  });
+}
+$("search").oninput = $("filter").onchange = updateSearch;
+$("prev").onclick = () => { page--; showList(); };
+$("more").onclick = () => { page++; showList(); };
 $("form").onsubmit = (e) => e.preventDefault();
 window.addEventListener("beforeunload", (e) => {
   if (dirty) {
@@ -667,18 +746,18 @@ window.addEventListener("beforeunload", (e) => {
     e.returnValue = "";
   }
 });
-try {
-  catalog = await api("catalog");
-  const params = new URL(location.href).searchParams;
-  const stage = params.get("stage");
-  const target = catalog.records.find(
-    (r) =>
-      (r.module === "stages" && r.key === stage) ||
-      (r.module === params.get("module") && r.key === params.get("entry")) ||
-      (["humans", "monsters", "neighbors"].includes(r.module) &&
-        r.key === new URL(location.href).searchParams.get("person")),
-  );
-  switchTab(target?.module ?? "items", target);
-} catch (e) {
-  dialog("载入失败", e.message, false);
+const params = new URL(location.href).searchParams;
+const person = params.get("person");
+const stage = params.get("stage");
+const requestedModule = params.get("module");
+if (Object.hasOwn(modules, requestedModule)) {
+  await switchTab(requestedModule, params.get("entry") ?? undefined);
+} else if (stage) {
+  await switchTab("stages", stage);
+} else if (person) {
+  const module = person.startsWith("Humans/") ? "humans"
+    : person.startsWith("Monsters/") ? "monsters" : "neighbors";
+  await switchTab(module, person);
+} else {
+  await switchTab("items");
 }

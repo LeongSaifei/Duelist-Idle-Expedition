@@ -23,7 +23,7 @@ const WOOD_DARK := Color("422c1d")
 const GOLD := Color("d9ad52")
 const IVORY := Color("f7ecd4")
 
-## Open foreground gravel patrol lanes (strictly clear of 万屋货摊, 町街茶亭, 岁时礼仪 & VerandaDock).
+## Open foreground gravel patrol lanes (strictly clear of 商铺, 町街茶亭, 岁时礼仪 & VerandaDock).
 const LANES := [
 	{"x_min": 0.05, "x_max": 0.16, "y": 0.850, "speed": 18.0, "phase": 0.4},
 	{"x_min": 0.38, "x_max": 0.45, "y": 0.862, "speed": 26.0, "phase": 1.8},

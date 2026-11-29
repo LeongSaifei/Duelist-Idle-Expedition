@@ -407,7 +407,7 @@ func run() -> void:
  game._handle_input(modal_rc, game.dialog_window); await settle()
  check(not game.modal.visible,"right-clicking dismisses an open confirmation modal cleanly")
  var controls_grid: GridContainer = game.pages.settings.get_node("Main/Body/Pages/Controls/Content/NavCard/Body/Grid")
- check(controls_grid.get_child_count() == 8 and controls_grid.get_node("7/Key").text == "8" and controls_grid.get_node("7/Action").text == "异闻图鉴","settings controls guide exposes the complete balanced 2x4 grid including key 8 for codex")
+ check(controls_grid.get_child_count() == 8 and controls_grid.get_node("7/Key").text == "8" and controls_grid.get_node("7/Action").text == "图鉴","settings controls guide exposes the complete balanced 2x4 grid including key 8 for codex")
  # Residence craft refinement: centered lacquer seals, copy subtraction, header book seal, plaque hover/click floor cycle, hover stat-tile preview, toggle-close, and camp-cap redirect.
  var res_craft_model := Model.new()
  res_craft_model.state.camp = 15
@@ -568,7 +568,7 @@ func run() -> void:
  game._select_visual(guest_vid, false); await settle()
  game._return_to_camp(); await settle()
  game._open_forge_from_dock(); await settle()
- check(game.active_page == "roster" and rb.is_drawer_open() and rb.journal_tabs.current_tab == 1 and bool(game.presentation.members.get(game.selected_hero, {}).get("owned", false)) and craft_hall.current_floor == 0,"dock forge shortcut auto-selects an owned member, syncs stage floor, and opens the 兵装 tab cleanly")
+ check(game.active_page == "roster" and rb.is_drawer_open() and rb.journal_tabs.current_tab == 1 and bool(game.presentation.members.get(game.selected_hero, {}).get("owned", false)) and craft_hall.current_floor == 0,"dock forge shortcut auto-selects an owned member, syncs stage floor, and opens the 装备 tab cleanly")
  # 8) Drawer-clip hit-test guard: mouse positions behind the open right drawer cannot hover/click stage actors or stairs.
  var drawer_x: float = craft_hall._active_hall_width() + 24.0
  var behind_pt := Vector2(drawer_x, craft_hall.size.y * 0.72)

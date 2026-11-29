@@ -57,7 +57,7 @@ static var _materials := [
 ]
 
 static var _gear := [
-	# ── 兵装锻件与战备药油（10：6 实体刀铭 + 4 战备药油）──
+	# ── 装备锻件与战备药油（10：6 实体刀铭 + 4 战备药油）──
 	{"id": "ins_ironwall", "kind": "inscription", "forge_kind": "ironwall", "icon_id": "ins_ironwall", "name": Glossary.INSCRIPTIONS["ironwall"], "category": "gear", "rarity": "rare",
 		"camp": 2, "source": GameText.codex_ui("codex_item_catalog.catalog.ins_ironwall.source"), "jump": "forge",
 		"short": GameText.codex_ui("codex_item_catalog.catalog.ins_ironwall.short"),

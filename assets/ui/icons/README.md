@@ -11,7 +11,7 @@ icons/
 │   ├── catalog.json               ID、分类、原图与帧图路径索引
 │   ├── manifest.json              ID → 中文名称
 │   ├── resources/                 金币、材料、收获行囊
-│   ├── combat/                    战斗属性、兵装与魔物（历史 `familiar` / `accessory` 已归档）
+│   ├── combat/                    战斗属性、装备与魔物（历史 `familiar` / `accessory` 已归档）
 │   ├── camp/                      营地、成员、招募与成长
 │   ├── controls/                  搜索、翻页、播放、确认等操作
 │   ├── system/                    设置、窗口、存档与记录

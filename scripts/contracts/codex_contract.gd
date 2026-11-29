@@ -1,5 +1,5 @@
 extends RefCounted
-## Canonical contract for the Monster & Folklore Codex (异闻图鉴 4.3):
+## Canonical contract for the Monster & Folklore Codex (图鉴 4.3):
 ## volume identifiers, entry lifecycle states, action/sound event kinds, and snapshot schema validation.
 
 const CharacterNames := preload("res://scripts/models/character_names.gd")

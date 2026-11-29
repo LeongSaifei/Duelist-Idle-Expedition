@@ -36,6 +36,7 @@ flowchart TB
 | --- | --- | --- |
 | 了解项目全貌、快捷键与启动方式 | [项目首页](../README.md) | [启动与导出](development/getting-started.md) |
 | 新手/AI Agent 开工前必读守则 | [AGENTS.md](../AGENTS.md) | [术语词典与文案规范](GLOSSARY.md) |
+| 打开网页编辑器，查找、编辑与验证游戏内容 | [网页内容编辑器](development/content-registration.md#使用本地内容编辑器) | [根目录启动入口](../README.md#网页内容编辑器) |
 | 新增成就、图鉴条目、物品、角色、魔物、关卡或关卡美术 | [游戏内容注册指南](development/content-registration.md) | [检查与验收](development/testing.md) |
 | 新增或修改术语、文案、角色正式名 | [术语词典与文案规范](GLOSSARY.md) | [角色图鉴与数据](UI/character-codex.md) |
 | 了解代码分层、场景与目录职责 | [工程目录与运行链路](development/project-structure.md#当前运行链路) | [场景导航](../scenes/README.md) |
@@ -43,7 +44,7 @@ flowchart TB
 | 对接玩法模型、快照 Schema 与存档 v15 | [接口清单](INTERFACES.md) | [存档损坏修复手册](development/save-repair.md) |
 | 编写场景配乐、器物声或角色招式音效 | [游戏音频](development/audio.md) | [声音设置](UI/settings.md#配乐与混音) |
 | 修改任意游戏界面、主题、字体或动效 | [界面文档导航](UI/README.md) | [界面设计理念与视觉规范](UI/design-principles.md) |
-| 查养成数值、锻坊、行囊万屋、成就、邻里或天气 | [玩法文档导航](gameplay/README.md) | [现行养成与经济规则](gameplay/GROWTH_RULES.md) |
+| 查养成数值、锻造坊、行囊商铺、成就、邻里或天气 | [玩法文档导航](gameplay/README.md) | [现行养成与经济规则](gameplay/GROWTH_RULES.md) |
 | 开发战斗内核、表现、地图主题与编辑器 | [战斗文档导航](battle/README.md) | [战斗接入导航](battle/integration.md) |
 | 查角色名表、像素重绘记录与背景资料 | [动画与美术资料](animation/README.md) | [素材整理规范](ASSET_ORGANIZATION.md) |
 | 新增、移动、重命名或归档素材 | [素材整理规范](ASSET_ORGANIZATION.md) | [素材归档总录](../archive/README.md) |
@@ -60,7 +61,7 @@ flowchart TB
 | `docs/ASSET_ORGANIZATION.md` | **现行权威** | 动画、图标、字体、背景与归档目录边界，及 `.import` / `.uid` / `.gdignore` 规范 |
 | `docs/RELEASE_NOTES.md` | **现行摘要** | 近期集成交付总览与历史交付索引 |
 | [development/](development/README.md) | **开发与运维** | 启动导出、工程目录、核心服务与待机省电规范、检查验收清单、存档救援手册 |
-| [UI/](UI/README.md) | **界面与视觉** | 设计理念、各页面（本阵/居所/锻坊/行囊万屋/远征/历书/图鉴/功绩阁/设置）规范与主题字体动效 |
+| [UI/](UI/README.md) | **界面与视觉** | 设计理念、各页面（本阵/居所/锻造坊/行囊商铺/远征/历书/图鉴/功绩阁/设置）规范与主题字体动效 |
 | [gameplay/](gameplay/README.md) | **玩法与数值** | 现行养成与经济规则、双队并行远征、62 项成就、36 位邻里与信物、四季天气与历法 |
 | [battle/](battle/README.md) | **战斗与地图** | 战斗接入链路、v28 模拟核心、预计算缓冲、战斗表现、30 套地图美术主题与编辑器 |
 | [animation/](animation/README.md) | **美术资料** | 100 角色唯一名表 `sprite_list.xlsx`、简约像素重绘记录、制作元数据与背景参考（不作运行根目录） |

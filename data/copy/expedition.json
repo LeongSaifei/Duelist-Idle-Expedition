@@ -1,9 +1,9 @@
 {
 	"team_current": "当前",
-	"team_idle": "未出征",
-	"team_active": "出征中",
+	"team_idle": "未[[term:VERBS/deploy]]",
+	"team_active": "[[term:VERBS/deploy]]中",
 	"formation_locked_tip": "队伍正在战斗，战斗结束或[[term:VERBS/retreat]]后可调整阵容。",
-	"oil_active_tip_fmt": "%s已涂「%s」（%s），余 %d 场胜利。\n可更换[[term:FORGE_STATIONS/oils]]，也可去[[term:PAGE_FULL/forge]][[term:VERBS/brew]]。",
+	"oil_active_tip_fmt": "%s已涂「%s」（%s），余 %d 场胜利。\n可更换[[term:FORGE_STATIONS/oils]]，也可去[[term:PAGE_NAMES/forge]][[term:VERBS/brew]]。",
 	"oil_empty_tip": "[[term:VERBS/apply_oil]][[term:FORGE_STATIONS/oils]]。获胜才扣次数。",
 	"cancel_deploy_tip": "取消布阵（Esc）",
 	"background_battle_tip": "返回舆图，战斗继续",

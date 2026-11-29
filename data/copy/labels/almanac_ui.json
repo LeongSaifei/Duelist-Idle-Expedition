@@ -101,7 +101,7 @@
 		},
 		{
 			"id": "caravan_market",
-			"name": "行商集市",
+			"name": "[[term:SHOP_STATIONS/caravan]]集市",
 			"kind": "event",
 			"hint": "商队彩棚货摊，热闹采买"
 		},
@@ -162,12 +162,12 @@
 		{
 			"id": "full_moon",
 			"name": "满月夜",
-			"hint": "每季十五满月当空，银白月光照亮营地"
+			"hint": "每季十五满月当空，银白月光照亮[[term:SETTLEMENT_NAME]]"
 		},
 		{
 			"id": "first_snow",
 			"name": "冬日初雪",
-			"hint": "冬季寒日，雪花飘落屋檐与营地"
+			"hint": "冬季寒日，雪花飘落屋檐与[[term:SETTLEMENT_NAME]]"
 		},
 		{
 			"id": "thunderstorm",

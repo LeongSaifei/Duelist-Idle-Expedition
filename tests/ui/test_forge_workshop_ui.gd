@@ -1,5 +1,5 @@
 extends RefCounted
-## 兵装锻坊界面回归测试：CampDock 入口解封、快捷键 9、四工位切换、Esc 收回、居所/远征联动与减动效。
+## 锻造坊界面回归测试：CampDock 入口解封、快捷键 9、四工位切换、Esc 收回、居所/远征联动与减动效。
 
 const GameScene = preload("res://scenes/ui/game_view.tscn")
 const Model = preload("res://scripts/models/game_model.gd")
@@ -44,13 +44,13 @@ func run(tree: SceneTree, check: Callable) -> void:
 	ctrl.attach_view(ui, false)
 	await tree.process_frame
 
-	# 1. CampDock 兵装入口已解封且牌匾可见
+	# 1. CampDock 锻造坊入口已解封且牌匾可见
 	check.call(not ui.nav.forge.disabled, "forge ui: CampDock forge building is enabled")
 	check.call(ui.camp_dock.has_node("Forge/Plaque") and ui.camp_dock.get_node("Forge/Plaque").visible,
 		"forge ui: CampDock forge plaque is visible")
 	check.call(ui.pages.has("forge") and ui.PAGE_NAMES.has("forge"), "forge ui: ForgePage is mounted and registered")
 
-	# 2. 点击入口导航至锻坊，初始全景无抽屉、底栏可见、顶沿工位吊签隐藏
+	# 2. 点击入口导航至锻造坊，初始全景无抽屉、底栏可见、顶沿工位吊签隐藏
 	ui._navigate("forge")
 	await tree.process_frame
 	check.call(ui.active_page == "forge" and ui.pages.forge.visible, "forge ui: navigating opens ForgePage")
@@ -103,7 +103,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(ui.pages.forge.veranda_bar.visible and not ui.pages.forge.eave_bar.visible,
 		"forge ui: closing drawer restores panoramic veranda and hides eave rail")
 
-	# 4. 居所兵装页展示刀铭条，并可跳转锻坊刀铭与熔炉；未装配刀铭支持二段熔毁确认
+	# 4. 居所装备页展示刀铭条，并可跳转锻造坊刀铭与熔炉；未装配刀铭支持二段熔毁确认
 	ui.pages.forge.forge_action_requested.emit("forge_craft_inscription", "ironwall")
 	await tree.process_frame
 	var uid := int(model.snapshot().forge.rack[0].uid)
@@ -151,7 +151,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	ui._navigate("roster")
 	ui._select_hero("knight")
 	await tree.process_frame
-	check.call(ui.refs.roster_browser.inscription_label.text.contains("不动铭"),
+	check.call(ui.refs.roster_browser.inscription_label.text.contains("铁壁铭"),
 		"forge ui: residence equipment tab displays equipped inscription")
 	ui.pages.camp.forge_smelt_requested.emit("iron")
 	await tree.process_frame
@@ -176,7 +176,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 		"forge ui: expedition bar shows active team oil and remaining charges")
 
 	ui._navigate("forge")
-	# 7. 减动效模式同步到锻坊舞台并立即收束活动补间
+	# 7. 减动效模式同步到锻造坊舞台并立即收束活动补间
 	ui.pages.forge.open_station("smelt")
 	ui.pages.forge.set_motion_enabled(false)
 	check.call(not ui.pages.forge.stage.motion_enabled and ui.pages.forge._drawer_tween == null and ui.pages.forge._folio_tween == null,

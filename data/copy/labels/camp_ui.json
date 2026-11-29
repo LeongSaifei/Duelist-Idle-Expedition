@@ -6,11 +6,11 @@
 		"闻本阵兴旺，特来投奔！"
 	],
 	"camp_management.room_tips": {
-		"store": "前往[[term:CAMP_HALLS_FULL/store]]",
-		"expansion": "前往[[term:CAMP_HALLS_FULL/expansion]]",
-		"visitors": "前往[[term:CAMP_HALLS_FULL/visitors]]",
-		"neighbors": "前往[[term:CAMP_HALLS_FULL/neighbors]]",
-		"shop": "前往[[term:CAMP_HALLS_FULL/shop]]"
+		"store": "前往[[term:CAMP_HALLS/store]]",
+		"expansion": "前往[[term:CAMP_HALLS/expansion]]",
+		"visitors": "前往[[term:CAMP_HALLS/visitors]]",
+		"neighbors": "前往[[term:CAMP_HALLS/neighbors]]",
+		"shop": "前往[[term:PAGE_NAMES/shop]]"
 	},
 	"camp_recruit_dossier.talent_names": {
 		"hp": "体质",
@@ -27,30 +27,30 @@
 		],
 		"forge": [
 			"野火铁匠棚",
-			"红砖水车锻坊",
+			"红砖水车锻造坊",
 			"重铁名匠工坊",
 			"[[term:FORGE_STATIONS/smelt]]军器铁厂",
 			"双塔神锻大炉"
 		],
 		"camp": [
 			"草创营舍",
-			"瓦舍[[term:PAGE_FULL/camp]]",
+			"瓦舍[[term:PAGE_NAMES/camp]]",
 			"[[term:GUILD_NAME]]居馆",
-			"山城[[term:PAGE_FULL/camp]]",
-			"天守[[term:PAGE_FULL/camp]]"
+			"山城[[term:PAGE_NAMES/camp]]",
+			"天守[[term:PAGE_NAMES/camp]]"
 		],
 		"achievements": [
 			"朱柱绘马亭",
 			"铜顶鸟居社殿",
 			"金阁绘马双层楼",
-			"朱金三重[[term:PAGE_SHORT/achievements]]塔",
+			"朱金三重[[term:PAGE_NAMES/achievements]]",
 			"金阁相轮大社殿"
 		],
 		"pvp": [
-			"木栅[[term:PAGE_SHORT/pvp]]场",
+			"木栅[[term:PAGE_NAMES/pvp]]",
 			"太鼓木台斗场",
-			"朱幡[[term:PAGE_SHORT/pvp]]大擂台",
-			"石垣[[term:PAGE_SHORT/pvp]]大擂台",
+			"朱幡[[term:PAGE_NAMES/pvp]]大擂台",
+			"石垣[[term:PAGE_NAMES/pvp]]大擂台",
 			"御前金幡大斗场"
 		]
 	},

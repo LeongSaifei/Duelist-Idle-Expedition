@@ -1,5 +1,5 @@
 extends RefCounted
-## Canonical contract for the Camp Calendar & Almanac (营地历书):
+## Canonical contract for the Camp Calendar & Almanac (历书):
 ## calendar geometry, view modes, occasion kinds, audio event kinds, chronicle/conditions/blessing schemas and validators.
 
 const VIEW_CALENDAR := "calendar"

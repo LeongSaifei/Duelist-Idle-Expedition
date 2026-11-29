@@ -1,6 +1,6 @@
 extends Control
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
-## 万屋商铺主页面（1120 × 700 和风万屋室内实景舞台 + 悬檐木额 + 三大差异化拟物工位）。
+## 商铺主页面（1120 × 700 和风商铺室内实景舞台 + 悬檐木额 + 三大差异化拟物工位）。
 ## - 日替特惠摊：绀青暖帘檐 + 绯红毛毡长案 + 四品漆座并列 + 红绳折价木札 + 手摇招财福铃
 ## - 常备百货架：双层厚杉木实木多宝格（行军补给六品 / 邻里风物四品）+ 层板前缘钉挂和纸价牌 + 竹筹案台
 ## - 回收寄售柜：绀青账台布 + 鉴物木盘 + 实时倾角黄铜天平 + 大福帐单收据 + 一键清冗余珍玩
@@ -68,7 +68,7 @@ var primary_seal_btn: Button
 var secondary_slot: HBoxContainer
 var stamp_fx: ShopCraftChrome.HankoStampFx
 
-# Proprietor Contextual QuickMenu ("阿铃 · 万屋掌柜", unified with CampNpcQuickMenu)
+# Proprietor Contextual QuickMenu ("阿铃 · 商铺掌柜", unified with CampNpcQuickMenu)
 var quick_menu: QuickMenu
 var _daylight := Vector3.ZERO
 var _env: Dictionary = {}
@@ -663,12 +663,10 @@ func _fill_daily_stall() -> void:
 	hl.add_theme_font_size_override("font_size", 13)
 	hl.add_theme_color_override("font_color", UI.INK)
 	tv.add_child(hl)
-	var dl := Label.new()
-	dl.text = String(cur.desc)
-	dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	Typography.apply(dl, &"body")
-	dl.add_theme_font_size_override("font_size", 12)
-	dl.add_theme_color_override("font_color", UI.MUTED)
+	var description := CopyCatalog.item_desc_for_rich_text(String(cur.target_id), String(cur.desc))
+	var dl := ResourceText.description_label(description, UI.MUTED, 12)
+	dl.name = "OfferDescription"
+	dl.role = &"body"
 	tv.add_child(dl)
 	sh.add_child(tv)
 
@@ -768,12 +766,10 @@ func _fill_staples_shelves() -> void:
 	var title := ResourceText.description_label(item_price, UI.INK, 13)
 	title.role = &"heading"
 	desc_col.add_child(title)
-	var dl := Label.new()
-	dl.text = String(sel_row.desc)
-	dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	Typography.apply(dl, &"body")
-	dl.add_theme_font_size_override("font_size", 11)
-	dl.add_theme_color_override("font_color", UI.MUTED)
+	var description := CopyCatalog.item_desc_for_rich_text(String(sel_row.id), String(sel_row.desc))
+	var dl := ResourceText.description_label(description, UI.MUTED, 11)
+	dl.name = "OfferDescription"
+	dl.role = &"body"
 	desc_col.add_child(dl)
 	row.add_child(desc_col)
 
@@ -817,7 +813,7 @@ func _fill_staples_shelves() -> void:
 		reason = GameText.shop_bag_ui("shop_page.fill_staples_shelves.reason_2", true) % (total - have_gold)
 	var sid := String(sel_row.id)
 	var sq := _staple_qty
-	_configure_seal(GameText.shop_bag_ui("shop_page.fill_staples_shelves") % [String(sel_row.name).left(4), sq], reason.is_empty(), GameText.shop_bag_ui("shop_page.fill_staples_shelves_2", true) % total, reason, func():
+	_configure_seal(GameText.shop_bag_ui("shop_page.fill_staples_shelves") % sq, reason.is_empty(), GameText.shop_bag_ui("shop_page.fill_staples_shelves_2", true) % total, reason, func():
 		sound_requested.emit("seal")
 		stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_daily_stall_2"))
 		stage.trigger_fx("staples", true)

@@ -111,6 +111,7 @@ export function setupHandoff(getEntry) {
       const title = document.createElement("span");
       title.textContent = `${entry.name} · ${entry.id || "无 ID"} · ${entry.state}`;
       const remove = document.createElement("button");
+      remove.className = "btn btn-sm btn-outline-secondary";
       remove.type = "button";
       remove.textContent = "移除";
       remove.setAttribute("aria-label", `移除 ${entry.name}`);

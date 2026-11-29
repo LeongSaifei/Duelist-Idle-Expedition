@@ -1,5 +1,5 @@
 extends Button
-## 《异闻博物帖》左页贴裱标本片（Codex 4.0）：
+## 《图鉴》左页贴裱标本片（Codex 4.0）：
 ## 三阶纸本工艺（墨拓未识 / 炭笔淡彩初遇 / 浮世绘泥金已录），零显性外描边，
 ## 以手工宣纸裱角、个体变奏木版画栖境与克制朱泥方印营造古籍贴画触感。
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")

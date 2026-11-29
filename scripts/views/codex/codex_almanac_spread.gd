@@ -4,7 +4,7 @@ extends Control
 ##   - 左页四目清净墨签（天象 12 / 锋面 5 / 节气 24 / 节庆 12，共 53 枚岁时印），四目皆零滚动一屏展印
 ##     其中二十四节气按春夏秋冬 4 行 × 6 枚圆形像素章整齐排布
 ##   - 右页为 224×98 时令浮世绘景窗（2× NEAREST）+ 居中 3× 朱印特写 + 邂逅条件（未遇亦明示）+
-##     天时祝福与风物札记（亲历或当令启封）+ 「营地历书 ›」双向直达
+##     天时祝福与风物札记（亲历或当令启封）+ 「历书 ›」双向直达
 
 signal almanac_requested()
 signal return_requested()
@@ -300,7 +300,7 @@ func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, foc
 	stage.stage_clicked.connect(pulse_active_entry)
 	right_page.add_child(stage)
 
-	# 标题行：条目名 + 朱砂/松青/石印状态章 + 右侧「营地历书 ›」直达
+	# 标题行：条目名 + 朱砂/松青/石印状态章 + 右侧「历书 ›」直达
 	var title_row := HBoxContainer.new()
 	title_row.name = "AlmanacDetailTitleRow"
 	title_row.add_theme_constant_override("separation", 8)

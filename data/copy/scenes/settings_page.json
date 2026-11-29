@@ -1,6 +1,6 @@
 {
 	"Navigation/Body/BrandHeader/Brand": {
-		"text": "旅途[[term:PAGE_SHORT/settings]]"
+		"text": "[[term:PAGE_NAMES/settings]]"
 	},
 	"Navigation/Body/Categories/Display": {
 		"text": "显示偏好"
@@ -112,7 +112,7 @@
 		"text": "今日日期与天气"
 	},
 	"Main/Body/Pages/Almanac/Content/SummaryHeader/OpenAlmanacButton": {
-		"text": "完整[[term:PAGE_SHORT/almanac]]"
+		"text": "完整[[term:PAGE_NAMES/almanac]]"
 	},
 	"Main/Body/Pages/Almanac/Content/Summary/WeatherBadge/Box/Cadence": {
 		"text": "20 分/日"
@@ -252,49 +252,49 @@
 		"text": "1"
 	},
 	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/0/Action": {
-		"text": "[[term:PAGE_FULL/expedition]]地图"
+		"text": "[[term:PAGE_NAMES/expedition]]"
 	},
 	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/1/Key": {
 		"text": "2"
 	},
 	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/1/Action": {
-		"text": "[[term:PAGE_FULL/roster]]与[[term:GUILD_NAME]]"
+		"text": "[[term:PAGE_NAMES/roster]]"
 	},
 	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/2/Key": {
 		"text": "3"
 	},
 	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/2/Action": {
-		"text": "[[term:PAGE_FULL/camp]]管理"
+		"text": "[[term:PAGE_NAMES/camp]]"
 	},
 	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/3/Key": {
 		"text": "4"
 	},
 	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/3/Action": {
-		"text": "[[term:PAGE_FULL/pvp]]"
+		"text": "[[term:PAGE_NAMES/pvp]]"
 	},
 	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/4/Key": {
 		"text": "5"
 	},
 	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/4/Action": {
-		"text": "旅途[[term:PAGE_SHORT/settings]]"
+		"text": "[[term:PAGE_NAMES/settings]]"
 	},
 	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/5/Key": {
 		"text": "6"
 	},
 	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/5/Action": {
-		"text": "[[term:PAGE_FULL/achievements]]"
+		"text": "[[term:PAGE_NAMES/achievements]]"
 	},
 	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/6/Key": {
 		"text": "7"
 	},
 	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/6/Action": {
-		"text": "[[term:SETTLEMENT_NAME]][[term:PAGE_SHORT/almanac]]"
+		"text": "[[term:PAGE_NAMES/almanac]]"
 	},
 	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/7/Key": {
 		"text": "8"
 	},
 	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/7/Action": {
-		"text": "异闻[[term:PAGE_SHORT/codex]]"
+		"text": "[[term:PAGE_NAMES/codex]]"
 	},
 	"Main/Body/Pages/Controls/Content/ActionCards/CameraCard/Body/Heading": {
 		"text": "页内与镜头"
@@ -309,7 +309,7 @@
 		"text": "WASD"
 	},
 	"Main/Body/Pages/Controls/Content/ActionCards/CameraCard/Body/1/Action": {
-		"text": "[[term:PAGE_FULL/camp]]与[[term:PAGE_FULL/roster]]漫游"
+		"text": "[[term:PAGE_NAMES/camp]]与[[term:PAGE_NAMES/roster]]漫游"
 	},
 	"Main/Body/Pages/Controls/Content/ActionCards/CameraCard/Body/2/Key": {
 		"text": "滚轮"

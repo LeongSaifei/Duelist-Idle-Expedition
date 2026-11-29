@@ -1,5 +1,5 @@
 extends SceneTree
-## Isolated visual capture tool for Backpack ("随身行囊"), Yorozuya Shop ("万屋商铺"), and 32x32 Pixel Item Icons.
+## Isolated visual capture tool for Backpack ("行囊"), Yorozuya Shop ("商铺"), and 32x32 Pixel Item Icons.
 ## Captures 9 real screenshots into .local/artifacts/bag-shop/ without touching player saves.
 
 const MainScene = preload("res://scenes/main.tscn")
@@ -82,7 +82,7 @@ func _run() -> void:
 	ui.render(m.snapshot())
 	await _settle()
 
-	# 1. Desktop CampDock showing top bar "行囊 · 图鉴 · 战斗" + town "万屋" building
+	# 1. Desktop CampDock showing top bar "行囊 · 图鉴 · 战斗" + town "商铺" building
 	await _snap(root, folder + "01_camp_dock_entries.png")
 
 	# 2. BagPage All Items (Paulownia cubby chest + Washi appraisal slip)

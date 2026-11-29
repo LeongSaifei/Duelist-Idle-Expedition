@@ -1,3 +1,4 @@
+import { element as tag } from "./dom.js";
 const titles = {
   ambient: "闲谈",
   choice: "支持这方的选项",
@@ -67,8 +68,6 @@ const groups = {
   npc_lessons: "技艺请教",
   social_pairs: "邻里闲谈",
 };
-const tag = (name, text) =>
-  Object.assign(document.createElement(name), { textContent: text ?? "" });
 const title = (k) => titles[k] ?? k;
 function edit(parent, name, value, callback, options = {}) {
   const label = tag("label");

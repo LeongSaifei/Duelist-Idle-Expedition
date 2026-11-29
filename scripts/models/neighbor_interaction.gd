@@ -320,7 +320,7 @@ class Visit:
 			row["venue_last"] = moment_tag.substr(0, 24)
 			block["venue_visits"] = int(block.get("venue_visits", 0)) + 1
 			custom_line = String(venue.get("line", ""))
-			reward_parts = model._grant_resource_bundle(CampNpcs.scale_reward(venue.get("reward", {}), CampNpcs.reward_mult_for("venue", prev_level)), CopyFormat.meta(String(venue.get("venue_label", GameText.npc_interactions("camp_npcs.venue_label"))), String(npc.name)))
+			reward_parts = model._grant_resource_bundle(CampNpcs.scale_reward(venue.get("reward", {}), CampNpcs.reward_mult_for("venue", prev_level)), CopyFormat.meta(String(venue.get("venue_label", CampNpcs.venue_label(moment_tag))), String(npc.name)))
 
 
 	func _greet(model: RefCounted) -> void:

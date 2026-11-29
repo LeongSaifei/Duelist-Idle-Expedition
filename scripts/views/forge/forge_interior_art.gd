@@ -1,6 +1,6 @@
 @tool
 extends RefCounted
-## High-craft 560x350 Forge Workshop interior compositor ("兵装锻坊室内").
+## High-craft 560x350 Forge Workshop interior compositor ("锻造坊室内").
 ## Composites live seasonal & daylight exterior sky behind transparent clerestory lattice cutouts
 ## with offline-crafted pixel art (smithy_base.png + camp-tier upgrade overlays), rendered at exact
 ## 2x TEXTURE_FILTER_NEAREST on the fixed 1120x700 canvas.

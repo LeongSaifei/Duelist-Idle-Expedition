@@ -42,6 +42,14 @@ def read_terms(root):
             terms[bucket] = json.loads(literal)
     items = json.loads((root / ITEM_NAMES).read_text(encoding="utf-8"))
     terms.update({f"ITEMS/{key}": value for key, value in items.items()})
+    # Venue labels point to the same page or hall names used by the game.
+    venues = re.search(r"^const CAMP_VENUE_NAMES := \{(.*?)\n\}", source, re.M | re.S)
+    if venues:
+        entry = rf'"(\w+)": (\w+)\["(\w+)"\](?: \+ ({QUOTED}))?'
+        for venue, bucket, key, suffix in re.findall(entry, venues[1]):
+            terms[f"CAMP_VENUE_NAMES/{venue}"] = terms[f"{bucket}/{key}"] + (
+                json.loads(suffix) if suffix else ""
+            )
     return terms
 
 
@@ -84,6 +92,8 @@ DESCRIPTION_FIELDS = {
         "heroes": {"detail", "role"},
     },
     "data/camp_npcs.json": {
+        "base": {"facility_label"},
+        "extra": {"facility_label"},
         "keepsakes": {"passive_text", "equip_text"},
     },
 }

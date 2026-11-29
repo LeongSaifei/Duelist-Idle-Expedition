@@ -15,7 +15,7 @@
 		"text": "库存"
 	},
 	"Root/ContentMargin/Body/Footer/ExpeditionButton": {
-		"text": "[[term:PAGE_FULL/expedition]]"
+		"text": "[[term:PAGE_NAMES/expedition]]"
 	},
 	"Root/ContentMargin/Body/Footer/ExpandButton": {
 		"text": "展开"

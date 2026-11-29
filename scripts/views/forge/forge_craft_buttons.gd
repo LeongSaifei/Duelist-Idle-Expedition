@@ -1,6 +1,6 @@
 class_name ForgeCraftButtons
 extends RefCounted
-## Bespoke Japanese pixel-craft button, stamp & smithy artifact renderer for ForgePage ("兵装锻坊").
+## Bespoke Japanese pixel-craft button, stamp & smithy artifact renderer for ForgePage ("锻造坊").
 ## Zero outer wireframes: stepped 2px wood/washi/iron/cinnabar materiality, cast AO shadows,
 ## embossed brass rivets, and top directional highlights matching CampCraftButtons & Residence Hall.
 

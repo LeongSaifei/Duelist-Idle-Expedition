@@ -278,7 +278,7 @@ static func build_resident_specs(anchors: Dictionary, tier: int) -> Array[Dictio
 				"evening_active": false, "can_parasol": true, "parasol_style": 3, "admires_sky": true, "moon_viewer": true,
 			})
 
-	# 2. 兵装 (Forge): Blacksmith + Ore apprentice from Lv.1 (living smithy scenery!)
+	# 2. 装备 (Forge): Blacksmith + Ore apprentice from Lv.1 (living smithy scenery!)
 	if anchors.has("forge"):
 		var a: Dictionary = anchors.forge
 		specs.append({
@@ -435,7 +435,7 @@ static func build_resident_specs(anchors: Dictionary, tier: int) -> Array[Dictio
 				"evening_active": false, "admires_sky": true, "firefly_chaser": true, "child_prop": "pinwheel",
 			})
 
-	# 5. 竞技场 (Pvp): Sparring fighters in hakama, War drummer, Cheering child & Elder spectator
+	# 5. 道场 (Pvp): Sparring fighters in hakama, War drummer, Cheering child & Elder spectator
 	if anchors.has("pvp"):
 		var a: Dictionary = anchors.pvp
 		var stage_y: float = a.stage_y

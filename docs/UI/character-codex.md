@@ -1,8 +1,8 @@
 # 角色图鉴 · 图录数据与旧居所怪物页说明
 
-[界面文档](README.md) · [异闻图鉴](codex-system-design.md) · [旅团整备](roster-preparation.md) · [美术资料](../animation/README.md)
+[界面文档](README.md) · [图鉴](codex-system-design.md) · [旅团整备](roster-preparation.md) · [美术资料](../animation/README.md)
 
-> 现行游戏已将图鉴独立为第 8 页 **异闻图鉴**（营地顶栏「图鉴」标签 / 快捷键 `8`，详见 [异闻图鉴系统设计](codex-system-design.md)）；居所（`residence_page.gd`）已移除旧版怪物页（`monster_page`），专注旅团整备，并在人物档案中提供「查看异闻传记」直达图鉴。本页保留角色名称表、展示文案、图录资源与独立画廊组件（`enemy_gallery.tscn`）的维护说明。
+> 现行游戏已将图鉴独立为第 8 页 **图鉴**（营地顶栏「图鉴」标签 / 快捷键 `8`，详见 [图鉴系统设计](codex-system-design.md)）；居所（`residence_page.gd`）已移除旧版怪物页（`monster_page`），专注旅团整备，并在人物档案中提供「查看异闻传记」直达图鉴。本页保留角色名称表、展示文案、图录资源与独立画廊组件（`enemy_gallery.tscn`）的维护说明。
 
 ## 怪物档案
 
@@ -12,7 +12,7 @@
 
 ## 数据与资源
 
-角色正式名、一级阵营和二级系谱以 `docs/animation/sprite/sprite_list.xlsx` 为唯一来源。修改表格后执行 `python3 tools/sprite_cleanup/sync_character_names.py`，生成 `scripts/models/character_names.gd`；`--check` 校验名称同步和完整图录覆盖。招贤馆、居所、远征、战斗与异闻图鉴统一按 `visual_id` 显示此表中的唯一正式名（历史存档随机 `nickname` 仅保留结构兼容，不再用于显示）；职业、系谱、立绘与 50 位可招募角色完整对照见 [术语词典与文案规范](../GLOSSARY.md)。
+角色正式名、一级阵营和二级系谱以 `docs/animation/sprite/sprite_list.xlsx` 为唯一来源。修改表格后执行 `python3 tools/sprite_cleanup/sync_character_names.py`，生成 `scripts/models/character_names.gd`；`--check` 校验名称同步和完整图录覆盖。招贤馆、居所、远征、战斗与图鉴统一按 `visual_id` 显示此表中的唯一正式名（历史存档随机 `nickname` 仅保留结构兼容，不再用于显示）；职业、系谱、立绘与 50 位可招募角色完整对照见 [术语词典与文案规范](../GLOSSARY.md)。
 
 `data/character_almanac.json` 保存按完整 ID 区分的展示文案：`summary`、`role`、`skill_name`、`skill`、`advice`、`story`，可选 `action` 指定代表动作。定位、招式和故事属于图鉴设定文案，不写入战斗模型，也不从图像推断生命、伤害、价格或概率。居所使用远征配置计算首次遭遇值。
 
@@ -22,4 +22,4 @@
 
 ## 在编辑器中修改
 
-- 独立的 `enemy_gallery.tscn` 供美术预览与动作检查使用，通过 `character_portrait.gd` 共用程序山水背景（早期独立插画封面 `assets/ui/cards/` 与居所旧怪物页 `monster_page` 均已随全像素化与独立《异闻博物帖》退役清理）。
+- 独立的 `enemy_gallery.tscn` 供美术预览与动作检查使用，通过 `character_portrait.gd` 共用程序山水背景（早期独立插画封面 `assets/ui/cards/` 与居所旧怪物页 `monster_page` 均已随全像素化与独立《图鉴》退役清理）。

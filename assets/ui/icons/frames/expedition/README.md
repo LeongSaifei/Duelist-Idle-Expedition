@@ -20,11 +20,11 @@
 | `start` | 出征 | [start.png](start.png) |
 | `retry` | 重试关卡 | [retry.png](retry.png) |
 | `retreat` | 撤离战斗 | [retreat.png](retreat.png) |
-| `expedition_pass` | 风语林地 · 纵深推进 | [expedition_landmarks.png](expedition_landmarks.png) |
-| `expedition_duel` | 风语林地 · 区域决斗 | [expedition_landmarks.png](expedition_landmarks.png) |
-| `expedition_outpost` | 风语林地 · 外围巡哨 | [expedition_landmarks.png](expedition_landmarks.png) |
-| `expedition_camp` | 风语林地 · 前锋营寨 | [expedition_landmarks.png](expedition_landmarks.png) |
-| `expedition_supply` | 风语林地 · 补给截断 | [expedition_landmarks.png](expedition_landmarks.png) |
+| `expedition_pass` | 风林 · 纵深推进 | [expedition_landmarks.png](expedition_landmarks.png) |
+| `expedition_duel` | 风林 · 区域决斗 | [expedition_landmarks.png](expedition_landmarks.png) |
+| `expedition_outpost` | 风林 · 外围巡哨 | [expedition_landmarks.png](expedition_landmarks.png) |
+| `expedition_camp` | 风林 · 前锋营寨 | [expedition_landmarks.png](expedition_landmarks.png) |
+| `expedition_supply` | 风林 · 补给截断 | [expedition_landmarks.png](expedition_landmarks.png) |
 | `expedition_landmark_sheet` | 远征像素地标母版 | [expedition_landmarks.png](expedition_landmarks.png) |
 | `expedition_highland_outpost` | 琥珀荒原 · 外围巡哨 | [expedition_landmarks.png](expedition_landmarks.png) |
 | `expedition_highland_pass` | 琥珀荒原 · 纵深推进 | [expedition_landmarks.png](expedition_landmarks.png) |

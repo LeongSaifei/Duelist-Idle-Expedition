@@ -1,5 +1,5 @@
 extends SceneTree
-## Isolated visual capture tool for the redesigned Japanese Craft Forge Workshop ("兵装锻坊").
+## Isolated visual capture tool for the redesigned Japanese Craft Forge Workshop ("锻造坊").
 ## Captures 9 real screenshots into .local/artifacts/forge-workshop/ without touching player saves.
 
 const MainScene = preload("res://scenes/main.tscn")

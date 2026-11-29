@@ -91,74 +91,45 @@ const PAGE_ORDER: Array[String] = [
 	"shop",
 ]
 
-const PAGE_SHORT := {
+## 页面和建筑共用同一个名称，键名同时用于导航、窗口和营地。
+const PAGE_NAMES := {
 	"expedition": "远征",
 	"roster": "居所",
 	"camp": "本阵",
-	"pvp": "演武",
+	"pvp": "道场",
 	"settings": "设置",
-	"achievements": "功绩",
-	"almanac": "历书",
-	"codex": "图鉴",
-	"forge": "兵装",
-	"bag": "行囊",
-	"shop": "万屋",
-}
-
-const PAGE_FULL := {
-	"expedition": "远征",
-	"roster": "居所",
-	"camp": "本阵",
-	"pvp": "演武道场",
-	"settings": "案头书斋",
 	"achievements": "功绩阁",
 	"almanac": "历书",
-	"codex": "异闻博物帖",
+	"codex": "图鉴",
 	"forge": "锻造坊",
 	"bag": "行囊",
 	"shop": "商铺",
 }
 
-const FACILITY_PLAQUES := {
-	"roster": "居所",
-	"forge": "兵装",
-	"camp": "本阵",
-	"achievements": "功绩阁",
-	"pvp": "演武道场",
-	"shop": "万屋",
-}
+const EQUIPMENT_NAME := "装备"
 
-## 本阵室内子厅（关键处留和风特色「本阵 / 茶亭 / 万屋」，去生僻词）
-const CAMP_HALLS_FULL := {
+## 本阵各厅的名称。
+const CAMP_HALLS := {
 	"expansion": "主殿",
 	"store": "库房",
 	"visitors": "招贤馆",
 	"neighbors": "茶亭",
-	"shop": "万屋",
-}
-
-const CAMP_HALLS_SHORT := {
-	"expansion": "主殿",
-	"store": "库房",
-	"visitors": "招贤",
-	"neighbors": "茶亭",
-	"shop": "万屋",
 }
 
 ## NPC 作息场所 ID 对应玩家可见的正式页面或厅名。
 const CAMP_VENUE_NAMES := {
-	"courtyard": PAGE_FULL["camp"] + "庭院",
-	"storehouse": CAMP_HALLS_FULL["store"],
-	"teahouse": CAMP_HALLS_FULL["visitors"],
-	"residence": PAGE_FULL["roster"],
-	"dojo": PAGE_FULL["pvp"],
-	"shrine": PAGE_FULL["achievements"],
-	"veranda": CAMP_HALLS_FULL["neighbors"],
-	"forge": PAGE_FULL["forge"],
-	"shop": PAGE_FULL["shop"],
+	"courtyard": PAGE_NAMES["camp"] + "庭院",
+	"storehouse": CAMP_HALLS["store"],
+	"teahouse": CAMP_HALLS["visitors"],
+	"residence": PAGE_NAMES["roster"],
+	"dojo": PAGE_NAMES["pvp"],
+	"shrine": PAGE_NAMES["achievements"],
+	"veranda": CAMP_HALLS["neighbors"],
+	"forge": PAGE_NAMES["forge"],
+	"shop": PAGE_NAMES["shop"],
 }
 
-## 兵装锻坊四工位 & 万屋四工位
+## 锻造坊和商铺的工位
 const FORGE_STATIONS := {
 	"smelt": "熔炉",
 	"inscriptions": "刀铭",
@@ -231,12 +202,12 @@ const VERBS := {
 	"use": "使用",
 }
 
-## ── 8. 行囊 / 万屋物品与锻坊正式名（单真相源：物品统一 4 字，刀铭统一 3 字）────
+## ── 8. 行囊、商铺与锻造坊的物品正式名────
 static var ITEMS: Dictionary = preload("res://data/copy/item_names.json").data
 
 # 刀铭配方基础名。实体刀铭名称由 CopyFormat.inscription_name() 加上阶数。
 const INSCRIPTIONS := {
-	"ironwall": "不动铭",
+	"ironwall": "铁壁铭",
 	"gale": "疾风铭",
 	"farshot": "穿云铭",
 	"ember": "炎纹铭",
@@ -258,42 +229,42 @@ const DOCTRINES := {
 	"provisions": "药油调制",
 }
 
-## ── 9. 36 件挚友信物正式名（全 4 字和风雅称，零资材撞词）──────────────────────
+## ── 9. 36 件挚友信物正式名（零资材撞词）──────────────────────
 const KEEPSAKES := {
-	"ks_innkeeper_osuzu": "黄杨算盘",
-	"ks_blacksmith_genzo": "红炉铁印",
-	"ks_storyteller_soan": "评书折扇",
-	"ks_shrine_kaede": "神乐巫铃",
+	"ks_innkeeper_osuzu": "木算盘",
+	"ks_blacksmith_genzo": "铁匠印章",
+	"ks_storyteller_soan": "说书折扇",
+	"ks_shrine_kaede": "祈福铃",
 	"ks_child_komame": "彩纸风车",
 	"ks_watchman_tetsuzo": "巡夜铜灯",
-	"ks_pet_mikan": "招财猫铃",
-	"ks_pet_kohaku": "编绳犬圈",
-	"ks_tea_maiden_hotaru": "樱花茶簪",
-	"ks_monk_genkai": "古檀禅珠",
-	"ks_herbalist_chizuru": "百草香囊",
-	"ks_drummer_raizo": "演武太鼓",
-	"ks_carpenter_tatsukichi": "栋梁墨斗",
+	"ks_pet_mikan": "小猫铃铛",
+	"ks_pet_kohaku": "小狗项圈",
+	"ks_tea_maiden_hotaru": "樱花发簪",
+	"ks_monk_genkai": "檀木念珠",
+	"ks_herbalist_chizuru": "草药香包",
+	"ks_drummer_raizo": "道场战鼓",
+	"ks_carpenter_tatsukichi": "木工墨斗",
 	"ks_child_koume": "金箔纸鹤",
-	"ks_steward_kurobe": "黄铜仓钥",
-	"ks_well_goro": "青竹水瓢",
-	"ks_neighbor_oharu": "蓝染织巾",
-	"ks_tea_elder_moku": "窑变茶碗",
-	"ks_story_child_kanta": "绘卷木剑",
-	"ks_forge_hand_shinta": "赤铜原矿",
-	"ks_sparrer_kenji": "白布缠带",
-	"ks_snow_worker_yohei": "老杉炭夹",
-	"ks_snow_child_yuki": "琉璃雪兔",
+	"ks_steward_kurobe": "库房钥匙",
+	"ks_well_goro": "竹水瓢",
+	"ks_neighbor_oharu": "蓝布手巾",
+	"ks_tea_elder_moku": "陶茶碗",
+	"ks_story_child_kanta": "小木剑",
+	"ks_forge_hand_shinta": "铜矿石",
+	"ks_sparrer_kenji": "白布护腕",
+	"ks_snow_worker_yohei": "夹炭钳",
+	"ks_snow_child_yuki": "玻璃雪兔",
 	"ks_leaf_woman_akine": "红枫书签",
-	"ks_taiko_master_jin": "桧木鼓槌",
+	"ks_taiko_master_jin": "木鼓槌",
 	"ks_herb_grandma_sae": "银杏药罐",
-	"ks_bellows_boy_toru": "铜嘴火折",
+	"ks_bellows_boy_toru": "火折子",
 	"ks_arena_kid_ryota": "道场小旗",
-	"ks_market_woman_kayo": "行商砝码",
-	"ks_guard_toranosuke": "城门腰札",
-	"ks_lantern_ayane": "朱漆灯坠",
-	"ks_arena_master_gan": "磐石功印",
-	"ks_wandering_monk_ku": "星纹锡杖",
-	"ks_banner_man_kage": "织金旗穗",
+	"ks_market_woman_kayo": "秤砣",
+	"ks_guard_toranosuke": "城门通行牌",
+	"ks_lantern_ayane": "红漆灯坠",
+	"ks_arena_master_gan": "石印章",
+	"ks_wandering_monk_ku": "星纹手杖",
+	"ks_banner_man_kage": "金线旗穗",
 	"ks_noble_lady_fuji": "紫藤香盒",
 	"ks_festival_child_maru": "金鱼面具",
 }
@@ -385,6 +356,60 @@ const REGIONS: Array[String] = [
 
 ## ── 12. 淘汰漂移词映射（供静态检查脚本与单测共享，严禁回流至界面文案）─────────
 const RETIRED_TERMS := {
+	"干松木捆": "松木捆",
+	"时之沙漏": "加速沙漏",
+	"招财御守": "招财符",
+	"百工材箱": "材料箱",
+	"洗练木符": "天赋洗练符",
+	"寻珍军令": "寻宝符",
+	"淬锋玉砂": "刀铭省料砂",
+	"祈候线香": "祈材线香",
+	"雅客茶帖": "招贤帖",
+	"军阵鼓令": "护油战鼓",
+	"桂花秋酿": "桂花酒",
+	"宇治茶匣": "茶叶礼盒",
+	"京果礼盒": "点心礼盒",
+	"名匠砥石": "磨刀石",
+	"桧木福犬": "木雕小狗",
+	"樱饼木盒": "樱花年糕",
+	"硝子风铃": "玻璃风铃",
+	"莳绘印笼": "描金药匣",
+	"唐锦茶入": "锦纹茶罐",
+	"琥珀根付": "琥珀挂坠",
+	"古镜残片": "古铜镜碎片",
+	"樱雪团扇": "樱花团扇",
+	"流萤竹笼": "萤火虫竹笼",
+	"红叶漆梳": "红叶木梳",
+	"霜雪勾玉": "雪纹玉坠",
+	"黄杨算盘": "木算盘",
+	"红炉铁印": "铁匠印章",
+	"评书折扇": "说书折扇",
+	"神乐巫铃": "祈福铃",
+	"招财猫铃": "小猫铃铛",
+	"编绳犬圈": "小狗项圈",
+	"樱花茶簪": "樱花发簪",
+	"古檀禅珠": "檀木念珠",
+	"百草香囊": "草药香包",
+	"演武太鼓": "道场战鼓",
+	"栋梁墨斗": "木工墨斗",
+	"黄铜仓钥": "库房钥匙",
+	"青竹水瓢": "竹水瓢",
+	"蓝染织巾": "蓝布手巾",
+	"窑变茶碗": "陶茶碗",
+	"绘卷木剑": "小木剑",
+	"赤铜原矿": "铜矿石",
+	"白布缠带": "白布护腕",
+	"老杉炭夹": "夹炭钳",
+	"琉璃雪兔": "玻璃雪兔",
+	"桧木鼓槌": "木鼓槌",
+	"铜嘴火折": "火折子",
+	"行商砝码": "秤砣",
+	"城门腰札": "城门通行牌",
+	"朱漆灯坠": "红漆灯坠",
+	"磐石功印": "石印章",
+	"星纹锡杖": "星纹手杖",
+	"织金旗穗": "金线旗穗",
+	"不动铭": "铁壁铭",
 	"晶尘": "星尘",
 	"圣灰": "灵灰",
 	"琥珀脂": "琥珀",
@@ -394,10 +419,28 @@ const RETIRED_TERMS := {
 	"圣职": "祈师",
 	"统领": "统帅",
 	"守望": "统帅",
-	"竞技场": "演武道场",
-	"兵装炉坊": "兵装锻坊",
-	"兵装工坊": "兵装锻坊",
-	"兵装二炉": "兵装锻坊",
+	"竞技场": "道场",
+	"演武道场": "道场",
+	"演武": "道场",
+	"案头书斋": "设置",
+	"旅途设置": "设置",
+	"功绩": "功绩阁",
+	"营地历书": "历书",
+	"异闻博物帖": "图鉴",
+	"异闻博物贴": "图鉴",
+	"异闻图鉴": "图鉴",
+	"兵装锻造坊": "锻造坊",
+	"兵装锻坊": "锻造坊",
+	"锻坊": "锻造坊",
+	"兵装": "锻造坊",
+	"随身行囊": "行囊",
+	"万屋商铺": "商铺",
+	"万物商铺": "商铺",
+	"万屋": "商铺",
+	"杂货铺": "商铺",
+	"兵装炉坊": "锻造坊",
+	"兵装工坊": "锻造坊",
+	"兵装二炉": "锻造坊",
 	"成就册": "功绩阁",
 	"功绩绘马阁": "功绩阁",
 	"背包": "行囊",
@@ -409,14 +452,14 @@ const RETIRED_TERMS := {
 	"旅店女将": "万屋女将",
 	"万屋掌柜": "万屋女将",
 	"演武小迷弟": "演武学童",
-	"琥珀算盘": "黄杨算盘",
-	"编绳小狗项圈": "编绳犬圈",
-	"绘本勇者木剑": "绘卷木剑",
+	"琥珀算盘": "木算盘",
+	"编绳小狗项圈": "小狗项圈",
+	"绘本勇者木剑": "小木剑",
 	"道场涂鸦战旗": "道场小旗",
-	"宇治煎茶匣": "宇治茶匣",
-	"京果子礼盒": "京果礼盒",
-	"名匠砥石匣": "名匠砥石",
-	"樱吹雪团扇": "樱雪团扇",
+	"宇治煎茶匣": "茶叶礼盒",
+	"京果子礼盒": "点心礼盒",
+	"磨刀石匣": "磨刀石",
+	"樱吹雪团扇": "樱花团扇",
 	"烤热蜜柑": "烤热蜜橘",
 	"风语林地": "风林",
 	"普请": "扩建",
@@ -425,7 +468,7 @@ const RETIRED_TERMS := {
 	"招贤茶寮": "招贤馆",
 	"町街茶亭": "茶亭",
 	"邻里茶话": "茶亭",
-	"万屋货摊": "万屋",
+	"万屋货摊": "商铺",
 	"日替": "特惠",
 	"回收典当": "寄售",
 	"本境已筑成": "当前上限已满",
@@ -456,13 +499,28 @@ const RETIRED_TERMS := {
 	"战备司库": "药油调制",
 }
 
+## These words are retired as navigation labels. In running prose they can
+## still describe a deed or the act of martial practice.
+const RETIRED_STANDALONE_PAGE_NAMES := ["功绩", "演武"]
+static var _retired_page_label_pattern := RegEx.create_from_string("(?<!\\p{Han})(?:功绩|演武)(?!\\p{Han})|(?:功绩|演武)(?=页面|入口|按钮|牌匾|窗口|界面)")
+
+
+static func has_retired_term(text: String, term: String) -> bool:
+	if term in RETIRED_STANDALONE_PAGE_NAMES:
+		for hit in _retired_page_label_pattern.search_all(text):
+			if hit.get_string() == term:
+				return true
+		return false
+	if term == "万屋":
+		return text.replace(NPC_TITLES["innkeeper_osuzu"], "").contains(term)
+	return text.contains(term)
+
 
 ## Resolves explicit references before any caller fills positional or named parameters.
 static var _term_pattern := RegEx.create_from_string("\\[\\[term:([A-Z_]+)(?:/([a-zA-Z0-9_]+))?\\]\\]")
 static var _term_sources := {
-	"RESOURCES": RESOURCES, "JOBS": JOBS, "PAGE_SHORT": PAGE_SHORT, "PAGE_FULL": PAGE_FULL,
-	"FACILITY_PLAQUES": FACILITY_PLAQUES, "CAMP_HALLS_FULL": CAMP_HALLS_FULL,
-	"CAMP_HALLS_SHORT": CAMP_HALLS_SHORT, "CAMP_VENUE_NAMES": CAMP_VENUE_NAMES,
+	"RESOURCES": RESOURCES, "JOBS": JOBS, "PAGE_NAMES": PAGE_NAMES,
+	"CAMP_HALLS": CAMP_HALLS, "CAMP_VENUE_NAMES": CAMP_VENUE_NAMES, "EQUIPMENT_NAME": EQUIPMENT_NAME,
 	"FORGE_STATIONS": FORGE_STATIONS, "SHOP_STATIONS": SHOP_STATIONS,
 	"TALENT_TIERS": TALENT_TIERS, "STATS": STATS, "VERBS": VERBS,
 	"ITEMS": ITEMS, "INSCRIPTIONS": INSCRIPTIONS, "OILS": OILS, "DOCTRINES": DOCTRINES,
@@ -546,9 +604,9 @@ static func resource_tip(id: String) -> String:
 	return String(RESOURCE_SHORT_TIPS.get(id, resource_name(id)))
 
 
-## 供 ResourceText 内联图标匹配使用的正则：排除「琥珀根付」「琥珀石像」「琥珀清酒」与旧称「柴犬琥珀」误匹配。
+## 供 ResourceText 内联图标匹配使用的正则：排除「琥珀挂坠」「琥珀石像」「琥珀清酒」与旧称「柴犬琥珀」误匹配。
 static func resource_regex_pattern() -> String:
-	return "(?<!柴犬)(金币|木材|铁锭|兽皮|星尘|灵灰|琥珀|秘银)(?!根付|石像|清酒)"
+	return "(?<!柴犬)(金币|木材|铁锭|兽皮|星尘|灵灰|琥珀|秘银)(?!挂坠|根付|石像|清酒)"
 
 
 static func is_known_job(id: String) -> bool:
@@ -563,37 +621,26 @@ static func job_material(id: String) -> String:
 	return String(JOB_MATERIALS.get(id, ""))
 
 
-static func page_short(key: String) -> String:
-	return String(PAGE_SHORT.get(key, key))
-
-
-static func page_full(key: String) -> String:
-	return String(PAGE_FULL.get(key, page_short(key)))
+static func page_name(key: String) -> String:
+	return String(PAGE_NAMES.get(key, key))
 
 
 static func page_names_map() -> Dictionary:
-	return PAGE_SHORT.duplicate()
+	return PAGE_NAMES.duplicate()
 
 
 static func window_title(page_key: String) -> String:
-	var label := page_full(page_key)
-	if label.is_empty():
-		return GAME_TITLE
-	return Spacing.join_parts([GAME_TITLE, label])
+	return Spacing.join_parts([GAME_TITLE, page_name(page_key)])
 
 
-static func facility_plaque(key: String) -> String:
-	return String(FACILITY_PLAQUES.get(key, page_short(key)))
-
-
-static func camp_hall_name(room_key: String, short := false) -> String:
-	if short:
-		return String(CAMP_HALLS_SHORT.get(room_key, room_key))
-	return String(CAMP_HALLS_FULL.get(room_key, room_key))
+static func camp_hall_name(room_key: String) -> String:
+	if room_key == "shop":
+		return page_name("shop")
+	return String(CAMP_HALLS.get(room_key, room_key))
 
 
 static func camp_venue_name(venue_id: String) -> String:
-	return String(CAMP_VENUE_NAMES.get(venue_id, "营地"))
+	return String(CAMP_VENUE_NAMES.get(venue_id, SETTLEMENT_NAME))
 
 
 static func forge_station_name(station_key: String) -> String:
@@ -692,7 +739,7 @@ static func validate_self() -> Array[String]:
 		if not RESOURCES.has(String(JOB_MATERIALS.get(jid, ""))):
 			errors.append("invalid job material mapping: " + jid)
 	for pid in PAGE_ORDER:
-		if not PAGE_SHORT.has(pid) or not PAGE_FULL.has(pid):
+		if not PAGE_NAMES.has(pid) or page_name(pid).is_empty():
 			errors.append("missing page term: " + pid)
 	if TEAM_NAMES.size() < 2:
 		errors.append("TEAM_NAMES must define at least 2 teams")
@@ -723,21 +770,21 @@ static func validate_self() -> Array[String]:
 	var seen_item := {}
 	for iid in ITEMS:
 		var inm := String(ITEMS[iid])
-		if inm.length() != 4 or seen_item.has(inm):
-			errors.append("item name must be unique 4 chars: %s -> %s" % [iid, inm])
+		if inm.strip_edges().is_empty() or seen_item.has(inm):
+			errors.append("item name must be nonempty and unique: %s -> %s" % [iid, inm])
 		seen_item[inm] = true
 	var seen_ks := {}
 	for kid in KEEPSAKES:
 		var knm := String(KEEPSAKES[kid])
-		if knm.length() != 4 or seen_ks.has(knm):
-			errors.append("keepsake name must be unique 4 chars: %s -> %s" % [kid, knm])
+		if knm.strip_edges().is_empty() or seen_ks.has(knm):
+			errors.append("keepsake name must be nonempty and unique: %s -> %s" % [kid, knm])
 		seen_ks[knm] = true
 		for rv in res_set:
 			if knm.contains(String(rv)):
 				errors.append("keepsake name contains resource word '%s': %s" % [String(rv), knm])
 	# Verify no canonical value collides with a retired term.
 	var canonical_values: Array[String] = []
-	for d in [RESOURCES, JOBS, PAGE_SHORT, PAGE_FULL, FACILITY_PLAQUES, CAMP_HALLS_FULL, CAMP_HALLS_SHORT, CAMP_VENUE_NAMES, FORGE_STATIONS, SHOP_STATIONS, TALENT_TIERS, STATS, VERBS, ITEMS, INSCRIPTIONS, OILS, DOCTRINES, KEEPSAKES, NPC_NAMES, NPC_TITLES]:
+	for d in [RESOURCES, JOBS, PAGE_NAMES, CAMP_HALLS, CAMP_VENUE_NAMES, FORGE_STATIONS, SHOP_STATIONS, TALENT_TIERS, STATS, VERBS, ITEMS, INSCRIPTIONS, OILS, DOCTRINES, KEEPSAKES, NPC_NAMES, NPC_TITLES]:
 		for v in (d as Dictionary).values():
 			canonical_values.append(String(v))
 	for v in TEAM_NAMES:

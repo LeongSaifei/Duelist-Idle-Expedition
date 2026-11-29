@@ -38,7 +38,7 @@ static func baseline(class_id: String) -> Dictionary:
 
 
 ## 把一名成员的养成状态翻译成战斗定义；1 级 0 强化时与基准完全一致。
-## 专精与兵装锻坊（刀铭 / 研造 / 战备油膏）均落到内核已有的 8 项原生字段，零侵入战斗内核。
+## 专精与锻造坊（刀铭 / 研造 / 战备油膏）均落到内核已有的 8 项原生字段，零侵入战斗内核。
 static func definition(hero_id: String, member: Dictionary, combat_mods := {}) -> Dictionary:
 	var base_hero: Dictionary = Data.hero(hero_id)
 	var result := baseline(battle_class(hero_id))

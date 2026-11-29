@@ -21,6 +21,8 @@ func run(tree: SceneTree,check: Callable) -> void:
  check.call(row.tooltip_text.is_empty() and row.source_text.contains("星尘") and not row.hint_underlined and row.focus_mode==Control.FOCUS_NONE,"resource: plain descriptions remain available without dotted underlines or extra keyboard stops")
  row.set_value("金币 15 [url=https://example.invalid]不要打开[/url]")
  check.call(not row.text.contains("[url=") and row.text.count("[img ")==1,"resource: arbitrary presentation text cannot inject BBCode or links")
+ row.set_value("[[term:VERBS/buy]]")
+ check.call(row.get_parsed_text()=="购入","resource: amount rows resolve glossary IDs in text-only labels too")
  host.free()
  var game:=Game.instantiate();tree.root.add_child(game)
  var model:=Model.new();model.state.camp=8;model.state.gold=100000;model.state.wood=1000
@@ -78,7 +80,7 @@ func run(tree: SceneTree,check: Callable) -> void:
  var browser=game.refs.roster_browser
  check.call(game.refs.search.icon_expand_mode==LineEdit.EXPAND_MODE_FIT_TO_TEXT and game.refs.search.get_combined_minimum_size().y<=44,"resource: high-density search art does not increase field height")
  check.call(not browser.balance.visible and game.refs.upgrade_preview.text.count("[img ")==1 and game.refs.upgrade_preview.tooltip_text.is_empty(),"resource: residence prioritizes actual cost and shows no tooltip for affordable costs")
- browser.journal_tabs.current_tab=2
+ browser.set_growth_tab_silent(1)
  check.call(game.refs.forge_preview.text.count("[img ")==2 and game.refs.forge_preview.source_text.contains("铁锭"),"resource: enhancement cost shows both currency and the correct material")
  var action=game.refs.forge
  game.render(model.snapshot());game.render(model.snapshot())
@@ -118,14 +120,16 @@ func run(tree: SceneTree,check: Callable) -> void:
  var expedition=game.expedition
  expedition.set_map(null,[{"id":"reward_test","label":"测试关卡","reward":{"gold":45,"wood":23,"metals":1},"available":true,"position":Vector2(.5,.5)}],"reward_test")
  check.call(expedition.reward_label.text.count("[img ")==3 and expedition.reward_label.source_text.contains("45"),"resource: stage preview covers gold, wood and first-clear mithril")
- expedition.battle_layer._update_hud({"settlement":{"won":true,"gold":87,"wood":39,"metals":2}})
- check.call(expedition.battle_layer.settle_loot.text.count("[img ")==3 and expedition.battle_layer.settle_loot.source_text.contains("87"),"resource: settlement uses the actual paid reward values")
+ expedition.battle_layer._update_hud({"settlement":{"won":true,"gold":87,"wood":39,"metals":2,"bonus_mat":"iron"}})
+ var settle_loot: RichTextLabel = expedition.battle_layer.settle_loot
+ check.call(expedition.battle_layer.settle_loot.source_text.count("[[icon:")==3 and settle_loot.get_parsed_text().contains("+87"),"resource: settlement uses the actual paid reward values")
+ check.call(expedition.battle_layer.settle_bonus_lbl.source_text.contains("[[icon:iron]]"),"resource: settlement preserves the bonus material icon by ID")
  expedition.battle_layer._update_hud({"settlement":{"won":true,"first_clear":true,"gold":8,"wood":4,"metals":0}})
  check.call(not expedition.battle_layer.settle_note.text.contains("秘银"),"resource: ordinary first clears never promise a mithril reward")
  expedition.battle_layer._update_hud({"settlement":{"won":true,"first_clear":true,"gold":48,"wood":24,"metals":1}})
- check.call(expedition.battle_layer.settle_note.text=="首通" and expedition.battle_layer.settle_loot.source_text.contains("秘银 +1") and expedition.battle_layer.settle_loot.text.count("[img ")==3,"resource: first clear status and its credited mithril are shown separately")
+ check.call(expedition.battle_layer.settle_note.text=="首通" and expedition.battle_layer.settle_loot.source_text.contains("[[icon:metals]] +1") and expedition.battle_layer.settle_loot.source_text.count("[[icon:")==3,"resource: first clear status and its credited mithril are shown separately")
  expedition.battle_layer._update_hud({"settlement":{"won":true,"first_clear":true,"gold":48,"wood":24,"metals":0,"metals_overflow":1}})
- check.call(expedition.battle_layer.settle_note.text.contains("秘银满") and expedition.battle_layer.settle_note.tooltip_text.is_empty() and expedition.battle_layer.settle_loot.text.count("[img ")==2,"resource: full mithril stock shows the cap explanation and only actually credited currencies")
+ check.call(expedition.battle_layer.settle_note.text.contains("秘银满") and expedition.battle_layer.settle_note.tooltip_text.is_empty() and expedition.battle_layer.settle_loot.source_text.count("[[icon:")==2,"resource: full mithril stock shows the cap explanation and only actually credited currencies")
  var before:=model.export_state()
  var receipt=game.refs.offline_receipt
  receipt.set_motion_enabled(false)

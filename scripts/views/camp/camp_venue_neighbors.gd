@@ -3,7 +3,7 @@ extends Control
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Reusable Living Multi-Building Neighbors Layer ("营地各建筑漫步邻里") for 1120x700 architectural scenes.
 ## Mounts inside Storehouse (土藏库房), Recruit Teahouse (招贤茶寮), Residence 1F Lobby (居所町家),
-## Sparring Dojo (演武道场), and Headquarters Courtyard (本阵庭院).
+## Sparring Dojo (道场), and Headquarters Courtyard (本阵庭院).
 ## - Driven by each NPC's 4-slot daily routine (CampNpcs.venue_cast) + weather indoor shelter
 ## - Strolls naturally along safe floor lanes clear of all building hotspots, shelves, heroes, and drawers
 ## - Left-click triggers venue-specific interaction (venue:<venue_id>) with speech bubble, particles & floating reward popup

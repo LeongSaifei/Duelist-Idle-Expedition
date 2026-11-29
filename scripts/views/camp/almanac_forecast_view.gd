@@ -647,7 +647,7 @@ func refresh_all() -> void:
 		return
 	var today_day_num := int(ctx.get("today_day_num", 1))
 	week_title.text = (CopyCatalog.ALMANAC["calendar_preview_title"] % Calendar.format_date(today_day_num)
-		if bool(ctx.get("is_date_preview", false)) else "未来七日天气")
+		if bool(ctx.get("is_date_preview", false)) else GameText.camp_ui("almanac_forecast_view.mount.fc_title_text"))
 	var hero_minute := int(ctx.get("hero_minute", 720))
 	var live_state: Dictionary = ctx.get("live_state", {})
 	var state: Dictionary = live_state if not live_state.is_empty() else today

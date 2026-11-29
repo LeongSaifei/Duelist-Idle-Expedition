@@ -3,13 +3,13 @@
 		"text": "营建"
 	},
 	"VerandaDock/Bar/DockActions/VisitorsTab": {
-		"text": "[[term:CAMP_HALLS_SHORT/visitors]]"
+		"text": "[[term:CAMP_HALLS/visitors]]"
 	},
 	"VerandaDock/Bar/DockActions/StoreTab": {
-		"text": "[[term:CAMP_HALLS_FULL/store]]"
+		"text": "[[term:CAMP_HALLS/store]]"
 	},
 	"Overview/Identity/CampTitle": {
-		"text": "[[term:PAGE_FULL/camp]]"
+		"text": "[[term:PAGE_NAMES/camp]]"
 	},
 	"Overview/Identity/CampLevel": {
 		"text": "Lv.1"
@@ -48,10 +48,10 @@
 		"text": "所需资材"
 	},
 	"Drawer/Body/ExpansionScroll/Expansion/CampUpgrade": {
-		"text": "扩建[[term:PAGE_FULL/camp]]"
+		"text": "扩建[[term:PAGE_NAMES/camp]]"
 	},
 	"Drawer/Body/ExpansionScroll/Expansion/Expedition": {
-		"text": "前往[[term:PAGE_FULL/expedition]]"
+		"text": "前往[[term:PAGE_NAMES/expedition]]"
 	},
 	"Drawer/Body/ExpansionScroll/Expansion/CapacityHeading": {
 		"text": "[[term:SETTLEMENT_NAME]]规模"

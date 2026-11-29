@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline high-craft 560x350 pixel art generator for the Forge Workshop ("兵装锻坊").
+"""Offline high-craft 560x350 pixel art generator for the Forge Workshop ("锻造坊").
 
 Generates crisp nearest-neighbor PNG assets under assets/ui/samurai/forge/:
   - smithy_base.png       (560x350 interior with transparent clerestory window cutouts)

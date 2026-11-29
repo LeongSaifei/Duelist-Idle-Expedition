@@ -1,0 +1,145 @@
+"""Generate the Markdown reference tables from the game's terminology and data."""
+
+import json
+import re
+
+from copy_terms import CONSTANT, GLOSSARY, QUOTED, resolve, resource_icon_filename
+
+DOCUMENT = "docs/GLOSSARY.md"
+REGENERATE = "python3 tools/check_glossary.py --write-docs"
+TERM_LABEL = re.compile(r"(?:\*\*([^*\n]+)\*\*|「([^」\n]+)」)[ \t]*<!-- term:([^ \t]+) -->")
+
+
+def gd_literals(source):
+    names = {
+        "RESOURCE_ORDER", "JOB_ORDER", "JOB_MATERIALS", "RETIRED_TERMS",
+        "TEAM_NAMES", "BOND_TITLES", "BOND_THRESHOLDS", "GROUPS", "NAMES",
+    }
+    trailing_comma = re.compile(QUOTED + r"|,(?=\s*[\]}])")
+    return {
+        key: json.loads(trailing_comma.sub(lambda match: "" if match[0] == "," else match[0], value))
+        for key, value in CONSTANT.findall(source)
+        if key in names
+    }
+
+
+def table(headers, rows):
+    return "\n".join(
+        "| " + " | ".join(str(cell).replace("|", r"\|") for cell in row) + " |"
+        for row in (headers, ["---"] * len(headers), *rows)
+    )
+
+
+def tables(root, terms):
+    runtime = gd_literals((root / GLOSSARY).read_text(encoding="utf-8"))
+
+    def retired(name):
+        return "、".join(f"~~{old}~~" for old, new in runtime["RETIRED_TERMS"].items() if new == name) or "—"
+
+    def bucket(name):
+        return ((key.partition("/")[2], value) for key, value in terms.items() if key.startswith(name + "/"))
+
+    def source(path):
+        return (root / path).read_text(encoding="utf-8")
+
+    notes = json.loads(source("data/copy/resource_notes.json"))
+    resources = dict(bucket("RESOURCES"))
+    yield "resources", table(
+        ("内部 ID", "正式名", "图标键", "用途", "淘汰词"),
+        [(f"`{key}`", f"**{resources[key]}**", f"`{resource_icon_filename(key).removesuffix('.svg')}`",
+          resolve(notes[key], terms), retired(resources[key])) for key in runtime["RESOURCE_ORDER"]],
+    )
+
+    characters = gd_literals(source("scripts/models/character_names.gd"))
+    balance = json.loads(source("data/game_balance.json"))
+    heroes = {hero["id"]: hero for hero in balance["heroes"]}
+    jobs = dict(bucket("JOBS"))
+    job_rows = []
+    for key in runtime["JOB_ORDER"]:
+        material = runtime["JOB_MATERIALS"][key]
+        examples = "、".join(f"**{characters['NAMES'][visual]}**（`{visual}`）"
+                             for visual in balance["visual_pools"][key][:3])
+        job_rows.append((f"`{key}`", f"**{jobs[key]}**", f"{resources[material]}（`{material}`）",
+                         characters["GROUPS"][heroes[key]["job_group"]], examples, retired(jobs[key])))
+    yield "jobs", table(("职业 ID", "正式名", "专属材料", "模板系谱", "立绘池前三项", "淘汰词"), job_rows)
+
+    input_actions = source("scripts/services/input_actions.gd")
+    numbered = re.search(r"^const NAV_PAGE_ACTIONS[^=]+=\s*\[(.*?)\]", input_actions, re.M | re.S)[1]
+    actions = re.findall(r'&"(nav_page_\d+)"', numbered)
+    bindings = dict(re.findall(r'&"(nav_\w+)": \[KEY_(\w+)(?:,|\])', input_actions))
+    pages = dict(bucket("PAGE_NAMES"))
+    numbered_pages = list(pages)[:len(actions)]
+    if set(pages) - set(numbered_pages) != {"bag", "shop"}:
+        raise ValueError("编号快捷键与页面顺序不一致")
+    shortcuts = dict(zip(numbered_pages, actions))
+    shortcuts.update(bag="nav_bag", shop="nav_shop")
+    yield "pages", table(("键名", "统一名称", "默认快捷键", "淘汰词"), [
+        (f"`{key}`", f"**{name}**", f"`{bindings[shortcuts[key]]}`", retired(name))
+        for key, name in pages.items()
+    ])
+
+    yield "halls", table(("厅堂 ID", "统一名称", "淘汰词"), [
+        (f"`{key}`", f"**{name}**", retired(name))
+        for key, name in [*bucket("CAMP_HALLS"), ("shop", pages["shop"])]
+    ])
+
+    fields = ("party", "party_b")
+    teams = runtime["TEAM_NAMES"]
+    if len(teams) != len(fields):
+        raise ValueError("队伍与存档字段数量不一致")
+    yield "teams", table(("队伍下标", "存档字段", "正式名", "淘汰词"), [
+        *[(f"`{i}`", f"`{fields[i]}`", f"**{name}**", retired(name)) for i, name in enumerate(teams)],
+        ("`-1`（未编入）", "—", f"**{terms['RESERVE_LABEL']}** / **{terms['RESERVE_SEAT']}**", "—"),
+    ])
+
+    thresholds = gd_literals(source("scripts/models/camp_npcs.gd"))["BOND_THRESHOLDS"]
+    titles = runtime["BOND_TITLES"]
+    if len(titles) != len(thresholds):
+        raise ValueError("情谊称号与等级门槛数量不一致")
+    yield "bonds", table(("等级", "门槛", "称号", "淘汰词"), [
+        (f"Lv.{i}", thresholds[i], f"**{title}**", retired(title)) for i, title in enumerate(titles)
+    ])
+
+    def reference(buckets):
+        return table(("术语 ID", "正式名"), [
+            (f"`{group}/{key}`", name) for group in buckets for key, name in bucket(group)
+        ])
+
+    yield "labels", reference(("TALENT_TIERS", "STATS", "VERBS", "FORGE_STATIONS", "SHOP_STATIONS"))
+    yield "items", reference(("ITEMS", "INSCRIPTIONS", "OILS", "DOCTRINES", "KEEPSAKES"))
+    yield "neighbors", table(("邻里 ID", "姓名", "头衔"), [
+        (f"`{key}`", name, terms[f"NPC_TITLES/{key}"]) for key, name in bucket("NPC_NAMES")
+    ])
+    yield "regions", reference(("REGIONS",))
+
+
+def sync(root, terms, write=False):
+    path = root / DOCUMENT
+    original = path.read_text(encoding="utf-8")
+    updated = original
+    errors = []
+    for name, body in tables(root, terms):
+        start = f"<!-- glossary:{name}:begin -->"
+        end = f"<!-- glossary:{name}:end -->"
+        pattern = re.compile(rf"^{re.escape(start)}\n(.*?)^{re.escape(end)}$", re.M | re.S)
+        matches = list(pattern.finditer(original))
+        if len(matches) != 1 or original.count(start) != 1 or original.count(end) != 1:
+            line = original[:original.find(start)].count("\n") + 1 if start in original else 1
+            errors.append(f"{DOCUMENT}:{line}: 术语表 {name} 缺少唯一的起止标记")
+            continue
+        match = matches[0]
+        expected = "\n" + body + "\n\n"
+        if match[1] == expected:
+            continue
+        if write:
+            updated = pattern.sub(lambda _: f"{start}\n{expected}{end}", updated)
+        else:
+            first_line = original.count("\n", 0, match.start(1)) + 1
+            actual = match[1].splitlines()
+            wanted = expected.splitlines()
+            offset = next((i for i, (old, new) in enumerate(zip(actual, wanted)) if old != new),
+                          min(len(actual), len(wanted)))
+            errors.append(f"{DOCUMENT}:{first_line + offset}: 术语表 {name} 已过期，请运行 {REGENERATE}")
+    if write and not errors and original != updated:
+        path.write_text(updated, encoding="utf-8")
+    return errors

@@ -355,7 +355,8 @@ static func _refresh_colophon_for_entry(host: Control, is_monster: bool, id: Str
 			break
 	if not matched_team and (host.presentation.get("party", []) as Array).has(member_id):
 		team_label = GameText.codex_ui("codex_entry_presenter.refresh_colophon_for_entry.team_label_2")
-	_add_colophon_note(host, team_label, team_label != "备战席")
+		matched_team = true
+	_add_colophon_note(host, team_label, matched_team)
 	var member_dict: Dictionary = mdata.get("member", {})
 	var spec_id  := String(member_dict.get("spec", ""))
 	if not spec_id.is_empty():

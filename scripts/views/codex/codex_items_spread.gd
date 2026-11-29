@@ -3,7 +3,7 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## 「器物卷」百物器用图录 · 左目右鉴对开组件（Codex 7.0）
 ## 完整收录全仓 41 件物品（7 资材 / 8 补给 / 6 礼盒 / 10 珍玩 / 10 刀铭与油膏），
 ## 实时对接 BagShop / ForgeWorkshop / GameModel 快照，区分「持有 / 曾得 / 未拥」三阶状态，
-## 支持品类与拥有态筛选、床之间花台 3× 像素大展、与行囊 / 万屋 / 锻坊 / 远征双向跳转。
+## 支持品类与拥有态筛选、床之间花台 3× 像素大展、与行囊 / 商铺 / 锻造坊 / 远征双向跳转。
 
 signal bag_requested(item_id: String)
 signal shop_requested(tab: String)
@@ -361,7 +361,7 @@ func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, foc
 			stage_mount_overlay.draw_rect(Rect2(14.0, 0.0, stage_mount_overlay.size.x - 28.0, 1.5), Color(1.0, 0.97, 0.88, 0.42)))
 	stage_frame.add_child(stage_mount_overlay)
 
-	# 题铭区：大号器名 + 持有/曾得/未拥方印 + 直达行囊/万屋/锻坊按钮
+	# 题铭区：大号器名 + 持有/曾得/未拥方印 + 直达行囊/商铺/锻造坊按钮
 	var title_block := VBoxContainer.new()
 	title_block.add_theme_constant_override("separation", 4)
 	right_page.add_child(title_block)

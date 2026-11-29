@@ -1,5 +1,5 @@
 extends RefCounted
-## 异闻图鉴 3.0 专项测试：模型、三级解锁、v6→v9 迁移、功绩阁成就联动、博物标本木匣 UI 与跨页联动。
+## 图鉴 3.0 专项测试：模型、三级解锁、v6→v9 迁移、功绩阁成就联动、博物标本木匣 UI 与跨页联动。
 const Data = preload("res://scripts/models/game_data.gd")
 const Model = preload("res://scripts/models/game_model.gd")
 const SaveStore = preload("res://scripts/services/save_store.gd")
@@ -335,7 +335,7 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 			hero_scale_locked = false
 	check.call(is_equal_approx(hero_world_factor, 2.0) and hero_scale_locked,
 		"codex ui: right stage renders the Bulwark hero at its 2x gallery scale and locks scale across all actions")
-	# 岁时卷 8.0（纯净四目左目右鉴：12 天象 · 5 锋面 · 24 节气 4×6 · 12 节庆 = 53 枚，双向直达营地历书）
+	# 岁时卷 8.0（纯净四目左目右鉴：12 天象 · 5 锋面 · 24 节气 4×6 · 12 节庆 = 53 枚，双向直达历书）
 	var AlmanacCatalog = load("res://scripts/models/codex_almanac_catalog.gd")
 	var AlmanacArtHelper = load("res://scripts/views/codex/codex_almanac_art.gd")
 	var entries: Array[Dictionary] = AlmanacCatalog.resolve_entries({})
@@ -415,7 +415,7 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 	page.almanac_spread.almanac_jump_btn.pressed.emit()
 	await tree.process_frame
 	check.call(game.active_page == "almanac",
-		"codex almanac 8.0: clicking 营地历书 › jumps directly to the live Camp Almanac page")
+		"codex almanac 8.0: clicking 历书 › jumps directly to the live Camp Almanac page")
 	game._navigate("codex")
 	await tree.process_frame
 
@@ -468,7 +468,7 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 	page.open_item_codex("item:sandglass", "bag")
 	await tree.process_frame
 	check.call(page.active_volume == CodexContract.VOLUME_ITEMS and page.items_spread.visible
-		and page.items_spread.active_item_id == "sandglass" and page.items_spread.name_label.text == "时之沙漏"
+		and page.items_spread.active_item_id == "sandglass" and page.items_spread.name_label.text == "加速沙漏"
 		and page.items_spread._seal_text == "已拥有" and page.items_spread.back_btn.visible
 		and page.items_spread.back_btn.text == "返回行囊",
 		"codex items: open_item_codex focuses requested bag item with 已拥有 seal and 返回行囊 ribbon")

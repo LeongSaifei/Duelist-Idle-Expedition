@@ -3,7 +3,7 @@ extends PanelContainer
 ## 彻底取代原生灰框下拉菜单，贴右下药油钮正上方轻盈浮现：
 ## - 无外描边暖米和纸 + 队色 3px 顶眉 + 柔和 AO 投影；
 ## - 竖排 4 款专属像素药瓶行（32×32 像素药瓶 + 药名 + 一句增益 + 库存/生效余场）；
-## - 单击立即涂抹生效（自动保存），底行附「前往锻坊熬制 →」，点空白或 Esc 自动收起。
+## - 单击立即涂抹生效（自动保存），底行附「前往锻造坊熬制 →」，点空白或 Esc 自动收起。
 
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 signal oil_apply_requested(oil_id: String, team: int)

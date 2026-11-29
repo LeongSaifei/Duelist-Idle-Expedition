@@ -1000,7 +1000,7 @@ def draw_yorozuya_shop():
         base.vline(tx + 7, 201, 9, INK)
 
     # 8. CENTER ZONE (x=196..362): Proprietor Counter & Consignment Desk (掌柜柜台与回收台)
-    # Back low credenza with hanging shop plaque ("万屋")
+    # Back low credenza with hanging shop plaque ("商铺")
     base.wood_rect(210, 156, 140, 38, WAIN_M, WAIN_D, WAIN_L, seed=210)
     base.wood_rect(246, 122, 68, 22, BEAM_D, CEIL_D, BEAM_L, seed=211)
     base.frame(248, 124, 64, 18, GOLD_M)

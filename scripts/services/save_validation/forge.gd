@@ -10,7 +10,7 @@ static func register(registry: Dictionary) -> void:
 
 
 static func validate_slice(source: Dictionary, result: Dictionary) -> bool:
-	# 兵装锻坊（v12）：旧档省略时初始化为空锻坊；存在时按白名单校验刀铭、研造、油膏与双队涂抹。
+	# 锻造坊（v12）：旧档省略时初始化为空锻造坊；存在时按白名单校验刀铭、研造、油膏与双队涂抹。
 	if source.has("forge"):
 		var ids: Array = []
 		for member: Dictionary in result.roster:

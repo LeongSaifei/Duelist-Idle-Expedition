@@ -345,7 +345,7 @@ func _test_festivals_weather_sleep_and_welcome(check: Callable) -> void:
 		and bool(th_res.ok) and bool(rs_res.ok) and bool(dj_res.ok) and bool(sh_res.ok) and bool(cy_res.ok)
 		and String(st_res.play_tag) != String(sh_res.play_tag)
 		and String(sh_res.venue_id) == "shrine",
-		"npc: venue-specific interactions work across all 6 buildings including 功绩绘马阁 (shrine)")
+		"npc: venue-specific interactions work across all 6 buildings including 功绩阁 (shrine)")
 
 	# 6. Pending Camp Upgrade Welcome Tier & npc_welcome_ack
 	var cmodel := Model.new()
@@ -533,7 +533,7 @@ func _test_ui_and_codex_flow(tree: SceneTree, check: Callable) -> void:
 	check.call(qm_open and cost_only_ok and switched_in_one and esc_closed,
 		"npc ui: QuickMenu exposes pure cost-only artifacts (zero spoiler badges/tooltips), 1-click NPC switching & Esc close")
 
-	# 1c. Multi-building scheduled roaming NPCs mount cleanly in all 5 indoor buildings including 功绩绘马阁 (shrine)
+	# 1c. Multi-building scheduled roaming NPCs mount cleanly in all 5 indoor buildings including 功绩阁 (shrine)
 	var multi_venue_ok: bool = camp_page.storehouse_neighbors != null \
 		and (camp_page.storehouse_neighbors.active_npc_ids() as Array).size() >= 2 \
 		and camp_page.teahouse_neighbors != null \
@@ -545,7 +545,7 @@ func _test_ui_and_codex_flow(tree: SceneTree, check: Callable) -> void:
 		and game.achievement_page.shrine_neighbors != null \
 		and (game.achievement_page.shrine_neighbors.active_npc_ids() as Array).size() >= 2
 	check.call(multi_venue_ok,
-		"npc ui: scheduled roaming neighbors mount cleanly in 土藏库房, 招贤茶寮, 居所町家, 演武道场 and 功绩绘马阁")
+		"npc ui: scheduled roaming neighbors mount cleanly in 土藏库房, 招贤茶寮, 居所町家, 道场 and 功绩阁")
 
 	# 1d. Camp Upgrade Welcome Entrance Ceremony activates on first Courtyard view when pending_welcome_tier == 6
 	model.state.camp = 6

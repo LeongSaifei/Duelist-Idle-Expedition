@@ -23,6 +23,7 @@ NAMES = "data/copy/item_names.json"
 DESCS = "data/copy/item_descs.json"
 ICON_SCRIPT = "scripts/views/shared/item_icons.gd"
 ITEM_FILES = (SHOP, NAMES, DESCS)
+EDITOR_MODULES = {"items", "terms", "copy", "stages", *people.MODULES, *editorial.MODULES}
 FIELD_NAMES = (
     "id",
     "name",
@@ -46,11 +47,14 @@ SUPPLY_EFFECTS = {
     "open_mats": "拆封获得材料",
     "camp_harvest": "结算营地产出",
 }
-ITEM_SCHEMA = {
-    "rarities": {"common": "普通", "uncommon": "上品", "rare": "珍稀", "epic": "史诗"},
-    "jumps": {"shop": "万屋", "expedition": "远征", "bag": "行囊", "forge": "锻坊"},
-    "effects": SUPPLY_EFFECTS,
+INTERFACE_COPY = "data/copy/interface.json"
+RARITY_KEYS = {
+    "common": "item_icons.rarity_label_4",
+    "uncommon": "item_icons.rarity_label",
+    "rare": "item_icons.rarity_label_2",
+    "epic": "item_icons.rarity_label_3",
 }
+ITEM_JUMPS = ("shop", "expedition", "bag", "forge")
 FORMAT = re.compile(
     r"%%|%[-+0-9.*]*[sdifxXc]|\{[a-zA-Z_]\w*\}|\[/?(?:img|color|b|i)(?:=[^\]]+)?\]"
 )
@@ -143,12 +147,15 @@ class Catalog:
             h.update(name.encode() + b"\0" + content + b"\0")
         return h.hexdigest()
 
-    def index(self):
-        raw = self.read(ITEM_FILES)
-        shop, names, descs = (json.loads(raw[k]) for k in ITEM_FILES)
-        rev = self.revision(raw)
+    def index(self, module=None):
+        if module is not None and module not in EDITOR_MODULES:
+            raise ValueError("未知内容模块")
         records = []
         copy_terms = read_terms(self.root)
+        result = {"records": records, "copy_terms": copy_terms, "icons": self.icons, "workspace": str(self.root)}
+
+        def includes(*modules):
+            return module is None or module in modules
 
         def display(text):
             try:
@@ -156,93 +163,65 @@ class Catalog:
             except ValueError:
                 return text
 
-        for row in shop["items"]:
-            key = row["id"]
-            value = {field: row[field] for field in FIELD_NAMES if field in row}
-            value.update(
-                name=names[key], desc=descs[key], icon_id=row.get("icon_id", key)
-            )
-            records.append(
-                dict(
-                    module="items",
-                    key=key,
-                    title=names[key],
-                    group=row["category"],
-                    revision=rev,
-                    value=value,
-                    files=ITEM_FILES,
+        if includes("items", "terms", "copy"):
+            raw = self.read(ITEM_FILES)
+            shop, names, descs = (json.loads(raw[k]) for k in ITEM_FILES)
+            item_revision = self.revision(raw)
+            if includes("items"):
+                copy = json.loads((self.root / INTERFACE_COPY).read_text(encoding="utf-8"))
+                result.update(item_revision=item_revision, item_schema={
+                    "rarities": {key: display(copy[label]) for key, label in RARITY_KEYS.items()},
+                    "jumps": {key: copy_terms[f"PAGE_NAMES/{key}"] for key in ITEM_JUMPS},
+                    "effects": SUPPLY_EFFECTS,
+                })
+            descriptions_revision = self.revision({DESCS: raw[DESCS]})
+            for row in shop["items"]:
+                key = row["id"]
+                if includes("items"):
+                    value = {field: row[field] for field in FIELD_NAMES if field in row}
+                    value.update(name=names[key], desc=descs[key], icon_id=row.get("icon_id", key))
+                    records.append(dict(module="items", key=key, title=names[key], group=row["category"],
+                                        revision=item_revision, value=value, files=ITEM_FILES))
+                if includes("terms"):
+                    records.append(dict(module="terms", key=key, title=names[key], group="物品正式名",
+                                        revision=item_revision, value={"text": names[key]}, files=[NAMES]))
+                if includes("copy"):
+                    records.append(dict(module="copy", key=json.dumps([DESCS, key], ensure_ascii=False),
+                                        title=display(descs[key]), group="item_descs",
+                                        revision=descriptions_revision, value={"text": descs[key]}, files=[DESCS]))
+
+        if includes("copy"):
+            for file in sorted(self.copy_files()):
+                source = self.read([file])
+                version = self.revision(source)
+                group = file.removeprefix("data/copy/").removesuffix(".json")
+                for path, text in walk(json.loads(source[file])):
+                    records.append(dict(
+                        module="copy", key=json.dumps([file, *path], ensure_ascii=False),
+                        title=display(text), group=group, revision=version,
+                        value={"text": text}, files=[file],
+                    ))
+        if includes("stages"):
+            stage_rows, result["stage_schema"] = stages.index(self)
+            records.extend(stage_rows)
+        if includes(*editorial.MODULES):
+            for row in editorial.index(self):
+                if includes(row["module"]):
+                    row["copy_fields"] = [
+                        label for label, (file, path) in row["fields"].items()
+                        if supports_copy(file, path)
+                    ]
+                    records.append(row)
+        if includes("codex", *people.MODULES):
+            actors, result["people_schema"] = people.index(self)
+            if includes("codex"):
+                volumes = {"humans": "人物卷", "monsters": "魔物卷", "neighbors": "邻里卷"}
+                records.extend(
+                    {**actor, "module": "codex", "group": volumes[actor["module"]], "target": actor["module"]}
+                    for actor in actors
                 )
-            )
-            records.append(
-                dict(
-                    module="terms",
-                    key=key,
-                    title=names[key],
-                    group="物品正式名",
-                    revision=rev,
-                    value={"text": names[key]},
-                    files=[NAMES],
-                )
-            )
-            records.append(
-                dict(
-                    module="copy",
-                    key=json.dumps([DESCS, key], ensure_ascii=False),
-                    title=display(descs[key]),
-                    group="item_descs",
-                    revision=self.revision({DESCS: raw[DESCS]}),
-                    value={"text": descs[key]},
-                    files=[DESCS],
-                )
-            )
-        for file in sorted(self.copy_files()):
-            source = self.read([file])
-            version = self.revision(source)
-            for path, text in walk(json.loads(source[file])):
-                records.append(
-                    dict(
-                        module="copy",
-                        key=json.dumps([file, *path], ensure_ascii=False),
-                        title=display(text),
-                        group=file.removeprefix("data/copy/").removesuffix(".json"),
-                        revision=version,
-                        value={"text": text},
-                        files=[file],
-                    )
-                )
-        stage_rows, stage_schema = stages.index(self)
-        actors, actor_schema = people.index(self)
-        for row in editorial.index(self):
-            row["copy_fields"] = [
-                label
-                for label, (file, path) in row["fields"].items()
-                if supports_copy(file, path)
-            ]
-            records.append(row)
-        for actor in actors:
-            records.append(
-                {
-                    **actor,
-                    "module": "codex",
-                    "group": {
-                        "humans": "人物卷",
-                        "monsters": "魔物卷",
-                        "neighbors": "邻里卷",
-                    }[actor["module"]],
-                    "target": actor["module"],
-                }
-            )
-        records.extend(actors)
-        records.extend(stage_rows)
-        return dict(
-            copy_terms=copy_terms,
-            stage_schema=stage_schema,
-            people_schema=actor_schema,
-            records=records,
-            item_revision=rev,
-            icons=self.icons,
-            item_schema=ITEM_SCHEMA,
-        )
+            records.extend(actor for actor in actors if includes(actor["module"]))
+        return result
 
     def proposal(self, req):
         module, key, value = req["module"], req["key"], req["value"]
@@ -285,10 +264,10 @@ class Catalog:
             if module == "terms" and key not in names:
                 raise ValueError("未知物品术语")
             name = self.text(value["text"] if module == "terms" else value["name"])
-            if not re.fullmatch(r"[㐀-鿿]{4}", name) or any(
+            if name != name.strip() or len(name.splitlines()) != 1 or any(
                 k != key and v == name for k, v in names.items()
             ):
-                raise ValueError("物品正式名须为唯一的四字名称。")
+                raise ValueError("物品名称须为唯一的单行名称。")
             if module == "items":
                 creating = req.get("create") is True
                 row = next((r for r in rows if r["id"] == key), None)
@@ -439,11 +418,11 @@ class Catalog:
                 or not (1 if k == "camp" else 0) <= v[k] <= 2**53 - 1
             ):
                 raise ValueError("营火门槛须为正整数，基价须为非负整数。")
-        if v["rarity"] not in ITEM_SCHEMA["rarities"] or v["icon_id"] not in self.icons:
+        if v["rarity"] not in RARITY_KEYS or v["icon_id"] not in self.icons:
             raise ValueError("未知稀有度或图标。")
         if (
             v["codex_jump"] != row.get("codex_jump")
-            and v["codex_jump"] not in ITEM_SCHEMA["jumps"]
+            and v["codex_jump"] not in ITEM_JUMPS
         ):
             raise ValueError("未知跳转目标。")
         if type(v["staple"]) is not bool:

@@ -562,7 +562,7 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 						_rumor_btn.configure_artifact("rumor_fan", String(rui.caption), "", GOLD_HI, String(rui.detail), "normal", null, rcosts)
 
 	# Quiet single-line whereabouts stamp on the calling card (no verbose multi-line tooltip essay!)
-	var v_lbl := String(sched.get("venue_label", GameText.npc_interactions("camp_npcs.schedule_summary_for.short_v")))
+	var v_lbl := String(sched.get("venue_label", CampNpcs.venue_label("veranda")))
 	var v_act := String(sched.get("activity", GameText.npc_interactions("camp_npcs.current_schedule_for.activity")))
 	_footer_hint.text = (GameText.npc_interactions("camp_neighbor_dossier.present_neighbor.footer_hint_text") % v_lbl) if asleep else (GameText.npc_interactions("camp_neighbor_dossier.present_neighbor.footer_hint_text_2") % [v_lbl, v_act])
 

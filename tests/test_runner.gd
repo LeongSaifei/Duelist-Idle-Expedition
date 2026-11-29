@@ -154,6 +154,22 @@ func _test_glossary_and_copy() -> void:
 
 	var self_errors := Glossary.validate_self()
 	check(self_errors.is_empty(), "glossary: validate_self passes with zero collisions (%s)" % [", ".join(self_errors)])
+	var page_names := {
+		"expedition": "远征", "roster": "居所", "camp": "本阵",
+		"pvp": "道场", "settings": "设置", "achievements": "功绩阁",
+		"almanac": "历书", "codex": "图鉴", "forge": "锻造坊",
+		"bag": "行囊", "shop": "商铺",
+	}
+	for page_id: String in page_names:
+		var name: String = page_names[page_id]
+		check(Glossary.page_name(page_id) == name
+			and Glossary.resolve_copy("[[term:PAGE_NAMES/%s]]" % page_id) == name
+			and Glossary.window_title(page_id).ends_with(name),
+			"glossary: page %s shares its name across scripts, copy and window titles" % page_id)
+	check(CampNpcs.venue_label("dojo") == Glossary.page_name("pvp")
+		and CampNpcs.venue_label("shop") == Glossary.page_name("shop")
+		and Glossary.camp_hall_name("shop") == Glossary.page_name("shop"),
+		"glossary: NPC venue and camp hall share their corresponding page name")
 	check(Glossary.resource_name("dust") == "星尘" and Glossary.resource_name("ash") == "灵灰" and Glossary.resource_name("amber") == "琥珀",
 		"glossary: canonical Japanese-style 2-char material names are active")
 	check(Glossary.team_name(0) == "甲队" and Glossary.team_name(1) == "乙队",
@@ -162,10 +178,10 @@ func _test_glossary_and_copy() -> void:
 		"glossary: CampNpcs.BOND_TITLES binds directly to Glossary.BOND_TITLES")
 	check(ResourceText.NAMES == Glossary.RESOURCES,
 		"glossary: ResourceText.NAMES binds directly to Glossary.RESOURCES")
-	# Ensure ResourceText regex matches canonical 2-char amber without corrupting 柴犬琥珀 or 琥珀根付.
-	var safe_dog := ResourceText.format_resources("柴犬琥珀与琥珀根付")
+	# Ensure ResourceText regex matches canonical 2-char amber without corrupting 柴犬琥珀 or 琥珀挂坠.
+	var safe_dog := ResourceText.format_resources("柴犬琥珀与琥珀挂坠")
 	check(safe_dog.count("[img ") == 0,
-		"glossary: ResourceText never turns 柴犬琥珀 or 琥珀根付 into material icons")
+		"glossary: ResourceText never turns 柴犬琥珀 or 琥珀挂坠 into material icons")
 	var mat_line := ResourceText.format_resources("星尘 2 灵灰 1 琥珀 3")
 	check(mat_line.count("[img ") == 3,
 		"glossary: ResourceText renders icons for 星尘, 灵灰 and 琥珀")
@@ -185,7 +201,7 @@ func _test_glossary_and_copy() -> void:
 		"copy_format: resource_bundle sorts strictly by Glossary.RESOURCE_ORDER")
 	check(CopyFormat.member_status(8, 0) == "Lv.8 甲队" and CopyFormat.member_status(8, -1) == "Lv.8",
 		"copy_format: member_status formats team suffix cleanly")
-	check(CopyFormat.join_meta(["", "兵装锻坊", "", "熔炉"]) == "兵装锻坊 熔炉",
+	check(CopyFormat.join_meta(["", "锻造坊", "", "熔炉"]) == "锻造坊 熔炉",
 		"copy_format: join_meta skips empty items cleanly")
 	check(CopyFormat.meta("  甲队\t", "   布阵  ") == "甲队\u2004布阵"
 		and CopyFormat.meta("", "  待命 ") == "待命",
@@ -234,7 +250,7 @@ func _test_glossary_and_copy() -> void:
 		var nid := String(npc.id)
 		check(String(npc.name) == Glossary.npc_name(nid) and String(npc.title) == Glossary.npc_title(nid),
 			"glossary: NPC %s name/title match Glossary (%s %s)" % [nid, Glossary.npc_name(nid), Glossary.npc_title(nid)])
-	check(Glossary.npc_name("pet_kohaku") == "小珀" and Glossary.npc_title("innkeeper_osuzu") == "万屋女将" and Glossary.keepsake_name("ks_innkeeper_osuzu") == "黄杨算盘",
+	check(Glossary.npc_name("pet_kohaku") == "小珀" and Glossary.npc_title("innkeeper_osuzu") == "万屋女将" and Glossary.keepsake_name("ks_innkeeper_osuzu") == "木算盘",
 		"glossary: disambiguated NPC/title/keepsake canonical terms active")
 	const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 	var copy_errors := CopyCatalog.validate_self()

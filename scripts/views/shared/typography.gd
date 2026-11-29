@@ -38,3 +38,20 @@ static func role_for_size(requested: int) -> StringName:
 	if requested <= 20:
 		return &"heading"
 	return &"display"
+
+## Draw a compact caption without letting a wide item name overlap its neighbors.
+static func draw_centered_caption(canvas: CanvasItem, baseline: Vector2, max_width: float, font: Font, value: String, font_size: int, ink: Color) -> void:
+	var width := font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	if width > max_width:
+		var low := 0
+		var high := value.length()
+		while low < high:
+			var middle := (low + high + 1) >> 1
+			var candidate := value.left(middle) + "…"
+			if font.get_string_size(candidate, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= max_width:
+				low = middle
+			else:
+				high = middle - 1
+		value = value.left(low) + "…"
+		width = font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	canvas.draw_string(font, baseline - Vector2(width * 0.5, 0.0), value, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, ink)

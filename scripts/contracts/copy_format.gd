@@ -93,11 +93,11 @@ static func amount_compact(value: int) -> String:
 static func duration_words(seconds: int) -> String:
 	var parts := PackedStringArray()
 	if seconds >= 3600:
-		parts.append("%d 小时" % (seconds / 3600))
+		parts.append(GameText.interface("copy_format.duration_hours") % (seconds / 3600))
 	if seconds % 3600 >= 60:
-		parts.append("%d 分钟" % ((seconds % 3600) / 60))
+		parts.append(GameText.interface("copy_format.duration_minutes") % ((seconds % 3600) / 60))
 	if seconds % 60 > 0 or parts.is_empty():
-		parts.append("%d 秒" % (seconds % 60))
+		parts.append(GameText.interface("copy_format.duration_seconds") % (seconds % 60))
 	return " ".join(parts)
 
 

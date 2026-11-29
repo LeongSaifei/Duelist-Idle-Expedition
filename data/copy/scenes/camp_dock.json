@@ -3,22 +3,22 @@
 		"text": "[[term:SETTLEMENT_NAME]]"
 	},
 	"Bag": {
-		"text": "[[term:PAGE_FULL/bag]]"
+		"text": "[[term:PAGE_NAMES/bag]]"
 	},
 	"Codex": {
-		"text": "[[term:PAGE_SHORT/codex]]"
+		"text": "[[term:PAGE_NAMES/codex]]"
 	},
 	"Expedition": {
-		"text": "战斗"
+		"text": "[[term:PAGE_NAMES/expedition]]"
 	},
 	"CampShortcut": {
-		"accessibility_name": "查看[[term:CAMPFIRE_NAME]]等级，打开[[term:PAGE_FULL/camp]]"
+		"accessibility_name": "查看[[term:CAMPFIRE_NAME]]等级，打开[[term:PAGE_NAMES/camp]]"
 	},
 	"CampBadge/Caption": {
 		"text": "[[term:SETTLEMENT_NAME]]"
 	},
 	"Almanac": {
-		"accessibility_name": "[[term:SETTLEMENT_NAME]][[term:PAGE_SHORT/almanac]]"
+		"accessibility_name": "[[term:PAGE_NAMES/almanac]]"
 	},
 	"Gold": {
 		"text": "160"
@@ -27,18 +27,18 @@
 		"text": "25"
 	},
 	"Roster/Plaque/Content/Caption": {
-		"text": "[[term:PAGE_FULL/roster]]"
+		"text": "[[term:PAGE_NAMES/roster]]"
 	},
 	"Forge/Plaque/Content/Caption": {
-		"text": "[[term:PAGE_SHORT/forge]]"
+		"text": "[[term:PAGE_NAMES/forge]]"
 	},
 	"Camp/Plaque/Content/Caption": {
-		"text": "[[term:PAGE_FULL/camp]]"
+		"text": "[[term:PAGE_NAMES/camp]]"
 	},
 	"Achievements/Plaque/Content/Caption": {
-		"text": "[[term:PAGE_FULL/achievements]]"
+		"text": "[[term:PAGE_NAMES/achievements]]"
 	},
 	"Pvp/Plaque/Content/Caption": {
-		"text": "[[term:PAGE_FULL/pvp]]"
+		"text": "[[term:PAGE_NAMES/pvp]]"
 	}
 }

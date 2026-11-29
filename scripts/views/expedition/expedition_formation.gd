@@ -1,5 +1,5 @@
 extends PanelContainer
-## 轻浮单层和纸编队盘：与异闻图鉴同源的像素栖境角色卡 + 极简费用微筹刻度。
+## 轻浮单层和纸编队盘：与图鉴同源的像素栖境角色卡 + 极简费用微筹刻度。
 ## 自然物理拖拽逻辑：拖入下方槽位即入阵/替换，下方席位拖出至空白处自动离阵；同时保留点选/双击/右键快捷操作。
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")

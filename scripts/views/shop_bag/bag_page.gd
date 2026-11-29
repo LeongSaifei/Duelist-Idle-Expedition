@@ -1,6 +1,6 @@
 extends Control
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
-## 随身行囊（和风桐木榫卯百宝匣 · 1120 × 700 无顶栏固定画布）。
+## 行囊（和风桐木榫卯百宝匣 · 1120 × 700 无顶栏固定画布）。
 ## 左侧为 6 列凹刻桐木多宝格（内凹木榫阴影 + 品级锦缎袱纱座垫 + 2× 近邻像素器物 + 木刻计数角牌）；
 ## 右侧为黑漆绒垫器物展台（竖排品级印 + 暖光束）+ 手抄物性/来源/估价和纸折笺 + 沉稳木案朱砂主印，彻底消灭大面积留白。
 
@@ -399,6 +399,7 @@ func _build_ui() -> void:
 	hdr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hdr.add_theme_constant_override("separation", 1)
 	detail_title = Label.new()
+	detail_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detail_title.text = GameText.shop_bag_ui("bag_page.build_ui.detail_title_text")
 	Typography.apply(detail_title, &"heading")
 	detail_title.add_theme_font_size_override("font_size", 17)
@@ -756,8 +757,6 @@ func _rebuild_detail() -> void:
 	# Hand-Copied Description
 	var item_id := String(slot.get("id", ""))
 	var desc := CopyCatalog.item_desc_for_rich_text(item_id, String(slot.get("desc", "")))
-	if item_id == "timber_bundle":
-		desc = ResourceText.mark_amounts(desc)
 	if desc.contains("[[icon:"):
 		var rich_desc := ResourceText.new()
 		rich_desc.role = &"body"

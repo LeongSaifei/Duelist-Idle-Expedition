@@ -33,7 +33,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 		check.call(game.pages.camp.is_ancestor_of(strip),
 			"growth: the material strip lives inside the camp page")
 
-	# 个人 +0→+10 强化仍在居所成员档案中管理，兵装锻坊作为独立工坊页承载刀铭、熔炉、研造与油膏。
+	# 个人 +0→+10 强化仍在居所成员档案中管理，锻造坊作为独立工坊页承载刀铭、熔炉、研造与油膏。
 	check.call(game.pages.has("forge") and game.pages.has("achievements"),
 		"growth: the forge workshop and achievements pages are both mounted")
 	var model = preload("res://scripts/models/game_model.gd").new()

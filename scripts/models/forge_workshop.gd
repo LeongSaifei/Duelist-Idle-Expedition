@@ -1,6 +1,6 @@
 extends RefCounted
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
-## 兵装锻坊纯数据与规则模型（无场景树依赖）。
+## 锻造坊纯数据与规则模型（无场景树依赖）。
 ## 负责四大工坊玩法的配方、渐进解锁、源藏情谊折扣、战斗属性汇总与视图快照投影：
 ## 1. 刀铭铭刻（工坊实体锻件库：跨职业混合料铸造、自由拆装、Ⅰ→Ⅲ 阶精锻、熔毁返料）
 ## 2. 熔炉转料（六系材料全互通，确定性整比汇率，严禁转出秘银）
@@ -358,10 +358,10 @@ static func doctrine_cost(state: Dictionary, doctrine_id: String, current_level:
 	}
 
 
-static func doctrine_summary_text(doctrine_id: String, level: int) -> String:
+static func doctrine_summary_text(doctrine_id: String, level: int, keep_icons := false) -> String:
 	match doctrine_id:
 		"tempering":
-			return GameText.forge_ui("forge_workshop.doctrine_summary_text") % [roundi(level * Data.TEMPERING_GEAR_BONUS_PER_LEVEL * 100.0), roundi(level * Data.TEMPERING_GOLD_DISCOUNT_PER_LEVEL * 100.0)]
+			return GameText.forge_ui("forge_workshop.doctrine_summary_text", keep_icons) % [roundi(level * Data.TEMPERING_GEAR_BONUS_PER_LEVEL * 100.0), roundi(level * Data.TEMPERING_GOLD_DISCOUNT_PER_LEVEL * 100.0)]
 		"smelting":
 			var tier_tag: String = [GameText.forge_ui("forge_workshop.doctrine_summary_text.string"), GameText.forge_ui("forge_workshop.doctrine_summary_text.string_2"), GameText.forge_ui("forge_workshop.doctrine_summary_text.string_3")][_smelting_tier(level)]
 			return GameText.forge_ui("forge_workshop.doctrine_summary_text_2") % [tier_tag, roundi(level * Data.SMELTING_MATERIAL_BONUS_PER_LEVEL * 100.0)]
@@ -515,7 +515,7 @@ static func member_inscription_snapshot(state: Dictionary, member_id: String, ar
 	}
 
 
-## ── 完整锻坊视图快照投影（纯只读副本）────────────────────────────────────────
+## ── 完整锻造坊视图快照投影（纯只读副本）────────────────────────────────────────
 static func _read_block(state: Dictionary) -> Dictionary:
 	var raw: Variant = state.get("forge", null)
 	var probe := {"forge": (raw as Dictionary).duplicate(true) if raw is Dictionary else default_state()}
@@ -604,8 +604,8 @@ static func snapshot(model: RefCounted) -> Dictionary:
 			"desc": String(def.desc),
 			"level": lv,
 			"max_level": MAX_DOCTRINE_LEVEL,
-			"summary": doctrine_summary_text(did, lv),
-			"next_summary": doctrine_summary_text(did, lv + 1) if lv < MAX_DOCTRINE_LEVEL else "",
+			"summary": doctrine_summary_text(did, lv, true),
+			"next_summary": doctrine_summary_text(did, lv + 1, true) if lv < MAX_DOCTRINE_LEVEL else "",
 			"cost": cost,
 			"action": offer,
 		})

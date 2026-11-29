@@ -13,7 +13,7 @@
 | 鼠标进入 / 键盘聚焦 | 顶沿 `2px` 克制受光高光 / 无障碍焦点环（弃用科技扫光与外描边） | 约 85–130 ms |
 | 按下有效按钮 | 顶部内凹压暗阴影 + `1.5px` 垂直物理沉降（朱泥主按钮附加 `0.15s` 印边压实感，禁止白闪/波纹） | 约 120–150 ms |
 | 页面 / 角色切换 / 抽屉开关 | 障子门淡入、和纸折页微淡入（`0.11s`）或单层胡桃木抽屉平滑滑入（`0.14–0.22s`） | 110–220 ms |
-| 绘马悬停 / 历书翻页 / 锻坊悬停 | 绘马绕顶部挂绳孔轻摆 / 历书阻尼丝带与双页淡入 / 锻坊杉木名札渐显与分工位锻打粒子 | 连续微摆 / 110–140 ms |
+| 绘马悬停 / 历书翻页 / 锻造坊悬停 | 绘马绕顶部挂绳孔轻摆 / 历书阻尼丝带与双页淡入 / 锻造坊杉木名札渐显与分工位锻打粒子 | 连续微摆 / 110–140 ms |
 | 弹窗 / 拜访浮卡打开 | 内部和纸卡片或源藏浮卡轻抬淡入（`0.14s`），外层底色保持稳定 | 120–140 ms |
 | 资源更新 / 库房入库 / 养成庆祝 | 数字与图标微亮；库房货格弹跳与 `+N` 浮字；居所角色跃起 + 书法浮字 + 金箔粒子 | 220–950 ms |
 
@@ -36,10 +36,10 @@
 | --- | --- | --- | --- |
 | 功绩阁 | `AchievementPage.sound_requested`（`AchievementContract.VALID_SOUNDS`） | `play_achievement()` / `ACHIEVEMENT_VOLUME_DB` | `ema_hover`、`ema_tap`、`ema_blind_tap`、`claim_celebrate`、`claim_secret`、`milestone_chime` |
 | 居所 | `ResidencePage.floor_audio_requested`、`RosterPage.tab_audio_requested` | `play_residence()` / `RESIDENCE_VOLUME_DB` | `hall_hover`、`stair_up/down`、`level_up`、`forge_anvil`、`recruit_seal`、`lantern_sway`、`hearth_crackle`、`blade_ring` |
-| 兵装锻坊 | `ForgePage.sound_requested`（`ForgeContract.VALID_SOUNDS`） | `play_forge()` / `FORGE_VOLUME_DB` | `furnace_bellows`（风箱炭火）、`oil_brew`（陶瓶熬油）、`anvil_tink`（铁砧轻叩）、`forge_anvil`、`blade_ring`、`hearth_crackle`、`hall_hover`、`locked_thud` |
+| 锻造坊 | `ForgePage.sound_requested`（`ForgeContract.VALID_SOUNDS`） | `play_forge()` / `FORGE_VOLUME_DB` | `furnace_bellows`（风箱炭火）、`oil_brew`（陶瓶熬油）、`anvil_tink`（铁砧轻叩）、`forge_anvil`、`blade_ring`、`hearth_crackle`、`hall_hover`、`locked_thud` |
 | 本阵五厅 | `CampPage.sound_requested`（`CampContract.VALID_SOUNDS`） | `play_camp()` / `CAMP_VOLUME_DB` | `ema_hover`、`hall_hover`、`wood`、`paper`、`seal`、`chime`、`recruit_seal`、`level_up`、`claim_celebrate` |
-| 异闻图鉴 | `CodexPage.sound_requested`（`CodexContract.VALID_SOUNDS`） | `play_codex()` / `CODEX_VOLUME_DB` | `book_open`、`volume_turn`、`page_flip`、`ink_brush`、`seal`、`blade_hit`、`arrow_hit`、`heavy_hit`、`fireball_boom` |
-| 营地历书 | `AlmanacPage.page_turned`（`AlmanacContract.VALID_SOUNDS`） | `play_almanac()` / `ALMANAC_VOLUME_DB` | `book_open`、`month → volume_turn`、`day → page_flip`、`curve_tick → vernier_tick`、`boundary → locked_thud` |
+| 图鉴 | `CodexPage.sound_requested`（`CodexContract.VALID_SOUNDS`） | `play_codex()` / `CODEX_VOLUME_DB` | `book_open`、`volume_turn`、`page_flip`、`ink_brush`、`seal`、`blade_hit`、`arrow_hit`、`heavy_hit`、`fireball_boom` |
+| 历书 | `AlmanacPage.page_turned`（`AlmanacContract.VALID_SOUNDS`） | `play_almanac()` / `ALMANAC_VOLUME_DB` | `book_open`、`month → volume_turn`、`day → page_flip`、`curve_tick → vernier_tick`、`boundary → locked_thud` |
 | 设置案台 | `SettingsPage` 直接持有 `ui_audio` 引用 | `play_settings()` / `SETTINGS_VOLUME_DB` | `bolt_on/off`（木栓推拉）、`brass_latch`（铜扣）、`vernier_tick`（游标刻度）、`volume_turn` |
 | 远征与战斗 | `ExpeditionPage.sound_requested` / `ExpeditionBattleLayer.sound_requested` | `play(kind, vol)` | `blade_hit`、`heavy_hit`、`arrow_hit`、`fireball_boom`、`unit_down`、`wave_drum`、`victory_stamp`、`defeat_drum`、`oil_brew` |
 

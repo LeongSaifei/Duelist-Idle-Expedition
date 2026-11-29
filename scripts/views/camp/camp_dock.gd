@@ -1823,7 +1823,7 @@ func _draw_sky_chrome() -> void:
 		var sep_x := (_camp_plaque_rect.end.x + _almanac_plaque_rect.position.x) * 0.5
 		_draw_sky_hairline(target, sep_x)
 
-	# 2. Upper-Center Pure Frameless Sky-Ink Navigation: 行囊 | 图鉴 | 战斗
+	# 2. Upper-Center Pure Frameless Sky-Ink Navigation: 行囊 | 图鉴 | 远征
 	var top_tabs: Array[Button] = []
 	if nav.has("bag") and is_instance_valid(nav.bag):
 		top_tabs.append(nav.bag)
@@ -1960,7 +1960,7 @@ func set_headquarters_level(level: int) -> void:
 	_apply_procedural_art("Roster/Barracks", ProceduralFacilities.roster_barracks_pack(level))
 	_apply_procedural_art("Roster/StoneWell", ProceduralFacilities.roster_well_pack(level))
 
-	# 2. 兵装 (Forge): Smithy + Supply Cart + BarrelPile (clean open silhouette without dark ore shed)
+	# 2. 装备 (Forge): Smithy + Supply Cart + BarrelPile (clean open silhouette without dark ore shed)
 	var forge_pack := ProceduralFacilities.forge_smithy_pack(level)
 	_apply_procedural_art("Forge/Forge", forge_pack)
 	_apply_procedural_art("Forge/Cart", ProceduralFacilities.forge_cart_pack(level))
@@ -1982,7 +1982,7 @@ func set_headquarters_level(level: int) -> void:
 	_apply_procedural_art("Achievements/GoldenPavilion", pav_pack)
 	_apply_procedural_art("Achievements/VotiveBoard", ProceduralFacilities.achievements_board_pack(level))
 
-	# 5. 竞技场 (Pvp): PalisadeGate + Watchtower + Weapons + BarrelStack
+	# 5. 道场 (Pvp): PalisadeGate + Watchtower + Weapons + BarrelStack
 	var gate_pack := ProceduralFacilities.pvp_gate_pack(level)
 	_apply_procedural_art("Pvp/PalisadeGate", gate_pack)
 	_apply_procedural_art("Pvp/Watchtower", ProceduralFacilities.pvp_tower_pack(level))
@@ -2070,7 +2070,7 @@ func _arrange_headquarters() -> void:
 			"eave_y": r_local.position.y + r_local.size.y * 0.56,
 		}
 
-	# 2. 兵装 (Forge — stepped slightly forward for natural street depth; smithy + barrel + supply cart)
+	# 2. 装备 (Forge — stepped slightly forward for natural street depth; smithy + barrel + supply cart)
 	var forge: Button = $Forge
 	if forge.size.x > 0.0 and forge.size.y > 24.0:
 		var w := forge.size.x
@@ -2159,7 +2159,7 @@ func _arrange_headquarters() -> void:
 			"eave_y": a_local.position.y + a_local.size.y * 0.55,
 		}
 
-	# 5. 竞技场 (Pvp — stepped slightly forward opposite Forge for balanced settlement depth)
+	# 5. 道场 (Pvp — stepped slightly forward opposite Forge for balanced settlement depth)
 	var pvp: Button = $Pvp
 	if pvp.size.x > 0.0 and pvp.size.y > 24.0:
 		var w := pvp.size.x

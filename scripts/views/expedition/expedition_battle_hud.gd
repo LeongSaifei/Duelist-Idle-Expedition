@@ -151,7 +151,7 @@ static func _build_hud(host: Control) -> void:
 	btn_row.add_theme_constant_override("separation", 4)
 	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	host.controls_bar.add_child(btn_row)
-	host.map_button = _battle_control("舆图", "map")
+	host.map_button = _battle_control(GameText.battle_ui("expedition_page_canvas.build_chapter_plaque.host__popup_head_title_text"), "map")
 	host.map_button.pressed.connect(func(): host.battle_view_requested.emit(-1))
 	btn_row.add_child(host.map_button)
 

@@ -74,7 +74,7 @@ GESTURES={
 GESTURES['folder']=('账单目录前封轻轻展开，内页可见',.85)
 GESTURES['inscription']=('铭纹刀身轻晃，金光沿铭槽流转',.85)
 GESTURES['smelt']=('坩埚炭焰跃动，熔金表面起微光',.9)
-GESTURES['doctrine']=('兵装研造卷轴微展，墨笔轻点落图',.9)
+GESTURES['doctrine']=('装备研造卷轴微展，墨笔轻点落图',.9)
 GESTURES['oil']=('陶釉药瓶轻倾，琥珀油滴晶莹微坠',.9)
 GESTURES['almanac']=('和纸历书轻颤，月相金徽浮光',.95)
 GESTURES['ema']=('桧木绘马绕红绳挂孔左右轻摆回稳',.95)
@@ -87,7 +87,7 @@ GESTURES['export']=('导出铜箭自木匣向上探出再回稳',.8)
 GESTURES['import']=('导入翠箭自上方沉入木匣归档',.8)
 GESTURES['fast_forward']=('双枚疾风箭标依次向右推进后归位',.7)
 GESTURES['bag']=('行囊皮盖轻启，铜扣闪光回扣',.85)
-GESTURES['shop']=('万屋暖帘随风轻摆，屋檐微亮',.9)
+GESTURES['shop']=('商铺暖帘随风轻摆，屋檐微亮',.9)
 assert GESTURES.keys()==icons.keys()
 
 def group(art,x=0,y=0,a=0,sx=1,sy=1,cx=12,cy=12,opacity=1):

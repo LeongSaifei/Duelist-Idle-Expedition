@@ -7,7 +7,7 @@
 | ID | 名称 | 文件 |
 | --- | --- | --- |
 | `weapon` | 攻击 / 武器 | [weapon.png](weapon.png) |
-| `armor` | 兵装 | [armor.png](armor.png) |
+| `armor` | 装备 | [armor.png](armor.png) |
 | `skill` | 战技 | [skill.png](skill.png) |
 | `health` | 生命 | [health.png](health.png) |
 | `defense` | 防御 | [defense.png](defense.png) |

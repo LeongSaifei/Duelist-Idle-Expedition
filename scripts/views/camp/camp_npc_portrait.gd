@@ -3,7 +3,7 @@ extends Control
 ## High-craft 2x NEAREST pixel portrait renderer for all 14 Camp Neighbors & Village Pets.
 ## Powered by CampNpcSprites (28x36 humans / 28x26 pets) with natural staggered eye blinking,
 ## gentle breathing, reaction flourishes, and clean silhouettes for unmet Codex entries.
-## Shared by 「町街茶亭暖廊」, 「本阵庭院漫步邻里」 and 「异闻图鉴 · 邻里卷」.
+## Shared by 「町街茶亭暖廊」, 「本阵庭院漫步邻里」 and 「图鉴 · 邻里卷」.
 
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")

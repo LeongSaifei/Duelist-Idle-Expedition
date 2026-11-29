@@ -3,6 +3,7 @@ extends RefCounted
 
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const Data = preload("res://scripts/models/game_data.gd")
+const Glossary = preload("res://scripts/contracts/glossary.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 
 static func present(host: Control, presentation: Dictionary) -> void:
@@ -151,7 +152,7 @@ static func _lobby_card(host: Control, presentation: Dictionary, entry: Dictiona
 	talent.add_theme_color_override("font_color", Color("665746"))
 	var highlights: Array[String] = []
 	for key in ["hp","atk","spd"]:
-		if str(tiers.get(key,GameText.camp_ui("camp_lobby_presenter.lobby_card"))) != "普通":
+		if str(tiers.get(key, Glossary.TALENT_TIERS["plain"])) != Glossary.TALENT_TIERS["plain"]:
 			highlights.append({"hp":GameText.camp_ui("camp_lobby_presenter.lobby_card.hp"),"atk":GameText.camp_ui("camp_lobby_presenter.lobby_card.atk"),"spd":GameText.camp_ui("camp_lobby_presenter.lobby_card.spd")}[key]+str(tiers[key]))
 	talent.mouse_filter = Control.MOUSE_FILTER_PASS
 	talent.text = CopyFormat.join_meta(highlights) if not highlights.is_empty() else GameText.camp_ui("camp_lobby_presenter.lobby_card.talent_text_2")
@@ -191,5 +192,5 @@ static func _update_lobby_action(presentation: Dictionary, action: Button, entry
 		var explanation: Label = action.get_meta("availability_label")
 		var shared_capacity := int(presentation.roster_count)>=int(presentation.roster_limit)
 		var shared_gold := int(presentation.get("gold",0))<int(presentation.get("recruit_cost",0))
-		explanation.text = str(offer.get("reason", entry.get("unlock_text", GameText.camp_ui("camp_lobby_presenter.update_lobby_action.fallback_reason")))).replace("营火",GameText.camp_ui("camp_lobby_presenter.update_lobby_action.explanation_text"))
+		explanation.text = str(offer.get("reason", entry.get("unlock_text", GameText.camp_ui("camp_lobby_presenter.update_lobby_action.fallback_reason"))))
 		explanation.visible = action.disabled and (not unlocked or (not shared_capacity and not shared_gold))

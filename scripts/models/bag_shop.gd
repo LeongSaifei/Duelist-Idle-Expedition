@@ -1,8 +1,8 @@
 extends RefCounted
-## 行囊（背包）与万屋（商铺）纯数据与规则模型（无场景树依赖）。
-## 1. 统一收纳全仓资产：8 种资材、锻坊实体刀铭、4 款战备药油，以及 3 大类 28 款实体物品
+## 行囊（背包）与商铺（商铺）纯数据与规则模型（无场景树依赖）。
+## 1. 统一收纳全仓资产：8 种资材、锻造坊实体刀铭、4 款战备药油，以及 3 大类 28 款实体物品
 ##    （消耗补给 / 邻里礼盒 / 风雅珍玩）。
-## 2. 万屋商铺：固定常备货架 + 按营历日（journey_day）轮换的 4 格特惠摊（支持手摇招来新货）+ 寄售柜。
+## 2. 商铺：固定常备货架 + 按营历日（journey_day）轮换的 4 格特惠摊（支持手摇招来新货）+ 寄售柜。
 ## 3. 复用万屋女将·阿铃（innkeeper_osuzu）情谊等级：每级购入 −3%（最高 −15%）、售出 +3%（最高 +15%）。
 ## 4. 严守经济边界：绝不售卖或回收秘银；全部商品购价严格高于最高加成售价（零套利）。
 
@@ -77,7 +77,7 @@ static func is_artisan_npc(npc_id: String) -> bool:
 		return true
 	return String(CampNpcs.npc_of(npc_id).get("group", "")) == "匠师"
 
-## 16 款行囊与万屋专属实体物品（全部满足 sell_base <= 0.48 * buy_base，零套利）
+## 16 款行囊与商铺专属实体物品（全部满足 sell_base <= 0.48 * buy_base，零套利）
 static var ITEMS: Array:
 	get:
 		return Catalog.table("bag_shop", "items", Catalog.EMPTY_ARRAY)
@@ -692,7 +692,7 @@ static func snapshot_bag(model, forge_snap: Dictionary = {}) -> Dictionary:
 		var desc_txt := String(entry.desc)
 		var item_season := int(entry.get("season", -1))
 		if use_kind == "open_wood":
-			desc_txt = CopyCatalog.FEEDBACK["timber_bundle_desc_fmt"] % wood_bundle_amount(camp)
+			desc_txt = CopyCatalog.feedback_for_rich_text("timber_bundle_desc_fmt") % wood_bundle_amount(camp)
 		var is_disp := curio_disp.has(iid)
 		var is_locked := locked_list.has(iid)
 		var is_unseen := unseen_list.has(iid)
@@ -934,7 +934,7 @@ static func snapshot_shop(model, forge_snap: Dictionary = {}) -> Dictionary:
 			icon_id = tid
 			rarity = "common" if tid == "wood" else "uncommon"
 			short_txt = GameText.interface("bag_shop.snapshot_shop.short_txt")
-			desc_txt = GameText.interface("bag_shop.snapshot_shop.desc_txt") % [qty, Data.material_name(tid)]
+			desc_txt = GameText.interface("bag_shop.snapshot_shop.desc_txt") % [qty, CopyFormat.resource_icon(tid)]
 		elif kind == "oil":
 			var odef := ForgeWorkshop.oil_def(tid)
 			label = String(odef.get("name", tid))
@@ -992,7 +992,7 @@ static func snapshot_shop(model, forge_snap: Dictionary = {}) -> Dictionary:
 		var owned := item_qty(st, iid)
 		var desc_txt := String(entry.desc)
 		if String(entry.use_kind) == "open_wood":
-			desc_txt = CopyCatalog.FEEDBACK["timber_bundle_desc_fmt"] % wood_bundle_amount(camp)
+			desc_txt = CopyCatalog.feedback_for_rich_text("timber_bundle_desc_fmt") % wood_bundle_amount(camp)
 		var reason := ""
 		if not unlocked:
 			reason = GameText.interface("bag_shop.snapshot_shop.reason_3") % req_camp

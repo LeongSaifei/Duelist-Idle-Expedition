@@ -3,10 +3,10 @@ extends RefCounted
 ## Pure-code procedural pixel-art generators for all camp village facilities & props
 ## with STRONG visual & silhouette differentiation across all 5 facilities:
 ## 1. 居所 (Roster)      — Warm cedar & INDIGO-TILED asymmetric Machiya Inn (pointed gable, noren, hanging lanterns, veranda)
-## 2. 兵装 (Forge)       — Heavy dark stone, RED-BRICK blast chimneys, IRON-PLATED roof, roaring open forge & anvil
+## 2. 装备 (Forge)       — Heavy dark stone, RED-BRICK blast chimneys, IRON-PLATED roof, roaring open forge & anvil
 ## 3. 本阵 (Camp)        — Dignified symmetrical WHITE-PLASTER & SLATE-TILE Samurai Keep (in camp_buildings_procedural.gd)
 ## 4. 功绩阁 (Achievements) — Tall slender VERMILION & GOLD Pagoda with COPPER-GREEN / GOLD roofs + iconic RED TORII gate
-## 5. 竞技场 (Pvp)       — Wide open-air SAND-RING Martial Arena, raised fighting stage, GIANT TAIKO WAR DRUM & crimson pennants
+## 5. 道场 (Pvp)       — Wide open-air SAND-RING Martial Arena, raised fighting stage, GIANT TAIKO WAR DRUM & crimson pennants
 
 const PixelPainter = preload("res://scripts/views/shared/pixel_painter.gd")
 const Base = preload("res://scripts/views/camp/camp_buildings_procedural.gd")
@@ -305,7 +305,7 @@ static func _build_roster_well(level: int) -> Dictionary:
 
 
 # ==============================================================================
-# 2. 兵装 (Forge): Heavy Stone, Red-Brick Blast Chimneys, Iron Roof & Roaring Furnace
+# 2. 装备 (Forge): Heavy Stone, Red-Brick Blast Chimneys, Iron Roof & Roaring Furnace
 # ==============================================================================
 
 static func forge_smithy_pack(level: int) -> Dictionary:
@@ -397,7 +397,7 @@ static func _build_forge_smithy(level: int) -> Dictionary:
 		plaque_pos = Vector2i(cx + 4, wall_y + 3)
 		Base._px_doorway_plaque(img, plaque_pos.x, plaque_pos.y, 14, 5, Base.IRON_ROOF_DARK, Base.GOLD_HI)
 	elif tier == 1:
-		# 红砖水车锻坊 — Stone-and-brick blacksmith forge with centered roof eave, tall brick smokestack & bellows wheel
+		# 红砖水车锻造坊 — Stone-and-brick blacksmith forge with centered roof eave, tall brick smokestack & bellows wheel
 		var bw := 84 + mini(sub, 5) * 2
 		var base_y := GY - 6
 		var wall_y := base_y - 30
@@ -815,7 +815,7 @@ static func _build_achievements_board(level: int) -> Dictionary:
 
 
 # ==============================================================================
-# 5. 竞技场 (Pvp): Open-Air Sand-Ring Martial Arena, Giant Taiko War Drum,
+# 5. 道场 (Pvp): Open-Air Sand-Ring Martial Arena, Giant Taiko War Drum,
 #    Crimson Battle Pennants & Slender Drum Watchtower! (NOT another closed house!)
 # ==============================================================================
 
@@ -945,7 +945,7 @@ static func _build_pvp_gate(level: int) -> Dictionary:
 		Base._px_banner(img, cx - 54, GY, 66, Base.VERMILION, Base.GOLD_HI, false)
 		Base._px_banner(img, cx + 52, GY, 66, Base.VERMILION, Base.GOLD_HI, true)
 	elif tier == 3:
-		# 石垣武斗竞技场 — Stone-walled open colosseum amphitheater with curved cedar-slate arch & huge Taiko drum
+		# 石垣武斗道场 — Stone-walled open colosseum amphitheater with curved cedar-slate arch & huge Taiko drum
 		var pw := 118
 		# Curved stone colosseum backdrop wall with spectator rail
 		Base._px_stone_base(img, cx, GY - 40, pw, 30, false)

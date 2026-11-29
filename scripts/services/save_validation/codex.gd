@@ -10,7 +10,7 @@ static func register(registry: Dictionary) -> void:
 
 
 static func validate_slice(source: Dictionary, result: Dictionary) -> bool:
-	# 异闻图鉴（v9/v10）：旧档或省略字段时从 cleared/roster/npc_bonds 补齐；存在时按白名单校验形状。
+	# 图鉴（v9/v10）：旧档或省略字段时从 cleared/roster/npc_bonds 补齐；存在时按白名单校验形状。
 	if source.has("codex"):
 		var codex_data := _codex_block(source.get("codex", null))
 		if codex_data.is_empty():

@@ -63,10 +63,11 @@ func set_value(value: String) -> void:
  _cost_markup = ""
  source_text=value
  ResourceTooltip.set_shortages(self, {})
+ var resolved := Glossary.resolve_copy(value)
  if icon_surface == &"light":
-  text=format_resources(value,icon_extent,show_resource_names)
+  text=format_resources(resolved,icon_extent,show_resource_names)
  else:
-  _render_surface_resources(value)
+  _render_surface_resources(resolved)
  if is_inside_tree():_measure.call_deferred()
 func _render_surface_resources(value: String, formatted_cost := false) -> void:
  var escaped:=value if formatted_cost else value.replace("[","[lb]")

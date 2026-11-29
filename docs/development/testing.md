@@ -49,6 +49,8 @@ Godot --path . -- --smoke-test --keyboard-smoke
 git diff --check
 ```
 
+术语表过期时，运行 `python3 tools/check_glossary.py --write-docs` 重新生成。普通文档的旧称或术语 ID 不一致按报错中的文件和行号修正。
+
 目录或素材变化时按上述顺序执行。GitHub Actions（`.github/workflows/validate.yml`）还会自动拦截误提交的 `.local/`、`.tools/`、`.godot/` 与打包产物，并执行归档哈希与背景资源检查。界面冒烟使用图形窗口；`--headless` 不能替代原生鼠标、桌面隐藏和系统托盘验收。
 
 ## Windows 入口
@@ -73,11 +75,11 @@ git diff --check
 | 界面可达性、资源缺口与建筑同步 | `Godot --path . --script tests/ui/test_ui_refinement.gd`（隔离模型；可加 `--headless`，覆盖扩建、缺口、单次命令、跨页建筑一致与功绩栏） |
 | 设置导航、偏好与存档导入导出 | `Godot --path . --script tests/ui/test_settings_redesign.gd`（隔离模型；可加 `--headless`） |
 | 本阵庭院、五厅室内与来访者 | `Godot --path . --script tests/ui/test_camp_management_ui.gd`（隔离模型；原生鼠标扩建/档案、键盘刷新/远征；可加 `--headless`） |
-| 兵装锻坊契约、工位折帖、音效与联动 | 随 `tests/test_runner.gd` 运行 `tests/gameplay/test_forge_workshop.gd` 与 `tests/ui/test_forge_workshop_ui.gd`；实机截图预览 `Godot --path . --script tools/ui/preview_forge_workshop.gd -- --smoke-test` |
-| 随身行囊、万屋商铺与零套利交易 | 随 `tests/test_runner.gd` 运行 `tests/gameplay/test_bag_shop.gd` 与 `tests/ui/test_bag_shop_ui.gd`；实机截图预览 `Godot --path . --script tools/ui/preview_bag_shop.gd -- --smoke-test` |
+| 锻造坊契约、工位折帖、音效与联动 | 随 `tests/test_runner.gd` 运行 `tests/gameplay/test_forge_workshop.gd` 与 `tests/ui/test_forge_workshop_ui.gd`；实机截图预览 `Godot --path . --script tools/ui/preview_forge_workshop.gd -- --smoke-test` |
+| 行囊、商铺与零套利交易 | 随 `tests/test_runner.gd` 运行 `tests/gameplay/test_bag_shop.gd` 与 `tests/ui/test_bag_shop_ui.gd`；实机截图预览 `Godot --path . --script tools/ui/preview_bag_shop.gd -- --smoke-test` |
 | 离线收益开场、全资源与减少动态 | `Godot --path . --script tests/ui/test_offline_receipt.gd`（隔离模型；金额动画、重开、八资源、动画中继续与减少动态；可加 `--headless`） |
 | 场景配乐、角色招式与分轨静音 | [音频验收路线](audio.md#验收)覆盖同职业辨声、图鉴与实战开关、跨窗口续播与混战优先级 |
-| 异闻图鉴契约、微物理音效与跨页联动 | 随 `tests/test_runner.gd` 运行 `tests/ui/test_codex.gd`（`RefCounted` 模块）、`Godot --headless --path . --script tests/ui/test_ui_refinement.gd`、`Godot --path . --script tools/ui/preview_codex.gd` |
+| 图鉴契约、微物理音效与跨页联动 | 随 `tests/test_runner.gd` 运行 `tests/ui/test_codex.gd`（`RefCounted` 模块）、`Godot --headless --path . --script tests/ui/test_ui_refinement.gd`、`Godot --path . --script tools/ui/preview_codex.gd` |
 | 功绩阁绘马架、五态交互与 62 徽章 | `tools/ui/preview_achievement_page.gd -- --smoke-test`、`tests/ui/test_achievement_art.gd`、`tests/ui/test_achievement_layout.gd`、`Godot --path . -- --smoke-test --keyboard-smoke --achievements-only` |
 | 全局主题、字体与滚动条 | `tools/ui/preview_samurai_theme.gd -- --smoke-test`、`tests/ui/test_typography.gd`、`tests/ui/test_overlay_scroll.gd` |
 | 营地天气、日历与牌匾状态 | `Godot --headless --path . --script tests/ui/test_camp_dock.gd` |

@@ -1,5 +1,5 @@
 extends RefCounted
-## 兵装锻坊核心玩法、战斗映射、双队油膏消耗、源藏折扣、成就与 SaveStore v12 迁移测试。
+## 锻造坊核心玩法、战斗映射、双队油膏消耗、源藏折扣、成就与 SaveStore v12 迁移测试。
 
 const Data = preload("res://scripts/models/game_data.gd")
 const Model = preload("res://scripts/models/game_model.gd")
@@ -90,7 +90,7 @@ func _test_inscriptions_and_combat_mapping(check: Callable) -> void:
 	var base_knight_def := StatMapper.definition("knight", knight, model.combat_mods_for("knight"))
 	var base_ranger_def := StatMapper.definition("ranger", ranger, model.combat_mods_for("ranger"))
 
-	# 铸造「不动铭」与「穿云铭」
+	# 铸造「铁壁铭」与「穿云铭」
 	check.call(model.execute("forge_craft_inscription", "ironwall").ok, "forge: crafts ironwall inscription")
 	check.call(model.execute("forge_craft_inscription", "farshot").ok, "forge: crafts farshot inscription")
 	var snap := model.snapshot()

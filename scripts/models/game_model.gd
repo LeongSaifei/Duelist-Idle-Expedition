@@ -306,7 +306,7 @@ func _refresh_stats(id: String) -> void:
 	CampBattleTurns.refresh_ally_stats(self, id)
 
 
-## ── 兵装锻坊动作实现（熔炉转料 / 刀铭铭刻 / 军械研造 / 战备油膏）──────────────
+## ── 锻造坊动作实现（熔炉转料 / 刀铭铭刻 / 军械研造 / 战备油膏）──────────────
 func _missing_workshop_resources(gold_need: int, mats: Dictionary) -> String:
 	return CampResources.workshop_shortfall(state, gold_need, mats)
 
@@ -371,7 +371,7 @@ func consume_team_oil(team: int) -> Dictionary:
 	return ForgeOperations.consume_team_oil(self, team)
 
 
-## ── 随身行囊与万屋商铺动作实现 ─────────────────────────────────────────────────
+## ── 行囊与商铺动作实现 ─────────────────────────────────────────────────
 func bag_use(item_id: String, target := "") -> Dictionary:
 	return BagItemUse.apply(self, item_id, target)
 

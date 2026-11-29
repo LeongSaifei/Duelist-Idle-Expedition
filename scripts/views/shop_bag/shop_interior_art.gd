@@ -1,5 +1,5 @@
 extends RefCounted
-## 万屋商铺室内 560×350 像素画卷合成器：
+## 商铺室内 560×350 像素画卷合成器：
 ## 在离线像素底图（含透明木格高窗）后方动态合成昼夜四季天幕与明月，并按营火等级叠加进阶陈设层。
 
 const TEX_BASE: Texture2D = preload("res://assets/ui/samurai/shop/yorozuya_base.png")

@@ -195,7 +195,7 @@ func _test_camp_hub_ui(tree: SceneTree, check: Callable) -> void:
 	check.call(not bool(camp.art.caravan_active) and not bool(camp.art.ritual_active), "CampHub UI: ordinary day hides caravan state & ritual prop")
 	check.call(camp.shop_panel != null and not camp.shop_panel.has_caravan_station(), "CampHub UI: ordinary day hides Caravan station inside Yorozuya")
 
-	# Caravan Market day -> integrated directly into Yorozuya ("万屋") 5th Camp sub-room!
+	# Caravan Market day -> integrated directly into Yorozuya ("商铺") 5th Camp sub-room!
 	model.set_camp_calendar_context({
 		"day": 15,
 		"occasion_id": "caravan_market",
@@ -208,8 +208,8 @@ func _test_camp_hub_ui(tree: SceneTree, check: Callable) -> void:
 	})
 	camp.present(model.snapshot())
 	await tree.process_frame
-	check.call(bool(camp.art.caravan_active), "CampHub UI: caravan day lights up unified 万屋货摊 festive bunting")
-	check.call(camp._courtyard_shop_dot != null and camp._courtyard_shop_dot.visible, "CampHub UI: caravan day shows amber attention dot on 万屋货摊")
+	check.call(bool(camp.art.caravan_active), "CampHub UI: caravan day lights up unified 商铺 festive bunting")
+	check.call(camp._courtyard_shop_dot != null and camp._courtyard_shop_dot.visible, "CampHub UI: caravan day shows amber attention dot on 商铺")
 
 	# Enter Yorozuya as unified 5th Camp sub-room (same RoomTopBar, Esc, Q/E, A/D!)
 	camp.open_shop_station("caravan", true)

@@ -5,7 +5,7 @@
       "id": "innkeeper_osuzu",
       "group": "町民",
       "facility": "roster",
-      "facility_label": "居所町家",
+      "facility_label": "[[term:PAGE_NAMES/roster]]町家",
       "villager_role": "innkeeper",
       "archetype": "woman",
       "garment": "kappogi",
@@ -67,7 +67,7 @@
       "id": "blacksmith_genzo",
       "group": "匠师",
       "facility": "forge",
-      "facility_label": "兵装锻坊",
+      "facility_label": "[[term:PAGE_NAMES/forge]]",
       "villager_role": "blacksmith",
       "archetype": "man",
       "garment": "apron",
@@ -93,7 +93,7 @@
       "moment_reward": {
         "gold": 14
       },
-      "clue": "整日在兵装锻坊前挥锤锻铁。",
+      "clue": "整日在锻造坊前挥锤锻铁。",
       "bio": "寡言却永不熄火的老铁匠，锤声从清晨敲到日落。",
       "bond_note": "「好刃靠千锤后的韧劲，你的旅团便有这股铁性。」",
       "habit": "白日铁砧飞火，遇雨麻利盖炭避檐。",
@@ -129,7 +129,7 @@
       "id": "storyteller_soan",
       "group": "长者",
       "facility": "camp",
-      "facility_label": "本阵庭院",
+      "facility_label": "[[term:PAGE_NAMES/camp]]庭院",
       "villager_role": "storyteller_elder",
       "archetype": "elder",
       "garment": "haori_elder",
@@ -196,7 +196,7 @@
       "id": "shrine_kaede",
       "group": "町民",
       "facility": "achievements",
-      "facility_label": "功绩阁",
+      "facility_label": "[[term:PAGE_NAMES/achievements]]",
       "villager_role": "shrine_keeper",
       "archetype": "woman",
       "garment": "miko",
@@ -258,7 +258,7 @@
       "id": "child_komame",
       "group": "町民",
       "facility": "roster",
-      "facility_label": "居所空地",
+      "facility_label": "[[term:PAGE_NAMES/roster]]空地",
       "villager_role": "play_child_a",
       "archetype": "child",
       "garment": "festival_vest",
@@ -385,7 +385,7 @@
       "id": "pet_mikan",
       "group": "灵伴",
       "facility": "roster",
-      "facility_label": "居所暖檐",
+      "facility_label": "[[term:PAGE_NAMES/roster]]暖檐",
       "villager_role": "pet_cat",
       "archetype": "pet_cat",
       "garment": "cat",
@@ -505,7 +505,7 @@
       "id": "tea_maiden_hotaru",
       "group": "町民",
       "facility": "camp",
-      "facility_label": "本阵茶亭",
+      "facility_label": "[[term:CAMP_HALLS/neighbors]]",
       "villager_role": "tea_maiden",
       "archetype": "woman",
       "garment": "furisode",
@@ -569,7 +569,7 @@
       "id": "monk_genkai",
       "group": "长者",
       "facility": "achievements",
-      "facility_label": "功绩阁长廊",
+      "facility_label": "[[term:PAGE_NAMES/achievements]]长廊",
       "villager_role": "chronicler",
       "archetype": "elder",
       "garment": "monk_robe",
@@ -694,7 +694,7 @@
       "id": "drummer_raizo",
       "group": "匠师",
       "facility": "pvp",
-      "facility_label": "演武道场",
+      "facility_label": "[[term:PAGE_NAMES/pvp]]",
       "villager_role": "fighter_a",
       "archetype": "man",
       "garment": "hakama",
@@ -720,7 +720,7 @@
       "moment_reward": {
         "gold": 18
       },
-      "clue": "在演武道场挥槌擂鼓助威。",
+      "clue": "在道场挥槌擂鼓助威。",
       "bio": "守着道场大鼓的爽朗鼓手，鼓声震醒整条町街精气。",
       "bond_note": "「鼓声是敲给兄弟壮胆的，鼓响则旅团绝不后退！」",
       "habit": "晴日道场练鼓，雨护鼓皮，佳节擂庆。",
@@ -755,7 +755,7 @@
       "id": "carpenter_tatsukichi",
       "group": "匠师",
       "facility": "camp",
-      "facility_label": "本阵木作坊",
+      "facility_label": "[[term:PAGE_NAMES/camp]]木作坊",
       "villager_role": "carpenter",
       "archetype": "man",
       "garment": "apron",
@@ -884,7 +884,7 @@
       "id": "steward_kurobe",
       "group": "长者",
       "facility": "camp",
-      "facility_label": "本阵主殿",
+      "facility_label": "[[term:CAMP_HALLS/expansion]]",
       "villager_role": "steward",
       "archetype": "man",
       "garment": "haori",
@@ -991,7 +991,7 @@
       "id": "well_goro",
       "group": "町民",
       "facility": "roster",
-      "facility_label": "居所古井",
+      "facility_label": "[[term:PAGE_NAMES/roster]]古井",
       "villager_role": "well_worker",
       "archetype": "man",
       "garment": "happi",
@@ -1098,7 +1098,7 @@
       "id": "neighbor_oharu",
       "group": "町民",
       "facility": "roster",
-      "facility_label": "居所长廊",
+      "facility_label": "[[term:PAGE_NAMES/roster]]长廊",
       "villager_role": "chatter_b",
       "archetype": "woman",
       "garment": "furisode",
@@ -1205,7 +1205,7 @@
       "id": "tea_elder_moku",
       "group": "长者",
       "facility": "camp",
-      "facility_label": "本阵长椅",
+      "facility_label": "[[term:PAGE_NAMES/camp]]长椅",
       "villager_role": "tea_guest",
       "archetype": "elder",
       "garment": "hanten",
@@ -1303,7 +1303,7 @@
       "id": "story_child_kanta",
       "group": "町民",
       "facility": "camp",
-      "facility_label": "本阵前院",
+      "facility_label": "[[term:PAGE_NAMES/camp]]前院",
       "villager_role": "story_child",
       "archetype": "child",
       "garment": "festival_vest",
@@ -1409,7 +1409,7 @@
       "id": "forge_hand_shinta",
       "group": "匠师",
       "facility": "forge",
-      "facility_label": "兵装锻坊",
+      "facility_label": "[[term:PAGE_NAMES/forge]]",
       "villager_role": "forge_hand",
       "archetype": "man",
       "garment": "happi",
@@ -1438,7 +1438,7 @@
       "moment_reward": {
         "gold": 14
       },
-      "clue": "往返兵装锻坊与矿堆的运矿徒弟。",
+      "clue": "往返锻造坊与矿堆的运矿徒弟。",
       "bio": "源藏铁匠的头号徒弟，肩扛矿篓不知疲倦。",
       "bond_note": "「出师后头一把好刀，先替团长打！」",
       "habit": "白日搬矿，暮擦铁砧，早睡养力。",
@@ -1516,7 +1516,7 @@
       "id": "sparrer_kenji",
       "group": "匠师",
       "facility": "pvp",
-      "facility_label": "演武道场",
+      "facility_label": "[[term:PAGE_NAMES/pvp]]",
       "villager_role": "fighter_b",
       "archetype": "man",
       "garment": "hakama",
@@ -1614,7 +1614,7 @@
       "id": "snow_worker_yohei",
       "group": "町民",
       "facility": "camp",
-      "facility_label": "本阵冬廊",
+      "facility_label": "[[term:PAGE_NAMES/camp]]冬廊",
       "villager_role": "snow_shoveler",
       "archetype": "man",
       "garment": "happi",
@@ -1719,7 +1719,7 @@
       "id": "snow_child_yuki",
       "group": "町民",
       "facility": "camp",
-      "facility_label": "本阵雪庭",
+      "facility_label": "[[term:PAGE_NAMES/camp]]雪庭",
       "villager_role": "snow_child",
       "archetype": "child",
       "garment": "winter_coat",
@@ -1825,7 +1825,7 @@
       "id": "leaf_woman_akine",
       "group": "町民",
       "facility": "camp",
-      "facility_label": "本阵枫径",
+      "facility_label": "[[term:PAGE_NAMES/camp]]枫径",
       "villager_role": "leaf_sweeper",
       "archetype": "woman",
       "garment": "shawl",
@@ -2038,7 +2038,7 @@
       "id": "herb_grandma_sae",
       "group": "匠师",
       "facility": "roster",
-      "facility_label": "居所药棚",
+      "facility_label": "[[term:PAGE_NAMES/roster]]药棚",
       "villager_role": "herb_woman",
       "archetype": "woman",
       "garment": "shawl",
@@ -2146,7 +2146,7 @@
       "id": "bellows_boy_toru",
       "group": "匠师",
       "facility": "forge",
-      "facility_label": "兵装锻坊",
+      "facility_label": "[[term:PAGE_NAMES/forge]]",
       "villager_role": "bellows_boy",
       "archetype": "man",
       "garment": "apron",
@@ -2175,7 +2175,7 @@
       "moment_reward": {
         "gold": 14
       },
-      "clue": "营火 Lv.12 后，他会到锻坊帮忙拉风箱。",
+      "clue": "营火 Lv.12 后，他会到锻造坊帮忙拉风箱。",
       "bio": "眼疾手快的年轻司炉工，看火色便知炉温高低。",
       "bond_note": "「炉心泛青白最美，将来替团长炼星纹神兵！」",
       "habit": "白日控火取炭，夜晚早歇养神。",
@@ -2465,7 +2465,7 @@
       "id": "guard_toranosuke",
       "group": "匠师",
       "facility": "camp",
-      "facility_label": "本阵城门",
+      "facility_label": "[[term:PAGE_NAMES/camp]]城门",
       "villager_role": "guard_man",
       "archetype": "man",
       "garment": "hakama",
@@ -2791,7 +2791,7 @@
       "id": "wandering_monk_ku",
       "group": "长者",
       "facility": "roster",
-      "facility_label": "居所禅院",
+      "facility_label": "[[term:PAGE_NAMES/roster]]禅院",
       "villager_role": "traveling_monk",
       "archetype": "elder",
       "garment": "monk_robe",
@@ -2900,7 +2900,7 @@
       "id": "banner_man_kage",
       "group": "匠师",
       "facility": "camp",
-      "facility_label": "本阵旗台",
+      "facility_label": "[[term:PAGE_NAMES/camp]]旗台",
       "villager_role": "banner_man",
       "archetype": "man",
       "garment": "ronin_cloak",
@@ -3489,7 +3489,7 @@
     },
     "recruit": {
       "町民": "听说旅团来了新人？",
-      "匠师": "新人入团，兵装我包了！",
+      "匠师": "新人入团，装备我包了！",
       "长者": "又添一员，营地更旺了。",
       "灵伴": "好奇地嗅着新面孔。"
     },
@@ -3732,7 +3732,7 @@
       },
       "lines": {
         "町民": "元日门松立，愿旅团万事胜意！",
-        "匠师": "岁首开新炉，今年必出好兵装！",
+        "匠师": "岁首开新炉，今年必出好装备！",
         "长者": "屠苏辞旧岁，敬团长岁岁安康。",
         "灵伴": "喵汪！戴红金结围门松欢跳！"
       }
@@ -5444,7 +5444,7 @@
       "blacksmith_genzo": {
         "verb": "拉风箱助锻",
         "line": "火色正好！这锭好铁归你。",
-        "repeat": "炉火正旺，随时来打兵装。",
+        "repeat": "炉火正旺，随时来打装备。",
         "reward": {
           "iron": 1,
           "gold": 16
@@ -5464,7 +5464,7 @@
       "innkeeper_osuzu": {
         "verb": "理账盘货",
         "line": "货架理齐了，赏你份茶钱！",
-        "repeat": "万屋货足，老熟客照价折。",
+        "repeat": "商铺货足，老熟客照价折。",
         "reward": {
           "gold": 22,
           "wood": 10
@@ -5482,72 +5482,54 @@
   },
   "venues": {
     "courtyard": {
-      "label": "本阵庭院",
-      "short": "庭院",
       "action": "庭院同行",
       "badge": "伴游",
       "bond": 12,
       "outdoor": true
     },
     "storehouse": {
-      "label": "库房",
-      "short": "库房",
       "action": "清点库存",
       "badge": "盘库",
       "bond": 14,
       "outdoor": false
     },
     "teahouse": {
-      "label": "招贤馆",
-      "short": "招贤",
       "action": "馆中评贤",
       "badge": "评贤",
       "bond": 14,
       "outdoor": false
     },
     "residence": {
-      "label": "居所町家",
-      "short": "居所",
       "action": "照料起居",
       "badge": "起居",
       "bond": 14,
       "outdoor": false
     },
     "dojo": {
-      "label": "演武道场",
-      "short": "道场",
       "action": "演武助威",
       "badge": "助威",
       "bond": 14,
       "outdoor": false
     },
     "shrine": {
-      "label": "功绩阁",
-      "short": "功绩阁",
       "action": "拂尘祈愿",
       "badge": "祈愿",
       "bond": 14,
       "outdoor": false
     },
     "veranda": {
-      "label": "茶亭",
-      "short": "茶亭",
       "action": "围炉叙话",
       "badge": "茶叙",
       "bond": 10,
       "outdoor": false
     },
     "forge": {
-      "label": "兵装锻坊",
-      "short": "锻坊",
       "action": "助火锻打",
       "badge": "助锻",
       "bond": 14,
       "outdoor": false
     },
     "shop": {
-      "label": "万屋商铺",
-      "short": "万屋",
       "action": "理账盘货",
       "badge": "理账",
       "bond": 14,
@@ -5564,10 +5546,10 @@
       "quote": "「老算盘赠你，买卖更称心。」",
       "passive_key": "shop_sell_bonus",
       "passive_val": 0.015,
-      "passive_text": "[[term:CAMP_HALLS_FULL/shop]][[term:VERBS/sell]]溢价 +1.5%",
+      "passive_text": "[[term:PAGE_NAMES/shop]][[term:VERBS/sell]]溢价 +1.5%",
       "equip_key": "shop_buy_disc",
       "equip_val": 0.06,
-      "equip_text": "[[term:CAMP_HALLS_FULL/shop]]采买折上折 −6%"
+      "equip_text": "[[term:PAGE_NAMES/shop]]采买折上折 −6%"
     },
     {
       "id": "ks_blacksmith_genzo",
@@ -5620,10 +5602,10 @@
       "quote": "「转最快的送你，风起好运来！」",
       "passive_key": "expedition_loot",
       "passive_val": 0.015,
-      "passive_text": "[[term:PAGE_FULL/expedition]]结算金木 +1.5%",
+      "passive_text": "[[term:PAGE_NAMES/expedition]]结算金木 +1.5%",
       "equip_key": "expedition_loot",
       "equip_val": 0.12,
-      "equip_text": "[[term:PAGE_FULL/expedition]]结算金木 +12%"
+      "equip_text": "[[term:PAGE_NAMES/expedition]]结算金木 +12%"
     },
     {
       "id": "ks_watchman_tetsuzo",
@@ -5651,7 +5633,7 @@
       "passive_text": "风雅珍玩掉率 +3%",
       "equip_key": "curio_drop",
       "equip_val": 0.25,
-      "equip_text": "[[term:PAGE_FULL/expedition]]风雅珍玩掉率 +25%"
+      "equip_text": "[[term:PAGE_NAMES/expedition]]风雅珍玩掉率 +25%"
     },
     {
       "id": "ks_pet_kohaku",
@@ -5662,10 +5644,10 @@
       "quote": "「汪！红白结绳，留给你作伴。」",
       "passive_key": "scavenge_chance",
       "passive_val": 0.02,
-      "passive_text": "[[term:PAGE_FULL/expedition]]凯旋额外特产概率 +2%",
+      "passive_text": "[[term:PAGE_NAMES/expedition]]凯旋额外特产概率 +2%",
       "equip_key": "scavenge_chance",
       "equip_val": 0.2,
-      "equip_text": "[[term:PAGE_FULL/expedition]]凯旋额外衔回特产 +20%"
+      "equip_text": "[[term:PAGE_NAMES/expedition]]凯旋额外衔回特产 +20%"
     },
     {
       "id": "ks_tea_maiden_hotaru",
@@ -5718,10 +5700,10 @@
       "quote": "「行前轻敲两下，士气战利倍增！」",
       "passive_key": "expedition_loot",
       "passive_val": 0.015,
-      "passive_text": "[[term:PAGE_FULL/expedition]]结算金木 +1.5%",
+      "passive_text": "[[term:PAGE_NAMES/expedition]]结算金木 +1.5%",
       "equip_key": "expedition_loot",
       "equip_val": 0.12,
-      "equip_text": "[[term:PAGE_FULL/expedition]]结算金木 +12%"
+      "equip_text": "[[term:PAGE_NAMES/expedition]]结算金木 +12%"
     },
     {
       "id": "ks_carpenter_tatsukichi",
@@ -5788,10 +5770,10 @@
       "quote": "「七染蓝草小帕，擦拭器物正好。」",
       "passive_key": "shop_sell_bonus",
       "passive_val": 0.015,
-      "passive_text": "[[term:CAMP_HALLS_FULL/shop]][[term:VERBS/sell]]溢价 +1.5%",
+      "passive_text": "[[term:PAGE_NAMES/shop]][[term:VERBS/sell]]溢价 +1.5%",
       "equip_key": "shop_sell_bonus",
       "equip_val": 0.1,
-      "equip_text": "[[term:CAMP_HALLS_FULL/shop]][[term:VERBS/sell]]全品溢价 +10%"
+      "equip_text": "[[term:PAGE_NAMES/shop]][[term:VERBS/sell]]全品溢价 +10%"
     },
     {
       "id": "ks_tea_elder_moku",
@@ -5875,7 +5857,7 @@
       "passive_text": "风雅珍玩掉率 +3%",
       "equip_key": "curio_drop",
       "equip_val": 0.25,
-      "equip_text": "[[term:PAGE_FULL/expedition]]风雅珍玩掉率 +25%"
+      "equip_text": "[[term:PAGE_NAMES/expedition]]风雅珍玩掉率 +25%"
     },
     {
       "id": "ks_leaf_woman_akine",
@@ -5900,10 +5882,10 @@
       "quote": "「十场祭典好鼓槌，赠予知音。」",
       "passive_key": "expedition_loot",
       "passive_val": 0.015,
-      "passive_text": "[[term:PAGE_FULL/expedition]]结算金木 +1.5%",
+      "passive_text": "[[term:PAGE_NAMES/expedition]]结算金木 +1.5%",
       "equip_key": "scavenge_chance",
       "equip_val": 0.2,
-      "equip_text": "[[term:PAGE_FULL/expedition]]凯旋额外衔回特产 +20%"
+      "equip_text": "[[term:PAGE_NAMES/expedition]]凯旋额外衔回特产 +20%"
     },
     {
       "id": "ks_herb_grandma_sae",
@@ -5942,10 +5924,10 @@
       "quote": "「亲手画的小战旗，挂行囊可威风！」",
       "passive_key": "scavenge_chance",
       "passive_val": 0.02,
-      "passive_text": "[[term:PAGE_FULL/expedition]]凯旋额外特产概率 +2%",
+      "passive_text": "[[term:PAGE_NAMES/expedition]]凯旋额外特产概率 +2%",
       "equip_key": "expedition_loot",
       "equip_val": 0.12,
-      "equip_text": "[[term:PAGE_FULL/expedition]]结算金木 +12%"
+      "equip_text": "[[term:PAGE_NAMES/expedition]]结算金木 +12%"
     },
     {
       "id": "ks_market_woman_kayo",
@@ -5956,10 +5938,10 @@
       "quote": "「走南闯北准星砝码，摇货不吃亏。」",
       "passive_key": "restock_disc",
       "passive_val": 0.03,
-      "passive_text": "[[term:CAMP_HALLS_FULL/shop]]招货省金 −3%",
+      "passive_text": "[[term:PAGE_NAMES/shop]]招货省金 −3%",
       "equip_key": "restock_disc",
       "equip_val": 0.25,
-      "equip_text": "[[term:CAMP_HALLS_FULL/shop]]手摇招货省金 −25%"
+      "equip_text": "[[term:PAGE_NAMES/shop]]手摇招货省金 −25%"
     },
     {
       "id": "ks_guard_toranosuke",
@@ -5987,7 +5969,7 @@
       "passive_text": "风雅珍玩掉率 +3%",
       "equip_key": "curio_drop",
       "equip_val": 0.25,
-      "equip_text": "[[term:PAGE_FULL/expedition]]风雅珍玩掉率 +25%"
+      "equip_text": "[[term:PAGE_NAMES/expedition]]风雅珍玩掉率 +25%"
     },
     {
       "id": "ks_arena_master_gan",
@@ -6026,10 +6008,10 @@
       "quote": "「旌旗所指粮道通，金穗挂你行囊。」",
       "passive_key": "scavenge_chance",
       "passive_val": 0.02,
-      "passive_text": "[[term:PAGE_FULL/expedition]]凯旋额外特产概率 +2%",
+      "passive_text": "[[term:PAGE_NAMES/expedition]]凯旋额外特产概率 +2%",
       "equip_key": "scavenge_chance",
       "equip_val": 0.2,
-      "equip_text": "[[term:PAGE_FULL/expedition]]凯旋额外衔回特产 +20%"
+      "equip_text": "[[term:PAGE_NAMES/expedition]]凯旋额外衔回特产 +20%"
     },
     {
       "id": "ks_noble_lady_fuji",
@@ -6040,10 +6022,10 @@
       "quote": "「京中莳绘小盒，识货商贾皆爱。」",
       "passive_key": "shop_buy_disc",
       "passive_val": 0.01,
-      "passive_text": "[[term:CAMP_HALLS_FULL/shop]]采买折上折 −1%",
+      "passive_text": "[[term:PAGE_NAMES/shop]]采买折上折 −1%",
       "equip_key": "shop_sell_bonus",
       "equip_val": 0.1,
-      "equip_text": "[[term:CAMP_HALLS_FULL/shop]][[term:VERBS/sell]]全品溢价 +10%"
+      "equip_text": "[[term:PAGE_NAMES/shop]][[term:VERBS/sell]]全品溢价 +10%"
     },
     {
       "id": "ks_festival_child_maru",

@@ -1,3 +1,4 @@
+import { element as node } from "./dom.js";
 const classes = { warrior: "战士", archer: "弓手", mage: "术士", tank: "重卫" };
 const weather = {
   night_fireflies: "夜萤",
@@ -23,11 +24,6 @@ const profiles = {
   dusk: "黄昏",
   night: "夜间",
 };
-function node(tag, text) {
-  const n = document.createElement(tag);
-  n.textContent = text ?? "";
-  return n;
-}
 function button(text, action) {
   const b = node("button", text);
   b.type = "button";

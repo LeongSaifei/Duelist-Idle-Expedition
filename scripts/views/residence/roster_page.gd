@@ -452,7 +452,7 @@ func adapt_layout() -> void:
 		portrait_view.navigation.hide()
 		portrait_view.animation_info.hide()
 		portrait_view.subtitle.visible = true
-		portrait_view.badge.visible = not bool(growth_data.get("owned", false)) and portrait_view.badge.text == "未招募"
+		portrait_view.badge.visible = not bool(growth_data.get("owned", false)) and portrait_view.badge.text == GameText.residence_ui("roster_page_presenter.card_status_3")
 		portrait_view.title.theme_type_variation = "SectionLabel"
 		portrait_view.add_theme_stylebox_override("panel", _wood_flush_style(4.0, 2.0, 2.0))
 		if drawer_panel != null:
@@ -640,7 +640,7 @@ func _build_growth_tabs() -> void:
 	var g_ctx := Label.new(); g_ctx.name = "Context"; g_col.add_child(g_ctx)
 	ledger_stack.add_child(growth_scroll)
 
-	# Forging / Equipment Tab ("兵装"): Procedural weapon anvil showcase + 2x2 bamboo forge stat tiles
+	# Forging / Equipment Tab ("装备"): Procedural weapon anvil showcase + 2x2 bamboo forge stat tiles
 	equipment_scroll = OverlayScroll.new()
 	equipment_scroll.name = "EquipmentDetails"
 	equipment_scroll.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
@@ -1263,11 +1263,10 @@ func _refresh_action_costs() -> void:
 			if camp_cap_bar.get_parent() == t_group:
 				t_group.move_child(camp_cap_bar, t_group.get_node("Action").get_index())
 			if camp_cap_note != null:
-				var raw_reason: String = t_group.get_node("Reason").source_text
-				var rx := RegEx.new()
-				rx.compile("(?:营火|本阵)\\s*Lv\\.(\\d+)")
-				var m := rx.search(raw_reason)
-				camp_cap_note.text = (GameText.residence_ui("roster_page.refresh_action_costs.camp_cap_note_text") % m.get_string(1)) if m != null else GameText.residence_ui("roster_page.refresh_action_costs")
+				var offer: Dictionary = growth_data.get("actions", {}).get("upgrade", {})
+				var args: Array = offer.get("args", [])
+				var has_camp_level: bool = offer.get("code") == &"growth.camp_level" and not args.is_empty()
+				camp_cap_note.text = GameText.residence_ui("roster_page.refresh_action_costs.camp_cap_note_text") % str(args[0]) if has_camp_level else GameText.residence_ui("roster_page.refresh_action_costs")
 	if not owned:return
 	var stock: Dictionary={"gold":gold_stock,str(growth_data.get("material","wood")):int(growth_data.get("material_have",0))}
 	for entry in [[training_footer,"upgrade","level_at_limit",training_cost],[equipment_footer,"forge","gear_at_limit",equipment_cost]]:

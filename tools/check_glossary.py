@@ -11,8 +11,12 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
+
+import glossary_markdown
+from copy_terms import read_terms
 
 ROOT = Path(__file__).resolve().parent.parent
 GLOSSARY_GD = ROOT / "scripts/contracts/glossary.gd"
@@ -23,7 +27,9 @@ ALLOWED_COMPOUNDS = {
     "统领": ("队列统领", "阵线统领", "恶魔统领"),
     "守望": ("古树守望者", "守望相助"),
     "一队": ("另一队", "哪一队", "这一队", "那一队", "每一队"),
+    "万屋": ("万屋女将",),
 }
+STANDALONE_PAGE_LABELS = {"功绩", "演武"}
 
 # Files/directories intentionally excluded from runtime literal scanning.
 SKIP_SCRIPT_FILES = {
@@ -31,13 +37,6 @@ SKIP_SCRIPT_FILES = {
     "scripts/contracts/copy_format.gd",
 }
 SKIP_DIRS = {"legacy", "battle_lab", "pve", "dev", "archive", ".git", ".godot", ".local", ".tools"}
-
-# Historical docs excluded from --docs check.
-HISTORICAL_DOCS = {
-    "docs/GLOSSARY.md",
-    "docs/gameplay/GROWTH_SYSTEM.md",
-    "docs/gameplay/parallel-teams.md",
-}
 
 STRING_LITERAL_RE = re.compile(r'"((?:[^"\\]|\\.)*)"')
 TSCN_TEXT_RE = re.compile(r'^\s*(?:text|tooltip_text|placeholder_text|title)\s*=\s*"((?:[^"\\]|\\.)*)"')
@@ -54,6 +53,12 @@ def strip_allowed(text: str, term: str) -> str:
     cleaned = text
     for ok in ALLOWED_COMPOUNDS.get(term, ()):
         cleaned = cleaned.replace(ok, "")
+    if term in STANDALONE_PAGE_LABELS:
+        # Detect standalone labels and common references to page controls.
+        label = re.escape(term)
+        context = rf"(?<![\u3400-\u9fff]){label}(?![\u3400-\u9fff])|{label}(?=页面|入口|按钮|牌匾|窗口|界面)"
+        if not re.search(context, cleaned):
+            return ""
     return cleaned
 
 
@@ -116,7 +121,7 @@ def scan_data(retired: dict[str, str]) -> list[str]:
     violations: list[str] = []
     data_root = ROOT / "data"
     names = ("character_almanac.json", "character_codex.json", "camp_npcs.json", "bag_shop.json", "game_balance.json", "forge_workshop.json", "expedition/campaign.json")
-    from copy_terms import DESCRIPTION_FIELDS, read_terms, resolve, supports_copy
+    from copy_terms import DESCRIPTION_FIELDS, resolve, supports_copy
 
     terms = read_terms(ROOT)
     for path in [*(data_root / name for name in names), *sorted((data_root / "copy").rglob("*.json"))]:
@@ -186,28 +191,47 @@ def check_copy_bindings() -> list[str]:
     return errors
 
 
-def scan_docs(retired: dict[str, str]) -> list[str]:
-    violations: list[str] = []
-    doc_paths = [ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "scenes/README.md"]
-    for p in sorted((ROOT / "docs").rglob("*.md")):
-        rel = p.relative_to(ROOT).as_posix()
-        if rel in HISTORICAL_DOCS or rel.startswith("docs/releases/") or "concepts" in p.parts:
+def scan_markdown(source, path, retired, terms):
+    errors = []
+    fence = None
+    for line_no, line in enumerate(source.splitlines(), 1):
+        marker = re.match(r"^\s*(\x60{3,}|~{3,})(.*)$", line)
+        if marker and fence is None:
+            fence = marker[1]
             continue
-        doc_paths.append(p)
-    for path in doc_paths:
-        if not path.exists():
+        if fence is not None:
+            if marker and marker[1].startswith(fence) and not marker[2].strip():
+                fence = None
             continue
-        rel = path.relative_to(ROOT).as_posix()
-        in_code = False
-        for lineno, line in enumerate(path.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
-            if line.strip().startswith("```"):
-                in_code = not in_code
-                continue
-            if in_code:
-                continue
-            for bad, good in retired.items():
-                if bad in strip_allowed(line, bad):
-                    violations.append(f"{rel}:{lineno}: retired term '{bad}' -> '{good}'")
+        labels = list(glossary_markdown.TERM_LABEL.finditer(line))
+        if line.count("<!-- term:") != len(labels):
+            errors.append(f"{path}:{line_no}: 术语标记必须紧跟加粗或中文引号包围的名称")
+        for match in labels:
+            name = match[1] or match[2]
+            key = match[3]
+            if key not in terms:
+                errors.append(f"{path}:{line_no}: 未知术语 ID {key}")
+            elif terms[key] != name:
+                errors.append(f"{path}:{line_no}: {key} 写成「{name}」，应为「{terms[key]}」")
+        for bad, good in retired.items():
+            if bad in strip_allowed(line, bad):
+                errors.append(f"{path}:{line_no}: 淘汰术语「{bad}」，请用「{good}」")
+    return errors
+
+
+def scan_docs(retired, terms):
+    violations = []
+    paths = subprocess.check_output(
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "*.md"],
+        cwd=ROOT,
+    ).decode("utf-8").split("\0")
+    for rel in sorted(set(paths) - {""}):
+        path = ROOT / rel
+        if rel.startswith(("archive/", "docs/releases/")) or "concepts" in path.parts or not path.is_file():
+            continue
+        # The glossary deliberately displays retired names in its comparisons.
+        rules = {} if rel == glossary_markdown.DOCUMENT else retired
+        violations.extend(scan_markdown(path.read_text(encoding="utf-8"), rel, rules, terms))
     return violations
 
 
@@ -223,16 +247,16 @@ def check_catalog_invariants(glossary_text: str) -> list[str]:
         errors.append("Glossary.ITEMS is empty")
     seen_items: set[str] = set()
     for iid, nm in items.items():
-        if len(nm) != 4 or nm in seen_items:
-            errors.append(f"Glossary.ITEMS invalid/duplicate 4-char name: {iid} -> '{nm}'")
+        if not nm.strip() or nm in seen_items:
+            errors.append(f"Glossary.ITEMS empty or duplicate name: {iid} -> '{nm}'")
         seen_items.add(nm)
 
     if len(keepsakes) != 36:
         errors.append(f"Glossary.KEEPSAKES expected 36 entries, got {len(keepsakes)}")
     seen_ks: set[str] = set()
     for kid, nm in keepsakes.items():
-        if len(nm) != 4 or nm in seen_ks:
-            errors.append(f"Glossary.KEEPSAKES invalid/duplicate 4-char name: {kid} -> '{nm}'")
+        if not nm.strip() or nm in seen_ks:
+            errors.append(f"Glossary.KEEPSAKES empty or duplicate name: {kid} -> '{nm}'")
         seen_ks.add(nm)
         for rv in resources:
             if rv in nm:
@@ -350,12 +374,27 @@ def scan_legacy_separators() -> list[str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Check codebase and docs against Glossary retired terms.")
-    parser.add_argument("--docs", action="store_true", help="Also scan active Markdown documentation.")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--docs", action="store_true", help="Check generated tables and scan active Markdown.")
+    mode.add_argument("--write-docs", action="store_true", help="Refresh generated Markdown tables.")
     args = parser.parse_args()
 
     glossary_text = GLOSSARY_GD.read_text(encoding="utf-8")
     retired = parse_gd_dict(glossary_text, "RETIRED_TERMS")
     jobs = parse_gd_dict(glossary_text, "JOBS")
+
+    if args.docs or args.write_docs:
+        terms = read_terms(ROOT)
+        try:
+            doc_errors = glossary_markdown.sync(ROOT, terms, write=args.write_docs)
+        except (KeyError, TypeError, ValueError) as exc:
+            doc_errors = [f"{glossary_markdown.DOCUMENT}:1: 无法生成术语表：{exc}"]
+        if args.write_docs:
+            for error in doc_errors:
+                print(error)
+            if not doc_errors:
+                print(f"已同步 {glossary_markdown.DOCUMENT}")
+            return int(bool(doc_errors))
 
     errors: list[str] = []
     errors.extend(check_character_names_sync(jobs))
@@ -367,7 +406,8 @@ def main() -> int:
     errors.extend(scan_data(retired))
     errors.extend(check_copy_bindings())
     if args.docs:
-        errors.extend(scan_docs(retired))
+        errors.extend(doc_errors)
+        errors.extend(scan_docs(retired, terms))
 
     if errors:
         print(f"GLOSSARY CHECK FAILED ({len(errors)} issue(s)):")

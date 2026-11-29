@@ -28,6 +28,7 @@ class ContentEditing(unittest.TestCase):
             *stages.FILES,
             stages.LANDMARKS,
             catalog.ICON_SCRIPT,
+            catalog.INTERFACE_COPY,
             "scripts/contracts/glossary.gd",
             "data/copy/npc_dialogue.json",
         ):
@@ -49,6 +50,31 @@ class ContentEditing(unittest.TestCase):
             "key": "editor_test_bundle",
             "value": {**base["value"], "id": "editor_test_bundle", "name": "试制木箱"},
         }
+
+    def test_item_and_keepsake_names_allow_short_and_long_names(self):
+        for name in ("茶罐", "手工彩绘茶罐"):
+            record = self.fresh()
+            record["value"]["name"] = name
+            _, changes, _ = self.store.proposal(record)
+            self.assertIn(name, changes[NAMES])
+        record = next(
+            r for r in self.records
+            if r["module"] == "glossary" and r["key"] == "KEEPSAKES/ks_pet_kohaku"
+        )
+        record["value"]["词条"] = "小狗的布项圈"
+        _, changes, _ = self.store.proposal(record)
+        self.assertIn("小狗的布项圈", changes[people.GLOSSARY])
+
+    def test_module_index_is_scoped_and_preserves_record_revisions(self):
+        for module in sorted(catalog.EDITOR_MODULES):
+            expected = [row for row in self.records if row["module"] == module]
+            self.assertEqual(self.store.index(module)["records"], expected, module)
+        with patch.object(self.store, "copy_files", side_effect=AssertionError("loaded unrelated copy")):
+            items = self.store.index("items")
+        self.assertNotIn("people_schema", items)
+        self.assertNotIn("stage_schema", items)
+        with self.assertRaisesRegex(ValueError, "未知内容模块"):
+            self.store.index("unknown")
 
     def test_existing_records_round_trip(self):
         for record in self.records:
@@ -241,6 +267,17 @@ class ContentEditing(unittest.TestCase):
         with patch.object(catalog, "atomic", fail), self.assertRaises(OSError):
             self.store.commit(raw, changes)
         self.assertEqual(self.store.read(raw), raw)
+
+    def test_page_names_are_shared_with_npc_venues(self):
+        record = next(
+            r for r in self.records if r["module"] == "glossary" and r["key"] == "PAGE_NAMES/pvp"
+        )
+        self.assertEqual(record["title"], "道场")
+        index = self.store.index()
+        self.assertEqual(index["people_schema"]["venues"]["dojo"], "道场")
+        self.assertEqual(index["copy_terms"]["CAMP_VENUE_NAMES/dojo"], "道场")
+        keys = {r["key"] for r in self.records if r["module"] == "glossary"}
+        self.assertFalse({"PAGE_SHORT/pvp", "PAGE_FULL/pvp", "CAMP_VENUE_NAMES/dojo"} & keys)
 
     def test_copy_references_follow_glossary_and_preserve_parameters(self):
         row = next(

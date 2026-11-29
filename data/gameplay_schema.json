@@ -426,8 +426,6 @@
     },
     "venues": {
       "*": {
-        "label": "string",
-        "short": "string",
         "action": "string",
         "badge": "string",
         "bond": {

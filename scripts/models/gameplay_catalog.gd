@@ -127,7 +127,7 @@ static func _resolve_description_terms() -> void:
 		"bag_shop": {"items": ["short", "use_label", "codex_source", "codex_short"], "curio_sets": ["text"]},
 		"forge_workshop": {"inscriptions": ["subtitle"], "doctrines": ["subtitle"], "oils": ["subtitle"]},
 		"game_balance": {"achievements": ["desc"], "achievement_stages": ["note"], "heroes": ["detail", "role"]},
-		"camp_npcs": {"keepsakes": ["passive_text", "equip_text"]},
+		"camp_npcs": {"base": ["facility_label"], "extra": ["facility_label"], "keepsakes": ["passive_text", "equip_text"]},
 	}
 	for catalog in fields:
 		for group in fields[catalog]:

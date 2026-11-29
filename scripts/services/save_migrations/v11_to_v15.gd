@@ -17,7 +17,7 @@ static func apply(migrated: Dictionary) -> Dictionary:
 	return migrated
 
 
-## v11→v12：补齐战前布阵记忆与兵装锻坊（刀铭、研造、油膏、双队涂抹与统计）默认状态。
+## v11→v12：补齐战前布阵记忆与锻造坊（刀铭、研造、油膏、双队涂抹与统计）默认状态。
 static func _migrate_v11(raw: Dictionary) -> Dictionary:
 	var migrated := raw.duplicate(true)
 	migrated["version"] = 12
@@ -37,7 +37,7 @@ static func _migrate_v12(raw: Dictionary) -> Dictionary:
 	return migrated
 
 
-## v13→v14：补齐随身行囊（inventory）与万屋商铺（shop）默认状态。
+## v13→v14：补齐行囊（inventory）与商铺（shop）默认状态。
 static func _migrate_v13(raw: Dictionary) -> Dictionary:
 	var migrated := raw.duplicate(true)
 	migrated["version"] = 14
@@ -48,7 +48,7 @@ static func _migrate_v13(raw: Dictionary) -> Dictionary:
 	return migrated
 
 
-## v14→v15：补齐行囊床之间陈设（displayed_curios）、锁定防误售（locked_items）、新入囊角标（unseen）与军阵鼓令/淬锋玉砂状态。
+## v14→v15：补齐行囊床之间陈设（displayed_curios）、锁定防误售（locked_items）、新入囊角标（unseen）与护油战鼓/刀铭省料砂状态。
 static func _migrate_v14(raw: Dictionary) -> Dictionary:
 	var migrated := raw.duplicate(true)
 	migrated["version"] = 15

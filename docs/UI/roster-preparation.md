@@ -1,8 +1,8 @@
 # 居所（Residence）设计规范、架构文档与接口说明
 
-[界面文档](README.md) · [设计理念与视觉规范](design-principles.md) · [接口清单](../INTERFACES.md) · [角色图鉴](character-codex.md) · [异闻图鉴](codex-system-design.md)
+[界面文档](README.md) · [设计理念与视觉规范](design-principles.md) · [接口清单](../INTERFACES.md) · [角色图鉴](character-codex.md) · [图鉴](codex-system-design.md)
 
-居所承载旅团成员的**多楼层活态町家大厅浏览、等级修习、天赋查阅与兵装淬炼**，严格运行于 `1120 × 700` 无顶栏固定画布（管理窗口 `unresizable = true`，小屏按比例整体缩放而非重排）。旧版居所内「人物 / 怪物」切签、顶部检索栏及出征编队槽已退场：魔物与人物传记归口 [异闻图鉴](codex-system-design.md)，出征编队归口 [远征整备](expedition-preparation.md)。
+居所承载旅团成员的**多楼层活态町家大厅浏览、等级修习、天赋查阅与装备淬炼**，严格运行于 `1120 × 700` 无顶栏固定画布（管理窗口 `unresizable = true`，小屏按比例整体缩放而非重排）。旧版居所内「人物 / 怪物」切签、顶部检索栏及出征编队槽已退场：魔物与人物传记归口 [图鉴](codex-system-design.md)，出征编队归口 [远征整备](expedition-preparation.md)。
 
 角色正式名与类别唯一真相源为 `docs/animation/sprite/sprite_list.xlsx`，经 `scripts/models/character_names.gd` 与图鉴、玩法模板共享；修改名称表后运行 `python3 tools/sprite_cleanup/sync_character_names.py`。
 
@@ -33,24 +33,24 @@
 
 ### 1.3 右侧卷宗组件细节规范
 - **页眉**展示正式角色名与职业说明。职业从 `Glossary.job_name()` 读取，例如「弓侍 · 后排速射」。右侧为等级印牌和 `26 × 26` 关闭钮。
-- **「档案 / 兵装」和风折耳木札卷签（`wood_tab`）**：
-  - 45° 折角木牌造型，配 `14 × 14` 近邻像素图标（`档案` 配 `member`，`兵装` 配 `forge`）。
+- **「档案 / 装备」和风折耳木札卷签（`wood_tab`）**：
+  - 45° 折角木牌造型，配 `14 × 14` 近邻像素图标（`档案` 配 `member`，`装备` 配 `forge`）。
   - 选中态为暖和纸面无缝衔接下方 `LedgerSheet`（`_draw_ledger_tab_bridge`），顶部镶 `3px` 朱漆眉线与细金线；未选态沉入木纹折缝并带顶部居中黄铜穿孔钉。
 - **2×2 轻底属性格与悬停预视**：
   - 无描边、无厚重阴影的柔和米纸浅底（`#ece2cd`，`3px` 圆角），属性同行右侧直接展示下一级/下一阶增量（`+31`、`+1`、`快0.03`）。
-  - 悬停或聚焦可用的底栏主印时，**仅**对本次将变动的属性格施加柔和暖色高亮（档案 `#fff3d4` / 兵装 `#eef7df`）；切页签、收抽屉或连升至不可用时立即归位 `Color.WHITE`。
+  - 悬停或聚焦可用的底栏主印时，**仅**对本次将变动的属性格施加柔和暖色高亮（档案 `#fff3d4` / 装备 `#eef7df`）；切页签、收抽屉或连升至不可用时立即归位 `Color.WHITE`。
 - **天赋「三连印刻资质条」**：
   - 单行三列等宽横排（`体质` / `力量` / `敏捷`），标签与数值紧凑居中配对，不拉伸留空洞；隐藏重复的 `"固定"` 文字。
   - 每列下方居中绘制 `2.5px` 细墨刻度平衡条（居中零点刻度：卓越金 / 偏强绿向右伸展、偏弱赭红向左伸展、标准居中石点），零增视觉负担即可一眼辨识资质。
 - **战技合行**：区块标题与技名合并为 `战技 · 盾击`，下方直接展示精炼战技说明（保留完整换行高度，无内层滚动条）。
-- **兵装展台（`WeaponForgeArt`）**：使用 8 种武器外观 × 4 档（素锻 / 精钢 / 秘淬 / 名匠）2× 近邻像素兵装图集与 10 枚锻铜进度铆钉；隐藏冗余 `"消耗铁锭 · 绑定成员"` 文本；缺料时显示 `查看XX产出 →` 直达本阵库房。
+- **装备展台（`WeaponForgeArt`）**：使用 8 种武器外观 × 4 档（素锻 / 精钢 / 秘淬 / 名匠）2× 近邻像素装备图集与 10 枚锻铜进度铆钉；隐藏冗余 `"消耗铁锭 · 绑定成员"` 文本；缺料时显示 `查看XX产出 →` 直达本阵库房。
 - **底栏朱漆主印与营火封顶引流**：
-  - 档案的修习费用和兵装的强化费用均显示资材图标与需求数量。充足时用常态文字色（`#f4e8d0`），不足时仅将对应数量标为同一缺料红（`#ff8a77`），悬停费用图标或数字时，在费用内容上方居中显示确切差额。验收时对照全足、单项不足和两项不足，并检查补足后恢复常态。
+  - 档案的修习费用和装备的强化费用均显示资材图标与需求数量。充足时用常态文字色（`#f4e8d0`），不足时仅将对应数量标为同一缺料红（`#ff8a77`），悬停费用图标或数字时，在费用内容上方居中显示确切差额。验收时对照全足、单项不足和两项不足，并检查补足后恢复常态。
   - `升至 N 级` / `强化至 Lv.N` 采用纯居中朱漆木印（`wood_seal_ledge`，无左置孤悬图标），已招募角色的升级与强化按钮启用 **`ACTION_MODE_BUTTON_PRESS` 按下即落印**（零松手延迟）+ **长按加速连发**（首延 `0.30s`，渐速 `0.15s → 0.085s`，松手即停绝不多扣 1 次，按住时底沿显示暖金蓄力光带）；未招募角色的 `招募` 按钮保留松手确认模式（`ACTION_MODE_BUTTON_RELEASE`）防误触。
   - 点击或按 `Space`/`Enter` 触发禁用态按钮（金币/材料不足或营火封顶）时，触发柔和闷木叩 `locked_thud` 并轻闪费用/说明提示。
-  - 触达本阵等级上限且本阵未满级时，保持主印安全禁用（`需扩建本阵`），在其上方以单行左右对齐呈现 `本阵 LV N 上限` 与 `前往扩建 →`（替代三行重复文案），一键直达本阵主殿扩建抽屉。
+  - 触达本阵等级上限且本阵未满级时，保持主印安全禁用（`需扩建本阵`），在其上方以单行左右对齐呈现 `本阵 LV N 上限` 与 `前往扩建 →`（替代三行重复文案），一键直达主殿扩建抽屉。
 - **2F+ 未实装 / 未解锁来客预览态**：
-  - 仅大堂站立角色施加 `LOCKED_TINT` 灰化，抽屉页眉保持正常暖白对比度不发灰；副标题为单行 `类别 · 外观预览`；隐藏与底栏禁用钮重复的 `未实装` / `未解锁` 页眉标与空白费用行；未拥有角色保留禁用态 `兵装` 折耳木签。
+  - 仅大堂站立角色施加 `LOCKED_TINT` 灰化，抽屉页眉保持正常暖白对比度不发灰；副标题为单行 `类别 · 外观预览`；隐藏与底栏禁用钮重复的 `未实装` / `未解锁` 页眉标与空白费用行；未拥有角色保留禁用态 `装备` 折耳木签。
 
 ---
 
@@ -59,7 +59,7 @@
 ### 2.1 空间与分层规则
 - **基础画布**：`560 × 350` 离线像素底图（`room_floor1/2/3.png` + `room_stair_up.png` / `room_top_right.png`）叠加程序化四季昼夜窗景与月相（`residence_interior_art.gd`），以 `2× TEXTURE_FILTER_NEAREST` 铺满 `1120 × 700`。
 - **楼层编排与营火等级门控（`SLOTS_PER_FLOOR = 6`，预留 50 人 / 9 层接口）**：
-  - **默认只展示已招募成员**（`show_unrecruited_guests = false`），未招募角色与全量角色图录归口「本阵 · 招贤茶亭」与 [异闻图鉴](codex-system-design.md)。
+  - **默认只展示已招募成员**（`show_unrecruited_guests = false`），未招募角色与全量角色图录归口「本阵 · 招贤茶亭」与 [图鉴](codex-system-design.md)。
   - **楼层解锁受营火等级与招募名额驱动**：`Data.residence_unlocked_floors(camp) = max(1, ceil(roster_cap(camp) / 6))`，每层固定 **6 席（前排 4 席 + 后排左右素障子 2 席）**，正中庭院门洞、左侧刀架、右侧火钵与箱阶梯 100% 留白不遮挡。
     - 现行编制（`ROSTER_LIMIT = 12`，`roster_cap(camp) = min(12, 4 + floor(camp / 5))`，营火最高 Lv.37 最多可招 **11 人**、结构上限 **12 人**）：营火 **Lv.1–14** 仅开放 **1 楼**（右侧呈木柜实墙，不出现无效上楼阶梯）；营火 **Lv.15+**（名额跨过 6 人）解锁 **2 楼**（箱阶梯实景出现，最高解锁至 **2 层**，12 槽位恰好 2 层装满）。
     - **未来 50 人扩编预留**：随着后续版本将 `ROSTER_LIMIT` 与 `roster_cap(camp)` 扩至 50 人，居所自动按 6 人/层平滑解锁至 **9 层**（`壹楼·大堂` → `玖楼·别馆`），无需改动界面层逻辑。
@@ -87,9 +87,9 @@
 | 晋升 / 淬炼 / 招募 | 按下主印 / 长按 / `Space` | 严格由当前抽屉开启态单步模型快照确认成功后再发声（读档/跨档静默不误触）：升级播木印 + 三音五声神乐 `level_up`、淬炼播铁砧淬火油嗤 `forge_anvil`（连升/连锻 7 阶渐升音高）、招募播礼成三音 `recruit_seal`，全部按钮带 `ui_custom_audio = true` 杜绝双响 |
 | 键盘导航 | `W/S` 或 `↑/↓` | 切换上/下楼层并自动收起旧楼层抽屉；顶/底层撞界播 `locked_thud` |
 | 键盘选人 | `A/D` 或 `←/→` | 抽屉关闭时：`D/→` 打开本层首位（0 号位，不跳过），`A/←` 打开末位（`drawer_open`）；抽屉打开时：多人楼层循环切人（`focus_tick` + 演武动作），单人楼层保持开启并轻叩 `locked_thud`；空楼层轻叩 `locked_thud` |
-| 键盘切页签 / 禁态点击 | `Q/E` 或 `Tab` / 点禁用兵装 | 在 `档案` ↔ `兵装` 间以 `0.13s` 淡入切换（`paper`，按钮持焦时 `Tab` 自动释焦）；未招募角色切/点禁用 `兵装` 给 `locked_thud` |
+| 键盘切页签 / 禁态点击 | `Q/E` 或 `Tab` / 点禁用装备 | 在 `档案` ↔ `装备` 间以 `0.13s` 淡入切换（`paper`，按钮持焦时 `Tab` 自动释焦）；未招募角色切/点禁用 `装备` 给 `locked_thud` |
 | 键盘执行 / 返回 | `Space` / `Enter` / `Esc` | `Space/Enter` 触发当前页签可用主操作并同步按钮光泽脉冲（禁用态给 `locked_thud` + 提示轻闪）；`Esc` 逐层先收起抽屉（`drawer_close`），再关闭管理窗口 |
-| 桌面营地条「铁匠铺 / 兵装」直达 | 点击营地条兵装图标 | 自动校验当前选中是否为已招募成员（若上次停在 2F 未招募来客则切回首位已招募成员），先 `focus_visual` 对齐 1F 再展开抽屉并静默落至 `兵装` 页签 |
+| 桌面营地条「铁匠铺 / 装备」直达 | 点击营地条装备图标 | 自动校验当前选中是否为已招募成员（若上次停在 2F 未招募来客则切回首位已招募成员），先 `focus_visual` 对齐 1F 再展开抽屉并静默落至 `装备` 页签 |
 
 ### 2.3 居所程序化微音效谱系（`UIAudio.play_residence` × `ResidenceContract.AUDIO_SPECS`）
 
@@ -101,11 +101,11 @@
 | `focus_tick` | `-22.0` | `28` | `hover_glide` | 22ms 清脆桧木步进敲击；抽屉已开时切换角色 |
 | `drawer_open` | `-16.5` | `80` | `subtle_jitter`（±3%） | 115ms 杉木障子轨道滑声 + 78ms 轻柔木栓落锁；展开右侧卷宗抽屉 |
 | `drawer_close` | `-17.5` | `80` | `subtle_jitter` | 92ms 较低音调反向障子滑合 + 62ms 轻合；点击同人/空白/`×`/`Esc` 收起抽屉 |
-| `paper` | `-17.5` | `32` | `subtle_jitter` | 68ms 手抄和纸轻翻；`档案` ↔ `兵装` 页签切换 |
+| `paper` | `-17.5` | `32` | `subtle_jitter` | 68ms 手抄和纸轻翻；`档案` ↔ `装备` 页签切换 |
 | `wood` | `-16.5` | `24` | `subtle_jitter` | 48ms 温润空腔桧木轻叩；通用木构回退音 |
 | `stair_up` / `stair_down` | `-16.0` | `90` | `fixed` | 148ms 两步空腔箱阶梯木踏声（含鞋底轻擦瞬态；上楼 `275→375Hz`，下楼 `365→250Hz`） |
 | `level_up` | `-13.5` | `55` | `growth_climb`（7 阶递升） | 310ms 落印木击 + D5→A5→D6 三音五声神乐铃；确认升级成功 |
-| `forge_anvil` | `-13.0` | `55` | `growth_climb`（7 阶递升） | 240ms 锻锤重击 + 三重钢砧共鸣 + 36–165ms 温热淬油嘶声；确认兵装淬炼成功 |
+| `forge_anvil` | `-13.0` | `55` | `growth_climb`（7 阶递升） | 240ms 锻锤重击 + 三重钢砧共鸣 + 36–165ms 温热淬油嘶声；确认装备淬炼成功 |
 | `recruit_seal` | `-12.5` | `120` | `fixed` | 350ms 朱印落章 + E 大调五声三和弦神乐；新同伴入团礼成 |
 | `locked_thud` | `-17.5` | `110` | `subtle_jitter` | 44ms 低沉木格闷叩；楼层撞界、空层选人、禁态按钮或未解锁页签 |
 | `lantern_sway` | `-18.0` | `85` | `subtle_jitter` | 102ms 提灯木环轻碰双音；点击 1F/2F/3F 悬灯 |
@@ -123,7 +123,7 @@
 | 悬停暖光与坐垫金晕弹簧 | `hover_spring_rate = 11.5 / s` | `_actor_hover_t[vid]` 线性趋近，同时驱动着色器 `hover_lift`、`depth_dim` 与坐垫角标渐显 | 立即跳变至 `1.0` 或 `0.0` |
 | 晋升 / 淬炼弹性起跳与庆祝 | `celebration_sec = 1.05`，预备下蹲 `0.04s (+2px)` → 腾空 `0.36s (-16px)` → 缓冲落定 `0.46s (+1.5px)` | `_celebration_hop_y()` 三段正弦弧，实时联动投地影缩放与书法浮字/金箔粒子 | 原地零跳跃，仅保留静态书法提示 |
 | 卷宗切人微翻页 / 切页签淡入 | `page_flip_sec = 0.12` / `tab_switch_sec = 0.13` | `TRANS_QUAD EASE_OUT` `0.86→1.0` / `0.78→1.0` 柔淡入；切人时立即终止旧 `feedback_tween` 防串色 | 不透明直切，无补间 |
-| 兵装展台淬炼刀光与新铆钉闪耀 | `forge_flash_decay_rate = 1.75 / s` | 双层刀光斜扫 + 最新点亮锻铜铆钉暖金外晕；仅同角色单步 `+1` 淬炼触发，切人即清零 | 立即刷新档位外观与铜钉数量，零闪光 |
+| 装备展台淬炼刀光与新铆钉闪耀 | `forge_flash_decay_rate = 1.75 / s` | 双层刀光斜扫 + 最新点亮锻铜铆钉暖金外晕；仅同角色单步 `+1` 淬炼触发，切人即清零 | 立即刷新档位外观与铜钉数量，零闪光 |
 | 长按连发升级 / 淬炼 | 首次延迟 `0.30s`，连发间隔 `0.15s × 0.84^n`（下限 `0.085s`） | 按钮底沿进度金条；离屉、切人、禁用或隐藏管理窗立即中止 | 保持同节奏确认扣费，仅跳过按钮回弹动效 |
 | 昼夜与天气原地活态作息 | `life_tick_min/max = 7.0–14.0s`、`life_max_emotes = 2`、`life_doze_speed_scale = 0.48`、`life_wake_bounce_px = 5.0` | 纯原地锚定坐垫（零位移、零自动音效）：白昼演武刃光（`spark`）、黄昏茶歇（`tea`）、深夜慢呼吸与青白眠云（`zzz`，点击轻拍唤醒 `0.28s` 微弹 + 星点）、雨雪望窗/火钵暖焰（`rain` / `snow` / `ember`）；展开抽屉时当前选中角色自动回正待命 | 立即清空全部悬浮像素意象并恢复 `1.0×` 待机与正立朝向，停止作息计时 |
 
@@ -139,7 +139,7 @@
 | --- | --- | --- |
 | 布局常量 | `SLOTS_PER_FLOOR := 6`、`UNIFORM_HERO_ZOOM := 1.25`、`DRAWER_WIDTH_PX := 396.0`、`BACK_ROW_NY`、`FRONT_ROW_NY`、`SINGLE_ROW_NY` | 舞台、抽屉与测试共享的布局与比例尺基准 |
 | 音效常量 | `SOUND_*`（16 项）、`VALID_SOUNDS: Array[String]`、`AUDIO_SPECS: Dictionary` | 居所全部交互音效的规范名称、音量、冷却与音高策略 |
-| 动效常量 | `MOTION: Dictionary` | 抽屉、滑层、柔焦、悬停弹簧、庆祝跳跃、翻页、兵装刀光、长按连发与活态作息节律时序 |
+| 动效常量 | `MOTION: Dictionary` | 抽屉、滑层、柔焦、悬停弹簧、庆祝跳跃、翻页、装备刀光、长按连发与活态作息节律时序 |
 | 活态作息常量 | `LIFE_STATE_*`（`idle / drill / tea / doze / gaze`）、`EMOTE_*`（`spark / tea / zzz / ember / rain / snow`）、`VALID_LIFE_STATES`、`VALID_EMOTES` | 昼夜与天气原地活态状态与无框像素微意象枚举 |
 | 辅助与校验 | `is_valid_sound(kind)`、`is_valid_life_state(state)`、`is_valid_emote(kind)`、`sound_volume_db(kind)`、`sound_cooldown_ms(kind)`、`make_hall_entry(...)`、`validate_hall_entry(entry)`、`validate_stage_state(state)` | 构造规范站位条目并供自动化回归校验舞台状态、音效与作息契约 |
 
@@ -153,7 +153,7 @@ flowchart LR
     HS --> IA["ResidenceInteriorArt\n(560x350 离线+窗景合成)"]
     HS --> RC["ResidenceContract\n(residence_contract.gd)"]
     GV -->|present_growth / set_drawer_open| RB["RosterPage\n(roster_page.gd)"]
-    RB --> WF["WeaponForgeArt\n(8职业x4档兵装)"]
+    RB --> WF["WeaponForgeArt\n(8职业x4档装备)"]
     RB --> LB["LevelBadge\n(LV 印牌)"]
     HS -->|character_clicked / floor_changed / prop_interacted| GV
     RB -->|camp_expand_requested / forge_workshop_requested / drawer_closed| GV
@@ -199,13 +199,13 @@ flowchart LR
 | 类型 | 签名 | 说明 |
 | --- | --- | --- |
 | 信号 | `camp_expand_requested` | 点击本阵封顶单行条 `前往扩建 →` 发出，`GameView` 导航至 `camp` 并打开 `expansion` |
-| 信号 | `forge_workshop_requested(member_id: String)` | 点击兵装中的刀铭按钮后进入兵装锻坊刀铭工位并预选成员 |
+| 信号 | `forge_workshop_requested(member_id: String)` | 点击装备中的刀铭按钮后进入锻造坊刀铭工位并预选成员 |
 | 信号 | `drawer_closed` / `drawer_toggled(open: bool)` / `drawer_progress_changed(avail_width: float)` | 抽屉开合状态与实时可用宽同步 |
 | 信号 | `tab_audio_requested(kind: String)` | 卷宗交互与确认成长音效（`"paper"` / `"level_up"` / `"forge_anvil"` / `"recruit_seal"` / `"locked_thud"`），统一经 `UIAudio.play_residence()` 播报 |
 | 方法 | `bind_hall_stage(stage_node: Control, top_bar_node: HBoxContainer) -> void` | 绑定室内舞台以驱动同步镜头过渡 |
 | 方法 | `is_drawer_open() -> bool` / `set_drawer_open(open: bool, animate := true) -> void` / `set_growth_tab_silent(index: int) -> void` | 读写抽屉展开状态（关闭或隐藏窗时终止长按连发并清空悬停预视）及静默切页签 |
 | 方法 | `pulse_action_button(tab_index: int) -> void` / `nudge_blocked_action(tab_index: int) -> void` | 键盘 `Space`/`Enter` 同步按钮光泽按压或禁用原因轻闪反馈 |
-| 方法 | `present_growth(data: Dictionary, gold: int, camp_at_max := false) -> void` | 渲染等级上限 `Lv.X/Y`、2×2 行内属性增量、兵装展台、费用缺口、本阵封顶直达条与单步成长反馈（读档与满阶兵装严格防误触） |
+| 方法 | `present_growth(data: Dictionary, gold: int, camp_at_max := false) -> void` | 渲染等级上限 `Lv.X/Y`、2×2 行内属性增量、装备展台、费用缺口、本阵封顶直达条与单步成长反馈（读档与满阶装备严格防误触） |
 | 方法 | `adapt_layout() -> void` / `set_has_results(value: bool)` / `set_motion_enabled(enabled: bool)` | 同步单层胡桃木壳、折耳木签边距、页眉状态标过滤与动态开关 |
 
 ### 3.6 `WeaponForgeArt`（`scripts/views/forge/weapon_forge_art.gd`）与 `ResidenceInteriorArt`（`scripts/views/residence/residence_interior_art.gd`）
@@ -230,7 +230,7 @@ flowchart LR
        "sort_rank": int,      # 0 已招募 < 1 可招募 < 2 未解锁 < 3 未实装
    }
    ```
-2. **成长与兵装数据 `presentation.members[selected_hero]`（传递给 `present_growth(data, gold, camp_at_max)`）**：
+2. **成长与装备数据 `presentation.members[selected_hero]`（传递给 `present_growth(data, gold, camp_at_max)`）**：
    - `owned: bool`、`unlocked: bool`、`unlock_text: String`、`unlock_hint: String`
    - `hero: {id, name, job, role, skill, detail}`
    - `member: {id, level, gear}`、`display_member: {id, level, gear}`
@@ -268,8 +268,8 @@ Godot --headless --path . --script tests/test_runner.gd
 ```
 
 关键自动化回归契约覆盖：
-- `test_ui_polish.gd`（40 项）：两页签档案/兵装结构、行内增量、升级/淬炼单次扣费、缺料/封顶、未实装防误扣费、`1120 × 700` 完整可见、奥术法师兵装分类、动画切层即时布局、程序化跨层保留抽屉、以及一楼来访邻人与前排铭牌/抽屉零重叠。
-- `test_ui_refinement.gd`（居所 28 项专项断言）：旧检索/筛选栏退场、楼梯与横梁木匾左/右键切层、书法字形覆盖、2F+ 十人静息藏牌、396px 单层胡桃木抽屉、三列天赋刻度条、合行战技、折耳图标卷签、统一 `LV` 印牌（含刷新锁色）与大厅木札（含点击木札选人）、悬停预视高亮与复位、二次点人收抽屉、营火封顶直达本阵、离页与隐藏管理窗双静默节能、闭屉 `D` 开 0 号位、单人层 `A/D` 不误收抽屉与禁态 `Space` 轻叩、按钮持焦 `Tab` 切页、2F 来客干净预览态、按下即落印长按防多扣、确认成长专属和风器物音效（`level_up`/`forge_anvil`/`stair_up`/`stair_down`/`blade_ring`/`hearth_crackle`/`lantern_sway`）与静音合规、以及营地条兵装直达自动切回已招募成员并对齐楼层。
+- `test_ui_polish.gd`（40 项）：两页签档案/装备结构、行内增量、升级/淬炼单次扣费、缺料/封顶、未实装防误扣费、`1120 × 700` 完整可见、奥术法师装备分类、动画切层即时布局、程序化跨层保留抽屉、以及一楼来访邻人与前排铭牌/抽屉零重叠。
+- `test_ui_refinement.gd`（居所 28 项专项断言）：旧检索/筛选栏退场、楼梯与横梁木匾左/右键切层、书法字形覆盖、2F+ 十人静息藏牌、396px 单层胡桃木抽屉、三列天赋刻度条、合行战技、折耳图标卷签、统一 `LV` 印牌（含刷新锁色）与大厅木札（含点击木札选人）、悬停预视高亮与复位、二次点人收抽屉、营火封顶直达本阵、离页与隐藏管理窗双静默节能、闭屉 `D` 开 0 号位、单人层 `A/D` 不误收抽屉与禁态 `Space` 轻叩、按钮持焦 `Tab` 切页、2F 来客干净预览态、按下即落印长按防多扣、确认成长专属和风器物音效（`level_up`/`forge_anvil`/`stair_up`/`stair_down`/`blade_ring`/`hearth_crackle`/`lantern_sway`）与静音合规、以及营地条装备直达自动切回已招募成员并对齐楼层。
 - `test_roster_drag.gd`（由 `tests/test_runner.gd` 驱动）：10 名现役角色木札零重叠零左裁切、无顶栏无吐司、单层胡桃木壳样式变体校验。
 
 更多全仓验收命令见 [检查与验收](../development/testing.md)。

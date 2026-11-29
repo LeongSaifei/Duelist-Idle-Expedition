@@ -1,7 +1,7 @@
 extends RefCounted
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## 「岁时卷」纯净四目观天岁时数据目录（Codex 8.0）
-## 严格收录 53 枚纯气候与岁时印录，与「器物卷」（物品）及「营地历书」（预报/祈天工具）职责彻底分离：
+## 严格收录 53 枚纯气候与岁时印录，与「器物卷」（物品）及「历书」（预报/祈天工具）职责彻底分离：
 ##   1. phenomena — 12 罕见天象奇观
 ##   2. spells    — 5 多日季候锋面
 ##   3. terms     — 24 节气物候（四季各 6 气）

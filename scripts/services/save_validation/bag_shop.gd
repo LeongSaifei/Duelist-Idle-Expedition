@@ -10,7 +10,7 @@ static func register(registry: Dictionary) -> void:
 
 
 static func validate_slice(source: Dictionary, result: Dictionary) -> bool:
-	# 随身行囊与万屋商铺（v14）：旧档缺省时初始化为空行囊/空商铺；存在时按白名单校验。
+	# 行囊与商铺（v14）：旧档缺省时初始化为空行囊/空商铺；存在时按白名单校验。
 	if source.has("inventory"):
 		var inv_data := _inventory_block(source.get("inventory", null))
 		if inv_data.is_empty():

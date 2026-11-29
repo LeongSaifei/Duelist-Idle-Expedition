@@ -1,6 +1,6 @@
 class_name ShopCraftChrome
 extends RefCounted
-## 万屋商铺与随身行囊专属和风拟物器物组件库（零生硬外描边、实木/和纸/染布材质光影 + 减动效严守）。
+## 商铺与行囊专属和风拟物器物组件库（零生硬外描边、实木/和纸/染布材质光影 + 减动效严守）。
 ## 提供：
 ## - NorenValance：特惠摊绀青暖帘檐 + 竹竿 + 微风轻摆
 ## - DailyPedestalTile：绯红毛毡陈列台座 + 红绳垂挂折价木札 + 售罄朱砂方印
@@ -8,8 +8,8 @@ extends RefCounted
 ## - BrassBalanceScale：回收寄售柜实时黄铜天平（左托器物、右托小判金）
 ## - LuckyBellButton：手摇招财福铃「招来新货」器物按钮
 ## - HankoStampFx：购/售/刷新即时朱砂落印动效
-## - PaulowniaCubbyCell：随身行囊凹刻桐木多宝格 + 锦缎袱纱座垫 + 木刻计数角牌
-## - ArtifactShowcaseStage：随身行囊黑漆绒垫器物展台 + 暖光束 + 竖排品级印
+## - PaulowniaCubbyCell：行囊凹刻桐木多宝格 + 锦缎袱纱座垫 + 木刻计数角牌
+## - ArtifactShowcaseStage：行囊黑漆绒垫器物展台 + 暖光束 + 竖排品级印
 
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
@@ -261,9 +261,7 @@ class DailyPedestalTile extends MotionGuard.HoverButton:
 		var fh: Font = Typography.HEADING
 		var fc: Font = Typography.CAPTION
 		if fh != null:
-			var n_disp := item_name.left(8)
-			var nsz := fh.get_string_size(n_disp, HORIZONTAL_ALIGNMENT_CENTER, -1, 12)
-			draw_string(fh, Vector2(slip_r.get_center().x - nsz.x * 0.5, slip_r.position.y + 24.0), n_disp, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.MUTED if sold_out else UI.INK)
+			Typography.draw_centered_caption(self, Vector2(slip_r.get_center().x, slip_r.position.y + 24.0), slip_r.size.x - 8.0, fh, item_name, 12, UI.MUTED if sold_out else UI.INK)
 		if fc != null:
 			var price_pos := Vector2(slip_r.get_center().x, slip_r.position.y + 42.0)
 			if sold_out:
@@ -345,9 +343,7 @@ class ShelfGoodsTile extends MotionGuard.HoverButton:
 		var fh: Font = Typography.HEADING
 		var fc: Font = Typography.CAPTION
 		if fh != null:
-			var nm := item_name.left(5)
-			var nsz := fh.get_string_size(nm, HORIZONTAL_ALIGNMENT_CENTER, -1, 11)
-			draw_string(fh, Vector2(tag_r.get_center().x - nsz.x * 0.5, tag_r.position.y + 20.0), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.MUTED if not unlocked else UI.INK)
+			Typography.draw_centered_caption(self, Vector2(tag_r.get_center().x, tag_r.position.y + 20.0), tag_r.size.x - 8.0, fh, item_name, 11, UI.MUTED if not unlocked else UI.INK)
 		if fc != null:
 			var price_pos := Vector2(tag_r.get_center().x, tag_r.position.y + 34.0)
 			if not unlocked:
@@ -665,7 +661,7 @@ class HankoStampFx extends Control:
 			draw_string(fh, Vector2(c.x - gsz.x * 0.5, c.y + float(fsz) * 0.36), _glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, Color(0.78, 0.18, 0.14, 0.94 * alpha))
 
 
-## ── 8. 随身行囊：凹刻桐木多宝格（内凹木影 + 锦缎袱纱座垫 + 木刻计数牌）─────────────
+## ── 8. 行囊：凹刻桐木多宝格（内凹木影 + 锦缎袱纱座垫 + 木刻计数牌）─────────────
 class PaulowniaCubbyCell extends MotionGuard.HoverButton:
 	var item_name := ""
 	var price_badge := ""
@@ -768,12 +764,10 @@ class PaulowniaCubbyCell extends MotionGuard.HoverButton:
 
 		# 5. Centered Item Short Name along lower wood rail
 		if fc != null:
-			var nm := item_name.left(6)
-			var nsz := fc.get_string_size(nm, HORIZONTAL_ALIGNMENT_CENTER, -1, 11)
-			draw_string(fc, Vector2(w * 0.5 - nsz.x * 0.5, h - 10.0), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.INK if is_selected else Color("ede0c7"))
+			Typography.draw_centered_caption(self, Vector2(w * 0.5, h - 10.0), w - 12.0, fc, item_name, 11, UI.INK if is_selected else Color("ede0c7"))
 
 
-## ── 9. 随身行囊：黑漆绒垫器物展台（消除右侧鉴赏区空白的核心视觉主角）──────────────
+## ── 9. 行囊：黑漆绒垫器物展台（消除右侧鉴赏区空白的核心视觉主角）──────────────
 class ArtifactShowcaseStage extends Control:
 	var icon_tex: Texture2D
 	var rarity := "common"

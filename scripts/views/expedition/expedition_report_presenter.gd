@@ -224,9 +224,11 @@ static func _build_settlement(host: Control) -> void:
 	host.settle_loot.add_theme_color_override("default_color", UI.INK)
 	host.settle_loot_row.add_child(host.settle_loot)
 
-	host.settle_bonus_lbl = _paper_label(host, "", 11, Color("8a5d24"))
+	host.settle_bonus_lbl = preload("res://scripts/views/shared/resource_text.gd").description_label("", Color("8a5d24"))
 	host.settle_bonus_lbl.visible = false
+	host.settle_bonus_lbl.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	host.settle_bonus_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	host.settle_bonus_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	host.settle_loot_row.add_child(host.settle_bonus_lbl)
 
 	host.settle_curio_btn = Button.new()
@@ -602,20 +604,19 @@ static func _show_settlement(host: Control, data: Dictionary) -> void:
 		var loot := GameText.battle_ui("expedition_report_presenter.show_settlement.loot", true) % [int(data.get("gold", 0)), int(data.get("wood", 0))]
 		if int(data.get("metals", 0)) > 0:
 			loot += GameText.battle_ui("expedition_report_presenter.show_settlement", true) % int(data.get("metals", 0))
-		host.settle_loot.set_value(preload("res://scripts/contracts/glossary.gd").resolve_copy(loot))
+		host.settle_loot.set_description(loot)
 		var b_tags: Array[String] = []
 		if bool(data.get("fortune_used", false)):
 			b_tags.append(GameText.battle_ui("expedition_report_presenter.show_settlement_2"))
 		var b_mat  := String(data.get("bonus_mat", ""))
 		if not b_mat.is_empty():
-			var DataRef = preload("res://scripts/models/game_data.gd")
-			b_tags.append(GameText.battle_ui("expedition_report_presenter.show_settlement_3") % DataRef.material_name(b_mat))
+			b_tags.append(GameText.battle_ui("expedition_report_presenter.show_settlement_3") % CopyFormat.resource_icon(b_mat))
 		var oil_u: Dictionary = data.get("oil_used", {}) if data.get("oil_used") is Dictionary else {}
 		if bool(oil_u.get("drum_protected", false)):
 			b_tags.append(GameText.battle_ui("expedition_report_presenter.show_settlement_4"))
 		if host.settle_bonus_lbl != null:
 			host.settle_bonus_lbl.visible = not b_tags.is_empty()
-			host.settle_bonus_lbl.text = CopyFormat.join_meta(b_tags)
+			host.settle_bonus_lbl.set_description(CopyFormat.join_meta(b_tags))
 		var cid  := String(data.get("curio_id", ""))
 		var cname  := String(data.get("curio_name", ""))
 		var cnew  := bool(data.get("curio_is_new", false))
@@ -694,7 +695,7 @@ static func _show_settlement(host: Control, data: Dictionary) -> void:
 				names.append(label)
 		var shown  := names[0] if names.size() == 1 else (GameText.battle_ui("expedition_report_presenter.show_settlement_5") % [names[0], names.size()]) if not names.is_empty() else ""
 		host.settle_codex_button.text = ""
-		host.settle_codex_button.accessibility_name = CopyFormat.meta("新图鉴", shown)
+		host.settle_codex_button.accessibility_name = CopyFormat.meta(GameText.battle_ui("expedition_report_presenter.show_settlement.codex_accessibility"), shown)
 		host.settle_codex_button.visible = not host._settle_codex_id.is_empty()
 	else:
 		host.settle_codex_button.hide()

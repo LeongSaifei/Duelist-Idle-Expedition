@@ -1,5 +1,5 @@
 extends RefCounted
-## 招贤馆候选名册、招募和换批。普通换批与雅客茶帖共用槽位、姓名与天赋的生成规则。
+## 招贤馆候选名册、招募和换批。普通换批与招贤帖共用槽位、姓名与天赋的生成规则。
 const Data = preload("res://scripts/models/game_data.gd")
 const BagShop = preload("res://scripts/models/bag_shop.gd")
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")

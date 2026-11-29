@@ -376,7 +376,7 @@ func _build_board() -> void:
 	_deck_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stage_panel.add_child(_deck_row)
 
-	# 演武道场沙盘底沿巡步助威邻里（严格避开左侧 5 席战阵、右侧战旗与右下角青铜香炉！）
+	# 道场沙盘底沿巡步助威邻里（严格避开左侧 5 席战阵、右侧战旗与右下角青铜香炉！）
 	dojo_neighbors = VenueNeighbors.new()
 	dojo_neighbors.name = "DojoNeighbors"
 	dojo_neighbors.configure_venue("dojo", [

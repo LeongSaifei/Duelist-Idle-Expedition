@@ -1,14 +1,14 @@
 extends RefCounted
 ## 36 位满级挚友（Lv.5「挚友」）专属收藏信物目录与双层混合效果引擎（无场景树依赖）。
 ## - 第一层（收藏常驻光环）：只要收进行囊即永久生效微幅轻松挂机/生活品质加成，全收集有扎实底蕴；
-## - 第二层（随身佩带，最多 3 件）：激活高辨识度生活品质特技（营产/沙漏/万屋/锻造/寻珍/茶兴），少扰动战斗数值平衡。
+## - 第二层（随身佩带，最多 3 件）：激活高辨识度生活品质特技（营产/沙漏/商铺/锻造/寻珍/茶兴），少扰动战斗数值平衡。
 
 const Catalog = preload("res://scripts/models/gameplay_catalog.gd")
 
 const MAX_EQUIPPED := 3
 const REQUIRED_BOND_LEVEL := 5
 
-## 36 位具名邻里专属收藏信物（顺序与 CampNpcs.NPCS 一一对应，绝不可在万屋出售）
+## 36 位具名邻里专属收藏信物（顺序与 CampNpcs.NPCS 一一对应，绝不可在商铺出售）
 static var KEEPSAKES: Array = Catalog.table("camp_npcs", "keepsakes", Catalog.EMPTY_ARRAY)
 
 

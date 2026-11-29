@@ -1,6 +1,6 @@
 extends RefCounted
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
-## 兵装锻坊的操作与药油胜场结算。报价和效果计算统一由 ForgeWorkshop 提供。
+## 锻造坊的操作与药油胜场结算。报价和效果计算统一由 ForgeWorkshop 提供。
 const Rewards = preload("res://scripts/models/reward_pipeline.gd")
 const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
 const BagShop = preload("res://scripts/models/bag_shop.gd")

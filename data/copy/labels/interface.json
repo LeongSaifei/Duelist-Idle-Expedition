@@ -23,19 +23,19 @@
 		"gifts": "礼盒",
 		"curios": "珍玩",
 		"keepsakes": "信物",
-		"gear": "[[term:PAGE_SHORT/forge]]"
+		"gear": "[[term:EQUIPMENT_NAME]]"
 	},
 	"economy_ledger.economy_channels": {
 		"camp": "[[term:SETTLEMENT_NAME]]",
 		"stage": "关卡",
-		"expedition": "[[term:PAGE_FULL/expedition]]",
+		"expedition": "[[term:PAGE_NAMES/expedition]]",
 		"offline": "离线",
 		"achievement": "成就",
-		"codex": "[[term:PAGE_SHORT/codex]]",
+		"codex": "[[term:PAGE_NAMES/codex]]",
 		"level": "等级",
 		"forge": "[[term:VERBS/enhance]]",
-		"workshop": "锻坊",
-		"shop": "[[term:CAMP_HALLS_FULL/shop]]",
+		"workshop": "锻造坊",
+		"shop": "[[term:PAGE_NAMES/shop]]",
 		"recruit": "[[term:VERBS/recruit]]"
 	},
 	"character_library.actions": {

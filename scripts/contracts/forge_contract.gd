@@ -1,5 +1,5 @@
 extends RefCounted
-## Canonical contract for the Forge Workshop (兵装锻坊):
+## Canonical contract for the Forge Workshop (锻造坊):
 ## station keys, gameplay action IDs, procedural smithy audio events, snapshot schema & validator.
 
 const STATION_SMELT := "smelt"

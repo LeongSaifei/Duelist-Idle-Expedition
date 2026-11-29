@@ -7,7 +7,7 @@ SVG 的生成源在 `tools/icons/generate_samurai_icons.py`，动作在 `tools/i
 | ID | 名称 | 文件 |
 | --- | --- | --- |
 | `weapon` | 攻击 / 武器 | [weapon.svg](weapon.svg) |
-| `armor` | 兵装 | [armor.svg](armor.svg) |
+| `armor` | 装备 | [armor.svg](armor.svg) |
 | `skill` | 战技 | [skill.svg](skill.svg) |
 | `health` | 生命 | [health.svg](health.svg) |
 | `defense` | 防御 | [defense.svg](defense.svg) |

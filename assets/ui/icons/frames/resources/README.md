@@ -11,7 +11,7 @@
 | `iron` | 铁锭 | [iron.png](iron.png) |
 | `metal` | 秘银 | [metal.png](metal.png) |
 | `hide` | 兽皮 | [hide.png](hide.png) |
-| `dust` | 晶尘 | [dust.png](dust.png) |
-| `ash` | 圣灰 | [ash.png](ash.png) |
-| `amber` | 琥珀脂 | [amber.png](amber.png) |
+| `dust` | 星尘 | [dust.png](dust.png) |
+| `ash` | 灵灰 | [ash.png](ash.png) |
+| `amber` | 琥珀 | [amber.png](amber.png) |
 | `reward` | 收获 | [reward.png](reward.png) |

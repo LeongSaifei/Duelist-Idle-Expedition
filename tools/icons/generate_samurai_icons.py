@@ -116,7 +116,7 @@ add('party','编队',
  left=path('M3.4 9.7 Q3.2 7 6 6.6 Q8.5 6.7 8.8 9.6 L7.8 12 H4.6 Z','iron')+path('M2.6 13.5 L6.1 12.1 L9.2 13.7 L8.4 18.4 H3 Z','jade'),
  right=path('M15.2 9.7 Q15.1 7.1 18 6.6 Q20.6 7 20.6 9.9 L19.4 12.2 H16.5 Z','iron')+path('M14.7 13.5 L18 12.2 L21.5 13.6 L21.1 18.5 H15.3 Z','jade'),
  leader=ellipse(12,8.4,3,3.8,'paper')+path('M6.7 21 L7.7 15.4 L12 12.4 L16.5 15.4 L17.4 21 Z','lacquer')+path('M9.3 15.1 L12 18.4 L14.6 15.1 L15.4 21 H8.6 Z','brass'))
-add('armor','兵装',
+add('armor','装备',
  body=path('M6.4 4 L9.5 5.4 H14.4 L17.6 4 L20.8 8.7 L17.7 11.4 L18.5 20.4 Q12 22 5.4 20.3 L6.3 11.3 L3.2 8.6 Z','iron'),
  plates=path('M8.5 7.5 H15.4 L16.4 18.5 H7.7 Z','lacquer')+line('M8.3 10.2 H15.6 M8.1 13 H15.9 M7.9 15.8 H16.1',LIGHT,.65)+line('M10.2 8.6 V17.4 M13.8 8.6 V17.4',SOFT,.45),
  straps=path('M5.1 7.2 L7.6 6.2 L8 10 L5.6 11 Z','leather')+path('M16.4 6.2 L18.8 7.1 L18.1 11 L15.9 10 Z','leather'))
@@ -299,7 +299,7 @@ add('oil','战备油膏',
  bottle=path('M9.4 6.6 H14.6 V9.4 L18.2 13.0 Q19.2 18.6 15.4 20.4 H8.6 Q4.8 18.6 5.8 13.0 L9.4 9.4 Z','jade')+path('M7.2 14.6 H16.8 Q16.8 18.4 14.2 19.2 H9.8 Q7.2 18.4 7.2 14.6 Z','amber',SOFT,.5),
  stopper=rect(9.6,3.8,4.8,3.0,'wood',.6),
  drop=path('M18.0 6.2 Q19.8 8.4 18.0 10.2 Q16.2 8.4 18.0 6.2 Z','amber',INK,.65))
-add('almanac','营地历书',
+add('almanac','历书',
  page=rect(4.0,5.0,16.0,15.6,'paper',.9)+path('M4.0 5.0 H20.0 V9.4 H4.0 Z','lacquer')+dot(8.2,7.2,.8,LIGHT)+dot(15.8,7.2,.8,LIGHT),
  rings=line('M8.2 3.4 V6.4 M15.8 3.4 V6.4',GOLD,1.3),
  moon=path('M12.6 11.6 A3.4 3.4 0 1 0 15.4 16.6 A2.6 2.6 0 1 1 12.6 11.6 Z','brass',INK,.65)+line('M7.2 18.0 H16.8',SOFT,.7))
@@ -336,7 +336,7 @@ add('bag','行囊',
  body=path('M5.2 9.4 Q5 19.6 7.4 20.6 H16.6 Q19 19.6 18.8 9.4 Z','leather')+line('M7.4 16.8 H16.6',SOFT,.65),
  flap=path('M4.6 8.2 Q12 5.4 19.4 8.2 L18.2 13.6 Q12 15.2 5.8 13.6 Z','wood')+path('M8.8 6.4 Q12 3.2 15.2 6.4','none',INK,1.3),
  clasp=rect(10.6,12.2,2.8,3.2,'brass',.4)+dot(12,13.8,.5,LIGHT))
-add('shop','万屋',
+add('shop','商铺',
  roof=path('M2.6 8.2 L5.2 4.2 H18.8 L21.4 8.2 Z','lacquer')+line('M5.4 6.2 H18.6',LIGHT,.65),
  noren=rect(4.2,8.4,4.8,6.0,'jade',.2)+rect(9.6,8.4,4.8,6.0,'jade',.2)+rect(15.0,8.4,4.8,6.0,'jade',.2)+line('M6.6 10.2 V12.6 M12 10.2 V12.6 M17.4 10.2 V12.6',LIGHT,.65),
  counter=rect(3.8,14.8,16.4,5.6,'wood',.3)+rect(6.2,16.2,11.6,2.2,'brass',.3))

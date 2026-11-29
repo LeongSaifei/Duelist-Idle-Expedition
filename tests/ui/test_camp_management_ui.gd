@@ -278,7 +278,7 @@ func run() -> void:
  page.open_drawer("store");await settle()
  var amber_tile: PanelContainer=page.materials.get_node("amber")
  page.storehouse_stage.set_focused_resource("amber")
- check(amber_tile.get_node("Body/Rate").text=="去招贤 ›","hovering an empty unproduced bay plaque morphs — into amber 去招贤 › cue")
+ check(amber_tile.get_node("Body/Rate").text=="去招贤馆 ›","hovering an empty unproduced bay plaque morphs — into amber 去招贤馆 › cue")
  page.storehouse_stage.set_focused_resource("")
  check(amber_tile.get_node("Body/Rate").text=="—","leaving empty unproduced bay restores quiet — resting readout")
  var cart_hits:=[0]

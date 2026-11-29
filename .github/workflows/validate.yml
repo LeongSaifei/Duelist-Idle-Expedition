@@ -37,6 +37,10 @@ jobs:
           python3 tools/check_asset_layout.py
           python3 tools/sprite_cleanup/sync_character_names.py --check
           python3 -m unittest discover -s tools -p 'test_asset_layout.py'
+      - name: Check glossary and Markdown terminology
+        run: |
+          python3 tools/check_glossary.py --docs
+          python3 -m unittest discover -s tools -p test_glossary_markdown.py
       - name: Check tooltip policy
         run: python3 tools/check_tooltip_policy.py
       - name: Download pinned Godot engine

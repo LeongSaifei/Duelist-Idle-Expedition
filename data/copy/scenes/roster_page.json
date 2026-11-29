@@ -39,10 +39,10 @@
 		"text": "[[term:VERBS/recruit]]武者"
 	},
 	"Details/Journal/Body/Scroll/Content/Equipment/Title": {
-		"text": "[[term:PAGE_SHORT/forge]]"
+		"text": "[[term:EQUIPMENT_NAME]]"
 	},
 	"Details/Journal/Body/Scroll/Content/Equipment/Action": {
-		"text": "[[term:VERBS/enhance]][[term:PAGE_SHORT/forge]]"
+		"text": "[[term:VERBS/enhance]][[term:EQUIPMENT_NAME]]"
 	},
 	".": {
 		"index_caption": "武者名录"

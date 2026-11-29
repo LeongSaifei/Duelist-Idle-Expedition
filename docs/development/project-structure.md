@@ -7,14 +7,14 @@
 | 路径 | 职责 |
 | --- | --- |
 | `scripts/main.gd` | 创建模块、连接控制器与界面，作为模块接入入口 |
-| `scripts/contracts/` | 统一术语词典、格式与通俗文案（`glossary.gd`、`copy_format.gd`、`copy_catalog.gd`）、页面统一契约（`page_contract.gd`）、玩法、远征、功绩阁（`achievement_contract.gd`）、营地历书（`almanac_contract.gd`）、异闻图鉴（`codex_contract.gd`）、居所（`residence_contract.gd`）、兵装锻坊（`forge_contract.gd`）与本阵跨系统中枢（`camp_contract.gd`）契约及战斗地图通路标注校验，未实现的入口默认不可用 |
-| `scripts/models/` | 游戏状态、配置、玩法规则、按业务域拆分的动作处理器（`actions/*_actions.gd`）、兵装锻坊（`forge_workshop.gd`）、随身行囊与万屋商铺（`bag_shop.gd`）、本阵跨系统中枢（`camp_hub.gd`）、成就判定、确定性营地历法（`camp_calendar_model.gd`）、远征模型、异闻图鉴模型与器物图录（`codex.gd` + `codex_item_catalog.gd`）、营地邻里与信物模型（`camp_npcs.gd` + `camp_npc_roster_ext.gd` + `camp_npc_keepsakes.gd`）与角色正式名表（`character_names.gd`） |
-| `scripts/views/camp/` | 本阵、营地条、邻里、营地历书、天气与离线回执 |
+| `scripts/contracts/` | 统一术语词典、格式与通俗文案（`glossary.gd`、`copy_format.gd`、`copy_catalog.gd`）、页面统一契约（`page_contract.gd`）、玩法、远征、功绩阁（`achievement_contract.gd`）、历书（`almanac_contract.gd`）、图鉴（`codex_contract.gd`）、居所（`residence_contract.gd`）、锻造坊（`forge_contract.gd`）与本阵跨系统中枢（`camp_contract.gd`）契约及战斗地图通路标注校验，未实现的入口默认不可用 |
+| `scripts/models/` | 游戏状态、配置、玩法规则、按业务域拆分的动作处理器（`actions/*_actions.gd`）、锻造坊（`forge_workshop.gd`）、行囊与商铺（`bag_shop.gd`）、本阵跨系统中枢（`camp_hub.gd`）、成就判定、确定性营地历法（`camp_calendar_model.gd`）、远征模型、图鉴模型与器物图录（`codex.gd` + `codex_item_catalog.gd`）、营地邻里与信物模型（`camp_npcs.gd` + `camp_npc_roster_ext.gd` + `camp_npc_keepsakes.gd`）与角色正式名表（`character_names.gd`） |
+| `scripts/views/camp/` | 本阵、营地条、邻里、历书、天气与离线回执 |
 | `scripts/views/expedition/` | 远征地图、双队整备、战斗表现与对战沙盘 |
-| `scripts/views/codex/` | 异闻博物帖、怪物浏览与功绩阁 |
-| `scripts/views/forge/` | 兵装锻坊、工位与锻坊美术 |
+| `scripts/views/codex/` | 图鉴、怪物浏览与功绩阁 |
+| `scripts/views/forge/` | 锻造坊、工位与锻造坊美术 |
 | `scripts/views/residence/` | 居所大厅、队员列表与详情 |
-| `scripts/views/shop_bag/` | 随身行囊、万屋商铺与交易工位 |
+| `scripts/views/shop_bag/` | 行囊、商铺与交易工位 |
 | `scripts/views/shared/` | 界面组合根、设置、窗口、共享控件、角色素材、主题和音效 |
 | `scripts/controllers/` | 操作执行、刷新、保存、退出与模块绑定 |
 | `scripts/services/` | 零 Autoload 服务骨架（`AppServices`、`AppEventBus`、`AudioService`、`InputRouter`、`InputActions`、`PageRegistry`、`ActionRegistry`、`NotificationService`、`GameLogger`）、存档（v15）与显示设置读写（详见 [工程性能与统一服务规范](engineering-standards.md)） |
@@ -24,7 +24,7 @@
 | `tools/battle_lab/`、`tools/pve/` | 独立战斗实验室与旧 PvE 工具，发行预设排除 `tools/*` |
 | `scripts/backgrounds/`、`scripts/sprites/` | 背景与角色素材路径及辅助脚本 |
 | `addons/trimmed_pose/` | Godot 编辑器导入插件：裁切角色独立帧透明留白并保留原画布信息 |
-| `data/` | 邻里、交易、成长经济、锻坊、远征、图鉴和地图美术配置。玩法表在启动时通过 `gameplay_schema.json` 和跨表引用校验 |
+| `data/` | 邻里、交易、成长经济、锻造坊、远征、图鉴和地图美术配置。玩法表在启动时通过 `gameplay_schema.json` 和跨表引用校验 |
 
 ### 当前运行链路
 
@@ -41,7 +41,7 @@
 
 - `scenes/camp/`：营地建筑、景物与前景。
 - `scenes/ui/windows/`：管理窗口、悬浮窗、确认弹窗。
-- `scenes/ui/pages/`：居所大厅（`residence_page.tscn` / `roster_page.tscn`）、兵装锻坊（`forge_page.tscn`）、随身行囊（`bag_page.tscn`）、万屋商铺（`shop_page.tscn`）、远征、本阵、对战沙盘、设置与营地历书（`almanac_page.tscn`）；功绩阁与异闻图鉴由脚本动态挂载。
+- `scenes/ui/pages/`：居所大厅（`residence_page.tscn` / `roster_page.tscn`）、锻造坊（`forge_page.tscn`）、行囊（`bag_page.tscn`）、商铺（`shop_page.tscn`）、远征、本阵、对战沙盘、设置与历书（`almanac_page.tscn`）；功绩阁与图鉴由脚本动态挂载。
 - `scenes/ui/components/`：名录、角色展示、资料区、上阵栏、远征准备、离线收益等复用组件。
 - `scenes/dev/previews/`：角色与背景预览、远征 50 关美术画廊、战斗棋盘参考。
 - `scenes/dev/battle/`：正式战斗表现预览和关卡美术编辑器。

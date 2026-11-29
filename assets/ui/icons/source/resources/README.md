@@ -11,7 +11,7 @@ SVG 的生成源在 `tools/icons/generate_samurai_icons.py`，动作在 `tools/i
 | `iron` | 铁锭 | [iron.svg](iron.svg) |
 | `metal` | 秘银 | [metal.svg](metal.svg) |
 | `hide` | 兽皮 | [hide.svg](hide.svg) |
-| `dust` | 晶尘 | [dust.svg](dust.svg) |
-| `ash` | 圣灰 | [ash.svg](ash.svg) |
-| `amber` | 琥珀脂 | [amber.svg](amber.svg) |
+| `dust` | 星尘 | [dust.svg](dust.svg) |
+| `ash` | 灵灰 | [ash.svg](ash.svg) |
+| `amber` | 琥珀 | [amber.svg](amber.svg) |
 | `reward` | 收获 | [reward.svg](reward.svg) |

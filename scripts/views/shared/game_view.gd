@@ -18,7 +18,7 @@ const AlmanacArt = preload("res://scripts/views/camp/almanac_art.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
-const PAGE_NAMES := Glossary.PAGE_SHORT
+const PAGE_NAMES := Glossary.PAGE_NAMES
 const SCALE_OPTIONS := WindowMode.SCALE_OPTIONS
 signal action_requested(action: String, id: String)
 signal save_requested
@@ -1434,7 +1434,7 @@ func _open_forge_from_dock() -> void:
 	if already_in_forge:
 		_return_to_camp()
 		return
-	# Ensure an owned member is selected before jumping into the Equipment ("兵装") tab.
+	# Ensure an owned member is selected before jumping into the Equipment ("装备") tab.
 	var cur_mid := str(visual_members.get(selected_visual, ""))
 	var cur_owned := bool(presentation.get("members", {}).get(cur_mid, {}).get("owned", false))
 	if not cur_owned:

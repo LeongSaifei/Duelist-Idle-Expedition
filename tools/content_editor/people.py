@@ -150,6 +150,7 @@ def actor_names(raw):
 
 def index(store):
     from check_glossary import parse_gd_dict
+    from copy_terms import read_terms
 
     raw = store.read(set().union(*SOURCES.values()))
     profiles, lore, balance, campaign, npcs = (
@@ -168,7 +169,8 @@ def index(store):
         dict(name=r["name"], lineup=roster(campaign, i))
         for i, r in enumerate(campaign["regions"])
     ]
-    venues = {k: v["label"] for k, v in npcs["venues"].items()}
+    terms = read_terms(store.root)
+    venues = {k: terms[f"CAMP_VENUE_NAMES/{k}"] for k in npcs["venues"]}
     snapshots = encounters(campaign)
     gallery = {
         r["id"]: r for r in parse(raw, GALLERY)["roles"] if not r.get("parent_id")

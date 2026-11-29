@@ -1,11 +1,11 @@
 class_name ForgeCraftChrome
 extends RefCounted
-## 兵装锻坊专属精巧和风匠造组件库（504px 中幅克制器物台 · 零生硬外描边 · 零啰嗦文案）。
+## 锻造坊专属精巧和风匠造组件库（504px 中幅克制器物台 · 零生硬外描边 · 零啰嗦文案）。
 ## 全部按钮内置 ui_custom_audio 元数据防双响，柔光灯晕复用 ShopCraftChrome.draw_soft_glow()。
 ## - InscriptionRackTile：黑漆铁钉刀铭托格（38×38 像素铭印 + 铜钉阶标 + 佩戴朱印）
 ## - NewForgeAnvilTile：「＋ 新铸」铁砧锻印格（消除顶栏双页签）
 ## - SmeltFlowBridge：双坩埚炭火流道（投入源料 ⇄ 炉火熔槽 ⇄ 炼出目标 + 实时存量变化）
-## - DoctrineScrollRoller：木轴与蓝染轴头饰条（上下包裹展开的兵装图卷）
+## - DoctrineScrollRoller：木轴与蓝染轴头饰条（上下包裹展开的装备图卷）
 ## - DoctrineScrollRow：带像素工坊徽记、5 枚铜钉与行内「现效 → 下阶」直显的研造卷行
 ## - OilShelfBay / OilShelfBottleTile：厚杉木药油层板 + 铜釜暖光 + 釉陶油瓶座
 ## - WarBannerOilTile：双队出征军旗一键涂抹牌（含胜场圆珠 + 零存瓶现熬涂抹）
@@ -306,7 +306,7 @@ class OilShelfBay extends Control:
 
 
 class OilShelfBottleTile extends MotionGuard.HoverButton:
-	var short_name := ""
+	var oil_name := ""
 	var bottle_tex: Texture2D
 	var stock := 0
 	var accent := Color("c44a32")
@@ -349,8 +349,7 @@ class OilShelfBottleTile extends MotionGuard.HoverButton:
 		var fh: Font = Typography.HEADING
 		var fc: Font = Typography.CAPTION
 		if fh != null:
-			var nsz := fh.get_string_size(short_name, HORIZONTAL_ALIGNMENT_CENTER, -1, 12)
-			draw_string(fh, Vector2(tag_r.get_center().x - nsz.x * 0.5, tag_r.position.y + 16.0), short_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.INK)
+			Typography.draw_centered_caption(self, Vector2(tag_r.get_center().x, tag_r.position.y + 16.0), tag_r.size.x - 8.0, fh, oil_name, 12, UI.INK)
 		if fc != null:
 			var st := "×%d" % stock if stock > 0 else "—"
 			var ssz := fc.get_string_size(st, HORIZONTAL_ALIGNMENT_CENTER, -1, 10)

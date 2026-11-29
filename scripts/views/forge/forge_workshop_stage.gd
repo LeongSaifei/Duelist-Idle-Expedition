@@ -1,6 +1,6 @@
 @tool
 extends "res://scripts/views/shared/interior_stage_base.gd"
-## Full-bleed interactive Japanese Forge Workshop interior stage ("兵装锻坊室内舞台").
+## Full-bleed interactive Japanese Forge Workshop interior stage ("锻造坊室内舞台").
 ## Composites offline 560x350 pixel art (ForgeInteriorArt) + live GPU pixel-quantized shader
 ## (forge_interior.gdshader) + authentic 28x36 CampNpcSprites Blacksmith Genzo + hover-only
 ## quiet wooden slips (zero permanent floating text plaques!).

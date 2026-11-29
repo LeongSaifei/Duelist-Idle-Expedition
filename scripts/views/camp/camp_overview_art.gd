@@ -2,7 +2,7 @@
 extends Control
 ## Full-screen interactive 3-building pixel-art Camp Courtyard:
 ## - Left: 5-tier Procedural Kura Storehouse (土藏库房) with openable vault doors, glowing vents & lanterns
-## - Center: 5-tier Procedural Main Headquarters Hall (本阵主殿, Lv.1..39) with sliding shoji doors, wind-swaying
+## - Center: 5-tier Procedural Main Headquarters Hall (主殿, Lv.1..39) with sliding shoji doors, wind-swaying
 ##   lanterns & banners, hearth glow, chimney smoke, seasonal trim, and carpentry upgrade FX
 ## - Right: 5-tier Procedural Recruitment Tea Pavilion (招贤茶寮) with glowing shoji, tea hearth, signboard & lanterns
 ## All three buildings share unified CampPage-space day/dusk/evening/late-night lighting & synchronized upgrades.
@@ -102,7 +102,7 @@ func _ready() -> void:
 	add_child(blueprint_ghost_house)
 	move_child(blueprint_ghost_house, $House.get_index())
 
-	# Center Building: Main Headquarters Hall (本阵主殿)
+	# Center Building: Main Headquarters Hall (主殿)
 	var hq_mat := ShaderMaterial.new()
 	hq_mat.shader = LIGHT
 	hq_mat.set_shader_parameter("roof_atlas", ROOF_ATLAS)
@@ -214,7 +214,7 @@ func neighbors_rect() -> Rect2:
 	return Rect2(cx - w * 0.5, top_y, w, h)
 
 
-## Permanent foreground courtyard Edo merchant stall ("万屋货摊") — left foreground mirror of "町街茶亭"!
+## Permanent foreground courtyard Edo merchant stall ("商铺") — left foreground mirror of "町街茶亭"!
 func shop_stall_rect() -> Rect2:
 	if solo_hall_mode or size.x < 240.0 or size.y < 200.0:
 		return Rect2()
@@ -903,7 +903,7 @@ func _draw_foreground_overlay() -> void:
 			ov.draw_rect(Rect2(post_x - 8.0, by - 24.0, 12.0, 3.0), wd_md)
 			_draw_hanging_lantern(ov, Vector2(post_x - 6.0, by - 21.0), 33, maxf(lantern_lit, 0.45 + hov_n * 0.55), maxf(night_air, 0.35 + hov_n * 0.5), dark, t, hov_n, true)
 
-	# 3c. Permanent Left-Foreground "万屋货摊" Edo Merchant Stall (mirrors "町街茶亭" on the right!)
+	# 3c. Permanent Left-Foreground "商铺" Edo Merchant Stall (mirrors "町街茶亭" on the right!)
 	if not solo_hall_mode and storehouse_sprite != null and storehouse_sprite.visible:
 		_draw_shop_stall(ov, dark, lantern_lit, night_air, t)
 
@@ -911,7 +911,7 @@ func _draw_foreground_overlay() -> void:
 	if not solo_hall_mode and not severe and not is_late and storehouse_sprite != null and storehouse_sprite.visible:
 		_draw_courtyard_cart(ov, fy + 22.0, cx - 20.0, storehouse_sprite.position.x + storehouse_sprite.size.x * 0.40)
 
-	# 4b. Diegetic Festival/Event Courtyard Ritual Prop (strictly on-demand; Caravan is integrated into 万屋货摊!)
+	# 4b. Diegetic Festival/Event Courtyard Ritual Prop (strictly on-demand; Caravan is integrated into 商铺!)
 	if not solo_hall_mode:
 		if ritual_active and not ritual_id.is_empty():
 			_draw_ritual_prop(ov, dark, lantern_lit, night_air, t)
@@ -1098,7 +1098,7 @@ func _draw_shop_stall(ov: Control, dark: float, lantern_lit: float, night_air: f
 	ov.draw_rect(Rect2(bx + 44.0, by + 17.0, 14.0, 5.0), seal)
 	ov.draw_rect(Rect2(bx + 48.0, by + 17.0, 6.0, 5.0), gold)
 	ov.draw_rect(Rect2(bx + 62.0, by + 15.0, 12.0, 7.0), Color("8c5d36").darkened(dark * 0.24))
-	# Festive bunting sparks & subtle ambient glow when Caravan Market visits 万屋!
+	# Festive bunting sparks & subtle ambient glow when Caravan Market visits 商铺!
 	if caravan_active:
 		if caravan_offers_left > 0:
 			_draw_soft_halo(ov, Vector2(bx + w * 0.5, by + h * 0.40), 46.0, Color(1.0, 0.84, 0.42), 0.16 + hov * 0.24)

@@ -3,12 +3,12 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const LobbyPresenter = preload("res://scripts/views/camp/camp_lobby_presenter.gd")
 ## Immersive Headquarters Courtyard & 5 Full-Bleed Skeuomorphic Interiors (1120x700):
 ## - Courtyard Overview (""): 5-tier synced procedural Storehouse / Main Hall / Tea Pavilion + Tea Veranda / Yorozuya Stall + bottom VerandaDock + visiting troupe heroes & patrolling neighbors
-## - Main Hall ("expansion"): Courtyard spotlights HQ on left + wooden-roller washi scroll "本阵主殿" on right
+## - Main Hall ("expansion"): Courtyard spotlights HQ on left + wooden-roller washi scroll "主殿" on right
 ## - Storehouse ("store"): Full-bleed 1120x700 Kura interior with 8 diegetic cargo bays + wooden tally plaques + "账簿" popover
 ## - Tea House ("visitors"): Full-bleed 1120x700 panoramic Tea House with standing PixelActor candidates + click-to-slide "招贤帖" drawer
 ## - Tea Veranda ("neighbors"): Full-bleed 1120x700 3-wing sliding-Shoji veranda + lacquer tea table (36 named neighbors & Lv.5 keepsakes)
 ## - Yorozuya Shop ("shop"): Embedded 1120x700 Yorozuya interior (daily / staples / sell / caravan stations + Osuzu CampNpcQuickMenu)
-## - Unified top-left "庭院" return pass + top-right 5-room carved wooden icon charms ("库房 · 主殿 · 招贤 · 邻里 · 万屋")
+## - Unified top-left "庭院" return pass + top-right 5-room carved wooden icon charms ("库房 · 主殿 · 招贤 · 邻里 · 商铺")
 ## - Nested Esc / Right-Click handling & spatial shoji-screen transition animations respecting reduced motion
 
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
@@ -289,7 +289,7 @@ func _ready() -> void:
 	# 4b. Build Full-Bleed 1120x700 「邻里茶话」 Camp Neighbors Interaction Room
 	_build_neighbors_interior()
 
-	# 4b2. Build Default Standalone 5th Sub-Room 「万屋商铺」 (rebound to pages.shop by GameView)
+	# 4b2. Build Default Standalone 5th Sub-Room 「商铺」 (rebound to pages.shop by GameView)
 	_build_shop_interior()
 
 	# 4c. Build On-Demand Cross-System Hub Bridges (Visiting Heroes)
@@ -1437,7 +1437,7 @@ func _apply_courtyard_text_theme() -> void:
 		label.add_theme_color_override("font_shadow_color", SKY_SHADOW)
 		label.add_theme_constant_override("shadow_offset_y", 1)
 		label.add_theme_constant_override("shadow_outline_size", 2)
-	overview.get_node("Identity/CampTitle").text = Glossary.page_full("camp")
+	overview.get_node("Identity/CampTitle").text = Glossary.page_name("camp")
 	for key in ["Gold", "Wood"]:
 		var row := overview.get_node("Income/" + key)
 		var icon: TextureRect = row.get_node("Icon")

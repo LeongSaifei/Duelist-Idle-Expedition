@@ -1,5 +1,5 @@
 extends Control
-## 兵装锻坊主页面（1120 × 700 无顶栏全幅固定画布 · 504px 中幅克制差异化工位台）。
+## 锻造坊主页面（1120 × 700 无顶栏全幅固定画布 · 504px 中幅克制差异化工位台）。
 ## 极简减法与和风匠造体验：
 ## - 全景零常驻黑底浮牌，左上「‹ 庭院」+ 静默杉木铭牌，底沿「金币 + 六系资材」点击直达熔炉
 ## - 顶沿双麻绳悬檐四工位木额（熔炉 · 刀铭 · 研造 · 油膏），工位展开时与底栏互斥且居中对齐工位台
@@ -160,7 +160,7 @@ func _build_ui() -> void:
 	stage.feedback_audio_requested.connect(func(kind: String): sound_requested.emit(kind))
 	add_child(stage)
 
-	# 2. Top-left Return Pass ("‹ 庭院") + Quiet Cedar Nameplate ("兵装锻坊")
+	# 2. Top-left Return Pass ("‹ 庭院") + Quiet Cedar Nameplate ("锻造坊")
 	var top_left_row := HBoxContainer.new()
 	top_left_row.name = "TopLeftChrome"
 	top_left_row.position = Vector2(20, 14)
@@ -1584,22 +1584,12 @@ func _fill_doctrines_scroll() -> void:
 		rivets.draw.connect(func(): ForgeButtons.draw_brass_rivets(rivets, Vector2(0, 3), lv, max_lv, 6.0, 4.0))
 		top.add_child(rivets)
 
-		var sum := Label.new()
-		sum.text = String(doc.summary)
-		sum.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		Typography.apply(sum, &"caption")
-		sum.add_theme_font_size_override("font_size", 11)
-		sum.add_theme_color_override("font_color", UI.MUTED if not is_sel else Color("544332"))
+		var sum := ResourceText.description_label(String(doc.summary), UI.MUTED if not is_sel else Color("544332"))
 		box.add_child(sum)
 
 		# Inline next-level delta directly inside the selected scroll (zero separate preview paragraph!)
 		if is_sel and lv < max_lv:
-			var delta_l := Label.new()
-			delta_l.text = "→ " + String(doc.next_summary)
-			delta_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			Typography.apply(delta_l, &"caption")
-			delta_l.add_theme_font_size_override("font_size", 11)
-			delta_l.add_theme_color_override("font_color", UI.GREEN)
+			var delta_l := ResourceText.description_label(CopyFormat.arrow_step("", String(doc.next_summary)).strip_edges(), UI.GREEN)
 			box.add_child(delta_l)
 
 		list_col.add_child(btn)
@@ -1641,7 +1631,7 @@ func _fill_oils_cauldron() -> void:
 		var oid := String(oil.id)
 		var tile := ForgeCraftChrome.OilShelfBottleTile.new()
 		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tile.short_name = String(oil.name).left(2)
+		tile.oil_name = String(oil.name)
 		tile.bottle_tex = InteriorArt.oil_bottle_texture(i)
 		tile.stock = int(oil.stock)
 		tile.accent = Color(String(oil.get("accent", "c44a32")))
@@ -1811,12 +1801,12 @@ static func _cost_summary(cost: Dictionary) -> String:
 	var parts: Array[String] = []
 	var g := int(cost.get("gold", 0))
 	if g > 0:
-		parts.append(GameText.forge_ui("forge_page.fill_smelt_bench.fee_txt") % g)
+		parts.append(GameText.forge_ui("forge_page.fill_smelt_bench.fee_txt", true) % g)
 	var mats: Dictionary = cost.get("mats", {})
 	for mk in mats:
 		var amt := int(mats[mk])
 		if amt > 0:
-			parts.append("%s %d" % [Data.material_name(String(mk)), amt])
+			parts.append("%s %d" % [CopyFormat.resource_icon(String(mk)), amt])
 	return CopyFormat.join_meta(parts)
 
 

@@ -1,5 +1,5 @@
 extends RefCounted
-## 随身行囊与万屋商铺纯模型回归测试：
+## 行囊与商铺纯模型回归测试：
 ## 16 款物品目录、零套利边界、秘银不可买卖、日替刷新与招货上限、全消耗品/礼盒/珍玩/寄售、远征掉落与御守、v12→v13 存档迁移与白名单拒脏。
 
 const Model = preload("res://scripts/models/game_model.gd")
@@ -259,7 +259,7 @@ func run(check: Callable) -> void:
 	check.call(bool(m_cur.execute("bag_toggle_lock", "gold_leaf_fan").ok) and not BagShop.is_item_locked(m_cur.state, "gold_leaf_fan"),
 		"bag_shop: bag_toggle_lock unlocks item cleanly")
 
-	# 12. 4 款新跨系统联动器物：淬锋玉砂 / 祈候线香 / 雅客茶帖 / 军阵鼓令
+	# 12. 4 款新跨系统联动器物：刀铭省料砂 / 祈材线香 / 招贤帖 / 护油战鼓
 	var m_new := Model.new()
 	m_new.state.camp = 6
 	m_new.state.gold = 20000

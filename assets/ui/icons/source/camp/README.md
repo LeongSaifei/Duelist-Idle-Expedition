@@ -18,4 +18,4 @@ SVG 的生成源在 `tools/icons/generate_samurai_icons.py`，动作在 `tools/i
 | `upgrade` | 修习升级 | [upgrade.svg](upgrade.svg) |
 | `refresh` | 刷新天赋 | [refresh.svg](refresh.svg) |
 | `bag` | 行囊 | [bag.svg](bag.svg) |
-| `shop` | 万屋 | [shop.svg](shop.svg) |
+| `shop` | 商铺 | [shop.svg](shop.svg) |

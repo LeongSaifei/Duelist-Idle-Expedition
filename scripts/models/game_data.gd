@@ -506,7 +506,7 @@ static var ACHIEVEMENT_STAGES: Array:
 	get:
 		return Catalog.table("game_balance", "achievement_stages", Catalog.EMPTY_ARRAY)
 ## 阶段表的查询口。放在 Data 这一层是因为它纯查表、不涉及任何判定逻辑；
-## 界面（成就册分节）和判定层（achievements.gd）都从这里取，避免各写一份兜底文案。
+## 界面（功绩阁分节）和判定层（achievements.gd）都从这里取，避免各写一份兜底文案。
 static func achievement_stage(stage: int) -> Dictionary:
 	for entry in ACHIEVEMENT_STAGES:
 		if int(entry.id) == stage:

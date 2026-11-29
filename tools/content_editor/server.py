@@ -10,7 +10,7 @@ import tempfile
 import webbrowser
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 import base64
 import stages
@@ -47,11 +47,16 @@ class Editor(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.local():
             return self.reply(403, {"error": "仅允许本地访问"})
-        path = urlsplit(self.path).path
+        address = urlsplit(self.path)
+        path = address.path
         if path == "/favicon.ico":
             return self.reply(204, b"", "image/x-icon")
         if path == "/api/catalog":
-            return self.reply(200, self.server.store.index())
+            module = parse_qs(address.query).get("module", [None])[0]
+            try:
+                return self.reply(200, self.server.store.index(module))
+            except (KeyError, ValueError, OSError) as exc:
+                return self.reply(422, {"error": str(exc)})
         if path.startswith("/resource-icon/"):
             key = path.removeprefix("/resource-icon/")
             if f"RESOURCES/{key}" not in read_terms(self.server.store.root):
@@ -73,7 +78,9 @@ class Editor(BaseHTTPRequestHandler):
                 "image/png",
             ),
             "/editor.js": (HERE / "editor.js", "text/javascript"),
+            "/dom.js": (HERE / "dom.js", "text/javascript"),
             "/editor.css": (HERE / "editor.css", "text/css"),
+            "/bootstrap.css": (HERE / "vendor/bootstrap-5.3.8.min.css", "text/css"),
             "/atlas.png": (self.server.store.root / ATLAS, "image/png"),
         }
         if path not in assets:
@@ -191,26 +198,36 @@ def main():
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--no-browser", action="store_true")
     args = parser.parse_args()
-    with HTTPServer(("127.0.0.1", args.port), Editor) as server:
+    try:
+        server = HTTPServer(("127.0.0.1", args.port), Editor)
+    except OSError as exc:
+        parser.exit(1, f"无法使用端口 {args.port}，可用 --port 选择其他端口。{exc}\n")
+    with server:
         # One writer per worktree, including servers launched on another port.
         folder = ROOT / ".local/content-editor"
         folder.mkdir(parents=True, exist_ok=True)
         with (folder / "editor.lock").open("a+b") as lock:
-            if os.name == "nt":
-                import msvcrt
+            try:
+                if os.name == "nt":
+                    import msvcrt
 
-                lock.seek(0)
-                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
-            else:
-                import fcntl
+                    lock.seek(0)
+                    msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
 
-                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError:
+                parser.exit(1, "当前工作树已有编辑器在运行，请先关闭旧的启动窗口。\n")
             server.store = Catalog(ROOT)
             url = f"http://127.0.0.1:{server.server_port}/"
             print(url, flush=True)
             if not args.no_browser:
                 webbrowser.open(url)
-            server.serve_forever()
+            try:
+                server.serve_forever()
+            except KeyboardInterrupt:
+                print("内容编辑器已关闭。")
 
 
 if __name__ == "__main__":

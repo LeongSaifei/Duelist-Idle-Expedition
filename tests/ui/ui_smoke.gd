@@ -284,7 +284,7 @@ func _test_unbound_equipment() -> void:
 	ui.refs.roster_browser.journal_tabs.current_tab=1
 	await frame()
 	check(ui.refs.roster_browser.journal_view.actions.get_global_rect().encloses(ui.refs.forge.get_global_rect()), "residence equipment action stays in the fixed footer")
-	check(ui.refs.hero_portrait.visual_id == ui.selected_visual and ui.refs.gear_title.text.begins_with("兵装"), "integrated equipment describes the selected character")
+	check(ui.refs.hero_portrait.visual_id == ui.selected_visual and ui.refs.gear_title.text.begins_with("装备"), "integrated equipment describes the selected character")
 	var data: Dictionary = ui.presentation.members[ui.visual_members[ui.selected_visual]]
 	check(ui.refs.forge_preview.source_text.contains(str(data.material_name)) and ui.refs.forge_preview.source_text.contains("金币"), "equipment shows the character's actual material and gold costs")
 	await capture("ui-integrated-equipment.png")
@@ -670,7 +670,7 @@ func run(shell: Control) -> void:
 	check(ui.active_page == "expedition", "page shortcut is blocked while dialog is open")
 	await key(KEY_ESCAPE)
 	await click(ui.nav.pvp)
-	# 竞技场曾经摆着「创建房间」「加入房间」两个永远 disabled 的按钮和一个没人读的
+	# 道场曾经摆着「创建房间」「加入房间」两个永远 disabled 的按钮和一个没人读的
 	# 房间码输入框 —— 点了什么都不会发生，比没有按钮更糟。这里钉住"页面里不许再有
 	# 按不动的控件"，而不是像以前那样断言那两个假按钮"仍然是禁用的"。
 	var dead: Array[String] = []

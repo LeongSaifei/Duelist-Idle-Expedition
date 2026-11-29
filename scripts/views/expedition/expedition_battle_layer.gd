@@ -15,9 +15,9 @@ signal speed_requested(speed: float)
 signal battle_view_requested(index: int)
 signal settle_action(action: String)
 signal sound_requested(kind: String, volume_db: float)
-## 结算面板点击新收录魔物直达异闻图鉴。
+## 结算面板点击新收录魔物直达图鉴。
 signal codex_requested(visual_id: String)
-## 结算面板点击拾得的风雅珍玩直达随身行囊。
+## 结算面板点击拾得的风雅珍玩直达行囊。
 signal bag_curio_requested(curio_id: String)
 ## 战前排兵布阵与暂停/结算一键调阵信号。
 signal deployment_move_requested(hero_id: String, cell: Vector2i)
@@ -116,7 +116,7 @@ var settle_unlock: Label
 var settle_loot: RichTextLabel
 var settle_loot_tray: PanelContainer
 var settle_loot_row: HBoxContainer
-var settle_bonus_lbl: Label
+var settle_bonus_lbl: RichTextLabel
 var settle_curio_btn: Button
 var _settle_curio_id := ""
 var _settle_dais_stage: PanelContainer
@@ -441,7 +441,7 @@ func _hide_wave_banner() -> void:
 	Hud._hide_wave_banner(self)
 
 
-## 日本和风「手抄和纸战报笺」（与 confirmation_dialog.gd / 历书 / 异闻图鉴 100% 同源）：
+## 日本和风「手抄和纸战报笺」（与 confirmation_dialog.gd / 历书 / 图鉴 100% 同源）：
 ## 唯一整洁暖米和纸笺面 + 顶沿 3px 语义色眉 + 明朝体题名与方朱印 + 内嵌浅砂桧木床之间小队展台 + 紧凑收尾操作栏，
 ## 彻底告别零散漂浮碎片、武侠毛笔字与云雾特效。
 func _build_settlement() -> void:

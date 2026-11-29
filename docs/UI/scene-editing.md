@@ -13,11 +13,11 @@
 | `scenes/ui/windows/floating_status.tscn` | 悬浮窗 |
 | `scenes/ui/windows/management_panel.tscn` | 无顶栏管理窗口壳（`1120 × 700`）、顶沿隐形拖带、角部悬停收合钮与页面实例 |
 | `scenes/ui/pages/residence_page.tscn` | 居所多楼层町家大厅容器（旧版人物/怪物切签已隐藏，怪物与人物图鉴迁至独立 `CodexPage`） |
-| `scenes/ui/pages/roster_page.tscn` | 居所人物整备：多楼层町家大厅、名录、编队、招募/修习与兵装强化 |
-| `scenes/ui/pages/camp_page.tscn` | 本阵庭院与五厅室内（本阵主殿、库房、招贤馆、茶亭、万屋） |
+| `scenes/ui/pages/roster_page.tscn` | 居所人物整备：多楼层町家大厅、名录、编队、招募/修习与装备强化 |
+| `scenes/ui/pages/camp_page.tscn` | 本阵庭院与五厅室内（主殿、库房、招贤馆、茶亭、商铺） |
 | `scenes/ui/pages/pvp_page.tscn` | 案头演武对阵沙盘（左侧真实 5 席战阵预览，联机对战尚未开放） |
 | `scenes/ui/pages/settings_page.tscn` | 像素书斋案台与五卷对开手记设置页 |
-| `scenes/ui/pages/almanac_page.tscn` | 独立营地历书与月历/每日账本页面（第 7 页） |
+| `scenes/ui/pages/almanac_page.tscn` | 独立历书与月历/每日账本页面（第 7 页） |
 | `scenes/ui/pages/expedition_page.tscn` | 远征沙盘绘卷与出征准备 |
 | `scenes/ui/components/expedition_preparation.tscn` | 地图、关卡/队伍选择、出发按钮 |
 | `scenes/ui/windows/confirmation_dialog.tscn` | 手抄和纸无框确认弹窗（`scripts/views/shared/confirmation_dialog.gd`） |
@@ -31,7 +31,7 @@
 
 - 营地入口使用原生 anchors / offsets 定位，可以在 2D 编辑器拖动或在 Inspector 修改。每栋建筑贴图、影子和牌匾都是原生子节点；运行时不计算地面基线，不覆盖任何素材节点的 Transform。桌面营地条上的活态像素小人由 `scripts/views/camp/camp_villagers.gd` 按昼夜与天气程序化生成并响应环境。
 - 管理页面主要使用 Container 与全幅自绘舞台组合排版。调整子节点顺序、Custom Minimum Size、Size Flags，以及容器的 Separation / Margin；Container 的子节点位置由容器计算，不能通过拖动固定位置。
-- 管理窗口采用无顶栏纯净壳，所有页面自顶边全幅通铺，依靠顶沿透明拖带拖动、桌面主条或快捷键 `1–9` / `0`（万屋）/ `B`（行囊）切页、`Esc` 或右上角悬停浮现的 `CloseWindow` 关闭。窗口尺寸和缩放逻辑集中在 `window_mode.gd` / `window_layout.gd`。
+- 管理窗口采用无顶栏纯净壳，所有页面自顶边全幅通铺，依靠顶沿透明拖带拖动、桌面主条或快捷键 `1–9` / `0`（商铺）/ `B`（行囊）切页、`Esc` 或右上角悬停浮现的 `CloseWindow` 关闭。窗口尺寸和缩放逻辑集中在 `window_mode.gd` / `window_layout.gd`。
 - 资源数值、成员名称、按钮可用状态等由数据刷新；静态布局和说明文字在场景中编辑。
 
 ## 替换素材

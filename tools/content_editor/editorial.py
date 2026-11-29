@@ -20,14 +20,11 @@ NAMES = "data/copy/item_names.json"
 TERMS = {
     "RESOURCES": "资材",
     "JOBS": "职业",
-    "PAGE_SHORT": "页面短称",
-    "PAGE_FULL": "页面全称",
-    "FACILITY_PLAQUES": "木牌",
-    "CAMP_HALLS_FULL": "营地厅堂全称",
-    "CAMP_HALLS_SHORT": "营地厅堂短称",
-    "CAMP_VENUE_NAMES": "营地场所",
-    "FORGE_STATIONS": "锻坊",
-    "SHOP_STATIONS": "万屋",
+    "PAGE_NAMES": "页面与建筑",
+    "CAMP_HALLS": "室内厅堂",
+    "EQUIPMENT_NAME": "通用名称",
+    "FORGE_STATIONS": "锻造坊工位",
+    "SHOP_STATIONS": "商铺工位",
     "TALENT_TIERS": "专精",
     "STATS": "属性",
     "VERBS": "操作",
@@ -60,7 +57,7 @@ SHARED = {
     "lesson_profiles": "共用请教",
     "rumor_fallbacks": "传闻",
     "venue_interactions": "场所通用互动",
-    "venues": "场所名称",
+    "venues": "场所互动",
 }
 COPY_GROUPS = {"npc_dialogue": "共用对白模板", "npc_interactions": "互动模板"}
 QUOTED = r'"(?:[^"\\]|\\.)*"'
@@ -454,13 +451,13 @@ def prepare(store, req):
             bucket, key = path
             if (
                 any(c in new for c in "%{}[]")
-                or len(new) > 40
+                or (bucket != "KEEPSAKES" and len(new) > 40)
                 or new != new.strip()
                 or any(c in new for c in '\r\n"\\')
             ):
                 raise ValueError("请输入单行术语")
-            if bucket in ("NPC_TITLES", "KEEPSAKES") and len(new) != 4:
-                raise ValueError("称号和信物名称须为四字")
+            if bucket == "NPC_TITLES" and len(new) != 4:
+                raise ValueError("邻里称号须为四字")
             entries = list(term_literals(source))
             if bucket in ("NPC_NAMES", "KEEPSAKES", "REGIONS") and any(
                 b == bucket and k != key and v == new for b, k, _, v, _ in entries

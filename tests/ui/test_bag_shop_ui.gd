@@ -1,7 +1,7 @@
 extends RefCounted
-## 随身行囊与万屋商铺界面回归测试：
-## 34 枚 32×32 像素物品图集 + bag/shop 通用图标、CampDock 顶栏「行囊」与街景「万屋」入口、
-## 零 OptionButton、行囊分类切换与二段寄售、万屋三工位/顶沿吊签互斥/阿铃浮卡、Esc 逐层收回与减动效同步。
+## 行囊与商铺界面回归测试：
+## 34 枚 32×32 像素物品图集 + bag/shop 通用图标、CampDock 顶栏「行囊」与街景「商铺」入口、
+## 零 OptionButton、行囊分类切换与二段寄售、商铺三工位/顶沿吊签互斥/阿铃浮卡、Esc 逐层收回与减动效同步。
 
 const GameScene = preload("res://scenes/ui/game_view.tscn")
 const Model = preload("res://scripts/models/game_model.gd")
@@ -65,15 +65,15 @@ func run(tree: SceneTree, check: Callable) -> void:
 	ctrl.attach_view(ui, false)
 	await tree.process_frame
 
-	# 2. CampDock 5 建筑对称格局 + 本阵庭院内「万屋货摊」与檐廊「万屋」入口
+	# 2. CampDock 5 建筑对称格局 + 本阵庭院内「商铺」与檐廊「商铺」入口
 	check.call(ui.nav.has("bag") and ui.nav.bag.visible, "bag_shop ui: CampDock top bar exposes Bag entry")
-	check.call(not ui.camp_dock.has_node("Shop") and ui.camp_dock.has_node("Forge/Plaque/Content/Caption") and ui.camp_dock.get_node("Forge/Plaque/Content/Caption").text == "兵装",
+	check.call(not ui.camp_dock.has_node("Shop") and ui.camp_dock.has_node("Forge/Plaque/Content/Caption") and ui.camp_dock.get_node("Forge/Plaque/Content/Caption").text == "锻造坊",
 		"bag_shop ui: CampDock keeps clean symmetrical 5-building skyline without standalone Shop shed")
 	check.call(ui.pages.camp._hotspot_buttons.has("shop") and ui.pages.camp.shop_panel == ui.pages.shop,
 		"bag_shop ui: CampPage courtyard mounts permanent Shop stall hotspot and embeds ShopPage as unified 5th sub-room")
 	check.call(ui.pages.has("bag") and ui.pages.has("shop"), "bag_shop ui: BagPage and ShopPage are mounted")
 
-	# 3. 随身行囊页面测试：分类切换、零 OptionButton、二段快捷寄售
+	# 3. 行囊页面测试：分类切换、零 OptionButton、二段快捷寄售
 	ui._navigate("bag")
 	await tree.process_frame
 	check.call(ui.active_page == "bag" and ui.pages.bag.visible, "bag_shop ui: navigates to BagPage")
@@ -101,7 +101,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 		"bag_shop ui: quick-sell arms 2-step confirmation without a quote icon")
 	check.call(ui.pages.bag.handle_escape(), "bag_shop ui: Escape disarms quick-sell confirmation first")
 
-	# 4. 万屋商铺页面测试：统一本阵第5子厅嵌入、全景/吊签互斥、三工位切换、阿铃浮卡与减动效
+	# 4. 商铺页面测试：统一本阵第5子厅嵌入、全景/吊签互斥、三工位切换、阿铃浮卡与减动效
 	ui._navigate("shop")
 	await tree.process_frame
 	check.call(ui.active_page == "camp" and ui.pages.camp.active_drawer == "shop" and ui.pages.shop.visible, "bag_shop ui: navigates to ShopPage as unified 5th Camp sub-room")
@@ -142,6 +142,11 @@ func run(tree: SceneTree, check: Callable) -> void:
 	shop_page._sel_staple_id = "timber_bundle"
 	shop_page._staple_qty = 5
 	shop_page.open_station("staples")
+	var offer_description := shop_page.body_host.find_child("OfferDescription", true, false) as RichTextLabel
+	check.call(offer_description != null
+		and str(offer_description.get("source_text")).contains("[[icon:wood]]")
+		and offer_description.get_parsed_text().contains(str(BagShop.wood_bundle_amount(int(model.state.camp)))),
+		"bag_shop ui: timber bundle renders the wood icon and the current camp's exact payout")
 	var bulk_quote := model.availability("shop_buy_staple", "timber_bundle@5")
 	check.call(not bulk_quote.ok and not String(bulk_quote.reason).is_empty()
 		and shop_page.primary_seal_btn.disabled
@@ -188,7 +193,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	ui.pages.shop.set_motion_enabled(false)
 	check.call(not ui.pages.shop.stage.motion_enabled, "bag_shop ui: reduced motion disables shop stage animation")
 
-	# 5. 随身行囊「信物」分页：生效总加成摘要 + 拜访挚友直达本阵暖廊
+	# 5. 行囊「信物」分页：生效总加成摘要 + 拜访挚友直达本阵暖廊
 	var nb_k := CampNpcs.ensure_state(model.state)
 	nb_k.entries["blacksmith_genzo"] = {"met": true, "bond": 300}
 	model.execute("npc_interact", "blacksmith_genzo@keepsake")
@@ -237,13 +242,13 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(ui.expedition.charm_prep_button != null and ui.expedition.charm_prep_button.visible,
 		"bag_shop ui: Expedition prep bar reveals quiet TeamCharmButton when owning war_drum_order")
 
-	# 6c. 居所洗练木符就地入口
+	# 6c. 居所天赋洗练符就地入口
 	ui._navigate("roster")
 	await tree.process_frame
 	check.call(ui.talent_talisman_btn != null and ui.talent_talisman_btn.visible,
 		"bag_shop ui: Residence talent block reveals quiet TalentTalismanButton when owning reroll_talisman")
 
-	# 6d. 兵装锻坊淬锋玉砂条
+	# 6d. 锻造坊刀铭省料砂条
 	ui._open_forge_station("inscriptions")
 	await tree.process_frame
 	var temper_btn := ui.pages.forge.body_host.find_child("SprinkleTemperSandButton", true, false) as Button
@@ -255,14 +260,14 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(int(model.state.inventory.charms.temper_ready) == 1,
 		"bag_shop ui: clicking Forge SprinkleTemperSandButton activates temper_ready")
 
-	# 6e. 本阵招贤馆雅客茶帖入口
+	# 6e. 本阵招贤馆招贤帖入口
 	ui._navigate("camp")
 	ui.pages.camp.open_drawer("visitors", true)
 	await tree.process_frame
 	check.call(ui.pages.camp.invite_tea_btn != null and ui.pages.camp.invite_tea_btn.visible,
 		"bag_shop ui: Camp Visitors hall reveals quiet RecruitInviteButton when owning recruit_invite")
 
-	# 6f. 万屋阿铃小茶托行囊赠盒入口
+	# 6f. 商铺阿铃小茶托行囊赠盒入口
 	ui._navigate("shop")
 	await tree.process_frame
 	ui.pages.shop._open_osuzu_card()

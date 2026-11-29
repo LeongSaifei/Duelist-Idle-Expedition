@@ -289,7 +289,7 @@
     {
       "id": "first_clear",
       "name": "初踏征途",
-      "desc": "首通任意 1 关[[term:PAGE_FULL/expedition]]",
+      "desc": "首通任意 1 关[[term:PAGE_NAMES/expedition]]",
       "kind": "cleared",
       "goal": 1,
       "stage": 1,
@@ -311,7 +311,7 @@
     {
       "id": "forge_smelt_first",
       "name": "炭火初融",
-      "desc": "在[[term:PAGE_SHORT/forge]]锻坊完成首次材料转化",
+      "desc": "在[[term:PAGE_NAMES/forge]]完成首次材料转化",
       "kind": "forge_smelts",
       "goal": 1,
       "stage": 1,
@@ -399,7 +399,7 @@
     {
       "id": "codex_half",
       "name": "初识百怪",
-      "desc": "[[term:PAGE_SHORT/codex]]收录 25 种[[term:PAGE_FULL/expedition]]敌兵",
+      "desc": "[[term:PAGE_NAMES/codex]]收录 25 种[[term:PAGE_NAMES/expedition]]敌兵",
       "kind": "codex_monsters",
       "goal": 25,
       "stage": 2,
@@ -498,7 +498,7 @@
     {
       "id": "forge_oil_win",
       "name": "砺刃破阵",
-      "desc": "[[term:VERBS/apply_oil]]战备[[term:FORGE_STATIONS/oils]]赢得 3 场[[term:PAGE_FULL/expedition]]胜利",
+      "desc": "[[term:VERBS/apply_oil]]战备[[term:FORGE_STATIONS/oils]]赢得 3 场[[term:PAGE_NAMES/expedition]]胜利",
       "kind": "forge_oil_wins",
       "goal": 3,
       "stage": 3,
@@ -520,7 +520,7 @@
     {
       "id": "codex_complete",
       "name": "群魔尽录",
-      "desc": "[[term:PAGE_SHORT/codex]]收录全部 50 种[[term:PAGE_FULL/expedition]]敌兵",
+      "desc": "[[term:PAGE_NAMES/codex]]收录全部 50 种[[term:PAGE_NAMES/expedition]]敌兵",
       "kind": "codex_monsters",
       "goal": 50,
       "stage": 3,
@@ -850,7 +850,7 @@
     {
       "id": "hearth_keeper",
       "name": "安土重迁",
-      "desc": "[[term:CAMPFIRE_NAME]]升到 Lv.12，却一关[[term:PAGE_FULL/expedition]]也没打过",
+      "desc": "[[term:CAMPFIRE_NAME]]升到 Lv.12，却一关[[term:PAGE_NAMES/expedition]]也没打过",
       "test": "hearth_keeper",
       "goal": 1,
       "stage": 4,

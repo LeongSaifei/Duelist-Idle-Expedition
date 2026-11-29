@@ -9,14 +9,14 @@ const Glossary = preload("res://scripts/contracts/glossary.gd")
 const HELP_SOURCE = preload("res://data/copy/help.json")
 static var HELP: Dictionary = Glossary.resolve_copy_data(HELP_SOURCE.data)
 
-## ── 2. 随身行囊说明与空态引导 ──────────────────────────────────────────────
+## ── 2. 行囊说明与空态引导 ──────────────────────────────────────────────
 const BAG_SOURCE = preload("res://data/copy/bag.json")
 static var BAG: Dictionary = Glossary.resolve_copy_data(BAG_SOURCE.data)
 
-## ── 3. 万屋商铺说明与空态引导 ──────────────────────────────────────────────
+## ── 3. 商铺说明与空态引导 ──────────────────────────────────────────────
 static var SHOP: Dictionary = Glossary.resolve_copy_data(preload("res://data/copy/shop.json").data)
 
-## ── 4. 兵装锻坊说明（工位解锁 + 6 刀铭 + 4 工坊技艺 + 4 药油）───────────────
+## ── 4. 锻造坊说明（工位解锁 + 6 刀铭 + 4 工坊技艺 + 4 药油）───────────────
 static var FORGE: Dictionary = Glossary.resolve_copy_data(preload("res://data/copy/forge.json").data)
 
 static var INSCRIPTION_DESCS: Dictionary = Glossary.resolve_copy_data(preload("res://data/copy/inscription_descs.json").data)
@@ -46,7 +46,12 @@ static func action_reason(code: StringName, args: Array = []) -> String:
 	return template % args if not template.is_empty() and not args.is_empty() else template
 
 
-static var FEEDBACK: Dictionary = Glossary.resolve_copy_data(preload("res://data/copy/feedback.json").data)
+const FEEDBACK_SOURCE = preload("res://data/copy/feedback.json")
+static var FEEDBACK: Dictionary = Glossary.resolve_copy_data(FEEDBACK_SOURCE.data)
+
+
+static func feedback_for_rich_text(key: String) -> String:
+	return Glossary.resolve_copy(FEEDBACK_SOURCE.data[key], true)
 
 ## ── 7. 资材与 28 款物品统一通俗说明（BagShop 与 CodexItemCatalog 唯一共享）──
 static var MATERIAL_DESCS: Dictionary = Glossary.resolve_copy_data(preload("res://data/copy/material_descs.json").data)
@@ -123,6 +128,6 @@ static func validate_self() -> Array[String]:
 			if txt.length() > 75:
 				errors.append("copy entry too verbose (>75 chars): %s (%d)" % [String(k), txt.length()])
 			for bad in Glossary.RETIRED_TERMS:
-				if txt.contains(String(bad)):
+				if Glossary.has_retired_term(txt, String(bad)):
 					errors.append("copy entry '%s' contains retired term '%s'" % [String(k), String(bad)])
 	return errors
