@@ -16,7 +16,14 @@ const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
 const Expedition = preload("res://scripts/models/expedition.gd")
 static var STAT_LABELS := Specs.STAT_LABELS
 static var CLASS_NAMES := Specs.CLASS_NAMES
-const MAX_ACTION_CHIPS = Specs.MAX_ACTION_CHIPS
+const BasicAttacks := preload("res://data/expedition/basic_attacks.json")
+const ATTACK_DEMOS := [
+	"blackhole", "cast", "charge", "charm_song", "eruption", "fire_wave", "flame_breath", "flash_blind",
+	"frost_cast", "ghost_anchor", "gravity_net", "howl", "infest", "ink", "overload",
+	"overload_pulse", "pounce", "rain_of_fire", "rift_open", "roll_attack", "shurikenthrow",
+	"silence_cast", "spew", "spin", "spore", "spore_aura", "steam_burst", "toss",
+	"trap_place", "waterdash", "wave", "whippull",
+]
 
 
 static func _refresh_detail(host: Control, preserve_stage := false) -> void:
@@ -137,6 +144,12 @@ static func _refresh_detail(host: Control, preserve_stage := false) -> void:
 					var base := Codex.Data.stats({"id": archetype, "archetype": archetype, "level": 1, "gear": 0})
 					stats = {"hp": base.get("hp", 0), "damage": base.get("atk", 0),
 						"attack_interval": base.get("interval", 0), "range": base.get("range", 0)}
+
+			var override := Expedition.StatMapper.expedition_class_override(id)
+			if not override.is_empty():
+				var archetype := Codex.Data.archetype_for_visual(id)
+				var definition := Expedition.StatMapper.expedition_definition(archetype, member.get("display_member", {}), id, member.get("forge_mods", {}))
+				stats["range"] = definition.range
 
 	for key: String in ["hp", "damage", "attack_interval", "range"]:
 		if stats.has(key):
@@ -299,6 +312,7 @@ static func _rebuild_action_chips(host: Control, id: String, masked: bool) -> vo
 		host.action_chips_box.remove_child(child)
 		child.queue_free()
 	host.action_chips.clear()
+	host.stage_projectile.clear_shot()
 	host._stage_cycle_actions.clear()
 	host._stage_cycle_cursor = 0
 	host.action_bar.visible = not masked
@@ -310,23 +324,17 @@ static func _rebuild_action_chips(host: Control, id: String, masked: bool) -> vo
 		avail.append(String(entry.name))
 	var def_act  := String(host.library.default_action(id))
 	var sig_act  = host._signature_action_name(id)
+	var battle_actions: Dictionary = BasicAttacks.data.get(id, {})
 
 	var chosen: Array[String] = []
 	if not def_act.is_empty() and avail.has(def_act):
 		chosen.append(def_act)
-	if not sig_act.is_empty() and avail.has(sig_act) and not chosen.has(sig_act):
-		chosen.append(sig_act)
-	for candidate in ["attack", "attack1", "attack2", "cast", "roll_attack", "transform", "walk", "run", "death"]:
-		if chosen.size() >= MAX_ACTION_CHIPS:
-			break
-		if avail.has(candidate) and not chosen.has(candidate):
+	for candidate in avail:
+		var is_attack := battle_actions.has(candidate) or candidate.begins_with("attack") or candidate in ATTACK_DEMOS
+		if is_attack and not chosen.has(candidate) and not _effect_only(id, candidate):
 			chosen.append(candidate)
-	if chosen.size() < MAX_ACTION_CHIPS:
-		for candidate in avail:
-			if chosen.size() >= MAX_ACTION_CHIPS:
-				break
-			if not chosen.has(candidate):
-				chosen.append(candidate)
+	if avail.has(sig_act) and not chosen.has(sig_act) and not _effect_only(id, sig_act):
+		chosen.append(sig_act)
 
 	for act in chosen:
 		if act != def_act:
@@ -359,3 +367,8 @@ static func _rebuild_action_chips(host: Control, id: String, masked: bool) -> vo
 		host.action_chips[act] = btn
 
 	host._play_stage_action(def_act if not def_act.is_empty() else (chosen[0] if not chosen.is_empty() else "idle"), false)
+
+
+static func _effect_only(id: String, action: String) -> bool:
+	# These legacy effects share the actor's SpriteFrames instead of a child resource.
+	return action in ["bomb", "poison"] or (action == "spore" and id == "Monsters/Swamp/Shaman")

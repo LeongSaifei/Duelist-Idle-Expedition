@@ -1,0 +1,448 @@
+{
+  "Humans/Knight/Bulwark": {
+    "effect": "chop",
+    "pigment": "#c8d1d6",
+    "actions": {
+      "attack2": {
+        "effect": "sweep",
+        "pigment": "#e2c8a1"
+      },
+      "attack3": {
+        "effect": "chop",
+        "pigment": "#e1d4ba"
+      }
+    }
+  },
+  "Humans/Knight/Guardian": {
+    "effect": "thrust",
+    "pigment": "#bdcdd8",
+    "actions": {
+      "attack2": {
+        "effect": "sweep",
+        "pigment": "#d0bd9b",
+        "anchor": [
+          0.74,
+          0.51
+        ]
+      }
+    },
+    "anchor": [
+      0.82,
+      0.414
+    ]
+  },
+  "Humans/Knight/Crusader": {
+    "effect": "sweep",
+    "pigment": "#e8cc8f",
+    "actions": {
+      "attack2": {
+        "effect": "chop",
+        "pigment": "#cfc8b5"
+      }
+    }
+  },
+  "Humans/Knight/Cavalry": {
+    "effect": "chop",
+    "pigment": "#d2bda0"
+  },
+  "Humans/Samurai/Blademaster": {
+    "effect": "sweep",
+    "pigment": "#b5cfd5",
+    "actions": {
+      "attack2": {
+        "effect": "double",
+        "pigment": "#b5cfd5"
+      }
+    }
+  },
+  "Humans/Samurai/SwordSaint": {
+    "effect": "glint",
+    "pigment": "#d2e1e3",
+    "actions": {
+      "attack2": {
+        "effect": "thrust",
+        "pigment": "#d1e0ec"
+      },
+      "attack3": {
+        "effect": "chop",
+        "pigment": "#f1e4c7"
+      }
+    }
+  },
+  "Humans/Monk/IronFist": {
+    "effect": "punch",
+    "pigment": "#d4ab7c",
+    "actions": {
+      "attack2": {
+        "effect": "punch",
+        "pigment": "#d4ab7c",
+        "anchor": [
+          0.72,
+          0.38
+        ]
+      }
+    },
+    "anchor": [
+      0.72,
+      0.38
+    ]
+  },
+  "Humans/Monk/DrunkenFist": {
+    "effect": "punch",
+    "pigment": "#d8b186",
+    "actions": {
+      "attack2": {
+        "effect": "gust",
+        "pigment": "#c5bd9d"
+      }
+    }
+  },
+  "Humans/Knight/Paladin": {
+    "effect": "sweep",
+    "pigment": "#e6cc88",
+    "actions": {
+      "attack2": {
+        "effect": "chop",
+        "pigment": "#e9d39a",
+        "anchor": [
+          0.9,
+          0.55
+        ]
+      }
+    },
+    "anchor": [
+      0.69,
+      0.49
+    ]
+  },
+  "Humans/Knight/Inquisitor": {
+    "effect": "chop",
+    "pigment": "#d9c5ae"
+  },
+  "Humans/Knight/Banneret": {
+    "effect": "thrust",
+    "pigment": "#c8aaa0"
+  },
+  "Humans/Alchemist/PlagueDoctor": {
+    "effect": "thrust",
+    "pigment": "#c2b58e"
+  },
+  "Humans/Assassin/Assassin": {
+    "effect": "double",
+    "pigment": "#c3d6d4",
+    "actions": {
+      "attack2": {
+        "effect": "glint",
+        "pigment": "#edcbaf"
+      }
+    }
+  },
+  "Humans/Assassin/Duelist": {
+    "effect": "glint",
+    "pigment": "#e2d9c3",
+    "actions": {
+      "attack2": {
+        "effect": "thrust",
+        "pigment": "#e2d9c3"
+      }
+    }
+  },
+  "Humans/Assassin/Shinobi": {
+    "effect": "glint",
+    "pigment": "#bbbddd"
+  },
+  "Humans/Assassin/Rogue": {
+    "effect": "chop",
+    "pigment": "#c6b99a"
+  },
+  "Humans/Assassin/ShadowBlade": {
+    "effect": "thrust",
+    "pigment": "#afa2c5",
+    "actions": {
+      "attack2": {
+        "effect": "glint",
+        "pigment": "#c3abd4"
+      }
+    }
+  },
+  "Humans/Assassin/Nightstalker": {
+    "effect": "glint",
+    "pigment": "#b2a2c8",
+    "actions": {
+      "attack2": {
+        "effect": "double",
+        "pigment": "#b2a2c8"
+      }
+    }
+  },
+  "Humans/Assassin/PhantomThief": {
+    "effect": "glint",
+    "pigment": "#bbced6"
+  },
+  "Humans/Monk/WindDancer": {
+    "effect": "gust",
+    "pigment": "#cfdcc0"
+  },
+  "Humans/Knight/Commander": {
+    "effect": "sweep",
+    "pigment": "#e6d2ad",
+    "actions": {
+      "attack2": {
+        "effect": "thrust",
+        "pigment": "#d7c5a0"
+      }
+    }
+  },
+  "Humans/Samurai/Warlord": {
+    "effect": "chop",
+    "pigment": "#cba280",
+    "actions": {
+      "attack2": {
+        "effect": "sweep",
+        "pigment": "#d7b197"
+      },
+      "attack3": {
+        "effect": "chop",
+        "pigment": "#e1c2a6"
+      }
+    }
+  },
+  "Humans/Samurai/Kensei": {
+    "effect": "sweep",
+    "pigment": "#c9bfaa",
+    "actions": {
+      "attack2": {
+        "effect": "chop",
+        "pigment": "#d5c5ad"
+      }
+    }
+  },
+  "Humans/Samurai/Berserker": {
+    "effect": "chop",
+    "pigment": "#dca185",
+    "actions": {
+      "attack2": {
+        "effect": "sweep",
+        "pigment": "#caac95"
+      },
+      "attack3": {
+        "effect": "double",
+        "pigment": "#e0b191"
+      }
+    }
+  },
+  "Humans/Samurai/Executioner": {
+    "effect": "chop",
+    "pigment": "#d5b2a0",
+    "actions": {
+      "attack2": {
+        "effect": "sweep",
+        "pigment": "#c4a98f"
+      },
+      "attack3": {
+        "effect": "double",
+        "pigment": "#c4ad9a"
+      },
+      "attack4": {
+        "effect": "chop",
+        "pigment": "#e2c2a7"
+      }
+    }
+  },
+  "Humans/Samurai/Spellblade": {
+    "effect": "glint",
+    "pigment": "#a5bfdf",
+    "actions": {
+      "attack2": {
+        "effect": "double",
+        "pigment": "#bfc1e8"
+      }
+    }
+  },
+  "Humans/Samurai/Ronin": {
+    "effect": "thrust",
+    "pigment": "#cbcbbe",
+    "actions": {
+      "attack2": {
+        "effect": "glint",
+        "pigment": "#c3cce3"
+      }
+    }
+  },
+  "Humans/Monk/TigerClaw": {
+    "effect": "rake",
+    "pigment": "#e5bc91",
+    "actions": {
+      "attack2": {
+        "effect": "pounce",
+        "pigment": "#e5bc91"
+      }
+    }
+  },
+  "Monsters/Swamp/Divider": {
+    "effect": "bash",
+    "pigment": "#a5a475"
+  },
+  "Monsters/Swamp/Infiltrator": {
+    "effect": "rake",
+    "pigment": "#9eb487"
+  },
+  "Monsters/Undead/Scout": {
+    "effect": "pounce",
+    "pigment": "#bbc194"
+  },
+  "Monsters/Void/Trickster": {
+    "effect": "pinch",
+    "pigment": "#b6a2c2"
+  },
+  "Monsters/Void/Colossus": {
+    "effect": "ember",
+    "pigment": "#df955d"
+  },
+  "Monsters/Undead/Banshee": {
+    "effect": "spectral",
+    "pigment": "#b8d9d3",
+    "actions": {
+      "attack2": {
+        "effect": "rake",
+        "pigment": "#abced5"
+      }
+    }
+  },
+  "Monsters/Undead/Abomination": {
+    "effect": "chop",
+    "pigment": "#a4bc9a",
+    "actions": {
+      "attack2": {
+        "effect": "sweep",
+        "pigment": "#9caa80"
+      }
+    }
+  },
+  "Monsters/Undead/DreadKnight": {
+    "effect": "chop",
+    "pigment": "#a7b6ce",
+    "actions": {
+      "attack2": {
+        "effect": "sweep",
+        "pigment": "#b8c4db"
+      }
+    }
+  },
+  "Monsters/Void/RiftStalker": {
+    "effect": "pounce",
+    "pigment": "#b7a1d0"
+  },
+  "Monsters/Void/AbyssTentacle": {
+    "effect": "splash",
+    "pigment": "#82b7b8"
+  },
+  "Monsters/Void/AstralDevourer": {
+    "effect": "rake",
+    "pigment": "#b7a1cf"
+  },
+  "Monsters/Swamp/Basilisk": {
+    "effect": "pounce",
+    "pigment": "#d0c19b"
+  },
+  "Monsters/Undead/BoneReaper": {
+    "effect": "sweep",
+    "pigment": "#d9d8bd"
+  },
+  "Monsters/Undead/GraveDigger": {
+    "effect": "bash",
+    "pigment": "#b9ac8c"
+  },
+  "Monsters/Void/VoidLarva": {
+    "effect": "pounce",
+    "pigment": "#a58ab7"
+  },
+  "Monsters/Void/RiftColossus": {
+    "effect": "bash",
+    "pigment": "#ab9abe"
+  },
+  "Monsters/Swamp/Hydra": {
+    "effect": "venom",
+    "pigment": "#9aa965"
+  },
+  "Monsters/Swamp/FungalGiant": {
+    "effect": "bash",
+    "pigment": "#b5a77d"
+  },
+  "Monsters/Clockwork/SteamGoliath": {
+    "effect": "steam",
+    "pigment": "#b8bcb1"
+  },
+  "Monsters/Clockwork/SawbladeScamp": {
+    "effect": "double",
+    "pigment": "#c0cbd1"
+  },
+  "Monsters/Abyssal/CrabBrute": {
+    "effect": "pinch",
+    "pigment": "#d4aa8a",
+    "anchor": [
+      0.915,
+      0.448
+    ]
+  },
+  "Monsters/Abyssal/DrownedCaptain": {
+    "effect": "sweep",
+    "pigment": "#92bab2"
+  },
+  "Monsters/Inferno/Hellhound": {
+    "effect": "ember",
+    "pigment": "#f19a66"
+  },
+  "Monsters/Inferno/PitLord": {
+    "effect": "chop",
+    "pigment": "#dfab82"
+  },
+  "Monsters/Swamp/MireFiend": {
+    "effect": "chop",
+    "pigment": "#b6aa77"
+  },
+  "Monsters/Undead/Wraith": {
+    "effect": "spectral",
+    "pigment": "#9bb8ce"
+  },
+  "Monsters/Void/VoidBehemoth": {
+    "effect": "bash",
+    "pigment": "#9687af"
+  },
+  "Monsters/Clockwork/GearProwler": {
+    "effect": "pounce",
+    "pigment": "#d3a26c"
+  },
+  "Monsters/Clockwork/FlameAutomaton": {
+    "effect": "ember",
+    "pigment": "#e4a06c"
+  },
+  "Monsters/Abyssal/DeepseaHunter": {
+    "effect": "thrust",
+    "pigment": "#a1c7c4",
+    "actions": {
+      "attack2": {
+        "effect": "thrust",
+        "pigment": "#b2cfc8"
+      }
+    }
+  },
+  "Monsters/Abyssal/BarnacleGolem": {
+    "effect": "bash",
+    "pigment": "#aba58b"
+  },
+  "Monsters/Inferno/MagmaColossus": {
+    "effect": "ember",
+    "pigment": "#e28a52"
+  },
+  "Monsters/Inferno/BrimstoneDemon": {
+    "effect": "chop",
+    "pigment": "#d5a084",
+    "actions": {
+      "attack2": {
+        "effect": "sweep",
+        "pigment": "#e4a47a"
+      }
+    }
+  }
+}

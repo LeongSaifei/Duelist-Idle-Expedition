@@ -88,3 +88,24 @@ vec3 board_light(vec3 color,vec2 p,vec3 normal,float facing) {
 	painted*=mix(vec3(1.0),vec3(1.03,.91,.82),dusk_mix*.45);
 	return painted+lamps*.065*night_mix;
 }
+
+// XY are board cells, Z is height, W is inverse squared reach. The last entry bounds the lit region.
+uniform int combat_light_count = 0;
+uniform vec4 combat_light_positions[7];
+uniform vec4 combat_light_colors[6];
+
+vec3 combat_light(vec2 point, float height) {
+	vec4 bounds = combat_light_positions[6];
+	if (combat_light_count == 0 || any(lessThan(point, bounds.xy)) || any(greaterThan(point, bounds.zw))) {
+		return vec3(0.0);
+	}
+	vec3 irradiance = vec3(0.0);
+	for (int i = 0; i < 6; i++) {
+		if (i >= combat_light_count) { break; }
+		vec4 light = combat_light_positions[i];
+		vec3 delta = vec3(light.xy - point, (light.z - height) * 0.75);
+		float falloff = max(0.0, 1.0 - dot(delta, delta) * light.w);
+		irradiance += combat_light_colors[i].rgb * falloff * falloff;
+	}
+	return min(irradiance, vec3(0.65));
+}

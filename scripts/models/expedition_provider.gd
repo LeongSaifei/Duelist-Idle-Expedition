@@ -47,6 +47,8 @@ var _settle_advance := false
 var _last_snap: Dictionary = {}
 var _countdown_shown := -1
 var _push_clock := 0.0
+var _published_windups: Array[String] = []
+var _published_swings: Dictionary = {}
 var _repeat_clock := 0.0
 var _combat_roster: Array = []
 var _result_text := ""
@@ -371,8 +373,9 @@ func _bench_members() -> Array:
 		if hid.is_empty() or deployed.has(hid):
 			continue
 		var arch := Expedition.hero_archetype(hid, model.state.roster, slots)
-		var cid := StatMapper.battle_class(arch)
-		var def := StatMapper.definition(arch, member)
+		var visual := Expedition.hero_visual_id(hid, arch, slots)
+		var cid := StatMapper.battle_class(arch, visual)
+		var def := StatMapper.expedition_definition(arch, member, visual)
 		var hero_meta: Dictionary = model.hero_of(hid)
 		var busy_lbl := String(other_busy.get(hid, ""))
 		var entry := {
@@ -380,7 +383,7 @@ func _bench_members() -> Array:
 			"name": String(hero_meta.get("name", Data.slot_name(slots, hid))),
 			"job": String(hero_meta.get("job", cid)),
 			"class_id": cid,
-			"visual": String(hero_meta.get("visual_id", Data.visual_of_slot(slots, hid))),
+			"visual": visual,
 			"level": int(member.get("level", 1)),
 			"cost": Data.member_cost(member),
 			"range": float(def.get("range", 1.2)),
@@ -632,6 +635,8 @@ func _start_with_placements(placements: Dictionary) -> void:
 	_result_text = ""
 	paused = false
 	_push_clock = 0.0
+	_published_windups.clear()
+	_published_swings = {}
 	_clear_countdown()
 	_run_codex_seen.clear()
 	_run_codex_defeated.clear()
@@ -705,8 +710,16 @@ func tick(delta: float) -> void:
 	activity_changed.emit(_stage_name() + GameText.battle_ui("expedition_provider.tick") % [int(snap.wave) + 1, int(snap.waves)],
 		GameText.battle_ui("camp_battle_loop.begin.model_status_2"), progress)
 	_push_clock += delta
-	if _push_clock >= PUSH_INTERVAL:
+	var windups: Array[String] = []
+	for unit: Dictionary in snap.units:
+		if unit.has("windup_progress"):
+			windups.append(unit.id)
+	# At double speed a short melee windup can fit between ordinary snapshots.
+	# Publish phase edges immediately so the lead-in and release both reach the view.
+	if _push_clock >= PUSH_INTERVAL or windups != _published_windups or snap.swings != _published_swings:
 		_push_clock = 0.0
+		_published_windups = windups
+		_published_swings = snap.swings
 		battle_changed.emit(snap)
 	if not bool(snap.get("finished", false)):
 		return

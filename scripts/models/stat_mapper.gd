@@ -12,6 +12,7 @@ extends RefCounted
 ##   新内核按「中心 → 目标受击圆表面」判定，所以存进去的射程要补上自己这一侧半径，
 ##   两种口径算出来的可攻击距离才一致。
 
+const CharacterNames = preload("res://scripts/models/character_names.gd")
 const Data = preload("res://scripts/models/game_data.gd")
 const BATTLE_CONFIG = preload("res://scripts/battle_core/point_circle/config.gd")
 
@@ -28,8 +29,13 @@ const CLASS_OF := {
 const HURT_RADIUS := 0.3
 
 
-static func battle_class(hero_id: String) -> String:
-	return String(CLASS_OF.get(hero_id, "warrior"))
+static func expedition_class_override(visual: String) -> String:
+	return String(CharacterNames.records.get(visual, {}).get("expedition_class", ""))
+
+
+static func battle_class(hero_id: String, visual := "") -> String:
+	var override := expedition_class_override(visual)
+	return String(CLASS_OF.get(hero_id, "warrior")) if override.is_empty() else override
 
 
 ## 某个战斗职业的基准数值（内核 config.gd 的真相，不在这里另存一份）。
@@ -70,6 +76,23 @@ static func definition(hero_id: String, member: Dictionary, combat_mods := {}) -
 	var floor_interval: float = float(result.windup) + float(result.backswing)
 	result["attack_interval"] = snappedf(maxf(interval, floor_interval), 0.01)
 	return result
+
+
+## Keep the member's growth and tempo while matching the pose's attack shape.
+static func expedition_definition(hero_id: String, member: Dictionary, visual: String, combat_mods := {}) -> Dictionary:
+	var result := definition(hero_id, member, combat_mods) if not member.is_empty() else baseline(battle_class(hero_id))
+	var override := expedition_class_override(visual)
+	if not override.is_empty():
+		apply_attack_shape(result, override)
+		if override in ["archer", "mage"]:
+			result.range = snappedf(float(result.range) + float(combat_mods.get("range_add", 0.0)), 0.01)
+	return result
+
+
+static func apply_attack_shape(result: Dictionary, class_id: String) -> void:
+	var attack := baseline(class_id)
+	for field in ["range", "windup", "projectile_speed", "aoe_radius"]:
+		result[field] = attack[field]
 
 
 ## 战力粗估：攻击 × 生命，用于界面显示成长幅度（同归于尽时两者相等）。

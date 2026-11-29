@@ -210,14 +210,19 @@ static func _build_hud(host: Control) -> void:
 	ally_dock.add_child(host.ally_strip)
 
 	# 右下角和纸浮笺单位信息卡（左键定格实时追踪 · 布阵态自动抬升避让开战按钮）
+	host.inspect_dock = Control.new()
+	host.inspect_dock.name = "UnitInspectDock"
+	host.inspect_dock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	host.add_child(host.inspect_dock)
+	host.inspect_dock.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	host.unit_inspect_card = UnitInspectCard.new(host._library)
+	host.inspect_dock.add_child(host.unit_inspect_card)
 	host.unit_inspect_card.z_index = 3
 	host.unit_inspect_card.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	host.unit_inspect_card.offset_left = -282
 	host.unit_inspect_card.offset_right = -14
 	host.unit_inspect_card.offset_top = -118
 	host.unit_inspect_card.offset_bottom = -12
-	host.add_child(host.unit_inspect_card)
 
 	# 可观察暂歇态氛围层：仅极淡暖墨压色，绝不拦截鼠标（暂停期间可自由悬停单位、缩放与拖镜观战）
 	host.pause_scrim = ColorRect.new()

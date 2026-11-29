@@ -12,6 +12,8 @@ const HurtGeo = preload("res://scripts/battle_core/point_circle/hurt_geometry.gd
 
 static func _cancel_deploy_drag(host: Control) -> void:
 	var dirty  = not host._dragging_unit_id.is_empty() or not host._bench_drag.is_empty()
+	if host._sprites.has(host._dragging_unit_id):
+		host._sprites[host._dragging_unit_id].previous_board_position = Vector2.INF
 	host._dragging_unit_id = ""
 	host._dragging_hero_id = ""
 	host._dragging_class_id = ""

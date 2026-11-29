@@ -34,7 +34,7 @@ void fragment() {
 			vec3 sheen=water_motif==WATER_PRISM ? vec3(.45,.63,.68) : vec3(.71,.77,.71);
 			color=mix(color,sheen*ambient_color,drawdown*(.08+.17*thread)+rim*(.12+.18*thread));
 		}
-		COLOR=vec4(color,primitive_tint.a);
+		COLOR=vec4(color+combat_light(p, 0.0)*0.62,primitive_tint.a);
 	} else {
 		vec2 c=floor(p);
 		vec2 grid=river_grid(p);
@@ -65,6 +65,6 @@ void fragment() {
 		color=mix(color,vec3(.627451,.752941,.776471),foam*0.25*effect_strength);
 		color+=lamp_irradiance(p,normal)*0.085*(0.4+0.6*ripple)*effect_strength;
 		color*=mix(vec3(1.0),vec3(.48,.64,.79),night_mix);
-		COLOR=vec4(color,tex.a*primitive_tint.a);
+		COLOR=vec4(color+combat_light(p, 0.0)*0.62,tex.a*primitive_tint.a);
 	}
 }

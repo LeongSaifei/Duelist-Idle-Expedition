@@ -73,16 +73,16 @@ func run() -> void:
 	check(tiny.size.x<bar.size.x and tiny.size.y==2, "small creatures get a short two-pixel lane")
 	state.hits=[{"source_id":"human","target_id":"rat","position":Vector2(5,3),"life":.26}]
 	battle.set_snapshot(state);battle._process(.08)
-	check(rat.rotation > 0.0 and rat.position == battle._sprite_targets.rat, "a hit from the left recoils around the planted foot")
+	check((rat.material.get_shader_parameter("reaction_pose") as Vector3).x > 0.0 and rat.position == battle._sprite_targets.rat, "a hit from the left recoils around the planted foot")
 	battle.set_motion_enabled(false)
-	check(is_zero_approx(rat.rotation), "reduced motion immediately settles an active recoil")
+	check((rat.material.get_shader_parameter("reaction_pose") as Vector3).is_zero_approx(), "reduced motion immediately settles an active recoil")
 	battle.set_motion_enabled(true)
 	check(battle._show_health_bar(units[1]),"a fresh hit reveals the bar even at full HP")
 	var remaining: float=battle._flash.rat
 	state.hits[0].life=.20;battle.set_snapshot(state)
 	check(is_equal_approx(remaining,battle._flash.rat),"retained hit afterglow does not repeatedly restart flash")
 	state.hits[0].life=.26;battle.set_snapshot(state)
-	check(is_equal_approx(battle._flash.rat,battle.FLASH_LIFE),"a fresh hit restarts its own short flash")
+	check(is_equal_approx(battle._flash.rat,battle.FLASH_LIFE * 0.69),"a fresh hit restarts its own short flash")
 	battle._process(battle.HIT_BAR_SECONDS+.01)
 	battle.set_snapshot(state)
 	check(not battle._show_health_bar(units[1]),"an old hit in a repeated snapshot cannot keep a healthy unit visible")
@@ -215,12 +215,18 @@ func _check_impact_protocol() -> void:
 		ordinary.step()
 		visual.step()
 		var snapshot := visual.snapshot()
+		for unit in snapshot.units:
+			unit.erase("release_index")
 		for projectile in snapshot.projectiles:
+			projectile.erase("release_index")
 			projectile.erase("launch_position")
 			projectile.erase("source_id")
 		var events := visual.drain_events()
 		for event in events:
+			event.erase("release_index")
+			event.erase("heavy")
 			event.erase("recipients")
+			event.erase("heavy_recipients")
 			if event.erase("incoming"): hits+=1
 		if snapshot!=ordinary.snapshot() or events!=ordinary.drain_events():
 			identical=false

@@ -164,6 +164,7 @@
   "Humans/Knight/Paladin": {
     "name": "祈师",
     "job": "cleric",
+    "expedition_class": "tank",
     "profile": {
       "role": "守护骑士",
       "skill_name": "誓约回击",
@@ -173,6 +174,7 @@
   "Humans/Knight/Inquisitor": {
     "name": "异端审判",
     "job": "cleric",
+    "expedition_class": "tank",
     "profile": {
       "role": "沉默前卫",
       "skill_name": "审判封印",
@@ -182,6 +184,7 @@
   "Humans/Knight/Banneret": {
     "name": "执旗官",
     "job": "cleric",
+    "expedition_class": "tank",
     "profile": {
       "role": "战旗辅助",
       "skill_name": "荣耀战旗 军心如铁",
@@ -222,6 +225,7 @@
   "Humans/Alchemist/PlagueDoctor": {
     "name": "鸟嘴医者",
     "job": "cleric",
+    "expedition_class": "tank",
     "profile": {
       "role": "血清[[term:VERBS/enhance]]",
       "skill_name": "放血疗法 活性注入",
@@ -384,6 +388,7 @@
   "Humans/Assassin/Poisoner": {
     "name": "剧毒使",
     "job": "rogue",
+    "expedition_class": "archer",
     "profile": {
       "role": "持续毒杀",
       "skill_name": "淬毒吹箭",
@@ -527,6 +532,7 @@
   "Monsters/Undead/Scout": {
     "name": "斥候",
     "family": "Undead",
+    "expedition_class": "warrior",
     "profile": {
       "role": "侦察游击",
       "skill_name": "探路突击",
@@ -545,6 +551,7 @@
   "Monsters/Void/Trickster": {
     "name": "奇袭者",
     "family": "Void",
+    "expedition_class": "warrior",
     "profile": {
       "reference_class": "warrior",
       "role": "诡变扰阵",
@@ -610,6 +617,7 @@
   "Monsters/Void/AbyssTentacle": {
     "name": "深渊触手",
     "family": "Void",
+    "expedition_class": "warrior",
     "profile": {
       "reference_class": "mage",
       "role": "阵地缠绕",
@@ -641,6 +649,7 @@
   "Monsters/Swamp/BogHag": {
     "name": "沼泽巫妪",
     "family": "Swamp",
+    "expedition_class": "mage",
     "profile": {
       "role": "毒雾辅助",
       "skill_name": "巫妪药瓶",
@@ -847,6 +856,7 @@
   "Monsters/Undead/Wraith": {
     "name": "幽魂恶鬼",
     "family": "Undead",
+    "expedition_class": "warrior",
     "profile": {
       "reference_class": "warrior",
       "role": "虚化突袭",
@@ -880,6 +890,7 @@
   "Monsters/Clockwork/ClockworkKing": {
     "name": "机巧工皇",
     "family": "Clockwork",
+    "expedition_class": "mage",
     "profile": {
       "reference_class": "mage",
       "role": "机巧指挥",
@@ -935,6 +946,7 @@
   "Monsters/Abyssal/DeepseaHunter": {
     "name": "深渊猎手",
     "family": "Abyssal",
+    "expedition_class": "warrior",
     "profile": {
       "reference_class": "warrior",
       "role": "破甲突刺",

@@ -483,5 +483,329 @@
         }
       ]
     }
+  },
+  "wave_stage_019": {
+    "boards": [
+      "layout_oxbow"
+    ],
+    "template": {
+      "desc": "抵挡前锋营的四波攻势，约需 70 秒。",
+      "scale": 1.06,
+      "waves": [
+        {
+          "enemies": [
+            {
+              "class_id": "tank",
+              "cell": [
+                8,
+                3
+              ],
+              "hp": 2.6,
+              "dmg": 0.36
+            },
+            {
+              "class_id": "warrior",
+              "cell": [
+                8,
+                1
+              ],
+              "hp": 3.0,
+              "dmg": 0.38
+            },
+            {
+              "class_id": "archer",
+              "cell": [
+                9,
+                6
+              ],
+              "hp": 2.8,
+              "dmg": 0.34
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "class_id": "tank",
+              "cell": [
+                8,
+                2
+              ],
+              "hp": 2.8,
+              "dmg": 0.38
+            },
+            {
+              "class_id": "mage",
+              "cell": [
+                9,
+                4
+              ],
+              "hp": 3.0,
+              "dmg": 0.32
+            },
+            {
+              "class_id": "archer",
+              "cell": [
+                9,
+                1
+              ],
+              "hp": 3.0,
+              "dmg": 0.36
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "class_id": "tank",
+              "cell": [
+                8,
+                4
+              ],
+              "hp": 3.0,
+              "dmg": 0.4
+            },
+            {
+              "class_id": "warrior",
+              "cell": [
+                8,
+                2
+              ],
+              "hp": 3.2,
+              "dmg": 0.42
+            },
+            {
+              "class_id": "mage",
+              "cell": [
+                9,
+                3
+              ],
+              "hp": 3.0,
+              "dmg": 0.34
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "class_id": "tank",
+              "cell": [
+                8,
+                3
+              ],
+              "hp": 3.2,
+              "dmg": 0.42
+            },
+            {
+              "class_id": "warrior",
+              "cell": [
+                8,
+                5
+              ],
+              "hp": 3.4,
+              "dmg": 0.44
+            },
+            {
+              "class_id": "archer",
+              "cell": [
+                9,
+                2
+              ],
+              "hp": 3.2,
+              "dmg": 0.38
+            },
+            {
+              "class_id": "mage",
+              "cell": [
+                9,
+                6
+              ],
+              "hp": 3.0,
+              "dmg": 0.34
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "wave_stage_020": {
+    "boards": [
+      "camp_road"
+    ],
+    "template": {
+      "desc": "首领决战只有一波，需要 3 名追随者。",
+      "scale": 1.15,
+      "duel": true,
+      "seconds": 45.0,
+      "waves": [
+        {
+          "enemies": [
+            {
+              "class_id": "tank",
+              "cell": [
+                8,
+                3
+              ],
+              "hp": 11.0,
+              "dmg": 0.72,
+              "boss": true
+            },
+            {
+              "class_id": "mage",
+              "cell": [
+                9,
+                2
+              ],
+              "hp": 3.6,
+              "dmg": 0.42
+            },
+            {
+              "class_id": "archer",
+              "cell": [
+                9,
+                5
+              ],
+              "hp": 3.6,
+              "dmg": 0.44
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "wave_stage_025": {
+    "boards": [
+      "camp_road"
+    ],
+    "template": {
+      "desc": "首领决战只有一波，需要 3 名追随者。",
+      "scale": 1.03,
+      "duel": true,
+      "seconds": 45.0,
+      "waves": [
+        {
+          "enemies": [
+            {
+              "class_id": "tank",
+              "cell": [
+                8,
+                3
+              ],
+              "hp": 11.0,
+              "dmg": 0.72,
+              "boss": true
+            },
+            {
+              "class_id": "mage",
+              "cell": [
+                9,
+                2
+              ],
+              "hp": 3.6,
+              "dmg": 0.42
+            },
+            {
+              "class_id": "archer",
+              "cell": [
+                9,
+                5
+              ],
+              "hp": 3.6,
+              "dmg": 0.44
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "wave_stage_030": {
+    "boards": [
+      "camp_road"
+    ],
+    "template": {
+      "desc": "首领决战只有一波，需要 3 名追随者。",
+      "scale": 1.1,
+      "duel": true,
+      "seconds": 45.0,
+      "waves": [
+        {
+          "enemies": [
+            {
+              "class_id": "tank",
+              "cell": [
+                8,
+                3
+              ],
+              "hp": 11.0,
+              "dmg": 0.72,
+              "boss": true
+            },
+            {
+              "class_id": "mage",
+              "cell": [
+                9,
+                2
+              ],
+              "hp": 3.6,
+              "dmg": 0.42
+            },
+            {
+              "class_id": "archer",
+              "cell": [
+                9,
+                5
+              ],
+              "hp": 3.6,
+              "dmg": 0.44
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "wave_stage_050": {
+    "boards": [
+      "camp_road"
+    ],
+    "template": {
+      "desc": "首领决战只有一波，需要 3 名追随者。",
+      "scale": 1.36,
+      "duel": true,
+      "seconds": 45.0,
+      "waves": [
+        {
+          "enemies": [
+            {
+              "class_id": "tank",
+              "cell": [
+                8,
+                3
+              ],
+              "hp": 11.0,
+              "dmg": 0.72,
+              "boss": true
+            },
+            {
+              "class_id": "mage",
+              "cell": [
+                9,
+                2
+              ],
+              "hp": 3.6,
+              "dmg": 0.42
+            },
+            {
+              "class_id": "archer",
+              "cell": [
+                9,
+                5
+              ],
+              "hp": 3.6,
+              "dmg": 0.44
+            }
+          ]
+        }
+      ]
+    }
   }
 }

@@ -2,6 +2,9 @@ extends RefCounted
 ## Renders impacts, damage labels, spells and battle transitions.
 
 
+const ProjectileArt = preload("res://scripts/battle_art/projectile_art.gd")
+const MeleeArt = preload("res://data/expedition/melee_art.json")
+const BoardLayout = preload("res://scripts/battle_art/board_art_layout.gd")
 const Specs = preload("res://scripts/views/expedition/expedition_battle_specs.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const ARRIVAL_LIFE = Specs.ARRIVAL_LIFE
@@ -18,6 +21,43 @@ const SWING_ANGLES := {
 	"Monsters/Undead/DreadKnight": {&"attack1":.79,&"attack2":.24},
 	"Monsters/Inferno/PitLord": {&"attack":.72}
 }
+
+
+# Fixed, uneven directions make overlapping hits readable without random flicker.
+const DEBRIS_DIRECTIONS := [
+	Vector2(-.92, -.14), Vector2(.77, -.44), Vector2(.14, .68),
+	Vector2(-.54, .41), Vector2(.48, .24), Vector2(.23, -.67),
+]
+static var _dust_brush: ImageTexture
+
+
+static func _static_init() -> void:
+	preload("res://scripts/services/cache_registry.gd").register(clear_cache)
+
+
+static func clear_cache() -> void:
+	_dust_brush = null
+
+
+static func _ground_brush() -> ImageTexture:
+	if _dust_brush == null:
+		var noise := FastNoiseLite.new()
+		noise.seed = 247
+		noise.frequency = .095
+		var image := Image.create_empty(48, 32, false, Image.FORMAT_RGBA8)
+		for y in image.get_height():
+			for x in image.get_width():
+				var uv := Vector2((x + .5) / 24.0 - 1.0, (y + .5) / 16.0 - 1.0)
+				var grain := noise.get_noise_2d(x, y)
+				var edge := 1.0 - smoothstep(.18, .99, uv.length() + .30 * grain)
+				var alpha := edge * clampf(.58 + .67 * grain, .14, 1.0)
+				image.set_pixel(x, y, Color(1.0, 1.0, 1.0, alpha))
+		_dust_brush = ImageTexture.create_from_image(image)
+	return _dust_brush
+
+
+static func _draw_ground_patch(canvas: CanvasItem, center: Vector2, size: Vector2, pigment: Color) -> void:
+	canvas.draw_texture_rect(_ground_brush(), Rect2((center - size * .5).round(), size), false, pigment)
 
 
 static func _add_shake(host: Control, strength: float) -> void:
@@ -39,36 +79,149 @@ static func _set_hitstop_pause(host: Control, paused: bool) -> void:
 	host._hitstop_active = paused
 	for sprite: AnimatedSprite2D in host._sprites.values():
 		if is_instance_valid(sprite):
-			sprite.speed_scale = 0.0 if paused else 1.0
+			sprite.speed_scale = 0.0 if paused or host.snapshot.get("paused", false) else 1.0
 
 
-static func _spawn_slash_arc(host: Control, target_id: String, world_pos: Vector2, incoming: Vector2, cut: Vector2, cool: bool) -> void:
+const PARTICLE_GROUP_LIMIT := 24
+const PARTICLE_LIMIT := 96
+const STEP_COLORS := {"dust": Color("#a89a82"), "wet": Color("#81b7b1"), "snow": Color("#e1edf0")}
+
+
+static func _queue_particles(host: Control, queue: Array, effect: Dictionary) -> void:
+	var groups := 0
+	var particles := 0
+	for active: Array in [host._step_dust, host._impact_particles, host._death_bursts]:
+		groups += active.size()
+		for item: Dictionary in active:
+			particles += int(item.count)
+	while groups >= PARTICLE_GROUP_LIMIT or particles + int(effect.count) > PARTICLE_LIMIT:
+		var evict: Array = host._step_dust
+		var index := 0 if not evict.is_empty() else -1
+		if index < 0 and int(effect.priority) > 0:
+			evict = host._impact_particles
+			for i in evict.size():
+				if evict[i].priority < effect.priority:
+					index = i
+					break
+		if index < 0:
+			return
+		particles -= int(evict[index].count)
+		evict.remove_at(index)
+		groups -= 1
+	queue.append(effect)
+
+
+static func spawn_step(host: Control, id: String, foot: Vector2, direction: Vector2) -> void:
+	if not _particles_enabled(host) or host._step_cooldown.has(id):
+		return
+	host._step_cooldown[id] = .24
+	var world: Vector2 = (foot - host._board_rect().position) / host._cell_size()
+	_queue_particles(host, host._step_dust, {"world": world, "direction": -direction,
+		"color": STEP_COLORS[host._step_surface], "surface": host._step_surface,
+		"age": 0.0, "duration": .23, "count": 2, "priority": 0})
+
+
+static func melee_art(visual: String, action: StringName) -> Dictionary:
+	var record: Dictionary = MeleeArt.data.get(visual, {})
+	return record.get("actions", {}).get(String(action), record)
+
+
+static func melee_material(effect: String) -> String:
+	match effect:
+		"thrust": return "shaft"
+		"bash", "punch", "gust", "steam": return "blunt"
+		"rake", "pounce", "pinch", "spectral": return "claw"
+		"splash": return "water"
+		"ember": return "fire"
+		"venom": return "toxin"
+	return "blade"
+
+
+static func contact_color(kind: String, standard: Color) -> Color:
+	match kind:
+		"blunt": return Color("#c2a17b")
+		"claw": return Color("#dfc6ab")
+		"fire": return Color("#f0914f")
+	return standard
+
+
+static func contact_shape(kind: String) -> String:
+	match kind:
+		"blunt": return "cloud"
+		"claw", "fire": return "wisp"
+		"blade", "shaft": return "shard"
+	return ""
+
+
+static func react(host: Control, id: String, direction: Vector2, heavy: bool, material: String, cut := Vector2.ZERO) -> void:
+	var sprite: AnimatedSprite2D = host._sprites.get(id)
+	if sprite == null:
+		return
+	var previous: Dictionary = host._reactions.get(id, {})
+	if not heavy and previous.get("heavy", false) and previous.age < 0.08:
+		return
+	host._flash[id] = Specs.FLASH_LIFE * (0.82 if heavy else 0.43)
+	sprite.material.set_shader_parameter("impact_from", -direction)
 	if not host._motion_enabled:
 		return
-	host._slash_arcs.append({
-		"target_id": target_id,
-		"world": world_pos,
-		"incoming": incoming,
-		"cut": cut,
-		"cool": cool,
-		"age": 0.0,
-		"duration": 0.22,
-	})
-	if host._slash_arcs.size() > 14:
-		host._slash_arcs.remove_at(0)
+	var mass := clampf(host.unit_height(id) / (host._cell_size().y * 0.62), 0.72, 2.55)
+	var blunt := material in ["blunt", "claw"]
+	var lean := direction
+	if heavy and material == "blade" and not cut.is_zero_approx():
+		lean = direction.lerp(cut if cut.dot(direction) >= 0.0 else -cut, .42).normalized()
+	host._reactions[id] = {"direction":direction,"lean":lean,"age":0.0,"duration":0.23 if heavy else 0.115,
+		"force":(0.27 if heavy else 0.07) / pow(mass, 1.5), "heavy":heavy, "blunt":blunt,
+		"squash":(0.14 if heavy else 0.034) / mass if blunt else (0.034 if heavy else 0.010) / mass}
 
 
-static func _spawn_scorch(host: Control, world_pos: Vector2, radius: float) -> void:
-	if not host._motion_enabled:
+static func spawn_impact(host: Control, hit: Dictionary, world: Vector2, direction: Vector2, color: Color, shape := "") -> void:
+	if not _particles_enabled(host):
 		return
-	host._scorch_marks.append({
-		"world": world_pos,
-		"radius": maxf(0.55, radius),
-		"age": 0.0,
-		"duration": 2.6,
-	})
-	if host._scorch_marks.size() > 8:
-		host._scorch_marks.remove_at(0)
+	var heavy := bool(hit.get("heavy", false))
+	_queue_particles(host, host._impact_particles, {"world": world, "direction": direction,
+		"color": color, "shape": shape,
+		"age": 0.0, "duration": .24 if heavy else .15,
+		"count": 6 if heavy else 3, "priority": int(heavy)})
+
+
+static func _particles_enabled(host: Control) -> bool:
+	return host._motion_enabled and not host.snapshot.get("paused", false) and host.is_visible_in_tree()
+
+
+static func apply_impact_camera(host: Control) -> void:
+	var priority: int = host._impact_camera_rank
+	if priority == 0 or not _particles_enabled(host):
+		return
+	if host._impact_camera_cooldown > 0.0 and priority <= host._shake_rank:
+		return
+	host._impact_camera_cooldown = .18
+	host._shake_rank = priority
+	host._shake_direction = host._impact_camera_direction
+	host._shake_phase = 0.0
+	var strength := 1.25 + .52 * clampf(host._impact_camera_weight, 0.0, 2.0)
+	_add_shake(host, 4.2 if priority == 3 else (3.25 if priority == 2 else strength))
+	var stop := .038 if priority == 3 else (.030 if priority == 2 else .018)
+	_trigger_hitstop(host, stop / clampf(float(host.snapshot.get("playback_speed", 1.0)), 1.0, 2.0))
+
+
+static func offer_impact_camera(host: Control, rank: int, weight: float, direction: Vector2) -> void:
+	if rank < host._impact_camera_rank or (rank == host._impact_camera_rank and weight <= host._impact_camera_weight):
+		return
+	host._impact_camera_rank = rank
+	host._impact_camera_weight = weight
+	host._impact_camera_direction = direction if not direction.is_zero_approx() else Vector2.DOWN
+
+
+static func spawn_ground_impact(host: Control, world: Vector2, direction: Vector2, radius: float, burns: bool) -> void:
+	if not _particles_enabled(host):
+		return
+	var surface: String = host._impact_surfaces.get(Vector2i(world.floor()), "dust")
+	var ash := burns and surface not in ["water", "wet"]
+	var duration := 1.6 if ash else (.55 if surface in ["water", "wet"] else .32)
+	host._ground_impacts.append({"world":world, "direction":direction, "surface":surface,
+		"radius":clampf(radius, .19, .56), "ash":ash, "age":0.0, "duration":duration})
+	if host._ground_impacts.size() > 8:
+		host._ground_impacts.remove_at(0)
 
 
 static func _ingest_damage_popups(host: Control, value: Dictionary) -> void:
@@ -106,25 +259,17 @@ static func _ingest_damage_popups(host: Control, value: Dictionary) -> void:
 		var kind  := String(item.get("kind", "melee"))
 		var lethal  := bool(item.get("lethal", false))
 		var is_boss  := bool(target_unit.get("boss", false))
-		var heavy  := lethal or kind == "fireball" or amount >= max_hp * 0.24 or (is_boss and amount >= max_hp * 0.055)
+		var heavy  := lethal or amount >= max_hp * 0.24 or (is_boss and amount >= max_hp * 0.055)
 		var ally_hit  := String(target_unit.get("team", "")) == "red"
-		if heavy and kind != "fireball":
-			host._play_combat_sound("heavy_hit", -18.0)
 		if not host._motion_enabled:
 			continue
-		if heavy:
-			_add_shake(host, 2.8 if kind == "fireball" else 2.2)
-			_trigger_hitstop(host, 0.032)
-			if host._sprites.has(target_id):
-				var inc: Vector2 = host._sprites[target_id].get_meta("impact_direction", Vector2.RIGHT)
-				host._recoil[target_id] = inc * 9.0
 		# Merge rapid light hits on the same target within 0.18s to keep the battlefield visually clean!
 		if not heavy and not lethal:
 			var merged  := false
 			for existing in host._popups:
 				if String(existing.get("target_id", "")) == target_id and not bool(existing.get("heavy", false)) and not bool(existing.get("lethal", false)) and float(existing.get("age", 1.0)) < 0.18:
 					existing["amount"] = int(existing.get("amount", 0)) + maxi(1, roundi(amount))
-					existing["age"] = 0.0
+					existing["age"] = minf(float(existing.age), 0.0)
 					merged = true
 					break
 			if merged:
@@ -148,7 +293,7 @@ static func _ingest_damage_popups(host: Control, value: Dictionary) -> void:
 			"lethal": lethal,
 			"kind": kind,
 			"ally_hit": ally_hit,
-			"age": 0.0,
+			"age": -.036 if heavy else -.022,
 			"duration": 0.72 if lethal else (0.56 if heavy else 0.42),
 			"drift_x": drift_x,
 			"drift_y": drift_y,
@@ -158,33 +303,34 @@ static func _ingest_damage_popups(host: Control, value: Dictionary) -> void:
 
 
 static func _spawn_death_burst(host: Control, unit: Dictionary) -> void:
-	if not host._motion_enabled:
+	if not _particles_enabled(host):
 		return
 	var is_boss  := bool(unit.get("boss", false))
 	var pos: Vector2 = unit.get("position", Vector2.ZERO)
 	var id  = host._unit_key(unit)
-	host._death_bursts.append({
+	_queue_particles(host, host._death_bursts, {
 		"world": pos,
 		"age": 0.0,
-		"duration": 0.46 if is_boss else 0.36,
+		"duration": .42 if is_boss else .28,
 		"boss": is_boss,
 		"team": String(unit.get("team", "blue")),
 		"seed": abs(id.hash()) % 997,
+		"count": 6 if is_boss else 4,
+		"priority": 2 if is_boss else 1,
 	})
-	_add_shake(host, 4.8 if is_boss else 2.0)
-	_trigger_hitstop(host, 0.044 if is_boss else 0.028)
-	# Finisher dramatic shockwave ring & brief visual micro-slowmo when a boss or the final enemy falls!
+	# Keep the finisher one tier above a heavy attack.
 	var team  := String(unit.get("team", "blue"))
 	if team == "blue":
 		var enemies_left  := 0
 		for u in host.snapshot.get("units", []):
 			if u is Dictionary and String(u.get("team", "")) == "blue" and float(u.get("hp", 0.0)) > 0.0:
 				enemies_left += 1
-		if is_boss or enemies_left == 0:
+		if (is_boss or enemies_left == 0) and host._finisher_rings.is_empty():
+			offer_impact_camera(host, 3, 2.0 if is_boss else 1.0, Vector2.DOWN)
 			host._finisher_rings.append({
 				"world": pos,
 				"age": 0.0,
-				"duration": 0.56 if is_boss else 0.42,
+				"duration": 0.49 if is_boss else 0.40,
 				"boss": is_boss,
 			})
 			host._finisher_flash = 0.12 if is_boss else 0.07
@@ -192,64 +338,55 @@ static func _spawn_death_burst(host: Control, unit: Dictionary) -> void:
 				host._finisher_slowmo = 0.14
 
 
-static func _draw_projectiles(host: Control, canvas: CanvasItem,cell: Vector2) -> void:
-	for projectile in host.snapshot.get("projectiles",[]):
-		if not projectile is Dictionary:continue
-		var position: Vector2=projectile.get("position",Vector2.ZERO)
-		var destination: Vector2=projectile.get("destination",position)
-		var from :=position*cell-Vector2(0,cell.y*.32)
-		var to :=destination*cell-Vector2(0,cell.y*.32)
-		var step: Vector2=(to-from).normalized() if to.distance_to(from)>.001 else Vector2.RIGHT
-		if String(projectile.get("kind","arrow"))=="fireball":
-			var ground  := position * cell
-			var remaining  := position.distance_to(destination)
-			var origin: Vector2 = projectile.get("launch_position", destination)
-			var travel  := origin.distance_to(destination)
-			var source  := str(projectile.get("source_id", ""))
-			var release_height  := maxf(cell.y * .32, host._head_height(source) - host.unit_height(source) * .38)
-			var airborne  := clampf(remaining / maxf(.01, travel), 0., 1.) if travel > .01 else smoothstep(0., 1., remaining)
-			var lift  := release_height * airborne
-			var slope  := release_height
-			if host._motion_enabled:
-				lift += cell.y * .24 * sin(PI * airborne)
-				slope += cell.y * .24 * PI * cos(PI * airborne)
-			var head  := ground - Vector2.DOWN * lift
-			var tangent  := (step + Vector2.DOWN * slope / maxf(cell.x, travel * cell.x)).normalized()
-			var radius  := clampf(cell.x * .075, 2.4, 6.0)
-			if host._motion_enabled and not tangent.is_zero_approx():
-				_impact_stroke(host, canvas, head - tangent * radius * 4.8, head, radius * .85, Color("b75a36", .78))
-				_impact_stroke(host, canvas, head - tangent * radius * 2.9, head, radius * .57, Color("f8bb66"))
-			canvas.draw_circle(head, radius, Color("ce793f"))
-			canvas.draw_circle(head + tangent * radius * .2, radius * .65, Color("fff0c2"))
-		else:
-			var target :=str(projectile.get("target_id",""))
-			for unit in host.snapshot.get("units",[]):
-				if host._unit_key(unit)!=target:continue
-				var aim: Vector2=unit.position
-				var flight :=aim-position
-				if not flight.is_zero_approx():
-					step=flight.normalized()
-					var fraction :=Hurt.swept_hit_fraction(position,aim,unit)
-					var remaining :=flight.length()*cell.x*(fraction if is_finite(fraction) else 1.)
-					var contact =_body_contact(host, target,aim*cell,step,cell,remaining<cell.x*1.15)
-					var launch: Vector2=projectile.get("launch_position",position)
-					var flown :=launch.distance_to(position)*cell.x
-					var source :=str(projectile.get("source_id",""))
-					var height =host._head_height(source)
-					if height>0.:from=position*cell-Vector2(0,height-host.unit_height(source)*.37)
-					var weight :=flown/maxf(.001,flown+remaining) if projectile.has("launch_position") else 1.-smoothstep(.15,1.15,remaining/cell.x)
-					from=from.lerp(contact-step*remaining,weight)
-				break
-			var length  := maxf(6.0, cell.x * .31)
-			var tail  := from - step * length
-			var normal  := step.orthogonal()
-			var shaft  := Color("f1d9a7") if String(projectile.get("team", "red")) == "red" else Color("c5dce5")
-			canvas.draw_line(tail, from, Color("473c35"), 2.6, true)
-			canvas.draw_line(tail, from, shaft, 1.1, true)
-			canvas.draw_colored_polygon(PackedVector2Array([from + step * 2, from - step * length * .26 + normal * 2,
-				from - step * length * .26 - normal * 2]), shaft)
-			for side in [-1, 1]:
-				canvas.draw_line(tail + step * 3.0, tail + normal * side * 2.0, shaft, 1.2, true)
+static func projectile_pose(host: Control, projectile: Dictionary, position: Vector2, art: Dictionary, cell: Vector2, socket: Vector2) -> Dictionary:
+	var target: Dictionary = host._combat_units.get(projectile.get("target_id", ""), {})
+	var area: bool = projectile.get("kind", "arrow") == "fireball"
+	var destination: Vector2 = target.get("position", position) if not area else projectile.get("destination", position)
+	var launch: Vector2 = projectile.get("launch_position", position)
+	var remaining := position.distance_to(destination)
+	var progress := clampf(launch.distance_to(position) / maxf(.01, launch.distance_to(destination)), 0.0, 1.0)
+	var start_weight := 1.0 - smoothstep(0.0, 0.32, progress)
+	var delta := (destination - position) * cell
+	var direction := delta.normalized() if not delta.is_zero_approx() else Vector2.RIGHT
+	var source: String = projectile.get("source_id", "")
+	var release_height := maxf(cell.y * .32, host._head_height(source) - host.unit_height(source) * .38)
+	if socket != Vector2.ZERO:
+		release_height = -socket.y * cell.y
+	var head := position * cell
+	if area or art.get("style") == "trap":
+		var lift := release_height * (1.0 - progress)
+		if host._motion_enabled:
+			lift += cell.y * .24 * sin(PI * progress)
+		head.y -= lift
+		direction = (direction + Vector2.DOWN * release_height / maxf(cell.x, launch.distance_to(destination) * cell.x)).normalized()
+	else:
+		head.y -= release_height
+		if not target.is_empty() and remaining > 0.0:
+			var fraction := Hurt.swept_hit_fraction(position, destination, target)
+			var travel := delta.length() * (fraction if is_finite(fraction) else 1.0)
+			var contact := _body_contact(host, String(target.id), destination * cell, direction, cell, remaining < 1.15)
+			head = head.lerp(contact - direction * travel, progress)
+	head.x += socket.x * cell.x * start_weight
+	return {"head":head, "direction":direction, "height":maxf(0.0, position.y - head.y / cell.y),
+		"fallback":"flame" if area else "arrow"}
+
+
+static func _draw_projectiles(host: Control, canvas: CanvasItem, cell: Vector2) -> void:
+	var origin: Vector2 = host._board_rect().position
+	for shot: Dictionary in host._combat_light.shots:
+		var art: Dictionary = shot.art
+		var head: Vector2 = shot.head
+		var direction: Vector2 = shot.direction
+		if art.is_empty():
+			var flame: bool = shot.fallback == "flame"
+			art = {"style":shot.fallback, "shape":"wisp" if flame else "arrow",
+				"color":Color("#edaa61") if flame else Color("#d2c4a3")}
+		var emission: Vector3 = host.CombatLight.profile(art)
+		if emission.y > 0.0:
+			var glow := clampf(cell.x * .30, 9.0, 24.0)
+			_draw_ground_patch(canvas, head, Vector2(glow, glow * .85),
+				Color(art.color, emission.y * (.32 if host._motion_enabled else .12)))
+		ProjectileArt.draw_flight(canvas, art, head, direction, cell.x, host._art_clock, origin, host._motion_enabled)
 
 
 static func _hit_key(host: Control, hit: Dictionary) -> Variant:
@@ -257,14 +394,16 @@ static func _hit_key(host: Control, hit: Dictionary) -> Variant:
 	return [hit.get("kind","melee"),hit.get("source_id",""),hit.get("target_id",""),hit.get("position",Vector2.ZERO)]
 
 
-static func _swing_tangent(host: Control, source: AnimatedSprite2D, incoming: Vector2) -> Vector2:
+static func _swing_tangent(host: Control, source: AnimatedSprite2D, incoming: Vector2, action := &"") -> Vector2:
 	if source == null:
 		return incoming
+	if action == &"":
+		action = source.animation
 	var angles: Dictionary = SWING_ANGLES.get(source.get_meta("visual", ""), {})
-	if not angles.has(source.animation):
+	if not angles.has(action):
 		return incoming
 	# The frame mirrors horizontally even when two fighters approach diagonally.
-	var tangent  := Vector2.from_angle(float(angles[source.animation]))
+	var tangent  := Vector2.from_angle(float(angles[action]))
 	if source.flip_h:
 		tangent.x = -tangent.x
 	return tangent
@@ -290,6 +429,44 @@ static func _body_contact(host: Control, target: String, foot: Vector2, incoming
 	return center-incoming*reach
 
 
+static func melee_contact(host: Control, source: AnimatedSprite2D, action: StringName,
+		recipe: Dictionary, target: String, fallback: Vector2, incoming: Vector2, cell: Vector2) -> Vector2:
+	if source == null or not recipe.has("anchor") or not source.sprite_frames.has_animation(action):
+		return fallback
+	var frame := ProjectileArt.contact_frame(String(source.get_meta("visual", "")), action)
+	var texture := source.sprite_frames.get_frame_texture(action, frame)
+	var defender: AnimatedSprite2D = host._sprites.get(target)
+	if texture == null or defender == null:
+		return fallback
+	var uv := Vector2(float(recipe.anchor[0]), float(recipe.anchor[1]))
+	if source.flip_h:
+		uv.x = 1.0 - uv.x
+	var board_origin: Vector2 = host._board_rect().position
+	var point := source.transform * (source.offset + (uv - Vector2(.5, .5)) * texture.get_size()) - board_origin
+	var side := incoming.orthogonal()
+	var body_height: float = host.unit_height(target)
+	var adjustment := clampf((point - fallback).dot(side), -body_height * .18, body_height * .18)
+	var aim := board_origin + fallback + incoming * body_height * .18 + side * adjustment
+	var contact: Vector2 = host._impact_silhouette.edge(defender, aim, incoming, maxf(cell.y * .07, body_height * .31)) - board_origin
+	# Keep near misses in the defender's visible body when the combat hitbox is broader than the art.
+	return contact if contact.distance_to(fallback) < body_height * .42 else fallback
+
+
+static func projectile_approach(host: Control, hit: Dictionary, contact: Vector2, direction: Vector2) -> Vector2:
+	var id: String = hit.get("projectile_id", "")
+	if id.is_empty():
+		return direction
+	var cell: Vector2 = host._cell_size()
+	for shot: Dictionary in host._combat_light.shots:
+		if shot.id != id:
+			continue
+		var delta: Vector2 = contact * cell - shot.head
+		if delta.length() > cell.x * .04 and delta.normalized().dot(direction) > .25:
+			return delta.normalized()
+		break
+	return direction
+
+
 static func _hit_direction(host: Control, hit: Dictionary) -> Vector2:
 	var incoming: Vector2=hit.get("incoming",Vector2.ZERO)
 	if not incoming.is_zero_approx():return incoming.normalized()
@@ -305,7 +482,7 @@ static func _hit_direction(host: Control, hit: Dictionary) -> Vector2:
 
 
 ## A stepped pixel slash stroke aligned to integer screen coordinates.
-static func _impact_stroke(host: Control, canvas: CanvasItem, start: Vector2, tip: Vector2, width: float, color: Color) -> void:
+static func _impact_stroke(canvas: CanvasItem, start: Vector2, tip: Vector2, width: float, color: Color) -> void:
 	var s  := start.round()
 	var t  := tip.round()
 	var dir  := t - s
@@ -318,8 +495,132 @@ static func _impact_stroke(host: Control, canvas: CanvasItem, start: Vector2, ti
 
 
 static func _spell_remaining(host: Control, hit: Dictionary) -> float:
-	var duration  := float(hit.get("duration", host.snapshot.get("hit_life", .26)))
-	return clampf((float(hit.life) - host._snapshot_age) / maxf(.01, duration), 0., 1.)
+	var duration  := float(hit.get("duration", .50 if hit.get("kind") == "fireball" else host.snapshot.get("hit_life", .26)))
+	var mark: Dictionary = host._hit_marks.get(_hit_key(host, hit), {})
+	var age := float(mark.get("age", duration - float(hit.life) + host._snapshot_age))
+	return clampf(1.0 - age / maxf(.01, duration), 0.0, 1.0)
+
+
+static func _draw_contact(canvas: CanvasItem, center: Vector2, direction: Vector2, kind: String,
+		color: Color, fade: float, extent: float, motion: bool) -> void:
+	var age := 1.0 - fade
+	var ink := Color(color.darkened(.63), fade * 0.72)
+	var tint := Color(color, fade)
+	var span := extent * (0.82 + (0.37 if motion else 0.0) * age)
+	var bright := Color(color.lightened(.54), fade)
+	var across := direction.orthogonal()
+	if not motion:
+		canvas.draw_rect(Rect2(center.round() - Vector2(2, 1), Vector2(4, 2)), bright)
+		return
+	match kind:
+		"blade":
+			var start := -1.02 + age * 0.88 + direction.angle()
+			var end := start + 1.4
+			var pivot := center - direction * span * .68
+			canvas.draw_arc(pivot, span * .75, start, end, 7, ink, 4.0)
+			canvas.draw_arc(pivot, span * .75, start + .1, end, 7, tint, 2.0)
+		"shaft", "metal":
+			_impact_stroke(canvas, center - direction * span, center, 2.1, ink)
+			for sign_value: float in [-1.0, 1.0]:
+				_impact_stroke(canvas, center, center + (across * sign_value - direction * .52) * span * .74, 1.0, bright)
+		"blunt", "claw":
+			var floor := center + Vector2(0, extent * .54)
+			_draw_ground_patch(canvas, floor + direction * age * span * .40, Vector2(span * 2.1, span * .67),
+				Color(color, fade * .64))
+			if kind == "claw":
+				for slip: float in [-.33, 0.0, .33]:
+					var start := center + across * span * slip
+					_impact_stroke(canvas, start - direction * span * .64, start + direction * span * .23, 1.1, tint)
+		"fire":
+			if age < 0.20:
+				canvas.draw_circle(center, span * .44 * (1.0 - age * 2.5), bright)
+			for i in 5:
+				var ray := Vector2.from_angle(float(i) * TAU / 5.0 + .16)
+				var tip := center + ray * span * smoothstep(0.0, .65, age)
+				_impact_stroke(canvas, tip - ray * span * .31, tip, maxf(1.0, span * .12 * fade), tint)
+			_draw_ground_patch(canvas, center, Vector2(span * 2.0, span * .74), Color(color.darkened(.24), fade * .52))
+		"ice", "electric":
+			for i in 5:
+				var ray := Vector2.from_angle(float(i) * TAU / 5.0 + .34)
+				var tip := center + ray * span * (0.48 + age * .5)
+				_impact_stroke(canvas, center.lerp(tip, .46), tip, 1.9 if kind == "ice" else 1.0, tint)
+		"water", "toxin", "arcane":
+			var spill := span * lerpf(.45, 1.0, smoothstep(0.0, .75, age))
+			_draw_ground_patch(canvas, center + direction * spill * .30, Vector2(spill * 2.3, spill * .86),
+				Color(color, fade * .66))
+	if age < 0.28:
+		canvas.draw_rect(Rect2(center.round() - Vector2.ONE, Vector2(3.0, 3.0)), bright)
+
+
+static func _draw_area_impact(canvas: CanvasItem, center: Vector2, reach: float, kind: String,
+		color: Color, fade: float, motion: bool, rotation: float) -> void:
+	var age := 1.0 - fade
+	var spread := 1.0 - (1.0 - age) * (1.0 - age)
+	var ground_color := color.darkened(.28) if kind != "water" else color.lerp(Color("#c7d7d2"), .24)
+	var footprint := reach * (lerpf(.47, 1.05, spread) if motion else .87)
+	_draw_ground_patch(canvas, center, Vector2(footprint * 2.05, footprint * .86),
+		Color(ground_color, fade * (.62 if motion else .48)))
+	if not motion:
+		canvas.draw_rect(Rect2(center.round() - Vector2(2, 1), Vector2(4, 2)), Color(color.lightened(.40), fade))
+		return
+	var bright := Color(color.lightened(.59), fade)
+	if kind == "fire" and age < .28:
+		var heat := (1.0 - age / .28) * fade
+		_draw_ground_patch(canvas, center - Vector2(0, reach * .12), Vector2(footprint, footprint * .69), Color(bright, heat))
+		canvas.draw_rect(Rect2(center - Vector2(3, 2), Vector2(6, 3)), Color("#ffe9bd", heat))
+	for i in DEBRIS_DIRECTIONS.size():
+		var direction: Vector2 = DEBRIS_DIRECTIONS[i].rotated(rotation)
+		var floor := (center + direction * Vector2(1, .56) * reach * (.12 + spread * .77)).round()
+		var loft := reach * (0.13 + float(i % 3) * .05) * sin(PI * age)
+		match kind:
+			"toxin":
+				var drift := floor + Vector2(4.0 + reach * .12, -loft) * age
+				_draw_ground_patch(canvas, drift, Vector2(reach * .80, reach * .45) * (0.55 + age), Color(color, fade * .57))
+			"water":
+				var tail := floor - direction * Vector2(1, .40) * reach * .16
+				_impact_stroke(canvas, tail, floor - Vector2(0, loft), 1.0, Color(bright, fade * .76))
+				if i % 2 == 0:
+					_draw_ground_patch(canvas, floor, Vector2(reach * .36, reach * .12), Color(bright, fade * .68))
+			"ice", "electric":
+				var tip := floor - Vector2(direction.x * reach * .07, loft + reach * .09)
+				_impact_stroke(canvas, floor, tip, 2.0 if kind == "ice" else 1.0, bright)
+			_:
+				var tip := floor - Vector2(0, loft * (1.25 if kind == "fire" else .85))
+				_impact_stroke(canvas, tip - direction * reach * .13, tip, 1.0, Color(bright, fade * (.85 if i % 2 == 0 else .56)))
+
+
+static func _draw_melee_accent(canvas: CanvasItem, center: Vector2, face: Vector2, cut: Vector2,
+		effect: String, pigment: Color, fade: float, extent: float) -> void:
+	var phase := 1.0 - fade
+	var side := face.orthogonal()
+	var light := Color(pigment.lightened(.45), fade)
+	var span := extent * (.66 + phase * .48)
+	match effect:
+		"glint", "double", "chop", "spectral":
+			var edge := cut
+			if effect == "chop" and absf(edge.y) < .32:
+				edge = Vector2(face.x * .52, .85).normalized()
+			var tip := center + edge * span * phase * .45
+			_impact_stroke(canvas, tip - edge * span, tip + edge * span * .54,
+				2.6 if effect == "chop" else 1.4, light)
+			if effect in ["double", "spectral"]:
+				var echo := tip + edge.orthogonal() * span * (.27 + phase * .24)
+				_impact_stroke(canvas, echo - edge * span * .65, echo + edge * span * .58, 1.0, Color(pigment, fade * .69))
+		"thrust":
+			_impact_stroke(canvas, center - face * span * 1.45, center + face * span * .58, 1.25, light)
+		"bash", "punch", "gust", "steam":
+			var bed := center + (Vector2.DOWN * .40 if effect in ["bash", "punch"] else Vector2.UP * phase * .72) * span
+			var stretch := 2.4 if effect in ["bash", "gust"] else 1.3
+			_draw_ground_patch(canvas, bed + face * phase * span, Vector2(span * stretch, span * .64), Color(pigment, fade * .80))
+			if effect in ["bash", "punch"]:
+				_impact_stroke(canvas, center - face * span * .53, center + face * span * .36, 2.0, light)
+		"pounce", "pinch", "splash", "ember", "venom":
+			for sign_value: float in [-1.0, 1.0]:
+				var spread := side * sign_value * span * (.42 + phase * .49)
+				var lift := Vector2.UP * sin(PI * phase) * span * (.92 if effect == "splash" else .44)
+				var tip := center + spread + lift + face * phase * span * .72
+				var root := center + spread * .42 - face * span * (.58 if effect == "pounce" else .22)
+				_impact_stroke(canvas, root, tip, 1.9 if effect == "pinch" else 1.2, light)
 
 
 static func _draw_spell_ground(host: Control, cell: Vector2) -> void:
@@ -327,87 +628,57 @@ static func _draw_spell_ground(host: Control, cell: Vector2) -> void:
 	for hit in host.snapshot.get("hits", []):
 		if not hit is Dictionary or hit.get("kind") != "fireball":
 			continue
+		if not host._hit_marks.has(_hit_key(host, hit)):
+			continue
 		var fade  = _spell_remaining(host, hit)
 		if fade <= 0.0:
 			continue
 		var center: Vector2 = origin + hit.position * cell
 		var reach  := maxf(0., float(hit.get("aoe_radius", 0.0))) * cell.x
-		var pixel  := clampf(roundf(cell.x / 45.), 1., 3.)
-		var age  = 1.0 - fade
-		var spread  := 1.0 - pow(1.0 - minf(age / .58, 1.), 2.) if host._motion_enabled else 1.0
-		var radius  := reach * lerpf(.16, 1.0, spread)
-		var heat  = fade * (.68 if not host._motion_enabled else 1.0)
-		# Broken fire-front with a charred outer lip. Open spaces preserve terrain detail.
-		if radius > pixel:
-			for i in 7:
-				var start  := i * TAU / 7. + .10
-				var end  = start + (.67 if i % 2 == 0 else .49) * (1.0 - age * .36)
-				host.draw_arc(center, radius, start, end, 8, Color("583c35", heat * .83), pixel * 2.8)
-				host.draw_arc(center, radius, start, end, 8, Color("edaa61", heat), pixel * 1.45)
-				host.draw_arc(center, radius, start, lerpf(start, end, .36), 4, Color("fff0bd", heat), pixel)
-		# Three short streaks travel inside the front, then break into cooling embers.
-		if host._motion_enabled and reach > pixel * 4.0:
-			for angle: float in [.48, 2.81, 4.37]:
-				var ray  := Vector2.from_angle(angle)
-				var tip  := center + ray * radius * .88
-				var tail  := tip - ray * minf(radius * .42, pixel * (1.2 + 5.0 * fade))
-				_impact_stroke(host, host, tail, tip, pixel * .92, Color("e38b4d", heat))
-		var coal  = pixel * (1.8 + fade * 1.4)
-		host.draw_polyline(PackedVector2Array([center + Vector2(-coal*2.,coal*.45), center,
-			center + Vector2(coal*1.85,-coal*.6)]),Color("553b33",fade),pixel*2.)
-		host.draw_rect(Rect2((center-Vector2(coal, pixel)).round(),Vector2(coal*2., pixel*2.)),Color("efab69",fade))
-		host.draw_rect(Rect2(center.round(),Vector2(pixel,pixel)),Color("fff2c6",fade))
+		var art: Dictionary = host._hit_marks.get(host._hit_key(hit), {}).get("art", {})
+		var color: Color = art.get("pigment", art.get("color", Color("#edaa61")))
+		var material: String = art.get("contact", "fire")
+		var rotation := float(posmod(int(hit.get("serial", 0)), 9)) * .34
+		_draw_area_impact(host, center, maxf(reach, cell.x * .28), material, color, fade, host._motion_enabled, rotation)
+		if host._motion_enabled:
+			ProjectileArt.draw_breakup(host, art, center, Vector2.RIGHT, clampf(reach * .36, 4.0, 18.0), fade, true)
+		if host._motion_enabled and material in ["fire", "water", "ice", "toxin"] and art.has("impact"):
+			var extent := clampf(reach * .62, cell.x * .28, cell.x * .58)
+			ProjectileArt.draw_frame(host, art, "impact", center - Vector2(0, extent * .15), extent,
+				0.0, 1.0 - fade, host._shake_offset, fade)
+
 
 
 static func _draw_hits(host: Control, canvas: CanvasItem, cell: Vector2) -> void:
 	var life  := maxf(.01, float(host.snapshot.get("hit_life", .26)))
 	for hit in host.snapshot.get("hits", []):
 		if not hit is Dictionary:continue
-		var ratio  := clampf((float(hit.get("life", 0.0)) - host._snapshot_age) / life, 0.0, 1.0)
-		if ratio <= 0.0:continue
-		var age  := 1.0 - ratio
 		var target  := String(hit.get("target_id", ""))
 		var center: Vector2 = hit.get("position", Vector2.ZERO) * cell
 		var kind  := String(hit.get("kind", "melee"))
 		if kind == "fireball":continue
 		var mark: Dictionary=host._hit_marks.get(_hit_key(host, hit),{})
 		if mark.is_empty():continue
+		var ratio := clampf(1.0 - float(mark.age) / life, 0.0, 1.0)
+		if ratio <= 0.0:continue
 		var direction: Vector2=mark.incoming
-		center=_body_contact(host, target,center,direction,cell)
-		var ivory  := Color("fff1cc", ratio)
-		if not host._motion_enabled:
-			var r  := clampf(roundf(cell.x * .05), 2.0, 4.0)
-			var c  := center.round()
-			canvas.draw_rect(Rect2(c - Vector2(r, 1), Vector2(r * 2.0 + 1.0, 2.0)), ivory)
-			canvas.draw_rect(Rect2(c - Vector2(1, r), Vector2(2.0, r * 2.0 + 1.0)), ivory)
-			continue
-		var unit_size =host.unit_height(target)
-		var span :=clampf(unit_size*.46,cell.x*.18,cell.x*.52) if unit_size>0 else cell.x*.32
-		var metal :=Color("d4e7e9" if mark.cool else "ffe6b5",ratio)
-		var dark :=Color("384a56" if mark.cool else "604333",ratio*.94)
-		var pixel :=maxf(1.,roundf(cell.x/42.))
-		if kind=="melee":
-			var cut: Vector2=mark.cut
-			# A short entry stroke points back to the attacker's side. The blade
-			# then travels through the contact; its tail lifts away on recovery.
-			var sweep :=smoothstep(.05,.86,age)
-			var tip :=center+cut*span*(sweep*.90+.10)
-			var tail :=center+cut*span*(sweep-.74)
-			_impact_stroke(host, canvas,tail,tip,pixel*1.65,dark)
-			_impact_stroke(host, canvas,tail,tip,pixel*.93,metal)
-			if age<.32:
-				_impact_stroke(host, canvas,center-direction*span*.57,center,pixel*.85,metal)
-		else:
-			# Leave a few pixels of shaft at the entry side before it disappears.
-			var notch :=center+direction*pixel
-			_impact_stroke(host, canvas,notch-direction*span*(.54-.30*age),notch,pixel*1.05,dark)
-			_impact_stroke(host, canvas,notch-direction*span*(.52-.30*age),notch,pixel*.57,metal)
-		if age<.38:
-			canvas.draw_rect(Rect2(center.round()-Vector2.ONE*pixel,Vector2.ONE*pixel*2.),ivory)
-		for angle in [-.66,.84]:
-			var chip :=(-direction).rotated(angle)
-			var root :=center+chip*span*(.05+.47*age)
-			_impact_stroke(host, canvas,root,root+chip*span*(.23-.13*age),pixel*.78,metal)
+		center = (mark.contact as Vector2) * cell if mark.has("contact") else _body_contact(host, target,center,direction,cell)
+		var art: Dictionary = mark.get("art", {})
+		var material: String = mark.get("material", "blade" if kind == "melee" else "shaft")
+		var color: Color = mark.get("pigment", art.get("pigment", contact_color(material, Color("#d4e7e9") if mark.cool else Color("#ffe6b5"))))
+		var effect: String = mark.get("melee_effect", "")
+		var tangent: Vector2 = mark.cut if material in ["blade", "claw"] else direction
+		var extent := clampf(cell.x * (0.25 if hit.get("heavy", false) else 0.16), 5.0, 20.0)
+		if host._motion_enabled and float(mark.get("contact_age", 1.0)) < .022 and art.get("style") in ["arrow", "bolt", "spear", "needle", "tracer"]:
+			ProjectileArt.draw_terminal(canvas, art, center, mark.get("approach", direction), cell.x,
+				host._art_clock, host._board_rect().position)
+		if not host._motion_enabled or effect not in ["glint", "double", "chop", "spectral", "bash", "punch", "gust", "steam"]:
+			_draw_contact(canvas, center, tangent, material, color, ratio, extent, host._motion_enabled)
+		if host._motion_enabled and not effect.is_empty():
+			_draw_melee_accent(canvas, center, direction, tangent, effect, color, ratio, extent)
+		if not art.is_empty():
+			ProjectileArt.draw_impact(canvas, art, center, extent, ratio, host._motion_enabled, host._board_rect().position, direction)
+
 
 
 static func _draw_combat_overlay(host: Control, canvas: CanvasItem) -> void:
@@ -417,7 +688,7 @@ static func _draw_combat_overlay(host: Control, canvas: CanvasItem) -> void:
 	if not host.snapshot.get("finished", false):
 		_draw_projectiles(host, canvas,cell)
 	_draw_hits(host, canvas,cell)
-	_draw_slash_arcs(host, canvas, cell)
+	_draw_impact_particles(host, canvas, cell)
 	var placed: Array=[]
 	var units_with_bars: Array=[]
 	for unit in host.snapshot.get("units",[]):
@@ -441,11 +712,14 @@ static func _draw_combat_overlay(host: Control, canvas: CanvasItem) -> void:
 			var heat  = _spell_remaining(host, host._spell_targets[id])
 			if heat > 0.0:
 				var end  := Vector2(bar.end.x + 1., bar.position.y - 1.)
-				canvas.draw_rect(Rect2(end,Vector2(4,4)),Color("644136",heat))
-				canvas.draw_rect(Rect2(end + Vector2(1,-1),Vector2(2,4)),Color("efa35d",heat))
-				canvas.draw_rect(Rect2(end + Vector2(2,-2),Vector2(1,2)),Color("ffe4a4",heat))
+				var hit: Dictionary = host._spell_targets[id]
+				var art: Dictionary = host._hit_marks.get(host._hit_key(hit), {}).get("art", {})
+				var pigment: Color = art.get("color", Color("#efa35d"))
+				canvas.draw_rect(Rect2(end,Vector2(4,4)),Color(pigment.darkened(.55),heat))
+				canvas.draw_rect(Rect2(end + Vector2(1,-1),Vector2(2,4)),Color(pigment,heat))
+				canvas.draw_rect(Rect2(end + Vector2(2,-2),Vector2(1,2)),Color(pigment.lightened(.55),heat))
 	_draw_death_bursts(host, canvas, cell)
-	_draw_finisher_rings(host, canvas, cell)
+	_draw_finisher_burst(host, canvas, cell)
 	_draw_damage_popups(host, canvas, cell)
 	if host.is_deploying():
 		host._draw_deployment_overlay(canvas, cell)
@@ -453,102 +727,98 @@ static func _draw_combat_overlay(host: Control, canvas: CanvasItem) -> void:
 	_draw_vignette(host, canvas)
 
 
-static func _draw_scorch_marks(host: Control, cell: Vector2) -> void:
-	if not host._motion_enabled or host._scorch_marks.is_empty():
+static func impact_surfaces(plan: Dictionary) -> Dictionary:
+	var surfaces := {}
+	for tile: Dictionary in plan.floor:
+		if String(tile.id).begins_with("ground/cedar"):
+			surfaces[tile.cell] = "wood"
+	for cell: Vector2i in plan.visual_wet:
+		surfaces[cell] = "water"
+		if not plan.ferry.is_empty():
+			for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				var bank := cell + side
+				if not plan.visual_wet.has(bank) and not surfaces.has(bank):
+					surfaces[bank] = "wet"
+	for bridge: Dictionary in plan.bridges:
+		var wood := BoardLayout.bridge_uses_wood(bridge.style, not plan.ferry.is_empty())
+		for cell: Vector2i in bridge.cells:
+			surfaces[cell] = ("wood" if bridge.horizontal else "wood_vertical") if wood else "dust"
+	return surfaces
+
+
+static func _draw_ground_impacts(host: Control, cell: Vector2) -> void:
+	if not host._motion_enabled:
 		return
-	var origin  = host._board_rect().position
-	var px  := maxf(2.0, roundf(cell.x / 24.0))
-	for mark in host._scorch_marks:
-		var t  := clampf(float(mark.get("age", 0.0)) / maxf(0.01, float(mark.get("duration", 2.6))), 0.0, 1.0)
-		var fade  := 1.0 - smoothstep(0.45, 1.0, t)
-		if fade <= 0.01:
+	var origin: Vector2 = host._board_rect().position
+	for mark: Dictionary in host._ground_impacts:
+		var age: float = mark.age
+		var fade := 1.0 - smoothstep(.06, mark.duration, age)
+		var center: Vector2 = (origin + mark.world * cell).round()
+		var radius: float = mark.radius * cell.x
+		if mark.ash:
+			var char_extent := Vector2(radius * 1.62, radius * .58)
+			_draw_ground_patch(host, center, char_extent, Color("#26180f", fade * .69))
+			if age > .08 and age < .74:
+				var ember := smoothstep(.08,.22,age) * (1.0 - smoothstep(.36,.74,age))
+				for i in 3:
+					var drift := Vector2(float(i - 1) * radius * .31, -age * radius * .45)
+					host.draw_rect(Rect2((center + drift).round(), Vector2(2,1)), Color("#e59b56", ember * (.53 + .12 * i)))
+		var wet: bool = mark.surface in ["water", "wet"]
+		var wood: bool = mark.surface in ["wood", "wood_vertical"]
+		var duration := .46 if wet else .28
+		var progress := clampf(age / duration, 0.0, 1.0)
+		if progress >= 1.0:
 			continue
-		var center: Vector2 = (origin + (mark.get("world", Vector2.ZERO) as Vector2) * cell).round()
-		var rx  := roundf(float(mark.get("radius", 0.8)) * cell.x * 0.56)
-		var ry  := roundf(rx * 0.42)
-		# Organic 3-tier stepped pixel cinder scorch (lets stone masonry breathe through without looking boxy!).
-		var outer_col  := Color("1e1510", 0.22 * fade)
-		var mid_col  := Color("17100c", 0.28 * fade)
-		var core_col  := Color("120c09", 0.34 * fade)
-		var sx1  := roundf(rx * 0.32)
-		var sy1  := roundf(ry * 0.35)
-		host.draw_rect(Rect2(center.x - rx + sx1, center.y - ry, (rx - sx1) * 2.0, ry * 2.0), outer_col)
-		host.draw_rect(Rect2(center.x - rx, center.y - ry + sy1, rx * 2.0, (ry - sy1) * 2.0), outer_col)
-		var mrx  := roundf(rx * 0.72)
-		var mry  := roundf(ry * 0.70)
-		host.draw_rect(Rect2(center.x - mrx + px, center.y - mry, (mrx - px) * 2.0, mry * 2.0), mid_col)
-		host.draw_rect(Rect2(center.x - mrx, center.y - mry + px, mrx * 2.0, (mry - px) * 2.0), mid_col)
-		var crx  := roundf(rx * 0.42)
-		var cry  := roundf(ry * 0.40)
-		host.draw_rect(Rect2(center.x - crx, center.y - cry, crx * 2.0, cry * 2.0), core_col)
-		if t < 0.48:
-			var ember_fade  := (1.0 - t / 0.48) * 0.88
-			for k in 5:
-				var a  := float(k) * 1.26 + 0.35
-				var ep  := (center + Vector2(cos(a) * rx * 0.52, sin(a) * ry * 0.52 - t * 14.0)).round()
-				host.draw_rect(Rect2(ep, Vector2(px, px)), Color("f6b45c", ember_fade))
+		var pigment: Color = Color("#b6d2c1") if wet else (Color("#c2ab83") if wood else STEP_COLORS.get(host._step_surface, STEP_COLORS.dust))
+		pigment.a = (1.0 - progress) * .81
+		var axis := Vector2.DOWN if mark.surface == "wood_vertical" else Vector2.RIGHT
+		var approach: Vector2 = mark.direction
+		_draw_ground_patch(host, center, Vector2(radius * (1.0 + progress), radius * .42), Color(pigment, pigment.a * .58))
+		for i in 4:
+			var ray: Vector2 = DEBRIS_DIRECTIONS[i]
+			var drift := (ray + approach * .50) * Vector2(1.0, .48)
+			if wood:
+				drift = axis * ray.x + axis.orthogonal() * ray.y * .22
+			var loft := sin(PI * progress) * radius * (.62 if wet else .31)
+			var tip := center + drift * radius * (.25 + progress * .85) - Vector2(0, loft)
+			var tail := Vector2(0.11, -.19) if wet else -drift * .24
+			_impact_stroke(host, tip + tail * radius, tip, 1.0, pigment)
 
 
 static func _draw_step_dust(host: Control, cell: Vector2) -> void:
-	if not host._motion_enabled or host._step_dust.is_empty():
-		return
-	var origin  = host._board_rect().position
-	for puff in host._step_dust:
-		var t  := clampf(float(puff.get("age", 0.0)) / maxf(0.01, float(puff.get("duration", 0.30))), 0.0, 1.0)
-		var fade  := (1.0 - t) * 0.58
-		if fade <= 0.02:
-			continue
-		var foot: Vector2 = origin + (puff.get("world", Vector2.ZERO) as Vector2) * cell
-		var back  := -float(puff.get("facing", 1.0))
-		var p1  := (foot + Vector2(back * (4.0 + t * 8.0), -2.0 - t * 5.0)).round()
-		var p2  := (foot + Vector2(back * (7.0 + t * 11.0), -1.0 - t * 3.0)).round()
-		host.draw_rect(Rect2(p1, Vector2(3, 2)), Color("c5b79c", fade))
-		host.draw_rect(Rect2(p2, Vector2(2, 2)), Color("9c8f78", fade * 0.85))
+	var origin: Vector2 = host._board_rect().position
+	for puff: Dictionary in host._step_dust:
+		var t := float(puff.age) / float(puff.duration)
+		var foot: Vector2 = origin + puff.world * cell
+		var back: Vector2 = puff.direction
+		var pigment := Color(puff.color, (1.0-t)*.72)
+		for i in 2:
+			var lift := 2.0 + t * (7.0 if puff.surface == "wet" else 4.0)
+			var point := (foot + back * (3.0 + i * 3.0 + t * 9.0) - Vector2(0,lift)).round()
+			var shape := Vector2(2,3) if puff.surface == "wet" else Vector2(3-i,2)
+			host.draw_rect(Rect2(point,shape),pigment)
 
 
-static func _draw_slash_arcs(host: Control, canvas: CanvasItem, cell: Vector2) -> void:
-	if not host._motion_enabled or host._slash_arcs.is_empty():
-		return
-	var board_origin  = host._board_rect().position
-	var px  := maxf(2.0, roundf(cell.x / 26.0))
-	for arc in host._slash_arcs:
-		var t  := clampf(float(arc.get("age", 0.0)) / maxf(0.01, float(arc.get("duration", 0.22))), 0.0, 1.0)
-		var fade  := 1.0 - smoothstep(0.28, 1.0, t)
-		if fade <= 0.02:
-			continue
-		var target_id  := String(arc.get("target_id", ""))
-		var center: Vector2
-		if host._sprites.has(target_id):
-			center = (host._sprites[target_id] as AnimatedSprite2D).position - board_origin - Vector2(0.0, host.unit_height(target_id) * 0.48)
-		else:
-			center = (arc.get("world", Vector2.ZERO) as Vector2) * cell - Vector2(0.0, cell.y * 0.42)
-		var incoming: Vector2 = arc.get("incoming", Vector2.RIGHT)
-		var cool  := bool(arc.get("cool", false))
-		var radius  := clampf(cell.x * (0.34 + 0.14 * t), 14.0, 36.0)
-		var base_angle  := incoming.angle()
-		var sweep  := lerpf(-1.05, 1.05, minf(1.0, t * 1.45))
-		var start_a  := base_angle - 1.05
-		var end_a  := base_angle + sweep
-		var rim_col  := Color("dcf0f5", fade * 0.96) if cool else Color("fff5d1", fade * 0.98)
-		var core_col  := Color("6fa4b8", fade * 0.88) if cool else Color("efa94f", fade * 0.92)
-		var shadow_col  := Color("241a13", fade * 0.70)
-		# Crisp integer-pixel stepped blade arc (100% harmonious with pixel sprites and masonry!).
-		var steps  := 10
-		for i in range(steps + 1):
-			var u  := float(i) / float(steps)
-			var a  := lerpf(start_a, end_a, u)
-			var pt  := (center + Vector2.from_angle(a) * radius).round()
-			var thick  := px * (1.45 if u > 0.45 else 0.95)
-			canvas.draw_rect(Rect2(pt + Vector2(0, 1), Vector2(thick + 1.0, thick + 1.0)), shadow_col)
-			canvas.draw_rect(Rect2(pt, Vector2(thick, thick)), core_col)
-			if u > 0.38:
-				var tip_pt  := (center + Vector2.from_angle(a) * (radius + px * 0.55)).round()
-				canvas.draw_rect(Rect2(tip_pt, Vector2(px, px)), rim_col)
-		# 4 kinetic 2x2 steel sparks flying off the blade contact
-		for k in 4:
-			var sa  := base_angle + (float(k) - 1.5) * 0.52
-			var sp  := (center + Vector2.from_angle(sa) * (radius * 0.45 + t * 24.0)).round()
-			canvas.draw_rect(Rect2(sp, Vector2(2, 2)), rim_col)
+static func _draw_impact_particles(host: Control, canvas: CanvasItem, cell: Vector2) -> void:
+	for burst: Dictionary in host._impact_particles:
+		var t := float(burst.age) / float(burst.duration)
+		var origin: Vector2 = burst.world * cell
+		var direction: Vector2 = burst.direction
+		var n: int = burst.count
+		var pixel := clampf(roundf(cell.x / 45.0),1.0,3.0)
+		for i in n:
+			var ray := Vector2.RIGHT.rotated(float(i)*TAU/n) if direction.is_zero_approx() else direction.rotated((float(i)/(n-1)-.5)*1.4)
+			var point := (origin + ray * (2.0+t*cell.x*(.18 if n==3 else .32)) + Vector2.DOWN*t*t*3.0).round()
+			var pigment := Color(burst.color,1.0-t)
+			match burst.shape:
+				"arc", "shard":
+					canvas.draw_line(point,point-ray*pixel*3.0,pigment,pixel)
+				"drop", "ring", "clock":
+					canvas.draw_line(point, point + Vector2(2.0, -pixel - t * 2.0), pigment, pixel)
+				"cloud", "wisp":
+					canvas.draw_circle(point,pixel*(1.0+t),Color(pigment,pigment.a*.65))
+				_:
+					canvas.draw_rect(Rect2(point,Vector2.ONE*pixel),pigment)
 
 
 static func _draw_death_bursts(host: Control, canvas: CanvasItem, cell: Vector2) -> void:
@@ -564,7 +834,7 @@ static func _draw_death_bursts(host: Control, canvas: CanvasItem, cell: Vector2)
 			continue
 		var origin: Vector2 = (burst.get("world", Vector2.ZERO) as Vector2) * cell - Vector2(0.0, cell.y * 0.28)
 		var is_boss  := bool(burst.get("boss", false))
-		var count  := 12 if is_boss else 7
+		var count: int = burst.count
 		var seed_val  := int(burst.get("seed", 13))
 		var ember  := Color("f5cc74", fade) if is_boss else (Color("c85c44", fade) if String(burst.get("team", "blue")) == "red" else Color("85a9bd", fade))
 		for i in count:
@@ -578,35 +848,15 @@ static func _draw_death_bursts(host: Control, canvas: CanvasItem, cell: Vector2)
 			canvas.draw_rect(Rect2(p.round(), Vector2(sz, sz)), col)
 
 
-static func _draw_finisher_rings(host: Control, canvas: CanvasItem, cell: Vector2) -> void:
-	if not host._motion_enabled or host._finisher_rings.is_empty():
+static func _draw_finisher_burst(host: Control, canvas: CanvasItem, cell: Vector2) -> void:
+	if not host._motion_enabled:
 		return
-	var px  := maxf(2.0, roundf(cell.x / 24.0))
-	for ring in host._finisher_rings:
-		var t  := clampf(float(ring.get("age", 0.0)) / maxf(0.01, float(ring.get("duration", 0.45))), 0.0, 1.0)
-		var fade  := 1.0 - smoothstep(0.25, 1.0, t)
-		if fade <= 0.02:
-			continue
-		var is_boss  := bool(ring.get("boss", false))
-		var center: Vector2 = ((ring.get("world", Vector2.ZERO) as Vector2) * cell - Vector2(0.0, cell.y * 0.36)).round()
-		var max_r  := cell.x * (1.75 if is_boss else 1.15)
-		var r  := lerpf(6.0, max_r, 1.0 - pow(1.0 - t, 3.0))
-		# Stepped pixel shockwave ring + 8 crisp pixel impact darts
-		var count  := 20 if is_boss else 14
-		for k in count:
-			var a  := float(k) * (TAU / float(count))
-			var pt  := (center + Vector2.from_angle(a) * r).round()
-			var inner  := (center + Vector2.from_angle(a) * (r * 0.86)).round()
-			canvas.draw_rect(Rect2(pt, Vector2(px + 1.0, px + 1.0)), Color("c84a34", fade * 0.82))
-			canvas.draw_rect(Rect2(inner, Vector2(px, px)), Color("ffe8a6", fade * 0.94))
-		if t < 0.48:
-			var ray_fade  := (1.0 - t / 0.48) * 0.88
-			for k in 8:
-				var a  := float(k) * (TAU / 8.0) + 0.25
-				var dir  := Vector2.from_angle(a)
-				var p0  := (center + dir * (r * 0.34)).round()
-				var p1  := (center + dir * (r * 1.16)).round()
-				_impact_stroke(host, canvas, p0, p1, px * 0.65, Color("fff3cc", ray_fade))
+	for burst: Dictionary in host._finisher_rings:
+		var t := clampf(float(burst.age) / maxf(0.01, float(burst.duration)), 0.0, 1.0)
+		var center: Vector2 = burst.world * cell
+		var extent := cell.x * (1.38 if burst.boss else .84)
+		var color := Color("#e7b783") if burst.boss else Color("#bc9b73")
+		_draw_area_impact(canvas, center, extent, "blunt", color, 1.0 - t, true, .21)
 
 
 static func _draw_damage_popups(host: Control, canvas: CanvasItem, cell: Vector2) -> void:
@@ -618,6 +868,8 @@ static func _draw_damage_popups(host: Control, canvas: CanvasItem, cell: Vector2
 	var items: Array[Dictionary] = []
 	for p in host._popups:
 		var age  := float(p.get("age", 0.0))
+		if age < 0.0:
+			continue
 		var dur  := maxf(0.01, float(p.get("duration", 0.56)))
 		var t  := clampf(age / dur, 0.0, 1.0)
 		var alpha  := 1.0 - smoothstep(0.58, 1.0, t)
@@ -752,12 +1004,15 @@ static func _draw_arrivals(host: Control, cell: Vector2) -> void:
 	var age  = 1.0 - fade
 	var board  = host._board_rect()
 	for mark in host._arrival_marks:
-		var foot  = board.position + mark * cell
+		var foot  = board.position + mark * cell + host._shake_offset
 		var scale  := cell.x / 48.0
 		if host._arrival_surface == "wet":
-			host.draw_set_transform(foot, 0, Vector2(1, .38) * scale)
-			host.draw_arc(Vector2.ZERO, 4 + age * 12, .15, PI * .92, 8, Color("acbcb0", fade * .75), 1.8)
-			host.draw_arc(Vector2.ZERO, 3 + age * 9, PI * 1.14, PI * 1.85, 7, Color("475d59", fade * .85), 1.6)
+			host.draw_set_transform_matrix(Transform2D.IDENTITY)
+			_draw_ground_patch(host, foot, Vector2(18.0 + age * 18.0, 6.0 + age * 4.0) * scale,
+				Color("#b9c7c0", fade * .68))
+			for i in 3:
+				var splash: Vector2 = foot + Vector2((i - 1.1) * (3.0 + age * 8.0), -age * (4.0 + i * 2.0)) * scale
+				host.draw_rect(Rect2(splash.round(), Vector2(2, 2) * scale), Color("#d6e2db", fade * .70))
 		else:
 			host.draw_set_transform(foot, 0, Vector2.ONE * scale)
 			var color  := Color("d9e2df") if host._arrival_surface == "snow" else Color("988772")
@@ -785,3 +1040,51 @@ static func _draw_wave_pause(host: Control, cell: Vector2) -> void:
 		var cross_at  = foot - Vector2(0.0, roundf(cell.y * 0.45) + rise)
 		host.draw_rect(Rect2(cross_at + Vector2(-2, -1), Vector2(5, 2)), Color("9ee2aa", 0.85))
 		host.draw_rect(Rect2(cross_at + Vector2(-1, -2), Vector2(2, 5)), Color("9ee2aa", 0.85))
+
+
+static func draw_foreground(host: Control, canvas: CanvasItem) -> void:
+	var plan: Dictionary = host._foreground_plan
+	if plan.is_empty() or plan.ferry.is_empty():
+		return
+	var rect: Rect2 = host._board_rect()
+	var cell: float = host._cell_size().x
+	for bridge: Dictionary in plan.bridges:
+		if not bridge.horizontal or bridge.style == "stone":
+			continue
+		var center: Vector2 = rect.position + bridge.at * cell
+		var half_span := (float(bridge.span) * .5 + .13) * cell
+		var cover := Rect2(center + Vector2(-half_span,.14*cell),Vector2(half_span*2.0,.23*cell))
+		if not cover.intersects(Rect2(Vector2.ZERO,host.size)):
+			continue
+		var opacity := _foreground_opacity(host, cover, center.y + cell*.34)
+		var tint: Color = host._combat_light.tint_near(bridge.at + Vector2(0.0, .25), .20)
+		host.ArtRenderer.Layout.Ferry.near_rail(canvas, center, cell, int(bridge.span), opacity, tint)
+	# Only a few low shore clusters can cross the action layer. Their roots remain attached to the bank.
+	var drawn := 0
+	for reed: Dictionary in plan.ferry.reeds:
+		var foot: Vector2 = rect.position + (reed.at + Vector2(.10,.20)) * cell
+		var cover := Rect2(foot - Vector2(.21,.27)*cell,Vector2(.42,.31)*cell)
+		if not cover.intersects(Rect2(Vector2.ZERO,host.size)):
+			continue
+		var opacity := _foreground_opacity(host, cover, foot.y)
+		var tint: Color = host._combat_light.tint_near((foot - rect.position) / cell, .10)
+		host.ArtRenderer.Layout.Ferry.near_reeds(canvas, foot, cell, int(reed.seed), opacity, tint)
+		drawn += 1
+		if drawn >= 8:
+			break
+
+
+static func _foreground_opacity(host: Control, cover: Rect2, root_y: float) -> float:
+	for id: String in host._sprites:
+		var sprite: AnimatedSprite2D = host._sprites[id]
+		var foot := sprite.position
+		var height: float = host._head_height(id)
+		var width: float = maxf(6.0,height*.52)
+		var body := Rect2(foot - Vector2(width*.5,height),Vector2(width,height))
+		if not cover.intersects(body):
+			continue
+		# A unit in front stays in front. Actors behind can lose their boots, but keep face and hands.
+		var protected := Rect2(body.position-Vector2(8.0,9.0),Vector2(width+16.0,height*.77+9.0))
+		if foot.y > root_y or cover.intersects(protected) or host._attack_hold.has(id) or host._flash.has(id):
+			return .14
+	return .86

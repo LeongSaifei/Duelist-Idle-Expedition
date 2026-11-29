@@ -33,6 +33,8 @@ const RegionsSpread = preload("res://scripts/views/codex/codex_regions_spread.gd
 const ItemsSpread = preload("res://scripts/views/codex/codex_items_spread.gd")
 const ItemCatalog = preload("res://scripts/models/codex_item_catalog.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
+const ProjectileDemo = preload("res://scripts/views/codex/codex_projectile_demo.gd")
+const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const NpcPortrait = preload("res://scripts/views/camp/camp_npc_portrait.gd")
 const Codex = preload("res://scripts/models/codex.gd")
 const CodexContract = preload("res://scripts/contracts/codex_contract.gd")
@@ -58,7 +60,6 @@ const PAGE_PAD_TOP = Specs.PAGE_PAD_TOP
 const PAGE_PAD_BOTTOM = Specs.PAGE_PAD_BOTTOM
 const CARD_GAP_H = Specs.CARD_GAP_H
 const CARD_GAP_V = Specs.CARD_GAP_V
-const MAX_ACTION_CHIPS = Specs.MAX_ACTION_CHIPS
 const WHEEL_FLIP_COOLDOWN_MS = Specs.WHEEL_FLIP_COOLDOWN_MS
 
 var library := Library.new(true)
@@ -136,10 +137,11 @@ var detail_next_btn: Button
 var stage_frame: Control
 var habitat_stage: Control
 var stage_actor: Control
+var stage_projectile: ProjectileDemo
 var stage_npc_portrait: Control
 var stage_mount_overlay: Control
 var action_bar: HBoxContainer
-var action_chips_box: HBoxContainer
+var action_chips_box: HFlowContainer
 var action_chips: Dictionary = {}
 var detail_name: Label
 var detail_roster_btn: Button
@@ -183,6 +185,7 @@ func _ready() -> void:
 	_layout_book(false)
 	_select_volume("monsters", false)
 	visibility_changed.connect(_on_visibility_changed)
+	get_window().visibility_changed.connect(_sync_stage_motion)
 	resized.connect(_on_resized)
 	set_process(false)
 	queue_redraw()
@@ -768,9 +771,10 @@ func _sync_stage_motion() -> void:
 	var state := _entry_state(active_volume, active_detail_id)
 	var is_neighbor := active_volume == "neighbors"
 	var masked := (state != "recruited") if is_neighbor else (state == "unseen")
-	var active := is_visible_in_tree() and is_detail_open() and not masked
+	var active := MotionGuard.visible(self) and is_detail_open() and not masked
 	var live := active and motion_enabled and not paused
 	stage_actor.set_motion_enabled(live and not is_neighbor)
+	stage_projectile.set_playback(active and not is_neighbor, paused, not motion_enabled)
 	if stage_npc_portrait != null:
 		stage_npc_portrait.set_motion_enabled(active and motion_enabled and is_neighbor)
 	habitat_stage.set_motion_enabled(live)
@@ -1055,7 +1059,8 @@ func _on_stage_demo_cycle_done() -> void:
 	_demo_one_shot = false
 	var def_act := String(library.default_action(active_detail_id))
 	if not def_act.is_empty() and _active_action != def_act:
-		_play_stage_action(def_act, false)
+		stage_projectile.finish_windup()
+		_play_stage_action(def_act, false, true)
 
 
 func _trigger_stage_demo() -> void:
@@ -1089,14 +1094,18 @@ func _trigger_stage_demo() -> void:
 		_animate_brush_stroke(action_chips[next_act])
 
 
-func _play_stage_action(action_name: String, one_shot := false) -> void:
+func _play_stage_action(action_name: String, one_shot := false, keep_projectile := false) -> void:
 	if active_detail_id.is_empty() or _entry_state(active_volume, active_detail_id) == "unseen":
 		return
 	_active_action = action_name
 	_demo_one_shot = one_shot
 	paused = false
+	if not keep_projectile:
+		stage_projectile.clear_shot()
 	stage_actor.set_visual(library, active_detail_id)
 	stage_actor.play_action(StringName(action_name))
+	if one_shot:
+		stage_projectile.play(active_detail_id, StringName(action_name))
 	for key in action_chips:
 		action_chips[key].set_pressed_no_signal(key == action_name)
 		action_chips[key].queue_redraw()

@@ -211,8 +211,8 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 	check.call(page.detail_story.visible and _fact(page.detail_stats_block, "kills") == "1"
 		and not _fact(page.detail_stats_block, "move").is_empty() and fact_grid.columns == 5
 		and page.find_child("DetailSubtitle", true, false) == null and page.find_child("QuoteBar", true, false) == null
-		and page.action_chips.size() >= 2 and page.action_chips.size() <= 3,
-		"codex ui: defeated monster unlocks unboxed editorial lore and at most 3 core action chips")
+		and page.action_chips.has("idle") and page.action_chips.has("attack"),
+		"codex ui: defeated monster unlocks unboxed editorial lore and action chips")
 	page._trigger_stage_demo()
 	check.call(page.stage_actor.action != &"idle"
 		and not page.detail_serial.visible and not page.detail_page_label.visible
@@ -344,6 +344,46 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 			hero_scale_locked = false
 	check.call(is_equal_approx(hero_world_factor, 2.0) and hero_scale_locked,
 		"codex ui: right stage renders the Bulwark hero at its 2x gallery scale and locks scale across all actions")
+
+	page.open_entry("humans", "Humans/Samurai/Executioner")
+	await tree.process_frame
+	var all_strikes := true
+	for action in ["attack1", "attack2", "attack3", "attack4"]:
+		all_strikes = all_strikes and page.action_chips.has(action) and page._stage_cycle_actions.has(action)
+	check.call(all_strikes, "codex ui: all four strikes are selectable and in the stage cycle")
+	page.action_chips.attack4.pressed.emit()
+	check.call(page.stage_actor.action == &"attack4" and page.stage_projectile._shot.is_empty(),
+		"codex ui: melee previews play without launching a shot")
+	page.open_entry("humans", "Humans/Ranger/Falconer")
+	await tree.process_frame
+	page.action_chips.attack_bow.pressed.emit()
+	var shot: Control = page.stage_projectile
+	check.call(shot._shot.style == "arrow" and shot._age < 0.0, "codex ui: bow uses its battle art and waits for release")
+	page.stage_actor.actor.set_frame_and_progress(2, 0.0)
+	check.call(shot._age == 0.0 and shot._impact.x > shot.size.x - 12.0, "codex ui: shot launches at release toward right edge")
+	page._on_stage_demo_cycle_done()
+	shot._process(0.31)
+	check.call(page.stage_actor.action == &"idle" and not shot._shot.is_empty() and heard_sounds.has("arrow_hit"),
+		"codex ui: the shot reaches the edge with its own sound after the actor returns to idle")
+	page._flip_stage_facing()
+	page.action_chips.attack.pressed.emit()
+	page.stage_actor.actor.set_frame_and_progress(2, 0.0)
+	check.call(shot._shot.style == "talon" and shot._impact.x < 12.0, "codex ui: falcon variant follows the mirrored facing")
+	page.open_entry("humans", "Humans/Assassin/Shinobi")
+	await tree.process_frame
+	check.call(shot._shot.is_empty(), "codex ui: turning the page clears the previous specimen's shot")
+	page.action_chips.shurikenthrow.pressed.emit()
+	check.call(shot._shot.style == "shuriken" and shot._shot.has("flight"),
+		"codex ui: a projectile skill excluded from basic combat still previews its own art")
+	page.set_motion_enabled(false)
+	check.call(shot._age >= shot.FLIGHT_SECONDS and not shot.is_processing(),
+		"codex ui: reduced motion shows static edge contact without animating the shot")
+	page.hide()
+	check.call(shot._shot.is_empty() and not shot.is_processing(),
+		"codex ui: hiding the book clears the effect and stops processing")
+	page.show()
+	page.set_motion_enabled(true)
+
 	# 岁时卷 8.0（纯净四目左目右鉴：12 天象 · 5 锋面 · 24 节气 4×6 · 12 节庆 = 53 枚，双向直达历书）
 	var AlmanacCatalog = load("res://scripts/models/codex_almanac_catalog.gd")
 	var AlmanacArtHelper = load("res://scripts/views/codex/codex_almanac_art.gd")

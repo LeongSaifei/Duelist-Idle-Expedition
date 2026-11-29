@@ -1,5 +1,7 @@
 shader_type canvas_item;
 uniform bool frost_edge = false;
+uniform bool combat_depth = false;
+uniform vec4 combat_area = vec4(0.0); // center and padded half extent in board coordinates
 // Receives only the dedicated lantern light mask; UI and actors use another mask.
 #include "res://assets/battle/shaders/lighting.gdshaderinc"
 
@@ -76,6 +78,17 @@ void fragment() {
 	color+=vec3(.066,.088,.096)*moonlight*night_mix*effect_strength;
 	if(!biome_surface)color*=1.0-exp(-abs(edge)*9.0)*.035;
 	if(e.x>.5 && e.y>.5)color=base.rgb;
+	if (combat_depth) {
+		float interior = smoothstep(.28, 1.7, edge);
+		vec2 relative = (p - combat_area.xy) / max(combat_area.zw, vec2(1.0));
+		float focus = 1.0 - smoothstep(.32, 1.35, length(relative));
+		float luminance = dot(color, vec3(.30,.59,.11));
+		// Compress high-frequency tones under the fighters while preserving the biome hue.
+		float quiet_luma = mix(luminance, .31, .28 * interior);
+		color += vec3(quiet_luma - luminance);
+		color = mix(color, vec3(quiet_luma), .12 * interior);
+		color *= mix(.86, 1.03, focus);
+	}
 	NORMAL=normal;
-	COLOR=vec4(color,base.a);
+	COLOR=vec4(color+combat_light(p, 0.0)*(.24+.24*max(normal.z, 0.0)),base.a);
 }

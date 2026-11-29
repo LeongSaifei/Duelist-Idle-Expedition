@@ -84,7 +84,6 @@ func run() -> void:
 	var battle=layer.battle_view
 	battle.set_process(false)
 	var rect: Rect2=battle._board_rect()
-	var home_pan: Vector2=battle.view_pan
 	var mouse:=rect.position+rect.size*Vector2(.53,.40)
 	var point: Vector2=(mouse-rect.position)/(rect.size.x/10)
 	var height: float=battle.unit_height("r")
@@ -120,7 +119,15 @@ func run() -> void:
 	check(battle._board_rect().intersects(Rect2(Vector2.ZERO,battle.size)),"panning keeps part of the battlefield within reach")
 	var reset:=InputEventKey.new();reset.keycode=KEY_F;reset.pressed=true
 	root.push_input(reset,true)
-	check(battle.view_pan.is_equal_approx(home_pan) and battle.view_zoom==battle.HOME_ZOOM,"F restores the initial combat framing")
+	check(not battle.is_camera_offset(), "F restores automatic combat framing")
+	for step in 120:
+		battle._process(1.0 / 60.0)
+	var restored: Rect2 = battle._board_rect()
+	var restored_cell := restored.size.x / float(battle._cols)
+	var hull: Rect2 = battle._camera_hull(restored)
+	check(absf(battle.view_zoom - battle.HOME_ZOOM) < .02 and Rect2(Vector2.ZERO,battle.size).encloses(
+		Rect2(restored.position+hull.position*restored_cell,hull.size*restored_cell)),
+		"automatic framing settles with the actor and its overhead silhouette in the viewport")
 	battle.zoom_at(1.5,battle.size*.5)
 	layer.set_snapshot(state)
 	check(battle.view_zoom>battle.HOME_ZOOM,"incoming combat snapshots preserve the player's camera")

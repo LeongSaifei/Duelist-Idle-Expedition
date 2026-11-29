@@ -122,6 +122,10 @@ def _run_gates(args: argparse.Namespace, project: Path | None) -> int:
             steps.extend([
                 ("icon_registration_tests", [py, "-m", "unittest", "discover", "-s", "tools", "-p", "test_asset_layout.py"], ()),
                 ("content_editor_tests", [py, "-m", "unittest", "discover", "-s", "tools/content_editor", "-p", "test_*.py"], ()),
+                ("test_combat_camera_tracking", base + ["-s", "res://tests/battle_art/test_combat_camera_tracking.gd"], ("SCRIPT ERROR", "FAIL:")),
+                ("test_battle_effects", base + ["-s", "res://tests/battle_art/test_battle_effects.gd"], ("SCRIPT ERROR", "FAIL:")),
+                ("test_projectile_art", base + ["-s", "res://tests/battle_art/test_projectile_art.gd"], ("SCRIPT ERROR", "FAIL:")),
+                ("test_battle_locomotion", base + ["-s", "res://tests/battle_art/test_battle_locomotion.gd"], ("SCRIPT ERROR", "FAIL:")),
                 ("test_board_island", base + ["-s", "res://tests/battle_art/test_board_island.gd"], ("SCRIPT ERROR", "FAIL:")),
                 ("camp_roof_masks", base + ["-s", "res://tests/backgrounds/test_camp_roof_masks.gd"], ("SCRIPT ERROR", "ERROR:")),
                 ("test_background_assets", base + ["-s", "res://tests/backgrounds/test_background_assets.gd"], ("SCRIPT ERROR", "FAIL:")),

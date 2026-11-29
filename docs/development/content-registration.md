@@ -25,6 +25,8 @@
 
 「憎恶巨怪」的正式名、族群、详录和图鉴短文都位于 [角色记录](../../data/characters.json) 的 `Monsters/Undead/Abomination`。雪岭区域通过这个 ID 引用外观。魔物卷从实际波次推导出没地点。
 
+当养成职业或波次模板的攻击形态与造型不一致时，在角色记录中用 `expedition_class` 指定远征攻击类型（近战 `tank` 或 `warrior`，远程 `archer` 或 `mage`）。布阵、图鉴和正式战斗按稳定造型 ID 读取，旧档缺少造型时使用职业默认造型。[普攻动作表](../../data/expedition/basic_attacks.json)为每个角色和魔物登记实战动作顺序与接触帧。会发射投掷物的造型还需在[投掷物配置](../../data/expedition/projectile_art.json)登记飞行、命中和适用的动作变体，按[战斗表现规范](../battle/COMBAT_PRESENTATION.md#远程攻击的飞行物与落点)验证。
+
 ### 图鉴如何收录
 
 | 分卷 | 条目从哪里来 | 新增时还要登记什么 |

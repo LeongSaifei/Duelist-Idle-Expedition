@@ -1,0 +1,14 @@
+{
+  "Humans/Monk/ZenMaster": {"attack": [1, 1, 0.40, -0.57]},
+  "Humans/Warlock/Chronomancer": {"attack": [1, 1, 0.43, -0.63]},
+  "Humans/Warlock/Archon": {"attack": [0, 1, 0.33, -0.62, 0.38, -0.61]},
+  "Humans/Warlock/Sorcerer": {"attack2": [3, 4, 0.36, -0.69]},
+  "Humans/Warlock/Pyromancer": {"attack": [0, 1, 0.39, -0.94], "idle": [0, 5, 0.39, -0.94]},
+  "Humans/Warlock/Warlock": {"attack": [0, 0, 0.42, -0.52]},
+  "Humans/Warlock/Evoker": {"attack": [0, 7, 0.28, -0.96, 0.43, -0.88], "idle": [0, 5, 0.34, -0.94]},
+  "Humans/Warlock/Electromancer": {"attack": [1, 1, 0.44, -0.67]},
+  "Monsters/Clockwork/TeslaCore": {"attack": [1, 1, 0.46, -0.59]},
+  "Monsters/Clockwork/ClockworkKing": {"attack": [0, 1, 0.43, -0.57]},
+  "Monsters/Abyssal/AnglerCultist": {"attack": [1, 1, 0.42, -0.65]},
+  "Monsters/Inferno/FireImp": {"attack": [1, 1, 0.38, -0.67]}
+}

@@ -148,7 +148,7 @@ static func _build_roster(model: RefCounted, cache: Cache) -> Dictionary:
 			"owned": not member.is_empty(),
 			"stats": stats.shown,
 			"actions": commands, "party_offers": party_offers,
-			"level_cap": cap, "battle_class": StatMapper.battle_class(archetype),
+			"level_cap": cap, "battle_class": StatMapper.battle_class(archetype, String(hero.get("visual_id", ""))),
 			"talent": profile.talent, "cost": Data.member_cost(display),
 			"talent_tiers": profile.talent_tiers, "talent_attempt": profile.talent_attempt,
 			"talent_locked": model.talent_locked(id),
