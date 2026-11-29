@@ -56,7 +56,7 @@ static func _tea_party(model: RefCounted, block: Dictionary, cur_day: int, bond_
 		if CampNpcs.bond_level_for(int(guest_row.bond)) > previous_level:
 			leveled_guests.append(guest_id)
 	model._check_achievements()
-	model.changed.emit()
+	model.notify_changed()
 	return {
 		"ok": true,
 		"npc_id": "all",
@@ -114,7 +114,7 @@ static func _dilemma(model: RefCounted, block: Dictionary, cur_day: int, bond_mu
 	var lose_line := String(pair.get("pout_b", "")) if side == "a" else String(pair.get("pout_a", ""))
 	var winner_level := CampNpcs.bond_level_for(int(winner.bond))
 	model._check_achievements()
-	model.changed.emit()
+	model.notify_changed()
 	return {
 		"ok": true,
 		"npc_id": win_id,
@@ -211,7 +211,7 @@ class Visit:
 		custom_line = String(ks.quote)
 		reward_parts = [GameText.npc_interactions("neighbor_interaction.get_keepsake.reward_parts") % String(ks.name)]
 		row["stories"] = int(row.get("stories", 0)) + 1
-		model.message.emit(CopyCatalog.FEEDBACK["keepsake_received_fmt"] % [String(npc.name), String(ks.name)])
+		model.notify_message(CopyCatalog.FEEDBACK["keepsake_received_fmt"] % [String(npc.name), String(ks.name)])
 		return true
 
 
@@ -358,7 +358,7 @@ class Visit:
 		Codex.record_neighbor_met(state, npc_id)
 		var next_level := CampNpcs.bond_level_for(int(row.bond))
 		model._check_achievements()
-		model.changed.emit()
+		model.notify_changed()
 		var feedback_verb := verb
 		if wish_hit:
 			feedback_verb = "wish_gift"

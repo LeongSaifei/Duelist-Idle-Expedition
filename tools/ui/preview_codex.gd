@@ -89,7 +89,7 @@ func _run() -> void:
 	game.codex_page.almanac_spread.select_category("spells", false)
 	await _capture_window(game.management_window, "13-codex-almanac-spells.png")
 
-	# 8b3. 岁时卷 · 岁时节庆（左页 8 传统节庆 + 4 营地事件分层展印 + 右页中秋望月夜空景窗）
+	# 8b3. 岁时卷 · 岁时节庆（左页 8 传统节庆 + 4 营地事件分层展印 + 右页中秋夜空景窗）
 	game.codex_page.almanac_spread.select_category("occasions", false)
 	game.codex_page.almanac_spread.select_entry("occasions:mid_autumn", false)
 	await _capture_window(game.management_window, "14-codex-almanac-occasions.png")

@@ -10,6 +10,7 @@ const SaveStore = preload("res://scripts/services/save_store.gd")
 
 
 func run(check: Callable) -> void:
+	_test_purchase_quotes(check)
 	_test_use_feedback(check)
 	_test_sale_settlement(check)
 	_test_material_sale(check)
@@ -195,7 +196,7 @@ func run(check: Callable) -> void:
 		and unlocked_ids.has("seasonal_items_all") and unlocked_ids.has("spell_battle"),
 		"achievements: unlocks synoptic_spells_all, seasonal_items_4, seasonal_items_all, and secret spell_battle cleanly")
 
-	# Extended artisan group check (all 11 匠师 receive artisan bonus from whetstone_gift) + Lv.5 keepsake hint
+	# Extended artisan group check (all 11 工匠 receive artisan bonus from whetstone_gift) + Lv.5 keepsake hint
 	var m_art := Model.new()
 	m_art.state.camp = 30
 	BagShop.add_item(m_art.state, "whetstone_gift", 2)
@@ -203,7 +204,7 @@ func run(check: Callable) -> void:
 	var art_res := m_art.execute("bag_use", "whetstone_gift@forge_hand_shinta")
 	var shinta_b1 := int(CampNpcs.entry_row(m_art.state, "forge_hand_shinta").get("bond", 0))
 	check.call(BagShop.is_artisan_npc("forge_hand_shinta") and bool(art_res.ok) and shinta_b1 == shinta_b0 + 48,
-		"bag_shop: extended 匠师 NPC (forge_hand_shinta) receives +48 artisan bond bonus from whetstone_gift")
+		"bag_shop: extended 工匠 NPC (forge_hand_shinta) receives +48 artisan bond bonus from whetstone_gift")
 
 	# 9. 全 28 款物品与最高叠加折扣（24% 购 / 28% 售）零套利守卫
 	var m_max := Model.new()
@@ -330,9 +331,9 @@ func run(check: Callable) -> void:
 	v14_raw["inventory"]["charms"].erase("drum_wins")
 	v14_raw["inventory"]["charms"].erase("temper_ready")
 	var mig15 := SaveStore.validate(v14_raw)
-	check.call(not mig15.is_empty() and int(mig15.version) == 15
+	check.call(not mig15.is_empty() and int(mig15.version) == SaveStore.CURRENT_VERSION
 		and mig15.inventory.has("displayed_curios") and mig15.inventory.charms.has("drum_wins") and mig15.inventory.charms.has("temper_ready"),
-		"bag_shop: SaveStore migrates v14 save cleanly to v15")
+		"bag_shop: SaveStore migrates v14 inventory to the current save format")
 	var bad_disp := mig15.duplicate(true)
 	bad_disp["inventory"]["displayed_curios"] = ["timber_bundle"]
 	check.call(SaveStore.validate(bad_disp).is_empty(), "bag_shop: SaveStore rejects non-curio id in displayed_curios")
@@ -392,3 +393,25 @@ func _test_material_sale(check: Callable) -> void:
 		check.call(not retry.ok and model.state.gold == initial_gold + 5 * unit_price
 			and stats.sold_total == 5 and stats.gold_earned == 5 * unit_price,
 			"retry on empty stock leaves proceeds and sales totals unchanged for " + mat_id)
+
+func _test_purchase_quotes(check: Callable) -> void:
+	var model := Model.new()
+	model.state.gold = 100000
+	BagShop.ensure_daily_offers(model.state, model.journey_day())
+	model.state.shop.restock_count = BagShop.MAX_DAILY_RESTOCKS
+	model.state.game_seconds += Data.Calendar.CYCLE
+	var before := model.export_state()
+	var shelf: Dictionary = model.snapshot().shop
+	var quote := model.availability("shop_restock")
+	check.call(shelf.restock.used == 0 and shelf.restock.ok and quote.ok and shelf.restock.cost == quote.gold_cost,
+		"new day shows an available restock at its initial price")
+	check.call(model.availability("shop_restock") == quote and before == model.export_state(), "quoting leaves yesterday's shelf untouched")
+	check.call(model.execute("shop_restock").ok and model.state.shop.restock_count == 1
+		and before.gold - model.state.gold == quote.gold_cost, "first new-day restock charges the displayed quote")
+	var target: String = model.snapshot().shop.daily[1].target_id
+	BagShop.add_item(model.state, target, BagShop.MAX_STACK)
+	before = model.export_state()
+	quote = model.availability("shop_buy_daily", "1")
+	var attempt := model.execute("shop_buy_daily", "1")
+	check.call(not quote.ok and model.snapshot().shop.daily[1].action == quote and attempt.reason == quote.reason
+		and before == model.export_state(), "full item stacks reject the same quote without modifying stock or gold")

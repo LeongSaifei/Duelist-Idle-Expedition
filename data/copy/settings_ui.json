@@ -12,6 +12,7 @@
 	"save_store.import_from_file.reason_4": "文件无效，当前进度保留。",
 	"save_store.import_from_file": "导入写入失败（错误码 %d）。",
 	"save_store.read.warning": "主存档缺失，已恢复上次备份。",
+	"save_store.external_change": "存档已被另一个实例更新，已暂停保存。请重新打开游戏。",
 	"save_store.read.warning_2": "存档来自较新版本，已暂停自动保存。",
 	"save_store.read.warning_3": "主存档读取失败，已恢复上次备份。",
 	"save_store.read.warning_4": "读取失败，已新建[[term:GUILD_NAME]]。原存档保存在 .damaged 文件中。",

@@ -50,8 +50,8 @@ static func caravan(model: RefCounted, offer_id: String, purchase: bool) -> Dict
 		hub.caravan_day = day
 		hub.caravan_bought = []
 	hub.caravan_bought.append(offer_id)
-	model.message.emit(GameText.camp_ui("camp_occasion_transactions.caravan_7") % [String(offer.title), String(offer.reward_text)])
-	model.changed.emit()
+	model.notify_message(GameText.camp_ui("camp_occasion_transactions.caravan_7") % [String(offer.title), String(offer.reward_text)])
+	model.notify_changed()
 	return _result("", gold)
 
 
@@ -78,8 +78,8 @@ static func ritual(model: RefCounted, occasion_id: String, claim: bool) -> Dicti
 	hub.ritual_day = day
 	hub.ritual_id = target
 	model._check_achievements()
-	model.message.emit(GameText.camp_ui("camp_occasion_transactions.ritual_4") % [String(spec.title), String(spec.reward_text)])
-	model.changed.emit()
+	model.notify_message(GameText.camp_ui("camp_occasion_transactions.ritual_4") % [String(spec.title), String(spec.reward_text)])
+	model.notify_changed()
 	result.merge({"ritual_id": target, "title": String(spec.title), "reward_text": String(spec.reward_text)})
 	return result
 

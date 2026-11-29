@@ -1,6 +1,6 @@
 extends RefCounted
 
-const Model = preload("res://scripts/models/game_model.gd")
+const Model = preload("res://tests/test_framework.gd").CalendarFixtureModel
 const Data = preload("res://scripts/models/game_data.gd")
 const SaveStore = preload("res://scripts/services/save_store.gd")
 const CampContract = preload("res://scripts/contracts/camp_contract.gd")
@@ -74,7 +74,7 @@ func _test_caravan_and_ritual_model(check: Callable) -> void:
 	model.set_camp_calendar_context({
 		"day": 15,
 		"occasion_id": "caravan_market",
-		"occasion_name": "行商集市",
+		"occasion_name": "集市",
 		"occasion_kind": "event",
 		"special_event_id": "caravan_market",
 		"festival_id": "",
@@ -193,13 +193,17 @@ func _test_camp_hub_ui(tree: SceneTree, check: Callable) -> void:
 	check.call(camp.get_node_or_null("ExpeditionWarBanner") == null, "CampHub UI: courtyard sky keeps zero extra expedition banner button")
 	check.call(camp.get_node_or_null("VerandaDock/Bar/ShopVerandaButton") == null, "CampHub UI: courtyard veranda keeps zero extra ShopVerandaButton")
 	check.call(not bool(camp.art.caravan_active) and not bool(camp.art.ritual_active), "CampHub UI: ordinary day hides caravan state & ritual prop")
+	check.call(camp.shop_panel == null, "CampHub UI: courtyard leaves the shop unmounted")
+	camp.open_drawer("shop", true)
+	await tree.process_frame
 	check.call(camp.shop_panel != null and not camp.shop_panel.has_caravan_station(), "CampHub UI: ordinary day hides Caravan station inside Yorozuya")
+	camp.open_drawer("", true)
 
 	# Caravan Market day -> integrated directly into Yorozuya ("商铺") 5th Camp sub-room!
 	model.set_camp_calendar_context({
 		"day": 15,
 		"occasion_id": "caravan_market",
-		"occasion_name": "行商集市",
+		"occasion_name": "集市",
 		"occasion_kind": "event",
 		"special_event_id": "caravan_market",
 		"festival_id": "",

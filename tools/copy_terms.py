@@ -4,6 +4,7 @@ import json
 import re
 
 PUBLIC_TERMS = "data/terms.json"
+ACHIEVEMENT_NAME_LIMIT = 7
 ITEMS = "data/bag_shop.json"
 NEIGHBORS = "data/camp_npcs.json"
 REFERENCE = re.compile(r"\[\[term:([A-Z_]+(?:/[a-zA-Z0-9_]+)*)\]\]")
@@ -14,6 +15,15 @@ CONSTANT = re.compile(
     rf"^const ([A-Z_]+)(?:: [^=]+ =| :=) (\{{[\s\S]*?\n\}}|\[[\s\S]*?\]|{QUOTED})",
     re.M,
 )
+
+
+def is_achievement_name(value):
+    return (
+        isinstance(value, str)
+        and 1 <= len(value) <= ACHIEVEMENT_NAME_LIMIT
+        and value == value.strip()
+        and value.isprintable()
+    )
 
 
 def read_terms(root, read_text=None):
@@ -104,7 +114,7 @@ DESCRIPTION_FIELDS = {
 
 def supports_copy(file, path):
     if file == "data/occasions.json":
-        return len(path) >= 2 and path[1] not in {"id", "art_id", "kind"}
+        return len(path) >= 2 and path[1] not in {"id", "art_id", "kind", "name", "short"}
     if file == "data/camp_npcs.json" and len(path) >= 3 and isinstance(path[1], int):
         if path[0] == "neighbors":
             return path[2] in {
@@ -114,8 +124,6 @@ def supports_copy(file, path):
             } or (len(path) == 5 and path[2] == "routine" and path[4] == "activity")
         if path[0] == "social_pairs":
             return path[2] not in {"id", "a", "b"}
-    if file == "data/characters.json":
-        return len(path) == 3 and path[1] == "profile" and path[2] == "role"
     return file.startswith("data/copy/") or (
         len(path) == 3
         and isinstance(path[1], int)

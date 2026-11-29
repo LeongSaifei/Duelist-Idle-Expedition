@@ -73,6 +73,7 @@ var playable_order: Dictionary = {"monsters": [], "humans": [], "neighbors": []}
 var upcoming_order: Dictionary = {"monsters": [], "humans": [], "neighbors": []}
 var volume_order: Dictionary = {"monsters": [], "humans": [], "neighbors": []}
 
+var _volume_initialized := false
 var active_volume := CodexContract.VOLUME_MONSTERS
 var active_lineage := ""
 var rumors_expanded := false
@@ -181,7 +182,8 @@ func _init() -> void:
 func _ready() -> void:
 	_build_ui()
 	_layout_book(false)
-	_select_volume("monsters", false)
+	if is_visible_in_tree():
+		_select_volume(active_volume)
 	visibility_changed.connect(_on_visibility_changed)
 	resized.connect(_on_resized)
 	set_process(false)
@@ -459,6 +461,11 @@ func apply_environment_context(env: Dictionary) -> void:
 		set_climate_chronicle(env.climate_chronicle)
 
 
+func on_page_focused(changed: bool) -> void:
+	if not changed and is_detail_open():
+		close_detail()
+
+
 func snapshot_domains() -> Array[String]:
 	return ["common", "calendar", "roster", "forge", "bag", "shop", "codex", "neighbors"]
 
@@ -558,6 +565,8 @@ func render(next_presentation: Dictionary) -> void:
 		climate_chronicle = presentation.get("climate_chronicle", climate_chronicle)
 		if almanac_spread != null:
 			almanac_spread.climate_chronicle = climate_chronicle
+	if not _volume_initialized:
+		return
 	_refresh_header()
 	if active_volume == CodexContract.VOLUME_ALMANAC:
 		_refresh_almanac_view(false)
@@ -649,7 +658,7 @@ func handle_shortcut(event: InputEventKey, viewport: Viewport) -> bool:
 
 func open_entry(volume: String, visual_id: String, turn_dir := 0) -> void:
 	var target_vol := volume if volume in ["monsters", "humans", "neighbors"] else ("neighbors" if CampNpcs.is_known(visual_id) else "monsters")
-	if active_volume != target_vol:
+	if not _volume_initialized or active_volume != target_vol:
 		_select_volume(target_vol, true)
 	if target_vol == "neighbors":
 		if not CampNpcs.is_known(visual_id):
@@ -749,6 +758,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_visibility_changed() -> void:
+	if is_visible_in_tree() and not _volume_initialized:
+		_select_volume(active_volume)
 	_sync_stage_motion()
 	if almanac_spread != null:
 		almanac_spread.set_motion_enabled(motion_enabled and is_visible_in_tree() and active_volume == CodexContract.VOLUME_ALMANAC)
@@ -798,6 +809,7 @@ func _on_right_page_wheel(event: InputEvent) -> void:
 
 
 func _select_volume(volume: String, animated := false) -> void:
+	_volume_initialized = true
 	active_volume = volume
 	active_lineage = ""
 	rumors_expanded = false

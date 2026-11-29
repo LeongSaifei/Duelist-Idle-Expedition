@@ -84,7 +84,7 @@ const VALID_ARTIFACTS := [
 const TOTAL_NPCS := 36
 const MAX_BOND_LEVEL := 5
 const MAX_EQUIPPED_KEEPSAKES := 3
-const VALID_GROUPS := ["町民", "匠师", "长者", "灵伴"]
+const VALID_GROUPS := ["resident", "artisan", "elder", "pet"]
 const UNLOCK_TIERS := [1, 6, 12, 21, 30]
 
 ## Required top-level keys of `GameModel.snapshot().camp_npcs`.

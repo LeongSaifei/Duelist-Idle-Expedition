@@ -41,7 +41,7 @@ flowchart TB
 | 新增或修改术语、文案、角色正式名 | [术语词典与文案规范](GLOSSARY.md) | [角色图鉴与数据](UI/character-codex.md) |
 | 了解代码分层、场景与目录职责 | [工程目录与运行链路](development/project-structure.md#当前运行链路) | [场景导航](../scenes/README.md) |
 | 接入跨系统服务、性能优化与 DRY 约束 | [工程性能与统一服务规范](development/engineering-standards.md) | [接口清单](INTERFACES.md) |
-| 对接玩法模型、快照 Schema 与存档 v15 | [接口清单](INTERFACES.md) | [存档损坏修复手册](development/save-repair.md) |
+| 对接玩法模型、快照 Schema 与存档 v16 | [接口清单](INTERFACES.md) | [存档损坏修复手册](development/save-repair.md) |
 | 编写场景配乐、器物声或角色招式音效 | [游戏音频](development/audio.md) | [声音设置](UI/settings.md#配乐与混音) |
 | 修改任意游戏界面、主题、字体或动效 | [界面文档导航](UI/README.md) | [界面设计理念与视觉规范](UI/design-principles.md) |
 | 查养成数值、锻造坊、行囊商铺、成就、邻里或天气 | [玩法文档导航](gameplay/README.md) | [现行养成与经济规则](gameplay/GROWTH_RULES.md) |
@@ -57,7 +57,7 @@ flowchart TB
 | 目录 / 文件 | 类型 | 职责说明 |
 | --- | --- | --- |
 | `docs/GLOSSARY.md` | **现行权威** | 自动生成的术语表、正式名引用、文案、排版与情谊保密规则 |
-| `docs/INTERFACES.md` | **现行权威** | 玩法模型、契约层、只读快照 Schema、存档 v15 与模块对外接口清单 |
+| `docs/INTERFACES.md` | **现行权威** | 玩法模型、契约层、只读快照 Schema、存档 v16 与模块对外接口清单 |
 | `docs/ASSET_ORGANIZATION.md` | **现行权威** | 动画、图标、字体、背景与归档目录边界，及 `.import` / `.uid` / `.gdignore` 规范 |
 | `docs/RELEASE_NOTES.md` | **现行摘要** | 近期集成交付总览与历史交付索引 |
 | [development/](development/README.md) | **开发与运维** | 启动导出、内容注册与编辑器、核心服务与省电规范、验收及存档救援 |
@@ -72,6 +72,6 @@ flowchart TB
 ## 四、文档维护约定
 
 1. **单正文 + 导航索引**：一个主题只维护一份现行正文，根目录 `README.md` 与各子目录 `README.md` 只承担导航与摘要职责；新增文档须放入对应分类目录并在本页或所属子目录 `README.md` 登记链接。
-2. **现行与历史严格分离**：现行规范始终与当前源码、存档版本（`SaveStore v15`）及契约数据口径一致；历史方案、性能样本与批次记录明确标注日期或「已冻结」，不把历史数字当成当前规则。
+2. **现行与历史严格分离**：现行规范始终与当前源码、存档版本（`SaveStore v16`）及契约数据口径一致；历史方案、性能样本与批次记录明确标注日期或「已冻结」，不把历史数字当成当前规则。
 3. **术语与链接双门禁**：改术语时修改 `data/terms.json` 或所属内容记录，用 `python3 tools/check_glossary.py --write-docs` 更新[术语词典](GLOSSARY.md)，再用 `python3 tools/check_glossary.py --docs` 检查活跃文档；文档内统一使用相对链接，移动文章必须同步更新所有引用且确认 `git diff --check` 无告警。
 4. **目录隔离与母图保护**：`docs/` 保持 `.gdignore` 且禁止残留 `.import` / `.uid`；不得为整理文档而移动 `animation/sprite/concepts/` 的母图与相对路径，也不得改写 `archive/` 历史哈希。

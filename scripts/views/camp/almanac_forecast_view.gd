@@ -704,7 +704,6 @@ func refresh_all() -> void:
 		var d_fest_id := String(cond.get("festival_id", ""))
 		var d_ev_id := String(cond.get("special_event_id", ""))
 		var d_occ_id := String(cond.get("occasion_id", ""))
-		var d_occ_short := String(cond.get("occasion_short", ""))
 		var d_occ_name := String(cond.get("occasion_name", ""))
 		var d_occ_kind := String(cond.get("occasion_kind", ""))
 		var fest_d: Dictionary = cond.get("festival", {})
@@ -715,7 +714,7 @@ func refresh_all() -> void:
 		var d_ph := Calendar.phenomena_at(dn, s_idx, wid, float(hero_minute) if is_td else 720.0)
 		var raw_bl_short := Chrome.blessing_text(d_bl)
 		var raw_ph_tag := Chrome.phenomenon_text(d_ph)
-		var is_routine_bl := d_occ_short.is_empty() and String(d_bl.get("id", "")) in ["clear_harvest_blessing", "solar_term_blessing"]
+		var is_routine_bl := d_occ_name.is_empty() and String(d_bl.get("id", "")) in ["clear_harvest_blessing", "solar_term_blessing"]
 		var bl_tag := ""
 		if not raw_bl_short.is_empty() and (is_td or not is_routine_bl):
 			bl_tag = raw_bl_short
@@ -738,8 +737,8 @@ func refresh_all() -> void:
 		var prayer_md := String(cond.get("prayer_mode", ""))
 
 		var date_marks: Array[Dictionary] = []
-		if not d_occ_short.is_empty():
-			date_marks.append({"id": d_occ_id, "text": d_occ_short, "color": Color(occ_col_hex)})
+		if not d_occ_name.is_empty():
+			date_marks.append({"id": d_occ_id, "text": d_occ_name, "color": Color(occ_col_hex)})
 		if bool(t_info.is_first_day):
 			date_marks.append({"id": "solar_%02d" % int(t_info.index), "text": String(t_info.name), "color": Chrome.SEASON_INKS[s_idx]})
 		var sub_lbl := "%s %d/%d" % [spell_short, spell_day, spell_dur] if not spell_id.is_empty() and spell_dur > 0 else ""

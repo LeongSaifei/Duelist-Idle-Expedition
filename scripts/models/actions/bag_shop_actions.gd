@@ -40,7 +40,6 @@ static func availability(model: RefCounted, action: String, raw_id: String) -> D
 	var reason := ""
 	var code: StringName = &""
 	var args := []
-	var gold_cost := 0
 	match action:
 		"camp_caravan_buy":
 			return CampOccasions.caravan(model, id, false)
@@ -54,43 +53,9 @@ static func availability(model: RefCounted, action: String, raw_id: String) -> D
 			pass
 		"bag_use":
 			return BagItemUse.availability(model, id, option)
-		"shop_buy_daily":
-			var s_idx := int(id) if id.is_valid_int() else -1
-			var offers := BagShop.ensure_daily_offers(state, model.journey_day())
-			if s_idx < 0 or s_idx >= offers.size():
-				code = &"bag_shop.offer_missing"
-			else:
-				var row: Dictionary = offers[s_idx]
-				gold_cost = BagShop.buy_price_of(state, int(row.base_price), int(row.discount_pct))
-				if int(row.bought) >= int(row.stock):
-					code = &"bag_shop.offer_sold_out"
-				elif int(state.gold) < gold_cost:
-					code = &"resource.gold_shortfall"
-					args = [(gold_cost - int(state.gold))]
-		"shop_buy_staple":
-			var def := BagShop.item_def(id)
-			var qty := clampi(int(option) if option.is_valid_int() else 1, 1, 10)
-			if def.is_empty() or not bool(def.get("staple", false)):
-				code = &"bag_shop.staple_missing"
-			elif int(state.camp) < int(def.camp):
-				code = &"bag_shop.staple_level"
-				args = [int(def.camp)]
-			elif BagShop.item_qty(state, id) + qty > BagShop.MAX_STACK:
-				code = &"bag_shop.stack_full"
-			else:
-				gold_cost = BagShop.item_buy_price(state, id, 0) * qty
-				if int(state.gold) < gold_cost:
-					code = &"resource.gold_shortfall"
-					args = [(gold_cost - int(state.gold))]
-		"shop_restock":
-			var sh := BagShop.ensure_shop(state)
-			BagShop.ensure_daily_offers(state, model.journey_day())
-			gold_cost = BagShop.restock_cost(state)
-			if int(sh.get("restock_count", 0)) >= BagShop.MAX_DAILY_RESTOCKS:
-				code = &"bag_shop.restock_limit"
-			elif int(state.gold) < gold_cost:
-				code = &"resource.gold_shortfall"
-				args = [(gold_cost - int(state.gold))]
+		"shop_buy_daily", "shop_buy_staple", "shop_restock":
+			var qty := int(option) if option.is_valid_int() else 1
+			return BagShop.purchase_quote(state, model.journey_day(), action, id, qty)
 		"shop_sell_item":
 			var sell_chk := BagShop.can_sell_item_qty(state, id, 1)
 			if not bool(sell_chk.ok):
@@ -118,7 +83,7 @@ static func availability(model: RefCounted, action: String, raw_id: String) -> D
 					break
 			if not has_dup:
 				code = &"bag_shop.no_spare_curios"
-	return {"ok": reason.is_empty() and code == &"", "reason": reason, "code": code, "args": args, "cost": 0, "gold_cost": gold_cost}
+	return {"ok": reason.is_empty() and code == &"", "reason": reason, "code": code, "args": args, "cost": 0, "gold_cost": 0}
 
 
 static func execute(model: RefCounted, action: String, raw_id: String) -> Dictionary:

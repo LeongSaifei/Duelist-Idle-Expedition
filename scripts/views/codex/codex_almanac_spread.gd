@@ -910,13 +910,16 @@ func _refresh_detail() -> void:
 			notes.append(["blessing", GameText.codex_ui("fact.blessing"), blessing])
 	else:
 		notes.append(["lore", GameText.codex_ui("fact.conditions"), GameText.codex_ui("codex_almanac_spread.build.sealed_label_text")])
-	var lore := String(ent.get("lore", ""))
-	var narrative := category in [AlmanacCatalog.CAT_OCCASIONS, AlmanacCatalog.CAT_SPELLS]
-	if lit and not narrative and not lore.is_empty():
-		notes.append(["description", GameText.codex_ui("fact.description"), lore])
+	var story := String(ent.get("story", ""))
+	if lit and story.is_empty():
+		var lore := String(ent.get("lore", ""))
+		if category in [AlmanacCatalog.CAT_OCCASIONS, AlmanacCatalog.CAT_SPELLS]:
+			story = lore
+		elif not lore.is_empty():
+			notes.append(["description", GameText.codex_ui("fact.description"), lore])
 	detail_facts.set_facts(facts, notes)
-	lore_label.visible = lit and narrative and not lore.is_empty()
-	lore_label.text = lore if lore_label.visible else ""
+	lore_label.visible = lit and not story.is_empty()
+	lore_label.text = story if lore_label.visible else ""
 
 	var cur_idx := 1
 	for i in _cat_entries.size():

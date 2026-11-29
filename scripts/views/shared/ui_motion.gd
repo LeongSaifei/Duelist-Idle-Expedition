@@ -6,6 +6,7 @@ const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Feedback = preload("res://scripts/views/shared/ui_button_feedback.gd")
 const ACTIVE_FPS := 60
 const IDLE_FPS := 30
+var _active_fps := ACTIVE_FPS
 var enabled := true
 var audio: Node
 var host: Control
@@ -236,12 +237,16 @@ func _sync_effect(button: BaseButton) -> void:
 		var effect: Node2D = button.get_meta("ui_motion_effect")
 		effect.visible = enabled and not button.disabled
 
+func set_fps_cap(cap: int) -> void:
+	_active_fps = clampi(cap, IDLE_FPS, ACTIVE_FPS)
+	_settle_framerate()
+
 func wake(duration := 0.4) -> void:
-	Engine.max_fps = ACTIVE_FPS
+	Engine.max_fps = _active_fps
 	idle_timer.start(maxf(duration, idle_timer.time_left))
 
 func _settle_framerate() -> void:
-	Engine.max_fps = ACTIVE_FPS if ui_open.is_valid() and ui_open.call() else IDLE_FPS
+	Engine.max_fps = _active_fps if ui_open.is_valid() and ui_open.call() else IDLE_FPS
 
 func _can_animate(control: CanvasItem) -> bool:
 	return enabled and is_instance_valid(control) and control.is_visible_in_tree() and control.get_window().visible

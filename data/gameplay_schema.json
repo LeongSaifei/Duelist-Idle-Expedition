@@ -165,10 +165,10 @@
     },
     "news_lines": {
       "*": {
-        "町民": "string",
-        "匠师": "string",
-        "长者": "string",
-        "灵伴": "string"
+        "resident": "string",
+        "artisan": "string",
+        "elder": "string",
+        "pet": "string"
       }
     },
     "weather_moments": {

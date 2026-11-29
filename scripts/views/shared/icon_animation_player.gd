@@ -79,14 +79,16 @@ func set_surface(target_surface: StringName) -> void:
 		surface = target_surface if target_surface != &"" else &"light"
 		return
 	var resolved := IconSurface.resolve_surface(symbol, target_surface)
-	if surface == resolved and not frames.is_empty():
+	if surface == resolved:
 		return
 	surface = resolved
-	frames = make_frames(symbol, surface)
-	if frames.is_empty():
-		return
-	var idx := clampi(current_frame, 0, frames.size() - 1)
-	texture = frames[idx]
+	if playing:
+		frames = make_frames(symbol, surface)
+		texture = frames[current_frame]
+	else:
+		frames = []
+		current_frame = 0
+		texture = UI.icon(symbol, surface)
 	var owner: Control = owner_ref.get_ref() if owner_ref != null else null
 	if is_instance_valid(owner) and owner.get(property) != texture:
 		owner.set(property, texture)
@@ -104,10 +106,11 @@ func set_symbol(key: String, target_surface: StringName = &"") -> void:
 		symbol = key
 		surface = next_surface
 		stop()
-		frames = make_frames(key, surface)
-		texture = frames[0]
+		frames = []
+		current_frame = 0
+		texture = UI.icon(key, surface)
 		duration = 0.0
-		for index in frames.size():
+		for index in BANK.get_frame_count(key):
 			duration += BANK.get_frame_duration(key, index) / BANK.get_animation_speed(key)
 	var owner: Control = owner_ref.get_ref() if owner_ref != null else null
 	if is_instance_valid(owner) and owner.get(property) != texture:
@@ -135,11 +138,13 @@ func hover_to(active: bool) -> bool:
 
 func play() -> bool:
 	var owner: Control = owner_ref.get_ref()
-	if frames.is_empty() or not enabled or not is_instance_valid(owner) or not owner.is_visible_in_tree() or not owner.get_window().visible:
+	if symbol.is_empty() or not enabled or not is_instance_valid(owner) or not owner.is_visible_in_tree() or not owner.get_window().visible:
 		return false
 	if owner is BaseButton and owner.disabled:
 		return false
 	stop()
+	if frames.is_empty():
+		frames = make_frames(symbol, surface)
 	playing = true
 	_show_frame(0)
 	playback = TweenSlots.restart_tween(owner, &"playback")

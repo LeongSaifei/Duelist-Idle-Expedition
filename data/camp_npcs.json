@@ -3,7 +3,7 @@
   "neighbors": [
     {
       "id": "innkeeper_osuzu",
-      "group": "町民",
+      "group": "resident",
       "facility": "roster",
       "facility_label": "[[term:PAGE_NAMES/roster]]町家",
       "villager_role": "innkeeper",
@@ -144,7 +144,7 @@
     },
     {
       "id": "blacksmith_genzo",
-      "group": "匠师",
+      "group": "artisan",
       "facility": "forge",
       "facility_label": "[[term:PAGE_NAMES/forge]]",
       "villager_role": "blacksmith",
@@ -312,7 +312,7 @@
     },
     {
       "id": "storyteller_soan",
-      "group": "长者",
+      "group": "elder",
       "facility": "camp",
       "facility_label": "[[term:PAGE_NAMES/camp]]庭院",
       "villager_role": "storyteller_elder",
@@ -457,7 +457,7 @@
     },
     {
       "id": "shrine_kaede",
-      "group": "町民",
+      "group": "resident",
       "facility": "achievements",
       "facility_label": "[[term:PAGE_NAMES/achievements]]",
       "villager_role": "shrine_keeper",
@@ -625,7 +625,7 @@
     },
     {
       "id": "child_komame",
-      "group": "町民",
+      "group": "resident",
       "facility": "roster",
       "facility_label": "[[term:PAGE_NAMES/roster]]空地",
       "villager_role": "play_child_a",
@@ -769,7 +769,7 @@
     },
     {
       "id": "watchman_tetsuzo",
-      "group": "匠师",
+      "group": "artisan",
       "facility": "camp",
       "facility_label": "营地长街",
       "villager_role": "watchman",
@@ -916,7 +916,7 @@
     },
     {
       "id": "pet_mikan",
-      "group": "灵伴",
+      "group": "pet",
       "facility": "roster",
       "facility_label": "[[term:PAGE_NAMES/roster]]暖檐",
       "villager_role": "pet_cat",
@@ -1054,7 +1054,7 @@
     },
     {
       "id": "pet_kohaku",
-      "group": "灵伴",
+      "group": "pet",
       "facility": "roster",
       "facility_label": "町街草径",
       "villager_role": "pet_dog",
@@ -1200,7 +1200,7 @@
     },
     {
       "id": "tea_maiden_hotaru",
-      "group": "町民",
+      "group": "resident",
       "facility": "camp",
       "facility_label": "[[term:CAMP_HALLS/neighbors]]",
       "villager_role": "tea_maiden",
@@ -1336,7 +1336,7 @@
     },
     {
       "id": "monk_genkai",
-      "group": "长者",
+      "group": "elder",
       "facility": "achievements",
       "facility_label": "[[term:PAGE_NAMES/achievements]]长廊",
       "villager_role": "chronicler",
@@ -1492,7 +1492,7 @@
     },
     {
       "id": "herbalist_chizuru",
-      "group": "町民",
+      "group": "resident",
       "facility": "roster",
       "facility_label": "药草晾檐",
       "villager_role": "chatter_a",
@@ -1655,7 +1655,7 @@
     },
     {
       "id": "drummer_raizo",
-      "group": "匠师",
+      "group": "artisan",
       "facility": "pvp",
       "facility_label": "[[term:PAGE_NAMES/pvp]]",
       "villager_role": "fighter_a",
@@ -1813,7 +1813,7 @@
     },
     {
       "id": "carpenter_tatsukichi",
-      "group": "匠师",
+      "group": "artisan",
       "facility": "camp",
       "facility_label": "[[term:PAGE_NAMES/camp]]木作坊",
       "villager_role": "carpenter",
@@ -1970,7 +1970,7 @@
     },
     {
       "id": "child_koume",
-      "group": "町民",
+      "group": "resident",
       "facility": "roster",
       "facility_label": "町街荷塘",
       "villager_role": "play_child_b",
@@ -2115,7 +2115,7 @@
     },
     {
       "id": "steward_kurobe",
-      "group": "长者",
+      "group": "elder",
       "facility": "camp",
       "facility_label": "[[term:CAMP_HALLS/expansion]]",
       "villager_role": "steward",
@@ -2241,7 +2241,7 @@
     },
     {
       "id": "well_goro",
-      "group": "町民",
+      "group": "resident",
       "facility": "roster",
       "facility_label": "[[term:PAGE_NAMES/roster]]古井",
       "villager_role": "well_worker",
@@ -2367,7 +2367,7 @@
     },
     {
       "id": "neighbor_oharu",
-      "group": "町民",
+      "group": "resident",
       "facility": "roster",
       "facility_label": "[[term:PAGE_NAMES/roster]]长廊",
       "villager_role": "chatter_b",
@@ -2493,7 +2493,7 @@
     },
     {
       "id": "tea_elder_moku",
-      "group": "长者",
+      "group": "elder",
       "facility": "camp",
       "facility_label": "[[term:PAGE_NAMES/camp]]长椅",
       "villager_role": "tea_guest",
@@ -2610,7 +2610,7 @@
     },
     {
       "id": "story_child_kanta",
-      "group": "町民",
+      "group": "resident",
       "facility": "camp",
       "facility_label": "[[term:PAGE_NAMES/camp]]前院",
       "villager_role": "story_child",
@@ -2735,7 +2735,7 @@
     },
     {
       "id": "forge_hand_shinta",
-      "group": "匠师",
+      "group": "artisan",
       "facility": "forge",
       "facility_label": "[[term:PAGE_NAMES/forge]]",
       "villager_role": "forge_hand",
@@ -2861,7 +2861,7 @@
     },
     {
       "id": "sparrer_kenji",
-      "group": "匠师",
+      "group": "artisan",
       "facility": "pvp",
       "facility_label": "[[term:PAGE_NAMES/pvp]]",
       "villager_role": "fighter_b",
@@ -2978,7 +2978,7 @@
     },
     {
       "id": "snow_worker_yohei",
-      "group": "町民",
+      "group": "resident",
       "facility": "camp",
       "facility_label": "[[term:PAGE_NAMES/camp]]冬廊",
       "villager_role": "snow_shoveler",
@@ -3102,7 +3102,7 @@
     },
     {
       "id": "snow_child_yuki",
-      "group": "町民",
+      "group": "resident",
       "facility": "camp",
       "facility_label": "[[term:PAGE_NAMES/camp]]雪庭",
       "villager_role": "snow_child",
@@ -3227,7 +3227,7 @@
     },
     {
       "id": "leaf_woman_akine",
-      "group": "町民",
+      "group": "resident",
       "facility": "camp",
       "facility_label": "[[term:PAGE_NAMES/camp]]枫径",
       "villager_role": "leaf_sweeper",
@@ -3353,7 +3353,7 @@
     },
     {
       "id": "taiko_master_jin",
-      "group": "匠师",
+      "group": "artisan",
       "facility": "pvp",
       "facility_label": "演武鼓台",
       "villager_role": "drummer",
@@ -3478,7 +3478,7 @@
     },
     {
       "id": "herb_grandma_sae",
-      "group": "匠师",
+      "group": "artisan",
       "facility": "roster",
       "facility_label": "[[term:PAGE_NAMES/roster]]药棚",
       "villager_role": "herb_woman",
@@ -3605,7 +3605,7 @@
     },
     {
       "id": "bellows_boy_toru",
-      "group": "匠师",
+      "group": "artisan",
       "facility": "forge",
       "facility_label": "[[term:PAGE_NAMES/forge]]",
       "villager_role": "bellows_boy",
@@ -3732,7 +3732,7 @@
     },
     {
       "id": "arena_kid_ryota",
-      "group": "町民",
+      "group": "resident",
       "facility": "pvp",
       "facility_label": "演武看台",
       "villager_role": "arena_kid",
@@ -3856,7 +3856,7 @@
     },
     {
       "id": "market_woman_kayo",
-      "group": "町民",
+      "group": "resident",
       "facility": "roster",
       "facility_label": "町街货摊",
       "villager_role": "market_woman",
@@ -3981,7 +3981,7 @@
     },
     {
       "id": "guard_toranosuke",
-      "group": "匠师",
+      "group": "artisan",
       "facility": "camp",
       "facility_label": "[[term:PAGE_NAMES/camp]]城门",
       "villager_role": "guard_man",
@@ -4109,7 +4109,7 @@
     },
     {
       "id": "lantern_ayane",
-      "group": "町民",
+      "group": "resident",
       "facility": "achievements",
       "facility_label": "功绩灯廊",
       "villager_role": "lantern_maiden",
@@ -4238,7 +4238,7 @@
     },
     {
       "id": "arena_master_gan",
-      "group": "长者",
+      "group": "elder",
       "facility": "pvp",
       "facility_label": "演武宗席",
       "villager_role": "arena_elder",
@@ -4364,7 +4364,7 @@
     },
     {
       "id": "wandering_monk_ku",
-      "group": "长者",
+      "group": "elder",
       "facility": "roster",
       "facility_label": "[[term:PAGE_NAMES/roster]]禅院",
       "villager_role": "traveling_monk",
@@ -4492,7 +4492,7 @@
     },
     {
       "id": "banner_man_kage",
-      "group": "匠师",
+      "group": "artisan",
       "facility": "camp",
       "facility_label": "[[term:PAGE_NAMES/camp]]旗台",
       "villager_role": "banner_man",
@@ -4619,7 +4619,7 @@
     },
     {
       "id": "noble_lady_fuji",
-      "group": "町民",
+      "group": "resident",
       "facility": "achievements",
       "facility_label": "功绩雅席",
       "villager_role": "noble_lady",
@@ -4744,7 +4744,7 @@
     },
     {
       "id": "festival_child_maru",
-      "group": "町民",
+      "group": "resident",
       "facility": "achievements",
       "facility_label": "功绩祭坪",
       "villager_role": "festival_child",
@@ -4940,28 +4940,28 @@
   },
   "news_lines": {
     "expedition": {
-      "町民": "远征凯旋！灶上备了好菜。",
-      "匠师": "兵刃没卷口吧？好样的！",
-      "长者": "平安归来，便是大胜。",
-      "灵伴": "蹦到脚边，迎你凯旋！"
+      "resident": "远征凯旋！灶上备了好菜。",
+      "artisan": "兵刃没卷口吧？好样的！",
+      "elder": "平安归来，便是大胜。",
+      "pet": "蹦到脚边，迎你凯旋！"
     },
     "duel": {
-      "町民": "听说你赢了决斗，真威风！",
-      "匠师": "决斗首胜！这刀没白磨！",
-      "长者": "一战成名，切莫骄矜。",
-      "灵伴": "竖起尾巴，替你神气！"
+      "resident": "听说你赢了决斗，真威风！",
+      "artisan": "决斗首胜！这刀没白磨！",
+      "elder": "一战成名，切莫骄矜。",
+      "pet": "竖起尾巴，替你神气！"
     },
     "recruit": {
-      "町民": "听说旅团来了新人？",
-      "匠师": "新人入团，装备我包了！",
-      "长者": "又添一员，营地更旺了。",
-      "灵伴": "好奇地嗅着新面孔。"
+      "resident": "听说旅团来了新人？",
+      "artisan": "新人入团，装备我包了！",
+      "elder": "又添一员，营地更旺了。",
+      "pet": "好奇地嗅着新面孔。"
     },
     "camp": {
-      "町民": "营地又扩了，街都宽了！",
-      "匠师": "新梁新瓦，活儿漂亮！",
-      "长者": "营火更旺，老夫欣慰。",
-      "灵伴": "在新铺的石阶上打滚。"
+      "resident": "营地又扩了，街都宽了！",
+      "artisan": "新梁新瓦，活儿漂亮！",
+      "elder": "营火更旺，老夫欣慰。",
+      "pet": "在新铺的石阶上打滚。"
     }
   },
   "weather_moments": {
@@ -5030,21 +5030,21 @@
     }
   },
   "wake_grumbles": {
-    "町民": [
+    "resident": [
       "唔……大晚上扰清梦，明早再聊……",
       "哈欠……眼皮粘一块了，别摇啦……",
       "嗯唔……正梦到三色团子呢……"
     ],
-    "匠师": [
+    "artisan": [
       "唔……明早要起早干活，让我睡……",
       "啧……半夜敲门，明天铁锤拿不稳……",
       "呼……半夜可不能叫人做工啊……"
     ],
-    "长者": [
+    "elder": [
       "咳……老朽禁不起夜半惊梦呐……",
       "唔……月明星稀宜安寝，明日再叙……"
     ],
-    "灵伴": [
+    "pet": [
       "喵嗷？！炸毛瞪一眼，甩尾背过身！",
       "呜汪……困得耷耳，把头埋回爪子。"
     ]
@@ -5415,7 +5415,7 @@
     }
   ],
   "charm_profiles": {
-    "匠师": {
+    "artisan": {
       "title": "锋刃御守",
       "summary": "远征攻势 +8% 强化省金 +8%",
       "palette_main": "b53e2e",
@@ -5429,7 +5429,7 @@
       "expedition_bonus_mat": 0,
       "line": "佩此锋刃御守，今日刀锋利三分！"
     },
-    "町民": {
+    "resident": {
       "title": "安行御守",
       "summary": "远征金币 +12% 营产 +8%",
       "palette_main": "4e857a",
@@ -5443,7 +5443,7 @@
       "expedition_bonus_mat": 0,
       "line": "缝好安行锦囊，愿一路丰饶顺遂！"
     },
-    "长者": {
+    "elder": {
       "title": "清心御守",
       "summary": "星台秘银 +15% 远征木材 +15%",
       "palette_main": "3d5478",
@@ -5457,7 +5457,7 @@
       "expedition_bonus_mat": 0,
       "line": "持此清心御守，星辉林材皆归营。"
     },
-    "灵伴": {
+    "pet": {
       "title": "招福猫犬守",
       "summary": "远征金币 +10% 胜场拾遗 +1料",
       "palette_main": "cf7d36",

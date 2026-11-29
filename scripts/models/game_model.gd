@@ -1,8 +1,6 @@
 extends "res://scripts/contracts/gameplay_module.gd"
 ## Deterministic simulation with no scene-tree or rendering dependencies.
 const Rewards = preload("res://scripts/models/reward_pipeline.gd")
-const CampBattleLoop = preload("res://scripts/models/camp_battle_loop.gd")
-const CampBattleTurns = preload("res://scripts/models/camp_battle_turns.gd")
 const CampResources = preload("res://scripts/models/camp_resources.gd")
 const MemberGrowth = preload("res://scripts/models/member_growth.gd")
 const Recruitment = preload("res://scripts/models/recruitment.gd")
@@ -32,30 +30,24 @@ const ForgeActionsRef = preload("res://scripts/models/actions/forge_actions.gd")
 const BagShopActionsRef = preload("res://scripts/models/actions/bag_shop_actions.gd")
 const RosterActionsRef = preload("res://scripts/models/actions/roster_actions.gd")
 const CampActionsRef = preload("res://scripts/models/actions/camp_actions.gd")
-signal hit(side: String, index: int, amount: int, skill: bool)
 
 var action_registry: ActionRegistry
 var _snapshot_cache := GameSnapshotBuilder.Cache.new()
 var state: Dictionary = Data.starting_state()
 var _expedition_party_locks: Dictionary = {}
-var allies: Array = []
-var enemies: Array = []
-var running := false
-var battle_started := false
-var speed := 1
-var rest := 0.0
 var _production_clock := CampProduction.Clock.new()
 var camp_clock: float:
 	get:
 		return _production_clock.camp
 	set(value):
 		_production_clock.camp = value
-var combat_clock := 0.0
-var climate_blessing := {}
-var camp_calendar_context := {}
+var calendar := Data.Calendar.new()
+var climate_blessing: Dictionary:
+	get: return camp_calendar_context.get("blessing", {})
+var camp_calendar_context: Dictionary:
+	get: return calendar.gameplay_at(float(state.game_seconds))
 var _last_expedition_spoils_seq := 0
 var _last_expedition_spoils := {}
-var status := GameText.interface("game_model.status")
 var recent_loot := GameText.interface("game_model.recent_loot")
 var ledger := EconomyLedger.new()
 ## 营历一日 = 现实 20 分钟（与 CampCalendar.CYCLE 保持一致），用于按营历日记录每日产出。
@@ -63,19 +55,12 @@ const CAMP_DAY_SECONDS := Data.CAMP_DAY_SECONDS
 const MAX_DAILY_LOGS := DailyProductionLog.RETAINED_DAYS
 const DAILY_LOG_FIELDS := DailyProductionLog.FIELDS
 
-func _init(start_immediately := false, registry: ActionRegistry = null) -> void:
+func _init(registry: ActionRegistry = null) -> void:
 	action_registry = registry if registry != null else ActionRegistry.new()
 	_register_default_actions(action_registry)
-	# The interface shell stays idle. Legacy simulation tests can explicitly opt in.
-	if start_immediately:
-		begin_battle()
 
 func _ledger(direction: String, channel: String, gold: int, wood: int, note := "", count := true) -> void:
 	ledger.record(direction, channel, gold, wood, note, count)
-
-
-func stop_battle() -> void:
-	CampBattleLoop.stop(self)
 
 
 func member_by_id(id: String) -> Dictionary:
@@ -156,7 +141,7 @@ func set_expedition_party_locked(team: int, locked: bool) -> void:
 		_expedition_party_locks[team] = true
 	else:
 		_expedition_party_locks.erase(team)
-	changed.emit()
+	notify_changed()
 
 
 func member_expedition_locked(member_id: String) -> bool:
@@ -250,24 +235,10 @@ func job_count(extra := "") -> int:
 func hero_locked(id: String) -> bool:
 	return member_by_id(id).is_empty() and not hero_unlocked(id)
 
-func begin_battle() -> void:
-	CampBattleLoop.begin(self)
-
-
-func set_climate_blessing(blessing: Dictionary) -> void:
-	climate_blessing = blessing.duplicate() if blessing is Dictionary else {}
-
-
-func set_camp_calendar_context(ctx: Dictionary) -> void:
-	camp_calendar_context = ctx.duplicate(true) if ctx is Dictionary else {}
-
-
 func tick(delta: float) -> void:
 	if delta <= 0.0:
 		return
-	var metal_elapsed := CampProduction.advance_camp(state, _production_clock, climate_blessing, ledger, changed, delta)
-	CampProduction.advance_metals(state, ledger, message, changed, metal_elapsed)
-	CampBattleLoop.advance(self, delta)
+	CampProduction.advance_online(state, _production_clock, calendar, ledger, message, changed, delta)
 
 
 func expedition_cleared(stage_id: String) -> bool:
@@ -283,9 +254,9 @@ func grant_expedition_reward(gold: int, wood: int, metals := 0, region := 0, sta
 	recent_loot = result.message
 	_last_expedition_spoils_seq += 1
 	_last_expedition_spoils = result.spoils
-	message.emit(recent_loot)
+	notify_message(recent_loot)
 	_check_achievements()
-	changed.emit()
+	notify_changed()
 	return result.credited
 
 
@@ -300,10 +271,6 @@ func _effective_forge_gold_cost(member: Dictionary) -> int:
 ## 强化消耗该职业的专属资材。
 func forge(id: String) -> bool:
 	return MemberGrowth.execute(self, "forge", id).ok
-
-
-func _refresh_stats(id: String) -> void:
-	CampBattleTurns.refresh_ally_stats(self, id)
 
 
 ## ── 锻造坊动作实现（熔炉转料 / 刀铭铭刻 / 军械研造 / 战备油膏）──────────────
@@ -386,7 +353,7 @@ func bag_toggle_lock(item_id: String) -> Dictionary:
 
 func bag_mark_seen(item_id := "") -> Dictionary:
 	if BagShop.mark_item_seen(state, item_id):
-		changed.emit()
+		notify_changed()
 	return {"ok": true}
 
 
@@ -471,14 +438,8 @@ func toggle_party(id: String, team := 0) -> bool:
 	return PartyRosterRules.toggle_party(self, id, team, true).is_empty()
 
 func _notify_party_changed(team := 0) -> void:
-	# 只影响这一队：营地那套旧战斗（uses state.party）只跟一队有关，
-	# 改二队时不该把一队的战斗重开。
-	if team == 0 and battle_started:
-		begin_battle()
-		message.emit(CopyCatalog.FEEDBACK["party_restarted"])
-	else:
-		changed.emit()
-		message.emit(CopyCatalog.FEEDBACK["party_updated_fmt"] % _team_label(team))
+	notify_changed()
+	notify_message(CopyCatalog.FEEDBACK["party_updated_fmt"] % _team_label(team))
 
 func upgrade_camp() -> bool:
 	return CampActionsRef.expand(self).ok
@@ -489,14 +450,11 @@ func select_region(index: int) -> bool:
 		return false
 	state.region = index
 	state.stage = 1
-	if battle_started:
-		begin_battle()
-	else:
-		changed.emit()
+	notify_changed()
 	return true
 
 func apply_offline(now: int) -> Dictionary:
-	return CampProduction.apply_offline(state, ledger, now)
+	return CampProduction.apply_offline(state, _production_clock, ledger, now)
 
 func bind_services(app_services: AppServices) -> void:
 	if app_services == null or action_registry == app_services.actions:
@@ -531,7 +489,7 @@ func execute(action: String, id := "") -> Dictionary:
 func record_codex_encounter(visual_ids: Array) -> Array[String]:
 	var batch := Codex.record_monsters(state, visual_ids, false)
 	if not batch.new_ids.is_empty():
-		changed.emit()
+		notify_changed()
 	return batch.new_ids
 
 
@@ -539,7 +497,7 @@ func record_codex_defeat(visual_ids: Array) -> Array[String]:
 	var batch := Codex.record_monsters(state, visual_ids, true)
 	if batch.recorded:
 		_check_achievements()
-		changed.emit()
+		notify_changed()
 	return batch.new_ids
 
 
@@ -586,31 +544,46 @@ func _rebuild_achievements() -> int:
 
 
 func export_state() -> Dictionary:
-	return state.duplicate(true)
+	var saved := state.duplicate(true)
+	saved.camp_production = _production_clock.progress_data()
+	return saved
 
 
 func initial_state() -> Dictionary:
 	return Data.starting_state(Data.new_run_seed())
 
+func replace_session(value: Dictionary) -> void:
+	_production_clock = CampProduction.Clock.new()
+	_expedition_party_locks.clear()
+	_last_expedition_spoils_seq = 0
+	_last_expedition_spoils = {}
+	recent_loot = GameText.interface("game_model.recent_loot")
+	ledger = EconomyLedger.new()
+	restore_state(value)
+
+
 func restore_state(value: Dictionary) -> void:
 	state = value.duplicate(true)
-	speed = 1
-	camp_clock = 0.0
-	_production_clock.material_cycles = 0
+	_production_clock.restore_progress(state.get("camp_production", {}))
 	Data.restore_character_jobs(state)
 	PartyRosterRules.restore_parties(self)
 	RegionProgression.normalize_stage(state)
 	CampTime.restore(state)
+	calendar.normalize_gameplay_origin(float(state.game_seconds))
 	ForgeWorkshop.restore_inscription_owners(state)
 	Codex.sync_from_progress(state)
-	stop_battle()
 	ledger.on_state_restored(state)
+	notify_changed()
 
 func progress() -> Dictionary:
 	return {"fraction": clampf(camp_clock / Data.CAMP_PERIOD, 0.0, 1.0), "remaining": maxf(0.0, Data.CAMP_PERIOD - camp_clock)}
 
 func snapshot() -> Dictionary:
 	return GameSnapshotBuilder.build(self, _snapshot_cache)
+
+func project_domains(domains: Array) -> Dictionary:
+	var value := GameSnapshotBuilder.build(self, _snapshot_cache, domains)
+	return {"snapshot": value, "revisions": snapshot_revisions()}
 
 func snapshot_revisions() -> Dictionary:
 	return _snapshot_cache.revisions()

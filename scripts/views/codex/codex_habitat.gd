@@ -1,7 +1,7 @@
 extends Control
 ## 图鉴 5.1 · 16-bit 和风浮世绘像素生态绘景引擎（全手绘整数像素画布，零糊图拼贴）：
 ## - 彻底弃用拉伸模糊的远征切片，以像素级 Bayer 2×2 抖动天色、多层山峦远景、
-##   精细和风建筑/自然风物（幽竹古泽、残月石塔、星渊浮碑、赤岳熔岩、白壁瓦塀、枫林古道、古社月台、竹庭夜雾、町家暖廊、匠师格子窗、神社鸟居、缘侧暖阳）
+##   精细和风建筑/自然风物（幽竹古泽、残月石塔、星渊浮碑、赤岳熔岩、白壁瓦塀、枫林古道、古社月台、竹庭夜雾、町家暖廊、工匠格子窗、神社鸟居、缘侧暖阳）
 ##   与透视地面纹理，为魔物、人物、邻里三卷分别绘制「左页袖珍画片（112×94）」与「右页阔幅剧场（224×108 @ 2× NEAREST）」。
 ## - 中央 50% 舞台始终保持清净开阔，风物分列左右翼构图，与前景 2× 整数像素角色 1:1 像素密度融为一体。
 
@@ -179,13 +179,13 @@ static func card_texture(group_key: String, human := false, is_masked := false, 
 
 # ── 低级像素绘图原语（全程整数像素，零抗锯齿发虚） ──
 
-static func neighbor_habitat_key(group_name: String) -> String:
-	match group_name:
-		"匠师":
+static func neighbor_habitat_key(group_id: String) -> String:
+	match group_id:
+		"artisan":
 			return "Town_Craft"
-		"长者":
+		"elder":
 			return "Town_Shrine"
-		"灵伴":
+		"pet":
 			return "Town_Pet"
 		_:
 			return "Town_Inn"
@@ -697,7 +697,7 @@ static func _draw_theme_props(img: Image, w: int, h: int, gy: int, group_key: St
 		_draw_shoji_eave(img, 0 if not flip else w - (30 if is_card else 54), gy, 30 if is_card else 54, 24 if is_card else 38, pal, db >= 1)
 		_draw_blossom_tree(img, w - 14 if not flip else 14, gy, 30 if is_card else 46, pal)
 	elif group_key == "Town_Craft":
-		# 匠师格子窗木坊 + 暖炉光 + 堆木
+		# 工匠格子窗木坊 + 暖炉光 + 堆木
 		_draw_shoji_eave(img, 0 if not flip else w - (30 if is_card else 56), gy, 30 if is_card else 56, 26 if is_card else 40, pal, true)
 		_draw_pine_bough(img, w - 14 if not flip else 14, gy, 26 if is_card else 42, pal)
 	elif group_key == "Town_Shrine":
@@ -705,7 +705,7 @@ static func _draw_theme_props(img: Image, w: int, h: int, gy: int, group_key: St
 		_draw_torii(img, 8 if not flip else w - (34 if is_card else 48), gy, 26 if is_card else 38, 28 if is_card else 42, pal.accent, pal.accent.lightened(0.15), INK, false)
 		_draw_stone_lantern_or_tomb(img, w - 20 if not flip else 14, gy, pal, false, db, is_card)
 	elif group_key == "Town_Pet":
-		# 庭院中景留白竹篱 + 绯毛毡床几（附抹茶碗与三色团子盘）+ 曲干庭木，中央完全舒朗烘托小灵伴
+		# 庭院中景留白竹篱 + 绯毛毡床几（附抹茶碗与三色团子盘）+ 曲干庭木，中央完全舒朗烘托小宠物
 		if is_card:
 			_draw_bamboo_fence(img, 0, gy, 30, 11, pal)
 			_draw_bamboo_fence(img, w - 30, gy, 30, 11, pal)

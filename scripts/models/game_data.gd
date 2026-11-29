@@ -478,7 +478,7 @@ static func achievement_stage(stage: int) -> Dictionary:
 ##   Lv.10 = 240 金/时 + 120 木/时，Lv.20 = 360 金/时 + 240 木/时）；
 ##   全部 15 条加起来的金币总量约等于养成总需求的四分之一 —— 是一笔明显的补贴，
 ##   但远不足以替代挂机；
-## - 秘银只在最后一条（齐头并进）给 1 枚：它是唯一不可挂机刷的资源（12 小时 1 枚），
+## - 秘银只在最后一条（一个都不落下）给 1 枚：它是唯一不可挂机刷的资源（12 小时 1 枚），
 ##   给一枚等于"提前半天"，刚好够一次突破/觉醒，不会让星台失去意义。
 static var ACHIEVEMENTS: Array:
 	get:
@@ -643,7 +643,7 @@ static func starting_state(seed_value := 0) -> Dictionary:
 		if not visual.is_empty():
 			starter_humans[visual] = {"recruited": true}
 	return {"version": SaveFormat.CURRENT_VERSION, "created_at": now, "first_play_date": first_date,
-		"game_seconds": STARTING_DAY_SECONDS, "daily_logs": {},
+		"game_seconds": STARTING_DAY_SECONDS, "daily_logs": {}, "camp_production": SaveFormat.CAMP_PRODUCTION_DEFAULT.duplicate(),
 		"gold": 27, "wood": 4, "metals": 0, "camp": 1, "region": 0,
 		"unlocked": 0, "stage": 1, "wins": 0, "roster": roster, "talents": talents,
 		# 一队沿用 `party`；二队默认空，玩家自己编。两队成员不许重复（存档与模型各挡一次）。
@@ -657,7 +657,7 @@ static func starting_state(seed_value := 0) -> Dictionary:
 		# 区域进度：每个区域累积了多少场可刷胜场（满 PROGRESS_FULL 解锁该区域决斗）。
 		# 追随者不单独存：它就是「已首通关卡」列表的长度，少一个可以写错的字段。
 		"progress": {}, "talent_free_at": 0,
-		# 用"同归于尽"打下来的关数。只在结算里 +1，成就「同归于尽」靠它判定；
+		# 用"同归于尽"打下来的关数。只在结算里 +1，成就“双双躺平”靠它判定；
 		# 留着计数而不是布尔，是因为这个数字本身就有炫耀价值（打了多少次换家）。
 		"mutual_wins": 0,
 		"materials": {"iron": 0, "hide": 0, "dust": 0, "ash": 0, "amber": 0},

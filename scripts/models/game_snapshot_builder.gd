@@ -28,62 +28,75 @@ const ACHIEVEMENTS := PARTY + STOCK + [
 ]
 
 
-static func build(model: RefCounted, cache: Cache) -> Dictionary:
+const DOMAINS := ["common", "calendar", "clock", "metal_clock", "roster", "materials",
+	"forge", "bag", "shop", "neighbors", "hub", "achievements", "codex", "economy"]
+
+
+static func build(model: RefCounted, cache: Cache, domains: Array = DOMAINS) -> Dictionary:
 	var state: Dictionary = model.state
 	var camp := int(state.camp)
 	var day: int = model.journey_day()
 	var registry: ActionRegistry = model.action_registry
 	var actions := [registry.get_instance_id(), registry.registration_revision()] if registry != null else []
 	var locks: Dictionary = model._expedition_party_locks
-	var inventory: Variant = state.get("inventory")
-	var charms: Variant = inventory.get("charms") if inventory is Dictionary else null
-	var tempered := charms is Dictionary and int(charms.get("temper_ready", 0)) > 0
-	var metal_remaining := 0.0 if int(state.metals) >= Data.METAL_CAP else maxf(0.0, float(Data.METAL_PERIOD) - float(state.metal_clock))
-	var forge: Dictionary = cache.read("forge",
-		_inputs(state, FORGE, [actions, locks, tempered]),
-		func() -> Dictionary: return {"forge": ForgeWorkshop.snapshot(model)})
-	var forge_rev := cache.revision("forge")
-	var slices: Array[Dictionary] = [
-		cache.record("common", _build_common(model, camp)),
-		cache.record("calendar", {
+	var forge := {}
+	if "forge" in domains or "bag" in domains or "shop" in domains:
+		var inventory: Variant = state.get("inventory")
+		var charms: Variant = inventory.get("charms") if inventory is Dictionary else null
+		var tempered := charms is Dictionary and int(charms.get("temper_ready", 0)) > 0
+		forge = cache.read("forge", _inputs(state, FORGE, [actions, locks, tempered]),
+			func() -> Dictionary: return {"forge": ForgeWorkshop.snapshot(model)})
+	var snapshot := {}
+	if "common" in domains:
+		snapshot.merge(cache.record("common", _build_common(model, camp)))
+	if "calendar" in domains:
+		snapshot.merge(cache.record("calendar", {
 			"created_at": int(state.created_at),
 			"first_play_date": String(state.get("first_play_date", Data.date_string_from_unix(int(state.created_at)))),
 			"journey_day": day,
+			"camp_calendar": model.camp_calendar_context,
 			"daily_logs": state.get("daily_logs", {}),
-		}),
-		cache.record("clock", {
-			"game_seconds": float(state.get("game_seconds", Data.STARTING_DAY_SECONDS)),
-		}),
-		cache.record("metal_clock", {"metal_remaining": metal_remaining}),
-		cache.read("roster", _inputs(state, ROSTER, [actions, locks, model.talent_free_ready(), model.climate_blessing]),
-			_build_roster.bind(model, cache)),
-		cache.read("materials", _inputs(state, ["roster", "camp", "materials", "wood"]),
-			func() -> Dictionary: return {"material_rows": _material_rows(model, camp)}),
-		forge,
-		cache.read("bag", _inputs(state, INVENTORY, [day, forge_rev]),
-			func() -> Dictionary: return {"bag": BagShop.snapshot_bag(model, forge.forge)}),
-		cache.read("shop", _inputs(state, SHOP, [day, forge_rev]),
-			func() -> Dictionary: return {"shop": BagShop.snapshot_shop(model, forge.forge)}),
-		cache.read("neighbors", _inputs(state, ["npc_bonds"], [camp, day]),
-			func() -> Dictionary: return {"camp_npcs": CampNpcs.snapshot(state, camp, day)}),
-		cache.read("hub", _inputs(state, HUB, [day, actions, locks, model.camp_calendar_context,
+		}))
+	if "clock" in domains:
+		snapshot.merge(cache.record("clock", {"game_seconds": float(state.get("game_seconds", Data.STARTING_DAY_SECONDS))}))
+	if "metal_clock" in domains:
+		var remaining := 0.0 if int(state.metals) >= Data.METAL_CAP else maxf(0.0, float(Data.METAL_PERIOD) - float(state.metal_clock))
+		snapshot.merge(cache.record("metal_clock", {"metal_remaining": remaining}))
+	if "roster" in domains:
+		snapshot.merge(cache.read("roster", _inputs(state, ROSTER, [actions, locks, model.talent_free_ready(), model.climate_blessing]),
+			_build_roster.bind(model, cache)))
+	if "materials" in domains:
+		snapshot.merge(cache.read("materials", _inputs(state, ["roster", "camp", "materials", "wood"]),
+			func() -> Dictionary: return {"material_rows": _material_rows(model, camp)}))
+	if "forge" in domains:
+		snapshot.merge(forge)
+	if "bag" in domains:
+		snapshot.merge(cache.read("bag", _inputs(state, INVENTORY, [day, cache.revision("forge")]),
+			func() -> Dictionary: return {"bag": BagShop.snapshot_bag(model, forge.forge)}))
+	if "shop" in domains:
+		snapshot.merge(cache.read("shop", _inputs(state, SHOP, [day, cache.revision("forge")]),
+			func() -> Dictionary: return {"shop": BagShop.snapshot_shop(model, forge.forge)}))
+	if "neighbors" in domains:
+		snapshot.merge(cache.read("neighbors", _inputs(state, ["npc_bonds"], [camp, day]),
+			func() -> Dictionary: return {"camp_npcs": CampNpcs.snapshot(state, camp, day)}))
+	if "hub" in domains:
+		snapshot.merge(cache.read("hub", _inputs(state, HUB, [day, actions, locks, model.camp_calendar_context,
 			model._last_expedition_spoils_seq, model._last_expedition_spoils]), func() -> Dictionary:
 				return {"camp_hub": CampHub.snapshot(model, model.camp_calendar_context,
-					model._last_expedition_spoils_seq, model._last_expedition_spoils)}),
-		cache.read("achievements", _inputs(state, ACHIEVEMENTS, [day, actions]),
-			func() -> Dictionary: return {"achievements": model.achievement_snapshot()}),
-		cache.read("codex", _inputs(state, ["codex", "cleared", "camp", "metals", "npc_bonds"], [actions]),
-			func() -> Dictionary: return {"codex": model.codex_snapshot()}),
-		cache.record("economy", {"economy": {
+					model._last_expedition_spoils_seq, model._last_expedition_spoils)}))
+	if "achievements" in domains:
+		snapshot.merge(cache.read("achievements", _inputs(state, ACHIEVEMENTS, [day, actions]),
+			func() -> Dictionary: return {"achievements": model.achievement_snapshot()}))
+	if "codex" in domains:
+		snapshot.merge(cache.read("codex", _inputs(state, ["codex", "cleared", "camp", "metals", "npc_bonds"], [actions]),
+			func() -> Dictionary: return {"codex": model.codex_snapshot()}))
+	if "economy" in domains:
+		snapshot.merge(cache.record("economy", {"economy": {
 			"test_mode": model.ledger.test_mode,
 			"summary": model.ledger.summary(model),
 			"path": model.ledger.log_path(),
 			"pollution": not EconomyLedger.detect_pollution(state).is_empty(),
-		}}),
-	]
-	var snapshot := {}
-	for slice in slices:
-		snapshot.merge(slice)
+		}}))
 	return snapshot.duplicate(true)
 
 

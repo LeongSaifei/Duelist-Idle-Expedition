@@ -39,4 +39,18 @@ static func validate_slice(source: Dictionary, result: Dictionary) -> bool:
 			return false
 		mats[mat_id] = int(stored.get(mat_id, 0))
 	result.materials = mats
+	return _validate_production(source.get("camp_production"), result)
+
+
+static func _validate_production(value: Variant, result: Dictionary) -> bool:
+	if not value is Dictionary or not Format.whole(value.get("material_cycles"), 0, Data.MATERIAL_EVERY_N_CAMP_TICKS - 1):
+		return false
+	var production := {"material_cycles": int(value.material_cycles)}
+	for field in ["camp", "gold_bonus", "wood_bonus", "material_bonus"]:
+		var amount: Variant = value.get(field)
+		var limit := Data.CAMP_PERIOD if field == "camp" else 1.0
+		if not (amount is float or amount is int) or not is_finite(float(amount)) or amount < 0.0 or amount >= limit:
+			return false
+		production[field] = float(amount)
+	result.camp_production = production
 	return true

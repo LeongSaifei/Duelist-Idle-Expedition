@@ -96,9 +96,9 @@ static func refresh_talent(model: RefCounted, id: String) -> bool:
 	var rolled := roll_talent(state, id, attempt, int(state.camp))
 	rolled["attempt"] = attempt
 	state.talents[id] = rolled
-	model.message.emit(GameText.interface("recruitment.refresh_talent") % [
+	model.notify_message(GameText.interface("recruitment.refresh_talent") % [
 		model.hero_of(id).name, attempt, GameText.interface("recruitment.refresh_talent_2") if price == 0 else ""])
-	model.changed.emit()
+	model.notify_changed()
 	return true
 
 
@@ -169,8 +169,8 @@ static func _hire(model: RefCounted, id: String, hero: Dictionary, cost: int) ->
 	Codex.record_human_recruited(state, Data.visual_of_slot(state.get("slots", {}), id))
 	CampNpcs.record_news(state, "recruit", model.journey_day())
 	model._check_achievements()
-	model.message.emit(CopyCatalog.FEEDBACK["member_joined_fmt"] % [hero.name, Data.material_name(mat_id)])
-	model.changed.emit()
+	model.notify_message(CopyCatalog.FEEDBACK["member_joined_fmt"] % [hero.name, Data.material_name(mat_id)])
+	model.notify_changed()
 
 
 static func refresh_lobby(model: RefCounted) -> bool:
@@ -182,8 +182,8 @@ static func refresh_lobby(model: RefCounted) -> bool:
 	if not roll_batch(model).ok:
 		return false
 	_pay_refresh(state, price, now)
-	model.message.emit(CopyCatalog.FEEDBACK["lobby_refreshed_fmt"] % (int(state["lobby_rolled"]) + 1))
-	model.changed.emit()
+	model.notify_message(CopyCatalog.FEEDBACK["lobby_refreshed_fmt"] % (int(state["lobby_rolled"]) + 1))
+	model.notify_changed()
 	return true
 
 

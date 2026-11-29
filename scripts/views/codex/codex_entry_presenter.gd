@@ -143,9 +143,6 @@ static func _refresh_detail(host: Control, preserve_stage := false) -> void:
 			var suffix := "s" if key == "attack_interval" else ""
 			facts.append([key, String(STAT_LABELS[key]), String.num(snappedf(float(stats[key]), 0.01)).trim_suffix(".0") + suffix])
 	if profile_open:
-		var role := String(profile.get("role", ""))
-		if not role.is_empty():
-			facts.append(["role", GameText.codex_ui("fact.role"), role])
 		var move := String(profile.get("skill_name", "")).strip_edges()
 		if not move.is_empty():
 			facts.append(["move", GameText.codex_ui("fact.move"), move])
@@ -159,7 +156,7 @@ static func _refresh_detail(host: Control, preserve_stage := false) -> void:
 	host.detail_stats_block.set_facts(facts, notes)
 	var story := String(profile.get("story", ""))
 	host.detail_story.visible = profile_open and not story.is_empty()
-	UI.set_copy(host.detail_story, CopyFormat.quote(story) if host.detail_story.visible else "")
+	UI.set_copy(host.detail_story, story if host.detail_story.visible else "")
 	_refresh_colophon_for_entry(host, is_monster, enc_meta)
 	if not keep_stage and host.detail_scroll != null:
 		host.detail_scroll.scroll_vertical = 0
@@ -174,13 +171,14 @@ static func _refresh_neighbor_detail(host: Control, id: String, preserve_stage :
 	var ninfo: Dictionary = host.codex_data.get("neighbors", {}).get(id, {})
 	var camp_lvl  := int(host.presentation.get("camp", {}).get("level", 1))
 	var unlocked  := CampNpcs.is_unlocked(id, camp_lvl)
-	var grp  := String(npc.get("group", "町民"))
+	var group_id := String(npc.get("group", "resident"))
+	var group_label := CampNpcs.group_label(group_id)
 	var blv  := int(ninfo.get("bond_level", 0))
 	var btitle  := String(ninfo.get("bond_title", CampNpcs.bond_title(blv)))
 	var serial_num  = host._plate_serial_of("neighbors", id)
 	var cn_num  := CodexCard.format_cn_serial(serial_num)
 
-	host.detail_serial.text = GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail.host_detail_serial_text") % [cn_num, grp]
+	host.detail_serial.text = GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail.host_detail_serial_text") % [cn_num, group_label]
 	host._refresh_page_counter()
 
 	var tier  := "unseen" if masked else ("boss" if blv >= 3 else "collected")
@@ -189,7 +187,7 @@ static func _refresh_neighbor_detail(host: Control, id: String, preserve_stage :
 	host._rendered_detail_key = detail_key
 	if not keep_stage:
 		host.habitat_stage.set_daylight(host.daylight)
-		host.habitat_stage.configure(Habitat.neighbor_habitat_key(grp), true, masked, not unlocked, tier, maxi(0, serial_num - 1))
+		host.habitat_stage.configure(Habitat.neighbor_habitat_key(group_id), true, masked, not unlocked, tier, maxi(0, serial_num - 1))
 		host.stage_actor.hide()
 		if host.stage_npc_portrait != null:
 			host.stage_npc_portrait.show()
@@ -205,7 +203,7 @@ static func _refresh_neighbor_detail(host: Control, id: String, preserve_stage :
 		host.detail_visit_btn.visible = unlocked
 
 	host.detail_name.text = GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail.host_detail_name_text") if masked else String(npc.get("name", ""))
-	var facts: Array = [["group", GameText.codex_ui("fact.category"), grp]]
+	var facts: Array = [["group", GameText.codex_ui("fact.category"), group_label]]
 	var notes: Array = []
 	if not masked:
 		facts.append(["title", GameText.codex_ui("fact.title"), String(npc.get("title", ""))])

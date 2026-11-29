@@ -18,6 +18,7 @@ extends RefCounted
 ## 逐关成长都不会互相污染。
 
 const Data = preload("res://scripts/models/game_data.gd")
+const CharacterNames = preload("res://scripts/models/character_names.gd")
 const Sim = preload("res://scripts/battle_core/point_circle/sim.gd")
 const Config = preload("res://scripts/battle_core/point_circle/config.gd")
 const StatMapper = preload("res://scripts/models/stat_mapper.gd")
@@ -69,6 +70,7 @@ const SLOTS := [Vector2i(0, 2), Vector2i(1, 2), Vector2i(0, 4), Vector2i(1, 4), 
 
 var _sim: RefCounted = null
 var _stage := -1
+var _stage_map := {}
 var _wave := 0
 var _elapsed := 0.0
 var _wave_elapsed := 0.0
@@ -172,6 +174,67 @@ static func index_of_id(id: String) -> int:
 		if stage_id_at(i) == id:
 			return i
 	return -1
+
+
+const LANDMARK_KINDS := ["outpost", "pass", "supply", "camp"]
+static var _map_rows: Array[Dictionary] = []
+
+
+static func _static_init() -> void:
+	preload("res://scripts/services/cache_registry.gd").register(clear_cache)
+
+
+static func clear_cache() -> void:
+	_map_rows.clear()
+
+
+## Both teams use the same campaign. Keep only fixed data here and give callers detached rows.
+static func _prepare_map_rows() -> void:
+	if not _map_rows.is_empty():
+		return
+	for index in total_stages():
+		var region := region_of(index)
+		var stage := stage_of(index)
+		var template := template_of(index)
+		var visuals: Array[String] = []
+		var monsters: Array = []
+		for wave in template.waves:
+			for enemy in wave.enemies:
+				var boss := bool(enemy.get("boss", false))
+				var visual := enemy_visual(index, String(enemy.class_id), boss)
+				if visual.is_empty() or visuals.has(visual):
+					continue
+				visuals.append(visual)
+				monsters.append({"visual": visual, "boss": boss, "name": CharacterNames.title(visual)})
+		monsters.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.boss and not b.boss)
+		var location := {
+			"id": stage_id_at(index), "label": stage_name_at(index), "route_index": index,
+			"landmark_id": stage_record(index).landmark,
+			"landmark_kind": "duel" if is_duel(index) else LANDMARK_KINDS[(stage - 1) % LANDMARK_KINDS.size()],
+			"duel": is_duel(index), "stage": stage, "region_index": region,
+			"region_name": String(Data.REGIONS[region].name), "region_color": Color(Data.REGIONS[region].color),
+			"waves": template.waves.size(), "description": String(template.get("desc", "")),
+			"terrain_name": String(MAPS[layout_id_at(index)].get("name", "")),
+			"enemy_visuals": visuals, "enemy_entries": monsters,
+		}
+		_map_rows.append({"location": location, "first": reward_for(index, true), "repeat": reward_for(index, false)})
+
+
+static func map_location(index: int, cleared: bool) -> Dictionary:
+	if index < 0 or index >= total_stages():
+		return {}
+	_prepare_map_rows()
+	var row := _map_rows[index]
+	var location: Dictionary = row.location.duplicate(true)
+	location.reward = row["repeat" if cleared else "first"].duplicate()
+	return location
+
+
+static func stage_monsters(index: int) -> Array:
+	if index < 0 or index >= total_stages():
+		return []
+	_prepare_map_rows()
+	return _map_rows[index].location.enemy_entries.duplicate(true)
 
 
 static func stage_list() -> Array:
@@ -562,15 +625,17 @@ func begin(stage_index: int, party: Array, roster: Array, random_seed := 0, cust
 		return errors
 	var definitions := _definitions()
 	errors.append_array(Config.validate_classes(definitions))
-	errors.append_array(Config.validate_map(map_of(stage_index)))
+	var stage_map := map_of(stage_index)
+	errors.append_array(Config.validate_map(stage_map))
 	if not errors.is_empty():
 		return errors
 	_stage = stage_index
+	_stage_map = stage_map
 	_party = party.duplicate()
 	_roster = roster
 	_unit_mods = unit_mods.duplicate(true) if unit_mods is Dictionary else {}
 	_slots = slots.duplicate(true)
-	_custom_placements = resolve_placements(map_of(stage_index), _party, _roster, _slots, custom_placements) if not custom_placements.is_empty() else {}
+	_custom_placements = resolve_placements(_stage_map, _party, _roster, _slots, custom_placements) if not custom_placements.is_empty() else {}
 	_wave = 0
 	_elapsed = 0.0
 	_wave_elapsed = 0.0
@@ -598,6 +663,10 @@ func begin(stage_index: int, party: Array, roster: Array, random_seed := 0, cust
 
 func active() -> bool:
 	return _stage >= 0 and not _finished and (_sim != null or _pause > 0.0)
+
+
+func finished() -> bool:
+	return _finished
 
 
 func drain_codex_events() -> Dictionary:
@@ -780,7 +849,7 @@ func _start_wave(index: int, random_seed: int) -> Array[String]:
 	var sim: RefCounted = Sim.new()
 	sim.include_impact_directions = true
 	sim.include_audio_release_ticks = true
-	var started: Array[String] = sim.start(map_of(_stage).duplicate(true), placements, definitions,
+	var started: Array[String] = sim.start(_stage_map.duplicate(true), placements, definitions,
 		{"random_seed": random_seed, "max_units": ExpeditionCatalog.MAX_UNITS,
 			"timeout": wave_limit(_stage) * BATTLE_TEMPO})
 	if started.is_empty():
@@ -856,14 +925,13 @@ func _drain() -> void:
 
 func snapshot() -> Dictionary:
 	var waves := wave_count(_stage)
-	var map_data: Dictionary = map_of(_stage) if _stage >= 0 else {}
 	var base := {"active": active(), "stage": _stage, "wave": _wave, "waves": waves,
 		"elapsed": _elapsed, "finished": _finished, "result": _result,
 		# 同归于尽打下来的关：结算要显示成"惨胜"，成就系统据此判定。
 		"mutual": _mutual,
 		"reward": reward_for(_stage, true) if _stage >= 0 else {},
 		# 地图原样交出去：界面要照 deployment 画部署带、照 terrain 画墙与固定位。
-		"map": map_data.duplicate(true),
+		"map": _stage_map.duplicate(true),
 		"stage_id": stage_id_at(_stage) if _stage >= 0 else "",
 		"stage_name": stage_name_at(_stage) if _stage >= 0 else "",
 		"region": region_of(maxi(0, _stage)), "stage_no": stage_of(maxi(0, _stage)),

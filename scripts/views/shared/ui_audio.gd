@@ -1,11 +1,10 @@
 extends Node
 ## Subtle procedural Japanese Foley UI audio (hinoki wood knock, washi rustle, lacquer stamp, soft temple chime).
-## Zero external audio assets; pre-synthesizes tiny 22.05kHz PCM buffers once and stays silent in headless runs.
+## Zero external audio assets; caches 22.05kHz PCM buffers on first playback and stays silent in headless runs.
 
 const CharacterFoley := preload("res://scripts/views/shared/character_foley.gd")
 var _actor_samples := {}
 const Foley := preload("res://scripts/views/shared/procedural_foley.gd")
-var variants := {}
 var _variant_index := {}
 const SAMPLE_RATE := 22050
 const BATTLE_REPORT_CUES := ["timeout_warning", "mutual_stamp", "timeout_drum", "wipe_drum", "battle_start", "battle_pause", "battle_resume"]
@@ -223,66 +222,67 @@ func _ready() -> void:
 	_is_headless = DisplayServer.get_name() == "headless"
 	if _is_headless:
 		return
-	_streams["seal"] = _build_seal_stamp()
-	_streams["chime"] = _build_soft_chime()
-	_streams["ema_hover"] = _build_ema_hover()
-	_streams["ema_tap"] = _build_ema_tap()
-	_streams["ema_blind_tap"] = _build_ema_blind_tap()
-	_streams["focus_tick"] = _build_focus_tick()
-	_streams["claim_celebrate"] = _build_claim_celebrate()
-	_streams["claim_secret"] = _build_claim_secret()
-	_streams["milestone_chime"] = _build_milestone_chime()
-	_streams["locked_thud"] = _build_locked_thud()
-	_streams["hall_hover"] = _build_hall_hover()
-	_streams["drawer_open"] = _build_drawer_slide(true)
-	_streams["drawer_close"] = _build_drawer_slide(false)
-	_streams["level_up"] = _build_level_up()
-	_streams["forge_anvil"] = _build_forge_anvil()
-	_streams["recruit_seal"] = _build_recruit_seal()
-	_streams["stair_up"] = _build_stair_step(true)
-	_streams["stair_down"] = _build_stair_step(false)
-	_streams["lantern_sway"] = _build_lantern_sway()
-	_streams["hearth_crackle"] = _build_hearth_crackle()
-	_streams["blade_ring"] = _build_blade_ring()
-	_streams["incense_chime"] = _build_incense_chime()
-	_streams["wave_drum"] = _build_wave_drum()
-	_streams["victory_stamp"] = _build_victory_stamp()
-	_streams["defeat_drum"] = _build_defeat_drum()
-	_streams["book_open"] = _build_book_open()
-	_streams["volume_turn"] = _build_volume_turn()
-	_streams["ink_brush"] = _build_ink_brush()
-	_streams["bolt_on"] = _build_wood_bolt(true)
-	_streams["bolt_off"] = _build_wood_bolt(false)
-	_streams["brass_latch"] = _build_brass_latch()
-	_streams["vernier_tick"] = _build_vernier_tick()
-	_streams["furnace_bellows"] = _build_furnace_bellows()
-	_streams["oil_brew"] = _build_oil_brew()
-	_streams["anvil_tink"] = _build_anvil_tink()
-	_streams["abacus_clack"] = _build_abacus_clack()
-	_streams["lucky_bell"] = _build_lucky_bell()
-	_streams["chest_latch"] = _build_chest_latch()
-	for kind in ["wood", "paper", "water", "blade_hit", "arrow_hit"]:
-		var bank := []
-		for index in 3:
-			bank.append(Foley.material(kind, index))
-		variants[kind] = bank
-		_streams[kind] = bank[0]
-	for kind in Foley.CONTACTS:
-		if kind in Foley.AMBIENT_CONTACTS:
-			continue
-		var bank := []
-		for index in 3:
-			bank.append(Foley.contacts(kind, index))
-		variants[kind] = bank
-		_streams[kind] = bank[0]
-	variants["page_flip"] = variants["paper"]
-	_streams["page_flip"] = _streams["paper"]
 	AudioService.ensure_buses()
 	for i in 8:
 		var player := AudioStreamPlayer.new()
 		player.bus = AudioService.resolve_bus(AudioService.BUS_UI)
 		add_child(player)
 		_players.append(player)
+
+func _stream_for(kind: String) -> AudioStreamWAV:
+	var source := "paper" if kind == "page_flip" else kind
+	if source in ["wood", "paper", "water", "blade_hit", "arrow_hit"] or Foley.CONTACTS.has(source):
+		var index := int(_variant_index.get(kind, 0))
+		_variant_index[kind] = (index + 1) % 3
+		var key := "%s/%d" % [source, index]
+		if not _streams.has(key):
+			_streams[key] = Foley.contacts(source, index) if Foley.CONTACTS.has(source) else Foley.material(source, index)
+		return _streams[key]
+	if not _streams.has(kind):
+		_streams[kind] = _build_cue(kind)
+	return _streams[kind]
+
+static func _build_cue(kind: String) -> AudioStreamWAV:
+	match kind:
+		"seal": return _build_seal_stamp()
+		"chime": return _build_soft_chime()
+		"ema_hover": return _build_ema_hover()
+		"ema_tap": return _build_ema_tap()
+		"ema_blind_tap": return _build_ema_blind_tap()
+		"focus_tick": return _build_focus_tick()
+		"claim_celebrate": return _build_claim_celebrate()
+		"claim_secret": return _build_claim_secret()
+		"milestone_chime": return _build_milestone_chime()
+		"locked_thud": return _build_locked_thud()
+		"hall_hover": return _build_hall_hover()
+		"drawer_open": return _build_drawer_slide(true)
+		"drawer_close": return _build_drawer_slide(false)
+		"level_up": return _build_level_up()
+		"forge_anvil": return _build_forge_anvil()
+		"recruit_seal": return _build_recruit_seal()
+		"stair_up": return _build_stair_step(true)
+		"stair_down": return _build_stair_step(false)
+		"lantern_sway": return _build_lantern_sway()
+		"hearth_crackle": return _build_hearth_crackle()
+		"blade_ring": return _build_blade_ring()
+		"incense_chime": return _build_incense_chime()
+		"wave_drum": return _build_wave_drum()
+		"victory_stamp": return _build_victory_stamp()
+		"defeat_drum": return _build_defeat_drum()
+		"book_open": return _build_book_open()
+		"volume_turn": return _build_volume_turn()
+		"ink_brush": return _build_ink_brush()
+		"bolt_on": return _build_wood_bolt(true)
+		"bolt_off": return _build_wood_bolt(false)
+		"brass_latch": return _build_brass_latch()
+		"vernier_tick": return _build_vernier_tick()
+		"furnace_bellows": return _build_furnace_bellows()
+		"oil_brew": return _build_oil_brew()
+		"anvil_tink": return _build_anvil_tink()
+		"abacus_clack": return _build_abacus_clack()
+		"lucky_bell": return _build_lucky_bell()
+		"chest_latch": return _build_chest_latch()
+	return null
 
 func set_enabled(value: bool) -> void:
 	enabled = value
@@ -292,12 +292,12 @@ func clear_requested_log() -> void:
 	recent_requested_kinds.clear()
 
 func play_preview() -> void:
-	if _is_headless or _players.is_empty() or not _streams.has("chime"):
+	if _is_headless or _players.is_empty():
 		return
 	var player := _pick_player(2)
 	if not player: return
 	player.bus = AudioService.resolve_bus(AudioService.BUS_MASTER)
-	player.stream = _streams["chime"]
+	player.stream = _stream_for("chime")
 	player.volume_db = -10.0
 	player.pitch_scale = 1.0
 	player.play()
@@ -455,10 +455,9 @@ func play(kind: String, volume_db := -16.0, bus := AudioService.BUS_UI, side := 
 	var actor_voice := kind.begins_with("actor:")
 	if actor_voice and (kind.get_slice_count(":") != 3 or not CharacterFoley.PROFILES.has(kind.get_slice(":", 1)) or kind.get_slice(":", 2).is_empty()):
 		return false
-	if _is_headless:
-		if not (actor_voice or kind in KNOWN_KINDS or (Foley.CONTACTS.has(kind) and kind not in Foley.AMBIENT_CONTACTS)):
-			return false
-	elif _players.is_empty() or (not actor_voice and not _streams.has(kind)):
+	if not (actor_voice or kind in KNOWN_KINDS or (Foley.CONTACTS.has(kind) and kind not in Foley.AMBIENT_CONTACTS)):
+		return false
+	if not _is_headless and _players.is_empty():
 		return false
 	var sfx := bus == AudioService.BUS_SFX
 	var ordinary_release := _is_ordinary_release(kind)
@@ -524,12 +523,8 @@ func play(kind: String, volume_db := -16.0, bus := AudioService.BUS_UI, side := 
 				_actor_samples.erase(_actor_samples.keys()[0])
 			_actor_samples[kind] = CharacterFoley.render(kind.get_slice(":", 1), kind.get_slice(":", 2))
 		player.stream = _actor_samples[kind]
-	elif variants.has(kind):
-		var index := int(_variant_index.get(kind, 0))
-		player.stream = variants[kind][index]
-		_variant_index[kind] = (index + 1) % variants[kind].size()
 	else:
-		player.stream = _streams[kind]
+		player.stream = _stream_for(kind)
 	if side != 0 and player.stream is AudioStreamWAV:
 		player.stream = _side_sample(player.stream, side)
 	if sfx:

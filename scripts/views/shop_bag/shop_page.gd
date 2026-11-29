@@ -766,7 +766,7 @@ func _fill_staples_shelves() -> void:
 	tally_col.add_child(tl)
 	var b_row := HBoxContainer.new()
 	b_row.add_theme_constant_override("separation", 5)
-	for bv in [1, 5]:
+	for bv in sel_row.quotes:
 		var nb := Button.new()
 		nb.text = "×%d" % int(bv)
 		ForgeButtons.style_bamboo_notch(nb, _staple_qty == int(bv))
@@ -779,21 +779,11 @@ func _fill_staples_shelves() -> void:
 	tally_col.add_child(b_row)
 	row.add_child(tally_col)
 
-	var total := int(sel_row.price) * _staple_qty
-	var have_gold := int(_shop.get("gold", 0))
-	var owned := int(sel_row.owned)
-	var reason := ""
-	if not bool(sel_row.unlocked):
-		reason = GameText.shop_bag_ui("shop_page.fill_staples_shelves.reason") % int(sel_row.camp)
-	elif owned >= BagShop.MAX_STACK:
-		reason = GameText.interface("bag_shop.snapshot_shop.extra_block_2")
-	elif owned + _staple_qty > BagShop.MAX_STACK:
-		reason = CopyCatalog.ACTION_ERRORS["bag_shop.stack_full"]
-	elif have_gold < total:
-		reason = GameText.shop_bag_ui("shop_page.fill_staples_shelves.reason_2", true) % (total - have_gold)
+	var quote: Dictionary = sel_row.quotes[_staple_qty]
+	var total := int(quote.gold_cost)
 	var sid := String(sel_row.id)
 	var sq := _staple_qty
-	_configure_seal(GameText.shop_bag_ui("shop_page.fill_staples_shelves") % sq, reason.is_empty(), GameText.shop_bag_ui("shop_page.fill_staples_shelves_2", true) % total, reason, func():
+	_configure_seal(GameText.shop_bag_ui("shop_page.fill_staples_shelves") % sq, bool(quote.ok), GameText.shop_bag_ui("shop_page.fill_staples_shelves_2", true) % total, String(quote.reason), func():
 		sound_requested.emit("focus_tick")
 		stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_daily_stall_2"))
 		stage.trigger_fx("staples", true)
@@ -1033,7 +1023,7 @@ func _fill_sell_counter() -> void:
 		secondary_slot.add_child(dup_btn)
 
 
-## ── 4. 行商特惠摊（仅行商集市日出现）：三笔限量急料 / 优率易货 / 珍品 ───────────────
+## ── 4. 行商特惠摊（仅集市日出现）：三笔限量急料 / 优率易货 / 珍品 ───────────────
 func _fill_caravan_stall() -> void:
 	var offers: Array = _camp_hub.get("caravan_offers", [])
 	if offers.is_empty():

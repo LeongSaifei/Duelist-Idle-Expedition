@@ -17,7 +17,7 @@
 
 ## 一键 QA 与基础命令
 
-运行 `python3 tools/run_qa.py` 或 `--full` 时，启动器复制当前工作区到临时项目，为该次运行建立独立的 `user://` 和导入缓存，并在结束时清理。工作区已有的 `override.cfg` 仅用于本地游戏，QA 使用自己的配置。全量验收先导入再运行回归；日常验收在缺少导入缓存时也先导入。`--static` 只运行 Python 门禁。可通过 `GODOT_BIN` 指定引擎。
+运行 `python3 tools/run_qa.py` 或 `--full` 时，启动器复制当前工作区到临时项目，为该次运行建立独立的 `user://` 和导入缓存，并在结束时清理。工作区已有的 `override.cfg` 仅用于本地游戏，QA 使用自己的配置。全量验收先导入再运行回归；日常验收在缺少导入缓存时也先导入。`--static` 只运行 Python 门禁。可通过 `GODOT_BIN` 指定引擎。每项门禁默认限时 180 秒，Godot 导入限时 300 秒，主回归套件限时 600 秒。超时计为该项失败并保留最后的输出，后续门禁继续运行。
 
 手工单跑下文的 Godot 命令、预览或截图时，使用专用测试副本，并在副本的 `override.cfg` 设置 `application/config/use_custom_user_dir=true` 和独立的 `application/config/custom_user_dir_name`。
 
@@ -26,6 +26,7 @@
 python3 tools/run_qa.py
 # 合并或重大改动前全量 QA（另含编辑器、导入、棋盘、背景与综合回归）
 python3 tools/run_qa.py --full
+python3 tools/run_qa.py --full --native
 ```
 
 按单项独立执行的基础命令：
@@ -47,6 +48,8 @@ git diff --check
 先在 `data/terms.json` 或实体所属记录修改术语，再运行 `python3 tools/check_glossary.py --write-docs` 生成词典表。CI 会在推送和拉取请求时检查生成区域及活跃文档。旧称或术语标记不一致时，按文件和行号修正文案，历史例外按术语规范处理。
 
 目录或素材变化时按上述顺序执行。GitHub Actions（`.github/workflows/validate.yml`）还会自动拦截误提交的 `.local/`、`.tools/`、`.godot/` 与打包产物，并执行归档哈希与背景资源检查。界面冒烟使用图形窗口；`--headless` 不能替代原生鼠标、桌面隐藏和系统托盘验收。
+
+完整桌面验收可在同一入口加 `--native`。它在隔离项目中依次运行原生鼠标、键盘冒烟，并对营地首帧和各个按需挂载的页面首次打开记录三次独立启动的中位数。运行时保持桌面解锁、游戏窗口无遮挡。
 
 原生键盘冒烟使用隔离存档，从功绩绘马、居所楼层、本阵主殿和远征双队编成等实际入口检查操作。默认的 `Godot --path . -- --smoke-test` 使用原生窗口鼠标输入，加 `--keyboard-smoke` 可复测键盘路径。两种完整运行都应输出 `UI_SMOKE_COMPLETE`、`failures=0` 并以 0 退出。可加 `--expedition-only` 单测正式远征地图的选关和出发按钮，测试会接收出发信号以免进入战斗；`--layout-only --interact` 在模拟屏幕尺寸下验证视口交互。
 

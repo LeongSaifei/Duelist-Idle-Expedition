@@ -7,7 +7,7 @@
 | 对照 | 听什么 |
 | --- | --- |
 | 重弩士、风行者、训鹰猎侠 | 重弩士有低弦和木机落响。风行者的第二式用更紧凑的连矢节奏。训鹰猎侠的弓击中夹有短促鹰鸣。 |
-| 地狱恶犬、天灾巫妖 | 分别比较各自的普通攻击和冥火吐息、极寒风暴。恶犬保留低吼并延长火息，巫妖保留高音碎冰并在施法末尾追加冰裂。 |
+| 喷火狱犬、霜巫妖 | 分别比较各自的普通攻击和火焰吐息、冰系施法。恶犬保留低吼并延长火息，巫妖保留高音碎冰并在施法末尾追加冰裂。 |
 | 本阵、历书、远征 | 用 `3` 和 `7` 对照庭院管乐与历书钟音。舆图按视口所在地域选曲，布阵和结算按关卡所属地域选曲。正在观看的战斗使用共用战斗曲。战场美术方案暂不参与配乐选择。 |
 
 ## 分轨与播放入口
@@ -30,15 +30,15 @@
 
 ## 新增或修改角色招式
 
-1. 从角色图录取完整造型 ID 和动画名。例如地狱恶犬的吐息键为 `actor:Monsters/Inferno/Hellhound:flame_breath`。同职业的角色可有不同造型，同一造型的 `attack`、`attack2` 和具名动画也可发出不同声音。中文名用于展示。[角色图录](../../assets/characters/gallery_catalog.json) · [角色名与招式说明](../../data/characters.json)
-2. 在 `CharacterFoley.PROFILES` 中登记主音色、副音色、基准频率（Hz）、节奏型，以及可选的进攻动画。地狱恶犬的配置为 `["growl", "flame", 146, "swell", "flame_breath"]`。音色键来自 `TIMBRES`，节奏键来自 `RHYTHMS`。节奏中的三元组依次是起音秒数、相对音高、力度。先让同职业角色在材质或节奏上拉开差别，再调音高。[角色拟音配方与合成](../../scripts/views/shared/character_foley.gd)
+1. 从角色图录取完整造型 ID 和动画名。例如喷火狱犬的吐息键为 `actor:Monsters/Inferno/Hellhound:flame_breath`。同职业的角色可有不同造型，同一造型的 `attack`、`attack2` 和具名动画也可发出不同声音。中文名用于展示。[角色图录](../../assets/characters/gallery_catalog.json) · [角色名与招式说明](../../data/characters.json)
+2. 在 `CharacterFoley.PROFILES` 中登记主音色、副音色、基准频率（Hz）、节奏型，以及可选的进攻动画。喷火狱犬的配置为 `["growl", "flame", 146, "swell", "flame_breath"]`。音色键来自 `TIMBRES`，节奏键来自 `RHYTHMS`。节奏中的三元组依次是起音秒数、相对音高、力度。先让同职业角色在材质或节奏上拉开差别，再调音高。[角色拟音配方与合成](../../scripts/views/shared/character_foley.gd)
 3. 战场在模拟出手序号更新后选择攻击动画。配置中的可选进攻动画须存在于该角色的 `SpriteFrames` 才会加入轮换。音效取本次实际动作，在出手时发声；箭击、甲片撞击或火球爆炸由后续命中事件触发。招式配音属于表现层，伤害与命中时机由模拟决定。治疗、格挡等图鉴演示动作可以单独试听。[动画选择](../../scripts/views/expedition/expedition_unit_canvas.gd) · [出手与命中](../../scripts/views/expedition/expedition_battle.gd) · [图鉴演示](../../scripts/views/codex/codex_page.gd)
 4. `UiAudio` 按造型与动作首次合成 22.05 kHz PCM，最多缓存 64 个角色动作音色。角色提示按总线与招式键分别冷却 110 毫秒。8 个音效播放器共享优先级：普通出手优先让位，连招或具名动作可压过普通出手，重击、首领提示和倒地更高，胜负提示最高。调整混音时同时试听一次独立演示和一次多人交锋。[播放、缓存与抢占](../../scripts/views/shared/ui_audio.gd)
 
 ## 新增场景配乐或器物音效
 
 - **配乐。** 在 `music_scores.gd` 的 `TRACKS` 中编写曲谱，并核对 `GameView._sync_audio_context()` 选用的地点键。每格是一个八分音符。主旋律与应答用正数表示 MIDI 音高，`0` 休止，`-1` 延音。场景曲的低音按根音偏移记谱，`-1` 休止，琶音与鼓点的格数须匹配拍号。战斗曲逐小节写钢琴、低音、风琴和弦、应答和鼓型，低音直接记 MIDI 音高，`0` 休止。场景曲以十六小节为一轮，可用 `loop: false` 播放一轮后收尾。战斗曲按波次进入不同乐句并循环。[乐谱及记谱说明](../../scripts/views/shared/music_scores.gd) · [合奏与打击乐](../../scripts/views/shared/music_ensemble.gd)
-- **器物。** 对连续接触的声音，在 `ProceduralFoley.CONTACTS` 编写各次接触的起音秒数、材质、力度和调音倍率。例如 `coin_spill` 有三次依次变轻的钱币碰响。此类音效启动时预生成三个变体。将动作接到页面已有的 `sound_requested`，并核对所属页面契约与路由。战场声音由 `play_expedition()` 分到 `SFX`，远征整备操作走 `UI`。[材质与接触序列](../../scripts/views/shared/procedural_foley.gd) · [本阵事件契约](../../scripts/contracts/camp_contract.gd)
+- **器物。** 对连续接触的声音，在 `ProceduralFoley.CONTACTS` 编写各次接触的起音秒数、材质、力度和调音倍率。例如 `coin_spill` 有三次依次变轻的钱币碰响。常用接触音轮换三个变体，每个变体在首次用到时合成并缓存。将动作接到页面已有的 `sound_requested`，并核对所属页面契约与路由。战场声音由 `play_expedition()` 分到 `SFX`，远征整备操作走 `UI`。[材质与接触序列](../../scripts/views/shared/procedural_foley.gd) · [本阵事件契约](../../scripts/contracts/camp_contract.gd)
 - **环境。** 营地与远征各有环境声后端。天气底噪、檐滴、雷声和地域声景从各自后端进入 `Ambient`，单独调低背景音乐仍能听清环境。[营地环境声](../../scripts/views/camp/camp_ambient_audio.gd) · [雷鸣](../../scripts/views/camp/camp_thunder.gd) · [远征环境声](../../scripts/views/expedition/expedition_ambient_audio.gd)
 
 ## 验收

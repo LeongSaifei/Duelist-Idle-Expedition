@@ -25,6 +25,8 @@ func run(tree: SceneTree,check: Callable) -> void:
  check.call(row.get_parsed_text()=="购入","resource: amount rows resolve glossary IDs in text-only labels too")
  host.free()
  var game:=Game.instantiate();tree.root.add_child(game)
+ check.call(game.codex_page == null and game.achievement_page == null, "camp shell does not mount the books")
+ game._navigate("codex")
  var gallery: Dictionary = game.character_library.entries
  check.call(is_same(gallery, game.expedition._library.entries) and is_same(gallery, game.pages.codex.library.entries), "mounted pages share one character gallery index")
  check.call(gallery.is_read_only() and gallery.values()[0].is_read_only(), "shared character gallery and its records are read-only")

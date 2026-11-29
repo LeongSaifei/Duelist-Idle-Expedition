@@ -150,7 +150,7 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 	check.call(game.pages.roster.get_node_or_null("Tabs") == null,
 		"codex ui: legacy tiny monster toggle inside residence is hidden")
 
-	var page = game.codex_page
+	var page = game._services().pages.mount_page("codex")
 	var heard_sounds: Array[String] = []
 	page.sound_requested.connect(func(kind: String): heard_sounds.append(kind))
 
@@ -175,7 +175,7 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 	check.call(unseen_card.habitat_rect.texture != null and unseen_card.actor.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST
 		and unseen_card.caption.text == "〇伍" and unseen_card.is_boss_entry and not unseen_card.state_tag.visible,
 		"codex ui: unseen boss rubbing plate renders clean NEAREST silhouette with quiet kanji plate serial")
-	check.call(defeated_card.caption.text == "潜伏者" and not defeated_card.state_tag.visible
+	check.call(defeated_card.caption.text == "泥底潜影" and not defeated_card.state_tag.visible
 		and (defeated_card.paper.get_theme_stylebox("panel") as StyleBoxFlat).border_width_top == 0,
 		"codex ui: collected regular specimen plate is borderless, omits redundant badges, and keeps centered title")
 
@@ -208,8 +208,10 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 		and is_equal_approx(bottom_rule.size.x, fact_grid.size.x)
 		and page.detail_story.get_global_rect().position.y > bottom_rule.get_global_rect().end.y,
 		"codex ui: a full-width rule separates the fact table from the story")
-	check.call(page.detail_story.visible and _fact(page.detail_stats_block, "kills") == "1"
-		and not _fact(page.detail_stats_block, "move").is_empty() and fact_grid.columns == 5
+	var infiltrator: Dictionary = preload("res://data/characters.json").data["Monsters/Swamp/Infiltrator"].profile
+	check.call(page.detail_story.visible and page.detail_story.text == String(infiltrator.story)
+		and _fact(page.detail_stats_block, "kills") == "1" and _fact(page.detail_stats_block, "role").is_empty()
+		and _fact(page.detail_stats_block, "move") == String(infiltrator.skill_name) and fact_grid.columns == 5
 		and page.find_child("DetailSubtitle", true, false) == null and page.find_child("QuoteBar", true, false) == null
 		and page.action_chips.size() >= 2 and page.action_chips.size() <= 3,
 		"codex ui: defeated monster unlocks unboxed editorial lore and at most 3 core action chips")
@@ -279,6 +281,11 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 	check.call(heard_sounds.has("page_flip") and not _fact(page.detail_stats_block, "team").is_empty()
 		and _fact(page.detail_stats_block, "status") == "已入队",
 		"codex audio & facts: opening a recorded hero emits page_flip and shows the team in the table")
+	var bulwark: Dictionary = preload("res://data/characters.json").data["Humans/Knight/Bulwark"].profile
+	check.call(_fact(page.detail_stats_block, "role").is_empty()
+		and _fact(page.detail_stats_block, "move") == String(bulwark.skill_name)
+		and page.detail_story.visible and page.detail_story.text == String(bulwark.story),
+		"codex ui: human entry shows its imported move and story without a role row or quotes around the narration")
 	# Verify Team B (乙队) heroes read presentation.teams accurately instead of falling back to 备战席
 	var snap_team_b := model.snapshot()
 	var teams_arr: Array = snap_team_b.get("teams", [])
@@ -379,8 +386,12 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 		and page.almanac_spread.phenomena_grid.get_child_count() == 12
 		and page.almanac_spread.tally_label.text == "7 / 53",
 		"codex almanac 8.1: opens cleanly in restrained 4-category layout with 季候天气 tab, pure 7 / 53 tally, and no redundant red dots")
-	check.call(_fact(page.almanac_spread.detail_facts, "status") == "当前" and not _fact(page.almanac_spread.detail_facts, "blessing").is_empty() and not _fact(page.almanac_spread.detail_facts, "description").is_empty() and not page.almanac_spread.lore_label.visible,
-		"codex almanac 8.1: active weather displays one status and explains its blessing and appearance in the table")
+	check.call(_fact(page.almanac_spread.detail_facts, "status") == "当前"
+		and not _fact(page.almanac_spread.detail_facts, "blessing").is_empty()
+		and _fact(page.almanac_spread.detail_facts, "description").is_empty()
+		and page.almanac_spread.lore_label.visible
+		and page.almanac_spread.lore_label.text == AlmanacCatalog.ENTRY_STORIES["phenomena:rainbow"],
+		"codex almanac: active weather shows its blessing in the table and the authored story below")
 	page.almanac_spread.select_entry("phenomena:blood_moon", false)
 	check.call(_fact(page.almanac_spread.detail_facts, "status") == "未遇见" and _fact(page.almanac_spread.detail_facts, "trigger").contains("十五")
 		and _fact(page.almanac_spread.detail_facts, "blessing").is_empty() and not page.almanac_spread.lore_label.visible and not _fact(page.almanac_spread.detail_facts, "lore").is_empty(),
@@ -400,6 +411,8 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 	check.call(page.almanac_spread.occasions_box.visible and page.almanac_spread.festivals_grid.get_child_count() == 8
 		and page.almanac_spread.events_grid.get_child_count() == 4,
 		"codex almanac 8.0: Occasions partitions 8 traditional festivals and 4 periodic camp events without scroll")
+	page.almanac_spread.select_entry("occasions:caravan_market", false)
+	check.call(page.almanac_spread.name_label.text == "集市", "codex uses the canonical camp event name")
 	check.call(not page.handle_escape() and page.almanac_spread.active_category == "occasions",
 		"codex almanac 8.0: Escape is left to the window from secondary climate categories")
 	# Diff-guard + mouse wheel stepping + Space pulse + direct Almanac jump
@@ -610,11 +623,11 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 	game._navigate("expedition")
 	game.expedition.set_battle({"map": Expedition.map_of(0), "waves": 1, "wave": 0, "units": [], "elapsed": 10.0,
 		"settlement": {"won": true, "gold": 10, "wood": 5, "metals": 0, "first_clear": true, "has_next": true,
-			"codex_new": [{"id": "Monsters/Undead/Scout", "name": "斥候", "kind": "defeated"}]}})
+			"codex_new": [{"id": "Monsters/Undead/Scout", "name": "骨哨", "kind": "defeated"}]}})
 	game.expedition.focus_team(0)
 	await tree.process_frame
 	var settle_btn: Button = game.expedition.battle_layer.settle_codex_button
-	check.call(settle_btn.visible and (settle_btn.text.contains("斥候") or settle_btn.accessibility_name.contains("斥候")),
+	check.call(settle_btn.visible and (settle_btn.text.contains("骨哨") or settle_btn.accessibility_name.contains("骨哨")),
 		"codex ui: battle settlement displays newly recorded codex monsters")
 	game.expedition.battle_layer.settle_codex_button.pressed.emit()
 	await tree.process_frame

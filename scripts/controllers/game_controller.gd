@@ -1,6 +1,5 @@
 extends RefCounted
 ## Coordinates injected gameplay, view and storage; owns no gameplay formulas.
-const GameModelScript = preload("res://scripts/models/game_model.gd")
 const Actions = preload("res://scripts/controllers/game_actions.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 signal exit_requested
@@ -50,6 +49,14 @@ func load_progress() -> void:
 		if int(offline_reward.get("seconds", 0)) > 0:
 			_queue_save()
 
+	if "calendar" in model:
+		_apply_gameplay_preferences(preferences.read())
+
+
+func _apply_gameplay_preferences(values: Dictionary, festival := "", event := "") -> void:
+	model.calendar.apply_gameplay_settings(values, festival, event)
+	model.calendar.normalize_gameplay_origin(float(model.state.game_seconds))
+
 
 ## 千分位。统一委托 CopyFormat，只在给玩家看的文案里用，数值本身不经过它。
 func _grouped(value: int) -> String:
@@ -62,6 +69,8 @@ func attach_view(value: Control, load_preferences := true) -> void:
 	services = _injected_services if _injected_services != null else AppServices.of(view)
 	if services != null and view.has_method("bind_services"):
 		view.bind_services(services)
+	if model.has_method("project_domains") and view.has_method("bind_snapshot_source"):
+		view.bind_snapshot_source(Callable(model, "project_domains"))
 	view.action_requested.connect(request_action)
 	view.save_requested.connect(save.bind(true))
 	view.new_game_requested.connect(new_game)
@@ -74,19 +83,16 @@ func attach_view(value: Control, load_preferences := true) -> void:
 		view.export_save_requested.connect(export_save_to_path)
 	if view.has_signal("import_save_requested"):
 		view.import_save_requested.connect(import_save_from_path)
-	if services != null and model.has_method("set_climate_blessing"):
-		services.bus.environment_changed.connect(_on_environment_changed)
-		_on_environment_changed(services.bus.last_environment)
 	model.changed.connect(_on_model_changed)
 	model.message.connect(view.show_message)
 	view.offline_reward = offline_reward.duplicate(true)
 	# 只有真的存在重置备份时才让"恢复"按钮亮起来，免得玩家点了才被告知没有备份。
-	view.restore_available = not saves.latest_reset_backup().is_empty()
-	if "backup_info" in view and saves.has_method("latest_reset_backup_info"):
-		view.backup_info = saves.latest_reset_backup_info()
+	_refresh_backup_info()
 	if load_preferences:
 		restoring_preferences = true
 		var stored: Dictionary = preferences.read()
+		if "calendar" in model:
+			_apply_gameplay_preferences(stored)
 		view.apply_preferences(stored)
 		restoring_preferences = false
 		# Anchor the first camp date even if the player never edits a setting.
@@ -103,25 +109,6 @@ func attach_view(value: Control, load_preferences := true) -> void:
 		view.show_message(pollution_notice)
 		pollution_notice = ""
 
-func _on_environment_changed(env: Dictionary) -> void:
-	var ctx: Dictionary = env.get("calendar_context", {})
-	if ctx.is_empty():
-		return
-	var blessing: Dictionary = ctx.get("blessing", {})
-	var prev_discount: float = model.recruit_discount_rate() if model.has_method("recruit_discount_rate") else 0.0
-	var prev_occasion := String(model.camp_calendar_context.get("occasion_id", "")) if "camp_calendar_context" in model else ""
-	model.set_climate_blessing(blessing)
-	if model.has_method("set_camp_calendar_context"):
-		var calendar := ctx.duplicate()
-		if int(calendar.day) < 1:
-			calendar.day = model.journey_day()
-		model.set_camp_calendar_context(calendar)
-	var next_discount: float = model.recruit_discount_rate() if model.has_method("recruit_discount_rate") else 0.0
-	var next_occasion := String(model.camp_calendar_context.get("occasion_id", "")) if "camp_calendar_context" in model else ""
-	if not is_equal_approx(prev_discount, next_discount) or prev_occasion != next_occasion:
-		refresh()
-
-
 func _on_model_changed() -> void:
 	if _action_depth == 0:
 		_queue_save()
@@ -134,12 +121,10 @@ func refresh() -> void:
 		return
 	_refresh_pending = false
 	if is_instance_valid(view):
-		var snapshot: Dictionary = model.snapshot()
-		# Other model scripts can supply projections outside the standard domains.
-		if model.get_script() == GameModelScript and view.has_method("render_model_snapshot"):
-			view.render_model_snapshot(snapshot, model.snapshot_revisions())
+		if model.has_method("project_domains") and view.has_method("refresh_model_projection"):
+			view.refresh_model_projection()
 		else:
-			view.render(snapshot)
+			view.render(model.snapshot())
 		view.update_progress(model.progress())
 
 
@@ -197,7 +182,7 @@ func tick(delta: float) -> void:
 
 
 func _queue_save(debounce := false) -> void:
-	if _is_economy_test_active():
+	if _is_economy_test_active() or not saves.writable:
 		return
 	if not _save_dirty:
 		_save_dirty = true
@@ -224,8 +209,9 @@ func save(explicit: bool) -> bool:
 			view.show_message(GameText.interface("game_controller.save"))
 		view.set_save_status(GameText.interface("game_controller.save_2"), false)
 		return false
+	var was_writable: bool = saves.writable
 	var result: Error = saves.write(model.export_state())
-	if result == OK:
+	if result == OK or not saves.writable:
 		_clear_pending_save()
 	else:
 		_save_dirty = true
@@ -235,11 +221,12 @@ func save(explicit: bool) -> bool:
 		var phase := String(saves.get("last_write_phase")) if "last_write_phase" in saves else ""
 		services.logger.warn(&"save", "Save write failed", {"error": int(result), "manual": explicit, "phase": phase})
 	var status := GameText.interface("game_controller.save.status") if result != OK else GameText.interface("game_controller.save_3") + Time.get_time_string_from_system()
-	if explicit:
+	if explicit or (was_writable and not saves.writable):
 		if result == OK:
 			view.show_message(GameText.interface("game_controller.save_4"))
 		else:
-			view.show_message(saves.warning if not saves.writable else GameText.interface("game_controller.save_5") % result)
+			var warning: String = saves.warning
+			view.show_message(warning if not saves.writable and not warning.is_empty() else GameText.interface("game_controller.save_5") % result)
 	view.set_save_status(status, result != OK)
 	return result == OK
 
@@ -263,46 +250,52 @@ func repair_test_pollution() -> void:
 	refresh()
 
 
-func new_game() -> void:
-	if _is_economy_test_active():
-		set_economy_test(false)
-	var initial: Dictionary = model.initial_state()
-	var result: Error = saves.replace_with_backup(model.export_state(), initial)
-	if result != OK:
-		view.show_message(saves.warning)
-		return
-	model.restore_state(initial)
-	_clear_pending_save()
-	offline_reward = {}
-	if is_instance_valid(view) and view.has_method("prepare_session_reset"):
-		view.prepare_session_reset()
-	session_reset.emit()
-	view.restore_available = true
+func _refresh_backup_info() -> void:
 	if "backup_info" in view and saves.has_method("latest_reset_backup_info"):
 		view.backup_info = saves.latest_reset_backup_info()
+		view.restore_available = not view.backup_info.is_empty()
+	else:
+		view.restore_available = not saves.latest_reset_backup().is_empty()
+
+
+func _official_progress() -> Dictionary:
+	var state: Dictionary = model.export_state()
+	if _is_economy_test_active():
+		model.ledger.restore_official_assets(state)
+	return state
+
+
+func _switch_session(state: Dictionary, notice: String) -> void:
+	_action_depth += 1
+	model.replace_session(state)
+	_clear_pending_save()
+	offline_reward = {}
+	if view.has_method("prepare_session_reset"):
+		view.prepare_session_reset()
+	session_reset.emit()
+	_action_depth -= 1
+	_refresh_backup_info()
 	refresh()
 	view.reset_session()
-	view.show_message(GameText.interface("game_controller.new_game"))
+	view.show_message(notice)
 
 
-## 恢复最近一次重置前的进度。失败时什么都不改——恢复本身不该变成第二次事故。
+func new_game() -> void:
+	var initial: Dictionary = model.initial_state()
+	if saves.replace_with_backup(_official_progress(), initial) != OK:
+		view.show_message(saves.warning)
+		return
+	_switch_session(initial, GameText.interface("game_controller.new_game"))
+
+
 func restore_backup() -> void:
 	var result: Dictionary = saves.restore_latest()
 	if not bool(result.ok):
+		_refresh_backup_info()
+		refresh()
 		view.show_message(String(result.reason))
 		return
-	model.restore_state(result.state)
-	_clear_pending_save()
-	offline_reward = {}
-	if is_instance_valid(view) and view.has_method("prepare_session_reset"):
-		view.prepare_session_reset()
-	session_reset.emit()
-	view.restore_available = not saves.latest_reset_backup().is_empty()
-	if "backup_info" in view and saves.has_method("latest_reset_backup_info"):
-		view.backup_info = saves.latest_reset_backup_info()
-	refresh()
-	view.reset_session()
-	view.show_message(GameText.interface("game_controller.restore_backup") % String(result.file).get_file())
+	_switch_session(result.state, GameText.interface("game_controller.restore_backup") % String(result.file).get_file())
 
 
 ## 导出当前正式进度为独立 JSON 文件（测试模式下阻止导出，避免导出污染数据）。
@@ -326,28 +319,25 @@ func import_save_from_path(src_path: String) -> bool:
 	if not saves.has_method("import_from_file"):
 		view.show_message(GameText.interface("game_controller.import_save_from_path"))
 		return false
-	if _is_economy_test_active():
-		set_economy_test(false)
-	var result: Dictionary = saves.import_from_file(src_path, model.export_state())
+	var result: Dictionary = saves.import_from_file(src_path, _official_progress())
 	if not bool(result.ok):
 		view.show_message(String(result.reason))
 		return false
-	model.restore_state(result.state)
-	_clear_pending_save()
-	offline_reward = {}
-	if is_instance_valid(view) and view.has_method("prepare_session_reset"):
-		view.prepare_session_reset()
-	session_reset.emit()
-	view.restore_available = not saves.latest_reset_backup().is_empty()
-	if "backup_info" in view and saves.has_method("latest_reset_backup_info"):
-		view.backup_info = saves.latest_reset_backup_info()
-	refresh()
-	view.reset_session()
-	view.show_message(GameText.interface("game_controller.import_save_from_path_2") % src_path.get_file())
+	_switch_session(result.state, GameText.interface("game_controller.import_save_from_path_2") % src_path.get_file())
 	return true
 
 func save_preferences(values: Dictionary) -> void:
-	if not restoring_preferences and preferences.write(values) != OK:
+	if restoring_preferences:
+		return
+	var stored := values.duplicate()
+	var preview: Array = stored.get("occasion_preview", ["", ""])
+	stored.erase("occasion_preview")
+	if "calendar" in model:
+		var previous: Dictionary = model.camp_calendar_context
+		_apply_gameplay_preferences(stored, preview[0], preview[1])
+		if previous != model.camp_calendar_context:
+			refresh()
+	if preferences.write(stored) != OK:
 		view.show_message(GameText.interface("game_controller.save_preferences"))
 
 func request_quit() -> void:
@@ -361,11 +351,11 @@ func request_quit() -> void:
 		view.show_modal(GameText.interface("game_controller.request_quit"), GameText.interface("game_controller.request_quit_2"), GameText.interface("game_controller.request_quit_3"), func(): exit_requested.emit(), true)
 
 func dispose() -> void:
-	if services != null and services.bus.environment_changed.is_connected(_on_environment_changed):
-		services.bus.environment_changed.disconnect(_on_environment_changed)
 	if model.changed.is_connected(_on_model_changed):
 		model.changed.disconnect(_on_model_changed)
 	if is_instance_valid(view):
+		if view.has_method("bind_snapshot_source"):
+			view.bind_snapshot_source(Callable())
 		if model.message.is_connected(view.show_message):
 			model.message.disconnect(view.show_message)
 		for pair in [[view.action_requested, request_action], [view.save_requested, save.bind(true)],

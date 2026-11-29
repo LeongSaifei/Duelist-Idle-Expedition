@@ -104,10 +104,9 @@ static func execute(model: RefCounted, action: String, id: String, option := "")
 			state.gold -= quote.cost
 			member.level += 1
 			model._ledger("out", "level", quote.cost, 0, CopyFormat.arrow_step(name, CopyFormat.level(int(member.level))))
-			model._refresh_stats(id)
 			model._check_achievements()
 			var suffix := GameText.interface("member_growth.execute.suffix") if int(member.level) >= Data.level_cap(int(state.camp)) else ""
-			model.message.emit(GameText.interface("member_growth.execute") % [name, member.level, suffix])
+			model.notify_message(GameText.interface("member_growth.execute") % [name, member.level, suffix])
 		"forge":
 			var mat_id := Data.forge_material(member)
 			if not model._spend_material(mat_id, quote.cost):
@@ -120,22 +119,21 @@ static func execute(model: RefCounted, action: String, id: String, option := "")
 			var mat_name := Data.material_name(mat_id)
 			model._ledger("out", "forge", quote.gold_cost, quote.cost if mat_id == "wood" else 0,
 				GameText.interface("member_growth.execute_2") % [name, member.gear, mat_name, quote.cost])
-			model._refresh_stats(id)
 			model._check_achievements()
-			model.message.emit(GameText.interface("member_growth.execute_3") % [name, member.gear, quote.gold_cost, quote.cost, mat_name])
+			model.notify_message(GameText.interface("member_growth.execute_3") % [name, member.gear, quote.gold_cost, quote.cost, mat_name])
 		"breakthrough":
 			state.metals = int(state.metals) - int(quote.cost)
 			member.broken = true
-			model.message.emit(GameText.interface("member_growth.execute_4") % name)
+			model.notify_message(GameText.interface("member_growth.execute_4") % name)
 			model._check_achievements()
 		"awaken":
 			state.metals = int(state.metals) - int(quote.cost)
 			member.awakened = true
-			model.message.emit(GameText.interface("member_growth.execute_5") % name)
+			model.notify_message(GameText.interface("member_growth.execute_5") % name)
 			model._check_achievements()
 		"spec":
 			member.spec = option
-			model.message.emit(GameText.interface("member_growth.execute_6") % [name, String(Data.spec_of(model.archetype_of(id), option).name)])
+			model.notify_message(GameText.interface("member_growth.execute_6") % [name, String(Data.spec_of(model.archetype_of(id), option).name)])
 			model._check_achievements()
-	model.changed.emit()
+	model.notify_changed()
 	return quote

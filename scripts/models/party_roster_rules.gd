@@ -180,7 +180,7 @@ static func set_formation_for_map(model: RefCounted, map_id: String, cells: Dict
 			var first_key := String(formations.keys()[0])
 			formations.erase(first_key)
 		formations[key] = cleaned
-	model.changed.emit()
+	model.notify_changed()
 
 
 static func clear_formation_for_map(model: RefCounted, map_id: String) -> void:
@@ -192,7 +192,7 @@ static func clear_formation_for_map(model: RefCounted, map_id: String) -> void:
 	if not formations.has(key):
 		return
 	formations.erase(key)
-	model.changed.emit()
+	model.notify_changed()
 
 
 static func can_join(model: RefCounted, team: int, id: String, slot := -1) -> Dictionary:
