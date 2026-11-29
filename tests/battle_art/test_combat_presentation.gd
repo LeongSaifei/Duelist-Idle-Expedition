@@ -207,6 +207,7 @@ func _check_impact_protocol() -> void:
 	var ordinary := preload("res://scripts/battle_core/point_circle/sim.gd").new()
 	var visual := preload("res://scripts/battle_core/point_circle/sim.gd").new()
 	visual.include_impact_directions=true
+	visual.include_audio_release_ticks=true
 	for sim in [ordinary,visual]:
 		sim.start(fixture.data.map,fixture.data.placements,fixture.data.classes,fixture.data.options)
 	var hits := 0
@@ -224,6 +225,10 @@ func _check_impact_protocol() -> void:
 		var events := visual.drain_events()
 		for event in events:
 			event.erase("release_index")
+			event.erase("release_tick")
+			if event.type == "hit":
+				event.erase("projectile_id")
+			event.erase("weight")
 			event.erase("heavy")
 			event.erase("recipients")
 			event.erase("heavy_recipients")
