@@ -28,46 +28,37 @@ static func paths_for(assets: Dictionary, characters: Dictionary, party: Array, 
 
 
 ## Resources stay retained by the caller through the synchronous start signal.
-static func prepare(tree: SceneTree, paths: Array[String], began: int,
-		is_current: Callable, report_progress: Callable) -> Result:
+static func prepare(tree: SceneTree, paths: Array[String], is_current: Callable) -> Result:
 	var result := Result.new()
-	await tree.process_frame
-	for i in paths.size():
-		if not _is_current(is_current):
-			return result
-		var path := paths[i]
+	var pending: Array[String] = []
+	var status := Status.READY
+	for path in paths:
+		var cached := ResourceLoader.get_cached_ref(path)
+		if cached != null:
+			result.resources.append(cached)
+			continue
 		if not ResourceLoader.exists(path):
 			continue
-		var progress: Array = []
-		var state := ResourceLoader.load_threaded_get_status(path, progress)
-		if state == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
-			if ResourceLoader.load_threaded_request(path) != OK:
-				result.status = Status.REQUEST_FAILED
-				return result
-			state = ResourceLoader.load_threaded_get_status(path, progress)
-		while state == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-			if not _is_current(is_current):
-				return result
-			var fraction := float(progress[0]) if not progress.is_empty() else 0.0
-			report_progress.call((i + fraction) / paths.size() * 100.0, -1, paths.size())
+		if ResourceLoader.load_threaded_request(path) != OK:
+			status = Status.REQUEST_FAILED
+			break
+		pending.append(path)
+
+	# Collect every request we submitted, even when the player has moved on.
+	while not pending.is_empty():
+		for i in range(pending.size() - 1, -1, -1):
+			var path := pending[i]
+			var state := ResourceLoader.load_threaded_get_status(path)
+			if state == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				continue
+			pending.remove_at(i)
+			var resource := ResourceLoader.load_threaded_get(path) if state != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE else null
+			if resource != null:
+				result.resources.append(resource)
+			elif status == Status.READY:
+				status = Status.LOAD_FAILED
+		if not pending.is_empty():
 			await tree.process_frame
-			state = ResourceLoader.load_threaded_get_status(path, progress)
-		if not _is_current(is_current):
-			return result
-		if state != ResourceLoader.THREAD_LOAD_LOADED:
-			result.status = Status.LOAD_FAILED
-			return result
-		result.resources.append(ResourceLoader.load_threaded_get(path))
-		report_progress.call(float(i + 1) / paths.size() * 100.0, i + 1, paths.size())
-		await tree.process_frame
-	while Time.get_ticks_msec() - began < 200:
-		if not _is_current(is_current):
-			return result
-		await tree.process_frame
-	if _is_current(is_current):
-		result.status = Status.READY
+	if is_current.is_valid() and bool(is_current.call()):
+		result.status = status
 	return result
-
-
-static func _is_current(check: Callable) -> bool:
-	return check.is_valid() and bool(check.call())

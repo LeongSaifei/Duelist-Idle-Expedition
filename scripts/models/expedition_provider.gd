@@ -610,7 +610,9 @@ func set_playback_speed(speed: float) -> void:
 	if is_equal_approx(playback_speed, clamped):
 		return
 	playback_speed = clamped
-	if run.active():
+	if _deploying:
+		_emit_deploy_snapshot()
+	elif run.active():
 		battle_changed.emit(_decorate_snapshot(run.snapshot()))
 
 func _decorate_snapshot(snap: Dictionary) -> Dictionary:

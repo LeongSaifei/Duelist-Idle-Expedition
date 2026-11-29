@@ -5,9 +5,9 @@
   "board": "pass",
   "waves": "wave_slot_4",
   "art": {
-    "theme": "art_mist_valley",
+    "theme": "art_overgrown",
     "effects": {
-      "profile": "dusk"
+      "profile": "night"
     }
   },
   "landmark": "expedition_ruins_camp",

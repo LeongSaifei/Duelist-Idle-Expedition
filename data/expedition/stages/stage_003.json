@@ -5,7 +5,7 @@
   "board": "camp_road",
   "waves": "wave_slot_3",
   "art": {
-    "theme": "art_tea_terraces"
+    "theme": "art_overgrown"
   },
   "landmark": "expedition_supply",
   "unlock": "previous",

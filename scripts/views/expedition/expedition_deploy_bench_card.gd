@@ -3,6 +3,7 @@ extends Button
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Library = preload("res://scripts/views/shared/character_library.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
+const HOVER_OUTLINE = preload("res://assets/ui/shaders/deploy_bench_outline.gdshader")
 
 ## 关卡内底部纯备战席单卡（高对比净和纸衬底 + 清晰大像素立绘 + 角色短名 + 原生拖入棋盘/双击快登）。
 signal quick_deploy_requested(hero_id: String)
@@ -13,9 +14,9 @@ var atk_range := 1.2
 var busy_label := ""
 var _stage := Control.new()
 var _actor := PixelActor.new()
-var _level_tag := Label.new()
 var _name_tag := Label.new()
 var _motion_enabled := true
+var _outline: ShaderMaterial
 
 func _init(library: Library, entry: Dictionary, motion: bool) -> void:
 	hero_id = str(entry.get("id", ""))
@@ -28,6 +29,7 @@ func _init(library: Library, entry: Dictionary, motion: bool) -> void:
 	custom_minimum_size = Vector2(68, 84)
 	focus_mode = Control.FOCUS_NONE
 	disabled = busy
+	set_meta("ui_custom_feedback", true)
 	mouse_default_cursor_shape = Control.CURSOR_FORBIDDEN if busy else Control.CURSOR_POINTING_HAND
 	# 完全去框：备战英雄直接无框立于天然浅桧木点将长栏的开阔空气中，辅以柔和晨光背晕确保暗色地形上轮廓一眼清晰
 	var empty := StyleBoxEmpty.new()
@@ -47,7 +49,6 @@ func _init(library: Library, entry: Dictionary, motion: bool) -> void:
 		if is_hovered() and not busy:
 			var hov_tex := _get_halo_texture("bench_hover", Color("f8df9c"), 0.36, 0.30)
 			_stage.draw_texture_rect(hov_tex, Rect2(cx - 32.0, 8.0, 64.0, 56.0), false)
-			_stage.draw_rect(Rect2(10.0, 60.0, s.x - 20.0, 2.0), Color("c48a3a", 0.82))
 		# 落在桧木长栏台面上的柔和脚底墨影
 		var sh_w := 30.0
 		_stage.draw_rect(Rect2((s.x - sh_w) * 0.5, 57.0, sh_w, 3.0), Color(0.20, 0.14, 0.08, 0.30 if not busy else 0.18)))
@@ -65,11 +66,14 @@ func _init(library: Library, entry: Dictionary, motion: bool) -> void:
 	_actor.set_motion_enabled(false)
 	if busy:
 		_actor.modulate = Color(0.68, 0.64, 0.58, 0.76)
+	else:
+		_outline = ShaderMaterial.new()
+		_outline.shader = HOVER_OUTLINE
+		_outline.set_shader_parameter("pixel_step", minf(2.0, library.pixel_density(vis)))
+		_actor.actor.frame_changed.connect(_sync_outline_frame)
 	add_child(_actor)
 
 	# 备战席单卡只显示立绘和木栏短名
-	_level_tag.visible = false
-
 	var hname := str(entry.get("name", hero_id))
 	_name_tag.text = busy_label if busy else hname
 	_name_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -85,11 +89,27 @@ func _init(library: Library, entry: Dictionary, motion: bool) -> void:
 
 	mouse_entered.connect(func():
 		if not busy:
+			_actor.actor.material = _outline
+			_sync_outline_frame()
 			_actor.set_motion_enabled(_motion_enabled)
 			_stage.queue_redraw())
 	mouse_exited.connect(func():
+		_actor.actor.material = null
 		_actor.set_motion_enabled(false)
 		_stage.queue_redraw())
+
+func _sync_outline_frame() -> void:
+	var sprite := _actor.actor
+	if sprite.material != _outline or sprite.sprite_frames == null:
+		return
+	var frame := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame) as AtlasTexture
+	var bounds := Vector4(0.0, 0.0, 1.0, 1.0)
+	if frame != null and frame.atlas != null:
+		var atlas_size := frame.atlas.get_size()
+		var start := frame.region.position / atlas_size
+		var end := frame.region.end / atlas_size
+		bounds = Vector4(start.x, start.y, end.x, end.y)
+	_outline.set_shader_parameter("frame_uv", bounds)
 
 func _gui_input(event: InputEvent) -> void:
 	if disabled:

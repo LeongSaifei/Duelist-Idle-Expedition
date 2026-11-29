@@ -30,7 +30,6 @@ signal deployment_cancel_requested
 signal redeploy_requested
 
 const ReportPresenter = preload("res://scripts/views/expedition/expedition_report_presenter.gd")
-const HudSpecs = preload("res://scripts/views/expedition/expedition_hud_specs.gd")
 const Hud = preload("res://scripts/views/expedition/expedition_battle_hud.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const DeployBenchCard = preload("res://scripts/views/expedition/expedition_deploy_bench_card.gd")
@@ -47,10 +46,11 @@ const PLAQUE_FONT = Specs.PLAQUE_FONT
 const HUD_IVORY = Specs.HUD_IVORY
 const HUD_INK = Specs.HUD_INK
 const TRACK_INK = Specs.TRACK_INK
-static var WAVE_CN := Specs.WAVE_CN
 
 var battle_view: Control
 var hud: PanelContainer
+var _hud_visual: Dictionary = {}
+var _hud_palette: Dictionary = {}
 var stage_label: Label
 var battle_notice: Label
 ## 关卡名旁边那一小块"一队 / 二队"。两支队伍可以同时在不同关卡上打，
@@ -65,7 +65,12 @@ var tug_of_war_bar: Control
 var _wave_track: StyleBoxFlat
 var _wave_fill: StyleBoxFlat
 var _wave_tween: Tween
-var controls_bar: PanelContainer
+var hud_status_face: VBoxContainer
+var controls_bar: HBoxContainer
+var wave_title: Label
+var _wave_notice_timer: Timer
+var _hud_face: Control
+var _hud_hovered := false
 var command_menu_available := false
 var map_button: Button
 var command_team_buttons: Array[Button] = []
@@ -80,16 +85,10 @@ var _inspect_tween: Tween
 var _inspect_visible := false
 var _last_snapshot: Dictionary = {}
 var pause_scrim: ColorRect
-var wave_banner: Control
-var _wave_banner_tween: Tween
-var wave_pause_banner: PanelContainer
-var wave_pause_label: Label
 var pause_banner: PanelContainer
 var pause_resume_button: Button
 var pause_redeploy_button: Button
 var deploy_dock: MarginContainer
-var deploy_reset_button: Button
-var deploy_start_button: Button
 var deploy_hint_label: Label
 var deploy_bench_panel: PanelContainer
 var deploy_bench_row: HBoxContainer
@@ -139,22 +138,17 @@ var _ending_tween: Tween
 var _stamp_tween: Tween
 var _unroll_tween: Tween
 var _shake_tween: Tween
-var _controls_tween: Tween
 var _motion_enabled := true
 var _current_speed := 1.0
 var _is_paused := false
-var _controls_hovered := false
-var _controls_focused := false
 var _retreat_armed := false
 var _retreat_arm_timer := 0.0
 var _primary_settle_button: Button
-var _last_banner_key := ""
 
 const FieldStandard = preload("res://scripts/views/expedition/expedition_hud_widgets.gd").FieldStandard
 const TugOfWarBar = preload("res://scripts/views/expedition/expedition_hud_widgets.gd").TugOfWarBar
 const AllyToken = preload("res://scripts/views/expedition/expedition_hud_widgets.gd").AllyToken
 const UnitInspectCard = preload("res://scripts/views/expedition/expedition_hud_widgets.gd").UnitInspectCard
-const WaveBanner = preload("res://scripts/views/expedition/expedition_hud_widgets.gd").WaveBanner
 
 const ScrollRoller = preload("res://scripts/views/expedition/expedition_report_canvas.gd").ScrollRoller
 const TriumphBanner = preload("res://scripts/views/expedition/expedition_report_canvas.gd").TriumphBanner
@@ -183,9 +177,8 @@ func _ready() -> void:
 	visibility_changed.connect(_check_ending_visibility)
 	get_window().visibility_changed.connect(_check_ending_visibility)
 	get_window().mouse_exited.connect(_set_command_menu_visible.bind(false))
-	visibility_changed.connect(func():
-		if not is_visible_in_tree():
-			_set_command_menu_visible(false))
+	get_window().visibility_changed.connect(_reset_hidden_hud)
+	visibility_changed.connect(_reset_hidden_hud)
 	set_process(false)
 
 
@@ -231,8 +224,7 @@ func _disarm_retreat() -> void:
 	_retreat_arm_timer = 0.0
 	if abort_button != null:
 		abort_button.text = GameText.battle_ui("expedition_provider.request_stage_4")
-		Hud._set_battle_control_ink(abort_button)
-		_sync_controls_alpha()
+		Hud._set_battle_control_ink(self, abort_button)
 
 
 func disarm_retreat_if_armed() -> bool:
@@ -243,6 +235,15 @@ func disarm_retreat_if_armed() -> bool:
 	return true
 
 
+func _on_primary_command_pressed() -> void:
+	if abort_button.disabled:
+		return
+	if _is_deploying:
+		deployment_confirm_requested.emit()
+	else:
+		_on_abort_pressed()
+
+
 func _on_abort_pressed() -> void:
 	if not _retreat_armed:
 		_retreat_armed = true
@@ -250,8 +251,7 @@ func _on_abort_pressed() -> void:
 		set_process(true)
 		if abort_button != null:
 			abort_button.text = GameText.battle_ui("expedition_battle_layer.on_abort_pressed.abort_button_text")
-			Hud._set_battle_control_ink(abort_button, true)
-			_sync_controls_alpha()
+			Hud._set_battle_control_ink(self, abort_button, true)
 		return
 	_disarm_retreat()
 	abort_requested.emit()
@@ -274,13 +274,8 @@ func _input(event: InputEvent) -> void:
 	if not visible or not is_visible_in_tree():
 		return
 	if event is InputEventMouseMotion and command_menu_available:
-		var local_event := make_input_local(event) as InputEventMouseMotion
-		var width := HudSpecs.COMMAND_TRAY_WIDTH
-		var bottom := HudSpecs.COMMAND_TRAY_TOP
-		if controls_bar.visible:
-			bottom += HudSpecs.COMMAND_TRAY_HEIGHT
-		var hover_region := Rect2((size.x - width) * 0.5, 0.0, width, bottom)
-		_set_command_menu_visible(hover_region.has_point(local_event.position))
+		var pointer := (hud.make_input_local(event) as InputEventMouseMotion).position
+		_set_command_menu_visible(Rect2(Vector2.ZERO, hud.size).has_point(pointer))
 	# Tap-to-skip settlement unroll animation cleanly!
 	if _settling and _ending_tween != null:
 		if (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) or (
@@ -310,8 +305,10 @@ func _input(event: InputEvent) -> void:
 		return
 	if _is_deploying:
 		if event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
-			if deploy_start_button == null or not deploy_start_button.disabled:
-				deployment_confirm_requested.emit()
+			var focus := get_viewport().gui_get_focus_owner()
+			if focus is Button and controls_bar.is_ancestor_of(focus) and focus != abort_button:
+				return
+			_on_primary_command_pressed()
 			get_viewport().set_input_as_handled()
 			return
 		return
@@ -325,24 +322,24 @@ func _input(event: InputEvent) -> void:
 
 
 func set_snapshot(snapshot: Dictionary) -> void:
+	var previous := _last_snapshot
 	_last_snapshot = snapshot
 	visible = not snapshot.is_empty()
 	if snapshot.is_empty():
-		_is_deploying = false
+		Hud._set_deploy_commands(self, false)
 		_bench_sig = ""
 		_hide_inspect_card(true)
 		_reset_ending()
 		_disarm_retreat()
 		_saw_combat = false
-		_last_banner_key = ""
 		battle_view.visible = false
 		battle_view.clear()
 		battle_notice.hide()
 		_reset_wave_highlight()
-		_hide_wave_banner()
 		hud.visible = false
 		command_menu_available = false
-		_set_command_menu_visible(false)
+		_set_command_menu_visible(false, true)
+		_clear_wave_notice()
 		if deploy_dock != null:
 			deploy_dock.visible = false
 		if deploy_feedback_pill != null:
@@ -351,8 +348,6 @@ func set_snapshot(snapshot: Dictionary) -> void:
 		_clear_ally_strip()
 		if pause_scrim != null:
 			pause_scrim.visible = false
-		if wave_pause_banner != null:
-			wave_pause_banner.visible = false
 		if pause_banner != null:
 			pause_banner.visible = false
 		settle_scrim.visible = false
@@ -362,7 +357,7 @@ func set_snapshot(snapshot: Dictionary) -> void:
 		return
 	battle_view.visible = true
 	battle_view.set_snapshot(snapshot)
-	_update_hud(snapshot)
+	Hud._update_hud(self, snapshot, previous)
 
 
 func set_motion_enabled(enabled: bool) -> void:
@@ -374,7 +369,7 @@ func set_motion_enabled(enabled: bool) -> void:
 		(settle_seal as TriumphBanner).set_motion_enabled(enabled)
 	if not enabled:
 		_reset_wave_highlight()
-		_hide_wave_banner()
+		Hud._present_hud_face(self, true)
 		if settle_sparks is TriumphBackdrop:
 			(settle_sparks as TriumphBackdrop).set_active(false)
 
@@ -407,27 +402,20 @@ func present_team_navigation(current_team: int, snapshots: Dictionary) -> void:
 	Hud.present_team_navigation(self, current_team, snapshots)
 
 
-func _set_command_menu_visible(show_menu: bool) -> void:
-	if controls_bar == null or controls_bar.visible == show_menu:
+func _set_command_menu_visible(hovered: bool, immediate := false) -> void:
+	if controls_bar == null or (hovered == _hud_hovered and not immediate):
 		return
-	controls_bar.visible = show_menu
-	if not show_menu:
-		_controls_hovered = false
-		_controls_focused = false
-		if _retreat_armed:
-			_disarm_retreat()
-	_sync_controls_alpha()
-	var bottom := HudSpecs.COMMAND_TRAY_TOP + HudSpecs.COMMAND_TRAY_HEIGHT if show_menu else HudSpecs.TOP_STRIP_BOTTOM
-	battle_notice.offset_top = bottom + 4
-	battle_notice.offset_bottom = battle_notice.offset_top + 26
-	wave_pause_banner.offset_top = bottom + 6
-	wave_pause_banner.offset_bottom = wave_pause_banner.offset_top + 26
-	wave_banner.offset_top = bottom + 12
-	wave_banner.offset_bottom = wave_banner.offset_top + 40
+	_hud_hovered = hovered
+	if not hovered and _retreat_armed:
+		_disarm_retreat()
+	Hud._present_hud_face(self, immediate)
 
 
-func _sync_controls_alpha() -> void:
-	Hud._sync_controls_alpha(self)
+func _reset_hidden_hud() -> void:
+	if not is_visible_in_tree() or not get_window().visible:
+		_set_command_menu_visible(false, true)
+		_clear_wave_notice()
+
 
 func _reset_wave_highlight() -> void:
 	Hud._reset_wave_highlight(self)
@@ -437,8 +425,8 @@ func _on_wave_arrived() -> void:
 	Hud._on_wave_arrived(self)
 
 
-func _hide_wave_banner() -> void:
-	Hud._hide_wave_banner(self)
+func _clear_wave_notice() -> void:
+	Hud._clear_wave_notice(self, true)
 
 
 ## 日本和风「手抄和纸战报笺」（与 confirmation_dialog.gd / 历书 / 图鉴 100% 同源）：
@@ -454,10 +442,6 @@ func _arrange_settlement() -> void:
 
 func _size_settlement_shade() -> void:
 	ReportPresenter._size_settlement_shade(self)
-
-
-func _update_hud(snapshot: Dictionary) -> void:
-	Hud._update_hud(self, snapshot)
 
 
 func _set_actions_enabled(enabled: bool) -> void:

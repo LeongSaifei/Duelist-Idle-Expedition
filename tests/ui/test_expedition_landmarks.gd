@@ -183,18 +183,26 @@ func run() -> void:
 	check(map._clock>clock and map._mist.get_shader_parameter("clock_seconds")==map._landscape.get_shader_parameter("clock_seconds"),"background light and foreground mist resume on one animation clock")
 	var starts: Array=[];page.start_requested.connect(func():starts.append(true))
 	await click(page.start_button)
-	check(page._departing and page.loading_overlay.visible and starts.is_empty(),"real pointer departure opens actual resource loading")
-	await click(page.loading_cancel,false);await create_timer(.25).timeout
-	check(not page._departing and starts.is_empty() and not provider.run.active(),"real pointer cancel prevents a delayed battle start")
+	check((page._departing or provider._deploying) and not provider.run.active(),
+		"real pointer departure prepares the chosen map before combat")
+	page.handle_back()
+	var starts_after_cancel := starts.size()
+	await create_timer(.25).timeout
+	check(not page._departing and starts.size() == starts_after_cancel and not provider.run.active(),
+		"closing preparation or deployment prevents a delayed battle start")
 	check(model.export_state()==before,"pointer preparation, map refresh and cancellation do not mutate gameplay state")
+	starts.clear()
 	window.size=Vector2i(1120,700);await frames(10)
 	check(window.get_visible_rect().encloses(page.start_button.get_global_rect()),"minimum window keeps the primary button inside the visible viewport")
 	await click(destination(map,5));await frames()
 	check(provider.stage_index==5,"minimum scrolled layout still selects a landmark with real input")
 	await click(page.start_button)
-	await click(page.start_button,false)
+	if not page.battle_running:
+		await click(page.start_button,false)
 	var deadline:=Time.get_ticks_msec()+6000
-	while not provider.run.active() and Time.get_ticks_msec()<deadline:await process_frame
+	while not provider._deploying and Time.get_ticks_msec()<deadline:await process_frame
+	if provider._deploying:
+		await click(page.battle_layer.abort_button)
 	check(starts.size()==1 and provider.run.active(),"minimum primary button starts exactly one battle even with a rapid second click")
 	provider.abort_run();await frames()
 	check(page.dashboard.visible and map.selected_id==Expedition.stage_id_at(5),"returning from battle restores the same illustrated route")

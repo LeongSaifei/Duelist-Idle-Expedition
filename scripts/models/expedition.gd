@@ -524,6 +524,7 @@ static func preview_deployment_snapshot(stage_index: int, party: Array, roster: 
 	var cells_info := deployable_cells(map_data)
 	var snap := {
 		"phase": "deploy",
+		"region": region_of(stage_index),
 		"map": map_data,
 		"units": units,
 		"projectiles": [],

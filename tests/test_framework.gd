@@ -106,7 +106,7 @@ class StubExpedition extends "res://scripts/contracts/expedition_module.gd":
 		starts += 1
 	func map_presentation() -> Dictionary:
 		return {"texture": null, "locations": [
-			{"id": "test-open", "label": "Test stage", "position": Vector2(0.25, 0.75), "available": true},
+			{"id": "test-open", "label": "关卡甲", "position": Vector2(0.25, 0.75), "available": true},
 			{"id": "test-locked", "position": Vector2(0.8, 0.2), "available": false}], "selected_id": selected}
 	func request_stage(id: String) -> void:
 		selected = id
@@ -209,6 +209,8 @@ func _test_injection(check: Callable) -> void:
 func _test_expedition(tree: SceneTree, check: Callable) -> void:
 	var page := ExpeditionPage.instantiate()
 	var status := FloatingStatus.instantiate()
+	page.hide()
+	status.hide()
 	tree.root.add_child(page)
 	tree.root.add_child(status)
 	var controller := ExpeditionController.new(page, status)

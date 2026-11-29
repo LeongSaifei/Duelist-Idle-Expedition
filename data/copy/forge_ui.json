@@ -60,7 +60,7 @@
 	"forge_page.fill_smelt_bench.doc_link_text": "提纯 Lv.%d ›",
 	"forge_page.fill_smelt_bench_3": "%s缺 %d",
 	"forge_page.fill_smelt_bench_4": "[[icon:gold]]缺 %d",
-	"forge_page.fill_smelt_bench.exchange": "%s −%d [[icon:gold]] −%d → %s +%d",
+	"forge_page.fill_smelt_bench.exchange": "%s %s %s [[icon:gold]] → %s %s",
 	"forge_page.fill_smelt_bench.fee_txt": "[[icon:gold]] %d",
 	"forge_page.fill_smelt_bench_5": "转",
 	"forge_page.fill_doctrines_scroll": "[[term:CAMPFIRE_NAME]] Lv.%d 后可[[term:VERBS/research]][[term:FORGE_STATIONS/doctrines]]",

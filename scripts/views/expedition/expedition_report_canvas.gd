@@ -36,7 +36,6 @@ const HUD_INK = Specs.HUD_INK
 const TRACK_INK = Specs.TRACK_INK
 
 
-static var WAVE_CN := Specs.WAVE_CN
 
 
 class ScrollRoller extends Control:

@@ -2,9 +2,26 @@
 
 [战斗导航](README.md) · [关卡美术编辑器](MAP_ART_EDITOR.md) · [战斗表现](COMBAT_PRESENTATION.md)
 
-50 个正式关卡共用 13 张布局与 30 套美术方案。每关独立选择布局与方案。布局决定尺寸、通行和驻守位置，方案决定玩家看见的地表、岸线、地标、背景和光照。第四关 `stage_004` 使用布局 `pass` 与方案 `art_reed_marsh`。同一方案放到无河布局上，湿岸与桥面会随实际地形调整。
+50 个正式关卡共用 13 张布局，美术库提供 30 套可选方案。布局决定尺寸、通行和驻守位置，方案决定地表、岸线、地标、背景和光照。同一方案放到无河布局上，湿岸与桥面会随实际地形调整。
 
-正式关卡按顺序编号，显示为第一关至第五十关。配置使用 `stage_NNN`、源布局 ID 和 `art_*` 方案 ID。所有逐关搭配及方案目录见 [关卡与美术 Excel](expedition_ids.xlsx)。
+正式关卡按顺序编号，显示为第一关至第五十关。配置使用 `stage_NNN`、源布局 ID 和 `art_*` 方案 ID。运行时以 [逐关配置](../../data/expedition/stages/) 为准。[关卡与美术 Excel](expedition_ids.xlsx)保留作历史编排参考。
+
+## 舆图地域与战场美术
+
+配置正式关卡时，从所在地域的下列方案中挑选，让进场后的地貌和氛围延续舆图。每个方案后标注当前使用它的关卡。此表是美术维护约定，编辑器和游戏仍允许使用美术库中的任意合法方案。每关可按需要独立调整光照和种子。
+
+| 舆图地域 | 对应的战场美术与当前关卡 |
+| --- | --- |
+| 风林（1–5） | 樱山薄雾 `art_spring_shrine`（1），林间山径 `art_summer_grove`（2、4），苔石旧径 `art_overgrown`（3、5） |
+| 秋原（6–10） | 垄田远丘 `art_hay_meadow`（6、8），连绵草坡 `art_wind_steppe`（7、9），白垩采台 `art_fossil_quarry`（10） |
+| 古迹（11–15） | 砂庭神社 `art_shrine`（11），苔石旧径 `art_overgrown`（12、14），秋岭古寺 `art_autumn_court`（13），月下石庭 `art_moonlit_shrine`（15） |
+| 苇泽（16–20） | 溪谷残院 `art_river_sanctuary`（16），湖汊与莲洲 `art_lotus_backwater`（17、19），苇沼栈庭 `art_reed_marsh`（18、20） |
+| 菌窟（21–25） | 幽菌石窟 `art_fungal_karst`（21–25） |
+| 晶洞（26–30） | 苍晶回廊 `art_crystal_depths`（26–30） |
+| 霜林（31–35） | 霜林哨庭 `art_frost_forest`（31、32、34、35），雪岭寒松 `art_winter_shrine`（33） |
+| 雪岭（36–40） | 冰瀑与刃脊 `art_glacial_cirque`（36、39），雪岭关台 `art_snow_pass`（37、40），雪岭寒松 `art_winter_shrine`（38） |
+| 岩谷（41–45） | 玄岩营垒 `art_basalt_rift`（41、43），玻岩断崖 `art_obsidian_flow`（42），破火山口 `art_cinder_caldera`（44、45） |
+| 古垒（46–50） | 古垒残垣 `art_ashen_fortress`（46、48、50），窑烟与陶土坡 `art_kiln_yard`（47、49） |
 
 ## 桥、陆路与岸线
 
@@ -73,18 +90,18 @@
 
 以下五张图覆盖全部 120 个组合。每行是一套方案，四列依次为清晨、白昼、黄昏和月夜。所有画面取自同一张曲流布局，固定战斗快照、镜头、种子和表现时钟。[对照图一](images/battle-lighting-1.jpg) · [对照图二](images/battle-lighting-2.jpg) · [对照图三](images/battle-lighting-3.jpg) · [对照图四](images/battle-lighting-4.jpg) · [对照图五](images/battle-lighting-5.jpg)
 
-### 六套新方案在正式关卡中的位置
+### 六套方案的材质识别点
 
 | 关卡 | 方案 | 材质与场景识别点 |
 | --- | --- | --- |
-| 第二十三关 | `art_lotus_backwater` | 压有浅弧纹的湿泥、沿水际生长的莲叶；风中起伏的莲梗呼应远处浅洲 |
-| 第二十四关 | `art_fossil_quarry` | 采石台的页层延伸至岛壁；倾斜岩板上露出有肋纹的螺旋化石 |
-| 第三十二关 | `art_paper_yard` | 竹帘编纹、晾纸架与抄纸框；纸张迎风掀动，桑林山坡间也有晒场 |
-| 第三十四关 | `art_tea_terraces` | 茶垄随山势弯曲，小径穿过茶园；岛缘有修剪过的茶树与采茶篓 |
+| 第十七、十九关 | `art_lotus_backwater` | 压有浅弧纹的湿泥、沿水际生长的莲叶；风中起伏的莲梗呼应远处浅洲 |
+| 第十关 | `art_fossil_quarry` | 采石台的页层延伸至岛壁；倾斜岩板上露出有肋纹的螺旋化石 |
+| 编辑器预览 | `art_paper_yard` | 竹帘编纹、晾纸架与抄纸框；纸张迎风掀动，桑林山坡间也有晒场 |
+| 编辑器预览 | `art_tea_terraces` | 茶垄随山势弯曲，小径穿过茶园；岛缘有修剪过的茶树与采茶篓 |
 | 第三十六关 | `art_glacial_cirque` | 蓝冰应力纹、断裂的冰唇和多面冰塔；刃脊在后景围成盆地 |
 | 第四十七关 | `art_kiln_yard` | 熟料碎片和炭灰散落在夯土地面，窑口带有局部火光，旁边堆着陶罐 |
 
-同一曲流布局、相同镜头，各用方案预设时段。正式关卡引用的布局可在 Excel 中查到。
+同一曲流布局、相同镜头，各用方案预设时段。正式关卡引用的布局见逐关配置的 `board` 字段。
 
 ![六套新增美术方案的全岛实机画面](images/battle-valleys.jpg)
 
