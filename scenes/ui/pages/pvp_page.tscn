@@ -6,7 +6,12 @@
 [ext_resource type="Script" path="res://scripts/views/shared/overlay_scroll_container.gd" id="overlay_scroll"]
 [ext_resource type="Script" path="res://scripts/views/expedition/pvp_page.gd" id="pvp_page_script"]
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="shared_6"]
-[ext_resource type="Texture2D" path="res://assets/icons/camp/party/icon.svg" id="samurai_party"]
+
+[ext_resource type="Script" path="res://scripts/views/shared/registered_icon.gd" id="registered_icon"]
+
+[sub_resource type="AtlasTexture" id="icon_samurai_party"]
+script = ExtResource("registered_icon")
+icon_id = "camp/party"
 
 [node name="PvpPage" type="VBoxContainer" unique_id=1031022020]
 layout_mode = 2
@@ -58,7 +63,7 @@ mouse_default_cursor_shape = 2
 metadata/game_action = {
 "method": "_open_expedition_party"
 }
-icon = ExtResource("samurai_party")
+icon = SubResource("icon_samurai_party")
 theme_override_constants/icon_max_width = 18
 expand_icon = true
 text = "@copy"

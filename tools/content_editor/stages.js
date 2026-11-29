@@ -410,6 +410,7 @@ export function editStage({
       [x, y, w, h] = record.landmark.rect,
       cut = node("div");
     cut.className = "landmark";
+    cut.style.backgroundImage = `url("/icon-image/${encodeURIComponent(record.landmark.key)}")`;
     cut.style.width = w + "px";
     cut.style.height = h + "px";
     cut.style.backgroundPosition = `-${x}px -${y}px`;

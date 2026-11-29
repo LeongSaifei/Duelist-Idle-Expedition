@@ -7,21 +7,65 @@
 [ext_resource type="Script" path="res://scripts/views/shared/settings_page.gd" id="script"]
 [ext_resource type="Script" path="res://scripts/views/shared/settings_folio_art.gd" id="folio_art"]
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="theme"]
-[ext_resource type="Texture2D" path="res://assets/icons/system/restore/icon.svg" id="restore"]
-[ext_resource type="Texture2D" path="res://assets/icons/system/compact/icon.svg" id="compact"]
-[ext_resource type="Texture2D" path="res://assets/icons/system/save/icon.svg" id="save"]
-[ext_resource type="Texture2D" path="res://assets/icons/system/exit/icon.svg" id="exit"]
-[ext_resource type="Texture2D" path="res://assets/icons/controls/book/icon.svg" id="book"]
-[ext_resource type="Texture2D" path="res://assets/icons/system/display/icon.svg" id="display"]
-[ext_resource type="Texture2D" path="res://assets/icons/system/pin/icon.svg" id="pin"]
-[ext_resource type="Texture2D" path="res://assets/icons/system/motion/icon.svg" id="motion"]
-[ext_resource type="Texture2D" path="res://assets/icons/system/reset/icon.svg" id="reset"]
-[ext_resource type="Texture2D" path="res://assets/icons/system/tools/icon.svg" id="tools"]
-[ext_resource type="Texture2D" path="res://assets/icons/system/folder/icon.svg" id="folder"]
-[ext_resource type="Texture2D" path="res://assets/icons/system/history/icon.svg" id="clock"]
-[ext_resource type="Texture2D" path="res://assets/icons/system/move/icon.svg" id="move"]
-[ext_resource type="Texture2D" path="res://assets/icons/system/eye/icon.svg" id="eye"]
-[ext_resource type="Script" path="res://assets/icons/almanac/weather_icon.gd" id="weather_icon"]
+[ext_resource type="Script" path="res://scripts/views/shared/weather_badge.gd" id="weather_icon"]
+
+[ext_resource type="Script" path="res://scripts/views/shared/registered_icon.gd" id="registered_icon"]
+
+[sub_resource type="AtlasTexture" id="icon_restore"]
+script = ExtResource("registered_icon")
+icon_id = "system/restore"
+
+[sub_resource type="AtlasTexture" id="icon_compact"]
+script = ExtResource("registered_icon")
+icon_id = "system/compact"
+
+[sub_resource type="AtlasTexture" id="icon_save"]
+script = ExtResource("registered_icon")
+icon_id = "system/save"
+
+[sub_resource type="AtlasTexture" id="icon_exit"]
+script = ExtResource("registered_icon")
+icon_id = "system/exit"
+
+[sub_resource type="AtlasTexture" id="icon_book"]
+script = ExtResource("registered_icon")
+icon_id = "controls/book"
+
+[sub_resource type="AtlasTexture" id="icon_display"]
+script = ExtResource("registered_icon")
+icon_id = "system/display"
+
+[sub_resource type="AtlasTexture" id="icon_pin"]
+script = ExtResource("registered_icon")
+icon_id = "system/pin"
+
+[sub_resource type="AtlasTexture" id="icon_motion"]
+script = ExtResource("registered_icon")
+icon_id = "system/motion"
+
+[sub_resource type="AtlasTexture" id="icon_reset"]
+script = ExtResource("registered_icon")
+icon_id = "system/reset"
+
+[sub_resource type="AtlasTexture" id="icon_tools"]
+script = ExtResource("registered_icon")
+icon_id = "system/tools"
+
+[sub_resource type="AtlasTexture" id="icon_folder"]
+script = ExtResource("registered_icon")
+icon_id = "system/folder"
+
+[sub_resource type="AtlasTexture" id="icon_clock"]
+script = ExtResource("registered_icon")
+icon_id = "system/history"
+
+[sub_resource type="AtlasTexture" id="icon_move"]
+script = ExtResource("registered_icon")
+icon_id = "system/move"
+
+[sub_resource type="AtlasTexture" id="icon_eye"]
+script = ExtResource("registered_icon")
+icon_id = "system/eye"
 
 [node name="SettingsPage" type="BoxContainer" unique_id=1207242942]
 script = ExtResource("script")
@@ -70,7 +114,7 @@ theme_type_variation = "QuietButton"
 custom_minimum_size = Vector2(0, 36)
 mouse_default_cursor_shape = 2
 texture_filter = 1
-icon = ExtResource("display")
+icon = SubResource("icon_display")
 expand_icon = true
 theme_override_constants/icon_max_width = 18
 text = "@copy"
@@ -81,7 +125,7 @@ theme_type_variation = "QuietButton"
 custom_minimum_size = Vector2(0, 36)
 mouse_default_cursor_shape = 2
 texture_filter = 1
-icon = ExtResource("clock")
+icon = SubResource("icon_clock")
 expand_icon = true
 theme_override_constants/icon_max_width = 18
 text = "@copy"
@@ -92,7 +136,7 @@ theme_type_variation = "QuietButton"
 custom_minimum_size = Vector2(0, 36)
 mouse_default_cursor_shape = 2
 texture_filter = 1
-icon = ExtResource("save")
+icon = SubResource("icon_save")
 expand_icon = true
 theme_override_constants/icon_max_width = 18
 text = "@copy"
@@ -103,7 +147,7 @@ theme_type_variation = "QuietButton"
 custom_minimum_size = Vector2(0, 36)
 mouse_default_cursor_shape = 2
 texture_filter = 1
-icon = ExtResource("book")
+icon = SubResource("icon_book")
 expand_icon = true
 theme_override_constants/icon_max_width = 18
 text = "@copy"
@@ -114,7 +158,7 @@ theme_type_variation = "QuietButton"
 custom_minimum_size = Vector2(0, 36)
 mouse_default_cursor_shape = 2
 texture_filter = 1
-icon = ExtResource("tools")
+icon = SubResource("icon_tools")
 expand_icon = true
 theme_override_constants/icon_max_width = 18
 text = "@copy"
@@ -189,7 +233,7 @@ theme_override_constants/separation = 10
 
 [node name="Icon" type="TextureRect" parent="Main/Body/Pages/Display/Content/Scale"]
 layout_mode = 2
-texture = ExtResource("display")
+texture = SubResource("icon_display")
 texture_filter = 1
 expand_mode = 1
 stretch_mode = 5
@@ -275,7 +319,7 @@ theme_override_constants/separation = 10
 
 [node name="Icon" type="TextureRect" parent="Main/Body/Pages/Display/Content/Pinned"]
 layout_mode = 2
-texture = ExtResource("pin")
+texture = SubResource("icon_pin")
 texture_filter = 1
 expand_mode = 1
 stretch_mode = 5
@@ -331,7 +375,7 @@ theme_override_constants/separation = 10
 
 [node name="Icon" type="TextureRect" parent="Main/Body/Pages/Display/Content/Motion"]
 layout_mode = 2
-texture = ExtResource("motion")
+texture = SubResource("icon_motion")
 texture_filter = 1
 expand_mode = 1
 stretch_mode = 5
@@ -558,7 +602,7 @@ theme_type_variation = "CaptionButton"
 custom_minimum_size = Vector2(0, 26)
 mouse_default_cursor_shape = 2
 texture_filter = 1
-icon = ExtResource("reset")
+icon = SubResource("icon_reset")
 expand_icon = true
 theme_override_constants/icon_max_width = 14
 theme_override_constants/h_separation = 5
@@ -575,7 +619,7 @@ layout_mode = 2
 custom_minimum_size = Vector2(0, 36)
 mouse_default_cursor_shape = 2
 texture_filter = 1
-icon = ExtResource("restore")
+icon = SubResource("icon_restore")
 expand_icon = true
 theme_override_constants/icon_max_width = 16
 theme_override_constants/h_separation = 7
@@ -587,7 +631,7 @@ layout_mode = 2
 custom_minimum_size = Vector2(0, 36)
 mouse_default_cursor_shape = 2
 texture_filter = 1
-icon = ExtResource("compact")
+icon = SubResource("icon_compact")
 expand_icon = true
 theme_override_constants/icon_max_width = 16
 theme_override_constants/h_separation = 7
@@ -599,7 +643,7 @@ layout_mode = 2
 custom_minimum_size = Vector2(0, 36)
 mouse_default_cursor_shape = 2
 texture_filter = 1
-icon = ExtResource("eye")
+icon = SubResource("icon_eye")
 expand_icon = true
 theme_override_constants/icon_max_width = 16
 theme_override_constants/h_separation = 7
@@ -639,7 +683,7 @@ theme_type_variation = "CaptionButton"
 custom_minimum_size = Vector2(0, 26)
 mouse_default_cursor_shape = 2
 texture_filter = 1
-icon = ExtResource("clock")
+icon = SubResource("icon_clock")
 expand_icon = true
 theme_override_constants/icon_max_width = 14
 theme_override_constants/h_separation = 5
@@ -790,7 +834,7 @@ theme_type_variation = "CaptionButton"
 custom_minimum_size = Vector2(0, 26)
 mouse_default_cursor_shape = 2
 texture_filter = 1
-icon = ExtResource("restore")
+icon = SubResource("icon_restore")
 expand_icon = true
 theme_override_constants/icon_max_width = 14
 theme_override_constants/h_separation = 5
@@ -1230,7 +1274,7 @@ theme_type_variation = "CaptionButton"
 custom_minimum_size = Vector2(0, 26)
 mouse_default_cursor_shape = 2
 texture_filter = 1
-icon = ExtResource("folder")
+icon = SubResource("icon_folder")
 expand_icon = true
 theme_override_constants/icon_max_width = 14
 theme_override_constants/h_separation = 4
@@ -1276,7 +1320,7 @@ theme_type_variation = "PrimaryButton"
 custom_minimum_size = Vector2(0, 36)
 mouse_default_cursor_shape = 2
 texture_filter = 1
-icon = ExtResource("save")
+icon = SubResource("icon_save")
 expand_icon = true
 theme_override_constants/icon_max_width = 16
 theme_override_constants/h_separation = 7
@@ -1288,7 +1332,7 @@ layout_mode = 2
 custom_minimum_size = Vector2(0, 36)
 mouse_default_cursor_shape = 2
 texture_filter = 1
-icon = ExtResource("exit")
+icon = SubResource("icon_exit")
 expand_icon = true
 theme_override_constants/icon_max_width = 16
 theme_override_constants/h_separation = 7
@@ -1340,7 +1384,7 @@ size_flags_horizontal = 0
 custom_minimum_size = Vector2(0, 36)
 mouse_default_cursor_shape = 2
 texture_filter = 1
-icon = ExtResource("restore")
+icon = SubResource("icon_restore")
 expand_icon = true
 theme_override_constants/icon_max_width = 16
 theme_override_constants/h_separation = 7
@@ -1384,7 +1428,7 @@ theme_type_variation = "DangerButton"
 custom_minimum_size = Vector2(0, 36)
 mouse_default_cursor_shape = 2
 texture_filter = 1
-icon = ExtResource("reset")
+icon = SubResource("icon_reset")
 expand_icon = true
 theme_override_constants/icon_max_width = 16
 theme_override_constants/h_separation = 7
@@ -1780,7 +1824,7 @@ texture_filter = 1
 
 [node name="Icon" type="TextureRect" parent="Main/Body/Pages/Controls/Content/ActionCards/WindowCard/Body/2/KeySlot/KeyIcon"]
 layout_mode = 2
-texture = ExtResource("move")
+texture = SubResource("icon_move")
 texture_filter = 1
 expand_mode = 1
 stretch_mode = 5
@@ -1812,7 +1856,7 @@ texture_filter = 1
 
 [node name="Icon" type="TextureRect" parent="Main/Body/Pages/Controls/Content/ActionCards/WindowCard/Body/3/KeySlot/KeyIcon"]
 layout_mode = 2
-texture = ExtResource("compact")
+texture = SubResource("icon_compact")
 texture_filter = 1
 expand_mode = 1
 stretch_mode = 5
@@ -1866,7 +1910,7 @@ layout_mode = 2
 custom_minimum_size = Vector2(0, 36)
 mouse_default_cursor_shape = 2
 texture_filter = 1
-icon = ExtResource("tools")
+icon = SubResource("icon_tools")
 expand_icon = true
 theme_override_constants/icon_max_width = 16
 theme_override_constants/h_separation = 7
@@ -1879,7 +1923,7 @@ layout_mode = 2
 custom_minimum_size = Vector2(0, 36)
 mouse_default_cursor_shape = 2
 texture_filter = 1
-icon = ExtResource("folder")
+icon = SubResource("icon_folder")
 expand_icon = true
 theme_override_constants/icon_max_width = 16
 theme_override_constants/h_separation = 7
@@ -1892,7 +1936,7 @@ layout_mode = 2
 custom_minimum_size = Vector2(0, 36)
 mouse_default_cursor_shape = 2
 texture_filter = 1
-icon = ExtResource("restore")
+icon = SubResource("icon_restore")
 expand_icon = true
 theme_override_constants/icon_max_width = 16
 theme_override_constants/h_separation = 7

@@ -377,6 +377,8 @@ func _sync_visible() -> void:
 				marker.double_clicked.connect(_quick_launch_marker.bind(marker))
 				marker.focus_entered.connect(_focus_marker.bind(marker))
 				add_child(marker)
+				# GUI hit testing follows tree order. Keep new pins below the map controls.
+				move_child(marker, _foreground.get_index())
 		marker.set_meta("location_id",id);marker.set_meta("route_index",i)
 		marker.entry=entry;marker.selected=id==selected_id;marker.ordinal=i+1
 		marker.frontier = (id == _frontier_id and not bool(entry.get("cleared", false)))

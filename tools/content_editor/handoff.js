@@ -47,7 +47,7 @@ export function buildHandoff(entries, selected, notes) {
       "## 图标",
       "",
       "- 用条目的名称、用途、说明和现用图标 ID 确定图案。可复用符合语义的图标。需要新图时，用可用的图像生成工具做候选，保留原图并检查透明背景、和风像素风格及实际使用尺寸。以 `docs/ASSET_ORGANIZATION.md`、`assets/icons/README.md` 和对应素材包为准。",
-      "- 物品图标按 32×32 预览，按稳定的 `icon_id` 绑定。可从 `assets/icons/items/pack.json` 找到图集映射，参考 `tools/ui/generate_item_and_shop_art.py` 的像素画布与输出约定。该脚本会重建图集和商铺素材，仅在需要同步重建时运行。",
+      "- 新图按用途放在 assets/icons/ 后运行 python3 tools/icons/build_icon_index.py；物品选择器使用 items/ 下的正式 ID，普通图片和图集切片均可预览并保存。",
       "- 通用 SVG 及帧图可复用 `tools/icons/generate_samurai_icons.py` 和 `tools/icons/build_samurai_icon_animations.py`。功绩徽章、历书印章与远征地标先核对各自清单和生成器。",
     );
   }

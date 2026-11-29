@@ -5,10 +5,24 @@
 
 [ext_resource type="Script" path="res://scripts/views/camp/offline_receipt.gd" id="receipt"]
 [ext_resource type="StyleBox" path="res://assets/ui/samurai/paper_12.tres" id="paper"]
-[ext_resource type="Texture2D" path="res://assets/icons/resources/gold/icon.svg" id="coin"]
-[ext_resource type="Texture2D" path="res://assets/icons/resources/wood/icon.svg" id="wood"]
-[ext_resource type="Texture2D" path="res://assets/icons/resources/reward/icon.svg" id="reward"]
-[ext_resource type="Texture2D" path="res://assets/icons/camp/camp/icon.svg" id="camp"]
+
+[ext_resource type="Script" path="res://scripts/views/shared/registered_icon.gd" id="registered_icon"]
+
+[sub_resource type="AtlasTexture" id="icon_coin"]
+script = ExtResource("registered_icon")
+icon_id = "resources/gold"
+
+[sub_resource type="AtlasTexture" id="icon_wood"]
+script = ExtResource("registered_icon")
+icon_id = "resources/wood"
+
+[sub_resource type="AtlasTexture" id="icon_reward"]
+script = ExtResource("registered_icon")
+icon_id = "resources/reward"
+
+[sub_resource type="AtlasTexture" id="icon_camp"]
+script = ExtResource("registered_icon")
+icon_id = "camp/camp"
 
 [node name="OfflineReceipt" type="VBoxContainer"]
 visible = false
@@ -28,7 +42,7 @@ theme_override_constants/separation = 8
 texture_filter = 1
 layout_mode = 2
 custom_minimum_size = Vector2(22, 22)
-texture = ExtResource("reward")
+texture = SubResource("icon_reward")
 expand_mode = 1
 stretch_mode = 5
 mouse_filter = 2
@@ -80,7 +94,7 @@ texture_filter = 1
 custom_minimum_size = Vector2(26, 26)
 layout_mode = 2
 size_flags_horizontal = 4
-texture = ExtResource("coin")
+texture = SubResource("icon_coin")
 expand_mode = 1
 stretch_mode = 5
 mouse_filter = 2
@@ -117,7 +131,7 @@ texture_filter = 1
 custom_minimum_size = Vector2(26, 26)
 layout_mode = 2
 size_flags_horizontal = 4
-texture = ExtResource("wood")
+texture = SubResource("icon_wood")
 expand_mode = 1
 stretch_mode = 5
 mouse_filter = 2
@@ -145,7 +159,7 @@ texture_filter = 1
 layout_mode = 2
 custom_minimum_size = Vector2(44, 44)
 size_flags_vertical = 4
-texture = ExtResource("camp")
+texture = SubResource("icon_camp")
 expand_mode = 1
 stretch_mode = 5
 mouse_filter = 2

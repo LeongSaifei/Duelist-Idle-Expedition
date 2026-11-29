@@ -230,13 +230,16 @@ func set_concealed(enabled: bool) -> void:
 	dock_positions[_mode_key()] = dock.position
 	var old_bottom_left := dock.position + Vector2i(0, dock.size.y)
 	concealed = enabled
+	if not concealed:
+		_apply_conceal(false)
 	var key := _mode_key()
 	var screen := _screen_at_position(dock_positions[key]) if dock_positions.has(key) else _screen(dock)
 	signatures.erase(dock)
 	refresh(false, -1, screen)
 	_restore_resident_position(screen, old_bottom_left - Vector2i(0, dock.size.y))
 	dock.title = GameText.interface("window_mode.set_concealed.dock_title") if concealed else (GameText.interface("window_mode.set_compact.dock_title") if compact else GameText.interface("window_mode.configure.dock_title"))
-	_apply_conceal(enabled)
+	if concealed:
+		_apply_conceal(true)
 	preferences_changed.emit()
 
 
@@ -282,8 +285,6 @@ func _apply_conceal(enabled: bool) -> void:
 			dock.mode = Window.MODE_WINDOWED
 			if OS.get_name() == "macOS":
 				dock.borderless = _concealed_borderless
-			signatures.erase(dock)
-			refresh(false, -1, _screen(dock))
 			dock.grab_focus()
 		if indicator != null:
 			indicator.visible = _persistent_indicator()
@@ -346,6 +347,8 @@ func export_dock_preferences() -> Dictionary:
 func restore_dock_preferences(data: Dictionary) -> void:
 	compact = data.get("compact", false) == true
 	concealed = data.get("concealed", false) == true
+	if not concealed:
+		_apply_conceal(false)
 	dock_anchored = data.get("anchored", true) == true
 	dock_positions.clear()
 	var positions: Variant = data.get("positions", {})
@@ -361,7 +364,8 @@ func restore_dock_preferences(data: Dictionary) -> void:
 	dock.title = GameText.interface("window_mode.set_concealed.dock_title") if concealed else (GameText.interface("window_mode.set_compact.dock_title") if compact else GameText.interface("window_mode.configure.dock_title"))
 	# 上次退出时是"藏起来"的状态：这次也得照样藏起来，并且必须把托盘图标挂上，
 	# 否则启动就是一个看不见、也没有入口的进程。
-	_apply_conceal(concealed)
+	if concealed:
+		_apply_conceal(true)
 
 func _restore_resident_position(screen: int, fallback: Vector2i) -> void:
 	var key := _mode_key()

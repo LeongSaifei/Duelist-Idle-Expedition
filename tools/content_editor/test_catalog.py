@@ -27,7 +27,7 @@ class ContentEditing(unittest.TestCase):
             *set().union(*people.SOURCES.values()),
             *stages.FILES,
             stages.LANDMARKS,
-            catalog.ICON_SCRIPT,
+            catalog.ICON_DIRECTORY,
             catalog.INTERFACE_COPY,
             "scripts/contracts/glossary.gd",
             "data/copy/npc_dialogue.json",
@@ -50,6 +50,19 @@ class ContentEditing(unittest.TestCase):
             "key": "editor_test_bundle",
             "value": {**base["value"], "id": "editor_test_bundle", "name": "试制木箱"},
         }
+
+    def test_independent_item_icon_keeps_its_qualified_id_on_save(self):
+        index = self.root / catalog.ICON_DIRECTORY
+        entries = json.loads(index.read_text())
+        entries['items/trial_lamp'] = {'image':'items/trial_lamp/icon.png'}
+        index.write_text(json.dumps(entries))
+        self.store = Catalog(self.root)
+        req = self.fresh()
+        req['value']['icon_id'] = 'items/trial_lamp'
+        raw, changes, _ = self.store.proposal(req)
+        self.store.commit(raw, changes)
+        row = next(row for row in json.loads((self.root/SHOP).read_text())['items'] if row['id']==req['key'])
+        self.assertEqual(row['icon_id'], 'items/trial_lamp')
 
     def test_item_and_keepsake_names_allow_short_and_long_names(self):
         for name in ("茶罐", "手工彩绘茶罐"):

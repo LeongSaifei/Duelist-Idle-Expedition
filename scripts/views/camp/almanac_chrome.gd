@@ -6,7 +6,7 @@ extends RefCounted
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const Calendar = preload("res://scripts/views/camp/camp_calendar.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
-const WeatherIcon = preload("res://assets/icons/almanac/weather_icon.gd")
+const WeatherIcon = preload("res://scripts/views/shared/weather_badge.gd")
 const AlmanacArt = preload("res://scripts/views/camp/almanac_art.gd")
 
 const SEASON_INKS := [Color("9e4d5e"), Color("43684a"), Color("a05030"), Color("3d6278")]

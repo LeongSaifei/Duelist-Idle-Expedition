@@ -7,7 +7,6 @@ const PixelPainter = preload("res://scripts/views/shared/pixel_painter.gd")
 ##   - 24×24 印章从共享 PNG 图集读取
 ##   - 轻量可停帧时令粒子舞台（流萤、樱吹雪、细雨、飞雪、星光、当令金晕）
 
-const StampTextures = preload("res://scripts/views/camp/almanac_stamp_textures.gd")
 const AlmanacCatalog = preload("res://scripts/models/codex_almanac_catalog.gd")
 
 const STAGE_W := 224
@@ -46,7 +45,7 @@ static func entry_stamp_texture(entry: Dictionary) -> Texture2D:
 	var active := bool(entry.get("active", false))
 	var lit := active or bool(entry.get("collected", false))
 	var current: bool = active and entry.get("category") == AlmanacCatalog.CAT_TERMS
-	return StampTextures.texture(String(entry.get("key", "phenomena:rainbow")), lit, current)
+	return UIIcons.texture("almanac/" + String(entry.get("key", "phenomena:rainbow")), &"light", &"current" if current else (&"collected" if lit else &"unseen"))
 
 
 ## 224×98 时令浮世绘景窗底图（已录/当令为清透矿彩景窗，未遇为沉静古宣拓纸景）

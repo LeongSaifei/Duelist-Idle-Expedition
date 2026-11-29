@@ -115,7 +115,7 @@ body { min-width: 320px; font-size: .9rem; }
 .icon {
   width: 32px;
   height: 32px;
-  background-image: url(/atlas.png);
+  background: center / contain no-repeat;
   image-rendering: pixelated;
   flex: none;
 }
@@ -282,7 +282,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 55vh; overflow
   border-radius: 6px;
 }
 .landmark {
-  background-image: url(/landmarks.png);
+  background-repeat: no-repeat;
   background-repeat: no-repeat;
   image-rendering: pixelated;
 }

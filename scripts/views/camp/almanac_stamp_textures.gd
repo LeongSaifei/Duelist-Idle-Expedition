@@ -17,7 +17,7 @@ static func season_texture(season: int) -> Texture2D:
 
 
 static func has_icon(id: String) -> bool:
-	return _get_texture(id + "/unseen") != null or _get_texture(id) != null
+	return _get_texture(id + "/unseen") != null or _get_texture(id + "/collected") != null or _get_texture(id) != null
 
 
 static func resolve(id: String, variant: StringName) -> Texture2D:

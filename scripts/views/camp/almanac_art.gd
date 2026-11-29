@@ -7,7 +7,6 @@ const PixelPainter = preload("res://scripts/views/shared/pixel_painter.gd")
 ## All pixel illustrations render at integer scale with TEXTURE_FILTER_NEAREST so they
 ## harmonize with the camp veranda courtyard and avoid crude flat vector clip-art.
 
-const StampTextures = preload("res://scripts/views/camp/almanac_stamp_textures.gd")
 
 const Calendar = preload("res://scripts/views/camp/camp_calendar.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
@@ -1360,11 +1359,11 @@ static func mini_seal_icon_texture() -> ImageTexture:
 
 
 static func phenomenon_stamp_texture(phenom_id: String, collected: bool) -> Texture2D:
-	return StampTextures.texture("phenomena:" + phenom_id, collected)
+	return UIIcons.texture("almanac/phenomena:" + phenom_id, &"light", &"collected" if collected else &"unseen")
 
 
 static func occasion_stamp_texture(occ_id: String, collected: bool) -> Texture2D:
-	return StampTextures.texture("occasions:" + occ_id, collected)
+	return UIIcons.texture("almanac/occasions:" + occ_id, &"light", &"collected" if collected else &"unseen")
 
 
 ## Shared calendar tags and occasion badges use the packaged 14×14 PNGs.
@@ -1373,7 +1372,7 @@ static func calendar_icon_texture(id: String) -> Texture2D:
 
 
 static func solar_term_stamp_texture(season: int) -> Texture2D:
-	return StampTextures.season_texture(season)
+	return UIIcons.texture("almanac/season:%d" % clampi(season, 0, 3))
 
 
 ## 9c. Crisp 14x14 pixel Teru Teru Bozu (晴天娃娃) glyph for Almanac Forecast prayer button & tomorrow row.
@@ -1439,7 +1438,7 @@ static func teru_bozu_icon_texture(mode: String) -> ImageTexture:
 
 
 static func spell_stamp_texture(spell_id: String, collected: bool) -> Texture2D:
-	return StampTextures.texture("slip_spells:" + spell_id, collected)
+	return UIIcons.texture("almanac/slip_spells:" + spell_id, &"light", &"collected" if collected else &"unseen")
 
 
 ## 10. Borderless hand-inked 24-hour diurnal temperature & daylight curve drawn directly onto washi,

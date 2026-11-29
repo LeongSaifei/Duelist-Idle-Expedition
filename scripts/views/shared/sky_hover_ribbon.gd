@@ -99,7 +99,7 @@ static func make_action_button(
 ) -> Button:
 	var btn := Button.new()
 	btn.text = title
-	btn.focus_mode = Control.FOCUS_NONE
+	btn.focus_mode = Control.FOCUS_ALL
 	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn.custom_minimum_size = Vector2(0, 24)
 	btn.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -121,7 +121,7 @@ static func make_action_button(
 	btn.add_theme_stylebox_override("normal", norm)
 	btn.add_theme_stylebox_override("hover", hov)
 	btn.add_theme_stylebox_override("pressed", prs)
-	btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	btn.add_theme_stylebox_override("focus", UI.ornament("00000000", "d9a95c", 2, "focus"))
 	UI.apply_sky_ink(btn, Color("f4b6a6") if danger else UI.SKY_INK, 12, 0.42, 0.78)
 	btn.add_theme_color_override("font_hover_color", Color("ffd8ce") if danger else UI.SKY_INK_HOVER)
 	btn.add_theme_color_override("font_pressed_color", Color("ffe7b5"))

@@ -126,10 +126,10 @@
 全游戏所有界面图标与场景像素美术保持 100% 统一：
 
 - **通用功能 / 资源 / 系统图标（76 枚）**：
-  - 全部编译为 **24×24 整数网格 `crispEdges` 像素 SVG**（有效图形限制在 `[1..22]`，严格保留 `1px` 透明安全边）与 **48×48 近邻放大 16 帧像素动画图集**，涵盖资源（9）、战斗与工坊（12：`inscription` / `oil` 等）、营地与人文（18：`smelt` / `doctrine` / `almanac` / `ema` / `tea` / `gift` / `bond` 等）、操控（13：`fast_forward` 等）、远征（4）与系统（20：`audio` / `mute` / `export` / `import` 等）。
+  - 现役分层原画编译为 **24×24 整数网格 `crispEdges` 像素 SVG**（有效图形限制在 `[1..22]`，严格保留 `1px` 透明安全边）与 **48×48 近邻放大 16 帧像素动画图集**，涵盖资源（9）、战斗与工坊（12：`inscription` / `oil` 等）、营地与人文（18：`smelt` / `doctrine` / `almanac` / `ema` / `tea` / `gift` / `bond` 等）、操控（13：`fast_forward` 等）、远征（4）与系统（20：`audio` / `mute` / `export` / `import` 等）。
   - 统一使用 22 色和风矿彩像素色板与 `#2e231b` 暖墨像素轮廓，与功绩阁勋章、本阵建筑保持同一像素密度与笔触。
   - **世界观器物一致**：严禁出现现代办公/电子符号（如现代液晶显示器），系统图标统一采用和风器物意象（木框屏风、卷轴、铜钱、印章、木尺、木门等）。
-  - 图标重建流程：
+  - 现役分层像素原画的重绘命令（新增素材按[图标指南](../../assets/icons/README.md)注册）：
     ```sh
     python3 tools/icons/generate_samurai_icons.py
     python3 tools/icons/build_samurai_icon_animations.py
@@ -142,7 +142,7 @@
   - 图文水平间距由 `UI.button_icon(...)` 统一收口：`width <= 16` 采用 `h_separation = 6`，`width >= 18` 采用 `h_separation = 8`。
 - **采样纪律**：全站所有 UI 图标、资源内联图标、设施牌匾图标与木栓/滑块控件统一使用 `TEXTURE_FILTER_NEAREST`（近邻采样），严禁与 `LINEAR` 混用造成像素模糊或边缘发虚。
 - **单源双态深浅承载面适配规范**（`scripts/views/shared/icon_surface.gd`）：
-  - **严禁在磁盘复制两套深浅图标**：遵循 `docs/ASSET_ORGANIZATION.md` 的单源原则，所有 62 枚通用图标仅保留一套和纸原图（`assets/icons/`）与一套 16 帧动画图集（`assets/icons/`），深色承载面变体统一由运行时像素引擎按需派生并全局缓存，静态与 16 帧悬停动画同步零闪烁适配。
+  - **严禁在磁盘复制两套深浅图标**：遵循 `docs/ASSET_ORGANIZATION.md` 的单源原则，每枚图标在自身目录保留一份静态图与可选的悬停图集，深色承载面变体统一由运行时像素引擎按需派生并全局缓存，静态与 16 帧悬停动画同步零闪烁适配。
   - **四态语义分层**：
     - `&"light"`（默认）：浅和纸、浅桧木牍签（`style_cedar_slip_button` / `style_tablet_button` / `style_chest_clasp_button`）与路沿牌匾，直接透传原图。
     - `&"dark_ivory"`（象牙蒔絵 4 阶暖象牙浮雕）：用于深胡桃木顶栏、烟墨玻璃顶条、暗木战场 HUD 上的系统/控件符号（`system/*`、`controls/*`、`retry`、`retreat`）；内部明度按 4 阶象牙金（`#fef9ea` → `#f0e1be` → `#cbb283` → `#9b7e54`）保留结构层次，外缘 `#2e231b` 转为轻柔接地阴影，内部眼瞳/孔槽保留暖浓墨。

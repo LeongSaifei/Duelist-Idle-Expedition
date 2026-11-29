@@ -12,44 +12,7 @@ const SURFACE_DARK := &"dark"
 const SURFACE_DARK_IVORY := &"dark_ivory"
 const SURFACE_DARK_COLOR := &"dark_color"
 
-## System, control, and directional action glyphs that render as clean ivory/maki-e inlays on dark surfaces.
-## Concrete illustrated objects (resources/*, camp/*, combat/*, book, map, start) keep &"dark_color" by default.
-const DARK_IVORY_SYMBOLS := {
-	"settings": true,
-	"save": true,
-	"move": true,
-	"eye": true,
-	"exit": true,
-	"compact": true,
-	"restore": true,
-	"reset": true,
-	"help": true,
-	"lock": true,
-	"history": true,
-	"display": true,
-	"pin": true,
-	"motion": true,
-	"tools": true,
-	"folder": true,
-	"close": true,
-	"confirm": true,
-	"play": true,
-	"pause": true,
-	"previous": true,
-	"next": true,
-	"room": true,
-	"join": true,
-	"search": true,
-	"replay": true,
-	"back": true,
-	"retry": true,
-	"retreat": true,
-	"audio": true,
-	"mute": true,
-	"export": true,
-	"import": true,
-	"fast_forward": true,
-}
+const Palette = preload("res://assets/icons/_generated/palette.gd")
 
 ## Warm ivory / maki-e gold embossed tones for &"dark_ivory" mode.
 ## Wide 4-step luminance ladder (0.97 -> 0.88 -> 0.70 -> 0.51) preserves internal
@@ -73,7 +36,7 @@ static func resolve_surface(symbol: String, surface: StringName) -> StringName:
 	if surface == &"" or surface == SURFACE_LIGHT:
 		return SURFACE_LIGHT
 	if surface == SURFACE_DARK:
-		return SURFACE_DARK_IVORY if DARK_IVORY_SYMBOLS.has(symbol) else SURFACE_DARK_COLOR
+		return StringName(Palette.SURFACES.get(symbol, SURFACE_DARK_IVORY if symbol.begins_with("controls/") or symbol.begins_with("system/") else SURFACE_DARK_COLOR))
 	if surface == SURFACE_DARK_IVORY or surface == SURFACE_DARK_COLOR:
 		return surface
 	return SURFACE_LIGHT

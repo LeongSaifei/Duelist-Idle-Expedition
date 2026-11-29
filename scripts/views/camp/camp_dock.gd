@@ -2013,9 +2013,13 @@ func _place_procedural_art(node_path: String, anchor_x: float, ground_y: float, 
 		fit = 1.0
 	elif raw_fit >= 0.68 and raw_fit < 0.88:
 		fit = 0.75 if (used.size.y * 0.75 <= max_box.y + 4.0 and used.size.x * 0.75 <= max_box.x + 4.0) else raw_fit
+	# Keep local adjustments relative to the calculated anchor across refreshes and resizes.
+	var adjustment := art.position - Vector2(art.get_meta("camp_layout_origin", art.position))
 	art.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	art.size = (canvas_sz * fit).round()
-	art.position = (Vector2(anchor_x, ground_y) - Vector2(canvas_sz.x * 0.5, gy) * fit).round()
+	var origin := (Vector2(anchor_x, ground_y) - Vector2(canvas_sz.x * 0.5, gy) * fit).round()
+	art.set_meta("camp_layout_origin", origin)
+	art.position = origin + adjustment
 	var vis := Rect2((used.position * fit).round(), (used.size * fit).round())
 	art.set_meta("camp_visible_rect", vis)
 	for shadow_name in ["SoftShadow", "ContactShadow"]:

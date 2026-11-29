@@ -1,3 +1,9 @@
 {
-  "script": "keepsake_icons.gd"
+  "script": "keepsake_icons.gd",
+  "series": [
+    {
+      "table": "data/camp_npcs.json",
+      "field": "keepsakes"
+    }
+  ]
 }

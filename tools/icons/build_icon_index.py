@@ -5,6 +5,8 @@ import argparse
 import json
 import re
 import struct
+import tempfile
+import os
 
 ROOT = Path(__file__).resolve().parents[2] / "assets/icons"
 GENERATED = ROOT / "_generated"
@@ -61,10 +63,29 @@ def png_size(path):
     return struct.unpack(">II", header[16:24])
 
 
-def build_regions(root, reserved):
+class Directory:
+    def __init__(self, root):
+        self.root = root
+        self.entries = {}
+
+    def add(self, id, owner, **fields):
+        source = owner.relative_to(self.root).as_posix()
+        if id in self.entries:
+            previous = self.entries[id]["owner"]
+            raise ValueError(f"duplicate icon {id}: {previous} and {source}")
+        self.entries[id] = {"owner": source, **fields}
+
+
+def build_regions(root, directory):
     """All atlas packs use a qualified ID to reference a shared region."""
     regions = {}
     for key, entry in read(root / "expedition/landmarks/landmarks.json").items():
+        directory.add(
+            "expedition/" + key,
+            root / "expedition/landmarks/landmarks.json",
+            image=entry["atlas"],
+            region=entry["region"],
+        )
         regions["expedition/" + key] = (entry["atlas"], entry["region"])
     for purpose in PURPOSES:
         for path in sorted((root / purpose).rglob("pack.json")):
@@ -76,8 +97,13 @@ def build_regions(root, reserved):
             tile = pack["tile"]
             for key, (column, row) in pack["cells"].items():
                 id = f"{purpose}/{key}"
-                if id in regions or id in reserved:
-                    raise ValueError(f"{path}: duplicate icon {id}")
+                directory.add(
+                    id,
+                    path,
+                    image=atlas.relative_to(root).as_posix(),
+                    region=[column * tile, row * tile, tile, tile],
+                    sheet=[width, height],
+                )
                 if (
                     tile <= 0
                     or min(column, row) < 0
@@ -117,6 +143,8 @@ def build_regions(root, reserved):
 
 
 def build(root=ROOT):
+    directory = Directory(root)
+    surfaces = {}
     symbols, aliases, catalog, metadata, clips = {}, {}, {}, {}, {}
     qualified, badges = {}, {}
     for purpose in PURPOSES:
@@ -136,12 +164,28 @@ def build(root=ROOT):
             info = (
                 read(package / "icon.json") if (package / "icon.json").exists() else {}
             )
+            id = f"{purpose}/{package.name}"
+            directory.add(
+                id,
+                images[0],
+                image=images[0].relative_to(root).as_posix(),
+                animated=(package / "hover.png").exists(),
+            )
             key = info.pop("alias", f"{purpose}__{package.name}")
             if not re.fullmatch("[a-z][a-z0-9_]*", key):
                 raise ValueError(f"{package}: invalid legacy symbol {key}")
-            if key in symbols:
-                raise ValueError(f"Duplicate short icon ID {key}")
             source = images[0].relative_to(root).as_posix()
+            if key in symbols:
+                raise ValueError(
+                    f"Duplicate short icon ID {key}: {catalog[key]['source']} and {source}"
+                )
+            surface = info.pop(
+                "dark_surface",
+                "dark_ivory" if purpose in ("controls", "system") else "dark_color",
+            )
+            if surface not in ("dark_color", "dark_ivory"):
+                raise ValueError(f"{package}: invalid dark_surface {surface}")
+            surfaces[key] = surfaces[id] = json.dumps(surface)
             symbols[key] = preload(source)
             if purpose == "achievements":
                 badges[package.name] = symbols[key]
@@ -181,26 +225,28 @@ def build(root=ROOT):
             ):
                 raise ValueError(f"{key}: missing pack artwork")
             if folder.startswith("achievements"):
+                directory.add(
+                    "achievements/" + key, root / folder / manifest, image=info["atlas"]
+                )
                 qualified["achievements/" + key] = preload(info["atlas"])
     for family in ["achievements", "almanac", "application"]:
         for path in sorted((root / family).glob("*")):
             if path.suffix not in [".png", ".svg"]:
                 continue
             key = f"{family}/{path.stem}"
-            if key in aliases:
-                raise ValueError(f"{path}: duplicate qualified icon ID {key}")
             if (
                 family == "application"
                 and path.suffix == ".svg"
                 and path.with_suffix(".png").exists()
             ):
                 continue
+            directory.add(key, path, image=path.relative_to(root).as_posix())
             qualified[key] = preload(path.relative_to(root))
             if family == "achievements":
                 badges[path.stem] = qualified[key]
     pack = read(root / "items/pack.json")
     slots = {k: f"Vector2i({x}, {y})" for k, (x, y) in pack["cells"].items()}
-    gd = "# Generated by tools/icons/build_icon_index.py\nextends RefCounted\n\n"
+    gd = "# Generated by tools/icons/build_icon_index.py\n@tool\nextends RefCounted\n\n"
     gd += (
         table("SYMBOLS", symbols)
         + table("QUALIFIED_SYMBOLS", aliases)
@@ -213,6 +259,7 @@ def build(root=ROOT):
     }
     gd += table("RESOURCE_ALIASES", resource_aliases)
     providers = {}
+    by_id = {}
     for purpose in PURPOSES:
         path = root / purpose / "provider.json"
         if path.exists():
@@ -220,6 +267,27 @@ def build(root=ROOT):
             if script.parent != path.parent or not script.is_file():
                 raise ValueError(f"{path}: missing local provider script")
             providers[purpose] = preload(script.relative_to(root))
+            config = read(path)
+            for series in config["series"]:
+                if "table" in series:
+                    rows = read(root.parent.parent / series["table"])[series["field"]]
+                    keys = [row["id"] for row in rows]
+                else:
+                    keys = [series["prefix"] + str(i) for i in range(series["count"])]
+                for key in keys:
+                    id = f"{purpose}/{key}"
+                    directory.add(
+                        id, path, provider=purpose, variants=series.get("variants", [])
+                    )
+                    by_id[id] = json.dumps(purpose)
+    stamp_pack = root / "almanac/stamps.tres"
+    stamps = {}
+    for key in re.findall(r'^"([^"]+)": SubResource\(', stamp_pack.read_text(), re.M):
+        name, _, variant = key.partition("/")
+        stamps.setdefault(name, []).append(variant or "default")
+    for key, variants in stamps.items():
+        directory.add("almanac/" + key, stamp_pack, variants=variants)
+    gd += table("PROVIDER_IDS", by_id)
     gd += table("PROVIDERS", providers)
     gd += table("BADGES", badges) + table("ITEM_SLOTS", slots)
     gd += f"const ITEM_ATLAS := {preload('items/' + pack['atlas'])}\nconst ITEM_TILE := {pack['tile']}\n"
@@ -255,10 +323,20 @@ def build(root=ROOT):
             + "},"
         )
     bank.extend(["", "[resource]", "animations = [", *animations, "]", ""])
-    regions = build_regions(root, aliases.keys() | qualified.keys())
+    regions = build_regions(root, directory)
     gd += 'static var REGIONS: Dictionary = preload("res://assets/icons/_generated/regions.tres").get_meta("textures")\n'
+    for id, symbol in aliases.items():
+        if (
+            id.startswith("resources/")
+            and "items/" + json.loads(symbol) in directory.entries
+        ):
+            directory.entries[id]["variants"] = ["inventory"]
     captions = {k: metadata.get(k, {}).get("caption", k) for k in catalog}
     return {
+        "directory.json": dump(dict(sorted(directory.entries.items()))),
+        "palette.gd": "@tool\nextends RefCounted\n\n"
+        + table("SURFACES", surfaces).rstrip()
+        + "\n",
         "regions.tres": regions,
         "index.gd": gd,
         "icon_animations.tres": "\n".join(bank),
@@ -272,16 +350,44 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    for name, content in build().items():
-        path = GENERATED / name
-        if args.check:
-            if not path.exists() or path.read_text() != content:
-                raise SystemExit(
-                    f"Stale {path}. Run python3 tools/icons/build_icon_index.py"
-                )
-        else:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(content)
+    outputs = build()
+    changed = {
+        name: text
+        for name, text in outputs.items()
+        if not (GENERATED / name).exists() or (GENERATED / name).read_text() != text
+    }
+    if args.check and changed:
+        raise SystemExit(
+            f"Stale icon outputs: {', '.join(changed)}. Run python3 tools/icons/build_icon_index.py"
+        )
+    if changed:
+        publish(GENERATED, changed)
+
+
+def publish(destination, outputs):
+    """Stage every output before replacing any live file; restore on write failure."""
+    destination.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=destination, prefix=".build-") as temp:
+        staging = Path(temp)
+        replaced = []
+        for name, text in outputs.items():
+            file = staging / name
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text(text, encoding="utf-8")
+        try:
+            for name in outputs:
+                target = destination / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                previous = target.read_bytes() if target.exists() else None
+                os.replace(staging / name, target)
+                replaced.append((target, previous))
+        except OSError:
+            for target, previous in reversed(replaced):
+                if previous is None:
+                    target.unlink()
+                else:
+                    target.write_bytes(previous)
+            raise
 
 
 if __name__ == "__main__":

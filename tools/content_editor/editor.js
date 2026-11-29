@@ -66,12 +66,17 @@ async function api(path, payload) {
   return data;
 }
 function icon(key) {
-  const tile = el("span"),
-    cell = el("span"),
-    pos = catalog.icons[key] || [0, 0];
+  const tile = el("span"), cell = el("span"), entry = catalog.icons[key];
   tile.className = "tile";
   cell.className = "icon";
-  cell.style.backgroundPosition = `-${pos[0] * 32}px -${pos[1] * 32}px`;
+  if (entry) {
+    cell.style.backgroundImage = `url("/icon-image/${encodeURIComponent(key)}")`;
+    if (entry.region) {
+      const [x, y, w, h] = entry.region;
+      cell.style.backgroundSize = `${entry.sheet[0] * 32 / w}px ${entry.sheet[1] * 32 / h}px`;
+      cell.style.backgroundPosition = `${-x * 32 / w}px ${-y * 32 / h}px`;
+    }
+  }
   tile.append(cell);
   return tile;
 }

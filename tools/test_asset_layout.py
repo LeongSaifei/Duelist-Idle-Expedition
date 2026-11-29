@@ -16,6 +16,9 @@ class AssetLayoutTests(unittest.TestCase):
         self.icons = self.root / 'assets/icons'
         shutil.copytree(Path(__file__).resolve().parents[1] / 'assets/icons', self.icons)
 
+        (self.root/"data").mkdir()
+        shutil.copyfile(Path(__file__).resolve().parents[1]/"data/camp_npcs.json",self.root/"data/camp_npcs.json")
+
         self.stamp_archive = self.root / ALMANAC_STAMP_ARCHIVE
         hashes = {}
         for name in sorted(ALMANAC_ARCHIVED_FILES):
@@ -61,6 +64,46 @@ class AssetLayoutTests(unittest.TestCase):
         self.assertIn('controls/example', outputs['index.gd'])
         self.assertNotIn('atlas_example', outputs['icon_animations.tres'])
         self.assertTrue(any('stale icon index' in msg for msg in validate(self.root)))
+
+    def test_cross_family_duplicates_report_both_sources(self):
+        from icons.build_icon_index import build
+        for id, owner in [('achievements/achievement_camp', 'categories/manifest.json'),
+                          ('almanac/weather_0', 'almanac/provider.json'),
+                          ('items/timber_bundle', 'items/pack.json'),
+                          ('expedition/expedition_outpost', 'landmarks/landmarks.json')]:
+            with self.subTest(id=id):
+                folder = self.icons/id
+                folder.mkdir()
+                (folder/'icon.png').touch()
+                with self.assertRaises(ValueError) as caught:
+                    build(self.icons)
+                self.assertIn(id+'/icon.png',str(caught.exception))
+                self.assertIn(owner,str(caught.exception))
+                (folder/'icon.png').unlink()
+                folder.rmdir()
+
+    def test_page_cannot_reference_even_an_existing_image(self):
+        page = self.root/'scenes/example.tscn'
+        page.parent.mkdir()
+        page.write_text('[ext_resource type="Texture2D" path="res://assets/icons/controls/back/icon.svg" id="1"]')
+        self.assertTrue(any('bind the registered icon ID' in msg for msg in validate(self.root)))
+
+    def test_index_publication_rolls_back_failed_replacement(self):
+        from icons.build_icon_index import publish
+        from unittest.mock import patch
+        import os
+        dest = self.root/'example'
+        publish(dest, {'a':'old', 'b':'original'})
+        replace = os.replace
+        def fail_second(source, target):
+            if target.name == 'b':
+                raise OSError('write failed')
+            replace(source, target)
+        with patch('icons.build_icon_index.os.replace', side_effect=fail_second):
+            with self.assertRaises(OSError):
+                publish(dest, {'a':'new', 'b':'replacement'})
+        self.assertEqual((dest/'a').read_text(), 'old')
+        self.assertEqual((dest/'b').read_text(), 'original')
 
     def test_namespaces_can_share_a_basename(self):
         from icons.build_icon_index import build

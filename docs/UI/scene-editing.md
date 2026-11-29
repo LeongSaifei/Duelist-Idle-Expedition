@@ -29,7 +29,7 @@
 
 营地设计画布固定为 **1280×160（8:1）**，定义在 `window_layout.gd::DOCK_CANVAS`。正常营地窗口按这个比例贴底显示，设置中的大小选项只做等比缩放。所有管理页面统一锁定为唯一固定画布尺寸 **`1120 × 700`**（`window_layout.gd::MANAGEMENT_SIZE` / `MAP_SIZE`，管理窗口 `unresizable = true`），小屏显示器整体等比缩放画布而不重排布局，不再新增 `760×300` 等窄窗口重排分支（见 [设计理念与视觉规范](design-principles.md)）。修改设计比例时同步更新 `project.godot` 的 viewport 宽高。
 
-- 营地入口使用原生 anchors / offsets 定位，可以在 2D 编辑器拖动或在 Inspector 修改。每栋建筑贴图、影子和牌匾都是原生子节点；运行时不计算地面基线，不覆盖任何素材节点的 Transform。桌面营地条上的活态像素小人由 `scripts/views/camp/camp_villagers.gd` 按昼夜与天气程序化生成并响应环境。
+- 营地入口使用原生 anchors / offsets 定位，可以在 2D 编辑器拖动或在 Inspector 修改。每栋建筑贴图、影子和牌匾都是原生子节点；运行时按入口宽度和地面基线排列程序化建筑，刷新和缩放会保留运行中相对于计算位置的手工偏移。桌面营地条上的活态像素小人由 `scripts/views/camp/camp_villagers.gd` 按昼夜与天气程序化生成并响应环境。
 - 管理页面主要使用 Container 与全幅自绘舞台组合排版。调整子节点顺序、Custom Minimum Size、Size Flags，以及容器的 Separation / Margin；Container 的子节点位置由容器计算，不能通过拖动固定位置。
 - 管理窗口采用无顶栏纯净壳，所有页面自顶边全幅通铺，依靠顶沿透明拖带拖动、桌面主条或快捷键 `1–9` / `0`（商铺）/ `B`（行囊）切页、`Esc` 或右上角悬停浮现的 `CloseWindow` 关闭。窗口尺寸和缩放逻辑集中在 `window_mode.gd` / `window_layout.gd`。
 - 资源数值、成员名称、按钮可用状态等由数据刷新；静态布局和说明文字在场景中编辑。
@@ -38,9 +38,9 @@
 
 打开 `scenes/camp/camp_dock.tscn`，展开 Roster / Forge / Camp / Achievements / Pvp：
 
-- 每张建筑贴图都是独立 `TextureRect`（如 `Roster/Inn`、`Achievements/GoldenPavilion`），可在 2D 编辑器选中拖动，或在 Inspector 的 Layout / Transform 修改位置和尺寸。
+- 每张建筑贴图都是独立 `TextureRect`（如 `Roster/Inn`、`Achievements/GoldenPavilion`），初始运行位置和尺寸由 `camp_dock.gd` 的 `_arrange_headquarters()` 计算。
 - 建筑组本身是透明 Button，负责点击入口。移动整个组会带着子节点移动；移动单张贴图只改变该素材，点击范围由外层 Button 决定，需要时一起调整外层范围。
-- 贴图的 Texture 指向现有透明背景动画资源，替换 Texture 即可换素材。`Expand Mode = Ignore Size`，所以替换素材不会自动撑大建筑或覆盖手工位置。
+- 程序化建筑随营火等级更新贴图，建筑生成入口为 `camp_dock.gd::set_headquarters_level()`。`Expand Mode = Ignore Size`，所以替换素材不会自动撑大建筑或覆盖手工位置。
 - 影子是贴图下的 `SoftShadow` / `ContactShadow` 节点，随该贴图移动。牌匾是独立 `Plaque`，可拖动；文字修改 `Plaque/Content/Caption` 的 Text，图标修改 `Plaque/Content/Icon` 的 Texture。
 - Scenery 和 ForegroundScenery 实例已开启 Editable Children。展开后可直接移动 `CherryTree01`、`MapleTree01`、`Flowers01` 等元素；也可以打开对应源场景修改所有实例的默认布局。
 - 不要在 Remote 场景树里编辑永久布局；请在 Local 场景树修改并保存 `.tscn`。固定画布为 1280×160，运行窗口整体等比缩放。

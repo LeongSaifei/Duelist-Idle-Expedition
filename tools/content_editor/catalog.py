@@ -21,7 +21,7 @@ from copy_terms import read_terms, resolve, supports_copy, DESCRIPTION_FIELDS
 SHOP = "data/bag_shop.json"
 NAMES = "data/copy/item_names.json"
 DESCS = "data/copy/item_descs.json"
-ICON_SCRIPT = "assets/icons/items/pack.json"
+ICON_DIRECTORY = "assets/icons/_generated/directory.json"
 ITEM_FILES = (SHOP, NAMES, DESCS)
 EDITOR_MODULES = {"items", "terms", "copy", "stages", *people.MODULES, *editorial.MODULES}
 FIELD_NAMES = (
@@ -107,8 +107,18 @@ class Catalog:
         self.cache_dir = root / ".local/content-editor"
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         self.journal = self.cache_dir / "pending.json"
-        self.icons = json.loads((root / ICON_SCRIPT).read_text(encoding="utf-8"))["cells"]
+        self._icon_version = None
+        self.refresh_icons()
         self.recover()
+
+    def refresh_icons(self):
+        path = self.root / ICON_DIRECTORY
+        stat = path.stat()
+        version = (stat.st_ino, stat.st_size, stat.st_mtime_ns)
+        if version != self._icon_version:
+            self.icon_directory = json.loads(path.read_text(encoding="utf-8"))
+            self.icons = {key: entry for key, entry in self.icon_directory.items() if key.startswith("items/")}
+            self._icon_version = version
 
     def recover(self):
         if self.journal.exists():
@@ -142,6 +152,7 @@ class Catalog:
         return h.hexdigest()
 
     def index(self, module=None):
+        self.refresh_icons()
         if module is not None and module not in EDITOR_MODULES:
             raise ValueError("未知内容模块")
         records = []
@@ -173,7 +184,7 @@ class Catalog:
                 key = row["id"]
                 if includes("items"):
                     value = {field: row[field] for field in FIELD_NAMES if field in row}
-                    value.update(name=names[key], desc=descs[key], icon_id=row.get("icon_id", key))
+                    value.update(name=names[key], desc=descs[key], icon_id=self.item_icon_id(row.get("icon_id", key)))
                     records.append(dict(module="items", key=key, title=names[key], group=row["category"],
                                         revision=item_revision, value=value, files=ITEM_FILES))
                 if includes("terms"):
@@ -218,6 +229,7 @@ class Catalog:
         return result
 
     def proposal(self, req):
+        self.refresh_icons()
         module, key, value = req["module"], req["key"], req["value"]
         if not isinstance(value, dict) or not isinstance(key, str):
             raise ValueError("条目格式无效")
@@ -268,7 +280,6 @@ class Catalog:
                 if creating:
                     if (
                         row is not None
-                        or key in self.icons
                         or key.startswith(("ks_", "ins_", "oil_"))
                     ):
                         raise ValueError("物品 ID 已被占用。")
@@ -282,7 +293,7 @@ class Catalog:
                     rows.append(row)
                 if row is None or value.get("id") != key:
                     raise ValueError("已发布物品的 ID 不可修改。")
-                self.update_item(row, value)
+                self.update_item(row, value, creating)
                 data[DESCS][key] = self.text(value["desc"], allow_terms=True)
             names[key] = name
         return self.diff(raw, data)
@@ -405,14 +416,19 @@ class Catalog:
                         matches.append(f"{p.relative_to(self.root)}:{i}")
         return list(dict.fromkeys(matches))
 
-    def update_item(self, row, v):
+    @staticmethod
+    def item_icon_id(key):
+        return key if "/" in key else "items/" + key
+
+    def update_item(self, row, v, creating=False):
         for k in ("camp", "buy_base", "sell_base"):
             if (
                 type(v[k]) is not int
                 or not (1 if k == "camp" else 0) <= v[k] <= 2**53 - 1
             ):
                 raise ValueError("营火门槛须为正整数，基价须为非负整数。")
-        if v["rarity"] not in RARITY_KEYS or v["icon_id"] not in self.icons:
+        selected = self.item_icon_id(v["icon_id"])
+        if v["rarity"] not in RARITY_KEYS or selected not in self.icons:
             raise ValueError("未知稀有度或图标。")
         if (
             v["codex_jump"] != row.get("codex_jump")
@@ -437,10 +453,8 @@ class Catalog:
             "codex_jump",
         ):
             row[key] = v[key]
-        if v["icon_id"] != row["id"]:
-            row["icon_id"] = v["icon_id"]
-        else:
-            row.pop("icon_id", None)
+        if creating or selected != self.item_icon_id(row.get("icon_id", row["id"])):
+            row["icon_id"] = selected
 
     def commit(self, raw, changed):
         if not changed:

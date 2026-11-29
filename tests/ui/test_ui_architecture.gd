@@ -45,6 +45,18 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(UIIconsRef.texture("achievements/first_party").get_width() == 96, "badge resolves by ID")
 	check.call(UIIconsRef.texture("expedition/expedition_outpost") is AtlasTexture, "landmark resolves its packed region")
 
+	var binding := RegisteredIcon.new()
+	binding.icon_id = "resources/gold"
+	binding.variant = &"inventory"
+	var bound_rect := TextureRect.new()
+	bound_rect.texture = binding
+	UIIconsRef.set_surface(bound_rect, &"dark")
+	check.call(bound_rect.texture == UIIconsRef.texture("resources/gold", &"dark", &"inventory"), "scene texture binding preserves the inventory variant on dark surfaces")
+	UIIconsRef.set_surface(bound_rect, &"light")
+	check.call(bound_rect.texture == UIIconsRef.item("coin"), "scene texture binding restores inventory rendition on light surfaces")
+	bound_rect.free()
+	check.call(UIIconsRef.texture("almanac/season_0").get_width() == 16 and UIIconsRef.texture("almanac/season:0").get_width() == 24, "camp season emblem and collected seasons stamp keep distinct identities")
+
 	# 3. Canonical reverse symbol lookup parity (raw SVG + dark-surface ImageTexture + IconAnimationPlayer)
 	var coin_light := UIIconsRef.get_texture("coin", &"light")
 	var coin_dark := UIIconsRef.get_texture("coin", &"dark_color")

@@ -57,7 +57,7 @@ def index(store):
     campaign, layouts, art, themes = (json.loads(raw[p]) for p in FILES)
     landmarks = json.loads((store.root / LANDMARKS).read_bytes())
     landmark_for = {
-        v["stage_id"]: dict(key=k, rect=v["region"], name=v["caption"])
+        v["stage_id"]: dict(key="expedition/"+k, rect=store.icon_directory["expedition/"+k]["region"], name=v["caption"])
         for k, v in landmarks.items()
         if v.get("stage_id")
     }
