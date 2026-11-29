@@ -5,6 +5,8 @@ const LevelBadge = preload("res://scripts/views/shared/level_badge.gd")
 const TeamStatus = preload("res://scripts/contracts/expedition_team_status.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
+const GameText = preload("res://scripts/contracts/game_text.gd")
+const FloatingReminders = preload("res://scripts/contracts/floating_reminders.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 ## Desktop companion mini-widget ("案头微景卡片", 360x160).
 ## Features a full-bleed 36px living pixel camp horizon banner, hover-reveal quiet utility strip
@@ -30,6 +32,7 @@ var settings_button: Button
 var quit_button: Button
 var heading_row: HBoxContainer
 var heading: Label
+var reminder_label: Label
 var team_a_caption: Label
 var team_b_caption: Label
 var level_label: LevelBadge
@@ -44,6 +47,8 @@ var expedition_button: Button
 
 var _team_captions: Array[Label] = []
 var _team_kinds: Array[int] = [TeamStatus.Kind.IDLE, TeamStatus.Kind.IDLE]
+var _reminder_snapshot: Dictionary = {}
+var _reminders: Dictionary[String, String] = {}
 
 # Live camp environment mirrored into the full-bleed 36px top micro-horizon banner
 var env_daylight := Vector3.ZERO
@@ -68,6 +73,8 @@ func _ready() -> void:
 	level_label.set_ink(Color(0.243, 0.2, 0.157))
 	_team_captions.assign([team_a_caption, team_b_caption])
 	heading.mouse_filter = Control.MOUSE_FILTER_PASS
+	reminder_label.resized.connect(_update_reminder_label)
+	_update_reminder_label()
 	_style_controls()
 	_wire_interactions()
 	_sync_env_badges()
@@ -289,6 +296,30 @@ func set_camp_status(resource_text: String, fraction: float, caption: String, yi
 		progress_label.text = caption
 
 
+func present_reminders(snapshot: Dictionary) -> void:
+	_reminder_snapshot = snapshot
+	var entries := FloatingReminders.collect(snapshot, _team_kinds.count(TeamStatus.Kind.FAILED))
+	if _reminders == entries:
+		return
+	_reminders = entries
+	_update_reminder_label()
+
+
+func _update_reminder_label() -> void:
+	if _reminders.is_empty():
+		reminder_label.text = GameText.interface("floating_status.reminders.idle")
+		return
+	var font := reminder_label.get_theme_font("font")
+	var font_size := reminder_label.get_theme_font_size("font_size")
+	var caption := ""
+	for entry: String in _reminders.values():
+		var candidate := CopyFormat.meta(caption, entry)
+		if font.get_string_size(candidate, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > reminder_label.size.x:
+			break
+		caption = candidate
+	reminder_label.text = caption
+
+
 func set_expedition_team_status(team: int, snapshot: Dictionary) -> void:
 	if team < 0 or team >= _team_captions.size():
 		return
@@ -297,12 +328,15 @@ func set_expedition_team_status(team: int, snapshot: Dictionary) -> void:
 	var caption := "" if kind == TeamStatus.Kind.IDLE else TeamStatus.label(snapshot)
 	if _team_kinds[team] == kind and label.text == caption:
 		return
+	var defeat_changed := (_team_kinds[team] == TeamStatus.Kind.FAILED) != (kind == TeamStatus.Kind.FAILED)
 	_team_kinds[team] = kind
 	label.text = caption
 	label.add_theme_color_override("font_color", UI.SEAL if kind == TeamStatus.Kind.FAILED else UI.INK)
 	label.accessibility_name = CopyFormat.meta(Glossary.team_name(team), caption) if not caption.is_empty() else ""
 	label.get_parent().visible = kind != TeamStatus.Kind.IDLE
 	heading.visible = not _has_team_status()
+	if defeat_changed:
+		present_reminders(_reminder_snapshot)
 	expedition_button.queue_redraw()
 	queue_redraw()
 

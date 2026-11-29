@@ -63,6 +63,12 @@
 
 ---
 
+## 小悬浮窗待办
+
+抬头下方固定一行，按优先顺序显示放得下的完整条目。第一个放不下的条目与其后的条目省略。空态显示「放松一下吧」。处理后，原先因空间不足而省略的待办可以依次补入。
+
+新增待办统一在 `scripts/contracts/floating_reminders.gd` 的 `FloatingReminders.collect()` 登记。为每类待办选定稳定 ID、业务快照字段和优先位置，同类事件汇总成一项。文案维护于 `data/copy/interface.json` 的 `floating_status.reminders.*`，带计数的条目需用正常最大数值检查宽度。业务域负责判断何时产生、何时清除，汇总只读。新增时同步[接口表](../INTERFACES.md#小悬浮窗待办接口)中的优先顺序、状态来源和维护方，并验证状态出现、处理后清除、与其他事项同时出现时的单行显示。
+
 ## 三、公共接口与数据契约
 
 ### 1. `SettingsPage`（`scripts/views/shared/settings_page.gd`）

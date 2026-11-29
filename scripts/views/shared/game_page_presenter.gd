@@ -18,5 +18,7 @@ static func refresh_status(view: Control) -> void:
 			view.camp_dock.set_facility_attentions(upgrade_ready, wish_ready, pending_rewards > 0)
 		elif view.camp_dock.has_method("set_camp_upgrade_ready"):
 			view.camp_dock.set_camp_upgrade_ready(upgrade_ready)
+	if is_instance_valid(view.floating_status):
+		view.floating_status.present_reminders(snapshot)
 	view._sync_camp_page_environment()
 	view.camp_dock.set_headquarters_level(int(view.presentation.camp.level))

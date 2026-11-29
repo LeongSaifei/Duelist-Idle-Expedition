@@ -111,6 +111,24 @@
 
 入口为 `shell.floating_status`，实现位于 `scripts/views/shared/floating_status.gd`。远征控制器转接每队的 `team_status_changed(team, snapshot)`，小悬浮窗调用 `set_expedition_team_status(team, snapshot)` 更新抬头。两队均闲置时显示「营地休整」。营地产出倒计时、进度和余额由 `set_camp_status()` 独立更新。
 
+### 小悬浮窗待办接口
+
+`GamePagePresenter.refresh_status()` 将 `GameModel.snapshot()` 的只读快照交给 `FloatingStatus.present_reminders(snapshot)`。`GameSnapshotBuilder` 按业务域构建和缓存快照，在输入变化后重新生成相应部分。远征的即时状态通过 `team_status_changed` 独立更新，由 `TeamStatus.kind()` 解析。
+
+`FloatingReminders.collect(snapshot, defeated_teams)` 是待办统一查询接口，返回按优先顺序插入的 `Dictionary[String, String]`，键为稳定 ID，值为已格式化文案。结果随源状态更新，无独立存档。
+
+| 优先顺序 | ID | 状态与维护方 |
+| --- | --- | --- |
+| 1 | `defeated` | `ExpeditionController` 转发队伍战斗快照变化，按 `TeamStatus.kind()` 统计战败队伍 |
+| 2 | `achievements` | `achievements.pending_count`，由 `Achievements.build_snapshot()` 投影未领取奖励 |
+| 3 | `expansion` | `camp.action.available`，由 `GameModel.availability("camp")` 按扩建条件计算 |
+| 4 | `neighbors` | `camp_npcs.has_attention`，由 `CampNpcs.snapshot()` 汇总可拜访、心愿、委托等邻里状态 |
+| 5 | `metals` | `metals` 与 `metal_cap`，由营地生产及库存动作维护，快照提供现量与上限 |
+| 6 | `caravan` | `camp_hub.caravan_active` 与 `caravan_offers[].bought`，由 `CampHub.snapshot()` 提供行商营业和购买状态 |
+| 7 | `bag` | `bag.unseen_count`，由 `BagShop.snapshot_bag()` 汇总新物，查看后由行囊动作更新 |
+
+视图只排版上述结果，将能放下的完整条目排在同一行。新增约定见[小悬浮窗待办规范](UI/settings.md#小悬浮窗待办)。
+
 ## 美术：营地背景、设施
 
 当前营地由可编辑场景组合，不再通过 `shell.nav[id].artwork` 动态替换建筑图。原来的四季单图交付约定属于早期方案，当前编辑入口见 [场景导航](../scenes/README.md) 与 [场景编辑](UI/scene-editing.md)。

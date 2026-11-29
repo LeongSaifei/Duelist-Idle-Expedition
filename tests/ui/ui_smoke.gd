@@ -831,6 +831,18 @@ func _test_floating() -> void:
 	check(ui.window_mode.compact and ui.floating_status.visible and not ui.refs.dock.visible and not ui.management_window.visible, "collapse leaves only the floating status window")
 	check(window.get_window_id() == root_id and window.content_scale_size == ui.WindowMode.Layout.floating_canvas_size() and ui.floating_status.size == Vector2(ui.WindowMode.Layout.FLOATING_SIZE), "floating mode shrinks the native root surface to the floating card and its shadow gutter")
 	check(ui.floating_status.heading.text == "营地休整" and ui.floating_status.heading.visible and ui.floating_status.find_child("Detail", true, false) == null, "idle floating view restores the camp heading")
+	var original_snapshot: Dictionary = ui.presentation
+	var reminders_snapshot := original_snapshot.duplicate(true)
+	reminders_snapshot.camp.action.available = false
+	reminders_snapshot.camp_npcs.has_attention = false
+	reminders_snapshot.achievements.pending_count = 0
+	reminders_snapshot.metals = 0
+	reminders_snapshot.camp_hub.caravan_active = true
+	reminders_snapshot.camp_hub.caravan_offers = [{"bought": true}]
+	reminders_snapshot.bag.unseen_count = 0
+	ui.render(reminders_snapshot)
+	check(ui.floating_status.reminder_label.text == "放松一下吧",
+		"floating reminders show the relaxed empty state after all notices clear")
 	check_layout("floating idle")
 	await capture("ui-floating-idle.png")
 	await click(ui.floating_status)
@@ -851,6 +863,35 @@ func _test_floating() -> void:
 		and ui.floating_status.team_b_caption.text == "战败"
 		and right.get_global_rect().position.x - left.get_global_rect().end.x >= 12.0,
 		"both statuses use their banners with a clear gap")
+	reminders_snapshot.camp.action.available = true
+	reminders_snapshot.camp_npcs.has_attention = true
+	reminders_snapshot.achievements.pending_count = 12
+	reminders_snapshot.metals = reminders_snapshot.metal_cap
+	reminders_snapshot.camp_hub.caravan_offers = [{"bought": false}]
+	reminders_snapshot.bag.unseen_count = 12
+	ui.render(reminders_snapshot)
+	await frame()
+	var reminders: Label = ui.floating_status.reminder_label
+	var registry := preload("res://scripts/contracts/floating_reminders.gd")
+	var entries := registry.collect(reminders_snapshot, 1)
+	check(entries.keys() == ["defeated", "achievements", "expansion", "neighbors", "metals", "caravan", "bag"],
+		"the reminder registry keeps one entry per source in display priority order")
+	check(reminders.text.begins_with("1 队战败") and reminders.text.contains("12 项功绩待领")
+		and not reminders.text.contains("行囊") and not reminders.text.contains("…")
+		and reminders.get_line_count() == 1,
+		"floating reminders fit one line and omit complete lower-priority entries")
+	check(ui.floating_status.size == Vector2(ui.WindowMode.Layout.FLOATING_SIZE)
+		and reminders.get_global_rect().end.y <= ui.floating_status.progress_label.get_global_rect().position.y,
+		"the reminder line fits above the countdown in the fixed floating window")
+	await capture("ui-floating-reminders.png")
+	reminders_snapshot.camp.action.available = false
+	reminders_snapshot.camp_npcs.has_attention = false
+	reminders_snapshot.achievements.pending_count = 0
+	reminders_snapshot.metals = 0
+	reminders_snapshot.camp_hub.caravan_offers = [{"bought": true}]
+	ui.render(reminders_snapshot)
+	check(reminders.text.contains("行囊有 12 件新物"), "a previously omitted reminder appears when space frees up")
+	ui.render(original_snapshot)
 	var gold_before: int = app.controller.model.state.gold
 	app.controller.model.camp_clock = 0.0
 	app._process(Data.CAMP_PERIOD)
