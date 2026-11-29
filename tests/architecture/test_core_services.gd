@@ -684,7 +684,7 @@ func _test_production_clock_lifetime() -> void:
 func _test_warm_runtime_paths() -> void:
 	var model := Model.new()
 	const Npcs = preload("res://scripts/models/camp_npcs.gd")
-	var elder: Dictionary = Npcs.NPCS.filter(func(npc): return npc.group == "长者")[0]
+	var elder: Dictionary = Npcs.NPCS.filter(func(npc): return npc.group == "elder")[0]
 	model.tick(1.0)
 	var baseline := float(model.state.metal_clock)
 	var block: Dictionary = Npcs.ensure_state(model.state)
