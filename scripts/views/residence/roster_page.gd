@@ -8,7 +8,7 @@ const COST_SHORTAGE_COLOR := Color("ff8a77")
 var compact_search_row: HBoxContainer
 var upper_display: VBoxContainer
 var info_rail: VBoxContainer
-var level_badge := preload("res://scripts/views/shared/level_badge.gd").new()
+@onready var level_badge := preload("res://scripts/views/shared/level_badge.gd").new()
 var level_pill: PanelContainer
 var sizing_info := false
 var stat_rows: Array[HBoxContainer] = []
