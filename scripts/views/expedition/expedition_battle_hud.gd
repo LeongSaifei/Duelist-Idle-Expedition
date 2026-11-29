@@ -816,9 +816,9 @@ static func _update_hud(host: Control, snapshot: Dictionary, previous: Dictionar
 
 	var fall_time: float = host.battle_view.mark_final_falls()
 	var mourn: bool = not settlement.get("won", false) or settlement.get("mutual", false)
-	var pause  := maxf(0.22, minf(0.36, fall_time + 0.06))
+	var pause := maxf(0.22, fall_time + 0.06)
 	if mourn:
-		pause = maxf(0.45, fall_time + 0.20)
+		pause = maxf(0.45, fall_time + 0.30)
 	if settlement.get("defeat_reason") == "timeout" and fall_time <= 0.0:
 		pause = 0.18
 	host._set_actions_enabled(false)

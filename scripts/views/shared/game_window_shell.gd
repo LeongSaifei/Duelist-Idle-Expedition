@@ -41,6 +41,7 @@ static func sync_dock_mode(view: Control) -> void:
 			blocker.offset_right = 0.0
 			blocker.offset_bottom = 0.0
 	view.refs.restore_dock.visible = view.window_mode.concealed
+	view._refresh_floating_reminders()
 	view._sync_audio_context()
 	view.call_deferred("_sync_window_shape")
 

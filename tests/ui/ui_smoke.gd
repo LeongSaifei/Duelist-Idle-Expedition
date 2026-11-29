@@ -832,8 +832,9 @@ func _test_floating() -> void:
 	check(ui.window_mode.compact and ui.floating_status.visible and not ui.refs.dock.visible and not ui.management_window.visible, "collapse leaves only the floating status window")
 	check(window.get_window_id() == root_id and window.content_scale_size == ui.WindowMode.Layout.floating_canvas_size() and ui.floating_status.size == Vector2(ui.WindowMode.Layout.FLOATING_SIZE), "floating mode shrinks the native root surface to the floating card and its shadow gutter")
 	check(ui.floating_status.heading.text == "营地休整" and ui.floating_status.heading.visible and ui.floating_status.find_child("Detail", true, false) == null, "idle floating view restores the camp heading")
-	var original_snapshot: Dictionary = ui.presentation
-	var reminders_snapshot := original_snapshot.duplicate(true)
+	check(ui.floating_status._reminder_snapshot.has("bag") and ui.floating_status._reminder_snapshot.has("camp_hub"),
+		"opening floating mode loads its extra snapshot domains")
+	var reminders_snapshot: Dictionary = app.controller.model.snapshot()
 	reminders_snapshot.camp.action.available = false
 	reminders_snapshot.camp_npcs.has_attention = false
 	reminders_snapshot.achievements.pending_count = 0
@@ -892,7 +893,7 @@ func _test_floating() -> void:
 	reminders_snapshot.camp_hub.caravan_offers = [{"bought": true}]
 	ui.render(reminders_snapshot)
 	check(reminders.text.contains("行囊有 12 件新物"), "a previously omitted reminder appears when space frees up")
-	ui.render(original_snapshot)
+	ui.refresh_model_projection()
 	var gold_before: int = app.controller.model.state.gold
 	app.controller.model.camp_clock = 0.0
 	app._process(Data.CAMP_PERIOD)

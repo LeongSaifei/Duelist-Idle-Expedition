@@ -131,6 +131,7 @@ var talent_talisman_btn: Button:
 
 
 const SHELL_DOMAINS := ["common", "calendar", "clock", "roster", "neighbors", "achievements", "economy"]
+const FloatingReminders = preload("res://scripts/contracts/floating_reminders.gd")
 var _project_domains := Callable()
 var _visual_catalog: Array = []
 
@@ -1287,6 +1288,17 @@ func _focus_dock() -> void:
 
 func _update_floating() -> void:
 	GameWindowShell.update_floating(self)
+
+func _refresh_floating_reminders() -> void:
+	if not floating_status.visible or presentation.is_empty():
+		return
+	var snapshot := presentation
+	if _project_domains.is_valid() and not _domain_rev.is_empty():
+		var extra := FloatingReminders.SNAPSHOT_DOMAINS.filter(func(domain): return domain not in SHELL_DOMAINS)
+		if not extra.is_empty():
+			var projection: Dictionary = _project_domains.call(extra)
+			snapshot = presentation.merged(projection.snapshot, true)
+	floating_status.present_reminders(snapshot)
 
 func _filter_roster(index: int) -> void:
 	roster_filter = clampi(index, 0, 2)

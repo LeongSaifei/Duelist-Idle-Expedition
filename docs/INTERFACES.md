@@ -113,7 +113,7 @@
 
 ### 小悬浮窗待办接口
 
-`GamePagePresenter.refresh_status()` 将 `GameModel.snapshot()` 的只读快照交给 `FloatingStatus.present_reminders(snapshot)`。`GameSnapshotBuilder` 按业务域构建和缓存快照，在输入变化后重新生成相应部分。远征的即时状态通过 `team_status_changed` 独立更新，由 `TeamStatus.kind()` 解析。
+`GameView._refresh_floating_reminders()` 在小悬浮窗可见时补取 `FloatingReminders.SNAPSHOT_DOMAINS` 声明的业务域，并将合并后的只读快照交给 `FloatingStatus.present_reminders(snapshot)`。`GameSnapshotBuilder` 按业务域构建和缓存快照，在输入变化后重新生成相应部分。远征的即时状态通过 `team_status_changed` 独立更新，由 `TeamStatus.kind()` 解析。
 
 `FloatingReminders.collect(snapshot, defeated_teams)` 是待办统一查询接口，返回按优先顺序插入的 `Dictionary[String, String]`，键为稳定 ID，值为已格式化文案。结果随源状态更新，无独立存档。
 

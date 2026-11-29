@@ -221,7 +221,8 @@ static func _gui_input(host: Control, event: InputEvent) -> void:
 			host._pan_button = event.button_index if event.pressed else MOUSE_BUTTON_NONE
 			host.mouse_default_cursor_shape=Control.CURSOR_DRAG if host._panning else Control.CURSOR_ARROW
 			if host._panning:
-				host._apply_shake_offset()
+				host._shake_amp = 0.0
+				host._apply_world_shake()
 			host.accept_event()
 		elif event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 			var direction :=1.0 if event.button_index==MOUSE_BUTTON_WHEEL_UP else -1.0

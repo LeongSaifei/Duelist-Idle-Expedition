@@ -1499,9 +1499,11 @@ func _draw_wave_pause(cell: Vector2) -> void:
 	VfxCanvas._draw_wave_pause(self, cell)
 
 func _apply_world_shake() -> void:
+	if _panning:
+		_shake_offset = Vector2.ZERO
 	for layer: Node2D in [_effects, _actors, _foreground, _overlay]:
 		if is_instance_valid(layer):
-			layer.position = Vector2.ZERO if _panning else _shake_offset
+			layer.position = _shake_offset
 
 
 func _draw_combat_foreground(canvas: CanvasItem) -> void:

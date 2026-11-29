@@ -3,6 +3,7 @@ extends RefCounted
 
 const GameText = preload("res://scripts/contracts/game_text.gd")
 const COPY_PREFIX := "floating_status.reminders."
+const SNAPSHOT_DOMAINS := ["common", "neighbors", "achievements", "hub", "bag"]
 
 
 static func collect(snapshot: Dictionary, defeated_teams: int) -> Dictionary[String, String]:

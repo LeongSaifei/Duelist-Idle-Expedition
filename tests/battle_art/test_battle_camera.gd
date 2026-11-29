@@ -3,7 +3,6 @@ const Layer=preload("res://scripts/views/expedition/expedition_battle_layer.gd")
 const Examples=preload("res://scripts/battle_art/board_art_examples.gd")
 const Game=preload("res://scenes/ui/game_view.tscn")
 const Model=preload("res://scripts/models/game_model.gd")
-const MapChrome = preload("res://scripts/views/expedition/expedition_map_chrome.gd")
 var checks:=0
 var failures:=0
 func check(value: bool,message: String) -> void:
@@ -118,8 +117,8 @@ func run() -> void:
 		"panning preserves a moving unit's interpolation without introducing camera lag")
 	motion(pan_start+Vector2(37,-24),Vector2(6,-5),MOUSE_BUTTON_MASK_MIDDLE)
 	battle._shake_offset = Vector2(2, 3)
-	battle._apply_shake_offset()
-	check(battle._actors.position.is_zero_approx() and battle._overlay.position.is_zero_approx(),
+	battle._apply_world_shake()
+	check(battle._shake_offset.is_zero_approx() and battle._actors.position.is_zero_approx() and battle._overlay.position.is_zero_approx(),
 		"combat shake cannot offset the actor layers from the board during a drag")
 	battle._shake_offset = Vector2.ZERO
 	button(pan_start+Vector2(37,-24),MOUSE_BUTTON_MIDDLE,false);await frame()
@@ -197,12 +196,15 @@ func run() -> void:
 	check(not game.refs.has("window_title"),"management window stays headerless without a redundant title bar")
 	check(not game.expedition.status.visible and not game.expedition.team_button.is_visible_in_tree() and not game.expedition.preparation_row.is_visible_in_tree(),"combat hides preparation and duplicate status chrome")
 	var actual=game.expedition.battle_layer.battle_view
-	check(actual.get_global_rect().is_equal_approx(game.management_window.get_visible_rect()),"the live battlefield reaches every edge of the management viewport")
+	check(actual.get_global_rect().is_equal_approx(game.refs.management_surface.get_global_rect()),
+		"the live battlefield reaches every edge of the usable management canvas")
 	game.show_message("旅团进度已保存。")
 	var notice: Label = game.expedition.battle_layer.battle_notice
-	check(notice.is_visible_in_tree() and notice.text == game.refs.toast.text, "temporary notices remain visible without the title row")
+	check(not notice.visible and not game.refs.toast.visible, "routine notices stay hidden during combat")
+	game.show_message("保存失败")
+	check(game.refs.toast.visible and not notice.visible, "a critical save failure stays in the management toast")
 	game.refs.toast.get_node("MessageTimer").timeout.emit()
-	check(not notice.visible, "the existing timer clears the temporary combat notice")
+	check(not game.refs.toast.visible, "the existing timer clears the critical notice")
 	var dragged: Array = []
 	game.window_mode.drag_handler = func(window): dragged.append(window)
 	var flag: Vector2 = game.expedition.battle_layer.hud.global_position + Vector2(8, 12)
