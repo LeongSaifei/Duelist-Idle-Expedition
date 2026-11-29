@@ -20,5 +20,5 @@ void fragment() {
 	vec3 pigment=mix(vec3(value),tex.rgb,.65);
 	pigment*=ambient_color*.89+key_color*key_strength*.48;
 	vec3 color=mix(board_light(tex.rgb,board_position,normal,0.9),pigment,.80);
-	COLOR=vec4(color,tex.a);
+	COLOR=vec4(color+combat_light(board_position, .16)*0.40,tex.a);
 }

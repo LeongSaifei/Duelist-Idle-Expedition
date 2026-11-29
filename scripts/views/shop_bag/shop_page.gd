@@ -221,7 +221,7 @@ func _build_ui() -> void:
 	var purse := HBoxContainer.new()
 	purse.add_theme_constant_override("separation", 5)
 	purse.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	purse.add_child(UI.icon_rect("gold", 15, &"dark"))
+	purse.add_child(UI.icon_rect("gold", 16, &"dark"))
 	drawer_gold_lbl = Label.new()
 	drawer_gold_lbl.text = "0"
 	Typography.apply(drawer_gold_lbl, &"heading")
@@ -610,7 +610,7 @@ func _fill_daily_stall() -> void:
 		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tile.item_name = String(row.name)
 		tile.season_tag = String(row.get("season_tag", ""))
-		tile.icon_tex = UI.Icons.item(String(row.icon_id))
+		tile.icon_tex = UIIcons.texture_at(ItemIcons.id_for(String(row.icon_id)), 56)
 		tile.price = int(row.price)
 		tile.orig_price = int(row.orig_price)
 		tile.discount_pct = int(row.discount_pct)
@@ -633,7 +633,7 @@ func _fill_daily_stall() -> void:
 	var sh := HBoxContainer.new()
 	sh.add_theme_constant_override("separation", 10)
 	strip.add_child(sh)
-	sh.add_child(UI.icon_rect(String(cur.icon_id), 36))
+	sh.add_child(UI.icon_rect(ItemIcons.id_for(String(cur.icon_id)), 36))
 	var tv := VBoxContainer.new()
 	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tv.add_theme_constant_override("separation", 2)
@@ -656,7 +656,7 @@ func _fill_daily_stall() -> void:
 	var cost_txt := GameText.shop_bag_ui("shop_page.fill_daily_stall.cost_txt", true) % [int(cur.price), int(cur.orig_price), disc_note]
 	var slot_i := _sel_daily_slot
 	_configure_seal(GameText.shop_bag_ui("shop_page.fill_daily_stall") % int(cur.price), bool(act.ok), cost_txt, String(act.reason), func():
-		sound_requested.emit("seal")
+		sound_requested.emit("focus_tick")
 		stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_daily_stall_2"))
 		stage.trigger_fx("daily", true)
 		shop_action_requested.emit("shop_buy_daily", str(slot_i)), true)
@@ -737,7 +737,7 @@ func _fill_staples_shelves() -> void:
 	row.add_theme_constant_override("separation", 12)
 	strip.add_child(row)
 
-	row.add_child(UI.icon_rect(String(sel_row.icon_id), 36))
+	row.add_child(UI.icon_rect(ItemIcons.id_for(String(sel_row.icon_id)), 36))
 
 	var desc_col := VBoxContainer.new()
 	desc_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -766,7 +766,7 @@ func _fill_staples_shelves() -> void:
 	tally_col.add_child(tl)
 	var b_row := HBoxContainer.new()
 	b_row.add_theme_constant_override("separation", 5)
-	for bv in [1, 5]:
+	for bv in sel_row.quotes:
 		var nb := Button.new()
 		nb.text = "×%d" % int(bv)
 		ForgeButtons.style_bamboo_notch(nb, _staple_qty == int(bv))
@@ -779,22 +779,12 @@ func _fill_staples_shelves() -> void:
 	tally_col.add_child(b_row)
 	row.add_child(tally_col)
 
-	var total := int(sel_row.price) * _staple_qty
-	var have_gold := int(_shop.get("gold", 0))
-	var owned := int(sel_row.owned)
-	var reason := ""
-	if not bool(sel_row.unlocked):
-		reason = GameText.shop_bag_ui("shop_page.fill_staples_shelves.reason") % int(sel_row.camp)
-	elif owned >= BagShop.MAX_STACK:
-		reason = GameText.interface("bag_shop.snapshot_shop.extra_block_2")
-	elif owned + _staple_qty > BagShop.MAX_STACK:
-		reason = CopyCatalog.ACTION_ERRORS["bag_shop.stack_full"]
-	elif have_gold < total:
-		reason = GameText.shop_bag_ui("shop_page.fill_staples_shelves.reason_2", true) % (total - have_gold)
+	var quote: Dictionary = sel_row.quotes[_staple_qty]
+	var total := int(quote.gold_cost)
 	var sid := String(sel_row.id)
 	var sq := _staple_qty
-	_configure_seal(GameText.shop_bag_ui("shop_page.fill_staples_shelves") % sq, reason.is_empty(), GameText.shop_bag_ui("shop_page.fill_staples_shelves_2", true) % total, reason, func():
-		sound_requested.emit("seal")
+	_configure_seal(GameText.shop_bag_ui("shop_page.fill_staples_shelves") % sq, bool(quote.ok), GameText.shop_bag_ui("shop_page.fill_staples_shelves_2", true) % total, String(quote.reason), func():
+		sound_requested.emit("focus_tick")
 		stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_daily_stall_2"))
 		stage.trigger_fx("staples", true)
 		shop_action_requested.emit("shop_buy_staple", "%s@%d" % [sid, sq]))
@@ -806,7 +796,7 @@ func _make_shelf_tile(r: Dictionary, min_w: float) -> ShopCraftChrome.ShelfGoods
 	tile.custom_minimum_size = Vector2(min_w, 134)
 	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tile.item_name = String(r.name)
-	tile.icon_tex = UI.Icons.item(String(r.icon_id))
+	tile.icon_tex = UIIcons.texture_at(ItemIcons.id_for(String(r.icon_id)), 50)
 	tile.price = int(r.price)
 	tile.owned = int(r.owned)
 	tile.unlocked = bool(r.unlocked)
@@ -917,7 +907,7 @@ func _fill_sell_counter() -> void:
 		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cell.item_name = CopyFormat.split_meta(String(r.name), true, 1)[0]
 		cell.price_badge = "+%d" % int(r.unit_price)
-		cell.icon_tex = UI.Icons.item(String(r.icon_id))
+		cell.icon_tex = UIIcons.texture_at(ItemIcons.id_for(String(r.icon_id)), 48)
 		cell.qty = int(r.qty)
 		cell.rarity = String(r.get("rarity", "common"))
 		cell.is_selected = is_sel
@@ -937,7 +927,7 @@ func _fill_sell_counter() -> void:
 
 	var scale := ShopCraftChrome.BrassBalanceScale.new()
 	scale.motion_enabled = motion_enabled
-	scale.set_appraisal(UI.Icons.item(String(sel_row.icon_id)), payout)
+	scale.set_appraisal(UIIcons.texture_at(ItemIcons.id_for(String(sel_row.icon_id)), 36), payout)
 	right_col.add_child(scale)
 
 	# Ruled Washi Daifukucho Receipt Slip (大福帐估价单) with subtle bottom-right vermilion "大福" stamp
@@ -1008,7 +998,7 @@ func _fill_sell_counter() -> void:
 	var ruid := int(sel_row.get("uid", 0))
 	var sq := _sell_qty
 	_configure_seal(GameText.shop_bag_ui("shop_page.fill_sell_counter_5") % payout, true, GameText.shop_bag_ui("shop_page.fill_sell_counter_6", true) % [payout, int(sel_row.unit_price), bonus_note], "", func():
-		sound_requested.emit("seal")
+		sound_requested.emit("focus_tick")
 		stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_sell_counter_7"))
 		stage.trigger_fx("sell", true)
 		if kind == "item":
@@ -1026,14 +1016,14 @@ func _fill_sell_counter() -> void:
 		ForgeButtons.style_quiet_salvage(dup_btn, false)
 		UI.button_icon(dup_btn, UI.resource_symbol("gold"), 14)
 		dup_btn.pressed.connect(func():
-			sound_requested.emit("seal")
+			sound_requested.emit("focus_tick")
 			stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_sell_counter_7"))
 			stage.trigger_fx("sell", true)
 			shop_action_requested.emit("shop_sell_curios_all", ""))
 		secondary_slot.add_child(dup_btn)
 
 
-## ── 4. 行商特惠摊（仅行商集市日出现）：三笔限量急料 / 优率易货 / 珍品 ───────────────
+## ── 4. 行商特惠摊（仅集市日出现）：三笔限量急料 / 优率易货 / 珍品 ───────────────
 func _fill_caravan_stall() -> void:
 	var offers: Array = _camp_hub.get("caravan_offers", [])
 	if offers.is_empty():
@@ -1137,7 +1127,7 @@ func _fill_caravan_stall() -> void:
 	if not cur_bought and not payment.is_empty():
 		cost_line = CopyFormat.meta(payment, cost_line)
 	_configure_seal(btn_txt, can_buy, cost_line, String(act.get("reason", "")), func():
-		sound_requested.emit("seal")
+		sound_requested.emit("focus_tick")
 		stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_daily_stall_2"))
 		stage.trigger_fx("daily", true)
 		shop_action_requested.emit("camp_caravan_buy", cur_id))

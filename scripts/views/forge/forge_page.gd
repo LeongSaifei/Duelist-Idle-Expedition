@@ -35,7 +35,6 @@ const ForgeButtons = preload("res://scripts/views/forge/forge_craft_buttons.gd")
 const ForgeStage = preload("res://scripts/views/forge/forge_workshop_stage.gd")
 const InteriorArt = preload("res://scripts/views/forge/forge_interior_art.gd")
 const QuickMenu = preload("res://scripts/views/camp/camp_npc_quick_menu.gd")
-const MapChrome = preload("res://scripts/views/expedition/expedition_map_chrome.gd")
 
 const WALNUT_TEX: Texture2D = preload("res://assets/ui/textures/walnut_grain.png")
 const WASHI_TEX: Texture2D = preload("res://assets/ui/textures/washi_paper.png")
@@ -280,8 +279,8 @@ func _build_ui() -> void:
 	var g_wrap := HBoxContainer.new()
 	g_wrap.add_theme_constant_override("separation", 5)
 	var g_ico := TextureRect.new()
-	g_ico.texture = UI.icon("coin", &"dark")
-	g_ico.custom_minimum_size = Vector2(15, 15)
+	g_ico.texture = UIIcons.texture_at("coin", 16, &"dark")
+	g_ico.custom_minimum_size = Vector2(16, 16)
 	g_ico.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	g_ico.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	g_ico.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -309,12 +308,11 @@ func _build_ui() -> void:
 		chip.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		chip.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		chip.custom_minimum_size = Vector2(94, 28)
-		chip.icon = UI.icon(mat_id, &"dark_color")
+		chip.icon = UIIcons.texture_at(mat_id, 16, &"dark_color")
 		chip.expand_icon = true
 		chip.add_theme_constant_override("icon_max_width", 16)
 		chip.add_theme_constant_override("h_separation", 6)
 		Typography.apply(chip, &"caption")
-		chip.add_theme_font_size_override("font_size", 12)
 		var c_norm := UI.flat_box({
 			"bg_color": Color("261910a8"),
 			"corner_radius_top_left": 2, "corner_radius_top_right": 2,
@@ -393,7 +391,7 @@ func _build_ui() -> void:
 	var purse := HBoxContainer.new()
 	purse.add_theme_constant_override("separation", 4)
 	var p_ico := TextureRect.new()
-	p_ico.texture = UI.icon("coin", &"dark")
+	p_ico.texture = UIIcons.texture_at("coin", 14, &"dark")
 	p_ico.custom_minimum_size = Vector2(14, 14)
 	p_ico.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	p_ico.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -1017,7 +1015,7 @@ func _fill_inscription_rack_mode(rack: Array) -> void:
 		var tile := ForgeCraftChrome.InscriptionRackTile.new()
 		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tile.title_text = String(item.name)
-		tile.icon_tex = ItemIcons.texture(ForgeCraftChrome.inscription_icon_id(String(item.get("kind", "ironwall"))))
+		tile.icon_tex = UIIcons.item_at(ForgeCraftChrome.inscription_icon_id(String(item.get("kind", "ironwall"))), 38)
 		tile.accent = Color(String(item.get("accent", "a83928")))
 		tile.tier = int(item.tier)
 		tile.equipped = is_eq
@@ -1055,7 +1053,7 @@ func _fill_inscription_rack_mode(rack: Array) -> void:
 	scol.add_child(top)
 
 	var ico := TextureRect.new()
-	ico.texture = ItemIcons.texture(ForgeCraftChrome.inscription_icon_id(String(selected_item.get("kind", "ironwall"))))
+	ico.texture = UIIcons.item_at(ForgeCraftChrome.inscription_icon_id(String(selected_item.get("kind", "ironwall"))), 36)
 	ico.custom_minimum_size = Vector2(36, 36)
 	ico.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ico.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -1186,7 +1184,7 @@ func _fill_inscription_craft_mode() -> void:
 		var tile := ForgeCraftChrome.InscriptionRackTile.new()
 		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tile.title_text = String(rec.name)
-		tile.icon_tex = ItemIcons.texture(ForgeCraftChrome.inscription_icon_id(rid))
+		tile.icon_tex = UIIcons.item_at(ForgeCraftChrome.inscription_icon_id(rid), 38)
 		tile.accent = Color(String(rec.get("accent", "a83928")))
 		tile.tier = 0
 		tile.is_selected = (rid == _selected_recipe_id)
@@ -1208,7 +1206,7 @@ func _fill_inscription_craft_mode() -> void:
 	slip.add_child(sh)
 
 	var ico := TextureRect.new()
-	ico.texture = ItemIcons.texture(ForgeCraftChrome.inscription_icon_id(String(selected_rec.id)))
+	ico.texture = UIIcons.item_at(ForgeCraftChrome.inscription_icon_id(String(selected_rec.id)), 36)
 	ico.custom_minimum_size = Vector2(36, 36)
 	ico.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ico.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -1343,11 +1341,11 @@ func _fill_smelt_bench() -> void:
 	# 2a. Glowing Molten Ember Crucible Bridge (Left Source -> Fire Flow + Swap -> Right Target)
 	var bridge := ForgeCraftChrome.SmeltFlowBridge.new()
 	bridge.from_name = Data.material_name(_smelt_from)
-	bridge.from_tex = ItemIcons.texture(_smelt_from)
+	bridge.from_tex = UIIcons.item_at(_smelt_from, 32)
 	bridge.from_amt = in_amt
 	bridge.from_stock = have_from
 	bridge.to_name = Data.material_name(_smelt_to)
-	bridge.to_tex = ItemIcons.texture(_smelt_to)
+	bridge.to_tex = UIIcons.item_at(_smelt_to, 32)
 	bridge.to_amt = out_amt
 	bridge.to_stock = have_to
 	bridge.motion_enabled = motion_enabled
@@ -1434,7 +1432,7 @@ func _fill_smelt_bench() -> void:
 		CopyFormat.amount_exact(in_amt), CopyFormat.resource_icon(_smelt_from),
 		CopyFormat.amount_exact(gold_need), CopyFormat.amount_exact(out_amt), CopyFormat.resource_icon(_smelt_to)]
 	_configure_primary_seal(CopyFormat.meta(Glossary.verb("smelt"), "+%d %s" % [out_amt, Data.material_name(_smelt_to)]), can_smelt, fee_txt, " / ".join(miss), func():
-		_emit_forge("forge_smelt", "%s@%s@%d" % [_smelt_from, _smelt_to, _smelt_batches], "smelt", "furnace_bellows", GameText.forge_ui("forge_page.fill_smelt_bench_5")))
+		_emit_forge("forge_smelt", "%s@%s@%d" % [_smelt_from, _smelt_to, _smelt_batches], "smelt", "focus_tick", GameText.forge_ui("forge_page.fill_smelt_bench_5")))
 
 
 func _build_smelt_picker_col(heading: String, is_source: bool, mats: Dictionary, accent: Color) -> VBoxContainer:
@@ -1461,7 +1459,7 @@ func _build_smelt_picker_col(heading: String, is_source: bool, mats: Dictionary,
 		var cell := Button.new()
 		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cell.custom_minimum_size = Vector2(0, 32)
-		cell.icon = UI.icon(mat_id)
+		cell.icon = UIIcons.texture_at(mat_id, 14)
 		cell.expand_icon = true
 		cell.add_theme_constant_override("icon_max_width", 14)
 		cell.text = "%s %s" % [Data.material_name(mat_id), ResourceText.compact_amount(amt)]
@@ -1538,7 +1536,7 @@ func _fill_doctrines_scroll() -> void:
 		btn.add_child(row)
 
 		var emb := TextureRect.new()
-		emb.texture = UI.icon(String(DOCTRINE_ICONS.get(did, "forge")), &"light_color")
+		emb.texture = UIIcons.texture_at(String(DOCTRINE_ICONS.get(did, "forge")), 22, &"light_color")
 		emb.custom_minimum_size = Vector2(22, 22)
 		emb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		emb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -1666,7 +1664,6 @@ func _fill_oils_cauldron() -> void:
 	var o_eff := Label.new()
 	o_eff.text = GameText.forge_ui("forge_page.fill_oils_cauldron.o_eff_text") % [String(selected_oil.effect_text), int(selected_oil.charges)]
 	Typography.apply(o_eff, &"caption")
-	o_eff.add_theme_font_size_override("font_size", 12)
 	o_eff.add_theme_color_override("font_color", UI.GREEN)
 	hdr.add_child(o_eff)
 
@@ -1697,7 +1694,7 @@ func _fill_oils_cauldron() -> void:
 		tbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tbtn.team_idx = t
 		tbtn.team_label = String(to.get("label", GameText.forge_ui("forge_workshop.snapshot") if t == 0 else GameText.forge_ui("forge_workshop.snapshot_2")))
-		tbtn.banner_tex = MapChrome.team_banner_texture(t)
+		tbtn.banner_tex = UIIcons.team_banner(t, 26)
 		tbtn.active_oil_name = active_name
 		tbtn.charges = charges
 		tbtn.max_pips = max_chg

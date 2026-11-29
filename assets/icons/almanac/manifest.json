@@ -1,38 +1,38 @@
 {
   "bonfire_feast": {
-    "name": "篝火丰宴",
+    "name": "丰宴",
     "source": "almanac/bonfire_feast.png"
   },
   "caravan_market": {
-    "name": "行商集市",
+    "name": "集市",
     "source": "almanac/caravan_market.png"
   },
   "christmas": {
-    "name": "圣夜圣诞",
+    "name": "圣诞",
     "source": "almanac/christmas.png"
   },
   "halloween": {
-    "name": "万圣百鬼夜",
+    "name": "万圣",
     "source": "almanac/halloween.png"
   },
   "hanami": {
-    "name": "花见樱祭",
+    "name": "花见",
     "source": "almanac/hanami.png"
   },
   "lantern_night": {
-    "name": "天灯夜游",
+    "name": "天灯",
     "source": "almanac/lantern_night.png"
   },
   "mid_autumn": {
-    "name": "中秋望月",
+    "name": "中秋",
     "source": "almanac/mid_autumn.png"
   },
   "new_year": {
-    "name": "元日新年",
+    "name": "新年",
     "source": "almanac/new_year.png"
   },
   "new_years_eve": {
-    "name": "除夜岁末",
+    "name": "除夜",
     "source": "almanac/new_years_eve.png"
   },
   "solar_00": {
@@ -132,15 +132,15 @@
     "source": "almanac/solar_23.png"
   },
   "starlight_watch": {
-    "name": "星夜观象",
+    "name": "观象",
     "source": "almanac/starlight_watch.png"
   },
   "summer_matsuri": {
-    "name": "夏祭花火",
+    "name": "夏祭",
     "source": "almanac/summer_matsuri.png"
   },
   "tanabata": {
-    "name": "星河七夕",
+    "name": "七夕",
     "source": "almanac/tanabata.png"
   },
   "stamps": {

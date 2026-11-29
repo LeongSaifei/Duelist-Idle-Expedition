@@ -16,7 +16,14 @@ const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
 const Expedition = preload("res://scripts/models/expedition.gd")
 static var STAT_LABELS := Specs.STAT_LABELS
 static var CLASS_NAMES := Specs.CLASS_NAMES
-const MAX_ACTION_CHIPS = Specs.MAX_ACTION_CHIPS
+const BasicAttacks := preload("res://data/expedition/basic_attacks.json")
+const ATTACK_DEMOS := [
+	"blackhole", "cast", "charge", "charm_song", "eruption", "fire_wave", "flame_breath", "flash_blind",
+	"frost_cast", "ghost_anchor", "gravity_net", "howl", "infest", "ink", "overload",
+	"overload_pulse", "pounce", "rain_of_fire", "rift_open", "roll_attack", "shurikenthrow",
+	"silence_cast", "spew", "spin", "spore", "spore_aura", "steam_burst", "toss",
+	"trap_place", "waterdash", "wave", "whippull",
+]
 
 
 static func _refresh_detail(host: Control, preserve_stage := false) -> void:
@@ -138,14 +145,17 @@ static func _refresh_detail(host: Control, preserve_stage := false) -> void:
 					stats = {"hp": base.get("hp", 0), "damage": base.get("atk", 0),
 						"attack_interval": base.get("interval", 0), "range": base.get("range", 0)}
 
+			var override := Expedition.StatMapper.expedition_class_override(id)
+			if not override.is_empty():
+				var archetype := Codex.Data.archetype_for_visual(id)
+				var definition := Expedition.StatMapper.expedition_definition(archetype, member.get("display_member", {}), id, member.get("forge_mods", {}))
+				stats["range"] = definition.range
+
 	for key: String in ["hp", "damage", "attack_interval", "range"]:
 		if stats.has(key):
 			var suffix := "s" if key == "attack_interval" else ""
 			facts.append([key, String(STAT_LABELS[key]), String.num(snappedf(float(stats[key]), 0.01)).trim_suffix(".0") + suffix])
 	if profile_open:
-		var role := String(profile.get("role", ""))
-		if not role.is_empty():
-			facts.append(["role", GameText.codex_ui("fact.role"), role])
 		var move := String(profile.get("skill_name", "")).strip_edges()
 		if not move.is_empty():
 			facts.append(["move", GameText.codex_ui("fact.move"), move])
@@ -159,7 +169,7 @@ static func _refresh_detail(host: Control, preserve_stage := false) -> void:
 	host.detail_stats_block.set_facts(facts, notes)
 	var story := String(profile.get("story", ""))
 	host.detail_story.visible = profile_open and not story.is_empty()
-	UI.set_copy(host.detail_story, CopyFormat.quote(story) if host.detail_story.visible else "")
+	UI.set_copy(host.detail_story, story if host.detail_story.visible else "")
 	_refresh_colophon_for_entry(host, is_monster, enc_meta)
 	if not keep_stage and host.detail_scroll != null:
 		host.detail_scroll.scroll_vertical = 0
@@ -174,13 +184,14 @@ static func _refresh_neighbor_detail(host: Control, id: String, preserve_stage :
 	var ninfo: Dictionary = host.codex_data.get("neighbors", {}).get(id, {})
 	var camp_lvl  := int(host.presentation.get("camp", {}).get("level", 1))
 	var unlocked  := CampNpcs.is_unlocked(id, camp_lvl)
-	var grp  := String(npc.get("group", "町民"))
+	var group_id := String(npc.get("group", "resident"))
+	var group_label := CampNpcs.group_label(group_id)
 	var blv  := int(ninfo.get("bond_level", 0))
 	var btitle  := String(ninfo.get("bond_title", CampNpcs.bond_title(blv)))
 	var serial_num  = host._plate_serial_of("neighbors", id)
 	var cn_num  := CodexCard.format_cn_serial(serial_num)
 
-	host.detail_serial.text = GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail.host_detail_serial_text") % [cn_num, grp]
+	host.detail_serial.text = GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail.host_detail_serial_text") % [cn_num, group_label]
 	host._refresh_page_counter()
 
 	var tier  := "unseen" if masked else ("boss" if blv >= 3 else "collected")
@@ -189,7 +200,7 @@ static func _refresh_neighbor_detail(host: Control, id: String, preserve_stage :
 	host._rendered_detail_key = detail_key
 	if not keep_stage:
 		host.habitat_stage.set_daylight(host.daylight)
-		host.habitat_stage.configure(Habitat.neighbor_habitat_key(grp), true, masked, not unlocked, tier, maxi(0, serial_num - 1))
+		host.habitat_stage.configure(Habitat.neighbor_habitat_key(group_id), true, masked, not unlocked, tier, maxi(0, serial_num - 1))
 		host.stage_actor.hide()
 		if host.stage_npc_portrait != null:
 			host.stage_npc_portrait.show()
@@ -205,13 +216,16 @@ static func _refresh_neighbor_detail(host: Control, id: String, preserve_stage :
 		host.detail_visit_btn.visible = unlocked
 
 	host.detail_name.text = GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail.host_detail_name_text") if masked else String(npc.get("name", ""))
-	var facts: Array = [["group", GameText.codex_ui("fact.category"), grp]]
+	var facts: Array = [["group", GameText.codex_ui("fact.category"), group_label]]
 	var notes: Array = []
 	if not masked:
 		facts.append(["title", GameText.codex_ui("fact.title"), String(npc.get("title", ""))])
 		facts.append(["home", GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail_2"), String(npc.get("facility_label", ""))])
 		facts.append(["gift", GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail_3"), String(npc.get("gift_name", ""))])
 		facts.append(["bond", GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail_5"), CopyFormat.meta(CopyFormat.level(blv), btitle)])
+		var personality := String(npc.get("personality", ""))
+		if not personality.is_empty():
+			facts.append(["personality", GameText.codex_ui("fact.personality"), personality])
 		if blv < 3:
 			notes.append(["lore", GameText.codex_ui("fact.conditions"), GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail.host_detail_story_text")])
 	else:
@@ -299,6 +313,7 @@ static func _rebuild_action_chips(host: Control, id: String, masked: bool) -> vo
 		host.action_chips_box.remove_child(child)
 		child.queue_free()
 	host.action_chips.clear()
+	host.stage_projectile.clear_shot()
 	host._stage_cycle_actions.clear()
 	host._stage_cycle_cursor = 0
 	host.action_bar.visible = not masked
@@ -310,23 +325,17 @@ static func _rebuild_action_chips(host: Control, id: String, masked: bool) -> vo
 		avail.append(String(entry.name))
 	var def_act  := String(host.library.default_action(id))
 	var sig_act  = host._signature_action_name(id)
+	var battle_actions: Dictionary = BasicAttacks.data.get(id, {})
 
 	var chosen: Array[String] = []
 	if not def_act.is_empty() and avail.has(def_act):
 		chosen.append(def_act)
-	if not sig_act.is_empty() and avail.has(sig_act) and not chosen.has(sig_act):
-		chosen.append(sig_act)
-	for candidate in ["attack", "attack1", "attack2", "cast", "roll_attack", "transform", "walk", "run", "death"]:
-		if chosen.size() >= MAX_ACTION_CHIPS:
-			break
-		if avail.has(candidate) and not chosen.has(candidate):
+	for candidate in avail:
+		var is_attack := battle_actions.has(candidate) or candidate.begins_with("attack") or candidate in ATTACK_DEMOS
+		if is_attack and not chosen.has(candidate) and not _effect_only(id, candidate):
 			chosen.append(candidate)
-	if chosen.size() < MAX_ACTION_CHIPS:
-		for candidate in avail:
-			if chosen.size() >= MAX_ACTION_CHIPS:
-				break
-			if not chosen.has(candidate):
-				chosen.append(candidate)
+	if avail.has(sig_act) and not chosen.has(sig_act) and not _effect_only(id, sig_act):
+		chosen.append(sig_act)
 
 	for act in chosen:
 		if act != def_act:
@@ -359,3 +368,8 @@ static func _rebuild_action_chips(host: Control, id: String, masked: bool) -> vo
 		host.action_chips[act] = btn
 
 	host._play_stage_action(def_act if not def_act.is_empty() else (chosen[0] if not chosen.is_empty() else "idle"), false)
+
+
+static func _effect_only(id: String, action: String) -> bool:
+	# These legacy effects share the actor's SpriteFrames instead of a child resource.
+	return action in ["bomb", "poison"] or (action == "spore" and id == "Monsters/Swamp/Shaman")

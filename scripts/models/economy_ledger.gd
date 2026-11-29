@@ -40,20 +40,32 @@ func set_test_mode(model: RefCounted, enabled: bool) -> void:
 		_write_log_header()
 		grant_test_stock(state)
 		record("in", "test", TEST_STOCK, TEST_STOCK, GameText.interface("economy_ledger.set_test_mode"), false)
-		model.message.emit(GameText.interface("economy_ledger.set_test_mode_2") % economy.log_path)
+		model.notify_message(GameText.interface("economy_ledger.set_test_mode_2") % economy.log_path)
 	else:
 		var tapped := int(economy.in_gold)
 		var spent := int(economy.out_gold)
-		restore_assets(state, _test_backup)
-		state.pending_achievement_rewards.append_array(_test_backup.get("reward_claims", []))
-		var codex_state := Codex.ensure_state(state)
-		for milestone_id in _test_backup.get("codex_claims", []):
-			codex_state.claimed_milestones.erase(milestone_id)
-		_test_backup = {}
-		model._check_achievements()
-		model.message.emit(GameText.interface("economy_ledger.set_test_mode_3") % [
+		restore_official_assets(state)
+		finish_test_session()
+		model.notify_message(GameText.interface("economy_ledger.set_test_mode_3") % [
 			tapped, spent])
-	model.changed.emit()
+	model.notify_changed()
+
+
+## Apply the rollback to a detached export before replacing a save.
+func restore_official_assets(state: Dictionary) -> void:
+	if _test_backup.is_empty():
+		return
+	restore_assets(state, _test_backup)
+	state.pending_achievement_rewards.append_array(_test_backup.get("reward_claims", []))
+	var codex_state := Codex.ensure_state(state)
+	for milestone_id in _test_backup.get("codex_claims", []):
+		codex_state.claimed_milestones.erase(milestone_id)
+	preload("res://scripts/models/achievements.gd").record_unlocks(state)
+
+
+func finish_test_session() -> void:
+	test_mode = false
+	_test_backup = {}
 
 
 func on_state_restored(state: Dictionary) -> void:
@@ -240,9 +252,9 @@ func repair_pollution(model: RefCounted) -> Dictionary:
 	fixed["dropped"] = model._rebuild_achievements()
 	fixed["gold_after"] = int(state.gold)
 	fixed["wood_after"] = int(state.wood)
-	model.message.emit(GameText.interface("economy_ledger.repair_pollution") % [
+	model.notify_message(GameText.interface("economy_ledger.repair_pollution") % [
 		int(state.gold), int(state.wood)])
-	model.changed.emit()
+	model.notify_changed()
 	return fixed
 
 

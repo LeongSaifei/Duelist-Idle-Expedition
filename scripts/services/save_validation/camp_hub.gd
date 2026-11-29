@@ -9,7 +9,7 @@ static func register(registry: Dictionary) -> void:
 
 
 static func validate_slice(source: Dictionary, result: Dictionary) -> bool:
-	# 本阵跨系统中枢（v13）：行商集市限购与岁时庭院礼仪每日防刷记录，旧档缺省初始化为空块。
+	# 本阵跨系统中枢（v13）：集市限购与岁时庭院礼仪每日防刷记录，旧档缺省初始化为空块。
 	if source.has("camp_hub"):
 		var hub_data := _camp_hub_block(source.get("camp_hub", null))
 		if hub_data.is_empty():

@@ -1280,50 +1280,6 @@ static func season_vignette_texture(season: int) -> ImageTexture:
 	_cache[key] = tex
 	return tex
 
-## 6. Crisp pixel-art lunar phase glyph (10..16 px, TEXTURE_FILTER_NEAREST) using exact 3D spherical terminator.
-static func moon_phase_icon_texture(phase: float, size_px := 14, on_dark := false) -> ImageTexture:
-	var s := clampi(size_px, 8, 24)
-	var pq := posmod(roundi(fposmod(phase, 1.0) * 30.0), 30)
-	var key := "moon_%d_%d_%d" % [s, pq, 1 if on_dark else 0]
-	if _cache.has(key):
-		return _cache[key]
-	var img := Image.create(s, s, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0, 0, 0, 0))
-	var center := (float(s) - 1.0) * 0.5
-	var radius := float(s) * 0.5 - 0.85
-	var eff_phase := float(pq) / 30.0
-
-	var lit_hi := Color("fff5d1") if on_dark else Color("f2d072")
-	var lit_mid := Color("ebcf84") if on_dark else Color("c99636")
-	var lit_edge := Color("d4b464") if on_dark else Color("8f6823")
-	var dark_fill := Color(0.18, 0.22, 0.30, 0.78) if on_dark else Color("585046")
-	var dark_rim := Color(0.78, 0.74, 0.62, 0.52) if on_dark else Color("7c7263")
-	if not on_dark:
-		dark_fill.a = 0.76
-		dark_rim.a = 0.88
-
-	for y in s:
-		for x in s:
-			var u := (float(x) - center) / radius
-			var v := (float(y) - center) / radius
-			var r2 := u * u + v * v
-			if r2 > 1.02:
-				continue
-			var is_rim := r2 > 0.64
-			var lit := Calendar.moon_lit_at(clampf(u, -0.99, 0.99), clampf(v, -0.99, 0.99), eff_phase)
-			if lit > 0.03:
-				if is_rim:
-					PixelPainter.blend_pixel(img, x, y, lit_hi if on_dark else lit_edge)
-				else:
-					PixelPainter.blend_pixel(img, x, y, lit_hi if lit > 0.52 else lit_mid)
-			else:
-				PixelPainter.blend_pixel(img, x, y, dark_rim if is_rim else dark_fill)
-
-	var tex := ImageTexture.create_from_image(img)
-	_cache[key] = tex
-	return tex
-
-
 ## 7. Miniature 12x12 carved cinnabar hanko seal glyph for the Almanac footer chronicle toggle.
 static func mini_seal_icon_texture() -> ImageTexture:
 	var key := "mini_seal_12"
@@ -1358,87 +1314,26 @@ static func mini_seal_icon_texture() -> ImageTexture:
 	return tex
 
 
-static func phenomenon_stamp_texture(phenom_id: String, collected: bool) -> Texture2D:
-	return UIIcons.texture("almanac/phenomena:" + phenom_id, &"light", &"collected" if collected else &"unseen")
+static func phenomenon_stamp_texture(phenom_id: String, collected: bool, size_px := 48) -> Texture2D:
+	return UIIcons.texture_at("almanac/phenomena:" + phenom_id, size_px, &"light", &"collected" if collected else &"unseen")
 
 
-static func occasion_stamp_texture(occ_id: String, collected: bool) -> Texture2D:
-	return UIIcons.texture("almanac/occasions:" + occ_id, &"light", &"collected" if collected else &"unseen")
+static func occasion_stamp_texture(occ_id: String, collected: bool, size_px := 48) -> Texture2D:
+	return UIIcons.texture_at("almanac/occasions:" + occ_id, size_px, &"light", &"collected" if collected else &"unseen")
 
 
 ## Shared calendar tags and occasion badges use the packaged 14×14 PNGs.
-static func calendar_icon_texture(id: String) -> Texture2D:
-	return UIIcons.texture("almanac/" + id)
+static func calendar_icon_texture(id: String, size_px := 0) -> Texture2D:
+	var key := "almanac/" + id
+	return UIIcons.texture_at(key, size_px) if size_px > 0 else UIIcons.texture(key)
 
 
-static func solar_term_stamp_texture(season: int) -> Texture2D:
-	return UIIcons.texture("almanac/season:%d" % clampi(season, 0, 3))
+static func solar_term_stamp_texture(season: int, size_px := 26) -> Texture2D:
+	return UIIcons.texture_at("almanac/season:%d" % clampi(season, 0, 3), size_px)
 
 
-## 9c. Crisp 14x14 pixel Teru Teru Bozu (晴天娃娃) glyph for Almanac Forecast prayer button & tomorrow row.
-static func teru_bozu_icon_texture(mode: String) -> ImageTexture:
-	var m := mode if mode in ["sunny", "rainy"] else "none"
-	var key := "teru_bozu_14_%s" % m
-	if _cache.has(key):
-		return _cache[key]
-	var S := 14
-	var img := Image.create(S, S, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0, 0, 0, 0))
-	var c_ink := Color("3b3127")
-	var c_paper := Color("fbf6ea")
-	var c_shade := Color("dfd5c0")
-	var c_red := Color("c44234")
-	var c_blue := Color("436b99")
-	var c_hook := Color("a88446")
-
-	if m == "none":
-		# Quiet translucent paper-doll outline on a tiny brass eave hook
-		PixelPainter.blend_rect(img, 6, 1, 2, 2, c_hook)
-		var faint := Color(0.46, 0.39, 0.30, 0.58)
-		PixelPainter.blend_rect(img, 5, 3, 4, 1, faint)
-		PixelPainter.blend_rect(img, 4, 4, 1, 3, faint)
-		PixelPainter.blend_rect(img, 9, 4, 1, 3, faint)
-		PixelPainter.blend_rect(img, 5, 7, 4, 1, faint)
-		PixelPainter.blend_rect(img, 4, 8, 1, 4, faint)
-		PixelPainter.blend_rect(img, 9, 8, 1, 4, faint)
-		PixelPainter.blend_rect(img, 5, 11, 4, 1, faint)
-	elif m == "sunny":
-		# Upright smiling Teru Teru Bozu with vermilion neck ribbon
-		PixelPainter.blend_rect(img, 6, 0, 2, 2, c_hook)
-		PixelPainter.blend_rect(img, 5, 2, 4, 1, c_ink)
-		PixelPainter.blend_rect(img, 4, 3, 6, 4, c_paper)
-		PixelPainter.blend_pixel(img, 4, 3, c_ink)
-		PixelPainter.blend_pixel(img, 9, 3, c_ink)
-		PixelPainter.blend_pixel(img, 5, 4, c_ink)
-		PixelPainter.blend_pixel(img, 8, 4, c_ink)
-		PixelPainter.blend_rect(img, 5, 7, 4, 1, c_red)
-		PixelPainter.blend_pixel(img, 9, 8, c_red)
-		PixelPainter.blend_rect(img, 4, 8, 6, 4, c_paper)
-		PixelPainter.blend_rect(img, 3, 10, 8, 2, c_paper)
-		PixelPainter.blend_rect(img, 3, 12, 2, 1, c_shade)
-		PixelPainter.blend_rect(img, 6, 12, 2, 1, c_shade)
-		PixelPainter.blend_rect(img, 9, 12, 2, 1, c_shade)
-	else:
-		# Inverted rain-praying Teru Teru Bozu with indigo ribbon
-		PixelPainter.blend_rect(img, 6, 0, 2, 2, c_hook)
-		PixelPainter.blend_rect(img, 3, 2, 8, 2, c_paper)
-		PixelPainter.blend_rect(img, 4, 4, 6, 3, c_paper)
-		PixelPainter.blend_rect(img, 3, 2, 2, 1, c_shade)
-		PixelPainter.blend_rect(img, 9, 2, 2, 1, c_shade)
-		PixelPainter.blend_rect(img, 5, 7, 4, 1, c_blue)
-		PixelPainter.blend_pixel(img, 4, 6, c_blue)
-		PixelPainter.blend_rect(img, 4, 8, 6, 4, c_paper)
-		PixelPainter.blend_pixel(img, 5, 10, c_ink)
-		PixelPainter.blend_pixel(img, 8, 10, c_ink)
-		PixelPainter.blend_rect(img, 5, 12, 4, 1, c_ink)
-
-	var tex := ImageTexture.create_from_image(img)
-	_cache[key] = tex
-	return tex
-
-
-static func spell_stamp_texture(spell_id: String, collected: bool) -> Texture2D:
-	return UIIcons.texture("almanac/slip_spells:" + spell_id, &"light", &"collected" if collected else &"unseen")
+static func spell_stamp_texture(spell_id: String, collected: bool, size_px := 26) -> Texture2D:
+	return UIIcons.texture_at("almanac/slip_spells:" + spell_id, size_px, &"light", &"collected" if collected else &"unseen")
 
 
 ## 10. Borderless hand-inked 24-hour diurnal temperature & daylight curve drawn directly onto washi,

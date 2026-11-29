@@ -73,7 +73,7 @@ static func _rebuild_lineage_bar(host: Control) -> void:
 	_add_lineage_button(host, "", GameText.codex_ui("achievement_page.ready"))
 	if host.active_volume == "neighbors":
 		for g in CampNpcs.GROUPS:
-			_add_lineage_button(host, String(g), String(g))
+			_add_lineage_button(host, String(g), CampNpcs.group_label(String(g)))
 		_sync_lineage_pressed(host)
 		return
 	var groups  = _available_lineages(host, host.active_volume, host.rumors_expanded)

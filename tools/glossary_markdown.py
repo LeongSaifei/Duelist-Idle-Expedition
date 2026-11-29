@@ -106,6 +106,9 @@ def tables(root, terms, read_text=None):
 
     yield "labels", reference(("TEAM_STATUS", "TALENT_TIERS", "STATS", "VERBS", "FORGE_STATIONS", "SHOP_STATIONS"))
     yield "items", reference(("ITEMS", "INSCRIPTIONS", "OILS", "DOCTRINES", "KEEPSAKES"))
+    yield "npc-groups", table(("分组 ID", "统一名称", "淘汰词"), [
+        (f"`{key}`", f"**{name}**", retired(name)) for key, name in bucket("NPC_GROUP_NAMES")
+    ])
     yield "neighbors", table(("邻里 ID", "姓名", "头衔"), [
         (f"`{key}`", name, terms[f"NPC_TITLES/{key}"]) for key, name in bucket("NPC_NAMES")
     ])

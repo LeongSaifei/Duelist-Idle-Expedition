@@ -105,7 +105,6 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	title.name = "AlmanacTitle"
 	title.text = GameText.codex_ui("codex_almanac_spread.build.title_text")
 	Typography.apply(title, &"heading")
-	title.add_theme_font_size_override("font_size", 18)
 	title.add_theme_color_override("font_color", UI.INK)
 	left_head.add_child(title)
 
@@ -118,7 +117,6 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	tally_label.name = "AlmanacTally"
 	tally_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	Typography.apply(tally_label, &"caption")
-	tally_label.add_theme_font_size_override("font_size", 12)
 	tally_label.add_theme_color_override("font_color", Color("8a7c68"))
 	left_head.add_child(tally_label)
 
@@ -882,7 +880,7 @@ func _refresh_detail() -> void:
 
 	if stage != null:
 		var bg_tex := AlmanacArtHelper.showcase_backdrop_texture(mood, s_idx, lit)
-		var st_tex := AlmanacArtHelper.entry_stamp_texture(ent)
+		var st_tex := AlmanacArtHelper.entry_stamp_texture(ent, 72)
 		stage.configure(ent, bg_tex, st_tex)
 		stage.set_motion(motion_enabled and is_visible_in_tree())
 
@@ -910,13 +908,16 @@ func _refresh_detail() -> void:
 			notes.append(["blessing", GameText.codex_ui("fact.blessing"), blessing])
 	else:
 		notes.append(["lore", GameText.codex_ui("fact.conditions"), GameText.codex_ui("codex_almanac_spread.build.sealed_label_text")])
-	var lore := String(ent.get("lore", ""))
-	var narrative := category in [AlmanacCatalog.CAT_OCCASIONS, AlmanacCatalog.CAT_SPELLS]
-	if lit and not narrative and not lore.is_empty():
-		notes.append(["description", GameText.codex_ui("fact.description"), lore])
+	var story := String(ent.get("story", ""))
+	if lit and story.is_empty():
+		var lore := String(ent.get("lore", ""))
+		if category in [AlmanacCatalog.CAT_OCCASIONS, AlmanacCatalog.CAT_SPELLS]:
+			story = lore
+		elif not lore.is_empty():
+			notes.append(["description", GameText.codex_ui("fact.description"), lore])
 	detail_facts.set_facts(facts, notes)
-	lore_label.visible = lit and narrative and not lore.is_empty()
-	lore_label.text = lore if lore_label.visible else ""
+	lore_label.visible = lit and not story.is_empty()
+	lore_label.text = story if lore_label.visible else ""
 
 	var cur_idx := 1
 	for i in _cat_entries.size():

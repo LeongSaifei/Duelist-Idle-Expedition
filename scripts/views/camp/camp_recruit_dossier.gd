@@ -326,7 +326,7 @@ func present_candidate(snapshot: Dictionary, hero_id: String) -> void:
 	var mat_name := String(data.get("material_name", GameText.camp_ui("camp_recruit_dossier.present_candidate.mat_name")))
 	_current_material_id = mat_id
 	_material_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_material_icon.texture = UI.icon(UI.resource_symbol(mat_id))
+	_material_icon.texture = UIIcons.texture_at(mat_id, 18)
 	_material_label.text = GameText.camp_ui("camp_recruit_dossier.present_candidate.material_label_text") % mat_name
 	var mat_income := 0
 	for mrow in snapshot.get("material_rows", []):

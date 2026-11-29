@@ -1,6 +1,8 @@
 @tool
 extends RefCounted
 
+const LunarIcons = preload("res://assets/icons/almanac/lunar_icons.gd")
+
 var weather := 0
 var night := false
 var bright := false
@@ -22,15 +24,28 @@ static var _textures := {}
 var _image: Image
 
 static func has_icon(key: String) -> bool:
+	if key == "teru_bozu_0":
+		return true
+	if key.begins_with("moon_phase_"):
+		var phase := key.trim_prefix("moon_phase_")
+		return phase.is_valid_int() and int(phase) in range(30)
 	if key in ["season_0", "season_1", "season_2", "season_3"]:
 		return true
 	var number := key.trim_prefix("weather_")
 	return key.begins_with("weather_") and number.is_valid_int() and int(number) in range(17)
 
 static func icon_texture(key: String, surface: StringName, variant: StringName) -> Texture2D:
+	if key == "teru_bozu_0" or key.begins_with("moon_phase_"):
+		return icon_texture_at(key, 14 if key == "teru_bozu_0" else 12, surface, variant)
 	if key.begins_with("season_"):
 		return preload("res://assets/icons/almanac/season_emblem.gd").texture(int(key.trim_prefix("season_")))
 	return texture_for(int(key.trim_prefix("weather_")), variant == &"night", surface not in [&"", &"light"])
+
+
+static func icon_texture_at(key: String, size: int, surface: StringName, variant: StringName) -> Texture2D:
+	if key == "teru_bozu_0":
+		return LunarIcons.prayer(String(variant), size)
+	return LunarIcons.moon(int(key.trim_prefix("moon_phase_")), size, surface not in [&"", &"light"])
 
 static func texture_for(kind: int, at_night: bool, bright_ink: bool) -> Texture2D:
 	var key := Vector3i(kind, int(at_night), int(bright_ink))

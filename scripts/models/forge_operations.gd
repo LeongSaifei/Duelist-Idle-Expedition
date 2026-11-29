@@ -20,8 +20,8 @@ static func smelt(model: RefCounted, from_mat: String, to_mat: String, batches :
 	var block := ForgeWorkshop.ensure_state(state)
 	block.stats["smelts"] = int(block.stats.get("smelts", 0)) + 1
 	model._check_achievements()
-	model.message.emit(GameText.forge_ui("forge_operations.smelt_2") % [int(quote.input), Data.material_name(from_mat), int(quote.output), Data.material_name(to_mat)])
-	model.changed.emit()
+	model.notify_message(GameText.forge_ui("forge_operations.smelt_2") % [int(quote.input), Data.material_name(from_mat), int(quote.output), Data.material_name(to_mat)])
+	model.notify_changed()
 	return true
 
 
@@ -40,8 +40,8 @@ static func craft_inscription(model: RefCounted, kind: String) -> bool:
 	(block.inscriptions as Array).append(entry)
 	block.stats["inscriptions_forged"] = int(block.stats.get("inscriptions_forged", 0)) + 1
 	model._check_achievements()
-	model.message.emit(GameText.forge_ui("forge_operations.craft_inscription") % ForgeWorkshop.inscription_label(entry))
-	model.changed.emit()
+	model.notify_message(GameText.forge_ui("forge_operations.craft_inscription") % ForgeWorkshop.inscription_label(entry))
+	model.notify_changed()
 	return true
 
 
@@ -63,10 +63,8 @@ static func upgrade_inscription(model: RefCounted, uid: int) -> bool:
 	if not _pay_inscription_cost(model, cost, GameText.forge_ui("forge_operations.upgrade_inscription") % [ForgeWorkshop.inscription_label(item), next_tier]):
 		return false
 	item["tier"] = next_tier
-	if not owner.is_empty():
-		model._refresh_stats(owner)
-	model.message.emit(GameText.forge_ui("forge_operations.upgrade_inscription_2") % ForgeWorkshop.inscription_label(item))
-	model.changed.emit()
+	model.notify_message(GameText.forge_ui("forge_operations.upgrade_inscription_2") % ForgeWorkshop.inscription_label(item))
+	model.notify_changed()
 	return true
 
 
@@ -94,15 +92,12 @@ static func equip_inscription(model: RefCounted, uid: int, member_id: String) ->
 		if not existing.is_empty() and int(existing.uid) != uid:
 			existing["owner"] = ""
 	item["owner"] = member_id
-	if not prev_owner.is_empty():
-		model._refresh_stats(prev_owner)
 	if not member_id.is_empty():
-		model._refresh_stats(member_id)
 		model._check_achievements()
-		model.message.emit(GameText.forge_ui("forge_operations.equip_inscription") % [String(model.hero_of(member_id).name), ForgeWorkshop.inscription_label(item)])
+		model.notify_message(GameText.forge_ui("forge_operations.equip_inscription") % [String(model.hero_of(member_id).name), ForgeWorkshop.inscription_label(item)])
 	else:
-		model.message.emit(GameText.forge_ui("forge_operations.equip_inscription_2") % ForgeWorkshop.inscription_label(item))
-	model.changed.emit()
+		model.notify_message(GameText.forge_ui("forge_operations.equip_inscription_2") % ForgeWorkshop.inscription_label(item))
+	model.notify_changed()
 	return true
 
 
@@ -126,8 +121,8 @@ static func salvage_inscription(model: RefCounted, uid: int) -> bool:
 			var amt := int(back[mk])
 			if amt > 0:
 				parts.append("%s +%d" % [Data.material_name(String(mk)), amt])
-		model.message.emit(GameText.forge_ui("forge_operations.salvage_inscription") % [label, "、".join(parts)])
-		model.changed.emit()
+		model.notify_message(GameText.forge_ui("forge_operations.salvage_inscription") % [label, "、".join(parts)])
+		model.notify_changed()
 		return true
 	return false
 
@@ -143,11 +138,9 @@ static func research(model: RefCounted, doctrine_id: String) -> bool:
 	if not model._spend_workshop_resources(int(cost.gold), cost.mats, GameText.forge_ui("forge_operations.research") % [String(def.name), lv + 1]):
 		return false
 	block.doctrines[doctrine_id] = lv + 1
-	for member in state.roster:
-		model._refresh_stats(String(member.id))
 	model._check_achievements()
-	model.message.emit(GameText.forge_ui("forge_operations.research_2") % [String(def.name), lv + 1, ForgeWorkshop.doctrine_summary_text(doctrine_id, lv + 1)])
-	model.changed.emit()
+	model.notify_message(GameText.forge_ui("forge_operations.research_2") % [String(def.name), lv + 1, ForgeWorkshop.doctrine_summary_text(doctrine_id, lv + 1)])
+	model.notify_changed()
 	return true
 
 
@@ -165,8 +158,8 @@ static func brew_oil(model: RefCounted, oil_id: String) -> bool:
 		return false
 	block.oils[oil_id] = stock + 1
 	block.stats["oils_brewed"] = int(block.stats.get("oils_brewed", 0)) + 1
-	model.message.emit(GameText.forge_ui("forge_operations.brew_oil_2") % [String(def.name), stock + 1, ForgeWorkshop.OIL_STOCK_CAP])
-	model.changed.emit()
+	model.notify_message(GameText.forge_ui("forge_operations.brew_oil_2") % [String(def.name), stock + 1, ForgeWorkshop.OIL_STOCK_CAP])
+	model.notify_changed()
 	return true
 
 
@@ -183,8 +176,8 @@ static func apply_oil(model: RefCounted, oil_id: String, team: int) -> bool:
 	var charges := ForgeWorkshop.oil_charges_per_bottle(state)
 	block.team_oils[idx] = {"id": oil_id, "charges": charges}
 	var def := ForgeWorkshop.oil_def(oil_id)
-	model.message.emit(GameText.forge_ui("forge_operations.apply_oil") % [model._team_label(idx), String(def.name), charges])
-	model.changed.emit()
+	model.notify_message(GameText.forge_ui("forge_operations.apply_oil") % [model._team_label(idx), String(def.name), charges])
+	model.notify_changed()
 	return true
 
 
@@ -203,8 +196,8 @@ static func brew_and_apply_oil(model: RefCounted, oil_id: String, team: int) -> 
 	block.stats["oils_brewed"] = int(block.stats.get("oils_brewed", 0)) + 1
 	var charges := ForgeWorkshop.oil_charges_per_bottle(state)
 	block.team_oils[idx] = {"id": oil_id, "charges": charges}
-	model.message.emit(GameText.forge_ui("forge_operations.brew_and_apply_oil_2") % [String(def.name), model._team_label(idx), charges])
-	model.changed.emit()
+	model.notify_message(GameText.forge_ui("forge_operations.brew_and_apply_oil_2") % [String(def.name), model._team_label(idx), charges])
+	model.notify_changed()
 	return true
 
 
@@ -224,7 +217,7 @@ static func consume_team_oil(model: RefCounted, team: int) -> Dictionary:
 		inv_o.charms["drum_wins"] = drum_w - 1
 		block.stats["oil_wins"] = int(block.stats.get("oil_wins", 0)) + 1
 		model._check_achievements()
-		model.changed.emit()
+		model.notify_changed()
 		return {"id": oid, "name": name, "remaining": charges, "drum_protected": true, "drum_remaining": drum_w - 1}
 	var remaining := charges - 1
 	if remaining <= 0:
@@ -233,5 +226,5 @@ static func consume_team_oil(model: RefCounted, team: int) -> Dictionary:
 		block.team_oils[idx] = {"id": oid, "charges": remaining}
 	block.stats["oil_wins"] = int(block.stats.get("oil_wins", 0)) + 1
 	model._check_achievements()
-	model.changed.emit()
+	model.notify_changed()
 	return {"id": oid, "name": name, "remaining": remaining, "drum_protected": false}

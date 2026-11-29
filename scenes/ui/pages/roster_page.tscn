@@ -19,30 +19,37 @@
 
 [sub_resource type="AtlasTexture" id="icon_samurai_party"]
 script = ExtResource("registered_icon")
+size_px = 20
 icon_id = "camp/party"
 
 [sub_resource type="AtlasTexture" id="icon_stat_health"]
 script = ExtResource("registered_icon")
+size_px = 18
 icon_id = "combat/health"
 
 [sub_resource type="AtlasTexture" id="icon_stat_weapon"]
 script = ExtResource("registered_icon")
+size_px = 18
 icon_id = "combat/weapon"
 
 [sub_resource type="AtlasTexture" id="icon_stat_defense"]
 script = ExtResource("registered_icon")
+size_px = 18
 icon_id = "combat/defense"
 
 [sub_resource type="AtlasTexture" id="icon_stat_speed"]
 script = ExtResource("registered_icon")
+size_px = 18
 icon_id = "combat/speed"
 
 [sub_resource type="AtlasTexture" id="icon_samurai_recruit"]
 script = ExtResource("registered_icon")
+size_px = 18
 icon_id = "camp/recruit"
 
 [sub_resource type="AtlasTexture" id="icon_samurai_forge"]
 script = ExtResource("registered_icon")
+size_px = 18
 icon_id = "camp/forge"
 
 [node name="RosterPage" instance=ExtResource("browser")]

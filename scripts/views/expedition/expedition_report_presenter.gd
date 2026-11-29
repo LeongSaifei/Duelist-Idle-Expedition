@@ -617,7 +617,7 @@ static func _show_settlement(host: Control, data: Dictionary) -> void:
 			var has_curio  := not cid.is_empty()
 			host.settle_curio_btn.visible = has_curio
 			if has_curio:
-				host.settle_curio_btn.icon = UI.Icons.item(cid)
+				host.settle_curio_btn.icon = UIIcons.item_at(cid, 22)
 				host.settle_curio_btn.text = "%s%s" % [cname if not cname.is_empty() else cid, GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_curio_btn_text") if cnew else ""]
 		if first:
 			host.settle_note.text = GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_note_text") if int(data.get("metals_overflow", 0)) > 0 else GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_note_text_2")

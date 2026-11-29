@@ -129,6 +129,8 @@ static var DOCTRINES: Dictionary = _named_rows(preload("res://data/forge_worksho
 static var KEEPSAKES: Dictionary = _named_rows(_npc_rows.keepsakes, "name")
 
 ## ── 10. 36 位营地邻里正式姓名与头衔（姓名全局唯一、头衔统一 4 字）──────────────
+static var NPC_GROUP_NAMES: Dictionary = _public.buckets.NPC_GROUP_NAMES
+
 static var NPC_NAMES: Dictionary = _named_rows(_npc_rows.neighbors, "name")
 
 static var NPC_TITLES: Dictionary = _named_rows(_npc_rows.neighbors, "title")

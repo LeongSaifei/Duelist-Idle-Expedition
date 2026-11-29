@@ -29,6 +29,9 @@ static func material(map_data: Dictionary, cell: Vector2i) -> String:
 	var art := Art.settings(map_data)
 	return _material(art,cell,map_data)
 
+static func bridge_uses_wood(style: String, ferry: bool) -> bool:
+	return style != "stone" and (not style.is_empty() or ferry)
+
 static func _material(art: Dictionary,cell: Vector2i,map_data: Dictionary) -> String:
 	var item: Dictionary=art.cells.get(Art.key(cell),{})
 	if item.has("material"): return item.material

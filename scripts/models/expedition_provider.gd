@@ -13,12 +13,9 @@ const RegionProgression = preload("res://scripts/models/region_progression.gd")
 const Expedition = preload("res://scripts/models/expedition.gd")
 const Data = preload("res://scripts/models/game_data.gd")
 const StatMapper = preload("res://scripts/models/stat_mapper.gd")
-const Codex = preload("res://scripts/models/codex.gd")
 const Names = preload("res://scripts/models/character_names.gd")
 const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
-
-const LANDMARKS := ["outpost", "pass", "supply", "camp"]
 
 ## 结算面板停留多久再自动继续。这是挂机循环的节拍，不要按"够不够读战报"来调 ——
 ## 想读战报的玩家会点面板上的按钮，不想读的玩家被卡住才是真问题。
@@ -47,6 +44,8 @@ var _settle_advance := false
 var _last_snap: Dictionary = {}
 var _countdown_shown := -1
 var _push_clock := 0.0
+var _published_windups: Array[String] = []
+var _published_attack_serial := 0
 var _repeat_clock := 0.0
 var _combat_roster: Array = []
 var _result_text := ""
@@ -225,6 +224,10 @@ func map_assignment() -> Dictionary:
 	return {"index": stage_index, "team": team, "state": state}
 
 
+func shared_map_inputs() -> Array:
+	return [map_assignment(), model.state.region, model.state.unlocked, model.state.progress, model.state.cleared]
+
+
 func map_presentation() -> Dictionary:
 	# The route follows the complete catalogue; adding regions/stages extends it.
 	var focus_index := stage_index if stage_index >= 0 else _next_playable()
@@ -237,38 +240,22 @@ func map_presentation() -> Dictionary:
 		if not assignment.is_empty():
 			assignments[assignment.index] = assignment
 	var entries: Array = []
+	var selection := can_select_stage(0)
 	for i in Expedition.total_stages():
-		var region := Expedition.region_of(i)
-		var stage := Expedition.stage_of(i)
 		var cleared: bool = model.expedition_cleared(Expedition.stage_id_at(i))
-		var gate := can_deploy(i)
-		var busy := occupied_by(i)
-		var note := String(Expedition.template_of(i).get("desc", ""))
-		if cleared:
-			note += GameText.battle_ui("expedition_provider.map_presentation")
-		if not bool(gate.ok):
-			note = String(gate.reason)
-		var entry := {"id": Expedition.stage_id_at(i), "label": Expedition.stage_name_at(i),
-			"route_index": i, "route_focus": i == focus_index,
-			"landmark_id": Expedition.stage_record(i).landmark,
-			"landmark_kind": "duel" if stage == Data.DUEL_STAGE else LANDMARKS[(stage-1)%LANDMARKS.size()],
-			"available": bool(gate.ok), "assignment": assignments.get(i, {}),
-			# 哪一队正在打这一关。界面只负责画，不自己拼队名。
-			"busy_team": busy, "busy_label": "" if busy < 0 else Glossary.team_name(busy),
-			"reason": note, "cleared": cleared, "duel": stage == Data.DUEL_STAGE,
-			"stage": stage,
-			"region_name": String(Data.REGIONS[region].name), "region_index": region,
-			"region_color": Color(Data.REGIONS[region].color),
-			"waves": Expedition.wave_count(i), "description": String(Expedition.template_of(i).get("desc","")),
-			"terrain_name": String(Expedition.map_of(i).get("name","")),
-			"reward": Expedition.reward_for(i,not cleared)}
-		var enemy_visuals: Array[String]=[]
-		for wave in Expedition.template_of(i).get("waves",[]):
-			for enemy in wave.get("enemies",[]):
-				var visual: String = Expedition.enemy_visual(i, str(enemy.get("class_id", "")), bool(enemy.get("boss", false)))
-				if not visual.is_empty() and not enemy_visuals.has(visual):enemy_visuals.append(visual)
-		entry["enemy_visuals"]=enemy_visuals
-		entry["enemy_entries"]=Codex.stage_monster_entries(i)
+		var entry := Expedition.map_location(i, cleared)
+		var gate := _stage_gate(i) if selection.ok else selection
+		var assignment: Dictionary = assignments.get(i, {})
+		var owner := int(assignment.get("team", -1))
+		entry.route_focus = i == focus_index
+		entry.available = gate.ok
+		entry.assignment = assignment
+		entry.busy_team = owner if owner != team else -1
+		entry.busy_label = Glossary.team_name(owner) if entry.busy_team >= 0 else ""
+		entry.cleared = cleared
+		entry.reason = entry.description if gate.ok else gate.reason
+		if cleared and gate.ok:
+			entry.reason += GameText.battle_ui("expedition_provider.map_presentation")
 		entries.append(entry)
 	return {"texture": null, "locations": entries,
 		"selected_id": Expedition.stage_id_at(stage_index) if stage_index >= 0 else "",
@@ -370,8 +357,9 @@ func _bench_members() -> Array:
 		if hid.is_empty() or party.has(hid):
 			continue
 		var arch := Expedition.hero_archetype(hid, model.state.roster, slots)
-		var cid := StatMapper.battle_class(arch)
-		var def := StatMapper.definition(arch, member)
+		var visual := Expedition.hero_visual_id(hid, arch, slots)
+		var cid := StatMapper.battle_class(arch, visual)
+		var def := StatMapper.expedition_definition(arch, member, visual)
 		var hero_meta: Dictionary = model.hero_of(hid)
 		var ranged := Expedition.is_ranged_class(cid)
 		var can_add := bool(model.can_join(team, hid, -1).ok)
@@ -391,7 +379,7 @@ func _bench_members() -> Array:
 			"name": String(hero_meta.get("name", Data.slot_name(slots, hid))),
 			"job": String(hero_meta.get("job", cid)),
 			"class_id": cid,
-			"visual": String(hero_meta.get("visual_id", Data.visual_of_slot(slots, hid))),
+			"visual": visual,
 			"level": int(member.get("level", 1)),
 			"cost": Data.member_cost(member),
 			"range": float(def.get("range", 1.2)),
@@ -470,8 +458,10 @@ func deploy_bench_hero(hero_id: String, cell: Vector2i) -> Dictionary:
 		var join_check: Dictionary = model.can_join(team, hero_id, occ_idx)
 		if not bool(join_check.ok):
 			return join_check
+		model.begin_change_batch()
 		var res: Dictionary = model.execute("party_slot", "%s@%d@%d" % [hero_id, occ_idx, team])
 		if not bool(res.get("ok", false)):
+			model.end_change_batch()
 			return res
 		_deploy_cells.erase(occupant)
 		_deploy_cells[hero_id] = cell
@@ -479,11 +469,14 @@ func deploy_bench_hero(hero_id: String, cell: Vector2i) -> Dictionary:
 		var join_check: Dictionary = model.can_join(team, hero_id, -1)
 		if not bool(join_check.ok):
 			return join_check
+		model.begin_change_batch()
 		if not model.toggle_party(hero_id, team):
+			model.end_change_batch()
 			return {"ok": false, "reason": GameText.battle_ui("expedition_provider.deploy_bench_hero.reason_2")}
 		_deploy_cells[hero_id] = cell
 	_combat_roster = roster_line()
 	PartyRosterRules.set_formation_for_map(model, _current_map_id(), _deploy_cells)
+	model.end_change_batch()
 	_publish_deployment_party_change()
 	return {"ok": true, "reason": ""}
 
@@ -497,11 +490,14 @@ func recall_deployed_hero(hero_id: String) -> Dictionary:
 		return {"ok": false, "reason": ""}
 	if team == 0 and party.size() <= 1:
 		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.recall_deployed_hero.reason")}
+	model.begin_change_batch()
 	if not model.toggle_party(hero_id, team):
+		model.end_change_batch()
 		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.recall_deployed_hero.reason_2")}
 	_deploy_cells.erase(hero_id)
 	_combat_roster = roster_line()
 	PartyRosterRules.set_formation_for_map(model, _current_map_id(), _deploy_cells)
+	model.end_change_batch()
 	_publish_deployment_party_change()
 	return {"ok": true, "reason": ""}
 
@@ -649,6 +645,8 @@ func _start_with_placements(placements: Dictionary) -> void:
 	_result_text = ""
 	paused = false
 	_push_clock = 0.0
+	_published_windups.clear()
+	_published_attack_serial = run.attack_serial()
 	_clear_countdown()
 	_run_codex_seen.clear()
 	_run_codex_defeated.clear()
@@ -689,6 +687,7 @@ func _decorate_snapshot(snap: Dictionary) -> Dictionary:
 	snap["progress"] = _fraction(snap)
 	snap["paused"] = paused
 	snap["playback_speed"] = playback_speed
+	snap["encounter_id"] = _seed - 1
 	var names := {}
 	var stats: Dictionary = snap.get("unit_stats", {})
 	for unit_id in stats:
@@ -715,15 +714,24 @@ func tick(delta: float) -> void:
 		return
 	var scaled := delta * clampf(playback_speed, 1.0, 2.0)
 	run.tick(scaled)
-	_sync_codex_events()
-	var snap := _decorate_snapshot(run.snapshot())
-	_push_clock += delta
-	if _push_clock >= PUSH_INTERVAL and not bool(snap.get("finished", false)):
-		_push_clock = 0.0
-		battle_changed.emit(snap)
-	if not bool(snap.get("finished", false)):
+	if run.finished():
+		_settle(_decorate_snapshot(run.snapshot()))
 		return
-	_settle(snap)
+	_sync_codex_events()
+	_push_clock += delta
+	var windups := run.windup_ids()
+	var attack_serial := run.attack_serial()
+	# Publish attack edges between ordinary snapshots without shifting the steady cadence.
+	var due := _push_clock + 0.000001 >= PUSH_INTERVAL
+	if not due and windups == _published_windups and attack_serial == _published_attack_serial:
+		return
+	if due:
+		_push_clock = maxf(0.0, _push_clock - floori((_push_clock + 0.000001) / PUSH_INTERVAL) * PUSH_INTERVAL)
+	_published_windups = windups
+	_published_attack_serial = attack_serial
+	var snap := _decorate_snapshot(run.snapshot())
+	battle_changed.emit(snap)
+
 
 
 ## 倒计时在走的时候，只在"显示的整数"变化时补推一次 ——
@@ -862,6 +870,8 @@ func reset_session() -> void:
 
 
 func _settle(snap: Dictionary) -> void:
+	model.begin_change_batch()
+	_sync_codex_events()
 	var won := String(snap.get("result", "")) == "victory"
 	var seconds := float(snap.get("elapsed", 0.0))
 	var region := Expedition.region_of(stage_index)
@@ -969,12 +979,14 @@ func _settle(snap: Dictionary) -> void:
 		"auto_next": won and first and has_next,
 		"delay": repeat_delay, "countdown": int(ceilf(repeat_delay)),
 		"reason": _result_text}
-	_last_snap = snap
 	_settle_advance = won and first and has_next
 	_countdown_shown = int(ceilf(repeat_delay))
 	_repeat_clock = repeat_delay
 	model.set_expedition_party_locked(team, _repeat_clock > 0.0)
-	battle_changed.emit(snap)
+	_last_snap = _decorate_snapshot(snap)
+	model.notify_changed()
+	model.end_change_batch()
+	battle_changed.emit(_last_snap)
 	_emit_map()
 	_emit_preparation()
 

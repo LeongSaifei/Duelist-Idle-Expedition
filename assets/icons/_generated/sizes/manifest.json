@@ -1,0 +1,2135 @@
+{
+  "atlases": {
+    "12": "018575e433ad78c5b5a1c23e72f52a15c57966942fd25d7d09af9fef6941b40d",
+    "14": "f40ececf9e058abc76d6ed6da9af70f28815e246cd31e7a7e979a9ceb1963185",
+    "16": "d6d0bab5e417eb7905c73ecc183bc8e07c1a9d8d020931225f6dd5148fc2e413",
+    "18": "c432fa039f04e797df26a608214c7b811a531b310868b8dbcb7c9f721267b794",
+    "20": "e4813cbc93825b967a2e7f117988d9e862107cab041b3a85bc065f22904d7341",
+    "22": "9ba51c6a18965a1a93a5b06d7af628767c5daa488730980b1d960f8ac5e892f6",
+    "24": "0146cbcddd10570b86aa37f84e4025b66b2c1c6ebbf4d1d80c853b05a41202e1"
+  },
+  "display": {
+    "achievement-categories": {
+      "atlases": {
+        "24": "45328745b66a44b728bc389789b0d68e7db955c32dc854f867a67a990d4e90f9"
+      },
+      "cells": {
+        "achievements/achievement_all": [
+          0,
+          0
+        ],
+        "achievements/achievement_almanac": [
+          1,
+          0
+        ],
+        "achievements/achievement_camp": [
+          2,
+          0
+        ],
+        "achievements/achievement_journey": [
+          3,
+          0
+        ],
+        "achievements/achievement_secret": [
+          4,
+          0
+        ],
+        "achievements/achievement_training": [
+          5,
+          0
+        ]
+      },
+      "normals": {}
+    },
+    "achievements": {
+      "atlases": {
+        "50": "d847cf139eaa8bc5a25864dd0dc2209ed7218a2f9006d4cbad2b2890ee54e38c",
+        "64": "63fc42a4f0a2f96888f3c641edba288b0a83fb80a1e9973f61d8dc120ad4e685"
+      },
+      "cells": {
+        "achievements/all_clear": [
+          0,
+          0
+        ],
+        "achievements/all_level_10": [
+          1,
+          0
+        ],
+        "achievements/all_weathers": [
+          2,
+          0
+        ],
+        "achievements/awakened": [
+          3,
+          0
+        ],
+        "achievements/bare_hands": [
+          4,
+          0
+        ],
+        "achievements/break_first": [
+          5,
+          0
+        ],
+        "achievements/camp_10": [
+          6,
+          0
+        ],
+        "achievements/camp_20": [
+          7,
+          0
+        ],
+        "achievements/camp_5": [
+          0,
+          1
+        ],
+        "achievements/carry": [
+          1,
+          1
+        ],
+        "achievements/christmas_battle": [
+          2,
+          1
+        ],
+        "achievements/codex_boss_hunter": [
+          3,
+          1
+        ],
+        "achievements/codex_complete": [
+          4,
+          1
+        ],
+        "achievements/codex_half": [
+          5,
+          1
+        ],
+        "achievements/duels_5": [
+          6,
+          1
+        ],
+        "achievements/even_keel": [
+          7,
+          1
+        ],
+        "achievements/event_all": [
+          0,
+          2
+        ],
+        "achievements/festival_2": [
+          1,
+          2
+        ],
+        "achievements/festival_all": [
+          2,
+          2
+        ],
+        "achievements/festival_battle": [
+          3,
+          2
+        ],
+        "achievements/first_clear": [
+          4,
+          2
+        ],
+        "achievements/first_duel": [
+          5,
+          2
+        ],
+        "achievements/first_party": [
+          6,
+          2
+        ],
+        "achievements/forge_doctrine_5": [
+          7,
+          2
+        ],
+        "achievements/forge_first": [
+          0,
+          3
+        ],
+        "achievements/forge_inscription_first": [
+          1,
+          3
+        ],
+        "achievements/forge_oil_win": [
+          2,
+          3
+        ],
+        "achievements/forge_smelt_first": [
+          3,
+          3
+        ],
+        "achievements/four_seasons": [
+          4,
+          3
+        ],
+        "achievements/full_party": [
+          5,
+          3
+        ],
+        "achievements/full_roster": [
+          6,
+          3
+        ],
+        "achievements/full_year": [
+          7,
+          3
+        ],
+        "achievements/gambler": [
+          0,
+          4
+        ],
+        "achievements/gear_10": [
+          1,
+          4
+        ],
+        "achievements/gear_5": [
+          2,
+          4
+        ],
+        "achievements/gold_10000": [
+          3,
+          4
+        ],
+        "achievements/hearth_keeper": [
+          4,
+          4
+        ],
+        "achievements/hoarder": [
+          5,
+          4
+        ],
+        "achievements/level_10": [
+          6,
+          4
+        ],
+        "achievements/level_20": [
+          7,
+          4
+        ],
+        "achievements/level_5": [
+          0,
+          5
+        ],
+        "achievements/lone_wolf": [
+          1,
+          5
+        ],
+        "achievements/minimalist": [
+          2,
+          5
+        ],
+        "achievements/moonlit_battle": [
+          3,
+          5
+        ],
+        "achievements/mutual": [
+          4,
+          5
+        ],
+        "achievements/npc_best_friend": [
+          5,
+          5
+        ],
+        "achievements/npc_first_greet": [
+          6,
+          5
+        ],
+        "achievements/npc_meet_all": [
+          7,
+          5
+        ],
+        "achievements/npc_pet_whisperer": [
+          0,
+          6
+        ],
+        "achievements/peerless": [
+          1,
+          6
+        ],
+        "achievements/seasonal_items_4": [
+          2,
+          6
+        ],
+        "achievements/seasonal_items_all": [
+          3,
+          6
+        ],
+        "achievements/solar_terms_24": [
+          4,
+          6
+        ],
+        "achievements/solar_terms_6": [
+          5,
+          6
+        ],
+        "achievements/solstice_battle": [
+          6,
+          6
+        ],
+        "achievements/spec_all": [
+          7,
+          6
+        ],
+        "achievements/spec_first": [
+          0,
+          7
+        ],
+        "achievements/spell_battle": [
+          1,
+          7
+        ],
+        "achievements/storm_battle": [
+          2,
+          7
+        ],
+        "achievements/synoptic_spells_all": [
+          3,
+          7
+        ],
+        "achievements/weather_12": [
+          4,
+          7
+        ],
+        "achievements/weather_6": [
+          5,
+          7
+        ]
+      },
+      "normals": {}
+    },
+    "landmarks": {
+      "atlases": {
+        "121": "89cf5952c29a45b3ccd6b71f2cabad3032bffae1c603f5fed9be7a020af3cdb3",
+        "32": "4024aae56fe323c83f60f6c6f10db6b7af9d449693c67829590d2bf8d96725e5"
+      },
+      "cells": {
+        "expedition/expedition_ashen_camp": [
+          0,
+          0
+        ],
+        "expedition/expedition_ashen_duel": [
+          1,
+          0
+        ],
+        "expedition/expedition_ashen_outpost": [
+          2,
+          0
+        ],
+        "expedition/expedition_ashen_pass": [
+          3,
+          0
+        ],
+        "expedition/expedition_ashen_supply": [
+          4,
+          0
+        ],
+        "expedition/expedition_basalt_camp": [
+          5,
+          0
+        ],
+        "expedition/expedition_basalt_duel": [
+          6,
+          0
+        ],
+        "expedition/expedition_basalt_outpost": [
+          7,
+          0
+        ],
+        "expedition/expedition_basalt_pass": [
+          0,
+          1
+        ],
+        "expedition/expedition_basalt_supply": [
+          1,
+          1
+        ],
+        "expedition/expedition_camp": [
+          2,
+          1
+        ],
+        "expedition/expedition_crystal_camp": [
+          3,
+          1
+        ],
+        "expedition/expedition_crystal_duel": [
+          4,
+          1
+        ],
+        "expedition/expedition_crystal_outpost": [
+          5,
+          1
+        ],
+        "expedition/expedition_crystal_pass": [
+          6,
+          1
+        ],
+        "expedition/expedition_crystal_supply": [
+          7,
+          1
+        ],
+        "expedition/expedition_duel": [
+          0,
+          2
+        ],
+        "expedition/expedition_frostwood_camp": [
+          1,
+          2
+        ],
+        "expedition/expedition_frostwood_duel": [
+          2,
+          2
+        ],
+        "expedition/expedition_frostwood_outpost": [
+          3,
+          2
+        ],
+        "expedition/expedition_frostwood_pass": [
+          4,
+          2
+        ],
+        "expedition/expedition_frostwood_supply": [
+          5,
+          2
+        ],
+        "expedition/expedition_fungal_camp": [
+          6,
+          2
+        ],
+        "expedition/expedition_fungal_duel": [
+          7,
+          2
+        ],
+        "expedition/expedition_fungal_outpost": [
+          0,
+          3
+        ],
+        "expedition/expedition_fungal_pass": [
+          1,
+          3
+        ],
+        "expedition/expedition_fungal_supply": [
+          2,
+          3
+        ],
+        "expedition/expedition_highland_camp": [
+          3,
+          3
+        ],
+        "expedition/expedition_highland_duel": [
+          4,
+          3
+        ],
+        "expedition/expedition_highland_outpost": [
+          5,
+          3
+        ],
+        "expedition/expedition_highland_pass": [
+          6,
+          3
+        ],
+        "expedition/expedition_highland_supply": [
+          7,
+          3
+        ],
+        "expedition/expedition_marsh_camp": [
+          0,
+          4
+        ],
+        "expedition/expedition_marsh_duel": [
+          1,
+          4
+        ],
+        "expedition/expedition_marsh_outpost": [
+          2,
+          4
+        ],
+        "expedition/expedition_marsh_pass": [
+          3,
+          4
+        ],
+        "expedition/expedition_marsh_supply": [
+          4,
+          4
+        ],
+        "expedition/expedition_outpost": [
+          5,
+          4
+        ],
+        "expedition/expedition_pass": [
+          6,
+          4
+        ],
+        "expedition/expedition_ruins_camp": [
+          7,
+          4
+        ],
+        "expedition/expedition_ruins_duel": [
+          0,
+          5
+        ],
+        "expedition/expedition_ruins_outpost": [
+          1,
+          5
+        ],
+        "expedition/expedition_ruins_pass": [
+          2,
+          5
+        ],
+        "expedition/expedition_ruins_supply": [
+          3,
+          5
+        ],
+        "expedition/expedition_snow_camp": [
+          4,
+          5
+        ],
+        "expedition/expedition_snow_duel": [
+          5,
+          5
+        ],
+        "expedition/expedition_snow_outpost": [
+          6,
+          5
+        ],
+        "expedition/expedition_snow_pass": [
+          7,
+          5
+        ],
+        "expedition/expedition_snow_supply": [
+          0,
+          6
+        ],
+        "expedition/expedition_supply": [
+          1,
+          6
+        ]
+      },
+      "normals": {
+        "121": "4219704c8312704ebcda1f494e7e4091ef07a97384418e6fb66469b917666cf0",
+        "32": "296cf17a28fa8f4e78c017d7d615b0ff63b9b45d188cd3e0380aafffaa153007"
+      }
+    }
+  },
+  "entries": {
+    "almanac": {
+      "frames": 16,
+      "row": 0,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "amber": {
+      "frames": 16,
+      "row": 1,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "armor": {
+      "frames": 16,
+      "row": 2,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "ash": {
+      "frames": 16,
+      "row": 3,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "audio": {
+      "frames": 16,
+      "row": 4,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "back": {
+      "frames": 16,
+      "row": 5,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "bag": {
+      "frames": 16,
+      "row": 6,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "bond": {
+      "frames": 16,
+      "row": 7,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "book": {
+      "frames": 16,
+      "row": 8,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "camp": {
+      "frames": 16,
+      "row": 9,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "camp__room_capacity": {
+      "frames": 0,
+      "row": 10,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "camp__room_courtyard": {
+      "frames": 0,
+      "row": 11,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "camp__room_hall": {
+      "frames": 0,
+      "row": 12,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "camp__room_invite": {
+      "frames": 0,
+      "row": 13,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "camp__room_ledger": {
+      "frames": 0,
+      "row": 14,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "camp__room_recruit": {
+      "frames": 0,
+      "row": 15,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "camp__room_refresh": {
+      "frames": 0,
+      "row": 16,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "camp__room_shop": {
+      "frames": 0,
+      "row": 17,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "camp__room_store": {
+      "frames": 0,
+      "row": 18,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "camp__room_tea": {
+      "frames": 0,
+      "row": 19,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "classes": {
+      "frames": 16,
+      "row": 20,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "close": {
+      "frames": 16,
+      "row": 21,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "coin": {
+      "frames": 16,
+      "row": 22,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "combat__range": {
+      "frames": 0,
+      "row": 23,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "compact": {
+      "frames": 16,
+      "row": 24,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "confirm": {
+      "frames": 16,
+      "row": 25,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "defense": {
+      "frames": 16,
+      "row": 26,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "display": {
+      "frames": 16,
+      "row": 27,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "doctrine": {
+      "frames": 16,
+      "row": 28,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "dust": {
+      "frames": 16,
+      "row": 29,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "ema": {
+      "frames": 16,
+      "row": 30,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "exit": {
+      "frames": 16,
+      "row": 31,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "expand": {
+      "frames": 16,
+      "row": 32,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "expedition__team_a": {
+      "frames": 0,
+      "row": 33,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "expedition__team_b": {
+      "frames": 0,
+      "row": 34,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "export": {
+      "frames": 16,
+      "row": 35,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "eye": {
+      "frames": 16,
+      "row": 36,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "fast_forward": {
+      "frames": 16,
+      "row": 37,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "folder": {
+      "frames": 16,
+      "row": 38,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "forge": {
+      "frames": 16,
+      "row": 39,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "gift": {
+      "frames": 16,
+      "row": 40,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "health": {
+      "frames": 16,
+      "row": 41,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "help": {
+      "frames": 16,
+      "row": 42,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "hide": {
+      "frames": 16,
+      "row": 43,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "history": {
+      "frames": 16,
+      "row": 44,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "home": {
+      "frames": 16,
+      "row": 45,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "import": {
+      "frames": 16,
+      "row": 46,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "inscription": {
+      "frames": 16,
+      "row": 47,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "iron": {
+      "frames": 16,
+      "row": 48,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "join": {
+      "frames": 16,
+      "row": 49,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "lock": {
+      "frames": 16,
+      "row": 50,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "map": {
+      "frames": 16,
+      "row": 51,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "member": {
+      "frames": 16,
+      "row": 52,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "metal": {
+      "frames": 16,
+      "row": 53,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "monster": {
+      "frames": 16,
+      "row": 54,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "motion": {
+      "frames": 16,
+      "row": 55,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "move": {
+      "frames": 16,
+      "row": 56,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "mute": {
+      "frames": 16,
+      "row": 57,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "next": {
+      "frames": 16,
+      "row": 58,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "oil": {
+      "frames": 16,
+      "row": 59,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "party": {
+      "frames": 16,
+      "row": 60,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "pause": {
+      "frames": 16,
+      "row": 61,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "pin": {
+      "frames": 16,
+      "row": 62,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "play": {
+      "frames": 16,
+      "row": 63,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "previous": {
+      "frames": 16,
+      "row": 64,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "pvp": {
+      "frames": 16,
+      "row": 65,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "recruit": {
+      "frames": 16,
+      "row": 66,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "refresh": {
+      "frames": 16,
+      "row": 67,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "replay": {
+      "frames": 16,
+      "row": 68,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "reset": {
+      "frames": 16,
+      "row": 69,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "restore": {
+      "frames": 16,
+      "row": 70,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "retreat": {
+      "frames": 16,
+      "row": 71,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "retry": {
+      "frames": 16,
+      "row": 72,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "reward": {
+      "frames": 16,
+      "row": 73,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "room": {
+      "frames": 16,
+      "row": 74,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "save": {
+      "frames": 16,
+      "row": 75,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "search": {
+      "frames": 16,
+      "row": 76,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "settings": {
+      "frames": 16,
+      "row": 77,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "shop": {
+      "frames": 16,
+      "row": 78,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "skill": {
+      "frames": 16,
+      "row": 79,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "smelt": {
+      "frames": 16,
+      "row": 80,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "speed": {
+      "frames": 16,
+      "row": 81,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "start": {
+      "frames": 16,
+      "row": 82,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "tea": {
+      "frames": 16,
+      "row": 83,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "tools": {
+      "frames": 16,
+      "row": 84,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "training": {
+      "frames": 16,
+      "row": 85,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "upgrade": {
+      "frames": 16,
+      "row": 86,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "weapon": {
+      "frames": 16,
+      "row": 87,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "wood": {
+      "frames": 16,
+      "row": 88,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    }
+  },
+  "items": {
+    "18": "2b108d8fd8672bb321b013b32d050812f5a377b563f7f590dca249230ece0801",
+    "20": "af35536398e62b6f1b7a3db925938e0c87913ee74419effff60d4e7bcf6544e9",
+    "22": "c3475340c0f4293ef8a71308fb2fdfdc8da1d5b0e69c6e8513bdc56b9485d59e",
+    "24": "4bc552701524701464c62341364d3669ec033d4c1495566fd3363c615108ea8e",
+    "26": "8ae1189e643bb9ca60edbf668e9db8c0b7fdbc85e67d79dabf2619927df4f802",
+    "28": "3bf982992f109642f70ec393c91cbca4e5c8b04b8da68e4524907af0d63eec1f",
+    "32": "ca37ead3dd77e65f17eab78149d91b5b091e8725f57c4a049edda2e4605c12fa",
+    "36": "c3d37a9d7c58803ea7d86888a264a589e64184f089c5dcc8856669bbd96fbed2",
+    "38": "bde127cd8157365ed860c2626321e0f262f225aad51a8b7c4775746281884dd1",
+    "48": "fb374220bd7ddf32d05d81d64d9dcc83249dc33c36c41734e33466b2a42f10e9",
+    "50": "68a88b6cdf912d93a07e54379b198c420274ee0c15b5e524e4a0745cda03dd6e",
+    "56": "cfc579220b55a7222eaddef0efa719f2df2095dbbe7a525f96700e638e3b5a0f",
+    "68": "96ce23ba38af9bb185f3da8af7be696bcba7b342a62f13ff7f2e2963c2e11468",
+    "96": "acbc7f394705c79cca38c3fb0f5d5294fb64278af68db94ac2da00c3c25638ab"
+  },
+  "sources": {
+    "../expedition/map/frames/layers/landmarks_normal.png": "c933332d6b07d6caea1a9e13ee5f8bf50ae122ef7e31327acb99fec3c07881a5",
+    "achievements/all_clear.png": "facfdc5ae736b87aea2a721bd6402fd7527a866589c3c9af9fd0cf7d28aa9f0f",
+    "achievements/all_level_10.png": "05acb90d2ed718ad307090687a4c3f168900d846a9eaba4c49ac4b0f3f18c983",
+    "achievements/all_weathers.png": "8131b37902ebce3ce3e3f636c5ec9b323506b6134b8a12721507d1599b6fc8b4",
+    "achievements/awakened.png": "bbb695a20f10231422f2b1129eab297fd78492d122d25b41c085cf49832896b2",
+    "achievements/bare_hands.png": "004d023f1bb15a224b53d872baf0783694016f8b8dbc7969452f926a13839916",
+    "achievements/break_first.png": "bc1c9e1f8573e1b78c769da1278cce65f96de45dd0af6b34d949601e2464936e",
+    "achievements/camp_10.png": "bf1223a3c96e637791e4ec7664c7739aa860c34249669895500a87a6722d28a4",
+    "achievements/camp_20.png": "f31e72a545845adacb437458cb7399f6ee70e16c54d0e72de5d83c553e22141b",
+    "achievements/camp_5.png": "1e4ac20f34329dd6b3ef20baf7876f1326b40382d342120453f9a120580fd0ec",
+    "achievements/carry.png": "9a248aa8c30041f38341b18933b8ef7dbdfa7df693dd076d8be0847cf479153e",
+    "achievements/categories/achievement_all.png": "5f18cbdf51a6bfac7291ac3a82342a320c58343a9542e07d6efbf42fa76a02ed",
+    "achievements/categories/achievement_almanac.png": "3a9f7e9059f7cc21f976fea362d5a004c993ddc6d4b6f887394e865b1025ee38",
+    "achievements/categories/achievement_camp.png": "8eb2521775ee4f1336025875dc2d38730e4d541b2ca94526f55e57f06328c727",
+    "achievements/categories/achievement_journey.png": "2c1773506c549605a7e22761aea3ba38657a91da22156eddf2473bab798fd2ca",
+    "achievements/categories/achievement_secret.png": "1855f912d6edc356645c4a338e273939ec800573de04162587566ba1f30378a7",
+    "achievements/categories/achievement_training.png": "a1c6af34858dc45867beb3f939f390d53b20c65d96f452398773b98e4c1cb108",
+    "achievements/categories/display.json": "f1a213cf4d91456be6850ba77d6d32bca65769bb6b2d228c1d2e424486dd48ef",
+    "achievements/categories/manifest.json": "00b2d08f95e02a18159e734c572ca327a187277d55cc86373bcb9eef00af6988",
+    "achievements/christmas_battle.png": "416cafae8eda3ef607b99884d498a99a7fd363ff2bcd2d8b318a1cf2154407cf",
+    "achievements/codex_boss_hunter.png": "8a336c6aeabbc0870dc2215750643ecc7444bdfaa0c89c10c1c552765b17f550",
+    "achievements/codex_complete.png": "a1e8460ac44fd8bb5152cb4b96842d5b484ee01111f3fc18876219778523d847",
+    "achievements/codex_half.png": "ad36857d5694fdda60f92f862b25ea673d8872fcf9957c5883dc10098b76debf",
+    "achievements/display.json": "27ea4332441371d81d9259118708a0f2a93a7ac7159f3207a0e9005aabd206e6",
+    "achievements/duels_5.png": "9cd99499445870a2801626571b71850f59a564ec7208aefd9dee187e71899bf6",
+    "achievements/even_keel.png": "0ca1fac2e78f06ff9c2dc6c449063d50e8c49f78928b11767a09313af0e7a710",
+    "achievements/event_all.png": "909c18babe841a008ef259a4e680b906df1ff5d4d32bd341c89da2c87c24a3de",
+    "achievements/festival_2.png": "769f7b6a19f4fff4b0449fc8e079776b397ff1b61da899580974f502f5d36378",
+    "achievements/festival_all.png": "1060c750533c46d5e049fdb97885c1f303ca9cbadef10453b39d6483ed64ebb0",
+    "achievements/festival_battle.png": "d1bf1b661f5d69f35ddab768d5c99666f3de05b2e3c7321fd7bc043d1748cbcd",
+    "achievements/first_clear.png": "d8add2a5232fd5b0c166aab2e505e01982223c6ca9c01cf681758a931903937b",
+    "achievements/first_duel.png": "6750af38b7bc1ac9ed205798cb6dc520d7e48672cfe4081ac576453181d90e3a",
+    "achievements/first_party.png": "38b805aa4a984bd92962cbc0bd9845832af635b742ab18c088f8c80c8e007fae",
+    "achievements/forge_doctrine_5.png": "a9101621808e553e9156a33b36d3b516239cad21e66bc06e24c4f890b187d3b1",
+    "achievements/forge_first.png": "3cb7de9c791c736b3ea2ababf05f16ebbcb7d10d4c6c8ccc6e8797889caf2e01",
+    "achievements/forge_inscription_first.png": "9e5f7857e18bd0d281c3662142342ec7cdc96724d8bdd4f21ab2f4e8fa619d96",
+    "achievements/forge_oil_win.png": "bb35e9bc3e40ccd7c6f67b39a4280b257409e5c79de31b25f6d52f9115bbba6a",
+    "achievements/forge_smelt_first.png": "885318723030054f19fe6f820ae667704d7dcdab904e35036ee8d166011d83e1",
+    "achievements/four_seasons.png": "da542f0705e140be0e910665919e9557d537718a4afd24c2aac2f090fb0f13eb",
+    "achievements/full_party.png": "9b3e7ffbadfeff86adfaefc59a4e708e706067a7da8da6f479d7db59bdbd655a",
+    "achievements/full_roster.png": "eb478a8153204b90298ddb0e454c8bacbe69102bc5f3b324a7ee552faddef248",
+    "achievements/full_year.png": "ae57ae7e958c81b7b7cec523af131f9d94ee619e807f87f108f3cd5fa80ed19a",
+    "achievements/gambler.png": "734c63e70e097c77326869b7706efb3d296cf3507b124831e160399d90a21353",
+    "achievements/gear_10.png": "583877bb992d3b835bfd38c41e9e5930232c6ad1aa55f846d9a9862b05c96d6c",
+    "achievements/gear_5.png": "39b57b4f16809898ecd6c2273ddbbcc69fa24cd40a9f33ac3c308fcfbb2dcf97",
+    "achievements/gold_10000.png": "9994da5f9c29d0a2d0159c9361fbbab2c2f20e18809e2f0c0d2ad3a96bd30ef7",
+    "achievements/hearth_keeper.png": "b099b34dac4340f3ab81f4623903bc45a947708cee09807b417d87b813f9ace5",
+    "achievements/hoarder.png": "f8e93f78771ce8a3932f3e345cd2fb90b8955152d166e8265703af11c32b8c48",
+    "achievements/level_10.png": "2b5769afb35cdd23779a503952c5200bb903cd38effc36673dbabe5ff0fbd678",
+    "achievements/level_20.png": "fc124a2d8ee7b24d2654574662ae4a74c831109b8e6c549ae7f1bdd23bae8381",
+    "achievements/level_5.png": "6b58fe40b54a922a5494937424f90764ebc06c82e3bad765ffe068252d4a3f42",
+    "achievements/lone_wolf.png": "02f1c0ad32a9055243e2dd5786490fd96c4a58b30fa2a54c48cce1b8333bf844",
+    "achievements/manifest.json": "082b75f67e222b04a2ccac6f87f01300a0f0fd5a35a7a0c162b77974e8322ab9",
+    "achievements/minimalist.png": "8e06033139219db2f4b44c12454ddc03890206b753d85fd2a61e0c1293150be6",
+    "achievements/moonlit_battle.png": "c76dc49bca937a6e64bc165b77d06cca333287ceeb3c518fb11548b13dd350b9",
+    "achievements/mutual.png": "8220ae643c0ad8e12841d8fe228590a4bf7eadd9c64a8709d94f5bcf82bec6df",
+    "achievements/npc_best_friend.png": "ef0c111981a8183ff39b389ae1fad3d71e5f5deddb20f02633ae643c7d2a6f54",
+    "achievements/npc_first_greet.png": "3b9f597331d81ff9d8f6594d2f5113b212b3573c2b9c868b7fbeb742927423f9",
+    "achievements/npc_meet_all.png": "985d880fbac45a4c1c2b6a92d64af12a8662f9f4f9098c61464726ef62472897",
+    "achievements/npc_pet_whisperer.png": "ed975146412ada88177493efdb3ac1c93ce6ec38dcb3a90524ff7dd86d1affcf",
+    "achievements/peerless.png": "e8d782d9da6b03671e9ac272d36f2f7050e8e12c09225f44dea7e28052b1762c",
+    "achievements/seasonal_items_4.png": "d7ec74d42457e1ce79bc6b2da933ed7e9ccceed6b3c86a0f38fa20abd045dbcc",
+    "achievements/seasonal_items_all.png": "792c4c0f2b7b07ecd4ba00a718165bddac15ad170caa2b3ca283baecf8a91b46",
+    "achievements/solar_terms_24.png": "8e5125a212d158e0ce52deaf8ced58c1f0f31a9e5625befba027733930e0bb2e",
+    "achievements/solar_terms_6.png": "2fd4d4d001e58194a7bafcd175fef3e360eb7da0f77b21b827da429bdc6d8e0f",
+    "achievements/solstice_battle.png": "5d72322d36d77bb8b1c864e8ae1ad4e5cd9fec8cdbc0a96d1a0661baf6a4b118",
+    "achievements/spec_all.png": "3a37a105522b7c83441f278acc62788dfd2930b7324a7a16c55e2e3c4ec82afb",
+    "achievements/spec_first.png": "7834d01027a599b72aa26eff727124ade32f405fb5cb8783647d8c618bc04d72",
+    "achievements/spell_battle.png": "87d4828595f9e30592b8d6c0859138c84aa3101b8712afcf504cc2eba1d09b6d",
+    "achievements/storm_battle.png": "6ace999dbeec2e9a9ac6c9009332a350ff032074be52df938adc65fbee9d41b4",
+    "achievements/synoptic_spells_all.png": "35abbd5ac23326229febcf4b5885bdab55b7923d763d7269989f8002570d4583",
+    "achievements/weather_12.png": "f9e2ec42bce06970c6aaed659bda8e8d3fa4677d80fd66726ebda19a95a9a354",
+    "achievements/weather_6.png": "7d82b1034ef574c497ec2215c7426254c7f20ce02381e3da12c76a9e21a3cbe7",
+    "camp/almanac/hover.png": "68f496c2bd6934042b8bf6fad6b2dafb1aee5fc0b3f896dba9730b3ca14a0cc6",
+    "camp/almanac/icon.json": "c228231ec1cb8b0596fe4976fea91b7a1c6fd04a889821379a02f2fc16ed2d11",
+    "camp/almanac/icon.svg": "e83237c8c219ee908f1c30b45041d422d8ef5949533165fa5f7154e333a1f819",
+    "camp/almanac/sizes/12-hover.png": "f5679039e0a27cc44672a60c77f788f68d329069d976963859baabeb7025f5b8",
+    "camp/almanac/sizes/12.png": "e1a150d824535090fedb5e4966380ac1e5d4a16df4f5e4d9718ab4efbf68545f",
+    "camp/almanac/sizes/14-hover.png": "9554ccd5b6e1481ee51d415cdb08d59c6ccdfe9148838a45461f8ddc79b6ea7c",
+    "camp/almanac/sizes/14.png": "1ba8b2b86e29b5320725d0f6084ee51084e4a587b5fa2441308a814fc0d4ed8a",
+    "camp/bag/hover.png": "a9c7487c47df48e5aeaea057928d2c0a4dbc9a1b2bc4cb305b05ecf29123b1e1",
+    "camp/bag/icon.json": "3fb319c8b3e30646299a8befdb7fcc7362f4e6c419b344f8b5707f7b2fef7902",
+    "camp/bag/icon.svg": "4c68206019416f70d729571df8e2eb9549c159a1daf3f2e8fe991888b9a9a80e",
+    "camp/bond/hover.png": "f463393a6b43b904a0f9f337dccd52a4c1833112ee885af7ef8255fea38f6754",
+    "camp/bond/icon.json": "845d61966fb6e2cb2aabbcfcb2e7ef4e340e7c6984ccec9714c81ed13376a120",
+    "camp/bond/icon.svg": "b39117a55f1c23a5474687c65306702070a2bdef043fb09600fa1dc2f1aac2e4",
+    "camp/camp/hover.png": "79ef89bbec47ba014f15e2fe753d9a3c3647278db075f5c3047f20ba177a93af",
+    "camp/camp/icon.json": "6046812f571416716796ebc58c8da0218e8da1449711fcc4cb380ecb599a3dcd",
+    "camp/camp/icon.svg": "9e75a8dc9077e54c26608e0aa1561d7e932ce0510beb79c782f5047f81c91f25",
+    "camp/classes/hover.png": "29279b979b10fc302799de1c63e773eab632c858c63289695adbdda64468a333",
+    "camp/classes/icon.json": "c3f6ab9a72e592dd1278fa77d6f6b642233617f46d53848abba4cebe47e599ca",
+    "camp/classes/icon.svg": "293526d04944635942a9f9a526d1685fc261efda8f9c2b14d7cb2f7ddb08d704",
+    "camp/classes/sizes/12-hover.png": "28f16ad93f28f4f5a7e4620e999510c74c228bab48a7599bf7fd730f1f3ef612",
+    "camp/classes/sizes/12.png": "66cde61ffdb92bf25389ccfdb47bdd837f1a2811968ea3c45dcca283a422440b",
+    "camp/classes/sizes/14-hover.png": "c5e28896eab20ba19595b7d5d96602e145c46c80aa643613eec9e382b32a6574",
+    "camp/classes/sizes/14.png": "3fbc0adb89bca43d08f474e9adf9a4c1b0b420f80d3b569b9eba2d64714be54c",
+    "camp/doctrine/hover.png": "11db51cd8af1e6dc038f52c0c55d3b42d8634441851ae383afe031f255963e6c",
+    "camp/doctrine/icon.json": "77828f60737b7214b096d21c62db82c5065d80ea62e54017336416306a08eded",
+    "camp/doctrine/icon.svg": "22a2fd5bb608250f4a61d305fc61b16b2c33493cc0426976e9353f69f683c9b3",
+    "camp/ema/hover.png": "7af10ac6fbabd204fabd8dd412005689ab78cfe0b3e6349973e2f0fcc38d5da6",
+    "camp/ema/icon.json": "a5340e1310d204dd9a5d36004de0d78dd9985f9f3333a174a7554026f9bbdbdd",
+    "camp/ema/icon.svg": "cb2a693611f971d51a654389a70439ac750cf14f99b7d328082ce4c8e5e3f4b5",
+    "camp/expand/hover.png": "640e0269e8dc4c135ba41ffa00d7343b1ef12c3613ab3e1a140426c70ba51fce",
+    "camp/expand/icon.json": "e87413bf7f2154fadb7bbd27f7db940038c55ccf22d338a49dc1a7bc8c9c1397",
+    "camp/expand/icon.svg": "65aa66f50c4e7e1c12820f028b195830314ea86681a7245abc291164e61abfc2",
+    "camp/expand/sizes/12-hover.png": "eaeb9e114edcd0fea0b0fd3f1f2c66c1e02ecb075aa40ebe1d6630853f628597",
+    "camp/expand/sizes/12.png": "e2f2c719cb3f2067c8e23990643b1cb7eb005f5ad7402599bf8a4a43657de974",
+    "camp/expand/sizes/14-hover.png": "dbf9b6a54d09d788dbee0b1d297530c0f19dbba1627cb40dee3ee6605f2a4e64",
+    "camp/expand/sizes/14.png": "df0695ae9aa25d7ddd0555b7e1dcdffaea8f9d86e6c3ced1a902697114f2cb99",
+    "camp/forge/hover.png": "d788a43107b39e8b598a2a444275a70282481333b42a99d3ad49611734a516cf",
+    "camp/forge/icon.json": "4c6e4ed3f36e6c98153b65288aebe8a8b7e3e30cd8847ce21f3292bda380d45b",
+    "camp/forge/icon.svg": "14ae4fce49c67e956adcc6a3a65c162e7f44b75d9338c26165d3475f18fe82d6",
+    "camp/forge/sizes/12-hover.png": "e9d6dfc26eaabe2b9268c518d610790b66c83db05f20f6d46543953fa0325ef6",
+    "camp/forge/sizes/12.png": "eaa4ad4ddd843683f05d23fde887dbb05c43bf0a1ef32cef68dfc7e46e2590d9",
+    "camp/forge/sizes/14-hover.png": "2188041b4f19869950c3a31ea4e0838a04fe75e32efc65365b88abffb8b55567",
+    "camp/forge/sizes/14.png": "25056704445c418ee4d8bcf4250850b3a83c42bb2b47bbdb7876faf876f4ee08",
+    "camp/gift/hover.png": "e29af9f776b7ab0c4bd8d58bbe0074b4a426bb820c3e7447b0b3fe3865132ac8",
+    "camp/gift/icon.json": "4c2e6b2179bda6579ebb7a7d79d2cc7069811942c064321fcdccf4d52caf7214",
+    "camp/gift/icon.svg": "d4207fbee479b4502379bba3d83a41a620617287aff3d50bfcdd5865a9b3e0c8",
+    "camp/home/hover.png": "9e533c24ea93c17b0140229f0e3d6bf6d8e9dd9829424dfaa8d0bc9e018411f6",
+    "camp/home/icon.json": "8a179db068be19ecbc585f7a9a0a44c1b8aa7eb4ae3990efb252ff848c643654",
+    "camp/home/icon.svg": "7bad8ba9fe64fc24578afc9cdef576e4041773061130ab22e5100482297d3d41",
+    "camp/member/hover.png": "01e57fc3f8ff793eaf5d649c6f697476e9971e0a276ec38ecee4afbeea25f83b",
+    "camp/member/icon.json": "45070e016079302d7fe4b14a75ca820ff325454d45ed0e81c6f28c667e920b5c",
+    "camp/member/icon.svg": "c907c1dde201e9e30ac210e1e2670809d7facf8844e087c2016622e8bfef5c44",
+    "camp/party/hover.png": "a41af9142a2f33e59dfa41eaf33aceaf3e7170857f36580222a7524051652b94",
+    "camp/party/icon.json": "a9b376139e4f9f6140a89858847860f47d95b6d02addb36bc76c33bc84d1bcc0",
+    "camp/party/icon.svg": "a66796b38e2ffc2424c4c97fa0c2cebeff98b1f03850f997939367b2a4502395",
+    "camp/recruit/hover.png": "a823d7b221bddc6f5a369b5b65925be077a5fc940718ac0386c318ad6cf7de15",
+    "camp/recruit/icon.json": "9c29606b4fd4c9f256ca967a995b8175ea4da3a2d91f35044417a91131e97c13",
+    "camp/recruit/icon.svg": "4b27b2564d8f4de31044b4c8def3006aabd050cc54dae07f6c10f3f9c11876f5",
+    "camp/refresh/hover.png": "2f4526b1d60e4ab3363ef660b5498b4ef6c01e3d6d2da3e3d1fa005bcbd2a7ca",
+    "camp/refresh/icon.json": "2d8f30f200095e550d0d1d96521fdaae2bb05bcce5c719d8dc34c824293df314",
+    "camp/refresh/icon.svg": "c4fa47242986d7608ccb10eb2efe8885e217659d207e89e77a74976aef5aa4c2",
+    "camp/room_capacity/icon.png": "2d7b35952c1fd7d0b28a4a548a2797ac4607e755548a1c6566d481e06f6f3941",
+    "camp/room_capacity/sizes/12.png": "04e585ec79b73ae60ce0b469517063a5ca0ae8797c5b170f6ae66d8fd6ca184c",
+    "camp/room_capacity/sizes/14.png": "d72432545de97f96dedabc8ceac4a5c9e31ed877d30968d94cf9c9fdd2183de5",
+    "camp/room_courtyard/icon.png": "0124cef5140717ef6ab2cba73ebb9c2c8427619a48b738031167af18fd0b2fba",
+    "camp/room_hall/icon.png": "2328068af8ddbd3f6295c366070df9650384611ff045b1b634bc166ac3f4b6fe",
+    "camp/room_invite/icon.png": "0cb147a139a1946b61d7f3daf9d91f66bfdc1b294d1c550ab1231cd5e2324524",
+    "camp/room_invite/sizes/12.png": "7318bfa471555de9e408fecc1796ab97d8789590130b90f05e0a9a99a626a0b3",
+    "camp/room_invite/sizes/14.png": "fcb6a76ccd652b886609974324e7be91f0f545891f0fc5b3013fb40ae2c648b9",
+    "camp/room_ledger/icon.png": "b73fcb2fafee5ae2fbd366ac1ca8cd03e859c883b7fea5f2c9d5019cca8e7135",
+    "camp/room_ledger/sizes/12.png": "b27c7439e67a6f00482cdc0b0824d1d713c44053aac55d29ab1104826b6cd9e1",
+    "camp/room_ledger/sizes/14.png": "98436c5b041c38585eb08e423ad6a3434d6d9c5e1e547f71d1b7e3889191193d",
+    "camp/room_recruit/icon.png": "16408a27f35bddb0c1f8fbb29d5adc1653df56261899e160c0643b86db86746f",
+    "camp/room_recruit/sizes/12.png": "bf1992064ff7454b46fc856831ca30271bfa9d179d14a746901afcd8e26d51bd",
+    "camp/room_recruit/sizes/14.png": "e7e5033335e0fbf599e9e74ec3a0710764d4a5fb18adc30b77d3c52b24c59d1c",
+    "camp/room_refresh/icon.png": "25f05bcb2a76739549fe4ef5e6216ea972890626350a99d4acd4cd584c6097da",
+    "camp/room_shop/icon.png": "359ca9bcfb34f167dbaabde6c7167678be6765ade7426d0973751eeb5f7e04c3",
+    "camp/room_store/icon.png": "956b7d428085fd00f306ffcf2d048fbeb0dd8aa90d0458cc2dae7815e0e708cc",
+    "camp/room_tea/icon.png": "c0322fbdb2079ab86a4b9fc08116e1235ed239ffc6a43905a43065c85739000c",
+    "camp/shop/hover.png": "59a6d32f3065dcb42837118a9828f81d2d7528fb284b67751564d9e5371d15dc",
+    "camp/shop/icon.json": "fb18f3e26564172bff3bb55f1a6a947f4abc5343d15bb415f9945f42c6fde5c9",
+    "camp/shop/icon.svg": "268a4f2bc1710ce5a4086f919564fc2324dcb6d776051ec54cc84a35e19e8726",
+    "camp/smelt/hover.png": "c744e02981763692efc8ee021fb1db1516780301f931559e475403522e82843a",
+    "camp/smelt/icon.json": "e92fd6895050ae70c3d4abde0a51d9c58a9afcdea65f54925cbeb8d7887550b0",
+    "camp/smelt/icon.svg": "8f22cd6cc7d4952b05413622c51e70a38e1d76d4bf5203a9c759b245e73a1465",
+    "camp/smelt/sizes/12-hover.png": "8a133c4893fd97fcdf7db08244325578b9e985e07e4674f9361c3615bc4eb5c0",
+    "camp/smelt/sizes/12.png": "8cfdae75f90a3fd99d1467fc7009f4b4895bd8590ed4d4e76bcfbcd56fda7cc1",
+    "camp/smelt/sizes/14-hover.png": "43cc5bb982af6f1a85d6dbb7dc78810f2c7030c2784df925cea2f4b86e29c43f",
+    "camp/smelt/sizes/14.png": "61c2d6f34411b310defdcbace396e07dfa51ba914c794189b6a023eb3607f8cc",
+    "camp/tea/hover.png": "bbfba6aadf9a4874658ab603d74644552d10687e40711769df67e1e9264fba4e",
+    "camp/tea/icon.json": "eed59d2f01d65285adb9479281dfb809216def013db8d51bf09e531dcdb10a29",
+    "camp/tea/icon.svg": "5f3446205e721021e3fa64fa57eae5a54edf373023ebebbd939cbb639c456fd5",
+    "camp/training/hover.png": "820c6a0c4acb7854cbfc3e1dad60915350191ae3b18758e4a14c9486f34fa9c9",
+    "camp/training/icon.json": "5133e4dfe62a77df2419d1d133673b62666057545665aa427d05839bc331efe9",
+    "camp/training/icon.svg": "f1fcd981d7addb07ff822a26ba4ab5cf96754384b0ab904227554a2c54e1baf6",
+    "camp/training/sizes/12-hover.png": "6215137da29ff29972a309920980e42da97c448b36c5f8355391bb6189b5153a",
+    "camp/training/sizes/12.png": "33845495d9af020f4cff02ec5a964749d94d146b349eb38e310c816597c41c7b",
+    "camp/training/sizes/14-hover.png": "c99e091152cea31b45ab971e4dbee94a1ba98c68fd57d891e14ede66574b7c7e",
+    "camp/training/sizes/14.png": "7158cdcf4447146e502af686dfc075289716d9c0fa3059039ce2538bcdefe77c",
+    "camp/upgrade/hover.png": "d7f75f3c6d80ed6ed920c17c665f4b1166148e7137e4165740375eca83aadd96",
+    "camp/upgrade/icon.json": "cd2c823c2025b05673e04f8804f7737f82ff1bea1efbe6ee36522403492e53d8",
+    "camp/upgrade/icon.svg": "9693ad2f599ad22214f310d008b64cfb57652056ce6123c5ed719c1acf5457e8",
+    "combat/armor/hover.png": "ff1451cef25e8e36fab4eca9147d64f669e819e8eceeeee4944f6e81d13a18f3",
+    "combat/armor/icon.json": "76dc9d9840c9056643f6121e4a525df826529ee687224d9cd99ed5f1d0dfc628",
+    "combat/armor/icon.svg": "c75a563c468887116280887b2b3bcadade14ae44586517d1ad19e423d3c458a5",
+    "combat/defense/hover.png": "41beb78e366ed24924a2500e9179a60b77c713af7451d30db52cf85f3b37adcc",
+    "combat/defense/icon.json": "4cbaf51882ff075f11fdc437ff58e2da07e9e9da5c41446008bad24fea1cee9e",
+    "combat/defense/icon.svg": "d26fdd0363d15c0e26c58c9590e1cdd38b336e8a1cbcbcd0d53fcf936a8210b8",
+    "combat/health/hover.png": "e9769f173c2441e13675f4a4a8a144c688e6da749e26f0414622a395ab64844d",
+    "combat/health/icon.json": "32c139c421e793db2641a64695d44700632bae438a35b340187a43b1b28e89d2",
+    "combat/health/icon.svg": "daeae9f1fb75b6e5f3819ac64b428bf029e68dbfd62ed58de31ab8c33ca48066",
+    "combat/inscription/hover.png": "bb7d208051ea8f89913082ab2f765619f7e421c1a80d9f6400ffd1ba76dda261",
+    "combat/inscription/icon.json": "6771f0ffa6b097ecb5132fd415d8ff2d7985dc61932be46e9b0676880e8998d9",
+    "combat/inscription/icon.svg": "41160c1a5fc6fa8f70168b174d9854dec8c5d28ae6cd64cec1925c7634159e3f",
+    "combat/inscription/sizes/12-hover.png": "00ec1e36e708fa6e4bcad961f458809a9f2111d9dd6f9aa43f758a3cf19b3c81",
+    "combat/inscription/sizes/12.png": "030e6a7dd77d88eb0a3b57049c3857b9975f2f8c206817819412a80b75e4d102",
+    "combat/inscription/sizes/14-hover.png": "2ae826fa4c15d5318bda37351bb8b90353a34d43f5b1e1daa219c6787b3d166c",
+    "combat/inscription/sizes/14.png": "6b7ff1c8e81f70c4c4e1c8ff860afcf1cb28ed555e254de2a10516bf12cf3153",
+    "combat/monster/hover.png": "9a7795da776cfb1a6b494bdd1ee8b6154e48b2380971797c38233831548ad36c",
+    "combat/monster/icon.json": "6cafea2f03d083473eb4116f1fb968d6274fdf6767d2ba8d9abe20cc76d200b0",
+    "combat/monster/icon.svg": "f8f292a80b571d032add89f200c82c3404c3dd6d5380abe4c16f0e045edbad4b",
+    "combat/oil/hover.png": "d0b2276859f1c4979ce788b8a610e8cf03da93ecf49fa1fa4c368c3a2c9d9f40",
+    "combat/oil/icon.json": "8f8c2b45b015293694a422eafa1284db0fac81c049e7ae88b6284f7156a8cd4c",
+    "combat/oil/icon.svg": "5f91d59675d9b6dcc28634c789b69b8032b0b7f794c54004e7510b0fd701e1fe",
+    "combat/pvp/hover.png": "b75db8ae386dd76f7b8db63f4fd8cd6b6f4ad107c28aeff18d3e1d1265b25376",
+    "combat/pvp/icon.json": "90878060fb29da64b196bd8d4487379a8cce915334cc2b51a66fdeef327a3ba6",
+    "combat/pvp/icon.svg": "72d6566186a35d5e47f2b6badd2579e3ff4e533672086736254e0bcd922fe6c9",
+    "combat/range/icon.json": "4275a39d23aaaab1021546c943e036122dbd486fee88a64e57e91e5338bb8c8e",
+    "combat/range/icon.svg": "2f9d3d3873ba176b22841bfecad940107d1319e1335913a00446100a8411f643",
+    "combat/skill/hover.png": "235b405a1b9fdb6d3d1c4db789708be9f24ffbce89c42e819e4f7236819b9702",
+    "combat/skill/icon.json": "11e0cdb6e6af4ba0e2838c82fa2021dabb2086dba08de39cb0271a681943c6f0",
+    "combat/skill/icon.svg": "5d1798a2b8ebf939b2fe2a81960d9f3559150a4ff511e940827ac97261414d4a",
+    "combat/skill/sizes/12-hover.png": "6332b69d966baab7cdf22cb54370b31c512ebd14519c3efb8797fa61c422f032",
+    "combat/skill/sizes/12.png": "b96009f070c9a1bb64fc33a441f63570c98a6eb59f21665f4b4230b574322249",
+    "combat/skill/sizes/14-hover.png": "7990fb99c189a5edaef2885734b36ee72469f38f393198d069c047823cef04cd",
+    "combat/skill/sizes/14.png": "73a337174652f7a07c8e92c0b7f0683bd50abd118becf68c3b2cadd837698e9e",
+    "combat/speed/hover.png": "93e262a48d5dead2e1fb51cbfe59bd7b3f76bfa445da138a01fca1690da52680",
+    "combat/speed/icon.json": "fc710cb5c7fbedef7b7c313b0e6c6c39125c33dd4d5d9da38c846b6994217bf7",
+    "combat/speed/icon.svg": "0a0841446c092eff96d340871673922f7b0f2b70926b9ac69433be10060d9a2b",
+    "combat/weapon/hover.png": "0066d03e6cd9dd9734b0b026b8443adc791071a5b7b58a9865f11d66c3348fd9",
+    "combat/weapon/icon.json": "06b30ac701b7f226b78e3d8ee12b06796b95e3ede2899610a94561e0945f49ed",
+    "combat/weapon/icon.svg": "1c200378485670a67758e4d31b595746ea0d1cdc7867cce1d82d10b1d648cda8",
+    "controls/back/hover.png": "dbcae76c25315668963e066d66681770280dc433e17e9246f506fb6aea2ec987",
+    "controls/back/icon.json": "e85e6ff584249dafce3e7ccb9061f42826e5033a580a2f2230e625259dc243ed",
+    "controls/back/icon.svg": "a1d9aa23f2e5746385fcfb628146ce270029796aaab7dffd7c16c41bae136758",
+    "controls/back/sizes/12-hover.png": "f64b465c7b8f60012049d1f4de64ca9ba41641455b7a159df016fbbb0ec3cf16",
+    "controls/back/sizes/12.png": "5675e4ea1125ccbc139f3fbde7bc7528d4206b4e174cebde71b3e026dd9e703e",
+    "controls/back/sizes/14-hover.png": "998b641bbd0f04442a251d2ed0cf09a67c2e98816514565745cedec3dcdb3512",
+    "controls/back/sizes/14.png": "f3545f08535e3c8ff04234f43327fc7e2e50007e2a971e30d0c46c9bd6df9580",
+    "controls/book/hover.png": "79b72e9aae73f81100a410c3c84c4312a4ae85bb1b2e250c5bc5cc9b2096036b",
+    "controls/book/icon.json": "a21ca4a89d815efa9c1cb2dbac9a50c075df8667028bf851a1f4be76afe19de9",
+    "controls/book/icon.svg": "6118e8d242cd4a6b0ba37cdbebdf5ecedce462213a01293e610ebdac3bcf1fcd",
+    "controls/close/hover.png": "bd724e0ed38bf78a2c89be25278ed98c4469e280fd6465ab241d3b757a2ccb5b",
+    "controls/close/icon.json": "428b94b1ff15d2db4a8cb6ca97dce252d8db1e746445bf999f970e4c66be4bc1",
+    "controls/close/icon.svg": "a4a3bafc2f54caaf05fdef1d9afd042807db658d1c3d040726e6aa43c7a12e0a",
+    "controls/confirm/hover.png": "1bf60a7654bf3c586311eccf0f92e64a97127b7178a7d7c68dfb7ff65a6487a8",
+    "controls/confirm/icon.json": "08f8af0d14922e3ace48d8f587ca5ac771472044f4f9ba5f2a61d28d9410cb08",
+    "controls/confirm/icon.svg": "48290fb9e49936496470bbb5df4de36106a3dbb4a3258c1248debfa20335fbf5",
+    "controls/fast_forward/hover.png": "94f52bcce7f93670f9f274c704d0e903714b7e19567edc6b60100db64cd8b1cd",
+    "controls/fast_forward/icon.json": "5fa2dd08fba9c5edc72bf8609ad737c9d736cc83311e40fad43053636de13b91",
+    "controls/fast_forward/icon.svg": "e40a675b70d391c88047a34b6b5d498de66b88168a0813161c04ab4b4c21a106",
+    "controls/fast_forward/sizes/12-hover.png": "68317672863cdf4d7968694c721375caa26c7a593941aeb891fba9b3466c176b",
+    "controls/fast_forward/sizes/12.png": "89f07f326c3a25b49d3b26fb5be967a52486e4131c48b3a3d521e408ac0f3edf",
+    "controls/fast_forward/sizes/14-hover.png": "4a8b4a58abb441545e71dea9cb128bbce70f6db5b065e89a28c567e54a57d52e",
+    "controls/fast_forward/sizes/14.png": "087f572bfe1dea41a551e828d907a80161ea831fea3b6de4b9f528f40b07782f",
+    "controls/join/hover.png": "3de51b6a655278cf4327d045a2c9edad3f18d82789794663b7e6cad707d2c109",
+    "controls/join/icon.json": "f901d6370e1340932985543c9de35c0b6aa8014000cd4878ce768e56d94ac1b3",
+    "controls/join/icon.svg": "a549ffb1ce2eabaae6d5f1673d4d5ca9088e01779902552d79f3775158c2cbad",
+    "controls/next/hover.png": "c39a4e70d8383b005749a0c6b19d830a9576731c276eb097abc4632ff4043f8f",
+    "controls/next/icon.json": "0a6d4d950a29e1b6605987fdf761beb34693d7835294be209ce424a886973266",
+    "controls/next/icon.svg": "2a069a9ff80ef4585b994a4be79c86b652b8b0450e6f3b7a8b0ca02d26ab0388",
+    "controls/next/sizes/12-hover.png": "e544d2637c9ca37dcb6a3ed3ae46be1c3fca79d133534626acf5188e5313a282",
+    "controls/next/sizes/12.png": "e974ebae556d23457bf2f952f8014d7d27a6f101f21b224efb1b495a05684a13",
+    "controls/next/sizes/14-hover.png": "f06de829cb13a5050c33e8c949f9ff67363209020aa377f85738560fa079829c",
+    "controls/next/sizes/14.png": "87febdc1e1045582b642bda2f01dd317264c34fa947cc94c9bf48fefabcdc2ab",
+    "controls/pause/hover.png": "0e5d40a971b277f690c2904c3ac782d8e493c52da7dd11dec800aaa65d22252f",
+    "controls/pause/icon.json": "4e6ce58a73bcfe2b28b0c000e40be0b11beb4dd2ac316f5fefd62b2f98edd361",
+    "controls/pause/icon.svg": "a0d293ebc9114dc20cb8f0fc1fe012f9b08c53d7b6e948aa230a9291741df30c",
+    "controls/play/hover.png": "d5d777393f6f3453d78d794236957973649e394522f7ae4fb94af7b6ffb40c2a",
+    "controls/play/icon.json": "40cea21d5cfe4aae646e507d550297b3ccd0a8fb65ed92ecdb0f4a02c4db0b84",
+    "controls/play/icon.svg": "991bbf28820cc22b1f050e79a166e7512bed61cf98f870a10c59a8504899596b",
+    "controls/previous/hover.png": "57a8cf198c301d68203cbcaba9cc1d305d46ffb44f63f76e22c3847c753855eb",
+    "controls/previous/icon.json": "817a65c051951c871093805a2bc033e1fb54917a97ab29c2eb124a2d89a4c273",
+    "controls/previous/icon.svg": "39c93f12626457b4a21913427c28ebc4f1fdd4fde5a61c679fcda3241d1b57d2",
+    "controls/previous/sizes/12-hover.png": "addd90df80f8d71ad6f803edb387ac992fbb33a0219734243704f2caa56a64d1",
+    "controls/previous/sizes/12.png": "e6a11e0f35d3b4a73e019a893938f5850ebc4bb270d4e51ba2123cc54a209dc8",
+    "controls/previous/sizes/14-hover.png": "3788434000921eae750a8523c46f8b969f2f6e6d02f3a1bf14bbeb1e2a105a98",
+    "controls/previous/sizes/14.png": "463fd01b0e5bd39cad2d38e5f1e20cb6ef5d66c180f78f696a8d81566c7eec84",
+    "controls/replay/hover.png": "180304cab487e58dc9c5bd8f9239479b3879820061ef092ca56617c96f13ffa9",
+    "controls/replay/icon.json": "4ce38498636162c158af4167cf8f8292b2e4e982004c54d889a2dc656fa279be",
+    "controls/replay/icon.svg": "c63bdfa05e6e734c72c8e07fbe2ce2c643518d6dd96a2f6689f1e5c367524899",
+    "controls/replay/sizes/12-hover.png": "dbeba491bed65cf50574ae87cdccf284374b0ca207bbb3abb55e7b7d9c864305",
+    "controls/replay/sizes/12.png": "c36ffa264d682955e66921348c6fb3693ad09ef8dec80faa4ab956a6444d3b84",
+    "controls/replay/sizes/14-hover.png": "b4aa22a62d6f34959bf6043d26db6776a4fe5a457633e52aaa0f1def72637b03",
+    "controls/replay/sizes/14.png": "7fb3385020f5e9bfa1952a3e1a1bfa4cba16bebdd9be10c2af44527bb222b0f0",
+    "controls/room/hover.png": "94cf25b611591b8c6c5a8e60ff906a300a42ccc4d820e303960c1e716458469d",
+    "controls/room/icon.json": "c226dc5a0833a4b271953f9cb5e10ae68abfa7e9495c01c2b78ef5c70579c1fa",
+    "controls/room/icon.svg": "f6ccbf2a5dde2272e8c932888cfa7c5618cb248cb4995ae35ee5cea4e2649a67",
+    "controls/search/hover.png": "452c3990a4741427b474641ace53e58af4c6e9ca83023a64bc3d2cf9bf812aba",
+    "controls/search/icon.json": "75159c714ca0f2baa0877e25ba98fe797cd444a788fdf63fd64e4db4240775a8",
+    "controls/search/icon.svg": "46215076cd926a3383f65757f66bc0ab476a6b5b6a042c4f486cec7ce591bd61",
+    "expedition/landmarks/display.json": "4631db3b9e8b46f2de3a07c985ea94369d0265af67f21ab4af4978ec53e83ede",
+    "expedition/landmarks/expedition_landmarks.png": "87531afa34d9ad7576c2777c88516976fedcae4fa354a00dcf46ed778a0f9567",
+    "expedition/landmarks/landmarks.json": "6296dcd8e44c56bcdc218845cadcf457e87e663be005a7b32d89aebf297dc7f3",
+    "expedition/map/hover.png": "96aa3a581ba64e9a7002b17b8d35767e11ae5e318d3073294a3d6f5f976b414f",
+    "expedition/map/icon.json": "c7a89e8f9016bb3539b50ef1292ca2edf5d4c1b899e6f47013fc6b9620316d0d",
+    "expedition/map/icon.svg": "7403b259a4be3a8b427e14e4a76b26ab1aab973126f2e69b2f75b08548ff1fb7",
+    "expedition/map/sizes/12-hover.png": "7c395c7b63f28502f1268e5ef3dd8cf4393b16d2f8fc19b3b9d5687e5640768b",
+    "expedition/map/sizes/12.png": "50007d317accbc3da0e155a38aaf9287c34eee39572ed1934debc0e468fabb53",
+    "expedition/map/sizes/14-hover.png": "286e901c549be61bd636ffeed995213f66c840b69a322f5908c541e680882d85",
+    "expedition/map/sizes/14.png": "e6ab32c1c0f5927fa3b1f49d56548c4373c4cf55bcbcedb48d82a3356b8b1d37",
+    "expedition/retreat/hover.png": "2cd343f4015c1cd22ebaff82c559ff01f8d59256165172819395a2616b9bc64f",
+    "expedition/retreat/icon.json": "d9d971a37fb61568b436f96415e2fa9365fd4e0b689e445cf2bb77e584f516c1",
+    "expedition/retreat/icon.svg": "985194c3b67088d138585a8f660daef16d4d2dcdaea01ad1637b03b55b91a724",
+    "expedition/retry/hover.png": "d0817e7b477562e7622579e0b4b535697108d01e87921b5462d2fce6368b1fdd",
+    "expedition/retry/icon.json": "55caf17c5fcaf44a985f1d3635c7163fbfee9b792ae5b6c8b0f675f884639169",
+    "expedition/retry/icon.svg": "e5899cff379ea59888495ca26ad4e937d7704f59d6fed8f6214639f9473f79ae",
+    "expedition/retry/sizes/12-hover.png": "41e9c40866f61ed32a5969adc2fcfe721472f283ebf4f4444c432291963d7041",
+    "expedition/retry/sizes/12.png": "edc356bfbf3f9b88a01c9bf2c6d42d9ec480a462715120fb770800af41b0e2f9",
+    "expedition/retry/sizes/14-hover.png": "769a95a2e04c45e21dbe060c01aa61c16ffff0951020c7b49c5eef76bf52a294",
+    "expedition/retry/sizes/14.png": "958b6a6b4050124bc3f8ebe6cbc173020829898eec858ada63707bc0af81c20f",
+    "expedition/start/hover.png": "2b76309e35e0bfdb157cc2ca5d18342d0b32561d8059203e3127773f571ed0e9",
+    "expedition/start/icon.json": "2fd0edee7933fcd0d50dd20a52d57b0c69d2a0ee7993c75c79eb9b3b35eb10fe",
+    "expedition/start/icon.svg": "c524d9e9822b36d180df5cd5cc938a425f73f174c5e37425f34fea4308df7497",
+    "expedition/team_a/icon.svg": "1231edfa6fca4e434adabbff31bae6ca8a45ee55f810c9c576013a7d03f09d53",
+    "expedition/team_b/icon.svg": "ac390e19f8d4c181a754ba5920a4fd9a376b633fe1f4d957dc57f6957e213fae",
+    "items/item_icons_atlas.png": "1236a9e760aa8368ed63d1b4b6259510ddbabb26c421fa26bf7ecb6ccc20c6bf",
+    "items/pack.json": "ce377e54b59cd6ae214e10ae11d97ac552070bff51a20aaa81b135d7518017f9",
+    "resources/amber/hover.png": "a5d59ba5061cdee7fae30f9e8a98d91c55642b9b93ef2c14cf0a4c9ce6f03f65",
+    "resources/amber/icon.json": "f4fa5ebe4d7e9973d7ae9e6b566b8bef776b016defecb85056af11720c201b0a",
+    "resources/amber/icon.svg": "69f2813f195d099da90304f24eac7343a636da9234b8356f89b0ff8c685ed0c7",
+    "resources/amber/sizes/12-hover.png": "aa440faa5a89a2a20419fcb9dfb9611ed15a9dbefae77da4f31029c0a66d6bc9",
+    "resources/amber/sizes/12.png": "de0d267a9936a8aec7809b98e7feb97f7ca6e83f401617afd307203bc3fa7267",
+    "resources/amber/sizes/14-hover.png": "5a88ef2da0b0760dcb2dd84747ea181a3b80012c1498514c035c921f4a4f13b0",
+    "resources/amber/sizes/14.png": "a6952ba8676dbc5d38aa080bbaa85f547b9506c8acb37439ada29151dad3d41c",
+    "resources/ash/hover.png": "2cabb3984217d48c770307ccab750c55bd43108578e471cdc9285a658dcbe88b",
+    "resources/ash/icon.json": "12f1462a60604caab0684a6184ed8370a4d30ad64c5cebba7daee371a47a57ff",
+    "resources/ash/icon.svg": "605879cd1fbca3a426ba2481373af977a703b76212300b9c06ea0a22a6f52799",
+    "resources/dust/hover.png": "258d8fe68a34f3a4eb32329a7a14bb2951ec9d0507e6b8052aa7adeca446edc5",
+    "resources/dust/icon.json": "67ab2c74c85d754ae26189b3e4f98f77ecca3f514ef425c563f716f16a79c0ad",
+    "resources/dust/icon.svg": "cf60201a33f7a9c946d97df88586d0bab8a202df41cdce7f8a0d18d70711ac03",
+    "resources/gold/hover.png": "5f8d0d41ced2a9e80831efd50a6bf921cdf660da8d265106b2dd3d02d8e54f35",
+    "resources/gold/icon.json": "f6514d180767339653392dd336611e6962b679051ebb9ba199a2ccee69ce647a",
+    "resources/gold/icon.svg": "aeca627d32ab6beceb23299d099d89cbbbcab3bcfe158fa78e4b0eef91843083",
+    "resources/hide/hover.png": "b877932e0d544cab49a08c6a1b4861eabb055076c477727a1f28467fa453e03f",
+    "resources/hide/icon.json": "104275b5108ebde6279799daa83950d32f182cc325a0f1f7598501afa7a4f841",
+    "resources/hide/icon.svg": "1db4ec77d8fd7036cd4d7f3d629b3ce6a2ddc3b79a9af1771045493631f8b45a",
+    "resources/iron/hover.png": "d5bb9300cc0152389f70f3de7dc26cd6366067c38f0e04a76a5372e152681576",
+    "resources/iron/icon.json": "f5029c4cb1c5ae879f1b56a4528eec84e2e73cf6f6ddb170ce73b3616e7f2ce9",
+    "resources/iron/icon.svg": "c1899f0fe5dff960500d4ef47b34d35025e6570b625ed9995bda90e71c97d371",
+    "resources/metals/hover.png": "d44f1aa29e2f3a226842ff85707bdfdc7447eadaeffe68d9475826dc1c74f692",
+    "resources/metals/icon.json": "01d75f73129265ba4bc810ff280d86d06809fffc4580a306c4763b10cab94013",
+    "resources/metals/icon.svg": "1c347cb8817816fce0135660fe99686fcfab5fece83488be9f5f212fbbd0f8b7",
+    "resources/reward/hover.png": "1ed82223fc79f8cb30a2cdb19c4c518db4d406cb85cdca494bfcc4f64bdb3bad",
+    "resources/reward/icon.json": "1f626e98f11a621e8bc4d48ec12e157b5984ea91c3e47f731a946a7268ed1242",
+    "resources/reward/icon.svg": "fd757ff11c14b65891b4e351fa7d5b9b134c45134bda8b0a5fdaf5c11cf4a2ae",
+    "resources/wood/hover.png": "c56880c5ff47da148406436e9d420a6b69ce3f67689bcfdf1d7c8fe6274c0db2",
+    "resources/wood/icon.json": "e83a4254bb0ae0f57139062eac62ee00219ff7e0828684a7cabd9db05971dbb3",
+    "resources/wood/icon.svg": "42ab1c1d37f518fae85a120cb719c8a0a11ae1dc45d92bb1817f014160c02adc",
+    "system/audio/hover.png": "4aca5242d39ee628d670a8ee7a479789d732a3dd2ee963209b46c173ed12cf4d",
+    "system/audio/icon.json": "f6a209718280247daa1b177c70f6aac29ef1bf365d503e2b181b8b307788897c",
+    "system/audio/icon.svg": "3e92b23d6ff669c8fd4ad8c14b2812ad7d7ea2f7bc64b3095be5cd57636fe65b",
+    "system/audio/sizes/12-hover.png": "3965fe460319a305c11ee2ed0e9a5112be1a629d3fe9720b1f80f80c4a492298",
+    "system/audio/sizes/12.png": "f7aac1b6d39c8cb344e0a9ca1b991395757f4e3abe50f5b122ee8e22aa853a65",
+    "system/audio/sizes/14-hover.png": "f2219a4d1560e665278bd30c0539d1992eeddaf3cffb421a4e962b0a7c4d67be",
+    "system/audio/sizes/14.png": "31463c872bfe7d68ec9f48c27e0aab0912115f16c772ff714d5cfcc96376751f",
+    "system/compact/hover.png": "c2dde550c11893f4f9899ecf8000c1701245dbbdc47e1fec381251788221d0bc",
+    "system/compact/icon.json": "fefec8e3634605b208bc4181759ad8ea9410d6cb740336c04b2784b085e32212",
+    "system/compact/icon.svg": "f92562e735b907df5ee31e9f229d6bfd8fbb162d0eaef34185c683a38f8edc75",
+    "system/compact/sizes/12-hover.png": "d44ffca1b260737c8b084ca83075a2f42aac85ccfa036270cdedebac2c8d5a62",
+    "system/compact/sizes/12.png": "22bfc0d6228319656233073d25b470a1dabb929da86713a787c318f53d145b75",
+    "system/compact/sizes/14-hover.png": "fecafe803649f1fe2f8050dd28aa481947c3637dadd19deb34fa87dd2a30e335",
+    "system/compact/sizes/14.png": "4fa61903df7a1c7b86f46b14331f223350207d80ac359a30af5153b76270c1fc",
+    "system/display/hover.png": "7e7635f39a5f5d01e66e9719b881ffdcd07baa5d9f0c1888b6312942057fd890",
+    "system/display/icon.json": "9732c3411d36b34199ff91717e184e59b2c83d735e3783ec09db749394679976",
+    "system/display/icon.svg": "82a433d08e9b7aab618f82d2f7d457daee94c660d2986cca9c360b5048fe0213",
+    "system/exit/hover.png": "d3123d891ea52bb2cde0cc63c31e72a52159470e8d236697c07a0f978c2f9f92",
+    "system/exit/icon.json": "81ec886b28cc1752a15773e467ccf048460d177c26a308b3bee46016683ed8e9",
+    "system/exit/icon.svg": "2330b5b4d166a3b302553e9649c21d7e6b6c106964506b42892558f8c7c4a4d1",
+    "system/export/hover.png": "73bbc2e406b398cdf960788522701ba77501492a448ac8d827df746ae0bf4956",
+    "system/export/icon.json": "d79babda41123d2905e7d7a17520ae1c4485c1ab6bdcfe6aa734a4f9861a1877",
+    "system/export/icon.svg": "11ba7ca3144042d0a9c3a28b0274fd66a2276b2377e21e72f1d0bd882e06d545",
+    "system/export/sizes/12-hover.png": "2b2e6788b36a32c1af3b6625499450df14f9f404ae706b44eaa07525190b693c",
+    "system/export/sizes/12.png": "3cf17eff37a7f760728dc2b2c9a9bf93e8f55ebab0bf799186c05d38a21d5234",
+    "system/export/sizes/14-hover.png": "6091121a18630a86db9b59258b8596b7487d97d17dd77e9b5f08ad44d89b5ff6",
+    "system/export/sizes/14.png": "531c55fb4867c6c70e2a131be8053557816714a2282efde3c757b270aaeda35d",
+    "system/eye/hover.png": "3bdd00f4409f6a1cf5bd83851d5964194e74203a16169420baeec7b361140e39",
+    "system/eye/icon.json": "55060f9da7e7fc5d0e5fab2b8f5e6cf76c408bb40afd2a441df7b4411d80262b",
+    "system/eye/icon.svg": "9ef02781afce8614a0a8fc2e9d3f9ac7176bfc30ad87bd8ee1e5b7e33423a7b5",
+    "system/eye/sizes/12-hover.png": "c1e5ddbb675d6a648322a6913e6e926faa39198d075b02d834e8f415cf263e2c",
+    "system/eye/sizes/12.png": "66fe549fe09c8d27defa353890004e9266d0caf8c23f37ae83c4d3643b750d48",
+    "system/eye/sizes/14-hover.png": "24a4026f89968e1829f037329c85867a36bc5ccae0da58b2ec082b75f1e3b214",
+    "system/eye/sizes/14.png": "43fcf3f645625020dc92b403b00f9a82ab50d160dfd3d79b42bdf667f934c053",
+    "system/folder/hover.png": "68cf2addd5477832734af4037dd2105fbfa3bfe2c374bbaf2e498da98293dc0a",
+    "system/folder/icon.json": "22973dc55d0f676f0cfc90a8ee07c6a1046e55be5c672ad7ab9a67883a7cab93",
+    "system/folder/icon.svg": "f131a374e0e82995ee0f5eee82a91a51cb1f18243e36185ba902dacfe2321cc8",
+    "system/help/hover.png": "ecbfc1da16f4e3ad8fe1dc545349d03f6ec69be3832c4872f3f88c83347332b1",
+    "system/help/icon.json": "79324d9d3383aa2b01673fb4f0ab7f9f346bcb47c4e514f8f254c6b95ed71290",
+    "system/help/icon.svg": "fcd5c7c0daf0d56ff6473d92a908e5a14160b01235aa4c187bebaac10e78de49",
+    "system/help/sizes/12-hover.png": "3090c3eebdfc344af2de79f7a1dcec22779ab34da3a15a5622d481281abd64b1",
+    "system/help/sizes/12.png": "3b5c7ed6c377d0ce27d4a62fd5f35376349e1d168dd2101ac3185739efdb5cd1",
+    "system/help/sizes/14-hover.png": "374d829aaad57e4cc3d60968c7644fbc24b5ba606654baf50b3c0c2bfc0e69c9",
+    "system/help/sizes/14.png": "81826d55e6449222ebab1e9991f0616aa9a614bdd1b1da5a24baa2c2c66c8798",
+    "system/history/hover.png": "c39559a5cca769fa328e13504463ccf00b68882899eb98e41ce7393709536fe9",
+    "system/history/icon.json": "12f64ce22c904ab58cf8e622ef213208c0bff004beb45c8ea658b86520850328",
+    "system/history/icon.svg": "831378e2f8272a56b9ca6789cd72910810e0ef9753580348a4c0154f4c8da9f3",
+    "system/history/sizes/12-hover.png": "045b0648ed7283212a687042d2c2240deced8df513598c557a3f07f84a10ec11",
+    "system/history/sizes/12.png": "5d28a4ca2d570bdd05caff3d505e0991d9fbc08a3f2627e70a943be7066edeb2",
+    "system/history/sizes/14-hover.png": "0620aa48c2bc8e0c38b3199b46bf4c8b1de5358e39fdde138a5c66700952b2dd",
+    "system/history/sizes/14.png": "ed7df9255c81e93257bbf5d7a4f2e1559e430b6aeb6abda0aa5c6db018305527",
+    "system/import/hover.png": "fe6fd55a6c6744735a3150c7f06b2dba6dd0a9a4fdd693ed8a7282d04142cd27",
+    "system/import/icon.json": "0edcf2b9e3806ad337398877d2faf00489860d6c192dfae381e8d45bbafc996c",
+    "system/import/icon.svg": "2c6949cf2a70a83945f251ba1d5cc89d8866547134043592aa2bb07b51f9a16c",
+    "system/import/sizes/12-hover.png": "0e1ad2a728f619599ace9d8a47689e35aff1b3a6e6e0167079d7ec1145f8a977",
+    "system/import/sizes/12.png": "d4e4aefe4f52258fb2f2f0dc51fc3434d885a95eedc2864d0ec9e603bdc6cb2b",
+    "system/import/sizes/14-hover.png": "2e67b99657a2a3b643ab7c42b5075b655eb61e3377daf051ace7a96be44e99ae",
+    "system/import/sizes/14.png": "85f8d92911773a4842e97e103eedeaf0b4485435c4921ec307260714002445d1",
+    "system/lock/hover.png": "4621f86fc28c954855057da01ead1371290494b2b784511124276fd3d2e77a0f",
+    "system/lock/icon.json": "4d22c226fb81e79c2a39db523cc5167f8fb16bf97d8eb9bfdb0b4d627986d176",
+    "system/lock/icon.svg": "4da15661083996b05db0702f031dbc9eb42161950fc7c9fbcb69fafd3be91003",
+    "system/motion/hover.png": "36873c1db6ebccaac9ba0ae53653f760db52546262a3d61b998d1235f9c0dce5",
+    "system/motion/icon.json": "f480846bdabf62d560a9dc3f3e39e67c8bcf88cc7108c8f26c71c9572285c81c",
+    "system/motion/icon.svg": "e5cfc81e8df0b120cec521a2b1726d6c183999984ce5ef608c46c22eb1ccb392",
+    "system/motion/sizes/12-hover.png": "420aef04fbfe8c853102695aa076772a46057ba12450317434b522b91ef3c795",
+    "system/motion/sizes/12.png": "33267183005ba13b225c6697b60590b12422e8edece6ccd4622fa11a9930be99",
+    "system/motion/sizes/14-hover.png": "49d6b9580accffb0c1e15204ef24ba70c36d77326f25fadac3fc32bf874ea326",
+    "system/motion/sizes/14.png": "3d92cf23e7f7940b9e513accf7dd5fa88d8d081cce63dd744269a0ed37f42ea6",
+    "system/move/hover.png": "33740e8976750227bd0d15fd9e3631c3905ccea183580b986c5abe0aaaa34c5a",
+    "system/move/icon.json": "854a17f07b0f555e3c5fb5f6bb1c0638870a37101d58c9f911f06dfad464d3ba",
+    "system/move/icon.svg": "05ce7e22294fa00bd1d3ade39abe64a3e996be4936cf158c188de6cf107a87a7",
+    "system/move/sizes/12-hover.png": "1ff8789872358eaa7baa48d1c67cabe26932a4a90c0a99dfb29e2b0093231d81",
+    "system/move/sizes/12.png": "1de01596f326ca26233b4ef8c9f015a1e3bafd287a10e6abaa87d92bc8e8e6ce",
+    "system/move/sizes/14-hover.png": "1f4aa94a448b82f49db2a367943c6c669693ef8ee0257279d5edc567d607906b",
+    "system/move/sizes/14.png": "b3213d7a1b3c0cdee2b064d90b56d72867dbf2994128fdd42e90fabaa9ae5839",
+    "system/mute/hover.png": "fc982e8340ea2b21eaee433acdb399b0a8fa6949a09ce7d1a19b6e658df5a251",
+    "system/mute/icon.json": "82ea7a5a7c756fc0d47f7cc0a3db8072ace71e11c6c7eebe9972d1bd6f9159f2",
+    "system/mute/icon.svg": "0fba0490d88b0d9543156e8fef7921ffea0ade10191391ab95dc8a0aa88e1c4a",
+    "system/mute/sizes/12-hover.png": "ab044bfa9f71922440988c8e00b84cf5326ae7976515c34183396e03960145dd",
+    "system/mute/sizes/12.png": "8ba86029b6dabfd231c1cfc80d637b7c4dd497133f394c6c1aee1809df0d0220",
+    "system/mute/sizes/14-hover.png": "6ba2e57619533821bdca1565e205e2c66e0350bd6a29819b6a518e7aa7ab136a",
+    "system/mute/sizes/14.png": "960327e6c5824130c514bf01d010cc5f50d464e458e1ccd30ddaf5b5b9733d80",
+    "system/pin/hover.png": "8749df6c096eca1862475426ee3f3e80e1001db0a1849a54cc4f3be9de538855",
+    "system/pin/icon.json": "e08a648480604e0fc76946d1a7ac4b9aa34542bc64de67fa776f37c253885880",
+    "system/pin/icon.svg": "95c245e2db22262281b28c1e4006047f0fbf8fabd63fa5e34826ce23f080ee38",
+    "system/reset/hover.png": "66927b824ddec8f9d3b3ee6b763bf718da8fb12ee3cab18a44e2dd78ee88d8dc",
+    "system/reset/icon.json": "b881a23d37f62ee1ae060a86552238f52fd520ed01f14a51751d421c91058a95",
+    "system/reset/icon.svg": "99a4e4d0bf955c98ddbcebf518fac86fd7bb023ace6f8081fb32d49cc4e585b2",
+    "system/restore/hover.png": "086f8cca37d43d38e908444e6f81cab7c5c784a5814aa6113079f7d379d24b22",
+    "system/restore/icon.json": "20fbc6e88733061bbe5c1c477c4fa5e1a0bb7f1215886124954a46518720d0fd",
+    "system/restore/icon.svg": "c8582c9aa8ad84cfe1615018dfb132692fb70592fb3db68631608fceb71c253a",
+    "system/restore/sizes/12-hover.png": "fb8c175c5d7bd138cd993a8cafbc2e3d09eb2efa4edc11dafe0422b299ac6389",
+    "system/restore/sizes/12.png": "5ca8737adb012e60f71e8471c34fb8044202df35f4cb5dc1b3ef8eca3d3d0056",
+    "system/restore/sizes/14-hover.png": "8f225fc31879f1c04d8939f25f10aed8df7bcd0f7aba4e3314bd008db2ddaaaa",
+    "system/restore/sizes/14.png": "9fb27a61d7f095d8aef6eadf4d72d54a365d9e67bc874342131b8d3693c9fc14",
+    "system/save/hover.png": "f154073962390ea4f41f2beb1308b463a803f96ef7c4b25e1cd3c9261218539e",
+    "system/save/icon.json": "1c9c8e0677326ab50bb71e7d71f45a5e1b1631ed678ccd830ff1f39e901450b7",
+    "system/save/icon.svg": "0a78cf428144c427925ad041f6294db286586ac4a799b86cee23bdc85a0f3b66",
+    "system/save/sizes/12-hover.png": "62774e22ec43165d3beab628f9360dbc1f893f2cf869b0f5e82997b9fdfce569",
+    "system/save/sizes/12.png": "4746cfff7d97eb97b702fc0a538a7c578d73d871438019c3759a962ce4d19e0b",
+    "system/save/sizes/14-hover.png": "ec2a92ff5bc3f0af35f4302f35f36f9097d633073f0291b5ee2e51bc889aafe5",
+    "system/save/sizes/14.png": "cab84ac7d75deb1713591e4331f3932a706c64a53898bc35838e29e6fd8b6ca0",
+    "system/settings/hover.png": "3aba9b819163a0797fcda16999693a4a21f7cf60e47db7d55d480bd57b845faf",
+    "system/settings/icon.json": "283550ac9b03af7a86e37c5c7561ac189cc5895f949fca1ad53d2a62b6e05119",
+    "system/settings/icon.svg": "3cfff517daebe12dd7f6ae051175d11a20a444e58ffe64581bb13ab35d5674e7",
+    "system/tools/hover.png": "dee94e14224b85798e3041a7cd0e2cf9a2e45bd8e3fa6973ece508a139409e00",
+    "system/tools/icon.json": "4785efa0445f675712ecf45c9e4c4fc22f666f4ebce9807add36e326acc57f5c",
+    "system/tools/icon.svg": "a616f135fe182bf1a3cf95689b5670ca09373842f472c66443da7e19a190cc8f",
+    "system/tools/sizes/12-hover.png": "049cf4d66478954c6431feec80d05863ef70e25d84e709e631d63062bd5d04c5",
+    "system/tools/sizes/12.png": "e1745d10b96231803be54de38cbfd75d6ea0796fa13c65ed80a9dff5fd53f32c",
+    "system/tools/sizes/14-hover.png": "5cf6f4a8eaed87c82d4d7892f97fc116169744e0dd228d99fade9c816bdd45e3",
+    "system/tools/sizes/14.png": "4e8c2fc264140ecd8323efbbbab177ec127d0d07576c5a58f4a59036ace5c749"
+  }
+}

@@ -4,6 +4,7 @@ extends RefCounted
 ## Decouples domain action handlers (forge, bag/shop, npc, archive, etc.) from monolithic
 ## GameModel.availability()/execute() branches while preserving 100% backward compatibility.
 
+const Gameplay = preload("res://scripts/contracts/gameplay_module.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 static var UNSUPPORTED_ACTION := {"ok": false, "code": &"action.unsupported", "args": [], "reason": CopyCatalog.ACTION_ERRORS[&"action.unsupported"], "cost": 0, "gold_cost": 0}
 
@@ -74,9 +75,21 @@ func execute(model: RefCounted, action: String, id: String, missing_result: Dict
 	if entry.is_empty():
 		return _present_result(missing_result.duplicate(true))
 	var fn: Callable = entry.exec
-	var result := _present_result(fn.call(model, action, id)) if fn.is_valid() else {}
+	if not fn.is_valid():
+		return {}
+	var gameplay := model as Gameplay
+	if gameplay != null:
+		gameplay.begin_change_batch()
+	var raw: Variant = fn.call(model, action, id)
+	var result := _present_result(raw) if raw is Dictionary else {}
 	if _bus != null and not result.is_empty():
-		_bus.emit_action(action, id, StringName(entry.domain), result)
+		var publish := _bus.emit_action.bind(action, id, StringName(entry.domain), result.duplicate(true))
+		if gameplay != null:
+			gameplay.after_change_batch(publish)
+		else:
+			publish.call()
+	if gameplay != null:
+		gameplay.end_change_batch()
 	return result
 
 

@@ -49,9 +49,16 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var resting: StyleBoxFlat=selected.get_theme_stylebox("normal")
 	var contrast: float=(resting.bg_color.srgb_to_linear().get_luminance()+.05)/(active.bg_color.srgb_to_linear().get_luminance()+.05)
 	check.call(selected.button_pressed and contrast>=3.0 and active.border_width_bottom>resting.border_width_bottom,"achievements: selected category has a distinct contrasting fill and physical underline")
-	var dedicated: Dictionary={}
-	for box in book.stage_boxes.values():dedicated[String(box.button.icon.get_meta("source_resource_path",box.button.icon.resource_path))]=true
-	check.call(dedicated.size()==Data.ACHIEVEMENT_STAGES.size()+1 and dedicated.keys().all(func(path):return str(path).get_base_dir()=="res://assets/icons/achievements/categories" and str(path).get_file().begins_with("achievement_")) and selected.icon.get_meta("icon_surface",&"light")==&"dark_color","achievements: all dedicated category artworks replace borrowed utility icons")
+	var dedicated := {}
+	var uses_registered_art := true
+	for stage in book.stage_boxes:
+		var icon: Texture2D = book.stage_boxes[stage].button.icon
+		var surface := &"dark_color" if stage == 2 else &"light"
+		uses_registered_art = uses_registered_art and icon == UIIcons.achievement_category(stage, 24, surface)
+		dedicated[icon.get_image().get_data()] = true
+	check.call(uses_registered_art and dedicated.size() == Data.ACHIEVEMENT_STAGES.size() + 1
+		and selected.icon.get_meta("icon_surface", &"light") == &"dark_color",
+		"achievements: categories display distinct registered 24px icons on both surfaces")
 	book.select_stage(5)
 	var almanac_vis := 0
 	for card in book.cards.values():

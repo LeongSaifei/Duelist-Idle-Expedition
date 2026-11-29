@@ -10,24 +10,24 @@
 
 - **禁止在 `project.godot` 注册全局 Autoload 单例**：所有跨系统服务统一由 `scripts/main.gd` 装配为 `AppServices` 实例并通过 `AppServices.install(self, services)` 挂载到场景树根元数据。
 - **任意节点获取服务**：使用 `AppServices.of(self)` 沿父链查找；无头单元测试使用 `AppServices.push_test_scope(svc)` / `pop_test_scope()` 注入替身，确保测试 100% 隔离。
-- 控制器在一次 `perform()` 内合并模型变化引起的界面刷新，在动作返回后同步展示最终状态。动作之外的状态变化仍立即刷新。 界面收到快照时更新桌面营地条和当前可见的管理页。打开管理页时使用最近的快照，商铺在进入房间或可见时更新。
-- [快照构建器](../../scripts/models/game_snapshot_builder.gd)按业务域缓存投影。输入包含跨域资源、运行时锁和营历日等依赖，以覆盖普通动作、自动产出和读档。成员的属性与成长预览按槽位复用。公开快照保持独立副本，控制器通过 `snapshot_revisions()` 读取版本并交给界面。各页通过 `snapshot_domains()` 声明依赖，通过 `present_snapshot(snapshot, context)` 更新自己的控件。注册表记录已呈现版本，切页时按版本补刷，也支持页面声明额外的环境版本依据。
+- 控制器在一次 `perform()` 内合并模型变化引起的界面刷新，在动作返回后同步展示最终状态。动作之外的状态变化仍立即刷新。 界面先投影营地条所需的业务域。管理页按声明补取其余业务域，商铺随本阵商铺入口呈现。
+- [快照构建器](../../scripts/models/game_snapshot_builder.gd)按业务域缓存投影。输入包含跨域资源、运行时锁和营历日等依赖，以覆盖普通动作、自动产出和读档。成员的属性与成长预览按槽位复用。公开快照保持独立副本，控制器通过 `snapshot_revisions()` 读取版本并交给界面。运行入口通过 `GameModel.project_domains()` 取得指定业务域与版本。行囊和商铺构建共享的锻造投影，额外的页面投影只输出声明所需的字段。各页通过 `snapshot_domains()` 声明依赖，通过 `present_snapshot(snapshot, context)` 更新自己的控件。注册表记录已呈现版本，切页时按版本补刷，页面可声明环境版本依据，或通过 `snapshot_context_keys()` 指定影响呈现的控制器字段。
 
-- `SaveStore` 同步写入经校验的 JSON，保存、备份和导出共用临时文件写入与发布。旧主档与本实例最后成功写入的内容逐字节相同时可直接备份，内容有变化时重新校验。导出目标须避开主档、恢复副本、内部临时文件和重置备份。恢复时先比较备份文件名中的 Unix 秒，再比较同秒序号，兼容旧备份的微秒后缀。
-- `SaveSchema` 负责版本检查、迁移调度和字段白名单组装。各业务域在 [save_validation](../../scripts/services/save_validation/) 实现 `validate_slice(source, result)`，只读解码数据并填写自己的字段。各域声明依赖和缺省字段，遵循 [组装顺序](../../scripts/services/save_schema.gd)。任一校验失败时丢弃组装结果。核心服务回归通过正常读盘入口验证 [v5–v15 合成旧档](../../tests/fixtures/saves/README.md)。
-- 控制器在成功操作后等待 1.5 秒合并保存，连续操作最多等待 10 秒。在线产出和远征入账也进入待保存队列。应用失焦时立即写入待保存进度，手动保存和退出时同步写入当前进度。写入失败会保留待保存状态并重试。
-- [save_migrations](../../scripts/services/save_migrations/) 按 v1–v6、v6–v11 和 v11–v15 分段保存历史转换。新增存档版本时更新 `SaveFormat.CURRENT_VERSION` 并接续迁移链，当前格式与文件读写共用该版本号。
-- 营地环境由 `PageContract` 生成，由 `PageRegistry` 投递给各页的 `apply_environment_context()`。控制器订阅 `AppEventBus.environment_changed` 获取营历与祝福，在解绑时断开订阅。读档切换会先调用各页的 `reset_session()` 清缓存，再用 `finish_session_reset(snapshot)` 复位控制项或按新快照设定默认选择。键盘 Esc 从 `InputRouter` 依优先级派发，优先处理确认弹窗、营地带状菜单、战斗定格卡和部署。
-- 远征表现层的撤退倒计时只在确认期间运行，离开战斗界面时解除确认。部署备战席单卡负责自身的立绘、提示与拖放数据。布阵、作战与自动出发倒计时均占用关卡，地图、备战与操作入口共用队伍忙碌判定。控制器解绑时仅断开自己建立的信号连接。退出时解除双队 provider 的共享引用，测试里的双队夹具同样清理各自的同伴列表。
+- `SaveStore` 同步写入经校验的 JSON，保存、备份和导出共用临时文件写入与发布。保存、重置、导入和恢复共用主档写入锁。写入时核对主档是否仍与读取或上次保存的内容相同，并检查主档及 `.bak` 的版本。导出目标须避开主档、恢复副本、内部临时文件、写入锁和重置备份。恢复时先比较备份文件名中的 Unix 秒，再比较同秒序号，兼容旧备份的微秒后缀。
+- `SaveSchema` 负责版本检查、迁移调度和字段白名单组装。各业务域在 [save_validation](../../scripts/services/save_validation/) 实现 `validate_slice(source, result)`，只读解码数据并填写自己的字段。各域声明依赖和缺省字段，遵循 [组装顺序](../../scripts/services/save_schema.gd)。任一校验失败时丢弃组装结果。核心服务回归通过正常读盘入口验证 [v5–v16 合成存档](../../tests/fixtures/saves/README.md)。
+- 控制器在成功操作后等待 1.5 秒合并保存，连续操作最多等待 10 秒。在线产出和远征入账也进入待保存队列。应用失焦时立即写入待保存进度，手动保存和退出时同步写入当前进度。临时写入失败会保留待保存状态并重试，进入只读后停止自动保存。
+- [save_migrations](../../scripts/services/save_migrations/) 按 v1–v6、v6–v11 和 v11–v15 分段保存历史转换，在链末接续 v15→v16。新增存档版本时更新 `SaveFormat.CURRENT_VERSION` 并接续迁移链，当前格式与文件读写共用该版本号。
+- 营地环境由 `PageContract` 生成，由 `PageRegistry` 投递给各页的 `apply_environment_context()`。`GameModel` 按游戏时间和营地设置向 `CampCalendarModel` 查询当天的营历与祝福。在线产出和招贤读取模型结果，营地从快照取得同一结果并绘制天气。环境事件仅供表现层使用。新游戏、恢复和导入由 `SaveStore` 完成校验与写盘，成功后控制器统一退出经济测试模式、替换进度并更新备份信息。失败保留当前页面、测试模式和进度。模型通过 `replace_session()` 清理上一局的产出余数、远征占用、战利品及经济账本，同局恢复仍由 `restore_state()` 处理。换档会先调用各页的 `reset_session()` 清缓存，再用 `finish_session_reset(snapshot)` 复位控制项或按新快照设定默认选择。键盘 Esc 从 `InputRouter` 依优先级派发，优先处理确认弹窗、营地带状菜单、战斗定格卡和部署。
+- 远征在模拟定步之外按展示节奏构建战斗快照，关卡结束立即发布完整状态。同一轮远征复用已解析的地图，传给战斗内核和界面的地图保持独立。营地产出按邻里、信物、护符及营历输入缓存收益倍率。雨雪过渡按墙钟采样，过渡期间以 15 Hz 更新天气表现，显隐和设置变化即时应用。远征表现层的撤退倒计时只在确认期间运行，离开战斗界面时解除确认。部署备战席单卡负责自身的立绘、提示与拖放数据。布阵、作战与自动出发倒计时均占用关卡，地图、备战与操作入口共用队伍忙碌判定。战斗结束帧将图鉴、奖励、药油和队伍阶段合并提交后统一通知界面与自动保存。营历偏移在应用设置或换档时校正，快照查询只计算有效日期。控制器解绑时仅断开自己建立的信号连接。退出时解除双队 provider 的共享引用，测试里的双队夹具同样清理各自的同伴列表。
 
 - **核心服务清单**：
   - `AppEventBus`（`scripts/services/app_event_bus.gd`）：跨模块事件总线（`environment_changed / motion_changed / audio_requested / page_navigated / message_posted / action_executed / npc_feedback_emitted`）。
   - `AudioService`（`scripts/services/audio_service.gd` + `assets/audio/default_bus_layout.tres`）：`Master → UI / SFX / Ambient / BGM` 五轨总线管理；新增 `AudioStreamPlayer` 必须经 `AudioService.resolve_bus(...)` 指定分轨（UI 拟音走 `UI`，战斗特效走 `SFX`，自然白噪音走 `Ambient`，共享的营地与战斗配乐走 `BGM`），禁止硬编码 `&"Master"`。
   - `InputActions` & `InputRouter`（`scripts/services/input_actions.gd`、`input_router.gd`）：全局快捷键与 `Esc` 逐层返回必须通过语义动作与优先级栈注册（`MODAL=1000 > OVERLAY=700 > PAGE=500 > PAGE_FALLBACK=200 > WINDOW=100 > DOCK=10`），禁止在 `game_view.gd` 堆叠 `if active_page == ...` 级联分支。
-  - `PageContract` & `PageRegistry`（`scripts/contracts/page_contract.gd`、`scripts/services/page_registry.gd`）：新增页面或常驻浮层必须注册至 `PageRegistry`，由注册表统一转发 `sound_requested`、单点广播 `broadcast_motion()` / `broadcast_environment()` / `reset_all_sessions()`，不再在 `game_view.gd` 手工逐个扇出。
+  - `PageContract` & `PageRegistry`（`scripts/contracts/page_contract.gd`、`scripts/services/page_registry.gd`）：新增页面或常驻浮层必须注册至 `PageRegistry`，由正式游戏通过注册表工厂首次挂载锻造坊、行囊、道场、历书、商铺、功绩阁和图鉴，向它们应用当前动效和营地环境，再派发页面打开与焦点回调。注册表统一转发 `sound_requested`、单点广播 `broadcast_motion()` / `broadcast_environment()` / `reset_all_sessions()`，不再在 `game_view.gd` 手工逐个扇出。
   - 全局切页动作在 `InputActions.PAGE_BY_ACTION` 中显式绑定页面 ID。页内前后切换通过 `InputActions.tab_step()` 匹配当前绑定，返回键匹配完整修饰键状态。历书明确支持 Shift 加速翻季。页内键由当前页实现 `handle_shortcut(event, viewport) -> bool`，返回是否消费；独立预览通过 `PageContract.route_standalone_shortcut()` 调用同一入口。替换、注销页面和清理注册表时，由注册表断开该次注册的音效连接。
   - 桌面营地天气按墙钟采样。营地条或所在窗口隐藏时暂停其逐帧天气绘制，环境定时器继续同步游戏时间，重新显示时立即采样积水、积雪和降水。开启「减少动态效果」后继续暂停逐帧刷新。
-  - `ActionRegistry`（`scripts/services/action_registry.gd` + `scripts/models/actions/*_actions.gd`）：新增玩法动作必须按业务域（`archive / npc / forge / bag_shop / roster / camp` 或新域）注册为独立 `*_actions.gd` 处理器，禁止往 `game_model.gd` 的 `availability()` / `execute()` 重新塞入巨型 `match` 分支。
+  - `ActionRegistry`（`scripts/services/action_registry.gd` + `scripts/models/actions/*_actions.gd`）：新增玩法动作必须按业务域（`archive / npc / forge / bag_shop / roster / camp` 或新域）注册为独立 `*_actions.gd` 处理器，禁止往 `game_model.gd` 的 `availability()` / `execute()` 重新塞入巨型 `match` 分支。 注册动作和远征复合操作使用可嵌套的变更批次。模型通知和动作事件在外层提交后发送，控制器据此安排刷新和持久化。
   - `NotificationService` & `GameLogger`（`scripts/services/notification_service.gd`、`game_logger.gd`）：用户提示走 `NotificationService`（分级、冷却去重、64 条历史），调试与诊断日志走 `GameLogger`（512 条环形缓冲，可通过 `AppServices.export_diagnostic_bundle(path)` 导出）。
   - 诊断包保留最近 120 条日志。页面切换经事件总线记录来源页与目标页。读档记录来源、迁移前后版本、备份恢复原因或版本保护；写入失败记录错误码和失败阶段。远征记录队伍、关卡、随机种子、战果和实际入账。读档与写入诊断事件不附带存档原文或文件路径。
 
@@ -53,6 +53,7 @@
 - **禁止在 `_draw()` 或高频切换路径重复分配资源**：
   - 阴影/边框绘制须复用静态或实例缓存（见 `WindowShadow._elevation_cache`、`GameView._chrome_frames`）。
   - 静态只读 JSON 配置（如 `data/map_art/*`、`data/characters.json`、`assets/battle/map_themes/fieldwork.json`）须采用进程级静态缓存单次解析（见 `BoardArtRenderer._shared_assets`、`CharacterNames.profiles()`），禁止每次实例化重读磁盘。
+- 营地启动时只为居所登记人物卡，预览随名册显示的条目准备。图鉴首次显示时建立当前卷。通用图标先显示静态首帧，首次播放时组装动画帧；程序化界面音效按实际播放的音色和变体合成并复用。
 - 角色素材基础目录和完整图录分别建立共享只读索引，页面实例各自保留显示状态。功绩图标像素验收从 `UIIcons.texture(id)` 取得游戏纹理，检查该纹理的像素。
 - **静态缓存清理钩子**：持有 `Texture2D / StyleBox / Dictionary` 静态缓存的视图/渲染类，须提供 `static func clear_cache()` 或 `clear_caches()` 并在 `_static_init()` 向 [CacheRegistry](../../scripts/services/cache_registry.gd) 注册自己的清理函数，由 `main.gd::_exit_tree()` 统一清空，防止退出残留 `ObjectDB / RID`。
 
@@ -92,9 +93,8 @@
   - `ShopTransactions`（`scripts/models/shop_transactions.gd`）处理商铺购货、招货和寄售。价格沿用 `BagShop` 的计算结果，四种寄售共用金币入账、销量统计、账簿与界面通知。
   - `BagItemUse`（`scripts/models/bag_item_use.gd`）按效果处理行囊物品。玩家操作仍经 `GameModel.execute()` 进入，物品使用成功后统一累计实际用量、发送提示并刷新界面。
   - `camp_occasion_transactions.gd` 负责行商购买和节庆祈福。动作预览与执行共用资格校验，实际结算复用资材入账逻辑，货品和节礼仍由 `CampHub` 生成。
-  - `CampBattleTurns`（`scripts/models/camp_battle_turns.gd`）负责营地战斗的单位生成、成员属性刷新、行动顺序、技能和命中信号。
   - 邻里每日茶兴、传闻、两难选择与茶会木材费用由 `camp_npc_daily_limits.gd` 计算。邻里快照复用本次汇总的信物加成，各次互动按当时的状态扣除茶兴。
-  - `CampBattleLoop`（`scripts/models/camp_battle_loop.gd`）管理开战与停止、固定步长、超时、胜负结算和休整后再出发。`GameModel.tick()` 先推进营地产出，再推进战斗。
+  - `GameModel.tick()` 推进营地产出。正式战斗由远征 provider 推进，早期营地战斗仅由 [专项回归夹具](../../tests/fixtures/legacy_camp_battle/model.gd) 启动。
   - `CampTime`（`scripts/models/camp_time.gd`）统一建营日期和累计时长的校验、旧档时长推算与模型恢复。文件白名单由存档的营历校验模块维护。
   - `ForgeWorkshop` 负责读档时解除已离队成员的刀铭归属。锻造坊按刃架顺序生成成员装备清单，同一快照只建立一次归属索引。
   - `CampResources`（`scripts/models/camp_resources.gd`）处理资材数量、锻造坊付款和邻里收支。资源缺口按配方顺序显示，金币与木材按业务渠道进入账簿。
@@ -102,7 +102,7 @@
   - `ExpeditionRewards`（`scripts/models/expedition_rewards.gd`）结算营地战斗与远征胜场。服务接收进度、账簿和营历日，按两条路径共用的秘银上限入账。远征回执由模型发布。战报使用实际入账数量，库房沿用基础金币、木材和实际收到的秘银。
   - `Recruitment`（`scripts/models/recruitment.gd`）负责候选名册、天赋测定和招募。招募预览与入队结算共用报价、名额和职业上限判定。基础聘金与时令折后价由 `Data.recruit_cost()` 统一计算，招贤帖和账本共用折扣标注门槛。天赋测定和招贤馆换批共用免费冷却、报价与扣费规则。候选刷新与天赋洗练符共用同一套天赋种子规则。普通换批与招募道具共用空闲槽位重掷流程，道具单独应用首位候选人的天赋保底。
   - `MemberGrowth`（`scripts/models/member_growth.gd`）负责成员修习、强化、突破、觉醒与专精。动作预览和结算共用条件与费用，强化按本次报价扣除金币和职业资材。
-  - `CampProduction`（`scripts/models/camp_production.gd`）负责在线营地产出、秘银计时和离线补发。两种结算共用职业资材发放逻辑。实时计时与余数由模型实例持有，结算器只使用传入的参数。离线收益上限与独立的战斗速度按各自路径处理。
+  - `CampProduction`（`scripts/models/camp_production.gd`）负责在线营地产出、秘银计时和离线补发。两种结算共用职业资材发放逻辑。秘银在线与离线共用计时余数，离线按有效时长推进，仓满清零停表。实时计时与余数由模型实例持有，结算器只使用传入的参数。离线收益上限与独立的战斗速度按各自路径处理。
   - `DailyProductionLog`（`scripts/models/daily_production_log.gd`）统一在线记账和离线跨日分摊，与存档校验共用产出字段清单。正常记账保留最近 365 条，读档沿用最多接收 400 条的兼容范围。
   - `BagArrangement`（`scripts/models/bag_arrangement.gd`）统一行囊珍玩陈设、信物佩带与珍藏锁定的预览和执行规则。
   - `PartyRosterRules`（`scripts/models/party_roster_rules.gd`）：编队容量/费用预算、读档时按原顺序恢复两队、入队、退队、指定出征位、跨队调遣和整队互换的预览与执行、按地形持久化阵型；

@@ -240,7 +240,7 @@ func run() -> void:
  game.set_save_status("已保存 12:34",false)
  check(game.refs.settings_save.text.contains("12:34"),"archive status shows actual save feedback")
  check(game.restore_button.disabled and not game.restore_hint.text.is_empty(),"missing backup has a clear disabled state and description")
- game.restore_available=true;game.render(model.snapshot());await frame()
+ game.restore_available=true;game._present_page("settings");await frame()
  check(not game.restore_button.disabled and page.selected_section==2,"backup availability refresh preserves the selected category")
  await click(game.restore_button)
  check(game.modal.visible and commands.count("restore")==0,"restore opens the existing confirmation without mutating progress")

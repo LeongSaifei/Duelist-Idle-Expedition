@@ -1,30 +1,27 @@
 class_name UIIcons
 extends RefCounted
-## Unified UI Icon Registry, Dual-Surface Resolver & Widget Factory (single source of truth).
-## Consolidates:
-##   1) 76 canonical 24×24/48×48 SVG UI icons (`SYMBOLS`)
-##   2) Resource key aliasing (`gold -> coin`, `metals -> metal`)
-##   3) 32×32 item & neighbor keepsake icons (`ItemIcons` + dark-surface caching)
-##   4) 6 achievement category icons (`ACHIEVEMENT_CATEGORIES`)
-##   5) One-line pixel-crisp `TextureRect` / `Button` binding & canonical `symbol_of()` lookup.
+## Registry for logical-sized pixel art, surface colors and shared controls.
 
 const IconSurface = preload("res://scripts/views/shared/icon_surface.gd")
 const ItemIconsRef = preload("res://scripts/views/shared/item_icons.gd")
 const AchievementContract = preload("res://scripts/contracts/achievement_contract.gd")
 
 const Index = preload("res://assets/icons/_generated/index.gd")
+const Sizes = preload("res://assets/icons/_generated/sizes.gd")
 const Stamps = preload("res://scripts/views/camp/almanac_stamp_textures.gd")
 const SYMBOLS := Index.SYMBOLS
 
 const RESOURCE_ALIASES := Index.RESOURCE_ALIASES
+static var _sized_textures := {}
+static var _atlas_images := {}
 
-const ACHIEVEMENT_CATEGORIES := {
-	AchievementContract.STAGE_ALL: Index.PACK_TEXTURES["achievements/achievement_all"],
-	AchievementContract.STAGE_CAMP: Index.PACK_TEXTURES["achievements/achievement_camp"],
-	AchievementContract.STAGE_TRAINING: Index.PACK_TEXTURES["achievements/achievement_training"],
-	AchievementContract.STAGE_JOURNEY: Index.PACK_TEXTURES["achievements/achievement_journey"],
-	AchievementContract.STAGE_SEASONS: Index.PACK_TEXTURES["achievements/achievement_almanac"],
-	AchievementContract.STAGE_SECRET: Index.PACK_TEXTURES["achievements/achievement_secret"],
+const ACHIEVEMENT_CATEGORY_IDS := {
+	AchievementContract.STAGE_ALL: "achievements/achievement_all",
+	AchievementContract.STAGE_CAMP: "achievements/achievement_camp",
+	AchievementContract.STAGE_TRAINING: "achievements/achievement_training",
+	AchievementContract.STAGE_JOURNEY: "achievements/achievement_journey",
+	AchievementContract.STAGE_SEASONS: "achievements/achievement_almanac",
+	AchievementContract.STAGE_SECRET: "achievements/achievement_secret",
 }
 
 
@@ -34,6 +31,217 @@ static func resource_symbol(key: String) -> String:
 
 static func has_symbol(symbol: String) -> bool:
 	return SYMBOLS.has(symbol)
+
+
+static func _size_key(size: Vector2i) -> String:
+	return str(size.x) if size.x == size.y else "%dx%d" % [size.x, size.y]
+
+
+static func _extent(size: Variant) -> Vector2i:
+	return Vector2i(size, size) if size is int else Vector2i(size)
+
+
+static func _symbol(id: String) -> String:
+	return String(Index.QUALIFIED_SYMBOLS.get(id, resource_symbol(id)))
+
+
+static func inline_size(font_size: int) -> int:
+	for size in Sizes.GENERAL_SIZES:
+		if size >= font_size + 2:
+			return size
+	return Sizes.GENERAL_SIZES.back()
+
+
+static func fitting_size(id: String, available: float) -> int:
+	var best := 0
+	for pattern in Sizes.SPECIALTY:
+		if id.match(pattern):
+			for size in Sizes.SPECIALTY[pattern]:
+				if size is int and size <= available:
+					best = maxi(best, size)
+	return best
+
+
+static func supports_size(id: String, size: Variant, variant: StringName = &"default") -> bool:
+	var extent := _extent(size)
+	var logical := _size_key(extent)
+	if variant == &"inventory":
+		var item_id := _item_id_at(id, variant)
+		return item_id.begins_with("items/") and Index.ITEM_SLOTS.has(item_id.get_slice("/", 1)) and Sizes.ITEMS.has(logical)
+	if _has_general_size(_symbol(id), extent):
+		return true
+	var item_id := _item_id_at(id, variant)
+	if not item_id.is_empty() and Sizes.ITEMS.has(logical):
+		return true
+	if not has_any(id):
+		return false
+	if Sizes.DISPLAY_CELLS.has(id):
+		return Sizes.DISPLAY_ATLASES.has("%s/%s" % [Sizes.DISPLAY_CELLS[id][0], logical])
+	if Index.SIZED_PROVIDER_IDS.has(id):
+		var provider: Dictionary = Index.SIZED_PROVIDER_IDS[id]
+		return extent.x == extent.y and extent.x in provider["sizes"] and (
+			variant == &"default" or String(variant) in provider["variants"])
+	for pattern in Sizes.SPECIALTY:
+		if id.match(pattern) and (extent.x if extent.x == extent.y else logical) in Sizes.SPECIALTY[pattern]:
+			return true
+	return false
+
+
+static func _has_general_size(symbol: String, extent: Vector2i) -> bool:
+	return extent.x == extent.y and Sizes.ROWS.has(symbol) and (
+		extent.x in Sizes.GENERAL_SIZES or extent.x in Sizes.EXTRA.get(symbol, []))
+
+
+static func _item_id_at(id: String, variant: StringName) -> String:
+	if variant == &"inventory" and id.begins_with("resources/"):
+		var symbol := _symbol(id)
+		return "items/" + symbol if Index.ITEM_SLOTS.has(symbol) else ""
+	if Sizes.ROWS.has(_symbol(id)):
+		return ""
+	var item_id := ItemIconsRef.id_for(id)
+	return item_id if (item_id.begins_with("items/") or item_id.begins_with("keepsakes/")) and ItemIconsRef.has_icon(item_id) else ""
+
+
+## Resolve the artwork for a logical pixel size before assigning it to a control.
+static func texture_at(id: String, size: Variant, surface: StringName = &"light", variant: StringName = &"default") -> Texture2D:
+	var extent := _extent(size)
+	var logical := _size_key(extent)
+	var key := _symbol(id)
+	var general := variant != &"inventory" and _has_general_size(key, extent)
+	var cache_key := "%s:%s:%s:%s" % [key if general else id, logical,
+		IconSurface.resolve_surface(key, surface) if general else surface, variant]
+	if _sized_textures.has(cache_key):
+		return _sized_textures[cache_key]
+	if not supports_size(id, extent, variant):
+		push_error("Unregistered display size for icon %s: %s" % [id, logical])
+		return null
+	var result: Texture2D
+	if general:
+		result = _atlas_cell(Sizes.GENERAL[logical], Vector2i(0, Sizes.ROWS[key]), extent.x, key)
+	elif Sizes.DISPLAY_CELLS.has(id):
+		var cell: Array = Sizes.DISPLAY_CELLS[id]
+		result = _atlas_cell(Sizes.DISPLAY_ATLASES["%s/%s" % [cell[0], logical]], cell[1], extent.x)
+	elif Index.SIZED_PROVIDER_IDS.has(id):
+		var provider = Index.PROVIDERS[Index.PROVIDER_IDS[id]]
+		return provider.icon_texture_at(id.get_slice("/", 1), extent.x, surface, variant)
+	else:
+		var item_id := _item_id_at(id, variant)
+		var item_key := item_id.get_slice("/", 1)
+		if item_id.begins_with("items/") and Index.ITEM_SLOTS.has(item_key) and Sizes.ITEMS.has(logical):
+			result = _atlas_cell(Sizes.ITEMS[logical], Index.ITEM_SLOTS[item_key], extent.x)
+		else:
+			var base := item(item_id, surface) if not item_id.is_empty() else texture(id, surface, variant)
+			return adapt_procedural(id, base, extent)
+	if Sizes.DISPLAY_CELLS.has(id) and Sizes.DISPLAY_CELLS[id][0] == "landmarks":
+		_sized_textures[cache_key] = result
+		return result
+	if IconSurface.resolve_surface(key, surface) != &"light":
+		result = _adapt_cell(result as AtlasTexture, key, surface)
+	_sized_textures[cache_key] = result
+	return result
+
+
+static func frame_at(symbol: String, size: int, index: int, surface: StringName) -> Texture2D:
+	var key := _symbol(symbol)
+	if not _has_general_size(key, Vector2i.ONE * size):
+		return null
+	var region := _atlas_cell(Sizes.GENERAL[str(size)], Vector2i(index + 1, Sizes.ROWS[key]), size, key)
+	return _adapt_cell(region, key, surface)
+
+
+static func _adapt_cell(region: AtlasTexture, key: String, surface: StringName) -> Texture2D:
+	var atlas_id := region.atlas.get_instance_id()
+	if not _atlas_images.has(atlas_id):
+		_atlas_images[atlas_id] = region.atlas.get_image()
+	var image: Image = _atlas_images[atlas_id].get_region(Rect2i(region.region))
+	var frame := ImageTexture.create_from_image(image)
+	frame.set_meta("samurai_symbol", key)
+	frame.set_meta("ui_icon_size", int(region.region.size.x))
+	return IconSurface.transform_texture(key, frame, surface)
+
+
+static func item_at(id: String, size: int, surface: StringName = &"light") -> Texture2D:
+	return texture_at(ItemIconsRef.id_for(id), size, surface)
+
+
+static func team_banner(team: int, size: int, active := true, surface: StringName = &"light") -> Texture2D:
+	var id := "expedition/team_banner_%d" % team
+	if not active:
+		return texture_at(id, size, surface, &"inactive")
+	var art_id := "expedition/team_a" if team == 0 else "expedition/team_b"
+	if _has_general_size(_symbol(art_id), Vector2i.ONE * size):
+		return texture_at(art_id, size, surface)
+	return adapt_procedural(id, texture(art_id, surface), size)
+
+
+static func moon_phase(phase: float, size: int, on_dark := false) -> Texture2D:
+	var phase_index := posmod(roundi(fposmod(phase, 1.0) * 30.0), 30)
+	return texture_at("almanac/moon_phase_%d" % phase_index, size, &"dark" if on_dark else &"light")
+
+
+static func teru_bozu(mode: String, size: int) -> Texture2D:
+	var variant := StringName(mode) if mode in ["sunny", "rainy"] else &"default"
+	return texture_at("almanac/teru_bozu_0", size, &"light", variant)
+
+
+static func landmark_normals(size: int) -> Texture2D:
+	return Sizes.LANDMARK_NORMALS.get(str(size))
+
+
+static func region_crest(region: int, size: int, active := true) -> Texture2D:
+	return texture_at("expedition/region_crest_%d" % region, size, &"light", &"default" if active else &"inactive")
+
+
+static func frontier_flag(active := true) -> Texture2D:
+	return texture_at("expedition/frontier_flag_0", 12, &"light", &"default" if active else &"inactive")
+
+
+static func _atlas_cell(atlas: Texture2D, cell: Vector2i, size: int, symbol := "") -> AtlasTexture:
+	var region := AtlasTexture.new()
+	region.atlas = atlas
+	region.region = Rect2(Vector2(cell * (size + 2) + Vector2i.ONE), Vector2.ONE * size)
+	region.filter_clip = true
+	if not symbol.is_empty():
+		region.set_meta("samurai_symbol", symbol)
+		region.set_meta("ui_icon_size", size)
+	return region
+
+
+## Use the declared grid for artwork produced by a scene or icon provider.
+static func adapt_procedural(id: String, base: Texture2D, size: Variant) -> Texture2D:
+	if base == null:
+		return null
+	var extent := _extent(size)
+	if not supports_size(id, extent):
+		push_error("Unregistered display size for icon %s: %s" % [id, _size_key(extent)])
+		return null
+	if Vector2i(base.get_size()) == extent:
+		return base
+	var key := "%s:%s" % [base.get_instance_id(), extent]
+	if not _sized_textures.has(key):
+		var source := base.get_image()
+		if source == null or source.is_empty():
+			return null
+		var image := source.duplicate() as Image
+		var ratio := minf(float(extent.x) / image.get_width(), float(extent.y) / image.get_height())
+		var fitted := Vector2i((Vector2(image.get_size()) * ratio).round()).max(Vector2i.ONE)
+		image.resize(fitted.x, fitted.y, Image.INTERPOLATE_NEAREST)
+		if fitted != extent:
+			var canvas := Image.create_empty(extent.x, extent.y, false, Image.FORMAT_RGBA8)
+			image.convert(Image.FORMAT_RGBA8)
+			canvas.blit_rect(image, Rect2i(Vector2i.ZERO, fitted), (extent - fitted) / 2)
+			image = canvas
+		_sized_textures[key] = ImageTexture.create_from_image(image)
+	return _sized_textures[key]
+
+
+static func _static_init() -> void:
+	preload("res://scripts/services/cache_registry.gd").register(clear_cache)
+
+
+static func clear_cache() -> void:
+	_sized_textures.clear()
+	_atlas_images.clear()
 
 
 static func has_any(id: String) -> bool:
@@ -80,8 +288,9 @@ static func item(icon_id: String, surface: StringName = &"light") -> Texture2D:
 
 
 ## Fetch an achievement category emblem by stage enum (`AchievementContract.STAGE_*`).
-static func achievement_category(stage_id: int) -> Texture2D:
-	return ACHIEVEMENT_CATEGORIES.get(stage_id, ACHIEVEMENT_CATEGORIES[AchievementContract.STAGE_ALL])
+static func achievement_category(stage_id: int, size: int, surface: StringName = &"light") -> Texture2D:
+	var id: String = ACHIEVEMENT_CATEGORY_IDS.get(stage_id, ACHIEVEMENT_CATEGORY_IDS[AchievementContract.STAGE_ALL])
+	return texture_at(id, size, surface)
 
 
 ## Universal resolver: accepts any UI symbol, resource key ("gold"/"metals"), item ID, or keepsake ID ("ks_*").
@@ -130,15 +339,20 @@ static func set_surface(control: Control, surface: StringName) -> void:
 			var current: Texture2D = control.get(prop)
 			var id := str(control.get_meta("ui_icon_id", ""))
 			var variant := StringName(control.get_meta("ui_icon_variant", &"default"))
+			var extent: Variant = control.get_meta("ui_icon_size", 0)
 			if current is RegisteredIcon:
 				id = current.icon_id
 				variant = current.variant
+				extent = current.logical_size()
 				control.set_meta("ui_icon_id", id)
 				control.set_meta("ui_icon_variant", variant)
+				control.set_meta("ui_icon_size", extent)
+			elif current != null and _extent(extent).x <= 0:
+				extent = current.get_meta("ui_icon_size", 0)
 			if id.is_empty():
 				id = symbol_of(current)
 			if not id.is_empty():
-				control.set(prop, texture(id, normalized, variant))
+				control.set(prop, texture_at(id, extent, normalized, variant) if _extent(extent).x > 0 else texture(id, normalized, variant))
 	if control is Button:
 		var btn := control as Button
 		if normalized != &"light":
@@ -163,23 +377,24 @@ static func apply_button(button: Button, symbol: String, width := 20, surface: S
 		button.set_meta("ui_icon_surface", surface)
 	button.set_meta("ui_icon_id", symbol)
 	button.set_meta("ui_icon_variant", &"default")
+	button.set_meta("ui_icon_size", width)
 	var key: String = Index.QUALIFIED_SYMBOLS.get(symbol, resource_symbol(symbol))
-	button.icon = texture(key, effective)
+	button.icon = texture_at(symbol, width, effective)
+	button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	button.expand_icon = true
+	button.add_theme_constant_override("icon_max_width", width)
+	button.add_theme_constant_override("h_separation", 8 if width >= 18 else 6)
 	if not button.has_meta("ui_icon_player") and button.has_meta("ui_motion_icon_bind"):
 		var bind_icon: Callable = button.get_meta("ui_motion_icon_bind")
 		if bind_icon.is_valid():
 			bind_icon.call(button)
 	if button.has_meta("ui_icon_player"):
 		var player = button.get_meta("ui_icon_player")
-		player.set_symbol(key, effective)
+		player.set_symbol(key, effective, width)
 		if player.symbol.is_empty():
-			button.icon = texture(key, effective)
+			button.icon = texture_at(symbol, width, effective)
 	if surface != &"" or effective != &"light":
 		set_surface(button, effective)
-	button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	button.expand_icon = true
-	button.add_theme_constant_override("icon_max_width", width)
-	button.add_theme_constant_override("h_separation", 8 if width >= 18 else 6)
 
 
 ## One-line factory for a crisp nearest-neighbor pixel TextureRect from any pre-resolved Texture2D (stamps, banners, crests).
@@ -198,9 +413,11 @@ static func make_texture_rect(tex: Texture2D, extent := 16, ignore_mouse := true
 
 ## One-line factory for a crisp pixel-art icon TextureRect (supports UI symbols, resource keys, items, keepsakes).
 static func make_rect(id: String, extent := 16, surface: StringName = &"light", ignore_mouse := true) -> TextureRect:
-	var tex: Texture2D = resolve(id, surface) if not id.is_empty() else null
+	var tex: Texture2D = texture_at(id, extent, surface) if not id.is_empty() else null
 	var rect := make_texture_rect(tex, extent, ignore_mouse)
+	rect.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	rect.set_meta("ui_icon_id", id)
+	rect.set_meta("ui_icon_size", extent)
 	if surface != &"" and surface != &"light":
 		rect.set_meta("ui_icon_surface", surface)
 	return rect

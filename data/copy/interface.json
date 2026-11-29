@@ -199,7 +199,7 @@
 	"game_view.check_seasonal_arrival_slips.slip_title": "%s 连日 %d 天",
 	"game_view.check_seasonal_arrival_slips": "%s 天象奇观",
 	"game_view.refresh_codex_badge.tail": " %d 条新收录",
-	"game_view.show_npc_interaction_result": "[[term:CAMP_HALLS/neighbors]]围炉共饮，好香！",
+	"game_view.show_npc_interaction_result": "[[term:CAMP_HALLS/neighbors]]围炉喝茶，真香！",
 	"game_view.handle_desktop_action": "关于[[term:GAME_TITLE]]",
 	"game_view.handle_desktop_action_2": "[[term:GAME_TITLE]] Expedition Guild\n版本 %s\n桌面放置[[term:PAGE_NAMES/expedition]]游戏",
 	"item_icons.rarity_label": "雅物",

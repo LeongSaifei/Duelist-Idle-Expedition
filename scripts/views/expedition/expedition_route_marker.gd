@@ -1,19 +1,16 @@
 extends Button
 ## A landmark is the button. Its footprint never moves with hover or animation.
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
-static var ATLAS: Texture2D:
-	get:
-		return (UIIcons.texture("expedition/expedition_outpost") as AtlasTexture).atlas
 const INK=preload("res://assets/expedition/shaders/expedition_landmark.gdshader")
 const SHADOW = preload("res://assets/expedition/shaders/expedition_shadow.gdshader")
-const NORMAL=preload("res://assets/expedition/map/frames/layers/landmarks_normal.png")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const KINDS=["outpost","pass","supply","camp","duel"]
 const METADATA := "res://assets/icons/expedition/landmarks/landmarks.json"
 const CELL_SIZE := 192.0
 const NATIVE_FOOT := Vector2(96, 176)
 signal double_clicked
-static var hit_image: Image
+static var _hit_atlases := {}
+var hit_image: Image
 static var top_y_cache: Dictionary = {}
 static var definitions: Dictionary = {}
 static var stage_landmarks: Dictionary = {}
@@ -59,6 +56,8 @@ var press_amount := 0.0:
 var ink_material:=ShaderMaterial.new()
 var art_rect:=Rect2()
 var interaction_held:=false
+var _rendered_id := ""
+var _rendered_size := 0
 func _get_minimum_size() -> Vector2:return Vector2.ZERO
 
 func _gui_input(event: InputEvent) -> void:
@@ -74,8 +73,6 @@ func _ready() -> void:
 	clip_text=true
 	button_down.connect(_begin_press)
 	button_up.connect(func():interaction_held=false)
-	if hit_image == null:
-		hit_image = ATLAS.get_image()
 	if definitions.is_empty():
 		var parsed = JSON.parse_string(FileAccess.get_file_as_string(METADATA))
 		if parsed is Dictionary:
@@ -100,7 +97,6 @@ func _ready() -> void:
 	illustration.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	illustration.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	ink_material.shader=INK;illustration.material=ink_material
-	ink_material.set_shader_parameter("normal_texture",NORMAL)
 	add_child(illustration)
 	stamp_overlay = Control.new()
 	stamp_overlay.name = "StampOverlay"
@@ -143,8 +139,12 @@ func atlas_slot() -> int:
 	var region := atlas_region()
 	return int(region.position.y / CELL_SIZE) * 5 + int(region.position.x / CELL_SIZE)
 
+static func display_size(width: float) -> int:
+	return 121 if width >= 90.0 else 32
+
+
 static func artwork_scale(width: float) -> float:
-	return .63 if width >= 90.0 else 1.0 / 6.0
+	return display_size(width) / CELL_SIZE
 
 func foot() -> Vector2:
 	return Vector2(size.x * .5, NATIVE_FOOT.y * artwork_scale(size.x))
@@ -155,8 +155,8 @@ func _has_point(point: Vector2) -> bool:
 	# Gateways and open tent doors remain part of the destination, while the
 	# transparent outside corners still let neighboring landmarks receive input.
 	if absf(point.x-size.x*.5)<art_rect.size.x*.24 and point.y>art_rect.size.y*.38:return true
-	var region := atlas_region()
-	var pixel := (point - art_rect.position) / art_rect.size * region.size
+	var region: Rect2 = illustration.texture.region
+	var pixel := point - art_rect.position
 	var texel := Vector2i(region.position + pixel)
 	return hit_image.get_pixel(texel.x, texel.y).a > .10
 
@@ -164,13 +164,24 @@ func refresh_art() -> void:
 	if illustration==null:return
 	var assignment: Dictionary = entry.get("assignment", {})
 	battle_team = int(assignment.team) if assignment.get("state") == "battle" else -1
-	battle_flag = ExpeditionMapChrome.team_banner_texture(battle_team) if battle_team >= 0 else null
-	var region := atlas_region()
-	if not illustration.texture is AtlasTexture or illustration.texture.region!=region:
-		var tile := UI.Icons.texture("expedition/" + landmark_id())
-		illustration.texture=tile
-		cast_shadow.texture=tile
-	var extent := CELL_SIZE * artwork_scale(size.x)
+	battle_flag = UIIcons.team_banner(battle_team, 32) if battle_team >= 0 else null
+	var extent := display_size(size.x)
+	var id := landmark_id()
+	if id != _rendered_id or extent != _rendered_size:
+		var tile := UIIcons.texture_at("expedition/" + id, extent) as AtlasTexture
+		illustration.texture = tile
+		cast_shadow.texture = tile
+		_rendered_id = id
+		_rendered_size = extent
+		if not _hit_atlases.has(extent):
+			_hit_atlases[extent] = tile.atlas.get_image()
+		hit_image = _hit_atlases[extent]
+		var region := tile.region
+		var atlas_size := tile.atlas.get_size()
+		var foot_pixel := NATIVE_FOOT * artwork_scale(size.x)
+		ink_material.set_shader_parameter("normal_texture", UIIcons.landmark_normals(extent))
+		ink_material.set_shader_parameter("local_foot", foot_pixel)
+		ink_material.set_shader_parameter("atlas_rect", Vector4(region.position.x / atlas_size.x, region.position.y / atlas_size.y, region.size.x / atlas_size.x, region.size.y / atlas_size.y))
 	art_rect = Rect2((size.x - extent) * .5, 0, extent, extent)
 	illustration.position = Vector2(art_rect.position.x, art_rect.position.y - roundf(emphasis * 3.0))
 	illustration.size = art_rect.size
@@ -183,9 +194,6 @@ func refresh_art() -> void:
 	shadow_material.set_shader_parameter("opacity", .16 if disabled else .40)
 	shadow_material.set_shader_parameter("world_foot",Vector2(world_x,world_y))
 	ink_material.set_shader_parameter("world_foot",Vector2(world_x,world_y))
-	ink_material.set_shader_parameter("art_scale",artwork_scale(size.x))
-	var atlas_size := ATLAS.get_size()
-	ink_material.set_shader_parameter("atlas_rect", Vector4(region.position.x / atlas_size.x, region.position.y / atlas_size.y, region.size.x / atlas_size.x, region.size.y / atlas_size.y))
 	ink_material.set_shader_parameter("world_x", world_x)
 	ink_material.set_shader_parameter("foliage", landmark_id() == "expedition_duel")
 	_sync_feedback()
@@ -338,16 +346,16 @@ func _draw_hemp_seal_on(canvas: CanvasItem, at: Vector2, width: float) -> void:
 	canvas.draw_rect(Rect2(at.x - 1.0, cy - 2.0, 2.0, 3.0), Color("d9c294"))
 
 func _artwork_top_local_y() -> float:
-	var lid := landmark_id()
+	var lid := "%s/%d" % [_rendered_id, _rendered_size]
 	if not top_y_cache.has(lid):
-		var best_y := 48
+		var best_y := roundi(48 * artwork_scale(size.x))
 		if hit_image != null:
-			var reg := atlas_region()
+			var reg: Rect2 = illustration.texture.region
 			var rx := int(reg.position.x)
 			var ry := int(reg.position.y)
 			var found := false
-			for py in range(0, int(reg.size.y), 2):
-				for px in range(0, int(reg.size.x), 3):
+			for py in range(int(reg.size.y)):
+				for px in range(int(reg.size.x)):
 					if hit_image.get_pixel(rx + px, ry + py).a > 0.25:
 						best_y = py
 						found = true
@@ -355,7 +363,7 @@ func _artwork_top_local_y() -> float:
 				if found:
 					break
 		top_y_cache[lid] = best_y
-	return art_rect.position.y + float(top_y_cache[lid]) * artwork_scale(size.x) - roundf(emphasis * 3.0)
+	return art_rect.position.y + float(top_y_cache[lid]) - roundf(emphasis * 3.0)
 
 func _draw_stamp_overlay() -> void:
 	if illustration == null or stamp_overlay == null:
@@ -489,7 +497,7 @@ static func _static_init() -> void:
 
 
 static func clear_cache() -> void:
-	hit_image = null
+	_hit_atlases.clear()
 	top_y_cache.clear()
 	definitions.clear()
 	stage_landmarks.clear()

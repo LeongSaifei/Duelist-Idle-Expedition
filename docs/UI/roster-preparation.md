@@ -93,7 +93,7 @@
 
 ### 2.3 居所程序化微音效谱系（`UIAudio.play_residence` × `ResidenceContract.AUDIO_SPECS`）
 
-所有居所音效均由 `scripts/views/shared/ui_audio.gd` 在首次启动时以 22.05kHz 16-bit PCM 纯代码预合成（零外部音频文件），两端统一经 `_smooth_edges()` 做 `2ms` 去爆音斜坡，并严格遵守全局音效静音与 `--headless` 静默契约：
+所有居所音效均由 `scripts/views/shared/ui_audio.gd` 在首次实际播放对应音色时以 22.05kHz 16-bit PCM 合成并缓存（零外部音频文件），两端统一经 `_smooth_edges()` 做 `2ms` 去爆音斜坡，并严格遵守全局音效静音与 `--headless` 静默契约：
 
 | Cue ID（`ResidenceContract.SOUND_*`） | 音量（dB） | 冷却（ms） | 音高策略 | 声学构成与触发场景 |
 | --- | ---: | ---: | --- | --- |

@@ -63,6 +63,9 @@ var _settings_signature:=""
 var _shadow_signature:=""
 var _shadow_image: Image
 var _fx_settings: Dictionary={}
+var _combat_light_count := 0
+var _combat_positions := PackedVector4Array()
+var _combat_colors := PackedVector4Array()
 
 func setup(owner_view: Control,shared_renderer: RefCounted) -> void:
 	host=owner_view;renderer=shared_renderer
@@ -80,6 +83,27 @@ func setup(owner_view: Control,shared_renderer: RefCounted) -> void:
 
 	life=Life.new();add_child(life)
 	MotionGuard.bind(self, _sync_playback)
+
+func set_combat_depth(active: bool, area: Rect2) -> void:
+	materials.ground.set_shader_parameter("combat_depth", active)
+	var center := area.get_center()
+	materials.ground.set_shader_parameter("combat_area", Vector4(center.x, center.y, area.size.x * .5, area.size.y * .5))
+
+func set_combat_lights(count: int, positions: PackedVector4Array, colors: PackedVector4Array) -> void:
+	if count == _combat_light_count and (count == 0 or (positions == _combat_positions and colors == _combat_colors)):
+		return
+	var count_changed := count != _combat_light_count
+	_combat_light_count = count
+	_combat_positions = positions.duplicate()
+	_combat_colors = colors.duplicate()
+	for pass_name in ["ground", "water", "solid", "foliage"]:
+		var material: ShaderMaterial = materials[pass_name]
+		if count_changed:
+			material.set_shader_parameter("combat_light_count", count)
+		if count > 0:
+			material.set_shader_parameter("combat_light_positions", positions)
+			material.set_shader_parameter("combat_light_colors", colors)
+
 
 func sync(value: Dictionary,rect: Rect2,mode: String) -> bool:
 	map_data=value;board_rect=rect

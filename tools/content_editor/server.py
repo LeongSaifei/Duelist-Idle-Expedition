@@ -2,12 +2,16 @@
 """Run the local content editor for this checkout with Python 3.9+."""
 
 import argparse
+import errno
 import json
 import os
 import shutil
 import subprocess
 import tempfile
+from time import monotonic
 import webbrowser
+from contextlib import closing
+from http.client import HTTPConnection, HTTPException
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
@@ -22,6 +26,30 @@ from catalog import Catalog, Conflict
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+
+
+class EditorSessions:
+    STARTUP_GRACE = 120
+    CLOSE_GRACE = 12
+    HEARTBEAT_TIMEOUT = 180
+
+    def __init__(self):
+        self.tabs = {}
+        self.idle_at = monotonic() + self.STARTUP_GRACE
+
+    def update(self, tab, active):
+        if not isinstance(tab, str) or len(tab) != 36 or not isinstance(active, bool):
+            raise ValueError("无效的编辑器标签页状态")
+        now = monotonic()
+        if active:
+            self.tabs[tab] = now + self.HEARTBEAT_TIMEOUT
+        elif self.tabs.pop(tab, None) is not None:
+            self.idle_at = now + self.CLOSE_GRACE
+
+    def expired(self):
+        now = monotonic()
+        self.tabs = {tab: deadline for tab, deadline in self.tabs.items() if deadline > now}
+        return not self.tabs and now >= self.idle_at
 
 
 class Editor(BaseHTTPRequestHandler):
@@ -99,6 +127,9 @@ class Editor(BaseHTTPRequestHandler):
             if not 0 < length <= 100000:
                 raise ValueError("请求大小无效")
             req = json.loads(self.rfile.read(length))
+            if self.path == "/api/editor-session":
+                self.server.sessions.update(req["id"], req["active"])
+                return self.reply(200, {})
             store = self.server.store
             if self.path == "/api/ai-save":
                 return self.reply(200, ai_tasks.save(store, req))
@@ -188,6 +219,26 @@ class Editor(BaseHTTPRequestHandler):
             self.reply(422, {"error": str(exc)})
 
 
+def serves_this_workspace(port):
+    try:
+        with closing(HTTPConnection("127.0.0.1", port, timeout=2)) as client:
+            client.request("GET", "/api/catalog?module=items")
+            response = client.getresponse()
+            if response.status != 200:
+                return False
+            catalog = json.loads(response.read(1_000_000))
+            return isinstance(catalog, dict) and catalog.get("workspace") == str(ROOT)
+    except (OSError, HTTPException, ValueError):
+        return False
+
+
+def open_editor(port, no_browser):
+    url = f"http://127.0.0.1:{port}/"
+    print(url, flush=True)
+    if not no_browser:
+        webbrowser.open(url)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=8765)
@@ -196,6 +247,11 @@ def main():
     try:
         server = HTTPServer(("127.0.0.1", args.port), Editor)
     except OSError as exc:
+        port_in_use = exc.errno == errno.EADDRINUSE or getattr(exc, "winerror", 0) == 10048
+        if port_in_use and serves_this_workspace(args.port):
+            print("当前工作树的内容编辑器已在运行。")
+            open_editor(args.port, args.no_browser)
+            return
         parser.exit(1, f"无法使用端口 {args.port}，可用 --port 选择其他端口。{exc}\n")
     with server:
         # One writer per worktree, including servers launched on another port.
@@ -215,14 +271,15 @@ def main():
             except OSError:
                 parser.exit(1, "当前工作树已有编辑器在运行，请先关闭旧的启动窗口。\n")
             server.store = Catalog(ROOT)
-            url = f"http://127.0.0.1:{server.server_port}/"
-            print(url, flush=True)
-            if not args.no_browser:
-                webbrowser.open(url)
+            server.sessions = EditorSessions()
+            server.timeout = 1
+            open_editor(server.server_port, args.no_browser)
             try:
-                server.serve_forever()
+                while not server.sessions.expired():
+                    server.handle_request()
             except KeyboardInterrupt:
-                print("内容编辑器已关闭。")
+                pass
+            print("内容编辑器已关闭。")
 
 
 if __name__ == "__main__":

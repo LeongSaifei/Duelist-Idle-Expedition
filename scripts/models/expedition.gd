@@ -19,6 +19,7 @@ extends RefCounted
 
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const Data = preload("res://scripts/models/game_data.gd")
+const CharacterNames = preload("res://scripts/models/character_names.gd")
 const Sim = preload("res://scripts/battle_core/point_circle/sim.gd")
 const Config = preload("res://scripts/battle_core/point_circle/config.gd")
 const StatMapper = preload("res://scripts/models/stat_mapper.gd")
@@ -70,6 +71,7 @@ const SLOTS := [Vector2i(0, 2), Vector2i(1, 2), Vector2i(0, 4), Vector2i(1, 4), 
 
 var _sim: RefCounted = null
 var _stage := -1
+var _stage_map := {}
 var _wave := 0
 var _elapsed := 0.0
 var _wave_elapsed := 0.0
@@ -103,14 +105,10 @@ const SPELL_HIT_LIFE := 0.50
 const DAMAGE_POPUP_LIFE := 0.58
 var _damage_popups: Array = []
 var _damage_serial := 0
-## 每个人出手了多少次（单调递增的流水号），界面靠它判断"这是新的一刀"。
-##
-## 为什么不让界面自己看 phase：近战职业（tank/warrior）的 windup 是 0、后摇只有 0.15 秒，
-## 而美术的攻击动作有 0.4~1.6 秒。界面若是"只在 windup/backswing 期间播攻击"，
-## 动作刚开个头就被切回 idle，屏幕上几乎看不出他出手过 —— 这就是"攻击动画没效果"。
-## 改成由内核的 attack 事件打一个递增的号，界面看到号变了就整段播完，与快照频率无关。
-## 计数器**不随 begin() 归零**：同一次会话里号只会变大，界面就不会把旧号误判成新的一刀。
+## 出手流水号供界面定位接触帧，单个单位的轮换顺序由其波内出手次数决定。
+## 流水号跨 begin() 单调递增，避免界面把旧出手误判为新出手。
 var _swings: Dictionary = {}
+var _swing_ticks: Dictionary = {}
 var _stats: Dictionary = {}
 var _impact_serial := 0
 var _swing_count: int = 0
@@ -172,6 +170,67 @@ static func index_of_id(id: String) -> int:
 		if stage_id_at(i) == id:
 			return i
 	return -1
+
+
+const LANDMARK_KINDS := ["outpost", "pass", "supply", "camp"]
+static var _map_rows: Array[Dictionary] = []
+
+
+static func _static_init() -> void:
+	preload("res://scripts/services/cache_registry.gd").register(clear_cache)
+
+
+static func clear_cache() -> void:
+	_map_rows.clear()
+
+
+## Both teams use the same campaign. Keep only fixed data here and give callers detached rows.
+static func _prepare_map_rows() -> void:
+	if not _map_rows.is_empty():
+		return
+	for index in total_stages():
+		var region := region_of(index)
+		var stage := stage_of(index)
+		var template := template_of(index)
+		var visuals: Array[String] = []
+		var monsters: Array = []
+		for wave in template.waves:
+			for enemy in wave.enemies:
+				var boss := bool(enemy.get("boss", false))
+				var visual := enemy_visual(index, String(enemy.class_id), boss)
+				if visual.is_empty() or visuals.has(visual):
+					continue
+				visuals.append(visual)
+				monsters.append({"visual": visual, "boss": boss, "name": CharacterNames.title(visual)})
+		monsters.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.boss and not b.boss)
+		var location := {
+			"id": stage_id_at(index), "label": stage_name_at(index), "route_index": index,
+			"landmark_id": stage_record(index).landmark,
+			"landmark_kind": "duel" if is_duel(index) else LANDMARK_KINDS[(stage - 1) % LANDMARK_KINDS.size()],
+			"duel": is_duel(index), "stage": stage, "region_index": region,
+			"region_name": String(Data.REGIONS[region].name), "region_color": Color(Data.REGIONS[region].color),
+			"waves": template.waves.size(), "description": String(template.get("desc", "")),
+			"terrain_name": String(MAPS[layout_id_at(index)].get("name", "")),
+			"enemy_visuals": visuals, "enemy_entries": monsters,
+		}
+		_map_rows.append({"location": location, "first": reward_for(index, true), "repeat": reward_for(index, false)})
+
+
+static func map_location(index: int, cleared: bool) -> Dictionary:
+	if index < 0 or index >= total_stages():
+		return {}
+	_prepare_map_rows()
+	var row := _map_rows[index]
+	var location: Dictionary = row.location.duplicate(true)
+	location.reward = row["repeat" if cleared else "first"].duplicate()
+	return location
+
+
+static func stage_monsters(index: int) -> Array:
+	if index < 0 or index >= total_stages():
+		return []
+	_prepare_map_rows()
+	return _map_rows[index].location.enemy_entries.duplicate(true)
 
 
 static func stage_list() -> Array:
@@ -239,13 +298,7 @@ static func boss_visual(stage_index: int) -> String:
 
 ## 统一解析任意关卡任意敌兵的视觉造型（首领走 BOSS_VISUALS，常规敌兵按地域走 REGION_ENEMY_VISUALS）。
 static func enemy_visual(stage_index: int, class_id: String, is_boss := false) -> String:
-	if is_boss:
-		return boss_visual(stage_index)
-	if stage_index < 0 or stage_index >= total_stages():
-		return String(ENEMY_VISUALS.get(class_id, ""))
-	var region := clampi(region_of(stage_index), 0, REGION_ENEMY_VISUALS.size() - 1)
-	var table: Dictionary = REGION_ENEMY_VISUALS[region]
-	return String(table.get(class_id, ENEMY_VISUALS.get(class_id, "")))
+	return ExpeditionCatalog.enemy_visual(_campaign, stage_index, class_id, is_boss)
 
 
 ## 这一关首领的名字。用 REGIONS 里已经写好的区域首领名
@@ -260,6 +313,10 @@ static func boss_title(stage_index: int) -> String:
 
 static func is_ranged_class(class_id: String) -> bool:
 	return class_id == "archer" or class_id == "mage"
+
+
+static func enemy_class_id(stage_index: int, enemy: Dictionary) -> String:
+	return ExpeditionCatalog.enemy_class_id(_campaign, stage_index, enemy)
 
 
 static func terrain_at(map_data: Dictionary, cell: Vector2i) -> String:
@@ -330,8 +387,14 @@ static func hero_archetype(hero_id: String, roster: Array, slots: Dictionary = {
 	return Data.default_archetype(hero_id)
 
 
+static func hero_visual_id(hero_id: String, archetype: String, slots: Dictionary) -> String:
+	var visual := String(slots.get(hero_id, {}).get("visual", ""))
+	return Data.visual_of(archetype) if visual.is_empty() else visual
+
+
 static func hero_class_id(hero_id: String, roster: Array, slots: Dictionary = {}) -> String:
-	return StatMapper.battle_class(hero_archetype(hero_id, roster, slots))
+	var arch := hero_archetype(hero_id, roster, slots)
+	return StatMapper.battle_class(arch, hero_visual_id(hero_id, arch, slots))
 
 
 ## 按地形智能生成默认站位：远程优先落位红区高台或后排，近战落位前排中路，100% 合法不重叠。
@@ -461,10 +524,10 @@ static func preview_deployment_snapshot(stage_index: int, party: Array, roster: 
 		var hid := String(party[i])
 		var member := _member(roster, hid)
 		var arch := hero_archetype(hid, roster, slots)
-		var cid := StatMapper.battle_class(arch)
-		var def := StatMapper.definition(arch, member, unit_mods.get(hid, {})) if not member.is_empty() else StatMapper.baseline(cid)
+		var visual := hero_visual_id(hid, arch, slots)
+		var cid := StatMapper.battle_class(arch, visual)
+		var def := StatMapper.expedition_definition(arch, member, visual, unit_mods.get(hid, {}))
 		var cell: Vector2i = resolved.get(hid, SLOTS[i])
-		var visual := Data.visual_of_slot(slots, hid) if not slots.is_empty() else Data.visual_of(arch)
 		var hero_name := Data.visual_name(visual, String(Data.hero(arch).get("name", hid)))
 		var job_name := String(Data.hero(arch).get("job", cid))
 		var uid := "p%d" % i
@@ -507,7 +570,7 @@ static func preview_deployment_snapshot(stage_index: int, party: Array, roster: 
 				"id": eid,
 				"name": boss_title(stage_index) if is_boss else "",
 				"team": "blue",
-				"class_id": ecid,
+				"class_id": enemy_class_id(stage_index, enemy),
 				"visual": evis,
 				"position": Vector2(float(ecell[0]) + 0.5, float(ecell[1]) + 0.5),
 				"cell": Vector2i(int(ecell[0]), int(ecell[1])),
@@ -562,15 +625,17 @@ func begin(stage_index: int, party: Array, roster: Array, random_seed := 0, cust
 		return errors
 	var definitions := _definitions()
 	errors.append_array(Config.validate_classes(definitions))
-	errors.append_array(Config.validate_map(map_of(stage_index)))
+	var stage_map := map_of(stage_index)
+	errors.append_array(Config.validate_map(stage_map))
 	if not errors.is_empty():
 		return errors
 	_stage = stage_index
+	_stage_map = stage_map
 	_party = party.duplicate()
 	_roster = roster
 	_unit_mods = unit_mods.duplicate(true) if unit_mods is Dictionary else {}
 	_slots = slots.duplicate(true)
-	_custom_placements = resolve_placements(map_of(stage_index), _party, _roster, _slots, custom_placements) if not custom_placements.is_empty() else {}
+	_custom_placements = resolve_placements(_stage_map, _party, _roster, _slots, custom_placements) if not custom_placements.is_empty() else {}
 	_wave = 0
 	_elapsed = 0.0
 	_wave_elapsed = 0.0
@@ -586,6 +651,7 @@ func begin(stage_index: int, party: Array, roster: Array, random_seed := 0, cust
 	_damage_popups.clear()
 	# 出手流水号清空、但计数器保留：新一轮的第一刀一定比上一轮见过的号大。
 	_swings.clear()
+	_swing_ticks.clear()
 	_stats.clear()
 	_codex_seen.clear()
 	_codex_defeated.clear()
@@ -597,6 +663,10 @@ func begin(stage_index: int, party: Array, roster: Array, random_seed := 0, cust
 
 func active() -> bool:
 	return _stage >= 0 and not _finished and (_sim != null or _pause > 0.0)
+
+
+func finished() -> bool:
+	return _finished
 
 
 func drain_codex_events() -> Dictionary:
@@ -706,16 +776,15 @@ func _start_wave(index: int, random_seed: int) -> Array[String]:
 		var slot: Vector2i = _custom_placements.get(hero_id, SLOTS[i])
 		var member := _member(_roster, hero_id)
 		var arch := hero_archetype(hero_id, _roster, _slots)
-		var cid := StatMapper.battle_class(arch)
+		var hero_visual := hero_visual_id(hero_id, arch, _slots)
+		var cid := StatMapper.battle_class(arch, hero_visual)
 		var unit := {"id": "p%d" % i, "team": "red",
 			"class_id": cid,
 			"position": Vector2(float(slot.x) + 0.5, float(slot.y) + 0.5)}
 		# 同职业的两个角色（守卫/统领、法师/圣骑士）会共用 definitions 里的同一套数值，
 		# 这里给每个单位单独带一份 definition，让两个人的数值各算各的。
-		var udef: Dictionary = StatMapper.definition(arch, member, _unit_mods.get(hero_id, {})) if not member.is_empty() else StatMapper.baseline(cid)
-		if not member.is_empty():
-			unit["definition"] = udef
-		var hero_visual := Data.visual_of_slot(_slots, hero_id) if not _slots.is_empty() else Data.visual_of(arch)
+		var udef := StatMapper.expedition_definition(arch, member, hero_visual, _unit_mods.get(hero_id, {}))
+		unit["definition"] = udef
 		var hero_name := Data.visual_name(hero_visual, String(Data.hero(arch).get("name", hero_id)))
 		var job_name := String(Data.hero(arch).get("job", cid))
 		_unit_meta["p%d" % i] = {
@@ -738,13 +807,12 @@ func _start_wave(index: int, random_seed: int) -> Array[String]:
 		# 现在每一波都是独立的一场：双方满血开打，清掉这一波才进下一波。
 		# "别打三遍"改由波次编排解决（每波的敌人配置/站位不同、后一波按 WAVE_HP_DECAY 略微减量），
 		# 不再靠惩罚玩家的血量来制造推进感。
-		var visual := Data.visual_of_slot(_slots, hero_id) if not _slots.is_empty() else (Data.visual_of(arch) if not member.is_empty() else Data.visual_of(hero_id))
-		_visuals["p%d" % i] = visual
+		_visuals["p%d" % i] = hero_visual
 		if not _stats.has("p%d" % i):
 			_stats["p%d" % i] = {
 				"unit_id": "p%d" % i,
 				"hero_id": hero_id,
-				"visual": visual,
+				"visual": hero_visual,
 				"damage_dealt": 0.0,
 				"damage_taken": 0.0,
 				"fallen_wave": -1,
@@ -758,7 +826,7 @@ func _start_wave(index: int, random_seed: int) -> Array[String]:
 		var edef := encounter_stats(_stage, index, enemy, average_level)
 		var is_boss := bool(enemy.get("boss", false))
 		placements.append({"id": unit_id, "team": "blue",
-			"class_id": String(enemy.class_id),
+			"class_id": enemy_class_id(_stage, enemy),
 			"position": Vector2(float(cell[0]) + 0.5, float(cell[1]) + 0.5),
 			"definition": edef})
 		_unit_meta[unit_id] = {
@@ -778,7 +846,10 @@ func _start_wave(index: int, random_seed: int) -> Array[String]:
 		order += 1
 	var sim: RefCounted = Sim.new()
 	sim.include_impact_directions = true
-	var started: Array[String] = sim.start(map_of(_stage).duplicate(true), placements, definitions,
+	sim.sync_attack_poses = true
+	sim.impact_bosses = _bosses.duplicate()
+	sim.include_audio_release_ticks = true
+	var started: Array[String] = sim.start(_stage_map.duplicate(true), placements, definitions,
 		{"random_seed": random_seed, "max_units": ExpeditionCatalog.MAX_UNITS,
 			"timeout": wave_limit(_stage) * BATTLE_TEMPO})
 	if started.is_empty():
@@ -806,6 +877,7 @@ func _drain() -> void:
 					"position": event.get("position", Vector2.ZERO),
 					"amount": amount,
 					"kind": String(event.get("kind", "melee")),
+					"release_tick": int(event.get("release_tick", -1)),
 					"lethal": false,
 					"life": DAMAGE_POPUP_LIFE,
 					"duration": DAMAGE_POPUP_LIFE,
@@ -829,7 +901,9 @@ func _drain() -> void:
 		elif kind == "attack":
 			# 出手了。记一个递增的号，界面据此整段播放攻击动作。
 			_swing_count += 1
-			_swings[String(event.get("source_id", ""))] = _swing_count
+			var source := String(event.get("source_id", ""))
+			_swings[source] = _swing_count
+			_swing_ticks[source] = int(event.get("tick", -1))
 		elif kind == "hit":
 			# 命中：位置是受击点，界面据此闪一下并画一个小火花。
 			_impact_serial += 1
@@ -839,24 +913,42 @@ func _drain() -> void:
 				"source_id": String(event.get("source_id", "")),
 				"kind": String(event.get("kind", "melee")),
 				"aoe_radius": float(event.get("aoe_radius", 0.0)),
-				"life": HIT_LIFE}
+				"life": HIT_LIFE, "heavy": bool(event.get("heavy", false))}
+			if event.has("release_index"):
+				hit["release_index"] = event.release_index
+				hit["source_visual"] = _visuals.get(hit.source_id, "")
+			if event.has("projectile_id"):
+				hit["projectile_id"] = event.projectile_id
+			if event.has("weight"):
+				hit["weight"] = event.weight
+			if event.has("release_tick"):
+				hit["release_tick"] = event.release_tick
 			if hit.kind == "fireball":
 				hit["recipients"] = event.get("recipients", [])
+				hit["heavy_recipients"] = event.get("heavy_recipients", [])
 				hit["duration"] = SPELL_HIT_LIFE
 				hit.life = SPELL_HIT_LIFE
 			_hits.append(hit)
 
 
+func attack_serial() -> int:
+	return _swing_count
+
+
+func windup_ids() -> Array[String]:
+	var ids: Array[String] = []
+	return _sim.windup_ids() if _sim != null else ids
+
+
 func snapshot() -> Dictionary:
 	var waves := wave_count(_stage)
-	var map_data: Dictionary = map_of(_stage) if _stage >= 0 else {}
 	var base := {"active": active(), "stage": _stage, "wave": _wave, "waves": waves,
 		"elapsed": _elapsed, "finished": _finished, "result": _result,
 		# 同归于尽打下来的关：结算要显示成"惨胜"，成就系统据此判定。
 		"mutual": _mutual,
 		"reward": reward_for(_stage, true) if _stage >= 0 else {},
 		# 地图原样交出去：界面要照 deployment 画部署带、照 terrain 画墙与固定位。
-		"map": map_data.duplicate(true),
+		"map": _stage_map.duplicate(true),
 		"stage_id": stage_id_at(_stage) if _stage >= 0 else "",
 		"stage_name": stage_name_at(_stage) if _stage >= 0 else "",
 		"region": region_of(maxi(0, _stage)), "stage_no": stage_of(maxi(0, _stage)),
@@ -874,7 +966,7 @@ func snapshot() -> Dictionary:
 		"hits": _hits.duplicate(true), "hit_life": HIT_LIFE,
 		"damage_popups": _damage_popups.duplicate(true),
 		# 出手流水号：界面比较自己见过的号，变大了就播一次攻击动作。
-		"swings": _swings.duplicate()}
+		"swings": _swings.duplicate(), "swing_ticks": _swing_ticks.duplicate()}
 	if _sim == null:
 		base["units"] = []
 		base["projectiles"] = []
@@ -895,6 +987,8 @@ func snapshot() -> Dictionary:
 		base["defeat_reason"] = _defeat_reason(units)
 	base["units"] = units
 	base["projectiles"] = snap.get("projectiles", [])
+	for shot: Dictionary in base.projectiles:
+		shot["source_visual"] = _visuals.get(shot.get("source_id", ""), "")
 	return base
 
 
@@ -912,9 +1006,12 @@ func _defeat_reason(units: Array) -> String:
 
 
 ## 敌方数值：职业基准 × 关卡给的倍数 × 队伍平均等级系数。
-## 攻击形态仍由 class_id 决定，这里只动数值。
+## 保留波次模板的基础强度，攻击形态按实际出现的造型校正。
 static func encounter_stats(stage_index: int, wave_index: int, enemy: Dictionary, average_level: float) -> Dictionary:
 	var result: Dictionary = Config.classes()[str(enemy.class_id)].duplicate()
+	var class_id := enemy_class_id(stage_index, enemy)
+	if class_id != String(enemy.class_id):
+		StatMapper.apply_attack_shape(result, class_id)
 	var steps := maxf(0.0, average_level - 1.0)
 	var region: Dictionary = Data.REGIONS[region_of(stage_index)]
 	var region_scale := pow(float(region.hp) / maxf(1.0, float(Data.REGIONS[0].hp)), REGION_DAMP)

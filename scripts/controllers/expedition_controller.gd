@@ -6,6 +6,7 @@ extends RefCounted
 ## 分发到页面的 `set_*` 与底部的选中队伍。
 const Module = preload("res://scripts/contracts/expedition_module.gd")
 var _connections: Array[Dictionary] = []
+var _shared_map_inputs := {}
 var providers: Array = []
 var page: VBoxContainer
 var status: Control
@@ -81,6 +82,7 @@ func _refresh_each() -> void:
 		var provider: Module = providers[i]
 		if provider == null:
 			continue
+		_shared_map_inputs[i] = provider.shared_map_inputs().duplicate(true)
 		_on_availability(provider.is_available(), i)
 		if provider.is_available():
 			var data: Dictionary = provider.preparation()
@@ -101,22 +103,24 @@ func _on_availability(available: bool, team_index: int) -> void:
 
 func _on_map(texture: Texture2D, locations: Array, selected_id: String, team_index: int) -> void:
 	page.set_map(texture, locations, selected_id, team_index)
-	_sync_peer_maps(team_index)
+	var inputs := provider_at(team_index).shared_map_inputs()
+	var refresh_maps: bool = inputs.is_empty() or inputs != _shared_map_inputs.get(team_index)
+	if refresh_maps:
+		_shared_map_inputs[team_index] = inputs.duplicate(true)
+	_sync_peer_maps(team_index, refresh_maps)
 
 
-## 一队开战/停战会改变另一队地图上"这一关还能不能点"（同关占用）。
-## 而另一队的 provider 只在自己被操作时才推地图，所以这里顺手把它的地图也重推一次 ——
-## 否则玩家切到二队会看到一队正在打的关还亮着，点下去才被拒。
-## 只在 `_emit_map` 的几个时机触发（选关 / 开战 / 结算 / 重置），不是每帧。
-func _sync_peer_maps(source: int) -> void:
+func _sync_peer_maps(source: int, refresh_maps: bool) -> void:
 	for i in providers.size():
 		if i == source:
 			continue
 		var peer: Module = provider_at(i)
 		if peer == null:
 			continue
-		var data: Dictionary = peer.map_presentation()
-		page.set_map(data.get("texture"), data.get("locations", []), str(data.get("selected_id", "")), i)
+		if refresh_maps:
+			_shared_map_inputs[i] = peer.shared_map_inputs().duplicate(true)
+			var data: Dictionary = peer.map_presentation()
+			page.set_map(data.get("texture"), data.get("locations", []), str(data.get("selected_id", "")), i)
 		var prep := peer.preparation()
 		page.set_preparation(str(prep.stage), str(prep.team), bool(prep.valid), str(prep.reason), i)
 
@@ -293,6 +297,7 @@ func _listen(source: Signal, callback: Callable) -> void:
 
 
 func unbind_provider() -> void:
+	_shared_map_inputs.clear()
 	for connection in _connections:
 		var source: Signal = connection.source
 		if not source.is_null() and source.is_connected(connection.callback):

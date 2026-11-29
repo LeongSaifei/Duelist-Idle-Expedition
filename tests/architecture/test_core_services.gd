@@ -49,14 +49,18 @@ func _run() -> void:
 	_test_audio_service_and_buses()
 	_test_input_actions_and_router()
 	_test_page_registry_and_event_bus()
+	_test_session_switch()
 	_test_controller_environment_bus()
 	_test_presentation_cache_lifetime()
 	_test_action_registry_and_model_compat()
 	_test_expedition_catalog()
 	_test_modifier_and_reward_pipeline()
 	_test_historical_save_fixtures()
+	_test_save_write_protection()
 	_test_daily_production_retention()
 	_test_production_clock_lifetime()
+	_test_production_clock_disk_roundtrip()
+	_test_warm_runtime_paths()
 	_test_snapshot_projections()
 	_test_snapshot_revisions()
 	_test_notification_service_and_logger()
@@ -173,6 +177,31 @@ func _test_audio_service_and_buses() -> void:
 	svc.audio.clear_ambient_duck()
 	check(is_equal_approx(AudioServer.get_bus_volume_db(amb_idx), linear_to_db(0.5)), "AudioService clear_ambient_duck restores base dB")
 
+	var mono := UiAudio._build_page_flip()
+	var left := UiAudio._side_sample(mono, -1)
+	var right := UiAudio._side_sample(mono, 1)
+	var pcm := mono.data
+	var offset := 0
+	while offset < pcm.size() - 2 and absi(pcm.decode_s16(offset)) < 500:
+		offset += 2
+	var left_peak := absi(left.data.decode_s16(2 * offset))
+	var right_peak := absi(right.data.decode_s16(2 * offset + 2))
+	check(left.stereo and right.stereo and left_peak == right_peak and left_peak > absi(left.data.decode_s16(2 * offset + 2)), "battle spatial samples favor opposite stereo channels")
+	ua.clear_requested_log()
+	ua.play_expedition("armor_hit", -20, -1)
+	ua.play_expedition("armor_hit", -20, -1)
+	ua.play_expedition("armor_hit", -20, 1)
+	check(ua.recent_requested_kinds.count("armor_hit") == 2, "battle coalesces same-side impacts while accepting the opposite side")
+	check(not ua.play_expedition("blade_sweep", -22, 0), "mixed ordinary cues share a global window")
+	check(ua.play_expedition("boss_windup", -19, 0), "boss warning bypasses a saturated ordinary window")
+	check(ua.play_expedition("ally_down", -17, -1), "ally fall bypasses a saturated window")
+	check(ua.play_expedition("victory_stamp", -14, 0), "settlement bypasses a saturated window")
+	check(ua.battle_mix_busy() == false, "ordinary cue count alone does not suppress the score")
+	for i in 4:
+		ua.play_expedition("heavy_hit", -19, 0)
+	check(ua.battle_mix_busy(), "dense impact attempts thin the score even if the impact never takes a voice")
+	ua._background_window.clear()
+	ua._battle_window.clear()
 	ua.clear_requested_log()
 	svc.bus.emit_audio(AudioService.DOMAIN_FORGE, "forge_anvil")
 	check(ua.last_requested_kind == "forge_anvil", "AppEventBus.audio_requested routes through AudioService -> UiAudio.play_domain")
@@ -289,6 +318,8 @@ class DummyPage extends Node:
 	var presentation_count := 0
 	func snapshot_domains() -> Array[String]:
 		return ["stock"]
+	func snapshot_context_keys() -> Array[String]:
+		return ["backup_info"]
 	func snapshot_environment_stamp() -> float:
 		return env_daylight
 	func present_snapshot(_snapshot: Dictionary, _context: Dictionary) -> void:
@@ -340,12 +371,19 @@ func _test_page_registry_and_event_bus() -> void:
 	svc.pages.apply_environment("dummy", {"daylight": 0.82})
 	svc.pages.present_page("dummy", snapshot, revisions, {})
 	check(page.presentation_count == 3 and other.presentation_count == 1, "model and environment changes refresh only the requested page")
+	var context := {"backup_info": {"name": "first"}, "unrelated": 1}
+	svc.pages.present_page("dummy", snapshot, revisions, context)
+	context.backup_info.name = "second"
+	svc.pages.present_page("dummy", snapshot, revisions, context)
+	context.unrelated += 1
+	svc.pages.present_page("dummy", snapshot, revisions, context)
+	check(page.presentation_count == 5, "only declared controller context changes invalidate a page")
 	svc.pages.unregister("other")
 	other.free()
 	check(svc.pages.reset_all_sessions() == 1 and page.reset_called == 1, "PageRegistry.reset_all_sessions invokes reset_session on registered pages")
-	svc.pages.present_page("dummy", snapshot, revisions, {})
+	svc.pages.present_page("dummy", snapshot, revisions, context)
 	svc.pages.finish_session_reset(snapshot)
-	check(page.presentation_count == 4 and page.finished_with == 12, "session reset invalidates version stamps and delivers the restored snapshot")
+	check(page.presentation_count == 6 and page.finished_with == 12, "session reset invalidates version stamps and delivers the restored snapshot")
 
 	var replacement := DummyPage.new()
 	svc.pages.register("dummy", replacement, {"audio_domain": AudioService.DOMAIN_FORGE})
@@ -364,6 +402,79 @@ func _test_page_registry_and_event_bus() -> void:
 	page.free()
 
 
+class SessionView extends Framework.StubView:
+	var page := "settings"
+	var resets := 0
+
+	func reset_session() -> void:
+		page = "expedition"
+		resets += 1
+
+
+func _test_session_switch() -> void:
+	var path := "user://session-switch-%d.json" % Time.get_ticks_usec()
+	var store := SaveStore.new(path)
+	var model := Model.new()
+	var view := SessionView.new()
+	var controller := Controller.new(model, store, Preferences.new())
+	controller.attach_view(view, false)
+	var official := model.export_state()
+	check(store.write(official) == OK, "session fixture saves official progress")
+	var original := FileAccess.get_file_as_bytes(path)
+	var incoming := official.duplicate(true)
+	incoming.gold += 19
+	var source := path + ".import.json"
+	check(store.export_to_file(incoming, source) == OK, "session fixture exports distinct incoming progress")
+	controller.set_economy_test(true)
+	model.grant_expedition_reward(40, 20)
+	model.set_expedition_party_locked(0, true)
+	var active := model.export_state()
+	var invalid := FileAccess.open(path + ".invalid", FileAccess.WRITE)
+	invalid.store_string("{}")
+	invalid.close()
+	check(not controller.import_save_from_path(path + ".invalid"), "invalid import is rejected")
+	DirAccess.make_dir_absolute(path + ".tmp")
+	check(not controller.import_save_from_path(source), "failed primary write rejects a valid import")
+	DirAccess.remove_absolute(path + ".tmp")
+	check(view.page == "settings" and view.resets == 0 and model.ledger.test_mode and model.export_state() == active,
+		"failed imports preserve the open page, economy mode and live progress")
+	check(FileAccess.get_file_as_bytes(path) == original and store.latest_reset_backup().is_empty(),
+		"failed imports preserve primary bytes and the reset backup listing")
+	check(controller.import_save_from_path(source) and model.state.gold == incoming.gold and not model.ledger.test_mode,
+		"successful import installs the new progress and exits test mode")
+	check(view.page == "expedition" and view.resets == 1 and view.restore_available,
+		"successful import resets the page once and enables restore")
+	var hub: Dictionary = view.received.camp_hub
+	check(hub.last_spoils_seq == 0 and hub.last_spoils.is_empty() and not model.expedition_party_locked(0),
+		"first imported projection has no previous delivery or team lock")
+	model.grant_expedition_reward(7, 3)
+	hub = view.received.camp_hub
+	check(hub.last_spoils_seq == 1 and hub.last_spoils.gold == 7, "first delivery belongs to the imported session")
+	var backup := store.latest_reset_backup()
+	var corrupt_backup := path + SaveStore.RESET_PREFIX + "2200000000-1.json"
+	var broken := FileAccess.open(corrupt_backup, FileAccess.WRITE)
+	broken.store_string("{")
+	broken.close()
+	check(store.latest_reset_backup_info().path == backup, "backup metadata skips the corrupt newest file")
+	var imported_bytes := FileAccess.get_file_as_bytes(path)
+	DirAccess.make_dir_absolute(path + ".tmp")
+	controller.restore_backup()
+	DirAccess.remove_absolute(path + ".tmp")
+	check(view.resets == 1 and FileAccess.get_file_as_bytes(path) == imported_bytes,
+		"restore write failure preserves the current session and primary bytes")
+	controller.restore_backup()
+	check(model.state.gold == official.gold and view.resets == 2, "restore recovers the official balance before test mode")
+	DirAccess.remove_absolute(backup)
+	check(store.latest_reset_backup_info().is_empty() and not store.restore_latest().ok,
+		"corrupt backups alone do not offer recovery")
+	DirAccess.remove_absolute(corrupt_backup)
+	controller.dispose()
+	view.free()
+	for file in [source, path + ".invalid", backup, path + ".bak", path]:
+		if FileAccess.file_exists(file):
+			DirAccess.remove_absolute(file)
+
+
 func _test_controller_environment_bus() -> void:
 	var services := AppServices.new()
 	var model := Model.new()
@@ -371,25 +482,21 @@ func _test_controller_environment_bus() -> void:
 	var controller := Controller.new(model, storage, Preferences.new(), services)
 	var view := Framework.StubView.new()
 	root.add_child(view)
-	var context := {"day": 4, "occasion_id": "test_occasion", "blessing": {"recruit_discount": 0.05}}
-	services.bus.emit_environment({"calendar_context": context})
+	var headless := Model.new()
+	headless.restore_state(model.export_state())
 	controller.attach_view(view, false)
-	check(model.camp_calendar_context == context and is_equal_approx(model.recruit_discount_rate(), 0.05),
-		"controller picks up the initial calendar context from its event bus")
-	var previous_renders := view.renders
-	context.day = 5
-	context.blessing.recruit_discount = 0.10
-	services.bus.emit_environment({"calendar_context": context})
-	check(model.camp_calendar_context.day == 5 and view.renders == previous_renders + 1,
-		"calendar changes reach the game model and refresh when the recruit price changes")
+	services.bus.emit_environment({"calendar_context": {"day": 999, "blessing": {"gold_mult": 100}}})
+	check(model.camp_calendar_context == headless.camp_calendar_context and not model.climate_blessing.is_empty(),
+		"calendar is available before mounting and ignores presentation events")
+	for instance in [model, headless]:
+		instance.tick(60.0)
+	check(model.state.gold == headless.state.gold and model.state.wood == headless.state.wood,
+		"identical clocks and saves yield identical production with and without a view")
 	storage.writable = false
 	controller.save(false)
 	check(services.logger.entries(GameLogger.Level.WARN, &"save").size() == 1,
 		"save failures reach the session diagnostic logger")
 	controller.dispose()
-	context.day = 6
-	services.bus.emit_environment({"calendar_context": context})
-	check(model.camp_calendar_context.day == 5, "controller disconnects from environment events on disposal")
 	view.free()
 	services.dispose()
 
@@ -407,7 +514,7 @@ func _test_presentation_cache_lifetime() -> void:
 
 func _test_action_registry_and_model_compat() -> void:
 	var svc := AppServices.new()
-	var model := Model.new(false, svc.actions)
+	var model := Model.new(svc.actions)
 	model.bind_services(svc)
 
 	var domains := svc.actions.registered_domains()
@@ -423,6 +530,26 @@ func _test_action_registry_and_model_compat() -> void:
 	check(avail.ok, "ActionRegistry availability resolves bag_mark_seen")
 	var res := model.execute("bag_mark_seen", "")
 	check(res.ok and emitted.size() == 1 and emitted[0].action == "bag_mark_seen" and emitted[0].domain == &"bag_shop", "GameModel.execute routes domain action through ActionRegistry and emits AppEventBus.action_executed")
+
+	var order := []
+	var observe := func(): order.append(["state", int(model.state.gold)])
+	model.changed.connect(observe)
+	svc.bus.action_executed.connect(func(action: String, _id: String, _domain: StringName, _result: Dictionary):
+		if action == "test_commit":
+			order.append(["action", int(model.state.gold)]))
+	svc.actions.register_action("test_commit", Callable(), func(m: RefCounted, _action: String, _id: String) -> Dictionary:
+		m.state.gold = 75
+		m.notify_changed()
+		m.state.gold = 80
+		m.notify_changed()
+		return {"ok": true})
+	model.begin_change_batch()
+	model.execute("test_commit")
+	check(order.is_empty(), "nested actions hold their state and action events until the outer commit")
+	model.state.gold = 88
+	model.end_change_batch()
+	check(order == [["state", 88], ["action", 88]], "one state notification precedes the committed action event")
+	model.changed.disconnect(observe)
 
 	# Verify extracted camp & roster domains + unknown action rejection
 	var camp_avail := model.availability("camp", "")
@@ -511,8 +638,8 @@ func _test_daily_production_retention() -> void:
 
 
 func _test_production_clock_lifetime() -> void:
-	var a := Model.new()
-	var b := Model.new()
+	var a := Framework.CalendarFixtureModel.new()
+	var b := Framework.CalendarFixtureModel.new()
 	var gain := Model.Data.camp_gold(int(a.state.camp))
 	var period := Model.Data.CAMP_PERIOD
 	var blessing := {"gold_mult": 1.0 + 0.75 / float(gain)}
@@ -529,10 +656,68 @@ func _test_production_clock_lifetime() -> void:
 	b.tick(period)
 	check(b.state.gold - before == gain, "production carries are isolated by model instance")
 
+	b.replace_session(b.initial_state())
+	b.set_climate_blessing(blessing)
+	before = int(b.state.gold)
+	b.tick(period)
+	check(b.state.gold - before == gain, "new sessions start with no fractional production carry")
+
+	var online := Framework.CalendarFixtureModel.new()
+	online.set_climate_blessing({})
+	online.state.metals = 0
+	online.state.metal_clock = Model.Data.METAL_PERIOD - 1
+	var offline := Model.new()
+	offline.restore_state(online.export_state())
+	online.tick(60)
+	var paid := offline.apply_offline(int(offline.state.last_seen) + 60)
+	check(online.state.metals == 1 and paid.metals == 1 and offline.state.metals == 1 and online.state.metal_clock == 59
+		and offline.state.metal_clock == 59, "online and offline metal production preserve the same remainder")
+	offline.state.metals = Model.Data.METAL_CAP - 1
+	offline.state.metal_clock = Model.Data.METAL_PERIOD - 1
+	paid = offline.apply_offline(int(offline.state.last_seen) + 86400)
+	check(paid.seconds == Model.Data.OFFLINE_CAP_SECONDS and paid.metals == 1 and offline.state.metal_clock == 0,
+		"offline production stops the clock at capacity and respects the offline cap")
+	paid = offline.apply_offline(int(offline.state.last_seen))
+	check(paid.metals == 0 and offline.state.metals == Model.Data.METAL_CAP, "replaying an offline receipt never duplicates metal")
+
+
+func _test_warm_runtime_paths() -> void:
+	var model := Model.new()
+	const Npcs = preload("res://scripts/models/camp_npcs.gd")
+	var elder: Dictionary = Npcs.NPCS.filter(func(npc): return npc.group == "elder")[0]
+	model.tick(1.0)
+	var baseline := float(model.state.metal_clock)
+	var block: Dictionary = Npcs.ensure_state(model.state)
+	var entry: Dictionary = Npcs.entry_row(model.state, String(elder.id))
+	entry.bond = 100
+	block.entries[elder.id] = entry
+	model.tick(1.0)
+	check(float(model.state.metal_clock) - baseline > baseline, "idle production cache invalidates on in-place bond changes")
+
+	var provider := ExpeditionProvider.new(model, 0)
+	provider.request_stage(Expedition.stage_id_at(0))
+	provider.request_start()
+	var published := [0]
+	provider.battle_changed.connect(func(_frame: Dictionary): published[0] += 1)
+	for frame in 60:
+		provider.tick(1.0 / 60.0)
+	check(published[0] == 20 and provider.run.active(), "sixty simulation frames publish twenty complete battle snapshots")
+	var isolated := provider.run.snapshot()
+	isolated.map.width = -1
+	check(int(provider.run.snapshot().map.width) > 0, "battle snapshots cannot mutate the cached run map")
+	provider.abort_run()
+
 
 func _test_snapshot_projections() -> void:
 	var model := Model.new()
 	model.state.forge.team_oils[0] = {"id": "whetstone", "charges": 2}
+	var shell := model.project_domains(["common", "clock"])
+	check(shell.snapshot.has("camp") and shell.snapshot.has("game_seconds")
+		and not shell.snapshot.has("codex") and not shell.revisions.has("codex"), "shell projection leaves unrelated domains unbuilt")
+	var bag := model.project_domains(["bag"])
+	check(bag.snapshot.has("bag") and not bag.snapshot.has("forge") and bag.revisions.has("forge"),
+		"bag builds its forge dependency without exporting it")
+
 	var snapshot := model.snapshot()
 	check(snapshot.lobby == model.lobby(), "combined and standalone candidate projections agree")
 	var candidate: Dictionary = snapshot.lobby[0]
@@ -802,7 +987,7 @@ func _test_modifier_and_reward_pipeline() -> void:
 
 func _test_historical_save_fixtures() -> void:
 	var prefix := "user://schema-fixture-%d" % Time.get_ticks_usec()
-	for version in range(5, 16):
+	for version in range(5, SaveStore.CURRENT_VERSION + 1):
 		var path := "%s-v%d.json" % [prefix, version]
 		var fixture := FileAccess.get_file_as_bytes("res://tests/fixtures/saves/v%d.json" % version)
 		var file := FileAccess.open(path, FileAccess.WRITE)
@@ -825,6 +1010,9 @@ func _test_historical_save_fixtures() -> void:
 				and restored.inventory.locked_items.has("makie_inro") == (version >= 15)
 				and restored.inventory.displayed_curios.has("makie_inro") == (version >= 15),
 				label + " preserves assets and applicable progression")
+			var expected_production: Dictionary = {"camp": 12.5, "material_cycles": 1, "gold_bonus": 0.25,
+				"wood_bonus": 0.375, "material_bonus": 0.5} if version == 16 else SaveStore.Format.CAMP_PRODUCTION_DEFAULT
+			check(restored.camp_production == expected_production, label + " restores production progress")
 			var ok := store.write(restored) == OK
 			var reread := SaveStore.new(path).read()
 			restored.erase("last_seen")
@@ -833,3 +1021,87 @@ func _test_historical_save_fixtures() -> void:
 		for suffix in ["", ".bak", ".tmp", ".damaged"]:
 			if FileAccess.file_exists(path + suffix):
 				DirAccess.remove_absolute(path + suffix)
+
+
+func _test_save_write_protection() -> void:
+	var path := "user://write-protection-%d.json" % Time.get_ticks_usec()
+	var winner := SaveStore.new(path)
+	var state := Model.new().initial_state()
+	check(winner.write(state) == OK, "write protection fixture has a primary")
+	var stale := SaveStore.new(path)
+	var stale_state := stale.read()
+	state.gold += 10
+	check(winner.write(state) == OK, "first session commits additional progress")
+	var primary := FileAccess.get_file_as_bytes(path)
+	var backup := FileAccess.get_file_as_bytes(path + ".bak")
+	stale_state.gold += 20
+	check(stale.replace_with_backup(stale_state, state) == ERR_BUSY and not stale.writable and not stale.warning.is_empty()
+		and stale.latest_reset_backup().is_empty(), "stale session cannot reset or create a misleading reset backup")
+	check(stale.write(stale_state) == ERR_UNAUTHORIZED and FileAccess.get_file_as_bytes(path) == primary
+		and FileAccess.get_file_as_bytes(path + ".bak") == backup, "stale session leaves both saves intact")
+
+	var lock := path + SaveStore.WRITE_LOCK
+	var marker := lock.path_join(str(OS.get_process_id()))
+	check(DirAccess.make_dir_absolute(lock) == OK, "live write lock fixture is mounted")
+	var file := FileAccess.open(marker, FileAccess.WRITE)
+	file.close()
+	check(winner.write(state) == ERR_BUSY and winner.writable and FileAccess.get_file_as_bytes(path) == primary,
+		"active writer lock blocks another save temporarily")
+	DirAccess.remove_absolute(marker)
+	DirAccess.remove_absolute(lock)
+	check(winner.write(state) == OK, "writer can retry after the lock is released")
+
+	file = FileAccess.open(path + ".bak", FileAccess.WRITE)
+	var future := JSON.stringify({"version": SaveStore.CURRENT_VERSION + 1, "gold": 999}).to_utf8_buffer()
+	file.store_buffer(future)
+	file.close()
+	var supported_primary := SaveStore.new(path)
+	check(supported_primary.read().gold == state.gold and not supported_primary.writable,
+		"supported primary is readable alongside a protected future backup")
+	DirAccess.remove_absolute(path)
+	var only_backup := SaveStore.new(path)
+	check(only_backup.write(state) == ERR_UNAUTHORIZED and not only_backup.writable,
+		"a future backup is protected even when write is called before read")
+	only_backup = SaveStore.new(path)
+	check(only_backup.read().is_empty() and not only_backup.writable and only_backup.write(state) == ERR_UNAUTHORIZED
+		and not FileAccess.file_exists(path) and FileAccess.get_file_as_bytes(path + ".bak") == future,
+		"missing primary leaves the future backup intact and the session read-only")
+	DirAccess.remove_absolute(path + ".bak")
+
+
+func _test_production_clock_disk_roundtrip() -> void:
+	var path := "user://production-progress-%d.json" % Time.get_ticks_usec()
+	var online := Model.new()
+	var data := Model.Data
+	var period: float = data.CAMP_PERIOD
+	online.tick(period * (data.MATERIAL_EVERY_N_CAMP_TICKS - 1) + period - 10.0)
+	var partial := online.export_state()
+	check(partial.camp_production.camp == period - 10.0
+		and partial.camp_production.material_cycles == data.MATERIAL_EVERY_N_CAMP_TICKS - 1,
+		"camp export captures both the partial period and material phase")
+	check(SaveStore.new(path).write(partial) == OK, "partial camp production saves to disk")
+	var restored := SaveStore.new(path).read()
+	var resumed := Model.new()
+	resumed.restore_state(restored)
+	var now := int(restored.last_seen) + 5
+	check(resumed.apply_offline(now).gold == 0 and resumed.export_state().camp_production.camp == period - 5.0,
+		"short offline interval is retained without paying a full period")
+	var paid := resumed.apply_offline(now + 5)
+	online.tick(10.0)
+	check(paid.gold == data.camp_gold(int(restored.camp)) and resumed.state.wood == online.state.wood
+		and resumed.state.materials == online.state.materials
+		and resumed.export_state().camp_production.camp == 0.0
+		and resumed.export_state().camp_production.material_cycles == 0,
+		"offline settlement completes the same production and material period as continuous play")
+	check(resumed.apply_offline(now + 5).gold == 0, "replaying the same offline interval pays nothing")
+	partial.camp_production.camp = period - 0.00000000000001
+	check(SaveStore.new(path).write(partial) == OK and SaveStore.new(path).read().camp_production.camp == partial.camp_production.camp,
+		"save encoding preserves a remainder immediately below a production boundary")
+	var invalid := partial.duplicate(true)
+	invalid.camp_production.camp = period
+	check(SaveStore.validate(invalid).is_empty(), "current saves reject a full period stored as a remainder")
+	invalid.camp_production.camp = 0.0
+	invalid.camp_production.material_cycles = data.MATERIAL_EVERY_N_CAMP_TICKS
+	check(SaveStore.validate(invalid).is_empty(), "current saves reject a full material phase stored as a remainder")
+	DirAccess.remove_absolute(path)
+	DirAccess.remove_absolute(path + ".bak")

@@ -66,6 +66,25 @@ static func stage_template(campaign: Dictionary, index: int) -> Dictionary:
 	return overrides.get(stage_id(index), campaign.stage_templates[index % STAGES_PER_REGION])
 
 
+static func enemy_visual(campaign: Dictionary, index: int, class_id: String, boss: bool) -> String:
+	var defaults: Dictionary = campaign.get("enemy_visuals", {})
+	if index < 0 or index >= campaign.get("regions", []).size() * STAGES_PER_REGION:
+		return "" if boss else String(defaults.get(class_id, ""))
+	var region := index / STAGES_PER_REGION
+	if boss:
+		return String(campaign.boss_visuals[region]) if region < campaign.boss_visuals.size() else ""
+	var lineups: Array = campaign.region_enemy_visuals
+	var lineup: Dictionary = lineups[region] if region < lineups.size() else {}
+	return String(lineup.get(class_id, defaults.get(class_id, "")))
+
+
+static func enemy_class_id(campaign: Dictionary, index: int, enemy: Dictionary) -> String:
+	var class_id := String(enemy.class_id)
+	var visual := enemy_visual(campaign, index, class_id, bool(enemy.get("boss", false)))
+	var override := String(Names.records.get(visual, {}).get("expedition_class", ""))
+	return class_id if override.is_empty() else override
+
+
 static func validate(campaign: Dictionary, layouts: Dictionary, errors: Array[String]) -> void:
 	_check_visuals(campaign, errors)
 	if campaign.stage_templates.size() != STAGES_PER_REGION:
@@ -102,7 +121,7 @@ static func validate(campaign: Dictionary, layouts: Dictionary, errors: Array[St
 					continue
 				var position := Vector2(float(enemy.cell[0]) + 0.5, float(enemy.cell[1]) + 0.5)
 				placements.append({"id": "e%d" % placements.size(), "team": Config.TEAM_BLUE,
-					"class_id": enemy.class_id, "position": position})
+					"class_id": enemy_class_id(campaign, index, enemy), "position": position})
 			var id := layout_id(layouts, index)
 			var map_data: Dictionary = layouts.maps.get(id, {})
 			if map_data.is_empty():

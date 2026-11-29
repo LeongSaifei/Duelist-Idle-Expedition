@@ -186,6 +186,9 @@ static func render(visual: String, action: String) -> AudioStreamWAV:
 				tempo = 1.55
 				pitch = 0.77
 	var ending := ""
+	if action.begins_with("impact_") and TIMBRES.has(action.trim_prefix("impact_")):
+		ending = action.trim_prefix("impact_")
+		rhythm = [[0, 0.92, 0.8]]
 	match action:
 		"frost_cast": ending = "ice"
 		"flame_breath", "fire_wave", "spew": ending = "flame"

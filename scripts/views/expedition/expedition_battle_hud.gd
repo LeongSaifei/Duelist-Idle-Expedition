@@ -16,7 +16,6 @@ const BATTLE_CONTROL_SIZE := Vector2(60, 42)
 const BATTLE_CONTROL_ICON_SIZE := 20
 const BOTTOM_HUD_INSET := 12.0
 const INSPECT_LEFT_INSET := 282.0
-const MapChrome = preload("res://scripts/views/expedition/expedition_map_chrome.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const TugOfWarBar = preload("res://scripts/views/expedition/expedition_hud_widgets.gd").TugOfWarBar
@@ -80,7 +79,7 @@ static func _build_hud(host: Control) -> void:
 	caption_row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	caption_frame.add_child(caption_row)
 
-	host.team_flag = UI.Icons.make_texture_rect(MapChrome.team_banner_texture(0), 24)
+	host.team_flag = UI.Icons.make_texture_rect(UIIcons.team_banner(0, 24), 24)
 	caption_row.add_child(host.team_flag)
 
 	host.stage_label = host._paper_label(GameText.battle_ui("expedition_provider.stage_name"), 14, UI.INK)
@@ -172,7 +171,7 @@ static func _build_hud(host: Control) -> void:
 
 	for index in range(2):
 		var team_button := _battle_control("", "")
-		team_button.icon = MapChrome.team_banner_texture(index)
+		team_button.icon = UIIcons.team_banner(index, BATTLE_CONTROL_ICON_SIZE)
 		team_button.pressed.connect(func(): host.battle_view_requested.emit(index))
 		host.command_team_buttons.append(team_button)
 		btn_row.add_child(team_button)
@@ -216,15 +215,20 @@ static func _build_hud(host: Control) -> void:
 	host.ally_strip.visible = false
 	ally_dock.add_child(host.ally_strip)
 
-	# 右下角单位信息卡与队伍命牌、备战席共用底边。
+	# 单位信息卡与队伍命牌、备战席共用底边，并随侧栏淡入淡出。
+	host.inspect_dock = Control.new()
+	host.inspect_dock.name = "UnitInspectDock"
+	host.inspect_dock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	host.add_child(host.inspect_dock)
+	host.inspect_dock.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	host.unit_inspect_card = UnitInspectCard.new(host._library)
+	host.inspect_dock.add_child(host.unit_inspect_card)
 	host.unit_inspect_card.z_index = 3
 	host.unit_inspect_card.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	host.unit_inspect_card.offset_left = -INSPECT_LEFT_INSET
 	host.unit_inspect_card.offset_right = -14
 	host.unit_inspect_card.offset_top = -BOTTOM_HUD_INSET - host.unit_inspect_card.custom_minimum_size.y
 	host.unit_inspect_card.offset_bottom = -BOTTOM_HUD_INSET
-	host.add_child(host.unit_inspect_card)
 
 	# 可观察暂歇态氛围层：仅极淡暖墨压色，绝不拦截鼠标（暂停期间可自由悬停单位、缩放与拖镜观战）
 	host.pause_scrim = ColorRect.new()
@@ -763,9 +767,21 @@ static func _update_hud(host: Control, snapshot: Dictionary, previous: Dictionar
 
 	var wave_index := int(snapshot.get("wave", 0))
 	var previous_wave := int(previous.get("wave", 0))
-	var same_battle: bool = not previous.is_empty() and previous.get("phase", "combat") != "deploy" \
+	var same_encounter: bool = not previous.is_empty() \
 		and previous.get("stage_id", previous.get("stage")) == snapshot.get("stage_id", snapshot.get("stage")) \
 		and int(previous.get("team", 0)) == int(snapshot.get("team", 0))
+	var same_battle: bool = same_encounter and previous.get("phase", "combat") != "deploy"
+	if live and not snapshot.get("finished", false) and host.is_visible_in_tree() and host.get_window().visible \
+		and (DisplayServer.get_name() == "headless" or host.get_window().mode != Window.MODE_MINIMIZED):
+		if same_encounter and previous.get("phase") == "deploy" and wave_index == 0:
+			host.sound_requested.emit("battle_start", -15.5)
+		elif same_battle and bool(snapshot.get("paused", false)) != bool(previous.get("paused", false)):
+			host.sound_requested.emit("battle_pause" if snapshot.get("paused", false) else "battle_resume", -19.0)
+	var previous_left := float(previous.get("wave_seconds", 0.0)) - float(previous.get("wave_elapsed", 0.0))
+	if timeout_warn and previous_left > 5.0 and same_battle and wave_index == previous_wave \
+		and host.command_menu_available and host.is_visible_in_tree() and host.get_window().visible \
+		and (DisplayServer.get_name() == "headless" or host.get_window().mode != Window.MODE_MINIMIZED):
+		host.sound_requested.emit("timeout_warning", -18.0)
 	if not same_battle or not host.command_menu_available or wave_index < previous_wave:
 		if not host._wave_notice_timer.is_stopped():
 			_clear_wave_notice(host, true)
@@ -792,7 +808,8 @@ static func _update_hud(host: Control, snapshot: Dictionary, previous: Dictionar
 		return
 	host._settling = true
 	if host._saw_combat and host.is_visible_in_tree() and host.get_window().visible:
-		host.sound_requested.emit("victory_stamp" if host._last_won else "defeat_drum", -14.0 if host._last_won else -16.0)
+		var cue := settlement_cue(settlement, host._last_won)
+		host.sound_requested.emit(cue, -14.0 if cue == "victory_stamp" else -16.0)
 	if not host._saw_combat or not host._motion_enabled or not host.is_visible_in_tree() or not host.get_window().visible:
 		host._finish_ending()
 		return
@@ -823,7 +840,7 @@ static func _update_status_caption(host: Control, snapshot: Dictionary, wave: in
 		resting: bool, timeout_warn: bool) -> void:
 	var team := int(snapshot.get("team", 0))
 	var surface := &"dark" if host._hud_palette.dark else &"light"
-	host.team_flag.texture = MapChrome.team_banner_texture(team, surface)
+	host.team_flag.texture = UIIcons.team_banner(team, 24, true, surface)
 	host.team_flag.accessibility_name = Glossary.team_name(team)
 	var ink: Color = host._hud_palette.muted
 	if resting:
@@ -1023,3 +1040,11 @@ static func _style_hud_action(host: Control, button: Button) -> void:
 	button.add_theme_stylebox_override("pressed", pressed)
 	button.add_theme_stylebox_override("hover_pressed", pressed)
 	UI.set_icon_surface(button, &"light")
+
+static func settlement_cue(settlement: Dictionary, won: bool) -> String:
+	if won:
+		return "mutual_stamp" if settlement.get("mutual", false) else "victory_stamp"
+	match settlement.get("defeat_reason", ""):
+		"timeout": return "timeout_drum"
+		"wipe": return "wipe_drum"
+		_: return "defeat_drum"

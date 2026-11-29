@@ -291,6 +291,17 @@
 
 NPC 的日程与互动见 [营地邻里](gameplay/CAMP_NPCS.md)。
 
+<!-- glossary:npc-groups:begin -->
+
+| 分组 ID | 统一名称 | 淘汰词 |
+| --- | --- | --- |
+| `resident` | **居民** | ~~町民~~ |
+| `artisan` | **工匠** | ~~匠师~~ |
+| `elder` | **长者** | — |
+| `pet` | **宠物** | ~~灵伴~~ |
+
+<!-- glossary:npc-groups:end -->
+
 <!-- glossary:neighbors:begin -->
 
 | 邻里 ID | 姓名 | 头衔 |
@@ -357,18 +368,18 @@ NPC 的日程与互动见 [营地邻里](gameplay/CAMP_NPCS.md)。
 
 | 术语 ID | 正式名 |
 | --- | --- |
-| `OCCASIONS/new_year` | 元日新年 |
-| `OCCASIONS/hanami` | 花见樱祭 |
-| `OCCASIONS/tanabata` | 星河七夕 |
-| `OCCASIONS/summer_matsuri` | 夏祭花火 |
-| `OCCASIONS/mid_autumn` | 中秋望月 |
-| `OCCASIONS/halloween` | 万圣百鬼夜 |
-| `OCCASIONS/christmas` | 圣夜圣诞 |
-| `OCCASIONS/new_years_eve` | 除夜岁末 |
-| `OCCASIONS/caravan_market` | [[term:SHOP_STATIONS/caravan]]集市 |
-| `OCCASIONS/lantern_night` | 天灯夜游 |
-| `OCCASIONS/bonfire_feast` | 篝火丰宴 |
-| `OCCASIONS/starlight_watch` | 星夜观象 |
+| `OCCASIONS/new_year` | 新年 |
+| `OCCASIONS/hanami` | 花见 |
+| `OCCASIONS/tanabata` | 七夕 |
+| `OCCASIONS/summer_matsuri` | 夏祭 |
+| `OCCASIONS/mid_autumn` | 中秋 |
+| `OCCASIONS/halloween` | 万圣 |
+| `OCCASIONS/christmas` | 圣诞 |
+| `OCCASIONS/new_years_eve` | 除夜 |
+| `OCCASIONS/caravan_market` | 集市 |
+| `OCCASIONS/lantern_night` | 天灯 |
+| `OCCASIONS/bonfire_feast` | 丰宴 |
+| `OCCASIONS/starlight_watch` | 观象 |
 
 <!-- glossary:occasions:end -->
 

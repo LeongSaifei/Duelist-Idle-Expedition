@@ -41,6 +41,41 @@ func run(tree: SceneTree, check: Callable) -> void:
 		check.call(neutral.get_data() == original.get_data() and image.get_region(Rect2i(last.region)).get_data() == original.get_data(), "icon starts and ends on its exact original transparent artwork: " + key)
 		gestures[descriptions[key].gesture] = true
 	check.call(gestures.size() == svg_keys.size(), "all registered icons document distinct semantic gestures")
+	var standard := [12, 14, 16, 18, 20, 22, 24]
+	var all_sizes := Icons.Sizes.GENERAL_SIZES == standard
+	for key in Icons.Sizes.ROWS:
+		for extent in standard:
+			var sized := Icons.texture_at(key, extent)
+			all_sizes = all_sizes and sized != null and sized.get_size() == Vector2.ONE * extent
+	check.call(all_sizes and not Icons.supports_size("resources/gold", 13), "every general icon has all seven exact grids and rejects undeclared sizes")
+	for extent in standard:
+		var sized_frames := Player.make_frames("save", &"dark", extent)
+		var neutral := Icons.texture_at("save", extent, &"dark_ivory")
+		check.call(sized_frames.size() == 16 and sized_frames.front() == neutral and sized_frames.back() == neutral
+			and sized_frames[4].get_size() == Vector2.ONE * extent, "size-specific hover frames share the neutral dark artwork at %d px" % extent)
+	check.call(Icons.texture_at("items/coin", 36).get_size() == Vector2(36, 36)
+		and Icons.team_banner(1, 32).get_size() == Vector2(32, 32)
+		and Icons.inline_size(12) == 14, "item art, team flags and text resolve their declared sizes")
+	for extent in [16, 20, 22, 26, 32]:
+		for team in [0, 1]:
+			var active := Icons.team_banner(team, extent)
+			var inactive := Icons.team_banner(team, extent, false)
+			check.call(active.get_size() == Vector2.ONE * extent and inactive.get_size() == active.get_size()
+				and active.get_image().get_data() != inactive.get_image().get_data(),
+				"both flag states are drawn directly at %d px" % extent)
+	for extent in [10, 12, 13]:
+		check.call(Icons.moon_phase(0.5, extent).get_size() == Vector2.ONE * extent
+			and Icons.moon_phase(0.0, extent, true).get_size() == Vector2.ONE * extent,
+			"moon phase provider draws the registered grid at %d px" % extent)
+	for extent in [12, 14]:
+		check.call(Icons.teru_bozu("sunny", extent).get_size() == Vector2.ONE * extent
+			and Icons.teru_bozu("rainy", extent).get_size() == Vector2.ONE * extent
+			and Icons.teru_bozu("", extent).get_size() == Vector2.ONE * extent,
+			"all three prayer variants use the registered %d px grid" % extent)
+	check.call(not Icons.supports_size("almanac/moon_phase_0", 14)
+		and not Icons.supports_size("almanac/teru_bozu_0", 16)
+		and not Icons.supports_size("expedition/team_banner_0", 25),
+		"target-grid providers reject undeclared sizes")
 	var camp_page := preload("res://scenes/ui/pages/camp_page.tscn").instantiate()
 	check.call(Player.symbol_for(camp_page.get_node("Drawer/Body/ExpansionScroll/Expansion/Capacity/Training/Body/Icon").texture) == "training" and Player.symbol_for(camp_page.get_node("Drawer/Body/ExpansionScroll/Expansion/Capacity/Jobs/Body/Icon").texture) == "classes", "capacity indicators distinguish training and professions from attack and the encyclopedia")
 	check.call(Player.symbol_for(camp_page.get_node("Drawer/Body/StorePanel/TopBar/ShowOfflineButton").icon) == "history", "the offline record action uses a ledger rather than the loot glyph")
@@ -94,8 +129,8 @@ func run(tree: SceneTree, check: Callable) -> void:
 	motion.configure(host, func(): return true)
 	var pa = a.get_meta("ui_icon_player")
 	var pb = b.get_meta("ui_icon_player")
-	check.call(pa != pb and pa.frames[0] == pb.frames[0] and not a.icon is AnimatedTexture, "each button owns its playback clock while sharing the compiled frame textures")
-	check.call(pa.texture.get_size() == Vector2(48, 48) and pa.frames[0].get_image().get_size() == Vector2i(48, 48) and pa.frames[0] == UI.icon("save"), "displayed textures contain individual frames, never the complete atlas sheet")
+	check.call(pa != pb and pa.frames.is_empty() and pb.frames.is_empty() and a.icon == b.icon and not a.icon is AnimatedTexture, "each button owns its playback clock and starts with shared neutral artwork")
+	check.call(pa.texture.get_size() == Vector2(20, 20) and a.icon.get_image().get_size() == Vector2i(20, 20) and a.icon == Icons.texture_at("save", 20), "displayed textures contain individual frames on the button's logical grid")
 	check.call(resource.has_meta("ui_icon_player") and search.has_meta("ui_icon_player") and not facility.plaque_icon is AnimatedTexture and facility.get_node("Plaque/Content/Icon").texture == facility.plaque_icon, "resource icons, search fields and transparent building plaques receive their own animations")
 	check.call(facility.get_meta("ui_icon_player").symbol == "book", "facility animation uses the editor-authored plaque texture instead of a hardcoded symbol")
 	var plaque: Panel = facility.get_node("Plaque")
@@ -114,7 +149,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	pa.hover_to(false)
 	check.call(not pa.playing and pa.current_frame == 0, "leaving an icon restores the exact neutral frame")
 	UI.button_icon(a, "play")
-	check.call(pa.symbol == "play" and pa.frames[0] == UI.icon("play") and pa.frames.size() == 16, "changing an action updates its matching animated symbol")
+	check.call(pa.symbol == "play" and a.icon == Icons.texture_at("play", 20) and pa.frames.is_empty(), "changing an action updates its matching animated symbol")
 	a.disabled = true
 	check.call(not pa.play() and not pa.playing, "disabled actions cannot start their icon animation")
 	a.disabled = false
@@ -138,7 +173,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	await tree.create_timer(0.16).timeout
 	check.call(pb.playing and pb.current_frame > 0 and b.icon == pb.frames[pb.current_frame] and Player.symbol_for(b.icon) == "save", "real elapsed playback displays a concrete frame with its semantic identity")
 	await tree.create_timer(pb.duration + 0.05).timeout
-	check.call(not pb.playing and b.icon == UI.icon("save"), "one-shot playback finishes on the exact neutral artwork")
+	check.call(not pb.playing and b.icon == Icons.texture_at("save", 20), "one-shot playback finishes on the exact neutral artwork")
 
 	# Dual-surface runtime adaptation contract (single-source light/dark parity + zero disk duplication)
 	check.call(IconSurface.resolve_surface("settings", &"dark") == &"dark_ivory" and IconSurface.resolve_surface("eye", &"dark") == &"dark_ivory" and IconSurface.resolve_surface("retreat", &"dark") == &"dark_ivory", "system/control glyphs auto-route to warm-ivory maki-e ramp on dark surfaces")
@@ -164,9 +199,9 @@ func run(tree: SceneTree, check: Callable) -> void:
 	await tree.process_frame
 	UI.set_icon_surface(dark_btn, &"dark")
 	var dark_player = dark_btn.get_meta("ui_icon_player")
-	check.call(dark_player.surface == &"dark_ivory" and dark_btn.icon == UI.icon("settings", &"dark") and dark_btn.get_theme_color("icon_normal_color") == Color.WHITE, "switching a mounted control to dark surface updates its animated player and clears multiplicative darkening tints")
+	check.call(dark_player.surface == &"dark_ivory" and dark_btn.icon == Icons.texture_at("settings", 16, &"dark_ivory") and dark_btn.get_theme_color("icon_normal_color") == Color.WHITE, "switching a mounted control to dark surface updates its animated player and clears multiplicative darkening tints")
 	UI.set_icon_surface(dark_btn, &"light")
-	check.call(dark_player.surface == &"light" and dark_btn.icon == UI.icon("settings", &"light"), "switching a control back to light surface restores original warm-washi textures cleanly")
+	check.call(dark_player.surface == &"light" and dark_btn.icon == Icons.texture_at("settings", 16), "switching a control back to light surface restores original warm-washi textures cleanly")
 
 	host.free()
 	Engine.max_fps = previous_fps

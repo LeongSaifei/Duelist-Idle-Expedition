@@ -7,7 +7,7 @@ const CopyFormat=preload("res://scripts/contracts/copy_format.gd")
 const ResourceTooltip=preload("res://scripts/views/shared/resource_tooltip.gd")
 static var NAMES: Dictionary = Glossary.RESOURCES
 @export var role: StringName=&"caption"
-@export var icon_extent:=18
+@export var icon_extent:=0
 @export var show_resource_names:=false
 @export var icon_surface: StringName=&"light"
 var source_text: String=""
@@ -67,12 +67,10 @@ func set_value(value: String) -> void:
  source_text=value
  ResourceTooltip.set_shortages(self, {})
  var resolved := Glossary.resolve_copy(value)
- if icon_surface == &"light":
-  _set_resource_markup(format_resources(resolved,icon_extent,show_resource_names))
- else:
-  _render_surface_resources(resolved)
+ _render_surface_resources(resolved)
  if is_inside_tree():_measure.call_deferred()
 func _render_surface_resources(value: String, formatted_cost := false) -> void:
+ var extent := _icon_size()
  var escaped:=value if formatted_cost else value.replace("[","[lb]")
  var pattern:=RegEx.new();pattern.compile(Glossary.resource_regex_pattern())
  var matches:=pattern.search_all(escaped)
@@ -84,13 +82,13 @@ func _render_surface_resources(value: String, formatted_cost := false) -> void:
   var sym: String=UI.resource_symbol(key)
   var light_path: String=UI.icon(sym).resource_path
   var img_key: String="rt_%d"%i
-  var markup: String='[img width='+str(icon_extent)+' height='+str(icon_extent)+' key='+img_key+']'+light_path+'[/img]'
+  var markup: String='[img width='+str(extent)+' height='+str(extent)+' key='+img_key+']'+light_path+'[/img]'
   if show_resource_names:markup+=" "+caption
   escaped=escaped.substr(0,found.get_start())+markup+escaped.substr(found.get_end())
   updates.append([img_key,sym])
  _set_resource_markup(escaped)
  for pair in updates:
-  var tex: Texture2D=UI.icon(String(pair[1]),icon_surface)
+  var tex: Texture2D=UIIcons.texture_at(String(pair[1]),extent,icon_surface)
   if tex!=null:
    update_image(String(pair[0]),RichTextLabel.UPDATE_TEXTURE,tex)
 func _set_resource_markup(value: String) -> void:
@@ -117,13 +115,14 @@ func set_description(value: String) -> void:
 
 func _render_inline_icons(value: String) -> void:
  clear()
+ var extent := _icon_size()
  var pattern := RegEx.create_from_string(Glossary.COPY_ICON_PATTERN)
  var index := 0
  for token in pattern.search_all(value):
   UI.Typography.add_level_runs(self, value.substr(index, token.get_start() - index))
   var id := token.get_string(1)
   if Glossary.is_known_resource(id):
-   add_image(UIResources.icon(id, icon_surface), icon_extent, icon_extent, Color.WHITE,
+   add_image(UIIcons.texture_at(id, extent, icon_surface), extent, extent, Color.WHITE,
      INLINE_ALIGNMENT_CENTER)
   else:
    add_text(token.get_string())
@@ -172,10 +171,12 @@ func set_costs(costs: Dictionary,stock: Dictionary,shortage_color := Color.TRANS
  ResourceTooltip.set_shortages(self, shortages)
 static func _exact_amount(value: int) -> String:
  return CopyFormat.amount_exact(value)
+func _icon_size() -> int:
+ return icon_extent if icon_extent > 0 else UIIcons.inline_size(get_theme_font_size("normal_font_size"))
 func _measure() -> void:
  if max_lines_visible<=0:return
  var font: Font=get_theme_font("normal_font")
- var height:=maxf(icon_extent,font.get_height(get_theme_font_size("normal_font_size")))
+ var height:=maxf(_icon_size(),font.get_height(get_theme_font_size("normal_font_size")))
  var limit:=height*max_lines_visible+get_theme_constant("line_separation")*maxi(0,max_lines_visible-1)
  var required:=minf(maxf(height,get_content_height()),limit)
  if not is_equal_approx(custom_minimum_size.y,ceilf(required)):

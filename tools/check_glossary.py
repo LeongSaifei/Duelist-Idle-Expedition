@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 import glossary_markdown
-from copy_terms import LEVEL_REFERENCE, PUBLIC_TERMS, read_terms
+from copy_terms import ACHIEVEMENT_NAME_LIMIT, LEVEL_REFERENCE, PUBLIC_TERMS, is_achievement_name, read_terms
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -102,6 +102,14 @@ def scan_data(retired: dict[str, str]) -> list[str]:
             continue
         rel = path.relative_to(ROOT).as_posix()
         source = path.read_text(encoding="utf-8", errors="ignore")
+        if rel == "data/game_balance.json":
+            for row in json.loads(source)["achievements"]:
+                if not is_achievement_name(row["name"]):
+                    violations.append(f"{rel}:{row['id']}: 功绩名称须为 1–{ACHIEVEMENT_NAME_LIMIT} 个字符的单行文字")
+        if rel == "data/occasions.json":
+            for row in json.loads(source):
+                if "short" in row:
+                    violations.append(f"{rel}:{row['id']}: 节庆名称统一使用 name，请删除 short")
         if "[[term:" in source or "[[icon:" in source:
             def check_references(value, parts=()):
                 if isinstance(value, dict):

@@ -10,7 +10,6 @@ const Glossary = preload("res://scripts/contracts/glossary.gd")
 const BagShop = preload("res://scripts/models/bag_shop.gd")
 const UI=preload("res://scripts/views/shared/ui_theme.gd")
 const UIIcons = preload("res://scripts/views/shared/ui_icons.gd")
-const MapChrome = preload("res://scripts/views/expedition/expedition_map_chrome.gd")
 const PILL_BUTTON_SIZE := Vector2(56, 46)
 const PILL_ICON_SIZE := 24
 const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")
@@ -57,7 +56,7 @@ static func _build_team_picker(host: Control) -> void:
 	host._team_captions.clear()
 	for i in Data.EXPEDITION_TEAMS:
 		var idle := TeamStatus.label({})
-		var pack := _make_pill_icon_button("TeamFlag%d" % i, idle, MapChrome.team_banner_texture(i))
+		var pack := _make_pill_icon_button("TeamFlag%d" % i, idle, UIIcons.team_banner(i, PILL_ICON_SIZE))
 		var button: Button = pack.button
 		button.toggle_mode = true
 		button.button_group = group
@@ -84,7 +83,7 @@ static func _build_team_picker(host: Control) -> void:
 	host._roster_sep.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.team_picker.add_child(host._roster_sep)
 
-	var roster_pack  = _make_pill_icon_button("TeamRosterButton", GameText.battle_ui("expedition_formation_presenter.build_team_picker.roster_pack"), UIIcons.get_texture("party", &"light"))
+	var roster_pack  = _make_pill_icon_button("TeamRosterButton", GameText.battle_ui("expedition_formation_presenter.build_team_picker.roster_pack"), UIIcons.texture_at("party", PILL_ICON_SIZE))
 	host.roster_pill_button = roster_pack.button
 	host._roster_pill_icon = roster_pack.icon
 	host._roster_pill_label = roster_pack.label
@@ -98,7 +97,7 @@ static func _build_team_picker(host: Control) -> void:
 	host._team_sep.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.team_picker.add_child(host._team_sep)
 
-	var oil_pack  = _make_pill_icon_button("TeamOilButton", GameText.battle_ui("expedition_formation_presenter.build_team_picker.oil_pack"), UIIcons.get_texture("oil", &"light"))
+	var oil_pack  = _make_pill_icon_button("TeamOilButton", GameText.battle_ui("expedition_formation_presenter.build_team_picker.oil_pack"), UIIcons.texture_at("oil", PILL_ICON_SIZE))
 	host.oil_button = oil_pack.button
 	host._oil_pill_icon = oil_pack.icon
 	host._oil_pill_label = oil_pack.label
@@ -122,7 +121,7 @@ static func _build_team_picker(host: Control) -> void:
 	host._charm_sep.visible = false
 	host.team_picker.add_child(host._charm_sep)
 
-	var charm_pack  = _make_pill_icon_button("TeamCharmButton", GameText.battle_ui("expedition_formation_presenter.build_team_picker.charm_pack"), UIIcons.get_texture("ema", &"light"))
+	var charm_pack  = _make_pill_icon_button("TeamCharmButton", GameText.battle_ui("expedition_formation_presenter.build_team_picker.charm_pack"), UIIcons.texture_at("ema", PILL_ICON_SIZE))
 	host.charm_prep_button = charm_pack.button
 	host._charm_pill_icon = charm_pack.icon
 	host._charm_pill_label = charm_pack.label
@@ -218,7 +217,7 @@ static func _refresh_team_oil_button(host: Control) -> void:
 		var lbl_txt  := GameText.battle_ui("expedition_formation_presenter.refresh_team_oil_button.lbl_txt") % charges
 		host.oil_button.accessibility_name = GameText.battle_ui("expedition_formation_presenter.refresh_team_oil_button.host_oil_button_text") % [active_name.left(2), charges]
 		if host._oil_pill_icon != null:
-			host._oil_pill_icon.texture = UIIcons.item("oil_" + active_id, surf)
+			host._oil_pill_icon.texture = UIIcons.item_at("oil_" + active_id, PILL_ICON_SIZE, surf)
 		if host._oil_pill_label != null:
 			host._oil_pill_label.text = lbl_txt
 			host._oil_pill_label.add_theme_color_override("font_color", Color("72e0a8") if dark else UI.GREEN)
@@ -227,7 +226,7 @@ static func _refresh_team_oil_button(host: Control) -> void:
 	else:
 		host.oil_button.accessibility_name = GameText.battle_ui("expedition_formation_presenter.build_team_picker.oil_pack")
 		if host._oil_pill_icon != null:
-			host._oil_pill_icon.texture = UIIcons.get_texture("oil", surf)
+			host._oil_pill_icon.texture = UIIcons.texture_at("oil", PILL_ICON_SIZE, surf)
 		if host._oil_pill_label != null:
 			host._oil_pill_label.text = GameText.battle_ui("expedition_formation_presenter.build_team_picker.oil_pack")
 			host._oil_pill_label.add_theme_color_override("font_color", Color(t.ink))
@@ -310,7 +309,7 @@ static func _refresh_team_charm_button(host: Control) -> void:
 	var dark  := bool(t.get("dark", false))
 	var surf: StringName = &"dark" if dark else &"light"
 	if host._charm_pill_icon != null:
-		host._charm_pill_icon.texture = UIIcons.item("fortune_omamori", surf) if not active_parts.is_empty() else UIIcons.get_texture("ema", surf)
+		host._charm_pill_icon.texture = UIIcons.item_at("fortune_omamori", PILL_ICON_SIZE, surf) if not active_parts.is_empty() else UIIcons.texture_at("ema", PILL_ICON_SIZE, surf)
 	if active_parts.size() == 1:
 		host.charm_prep_button.accessibility_name = active_parts[0]
 		if host._charm_pill_label != null:
@@ -356,7 +355,7 @@ static func _refresh_team_icons(host: Control) -> void:
 	var surface: StringName = &"dark" if bool(theme.get("dark", false)) else &"light"
 	for i in host.team_cards.size():
 		var icon: TextureRect = host._team_icon_rects[i]
-		icon.texture = MapChrome.team_banner_texture(i, surface)
+		icon.texture = UIIcons.team_banner(i, PILL_ICON_SIZE, true, surface)
 		icon.modulate.a = 1.0 if i == host.selected_team else 0.84
 		host._team_overlay_nodes[i].queue_redraw()
 		var caption: Label = host._team_captions[i]

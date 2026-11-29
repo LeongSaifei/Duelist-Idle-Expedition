@@ -85,7 +85,7 @@ static func expand(model: RefCounted) -> Dictionary:
 	state.camp += 1
 	CampNpcs.record_news(state, "camp", model.journey_day())
 	model._check_achievements()
-	model.changed.emit()
+	model.notify_changed()
 	# 只报"这次真的变了"的东西，别每级都刷一遍同样的三行。
 	var gains: Array[String] = []
 	if Data.level_cap(int(state.camp)) > before_cap:
@@ -101,9 +101,9 @@ static func expand(model: RefCounted) -> Dictionary:
 	var after_gold_tick := Data.camp_gold(int(state.camp))
 	var after_wood_tick := Data.camp_wood(int(state.camp))
 	if after_gold_tick == before_gold_tick and after_wood_tick == before_wood_tick:
-		model.message.emit(GameText.camp_ui("camp_actions.expand_5") % [
+		model.notify_message(GameText.camp_ui("camp_actions.expand_5") % [
 			int(state.camp), int(Data.CAMP_PERIOD), after_gold_tick, after_wood_tick, tail])
 	else:
-		model.message.emit(GameText.camp_ui("camp_actions.expand_6") % [
+		model.notify_message(GameText.camp_ui("camp_actions.expand_6") % [
 			int(Data.CAMP_PERIOD), after_gold_tick, after_wood_tick, tail])
 	return offer

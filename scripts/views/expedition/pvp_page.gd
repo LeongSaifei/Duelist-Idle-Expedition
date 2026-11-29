@@ -428,7 +428,6 @@ func _build_board() -> void:
 
 	_stats_label = Label.new()
 	UI.Typography.apply(_stats_label, &"caption")
-	_stats_label.add_theme_font_size_override("font_size", 12)
 	_stats_label.add_theme_color_override("font_color", Color("7d5b2e"))
 	_stats_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_stats_label.visible = false

@@ -140,7 +140,6 @@ func _draw() -> void:
 	var design: Array = DESIGNS.get(achievement_id, DESIGNS.first_party)
 	var accent := Color(str(design[2])) if unlocked_now else Color("a79d88")
 	var lift := roundf(_hover_lift) if motion_enabled else 0.0
-	var pop := 1.0 + sin(PI * (1.0 - burst)) * 0.14 if burst > 0.0 else 1.0
 	var dish_r := minf(size.x, size.y) * 0.47
 	if secret and unlocked_now:
 		draw_circle(center, dish_r, Color("d4b572", 0.16))
@@ -149,17 +148,14 @@ func _draw() -> void:
 		draw_circle(center, dish_r, Color("dfd2b8", 0.36))
 		draw_arc(center, dish_r, PI * 1.12, PI * 1.88, 20, Color("8a7456", 0.16), 1.0, true)
 		draw_arc(center, dish_r, PI * 0.12, PI * 0.88, 20, Color(1.0, 0.98, 0.92, 0.44), 1.0, true)
-	var artwork: Texture2D = UIIcons.texture("achievements/" + (achievement_id if ARTWORK.has(achievement_id) else "first_party"))
 	var destination := artwork_rect()
-	if pop != 1.0:
-		var scaled_size := destination.size * pop
-		destination = Rect2(destination.position - (scaled_size - destination.size) * 0.5, scaled_size)
+	var artwork := UIIcons.texture_at("achievements/" + (achievement_id if ARTWORK.has(achievement_id) else "first_party"), int(destination.size.x))
 	destination.position.y -= lift
 	draw_texture_rect(artwork, destination, false,
 		Color.WHITE if unlocked_now else Color(0.78, 0.78, 0.75, 0.92))
 	if not unlocked_now:
-		var lock_size := Vector2.ONE * minf(12.0,size.x*0.25)
-		draw_texture_rect(UI.icon("lock"), Rect2((center + size*Vector2(0.20,0.17)).floor(), lock_size.floor()), false)
+		var lock_size := Vector2(12, 12)
+		draw_texture_rect(UIIcons.texture_at("lock", 12), Rect2((center + size*Vector2(0.20,0.17)).floor(), lock_size.floor()), false)
 	if burst > 0.0:
 		var ring_r := radius * (0.95 + (1.0 - burst) * 0.42)
 		draw_arc(center, ring_r, 0.0, TAU, 28, Color("e8bf68", burst * 0.58), 1.6, true)
@@ -187,5 +183,5 @@ func _draw_locked_secret(center: Vector2, radius: float) -> void:
 
 
 func artwork_rect() -> Rect2:
-	var extent:=Vector2.ONE*floorf(minf(size.x,size.y))
+	var extent := Vector2.ONE * display_size
 	return Rect2(((size-extent)/2.0).floor(),extent)

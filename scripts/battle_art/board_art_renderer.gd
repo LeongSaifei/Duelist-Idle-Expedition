@@ -227,7 +227,7 @@ func draw_pass(canvas: CanvasItem,map_data: Dictionary,rect: Rect2,pass_name: St
 
 func _draw_legacy_crossings(canvas: CanvasItem, map_data: Dictionary, commands: Dictionary, art: Dictionary, origin: Vector2, cell: float) -> void:
 	for bridge in commands.bridges:
-		var stone: bool=bridge.style=="stone" or (bridge.style=="" and commands.ferry.is_empty())
+		var stone := not Layout.bridge_uses_wood(bridge.style, not commands.ferry.is_empty())
 		if not commands.ferry.is_empty():
 			Layout.Ferry.footbridge(canvas,origin+bridge.at*cell,cell,bridge.horizontal,bridge.span,stone)
 		else:

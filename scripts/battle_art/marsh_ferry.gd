@@ -242,3 +242,27 @@ static func causeway(canvas: CanvasItem, map_data: Dictionary, commands: Diction
 			canvas.draw_line(Vector2(-13,side*19),Vector2(-6,side*18),Color("a9af86",.70),1)
 			canvas.draw_line(Vector2(8,side*19),Vector2(12,side*15),Color("968a64",.84),1.2)
 	canvas.draw_set_transform(Vector2.ZERO)
+
+
+## Near railing belongs in front of the feet at a horizontal crossing.
+static func near_rail(canvas: CanvasItem, center: Vector2, cell: float, span: int, opacity: float, light := Color.BLACK) -> void:
+	var scale := cell / 48.0
+	var end := (24.0 * span + 6.0) * scale
+	var left := center + Vector2(-end, 11.0 * scale)
+	var right := center + Vector2(end, 11.0 * scale)
+	canvas.draw_line(left, right, Color(Color("#56473a") + light * .42, opacity), 3.0 * scale)
+	canvas.draw_line(left - Vector2(0,scale), right - Vector2(0,scale), Color(Color("#a99270") + light * .42, opacity), scale)
+	for post: Vector2 in [left,right]:
+		canvas.draw_rect(Rect2(post - Vector2(1.0,4.0)*scale,Vector2(3.0,10.0)*scale),Color(Color("#655344") + light * .42, opacity))
+
+
+static func near_reeds(canvas: CanvasItem, foot: Vector2, cell: float, seed_value: int, opacity: float, light := Color.BLACK) -> void:
+	var scale := cell / 48.0
+	for i in 5:
+		var stem := foot + Vector2(i * 3 - 6, 0) * scale
+		var height := (7 + posmod(seed_value + i * 7, 7)) * scale
+		var tip := stem + Vector2((i - 2.0) * 2.0 * scale,-height)
+		var pigment := Color("#677152") if i % 2 else Color("#989376")
+		canvas.draw_line(stem, tip, Color(pigment + light * .42, opacity), maxf(1.0,1.4*scale))
+		if i % 2 == 0:
+			canvas.draw_rect(Rect2(tip-Vector2(scale,2.0*scale),Vector2(2.0,3.0)*scale),Color(Color("#b5a074") + light * .42, opacity))

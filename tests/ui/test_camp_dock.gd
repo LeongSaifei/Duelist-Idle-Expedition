@@ -7,6 +7,31 @@ func run(tree: SceneTree, check: Callable) -> void:
 	tree.root.add_child(dock)
 	dock.size = Vector2(1280, 160)
 	dock.arrange()
+	var mounted := preload("res://scripts/models/game_model.gd").new()
+	var headless := preload("res://scripts/models/game_model.gd").new()
+	headless.restore_state(mounted.export_state())
+	var settings := {"camp_environment": {"developer": true, "season": 3, "weather": 11}}
+	for model in [mounted, headless]:
+		model.calendar.apply_gameplay_settings(settings)
+	dock.restore_environment(settings)
+	dock.set_game_clock(mounted.state.game_seconds, mounted.snapshot().camp_calendar)
+	check.call(dock.conditions == headless.camp_calendar_context and dock.climate_blessing == headless.climate_blessing,
+		"mounted camp renders the same winter forecast and blessing as headless gameplay")
+	mounted.tick(1300.0)
+	headless.tick(1300.0)
+	check.call(mounted.state.gold == headless.state.gold and mounted.state.wood == headless.state.wood
+		and mounted.state.metal_clock == headless.state.metal_clock, "mounting camp preserves cross-day income")
+	var early_progress := headless.export_state()
+	early_progress.game_seconds = 0.0
+	headless.calendar.origin = -10
+	check.call(int(headless.calendar.gameplay_at(0.0).day) == 1 and headless.calendar.origin == -10,
+		"early calendar queries use the unshifted date without rewriting preferences")
+	headless.replace_session(early_progress)
+	check.call(headless.calendar.origin == 0 and int(headless.snapshot().camp_calendar.day) == 1,
+		"loading an early session normalizes the calendar before presenting it")
+	dock.restore_environment({})
+	dock.set_game_clock(float(preload("res://scripts/models/game_data.gd").STARTING_DAY_SECONDS))
+
 	var day: Vector3 = dock.daylight_at(0.0)
 	var dusk: Vector3 = dock.daylight_at(300.0)
 	var night: Vector3 = dock.daylight_at(600.0)

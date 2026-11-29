@@ -18,12 +18,12 @@
 
 ---
 
-## 二、存档结构与校验（现行 `SaveStore v15`）
+## 二、存档结构与校验（现行 `SaveStore v16`）
 
 - **持久化字段**：保留 `state.party` 为甲队（至少 1 名成员，不可为空），`state.party_b` 为乙队（默认 `[]`，允许为空）；战前排兵位置按地图 ID 存于 `state.formations`。
 - **白名单与互斥校验**（[名册域](../../scripts/services/save_validation/roster.gd)与[阵型域](../../scripts/services/save_validation/formations.gd)）：
   - `party` 与 `party_b` 长度均 ≤ `Data.PARTY_LIMIT`（5），成员必须已招募、队内无重复且**两队交集必须为空**；
-  - 历史进度经 [分段迁移链](../../scripts/services/save_migrations/chain.gd) 转至 v15，适用的旧档会补齐 `party_b` 和缺少的槽位，按规则恢复立绘与双方编队。
+  - 历史进度经 [分段迁移链](../../scripts/services/save_migrations/chain.gd) 转至 v16，适用的旧档会补齐 `party_b` 和缺少的槽位，按规则恢复立绘与双方编队。
 - **战备药油独立计数**：锻造坊战备药油按队独立存于 `state.forge.team_oils[0..1]`，仅该队远征胜利结算时扣 1 次（败退、撤退或「护油战鼓」护油生效时不扣次）。
 
 ---

@@ -1,13 +1,21 @@
 extends Node
 ## Subtle procedural Japanese Foley UI audio (hinoki wood knock, washi rustle, lacquer stamp, soft temple chime).
-## Zero external audio assets; pre-synthesizes tiny 22.05kHz PCM buffers once and stays silent in headless runs.
+## Zero external audio assets; caches 22.05kHz PCM buffers on first playback and stays silent in headless runs.
 
 const CharacterFoley := preload("res://scripts/views/shared/character_foley.gd")
 var _actor_samples := {}
 const Foley := preload("res://scripts/views/shared/procedural_foley.gd")
-var variants := {}
 var _variant_index := {}
 const SAMPLE_RATE := 22050
+const BATTLE_REPORT_CUES := ["timeout_warning", "mutual_stamp", "timeout_drum", "wipe_drum", "battle_start", "battle_pause", "battle_resume"]
+const SPECIAL_IMPACTS := ["bolt_impact", "ice_impact", "ember_impact"]
+const LIGHT_IMPACTS := ["blade_hit", "arrow_hit", "armor_hit"]
+const HEAVY_IMPACTS := ["heavy_hit", "boss_impact"]
+const CRITICAL_CUES := ["battle_start", "boss_windup", "ally_down", "boss_down", "timeout_warning", "wave_drum"]
+const SETTLEMENT_CUES := ["victory_stamp", "mutual_stamp", "timeout_drum", "wipe_drum", "defeat_drum"]
+const CUE_WINDOW_MS := 240
+const BATTLE_CUE_LIMIT := 5
+const BACKGROUND_CUE_LIMIT := 2
 const DEFAULT_COOLDOWN_MS := 18
 const KIND_COOLDOWN_MS := {
 	"ema_hover": 42,
@@ -103,6 +111,7 @@ const CODEX_VOLUME_DB := {
 	"fireball_boom": -22.5,
 }
 const CAMP_VOLUME_DB := {
+	"shoji_slide": -19.0, "shoji_settle": -21.0, "ledger_open": -17.0, "tea_served": -17.0,
 	"coin_spill": -17.5, "ingot_clink": -17.0, "hide_fold": -14.5,
 	"powder_shift": -15.0, "amber_tap": -16.0, "cart_roll": -15.5,
 	"stone_lantern": -17.0, "ritual_bells": -17.5,
@@ -194,6 +203,11 @@ var _players: Array[AudioStreamPlayer] = []
 var _streams: Dictionary = {}
 var _cursor := 0
 var _last_play_by_kind := {}
+var _last_ordinary_release_by_side := {}
+var _battle_window: Array[int] = []
+var _background_window: Array[int] = []
+var _recent_impacts: Array[int] = []
+var _mix_busy_until := 0
 var _claim_streak := 0
 var _last_claim_ms := -10000
 var _hover_streak := 0
@@ -208,64 +222,67 @@ func _ready() -> void:
 	_is_headless = DisplayServer.get_name() == "headless"
 	if _is_headless:
 		return
-	_streams["seal"] = _build_seal_stamp()
-	_streams["chime"] = _build_soft_chime()
-	_streams["ema_hover"] = _build_ema_hover()
-	_streams["ema_tap"] = _build_ema_tap()
-	_streams["ema_blind_tap"] = _build_ema_blind_tap()
-	_streams["focus_tick"] = _build_focus_tick()
-	_streams["claim_celebrate"] = _build_claim_celebrate()
-	_streams["claim_secret"] = _build_claim_secret()
-	_streams["milestone_chime"] = _build_milestone_chime()
-	_streams["locked_thud"] = _build_locked_thud()
-	_streams["hall_hover"] = _build_hall_hover()
-	_streams["drawer_open"] = _build_drawer_slide(true)
-	_streams["drawer_close"] = _build_drawer_slide(false)
-	_streams["level_up"] = _build_level_up()
-	_streams["forge_anvil"] = _build_forge_anvil()
-	_streams["recruit_seal"] = _build_recruit_seal()
-	_streams["stair_up"] = _build_stair_step(true)
-	_streams["stair_down"] = _build_stair_step(false)
-	_streams["lantern_sway"] = _build_lantern_sway()
-	_streams["hearth_crackle"] = _build_hearth_crackle()
-	_streams["blade_ring"] = _build_blade_ring()
-	_streams["incense_chime"] = _build_incense_chime()
-	_streams["wave_drum"] = _build_wave_drum()
-	_streams["victory_stamp"] = _build_victory_stamp()
-	_streams["defeat_drum"] = _build_defeat_drum()
-	_streams["book_open"] = _build_book_open()
-	_streams["volume_turn"] = _build_volume_turn()
-	_streams["ink_brush"] = _build_ink_brush()
-	_streams["bolt_on"] = _build_wood_bolt(true)
-	_streams["bolt_off"] = _build_wood_bolt(false)
-	_streams["brass_latch"] = _build_brass_latch()
-	_streams["vernier_tick"] = _build_vernier_tick()
-	_streams["furnace_bellows"] = _build_furnace_bellows()
-	_streams["oil_brew"] = _build_oil_brew()
-	_streams["anvil_tink"] = _build_anvil_tink()
-	_streams["abacus_clack"] = _build_abacus_clack()
-	_streams["lucky_bell"] = _build_lucky_bell()
-	_streams["chest_latch"] = _build_chest_latch()
-	for kind in ["wood", "paper", "water", "blade_hit", "arrow_hit"]:
-		var bank := []
-		for index in 3:
-			bank.append(Foley.material(kind, index))
-		variants[kind] = bank
-		_streams[kind] = bank[0]
-	for kind in Foley.CONTACTS:
-		var bank := []
-		for index in 3:
-			bank.append(Foley.contacts(kind, index))
-		variants[kind] = bank
-		_streams[kind] = bank[0]
-	variants["page_flip"] = variants["paper"]
-	_streams["page_flip"] = _streams["paper"]
 	AudioService.ensure_buses()
 	for i in 8:
 		var player := AudioStreamPlayer.new()
 		player.bus = AudioService.resolve_bus(AudioService.BUS_UI)
 		add_child(player)
 		_players.append(player)
+
+func _stream_for(kind: String) -> AudioStreamWAV:
+	var source := "paper" if kind == "page_flip" else kind
+	if source in ["wood", "paper", "water", "blade_hit", "arrow_hit"] or Foley.CONTACTS.has(source):
+		var index := int(_variant_index.get(kind, 0))
+		_variant_index[kind] = (index + 1) % 3
+		var key := "%s/%d" % [source, index]
+		if not _streams.has(key):
+			_streams[key] = Foley.contacts(source, index) if Foley.CONTACTS.has(source) else Foley.material(source, index)
+		return _streams[key]
+	if not _streams.has(kind):
+		_streams[kind] = _build_cue(kind)
+	return _streams[kind]
+
+static func _build_cue(kind: String) -> AudioStreamWAV:
+	match kind:
+		"seal": return _build_seal_stamp()
+		"chime": return _build_soft_chime()
+		"ema_hover": return _build_ema_hover()
+		"ema_tap": return _build_ema_tap()
+		"ema_blind_tap": return _build_ema_blind_tap()
+		"focus_tick": return _build_focus_tick()
+		"claim_celebrate": return _build_claim_celebrate()
+		"claim_secret": return _build_claim_secret()
+		"milestone_chime": return _build_milestone_chime()
+		"locked_thud": return _build_locked_thud()
+		"hall_hover": return _build_hall_hover()
+		"drawer_open": return _build_drawer_slide(true)
+		"drawer_close": return _build_drawer_slide(false)
+		"level_up": return _build_level_up()
+		"forge_anvil": return _build_forge_anvil()
+		"recruit_seal": return _build_recruit_seal()
+		"stair_up": return _build_stair_step(true)
+		"stair_down": return _build_stair_step(false)
+		"lantern_sway": return _build_lantern_sway()
+		"hearth_crackle": return _build_hearth_crackle()
+		"blade_ring": return _build_blade_ring()
+		"incense_chime": return _build_incense_chime()
+		"wave_drum": return _build_wave_drum()
+		"victory_stamp": return _build_victory_stamp()
+		"defeat_drum": return _build_defeat_drum()
+		"book_open": return _build_book_open()
+		"volume_turn": return _build_volume_turn()
+		"ink_brush": return _build_ink_brush()
+		"bolt_on": return _build_wood_bolt(true)
+		"bolt_off": return _build_wood_bolt(false)
+		"brass_latch": return _build_brass_latch()
+		"vernier_tick": return _build_vernier_tick()
+		"furnace_bellows": return _build_furnace_bellows()
+		"oil_brew": return _build_oil_brew()
+		"anvil_tink": return _build_anvil_tink()
+		"abacus_clack": return _build_abacus_clack()
+		"lucky_bell": return _build_lucky_bell()
+		"chest_latch": return _build_chest_latch()
+	return null
 
 func set_enabled(value: bool) -> void:
 	enabled = value
@@ -275,12 +292,12 @@ func clear_requested_log() -> void:
 	recent_requested_kinds.clear()
 
 func play_preview() -> void:
-	if _is_headless or _players.is_empty() or not _streams.has("chime"):
+	if _is_headless or _players.is_empty():
 		return
 	var player := _pick_player(2)
 	if not player: return
 	player.bus = AudioService.resolve_bus(AudioService.BUS_MASTER)
-	player.stream = _streams["chime"]
+	player.stream = _stream_for("chime")
 	player.volume_db = -10.0
 	player.pitch_scale = 1.0
 	player.play()
@@ -328,9 +345,9 @@ func play_forge(kind: String) -> void:
 	play(kind, float(FORGE_VOLUME_DB.get(kind, -16.0)))
 
 
-func play_expedition(kind: String, volume_db: float) -> void:
-	var battle := kind.begins_with("actor:") or kind in ["blade_sweep", "bow_release", "flame_cast", "armor_hit", "boss_windup", "ally_down", "boss_down", "blade_hit", "arrow_hit", "heavy_hit", "fireball_boom", "unit_down", "wave_drum", "victory_stamp", "defeat_drum"]
-	play(kind, volume_db, AudioService.BUS_SFX if battle else AudioService.BUS_UI)
+func play_expedition(kind: String, volume_db: float, side := 0) -> bool:
+	var battle := kind in BATTLE_REPORT_CUES or kind in SPECIAL_IMPACTS or kind.begins_with("step_") or kind.begins_with("actor:") or kind in ["ground_puff", "boss_impact", "blade_sweep", "bow_release", "flame_cast", "armor_hit", "boss_windup", "ally_down", "boss_down", "blade_hit", "arrow_hit", "heavy_hit", "fireball_boom", "unit_down", "wave_drum", "victory_stamp", "defeat_drum"]
+	return play(kind, volume_db, AudioService.BUS_SFX if battle else AudioService.BUS_UI, side)
 
 func play_domain(domain: StringName, kind: String) -> bool:
 	if kind.is_empty():
@@ -359,7 +376,7 @@ func play_domain(domain: StringName, kind: String) -> bool:
 	return true
 
 
-func _pick_player(priority: int) -> AudioStreamPlayer:
+func _pick_player(priority: int, protect_equal := false) -> AudioStreamPlayer:
 	var n := _players.size()
 	var fallback: AudioStreamPlayer
 	for offset in n:
@@ -369,7 +386,8 @@ func _pick_player(priority: int) -> AudioStreamPlayer:
 			_players[idx].set_meta("priority", priority)
 			return _players[idx]
 		var rank := int(_players[idx].get_meta("priority", 0))
-		if rank <= priority and (fallback == null or rank < int(fallback.get_meta("priority", 0))):
+		var replace_equal := rank == priority and not protect_equal and _players[idx].bus != AudioService.BUS_SFX
+		if (rank < priority or replace_equal) and (fallback == null or rank < int(fallback.get_meta("priority", 0))):
 			fallback = _players[idx]
 	if fallback != null:
 		fallback.set_meta("priority", priority)
@@ -377,24 +395,111 @@ func _pick_player(priority: int) -> AudioStreamPlayer:
 	return fallback
 
 
-func play(kind: String, volume_db := -16.0, bus := AudioService.BUS_UI) -> void:
-	if bus == AudioService.BUS_UI and not enabled:
+static func battle_priority(kind: String) -> int:
+	if kind in SETTLEMENT_CUES:
+		return 4
+	if kind in CRITICAL_CUES:
+		return 3
+	if kind in SPECIAL_IMPACTS or kind in HEAVY_IMPACTS or kind == "fireball_boom":
+		return 2
+	if kind in LIGHT_IMPACTS or (kind.begins_with("actor:") and not _is_ordinary_release(kind)):
+		return 1
+	return 0
+
+
+static func _is_ordinary_release(kind: String) -> bool:
+	return kind in ["blade_sweep", "bow_release", "flame_cast"] \
+		or (kind.begins_with("actor:") and kind.get_slice(":", 2) in ["attack", "attack1"])
+
+
+func battle_mix_busy() -> bool:
+	return Time.get_ticks_msec() < _mix_busy_until
+
+
+static func _expire_cues(times: Array[int], before: int) -> void:
+	while not times.is_empty() and times.front() <= before:
+		times.pop_front()
+
+
+func _observe_impact(kind: String, now: int) -> void:
+	if kind not in LIGHT_IMPACTS and kind not in HEAVY_IMPACTS and kind not in SPECIAL_IMPACTS and kind != "fireball_boom":
 		return
+	_expire_cues(_recent_impacts, now - 340)
+	if _recent_impacts.size() < 4:
+		_recent_impacts.append(now)
+	else:
+		_recent_impacts.pop_front()
+		_recent_impacts.append(now)
+	if _recent_impacts.size() >= 4:
+		_mix_busy_until = now + 850
+
+
+func _can_admit_battle(priority: int, now: int) -> bool:
+	if priority >= 3:
+		return true
+	_expire_cues(_battle_window, now - CUE_WINDOW_MS)
+	_expire_cues(_background_window, now - CUE_WINDOW_MS)
+	return _battle_window.size() < BATTLE_CUE_LIMIT and (priority >= 2 or _background_window.size() < BACKGROUND_CUE_LIMIT)
+
+
+func _record_battle_admission(priority: int, now: int) -> void:
+	if priority < 3:
+		_battle_window.append(now)
+	if priority < 2:
+		_background_window.append(now)
+
+
+func play(kind: String, volume_db := -16.0, bus := AudioService.BUS_UI, side := 0) -> bool:
+	if bus == AudioService.BUS_UI and not enabled:
+		return false
 	var actor_voice := kind.begins_with("actor:")
 	if actor_voice and (kind.get_slice_count(":") != 3 or not CharacterFoley.PROFILES.has(kind.get_slice(":", 1)) or kind.get_slice(":", 2).is_empty()):
-		return
-	if _is_headless:
-		if not (actor_voice or kind in KNOWN_KINDS or Foley.CONTACTS.has(kind)):
-			return
-	elif _players.is_empty() or (not actor_voice and not _streams.has(kind)):
-		return
+		return false
+	if not (actor_voice or kind in KNOWN_KINDS or (Foley.CONTACTS.has(kind) and kind not in Foley.AMBIENT_CONTACTS)):
+		return false
+	if not _is_headless and _players.is_empty():
+		return false
+	var sfx := bus == AudioService.BUS_SFX
+	var ordinary_release := _is_ordinary_release(kind)
+	var footstep := kind.begins_with("step_")
+	var priority := battle_priority(kind) if sfx else 1
+	if not sfx and kind in ["claim_secret", "claim_celebrate", "milestone_chime"]:
+		priority = 2
+	var target_bus := AudioService.resolve_bus(bus)
+	if not _is_headless and (AudioServer.is_bus_mute(AudioServer.get_bus_index(target_bus)) or AudioServer.is_bus_mute(0)):
+		return false
 	var now := Time.get_ticks_msec()
+	if sfx:
+		_observe_impact(kind, now)
+		if not _can_admit_battle(priority, now):
+			return false
+	if ordinary_release and sfx and now - int(_last_ordinary_release_by_side.get(side, -1000)) < 75:
+		return false
 	var cooldown := int(KIND_COOLDOWN_MS.get(kind, 110 if actor_voice else DEFAULT_COOLDOWN_MS))
 	var cooldown_key := "%s/%s" % [bus, kind] if actor_voice else kind
+	if footstep:
+		cooldown = 360
+		cooldown_key = "battle_step/%d" % side
+	if bus == AudioService.BUS_SFX and (actor_voice or kind in ["blade_hit", "arrow_hit", "armor_hit", "blade_sweep", "bow_release", "flame_cast"]):
+		cooldown_key += "/%d" % side
+	if bus == AudioService.BUS_SFX and kind in ["blade_hit", "arrow_hit", "armor_hit"]:
+		cooldown_key = "light_impact/%d" % side
+	elif bus == AudioService.BUS_SFX and kind in ["heavy_hit", "boss_impact"]:
+		cooldown_key = "heavy_impact/%d" % side
+		cooldown = 110
 	var last := int(_last_play_by_kind.get(cooldown_key, -1000))
 	if now - last < cooldown:
-		return
+		return false
+	var player: AudioStreamPlayer
+	if not _is_headless:
+		player = _pick_player(-1 if footstep else priority, sfx)
+		if player == null:
+			return false
+	if sfx:
+		_record_battle_admission(priority, now)
 	_last_play_by_kind[cooldown_key] = now
+	if ordinary_release and bus == AudioService.BUS_SFX:
+		_last_ordinary_release_by_side[side] = now
 	last_requested_kind = kind
 	recent_requested_kinds.append(kind)
 	if recent_requested_kinds.size() > 16:
@@ -410,19 +515,7 @@ func play(kind: String, volume_db := -16.0, bus := AudioService.BUS_UI) -> void:
 		_hover_streak = mini(HOVER_GLIDE_PITCHES.size() - 1, _hover_streak + 1) if (now - _last_hover_ms <= 220) else 0
 		_last_hover_ms = now
 	if _is_headless:
-		return
-	var target_bus := AudioService.resolve_bus(bus)
-	if AudioServer.is_bus_mute(AudioServer.get_bus_index(target_bus)) or AudioServer.is_bus_mute(0):
-		return
-	var priority := 0 if actor_voice or kind in ["blade_sweep", "bow_release", "flame_cast"] else 1
-	if actor_voice and not kind.get_slice(":", 2) in ["attack", "attack1"]:
-		priority = 1
-	if kind in ["boss_windup", "ally_down", "boss_down", "unit_down", "heavy_hit", "claim_secret", "claim_celebrate", "milestone_chime"]:
-		priority = 2
-	if kind in ["victory_stamp", "defeat_drum"]:
-		priority = 3
-	var player := _pick_player(priority)
-	if player == null: return
+		return true
 	player.bus = target_bus
 	if actor_voice:
 		if not _actor_samples.has(kind):
@@ -430,12 +523,12 @@ func play(kind: String, volume_db := -16.0, bus := AudioService.BUS_UI) -> void:
 				_actor_samples.erase(_actor_samples.keys()[0])
 			_actor_samples[kind] = CharacterFoley.render(kind.get_slice(":", 1), kind.get_slice(":", 2))
 		player.stream = _actor_samples[kind]
-	elif variants.has(kind):
-		var index := int(_variant_index.get(kind, 0))
-		player.stream = variants[kind][index]
-		_variant_index[kind] = (index + 1) % variants[kind].size()
 	else:
-		player.stream = _streams[kind]
+		player.stream = _stream_for(kind)
+	if side != 0 and player.stream is AudioStreamWAV:
+		player.stream = _side_sample(player.stream, side)
+	if sfx:
+		volume_db -= 4.0 if priority < 2 else (2.5 if priority == 2 else 1.5)
 	player.volume_db = volume_db
 	if actor_voice:
 		player.pitch_scale = 1.0
@@ -450,6 +543,7 @@ func play(kind: String, volume_db := -16.0, bus := AudioService.BUS_UI) -> void:
 	else:
 		player.pitch_scale = randf_range(0.97, 1.03)
 	player.play()
+	return true
 
 static func _make_wav(samples: PackedFloat32Array) -> AudioStreamWAV:
 	return Foley.make_wav(samples)
@@ -822,7 +916,7 @@ static func _build_recruit_seal() -> AudioStreamWAV:
 
 ## Nimble two-step hollow wooden kaidan-dansu staircase footstep with soft scuff transient (148ms).
 static func _build_stair_step(going_up: bool) -> AudioStreamWAV:
-	var count := int(SAMPLE_RATE * 0.148)
+	var count := int(SAMPLE_RATE * 0.168)
 	var buf := PackedFloat32Array()
 	buf.resize(count)
 	var seed_val := 3313 if going_up else 3413
@@ -836,8 +930,8 @@ static func _build_stair_step(going_up: bool) -> AudioStreamWAV:
 		lp = lp * 0.66 + noise * 0.34
 		var s1 := (sin(TAU * f1 * t) * 0.60 + sin(TAU * f1 * 2.06 * t) * 0.24 + lp * exp(-t * 240.0) * 0.22) * exp(-t * 86.0) * minf(1.0, t * 900.0) * 0.44
 		var s2 := 0.0
-		if t >= 0.062:
-			var t2 := t - 0.062
+		if t >= 0.076:
+			var t2 := t - 0.076
 			s2 = (sin(TAU * f2 * t2) * 0.60 + sin(TAU * f2 * 2.06 * t2) * 0.24 + lp * exp(-t2 * 240.0) * 0.20) * exp(-t2 * 90.0) * minf(1.0, t2 * 900.0) * 0.42
 		buf[i] = clampf(s1 + s2, -1.0, 1.0)
 	return _make_wav(_smooth_edges(buf))
@@ -1211,3 +1305,27 @@ static func _build_chest_latch() -> AudioStreamWAV:
 			thud = (sin(TAU * 210.0 * t2) * 0.65 + noise * 0.18) * exp(-t2 * 75.0) * minf(1.0, t2 * 1600.0)
 		buf[i] = clampf(brass * 0.28 + thud * 0.36, -1.0, 1.0)
 	return _make_wav(buf)
+
+## Cache two subtle stereo positions on each source sample so eviction follows the mono sample.
+static func _side_sample(source: AudioStreamWAV, side: int) -> AudioStreamWAV:
+	if source.stereo or source.format != AudioStreamWAV.FORMAT_16_BITS:
+		return source
+	var key := &"pan_left" if side < 0 else &"pan_right"
+	if source.has_meta(key):
+		return source.get_meta(key)
+	var mono := source.data
+	var stereo := PackedByteArray()
+	stereo.resize(mono.size() * 2)
+	var left_gain := 1.0 if side < 0 else 0.64
+	var right_gain := 0.64 if side < 0 else 1.0
+	for i in range(0, mono.size(), 2):
+		var sample := mono.decode_s16(i)
+		stereo.encode_s16(i * 2, roundi(sample * left_gain))
+		stereo.encode_s16(i * 2 + 2, roundi(sample * right_gain))
+	var stream := AudioStreamWAV.new()
+	stream.format = source.format
+	stream.mix_rate = source.mix_rate
+	stream.stereo = true
+	stream.data = stereo
+	source.set_meta(key, stream)
+	return stream

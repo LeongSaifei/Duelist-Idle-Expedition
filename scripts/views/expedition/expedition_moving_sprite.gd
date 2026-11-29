@@ -1,0 +1,89 @@
+extends AnimatedSprite2D
+## Battle-only playback state. Positions and stride lengths are measured in board cells.
+
+const Specs = preload("res://scripts/views/expedition/expedition_battle_specs.gd")
+const MOVE_ACTIONS := [&"run", &"walk", &"runfast", &"run_fast", &"move", &"float", &"hover", &"fly", &"crawl", &"slither", &"idle"]
+const ENTER_VERTICAL := 0.25
+const EXIT_VERTICAL := 0.45
+
+var move_action: StringName
+var ground_human := false
+var step_frames: Array = []
+var previous_board_position := Vector2.INF
+var vertical_distance := 0.0
+var vertical_sign := 0
+var landed := false
+var moved := false
+var travel_direction := Vector2.ZERO
+var layout_size := Vector2.ZERO
+var dragged := false
+var vertical_attack := false
+
+func configure(visual: String) -> void:
+	move_action = sprite_frames.get_animation_names()[0]
+	for candidate: StringName in MOVE_ACTIONS:
+		if sprite_frames.has_animation(candidate):
+			move_action = candidate
+			break
+	ground_human = visual.begins_with("Humans/") and move_action in [&"run", &"walk", &"runfast", &"run_fast"] and sprite_frames.has_animation(&"idle")
+	step_frames = Specs.SHORT_STEPS.get(visual, [])
+
+func track(board_position: Vector2, cell: Vector2, moving: bool, reset: bool) -> void:
+	var travel := Vector2.ZERO if previous_board_position == Vector2.INF else board_position - previous_board_position
+	previous_board_position = board_position
+	landed = false
+	moved = moving and not reset and not travel.is_zero_approx()
+	if reset or not moving:
+		vertical_sign = 0
+		vertical_distance = 0.0
+		return
+	if not moved:
+		return
+	var screen := travel * cell
+	travel_direction = screen.normalized()
+	var threshold := EXIT_VERTICAL if vertical_sign else ENTER_VERTICAL
+	if absf(screen.x) <= absf(screen.y) * threshold:
+		var direction := int(signf(travel.y))
+		if vertical_sign != direction:
+			vertical_distance = 0.0
+		var previous_step := floori(vertical_distance * 2.0)
+		vertical_sign = direction
+		vertical_distance += travel.length()
+		landed = vertical_distance >= 1.0 and floori(vertical_distance * 2.0) > previous_step
+	else:
+		vertical_sign = 0
+		vertical_distance = 0.0
+		flip_h = screen.x < 0.0
+
+func face_attack(unit: Dictionary, units: Array, cell: Vector2) -> void:
+	vertical_attack = false
+	var target_id: String = unit.get("target_id", "")
+	if target_id.is_empty():
+		return
+	for target: Dictionary in units:
+		if target.get("id") == target_id:
+			var delta := (Vector2(target.position) - Vector2(unit.position)) * cell
+			vertical_attack = absf(delta.x) <= maxf(cell.x * 0.08, absf(delta.y) * ENTER_VERTICAL)
+			if not vertical_attack:
+				flip_h = delta.x < 0.0
+			return
+
+func movement_animation() -> StringName:
+	if ground_human and vertical_sign:
+		if vertical_distance >= 1.0:
+			if sprite_frames.has_animation(&"walk"):
+				return &"walk"
+			if not step_frames.is_empty():
+				return move_action
+		return &"idle"
+	return move_action
+
+func place_step(action: StringName) -> void:
+	# Keep the existing textures and anchor. Only the travelled distance advances the feet.
+	var walking := action == &"walk"
+	var count := sprite_frames.get_frame_count(action) if walking else step_frames.size()
+	var slot := mini(floori(fposmod(vertical_distance, 1.0) * count), count - 1)
+	if animation != action:
+		animation = action
+	pause()
+	set_frame_and_progress(slot if walking else int(step_frames[slot]), 0.0)

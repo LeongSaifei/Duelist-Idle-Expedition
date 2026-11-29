@@ -15,6 +15,7 @@ signal speed_requested(speed: float)
 signal battle_view_requested(index: int)
 signal settle_action(action: String)
 signal sound_requested(kind: String, volume_db: float)
+signal positioned_sound_requested(kind: String, volume_db: float, side: int)
 ## 结算面板点击新收录魔物直达图鉴。
 signal codex_requested(visual_id: String)
 ## 结算面板点击拾得的风雅珍玩直达行囊。
@@ -78,6 +79,9 @@ var pause_button: Button
 var abort_button: Button
 var ally_strip: HBoxContainer
 var _ally_tokens: Dictionary = {}
+var inspect_dock: Control
+var _hud_idle_timer: Timer
+var _hud_dim_tween: Tween
 var unit_inspect_card: PanelContainer
 var _inspect_tween: Tween
 var _inspect_visible := false
@@ -160,7 +164,11 @@ func _ready() -> void:
 	battle_view.visible = false
 	battle_view.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(battle_view)
-	battle_view.sfx_requested.connect(func(kind: String, vol: float): sound_requested.emit(kind, vol))
+	battle_view.sfx_requested.connect(func(kind: String, vol: float, side: int):
+		if kind in ["wood", "paper"]:
+			sound_requested.emit(kind, vol)
+		else:
+			positioned_sound_requested.emit(kind, vol, side))
 	battle_view.deployment_drop_requested.connect(func(hero_id: String, cell: Vector2i): deployment_move_requested.emit(hero_id, cell))
 	battle_view.bench_drop_requested.connect(func(hero_id: String, cell: Vector2i): deployment_bench_drop_requested.emit(hero_id, cell))
 	battle_view.deployment_recall_requested.connect(func(hero_id: String): deployment_recall_requested.emit(hero_id))
@@ -168,6 +176,11 @@ func _ready() -> void:
 	battle_view.follow_unit_changed.connect(_on_follow_unit_changed)
 	battle_view.pinned_unit_changed.connect(func(_id: String): _refresh_inspect_card())
 	_build_hud()
+	_hud_idle_timer = Timer.new()
+	_hud_idle_timer.one_shot = true
+	_hud_idle_timer.wait_time = 1.35
+	_hud_idle_timer.timeout.connect(_dim_side_hud)
+	add_child(_hud_idle_timer)
 	battle_view.wave_arrived.connect(_on_wave_arrived)
 	battle_view.camera_changed.connect(func(_z): _sync_camera_reset_state())
 	_build_settlement()
@@ -267,9 +280,46 @@ func handle_keyboard_back() -> bool:
 	return false
 
 
+func _can_dim_side_hud() -> bool:
+	return _motion_enabled and not _last_snapshot.is_empty() and not _is_deploying 		and not _is_paused and not _settling and not _last_snapshot.get("finished", false) 		and is_visible_in_tree() and get_window().visible
+
+
+func _wake_side_hud() -> void:
+	if _hud_idle_timer == null:
+		return
+	if _hud_dim_tween != null:
+		_hud_dim_tween.kill()
+		_hud_dim_tween = null
+	ally_strip.modulate.a = 1.0
+	inspect_dock.modulate.a = 1.0
+	if _can_dim_side_hud():
+		_hud_idle_timer.start()
+	else:
+		_hud_idle_timer.stop()
+
+
+func _dim_side_hud() -> void:
+	if not _can_dim_side_hud():
+		return
+	var pointer := get_global_mouse_position()
+	if ally_strip.visible and ally_strip.get_global_rect().has_point(pointer):
+		return
+	if unit_inspect_card.visible and unit_inspect_card.get_global_rect().has_point(pointer):
+		return
+	var focused := get_viewport().gui_get_focus_owner()
+	if UI.is_keyboard_focus_visible() and focused != null and is_ancestor_of(focused):
+		return
+	_hud_dim_tween = TweenSlots.restart_tween(self, &"hud_dim_tween")
+	_hud_dim_tween.set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_hud_dim_tween.tween_property(ally_strip,"modulate:a",.46,.28)
+	_hud_dim_tween.tween_property(inspect_dock,"modulate:a",.46,.28)
+
+
 func _input(event: InputEvent) -> void:
 	if not visible or not is_visible_in_tree():
 		return
+	if event is InputEventMouseMotion or (event is InputEventMouseButton and event.pressed) or (event is InputEventKey and event.pressed and not event.echo):
+		_wake_side_hud()
 	if event is InputEventMouseMotion and command_menu_available:
 		var pointer := (hud.make_input_local(event) as InputEventMouseMotion).position
 		_set_command_menu_visible(Rect2(Vector2.ZERO, hud.size).has_point(pointer))
@@ -326,6 +376,7 @@ func set_snapshot(snapshot: Dictionary) -> void:
 		Hud._set_deploy_commands(self, false)
 		_bench_sig = ""
 		_hide_inspect_card(true)
+		_wake_side_hud()
 		_reset_ending()
 		_disarm_retreat()
 		_saw_combat = false
@@ -355,10 +406,13 @@ func set_snapshot(snapshot: Dictionary) -> void:
 	battle_view.visible = true
 	battle_view.set_snapshot(snapshot)
 	Hud._update_hud(self, snapshot, previous)
+	if previous.is_empty() or previous.get("phase") != snapshot.get("phase") 			or previous.get("paused", false) != snapshot.get("paused", false) 			or previous.get("finished", false) != snapshot.get("finished", false):
+		_wake_side_hud()
 
 
 func set_motion_enabled(enabled: bool) -> void:
 	_motion_enabled = enabled
+	_wake_side_hud()
 	if not enabled and _ending_tween != null:
 		_finish_ending()
 	battle_view.set_motion_enabled(enabled)
@@ -412,6 +466,7 @@ func _reset_hidden_hud() -> void:
 	if not is_visible_in_tree() or not get_window().visible:
 		_set_command_menu_visible(false, true)
 		_clear_wave_notice()
+	_wake_side_hud()
 
 
 func _reset_wave_highlight() -> void:

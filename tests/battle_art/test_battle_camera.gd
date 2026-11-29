@@ -85,7 +85,6 @@ func run() -> void:
 	var battle=layer.battle_view
 	battle.set_process(false)
 	var rect: Rect2=battle._board_rect()
-	var home_pan: Vector2=battle.view_pan
 	var mouse:=rect.position+rect.size*Vector2(.53,.40)
 	var point: Vector2=(mouse-rect.position)/(rect.size.x/10)
 	var height: float=battle.unit_height("r")
@@ -142,7 +141,15 @@ func run() -> void:
 	check(battle._board_rect().intersects(Rect2(Vector2.ZERO,battle.size)),"panning keeps part of the battlefield within reach")
 	var reset:=InputEventKey.new();reset.keycode=KEY_F;reset.pressed=true
 	root.push_input(reset,true)
-	check(battle.view_pan.is_equal_approx(home_pan) and battle.view_zoom==battle.HOME_ZOOM,"F restores the initial combat framing")
+	check(not battle.is_camera_offset(), "F restores automatic combat framing")
+	for step in 120:
+		battle._process(1.0 / 60.0)
+	var restored: Rect2 = battle._board_rect()
+	var restored_cell := restored.size.x / float(battle._cols)
+	var hull: Rect2 = battle._camera_hull(restored)
+	check(absf(battle.view_zoom - battle.HOME_ZOOM) < .02 and Rect2(Vector2.ZERO,battle.size).encloses(
+		Rect2(restored.position+hull.position*restored_cell,hull.size*restored_cell)),
+		"automatic framing settles with the actor and its overhead silhouette in the viewport")
 	battle.zoom_at(1.5,battle.size*.5)
 	layer.set_snapshot(state)
 	check(battle.view_zoom>battle.HOME_ZOOM,"incoming combat snapshots preserve the player's camera")
@@ -255,7 +262,7 @@ func run() -> void:
 		and live_layer.wave_label.text == "3/3 波" and live_layer.hud.get_global_rect() == stage_strip,
 		"the same panel restores current wave progress after the announcement")
 	var surface := &"dark" if live_layer._hud_palette.dark else &"light"
-	check(live_layer.team_flag.texture == MapChrome.team_banner_texture(0, surface)
+	check(live_layer.team_flag.texture == UIIcons.team_banner(0, 24, true, surface)
 		and live_layer.team_flag.get_global_rect().end.x < live_layer.stage_label.global_position.x
 		and live_layer.stage_label.get_global_rect().end.x < live_layer.wave_label.global_position.x,
 		"the compact status caption reads team flag, stage title, then wave progress")
@@ -267,7 +274,7 @@ func run() -> void:
 	game.expedition.set_battle(resting, 1)
 	game.expedition.focus_team(1)
 	await frame()
-	check(live_layer.team_flag.texture == MapChrome.team_banner_texture(1, surface)
+	check(live_layer.team_flag.texture == UIIcons.team_banner(1, 24, true, surface)
 		and live_layer.wave_label.text == "下波 0.8 秒" and live_layer.hud.get_global_rect() == stage_strip,
 		"switching teams to an intermission replaces wave progress with its countdown in the same panel")
 	var ticking := resting.duplicate(true)

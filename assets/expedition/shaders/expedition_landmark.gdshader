@@ -3,7 +3,7 @@ render_mode unshaded;
 #include "res://assets/expedition/shaders/expedition_lighting.gdshaderinc"
 uniform sampler2D normal_texture : filter_nearest, repeat_disable;
 uniform vec2 world_foot=vec2(0.0);
-uniform float art_scale=1.0;
+uniform vec2 local_foot=vec2(60.5,110.9);
 uniform float locked=0.0;
 uniform float emphasis=0.0;
 uniform float selected=0.0;
@@ -16,11 +16,12 @@ uniform bool foliage=false;
 void fragment() {
 	// Evaluate light on native pixel centers, including at high DPI.
 	vec2 pixel=floor((UV-atlas_rect.xy)/TEXTURE_PIXEL_SIZE)+vec2(.5);
-	vec2 local=pixel/vec2(192.0);
+	vec2 extent=atlas_rect.zw/TEXTURE_PIXEL_SIZE;
+	vec2 local=pixel/extent;
 	vec2 sample_uv=atlas_rect.xy+pixel*TEXTURE_PIXEL_SIZE;
 	vec4 art=texture(TEXTURE,sample_uv);
 	if(foliage && art.g>art.r+.015 && art.g>art.b+.010 && local.y<.62) {
-		sample_uv.x+=floor(expedition_gust(world_foot+pixel*art_scale)*.8+.5)*TEXTURE_PIXEL_SIZE.x;
+		sample_uv.x+=floor(expedition_gust(world_foot+pixel-local_foot)*.8+.5)*TEXTURE_PIXEL_SIZE.x;
 		art=texture(TEXTURE,clamp(sample_uv,atlas_rect.xy+TEXTURE_PIXEL_SIZE*.5,atlas_rect.xy+atlas_rect.zw-TEXTURE_PIXEL_SIZE*.5));
 	}
 	vec3 raw_rgb=art.rgb;
@@ -30,21 +31,21 @@ void fragment() {
 	vec2 px=TEXTURE_PIXEL_SIZE;
 	float west=cell_pixel.x>1.0 ? texture(TEXTURE,sample_uv-vec2(px.x,0.0)).a : 0.0;
 	float north=cell_pixel.y>1.0 ? texture(TEXTURE,sample_uv-vec2(0.0,px.y)).a : 0.0;
-	float east=cell_pixel.x<191.0 ? texture(TEXTURE,sample_uv+vec2(px.x,0.0)).a : 0.0;
-	float south=cell_pixel.y<191.0 ? texture(TEXTURE,sample_uv+vec2(0.0,px.y)).a : 0.0;
+	float east=cell_pixel.x<extent.x-1.0 ? texture(TEXTURE,sample_uv+vec2(px.x,0.0)).a : 0.0;
+	float south=cell_pixel.y<extent.y-1.0 ? texture(TEXTURE,sample_uv+vec2(0.0,px.y)).a : 0.0;
 	float nw=(cell_pixel.x>1.0 && cell_pixel.y>1.0) ? texture(TEXTURE,sample_uv+vec2(-px.x,-px.y)).a : 0.0;
-	float ne=(cell_pixel.x<191.0 && cell_pixel.y>1.0) ? texture(TEXTURE,sample_uv+vec2(px.x,-px.y)).a : 0.0;
-	float sw=(cell_pixel.x>1.0 && cell_pixel.y<191.0) ? texture(TEXTURE,sample_uv+vec2(-px.x,px.y)).a : 0.0;
-	float se=(cell_pixel.x<191.0 && cell_pixel.y<191.0) ? texture(TEXTURE,sample_uv+vec2(px.x,px.y)).a : 0.0;
+	float ne=(cell_pixel.x<extent.x-1.0 && cell_pixel.y>1.0) ? texture(TEXTURE,sample_uv+vec2(px.x,-px.y)).a : 0.0;
+	float sw=(cell_pixel.x>1.0 && cell_pixel.y<extent.y-1.0) ? texture(TEXTURE,sample_uv+vec2(-px.x,px.y)).a : 0.0;
+	float se=(cell_pixel.x<extent.x-1.0 && cell_pixel.y<extent.y-1.0) ? texture(TEXTURE,sample_uv+vec2(px.x,px.y)).a : 0.0;
 	float west2=cell_pixel.x>2.0 ? texture(TEXTURE,sample_uv-vec2(px.x*2.0,0.0)).a : 0.0;
 	float north2=cell_pixel.y>2.0 ? texture(TEXTURE,sample_uv-vec2(0.0,px.y*2.0)).a : 0.0;
-	float east2=cell_pixel.x<190.0 ? texture(TEXTURE,sample_uv+vec2(px.x*2.0,0.0)).a : 0.0;
-	float south2=cell_pixel.y<190.0 ? texture(TEXTURE,sample_uv+vec2(0.0,px.y*2.0)).a : 0.0;
+	float east2=cell_pixel.x<extent.x-2.0 ? texture(TEXTURE,sample_uv+vec2(px.x*2.0,0.0)).a : 0.0;
+	float south2=cell_pixel.y<extent.y-2.0 ? texture(TEXTURE,sample_uv+vec2(0.0,px.y*2.0)).a : 0.0;
 
 	float rim=max(art.a-west,art.a-north);
-	vec2 p=world_foot+(pixel-vec2(96.0,176.0))*art_scale;
+	vec2 p=world_foot+pixel-local_foot;
 	vec3 normal=normalize(texture(normal_texture,sample_uv).rgb*2.0-1.0);
-	float height=max(0.0,(176.0-pixel.y)*art_scale);
+	float height=max(0.0,local_foot.y-pixel.y);
 	float night=expedition_region_night(p);
 	vec3 reg_sun=expedition_region_sun(p);
 

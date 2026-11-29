@@ -162,7 +162,7 @@ static func draw_action_slip(
 		return
 	var pad_x := 9.0
 	var row_height := 20.0
-	var icon_size := 13.0
+	var icon_size := 14.0
 	var width := 0.0
 	for row: Array in rows:
 		var row_width := 0.0
@@ -222,7 +222,7 @@ static func _append_resource_entries(entries: Array[Dictionary], items: Array, i
 		if kind != "tea" and not Glossary.is_known_resource(kind):
 			continue
 		var affordable := bool(item.get("affordable", true))
-		var texture: Texture2D = get_cost_icon("tea") if kind == "tea" else icon_fn.call(kind)
+		var texture: Texture2D = UIIcons.texture_at("camp/tea", 14) if kind == "tea" else (UIIcons.texture_at(kind, 14) if UIIcons.supports_size(kind, 14) else icon_fn.call(kind))
 		is_short = is_short or not affordable
 		entries.append({
 			"text": ("+%d" if is_reward else "−%d") % int(item.amount),
@@ -589,7 +589,7 @@ static func _draw_ema_plaque(variant: String) -> Image:
 			for rx in [10, 15, 20, 25, 29]:
 				PixelPainter.rect(img, rx, 16 + (rx % 3), 1, 5, Color("c4e1f0"))
 		elif variant.contains("new_year") and not variant.contains("eve"):
-			# 元日新年: rising vermilion sun + green bamboo Kadomatsu
+			# 新年: rising vermilion sun + green bamboo Kadomatsu
 			PixelPainter.rect(img, 7, 14, 26, 12, Color("f4d48e"))
 			PixelPainter.ellipse(img, 20, 22, 5, 5, SEAL_HI)
 			PixelPainter.rect(img, 9, 17, 4, 9, BAMBOO_DK)
@@ -597,7 +597,7 @@ static func _draw_ema_plaque(variant: String) -> Image:
 			PixelPainter.rect(img, 27, 17, 4, 9, BAMBOO_DK)
 			PixelPainter.rect(img, 28, 16, 2, 9, BAMBOO_HI)
 		elif variant.contains("hanami"):
-			# 花见樱祭: blooming pink sakura canopy + drifting petals
+			# 花见: blooming pink sakura canopy + drifting petals
 			PixelPainter.rect(img, 7, 14, 26, 12, Color("8ec4db"))
 			PixelPainter.ellipse(img, 16, 18, 6, 4, Color("f4a6b8"))
 			PixelPainter.ellipse(img, 24, 19, 6, 4, Color("ffd2de"))
@@ -605,14 +605,14 @@ static func _draw_ema_plaque(variant: String) -> Image:
 			for pt in [Vector2i(11, 23), Vector2i(27, 23), Vector2i(15, 24)]:
 				PixelPainter.pixel(img, pt.x, pt.y, Color("ffd6e0"))
 		elif variant.contains("tanabata"):
-			# 星河七夕: starry indigo night + bamboo + 5-color Tanzaku wish strips
+			# 七夕: starry indigo night + bamboo + 5-color Tanzaku wish strips
 			PixelPainter.rect(img, 7, 14, 26, 12, Color("1f3252"))
 			PixelPainter.rect(img, 10, 15, 20, 2, BAMBOO_HI)
 			var cols := [SEAL_HI, GOLD_HI, BAMBOO_HI, Color("7cc6eb"), Color("d99ce6")]
 			for i in range(5):
 				PixelPainter.rect(img, 11 + i * 4, 17, 2, 6, cols[i])
 		elif variant.contains("summer_matsuri"):
-			# 夏祭花火: vibrant starburst fireworks over dark summer sky
+			# 夏祭: vibrant starburst fireworks over dark summer sky
 			PixelPainter.rect(img, 7, 14, 26, 12, Color("1a2238"))
 			for dp in [Vector2i(0, -3), Vector2i(0, 3), Vector2i(-3, 0), Vector2i(3, 0), Vector2i(-2, -2), Vector2i(2, 2), Vector2i(-2, 2), Vector2i(2, -2)]:
 				PixelPainter.pixel(img, 15 + dp.x, 19 + dp.y, GOLD_HI)
@@ -620,14 +620,14 @@ static func _draw_ema_plaque(variant: String) -> Image:
 			PixelPainter.rect(img, 15, 19, 1, 1, WASHI_HI)
 			PixelPainter.rect(img, 25, 20, 1, 1, GOLD_HI)
 		elif variant.contains("mid_autumn"):
-			# 中秋望月: golden full moon + pyramid of white Tsukimi dango
+			# 中秋: golden full moon + pyramid of white Tsukimi dango
 			PixelPainter.rect(img, 7, 14, 26, 12, Color("1f2c4a"))
 			PixelPainter.ellipse(img, 25, 18, 4, 4, GOLD_HI)
 			PixelPainter.rect(img, 10, 23, 8, 2, WOOD_DK)
 			PixelPainter.rect(img, 11, 21, 6, 2, WASHI_HI)
 			PixelPainter.rect(img, 13, 19, 2, 2, WASHI_HI)
 		elif variant.contains("halloween"):
-			# 万圣百鬼夜: glowing carved Jack-o'-lantern under purple sky
+			# 万圣: glowing carved Jack-o'-lantern under purple sky
 			PixelPainter.rect(img, 7, 14, 26, 12, Color("2e1d42"))
 			PixelPainter.ellipse(img, 20, 21, 6, 4, Color("e37224"))
 			PixelPainter.rect(img, 19, 16, 2, 2, BAMBOO_DK)
@@ -635,7 +635,7 @@ static func _draw_ema_plaque(variant: String) -> Image:
 			PixelPainter.pixel(img, 22, 20, GOLD_HI)
 			PixelPainter.rect(img, 18, 22, 4, 1, GOLD_HI)
 		elif variant.contains("christmas"):
-			# 圣夜圣诞: evergreen pine tree with golden star & crimson gift
+			# 圣诞: evergreen pine tree with golden star & crimson gift
 			PixelPainter.rect(img, 7, 14, 26, 12, Color("1d3247"))
 			PixelPainter.rect(img, 19, 15, 2, 2, GOLD_HI)
 			PixelPainter.rect(img, 17, 17, 6, 3, BAMBOO_DK)
@@ -645,7 +645,7 @@ static func _draw_ema_plaque(variant: String) -> Image:
 			PixelPainter.rect(img, 26, 21, 4, 4, SEAL_HI)
 			PixelPainter.rect(img, 27, 21, 2, 4, GOLD_HI)
 		elif variant.contains("new_years_eve") or variant.contains("bonfire_feast"):
-			# 除夜岁末 / 篝火丰宴: roaring warm bonfire embers under winter night
+			# 除夜 / 丰宴: roaring warm bonfire embers under winter night
 			PixelPainter.rect(img, 7, 14, 26, 12, Color("241e2e"))
 			PixelPainter.rect(img, 15, 23, 10, 2, WOOD_DK)
 			PixelPainter.ellipse(img, 20, 21, 5, 3, SEAL_HI)
@@ -653,20 +653,20 @@ static func _draw_ema_plaque(variant: String) -> Image:
 			PixelPainter.pixel(img, 18, 16, GOLD_HI)
 			PixelPainter.pixel(img, 23, 17, EMBER_HI)
 		elif variant.contains("caravan_market"):
-			# 行商集市: striped crimson-cream merchant awning
+			# 集市: striped crimson-cream merchant awning
 			PixelPainter.rect(img, 7, 14, 26, 12, Color("72a4bd"))
 			for sx in range(9, 30, 4):
 				PixelPainter.rect(img, sx, 17, 2, 5, SEAL_HI)
 				PixelPainter.rect(img, sx + 2, 17, 2, 5, WASHI_HI)
 			PixelPainter.rect(img, 11, 22, 18, 3, WOOD)
 		elif variant.contains("lantern_night"):
-			# 天灯夜游: glowing sky lanterns floating upward
+			# 天灯: glowing sky lanterns floating upward
 			PixelPainter.rect(img, 7, 14, 26, 12, Color("1e233b"))
 			for pt in [Vector2i(11, 17), Vector2i(19, 15), Vector2i(26, 18), Vector2i(15, 21), Vector2i(23, 22)]:
 				PixelPainter.rect(img, pt.x, pt.y, 3, 4, SEAL_HI)
 				PixelPainter.rect(img, pt.x + 1, pt.y + 1, 1, 2, GOLD_HI)
 		elif variant.contains("starlight_watch"):
-			# 星夜观象: Milky Way diagonal band + bronze armillary sphere
+			# 观象: Milky Way diagonal band + bronze armillary sphere
 			PixelPainter.rect(img, 7, 14, 26, 12, Color("162238"))
 			for i in range(6):
 				PixelPainter.pixel(img, 9 + i * 4, 23 - i, GOLD_HI)

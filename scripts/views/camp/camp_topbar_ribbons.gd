@@ -7,7 +7,7 @@ const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const TeamStatus = preload("res://scripts/contracts/expedition_team_status.gd")
-const MapChrome = preload("res://scripts/views/expedition/expedition_map_chrome.gd")
+const UIIcons = preload("res://scripts/views/shared/ui_icons.gd")
 const Ribbon = preload("res://scripts/views/shared/sky_hover_ribbon.gd")
 const SECOND_ROW_FONT_SIZE := 11
 
@@ -126,7 +126,7 @@ func _build_materials_ribbon(resources: Array[Dictionary], base_keys: Dictionary
 		inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		inner.add_theme_constant_override("separation", 3)
 		wrap.add_child(inner)
-		var ico := UI.icon_rect(String(entry.icon), 15, &"dark_color", true)
+		var ico := UI.icon_rect(String(entry.icon), 16, &"dark_color", true)
 		inner.add_child(ico)
 		var amt_l := Label.new()
 		amt_l.text = "0"
@@ -153,7 +153,7 @@ func _build_expedition_ribbon() -> void:
 		group.add_theme_constant_override("separation", 3)
 		expedition_ribbon.row.add_child(group)
 		var flag := TextureRect.new()
-		flag.texture = MapChrome.team_banner_texture(team, &"dark")
+		flag.texture = UIIcons.team_banner(team, 16, true, &"dark")
 		flag.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		flag.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		flag.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

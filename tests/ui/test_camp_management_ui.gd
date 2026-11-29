@@ -362,7 +362,9 @@ func run() -> void:
  for plaque: Button in plaque_buttons:
   check(String(plaque.get_meta("camp_button_kind",""))=="eave_tag" and plaque.icon!=null and not plaque.text.is_empty() and plaque.vertical_icon_alignment==VERTICAL_ALIGNMENT_TOP and plaque.alignment==HORIZONTAL_ALIGNMENT_CENTER,"camp navigation uses the shared icon-over-text wooden plaque for "+String(plaque.name))
   if plaque.icon!=null:
-   plaque_icons[plaque.icon.resource_path] = true
+   var symbol := UIIcons.symbol_of(plaque.icon)
+   if not symbol.is_empty() and plaque.icon.get_size() == Vector2(20, 20):
+    plaque_icons[symbol] = true
   chalk_colors[plaque.get_theme_color("icon_normal_color")] = true
   check(plaque.get_children().all(func(child: Node) -> bool: return child==page.swap_caption or child==page.invite_caption),"room header plaque carries no message markers")
  check(plaque_icons.size()==10 and chalk_colors.size()==1 and chalk_colors.has(Color.WHITE),"room header uses distinct registered icons in white")

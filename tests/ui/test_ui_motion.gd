@@ -83,6 +83,12 @@ func run(tree: SceneTree, check: Callable) -> void:
 	open[0] = true
 	motion._settle_framerate()
 	check.call(Engine.max_fps == 60, "open management and dialog windows keep the responsive frame limit")
+	motion.set_fps_cap(30)
+	motion.wake()
+	check.call(Engine.max_fps == 30, "animation wake respects the configured frame cap")
+	motion._settle_framerate()
+	check.call(Engine.max_fps == 30, "settling in an open window respects the configured frame cap")
+	motion.set_fps_cap(60)
 	host.free()
 	# Surface shaders belong to paper draw commands, never inherited text/sprites.
 	var panel := PanelContainer.new()

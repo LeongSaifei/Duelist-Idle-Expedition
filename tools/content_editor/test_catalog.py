@@ -176,14 +176,23 @@ class ContentEditing(unittest.TestCase):
         request = {
             "module": "achievements", "key": "test_collection_goal", "create": True,
             "revision": schema["revision"], "value": {
-                "name": "收集测试", "desc": "招募两类人物。", "kind": "humans_recruited",
+                "name": "这锤子该退休了", "desc": "招募两类人物。", "kind": "humans_recruited",
                 "goal": 2, "stage": 1, "wood": 40,
             },
         }
+        name = request["value"]["name"]
+        request["value"]["name"] = name + "吧"
+        with self.assertRaisesRegex(ValueError, "1–7"):
+            self.store.proposal(request)
+        request["value"]["name"] = name
         raw, changes, _ = self.store.proposal(request)
         self.store.commit(raw, changes)
         data = json.loads((self.root / editorial.BALANCE).read_bytes())
         self.assertEqual(data["achievements"][-1]["kind"], "humans_recruited")
+        row = next(row for row in self.store.index("achievements")["records"] if row["key"] == request["key"])
+        row["value"]["名称"] = name + "吧"
+        with self.assertRaisesRegex(ValueError, "1–7"):
+            self.store.proposal(row)
 
     def test_item_effect_arguments_follow_the_selected_effect(self):
         req = self.fresh()
@@ -303,6 +312,7 @@ class ContentEditing(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "中文双引号"):
                 self.store.proposal(row)
             row["value"]["texts"]["profile/gift_reply"] = "“请替我谢谢[[term:NPC_NAMES/innkeeper_osuzu]]。”"
+            row["value"]["texts"]["profile/personality"] = "爽朗直率"
             row["value"]["schedule"]["midday"]["activity"] = "整理行囊"
             raw, changes, _ = self.store.proposal(row)
             self.assertEqual(list(changes), [people.NEIGHBORS])
@@ -344,6 +354,63 @@ class ContentEditing(unittest.TestCase):
         for record in self.records:
             if record["module"] in editorial.MODULES and not record.get("target"):
                 self.assertFalse(self.store.proposal(record)[1], record["key"])
+
+    def test_almanac_stories_are_editable_by_entry_id(self):
+        entries = {}
+        for module in ("codex", "occasions"):
+            for row in self.store.index(module)["records"]:
+                if "图鉴正文" in row["value"]:
+                    key = f"occasions:{row['key']}" if module == "occasions" else row["key"]
+                    entries[key] = row
+        self.assertEqual(len(entries), 53)
+        story_key = "codex_almanac_catalog.entry_stories"
+        for key in ("phenomena:rainbow", "spells:plum_rain", "terms:0", "occasions:new_year"):
+            row = entries[key]
+            row["value"]["图鉴正文"] = "营门外传来一阵笑声。"
+            _, changes, _ = self.store.proposal(row)
+            self.assertEqual(set(changes), {editorial.LABELS})
+            data = json.loads(changes[editorial.LABELS])
+            self.assertEqual(data[story_key][key], row["value"]["图鉴正文"])
+
+    def test_occasions_publish_one_name_by_id(self):
+        records = self.store.index("occasions")
+        rows = {row["key"]: row for row in records["records"]}
+        self.assertEqual(len(rows), 12)
+        expected = ("新年", "花见", "七夕", "夏祭", "中秋", "万圣", "圣诞", "除夜", "集市", "天灯", "丰宴", "观象")
+        self.assertEqual(tuple(row["title"] for row in rows.values()), expected)
+        for key, row in rows.items():
+            self.assertNotIn("短称", row["value"])
+            self.assertEqual(row["value"]["名称"], row["title"])
+            self.assertEqual(records["copy_terms"][f"OCCASIONS/{key}"], row["title"])
+
+        row = rows["hanami"]
+        row["value"]["名称"] = "赏樱"
+        raw, changes, _ = self.store.proposal(row)
+        self.assertEqual(set(changes), {editorial.OCCASIONS})
+        self.store.commit(raw, changes)
+        self.assertEqual(self.store.index("occasions")["copy_terms"]["OCCASIONS/hanami"], "赏樱")
+
+    def test_human_codex_edit_has_moves_and_story(self):
+        key = "Humans/Knight/Bulwark"
+        human = next(r for r in self.store.index("humans")["records"] if r["key"] == key)
+        profile = human["value"]["profile"]
+        self.assertEqual(set(profile), {"skill_name", "story"})
+        self.assertNotIn("lore", human["value"])
+        self.assertIn("role", human["value"]["archetype"])
+        profile["story"] = "他让开城门，让旅人先进去。"
+        raw, changes, _ = self.store.proposal(human)
+        self.assertEqual(set(changes), {people.NAMES})
+        self.assertEqual(json.loads(changes[people.NAMES])[key]["profile"]["story"], profile["story"])
+        human["value"]["profile"]["role"] = "守门"
+        with self.assertRaisesRegex(ValueError, "资料字段无效"):
+            self.store.proposal(human)
+        monster = self.store.index("monsters")["records"][0]
+        self.assertEqual(set(monster["value"]["profile"]), {"skill_name", "story"})
+        self.assertIn("lore", monster["value"])
+        self.assertFalse(self.store.proposal(monster)[1])
+        monster["value"]["profile"]["role"] = "守门"
+        with self.assertRaisesRegex(ValueError, "资料字段无效"):
+            self.store.proposal(monster)
 
     def test_character_and_job_can_be_renamed_independently(self):
         for module, key, field in (

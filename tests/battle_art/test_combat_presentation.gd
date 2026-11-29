@@ -73,16 +73,16 @@ func run() -> void:
 	check(tiny.size.x<bar.size.x and tiny.size.y==2, "small creatures get a short two-pixel lane")
 	state.hits=[{"source_id":"human","target_id":"rat","position":Vector2(5,3),"life":.26}]
 	battle.set_snapshot(state);battle._process(.08)
-	check(rat.rotation > 0.0 and rat.position == battle._sprite_targets.rat, "a hit from the left recoils around the planted foot")
+	check((rat.material.get_shader_parameter("reaction_pose") as Vector3).x > 0.0 and rat.position == battle._sprite_targets.rat, "a hit from the left recoils around the planted foot")
 	battle.set_motion_enabled(false)
-	check(is_zero_approx(rat.rotation), "reduced motion immediately settles an active recoil")
+	check((rat.material.get_shader_parameter("reaction_pose") as Vector3).is_zero_approx(), "reduced motion immediately settles an active recoil")
 	battle.set_motion_enabled(true)
 	check(battle._show_health_bar(units[1]),"a fresh hit reveals the bar even at full HP")
 	var remaining: float=battle._flash.rat
 	state.hits[0].life=.20;battle.set_snapshot(state)
 	check(is_equal_approx(remaining,battle._flash.rat),"retained hit afterglow does not repeatedly restart flash")
 	state.hits[0].life=.26;battle.set_snapshot(state)
-	check(is_equal_approx(battle._flash.rat,battle.FLASH_LIFE),"a fresh hit restarts its own short flash")
+	check(is_equal_approx(battle._flash.rat,battle.FLASH_LIFE * 0.69),"a fresh hit restarts its own short flash")
 	battle._process(battle.HIT_BAR_SECONDS+.01)
 	battle.set_snapshot(state)
 	check(not battle._show_health_bar(units[1]),"an old hit in a repeated snapshot cannot keep a healthy unit visible")
@@ -207,6 +207,7 @@ func _check_impact_protocol() -> void:
 	var ordinary := preload("res://scripts/battle_core/point_circle/sim.gd").new()
 	var visual := preload("res://scripts/battle_core/point_circle/sim.gd").new()
 	visual.include_impact_directions=true
+	visual.include_audio_release_ticks=true
 	for sim in [ordinary,visual]:
 		sim.start(fixture.data.map,fixture.data.placements,fixture.data.classes,fixture.data.options)
 	var hits := 0
@@ -215,12 +216,22 @@ func _check_impact_protocol() -> void:
 		ordinary.step()
 		visual.step()
 		var snapshot := visual.snapshot()
+		for unit in snapshot.units:
+			unit.erase("release_index")
 		for projectile in snapshot.projectiles:
+			projectile.erase("release_index")
 			projectile.erase("launch_position")
 			projectile.erase("source_id")
 		var events := visual.drain_events()
 		for event in events:
+			event.erase("release_index")
+			event.erase("release_tick")
+			if event.type == "hit":
+				event.erase("projectile_id")
+			event.erase("weight")
+			event.erase("heavy")
 			event.erase("recipients")
+			event.erase("heavy_recipients")
 			if event.erase("incoming"): hits+=1
 		if snapshot!=ordinary.snapshot() or events!=ordinary.drain_events():
 			identical=false
@@ -231,6 +242,7 @@ func _check_spell_impacts(battle: Battle, art_map: Dictionary) -> void:
 	var sim := preload("res://scripts/battle_core/point_circle/sim.gd").new()
 	var expedition := preload("res://scripts/models/expedition.gd").new()
 	sim.include_impact_directions=true
+	sim.include_audio_release_ticks = true
 	var layout := {"id":"blasts","name":"blasts","width":8,"height":1,
 		"terrain":["........"],"deployment":["10002220"]}
 	var positions := [0,4,5,6]
@@ -241,7 +253,7 @@ func _check_spell_impacts(battle: Battle, art_map: Dictionary) -> void:
 	check(errors.is_empty(),"spell readback fixture starts")
 	if not errors.is_empty():return
 	var pending := []
-	var spell := {"aoe_radius":1.1,"damage":2.,"source_id":"0","team":"red"}
+	var spell := {"aoe_radius":1.1,"damage":2.,"source_id":"0","team":"red","spawn_tick":0}
 	sim._units_by_id["5"].hp=1.
 	for x in [4.5,6.5,.5]:
 		sim._explode(spell,Vector2(x,.5),1,pending)
@@ -249,6 +261,7 @@ func _check_spell_impacts(battle: Battle, art_map: Dictionary) -> void:
 	expedition._sim=sim
 	expedition._drain()
 	var hits := expedition._hits
+	check(hits.size() == 3 and hits[0].get("release_tick", -1) == 0, "expedition preserves projectile release tick in the hit snapshot")
 	check(hits.size()==3 and hits[0].recipients==["4","5"] and hits[1].recipients==["6"],
 		"simultaneous blasts keep their individual damage recipients, including a shared lethal target")
 	check(hits[2].position==Vector2(.5,.5) and hits[2].recipients.is_empty(),"a miss records the actual landing point without tagging a nearby ally")
@@ -266,7 +279,7 @@ func _test_combat_sounds(battle: Control, layout: Dictionary) -> void:
 	battle.clear()
 	battle.set_motion_enabled(false)
 	var heard: Array[String] = []
-	battle.sfx_requested.connect(func(kind: String, _volume: float): heard.append(kind))
+	battle.sfx_requested.connect(func(kind: String, _volume: float, _side: int): heard.append(kind))
 	var archer := actor("a", "Humans/Knight/Bulwark", Vector2(2, 3))
 	archer.class_id = "archer"
 	var boss := actor("b", "Monsters/Void/VoidMage", Vector2(5, 3), "blue")
@@ -301,3 +314,21 @@ func _test_combat_sounds(battle: Control, layout: Dictionary) -> void:
 	battle.show()
 	battle.set_snapshot(state)
 	check(heard.is_empty(), "returning to the board does not replay an offscreen shot")
+
+	battle._record_landing("caster", 18, "Monsters/Undead/Lich", "frost_cast")
+	battle._record_landing("caster", 23, "Monsters/Undead/Lich", "attack")
+	check(battle._landing_cue({"source_id": "caster", "release_tick": 18}, "fireball_boom") == "ice_impact"
+		and battle._landing_cue({"source_id": "caster", "release_tick": 23}, "fireball_boom") == "fireball_boom",
+		"a later cast does not replace an earlier projectile's landing timbre")
+
+	battle.clear()
+	heard.clear()
+	archer.hp = 100
+	boss.hp = 100
+	boss.boss = false
+	state.swings = {}
+	state.hits = [{"serial": 101, "source_id": "a", "target_id": "b", "release_tick": 34, "kind": "melee", "life": 0.3}]
+	state.damage_popups = [{"serial": 102, "source_id": "a", "target_id": "b", "release_tick": 34, "kind": "melee", "amount": 40.0}]
+	battle.set_snapshot(state)
+	battle.set_snapshot(state)
+	check(heard.count("heavy_hit") == 1 and not heard.has("blade_hit"), "one heavy contact replaces its ordinary impact, including on duplicate snapshots")

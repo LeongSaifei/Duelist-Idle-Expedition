@@ -26,5 +26,5 @@ void fragment() {
 		natural+=lamp_irradiance(board_position,normal)*albedo*.15;
 		color=mix(natural,color,.13);
 	}
-	COLOR=vec4(color,opacity);
+	COLOR=vec4(color+combat_light(board_position, .22)*0.40,opacity);
 }

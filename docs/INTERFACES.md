@@ -152,7 +152,7 @@
 | --- | --- |
 | `availability(action: String, id := "") -> Dictionary` | `{ok: bool, reason: String, cost: int}`，查询当前能否执行 |
 | `perform(action: String, id := "") -> Dictionary` | 重新校验并调用模型，返回同一结构 |
-| `action` | `upgrade` 升级、`recruit` 招募、`party` / `party_slot` 上下阵与调整站位、`forge` 强化、`camp` 扩建、`breakthrough` 突破、`awaken` 觉醒、`spec` 专精、`talent` 天赋刷新、`lobby` 刷新来访者、`npc_interact` 营地邻里互动、`npc_welcome_ack` 确认邻里迎新、`bag_equip_keepsake` 随身佩带/卸下挚友信物、`bag_use` 使用行囊物品、`shop_*` 商铺采买/招货/寄售、`camp_caravan_buy` 行商集市限购兑换、`camp_festival_ritual` 岁时庭院礼仪互动、`forge_smelt` 熔炉转料、`forge_craft_inscription` 铸造刀铭、`forge_upgrade_inscription` 精锻刀铭、`forge_equip_inscription` / `forge_unequip_inscription` 佩卸刀铭、`forge_salvage_inscription` 熔毁返料、`forge_research` 工坊技艺、`forge_brew_oil` 熬制药油、`forge_apply_oil` 队伍涂油、`claim_achievement` 领取成就奖励、`claim_codex_milestone` 领取图鉴里程碑奖励 |
+| `action` | `upgrade` 升级、`recruit` 招募、`party` / `party_slot` 上下阵与调整站位、`forge` 强化、`camp` 扩建、`breakthrough` 突破、`awaken` 觉醒、`spec` 专精、`talent` 天赋刷新、`lobby` 刷新来访者、`npc_interact` 营地邻里互动、`npc_welcome_ack` 确认邻里迎新、`bag_equip_keepsake` 随身佩带/卸下挚友信物、`bag_use` 使用行囊物品、`shop_*` 商铺采买/招货/寄售、`camp_caravan_buy` 集市限购兑换、`camp_festival_ritual` 岁时庭院礼仪互动、`forge_smelt` 熔炉转料、`forge_craft_inscription` 铸造刀铭、`forge_upgrade_inscription` 精锻刀铭、`forge_equip_inscription` / `forge_unequip_inscription` 佩卸刀铭、`forge_salvage_inscription` 熔毁返料、`forge_research` 工坊技艺、`forge_brew_oil` 熬制药油、`forge_apply_oil` 队伍涂油、`claim_achievement` 领取成就奖励、`claim_codex_milestone` 领取图鉴里程碑奖励 |
 | `id` | 成员操作使用槽位 ID（`knight / ranger / cleric / mage / rogue / warden`，实际职业由槽位 `archetype` 决定）；`spec` 为 `槽位ID@专精ID`；`npc_interact` 为 `邻里ID@动作`（`greet / play / gift / favor / toast / lesson / rumor / charm / keepsake / wake / moment:<key> / venue:<venue_id>`，以及 `all@tea_party`、`all@dilemma:<pair_id>:<a\|b>`，兼容旧 `talk`）；`npc_welcome_ack` 为本阵解锁档位（`6 / 12 / 21 / 30`）；`bag_equip_keepsake` 为信物 ID（`ks_*`）；`camp_caravan_buy` 为货单槽位 ID（`supply / barter / curio`）；`camp_festival_ritual` 为节日/特别事件 ID；`forge_smelt` 为 `源料@目标料@炉次`；`forge_equip_inscription` 为 `刀铭UID@成员ID`；`forge_apply_oil` 为 `药油ID@队伍索引`；`claim_achievement` 为成就 ID；`claim_codex_milestone` 为里程碑 ID；`camp` 与 `lobby` 不需要 ID |
 | 配置与计算 | 原型数值在 `scripts/models/game_data.gd`；规则在 `scripts/models/game_model.gd` |
 
@@ -310,11 +310,13 @@
 | 接口／文件 | 约定 |
 | --- | --- |
 | `SaveStore.read() -> Dictionary` | 读取并校验；必要时恢复 `.bak` 备份 |
-| `SaveStore.write(state: Dictionary) -> Error` | 写入前校验；调用方检查是否返回 `OK` |
+| `SaveStore.write(state: Dictionary) -> Error` | 校验后在写入锁内更新。主档已被其他实例更新时返回 `ERR_BUSY` 并将本会话设为只读。锁暂时被占用时也返回 `ERR_BUSY`，此时允许稍后重试。主档或 `.bak` 版本过高时返回 `ERR_UNAUTHORIZED` |
 | `SaveStore.replace_with_backup(prev, init)` / `restore_latest()` | 新旅团前自动留存 `.before-reset-*` 备份；支持回溯最近一份重置备份 |
 | `SaveStore.export_to_file(state, dest_path)` / `import_from_file(src_path, current)` | 导出当前进度到外部文件；导入外部存档时严格校验/迁移，覆盖前自动留存旧档备份（由 `GameController.export_save_to_path` / `import_save_from_path` 驱动） |
-| `user://expedition_v1.json` | 游戏进度，当前存档格式为 v15（`SaveStore.CURRENT_VERSION = 15`，含双队 `party_b`、12 槽位、待领成就、建营时间戳、营历每日产出账本、图鉴 `codex`、营地邻里情谊 `npc_bonds`、锻造坊 `forge`、战前布阵 `formations`、本阵跨系统中枢 `camp_hub` 与行囊/商铺 `inventory`（含 `displayed_curios / locked_items / unseen / drum_wins / temper_ready`） / `shop`），支持从 v1–v14 自动迁移 |
+| `user://expedition_v1.json` | 游戏进度，当前存档格式为 v16（`SaveStore.CURRENT_VERSION = 16`，含双队 `party_b`、12 槽位、待领成就、建营时间戳、营历每日产出账本、图鉴 `codex`、营地邻里情谊 `npc_bonds`、锻造坊 `forge`、战前布阵 `formations`、本阵跨系统中枢 `camp_hub` 与行囊/商铺 `inventory`（含 `displayed_curios / locked_items / unseen / drum_wins / temper_ready`） / `shop`），支持从 v1–v15 自动迁移 |
 | `user://interface_settings.cfg` | 独立于旅团进度的偏好配置（`PreferencesStore.read()` / `write()` / `defaults()`，严格按 `DISPLAY_KEYS` 白名单校验）：营地尺寸、帧率上限、管理窗口/营地条独立置顶、减少动态、主音量、背景音乐音量、战斗声、界面微音效、雷声闪电、自然白噪音环境音、气候纪事与历书校准状态（完整字段表与 `SettingsPage` 信号/方法/元数据契约见 [设置页面设计规范与接口契约](UI/settings.md)） |
+
+v16 的 `camp_production` 保存未满一轮的产出秒数、专属素材轮次和金币、木材及专属素材的小数加成余量。在线运行、读档和离线结算沿用这份进度。v1–v15 没有记录的余量在迁移时从零开始。
 
 新增持久字段时，更新 [对应域校验器](../scripts/services/save_validation/)、[适用的历史迁移](../scripts/services/save_migrations/)及[存档样本](../tests/fixtures/saves/README.md)。`SaveSchema` 按域校验并组装白名单结果，只有完整通过才交给模型。
 

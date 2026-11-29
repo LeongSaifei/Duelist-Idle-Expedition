@@ -332,7 +332,6 @@ static func _build_left_directory(host: Control) -> void:
 	host.volume_title_label.name = "VolumeTitle"
 	host.volume_title_label.text = GameText.codex_ui("codex_page_canvas.build_left_directory.host_volume_title_label_text")
 	Typography.apply(host.volume_title_label, &"heading")
-	host.volume_title_label.add_theme_font_size_override("font_size", 18)
 	host.volume_title_label.add_theme_color_override("font_color", UI.INK)
 	top_row.add_child(host.volume_title_label)
 
@@ -345,7 +344,6 @@ static func _build_left_directory(host: Control) -> void:
 	host.tally_label.name = "CollectionCount"
 	host.tally_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	Typography.apply(host.tally_label, &"caption")
-	host.tally_label.add_theme_font_size_override("font_size", 12)
 	host.tally_label.add_theme_color_override("font_color", Color("8a7c68"))
 	top_row.add_child(host.tally_label)
 
@@ -575,6 +573,14 @@ static func _build_right_monograph(host: Control) -> void:
 	host.stage_actor.actor.animation_looped.connect(host._on_stage_demo_cycle_done)
 	host.stage_frame.add_child(host.stage_actor)
 
+	host.stage_projectile = host.ProjectileDemo.new()
+	host.stage_projectile.name = "ProjectileDemo"
+	host.stage_projectile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	host.stage_projectile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	host.stage_projectile.bind_figure(host.stage_actor, host.library)
+	host.stage_projectile.hit_sound.connect(func(cue: String): host.sound_requested.emit(cue))
+	host.stage_frame.add_child(host.stage_projectile)
+
 	host.stage_npc_portrait = NpcPortrait.new()
 	host.stage_npc_portrait.name = "StageNpcPortrait"
 	host.stage_npc_portrait.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -601,10 +607,11 @@ static func _build_right_monograph(host: Control) -> void:
 	host.action_bar.add_theme_constant_override("separation", 6)
 	body.add_child(host.action_bar)
 
-	host.action_chips_box = HBoxContainer.new()
+	host.action_chips_box = HFlowContainer.new()
 	host.action_chips_box.name = "ActionChips"
 	host.action_chips_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	host.action_chips_box.add_theme_constant_override("separation", 6)
+	host.action_chips_box.add_theme_constant_override("h_separation", 6)
+	host.action_chips_box.add_theme_constant_override("v_separation", 3)
 	host.action_bar.add_child(host.action_chips_box)
 
 	# 2c. 题铭区：严格双色三层京都画册排版（深墨正名 + 手刻方印 + 静默副题，取消右侧红字乒乓冲突）
@@ -619,7 +626,6 @@ static func _build_right_monograph(host: Control) -> void:
 	host.detail_name = Label.new()
 	host.detail_name.name = "DetailName"
 	Typography.apply(host.detail_name, &"display")
-	host.detail_name.add_theme_font_size_override("font_size", 24)
 	host.detail_name.add_theme_color_override("font_color", Color("2c231b"))
 	head_row.add_child(host.detail_name)
 

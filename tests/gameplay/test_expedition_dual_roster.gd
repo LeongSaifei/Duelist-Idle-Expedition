@@ -33,6 +33,7 @@ func _on_map_observer(_texture: Texture2D, _locations: Array, _selected: String)
 	observed_maps += 1
 
 func _run() -> void:
+	_check_paladin_contact()
 	var model := Model.new()
 	var saved := model.export_state()
 	saved.party = ["knight", "ranger", "cleric"]
@@ -43,7 +44,7 @@ func _run() -> void:
 	saved.party = ["unknown"]
 	saved.party_b = ["knight", "cleric"]
 	model.restore_state(saved)
-	check(model.party_of(0) == ["knight"] and model.party_of(1) == ["cleric"] and not model.battle_started,
+	check(model.party_of(0) == ["knight"] and model.party_of(1) == ["cleric"] and not model.has_method("begin_battle"),
 		"restore: an empty Team A takes the first roster member before Team B is restored")
 	model.state.camp = 12
 	model.state.unlocked = 3
@@ -101,6 +102,19 @@ func _run() -> void:
 	var prov_b := Provider.new(model, 1)
 	var controller := Controller.new(page, status)
 	controller.bind_providers([prov_a, prov_b])
+
+	var peer_locations: Array = page.team_maps[1].locations
+	prov_a.request_stage(Expedition.stage_id_at(1))
+	check(is_same(page.team_maps[1].locations, peer_locations), "idle browsing keeps the peer's published route")
+	var duel := Expedition.map_location(4, false)
+	var monster: Dictionary = duel.enemy_entries[0]
+	check(monster.boss and duel.reward.first_clear, "cached duel row keeps boss first and first-clear rewards")
+	monster.name = "mutated"
+	duel.reward.gold = -1
+	var repeat := Expedition.map_location(4, true)
+	check(repeat.enemy_entries[0].name != "mutated" and repeat.reward == Expedition.reward_for(4, false)
+		and Expedition.map_location(4, false).reward == Expedition.reward_for(4, true),
+		"callers cannot mutate shared monster data or either payout")
 
 	page.party_assign_requested.connect(func(hid: String, dst_team: int, dst_slot: int):
 		model.execute("party_assign", "%s@%d@%d" % [hid, dst_team, dst_slot])
@@ -207,13 +221,13 @@ func _run() -> void:
 	whet_row.pressed.emit()
 	await _frames(3)
 	check(not page.oil_slip.visible, "ui: applying oil closes slip smoothly")
-	check(page._oil_pill_label.text.contains("余") and page._oil_pill_icon.texture == UIIcons.item("oil_whetstone", &"light") and page._oil_active_dot.visible, "ui: active oil swaps top icon to colored pixel flask and shows remaining charges below")
+	check(page._oil_pill_label.text.contains("余") and page._oil_pill_icon.texture == UIIcons.item_at("oil_whetstone", 24) and page._oil_active_dot.visible, "ui: active oil swaps top icon to colored pixel flask and shows remaining charges below")
 
 	page._apply_region_ui_theme(2, true)
 	var dark_ink: Color = page._active_ui_theme().ink
 	check(page._active_ui_theme().dark and page._team_captions[0].get_theme_color("font_color") == dark_ink and page._team_captions[1].get_theme_color("font_color") == dark_ink,
 		"ui: idle team captions follow the map palette even without a new battle snapshot")
-	check(page._oil_pill_icon.texture == UIIcons.item("oil_whetstone", &"dark") and page._oil_pill_icon.texture.get_meta("icon_surface", &"") == &"dark_color",
+	check(page._oil_pill_icon.texture == UIIcons.item_at("oil_whetstone", 24, &"dark") and page._oil_pill_icon.texture.get_meta("icon_surface", &"") == &"dark_color",
 		"ui: active oil uses the shared colored dark-surface item icon")
 	check(pill_buttons.all(func(button: Button): return button.size == Vector2(56, 46)), "ui: oil activation and dark palette preserve pill widths")
 	page._apply_region_ui_theme(0, true)
@@ -304,7 +318,7 @@ func _run() -> void:
 	page._set_selected_team(1, true)
 	var first: Dictionary = prov_b.map_presentation().locations[0]
 	page.map_view.locked_preview_requested.emit(first)
-	check(page.start_button.text == "正在作战" and page.start_button.disabled and page.start_button.icon == ExpeditionMapChrome.team_banner_texture(0), "occupied preview shows the fighting team's banner and battle label")
+	check(page.start_button.text == "正在作战" and page.start_button.disabled and page.start_button.icon == UIIcons.team_banner(0, 22), "occupied preview shows the fighting team's banner and battle label")
 	var marker = page.map_view.marker_for(first.id)
 	check(marker != null and marker.battle_team == 0 and not page.team_tabs.visible, "occupied landmark identifies Team A without a map header")
 	var team_a_caption: Label = page._team_captions[0]
@@ -397,3 +411,77 @@ func _check_deployment_bench(model: Model, page: Control, provider: Provider) ->
 	provider.cancel_deployment()
 	model.set_expedition_party_locked(1, false)
 	model.state.camp = 12
+
+
+func _check_paladin_contact() -> void:
+	const PALADIN := "Humans/Knight/Paladin"
+	const ARCHON := "Humans/Warlock/Archon"
+	var legacy_roster := [{"id":"cleric","level":1,"gear":0,"spec":"zeal"}]
+	check(Expedition.hero_class_id("cleric",legacy_roster) == "tank", "legacy cleric record resolves the sword-wielding default")
+	var slots := {"cleric":{"archetype":"cleric","visual":ARCHON}}
+	check(Expedition.hero_class_id("cleric",legacy_roster,slots) == "mage", "other cleric visuals retain their ranged class")
+	var attack := Expedition.StatMapper.expedition_definition("cleric",legacy_roster[0],PALADIN,{"range_add":1.0})
+	check(is_equal_approx(attack.range,.45) and attack.aoe_radius == 0.0 and attack.projectile_speed == 0.0, "reach modifiers never turn the sword thrust into a projectile")
+	for index in Expedition.total_stages():
+		var map := Expedition.map_of(index)
+		var fixed: Array = Expedition.deployable_cells(map).fixed
+		if fixed.is_empty():
+			continue
+		var saved := {"cleric":fixed[0]}
+		var spawn := Expedition.preview_deployment_snapshot(index, ["cleric"], legacy_roster, saved)
+		check(spawn.units[0].cell != fixed[0] and not spawn.units[0].can_fixed and spawn.units[0].class_id == "tank", "old saved high-ground spot falls back to legal melee deployment")
+		break
+	var run := Expedition.new()
+	var start_errors := run.begin(0,["cleric"],legacy_roster,7)
+	check(start_errors.is_empty(), "official expedition accepts the close-combat definition")
+	if not start_errors.is_empty():
+		return
+	var start: Vector2 = _actor_in(run.snapshot().units, "p0").position
+	var approached := false
+	var melee := false
+	var projectile := false
+	for tick in 900:
+		run.tick(1.0/60.0)
+		var snapshot := run.snapshot()
+		if snapshot.units.is_empty():
+			break
+		var actor := _actor_in(snapshot.units, "p0")
+		if actor.is_empty():
+			break
+		approached = approached or actor.position.distance_to(start) > 1.0
+		for shot: Dictionary in snapshot.projectiles:
+			projectile = projectile or shot.get("source_id","") == "p0"
+		for hit: Dictionary in snapshot.hits:
+			if hit.source_id == "p0":
+				melee = hit.kind == "melee" and actor.position.distance_to(hit.position) < .90
+		if melee:
+			break
+	check(approached and melee and not projectile, "Paladin walks to contact and lands a real melee hit")
+
+	var model := Model.new()
+	model.state.roster = legacy_roster
+	model.state.party = ["cleric"]
+	var provider := Provider.new(model)
+	provider.stage_index = 0
+	provider.request_start()
+	provider.set_playback_speed(2.0)
+	var published := {"preparing": false, "release": false}
+	provider.battle_changed.connect(func(snapshot: Dictionary):
+		var actor := _actor_in(snapshot.get("units", []), "p0")
+		if actor.has("windup_progress") and not snapshot.swings.has("p0"):
+			published.preparing = true
+		if snapshot.get("swings", {}).has("p0"):
+			published.release = true)
+	for tick in 450:
+		provider.tick(1.0 / 60.0)
+		if published.release or not provider.run.active():
+			break
+	check(published.preparing and published.release, "double speed publishes windup and release separately")
+	provider.reset_session()
+
+
+func _actor_in(units: Array, id: String) -> Dictionary:
+	for unit: Dictionary in units:
+		if unit.id == id:
+			return unit
+	return {}

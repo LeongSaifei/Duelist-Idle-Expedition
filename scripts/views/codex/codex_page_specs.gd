@@ -26,5 +26,4 @@ const PAGE_PAD_TOP := 18.0
 const PAGE_PAD_BOTTOM := 18.0
 const CARD_GAP_H := 10
 const CARD_GAP_V := 12
-const MAX_ACTION_CHIPS := 3
 const WHEEL_FLIP_COOLDOWN_MS := 220

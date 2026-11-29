@@ -1,102 +1,102 @@
 {
   "roster": {
     "mode": "count",
-    "label": "初结旅团",
+    "label": "已招募人数",
     "authorable": true
   },
   "party": {
     "mode": "count",
-    "label": "五骑齐发",
+    "label": "当前上阵人数",
     "authorable": true
   },
   "cleared": {
     "mode": "count",
-    "label": "初踏征途",
+    "label": "首通关卡数",
     "authorable": true
   },
   "duels": {
     "mode": "count",
-    "label": "初克强敌",
+    "label": "首通区域决斗数",
     "authorable": true
   },
   "weather_types": {
     "mode": "count",
-    "label": "观云识天",
+    "label": "历经天气种类",
     "authorable": true
   },
   "seasons": {
     "mode": "count",
-    "label": "四时更迭",
+    "label": "历经季节数",
     "authorable": true
   },
   "solar_terms": {
     "mode": "count",
-    "label": "初识节候",
+    "label": "历经节气数",
     "authorable": true
   },
   "camp_days": {
     "mode": "count",
-    "label": "岁华一轮",
+    "label": "营历天数",
     "authorable": true
   },
   "festivals": {
     "mode": "count",
-    "label": "佳节频逢",
+    "label": "历经节庆数",
     "authorable": true
   },
   "special_events": {
     "mode": "count",
-    "label": "四方雅集",
+    "label": "历经营地事件数",
     "authorable": true
   },
   "festival_battles": {
     "mode": "count",
-    "label": "佳节挥锋",
+    "label": "节庆或事件日获胜",
     "authorable": true
   },
   "synoptic_spells": {
     "mode": "count",
-    "label": "五令风信",
+    "label": "历经季候天气种类",
     "authorable": true
   },
   "seasonal_items": {
     "mode": "count",
-    "label": "时令雅藏",
+    "label": "收集四时风物种类",
     "authorable": true
   },
   "codex_monsters": {
     "mode": "count",
-    "label": "初识百怪",
+    "label": "图鉴收录魔物种类",
     "authorable": true
   },
   "npc_met": {
     "mode": "count",
-    "label": "初闻烟火",
+    "label": "结识邻里和宠物人数",
     "authorable": true
   },
   "npc_max_bond": {
     "mode": "count",
-    "label": "莫逆之交",
+    "label": "最高情谊阶位",
     "authorable": true
   },
   "forge_smelts": {
     "mode": "count",
-    "label": "炭火初融",
+    "label": "转化材料次数",
     "authorable": true
   },
   "forge_inscriptions_equipped": {
     "mode": "count",
-    "label": "铭印落刃",
+    "label": "装备刀铭数量",
     "authorable": true
   },
   "forge_doctrine_total": {
     "mode": "count",
-    "label": "百工精研",
+    "label": "工坊技艺总等级",
     "authorable": true
   },
   "forge_oil_wins": {
     "mode": "count",
-    "label": "砺刃破阵",
+    "label": "涂油后远征获胜次数",
     "authorable": true
   },
   "npc_tea_parties": {
@@ -111,137 +111,137 @@
   },
   "any_level": {
     "mode": "count",
-    "label": "小有所成",
+    "label": "最高成员等级",
     "authorable": true
   },
   "any_gear": {
     "mode": "count",
-    "label": "开炉淬火",
+    "label": "最高兵装强化等级",
     "authorable": true
   },
   "all_level": {
     "mode": "count",
-    "label": "齐头并进",
+    "label": "最低成员等级",
     "authorable": true
   },
   "camp": {
     "mode": "count",
-    "label": "薪火渐旺",
+    "label": "营火等级",
     "authorable": true
   },
   "gold": {
     "mode": "count",
-    "label": "小有积蓄",
+    "label": "当前金币余额",
     "authorable": true
   },
   "broken": {
     "mode": "count",
-    "label": "初破桎梏",
+    "label": "完成突破人数",
     "authorable": true
   },
   "spec": {
     "mode": "count",
-    "label": "道有专攻",
+    "label": "专精种类数",
     "authorable": true
   },
   "lone_wolf": {
     "mode": "test",
-    "label": "独行客",
+    "label": "单人连胜三关",
     "authorable": true
   },
   "bare_hands": {
     "mode": "test",
-    "label": "赤手空拳",
+    "label": "全员未强化时首通区域决斗",
     "authorable": true
   },
   "even_keel": {
     "mode": "test",
-    "label": "步调一致",
+    "label": "四人以上且均达同级",
     "authorable": true
   },
   "carry": {
     "mode": "test",
-    "label": "一人成军",
+    "label": "前两名等级差至少十",
     "authorable": true
   },
   "hoarder": {
     "mode": "test",
-    "label": "仓廪实",
+    "label": "六类材料各囤至六十",
     "authorable": true
   },
   "gambler": {
     "mode": "test",
-    "label": "手气不错",
+    "label": "累计换批二十五次",
     "authorable": true
   },
   "awakened": {
     "mode": "test",
-    "label": "破茧",
+    "label": "完成觉醒",
     "authorable": true
   },
   "mutual_wipe": {
     "mode": "test",
-    "label": "同归于尽",
+    "label": "最后一击双方同时倒下",
     "authorable": true
   },
   "all_clear": {
     "mode": "test",
-    "label": "走遍三境",
+    "label": "前三个地域全部首通",
     "authorable": true
   },
   "peerless": {
     "mode": "test",
-    "label": "天选之人",
+    "label": "拥有绝伦天赋成员",
     "authorable": true
   },
   "minimalist": {
     "mode": "test",
-    "label": "精兵简政",
+    "label": "初始三人首通区域决斗",
     "authorable": true
   },
   "hearth_keeper": {
     "mode": "test",
-    "label": "安土重迁",
+    "label": "营火达标且尚未首通",
     "authorable": true
   },
   "storm_battle": {
     "mode": "test",
-    "label": "风雨无阻",
+    "label": "恶劣天气日获胜",
     "authorable": true
   },
   "moonlit_battle": {
     "mode": "test",
-    "label": "月下试剑",
+    "label": "望夜获胜",
     "authorable": true
   },
   "codex_factions": {
     "mode": "test",
-    "label": "四脉伏首",
+    "label": "击败四系首领",
     "authorable": true
   },
   "all_weathers": {
     "mode": "test",
-    "label": "阅尽晴雪",
+    "label": "历经全部天气",
     "authorable": true
   },
   "holiday_winter_battle": {
     "mode": "test",
-    "label": "雪夜赠礼",
+    "label": "圣诞或除夜获胜",
     "authorable": true
   },
   "solstice_battle": {
     "mode": "test",
-    "label": "二至论剑",
+    "label": "夏至或冬至获胜",
     "authorable": true
   },
   "spell_battle": {
     "mode": "test",
-    "label": "风雪兼程",
+    "label": "季候天气期间获胜",
     "authorable": true
   },
   "npc_pet_whisperer": {
     "mode": "test",
-    "label": "猫狗双全",
+    "label": "两只宠物达到知交",
     "authorable": true
   },
   "monsters_defeated": {

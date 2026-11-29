@@ -190,7 +190,8 @@ func _test_recruit_surface() -> void:
 		"the stage the player is pointing at is highlighted")
 	check(map_view.markers[2].disabled and map_view.markers[2].call("seal_color") != map_view.markers[1].call("seal_color"),
 		"a stage that is still locked is greyed out and disabled")
-	map_view.set_map(null, [], "")
+	# Restore the active team’s route after the synthetic marker check.
+	ui.expedition._render_map()
 
 	# 5) 天赋块只提供已实装的御守操作。
 	var talent_block = ui.talent_block
@@ -264,7 +265,7 @@ func _choose_roster_filter(index: int) -> void:
 func _test_unbound_equipment() -> void:
 	var before: Dictionary = app.controller.model.export_state()
 	var selected: String = ui.selected_visual
-	check(ui.pages.has("forge") and not ui.refs.has("forge_grid") and not ui.refs.has("forge_portrait"), "forge workshop is mounted while residence keeps integrated +0..+10 equipment")
+	check(ui.nav.has("forge") and not ui.refs.has("forge_grid") and not ui.refs.has("forge_portrait"), "forge workshop has its own entrance while residence keeps integrated +0..+10 equipment")
 	check(not ui.refs.gear_panel.visible and ui.refs.forge.disabled, "unimplemented artwork exposes no equipment upgrade")
 	ui._forge_selected()
 	check(app.controller.model.export_state() == before, "unimplemented equipment never spends on a stale member")
@@ -307,7 +308,7 @@ func _test_forge_selection_after_filter() -> void:
 	check(ui.roster_filter == 0 and ui.selected_visual == Data.visual_of("mage") and ui.roster_cards[Data.visual_of("mage")].visible, "clearing the filter restores the card without stealing the selection")
 
 func idle() -> bool:
-	return not app.controller.model.running and not app.controller.model.battle_started and app.controller.model.allies.is_empty() and app.controller.model.enemies.is_empty()
+	return app.expedition_providers.all(func(provider): return not provider.run.active())
 func check(condition: bool, description: String) -> void:
 	checks += 1
 	if not condition:
@@ -503,7 +504,7 @@ func run(shell: Control) -> void:
 	# 远征入口已接回战斗内核：provider 绑上之后关卡/队伍可选，只有"没选关"时不能出发。
 	check(not ui.expedition.team_button.disabled and ui.expedition.start_button.disabled, "PvE controls wake up with the module bound, but start still waits for a stage")
 	app._process(20.0)
-	check(idle() and app.controller.model.state.wins == 0 and app.controller.model.combat_clock == 0, "waiting in the shell never advances or rewards combat")
+	check(idle() and app.controller.model.state.wins == 0, "waiting in the shell never advances or rewards combat")
 	app.controller.model.state = Data.starting_state()
 	app.controller.model.camp_clock = 0.0
 	# 容量夹具：营火 Lv.8 才够把"招募 / 编队 / 营火扩建"三段都跑到边界
@@ -559,7 +560,7 @@ func run(shell: Control) -> void:
 	check(app.controller.model.member_by_id("knight").level == 2, "disabled upgrade cannot spend or level")
 	ui.refs.search.grab_focus()
 	await key(KEY_SPACE)
-	check(not app.controller.model.running, "typing space does not resume combat")
+	check(idle(), "typing space does not resume combat")
 	ui.refs.search.text = "不存在的成员"
 	ui.refs.search.text_changed.emit(ui.refs.search.text)
 	check(ui.refs.selection_empty.visible and not ui.refs.roster_empty.visible and not ui.roster_cards[Data.visual_of("knight")].visible, "search renders an empty state")

@@ -15,26 +15,32 @@
 
 [sub_resource type="AtlasTexture" id="icon_shared_10"]
 script = ExtResource("registered_icon")
+size_px = 14
 icon_id = "system/move"
 
 [sub_resource type="AtlasTexture" id="icon_shared_eye"]
 script = ExtResource("registered_icon")
+size_px = 14
 icon_id = "system/eye"
 
 [sub_resource type="AtlasTexture" id="icon_shared_11"]
 script = ExtResource("registered_icon")
+size_px = 14
 icon_id = "system/settings"
 
 [sub_resource type="AtlasTexture" id="icon_shared_12"]
 script = ExtResource("registered_icon")
+size_px = 14
 icon_id = "system/exit"
 
 [sub_resource type="AtlasTexture" id="icon_team_a"]
 script = ExtResource("registered_icon")
+size_px = 16
 icon_id = "expedition/team_a"
 
 [sub_resource type="AtlasTexture" id="icon_team_b"]
 script = ExtResource("registered_icon")
+size_px = 16
 icon_id = "expedition/team_b"
 
 [sub_resource type="ShaderMaterial" id="chrome_material"]
@@ -187,7 +193,7 @@ layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 13
 theme_type_variation = &"QuietButton"
-theme_override_constants/icon_max_width = 13
+theme_override_constants/icon_max_width = 14
 icon = SubResource("icon_shared_10")
 icon_alignment = 1
 expand_icon = true
@@ -349,7 +355,7 @@ mouse_filter = 2
 horizontal_alignment = 2
 vertical_alignment = 1
 script = ExtResource("resource_text")
-icon_extent = 13
+icon_extent = 14
 metadata/floating_ref = "yield_amounts"
 
 [node name="Progress" type="ProgressBar" parent="Root/ContentMargin/Body/Timing" unique_id=1098192570]

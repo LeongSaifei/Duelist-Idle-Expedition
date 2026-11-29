@@ -16,10 +16,12 @@
 
 [sub_resource type="AtlasTexture" id="icon_samurai_close"]
 script = ExtResource("registered_icon")
+size_px = 20
 icon_id = "controls/close"
 
 [sub_resource type="AtlasTexture" id="icon_samurai_confirm"]
 script = ExtResource("registered_icon")
+size_px = 20
 icon_id = "controls/confirm"
 
 [sub_resource type="StyleBoxEmpty" id="dialog_paper"]

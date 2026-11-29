@@ -91,6 +91,11 @@ var _source_cell_divisions := 1
 # Expedition requests projectile origins, impact directions, and per-blast damage
 # recipients. Deterministic replays keep the standard snapshot and event format.
 var include_impact_directions := false
+## Official expedition exposes the committed windup so sprites can reach their contact pose on release.
+var sync_attack_poses := false
+const CONTACT_WINDUP := 8.0 / 60.0
+var impact_bosses: Dictionary = {}
+var include_audio_release_ticks := false
 
 func configure_source_visibility(cells: bool, blocker: bool, divisions: int = 1) -> void:
 	_source_cells_enabled = cells
@@ -177,6 +182,8 @@ func start(map: Dictionary, placements: Array, definitions: Dictionary = {}, opt
 		if placement.get("definition") is Dictionary:
 			definition = definition.duplicate(true).merged(placement["definition"], true)
 		var windup_ticks := _ticks_for_seconds(float(definition["windup"]))
+		if sync_attack_poses and windup_ticks == 0 and class_id in ["tank", "warrior"]:
+			windup_ticks = _ticks_for_seconds(CONTACT_WINDUP)
 		var backswing_ticks := _ticks_for_seconds(float(definition["backswing"]))
 		var interval_ticks := _ticks_for_seconds(float(definition["attack_interval"]))
 		if interval_ticks < windup_ticks + backswing_ticks:
@@ -299,6 +306,15 @@ func _ensure_terrain() -> void:
 	_reset_terrain()
 
 
+func windup_ids() -> Array[String]:
+	var ids: Array[String] = []
+	if sync_attack_poses:
+		for unit in _units:
+			if unit.phase == "windup":
+				ids.append(String(unit.id))
+	return ids
+
+
 ## 分离的深拷贝快照；调用方可随意修改返回值。
 func snapshot() -> Dictionary:
 	var units_out: Array = []
@@ -320,6 +336,11 @@ func snapshot() -> Dictionary:
 			"target_id": String(unit["target_id"]),
 			"phase": String(unit["phase"])
 		})
+		if unit.has("release_index"):
+			units_out.back()["release_index"] = unit.release_index
+		if sync_attack_poses and unit.phase == "windup":
+			var remaining := int(unit.release_tick) - maxi(0, _tick - 1)
+			units_out.back()["windup_progress"] = clampf(1.0 - float(remaining) / maxi(1, int(unit.windup_ticks)), 0.0, 1.0)
 	var projectiles_out: Array = []
 	for projectile in _projectiles:
 		var projectile_position: Vector2 = projectile["position"]
@@ -336,6 +357,7 @@ func snapshot() -> Dictionary:
 		if projectile.has("launch_position"):
 			projectiles_out.back()["launch_position"]=projectile.launch_position
 			projectiles_out.back()["source_id"]=projectile.source_id
+			projectiles_out.back()["release_index"] = projectile.release_index
 	return {
 		"random_seed": _random_seed,
 		"target_epsilon": _target_epsilon,
@@ -600,6 +622,8 @@ func _release_attack(unit: Dictionary, target: Dictionary, tick: int, pending_da
 	var origin: Vector2 = unit["position"]
 	var target_position: Vector2 = target["position"]
 	var kind := _attack_kind(unit)
+	if sync_attack_poses or (include_impact_directions and kind != "melee"):
+		unit["release_index"] = int(unit.get("release_index", 0)) + 1
 	_emit(tick, "attack", {
 		"source_id": source_id,
 		"target_id": target_id,
@@ -612,15 +636,18 @@ func _release_attack(unit: Dictionary, target: Dictionary, tick: int, pending_da
 			"target_id": target_id,
 			"amount": damage,
 			"position": target_position,
-			"kind": kind
+			"kind": kind,
+			"release_tick": tick
 		})
-		_emit_contact(tick, {
+		var impact := _emit_contact(tick, {
 			"source_id": source_id,
 			"target_id": target_id,
 			"position": target_position,
 			"kind": kind,
 			"aoe_radius": 0.0
-		}, target_position-origin)
+		}, target_position-origin, int(unit.get("release_index", 0)), tick)
+		if include_impact_directions:
+			pending_damage.back()["impact"] = impact
 	else:
 		var aoe_radius := float(unit["aoe_radius"]) if kind == "fireball" else 0.0
 		var projectile_id := "proj_%d" % _next_projectile_number
@@ -640,6 +667,7 @@ func _release_attack(unit: Dictionary, target: Dictionary, tick: int, pending_da
 		})
 		if include_impact_directions:
 			_projectiles.back()["launch_position"]=origin
+			_projectiles.back()["release_index"] = unit.release_index
 		_emit(tick, "projectile_spawn", {
 			"projectile_id": projectile_id,
 			"source_id": source_id,
@@ -702,15 +730,19 @@ func _advance_projectiles(tick: int, pending_damage: Array) -> void:
 						"target_id": String(target["id"]),
 						"amount": float(projectile["damage"]),
 						"position": contact,
-						"kind": kind
+						"kind": kind,
+						"release_tick": int(projectile.get("spawn_tick", -1))
 					})
-					_emit_contact(tick, {
+					var impact := _emit_contact(tick, {
 						"source_id": String(projectile["source_id"]),
 						"target_id": String(target["id"]),
 						"position": contact,
 						"kind": kind,
 						"aoe_radius": 0.0
-					}, delta)
+					}, delta, int(projectile.get("release_index", 0)), int(projectile.get("spawn_tick", -1)))
+					if include_impact_directions:
+						impact["projectile_id"] = projectile.id
+						pending_damage.back()["impact"] = impact
 					settled = true
 		else:
 			var destination: Vector2 = projectile["destination"]
@@ -740,9 +772,15 @@ func _explode(projectile: Dictionary, center: Vector2, tick: int, pending_damage
 	}
 	# The event and its pending damage entries share this list until the tick ends.
 	# Only applied damage can add a recipient, including when two blasts land together.
+	if include_audio_release_ticks and projectile.has("spawn_tick"):
+		impact["release_tick"] = projectile.spawn_tick
 	if include_impact_directions:
 		impact["recipients"] = []
-	_emit(tick, "hit", impact)
+		impact["heavy_recipients"] = []
+		impact["projectile_id"] = projectile.id
+		if projectile.has("release_index"):
+			impact["release_index"] = projectile.release_index
+	var impact_event := _emit(tick, "hit", impact)
 	for unit in _units:
 		if float(unit["hp"]) <= 0.0:
 			continue
@@ -759,6 +797,7 @@ func _explode(projectile: Dictionary, center: Vector2, tick: int, pending_damage
 			}
 			if include_impact_directions:
 				damage["recipients"] = impact.recipients
+				damage["impact"] = impact_event
 			pending_damage.append(damage)
 
 
@@ -772,15 +811,27 @@ func _apply_damage(pending_damage: Array, tick: int) -> void:
 			continue
 		var amount := float(entry["amount"])
 		target["hp"] = maxf(0.0, float(target["hp"]) - amount)
+		if entry.has("impact") and amount > 0.0:
+			var impact: Dictionary = entry.impact
+			var threshold := 0.055 if impact_bosses.has(entry.target_id) else 0.24
+			var weight := amount / (maxf(1.0, float(target.max_hp)) * threshold)
+			impact["weight"] = maxf(float(impact.get("weight", 0.0)), weight)
+			if float(target.hp) <= 0.0 or weight >= 1.0:
+				impact["heavy"] = true
+				if impact.has("heavy_recipients"):
+					impact.heavy_recipients.append(String(entry.target_id))
 		if entry.has("recipients") and amount > 0.0:
 			entry.recipients.append(String(entry.target_id))
-		_emit(tick, "damage", {
+		var damage_event := {
 			"source_id": String(entry["source_id"]),
 			"target_id": String(entry["target_id"]),
 			"amount": amount,
 			"position": entry["position"],
 			"kind": String(entry["kind"])
-		})
+		}
+		if include_audio_release_ticks and entry.has("release_tick"):
+			damage_event["release_tick"] = entry.release_tick
+		_emit(tick, "damage", damage_event)
 	for unit in _units:
 		if float(unit["hp"]) > 0.0:
 			continue
@@ -1420,12 +1471,16 @@ static func _ticks_for_seconds(seconds: float) -> int:
 	return int(ceil(seconds / STEP - 1e-6))
 
 
-func _emit_contact(tick: int, hit: Dictionary, approach: Vector2) -> void:
+func _emit_contact(tick: int, hit: Dictionary, approach: Vector2, release_index := 0, release_tick := -1) -> Dictionary:
+	if include_audio_release_ticks and release_tick >= 0:
+		hit["release_tick"] = release_tick
 	if include_impact_directions:
 		hit["incoming"] = approach.normalized()
-	_emit(tick,"hit",hit)
+		if release_index > 0:
+			hit["release_index"] = release_index
+	return _emit(tick,"hit",hit)
 
-func _emit(tick: int, event_type: String, data: Dictionary) -> void:
+func _emit(tick: int, event_type: String, data: Dictionary) -> Dictionary:
 	var event := {
 		"tick": tick,
 		"time": float(tick) * STEP,
@@ -1434,3 +1489,4 @@ func _emit(tick: int, event_type: String, data: Dictionary) -> void:
 	for key in data.keys():
 		event[key] = data[key]
 	_events.append(event)
+	return event

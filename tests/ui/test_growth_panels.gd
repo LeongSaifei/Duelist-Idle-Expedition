@@ -34,8 +34,8 @@ func run(tree: SceneTree, check: Callable) -> void:
 			"growth: the material strip lives inside the camp page")
 
 	# 个人 +0→+10 强化仍在居所成员档案中管理，锻造坊作为独立工坊页承载刀铭、熔炉、研造与油膏。
-	check.call(game.pages.has("forge") and game.pages.has("achievements"),
-		"growth: the forge workshop and achievements pages are both mounted")
+	check.call(game.pages.has("forge") and game.nav.has("achievements") and not game.pages.has("achievements"),
+		"growth: the forge workshop is ready and achievements have a lazy entrance")
 	var model = preload("res://scripts/models/game_model.gd").new()
 	game.render(model.snapshot())
 	game._navigate("roster")
@@ -332,7 +332,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var bm_bl := Cal.climate_blessing_at(45, 1, 0)
 	var rw_bl := Cal.climate_blessing_at(4, 0, 2)
 	check.call(all_non_negative and is_equal_approx(float(bm_bl.metal_mult), 1.25) and is_equal_approx(float(rw_bl.wood_mult), 1.12), "climate blessings are strictly pure-positive (>= 1.0x) with Blood Moon +25% mithril and Rain +12% wood")
-	var bless_model = preload("res://scripts/models/game_model.gd").new()
+	var bless_model = preload("res://tests/test_framework.gd").CalendarFixtureModel.new()
 	bless_model.set_climate_blessing(bm_bl)
 	bless_model.tick(100.0)
 	check.call(is_equal_approx(float(bless_model.state.metal_clock), 125.0), "GameModel applies pure-positive lunar mithril condensation acceleration cleanly when climate blessing is active")
@@ -401,6 +401,9 @@ func run(tree: SceneTree, check: Callable) -> void:
 	game.camp_dock.set_occasion_override("christmas", "")
 	await tree.process_frame
 	check.call(game.camp_dock.active_festival_id == "christmas" and game.camp_dock.building_fx.active_occasion() == "christmas" and game.camp_dock.villagers.active_occasion() == "christmas" and game.refs.camp_backdrop.festival_id == "christmas" and game.climate_chronicle.get("occasions", []).has("christmas"), "Christmas occasion synchronizes across CampDock, BuildingFx, Villagers, Courtyard backdrop, and chronicle")
+	check.call(game.camp_dock.conditions.occasion_name == "圣诞"
+		and game.camp_dock._occasion_badge_label.text == "圣诞",
+		"the active festival and its camp badge share the canonical name")
 	book.chronicle_tab = "occasions"
 	book.set_chronicle_open(true)
 	await tree.process_frame
@@ -583,7 +586,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var hur_bl := Cal.climate_blessing_at(10, 1, 9)
 	var hail_bl := Cal.climate_blessing_at(10, 2, 8)
 	check.call(AlmContract.validate_blessing(th_bl).is_empty() and AlmContract.validate_blessing(hur_bl).is_empty() and AlmContract.validate_blessing(hail_bl).is_empty() and float(th_bl.material_mult) > 1.0 and float(hur_bl.wood_mult) > 1.0 and float(hail_bl.material_mult) > 1.0, "dramatic storms carry pure-positive climate blessings validated by AlmanacContract")
-	var disc_model = preload("res://scripts/models/game_model.gd").new()
+	var disc_model = preload("res://tests/test_framework.gd").CalendarFixtureModel.new()
 	var base_rec_cost: int = disc_model.effective_recruit_cost()
 	disc_model.set_climate_blessing(Cal.climate_blessing_at(15, 0, 0, 720.0, "hanami", ""))
 	var hanami_rec_cost: int = disc_model.effective_recruit_cost()
@@ -617,8 +620,8 @@ func run(tree: SceneTree, check: Callable) -> void:
 	game.camp_dock.calendar.weather_override = -1
 	game.camp_dock.refresh_environment()
 	await tree.process_frame
-	game.show_seasonal_slip("花见樱祭 樱下雅集", "春樱盛放满蹊 金币 +10% 招贤微折", Art.occasion_stamp_texture("hanami", true), Color("c96c82"), 4.6)
-	check.call(game.seasonal_slip_mgmt != null and game.seasonal_slip_mgmt.is_showing() and game.seasonal_slip_mgmt.current_title().contains("花见樱祭"), "SeasonalSlipToast literary slip presents cleanly with stamp and poetic copy inside visible window")
+	game.show_seasonal_slip("花见 樱下雅集", "春樱盛放满蹊 金币 +10% 招贤微折", Art.occasion_stamp_texture("hanami", true, 26), Color("c96c82"), 4.6)
+	check.call(game.seasonal_slip_mgmt != null and game.seasonal_slip_mgmt.is_showing() and game.seasonal_slip_mgmt.current_title().contains("花见"), "SeasonalSlipToast literary slip presents cleanly with stamp and poetic copy inside visible window")
 	var slip_rclick := InputEventMouseButton.new()
 	slip_rclick.button_index = MOUSE_BUTTON_RIGHT
 	slip_rclick.pressed = true
@@ -626,7 +629,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	game.seasonal_slip_mgmt._gui_input(slip_rclick)
 	check.call(not game.seasonal_slip_mgmt.is_showing(), "right-clicking the literary slip dismisses it cleanly and honors reduced motion")
 	game.seasonal_slip_mgmt.set_motion_enabled(true)
-	check.call(Art.solar_term_stamp_texture(0).get_size() == Vector2(24, 24) and Art.solar_term_stamp_texture(3).get_size() == Vector2(24, 24), "AlmanacArt loads 24x24 seasonal woodblock stamps for major solar term literary slips")
+	check.call(Art.solar_term_stamp_texture(0, 26).get_size() == Vector2(26, 26) and Art.solar_term_stamp_texture(3, 22).get_size() == Vector2(22, 22), "AlmanacArt loads fitted management and compact seasonal woodblock stamps")
 	# Weather 2.0 regressions: 5 multi-day synoptic spells, Teru Teru Bozu tomorrow prayer & 100%-silent CampTactileFx
 	var spells_ok: bool = Cal.SYNOPTIC_SPELLS.size() == AlmContract.SYNOPTIC_SPELLS_COUNT
 	var spell_fest_collision := false
@@ -645,7 +648,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 				spell_fest_collision = true
 	check.call(spells_ok and not spell_fest_collision, "all 5 multi-day synoptic weather spells match deterministic sequences, pure-positive blessings, and avoid major festivals")
 	# Teru Teru Bozu prayer cycle, immediate tomorrow forecast update, persistence round-trip & expiry
-	check.call(AlmContract.is_valid_prayer_mode("") and AlmContract.is_valid_prayer_mode("sunny") and AlmContract.is_valid_prayer_mode("rainy") and not AlmContract.is_valid_prayer_mode("storm") and Art.teru_bozu_icon_texture("sunny").get_size() == Vector2(14, 14), "AlmanacContract validates Teru Teru Bozu prayer modes and AlmanacArt renders 14x14 pixel charms")
+	check.call(AlmContract.is_valid_prayer_mode("") and AlmContract.is_valid_prayer_mode("sunny") and AlmContract.is_valid_prayer_mode("rainy") and not AlmContract.is_valid_prayer_mode("storm") and UIIcons.teru_bozu("sunny", 14).get_size() == Vector2(14, 14), "AlmanacContract validates Teru Teru Bozu prayer modes and AlmanacArt renders 14x14 pixel charms")
 	game.camp_dock.set_calendar_date({"year": 1, "season": 1, "day": 10}) # Day before Plum Rain (Summer 11-14)
 	await tree.process_frame
 	var cur_d: int = int(game.camp_dock.conditions.day)

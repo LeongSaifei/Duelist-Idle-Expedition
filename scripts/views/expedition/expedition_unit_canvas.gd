@@ -3,6 +3,8 @@ extends RefCounted
 
 
 const Specs = preload("res://scripts/views/expedition/expedition_battle_specs.gd")
+const MovingSprite = preload("res://scripts/views/expedition/expedition_moving_sprite.gd")
+const ProjectileArt = preload("res://scripts/battle_art/projectile_art.gd")
 const RED_TINT := Color(1.0, 0.97, 0.91)
 const BLUE_TINT := Color(0.91, 0.96, 1.0)
 const BAR_ALLY = Specs.BAR_ALLY
@@ -36,6 +38,8 @@ static func _light_actor_material(host: Control, mat: ShaderMaterial) -> void:
 
 
 static func _apply_tint(host: Control) -> void:
+	var cell: Vector2 = host._cell_size()
+	var origin: Vector2 = host._board_rect().position
 	for id in host._sprites:
 		var sprite: AnimatedSprite2D=host._sprites[id]
 		var tint: Color=host._tints.get(id,Color.WHITE)
@@ -49,10 +53,28 @@ static func _apply_tint(host: Control) -> void:
 			var flash  := clampf(float(host._flash.get(id, 0.0)) / FLASH_LIFE, 0.0, 1.0)
 			sprite.material.set_shader_parameter("hit_flash", flash if host._motion_enabled else flash * .35)
 			var heat  = host._spell_remaining(host._spell_targets[id]) if host._spell_targets.has(id) else 0.0
+			if heat > 0.0:
+				var spell: Dictionary = host._spell_targets[id]
+				var art: Dictionary = host._hit_marks.get(host._hit_key(spell), {}).get("art", {})
+				sprite.material.set_shader_parameter("spell_color", art.get("color", Color("#ffa652")))
 			sprite.material.set_shader_parameter("ember_rim", heat * (.45 if not host._motion_enabled else 1.0))
-			var direction: Vector2 = sprite.get_meta("impact_direction", Vector2.ZERO)
-			# Rotate about the planted foot, leaving pathfinding and camera coordinates intact.
-			sprite.rotation = direction.x * sin((1.0 - flash) * PI * 1.6) * flash * .24 if host._motion_enabled else 0.0
+			host._combat_light.apply_actor(host, sprite, id, cell, origin)
+			var reaction: Dictionary = host._reactions.get(id, {})
+			var displacement := Vector2.ZERO
+			var compression := 0.0
+			if host._motion_enabled and not reaction.is_empty():
+				var t := float(reaction.age) / float(reaction.duration)
+				var blunt: bool = reaction.blunt
+				var push := lerpf(.24 if blunt else .66, 1.0, smoothstep(0.0, .22, t))
+				var envelope := push * (1.0 - smoothstep(.22, .75, t))
+				if reaction.heavy:
+					envelope -= .15 * sin(PI * smoothstep(.63, 1.0, t))
+				displacement = reaction.lean * float(reaction.force) * envelope
+				compression = float(reaction.squash) * (1.0 - smoothstep(.08, .58, t))
+			var pose := Vector3(displacement.x, displacement.y, compression)
+			if pose != sprite.get_meta("reaction_pose", Vector3.ZERO):
+				sprite.set_meta("reaction_pose", pose)
+				sprite.material.set_shader_parameter("reaction_pose", pose)
 
 
 static func _sync_sprites(host: Control) -> void:
@@ -108,14 +130,20 @@ static func _make_sprite(host: Control, unit: Dictionary) -> AnimatedSprite2D:
 	var frames  = host._library.frames(visual) if not visual.is_empty() else null
 	if frames == null:
 		return null
-	var sprite  := AnimatedSprite2D.new()
+	var sprite := MovingSprite.new()
 	sprite.sprite_frames = frames
+	sprite.configure(visual)
+	sprite.speed_scale = 0.0 if host.snapshot.get("paused", false) or host._hitstop_active else 1.0
+	host._projectile_art.prepare_role(visual)
+	sprite.flip_h = unit.get("team", "red") == "blue"
 	sprite.set_meta("visual",visual)
+	sprite.set_meta("unit_id", _unit_key(host, unit))
 	sprite.centered = true
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var shader :=ShaderMaterial.new();shader.shader=ActorShader;sprite.material=shader
 	_light_actor_material(host, shader)
 	shader.set_shader_parameter("source_density",host._library.pixel_density(visual))
+	shader.set_shader_parameter("combat_depth", host._combat_depth)
 	sprite.animation_finished.connect(host._mark_finished.bind(_unit_key(host, unit), sprite))
 	sprite.light_mask=0
 	# 敌方整体压一点冷色，红蓝阵营一眼分得开（不改原图资源）。
@@ -161,13 +189,21 @@ static func _place(host: Control, sprite: AnimatedSprite2D, unit: Dictionary, ce
 	sprite.scale=Vector2.ONE*factor
 	host._figures[id]=figure
 	sprite.set_meta("head_height",maxf(0.0,anchor.y-bounds.position.y)*factor)
-	# Death clears the simulation target. Keep the facing of the blow that landed.
-	if first_pose or float(unit.get("hp", 1.0)) > 0.0:
-		sprite.flip_h=String(unit.get("team","red"))=="blue"
-		var facing_target :=String(unit.get("target_id",""))
-		if host._sprite_targets.has(facing_target):
-			var difference: float=(host._sprite_targets[facing_target] as Vector2).x-target.x
-			if absf(difference)>cell.x*.08:sprite.flip_h=difference<0.0
+	var actor := sprite as MovingSprite
+	if actor:
+		var alive: bool = float(unit.get("hp", 1.0)) > 0.0 and unit.get("phase") != "dead"
+		var dragging: bool = id == host._dragging_unit_id
+		var snap: bool = first_pose or actor.dragged or dragging or host._was_dead.has(id)
+		snap = snap or actor.previous_board_position.distance_to(position) > 2.0
+		snap = snap or host.size != actor.layout_size
+		actor.layout_size = host.size
+		actor.dragged = dragging
+		var striking := int(host._swings.get(id, 0)) > int(host._swing_seen.get(id, 0))
+		var locked := float(host._attack_hold.get(id, 0.0)) > 0.0
+		var moving: bool = alive and unit.get("phase") == "moving" and not host.snapshot.get("finished", false)
+		actor.track(position, cell, moving and not striking and not locked, snap)
+		if alive and (striking or (unit.has("windup_progress") and not sprite.has_meta("preparing_attack"))):
+			actor.face_attack(unit, host.snapshot.get("units", []), cell)
 	# Idle art defines the grounded pivot; action canvases keep their authored motion.
 	# Mirroring the anchor as well as the texture avoids horizontal foot sliding.
 	if sprite.flip_h:anchor.x=canvas_size.x-anchor.x
@@ -232,22 +268,46 @@ static func _play(host: Control, sprite: AnimatedSprite2D, id: String, unit: Dic
 		if not has_landing_pose and not host._fade.has(id):
 			host._fade[id] = 1.0
 		return
-	# 出招：认出手流水号，不看 phase。
+	var visual: String = sprite.get_meta("visual", "")
+	var frames := sprite.sprite_frames
 	var swing  := int(host._swings.get(id, 0))
+	if unit.has("windup_progress") and not host.snapshot.get("finished", false):
+		var next := int(unit.get("release_index", 0)) + 1
+		var action: StringName = host._projectile_art.attack(visual, next, frames)
+		var contact := ProjectileArt.contact_frame(visual, action)
+		if frames.has_animation(action):
+			# Sample the committed windup using authored frame weights. The release snapshot
+			# starts playback at the same contact frame used by damage or projectile spawn.
+			sprite.set_meta("preparing_attack", true)
+			host._attack_hold.erase(id)
+			host._actions[id] = action
+			host._finished.erase(id)
+			sprite.animation = action
+			sprite.pause()
+			_pose_windup(sprite, contact, float(unit.windup_progress))
+			return
+	if sprite.has_meta("preparing_attack"):
+		sprite.remove_meta("preparing_attack")
 	if swing > int(host._swing_seen.get(id, 0)):
 		host._swing_seen[id] = swing
-		var swing_anim  = _attack_animation(host, sprite, id)
+		var combo := int(unit.get("release_index", int(host._combo.get(id, 0)) + 1))
+		host._combo[id] = combo
+		var swing_anim: StringName = host._projectile_art.attack(visual, combo, frames)
+		var contact := ProjectileArt.contact_frame(visual, swing_anim) if unit.has("release_index") else 0
 		host._actions[id] = swing_anim
 		host._finished.erase(id)
-		host._attack_hold[id] = _animation_span(host, sprite, swing_anim)
+		host._attack_hold[id] = _animation_span(sprite, swing_anim, contact)
 		if host._motion_enabled:
 			# Crisp forward attack lunge along facing direction (snaps back in _process).
 			var dir_x  := -1.0 if sprite.flip_h else 1.0
-			host._recoil[id] = Vector2(dir_x * (7.5 if bool(unit.get("boss", false)) else 5.5), -1.0)
+			if sprite is MovingSprite and sprite.vertical_attack:
+				host._recoil.erase(id)
+			else:
+				host._recoil[id] = Vector2(dir_x * (7.5 if bool(unit.get("boss", false)) else 5.5), -1.0)
 		if sprite.material is ShaderMaterial:
 			sprite.material.set_shader_parameter("ordinary_swing", 1.0 if swing_anim in ATTACK_CANDIDATES and not unit.get("boss", false) else 0.0)
 		sprite.play(swing_anim)
-		sprite.set_frame_and_progress(0, 0.0)
+		sprite.set_frame_and_progress(contact, 0.0)
 		return
 	# 这一刀还没演完就别切走：美术的攻击动作最长 1.6 秒（虚空巨像），
 	# 内核的出手节奏不可能等它，但观感上必须让动作走完，否则永远是残影。
@@ -255,27 +315,49 @@ static func _play(host: Control, sprite: AnimatedSprite2D, id: String, unit: Dic
 		return
 	var wanted  := &"idle"
 	if phase == "moving" and not host.snapshot.get("finished", false):
-		wanted = _first_animation(host, sprite, [&"run", &"walk", &"runfast", &"move", &"float", &"hover", &"fly", &"crawl", &"slither", &"idle"])
-		if host._motion_enabled and not host._step_cooldown.has(id) and host._step_dust.size() < 24:
-			host._step_cooldown[id] = 0.24
-			host._step_dust.append({
-				"world": unit.get("position", Vector2.ZERO),
-				"facing": -1.0 if sprite.flip_h else 1.0,
-				"age": 0.0,
-				"duration": 0.30,
-			})
+		var actor := sprite as MovingSprite
+		wanted = actor.movement_animation() if actor else _first_animation(host, sprite, MovingSprite.MOVE_ACTIONS)
+		var vertical_step := actor != null and actor.ground_human and actor.vertical_sign != 0
+		var dust := actor.landed and wanted != &"idle" if vertical_step else (actor != null and actor.moved)
+		if dust and wanted not in [&"float", &"fly", &"hover", &"idle"]:
+			host.VfxCanvas.spawn_step(host, id, sprite.position, actor.travel_direction)
+		if vertical_step and wanted != &"idle":
+			host._actions[id] = wanted
+			host._finished.erase(id)
+			sprite.material.set_shader_parameter("ordinary_swing", 0.0)
+			actor.place_step(wanted)
+			return
 	else:
 		wanted = _first_animation(host, sprite, [&"idle", &"run", &"walk"])
 	_play_once(host, sprite, id, wanted)
 
 
 ## 这个动作播完要多久。0 帧或帧率标成 0 的资源直接兜到最小占位时间。
-static func _animation_span(host: Control, sprite: AnimatedSprite2D, name: StringName) -> float:
+static func _animation_span(sprite: AnimatedSprite2D, name: StringName, start: int) -> float:
 	var frames  := sprite.sprite_frames
 	if not frames.has_animation(name):
 		return ATTACK_MIN_HOLD
 	var speed  := maxf(0.01, frames.get_animation_speed(name))
-	return maxf(ATTACK_MIN_HOLD, float(frames.get_frame_count(name)) / speed)
+	var weight := 0.0
+	for frame in range(start, frames.get_frame_count(name)):
+		weight += frames.get_frame_duration(name, frame)
+	return maxf(ATTACK_MIN_HOLD, weight / speed)
+
+
+static func _pose_windup(sprite: AnimatedSprite2D, contact: int, progress: float) -> void:
+	var frames := sprite.sprite_frames
+	var action := sprite.animation
+	var lead := 0.0
+	for frame in contact:
+		lead += frames.get_frame_duration(action, frame)
+	var elapsed := lead * progress
+	for frame in contact:
+		var weight := frames.get_frame_duration(action, frame)
+		if elapsed < weight:
+			sprite.set_frame_and_progress(frame, elapsed / weight)
+			return
+		elapsed -= weight
+	sprite.set_frame_and_progress(contact, 0.0)
 
 
 static func _play_once(host: Control, sprite: AnimatedSprite2D, id: String, wanted: StringName) -> void:
@@ -288,25 +370,6 @@ static func _play_once(host: Control, sprite: AnimatedSprite2D, id: String, want
 	if sprite.material is ShaderMaterial:
 		sprite.material.set_shader_parameter("ordinary_swing", 0.0)
 	sprite.play(wanted)
-
-
-## 这一次出招播哪一套。只有一套攻击动作的角色永远播它自己；
-## 有 attack1/2/3 的角色按出手次数轮换，连续攻击才不会每刀都一样。
-static func _attack_animation(host: Control, sprite: AnimatedSprite2D, id: String) -> StringName:
-	var pool: Array[StringName] = []
-	for candidate in ATTACK_CANDIDATES:
-		if sprite.sprite_frames.has_animation(candidate):
-			pool.append(candidate)
-	var special: StringName = host.CharacterFoley.offensive_animation(sprite.get_meta("visual", ""))
-	if special != &"" and sprite.sprite_frames.has_animation(special) and not pool.has(special):
-		pool.append(special)
-	if pool.is_empty():
-		return _first_animation(host, sprite, [&"idle"])
-	if pool.size() == 1:
-		return pool[0]
-	var combo  := int(host._combo.get(id, 0)) + 1
-	host._combo[id] = combo
-	return pool[(combo - 1) % pool.size()]
 
 
 static func _mark_finished(host: Control, id: String, sprite: AnimatedSprite2D) -> void:
@@ -368,7 +431,7 @@ static func _draw_final_falls(host: Control, cell: Vector2) -> void:
 		var radius  := clampf(unit_height(host, id) * .40, cell.x * .20, cell.x * .47)
 		var fade  := (1.0 - smoothstep(.45, 1.0, phase)) * .85
 		# Two short lit edges at the feet guide the eye without covering the body.
-		host.draw_set_transform(sprite.position, 0., Vector2(1., .40))
+		host.draw_set_transform(sprite.position + host._shake_offset, 0., Vector2(1., .40))
 		for angle: float in [.24, 2.14]:
 			host.draw_arc(Vector2.ZERO, radius, angle, angle+.76, 6, Color("413a34", fade), 3.2, true)
 			host.draw_arc(Vector2.ZERO, radius, angle, angle+.76, 6, Color("ead3a4", fade), 1.5, true)
@@ -397,6 +460,7 @@ static func _draw_unit_shadows(host: Control, cell: Vector2) -> void:
 		if float(unit.get("hp",1.0))<=0.0:opacity*=.45
 		var sprite: AnimatedSprite2D = host._sprites.get(id)
 		var foot =sprite.position if sprite!=null else origin+(unit.get("position",Vector2.ZERO) as Vector2)*cell
+		foot += host._shake_offset
 		var radius :=cell.x*.24
 		var contact :=1.0
 		if sprite != null:
@@ -404,7 +468,8 @@ static func _draw_unit_shadows(host: Control, cell: Vector2) -> void:
 			var height: float=unit_height(host, id)
 			radius=clampf(bounds.size.x*sprite.scale.x*.48,cell.x*.10,minf(height*.49,cell.x*.55))
 			var hover :=maxf(0.,_head_height(host, id)-bounds.size.y*sprite.scale.y)
-			contact=1.-.68*smoothstep(.015,.26,hover/cell.y)
+			contact=1.-.83*smoothstep(.015,.26,hover/cell.y)
+			radius *= lerpf(1.0,1.15,1.0-contact)
 			# Project the displayed frame about its grounded pivot, including recoil and facing.
 			var frame :=sprite.sprite_frames.get_frame_texture(sprite.animation,sprite.frame)
 			if frame!=null and host._actor_key.length_squared()>.0001:
@@ -416,52 +481,39 @@ static func _draw_unit_shadows(host: Control, cell: Vector2) -> void:
 				var facing :=Vector2(-1 if sprite.flip_h else 1,1)
 				var frame_rect :=Rect2(sprite.offset-extent*.5,extent*facing)
 				host.draw_texture_rect(frame,frame_rect,false,Color(.085,.10,.13,minf(.31,host._actor_key.length()*.87)*opacity))
-		# A short, dense contact at the boot and a softer ambient shadow on the ground.
+		# The soft outer shadow responds to nearby light, while the contact stays planted.
+		var shade_shift: Vector2 = host._combat_light.shadow_shift((foot - host._shake_offset - origin) / cell) * cell
 		for i in 3:
 			var spread :=1.-float(i)*.26
-			host.draw_set_transform(foot+Vector2(radius*.10,cell.y*.022),0.,Vector2(radius*spread,maxf(1.,radius*.29)*spread))
-			host.draw_circle(Vector2.ZERO,1.,Color(.09,.105,.12,(.075+i*.065)*opacity*contact))
+			host.draw_set_transform(foot + Vector2(radius*.10,cell.y*.022) + (shade_shift if i == 0 else Vector2.ZERO),0.,Vector2(radius*spread,maxf(1.,radius*.29)*spread))
+			host.draw_circle(Vector2.ZERO,1.,Color(.09,.105,.12,(.065+i*.090)*opacity*contact))
 
 	host.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
-static func _draw_unit_rings(host: Control, cell: Vector2) -> void:
-	var origin  = host._board_rect().position
-	var px  := maxf(2.0, roundf(cell.x / 28.0))
-	var pulse  := (0.5 + 0.5 * sin(host._art_clock * 3.6)) if host._motion_enabled else 0.5
-	for unit in host.snapshot.get("units", []):
-		if not unit is Dictionary or float(unit.get("hp", 0.0)) <= 0.0:
-			continue
-		var id  = _unit_key(host, unit)
-		var is_boss  := bool(unit.get("boss", false))
-		var is_pinned  = (id == host._pinned_unit_id)
-		var is_focus  = (id == host._focused_unit_id or id == host._hovered_unit_id or is_pinned)
-		if not is_boss and not is_focus:
+static func _draw_unit_focus(host: Control, cell: Vector2) -> void:
+	var origin: Vector2 = host._board_rect().position
+	var pixel := maxf(1.0, roundf(cell.x / 44.0))
+	for unit: Dictionary in host.snapshot.get("units", []):
+		var id := _unit_key(host, unit)
+		var pinned: bool = id == host._pinned_unit_id
+		var focused: bool = pinned or id == host._focused_unit_id
+		if float(unit.get("hp", 0.0)) <= 0.0 or (not focused and id != host._hovered_unit_id):
 			continue
 		var sprite: AnimatedSprite2D = host._sprites.get(id)
-		var foot  = (sprite.position if sprite != null else origin + (unit.get("position", Vector2.ZERO) as Vector2) * cell).round()
-		if is_boss:
-			var ratio  := clampf(float(unit.get("hp", 0.0)) / maxf(1.0, float(unit.get("max_hp", 1.0))), 0.0, 1.0)
-			var enraged  := ratio <= 0.30
-			var rx  := clampf(roundf(cell.x * 0.64), 20.0, 48.0)
-			var ry  := roundf(rx * 0.36)
-			var ring_col  := Color("d95b3c", 0.54 + 0.22 * pulse) if enraged else Color("d1a552", 0.44 + 0.18 * pulse)
-			var dim_col  := Color("2b1b12", 0.45)
-			# Crisp stepped pixel octagonal boss aura ring around the boss's feet.
-			for k in 12:
-				var a  = float(k) * (TAU / 12.0) + (host._art_clock * 0.45 if host._motion_enabled else 0.0)
-				var pt  = (foot + Vector2(cos(a) * rx, sin(a) * ry)).round()
-				host.draw_rect(Rect2(pt + Vector2(0, 1), Vector2(px + 1.0, px)), dim_col)
-				host.draw_rect(Rect2(pt, Vector2(px + (1.0 if k % 3 == 0 else 0.0), px)), ring_col)
-		if is_focus:
-			var team  := str(unit.get("team", "red"))
-			var rx  := clampf(roundf(cell.x * (0.58 if is_boss else 0.40)), 14.0, 42.0)
-			var ry  := roundf(rx * 0.38)
-			var hi_col  := Color("f5d784", 0.88) if team == "red" else Color("9cd2e6", 0.86)
-			for k in 10:
-				var a  := float(k) * (TAU / 10.0)
-				var pt  = (foot + Vector2(cos(a) * rx, sin(a) * ry)).round()
-				host.draw_rect(Rect2(pt, Vector2(px, px)), hi_col)
+		var foot := (sprite.position if sprite != null else origin + Vector2(unit.get("position", Vector2.ZERO)) * cell).round()
+		var separation := clampf(roundf(cell.x * (.52 if unit.get("boss", false) else .38)), 13.0, 36.0)
+		var tone := Color("#f5d784") if unit.get("team") == "red" else Color("#9cd2e6")
+		var opacity := .94 if focused else .58
+		var length := pixel * (5.0 if pinned else 4.0)
+		for side: float in [-1.0, 1.0]:
+			var outer := foot + Vector2(side * separation, pixel * 3.0)
+			var inner := outer - Vector2(side * length, 0)
+			var top := outer - Vector2(0, pixel * 2.0)
+			host.draw_line(top + Vector2.DOWN * pixel, outer + Vector2.DOWN * pixel, Color("#302a21", opacity), pixel * 2.0)
+			host.draw_line(outer + Vector2.DOWN * pixel, inner + Vector2.DOWN * pixel, Color("#302a21", opacity), pixel * 2.0)
+			host.draw_line(top, outer, Color(tone, opacity), pixel)
+			host.draw_line(outer, inner, Color(tone, opacity), pixel)
 
 
 static func _draw_health_bar(host: Control, canvas: CanvasItem, unit: Dictionary, bar: Rect2) -> void:

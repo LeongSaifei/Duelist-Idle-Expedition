@@ -42,6 +42,7 @@ const SOUND_LANTERN_SWAY := "lantern_sway"
 const SOUND_HEARTH_CRACKLE := "hearth_crackle"
 const SOUND_BLADE_RING := "blade_ring"
 const VALID_SOUNDS := [
+	"shoji_slide", "shoji_settle", "ledger_open", "tea_served",
 	"coin_spill", "ingot_clink", "hide_fold", "powder_shift", "amber_tap",
 	"cart_roll", "stone_lantern", "ritual_bells",
 	SOUND_EMA_HOVER,

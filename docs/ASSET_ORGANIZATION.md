@@ -28,7 +28,9 @@
 
 ## 2. 图标目录
 
-普通图标以 `assets/icons/<用途>/<名字>/icon.svg` 或 `icon.png` 登记一次，动画图集放在同目录的 `hover.png`。运行 `python3 tools/icons/build_icon_index.py` 同时生成 Godot 资源引用与编辑器目录。所有来源共享唯一的用途 ID；重名时按报错中的两处登记位置处理。共享图集、程序绘制图标与普通图标均通过 `UIIcons.texture(id)` 提供给界面。示例、用途分类及专题包见[图标目录指南](../assets/icons/README.md)。
+普通图标以 `assets/icons/<用途>/<名字>/icon.svg` 或 `icon.png` 登记一次，动画图集放在同目录的 `hover.png`。运行 `python3 tools/icons/build_icon_index.py` 同时生成 Godot 资源引用与编辑器目录。所有来源共享唯一的用途 ID；重名时按报错中的两处登记位置处理。共享图集、程序绘制图标与普通图标均通过 `UIIcons.texture_at(id, size_px, surface, variant)` 提供给界面。示例、用途分类及专题包见[图标目录指南](../assets/icons/README.md)。
+
+通用图标须同时交付 12、14、16、18、20、22、24 像素七档。专题图集、程序图标在所属用途登记实际需要的档位。普通图标的特殊尺寸要在同包 `icon.json` 增加 `display_sizes`，并提交对应的静态像素稿与适用的悬停稿。生成的尺寸图集与索引由 `python3 tools/icons/build_icon_index.py --rebuild-sizes` 刷新。页面使用已登记尺寸，校验器检查素材、索引和场景声明。
 
 ## 3. 命名和原始文件
 

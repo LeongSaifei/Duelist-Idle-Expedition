@@ -17,6 +17,7 @@ const FORECAST_DAYS := AlmanacContract.FORECAST_DAYS
 
 signal back_requested
 signal jump_to_day_requested(day_num: int)
+signal weather_preview_requested(rates: Vector2, wind: float)
 signal weather_prayer_toggled(mode: String)
 signal sound_requested(kind: String)
 signal quick_back_requested
@@ -211,7 +212,7 @@ func mount(details: VBoxContainer, colophon_idx: int, month_panel: PanelContaine
 	teru_bozu_btn.name = "TeruBozuBtn"
 	teru_bozu_btn.set_meta("ui_custom_audio", true)
 	teru_bozu_btn.text = GameText.camp_ui("almanac_forecast_view.mount.teru_bozu_btn_text")
-	teru_bozu_btn.icon = AlmanacArt.teru_bozu_icon_texture("")
+	teru_bozu_btn.icon = UIIcons.teru_bozu("", 14)
 	teru_bozu_btn.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	teru_bozu_btn.add_theme_constant_override("h_separation", 4)
 	teru_bozu_btn.add_theme_constant_override("icon_max_width", 14)
@@ -395,6 +396,7 @@ func lock_row(row_idx: int, play_audio := true) -> void:
 		thermal_curve.clear_scrub()
 	if play_audio and changed:
 		sound_requested.emit(AlmanacContract.SOUND_FOCUS_TICK)
+		_preview_selected_weather(target)
 	refresh_left_folio()
 
 
@@ -435,12 +437,24 @@ func set_selected_row(idx: int, play_audio := false) -> void:
 			rows[i].queue_redraw()
 	if play_audio and changed and selected_row >= 0:
 		sound_requested.emit(AlmanacContract.SOUND_FOCUS_TICK)
+		_preview_selected_weather(selected_row)
 	var ctx := _ctx()
 	if String(ctx.get("view_mode", "calendar")) == "forecast" and next_idx >= 0:
 		if thermal_curve != null and thermal_curve.pinned:
 			_was_curve_pinned = false
 			thermal_curve.clear_scrub()
 		refresh_left_folio()
+
+
+func _preview_selected_weather(offset: int) -> void:
+	var ctx := _ctx()
+	var calendar = ctx.get("calendar")
+	if ctx.get("view_mode", "") != "forecast" or calendar == null:
+		return
+	var day := int(ctx.get("today_day_num", 1)) + offset
+	var weather := int(ctx.get("live_weather", 0)) if offset == 0 else int(calendar.conditions(day, false).get("weather", 0))
+	var rates := Calendar.default_rates(weather)
+	weather_preview_requested.emit(rates, calendar.wind_at(day, 720.0, offset == 0))
 
 
 func _on_countdown_input(event: InputEvent) -> void:
@@ -594,7 +608,7 @@ func apply_moment() -> void:
 	var wind_dir := GameText.camp_ui("almanac_forecast_view.apply_moment.wind_dir") if wind < -0.02 else (GameText.camp_ui("almanac_forecast_view.apply_moment.wind_dir_2") if wind > 0.02 else GameText.camp_ui("almanac_forecast_view.apply_moment.wind_dir_3"))
 	wind_val.text = GameText.camp_ui("almanac_forecast_view.apply_moment.wind_dir_3") if strength == 0 else "%s %d%%" % [wind_dir, strength]
 	hum_val.text = "%d%%" % roundi(float(intra.get("humidity", 0.5)) * 100.0)
-	moon_icon.texture = AlmanacArt.moon_phase_icon_texture(float(moon.phase), 12, false)
+	moon_icon.texture = UIIcons.moon_phase(float(moon.phase), 12, false)
 	moon_val.text = "%s" % String(moon.name)
 
 	var fest_id := String(cond.get("festival_id", ""))
@@ -658,7 +672,7 @@ func refresh_all() -> void:
 	if teru_bozu_btn != null:
 		var prayer_valid := calendar.prayer_target_day == today_day_num or calendar.prayer_target_day == today_day_num + 1
 		var p_mode := calendar.prayer_mode if prayer_valid else ""
-		teru_bozu_btn.icon = AlmanacArt.teru_bozu_icon_texture(p_mode)
+		teru_bozu_btn.icon = UIIcons.teru_bozu(p_mode, 14)
 		match p_mode:
 			"sunny":
 				teru_bozu_btn.text = GameText.camp_ui("almanac_forecast_view.refresh_all.teru_bozu_btn_text")
@@ -690,7 +704,6 @@ func refresh_all() -> void:
 		var d_fest_id := String(cond.get("festival_id", ""))
 		var d_ev_id := String(cond.get("special_event_id", ""))
 		var d_occ_id := String(cond.get("occasion_id", ""))
-		var d_occ_short := String(cond.get("occasion_short", ""))
 		var d_occ_name := String(cond.get("occasion_name", ""))
 		var d_occ_kind := String(cond.get("occasion_kind", ""))
 		var fest_d: Dictionary = cond.get("festival", {})
@@ -701,7 +714,7 @@ func refresh_all() -> void:
 		var d_ph := Calendar.phenomena_at(dn, s_idx, wid, float(hero_minute) if is_td else 720.0)
 		var raw_bl_short := Chrome.blessing_text(d_bl)
 		var raw_ph_tag := Chrome.phenomenon_text(d_ph)
-		var is_routine_bl := d_occ_short.is_empty() and String(d_bl.get("id", "")) in ["clear_harvest_blessing", "solar_term_blessing"]
+		var is_routine_bl := d_occ_name.is_empty() and String(d_bl.get("id", "")) in ["clear_harvest_blessing", "solar_term_blessing"]
 		var bl_tag := ""
 		if not raw_bl_short.is_empty() and (is_td or not is_routine_bl):
 			bl_tag = raw_bl_short
@@ -724,8 +737,8 @@ func refresh_all() -> void:
 		var prayer_md := String(cond.get("prayer_mode", ""))
 
 		var date_marks: Array[Dictionary] = []
-		if not d_occ_short.is_empty():
-			date_marks.append({"id": d_occ_id, "text": d_occ_short, "color": Color(occ_col_hex)})
+		if not d_occ_name.is_empty():
+			date_marks.append({"id": d_occ_id, "text": d_occ_name, "color": Color(occ_col_hex)})
 		if bool(t_info.is_first_day):
 			date_marks.append({"id": "solar_%02d" % int(t_info.index), "text": String(t_info.name), "color": Chrome.SEASON_INKS[s_idx]})
 		var sub_lbl := "%s %d/%d" % [spell_short, spell_day, spell_dur] if not spell_id.is_empty() and spell_dur > 0 else ""
@@ -775,7 +788,7 @@ func refresh_all() -> void:
 			next_festival_day_num = today_day_num + look
 			break
 	if not next_fest_id.is_empty():
-		countdown_icon.texture = AlmanacArt.calendar_icon_texture(next_fest_id)
+		countdown_icon.texture = AlmanacArt.calendar_icon_texture(next_fest_id, 14)
 		countdown_icon.visible = true
 		if next_fest_days == 0:
 			countdown_label.text = GameText.camp_ui("almanac_forecast_view.refresh_all.countdown_label_text") % next_fest_name

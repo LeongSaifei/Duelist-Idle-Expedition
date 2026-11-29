@@ -77,6 +77,8 @@ static func refresh_roster(view: Control) -> void:
 		button.visible = matches and (view.roster_filter == 0 or (owned and (
 			view.roster_filter == 1 or view._member_team(member_id) < 0)))
 		if button.visible:
+			if button.preview.visual_id.is_empty():
+				refs.roster_browser.index_view.prepare_card(view.character_library, visual_id)
 			count += 1
 
 	var buckets := [[], [], []]

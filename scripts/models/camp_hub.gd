@@ -3,7 +3,7 @@ extends RefCounted
 const Occasions = preload("res://scripts/models/occasion_catalog.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Pure Camp Hub rules & snapshot projector (zero scripts/views/ dependencies):
-## 1. Almanac Caravan Market ("行商集市"): 3 deterministic limited-edition offers per market day
+## 1. Almanac Caravan Market ("集市"): 3 deterministic limited-edition offers per market day
 ##    (discounted scarce material, favorable barter, ready-made oil or rare mithril curio).
 ## 2. Festival & Special Event Courtyard Rituals ("岁时礼仪"): 1 daily festive gift per camp day
 ##    (repeatable free visual replay after claiming).

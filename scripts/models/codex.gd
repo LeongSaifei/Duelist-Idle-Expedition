@@ -90,27 +90,7 @@ static func playable_human_ids() -> Array[String]:
 
 
 static func stage_monster_entries(stage_index: int) -> Array:
-	var result: Array = []
-	var seen := {}
-	if stage_index < 0 or stage_index >= Expedition.total_stages():
-		return result
-	var waves: Array = Expedition.template_of(stage_index).get("waves", [])
-	for wave in waves:
-		for enemy in wave.get("enemies", []):
-			var is_boss := bool(enemy.get("boss", false))
-			var visual := Expedition.enemy_visual(stage_index, String(enemy.get("class_id", "")), is_boss)
-			if visual.is_empty() or seen.has(visual):
-				continue
-			seen[visual] = true
-			result.append({
-				"visual": visual,
-				"boss": is_boss,
-				"name": Names.title(visual),
-			})
-	# 首领置前，方便战前一眼辨认区域守关强敌。
-	result.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		return bool(a.boss) and not bool(b.boss))
-	return result
+	return Expedition.stage_monsters(stage_index)
 
 
 static func default_state() -> Dictionary:

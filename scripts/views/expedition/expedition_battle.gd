@@ -7,6 +7,8 @@ extends Control
 
 const CharacterFoley := preload("res://scripts/views/shared/character_foley.gd")
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
+const CombatLight := preload("res://scripts/views/expedition/expedition_combat_light.gd")
+const BattleAudio := preload("res://scripts/views/shared/ui_audio.gd")
 const VfxCanvas = preload("res://scripts/views/expedition/expedition_battle_vfx.gd")
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const UnitCanvas = preload("res://scripts/views/expedition/expedition_unit_canvas.gd")
@@ -25,7 +27,7 @@ var _art_clock := 0.0
 var _effects: Node2D
 var _motion_enabled:=true
 signal wave_arrived
-signal sfx_requested(kind: String, volume_db: float)
+signal sfx_requested(kind: String, volume_db: float, side: int)
 var _arrival_marks: Array[Vector2] = []
 var _arrival_remaining := 0.0
 var _arrival_surface := ""
@@ -63,6 +65,11 @@ var _last_phase := ""
 var _last_view_size := Vector2.ZERO
 var _home_center := Vector2.ZERO
 var _camera_touched := false
+var _camera_velocity := Vector3.ZERO
+var _base_layout_key := Vector2.ZERO
+var _base_layout_map: Dictionary = {}
+var _base_layout_rect := Rect2()
+var _lit_area := Rect2()
 ## 战前布阵拖拽态（仅 phase == "deploy" 生效，交战态绝不干扰镜头）。
 var _dragging_unit_id := ""
 var _dragging_hero_id := ""
@@ -113,12 +120,39 @@ func _ready() -> void:
 	_effects.actor_light_changed.connect(_set_actor_light)
 	_actors=Node2D.new();_actors.name="Actors";_actors.y_sort_enabled=true
 	add_child(_actors)
+	var foreground := CombatForeground.new()
+	foreground.view = self
+	foreground.name = "CombatForeground"
+	foreground.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(foreground)
+	_foreground = foreground
 	var overlay:=CombatOverlay.new();overlay.view=self;overlay.name="CombatOverlay"
 	add_child(overlay);_overlay=overlay
 	MotionGuard.bind(self, _sync_playback)
 
 func _sync_playback() -> void:
-	set_process(MotionGuard.visible(self) and not snapshot.is_empty())
+	var onscreen := MotionGuard.visible(self)
+	set_process(onscreen and not snapshot.is_empty() and not snapshot.get("paused", false))
+	if not onscreen:
+		_combat_light.clear()
+		_reactions.clear()
+		_recoil.clear()
+		_flash.clear()
+		_spell_targets.clear()
+		_hit_marks.clear()
+		_impact_particles.clear()
+		_ground_impacts.clear()
+		_step_dust.clear()
+		_finisher_rings.clear()
+		_death_bursts.clear()
+		_hitstop_remaining = 0.0
+		_set_hitstop_pause(false)
+		_shake_amp = 0.0
+		_shake_offset = Vector2.ZERO
+		_apply_world_shake()
+		if is_instance_valid(_effects):
+			_effects.set_combat_lights(0, _combat_light.positions, _combat_light.colors)
+		_apply_tint()
 
 func set_motion_enabled(value: bool) -> void:
 	_motion_enabled=value
@@ -126,27 +160,35 @@ func set_motion_enabled(value: bool) -> void:
 		_arrival_remaining = 0.0
 		_popups.clear()
 		_death_bursts.clear()
-		_slash_arcs.clear()
-		_scorch_marks.clear()
+		_impact_particles.clear()
+		_impact_camera_cooldown = 0.0
+		_ground_impacts.clear()
 		_step_dust.clear()
 		_finisher_rings.clear()
 		_finisher_slowmo = 0.0
+		_finisher_flash = 0.0
 		_recoil.clear()
+		_reactions.clear()
 		_hitstop_remaining = 0.0
 		_set_hitstop_pause(false)
 		_shake_amp = 0.0
 		_shake_offset = Vector2.ZERO
-		if is_instance_valid(_actors):
-			_actors.position = Vector2.ZERO
-		if is_instance_valid(_overlay):
-			_overlay.position = Vector2.ZERO
-	if is_instance_valid(_effects):_effects.motion_override=value
+		_apply_world_shake()
+	if is_instance_valid(_effects):_effects.motion_override=value and not snapshot.get("paused", false)
+	_update_combat_lighting(0.0)
 	_apply_tint()
+	queue_redraw()
 	if is_instance_valid(_overlay):_overlay.queue_redraw()
 
 func _base_board_rect() -> Rect2:
-	var settings:=ArtConfig.settings(snapshot.get("map",{}))
-	return ArtLayout.fitted(size,Vector2i(_cols,_rows),bool(settings.perimeter),1.0,Vector2.ZERO,settings.edge_style=="floating")
+	var map: Dictionary = snapshot.get("map", {})
+	if size != _base_layout_key or map != _base_layout_map:
+		_base_layout_key = size
+		_base_layout_map = map
+		var settings := ArtConfig.settings(map)
+		_base_layout_rect = ArtLayout.fitted(size, Vector2i(_cols,_rows), bool(settings.perimeter), 1.0, Vector2.ZERO, settings.edge_style == "floating")
+	return _base_layout_rect
+
 
 func _board_rect() -> Rect2:
 	var base:=_base_board_rect()
@@ -161,16 +203,25 @@ func is_deploying() -> bool:
 
 
 func reset_camera() -> void:
+	if not _follow_unit_id.is_empty():
+		set_pinned_unit("")
+	_camera_velocity = Vector3.ZERO
 	if _focus_tween != null:
 		_focus_tween.kill()
 		_focus_tween = null
 	_set_follow_unit("")
 	_camera_touched = false
+	_cancel_pan()
 	if is_deploying():
 		_frame_deployment()
+	elif _combat_depth and _motion_enabled and not snapshot.get("paused", false):
+		camera_changed.emit(view_zoom)
+		return
+	elif _combat_depth:
+		_update_combat_camera(0.0)
 	else:
 		_frame_combat()
-	_cancel_pan();_refresh_camera()
+	_refresh_camera()
 
 func is_camera_offset() -> bool:
 	return _camera_touched or not _follow_unit_id.is_empty()
@@ -197,6 +248,10 @@ func set_pinned_unit(id: String) -> void:
 	if _pinned_unit_id == id:
 		return
 	_pinned_unit_id = id
+	if _combat_depth and camera_enabled:
+		_set_follow_unit(id if _sprites.has(id) and not _was_dead.has(id) else "")
+		_camera_touched = false
+		_camera_velocity = Vector3.ZERO
 	pinned_unit_changed.emit(id)
 	queue_redraw()
 	if is_instance_valid(_overlay):
@@ -215,39 +270,14 @@ func _set_follow_unit(id: String) -> void:
 
 
 func focus_unit(id: String) -> void:
-	if not camera_enabled or snapshot.is_empty() or not _sprites.has(id) or is_deploying():
+	if not _combat_depth or not camera_enabled or not _sprites.has(id) or _was_dead.has(id):
 		return
-	# 再次点击已在跟镜中的队员：柔和解除跟镜并取消同目标定格
-	if _follow_unit_id == id:
-		_set_follow_unit("")
-		if _pinned_unit_id == id:
-			set_pinned_unit("")
-		queue_redraw()
-		return
-	var sprite: AnimatedSprite2D = _sprites[id]
-	if not is_instance_valid(sprite):
-		return
-	_set_follow_unit(id)
-	set_pinned_unit(id)
-	_camera_touched = true
-	var target_delta := size * 0.5 - sprite.position
-	if target_delta.length_squared() < 4.0:
-		queue_redraw()
-		return
-	if _focus_tween != null:
-		_focus_tween.kill()
-		_focus_tween = null
-	var target_pan := view_pan + target_delta
-	if _motion_enabled and is_visible_in_tree():
-		_focus_tween = TweenSlots.restart_tween(self, &"focus_tween").set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		_focus_tween.tween_method(func(p: Vector2):
-			view_pan = p
-			_clamp_camera()
-			_refresh_camera(), view_pan, target_pan, 0.22)
-	else:
-		view_pan = target_pan
-		_clamp_camera()
-		_refresh_camera()
+	set_pinned_unit("" if _follow_unit_id == id else id)
+	# A manual pan can leave the card open. Clicking its token resumes following.
+	if _pinned_unit_id == id and _follow_unit_id.is_empty():
+		_set_follow_unit(id)
+		_camera_touched = false
+		_camera_velocity = Vector3.ZERO
 
 
 ## 布阵态黄金全景居中构图：完整呈现 10×8 棋盘，底部为纯备战席留出洁净空间避免遮挡。
@@ -271,17 +301,24 @@ func _frame_deployment() -> void:
 	_clamp_camera()
 
 
+func _engagement_bounds() -> Rect2:
+	var bounds := Rect2()
+	for unit: Dictionary in snapshot.get("units", []):
+		if float(unit.get("hp", 0.0)) <= 0.0:
+			continue
+		var point: Vector2 = unit.get("position", Vector2.ZERO)
+		bounds = bounds.expand(point) if bounds.has_area() else Rect2(point, Vector2(.01, .01))
+	return bounds
+
+
 func _frame_combat() -> void:
-	view_zoom=HOME_ZOOM;view_pan=Vector2.ZERO
-	if snapshot.is_empty() or size.x<2 or size.y<2:return
-	var bounds:=Rect2();var first:=true
-	for unit in snapshot.get("units",[]):
-		if not unit is Dictionary or float(unit.get("hp",0))<=0:continue
-		var point: Vector2=unit.get("position",Vector2.ZERO)
-		if first:bounds=Rect2(point,Vector2(.01,.01));first=false
-		else:bounds=bounds.expand(point)
-	if first:_home_center=Vector2(_cols,_rows)*.5
-	else:_home_center=bounds.get_center()-Vector2(0,.18)
+	view_zoom = HOME_ZOOM
+	view_pan = Vector2.ZERO
+	if snapshot.is_empty() or size.x < 2 or size.y < 2:
+		return
+	var bounds := _engagement_bounds()
+	var first := not bounds.has_area()
+	_home_center = Vector2(_cols, _rows) * .5 if first else bounds.get_center() - Vector2(0, .18)
 	var base:=_base_board_rect();var cell:=base.size.x/maxi(1,_cols)
 	if not first:
 		var area:=bounds.size+Vector2(3.6,4.0)
@@ -291,8 +328,117 @@ func _frame_combat() -> void:
 	view_pan = target_center - (base.position + _home_center * cell - base.get_center()) * view_zoom - base.get_center()
 	_clamp_camera()
 
+## Includes unit silhouettes with extra room for overhead combat feedback.
+func _camera_hull(board: Rect2) -> Rect2:
+	var hull := Rect2()
+	var cell := board.size.x / maxi(1, _cols)
+	for unit: Dictionary in snapshot.get("units", []):
+		if float(unit.get("hp", 0.0)) <= 0.0:
+			continue
+		var point: Vector2 = unit.get("position", Vector2.ZERO)
+		var actor: AnimatedSprite2D = _sprites.get(unit.get("id",""))
+		var height := 1.1
+		var width := .58
+		var pose := point
+		if actor != null:
+			var visible_bounds: Rect2 = _figure_bounds.get(unit.get("visual",""), Rect2())
+			height = maxf(.45, float(actor.get_meta("head_height", 0.0)) / cell)
+			width = maxf(.35, visible_bounds.size.x * actor.scale.x / cell * .54)
+			pose = (actor.position - board.position) / cell
+		var body := Rect2(point - Vector2(width, height + .28), Vector2(width * 2.0, height + .57))
+		body = body.merge(Rect2(pose - Vector2(width, height + .28), body.size))
+		hull = hull.merge(body) if hull.has_area() else body
+	return hull
+
+
+func _keep_in_safe_frame(pan: Vector2, zoom: float, hull: Rect2, base: Rect2, safe: Rect2) -> Vector2:
+	var cell := base.size.x / maxi(1, _cols)
+	var local_origin := base.get_center() * (1.0 - zoom) + base.position * zoom
+	var minimum := safe.position - local_origin - hull.position * cell * zoom
+	var maximum := safe.end - local_origin - hull.end * cell * zoom
+	# At an unusual viewport aspect ratio, centre an axis that cannot fit.
+	return Vector2(clampf(pan.x,minimum.x,maximum.x) if minimum.x <= maximum.x else (minimum.x+maximum.x)*.5,
+		clampf(pan.y,minimum.y,maximum.y) if minimum.y <= maximum.y else (minimum.y+maximum.y)*.5)
+
+
+func _update_combat_camera(delta: float) -> void:
+	if not camera_enabled or not _combat_depth or _panning or _camera_touched or size.x < 2.0 or size.y < 2.0:
+		return
+	if _focus_tween != null and _focus_tween.is_running():
+		return
+	if not _follow_unit_id.is_empty() and (not _sprites.has(_follow_unit_id) or _was_dead.has(_follow_unit_id)):
+		_set_follow_unit("")
+	var base := _base_board_rect()
+	var board := _board_rect()
+	if not board.has_area():
+		return
+	var hull := _camera_hull(board)
+	if not hull.has_area():
+		return
+	var cell := base.size.x / maxi(1, _cols)
+	var safe := Rect2(size * Vector2(.055,.13),size * Vector2(.89,.69))
+	var loose := safe.grow_individual(size.x*.032, size.y*.065, size.x*.032, size.y*.046)
+	var interest := hull.get_center()
+	var preferred := interest
+	var followed: AnimatedSprite2D = _sprites.get(_follow_unit_id)
+	if followed != null:
+		preferred = (followed.position - board.position - Vector2(0.0,float(followed.get_meta("head_height",0.0))*.52)) / (cell*view_zoom)
+	var fit := minf(safe.size.x/(hull.size.x*cell), safe.size.y/(hull.size.y*cell))
+	var goal_zoom := clampf(fit, MIN_ZOOM, HOME_ZOOM)
+	if followed != null:
+		var reach := (preferred - hull.position).max(hull.end - preferred) * 2.0 * cell
+		var centred_fit := minf(safe.size.x / maxf(1.0,reach.x), safe.size.y / maxf(1.0,reach.y))
+		goal_zoom = maxf(goal_zoom * .78,minf(goal_zoom,centred_fit))
+	var goal_pan := safe.get_center() - base.get_center() - (base.position + preferred*cell-base.get_center())*goal_zoom
+	goal_pan = _keep_in_safe_frame(goal_pan, goal_zoom, hull, base, safe)
+	var current := Vector3(view_pan.x,view_pan.y,view_zoom)
+	var desired := Vector3(goal_pan.x,goal_pan.y,goal_zoom)
+	if followed == null and absf(desired.z-current.z) < .018 and Vector2(desired.x-current.x,desired.y-current.y).length_squared() < 20.25:
+		desired = current
+	var next := desired
+	if _motion_enabled and delta > 0.0:
+		# Analytic critically damped spring. Slow convergence on zoom-in avoids breathing.
+		var rate := 8.5 if followed != null or goal_zoom < view_zoom else 5.1
+		var displacement := current - desired
+		var residual := (_camera_velocity + displacement * rate) * delta
+		var decay := exp(-rate * delta)
+		next = desired + (displacement + residual) * decay
+		_camera_velocity = (_camera_velocity - residual * rate) * decay
+	else:
+		_camera_velocity = Vector3.ZERO
+	var emergency_fit := minf(loose.size.x/(hull.size.x*cell),loose.size.y/(hull.size.y*cell))
+	next.z = clampf(minf(next.z, emergency_fit), MIN_ZOOM, HOME_ZOOM)
+	var pan := _keep_in_safe_frame(Vector2(next.x,next.y),next.z,hull,base,loose)
+	if pan.distance_squared_to(view_pan) < .04 and absf(next.z - view_zoom) < .0006:
+		return
+	view_pan = pan
+	view_zoom = next.z
+	_reproject_animated_camera(board)
+	if interest.distance_squared_to(_lit_area.get_center()) > .55 or hull.size.distance_squared_to(_lit_area.size) > 1.0:
+		_lit_area = hull
+		if is_instance_valid(_effects):
+			_effects.set_combat_depth(true, hull.grow(1.65))
+
+
+func _reproject_animated_camera(previous: Rect2) -> void:
+	var board := _board_rect()
+	var ratio := board.size.x / previous.size.x
+	var cell := board.size.x / maxi(1,_cols)
+	for id: String in _sprites:
+		if not _sprite_targets.has(id):
+			continue
+		var actor: AnimatedSprite2D = _sprites[id]
+		actor.position = board.position + (actor.position - previous.position) * ratio
+		_sprite_targets[id] = board.position + (_sprite_targets[id] - previous.position) * ratio
+		actor.scale *= ratio
+		actor.set_meta("head_height",float(actor.get_meta("head_height",0.0))*ratio)
+		actor.set_meta("cell_size", cell)
+
+
 func zoom_at(factor: float,at: Vector2) -> void:
 	if not camera_enabled or snapshot.is_empty():return
+	_set_follow_unit("")
+	_camera_velocity = Vector3.ZERO
 	_camera_touched=true
 	var previous:=_board_rect()
 	var next:=clampf(view_zoom*factor,MIN_ZOOM,MAX_ZOOM)
@@ -308,6 +454,7 @@ func pan_by(delta: Vector2) -> void:
 		_focus_tween.kill()
 		_focus_tween = null
 	_set_follow_unit("")
+	_camera_velocity = Vector3.ZERO
 	_camera_touched=true
 	view_pan+=delta
 	_clamp_camera();_refresh_camera()
@@ -334,14 +481,6 @@ func _cancel_pan() -> void:
 	_left_drag_pending = false
 	_cancel_deploy_drag()
 	mouse_default_cursor_shape=Control.CURSOR_ARROW
-
-func _apply_shake_offset() -> void:
-	var offset := Vector2.ZERO if _panning else _shake_offset
-	if is_instance_valid(_actors):
-		_actors.position = offset
-	if is_instance_valid(_overlay):
-		_overlay.position = offset
-
 
 func _cancel_deploy_drag() -> void:
 	DeploymentPresenter._cancel_deploy_drag(self)
@@ -410,6 +549,17 @@ class CombatOverlay:
 	func _draw() -> void:
 		view._draw_combat_overlay(self)
 
+class CombatForeground:
+	extends Node2D
+	var view: Control
+
+	func _draw() -> void:
+		view._draw_combat_foreground(self)
+
+
+var _foreground: Node2D
+var _combat_depth := false
+var _foreground_plan: Dictionary = {}
 var _actors: Node2D
 var _overlay: Node2D
 var _figure_bounds: Dictionary = {}
@@ -417,6 +567,16 @@ var _sprite_targets: Dictionary = {}
 var _sprite_board_rect := Rect2()
 var _hit_marks: Dictionary = {}
 var _audio_unit_states := {}
+var _combat_cues: Array[Dictionary] = []
+var _collecting_combat_cues := false
+var _release_cues := {}
+var _bridge_surfaces := {}
+var _step_audio_surface := "step_soil"
+const SPECIAL_LANDINGS := {
+	"Humans/Ranger/Ballista": {"attack": "bolt_impact", "attack1": "bolt_impact", "attack2": "bolt_impact", "attack3": "bolt_impact"},
+	"Monsters/Undead/Lich": {"frost_cast": "ice_impact"},
+	"Monsters/Inferno/Hellhound": {"flame_breath": "ember_impact"},
+}
 var _spell_targets: Dictionary = {}
 var _impact_silhouette := preload("res://scripts/battle_art/impact_silhouette.gd").new()
 var _snapshot_age := 0.0
@@ -425,15 +585,28 @@ var _health_trails: Dictionary = {}
 var _popups: Array = []
 var _popup_seen: Dictionary = {}
 var _death_bursts: Array = []
-var _slash_arcs: Array = []
-var _scorch_marks: Array = []
+var _impact_particles: Array = []
+var _ground_impacts: Array = []
+var _impact_surfaces := {}
 var _step_dust: Array = []
 var _finisher_rings: Array = []
 var _finisher_slowmo := 0.0
 var _recoil: Dictionary = {}
+var _reactions: Dictionary = {}
+var _combat_units: Dictionary = {}
+var _combat_light := CombatLight.new()
+var _seen_combat_hits: Dictionary = {}
+
 var _step_cooldown: Dictionary = {}
 var _hitstop_remaining := 0.0
 var _hitstop_active := false
+var _impact_camera_cooldown := 0.0
+var _impact_camera_rank := 0
+var _impact_camera_weight := 0.0
+var _impact_camera_direction := Vector2.DOWN
+var _shake_rank := 0
+var _shake_direction := Vector2.DOWN
+var _step_surface := "dust"
 var _shake_amp := 0.0
 var _shake_phase := 0.0
 var _shake_offset := Vector2.ZERO
@@ -451,6 +624,7 @@ var _rows := 8
 ## gallery 是当前人类与魔物的全量美术目录，
 ## 居所与图鉴早就在用它，这里跟着用不会引入新的资源依赖。
 var _library := Library.new(true)
+var _projectile_art := preload("res://scripts/battle_art/projectile_art.gd").new(_library)
 ## 每个单位实际用的可见高度（像素），配合 sprite.scale 就能算出屏幕高度。
 ## 只给 unit_height() 用（"首领必须比杂兵大"这类断言需要它，目视之外没有别的口径）。
 var _figures: Dictionary = {}
@@ -483,11 +657,7 @@ var _final_emphasis_end := 0.0
 ## 动作就会被提前切走 —— 那是同一类"看不见攻击"的老毛病换个入口复发。
 var _attack_hold: Dictionary = {}
 
-## 一次出招在时间上跨 windup → backswing → cooldown 三个阶段。
-## 美术资源里 attack 是非循环的，通常 4 帧 @10fps ≈ 0.4 秒，而近战职业的
-## windup 是 0、后摇只有 0.15 秒：只按 phase 切动画的话，出招会在第一两帧就被切回 idle，
-## 玩家什么都看不到 —— "攻击动画没做出来效果"就是这么来的。
-## 所以出招不靠 phase，靠 Expedition 送来的出手流水号，一次播满整段。
+## 前摇推进到接触帧，出手流水号触发该帧和后续余势。
 const ATTACK_CANDIDATES = Specs.ATTACK_CANDIDATES
 const FLASH_LIFE = Specs.FLASH_LIFE
 ## 全战场统一像素密度标尺：50 逻辑像素高对应 FIGURE_CELLS 格，人类与魔物共享同一颗粒粗细与真实高矮差。
@@ -502,7 +672,13 @@ const ATTACK_MIN_HOLD = Specs.ATTACK_MIN_HOLD
 func set_snapshot(value: Dictionary) -> void:
 	var same_ending: bool = (value.get("finished", false) and snapshot.get("finished", false)
 		and value.get("stage_id") == snapshot.get("stage_id") and value.get("elapsed") == snapshot.get("elapsed"))
+	var was_paused := bool(snapshot.get("paused", false))
 	snapshot = value
+	if was_paused != bool(value.get("paused", false)):
+		if is_instance_valid(_effects):
+			_effects.motion_override = _motion_enabled and not value.get("paused", false)
+		for actor: AnimatedSprite2D in _sprites.values():
+			actor.speed_scale = 0.0 if value.get("paused", false) or _hitstop_active else 1.0
 	_sync_playback()
 	if value.get("settlement", {}).is_empty():
 		_final_falls.clear()
@@ -513,24 +689,38 @@ func set_snapshot(value: Dictionary) -> void:
 	_cols = int(map_data.get("width", _cols))
 	_rows = int(map_data.get("height", _rows))
 	var map_key:=str(map_data.get("id",""))+":"+str(_cols)+":"+str(_rows)
-	var wave_key := map_key + ":" + str(value.get("stage_id", ""))
+	var wave_key := map_key + ":" + str(value.get("stage_id", "")) + ":" + str(value.get("team", 0))
 	var wave := int(value.get("wave", 0))
 	var same_wave := wave_key == _wave_key and wave == _last_wave
 	if not same_wave:
+		var surface := ArtConfig.settings(map_data)
+		_step_surface = "snow" if surface.ground_cover == "frost" else ("wet" if ArtConfig.is_marsh_island(surface) else "dust")
+		_impact_camera_cooldown = 0.0
+		for actor in _sprites.values():
+			if actor is UnitCanvas.MovingSprite:
+				actor.previous_board_position = Vector2.INF
+		_release_cues.clear()
+		_index_step_surfaces(map_data, int(value.get("region", -1)))
 		_health_trails.clear()
 		_hit_marks.clear()
+		_combat_light.clear()
+		_seen_combat_hits.clear()
 		_popups.clear()
 		_death_bursts.clear()
-		_slash_arcs.clear()
-		_scorch_marks.clear()
+		_impact_particles.clear()
+		_ground_impacts.clear()
+		var has_board := int(map_data.get("width", 0)) > 0 and int(map_data.get("height", 0)) > 0
+		_impact_surfaces = VfxCanvas.impact_surfaces(_art.plan(map_data)) if has_board else {}
 		_step_dust.clear()
 		_finisher_rings.clear()
 		_finisher_slowmo = 0.0
 		_recoil.clear()
+		_reactions.clear()
 		_hitstop_remaining = 0.0
 		_set_hitstop_pause(false)
 		_shake_amp = 0.0
 		_shake_offset = Vector2.ZERO
+		_apply_world_shake()
 	if wave_key != _wave_key or wave < _last_wave or value.get("finished", false):
 		_arrival_remaining = 0.0
 	elif _motion_enabled and wave > _last_wave:
@@ -546,6 +736,13 @@ func set_snapshot(value: Dictionary) -> void:
 	_wave_key = wave_key
 	var next_phase := String(value.get("phase", "combat"))
 	var phase_changed := next_phase != _last_phase
+	var depth: bool = next_phase == "combat" and not value.get("finished", false)
+	var depth_changed := depth != _combat_depth
+	if depth_changed:
+		_combat_depth = depth
+		for sprite: AnimatedSprite2D in _sprites.values():
+			if sprite.material is ShaderMaterial:
+				sprite.material.set_shader_parameter("combat_depth", depth)
 	var prev_phase := _last_phase
 	_last_phase = next_phase
 	if next_phase != "deploy" and not _dragging_unit_id.is_empty():
@@ -553,6 +750,7 @@ func set_snapshot(value: Dictionary) -> void:
 	if map_key != _camera_map_key:
 		_camera_map_key = map_key
 		_sprite_board_rect = Rect2()
+		_camera_velocity = Vector3.ZERO
 		view_zoom = HOME_ZOOM
 		view_pan = Vector2.ZERO
 		_camera_touched = false
@@ -587,22 +785,37 @@ func set_snapshot(value: Dictionary) -> void:
 					_refresh_camera(), 0.0, 1.0, 0.30)
 			else:
 				camera_changed.emit(view_zoom)
+	if not same_wave or phase_changed or depth_changed:
+		_foreground_plan = _art.plan(map_data) if depth and _step_surface == "wet" else {}
+	if is_instance_valid(_effects) and (not same_wave or phase_changed or depth_changed):
+		_lit_area = _engagement_bounds()
+		_effects.set_combat_depth(depth, _lit_area.grow(1.65))
+	_collecting_combat_cues = true
 	_swings = snapshot.get("swings", {})
+	_impact_camera_rank = 0
+	_impact_camera_weight = -1.0
 	_sync_sprites()
-	var units_by_id := {}
+	_combat_units.clear()
 	var next_audio_states := {}
-	var audible: bool = same_wave and next_phase == "combat" and value.get("settlement", {}).is_empty() and MotionGuard.visible(self)
+	var audible: bool = same_wave and next_phase == "combat" and not value.get("paused", false) and value.get("settlement", {}).is_empty() and _combat_audio_visible()
 	for unit in value.get("units", []):
 		var id := _unit_key(unit)
-		units_by_id[id] = unit
-		var state := {"alive": float(unit.get("hp", 0)) > 0, "windup": unit.get("phase") == "windup", "swing": int(_swings.get(id, 0))}
+		_combat_units[id] = unit
+		var state := {"animation": _actions.get(id, &""), "phase": unit.get("phase", ""), "alive": float(unit.get("hp", 0)) > 0, "windup": unit.get("phase") == "windup", "swing": int(_swings.get(id, 0))}
 		if audible and _audio_unit_states.has(id):
 			_play_unit_transition(unit, _audio_unit_states[id], state)
 		next_audio_states[id] = state
 	_audio_unit_states = next_audio_states
+	var effects_active: bool = next_phase == "combat" and value.get("settlement", {}).is_empty() and MotionGuard.visible(self)
+	if effects_active and _combat_depth:
+		_combat_light.publish(self, snapshot.get("projectiles", []))
 	# 同一命中在多个快照里保留余晖，只在首次出现或寿命回升时触发闪光。
 	var observed: Dictionary = {}
 	var fresh_hits := {}
+	var damage_by_contact := {}
+	for damage in snapshot.get("damage_popups", []):
+		if damage is Dictionary and int(damage.get("release_tick", -1)) >= 0:
+			damage_by_contact[_impact_contact(damage)] = damage
 	_spell_targets.clear()
 	for hit in snapshot.get("hits", []):
 		if not hit is Dictionary:continue
@@ -611,43 +824,105 @@ func set_snapshot(value: Dictionary) -> void:
 		var life:=float(hit.get("life",0.0))
 		if life<=0.0:continue
 		if hit.get("kind") == "fireball":
-			var fb_key: Variant = _hit_key(hit)
-			if not _hit_marks.has(fb_key):
-				_add_shake(3.6)
-				_trigger_hitstop(0.036)
-				_play_combat_sound("fireball_boom", -16.0)
-				_spawn_scorch(hit.get("position", Vector2.ZERO), float(hit.get("aoe_radius", 1.1)))
-			observed[fb_key] = {"life": life, "fireball": true}
+			var previous_mark: Dictionary = _hit_marks.get(key, {})
+			var art: Dictionary = previous_mark.get("art", {})
+			if previous_mark.is_empty():
+				art = _projectile_art.resolve(self, hit)
+			var fresh := previous_mark.is_empty() and _consume_combat_hit(hit, key) and effects_active
+			if fresh:
+				_combat_light.impact(key, hit, art, hit.position, 0.0)
+				var direction := _hit_direction(hit)
+				var heavy := bool(hit.get("heavy", false))
+				if heavy:
+					var boss: bool = _combat_units.get(hit.get("source_id", ""), {}).get("boss", false)
+					VfxCanvas.offer_impact_camera(self, 2 if boss else 1, float(hit.get("weight", 1.0)), direction)
+				VfxCanvas.spawn_impact(self, hit, hit.get("position", Vector2.ZERO), Vector2.ZERO, art.get("pigment", Color("#edaa61")), art.get("shape", "wisp"))
+				var cue := _landing_cue(hit, art.get("sound", "fireball_boom"))
+				var empty_ground: bool = hit.has("recipients") and hit.recipients.is_empty()
+				_play_combat_sound("ground_puff" if empty_ground else cue, -28.0 if empty_ground else -18.0, hit.position)
+				var burns: bool = art.get("burns", true)
+				if heavy or burns or art.get("contact") == "water":
+					VfxCanvas.spawn_ground_impact(self, hit.position, direction, float(hit.get("aoe_radius", .5)) * .55, burns)
+			var duration := float(hit.get("duration", 0.50))
+			var previous_age := float(previous_mark.get("age", 0.0 if fresh else duration))
+			observed[key] = {"life":life, "fireball":true, "art":art,
+				"age":maxf(previous_age, duration - life)}
 			for recipient in hit.get("recipients", []):
+				if fresh:
+					var unit: Dictionary = _combat_units.get(recipient, {})
+					if not unit.is_empty():
+						var radial: Vector2 = (unit.position - hit.position) * _cell_size()
+						var direction := radial.normalized() if radial.length_squared() > 0.01 else _hit_direction(hit)
+						var heavy: bool = recipient in hit.get("heavy_recipients", [])
+						VfxCanvas.react(self, recipient, direction, heavy, art.get("contact", "blunt"))
+						fresh_hits[recipient] = true
 				var previous: Dictionary = _spell_targets.get(recipient, {})
 				if life > float(previous.get("life", 0.0)):
 					_spell_targets[recipient] = hit
 			continue
 		var mark: Dictionary=_hit_marks.get(key,{})
-		if mark.is_empty() or life>float(mark.life)+.0001:
+		if mark.is_empty() or (not hit.has("serial") and life > float(mark.life) + .0001):
 			var incoming:=_hit_direction(hit)
 			var source: AnimatedSprite2D=_sprites.get(str(hit.get("source_id","")))
 			var cool: bool = _tints.get(str(hit.get("source_id","")),RED_TINT)==BLUE_TINT
-			var cut := _swing_tangent(source,incoming)
-			mark={"incoming":incoming,"cut":cut,"cool":cool}
-			if not target.is_empty():
+			var source_visual := String(hit.get("source_visual", ""))
+			if source_visual.is_empty() and source:
+				source_visual = source.get_meta("visual", "")
+			var action: StringName = source.animation if source else &""
+			if hit.has("release_index") and not source_visual.is_empty():
+				action = _projectile_art.attack(source_visual, int(hit.release_index))
+			var cut := VfxCanvas._swing_tangent(self, source, incoming, action)
+			var cell := _cell_size()
+			var foot: Vector2 = hit.get("position", Vector2.ZERO)
+			var contact := VfxCanvas._body_contact(self, target, foot * cell, incoming, cell) / cell
+			mark={"incoming":incoming,"cut":cut,"cool":cool,"contact":contact}
+			var fresh := _consume_combat_hit(hit, key) and effects_active
+			if not fresh:
+				mark.age = float(snapshot.get("hit_life", 0.26))
+			if not target.is_empty() and fresh:
 				fresh_hits[target] = true
 				var hkind := String(hit.get("kind", "melee"))
-				if _sprites.has(target):
-					_flash[target] = FLASH_LIFE
-					_sprites[target].set_meta("impact_direction",incoming)
-					_sprites[target].material.set_shader_parameter("impact_from",-incoming)
-					# Directional hit knockback recoil (visual-only, springs back smoothly).
-					_recoil[target] = incoming * (6.5 if hkind == "melee" else 4.2)
 				if hkind == "melee":
-					_spawn_slash_arc(target, hit.get("position", Vector2.ZERO), incoming, cut, cool)
-					var armored: bool = units_by_id.get(target, {}).get("class_id") == "tank"
-					_play_combat_sound("armor_hit" if armored else "blade_hit", -21.0)
+					var recipe := VfxCanvas.melee_art(source_visual, action)
+					var effect: String = recipe.get("effect", "")
+					contact = VfxCanvas.melee_contact(self, source, action, recipe, target, contact * cell, incoming, cell) / cell
+					mark["contact"] = contact
+					mark["melee_effect"] = effect
+					mark["material"] = VfxCanvas.melee_material(effect)
+					if recipe.has("pigment"):
+						mark["pigment"] = Color(recipe.pigment)
 				else:
-					_play_combat_sound("arrow_hit", -22.0)
-		mark.life=life
-		observed[key]=mark
+					var art := _projectile_art.resolve(self, hit)
+					mark["art"] = art
+					mark["material"] = art.get("contact", "shaft")
+					mark["contact_age"] = 0.0
+					if art.get("style") == "trap":
+						contact = foot
+						mark["contact"] = foot
+						VfxCanvas.spawn_ground_impact(self, foot, incoming, .25, false)
+					mark["approach"] = VfxCanvas.projectile_approach(self, hit, contact, incoming)
+				_play_impact(hit, _combat_units, damage_by_contact.get(_impact_contact(hit), {}), mark.get("art", {}))
+				VfxCanvas.react(self, target, incoming, bool(hit.get("heavy", false)), mark.material, cut)
+				_combat_light.impact(key, hit, mark.get("art", {}), Vector2(contact.x, foot.y), maxf(0.0, foot.y - contact.y))
+				var tint := VfxCanvas.contact_color(mark.material, Color("#d4e7e9") if cool else Color("#ffe6b5"))
+				var art: Dictionary = mark.get("art", {})
+				var scatter := cut if hkind == "melee" and mark.material in ["blade", "claw"] else incoming
+				VfxCanvas.spawn_impact(self, hit, contact, scatter,
+					mark.get("pigment", art.get("pigment", tint)), VfxCanvas.contact_shape(mark.material))
+				if hit.get("heavy", false):
+					var boss: bool = _combat_units.get(hit.get("source_id", ""), {}).get("boss", false)
+					VfxCanvas.offer_impact_camera(self, 2 if boss else 1, float(hit.get("weight", 1.0)), incoming)
+					if hkind == "melee":
+						VfxCanvas.spawn_ground_impact(self, foot, incoming, .32, mark.material == "fire")
+		mark.life = life
+		mark.age = maxf(float(mark.get("age", 0.0)), float(snapshot.get("hit_life", 0.26)) - life)
+		observed[key] = mark
+	if snapshot.get("finished", false):
+		_hitstop_remaining = 0.0
+		_set_hitstop_pause(false)
+	VfxCanvas.apply_impact_camera(self)
 	_hit_marks=observed
+	_update_combat_lighting(0.0)
 	var live_trails := {}
 	for unit in snapshot.get("units",[]):
 		if not unit is Dictionary:continue
@@ -663,48 +938,145 @@ func set_snapshot(value: Dictionary) -> void:
 		trail.current=ratio;live_trails[id]=trail
 	_health_trails=live_trails
 	_ingest_damage_popups(value)
+	_flush_combat_cues()
 	_apply_tint()
 	queue_redraw()
 	if is_instance_valid(_overlay):_overlay.queue_redraw()
+	queue_redraw()
 
 
-func _play_combat_sound(kind: String, db: float) -> void:
-	if MotionGuard.visible(self) and snapshot.get("settlement", {}).is_empty():
-		sfx_requested.emit(kind, db)
+func _impact_contact(event: Dictionary) -> String:
+	return "%s/%s/%d" % [event.get("source_id", ""), event.get("target_id", ""), int(event.get("release_tick", -1))]
+
+
+func _play_impact(hit: Dictionary, units: Dictionary, damage: Dictionary, art: Dictionary) -> void:
+	var target: Dictionary = units.get(hit.get("target_id", ""), {})
+	var source: Dictionary = units.get(hit.get("source_id", ""), {})
+	var melee: bool = hit.get("kind", "melee") == "melee"
+	var armored: bool = target.get("class_id") == "tank"
+	var ordinary := ("armor_hit" if armored else "blade_hit") if melee else "arrow_hit"
+	var cue := _landing_cue(hit, art.get("sound", ordinary))
+	var db := -23.0 if melee else -24.0
+	var fraction := float(damage.get("amount", 0.0)) / maxf(1.0, float(target.get("max_hp", 100.0)))
+	var heavy := bool(hit.get("heavy", false)) or bool(damage.get("lethal", false)) or fraction >= (0.055 if target.get("boss", false) else 0.24)
+	if heavy:
+		if cue == ordinary:
+			cue = "boss_impact" if source.get("boss", false) else "heavy_hit"
+		db = -17.5 if source.get("boss", false) else -19.0
+	_play_combat_sound(cue, db, target.get("position", hit.get("position", Vector2.INF)))
+
+
+func _flush_combat_cues() -> void:
+	_collecting_combat_cues = false
+	_combat_cues.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if a.priority == b.priority:
+			return a.db > b.db
+		return a.priority > b.priority)
+	for cue in _combat_cues:
+		sfx_requested.emit(cue.kind, cue.db, cue.side)
+	_combat_cues.clear()
+
+
+func _play_combat_sound(kind: String, db: float, position := Vector2.INF) -> void:
+	if _combat_audio_visible() and snapshot.get("settlement", {}).is_empty():
+		var side := _sound_side(position)
+		if _collecting_combat_cues:
+			_combat_cues.append({"kind": kind, "db": db, "side": side, "priority": BattleAudio.battle_priority(kind)})
+		else:
+			sfx_requested.emit(kind, db, side)
+
+
+func _combat_audio_visible() -> bool:
+	return MotionGuard.visible(self) and (DisplayServer.get_name() == "headless" or get_window().mode != Window.MODE_MINIMIZED)
+
+
+func _sound_side(position: Vector2) -> int:
+	if not position.is_finite() or size.x <= 0.0:
+		return 0
+	var screen_x := _board_rect().position.x + position.x * _cell_size().x
+	var relative := screen_x / size.x
+	if relative < 0.42:
+		return -1
+	return 1 if relative > 0.58 else 0
 
 
 func _play_unit_transition(unit: Dictionary, prior: Dictionary, state: Dictionary) -> void:
 	if not prior.alive:
 		return
+	var position: Vector2 = unit.get("position", Vector2.INF)
 	var boss := bool(unit.get("boss", false))
 	if not state.alive:
 		if boss:
-			sfx_requested.emit("boss_down", -15.5)
+			_play_combat_sound("boss_down", -15.5, position)
 		elif unit.get("team") == "red":
-			sfx_requested.emit("ally_down", -17.0)
+			_play_combat_sound("ally_down", -17.0, position)
 		else:
-			sfx_requested.emit("unit_down", -20.0)
+			_play_combat_sound("unit_down", -25.0, position)
 		return
-	if boss and state.windup and not prior.windup:
-		sfx_requested.emit("boss_windup", -19.0)
+	if boss and state.windup and not prior.windup and unit.get("class_id") in ["archer", "mage"]:
+		_play_combat_sound("boss_windup", -19.0, position)
 	if state.swing <= prior.swing:
+		if state.phase == "moving" and prior.phase != "moving" and _grounded_movement(state.animation) \
+			and (boss or unit.get("class_id") == "tank" or float(unit.get("move_speed", 1.0)) >= 1.35):
+			_play_ground_step(position)
 		return
 	var action := String(_actions.get(_unit_key(unit), "attack"))
+	var visual := String(unit.get("visual", ""))
+	var release_tick := int(snapshot.get("swing_ticks", {}).get(_unit_key(unit), -1))
+	_record_landing(_unit_key(unit), release_tick, visual, action)
 	var kind := CharacterFoley.cue(String(unit.get("visual", "")), "attack" if action == "idle" or action.is_empty() else action)
 	if not kind.is_empty():
 		if boss and unit.get("class_id") in ["warrior", "tank"]:
-			sfx_requested.emit("boss_windup", -19.0)
-		sfx_requested.emit(kind, -17.5)
+			_play_combat_sound("boss_windup", -19.0, position)
+		_play_combat_sound(kind, -22.0 if action in ["attack", "attack1", "idle", ""] else -19.0, position)
 		return
 	match unit.get("class_id"):
-		"archer": sfx_requested.emit("bow_release", -19.0)
-		"mage": sfx_requested.emit("flame_cast", -20.0)
+		"archer": _play_combat_sound("bow_release", -19.0, position)
+		"mage": _play_combat_sound("flame_cast", -20.0, position)
 		"tank", "warrior":
 			if boss:
 				# Melee releases immediately. Accent contact instead of anticipating it.
-				sfx_requested.emit("boss_windup", -19.0)
+				_play_combat_sound("boss_windup", -19.0, position)
 			else:
-				sfx_requested.emit("blade_sweep", -23.0)
+				_play_combat_sound("blade_sweep", -23.0, position)
+
+
+func _record_landing(source: String, tick: int, visual: String, action: String) -> void:
+	var cue: String = SPECIAL_LANDINGS.get(visual, {}).get(action, "")
+	if tick < 0 or cue.is_empty():
+		return
+	if _release_cues.size() >= 128:
+		_release_cues.erase(_release_cues.keys()[0])
+	_release_cues["%s:%d" % [source, tick]] = cue
+
+
+func _landing_cue(hit: Dictionary, fallback: String) -> String:
+	var source := String(hit.get("source_id", ""))
+	return _release_cues.get("%s:%d" % [source, int(hit.get("release_tick", -1))], fallback)
+
+
+func _index_step_surfaces(map_data: Dictionary, region: int) -> void:
+	var art := ArtConfig.settings(map_data)
+	_step_audio_surface = "step_soil"
+	if art.ground_cover == "frost" or region == 7:
+		_step_audio_surface = "step_snow"
+	elif art.dressing == "marsh" or region == 3:
+		_step_audio_surface = "step_water"
+	_bridge_surfaces.clear()
+	for bridge in art.bridges:
+		var cue := "step_stone" if bridge.style == "stone" else "step_bridge_wood"
+		for cell in ArtConfig.bridge_cells(bridge):
+			_bridge_surfaces[cell] = cue
+
+
+func _grounded_movement(animation: StringName) -> bool:
+	return animation in [&"run", &"walk", &"runfast", &"run_fast", &"move", &"crawl", &"slither"]
+
+
+func _play_ground_step(position: Vector2) -> void:
+	if position.is_finite():
+		var cell := Vector2i(position.floor())
+		_play_combat_sound(_bridge_surfaces.get(cell, _step_audio_surface), -28.0, position)
 
 
 func _add_shake(strength: float) -> void:
@@ -719,14 +1091,6 @@ func _set_hitstop_pause(paused: bool) -> void:
 	VfxCanvas._set_hitstop_pause(self, paused)
 
 
-func _spawn_slash_arc(target_id: String, world_pos: Vector2, incoming: Vector2, cut: Vector2, cool: bool) -> void:
-	VfxCanvas._spawn_slash_arc(self, target_id, world_pos, incoming, cut, cool)
-
-
-func _spawn_scorch(world_pos: Vector2, radius: float) -> void:
-	VfxCanvas._spawn_scorch(self, world_pos, radius)
-
-
 func _ingest_damage_popups(value: Dictionary) -> void:
 	VfxCanvas._ingest_damage_popups(self, value)
 
@@ -736,7 +1100,14 @@ func _spawn_death_burst(unit: Dictionary) -> void:
 
 
 func _process(delta: float) -> void:
+	if snapshot.get("paused", false):
+		return
+	_impact_camera_cooldown = maxf(0.0, _impact_camera_cooldown - delta)
 	_snapshot_age += delta
+	for mark: Dictionary in _hit_marks.values():
+		mark.age = float(mark.age) + delta
+		if mark.has("contact_age"):
+			mark.contact_age = float(mark.contact_age) + delta
 	_arrival_remaining = maxf(0.0, _arrival_remaining - delta)
 	if _motion_enabled:_art_clock += delta
 	if snapshot.is_empty():return
@@ -750,10 +1121,9 @@ func _process(delta: float) -> void:
 		if _hitstop_remaining <= 0.0:
 			_set_hitstop_pause(false)
 		else:
-			if _shake_amp > 0.12:
-				_shake_phase += delta * 76.0
-				_shake_offset = Vector2(roundf(sin(_shake_phase) * _shake_amp), roundf(cos(_shake_phase * 1.37) * _shake_amp * 0.7))
-			_apply_shake_offset()
+			_update_combat_camera(delta)
+			_update_impact_shake(delta)
+			_update_combat_lighting(delta)
 			_apply_tint()
 			queue_redraw()
 			if is_instance_valid(_overlay):_overlay.queue_redraw()
@@ -776,20 +1146,13 @@ func _process(delta: float) -> void:
 			sprite.offset = base_off + rec * inv_scale
 		else:
 			sprite.offset = base_off
-	# 持续柔滑跟镜（左下命牌点选后跟随目标移动，目标阵亡或手动拖镜自动解除）
-	if not _follow_unit_id.is_empty() and camera_enabled and not _panning and not is_deploying() and (_focus_tween == null or not _focus_tween.is_running()):
-		if _sprites.has(_follow_unit_id) and not _was_dead.has(_follow_unit_id):
-			var fsp: AnimatedSprite2D = _sprites[_follow_unit_id]
-			if is_instance_valid(fsp):
-				var desired_delta := size * 0.5 - fsp.position
-				if desired_delta.length_squared() > 4.0:
-					view_pan += desired_delta * (1.0 - exp(-delta * 8.0))
-					_clamp_camera()
-					_sync_sprites()
-					if is_instance_valid(_effects) and not snapshot.is_empty():
-						_effects.sync(snapshot.get("map", {}), _board_rect(), "art")
-		else:
-			_set_follow_unit("")
+	_update_combat_camera(delta)
+	_update_combat_lighting(delta)
+	for id in _reactions.keys():
+		var reaction: Dictionary = _reactions[id]
+		reaction.age = float(reaction.age) + delta
+		if reaction.age >= reaction.duration:
+			_reactions.erase(id)
 	for trail in _health_trails.values():
 		trail.hit_time=maxf(0.0,float(trail.hit_time)-delta)
 		trail.hold=maxf(0.0,float(trail.hold)-delta)
@@ -806,14 +1169,14 @@ func _process(delta: float) -> void:
 		_death_bursts[i]["age"] = float(_death_bursts[i]["age"]) + delta
 		if float(_death_bursts[i]["age"]) >= float(_death_bursts[i]["duration"]):
 			_death_bursts.remove_at(i)
-	for i in range(_slash_arcs.size() - 1, -1, -1):
-		_slash_arcs[i]["age"] = float(_slash_arcs[i]["age"]) + delta
-		if float(_slash_arcs[i]["age"]) >= float(_slash_arcs[i]["duration"]):
-			_slash_arcs.remove_at(i)
-	for i in range(_scorch_marks.size() - 1, -1, -1):
-		_scorch_marks[i]["age"] = float(_scorch_marks[i]["age"]) + delta
-		if float(_scorch_marks[i]["age"]) >= float(_scorch_marks[i]["duration"]):
-			_scorch_marks.remove_at(i)
+	for i in range(_impact_particles.size() - 1, -1, -1):
+		_impact_particles[i]["age"] = float(_impact_particles[i]["age"]) + delta
+		if float(_impact_particles[i]["age"]) >= float(_impact_particles[i]["duration"]):
+			_impact_particles.remove_at(i)
+	for i in range(_ground_impacts.size() - 1, -1, -1):
+		_ground_impacts[i]["age"] = float(_ground_impacts[i]["age"]) + delta
+		if float(_ground_impacts[i]["age"]) >= float(_ground_impacts[i]["duration"]):
+			_ground_impacts.remove_at(i)
 	for i in range(_step_dust.size() - 1, -1, -1):
 		_step_dust[i]["age"] = float(_step_dust[i]["age"]) + delta
 		if float(_step_dust[i]["age"]) >= float(_step_dust[i]["duration"]):
@@ -835,14 +1198,7 @@ func _process(delta: float) -> void:
 		_step_cooldown[sid] = float(_step_cooldown[sid]) - delta
 		if float(_step_cooldown[sid]) <= 0.0:
 			_step_cooldown.erase(sid)
-	if _motion_enabled and _shake_amp > 0.12:
-		_shake_amp = maxf(0.0, _shake_amp - delta * 18.0)
-		_shake_phase += delta * 64.0
-		_shake_offset = Vector2(roundf(sin(_shake_phase) * _shake_amp), roundf(cos(_shake_phase * 1.37) * _shake_amp * 0.7))
-	else:
-		_shake_amp = 0.0
-		_shake_offset = Vector2.ZERO
-	_apply_shake_offset()
+	_update_impact_shake(delta)
 	for id in _attack_hold.keys():
 		_attack_hold[id]=float(_attack_hold[id])-delta
 		if float(_attack_hold[id])<=0.0:
@@ -855,6 +1211,43 @@ func _process(delta: float) -> void:
 	if is_instance_valid(_overlay):_overlay.queue_redraw()
 
 
+func _update_impact_shake(delta: float) -> void:
+	if _motion_enabled and not _panning and _shake_amp > 0.12:
+		_shake_amp = maxf(0.0, _shake_amp - delta * 18.0)
+		_shake_phase += delta * 54.0
+		var along := _shake_direction * sin(_shake_phase)
+		var across := _shake_direction.orthogonal() * sin(_shake_phase * .83) * .28
+		_shake_offset = ((along + across) * _shake_amp).round()
+	else:
+		_shake_amp = 0.0
+		_shake_offset = Vector2.ZERO
+	_apply_world_shake()
+
+
+func _consume_combat_hit(hit: Dictionary, key: Variant) -> bool:
+	if not hit.has("serial"):
+		return true
+	if _seen_combat_hits.has(key):
+		return false
+	_seen_combat_hits[key] = true
+	return true
+
+
+func _update_combat_lighting(delta: float) -> void:
+	if not is_instance_valid(_effects):
+		return
+	if not _combat_depth or not snapshot.get("settlement", {}).is_empty() or not MotionGuard.visible(self):
+		_combat_light.clear()
+		_reactions.clear()
+		_flash.clear()
+		_effects.set_combat_lights(0, _combat_light.positions, _combat_light.colors)
+		return
+	if _combat_light.tracks.is_empty() and not snapshot.get("projectiles", []).is_empty():
+		_combat_light.publish(self, snapshot.projectiles)
+	_combat_light.update(self, delta)
+	_effects.set_combat_lights(_combat_light.lights.size(), _combat_light.positions, _combat_light.colors)
+
+
 func _set_actor_light(ambient: Vector3, frost: float, key: Vector3, elevation: float) -> void:
 	UnitCanvas._set_actor_light(self, ambient, frost, key, elevation)
 
@@ -864,11 +1257,22 @@ func _apply_tint() -> void:
 
 
 func clear() -> void:
+	_camera_velocity = Vector3.ZERO
+	_base_layout_key = Vector2.ZERO
+	_base_layout_map = {}
+	_lit_area = Rect2()
+	_combat_depth = false
+	_foreground_plan = {}
+	_combat_units.clear()
+	_seen_combat_hits.clear()
 	snapshot = {}
+	_update_combat_lighting(0.0)
 	_sync_playback()
 	if is_instance_valid(_effects):
 		_effects.sync({}, Rect2(), "art")
 	_audio_unit_states.clear()
+	_release_cues.clear()
+	_bridge_surfaces.clear()
 	_wave_key = ""
 	_last_wave = -1
 	_arrival_remaining = 0.0
@@ -895,15 +1299,16 @@ func clear() -> void:
 	_figures.clear();_sprite_targets.clear();_health_trails.clear();_hit_marks.clear();_spell_targets.clear()
 	_sprite_board_rect = Rect2()
 	_popups.clear();_popup_seen.clear();_death_bursts.clear()
-	_slash_arcs.clear();_scorch_marks.clear();_step_dust.clear();_finisher_rings.clear();_finisher_slowmo = 0.0;_finisher_flash = 0.0;_recoil.clear();_step_cooldown.clear()
+	_impact_camera_cooldown = 0.0
+	_impact_surfaces.clear()
+	_impact_particles.clear();_ground_impacts.clear();_step_dust.clear();_finisher_rings.clear();_finisher_slowmo = 0.0;_finisher_flash = 0.0;_recoil.clear();_step_cooldown.clear()
 	_hovered_unit_id = "";_focused_unit_id = "";_pinned_unit_id = ""
 	pinned_unit_changed.emit("")
 	_path_cache_key = "";_path_cache.clear()
 	if _focus_tween != null:_focus_tween.kill();_focus_tween = null
 	_hitstop_remaining = 0.0;_set_hitstop_pause(false)
 	_shake_amp = 0.0;_shake_offset = Vector2.ZERO
-	if is_instance_valid(_actors):_actors.position = Vector2.ZERO
-	if is_instance_valid(_overlay):_overlay.position = Vector2.ZERO
+	_apply_world_shake()
 	_impact_silhouette.masks.clear()
 	if is_instance_valid(_overlay):_overlay.queue_redraw()
 	queue_redraw()
@@ -1049,12 +1454,12 @@ func _draw_deployment_overlay(canvas: CanvasItem, cell: Vector2) -> void:
 	DeploymentPresenter._draw_deployment_overlay(self, canvas, cell)
 
 
-func _draw_scorch_marks(cell: Vector2) -> void:
-	VfxCanvas._draw_scorch_marks(self, cell)
+func _draw_ground_impacts(cell: Vector2) -> void:
+	VfxCanvas._draw_ground_impacts(self, cell)
 
 
-func _draw_unit_rings(cell: Vector2) -> void:
-	UnitCanvas._draw_unit_rings(self, cell)
+func _draw_unit_focus(cell: Vector2) -> void:
+	UnitCanvas._draw_unit_focus(self, cell)
 
 
 ## 只读计算指定单位（我方或敌方）当前的真实寻路移动轨迹，完全复用点圆战斗内核的 Terrain + Hurt 规则。
@@ -1093,14 +1498,27 @@ func _draw_arrivals(cell: Vector2) -> void:
 func _draw_wave_pause(cell: Vector2) -> void:
 	VfxCanvas._draw_wave_pause(self, cell)
 
+func _apply_world_shake() -> void:
+	for layer: Node2D in [_effects, _actors, _foreground, _overlay]:
+		if is_instance_valid(layer):
+			layer.position = Vector2.ZERO if _panning else _shake_offset
+
+
+func _draw_combat_foreground(canvas: CanvasItem) -> void:
+	if _combat_depth and not _settlement_actors_hidden:
+		VfxCanvas.draw_foreground(self, canvas)
+
+
 func _draw() -> void:
+	if is_instance_valid(_foreground):
+		_foreground.queue_redraw()
 	if snapshot.is_empty():
 		if is_instance_valid(_effects):_effects.visible=false
 		return
 	var use_effects: bool=is_instance_valid(_effects) and _effects.sync(snapshot.get("map",{}),_board_rect(),"art")
 	if not use_effects:
 		draw_rect(Rect2(Vector2.ZERO,size),Color("E8DFC8"))
-		_art.draw(self,snapshot.get("map",{}),_board_rect(),false,"art",_effects.clock if is_instance_valid(_effects) else _art_clock)
+		_art.draw(self,snapshot.get("map",{}),Rect2(_board_rect().position + _shake_offset, _board_rect().size),false,"art",_effects.clock if is_instance_valid(_effects) else _art_clock)
 	var cell:=_cell_size()
 	if is_deploying():
 		var occupied := {}
@@ -1118,18 +1536,22 @@ func _draw() -> void:
 		ArtRenderer.draw_deployment_zone(self, snapshot.get("map", {}), _board_rect(), _art_clock if _motion_enabled else 0.0, any_drag, drag_fixed, _drag_hover_cell, bool(hstate.valid), bool(hstate.swap), occupied)
 	if not _settlement_actors_hidden:
 		_draw_arrivals(cell)
-		_draw_scorch_marks(cell)
+		draw_set_transform(_shake_offset)
+		_draw_ground_impacts(cell)
 		_draw_step_dust(cell)
 		_draw_unit_shadows(cell)
-		_draw_unit_rings(cell)
+		draw_set_transform(_shake_offset)
+		_draw_unit_focus(cell)
 		_draw_hover_movement_path(cell)
 		_draw_wave_pause(cell)
 		_draw_spell_ground(cell)
 		_draw_final_falls(cell)
+		draw_set_transform(_shake_offset)
 		for unit in snapshot.get("units",[]):
 			if not unit is Dictionary or _sprites.has(_unit_key(unit)) or float(unit.get("hp",0.0))<=0.0:continue
 			var at:=_board_rect().position+_unit_center(unit,cell)
 			draw_circle(at-Vector2(0,cell.y*.22),cell.y*.18,FALLBACK_RED if String(unit.get("team","red"))=="red" else FALLBACK_BLUE)
+	draw_set_transform(Vector2.ZERO)
 	if is_instance_valid(_overlay):_overlay.queue_redraw()
 
 func _unit_key(unit: Dictionary) -> String:
