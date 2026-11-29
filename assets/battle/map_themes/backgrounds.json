@@ -1,0 +1,15 @@
+{
+  "environment/washi_sky": "field/shrine/vista",
+  "environment/spring_mist": "field/spring_shrine/vista",
+  "environment/summer_peaks": "field/summer_grove/vista",
+  "environment/autumn_mountains": "field/autumn_court/vista",
+  "environment/winter_mountains": "field/winter_shrine/vista",
+  "environment/reed_mist": "ferry/backwater",
+  "environment/karst_ink": "field/fungal_karst/vista",
+  "environment/quartz_haze": "field/crystal_depths/vista",
+  "environment/frost_forest_ink": "field/frost_forest/vista",
+  "environment/snow_pass_ink": "field/snow_pass/vista",
+  "environment/basalt_ink": "field/basalt_rift/vista",
+  "environment/ashen_ink": "field/ashen_fortress/vista",
+  "environment/river_sanctuary_ink": "field/river_sanctuary/vista"
+}

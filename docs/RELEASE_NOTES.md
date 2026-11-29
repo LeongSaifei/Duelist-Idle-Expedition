@@ -77,7 +77,7 @@
 
 - **角色重绘与灵宠归档**：完成 31 位后期人类角色、37 号人类影刃及 41 只后期魔物（含附属特效）的简约像素重绘并接入游戏；停用并完整归档 28 位灵宠至 `archive/retired_familiars_20261111/`；`sprite_list.xlsx` 与 `sync_character_names.py` 成为全项目正式名唯一来源。详见 [美术资料](animation/README.md)。
 - **远征 50 关与路线美术**：正式远征扩展为 10 区域 50 关、50 张独立地标与 10 组连续过渡的路线地貌。详见 [远征整备](UI/expedition-preparation.md) 与 [远征 50 关美术库](UI/expedition-art-catalog.md)。
-- **战斗表现与地图美术编辑器**：引入正式远征镜头、体型标尺、细血条、受击反馈、波次地表痕迹与共享地形着色；新增 `combat_preview.tscn` 与 `map_art_editor.tscn`。详见 [战斗表现](battle/COMBAT_PRESENTATION.md) 与 [关卡美术编辑器](battle/MAP_ART_EDITOR.md)。
+- **战斗表现与地图美术编辑器**：引入正式远征镜头、体型标尺、细血条、受击反馈、波次地表痕迹与共享地形着色；新增 `combat_preview.tscn` 与 `map_art_editor.tscn`。详见 [战斗表现](battle/COMBAT_PRESENTATION.md) 与 [已归档的关卡美术编辑器](../archive/battle/game_only_assets_20261129/docs/battle/MAP_ART_EDITOR.md)。
 - **字体、本阵与界面复查**：UI 字体统一迁移至随包打包的 Noto Sans SC；新增 Lv.1–39 原创本阵建筑、资源图标组件、离线收益卡片、设置页重构与 50 张人物插画身份校正；macOS 启动脚本移至根目录 `Start-Game.command`。详见 [字体规范](UI/typography.md) 与 [UI 复查修正（已归档）](../archive/docs/ui/ui-refinement-20261108.md)。
 
 ## 2026-11-01 · 本阵总览重设计与营地共享光照

@@ -4,9 +4,8 @@ const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const Scenery = preload("res://scripts/views/expedition/expedition_scenery.gd")
 const Marker=preload("res://scripts/views/expedition/expedition_route_marker.gd")
-const SKY=preload("res://assets/backgrounds/frames/expedition/mountain_valley.png")
-const LANDSCAPE=preload("res://assets/ui/shaders/expedition_landscape.gdshader")
-const MIST=preload("res://assets/ui/shaders/expedition_mist.gdshader")
+const LANDSCAPE=preload("res://assets/expedition/shaders/expedition_landscape.gdshader")
+const MIST=preload("res://assets/expedition/shaders/expedition_mist.gdshader")
 const LightRig=preload("res://scripts/views/expedition/expedition_light_rig.gd")
 const World=preload("res://scripts/views/expedition/expedition_world.gd")
 const Aprons=preload("res://scripts/views/expedition/expedition_ground_aprons.gd")
@@ -26,6 +25,8 @@ signal blank_clicked
 var background: Texture2D
 var locations: Array=[]
 var selected_id:=""
+var _outline_selection := ""
+var _hover_position := Vector2.INF
 var available:=false
 ## Only the visible segment has controls; locations contains the entire catalogue.
 var markers: Array[Button]=[]
@@ -35,6 +36,7 @@ var scrolling_route:=false
 var scroll_offset:=0.0
 var world_width:=0.0
 var _clock:=0.0
+var _sky: ColorRect
 var _backdrop: TextureRect
 var _landscape:=ShaderMaterial.new()
 var chapter_name := ""
@@ -75,11 +77,14 @@ func _ready() -> void:
 	mouse_filter=Control.MOUSE_FILTER_PASS
 	focus_mode=Control.FOCUS_ALL
 	mouse_default_cursor_shape = Control.CURSOR_DRAG
-	_backdrop=TextureRect.new();_backdrop.name="Landscape";_backdrop.texture=SKY
+	_sky=ColorRect.new();_sky.name="Landscape";_sky.material=_landscape
+	_sky.mouse_filter=Control.MOUSE_FILTER_IGNORE;_sky.show_behind_parent=true
+	add_child(_sky)
+	_backdrop=TextureRect.new();_backdrop.name="CustomBackground"
 	_backdrop.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	_backdrop.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
 	_backdrop.stretch_mode=TextureRect.STRETCH_SCALE;_backdrop.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	_landscape.shader=LANDSCAPE;_backdrop.material=_landscape;_backdrop.show_behind_parent=true
+	_landscape.shader=LANDSCAPE;_backdrop.show_behind_parent=true
 	add_child(_backdrop)
 	light_rig.register(_landscape)
 	world=World.new();world.view=self;world.name="LivingValley";world.show_behind_parent=true;add_child(world)
@@ -106,6 +111,7 @@ func _ready() -> void:
 	empty.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	resized.connect(_arrange);MotionGuard.bind(self, _visibility_changed, false)
 	get_window().focus_exited.connect(_finish_gesture)
+	get_window().mouse_exited.connect(_clear_marker_hover)
 	_rebuild()
 	_sync_process()
 
@@ -173,6 +179,7 @@ func set_map(texture: Texture2D,entries: Array,selection: String) -> void:
 		if id.is_empty() or _indices.has(id):continue
 		_indices[id]=locations.size();locations.append(entry.duplicate(true))
 	selected_id=selection
+	_outline_selection = selection
 	var indexed:=locations.any(func(entry):return entry.has("route_index"))
 	scrolling_route=indexed or locations.any(func(entry):return not entry.get("position") is Vector2)
 	if indexed:
@@ -202,14 +209,15 @@ func set_available(value: bool) -> void:
 	available=value
 	if is_node_ready():_sync_visible()
 func _rebuild() -> void:
-	_backdrop.texture=background if background!=null else SKY
-	_backdrop.material=_landscape if background==null else null
+	_sky.visible=background==null
+	_backdrop.texture=background
 	_foreground.visible=background==null and not locations.is_empty()
 	empty.visible=locations.is_empty() and background==null
 	_arrange()
 
 func _arrange() -> void:
 	if _backdrop==null:return
+	_sky.size=size
 	_backdrop.position=Vector2.ZERO;_backdrop.size=size
 	_foreground.size=size;_landscape.set_shader_parameter("extent",size);_mist.set_shader_parameter("extent",size)
 	map_rect=Rect2(Vector2.ZERO,size.max(Vector2.ONE))
@@ -255,6 +263,13 @@ func visible_indices(padding:=1) -> Vector2i:
 	var first:=floori((scroll_offset-MARGIN)/STEP)-padding
 	var last:=ceili((scroll_offset+size.x-MARGIN)/STEP)+padding
 	return Vector2i(clampi(first,0,locations.size()-1),clampi(last,0,locations.size()-1))
+func set_outline_selection(id: String) -> void:
+	if _outline_selection == id:
+		return
+	_outline_selection = id
+	for marker in markers:
+		marker.outline_selected = marker.entry.get("id", "") == id
+
 func marker_for(id: String) -> Button:
 	for marker in markers:
 		if str(marker.get_meta("location_id",""))==id:return marker
@@ -381,6 +396,7 @@ func _sync_visible() -> void:
 				move_child(marker, _foreground.get_index())
 		marker.set_meta("location_id",id);marker.set_meta("route_index",i)
 		marker.entry=entry;marker.selected=id==selected_id;marker.ordinal=i+1
+		marker.outline_selected = id == _outline_selection
 		marker.frontier = (id == _frontier_id and not bool(entry.get("cleared", false)))
 		marker.text=("▶ " if marker.selected else "")+("✓ " if entry.get("cleared",false) else "")+str(entry.get("label",id))
 		marker.disabled=not available or not bool(entry.get("available",false))
@@ -400,6 +416,8 @@ func _sync_visible() -> void:
 		if not scrolling_route:at=at.clamp(Vector2(4,4),(size-marker.size-Vector2(4,4)).max(Vector2(4,4)))
 		marker.position=at.round();marker.show();ordered.append(marker)
 	markers.assign(ordered)
+	if _hover_position.is_finite():
+		_update_marker_hover(_hover_position)
 	# Pool size tracks viewport capacity, never the total number of stages.
 	while _spares.size()>4:_spares.pop_back().queue_free()
 	for i in markers.size():
@@ -424,7 +442,9 @@ func _quick_launch_marker(marker: Button) -> void:
 func _focus_marker(marker: Button) -> void:
 	if not _pointer_down:ensure_location_visible(str(marker.get_meta("location_id","")))
 func _visibility_changed() -> void:
-	if not is_visible_in_tree():_finish_gesture()
+	if not is_visible_in_tree():
+		_clear_marker_hover()
+		_finish_gesture()
 	_sync_process()
 
 func _pointer_over_map(at: Vector2) -> bool:
@@ -434,8 +454,25 @@ func _pointer_over_map(at: Vector2) -> bool:
 	if hovered == null or hovered == self:
 		return true
 	return hovered is Button and markers.has(hovered)
+func _clear_marker_hover() -> void:
+	_hover_position = Vector2.INF
+	for marker in markers:
+		marker.set_pointer_inside(false)
+
+
+func _update_marker_hover(position_in_viewport: Vector2) -> void:
+	_hover_position = position_in_viewport
+	var over_map := _pointer_over_map(position_in_viewport)
+	for marker in markers:
+		var local: Vector2 = marker.get_global_transform_with_canvas().affine_inverse() * position_in_viewport
+		marker.set_pointer_inside(over_map and marker.visible and marker._has_point(local))
+
+
 func _input(event: InputEvent) -> void:
-	if not scrolling_route or not is_visible_in_tree():return
+	if not is_visible_in_tree():return
+	if event is InputEventMouseMotion:
+		_update_marker_hover(event.position)
+	if not scrolling_route:return
 	if event is InputEventMouseButton:
 		if event.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_MIDDLE]:
 			if event.pressed:

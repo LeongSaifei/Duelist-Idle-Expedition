@@ -46,7 +46,7 @@ func reset() -> void:
 
 func _ready() -> void:
 	var sheen := ShaderMaterial.new()
-	sheen.shader = preload("res://assets/ui/shaders/interaction_sheen.gdshader")
+	sheen.shader = preload("res://assets/ui/materials/interaction_sheen.gdshader")
 	material = sheen
 
 func _draw() -> void:

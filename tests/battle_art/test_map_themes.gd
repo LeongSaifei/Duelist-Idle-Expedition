@@ -3,7 +3,6 @@ const Art=preload("res://scripts/battle_art/board_art_config.gd")
 const Library=preload("res://scripts/battle_art/board_art_library.gd")
 const Layout=preload("res://scripts/battle_art/board_art_layout.gd")
 const Renderer=preload("res://scripts/battle_art/board_art_renderer.gd")
-const Editor=preload("res://tools/battle_lab/ui/map_theme_editor.gd")
 const Examples=preload("res://scripts/battle_art/board_art_examples.gd")
 const Expedition=preload("res://scripts/models/expedition.gd")
 const Sim=preload("res://scripts/battle_core/point_circle/sim.gd")
@@ -75,6 +74,13 @@ func run() -> void:
 	var alternate := Expedition.map_of(3)
 	check(alternate.id=="camp_road" and Art.settings(alternate).theme==expected_s4_theme,"a single stage can switch layout while retaining its recipe")
 	Expedition._layouts = saved_layouts
+	var original_campaign: Dictionary = Expedition._campaign
+	Expedition._campaign = original_campaign.duplicate(true)
+	var baseline := Expedition.map_of(3)
+	Expedition._campaign.stage_records.stage_004.art = {"theme": "art_snow_pass"}
+	var reskinned := Expedition.map_of(3)
+	check(Art.settings(reskinned).theme == "art_snow_pass" and geometry(reskinned) == geometry(baseline), "official stage art comes directly from the loaded campaign record")
+	Expedition._campaign = original_campaign
 	# Every campaign stage's battle-art theme must belong to its expedition region's biome pool.
 	var region_theme_pools := {
 		0: ["art_spring_shrine", "art_summer_grove", "art_tea_terraces", "art_paper_yard", "art_overgrown"],
@@ -124,7 +130,7 @@ func run() -> void:
 		var art:=Art.settings(dressed)
 		var prefix:="field/"+Art.field_theme(art)+"/"
 		check(renderer.background_id(dressed)==prefix+"vista", "own horizon for "+recipe)
-		for asset in ["cliff","soil_15","bank","margin_0","margin_1","landmark","detail"]:
+		for asset in ["escarpment","soil_15","bank","margin_0","margin_1","landmark","detail"]:
 			check(renderer._texture(prefix+asset)!=null, recipe+" resolves "+asset)
 		check(renderer._texture("environment/"+art.background)!=null, "standalone horizon for "+recipe)
 	for theme in Art.THEMES:
@@ -164,42 +170,6 @@ func run() -> void:
 	check(dry_plan.spray_banks.is_empty() and dry_plan.ground_scatter.is_empty(),"a dry coastal layout has neither spray nor stranded tide lines")
 	check(renderer.plan(coast).ground_scatter==coast_plan.ground_scatter,"ground scatter repeats exactly on returning to the same map")
 	check(Art.settings({"visual":{"theme":"art_salt_pan","weather":"auto"}}).weather=="night_fireflies","legacy automatic summer weather works with revised recipe covers")
-	var editor:=Editor.new()
-	editor.assignment_path="user://map_theme_test_assignments.json"
-	if FileAccess.file_exists(editor.assignment_path):DirAccess.remove_absolute(editor.assignment_path)
-	root.add_child(editor)
-	check(editor._level_picker.item_count==Expedition.total_stages(),"stage picker contains only the formal campaign")
-	check(editor._recipe_picker.item_count==Library.theme_ids().size() and editor._light_picker.item_count==4,"live recipes and four lights are available")
-	check(editor.find_children("*","OptionButton",true,false).size()==3,"stage, recipe and light are the only pickers")
-	for stage in Expedition.stage_list():
-		check(editor.open_level(stage.id) and editor.preview_map()==Expedition.map_of(stage.index),"editor loads the exact runtime stage: "+stage.id)
-	var legacy:={"theme":"art_reed_marsh","seed":135.0,"cells":{"0,0":{"material":"cedar"}},"effects":{"wind":.25}}
-	var old_other:={"biome":"biome_woodland","season":"winter"}
-	var initial_file:=FileAccess.open(editor.assignment_path,FileAccess.WRITE)
-	initial_file.store_string(JSON.stringify({"version":1,"levels":{"r1_s2":old_other}}))
-	initial_file.close()
-	Library.save_assignment("stage_004",legacy,editor.assignment_path)
-	editor.open_level("stage_004")
-	var original:=geometry(editor.preview_map())
-	for recipe in Art.THEMES:
-		editor.select_recipe(recipe)
-		check(geometry(editor.preview_map())==original,"selecting a recipe preserves the stage layout")
-	editor.select_recipe("art_reed_marsh")
-	check(not editor.has_unsaved_changes() and editor.preview_map().visual==legacy,"returning to saved recipe restores authored details")
-	editor.select_light("night")
-	check(editor.preview_map().visual.cells==legacy.cells and editor.preview_map().visual.effects.wind==.25,"light-only edits retain authored details")
-	check(editor.save_to_level().is_empty() and not editor.has_unsaved_changes(),"save is scoped to the selected stage")
-	var saved_style:=legacy.duplicate(true)
-	saved_style.effects.profile="night"
-	check(Library.assignments(editor.assignment_path).stage_004==saved_style,"only the intended lighting field changed")
-	var stored: Dictionary=JSON.parse_string(FileAccess.get_file_as_string(editor.assignment_path))
-	check(stored.levels.size()==2 and stored.levels.get("r1_s2")==old_other,"saving preserves other stages including their original legacy key and overrides")
-	editor.select_recipe("art_paper_yard")
-	check(editor.preview_map().visual=={"theme":"art_paper_yard","seed":135.0},"new recipe supplies the scenery and keeps the stage seed")
-	editor.restore_saved()
-	check(not editor.has_unsaved_changes() and editor.preview_map().visual==saved_style,"restore recovers the entire saved look")
-	check(not editor.open_level("stage_demo_001") and editor.level_id=="stage_004","unknown stage cannot replace a draft")
-	check(not Library.save_assignment("bad",{"width":99},editor.assignment_path).is_empty(),"storage rejects geometry fields")
 	for i in Expedition.total_stages():
 		var map_for_level:=Expedition.map_of(i)
 		check(geometry(map_for_level)==Expedition.MAPS[Expedition.template_of(i).map],"runtime stage uses unchanged geometry: "+Expedition.stage_id_at(i))
@@ -210,7 +180,7 @@ func run() -> void:
 		var stage_plan:=renderer.plan(map_for_level)
 		var prefix: String="field/"+stage_plan.field_theme+"/"
 		check(stage_plan.field_floor and renderer.background_id(map_for_level)==prefix+"vista","generated scenery is active through the expedition entry point")
-		check(renderer._texture(prefix+"cliff")!=null and renderer._texture(renderer._field_tile(stage_plan.field_theme,Vector2i(-1,2),17))!=null,"cliff and wrapped apron cuts resolve")
+		check(renderer._texture(stage_plan.edge_texture)!=null and renderer._texture(renderer._field_tile(stage_plan.field_theme,Vector2i(-1,2),17))!=null,"island wall and wrapped apron cuts resolve")
 		var scenery:=renderer.perimeter_items(map_for_level)
 		check(not scenery.is_empty() and scenery.all(func(item):return str(item.id).begins_with(prefix)),"default perimeter only uses the active recipe’s generated objects")
 	var sample: Dictionary=Examples.document(7,5,"none").map
@@ -234,7 +204,6 @@ func run() -> void:
 	sim_a.start(bare,placements,Config.classes(),Config.default_options());sim_b.start(dressed,placements,Config.classes(),Config.default_options())
 	for i in range(30):sim_a.step();sim_b.step()
 	check(sim_a.snapshot().units==sim_b.snapshot().units,"per-level theme never changes combat outcomes")
-	DirAccess.remove_absolute(editor.assignment_path)
 	_test_map_crossings()
 	var preview = preload("res://scripts/battle_art/combat_preview.gd").new()
 	root.add_child(preview)
@@ -264,7 +233,7 @@ func run() -> void:
 			var actual: Vector3=fx.materials.ground.get_shader_parameter("ambient_color")
 			check(actual.is_equal_approx(Vector3(expected.r,expected.g,expected.b)),"renderer uses recipe lighting: "+recipe+"/"+profile)
 	preview.free()
-	editor.queue_free();await process_frame
+	await process_frame
 	print("RESULT: %d checks, %d failures"%[checks,failures]);quit(1 if failures else 0)
 
 func _test_map_crossings() -> void:

@@ -10,8 +10,8 @@ ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'tools/icons'))
 from build_expedition_landmarks import isolated_sprite
 SOURCE=ROOT/'archive/sources/backgrounds/authoring/source/expedition/layers'
-TARGET=ROOT/'assets/backgrounds/frames/expedition/layers'
-METADATA=ROOT/'assets/backgrounds/metadata/expedition/layers.json'
+TARGET=ROOT/'.local/artifacts/expedition/legacy/frames/layers'
+METADATA=ROOT/'.local/artifacts/expedition/legacy/layers.json'
 SIZES={'distant_ridges':(640,360),'valley_terrain':(640,360),'near_canopy':(640,360),
        'cloud_banks':(480,64),'creek':(512,192),'ground_aprons':(384,64),'falling_leaves':(64,32)}
 
@@ -28,13 +28,11 @@ def normals(image, strength=.55):
 
 def main():
     if '--historical-layers' not in sys.argv:
-        from build_expedition_roadside import main as build_camp_assets
-        build_camp_assets()
         from build_expedition_biomes import main as build_biome_assets
         build_biome_assets()
         return
     TARGET.mkdir(parents=True,exist_ok=True)
-    reference=Image.open(ROOT/'assets/backgrounds/frames/expedition/mountain_valley.png').convert('RGB')
+    reference=Image.open(ROOT/'archive/battle/game_only_assets_20261129/assets/expedition/map/frames/mountain_valley.png').convert('RGB')
     palette=reference.quantize(colors=56,method=Image.Quantize.MEDIANCUT)
     entries={}
     for name,size in SIZES.items():
@@ -77,7 +75,7 @@ def main():
         if name=='cloud_banks':
             shadow=Image.new('RGBA',size,(255,255,255,0))
             shadow.putalpha(alpha.filter(ImageFilter.GaussianBlur(7)))
-            shadow.save(TARGET/'cloud_shadow.png',optimize=True)
+            shadow.save(ROOT/'assets/expedition/map/frames/layers/cloud_shadow.png',optimize=True)
         normals(image).save(TARGET/(name+'_normal.png'),optimize=True)
         if name=='creek':
             mask=Image.new('L',size)
@@ -90,7 +88,7 @@ def main():
                        'texture':(TARGET/(name+'.png')).relative_to(ROOT).as_posix(),
                        'normal':(TARGET/(name+'_normal.png')).relative_to(ROOT).as_posix(),'native_size':list(size)}
     # Existing props and buildings keep their exact source art, frame order and foot anchors.
-    for name,path in [('scenery',ROOT/'assets/backgrounds/frames/expedition/scenery.png'),
+    for name,path in [('scenery',ROOT/'.local/artifacts/expedition/legacy/frames/scenery.png'),
                       ('landmarks',ROOT/'assets/icons/expedition/landmarks/expedition_landmarks.png')]:
         normals(Image.open(path).convert('RGBA'),.85).save(TARGET/(name+'_normal.png'),optimize=True)
     METADATA.write_text(json.dumps({'reference':'archive/sources/backgrounds/authoring/source/expedition/sunlit_valley.png',

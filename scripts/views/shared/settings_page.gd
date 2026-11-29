@@ -12,7 +12,7 @@ const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Calendar = preload("res://scripts/views/camp/camp_calendar.gd")
 const DeskArt = preload("res://scripts/views/shared/settings_desk_art.gd")
-const DESK_SHADER = preload("res://assets/ui/shaders/settings_desk.gdshader")
+const DESK_SHADER = preload("res://assets/settings/shaders/settings_desk.gdshader")
 
 ## Emitted when the left-folio developer mode latch is toggled.
 signal developer_changed(enabled: bool)
@@ -1839,3 +1839,17 @@ func apply_environment_context(env: Dictionary) -> void:
 			camp_time_label.text = String(env.clock_text)
 			show_time(camp_time_label.text, float(env.temperature))
 			show_atmosphere(env.overrides, float(env.wind), env.target_rates, float(env.temperature))
+
+
+func handle_shortcut(event: InputEventKey, _viewport: Viewport) -> bool:
+	var kc := event.keycode
+	var step := InputActions.tab_step(event)
+	if step < 0 or kc == KEY_BRACKETLEFT:
+		if has_method("step_section"):
+			step_section(-1)
+			return true
+	elif step > 0 or kc == KEY_BRACKETRIGHT:
+		if has_method("step_section"):
+			step_section(1)
+			return true
+	return false

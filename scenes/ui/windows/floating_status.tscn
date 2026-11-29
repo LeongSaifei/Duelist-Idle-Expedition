@@ -9,7 +9,7 @@
 [ext_resource type="Script" path="res://scripts/views/shared/weather_badge.gd" id="weather_icon"]
 [ext_resource type="Script" path="res://scripts/views/shared/level_badge.gd" id="level_badge"]
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="shared_6"]
-[ext_resource type="Shader" path="res://assets/ui/shaders/camp_chrome.gdshader" id="chrome_shader"]
+[ext_resource type="Shader" path="res://assets/camp/shaders/camp_chrome.gdshader" id="chrome_shader"]
 
 [ext_resource type="Script" path="res://scripts/views/shared/registered_icon.gd" id="registered_icon"]
 

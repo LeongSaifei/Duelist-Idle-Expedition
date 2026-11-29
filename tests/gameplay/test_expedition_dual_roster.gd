@@ -26,6 +26,11 @@ func _frames(n := 3) -> void:
 	for _i in n:
 		await process_frame
 
+var observed_maps := 0
+
+func _on_map_observer(_texture: Texture2D, _locations: Array, _selected: String) -> void:
+	observed_maps += 1
+
 func _run() -> void:
 	var model := Model.new()
 	var saved := model.export_state()
@@ -197,5 +202,65 @@ func _run() -> void:
 			pinned_ok = false
 	check(pinned_ok, "ui: WarLetter stage card stays pinned 18px from right edge across repeated stage switches (no leftward drift)")
 
+	prov_b.peers = [prov_a]
+	prov_a.request_stage(Expedition.stage_id_at(0))
+	prov_b.request_stage(Expedition.stage_id_at(0))
+	check(prov_a.team_phase() == Provider.TeamPhase.IDLE and prov_a.can_select_stage(1).ok and prov_a.can_start(0).ok and not prov_a.occupies_stage(0).ok, "idle team can browse or start without reserving a stage")
+	check(not prov_a.can_select_stage(-1).ok and not prov_a.can_start(0, true).ok, "invalid stage and confirmation outside deployment are rejected")
+	check(prov_b.can_deploy(0).ok and not prov_b.can_start(0).ok, "empty team can enter deployment but cannot start combat")
+	prov_a.request_deploy()
+	check(prov_a.team_phase() == Provider.TeamPhase.DEPLOYMENT and not prov_a.can_start(0).ok and prov_a.can_start(0, true).ok, "deployment requires formation confirmation to start combat")
+	check(prov_b.can_select_stage(0).ok and prov_b.can_deploy(0).reason == prov_a.occupies_stage(0).reason and not prov_a.occupies_stage(1).ok, "peer may inspect the reserved stage and sees its deployment reason")
+	prov_a.confirm_deployment()
+	check(prov_a.team_phase() == Provider.TeamPhase.BATTLE and not prov_a.can_select_stage(1).ok and prov_a.occupies_stage(0).ok, "battle holds its stage and blocks stage changes")
+	page._on_tab_viewed(-1)
+	page._set_selected_team(1, true)
+	var first: Dictionary = prov_b.map_presentation().locations[0]
+	page.map_view.locked_preview_requested.emit(first)
+	check(page.start_button.text == "正在作战" and page.start_button.disabled and page.start_button.icon == ExpeditionMapChrome.team_banner_texture(0, true), "occupied preview shows the fighting team's banner and battle label")
+	var marker = page.map_view.marker_for(first.id)
+	check(marker != null and marker.battle_team == 0 and not page.team_tabs.visible, "occupied landmark identifies Team A without a map header")
+	var team_a_caption: Label = page._team_overlay_nodes[0].get_node("StageCaption")
+	var team_b_caption: Label = page._team_overlay_nodes[1].get_node("StageCaption")
+	check(team_a_caption.text == first.label and team_b_caption.text == "闲置", "each team flag shows its live stage or idle state")
+	check(marker.ink_material.get_shader_parameter("outlined") == true, "occupied preview outlines the selected landmark")
+	var other_marker = page.map_view.marker_for(Expedition.stage_id_at(1))
+	var motion := InputEventMouseMotion.new()
+	motion.position = other_marker.get_global_transform_with_canvas() * (other_marker.size * 0.5)
+	page.map_view._input(motion)
+	check(other_marker.ink_material.get_shader_parameter("outlined") == true, "hover outlines a second landmark")
+	motion.position = Vector2(-10, -10)
+	page.map_view._input(motion)
+	check(other_marker.ink_material.get_shader_parameter("outlined") == false and marker.outline_selected, "hover exit restores that landmark while the preview stays outlined")
+	page.team_cards[0].pressed.emit()
+	check(page.viewing_team == 0, "bottom team banner opens its active battlefield")
+	page._on_tab_viewed(-1)
+	page._set_selected_team(1, true)
+	page.map_view.locked_preview_requested.emit(first)
+	for step in 12000:
+		if prov_a.team_phase() != Provider.TeamPhase.BATTLE:
+			break
+		prov_a.tick(1.0 / 30.0)
+	check(prov_a.team_phase() == Provider.TeamPhase.COUNTDOWN and prov_b.can_deploy(0).reason == prov_a.occupies_stage(0).reason, "real settlement transitions to countdown and updates the peer's reason")
+	check(page.start_button.text == "等待出发" and marker.battle_team == -1, "open preview follows settlement and the combat flag clears")
+	check(team_a_caption.text == "闲置", "settlement clears the fighting stage caption")
+	var prep := prov_a.preparation()
+	var location: Dictionary = prov_a.map_presentation().locations[0]
+	check(not prep.valid and not location.available and prep.reason == location.reason, "countdown disables both preparation and map before any request")
+	prov_a.request_stage(Expedition.stage_id_at(1))
+	prov_a.request_deploy()
+	prov_a.request_start()
+	check(prov_a.stage_index == 0 and not prov_a._deploying and not prov_a.run.active(), "countdown rejects stage changes, deployment and start")
+	check(not prov_b.preparation().valid and prov_b.occupied_by(0) == 0, "countdown reserves the stage against the other team")
+	prov_a.return_to_map()
+	check(prov_a.preparation().valid and prov_b.preparation().valid and prov_b.occupied_by(0) < 0, "returning to the map releases both teams")
+	prov_b.peers.clear()
+	prov_a.map_changed.connect(_on_map_observer)
+	controller.bind_providers([prov_a, prov_b])
+	controller.unbind_provider()
+	controller.unbind_provider()
+	var before := observed_maps
+	prov_a.map_changed.emit(null, [], "")
+	check(observed_maps == before + 1 and prov_a.map_changed.get_connections().size() == 1, "rebind and repeated unbind preserve the independent map observer")
 	print("RESULT: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)

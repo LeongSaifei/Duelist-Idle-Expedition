@@ -209,12 +209,12 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var ev_e := InputEventKey.new()
 	ev_e.pressed = true
 	ev_e.keycode = KEY_E
-	book._input(ev_e)
+	book.handle_shortcut(ev_e, book.get_viewport())
 	var after_e: int = book.selected_stage
 	var ev_q := InputEventKey.new()
 	ev_q.pressed = true
 	ev_q.keycode = KEY_Q
-	book._input(ev_q)
+	book.handle_shortcut(ev_q, book.get_viewport())
 	check.call(after_e == 0 and book.selected_stage == 4 and sounds.count("ema_tap") == 2, "achievements: Q and E keys cycle category wooden tags with tap audio")
 	sounds.clear()
 	book.cards.bare_hands.panel.card_clicked.emit()
@@ -375,7 +375,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 		var ev_blocked_e := InputEventKey.new()
 		ev_blocked_e.pressed = true
 		ev_blocked_e.keycode = KEY_E
-		book._input(ev_blocked_e)
+		book.handle_shortcut(ev_blocked_e, book.get_viewport())
 		var stage_held: bool = int(book.selected_stage) == 1
 		book.select_stage(2)
 		check.call(stage_held and not book.shrine_neighbors.quick_menu.is_open, "achievements: open neighbor quick menu blocks Q/E tab shortcuts and closes on stage switch")

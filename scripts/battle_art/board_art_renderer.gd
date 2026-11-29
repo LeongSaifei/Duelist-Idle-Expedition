@@ -2,13 +2,10 @@ extends RefCounted
 ## Shared draw-only renderer. It never edits terrain, deployment, or simulation data.
 const Layout = preload("res://scripts/battle_art/board_art_layout.gd")
 const Art = preload("res://scripts/battle_art/board_art_config.gd")
-const MANIFEST := "res://assets/backgrounds/metadata/shrine_board/manifest.json"
+const BACKGROUND_ALIASES := preload("res://assets/battle/map_themes/backgrounds.json")
 const MANIFEST_PATHS := [
-	MANIFEST,
-	"res://assets/backgrounds/metadata/map_themes/manifest.json",
-	"res://assets/backgrounds/metadata/map_themes/expansion.json",
-	"res://assets/backgrounds/metadata/map_themes/marsh_ferry.json",
-	"res://assets/backgrounds/metadata/map_themes/fieldwork.json",
+	"res://assets/battle/map_themes/marsh_ferry.json",
+	"res://assets/battle/map_themes/fieldwork.json",
 ]
 static var _shared_assets: Dictionary = {}
 static var _shared_textures: Dictionary = {}
@@ -33,6 +30,8 @@ func _init() -> void:
 			if FileAccess.file_exists(manifest):
 				var catalog=JSON.parse_string(FileAccess.get_file_as_string(manifest))
 				if catalog is Dictionary:_shared_assets.merge(catalog.get("assets",{}),true)
+		for alias in BACKGROUND_ALIASES.data:
+			_shared_assets[alias] = _shared_assets[BACKGROUND_ALIASES.data[alias]]
 	_assets = _shared_assets
 	_textures = _shared_textures
 
@@ -698,7 +697,7 @@ func perimeter_items(map_data: Dictionary) -> Array:
 			area.position=foot-Vector2(area.size.x*.5,area.size.y)
 		var id:="props/war_banner" if prop=="flag" else "perimeter/"+prop
 		if prop.begins_with("ferry/") or prop.begins_with("field/"):id=prop
-		result.append({"id":id,"rect":area})
+		if _assets.has(id):result.append({"id":id,"rect":area})
 	for side in range(4):
 		var length:=width if side<2 else height
 		for offset in range(length):
@@ -711,7 +710,7 @@ func perimeter_items(map_data: Dictionary) -> Array:
 			if side==1:base=Vector2(offset+.5-size.x*.5,height+.15)
 			elif side==2:base=Vector2(-1.45,offset+.5-size.y*.5)
 			elif side==3:base=Vector2(width+.35,offset+.5-size.y*.5)
-			result.append({"id":"perimeter/"+override,"rect":Rect2(base,size)})
+			if _assets.has("perimeter/"+override):result.append({"id":"perimeter/"+override,"rect":Rect2(base,size)})
 	return result
 
 # Search real edge cells for support. Larger objects need dry neighbours too.

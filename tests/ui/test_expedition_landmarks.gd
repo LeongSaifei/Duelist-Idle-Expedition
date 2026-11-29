@@ -92,12 +92,12 @@ func run() -> void:
 	map.set_scroll_offset(map.scroll_offset+37)
 	check(is_equal_approx(before_pan,terrain.surface_y(world_sample)),"scrolling changes the camera without relocating terrain underneath a world position")
 	var same_ecotones:=true
-	for id in ["vista_0","vista_1","vista_2","valley_terrain","woodland"]:
+	for id in ["distant_ridges","valley_terrain"]:
 		same_ecotones=same_ecotones and map.world.materials[id].get_shader_parameter("biome_edges")==map.biomes.edges
-	check(same_ecotones,"background, surface and camp scenery receive identical world-space biome boundaries")
+	check(same_ecotones,"panorama and terrain receive identical world-space biome boundaries")
 	var gateway: Button=destination(map,6)
 	check(gateway._has_point(gateway.size*.5) and not gateway._has_point(gateway.art_rect.position+Vector2(.4,.4)), "open gateways keep clickable centers and transparent outside corners")
-	check(map.world.layers.size() == 5 and map.world.layers.values().all(func(layer):return layer.mouse_filter == Control.MOUSE_FILTER_IGNORE), "five independent scenery layers preserve map input")
+	check(map.world.layers.has("distant_ridges") and map.world.layers.has("valley_terrain") and map.world.layers.values().all(func(layer):return layer.mouse_filter == Control.MOUSE_FILTER_IGNORE), "panorama and terrain layers preserve map input")
 	check(map.ground_aprons != null and map.foundation_fringe.front and map.leaves != null, "terrain foundations, front grass overlap and windborne leaves are separate scene layers")
 	var numbered: Array = provider.map_presentation().locations.map(func(entry):return str(entry.label))
 	check(numbered[0] == "第一关" and numbered[9] == "第十关" and numbered[14] == "第十五关" and numbered[49] == "第五十关" and numbered.count("第一关") == 1, "stage captions number the complete route continuously across chapters")
@@ -163,7 +163,7 @@ func run() -> void:
 	await create_timer(.15).timeout
 	check(map._clock==clock and map._landscape.get_shader_parameter("clock_seconds")==shader_time,"reduced motion freezes the current cloud frame without jumping to time zero")
 	check(not lit_marker.motion_enabled and is_zero_approx(lit_marker.press_amount), "reduced motion settles the active landmark's interaction effect")
-	var camp_source: AnimatedTexture=load("res://assets/backgrounds/animations/textures/deco/grass.tres")
+	var camp_source: AnimatedTexture=game.camp_dock.foreground_scenery.get_node("Grass02").texture
 	var was_paused:=camp_source.pause
 	var frozen_far: Texture2D=map.world.far_nodes[0].texture
 	await create_timer(.3).timeout

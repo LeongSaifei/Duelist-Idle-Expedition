@@ -5,6 +5,7 @@ extends RefCounted
 ## 每个队伍一个独立 provider 实例（信号签名保持单队时的样子），这里负责按队伍
 ## 分发到页面的 `set_*` 与底部的选中队伍。
 const Module = preload("res://scripts/contracts/expedition_module.gd")
+var _connections: Array[Dictionary] = []
 var providers: Array = []
 var page: VBoxContainer
 var status: Control
@@ -28,30 +29,30 @@ func bind_providers(list: Array) -> void:
 		var provider: Module = providers[i]
 		if provider == null:
 			continue
-		provider.preparation_changed.connect(_on_preparation.bind(i))
-		provider.activity_changed.connect(_on_activity.bind(i))
-		provider.activity_cleared.connect(_on_activity_cleared.bind(i))
-		provider.availability_changed.connect(_on_availability.bind(i))
-		provider.map_changed.connect(_on_map.bind(i))
-		provider.battle_changed.connect(_on_battle.bind(i))
-	page.stage_selection_requested.connect(_on_stage_selection)
-	page.stage_location_requested.connect(_on_stage_location)
-	page.team_selection_requested.connect(_on_team_selection)
-	page.start_requested.connect(_on_start)
-	page.abort_requested.connect(_on_abort)
-	page.close_requested.connect(_on_close)
-	page.settle_action_requested.connect(_on_settle_action)
-	page.battle_pause_toggled.connect(_on_battle_pause_toggled)
-	page.battle_speed_requested.connect(_on_battle_speed_requested)
-	page.deployment_move_requested.connect(_on_deployment_move)
-	page.deployment_bench_drop_requested.connect(_on_deployment_bench_drop)
-	page.deployment_bench_quick_requested.connect(_on_deployment_bench_quick)
-	page.deployment_recall_requested.connect(_on_deployment_recall)
-	page.deployment_reset_requested.connect(_on_deployment_reset)
-	page.deployment_confirm_requested.connect(_on_deployment_confirm)
-	page.deployment_cancel_requested.connect(_on_deployment_cancel)
-	page.battle_redeploy_requested.connect(_on_battle_redeploy)
-	page.team_selected.connect(_on_team_selected)
+		_listen(provider.preparation_changed, _on_preparation.bind(i))
+		_listen(provider.activity_changed, _on_activity.bind(i))
+		_listen(provider.activity_cleared, _on_activity_cleared.bind(i))
+		_listen(provider.availability_changed, _on_availability.bind(i))
+		_listen(provider.map_changed, _on_map.bind(i))
+		_listen(provider.battle_changed, _on_battle.bind(i))
+	_listen(page.stage_selection_requested, _on_stage_selection)
+	_listen(page.stage_location_requested, _on_stage_location)
+	_listen(page.team_selection_requested, _on_team_selection)
+	_listen(page.start_requested, _on_start)
+	_listen(page.abort_requested, _on_abort)
+	_listen(page.close_requested, _on_close)
+	_listen(page.settle_action_requested, _on_settle_action)
+	_listen(page.battle_pause_toggled, _on_battle_pause_toggled)
+	_listen(page.battle_speed_requested, _on_battle_speed_requested)
+	_listen(page.deployment_move_requested, _on_deployment_move)
+	_listen(page.deployment_bench_drop_requested, _on_deployment_bench_drop)
+	_listen(page.deployment_bench_quick_requested, _on_deployment_bench_quick)
+	_listen(page.deployment_recall_requested, _on_deployment_recall)
+	_listen(page.deployment_reset_requested, _on_deployment_reset)
+	_listen(page.deployment_confirm_requested, _on_deployment_confirm)
+	_listen(page.deployment_cancel_requested, _on_deployment_cancel)
+	_listen(page.battle_redeploy_requested, _on_battle_redeploy)
+	_listen(page.team_selected, _on_team_selected)
 	_refresh_each()
 	var first: Module = providers[0]
 	_on_availability(first.is_available(), 0)
@@ -128,6 +129,8 @@ func _sync_peer_maps(source: int) -> void:
 			continue
 		var data: Dictionary = peer.map_presentation()
 		page.set_map(data.get("texture"), data.get("locations", []), str(data.get("selected_id", "")), i)
+		var prep := peer.preparation()
+		page.set_preparation(str(prep.stage), str(prep.team), bool(prep.valid), str(prep.reason), i)
 
 
 func _on_battle(snapshot: Dictionary, team_index: int) -> void:
@@ -304,42 +307,18 @@ func reset_session() -> void:
 		page.set_battle({}, i)
 
 
+func _listen(source: Signal, callback: Callable) -> void:
+	if source.connect(callback) == OK:
+		_connections.append({"source": source, "callback": callback})
+
+
 func unbind_provider() -> void:
-	for i in providers.size():
-		var provider: Module = providers[i]
-		if provider == null:
-			continue
-		var pairs := [[provider.preparation_changed, _on_preparation],
-			[provider.activity_changed, _on_activity],
-			[provider.activity_cleared, _on_activity_cleared],
-			[provider.availability_changed, _on_availability],
-			[provider.map_changed, _on_map],
-			[provider.battle_changed, _on_battle]]
-		for pair in pairs:
-			# 绑定过 .bind(i) 之后，可调用体已经不是方法本身，只能整条断开。
-			for connection in pair[0].get_connections():
-				if String(connection.callable.get_method()).begins_with(String(pair[1].get_method())):
-					pair[0].disconnect(connection.callable)
-	providers = []
-	if page != null:
-		for pair in [[page.stage_selection_requested, _on_stage_selection],
-			[page.stage_location_requested, _on_stage_location],
-			[page.team_selection_requested, _on_team_selection],
-			[page.start_requested, _on_start], [page.abort_requested, _on_abort], [page.close_requested, _on_close],
-			[page.settle_action_requested, _on_settle_action],
-			[page.battle_pause_toggled, _on_battle_pause_toggled],
-			[page.battle_speed_requested, _on_battle_speed_requested],
-			[page.deployment_move_requested, _on_deployment_move],
-			[page.deployment_bench_drop_requested, _on_deployment_bench_drop],
-			[page.deployment_bench_quick_requested, _on_deployment_bench_quick],
-			[page.deployment_recall_requested, _on_deployment_recall],
-			[page.deployment_reset_requested, _on_deployment_reset],
-			[page.deployment_confirm_requested, _on_deployment_confirm],
-			[page.deployment_cancel_requested, _on_deployment_cancel],
-			[page.battle_redeploy_requested, _on_battle_redeploy],
-			[page.team_selected, _on_team_selected]]:
-			if pair[0].is_connected(pair[1]):
-				pair[0].disconnect(pair[1])
-		page.set_provider_available(false)
+	for connection in _connections:
+		var source: Signal = connection.source
+		if not source.is_null() and source.is_connected(connection.callback):
+			source.disconnect(connection.callback)
+	_connections.clear()
+	providers.clear()
+	page.set_provider_available(false)
 	status.clear_activity()
 	page.set_battle({})

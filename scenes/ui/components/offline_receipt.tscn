@@ -4,7 +4,7 @@
 [ext_resource type="JSON" path="res://data/copy/scenes/offline_receipt.json" id="copy_data"]
 
 [ext_resource type="Script" path="res://scripts/views/camp/offline_receipt.gd" id="receipt"]
-[ext_resource type="StyleBox" path="res://assets/ui/samurai/paper_12.tres" id="paper"]
+[ext_resource type="StyleBox" path="res://assets/ui/controls/paper_12.tres" id="paper"]
 
 [ext_resource type="Script" path="res://scripts/views/shared/registered_icon.gd" id="registered_icon"]
 

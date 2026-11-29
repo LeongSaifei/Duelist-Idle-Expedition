@@ -5,7 +5,7 @@ extends RefCounted
 
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
-const WALNUT_TEX = preload("res://assets/ui/samurai/textures/walnut_grain.png")
+const WALNUT_TEX = preload("res://assets/ui/textures/walnut_grain.png")
 
 
 static func draw_desk_and_book(

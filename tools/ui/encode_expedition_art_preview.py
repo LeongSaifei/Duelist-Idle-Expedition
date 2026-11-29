@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / '.local/artifacts/expedition-50'
 
 def main():
-    regions = json.loads((ROOT / 'assets/backgrounds/metadata/expedition/regions.json').read_text())['regions']
+    regions = json.loads((ROOT / 'assets/expedition/map/regions.json').read_text())['regions']
     scenes = Image.new('RGB', (1000, 1410), '#ded9c9')
     for index in range(10):
         source = Image.open(OUT / f'region-{index:02d}.png').convert('RGB')

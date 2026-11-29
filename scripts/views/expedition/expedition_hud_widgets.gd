@@ -51,6 +51,8 @@ class FieldStandard extends Control:
 
 
 class TugOfWarBar extends Control:
+	const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
+	var motion_enabled := true
 	## 顶栏智能双态条：普通波次为 6px 战势拉锯条（朱砂 vs 靛青）；首领现身时自然演变为 8px 鎏金朱砂首领镇压长血条（含 50%/25% 刻度与白影削血）。
 	var ally_share := 0.5
 	var spark_heat := 0.0
@@ -64,14 +66,29 @@ class TugOfWarBar extends Control:
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		custom_minimum_size = Vector2(340, 10)
+		MotionGuard.bind(self, _sync_motion)
+
+	func _sync_motion() -> void:
+		var boss_moving := boss_mode and (_boss_echo > boss_ratio or (boss_ratio > 0.0 and boss_ratio <= 0.25))
+		MotionGuard.sync(self, motion_enabled and (spark_heat > 0.0 or boss_moving))
+
+	func set_motion_enabled(enabled: bool) -> void:
+		motion_enabled = enabled
+		if not enabled:
+			spark_heat = 0.0
+			_boss_hold = 0.0
+			_boss_echo = boss_ratio
+		_sync_motion()
+		queue_redraw()
 
 	func set_momentum(ally_hp: float, enemy_hp: float, duel: bool) -> void:
 		var total := ally_hp + enemy_hp
 		var next_share := clampf(ally_hp / total, 0.0, 1.0) if total > 0.01 else 0.5
-		if absf(next_share - ally_share) > 0.008:
+		if motion_enabled and absf(next_share - ally_share) > 0.008:
 			spark_heat = 1.0
 		ally_share = next_share
 		is_duel = duel
+		_sync_motion()
 		queue_redraw()
 
 	func set_boss_health(active: bool, hp: float, max_hp: float) -> void:
@@ -81,10 +98,11 @@ class TugOfWarBar extends Control:
 			_boss_echo = 1.0
 			_boss_hold = 0.0
 			boss_ratio = 1.0
+			_sync_motion()
 			queue_redraw()
 			return
 		var next := clampf(hp / maxf(1.0, max_hp), 0.0, 1.0)
-		if not was_boss:
+		if not was_boss or not motion_enabled:
 			_boss_echo = next
 			_boss_hold = 0.0
 		elif next < boss_ratio - 0.001:
@@ -94,6 +112,7 @@ class TugOfWarBar extends Control:
 			_boss_echo = next
 			_boss_hold = 0.0
 		boss_ratio = next
+		_sync_motion()
 		queue_redraw()
 
 	func _process(delta: float) -> void:
@@ -110,6 +129,7 @@ class TugOfWarBar extends Control:
 				dirty = true
 			if boss_ratio <= 0.25 and boss_ratio > 0.0:
 				dirty = true
+		_sync_motion()
 		if dirty:
 			queue_redraw()
 

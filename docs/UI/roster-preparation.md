@@ -64,10 +64,10 @@
     - 现行编制（`ROSTER_LIMIT = 12`，`roster_cap(camp) = min(12, 4 + floor(camp / 5))`，营火最高 Lv 37 最多可招 **11 人**、结构上限 **12 人**）：营火 **Lv 1–14** 仅开放 **1 楼**（右侧呈木柜实墙，不出现无效上楼阶梯）；营火 **Lv 15+**（名额跨过 6 人）解锁 **2 楼**（箱阶梯实景出现，最高解锁至 **2 层**，12 槽位恰好 2 层装满）。
     - **未来 50 人扩编预留**：随着后续版本将 `ROSTER_LIMIT` 与 `roster_cap(camp)` 扩至 50 人，居所自动按 6 人/层平滑解锁至 **9 层**（`壹楼·大堂` → `玖楼·别馆`），无需改动界面层逻辑。
   - **紧凑立体排阵与真实 2.5D 角色光影**：双排站位自动采用「矮前高后」合照排序（同层体型最高的 2 人排入后排错位空档，其余排入前排，排内保持原序），整体聚拢于榻榻米中前区（后排 `ny = 0.680` / 前排 `ny = 0.818`，单排 1–4 人居中 `0.775`），既紧凑有凝聚力、又将后排头顶完全落在素障子格、庭院门洞与 2F 富士圆窗/松屏之下，同时为底部木质回廊留足空间供一楼来访邻人（`ResidenceNeighbors`，`y = 0.980..0.985`，`x = 0.10..0.60`）巡游而绝不遮挡前排英雄铭牌或右侧展开抽屉；
-    - **实时角色剪影投地影（`assets/ui/shaders/residence_actor_shadow.gdshader`）**：`_shadows_layer` 位于坐垫与角色之间，随角色每一帧待机/演武动画与跳跃同步绘制「外半影 + 内本影」双层实景剪影投影，沿门窗日光倾角向榻榻米右前方自然铺展并随昼夜切换暖褐/冷靛影色；
-    - **角色 2.5D 室内受光着色器（`assets/ui/shaders/residence_actor_lit.gdshader`）**：逐角色提供受光面 1px 逆光轮廓高光（随 `camp_daylight` 切换暖阳/暮琥珀/银月色）、左上受光→右下背光的体积明暗过渡、脚底贴地 AO 与后排暖室内景深压暗（悬停或选中即时回亮），配合位于前后排角色之间的 `_back_plates_layer` 中层木札与 `0.88×` 后排透视坐垫，在保持纯正近邻像素质感下呈现清晰立体感。
+    - **实时角色剪影投地影（`assets/residence/shaders/residence_actor_shadow.gdshader`）**：`_shadows_layer` 位于坐垫与角色之间，随角色每一帧待机/演武动画与跳跃同步绘制「外半影 + 内本影」双层实景剪影投影，沿门窗日光倾角向榻榻米右前方自然铺展并随昼夜切换暖褐/冷靛影色；
+    - **角色 2.5D 室内受光着色器（`assets/residence/shaders/residence_actor_lit.gdshader`）**：逐角色提供受光面 1px 逆光轮廓高光（随 `camp_daylight` 切换暖阳/暮琥珀/银月色）、左上受光→右下背光的体积明暗过渡、脚底贴地 AO 与后排暖室内景深压暗（悬停或选中即时回亮），配合位于前后排角色之间的 `_back_plates_layer` 中层木札与 `0.88×` 后排透视坐垫，在保持纯正近邻像素质感下呈现清晰立体感。
   - 已招募成员踏丝锦坐垫（`zabuton_owned.png`），脚下常显高对比 `姓名 Lv N` 木札；所有站立角色严格遵循 `PixelActor` 共用尺规（`preserve_relative_size = true`、`keep_idle_scale = true`、全员统一 `UNIFORM_HERO_ZOOM = 1.25`，前排恰好 `2.00×` 整数近邻倍率对齐 `2×` 室内场景像素），同排角色保持完全一致的归一化像素密度，**禁止**对较矮角色做逐人拉伸拉齐身高；若在测试或特殊视图中显式开启 `show_unrecruited_guests = true`，上层名录区仍兼容草编圆座（`zabuton_guest.png`）与静息藏牌。
-- **昼夜光影着色器（`assets/ui/shaders/residence_interior.gdshader`）**：
+- **昼夜光影着色器（`assets/residence/shaders/residence_interior.gdshader`）**：
   - 绑定全局 `camp_daylight`、`camp_precipitation`、`camp_celestial`、`camp_frost`；随太阳/月亮方位角实时偏转榻榻米光束与障子格影，联动灯笼暖晕、火钵余温（`hibachi_flare`）与选中柔光聚拢（`focus_uv`、`selection_strength`）。
 - **静默节能与减少动态**：
   - `ResidenceHallStage._process()`（`_is_stage_active()`）与 `WeaponForgeArt._process()` 同时检查 `is_visible_in_tree()` 与 `get_window().visible`，切离居所或收起管理窗口到桌面营地条后 **0 帧重绘、0 着色器更新**；重新可见时在 `visibility_changed` 同步一次环境光并重绘首帧。
@@ -246,11 +246,11 @@ flowchart LR
 
 | 路径 | 用途与维护工具 |
 | --- | --- |
-| `assets/ui/samurai/residence/` | 离线像素素材：`room_floor1/2/3.png`、`room_stair_up.png`、`room_top_right.png`、`zabuton_owned.png`、`zabuton_guest.png`、`weapons_atlas.png`；由 `tools/ui/generate_residence_art.py` 生成 |
-| `assets/ui/samurai/textures/` | `walnut_grain.png`、`washi_paper.png` 等无缝材质贴图 |
-| `assets/ui/shaders/residence_interior.gdshader` | 居所室内实时太阳/月光束、障子格影、灯晕与选中柔光着色器 |
-| `assets/ui/shaders/residence_actor_lit.gdshader` | 居所角色 2.5D 室内受光着色器（1px 门窗逆光轮廓高光、方向体积明暗、脚底 AO 与前后排景深压暗） |
-| `assets/ui/shaders/residence_actor_shadow.gdshader` | 居所角色实时帧同步剪影地影着色器（双层本影/半影与昼夜冷暖影色） |
+| `assets/residence/` | 离线像素素材：`room_floor1/2/3.png`、`room_stair_up.png`、`room_top_right.png`、`zabuton_owned.png`、`zabuton_guest.png`、`weapons_atlas.png`；由 `tools/ui/generate_residence_art.py` 生成 |
+| `assets/ui/textures/` | `walnut_grain.png`、`washi_paper.png` 等无缝材质贴图 |
+| `assets/residence/shaders/residence_interior.gdshader` | 居所室内实时太阳/月光束、障子格影、灯晕与选中柔光着色器 |
+| `assets/residence/shaders/residence_actor_lit.gdshader` | 居所角色 2.5D 室内受光着色器（1px 门窗逆光轮廓高光、方向体积明暗、脚底 AO 与前后排景深压暗） |
+| `assets/residence/shaders/residence_actor_shadow.gdshader` | 居所角色实时帧同步剪影地影着色器（双层本影/半影与昼夜冷暖影色） |
 | `assets/fonts/plaque/`、`assets/fonts/runtime/plaque_calligraphy.res`、`assets/fonts/profiles/plaque.tres` | 马善政毛笔楷书（SIL OFL 1.1，`source.json` 固定 SHA-256）；由 `Godot --headless --path . --script tools/fonts/build_plaque_font.gd` 重建 |
 
 ---

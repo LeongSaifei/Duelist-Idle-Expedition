@@ -5,7 +5,7 @@
 
 [ext_resource type="Script" path="res://scripts/views/shared/overlay_scroll_container.gd" id="overlay_scroll"]
 [ext_resource type="Script" path="res://scripts/views/shared/character_index.gd" id="script"]
-[ext_resource type="StyleBox" path="res://assets/ui/codex/index.tres" id="paper"]
+[ext_resource type="StyleBox" path="res://assets/ui/journal/index.tres" id="paper"]
 
 
 [ext_resource type="Script" path="res://scripts/views/shared/registered_icon.gd" id="registered_icon"]

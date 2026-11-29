@@ -45,7 +45,7 @@
 - `scenes/ui/pages/`：居所大厅（`residence_page.tscn` / `roster_page.tscn`）、锻造坊（`forge_page.tscn`）、行囊（`bag_page.tscn`）、商铺（`shop_page.tscn`）、远征、本阵、对战沙盘、设置与历书（`almanac_page.tscn`）；功绩阁与图鉴由脚本动态挂载。
 - `scenes/ui/components/`：名录、角色展示、资料区、上阵栏、远征准备、离线收益等复用组件。
 - `scenes/dev/previews/`：角色与背景预览、远征 50 关美术画廊、战斗棋盘参考。
-- `scenes/dev/battle/`：正式战斗表现预览和关卡美术编辑器。
+- `scenes/dev/battle/`：正式战斗表现预览。
 - `tools/battle_lab/legacy/` 与 `tools/pve/scenes/`：旧战斗实验室、PvE 编辑器与测试器。
 
 发行包保留文本场景和资源格式。Godot 4.7.2 的二进制转换会丢失本项目继承场景中的部分节点与尺寸，导致打包后启动失败。
@@ -58,10 +58,10 @@
 | --- | --- |
 | `assets/characters/` | 正式像素角色 PNG（`Humans/`、`Monsters/`） |
 | `assets/characters/` | 角色 SpriteFrames、场景、图录与清单 |
-| `assets/backgrounds/` | 背景图片、制作源图、切片、营地光照/屋面图集与动画帧 |
-| `assets/backgrounds/animations/` | 背景纹理定义与可复用场景 |
-| `assets/shaders/battle/` | 战斗地面、水系、岛体、氛围、植被与角色 Shader |
-| `assets/ui/shaders/` | UI 纸面、卡片光影、各拟物室内舞台、远征地图及营地光照天气材质 |
+| `assets/camp/` | 营地室内、光照、牌匾与前景装饰动画包 |
+| `assets/expedition/map/`、`assets/battle/map_themes/` | 远征与战斗地图的图片和元数据 |
+| `assets/battle/shaders/` | 战斗地面、水系、岛体、氛围、植被与角色 Shader |
+| `assets/ui/materials/` | 共享纸面、卡片、肖像与交互材质。页面专用 Shader 跟随页面素材目录 |
 | `assets/icons/` | 按用途和 ID 组织图标、悬停图集与程序绘图入口，详见[图标指南](../../assets/icons/README.md) |
 | `assets/ui/`、`assets/fonts/` | 主题、无描边样式、室内像素图集（`samurai/{camp,residence,textures}/`）与双轨混排字体（`numerals/` Crimson Pro & IBM Plex Sans + `mincho/` 方正筑紫明朝 + `wenkai/` 霞鹜文楷 + `plaque/` 匡山楷书）；细分规则见素材规范 |
 | `tools/` | 启动、安装与检查；制作工具按用途放入子目录 |

@@ -14,7 +14,7 @@
 
 - **全屏活态庭院（默认态 `active_drawer == ""`）**：
   - 通铺 12 阶像素昼夜天幕、远山松林、四季庭木、白壁瓦塀与节庆天象/院墙装饰（`camp_estate_backdrop.gd`），地平线严格锁定建筑基座 `art.floor_y()`，严禁建筑悬空。
-  - 庭院中景呈现实景三建筑：**库房**、**主殿**（配合 Lv 1–39 原创建筑图集与窗光/屋面天气图集）、**招贤馆**（含等比站立来访者）；前景左右分列 **商铺**（行商日自动点亮庆典旗彩与余货金点）与 **茶亭**，配雪见石灯笼、石水钵、节庆 **节庆祈福** 道具、1–2 名闲暇串门队员（`CampCourtyardHeroes`）与避开摊位的庭院巡游邻里（`CampCourtyardNeighbors`）。
+  - 庭院中景呈现实景三建筑：**库房**、**主殿**（按 Lv 1–39 生成建筑、窗光与屋面天气遮罩）、**招贤馆**（含等比站立来访者）；前景左右分列 **商铺**（行商日自动点亮庆典旗彩与余货金点）与 **茶亭**，配雪见石灯笼、石水钵、节庆 **节庆祈福** 道具、1–2 名闲暇串门队员（`CampCourtyardHeroes`）与避开摊位的庭院巡游邻里（`CampCourtyardNeighbors`）。
   - 左上角仅保留单行静谧名牌（`本阵 Lv 1`），天幕零多余浮钮；底部为通栏广缘实木檐廊（`VerandaDock`，`62px` 高），左侧暗杉木浅槽展示金币和木材的小时产出，数量不加正号，数量、图标和单位沿同一水平中线对齐，右侧嵌入实体竹筒水漏（鹿威し）与倒计时，隐藏旧版冗余底栏按钮。
 - **五厅统一顶栏导航（`RoomTopBar`）**：
   - 进入任意子厅后隐藏檐廊与窗口关闭钮，显示左右两组室内顶栏木牌。左侧由庭院和当前厅的操作组成，右侧访问库房、主殿、招贤馆、茶亭与商铺。再次点击当前厅可返回庭院。
@@ -89,7 +89,7 @@
 ### 2.1 五档建筑演化与环境联动
 
 - **5 档联动建筑**：`ProceduralBuildings.stage_tier(level)` 将本阵 Lv 1–39 映射至 5 档形态（草创营舍 → 瓦舍本阵 → 旅团居馆 → 山城本阵 → 天守本阵），庭院三建筑、库房梁柱与招贤馆内饰同步升级；最高档自动隐藏主殿 `蓝图` 切换钮。
-- **昼夜 / 四季 / 天气 / 节庆穿透**：`set_environment(...)` 与 `set_occasion(fest, ev, term_decor)` 将实时光照、风速、雨雪雷暴、月相与节日装饰（花火、天灯、纸鸢、圣诞松等）同步下发至庭院天幕、建筑窗光/屋面图集、库房、招贤馆与茶亭；深夜宵禁时库房先于主殿熄灯。
+- **昼夜 / 四季 / 天气 / 节庆穿透**：`set_environment(...)` 与 `set_occasion(fest, ev, term_decor)` 将实时光照、风速、雨雪雷暴、月相与节日装饰（花火、天灯、纸鸢、圣诞松等）同步下发至庭院天幕、建筑窗光与屋面遮罩、库房、招贤馆与茶亭；深夜宵禁时库房先于主殿熄灯。
 
 ### 2.2 完整交互、跨厅静默直达与快捷键契约
 
@@ -202,8 +202,8 @@ flowchart LR
 ## 4. 素材、隔离预览与回归验收
 
 - **像素素材与着色器**：
-  - 室内资产：`assets/ui/samurai/camp/`（`storehouse_interior.png`、`storehouse_goods_atlas.png`、`storehouse_handcart.png`、`teahouse_interior.png` 等），生成器位于 `tools/ui/generate_camp_interior_art.py`。
-  - 着色器：`assets/ui/shaders/{camp_backdrop,camp_overview,storehouse_interior,recruit_teahouse}.gdshader`。
+  - 室内资产：`assets/camp/storehouse/` 与 `assets/camp/teahouse/`（`storehouse_interior.png`、`storehouse_goods_atlas.png`、`storehouse_handcart.png`、`teahouse_interior.png` 等），生成器位于 `tools/ui/generate_camp_interior_art.py`。
+  - 着色器：`assets/camp/shaders/{camp_backdrop,camp_overview,storehouse_interior,recruit_teahouse}.gdshader`。
 - **隔离预览（不读写玩家存档，输出至 `.local/artifacts/camp-management/`）**：
 
 ```sh

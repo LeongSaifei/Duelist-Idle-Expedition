@@ -11,10 +11,11 @@
 | 图标与动画 | `assets/icons/` | 按用途与 ID 存放静态图和可选悬停图集，专题图集保留自己的切片信息 |
 | 角色图片 | `assets/characters/` | 按类别、角色、动作组织的正式 PNG；角色的动画定义与图片放在同一个目录 |
 | 角色 Godot 动画 | `assets/characters/` | SpriteFrames、可复用角色场景、角色图录及动画元数据 |
-| 背景图片 | `assets/backgrounds/` | 原图、参考图、制作源图、帧图片、图集、预览与图片元数据，各自分目录 |
-| 背景 Godot 动画 | `assets/backgrounds/animations/` | 静态纹理定义、动画纹理定义和可复用动画场景 |
-| UI 主题与样式 | `assets/ui/` 中相应样式目录 | Theme、StyleBox 等非动画资源；不能仅因后缀是 `.tres` 就搬进动画目录 |
-| 战斗背景 Shader | `assets/shaders/battle/` | `.gdshader`、共享 `.gdshaderinc` 与使用说明；不放入图片或动画资源目录 |
+| 营地背景与装饰 | `assets/camp/` | 室内图、光照遮罩、营地专用样式与着色器。营地前景的像素动画由 `camp_decoration_art.gd` 在场景加载时生成。库房和茶亭的专用素材分别归入 `storehouse/`、`teahouse/` |
+| 战斗与远征地图 | `assets/battle/map_themes/`、`assets/expedition/map/` | 图集、地图分层与该模块使用的清单 |
+| 页面专用素材 | `assets/residence/`、`assets/forge/`、`assets/shop/` 等 | 专用图片和着色器由对应页面维护。其他页面复用时引用同一文件 |
+| UI 主题与样式 | `assets/ui/` 中相应样式目录 | 默认主题、`controls/` 控件样式、`textures/` 共用纹理、`materials/` 共享材质、`journal/` 共用图册样式 |
+| 战斗背景 Shader | `assets/battle/shaders/` | `.gdshader`、共享 `.gdshaderinc` 与使用说明；不放入图片或动画资源目录 |
 | 字体 | `assets/fonts/` | 字体原文件、运行封装与角色配置，按各自子目录保存 |
 | 制作与生成工具 | `tools/backgrounds/`、`tools/icons/`、`tools/fonts/`、`tools/ui/`、`tools/sprite_cleanup/` | 绘制、编译、生成与预览脚本；通用启动和目录检查保留在 `tools/` 根目录 |
 | 历史素材 | `archive/` | 被替代的源图和历史版本，不作为当前运行依赖 |
@@ -74,4 +75,4 @@ Godot --path . -- --smoke-test --keyboard-smoke
 
 `scenes/` 的目录导航见 [场景导航](../scenes/README.md)。根目录只保留 `main.tscn`；营地布局放 `scenes/camp/`，界面窗口、业务页面和复用组件分别放 `scenes/ui/windows/`、`scenes/ui/pages/`、`scenes/ui/components/`，预览 / 调试工具放 `scenes/dev/`。正式界面的组合根为 `scenes/ui/game_view.tscn`。
 
-角色素材包的场景放入角色目录，背景动画场景放入 `assets/backgrounds/animations/`。移动游戏场景需要保留 UID、节点资源 ID、布局和已有子场景覆盖，只更新文件位置及相关路径；同步更新运行引用、测试、生成工具和文档，再执行本文件第 5 节的验证。
+角色素材包的场景放入角色目录，营地装饰节点放在 `scenes/camp/camp_foreground.tscn`，按类型调用营地绘图代码。移动游戏场景需要保留 UID、节点资源 ID、布局和已有子场景覆盖，只更新文件位置及相关路径；同步更新运行引用、测试、生成工具和文档，再执行本文件第 5 节的验证。

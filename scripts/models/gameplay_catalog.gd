@@ -73,7 +73,7 @@ static func _load() -> void:
 	_resolve_description_terms()
 	_check_references()
 	for group: Dictionary in _tables.values():
-		_freeze(group)
+		freeze(group)
 
 
 static func _read(path: String) -> Dictionary:
@@ -314,12 +314,12 @@ static func _check_forge(forge: Dictionary) -> void:
 		_errors.append(PATH + "/modifiers/oil_charges_by_level: one supported charge count is required per level")
 
 
-static func _freeze(value: Variant) -> void:
+static func freeze(value: Variant) -> void:
 	if value is Dictionary:
 		for child in value.values():
-			_freeze(child)
+			freeze(child)
 		value.make_read_only()
 	elif value is Array:
 		for child in value:
-			_freeze(child)
+			freeze(child)
 		value.make_read_only()

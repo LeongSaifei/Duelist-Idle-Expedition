@@ -326,21 +326,26 @@ func _input(event: InputEvent) -> void:
 			return
 		_set_keyboard_nav_active(false)
 		return
+	PageContract.route_standalone_shortcut(self, event)
+
+
+func handle_shortcut(event: InputEventKey, _viewport: Viewport) -> bool:
 	if _is_neighbor_menu_open():
-		return
-	if event is InputEventKey and event.pressed and not event.echo:
-		var focus_owner := get_viewport().gui_get_focus_owner()
-		if focus_owner is LineEdit or focus_owner is TextEdit:
-			return
-		if event.keycode in [KEY_TAB, KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN, KEY_HOME, KEY_END]:
+		return false
+	var step := InputActions.tab_step(event)
+	if step != 0:
+		_step_stage(step)
+		return true
+	match event.keycode:
+		KEY_TAB, KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN, KEY_HOME, KEY_END:
 			_set_keyboard_nav_active(true)
-		elif not event.ctrl_pressed and not event.meta_pressed and not event.alt_pressed:
-			if event.keycode in [KEY_Q, KEY_BRACKETLEFT]:
-				_step_stage(-1)
-				get_viewport().set_input_as_handled()
-			elif event.keycode in [KEY_E, KEY_BRACKETRIGHT]:
-				_step_stage(1)
-				get_viewport().set_input_as_handled()
+		KEY_BRACKETLEFT:
+			_step_stage(-1)
+			return true
+		KEY_BRACKETRIGHT:
+			_step_stage(1)
+			return true
+	return false
 
 
 func _set_keyboard_nav_active(active: bool) -> void:

@@ -6,7 +6,7 @@
 
 - **运行时共享入口**由 `scripts/views/shared/ui_theme.gd` 提供。设置、居所和锻造坊等直接引用 `INK`、`MUTED`、`SEAL`，本阵木牌调用 `UI.padded_ornament()` 并传入自己的色值。图鉴卡片使用 `PAPER_BASE`。
 - **默认配色**由 `tools/ui/build_codex_theme.gd` 写入主题。生成脚本引用 `INK`、`MUTED`、`FAINT`、`IVORY` 等常量，同时直接定义普通按钮的和纸底色、悬停底色和木色。调整默认外观前，先确认取值入口。
-- **共享素材**见 `assets/ui/samurai/`，包括木栓、木珠滑块、纸纹与室内像素图集。部分组件复用 `assets/ui/codex/{index,paper,stage}.tres` 与 `chevron.svg`。旧主题与样式见 `archive/ui/legacy_styles_20261127/`。
+- **共享素材**见 `assets/ui/controls/`，包括木栓和木珠滑块；共享纸纹在 `assets/ui/textures/`，室内图由各场景维护。部分组件复用 `assets/ui/journal/{index,paper,stage}.tres` 与 `assets/ui/controls/chevron.svg`。旧主题与样式见 `archive/ui/legacy_styles_20261127/`。
 - **美术参考**可用和纸色阶 `#faf4e6`、`#f2ead7`、`#ebe2cc`、`#e2d7be`、`#d5c7aa` 和木构色阶 `#8b6b49`、`#5e4530`、`#3b2b1e`。专题文档记录子界面的实际配色和使用位置。
 
 修改生成脚本使用的默认样式后，从仓库根目录重建主题（保留现有 UID）：

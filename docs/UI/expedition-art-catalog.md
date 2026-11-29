@@ -21,7 +21,7 @@
 
 ## 分层与动态
 
-每组拥有独立透明远景、岩土剖面；新增7组还各有专用前景切片。前3组继续复用原营地的树、巨石和石塔动画。远景、地表、前景、云雾、溪流和粒子分别渲染，共用地图暂停时钟、法线光照和局部选中光。
+每组远景与地层在对应的图集中各占一行，法线图按相同的行序排列。云影和地标法线单独保存。
 
 边界从美术编号的分组位置推导，两侧各180逻辑像素连续混合天空、远景、岩层和调色。风雪、细雨、孢子、晶石微光与灰烬随当地地貌变化；洞窟不绘制室外云层。地表按世界坐标逐列构建三角形，脚底与地面衔接，滚动不会搬动地形。
 
@@ -30,10 +30,11 @@
 | 内容 | 文件 |
 | --- | --- |
 | 分组与材质制作说明 | [regions.art.json](../../archive/sources/backgrounds/authoring/source/expedition/biomes/regions.art.json) |
-| 场景源图与完整提示词 | biomes/、expansion.prompts.json |
+| 山谷底图母版 | [sunlit_valley.png](../../archive/sources/backgrounds/authoring/source/expedition/sunlit_valley.png)（历史制作参考）。现役天空由着色器绘制 |
+| 像素地貌制作中间图 | 生成后位于 `.local/artifacts/expedition/biomes/` |
 | 历史地标生图提示词归档 | retired_expedition_shaders_and_prompts_20261128 |
 | 50张运行地标及锚点、哈希 | [expedition_landmarks.png](../../assets/icons/expedition/landmarks/expedition_landmarks.png)、[landmarks.json](../../assets/icons/expedition/landmarks/landmarks.json) |
-| 场景运行清单 | [regions.json](../../assets/backgrounds/metadata/expedition/regions.json)、[biomes.json](../../assets/backgrounds/metadata/expedition/biomes.json) |
+| 场景运行清单 | [regions.json](../../assets/expedition/map/regions.json)、[biomes.json](../../assets/expedition/map/biomes.json) |
 | 独立可交互美术预览 | [expedition_art_gallery.tscn](../../scenes/dev/previews/expedition_art_gallery.tscn) |
 
 早期制作源图与提示词存放在归档目录。当前地标及地貌层的像素版本由下方生成器重绘，编译器读取生成结果。编译器使用近邻采样和二值透明，地标192×192、脚底(96,176)，远景与岩土768×384，前景192×192。共享远景和岩土图集为768×3840，各有法线；渲染只采样当前位置相邻的两种地貌。
@@ -56,4 +57,4 @@ Godot --path . scenes/dev/previews/expedition_art_gallery.tscn
 为与本阵、居所、历书及全站无描边像素规范保持同一精细像素质感，50 枚远征地标与 10 组路线地貌已升级为程序化精绘像素版本（沿用既有路径、尺寸、脚底锚点 `(96,176)` 与 Godot 导入身份）：
 
 - **浮世绘和风微缩建筑地标**：`tools/icons/generate_shogi_landmarks.py` 在 `96×96` 逻辑网格（2× 近邻放大至 `192×192`）上按 10 个章节各自的矿彩色板与地貌特征，为 5 类关卡分别绘制轮廓鲜明的和风微缩建筑（`outpost` 瞭望哨塔/石灯笼、`pass` 鸟居/拱桥/关隘、`supply` 栈仓/补给棚、`camp` 阵幕营帐与篝火、`duel` 多层神社大殿/城楼天守），再经 `tools/icons/build_expedition_landmarks.py` 打包至 `expedition_landmarks.png`。升级前旧版地标归档于 `archive/icons/expedition_landmarks_before_shogi_20261127/`。
-- **兵法沙盘等高像素地貌**：`tools/backgrounds/generate_pixel_expedition_biomes.py` 在原生 `768×384` 全分辨率像素网格上绘制 10 组远景、岩土剖面与 `sunlit_valley.png`，采用浮世绘青绿和纸矿彩色阶与等高台地浮雕（旧版暗岩归档包已按设计基调统一决策清理）。
+- **兵法沙盘等高像素地貌**：`tools/backgrounds/generate_pixel_expedition_biomes.py` 在原生 `768×384` 全分辨率像素网格上绘制 10 组远景与岩土剖面，采用浮世绘青绿和纸矿彩色阶与等高台地浮雕（旧版暗岩归档包已按设计基调统一决策清理）。

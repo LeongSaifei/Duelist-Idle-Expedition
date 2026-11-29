@@ -50,9 +50,6 @@ var _push_clock := 0.0
 var _repeat_clock := 0.0
 var _combat_roster: Array = []
 var _result_text := ""
-## 玩家在"正在作战/正在结算倒计时"的时候去点别的关卡，这里记一句"为什么没换"。
-## 只在被拒的那一下写，玩家做出正当动作（撤退、结算、真的换了关）就清掉。
-var _blocked_hint := ""
 var _seed := 1
 var _logger: GameLogger
 var _deploying := false
@@ -67,17 +64,80 @@ func _init(game_model: RefCounted, team_index := 0, logger: GameLogger = null) -
 	_logger = logger
 
 
-## 这一关现在归谁——只有"正在打或有战报在看"的队才算占用。
-## 空转的队不算，否则玩家点完一关、队伍还站在地图上，那一关就永远锁着了。
-func occupied_by(index: int) -> int:
+## 阶段取自当前模拟、布阵与倒计时，避免在各条退出路径额外同步一个状态字段。
+enum TeamPhase { IDLE, DEPLOYMENT, BATTLE, COUNTDOWN }
+
+func team_phase() -> TeamPhase:
+	if _deploying:
+		return TeamPhase.DEPLOYMENT
+	if run.active():
+		return TeamPhase.BATTLE
+	if _repeat_clock > 0.0:
+		return TeamPhase.COUNTDOWN
+	return TeamPhase.IDLE
+
+
+## ok 表示本队占着此关，reason 可直接告诉另一队为什么不能进入。
+func occupies_stage(index: int) -> Dictionary:
+	if index >= 0 and index == stage_index:
+		match team_phase():
+			TeamPhase.DEPLOYMENT:
+				return {"ok": true, "reason": GameText.battle_ui("expedition_provider.peer_deploying") % _team_label()}
+			TeamPhase.BATTLE:
+				return {"ok": true, "reason": GameText.battle_ui("expedition_provider.stage_gate.reason_2") % _team_label()}
+			TeamPhase.COUNTDOWN:
+				return {"ok": true, "reason": GameText.battle_ui("expedition_provider.peer_countdown") % _team_label()}
+	return {"ok": false, "reason": ""}
+
+
+func _peer_occupation(index: int) -> Dictionary:
 	for peer in peers:
-		if peer == null or peer == self:
-			continue
-		if int(peer.stage_index) != index:
-			continue
-		if peer.run.active() or float(peer._repeat_clock) > 0.0 or bool(peer._deploying):
-			return int(peer.team)
-	return -1
+		if peer != null and peer != self:
+			var claim: Dictionary = peer.occupies_stage(index)
+			if claim.ok:
+				return {"team": peer.team, "reason": claim.reason}
+	return {"team": -1, "reason": ""}
+
+
+func occupied_by(index: int) -> int:
+	return _peer_occupation(index).team
+
+
+## 待命时可浏览已登记的关卡，包括尚未解锁和被另一队占用的关卡。
+func can_select_stage(index: int) -> Dictionary:
+	if index < 0 or index >= Expedition.total_stages():
+		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.stage_gate.reason")}
+	var phase := team_phase()
+	if phase == TeamPhase.IDLE:
+		return {"ok": true, "reason": ""}
+	if phase == TeamPhase.COUNTDOWN:
+		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.countdown_busy")}
+	var deploying := phase == TeamPhase.DEPLOYMENT
+	var action := GameText.battle_ui("expedition_provider.request_stage") if deploying else GameText.battle_ui("expedition_provider.request_stage_2")
+	var exit_action := GameText.battle_ui("expedition_provider.request_stage_3") if deploying else GameText.battle_ui("expedition_provider.request_stage_4")
+	return {"ok": false, "reason": GameText.battle_ui("expedition_provider.request_stage.blocked_hint") % [
+		_team_label(), _stage_name(), action, _team_label(), exit_action]}
+
+
+## 空队可以进入布阵，从备战席补员。
+func can_deploy(index: int) -> Dictionary:
+	var selection := can_select_stage(index)
+	if not selection.ok:
+		return selection
+	return _stage_gate(index)
+
+
+func can_start(index: int, confirm_formation := false) -> Dictionary:
+	var gate: Dictionary
+	if confirm_formation:
+		if team_phase() != TeamPhase.DEPLOYMENT or index != stage_index:
+			return {"ok": false, "reason": GameText.battle_ui("expedition_provider.confirm_formation")}
+		gate = _stage_gate(index)
+	else:
+		gate = can_deploy(index)
+	if gate.ok and model.party_of(team).is_empty():
+		return {"ok": false, "reason": GameText.battle_ui("expedition_page.request_start") % _team_label()}
+	return gate
 
 
 func is_available() -> bool:
@@ -101,18 +161,12 @@ func preparation() -> Dictionary:
 	var stage_text := GameText.battle_ui("expedition_provider.preparation.stage_text") % [
 		Expedition.stage_name_at(stage_index), String(Data.REGIONS[region].name),
 		Expedition.wave_count(stage_index), reward_text]
-	if run.active() or _deploying:
-		return {"stage": stage_text, "team": team, "valid": false,
-			"reason": _blocked_hint if not _blocked_hint.is_empty() else (GameText.battle_ui("expedition_provider.preparation_2") if _deploying else GameText.battle_ui("expedition_provider.preparation_3"))}
-	# 上一场刚打完、倒计时还没走完时也拦住换关：那几秒里这一队仍然"占着"这一关。
-	if not _blocked_hint.is_empty():
-		return {"stage": stage_text, "team": team, "valid": false, "reason": _blocked_hint}
-	var gate := _stage_gate(stage_index)
+	var gate := can_deploy(stage_index)
 	if not bool(gate.ok):
 		# 关卡锁着时也要把"刚才发生了什么"带上：玩家中止了一场再点下一个钉子，
 		# 只看到"先通关第 1 关"会以为按钮没反应。
 		var blocked := String(gate.reason)
-		if not _result_text.is_empty() and _result_text != blocked and not _result_text.contains(blocked) and not blocked.contains(_result_text):
+		if team_phase() == TeamPhase.IDLE and not _result_text.is_empty() and _result_text != blocked and not _result_text.contains(blocked) and not blocked.contains(_result_text):
 			blocked = _result_text + "  " + blocked
 		return {"stage": stage_text, "team": team, "valid": false, "reason": blocked}
 	if _result_text.is_empty():
@@ -135,9 +189,9 @@ func _stage_gate(index: int) -> Dictionary:
 		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.stage_gate.reason")}
 	# 一关同时只归一队。同一帧两队结算会把首通判给先结算的那队，
 	# 后结算的立刻变"重复档"，玩家会觉得第一次打凭什么打折。
-	var busy := occupied_by(index)
-	if busy >= 0:
-		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.stage_gate.reason_2") % Glossary.team_name(busy)}
+	var occupation := _peer_occupation(index)
+	if occupation.team >= 0:
+		return {"ok": false, "reason": occupation.reason}
 	var region := Expedition.region_of(index)
 	if region > int(model.state.unlocked):
 		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.stage_gate.reason_3") % String(Data.REGIONS[region].name)}
@@ -158,16 +212,36 @@ func _stage_gate(index: int) -> Dictionary:
 	return {"ok": true, "reason": ""}
 
 
+## 地图展示本队与同伴的占用，操作准入仍只查询其他队伍。
+func map_assignment() -> Dictionary:
+	var phase := team_phase()
+	if phase == TeamPhase.IDLE:
+		return {}
+	var state := "battle"
+	if phase == TeamPhase.DEPLOYMENT:
+		state = "deploy"
+	elif phase == TeamPhase.COUNTDOWN:
+		state = "countdown"
+	return {"index": stage_index, "team": team, "state": state}
+
+
 func map_presentation() -> Dictionary:
 	# The route follows the complete catalogue; adding regions/stages extends it.
 	var focus_index := stage_index if stage_index >= 0 else _next_playable()
 	var current_region := clampi(Expedition.region_of(focus_index) if focus_index >= 0 else int(model.state.region), 0, Data.REGIONS.size() - 1)
+	var assignments := {}
+	for provider in [self] + peers:
+		if provider == null:
+			continue
+		var assignment: Dictionary = provider.map_assignment()
+		if not assignment.is_empty():
+			assignments[assignment.index] = assignment
 	var entries: Array = []
 	for i in Expedition.total_stages():
 		var region := Expedition.region_of(i)
 		var stage := Expedition.stage_of(i)
 		var cleared: bool = model.expedition_cleared(Expedition.stage_id_at(i))
-		var gate := _stage_gate(i)
+		var gate := can_deploy(i)
 		var busy := occupied_by(i)
 		var note := String(Expedition.template_of(i).get("desc", ""))
 		if cleared:
@@ -178,7 +252,7 @@ func map_presentation() -> Dictionary:
 			"route_index": i, "route_focus": i == focus_index,
 			"landmark_id": Expedition.stage_record(i).landmark,
 			"landmark_kind": "duel" if stage == Data.DUEL_STAGE else LANDMARKS[(stage-1)%LANDMARKS.size()],
-			"available": not run.active() and not _deploying and bool(gate.ok),
+			"available": bool(gate.ok), "assignment": assignments.get(i, {}),
 			# 哪一队正在打这一关。界面只负责画，不自己拼队名。
 			"busy_team": busy, "busy_label": "" if busy < 0 else Glossary.team_name(busy),
 			"reason": note, "cleared": cleared, "duel": stage == Data.DUEL_STAGE,
@@ -237,13 +311,10 @@ func request_stage(id: String) -> void:
 	# **正在打（或正在结算倒计时）的队不许换个关卡重开。**
 	# 以前这里会静默中止当前这场再切过去，于是"手滑点错一个钉子"= 这一队被拽到别的关，
 	# 前面打的进度白扔。退出战斗只留两条正当出口：点这一队标签里的撤退，或关掉整个关卡界面。
-	if run.active() or _repeat_clock > 0.0 or _deploying:
-		_blocked_hint = GameText.battle_ui("expedition_provider.request_stage.blocked_hint") % [
-			_team_label(), _stage_name(), GameText.battle_ui("expedition_provider.request_stage") if _deploying else GameText.battle_ui("expedition_provider.request_stage_2"), _team_label(), GameText.battle_ui("expedition_provider.request_stage_3") if _deploying else GameText.battle_ui("expedition_provider.request_stage_4")]
+	if not can_select_stage(index).ok:
 		_emit_map()
 		_emit_preparation()
 		return
-	_blocked_hint = ""
 	stage_index = index
 	_result_text = ""
 	_emit_map()
@@ -276,7 +347,7 @@ func _dual_active() -> bool:
 	for peer in peers:
 		if peer == null or peer == self:
 			continue
-		if peer.run.active() or float(peer._repeat_clock) > 0.0 or bool(peer._deploying):
+		if peer.team_phase() != TeamPhase.IDLE:
 			return true
 	return false
 
@@ -347,17 +418,13 @@ func _emit_deploy_snapshot() -> void:
 
 ## 进入战前排兵布阵阶段：允许空队进关并开放纯备战席直拖增减与换位（开战时再锁队）。
 func request_deploy() -> void:
-	if stage_index < 0 or run.active() or _repeat_clock > 0.0 or _deploying:
-		return
-	var gate := _stage_gate(stage_index)
+	var gate := can_deploy(stage_index)
 	if not bool(gate.ok):
-		_result_text = String(gate.reason)
 		_emit_preparation()
 		return
 	_deploying = true
 	_result_text = ""
 	paused = false
-	_blocked_hint = ""
 	_clear_countdown()
 	_combat_roster = roster_line()
 	_deploy_cells = _saved_placements_for_stage()
@@ -497,9 +564,7 @@ func reset_deployment() -> void:
 
 ## 确认布阵开战：校验至少 1 名出战队员后沿用当前已校验格点进入实时战斗。
 func confirm_deployment() -> void:
-	if not _deploying or stage_index < 0:
-		return
-	if _party_ids().is_empty():
+	if not can_start(stage_index, true).ok:
 		return
 	var cells := _deploy_cells.duplicate()
 	_deploying = false
@@ -512,7 +577,6 @@ func cancel_deployment() -> void:
 	if not _deploying:
 		return
 	_stop()
-	_blocked_hint = ""
 	battle_changed.emit({})
 	_emit_map()
 	_emit_preparation()
@@ -523,13 +587,14 @@ func redeploy_current() -> void:
 	if stage_index < 0:
 		return
 	_stop()
-	_blocked_hint = ""
 	activity_cleared.emit()
 	request_deploy()
 
 
 func request_start() -> void:
-	if stage_index < 0 or run.active() or _repeat_clock > 0.0 or _deploying:
+	var gate := can_start(stage_index)
+	if not gate.ok:
+		_emit_preparation()
 		return
 	var placements := _saved_placements_for_stage()
 	_start_with_placements(placements)
@@ -544,19 +609,7 @@ func _team_combat_modifiers(party: Array) -> Dictionary:
 	return unit_mods
 
 func _start_with_placements(placements: Dictionary) -> void:
-	if stage_index < 0 or run.active() or _repeat_clock > 0.0:
-		return
 	var party := _party_ids()
-	if party.is_empty():
-		model.set_expedition_party_locked(team, false)
-		_emit_preparation()
-		return
-	var gate := _stage_gate(stage_index)
-	if not bool(gate.ok):
-		model.set_expedition_party_locked(team, false)
-		_result_text = String(gate.reason)
-		_emit_preparation()
-		return
 	var unit_mods := _team_combat_modifiers(party)
 	var slots: Dictionary = model.state.get("slots", {})
 	var errors := run.begin(stage_index, party, model.state.roster, _seed, placements, slots, unit_mods)
@@ -578,7 +631,6 @@ func _start_with_placements(placements: Dictionary) -> void:
 		})
 	_result_text = ""
 	paused = false
-	_blocked_hint = ""
 	_push_clock = 0.0
 	_clear_countdown()
 	_run_codex_seen.clear()
@@ -705,7 +757,6 @@ func abort_run() -> bool:
 			"team": team + 1, "stage_id": Expedition.stage_id_at(stage_index), "seed": _seed - 1,
 		})
 	_stop()
-	_blocked_hint = ""
 	_result_text = GameText.battle_ui("expedition_provider.abort_run.result_text")
 	activity_cleared.emit()
 	battle_changed.emit({})
@@ -730,7 +781,6 @@ func return_to_map() -> void:
 	if run.active():
 		return
 	_stop()
-	_blocked_hint = ""
 	battle_changed.emit({})
 	_emit_map()
 	_emit_preparation()
@@ -792,7 +842,6 @@ func reset_session() -> void:
 	paused = false
 	playback_speed = 1.0
 	_result_text = ""
-	_blocked_hint = ""
 	activity_cleared.emit()
 	battle_changed.emit({})
 	_emit_map()

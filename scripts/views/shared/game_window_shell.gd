@@ -139,7 +139,7 @@ static func get_chrome_frame(cache: Dictionary, key: String, map_open: bool, shr
 	var cache_key := "map" if map_open else ("shrine" if shrine_open else ("settings" if settings_open else ("camp" if camp_open else ("almanac" if almanac_open else ("edge" if key in ["codex", "forge", "bag", "shop"] else ("roster" if key == "roster" else ("pvp" if key == "pvp" else "default")))))))
 	if cache.has(cache_key):
 		return cache[cache_key]
-	var frame := preload("res://assets/ui/samurai/frame.tres").duplicate()
+	var frame := preload("res://assets/ui/controls/frame.tres").duplicate()
 	if map_open:
 		frame.style_variant = "scroll_dark"
 		frame.bg_color = Color("2b231b")

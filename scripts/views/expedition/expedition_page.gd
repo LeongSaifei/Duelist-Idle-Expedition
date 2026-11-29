@@ -25,8 +25,8 @@ const CodexCard = preload("res://scripts/views/codex/codex_card.gd")
 const MapChrome = preload("res://scripts/views/expedition/expedition_map_chrome.gd")
 const ExpeditionAmbientAudio = preload("res://scripts/views/expedition/expedition_ambient_audio.gd")
 const ArtifactBtn = preload("res://scripts/views/camp/camp_tea_artifact_btn.gd")
-const WALNUT_TEX = preload("res://assets/ui/samurai/textures/walnut_grain.png")
-const WASHI_TEX = preload("res://assets/ui/samurai/textures/washi_paper.png")
+const WALNUT_TEX = preload("res://assets/ui/textures/walnut_grain.png")
+const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")
 static var SLOT_ROLES := Specs.SLOT_ROLES
 static var SLOT_NUMERALS := Specs.SLOT_NUMERALS
 
@@ -107,7 +107,7 @@ var party_grid: GridContainer
 var party_empty: Label
 var provider_available:=false
 var selection_valid:=false
-var formation := Formation.new()
+@onready var formation := Formation.new()
 var battle_layer: Control
 ## 底部选中的队伍（编队、选关、出征都作用于它）。
 var selected_team:=0
@@ -378,17 +378,14 @@ func _position_team_tabs() -> void:
 		return
 	var in_battle := viewing_team >= 0 and team_snaps.has(viewing_team)
 	team_tabs.set_battle_style(in_battle)
-	team_tabs.visible = not team_snaps.is_empty() and not (in_battle and battle_layer.command_menu_available)
+	team_tabs.visible = in_battle and not battle_layer.command_menu_available
 	if in_battle:
 		team_tabs.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 		team_tabs.offset_left = 14.0
 		team_tabs.offset_top = HudSpecs.TOP_STRIP_INSET
 		team_tabs.offset_bottom = HudSpecs.TOP_STRIP_BOTTOM
-	else:
-		team_tabs.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-		team_tabs.offset_top = 14.0
 
-## 地图右下浮托显示甲、乙队旗和人数点阵，与战令木札共用整行高度。
+## 地图右下浮托显示甲、乙队旗和战斗关名，与战令木札共用整行高度。
 func _build_team_picker() -> void:
 	FormationPresenter._build_team_picker(self)
 
@@ -466,6 +463,10 @@ func _set_selected_team(index: int, announce: bool) -> void:
 ## 单队在战场中时精简为单一「← 舆图（挂机）」或「← 返回舆图」，双队并行时展开紧凑队签。
 func _refresh_tabs() -> void:
 	if team_tabs==null: return
+	if viewing_team < 0:
+		team_tabs.hide()
+		_refresh_team_icons()
+		return
 	var keep: Array=[-1]
 	var in_battle := viewing_team >= 0 and team_snaps.has(viewing_team)
 	var single_in_battle := in_battle and team_snaps.size() == 1
@@ -520,10 +521,13 @@ func _render_map() -> void:
 	var previous:=str(_selected_details.get("id",""))
 	map_view.set_map(data.get("texture"),locations,selected_id)
 	_selected_details={}
+	var preview_id := str(_locked_preview.get("id", ""))
+	_locked_preview = {}
 	for entry in locations:
+		if entry.id == preview_id and not entry.get("available", false):
+			_locked_preview = entry
 		if str(entry.get("id", "")) == selected_id:
 			_selected_details = entry.duplicate(true)
-			break
 	if locations.is_empty() or (not selected_id.is_empty() and selected_id != previous):
 		_locked_preview = {}
 	if _departing and previous != str(_selected_details.get("id", "")): _cancel_departure()
@@ -543,6 +547,7 @@ func _refresh_enemy_strip(entry: Dictionary) -> void:
 	MapCanvas._refresh_enemy_strip(self, entry)
 
 func _show_stage() -> void:
+	map_view.set_outline_selection(str(_locked_preview.get("id", map_view.selected_id)))
 	var previewing := not _locked_preview.is_empty()
 	var entry := _locked_preview if previewing else _selected_details
 	if war_letter != null:
@@ -563,6 +568,7 @@ func _show_stage() -> void:
 	reward_label.visible = not reward.is_empty()
 	_refresh_enemy_strip(entry)
 	if entry.is_empty():
+		UI.button_icon(start_button, "start", 18)
 		stage_seal.text = ""
 		reward_label.set_value("")
 		start_button.text = GameText.battle_ui("expedition_page.show_stage.start_button_text")
@@ -575,8 +581,18 @@ func _show_stage() -> void:
 		var amounts := {"gold": int(reward.get("gold", 0)), "wood": int(reward.get("wood", 0))}
 		if int(reward.get("metals", 0)) > 0: amounts.metals = int(reward.metals)
 		reward_label.set_amounts(amounts, "")
-	if previewing:
+	var assignment: Dictionary = entry.get("assignment", {})
+	if not assignment.is_empty():
 		status.hide()
+		_start_button_mode = "occupied"
+		match assignment.state:
+			"battle": start_button.text = GameText.battle_ui("expedition_page.occupied.battle")
+			"deploy": start_button.text = GameText.battle_ui("expedition_page.occupied.deploy")
+			"countdown": start_button.text = GameText.battle_ui("expedition_page.occupied.countdown")
+		_refresh_start_button_theme()
+	elif previewing:
+		status.hide()
+		UI.button_icon(start_button, "start", 18)
 		start_button.text = GameText.battle_ui("expedition_page.show_stage.start_button_text_2")
 		_start_button_mode = "retry"
 		_refresh_start_button_theme()
@@ -681,21 +697,7 @@ func _quick_toggle_member(id: String) -> void:
 	FormationPresenter._quick_toggle_member(self, id)
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and is_visible_in_tree():
-		if not battle_running and event.keycode == KEY_T:
-			var focus_t := get_viewport().gui_get_focus_owner()
-			if not (focus_t is LineEdit or focus_t is TextEdit):
-				toggle_dual_roster()
-				get_viewport().set_input_as_handled()
-				return
-		elif not battle_running and event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
-			if not formation.visible and (dual_roster == null or not dual_roster.visible) and (chapter_popup == null or not chapter_popup.visible) and _locked_preview.is_empty():
-				if not start_button.disabled:
-					var focus := get_viewport().gui_get_focus_owner()
-					if focus == null or focus == map_view or map_view.is_ancestor_of(focus) or focus == start_button:
-						_request_start()
-						get_viewport().set_input_as_handled()
-						return
+	PageContract.route_standalone_shortcut(self, event)
 	if chapter_popup != null and chapter_popup.visible and event is InputEventMouseButton and event.pressed:
 		var at: Vector2 = event.position
 		if not chapter_popup.get_global_rect().has_point(at) and not chapter_bar.get_global_rect().has_point(at):
@@ -725,7 +727,11 @@ func music_region() -> String:
 	return "region_%d" % int(viewed.get("region", _chapter_region_idx))
 
 func has_audible_battle() -> bool:
-	var snapshot: Dictionary = team_snaps.get(viewing_team, {})
+	return is_team_fighting(viewing_team)
+
+
+func is_team_fighting(team_index: int) -> bool:
+	var snapshot: Dictionary = team_snaps.get(team_index, {})
 	return not snapshot.is_empty() and snapshot.get("phase", "") != "deploy" and not snapshot.get("finished", false) and not snapshot.has("settlement")
 
 
@@ -929,7 +935,7 @@ func _refresh_buttons() -> void:
 		and not _selected_details.is_empty() and not _projection.is_empty()
 		and party_entries.is_empty() and not team_locked and dual_roster != null
 	)
-	start_button.disabled = (not empty_team_guide) and (not provider_available or not selection_valid or _departing or not _locked_preview.is_empty())
+	start_button.disabled = _start_button_mode == "occupied" or (not empty_team_guide) and (not provider_available or not selection_valid or _departing or not _locked_preview.is_empty())
 	for card in party_cards:card.disabled=not provider_available or _departing
 
 func _build_loading() -> void:
@@ -1034,3 +1040,34 @@ func present_snapshot(snapshot: Dictionary, _context: Dictionary) -> void:
 
 func finish_session_reset(_snapshot: Dictionary) -> void:
 	reset_preparation()
+
+
+func handle_shortcut(event: InputEventKey, viewport: Viewport) -> bool:
+	var focus_owner := viewport.gui_get_focus_owner()
+	var kc := event.keycode
+	if not battle_running and event.keycode == KEY_T:
+		var focus_t := get_viewport().gui_get_focus_owner()
+		if not (focus_t is LineEdit or focus_t is TextEdit):
+			toggle_dual_roster()
+			return true
+	elif not battle_running and event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
+		if not formation.visible and (dual_roster == null or not dual_roster.visible) and (chapter_popup == null or not chapter_popup.visible) and _locked_preview.is_empty():
+			if not start_button.disabled:
+				var focus := get_viewport().gui_get_focus_owner()
+				if focus == null or focus == map_view or map_view.is_ancestor_of(focus) or focus == start_button:
+					_request_start()
+					return true
+	if not battle_running:
+		if kc == KEY_F or kc == KEY_B:
+			_toggle_formation()
+			return true
+		elif kc == KEY_C and chapter_bar != null and chapter_bar.visible:
+			_toggle_chapter_popup()
+			return true
+		elif kc == KEY_H and frontier_button != null and frontier_button.visible:
+			_jump_to_frontier()
+			return true
+		elif kc == KEY_SPACE and not (focus_owner is BaseButton):
+			if request_start_if_ready():
+				return true
+	return false

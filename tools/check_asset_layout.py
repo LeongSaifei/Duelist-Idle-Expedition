@@ -7,7 +7,7 @@ import sys
 from icons.build_icon_index import PURPOSES, build
 
 ROOT = Path(__file__).resolve().parents[1]
-TEXT_EXTENSIONS = {'.gd', '.py', '.tscn', '.tres', '.json', '.import'}
+TEXT_EXTENSIONS = {'.gd', '.py', '.tscn', '.tres', '.json', '.import', '.gdshader', '.gdshaderinc'}
 
 
 ALMANAC_STAMP_ARCHIVE = Path('archive/ui/almanac_stamp_generators_20261128')
@@ -88,13 +88,17 @@ def validate(root: Path) -> list[str]:
             if path.name.casefold() == 'animation' and path.name != 'animation':
                 error(path, 'art documentation must use the lowercase docs/animation directory')
 
-    for name in ('assets/ui/icons', 'assets/animations', 'assets/animation'):
+    for name in ('assets/ui/icons', 'assets/animations', 'assets/animation', 'assets/backgrounds',
+                 'assets/shaders', 'assets/ui/shaders', 'assets/ui/samurai', 'assets/ui/codex'):
         if (root / name).exists():
             error(root/name, 'retired layout; use the owning asset directory')
     for folder in icons.iterdir() if icons.exists() else []:
         if folder.is_dir() and folder.name not in (*PURPOSES, '_generated'):
             error(folder, 'unknown icon purpose')
-    for path in icons.rglob('*.import'):
+    owned = ('camp', 'battle', 'expedition', 'residence', 'forge', 'shop', 'ui', 'codex', 'almanac', 'settings')
+    for path in (root / 'assets').rglob('*.import'):
+        if path.relative_to(root / 'assets').parts[0] not in (*owned, 'icons'):
+            continue
         image = path.with_suffix('')
         uri = 'res://' + image.relative_to(root).as_posix()
         if not image.is_file() or f'source_file="{uri}"' not in path.read_text():
@@ -107,16 +111,32 @@ def validate(root: Path) -> list[str]:
     except (ValueError, OSError, TypeError, KeyError) as exc:
         errors.append(str(exc))
     pattern = re.compile(r"""res://assets/icons/[^"'\s)\]>]+""")
-    for area in ['scripts', 'scenes', 'tests', 'assets']:
+    retired_uri = re.compile(r'res://assets/(?:backgrounds|shaders|ui/(?:shaders|samurai|codex))/')
+    owned_uri = re.compile(r'["\']res://(assets/(?:' + '|'.join(owned) + r')/[^"\']+\.(?:gdshaderinc|gdshader|tres|tscn|png|svg|json))["\']')
+    for area in ['scripts', 'scenes', 'tests', 'assets', 'tools']:
         for path in (root/area).rglob('*'):
             if path.suffix not in TEXT_EXTENSIONS:
                 continue
-            for uri in pattern.findall(path.read_text()):
+            if path == Path(__file__).resolve():
+                continue
+            contents = path.read_text()
+            if retired_uri.search(contents):
+                error(path, 'reference to a retired asset directory')
+            for name in owned_uri.findall(contents):
+                if not any(char in name for char in ('%', '{', '*')) and not (root / name).is_file():
+                    error(path, f'missing module resource: {name}')
+            for uri in pattern.findall(contents) if area != 'tools' else ():
                 if area in ("scripts", "scenes") and Path(uri).suffix in (".png", ".svg"):
                     error(path, f"bind the registered icon ID instead of its image path: {uri}")
                 target = root / uri.removeprefix('res://')
                 if target.suffix and not any(c in uri for c in ('%', '{', '*')) and not target.exists():
                     error(path, f'missing referenced icon resource: {uri}')
+    for path in (root / 'assets/battle').glob('*/*.json'):
+        entries = manifest(path).get('assets', {})
+        for key, entry in entries.items():
+            atlas = entry.get('atlas')
+            if atlas and not (root / atlas).is_file():
+                error(path, f'{key}: missing atlas {atlas}')
     return errors
 
 

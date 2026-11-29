@@ -30,6 +30,24 @@ const ENVIRONMENT_KEYS: Array[String] = [
 ]
 
 
+## Standalone page scenes do not have a management-window input dispatcher.
+static func route_standalone_shortcut(page: Control, event: InputEvent) -> void:
+	if not event is InputEventKey or not event.pressed or event.echo or event.ctrl_pressed or event.alt_pressed or event.meta_pressed:
+		return
+	if not page.is_visible_in_tree() or not page.get_window().visible:
+		return
+	var services := AppServices.of(page)
+	var owner: Node = page
+	while services != null and owner != null and not owner is Window:
+		if owner.has_meta("game_page") and services.pages.get_node_by_key(str(owner.get_meta("game_page"))) == owner:
+			return
+		owner = owner.get_parent()
+	var viewport := page.get_viewport()
+	var focus := viewport.gui_get_focus_owner()
+	if not (focus is LineEdit or focus is TextEdit) and page.handle_shortcut(event, viewport):
+		viewport.set_input_as_handled()
+
+
 static func make_environment(camp_dock: Node, presentation: Dictionary = {}) -> Dictionary:
 	if not is_instance_valid(camp_dock):
 		return {}

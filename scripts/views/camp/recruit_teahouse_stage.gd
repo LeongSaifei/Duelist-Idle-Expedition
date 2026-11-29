@@ -18,12 +18,12 @@ signal doorway_exit_requested
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
 const TeahouseArt = preload("res://scripts/views/camp/recruit_teahouse_art.gd")
-const TeahouseShader = preload("res://assets/ui/shaders/recruit_teahouse.gdshader")
-const ActorLightShader = preload("res://assets/ui/shaders/teahouse_actor_light.gdshader")
+const TeahouseShader = preload("res://assets/camp/teahouse/recruit_teahouse.gdshader")
+const ActorLightShader = preload("res://assets/camp/teahouse/teahouse_actor_light.gdshader")
 const ProceduralBuildings = preload("res://scripts/views/camp/camp_buildings_procedural.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const ZABUTON_GUEST: Texture2D = preload("res://assets/ui/samurai/residence/zabuton_guest.png")
+const ZABUTON_GUEST: Texture2D = preload("res://assets/ui/textures/zabuton_guest.png")
 
 const MAX_SLOTS := 10
 const UNIFORM_HERO_ZOOM := 1.25 # Matches Residence Hall 2.0x integer room pixel scale (560x350 -> 1120x700)

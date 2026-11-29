@@ -19,7 +19,7 @@ const Library = preload("res://scripts/views/shared/character_library.gd")
 const UIMotion = preload("res://scripts/views/shared/ui_motion.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
 const MapChrome = preload("res://scripts/views/expedition/expedition_map_chrome.gd")
-const WASHI_TEX = preload("res://assets/ui/samurai/textures/washi_paper.png")
+const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")
 
 const TEAM_COLORS: Array[Color] = [Color("b43726"), Color("2e5673")]
 const TEAM_TINTS: Array[Color] = [Color("efe6d2"), Color("e6ecec")]

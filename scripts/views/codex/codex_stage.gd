@@ -13,7 +13,7 @@ var inset_shadow: Control
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	light_material.shader = preload("res://assets/ui/shaders/portrait_stage_light.gdshader")
+	light_material.shader = preload("res://assets/ui/materials/portrait_stage_light.gdshader")
 	light_material.set_shader_parameter("ground_ratio", ground_ratio)
 	var backdrop := ColorRect.new()
 	backdrop.name = "Landscape"

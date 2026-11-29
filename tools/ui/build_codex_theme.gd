@@ -120,8 +120,8 @@ func _initialize() -> void:
 	theme.set_color("font_placeholder_color", "LineEdit", muted)
 
 	# 7. Global Borderless Wooden Shoji CheckButton
-	var sw_on: Texture2D = load("res://assets/ui/samurai/switch_on.svg")
-	var sw_off: Texture2D = load("res://assets/ui/samurai/switch_off.svg")
+	var sw_on: Texture2D = load("res://assets/ui/controls/switch_on.svg")
+	var sw_off: Texture2D = load("res://assets/ui/controls/switch_off.svg")
 	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		theme.set_stylebox(state, "CheckButton", clear)
 	theme.set_stylebox("focus", "CheckButton", box("00000000", "9e4232", 4, "focus"))
@@ -141,11 +141,11 @@ func _initialize() -> void:
 	theme.set_stylebox("slider", "HSlider", slider_track)
 	theme.set_stylebox("grabber_area", "HSlider", slider_fill)
 	theme.set_stylebox("grabber_area_highlight", "HSlider", slider_fill)
-	theme.set_icon("grabber", "HSlider", load("res://assets/ui/samurai/slider_grabber.svg"))
-	theme.set_icon("grabber_highlight", "HSlider", load("res://assets/ui/samurai/slider_grabber_hover.svg"))
+	theme.set_icon("grabber", "HSlider", load("res://assets/ui/controls/slider_grabber.svg"))
+	theme.set_icon("grabber_highlight", "HSlider", load("res://assets/ui/controls/slider_grabber_hover.svg"))
 
 	# 9. OptionButton, PopupMenu, PanelContainer, TooltipPanel, ScrollBars, Separators
-	theme.set_icon("arrow", "OptionButton", load("res://assets/ui/codex/chevron.svg"))
+	theme.set_icon("arrow", "OptionButton", load("res://assets/ui/controls/chevron.svg"))
 	theme.set_stylebox("panel", "PopupMenu", box("f6efde", "8b6b49", 6, "panel", false, false, "folio"))
 	theme.set_stylebox("hover", "PopupMenu", pad_box("e4d8be", "8b6b49", 8.0, 4.0, "panel", false, false, "cubby"))
 	theme.set_color("font_hover_color", "PopupMenu", UI.SEAL)
@@ -175,11 +175,10 @@ func _initialize() -> void:
 
 	save_resource(theme, "res://assets/ui/game_theme.tres")
 	var frame := box("ebe2cc", "8b6b49", 16, "window")
-	save_resource(frame, "res://assets/ui/samurai/frame.tres")
-	save_resource(box("e5dcc6", "8b6b49", 8, "panel", false, false, "spine"), "res://assets/ui/codex/index.tres")
-	save_resource(box("f4ecda", "8b6b49", 12, "panel", false, false, "folio"), "res://assets/ui/codex/paper.tres")
-	save_resource(box("e8e0cc", "8b6b49", 8, "panel", false, false, "cubby"), "res://assets/ui/codex/stage.tres")
-	for padding in [8, 12]:
-		save_resource(box("f2ead7", "8b6b49", padding, "panel"), "res://assets/ui/samurai/paper_%d.tres" % padding)
+	save_resource(frame, "res://assets/ui/controls/frame.tres")
+	save_resource(box("e5dcc6", "8b6b49", 8, "panel", false, false, "spine"), "res://assets/ui/journal/index.tres")
+	save_resource(box("f4ecda", "8b6b49", 12, "panel", false, false, "folio"), "res://assets/ui/journal/paper.tres")
+	save_resource(box("e8e0cc", "8b6b49", 8, "panel", false, false, "cubby"), "res://assets/ui/journal/stage.tres")
+	save_resource(box("f2ead7", "8b6b49", 12, "panel"), "res://assets/ui/controls/paper_12.tres")
 	print("Rebuilt unified samurai Design System theme (game_theme.tres)")
 	quit()

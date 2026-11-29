@@ -37,8 +37,8 @@ const InteriorArt = preload("res://scripts/views/forge/forge_interior_art.gd")
 const QuickMenu = preload("res://scripts/views/camp/camp_npc_quick_menu.gd")
 const MapChrome = preload("res://scripts/views/expedition/expedition_map_chrome.gd")
 
-const WALNUT_TEX: Texture2D = preload("res://assets/ui/samurai/textures/walnut_grain.png")
-const WASHI_TEX: Texture2D = preload("res://assets/ui/samurai/textures/washi_paper.png")
+const WALNUT_TEX: Texture2D = preload("res://assets/ui/textures/walnut_grain.png")
+const WASHI_TEX: Texture2D = preload("res://assets/ui/textures/washi_paper.png")
 
 const DRAWER_W := 504.0
 const STATION_ORDER := ["smelt", "inscriptions", "doctrines", "oils"]
@@ -124,21 +124,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_visible_in_tree():
-		return
-	var win := get_window()
-	if win != null and not win.visible:
-		return
-	if event is InputEventKey and event.pressed and not event.echo:
-		var kc: Key = (event as InputEventKey).keycode
-		if kc == KEY_ENTER or kc == KEY_KP_ENTER:
-			if not active_station.is_empty() and not (quick_menu != null and quick_menu.is_open):
-				if primary_seal_btn != null and primary_seal_btn.visible:
-					if not primary_seal_btn.disabled and _primary_callback.is_valid():
-						_primary_callback.call()
-					else:
-						_nudge_blocked_ledge()
-					get_viewport().set_input_as_handled()
+	PageContract.route_standalone_shortcut(self, event)
 
 
 func _build_ui() -> void:
@@ -1824,3 +1810,24 @@ func snapshot_domains() -> Array[String]:
 
 func present_snapshot(snapshot: Dictionary, _context: Dictionary) -> void:
 	render(snapshot)
+
+
+func handle_shortcut(event: InputEventKey, viewport: Viewport) -> bool:
+	var focus_owner := viewport.gui_get_focus_owner()
+	var kc := event.keycode
+	var step := InputActions.tab_step(event)
+	if step != 0:
+		var order: Array = STATION_ORDER
+		var cur_idx: int = order.find(String(active_station))
+		var next_idx: int = 0 if cur_idx < 0 else posmod(cur_idx + step, order.size())
+		open_station(String(order[next_idx]))
+		return true
+	if kc in [KEY_ENTER, KEY_KP_ENTER] and not (focus_owner is BaseButton):
+		if not active_station.is_empty() and not (quick_menu != null and quick_menu.is_open):
+			if primary_seal_btn != null and primary_seal_btn.visible:
+				if not primary_seal_btn.disabled and _primary_callback.is_valid():
+					_primary_callback.call()
+				else:
+					_nudge_blocked_ledge()
+				return true
+	return false

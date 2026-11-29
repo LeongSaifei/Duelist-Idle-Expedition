@@ -15,7 +15,7 @@ const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
 const NpcPortrait = preload("res://scripts/views/camp/camp_npc_portrait.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
-const WASHI_TEX = preload("res://assets/ui/samurai/textures/washi_paper.png")
+const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")
 
 const WOOD_DEEP := Color("2b1c12f4")
 const WOOD_TOP := Color("493020")

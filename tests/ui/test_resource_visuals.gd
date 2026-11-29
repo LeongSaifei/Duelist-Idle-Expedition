@@ -25,6 +25,9 @@ func run(tree: SceneTree,check: Callable) -> void:
  check.call(row.get_parsed_text()=="购入","resource: amount rows resolve glossary IDs in text-only labels too")
  host.free()
  var game:=Game.instantiate();tree.root.add_child(game)
+ var gallery: Dictionary = game.character_library.entries
+ check.call(is_same(gallery, game.expedition._library.entries) and is_same(gallery, game.pages.codex.library.entries), "mounted pages share one character gallery index")
+ check.call(gallery.is_read_only() and gallery.values()[0].is_read_only(), "shared character gallery and its records are read-only")
  var model:=Model.new();model.state.camp=8;model.state.gold=100000;model.state.wood=1000
  for material in Data.MATERIALS:
   if material.id!="wood":model.state.materials[material.id]=333

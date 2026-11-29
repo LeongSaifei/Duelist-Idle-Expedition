@@ -246,7 +246,7 @@ func run() -> void:
  page.open_drawer("");await settle()
  check(page._courtyard_expand_dot.visible,"expandable camp surfaces subtle vermilion wax-dot on Courtyard Main Hall plaque")
  var key_q:=InputEventKey.new();key_q.keycode=KEY_Q;key_q.pressed=true
- page._input(key_q);await settle()
+ page.handle_shortcut(key_q, page.get_viewport());await settle()
  check(page.active_drawer=="store","pressing Q in Courtyard slides directly into left Storehouse")
  check(page.storehouse_stage.get_tooltip(page.storehouse_stage.doorway_rect().get_center()).is_empty(),"hovering the storehouse doorway shows no tooltip")
  page.storehouse_stage.doorway_exit_requested.emit();await settle()
@@ -276,7 +276,7 @@ func run() -> void:
  var shortage:=int(insufficient_offer.cost)-int(tea_model.state.gold)
  check(page.recruit_drawer_open and recruit_button.disabled and recruit_button.text=="招募" and recruit_button.tooltip_text.is_empty() and recruit_price.tooltip_text=="还差 %d 金币"%shortage and recruit_amount.get_theme_color("font_color")==Color("ff8a77"),"insufficient gold colors the price red and discloses the exact shortage only on its tooltip")
  var key_right:=InputEventKey.new();key_right.keycode=KEY_RIGHT;key_right.pressed=true
- page._input(key_right);await process_frame
+ page.handle_shortcut(key_right, page.get_viewport());await process_frame
  check(page.selected_candidate_id!=first_tea_id and page.recruit_drawer_open,"pressing Right arrow inside Tea House flips smoothly to next standing candidate")
  var flipped_id: String=String(page.selected_candidate_id)
  page._on_teahouse_candidate_clicked(flipped_id);await settle()
@@ -306,10 +306,10 @@ func run() -> void:
  model.state.camp=3;model.state.unlocked=0;model.state.gold=50000;model.state.wood=50000;model.state.materials.iron=5000
  game.render(model.snapshot());page.open_drawer("expansion");await settle()
  var key_tab:=InputEventKey.new();key_tab.keycode=KEY_TAB;key_tab.pressed=true
- page._input(key_tab);await process_frame
+ page.handle_shortcut(key_tab, page.get_viewport());await process_frame
  check(page.art.blueprint_active and page._main_hall_interactive_rect()==page.art.blueprint_mat_rect(),"pressing Tab in Main Hall flips into blueprint mode with exact cyanotype hitbox")
  var key_enter:=InputEventKey.new();key_enter.keycode=KEY_ENTER;key_enter.pressed=true
- page._input(key_enter);await settle()
+ page.handle_shortcut(key_enter, page.get_viewport());await settle()
  check(int(model.state.camp)==4 and not page.art.blueprint_active and not page.result_toast.visible,"pressing Enter in Main Hall blueprint upgrades and returns to the live hall without a toast")
  # Tea House: full-roster dossier bottom button becomes clickable wooden 去扩建 › redirecting to Main Hall; empty Tea House hides swap button
  page.open_drawer("visitors");await settle()
@@ -323,7 +323,7 @@ func run() -> void:
  page.open_drawer("visitors");await settle()
  var r_intents_before:=intents.size()
  var key_r:=InputEventKey.new();key_r.keycode=KEY_R;key_r.pressed=true
- page._input(key_r);await process_frame
+ page.handle_shortcut(key_r, page.get_viewport());await process_frame
  check(intents.size()==r_intents_before+1 and intents[-1][0]=="lobby","pressing R inside Tea House triggers quick batch refresh")
  var empty_snap:=full_snap.duplicate(true)
  empty_snap.lobby=[]
@@ -333,7 +333,7 @@ func run() -> void:
  page.open_drawer("store");await settle()
  game.management_window.visible=false
  var hidden_e:=InputEventKey.new();hidden_e.keycode=KEY_E;hidden_e.pressed=true
- page._input(hidden_e);await process_frame
+ page.handle_shortcut(hidden_e, page.get_viewport());await process_frame
  check(page.active_drawer=="store","hidden management window blocks stray CampPage keyboard shortcuts")
  game.management_window.visible=true
  # 9) Bespoke Japanese pixel-craft button identity checks across all 4 rooms (zero generic flat-rectangle buttons!)
@@ -382,7 +382,7 @@ func run() -> void:
  # 12) Complete spatial flow & muscle-memory checks: Courtyard W -> Main Hall, Courtyard Identity stays passive, Storehouse Tab -> Ledger toggle, stocked-bay plaque hover unity, Main Hall Roster tile -> Tea House, Tea House material strip 新产 + click -> Storehouse focus
  page.open_drawer("");await process_frame
  var key_w:=InputEventKey.new();key_w.keycode=KEY_W;key_w.pressed=true
- page._input(key_w);await process_frame
+ page.handle_shortcut(key_w, page.get_viewport());await process_frame
  check(page.active_drawer=="expansion","pressing W in Courtyard steps straight into center Main Hall")
  page.open_drawer("");await process_frame
  var identity_model:=Model.new()
@@ -404,11 +404,11 @@ func run() -> void:
  var id_click:=InputEventMouseButton.new();id_click.button_index=MOUSE_BUTTON_LEFT;id_click.pressed=true
  identity.gui_input.emit(id_click);await process_frame
  check(page.active_drawer.is_empty(),"clicking the courtyard title does not open a room")
- page.open_drawer("store");await process_frame
- var store_tab_key:=InputEventKey.new();store_tab_key.keycode=KEY_TAB;store_tab_key.pressed=true
- page._input(store_tab_key);await process_frame
+ page.open_drawer("store", true);await process_frame
+ var store_tab_key:=InputEventKey.new();store_tab_key.keycode=KEY_TAB;store_tab_key.pressed=true;store_tab_key.window_id=game.management_window.get_window_id()
+ game.management_window.push_input(store_tab_key, true);await process_frame
  check(page.ledger_open,"pressing Tab inside Storehouse opens the ledger popover")
- page._input(store_tab_key);await process_frame
+ game.management_window.push_input(store_tab_key, true);await process_frame
  check(not page.ledger_open,"pressing Tab again inside Storehouse closes the ledger popover")
  page.storehouse_stage.set_focused_resource("gold")
  check(bool(page.gold_plaque.get_meta("hovered",false)),"hovering a stocked bay warms its wooden tally plaque in sync with the alcove")
@@ -488,21 +488,21 @@ func run() -> void:
  game.render(align_model.snapshot());page.open_drawer("visitors");await settle()
  var key_e:=InputEventKey.new();key_e.keycode=KEY_E;key_e.pressed=true
  var key_q4:=InputEventKey.new();key_q4.keycode=KEY_Q;key_q4.pressed=true
- page._input(key_e);await process_frame
+ page.handle_shortcut(key_e, page.get_viewport());await process_frame
  check(page.active_drawer=="neighbors","pressing E in Tea House glides cleanly into 4th room Neighbors")
  var key_d4:=InputEventKey.new();key_d4.keycode=KEY_D;key_d4.pressed=true
  page.neighbors_panel.step_neighbor(1);await process_frame
  var first_npc: String=page.neighbors_panel.selected_npc_id
  check(page.neighbors_panel.dossier_open and not first_npc.is_empty(),"selecting unlocked neighbor in Neighbors opens neighbor tea card")
- page._input(key_d4);await process_frame
+ page.handle_shortcut(key_d4, page.get_viewport());await process_frame
  check(page.neighbors_panel.dossier_open and page.neighbors_panel.selected_npc_id!=first_npc,"pressing D in Neighbors steps smoothly to the next unlocked neighbor")
  check(page.handle_escape() and not page.neighbors_panel.dossier_open and page.active_drawer=="neighbors","first Esc in Neighbors closes only the neighbor tea card")
  page.neighbors_panel.select_npc(first_npc,false);await process_frame
- page._input(key_e);await process_frame
+ page.handle_shortcut(key_e, page.get_viewport());await process_frame
  check(page.active_drawer=="shop" and not page.neighbors_panel.dossier_open,"pressing E in Neighbors glides cleanly into 5th room Yorozuya Shop and closes neighbor tea card")
- page._input(key_e);await process_frame
+ page.handle_shortcut(key_e, page.get_viewport());await process_frame
  check(page.active_drawer=="store","pressing E in Yorozuya Shop wraps cleanly to Storehouse")
- page._input(key_q4);await process_frame
+ page.handle_shortcut(key_q4, page.get_viewport());await process_frame
  check(page.active_drawer=="shop","pressing Q in Storehouse wraps cleanly back to Yorozuya Shop")
  # 15) Audio craft: custom-audio buttons avoid double-firing via ui_motion, and UiAudio routes Camp/Almanac/Achievement/Codex cleanly
  check(bool(page.back_to_courtyard_btn.get_meta("ui_custom_audio",false)) and bool(page.ledger_btn.get_meta("ui_custom_audio",false)) and bool(page.swap.get_meta("ui_custom_audio",false)) and bool(page.room_switch_buttons["store"].get_meta("ui_custom_audio",false)) and bool(page._hotspot_buttons["expansion"].get_meta("ui_custom_audio",false)) and bool(page.recruit_dossier._recruit_btn.get_meta("ui_custom_audio",false)),"Camp custom buttons declare ui_custom_audio so ui_motion never double-fires click audio")

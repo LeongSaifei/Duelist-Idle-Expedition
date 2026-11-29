@@ -1,0 +1,30 @@
+{
+  "generator": "tools/backgrounds/build_expedition_biomes.py",
+  "composition": "continuous route mesh, ten regions, world-space ecotones shared by all layers",
+  "region_count": 10,
+  "atlas_cell": [
+    768,
+    384
+  ],
+  "atlases": {
+    "vista": {
+      "texture": "assets/expedition/map/frames/biomes/vista_atlas.png",
+      "normal": "assets/expedition/map/frames/biomes/vista_atlas_normal.png",
+      "texture_sha256": "1daf70d3f287f2fec98e840e5be0ce620c134eb360aec4fd3156f3570888ff51",
+      "normal_sha256": "1771079d710ea612a2150b8fa48cd87f56a296d3449ffd6840488a9f537f0e62"
+    },
+    "strata": {
+      "texture": "assets/expedition/map/frames/biomes/strata_atlas.png",
+      "normal": "assets/expedition/map/frames/biomes/strata_atlas_normal.png",
+      "texture_sha256": "dc097c682757a7a2b3716aaaad6c02e2f5f3c30ce5c02978779e89f4fc24a67f",
+      "normal_sha256": "9a8ff9d3fe5a263cedd982261ab630538fa35d65cf9a8e0a703f80aad37f70a8"
+    }
+  },
+  "transition_half_width": 180,
+  "sun_direction": [
+    -0.55,
+    -0.36,
+    1.0
+  ],
+  "source_colors": "preserved; muted grading is applied only by expedition materials"
+}

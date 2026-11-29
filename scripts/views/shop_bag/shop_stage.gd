@@ -11,7 +11,7 @@ const CampNpcSprites = preload("res://scripts/views/camp/camp_npc_sprites.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 
-const SHOP_SHADER: Shader = preload("res://assets/ui/shaders/shop_interior.gdshader")
+const SHOP_SHADER: Shader = preload("res://assets/shop/shaders/shop_interior.gdshader")
 const BASE_W := 560.0
 const BASE_H := 350.0
 

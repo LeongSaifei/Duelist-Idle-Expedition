@@ -10,9 +10,7 @@ extends Control
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const ProceduralBuildings = preload("res://scripts/views/camp/camp_buildings_procedural.gd")
 const Calendar = preload("res://scripts/views/camp/camp_calendar.gd")
-const LIGHT := preload("res://assets/ui/shaders/camp_overview.gdshader")
-const ROOF_ATLAS = preload("res://assets/backgrounds/frames/camp_lighting/roofs.png")
-const WINDOW_ATLAS = preload("res://assets/backgrounds/frames/camp_lighting/windows.png")
+const LIGHT := preload("res://assets/camp/shaders/camp_overview.gdshader")
 
 var level := 0
 var preview_level := 0 # > 0 shows a next-tier architecture blueprint in the Main Hall studio
@@ -93,7 +91,6 @@ func _ready() -> void:
 	blueprint_ghost_house.visible = false
 	var ghost_mat := ShaderMaterial.new()
 	ghost_mat.shader = LIGHT
-	ghost_mat.set_shader_parameter("window_tile", -1)
 	ghost_mat.set_shader_parameter("roof_tile", -1)
 	ghost_mat.set_shader_parameter("blueprint_mode", 1.0)
 	ghost_mat.set_shader_parameter("sprite_size", Vector2(ProceduralBuildings.HQ_W, ProceduralBuildings.HQ_H))
@@ -105,8 +102,6 @@ func _ready() -> void:
 	# Center Building: Main Headquarters Hall (主殿)
 	var hq_mat := ShaderMaterial.new()
 	hq_mat.shader = LIGHT
-	hq_mat.set_shader_parameter("roof_atlas", ROOF_ATLAS)
-	hq_mat.set_shader_parameter("window_atlas", WINDOW_ATLAS)
 	hq_mat.set_shader_parameter("sprite_size", Vector2(ProceduralBuildings.HQ_W, ProceduralBuildings.HQ_H))
 	$House.material = hq_mat
 	$House.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -120,7 +115,6 @@ func _ready() -> void:
 	storehouse_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var store_mat := ShaderMaterial.new()
 	store_mat.shader = LIGHT
-	store_mat.set_shader_parameter("window_tile", -1)
 	store_mat.set_shader_parameter("roof_tile", -1)
 	store_mat.set_shader_parameter("sprite_size", Vector2(ProceduralBuildings.STORE_W, ProceduralBuildings.STORE_H))
 	storehouse_sprite.material = store_mat
@@ -135,7 +129,6 @@ func _ready() -> void:
 	recruit_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var rec_mat := ShaderMaterial.new()
 	rec_mat.shader = LIGHT
-	rec_mat.set_shader_parameter("window_tile", -1)
 	rec_mat.set_shader_parameter("roof_tile", -1)
 	rec_mat.set_shader_parameter("sprite_size", Vector2(ProceduralBuildings.RECRUIT_W, ProceduralBuildings.RECRUIT_H))
 	recruit_sprite.material = rec_mat
@@ -447,7 +440,6 @@ func _apply_hq_texture() -> void:
 	hq_pack = ProceduralBuildings.headquarters_pack(shown)
 	$House.texture = hq_pack.texture
 	$House.material.set_shader_parameter("roof_tile", shown - 1)
-	$House.material.set_shader_parameter("window_tile", shown - 1)
 	_bind_pack_masks($House.material, hq_pack)
 	$House.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	# Force side buildings to refresh to the matching architectural tier

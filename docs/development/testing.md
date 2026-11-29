@@ -17,16 +17,9 @@
 
 ## 一键 QA 与基础命令
 
-在现有 worktree 运行 Godot 测试前，先确认项目使用独立的 `user://`。可以在专用测试副本的项目根目录创建临时 `override.cfg`，给每个测试 worktree 指定不同目录名。
+运行 `python3 tools/run_qa.py` 或 `--full` 时，启动器复制当前工作区到临时项目，为该次运行建立独立的 `user://` 和导入缓存，并在结束时清理。工作区已有的 `override.cfg` 仅用于本地游戏，QA 使用自己的配置。全量验收先导入再运行回归；日常验收在缺少导入缓存时也先导入。`--static` 只运行 Python 门禁。可通过 `GODOT_BIN` 指定引擎。
 
-```ini
-[application]
-config/use_custom_user_dir=true
-config/custom_user_dir_name="Duelist-QA-本次测试"
-```
-
-已有 `override.cfg` 时，先核对其用途或另用隔离测试副本。测试完成后清理由本次测试创建的临时配置。普通 `run_qa.py` 与 `--full` 会运行 Godot，`--static` 只运行 Python 门禁。可通过 `GODOT_BIN` 显式指定引擎。
-
+手工单跑下文的 Godot 命令、预览或截图时，使用专用测试副本，并在副本的 `override.cfg` 设置 `application/config/use_custom_user_dir=true` 和独立的 `application/config/custom_user_dir_name`。
 
 ```sh
 # 日常开发一键 QA（静态门禁 + 5 套核心 Godot 回归）
@@ -89,7 +82,7 @@ git diff --check
 | 营地天气、日历与牌匾状态 | `Godot --headless --path . --script tests/ui/test_camp_dock.gd` |
 | 战斗美术主题、镜头与表现 | `tests/battle_art/test_map_themes.gd`、`test_combat_presentation.gd`、`test_battle_camera.gd` |
 | 角色图录与归档校验 | `Godot --headless --path . --script tests/sprites/test_gallery.gd`、`python3 tools/sprite_cleanup/verify_current.py --archive` |
-| 背景资源 | [背景制作与验证](../animation/background/README.md)，覆盖现役背景预制件、动画帧和播放规格 |
+| 背景资源 | [背景制作与验证](../animation/background/README.md)，覆盖营地程序化装饰的帧、天气材质、播放控制与石井屋面几何 |
 | 战斗与开发工具 | `python3 tools/check_battle_integration.py --godot <Godot可执行文件路径>` |
 
 卡片预览截图写入 `.local/artifacts/roster-redesign/` 与 `.local/artifacts/floating-cards/`。部分主题工具会更新 `docs/UI/` 中已跟踪的预览图，运行后检查 diff 再决定是否保留。
@@ -97,3 +90,5 @@ git diff --check
 单独运行的界面专项可能覆盖一键 QA 之外的场景，报告中需分别列出结果。验证数量、失败项和性能数据随版本变化，历史数字见 [版本说明](../RELEASE_NOTES.md)。报告时记录执行环境、实际命令与失败内容，不把旧日志当成当前通过证明。
 
 全量 QA 同时运行图标登记与内容编辑器回归，覆盖跨来源重名、生成中断回滚、页面直引图片、独立物品图标预览目录与正式 ID 写入。
+
+完整 QA 会检查编辑器恢复场景时的重复弹窗报错，以及主回归退出时 Godot 报出的对象、资源与 RID 泄漏。

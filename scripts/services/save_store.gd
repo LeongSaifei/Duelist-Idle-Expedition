@@ -5,7 +5,7 @@ const Schema = preload("res://scripts/services/save_schema.gd")
 const CURRENT_VERSION := Format.CURRENT_VERSION
 const DEFAULT_PATH := "user://expedition_v1.json"
 
-## 重置前保留的备份格式：`<存档名>.before-reset-<时间戳>-<usec>.json`
+## 重置前保留的备份格式：`<存档名>.before-reset-<Unix 秒>-<同秒序号>.json`
 const RESET_PREFIX := ".before-reset-"
 var path: String
 var warning := ""
@@ -23,7 +23,10 @@ func replace_with_backup(previous: Dictionary, initial: Dictionary) -> Error:
 		last_write_phase = "validation"
 		warning = GameText.settings_ui("save_store.replace_with_backup.warning")
 		return ERR_UNAUTHORIZED
-	var backup = get_script().new(path + ".before-reset-%d-%d.json" % [int(Time.get_unix_time_from_system()), Time.get_ticks_usec()])
+	var now := int(Time.get_unix_time_from_system())
+	var latest := _reset_backup_info(now)
+	var sequence := int(latest.get("sequence", -1)) + 1
+	var backup = get_script().new(path + RESET_PREFIX + "%d-%d.json" % [now, sequence])
 	var result: Error = backup.write(previous)
 	if result != OK:
 		last_write_phase = "reset_backup"
@@ -55,20 +58,51 @@ func restore_latest() -> Dictionary:
 
 ## 返回最近一次重置/导入前备份的元信息（路径与 unix 秒级时间戳），供档案页展示。
 func latest_reset_backup_info() -> Dictionary:
-	var file := latest_reset_backup()
-	if file.is_empty():
-		return {}
+	return _reset_backup_info()
+
+
+func _reset_backup_info(only_second := -1) -> Dictionary:
+	var best := {}
+	var folder := path.get_base_dir()
 	var prefix := path.get_file() + RESET_PREFIX
-	var tail := file.get_file().trim_prefix(prefix)
-	var parts := String(tail).split(".")[0].split("-")
-	var unix_ts := int(parts[0]) if parts.size() >= 1 and parts[0].is_valid_int() else 0
-	return {"path": file, "name": file.get_file(), "unix": unix_ts}
+	var dir := DirAccess.open(folder)
+	if dir == null:
+		return {}
+	for entry in dir.get_files():
+		if not entry.begins_with(prefix) or not entry.ends_with(".json"):
+			continue
+		var parts := entry.trim_prefix(prefix).trim_suffix(".json").split("-")
+		if parts.size() != 2 or not parts[0].is_valid_int() or not parts[1].is_valid_int():
+			continue
+		var unix := int(parts[0])
+		if only_second >= 0 and unix != only_second:
+			continue
+		var sequence := int(parts[1])
+		if best.is_empty() or unix > int(best.unix) or (unix == int(best.unix) and sequence > int(best.sequence)):
+			best = {"path": folder.path_join(entry), "name": entry, "unix": unix, "sequence": sequence}
+	return best
 
 
 ## 导出当前有效存档到指定路径（原子写入，不改动主存档）。
 func export_to_file(state: Dictionary, dest_path: String) -> Error:
 	if dest_path.strip_edges().is_empty() or validate(state).is_empty():
 		return ERR_INVALID_DATA
+	var dest := ProjectSettings.globalize_path(dest_path)
+	var folder := DirAccess.open(dest.get_base_dir())
+	if folder == null:
+		return ERR_FILE_BAD_PATH
+	var primary := ProjectSettings.globalize_path(path)
+	if folder.is_equivalent(dest.get_base_dir(), primary.get_base_dir()):
+		var name := dest.get_file()
+		var reserved := primary.get_file()
+		if not folder.is_case_sensitive(dest.get_base_dir()):
+			name = name.to_lower()
+			reserved = reserved.to_lower()
+		if name in [reserved, reserved + ".bak", reserved + ".tmp", reserved + ".bak.tmp", reserved + ".damaged"] or name.begins_with(reserved + RESET_PREFIX):
+			return ERR_UNAUTHORIZED
+	# Existing staging files may belong to another writer or link to a protected file.
+	if folder.file_exists(dest.get_file() + ".tmp") or folder.is_link(dest.get_file() + ".tmp"):
+		return ERR_ALREADY_IN_USE
 	var error := _stage_file(dest_path, _encode(state))
 	if error != OK:
 		return error
@@ -96,35 +130,8 @@ func import_from_file(src_path: String, current_state: Dictionary) -> Dictionary
 	return {"ok": true, "reason": "", "state": data, "file": src_path}
 
 
-## 重置前备份是 `<存档名>.before-reset-<unix>-<usec>.json`，这里取最近的一份。
-## 用文件名里的时间戳排序，而不是文件 mtime：连点两次重置时 mtime 可能落在同一秒。
 func latest_reset_backup() -> String:
-	var folder := path.get_base_dir()
-	var prefix := path.get_file() + RESET_PREFIX
-	var best := ""
-	var best_stamp := -1
-	var dir := DirAccess.open(folder)
-	if dir == null:
-		return ""
-	dir.list_dir_begin()
-	var entry := dir.get_next()
-	while entry != "":
-		if not dir.current_is_dir() and entry.begins_with(prefix) and entry.ends_with(".json"):
-			var stamp := _stamp_of(entry.trim_prefix(prefix))
-			if stamp > best_stamp:
-				best_stamp = stamp
-				best = folder.path_join(entry)
-		entry = dir.get_next()
-	dir.list_dir_end()
-	return best
-
-
-## 把 `<unix>-<usec>.json` 拼成单调可比的一串：unix 秒 × 1e6 + usec。
-static func _stamp_of(tail: String) -> int:
-	var parts := String(tail).split(".")[0].split("-")
-	if parts.size() < 2 or not parts[0].is_valid_int() or not parts[1].is_valid_int():
-		return -1
-	return int(parts[0]) * 1000000 + int(parts[1])
+	return latest_reset_backup_info().get("path", "")
 
 
 func read() -> Dictionary:

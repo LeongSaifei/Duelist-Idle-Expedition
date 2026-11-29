@@ -7,7 +7,6 @@ extends RefCounted
 var _bus: AppEventBus
 var _entries: Dictionary = {}
 var _order: Array[String] = []
-var _sound_connections: Array[Dictionary] = [] # [{node, callable}]
 var _presented: Dictionary = {}
 var _snapshot_source := 0
 
@@ -24,6 +23,7 @@ func _init(event_bus: AppEventBus = null) -> void:
 func register(key: String, node: Node, config: Dictionary = {}) -> void:
 	if key.is_empty() or not is_instance_valid(node):
 		return
+	_disconnect_audio(key)
 	var entry := {
 		"key": key,
 		"node": node,
@@ -40,12 +40,20 @@ func register(key: String, node: Node, config: Dictionary = {}) -> void:
 	var domain: StringName = entry.audio_domain
 	if _bus != null and domain != &"" and node.has_signal("sound_requested"):
 		var cb := _on_page_sound.bind(domain)
-		if not node.sound_requested.is_connected(cb):
-			node.sound_requested.connect(cb)
-			_sound_connections.append({"node": node, "callable": cb})
+		node.sound_requested.connect(cb, Object.CONNECT_REFERENCE_COUNTED)
+		entry.sound_callback = cb
+
+
+func _disconnect_audio(key: String) -> void:
+	var entry: Dictionary = _entries.get(key, {})
+	if entry.has("sound_callback") and is_instance_valid(entry.node):
+		var sound: Signal = entry.node.sound_requested
+		if sound.is_connected(entry.sound_callback):
+			sound.disconnect(entry.sound_callback)
 
 
 func unregister(key: String) -> void:
+	_disconnect_audio(key)
 	_entries.erase(key)
 	_order.erase(key)
 	_presented.erase(key)
@@ -139,6 +147,11 @@ func apply_environment(key: String, env: Dictionary) -> bool:
 	return false
 
 
+func dispatch_shortcut(active_key: String, event: InputEventKey, viewport: Viewport) -> bool:
+	var page := get_node_by_key(active_key)
+	return page != null and page.has_method("handle_shortcut") and page.handle_shortcut(event, viewport)
+
+
 func dispatch_escape(active_key: String) -> bool:
 	var node := get_node_by_key(active_key)
 	if node == null:
@@ -171,12 +184,8 @@ func finish_session_reset(snapshot: Dictionary) -> void:
 
 
 func clear() -> void:
-	for item in _sound_connections:
-		var node: Variant = item.get("node")
-		var cb: Callable = item.get("callable", Callable())
-		if is_instance_valid(node) and node.has_signal("sound_requested") and cb.is_valid() and node.sound_requested.is_connected(cb):
-			node.sound_requested.disconnect(cb)
-	_sound_connections.clear()
+	for key in _entries:
+		_disconnect_audio(key)
 	_entries.clear()
 	_order.clear()
 	_presented.clear()

@@ -47,7 +47,7 @@
 
 ## 6. 素材与仓库清洁
 
-- 角色动画与特效放在 `assets/characters/{Humans,Monsters}/<角色>/`。图标按用途和 ID 放在 `assets/icons/` 对应包，运行 `python3 tools/icons/build_icon_index.py` 生成共享索引。场景用 `RegisteredIcon`，脚本用 `UIIcons`。平台启动及导出按平台要求引用文件。背景动画位于 `assets/backgrounds/animations/`。
+- 角色动画与特效放在 `assets/characters/{Humans,Monsters}/<角色>/`。图标按用途和 ID 放在 `assets/icons/` 对应包，运行 `python3 tools/icons/build_icon_index.py` 生成共享索引。场景用 `RegisteredIcon`，脚本用 `UIIcons`。平台启动及导出按平台要求引用文件。页面素材归对应的专题目录。营地前景装饰由 `camp_decoration_art.gd` 绘制，天气使用营地共享着色器。清理素材时从正式游戏入口核对实际绘制。
 - 移动素材保留 `.import` 和 `.uid` 身份，更新引用、生成器、清单和文档，再用 Godot 导入。保持帧序、速度、像素密度和锚点。归档前核对脚本、场景、测试和 UID 均无引用，连同导入元数据按原路径归档，附说明与 SHA-256 清单，并更新[归档索引](archive/README.md)。受哈希保护的历史归档禁止改动。
 - 保持 `docs/`、`archive/`、`outputs/`、`artifacts/` 的 `.gdignore`。禁止提交缓存、临时配置、截图或构建产物，统一存入 `.godot/`、`.tools/` 或 `.local/`。
 

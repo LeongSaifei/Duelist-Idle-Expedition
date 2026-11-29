@@ -16,7 +16,7 @@ const InteriorArt = preload("res://scripts/views/forge/forge_interior_art.gd")
 const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
 const NpcSprites = preload("res://scripts/views/camp/camp_npc_sprites.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
-const FORGE_SHADER: Shader = preload("res://assets/ui/shaders/forge_interior.gdshader")
+const FORGE_SHADER: Shader = preload("res://assets/forge/shaders/forge_interior.gdshader")
 
 ## Normalized hit rectangles on the 560x350 canvas
 const STATION_RECTS := {

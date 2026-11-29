@@ -141,7 +141,7 @@ func use_residence_stage() -> void:
 	preview.preserve_relative_size = true
 	idle_only = true
 	var light := ShaderMaterial.new()
-	light.shader = preload("res://assets/ui/shaders/portrait_actor_light.gdshader")
+	light.shader = preload("res://assets/ui/materials/portrait_actor_light.gdshader")
 	preview.actor.material = light
 	stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	stage.mouse_filter = Control.MOUSE_FILTER_STOP

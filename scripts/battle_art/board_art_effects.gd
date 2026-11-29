@@ -11,14 +11,14 @@ const FIELD_FLOORS:=["spring_shrine","summer_grove","river_sanctuary","moonlit_s
 # Indices are shared with the material motifs in river_water.gdshaderinc.
 const WATER_MOTIFS := ["masonry","leaf_drifts","petals","bamboo","ice_shelf","mirror","riffle","reed_shadow","drip","prism","frazil","shoal","sand_ribs","breaker","thermal","wind","brine","glass","pads","fiber","terrace","floes","kiln"]
 const SHADERS := {
-	"mass":preload("res://assets/shaders/battle/island_mass.gdshader"),
-	"backdrop":preload("res://assets/shaders/battle/atmosphere.gdshader"),
-	"ground":preload("res://assets/shaders/battle/ground.gdshader"),
-	"water":preload("res://assets/shaders/battle/water.gdshader"),
-	"solid":preload("res://assets/shaders/battle/surface.gdshader"),
-	"foliage":preload("res://assets/shaders/battle/foliage.gdshader"),
-	"air":preload("res://assets/shaders/battle/air.gdshader"),
-	"glow":preload("res://assets/shaders/battle/glow.gdshader")
+	"mass":preload("res://assets/battle/shaders/island_mass.gdshader"),
+	"backdrop":preload("res://assets/battle/shaders/atmosphere.gdshader"),
+	"ground":preload("res://assets/battle/shaders/ground.gdshader"),
+	"water":preload("res://assets/battle/shaders/water.gdshader"),
+	"solid":preload("res://assets/battle/shaders/surface.gdshader"),
+	"foliage":preload("res://assets/battle/shaders/foliage.gdshader"),
+	"air":preload("res://assets/battle/shaders/air.gdshader"),
+	"glow":preload("res://assets/battle/shaders/glow.gdshader")
 }
 
 class EffectLayer:
@@ -134,7 +134,7 @@ func sync(value: Dictionary,rect: Rect2,mode: String) -> bool:
 			materials.ground.set_shader_parameter("landmark_foot",foot)
 			var strata: Texture2D=renderer._texture("field/"+field+"/cliff")
 			materials.water.set_shader_parameter("marsh_strata",strata)
-		else:_setup_surface_blend(marsh)
+		else:_setup_marsh_surface(marsh)
 		for pass_name in ["mass","ground","water"]:
 			materials[pass_name].set_shader_parameter("biome_surface",generated)
 		materials.mass.set_shader_parameter("marsh_island",marsh)
@@ -307,18 +307,17 @@ func _ferry_field(commands: Dictionary) -> ImageTexture:
 			field.set_pixel(x,y,Color(sqrt(float(distance_sq))/6.0,clampf(.5+nearest.x*.16,0,1),clampf(.5+nearest.y*.16,0,1),path_strength))
 	return ImageTexture.create_from_image(field)
 
-func _setup_surface_blend(marsh:=false) -> void:
-	for kind in ["cedar","slate","karesansui"]:
-		var prefix:="ferry/" if marsh and kind=="cedar" else "ground/"
-		var atlas:Texture2D=renderer._texture(prefix+kind+"_00")
-		if atlas==null:return
-		materials.ground.set_shader_parameter("ground_atlas" if kind=="cedar" else kind+"_atlas",atlas)
-		var regions:=PackedVector4Array()
-		for i in range(4):
-			var source:Array=renderer._assets[prefix+"%s_%02d"%[kind,i]].region
-			regions.append(Vector4(float(source[0])/atlas.get_width(),float(source[1])/atlas.get_height(),float(source[2])/atlas.get_width(),float(source[3])/atlas.get_height()))
-		materials.ground.set_shader_parameter(kind+"_regions",regions)
-	materials.ground.set_shader_parameter("surface_blend_ready",true)
+func _setup_marsh_surface(enabled: bool) -> void:
+	var atlas: Texture2D = renderer._texture("ferry/cedar_00") if enabled else null
+	materials.ground.set_shader_parameter("surface_blend_ready", atlas != null)
+	if atlas == null:
+		return
+	materials.ground.set_shader_parameter("ground_atlas", atlas)
+	var regions := PackedVector4Array()
+	for i in range(4):
+		var region: Array = renderer._assets["ferry/cedar_%02d" % i].region
+		regions.append(Vector4(region[0], region[1], region[2], region[3]) / Vector4(atlas.get_width(), atlas.get_height(), atlas.get_width(), atlas.get_height()))
+	materials.ground.set_shader_parameter("cedar_regions", regions)
 
 func _material_mask(commands: Dictionary,image: Image) -> void:
 	# R/G retain water and lighting. B stores a smooth signed boundary field;

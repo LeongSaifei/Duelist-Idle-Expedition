@@ -16,7 +16,7 @@ const CraftButtons = preload("res://scripts/views/camp/camp_craft_buttons.gd")
 const ForgeButtons = preload("res://scripts/views/forge/forge_craft_buttons.gd")
 const MapChrome = preload("res://scripts/views/expedition/expedition_map_chrome.gd")
 
-const WALNUT_TEX: Texture2D = preload("res://assets/ui/samurai/textures/walnut_grain.png")
+const WALNUT_TEX: Texture2D = preload("res://assets/ui/textures/walnut_grain.png")
 
 signal bag_action_requested(action: String, payload: String)
 signal shop_requested(tab: String)
@@ -603,24 +603,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_visible_in_tree():
-		return
-	var win := get_window()
-	if win != null and not win.visible:
-		return
-	if event is InputEventKey:
-		var ke := event as InputEventKey
-		if ke.pressed and not ke.echo:
-			if ke.keycode == KEY_Q:
-				step_category(-1)
-				get_viewport().set_input_as_handled()
-			elif ke.keycode == KEY_E:
-				step_category(1)
-				get_viewport().set_input_as_handled()
-			elif ke.keycode == KEY_ENTER or ke.keycode == KEY_KP_ENTER:
-				if primary_seal_btn != null and primary_seal_btn.visible and not primary_seal_btn.disabled and _primary_cb.is_valid():
-					_primary_cb.call()
-					get_viewport().set_input_as_handled()
+	PageContract.route_standalone_shortcut(self, event)
 
 
 func _refresh_categories() -> void:
@@ -1607,3 +1590,17 @@ func snapshot_domains() -> Array[String]:
 
 func present_snapshot(snapshot: Dictionary, _context: Dictionary) -> void:
 	render(snapshot)
+
+
+func handle_shortcut(event: InputEventKey, viewport: Viewport) -> bool:
+	var focus_owner := viewport.gui_get_focus_owner()
+	var kc := event.keycode
+	var step := InputActions.tab_step(event)
+	if step != 0:
+		step_category(step)
+		return true
+	if kc in [KEY_ENTER, KEY_KP_ENTER] and not (focus_owner is BaseButton):
+		if primary_seal_btn != null and primary_seal_btn.visible and not primary_seal_btn.disabled and _primary_cb.is_valid():
+			_primary_cb.call()
+			return true
+	return false

@@ -6,8 +6,8 @@ extends PanelContainer
 signal view_requested(index: int)
 
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const WALNUT_TEX = preload("res://assets/ui/samurai/textures/walnut_grain.png")
-const WASHI_TEX = preload("res://assets/ui/samurai/textures/washi_paper.png")
+const WALNUT_TEX = preload("res://assets/ui/textures/walnut_grain.png")
+const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")
 
 var buttons := {}
 var _group := ButtonGroup.new()

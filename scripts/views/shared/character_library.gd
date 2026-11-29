@@ -6,6 +6,7 @@ const Names = preload("res://scripts/models/character_names.gd")
 const CATEGORIES := Names.CATEGORIES
 
 static var ACTIONS: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/interface.json").data["character_library.actions"])
+static var _catalogs: Dictionary = {}
 var entries: Dictionary = {}
 var _frames: Dictionary = {}
 var _bounds: Dictionary = {}
@@ -13,11 +14,21 @@ var _preview_extents: Dictionary = {}
 var _animation_extents: Dictionary = {}
 
 func _init(include_generated := false) -> void:
-	var path := GALLERY_CATALOG if include_generated else CATALOG
-	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
-	for role in catalog.roles:
-		if CATEGORIES.has(str(role.id).get_slice("/", 0)):
-			entries[str(role.id)] = role
+	if not _catalogs.has(include_generated):
+		var catalog := load(GALLERY_CATALOG if include_generated else CATALOG) as JSON
+		var by_id := {}
+		for role in catalog.data.roles:
+			if CATEGORIES.has(str(role.id).get_slice("/", 0)):
+				by_id[str(role.id)] = role
+		preload("res://scripts/models/gameplay_catalog.gd").freeze(by_id)
+		_catalogs[include_generated] = by_id
+	entries = _catalogs[include_generated]
+
+static func _static_init() -> void:
+	preload("res://scripts/services/cache_registry.gd").register(clear_cache)
+
+static func clear_cache() -> void:
+	_catalogs.clear()
 
 func roles(category: String) -> Array:
 	var result: Array = []

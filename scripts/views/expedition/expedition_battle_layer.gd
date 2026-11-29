@@ -370,13 +370,13 @@ func set_motion_enabled(enabled: bool) -> void:
 	if not enabled and _ending_tween != null:
 		_finish_ending()
 	battle_view.set_motion_enabled(enabled)
+	tug_of_war_bar.set_motion_enabled(enabled)
+	settle_sparks.set_active(enabled and settle_panel.visible and _last_won)
 	if settle_seal is TriumphBanner:
 		(settle_seal as TriumphBanner).set_motion_enabled(enabled)
 	if not enabled:
 		_reset_wave_highlight()
 		_hide_wave_banner()
-		if settle_sparks is TriumphBackdrop:
-			(settle_sparks as TriumphBackdrop).set_active(false)
 
 
 func clear() -> void:

@@ -13,7 +13,7 @@ const W := 560
 const H := 350
 const FLOOR_Y := 274
 
-const BASE_TEX: Texture2D = preload("res://assets/ui/samurai/camp/storehouse_interior.png")
+const BASE_TEX: Texture2D = preload("res://assets/camp/storehouse/storehouse_interior.png")
 
 const BEAM_DEEP := Color("261911")
 const BEAM_DARK := Color("422c1d")

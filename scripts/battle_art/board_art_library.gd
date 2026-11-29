@@ -3,7 +3,7 @@ extends RefCounted
 const Data = preload("res://scripts/models/game_data.gd")
 static var LIGHT_LABELS: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/battle_ui.json").data["board_art_library.light_labels"])
 const CATALOG := "res://data/map_art/themes.json"
-const StageFiles = preload("res://scripts/models/expedition_stage_files.gd")
+const Gameplay = preload("res://scripts/models/gameplay_catalog.gd")
 const ASSIGNMENTS := "res://data/map_art/assignments.json"
 const SCENE_EXPANSION := "res://data/map_art/scene_expansion.json"
 static var _dressings: Dictionary={}
@@ -67,7 +67,12 @@ static func preset(id: String) -> Dictionary:
 	return result
 
 static func assignments(path: String = ASSIGNMENTS) -> Dictionary:
-	return _levels(path).duplicate(true)
+	var levels := _levels(path).duplicate(true)
+	if path == ASSIGNMENTS:
+		var records: Dictionary = Gameplay.tables("expedition").get("stage_records", {})
+		for id in records:
+			levels[id] = appearance_only(records[id].art)
+	return levels
 
 static func _levels(path: String) -> Dictionary:
 	var stamp := int(FileAccess.get_modified_time(path)) if FileAccess.file_exists(path) else 0
@@ -80,12 +85,6 @@ static func _levels(path: String) -> Dictionary:
 				var key := Data.canonical_stage_id(str(id))
 				if key!=id and raw.has(key): continue
 				levels[key]=appearance_only(raw[id]) if raw[id] is Dictionary else raw[id]
-		if path == ASSIGNMENTS:
-			for index in Data.REGIONS.size() * Data.STAGES_PER_REGION:
-				var id := "stage_%03d" % (index + 1)
-				var row := StageFiles.read(StageFiles.path_for(id))
-				if row.get("art") is Dictionary:
-					levels[id] = appearance_only(row.art)
 		for id in levels.keys():
 			var errors := selection_errors(levels[id]) if levels[id] is Dictionary else [GameText.battle_ui("board_art_library.levels.errors")]
 			if not errors.is_empty():
@@ -139,59 +138,18 @@ static func with_appearance(map_data: Dictionary, skin: Dictionary, replace:=fal
 	return result
 
 static func apply_to_map(map_data: Dictionary, level_id: String, path: String = ASSIGNMENTS) -> Dictionary:
-	var overrides = _levels(path).get(Data.canonical_stage_id(level_id),{})
+	var id := Data.canonical_stage_id(level_id)
+	if path == ASSIGNMENTS:
+		var records: Dictionary = Gameplay.tables("expedition").get("stage_records", {})
+		if records.has(id):
+			return apply_selection(map_data, records[id].art)
+	return apply_selection(map_data, _levels(path).get(id, {}))
+
+
+static func apply_selection(map_data: Dictionary, overrides: Variant) -> Dictionary:
 	if overrides is Dictionary and not overrides.is_empty() and selection_errors(overrides).is_empty():
 		return with_appearance(map_data,overrides)
 	return map_data.duplicate(true)
-
-static func assignment_file(level_id: String, path: String = ASSIGNMENTS) -> String:
-	var id := Data.canonical_stage_id(level_id)
-	var formal := StageFiles.path_for(id)
-	return formal if path == ASSIGNMENTS and id.begins_with("stage_") and id.trim_prefix("stage_").is_valid_int() and FileAccess.file_exists(formal) else path
-
-
-static func save_assignment(level_id: String, visual: Dictionary, path: String = ASSIGNMENTS, expected := "") -> Array[String]:
-	if level_id.strip_edges().is_empty(): return [GameText.battle_ui("board_art_library.save_assignment")]
-	for forbidden in ["width","height","terrain","deployment","placements","rules","map","crossings"]:
-		if visual.has(forbidden):return [GameText.battle_ui("board_art_library.save_assignment_2")+forbidden]
-	var errors := selection_errors(visual)
-	if not errors.is_empty(): return errors
-	var destination := assignment_file(level_id, path)
-	var current := FileAccess.get_sha256(destination) if FileAccess.file_exists(destination) else "missing"
-	if not expected.is_empty() and current != expected:
-		return [GameText.battle_ui("board_art_library.save_assignment_conflict")]
-	var document := StageFiles.read(destination) if current != "missing" else {"version": 1, "levels": {}}
-	var id := Data.canonical_stage_id(level_id)
-	var skin := appearance_only(visual)
-	skin.theme = selected_recipe(visual)
-	if destination != path:
-		if document.get("id") != id:
-			return [GameText.battle_ui("board_art_library.save_assignment_3")]
-		document.art = skin
-	else:
-		if not document.get("levels") is Dictionary or document.get("version", 1) != 1:
-			return [GameText.battle_ui("board_art_library.save_assignment_3")]
-		document.levels[id] = skin
-	var absolute := ProjectSettings.globalize_path(destination)
-	var temp := "%s.%d.%d.tmp" % [absolute, OS.get_process_id(), Time.get_ticks_usec()]
-	var file := FileAccess.open(temp,FileAccess.WRITE)
-	if file == null: return [GameText.battle_ui("board_art_library.save_assignment_4")+str(FileAccess.get_open_error())]
-	if not file.store_string(JSON.stringify(document,"  ",false,true)+"\n"):
-		file.close()
-		DirAccess.remove_absolute(temp)
-		return [GameText.battle_ui("board_art_library.save_assignment_5")]
-	file.close()
-	var latest := FileAccess.get_sha256(destination) if FileAccess.file_exists(destination) else "missing"
-	if latest != current:
-		DirAccess.remove_absolute(temp)
-		return [GameText.battle_ui("board_art_library.save_assignment_conflict")]
-	var error := DirAccess.rename_absolute(temp,absolute)
-	if error != OK:
-		DirAccess.remove_absolute(temp)
-		return [GameText.battle_ui("board_art_library.save_assignment_6")+str(error)]
-	_stamp = -1
-	return []
-
 
 static func _static_init() -> void:
 	preload("res://scripts/services/cache_registry.gd").register(clear_cache)

@@ -31,18 +31,18 @@
 
 | 内容 | 入口 |
 | --- | --- |
-| 全局主题与样式 | `assets/ui/game_theme.tres`、`assets/ui/samurai/`、`scripts/views/shared/ui_theme.gd`、`scripts/views/shared/samurai_style_box.gd` |
-| 公共纸面与昼夜穿透材质 | `scripts/views/shared/ui_surface_effects.gd`、`assets/ui/shaders/paper_surface.gdshader` |
-| 卡片颗粒、光照与柔和投影 | `scripts/views/shared/character_card.gd`、`assets/ui/shaders/floating_card_*.gdshader` |
-| 居所多楼层室内大厅、契约与 2.5D 光影 | `scripts/contracts/residence_contract.gd`、`scripts/views/residence/residence_hall_stage.gd`、`residence_interior_art.gd`、`weapon_forge_art.gd`、`assets/ui/shaders/{residence_interior,residence_actor_lit,residence_actor_shadow}.gdshader` |
-| 锻造坊室内舞台、契约与四工位折帖 | `scripts/contracts/forge_contract.gd`、`scripts/models/forge_workshop.gd`、`scripts/views/forge/forge_{page,workshop_stage,interior_art,craft_buttons}.gd`、`assets/ui/shaders/forge_interior.gdshader`、`scenes/ui/pages/forge_page.tscn` |
-| 行囊、商铺与 46 枚像素物品图集 | `scripts/models/bag_shop.gd`、`scripts/views/shared/item_icons.gd`、`scripts/views/shop_bag/bag_page.gd`、`scripts/views/shop_bag/shop_{page,stage,interior_art}.gd`、`assets/ui/shaders/shop_interior.gdshader`、`assets/ui/samurai/{items,shop}/`、`scenes/ui/pages/{bag,shop}_page.tscn` |
-| 本阵庭院、专属器物按钮与五厅室内 | `scripts/views/camp/camp_management.gd`、`camp_craft_buttons.gd`、`camp_estate_backdrop.gd`、`camp_overview_art.gd`、`camp_storehouse_stage.gd`、`recruit_teahouse_stage.gd`、`camp_recruit_dossier.gd`、`camp_npc_panel.gd`、`camp_neighbor_dossier.gd`、`assets/ui/shaders/{camp_backdrop,camp_overview,storehouse_interior,recruit_teahouse,teahouse_actor_light}.gdshader` |
-| 角色展示台、远山与水岸 | `scripts/views/codex/codex_stage.gd`、`assets/ui/shaders/portrait_stage_light.gdshader` |
-| 独立历书与案台设置 | `scripts/contracts/almanac_contract.gd`、`scripts/views/camp/almanac_*.gd`、`settings_desk_art.gd`、`settings_folio_art.gd`、`assets/ui/shaders/{almanac_book,settings_desk}.gdshader` |
+| 全局主题与样式 | `assets/ui/game_theme.tres`、`assets/ui/controls/`、`scripts/views/shared/ui_theme.gd`、`scripts/views/shared/samurai_style_box.gd` |
+| 公共纸面与昼夜穿透材质 | `scripts/views/shared/ui_surface_effects.gd`、`assets/ui/materials/paper_surface.gdshader` |
+| 卡片颗粒、光照与柔和投影 | `scripts/views/shared/character_card.gd`、`assets/ui/materials/floating_card_*.gdshader` |
+| 居所多楼层室内大厅、契约与 2.5D 光影 | `scripts/contracts/residence_contract.gd`、`scripts/views/residence/residence_hall_stage.gd`、`residence_interior_art.gd`、`weapon_forge_art.gd`、`assets/residence/shaders/{residence_interior,residence_actor_lit,residence_actor_shadow}.gdshader` |
+| 锻造坊室内舞台、契约与四工位折帖 | `scripts/contracts/forge_contract.gd`、`scripts/models/forge_workshop.gd`、`scripts/views/forge/forge_{page,workshop_stage,interior_art,craft_buttons}.gd`、`assets/forge/shaders/forge_interior.gdshader`、`scenes/ui/pages/forge_page.tscn` |
+| 行囊、商铺与 46 枚像素物品图集 | `scripts/models/bag_shop.gd`、`scripts/views/shared/item_icons.gd`、`scripts/views/shop_bag/bag_page.gd`、`scripts/views/shop_bag/shop_{page,stage,interior_art}.gd`、`assets/shop/shaders/shop_interior.gdshader`、`assets/shop/`、`scenes/ui/pages/{bag,shop}_page.tscn` |
+| 本阵庭院、专属器物按钮与五厅室内 | `scripts/views/camp/camp_management.gd`、`camp_craft_buttons.gd`、`camp_estate_backdrop.gd`、`camp_overview_art.gd`、`camp_storehouse_stage.gd`、`recruit_teahouse_stage.gd`、`camp_recruit_dossier.gd`、`camp_npc_panel.gd`、`camp_neighbor_dossier.gd`、`assets/camp/shaders/{camp_backdrop,camp_overview,storehouse_interior,recruit_teahouse,teahouse_actor_light}.gdshader` |
+| 角色展示台、远山与水岸 | `scripts/views/codex/codex_stage.gd`、`assets/ui/materials/portrait_stage_light.gdshader` |
+| 独立历书与案台设置 | `scripts/contracts/almanac_contract.gd`、`scripts/views/camp/almanac_*.gd`、`settings_desk_art.gd`、`settings_folio_art.gd`、`assets/almanac/shaders/almanac_book.gdshader`、`assets/settings/shaders/settings_desk.gdshader` |
 | 功绩阁绘马挂架与五态绘马牌 | `scripts/contracts/achievement_contract.gd`、`scripts/views/codex/achievement_{page,card,badge}.gd`、`assets/icons/achievements/`、`assets/icons/achievements/categories/` |
-| 营地建筑、桌面小人与悬浮反馈 | `scripts/views/camp/camp_facility.gd`、`scripts/views/camp/camp_dock.gd`、`scripts/views/camp/camp_villagers.gd`、`assets/ui/shaders/camp_building.gdshader` |
-| 营地景物、四季天气与动态 | `scripts/models/camp_calendar_model.gd`、`scripts/views/camp/camp_scenery.gd`、`camp_calendar.gd`、`camp_weather_transition.gd`、`camp_falling_leaves.gd`、`camp_thunder.gd`、`camp_ambient_audio.gd`、`camp_texture_motion.gd`、`assets/ui/shaders/camp_*.gdshader` |
+| 营地建筑、桌面小人与悬浮反馈 | `scripts/views/camp/camp_facility.gd`、`scripts/views/camp/camp_dock.gd`、`scripts/views/camp/camp_villagers.gd`、`assets/camp/shaders/camp_building.gdshader` |
+| 营地景物、四季天气与动态 | `scripts/models/camp_calendar_model.gd`、`scripts/views/camp/camp_scenery.gd`、`camp_calendar.gd`、`camp_weather_transition.gd`、`camp_falling_leaves.gd`、`camp_thunder.gd`、`camp_ambient_audio.gd`、`camp_texture_motion.gd`、`assets/camp/shaders/camp_*.gdshader` |
 | 案头演武对阵沙盘（PvP） | `scripts/views/expedition/pvp_page.gd`、`scenes/ui/pages/pvp_page.tscn` |
 | 图鉴对开博物帖、栖境与契约 | `scripts/contracts/codex_contract.gd`、`scripts/models/codex.gd`、`scripts/views/codex/codex_{page,book_chrome,almanac_spread,card,habitat}.gd` |
 | 手抄和纸弹窗与离线「归营围炉」明信片 | `scripts/views/shared/confirmation_dialog.gd`、`scripts/views/camp/offline_receipt.gd`、`scripts/views/camp/offline_camp_vignette.gd` |
@@ -52,10 +52,9 @@
 
 ## 营地光照与气候图集
 
-营地建筑、树叶、草地与道路通过 `assets/ui/shaders/camp_lighting.gdshaderinc` 共用 2D 光照场（基于 1280×160 设计画布，默认 `lighting_strength = 0.8`），与 20 分钟昼夜循环及 17 种四季天气联动（完整气候与历书规则见 [营地天气与四季](../gameplay/CAMP_WEATHER.md)）：
+营地建筑、树叶、草地与道路通过 `assets/camp/shaders/camp_lighting.gdshaderinc` 共用 2D 光照场（基于 1280×160 设计画布，默认 `lighting_strength = 0.8`），与 20 分钟昼夜循环及 17 种四季天气联动（完整气候与历书规则见 [营地天气与四季](../gameplay/CAMP_WEATHER.md)）：
 
-- **窗光与投光**：窗格、灯笼和室内开口登记在 `assets/backgrounds/metadata/camp_lighting/windows.json`（前 39 格对应 Lv 1–39 本阵，营地条与管理页共用），修改后运行 `python3 tools/backgrounds/build_camp_window_atlas.py`。
-- **屋面雨雪与滴水**：屋面区域登记在 `assets/backgrounds/metadata/camp_lighting/roofs.json`，修改后运行 `python3 tools/backgrounds/build_camp_roof_atlas.py`。
+- 建筑窗光使用对应建筑的光照遮罩。石井按建筑几何同步生成屋面遮罩，雨雪使用营地共用天气算法。
 - **减少动态效果**：静止云层、树叶、粒子、溅水与滴水，保留湿地、积雪与缓慢昼夜过渡。
 
 隔离对照与录屏（不读写玩家存档，输出至 `.local/artifacts/camp-lighting/` 与 `camp-polish/frames/`）：

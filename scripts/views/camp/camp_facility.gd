@@ -5,9 +5,7 @@ const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const Bindings = preload("res://scripts/views/shared/scene_bindings.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const TextureMotion = preload("res://scripts/views/camp/camp_texture_motion.gd")
-const BUILDING_SHADER = preload("res://assets/ui/shaders/camp_building.gdshader")
-const ROOF_ATLAS = preload("res://assets/backgrounds/frames/camp_lighting/roofs.png")
-const WINDOW_ATLAS = preload("res://assets/backgrounds/frames/camp_lighting/windows.png")
+const BUILDING_SHADER = preload("res://assets/camp/shaders/camp_building.gdshader")
 var building_materials: Array[ShaderMaterial] = []
 var motion_enabled := true
 var hover_tween: Tween
@@ -49,7 +47,7 @@ var plaque_glow_layer: Control
 var normal_style: StyleBox
 var plaque_base_top := -19.0
 var plaque_base_bottom := -1.0
-const HIGHLIGHT = preload("res://assets/ui/samurai/camp_plaque_highlight.tres")
+const HIGHLIGHT = preload("res://assets/camp/styles/camp_plaque_highlight.tres")
 var caption: String:
 	get:
 		var label: Label = Bindings.collect(self, "facility_ref").get("caption")
@@ -75,10 +73,7 @@ func _ready() -> void:
 		var surface := ShaderMaterial.new()
 		surface.shader = BUILDING_SHADER
 		surface.set_shader_parameter("preserve_base_color",art.get_meta("preserve_base_color",false))
-		surface.set_shader_parameter("roof_atlas", ROOF_ATLAS)
-		surface.set_shader_parameter("roof_tile", art.get_meta("roof_tile", art.get_meta("window_tile", -1)))
-		surface.set_shader_parameter("window_atlas", WINDOW_ATLAS)
-		surface.set_shader_parameter("window_tile", art.get_meta("window_tile", -1))
+		surface.set_shader_parameter("roof_tile", art.get_meta("roof_tile", -1))
 		art.material = surface
 		building_materials.append(surface)
 	button_down.connect(_press_flash)

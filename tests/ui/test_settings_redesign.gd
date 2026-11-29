@@ -96,6 +96,15 @@ func run() -> void:
  var page=game.pages.settings
  check(page.selected_section==0 and page.sections[0].visible and not page.sections[4].visible,"ordinary settings open first, developer controls stay out of the initial screen")
  check(not page.nav_buttons[4].visible and not page.advanced_open,"developer navigation stays folded until advanced options are requested")
+ var previous_bindings := InputActions.export_overrides()
+ InputActions.rebind(InputActions.NAV_TAB_NEXT, [KEY_J])
+ await key(game.management_window, KEY_E)
+ check(page.selected_section==0, "old tab key stops working after rebinding")
+ await key(game.management_window, KEY_J)
+ check(page.selected_section==1, "management window routes rebound tab key to settings")
+ InputActions.apply_overrides(previous_bindings)
+ var layer = game.expedition.battle_layer
+ check(not layer.tug_of_war_bar.is_processing() and not layer.settle_sparks.is_processing(), "hidden expedition HUD and victory backdrop sleep on the settings page")
  await click(page.nav_buttons[1])
  check(page.almanac.is_visible_in_tree() and not page.editor.visible and page.displayed_date==game.camp_dock.conditions.date,"daily date, season and weather are available without developer mode")
  check(game.refs.thunder.is_visible_in_tree() and game.refs.thunder.button_pressed, "thunder defaults to enabled in the ordinary almanac")
@@ -295,6 +304,25 @@ func run() -> void:
  var ok_res:=save_store.import_from_file(export_path,base_state)
  var bk_info:=save_store.latest_reset_backup_info()
  check(bool(ok_res.ok) and int(ok_res.state.gold)==int(base_state.gold)+777 and int(bk_info.get("unix",0))>0,"SaveStore imports valid JSON and preserves pre-import backup with timestamp")
+ # Simulate a restart with a much smaller process uptime in the later minute.
+ var old_backup := save_store.path + ".before-reset-2100000000-7200000000.json"
+ var new_backup := save_store.path + ".before-reset-2100000060-1.json"
+ DirAccess.copy_absolute(String(bk_info.path),old_backup)
+ DirAccess.copy_absolute(export_path,new_backup)
+ var restored := save_store.restore_latest()
+ check(restored.get("file")==new_backup and int(restored.state.gold)==int(modified_state.gold),"restore chooses the later wall-clock second across process restarts")
+ var tied_backup := save_store.path + ".before-reset-2100000060-10.json"
+ DirAccess.copy_absolute(old_backup,tied_backup)
+ check(save_store.latest_reset_backup()==tied_backup,"same-second backups compare numeric sequence")
+ DirAccess.copy_absolute(future_path,save_store.path)
+ save_store.read()
+ var protected_bytes := FileAccess.get_file_as_bytes(save_store.path)
+ var protected_ok := not save_store.writable
+ for internal in [save_store.path, save_store.path+".bak", save_store.path+".bak.tmp", save_store.path+".tmp", save_store.path+".damaged", tied_backup]:
+  var target := ProjectSettings.globalize_path(str(internal))
+  protected_ok = save_store.export_to_file(base_state,target)==ERR_UNAUTHORIZED and protected_ok
+ check(protected_ok and FileAccess.get_file_as_bytes(save_store.path)==protected_bytes,"export rejects primary and internal paths and preserves future-version bytes")
+ check(save_store.export_to_file(base_state,export_path)==OK,"read-only mode still supports an independent export")
  for f in DirAccess.get_files_at(save_dir):
   DirAccess.remove_absolute(save_dir.path_join(f))
  DirAccess.remove_absolute(save_dir)

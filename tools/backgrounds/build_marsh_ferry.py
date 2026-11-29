@@ -8,8 +8,8 @@ from PIL import Image, ImageDraw
 from battle_escarpments import escarpment
 
 ROOT = Path(__file__).resolve().parents[2]
-OUTPUT = Path("assets/backgrounds/frames/map_themes/marsh_ferry")
-CATALOG = ROOT / "assets/backgrounds/metadata/map_themes/marsh_ferry.json"
+OUTPUT = Path("assets/battle/map_themes/frames/marsh_ferry")
+CATALOG = ROOT / "assets/battle/map_themes/marsh_ferry.json"
 INK, WOOD, HONEY, FLAX = "#453e32", "#796247", "#ac9168", "#d0bd90"
 TAU = math.tau
 

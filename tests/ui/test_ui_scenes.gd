@@ -50,7 +50,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 		expected[key] = []
 		for art in Bindings.collect(dock, "dock_nav")[key].art_nodes():
 			expected[key].append(art.size)
-	check.call(inn is TextureRect and flower.texture is Texture2D and dock.get_node("Scenery/CherryTree01") is TextureRect, "buildings, trees and flowers are independent native nodes before ready")
+	check.call(inn is TextureRect and flower.get_meta("decoration") == "flowers" and dock.get_node("Scenery/CherryTree01") is TextureRect, "buildings, trees and flowers are independent native nodes before ready")
 	var packed := PackedScene.new()
 	check.call(packed.pack(dock) == OK, "edited camp transforms can be serialized to a PackedScene")
 	var restored := packed.instantiate()

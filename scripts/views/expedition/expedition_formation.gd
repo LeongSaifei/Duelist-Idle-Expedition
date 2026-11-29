@@ -8,7 +8,7 @@ const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const Library = preload("res://scripts/views/shared/character_library.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
 const Habitat = preload("res://scripts/views/codex/codex_habitat.gd")
-const WASHI_TEX = preload("res://assets/ui/samurai/textures/washi_paper.png")
+const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")
 
 class Portrait extends "res://scripts/views/shared/character_card.gd":
 	static var _shared_library: Library

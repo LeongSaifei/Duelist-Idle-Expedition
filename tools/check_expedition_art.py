@@ -10,7 +10,7 @@ def read(path):
     return json.loads((ROOT / path).read_text(encoding='utf-8'))
 
 def check():
-    regions = read('assets/backgrounds/metadata/expedition/regions.json')['regions']
+    regions = read('assets/expedition/map/regions.json')['regions']
     assert len(regions) == 10 and len({r['id'] for r in regions}) == 10
     for i, region in enumerate(regions):
         assert region['index'] == i and region['stage_range'] == [i * 5 + 1, i * 5 + 5]
@@ -42,19 +42,17 @@ def check():
         digest = hashlib.sha256(cell.tobytes()).hexdigest()
         assert digest not in atlas_hashes, f'Duplicate atlas cell: {key}'
         atlas_hashes.add(digest)
-    biome_meta = read('assets/backgrounds/metadata/expedition/biomes.json')
-    assert biome_meta['region_count'] == 10 and len(biome_meta['entries']) == 27
-    for name, entry in biome_meta['entries'].items():
-        source = ROOT / entry['source']
-        assert hashlib.sha256(source.read_bytes()).hexdigest() == entry['source_sha256']
-        for field in ['texture','normal']:
-            with Image.open(ROOT / entry[field]) as image:
-                assert list(image.size) == entry['native_size'], (name, field)
-    for role in ['vista','strata']:
-        for field in ['texture','normal']:
-            with Image.open(ROOT / biome_meta['atlases'][role][field]) as image:
-                assert image.size == (768,3840)
-    print('EXPEDITION ART OK:10 paired scenes,50 unique192px icons,27 layered images,shared atlas paths,transparent feet,source hashes')
+    biome_meta = read('assets/expedition/map/biomes.json')
+    assert biome_meta['region_count'] == len(regions)
+    for role in ['vista', 'strata']:
+        entry = biome_meta['atlases'][role]
+        for field in ['texture', 'normal']:
+            path = ROOT / entry[field]
+            assert hashlib.sha256(path.read_bytes()).hexdigest() == entry[field + '_sha256']
+            with Image.open(path) as image:
+                width, height = biome_meta['atlas_cell']
+                assert image.size == (width, height * len(regions))
+    print('EXPEDITION ART OK: 10 regions, 50 landmark cutouts and anchors, 4 atlas dimensions and hashes')
 
 if __name__ == '__main__':
     check()

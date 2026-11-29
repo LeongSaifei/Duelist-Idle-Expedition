@@ -1,20 +1,18 @@
 [gd_scene format=3 uid="uid://b7e6dpp48ipv6"]
 
-[ext_resource type="Texture2D" path="res://assets/backgrounds/animations/textures/deco/grass.tres" id="art_0"]
-[ext_resource type="Texture2D" path="res://assets/backgrounds/animations/textures/deco/moss_rock.tres" id="art_1"]
-[ext_resource type="Texture2D" path="res://assets/backgrounds/animations/textures/deco/flowers.tres" id="art_2"]
-[ext_resource type="Texture2D" path="res://assets/backgrounds/animations/textures/deco/leaves.tres" id="art_3"]
 [ext_resource type="Script" uid="uid://che10fifd4dvp" path="res://scripts/views/camp/camp_scenery.gd" id="script"]
 
-[ext_resource type="Shader" path="res://assets/ui/shaders/camp_foliage.gdshader" id="foliage_shader"]
-[ext_resource type="Shader" path="res://assets/ui/shaders/camp_backdrop.gdshader" id="backdrop_shader"]
+[ext_resource type="Shader" path="res://assets/camp/shaders/camp_foliage.gdshader" id="foliage_shader"]
+[ext_resource type="Shader" path="res://assets/camp/shaders/camp_backdrop.gdshader" id="backdrop_shader"]
 
 [sub_resource type="ShaderMaterial" id="backdrop_material"]
 shader = ExtResource("backdrop_shader")
+shader_parameter/ground_decoration = true
 
 [sub_resource type="ShaderMaterial" id="foliage_material"]
 resource_local_to_scene = true
 shader = ExtResource("foliage_shader")
+shader_parameter/ground_decoration = true
 
 [node name="CampScenery" type="Control" unique_id=261206934]
 texture_filter = 1
@@ -37,7 +35,7 @@ offset_top = 98.0
 offset_right = 18.0
 offset_bottom = 108.0
 mouse_filter = 2
-texture = ExtResource("art_1")
+metadata/decoration = "moss_rock"
 expand_mode = 1
 
 [node name="Flowers01" type="TextureRect" parent="." unique_id=1022666367]
@@ -50,7 +48,7 @@ offset_top = 98.0
 offset_right = 30.0
 offset_bottom = 108.0
 mouse_filter = 2
-texture = ExtResource("art_2")
+metadata/decoration = "flowers"
 expand_mode = 1
 
 [node name="Grass02" type="TextureRect" parent="." unique_id=1651355517]
@@ -65,7 +63,7 @@ offset_top = 95.0
 offset_right = 2.0
 offset_bottom = 106.0
 mouse_filter = 2
-texture = ExtResource("art_0")
+metadata/decoration = "grass"
 expand_mode = 1
 
 [node name="Leaves02" type="TextureRect" parent="." unique_id=81927385]
@@ -80,7 +78,7 @@ offset_top = 103.0
 offset_right = 7.0
 offset_bottom = 109.0
 mouse_filter = 2
-texture = ExtResource("art_3")
+metadata/decoration = "leaves"
 expand_mode = 1
 
 [node name="Grass06" type="TextureRect" parent="." unique_id=1928013006]
@@ -95,5 +93,5 @@ offset_top = 96.0
 offset_right = -23.0
 offset_bottom = 108.0
 mouse_filter = 2
-texture = ExtResource("art_0")
+metadata/decoration = "grass"
 expand_mode = 1

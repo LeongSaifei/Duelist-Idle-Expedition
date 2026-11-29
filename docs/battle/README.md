@@ -11,8 +11,7 @@
 | [后台预计算与缓冲](BATTLE_CORE_BUFFERING.md) | 有界队列、播放接口、生产者生命周期与错误处理 |
 | [角色与战斗表现](COMBAT_PRESENTATION.md) | 人物/小型敌人体型、脚底锚点、细血条、命中反馈及实战预览 |
 | [远征布局与美术手册](MAP_THEMES.md) | 30 套方案、13 张正式布局与带实机图的扩展指南 |
-| [地图美术编辑器](MAP_ART_EDITOR.md) | 为正式关卡预览、保存美术方案与光照 |
-| [地图编辑与战斗实验室](../../tools/battle_lab/README.md) | 启动、布阵、地图 JSON 和测试 |
+| [战斗测试台](../../tools/battle_lab/README.md) | 启动、布阵、地图 JSON 和测试 |
 
 统一检查：`python3 tools/check_battle_integration.py --godot <Godot可执行文件路径>`。结果写入 `.local/artifacts/battle-integration/`；通用检查步骤见 [检查与验收](../development/testing.md)。
 

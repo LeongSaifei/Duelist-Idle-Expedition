@@ -215,7 +215,7 @@ static func map_of(stage_index: int) -> Dictionary:
 		push_error("远征关卡 %s 引用了未知地图布局 %s" % [stage_id_at(stage_index),id])
 		return {}
 	var source: Dictionary = MAPS[id]
-	return preload("res://scripts/battle_art/board_art_library.gd").apply_to_map(source,stage_id_at(stage_index))
+	return preload("res://scripts/battle_art/board_art_library.gd").apply_selection(source, stage_record(stage_index).get("art", {}))
 
 
 ## 这一关的单波时限（**真实秒**）。默认 WAVE_SECONDS，模板可以覆盖。

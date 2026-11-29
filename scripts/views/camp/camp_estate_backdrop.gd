@@ -4,7 +4,7 @@ const Occasions = preload("res://scripts/models/occasion_catalog.gd")
 ## Full-bleed close-up 16-bit pixel-art samurai estate courtyard enclosure.
 ## Clean ukiyo-e pixel sky + pine grove canopy + tiled Japanese plastered compound wall (瓦塀) + raked courtyard ground.
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
-const BACKDROP_SHADER := preload("res://assets/ui/shaders/camp_backdrop.gdshader")
+const BACKDROP_SHADER := preload("res://assets/camp/shaders/camp_backdrop.gdshader")
 const Calendar := preload("res://scripts/views/camp/camp_calendar.gd")
 
 var daylight := Vector3.ZERO

@@ -2,9 +2,9 @@ extends RefCounted
 ## Material and typography constants shared by the battle HUD and report.
 
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const WALNUT_TEX = preload("res://assets/ui/samurai/textures/walnut_grain.png")
-const WASHI_TEX = preload("res://assets/ui/samurai/textures/washi_paper.png")
-const BAMBOO_TEX = preload("res://assets/ui/samurai/textures/bamboo_grain.png")
+const WALNUT_TEX = preload("res://assets/ui/textures/walnut_grain.png")
+const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")
+const BAMBOO_TEX = preload("res://assets/ui/textures/bamboo_grain.png")
 const PLAQUE_FONT: Font = UI.Typography.PLAQUE
 const TOP_STRIP_INSET := 10.0
 const STATUS_WIDTH := 364.0

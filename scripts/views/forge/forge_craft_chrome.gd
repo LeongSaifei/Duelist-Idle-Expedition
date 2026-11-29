@@ -16,8 +16,8 @@ const Typography = preload("res://scripts/views/shared/typography.gd")
 const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
 const ForgeButtons = preload("res://scripts/views/forge/forge_craft_buttons.gd")
 
-const WALNUT_TEX: Texture2D = preload("res://assets/ui/samurai/textures/walnut_grain.png")
-const WASHI_TEX: Texture2D = preload("res://assets/ui/samurai/textures/washi_paper.png")
+const WALNUT_TEX: Texture2D = preload("res://assets/ui/textures/walnut_grain.png")
+const WASHI_TEX: Texture2D = preload("res://assets/ui/textures/washi_paper.png")
 
 
 static func inscription_icon_id(recipe_id: String) -> String:

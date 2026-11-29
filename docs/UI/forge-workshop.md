@@ -8,8 +8,8 @@
 
 ## 空间、美术与材质管线
 
-- **离线 `560 × 350` 像素画卷 + GPU 量化光影（`tools/ui/generate_forge_art.py` + `scripts/views/forge/forge_interior_art.gd` + `assets/ui/shaders/forge_interior.gdshader`）**
-  - 由 `tools/ui/generate_forge_art.py` 离线生成 2× 近邻像素底图与营火进阶装饰叠加层（`assets/ui/samurai/forge/smithy_base.png`、`smithy_tier_mid.png`、`smithy_tier_high.png`）及 4 款 `32 × 48` 釉陶药瓶图集（`oil_bottles_atlas.png`）。
+- **离线 `560 × 350` 像素画卷 + GPU 量化光影（`tools/ui/generate_forge_art.py` + `scripts/views/forge/forge_interior_art.gd` + `assets/forge/shaders/forge_interior.gdshader`）**
+  - 由 `tools/ui/generate_forge_art.py` 离线生成 2× 近邻像素底图与营火进阶装饰叠加层（`assets/forge/smithy_base.png`、`smithy_tier_mid.png`、`smithy_tier_high.png`）及 4 款 `32 × 48` 釉陶药瓶图集（`oil_bottles_atlas.png`）。
   - 屋顶高窗木格保留透明镂空，由 `forge_interior_art.gd` 按实时昼夜、季节与月相动态合成窗外天幕与明月；`forge_interior.gdshader` 在 GPU 侧以 `560 × 350` 像素格渲染炉心跃动暖光、地面反光、铁砧余炽、灯笼光晕、窗光斜柱与飘浮火星，响应「减少动态效果」。
   - 舞台中央嵌入 `CampNpcSprites` 实机像素角色 **铁匠源藏**（`blacksmith_genzo`），随锻打节奏挥锤，舞台平移时左右无缝延展泥墙与石板地。
 - **零重复克制交互与悬停微显名札（`scripts/views/forge/forge_workshop_stage.gd` + `forge_craft_buttons.gd` + `forge_craft_chrome.gd`）**

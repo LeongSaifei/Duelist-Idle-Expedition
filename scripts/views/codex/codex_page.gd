@@ -39,7 +39,7 @@ const CodexContract = preload("res://scripts/contracts/codex_contract.gd")
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
 const Expedition = preload("res://scripts/models/expedition.gd")
 const Calendar = preload("res://scripts/views/camp/camp_calendar.gd")
-const FIGURE_DEPTH_SHADER = preload("res://assets/ui/shaders/codex_figure_depth.gdshader")
+const FIGURE_DEPTH_SHADER = preload("res://assets/codex/shaders/codex_figure_depth.gdshader")
 
 static var STAT_LABELS := Specs.STAT_LABELS
 static var CLASS_NAMES := Specs.CLASS_NAMES
@@ -588,11 +588,11 @@ func handle_shortcut(event: InputEventKey, viewport: Viewport) -> bool:
 	var focus_owner := viewport.gui_get_focus_owner()
 	if focus_owner is LineEdit or focus_owner is TextEdit:
 		return false
-	if event.keycode == KEY_Q or event.keycode == KEY_E:
+	var step := InputActions.tab_step(event)
+	if step != 0:
 		var cur_idx := VOLUME_CYCLE.find(active_volume)
 		if cur_idx < 0:
 			cur_idx = 0
-		var step := 1 if event.keycode == KEY_E else -1
 		sound_requested.emit(CodexContract.SOUND_VOLUME_TURN)
 		_select_volume(VOLUME_CYCLE[posmod(cur_idx + step, VOLUME_CYCLE.size())], true)
 		return true
@@ -745,50 +745,7 @@ func _sync_selected_cards() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_visible_in_tree():
-		return
-	if not event is InputEventKey or not event.pressed or event.echo:
-		return
-	match event.keycode:
-		KEY_LEFT, KEY_A:
-			if active_volume == CodexContract.VOLUME_ALMANAC and almanac_spread != null:
-				almanac_spread.step_entry(-1)
-				get_viewport().set_input_as_handled()
-			elif active_volume == CodexContract.VOLUME_REGIONS and regions_spread != null:
-				regions_spread.step_region(-1)
-				get_viewport().set_input_as_handled()
-			elif active_volume == CodexContract.VOLUME_ITEMS and items_spread != null:
-				items_spread.step_item(-1)
-				get_viewport().set_input_as_handled()
-			elif is_detail_open():
-				_step_detail(-1)
-				get_viewport().set_input_as_handled()
-		KEY_RIGHT, KEY_D:
-			if active_volume == CodexContract.VOLUME_ALMANAC and almanac_spread != null:
-				almanac_spread.step_entry(1)
-				get_viewport().set_input_as_handled()
-			elif active_volume == CodexContract.VOLUME_REGIONS and regions_spread != null:
-				regions_spread.step_region(1)
-				get_viewport().set_input_as_handled()
-			elif active_volume == CodexContract.VOLUME_ITEMS and items_spread != null:
-				items_spread.step_item(1)
-				get_viewport().set_input_as_handled()
-			elif is_detail_open():
-				_step_detail(1)
-				get_viewport().set_input_as_handled()
-		KEY_SPACE:
-			if active_volume == CodexContract.VOLUME_ALMANAC and almanac_spread != null:
-				almanac_spread.pulse_active_entry()
-				get_viewport().set_input_as_handled()
-			elif active_volume == CodexContract.VOLUME_REGIONS and regions_spread != null:
-				regions_spread.pulse_active_region()
-				get_viewport().set_input_as_handled()
-			elif active_volume == CodexContract.VOLUME_ITEMS and items_spread != null:
-				items_spread.pulse_active_item()
-				get_viewport().set_input_as_handled()
-			elif is_detail_open():
-				_toggle_stage_playback()
-				get_viewport().set_input_as_handled()
+	PageContract.route_standalone_shortcut(self, event)
 
 
 func _on_visibility_changed() -> void:

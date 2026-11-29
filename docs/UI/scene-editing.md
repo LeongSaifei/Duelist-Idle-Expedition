@@ -45,9 +45,9 @@
 - Scenery 和 ForegroundScenery 实例已开启 Editable Children。展开后可直接移动 `CherryTree01`、`MapleTree01`、`Flowers01` 等元素；也可以打开对应源场景修改所有实例的默认布局。
 - 不要在 Remote 场景树里编辑永久布局；请在 Local 场景树修改并保存 `.tscn`。固定画布为 1280×160，运行窗口整体等比缩放。
 
-景物不再通过 `_draw()`、`pieces` 数组或坐标生成器绘制。`camp_facility.gd` 只负责牌匾交互状态，`camp_scenery.gd` 与 `camp_texture_motion.gd` 只处理动画暂停/恢复。所有装饰节点的 Mouse Filter 都是 Ignore，不遮挡建筑入口。移动、重命名时保留 `camp_artwork`、`facility_ref`、`dock_nav` 等 Metadata，动画与交互就能继续定位。
+前景节点通过 `decoration` 元数据指定类型。`camp_scenery.gd` 在场景加载时调用 `camp_decoration_art.gd` 生成像素动画，位置仍由场景节点决定。`camp_texture_motion.gd` 控制动画暂停和恢复。所有装饰节点的 Mouse Filter 都是 Ignore，不遮挡建筑入口。移动、重命名时保留 `camp_artwork`、`facility_ref`、`dock_nav` 等 Metadata，动画与交互就能继续定位。
 
-字体角色与字重说明见 [字体规范](typography.md)。公共主题是 `assets/ui/game_theme.tres`，公共边框与纸面样式在 `assets/ui/samurai/`，图标图片在 `assets/icons/`；场景中的 Theme Overrides 可以覆盖公共主题。
+字体角色与字重说明见 [字体规范](typography.md)。公共主题是 `assets/ui/game_theme.tres`，公共边框与纸面样式在 `assets/ui/controls/`，图标图片在 `assets/icons/`；场景中的 Theme Overrides 可以覆盖公共主题。
 
 ## 脚本与动态内容
 

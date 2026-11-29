@@ -6,8 +6,8 @@ const Glossary = preload("res://scripts/contracts/glossary.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const Contract = preload("res://scripts/contracts/residence_contract.gd")
-const WEAPONS_ATLAS: Texture2D = preload("res://assets/ui/samurai/residence/weapons_atlas.png")
-const WALNUT_TEX: Texture2D = preload("res://assets/ui/samurai/textures/walnut_grain.png")
+const WEAPONS_ATLAS: Texture2D = preload("res://assets/forge/weapons_atlas.png")
+const WALNUT_TEX: Texture2D = preload("res://assets/ui/textures/walnut_grain.png")
 
 const CELL_W := 96
 const CELL_H := 56

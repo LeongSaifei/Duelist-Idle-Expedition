@@ -1,16 +1,16 @@
 # 远征关卡 · 布局与美术方案
 
-[战斗导航](README.md) · [关卡美术编辑器](MAP_ART_EDITOR.md) · [战斗表现](COMBAT_PRESENTATION.md)
+[战斗导航](README.md) · [战斗表现](COMBAT_PRESENTATION.md)
 
-50 个正式关卡共用 13 张布局与 30 套美术方案。每关独立选择布局与方案。布局决定尺寸、通行和驻守位置，方案决定玩家看见的地表、岸线、地标、背景和光照。第四关 `stage_004` 使用布局 `pass` 与方案 `art_reed_marsh`。同一方案放到无河布局上，湿岸与桥面会随实际地形调整。
+50 个正式关卡共用 13 张布局与 30 套美术方案。每关独立选择布局与方案。布局决定尺寸、通行和驻守位置，方案决定玩家看见的地表、岸线、地标、背景和光照。实际搭配见[第四关配置](../../data/expedition/stages/stage_004.json)。
 
-正式关卡按顺序编号，显示为第一关至第五十关。配置使用 `stage_NNN`、源布局 ID 和 `art_*` 方案 ID。当前搭配以[逐关配置](../../data/expedition/stages/)为准，主题来自[美术主题库](../../data/map_art/themes.json)。[关卡与美术表格](expedition_ids.xlsx)用于查阅历史整理结果。
+正式关卡按顺序编号。逐关配置保存在[关卡目录](../../data/expedition/stages/)。在仓库根目录运行 `python3 tools/list_expedition_stages.py`，即可从当前配置生成全部关卡的布局、美术方案与光照对照表。 主题来自[美术主题库](../../data/map_art/themes.json)。
 
 ## 桥、陆路与岸线
 
-普通战场从已解析的通路读取格坐标、方向和跨度。每一格铺一段桥身或压实路面，多格跨度沿行进方向续接。桥脚和渐隐的入口只落在相邻普通陆格，绕开定点格、手绘覆盖格与其他通路。陆路仅在侧面贴水的位置出现湿岸。旧地图沿用原有的保守通路识别。编辑器明确指定木桥或石桥时，使用当前方案对应材质的桥身和桥脚。
+普通战场从已解析的通路读取格坐标、方向和跨度。每一格铺一段桥身或压实路面，多格跨度沿行进方向续接。桥脚和渐隐的入口只落在相邻普通陆格，绕开定点格、手绘覆盖格与其他通路。陆路仅在侧面贴水的位置出现湿岸。旧地图沿用原有的保守通路识别。布局明确指定木桥或石桥时，使用当前方案对应材质的桥身和桥脚。
 
-第四关苇沼继续使用渡口绘制程序。其余 29 套的桥身结构、地面沉积物和基色登记在 `tools/backgrounds/battle_crossing_art.py` 的 `DESIGNS` 中。例如竹林使用纵向绑扎竹排，窑场使用带拱眼的砖桥，冰斗使用有分叉裂纹的连续冰面。桥身以每格 48 像素制作，两种方向分别计算左上方受光和右下方接触阴影。运行 `python3 tools/backgrounds/build_battle_biomes.py` 可重建方案图集与索引。战斗和地图编辑器共用该图集。
+苇沼关卡继续使用渡口绘制程序。其余 29 套的桥身结构、地面沉积物和基色登记在 `tools/backgrounds/battle_crossing_art.py` 的 `DESIGNS` 中。例如竹林使用纵向绑扎竹排，窑场使用带拱眼的砖桥，冰斗使用有分叉裂纹的连续冰面。桥身以每格 48 像素制作，两种方向分别计算左上方受光和右下方接触阴影。运行 `python3 tools/backgrounds/build_battle_biomes.py` 可重建方案图集与索引。正式远征按方案读取对应图集。
 
 ## 水面、流向与河口
 
@@ -69,57 +69,57 @@
 
 ### 四种光照的实机对照
 
-30 套方案各有清晨、白昼、黄昏、月夜四档。上表的「时段」是进入关卡时的默认值。在美术工作区更改「光照」并保存到关卡时，关卡只记录 `effects.profile` 覆盖。每个方案的 `render.lighting` 保存四档各自的环境光色（`ambient`）、主光色（`key`）和主光强度（`strength`）。例如盐壳和积雪在白昼使用较低的直射强度，黑曜岩在月夜保留较强的棱面反光。洞窟远景按时段受光，天空中的日月仅出现在露天场景。
+30 套方案各有清晨、白昼、黄昏、月夜四档。上表的「时段」是进入关卡时的默认值。需要指定某关的光照时，在该关 JSON 中填写 `art.effects.profile`。每个方案的 `render.lighting` 保存四档各自的环境光色（`ambient`）、主光色（`key`）和主光强度（`strength`）。例如盐壳和积雪在白昼使用较低的直射强度，黑曜岩在月夜保留较强的棱面反光。洞窟远景按时段受光，天空中的日月仅出现在露天场景。
 
 以下五张图覆盖全部 120 个组合。每行是一套方案，四列依次为清晨、白昼、黄昏和月夜。所有画面取自同一张曲流布局，固定战斗快照、镜头、种子和表现时钟。[对照图一](images/battle-lighting-1.jpg) · [对照图二](images/battle-lighting-2.jpg) · [对照图三](images/battle-lighting-3.jpg) · [对照图四](images/battle-lighting-4.jpg) · [对照图五](images/battle-lighting-5.jpg)
 
-### 六套新方案在正式关卡中的位置
+### 六套方案的材质与场景识别点
 
-| 关卡 | 方案 | 材质与场景识别点 |
-| --- | --- | --- |
-| 第二十三关 | `art_lotus_backwater` | 压有浅弧纹的湿泥、沿水际生长的莲叶；风中起伏的莲梗呼应远处浅洲 |
-| 第二十四关 | `art_fossil_quarry` | 采石台的页层延伸至岛壁；倾斜岩板上露出有肋纹的螺旋化石 |
-| 第三十二关 | `art_paper_yard` | 竹帘编纹、晾纸架与抄纸框；纸张迎风掀动，桑林山坡间也有晒场 |
-| 第三十四关 | `art_tea_terraces` | 茶垄随山势弯曲，小径穿过茶园；岛缘有修剪过的茶树与采茶篓 |
-| 第三十六关 | `art_glacial_cirque` | 蓝冰应力纹、断裂的冰唇和多面冰塔；刃脊在后景围成盆地 |
-| 第四十七关 | `art_kiln_yard` | 熟料碎片和炭灰散落在夯土地面，窑口带有局部火光，旁边堆着陶罐 |
+| 方案 | 材质与场景识别点 |
+| --- | --- |
+| `art_lotus_backwater` | 压有浅弧纹的湿泥、沿水际生长的莲叶；风中起伏的莲梗呼应远处浅洲 |
+| `art_fossil_quarry` | 采石台的页层延伸至岛壁；倾斜岩板上露出有肋纹的螺旋化石 |
+| `art_paper_yard` | 竹帘编纹、晾纸架与抄纸框；纸张迎风掀动，桑林山坡间也有晒场 |
+| `art_tea_terraces` | 茶垄随山势弯曲，小径穿过茶园；岛缘有修剪过的茶树与采茶篓 |
+| `art_glacial_cirque` | 蓝冰应力纹、断裂的冰唇和多面冰塔；刃脊在后景围成盆地 |
+| `art_kiln_yard` | 熟料碎片和炭灰散落在夯土地面，窑口带有局部火光，旁边堆着陶罐 |
 
-同一曲流布局、相同镜头，各用方案预设时段。正式关卡引用的布局可在 Excel 中查到。
+同一曲流布局、相同镜头，各用方案预设时段。
 
 ![六套新增美术方案的全岛实机画面](images/battle-valleys.jpg)
 
 ### 同一张曲流图上的四套备选方案
 
-下面四格使用 `layout_oxbow`、同一个种子、相同战斗时刻和全岛镜头。上游是木桥，下游是陆路，两边各有一处定点格。在正式远征中，第二十八关使用 `art_shingle_inlet`，第三十一关使用 `art_hay_meadow`，第四十三关使用 `art_salt_pan`，第四十四关使用 `art_obsidian_flow`。
+下面四格使用 `layout_oxbow`、同一个种子、相同战斗时刻和全岛镜头。上游是木桥，下游是陆路，两边各有一处定点格。
 
 ![同一曲流布局上的盐坪、砾滩、黑曜岩和刈草场](images/battle-recipe-variants.jpg)
 
 ## 正式战斗布局
 
-正式布局宽 10 至 12 格，高 8 至 9 格。50 关中有 23 关按区域槽位读取默认布局 `camp_road` 或 `pass`，另外 27 关通过 `by_stage` 指定布局。下表五张布局均为 10 × 8 格。
+正式关卡在自己的 `board` 字段选择布局。下表五张布局均为 10 × 8 格。
 
-| 布局 ID | 通行方式与定点 | 正式关卡序号 |
-| --- | --- | --- |
-| `layout_wide_ford` | 两格宽的主河，上游用长桥连岸，下游有两格宽的陆路 | 17、28、38 |
-| `layout_oxbow` | 河道在中段向东折，上游桥和下游陆路错开，两岸各设一处驻位 | 19、32、43 |
-| `layout_braided_channels` | 双河夹一条洲地，两条横向通路各经过一段桥面和一段陆路，外岸各有一处驻位 | 22、34、44 |
-| `layout_headwaters` | 两支短溪从南北边界进入，各有一桥，溪头之间留有天然陆路 | 23、36、47 |
-| `layout_watch_lines` | 无河开阔地，两方部署区各有两个定点格，两侧驻位上下错开 | 16、31、46 |
+| 布局 ID | 通行方式与定点 |
+| --- | --- |
+| `layout_wide_ford` | 两格宽的主河，上游用长桥连岸，下游有两格宽的陆路 |
+| `layout_oxbow` | 河道在中段向东折，上游桥和下游陆路错开，两岸各设一处驻位 |
+| `layout_braided_channels` | 双河夹一条洲地，两条横向通路各经过一段桥面和一段陆路，外岸各有一处驻位 |
+| `layout_headwaters` | 两支短溪从南北边界进入，各有一桥，溪头之间留有天然陆路 |
+| `layout_watch_lines` | 无河开阔地，两方部署区各有两个定点格，两侧驻位上下错开 |
 
 下图固定 `art_shingle_inlet` 与镜头。右下角的 `pass` 是原有单河布局，可对照河宽、桥的位置以及两岸之间的干地。
 
 ![相同砾滩方案下五张新布局与原有单河布局的实机对照](images/battle-layout-variants.jpg)
 
-下面六张岛屿布局各用于两关。选图时可以先看两军之间有几条路，再看桥的长度、方向和天然陆路的位置。
+选图时可以先看两军之间有几条路，再看桥的长度、方向和天然陆路的位置。
 
-| 布局 ID | 尺寸 | 路线特点 | 正式关卡序号 |
-| --- | --- | --- | --- |
-| `layout_diagonal_reach` | 11 × 8 | 河从西岸折向东南，河弯处设南北向短桥，下游另有东西向陆路 | 12、39 |
-| `layout_moated_islet` | 10 × 8 | 水壕围住中央小洲，西桥和东侧土径通入内洲，也可沿外围陆地绕行。西北、东南各有一个定点格 | 11、26 |
-| `layout_delta_fan` | 11 × 9 | 一条主河向南分汊。上游一桥直达对岸，下游先经过西汊陆路，再经东汊木桥 | 18、42 |
-| `layout_tidal_inlet` | 12 × 9 | 海湾从南端切入，横跨四格的长桥连通两岸，湾头以北有开阔陆路。西北岸设一个定点格 | 21、41 |
-| `layout_twin_basins` | 11 × 9 | 南北两座封闭水潭之间留出一格宽的横堤，两潭外围也能步行，全图无桥 | 13、33 |
-| `layout_staggered_isles` | 11 × 8 | 西桥落在狭长河洲上，沿洲向南转一次才能接东桥；南侧另有横贯两汊的陆路 | 24、48 |
+| 布局 ID | 尺寸 | 路线特点 |
+| --- | --- | --- |
+| `layout_diagonal_reach` | 11 × 8 | 河从西岸折向东南，河弯处设南北向短桥，下游另有东西向陆路 |
+| `layout_moated_islet` | 10 × 8 | 水壕围住中央小洲，西桥和东侧土径通入内洲，也可沿外围陆地绕行。西北、东南各有一个定点格 |
+| `layout_delta_fan` | 11 × 9 | 一条主河向南分汊。上游一桥直达对岸，下游先经过西汊陆路，再经东汊木桥 |
+| `layout_tidal_inlet` | 12 × 9 | 海湾从南端切入，横跨四格的长桥连通两岸，湾头以北有开阔陆路。西北岸设一个定点格 |
+| `layout_twin_basins` | 11 × 9 | 南北两座封闭水潭之间留出一格宽的横堤，两潭外围也能步行，全图无桥 |
+| `layout_staggered_isles` | 11 × 8 | 西桥落在狭长河洲上，沿洲向南转一次才能接东桥；南侧另有横贯两汊的陆路 |
 
 六张实机图使用同一套砾滩美术 `art_shingle_inlet`。可以对照斜川的纵桥、潮湾的四格长桥和双潭之间的天然堤岸。
 
@@ -133,7 +133,7 @@
 
 ### 布局从文件到战场
 
-正式远征按 `关卡 ID → by_stage 或默认槽位 → maps[布局 ID]` 取得源地图。布局库载入时调用内核的 `Config.normalize_map` 校验尺寸、每行长度、格子编码和通路标注，并把 JSON 中的整数数值转换为战斗内核使用的整数。`Expedition.map_of` 拷贝布局，按**关卡 ID**读取外观分配。这样即使两个关卡的 `map.id` 相同，仍可选择不同美术方案。 [正式远征入口](../../scripts/models/expedition.gd) · [内核地图读取](../../scripts/battle_core/point_circle/config.gd)
+正式远征由已载入的关卡记录取得 `board` 和 `art`。布局库经 `Config.normalize_map` 校验尺寸、格子编码与通路。`Expedition.map_of` 复制源布局，再应用本关的美术配置。共用布局的关卡可独立选择方案和光照。 [正式远征入口](../../scripts/models/expedition.gd) · [内核地图读取](../../scripts/battle_core/point_circle/config.gd)
 
 | 布局字段 | 读取方式 | 对战场的影响 |
 | --- | --- | --- |
@@ -155,7 +155,7 @@
 ]
 ```
 
-该字段是整张地图的完整标注。标注格的原地形必须是 `.`，各段互不重叠。桥下绘水，陆路保留干地，`F` 始终按原坐标显示驻守台。空数组明确指定全图没有桥。编辑器导出的主题只保存外观。
+该字段是整张地图的完整标注。标注格的原地形必须是 `.`，各段互不重叠。桥下绘水，陆路保留干地，`F` 始终按原坐标显示驻守台。空数组明确指定全图没有桥。
 
 缺少 `crossings` 的旧地图优先读取源文档里的 `visual.bridges`。没有旧桥记录时，仅对贯穿地图的单格宽直水道推断：唯一单格缺口两端都有干岸，两段水流各连续至少两格、直达相对边界，两侧也须全程为普通陆地。弯折、支流、多个缺口和水塘间的狭地保留为陆地；生成器可通过明确标注表达这些位置的桥。
 
@@ -172,15 +172,11 @@
 1. **解析配方。** 外观库按 `theme` 读取对应的 `art_*` 方案。`Art.settings` 先取通用默认值，再取方案的远景、地表、外围景组、飘落物与光照，最后应用本关明确填写的值。光效按子字段覆盖，例如只改 `effects.wind` 会沿用方案的晨光与雾量。应用方案时，仍保留源地图的旧桥数据。 [外观库](../../scripts/battle_art/board_art_library.gd) · [配方解析与校验](../../scripts/battle_art/board_art_config.gd)
 2. **生成像素素材。** 大部分方案由 Pillow 和 NumPy 离线绘制地面、岩层、远景、主体地标和小型陪衬。生成器将图集区域、像素尺寸、脚底锚点和可用的灯光位置写入清单。 `art_reed_marsh` 使用专门的渔具与湿岸生成器。成品随游戏加载，运行时省去逐像素重画整套素材的开销。 [通用方案生成器](../../tools/backgrounds/build_battle_biomes.py) · [湿地生成器](../../tools/backgrounds/build_marsh_ferry.py)
 3. **沿布局摆景。** `Layout.build` 逐格收集水域和定点格，再解析桥面与陆路。逻辑水格和视觉水面分开记录，桥下可以有水、桥面仍可行走。渲染器据此放置岸边细节、地面材料和驻守台。湿地另外计算贴合岸线的栈道和泊舟位置。美术种子让相同设置重现相同的纹理变化。 [布局绘制计划](../../scripts/battle_art/board_art_layout.gd) · [湿地摆景](../../scripts/battle_art/marsh_ferry.gd)
-4. **分层合成。** 远景、岛体、地面、水、实体、植被、空气与辉光按序合成。Shader 读取布局生成的水岸和材质遮罩，为水纹、接触阴影、薄雾和局部灯光确定作用位置。风、水、落物和动态地标跟随表现时钟； `art_summer_grove` 的水车、 `art_moonlit_shrine` 的浑仪使用八帧动作。角色动画、血条与战斗反馈由独立表现层绘制。 [渲染器](../../scripts/battle_art/board_art_renderer.gd) · [分层与时钟](../../scripts/battle_art/board_art_effects.gd) · [战斗 Shader](../../assets/shaders/battle/)
+4. **分层合成。** 远景、岛体、地面、水、实体、植被、空气与辉光按序合成。Shader 读取布局生成的水岸和材质遮罩，为水纹、接触阴影、薄雾和局部灯光确定作用位置。风、水、落物和动态地标跟随表现时钟； `art_summer_grove` 的水车、 `art_moonlit_shrine` 的浑仪使用八帧动作。角色动画、血条与战斗反馈由独立表现层绘制。 [渲染器](../../scripts/battle_art/board_art_renderer.gd) · [分层与时钟](../../scripts/battle_art/board_art_effects.gd) · [战斗 Shader](../../assets/battle/shaders/)
 
-## 打开与保存
+## 保存关卡外观
 
-在 Godot 打开 `scenes/dev/battle/map_art_editor.tscn` 后按 **F6**。选择第一关至第五十关中的一关，再选 `art_*` 美术方案。预览读取该关在正式远征中的布局与美术种子。远景、地表、地标、飘落物及地表点缀随方案载入。换到新方案时先预览其默认光照，也可以单独选择清晨、白昼、黄昏或月夜。
-
-滚轮缩放，中键拖动，「全岛视角」按岛面、岩壁和外围景物的实际范围取景，适配宽岛和纵长岛。点「保存样式」后，游戏下次进入该关就会读取新外观。保存前点「还原」可恢复本关已保存的画面。带着修改切关或关闭窗口时，可以选择继续编辑。
-
-关卡分配写入对应的 `data/expedition/stages/stage_###.json` 的 `art` 字段。若打开后关卡文件被网页编辑器或其他工具更新，先重载本关，再应用改动。只调光照会保留旧配置里的局部外观。更换并保存新方案会采用该方案的完整配置，沿用本关种子。地图河流、桥、陆路与定点格始终取自布局。地图制作与独立 JSON 调试可使用[战斗测试台](../../tools/battle_lab/README.md)。
+修改 `data/expedition/stages/stage_NNN.json` 中的 `art.theme` 与可选的 `art.effects.profile`，进入对应远征关卡核对画面。
 
 ## 后续扩展与验证
 
@@ -188,10 +184,10 @@
 | --- | --- |
 | 新关卡沿用现有地图和外观 | 接入战役编排，在独立关卡文件中选择 `board`、`waves`、`art.theme` 和地标。不同关卡可复用同一方案。 |
 | 新地图布局 | 在布局库 `maps` 中增加唯一 ID、尺寸、部署行、地形行和完整的通路标注，在使用它的正式关卡中通过 `board` 引用，同时确认选用的波次声明兼容。可在战斗测试台验证独立地图 JSON。 |
-| 新美术方案 | 在 `themes.json` 的 `themes` 下添加方案 ID，填写 `weather`、`ground_cover` 和 `rim_tree`。设置 `render.landform`（生成器的地貌画法）、`render.water`（水面着色参数）和可选的 `render.cave_haze`（洞窟薄雾）。制作对应的地面、岩层、远景、地标与锚点；通用程序素材还需在生成器登记并重建图集。若有专用地表着色，补齐 `board_art_effects.gd` 的 `FIELD_FLOORS` 和相应 Shader 分支。编辑器与预览从目录读取方案列表。 |
-| 微调某一关 | 在关卡美术窗口选择方案与光照，比较预览，保存到本关。 |
+| 新美术方案 | 在 `themes.json` 的 `themes` 下添加方案 ID，填写 `weather`、`ground_cover` 和 `rim_tree`。设置 `render.landform`（生成器的地貌画法）、`render.water`（水面着色参数）和可选的 `render.cave_haze`（洞窟薄雾）。制作对应的地面、岩层、远景、地标与锚点；通用程序素材还需在生成器登记并重建图集。若有专用地表着色，补齐 `board_art_effects.gd` 的 `FIELD_FLOORS` 和相应 Shader 分支。战斗预览从方案库读取列表。 |
+| 微调某一关 | 在逐关 JSON 中配置方案与光照，进入正式关卡核对画面。 |
 
-程序生成素材的正式清单位于 [fieldwork.json](../../assets/backgrounds/metadata/map_themes/fieldwork.json) 和 [marsh_ferry.json](../../assets/backgrounds/metadata/map_themes/marsh_ferry.json)。兼容旧场景的原始远景、石材和透明组件仍可从 [地图素材目录](../../assets/backgrounds/metadata/map_themes/README.md) 追溯。重建对应像素素材时，先阅读 [素材整理规范](../ASSET_ORGANIZATION.md)。
+程序生成素材的正式清单位于 [fieldwork.json](../../assets/battle/map_themes/fieldwork.json) 和 [marsh_ferry.json](../../assets/battle/map_themes/marsh_ferry.json)。兼容旧场景的原始远景、石材和透明组件仍可从 [地图素材目录](../../assets/battle/map_themes/README.md) 追溯。重建对应像素素材时，先阅读 [素材整理规范](../ASSET_ORGANIZATION.md)。
 
 ```sh
 # 按需重建通用方案或 art_reed_marsh 的素材
@@ -203,7 +199,6 @@ python3 tools/check_asset_layout.py
 Godot --headless --path . --editor --import --quit
 Godot --headless --path . --script tests/battle_art/test_map_themes.gd
 Godot --headless --path . --script tests/test_runner.gd
-Godot --path . --script tools/backgrounds/smoke_map_themes.gd
 Godot --path . --script tools/backgrounds/capture_map_crossings.gd
 Godot --path . --script tools/backgrounds/capture_map_crossings.gd -- --catalog-layouts
 Godot --path . --script tools/backgrounds/capture_map_crossings.gd -- --lighting

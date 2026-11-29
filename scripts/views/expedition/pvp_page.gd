@@ -15,8 +15,8 @@ const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Library = preload("res://scripts/views/shared/character_library.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
 const VenueNeighbors = preload("res://scripts/views/camp/camp_venue_neighbors.gd")
-const WALNUT_TEX = preload("res://assets/ui/samurai/textures/walnut_grain.png")
-const WASHI_TEX = preload("res://assets/ui/samurai/textures/washi_paper.png")
+const WALNUT_TEX = preload("res://assets/ui/textures/walnut_grain.png")
+const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")
 
 ## 对应 Expedition.SLOTS = [(0,2), (1,2), (0,4), (1,4), (0,3)] 的左半场沙盘相对落位 (0..1)。
 const FORMATION_ANCHORS := [
@@ -607,3 +607,12 @@ func present_snapshot(snapshot: Dictionary, _context: Dictionary) -> void:
 		label.text = CopyCatalog.HELP["party_empty_status_fmt"] % snapshot.party_limit
 	else:
 		label.text = GameText.battle_ui("pvp_page.present_snapshot.label_text") % [snapshot.party.size(), snapshot.party_limit, " / ".join(names)]
+
+
+func handle_shortcut(event: InputEventKey, viewport: Viewport) -> bool:
+	var focus_owner := viewport.gui_get_focus_owner()
+	var kc := event.keycode
+	if (kc == KEY_SPACE or kc == KEY_ENTER or kc == KEY_KP_ENTER) and not (focus_owner is BaseButton):
+		if has_method("trigger_manage") and trigger_manage():
+			return true
+	return false

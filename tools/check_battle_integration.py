@@ -19,8 +19,6 @@ SUITES = (
     "tests/battle_core/test_team_integration.gd",
     "tools/battle_lab/tests/test_lab.gd",
     "tools/battle_lab/tests/test_map_gates.gd",
-    "tools/battle_lab/tests/test_map_editor.gd",
-    "tools/battle_lab/tests/test_map_editor_integration.gd",
     "tests/battle_core/test_battle_core.gd",
     "tests/battle_core/test_battle_core_boundaries.gd",
     "tests/battle_core/test_battle_core_symmetry.gd",

@@ -2,24 +2,10 @@
 
 `reference/background_table.sketch` 为背景设计表源文件；`reference/background_table.png` 为对应历史预览。它们不作为正式背景资源清单。
 
-正式图片在 [assets/backgrounds](../../../assets/backgrounds/)，Godot 背景动画在 [assets/backgrounds/animations](../../../assets/backgrounds/animations/)。制作工具见 [tools/backgrounds](../../../tools/backgrounds/)，目录规范见 [素材整理规范](../../ASSET_ORGANIZATION.md)。
+草丛、花丛、苔石和落叶由[营地绘图代码](../../../scripts/views/camp/camp_decoration_art.gd)生成八帧循环，逐节点响应风、雨雪和减少动态效果设置。战斗背景见[地图主题](../../battle/MAP_THEMES.md)，远征行军图与地图参数见[远征地图素材](../../../assets/expedition/map/)。
 
-## 预览与制作记录
+打开[背景动画预览](../../../scenes/dev/previews/background_animation_preview.tscn) 可逐项对照首帧与动画。使用 `-- --smoke-test` 可将连续八张实机截图保存到 `.local/artifacts/background-animation/`。
 
-打开 [背景动画预览](../../../scenes/dev/previews/background_animation_preview.tscn) 可查看现行素材。此前包含四层视差、地面碰撞和行走示例的横版场景已移至 历史场景。
-
-早期透明图集的切片规格和生成步骤保存在制作记录。现行的运行帧、动画定义和元数据见[背景素材说明](../../../assets/backgrounds/README.md)。
-
-历史表格预览与可编辑 Sketch 原稿保留在本目录的 `reference/` 中。
-
-- 将 `assets/backgrounds/animations/scenes/<分类>/*.tscn` 拖入场景即可摆放 Sprite2D；原点统一为物件底边中央。
-- `textures/` 保存运行时使用的 AnimatedTexture。
-- 所有图片保存在 `assets/backgrounds/`，其中 `frames/` 是独立动画帧，`atlases/` 是完整动画图集。
-- `assets/backgrounds/metadata/catalog.json` 记录名称、来源、切片区域、纹理和唯一场景路径。
-- `assets/backgrounds/metadata/layout.json` 记录早期静态图集的人工分割区域。旧静态图集生成器依赖对应历史原图，复查旧版时应使用包含原图与布局的同一历史版本。
-
-编辑示例场景中的 Far、Distant、Middle、Foreground 节点即可调整物件位置和视差。
-背景物件默认只负责显示；示例的地面碰撞独立设置，建筑与树木不会自动成为障碍物。
 现役背景的验收命令也用于 GitHub Actions：
 
 ```sh

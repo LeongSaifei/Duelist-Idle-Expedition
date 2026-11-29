@@ -14,7 +14,7 @@
 | `AppEventBus` | `scripts/services/app_event_bus.gd` | 类型化跨系统事件总线：`environment_changed`、`motion_changed`、`audio_requested(domain, kind)`、`page_navigated`、`message_posted`、`action_executed`、`npc_feedback_emitted` |
 | `AudioService` + 五轨总线 | `scripts/services/audio_service.gd`、`assets/audio/default_bus_layout.tres` | 建立 `Master → UI / SFX / Ambient / BGM` 五轨总线，收编 `UiAudio`、`CampAmbientAudio`、`ExpeditionAmbientAudio`、`CampThunder`，提供 `play(domain, kind)`、`set_bus_volume/muted`、`duck_ambient` 与音频偏好读写；各轨控制及播放入口见[游戏音频](development/audio.md) |
 | `InputActions` + `InputRouter` | `scripts/services/input_actions.gd`、`scripts/services/input_router.gd` | 规范 `InputMap` 语义动作表（`nav_back`、`nav_page_1..9`、`nav_bag`、`nav_shop`、`nav_tab_prev/next` 等，支持 `rebind / export_overrides / apply_overrides`）与声明式优先级 `Esc` 返回栈（`PRIORITY_MODAL=1000 > OVERLAY=700 > PAGE=500 > PAGE_FALLBACK=200 > WINDOW=100 > DOCK=10`） |
-| `PageContract` + `PageRegistry` | `scripts/contracts/page_contract.gd`、`scripts/services/page_registry.gd` | 页面声明 `snapshot_domains()` 并实现 `present_snapshot()`，注册表按依赖版本安排刷新。统一投递环境，分两阶段复位页面会话，并集中负责音效、动态效果与 Esc 路由。 |
+| `PageContract` + `PageRegistry` | `scripts/contracts/page_contract.gd`、`scripts/services/page_registry.gd` | 页面声明 `snapshot_domains()` 并实现 `present_snapshot()`，注册表按依赖版本安排刷新。统一投递环境，分两阶段复位页面会话，并负责音效、动态效果与 Esc 路由。替换或注销时解除原页面的音效订阅。页内按键由注册表调用当前页的 `handle_shortcut(event, viewport)`，返回是否已处理。 |
 | `ActionRegistry` + 域处理器 | `scripts/services/action_registry.gd`、`scripts/models/actions/{archive,npc,forge,bag_shop,roster,camp}_actions.gd` | 按 6 大业务域（`archive / npc / forge / bag_shop / roster / camp`）注册玩法动作的 `availability` 与 `execute` 处理器，执行后向 `AppEventBus.action_executed` 发射结构化领域事件 |
 | `NotificationService` | `scripts/services/notification_service.gd` | 统一通知队列、级别分级（`info / success / warning / critical / seasonal`）、冷却去重、64 条历史环形缓冲与 `Toast / SeasonalSlip` 呈现器绑定，并同步监听 `AppEventBus.message_posted` |
 | `GameLogger` | `scripts/services/game_logger.gd` | 分级结构化诊断日志（`DEBUG / INFO / WARN / ERROR`，512 条环形缓冲），自动订阅 `action_executed / page_navigated / message_posted`，另记录存档读取与迁移、写入失败阶段和远征开战与结算。可调用 `AppServices.export_diagnostic_bundle(path)` 导出最近 120 条日志 |
@@ -69,6 +69,15 @@
 
 远征 provider 实现 `scripts/contracts/expedition_module.gd`。正式入口由主场景填充 `expedition_providers`，再调用无参数的 `shell.bind_expedition()`。测试或独立接入可直接用 `ExpeditionController.bind_provider(provider)` 绑定单队，或用 `bind_providers(list)` 绑定多队。更换或解绑时控制器断开旧信号，provider 自行管理运行状态。
 
+正式实现 `ExpeditionProvider.team_phase()` 返回待命、布阵、作战或自动出发倒计时。以下查询均返回 `{ok, reason}`，页面通过地图与备战快照使用查询结果。
+
+| 队伍规则查询 | 用途 |
+|---|---|
+| `can_select_stage(index)` | 判断本队能否切换浏览目标。待命时可查看锁定或被占用的关卡。 |
+| `can_deploy(index)` | 判断能否进入布阵。地图可用性和备战有效性取此结果，空队也可进入布阵补员。 |
+| `can_start(index, confirm_formation = false)` | 判断队伍能否开战，要求至少一名队员。确认布阵时传入 `true`，只允许当前正在布阵的关卡。 |
+| `occupies_stage(index)` | 判断本队是否占用指定关卡，提供带队名和阶段的占用原因。另一队通过此查询判断准入。 |
+
 | 远征模块提供 | 用途 |
 | --- | --- |
 | `is_available()` / `availability_changed(available)` | 初始可用状态／运行期间开放或关闭入口 |
@@ -119,7 +128,7 @@
 | `scenes/camp/camp_scenery.tscn`、`camp_foreground.tscn` | 远景、树木、地面与前景景物 |
 | 角色像素动画 | `CharacterLibrary` 读取 `assets/characters/gallery_catalog.json`，图片在 `assets/characters/` |
 | 插画封面 | `assets/ui/cards/humans/` 与 `assets/ui/cards/monsters/`；角色对应关系与来源见各自 manifest |
-| 材质与交互 | `scripts/views/camp/camp_*.gd`、`assets/ui/shaders/`；保留场景 Metadata 与固定点击区域 |
+| 材质与交互 | `scripts/views/camp/camp_*.gd`、`assets/camp/shaders/`；保留场景 Metadata 与固定点击区域 |
 
 新增或移动素材前阅读 [素材整理规范](ASSET_ORGANIZATION.md)。运行图片和 Godot 动画定义分目录，建筑保持透明，图标动画不作用于建筑主体。
 
@@ -268,7 +277,7 @@
 | --- | --- | --- |
 | `AlmanacContract` (`scripts/contracts/almanac_contract.gd`) | `VIEW_CALENDAR / VIEW_FORECAST`、`VALID_VIEW_MODES`、`VALID_PRAYER_MODES`、`SYNOPTIC_SPELLS_COUNT`、`CHRONICLE_KEYS`、`VALID_OCCASION_KINDS`、`VALID_SOUNDS`、`CONDITIONS_KEYS`、`BLESSING_KEYS`、`is_valid_prayer_mode(m)`、`normalize_chronicle(raw)`、`validate_chronicle(c)`、`validate_blessing(b)`、`validate_conditions(cond)` | 定义月历/预报双视图、晴天娃娃三态、5 大多日锋面、岁时纪事四桶归一化（`phenomena / spells / terms / occasions`）、纯正向天时增益（`>= 1.0x`）与 `conditions` 结构校验 |
 | `CampCalendarModel` (`scripts/models/camp_calendar_model.gd`) / `CampCalendar` (`scripts/views/camp/camp_calendar.gd`) | `date_dict`、`format_date`、`solar_term_at`、`moon_phase_at`、`celestial_at`、`daylight_at_minute`、`phenomena_at`、`daily_phenomenon_windows`、`camp_festival_at`、`camp_special_event_at`、`real_world_festival_for_date`、`synoptic_spell_at`、`set_weather_prayer`、`clear_expired_prayer`、`weather_prayer_state`、`restore_weather_prayer`、`climate_blessing_at`、`conditions`、`daily_temperature_bounds`、`hourly_temperature_curve` | 纯确定性 120 日营历（四季 × 30 日、24 节气、17 种天气、5 大多日锋面季候期、8 大节假日、4 类周期事件、明日晴天娃娃祈天微调、任意时辰天色/天象窗口扫描与 3D 球面月相）；模型层零 `scripts/views/` 依赖，`camp_calendar.gd` 仅作视图侧薄继承导出 |
-| `AlmanacPage` (`scripts/views/camp/almanac_page.gd`) | 信号：`page_turned(kind)`、`codex_chronicle_requested(sub_filter)`、`weather_prayer_toggled(mode)`；方法：`bind_window(...)`、`present(...)`、`play_book_open()`、`show_today(animate := true)`、`select_day(day_num, animate)`、`set_view_mode(mode, animate)`、`set_motion_enabled(enabled)`、`set_chronicle_open(open)`、`handle_shortcut(event)`、`handle_escape()` | 由 `GameView` 强契约调用（开页静默 `show_today(false)` 后播 `play_book_open()`）；支持防跳动锚位顶栏、底左季汇/节庆直达、多日锋面连续色带、顶栏晴天娃娃祈天钮、24h 曲线悬停轻拂、翻季左右页智能联动、阻尼书签/双页淡入与全页右键快捷返回 |
+| `AlmanacPage` (`scripts/views/camp/almanac_page.gd`) | 信号：`page_turned(kind)`、`codex_chronicle_requested(sub_filter)`、`weather_prayer_toggled(mode)`；方法：`bind_window(...)`、`present(...)`、`play_book_open()`、`show_today(animate := true)`、`select_day(day_num, animate)`、`set_view_mode(mode, animate)`、`set_motion_enabled(enabled)`、`set_chronicle_open(open)`、`handle_shortcut(event, viewport)`、`handle_escape()` | 由 `GameView` 强契约调用（开页静默 `show_today(false)` 后播 `play_book_open()`）；支持防跳动锚位顶栏、底左季汇/节庆直达、多日锋面连续色带、顶栏晴天娃娃祈天钮、24h 曲线悬停轻拂、翻季左右页智能联动、阻尼书签/双页淡入与全页右键快捷返回 |
 | `AlmanacArt` (`scripts/views/camp/almanac_art.gd`) / `SeasonalSlipToast` (`scripts/views/shared/seasonal_slip_toast.gd`) / `CampTactileFx` (`scripts/views/camp/camp_tactile_fx.gd`) | `AlmanacVistaWindow`、`AlmanacThermalCurve`（信号 `scrub_hour_changed(hour)` / `scrub_changed(active, min, pinned)`，方法 `set_phenomena_windows` / `pin_minute` / `unpin`）、`AlmanacCraftButtonBox`、`teru_bozu_icon_texture`、`calendar_icon_texture(id)`、`spell_stamp_texture`、`solar_term_stamp_texture`、`distant_cloud_watermark_texture`、`hanko_today_texture`、`phenomenon_stamp_texture`、`occasion_stamp_texture`、`moon_phase_icon_texture`；`SeasonalSlipToast.present_slip(...)` / `dismiss(...)`；`CampTactileFx.brush_at(...)` / `set_motion_enabled(...)` | 承载 2× `NEAREST` 浮世绘风物窗、带曲底天象色带与点击定格全联动的 24h 水墨曲线、浅色桧木和纸拟物按钮、14×14 历书小徽与晴偶图标，24×24 岁时及锋面印章从静态图集加载、和纸提示笺及桌面 100% 静音微互动 |
 | `UiAudio` / `CampAmbientAudio` | `UiAudio.ALMANAC_VOLUME_DB`、`play_almanac(kind)`；`CampAmbientAudio.set_conditions(...)` / `target_levels()` | 响应 `AlmanacContract.VALID_SOUNDS` 全部 8 类书房拟音（`book_open / month / day / seal / ink_brush / focus_tick / curve_tick / boundary`）；桌面营地条按实时天气、风力、季节、气温、昼夜与节庆驱动 7 层零外部素材自然白噪音 |
 

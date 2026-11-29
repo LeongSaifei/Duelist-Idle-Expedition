@@ -18,7 +18,7 @@ const AlmanacArt = preload("res://scripts/views/camp/almanac_art.gd")
 const AlmanacChrome = preload("res://scripts/views/camp/almanac_chrome.gd")
 const AlmanacChronicleOverlay = preload("res://scripts/views/camp/almanac_chronicle_overlay.gd")
 const AlmanacForecastView = preload("res://scripts/views/camp/almanac_forecast_view.gd")
-const BOOK_SHADER = preload("res://assets/ui/shaders/almanac_book.gdshader")
+const BOOK_SHADER = preload("res://assets/almanac/shaders/almanac_book.gdshader")
 
 const FORECAST_DAYS := AlmanacContract.FORECAST_DAYS
 const SEASON_INKS := AlmanacChrome.SEASON_INKS
@@ -908,21 +908,10 @@ func _on_countdown_input(event: InputEvent) -> void:
 		forecast_view._on_countdown_input(event)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or calendar == null or today.is_empty():
-		return
-	if not (event is InputEventKey):
-		return
-	var ke := event as InputEventKey
-	if not ke.pressed or ke.echo or ke.ctrl_pressed or ke.alt_pressed or ke.meta_pressed:
-		return
-	var focus_owner := get_viewport().gui_get_focus_owner()
-	if focus_owner is LineEdit or focus_owner is TextEdit:
-		return
-	if handle_shortcut(ke):
-		get_viewport().set_input_as_handled()
+	PageContract.route_standalone_shortcut(self, event)
 
 
-func handle_shortcut(ke: InputEventKey) -> bool:
+func handle_shortcut(ke: InputEventKey, _viewport: Viewport = null) -> bool:
 	if not is_visible_in_tree() or calendar == null or today.is_empty():
 		return false
 	if ke.keycode == KEY_F:
@@ -952,6 +941,10 @@ func handle_shortcut(ke: InputEventKey) -> bool:
 				show_today(true)
 				return true
 		return false
+	var step := InputActions.tab_step(ke, true)
+	if step != 0:
+		_browse(step * (4 if ke.shift_pressed else 1))
+		return true
 	match ke.keycode:
 		KEY_LEFT, KEY_A:
 			_step_selected_day(-1)
@@ -965,10 +958,10 @@ func handle_shortcut(ke: InputEventKey) -> bool:
 		KEY_DOWN, KEY_S:
 			_step_selected_day(6)
 			return true
-		KEY_PAGEUP, KEY_Q:
+		KEY_PAGEUP:
 			_browse(-4 if ke.shift_pressed else -1)
 			return true
-		KEY_PAGEDOWN, KEY_E:
+		KEY_PAGEDOWN:
 			_browse(4 if ke.shift_pressed else 1)
 			return true
 		KEY_HOME, KEY_T:

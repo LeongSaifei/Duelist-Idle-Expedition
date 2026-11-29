@@ -26,6 +26,7 @@ var talent_attempt: Label
 var talent_talisman_btn: Button
 var talent_signature := ""
 
+signal visual_shortcut_requested(id: String)
 signal floor_audio_requested(kind: String)
 signal npc_interact_requested(npc_id: String, verb: String)
 signal npc_codex_requested(npc_id: String)
@@ -489,3 +490,75 @@ func _talent_color(value: float) -> Color:
 	if value < 0.995:
 		return Color("9e4a38")
 	return UI.MUTED
+
+
+func handle_shortcut(event: InputEventKey, viewport: Viewport) -> bool:
+	var focus_owner := viewport.gui_get_focus_owner()
+	var kc := event.keycode
+	var hall = hall_stage
+	var browser = roster
+	var drawer_was_open: bool = is_instance_valid(browser) and browser.has_method("is_drawer_open") and bool(browser.is_drawer_open())
+	if kc == KEY_UP or kc == KEY_W:
+		if hall.current_floor < hall.floor_count() - 1:
+			hall.go_to_floor(hall.current_floor + 1, true)
+			return true
+		if hall.floor_count() > 1 and ui_audio != null:
+			ui_audio.play_residence("locked_thud")
+			return true
+	elif kc == KEY_DOWN or kc == KEY_S:
+		if hall.current_floor > 0:
+			hall.go_to_floor(hall.current_floor - 1, true)
+			return true
+		if hall.floor_count() > 1 and ui_audio != null:
+			ui_audio.play_residence("locked_thud")
+			return true
+	elif kc == KEY_LEFT or kc == KEY_A or kc == KEY_RIGHT or kc == KEY_D:
+		var vids: Array[String] = hall.ordered_floor_visuals()
+		if not vids.is_empty():
+			var step := -1 if (kc == KEY_LEFT or kc == KEY_A) else 1
+			var target_idx := 0
+			if not drawer_was_open:
+				target_idx = 0 if step > 0 else vids.size() - 1
+			else:
+				var cur_idx := vids.find(selected_visual)
+				target_idx = (0 if step > 0 else vids.size() - 1) if cur_idx < 0 else posmod(cur_idx + step, vids.size())
+			var target_vid: String = vids[target_idx]
+			if drawer_was_open and target_vid == selected_visual:
+				if ui_audio != null:
+					ui_audio.play_residence("locked_thud")
+			else:
+				hall.play_reaction(target_vid)
+				if ui_audio != null:
+					ui_audio.play_residence("focus_tick" if drawer_was_open else "drawer_open")
+				visual_shortcut_requested.emit(target_vid)
+			return true
+		if ui_audio != null:
+			ui_audio.play_residence("locked_thud")
+		return true
+	elif InputActions.tab_step(event) != 0 or (kc == KEY_TAB and not (focus_owner is TabBar)):
+		if drawer_was_open and browser.journal_tabs != null:
+			var tabs: TabBar = browser.journal_tabs
+			if tabs.tab_count >= 2:
+				if not tabs.is_tab_disabled(1):
+					if focus_owner != null and focus_owner is BaseButton:
+						focus_owner.release_focus()
+					tabs.current_tab = 1 - tabs.current_tab
+				elif ui_audio != null:
+					ui_audio.play_residence("locked_thud")
+				return true
+	elif (kc == KEY_SPACE or kc == KEY_ENTER) and not (focus_owner is BaseButton):
+		if drawer_was_open:
+			var tab_idx: int = browser.journal_tabs.current_tab if browser.journal_tabs != null else 0
+			var btn: Button = refs.upgrade if tab_idx == 0 else refs.forge
+			if btn != null and btn.visible:
+				if not btn.disabled:
+					if browser.has_method("pulse_action_button"):
+						browser.pulse_action_button(tab_idx)
+					btn.pressed.emit()
+				else:
+					if ui_audio != null:
+						ui_audio.play_residence("locked_thud")
+					if browser.has_method("nudge_blocked_action"):
+						browser.nudge_blocked_action(tab_idx)
+				return true
+	return false

@@ -11,7 +11,7 @@ const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
 const Habitat = preload("res://scripts/views/codex/codex_habitat.gd")
 const CodexCard = preload("res://scripts/views/codex/codex_card.gd")
 const MapChrome = preload("res://scripts/views/expedition/expedition_map_chrome.gd")
-const WASHI_TEX = preload("res://assets/ui/samurai/textures/washi_paper.png")
+const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")
 const MAP_OVERLAY_Z = Specs.MAP_OVERLAY_Z
 static var CHAPTER_NUMERALS := Specs.CHAPTER_NUMERALS
 const REGION_UI_THEMES = Specs.REGION_UI_THEMES
@@ -652,6 +652,17 @@ static func _refresh_start_button_theme(host: Control) -> void:
 	var dis_font: Color = Color(t.muted) if dark_ui else Color("7b7060")
 	var colors: Array = pal.start if host._start_button_mode == "start" else pal.retry
 	UI.style_war_order_button_custom(host.start_button, colors, String(pal.dis_bg), String(pal.dis_trim), dis_font, 22.0, 8.0)
+	if host._start_button_mode == "occupied":
+		var entry: Dictionary = host._locked_preview if not host._locked_preview.is_empty() else host._selected_details
+		var assignment: Dictionary = entry.get("assignment", {})
+		if not assignment.is_empty():
+			if host.start_button.has_meta("ui_icon_player"):
+				host.start_button.get_meta("ui_icon_player").set_symbol("", &"light")
+			if host.start_button.has_meta("ui_icon_id"):
+				host.start_button.remove_meta("ui_icon_id")
+			host.start_button.icon = ExpeditionMapChrome.team_banner_texture(assignment.team, true)
+			host.start_button.add_theme_constant_override("icon_max_width", 22)
+			host.start_button.add_theme_color_override("icon_disabled_color", Color.WHITE)
 
 
 static func _refresh_enemy_strip(host: Control, entry: Dictionary) -> void:

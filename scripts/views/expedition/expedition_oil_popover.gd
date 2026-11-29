@@ -15,7 +15,7 @@ const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const ItemIcons = preload("res://scripts/views/shared/item_icons.gd")
 const MapChrome = preload("res://scripts/views/expedition/expedition_map_chrome.gd")
-const WASHI_TEX = preload("res://assets/ui/samurai/textures/washi_paper.png")
+const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")
 
 const TEAM_COLORS: Array[Color] = [Color("b43726"), Color("2e5673")]
 

@@ -13,18 +13,20 @@
 - 控制器在一次 `perform()` 内合并模型变化引起的界面刷新，在动作返回后同步展示最终状态。动作之外的状态变化仍立即刷新。 界面收到快照时更新桌面营地条和当前可见的管理页。打开管理页时使用最近的快照，商铺在进入房间或可见时更新。
 - [快照构建器](../../scripts/models/game_snapshot_builder.gd)按业务域缓存投影。输入包含跨域资源、运行时锁和营历日等依赖，以覆盖普通动作、自动产出和读档。成员的属性与成长预览按槽位复用。公开快照保持独立副本，控制器通过 `snapshot_revisions()` 读取版本并交给界面。各页通过 `snapshot_domains()` 声明依赖，通过 `present_snapshot(snapshot, context)` 更新自己的控件。注册表记录已呈现版本，切页时按版本补刷，也支持页面声明额外的环境版本依据。
 
-- `SaveStore` 同步写入经校验的 JSON，保存、备份和导出共用临时文件写入与发布。旧主档与本实例最后成功写入的内容逐字节相同时可直接备份，内容有变化时重新校验。
+- `SaveStore` 同步写入经校验的 JSON，保存、备份和导出共用临时文件写入与发布。旧主档与本实例最后成功写入的内容逐字节相同时可直接备份，内容有变化时重新校验。导出目标须避开主档、恢复副本、内部临时文件和重置备份。恢复时先比较备份文件名中的 Unix 秒，再比较同秒序号，兼容旧备份的微秒后缀。
 - `SaveSchema` 负责版本检查、迁移调度和字段白名单组装。各业务域在 [save_validation](../../scripts/services/save_validation/) 实现 `validate_slice(source, result)`，只读解码数据并填写自己的字段。各域声明依赖和缺省字段，遵循 [组装顺序](../../scripts/services/save_schema.gd)。任一校验失败时丢弃组装结果。核心服务回归通过正常读盘入口验证 [v5–v15 合成旧档](../../tests/fixtures/saves/README.md)。
 - 控制器在成功操作后等待 1.5 秒合并保存，连续操作最多等待 10 秒。在线产出和远征入账也进入待保存队列。应用失焦时立即写入待保存进度，手动保存和退出时同步写入当前进度。写入失败会保留待保存状态并重试。
 - [save_migrations](../../scripts/services/save_migrations/) 按 v1–v6、v6–v11 和 v11–v15 分段保存历史转换。新增存档版本时更新 `SaveFormat.CURRENT_VERSION` 并接续迁移链，当前格式与文件读写共用该版本号。
 - 营地环境由 `PageContract` 生成，由 `PageRegistry` 投递给各页的 `apply_environment_context()`。控制器订阅 `AppEventBus.environment_changed` 获取营历与祝福，在解绑时断开订阅。读档切换会先调用各页的 `reset_session()` 清缓存，再用 `finish_session_reset(snapshot)` 复位控制项或按新快照设定默认选择。键盘 Esc 从 `InputRouter` 依优先级派发，优先处理确认弹窗、营地带状菜单、战斗定格卡和部署。
-- 远征表现层的撤退倒计时只在确认期间运行，离开战斗界面时解除确认。部署备战席单卡负责自身的立绘、提示与拖放数据。退出时解除双队 provider 的共享引用，测试里的双队夹具同样清理各自的同伴列表。
+- 远征表现层的撤退倒计时只在确认期间运行，离开战斗界面时解除确认。部署备战席单卡负责自身的立绘、提示与拖放数据。布阵、作战与自动出发倒计时均占用关卡，地图、备战与操作入口共用队伍忙碌判定。控制器解绑时仅断开自己建立的信号连接。退出时解除双队 provider 的共享引用，测试里的双队夹具同样清理各自的同伴列表。
 
 - **核心服务清单**：
   - `AppEventBus`（`scripts/services/app_event_bus.gd`）：跨模块事件总线（`environment_changed / motion_changed / audio_requested / page_navigated / message_posted / action_executed / npc_feedback_emitted`）。
   - `AudioService`（`scripts/services/audio_service.gd` + `assets/audio/default_bus_layout.tres`）：`Master → UI / SFX / Ambient / BGM` 五轨总线管理；新增 `AudioStreamPlayer` 必须经 `AudioService.resolve_bus(...)` 指定分轨（UI 拟音走 `UI`，战斗特效走 `SFX`，自然白噪音走 `Ambient`，共享的营地与战斗配乐走 `BGM`），禁止硬编码 `&"Master"`。
   - `InputActions` & `InputRouter`（`scripts/services/input_actions.gd`、`input_router.gd`）：全局快捷键与 `Esc` 逐层返回必须通过语义动作与优先级栈注册（`MODAL=1000 > OVERLAY=700 > PAGE=500 > PAGE_FALLBACK=200 > WINDOW=100 > DOCK=10`），禁止在 `game_view.gd` 堆叠 `if active_page == ...` 级联分支。
   - `PageContract` & `PageRegistry`（`scripts/contracts/page_contract.gd`、`scripts/services/page_registry.gd`）：新增页面或常驻浮层必须注册至 `PageRegistry`，由注册表统一转发 `sound_requested`、单点广播 `broadcast_motion()` / `broadcast_environment()` / `reset_all_sessions()`，不再在 `game_view.gd` 手工逐个扇出。
+  - 全局切页动作在 `InputActions.PAGE_BY_ACTION` 中显式绑定页面 ID。页内前后切换通过 `InputActions.tab_step()` 匹配当前绑定，返回键匹配完整修饰键状态。历书明确支持 Shift 加速翻季。页内键由当前页实现 `handle_shortcut(event, viewport) -> bool`，返回是否消费；独立预览通过 `PageContract.route_standalone_shortcut()` 调用同一入口。替换、注销页面和清理注册表时，由注册表断开该次注册的音效连接。
+  - 桌面营地天气按墙钟采样。营地条或所在窗口隐藏时暂停其逐帧天气绘制，环境定时器继续同步游戏时间，重新显示时立即采样积水、积雪和降水。开启「减少动态效果」后继续暂停逐帧刷新。
   - `ActionRegistry`（`scripts/services/action_registry.gd` + `scripts/models/actions/*_actions.gd`）：新增玩法动作必须按业务域（`archive / npc / forge / bag_shop / roster / camp` 或新域）注册为独立 `*_actions.gd` 处理器，禁止往 `game_model.gd` 的 `availability()` / `execute()` 重新塞入巨型 `match` 分支。
   - `NotificationService` & `GameLogger`（`scripts/services/notification_service.gd`、`game_logger.gd`）：用户提示走 `NotificationService`（分级、冷却去重、64 条历史），调试与诊断日志走 `GameLogger`（512 条环形缓冲，可通过 `AppServices.export_diagnostic_bundle(path)` 导出）。
   - 诊断包保留最近 120 条日志。页面切换经事件总线记录来源页与目标页。读档记录来源、迁移前后版本、备份恢复原因或版本保护；写入失败记录错误码和失败阶段。远征记录队伍、关卡、随机种子、战果和实际入账。读档与写入诊断事件不附带存档原文或文件路径。
@@ -47,10 +49,11 @@
 ## 2. 桌宠待机省电与热路径规范
 
 - **隐藏即停 `_process`**：任何包含 `_process(delta)` 的页面或美术组件，必须在 `_ready()`、`NOTIFICATION_VISIBILITY_CHANGED` 与 `set_motion_enabled()` 中联动调用 `set_process(is_visible_in_tree() and motion_enabled ...)`，严禁隐藏节点仅靠 `if not is_visible_in_tree(): return` 每帧空转。
-- [MotionGuard](../../scripts/views/shared/motion_guard.gd) 统一监听页面和原生窗口的可见性。调用方提供动效启用状态和播放条件。棋盘环境、历书雨幕、营地落叶与灯笼等装饰按 15 FPS 更新绘制，输入响应与战斗模拟维持原有节奏。管理窗口和页面的可见性共同决定装饰是否运行。
+- [MotionGuard](../../scripts/views/shared/motion_guard.gd) 统一监听页面和原生窗口的可见性。调用方提供动效启用状态和播放条件。棋盘环境、历书雨幕、营地落叶与灯笼等装饰按 15 FPS 更新绘制，输入响应与战斗模拟维持原有节奏。管理窗口和页面的可见性共同决定装饰是否运行。远征战势条仅在闪光、首领掉血过渡或低血量脉动时逐帧更新；凯旋背景随胜利演出启停。
 - **禁止在 `_draw()` 或高频切换路径重复分配资源**：
   - 阴影/边框绘制须复用静态或实例缓存（见 `WindowShadow._elevation_cache`、`GameView._chrome_frames`）。
-  - 静态只读 JSON 配置（如 `data/map_art/*`、`data/characters.json`、`assets/backgrounds/metadata/*/manifest.json`）须采用进程级静态缓存单次解析（见 `BoardArtRenderer._shared_assets`、`CharacterNames.profiles()`），禁止每次实例化重读磁盘。
+  - 静态只读 JSON 配置（如 `data/map_art/*`、`data/characters.json`、`assets/battle/map_themes/fieldwork.json`）须采用进程级静态缓存单次解析（见 `BoardArtRenderer._shared_assets`、`CharacterNames.profiles()`），禁止每次实例化重读磁盘。
+- 角色素材基础目录和完整图录分别建立共享只读索引，页面实例各自保留显示状态。功绩图标像素验收从 `UIIcons.texture(id)` 取得游戏纹理，检查该纹理的像素。
 - **静态缓存清理钩子**：持有 `Texture2D / StyleBox / Dictionary` 静态缓存的视图/渲染类，须提供 `static func clear_cache()` 或 `clear_caches()` 并在 `_static_init()` 向 [CacheRegistry](../../scripts/services/cache_registry.gd) 注册自己的清理函数，由 `main.gd::_exit_tree()` 统一清空，防止退出残留 `ObjectDB / RID`。
 
 ---

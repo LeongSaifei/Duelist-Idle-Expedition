@@ -88,10 +88,10 @@ func _init() -> void:
 	focus_mode = Control.FOCUS_ALL
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_meta("ui_custom_feedback", true)
-	stock.shader = preload("res://assets/ui/shaders/floating_card_stock.gdshader")
+	stock.shader = preload("res://assets/ui/materials/floating_card_stock.gdshader")
 	stock.set_shader_parameter("paper_strength", 0.58)
 	stock.set_shader_parameter("shrine_daylight_strength", 1.0)
-	shade.shader = preload("res://assets/ui/shaders/floating_card_shadow.gdshader")
+	shade.shader = preload("res://assets/ui/materials/floating_card_shadow.gdshader")
 	shade.set_shader_parameter("ema_roof_drop", EMA_ROOF_DROP)
 	shade.set_shader_parameter("shadow_tint", Vector3(0.055, 0.032, 0.016))
 	shade.set_shader_parameter("shadow_strength", 2.15)

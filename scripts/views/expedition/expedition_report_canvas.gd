@@ -154,6 +154,7 @@ class TriumphBanner extends Control:
 
 
 class TriumphBackdrop extends Control:
+	const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 	## 素雅日本和风凯旋背景：仅轻柔飘落的像素淡绯樱瓣与微金箔（彻底去除武侠光柱与爆炸礼花）
 	var _clock := 0.0
 	var active := false
@@ -162,11 +163,15 @@ class TriumphBackdrop extends Control:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		visible = false
+		MotionGuard.bind(self, _sync_motion)
+
+	func _sync_motion() -> void:
+		MotionGuard.sync(self, active)
 
 	func set_active(value: bool) -> void:
 		active = value
 		visible = value
-		set_process(value)
+		_sync_motion()
 		queue_redraw()
 
 	func trigger_celebration_burst() -> void:

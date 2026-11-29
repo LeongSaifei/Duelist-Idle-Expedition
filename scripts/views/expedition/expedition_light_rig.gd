@@ -1,6 +1,6 @@
 extends RefCounted
 ## Bounded world-space lighting for the visible map segment, never global UI state.
-const CLOUDS=preload("res://assets/backgrounds/frames/expedition/layers/cloud_shadow.png")
+const CLOUDS=preload("res://assets/expedition/map/frames/layers/cloud_shadow.png")
 const SUN=Vector3(-.55,-.36,1.0)
 const SHADOW_VECTOR=Vector2(.55,.36)
 var sun_energy:=.32

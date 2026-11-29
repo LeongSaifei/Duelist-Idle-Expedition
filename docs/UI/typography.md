@@ -2,7 +2,7 @@
 
 [界面文档](README.md) · [设计理念与视觉规范](design-principles.md) · [项目字体](../../assets/fonts/README.md)
 
-游戏 UI 采用「专用数字/拉丁双轨 + 中文双字族回退」搭配，均随项目打包：标题、角色名、牌匾与重要大数字（`Display` / `Heading` / `Section`）由 **Crimson Pro**（580 字重，开启 `lnum=1` + `tnum=1`）承接数字与拉丁单位、中文回退至 **方正FW筑紫A老明朝简D**；正文、按钮与高频小数字（`Body` / `Action` / `Caption`）由 **IBM Plex Sans**（480 字重，开启 `tnum=1`）承接数字与拉丁单位、中文回退至 **霞鹜文楷 Regular**。角色图像与全站 UI 图标保留像素美术；关卡美术编辑器复用游戏主题。
+游戏 UI 采用「专用数字/拉丁双轨 + 中文双字族回退」搭配，均随项目打包：标题、角色名、牌匾与重要大数字（`Display` / `Heading` / `Section`）由 **Crimson Pro**（580 字重，开启 `lnum=1` + `tnum=1`）承接数字与拉丁单位、中文回退至 **方正FW筑紫A老明朝简D**；正文、按钮与高频小数字（`Body` / `Action` / `Caption`）由 **IBM Plex Sans**（480 字重，开启 `tnum=1`）承接数字与拉丁单位、中文回退至 **霞鹜文楷 Regular**。角色图像与全站 UI 图标保留像素美术。
 
 ## 字体角色
 

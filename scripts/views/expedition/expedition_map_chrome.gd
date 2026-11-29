@@ -211,6 +211,10 @@ static func frontier_flag_texture(active := true) -> ImageTexture:
 
 ## 22×22 双队武士军旗/指物像素图章：
 ## 甲队为朱红方旗，乙队为靛金燕尾旗。
+static func team_banner_color(team_index: int) -> Color:
+	return Color("b33526") if team_index == 0 else Color("2e5673")
+
+
 static func team_banner_texture(team_index: int, active: bool) -> ImageTexture:
 	var key := "%d_%d" % [team_index, 1 if active else 0]
 	if _team_cache.has(key):
@@ -224,7 +228,7 @@ static func team_banner_texture(team_index: int, active: bool) -> ImageTexture:
 
 	if team_index == 0:
 		# 甲队：朱红方旗
-		var body := Color("b33526") if active else Color("9e8a73")
+		var body := team_banner_color(team_index) if active else Color("9e8a73")
 		var shade := Color("882419") if active else Color("83715c")
 		var hi := Color("d45b44") if active else Color("b4a28b")
 		var crest := Color("faf2df") if active else Color("efe6d2")
@@ -253,7 +257,7 @@ static func team_banner_texture(team_index: int, active: bool) -> ImageTexture:
 		_vline(img, 12, 7, 13, crest)
 	else:
 		# 乙队：靛金燕尾旗
-		var body := Color("2e5673") if active else Color("8b877c")
+		var body := team_banner_color(team_index) if active else Color("8b877c")
 		var shade := Color("1f3c54") if active else Color("737065")
 		var hi := Color("4c7b9b") if active else Color("a39f93")
 		var crest := Color("f3dca4") if active else Color("ece4d2")

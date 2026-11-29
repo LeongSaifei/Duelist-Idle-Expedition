@@ -13,7 +13,6 @@ var atk_range := 1.2
 var busy_label := ""
 var _stage := Control.new()
 var _actor := PixelActor.new()
-var _level_tag := Label.new()
 var _name_tag := Label.new()
 var _motion_enabled := true
 
@@ -68,8 +67,6 @@ func _init(library: Library, entry: Dictionary, motion: bool) -> void:
 	add_child(_actor)
 
 	# 备战席单卡只显示立绘和木栏短名
-	_level_tag.visible = false
-
 	var hname := str(entry.get("name", hero_id))
 	_name_tag.text = busy_label if busy else hname
 	_name_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE

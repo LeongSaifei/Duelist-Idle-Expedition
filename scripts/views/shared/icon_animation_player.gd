@@ -94,7 +94,8 @@ func set_surface(target_surface: StringName) -> void:
 func set_symbol(key: String, target_surface: StringName = &"") -> void:
 	if not BANK.has_animation(key):
 		stop()
-		frames.clear()
+		# Frames are shared through frame_cache. Release only this player's reference.
+		frames = []
 		symbol = ""
 		return
 	var next_surface := IconSurface.resolve_surface(key, target_surface if target_surface != &"" else surface)

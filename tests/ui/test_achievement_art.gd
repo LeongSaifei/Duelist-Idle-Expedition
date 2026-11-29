@@ -22,8 +22,9 @@ func run(tree: SceneTree, check: Callable) -> void:
 	badge.size = Vector2(64, 64)
 	check.call(badge.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "achievement badges use crisp NEAREST pixel sampling")
 	for id in all_ids:
-		var path: String = Badge.ARTWORK[id].resource_path
-		var image := Image.load_from_file(path)
+		var texture := UIIcons.texture("achievements/" + id)
+		var path := texture.resource_path if texture != null else ""
+		var image := texture.get_image() if texture != null else null
 		var record: Dictionary = manifest.entries[id]
 		check.call(path == ROOT + str(record.file) and image != null and not image.is_empty(), "simple achievement icon loads: " + id)
 		if image == null or image.is_empty():

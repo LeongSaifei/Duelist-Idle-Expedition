@@ -66,15 +66,12 @@ def tables(root, terms, read_text=None):
     yield "jobs", table(("职业 ID", "正式名", "专属材料", "可招募示例", "淘汰词"), job_rows)
 
     input_actions = source("scripts/services/input_actions.gd")
-    numbered = re.search(r"^const NAV_PAGE_ACTIONS[^=]+=\s*\[(.*?)\]", input_actions, re.M | re.S)[1]
-    actions = re.findall(r'&"(nav_page_\d+)"', numbered)
+    routes = re.search(r"^const PAGE_BY_ACTION := \{(.*?)\}", input_actions, re.M | re.S)[1]
+    shortcuts = {page: action for action, page in re.findall(r'&"(nav_\w+)": "(\w+)"', routes)}
     bindings = dict(re.findall(r'&"(nav_\w+)": \[KEY_(\w+)(?:,|\])', input_actions))
     pages = dict(bucket("PAGE_NAMES"))
-    numbered_pages = list(pages)[:len(actions)]
-    if set(pages) - set(numbered_pages) != {"bag", "shop"}:
-        raise ValueError("编号快捷键与页面顺序不一致")
-    shortcuts = dict(zip(numbered_pages, actions))
-    shortcuts.update(bag="nav_bag", shop="nav_shop")
+    if set(shortcuts) != set(pages):
+        raise ValueError("快捷键目标与页面目录不一致")
     yield "pages", table(("键名", "统一名称", "默认快捷键", "淘汰词"), [
         (f"`{key}`", f"**{name}**", f"`{bindings[shortcuts[key]]}`", retired(name))
         for key, name in pages.items()

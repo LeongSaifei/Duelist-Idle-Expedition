@@ -12,9 +12,9 @@ extends StyleBox
 @export var selected := false
 @export var war_order_disabled_bottom_inset := 2.0
 const GOLD := Color("d6b87b")
-const WALNUT_TEX: Texture2D = preload("res://assets/ui/samurai/textures/walnut_grain.png")
-const WASHI_TEX: Texture2D = preload("res://assets/ui/samurai/textures/washi_paper.png")
-const BAMBOO_TEX: Texture2D = preload("res://assets/ui/samurai/textures/bamboo_grain.png")
+const WALNUT_TEX: Texture2D = preload("res://assets/ui/textures/walnut_grain.png")
+const WASHI_TEX: Texture2D = preload("res://assets/ui/textures/washi_paper.png")
+const BAMBOO_TEX: Texture2D = preload("res://assets/ui/textures/bamboo_grain.png")
 ## Global :focus-visible gate — mouse clicks never leave stray focus outlines; keyboard navigation reveals them cleanly.
 static var keyboard_focus_visible := false
 

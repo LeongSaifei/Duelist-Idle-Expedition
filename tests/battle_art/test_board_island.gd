@@ -3,7 +3,6 @@ const Island=preload("res://scripts/battle_art/board_art_island.gd")
 const Layout=preload("res://scripts/battle_art/board_art_layout.gd")
 const Art=preload("res://scripts/battle_art/board_art_config.gd")
 const Examples=preload("res://scripts/battle_art/board_art_examples.gd")
-const Editor=preload("res://tools/battle_lab/ui/map_art_editor.gd")
 const Documents=preload("res://tools/battle_lab/scripts/map_documents.gd")
 var checks:=0
 var failures:=0
@@ -55,8 +54,6 @@ func _run() -> void:
 	check(Layout.material(zoned.map,Vector2i(0,2))=="cedar","player zone uses Hinoki wood")
 	check(Layout.material(zoned.map,Vector2i(4,2))=="karesansui","neutral zone uses raked sand")
 	check(Layout.material(zoned.map,Vector2i(8,2))=="slate","enemy zone uses scorched warm slate")
-	var manifest=JSON.parse_string(FileAccess.get_file_as_string("res://assets/backgrounds/metadata/shrine_board/manifest.json"))
-	check(manifest.palette.TORINOKO==["#E8DFC8","#F4EEDB"] and manifest.palette.AOTAKE_SEIJI[0]=="#7E9FA5","atlas publishes exact traditional paper and spring palette")
 	check(before.bridges.size()==1 and before.causeways.size()==1,"both map-authored gaps keep their roles in the default dressing")
 	check(before.visual_wet.has(Vector2i(4,2)) and not before.visual_wet.has(Vector2i(4,5)),"stream shading continues under the bridge, the causeway stays dry")
 	check(not before.wet.has(Vector2i(4,2)) and document.map.terrain[2][4]==".","art-only water never turns a passable bridge into blocked terrain")
@@ -82,31 +79,6 @@ func _run() -> void:
 	check(Art.validate(cedar.map).is_empty() and Layout.build(cedar.map).floor[0].id=="ground/cedar_02","locked cedar selection validates and retains its exact variant")
 	var renderer=preload("res://scripts/battle_art/board_art_renderer.gd").new()
 	var groups: Array=renderer.perimeter_items(document.map)
-	var architecture_ids:=[]
-	for item in groups:architecture_ids.append(item.id)
-	check("perimeter/shrine_precinct" in architecture_ids and "perimeter/jinmaku_camp" in architecture_ids and "perimeter/yagura_gate" in architecture_ids,"shrine, rear-guard and enemy checkpoint form three distinct precincts")
-	check(groups.size()<=12,"default perimeter uses bounded composed groups")
-	for dims in [Vector2i(5,4),Vector2i(6,24),Vector2i(8,8),Vector2i(10,8),Vector2i(24,6),Vector2i(32,32)]:
-		var silhouettes: Array[Rect2]=[]
-		for item in renderer.perimeter_items(Examples.document(dims.x,dims.y,"none").map):
-			if item.id not in ["perimeter/gate","perimeter/shrine_precinct","perimeter/jinmaku_camp","perimeter/yagura_gate"]:continue
-			var entry: Dictionary=renderer._assets[item.id]
-			var region: Array=entry.region
-			var bitmap: Image=renderer._texture(item.id).get_image().get_region(Rect2i(region[0],region[1],region[2],region[3]))
-			var opaque:=Rect2(bitmap.get_used_rect())
-			var scale: Vector2=item.rect.size/Vector2(bitmap.get_size())
-			silhouettes.append(Rect2(item.rect.position+opaque.position*scale,opaque.size*scale))
-		var separated:=silhouettes.size()==4
-		for i in silhouettes.size():
-			for j in range(i+1,silhouettes.size()):
-				separated=separated and not silhouettes[i].intersects(silhouettes[j])
-		check(separated,"northern architectural silhouettes remain separated: "+str(dims))
-	var quiet:=true
-	for item in groups:
-		if item.id in ["perimeter/wall","perimeter/banner_fence","perimeter/steps"]:quiet=false
-	check(quiet,"default composition avoids repeated walls, banners and dead-end steps")
-	var wider:=Examples.document(32,32,"none")
-	check(renderer.perimeter_items(wider.map).size()<=12,"larger maps do not accumulate one prop per edge cell")
 	document.map.visual.edge_style="garden"
 	check(Island.build(document.map).faces.is_empty(),"garden style omits cliff modules")
 	check(Layout.build(document.map).wet==before.wet,"style switch preserves exact river topology")
@@ -119,14 +91,6 @@ func _run() -> void:
 	check(Documents.save_file(path,document).is_empty(),"save island style in map JSON")
 	check(Documents.load_file(path).data.map.visual.edge_style=="floating","island style survives JSON round trip")
 	DirAccess.remove_absolute(path)
-	var editor:=Editor.new();root.add_child(editor);editor.open_document(document)
-	editor._change_setting("edge_style","garden")
-	check(editor.data.map.visual.edge_style=="garden","editor applies edge style without editing terrain")
-	editor.undo_edit()
-	check(editor.data.map.visual.edge_style=="floating","undo restores island style")
-	editor.redo_edit()
-	check(editor.data.map.visual.edge_style=="garden","redo restores garden style")
-	editor.queue_free();await process_frame
 	_test_ferry()
 	print("RESULT: %d checks, %d failures"%[checks,failures])
 	quit(1 if failures else 0)

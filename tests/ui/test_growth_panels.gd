@@ -126,9 +126,9 @@ func run(tree: SceneTree, check: Callable) -> void:
 	for level in range(1, 40):
 		art.set_level(level)
 		game.camp_dock.set_headquarters_level(level)
-		var overview_tile: int = art.get_node("House").material.get_shader_parameter("window_tile")
-		var dock_tile: int = game.camp_dock.get_node("Camp/ThatchHouse").material.get_shader_parameter("window_tile")
-		matching_windows = matching_windows and overview_tile == level - 1 and dock_tile == overview_tile
+		var overview_mask = art.get_node("House").material.get_shader_parameter("light_mask")
+		var dock_mask = game.camp_dock.get_node("Camp/ThatchHouse").material.get_shader_parameter("light_mask")
+		matching_windows = matching_windows and overview_mask != null and overview_mask == dock_mask
 		var overview_tex: Texture2D = art.get_node("House").texture
 		var dock_tex: Texture2D = game.camp_dock.get_node("Camp/ThatchHouse").texture
 		matching_textures = matching_textures and overview_tex != null and overview_tex == dock_tex

@@ -17,8 +17,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-BIOMES_DIR = ROOT / "archive/sources/backgrounds/authoring/source/expedition/biomes"
-VALLEY_SRC = ROOT / "archive/sources/backgrounds/authoring/source/expedition/sunlit_valley.png"
+BIOMES_DIR = ROOT / ".local/artifacts/expedition/biomes"
 
 W, H = 768, 384
 
@@ -1065,13 +1064,12 @@ def render_strata(name: str, cfg: dict, seed: int) -> Image.Image:
 
 
 def main():
+    BIOMES_DIR.mkdir(parents=True, exist_ok=True)
     for idx, (name, cfg) in enumerate(BIOMES.items()):
         vista = render_vista(name, cfg, idx + 1)
         strata = render_strata(name, cfg, idx + 1)
         vista.save(BIOMES_DIR / f"{name}_vista.png", optimize=True)
         strata.save(BIOMES_DIR / f"{name}_strata.png", optimize=True)
-        if name == "forest":
-            vista.save(VALLEY_SRC, optimize=True)
     print(f"Generated {len(BIOMES)} bespoke native 768x384 biome skeletons in {BIOMES_DIR}")
 
 

@@ -27,7 +27,7 @@ try {
         New-Item -ItemType Directory -Path $env:APPDATA -Force | Out-Null
         if ($Test -or $SmokeTest) {
             $coreCases = @('test_map_border', 'test_wall_union')
-            $cases = if ($Test) { @('test_lab','test_map_gates','test_map_editor','test_map_editor_integration') + $coreCases } else { @('smoke') }
+            $cases = if ($Test) { @('test_lab','test_map_gates') + $coreCases } else { @('smoke') }
             foreach ($case in $cases) {
                 $stdout = Join-Path $logRoot ($case + '.stdout.log')
                 $stderr = Join-Path $logRoot ($case + '.stderr.log')

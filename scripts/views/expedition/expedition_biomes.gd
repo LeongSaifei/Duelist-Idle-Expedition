@@ -1,7 +1,7 @@
 extends RefCounted
 ## Art catalogue is independent of encounters. Boundaries come from visible data.
 const TRANSITION:=180.0
-const CATALOG="res://assets/backgrounds/metadata/expedition/regions.json"
+const CATALOG="res://assets/expedition/map/regions.json"
 static var _catalogue: Array=[]
 var edges:=Vector2(968,1948)
 var boundaries:=PackedFloat32Array()

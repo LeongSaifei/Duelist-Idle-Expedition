@@ -618,83 +618,71 @@ func _input(event: InputEvent) -> void:
 			if handle_escape():
 				get_viewport().set_input_as_handled()
 		return
-	if event is InputEventKey:
-		var key := event as InputEventKey
-		if not key.pressed or key.echo or key.ctrl_pressed or key.alt_pressed or key.meta_pressed:
-			return
-		if transition_active:
-			return
-		var focused := get_viewport().gui_get_focus_owner()
-		if focused is LineEdit or focused is TextEdit:
-			return
-		# Q / W / E spatial Courtyard entry & Q / E directional room cycling ("库房 ↔ 主殿 ↔ 招贤")
-		if active_drawer.is_empty() and (key.keycode == KEY_W or key.keycode == KEY_ENTER or key.keycode == KEY_KP_ENTER):
-			sound_requested.emit("wood")
-			open_drawer("expansion")
-			get_viewport().set_input_as_handled()
-			return
-		if key.keycode == KEY_Q or key.keycode == KEY_E:
-			var step := -1 if key.keycode == KEY_Q else 1
-			var order: Array = CampContract.VALID_ROOMS
-			var target: String
-			if active_drawer.is_empty():
-				target = "store" if step < 0 else "visitors"
-			else:
-				var idx := order.find(active_drawer)
-				target = String(order[posmod(idx + step, order.size())])
-			sound_requested.emit("wood")
-			open_drawer(target)
-			get_viewport().set_input_as_handled()
-			return
-		# Storehouse Tab shortcut: toggle Ledger Popover ("库房账簿"), mirroring Main Hall Tab -> Blueprint!
-		if active_drawer == "store" and key.keycode == KEY_TAB:
-			sound_requested.emit("paper")
-			set_ledger_open(not ledger_open)
-			get_viewport().set_input_as_handled()
-			return
-		# Main Hall restrained shortcuts: Tab flips Blueprint ↔ Live Hall; Enter stamps Expansion!
-		if active_drawer == "expansion":
-			if key.keycode == KEY_TAB and _has_next_hall_tier():
-				_set_hall_preview(not bool(art.blueprint_active))
-				get_viewport().set_input_as_handled()
-				return
-			if key.keycode == KEY_ENTER or key.keycode == KEY_KP_ENTER:
-				var upgrade_btn: Button = expansion.get_node_or_null("CampUpgrade")
-				if upgrade_btn != null and upgrade_btn.visible and not upgrade_btn.disabled:
-					upgrade_btn.pressed.emit()
-					get_viewport().set_input_as_handled()
-					return
-		# Tea House keyboard comparison loop: R rerolls batch, ←/→ or A/D flips candidates, Enter stamps recruitment!
-		if active_drawer == "visitors":
-			if key.keycode == KEY_R and swap != null and swap.visible and not swap.disabled:
-				swap.pressed.emit()
-				get_viewport().set_input_as_handled()
-				return
-			if teahouse_stage != null and teahouse_stage.candidate_count() > 0:
-				if key.keycode == KEY_LEFT or key.keycode == KEY_A or key.keycode == KEY_RIGHT or key.keycode == KEY_D:
-					var dir := -1 if (key.keycode == KEY_LEFT or key.keycode == KEY_A) else 1
-					if step_teahouse_candidate(dir):
-						get_viewport().set_input_as_handled()
-					return
-				if (key.keycode == KEY_ENTER or key.keycode == KEY_KP_ENTER) and recruit_drawer_open and recruit_dossier != null and not recruit_dossier._recruit_btn.disabled and not recruit_dossier.is_full_redirect():
-					recruit_dossier._recruit_btn.pressed.emit()
-					get_viewport().set_input_as_handled()
-					return
-		# Neighbors Tea Veranda keyboard stepping: ←/→ or A/D slides physical Shoji doors between wings (or steps neighbors when table is open)!
-		if active_drawer == "neighbors" and neighbors_panel != null:
-			if key.keycode == KEY_LEFT or key.keycode == KEY_A or key.keycode == KEY_RIGHT or key.keycode == KEY_D:
-				var dir := -1 if (key.keycode == KEY_LEFT or key.keycode == KEY_A) else 1
-				var handled := neighbors_panel.step_neighbor(dir) if neighbors_panel.dossier_open else neighbors_panel.step_wing(dir)
-				if handled:
-					get_viewport().set_input_as_handled()
-				return
-		# Yorozuya Shop keyboard stepping: ←/→ or A/D steps merchant workstations identically to Tea House & Neighbors!
-		if active_drawer == "shop" and shop_panel != null:
-			if key.keycode == KEY_LEFT or key.keycode == KEY_A or key.keycode == KEY_RIGHT or key.keycode == KEY_D:
-				var dir := -1 if (key.keycode == KEY_LEFT or key.keycode == KEY_A) else 1
-				if shop_panel.has_method("step_station") and shop_panel.step_station(dir):
-					get_viewport().set_input_as_handled()
-				return
+	PageContract.route_standalone_shortcut(self, event)
+
+
+func handle_shortcut(event: InputEventKey, viewport: Viewport) -> bool:
+	var focus_owner := viewport.gui_get_focus_owner()
+	var kc := event.keycode
+	if not is_visible_in_tree() or not get_window().visible or transition_active:
+		return false
+	var confirm := kc in [KEY_ENTER, KEY_KP_ENTER] or (kc == KEY_SPACE and not focus_owner is BaseButton)
+	if active_drawer.is_empty() and kc in [KEY_UP, KEY_W, KEY_ENTER, KEY_KP_ENTER]:
+		sound_requested.emit("wood")
+		open_drawer("expansion")
+		return true
+	var step := InputActions.tab_step(event)
+	if step != 0:
+		var rooms: Array = CampContract.VALID_ROOMS
+		var target: String = rooms[posmod(rooms.find(active_drawer) + step, rooms.size())]
+		if active_drawer.is_empty():
+			target = "store" if step < 0 else "visitors"
+		sound_requested.emit("wood")
+		open_drawer(target)
+		return true
+	if active_drawer == "store" and kc in [KEY_TAB, KEY_L]:
+		sound_requested.emit("paper")
+		set_ledger_open(not ledger_open)
+		return true
+	if active_drawer == "expansion":
+		if kc == KEY_TAB and _has_next_hall_tier():
+			_set_hall_preview(not bool(art.blueprint_active))
+			return true
+		var upgrade_btn := expansion.get_node_or_null("CampUpgrade") as Button
+		if confirm and upgrade_btn != null and upgrade_btn.visible and not upgrade_btn.disabled:
+			upgrade_btn.pressed.emit()
+			return true
+	if active_drawer == "visitors":
+		if kc == KEY_R and swap != null and swap.visible and not swap.disabled:
+			swap.pressed.emit()
+			return true
+		if confirm and recruit_drawer_open and recruit_dossier != null and not recruit_dossier._recruit_btn.disabled and not recruit_dossier.is_full_redirect():
+			recruit_dossier._recruit_btn.pressed.emit()
+			return true
+	if active_drawer == "shop" and shop_panel != null and shop_panel.handle_shortcut(event, viewport):
+		return true
+	if kc not in [KEY_LEFT, KEY_A, KEY_RIGHT, KEY_D]:
+		return false
+	var delta := -1 if kc in [KEY_LEFT, KEY_A] else 1
+	if active_drawer == "visitors" and step_teahouse_candidate(delta):
+		return true
+	if active_drawer == "neighbors" and neighbors_panel != null:
+		var stepped := neighbors_panel.step_neighbor(delta) if neighbors_panel.dossier_open else neighbors_panel.step_wing(delta)
+		if stepped:
+			return true
+	if active_drawer == "shop" and shop_panel != null:
+		return shop_panel.step_station(delta)
+	if active_drawer.is_empty():
+		sound_requested.emit("wood")
+		open_drawer("store" if delta < 0 else "visitors")
+		return true
+	var order := ["store", "expansion", "visitors", "neighbors"]
+	var idx := order.find(active_drawer)
+	if idx >= 0 and idx + delta >= 0 and idx + delta < order.size():
+		sound_requested.emit("paper")
+		open_drawer(order[idx + delta])
+		return true
+	return false
 
 
 func step_teahouse_candidate(dir: int) -> bool:

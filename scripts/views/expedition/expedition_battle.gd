@@ -392,7 +392,7 @@ const HIT_BAR_SECONDS = Specs.HIT_BAR_SECONDS
 const BAR_BACK = Specs.BAR_BACK
 const BAR_FRAME = Specs.BAR_FRAME
 const Hurt = preload("res://scripts/battle_core/point_circle/hurt_geometry.gd")
-const ActorShader = preload("res://assets/shaders/battle/actor.gdshader")
+const ActorShader = preload("res://assets/battle/shaders/actor.gdshader")
 
 class CombatOverlay:
 	extends Node2D
@@ -982,7 +982,7 @@ func _cell_size() -> Vector2:
 	return Vector2.ONE * (_board_rect().size.x / maxi(1,_cols))
 
 
-## 正式远征与地图编辑器共用动态美术；碰撞仍由原战斗核心决定。
+## 正式远征的动态美术由棋盘渲染器绘制；碰撞仍由原战斗核心决定。
 func _draw_map() -> void:
 	_art.draw(self,snapshot.get("map",{}),_board_rect(),false,"art",_art_clock)
 

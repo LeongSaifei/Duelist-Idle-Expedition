@@ -11,7 +11,7 @@ const UI=preload("res://scripts/views/shared/ui_theme.gd")
 const UIIcons = preload("res://scripts/views/shared/ui_icons.gd")
 const ItemIcons = preload("res://scripts/views/shared/item_icons.gd")
 const MapChrome = preload("res://scripts/views/expedition/expedition_map_chrome.gd")
-const WASHI_TEX = preload("res://assets/ui/samurai/textures/washi_paper.png")
+const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")
 static var SLOT_ROLES := Specs.SLOT_ROLES
 const DeploymentCard = preload("res://scripts/views/expedition/expedition_formation_card.gd").DeploymentCard
 
@@ -56,7 +56,7 @@ static func _build_team_picker(host: Control) -> void:
 		var button  := Button.new()
 		button.toggle_mode = true
 		button.button_group = group
-		button.custom_minimum_size = Vector2(44, 46)
+		button.custom_minimum_size = Vector2(56, 46)
 		button.focus_mode = Control.FOCUS_NONE
 		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		button.text = ""
@@ -72,18 +72,29 @@ static func _build_team_picker(host: Control) -> void:
 
 		# 居中 26×26 像素武士军旗图章
 		var icon  := UI.texture_rect(MapChrome.team_banner_texture(i, i == 0), 26)
-		icon.position = Vector2(9, 4)
+		icon.position = Vector2(15, 1)
 		icon.size = Vector2(26, 26)
 		button.add_child(icon)
 		host._team_icon_rects.append(icon)
 
-		# 底部成员点阵 + 选中漆色底条 + 后台作战星火
+		# 队旗下显示战斗关卡或闲置状态。
 		var overlay  := Control.new()
 		overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var team_idx  := i
 		overlay.draw.connect(func(): _draw_team_icon_overlay(host, overlay, team_idx))
 		button.add_child(overlay)
+		var caption := Label.new()
+		caption.name = "StageCaption"
+		caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		caption.offset_top = 25
+		caption.offset_bottom = -3
+		UI.Typography.apply(caption, &"caption")
+		caption.add_theme_font_size_override("font_size", 11)
+		caption.text = GameText.battle_ui("expedition_page.team_idle")
+		overlay.add_child(caption)
 		host._team_overlay_nodes.append(overlay)
 
 		button.pressed.connect(host._on_team_card_pressed.bind(i))
@@ -359,29 +370,6 @@ static func _draw_team_icon_overlay(host: Control, overlay: Control, team_idx: i
 	var dark  := bool(t.get("dark", false))
 	var active  = (team_idx == host.selected_team)
 	var accent  := (Color("f0765a") if dark else Color("b43726")) if team_idx == 0 else (Color("68b8ea") if dark else Color("2e5673"))
-	var teams: Array = host._projection.get("teams", [])
-	var count  := 0
-	var cap  := 5
-	if team_idx < teams.size() and teams[team_idx] is Dictionary:
-		var tinfo: Dictionary = teams[team_idx]
-		count = int(tinfo.get("count", 0))
-		cap = maxi(1, int(tinfo.get("cap", 5)))
-	else:
-		count = host.party_entries.size() if active else 0
-	# 底部微缩编队人数点阵（清晰表达几人已入阵）
-	var pips  := mini(5, cap)
-	var dot  := 3.0
-	var gap  := 3.0
-	var total_w  := float(pips) * dot + float(pips - 1) * gap
-	var start_x  := roundf((overlay.size.x - total_w) * 0.5)
-	var y  := 35.0
-	for k in pips:
-		var px  := start_x + float(k) * (dot + gap)
-		if k < count:
-			overlay.draw_rect(Rect2(px, y, dot, dot), accent if active else Color(t.muted))
-		else:
-			overlay.draw_rect(Rect2(px, y, dot, dot), Color(t.bead_empty))
-			overlay.draw_rect(Rect2(px + 1.0, y + 1.0, 1.0, 1.0), Color(t.bead_core))
 	# 选中态底部 2px 专属色条
 	if active:
 		overlay.draw_rect(Rect2(6.0, overlay.size.y - 2.0, overlay.size.x - 12.0, 2.0), accent)
@@ -396,29 +384,22 @@ static func _draw_team_icon_overlay(host: Control, overlay: Control, team_idx: i
 
 
 static func _refresh_team_icons(host: Control) -> void:
-	var teams: Array = host._projection.get("teams", [])
 	for i in mini(host.team_cards.size(), host._team_icon_rects.size()):
 		var active  = (i == host.selected_team)
 		host._team_icon_rects[i].texture = MapChrome.team_banner_texture(i, active)
 		host._team_icon_rects[i].modulate.a = 1.0 if active else 0.78
 		if i < host._team_overlay_nodes.size():
 			host._team_overlay_nodes[i].queue_redraw()
-		var count  := 0
-		var cap  := 5
-		if i < teams.size() and teams[i] is Dictionary:
-			count = int(teams[i].get("count", 0))
-			cap = maxi(1, int(teams[i].get("cap", 5)))
-		var state_note  := ""
-		if host.team_snaps.has(i):
-			var ph  := String(host.team_snaps[i].get("phase", ""))
-			state_note = GameText.battle_ui("expedition_formation_presenter.refresh_team_icons.state_note") if ph == "deploy" else GameText.battle_ui("expedition_formation_presenter.refresh_team_icons")
-		elif count == 0:
-			state_note = GameText.battle_ui("expedition_formation_presenter.refresh_team_icons.state_note_2")
-		elif active:
-			state_note = GameText.battle_ui("expedition_formation_presenter.refresh_team_icons.state_note_3")
+			var caption: Label = host._team_overlay_nodes[i].get_node("StageCaption")
+			var snap: Dictionary = host.team_snaps.get(i, {})
+			caption.text = str(snap.stage_name) if host.is_team_fighting(i) and snap.has("stage_name") else GameText.battle_ui("expedition_page.team_idle")
+			caption.add_theme_color_override("font_color", host._active_ui_theme().ink)
 
 
 static func _on_team_card_pressed(host: Control, index: int) -> void:
+	if host.team_snaps.has(index):
+		host.focus_team(index)
+		return
 	if host._team_picker_initialized and index == host.selected_team:
 		host.toggle_dual_roster()
 		return

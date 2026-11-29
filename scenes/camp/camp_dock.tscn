@@ -12,15 +12,13 @@
 [ext_resource type="PackedScene" uid="uid://du3llfgiq1xm8" path="res://scenes/camp/camp_scenery.tscn" id="2_6syqt"]
 [ext_resource type="Script" uid="uid://bw7ke6816d03i" path="res://scripts/views/camp/camp_facility.gd" id="24_0buih"]
 [ext_resource type="PackedScene" uid="uid://b7e6dpp48ipv6" path="res://scenes/camp/camp_foreground.tscn" id="camp_foreground"]
-[ext_resource type="StyleBox" uid="uid://cakcxx05qvcsw" path="res://assets/ui/samurai/camp_plaque_normal.tres" id="plaque_normal"]
+[ext_resource type="StyleBox" uid="uid://cakcxx05qvcsw" path="res://assets/camp/styles/camp_plaque_normal.tres" id="plaque_normal"]
 [ext_resource type="Theme" uid="uid://be2e33xkxrds6" path="res://assets/ui/game_theme.tres" id="shared_6"]
 
-[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/camp_lighting/roofs.png" id="roof_atlas"]
-[ext_resource type="Texture2D" path="res://assets/backgrounds/frames/camp_lighting/windows.png" id="window_atlas"]
-[ext_resource type="Shader" path="res://assets/ui/shaders/camp_air.gdshader" id="air_shader"]
-[ext_resource type="Shader" path="res://assets/ui/shaders/camp_chrome.gdshader" id="chrome_shader"]
-[ext_resource type="Shader" path="res://assets/ui/shaders/camp_building.gdshader" id="decoration_shader"]
-[ext_resource type="Shader" path="res://assets/ui/shaders/camp_backdrop.gdshader" id="backdrop_shader"]
+[ext_resource type="Shader" path="res://assets/camp/shaders/camp_air.gdshader" id="air_shader"]
+[ext_resource type="Shader" path="res://assets/camp/shaders/camp_chrome.gdshader" id="chrome_shader"]
+[ext_resource type="Shader" path="res://assets/camp/shaders/camp_building.gdshader" id="decoration_shader"]
+[ext_resource type="Shader" path="res://assets/camp/shaders/camp_backdrop.gdshader" id="backdrop_shader"]
 
 [ext_resource type="Script" path="res://scripts/views/shared/registered_icon.gd" id="registered_icon"]
 
@@ -118,9 +116,6 @@ corner_radius_bottom_right = 3
 [sub_resource type="ShaderMaterial" id="lantern_material"]
 resource_local_to_scene = true
 shader = ExtResource("decoration_shader")
-shader_parameter/window_atlas = ExtResource("window_atlas")
-shader_parameter/window_tile = 43
-shader_parameter/roof_atlas = ExtResource("roof_atlas")
 shader_parameter/roof_tile = 43
 
 [sub_resource type="ShaderMaterial" id="chrome_material"]
@@ -494,7 +489,7 @@ grow_vertical = 0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 4
-metadata/window_tile = 39
+metadata/roof_tile = 39
 metadata/camp_artwork = true
 metadata/ground_light = Vector4(0.5, 1.0, 0.77, 0.81)
 
@@ -635,7 +630,7 @@ grow_vertical = 0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 4
-metadata/window_tile = 40
+metadata/roof_tile = 40
 metadata/camp_artwork = true
 metadata/ground_light = Vector4(0.47, 0.98, 0.55, 1.07)
 
@@ -815,7 +810,7 @@ grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
 expand_mode = 1
-metadata/window_tile = 44
+metadata/roof_tile = 44
 metadata/camp_artwork = true
 
 [node name="SoftShadow" type="ColorRect" parent="Camp/TeaHouse" unique_id=384826731]
@@ -857,7 +852,7 @@ grow_vertical = 0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 4
-metadata/window_tile = 45
+metadata/roof_tile = 45
 metadata/camp_artwork = true
 metadata/ground_light = Vector4(0.5, 0.93, 0.48, 0.82)
 
@@ -1001,7 +996,7 @@ grow_vertical = 0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 4
-metadata/window_tile = 41
+metadata/roof_tile = 41
 metadata/camp_artwork = true
 metadata/ground_light = Vector4(0.69, 0.98, 0.47, 0.8)
 
@@ -1154,7 +1149,7 @@ grow_vertical = 0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 4
-metadata/window_tile = 42
+metadata/roof_tile = 42
 metadata/camp_artwork = true
 metadata/ground_light = Vector4(0.52, 0.87, 1.28, 0.26)
 

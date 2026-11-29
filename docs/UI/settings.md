@@ -11,7 +11,7 @@
 ### 1. 空间隐喻与固定画布
 
 - **全画幅像素书斋手记**：无顶栏管理窗口固定锁定 **`1120 × 700`** 单一标准画布（禁止新增窄屏/最小窗重排分支，`page.compact` 恒为 `false`）。
-- **严格 2× 整数像素网格**：底层案台与精装和纸手记由 `SettingsDeskArt` 以 `560 × 350` 整数像素绘制并 2× 呈现；中缝锁于 `SPINE_X = 182`（左页 `364 px` / 右页 `756 px`），叠加随营地昼夜与雨雪响应的像素光影着色器（`assets/ui/shaders/settings_desk.gdshader`）。
+- **严格 2× 整数像素网格**：底层案台与精装和纸手记由 `SettingsDeskArt` 以 `560 × 350` 整数像素绘制并 2× 呈现；中缝锁于 `SPINE_X = 182`（左页 `364 px` / 右页 `756 px`），叠加随营地昼夜与雨雪响应的像素光影着色器（`assets/settings/shaders/settings_desk.gdshader`）。
 - **左页器物直落和纸**：左页实时图鉴 `SettingsFolioArt`（`112 × 76` 整数像素 2× 绘制）直接落于和纸，**零外框色盒、零重复右页文案**。
 - **首屏零滚动**：默认首卷「显示偏好」在 `1120 × 700` 下必须一屏完整呈现，禁止出现纵向或横向滚动条。
 
@@ -141,7 +141,7 @@
 | 文件 | 职责 |
 | --- | --- |
 | `scripts/views/shared/settings_desk_art.gd` | `560 × 350` 像素胡桃木案台、文房边景、精装手记、隅金具、叠页、书签带与篆文朱印绘制 |
-| `assets/ui/shaders/settings_desk.gdshader` | 像素网格量化窗光、角落行灯暖晕、飘尘与昼夜/雨雪色温响应 |
+| `assets/settings/shaders/settings_desk.gdshader` | 像素网格量化窗光、角落行灯暖晕、飘尘与昼夜/雨雪色温响应 |
 | `scripts/views/shared/settings_folio_art.gd` | 左页五卷 2× 像素实时器物预览（视窗比例、观象仪、封缄卷宗、案头捷径、大福算盘） |
 | `scenes/ui/pages/settings_page.tscn` | 五卷控件树、统一文案与对称键帽、`game_ref` / `game_action` 契约绑定 |
 | `scripts/views/shared/settings_page.gd` | 双页排版、织锦目签、苔松漆木推栓、黄铜启封扣、雕木下拉、光谱游标、大福账样式与公共接口 |

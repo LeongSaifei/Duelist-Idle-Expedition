@@ -2182,6 +2182,7 @@ func _test_battle_animation() -> void:
 			frames.add_frame(name, blank)
 	var view = BattleView.new()
 	var sprite := AnimatedSprite2D.new()
+	view.add_child(sprite)
 	sprite.sprite_frames = frames
 	view._sprites["p0"] = sprite
 	view._tints["p0"] = Color.WHITE
@@ -2216,6 +2217,7 @@ func _test_battle_animation() -> void:
 
 	# 只有一套攻击动作的角色永远播它自己，不会因为轮换而空转。
 	var single := AnimatedSprite2D.new()
+	view.add_child(single)
 	var single_frames := SpriteFrames.new()
 	single_frames.add_animation(&"idle")
 	single_frames.add_animation(&"attack")
@@ -2240,6 +2242,7 @@ func _test_battle_animation() -> void:
 
 	# 没有死亡帧的怪物（虚空法师只有 attack/idle）：淡出，别原样站着装活人。
 	var mute := AnimatedSprite2D.new()
+	view.add_child(mute)
 	var mute_frames := SpriteFrames.new()
 	mute_frames.add_animation(&"idle")
 	mute_frames.add_animation(&"attack")

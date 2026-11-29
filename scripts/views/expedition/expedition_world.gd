@@ -2,9 +2,9 @@ extends Node2D
 ## Unified ukiyo-e pixel-scroll world: distant atmospheric horizon + native 768x384 vista & strata atlases.
 ## Legacy high-res painterly creek/clouds/trees/fringe overlays have been retired so all 10 chapters
 ## share one consistent nearest-neighbor pixel art language.
-const GROUND=preload("res://assets/ui/shaders/expedition_camp_ground.gdshader")
-const PANORAMA=preload("res://assets/ui/shaders/expedition_panorama.gdshader")
-const BIOME_ROOT="res://assets/backgrounds/frames/expedition/biomes/"
+const GROUND=preload("res://assets/expedition/shaders/expedition_camp_ground.gdshader")
+const PANORAMA=preload("res://assets/expedition/shaders/expedition_panorama.gdshader")
+const BIOME_ROOT="res://assets/expedition/map/frames/biomes/"
 const Terrain=preload("res://scripts/views/expedition/expedition_terrain.gd")
 const Horizon=preload("res://scripts/views/expedition/expedition_horizon.gd")
 var view: Control

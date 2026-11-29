@@ -22,13 +22,13 @@ signal feedback_audio_requested(kind: String)
 const Contract = preload("res://scripts/contracts/residence_contract.gd")
 const CharacterPreview = preload("res://scripts/views/shared/pixel_actor.gd")
 const InteriorArt = preload("res://scripts/views/residence/residence_interior_art.gd")
-const InteriorShader = preload("res://assets/ui/shaders/residence_interior.gdshader")
-const ActorLitShader = preload("res://assets/ui/shaders/residence_actor_lit.gdshader")
-const ActorShadowShader = preload("res://assets/ui/shaders/residence_actor_shadow.gdshader")
+const InteriorShader = preload("res://assets/residence/shaders/residence_interior.gdshader")
+const ActorLitShader = preload("res://assets/residence/shaders/residence_actor_lit.gdshader")
+const ActorShadowShader = preload("res://assets/residence/shaders/residence_actor_shadow.gdshader")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const PLAQUE_FONT: Font = UI.Typography.PLAQUE
-const ZABUTON_OWNED: Texture2D = preload("res://assets/ui/samurai/residence/zabuton_owned.png")
-const ZABUTON_GUEST: Texture2D = preload("res://assets/ui/samurai/residence/zabuton_guest.png")
+const ZABUTON_OWNED: Texture2D = preload("res://assets/residence/zabuton_owned.png")
+const ZABUTON_GUEST: Texture2D = preload("res://assets/ui/textures/zabuton_guest.png")
 
 const SLOTS_PER_FLOOR := Contract.SLOTS_PER_FLOOR
 const UNIFORM_HERO_ZOOM := Contract.UNIFORM_HERO_ZOOM # Yields exact 2.0x integer pixel scale on front row (matching 560x350 -> 1120x700 2x room art)

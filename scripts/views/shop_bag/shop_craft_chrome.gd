@@ -16,8 +16,8 @@ const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
 
-const WALNUT_TEX: Texture2D = preload("res://assets/ui/samurai/textures/walnut_grain.png")
-const BAMBOO_TEX: Texture2D = preload("res://assets/ui/samurai/textures/bamboo_grain.png")
+const WALNUT_TEX: Texture2D = preload("res://assets/ui/textures/walnut_grain.png")
+const BAMBOO_TEX: Texture2D = preload("res://assets/ui/textures/bamboo_grain.png")
 
 static var _glow_tex: ImageTexture = null
 

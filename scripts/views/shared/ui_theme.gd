@@ -6,7 +6,7 @@ const Icons = preload("res://scripts/views/shared/ui_icons.gd")
 const Resources = preload("res://scripts/views/shared/ui_resources.gd")
 const SamuraiStyleBox = preload("res://scripts/views/shared/samurai_style_box.gd")
 const DEFAULT_FONT = Typography.BODY
-const WASHI_TEX: Texture2D = preload("res://assets/ui/samurai/textures/washi_paper.png")
+const WASHI_TEX: Texture2D = preload("res://assets/ui/textures/washi_paper.png")
 const SKY_INK := Color("f6efe0")
 const SKY_INK_HOVER := Color("fffaf0")
 

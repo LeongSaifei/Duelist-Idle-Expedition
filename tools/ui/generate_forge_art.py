@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Offline high-craft 560x350 pixel art generator for the Forge Workshop ("锻造坊").
 
-Generates crisp nearest-neighbor PNG assets under assets/ui/samurai/forge/:
+Generates crisp nearest-neighbor PNG assets under assets/forge/:
   - smithy_base.png       (560x350 interior with transparent clerestory window cutouts)
   - smithy_tier_mid.png   (560x350 transparent overlay unlocked at Camp Lv.5+)
   - smithy_tier_high.png  (560x350 transparent overlay unlocked at Camp Lv.8+)
@@ -14,7 +14,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT_DIR = ROOT / "assets/ui/samurai/forge"
+OUT_DIR = ROOT / "assets/forge"
 
 W, H = 560, 350
 

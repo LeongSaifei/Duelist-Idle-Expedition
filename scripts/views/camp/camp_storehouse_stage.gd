@@ -13,13 +13,13 @@ signal cart_interacted
 
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const InteriorArt = preload("res://scripts/views/camp/storehouse_interior_art.gd")
-const InteriorShader = preload("res://assets/ui/shaders/storehouse_interior.gdshader")
+const InteriorShader = preload("res://assets/camp/storehouse/storehouse_interior.gdshader")
 const ProceduralBuildings = preload("res://scripts/views/camp/camp_buildings_procedural.gd")
 const Data = preload("res://scripts/models/game_data.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const GOODS_ATLAS: Texture2D = preload("res://assets/ui/samurai/camp/storehouse_goods_atlas.png")
-const HANDCART_TEX: Texture2D = preload("res://assets/ui/samurai/camp/storehouse_handcart.png")
+const GOODS_ATLAS: Texture2D = preload("res://assets/camp/storehouse/storehouse_goods_atlas.png")
+const HANDCART_TEX: Texture2D = preload("res://assets/camp/storehouse/storehouse_handcart.png")
 
 const GOODS_ROW := {
 	"gold": 0,

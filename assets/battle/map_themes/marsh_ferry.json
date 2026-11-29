@@ -1,0 +1,447 @@
+{
+  "generator": "tools/backgrounds/build_marsh_ferry.py",
+  "assets": {
+    "ferry/net_rack": {
+      "atlas": "assets/battle/map_themes/frames/marsh_ferry/gear.png",
+      "region": [
+        0,
+        0,
+        140,
+        96
+      ],
+      "size": [
+        140,
+        96
+      ],
+      "anchor": [
+        69,
+        75
+      ]
+    },
+    "ferry/wicker_traps": {
+      "atlas": "assets/battle/map_themes/frames/marsh_ferry/gear.png",
+      "region": [
+        144,
+        0,
+        100,
+        70
+      ],
+      "size": [
+        100,
+        70
+      ],
+      "anchor": [
+        50,
+        49
+      ]
+    },
+    "ferry/rush_shelf": {
+      "atlas": "assets/battle/map_themes/frames/marsh_ferry/gear.png",
+      "region": [
+        0,
+        100,
+        88,
+        58
+      ],
+      "size": [
+        88,
+        58
+      ],
+      "anchor": [
+        39,
+        43
+      ]
+    },
+    "ferry/stone_shelf": {
+      "atlas": "assets/battle/map_themes/frames/marsh_ferry/gear.png",
+      "region": [
+        90,
+        100,
+        88,
+        58
+      ],
+      "size": [
+        88,
+        58
+      ],
+      "anchor": [
+        39,
+        43
+      ]
+    },
+    "ferry/lamp": {
+      "atlas": "assets/battle/map_themes/frames/marsh_ferry/gear.png",
+      "region": [
+        185,
+        90,
+        27,
+        46
+      ],
+      "size": [
+        27,
+        46
+      ],
+      "anchor": [
+        13,
+        42
+      ]
+    },
+    "ferry/pebble": {
+      "atlas": "assets/battle/map_themes/frames/marsh_ferry/gear.png",
+      "region": [
+        218,
+        100,
+        20,
+        12
+      ],
+      "size": [
+        20,
+        12
+      ],
+      "anchor": [
+        10,
+        8
+      ]
+    },
+    "ferry/cedar_00": {
+      "atlas": "assets/battle/map_themes/frames/marsh_ferry/materials.png",
+      "region": [
+        0,
+        0,
+        64,
+        64
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "ferry/cedar_01": {
+      "atlas": "assets/battle/map_themes/frames/marsh_ferry/materials.png",
+      "region": [
+        64,
+        0,
+        64,
+        64
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "ferry/cedar_02": {
+      "atlas": "assets/battle/map_themes/frames/marsh_ferry/materials.png",
+      "region": [
+        128,
+        0,
+        64,
+        64
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "ferry/cedar_03": {
+      "atlas": "assets/battle/map_themes/frames/marsh_ferry/materials.png",
+      "region": [
+        192,
+        0,
+        64,
+        64
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "ferry/earth_00": {
+      "atlas": "assets/battle/map_themes/frames/marsh_ferry/materials.png",
+      "region": [
+        0,
+        64,
+        64,
+        64
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "ferry/earth_01": {
+      "atlas": "assets/battle/map_themes/frames/marsh_ferry/materials.png",
+      "region": [
+        64,
+        64,
+        64,
+        64
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "ferry/earth_02": {
+      "atlas": "assets/battle/map_themes/frames/marsh_ferry/materials.png",
+      "region": [
+        128,
+        64,
+        64,
+        64
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "ferry/earth_03": {
+      "atlas": "assets/battle/map_themes/frames/marsh_ferry/materials.png",
+      "region": [
+        192,
+        64,
+        64,
+        64
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "ferry/moss_00": {
+      "atlas": "assets/battle/map_themes/frames/marsh_ferry/materials.png",
+      "region": [
+        0,
+        128,
+        64,
+        64
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "ferry/moss_01": {
+      "atlas": "assets/battle/map_themes/frames/marsh_ferry/materials.png",
+      "region": [
+        64,
+        128,
+        64,
+        64
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "ferry/moss_02": {
+      "atlas": "assets/battle/map_themes/frames/marsh_ferry/materials.png",
+      "region": [
+        128,
+        128,
+        64,
+        64
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "ferry/moss_03": {
+      "atlas": "assets/battle/map_themes/frames/marsh_ferry/materials.png",
+      "region": [
+        192,
+        128,
+        64,
+        64
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "ferry/water_00": {
+      "atlas": "assets/battle/map_themes/frames/marsh_ferry/materials.png",
+      "region": [
+        0,
+        192,
+        64,
+        64
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "ferry/water_01": {
+      "atlas": "assets/battle/map_themes/frames/marsh_ferry/materials.png",
+      "region": [
+        64,
+        192,
+        64,
+        64
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "ferry/water_02": {
+      "atlas": "assets/battle/map_themes/frames/marsh_ferry/materials.png",
+      "region": [
+        128,
+        192,
+        64,
+        64
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "ferry/water_03": {
+      "atlas": "assets/battle/map_themes/frames/marsh_ferry/materials.png",
+      "region": [
+        192,
+        192,
+        64,
+        64
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "ferry/backwater": {
+      "atlas": "assets/battle/map_themes/frames/marsh_ferry/backwater.png",
+      "region": [
+        0,
+        0,
+        768,
+        512
+      ],
+      "size": [
+        768,
+        512
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "ferry/strata": {
+      "atlas": "assets/battle/map_themes/frames/marsh_ferry/strata.png",
+      "region": [
+        0,
+        0,
+        512,
+        160
+      ],
+      "size": [
+        512,
+        160
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "ferry/escarpment": {
+      "atlas": "assets/battle/map_themes/frames/marsh_ferry/escarpment.png",
+      "region": [
+        0,
+        0,
+        384,
+        120
+      ],
+      "size": [
+        384,
+        120
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "ferry/mist": {
+      "atlas": "assets/battle/map_themes/frames/marsh_ferry/mist.png",
+      "region": [
+        0,
+        0,
+        192,
+        72
+      ],
+      "size": [
+        192,
+        72
+      ],
+      "anchor": [
+        0,
+        0
+      ]
+    }
+  }
+}

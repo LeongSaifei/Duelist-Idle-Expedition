@@ -81,7 +81,7 @@ func _render() -> void:
 		var panel := PanelContainer.new()
 		panel.position = origin + Vector2(0, 28)
 		panel.size = Vector2(466, 268)
-		panel.add_theme_stylebox_override("panel", preload("res://assets/ui/samurai/paper_12.tres"))
+		panel.add_theme_stylebox_override("panel", preload("res://assets/ui/controls/paper_12.tres"))
 		board.add_child(panel)
 		var preview := TextureRect.new()
 		preview.texture = entries[index][1]

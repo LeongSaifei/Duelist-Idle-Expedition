@@ -414,6 +414,7 @@ func _bind_scene() -> void:
 		pages.pvp.npc_veranda_requested.connect(_open_neighbor_from_dock)
 	if pages.has("roster") and pages.roster.hall_stage != null:
 		pages.roster.hall_stage.character_clicked.connect(_on_hall_character_clicked)
+		pages.roster.visual_shortcut_requested.connect(func(id: String): _select_visual(id, true))
 		pages.roster.hall_stage.empty_clicked.connect(_on_hall_empty_clicked)
 		pages.roster.hall_stage.floor_changed.connect(func(_idx: int, _total: int):
 			if pages.roster.hall_stage.last_floor_change_manual and active_page == "roster" and refs.has("roster_browser") and refs.roster_browser.has_method("is_drawer_open") and refs.roster_browser.is_drawer_open():
@@ -1891,169 +1892,7 @@ func _handle_back_action(allow_close_window := true, from_keyboard := false) -> 
 
 
 func _handle_page_shortcuts(event: InputEventKey, viewport: Viewport) -> bool:
-	if not management_window.visible:
-		return false
-	var focus_owner := viewport.gui_get_focus_owner()
-	var kc := event.keycode
-	if active_page == "roster" and pages.has("roster") and pages.roster.hall_stage != null:
-		var hall = pages.roster.hall_stage
-		var browser = refs.get("roster_browser")
-		var drawer_was_open: bool = is_instance_valid(browser) and browser.has_method("is_drawer_open") and bool(browser.is_drawer_open())
-		if kc == KEY_UP or kc == KEY_W:
-			if hall.current_floor < hall.floor_count() - 1:
-				hall.go_to_floor(hall.current_floor + 1, true)
-				return true
-			if hall.floor_count() > 1 and ui_audio != null:
-				ui_audio.play_residence("locked_thud")
-				return true
-		elif kc == KEY_DOWN or kc == KEY_S:
-			if hall.current_floor > 0:
-				hall.go_to_floor(hall.current_floor - 1, true)
-				return true
-			if hall.floor_count() > 1 and ui_audio != null:
-				ui_audio.play_residence("locked_thud")
-				return true
-		elif kc == KEY_LEFT or kc == KEY_A or kc == KEY_RIGHT or kc == KEY_D:
-			var vids: Array[String] = hall.ordered_floor_visuals()
-			if not vids.is_empty():
-				var step := -1 if (kc == KEY_LEFT or kc == KEY_A) else 1
-				var target_idx := 0
-				if not drawer_was_open:
-					target_idx = 0 if step > 0 else vids.size() - 1
-				else:
-					var cur_idx := vids.find(selected_visual)
-					target_idx = (0 if step > 0 else vids.size() - 1) if cur_idx < 0 else posmod(cur_idx + step, vids.size())
-				var target_vid: String = vids[target_idx]
-				if drawer_was_open and target_vid == selected_visual:
-					if ui_audio != null:
-						ui_audio.play_residence("locked_thud")
-				else:
-					hall.play_reaction(target_vid)
-					if ui_audio != null:
-						ui_audio.play_residence("focus_tick" if drawer_was_open else "drawer_open")
-					_select_visual(target_vid, true)
-				return true
-			if ui_audio != null:
-				ui_audio.play_residence("locked_thud")
-			return true
-		elif kc == KEY_Q or kc == KEY_E or (kc == KEY_TAB and not (focus_owner is TabBar)):
-			if drawer_was_open and browser.journal_tabs != null:
-				var tabs: TabBar = browser.journal_tabs
-				if tabs.tab_count >= 2:
-					if not tabs.is_tab_disabled(1):
-						if focus_owner != null and focus_owner is BaseButton:
-							focus_owner.release_focus()
-						tabs.current_tab = 1 - tabs.current_tab
-					elif ui_audio != null:
-						ui_audio.play_residence("locked_thud")
-					return true
-		elif (kc == KEY_SPACE or kc == KEY_ENTER) and not (focus_owner is BaseButton):
-			if drawer_was_open:
-				var tab_idx: int = browser.journal_tabs.current_tab if browser.journal_tabs != null else 0
-				var btn: Button = refs.upgrade if tab_idx == 0 else refs.forge
-				if btn != null and btn.visible:
-					if not btn.disabled:
-						if browser.has_method("pulse_action_button"):
-							browser.pulse_action_button(tab_idx)
-						btn.pressed.emit()
-					else:
-						if ui_audio != null:
-							ui_audio.play_residence("locked_thud")
-						if browser.has_method("nudge_blocked_action"):
-							browser.nudge_blocked_action(tab_idx)
-					return true
-	elif active_page == "camp" and pages.has("camp"):
-		var camp = pages.camp
-		if kc == KEY_LEFT or kc == KEY_A or kc == KEY_RIGHT or kc == KEY_D:
-			var delta := -1 if (kc == KEY_LEFT or kc == KEY_A) else 1
-			if camp.active_drawer == "visitors" and camp.has_method("step_teahouse_candidate"):
-				if camp.step_teahouse_candidate(delta):
-					return true
-			var order := ["store", "expansion", "visitors", "neighbors"]
-			if camp.active_drawer.is_empty():
-				if ui_audio != null:
-					ui_audio.play("wood", -16.0)
-				camp.open_drawer("store" if delta < 0 else "visitors")
-				return true
-			var idx := order.find(camp.active_drawer)
-			if idx >= 0:
-				var next_idx := clampi(idx + delta, 0, order.size() - 1)
-				if next_idx != idx:
-					if ui_audio != null:
-						ui_audio.play("paper", -16.0)
-					camp.open_drawer(order[next_idx])
-					return true
-		elif (kc == KEY_UP or kc == KEY_W) and camp.active_drawer.is_empty():
-			if ui_audio != null:
-				ui_audio.play("wood", -16.0)
-			camp.open_drawer("expansion")
-			return true
-		elif kc == KEY_R and camp.active_drawer == "visitors":
-			if camp.swap != null and camp.swap.visible and not camp.swap.disabled:
-				camp.swap.pressed.emit()
-				return true
-		elif kc == KEY_L and camp.active_drawer == "store":
-			if camp.has_method("set_ledger_open"):
-				if ui_audio != null:
-					ui_audio.play("paper", -16.0)
-				camp.set_ledger_open(not camp.ledger_open)
-				return true
-		elif kc == KEY_SPACE and not (focus_owner is BaseButton):
-			if camp.active_drawer == "expansion" and refs.has("camp_upgrade") and refs.camp_upgrade != null and refs.camp_upgrade.visible and not refs.camp_upgrade.disabled:
-				refs.camp_upgrade.pressed.emit()
-				return true
-			if camp.active_drawer == "visitors" and camp.recruit_drawer_open and camp.recruit_dossier != null and camp.recruit_dossier._recruit_btn != null and not camp.recruit_dossier._recruit_btn.disabled and (not camp.recruit_dossier.has_method("is_full_redirect") or not camp.recruit_dossier.is_full_redirect()):
-				camp.recruit_dossier._recruit_btn.pressed.emit()
-				return true
-	elif active_page == "codex" and codex_page != null:
-		return codex_page.handle_shortcut(event, viewport)
-	elif active_page == "expedition" and expedition != null:
-		if not expedition.battle_running:
-			if kc == KEY_F or kc == KEY_B:
-				expedition._toggle_formation()
-				return true
-			elif kc == KEY_C and expedition.chapter_bar != null and expedition.chapter_bar.visible:
-				expedition._toggle_chapter_popup()
-				return true
-			elif kc == KEY_H and expedition.frontier_button != null and expedition.frontier_button.visible:
-				expedition._jump_to_frontier()
-				return true
-			elif kc == KEY_SPACE and not (focus_owner is BaseButton):
-				if expedition.request_start_if_ready():
-					return true
-	elif active_page == "settings" and pages.has("settings"):
-		if kc == KEY_Q or kc == KEY_BRACKETLEFT:
-			if pages.settings.has_method("step_section"):
-				pages.settings.step_section(-1)
-				return true
-		elif kc == KEY_E or kc == KEY_BRACKETRIGHT:
-			if pages.settings.has_method("step_section"):
-				pages.settings.step_section(1)
-				return true
-	elif active_page == "pvp" and pages.has("pvp"):
-		if (kc == KEY_SPACE or kc == KEY_ENTER or kc == KEY_KP_ENTER) and not (focus_owner is BaseButton):
-			if pages.pvp.has_method("trigger_manage") and pages.pvp.trigger_manage():
-				return true
-	elif active_page == "almanac" and pages.has("almanac"):
-		if pages.almanac.has_method("handle_shortcut") and pages.almanac.handle_shortcut(event):
-			return true
-	elif active_page == "forge" and pages.has("forge"):
-		if kc == KEY_Q or kc == KEY_E:
-			var order: Array = pages.forge.STATION_ORDER
-			var cur_idx: int = order.find(String(pages.forge.active_station))
-			var step := -1 if kc == KEY_Q else 1
-			var next_idx: int = 0 if cur_idx < 0 else posmod(cur_idx + step, order.size())
-			pages.forge.open_station(String(order[next_idx]))
-			return true
-	elif active_page == "shop" and pages.has("shop"):
-		if kc == KEY_Q or kc == KEY_E:
-			pages.shop.step_station(-1 if kc == KEY_Q else 1)
-			return true
-	elif active_page == "bag" and pages.has("bag"):
-		if kc == KEY_Q or kc == KEY_E:
-			pages.bag.step_category(-1 if kc == KEY_Q else 1)
-			return true
-	return false
+	return management_window.visible and _services().pages.dispatch_shortcut(active_page, event, viewport)
 
 
 func _handle_input(event: InputEvent, viewport: Viewport) -> void:
@@ -2091,17 +1930,9 @@ func _handle_input(event: InputEvent, viewport: Viewport) -> void:
 		return
 	if event.ctrl_pressed or event.alt_pressed or event.meta_pressed:
 		return
-	var page_idx := InputActions.matched_page_index(event)
-	if page_idx >= 0 and page_idx < PAGE_NAMES.size():
-		_navigate(PAGE_NAMES.keys()[page_idx])
-		viewport.set_input_as_handled()
-		return
-	if router.match_action(event, InputActions.NAV_SHOP) and pages.has("shop"):
-		_navigate("shop")
-		viewport.set_input_as_handled()
-		return
-	if router.match_action(event, InputActions.NAV_BAG) and pages.has("bag"):
-		_navigate("bag")
+	var target := InputActions.matched_page(event)
+	if not target.is_empty() and pages.has(target):
+		_navigate(target)
 		viewport.set_input_as_handled()
 		return
 	if _handle_page_shortcuts(event, viewport):

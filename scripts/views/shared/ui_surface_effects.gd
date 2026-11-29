@@ -1,7 +1,7 @@
 extends Node
 ## Paper materials shade only panel draw commands. Labels, portraits and icons
 ## are separate CanvasItems and retain their original pixels and colors.
-const PAPER = preload("res://assets/ui/shaders/paper_surface.gdshader")
+const PAPER = preload("res://assets/ui/materials/paper_surface.gdshader")
 var enabled := true
 var surfaces: Array[WeakRef] = []
 var host: Control

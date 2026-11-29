@@ -69,8 +69,6 @@ var phase: String = "preparing"
 var player: Variant = null
 var board: Control = null
 
-var _map_editor: Control = null
-var _map_editor_button: Button = null
 var _main_panel: Control = null
 
 var _preset_option: OptionButton = null
@@ -112,7 +110,7 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
-	get_window().title = "战斗测试台 · v28 + 地图编辑"
+	get_window().title = "战斗测试台 · v28"
 	player = Playback.new()
 	_build_ui()
 	load_fixture(DEFAULT_FIXTURE)
@@ -823,10 +821,6 @@ func _build_ui() -> void:
 	_save_button.text = "另存 JSON…"
 	_save_button.pressed.connect(_open_save_dialog)
 	toolbar.add_child(_save_button)
-	_map_editor_button = Button.new()
-	_map_editor_button.text = "编辑地图…"
-	_map_editor_button.pressed.connect(open_map_editor)
-	toolbar.add_child(_map_editor_button)
 
 	toolbar.add_child(_make_label("种子"))
 	_seed_spin = SpinBox.new()
@@ -1037,7 +1031,6 @@ func _refresh_controls() -> void:
 	_class_option.disabled = not preparing
 	_seed_spin.editable = preparing
 	_save_button.disabled = not preparing
-	_map_editor_button.disabled = not preparing or _map_editor != null
 	_load_button.disabled = false
 
 
@@ -1268,37 +1261,6 @@ func _join_text(items: Array, separator: String) -> String:
 	return output
 
 
-## The editor is a detached draft; only a validated Apply replaces the lab data.
-func open_map_editor() -> Array[String]:
-	if phase != "preparing":
-		return ["请先重置战斗，再编辑地图"]
-	if _map_editor != null: return []
-	var map_size: Dictionary = data.get("map", {})
-	if int(map_size.get("width", 0)) > 32 or int(map_size.get("height", 0)) > 32:
-		var size_errors: Array[String] = ["此编辑器支持1–32格地图，当前地图不会被自动裁剪。"]
-		_show_errors(size_errors)
-		return size_errors
-	_sync_seed_from_ui()
-	var editor_script = load("res://tools/battle_lab/ui/map_art_editor.gd")
-	if editor_script == null: return ["地图编辑器无法加载"]
-	_map_editor = editor_script.new()
-	_map_editor.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_map_editor.z_index = 10
-	_map_editor.apply_requested.connect(_on_editor_apply)
-	_map_editor.back_requested.connect(close_map_editor)
-	add_child(_map_editor)
-	_map_editor.open_document(data)
-	_main_panel.hide()
-	_update_controls()
-	return []
-
-func close_map_editor() -> void:
-	if _map_editor != null:
-		_map_editor.queue_free()
-		_map_editor = null
-	if _main_panel != null: _main_panel.show()
-	_update_controls()
-
 func apply_map_document(document: Dictionary) -> Array[String]:
 	var errors: Array[String] = Documents.validate_document(document)
 	if not errors.is_empty():
@@ -1307,6 +1269,3 @@ func apply_map_document(document: Dictionary) -> Array[String]:
 	var normalized: Dictionary = Config.normalize(Documents.to_plain(document))
 	_adopt_data(normalized.data)
 	return []
-
-func _on_editor_apply(document: Dictionary) -> void:
-	if apply_map_document(document).is_empty(): close_map_editor()

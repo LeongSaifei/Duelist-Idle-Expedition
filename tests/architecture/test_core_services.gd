@@ -213,10 +213,22 @@ func _test_input_actions_and_router() -> void:
 	esc_ev.keycode = KEY_ESCAPE
 	check(InputActions.matches(esc_ev, InputActions.NAV_BACK), "InputActions matches default Escape -> nav_back")
 
+	for modifier in ["ctrl_pressed", "alt_pressed", "meta_pressed", "shift_pressed"]:
+		var modified := esc_ev.duplicate() as InputEventKey
+		modified.set(modifier, true)
+		check(not InputActions.matches(modified, InputActions.NAV_BACK), modifier + " Escape does not dispatch Back")
+
 	var k3 := InputEventKey.new()
 	k3.pressed = true
 	k3.keycode = KEY_3
-	check(InputActions.matched_page_index(k3) == 2, "InputActions.matched_page_index resolves KEY_3 -> index 2")
+	var defaults := {
+		KEY_1: "expedition", KEY_2: "roster", KEY_3: "camp", KEY_4: "pvp",
+		KEY_5: "settings", KEY_6: "achievements", KEY_7: "almanac", KEY_8: "codex",
+		KEY_9: "forge", KEY_0: "shop", KEY_B: "bag",
+	}
+	for page_key in defaults:
+		k3.keycode = page_key
+		check(InputActions.matched_page(k3) == defaults[page_key], "semantic shortcut routes to " + defaults[page_key])
 
 	# Rebind & export/restore overrides
 	check(InputActions.rebind(InputActions.NAV_BAG, [KEY_I]), "InputActions.rebind succeeds for registered action")
@@ -335,9 +347,18 @@ func _test_page_registry_and_event_bus() -> void:
 	svc.pages.finish_session_reset(snapshot)
 	check(page.presentation_count == 4 and page.finished_with == 12, "session reset invalidates version stamps and delivers the restored snapshot")
 
+	var replacement := DummyPage.new()
+	svc.pages.register("dummy", replacement, {"audio_domain": AudioService.DOMAIN_FORGE})
+	page.sound_requested.emit("stale")
+	replacement.sound_requested.emit("current")
+	svc.pages.unregister("dummy")
+	replacement.sound_requested.emit("stale")
+	check(received_audio.size() == 2 and received_audio[1] == [AudioService.DOMAIN_FORGE, "current"], "only the currently registered page sends audio")
+	replacement.free()
+	svc.pages.register("dummy", page, {"audio_domain": AudioService.DOMAIN_CAMP})
 	svc.pages.clear()
 	page.sound_requested.emit("wood")
-	check(received_audio.size() == 1, "PageRegistry.clear disconnects sound_requested without leaking signals")
+	check(received_audio.size() == 2, "PageRegistry.clear disconnects sound_requested without leaking signals")
 
 	svc.dispose()
 	page.free()

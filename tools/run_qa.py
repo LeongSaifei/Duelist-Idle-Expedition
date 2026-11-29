@@ -13,10 +13,15 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
+from contextlib import ExitStack
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+EXIT_LEAK_MESSAGES = ("were leaked at exit", "was leaked at exit", "resources still in use at exit",
+                      "resource still in use at exit", "RIDs of type", "RID allocations of type")
+DUPLICATE_DIALOG = "Attempting to parent and popup a dialog that already has a parent"
 
 
 def _find_godot() -> str:
@@ -30,6 +35,32 @@ def _find_godot() -> str:
     if found:
         return found
     raise FileNotFoundError("Godot binary not found; set GODOT_BIN or install /Applications/Godot.app")
+
+
+def _isolated_project(stack: ExitStack) -> Path:
+    """Give this run its own project cache, editor layout copy and user://."""
+    if sys.platform == "darwin":
+        data_home = Path.home() / "Library/Application Support"
+    elif os.name == "nt":
+        data_home = Path(os.environ["APPDATA"])
+    else:
+        data_home = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+    data_home.mkdir(parents=True, exist_ok=True)
+    user_dir = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="duelist-qa-", dir=data_home)))
+    project = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="duelist-project-")))
+    for source in ROOT.iterdir():
+        if source.name == "override.cfg" or (source.name.startswith(".") and source.name != ".godot"):
+            continue
+        target = project / source.name
+        if source.is_dir():
+            shutil.copytree(source, target, ignore=shutil.ignore_patterns("__pycache__", ".DS_Store"))
+        else:
+            shutil.copy2(source, target)
+    (project / "override.cfg").write_text(
+        '[application]\nconfig/use_custom_user_dir=true\n'
+        f'config/custom_user_dir_name="{user_dir.name}"\n', encoding="utf-8"
+    )
+    return project
 
 
 def _run_step(name: str, cmd: list[str], fail_patterns: tuple[str, ...] = ()) -> tuple[bool, float, str]:
@@ -47,7 +78,7 @@ def _run_step(name: str, cmd: list[str], fail_patterns: tuple[str, ...] = ()) ->
         return ok, dt, summary
     important = [
         l for l in lines
-        if any(tok in l for tok in ("FAIL:", "SCRIPT ERROR", "Parse Error", "Compile Error", "RESULT:", "FAILED"))
+        if any(tok in l for tok in ("FAIL:", "SCRIPT ERROR", "Parse Error", "Compile Error", "RESULT:", "FAILED", DUPLICATE_DIALOG, *EXIT_LEAK_MESSAGES))
     ][:12]
     tail_lines = lines[-6:]
     chosen = important + [l for l in tail_lines if l not in important]
@@ -60,6 +91,12 @@ def main() -> int:
     parser.add_argument("--full", action="store_true", help="Run full regression suite including test_runner.gd and asset/import checks.")
     args = parser.parse_args()
 
+    with ExitStack() as stack:
+        project = None if args.static else _isolated_project(stack)
+        return _run_gates(args, project)
+
+
+def _run_gates(args: argparse.Namespace, project: Path | None) -> int:
     py = sys.executable
     steps: list[tuple[str, list[str], tuple[str, ...]]] = [
         ("asset_layout", [py, "tools/check_asset_layout.py"], ()),
@@ -71,7 +108,9 @@ def main() -> int:
 
     if not args.static:
         godot = _find_godot()
-        base = [godot, "--headless", "--path", "."]
+        base = [godot, "--headless", "--path", str(project)]
+        if args.full or not (project / ".godot/global_script_class_cache.cfg").is_file():
+            steps.append(("godot_import_uid", base + ["--import"], ("UID duplicate", "SCRIPT ERROR", DUPLICATE_DIALOG)))
         steps.extend([
             ("test_core_services", base + ["-s", "res://tests/architecture/test_core_services.gd"], ("SCRIPT ERROR", "FAIL:")),
             ("test_expedition_dual_roster", base + ["-s", "res://tests/gameplay/test_expedition_dual_roster.gd"], ("SCRIPT ERROR", "FAIL:")),
@@ -83,11 +122,11 @@ def main() -> int:
             steps.extend([
                 ("icon_registration_tests", [py, "-m", "unittest", "discover", "-s", "tools", "-p", "test_asset_layout.py"], ()),
                 ("content_editor_tests", [py, "-m", "unittest", "discover", "-s", "tools/content_editor", "-p", "test_*.py"], ()),
-                ("godot_import_uid", base + ["--import"], ("UID duplicate", "SCRIPT ERROR")),
                 ("test_board_island", base + ["-s", "res://tests/battle_art/test_board_island.gd"], ("SCRIPT ERROR", "FAIL:")),
+                ("camp_roof_masks", base + ["-s", "res://tests/backgrounds/test_camp_roof_masks.gd"], ("SCRIPT ERROR", "ERROR:")),
                 ("test_background_assets", base + ["-s", "res://tests/backgrounds/test_background_assets.gd"], ("SCRIPT ERROR", "FAIL:")),
                 ("test_background_animations", base + ["-s", "res://tests/backgrounds/test_background_animations.gd"], ("SCRIPT ERROR", "FAIL:")),
-                ("test_runner", base + ["-s", "res://tests/test_runner.gd"], ("SCRIPT ERROR", "FAIL:")),
+                ("test_runner", base + ["-s", "res://tests/test_runner.gd"], ("SCRIPT ERROR", "FAIL:", *EXIT_LEAK_MESSAGES)),
             ])
 
     failed: list[str] = []

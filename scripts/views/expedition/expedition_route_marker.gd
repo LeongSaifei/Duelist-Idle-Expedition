@@ -4,9 +4,9 @@ const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 static var ATLAS: Texture2D:
 	get:
 		return (UIIcons.texture("expedition/expedition_outpost") as AtlasTexture).atlas
-const INK=preload("res://assets/ui/shaders/expedition_landmark.gdshader")
-const SHADOW = preload("res://assets/ui/shaders/expedition_shadow.gdshader")
-const NORMAL=preload("res://assets/backgrounds/frames/expedition/layers/landmarks_normal.png")
+const INK=preload("res://assets/expedition/shaders/expedition_landmark.gdshader")
+const SHADOW = preload("res://assets/expedition/shaders/expedition_shadow.gdshader")
+const NORMAL=preload("res://assets/expedition/map/frames/layers/landmarks_normal.png")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const KINDS=["outpost","pass","supply","camp","duel"]
 const METADATA := "res://assets/icons/expedition/landmarks/landmarks.json"
@@ -19,6 +19,13 @@ static var definitions: Dictionary = {}
 static var stage_landmarks: Dictionary = {}
 static var regional_landmarks: Dictionary = {}
 var entry: Dictionary={}
+var battle_team := -1
+var battle_flag: Texture2D
+var outline_selected := false:
+	set(value):
+		outline_selected = value
+		_update_outline()
+var pointer_inside := false
 var selected:=false
 var frontier:=false
 var ordinal:=1
@@ -97,6 +104,7 @@ func _ready() -> void:
 	add_child(illustration)
 	stamp_overlay = Control.new()
 	stamp_overlay.name = "StampOverlay"
+	stamp_overlay.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	stamp_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stamp_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	stamp_overlay.draw.connect(_draw_stamp_overlay)
@@ -105,6 +113,15 @@ func _ready() -> void:
 	resized.connect(refresh_art)
 	visibility_changed.connect(_sync_feedback)
 	refresh_art()
+func set_pointer_inside(value: bool) -> void:
+	if pointer_inside == value:
+		return
+	pointer_inside = value
+	_update_outline()
+
+func _update_outline() -> void:
+	ink_material.set_shader_parameter("outlined", outline_selected or pointer_inside)
+
 func landmark_kind() -> String:
 	var kind:=str(entry.get("landmark_kind",""))
 	if KINDS.has(kind):return kind
@@ -145,6 +162,9 @@ func _has_point(point: Vector2) -> bool:
 
 func refresh_art() -> void:
 	if illustration==null:return
+	var assignment: Dictionary = entry.get("assignment", {})
+	battle_team = int(assignment.team) if assignment.get("state") == "battle" else -1
+	battle_flag = ExpeditionMapChrome.team_banner_texture(battle_team, true) if battle_team >= 0 else null
 	var region := atlas_region()
 	if not illustration.texture is AtlasTexture or illustration.texture.region!=region:
 		var tile := UI.Icons.texture("expedition/" + landmark_id())
@@ -252,6 +272,10 @@ func _draw_floating_caption(active: bool) -> void:
 		bg = Color("fbf6e8", 0.96) if active else (Color("f5eee0", 0.90) if not disabled else Color("e9e2d2", 0.78))
 		ink = Color("992b1e") if (is_duel and active) else (Color("241a12") if active else (Color("6e2b1f") if is_duel else (Color("35291f") if not disabled else Color("776e60"))))
 
+	if battle_team >= 0:
+		bg = Color("fbf4e3")
+		ink = ExpeditionMapChrome.team_banner_color(battle_team)
+
 	# Soft layered AO drop shadow + crisp chamfered-corner pixel slip (no outer line stroke)
 	draw_rect(Rect2(pill_x + 1.0, pill_y + 2.0, pill_w, pill_h), Color(0.06, 0.05, 0.06, 0.30 if dark_bg else 0.18))
 	draw_rect(Rect2(pill_x + 1.0, pill_y, pill_w - 2.0, pill_h), bg)
@@ -342,6 +366,11 @@ func _draw_stamp_overlay() -> void:
 	var bob := sin(environment_clock * 2.6 + world_x * 0.01) * 1.5 if motion_enabled else 0.0
 	var dark_bg := region_night >= 0.48
 	var top_y := _artwork_top_local_y()
+	if battle_flag != null:
+		var opacity := 0.75 + 0.25 * cos(environment_clock * PI) if motion_enabled else 1.0
+		var bounds := Rect2(Vector2(at.x - 16, top_y - 34).round(), Vector2(32, 32))
+		stamp_overlay.draw_texture_rect(battle_flag, bounds, false, Color(1, 1, 1, opacity))
+		return
 	if selected and not disabled:
 		# Clean breathing pixel-art downward pointer chevron hugging neatly above this landmark's roof
 		var px := roundf(at.x)

@@ -5,7 +5,8 @@ static func configure_texture(node: TextureRect, enabled: bool) -> void:
 		node.texture = node.texture.duplicate()
 		node.set_meta("camp_animation", true)
 	var animation: AnimatedTexture = node.texture
-	animation.pause = not enabled or node.get_meta("camp_wind_speed", 1.0) == 0.0
+	var hidden_decoration := node.has_meta("decoration") and not node.is_visible_in_tree()
+	animation.pause = not enabled or hidden_decoration or node.get_meta("camp_wind_speed", 1.0) == 0.0
 	if animation.pause:
 		animation.current_frame = 0
 

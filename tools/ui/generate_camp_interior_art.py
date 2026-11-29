@@ -5,7 +5,7 @@ Reuses the exact palette, Bayer dithering, woodgrain, stucco, and tatami weaving
 primitives from generate_residence_art.py so Residence Hall, Tea House, and Kura
 Storehouse share one cohesive Japanese skeuomorphic visual language.
 
-Generates deterministic, nearest-neighbor crisp PNG assets under assets/ui/samurai/camp/:
+Generates deterministic, nearest-neighbor crisp PNG assets under assets/camp/storehouse/ and assets/camp/teahouse/:
   - teahouse_interior.png      (560x350 Tea House interior with transparent veranda cutout)
   - storehouse_interior.png    (560x350 Kura Storehouse interior with transparent door & vent cutouts)
   - storehouse_goods_atlas.png (288x384 = 8 resources x 3 fullness tiers at 96x48 each, zero black outlines)
@@ -27,7 +27,7 @@ shade = res.shade
 hash2 = res.hash2
 
 ROOT = res.ROOT
-CAMP_DIR = ROOT / "assets/ui/samurai/camp"
+CAMP_DIR = ROOT / "assets/camp"
 
 # Shared palette shortcuts
 P_HI = res.P_HI
@@ -511,7 +511,7 @@ def build_teahouse_interior() -> None:
     draw_tea_table(c, 22, H - 46, 58, 18)
     draw_tea_table(c, W - 82, H - 46, 58, 18)
 
-    c.save(CAMP_DIR / "teahouse_interior.png")
+    c.save(CAMP_DIR / "teahouse" / "teahouse_interior.png")
 
 
 # ==============================================================================
@@ -661,7 +661,7 @@ def build_storehouse_interior() -> None:
     c.rect(18, 322, W - 36, 2, B_DEEP)
     c.rect(18, 324, W - 36, 1, IRON_MID)
 
-    c.save(CAMP_DIR / "storehouse_interior.png")
+    c.save(CAMP_DIR / "storehouse" / "storehouse_interior.png")
 
 
 # ==============================================================================
@@ -945,7 +945,7 @@ def build_storehouse_goods_atlas() -> None:
         oy = 7 * CH
         _draw_mithril_pedestal(c, ox, oy, (0, 1, 3)[tier])
 
-    c.save(CAMP_DIR / "storehouse_goods_atlas.png")
+    c.save(CAMP_DIR / "storehouse" / "storehouse_goods_atlas.png")
 
 
 # ==============================================================================
@@ -997,11 +997,12 @@ def build_storehouse_handcart() -> None:
     c.rect(1, 10, 12, 2, hex_rgba("cca766"))
     c.rect(3, 8, 8, 2, hex_rgba("e0be7e"))
     c.rect(5, 7, 4, 1, hex_rgba("f2d79b"))
-    c.save(CAMP_DIR / "storehouse_handcart.png")
+    c.save(CAMP_DIR / "storehouse" / "storehouse_handcart.png")
 
 
 def main() -> None:
-    CAMP_DIR.mkdir(parents=True, exist_ok=True)
+    for room in ("storehouse", "teahouse"):
+        (CAMP_DIR / room).mkdir(parents=True, exist_ok=True)
     build_teahouse_interior()
     build_storehouse_interior()
     build_storehouse_goods_atlas()

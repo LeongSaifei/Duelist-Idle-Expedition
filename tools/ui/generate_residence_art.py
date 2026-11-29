@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """Offline high-craft pixel art & tactile material texture generator for Residence Hall ("居所").
 
-Generates deterministic, nearest-neighbor crisp PNG assets under assets/ui/samurai/:
-  - textures/walnut_grain.png      (128x128 seamless dark walnut urushi woodgrain overlay)
-  - textures/washi_paper.png       (128x128 seamless handmade Echizen washi kozo-fiber overlay)
-  - textures/bamboo_grain.png      (128x128 seamless pale hinoki/bamboo reed texture overlay)
+Generates deterministic, nearest-neighbor crisp PNG assets for residence, forge and shared UI textures:
+  - ui/textures/walnut_grain.png      (128x128 seamless dark walnut urushi woodgrain overlay)
+  - ui/textures/washi_paper.png       (128x128 seamless handmade Echizen washi kozo-fiber overlay)
+  - ui/textures/bamboo_grain.png      (128x128 seamless pale hinoki/bamboo reed texture overlay)
   - residence/room_floor1.png      (560x350 1F 大堂 interior with transparent courtyard doorway cutout)
   - residence/room_floor2.png      (560x350 2F 雅阁 interior with transparent Marumado window cutout)
   - residence/room_floor3.png      (560x350 3F 阁楼 interior with transparent skylight cutout)
   - residence/room_stair_up.png    (132x296 right Kaidan-dansu box-staircase & landing overlay)
   - residence/room_top_right.png   (132x296 top-floor right-wall Tansu & screen when no upstairs)
   - residence/zabuton_owned.png    (64x20 plump indigo-pine silk brocade zabuton cushion)
-  - residence/zabuton_guest.png    (64x20 hand-braided straw enza circular floor mat)
-  - residence/weapons_atlas.png    (768x224 = 8 classes x 4 forging tiers at 96x56 each)
+  - ui/textures/zabuton_guest.png    (64x20 hand-braided straw enza circular floor mat)
+  - forge/weapons_atlas.png    (768x224 = 8 classes x 4 forging tiers at 96x56 each)
 """
 from __future__ import annotations
 
@@ -21,8 +21,8 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-TEX_DIR = ROOT / "assets/ui/samurai/textures"
-RES_DIR = ROOT / "assets/ui/samurai/residence"
+TEX_DIR = ROOT / "assets/ui/textures"
+RES_DIR = ROOT / "assets/residence"
 
 BAYER4 = (
     (0, 8, 2, 10),
@@ -392,7 +392,7 @@ def build_cushions() -> None:
                 e.put(x, y, col)
     e.put(32, 9, s_deep)
     e.put(31, 9, s_dark)
-    e.save(RES_DIR / "zabuton_guest.png")
+    e.save(TEX_DIR / "zabuton_guest.png")
 
 
 # ==============================================================================
@@ -1676,7 +1676,7 @@ def build_weapons_atlas() -> None:
     for tier in range(4):
         for idx, kind in enumerate(ARCHETYPES):
             draw_weapon_cell(atlas, idx * cw, tier * ch, kind, tier)
-    atlas.save(RES_DIR / "weapons_atlas.png")
+    atlas.save(ROOT / "assets/forge/weapons_atlas.png")
 
 
 def main() -> None:

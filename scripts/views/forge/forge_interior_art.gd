@@ -9,10 +9,10 @@ const W := 560
 const H := 350
 const Calendar := preload("res://scripts/views/camp/camp_calendar.gd")
 
-const BASE_TEX: Texture2D = preload("res://assets/ui/samurai/forge/smithy_base.png")
-const TIER_MID_TEX: Texture2D = preload("res://assets/ui/samurai/forge/smithy_tier_mid.png")
-const TIER_HIGH_TEX: Texture2D = preload("res://assets/ui/samurai/forge/smithy_tier_high.png")
-const OIL_BOTTLES_ATLAS: Texture2D = preload("res://assets/ui/samurai/forge/oil_bottles_atlas.png")
+const BASE_TEX: Texture2D = preload("res://assets/forge/smithy_base.png")
+const TIER_MID_TEX: Texture2D = preload("res://assets/forge/smithy_tier_mid.png")
+const TIER_HIGH_TEX: Texture2D = preload("res://assets/forge/smithy_tier_high.png")
+const OIL_BOTTLES_ATLAS: Texture2D = preload("res://assets/forge/oil_bottles_atlas.png")
 
 static var _cache := {}
 static var _src_imgs := {}

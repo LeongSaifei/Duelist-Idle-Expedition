@@ -32,8 +32,8 @@ const CampTactileFx = preload("res://scripts/views/camp/camp_tactile_fx.gd")
 const CampAmbientAudio = preload("res://scripts/views/camp/camp_ambient_audio.gd")
 const SkyRibbon = preload("res://scripts/views/shared/sky_hover_ribbon.gd")
 const TopbarRibbons = preload("res://scripts/views/camp/camp_topbar_ribbons.gd")
-const BUILDING_SHADER = preload("res://assets/ui/shaders/camp_building.gdshader")
-const BACKDROP_SHADER = preload("res://assets/ui/shaders/camp_backdrop.gdshader")
+const BUILDING_SHADER = preload("res://assets/camp/shaders/camp_building.gdshader")
+const BACKDROP_SHADER = preload("res://assets/camp/shaders/camp_backdrop.gdshader")
 signal environment_changed(conditions: Dictionary)
 const DAY_CYCLE_SECONDS := Calendar.CYCLE
 const FACILITY_STAGGER := {
@@ -47,7 +47,7 @@ const STREETLAMP_SLOTS := [0.020, 0.218, 0.412, 0.598, 0.792]
 var calendar := Calendar.new()
 var weather := preload("res://scripts/views/camp/camp_weather_transition.gd").new()
 const TextureMotion = preload("res://scripts/views/camp/camp_texture_motion.gd")
-const FoliageShader = preload("res://assets/ui/shaders/camp_foliage.gdshader")
+const FoliageShader = preload("res://assets/camp/shaders/camp_foliage.gdshader")
 var thunder_enabled := true
 var ambient_audio_enabled := true
 var ambient_audio: Node
@@ -78,6 +78,8 @@ var nav := {}
 var background_texture: Texture2D
 var daylight := Vector3.ZERO
 var scenery: Control
+const WeatherMotion = preload("res://scripts/views/shared/motion_guard.gd")
+var _weather_motion_enabled := true
 var foreground_scenery: Control
 var building_fx: Control
 var tactile_fx: Control
@@ -199,6 +201,7 @@ func _ready() -> void:
 		var rock_mat := ShaderMaterial.new()
 		rock_mat.shader = BACKDROP_SHADER
 		rock_mat.set_shader_parameter("receive_ground_light", true)
+		rock_mat.set_shader_parameter("ground_decoration", true)
 		rock.material = rock_mat
 		ground_light_receivers.append(rock)
 	for art in find_children("*", "TextureRect", true, false):
@@ -220,6 +223,7 @@ func _ready() -> void:
 	if not Engine.is_editor_hint():
 		calendar.origin = 0
 		$DaylightTimer.timeout.connect(_sync_daylight)
+		WeatherMotion.bind(self, _sync_weather_visibility, false)
 		$DaylightTimer.start()
 		_sync_daylight()
 	for button in [nav.get("bag"), nav.codex, nav.expedition, refs.camp_shortcut, nav.almanac, nav.settings, refs.compact_dock, refs.hide_dock, refs.quit, _system_menu_btn]:
@@ -548,10 +552,19 @@ func set_ambient_audio_enabled(enabled: bool) -> void:
 		if enabled:
 			ambient_audio.set_conditions(weather.rates.x, wind, int(conditions.get("season", 0)), daylight.x, weather.rates.y, weather.storm.y, active_festival_id, active_event_id, active_term_decor, temperature)
 
+func _sync_weather_visibility() -> void:
+	if WeatherMotion.visible(self) and not conditions.is_empty():
+		_sync_daylight()
+	else:
+		set_process(false)
+
+
 func _update_weather(now: float) -> void:
 	weather.sample(now)
-	scenery.get_node("FallingLeaves").set_surface(weather.wetness + weather.ice, weather.snow_depth.y)
-	$Thunder.set_strength(weather.storm.z if thunder_enabled else 0.0)
+	var dock_visible := WeatherMotion.visible(self)
+	if dock_visible:
+		scenery.get_node("FallingLeaves").set_surface(weather.wetness + weather.ice, weather.snow_depth.y)
+		$Thunder.set_strength(weather.storm.z if thunder_enabled else 0.0)
 	RenderingServer.global_shader_parameter_set(&"camp_precipitation", weather.rates)
 	RenderingServer.global_shader_parameter_set(&"camp_storm", weather.storm)
 	RenderingServer.global_shader_parameter_set(&"camp_wetness", weather.wetness)
@@ -559,12 +572,15 @@ func _update_weather(now: float) -> void:
 	RenderingServer.global_shader_parameter_set(&"camp_roof_drip", weather.roof_drip)
 	RenderingServer.global_shader_parameter_set(&"camp_snow_depth", weather.snow_depth)
 	RenderingServer.global_shader_parameter_set(&"camp_climate", Vector4(conditions.season, weather.sky.x, weather.sky.y, weather.sky.z))
-	_sync_facility_lighting()
-	set_process(weather.active)
+	if dock_visible:
+		_sync_facility_lighting()
+	set_process(weather.active and dock_visible and _weather_motion_enabled)
 
 func _update_wind(value: float) -> void:
 	wind = value
 	RenderingServer.global_shader_parameter_set(&"camp_wind", value)
+	if not WeatherMotion.visible(self):
+		return
 	scenery.get_node("FallingLeaves").set_conditions(conditions.season, value)
 	_sync_villagers_env()
 	for plant in foliage:
@@ -575,6 +591,8 @@ func _update_wind(value: float) -> void:
 			plant.texture.speed_scale = speed
 
 func set_motion_enabled(enabled: bool) -> void:
+	_weather_motion_enabled = enabled
+	WeatherMotion.sync(self, weather.active and enabled)
 	if is_instance_valid(ambient_audio):
 		ambient_audio.ornaments = enabled
 	TextureMotion.apply(self, enabled)
@@ -642,12 +660,14 @@ func _sync_daylight(explicit_game_seconds := -1.0, manual := false, saved: Dicti
 	_climate_full_text = CopyFormat.meta("%s %d°C" % [season_char, roundi(temperature)], "%02d:%02d" % [hh, mm])
 	_climate_compact_text = CopyFormat.meta(season_char, "%02d:%02d" % [hh, mm])
 	var weather_name: String = Calendar.WEATHERS[int(conditions.weather)].name
-	$Almanac/Summary/SeasonIcon.season = season
-	$Almanac/Summary/SeasonIcon.visible = false
-	$Almanac/Summary/Temperature.text = _climate_full_text
-	$Almanac/Summary/WeatherIcon.weather = int(conditions.weather)
-	$Almanac/Summary/Forecast.text = weather_name
-	$Almanac/Summary/Forecast.visible = false
+	var dock_visible := WeatherMotion.visible(self)
+	if dock_visible:
+		$Almanac/Summary/SeasonIcon.season = season
+		$Almanac/Summary/SeasonIcon.visible = false
+		$Almanac/Summary/Temperature.text = _climate_full_text
+		$Almanac/Summary/WeatherIcon.weather = int(conditions.weather)
+		$Almanac/Summary/Forecast.text = weather_name
+		$Almanac/Summary/Forecast.visible = false
 	daylight = daylight_at(phase, sun_sr, sun_ss)
 	celestial = Calendar.celestial_at(day, season, current_minute)
 	celestial_vec = celestial.vector
@@ -664,10 +684,11 @@ func _sync_daylight(explicit_game_seconds := -1.0, manual := false, saved: Dicti
 	var occ_name := String(conditions.get("occasion_name", ""))
 	var moon_name: String = String(conditions.get("moon_name", GameText.camp_ui("camp_dock.sync_daylight.string")))
 	var occ_acc := ("，%s" % occ_name) if not occ_name.is_empty() else ""
-	nav.almanac.accessibility_name = GameText.camp_ui("camp_dock.sync_daylight.nav_almanac_accessibility_name") % [Calendar.SEASONS[season], term_name, occ_acc, moon_name, weather_name, temperature]
-	$Almanac/Summary/WeatherIcon.night = daylight.x >= 0.5
-	_sync_occasion_badge()
-	_arrange_top_left()
+	if dock_visible:
+		nav.almanac.accessibility_name = GameText.camp_ui("camp_dock.sync_daylight.nav_almanac_accessibility_name") % [Calendar.SEASONS[season], term_name, occ_acc, moon_name, weather_name, temperature]
+		$Almanac/Summary/WeatherIcon.night = daylight.x >= 0.5
+		_sync_occasion_badge()
+		_arrange_top_left()
 	RenderingServer.global_shader_parameter_set(&"camp_daylight", daylight)
 	RenderingServer.global_shader_parameter_set(&"camp_moon", Vector2(float(conditions.get("moon_phase", 0.5)), float(conditions.get("moon_illumination", 1.0))))
 	RenderingServer.global_shader_parameter_set(&"camp_phenomena", phenomena_vec)
@@ -681,11 +702,13 @@ func _sync_daylight(explicit_game_seconds := -1.0, manual := false, saved: Dicti
 	if is_instance_valid(ambient_audio):
 		ambient_audio.set_conditions(weather.rates.x, wind, season, daylight.x, weather.rates.y, weather.storm.y, active_festival_id, active_event_id, active_term_decor, temperature)
 	RenderingServer.global_shader_parameter_set(&"camp_night_schedule", Calendar.night_schedule_vec4(current_minute, 0.5, sun_sr, sun_ss))
-	_sync_facility_lighting()
+	if dock_visible:
+		_sync_facility_lighting()
 	if env_dirty:
 		environment_changed.emit(conditions)
 	clock_updated.emit(minute)
-	queue_redraw()
+	if dock_visible:
+		queue_redraw()
 
 func _sync_villagers_env(snap := false) -> void:
 	if is_instance_valid(scenery) and scenery.has_method("set_environment"):
@@ -1972,7 +1995,6 @@ func set_headquarters_level(level: int) -> void:
 	_apply_procedural_art("Camp/ThatchHouse", headquarters_pack)
 	if building.material is ShaderMaterial:
 		building.material.set_shader_parameter("roof_tile", level - 1)
-		building.material.set_shader_parameter("window_tile", level - 1)
 	headquarters_bounds = Rect2(building.texture.get_image().get_used_rect())
 	_apply_procedural_art("Camp/ParasolBench", ProceduralFacilities.camp_bench_pack(level))
 	$Camp/TeaHouse.hide()

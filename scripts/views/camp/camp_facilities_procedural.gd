@@ -298,7 +298,9 @@ static func _build_roster_well(level: int) -> Dictionary:
 	PixelPainter.rect(img, cx, GY - 21, 1, 7, Base.WOOD_HI)
 	Base._px_box(img, cx - 3, GY - 15, 6, 4, Base.CEDAR_HI, Base.INK)
 	if tier == 0:
-		Base._px_box(img, cx - 12, GY - 25, 24, 3, Base.WOOD_DARK, Base.INK)
+		var canopy := Rect2i(cx - 12, GY - 25, 24, 3)
+		Base._px_box(img, canopy.position.x, canopy.position.y, canopy.size.x, canopy.size.y, Base.WOOD_DARK, Base.INK)
+		Base._mark_roof_rect(canopy.position.x, canopy.position.y, canopy.size.x, canopy.size.y)
 	else:
 		Base._px_colored_roof(img, cx, GY - 31, 12, 26, 9, Base.INDIGO_ROOF_DARK, Base.INDIGO_ROOF_MID, Base.INDIGO_ROOF_HI, tier >= 3)
 	return _finish_pack(img, level, GY)

@@ -15,17 +15,19 @@ const NAV_SHOP := &"nav_shop"
 const BATTLE_PAUSE := &"battle_pause"
 const TOGGLE_MUTE := &"toggle_mute"
 
-const NAV_PAGE_ACTIONS: Array[StringName] = [
-	&"nav_page_1",
-	&"nav_page_2",
-	&"nav_page_3",
-	&"nav_page_4",
-	&"nav_page_5",
-	&"nav_page_6",
-	&"nav_page_7",
-	&"nav_page_8",
-	&"nav_page_9",
-]
+const PAGE_BY_ACTION := {
+	&"nav_page_1": "expedition",
+	&"nav_page_2": "roster",
+	&"nav_page_3": "camp",
+	&"nav_page_4": "pvp",
+	&"nav_page_5": "settings",
+	&"nav_page_6": "achievements",
+	&"nav_page_7": "almanac",
+	&"nav_page_8": "codex",
+	&"nav_page_9": "forge",
+	&"nav_shop": "shop",
+	&"nav_bag": "bag",
+}
 
 const DEFAULT_BINDINGS := {
 	&"nav_back": [KEY_ESCAPE],
@@ -98,30 +100,35 @@ static func apply_overrides(overrides: Dictionary) -> void:
 
 
 static func matches(event: InputEvent, action_name: StringName) -> bool:
-	ensure_registered()
-	if event is InputEventKey:
-		var key_ev := event as InputEventKey
-		if not key_ev.pressed or key_ev.echo:
-			return false
-		if InputMap.event_is_action(key_ev, action_name, true):
-			return true
-		# Also match keycode directly for synthetic unit-test InputEventKey objects without physical_keycode.
-		for bound in InputMap.action_get_events(action_name):
-			if bound is InputEventKey and (bound as InputEventKey).keycode == key_ev.keycode:
-				return true
-	return false
+	if not event is InputEventKey or not event.pressed or event.echo:
+		return false
+	if not InputMap.has_action(action_name):
+		ensure_registered()
+	return InputMap.event_is_action(event, action_name, true)
 
 
-static func matched_page_index(event: InputEvent) -> int:
-	for idx in NAV_PAGE_ACTIONS.size():
-		if matches(event, NAV_PAGE_ACTIONS[idx]):
-			return idx
-	return -1
+## Signed page-local tab movement. The almanac uses Shift to browse a season.
+static func tab_step(event: InputEventKey, allow_shift := false) -> int:
+	var key := event
+	if allow_shift and event.shift_pressed:
+		key = event.duplicate()
+		key.shift_pressed = false
+	if matches(key, NAV_TAB_PREV):
+		return -1
+	if matches(key, NAV_TAB_NEXT):
+		return 1
+	return 0
+
+
+static func matched_page(event: InputEvent) -> String:
+	for action: StringName in PAGE_BY_ACTION:
+		if matches(event, action):
+			return PAGE_BY_ACTION[action]
+	return ""
 
 
 static func _apply_keys(action_name: StringName, keycodes: Array) -> void:
 	for kc in keycodes:
 		var ev := InputEventKey.new()
 		ev.keycode = int(kc)
-		ev.physical_keycode = int(kc)
 		InputMap.action_add_event(action_name, ev)

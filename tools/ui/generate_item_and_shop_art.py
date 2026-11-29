@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Offline handcrafted pixel-art generator for:
 1) assets/icons/items/item_icons_atlas.png (256x160 = 8x5 grid of 32x32 Japanese pixel item icons)
-2) assets/ui/samurai/shop/yorozuya_base.png (560x350 Yorozuya merchant shop interior w/ transparent lattice windows)
-3) assets/ui/samurai/shop/yorozuya_tier_mid.png (560x350 Camp Lv.5+ prosperity overlay)
-4) assets/ui/samurai/shop/yorozuya_tier_high.png (560x350 Camp Lv.8+ grand merchant overlay)
+2) assets/shop/yorozuya_base.png (560x350 Yorozuya merchant shop interior w/ transparent lattice windows)
+3) assets/shop/yorozuya_tier_mid.png (560x350 Camp Lv.5+ prosperity overlay)
+4) assets/shop/yorozuya_tier_high.png (560x350 Camp Lv.8+ grand merchant overlay)
 
 Pure Python stdlib (zlib + struct), deterministic seed, crisp pixel art (TEXTURE_FILTER_NEAREST).
 """
@@ -12,7 +12,7 @@ import math, struct, zlib
 
 ROOT = Path(__file__).resolve().parents[2]
 ITEMS_DIR = ROOT / "assets/icons/items"
-SHOP_DIR = ROOT / "assets/ui/samurai/shop"
+SHOP_DIR = ROOT / "assets/shop"
 
 
 def hex_rgba(h: str, a: int = 255):

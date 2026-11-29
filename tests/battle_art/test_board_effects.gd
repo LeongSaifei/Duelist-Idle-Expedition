@@ -37,7 +37,6 @@ func _run() -> void:
 	check(fx.materials.ground!=fx.materials.water,"water distortion cannot affect ground or UI")
 	var before: Dictionary=board.get("_art").plan(document.map).duplicate(true)
 	var mask: Image=fx.mask_texture.get_image()
-	check(bool(fx.materials.ground.get_shader_parameter("surface_blend_ready")) and fx.materials.ground.get_shader_parameter("ground_atlas") is Texture2D,"ground blends existing wood and gravel textures instead of drawing a pale overlay")
 	var wood_edge:=mask.get_pixel(5*Effects.TEXELS-1,5*Effects.TEXELS+3).b
 	var sand_edge:=mask.get_pixel(5*Effects.TEXELS,5*Effects.TEXELS+3).b
 	check(wood_edge>0.0 and wood_edge<sand_edge and sand_edge<1.0,"both sides of a wood-sand seam share a continuous transition")
@@ -98,6 +97,9 @@ func _run() -> void:
 	check(not Documents.validate_document(broken).is_empty(),"unknown lighting profile is rejected")
 	check(not fx.sync(document.map,rect,"logic"),"logic view bypasses artistic shaders")
 	DirAccess.remove_absolute(path)
+	var marsh := preload("res://scripts/models/expedition.gd").map_of(19)
+	fx.sync(marsh, rect, "art")
+	check(bool(fx.materials.ground.get_shader_parameter("surface_blend_ready")) and fx.materials.ground.get_shader_parameter("ground_atlas") is Texture2D, "campaign marsh binds the ferry deck atlas")
 	board.queue_free();other.queue_free();await process_frame
 	print("RESULT: %d checks, %d failures"%[checks,failures])
 	quit(1 if failures else 0)

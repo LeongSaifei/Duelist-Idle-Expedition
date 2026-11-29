@@ -16,8 +16,8 @@ from build_marsh_ferry import ROOT, Workbench, blank, mix
 from battle_horizons import (dune_sea, sea_stacks, caldera_rim, rolling_downs,
                              salt_mesas, shingle_spit, glass_escarpment, cut_fields)
 
-OUT = Path("assets/backgrounds/frames/map_themes/fieldwork")
-CATALOG = ROOT / "assets/backgrounds/metadata/map_themes/fieldwork.json"
+OUT = Path("assets/battle/map_themes/frames/fieldwork")
+CATALOG = ROOT / "assets/battle/map_themes/fieldwork.json"
 TAU = math.tau
 
 
@@ -817,6 +817,8 @@ def main():
         cut = escarpment(rock, b.ground, b.bed, b.light, b.accent, seed)
         for key,image in [("vista",distant_landforms(vista(b,seed),family,b.ground,seed)),
                           ("cliff",rock), ("escarpment",cut)]:
+            if key == "cliff" and theme in {"crescent_dunes","hay_meadow","moonlit_shrine","river_sanctuary","spring_shrine","tea_terraces"}:
+                continue
             file=theme+"_"+key+".png"
             image.save(folder/file)
             entry(prefix+key,file,(0,0,*image.size))

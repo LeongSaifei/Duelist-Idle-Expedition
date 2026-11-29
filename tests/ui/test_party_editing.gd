@@ -27,7 +27,8 @@ func run(tree: SceneTree, check: Callable) -> void:
 		requests.append([action, id])
 		model.execute(action, id)
 		game.render(model.snapshot()))
-	model.changed.connect(func(): game.render(model.snapshot()))
+	var refresh := func(): game.render(model.snapshot())
+	model.changed.connect(refresh)
 	game.render(model.snapshot())
 	await tree.process_frame
 
@@ -113,6 +114,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	b.reset_session()
 	a.peers.clear()
 	b.peers.clear()
+	model.changed.disconnect(refresh)
 	game.queue_free()
 	await tree.process_frame
 
