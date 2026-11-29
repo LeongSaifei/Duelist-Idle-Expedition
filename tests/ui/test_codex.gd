@@ -298,7 +298,11 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 		"codex ui: fact table labels Team 2 heroes as 乙队")
 	page.render(model.snapshot())
 
-	# Unread quick-jump & neighbor 28x36 react + 5-tier bond beads + almanac current-term highlight
+	# Neighbor details remain masked until the first meeting.
+	page.open_entry("neighbors", "pet_mikan")
+	await tree.process_frame
+	check.call(_fact(page.detail_stats_block, "personality").is_empty() and not page.detail_story.visible,
+		"codex ui: neighbor personality and story stay hidden before meeting")
 	model.execute("npc_interact", "pet_mikan@greet")
 	game.render(model.snapshot())
 	await tree.process_frame
@@ -308,6 +312,10 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 	check.call(page.stage_npc_portrait.pixel_scale == 2.0 and page.cards["pet_mikan"].npc_portrait.pixel_scale == 2.0
 		and page.stage_npc_portrait._react_timer > 0.0 and not _fact(page.detail_stats_block, "bond").is_empty(),
 		"codex ui: neighbor volume renders crisp 28x36 sprites at unified 2x world scale, stage tap triggers react pose, and facts show current bond tier")
+	var pet := preload("res://scripts/models/camp_npcs.gd").npc_of("pet_mikan")
+	check.call(_fact(page.detail_stats_block, "personality") == String(pet.personality)
+		and page.detail_story.text == String(pet.bio) and not page.detail_story.text.contains(String(pet.bond_note)),
+		"codex ui: meeting a neighbor reveals personality and biography but keeps the friendship note locked")
 
 	# True relative proportion on right stage + constant scale during animation playback + normalized left cards
 	var rat_id := "Monsters/Swamp/Infiltrator"

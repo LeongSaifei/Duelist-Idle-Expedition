@@ -210,6 +210,9 @@ static func _refresh_neighbor_detail(host: Control, id: String, preserve_stage :
 		facts.append(["home", GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail_2"), String(npc.get("facility_label", ""))])
 		facts.append(["gift", GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail_3"), String(npc.get("gift_name", ""))])
 		facts.append(["bond", GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail_5"), CopyFormat.meta(CopyFormat.level(blv), btitle)])
+		var personality := String(npc.get("personality", ""))
+		if not personality.is_empty():
+			facts.append(["personality", GameText.codex_ui("fact.personality"), personality])
 		if blv < 3:
 			notes.append(["lore", GameText.codex_ui("fact.conditions"), GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail.host_detail_story_text")])
 	else:

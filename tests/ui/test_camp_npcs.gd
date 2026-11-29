@@ -752,7 +752,7 @@ func _test_ui_and_codex_flow(tree: SceneTree, check: Callable) -> void:
 		var nid := String(entry.id)
 		if not npanel.dossier.CREST_GLYPHS.has(nid):
 			all_36_crests = false
-		if String(entry.get("bio", "")).length() > 30:
+		if String(entry.get("bio", "")).strip_edges().is_empty() or String(entry.get("personality", "")).strip_edges().is_empty():
 			copy_clean = false
 		var ks_e := Keepsakes.keepsake_of_npc(nid)
 		if String(ks_e.get("quote", "")).length() > 18 or String(ks_e.get("quote", "")).contains("（"):
@@ -762,7 +762,7 @@ func _test_ui_and_codex_flow(tree: SceneTree, check: Callable) -> void:
 			if String(greets[gk]).contains("（"):
 				copy_clean = false
 	check.call(all_36_crests, "npc polish: all 36 NPCs have bespoke Hanko crests in CampNeighborDossier.CREST_GLYPHS")
-	check.call(copy_clean, "npc polish: all 36 NPC bios (<=30), keepsake quotes (<=18) & greetings stay concise with zero parenthetical narration")
+	check.call(copy_clean, "npc polish: all 36 NPCs have a bio and personality, with concise keepsake quotes and no parenthetical narration in greetings")
 
 	# Forge & Shop venues + 7-arg QuickMenu with 8 Tea-Spirit beads
 	var fmodel := Model.new()

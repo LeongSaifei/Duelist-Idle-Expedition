@@ -23,6 +23,7 @@ PROFILE = ("skill_name", "story")
 STATS = ("hp", "atk", "def", "interval", "range", "hp_step", "atk_step")
 NPC_PROFILE = (
     "bio",
+    "personality",
     "habit",
     "clue",
     "bond_note",
@@ -195,6 +196,7 @@ def index(store):
         records.append(row)
     for i, npc in enumerate(npcs["neighbors"]):
         key = npc["id"]
+        npc.setdefault("personality", "")
         texts, schedule = field_paths(npcs, i)
         keepsake = next((k for k in npcs["keepsakes"] if k["npc_id"] == key), None)
         records.append(
@@ -259,6 +261,7 @@ def prepare(store, req):
             or any(n["name"] == name and n["id"] != key for n in npc["neighbors"])):
             raise ValueError("邻里需要唯一的单行姓名和四字头衔")
         row.update(name=name, title=title)
+        row.setdefault("personality", "")
         texts, sched = field_paths(npc, found)
         if (
             value["texts"].keys() != texts.keys()
@@ -419,6 +422,8 @@ def clip(store, key, action):
 
 
 def verify(store, module, key):
+    from copy_terms import read_terms, resolve
+
     record = next(
         (r for r in index(store)[0] if r["module"] == module and r["key"] == key), None
     )
@@ -426,10 +431,13 @@ def verify(store, module, key):
         raise ValueError("未知条目")
     value = record["value"]
     if module == "neighbors":
+        terms = read_terms(store.root)
         expected = dict(
-            gift=value["texts"]["profile/gift_reply"], unlock_camp=value["unlock_camp"]
+            gift=resolve(value["texts"]["profile/gift_reply"], terms),
+            personality=resolve(value["texts"]["profile/personality"], terms),
+            unlock_camp=value["unlock_camp"],
         )
-        message = "已核对赠礼回应与营火门槛。"
+        message = "已核对性格、赠礼回应与营火门槛。"
     elif module == "humans":
         job = value["pool"] or record["default_for"]
         expected = dict(job=job, registered=bool(job), name=value["name"])

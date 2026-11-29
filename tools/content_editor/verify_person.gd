@@ -15,11 +15,13 @@ func _initialize() -> void:
 	var result := {}
 	match args[0]:
 		"neighbors":
-			if Neighbors.npc_of(key).is_empty():
+			var npc := Neighbors.npc_of(key)
+			if npc.is_empty():
 				quit(1)
 				return
 			result.gift = Neighbors.contextual_line(key, {}, "gift")
-			result.unlock_camp = Neighbors.npc_of(key).unlock_camp
+			result.personality = String(npc.get("personality", ""))
+			result.unlock_camp = npc.unlock_camp
 		"humans":
 			result.name = Names.title(key)
 			result.job = Data.archetype_for_visual(key)

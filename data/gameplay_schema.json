@@ -35,6 +35,7 @@
         },
         "clue": "string",
         "bio": "string",
+        "personality?": "string",
         "bond_note": "string",
         "habit": "string",
         "greetings": {

@@ -8,6 +8,7 @@ const titles = {
   skill_name: "招式名",
   story: "故事",
   bio: "介绍",
+  personality: "性格",
   habit: "习惯",
   clue: "线索",
   bond_note: "关系寄语",

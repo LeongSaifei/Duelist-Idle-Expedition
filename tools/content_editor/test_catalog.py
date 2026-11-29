@@ -312,6 +312,7 @@ class ContentEditing(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "中文双引号"):
                 self.store.proposal(row)
             row["value"]["texts"]["profile/gift_reply"] = "“请替我谢谢[[term:NPC_NAMES/innkeeper_osuzu]]。”"
+            row["value"]["texts"]["profile/personality"] = "爽朗直率"
             row["value"]["schedule"]["midday"]["activity"] = "整理行囊"
             raw, changes, _ = self.store.proposal(row)
             self.assertEqual(list(changes), [people.NEIGHBORS])

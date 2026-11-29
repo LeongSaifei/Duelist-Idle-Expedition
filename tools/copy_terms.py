@@ -118,7 +118,7 @@ def supports_copy(file, path):
     if file == "data/camp_npcs.json" and len(path) >= 3 and isinstance(path[1], int):
         if path[0] == "neighbors":
             return path[2] in {
-                "facility_label", "clue", "bio", "bond_note", "habit", "gift_reply",
+                "facility_label", "clue", "bio", "personality", "bond_note", "habit", "gift_reply",
                 "wish_reply", "greetings", "bond_lines", "moments", "play", "favor",
                 "venue_acts", "lesson",
             } or (len(path) == 5 and path[2] == "routine" and path[4] == "activity")

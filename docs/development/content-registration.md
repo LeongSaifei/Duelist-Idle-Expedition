@@ -114,7 +114,7 @@
 
 用 `innkeeper_osuzu` 定位 [camp_npcs.json](../../data/camp_npcs.json) 中的邻里，再查 `keepsakes` 的 `ks_innkeeper_osuzu`。信物通过 `npc_id: "innkeeper_osuzu"` 绑定赠予者，正式名「木算盘」在信物自己的记录中。
 
-- 在 `neighbors` 新建邻里记录。姓名、头衔、作息、问候、个人小游戏与对白都属于这条记录。场所共用对白和双人闲谈继续由共享表维护。Glossary 与邻里卷读取同一份数据。
+- 在 `neighbors` 新建邻里记录。姓名、头衔、性格、作息、问候、个人小游戏与对白都属于这条记录。场所共用对白和双人闲谈继续由共享表维护。Glossary 与邻里卷读取同一份数据。
 - `group` 使用固定的分组 ID。共用问候、叫醒对白、送行御守和节庆对白按这个 ID 选择。界面和编辑器显示 [邻里分组术语](../GLOSSARY.md#8-营地邻里与远征地域) 中的名称。改显示名时在 `data/terms.json` 修改 `NPC_GROUP_NAMES`。
 - 信物按需在 `keepsakes` 定义，并用 `npc_id` 关联有效的邻里。
 - 面向玩家的对白、物品说明和提示遵守[情谊保密规则](../GLOSSARY.md)。用反应、关系称号表达变化，具体点数、增减量和倍率只供内部逻辑使用。
