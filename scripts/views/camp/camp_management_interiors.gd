@@ -85,9 +85,9 @@ static func _build_main_hall_wood_drawer(host: Control) -> void:
 	drawer_body.move_child(hdr_col, 0)
 	header_node.reparent(hdr_col, false)
 
-	host.drawer_title.text = "Lv.1 → 2"
-	host.drawer_title.add_theme_color_override("font_color", ESTATE_IVORY)
-	host.drawer_title.add_theme_font_size_override("font_size", 23)
+	host.drawer_title.set_transition(1, 2)
+	host.drawer_title.set_ink(ESTATE_IVORY)
+	host.drawer_title.set_number_size(23)
 	host.drawer_close.visible = false
 
 	var income := HBoxContainer.new()
@@ -503,129 +503,73 @@ static func _build_room_top_bar(host: Control) -> void:
 	host.room_top_bar.visible = false
 	host.add_child(host.room_top_bar)
 
-	# Top-left: Left-chamfered cedar gate-pass ("左削归庭通行札 · 庭院" — silhouette alone conveys return, zero duplicate icon!)
-	host.back_to_courtyard_btn = _create_wood_nav_button(host, "BackToCourtyard", GameText.camp_ui("camp_management_interiors.build_room_top_bar.host_back_to_courtyard_btn"), GameText.camp_ui("camp_management_interiors.build_room_top_bar.host_back_to_courtyard_btn_2"))
-	host.back_to_courtyard_btn.custom_minimum_size = Vector2(72, 32)
-	host.back_to_courtyard_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	CraftButtons.style_return_pass(host.back_to_courtyard_btn)
+	var left_rail := _add_room_rail(host.room_top_bar, "CourtyardRail")
+	host.back_to_courtyard_btn = _create_room_plaque(host, "BackToCourtyard", "camp/room_courtyard",
+		GameText.camp_ui("camp_management_interiors.build_room_top_bar.host_back_to_courtyard_btn"),
+		GameText.camp_ui("camp_management_interiors.build_room_top_bar.host_back_to_courtyard_btn_2"))
 	host.back_to_courtyard_btn.pressed.connect(func():
 		host.sound_requested.emit("wood")
 		host.open_drawer(""))
-	host.room_top_bar.add_child(host.back_to_courtyard_btn)
+	left_rail.add_child(host.back_to_courtyard_btn)
 
-	# Storehouse-only top-left stab-bound ledger tag ("和缀书脊账簿札 · 账簿" — spine alone conveys book, zero duplicate icon!)
-	host.ledger_btn = _create_wood_nav_button(host, "LedgerButton", GameText.camp_ui("camp_management_interiors.build_room_top_bar.host_ledger_btn"), GameText.camp_ui("camp_management_interiors.build_room_top_bar.host_ledger_btn_2"))
-	host.ledger_btn.custom_minimum_size = Vector2(72, 32)
-	host.ledger_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	CraftButtons.style_ledger_tag(host.ledger_btn, false)
-	host.ledger_btn.visible = false
+	host.ledger_btn = _create_room_plaque(host, "LedgerButton", "camp/room_ledger",
+		GameText.camp_ui("camp_management_interiors.build_room_top_bar.host_ledger_btn"),
+		GameText.camp_ui("camp_management_interiors.build_room_top_bar.host_ledger_btn_2"))
+	host.ledger_btn.hide()
 	host.ledger_btn.pressed.connect(func():
 		host.sound_requested.emit("paper")
 		host.set_ledger_open(not host.ledger_open))
-	host.room_top_bar.add_child(host.ledger_btn)
+	left_rail.add_child(host.ledger_btn)
 
-	# Tea House-only minimal roster cap plaque ("3/4" / "4/4 ›" — matching stepped cedar, zero old corner-dot clutter!)
-	host.roster_cap_plaque = PanelContainer.new()
-	host.roster_cap_plaque.name = "RosterCapPlaque"
-	host.roster_cap_plaque.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	host.roster_cap_plaque.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	host.roster_cap_plaque.custom_minimum_size = Vector2(0, 32)
-	host.roster_cap_plaque.mouse_filter = Control.MOUSE_FILTER_STOP
-	CraftButtons.style_cap_plaque(host.roster_cap_plaque, false)
-	host.roster_cap_plaque.visible = false
-	host.roster_cap_plaque.mouse_entered.connect(func():
+	host.roster_cap_plaque = _create_room_plaque(host, "RosterCapPlaque", "camp/room_capacity", "", "")
+	host.roster_cap_plaque.hide()
+	host.roster_cap_plaque.pressed.connect(func():
 		if host._roster_full:
-			CraftButtons.style_cap_plaque(host.roster_cap_plaque, true))
-	host.roster_cap_plaque.mouse_exited.connect(func():
-		CraftButtons.style_cap_plaque(host.roster_cap_plaque, false))
-	host.roster_cap_plaque.gui_input.connect(func(event: InputEvent):
-		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and host._roster_full:
 			host.sound_requested.emit("wood")
 			host.open_drawer("expansion"))
-	host.room_top_bar.add_child(host.roster_cap_plaque)
+	left_rail.add_child(host.roster_cap_plaque)
 
-	var cap_row := HBoxContainer.new()
-	cap_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cap_row.add_theme_constant_override("separation", 5)
-	host.roster_cap_plaque.add_child(cap_row)
-	cap_row.add_child(UI.icon_rect("member", 15, &"dark_color"))
-	host.roster_cap_label = Label.new()
-	host.roster_cap_label.name = "RosterCapValue"
-	host.roster_cap_label.theme_type_variation = "CaptionLabel"
-	host.roster_cap_label.add_theme_color_override("font_color", WOOD_IVORY)
-	host.roster_cap_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cap_row.add_child(host.roster_cap_label)
-	host.roster_cap_arrow = Label.new()
-	host.roster_cap_arrow.name = "RosterCapArrow"
-	host.roster_cap_arrow.text = "›"
-	host.roster_cap_arrow.theme_type_variation = "CaptionLabel"
-	host.roster_cap_arrow.add_theme_color_override("font_color", Color("f4b094"))
-	host.roster_cap_arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	host.roster_cap_arrow.visible = false
-	cap_row.add_child(host.roster_cap_arrow)
-
-	# Reparent `swap` (game.lobby_header) right into Tea House top-left bar as a clean stepped cedar tag!
-	host.swap.reparent(host.room_top_bar, false)
-	host.swap.visible = false
-	host.swap.custom_minimum_size = Vector2(104, 32)
-	host.swap.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	host.swap.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	host.swap.reparent(left_rail, false)
+	host.swap.hide()
 	host.swap.focus_mode = Control.FOCUS_ALL
+	host.swap.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	host.swap.set_meta("ui_custom_feedback", true)
 	host.swap.set_meta("ui_custom_audio", true)
-	CraftButtons.style_refresh_tag(host.swap)
+	_style_room_plaque(host.swap, "camp/room_refresh")
+	host.swap.text = GameText.camp_ui("camp_lobby_presenter.present.host_swap_text")
+	host.swap_caption = _attach_room_plaque_caption(host.swap, host.motion_enabled)
 	host.swap.pressed.connect(func():
 		host.sound_requested.emit("paper")
 		if host.teahouse_stage != null:
 			host.teahouse_stage.play_refresh_sway())
 
-	host.invite_tea_btn = Button.new()
-	host.invite_tea_btn.name = "RecruitInviteButton"
-	host.invite_tea_btn.text = GameText.camp_ui("camp_management_interiors.build_room_top_bar.host_invite_tea_btn_text")
-	host.invite_tea_btn.visible = false
-	host.invite_tea_btn.custom_minimum_size = Vector2(118, 32)
-	host.invite_tea_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	host.invite_tea_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	host.invite_tea_btn.focus_mode = Control.FOCUS_NONE
-	host.invite_tea_btn.set_meta("ui_custom_feedback", true)
-	host.invite_tea_btn.set_meta("ui_custom_audio", true)
-	CraftButtons.style_refresh_tag(host.invite_tea_btn)
-	host.invite_tea_btn.add_theme_color_override("font_color", Color("f7dd9c"))
+	host.invite_tea_btn = _create_room_plaque(host, "RecruitInviteButton", "camp/room_invite",
+		GameText.camp_ui("camp_management_interiors.build_room_top_bar.host_invite_tea_btn_text"), "")
+	host.invite_tea_btn.hide()
 	host.invite_tea_btn.pressed.connect(func():
 		host.sound_requested.emit("seal")
 		if host.teahouse_stage != null:
 			host.teahouse_stage.play_refresh_sway()
 		host.bag_item_use_requested.emit("recruit_invite"))
-	host.room_top_bar.add_child(host.invite_tea_btn)
+	left_rail.add_child(host.invite_tea_btn)
+	host.invite_caption = _attach_room_plaque_caption(host.invite_tea_btn, host.motion_enabled)
 
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.room_top_bar.add_child(spacer)
 
-	# Top-right: Unified cedar eave rail + 3 hanging wooden name-tags ("檐下悬木名札：库房 · 主殿 · 招贤")!
-	host.room_switcher = HBoxContainer.new()
-	host.room_switcher.name = "RoomSwitcher"
-	host.room_switcher.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	host.room_switcher.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	host.room_switcher.add_theme_constant_override("separation", 7)
-	host.room_switcher.draw.connect(func(): CraftButtons.draw_eave_rail(host.room_switcher))
-	host.room_top_bar.add_child(host.room_switcher)
-
+	host.room_switcher = _add_room_rail(host.room_top_bar, "RoomSwitcher")
 	for spec in [
-		["store", "wood", Glossary.camp_hall_name("store")],
-		["expansion", "camp", Glossary.camp_hall_name("expansion")],
-		["visitors", "recruit", Glossary.camp_hall_name("visitors")],
-		["neighbors", "tea", Glossary.camp_hall_name("neighbors")],
-		["shop", "shop", Glossary.camp_hall_name("shop")],
+		["store", "camp/room_store", Glossary.camp_hall_name("store")],
+		["expansion", "camp/room_hall", Glossary.camp_hall_name("expansion")],
+		["visitors", "camp/room_recruit", Glossary.camp_hall_name("visitors")],
+		["neighbors", "camp/room_tea", Glossary.camp_hall_name("neighbors")],
+		["shop", "camp/room_shop", Glossary.page_name("shop")],
 	]:
 		var key: String = spec[0]
-		var icon_key: String = spec[1]
-		var btn := _create_wood_nav_button(host, "RoomSwitch_" + key, "", spec[2])
-		btn.custom_minimum_size = Vector2(46, 40)
+		var btn := _create_room_plaque(host, "RoomSwitch_" + key, spec[1], spec[2], spec[2])
 		btn.toggle_mode = true
-		UI.button_icon(btn, icon_key, 20, &"dark_color")
-		CraftButtons.style_room_charm(btn, false)
 		btn.mouse_entered.connect(func():
 			if host.active_drawer != key:
 				host.sound_requested.emit("ema_hover"))
@@ -634,38 +578,38 @@ static func _build_room_top_bar(host: Control) -> void:
 			host.toggle_drawer(key))
 		host.room_switcher.add_child(btn)
 		host.room_switch_buttons[key] = btn
-		if key == "expansion":
-			host._switcher_expand_dot = _create_vermilion_dot(host, "SwitcherExpandDot")
-			btn.add_child(host._switcher_expand_dot)
-			host._switcher_expand_dot.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-			host._switcher_expand_dot.offset_left = -10.0
-			host._switcher_expand_dot.offset_top = 8.0
-			host._switcher_expand_dot.offset_right = -4.0
-			host._switcher_expand_dot.offset_bottom = 14.0
-		elif key == "neighbors":
-			host._switcher_neighbors_dot = _create_amber_dot(host, "SwitcherNeighborsDot")
-			btn.add_child(host._switcher_neighbors_dot)
-			host._switcher_neighbors_dot.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-			host._switcher_neighbors_dot.offset_left = -10.0
-			host._switcher_neighbors_dot.offset_top = 8.0
-			host._switcher_neighbors_dot.offset_right = -4.0
-			host._switcher_neighbors_dot.offset_bottom = 14.0
-		elif key == "store":
-			host._switcher_mithril_dot = _create_azure_dot(host, "SwitcherMithrilDot")
-			btn.add_child(host._switcher_mithril_dot)
-			host._switcher_mithril_dot.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-			host._switcher_mithril_dot.offset_left = -10.0
-			host._switcher_mithril_dot.offset_top = 8.0
-			host._switcher_mithril_dot.offset_right = -4.0
-			host._switcher_mithril_dot.offset_bottom = 14.0
-		elif key == "shop":
-			host._switcher_shop_dot = _create_amber_dot(host, "SwitcherShopDot")
-			btn.add_child(host._switcher_shop_dot)
-			host._switcher_shop_dot.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-			host._switcher_shop_dot.offset_left = -10.0
-			host._switcher_shop_dot.offset_top = 8.0
-			host._switcher_shop_dot.offset_right = -4.0
-			host._switcher_shop_dot.offset_bottom = 14.0
+
+static func _add_room_rail(parent: Control, node_name: String) -> HBoxContainer:
+	var rail := HBoxContainer.new()
+	rail.name = node_name
+	rail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rail.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	rail.add_theme_constant_override("separation", 7)
+	rail.draw.connect(func(): CraftButtons.draw_eave_rail(rail))
+	parent.add_child(rail)
+	return rail
+
+
+static func _create_room_plaque(host: Control, node_name: String, icon_id: String,
+		label: String, accessible_label: String) -> Button:
+	var button := _create_wood_nav_button(host, node_name, label, accessible_label)
+	_style_room_plaque(button, icon_id)
+	return button
+
+
+static func _style_room_plaque(button: Button, icon_id: String) -> void:
+	button.custom_minimum_size = Vector2(54, 51)
+	UI.button_icon(button, icon_id, 20, &"light")
+	CraftButtons.style_room_charm(button, false)
+
+
+static func _attach_room_plaque_caption(button: Button, motion_enabled: bool) -> Control:
+	for suffix in ["", "focus_", "hover_", "pressed_", "hover_pressed_", "disabled_", "outline_"]:
+		button.add_theme_color_override("font_" + suffix + "color", Color.TRANSPARENT)
+	var caption := preload("res://scripts/views/camp/camp_room_plaque_caption.gd").new()
+	caption.motion_enabled = motion_enabled
+	button.add_child(caption)
+	return caption
 
 
 static func _create_vermilion_dot(host: Control, node_name: String) -> Control:
@@ -743,14 +687,8 @@ static func _create_wood_nav_button(host: Control, node_name: String, label_text
 
 
 static func _style_wood_plaque_button(host: Control, btn: Button, active := false) -> void:
-	if btn == host.swap:
-		CraftButtons.style_refresh_tag(btn)
-		return
-	if btn == host.ledger_btn:
-		CraftButtons.style_ledger_tag(btn, active)
-		return
-	if btn == host.back_to_courtyard_btn:
-		CraftButtons.style_return_pass(btn)
+	if btn in [host.swap, host.ledger_btn, host.back_to_courtyard_btn]:
+		CraftButtons.style_room_charm(btn, active)
 		return
 	if btn == host.preview_next_btn:
 		CraftButtons.style_blueprint_tag(btn, active)

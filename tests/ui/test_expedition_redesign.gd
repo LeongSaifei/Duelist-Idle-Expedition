@@ -79,7 +79,7 @@ func run() -> void:
 	var identities:=true
 	for i in page.party_entries.size():
 		var entry: Dictionary=page.party_entries[i];var card=page.party_cards[i]
-		identities=identities and card.member_id==model.state.party[i] and card.preview.actor.sprite_frames!=null and card.preview.visible and card.caption.text==entry.name and card.status.text=="Lv.10"
+		identities=identities and card.member_id==model.state.party[i] and card.preview.actor.sprite_frames!=null and card.preview.visible and card.caption.text==entry.name and card.status.text=="Lv 10"
 	check(identities,"cards use the actual member identities, portrait art and levels")
 	check(page.map_view.locations.size()==Expedition.total_stages() and page.map_view.scrolling_route and page.map_view.global_position == page.dashboard.global_position,"route presents the complete catalogue as a pannable scroll")
 	var selected: Array=[];page.stage_location_requested.connect(func(id):selected.append(id))

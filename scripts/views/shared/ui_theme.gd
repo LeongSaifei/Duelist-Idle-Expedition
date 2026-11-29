@@ -40,6 +40,10 @@ const MAX_FLAT_BOXES := 256
 static var _flat_boxes: Dictionary = {}
 static var pixel_textures := {}
 
+static func set_copy(control: Control, value: String) -> void:
+	preload("res://scripts/views/shared/level_copy.gd").set_text(control, value)
+
+
 static func pixel_box(background: String, border := "78685e", padding := 8) -> StyleBoxTexture:
 	var key := background + border
 	if not pixel_textures.has(key):

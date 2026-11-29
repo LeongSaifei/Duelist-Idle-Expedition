@@ -1,7 +1,4 @@
 {
-	"Root/Banner/BannerRow/CampButton/CampLevel": {
-		"text": "Lv.1"
-	},
 	"Root/ContentMargin/Body/Status/Header/Heading": {
 		"text": "[[term:SETTLEMENT_NAME]]休整"
 	},

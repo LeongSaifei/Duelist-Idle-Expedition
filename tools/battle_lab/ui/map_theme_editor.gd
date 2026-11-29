@@ -2,6 +2,7 @@ extends Control
 ## Assign a recipe and its lighting to one formal expedition stage.
 const Art=preload("res://scripts/battle_art/board_art_config.gd")
 const Library=preload("res://scripts/battle_art/board_art_library.gd")
+const StageFiles=preload("res://scripts/models/expedition_stage_files.gd")
 const Expedition=preload("res://scripts/models/expedition.gd")
 const Board=preload("res://tools/battle_lab/ui/board.gd")
 const UI=preload("res://scripts/views/shared/ui_theme.gd")
@@ -10,6 +11,7 @@ signal close_requested
 var assignment_path:=Library.ASSIGNMENTS
 var level_id: String
 var _source_map: Dictionary
+var _source_revision: String
 var _saved_skin: Dictionary
 var _draft: Dictionary
 var _stages:=Expedition.stage_list()
@@ -126,7 +128,16 @@ func open_level(id: String) -> bool:
 		var map:=Expedition.map_of(i)
 		if map.is_empty():return false
 		level_id=id
-		_source_map=Library.apply_to_map(map,id,assignment_path) if assignment_path!=Library.ASSIGNMENTS else map
+		var source := Library.assignment_file(id, assignment_path)
+		_source_revision = FileAccess.get_sha256(source) if FileAccess.file_exists(source) else "missing"
+		if source != assignment_path:
+			var record := StageFiles.read(source)
+			var board: Dictionary = Expedition.MAPS.get(record.get("board", ""), {})
+			if board.is_empty():
+				return false
+			_source_map = Library.with_appearance(board, record.art)
+		else:
+			_source_map = Library.apply_to_map(map, id, assignment_path)
 		_saved_skin=Library.appearance_only(_source_map.get("visual",{}))
 		_saved_skin.theme=Library.selected_recipe(_saved_skin)
 		_level_picker.select(i)
@@ -197,8 +208,9 @@ func _refresh() -> void:
 func save_to_level() -> Array[String]:
 	if not has_unsaved_changes():return []
 	var errors:=Art.validate(preview_map())
-	if errors.is_empty():errors=Library.save_assignment(level_id,_draft,assignment_path)
+	if errors.is_empty():errors=Library.save_assignment(level_id,_draft,assignment_path,_source_revision)
 	if errors.is_empty():
+		_source_revision = FileAccess.get_sha256(Library.assignment_file(level_id, assignment_path))
 		_saved_skin=_draft.duplicate(true)
 		_refresh()
 	else:

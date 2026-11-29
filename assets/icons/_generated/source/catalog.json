@@ -236,6 +236,46 @@
       "source": "camp/refresh/icon.svg",
       "frames": "camp/refresh/hover.png"
     },
+    "camp__room_capacity": {
+      "category": "camp",
+      "source": "camp/room_capacity/icon.png"
+    },
+    "camp__room_courtyard": {
+      "category": "camp",
+      "source": "camp/room_courtyard/icon.png"
+    },
+    "camp__room_hall": {
+      "category": "camp",
+      "source": "camp/room_hall/icon.png"
+    },
+    "camp__room_invite": {
+      "category": "camp",
+      "source": "camp/room_invite/icon.png"
+    },
+    "camp__room_ledger": {
+      "category": "camp",
+      "source": "camp/room_ledger/icon.png"
+    },
+    "camp__room_recruit": {
+      "category": "camp",
+      "source": "camp/room_recruit/icon.png"
+    },
+    "camp__room_refresh": {
+      "category": "camp",
+      "source": "camp/room_refresh/icon.png"
+    },
+    "camp__room_shop": {
+      "category": "camp",
+      "source": "camp/room_shop/icon.png"
+    },
+    "camp__room_store": {
+      "category": "camp",
+      "source": "camp/room_store/icon.png"
+    },
+    "camp__room_tea": {
+      "category": "camp",
+      "source": "camp/room_tea/icon.png"
+    },
     "shop": {
       "category": "camp",
       "source": "camp/shop/icon.svg",

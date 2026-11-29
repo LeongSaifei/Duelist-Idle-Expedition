@@ -46,7 +46,6 @@ static func _refresh_detail(host: Control, preserve_stage := false) -> void:
 	var vol_name  := GameText.codex_ui("codex_page_canvas.build_left_directory.host_volume_title_label_text") if is_monster else GameText.codex_ui("codex_entry_presenter.refresh_detail.vol_name")
 	var serial_num  = host._plate_serial_of(host.active_volume, id)
 	var cn_num  := CodexCard.format_cn_serial(serial_num)
-	var place  = host._concise_place(enc_meta)
 
 	host.detail_serial.text = CopyFormat.meta(vol_name, cn_num)
 	host._refresh_page_counter()
@@ -77,48 +76,47 @@ static func _refresh_detail(host: Control, preserve_stage := false) -> void:
 	var member_id  := String(host.visual_members.get(id, ""))
 	host.detail_roster_btn.visible = (not is_monster) and not member_id.is_empty()
 
+	var member: Dictionary = host.presentation.get("members", {}).get(member_id, {})
+	var facts: Array = []
+	var notes: Array = []
+	var profile_open: bool = state in (["defeated", "upcoming"] if is_monster else ["recruited", "upcoming"])
+	facts.append(["group", GameText.codex_ui("fact.family" if is_monster else "fact.job"), group_title])
 	if is_monster:
-		var m_saved: Dictionary = host.codex_data.get("monsters", {}).get(id, {})
-		if state == "defeated":
-			_set_detail_seal(host, GameText.codex_ui("codex_entry_presenter.refresh_detail") if is_boss else GameText.codex_ui("codex_almanac_catalog.resolve_entries_3"), Color("9e4232") if is_boss else Color("526d4a"), Color("fbf3df"), is_boss)
-			var kills  := int(m_saved.get("kills", 0))
-			host.detail_sub.text = (GameText.codex_ui("codex_entry_presenter.refresh_detail.host_detail_sub_text") % [group_title, kills]) if kills > 0 else group_title
-		elif state == "seen":
-			_set_detail_seal(host, GameText.codex_ui("codex_entry_presenter.refresh_detail_2"), Color("b8833c"), Color("fbf3df"), is_boss)
-			host.detail_sub.text = group_title
-		elif state == "unseen":
-			_set_detail_seal(host, GameText.codex_ui("codex_entry_presenter.refresh_detail") if is_boss else "", Color("8c7448", 0.72), Color("f6eedc"), is_boss)
-			host.detail_sub.text = group_title
-		else:
-			_set_detail_seal(host, GameText.codex_ui("codex_entry_presenter.refresh_detail_3"), Color("8a7c66"), Color("f6eedc"), false)
-			host.detail_sub.text = group_title
+		if not masked:
+			var recorded: Dictionary = host.codex_data.get("monsters", {}).get(id, {})
+			facts.append(["kills", GameText.codex_ui("fact.kills"), str(int(recorded.get("kills", 0)))])
+		if state == "seen" or state == "upcoming":
+			facts.append(["status", GameText.codex_ui("fact.status"), GameText.codex_ui("codex_entry_presenter.refresh_detail_2" if state == "seen" else "codex_entry_presenter.refresh_detail_3")])
+		if is_boss:
+			facts.append(["type", GameText.codex_ui("fact.category"), GameText.codex_ui("codex_entry_presenter.refresh_detail")])
 	else:
-		var mdata: Dictionary = host.presentation.get("members", {}).get(member_id, {})
-		if state == "recruited" and not mdata.is_empty():
-			var lv  := int(mdata.get("member", {}).get("level", 1))
-			var gear  := int(mdata.get("member", {}).get("gear", 0))
-			_set_detail_seal(host, GameText.codex_ui("codex_entry_presenter.refresh_detail_4"), Color("526d4a"), Color("fbf3df"), false)
-			host.detail_sub.text = (CopyFormat.meta(group_title, "Lv.%d  +%d" % [lv, gear])) if gear > 0 else (CopyFormat.meta(group_title, "Lv.%d" % lv))
-		elif state == "recruited":
-			_set_detail_seal(host, GameText.codex_ui("codex_almanac_catalog.resolve_entries_3"), Color("526d4a"), Color("fbf3df"), false)
-			host.detail_sub.text = group_title
-		elif state == "unrecruited":
-			_set_detail_seal(host, GameText.codex_ui("codex_entry_presenter.refresh_detail_5"), Color("b8833c"), Color("fbf3df"), false)
-			host.detail_sub.text = group_title
-		elif state == "locked" and not mdata.is_empty():
-			_set_detail_seal(host, GameText.codex_ui("codex_entry_presenter.refresh_detail_6"), Color("8c7e6a"), Color("f6eedc"), false)
-			host.detail_sub.text = CopyFormat.meta(group_title, String(mdata.unlock_text))
-		else:
-			_set_detail_seal(host, GameText.codex_ui("codex_entry_presenter.refresh_detail_3"), Color("8a7c66"), Color("f6eedc"), false)
-			host.detail_sub.text = group_title
-
-	# 无框横排 4 列数值条（恢复 4 列魔物/武者标题）
-	host.detail_stats_grid.columns = 4
-	for key in ["hp", "damage", "attack_interval", "range"]:
-		var col_node  = host.detail_stats_grid.get_node_or_null("StatCol_" + key)
-		if col_node != null:
-			col_node.show()
-			(col_node.get_node("Key") as Label).text = String(STAT_LABELS[key])
+		var status_key := "codex_entry_presenter.refresh_detail_3"
+		match state:
+			"recruited":
+				status_key = "codex_entry_presenter.refresh_detail_4" if not member.is_empty() else "codex_almanac_catalog.resolve_entries_3"
+			"unrecruited":
+				status_key = "codex_entry_presenter.refresh_detail_5"
+			"locked":
+				status_key = "codex_entry_presenter.refresh_detail_6"
+		facts.append(["status", GameText.codex_ui("fact.status"), GameText.codex_ui(status_key)])
+		var progress: Dictionary = member.get("member", {})
+		if state == "recruited" and not progress.is_empty():
+			facts.append(["level", GameText.codex_ui("fact.level"), CopyFormat.level(int(progress.get("level", 1)))])
+			facts.append(["gear", GameText.codex_ui("fact.gear"), CopyFormat.gear_level(int(progress.get("gear", 0)))])
+			var team := GameText.codex_ui("codex_entry_presenter.refresh_colophon_for_entry.team_label")
+			for squad: Dictionary in host.presentation.get("teams", []):
+				if member_id in squad.get("ids", []):
+					team = String(squad.get("label", team))
+					break
+			facts.append(["team", GameText.codex_ui("fact.team"), team])
+			var specialization := String(progress.get("spec", ""))
+			if not specialization.is_empty():
+				var archetype := String(progress.get("archetype", member_id))
+				facts.append(["specialization", GameText.codex_ui("fact.specialization"), String(Codex.Data.spec_of(archetype, specialization).get("name", specialization))])
+			if bool(progress.get("awakened", false)) or bool(progress.get("broken", false)):
+				facts.append(["growth", GameText.codex_ui("fact.growth"), GameText.codex_ui("codex_entry_presenter.refresh_colophon_for_entry_4" if progress.get("awakened", false) else "codex_entry_presenter.refresh_colophon_for_entry_5")])
+		elif state == "locked" and member.has("unlock_text"):
+			notes.append(["recruitment", GameText.codex_ui("fact.conditions"), String(member.unlock_text)])
 
 	var stats  := {}
 	if not masked:
@@ -129,9 +127,8 @@ static func _refresh_detail(host: Control, preserve_stage := false) -> void:
 				var archetype  := String(profile.get("reference_class", ""))
 				stats = Expedition.Config.classes().get(archetype, {})
 		else:
-			var mdata: Dictionary = host.presentation.get("members", {}).get(member_id, {})
-			if not mdata.is_empty():
-				var hstats: Dictionary = mdata.get("stats", {})
+			if not member.is_empty():
+				var hstats: Dictionary = member.get("stats", {})
 				stats = {"hp": hstats.get("hp", 0), "damage": hstats.get("atk", 0),
 					"attack_interval": hstats.get("interval", 0), "range": hstats.get("range", 0)}
 			else:
@@ -141,42 +138,29 @@ static func _refresh_detail(host: Control, preserve_stage := false) -> void:
 					stats = {"hp": base.get("hp", 0), "damage": base.get("atk", 0),
 						"attack_interval": base.get("interval", 0), "range": base.get("range", 0)}
 
-	var show_stats  = not masked and not stats.is_empty()
-	host.detail_stats_block.visible = show_stats
-	host.detail_mid_divider.visible = show_stats
-	if show_stats:
-		for key in host.detail_stat_values:
-			if not stats.has(key):
-				host.detail_stat_values[key].text = "—"
-			else:
-				var suffix  := "s" if key == "attack_interval" else ""
-				host.detail_stat_values[key].text = String.num(snappedf(float(stats[key]), 0.01)).trim_suffix(".0") + suffix
-
-	var lore_unlocked  = (state in ["defeated", "upcoming"]) if is_monster else (state in ["recruited", "upcoming"])
-	host.detail_skill_box.visible = lore_unlocked
-	host.detail_story_box.visible = lore_unlocked
-	host.detail_sealed_label.visible = not lore_unlocked
-
-	if lore_unlocked:
-		# 极简双段阅读：一句精炼招式说明+ 一句诗意手记，彻底消除文字墙
-		var sname  := String(profile.get("skill_name", "")).strip_edges()
-		var sdesc  := String(profile.get("skill", "")).strip_edges()
-		host.detail_skill_name.hide()
-		host.detail_skill_desc.text = "%s — %s" % [sname, sdesc] if not sname.is_empty() else sdesc
-		host.detail_advice.hide()
-		var qbar  = host.detail_story_box.get_node_or_null("QuoteBar")
-		if qbar != null:
-			qbar.show()
-		host.detail_story.add_theme_color_override("font_color", Color("645544"))
-		host.detail_story.text = "「%s」" % String(profile.get("story", ""))
+	for key: String in ["hp", "damage", "attack_interval", "range"]:
+		if stats.has(key):
+			var suffix := "s" if key == "attack_interval" else ""
+			facts.append([key, String(STAT_LABELS[key]), String.num(snappedf(float(stats[key]), 0.01)).trim_suffix(".0") + suffix])
+	if profile_open:
+		var role := String(profile.get("role", ""))
+		if not role.is_empty():
+			facts.append(["role", GameText.codex_ui("fact.role"), role])
+		var move := String(profile.get("skill_name", "")).strip_edges()
+		if not move.is_empty():
+			facts.append(["move", GameText.codex_ui("fact.move"), move])
 	else:
-		if state == "unseen":
-			host.detail_sealed_label.text = GameText.codex_ui("codex_entry_presenter.refresh_detail.host_detail_sealed_label_text")
-		elif state == "seen":
-			host.detail_sealed_label.text = GameText.codex_ui("codex_entry_presenter.refresh_detail.host_detail_sealed_label_text_2")
-		else:
-			host.detail_sealed_label.text = GameText.codex_ui("codex_entry_presenter.refresh_detail.host_detail_sealed_label_text_3")
-	_refresh_colophon_for_entry(host, is_monster, id, state, enc_meta, member_id)
+		var clue_key := "codex_entry_presenter.refresh_detail.host_detail_sealed_label_text"
+		if state == "seen":
+			clue_key += "_2"
+		elif state != "unseen":
+			clue_key += "_3"
+		notes.append(["lore", GameText.codex_ui("fact.conditions"), GameText.codex_ui(clue_key)])
+	host.detail_stats_block.set_facts(facts, notes)
+	var story := String(profile.get("story", ""))
+	host.detail_story.visible = profile_open and not story.is_empty()
+	UI.set_copy(host.detail_story, CopyFormat.quote(story) if host.detail_story.visible else "")
+	_refresh_colophon_for_entry(host, is_monster, enc_meta)
 	if not keep_stage and host.detail_scroll != null:
 		host.detail_scroll.scroll_vertical = 0
 
@@ -221,61 +205,30 @@ static func _refresh_neighbor_detail(host: Control, id: String, preserve_stage :
 		host.detail_visit_btn.visible = unlocked
 
 	host.detail_name.text = GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail.host_detail_name_text") if masked else String(npc.get("name", ""))
+	var facts: Array = [["group", GameText.codex_ui("fact.category"), grp]]
+	var notes: Array = []
 	if not masked:
-		_set_detail_seal(host, btitle, UI.GREEN if blv >= 3 else UI.SEAL, Color("fbf3df"), blv >= 3)
-		host.detail_sub.text = String(npc.get("title", ""))
-	elif not unlocked:
-		_set_detail_seal(host, GameText.codex_ui("codex_entry_presenter.refresh_detail_6"), Color("8c7e6a"), Color("f6eedc"), false)
-		host.detail_sub.text = GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail.host_detail_sub_text") % [grp, int(npc.get("unlock_camp", 1))]
+		facts.append(["title", GameText.codex_ui("fact.title"), String(npc.get("title", ""))])
+		facts.append(["home", GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail_2"), String(npc.get("facility_label", ""))])
+		facts.append(["gift", GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail_3"), String(npc.get("gift_name", ""))])
+		facts.append(["bond", GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail_5"), CopyFormat.meta(CopyFormat.level(blv), btitle)])
+		if blv < 3:
+			notes.append(["lore", GameText.codex_ui("fact.conditions"), GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail.host_detail_story_text")])
 	else:
-		_set_detail_seal(host, GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail"), Color("b8833c"), Color("fbf3df"), false)
-		host.detail_sub.text = GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail.host_detail_sub_text_2") % [grp, String(npc.get("facility_label", GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail.host_detail_sub_text_3")))]
-
-	# 邻里已结识：用统一的细墨线「三栏事实横栏」（常驻 / 偏好 / 情谊）收束所有属性，彻底告别零散红字与重复文案！
-	host.detail_stats_block.visible = not masked
-	host.detail_mid_divider.visible = not masked
-	if not masked:
-		host.detail_stats_grid.columns = 3
-		var n_cols  := [
-			["hp", GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail_2"), String(npc.get("facility_label", GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail.host_detail_sub_text_3")))],
-			["damage", GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail_3"), String(npc.get("gift_name", GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail_4")))],
-			["attack_interval", GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail_5"), "Lv.%d" % blv],
-		]
-		for spec in n_cols:
-			var col_node  = host.detail_stats_grid.get_node_or_null("StatCol_" + String(spec[0]))
-			if col_node != null:
-				col_node.show()
-				(col_node.get_node("Key") as Label).text = String(spec[1])
-				(col_node.get_node("Val") as Label).text = String(spec[2])
-		var fourth  = host.detail_stats_grid.get_node_or_null("StatCol_range")
-		if fourth != null:
-			fourth.hide()
-
-	host.detail_skill_box.visible = not masked
-	host.detail_story_box.visible = not masked
-	host.detail_sealed_label.visible = masked
-
-	if not masked:
-		host.detail_skill_name.hide()
-		host.detail_skill_desc.text = String(npc.get("bio", ""))
-		host.detail_advice.hide()
-		var qbar  = host.detail_story_box.get_node_or_null("QuoteBar")
-		if blv >= 3:
-			if qbar != null:
-				qbar.show()
-			host.detail_story.add_theme_color_override("font_color", Color("645544"))
-			host.detail_story.text = String(npc.get("bond_note", ""))
-		else:
-			if qbar != null:
-				qbar.hide()
-			host.detail_story.add_theme_color_override("font_color", Color("9b8e7a"))
-			host.detail_story.text = GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail.host_detail_story_text")
-	else:
-		if not unlocked:
-			host.detail_sealed_label.text = GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail.host_detail_sealed_label_text") % int(npc.get("unlock_camp", 1))
-		else:
-			host.detail_sealed_label.text = GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail.host_detail_sealed_label_text_2")
-	_refresh_colophon_for_neighbor(host, masked, blv, npc)
+		var status_key := "codex_entry_presenter.refresh_neighbor_detail" if unlocked else "codex_entry_presenter.refresh_detail_6"
+		facts.append(["status", GameText.codex_ui("fact.status"), GameText.codex_ui(status_key)])
+		var clue := GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail.host_detail_sealed_label_text_2") if unlocked else GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail.host_detail_sealed_label_text") % int(npc.get("unlock_camp", 1))
+		notes.append(["lore", GameText.codex_ui("fact.conditions"), clue])
+		if unlocked:
+			facts.append(["home", GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail_2"), String(npc.get("facility_label", ""))])
+	host.detail_stats_block.set_facts(facts, notes)
+	var story := String(npc.get("bio", "")) if not masked else ""
+	if not masked and blv >= 3:
+		story = "%s\n%s" % [story, npc.get("bond_note", "")]
+	host.detail_story.visible = not story.is_empty()
+	UI.set_copy(host.detail_story, story)
+	_clear_colophon(host)
+	host.detail_colophon_box.hide()
 	if not keep_stage and host.detail_scroll != null:
 		host.detail_scroll.scroll_vertical = 0
 
@@ -285,20 +238,18 @@ static func _clear_colophon(host: Control) -> void:
 		for child in host.detail_colophon_row.get_children():
 			host.detail_colophon_row.remove_child(child)
 			child.queue_free()
-	if host.detail_bond_beads != null:
-		host.detail_bond_beads.hide()
 
 
 static func _add_colophon_note(host: Control, text_val: String, accent := false) -> void:
 	var lbl  := Label.new()
-	lbl.text = text_val
+	UI.set_copy(lbl, text_val)
 	Typography.apply(lbl, &"section" if accent else &"caption")
 	lbl.add_theme_font_size_override("font_size", 11)
 	lbl.add_theme_color_override("font_color", UI.SEAL if accent else Color("7b6c58"))
 	host.detail_colophon_row.add_child(lbl)
 
 
-static func _refresh_colophon_for_entry(host: Control, is_monster: bool, id: String, state: String, enc_meta: Dictionary, member_id: String) -> void:
+static func _refresh_colophon_for_entry(host: Control, is_monster: bool, enc_meta: Dictionary) -> void:
 	if host.detail_colophon_box == null:
 		return
 	_clear_colophon(host)
@@ -321,7 +272,7 @@ static func _refresh_colophon_for_entry(host: Control, is_monster: bool, id: Str
 			var st_name  := Expedition.stage_name_at(st_idx)
 			var btn  := Button.new()
 			btn.name = "SightingStage_%d" % st_idx
-			btn.text = "「%s」%s →" % [reg_name, st_name]
+			btn.text = GameText.codex_ui("codex_entry_presenter.region_stage_fmt") % [CopyFormat.quote(reg_name), st_name]
 			btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 			Typography.apply(btn, &"caption")
 			btn.add_theme_font_size_override("font_size", 11)
@@ -340,68 +291,7 @@ static func _refresh_colophon_for_entry(host: Control, is_monster: bool, id: Str
 		host.detail_colophon_box.show()
 		return
 
-	# 人物卷：极简落款（甲队 / 乙队 / 备战席、专精名、突破/觉醒）
-	var mdata: Dictionary = host.presentation.get("members", {}).get(member_id, {})
-	if mdata.is_empty() or state != "recruited":
-		host.detail_colophon_box.hide()
-		return
-	var team_label  := GameText.codex_ui("codex_entry_presenter.refresh_colophon_for_entry.team_label")
-	var teams: Array = host.presentation.get("teams", host.presentation.get("parties", []))
-	var matched_team  := false
-	for ti in teams.size():
-		var t_row: Dictionary = teams[ti]
-		if (t_row.get("ids", []) as Array).has(member_id):
-			team_label = String(t_row.get("label", GameText.codex_ui("codex_entry_presenter.refresh_colophon_for_entry.team_label_2") if ti == 0 else GameText.codex_ui("codex_entry_presenter.refresh_colophon_for_entry_3")))
-			matched_team = true
-			break
-	if not matched_team and (host.presentation.get("party", []) as Array).has(member_id):
-		team_label = GameText.codex_ui("codex_entry_presenter.refresh_colophon_for_entry.team_label_2")
-		matched_team = true
-	_add_colophon_note(host, team_label, matched_team)
-	var member_dict: Dictionary = mdata.get("member", {})
-	var spec_id  := String(member_dict.get("spec", ""))
-	if not spec_id.is_empty():
-		var arch  := String(member_dict.get("archetype", member_id))
-		var spec_info  := Codex.Data.spec_of(arch, spec_id)
-		var spec_name  := String(spec_info.get("name", spec_id))
-		_add_colophon_note(host, spec_name, true)
-	if bool(member_dict.get("awakened", false)):
-		_add_colophon_note(host, GameText.codex_ui("codex_entry_presenter.refresh_colophon_for_entry_4"), true)
-	elif bool(member_dict.get("broken", false)):
-		_add_colophon_note(host, GameText.codex_ui("codex_entry_presenter.refresh_colophon_for_entry_5"))
-	host.detail_colophon_box.show()
-
-
-static func _refresh_colophon_for_neighbor(host: Control, masked: bool, bond_lv: int, npc: Dictionary) -> void:
-	if host.detail_colophon_box == null:
-		return
-	_clear_colophon(host)
-	host._hover_bond_idx = -1
-	if masked:
-		host.detail_colophon_box.hide()
-		return
-	host._bond_beads_level = clampi(bond_lv, 0, 5)
-	if host.detail_bond_beads != null:
-		host.detail_bond_beads.show()
-		host.detail_bond_beads.queue_redraw()
-	host.detail_colophon_box.show()
-
-
-static func _set_detail_seal(host: Control, text: String, bg: Color, fg := Color("fbf3df"), gold := false) -> void:
-	host._detail_seal_text = text
-	host._detail_seal_bg = bg
-	host._detail_seal_fg = fg
-	host._detail_seal_gold = gold
-	if host.detail_seal_badge != null:
-		host.detail_seal_badge.visible = not text.is_empty()
-		if host.detail_seal_badge.visible:
-			if text.length() == 4:
-				host.detail_seal_badge.custom_minimum_size = Vector2(26.0, 26.0)
-			else:
-				var f  := Typography.SECTION
-				var tw  := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-				host.detail_seal_badge.custom_minimum_size = Vector2(maxf(26.0, tw + 10.0), 24.0)
-		host.detail_seal_badge.queue_redraw()
+	host.detail_colophon_box.hide()
 
 
 static func _rebuild_action_chips(host: Control, id: String, masked: bool) -> void:

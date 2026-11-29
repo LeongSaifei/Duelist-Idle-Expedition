@@ -8,7 +8,8 @@
 
 | 改动 | 检查 |
 | --- | --- |
-| 只改 Markdown 与文档目录 | 检查相对链接、导航、路径引用、`python3 tools/check_glossary.py --docs` 和 `git diff --check`；不必启动游戏 |
+| 只改 Markdown 与文档目录 | 检查相对链接、导航、路径引用，运行 `python3 tools/check_glossary.py --docs` 和 `git diff --check` |
+| 内容注册、编辑器保存或 AI 交付 | 跑编辑器回归，核对预览差异、提交后重载、Godot 实读和共享依赖冲突。待补草稿应继续保留。 |
 | 术语、文案、模型、界面 | `python3 tools/check_glossary.py --docs`、角色名表检查、自动测试；涉及界面时增加真实窗口检查 |
 | 运行图片、动画、资源路径 | 素材目录检查、Godot 导入、相关自动测试与回归 |
 | 营地或界面布局、拖放与窗口 | 原生窗口验证命中、滚动、缩放和鼠标操作；截图检查排版 |
@@ -30,7 +31,7 @@ config/custom_user_dir_name="Duelist-QA-本次测试"
 ```sh
 # 日常开发一键 QA（静态门禁 + 5 套核心 Godot 回归）
 python3 tools/run_qa.py
-# 合并或重大改动前全量 QA（含 test_runner.gd、--import UID 查重与棋盘/背景套件）
+# 合并或重大改动前全量 QA（另含编辑器、导入、棋盘、背景与综合回归）
 python3 tools/run_qa.py --full
 ```
 
@@ -43,13 +44,14 @@ python3 tools/check_glossary.py --docs
 python3 tools/check_characters.py
 python3 tools/check_asset_layout.py
 python3 -m unittest discover -s tools -p 'test_asset_layout.py'
+python3 -m unittest discover -s tools/content_editor
 Godot --headless --path . --editor --import --quit
 Godot --headless --path . --script tests/test_runner.gd
 Godot --path . -- --smoke-test --keyboard-smoke
 git diff --check
 ```
 
-术语表过期时，运行 `python3 tools/check_glossary.py --write-docs` 重新生成。普通文档的旧称或术语 ID 不一致按报错中的文件和行号修正。
+先在 `data/terms.json` 或实体所属记录修改术语，再运行 `python3 tools/check_glossary.py --write-docs` 生成词典表。CI 会在推送和拉取请求时检查生成区域及活跃文档。旧称或术语标记不一致时，按文件和行号修正文案，历史例外按术语规范处理。
 
 目录或素材变化时按上述顺序执行。GitHub Actions（`.github/workflows/validate.yml`）还会自动拦截误提交的 `.local/`、`.tools/`、`.godot/` 与打包产物，并执行归档哈希与背景资源检查。界面冒烟使用图形窗口；`--headless` 不能替代原生鼠标、桌面隐藏和系统托盘验收。
 

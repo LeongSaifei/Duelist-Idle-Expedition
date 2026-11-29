@@ -13,15 +13,13 @@ from pathlib import Path
 
 from stages import CAMPAIGN, CLASSES, ids
 
-ALMANAC = "data/character_almanac.json"
-LORE = "data/character_codex.json"
 BALANCE = "data/game_balance.json"
 NEIGHBORS = "data/camp_npcs.json"
 NAMES = "data/characters.json"
-GLOSSARY = "scripts/contracts/glossary.gd"
+GLOSSARY = "data/terms.json"
 GALLERY = "assets/characters/gallery_catalog.json"
 MODULES = ("humans", "monsters", "neighbors")
-PROFILE = ("role", "skill_name", "skill", "summary", "story", "advice")
+PROFILE = ("role", "skill_name", "story")
 STATS = ("hp", "atk", "def", "interval", "range", "hp_step", "atk_step")
 NPC_PROFILE = (
     "bio",
@@ -46,8 +44,8 @@ NPC_TEXT_KEYS = {
     "good_line",
 }
 SOURCES = {
-    "humans": (ALMANAC, LORE, BALANCE, NAMES, GALLERY, GLOSSARY),
-    "monsters": (ALMANAC, LORE, CAMPAIGN, NAMES, GALLERY, "scripts/models/character_names.gd"),
+    "humans": (NAMES, BALANCE, GALLERY, GLOSSARY),
+    "monsters": (NAMES, CAMPAIGN, GALLERY, GLOSSARY),
     "neighbors": (NEIGHBORS, GLOSSARY),
 }
 
@@ -81,11 +79,10 @@ def encounters(store, campaign):
     return stages
 
 
-def field_paths(doc, table, index):
-    """Use paths into the real data; the extra neighbors keep several tables inline."""
-    row = doc[table][index]
+def field_paths(doc, index):
+    base = ("neighbors", index)
+    row = get(doc, base)
     key = row["id"]
-    base = (table, index)
     texts = {}
     schedule = {}
 
@@ -98,8 +95,8 @@ def field_paths(doc, table, index):
             add("profile/" + k, base + (k,), row[k])
     for k, v in row.get("greetings", {}).items():
         add("greetings/" + k, base + ("greetings", k), v)
-    for i, v in enumerate(doc["bond_lines"].get(key, [])):
-        add("bond_lines/" + str(i + 1), ("bond_lines", key, i), v)
+    for i, v in enumerate(row["bond_lines"]):
+        add("bond_lines/" + str(i + 1), base + ("bond_lines", i), v)
 
     def dialogue(label, path, value):
         for k, v in value.items():
@@ -108,17 +105,9 @@ def field_paths(doc, table, index):
             elif k in NPC_TEXT_KEYS:
                 add(label + "/" + k, path + (k,), v)
 
-    for k in ("moments", "play", "favor", "venue_acts"):
+    for k in ("moments", "play", "favor", "venue_acts", "lesson"):
         if k in row:
             dialogue(k, base + (k,), row[k])
-    for k in ("extra_moments", "play_games", "daily_favors", "npc_lessons"):
-        if key in doc[k]:
-            dialogue(k, (k, key), doc[k][key])
-    for place, rows in doc["venue_interactions"].items():
-        if key in rows:
-            dialogue(
-                "venue_acts/" + place, ("venue_interactions", place, key), rows[key]
-            )
     for i, pair in enumerate(doc["social_pairs"]):
         for side in ("a", "b"):
             if pair[side] == key:
@@ -130,7 +119,7 @@ def field_paths(doc, table, index):
                             ("social_pairs", i, field),
                             pair[field],
                         )
-    path = ("routines", key) if key in doc["routines"] else base + ("routine",)
+    path = base + ("routine",)
     for period in get(doc, path):
         schedule[period] = path + (period,)
     return texts, schedule
@@ -147,21 +136,19 @@ def actor_names(raw):
 
 
 def index(store):
-    from check_glossary import parse_gd_dict
     from copy_terms import read_terms
 
     raw = store.read(set().union(*SOURCES.values()))
-    profiles, lore, balance, campaign, npcs = (
-        parse(raw, k) for k in (ALMANAC, LORE, BALANCE, CAMPAIGN, NEIGHBORS)
-    )
+    balance, campaign, npcs = (parse(raw, k) for k in (BALANCE, CAMPAIGN, NEIGHBORS))
     names = actor_names(raw)
     characters = parse(raw, NAMES)
-    families = parse_gd_dict((store.root / "scripts/models/character_names.gd").read_text(), "FAMILIES")
-    npc_names = {row["id"]: row["name"] for row in npcs["base"] + npcs["extra"]}
+    terminology = parse(raw, GLOSSARY)
+    families = terminology["FAMILIES"]
+    npc_names = {row["id"]: row["name"] for row in npcs["neighbors"]}
     signed = {
         m: store.revision({p: raw[p] for p in files}) for m, files in SOURCES.items()
     }
-    jobs = parse_gd_dict(raw[GLOSSARY].decode(), "JOBS")
+    jobs = terminology["buckets"]["JOBS"]
     regions = [
         dict(name=r["name"], lineup=roster(campaign, i))
         for i, r in enumerate(campaign["regions"])
@@ -173,12 +160,13 @@ def index(store):
         r["id"]: r for r in parse(raw, GALLERY)["roles"] if not r.get("parent_id")
     }
     records = []
-    for key, profile in profiles.items():
+    for key, actor in characters.items():
+        profile = actor["profile"]
         module = "humans" if key.startswith("Humans/") else "monsters"
         value = {
             "name": names[key],
             "profile": {k: profile[k] for k in PROFILE},
-            "lore": lore.get(key, ""),
+            "lore": actor.get("lore", ""),
         }
         row = dict(
             module=module,
@@ -186,7 +174,7 @@ def index(store):
             title=names[key],
             group=jobs[characters[key]["job"]] if module == "humans" else families[characters[key]["family"]],
             revision=signed[module],
-            files=(*SOURCES[module][:3], NAMES),
+            files=SOURCES[module][:3],
             value=value,
             animations=[a["name"] for a in gallery[key]["animations"]],
         )
@@ -199,37 +187,36 @@ def index(store):
             if default:
                 row["files"] += (GLOSSARY,)
                 value["archetype"] = {
-                    k: default[k] for k in (*STATS, "skill", "detail", "role")
+                    k: default[k] for k in (*STATS, "skill", "role")
                 }
         else:
             row["stages"] = snapshots.get(key, [])
             value["assignments"] = []
         records.append(row)
-    for table in ("base", "extra"):
-        for i, npc in enumerate(npcs[table]):
-            key = npc["id"]
-            texts, schedule = field_paths(npcs, table, i)
-            keepsake = next((k for k in npcs["keepsakes"] if k["npc_id"] == key), None)
-            records.append(
-                dict(
-                    module="neighbors",
-                    key=key,
-                    title=npc_names[key],
-                    group=npc["group"],
-                    revision=signed["neighbors"],
-                    files=[NEIGHBORS],
-                    title_text=npc["title"],
-                    keepsake=keepsake["name"] if keepsake else "",
-                    value=dict(
-                        name=npc["name"], title=npc["title"], unlock_camp=npc["unlock_camp"],
-                        texts={k: get(npcs, p) for k, p in texts.items()},
-                        schedule={
-                            k: {f: get(npcs, p)[f] for f in ("activity", "venue")}
-                            for k, p in schedule.items()
-                        },
-                    ),
-                )
+    for i, npc in enumerate(npcs["neighbors"]):
+        key = npc["id"]
+        texts, schedule = field_paths(npcs, i)
+        keepsake = next((k for k in npcs["keepsakes"] if k["npc_id"] == key), None)
+        records.append(
+            dict(
+                module="neighbors",
+                key=key,
+                title=npc_names[key],
+                group=npc["group"],
+                revision=signed["neighbors"],
+                files=[NEIGHBORS],
+                title_text=npc["title"],
+                keepsake=keepsake["name"] if keepsake else "",
+                value=dict(
+                    name=npc["name"], title=npc["title"], unlock_camp=npc["unlock_camp"],
+                    texts={k: get(npcs, p) for k, p in texts.items()},
+                    schedule={
+                        k: {f: get(npcs, p)[f] for f in ("activity", "venue")}
+                        for k, p in schedule.items()
+                    },
+                ),
             )
+        )
     return records, dict(
         jobs=jobs,
         pairs={
@@ -259,28 +246,20 @@ def prepare(store, req):
         raise Conflict("相关源文件已更改，请重新载入。")
     if module == "neighbors":
         npc = parse(raw, NEIGHBORS)
-        found = next(
-            (
-                (t, i)
-                for t in ("base", "extra")
-                for i, r in enumerate(npc[t])
-                if r["id"] == key
-            ),
-            None,
-        )
+        found = next((i for i, row in enumerate(npc["neighbors"]) if row["id"] == key), None)
         if found is None:
             raise ValueError("未知邻里")
-        row = npc[found[0]][found[1]]
+        row = npc["neighbors"][found]
         name, title = value["name"], value["title"]
         checked_text(store, name, row["name"])
         checked_text(store, title, row["title"])
         if (not name.strip() or name != name.strip() or len(name.splitlines()) != 1
             or len(title) != 4 or title != title.strip()
             or any(c in name + title for c in "%{}[]\r\n")
-            or any(n["name"] == name and n["id"] != key for n in npc["base"] + npc["extra"])):
+            or any(n["name"] == name and n["id"] != key for n in npc["neighbors"])):
             raise ValueError("邻里需要唯一的单行姓名和四字头衔")
         row.update(name=name, title=title)
-        texts, sched = field_paths(npc, *found)
+        texts, sched = field_paths(npc, found)
         if (
             value["texts"].keys() != texts.keys()
             or value["schedule"].keys() != sched.keys()
@@ -288,7 +267,7 @@ def prepare(store, req):
             raise ValueError("对白或作息字段无效")
         for name, p in texts.items():
             get(npc, p[:-1])[p[-1]] = checked_text(
-                store, value["texts"][name], get(npc, p)
+                store, value["texts"][name], get(npc, p), allow_terms=True
             )
         for period, path in sched.items():
             target = get(npc, path)
@@ -296,39 +275,40 @@ def prepare(store, req):
             if entry["venue"] not in npc["venues"]:
                 raise ValueError("未知场所")
             target["activity"] = checked_text(
-                store, entry["activity"], target["activity"]
+                store, entry["activity"], target["activity"], allow_terms=True
             )
             target["venue"] = entry["venue"]
         level = value["unlock_camp"]
         if type(level) is not int or level < 1:
             raise ValueError("营火门槛须为正整数")
-        npc[found[0]][found[1]]["unlock_camp"] = level
+        row["unlock_camp"] = level
         data = {NEIGHBORS: npc}
     else:
-        profiles, lore = parse(raw, ALMANAC), parse(raw, LORE)
-        if key not in profiles or key.split("/")[0] != (
+        records = parse(raw, NAMES)
+        if key not in records or key.split("/")[0] != (
             "Humans" if module == "humans" else "Monsters"
         ):
             raise ValueError("未知外观")
         if set(value["profile"]) != set(PROFILE):
             raise ValueError("资料字段无效")
+        actor = records[key]
+        profile = actor["profile"]
         for k in PROFILE:
-            profiles[key][k] = checked_text(
+            profile[k] = checked_text(
                 store,
                 value["profile"][k],
-                profiles[key][k],
-                allow_terms=k in ("role", "skill", "advice"),
+                profile[k],
+                allow_terms=k == "role",
             )
         if not isinstance(value["lore"], str):
             raise ValueError("图鉴故事须为文字")
         if value["lore"]:
-            lore[key] = checked_text(store, value["lore"], lore.get(key, ""))
+            actor["lore"] = checked_text(store, value["lore"], actor.get("lore", ""))
         else:
-            lore.pop(key, None)
-        data = {ALMANAC: profiles, LORE: lore}
+            actor.pop("lore", None)
+        data = {NAMES: records}
         if module == "humans":
             balance = parse(raw, BALANCE)
-            records = parse(raw, NAMES)
             job = value["pool"]
             if job not in {h["id"] for h in balance["heroes"]}:
                 raise ValueError("请选择现有职业")
@@ -350,17 +330,17 @@ def prepare(store, req):
                     ):
                         raise ValueError("职业属性的取值无效：" + k)
                     default[k] = v
-                for k in ("role", "skill", "detail"):
+                for k in ("role", "skill"):
                     default[k] = checked_text(
                         store,
                         archetype[k],
                         default[k],
-                        allow_terms=k in ("role", "detail"),
+                        allow_terms=k == "role",
                     )
             data[BALANCE] = balance
         else:
             campaign = parse(raw, CAMPAIGN)
-            valid = {k for k in profiles if k.startswith("Monsters/")}
+            valid = {k for k in records if k.startswith("Monsters/")}
             seen = set()
             for edit in value["assignments"]:
                 i, slot, new = edit["region"], edit["slot"], edit["visual"]
@@ -383,24 +363,18 @@ def prepare(store, req):
                 else:
                     campaign["region_enemy_visuals"][i][slot] = new
             data[CAMPAIGN] = campaign
-    # Include reference files in the concurrency check but serialize JSON authoring files only.
-    _, changes, diff = store.diff({k: raw[k] for k in data}, data)
     if module in ("humans", "monsters"):
-        old = actor_names(raw)[key]
         name = value["name"]
-        if name != old:
+        if name != actor["name"]:
             store.text(name)
             if (
-                not 1 <= len(name) <= 24
-                or name != name.strip()
+                not 1 <= len(name) <= 24 or name != name.strip()
                 or any(ord(c) < 32 or c in '"\\' for c in name)
+                or any(other != key and row["name"] == name for other, row in records.items())
             ):
-                raise ValueError("请输入 1 至 24 字的单行正式名")
-            from editorial import rename_actor
-
-            name_changes, name_diff = rename_actor(store, raw, key, old, name, data.get(NAMES))
-            changes.update(name_changes)
-            diff += name_diff
+                raise ValueError("角色正式名须为唯一的 1 至 24 字单行文字")
+            actor["name"] = name
+    _, changes, diff = store.diff({k: raw[k] for k in data}, data)
     return raw, changes, diff
 
 

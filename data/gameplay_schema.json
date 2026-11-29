@@ -1,6 +1,6 @@
 {
   "camp_npcs": {
-    "base": [
+    "neighbors": [
       {
         "id": "string",
         "name": "string",
@@ -16,106 +16,6 @@
         "hat": "string",
         "habitat": "string",
         "unlock_camp": "int",
-        "greet_verb": "string",
-        "anim_kind": "string",
-        "gift_label": "string",
-        "gift_cost": {
-          "*": "int"
-        },
-        "gift_name": "string",
-        "wish_icon": "string",
-        "token_reward": {
-          "*": "int"
-        },
-        "wish_reward": {
-          "*": "int"
-        },
-        "moment_reward": {
-          "*": "int"
-        },
-        "clue": "string",
-        "bio": "string",
-        "bond_note": "string",
-        "habit": "string",
-        "moments": {
-          "rainbow?": {
-            "label": "string",
-            "line": "string"
-          },
-          "summer_sun?": {
-            "label": "string",
-            "line": "string"
-          },
-          "occasion": {
-            "label": "string",
-            "line": "string"
-          },
-          "light_snow?": {
-            "label": "string",
-            "line": "string"
-          },
-          "full_moon?": {
-            "label": "string",
-            "line": "string"
-          },
-          "blood_moon?": {
-            "label": "string",
-            "line": "string"
-          },
-          "fireflies?": {
-            "label": "string",
-            "line": "string"
-          },
-          "meteors?": {
-            "label": "string",
-            "line": "string"
-          },
-          "rain?": {
-            "label": "string",
-            "line": "string"
-          },
-          "fog?": {
-            "label": "string",
-            "line": "string"
-          }
-        },
-        "greetings": {
-          "clear": "string",
-          "rain": "string",
-          "snow": "string",
-          "fog?": "string",
-          "summer_sun?": "string",
-          "rainbow?": "string",
-          "evening?": "string",
-          "late_night?": "string",
-          "repeat": "string",
-          "full_moon?": "string",
-          "blood_moon?": "string",
-          "fireflies?": "string",
-          "meteors?": "string"
-        },
-        "gift_reply": "string",
-        "wish_reply": "string"
-      }
-    ],
-    "extra": [
-      {
-        "id": "string",
-        "name": "string",
-        "title": "string",
-        "group": "string",
-        "facility": "string",
-        "facility_label": "string",
-        "villager_role": "string",
-        "archetype": "string",
-        "garment": "string",
-        "tunic": "string",
-        "accent": "string",
-        "hat": "string",
-        "habitat": "string",
-        "unlock_camp": "int",
-        "home_venue": "string",
-        "sleep_hour": "float",
         "greet_verb": "string",
         "anim_kind": "string",
         "gift_label": "string",
@@ -142,16 +42,21 @@
           "rain": "string",
           "snow": "string",
           "fog?": "string",
-          "evening?": "string",
-          "repeat": "string",
           "summer_sun?": "string",
+          "rainbow?": "string",
+          "evening?": "string",
+          "late_night?": "string",
+          "repeat": "string",
           "full_moon?": "string",
+          "blood_moon?": "string",
           "fireflies?": "string",
-          "late_night?": "string"
+          "meteors?": "string"
         },
         "gift_reply": "string",
         "wish_reply": "string",
-        "play": {
+        "home_venue?": "string",
+        "sleep_hour?": "float",
+        "play?": {
           "label": "string",
           "kind": "string",
           "great_tag": "string",
@@ -165,7 +70,7 @@
             "*": "int"
           }
         },
-        "favor": {
+        "favor?": {
           "label": "string",
           "cost": {
             "*": "int"
@@ -175,6 +80,17 @@
           },
           "reply": "string"
         },
+        "venue_acts?": {
+          "*": {
+            "verb": "string",
+            "line": "string",
+            "repeat": "string",
+            "reward": {
+              "*": "int"
+            }
+          }
+        },
+        "nocturnal?": "bool",
         "routine": {
           "morning": {
             "venue": "string",
@@ -193,63 +109,59 @@
             "activity": "string"
           }
         },
-        "venue_acts": {
-          "storehouse?": {
-            "verb": "string",
-            "line": "string",
-            "repeat": "string",
-            "reward": {
-              "*": "int"
-            }
-          },
-          "courtyard?": {
-            "verb": "string",
-            "line": "string",
-            "repeat": "string",
-            "reward": {
-              "*": "int"
-            }
-          },
-          "residence?": {
-            "verb": "string",
-            "line": "string",
-            "repeat": "string",
-            "reward": {
-              "*": "int"
-            }
-          },
-          "teahouse?": {
-            "verb": "string",
-            "line": "string",
-            "repeat": "string",
-            "reward": {
-              "*": "int"
-            }
-          },
-          "dojo?": {
-            "verb": "string",
-            "line": "string",
-            "repeat": "string",
-            "reward": {
-              "*": "int"
-            }
-          },
-          "shrine?": {
-            "verb": "string",
-            "line": "string",
-            "repeat": "string",
-            "reward": {
-              "*": "int"
-            }
+        "bond_lines": [
+          "string"
+        ],
+        "moments?": {
+          "*": {
+            "label": "string",
+            "line": "string"
           }
         },
-        "nocturnal?": "bool"
+        "lesson?": {
+          "label": "string",
+          "cost": {
+            "*": {
+              "$number": "int",
+              "min": 1,
+              "max": 999999
+            }
+          },
+          "tea_cost": {
+            "$number": "int",
+            "min": 0,
+            "max": 20
+          },
+          "great_tag": "string",
+          "good_tag": "string",
+          "great_line": "string",
+          "good_line": "string",
+          "great_reward": {
+            "*": {
+              "$number": "int",
+              "min": 1,
+              "max": 999999
+            }
+          },
+          "good_reward": {
+            "*": {
+              "$number": "int",
+              "min": 1,
+              "max": 999999
+            }
+          }
+        }
       }
     ],
-    "bond_lines": {
-      "*": [
-        "string"
-      ]
+    "venue_defaults": {
+      "*": {
+        "verb": "string",
+        "line": "string",
+        "repeat": "string",
+        "reward": {
+          "*": "int"
+        }
+      }
     },
     "news_lines": {
       "*": {
@@ -257,46 +169,6 @@
         "匠师": "string",
         "长者": "string",
         "灵伴": "string"
-      }
-    },
-    "extra_moments": {
-      "*": {
-        "full_moon?": {
-          "label": "string",
-          "line": "string"
-        },
-        "rain?": {
-          "label": "string",
-          "line": "string"
-        },
-        "summer_sun?": {
-          "label": "string",
-          "line": "string"
-        },
-        "light_snow?": {
-          "label": "string",
-          "line": "string"
-        },
-        "rainbow?": {
-          "label": "string",
-          "line": "string"
-        },
-        "fog?": {
-          "label": "string",
-          "line": "string"
-        },
-        "meteors?": {
-          "label": "string",
-          "line": "string"
-        },
-        "fireflies?": {
-          "label": "string",
-          "line": "string"
-        },
-        "blood_moon?": {
-          "label": "string",
-          "line": "string"
-        }
       }
     },
     "weather_moments": {
@@ -351,66 +223,6 @@
         "metal_speed_bonus": "float",
         "expedition_bonus_mat": "int",
         "line": "string"
-      }
-    },
-    "play_games": {
-      "*": {
-        "label": "string",
-        "kind": "string",
-        "great_tag": "string",
-        "great_line": "string",
-        "great_reward": {
-          "*": "int"
-        },
-        "good_tag": "string",
-        "good_line": "string",
-        "good_reward": {
-          "*": "int"
-        }
-      }
-    },
-    "daily_favors": {
-      "*": {
-        "label": "string",
-        "cost": {
-          "*": "int"
-        },
-        "reward": {
-          "*": "int"
-        },
-        "reply": "string"
-      }
-    },
-    "routines": {
-      "*": {
-        "morning": {
-          "venue": "string",
-          "activity": "string"
-        },
-        "midday": {
-          "venue": "string",
-          "activity": "string"
-        },
-        "evening": {
-          "venue": "string",
-          "activity": "string"
-        },
-        "night": {
-          "venue": "string",
-          "activity": "string"
-        }
-      }
-    },
-    "venue_interactions": {
-      "*": {
-        "*": {
-          "verb": "string",
-          "line": "string",
-          "repeat": "string",
-          "reward": {
-            "*": "int"
-          }
-        }
       }
     },
     "venues": {
@@ -520,41 +332,6 @@
         }
       }
     },
-    "npc_lessons": {
-      "*": {
-        "label": "string",
-        "cost": {
-          "*": {
-            "$number": "int",
-            "min": 1,
-            "max": 999999
-          }
-        },
-        "tea_cost": {
-          "$number": "int",
-          "min": 0,
-          "max": 20
-        },
-        "great_tag": "string",
-        "good_tag": "string",
-        "great_line": "string",
-        "good_line": "string",
-        "great_reward": {
-          "*": {
-            "$number": "int",
-            "min": 1,
-            "max": 999999
-          }
-        },
-        "good_reward": {
-          "*": {
-            "$number": "int",
-            "min": 1,
-            "max": 999999
-          }
-        }
-      }
-    },
     "rumor_fallbacks": [
       "string"
     ]
@@ -584,7 +361,10 @@
         "codex_short": "string",
         "codex_source": "string",
         "codex_order": "int",
-        "icon_id?": "string"
+        "icon_id?": "string",
+        "effect_args?": {
+          "*": "int"
+        }
       }
     ],
     "curio_sets": [
@@ -733,7 +513,6 @@
         "atk_step": "float",
         "color": "string",
         "skill": "string",
-        "detail": "string",
         "material": "string"
       }
     ],
@@ -1167,7 +946,9 @@
           }
         ],
         "codex_source": "string",
-        "codex_short": "string"
+        "codex_short": "string",
+        "name": "string",
+        "desc": "string"
       }
     ],
     "inscription_tier_costs": [
@@ -1196,7 +977,9 @@
         "subtitle": "string",
         "mats": [
           "string"
-        ]
+        ],
+        "name": "string",
+        "desc": "string"
       }
     ],
     "doctrine_level_costs": [
@@ -1268,7 +1051,9 @@
           }
         },
         "codex_source": "string",
-        "codex_short": "string"
+        "codex_short": "string",
+        "name": "string",
+        "desc": "string"
       }
     ],
     "modifiers": {

@@ -830,13 +830,13 @@ func _draw_back_overlay() -> void:
 		if not unlocked:
 			if font != null:
 				var tag := GameText.npc_interactions("camp_neighbors_stage.draw_back_overlay.tag") % int(info.get("unlock_camp", 6))
-				var tw := font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+				var tw := Typography.text_width(font, tag, 10)
 				var tr := Rect2(floorf(foot.x - tw * 0.5 - 7.0), floorf(foot.y - 11.0), tw + 14.0, 17.0)
 				ov.draw_rect(Rect2(tr.position + Vector2(0.0, 2.0), tr.size), Color(0.06, 0.04, 0.02, 0.34))
 				ov.draw_rect(tr, Color("473121e6"))
 				ov.draw_rect(Rect2(tr.position.x + 2.0, tr.position.y, tr.size.x - 4.0, 1.5), Color(0.92, 0.78, 0.52, 0.36))
 				ov.draw_rect(Rect2(floorf(tr.position.x + tr.size.x * 0.5 - 1.5), tr.position.y + 1.0, 3.0, 1.5), GOLD)
-				ov.draw_string(font, Vector2(tr.position.x + 7.0, tr.position.y + 12.0), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("e8d6b8", 0.92))
+				Typography.draw_text(ov, font, Vector2(tr.position.x + 7.0, tr.position.y + 12.0), tag, 10, Color("e8d6b8", 0.92))
 			continue
 		var sid := String(id)
 		var is_sel := sid == selected_id
@@ -926,7 +926,7 @@ func _draw_front_overlay() -> void:
 			var nid := String(b.get("npc_id", ""))
 			var foot: Vector2 = _foot_points.get(nid, size * 0.5)
 			var txt := String(b.get("text", ""))
-			var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+			var tw := Typography.text_width(font, txt, 12)
 			var bw := tw + 26.0
 			var bh := 26.0
 			var max_x := size.x - (drawer_width + 24.0 if drawer_open else 16.0) - bw
@@ -950,7 +950,7 @@ func _draw_front_overlay() -> void:
 			var seal_c := Color(0.70, 0.24, 0.18, 0.94 * fade) if bool(b.get("heart", false)) else Color(0.78, 0.58, 0.26, 0.90 * fade)
 			ov.draw_rect(Rect2(bx + 7.0, by + 10.0, 5.0, 5.0), seal_c)
 			ov.draw_rect(Rect2(bx + 8.5, by + 11.5, 2.0, 2.0), Color(0.98, 0.94, 0.84, 0.80 * fade))
-			ov.draw_string(font, Vector2(bx + 17.0, by + 17.5), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.20, 0.16, 0.12, fade))
+			Typography.draw_text(ov, font, Vector2(bx + 17.0, by + 17.5), txt, 12, Color(0.20, 0.16, 0.12, fade))
 
 		# 4. Floating bond / reward popups
 		for pop in _popups:
@@ -958,10 +958,10 @@ func _draw_front_overlay() -> void:
 			var alpha := minf(1.0, frac * 6.0) * clampf((1.0 - frac) * 2.5, 0.0, 1.0)
 			var ppos := Vector2(pop.pos) - Vector2(0.0, frac * 24.0)
 			var txt := String(pop.text)
-			var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+			var tw := Typography.text_width(font, txt, 12)
 			var col := Color("f5745e") if bool(pop.get("negative", false)) else (GOLD_HI if bool(pop.get("special", false)) else Color("ffdfb0"))
-			ov.draw_string(font, Vector2(ppos.x - tw * 0.5 + 1.0, ppos.y + 1.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.10, 0.06, 0.03, 0.72 * alpha))
-			ov.draw_string(font, Vector2(ppos.x - tw * 0.5, ppos.y), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(col.r, col.g, col.b, alpha))
+			Typography.draw_text(ov, font, Vector2(ppos.x - tw * 0.5 + 1.0, ppos.y + 1.0), txt, 12, Color(0.10, 0.06, 0.03, 0.72 * alpha))
+			Typography.draw_text(ov, font, Vector2(ppos.x - tw * 0.5, ppos.y), txt, 12, Color(col.r, col.g, col.b, alpha))
 
 	# 5. Physical Sliding Shoji Door Hover Ajar Reveal + Vertical Edo Room Slip (ZERO resting UI buttons or arrows!)
 	_draw_shoji_door_hover(ov, font, "left", _left_ajar)

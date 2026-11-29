@@ -1,5 +1,6 @@
 @tool
 extends RefCounted
+const Typography = preload("res://scripts/views/shared/typography.gd")
 const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
 const PixelPainter = preload("res://scripts/views/shared/pixel_painter.gd")
 ## High-craft 2x NEAREST non-rectangular physical Japanese Tea-House artifact sprite library.
@@ -167,7 +168,7 @@ static func draw_action_slip(
 		var row_width := 0.0
 		for i in row.size():
 			var item: Dictionary = row[i]
-			item.width = font.get_string_size(item.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+			item.width = Typography.text_width(font, item.text, 11)
 			if item.get("icon") != null:
 				item.width += icon_size + 3.0
 			row_width += item.width + (0.0 if i == 0 else (12.0 if item.column else 7.0))
@@ -198,7 +199,7 @@ static func draw_action_slip(
 			if icon != null:
 				canvas.draw_texture_rect(icon, Rect2(floorf(cur_x), floorf(row_y + 5.0), icon_size, icon_size), false)
 				text_x += icon_size + 3.0
-			canvas.draw_string(font, Vector2(floorf(text_x), floorf(row_y + 15.0)), item.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, item.get("color", INK))
+			Typography.draw_text(canvas, font, Vector2(floorf(text_x), floorf(row_y + 15.0)), item.text, 11, item.get("color", INK))
 			cur_x += float(item.width)
 
 

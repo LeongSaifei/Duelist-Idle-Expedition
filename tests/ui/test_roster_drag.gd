@@ -50,7 +50,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	game.render(model.snapshot())
 	model.member_by_id("knight").level=5
 	game.render(model.snapshot())
-	check.call(card.status.text.begins_with("Lv.5") and card.level_badge.number.text=="5", "roster: same-width level updates immediately refresh the visible card badge")
+	check.call(card.status.text.begins_with("Lv 5") and card.level_badge.number.text=="5", "roster: same-width level updates immediately refresh the visible card badge")
 	check.call(not browser.feedback_label.visible and browser.feedback_label.tooltip_text.is_empty() and hall.has_active_celebration(), "roster: an actual level increase triggers celebration VFX while hiding duplicate text feedback")
 	# R2 & R4: Click reaction scale consistency across wide-attack heroes & Marksman, plus 5x2 layout & transition settle.
 	game._filter_roster(0)
@@ -278,7 +278,7 @@ func _test_residence_iteration2_fixes(tree: SceneTree, check: Callable) -> void:
 			"owned": true,
 			"level": 5 + i,
 			"state": "",
-			"status": "Lv.%d" % (5 + i),
+			"status": "Lv %d" % (5 + i),
 		})
 	hall.show_unrecruited_guests = false
 	hall.present_roster(game.character_library, owned_full, [], owned_full[0].visual_id)

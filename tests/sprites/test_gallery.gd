@@ -32,7 +32,7 @@ func _run() -> void:
 		check(gallery.count.text == "%d / %d" % [roles.size(), roles.size()], category + " count")
 		for role in roles:
 			gallery.select(role.id)
-			check(not gallery.traits.text.is_empty() and not gallery.skill_name.text.is_empty() and not gallery.skill_description.text.is_empty() and not gallery.advice.text.is_empty() and not gallery.story.text.is_empty(), "complete almanac entry " + str(role.id))
+			check(gallery.detail_facts.visible and not gallery.story.text.is_empty(), "complete almanac entry " + str(role.id))
 			check(gallery.preview.visual_id == role.id and gallery.preview.actor.sprite_frames != null, "select " + str(role.id))
 			if not gallery.signature_play.disabled:
 				gallery._demonstrate_signature()

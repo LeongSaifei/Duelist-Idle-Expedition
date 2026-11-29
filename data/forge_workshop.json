@@ -100,7 +100,9 @@
         }
       ],
       "codex_source": "[[term:PAGE_NAMES/forge]] [[term:RESOURCES/iron]] + [[term:RESOURCES/amber]][[term:VERBS/inscribe]]",
-      "codex_short": "重甲护体 提升[[term:STATS/hp]]与[[term:STATS/def]]（Ⅰ~Ⅲ阶）"
+      "codex_short": "重甲护体 提升[[term:STATS/hp]]与[[term:STATS/def]]（Ⅰ~Ⅲ阶）",
+      "name": "铁壁铭",
+      "desc": "用[[term:RESOURCES/iron]]和[[term:RESOURCES/amber]][[term:VERBS/inscribe]]，大幅提高[[term:STATS/hp]]和[[term:STATS/def]]。"
     },
     {
       "id": "gale",
@@ -125,7 +127,9 @@
         }
       ],
       "codex_source": "[[term:PAGE_NAMES/forge]] [[term:RESOURCES/hide]] + [[term:RESOURCES/wood]][[term:VERBS/inscribe]]",
-      "codex_short": "轻锋疾进 缩短[[term:STATS/spd]]间隔与移速"
+      "codex_short": "轻锋疾进 缩短[[term:STATS/spd]]间隔与移速",
+      "name": "疾风铭",
+      "desc": "用[[term:RESOURCES/hide]]和[[term:RESOURCES/wood]][[term:VERBS/inscribe]]，加快出手速度并提高移速。"
     },
     {
       "id": "farshot",
@@ -150,7 +154,9 @@
         }
       ],
       "codex_source": "[[term:PAGE_NAMES/forge]] [[term:RESOURCES/wood]] + [[term:RESOURCES/dust]][[term:VERBS/inscribe]]",
-      "codex_short": "远望贯空 延展[[term:STATS/range]]与[[term:STATS/atk]]"
+      "codex_short": "远望贯空 延展[[term:STATS/range]]与[[term:STATS/atk]]",
+      "name": "穿云铭",
+      "desc": "用[[term:RESOURCES/wood]]和[[term:RESOURCES/dust]][[term:VERBS/inscribe]]，提高[[term:STATS/range]]和[[term:STATS/atk]]。"
     },
     {
       "id": "ember",
@@ -178,7 +184,9 @@
         }
       ],
       "codex_source": "[[term:PAGE_NAMES/forge]] [[term:RESOURCES/dust]] + [[term:RESOURCES/iron]][[term:VERBS/inscribe]]",
-      "codex_short": "炽焰广域 [[term:VERBS/enhance]][[term:STATS/atk]]与法术溅射"
+      "codex_short": "炽焰广域 [[term:VERBS/enhance]][[term:STATS/atk]]与法术溅射",
+      "name": "炎纹铭",
+      "desc": "用[[term:RESOURCES/dust]]和[[term:RESOURCES/iron]][[term:VERBS/inscribe]]，提高[[term:STATS/atk]]并扩大溅射范围。没有溅射时，改为额外提高[[term:STATS/atk]]。"
     },
     {
       "id": "poise",
@@ -203,7 +211,9 @@
         }
       ],
       "codex_source": "[[term:PAGE_NAMES/forge]] [[term:RESOURCES/ash]] + [[term:RESOURCES/hide]][[term:VERBS/inscribe]]",
-      "codex_short": "收招更快，[[term:STATS/atk]]提高"
+      "codex_short": "收招更快，[[term:STATS/atk]]提高",
+      "name": "迅斩铭",
+      "desc": "用[[term:RESOURCES/ash]]和[[term:RESOURCES/hide]][[term:VERBS/inscribe]]，缩短出手后的收招时间，并提高[[term:STATS/atk]]。"
     },
     {
       "id": "vow",
@@ -228,7 +238,9 @@
         }
       ],
       "codex_source": "[[term:PAGE_NAMES/forge]] [[term:RESOURCES/amber]] + [[term:RESOURCES/ash]][[term:VERBS/inscribe]]",
-      "codex_short": "攻守兼修 均衡增益[[term:STATS/hp]]与[[term:STATS/atk]]"
+      "codex_short": "攻守兼修 均衡增益[[term:STATS/hp]]与[[term:STATS/atk]]",
+      "name": "护心铭",
+      "desc": "用[[term:RESOURCES/amber]]和[[term:RESOURCES/ash]][[term:VERBS/inscribe]]，提高[[term:STATS/hp]]和[[term:STATS/atk]]。"
     }
   ],
   "inscription_tier_costs": [
@@ -258,7 +270,9 @@
       "mats": [
         "iron",
         "wood"
-      ]
+      ],
+      "name": "装备强化",
+      "desc": "每级使全团[[term:DOCTRINES/tempering]]（+1 至 +10）的属性加成提高 10%，[[term:RESOURCES/gold]]消耗减少 4%。"
     },
     {
       "id": "smelting",
@@ -266,7 +280,9 @@
       "mats": [
         "iron",
         "dust"
-      ]
+      ],
+      "name": "熔炉提纯",
+      "desc": "[[level:2]] 和 [[level:4]] 改善[[term:VERBS/smelt]]比例。每级使职业专属材料产出增加 8%。"
     },
     {
       "id": "engraving",
@@ -274,7 +290,9 @@
       "mats": [
         "hide",
         "ash"
-      ]
+      ],
+      "name": "刀铭工艺",
+      "desc": "每级提高已佩带[[term:FORGE_STATIONS/inscriptions]]的效果 10%，[[term:VERBS/salvage]]返料比例增加 5 个百分点。"
     },
     {
       "id": "provisions",
@@ -282,7 +300,9 @@
       "mats": [
         "amber",
         "wood"
-      ]
+      ],
+      "name": "药油调制",
+      "desc": "每级提高[[term:FORGE_STATIONS/oils]]效果 8%。[[level:2]] 时每瓶用于 4 场胜利，[[level:5]] 时用于 5 场。"
     }
   ],
   "doctrine_level_costs": [
@@ -332,7 +352,9 @@
         "atk_pct": 0.14
       },
       "codex_source": "[[term:PAGE_NAMES/forge]]调配 [[term:PAGE_NAMES/shop]][[term:SHOP_STATIONS/daily]]",
-      "codex_short": "全队[[term:STATS/atk]] +14%（按胜场计次）"
+      "codex_short": "全队[[term:STATS/atk]] +14%（按胜场计次）",
+      "name": "磨刀油",
+      "desc": "涂在武器上，提高整支队伍的[[term:STATS/atk]]力。"
     },
     {
       "id": "ironwax",
@@ -349,7 +371,9 @@
         "armor": 4.0
       },
       "codex_source": "[[term:PAGE_NAMES/forge]]调配 [[term:PAGE_NAMES/shop]][[term:SHOP_STATIONS/daily]]",
-      "codex_short": "全队[[term:STATS/hp]] +16% [[term:STATS/def]] +4"
+      "codex_short": "全队[[term:STATS/hp]] +16% [[term:STATS/def]] +4",
+      "name": "护甲蜡",
+      "desc": "涂在甲胄上，提高整支队伍的[[term:STATS/hp]]和[[term:STATS/def]]。"
     },
     {
       "id": "windbalm",
@@ -365,8 +389,10 @@
         "interval_red": 0.1,
         "move_speed_add": 0.2
       },
-      "codex_source": "[[term:PAGE_NAMES/forge]]调配 [[term:CAMPFIRE_NAME]] Lv.2",
-      "codex_short": "出手间隔 −10% 移速 +0.2"
+      "codex_source": "[[term:PAGE_NAMES/forge]]调配 [[term:CAMPFIRE_NAME]] [[level:2]]",
+      "codex_short": "出手间隔 −10% 移速 +0.2",
+      "name": "疾行膏",
+      "desc": "涂在护腕与护腿上，加快全队[[term:STATS/spd]]和移速。"
     },
     {
       "id": "vermilion",
@@ -383,8 +409,10 @@
         "hp_pct": 0.12,
         "range_add": 0.2
       },
-      "codex_source": "[[term:PAGE_NAMES/forge]]调配 [[term:CAMPFIRE_NAME]] Lv.2",
-      "codex_short": "全队攻防 +12% [[term:STATS/range]] +0.2"
+      "codex_source": "[[term:PAGE_NAMES/forge]]调配 [[term:CAMPFIRE_NAME]] [[level:2]]",
+      "codex_short": "全队攻防 +12% [[term:STATS/range]] +0.2",
+      "name": "破阵油",
+      "desc": "同时提高全队攻防和[[term:STATS/range]]，适合攻坚区域决斗。"
     }
   ],
   "modifiers": {

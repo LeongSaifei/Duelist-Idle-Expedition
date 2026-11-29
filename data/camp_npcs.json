@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "base": [
+  "neighbors": [
     {
       "id": "innkeeper_osuzu",
       "group": "町民",
@@ -33,7 +33,7 @@
       },
       "clue": "常在居所门廊清扫迎客。",
       "bio": "守着居所十余载的利落女将，众人的冷暖饭食全记心头。",
-      "bond_note": "「守着这盏暖灯听你们归来，比远行更踏实。」",
+      "bond_note": "“守着这盏暖灯听你们归来，比远行更踏实。”",
       "habit": "晴扫门廊，夏撑青伞，暮点暖灯。",
       "moments": {
         "rainbow": {
@@ -62,8 +62,85 @@
       },
       "gift_reply": "松木干爽耐烧，你可真贴心！",
       "wish_reply": "正愁明早没柴，团长送得真及时！",
-      "name": "阿铃",
-      "title": "万屋女将"
+      "name": "铃子",
+      "title": "万屋女将",
+      "routine": {
+        "morning": {
+          "venue": "residence",
+          "activity": "大堂扫尘通风"
+        },
+        "midday": {
+          "venue": "residence",
+          "activity": "晒被通风理客房"
+        },
+        "evening": {
+          "venue": "residence",
+          "activity": "拨亮暖灯温姜汤"
+        },
+        "night": {
+          "venue": "veranda",
+          "activity": "茶亭收盏理茶器"
+        }
+      },
+      "bond_lines": [
+        "初来乍到？先进屋喝口热茶。",
+        "又见面啦，房里给你留了灯。",
+        "你一回来，这店就暖了。",
+        "茶续上了，慢慢喝。",
+        "别光站着，坐下歇歇。"
+      ],
+      "play": {
+        "label": "猜新茶香",
+        "kind": "tea_guess",
+        "great_tag": "一口识茶",
+        "great_line": "哇，团长竟猜中是头采焙茶！",
+        "great_reward": {
+          "gold": 18
+        },
+        "good_tag": "茶韵相投",
+        "good_line": "茶香清甜，陪我试新茶最开心啦。",
+        "good_reward": {
+          "gold": 10
+        }
+      },
+      "favor": {
+        "label": "补绣坐垫",
+        "cost": {
+          "hide": 1
+        },
+        "reward": {
+          "gold": 32,
+          "wood": 10
+        },
+        "reply": "新皮垫耐坐多了，茶资请收下！"
+      },
+      "venue_acts": {
+        "storehouse": {
+          "verb": "帮点柴薪",
+          "line": "理出几捆干松柴，添进库垛。",
+          "repeat": "库里柴薪码齐了，安心。",
+          "reward": {
+            "wood": 15
+          }
+        },
+        "residence": {
+          "verb": "同晒棉被",
+          "line": "趁好风抖净被褥，今晚好眠。",
+          "repeat": "灶上温着热米汤，随时喝。",
+          "reward": {
+            "wood": 15
+          }
+        },
+        "shop": {
+          "verb": "理账盘货",
+          "line": "货架理齐了，赏你份茶钱！",
+          "repeat": "商铺货足，老熟客照价折。",
+          "reward": {
+            "gold": 22,
+            "wood": 10
+          }
+        }
+      }
     },
     {
       "id": "blacksmith_genzo",
@@ -97,7 +174,7 @@
       },
       "clue": "整日在锻造坊前挥锤锻铁。",
       "bio": "寡言却永不熄火的老铁匠，锤声从清晨敲到日落。",
-      "bond_note": "「好刃靠千锤后的韧劲，你的旅团便有这股铁性。」",
+      "bond_note": "“好刃靠千锤后的韧劲，你的旅团便有这股铁性。”",
       "habit": "白日铁砧飞火，遇雨麻利盖炭避檐。",
       "moments": {
         "light_snow": {
@@ -127,7 +204,111 @@
       "gift_reply": "好铁！我正想打副新护手。",
       "wish_reply": "正缺这批粗铁，手痒得很呐！",
       "name": "源藏",
-      "title": "炉火铁匠"
+      "title": "炉火铁匠",
+      "routine": {
+        "morning": {
+          "venue": "storehouse",
+          "activity": "挑拣粗铁矿坯"
+        },
+        "midday": {
+          "venue": "dojo",
+          "activity": "检视兵刃卷口"
+        },
+        "evening": {
+          "venue": "teahouse",
+          "activity": "歇锤饮碗粗茶"
+        },
+        "night": {
+          "venue": "storehouse",
+          "activity": "封好铁箱查余火"
+        }
+      },
+      "bond_lines": [
+        "嗯。要打铁？先说清楚。",
+        "来了？炉子正热着。",
+        "你来，这炉火都旺三分。",
+        "别碰砧子，烫手。",
+        "风箱，帮我拉两下。"
+      ],
+      "play": {
+        "label": "试锻一锤",
+        "kind": "forge_strike",
+        "great_tag": "金石清鸣",
+        "great_line": "铛——火星笔直，绝佳的一锤！",
+        "great_reward": {
+          "iron": 1,
+          "gold": 10
+        },
+        "good_tag": "火候稳当",
+        "good_line": "落锤不偏不倚，好臂力！",
+        "good_reward": {
+          "gold": 12
+        }
+      },
+      "favor": {
+        "label": "添炉松炭",
+        "cost": {
+          "wood": 15
+        },
+        "reward": {
+          "iron": 2,
+          "gold": 12
+        },
+        "reply": "火旺铁熟，这俩铁锭带走！"
+      },
+      "lesson": {
+        "label": "请教淬火",
+        "cost": {
+          "iron": 1
+        },
+        "tea_cost": 1,
+        "great_tag": "火候顿悟",
+        "good_tag": "熟稔锻理",
+        "great_line": "青白火色落水，淬锋摸着门道了！",
+        "good_line": "铁性刚柔并济，多看炉火自有数。",
+        "great_reward": {
+          "iron": 2,
+          "gold": 18
+        },
+        "good_reward": {
+          "gold": 22
+        }
+      },
+      "venue_acts": {
+        "storehouse": {
+          "verb": "挑拣好铁",
+          "line": "架底藏着块好粗铁，留给你。",
+          "repeat": "铁锭堆稳了，随时开炉。",
+          "reward": {
+            "iron": 1
+          }
+        },
+        "teahouse": {
+          "verb": "论器评客",
+          "line": "那新客虎口茧厚，是把好手。",
+          "repeat": "喝完粗茶，咱回炉坊敲铁。",
+          "reward": {
+            "gold": 20
+          }
+        },
+        "dojo": {
+          "verb": "试刃磨锋",
+          "line": "替刀刃校了重心，挥着顺手三分。",
+          "repeat": "兵刃无卷口，尽管上场切磋。",
+          "reward": {
+            "iron": 1
+          }
+        },
+        "forge": {
+          "verb": "拉风箱助锻",
+          "line": "火色正好！这锭好铁归你。",
+          "repeat": "炉火正旺，随时来打装备。",
+          "reward": {
+            "iron": 1,
+            "gold": 16
+          }
+        }
+      }
     },
     {
       "id": "storyteller_soan",
@@ -161,7 +342,7 @@
       },
       "clue": "常在本阵前院摇扇说古。",
       "bio": "银发博学的老说书人，摇着折扇讲遍三境旧闻奇谈。",
-      "bond_note": "「最盼写进竹简的，是这座营地长成城郭的岁月。」",
+      "bond_note": "“最盼写进竹简的，是这座营地长成城郭的岁月。”",
       "habit": "晴摇折扇，寒早归屋，望夜赏月。",
       "moments": {
         "full_moon": {
@@ -195,8 +376,84 @@
       },
       "gift_reply": "茶汤清亮回甘，今日定讲个痛快！",
       "wish_reply": "老夫正惦记这口新茶。坐，一起喝。",
-      "name": "宗安翁",
-      "title": "说书长者"
+      "name": "宗安",
+      "title": "说书长者",
+      "routine": {
+        "morning": {
+          "venue": "teahouse",
+          "activity": "晨开折扇备茶话"
+        },
+        "midday": {
+          "venue": "teahouse",
+          "activity": "品评来客风骨"
+        },
+        "evening": {
+          "venue": "courtyard",
+          "activity": "赏暮色记营地志"
+        },
+        "night": {
+          "venue": "teahouse",
+          "activity": "馆中灯下倚几眠"
+        }
+      },
+      "bond_lines": [
+        "新面孔？坐，听老夫一段。",
+        "上回讲到哪儿了？",
+        "老友来了，今日讲压箱底的。",
+        "莫急，下回分解。",
+        "这茶，配故事正好。"
+      ],
+      "play": {
+        "label": "手谈一局",
+        "kind": "go_match",
+        "great_tag": "妙手连珠",
+        "great_line": "妙啊！这一手飞压令老夫拍案！",
+        "great_reward": {
+          "gold": 20
+        },
+        "good_tag": "棋逢知音",
+        "good_line": "胜负无妨，得此清雅一局足矣。",
+        "good_reward": {
+          "wood": 12
+        }
+      },
+      "favor": {
+        "label": "换旧竹简",
+        "cost": {
+          "wood": 12
+        },
+        "reward": {
+          "dust": 1,
+          "gold": 22
+        },
+        "reply": "新竹简润手，古卷星尘赠你！"
+      },
+      "venue_acts": {
+        "teahouse": {
+          "verb": "评点群贤",
+          "line": "招贤馆藏龙卧虎，老夫替你相面。",
+          "repeat": "茶香配豪气，招贤馆越发热闹。",
+          "reward": {
+            "gold": 24
+          }
+        },
+        "residence": {
+          "verb": "灯下校简",
+          "line": "多谢扶灯，这段佳话越写越顺。",
+          "repeat": "居所夜灯暖融，最宜伏案。",
+          "reward": {
+            "gold": 22
+          }
+        },
+        "courtyard": {
+          "verb": "庭前听古",
+          "line": "折扇一展，听老夫讲段三境旧事。",
+          "repeat": "好茶配旧闻，庭院风日正好。",
+          "reward": {
+            "gold": 18
+          }
+        }
+      }
     },
     {
       "id": "shrine_kaede",
@@ -230,7 +487,7 @@
       },
       "clue": "守候在功绩阁鸟居前的清雅巫女。",
       "bio": "拂拭绘马、记刻功勋的守阁巫女，晨昏皆从容守礼。",
-      "bond_note": "「每枚绘马皆刻旅团足迹，愿风雪温柔待你们。」",
+      "bond_note": "“每枚绘马皆刻旅团足迹，愿风雪温柔待你们。”",
       "habit": "晨扫青阶，夏夜赏萤，望夜观月。",
       "moments": {
         "fireflies": {
@@ -260,7 +517,111 @@
       "gift_reply": "好干净的星尘，正好擦一擦铜铃。",
       "wish_reply": "正需星尘净坛，有劳团长挂心！",
       "name": "枫",
-      "title": "守阁巫女"
+      "title": "守阁巫女",
+      "routine": {
+        "morning": {
+          "venue": "shrine",
+          "activity": "晨拂绘马阁青阶"
+        },
+        "midday": {
+          "venue": "shrine",
+          "activity": "检点绘马阁星尘"
+        },
+        "evening": {
+          "venue": "shrine",
+          "activity": "焚安神清香整理绘马"
+        },
+        "night": {
+          "venue": "shrine",
+          "activity": "绘马阁内静夜安眠"
+        }
+      },
+      "bond_lines": [
+        "初次相见，请多指教。",
+        "今日也来拂尘吗？",
+        "有你在，绘马都更亮了。",
+        "铃声轻响，愿你安好。",
+        "嘘，阁内要静些哦。"
+      ],
+      "play": {
+        "label": "摇御神签",
+        "kind": "omikuji",
+        "great_tag": "御神 大吉",
+        "great_line": "大吉！清风送瑞，万事顺遂无虞。",
+        "great_reward": {
+          "dust": 1,
+          "gold": 12
+        },
+        "good_tag": "御神 中吉",
+        "good_line": "中吉之签，平顺安宁即是福缘。",
+        "good_reward": {
+          "gold": 12
+        }
+      },
+      "favor": {
+        "label": "换绘马木",
+        "cost": {
+          "wood": 14
+        },
+        "reward": {
+          "dust": 2,
+          "gold": 14
+        },
+        "reply": "新绘马清香，星尘聊表谢意。"
+      },
+      "lesson": {
+        "label": "习净坛礼",
+        "cost": {
+          "wood": 10
+        },
+        "tea_cost": 1,
+        "great_tag": "清心合鸣",
+        "good_tag": "执铃端正",
+        "great_line": "铃音清越，阁前绘马随风轻和。",
+        "good_line": "心静则手稳，拂尘亦是修心。",
+        "great_reward": {
+          "dust": 2,
+          "gold": 12
+        },
+        "good_reward": {
+          "dust": 1
+        }
+      },
+      "venue_acts": {
+        "storehouse": {
+          "verb": "归置星尘",
+          "line": "匣边散了些星尘，我都收好了。",
+          "repeat": "星尘匣已封好防潮。",
+          "reward": {
+            "dust": 1
+          }
+        },
+        "teahouse": {
+          "verb": "奉香静气",
+          "line": "焚一缕清檀，愿来客皆怀赤诚。",
+          "repeat": "炉香袅袅，宾客神色舒展。",
+          "reward": {
+            "dust": 1
+          }
+        },
+        "courtyard": {
+          "verb": "同扫青阶",
+          "line": "谢你共扫落花，愿今日顺遂。",
+          "repeat": "石阶净朗，风声都清脆几分。",
+          "reward": {
+            "gold": 18
+          }
+        },
+        "shrine": {
+          "verb": "拂尘挂绘马",
+          "line": "绘马高悬，清铃送福！",
+          "repeat": "绘马轻摆，一路顺遂。",
+          "reward": {
+            "dust": 1,
+            "gold": 14
+          }
+        }
+      }
     },
     {
       "id": "child_komame",
@@ -293,8 +654,8 @@
         "gold": 12
       },
       "clue": "常在居所门前举风车奔跑。",
-      "bio": "营地最有朝气的小家伙，常跟着柴犬小珀满街追风。",
-      "bond_note": "「等我长高了，也要背着木剑跟团长去远征！」",
+      "bio": "营地最有朝气的小家伙，常跟着柴犬[[term:NPC_NAMES/pet_kohaku]]满街追风。",
+      "bond_note": "“等我长高了，也要背着木剑跟团长去远征！”",
       "habit": "晴追风车，雨后踩水，入夜早睡。",
       "moments": {
         "rainbow": {
@@ -315,20 +676,96 @@
         }
       },
       "greetings": {
-        "clear": "团长你看，小珀都快追不上我啦！",
+        "clear": "团长你看，[[term:NPC_NAMES/pet_kohaku]]都快追不上我啦！",
         "rain": "等雨停了我第一个冲出去看彩虹！",
         "snow": "穿好红棉袄啦，咱们堆小雪人吧！",
         "fog": "雾太大，我乖乖在门廊转风车！",
         "summer_sun": "呼呼——夏天的小风车转得真快！",
         "rainbow": "快看快看，天上挂着大彩虹呀！",
         "fireflies": "嘿咻，别吓跑那只亮晶晶的萤虫！",
-        "evening": "阿铃姐喊吃饭啦，明天再来玩哦！",
+        "evening": "[[term:NPC_NAMES/innkeeper_osuzu]]姐喊吃饭啦，明天再来玩哦！",
         "repeat": "呼——风车转起来啦，哈哈！"
       },
       "gift_reply": "哇是三色团子！粉的白的我都爱！",
       "wish_reply": "馋了一上午的团子！谢谢团长！",
-      "name": "小豆",
-      "title": "风车童子"
+      "name": "豆太",
+      "title": "风车童子",
+      "routine": {
+        "morning": {
+          "venue": "courtyard",
+          "activity": "追风转四叶风车"
+        },
+        "midday": {
+          "venue": "dojo",
+          "activity": "学武者比划木剑"
+        },
+        "evening": {
+          "venue": "courtyard",
+          "activity": "暮风里收小风车"
+        },
+        "night": {
+          "venue": "residence",
+          "activity": "居所听故事安眠"
+        }
+      },
+      "bond_lines": [
+        "你是谁呀？会转风车吗？",
+        "团长！陪我玩一会嘛！",
+        "我最喜欢团长啦！",
+        "呼——风车又转啦！",
+        "嘿嘿，抓不到我！"
+      ],
+      "play": {
+        "label": "斗小风车",
+        "kind": "pinwheel_race",
+        "great_tag": "风车飞旋",
+        "great_line": "哇！你的风车转得比我还快呀！",
+        "great_reward": {
+          "wood": 16
+        },
+        "good_tag": "顺风同乐",
+        "good_line": "呼呼——两只风车一起转真好看！",
+        "good_reward": {
+          "wood": 10
+        }
+      },
+      "favor": {
+        "label": "寻宝零食",
+        "cost": {
+          "gold": 12
+        },
+        "reward": {
+          "iron": 1,
+          "wood": 14
+        },
+        "reply": "林边捡的好东西换给你！"
+      },
+      "venue_acts": {
+        "residence": {
+          "verb": "分吃团子",
+          "line": "[[term:NPC_NAMES/innkeeper_osuzu]]姐的三色团子，分你最甜的！",
+          "repeat": "吃饱团子，明早院里转风车！",
+          "reward": {
+            "gold": 16
+          }
+        },
+        "dojo": {
+          "verb": "挥木剑助威",
+          "line": "嘿哈！替旅团呐喊，旗开得胜！",
+          "repeat": "等我长高，也要上沙盘布阵！",
+          "reward": {
+            "gold": 18
+          }
+        },
+        "courtyard": {
+          "verb": "同转风车",
+          "line": "风车转成彩圈啦，接住小松果！",
+          "repeat": "院子里的风最轻快啦！",
+          "reward": {
+            "wood": 12
+          }
+        }
+      }
     },
     {
       "id": "watchman_tetsuzo",
@@ -362,7 +799,7 @@
       },
       "clue": "深夜提灯击柝巡遍全街的守夜人。",
       "bio": "昼伏夜出的寡言更夫，提油灯击木柝护佑营地五檐。",
-      "bond_note": "「听见平静打更声，大伙梦里安生，便是本分。」",
+      "bond_note": "“听见平静打更声，大伙梦里安生，便是本分。”",
       "habit": "深夜提灯巡街，雨雪披蓑，赤月警觉。",
       "moments": {
         "meteors": {
@@ -391,7 +828,91 @@
       "gift_reply": "好松明！雾再浓，也照得清路。",
       "wish_reply": "正愁松明见底，谢过团长雪中送炭！",
       "name": "铁造",
-      "title": "巡夜更夫"
+      "title": "巡夜更夫",
+      "routine": {
+        "morning": {
+          "venue": "storehouse",
+          "activity": "交班查验库门锁"
+        },
+        "midday": {
+          "venue": "teahouse",
+          "activity": "檐角打盹歇脚"
+        },
+        "evening": {
+          "venue": "dojo",
+          "activity": "巡检道场夜灯芯"
+        },
+        "night": {
+          "venue": "courtyard",
+          "activity": "提灯击柝巡长街"
+        }
+      },
+      "bond_lines": [
+        "夜里少出门，当心火烛。",
+        "又来了？长街一切平安。",
+        "有你在营里，我巡得踏实。",
+        "笃、笃——平安无事。",
+        "灯芯短了，我去剪剪。"
+      ],
+      "play": {
+        "label": "合敲木柝",
+        "kind": "clapper_rhythm",
+        "great_tag": "梆声清越",
+        "great_line": "笃笃笃！节奏分毫不差，真利落。",
+        "great_reward": {
+          "wood": 16
+        },
+        "good_tag": "稳步同巡",
+        "good_line": "梆声沉稳，整条街听着都踏实。",
+        "good_reward": {
+          "gold": 10
+        }
+      },
+      "favor": {
+        "label": "换巡夜鞋",
+        "cost": {
+          "hide": 1
+        },
+        "reward": {
+          "wood": 18,
+          "gold": 20
+        },
+        "reply": "新皮靴防滑耐走，谢过团长！"
+      },
+      "venue_acts": {
+        "storehouse": {
+          "verb": "清点钥匙",
+          "line": "铜锁闩实，顺道拾了些散钱。",
+          "repeat": "库门锁稳，放心去忙。",
+          "reward": {
+            "gold": 22
+          }
+        },
+        "teahouse": {
+          "verb": "打听街闻",
+          "line": "过路客说关隘松了，赠点茶资。",
+          "repeat": "歇过这刻，天黑再去巡街。",
+          "reward": {
+            "gold": 20
+          }
+        },
+        "dojo": {
+          "verb": "拨亮战灯",
+          "line": "四角风灯芯剪齐了，晚练亮堂。",
+          "repeat": "夜练留意脚下，别磕着木沿。",
+          "reward": {
+            "gold": 20
+          }
+        },
+        "courtyard": {
+          "verb": "同行巡院",
+          "line": "四下平安无虞，赏钱分你买茶。",
+          "repeat": "平安无事，夜里尽管安睡。",
+          "reward": {
+            "gold": 18
+          }
+        }
+      }
     },
     {
       "id": "pet_mikan",
@@ -425,7 +946,7 @@
       },
       "clue": "常在居所暖檐下打盹的胖橘猫。",
       "bio": "圆滚滚的柑橘虎斑猫，最爱在居所檐下晒日光浴。",
-      "bond_note": "「呼噜……毛茸茸脑袋埋进掌心，推来枚小铜板。」",
+      "bond_note": "“呼噜……毛茸茸脑袋埋进掌心，推来枚小铜板。”",
       "habit": "晴暖蜷檐小憩，遇雨雪即钻回室内。",
       "moments": {
         "summer_sun": {
@@ -453,7 +974,83 @@
       "gift_reply": "喵嗷！咔哧吃完小鱼绕你呼噜。",
       "wish_reply": "喵呜！叼来亮铜板推你脚边！",
       "name": "蜜柑",
-      "title": "檐下橘猫"
+      "title": "檐下橘猫",
+      "routine": {
+        "morning": {
+          "venue": "residence",
+          "activity": "居所榻榻米晒暖"
+        },
+        "midday": {
+          "venue": "storehouse",
+          "activity": "粮垛旁守鼠打盹"
+        },
+        "evening": {
+          "venue": "teahouse",
+          "activity": "炉火旁蜷尾讨鱼"
+        },
+        "night": {
+          "venue": "residence",
+          "activity": "暖炉边呼噜安睡"
+        }
+      },
+      "bond_lines": [
+        "喵？警惕地眯眼看你。",
+        "喵～蹭了蹭你的靴子。",
+        "呼噜～窝进你怀里不走了。",
+        "喵呜，尾巴卷住你手腕。",
+        "咪……翻身露出肚皮。"
+      ],
+      "play": {
+        "label": "举逗猫棒",
+        "kind": "cat_teaser",
+        "great_tag": "飞扑命中",
+        "great_line": "喵嗷！翻滚抱住羽毛呼噜不停！",
+        "great_reward": {
+          "gold": 18
+        },
+        "good_tag": "懒洋蹭手",
+        "good_line": "喵呜～拍两下蹭进你手心。",
+        "good_reward": {
+          "gold": 10
+        }
+      },
+      "favor": {
+        "label": "馋嘴小鱼",
+        "cost": {
+          "gold": 10
+        },
+        "reward": {
+          "amber": 1,
+          "gold": 14
+        },
+        "reply": "喵呜！叼来颗亮晶晶琥珀！"
+      },
+      "venue_acts": {
+        "storehouse": {
+          "verb": "巡仓捉鼠",
+          "line": "喵呜！赶走粮鼠，叼回枚铜钱！",
+          "repeat": "呼噜……粮垛上眯眼舔爪。",
+          "reward": {
+            "gold": 18
+          }
+        },
+        "teahouse": {
+          "verb": "蹭客讨鱼",
+          "line": "喵～蹭到小鱼干和赏钱啦！",
+          "repeat": "呼噜呼噜……暖炉旁眯眼。",
+          "reward": {
+            "gold": 18
+          }
+        },
+        "residence": {
+          "verb": "榻上撸猫",
+          "line": "喵呜～翻出暖肚皮惹得满堂笑！",
+          "repeat": "呼噜……蜷在阳光里不想动。",
+          "reward": {
+            "gold": 18
+          }
+        }
+      }
     },
     {
       "id": "pet_kohaku",
@@ -487,7 +1084,7 @@
       },
       "clue": "系红领巾陪孩童奔跑的柴犬。",
       "bio": "戴朱红领巾的赤色柴犬，蓬松卷尾见人就欢快摇摆。",
-      "bond_note": "「汪呜！叼着心爱木枝跑来，湿鼻子轻顶手背。」",
+      "bond_note": "“汪呜！叼着心爱木枝跑来，湿鼻子轻顶手背。”",
       "habit": "晴雪皆爱满院撒欢，夜雨乖乖入屋。",
       "moments": {
         "light_snow": {
@@ -514,8 +1111,92 @@
       },
       "gift_reply": "汪呜！叼起新皮绳邀你拔河！",
       "wish_reply": "汪汪！林边叼回一捆干木柴！",
-      "name": "小珀",
-      "title": "庭院柴犬"
+      "name": "小麦",
+      "title": "庭院柴犬",
+      "routine": {
+        "morning": {
+          "venue": "dojo",
+          "activity": "道场边摇尾看操"
+        },
+        "midday": {
+          "venue": "courtyard",
+          "activity": "砾石地撒欢叼枝"
+        },
+        "evening": {
+          "venue": "storehouse",
+          "activity": "库房前候运货车"
+        },
+        "night": {
+          "venue": "courtyard",
+          "activity": "本阵门阶卧守夜"
+        }
+      },
+      "bond_lines": [
+        "汪？歪头闻了闻你。",
+        "汪！叼着树枝跑过来。",
+        "汪汪！扑上来狂摇尾巴！",
+        "汪呜，把树枝放你脚边。",
+        "呜～用鼻尖拱你手心。"
+      ],
+      "play": {
+        "label": "抛木枝玩",
+        "kind": "dog_branch",
+        "great_tag": "凌空衔枝",
+        "great_line": "汪呜！半空叼住木枝狂摇尾！",
+        "great_reward": {
+          "wood": 16
+        },
+        "good_tag": "撒欢绕圈",
+        "good_line": "汪汪！叼回松枝轻顶你膝盖。",
+        "good_reward": {
+          "wood": 10
+        }
+      },
+      "favor": {
+        "label": "林边挖宝",
+        "cost": {
+          "gold": 10
+        },
+        "reward": {
+          "hide": 1,
+          "wood": 14
+        },
+        "reply": "汪呜！树根下刨出宝贝给你！"
+      },
+      "venue_acts": {
+        "storehouse": {
+          "verb": "助推木车",
+          "line": "汪呜！滚落的木楔叼回来啦！",
+          "repeat": "汪！守在运货木车旁摇尾。",
+          "reward": {
+            "wood": 14
+          }
+        },
+        "residence": {
+          "verb": "守门贴贴",
+          "line": "汪呜！叼来卷干净兽皮垫门槛！",
+          "repeat": "汪！歪头替大家看守大门。",
+          "reward": {
+            "hide": 1
+          }
+        },
+        "dojo": {
+          "verb": "场边助阵",
+          "line": "汪汪！绕沙盘撒欢跑，士气大振！",
+          "repeat": "汪呜！亮眼蹲在军阵旁看操。",
+          "reward": {
+            "gold": 18
+          }
+        },
+        "courtyard": {
+          "verb": "庭院抛枝",
+          "line": "汪呜！叼回木枝，还刨出干松木！",
+          "repeat": "汪！砾石地上摇尾转圈。",
+          "reward": {
+            "wood": 12
+          }
+        }
+      }
     },
     {
       "id": "tea_maiden_hotaru",
@@ -547,9 +1228,9 @@
       "moment_reward": {
         "gold": 18
       },
-      "clue": "营火达到 Lv.6 后入驻茶亭。",
+      "clue": "营火达到 [[level:6]] 后入驻茶亭。",
       "bio": "在本阵支起花茶席的温婉姑娘，随四时更替焙茶。",
-      "bond_note": "「四时茶香常在，愿团长忙里总有热茶可饮。」",
+      "bond_note": "“四时茶香常在，愿团长忙里总有热茶可饮。”",
       "habit": "晴日候茶席，夏撑粉伞，夜赏流萤。",
       "moments": {
         "rainbow": {
@@ -581,7 +1262,77 @@
       "gift_reply": "透亮的花蜜琥珀，融进新茶格外甜！",
       "wish_reply": "正想调一壶琥珀花蜜茶，多谢团长！",
       "name": "萤",
-      "title": "茶屋花娘"
+      "title": "茶屋花娘",
+      "routine": {
+        "morning": {
+          "venue": "teahouse",
+          "activity": "炭火细筛焙新茶"
+        },
+        "midday": {
+          "venue": "courtyard",
+          "activity": "采樱拾叶试新茗"
+        },
+        "evening": {
+          "venue": "teahouse",
+          "activity": "为远客布盏添香"
+        },
+        "night": {
+          "venue": "veranda",
+          "activity": "茶亭封茶罐记火"
+        }
+      },
+      "bond_lines": [
+        "欢迎光临，请先尝一盏。",
+        "今日的茶，特意为你留的。",
+        "你来了，这席茶才算圆满。",
+        "再续半盏可好？",
+        "慢些喝，小心烫。"
+      ],
+      "play": {
+        "label": "斗茶点花",
+        "kind": "tea_whisk",
+        "great_tag": "雪沫浮花",
+        "great_line": "茶沫如雪，团长好手艺！",
+        "great_reward": {
+          "amber": 1,
+          "gold": 10
+        },
+        "good_tag": "花影浮盏",
+        "good_line": "盏中清香悠长，真是雅致。",
+        "good_reward": {
+          "gold": 14
+        }
+      },
+      "favor": {
+        "label": "换茶罐料",
+        "cost": {
+          "iron": 1
+        },
+        "reward": {
+          "amber": 2,
+          "gold": 18
+        },
+        "reply": "铁罐最留香，两颗琥珀谢礼！"
+      },
+      "venue_acts": {
+        "teahouse": {
+          "verb": "试品新茗",
+          "line": "头春新茶出锅，先奉团长润喉。",
+          "repeat": "炭火正匀，满席茶香清远。",
+          "reward": {
+            "wood": 14,
+            "gold": 12
+          }
+        },
+        "courtyard": {
+          "verb": "拾花试茶",
+          "line": "接几瓣新樱焙入茶，清香极了。",
+          "repeat": "光线柔和，最宜晒茶筛叶。",
+          "reward": {
+            "gold": 18
+          }
+        }
+      }
     },
     {
       "id": "monk_genkai",
@@ -613,9 +1364,9 @@
       "moment_reward": {
         "wood": 16
       },
-      "clue": "营火达到 Lv.12 后，会来功绩阁打坐。",
+      "clue": "营火达到 [[level:12]] 后，会来功绩阁打坐。",
       "bio": "踏遍诸境慕名而来的老禅师，常于功绩阁静观古卷。",
-      "bond_note": "「心系邻里、善待草木生灵之处，灯火方能长明。」",
+      "bond_note": "“心系邻里、善待草木生灵之处，灯火方能长明。”",
       "habit": "晴读碑行禅，望夜赏月，雨雪抄卷。",
       "moments": {
         "full_moon": {
@@ -643,7 +1394,101 @@
       "gift_reply": "善哉，此沉香灵灰清正安神。",
       "wish_reply": "夜里抄经正需此香，功德无量！",
       "name": "玄海",
-      "title": "云游行僧"
+      "title": "云游行僧",
+      "routine": {
+        "morning": {
+          "venue": "shrine",
+          "activity": "绘马阁前静诵经卷"
+        },
+        "midday": {
+          "venue": "teahouse",
+          "activity": "馆中观人谈禅机"
+        },
+        "evening": {
+          "venue": "shrine",
+          "activity": "檐下焚香祈旅安"
+        },
+        "night": {
+          "venue": "courtyard",
+          "activity": "庭院观月听松风"
+        }
+      },
+      "bond_lines": [
+        "施主面生，且坐片刻。",
+        "又见施主，心中欢喜。",
+        "与君对坐，胜读十年经。",
+        "阿弥陀佛，静心便好。",
+        "茶凉了，心却正暖。"
+      ],
+      "play": {
+        "label": "抽禅语签",
+        "kind": "zen_lot",
+        "great_tag": "禅签 明心",
+        "great_line": "心若止水，处处皆见明月。",
+        "great_reward": {
+          "ash": 1,
+          "gold": 12
+        },
+        "good_tag": "禅签 安然",
+        "good_line": "行住坐卧皆修行，平安即福。",
+        "good_reward": {
+          "wood": 14
+        }
+      },
+      "favor": {
+        "label": "结缘香烛",
+        "cost": {
+          "gold": 20
+        },
+        "reward": {
+          "ash": 2,
+          "wood": 12
+        },
+        "reply": "善哉，二份沉香灵灰结缘。"
+      },
+      "venue_acts": {
+        "teahouse": {
+          "verb": "以茶观心",
+          "line": "一盏清茶照人心，座中多缘客。",
+          "repeat": "善哉，心静则贤才自来。",
+          "reward": {
+            "gold": 24
+          }
+        },
+        "residence": {
+          "verb": "诵经安宅",
+          "line": "清音绕梁，居所诸君心神俱安。",
+          "repeat": "心安之处即是家宅。",
+          "reward": {
+            "gold": 22
+          }
+        },
+        "dojo": {
+          "verb": "观阵点拨",
+          "line": "阵势稳如磐石，进退皆有法度。",
+          "repeat": "静中见动，方是武道真意。",
+          "reward": {
+            "gold": 24
+          }
+        },
+        "courtyard": {
+          "verb": "庭下听风",
+          "line": "同听一阵松风，心胸豁然开朗。",
+          "repeat": "月色与清风，皆不费一钱。",
+          "reward": {
+            "gold": 20
+          }
+        },
+        "shrine": {
+          "verb": "抄录功绩志",
+          "line": "近绩入简，赠一撮灵灰。",
+          "repeat": "功业存简，善念留心。",
+          "reward": {
+            "ash": 1,
+            "gold": 12
+          }
+        }
+      }
     },
     {
       "id": "herbalist_chizuru",
@@ -677,7 +1522,7 @@
       },
       "clue": "常在居所檐下晾晒草药香囊。",
       "bio": "熟稔百草香方的温静药师，常为归营武者备安神草。",
-      "bond_note": "「草木淋雨见晴方成药性，旅团走过的路也一样。」",
+      "bond_note": "“草木淋雨见晴方成药性，旅团走过的路也一样。”",
       "habit": "晴晒药草，雾晨采露，夏撑薄荷伞。",
       "moments": {
         "rain": {
@@ -710,7 +1555,103 @@
       "gift_reply": "星尘清冽纯净，研药提香再好不过！",
       "wish_reply": "正缺这味晨露星尘收方，多谢团长！",
       "name": "千鹤",
-      "title": "町街药师"
+      "title": "町街药师",
+      "routine": {
+        "morning": {
+          "venue": "courtyard",
+          "activity": "庭院采露晒百草"
+        },
+        "midday": {
+          "venue": "residence",
+          "activity": "配制活络草药汤"
+        },
+        "evening": {
+          "venue": "shrine",
+          "activity": "绘马阁添置安神药香"
+        },
+        "night": {
+          "venue": "residence",
+          "activity": "灯下细捣安神膏"
+        }
+      },
+      "bond_lines": [
+        "哪里不舒服？我看看。",
+        "气色不错，药都省了。",
+        "这包安神草，特意给你配的。",
+        "闻闻，艾草香吧？",
+        "别累着，记得歇息。"
+      ],
+      "play": {
+        "label": "配节气香",
+        "kind": "sachet_mix",
+        "great_tag": "妙香盈袖",
+        "great_line": "艾草陈皮相合，好一缕清香！",
+        "great_reward": {
+          "dust": 1,
+          "gold": 10
+        },
+        "good_tag": "草木清和",
+        "good_line": "香气柔和安神，送给旅团解乏。",
+        "good_reward": {
+          "gold": 12
+        }
+      },
+      "favor": {
+        "label": "搭晾药架",
+        "cost": {
+          "wood": 14
+        },
+        "reward": {
+          "dust": 2,
+          "gold": 16
+        },
+        "reply": "药架稳当极了，星尘请收好！"
+      },
+      "lesson": {
+        "label": "辨草问药",
+        "cost": {
+          "wood": 10
+        },
+        "tea_cost": 1,
+        "great_tag": "妙识百草",
+        "good_tag": "初通药性",
+        "great_line": "一眼认出山艾陈皮配伍，真聪慧！",
+        "good_line": "闻香辨燥湿，认几味止血草没错。",
+        "great_reward": {
+          "dust": 1,
+          "amber": 1
+        },
+        "good_reward": {
+          "dust": 1
+        }
+      },
+      "venue_acts": {
+        "storehouse": {
+          "verb": "分拣琥珀",
+          "line": "药柜深处理出粒透亮松脂琥珀。",
+          "repeat": "药罐干湿分明，绝不返潮。",
+          "reward": {
+            "amber": 1
+          }
+        },
+        "residence": {
+          "verb": "分送药汤",
+          "line": "给武者备了药汤，赠你干草药。",
+          "repeat": "趁热饮碗姜枣汤，筋骨舒展。",
+          "reward": {
+            "wood": 14,
+            "gold": 10
+          }
+        },
+        "courtyard": {
+          "verb": "帮翻药筛",
+          "line": "多亏帮翻草药，晒透清香扑鼻。",
+          "repeat": "日头正暖，药草干得真快。",
+          "reward": {
+            "wood": 12
+          }
+        }
+      }
     },
     {
       "id": "drummer_raizo",
@@ -744,7 +1685,7 @@
       },
       "clue": "在道场挥槌擂鼓助威。",
       "bio": "守着道场大鼓的爽朗鼓手，鼓声震醒整条町街精气。",
-      "bond_note": "「鼓声是敲给兄弟壮胆的，鼓响则旅团绝不后退！」",
+      "bond_note": "“鼓声是敲给兄弟壮胆的，鼓响则旅团绝不后退！”",
       "habit": "晴日道场练鼓，雨护鼓皮，佳节擂庆。",
       "moments": {
         "rainbow": {
@@ -773,7 +1714,102 @@
       "gift_reply": "好一张厚实牛皮，绷新鼓面正合适！",
       "wish_reply": "正愁旧鼓皮松了，团长送得太及时！",
       "name": "雷藏",
-      "title": "演武鼓手"
+      "title": "演武鼓手",
+      "routine": {
+        "morning": {
+          "venue": "dojo",
+          "activity": "擂响晨鼓振军心"
+        },
+        "midday": {
+          "venue": "courtyard",
+          "activity": "日头下紧绷鼓皮"
+        },
+        "evening": {
+          "venue": "dojo",
+          "activity": "击暮鼓收演武操"
+        },
+        "night": {
+          "venue": "teahouse",
+          "activity": "馆中畅饮舒筋骨"
+        }
+      },
+      "bond_lines": [
+        "新来的？嗓门得大点！",
+        "哈！来听我打一通鼓？",
+        "兄弟！今天鼓为你响！",
+        "咚！提神吧？",
+        "来，敲一下试试！"
+      ],
+      "play": {
+        "label": "击鼓合拍",
+        "kind": "taiko_beat",
+        "great_tag": "雷动三通",
+        "great_line": "痛快！三通鼓震得人心敞亮！",
+        "great_reward": {
+          "hide": 1,
+          "gold": 10
+        },
+        "good_tag": "鼓韵铿锵",
+        "good_line": "节奏稳健有力，气势更足！",
+        "good_reward": {
+          "gold": 12
+        }
+      },
+      "favor": {
+        "label": "修鼓铜扣",
+        "cost": {
+          "iron": 1
+        },
+        "reward": {
+          "hide": 2,
+          "gold": 16
+        },
+        "reply": "鼓扣牢固，厚皮送给旅团！"
+      },
+      "lesson": {
+        "label": "习演武律",
+        "cost": {
+          "hide": 1
+        },
+        "tea_cost": 1,
+        "great_tag": "鼓韵贯气",
+        "good_tag": "稳拍凝神",
+        "great_line": "步法合鼓点，冲阵气势涨三分！",
+        "good_line": "沉肩坠肘，呼吸跟稳鼓点便好。",
+        "great_reward": {
+          "hide": 2,
+          "gold": 16
+        },
+        "good_reward": {
+          "gold": 22
+        }
+      },
+      "venue_acts": {
+        "teahouse": {
+          "verb": "敬茶交豪杰",
+          "line": "刚与壮士碰了一碗，痛快！",
+          "repeat": "茶碗碰得脆响，够气派！",
+          "reward": {
+            "gold": 22
+          }
+        },
+        "dojo": {
+          "verb": "擂鼓提士气",
+          "line": "咚！三通战鼓震营盘，士气如虹！",
+          "repeat": "鼓面正紧，随时再起三通！",
+          "reward": {
+            "gold": 24
+          }
+        },
+        "courtyard": {
+          "verb": "晒鼓试音",
+          "line": "牛皮晒透，敲一声浑厚震瓦！",
+          "repeat": "待会扛回道场擂晚鼓去！",
+          "reward": {
+            "gold": 18
+          }
+        }
+      }
     },
     {
       "id": "carpenter_tatsukichi",
@@ -805,9 +1841,9 @@
       "moment_reward": {
         "wood": 15
       },
-      "clue": "营火达到 Lv.6 后驻守木作坊。",
+      "clue": "营火达到 [[level:6]] 后驻守木作坊。",
       "bio": "一手建起飞檐茶廊的老木匠，纯凭榫卯咬合十丈梁。",
-      "bond_note": "「见大伙围在茶亭歇脚，比任何赏银都舒坦。」",
+      "bond_note": "“见大伙围在茶亭歇脚，比任何赏银都舒坦。”",
       "habit": "白日抡刨修檐，雨雪验瓦，闲饮粗茶。",
       "moments": {
         "rain": {
@@ -836,7 +1872,101 @@
       "gift_reply": "年轮细密的好杉木，做新茶几绝配！",
       "wish_reply": "正缺老杉木修茶亭栏杆，谢过团长！",
       "name": "辰吉",
-      "title": "本阵栋梁"
+      "title": "本阵栋梁",
+      "routine": {
+        "morning": {
+          "venue": "storehouse",
+          "activity": "检材量尺选杉木"
+        },
+        "midday": {
+          "venue": "courtyard",
+          "activity": "修缮本阵檐木梁"
+        },
+        "evening": {
+          "venue": "residence",
+          "activity": "检修居所箱阶梯"
+        },
+        "night": {
+          "venue": "storehouse",
+          "activity": "收好木刨与墨斗"
+        }
+      },
+      "bond_lines": [
+        "小心脚下，木屑多。",
+        "来看看新修的檐角？",
+        "这营里每根梁，都记着你。",
+        "刨花香，闻着舒坦。",
+        "别靠那根，还没上榫。"
+      ],
+      "play": {
+        "label": "对榫试卯",
+        "kind": "joinery_fit",
+        "great_tag": "天衣无缝",
+        "great_line": "咔哒严丝合缝，好手眼呐！",
+        "great_reward": {
+          "wood": 20
+        },
+        "good_tag": "稳妥咬合",
+        "good_line": "榫头服帖结实，经得起风雨。",
+        "good_reward": {
+          "wood": 12
+        }
+      },
+      "favor": {
+        "label": "磨新刨刃",
+        "cost": {
+          "iron": 1
+        },
+        "reward": {
+          "wood": 28,
+          "gold": 16
+        },
+        "reply": "刨刃锋利，余下杉木全搬走！"
+      },
+      "lesson": {
+        "label": "请教木艺",
+        "cost": {
+          "wood": 12
+        },
+        "tea_cost": 1,
+        "great_tag": "巧构榫卯",
+        "good_tag": "墨斗初成",
+        "great_line": "严丝合缝！这几根老杉木带回去。",
+        "good_line": "顺着木纹下刨，省力又结实。",
+        "great_reward": {
+          "wood": 28,
+          "gold": 14
+        },
+        "good_reward": {
+          "wood": 20
+        }
+      },
+      "venue_acts": {
+        "storehouse": {
+          "verb": "裁整杉料",
+          "line": "木垛重新码齐，腾出十来根杉木。",
+          "repeat": "这批杉木笔直，扩建正合用。",
+          "reward": {
+            "wood": 18
+          }
+        },
+        "residence": {
+          "verb": "加固箱阶",
+          "line": "阶梯加了暗楔，再不吱呀响了。",
+          "repeat": "梁柱门闩全检过，结实得很。",
+          "reward": {
+            "wood": 18
+          }
+        },
+        "courtyard": {
+          "verb": "量檐修木",
+          "line": "廊檐换了新榫，余料留给你。",
+          "repeat": "木头合缝，风雨不漏一滴。",
+          "reward": {
+            "wood": 14
+          }
+        }
+      }
     },
     {
       "id": "child_koume",
@@ -868,9 +1998,9 @@
       "moment_reward": {
         "gold": 14
       },
-      "clue": "营火达到 Lv.6 后在居所嬉戏。",
+      "clue": "营火达到 [[level:6]] 后在居所嬉戏。",
       "bio": "背竹网的灵巧小姑娘，爱折千羽鹤收落花与亮石子。",
-      "bond_note": "「百只纸鹤挂檐下，愿大家每次出门平安带笑归！」",
+      "bond_note": "“百只纸鹤挂檐下，愿大家每次出门平安带笑归！”",
       "habit": "晴追风车，夏夜扑萤，雨天茶亭折鹤。",
       "moments": {
         "fireflies": {
@@ -904,10 +2034,85 @@
       "gift_reply": "哇像糖块一样透亮的琥珀！我珍藏好！",
       "wish_reply": "找了好久的亮晶晶琥珀！团长最好啦！",
       "name": "小梅",
-      "title": "捕萤童女"
-    }
-  ],
-  "extra": [
+      "title": "捕萤童女",
+      "routine": {
+        "morning": {
+          "venue": "residence",
+          "activity": "窗台折青羽纸鹤"
+        },
+        "midday": {
+          "venue": "teahouse",
+          "activity": "赠远客祈福纸鹤"
+        },
+        "evening": {
+          "venue": "courtyard",
+          "activity": "廊前放纸船追风"
+        },
+        "night": {
+          "venue": "residence",
+          "activity": "居所檐下数星子"
+        }
+      },
+      "bond_lines": [
+        "你好……要纸鹤吗？",
+        "团长，今天折了只蓝的！",
+        "第一百只纸鹤送团长！",
+        "嘘，萤火虫要飞走啦。",
+        "嘻嘻，这只折歪了。"
+      ],
+      "play": {
+        "label": "比折纸鹤",
+        "kind": "origami_fold",
+        "great_tag": "金翼双鹤",
+        "great_line": "哇！你的纸鹤翅膀真神气！",
+        "great_reward": {
+          "amber": 1,
+          "wood": 8
+        },
+        "good_tag": "彩纸同折",
+        "good_line": "嘻嘻，摆在茶亭栏杆排一排！",
+        "good_reward": {
+          "wood": 12
+        }
+      },
+      "favor": {
+        "label": "换彩纸墨",
+        "cost": {
+          "gold": 14
+        },
+        "reward": {
+          "amber": 1,
+          "dust": 1
+        },
+        "reply": "把最闪亮的小宝贝分给你！"
+      },
+      "venue_acts": {
+        "teahouse": {
+          "verb": "赠客纸鹤",
+          "line": "送了大哥哥青纸鹤，回我糖钱！",
+          "repeat": "纸鹤摆茶案，大家看着欢喜。",
+          "reward": {
+            "gold": 18
+          }
+        },
+        "residence": {
+          "verb": "窗台折鹤",
+          "line": "给每位英雄都折了平安纸鹤挂檐！",
+          "repeat": "风一吹，一排纸鹤轻轻转！",
+          "reward": {
+            "gold": 18
+          }
+        },
+        "courtyard": {
+          "verb": "廊前放船",
+          "line": "纸船漂远啦，送你折好的小星！",
+          "repeat": "风一吹纸船拐弯，真好玩！",
+          "reward": {
+            "gold": 16
+          }
+        }
+      }
+    },
     {
       "id": "steward_kurobe",
       "group": "长者",
@@ -942,7 +2147,7 @@
       },
       "clue": "常立本阵正门检点出入账目。",
       "bio": "一丝不苟的营地大管事，粮木盈缺记得分毫不差。",
-      "bond_note": "「账本记金木，心里记每位同袍平安归营的笑脸。」",
+      "bond_note": "“账本记金木，心里记每位同袍平安归营的笑脸。”",
       "habit": "晨核库房，午镇本阵，入夜清总账。",
       "greetings": {
         "clear": "今天的账对上了，库房也满着呢。",
@@ -1014,8 +2219,25 @@
           }
         }
       },
-      "name": "九郎兵卫",
-      "title": "本阵管事"
+      "name": "九郎",
+      "title": "本阵管事",
+      "bond_lines": [
+        "初见，账目请多关照。",
+        "来对账？今日分毫不差。",
+        "营地交给你，老夫放心。",
+        "算珠响，心里亮。",
+        "收支平稳，甚好。"
+      ],
+      "moments": {
+        "full_moon": {
+          "label": "月下核账",
+          "line": "月明好拨珠，账也清亮。"
+        },
+        "rain": {
+          "label": "雨天理簿",
+          "line": "雨声伴算盘，账目正清。"
+        }
+      }
     },
     {
       "id": "well_goro",
@@ -1051,7 +2273,7 @@
       },
       "clue": "常在居所门前古井边汲水挑担。",
       "bio": "力大爽朗的汲水汉子，天亮便挑水送遍全营灶槽。",
-      "bond_note": "「井水不断流，咱营地就永远热气腾腾！」",
+      "bond_note": "“井水不断流，咱营地就永远热气腾腾！”",
       "habit": "晨起汲水最勤，夏镇麦茶，入夜早歇。",
       "greetings": {
         "clear": "头桶井水最甜，快尝一口！",
@@ -1124,7 +2346,24 @@
         }
       },
       "name": "五郎",
-      "title": "汲水伙计"
+      "title": "汲水伙计",
+      "bond_lines": [
+        "口渴不？井水管够！",
+        "嘿，又来帮我摇辘轳？",
+        "好兄弟，头桶水留给你！",
+        "哗啦——满桶啦！",
+        "小心，井边滑。"
+      ],
+      "moments": {
+        "summer_sun": {
+          "label": "井镇西瓜",
+          "line": "井里镇的瓜，分你一半！"
+        },
+        "light_snow": {
+          "label": "雪中汲水",
+          "line": "井口冒白气，水还温着！"
+        }
+      }
     },
     {
       "id": "neighbor_oharu",
@@ -1160,7 +2399,7 @@
       },
       "clue": "常在居所门前与千鹤说笑织绣。",
       "bio": "手巧心细的织绣妇人，全营暖帘坐垫多出她巧手。",
-      "bond_note": "「衣衫破了拿来，我用金线绣梅花补得更精神！」",
+      "bond_note": "“衣衫破了拿来，我用金线绣梅花补得更精神！”",
       "habit": "晴窗晒绫，夏撑紫伞，暮归缝衣。",
       "greetings": {
         "clear": "日头柔和，紫藤布晒得真匀。",
@@ -1232,8 +2471,25 @@
           }
         }
       },
-      "name": "阿春",
-      "title": "织布邻妇"
+      "name": "春奈",
+      "title": "织布邻妇",
+      "bond_lines": [
+        "衣裳破了可来找我。",
+        "新绣的花样，你瞧瞧。",
+        "给你缝了件新羽织！",
+        "针脚密吧？",
+        "这块布配你正好。"
+      ],
+      "moments": {
+        "rainbow": {
+          "label": "虹色入染",
+          "line": "这虹的颜色，想染进布里。"
+        },
+        "fog": {
+          "label": "雾中晾绫",
+          "line": "雾天晾绫，颜色最柔。"
+        }
+      }
     },
     {
       "id": "tea_elder_moku",
@@ -1269,7 +2525,7 @@
       },
       "clue": "常坐本阵长椅慢品热玄米茶。",
       "bio": "退隐的老船木匠，日捧一盏玄米茶，望云便知阴晴。",
-      "bond_note": "「忙了一辈子，你来同坐片刻，今日便圆满了。」",
+      "bond_note": "“忙了一辈子，你来同坐片刻，今日便圆满了。”",
       "habit": "晴坐长椅晒背，望月品茶，早回茶亭。",
       "greetings": {
         "clear": "晒太阳捧热茶，神仙也不换。",
@@ -1332,8 +2588,25 @@
           }
         }
       },
-      "name": "茂久翁",
-      "title": "长椅茶客"
+      "name": "茂吉",
+      "title": "长椅茶客",
+      "bond_lines": [
+        "年轻人，坐下歇歇。",
+        "来啦？茶刚泡好。",
+        "老朽就盼你来坐坐。",
+        "慢喝，不急。",
+        "看，那朵云像只鹤。"
+      ],
+      "moments": {
+        "full_moon": {
+          "label": "对月品茗",
+          "line": "月圆茶满，人间清福。"
+        },
+        "fog": {
+          "label": "雾里观云",
+          "line": "雾散之后，必是晴天。"
+        }
+      }
     },
     {
       "id": "story_child_kanta",
@@ -1367,9 +2640,9 @@
       "moment_reward": {
         "gold": 12
       },
-      "clue": "常蹲在宗安翁脚边捧团子听书。",
-      "bio": "宗安翁的忠实小听众，旅团讨伐事迹倒背如流。",
-      "bond_note": "「长大我要把团长的故事画成一卷大绘卷！」",
+      "clue": "常蹲在[[term:NPC_NAMES/storyteller_soan]]脚边捧团子听书。",
+      "bio": "[[term:NPC_NAMES/storyteller_soan]]的忠实小听众，旅团讨伐事迹倒背如流。",
+      "bond_note": "“长大我要把团长的故事画成一卷大绘卷！”",
       "habit": "白日听书追萤，九点前回屋睡觉。",
       "greetings": {
         "clear": "刚讲到海妖掀浪！快坐，要开打啦！",
@@ -1389,7 +2662,7 @@
           "gold": 16
         },
         "good_tag": "听得入迷",
-        "good_line": "明儿我讲给小豆小梅听！",
+        "good_line": "明儿我讲给[[term:NPC_NAMES/child_komame]]和小梅听！",
         "good_reward": {
           "wood": 10
         }
@@ -1440,8 +2713,25 @@
           }
         }
       },
-      "name": "勘太",
-      "title": "听书小童"
+      "name": "康太",
+      "title": "听书小童",
+      "bond_lines": [
+        "你是远征的大英雄吗？",
+        "团长！再讲一段嘛！",
+        "团长是我心里第一勇者！",
+        "嘿哈！看我的木剑！",
+        "然后呢然后呢？"
+      ],
+      "moments": {
+        "meteors": {
+          "label": "流星许愿",
+          "line": "快许愿！我要当大勇者！"
+        },
+        "fireflies": {
+          "label": "萤火说书",
+          "line": "萤火虫是故事里的灯！"
+        }
+      }
     },
     {
       "id": "forge_hand_shinta",
@@ -1478,7 +2768,7 @@
       },
       "clue": "往返锻造坊与矿堆的运矿徒弟。",
       "bio": "源藏铁匠的头号徒弟，肩扛矿篓不知疲倦。",
-      "bond_note": "「出师后头一把好刀，先替团长打！」",
+      "bond_note": "“出师后头一把好刀，先替团长打！”",
       "habit": "白日搬矿，暮擦铁砧，早睡养力。",
       "greetings": {
         "clear": "刚从库房扛来三篓好矿石！",
@@ -1550,7 +2840,24 @@
         }
       },
       "name": "新太",
-      "title": "运矿学徒"
+      "title": "运矿学徒",
+      "bond_lines": [
+        "让让，矿篓沉！",
+        "团长好！今天扛了五篓！",
+        "等我出师，先给你打刀！",
+        "嘿咻，再来一篓！",
+        "师父又夸我啦！"
+      ],
+      "moments": {
+        "rainbow": {
+          "label": "虹下歇肩",
+          "line": "放下矿篓，看会儿彩虹。"
+        },
+        "summer_sun": {
+          "label": "赤日搬矿",
+          "line": "大日头底下，汗流成河！"
+        }
+      }
     },
     {
       "id": "sparrer_kenji",
@@ -1586,7 +2893,7 @@
       },
       "clue": "常在道场身着绀袴与同门对练。",
       "bio": "沉稳寡言的道场陪练武者，精熟诸般兵刃拆招。",
-      "bond_note": "「千招不如一熟，你排的每步棋我都试过锋芒。」",
+      "bond_note": "“千招不如一熟，你排的每步棋我都试过锋芒。”",
       "habit": "白日道场拆招，暮赴招贤馆饮水。",
       "greetings": {
         "clear": "今天风小。拿上木剑，来过三招？",
@@ -1650,7 +2957,24 @@
         }
       },
       "name": "健司",
-      "title": "演武剑手"
+      "title": "演武剑手",
+      "bond_lines": [
+        "想切磋？先热身。",
+        "来过几招？",
+        "与你对练，最是痛快。",
+        "下盘再稳些。",
+        "收势，再来。"
+      ],
+      "moments": {
+        "light_snow": {
+          "label": "雪中练剑",
+          "line": "雪落剑锋，心更静。"
+        },
+        "full_moon": {
+          "label": "月下拆招",
+          "line": "月光下，招式看得更清。"
+        }
+      }
     },
     {
       "id": "snow_worker_yohei",
@@ -1686,7 +3010,7 @@
       },
       "clue": "冬雪执锹清径，平日库房帮工。",
       "bio": "顶风冒雪也笑呵呵的壮工，扫雪修栈一刻不闲。",
-      "bond_note": "「路清出来了，旅团归家就踩得踏实！」",
+      "bond_note": "“路清出来了，旅团归家就踩得踏实！”",
       "habit": "冬日率先铲雪，平日修阶搬木。",
       "greetings": {
         "clear": "不下雪，正好把木锹磨光上油！",
@@ -1757,7 +3081,24 @@
         }
       },
       "name": "与平",
-      "title": "铲雪壮工"
+      "title": "铲雪壮工",
+      "bond_lines": [
+        "路滑，跟着我走。",
+        "哈哈，又来帮我扫雪？",
+        "路是给你清的，放心走！",
+        "呼，出汗了！",
+        "锹柄得再磨磨。"
+      ],
+      "moments": {
+        "light_snow": {
+          "label": "初雪清径",
+          "line": "初雪来了，我先扫条路！"
+        },
+        "rain": {
+          "label": "雨中疏沟",
+          "line": "沟渠通了，院里不积水。"
+        }
+      }
     },
     {
       "id": "snow_child_yuki",
@@ -1793,7 +3134,7 @@
       },
       "clue": "穿红冬袄堆雪人、剪窗花的娃儿。",
       "bio": "最盼落雪的红袄小姑娘，暖季爱剪纸雪花贴满窗。",
-      "bond_note": "「雪达摩戴着同款围巾，替大家挡住坏运气！」",
+      "bond_note": "“雪达摩戴着同款围巾，替大家挡住坏运气！”",
       "habit": "冬堆雪人，暖剪雪花，入夜早睡。",
       "greetings": {
         "clear": "不下雪，我剪了十朵雪花贴窗！",
@@ -1864,8 +3205,25 @@
           }
         }
       },
-      "name": "阿雪",
-      "title": "堆雪童子"
+      "name": "雪乃",
+      "title": "堆雪童子",
+      "bond_lines": [
+        "你喜欢雪吗？",
+        "团长，来堆雪达摩！",
+        "雪达摩戴着团长的围巾！",
+        "嘿嘿，冰到你啦！",
+        "纸雪花送你一朵。"
+      ],
+      "moments": {
+        "light_snow": {
+          "label": "捧雪捏兔",
+          "line": "捏了只雪兔子，送你！"
+        },
+        "rainbow": {
+          "label": "追虹奔跑",
+          "line": "彩虹尽头有雪糕吗？"
+        }
+      }
     },
     {
       "id": "leaf_woman_akine",
@@ -1902,7 +3260,7 @@
       },
       "clue": "秋日执竹帚扫叶、压制枫叶书签。",
       "bio": "温和爱洁的扫叶妇人，常把红枫银杏压作书签相赠。",
-      "bond_note": "「落叶把一年阳光折好，留给冬天作暖火。」",
+      "bond_note": "“落叶把一年阳光折好，留给冬天作暖火。”",
       "habit": "晴扫院叶，雨在茶亭压干花书签。",
       "greetings": {
         "clear": "挑枚最红的枫叶压签，送你。",
@@ -1974,7 +3332,24 @@
         }
       },
       "name": "秋音",
-      "title": "扫叶清妇"
+      "title": "扫叶清妇",
+      "bond_lines": [
+        "小心，叶子刚扫拢。",
+        "今天拣到好看的枫叶了。",
+        "这枚书签，只给你。",
+        "沙沙沙，好听吧？",
+        "秋天，慢一点就好。"
+      ],
+      "moments": {
+        "rain": {
+          "label": "雨打红叶",
+          "line": "雨后枫叶更红了。"
+        },
+        "rainbow": {
+          "label": "虹映枫径",
+          "line": "虹搭在枫树梢上了。"
+        }
+      }
     },
     {
       "id": "taiko_master_jin",
@@ -2008,9 +3383,9 @@
       "moment_reward": {
         "gold": 16
       },
-      "clue": "营火 Lv.6 后，在道场的大鼓旁能见到他。",
+      "clue": "营火 [[level:6]] 后，在道场的大鼓旁能见到他。",
       "bio": "雷藏同门师兄，臂力惊人，演武时擂响震天战鼓。",
-      "bond_note": "「只要你一声令下，我和雷藏擂到天明！」",
+      "bond_note": "“只要你一声令下，我和雷藏擂到天明！”",
       "habit": "白日守鼓台练拍，暮赴库房检皮。",
       "greetings": {
         "clear": "咚咚！听这低音，震响瓦片！",
@@ -2082,7 +3457,24 @@
         }
       },
       "name": "仁助",
-      "title": "擂鼓师兄"
+      "title": "擂鼓师兄",
+      "bond_lines": [
+        "鼓台重地，看着点！",
+        "来得好，正缺个听众！",
+        "这一通鼓，专为你擂！",
+        "咚咚！带劲吧？",
+        "臂力还得再练。"
+      ],
+      "moments": {
+        "meteors": {
+          "label": "击鼓送星",
+          "line": "流星一过，擂鼓送行！"
+        },
+        "summer_sun": {
+          "label": "赤日擂鼓",
+          "line": "日头越烈，鼓越响！"
+        }
+      }
     },
     {
       "id": "herb_grandma_sae",
@@ -2117,9 +3509,9 @@
       "moment_reward": {
         "gold": 16
       },
-      "clue": "营火 Lv.12 后，她会在居所搭起药棚。",
+      "clue": "营火 [[level:12]] 后，她会在居所搭起药棚。",
       "bio": "深谙山野药理的慈祥长辈，专司调配祛寒活血药包。",
-      "bond_note": "「几十年识草本事传给千鹤，保旅团永无暗伤。」",
+      "bond_note": "“几十年识草本事传给千鹤，保旅团永无暗伤。”",
       "habit": "白日晒药配汤，暮送武者足浴包。",
       "greetings": {
         "clear": "这批黄芪晒出甘香，最补元气。",
@@ -2191,8 +3583,25 @@
           }
         }
       },
-      "name": "佐江婆",
-      "title": "晒药采娘"
+      "name": "佐江",
+      "title": "晒药采娘",
+      "bond_lines": [
+        "孩子，脸色有些乏。",
+        "来，喝碗药汤暖暖。",
+        "婆婆最疼你这孩子。",
+        "苦口良药，喝完。",
+        "这味草，可难寻了。"
+      ],
+      "moments": {
+        "fog": {
+          "label": "雾晨采药",
+          "line": "雾里的草药，最有灵气。"
+        },
+        "rain": {
+          "label": "雨后挖根",
+          "line": "雨后泥软，好挖药根。"
+        }
+      }
     },
     {
       "id": "bellows_boy_toru",
@@ -2227,9 +3636,9 @@
       "moment_reward": {
         "gold": 14
       },
-      "clue": "营火 Lv.12 后，他会到锻造坊帮忙拉风箱。",
+      "clue": "营火 [[level:12]] 后，他会到锻造坊帮忙拉风箱。",
       "bio": "眼疾手快的年轻司炉工，看火色便知炉温高低。",
-      "bond_note": "「炉心泛青白最美，将来替团长炼星纹神兵！」",
+      "bond_note": "“炉心泛青白最美，将来替团长炼星纹神兵！”",
       "habit": "白日控火取炭，夜晚早歇养神。",
       "greetings": {
         "clear": "瞧这炉火，师父说今天能出好铁！",
@@ -2301,8 +3710,25 @@
           }
         }
       },
-      "name": "彻",
-      "title": "司炉学童"
+      "name": "彻也",
+      "title": "司炉学童",
+      "bond_lines": [
+        "别靠近，火星溅人！",
+        "看！这火色青白正好！",
+        "星纹神兵，一定给你炼！",
+        "呼呼——风正足！",
+        "炭再添一块。"
+      ],
+      "moments": {
+        "light_snow": {
+          "label": "雪夜守炉",
+          "line": "外头下雪，炉边最暖。"
+        },
+        "blood_moon": {
+          "label": "赤月观火",
+          "line": "赤月当空，火色也红。"
+        }
+      }
     },
     {
       "id": "arena_kid_ryota",
@@ -2336,9 +3762,9 @@
       "moment_reward": {
         "gold": 14
       },
-      "clue": "营火 Lv.12 后在道场边摇旗呐喊。",
+      "clue": "营火 [[level:12]] 后在道场边摇旗呐喊。",
       "bio": "嗓门响亮的道场小迷弟，立志长大加入远征旅团。",
-      "bond_note": "「团长，满十六岁居所一定要留张榻榻米给我！」",
+      "bond_note": "“团长，满十六岁居所一定要留张榻榻米给我！”",
       "habit": "白日道场呐喊，夏夜追萤，早早回屋。",
       "greetings": {
         "clear": "刚才那记居合斩快得看不清！",
@@ -2383,7 +3809,7 @@
         },
         "evening": {
           "venue": "courtyard",
-          "activity": "院里跟小豆比招式"
+          "activity": "院里跟[[term:NPC_NAMES/child_komame]]比招式"
         },
         "night": {
           "venue": "residence",
@@ -2409,7 +3835,24 @@
         }
       },
       "name": "良太",
-      "title": "演武学童"
+      "title": "演武学童",
+      "bond_lines": [
+        "你、你就是团长吗！",
+        "团长！看我扎马步！",
+        "我长大要跟团长出征！",
+        "加油加油！",
+        "嘿！又多撑了十下！"
+      ],
+      "moments": {
+        "meteors": {
+          "label": "流星比快",
+          "line": "我要像流星一样快！"
+        },
+        "fireflies": {
+          "label": "追萤练步",
+          "line": "追萤火虫练步法！"
+        }
+      }
     },
     {
       "id": "market_woman_kayo",
@@ -2443,9 +3886,9 @@
       "moment_reward": {
         "gold": 20
       },
-      "clue": "营火 Lv.21 后，她会带货来营地摆摊。",
+      "clue": "营火 [[level:21]] 后，她会带货来营地摆摊。",
       "bio": "八面玲珑的町街货娘，商路贯通后设摊，消息灵通。",
-      "bond_note": "「逛遍集市，还是贵营最讲信义、最有烟火味！」",
+      "bond_note": "“逛遍集市，还是贵营最讲信义、最有烟火味！”",
       "habit": "晨验货箱，昼坐茶亭，暮清商账。",
       "greetings": {
         "clear": "新到京绸与蜜饯，快挑挑看！",
@@ -2517,7 +3960,24 @@
         }
       },
       "name": "加代",
-      "title": "市集货娘"
+      "title": "市集货娘",
+      "bond_lines": [
+        "客官看看？童叟无欺。",
+        "老主顾来啦，给你留好货。",
+        "自家人，价钱好说！",
+        "这料子，摸摸看。",
+        "买卖讲个和气。"
+      ],
+      "moments": {
+        "rainbow": {
+          "label": "虹日开张",
+          "line": "彩虹天，生意准兴旺！"
+        },
+        "fog": {
+          "label": "雾天歇摊",
+          "line": "雾大客少，喝茶歇歇。"
+        }
+      }
     },
     {
       "id": "guard_toranosuke",
@@ -2552,9 +4012,9 @@
       "moment_reward": {
         "gold": 18
       },
-      "clue": "营火 Lv.21 后，他会来守城门。",
+      "clue": "营火 [[level:21]] 后，他会来守城门。",
       "bio": "佩长刀的忠勇门卫，与铁造一静一动守夜不懈。",
-      "bond_note": "「只要我立在门前，每盏灯每个梦都安稳。」",
+      "bond_note": "“只要我立在门前，每盏灯每个梦都安稳。”",
       "habit": "通宵守门不眠，正午略歇半刻。",
       "greetings": {
         "clear": "城门内外都巡过了，放心吧。",
@@ -2628,7 +4088,24 @@
         }
       },
       "name": "虎之助",
-      "title": "本阵门卫"
+      "title": "本阵门卫",
+      "bond_lines": [
+        "站住。啊，是团长。",
+        "门前无事，请进。",
+        "有我在，营门万无一失。",
+        "在岗。",
+        "刀已擦亮。"
+      ],
+      "moments": {
+        "blood_moon": {
+          "label": "赤夜守门",
+          "line": "赤月当空，门我守着。"
+        },
+        "fog": {
+          "label": "雾中站岗",
+          "line": "雾再浓，也看得清门。"
+        }
+      }
     },
     {
       "id": "lantern_ayane",
@@ -2664,9 +4141,9 @@
         "dust": 1,
         "gold": 12
       },
-      "clue": "营火 Lv.21 后守候功绩阁夜灯。",
+      "clue": "营火 [[level:21]] 后守候功绩阁夜灯。",
       "bio": "温婉沉静的提灯巫女，夜暮点亮百盏绘马灯引归途。",
-      "bond_note": "「只要星辰还在，功绩阁的暖灯便永不熄灭。」",
+      "bond_note": "“只要星辰还在，功绩阁的暖灯便永不熄灭。”",
       "habit": "白日静拭灯罩，暮夜执灯守阁。",
       "greetings": {
         "clear": "趁着天亮，我把灯罩的纸都换好了。",
@@ -2740,7 +4217,24 @@
         }
       },
       "name": "绫音",
-      "title": "提灯巫女"
+      "title": "提灯巫女",
+      "bond_lines": [
+        "夜路暗，请提灯走。",
+        "今夜灯火，也为你点。",
+        "有你在，灯就不会灭。",
+        "灯芯拨亮了。",
+        "嘘，听风铃声。"
+      ],
+      "moments": {
+        "fireflies": {
+          "label": "萤灯相映",
+          "line": "萤火与灯火，一样暖。"
+        },
+        "full_moon": {
+          "label": "满月提灯",
+          "line": "今夜月明，灯也温柔。"
+        }
+      }
     },
     {
       "id": "arena_master_gan",
@@ -2775,9 +4269,9 @@
       "moment_reward": {
         "gold": 20
       },
-      "clue": "营火 Lv.21 后慕名来道场坐镇。",
+      "clue": "营火 [[level:21]] 后慕名来道场坐镇。",
       "bio": "年过七旬步履如风的老拳师，擅在沙盘旁论阵指点。",
-      "bond_note": "「难得见你既重奇谋又惜同袍的年轻统帅！」",
+      "bond_note": "“难得见你既重奇谋又惜同袍的年轻统帅！”",
       "habit": "白日道场论武，暮赴茶亭对弈。",
       "greetings": {
         "clear": "好筋骨！沙盘布阵颇见章法。",
@@ -2823,7 +4317,7 @@
         },
         "evening": {
           "venue": "teahouse",
-          "activity": "与宗安翁对酌论兵"
+          "activity": "与[[term:NPC_NAMES/storyteller_soan]]对酌论兵"
         },
         "night": {
           "venue": "residence",
@@ -2848,8 +4342,25 @@
           }
         }
       },
-      "name": "岩翁",
-      "title": "道场宗师"
+      "name": "岩吉",
+      "title": "道场宗师",
+      "bond_lines": [
+        "后生，站稳了再说话。",
+        "来，陪老夫推一局。",
+        "老夫教过的，你最出息。",
+        "进退有度，不错。",
+        "再想一步。"
+      ],
+      "moments": {
+        "full_moon": {
+          "label": "月下论兵",
+          "line": "月下论兵，最见章法。"
+        },
+        "light_snow": {
+          "label": "雪中扎桩",
+          "line": "雪地扎桩，方见功底。"
+        }
+      }
     },
     {
       "id": "wandering_monk_ku",
@@ -2884,9 +4395,9 @@
         "ash": 1,
         "gold": 14
       },
-      "clue": "营火 Lv.30 后，这位行脚僧会在营地落脚。",
+      "clue": "营火 [[level:30]] 后，这位行脚僧会在营地落脚。",
       "bio": "戴斗笠走遍三境的老行脚僧，喜见草庐化作城郭。",
-      "bond_note": "「最难建的不是高楼，是众生安心托付的家园。」",
+      "bond_note": "“最难建的不是高楼，是众生安心托付的家园。”",
       "habit": "晨阁诵经，午游居所，望夜观月。",
       "greetings": {
         "clear": "阿弥陀佛，此处山川灵秀。",
@@ -2959,8 +4470,25 @@
           }
         }
       },
-      "name": "空海师",
-      "title": "苦行禅师"
+      "name": "空海",
+      "title": "苦行禅师",
+      "bond_lines": [
+        "远客同行，皆是缘。",
+        "又遇施主，善哉。",
+        "此地有君，贫僧不走了。",
+        "心宽，路就宽。",
+        "风过竹林，自然声。"
+      ],
+      "moments": {
+        "meteors": {
+          "label": "观星悟道",
+          "line": "星落如雨，皆是因缘。"
+        },
+        "full_moon": {
+          "label": "望月静坐",
+          "line": "月印千江，心亦澄明。"
+        }
+      }
     },
     {
       "id": "banner_man_kage",
@@ -2995,9 +4523,9 @@
       "moment_reward": {
         "gold": 22
       },
-      "clue": "营火 Lv.30 后，他会来本阵掌旗。",
+      "clue": "营火 [[level:30]] 后，他会来本阵掌旗。",
       "bio": "披绯红羽织的百战掌旗官，晴雨夜色皆护军旗不倒。",
-      "bond_note": "「旗在人在，替你擎起大旗是我毕生荣光！」",
+      "bond_note": "“旗在人在，替你擎起大旗是我毕生荣光！”",
       "habit": "昼夜守旗护纛，唯正午略歇。",
       "greetings": {
         "clear": "瞧这面红旗！隔着河也认得咱们。",
@@ -3070,7 +4598,24 @@
         }
       },
       "name": "景胜",
-      "title": "掌旗武士"
+      "title": "掌旗武士",
+      "bond_lines": [
+        "大旗之下，报上名来！",
+        "旗风正好，团长！",
+        "为你擎旗，此生无憾！",
+        "旗在人在！",
+        "风向变了，留神。"
+      ],
+      "moments": {
+        "rainbow": {
+          "label": "虹下展旗",
+          "line": "大旗映虹，好兆头！"
+        },
+        "blood_moon": {
+          "label": "赤月护旗",
+          "line": "赤月下，旗更要立稳。"
+        }
+      }
     },
     {
       "id": "noble_lady_fuji",
@@ -3104,9 +4649,9 @@
       "moment_reward": {
         "gold": 24
       },
-      "clue": "营火 Lv.30 后，这位京都客人会来功绩阁赏景。",
+      "clue": "营火 [[level:30]] 后，这位京都客人会来功绩阁赏景。",
       "bio": "穿紫藤振袖的京都雅客，钟爱绘马风雅与茶亭清韵。",
-      "bond_note": "「京城繁华，不及贵营一盏清茶满庭星火动人。」",
+      "bond_note": "“京城繁华，不及贵营一盏清茶满庭星火动人。”",
       "habit": "晴携紫伞品茶，望夜赋诗，早寝。",
       "greetings": {
         "clear": "微风送花香，贵营真乃桃源。",
@@ -3177,8 +4722,25 @@
           }
         }
       },
-      "name": "藤夫人",
-      "title": "雅席贵妇"
+      "name": "藤乃",
+      "title": "雅席贵妇",
+      "bond_lines": [
+        "初见，请多关照呢。",
+        "今日招贤馆，来客盈门。",
+        "京城再好，不及与你品茶。",
+        "这句和歌如何？",
+        "紫藤开得正好呢。"
+      ],
+      "moments": {
+        "full_moon": {
+          "label": "赏月赋歌",
+          "line": "明月当空，正宜和歌。"
+        },
+        "fireflies": {
+          "label": "萤夜雅集",
+          "line": "流萤入席，京中难见。"
+        }
+      }
     },
     {
       "id": "festival_child_maru",
@@ -3213,9 +4775,9 @@
       "moment_reward": {
         "gold": 18
       },
-      "clue": "营火 Lv.30 后，在营地街头能遇见他。",
+      "clue": "营火 [[level:30]] 后，在营地街头能遇见他。",
       "bio": "最爱祭典的青衣小娃，摇着小风车把欢笑带遍全营。",
-      "bond_note": "「只要大家在一起，每天都像祭典一样开心！」",
+      "bond_note": "“只要大家在一起，每天都像祭典一样开心！”",
       "habit": "白日欢跑追风，夏夜追萤，早睡。",
       "greetings": {
         "clear": "叮铃铃！今天也像过祭典呀！",
@@ -3259,7 +4821,7 @@
         },
         "midday": {
           "venue": "courtyard",
-          "activity": "庭院与小豆追风车"
+          "activity": "庭院与[[term:NPC_NAMES/child_komame]]追风车"
         },
         "evening": {
           "venue": "teahouse",
@@ -3289,262 +4851,92 @@
         }
       },
       "name": "小丸",
-      "title": "祭典欢童"
+      "title": "祭典欢童",
+      "bond_lines": [
+        "你也来逛祭典吗？",
+        "叮铃铃！团长来啦！",
+        "有团长在，天天像过节！",
+        "嘻嘻，捞到金鱼啦！",
+        "彩铃响，福气到！"
+      ],
+      "moments": {
+        "fireflies": {
+          "label": "萤火祭",
+          "line": "萤火虫也来逛祭典啦！"
+        },
+        "meteors": {
+          "label": "流星烟火",
+          "line": "流星像烟火一样亮！"
+        }
+      }
     }
   ],
-  "bond_lines": {
-    "innkeeper_osuzu": [
-      "初来乍到？先进屋喝口热茶。",
-      "又见面啦，房里给你留了灯。",
-      "你一回来，这店就暖了。",
-      "茶续上了，慢慢喝。",
-      "别光站着，坐下歇歇。"
-    ],
-    "blacksmith_genzo": [
-      "嗯。要打铁？先说清楚。",
-      "来了？炉子正热着。",
-      "你来，这炉火都旺三分。",
-      "别碰砧子，烫手。",
-      "风箱，帮我拉两下。"
-    ],
-    "storyteller_soan": [
-      "新面孔？坐，听老夫一段。",
-      "上回讲到哪儿了？",
-      "老友来了，今日讲压箱底的。",
-      "莫急，下回分解。",
-      "这茶，配故事正好。"
-    ],
-    "shrine_kaede": [
-      "初次相见，请多指教。",
-      "今日也来拂尘吗？",
-      "有你在，绘马都更亮了。",
-      "铃声轻响，愿你安好。",
-      "嘘，阁内要静些哦。"
-    ],
-    "child_komame": [
-      "你是谁呀？会转风车吗？",
-      "团长！陪我玩一会嘛！",
-      "我最喜欢团长啦！",
-      "呼——风车又转啦！",
-      "嘿嘿，抓不到我！"
-    ],
-    "watchman_tetsuzo": [
-      "夜里少出门，当心火烛。",
-      "又来了？长街一切平安。",
-      "有你在营里，我巡得踏实。",
-      "笃、笃——平安无事。",
-      "灯芯短了，我去剪剪。"
-    ],
-    "pet_mikan": [
-      "喵？警惕地眯眼看你。",
-      "喵～蹭了蹭你的靴子。",
-      "呼噜～窝进你怀里不走了。",
-      "喵呜，尾巴卷住你手腕。",
-      "咪……翻身露出肚皮。"
-    ],
-    "pet_kohaku": [
-      "汪？歪头闻了闻你。",
-      "汪！叼着树枝跑过来。",
-      "汪汪！扑上来狂摇尾巴！",
-      "汪呜，把树枝放你脚边。",
-      "呜～用鼻尖拱你手心。"
-    ],
-    "tea_maiden_hotaru": [
-      "欢迎光临，请先尝一盏。",
-      "今日的茶，特意为你留的。",
-      "你来了，这席茶才算圆满。",
-      "再续半盏可好？",
-      "慢些喝，小心烫。"
-    ],
-    "monk_genkai": [
-      "施主面生，且坐片刻。",
-      "又见施主，心中欢喜。",
-      "与君对坐，胜读十年经。",
-      "阿弥陀佛，静心便好。",
-      "茶凉了，心却正暖。"
-    ],
-    "herbalist_chizuru": [
-      "哪里不舒服？我看看。",
-      "气色不错，药都省了。",
-      "这包安神草，特意给你配的。",
-      "闻闻，艾草香吧？",
-      "别累着，记得歇息。"
-    ],
-    "drummer_raizo": [
-      "新来的？嗓门得大点！",
-      "哈！来听我打一通鼓？",
-      "兄弟！今天鼓为你响！",
-      "咚！提神吧？",
-      "来，敲一下试试！"
-    ],
-    "carpenter_tatsukichi": [
-      "小心脚下，木屑多。",
-      "来看看新修的檐角？",
-      "这营里每根梁，都记着你。",
-      "刨花香，闻着舒坦。",
-      "别靠那根，还没上榫。"
-    ],
-    "child_koume": [
-      "你好……要纸鹤吗？",
-      "团长，今天折了只蓝的！",
-      "第一百只纸鹤送团长！",
-      "嘘，萤火虫要飞走啦。",
-      "嘻嘻，这只折歪了。"
-    ],
-    "steward_kurobe": [
-      "初见，账目请多关照。",
-      "来对账？今日分毫不差。",
-      "营地交给你，老夫放心。",
-      "算珠响，心里亮。",
-      "收支平稳，甚好。"
-    ],
-    "well_goro": [
-      "口渴不？井水管够！",
-      "嘿，又来帮我摇辘轳？",
-      "好兄弟，头桶水留给你！",
-      "哗啦——满桶啦！",
-      "小心，井边滑。"
-    ],
-    "neighbor_oharu": [
-      "衣裳破了可来找我。",
-      "新绣的花样，你瞧瞧。",
-      "给你缝了件新羽织！",
-      "针脚密吧？",
-      "这块布配你正好。"
-    ],
-    "tea_elder_moku": [
-      "年轻人，坐下歇歇。",
-      "来啦？茶刚泡好。",
-      "老朽就盼你来坐坐。",
-      "慢喝，不急。",
-      "看，那朵云像只鹤。"
-    ],
-    "story_child_kanta": [
-      "你是远征的大英雄吗？",
-      "团长！再讲一段嘛！",
-      "团长是我心里第一勇者！",
-      "嘿哈！看我的木剑！",
-      "然后呢然后呢？"
-    ],
-    "forge_hand_shinta": [
-      "让让，矿篓沉！",
-      "团长好！今天扛了五篓！",
-      "等我出师，先给你打刀！",
-      "嘿咻，再来一篓！",
-      "师父又夸我啦！"
-    ],
-    "sparrer_kenji": [
-      "想切磋？先热身。",
-      "来过几招？",
-      "与你对练，最是痛快。",
-      "下盘再稳些。",
-      "收势，再来。"
-    ],
-    "snow_worker_yohei": [
-      "路滑，跟着我走。",
-      "哈哈，又来帮我扫雪？",
-      "路是给你清的，放心走！",
-      "呼，出汗了！",
-      "锹柄得再磨磨。"
-    ],
-    "snow_child_yuki": [
-      "你喜欢雪吗？",
-      "团长，来堆雪达摩！",
-      "雪达摩戴着团长的围巾！",
-      "嘿嘿，冰到你啦！",
-      "纸雪花送你一朵。"
-    ],
-    "leaf_woman_akine": [
-      "小心，叶子刚扫拢。",
-      "今天拣到好看的枫叶了。",
-      "这枚书签，只给你。",
-      "沙沙沙，好听吧？",
-      "秋天，慢一点就好。"
-    ],
-    "taiko_master_jin": [
-      "鼓台重地，看着点！",
-      "来得好，正缺个听众！",
-      "这一通鼓，专为你擂！",
-      "咚咚！带劲吧？",
-      "臂力还得再练。"
-    ],
-    "herb_grandma_sae": [
-      "孩子，脸色有些乏。",
-      "来，喝碗药汤暖暖。",
-      "婆婆最疼你这孩子。",
-      "苦口良药，喝完。",
-      "这味草，可难寻了。"
-    ],
-    "bellows_boy_toru": [
-      "别靠近，火星溅人！",
-      "看！这火色青白正好！",
-      "星纹神兵，一定给你炼！",
-      "呼呼——风正足！",
-      "炭再添一块。"
-    ],
-    "arena_kid_ryota": [
-      "你、你就是团长吗！",
-      "团长！看我扎马步！",
-      "我长大要跟团长出征！",
-      "加油加油！",
-      "嘿！又多撑了十下！"
-    ],
-    "market_woman_kayo": [
-      "客官看看？童叟无欺。",
-      "老主顾来啦，给你留好货。",
-      "自家人，价钱好说！",
-      "这料子，摸摸看。",
-      "买卖讲个和气。"
-    ],
-    "guard_toranosuke": [
-      "站住。啊，是团长。",
-      "门前无事，请进。",
-      "有我在，营门万无一失。",
-      "在岗。",
-      "刀已擦亮。"
-    ],
-    "lantern_ayane": [
-      "夜路暗，请提灯走。",
-      "今夜灯火，也为你点。",
-      "有你在，灯就不会灭。",
-      "灯芯拨亮了。",
-      "嘘，听风铃声。"
-    ],
-    "arena_master_gan": [
-      "后生，站稳了再说话。",
-      "来，陪老夫推一局。",
-      "老夫教过的，你最出息。",
-      "进退有度，不错。",
-      "再想一步。"
-    ],
-    "wandering_monk_ku": [
-      "远客同行，皆是缘。",
-      "又遇施主，善哉。",
-      "此地有君，贫僧不走了。",
-      "心宽，路就宽。",
-      "风过竹林，自然声。"
-    ],
-    "banner_man_kage": [
-      "大旗之下，报上名来！",
-      "旗风正好，团长！",
-      "为你擎旗，此生无憾！",
-      "旗在人在！",
-      "风向变了，留神。"
-    ],
-    "noble_lady_fuji": [
-      "初见，请多关照呢。",
-      "今日招贤馆，来客盈门。",
-      "京城再好，不及与你品茶。",
-      "这句和歌如何？",
-      "紫藤开得正好呢。"
-    ],
-    "festival_child_maru": [
-      "你也来逛祭典吗？",
-      "叮铃铃！团长来啦！",
-      "有团长在，天天像过节！",
-      "嘻嘻，捞到金鱼啦！",
-      "彩铃响，福气到！"
-    ]
+  "venue_defaults": {
+    "storehouse": {
+      "verb": "清点库存",
+      "line": "盘了一遍货架，理出不少盈余。",
+      "repeat": "库房清点完毕，账目分明。",
+      "reward": {
+        "gold": 20
+      }
+    },
+    "teahouse": {
+      "verb": "馆中评贤",
+      "line": "馆中闲叙半盏茶，颇有所得。",
+      "repeat": "茶汤尚温，不妨再坐片刻。",
+      "reward": {
+        "gold": 22
+      }
+    },
+    "residence": {
+      "verb": "照料起居",
+      "line": "打理完居所大堂，屋里暖融融。",
+      "repeat": "大堂收拾妥当，诸位安心歇。",
+      "reward": {
+        "wood": 14
+      }
+    },
+    "dojo": {
+      "verb": "演武助威",
+      "line": "道场旁喝彩助威，军心大振！",
+      "repeat": "阵势整齐，演武气势十足。",
+      "reward": {
+        "gold": 20
+      }
+    },
+    "courtyard": {
+      "verb": "庭院同行",
+      "line": "暖阳庭院并肩闲步，真舒心。",
+      "repeat": "院里风轻云淡，随时来歇脚。",
+      "reward": {
+        "gold": 16
+      }
+    },
+    "shrine": {
+      "verb": "拂尘祈愿",
+      "line": "阁前合掌祈福，诸事顺遂！",
+      "repeat": "阁内清幽，绘马铭记荣光。",
+      "reward": {
+        "gold": 18
+      }
+    },
+    "forge": {
+      "verb": "助火锻打",
+      "line": "帮炉坊添了把好炭，利落！",
+      "repeat": "炭火稳当，锤声不停。",
+      "reward": {
+        "iron": 1,
+        "gold": 14
+      }
+    },
+    "shop": {
+      "verb": "照看货架",
+      "line": "帮着码齐了新货，多谢搭手！",
+      "repeat": "货架齐整，客来如云。",
+      "reward": {
+        "gold": 20
+      }
+    }
   },
   "news_lines": {
     "expedition": {
@@ -3570,228 +4962,6 @@
       "匠师": "新梁新瓦，活儿漂亮！",
       "长者": "营火更旺，老夫欣慰。",
       "灵伴": "在新铺的石阶上打滚。"
-    }
-  },
-  "extra_moments": {
-    "steward_kurobe": {
-      "full_moon": {
-        "label": "月下核账",
-        "line": "月明好拨珠，账也清亮。"
-      },
-      "rain": {
-        "label": "雨天理簿",
-        "line": "雨声伴算盘，账目正清。"
-      }
-    },
-    "well_goro": {
-      "summer_sun": {
-        "label": "井镇西瓜",
-        "line": "井里镇的瓜，分你一半！"
-      },
-      "light_snow": {
-        "label": "雪中汲水",
-        "line": "井口冒白气，水还温着！"
-      }
-    },
-    "neighbor_oharu": {
-      "rainbow": {
-        "label": "虹色入染",
-        "line": "这虹的颜色，想染进布里。"
-      },
-      "fog": {
-        "label": "雾中晾绫",
-        "line": "雾天晾绫，颜色最柔。"
-      }
-    },
-    "tea_elder_moku": {
-      "full_moon": {
-        "label": "对月品茗",
-        "line": "月圆茶满，人间清福。"
-      },
-      "fog": {
-        "label": "雾里观云",
-        "line": "雾散之后，必是晴天。"
-      }
-    },
-    "story_child_kanta": {
-      "meteors": {
-        "label": "流星许愿",
-        "line": "快许愿！我要当大勇者！"
-      },
-      "fireflies": {
-        "label": "萤火说书",
-        "line": "萤火虫是故事里的灯！"
-      }
-    },
-    "forge_hand_shinta": {
-      "rainbow": {
-        "label": "虹下歇肩",
-        "line": "放下矿篓，看会儿彩虹。"
-      },
-      "summer_sun": {
-        "label": "赤日搬矿",
-        "line": "大日头底下，汗流成河！"
-      }
-    },
-    "sparrer_kenji": {
-      "light_snow": {
-        "label": "雪中练剑",
-        "line": "雪落剑锋，心更静。"
-      },
-      "full_moon": {
-        "label": "月下拆招",
-        "line": "月光下，招式看得更清。"
-      }
-    },
-    "snow_worker_yohei": {
-      "light_snow": {
-        "label": "初雪清径",
-        "line": "初雪来了，我先扫条路！"
-      },
-      "rain": {
-        "label": "雨中疏沟",
-        "line": "沟渠通了，院里不积水。"
-      }
-    },
-    "snow_child_yuki": {
-      "light_snow": {
-        "label": "捧雪捏兔",
-        "line": "捏了只雪兔子，送你！"
-      },
-      "rainbow": {
-        "label": "追虹奔跑",
-        "line": "彩虹尽头有雪糕吗？"
-      }
-    },
-    "leaf_woman_akine": {
-      "rain": {
-        "label": "雨打红叶",
-        "line": "雨后枫叶更红了。"
-      },
-      "rainbow": {
-        "label": "虹映枫径",
-        "line": "虹搭在枫树梢上了。"
-      }
-    },
-    "taiko_master_jin": {
-      "meteors": {
-        "label": "击鼓送星",
-        "line": "流星一过，擂鼓送行！"
-      },
-      "summer_sun": {
-        "label": "赤日擂鼓",
-        "line": "日头越烈，鼓越响！"
-      }
-    },
-    "herb_grandma_sae": {
-      "fog": {
-        "label": "雾晨采药",
-        "line": "雾里的草药，最有灵气。"
-      },
-      "rain": {
-        "label": "雨后挖根",
-        "line": "雨后泥软，好挖药根。"
-      }
-    },
-    "bellows_boy_toru": {
-      "light_snow": {
-        "label": "雪夜守炉",
-        "line": "外头下雪，炉边最暖。"
-      },
-      "blood_moon": {
-        "label": "赤月观火",
-        "line": "赤月当空，火色也红。"
-      }
-    },
-    "arena_kid_ryota": {
-      "meteors": {
-        "label": "流星比快",
-        "line": "我要像流星一样快！"
-      },
-      "fireflies": {
-        "label": "追萤练步",
-        "line": "追萤火虫练步法！"
-      }
-    },
-    "market_woman_kayo": {
-      "rainbow": {
-        "label": "虹日开张",
-        "line": "彩虹天，生意准兴旺！"
-      },
-      "fog": {
-        "label": "雾天歇摊",
-        "line": "雾大客少，喝茶歇歇。"
-      }
-    },
-    "guard_toranosuke": {
-      "blood_moon": {
-        "label": "赤夜守门",
-        "line": "赤月当空，门我守着。"
-      },
-      "fog": {
-        "label": "雾中站岗",
-        "line": "雾再浓，也看得清门。"
-      }
-    },
-    "lantern_ayane": {
-      "fireflies": {
-        "label": "萤灯相映",
-        "line": "萤火与灯火，一样暖。"
-      },
-      "full_moon": {
-        "label": "满月提灯",
-        "line": "今夜月明，灯也温柔。"
-      }
-    },
-    "arena_master_gan": {
-      "full_moon": {
-        "label": "月下论兵",
-        "line": "月下论兵，最见章法。"
-      },
-      "light_snow": {
-        "label": "雪中扎桩",
-        "line": "雪地扎桩，方见功底。"
-      }
-    },
-    "wandering_monk_ku": {
-      "meteors": {
-        "label": "观星悟道",
-        "line": "星落如雨，皆是因缘。"
-      },
-      "full_moon": {
-        "label": "望月静坐",
-        "line": "月印千江，心亦澄明。"
-      }
-    },
-    "banner_man_kage": {
-      "rainbow": {
-        "label": "虹下展旗",
-        "line": "大旗映虹，好兆头！"
-      },
-      "blood_moon": {
-        "label": "赤月护旗",
-        "line": "赤月下，旗更要立稳。"
-      }
-    },
-    "noble_lady_fuji": {
-      "full_moon": {
-        "label": "赏月赋歌",
-        "line": "明月当空，正宜和歌。"
-      },
-      "fireflies": {
-        "label": "萤夜雅集",
-        "line": "流萤入席，京中难见。"
-      }
-    },
-    "festival_child_maru": {
-      "fireflies": {
-        "label": "萤火祭",
-        "line": "萤火虫也来逛祭典啦！"
-      },
-      "meteors": {
-        "label": "流星烟火",
-        "line": "流星像烟火一样亮！"
-      }
     }
   },
   "weather_moments": {
@@ -3908,7 +5078,7 @@
       "a": "storyteller_soan",
       "b": "story_child_kanta",
       "relation": "忘年",
-      "ambient_a": "勘太，方才古卷可记稳了？",
+      "ambient_a": "[[term:NPC_NAMES/story_child_kanta]]，方才古卷可记稳了？",
       "ambient_b": "记住啦！可我觉得巨妖喷彩火！",
       "topic": "今天在茶亭讲什么故事？",
       "choice_a": "讲历史故事",
@@ -3999,13 +5169,13 @@
       "a": "child_komame",
       "b": "story_child_kanta",
       "relation": "玩伴",
-      "ambient_a": "勘太快来，比比风车谁转快！",
+      "ambient_a": "[[term:NPC_NAMES/story_child_kanta]]快来，比比风车谁转快！",
       "ambient_b": "等会儿，我想好新妖王名字啦！",
       "topic": "风车和木剑都带来了，先玩什么？",
       "choice_a": "比赛转风车",
       "choice_b": "扮勇者打妖怪",
       "win_a": "呼呼——风车转成彩圈啦！",
-      "pout_b": "哼，木剑先借给小珀玩！",
+      "pout_b": "哼，木剑先借给[[term:NPC_NAMES/pet_kohaku]]玩！",
       "win_b": "好耶！团长当大将，我冲锋！",
       "pout_a": "呜……风停了风车就不转嘛……",
       "reward_a": {
@@ -4021,7 +5191,7 @@
       "a": "well_goro",
       "b": "neighbor_oharu",
       "relation": "邻里",
-      "ambient_a": "阿春嫂，冰凉井水快拿去漂布！",
+      "ambient_a": "[[term:NPC_NAMES/neighbor_oharu]]嫂，冰凉井水快拿去漂布！",
       "ambient_b": "慢着，紫藤绫得温水慢浸呢！",
       "topic": "门帘刚染好，用什么水洗？",
       "choice_a": "用井水冲一遍",
@@ -4052,7 +5222,7 @@
       "win_a": "汪呜！西柴垛刨出一袋好料！",
       "pout_b": "咳……狗鼻子倒比我老眼尖。",
       "win_b": "巡夜贵在章法，东锁果然松了。",
-      "pout_a": "呜……小珀耷耳舔了舔爪子。",
+      "pout_a": "呜……[[term:NPC_NAMES/pet_kohaku]]耷耳舔了舔爪子。",
       "reward_a": {
         "amber": 1,
         "wood": 18
@@ -4067,7 +5237,7 @@
       "a": "tea_maiden_hotaru",
       "b": "innkeeper_osuzu",
       "relation": "茶侣",
-      "ambient_a": "阿铃姐，今夜新花茶清绝呢。",
+      "ambient_a": "[[term:NPC_NAMES/innkeeper_osuzu]]姐，今夜新花茶清绝呢。",
       "ambient_b": "夜凉露重，老姜甜汤更暖胃呀。",
       "topic": "今晚给大家准备什么喝的？",
       "choice_a": "泡一壶花茶",
@@ -4181,7 +5351,7 @@
       "a": "snow_worker_yohei",
       "b": "snow_child_yuki",
       "relation": "雪友",
-      "ambient_a": "阿雪，雪堆别挡道哦。",
+      "ambient_a": "[[term:NPC_NAMES/snow_child_yuki]]，雪堆别挡道哦。",
       "ambient_b": "可雪达摩还没堆完！",
       "topic": "门口积了雪，要怎么收拾？",
       "choice_a": "把路铲干净",
@@ -4302,1086 +5472,6 @@
       "line": "鼻尖轻顶铜铃御守进你掌心！"
     }
   },
-  "play_games": {
-    "innkeeper_osuzu": {
-      "label": "猜新茶香",
-      "kind": "tea_guess",
-      "great_tag": "一口识茶",
-      "great_line": "哇，团长竟猜中是头采焙茶！",
-      "great_reward": {
-        "gold": 18
-      },
-      "good_tag": "茶韵相投",
-      "good_line": "茶香清甜，陪我试新茶最开心啦。",
-      "good_reward": {
-        "gold": 10
-      }
-    },
-    "blacksmith_genzo": {
-      "label": "试锻一锤",
-      "kind": "forge_strike",
-      "great_tag": "金石清鸣",
-      "great_line": "铛——火星笔直，绝佳的一锤！",
-      "great_reward": {
-        "iron": 1,
-        "gold": 10
-      },
-      "good_tag": "火候稳当",
-      "good_line": "落锤不偏不倚，好臂力！",
-      "good_reward": {
-        "gold": 12
-      }
-    },
-    "storyteller_soan": {
-      "label": "手谈一局",
-      "kind": "go_match",
-      "great_tag": "妙手连珠",
-      "great_line": "妙啊！这一手飞压令老夫拍案！",
-      "great_reward": {
-        "gold": 20
-      },
-      "good_tag": "棋逢知音",
-      "good_line": "胜负无妨，得此清雅一局足矣。",
-      "good_reward": {
-        "wood": 12
-      }
-    },
-    "shrine_kaede": {
-      "label": "摇御神签",
-      "kind": "omikuji",
-      "great_tag": "御神 大吉",
-      "great_line": "大吉！清风送瑞，万事顺遂无虞。",
-      "great_reward": {
-        "dust": 1,
-        "gold": 12
-      },
-      "good_tag": "御神 中吉",
-      "good_line": "中吉之签，平顺安宁即是福缘。",
-      "good_reward": {
-        "gold": 12
-      }
-    },
-    "child_komame": {
-      "label": "斗小风车",
-      "kind": "pinwheel_race",
-      "great_tag": "风车飞旋",
-      "great_line": "哇！你的风车转得比我还快呀！",
-      "great_reward": {
-        "wood": 16
-      },
-      "good_tag": "顺风同乐",
-      "good_line": "呼呼——两只风车一起转真好看！",
-      "good_reward": {
-        "wood": 10
-      }
-    },
-    "watchman_tetsuzo": {
-      "label": "合敲木柝",
-      "kind": "clapper_rhythm",
-      "great_tag": "梆声清越",
-      "great_line": "笃笃笃！节奏分毫不差，真利落。",
-      "great_reward": {
-        "wood": 16
-      },
-      "good_tag": "稳步同巡",
-      "good_line": "梆声沉稳，整条街听着都踏实。",
-      "good_reward": {
-        "gold": 10
-      }
-    },
-    "pet_mikan": {
-      "label": "举逗猫棒",
-      "kind": "cat_teaser",
-      "great_tag": "飞扑命中",
-      "great_line": "喵嗷！翻滚抱住羽毛呼噜不停！",
-      "great_reward": {
-        "gold": 18
-      },
-      "good_tag": "懒洋蹭手",
-      "good_line": "喵呜～拍两下蹭进你手心。",
-      "good_reward": {
-        "gold": 10
-      }
-    },
-    "pet_kohaku": {
-      "label": "抛木枝玩",
-      "kind": "dog_branch",
-      "great_tag": "凌空衔枝",
-      "great_line": "汪呜！半空叼住木枝狂摇尾！",
-      "great_reward": {
-        "wood": 16
-      },
-      "good_tag": "撒欢绕圈",
-      "good_line": "汪汪！叼回松枝轻顶你膝盖。",
-      "good_reward": {
-        "wood": 10
-      }
-    },
-    "tea_maiden_hotaru": {
-      "label": "斗茶点花",
-      "kind": "tea_whisk",
-      "great_tag": "雪沫浮花",
-      "great_line": "茶沫如雪，团长好手艺！",
-      "great_reward": {
-        "amber": 1,
-        "gold": 10
-      },
-      "good_tag": "花影浮盏",
-      "good_line": "盏中清香悠长，真是雅致。",
-      "good_reward": {
-        "gold": 14
-      }
-    },
-    "monk_genkai": {
-      "label": "抽禅语签",
-      "kind": "zen_lot",
-      "great_tag": "禅签 明心",
-      "great_line": "心若止水，处处皆见明月。",
-      "great_reward": {
-        "ash": 1,
-        "gold": 12
-      },
-      "good_tag": "禅签 安然",
-      "good_line": "行住坐卧皆修行，平安即福。",
-      "good_reward": {
-        "wood": 14
-      }
-    },
-    "herbalist_chizuru": {
-      "label": "配节气香",
-      "kind": "sachet_mix",
-      "great_tag": "妙香盈袖",
-      "great_line": "艾草陈皮相合，好一缕清香！",
-      "great_reward": {
-        "dust": 1,
-        "gold": 10
-      },
-      "good_tag": "草木清和",
-      "good_line": "香气柔和安神，送给旅团解乏。",
-      "good_reward": {
-        "gold": 12
-      }
-    },
-    "drummer_raizo": {
-      "label": "击鼓合拍",
-      "kind": "taiko_beat",
-      "great_tag": "雷动三通",
-      "great_line": "痛快！三通鼓震得人心敞亮！",
-      "great_reward": {
-        "hide": 1,
-        "gold": 10
-      },
-      "good_tag": "鼓韵铿锵",
-      "good_line": "节奏稳健有力，气势更足！",
-      "good_reward": {
-        "gold": 12
-      }
-    },
-    "carpenter_tatsukichi": {
-      "label": "对榫试卯",
-      "kind": "joinery_fit",
-      "great_tag": "天衣无缝",
-      "great_line": "咔哒严丝合缝，好手眼呐！",
-      "great_reward": {
-        "wood": 20
-      },
-      "good_tag": "稳妥咬合",
-      "good_line": "榫头服帖结实，经得起风雨。",
-      "good_reward": {
-        "wood": 12
-      }
-    },
-    "child_koume": {
-      "label": "比折纸鹤",
-      "kind": "origami_fold",
-      "great_tag": "金翼双鹤",
-      "great_line": "哇！你的纸鹤翅膀真神气！",
-      "great_reward": {
-        "amber": 1,
-        "wood": 8
-      },
-      "good_tag": "彩纸同折",
-      "good_line": "嘻嘻，摆在茶亭栏杆排一排！",
-      "good_reward": {
-        "wood": 12
-      }
-    }
-  },
-  "daily_favors": {
-    "innkeeper_osuzu": {
-      "label": "补绣坐垫",
-      "cost": {
-        "hide": 1
-      },
-      "reward": {
-        "gold": 32,
-        "wood": 10
-      },
-      "reply": "新皮垫耐坐多了，茶资请收下！"
-    },
-    "blacksmith_genzo": {
-      "label": "添炉松炭",
-      "cost": {
-        "wood": 15
-      },
-      "reward": {
-        "iron": 2,
-        "gold": 12
-      },
-      "reply": "火旺铁熟，这俩铁锭带走！"
-    },
-    "storyteller_soan": {
-      "label": "换旧竹简",
-      "cost": {
-        "wood": 12
-      },
-      "reward": {
-        "dust": 1,
-        "gold": 22
-      },
-      "reply": "新竹简润手，古卷星尘赠你！"
-    },
-    "shrine_kaede": {
-      "label": "换绘马木",
-      "cost": {
-        "wood": 14
-      },
-      "reward": {
-        "dust": 2,
-        "gold": 14
-      },
-      "reply": "新绘马清香，星尘聊表谢意。"
-    },
-    "child_komame": {
-      "label": "寻宝零食",
-      "cost": {
-        "gold": 12
-      },
-      "reward": {
-        "iron": 1,
-        "wood": 14
-      },
-      "reply": "林边捡的好东西换给你！"
-    },
-    "watchman_tetsuzo": {
-      "label": "换巡夜鞋",
-      "cost": {
-        "hide": 1
-      },
-      "reward": {
-        "wood": 18,
-        "gold": 20
-      },
-      "reply": "新皮靴防滑耐走，谢过团长！"
-    },
-    "pet_mikan": {
-      "label": "馋嘴小鱼",
-      "cost": {
-        "gold": 10
-      },
-      "reward": {
-        "amber": 1,
-        "gold": 14
-      },
-      "reply": "喵呜！叼来颗亮晶晶琥珀！"
-    },
-    "pet_kohaku": {
-      "label": "林边挖宝",
-      "cost": {
-        "gold": 10
-      },
-      "reward": {
-        "hide": 1,
-        "wood": 14
-      },
-      "reply": "汪呜！树根下刨出宝贝给你！"
-    },
-    "tea_maiden_hotaru": {
-      "label": "换茶罐料",
-      "cost": {
-        "iron": 1
-      },
-      "reward": {
-        "amber": 2,
-        "gold": 18
-      },
-      "reply": "铁罐最留香，两颗琥珀谢礼！"
-    },
-    "monk_genkai": {
-      "label": "结缘香烛",
-      "cost": {
-        "gold": 20
-      },
-      "reward": {
-        "ash": 2,
-        "wood": 12
-      },
-      "reply": "善哉，二份沉香灵灰结缘。"
-    },
-    "herbalist_chizuru": {
-      "label": "搭晾药架",
-      "cost": {
-        "wood": 14
-      },
-      "reward": {
-        "dust": 2,
-        "gold": 16
-      },
-      "reply": "药架稳当极了，星尘请收好！"
-    },
-    "drummer_raizo": {
-      "label": "修鼓铜扣",
-      "cost": {
-        "iron": 1
-      },
-      "reward": {
-        "hide": 2,
-        "gold": 16
-      },
-      "reply": "鼓扣牢固，厚皮送给旅团！"
-    },
-    "carpenter_tatsukichi": {
-      "label": "磨新刨刃",
-      "cost": {
-        "iron": 1
-      },
-      "reward": {
-        "wood": 28,
-        "gold": 16
-      },
-      "reply": "刨刃锋利，余下杉木全搬走！"
-    },
-    "child_koume": {
-      "label": "换彩纸墨",
-      "cost": {
-        "gold": 14
-      },
-      "reward": {
-        "amber": 1,
-        "dust": 1
-      },
-      "reply": "把最闪亮的小宝贝分给你！"
-    }
-  },
-  "routines": {
-    "innkeeper_osuzu": {
-      "morning": {
-        "venue": "residence",
-        "activity": "大堂扫尘通风"
-      },
-      "midday": {
-        "venue": "residence",
-        "activity": "晒被通风理客房"
-      },
-      "evening": {
-        "venue": "residence",
-        "activity": "拨亮暖灯温姜汤"
-      },
-      "night": {
-        "venue": "veranda",
-        "activity": "茶亭收盏理茶器"
-      }
-    },
-    "blacksmith_genzo": {
-      "morning": {
-        "venue": "storehouse",
-        "activity": "挑拣粗铁矿坯"
-      },
-      "midday": {
-        "venue": "dojo",
-        "activity": "检视兵刃卷口"
-      },
-      "evening": {
-        "venue": "teahouse",
-        "activity": "歇锤饮碗粗茶"
-      },
-      "night": {
-        "venue": "storehouse",
-        "activity": "封好铁箱查余火"
-      }
-    },
-    "storyteller_soan": {
-      "morning": {
-        "venue": "teahouse",
-        "activity": "晨开折扇备茶话"
-      },
-      "midday": {
-        "venue": "teahouse",
-        "activity": "品评来客风骨"
-      },
-      "evening": {
-        "venue": "courtyard",
-        "activity": "赏暮色记营地志"
-      },
-      "night": {
-        "venue": "teahouse",
-        "activity": "馆中灯下倚几眠"
-      }
-    },
-    "shrine_kaede": {
-      "morning": {
-        "venue": "shrine",
-        "activity": "晨拂绘马阁青阶"
-      },
-      "midday": {
-        "venue": "shrine",
-        "activity": "检点绘马阁星尘"
-      },
-      "evening": {
-        "venue": "shrine",
-        "activity": "焚安神清香整理绘马"
-      },
-      "night": {
-        "venue": "shrine",
-        "activity": "绘马阁内静夜安眠"
-      }
-    },
-    "child_komame": {
-      "morning": {
-        "venue": "courtyard",
-        "activity": "追风转四叶风车"
-      },
-      "midday": {
-        "venue": "dojo",
-        "activity": "学武者比划木剑"
-      },
-      "evening": {
-        "venue": "courtyard",
-        "activity": "暮风里收小风车"
-      },
-      "night": {
-        "venue": "residence",
-        "activity": "居所听故事安眠"
-      }
-    },
-    "watchman_tetsuzo": {
-      "morning": {
-        "venue": "storehouse",
-        "activity": "交班查验库门锁"
-      },
-      "midday": {
-        "venue": "teahouse",
-        "activity": "檐角打盹歇脚"
-      },
-      "evening": {
-        "venue": "dojo",
-        "activity": "巡检道场夜灯芯"
-      },
-      "night": {
-        "venue": "courtyard",
-        "activity": "提灯击柝巡长街"
-      }
-    },
-    "pet_mikan": {
-      "morning": {
-        "venue": "residence",
-        "activity": "居所榻榻米晒暖"
-      },
-      "midday": {
-        "venue": "storehouse",
-        "activity": "粮垛旁守鼠打盹"
-      },
-      "evening": {
-        "venue": "teahouse",
-        "activity": "炉火旁蜷尾讨鱼"
-      },
-      "night": {
-        "venue": "residence",
-        "activity": "暖炉边呼噜安睡"
-      }
-    },
-    "pet_kohaku": {
-      "morning": {
-        "venue": "dojo",
-        "activity": "道场边摇尾看操"
-      },
-      "midday": {
-        "venue": "courtyard",
-        "activity": "砾石地撒欢叼枝"
-      },
-      "evening": {
-        "venue": "storehouse",
-        "activity": "库房前候运货车"
-      },
-      "night": {
-        "venue": "courtyard",
-        "activity": "本阵门阶卧守夜"
-      }
-    },
-    "tea_maiden_hotaru": {
-      "morning": {
-        "venue": "teahouse",
-        "activity": "炭火细筛焙新茶"
-      },
-      "midday": {
-        "venue": "courtyard",
-        "activity": "采樱拾叶试新茗"
-      },
-      "evening": {
-        "venue": "teahouse",
-        "activity": "为远客布盏添香"
-      },
-      "night": {
-        "venue": "veranda",
-        "activity": "茶亭封茶罐记火"
-      }
-    },
-    "monk_genkai": {
-      "morning": {
-        "venue": "shrine",
-        "activity": "绘马阁前静诵经卷"
-      },
-      "midday": {
-        "venue": "teahouse",
-        "activity": "馆中观人谈禅机"
-      },
-      "evening": {
-        "venue": "shrine",
-        "activity": "檐下焚香祈旅安"
-      },
-      "night": {
-        "venue": "courtyard",
-        "activity": "庭院观月听松风"
-      }
-    },
-    "herbalist_chizuru": {
-      "morning": {
-        "venue": "courtyard",
-        "activity": "庭院采露晒百草"
-      },
-      "midday": {
-        "venue": "residence",
-        "activity": "配制活络草药汤"
-      },
-      "evening": {
-        "venue": "shrine",
-        "activity": "绘马阁添置安神药香"
-      },
-      "night": {
-        "venue": "residence",
-        "activity": "灯下细捣安神膏"
-      }
-    },
-    "drummer_raizo": {
-      "morning": {
-        "venue": "dojo",
-        "activity": "擂响晨鼓振军心"
-      },
-      "midday": {
-        "venue": "courtyard",
-        "activity": "日头下紧绷鼓皮"
-      },
-      "evening": {
-        "venue": "dojo",
-        "activity": "击暮鼓收演武操"
-      },
-      "night": {
-        "venue": "teahouse",
-        "activity": "馆中畅饮舒筋骨"
-      }
-    },
-    "carpenter_tatsukichi": {
-      "morning": {
-        "venue": "storehouse",
-        "activity": "检材量尺选杉木"
-      },
-      "midday": {
-        "venue": "courtyard",
-        "activity": "修缮本阵檐木梁"
-      },
-      "evening": {
-        "venue": "residence",
-        "activity": "检修居所箱阶梯"
-      },
-      "night": {
-        "venue": "storehouse",
-        "activity": "收好木刨与墨斗"
-      }
-    },
-    "child_koume": {
-      "morning": {
-        "venue": "residence",
-        "activity": "窗台折青羽纸鹤"
-      },
-      "midday": {
-        "venue": "teahouse",
-        "activity": "赠远客祈福纸鹤"
-      },
-      "evening": {
-        "venue": "courtyard",
-        "activity": "廊前放纸船追风"
-      },
-      "night": {
-        "venue": "residence",
-        "activity": "居所檐下数星子"
-      }
-    }
-  },
-  "venue_interactions": {
-    "storehouse": {
-      "innkeeper_osuzu": {
-        "verb": "帮点柴薪",
-        "line": "理出几捆干松柴，添进库垛。",
-        "repeat": "库里柴薪码齐了，安心。",
-        "reward": {
-          "wood": 15
-        }
-      },
-      "blacksmith_genzo": {
-        "verb": "挑拣好铁",
-        "line": "架底藏着块好粗铁，留给你。",
-        "repeat": "铁锭堆稳了，随时开炉。",
-        "reward": {
-          "iron": 1
-        }
-      },
-      "shrine_kaede": {
-        "verb": "归置星尘",
-        "line": "匣边散了些星尘，我都收好了。",
-        "repeat": "星尘匣已封好防潮。",
-        "reward": {
-          "dust": 1
-        }
-      },
-      "watchman_tetsuzo": {
-        "verb": "清点钥匙",
-        "line": "铜锁闩实，顺道拾了些散钱。",
-        "repeat": "库门锁稳，放心去忙。",
-        "reward": {
-          "gold": 22
-        }
-      },
-      "pet_mikan": {
-        "verb": "巡仓捉鼠",
-        "line": "喵呜！赶走粮鼠，叼回枚铜钱！",
-        "repeat": "呼噜……粮垛上眯眼舔爪。",
-        "reward": {
-          "gold": 18
-        }
-      },
-      "pet_kohaku": {
-        "verb": "助推木车",
-        "line": "汪呜！滚落的木楔叼回来啦！",
-        "repeat": "汪！守在运货木车旁摇尾。",
-        "reward": {
-          "wood": 14
-        }
-      },
-      "herbalist_chizuru": {
-        "verb": "分拣琥珀",
-        "line": "药柜深处理出粒透亮松脂琥珀。",
-        "repeat": "药罐干湿分明，绝不返潮。",
-        "reward": {
-          "amber": 1
-        }
-      },
-      "carpenter_tatsukichi": {
-        "verb": "裁整杉料",
-        "line": "木垛重新码齐，腾出十来根杉木。",
-        "repeat": "这批杉木笔直，扩建正合用。",
-        "reward": {
-          "wood": 18
-        }
-      },
-      "_default": {
-        "verb": "清点库存",
-        "line": "盘了一遍货架，理出不少盈余。",
-        "repeat": "库房清点完毕，账目分明。",
-        "reward": {
-          "gold": 20
-        }
-      }
-    },
-    "teahouse": {
-      "blacksmith_genzo": {
-        "verb": "论器评客",
-        "line": "那新客虎口茧厚，是把好手。",
-        "repeat": "喝完粗茶，咱回炉坊敲铁。",
-        "reward": {
-          "gold": 20
-        }
-      },
-      "storyteller_soan": {
-        "verb": "评点群贤",
-        "line": "招贤馆藏龙卧虎，老夫替你相面。",
-        "repeat": "茶香配豪气，招贤馆越发热闹。",
-        "reward": {
-          "gold": 24
-        }
-      },
-      "shrine_kaede": {
-        "verb": "奉香静气",
-        "line": "焚一缕清檀，愿来客皆怀赤诚。",
-        "repeat": "炉香袅袅，宾客神色舒展。",
-        "reward": {
-          "dust": 1
-        }
-      },
-      "watchman_tetsuzo": {
-        "verb": "打听街闻",
-        "line": "过路客说关隘松了，赠点茶资。",
-        "repeat": "歇过这刻，天黑再去巡街。",
-        "reward": {
-          "gold": 20
-        }
-      },
-      "pet_mikan": {
-        "verb": "蹭客讨鱼",
-        "line": "喵～蹭到小鱼干和赏钱啦！",
-        "repeat": "呼噜呼噜……暖炉旁眯眼。",
-        "reward": {
-          "gold": 18
-        }
-      },
-      "tea_maiden_hotaru": {
-        "verb": "试品新茗",
-        "line": "头春新茶出锅，先奉团长润喉。",
-        "repeat": "炭火正匀，满席茶香清远。",
-        "reward": {
-          "wood": 14,
-          "gold": 12
-        }
-      },
-      "monk_genkai": {
-        "verb": "以茶观心",
-        "line": "一盏清茶照人心，座中多缘客。",
-        "repeat": "善哉，心静则贤才自来。",
-        "reward": {
-          "gold": 24
-        }
-      },
-      "drummer_raizo": {
-        "verb": "敬茶交豪杰",
-        "line": "刚与壮士碰了一碗，痛快！",
-        "repeat": "茶碗碰得脆响，够气派！",
-        "reward": {
-          "gold": 22
-        }
-      },
-      "child_koume": {
-        "verb": "赠客纸鹤",
-        "line": "送了大哥哥青纸鹤，回我糖钱！",
-        "repeat": "纸鹤摆茶案，大家看着欢喜。",
-        "reward": {
-          "gold": 18
-        }
-      },
-      "_default": {
-        "verb": "馆中评贤",
-        "line": "馆中闲叙半盏茶，颇有所得。",
-        "repeat": "茶汤尚温，不妨再坐片刻。",
-        "reward": {
-          "gold": 22
-        }
-      }
-    },
-    "residence": {
-      "innkeeper_osuzu": {
-        "verb": "同晒棉被",
-        "line": "趁好风抖净被褥，今晚好眠。",
-        "repeat": "灶上温着热米汤，随时喝。",
-        "reward": {
-          "wood": 15
-        }
-      },
-      "storyteller_soan": {
-        "verb": "灯下校简",
-        "line": "多谢扶灯，这段佳话越写越顺。",
-        "repeat": "居所夜灯暖融，最宜伏案。",
-        "reward": {
-          "gold": 22
-        }
-      },
-      "child_komame": {
-        "verb": "分吃团子",
-        "line": "阿铃姐的三色团子，分你最甜的！",
-        "repeat": "吃饱团子，明早院里转风车！",
-        "reward": {
-          "gold": 16
-        }
-      },
-      "pet_mikan": {
-        "verb": "榻上撸猫",
-        "line": "喵呜～翻出暖肚皮惹得满堂笑！",
-        "repeat": "呼噜……蜷在阳光里不想动。",
-        "reward": {
-          "gold": 18
-        }
-      },
-      "pet_kohaku": {
-        "verb": "守门贴贴",
-        "line": "汪呜！叼来卷干净兽皮垫门槛！",
-        "repeat": "汪！歪头替大家看守大门。",
-        "reward": {
-          "hide": 1
-        }
-      },
-      "monk_genkai": {
-        "verb": "诵经安宅",
-        "line": "清音绕梁，居所诸君心神俱安。",
-        "repeat": "心安之处即是家宅。",
-        "reward": {
-          "gold": 22
-        }
-      },
-      "herbalist_chizuru": {
-        "verb": "分送药汤",
-        "line": "给武者备了药汤，赠你干草药。",
-        "repeat": "趁热饮碗姜枣汤，筋骨舒展。",
-        "reward": {
-          "wood": 14,
-          "gold": 10
-        }
-      },
-      "carpenter_tatsukichi": {
-        "verb": "加固箱阶",
-        "line": "阶梯加了暗楔，再不吱呀响了。",
-        "repeat": "梁柱门闩全检过，结实得很。",
-        "reward": {
-          "wood": 18
-        }
-      },
-      "child_koume": {
-        "verb": "窗台折鹤",
-        "line": "给每位英雄都折了平安纸鹤挂檐！",
-        "repeat": "风一吹，一排纸鹤轻轻转！",
-        "reward": {
-          "gold": 18
-        }
-      },
-      "_default": {
-        "verb": "照料起居",
-        "line": "打理完居所大堂，屋里暖融融。",
-        "repeat": "大堂收拾妥当，诸位安心歇。",
-        "reward": {
-          "wood": 14
-        }
-      }
-    },
-    "dojo": {
-      "blacksmith_genzo": {
-        "verb": "试刃磨锋",
-        "line": "替刀刃校了重心，挥着顺手三分。",
-        "repeat": "兵刃无卷口，尽管上场切磋。",
-        "reward": {
-          "iron": 1
-        }
-      },
-      "child_komame": {
-        "verb": "挥木剑助威",
-        "line": "嘿哈！替旅团呐喊，旗开得胜！",
-        "repeat": "等我长高，也要上沙盘布阵！",
-        "reward": {
-          "gold": 18
-        }
-      },
-      "watchman_tetsuzo": {
-        "verb": "拨亮战灯",
-        "line": "四角风灯芯剪齐了，晚练亮堂。",
-        "repeat": "夜练留意脚下，别磕着木沿。",
-        "reward": {
-          "gold": 20
-        }
-      },
-      "pet_kohaku": {
-        "verb": "场边助阵",
-        "line": "汪汪！绕沙盘撒欢跑，士气大振！",
-        "repeat": "汪呜！亮眼蹲在军阵旁看操。",
-        "reward": {
-          "gold": 18
-        }
-      },
-      "monk_genkai": {
-        "verb": "观阵点拨",
-        "line": "阵势稳如磐石，进退皆有法度。",
-        "repeat": "静中见动，方是武道真意。",
-        "reward": {
-          "gold": 24
-        }
-      },
-      "drummer_raizo": {
-        "verb": "擂鼓提士气",
-        "line": "咚！三通战鼓震营盘，士气如虹！",
-        "repeat": "鼓面正紧，随时再起三通！",
-        "reward": {
-          "gold": 24
-        }
-      },
-      "_default": {
-        "verb": "演武助威",
-        "line": "道场旁喝彩助威，军心大振！",
-        "repeat": "阵势整齐，演武气势十足。",
-        "reward": {
-          "gold": 20
-        }
-      }
-    },
-    "courtyard": {
-      "storyteller_soan": {
-        "verb": "庭前听古",
-        "line": "折扇一展，听老夫讲段三境旧事。",
-        "repeat": "好茶配旧闻，庭院风日正好。",
-        "reward": {
-          "gold": 18
-        }
-      },
-      "shrine_kaede": {
-        "verb": "同扫青阶",
-        "line": "谢你共扫落花，愿今日顺遂。",
-        "repeat": "石阶净朗，风声都清脆几分。",
-        "reward": {
-          "gold": 18
-        }
-      },
-      "child_komame": {
-        "verb": "同转风车",
-        "line": "风车转成彩圈啦，接住小松果！",
-        "repeat": "院子里的风最轻快啦！",
-        "reward": {
-          "wood": 12
-        }
-      },
-      "watchman_tetsuzo": {
-        "verb": "同行巡院",
-        "line": "四下平安无虞，赏钱分你买茶。",
-        "repeat": "平安无事，夜里尽管安睡。",
-        "reward": {
-          "gold": 18
-        }
-      },
-      "pet_kohaku": {
-        "verb": "庭院抛枝",
-        "line": "汪呜！叼回木枝，还刨出干松木！",
-        "repeat": "汪！砾石地上摇尾转圈。",
-        "reward": {
-          "wood": 12
-        }
-      },
-      "tea_maiden_hotaru": {
-        "verb": "拾花试茶",
-        "line": "接几瓣新樱焙入茶，清香极了。",
-        "repeat": "光线柔和，最宜晒茶筛叶。",
-        "reward": {
-          "gold": 18
-        }
-      },
-      "monk_genkai": {
-        "verb": "庭下听风",
-        "line": "同听一阵松风，心胸豁然开朗。",
-        "repeat": "月色与清风，皆不费一钱。",
-        "reward": {
-          "gold": 20
-        }
-      },
-      "herbalist_chizuru": {
-        "verb": "帮翻药筛",
-        "line": "多亏帮翻草药，晒透清香扑鼻。",
-        "repeat": "日头正暖，药草干得真快。",
-        "reward": {
-          "wood": 12
-        }
-      },
-      "drummer_raizo": {
-        "verb": "晒鼓试音",
-        "line": "牛皮晒透，敲一声浑厚震瓦！",
-        "repeat": "待会扛回道场擂晚鼓去！",
-        "reward": {
-          "gold": 18
-        }
-      },
-      "carpenter_tatsukichi": {
-        "verb": "量檐修木",
-        "line": "廊檐换了新榫，余料留给你。",
-        "repeat": "木头合缝，风雨不漏一滴。",
-        "reward": {
-          "wood": 14
-        }
-      },
-      "child_koume": {
-        "verb": "廊前放船",
-        "line": "纸船漂远啦，送你折好的小星！",
-        "repeat": "风一吹纸船拐弯，真好玩！",
-        "reward": {
-          "gold": 16
-        }
-      },
-      "_default": {
-        "verb": "庭院同行",
-        "line": "暖阳庭院并肩闲步，真舒心。",
-        "repeat": "院里风轻云淡，随时来歇脚。",
-        "reward": {
-          "gold": 16
-        }
-      }
-    },
-    "shrine": {
-      "shrine_kaede": {
-        "verb": "拂尘挂绘马",
-        "line": "绘马高悬，清铃送福！",
-        "repeat": "绘马轻摆，一路顺遂。",
-        "reward": {
-          "dust": 1,
-          "gold": 14
-        }
-      },
-      "monk_genkai": {
-        "verb": "抄录功绩志",
-        "line": "近绩入简，赠一撮灵灰。",
-        "repeat": "功业存简，善念留心。",
-        "reward": {
-          "ash": 1,
-          "gold": 12
-        }
-      },
-      "_default": {
-        "verb": "拂尘祈愿",
-        "line": "阁前合掌祈福，诸事顺遂！",
-        "repeat": "阁内清幽，绘马铭记荣光。",
-        "reward": {
-          "gold": 18
-        }
-      }
-    },
-    "forge": {
-      "blacksmith_genzo": {
-        "verb": "拉风箱助锻",
-        "line": "火色正好！这锭好铁归你。",
-        "repeat": "炉火正旺，随时来打装备。",
-        "reward": {
-          "iron": 1,
-          "gold": 16
-        }
-      },
-      "_default": {
-        "verb": "助火锻打",
-        "line": "帮炉坊添了把好炭，利落！",
-        "repeat": "炭火稳当，锤声不停。",
-        "reward": {
-          "iron": 1,
-          "gold": 14
-        }
-      }
-    },
-    "shop": {
-      "innkeeper_osuzu": {
-        "verb": "理账盘货",
-        "line": "货架理齐了，赏你份茶钱！",
-        "repeat": "商铺货足，老熟客照价折。",
-        "reward": {
-          "gold": 22,
-          "wood": 10
-        }
-      },
-      "_default": {
-        "verb": "照看货架",
-        "line": "帮着码齐了新货，多谢搭手！",
-        "repeat": "货架齐整，客来如云。",
-        "reward": {
-          "gold": 20
-        }
-      }
-    }
-  },
   "venues": {
     "courtyard": {
       "action": "庭院同行",
@@ -5445,7 +5535,7 @@
       "shape": "abacus",
       "pal_main": "b87a34",
       "pal_trim": "f4d68c",
-      "quote": "「老算盘赠你，买卖更称心。」",
+      "quote": "“老算盘赠你，买卖更称心。”",
       "passive_key": "shop_sell_bonus",
       "passive_val": 0.015,
       "passive_text": "[[term:PAGE_NAMES/shop]][[term:VERBS/sell]]溢价 +1.5%",
@@ -5460,7 +5550,7 @@
       "shape": "stamp",
       "pal_main": "4c4e57",
       "pal_trim": "de633a",
-      "quote": "「打了一辈子的铁印，敲铁省心。」",
+      "quote": "“打了一辈子的铁印，敲铁省心。”",
       "passive_key": "forge_discount",
       "passive_val": 0.015,
       "passive_text": "[[term:DOCTRINES/tempering]]省金 +1.5%",
@@ -5475,7 +5565,7 @@
       "shape": "fan",
       "pal_main": "d9c9a8",
       "pal_trim": "3e5773",
-      "quote": "「这把老折扇，留你慢慢品茶。」",
+      "quote": "“这把老折扇，留你慢慢品茶。”",
       "passive_key": "camp_prod",
       "passive_val": 0.015,
       "passive_text": "[[term:SETTLEMENT_NAME]]金木产出 +1.5%",
@@ -5490,7 +5580,7 @@
       "shape": "bell",
       "pal_main": "c44635",
       "pal_trim": "f7dc8e",
-      "quote": "「清铃响处，便是功绩阁祝安。」",
+      "quote": "“清铃响处，便是功绩阁祝安。”",
       "passive_key": "metal_speed",
       "passive_val": 0.02,
       "passive_text": "星台[[term:RESOURCES/metals]]提速 +2%",
@@ -5505,7 +5595,7 @@
       "shape": "pinwheel",
       "pal_main": "d95b43",
       "pal_trim": "69a874",
-      "quote": "「转最快的送你，风起好运来！」",
+      "quote": "“转最快的送你，风起好运来！”",
       "passive_key": "expedition_loot",
       "passive_val": 0.015,
       "passive_text": "[[term:PAGE_NAMES/expedition]]结算金木 +1.5%",
@@ -5520,7 +5610,7 @@
       "shape": "lantern",
       "pal_main": "3f4c5e",
       "pal_trim": "f7c866",
-      "quote": "「带盏稳火铜灯，归途不迷路。」",
+      "quote": "“带盏稳火铜灯，归途不迷路。”",
       "passive_key": "sandglass_bonus",
       "passive_val": 0.02,
       "passive_text": "[[term:ITEMS/sandglass]]收益 +2%",
@@ -5535,7 +5625,7 @@
       "shape": "cat_bell",
       "pal_main": "de8437",
       "pal_trim": "f7dc8e",
-      "quote": "「喵～蹭亮的小铜铃，推给你。」",
+      "quote": "“喵～蹭亮的小铜铃，推给你。”",
       "passive_key": "curio_drop",
       "passive_val": 0.03,
       "passive_text": "风雅珍玩掉率 +3%",
@@ -5550,7 +5640,7 @@
       "shape": "collar",
       "pal_main": "a8422b",
       "pal_trim": "e8d4ad",
-      "quote": "「汪！红白结绳，留给你作伴。」",
+      "quote": "“汪！红白结绳，留给你作伴。”",
       "passive_key": "scavenge_chance",
       "passive_val": 0.02,
       "passive_text": "[[term:PAGE_NAMES/expedition]]凯旋额外特产概率 +2%",
@@ -5565,7 +5655,7 @@
       "shape": "hairpin",
       "pal_main": "db8ea0",
       "pal_trim": "f7e2a8",
-      "quote": "「花簪沾着茶香，愿案头常芬。」",
+      "quote": "“花簪沾着茶香，愿案头常芬。”",
       "passive_key": "bond_gain",
       "passive_val": 0.02,
       "passive_text": "更易增进[[term:BOND_LABEL]]",
@@ -5580,7 +5670,7 @@
       "shape": "beads",
       "pal_main": "5c3d28",
       "pal_trim": "d9ad52",
-      "quote": "「檀珠一串，伴君静观星移。」",
+      "quote": "“檀珠一串，伴君静观星移。”",
       "passive_key": "metal_speed",
       "passive_val": 0.02,
       "passive_text": "星台[[term:RESOURCES/metals]]提速 +2%",
@@ -5595,7 +5685,7 @@
       "shape": "sachet",
       "pal_main": "4e785a",
       "pal_trim": "e8d8a2",
-      "quote": "「配了艾草丁香，行囊防潮驱乏。」",
+      "quote": "“配了艾草丁香，行囊防潮驱乏。”",
       "passive_key": "mat_prod",
       "passive_val": 0.02,
       "passive_text": "[[term:SETTLEMENT_NAME]]专属材料产出 +2%",
@@ -5610,7 +5700,7 @@
       "shape": "drum",
       "pal_main": "9e3a2b",
       "pal_trim": "f2e2c2",
-      "quote": "「行前轻敲两下，士气战利倍增！」",
+      "quote": "“行前轻敲两下，士气战利倍增！”",
       "passive_key": "expedition_loot",
       "passive_val": 0.015,
       "passive_text": "[[term:PAGE_NAMES/expedition]]结算金木 +1.5%",
@@ -5625,7 +5715,7 @@
       "shape": "inkpot",
       "pal_main": "6e482b",
       "pal_trim": "d6b87c",
-      "quote": "「一砖一木准绳，皆在这墨斗里。」",
+      "quote": "“一砖一木准绳，皆在这墨斗里。”",
       "passive_key": "camp_prod",
       "passive_val": 0.015,
       "passive_text": "[[term:SETTLEMENT_NAME]]金木产出 +1.5%",
@@ -5640,7 +5730,7 @@
       "shape": "crane",
       "pal_main": "e6b85c",
       "pal_trim": "faf2de",
-      "quote": "「百只里最好看的，藏进你行囊。」",
+      "quote": "“百只里最好看的，藏进你行囊。”",
       "passive_key": "curio_drop",
       "passive_val": 0.03,
       "passive_text": "风雅珍玩掉率 +3%",
@@ -5655,7 +5745,7 @@
       "shape": "key",
       "pal_main": "b88e3e",
       "pal_trim": "f7e2a8",
-      "quote": "「库房副钥交你，粮木皆安稳。」",
+      "quote": "“库房副钥交你，粮木皆安稳。”",
       "passive_key": "camp_prod",
       "passive_val": 0.015,
       "passive_text": "[[term:SETTLEMENT_NAME]]金木产出 +1.5%",
@@ -5670,7 +5760,7 @@
       "shape": "teacup",
       "pal_main": "5c8256",
       "pal_trim": "d9d0b4",
-      "quote": "「清井水配新茶，老竹瓢赠你！」",
+      "quote": "“清井水配新茶，老竹瓢赠你！”",
       "passive_key": "camp_prod",
       "passive_val": 0.015,
       "passive_text": "[[term:SETTLEMENT_NAME]]金木产出 +1.5%",
@@ -5685,7 +5775,7 @@
       "shape": "sachet",
       "pal_main": "3c5a78",
       "pal_trim": "e8dec8",
-      "quote": "「七染蓝草小帕，擦拭器物正好。」",
+      "quote": "“七染蓝草小帕，擦拭器物正好。”",
       "passive_key": "shop_sell_bonus",
       "passive_val": 0.015,
       "passive_text": "[[term:PAGE_NAMES/shop]][[term:VERBS/sell]]溢价 +1.5%",
@@ -5700,7 +5790,7 @@
       "shape": "teacup",
       "pal_main": "786350",
       "pal_trim": "a2c4b4",
-      "quote": "「三十年老茶碗，釉色温润赠知音。」",
+      "quote": "“三十年老茶碗，釉色温润赠知音。”",
       "passive_key": "bond_gain",
       "passive_val": 0.02,
       "passive_text": "更易增进[[term:BOND_LABEL]]",
@@ -5715,7 +5805,7 @@
       "shape": "charm",
       "pal_main": "a67c4e",
       "pal_trim": "c94635",
-      "quote": "「分你小木剑，长大一起去远征！」",
+      "quote": "“分你小木剑，长大一起去远征！”",
       "passive_key": "bond_gain",
       "passive_val": 0.02,
       "passive_text": "更易增进[[term:BOND_LABEL]]",
@@ -5730,7 +5820,7 @@
       "shape": "ore",
       "pal_main": "b8603c",
       "pal_trim": "f0b878",
-      "quote": "「矿底淘的好胚，留给最铁的朋友。」",
+      "quote": "“矿底淘的好胚，留给最铁的朋友。”",
       "passive_key": "mat_prod",
       "passive_val": 0.02,
       "passive_text": "[[term:SETTLEMENT_NAME]]专属材料产出 +2%",
@@ -5745,7 +5835,7 @@
       "shape": "collar",
       "pal_main": "dfd6c0",
       "pal_trim": "3e526b",
-      "quote": "「切磋百场不松，绑手最稳当。」",
+      "quote": "“切磋百场不松，绑手最稳当。”",
       "passive_key": "forge_discount",
       "passive_val": 0.015,
       "passive_text": "[[term:DOCTRINES/tempering]]省金 +1.5%",
@@ -5760,7 +5850,7 @@
       "shape": "inkpot",
       "pal_main": "4a3d35",
       "pal_trim": "e88342",
-      "quote": "「大雪封路不怕，炉火烧到天明。」",
+      "quote": "“大雪封路不怕，炉火烧到天明。”",
       "passive_key": "sandglass_bonus",
       "passive_val": 0.02,
       "passive_text": "[[term:ITEMS/sandglass]]收益 +2%",
@@ -5775,7 +5865,7 @@
       "shape": "crane",
       "pal_main": "cfe4f2",
       "pal_trim": "d95b43",
-      "quote": "「不化的雪兔子，揣兜里凉丝丝！」",
+      "quote": "“不化的雪兔子，揣兜里凉丝丝！”",
       "passive_key": "curio_drop",
       "passive_val": 0.03,
       "passive_text": "风雅珍玩掉率 +3%",
@@ -5790,7 +5880,7 @@
       "shape": "fan",
       "pal_main": "b8442a",
       "pal_trim": "f2c97d",
-      "quote": "「最红的秋枫，夹在账簿里正合适。」",
+      "quote": "“最红的秋枫，夹在账簿里正合适。”",
       "passive_key": "bond_gain",
       "passive_val": 0.02,
       "passive_text": "更易增进[[term:BOND_LABEL]]",
@@ -5805,7 +5895,7 @@
       "shape": "drum",
       "pal_main": "c49a5c",
       "pal_trim": "8c362a",
-      "quote": "「十场祭典好鼓槌，赠予知音。」",
+      "quote": "“十场祭典好鼓槌，赠予知音。”",
       "passive_key": "expedition_loot",
       "passive_val": 0.015,
       "passive_text": "[[term:PAGE_NAMES/expedition]]结算金木 +1.5%",
@@ -5820,7 +5910,7 @@
       "shape": "sachet",
       "pal_main": "b89e48",
       "pal_trim": "597349",
-      "quote": "「山野好药晒透，四季都不愁料。」",
+      "quote": "“山野好药晒透，四季都不愁料。”",
       "passive_key": "mat_prod",
       "passive_val": 0.02,
       "passive_text": "[[term:SETTLEMENT_NAME]]专属材料产出 +2%",
@@ -5835,7 +5925,7 @@
       "shape": "lantern",
       "pal_main": "a66e32",
       "pal_trim": "ffbe55",
-      "quote": "「轻吹即燃，拉风箱练的好手艺！」",
+      "quote": "“轻吹即燃，拉风箱练的好手艺！”",
       "passive_key": "forge_discount",
       "passive_val": 0.015,
       "passive_text": "[[term:DOCTRINES/tempering]]省金 +1.5%",
@@ -5850,7 +5940,7 @@
       "shape": "banner",
       "pal_main": "3c5a78",
       "pal_trim": "f2d479",
-      "quote": "「亲手画的小战旗，挂行囊可威风！」",
+      "quote": "“亲手画的小战旗，挂行囊可威风！”",
       "passive_key": "scavenge_chance",
       "passive_val": 0.02,
       "passive_text": "[[term:PAGE_NAMES/expedition]]凯旋额外特产概率 +2%",
@@ -5865,7 +5955,7 @@
       "shape": "abacus",
       "pal_main": "9e793e",
       "pal_trim": "e8d294",
-      "quote": "「走南闯北准星砝码，摇货不吃亏。」",
+      "quote": "“走南闯北准星砝码，摇货不吃亏。”",
       "passive_key": "restock_disc",
       "passive_val": 0.03,
       "passive_text": "[[term:PAGE_NAMES/shop]]招货省金 −3%",
@@ -5880,7 +5970,7 @@
       "shape": "stamp",
       "pal_main": "5c402c",
       "pal_trim": "d9ad52",
-      "quote": "「见札如见亲信，全营为你敞开。」",
+      "quote": "“见札如见亲信，全营为你敞开。”",
       "passive_key": "camp_prod",
       "passive_val": 0.015,
       "passive_text": "[[term:SETTLEMENT_NAME]]金木产出 +1.5%",
@@ -5895,7 +5985,7 @@
       "shape": "lantern",
       "pal_main": "b83c2c",
       "pal_trim": "fae096",
-      "quote": "「提灯照有缘人，引来稀世珍玩。」",
+      "quote": "“提灯照有缘人，引来稀世珍玩。”",
       "passive_key": "curio_drop",
       "passive_val": 0.03,
       "passive_text": "风雅珍玩掉率 +3%",
@@ -5910,7 +6000,7 @@
       "shape": "ore",
       "pal_main": "595e66",
       "pal_trim": "d6c294",
-      "quote": "「稳如磐石致远，留予勤勉掌阵人。」",
+      "quote": "“稳如磐石致远，留予勤勉掌阵人。”",
       "passive_key": "forge_discount",
       "passive_val": 0.015,
       "passive_text": "[[term:DOCTRINES/tempering]]省金 +1.5%",
@@ -5925,7 +6015,7 @@
       "shape": "beads",
       "pal_main": "6d7f94",
       "pal_trim": "e8d49c",
-      "quote": "「四海星辉一缕，留予星台凝炼。」",
+      "quote": "“四海星辉一缕，留予星台凝炼。”",
       "passive_key": "metal_speed",
       "passive_val": 0.02,
       "passive_text": "星台[[term:RESOURCES/metals]]提速 +2%",
@@ -5940,7 +6030,7 @@
       "shape": "banner",
       "pal_main": "8f3428",
       "pal_trim": "f7dc8e",
-      "quote": "「旌旗所指粮道通，金穗挂你行囊。」",
+      "quote": "“旌旗所指粮道通，金穗挂你行囊。”",
       "passive_key": "scavenge_chance",
       "passive_val": 0.02,
       "passive_text": "[[term:PAGE_NAMES/expedition]]凯旋额外特产概率 +2%",
@@ -5955,7 +6045,7 @@
       "shape": "hairpin",
       "pal_main": "6f548c",
       "pal_trim": "f2d896",
-      "quote": "「京中莳绘小盒，识货商贾皆爱。」",
+      "quote": "“京中莳绘小盒，识货商贾皆爱。”",
       "passive_key": "shop_buy_disc",
       "passive_val": 0.01,
       "passive_text": "[[term:PAGE_NAMES/shop]]采买折上折 −1%",
@@ -5970,7 +6060,7 @@
       "shape": "cat_bell",
       "pal_main": "d94e3b",
       "pal_trim": "faf0da",
-      "quote": "「戴上如逛庙会，天天聊得开心！」",
+      "quote": "“戴上如逛庙会，天天聊得开心！”",
       "passive_key": "bond_gain",
       "passive_val": 0.02,
       "passive_text": "更易增进[[term:BOND_LABEL]]",
@@ -6161,98 +6251,6 @@
       },
       "good_reward": {
         "gold": 20
-      }
-    }
-  },
-  "npc_lessons": {
-    "blacksmith_genzo": {
-      "label": "请教淬火",
-      "cost": {
-        "iron": 1
-      },
-      "tea_cost": 1,
-      "great_tag": "火候顿悟",
-      "good_tag": "熟稔锻理",
-      "great_line": "青白火色落水，淬锋摸着门道了！",
-      "good_line": "铁性刚柔并济，多看炉火自有数。",
-      "great_reward": {
-        "iron": 2,
-        "gold": 18
-      },
-      "good_reward": {
-        "gold": 22
-      }
-    },
-    "carpenter_tatsukichi": {
-      "label": "请教木艺",
-      "cost": {
-        "wood": 12
-      },
-      "tea_cost": 1,
-      "great_tag": "巧构榫卯",
-      "good_tag": "墨斗初成",
-      "great_line": "严丝合缝！这几根老杉木带回去。",
-      "good_line": "顺着木纹下刨，省力又结实。",
-      "great_reward": {
-        "wood": 28,
-        "gold": 14
-      },
-      "good_reward": {
-        "wood": 20
-      }
-    },
-    "drummer_raizo": {
-      "label": "习演武律",
-      "cost": {
-        "hide": 1
-      },
-      "tea_cost": 1,
-      "great_tag": "鼓韵贯气",
-      "good_tag": "稳拍凝神",
-      "great_line": "步法合鼓点，冲阵气势涨三分！",
-      "good_line": "沉肩坠肘，呼吸跟稳鼓点便好。",
-      "great_reward": {
-        "hide": 2,
-        "gold": 16
-      },
-      "good_reward": {
-        "gold": 22
-      }
-    },
-    "herbalist_chizuru": {
-      "label": "辨草问药",
-      "cost": {
-        "wood": 10
-      },
-      "tea_cost": 1,
-      "great_tag": "妙识百草",
-      "good_tag": "初通药性",
-      "great_line": "一眼认出山艾陈皮配伍，真聪慧！",
-      "good_line": "闻香辨燥湿，认几味止血草没错。",
-      "great_reward": {
-        "dust": 1,
-        "amber": 1
-      },
-      "good_reward": {
-        "dust": 1
-      }
-    },
-    "shrine_kaede": {
-      "label": "习净坛礼",
-      "cost": {
-        "wood": 10
-      },
-      "tea_cost": 1,
-      "great_tag": "清心合鸣",
-      "good_tag": "执铃端正",
-      "great_line": "铃音清越，阁前绘马随风轻和。",
-      "good_line": "心静则手稳，拂尘亦是修心。",
-      "great_reward": {
-        "dust": 2,
-        "gold": 12
-      },
-      "good_reward": {
-        "dust": 1
       }
     }
   },

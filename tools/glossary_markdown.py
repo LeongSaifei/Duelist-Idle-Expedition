@@ -3,7 +3,7 @@
 import json
 import re
 
-from copy_terms import CONSTANT, GLOSSARY, QUOTED, resolve, resource_icon_filename
+from copy_terms import CONSTANT, PUBLIC_TERMS, QUOTED, resolve, resource_icon_filename
 
 DOCUMENT = "docs/GLOSSARY.md"
 REGENERATE = "python3 tools/check_glossary.py --write-docs"
@@ -33,7 +33,7 @@ def table(headers, rows):
 def tables(root, terms, read_text=None):
     if read_text is None:
         read_text = lambda path: (root / path).read_text(encoding="utf-8")
-    runtime = gd_literals(read_text(GLOSSARY))
+    runtime = json.loads(read_text(PUBLIC_TERMS))
 
     def retired(name):
         return "、".join(f"~~{old}~~" for old, new in runtime["RETIRED_TERMS"].items() if new == name) or "—"
@@ -86,7 +86,7 @@ def tables(root, terms, read_text=None):
     ])
 
     fields = ("party", "party_b")
-    teams = runtime["TEAM_NAMES"]
+    teams = runtime["buckets"]["TEAM_NAMES"]
     if len(teams) != len(fields):
         raise ValueError("队伍与存档字段数量不一致")
     yield "teams", table(("队伍下标", "存档字段", "正式名", "淘汰词"), [
@@ -95,11 +95,11 @@ def tables(root, terms, read_text=None):
     ])
 
     thresholds = gd_literals(source("scripts/models/camp_npcs.gd"))["BOND_THRESHOLDS"]
-    titles = runtime["BOND_TITLES"]
+    titles = runtime["buckets"]["BOND_TITLES"]
     if len(titles) != len(thresholds):
         raise ValueError("情谊称号与等级门槛数量不一致")
     yield "bonds", table(("等级", "门槛", "称号", "淘汰词"), [
-        (f"Lv.{i}", thresholds[i], f"**{title}**", retired(title)) for i, title in enumerate(titles)
+        (resolve(f"[[level:{i}]]", terms), thresholds[i], f"**{title}**", retired(title)) for i, title in enumerate(titles)
     ])
 
     def reference(buckets):

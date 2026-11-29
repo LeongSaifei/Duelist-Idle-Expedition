@@ -1,0 +1,130 @@
+{
+  "open_wood": {
+    "handler": "wood",
+    "label": "拆封获得木材",
+    "variables": [
+      "amount"
+    ],
+    "target": "batch",
+    "authorable": true,
+    "quantity": {
+      "base_rule": "wood_bundle_base",
+      "per_camp_rule": "wood_bundle_per_level"
+    },
+    "arguments": {
+      "base": {
+        "label": "基础木材",
+        "min": 1,
+        "max": 1000000
+      },
+      "per_camp": {
+        "label": "每级营火追加木材",
+        "min": 0,
+        "max": 1000000
+      }
+    }
+  },
+  "open_mats": {
+    "handler": "materials",
+    "label": "拆封获得材料",
+    "variables": [
+      "amount"
+    ],
+    "target": "batch",
+    "authorable": true,
+    "quantity": {
+      "base": 4
+    },
+    "arguments": {
+      "base": {
+        "label": "每种材料的数量",
+        "min": 1,
+        "max": 1000000
+      }
+    }
+  },
+  "camp_harvest": {
+    "handler": "harvest",
+    "label": "结算营地产出",
+    "variables": [],
+    "target": "none",
+    "authorable": true
+  },
+  "seasonal_brew": {
+    "handler": "harvest",
+    "label": "结算节庆补给",
+    "variables": [],
+    "target": "none",
+    "authorable": false
+  },
+  "reroll_hero": {
+    "handler": "reroll",
+    "label": "重掷成员天赋",
+    "variables": [],
+    "target": "member",
+    "authorable": false
+  },
+  "gift_npc": {
+    "handler": "gift",
+    "label": "赠予邻里",
+    "variables": [],
+    "target": "neighbor",
+    "authorable": false
+  },
+  "seasonal_hearth": {
+    "handler": "hearth",
+    "label": "使用节庆器物",
+    "variables": [],
+    "target": "none",
+    "authorable": false
+  },
+  "weather_pray": {
+    "handler": "weather",
+    "label": "祈求气象资材",
+    "variables": [],
+    "target": "batch",
+    "authorable": false
+  },
+  "recruit_lobby": {
+    "handler": "recruit",
+    "label": "更换来访者",
+    "variables": [],
+    "target": "none",
+    "authorable": false
+  },
+  "curio": {
+    "handler": "display",
+    "label": "陈设珍玩",
+    "variables": [],
+    "target": "none",
+    "authorable": false
+  },
+  "charm_fortune": {
+    "handler": "charge",
+    "label": "charm_fortune",
+    "variables": [],
+    "target": "none",
+    "authorable": false
+  },
+  "charm_edict": {
+    "handler": "charge",
+    "label": "charm_edict",
+    "variables": [],
+    "target": "none",
+    "authorable": false
+  },
+  "charm_drum": {
+    "handler": "charge",
+    "label": "charm_drum",
+    "variables": [],
+    "target": "none",
+    "authorable": false
+  },
+  "temper_forge": {
+    "handler": "charge",
+    "label": "temper_forge",
+    "variables": [],
+    "target": "none",
+    "authorable": false
+  }
+}

@@ -4,7 +4,7 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## - 日替特惠摊：绀青暖帘檐 + 绯红毛毡长案 + 四品漆座并列 + 红绳折价木札 + 手摇招财福铃
 ## - 常备百货架：双层厚杉木实木多宝格（行军补给六品 / 邻里风物四品）+ 层板前缘钉挂和纸价牌 + 竹筹案台
 ## - 回收寄售柜：绀青账台布 + 鉴物木盘 + 实时倾角黄铜天平 + 大福帐单收据 + 一键清冗余珍玩
-## 左侧始终流畅推镜留出掌柜阿铃与实时昼夜窗景，营造「掌柜在旁、案台在前」的沉浸町家氛围。
+## 左侧始终流畅推镜留出掌柜铃子与实时昼夜窗景，营造「掌柜在旁、案台在前」的沉浸町家氛围。
 
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
@@ -68,7 +68,7 @@ var primary_seal_btn: Button
 var secondary_slot: HBoxContainer
 var stamp_fx: ShopCraftChrome.HankoStampFx
 
-# Proprietor Contextual QuickMenu ("阿铃 · 商铺掌柜", unified with CampNpcQuickMenu)
+# Proprietor Contextual QuickMenu ("铃子 · 商铺掌柜", unified with CampNpcQuickMenu)
 var quick_menu: QuickMenu
 var _daylight := Vector3.ZERO
 var _env: Dictionary = {}
@@ -549,7 +549,7 @@ func _rebuild_folio() -> void:
 	var perk := ""
 	if lv > 0:
 		perk = GameText.shop_bag_ui("shop_page.rebuild_folio.perk") % [lv, int(prop.get("buy_discount_pct", 0)), int(prop.get("sell_bonus_pct", 0))]
-	drawer_sub.text = String(meta.get("sub", "")) + perk
+	UI.set_copy(drawer_sub, String(meta.get("sub", "")) + perk)
 
 	match active_station:
 		"daily":
@@ -564,7 +564,7 @@ func _rebuild_folio() -> void:
 
 
 func _configure_seal(label: String, enabled: bool, cost_text: String, reason: String, cb: Callable, show_gold := false) -> void:
-	primary_seal_btn.text = label
+	UI.set_copy(primary_seal_btn, label)
 	if show_gold:
 		UI.button_icon(primary_seal_btn, UI.resource_symbol("gold"), 16)
 	else:
@@ -1173,7 +1173,7 @@ func _make_washi_strip() -> PanelContainer:
 	return p
 
 
-## ── 阿铃掌柜漆木小茶托（复用 CampNpcQuickMenu）───────────────────────────────────
+## ── 铃子掌柜漆木小茶托（复用 CampNpcQuickMenu）───────────────────────────────────
 func _osuzu_perk_badge() -> String:
 	var prop: Dictionary = _shop.get("proprietor", {})
 	var b_disc := int(prop.get("buy_discount_pct", 0))

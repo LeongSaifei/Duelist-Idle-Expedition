@@ -21,10 +21,11 @@
 | `scripts/dev/` | 保留的开发调参脚本，当前主场景没有调参服务启动入口 |
 | `scripts/battle_core/` | 战斗模拟核心（`point_circle/` v28 及旧 `battle_sim.gd`），调用链见战斗文档 |
 | `scripts/battle_art/` | 战斗棋盘美术配置、布局规划、水系、岛体、像素轮廓受击（`impact_silhouette.gd`）、着色与实战预览 |
+| `tools/content_editor/` | 本地网页内容维护、差异预览、发布校验、隔离的 Godot 验证与 AI 任务书。启动入口位于工程根目录。 |
 | `tools/battle_lab/`、`tools/pve/` | 独立战斗实验室与旧 PvE 工具，发行预设排除 `tools/*` |
 | `scripts/backgrounds/`、`scripts/sprites/` | 背景与角色素材路径及辅助脚本 |
 | `addons/trimmed_pose/` | Godot 编辑器导入插件：裁切角色独立帧透明留白并保留原画布信息 |
-| `data/` | 邻里、交易、成长经济、锻造坊、远征、图鉴和地图美术配置。玩法表在启动时通过 `gameplay_schema.json` 和跨表引用校验 |
+| `data/` | 术语、文案、角色、邻里、交易、成长、锻造及远征配置。各实体记录提供图鉴资料。正式关卡逐关保存，独立 PvE 测试样本在 `data/pve/levels/`。运行时校验玩法 Schema 和跨表引用 |
 
 ### 当前运行链路
 
@@ -62,7 +63,7 @@
 | `assets/shaders/battle/` | 战斗地面、水系、岛体、氛围、植被与角色 Shader |
 | `assets/ui/shaders/` | UI 纸面、卡片光影、各拟物室内舞台、远征地图及营地光照天气材质 |
 | `assets/icons/` | 按用途和 ID 组织图标、悬停图集与程序绘图入口，详见[图标指南](../../assets/icons/README.md) |
-| `assets/ui/`、`assets/fonts/` | 主题、无描边样式、室内像素图集（`samurai/{camp,residence,textures}/`）与双轨混排字体（`numerals/` Crimson Pro & IBM Plex Sans + `noto/` Noto Serif/Sans SC + `plaque/` 建筑匾额毛笔楷书）；细分规则见素材规范 |
+| `assets/ui/`、`assets/fonts/` | 主题、无描边样式、室内像素图集（`samurai/{camp,residence,textures}/`）与双轨混排字体（`numerals/` Crimson Pro & IBM Plex Sans + `mincho/` 方正筑紫明朝 + `wenkai/` 霞鹜文楷 + `plaque/` 匡山楷书）；细分规则见素材规范 |
 | `tools/` | 启动、安装与检查；制作工具按用途放入子目录 |
 | `tests/` | 测试入口与界面、战斗核心、战斗美术、角色、背景专项检查 |
 | `docs/` | 当前维护指南、设计资料和历史记录 |

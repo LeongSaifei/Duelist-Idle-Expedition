@@ -24,6 +24,10 @@ def validate(root=ROOT):
         category = owner.split("/")[0]
         row = records[owner]
         assert row["name"].strip(), owner
+        profile = row["profile"]
+        assert all(isinstance(profile[k], str) for k in ("role", "skill_name", "story")), owner
+        assert not {"skill", "summary", "advice"}.intersection(profile), owner
+        assert isinstance(row.get("lore", ""), str), owner
         if category == "Humans":
             assert row["job"] in jobs and "family" not in row, owner
         else:

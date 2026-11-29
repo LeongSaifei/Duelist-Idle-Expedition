@@ -26,7 +26,7 @@
 
 ## 新增或修改角色招式
 
-1. 从角色图录取完整造型 ID 和动画名。例如地狱恶犬的吐息键为 `actor:Monsters/Inferno/Hellhound:flame_breath`。同职业的角色可有不同造型，同一造型的 `attack`、`attack2` 和具名动画也可发出不同声音。中文名用于展示。[角色图录](../../assets/characters/gallery_catalog.json) · [角色名与招式说明](../../data/character_almanac.json)
+1. 从角色图录取完整造型 ID 和动画名。例如地狱恶犬的吐息键为 `actor:Monsters/Inferno/Hellhound:flame_breath`。同职业的角色可有不同造型，同一造型的 `attack`、`attack2` 和具名动画也可发出不同声音。中文名用于展示。[角色图录](../../assets/characters/gallery_catalog.json) · [角色名与招式说明](../../data/characters.json)
 2. 在 `CharacterFoley.PROFILES` 中登记主音色、副音色、基准频率（Hz）、节奏型，以及可选的进攻动画。地狱恶犬的配置为 `["growl", "flame", 146, "swell", "flame_breath"]`。音色键来自 `TIMBRES`，节奏键来自 `RHYTHMS`。节奏中的三元组依次是起音秒数、相对音高、力度。先让同职业角色在材质或节奏上拉开差别，再调音高。[角色拟音配方与合成](../../scripts/views/shared/character_foley.gd)
 3. 战场在模拟出手序号更新后选择攻击动画。配置中的可选进攻动画须存在于该角色的 `SpriteFrames` 才会加入轮换。音效取本次实际动作，在出手时发声；箭击、甲片撞击或火球爆炸由后续命中事件触发。招式配音属于表现层，伤害与命中时机由模拟决定。治疗、格挡等图鉴演示动作可以单独试听。[动画选择](../../scripts/views/expedition/expedition_unit_canvas.gd) · [出手与命中](../../scripts/views/expedition/expedition_battle.gd) · [图鉴演示](../../scripts/views/codex/codex_page.gd)
 4. `UiAudio` 按造型与动作首次合成 22.05 kHz PCM，最多缓存 64 个角色动作音色。角色提示按总线与招式键分别冷却 110 毫秒。8 个音效播放器共享优先级：普通出手优先让位，连招或具名动作可压过普通出手，重击、首领提示和倒地更高，胜负提示最高。调整混音时同时试听一次独立演示和一次多人交锋。[播放、缓存与抢占](../../scripts/views/shared/ui_audio.gd)

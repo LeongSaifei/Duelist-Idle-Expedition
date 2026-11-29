@@ -51,17 +51,6 @@
 		"archer": "射手",
 		"mage": "术士"
 	},
-	"codex_page_specs.return_labels": {
-		"expedition": "返回[[term:PAGE_NAMES/expedition]]",
-		"roster": "返回[[term:PAGE_NAMES/roster]]",
-		"almanac": "返回[[term:PAGE_NAMES/almanac]]",
-		"camp": "返回邻里",
-		"camp_neighbors": "返回邻里",
-		"regions": "返回地志",
-		"bag": "返回[[term:PAGE_NAMES/bag]]",
-		"shop": "返回[[term:PAGE_NAMES/shop]]",
-		"forge": "返回锻造坊"
-	},
 	"codex_card.cn_digits": [
 		"",
 		"壹",

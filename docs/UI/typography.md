@@ -2,24 +2,25 @@
 
 [界面文档](README.md) · [设计理念与视觉规范](design-principles.md) · [项目字体](../../assets/fonts/README.md)
 
-游戏 UI 采用「专用数字/拉丁双轨 + 中文双字族回退」搭配，均随项目打包：标题、角色名、牌匾与重要大数字（`Display` / `Heading` / `Section`）由 **Crimson Pro**（580 字重，开启 `lnum=1` + `tnum=1`）承接数字与拉丁单位、中文回退至 **Noto Serif SC**（550 字重）；正文、按钮与高频小数字（`Body` / `Action` / `Caption`）由 **IBM Plex Sans**（480 字重，开启 `tnum=1`）承接数字与拉丁单位、中文回退至 **Noto Sans SC**（450 字重）。角色图像与全站 UI 图标保留像素美术；关卡美术编辑器复用游戏主题。
+游戏 UI 采用「专用数字/拉丁双轨 + 中文双字族回退」搭配，均随项目打包：标题、角色名、牌匾与重要大数字（`Display` / `Heading` / `Section`）由 **Crimson Pro**（580 字重，开启 `lnum=1` + `tnum=1`）承接数字与拉丁单位、中文回退至 **方正FW筑紫A老明朝简D**；正文、按钮与高频小数字（`Body` / `Action` / `Caption`）由 **IBM Plex Sans**（480 字重，开启 `tnum=1`）承接数字与拉丁单位、中文回退至 **霞鹜文楷 Regular**。角色图像与全站 UI 图标保留像素美术；关卡美术编辑器复用游戏主题。
 
 ## 字体角色
 
-字号为 Godot 逻辑像素；屏幕截图会随 DPI 放大。字重来自可变字体真实轴，不使用合成加粗；六个角色均开启严格等宽数字（`tnum=1`），倒计时、滚动收益与资源表零横向抖动。
+字号为 Godot 逻辑像素；屏幕截图会随 DPI 放大。拉丁字重来自可变字体真实轴，中文使用所选字库的原始字重；六个角色均开启严格等宽数字（`tnum=1`），倒计时、滚动收益与资源表零横向抖动。
 
-| 角色 | 数字/拉丁主字（字重） | 中文回退（字重） | 字号 | 行间距 | 使用位置 |
+| 角色 | 数字/拉丁主字（字重） | 中文主字体 | 字号 | 行间距 | 使用位置 |
 | --- | --- | --- | ---: | ---: | --- |
-| Caption | IBM Plex Sans (480) | Noto Sans SC (450) | 12 | 3 | 辅助信息、卡片名称、资源余额 |
-| Body | IBM Plex Sans (480) | Noto Sans SC (450) | 14 | 5 | 正文、输入框 |
-| Action | IBM Plex Sans (480) | Noto Sans SC (450) | 15 | 4 | 按钮、导航 |
-| Section / Value | Crimson Pro (580) | Noto Serif SC (550) | 16 | 3 | 小标题、属性数值 |
-| Heading | Crimson Pro (580) | Noto Serif SC (550) | 18 | 5 | 分区标题、营地等级、收获数字 |
-| Display | Crimson Pro (580) | Noto Serif SC (550) | 24 | 3 | 角色名、弹窗标题、卷首大数字 |
+| Caption | IBM Plex Sans (480) | 霞鹜文楷 Regular | 12 | 3 | 辅助信息、卡片名称、资源余额 |
+| Body | IBM Plex Sans (480) | 霞鹜文楷 Regular | 14 | 5 | 正文、输入框 |
+| Action | IBM Plex Sans (480) | 霞鹜文楷 Regular | 15 | 4 | 按钮、导航 |
+| Section / Value | Crimson Pro (580) | 方正FW筑紫A老明朝简D | 16 | 3 | 小标题、属性数值 |
+| Heading | Crimson Pro (580) | 方正FW筑紫A老明朝简D | 18 | 5 | 分区标题、营地等级、收获数字 |
+| Display | Crimson Pro (580) | 方正FW筑紫A老明朝简D | 24 | 3 | 角色名、弹窗标题、卷首大数字 |
 
-`assets/fonts/profiles/` 保持六个原有资源路径与 UID；标题组指向 `runtime/crimson_pro.res` 并回退至带 550 字重的 `runtime/noto_serif_sc_550.tres`，正文组指向 `runtime/ibm_plex_sans.res` 并回退至带 450 字重的 `runtime/noto_sans_sc_450.tres`。六个 profile 不再引用方正像素字体回退；旧方正运行封装、`ronin/` 源文件与封装已归档至 `archive/fonts/legacy_pixel_fonts_20261127/`。
+六个语义角色保持原有资源路径与 UID。标题组合用 `runtime/title_cjk.tres`，正文组用 `runtime/body_cjk.tres`。原有 Noto Serif SC 和 Noto Sans SC 继续补齐缺失字符。
 
-- **场景实体木匾专用毛笔楷书（`plaque`）**：`assets/fonts/plaque/MaShanZheng-Regular.ttf`（SIL OFL 1.1）封装为 `runtime/plaque_calligraphy.res` 与 `profiles/plaque.tres`（回退 `noto_serif_sc.res` 承接中圆点等标点），**仅限场景内实体木匾使用**（如居所横梁「壹楼·大堂」），不介入六大 UI 文本 profile；重建命令为 `Godot --headless --path . --script tools/fonts/build_plaque_font.gd`。
+- **场景书法（`plaque`）**使用字酷堂匡山楷书简，例如居所横梁的“壹楼 大堂”。`profiles/plaque.tres` 引用随包的 `runtime/plaque_calligraphy.res`，缺字走标题组中文链。
+- **等级（`Lv 12`）**使用专用 Crimson Pro 变体。参见[等级排版](design-principles.md#5-中文排版可读性底线与行距纪律)。
 
 ## 统一视觉
 
@@ -52,10 +53,11 @@ Typography.apply(counter, &"caption")
 
 ## 来源、重建与验证
 
-官方源文件、SIL OFL 许可证与版本校验分别记录在 `assets/fonts/numerals/`（Crimson Pro / IBM Plex Sans）与 `assets/fonts/noto/`（Noto Serif SC / Noto Sans SC）。完整字节封装为 `.res`（中文回退字重变体封装为 `.tres`），无导入缓存时也能加载公共主题。使用灰度抗锯齿与 Light hinting；字重以 TextServer 的整数 OpenType tag 写入，避免无效字符串键令渲染退回默认 Thin。
+三款中文字体的原文件、来源和哈希见[字体资产](../../assets/fonts/README.md)。运行封装为 `.res`，导出时一并打包。霞鹜文楷使用原版 v1.530 Regular，导出包包含 OFL 文本。拉丁字重仍由真实 OpenType 轴提供。
 
 ```sh
 Godot --headless --path . --script tools/fonts/build_readable_ui.gd
+Godot --headless --path . --script tools/fonts/build_plaque_font.gd
 Godot --headless --path . --script tools/ui/build_typography_theme.gd
 python3 tools/check_asset_layout.py
 Godot --headless --path . --editor --import --quit
@@ -63,4 +65,4 @@ Godot --headless --path . --script tests/test_runner.gd
 Godot --path . --script tests/ui/test_ui_polish.gd
 ```
 
-字体测试递归验证所有实际依赖字体的源文件存在及源字节一致性，并验证中文和符号覆盖、等宽数字、主题继承、真实渲染 RID 的字重。原生 UI 检查覆盖标准画布下的页签切换、固定费用区和升级 / 强化按键，不读写玩家存档。
+字体测试递归验证所有实际依赖字体的源文件存在及源字节一致性，并验证中文和符号覆盖、等宽数字、主题继承、拉丁渲染 RID 的字重与混排行高。原生 UI 检查覆盖标准画布下的页签切换、固定费用区和升级 / 强化按键，不读写玩家存档。

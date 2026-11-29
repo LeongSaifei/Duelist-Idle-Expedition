@@ -1,6 +1,7 @@
 extends SceneTree
 ## Validate a temporary draft with the same placement and art rules as a live expedition.
 const ExpeditionCatalog = preload("res://scripts/models/expedition_catalog.gd")
+const StageFiles = preload("res://scripts/models/expedition_stage_files.gd")
 const Art = preload("res://scripts/battle_art/board_art_config.gd")
 const Library = preload("res://scripts/battle_art/board_art_library.gd")
 const Board = preload("res://tools/battle_lab/ui/board.gd")
@@ -16,17 +17,19 @@ func run() -> void:
 	var folder := args[0]
 	var stage_id := args[1]
 	var index := stage_id.trim_prefix("stage_").to_int() - 1
-	var campaign: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("campaign.json")))
-	var layouts: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("layouts.json")))
+	var source: Dictionary = StageFiles.read(folder.path_join("source.json"))
 	var issues: Array[String] = []
-	var prepared := ExpeditionCatalog.prepare_layouts(campaign, layouts, issues)
-	ExpeditionCatalog.validate(campaign, prepared, issues)
+	var campaign: Dictionary = source.get("data/expedition/campaign.json", {})
+	var layouts: Dictionary = source.get("data/expedition/layouts.json", {})
+	var schema := StageFiles.read("res://data/gameplay_schema.json")
+	var prepared := StageFiles.prepare(campaign, layouts, issues, schema.expedition_wave,
+		func(path: String) -> Dictionary: return source.get(path.trim_prefix("res://"), {}))
 	if not issues.is_empty():
 		print("\n".join(issues))
 		quit(1)
 		return
 	var map_id := ExpeditionCatalog.layout_id(prepared, index)
-	var map := Library.apply_to_map(prepared.maps[map_id], stage_id, folder.path_join("assignments.json"))
+	var map := Library.with_appearance(prepared.maps[map_id], campaign.stage_records[stage_id].art)
 	issues = Art.validate(map)
 	if not issues.is_empty():
 		print("\n".join(issues))

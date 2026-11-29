@@ -112,7 +112,7 @@ func _test_model_and_pacing(check: Callable) -> void:
 		"npc: unlock tiers expand cleanly from 20 (Lv.1) -> 24 (Lv.6) -> 28 (Lv.12) -> 32 (Lv.21) -> 36 (Lv.30)")
 
 	var model := Model.new()
-	# Lv.1 locks Lv.6 (萤/辰吉/小梅/铃子), Lv.12 (玄海), Lv.21 (青岚), Lv.30 (藤夫人)
+	# Lv.1 locks Lv.6 (萤/辰吉/小梅/铃子), Lv.12 (玄海), Lv.21 (青岚), Lv.30 (藤乃)
 	var locked_tea := model.availability("npc_interact", "tea_maiden_hotaru@greet")
 	var locked_carp := model.availability("npc_interact", "carpenter_tatsukichi@greet")
 	var locked_monk := model.availability("npc_interact", "monk_genkai@greet")
@@ -630,11 +630,10 @@ func _test_ui_and_codex_flow(tree: SceneTree, check: Callable) -> void:
 	await tree.process_frame
 	var cpage = game.codex_page
 	check.call(game.active_page == "codex" and cpage.active_volume == "neighbors"
-		and cpage.active_detail_id == "pet_mikan" and cpage.is_detail_open()
-		and cpage.origin_back_btn.visible and cpage.origin_back_btn.text == "返回邻里",
-		"npc ui: jumping from 茶札 opens Codex 邻里卷 drawer with return-to-neighbors shortcut")
+		and cpage.active_detail_id == "pet_mikan" and cpage.is_detail_open(),
+		"npc ui: jumping from 茶札 opens Codex 邻里卷 drawer")
 
-	cpage.close_detail(true)
+	cpage.close_detail()
 	await tree.process_frame
 	var unmet_cap: String = String(cpage.cards["blacksmith_genzo"].caption.text)
 	check.call(cpage.cards.size() == 36 and cpage.tally_label.text.contains("2 / 36")
@@ -811,9 +810,9 @@ func _test_ui_and_codex_flow(tree: SceneTree, check: Callable) -> void:
 
 	# ── NPC 3.0: bond-tier dialogue, camp news, bond-gated verbs & Lv.4 generous rewards ──
 	var Lines := preload("res://scripts/models/camp_npc_lines.gd")
-	var lines_ok := Lines.BOND_LINES.size() == CampNpcs.NPCS.size()
+	var lines_ok := not CampNpcs.NPCS.is_empty()
 	for entry in CampNpcs.NPCS:
-		var row_l: Array = Lines.BOND_LINES.get(String(entry.id), [])
+		var row_l: Array = entry.get("bond_lines", [])
 		if row_l.size() != 5:
 			lines_ok = false
 			continue

@@ -123,12 +123,10 @@ class HeroTile extends PanelContainer:
 		top_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		col.add_child(top_row)
 
-		var lv_lbl := Label.new()
-		lv_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		lv_lbl.text = "Lv.%d" % int(entry.get("level", 1))
-		UI.Typography.apply(lv_lbl, &"caption")
-		lv_lbl.add_theme_font_size_override("font_size", 9)
-		lv_lbl.add_theme_color_override("font_color", UI.MUTED)
+		var lv_lbl := preload("res://scripts/views/shared/level_badge.gd").new()
+		lv_lbl.set_level(int(entry.get("level", 1)))
+		lv_lbl.set_number_size(12)
+		lv_lbl.set_ink(UI.MUTED)
 		top_row.add_child(lv_lbl)
 
 		var sp := Control.new()
@@ -684,7 +682,7 @@ func _build() -> void:
 	rhead.add_child(rsp)
 
 	inspect_strip_label = Label.new()
-	inspect_strip_label.text = ""
+	UI.set_copy(inspect_strip_label, "")
 	UI.Typography.apply(inspect_strip_label, &"caption")
 	inspect_strip_label.add_theme_font_size_override("font_size", 11)
 	inspect_strip_label.add_theme_color_override("font_color", Color("66543f"))
@@ -1030,19 +1028,19 @@ func _emit_assign(hero_id: String, target_team: int, target_slot: int) -> void:
 
 func _on_member_hovered(hero_id: String, entered: bool) -> void:
 	if not entered or hero_id.is_empty():
-		inspect_strip_label.text = ""
+		UI.set_copy(inspect_strip_label, "")
 		return
 	var e := _member_entry(hero_id)
 	if e.is_empty():
 		return
 	var stats: Dictionary = e.get("stats", {})
-	inspect_strip_label.text = GameText.battle_ui("expedition_dual_roster.on_member_hovered.inspect_strip_label_text") % [
+	UI.set_copy(inspect_strip_label, GameText.battle_ui("expedition_dual_roster.on_member_hovered.inspect_strip_label_text") % [
 		String(e.name), int(e.level),
 		roundi(float(stats.get("hp", 0.0))),
 		roundi(float(stats.get("atk", 0.0))),
 		roundi(float(stats.get("def", 0.0))),
 		int(e.power),
-	]
+	])
 
 
 func _member_entry(hero_id: String) -> Dictionary:

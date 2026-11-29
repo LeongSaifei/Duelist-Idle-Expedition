@@ -1,6 +1,7 @@
 extends PanelContainer
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const Bindings = preload("res://scripts/views/shared/scene_bindings.gd")
+const LevelBadge = preload("res://scripts/views/shared/level_badge.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 ## Desktop companion mini-widget ("案头微景卡片", 360x160).
 ## Features a full-bleed 36px living pixel camp horizon banner, hover-reveal quiet utility strip
@@ -26,7 +27,7 @@ var hide_button: Button
 var settings_button: Button
 var quit_button: Button
 var heading: Label
-var level_label: Label
+var level_label: LevelBadge
 var season_icon: Control
 var weather_icon: Control
 var detail: RichTextLabel
@@ -62,6 +63,8 @@ func _ready() -> void:
 	for key in nodes:
 		set(key, nodes[key])
 
+	level_label.set_number_size(12)
+	level_label.set_ink(Color(0.243, 0.2, 0.157))
 	heading.mouse_filter = Control.MOUSE_FILTER_PASS
 	_style_controls()
 	_wire_interactions()
@@ -281,7 +284,7 @@ func _sync_env_badges() -> void:
 		weather_icon.weather = env_weather
 		weather_icon.night = env_daylight.x >= 0.5
 	if is_instance_valid(level_label):
-		level_label.text = "Lv.%d" % env_camp_level
+		level_label.set_level(env_camp_level)
 	if is_instance_valid(camp_button):
 		camp_button.custom_minimum_size.x = 58.0 if env_camp_level >= 10 else 52.0
 

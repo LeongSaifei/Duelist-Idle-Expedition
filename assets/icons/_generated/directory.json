@@ -1095,6 +1095,56 @@
     "image": "camp/refresh/icon.svg",
     "animated": true
   },
+  "camp/room_capacity": {
+    "owner": "camp/room_capacity/icon.png",
+    "image": "camp/room_capacity/icon.png",
+    "animated": false
+  },
+  "camp/room_courtyard": {
+    "owner": "camp/room_courtyard/icon.png",
+    "image": "camp/room_courtyard/icon.png",
+    "animated": false
+  },
+  "camp/room_hall": {
+    "owner": "camp/room_hall/icon.png",
+    "image": "camp/room_hall/icon.png",
+    "animated": false
+  },
+  "camp/room_invite": {
+    "owner": "camp/room_invite/icon.png",
+    "image": "camp/room_invite/icon.png",
+    "animated": false
+  },
+  "camp/room_ledger": {
+    "owner": "camp/room_ledger/icon.png",
+    "image": "camp/room_ledger/icon.png",
+    "animated": false
+  },
+  "camp/room_recruit": {
+    "owner": "camp/room_recruit/icon.png",
+    "image": "camp/room_recruit/icon.png",
+    "animated": false
+  },
+  "camp/room_refresh": {
+    "owner": "camp/room_refresh/icon.png",
+    "image": "camp/room_refresh/icon.png",
+    "animated": false
+  },
+  "camp/room_shop": {
+    "owner": "camp/room_shop/icon.png",
+    "image": "camp/room_shop/icon.png",
+    "animated": false
+  },
+  "camp/room_store": {
+    "owner": "camp/room_store/icon.png",
+    "image": "camp/room_store/icon.png",
+    "animated": false
+  },
+  "camp/room_tea": {
+    "owner": "camp/room_tea/icon.png",
+    "image": "camp/room_tea/icon.png",
+    "animated": false
+  },
   "camp/shop": {
     "owner": "camp/shop/icon.svg",
     "image": "camp/shop/icon.svg",

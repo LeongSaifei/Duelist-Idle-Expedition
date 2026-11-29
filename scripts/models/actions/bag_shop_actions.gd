@@ -5,12 +5,10 @@ extends RefCounted
 const BagArrangement = preload("res://scripts/models/bag_arrangement.gd")
 const BagItemUse = preload("res://scripts/models/bag_item_use.gd")
 const BagShop = preload("res://scripts/models/bag_shop.gd")
-const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
 const CampOccasions = preload("res://scripts/models/camp_occasion_transactions.gd")
 const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 
-const Recruitment = preload("res://scripts/models/recruitment.gd")
 
 const DOMAIN := &"bag_shop"
 const ACTIONS: Array[String] = [
@@ -55,31 +53,7 @@ static func availability(model: RefCounted, action: String, raw_id: String) -> D
 		"bag_mark_seen":
 			pass
 		"bag_use":
-			var def := BagShop.item_def(id)
-			if def.is_empty():
-				code = &"bag_shop.item_missing"
-			elif BagShop.item_qty(state, id) <= 0:
-				reason = CopyCatalog.FEEDBACK["item_missing"]
-			elif String(def.use_kind) == "curio":
-				reason = CopyCatalog.FEEDBACK["curio_use_hint"]
-			elif BagItemUse.CHARGE_EFFECTS.has(def.use_kind):
-				var charms: Dictionary = BagShop.ensure_inventory(state).charms
-				reason = BagItemUse.charge_block_reason(charms, BagItemUse.CHARGE_EFFECTS[def.use_kind])
-			elif String(def.use_kind) == "recruit_lobby":
-				if not Recruitment.has_candidates(model):
-					code = &"bag_shop.recruit_slots_full"
-			elif String(def.use_kind) == "reroll_hero":
-				if model.member_by_id(option).is_empty():
-					code = &"bag_shop.member_required"
-				elif model.member_expedition_locked(option):
-					reason = CopyCatalog.FEEDBACK["reroll_busy"]
-			elif String(def.use_kind) == "gift_npc":
-				var npc := CampNpcs.npc_of(option)
-				if npc.is_empty():
-					code = &"bag_shop.neighbor_required"
-				elif not CampNpcs.is_unlocked(option, int(state.camp)):
-					code = &"bag_shop.neighbor_level"
-					args = [int(npc.unlock_camp)]
+			return BagItemUse.availability(model, id, option)
 		"shop_buy_daily":
 			var s_idx := int(id) if id.is_valid_int() else -1
 			var offers := BagShop.ensure_daily_offers(state, model.journey_day())

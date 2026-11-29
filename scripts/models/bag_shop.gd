@@ -3,9 +3,10 @@ extends RefCounted
 ## 1. 统一收纳全仓资产：8 种资材、锻造坊实体刀铭、4 款战备药油，以及 3 大类 28 款实体物品
 ##    （消耗补给 / 邻里礼盒 / 风雅珍玩）。
 ## 2. 商铺：固定常备货架 + 按营历日（journey_day）轮换的 4 格特惠摊（支持手摇招来新货）+ 寄售柜。
-## 3. 复用万屋女将·阿铃（innkeeper_osuzu）情谊等级：每级购入 −3%（最高 −15%）、售出 +3%（最高 +15%）。
+## 3. 复用万屋女将·铃子（innkeeper_osuzu）情谊等级：每级购入 −3%（最高 −15%）、售出 +3%（最高 +15%）。
 ## 4. 严守经济边界：绝不售卖或回收秘银；全部商品购价严格高于最高加成售价（零套利）。
 
+const ItemEffects = preload("res://scripts/contracts/item_effects.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const Catalog = preload("res://scripts/models/gameplay_catalog.gd")
 
@@ -370,7 +371,7 @@ static func curio_display_bonuses(state: Dictionary) -> Dictionary:
 	}
 
 
-## ── 女将·阿铃（innkeeper_osuzu）商铺情谊加成 ─────────────────────────────────────
+## ── 女将·铃子（innkeeper_osuzu）商铺情谊加成 ─────────────────────────────────────
 static func proprietor_bond_level(state: Dictionary) -> int:
 	var row := CampNpcs.entry_row(state, PROPRIETOR_NPC_ID)
 	return CampNpcs.bond_level_for(int(row.get("bond", 0)))
@@ -442,24 +443,19 @@ static func restock_cost(state: Dictionary) -> int:
 
 
 static func wood_bundle_amount(camp: int) -> int:
-	return int(_rules.wood_bundle_base) + maxi(1, camp) * int(_rules.wood_bundle_per_level)
-
-
-const MATERIAL_PACK_AMOUNT := 4
+	return ItemEffects.amount("open_wood", _rules, camp)
 
 
 static func item_description(entry: Dictionary, camp: int) -> String:
 	var desc := String(entry.desc)
-	if desc.contains("{amount}"):
-		var amount: int
-		match String(entry.use_kind):
-			"open_wood": amount = wood_bundle_amount(camp)
-			"open_mats": amount = MATERIAL_PACK_AMOUNT
-			_: return desc
-		return CopyCatalog.item_desc_template(String(entry.id)).format({"amount": amount})
-	if String(entry.id) == "timber_bundle" and String(entry.use_kind) == "open_wood":
-		return CopyCatalog.feedback_for_rich_text("timber_bundle_desc_fmt") % wood_bundle_amount(camp)
+	var kind := String(entry.use_kind)
+	if desc.contains("{amount}") and "amount" in ItemEffects.spec(kind).get("variables", []):
+		return CopyCatalog.item_desc_template(String(entry.id)).format({"amount": effect_amount(entry, camp)})
 	return desc
+
+
+static func effect_amount(entry: Dictionary, camp: int) -> int:
+	return ItemEffects.amount(String(entry.use_kind), _rules, camp, entry.get("effect_args", {}))
 
 
 ## ── 营历日替特惠摊（确定性 4 格，绝不含秘银）─────────────────────────────────────
@@ -706,6 +702,8 @@ static func snapshot_bag(model, forge_snap: Dictionary = {}) -> Dictionary:
 		if qty <= 0:
 			continue
 		var use_kind := String(entry.use_kind)
+		var effect := ItemEffects.spec(use_kind)
+		var use_target := String(effect.get("target", ""))
 		var desc_txt := item_description(entry, camp)
 		var item_season := int(entry.get("season", -1))
 		var is_disp := curio_disp.has(iid)
@@ -746,7 +744,9 @@ static func snapshot_bag(model, forge_snap: Dictionary = {}) -> Dictionary:
 			"sell_unit": item_sell_price(st, iid),
 			"short": String(entry.short),
 			"desc": desc_txt,
-			"usable": use_kind != "curio",
+			"usable": effect.get("handler", "display") != "display",
+			"use_target": use_target,
+			"use_blocked": "" if use_target in ["member", "neighbor"] else String(model.availability("bag_use", iid).get("reason", "")),
 			"use_kind": use_kind,
 			"use_label": String(entry.use_label),
 			"bond_gain": int(entry.get("bond_gain", 0)),

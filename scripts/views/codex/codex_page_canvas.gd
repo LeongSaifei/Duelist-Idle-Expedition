@@ -1,4 +1,6 @@
 extends RefCounted
+
+const Facts = preload("res://scripts/views/codex/codex_fact_table.gd")
 ## Builds and draws the folio, card frames and book chrome.
 
 
@@ -14,7 +16,6 @@ const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
 const NpcPortrait = preload("res://scripts/views/camp/camp_npc_portrait.gd")
 const CodexContract = preload("res://scripts/contracts/codex_contract.gd")
 const FIGURE_DEPTH_SHADER = preload("res://assets/ui/shaders/codex_figure_depth.gdshader")
-static var STAT_LABELS := Specs.STAT_LABELS
 static var VOLUME_TABS := Specs.VOLUME_TABS
 const BOOK_LEFT = Specs.BOOK_LEFT
 const BOOK_TOP = Specs.BOOK_TOP
@@ -153,43 +154,6 @@ static func _draw_brush_mark(host: Control, btn: Button) -> void:
 	btn.draw_colored_polygon(brush, Color("9e4232", 0.82))
 
 
-static func _apply_return_ribbon_skin(host: Control, btn: Button) -> void:
-	# 拟物「朱丝和纸回程折签」：左缘朱砂丝带折边 + 宣纸细光影，零现代圆角胶囊按钮感
-	var normal := UI.flat_box({
-		"bg_color": Color("efe3cc"),
-		"corner_radius_top_left": 1, "corner_radius_top_right": 1,
-		"corner_radius_bottom_left": 1, "corner_radius_bottom_right": 1,
-		"shadow_color": Color(0.18, 0.13, 0.08, 0.12),
-		"shadow_size": 3,
-		"shadow_offset": Vector2(0, 1),
-		"content_margin_left": 11.0,
-		"content_margin_right": 9.0,
-		"content_margin_top": 3.0,
-		"content_margin_bottom": 3.0,
-	})
-
-	var hover  := normal.duplicate()
-	hover.bg_color = Color("f6ebd6")
-
-	var pressed  := normal.duplicate()
-	pressed.bg_color = Color("e5d5b9")
-
-	btn.add_theme_stylebox_override("normal", normal)
-	btn.add_theme_stylebox_override("hover", hover)
-	btn.add_theme_stylebox_override("pressed", pressed)
-	btn.add_theme_stylebox_override("focus", _focus_ring(host, 2))
-	btn.add_theme_color_override("font_color", Color("6d2c20"))
-	btn.add_theme_color_override("font_hover_color", UI.SEAL)
-	btn.add_theme_color_override("font_pressed_color", Color("6d2c20"))
-	btn.draw.connect(func():
-		var s  := btn.size
-		if s.x < 12.0 or s.y < 10.0:
-			return
-		btn.draw_rect(Rect2(0.0, 0.0, 3.5, s.y), UI.SEAL)
-		btn.draw_rect(Rect2(3.5, 0.0, 1.0, s.y), Color(0.20, 0.12, 0.08, 0.14))
-		btn.draw_rect(Rect2(4.0, 0.0, s.x - 4.0, 1.0), Color(1.0, 0.99, 0.94, 0.72)))
-
-
 static func _apply_bookmark_tab_skin(host: Control, btn: Button, base_bg: Color) -> void:
 	# 右缘织锦露耳书签：常态为织锦色阶，选中态为连体和纸白签（四边均零外描边，通过绘制呈现右沿朱丝织边）
 	var normal := UI.flat_box({
@@ -257,23 +221,9 @@ static func _build_ui(host: Control) -> void:
 		btn.pressed.connect(func():
 			if vid != host.active_volume:
 				host.sound_requested.emit("volume_turn")
-				host._select_volume(vid, true, true))
+				host._select_volume(vid, true))
 		host.tabs_rail.add_child(btn)
 		host.volume_buttons[vid] = btn
-
-		var dot  := Panel.new()
-		dot.name = "UnreadDot"
-		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var dot_style := UI.make_box(UI.SEAL, Color.TRANSPARENT, 4)
-		dot.add_theme_stylebox_override("panel", dot_style)
-		dot.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-		dot.offset_left = -12
-		dot.offset_top = 7
-		dot.offset_right = -6
-		dot.offset_bottom = 13
-		dot.hide()
-		btn.add_child(dot)
-		host.volume_dots[vid] = dot
 
 	# ── 2. 摊开书页内容承载层（左页 + 右页） ──
 	host.spread_host = Control.new()
@@ -398,33 +348,6 @@ static func _build_left_directory(host: Control) -> void:
 	host.tally_label.add_theme_font_size_override("font_size", 12)
 	host.tally_label.add_theme_color_override("font_color", Color("8a7c68"))
 	top_row.add_child(host.tally_label)
-
-	# 仅在存在未读条目时静默浮现的「未读 →」朱墨速跳签
-	host.unread_jump_btn = Button.new()
-	host.unread_jump_btn.name = "JumpUnread"
-	host.unread_jump_btn.text = GameText.codex_ui("codex_page_canvas.build_left_directory.host_unread_jump_btn_text")
-	host.unread_jump_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	host.unread_jump_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	Typography.apply(host.unread_jump_btn, &"section")
-	host.unread_jump_btn.add_theme_font_size_override("font_size", 11)
-	_apply_ink_tab_skin(host, host.unread_jump_btn, true)
-	host.unread_jump_btn.add_theme_color_override("font_color", UI.SEAL)
-	host.unread_jump_btn.add_theme_color_override("font_hover_color", Color("7d2d20"))
-	host.unread_jump_btn.pressed.connect(host._jump_to_next_unread)
-	host.unread_jump_btn.hide()
-	top_row.add_child(host.unread_jump_btn)
-
-	host.origin_back_btn = Button.new()
-	host.origin_back_btn.name = "ReturnToOrigin"
-	host.origin_back_btn.text = GameText.codex_ui("codex_page_canvas.build_left_directory.host_origin_back_btn_text")
-	host.origin_back_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	host.origin_back_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	Typography.apply(host.origin_back_btn, &"section")
-	host.origin_back_btn.add_theme_font_size_override("font_size", 11)
-	_apply_return_ribbon_skin(host, host.origin_back_btn)
-	host.origin_back_btn.pressed.connect(host._return_to_origin)
-	host.origin_back_btn.hide()
-	top_row.add_child(host.origin_back_btn)
 
 	# 系谱筛行（纯古籍墨字 + 朱笔收锋短横，无网页方框）
 	host.lineage_bar = HFlowContainer.new()
@@ -700,13 +623,6 @@ static func _build_right_monograph(host: Control) -> void:
 	host.detail_name.add_theme_color_override("font_color", Color("2c231b"))
 	head_row.add_child(host.detail_name)
 
-	host.detail_seal_badge = Control.new()
-	host.detail_seal_badge.name = "DetailSealBadge"
-	host.detail_seal_badge.custom_minimum_size = Vector2(26, 26)
-	host.detail_seal_badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	host.detail_seal_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	host.detail_seal_badge.draw.connect(host._draw_detail_seal)
-	head_row.add_child(host.detail_seal_badge)
 
 	var name_sp  := Control.new()
 	name_sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -725,7 +641,6 @@ static func _build_right_monograph(host: Control) -> void:
 	host.detail_roster_btn.pressed.connect(func():
 		var member_id  := String(host.visual_members.get(host.active_detail_id, ""))
 		if not member_id.is_empty():
-			host.return_origin = ""
 			host.sound_requested.emit("wood")
 			host.roster_inspect_requested.emit(member_id))
 	host.detail_roster_btn.hide()
@@ -742,141 +657,22 @@ static func _build_right_monograph(host: Control) -> void:
 	host.detail_visit_btn.add_theme_color_override("font_hover_color", UI.SEAL)
 	host.detail_visit_btn.pressed.connect(func():
 		if host.active_volume == "neighbors" and not host.active_detail_id.is_empty():
-			host.return_origin = ""
 			host.sound_requested.emit("wood")
 			host.neighbor_visit_requested.emit(host.active_detail_id))
 	host.detail_visit_btn.hide()
 	head_row.add_child(host.detail_visit_btn)
 
-	host.detail_sub = Label.new()
-	host.detail_sub.name = "DetailSubtitle"
-	host.detail_sub.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	host.detail_sub.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	Typography.apply(host.detail_sub, &"caption")
-	host.detail_sub.add_theme_font_size_override("font_size", 12)
-	host.detail_sub.add_theme_color_override("font_color", Color("7b6e5c"))
-	title_block.add_child(host.detail_sub)
-
-	# 保留 detail_record 属性供外部兼容，常态静默隐藏避免右侧色彩乒乓冲突
-	host.detail_record = Label.new()
-	host.detail_record.name = "DetailRecord"
-	host.detail_record.hide()
-	title_block.add_child(host.detail_record)
-
-	# 2d. 统一无框通透「事实横栏」（魔物/武者为 4 列数值，邻里为 3 列常驻/偏好/情谊；上下细墨线收束）
-	host.detail_stats_block = VBoxContainer.new()
+	host.detail_stats_block = Facts.new()
 	host.detail_stats_block.name = "StatsBlock"
-	host.detail_stats_block.mouse_filter = Control.MOUSE_FILTER_PASS
-	host.detail_stats_block.add_theme_constant_override("separation", 9)
+	body.add_child(_hairline(host, Color(0.42, 0.34, 0.24, 0.15)))
 	body.add_child(host.detail_stats_block)
-
-	host.detail_stats_block.add_child(_hairline(host, Color(0.42, 0.34, 0.24, 0.15)))
-
-	host.detail_stats_grid = GridContainer.new()
-	host.detail_stats_grid.columns = 4
-	host.detail_stats_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	host.detail_stats_grid.add_theme_constant_override("h_separation", 12)
-	host.detail_stats_block.add_child(host.detail_stats_grid)
-
-	for key in ["hp", "damage", "attack_interval", "range"]:
-		var col  := VBoxContainer.new()
-		col.name = "StatCol_" + key
-		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		col.add_theme_constant_override("separation", 2)
-		var k_label  := Label.new()
-		k_label.name = "Key"
-		k_label.text = String(STAT_LABELS[key])
-		Typography.apply(k_label, &"caption")
-		k_label.add_theme_font_size_override("font_size", 10)
-		k_label.add_theme_color_override("font_color", Color("9a8d79"))
-		col.add_child(k_label)
-		var v_label  := Label.new()
-		v_label.name = "Val"
-		v_label.text = "—"
-		Typography.apply(v_label, &"section")
-		v_label.add_theme_font_size_override("font_size", 14)
-		v_label.add_theme_color_override("font_color", Color("2e251d"))
-		col.add_child(v_label)
-		host.detail_stat_values[key] = v_label
-		host.detail_stats_grid.add_child(col)
-
-	host.detail_mid_divider = _hairline(host, Color(0.42, 0.34, 0.24, 0.15))
-	body.add_child(host.detail_mid_divider)
-
-	# 2e. 手抄博物考据正文（宽行距、克制深墨与淡褐双阶，去除杂乱红字与多余符号）
-	var prose_pad  := MarginContainer.new()
-	prose_pad.add_theme_constant_override("margin_top", 4)
-	body.add_child(prose_pad)
-
-	var prose_col  := VBoxContainer.new()
-	prose_col.add_theme_constant_override("separation", 12)
-	prose_pad.add_child(prose_col)
-
-	host.detail_skill_box = VBoxContainer.new()
-	host.detail_skill_box.name = "SkillBox"
-	host.detail_skill_box.add_theme_constant_override("separation", 7)
-	prose_col.add_child(host.detail_skill_box)
-
-	host.detail_skill_name = Label.new()
-	host.detail_skill_name.name = "SkillName"
-	Typography.apply(host.detail_skill_name, &"section")
-	host.detail_skill_name.add_theme_font_size_override("font_size", 14)
-	host.detail_skill_name.add_theme_color_override("font_color", Color("2e251d"))
-	host.detail_skill_box.add_child(host.detail_skill_name)
-
-	host.detail_skill_desc = Label.new()
-	host.detail_skill_desc.name = "SkillDesc"
-	host.detail_skill_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	Typography.apply(host.detail_skill_desc, &"body")
-	host.detail_skill_desc.add_theme_font_size_override("font_size", 13)
-	host.detail_skill_desc.add_theme_constant_override("line_spacing", 6)
-	host.detail_skill_desc.add_theme_color_override("font_color", Color("3a3026"))
-	host.detail_skill_box.add_child(host.detail_skill_desc)
-
-	host.detail_advice = Label.new()
-	host.detail_advice.name = "SkillAdvice"
-	host.detail_advice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	Typography.apply(host.detail_advice, &"body")
-	host.detail_advice.add_theme_font_size_override("font_size", 12)
-	host.detail_advice.add_theme_constant_override("line_spacing", 5)
-	host.detail_advice.add_theme_color_override("font_color", Color("766856"))
-	host.detail_skill_box.add_child(host.detail_advice)
-
-	host.detail_story_box = HBoxContainer.new()
-	host.detail_story_box.name = "StoryQuote"
-	host.detail_story_box.add_theme_constant_override("separation", 10)
-	prose_col.add_child(host.detail_story_box)
-
-	var quote_bar  := ColorRect.new()
-	quote_bar.name = "QuoteBar"
-	quote_bar.color = Color(UI.SEAL.r, UI.SEAL.g, UI.SEAL.b, 0.36)
-	quote_bar.custom_minimum_size = Vector2(2, 0)
-	quote_bar.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	quote_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	host.detail_story_box.add_child(quote_bar)
 
 	host.detail_story = Label.new()
 	host.detail_story.name = "StoryText"
-	host.detail_story.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	host.detail_story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	Typography.apply(host.detail_story, &"section")
-	host.detail_story.add_theme_font_size_override("font_size", 12)
-	host.detail_story.add_theme_constant_override("line_spacing", 5)
-	host.detail_story.add_theme_color_override("font_color", Color("645544"))
-	host.detail_story_box.add_child(host.detail_story)
+	Facts.style_story(host.detail_story)
+	body.add_child(host.detail_story)
 
-	host.detail_sealed_label = Label.new()
-	host.detail_sealed_label.name = "SealedClue"
-	host.detail_sealed_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	Typography.apply(host.detail_sealed_label, &"body")
-	host.detail_sealed_label.add_theme_font_size_override("font_size", 13)
-	host.detail_sealed_label.add_theme_constant_override("line_spacing", 6)
-	host.detail_sealed_label.add_theme_color_override("font_color", Color("7b6d5b"))
-	host.detail_sealed_label.hide()
-	prose_col.add_child(host.detail_sealed_label)
-
-	# 3. 页底克制「考据落款栏」（锚定于右页底端：魔物出没关直达签 / 人物双队与专精印 / 邻里五阶情谊珠）
+	# 3. 页底克制「考据落款栏」（锚定于右页底端：魔物出没关直达签）
 	host.detail_colophon_box = VBoxContainer.new()
 	host.detail_colophon_box.name = "MonographColophon"
 	host.detail_colophon_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -898,19 +694,6 @@ static func _build_right_monograph(host: Control) -> void:
 	host.detail_colophon_row.add_theme_constant_override("v_separation", 4)
 	colophon_pad.add_child(host.detail_colophon_row)
 
-	host.detail_bond_beads = Control.new()
-	host.detail_bond_beads.name = "BondBeadsTrack"
-	host.detail_bond_beads.custom_minimum_size = Vector2(0, 24)
-	host.detail_bond_beads.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	host.detail_bond_beads.mouse_filter = Control.MOUSE_FILTER_STOP
-	host.detail_bond_beads.draw.connect(host._draw_neighbor_bond_beads)
-	host.detail_bond_beads.gui_input.connect(host._on_bond_beads_input)
-	host.detail_bond_beads.mouse_exited.connect(func():
-		if host._hover_bond_idx != -1:
-			host._hover_bond_idx = -1
-			host.detail_bond_beads.queue_redraw())
-	host.detail_bond_beads.hide()
-	host.detail_colophon_box.add_child(host.detail_bond_beads)
 
 
 static func _draw_stage_mount_corners(host: Control) -> void:
@@ -920,43 +703,6 @@ static func _draw_stage_mount_corners(host: Control) -> void:
 		if s.x > 40.0 and s.y > 40.0:
 			# 悬停画幅时极轻盈的顶沿受光微晕，无多余文字、自然暗示可点击演武/右键转身
 			host.stage_mount_overlay.draw_rect(Rect2(14.0, 0.0, s.x - 28.0, 1.5), Color(1.0, 0.97, 0.88, 0.42))
-
-
-static func _draw_detail_seal(host: Control) -> void:
-	if host.detail_seal_badge == null or host._detail_seal_text.is_empty():
-		return
-	if host._seal_ripple > 0.01:
-		var center  = host.detail_seal_badge.size * 0.5
-		var rad  := lerpf(12.0, 28.0, 1.0 - host._seal_ripple)
-		host.detail_seal_badge.draw_circle(center, rad, Color(host._detail_seal_bg.r, host._detail_seal_bg.g, host._detail_seal_bg.b, host._seal_ripple * 0.16))
-		host.detail_seal_badge.draw_arc(center, rad, 0.0, TAU, 24, Color(host._detail_seal_bg.r, host._detail_seal_bg.g, host._detail_seal_bg.b, host._seal_ripple * 0.34), 1.2, true)
-	var f  := Typography.SECTION
-	var ch_len  = host._detail_seal_text.length()
-	if ch_len == 4:
-		# 四字传统 2×2 正方朱泥篆印（如「萍水 / 相逢」），告别拉长网页胶囊标！
-		var side  := 24.0
-		var r  := Rect2(0.0, (host.detail_seal_badge.size.y - side) * 0.5, side, side)
-		host.detail_seal_badge.draw_rect(r, host._detail_seal_bg)
-		var border_col  := Color("f5d68a", 0.48) if host._detail_seal_gold else Color(1.0, 0.96, 0.88, 0.28)
-		host.detail_seal_badge.draw_rect(Rect2(r.position + Vector2(1.5, 1.5), r.size - Vector2(3.0, 3.0)), border_col, false, 1.0)
-		var fsize  := 9
-		var top_row  = host._detail_seal_text.substr(0, 2)
-		var bot_row  = host._detail_seal_text.substr(2, 2)
-		var tw1  := f.get_string_size(top_row, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
-		var tw2  := f.get_string_size(bot_row, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
-		host.detail_seal_badge.draw_string(f, Vector2(r.position.x + (side - tw1) * 0.5, r.position.y + 10.5), top_row, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, host._detail_seal_fg)
-		host.detail_seal_badge.draw_string(f, Vector2(r.position.x + (side - tw2) * 0.5, r.position.y + 20.5), bot_row, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, host._detail_seal_fg)
-		return
-	var fsize  := 10
-	var tw  := f.get_string_size(host._detail_seal_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
-	var bw  := maxf(26.0, tw + 10.0)
-	var bh  := 19.0
-	var r  := Rect2(0.0, (host.detail_seal_badge.size.y - bh) * 0.5, bw, bh)
-	host.detail_seal_badge.draw_rect(r, host._detail_seal_bg)
-	var inner_col  := Color("f5d68a", 0.48) if host._detail_seal_gold else Color(1.0, 0.96, 0.88, 0.24)
-	host.detail_seal_badge.draw_rect(Rect2(r.position + Vector2(1.5, 1.5), r.size - Vector2(3.0, 3.0)), inner_col, false, 1.0)
-	var baseline  := r.position.y + bh * 0.5 + (f.get_ascent(fsize) - f.get_descent(fsize)) * 0.5 - 0.5
-	host.detail_seal_badge.draw_string(f, Vector2(r.position.x + (bw - tw) * 0.5, baseline), host._detail_seal_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, host._detail_seal_fg)
 
 
 static func _layout_book(host: Control, animated := false) -> void:
@@ -1018,43 +764,6 @@ static func _layout_book(host: Control, animated := false) -> void:
 	if host.book_overlay != null:
 		host.book_overlay.queue_redraw()
 	host.queue_redraw()
-
-
-static func _draw_neighbor_bond_beads(host: Control) -> void:
-	if host.detail_bond_beads == null:
-		return
-	var s  = host.detail_bond_beads.size
-	if s.x < 120.0:
-		return
-	host._bond_bead_rects.clear()
-	var font  := Typography.CAPTION
-	var fsize  := 11
-	var y_mid  = s.y * 0.5
-	var baseline  = y_mid + (font.get_ascent(fsize) - font.get_descent(fsize)) * 0.5
-	var titles  := [GameText.codex_ui("codex_page_canvas.draw_neighbor_bond_beads.titles"), GameText.codex_ui("codex_page_canvas.draw_neighbor_bond_beads.titles_2"), GameText.codex_ui("codex_page_canvas.draw_neighbor_bond_beads.titles_3"), GameText.codex_ui("codex_page_canvas.draw_neighbor_bond_beads.titles_4"), GameText.codex_ui("codex_page_canvas.draw_neighbor_bond_beads.titles_5")]
-	var step  := minf(76.0, maxf(54.0, (s.x - 42.0) / 5.0))
-	for i in 5:
-		var lv  := i + 1
-		var cx  := 6.0 + float(i) * step
-		var reached  = host._bond_beads_level >= lv
-		var hovered  = (host._hover_bond_idx == i)
-		host._bond_bead_rects.append(Rect2(cx - 8.0, 0.0, step - 2.0, s.y))
-		var dot_col  := (Color("c4923e") if lv >= 4 else UI.SEAL) if reached else Color(0.58, 0.51, 0.42, 0.34)
-		if hovered:
-			host.detail_bond_beads.draw_arc(Vector2(cx, y_mid), 5.8, 0.0, TAU, 18, Color(UI.SEAL.r, UI.SEAL.g, UI.SEAL.b, 0.48), 1.1, true)
-		host.detail_bond_beads.draw_circle(Vector2(cx, y_mid), 3.4 if (reached or hovered) else 2.2, dot_col, true, -1, true)
-		if reached:
-			host.detail_bond_beads.draw_circle(Vector2(cx - 0.9, y_mid - 0.9), 1.0, Color(1.0, 0.96, 0.88, 0.55), true, -1, true)
-		var t_col  := UI.INK if hovered else (Color("4b3c2d") if reached else Color("9e907b"))
-		var label_x  := cx + 8.0
-		host.detail_bond_beads.draw_string(font, Vector2(label_x, baseline), titles[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 10, t_col)
-		if i < 4:
-			var tw  := font.get_string_size(titles[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-			var lx0  := label_x + tw + 6.0
-			var lx1  := 6.0 + float(i + 1) * step - 6.0
-			if lx1 > lx0 + 2.0:
-				var line_col  := Color(UI.SEAL.r, UI.SEAL.g, UI.SEAL.b, 0.36) if host._bond_beads_level >= lv + 1 else Color(0.55, 0.48, 0.38, 0.24)
-				host.detail_bond_beads.draw_line(Vector2(lx0, y_mid), Vector2(lx1, y_mid), line_col, 1.0)
 
 
 static func _draw_stage_ground_shadow(host: Control) -> void:

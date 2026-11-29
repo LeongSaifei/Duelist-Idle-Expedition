@@ -1,6 +1,6 @@
 extends RefCounted
 ## 营地邻里分档对白库（纯数据，无场景树依赖）：
-## - BOND_LINES：36 位邻里按情谊三档（生疏 Lv.0–1 / 熟络 Lv.2–3 / 挚友 Lv.4–5）各 1 句专属问候 + 2 句复聊轻逗轮换
+## - 个人问候：36 位邻里按情谊三档（生疏 Lv.0–1 / 熟络 Lv.2–3 / 挚友 Lv.4–5）各 1 句专属问候 + 2 句复聊轻逗轮换
 ##   （数组顺序：[生疏, 熟络, 挚友, 轻逗一, 轻逗二]，全部 ≤16 字精炼和风短句、零括号旁白）
 ## - NEWS_LINES：营中大事当日首句问候（远征凯旋 / 决斗首胜 / 新人入团 / 营地扩建）× 四大派系贺词
 
@@ -13,10 +13,6 @@ const TIER_FRIEND := 2
 const NEWS_KINDS := ["expedition", "recruit", "camp", "duel"]
 ## 同一营历日多件大事时保留更醒目者（数值越大越优先）
 const NEWS_PRIORITY := {"expedition": 1, "recruit": 2, "camp": 3, "duel": 4}
-
-static var BOND_LINES: Dictionary:
-	get:
-		return Catalog.table("camp_npcs", "bond_lines", Catalog.EMPTY_DICTIONARY)
 
 static var NEWS_LINES: Dictionary:
 	get:
@@ -32,7 +28,7 @@ static func tier_of(bond_level: int) -> int:
 
 
 static func tier_line(npc_id: String, bond_level: int) -> String:
-	var row: Array = BOND_LINES.get(npc_id, [])
+	var row: Array = Catalog.neighbor(npc_id).get("bond_lines", [])
 	if row.size() < 3:
 		return ""
 	return String(row[tier_of(bond_level)])
@@ -40,7 +36,7 @@ static func tier_line(npc_id: String, bond_level: int) -> String:
 
 static func poke_lines(npc_id: String) -> Array[String]:
 	var out: Array[String] = []
-	var row: Array = BOND_LINES.get(npc_id, [])
+	var row: Array = Catalog.neighbor(npc_id).get("bond_lines", [])
 	for i in range(3, row.size()):
 		out.append(String(row[i]))
 	return out

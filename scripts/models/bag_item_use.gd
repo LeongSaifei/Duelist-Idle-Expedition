@@ -1,6 +1,7 @@
 extends RefCounted
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Inventory item effects. The model is borrowed for one command, never retained.
+const ItemEffects = preload("res://scripts/contracts/item_effects.gd")
 const BagShop = preload("res://scripts/models/bag_shop.gd")
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
 const Codex = preload("res://scripts/models/codex.gd")
@@ -47,36 +48,109 @@ static func _add_charges(state: Dictionary, item_id: String, rule: Dictionary) -
 	return {"ok": true, "note": String(rule.note) % charges}
 
 
-static func apply(model: RefCounted, item_id: String, target: String) -> Dictionary:
-	var def := BagShop.item_def(item_id)
-	if def.is_empty():
-		return {"ok": false, "reason": GameText.interface("bag_item_use.apply.reason")}
-	if BagShop.item_qty(model.state, item_id) <= 0:
-		return {"ok": false, "reason": CopyCatalog.FEEDBACK["item_missing"]}
+static var _handlers := {
+	"wood": {"run": _open_wood},
+	"materials": {"run": _open_materials},
+	"harvest": {"run": _camp_harvest},
+	"reroll": {"run": _run_reroll, "gate": _gate_reroll},
+	"gift": {"run": _gift_npc, "gate": _gate_gift},
+	"hearth": {"run": _seasonal_hearth},
+	"weather": {"run": _run_weather},
+	"recruit": {"run": _run_recruit, "gate": _gate_recruit},
+	"charge": {"run": _run_charge, "gate": _gate_charge},
+	"display": {"gate": _gate_display},
+}
 
-	var result: Dictionary
-	match String(def.use_kind):
-		"open_wood":
-			result = _open_wood(model, def, target)
-		"open_mats":
-			result = _open_materials(model, def, target)
-		"camp_harvest", "seasonal_brew":
-			result = _camp_harvest(model, def)
-		"reroll_hero":
-			result = _reroll_talent(model, item_id, target)
-		"gift_npc":
-			result = _gift_npc(model, def, target)
-		"seasonal_hearth":
-			result = _seasonal_hearth(model, def)
-		"weather_pray":
-			result = _weather_pray(model, item_id, target)
-		"recruit_lobby":
-			result = Recruitment.roll_batch(model, item_id)
-		_:
-			var rule: Dictionary = CHARGE_EFFECTS.get(def.use_kind, {})
-			if rule.is_empty():
-				return {"ok": false, "reason": CopyCatalog.FEEDBACK["item_not_usable"]}
-			result = _add_charges(model.state, item_id, rule)
+
+static func validate_registry() -> Array[String]:
+	var errors: Array[String] = []
+	for key: String in ItemEffects.SPECS:
+		var spec := ItemEffects.spec(key)
+		if not _handlers.has(spec.handler) or (spec.handler == "charge" and not CHARGE_EFFECTS.has(key)):
+			errors.append("item_effects/%s: unbound handler %s" % [key, spec.handler])
+	return errors
+
+
+static func _gate_charge(model: RefCounted, entry: Dictionary, _target: String) -> Dictionary:
+	var charms: Dictionary = model.state.get("inventory", {}).get("charms", {})
+	return {"reason": charge_block_reason(charms, CHARGE_EFFECTS[entry.use_kind])}
+
+
+static func _gate_display(_model: RefCounted, _entry: Dictionary, _target: String) -> Dictionary:
+	return {"reason": CopyCatalog.FEEDBACK["curio_use_hint"]}
+
+
+static func _gate_recruit(model: RefCounted, _entry: Dictionary, _target: String) -> Dictionary:
+	return {} if Recruitment.has_candidates(model) else {"code": &"bag_shop.recruit_slots_full"}
+
+
+static func _gate_reroll(model: RefCounted, _entry: Dictionary, target: String) -> Dictionary:
+	if model.member_by_id(target).is_empty():
+		return {"code": &"bag_shop.member_required"}
+	if model.member_expedition_locked(target):
+		return {"reason": CopyCatalog.FEEDBACK["reroll_busy"]}
+	return {}
+
+
+static func _gate_gift(model: RefCounted, _entry: Dictionary, target: String) -> Dictionary:
+	var npc := CampNpcs.npc_of(target)
+	if npc.is_empty():
+		return {"code": &"bag_shop.neighbor_required"}
+	if not CampNpcs.is_unlocked(target, int(model.state.camp)):
+		return {"code": &"bag_shop.neighbor_level", "args": [int(npc.unlock_camp)]}
+	return {}
+
+
+static func _run_reroll(model: RefCounted, entry: Dictionary, target: String) -> Dictionary:
+	return _reroll_talent(model, String(entry.id), target)
+
+
+static func _run_recruit(model: RefCounted, entry: Dictionary, _target: String) -> Dictionary:
+	return Recruitment.roll_batch(model, String(entry.id))
+
+
+static func _run_weather(model: RefCounted, entry: Dictionary, target: String) -> Dictionary:
+	return _weather_pray(model, String(entry.id), target)
+
+
+static func _run_charge(model: RefCounted, entry: Dictionary, _target: String) -> Dictionary:
+	return _add_charges(model.state, String(entry.id), CHARGE_EFFECTS[entry.use_kind])
+
+
+static func _handler(entry: Dictionary) -> Dictionary:
+	var effect := ItemEffects.spec(String(entry.get("use_kind", "")))
+	return _handlers.get(effect.get("handler", ""), {})
+
+
+static func availability(model: RefCounted, item_id: String, target: String) -> Dictionary:
+	var entry := BagShop.item_def(item_id)
+	var outcome: Dictionary
+	if entry.is_empty():
+		outcome = {"code": &"bag_shop.item_missing"}
+	elif BagShop.item_qty(model.state, item_id) <= 0:
+		outcome = {"reason": CopyCatalog.FEEDBACK["item_missing"]}
+	else:
+		var handler := _handler(entry)
+		if handler.is_empty():
+			outcome = {"reason": CopyCatalog.FEEDBACK["item_not_usable"]}
+		elif handler.has("gate"):
+			outcome = handler.gate.call(model, entry, target)
+		else:
+			outcome = {}
+	var reason := String(outcome.get("reason", ""))
+	var code := StringName(outcome.get("code", &""))
+	return {"ok": reason.is_empty() and code == &"", "reason": reason, "code": code,
+		"args": outcome.get("args", []), "cost": 0, "gold_cost": 0}
+
+
+static func apply(model: RefCounted, item_id: String, target: String) -> Dictionary:
+	var gate := availability(model, item_id, target)
+	if not gate.ok:
+		if not gate.code.is_empty():
+			gate.reason = CopyCatalog.action_reason(gate.code, gate.args)
+		return gate
+	var def := BagShop.item_def(item_id)
+	var result: Dictionary = _handler(def).run.call(model, def, target)
 	if result.ok:
 		var stats: Dictionary = model.state.inventory.stats
 		stats.used_total = int(stats.get("used_total", 0)) + int(result.get("used", 1))
@@ -92,7 +166,7 @@ static func _open_wood(model: RefCounted, def: Dictionary, target: String) -> Di
 	var state: Dictionary = model.state
 	var item_id := String(def.id)
 	var batch := clampi(int(target) if target.is_valid_int() else 1, 1, BagShop.item_qty(state, item_id))
-	var gain := BagShop.wood_bundle_amount(int(state.camp)) * batch
+	var gain := BagShop.effect_amount(def, int(state.camp)) * batch
 	BagShop.remove_item(state, item_id, batch)
 	state.wood = int(state.wood) + gain
 	model._ledger("in", "shop", 0, gain, GameText.interface("bag_item_use.open_wood") % [String(def.name), batch])
@@ -104,7 +178,7 @@ static func _open_materials(model: RefCounted, def: Dictionary, target: String) 
 	var state: Dictionary = model.state
 	var item_id := String(def.id)
 	var batch := clampi(int(target) if target.is_valid_int() else 1, 1, BagShop.item_qty(state, item_id))
-	var each := BagShop.MATERIAL_PACK_AMOUNT * batch
+	var each := BagShop.effect_amount(def, int(state.camp)) * batch
 	BagShop.remove_item(state, item_id, batch)
 	for mk: String in ["iron", "hide", "dust", "ash", "amber"]:
 		model._add_material(mk, each)
@@ -112,7 +186,7 @@ static func _open_materials(model: RefCounted, def: Dictionary, target: String) 
 	return {"ok": true, "used": batch, "note": note}
 
 
-static func _camp_harvest(model: RefCounted, def: Dictionary) -> Dictionary:
+static func _camp_harvest(model: RefCounted, def: Dictionary, _target: String) -> Dictionary:
 	var state: Dictionary = model.state
 	BagShop.remove_item(state, String(def.id), 1)
 	var is_brew := String(def.use_kind) == "seasonal_brew"
@@ -158,10 +232,6 @@ static func _camp_harvest(model: RefCounted, def: Dictionary) -> Dictionary:
 static func _reroll_talent(model: RefCounted, item_id: String, target: String) -> Dictionary:
 	var state: Dictionary = model.state
 	var member: Dictionary = model.member_by_id(target)
-	if member.is_empty():
-		return {"ok": false, "reason": GameText.interface("bag_item_use.reroll_talent.reason")}
-	if model.member_expedition_locked(target):
-		return {"ok": false, "reason": CopyCatalog.FEEDBACK["reroll_busy"]}
 	BagShop.remove_item(state, item_id, 1)
 	var entry: Dictionary = model.talent_of(target)
 	var attempt := int(entry.get("attempt", 0)) + 1
@@ -180,10 +250,6 @@ static func _gift_npc(model: RefCounted, def: Dictionary, target: String) -> Dic
 	var state: Dictionary = model.state
 	var item_id := String(def.id)
 	var npc := CampNpcs.npc_of(target)
-	if npc.is_empty():
-		return {"ok": false, "reason": GameText.interface("bag_item_use.gift_npc.reason")}
-	if not CampNpcs.is_unlocked(target, int(state.camp)):
-		return {"ok": false, "reason": GameText.interface("bag_item_use.gift_npc.reason_2") % int(npc.unlock_camp)}
 	BagShop.remove_item(state, item_id, 1)
 	var row := CampNpcs.entry_row(state, target)
 	row["met"] = true
@@ -202,14 +268,14 @@ static func _gift_npc(model: RefCounted, def: Dictionary, target: String) -> Dic
 	row["gifts"] = int(row.get("gifts", 0)) + 1
 	CampNpcs.ensure_state(state).entries[target] = row
 	var after_lv := CampNpcs.bond_level_for(int(row.bond))
-	Codex.sync_from_progress(state, true)
+	Codex.sync_from_progress(state)
 	var ks_hint: String = CopyCatalog.FEEDBACK["gift_can_claim_keepsake"] if (after_lv >= CampNpcs.Keepsakes.REQUIRED_BOND_LEVEL and CampNpcs.Keepsakes.can_claim_for(state, target, after_lv)) else ""
 	var lv_note := (GameText.interface("bag_item_use.gift_npc.lv_note") % [after_lv, CampNpcs.bond_title(after_lv), ks_hint]) if after_lv > before_lv else (GameText.interface("bag_item_use.gift_npc.lv_note_2") if in_season_gift else "")
 	var note: String = CopyCatalog.FEEDBACK["gift_sent_fmt"] % [String(def.name), String(npc.name), lv_note]
 	return {"ok": true, "note": note}
 
 
-static func _seasonal_hearth(model: RefCounted, def: Dictionary) -> Dictionary:
+static func _seasonal_hearth(model: RefCounted, def: Dictionary, _target: String) -> Dictionary:
 	var state: Dictionary = model.state
 	var item_id := String(def.id)
 	BagShop.remove_item(state, item_id, 1)

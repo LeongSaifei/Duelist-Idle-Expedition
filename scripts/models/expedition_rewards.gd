@@ -96,7 +96,7 @@ static func grant(state: Dictionary, ledger: EconomyLedger, day: int, region: in
 		inv.stats["curios_found"] = int(inv.stats.get("curios_found", 0)) + 1
 	if mutual:
 		state["mutual_wins"] = int(state.get("mutual_wins", 0)) + 1
-	Codex.sync_from_progress(state, true)
+	Codex.sync_from_progress(state)
 	var credited := {
 		"gold": final_gold,
 		"wood": final_wood,

@@ -73,7 +73,18 @@ func run(tree: SceneTree,check: Callable) -> void:
  portrait.play_selected()
  check.call(portrait.idle_only and portrait.preview.actor.animation==portrait.library.default_action(portrait.character_id) and portrait.preview.actor.scale==scale_before,"residence: action changes keep the idle pose and portrait scale")
  check.call(portrait.stage.focus_mode==Control.FOCUS_NONE and portrait.stage.tooltip_text.is_empty(),"residence: stage has no action viewer entry point")
- check.call(game.refs.roster_browser.level_badge.text=="Lv.1" and game.roster_cards.values()[0].level_badge.stamp.text=="LV","levels: the residence drawer displays Lv.1 and the card retains its LV stamp")
+ check.call(game.refs.roster_browser.level_badge.text=="Lv 1" and game.roster_cards.values()[0].level_badge.stamp.text=="Lv","levels: the residence drawer draws the same level prefix in the residence drawer and card")
+
+ var upgrade: Button = game.refs.upgrade
+ check.call(upgrade.text == "修习至 Lv 2" and upgrade.has_meta(&"_level_copy"), "levels: the native training button uses shared level shaping")
+ var sample := Label.new()
+ sample.add_theme_color_override("font_color", Color.SADDLE_BROWN)
+ UI.set_copy(sample, "达到 Lv 12 后解锁。")
+ check.call(sample.has_meta(&"_level_copy"), "levels: ordinary body copy shapes embedded levels")
+ UI.set_copy(sample, "现在可扩建。")
+ check.call(not sample.has_meta(&"_level_copy") and sample.get_theme_color("font_color") == Color.SADDLE_BROWN,
+  "levels: reverting to plain copy restores the native theme color")
+ sample.free()
 
  check.call(game.refs.gold.tooltip_text.is_empty() and game.refs.gold_icon.tooltip_text.is_empty(),"resource: header labels and icons show no stock tooltip")
  game.render(model.snapshot())

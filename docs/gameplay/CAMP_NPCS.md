@@ -60,46 +60,48 @@ flowchart LR
 
 | 序号 | NPC ID | 姓名 · 头衔 | 派系 | 解锁 | 常驻建筑 | Lv.5 亲赠挚友信物（收录常驻 / 随身佩带） |
 | --- | --- | --- | --- | --- | --- | --- |
-| 01 | `innkeeper_osuzu` | 阿铃 · 万屋女将 | 町民 | Lv.1 | 居所町家 | **木算盘**<!-- term:KEEPSAKES/ks_innkeeper_osuzu -->（常驻：商铺寄售溢价 +1.5%；佩带：商铺采买折上折 −6%） |
+| 01 | `innkeeper_osuzu` | 铃子 · 万屋女将 | 町民 | Lv.1 | 居所町家 | **木算盘**<!-- term:KEEPSAKES/ks_innkeeper_osuzu -->（常驻：商铺寄售溢价 +1.5%；佩带：商铺采买折上折 −6%） |
 | 02 | `blacksmith_genzo` | 源藏 · 炉火铁匠 | 匠师 | Lv.1 | 锻造坊 | **铁匠印章**<!-- term:KEEPSAKES/ks_blacksmith_genzo -->（常驻：装备强化省金 +1.5%；佩带：装备强化再省金 +8%） |
-| 03 | `storyteller_soan` | 宗安翁 · 庭院说书长者 | 长者 | Lv.1 | 本阵庭院 | **说书折扇**<!-- term:KEEPSAKES/ks_storyteller_soan -->（常驻：营地金木产出 +1.5%；佩带：每日茶兴上限 +1） |
+| 03 | `storyteller_soan` | 宗安 · 庭院说书长者 | 长者 | Lv.1 | 本阵庭院 | **说书折扇**<!-- term:KEEPSAKES/ks_storyteller_soan -->（常驻：营地金木产出 +1.5%；佩带：每日茶兴上限 +1） |
 | 04 | `shrine_kaede` | 枫 · 守阁巫女 | 町民 | Lv.1 | 功绩阁 | **祈福铃**<!-- term:KEEPSAKES/ks_shrine_kaede -->（常驻：星台秘银提速 +2%；佩带：星台秘银产出提速 +15%） |
-| 05 | `child_komame` | 小豆 · 风车童子 | 町民 | Lv.1 | 居所空地 | **彩纸风车**<!-- term:KEEPSAKES/ks_child_komame -->（常驻：远征结算金木 +1.5%；佩带：远征结算金木 +12%） |
+| 05 | `child_komame` | 豆太 · 风车童子 | 町民 | Lv.1 | 居所空地 | **彩纸风车**<!-- term:KEEPSAKES/ks_child_komame -->（常驻：远征结算金木 +1.5%；佩带：远征结算金木 +12%） |
 | 06 | `watchman_tetsuzo` | 铁造 · 巡夜更夫 | 匠师 | Lv.1 | 营地长街 | **巡夜铜灯**<!-- term:KEEPSAKES/ks_watchman_tetsuzo -->（常驻：加速沙漏收益 +2%；佩带：加速沙漏收益 +18%） |
 | 07 | `pet_mikan` | 蜜柑 · 檐下橘猫 | 灵伴 | Lv.1 | 居所暖檐 | **小猫铃铛**<!-- term:KEEPSAKES/ks_pet_mikan -->（常驻：风雅珍玩掉率 +3%；佩带：远征风雅珍玩掉率 +25%） |
-| 08 | `pet_kohaku` | 小珀 · 庭院柴犬 | 灵伴 | Lv.1 | 町街草径 | **小狗项圈**<!-- term:KEEPSAKES/ks_pet_kohaku -->（常驻：远征凯旋额外特产概率 +2%；佩带：远征凯旋额外衔回特产 +20%） |
+| 08 | `pet_kohaku` | 小麦 · 庭院柴犬 | 灵伴 | Lv.1 | 町街草径 | **小狗项圈**<!-- term:KEEPSAKES/ks_pet_kohaku -->（常驻：远征凯旋额外特产概率 +2%；佩带：远征凯旋额外衔回特产 +20%） |
 | 09 | `tea_maiden_hotaru` | 萤 · 茶屋花娘 | 町民 | Lv.6 | 本阵茶亭 | **樱花发簪**<!-- term:KEEPSAKES/ks_tea_maiden_hotaru -->（常驻：邻里情谊增速 +2%；佩带：全营邻里情谊获取 +15%） |
 | 10 | `monk_genkai` | 玄海 · 云游行脚僧 | 长者 | Lv.12 | 功绩阁长廊 | **檀木念珠**<!-- term:KEEPSAKES/ks_monk_genkai -->（常驻：星台秘银提速 +2%；佩带：每日茶兴上限 +1） |
 | 11 | `herbalist_chizuru` | 千鹤 · 町街药师 | 町民 | Lv.1 | 药草晾檐 | **草药香包**<!-- term:KEEPSAKES/ks_herbalist_chizuru -->（常驻：营地专属材料产出 +2%；佩带：营地五系特产材料 +12%） |
 | 12 | `drummer_raizo` | 雷藏 · 演武鼓手 | 匠师 | Lv.1 | 道场 | **道场战鼓**<!-- term:KEEPSAKES/ks_drummer_raizo -->（常驻：远征结算金木 +1.5%；佩带：远征结算金木 +12%） |
 | 13 | `carpenter_tatsukichi` | 辰吉 · 本阵栋梁 | 匠师 | Lv.6 | 本阵木作坊 | **木工墨斗**<!-- term:KEEPSAKES/ks_carpenter_tatsukichi -->（常驻：营地金木产出 +1.5%；佩带：营地金木产出 +10%） |
 | 14 | `child_koume` | 小梅 · 捕萤童女 | 町民 | Lv.6 | 町街荷塘 | **金箔纸鹤**<!-- term:KEEPSAKES/ks_child_koume -->（常驻：风雅珍玩掉率 +3%；佩带：每日双人茶话评理 +1 次） |
-| 15 | `steward_kurobe` | 九郎兵卫 · 本阵管事 | 长者 | Lv.1 | 主殿 | **库房钥匙**<!-- term:KEEPSAKES/ks_steward_kurobe -->（常驻：营地金木产出 +1.5%；佩带：营地金木产出 +10%） |
+| 15 | `steward_kurobe` | 九郎 · 本阵管事 | 长者 | Lv.1 | 主殿 | **库房钥匙**<!-- term:KEEPSAKES/ks_steward_kurobe -->（常驻：营地金木产出 +1.5%；佩带：营地金木产出 +10%） |
 | 16 | `well_goro` | 五郎 · 汲水伙计 | 町民 | Lv.1 | 居所古井 | **竹水瓢**<!-- term:KEEPSAKES/ks_well_goro -->（常驻：营地金木产出 +1.5%；佩带：围炉煮茶省木 −4） |
-| 17 | `neighbor_oharu` | 阿春 · 织布邻妇 | 町民 | Lv.1 | 居所长廊 | **蓝布手巾**<!-- term:KEEPSAKES/ks_neighbor_oharu -->（常驻：商铺寄售溢价 +1.5%；佩带：商铺寄售全品溢价 +10%） |
-| 18 | `tea_elder_moku` | 茂久翁 · 长椅茶客 | 长者 | Lv.1 | 本阵长椅 | **陶茶碗**<!-- term:KEEPSAKES/ks_tea_elder_moku -->（常驻：邻里情谊增速 +2%；佩带：全营邻里情谊获取 +15%） |
-| 19 | `story_child_kanta` | 勘太 · 听书小童 | 町民 | Lv.1 | 本阵前院 | **小木剑**<!-- term:KEEPSAKES/ks_story_child_kanta -->（常驻：邻里情谊增速 +2%；佩带：每日打听风声上限 +1） |
+| 17 | `neighbor_oharu` | 春奈 · 织布邻妇 | 町民 | Lv.1 | 居所长廊 | **蓝布手巾**<!-- term:KEEPSAKES/ks_neighbor_oharu -->（常驻：商铺寄售溢价 +1.5%；佩带：商铺寄售全品溢价 +10%） |
+| 18 | `tea_elder_moku` | 茂吉 · 长椅茶客 | 长者 | Lv.1 | 本阵长椅 | **陶茶碗**<!-- term:KEEPSAKES/ks_tea_elder_moku -->（常驻：邻里情谊增速 +2%；佩带：全营邻里情谊获取 +15%） |
+| 19 | `story_child_kanta` | 康太 · 听书小童 | 町民 | Lv.1 | 本阵前院 | **小木剑**<!-- term:KEEPSAKES/ks_story_child_kanta -->（常驻：邻里情谊增速 +2%；佩带：每日打听风声上限 +1） |
 | 20 | `forge_hand_shinta` | 新太 · 运矿学徒 | 匠师 | Lv.1 | 锻造坊 | **铜矿石**<!-- term:KEEPSAKES/ks_forge_hand_shinta -->（常驻：营地专属材料产出 +2%；佩带：营地五系特产材料 +12%） |
 | 21 | `sparrer_kenji` | 健司 · 演武对练手 | 匠师 | Lv.1 | 道场 | **白布护腕**<!-- term:KEEPSAKES/ks_sparrer_kenji -->（常驻：装备强化省金 +1.5%；佩带：装备强化再省金 +8%） |
 | 22 | `snow_worker_yohei` | 与平 · 铲雪壮工 | 町民 | Lv.1 | 本阵冬廊 | **夹炭钳**<!-- term:KEEPSAKES/ks_snow_worker_yohei -->（常驻：加速沙漏收益 +2%；佩带：加速沙漏收益 +18%） |
-| 23 | `snow_child_yuki` | 阿雪 · 堆雪童子 | 町民 | Lv.1 | 本阵雪庭 | **玻璃雪兔**<!-- term:KEEPSAKES/ks_snow_child_yuki -->（常驻：风雅珍玩掉率 +3%；佩带：远征风雅珍玩掉率 +25%） |
+| 23 | `snow_child_yuki` | 雪乃 · 堆雪童子 | 町民 | Lv.1 | 本阵雪庭 | **玻璃雪兔**<!-- term:KEEPSAKES/ks_snow_child_yuki -->（常驻：风雅珍玩掉率 +3%；佩带：远征风雅珍玩掉率 +25%） |
 | 24 | `leaf_woman_akine` | 秋音 · 扫叶清妇 | 町民 | Lv.1 | 本阵枫径 | **红枫书签**<!-- term:KEEPSAKES/ks_leaf_woman_akine -->（常驻：邻里情谊增速 +2%；佩带：围炉煮茶省木 −4） |
 | 25 | `taiko_master_jin` | 仁助 · 擂鼓师兄 | 匠师 | Lv.6 | 演武鼓台 | **木鼓槌**<!-- term:KEEPSAKES/ks_taiko_master_jin -->（常驻：远征结算金木 +1.5%；佩带：远征凯旋额外衔回特产 +20%） |
-| 26 | `herb_grandma_sae` | 佐江婆 · 晒药采娘 | 匠师 | Lv.12 | 居所药棚 | **银杏药罐**<!-- term:KEEPSAKES/ks_herb_grandma_sae -->（常驻：营地专属材料产出 +2%；佩带：营地五系特产材料 +12%） |
+| 26 | `herb_grandma_sae` | 佐江 · 晒药采娘 | 匠师 | Lv.12 | 居所药棚 | **银杏药罐**<!-- term:KEEPSAKES/ks_herb_grandma_sae -->（常驻：营地专属材料产出 +2%；佩带：营地五系特产材料 +12%） |
 | 27 | `bellows_boy_toru` | 彻 · 司炉风箱童 | 匠师 | Lv.12 | 锻造坊 | **火折子**<!-- term:KEEPSAKES/ks_bellows_boy_toru -->（常驻：装备强化省金 +1.5%；佩带：加速沙漏收益 +18%） |
 | 28 | `arena_kid_ryota` | 良太 · 演武学童 | 町民 | Lv.12 | 演武看台 | **道场小旗**<!-- term:KEEPSAKES/ks_arena_kid_ryota -->（常驻：远征凯旋额外特产概率 +2%；佩带：远征结算金木 +12%） |
 | 29 | `market_woman_kayo` | 加代 · 市集货娘 | 町民 | Lv.21 | 町街货摊 | **秤砣**<!-- term:KEEPSAKES/ks_market_woman_kayo -->（常驻：商铺招货省金 −3%；佩带：商铺手摇招货省金 −25%） |
 | 30 | `guard_toranosuke` | 虎之助 · 本阵门卫 | 匠师 | Lv.21 | 本阵城门 | **城门通行牌**<!-- term:KEEPSAKES/ks_guard_toranosuke -->（常驻：营地金木产出 +1.5%；佩带：营地金木产出 +10%） |
 | 31 | `lantern_ayane` | 绫音 · 提灯巫女 | 町民 | Lv.21 | 功绩灯廊 | **红漆灯坠**<!-- term:KEEPSAKES/ks_lantern_ayane -->（常驻：风雅珍玩掉率 +3%；佩带：远征风雅珍玩掉率 +25%） |
-| 32 | `arena_master_gan` | 岩翁 · 道场老拳师 | 长者 | Lv.21 | 演武宗席 | **石印章**<!-- term:KEEPSAKES/ks_arena_master_gan -->（常驻：装备强化省金 +1.5%；佩带：装备强化再省金 +8%） |
-| 33 | `wandering_monk_ku` | 空海师 · 云游苦行僧 | 长者 | Lv.30 | 居所禅院 | **星纹手杖**<!-- term:KEEPSAKES/ks_wandering_monk_ku -->（常驻：星台秘银提速 +2%；佩带：星台秘银产出提速 +15%） |
+| 32 | `arena_master_gan` | 岩吉 · 道场老拳师 | 长者 | Lv.21 | 演武宗席 | **石印章**<!-- term:KEEPSAKES/ks_arena_master_gan -->（常驻：装备强化省金 +1.5%；佩带：装备强化再省金 +8%） |
+| 33 | `wandering_monk_ku` | 空海 · 云游苦行僧 | 长者 | Lv.30 | 居所禅院 | **星纹手杖**<!-- term:KEEPSAKES/ks_wandering_monk_ku -->（常驻：星台秘银提速 +2%；佩带：星台秘银产出提速 +15%） |
 | 34 | `banner_man_kage` | 景胜 · 掌旗武士 | 匠师 | Lv.30 | 本阵旗台 | **金线旗穗**<!-- term:KEEPSAKES/ks_banner_man_kage -->（常驻：远征凯旋额外特产概率 +2%；佩带：远征凯旋额外衔回特产 +20%） |
-| 35 | `noble_lady_fuji` | 藤夫人 · 雅席贵妇 | 町民 | Lv.30 | 功绩雅席 | **紫藤香盒**<!-- term:KEEPSAKES/ks_noble_lady_fuji -->（常驻：商铺采买折上折 −1%；佩带：商铺寄售全品溢价 +10%） |
+| 35 | `noble_lady_fuji` | 藤乃 · 雅席贵妇 | 町民 | Lv.30 | 功绩雅席 | **紫藤香盒**<!-- term:KEEPSAKES/ks_noble_lady_fuji -->（常驻：商铺采买折上折 −1%；佩带：商铺寄售全品溢价 +10%） |
 | 36 | `festival_child_maru` | 小丸 · 祭典欢童 | 町民 | Lv.30 | 功绩祭坪 | **金鱼面具**<!-- term:KEEPSAKES/ks_festival_child_maru -->（常驻：邻里情谊增速 +2%；佩带：每日打听风声上限 +1） |
 
 ---
 
 ## 4. 情谊成长、每日茶兴与全部互动协议
+
+邻里显示名在各自记录的 `name` 维护，称号单独放在 `title`，游戏存档按既有 NPC ID 关联。对白提到其他邻里时可用 `[[term:NPC_NAMES/ID]]`。
 
 **情谊数值对玩家保密。** 对白、悬停提示、按钮、飘字、图鉴、物品说明和账本均不得显示当前情谊点数、单次增减、升阶所需点数或倍率。玩家通过邻里的反应和关系称号探索变化。界面可显示已达到的情谊阶位，开发文档中的点数仅供实现与测试。
 
@@ -139,7 +141,7 @@ flowchart LR
 | `all@tea_party` | `brazier_kettle` | 全员 +6 | 耗 **2 茶兴 + 木材 ×10**（信物最低 −6 降至 ×4），全营每日 1 次 | 全廊所有已解锁邻里同步雀跃干盏，一次性群增情谊 |
 | `all@dilemma:<pair_id>:<a\|b>` | 桧木评理签（`CampNpcDilemmaTray`） | 支持方 +22 / 另方 −3 | 耗 **1 茶兴**；全营每日上限 `2` 次（信物可至 `3` 次） | 同场社交对之间浮现朱金「议」字木印；支持方赠厚礼并永久解锁图鉴「邻里羁绊」 |
 
-> 第 14 件常驻 0 代价器物 `codex_book`（线装《邻里卷》小册）在 `CampNeighborDossier` 与 `CampNpcQuickMenu` 中一键直达图鉴并挂载「返回邻里」书签。
+> 第 14 件常驻 0 代价器物 `codex_book`（线装《邻里卷》小册）在 `CampNeighborDossier` 与 `CampNpcQuickMenu` 中一键直达图鉴。
 
 ### 4.3 `execute("npc_interact", ...)` 返回协议
 
@@ -194,7 +196,7 @@ flowchart LR
 
 ## 5. 活态社交网、派系赋能与送行御守（NPC 2.0）
 
-- **16 对具名关系（`CampNpcRosterExt.SOCIAL_PAIRS`，覆盖 28 位邻里）**：源藏↔新太（师徒）、宗安翁↔勘太（爷孙）、阿铃↔蜜柑（主宠）、雷藏↔健司（同袍）、枫↔秋音（同门）、小豆↔勘太（玩伴）、五郎↔阿春（同僚）、小珀↔铁造（巡夜）、萤↔阿铃（茶友）、玄海↔枫（知音）、佐江婆↔千鹤（药师师徒）、彻↔新太（炉坊同门）、岩翁↔良太（拳缘）、与平↔阿雪（雪友）、虎之助↔景胜（同袍）、九郎兵卫↔加代（账友）。每对至少有一个时辰清醒同处一室（回归测试逐对校验）；同建筑清醒同场时静默互抛对白气泡（零弹窗），并可点击两人间朱金 **「议」** 字木印进入 `CampNpcDilemmaTray` 轻抉择。托盘用一句日常问话交代情境，两张签只写可选的做法；悬停显示茶兴消耗与对应选项的资材回礼，选定后揭晓两人的反应。
+- **16 对具名关系（`CampNpcRosterExt.SOCIAL_PAIRS`，覆盖 28 位邻里）**：源藏↔新太（师徒）、宗安↔康太（爷孙）、铃子↔蜜柑（主宠）、雷藏↔健司（同袍）、枫↔秋音（同门）、豆太↔康太（玩伴）、五郎↔春奈（同僚）、小麦↔铁造（巡夜）、萤↔铃子（茶友）、玄海↔枫（知音）、佐江↔千鹤（药师师徒）、彻↔新太（炉坊同门）、岩吉↔良太（拳缘）、与平↔雪乃（雪友）、虎之助↔景胜（同袍）、九郎↔加代（账友）。每对至少有一个时辰清醒同处一室（回归测试逐对校验）；同建筑清醒同场时静默互抛对白气泡（零弹窗），并可点击两人间朱金 **「议」** 字木印进入 `CampNpcDilemmaTray` 轻抉择。托盘用一句日常问话交代情境，两张签只写可选的做法；悬停显示茶兴消耗与对应选项的资材回礼，选定后揭晓两人的反应。
 - **个人天时共赏**：核心 14 人写在 `BASE_NPCS.moments`，扩建 22 人集中于 `CampNpcRosterExt.EXTRA_MOMENTS`（每人 2 条，按人设挑选彩虹 / 流萤 / 满月 / 赤月 / 流星 / 小雪 / 雨 / 雾 / 盛夏），统一经 `CampNpcs.personal_moments_of(id)` 读取。
 - **每日心愿公平轮转（`daily_wish_ids`）**：步长取与已解锁人数互质的值，确保每位邻里都会轮到「今日心愿」（60 营历日内每人 3–4 次）。
 - **四大派系 Lv.3「知交」常驻赋能（`CampNpcs.faction_blessings`）**：
@@ -212,7 +214,7 @@ flowchart LR
 - **双层混合效果与软上限（`CampNpcKeepsakes.total_bonuses`）**：
   - **收录常驻光环**：全 36 件收入行囊即永久生效微幅轻松挂机与生活品质加成；
   - **随身佩带特技（最多 3 槽）**：通过 `GameModel.execute("bag_equip_keepsake", "<ks_id>")` 自由佩带/卸下，激活茶兴上限 `+1`（上限 `+2`）、风声/茶话上限、围炉省木、沙漏增产、锻造省金、商铺折价/溢价/招货省金、珍玩掉率等特技；
-  - **零套利经济守卫**：主工作区 `BagShop` 将商铺总采买折扣硬上限锁定于 `22%`、总寄售溢价硬上限锁定于 `26%`，保证全品类（含今日特惠与阿铃 Lv.5）严格满足 `买价 > 卖价`。
+  - **零套利经济守卫**：主工作区 `BagShop` 将商铺总采买折扣硬上限锁定于 `22%`、总寄售溢价硬上限锁定于 `26%`，保证全品类（含今日特惠与铃子 Lv.5）严格满足 `买价 > 卖价`。
 - **行囊「信物」专属分类（主工作区 `BagPage` / `BagShop` / `ItemIcons`）**：
   - 位于 `CATEGORY_ORDER` 的「珍玩」之后（`全部 · 资材 · 补给 · 礼盒 · 珍玩 · 信物 · 装备`），全信物 `sellable: false`，绝不进入商铺寄售柜；
   - 切入「信物」时，左侧百宝匣顶部展开 3 格 **「随身佩带（X/3 · 已收 Y/36）」** 暗胡桃木条（点击即卸），下方同步展示实时 **生效总加成摘要**（`CampNpcKeepsakes.active_bonus_summary`，悬停见全项清单）；格子内已佩信物显示朱红 **`佩`** 角标，右侧展台竖印 **`信物`** 并于和纸折笺呈现亲赠挚友、精炼赠言、收录常驻、随身佩带、**「拜访挚友 ›」**（`neighbor_visit_requested` 直达本阵三进茶亭）与底部朱砂佩卸印；
@@ -225,7 +227,7 @@ flowchart LR
 
 ### 7.1 全 9 处建筑场所零跨场景分身与夜间安眠
 
-- 全 36 位邻里均配置 **晨（05:30–10:30）/ 昼（10:30–16:30）/ 暮（16:30–21:00）/ 夜（21:00–05:30）** 四时辰动线，暴风雨/极端天气自动护送孩童入室；6 处实时漫游建筑（**本阵庭院 / 库房 / 招贤馆 / 居所町家 1F / 道场 / 功绩阁**）任一时辰均保持 `>= 2` 名邻里驻场且**绝不跨建筑分身**，另含 **锻造坊（`forge` · 源藏）**、**商铺（`shop` · 阿铃）** 与 **茶亭（`veranda`）** 专属互动与内嵌加成角标。
+- 全 36 位邻里均配置 **晨（05:30–10:30）/ 昼（10:30–16:30）/ 暮（16:30–21:00）/ 夜（21:00–05:30）** 四时辰动线，暴风雨/极端天气自动护送孩童入室；6 处实时漫游建筑（**本阵庭院 / 库房 / 招贤馆 / 居所町家 1F / 道场 / 功绩阁**）任一时辰均保持 `>= 2` 名邻里驻场且**绝不跨建筑分身**，另含 **锻造坊（`forge` · 源藏）**、**商铺（`shop` · 铃子）** 与 **茶亭（`veranda`）** 专属互动与内嵌加成角标。
 - 深夜时段（`22:00–05:30`，孩童 `21:00–05:30`）非夜班邻里切换为闭眼 `sleep` 帧与像素 `Zzz`，菜单仅以小月牙示意并呈现青铜摇铃 `wake_bell`。
 
 ### 7.2 三进实景障子拉门与素面漆木茶案（`CampNeighborsStage` / `CampNeighborDossier`）
@@ -241,7 +243,7 @@ flowchart LR
 
 ### 7.4 四项邻里成就与图鉴「邻里卷」
 
-- **成就（4 项，配 96×96 合规像素徽章）**：`npc_first_greet`（初闻烟火，结识 1 人）、`npc_meet_all`（满城故交，结识 10 人）、`npc_best_friend`（莫逆之交，任一邻里达 Lv.5）、`npc_pet_whisperer`（猫狗双全，蜜柑与小珀均达 Lv.3，秘闻）。
+- **成就（4 项，配 96×96 合规像素徽章）**：`npc_first_greet`（初闻烟火，结识 1 人）、`npc_meet_all`（满城故交，结识 10 人）、`npc_best_friend`（莫逆之交，任一邻里达 Lv.5）、`npc_pet_whisperer`（猫狗双全，蜜柑与小麦均达 Lv.3，秘闻）。
 - **图鉴「邻里卷」**：完整收录全部 **36 位**邻里（已识彩色立绘 + 未识/未解锁暗墨剪影与折角封缄，搜索不泄露姓名），含 `codex_n_4 / codex_n_10 / codex_n_14 / codex_n_24 / codex_n_36` 五档里程碑，支持与三进茶亭双向直达及「邻里羁绊」「挚友信物」状态展示。
 
 ---
@@ -293,7 +295,7 @@ flowchart LR
 ## 9. 扩展指南与验证验收命令
 
 新增一位具名邻里时按以下 6 步同步：
-1. **角色与作息**：在 [邻里配置](../../data/camp_npcs.json) 的 `base` 或 `extra` 登记档案，并配齐 `routines`、对白、小游戏和托付。姓名与头衔按 [术语规范](../GLOSSARY.md) 同步，由启动校验按 ID 绑定；
+1. **角色与作息**：在 [邻里配置](../../data/camp_npcs.json) 的 `neighbors` 登记档案、姓名、头衔、作息和个人对白。小游戏、托付、请教和信物按需配置。
 2. **满级信物与图标**：在同一份 JSON 的 `keepsakes` 补充一人一件的信物 ID、双层加成和回礼文案，并确认 `camp_npc_keepsake_icons.gd` 的 `shape` 与配色可正常输出 `32×32` 像素图；
 3. **桌面化身与立绘**：在 `camp_villagers.gd` 登记对应 `role` 与映射，如有新衣型/帽饰在 `camp_npc_sprites.gd` 补齐绘制；
 4. **契约与席位**：同步更新 `camp_npc_contract.gd::TOTAL_NPCS` 与 `camp_neighbors_stage.gd` 茶亭席位；

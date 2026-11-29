@@ -38,8 +38,6 @@ var npc_portrait := NpcPortrait.new()
 var plate_craft := Control.new()
 var state_tag := PanelContainer.new()
 var state_label := Label.new()
-var unread_stamp := PanelContainer.new()
-var unread_label := Label.new()
 var caption := Label.new()
 var selected_bar := ColorRect.new()
 var focus_frame := Panel.new()
@@ -147,27 +145,6 @@ func _init() -> void:
 	state_tag.hide()
 	surface.add_child(state_tag)
 
-	# 极克制朱泥「新」字小方印
-	unread_stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var stamp_style := UI.flat_box({
-		"bg_color": UI.SEAL,
-		"corner_radius_top_left": 2, "corner_radius_top_right": 2,
-		"corner_radius_bottom_left": 2, "corner_radius_bottom_right": 2,
-		"content_margin_left": 4,
-		"content_margin_right": 4,
-		"content_margin_top": 0,
-		"content_margin_bottom": 1,
-	})
-	unread_stamp.add_theme_stylebox_override("panel", stamp_style)
-	unread_label.text = GameText.codex_ui("codex_card.init.unread_label_text")
-	unread_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	Typography.apply(unread_label, &"caption")
-	unread_label.add_theme_font_size_override("font_size", 9)
-	unread_label.add_theme_color_override("font_color", UI.IVORY)
-	unread_stamp.add_child(unread_label)
-	unread_stamp.hide()
-	surface.add_child(unread_stamp)
-
 	# 底部纯居中名称（未识仅印极淡汉字版号「〇柒」，告别满屏「未识」重复文字）
 	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -200,7 +177,7 @@ func _ready() -> void:
 	_sync_state()
 
 
-func configure(library: RefCounted, id: String, volume: String, title_text: String, state: String, is_boss: bool, unread: bool, serial_num := 1, tag_override := "") -> void:
+func configure(library: RefCounted, id: String, volume: String, title_text: String, state: String, is_boss: bool, serial_num := 1, tag_override := "") -> void:
 	entry_id = id
 	volume_id = volume
 	entry_state = state
@@ -243,7 +220,6 @@ func configure(library: RefCounted, id: String, volume: String, title_text: Stri
 	caption.text = format_cn_serial(plate_index) if masked else title_text
 	var cap_col := Color("a59882") if masked else (UI.MUTED if is_upcoming else UI.INK)
 	caption.add_theme_color_override("font_color", cap_col)
-	unread_stamp.visible = unread and not masked
 
 	match state:
 		"unseen":
@@ -458,9 +434,6 @@ func _arrange() -> void:
 	state_tag.position = stage_rect.position + Vector2(4, 4)
 	state_tag.size = tag_size
 
-	var stamp_size := unread_stamp.get_combined_minimum_size()
-	unread_stamp.position = Vector2(stage_rect.end.x - stamp_size.x - 4, stage_rect.position.y + 4)
-	unread_stamp.size = stamp_size
 
 	caption.position = Vector2(body.position.x + 5, body.end.y - caption_height - 1)
 	caption.size = Vector2(maxf(1.0, body.size.x - 10), caption_height)

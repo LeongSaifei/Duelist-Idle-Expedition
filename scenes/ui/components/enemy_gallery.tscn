@@ -70,60 +70,6 @@ theme_override_colors/font_color = Color(0.59, 0.28, 0.20, 1)
 metadata/gallery_ref = "entry_number"
 
 
-[node name="NotesHeading" type="Label" parent="Details/Journal/Body/Scroll/Content"]
-layout_mode = 2
-theme_type_variation = "HeadingLabel"
-metadata/gallery_ref = "notes_heading"
-text = "@copy"
-
-[node name="Traits" type="Label" parent="Details/Journal/Body/Scroll/Content"]
-layout_mode = 2
-theme_type_variation = "BodyLabel"
-text = ""
-autowrap_mode = 3
-metadata/gallery_ref = "traits"
-
-
-[node name="NotesRule" type="HSeparator" parent="Details/Journal/Body/Scroll/Content"]
-layout_mode = 2
-metadata/gallery_ref = "notes_separator"
-
-
-[node name="Attributes" type="GridContainer" parent="Details/Journal/Body/Scroll/Content"]
-layout_mode = 2
-columns = 2
-size_flags_horizontal = 3
-theme_override_constants/h_separation = 12
-theme_override_constants/v_separation = 5
-metadata/gallery_ref = "attribute_rows"
-
-
-[node name="Rule1" type="HSeparator" parent="Details/Journal/Body/Scroll/Content"]
-layout_mode = 2
-
-
-[node name="SkillHeading" type="Label" parent="Details/Journal/Body/Scroll/Content"]
-layout_mode = 2
-theme_type_variation = "CaptionLabel"
-theme_override_colors/font_color = Color(0.59, 0.28, 0.20, 1)
-text = "@copy"
-
-[node name="SkillName" type="Label" parent="Details/Journal/Body/Scroll/Content"]
-layout_mode = 2
-theme_type_variation = "HeadingLabel"
-text = ""
-autowrap_mode = 3
-metadata/gallery_ref = "skill_name"
-
-
-[node name="SkillDescription" type="Label" parent="Details/Journal/Body/Scroll/Content"]
-layout_mode = 2
-theme_type_variation = "BodyLabel"
-text = ""
-autowrap_mode = 3
-metadata/gallery_ref = "skill_description"
-
-
 [node name="Demonstrate" type="Button" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
 mouse_default_cursor_shape = 2
@@ -136,24 +82,6 @@ expand_icon = true
 text = "@copy"
 
 [node name="Rule2" type="HSeparator" parent="Details/Journal/Body/Scroll/Content"]
-layout_mode = 2
-
-
-[node name="AdviceHeading" type="Label" parent="Details/Journal/Body/Scroll/Content"]
-layout_mode = 2
-theme_type_variation = "CaptionLabel"
-theme_override_colors/font_color = Color(0.59, 0.28, 0.20, 1)
-text = "@copy"
-
-[node name="Advice" type="Label" parent="Details/Journal/Body/Scroll/Content"]
-layout_mode = 2
-theme_type_variation = "BodyLabel"
-text = ""
-autowrap_mode = 3
-metadata/gallery_ref = "advice"
-
-
-[node name="Rule3" type="HSeparator" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
 
 

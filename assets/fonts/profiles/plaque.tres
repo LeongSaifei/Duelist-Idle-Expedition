@@ -1,10 +1,10 @@
 [gd_resource type="FontVariation" format=3]
 
 [ext_resource type="FontFile" path="res://assets/fonts/runtime/plaque_calligraphy.res" id="1_dnxmx"]
-[ext_resource type="FontFile" path="res://assets/fonts/runtime/noto_serif_sc.res" id="2_cergi"]
+[ext_resource type="FontVariation" path="res://assets/fonts/runtime/title_cjk.tres" id="2_cergi"]
 
 [resource]
-resource_name = "Diegetic Plaque / Ma Shan Zheng"
+resource_name = "Diegetic Plaque / ZiKuTang KuangShan KaiShu"
 fallbacks = Array[Font]([ExtResource("2_cergi")])
 base_font = ExtResource("1_dnxmx")
 spacing_glyph = 2

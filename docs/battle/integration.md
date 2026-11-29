@@ -14,7 +14,7 @@
 
 正式模块契约为 `scripts/contracts/expedition_module.gd`。正式入口将两队 provider 交给 `ExpeditionController.bind_providers(list)`，独立接入可调用 `bind_provider(provider)`，界面发出选择与出发请求，模型负责合法性、战斗和奖励。准备状态、活动进度与战斗显示通过契约信号传递。具体方法与信号见 [接口清单](../INTERFACES.md)。
 
-启动、读档、切页和成员调整不开始战斗；玩家在远征准备中显式出发。单单位数值映射保留 `placement.definition` 覆盖，相关适配见 `scripts/models/stat_mapper.gd` 与 `expedition.gd`。关卡、敌阵、波次与奖励维护在 [正式远征配置](../../data/expedition/campaign.json)，地形及关卡布局分配维护在 [布局清单](../../data/expedition/layouts.json)。启动校验会检查配置引用，并按内核部署规则验证敌方站位。
+启动、读档、切页和成员调整不开始战斗；玩家在远征准备中显式出发。单单位数值映射保留 `placement.definition` 覆盖，相关适配见 `scripts/models/stat_mapper.gd` 与 `expedition.gd`。关卡引用维护在[逐关配置](../../data/expedition/stages/)，部署与兼容棋盘维护在[波次库](../../data/expedition/waves.json)，地形维护在[棋盘库](../../data/expedition/layouts.json)。地域、魔物席位和奖励曲线维护在[战役配置](../../data/expedition/campaign.json)。启动校验会检查配置引用，并按内核部署规则验证敌方站位。
 
 ## 查看核心 API
 

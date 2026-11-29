@@ -25,12 +25,12 @@ static func apply(migrated: Dictionary) -> Dictionary:
 			migrated["daily_logs"] = {}
 	if int(migrated.version) == 8:
 		migrated.version = 9
-		Codex.sync_from_progress(migrated, false)
+		Codex.sync_from_progress(migrated)
 	if int(migrated.version) == 9:
 		migrated.version = 10
 		if not migrated.get("npc_bonds") is Dictionary:
 			migrated["npc_bonds"] = CampNpcs.default_state()
-		Codex.sync_from_progress(migrated, false)
+		Codex.sync_from_progress(migrated)
 	if int(migrated.version) == 10:
 		migrated = _migrate_v10(migrated)
 	return migrated

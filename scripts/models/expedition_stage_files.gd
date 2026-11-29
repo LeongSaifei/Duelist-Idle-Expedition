@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Catalog = preload("res://scripts/models/expedition_catalog.gd")
+const SchemaCheck = preload("res://scripts/contracts/catalog_schema.gd")
 const DIRECTORY := "res://data/expedition/stages/"
 const WAVES := "res://data/expedition/waves.json"
 
@@ -15,8 +17,23 @@ static func read(path: String) -> Dictionary:
 	return value if value is Dictionary else {}
 
 
-static func bind(campaign: Dictionary, layouts: Dictionary, errors: Array[String], validate_template: Callable) -> void:
-	var library := read(WAVES)
+static func prepare(campaign: Dictionary, layouts: Dictionary, errors: Array[String], wave_schema: Variant,
+		read_override := Callable()) -> Dictionary:
+	var source := read_override if read_override.is_valid() else read
+	if not layouts.get("maps") is Dictionary:
+		errors.append(Catalog.LAYOUTS_PATH + ": missing board library")
+		return {}
+	_bind(campaign, layouts, errors, source, wave_schema)
+	if not errors.is_empty():
+		return {}
+	var boards := Catalog.prepare_layouts(campaign, layouts, errors)
+	Catalog.validate(campaign, boards, errors)
+	return boards
+
+
+static func _bind(campaign: Dictionary, layouts: Dictionary, errors: Array[String], source: Callable,
+		wave_schema: Variant) -> void:
+	var library: Dictionary = source.call(WAVES)
 	for key: String in library:
 		var spec: Variant = library[key]
 		if not spec is Dictionary or not spec.get("boards") is Array or spec.boards.is_empty():
@@ -25,7 +42,7 @@ static func bind(campaign: Dictionary, layouts: Dictionary, errors: Array[String
 		for id: Variant in spec.boards:
 			if not id is String or not layouts.maps.has(id):
 				errors.append(WAVES + "/" + key + ": unknown compatible board " + str(id))
-		validate_template.call(spec.get("template"), WAVES + "/" + key)
+		SchemaCheck.check(spec.get("template"), wave_schema, WAVES + "/" + key, errors)
 		var variants: Variant = spec.get("by_board", {})
 		if not variants is Dictionary:
 			errors.append(WAVES + "/" + key + ": invalid board variants")
@@ -33,7 +50,7 @@ static func bind(campaign: Dictionary, layouts: Dictionary, errors: Array[String
 		for id: String in variants:
 			if id not in spec.boards:
 				errors.append(WAVES + "/" + key + ": board variant is incompatible " + id)
-			validate_template.call(variants[id], WAVES + "/" + key + "/by_board/" + id)
+			SchemaCheck.check(variants[id], wave_schema, WAVES + "/" + key + "/by_board/" + id, errors)
 	if not errors.is_empty():
 		return
 	var records := {}
@@ -47,12 +64,12 @@ static func bind(campaign: Dictionary, layouts: Dictionary, errors: Array[String
 			errors.append(WAVES + ": missing template for slot %d" % slot)
 			return
 		templates.append(template)
-	var landmarks := read("res://assets/icons/expedition/landmarks/landmarks.json")
+	var landmarks: Dictionary = source.call("res://assets/icons/expedition/landmarks/landmarks.json")
 	for region in campaign.regions.size():
 		for slot in range(1, 6):
 			var id := "stage_%03d" % (region * 5 + slot)
 			var path := path_for(id)
-			var row := read(path)
+			var row: Dictionary = source.call(path)
 			if row.get("id") != id or row.get("region") != region or row.get("slot") != slot:
 				errors.append(path + ": invalid id, region or slot")
 				continue

@@ -7,19 +7,13 @@ const CATEGORIES := {
 }
 
 const Glossary = preload("res://scripts/contracts/glossary.gd")
-const FAMILIES := {
-	"Swamp": "沼泽",
-	"Undead": "亡灵",
-	"Void": "虚空",
-	"Clockwork": "机巧",
-	"Abyssal": "深海",
-	"Inferno": "炼狱"
-}
+static var FAMILIES: Dictionary = preload("res://data/terms.json").data.FAMILIES
 static var records: Dictionary = preload("res://data/characters.json").data
 static var NAMES: Dictionary = {}
 
 
 static func _static_init() -> void:
+	preload("res://scripts/services/cache_registry.gd").register(clear_cache)
 	for id in records:
 		NAMES[id] = records[id].name
 
@@ -50,3 +44,21 @@ static func recruits_by_job() -> Dictionary:
 				groups[row.job] = []
 			groups[row.job].append(id)
 	return groups
+
+
+static var _profiles: Dictionary = {}
+
+
+static func profiles() -> Dictionary:
+	if _profiles.is_empty():
+		for id: String in records:
+			_profiles[id] = Glossary.resolve_copy_data(records[id].profile)
+	return _profiles
+
+
+static func lore(id: String) -> String:
+	return String(records.get(id, {}).get("lore", ""))
+
+
+static func clear_cache() -> void:
+	_profiles.clear()

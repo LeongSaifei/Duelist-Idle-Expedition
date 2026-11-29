@@ -1,5 +1,6 @@
 extends RefCounted
 ## 居所成员成长。预览和结算使用同一份报价，执行时才扣费、更新属性和发出通知。
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const Modifiers = preload("res://scripts/models/modifier_pipeline.gd")
 const Data = preload("res://scripts/models/game_data.gd")
 const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
@@ -102,7 +103,7 @@ static func execute(model: RefCounted, action: String, id: String, option := "")
 		"upgrade":
 			state.gold -= quote.cost
 			member.level += 1
-			model._ledger("out", "level", quote.cost, 0, "%s → Lv.%d" % [name, member.level])
+			model._ledger("out", "level", quote.cost, 0, CopyFormat.arrow_step(name, CopyFormat.level(int(member.level))))
 			model._refresh_stats(id)
 			model._check_achievements()
 			var suffix := GameText.interface("member_growth.execute.suffix") if int(member.level) >= Data.level_cap(int(state.camp)) else ""

@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/views/shared/level_badge.gd" id="level_badge"]
+
 [ext_resource type="Script" path="res://scripts/views/shared/scene_copy.gd" id="scene_copy"]
 [ext_resource type="JSON" path="res://data/copy/scenes/camp_page.json" id="copy_data"]
 
@@ -183,11 +185,10 @@ theme_type_variation = "DisplayLabel"
 metadata/game_ref = "camp_title"
 text = "@copy"
 
-[node name="CampLevel" type="Label" parent="Overview/Identity"]
+[node name="CampLevel" type="HBoxContainer" parent="Overview/Identity"]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = "DisplayLabel"
-text = "@copy"
+script = ExtResource("level_badge")
 
 [node name="Income" type="HBoxContainer" parent="Overview"]
 layout_mode = 1
@@ -303,11 +304,10 @@ theme_override_constants/separation = 10
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="DrawerTitle" type="Label" parent="Drawer/Body/DrawerHeader"]
+[node name="DrawerTitle" type="HBoxContainer" parent="Drawer/Body/DrawerHeader"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = "HeadingLabel"
-text = "@copy"
+script = ExtResource("level_badge")
 
 [node name="DrawerClose" type="Button" parent="Drawer/Body/DrawerHeader"]
 layout_mode = 2

@@ -49,7 +49,7 @@ python3 tools/sprite_cleanup/publish_current.py
 
 ## 5. 图鉴、清单与检查
 
-新增角色时补齐 `data/characters.json` 的正式名和职业或族群、必要动作译名，以及 `data/character_almanac.json` 的完整 ID 条目：summary、role、skill_name、skill、advice、story；需要时用 action 指定已有代表动作。文案保持角色设定，不捏造已实装伤害、生命、概率或价格。独立特效不建角色卡。
+新增角色时补齐 `data/characters.json` 的正式名和职业或族群、必要动作译名，并在同一角色记录的 `profile` 填写 `role`、`skill_name`、`story`；需要时用 action 指定已有代表动作。文案保持角色设定，不捏造已实装伤害、生命、概率或价格。独立特效不建角色卡。
 
 ```sh
 Godot --headless --path . --editor --import --quit

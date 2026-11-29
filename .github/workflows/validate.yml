@@ -51,6 +51,10 @@ jobs:
           chmod +x /tmp/godot/Godot_v4.7.2-stable_linux.x86_64
       - name: Import project
         run: /tmp/godot/Godot_v4.7.2-stable_linux.x86_64 --headless --path . --editor --import --quit
+      - name: Verify content editor saves and dependency checks
+        env:
+          GODOT_BIN: /tmp/godot/Godot_v4.7.2-stable_linux.x86_64
+        run: python3 -m unittest discover -s tools/content_editor
       - name: Verify canonical sprite hashes and archived sources
         run: |
           python3 -m unittest discover -s tools/sprite_cleanup -p 'test_archive.py'

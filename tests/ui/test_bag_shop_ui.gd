@@ -1,7 +1,7 @@
 extends RefCounted
 ## 行囊与商铺界面回归测试：
 ## 34 枚 32×32 像素物品图集 + bag/shop 通用图标、CampDock 顶栏「行囊」与街景「商铺」入口、
-## 零 OptionButton、行囊分类切换与二段寄售、商铺三工位/顶沿吊签互斥/阿铃浮卡、Esc 逐层收回与减动效同步。
+## 零 OptionButton、行囊分类切换与二段寄售、商铺三工位/顶沿吊签互斥/铃子浮卡、Esc 逐层收回与减动效同步。
 
 const GameScene = preload("res://scenes/ui/game_view.tscn")
 const Model = preload("res://scripts/models/game_model.gd")
@@ -101,7 +101,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 		"bag_shop ui: quick-sell arms 2-step confirmation without a quote icon")
 	check.call(ui.pages.bag.handle_escape(), "bag_shop ui: Escape disarms quick-sell confirmation first")
 
-	# 4. 商铺页面测试：统一本阵第5子厅嵌入、全景/吊签互斥、三工位切换、阿铃浮卡与减动效
+	# 4. 商铺页面测试：统一本阵第5子厅嵌入、全景/吊签互斥、三工位切换、铃子浮卡与减动效
 	ui._navigate("shop")
 	await tree.process_frame
 	check.call(ui.active_page == "camp" and ui.pages.camp.active_drawer == "shop" and ui.pages.shop.visible, "bag_shop ui: navigates to ShopPage as unified 5th Camp sub-room")
@@ -267,7 +267,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(ui.pages.camp.invite_tea_btn != null and ui.pages.camp.invite_tea_btn.visible,
 		"bag_shop ui: Camp Visitors hall reveals quiet RecruitInviteButton when owning recruit_invite")
 
-	# 6f. 商铺阿铃小茶托行囊赠盒入口
+	# 6f. 商铺铃子小茶托行囊赠盒入口
 	ui._navigate("shop")
 	await tree.process_frame
 	ui.pages.shop._open_osuzu_card()

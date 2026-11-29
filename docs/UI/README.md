@@ -2,7 +2,7 @@
 
 [文档首页](../README.md) · [场景导航](../../scenes/README.md)
 
-当前正式界面遵循 [设计理念与视觉规范](design-principles.md)，采用无顶栏 `1120 × 700` 固定画布、Crimson Pro / IBM Plex Sans + Noto Serif/Sans SC 双轨混排字体、暖米和纸与木构材质光影、零外描边层级及全站近邻像素图标。历史截图可能与当前版本不同。设计总纲规定全局规则，默认主题提供控件外观，各界面的样式、文案和同屏验收规则见对应专题。
+当前正式界面遵循 [设计理念与视觉规范](design-principles.md)，采用无顶栏 `1120 × 700` 固定画布、Crimson Pro / IBM Plex Sans + 方正筑紫明朝 / 霞鹜文楷 双轨混排字体、暖米和纸与木构材质光影、零外描边层级及全站近邻像素图标。历史截图可能与当前版本不同。设计总纲规定全局规则，默认主题提供控件外观，各界面的样式、文案和同屏验收规则见对应专题。
 
 ## 当前指南
 
@@ -11,9 +11,9 @@
 | [设计理念与视觉规范](design-principles.md) | 全局界面规则、子界面规范的适用范围、按钮角色与像素图标 |
 | [本阵设计与接口](camp-headquarters.md) | 活态庭院、五厅拟物室内（库房/主殿/招贤/茶亭/商铺）、器物按钮谱系、交互契约与模块接口 |
 | [锻造坊](forge-workshop.md) | 全幅和风铁匠锻造坊舞台、刀铭刃架、六系熔炉、工坊技艺、战备药油与源藏联动 |
-| [行囊与商铺](bag-and-shop.md) | 和风漆木桐箱百宝匣、560×350 商铺室内舞台、46 枚 32×32 像素物品图标（含 8 件四时风物）与阿铃商铺体系 |
+| [行囊与商铺](bag-and-shop.md) | 和风漆木桐箱百宝匣、560×350 商铺室内舞台、46 枚 32×32 像素物品图标（含 8 件四时风物）与铃子商铺体系 |
 | [场景编辑](scene-editing.md) | 场景入口、固定与动态节点、布局适配、替换素材 |
-| [居所设计与接口](roster-preparation.md) | 多楼层町家大厅、396px 单层胡桃木卷宗、书法木匾、天赋刻度条、统一 `Lv.N` 规范与模块接口 |
+| [居所设计与接口](roster-preparation.md) | 多楼层町家大厅、396px 单层胡桃木卷宗、书法木匾、天赋刻度条、统一 `Lv N` 规范与模块接口 |
 | [远征整备](expedition-preparation.md) | 行军绘卷、50 关长路线、关卡简报、编队与资源加载 |
 | [远征 50 关美术库](expedition-art-catalog.md) | 10 组路线地貌、50 张独立地标与预览入口 |
 | [设置页面](settings.md) | 像素书斋手记设计规范、朱砂焦点预算、五卷架构、公共接口与偏好持久化契约 |
@@ -23,7 +23,7 @@
 | [图鉴设计与接口](codex-system-design.md) | 对开和装《图鉴》六卷（魔物/人物/邻里/器物 45 件/地志/岁时 53 条）、实景像素栖境、书房微物理音效与完整接口契约 |
 | [角色图鉴](character-codex.md) | 图录数据、名称表、展示文案与共用组件维护说明 |
 | [默认主题与共享样式](samurai-theme.md) | 基础控件默认外观、共享函数与材质参考 |
-| [字体规范](typography.md) | Crimson Pro / IBM Plex Sans 数字拉丁双轨 + Noto Serif/Sans SC 回退、等宽字号与渲染 |
+| [字体规范](typography.md) | Crimson Pro / IBM Plex Sans 数字拉丁双轨 + 方正筑紫明朝 / 霞鹜文楷 回退、等宽字号与渲染 |
 | [资源图标](resource-icons.md) | 图标清晰度、全部材料、费用与奖励的统一显示 |
 | [动效规范](motion.md) | 操作反馈、减少动态效果、帧率和验证 |
 
@@ -54,7 +54,7 @@
 
 营地建筑、树叶、草地与道路通过 `assets/ui/shaders/camp_lighting.gdshaderinc` 共用 2D 光照场（基于 1280×160 设计画布，默认 `lighting_strength = 0.8`），与 20 分钟昼夜循环及 17 种四季天气联动（完整气候与历书规则见 [营地天气与四季](../gameplay/CAMP_WEATHER.md)）：
 
-- **窗光与投光**：窗格、灯笼和室内开口登记在 `assets/backgrounds/metadata/camp_lighting/windows.json`（前 39 格对应 Lv.1–39 本阵，营地条与管理页共用），修改后运行 `python3 tools/backgrounds/build_camp_window_atlas.py`。
+- **窗光与投光**：窗格、灯笼和室内开口登记在 `assets/backgrounds/metadata/camp_lighting/windows.json`（前 39 格对应 Lv 1–39 本阵，营地条与管理页共用），修改后运行 `python3 tools/backgrounds/build_camp_window_atlas.py`。
 - **屋面雨雪与滴水**：屋面区域登记在 `assets/backgrounds/metadata/camp_lighting/roofs.json`，修改后运行 `python3 tools/backgrounds/build_camp_roof_atlas.py`。
 - **减少动态效果**：静止云层、树叶、粒子、溅水与滴水，保留湿地、积雪与缓慢昼夜过渡。
 

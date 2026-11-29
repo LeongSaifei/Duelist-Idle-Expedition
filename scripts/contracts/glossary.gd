@@ -1,206 +1,100 @@
 @tool
 extends RefCounted
-## 全游戏统一术语词典（唯一真相源，纯静态契约，零视图依赖、零磁盘 I/O）。
+## 全游戏统一术语读取契约。公共配置与业务记录各维护一次正式名。
 ##
 ## 命名原则：和风雅称、易懂、字数少（资材/职业/双队/情谊统一 2 字为主，场所全称 ≤ 5 字、短称 2 字）。
 ## 权威规范文档：docs/GLOSSARY.md；防漂移静态检查：python3 tools/check_glossary.py --docs。
 ##
 ## 【维护铁律（所有开发者与 AI Agent 必读）】
 ## 凡新增或修改任意游戏正式术语，必须同步完成三处更新：
-##   1. 在本文件登记正式名，并将被替换的旧称谓加入 RETIRED_TERMS（同步维护 validate_self()）；
+##   1. 在公共术语数据或对应条目登记正式名，并将被替换的旧称谓加入 RETIRED_TERMS（同步维护 validate_self()）；
 ##   2. 同步更新权威文档 docs/GLOSSARY.md 及对应业务文档（通俗说明文案同步收口至 copy_catalog.gd）；
 ##   3. 提交或同步前必须通过 `python3 tools/check_glossary.py --docs` 与 `tests/test_runner.gd`。
 ## 禁止在业务模型或视图脚本中硬编码重复词表或私自改名。
 
+static var _public: Dictionary = preload("res://data/terms.json").data
+
+
+static func _strings(key: String) -> Array[String]:
+	var values: Array[String] = []
+	values.assign(_public.get(key, _public.buckets.get(key, [])))
+	return values
+
+
+static func _region_names() -> Array[String]:
+	var values: Array[String] = []
+	for row: Dictionary in preload("res://data/expedition/campaign.json").data.regions:
+		values.append(row.name)
+	return values
+
+
+static func _venue_names() -> Dictionary:
+	var values := {}
+	for venue: String in _public.CAMP_VENUE_NAMES:
+		var reference: Array = _public.CAMP_VENUE_NAMES[venue]
+		values[venue] = String(_public.buckets[reference[0]][reference[1]]) + String(reference[2])
+	return values
+
+
 const Spacing = preload("res://scripts/contracts/copy_spacing.gd")
 
-const GAME_TITLE := "远征旅团"
+static var GAME_TITLE: String = _public.buckets["GAME_TITLE"]
 
 ## ── 1. 八大资材（统一 2 字，按展示顺序排列）──────────────────────────────────
-const RESOURCE_ORDER: Array[String] = [
-	"gold",
-	"wood",
-	"iron",
-	"hide",
-	"dust",
-	"ash",
-	"amber",
-	"metals",
-]
+static var RESOURCE_ORDER: Array[String] = _strings("RESOURCE_ORDER")
 
-const MATERIAL_ORDER: Array[String] = [
-	"wood",
-	"iron",
-	"hide",
-	"dust",
-	"ash",
-	"amber",
-]
+static var MATERIAL_ORDER: Array[String] = _strings("MATERIAL_ORDER")
 
-const RESOURCES := {
-	"gold": "金币",
-	"wood": "木材",
-	"iron": "铁锭",
-	"hide": "兽皮",
-	"dust": "星尘",
-	"ash": "灵灰",
-	"amber": "琥珀",
-	"metals": "秘银",
-}
+static var RESOURCES: Dictionary = _public.buckets["RESOURCES"]
 
 ## ── 2. 六大可玩职业（角色表以职业 ID 引用）──
-const JOB_ORDER: Array[String] = [
-	"knight",
-	"ranger",
-	"cleric",
-	"mage",
-	"rogue",
-	"warden",
-]
+static var JOB_ORDER: Array[String] = _strings("JOB_ORDER")
 
-const JOBS := {
-	"knight": "重卫",
-	"ranger": "弓侍",
-	"cleric": "祈师",
-	"mage": "术师",
-	"rogue": "暗忍",
-	"warden": "统帅",
-}
+static var JOBS: Dictionary = _public.buckets["JOBS"]
 
-const JOB_MATERIALS := {
-	"knight": "iron",
-	"ranger": "wood",
-	"cleric": "ash",
-	"mage": "dust",
-	"rogue": "hide",
-	"warden": "amber",
-}
+static var JOB_MATERIALS: Dictionary = _public["JOB_MATERIALS"]
 
 ## ── 3. 管理页面与营地场所（全称雅致 ≤ 5 字，短称/牌匾 2–3 字）─────────────────
-const PAGE_ORDER: Array[String] = [
-	"expedition",
-	"roster",
-	"camp",
-	"pvp",
-	"settings",
-	"achievements",
-	"almanac",
-	"codex",
-	"forge",
-	"bag",
-	"shop",
-]
+static var PAGE_ORDER: Array[String] = _strings("PAGE_ORDER")
 
 ## 页面和建筑共用同一个名称，键名同时用于导航、窗口和营地。
-const PAGE_NAMES := {
-	"expedition": "远征",
-	"roster": "居所",
-	"camp": "本阵",
-	"pvp": "道场",
-	"settings": "设置",
-	"achievements": "功绩阁",
-	"almanac": "历书",
-	"codex": "图鉴",
-	"forge": "锻造坊",
-	"bag": "行囊",
-	"shop": "商铺",
-}
+static var PAGE_NAMES: Dictionary = _public.buckets["PAGE_NAMES"]
 
-const EQUIPMENT_NAME := "装备"
+static var EQUIPMENT_NAME: String = _public.buckets["EQUIPMENT_NAME"]
 
 ## 本阵各厅的名称。
-const CAMP_HALLS := {
-	"expansion": "主殿",
-	"store": "库房",
-	"visitors": "招贤馆",
-	"neighbors": "茶亭",
-}
+static var CAMP_HALLS: Dictionary = _public.buckets["CAMP_HALLS"]
 
 ## NPC 作息场所 ID 对应玩家可见的正式页面或厅名。
-const CAMP_VENUE_NAMES := {
-	"courtyard": PAGE_NAMES["camp"] + "庭院",
-	"storehouse": CAMP_HALLS["store"],
-	"teahouse": CAMP_HALLS["visitors"],
-	"residence": PAGE_NAMES["roster"],
-	"dojo": PAGE_NAMES["pvp"],
-	"shrine": PAGE_NAMES["achievements"],
-	"veranda": CAMP_HALLS["neighbors"],
-	"forge": PAGE_NAMES["forge"],
-	"shop": PAGE_NAMES["shop"],
-}
+static var CAMP_VENUE_NAMES: Dictionary = _venue_names()
 
 ## 锻造坊和商铺的工位
-const FORGE_STATIONS := {
-	"smelt": "熔炉",
-	"inscriptions": "刀铭",
-	"doctrines": "技艺",
-	"oils": "药油",
-}
+static var FORGE_STATIONS: Dictionary = _public.buckets["FORGE_STATIONS"]
 
-const SHOP_STATIONS := {
-	"daily": "特惠",
-	"staples": "百货",
-	"sell": "寄售",
-	"caravan": "行商",
-}
+static var SHOP_STATIONS: Dictionary = _public.buckets["SHOP_STATIONS"]
 
 ## 聚落与核心实体名
-const SETTLEMENT_NAME := "营地"
-const CAMPFIRE_NAME := "营火"
-const GUILD_NAME := "旅团"
-const ROSTER_BOOK_NAME := "花名册"
+static var SETTLEMENT_NAME: String = _public.buckets["SETTLEMENT_NAME"]
+static var CAMPFIRE_NAME: String = _public.buckets["CAMPFIRE_NAME"]
+static var GUILD_NAME: String = _public.buckets["GUILD_NAME"]
+static var ROSTER_BOOK_NAME: String = _public.buckets["ROSTER_BOOK_NAME"]
 
 ## ── 4. 双队并行编制（统一 2 字和风）──────────────────────────────────────────
-const TEAM_NAMES: Array[String] = ["甲队", "乙队"]
-const RESERVE_LABEL := "备战"
-const RESERVE_SEAT := "备战席"
+static var TEAM_NAMES: Array[String] = _strings("TEAM_NAMES")
+static var RESERVE_LABEL: String = _public.buckets["RESERVE_LABEL"]
+static var RESERVE_SEAT: String = _public.buckets["RESERVE_SEAT"]
 
 ## ── 5. 邻里情谊六阶（统一称「情谊」，Lv.0–Lv.5）───────────────────────────────
-const BOND_LABEL := "情谊"
-const BOND_TITLES: Array[String] = ["初见", "初识", "熟络", "知交", "莫逆", "挚友"]
+static var BOND_LABEL: String = _public.buckets["BOND_LABEL"]
+static var BOND_TITLES: Array[String] = _strings("BOND_TITLES")
 
 ## ── 6. 天赋五档与属性名 ──────────────────────────────────────────────────────
-const TALENT_TIERS := {
-	"weak": "偏弱",
-	"plain": "普通",
-	"good": "良好",
-	"great": "出众",
-	"peerless": "绝世",
-}
+static var TALENT_TIERS: Dictionary = _public.buckets["TALENT_TIERS"]
 
-const STATS := {
-	"hp": "生命",
-	"atk": "攻击",
-	"def": "护甲",
-	"spd": "攻速",
-	"range": "射程",
-	"cost": "费用",
-}
+static var STATS: Dictionary = _public.buckets["STATS"]
 
 ## ── 7. 统一操作动词（按钮短文案，单动词 ≤ 4 字）───────────────────────────────
-const VERBS := {
-	"train": "修习",
-	"enhance": "强化",
-	"breakthrough": "突破",
-	"spec": "专精",
-	"awaken": "觉醒",
-	"reroll": "洗练",
-	"recruit": "招募",
-	"deploy": "出征",
-	"retry": "再战",
-	"retreat": "撤退",
-	"claim": "领取",
-	"smelt": "转料",
-	"inscribe": "铭刻",
-	"refine": "精锻",
-	"salvage": "熔毁",
-	"research": "研习",
-	"brew": "熬制",
-	"apply_oil": "涂抹",
-	"buy": "购入",
-	"sell": "寄售",
-	"use": "使用",
-}
+static var VERBS: Dictionary = _public.buckets["VERBS"]
 
 ## ── 8. 行囊、商铺与锻造坊的物品正式名────
 static var CHARACTERS: Dictionary = _character_terms()
@@ -224,191 +118,29 @@ static func _named_rows(rows: Array, field: String) -> Dictionary:
 	return names
 
 # 刀铭配方基础名。实体刀铭名称由 CopyFormat.inscription_name() 加上阶数。
-const INSCRIPTIONS := {
-	"ironwall": "铁壁铭",
-	"gale": "疾风铭",
-	"farshot": "穿云铭",
-	"ember": "炎纹铭",
-	"poise": "迅斩铭",
-	"vow": "护心铭",
-}
+static var INSCRIPTIONS: Dictionary = _named_rows(preload("res://data/forge_workshop.json").data.inscriptions, "name")
 
-const OILS := {
-	"whetstone": "磨刀油",
-	"ironwax": "护甲蜡",
-	"windbalm": "疾行膏",
-	"vermilion": "破阵油",
-}
+static var OILS: Dictionary = _named_rows(preload("res://data/forge_workshop.json").data.oils, "name")
 
-const DOCTRINES := {
-	"tempering": "装备强化",
-	"smelting": "熔炉提纯",
-	"engraving": "刀铭工艺",
-	"provisions": "药油调制",
-}
+static var DOCTRINES: Dictionary = _named_rows(preload("res://data/forge_workshop.json").data.doctrines, "name")
 
 ## ── 9. 36 件挚友信物正式名（零资材撞词）──────────────────────
 static var KEEPSAKES: Dictionary = _named_rows(_npc_rows.keepsakes, "name")
 
 ## ── 10. 36 位营地邻里正式姓名与头衔（姓名全局唯一、头衔统一 4 字）──────────────
-static var NPC_NAMES: Dictionary = _named_rows(_npc_rows.base + _npc_rows.extra, "name")
+static var NPC_NAMES: Dictionary = _named_rows(_npc_rows.neighbors, "name")
 
-static var NPC_TITLES: Dictionary = _named_rows(_npc_rows.base + _npc_rows.extra, "title")
+static var NPC_TITLES: Dictionary = _named_rows(_npc_rows.neighbors, "title")
 
 ## ── 11. 十大远征地域正式名（统一 2 字和风）────────────────────────────────────
-const REGIONS: Array[String] = [
-	"风林", "秋原", "古迹", "苇泽", "菌窟",
-	"晶洞", "霜林", "雪岭", "岩谷", "古垒",
-]
+static var REGIONS: Array[String] = _region_names()
 
 ## ── 12. 淘汰漂移词映射（供静态检查脚本与单测共享，严禁回流至界面文案）─────────
-const RETIRED_TERMS := {
-	"干松木捆": "松木捆",
-	"时之沙漏": "加速沙漏",
-	"招财御守": "招财符",
-	"百工材箱": "材料箱",
-	"洗练木符": "天赋洗练符",
-	"寻珍军令": "寻宝符",
-	"淬锋玉砂": "刀铭省料砂",
-	"祈候线香": "祈材线香",
-	"雅客茶帖": "招贤帖",
-	"军阵鼓令": "护油战鼓",
-	"桂花秋酿": "桂花酒",
-	"宇治茶匣": "茶叶礼盒",
-	"京果礼盒": "点心礼盒",
-	"名匠砥石": "磨刀石",
-	"桧木福犬": "木雕小狗",
-	"樱饼木盒": "樱花年糕",
-	"硝子风铃": "玻璃风铃",
-	"莳绘印笼": "描金药匣",
-	"唐锦茶入": "锦纹茶罐",
-	"琥珀根付": "琥珀挂坠",
-	"古镜残片": "古铜镜碎片",
-	"樱雪团扇": "樱花团扇",
-	"流萤竹笼": "萤火虫竹笼",
-	"红叶漆梳": "红叶木梳",
-	"霜雪勾玉": "雪纹玉坠",
-	"黄杨算盘": "木算盘",
-	"红炉铁印": "铁匠印章",
-	"评书折扇": "说书折扇",
-	"神乐巫铃": "祈福铃",
-	"招财猫铃": "小猫铃铛",
-	"编绳犬圈": "小狗项圈",
-	"樱花茶簪": "樱花发簪",
-	"古檀禅珠": "檀木念珠",
-	"百草香囊": "草药香包",
-	"演武太鼓": "道场战鼓",
-	"栋梁墨斗": "木工墨斗",
-	"黄铜仓钥": "库房钥匙",
-	"青竹水瓢": "竹水瓢",
-	"蓝染织巾": "蓝布手巾",
-	"窑变茶碗": "陶茶碗",
-	"绘卷木剑": "小木剑",
-	"赤铜原矿": "铜矿石",
-	"白布缠带": "白布护腕",
-	"老杉炭夹": "夹炭钳",
-	"琉璃雪兔": "玻璃雪兔",
-	"桧木鼓槌": "木鼓槌",
-	"铜嘴火折": "火折子",
-	"行商砝码": "秤砣",
-	"城门腰札": "城门通行牌",
-	"朱漆灯坠": "红漆灯坠",
-	"磐石功印": "石印章",
-	"星纹锡杖": "星纹手杖",
-	"织金旗穗": "金线旗穗",
-	"不动铭": "铁壁铭",
-	"晶尘": "星尘",
-	"圣灰": "灵灰",
-	"琥珀脂": "琥珀",
-	"铁卫": "重卫",
-	"神射手": "弓侍",
-	"圣骑": "祈师",
-	"圣职": "祈师",
-	"统领": "统帅",
-	"守望": "统帅",
-	"竞技场": "道场",
-	"演武道场": "道场",
-	"演武": "道场",
-	"案头书斋": "设置",
-	"旅途设置": "设置",
-	"功绩": "功绩阁",
-	"营地历书": "历书",
-	"异闻博物帖": "图鉴",
-	"异闻博物贴": "图鉴",
-	"异闻图鉴": "图鉴",
-	"兵装锻造坊": "锻造坊",
-	"兵装锻坊": "锻造坊",
-	"锻坊": "锻造坊",
-	"兵装": "锻造坊",
-	"随身行囊": "行囊",
-	"万屋商铺": "商铺",
-	"万物商铺": "商铺",
-	"万屋": "商铺",
-	"杂货铺": "商铺",
-	"兵装炉坊": "锻造坊",
-	"兵装工坊": "锻造坊",
-	"兵装二炉": "锻造坊",
-	"成就册": "功绩阁",
-	"功绩绘马阁": "功绩阁",
-	"背包": "行囊",
-	"一队": "甲队",
-	"二队": "乙队",
-	"营地挚友": "挚友",
-	"契友": "挚友",
-	"好感": "情谊",
-	"旅店女将": "万屋女将",
-	"万屋掌柜": "万屋女将",
-	"演武小迷弟": "演武学童",
-	"琥珀算盘": "木算盘",
-	"编绳小狗项圈": "小狗项圈",
-	"绘本勇者木剑": "小木剑",
-	"道场涂鸦战旗": "道场小旗",
-	"宇治煎茶匣": "茶叶礼盒",
-	"京果子礼盒": "点心礼盒",
-	"磨刀石匣": "磨刀石",
-	"樱吹雪团扇": "樱花团扇",
-	"烤热蜜柑": "烤热蜜橘",
-	"风语林地": "风林",
-	"普请": "扩建",
-	"土藏库房": "库房",
-	"土蔵库房": "库房",
-	"招贤茶寮": "招贤馆",
-	"町街茶亭": "茶亭",
-	"邻里茶话": "茶亭",
-	"万屋货摊": "商铺",
-	"日替": "特惠",
-	"回收典当": "寄售",
-	"本境已筑成": "当前上限已满",
-	"群贤皆已归帐": "暂无可招募成员",
-	"入帐产出": "产出",
-	"注连绳": "祈福绳",
-	"短册": "祈福签",
-	"蹲踞": "石水钵",
-	"暖廊": "茶亭",
-	"岁时礼仪": "节庆祈福",
-	"萍水相逢": "初见",
-	"现貌": "当前",
-	"领受挚友信物": "领信物",
-	"请送行符": "领御守",
-	"强行叫醒": "叫醒",
-	"心意已达": "今日已赠",
-	"煮茶邀众": "围炉煮茶",
-	"油膏": "药油",
-	"军械研造": "工坊技艺",
-	"断流铭": "迅斩铭",
-	"磨刀火油": "磨刀油",
-	"玄甲封蜡": "护甲蜡",
-	"疾行风膏": "疾行膏",
-	"破阵朱砂": "破阵油",
-	"百炼淬火": "装备强化",
-	"精炉提纯": "熔炉提纯",
-	"名匠铭艺": "刀铭工艺",
-	"战备司库": "药油调制",
-}
+static var RETIRED_TERMS: Dictionary = _public["RETIRED_TERMS"]
 
 ## These words are retired as navigation labels. In running prose they can
 ## still describe a deed or the act of martial practice.
-const RETIRED_STANDALONE_PAGE_NAMES := ["功绩", "演武"]
+static var RETIRED_STANDALONE_PAGE_NAMES: Array = _public["RETIRED_STANDALONE_PAGE_NAMES"]
 static var _retired_page_label_pattern := RegEx.create_from_string("(?<!\\p{Han})(?:功绩|演武)(?!\\p{Han})|(?:功绩|演武)(?=页面|入口|按钮|牌匾|窗口|界面)")
 
 
@@ -425,18 +157,13 @@ static func has_retired_term(text: String, term: String) -> bool:
 
 ## Resolves explicit references before any caller fills positional or named parameters.
 static var _term_pattern := RegEx.create_from_string("\\[\\[term:([A-Z_]+)(?:/([a-zA-Z0-9_]+(?:/[a-zA-Z0-9_]+)*))?\\]\\]")
-static var _term_sources := {
-	"RESOURCES": RESOURCES, "JOBS": JOBS, "PAGE_NAMES": PAGE_NAMES,
-	"CAMP_HALLS": CAMP_HALLS, "CAMP_VENUE_NAMES": CAMP_VENUE_NAMES, "EQUIPMENT_NAME": EQUIPMENT_NAME,
-	"FORGE_STATIONS": FORGE_STATIONS, "SHOP_STATIONS": SHOP_STATIONS,
-	"TALENT_TIERS": TALENT_TIERS, "STATS": STATS, "VERBS": VERBS,
-	"ITEMS": ITEMS, "CHARACTERS": CHARACTERS, "OCCASIONS": OCCASIONS, "INSCRIPTIONS": INSCRIPTIONS, "OILS": OILS, "DOCTRINES": DOCTRINES,
+static var _term_sources: Dictionary = _public.buckets.merged({
+	"CAMP_VENUE_NAMES": CAMP_VENUE_NAMES,
+	"ITEMS": ITEMS, "CHARACTERS": CHARACTERS, "OCCASIONS": OCCASIONS,
+	"INSCRIPTIONS": INSCRIPTIONS, "OILS": OILS, "DOCTRINES": DOCTRINES,
 	"KEEPSAKES": KEEPSAKES, "NPC_NAMES": NPC_NAMES, "NPC_TITLES": NPC_TITLES,
-	"GAME_TITLE": GAME_TITLE, "SETTLEMENT_NAME": SETTLEMENT_NAME, "CAMPFIRE_NAME": CAMPFIRE_NAME,
-	"GUILD_NAME": GUILD_NAME, "ROSTER_BOOK_NAME": ROSTER_BOOK_NAME, "RESERVE_LABEL": RESERVE_LABEL,
-	"RESERVE_SEAT": RESERVE_SEAT, "BOND_LABEL": BOND_LABEL, "TEAM_NAMES": TEAM_NAMES,
-	"BOND_TITLES": BOND_TITLES, "REGIONS": REGIONS,
-}
+	"REGIONS": REGIONS,
+})
 
 
 const COPY_ICON_PATTERN := "\\[\\[icon:([a-z0-9_]+)\\]\\]"
@@ -450,7 +177,7 @@ static var RESOURCE_SHORT_TIPS: Dictionary = resolve_copy_data(preload("res://da
 
 
 static func resolve_copy(text: String, keep_icons := false) -> String:
-	var resolved := Spacing.replace_legacy(_resolve_copy_terms(text))
+	var resolved := Spacing.resolve_levels(Spacing.replace_legacy(_resolve_copy_terms(text)))
 	if not keep_icons and resolved.contains("[[icon:"):
 		for token in _icon_pattern.search_all(resolved):
 			var id := token.get_string(1)
@@ -651,7 +378,7 @@ static func validate_self() -> Array[String]:
 	if TEAM_NAMES.size() < 2:
 		errors.append("TEAM_NAMES must define at least 2 teams")
 	if BOND_TITLES.size() != 6:
-		errors.append("BOND_TITLES must define 6 tiers (Lv.0..Lv.5)")
+		errors.append("BOND_TITLES must define 6 tiers (0..5)")
 	if REGIONS.size() != 10:
 		errors.append("REGIONS must define 10 expedition regions")
 	if ITEMS.is_empty():

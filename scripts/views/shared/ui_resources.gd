@@ -8,7 +8,7 @@ const Glossary = preload("res://scripts/contracts/glossary.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const Icons = preload("res://scripts/views/shared/ui_icons.gd")
 
-const ORDER: Array[String] = Glossary.RESOURCE_ORDER
+static var ORDER: Array[String] = Glossary.RESOURCE_ORDER
 const BASE_KEYS := {"gold": true, "wood": true}
 
 ## Canonical mineral pigment colors on light washi paper.

@@ -187,9 +187,9 @@ func _draw() -> void:
 		draw_string(font_title, Vector2(11.0, 22.0), weapon_title, HORIZONTAL_ALIGNMENT_LEFT, int(size.x - 94.0), 13, Color("f6e9cc"))
 	if font_cap != null:
 		var tier_txt := "%s/%d" % [CopyFormat.level(gear_level), gear_cap]
-		var tw := font_cap.get_string_size(tier_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+		var tw := UI.Typography.text_width(font_cap, tier_txt, 11)
 		var tier_col := Color("f7dc8d") if tier >= 2 else Color("d4c09e")
-		draw_string(font_cap, Vector2(size.x - tw - 11.0, 21.0), tier_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, tier_col)
+		UI.Typography.draw_text(self, font_cap, Vector2(size.x - tw - 11.0, 21.0), tier_txt, 11, tier_col)
 
 	# 4. Lower Carved Forge Rail with 10 Symmetrically Spaced Embossed Forged Brass Rivets (锻纹铜钉)
 	var rail := Rect2(0.0, alcove_h + 4.0, size.x, maxf(28.0, size.y - alcove_h - 4.0))

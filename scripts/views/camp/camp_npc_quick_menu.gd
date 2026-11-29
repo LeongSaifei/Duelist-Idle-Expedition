@@ -641,11 +641,10 @@ func _draw_tray_bg() -> void:
 		if filled:
 			_tray.draw_circle(Vector2(dx, dot_cy), 0.8, Color("f2d896"))
 	var right_cursor := dot_start_x + 36.0
-	var lv_font := Typography.CAPTION
-	if lv_font != null and right_cursor + 26.0 < _beads_rect.position.x - 8.0:
-		var lv_str := "Lv.%d" % _bond_level
-		_tray.draw_string(lv_font, Vector2(floorf(right_cursor), 22.0), lv_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("cbb696"))
-		right_cursor += lv_font.get_string_size(lv_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 10.0
+	var level_width := Typography.level_width(_bond_level, 12)
+	if right_cursor + level_width < _beads_rect.position.x - 8.0:
+		Typography.draw_level(_tray, Vector2(floorf(right_cursor), 22.0), _bond_level, 12, Color("cbb696"))
+		right_cursor += level_width + 10.0
 	if _is_sleeping:
 		_tray.draw_circle(Vector2(right_cursor + 2.0, dot_cy), 4.0, Color("8da8db"))
 		_tray.draw_circle(Vector2(right_cursor + 4.0, dot_cy - 1.0), 3.2, base_c)

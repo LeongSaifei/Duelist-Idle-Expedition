@@ -39,13 +39,7 @@ func _run() -> void:
 	])
 	model.record_codex_defeat(["Monsters/Swamp/Infiltrator", "Monsters/Swamp/Infiltrator", "Monsters/Swamp/FungalGiant"])
 	model.record_codex_encounter(["Monsters/Void/VoidMage", "Monsters/Swamp/Basilisk"])
-	model.mark_codex_read("monsters", "Monsters/Swamp/Infiltrator")
-	model.mark_codex_read("monsters", "Monsters/Undead/Scout")
 	model.state.cleared = [Expedition.stage_id_at(0), Expedition.stage_id_at(1)]
-	game.action_requested.connect(func(action: String, id: String):
-		if action == "codex_read":
-			model.execute(action, id)
-			game.render(model.snapshot()))
 	game.render(model.snapshot())
 	game.refs.motion.set_pressed(true)
 	await _settle(10)
@@ -57,10 +51,9 @@ func _run() -> void:
 	game.management_window.size = standard_size
 	await _capture_window(game.management_window, "02-codex-monsters-gallery.png")
 
-	game.codex_page.open_entry("monsters", "Monsters/Swamp/FungalGiant", false, "expedition")
+	game.codex_page.open_entry("monsters", "Monsters/Swamp/FungalGiant")
 	await _capture_window(game.management_window, "03-codex-monster-drawer-boss.png")
 
-	game.codex_page.clear_return_origin()
 	game.codex_page.open_entry("monsters", "Monsters/Undead/Banshee")
 	await _capture_window(game.management_window, "04-codex-monster-drawer-unseen.png")
 
@@ -68,16 +61,15 @@ func _run() -> void:
 	game.codex_page._select_volume("humans", true)
 	await _capture_window(game.management_window, "05-codex-humans-gallery.png")
 
-	game.codex_page.open_entry("humans", "Humans/Knight/Bulwark", false, "roster")
+	game.codex_page.open_entry("humans", "Humans/Knight/Bulwark")
 	await _capture_window(game.management_window, "06-codex-human-drawer.png")
 
 	model.execute("npc_interact", "pet_mikan@talk")
 	model.execute("npc_interact", "innkeeper_osuzu@talk")
 	game.render(model.snapshot())
-	game.codex_page.open_entry("neighbors", "pet_mikan", false, "camp")
+	game.codex_page.open_entry("neighbors", "pet_mikan")
 	await _capture_window(game.management_window, "09-codex-neighbors-spread.png")
 
-	game.codex_page.clear_return_origin()
 	game.climate_chronicle = {
 		"phenomena": ["rainbow", "fireflies", "full_moon", "morning_mist", "first_snow"],
 		"spells": ["sakura_blizzard", "plum_rain", "winter_blizzard"],
@@ -86,7 +78,7 @@ func _run() -> void:
 	}
 	game.codex_page.set_climate_chronicle(game.climate_chronicle)
 	game.codex_page.set_current_climate({"solar_term_name": "立春", "spell_id": "sakura_blizzard", "occasion_id": ""}, ["rainbow"])
-	game.codex_page.open_almanac_chronicle("phenomena", "almanac")
+	game.codex_page.open_almanac_chronicle("phenomena")
 	await _capture_window(game.management_window, "08-codex-almanac-chronicle.png")
 
 	# 8b. 岁时卷 · 二十四节气（左页春夏秋冬 4×6 圆形物候像素章零滚动 + 右页立春当令时令景窗）
@@ -101,7 +93,6 @@ func _run() -> void:
 	game.codex_page.almanac_spread.select_category("occasions", false)
 	game.codex_page.almanac_spread.select_entry("occasions:mid_autumn", false)
 	await _capture_window(game.management_window, "14-codex-almanac-occasions.png")
-	game.codex_page.clear_return_origin()
 
 	# 8c. 地志卷 · 十大远征地域名所图会（展示踏破全彩泥金 / 初抵淡彩 / 未至墨拓三阶工艺 + 五关珠轨 + 栖息魔物直跳）
 	var region_cleared: Array[String] = []
@@ -109,7 +100,7 @@ func _run() -> void:
 		region_cleared.append(Expedition.stage_id_at(si))
 	model.state.cleared = region_cleared
 	game.render(model.snapshot())
-	game.codex_page._select_volume("regions", true, false)
+	game.codex_page._select_volume("regions", false)
 	game.codex_page.regions_spread.select_region(0, false)
 	await _capture_window(game.management_window, "11-codex-regions-spread.png")
 
@@ -136,9 +127,8 @@ func _run() -> void:
 	}
 	game.codex_page.render(item_pres)
 	game.codex_page.set_item_jumps({"bag": true, "shop": true, "forge": true, "expedition": true})
-	game.codex_page.open_item_codex("item:sakura_branch_fan", "bag")
+	game.codex_page.open_item_codex("item:sakura_branch_fan")
 	await _capture_window(game.management_window, "12-codex-items-spread.png")
-	game.codex_page.clear_return_origin()
 
 	var provider := Provider.new(model)
 	var controller := Controller.new(game.expedition, game.floating_status)

@@ -353,6 +353,7 @@ class UnitInspectCard extends PanelContainer:
 	var _actor := PixelActor.new()
 	var _name_label := Label.new()
 	var _role_label := Label.new()
+	var _level_badge := preload("res://scripts/views/shared/level_badge.gd").new()
 	var _pin_label := Label.new()
 	var _hp_bar := Control.new()
 	var _hp_num := Label.new()
@@ -434,6 +435,10 @@ class UnitInspectCard extends PanelContainer:
 		_role_label.add_theme_color_override("font_color", UI.MUTED)
 		_role_label.size_flags_vertical = Control.SIZE_SHRINK_END
 		head.add_child(_role_label)
+		_level_badge.set_number_size(12)
+		_level_badge.set_ink(UI.MUTED)
+		_level_badge.hide()
+		head.add_child(_level_badge)
 
 		var hsp := Control.new()
 		hsp.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -539,12 +544,17 @@ class UnitInspectCard extends PanelContainer:
 		_name_label.text = display_name
 		var cid := str(unit.get("class_id", "warrior"))
 		var class_cn := String(CLASS_CN.get(cid, cid))
+		var lv := int(unit.get("level", 0))
+		_level_badge.visible = _team == "red" and lv > 0
+		_role_label.visible = not _level_badge.visible
 		if _team == "red":
-			var lv := int(unit.get("level", 0))
 			var job := str(unit.get("job", ""))
 			if job.is_empty():
 				job = class_cn
-			_role_label.text = (CopyFormat.meta("Lv.%d" % lv, job)) if lv > 0 else job
+			if _level_badge.visible:
+				_level_badge.set_level(lv, job)
+			else:
+				_role_label.text = job
 		elif _is_boss:
 			_role_label.text = GameText.battle_ui("expedition_hud_widgets.update_unit.role_label_text")
 		else:

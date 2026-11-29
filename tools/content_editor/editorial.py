@@ -11,6 +11,7 @@ import people
 MODULES = ("achievements", "codex", "glossary", "shared_npc", "occasions")
 GLOSSARY = people.GLOSSARY
 BALANCE = people.BALANCE
+METRICS = "data/progress_metrics.json"
 NPC = people.NEIGHBORS
 CODEX = "data/copy/codex_ui.json"
 ALMANAC = "data/copy/almanac_ui.json"
@@ -55,14 +56,14 @@ SHARED = {
     "toast_profiles": "围炉煮茶",
     "lesson_profiles": "共用请教",
     "rumor_fallbacks": "传闻",
-    "venue_interactions": "场所通用互动",
+    "venue_defaults": "场所通用互动",
     "venues": "场所互动",
 }
 COPY_GROUPS = {"npc_dialogue": "共用对白模板", "npc_interactions": "互动模板"}
-QUOTED = r'"(?:[^"\\]|\\.)*"'
 SOURCES = (
     GLOSSARY,
     BALANCE,
+    METRICS,
     NPC,
     CODEX,
     ALMANAC,
@@ -71,9 +72,6 @@ SOURCES = (
     FORGE,
     "data/bag_shop.json",
     "data/copy/material_descs.json",
-    "data/copy/inscription_descs.json",
-    "data/copy/oil_descs.json",
-    "data/copy/doctrine_descs.json",
     "data/copy/npc_dialogue.json",
     "data/copy/npc_interactions.json",
     "data/expedition/campaign.json",
@@ -82,37 +80,18 @@ SOURCES = (
 )
 
 
-def term_literals(source):
-    for bucket, group in TERMS.items():
-        match = re.search(
-            rf"^const {bucket}(?:: [^=]+ =| :=) (\{{[\s\S]*?\n\}}|\[[\s\S]*?\]|{QUOTED})",
-            source,
-            re.M,
-        )
-        if not match:
-            continue
-        literal = match[1]
-        offset = match.start(1)
-        if literal.startswith("{"):
-            tokens = [
-                (json.loads(x[1]), x, 2)
-                for x in re.finditer(rf"({QUOTED})\s*:\s*({QUOTED})", literal)
-            ]
-        elif literal.startswith("["):
-            tokens = [
-                (str(i), x, 0) for i, x in enumerate(re.finditer(QUOTED, literal))
-            ]
+def term_fields(source):
+    for bucket, value in source["buckets"].items():
+        group = TERMS.get(bucket, bucket)
+        path = ("buckets", bucket)
+        if isinstance(value, str):
+            yield bucket, "", group, value, path
         else:
-            tokens = [("", re.match(QUOTED, literal), 0)]
-        for key, token, index in tokens:
-            start, end = token.span(index)
-            yield (
-                bucket,
-                key,
-                group,
-                json.loads(token[index]),
-                (offset + start, offset + end),
-            )
+            members = value.items() if isinstance(value, dict) else enumerate(value)
+            for key, name in members:
+                yield bucket, str(key), group, name, (*path, key)
+    for key, name in source["RETIRED_TERMS"].items():
+        yield "RETIRED_TERMS", key, TERMS["RETIRED_TERMS"], name, ("RETIRED_TERMS", key)
 
 
 def leaves(value, path=()):
@@ -130,23 +109,14 @@ def records(store, raw):
     from catalog import walk
 
     doc = {f: json.loads(v) for f, v in raw.items() if f.endswith(".json")}
-    glossary = raw[GLOSSARY].decode()
-    terms = {
-        (cat, key): (value, span)
-        for cat, key, _, value, span in term_literals(glossary)
-    }
+    terms = {(bucket, key): value for bucket, key, _, value, _ in term_fields(doc[GLOSSARY])}
     versions = {}
 
     def record(module, key, title, group, fields, *, note="", runtime="", extra=()):
         files = tuple(dict.fromkeys([*(f for f, _ in fields.values()), *extra]))
         if files not in versions:
             versions[files] = store.revision({f: raw[f] for f in files})
-        values = {
-            label: (
-                terms[tuple(path)][0] if f == GLOSSARY else people.get(doc[f], path)
-            )
-            for label, (f, path) in fields.items()
-        }
+        values = {label: people.get(doc[f], path) for label, (f, path) in fields.items()}
         return dict(
             module=module,
             key=key,
@@ -176,7 +146,7 @@ def records(store, raw):
             fields["隐藏"] = (BALANCE, ("achievements", i, "hidden"))
         fields.update(
             {
-                f"奖励 · {terms['RESOURCES', k][0]}": (
+                f"奖励 · {terms['RESOURCES', k]}": (
                     BALANCE,
                     ("achievements", i, "reward", k),
                 )
@@ -206,23 +176,19 @@ def records(store, raw):
             runtime="achievement_group",
         )
 
-    for bucket, key, group, title, _ in term_literals(glossary):
-        # The campaign has its own name field for the same region index.
-        extra = {
-            "REGIONS": ("data/expedition/campaign.json",),
-            "JOBS": (BALANCE, people.GALLERY, people.NAMES),
-        }.get(bucket, ())
-        yield record(
-            "glossary",
-            f"{bucket}/{key}".rstrip("/"),
-            title,
-            group,
-            {"词条": (GLOSSARY, (bucket, key))},
-            extra=extra,
-            runtime="glossary",
-        )
-
-    for table in ("base", "extra", "keepsakes"):
+    for bucket, key, group, title, path in term_fields(doc[GLOSSARY]):
+        yield record("glossary", f"{bucket}/{key}".rstrip("/"), title, group,
+                     {"词条": (GLOSSARY, path)}, runtime="glossary")
+    campaign = "data/expedition/campaign.json"
+    for i, row in enumerate(doc[campaign]["regions"]):
+        yield record("glossary", f"REGIONS/{i}", row["name"], TERMS["REGIONS"],
+                     {"词条": (campaign, ("regions", i, "name"))}, runtime="glossary")
+    for bucket in ("INSCRIPTIONS", "DOCTRINES", "OILS"):
+        table = bucket.lower()
+        for i, row in enumerate(doc[FORGE][table]):
+            yield record("glossary", f"{bucket}/{row['id']}", row["name"], TERMS[bucket],
+                         {"词条": (FORGE, (table, i, "name"))}, runtime="glossary")
+    for table in ("neighbors", "keepsakes"):
         for i, row in enumerate(doc[NPC][table]):
             fields = (("KEEPSAKES", "name"),) if table == "keepsakes" else (
                 ("NPC_NAMES", "name"), ("NPC_TITLES", "title"),
@@ -236,8 +202,6 @@ def records(store, raw):
 
     for group, label in SHARED.items():
         for parts, line in walk(doc[NPC][group]):
-            if group == "venue_interactions" and "_default" not in parts:
-                continue
             path = (group, *parts)
             yield record(
                 "shared_npc",
@@ -276,7 +240,7 @@ def records(store, raw):
         yield record(
             "codex",
             key,
-            terms[bucket, glossary_key][0],
+            terms[bucket, glossary_key],
             "物品卷",
             {
                 "来源": (CODEX, (p + ".source",)),
@@ -286,17 +250,17 @@ def records(store, raw):
             runtime="item",
             extra=(GLOSSARY,),
         )
-    for table, prefix, bucket, file in (
-        ("inscriptions", "ins_", "INSCRIPTIONS", "inscription_descs"),
-        ("oils", "oil_", "OILS", "oil_descs"),
+    for table, prefix, bucket in (
+        ("inscriptions", "ins_", "INSCRIPTIONS"),
+        ("oils", "oil_", "OILS"),
     ):
         for i, row in enumerate(doc[FORGE][table]):
             key = row["id"]
             yield record(
-                "codex", prefix + key, terms[bucket, key][0], "物品卷",
+                "codex", prefix + key, row["name"], "物品卷",
                 {"来源": (FORGE, (table, i, "codex_source")),
                  "短说明": (FORGE, (table, i, "codex_short")),
-                 "详情": (f"data/copy/{file}.json", (key,))},
+                 "详情": (FORGE, (table, i, "desc"))},
                 runtime="item", extra=(GLOSSARY,),
             )
     for i, row in enumerate(data["collection_milestones"]):
@@ -305,7 +269,7 @@ def records(store, raw):
             "说明": (BALANCE, ("collection_milestones", i, "desc")),
             "目标": (BALANCE, ("collection_milestones", i, "goal")),
             **{
-                f"奖励 / {terms['RESOURCES', k][0]}": (BALANCE, ("collection_milestones", i, "reward", k))
+                f"奖励 / {terms['RESOURCES', k]}": (BALANCE, ("collection_milestones", i, "reward", k))
                 for k in row["reward"]
             },
         }
@@ -413,7 +377,7 @@ def index(store):
 def create_achievement(store, req):
     from catalog import Conflict
 
-    raw = store.read([BALANCE])
+    raw = store.read([BALANCE, METRICS])
     if store.revision(raw) != req["revision"]:
         raise Conflict("功绩目录已变更，请重新载入。")
     data = json.loads(raw[BALANCE])
@@ -421,7 +385,8 @@ def create_achievement(store, req):
     if not re.fullmatch(r"[a-z][a-z0-9_]{1,63}", key) or any(row["id"] == key for row in data["achievements"] + data["collection_milestones"]):
         raise ValueError("功绩需要唯一的小写 ID。")
     kind = form.get("kind")
-    if not kind or kind not in {row.get("kind") for row in data["achievements"]}:
+    metric = json.loads(raw[METRICS]).get(kind, {})
+    if not metric.get("authorable"):
         raise ValueError("请选择已有条件，或在任务书交给 AI 接入新条件。")
     goal, stage = form.get("goal"), form.get("stage")
     if type(goal) is not int or not 1 <= goal <= 2147483647:
@@ -434,9 +399,11 @@ def create_achievement(store, req):
     data["achievements"].append(dict(
         id=key, name=store.text(form.get("name", "")),
         desc=store.text(form.get("desc", ""), allow_terms=True),
-        kind=kind, goal=goal, stage=stage, reward={k: v for k, v in reward.items() if v},
+        goal=goal, stage=stage, reward={k: v for k, v in reward.items() if v},
+        **({"test": kind} if metric["mode"] == "test" else {"kind": kind}),
     ))
-    return store.diff(raw, {BALANCE: data})
+    _, changes, diff = store.diff({BALANCE: raw[BALANCE]}, {BALANCE: data})
+    return raw, changes, diff
 
 
 def prepare(store, req):
@@ -463,7 +430,6 @@ def prepare(store, req):
     if values.keys() != row["fields"].keys():
         raise ValueError("条目字段无效")
     data = {f: json.loads(v) for f, v in raw.items() if f.endswith(".json")}
-    source = raw.get(GLOSSARY, b"").decode()
     for label, (file, path) in row["fields"].items():
         old, new = row["value"][label], values[label]
         if type(old) is bool and type(new) is not bool:
@@ -504,34 +470,19 @@ def prepare(store, req):
             if field == "title" and len(new) != 4:
                 raise ValueError("邻里称号须为四字")
             if field == "name":
-                tables = ("keepsakes",) if table == "keepsakes" else ("base", "extra")
+                tables = ("keepsakes",) if table == "keepsakes" else ("neighbors",)
                 if any(entry["id"] != row["key"].split("/", 1)[1] and entry["name"] == new
                        for group in tables for entry in data[NPC][group]):
                     raise ValueError("同类正式名须唯一")
-        if file == GLOSSARY:
-            bucket, key = path
-            if (
-                any(c in new for c in "%{}[]")
-                or (bucket != "KEEPSAKES" and len(new) > 40)
-                or new != new.strip()
-                or any(c in new for c in '\r\n"\\')
-            ):
-                raise ValueError("请输入单行术语")
-            if bucket == "NPC_TITLES" and len(new) != 4:
-                raise ValueError("邻里称号须为四字")
-            entries = list(term_literals(source))
-            if bucket in ("NPC_NAMES", "KEEPSAKES", "REGIONS") and any(
-                b == bucket and k != key and v == new for b, k, _, v, _ in entries
-            ):
+        if row["runtime"] == "glossary" and (
+            not new.strip() or new != new.strip() or any(c in new for c in "%{}[]\r\n")
+        ):
+            raise ValueError("请输入单行术语")
+        if row["runtime"] == "glossary" and file in (FORGE, "data/expedition/campaign.json"):
+            table, index, field = path
+            if any(i != index and entry[field] == new for i, entry in enumerate(data[file][table])):
                 raise ValueError("同类正式名须唯一")
-            start, end = next(
-                span for b, k, _, _, span in entries if (b, k) == tuple(path)
-            )
-            source = source[:start] + json.dumps(new, ensure_ascii=False) + source[end:]
-            if bucket == "REGIONS":
-                data["data/expedition/campaign.json"]["regions"][int(key)]["name"] = new
-        else:
-            people.get(data[file], path[:-1])[path[-1]] = new
+        people.get(data[file], path[:-1])[path[-1]] = new
 
     if OCCASIONS in data:
         from datetime import date
@@ -551,26 +502,8 @@ def prepare(store, req):
                 if ritual["mat"] not in resources or (ritual.get("seasonal_item") and ritual["seasonal_item"] not in item_ids):
                     raise ValueError("仪式引用了未知资材或物品 ID")
     _, changes, _ = store.diff({f: raw[f] for f in data}, data)
-    if GLOSSARY in raw and source != raw[GLOSSARY].decode():
-        changes[GLOSSARY] = source
     diff = make_diff(raw, changes)
     return raw, changes, diff
-
-
-def replace_term(source, bucket, key, new):
-    start, end = next(
-        span for b, k, _, _, span in term_literals(source) if (b, k) == (bucket, key)
-    )
-    return source[:start] + json.dumps(new, ensure_ascii=False) + source[end:]
-
-
-def rename_actor(store, raw, key, old, new, records=None):
-    records = records if records is not None else json.loads(raw[people.NAMES])
-    if any(k != key and row["name"] == new for k, row in records.items()):
-        raise ValueError("角色正式名须唯一")
-    records[key]["name"] = new
-    _, changes, diff = store.diff({people.NAMES: raw[people.NAMES]}, {people.NAMES: records})
-    return changes, diff
 
 
 def make_diff(raw, changes):

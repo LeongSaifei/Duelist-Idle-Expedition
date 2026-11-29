@@ -35,13 +35,14 @@
 
 - [邻里档案与对白](../../data/camp_npcs.json)、[商铺商品与珍玩](../../data/bag_shop.json)和[角色、区域与成长配置](../../data/game_balance.json)按 [Schema](../../data/gameplay_schema.json) 在启动时校验。字段名尾部的 `?` 表示可省略，`*` 表示字典值共用同一种结构。整数与小数按字段类型恢复。错误记录文件和字段路径，校验失败时退出，避免载入或写入进度。
 - `game_balance.json` 的 `economy` 集中维护扩建分段、产出周期、招募报价与刷新、成员修习和强化曲线。Schema 的 `$number` 节点声明数值类型和取值范围。价格取整、结算顺序、存档字段与结构性容量仍由代码维护。
-- 邻里配置同时维护互动场地、信物、对酌与请教档案，以及通用传闻。启动时核对 NPC、信物 ID、配色、加成与回礼键，信物名称按 ID 从词典补齐。成长配置的招募立绘池按职业关联正式名表，旧档用的随机名仍仅用于兼容。商铺的 `rules` 维护价差、每日货架折扣与库存，库存上限与存档校验一致。
-- [锻造坊配置](../../data/forge_workshop.json)包含熔炉材料与三档汇率、刀铭及分阶配方、研造费用、药油配方与胜场额度。启动时核对材料引用、词典 ID 覆盖、档位数量和顺序，刀铭、技艺与药油的名称和说明按 ID 从词典与文案表补齐。
-- [远征配置](../../data/expedition/campaign.json)集中维护区域基准、五个关卡槽位的波次与敌阵、怪物造型、战斗时限和奖励系数。[地图布局](../../data/expedition/layouts.json)继续维护地形和布局分配。启动时校验两份文件的引用，并用战斗内核的部署规则检查每一波在对应地图上的敌方站位。
+- 邻里的个人档案、作息、对白和互动规则随同一记录维护，通用对白沿用共享模板。启动时核对 NPC、信物 ID、配色、加成与回礼键。人物正式名和招募职业池来自[角色表](../../data/characters.json)，旧档随机名仅用于兼容。商铺的 `rules` 维护价差、每日货架折扣与库存，库存上限与存档校验一致。
+- [锻造坊配置](../../data/forge_workshop.json)包含熔炉材料与三档汇率、刀铭及分阶配方、研造费用、药油配方与胜场额度。刀铭、技艺与药油的名称和说明随锻造记录维护。启动时核对 ID、材料引用、档位数量与顺序。
+- [战役配置](../../data/expedition/campaign.json)维护地域、关位默认规则、魔物席位、时限和奖励曲线。[正式关卡](../../data/expedition/stages/)逐关引用棋盘、波次、主题和地标。[布局库](../../data/expedition/layouts.json)维护棋盘几何与部署，[波次库](../../data/expedition/waves.json)维护敌阵与适配棋盘。游戏和编辑器共用[关卡解析](../../scripts/models/expedition_stage_files.gd)及战斗部署校验。
+- [物品效果](../../data/item_effects.json)与[进度指标](../../data/progress_metrics.json)声明编辑器可选的行为。添加运行时提供者时，以行为定义验证参数与文案变量。显示、结算、保存和验证共用运行规则。
 - [ModifierPipeline](../../scripts/models/modifier_pipeline.gd) 按声明顺序应用来源、属性、操作和数值。加成明细、远征部署和开战使用同一套刀铭及药油条目。在线营地产出、远征收入、招募、强化和交易折扣保留各自的叠加组与取整规则。离线产出继续沿用离线倍率，只共用原本适用的技艺条目。
 - [RewardPipeline](../../scripts/models/reward_pipeline.gd) 从奖励包生成实际入账回执，由各来源指定账簿渠道及营历记账口径。首通、领取去重、包内随机掉落及其反馈仍由业务规则决定。
 - 动作拒绝使用稳定的 `code` 和有序的 `args`。[CopyCatalog](../../scripts/contracts/copy_catalog.gd) 优先解析翻译键，以现有中文模板兜底。动作注册表生成旧界面仍使用的 `reason` 字段，兼容尚未迁移的业务校验。
-- 数组的顺序参与候选轮换、关卡索引和商品抽选。存档引用的 ID 按兼容规则维护。角色正式名仍来自名表，邻里姓名、头衔、商品名和说明继续由术语与文案表按 ID 补齐。
+- 数组的顺序参与候选轮换、关卡索引和商品抽选。存档引用的 ID 按兼容规则维护。实体正式名随各自记录维护。`Glossary` 统一解析公共词条和实体引用，Markdown 词典由同一数据生成。
 
 ## 2. 桌宠待机省电与热路径规范
 
@@ -49,7 +50,7 @@
 - [MotionGuard](../../scripts/views/shared/motion_guard.gd) 统一监听页面和原生窗口的可见性。调用方提供动效启用状态和播放条件。棋盘环境、历书雨幕、营地落叶与灯笼等装饰按 15 FPS 更新绘制，输入响应与战斗模拟维持原有节奏。管理窗口和页面的可见性共同决定装饰是否运行。
 - **禁止在 `_draw()` 或高频切换路径重复分配资源**：
   - 阴影/边框绘制须复用静态或实例缓存（见 `WindowShadow._elevation_cache`、`GameView._chrome_frames`）。
-  - 静态只读 JSON 配置（如 `data/map_art/*`、`data/character_almanac.json`、`assets/backgrounds/metadata/*/manifest.json`）须采用进程级静态缓存单次解析（见 `BoardArtRenderer._shared_assets`、`EnemyGallery._almanac_cache`），禁止每次实例化重读磁盘。
+  - 静态只读 JSON 配置（如 `data/map_art/*`、`data/characters.json`、`assets/backgrounds/metadata/*/manifest.json`）须采用进程级静态缓存单次解析（见 `BoardArtRenderer._shared_assets`、`CharacterNames.profiles()`），禁止每次实例化重读磁盘。
 - **静态缓存清理钩子**：持有 `Texture2D / StyleBox / Dictionary` 静态缓存的视图/渲染类，须提供 `static func clear_cache()` 或 `clear_caches()` 并在 `_static_init()` 向 [CacheRegistry](../../scripts/services/cache_registry.gd) 注册自己的清理函数，由 `main.gd::_exit_tree()` 统一清空，防止退出残留 `ObjectDB / RID`。
 
 ---

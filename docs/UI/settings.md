@@ -35,7 +35,7 @@
   - 「显示偏好」5 行配置左侧图标列（含 2× 像素古铜铃与 2× 像素声波图标）与标题左轴完全对齐。
   - 画面区的帧率选项与营地尺寸使用同款刻纹木牌。置顶与声音木栓在默认、悬停和按下时使用一致的文字边距。
   - 「操作指南」采用上 `4 × 2`（键帽 `38 × 28`）+ 下 `4 × 2` 双栏（键帽统一 `54 × 28`，轻量 `1.5px` 倒角 + `0.09` 柔和底影）。
-- **像素采样与字体**：沿用 [字体规范](typography.md)（标题/分节由 Crimson Pro 承接数字与拉丁并回退 Noto Serif SC，正文/说明/动作为 IBM Plex Sans 回退 Noto Sans SC）；全站图标、推栓、游标、案台与器物图鉴严格使用 `TEXTURE_FILTER_NEAREST`。
+- **像素采样与字体**：沿用 [字体规范](typography.md)（标题/分节由 Crimson Pro 承接数字与拉丁并回退 方正FW筑紫A老明朝简D，正文/说明/动作为 IBM Plex Sans 回退 霞鹜文楷）；全站图标、推栓、游标、案台与器物图鉴严格使用 `TEXTURE_FILTER_NEAREST`。
 - **动效与声音克制**：切卷配 `6px` 方向落纸滑入微动；所有交互接入专属程序化「书斋手记」拟物微音效（`UIAudio.play_settings(kind)`，零外部音频文件，严格响应 `ui_sfx_enabled` 与无头静默，并标记 `ui_custom_audio` 防重复发声）：
   - `book_open`（开页展册）、`volume_turn`（目签或 `Q / E` 翻卷）、`ema_hover`（未选目签/下拉轻拂）
   - `bolt_on` / `bolt_off`（苔松杉木推栓启/闭升降区分）、`brass_latch`（开发者黄铜启封扣 / 经济模拟）

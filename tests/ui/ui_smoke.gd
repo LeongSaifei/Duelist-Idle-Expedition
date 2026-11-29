@@ -52,7 +52,7 @@ func _test_unbound_previews() -> void:
 	ui._select_visual(preview_id)
 	await frame()
 	check(ui.roster_cards[preview_id].preview.modulate != Color.WHITE and ui.roster_cards[preview_id].status.text == GameText.residence_ui("roster_page_presenter.card_status"), "unimplemented cards render desaturated with the preview-only badge")
-	check(ui.refs.upgrade.disabled and ui.refs.hero_skill.text == "—" and ui.refs.stat_values.hp.text == "—", "unbound portraits expose no invented gameplay or recruitment")
+	check(ui.refs.upgrade.disabled and not ui.refs.hero_move.visible and ui.refs.stat_values.hp.text == "—", "unbound portraits expose no invented gameplay or recruitment")
 	var actor: AnimatedSprite2D = standing.actor
 	var first_frame := actor.frame
 	var first_progress := actor.frame_progress
@@ -74,7 +74,7 @@ func _test_unbound_previews() -> void:
 	await capture("ui-roster-preview.png")
 	# 从楼层上的成员进入详情。
 	await select_hall_member("knight")
-	check(ui.selected_visual == Data.visual_of("knight") and ui.roster_cards[Data.visual_of("knight")].preview.modulate == Color.WHITE and ui.roster_cards[Data.visual_of("knight")].status.text.begins_with("Lv."), "selecting a standing member shows the owned card and level badge")
+	check(ui.selected_visual == Data.visual_of("knight") and ui.roster_cards[Data.visual_of("knight")].preview.modulate == Color.WHITE and ui.roster_cards[Data.visual_of("knight")].status.text.begins_with("Lv "), "selecting a standing member shows the owned card and level badge")
 	ui.refs.roster_browser.journal_scroll.scroll_vertical = 0
 	await capture("ui-roster-integrated.png")
 	check(ui.refs.roster_browser.find_child("PartyLineup", true, false) == null and ui.refs.roster_browser.find_child("QuickPartyToggle", true, false) == null, "residence drawer stays completely decoupled from party lineup and quick deploy toggles")

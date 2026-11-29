@@ -491,7 +491,7 @@ func _draw_overlay() -> void:
 			var fade := 1.0 if not motion_enabled else (minf(1.0, (life + 0.16) * 6.0) * clampf((max_life - life) * 2.2, 0.0, 1.0))
 			if fade > 0.02:
 				var txt := String(_bubble.get("text", ""))
-				var tw := cfont.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+				var tw := Typography.text_width(cfont, txt, 11)
 				var bw := tw + 22.0
 				var bh := 24.0
 				var bx := clampf(floorf(g_cx - bw * 0.5), 14.0, maxf(14.0, vw - bw - 14.0))
@@ -505,19 +505,19 @@ func _draw_overlay() -> void:
 				_overlay.draw_rect(Rect2(tx - 1.5, by + bh + 2.0, 3.0, 2.0), paper_c)
 				var seal_c := Color(0.70, 0.24, 0.18, 0.94 * fade) if bool(_bubble.get("heart", false)) else Color(0.78, 0.58, 0.26, 0.90 * fade)
 				_overlay.draw_rect(Rect2(bx + 6.0, by + 9.5, 4.5, 4.5), seal_c)
-				_overlay.draw_string(cfont, Vector2(bx + 15.0, by + 16.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.20, 0.16, 0.12, fade))
+				Typography.draw_text(_overlay, cfont, Vector2(bx + 15.0, by + 16.0), txt, 11, Color(0.20, 0.16, 0.12, fade))
 		if not _popup.is_empty():
 			var plife := float(_popup.get("life", 0.0))
 			var pml := maxf(0.1, float(_popup.get("max_life", 2.1)))
 			var pt_f := clampf(plife / pml, 0.0, 1.0)
 			var pa := 1.0 if not motion_enabled else clampf((1.0 - pt_f) * 2.0, 0.0, 1.0)
 			var ptxt := String(_popup.get("text", ""))
-			var ptw := cfont.get_string_size(ptxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+			var ptw := Typography.text_width(cfont, ptxt, 11)
 			var ppx := clampf(floorf(g_cx - ptw * 0.5), 14.0, maxf(14.0, vw - ptw - 14.0))
 			var ppy := clampf(floorf(bubble_anchor_y - 12.0 - (pt_f * 20.0 if motion_enabled else 0.0)), 36.0, vh - 20.0)
 			var pcol := Color(0.95, 0.44, 0.36, pa) if bool(_popup.get("negative", false)) else Color(0.98, 0.87, 0.52, pa)
-			_overlay.draw_string(cfont, Vector2(ppx + 1.0, ppy + 1.0), ptxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.08, 0.04, 0.02, 0.85 * pa))
-			_overlay.draw_string(cfont, Vector2(ppx, ppy), ptxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, pcol)
+			Typography.draw_text(_overlay, cfont, Vector2(ppx + 1.0, ppy + 1.0), ptxt, 11, Color(0.08, 0.04, 0.02, 0.85 * pa))
+			Typography.draw_text(_overlay, cfont, Vector2(ppx, ppy), ptxt, 11, pcol)
 
 
 func _draw_genzo_sprite(sr: Rect2, px: float, py: float) -> void:
@@ -595,7 +595,7 @@ func _draw_hover_slip(anchor: Rect2, title: String, sub: String, unlocked: bool,
 	var font_s := Typography.CAPTION
 	var combined_gap := 8.0
 	var tw := font_t.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-	var sw := font_s.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+	var sw := Typography.text_width(font_s, sub, 11)
 	var w := roundf(tw + combined_gap + sw + 22.0)
 	var h := 26.0
 	var lift := (1.0 - alpha) * 4.0
@@ -615,4 +615,4 @@ func _draw_hover_slip(anchor: Rect2, title: String, sub: String, unlocked: bool,
 	t_col.a *= alpha
 	s_col.a *= alpha
 	_overlay.draw_string(font_t, Vector2(rect.position.x + 12.0, rect.position.y + 17.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, t_col)
-	_overlay.draw_string(font_s, Vector2(rect.position.x + 12.0 + tw + combined_gap, rect.position.y + 17.0), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, s_col)
+	Typography.draw_text(_overlay, font_s, Vector2(rect.position.x + 12.0 + tw + combined_gap, rect.position.y + 17.0), sub, 11, s_col)

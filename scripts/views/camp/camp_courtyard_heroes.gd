@@ -5,6 +5,7 @@ extends Control
 ## Clicking a visiting hero plays a brief reaction & opens an Echizen-washi micro-bubble
 ## with a 1-click "查看档案 ›" jump straight to Residence Hall.
 
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 signal hero_inspect_requested(member_id: String)
 signal sound_requested(kind: String)
@@ -199,13 +200,13 @@ func _draw() -> void:
 		var fy := r.end.y - 2.0
 		draw_rect(Rect2(roundf(cx - 16.0), roundf(fy - 2.0), 32.0, 5.0), Color(0.08, 0.05, 0.03, 0.30))
 		if mid == _hovered_id or mid == _selected_id:
-			var nm := "%s LV %d" % [String(_entries[i].get("name", "")), int(_entries[i].get("level", 1))]
+			var nm := CopyFormat.meta(String(_entries[i].get("name", "")), CopyFormat.level(int(_entries[i].get("level", 1))))
 			var f := Typography.CAPTION
-			var tw := f.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+			var tw := Typography.text_width(f, nm, 11)
 			var pw := roundf(tw + 14.0)
 			var pr := Rect2(roundf(cx - pw * 0.5), roundf(fy + 4.0), pw, 20.0)
 			draw_rect(pr, Color("38261be6"))
-			draw_string(f, Vector2(pr.position.x + 7.0, pr.position.y + 14.0), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("f8eed6"))
+			Typography.draw_text(self, f, Vector2(pr.position.x + 7.0, pr.position.y + 14.0), nm, 11, Color("f8eed6"))
 
 
 func hit_test(pos: Vector2) -> String:
@@ -257,7 +258,7 @@ func interact(member_id: String) -> bool:
 	if entry.is_empty():
 		return false
 	var line: String = GREETINGS[abs(member_id.hash()) % GREETINGS.size()]
-	_bubble_lbl.text = "%s：「%s」" % [String(entry.get("name", "")), line]
+	UI.set_copy(_bubble_lbl, GameText.camp_ui("camp_courtyard_heroes.speech_fmt") % [String(entry.get("name", "")), CopyFormat.quote(line)])
 	_bubble_panel.visible = true
 	_position_bubble()
 	if motion_enabled and is_inside_tree():

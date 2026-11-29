@@ -918,7 +918,7 @@ func _emit_forge(action: String, payload: String, fx_station: String, snd: Strin
 
 
 func _configure_primary_seal(label: String, enabled: bool, cost_text: String, reason: String, cb: Callable) -> void:
-	primary_seal_btn.text = label
+	UI.set_copy(primary_seal_btn, label)
 	primary_seal_btn.disabled = not enabled
 	_primary_callback = cb if enabled else Callable()
 	var blocked := not enabled and not reason.is_empty()
@@ -1425,7 +1425,7 @@ func _fill_smelt_bench() -> void:
 
 	var lv := int(_forge.get("smelt_level", 0))
 	var doc_link := Button.new()
-	doc_link.text = GameText.forge_ui("forge_page.fill_smelt_bench.doc_link_text") % lv
+	UI.set_copy(doc_link, GameText.forge_ui("forge_page.fill_smelt_bench.doc_link_text") % lv)
 	doc_link.theme_type_variation = "CaptionQuietButton"
 	doc_link.focus_mode = Control.FOCUS_NONE
 	doc_link.set_meta("ui_custom_audio", true)
@@ -1569,13 +1569,21 @@ func _fill_doctrines_scroll() -> void:
 		box.add_child(top)
 
 		var nm := Label.new()
-		nm.text = "%s  Lv.%d" % [String(doc.name), lv]
-		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		nm.text = String(doc.name)
 		nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		Typography.apply(nm, &"heading")
 		nm.add_theme_font_size_override("font_size", 13)
 		nm.add_theme_color_override("font_color", UI.INK)
 		top.add_child(nm)
+		var level_badge := preload("res://scripts/views/shared/level_badge.gd").new()
+		level_badge.set_level(lv)
+		level_badge.set_number_size(13)
+		level_badge.set_ink(UI.INK)
+		top.add_child(level_badge)
+		var spacer := Control.new()
+		spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		top.add_child(spacer)
 
 		var rivets := Control.new()
 		rivets.custom_minimum_size = Vector2(46, 12)
@@ -1740,14 +1748,14 @@ func _fill_locked_folio(heading: String, detail: String) -> void:
 	washi.add_child(col)
 
 	var h := Label.new()
-	h.text = heading
+	UI.set_copy(h, heading)
 	Typography.apply(h, &"heading")
 	h.add_theme_font_size_override("font_size", 14)
 	h.add_theme_color_override("font_color", UI.INK)
 	col.add_child(h)
 
 	var d := Label.new()
-	d.text = detail
+	UI.set_copy(d, detail)
 	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	Typography.apply(d, &"body")
 	d.add_theme_font_size_override("font_size", 12)

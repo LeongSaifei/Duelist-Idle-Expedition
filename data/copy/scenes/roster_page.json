@@ -29,9 +29,6 @@
 	"Details/Journal/Body/Scroll/Content/IntervalRow/Value": {
 		"text": "—"
 	},
-	"Details/Journal/Body/Scroll/Content/SkillHeading": {
-		"text": "战技"
-	},
 	"Details/Journal/Body/Scroll/Content/Training/Title": {
 		"text": "[[term:VERBS/train]]"
 	},

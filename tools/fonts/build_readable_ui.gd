@@ -1,8 +1,5 @@
 extends SceneTree
-## Embed licensed dual numeral/Latin fonts + Noto SC CJK fallbacks for clean-start/export loads,
-## preserving all six profile UIDs:
-## - Serif / Ritual roles (display/heading/section): Crimson Pro (wght=580, tnum=1, lnum=1) -> Noto Serif SC (wght=550)
-## - Sans / Utility roles (body/action/caption):     IBM Plex Sans (wght=480, tnum=1)       -> Noto Sans SC (wght=450)
+## Build bundled fonts and regenerate the six UI roles with their existing UIDs.
 
 func _save_runtime(source: String, target: String) -> void:
 	var font := FontFile.new()
@@ -15,7 +12,7 @@ func _save_runtime(source: String, target: String) -> void:
 	if previous != ResourceUID.INVALID_ID:
 		ResourceSaver.set_uid(target, previous)
 
-func _save_cjk_fallback(runtime_path: String, target: String, weight: float, label: String) -> FontVariation:
+func _save_cjk_fallback(runtime_path: String, target: String, weight: float, label: String) -> void:
 	var ts := TextServerManager.get_primary_interface()
 	var weight_tag := ts.name_to_tag("wght")
 	var tnum_tag := ts.name_to_tag("tnum")
@@ -29,7 +26,6 @@ func _save_cjk_fallback(runtime_path: String, target: String, weight: float, lab
 	assert(ResourceSaver.save(variation, target) == OK)
 	if previous != ResourceUID.INVALID_ID:
 		ResourceSaver.set_uid(target, previous)
-	return ResourceLoader.load(target, "FontVariation", ResourceLoader.CACHE_MODE_IGNORE)
 
 func _initialize() -> void:
 	var sans_cjk := "res://assets/fonts/runtime/noto_sans_sc.res"
@@ -42,8 +38,12 @@ func _initialize() -> void:
 	_save_runtime("res://assets/fonts/numerals/IBMPlexSans-VF.ttf", sans_num)
 	_save_runtime("res://assets/fonts/numerals/CrimsonPro-VF.ttf", serif_num)
 
-	var serif_cjk_var := _save_cjk_fallback(serif_cjk, "res://assets/fonts/runtime/noto_serif_sc_550.tres", 550.0, "CJK Fallback / Noto Serif SC 550")
-	var sans_cjk_var := _save_cjk_fallback(sans_cjk, "res://assets/fonts/runtime/noto_sans_sc_450.tres", 450.0, "CJK Fallback / Noto Sans SC 450")
+	_save_cjk_fallback(serif_cjk, "res://assets/fonts/runtime/noto_serif_sc_550.tres", 550.0, "CJK Fallback / Noto Serif SC 550")
+	_save_cjk_fallback(sans_cjk, "res://assets/fonts/runtime/noto_sans_sc_450.tres", 450.0, "CJK Fallback / Noto Sans SC 450")
+	_save_runtime("res://assets/fonts/wenkai/LXGWWenKai-Regular.ttf", "res://assets/fonts/runtime/lxgw_wenkai.res")
+	_save_runtime("res://assets/fonts/mincho/FZFWZhuZiAOldMinchoD.TTF", "res://assets/fonts/runtime/zhuzi_a_old_mincho_d.res")
+	var serif_cjk_var: Font = load("res://assets/fonts/runtime/title_cjk.tres")
+	var sans_cjk_var: Font = load("res://assets/fonts/runtime/body_cjk.tres")
 
 	var serif_base: FontFile = ResourceLoader.load(serif_num, "FontFile", ResourceLoader.CACHE_MODE_IGNORE)
 	var sans_base: FontFile = ResourceLoader.load(sans_num, "FontFile", ResourceLoader.CACHE_MODE_IGNORE)
@@ -65,13 +65,13 @@ func _initialize() -> void:
 		var profile := FontVariation.new()
 		profile.resource_name = "UI %s / %s" % [
 			role.capitalize(),
-			"Crimson Pro + Noto Serif SC" if is_serif else "IBM Plex Sans + Noto Sans SC"
+			"Crimson Pro + ZhuZi A Old Mincho D" if is_serif else "IBM Plex Sans + LXGW WenKai"
 		]
 		profile.base_font = serif_base if is_serif else sans_base
 		profile.fallbacks = [serif_cjk_var] if is_serif else [sans_cjk_var]
 		profile.variation_opentype = {weight_tag: 580.0 if is_serif else 480.0}
 		profile.opentype_features = {tnum_tag: 1, lnum_tag: 1} if is_serif else {tnum_tag: 1}
-		# Match IBM Plex Sans line height to Noto Sans SC exact pixel metrics (0px layout drift!)
+		# Retain the shared compact metrics for body controls.
 		if not is_serif:
 			profile.spacing_top = -1
 			profile.spacing_bottom = -2 if role == "action" else -1
@@ -82,5 +82,5 @@ func _initialize() -> void:
 			var file := FileAccess.open(path, FileAccess.WRITE)
 			file.store_string(saved.replace(header, '[gd_resource type="FontVariation" format=3 uid="' + profile_uid + '"]'))
 			file.close()
-	print("Built Crimson Pro + IBM Plex Sans numeral/Latin fonts with weighted Noto SC fallbacks and retained all six profile UIDs")
+	print("Built Crimson Pro + IBM Plex Sans numeral/Latin fonts with the configured Chinese fonts and retained all six profile UIDs")
 	quit()

@@ -5,7 +5,6 @@ extends RefCounted
 const CodexContract = preload("res://scripts/contracts/codex_contract.gd")
 static var STAT_LABELS: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/codex_ui.json").data["codex_page_specs.stat_labels"])
 static var CLASS_NAMES: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/codex_ui.json").data["codex_page_specs.class_names"])
-static var RETURN_LABELS: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/codex_ui.json").data["codex_page_specs.return_labels"])
 const VOLUME_CYCLE := CodexContract.VALID_VOLUMES
 static var VOLUME_TABS := [
 	{"id": CodexContract.VOLUME_MONSTERS, "label": GameText.codex_ui("codex_page_specs.volume_tabs.label"), "title": GameText.codex_ui("codex_page_specs.volume_tabs.title"), "tip": GameText.codex_ui("codex_page_specs.volume_tabs.tip"), "bg": Color("654c39")},

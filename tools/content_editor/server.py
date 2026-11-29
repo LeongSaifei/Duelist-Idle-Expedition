@@ -17,6 +17,7 @@ import stages
 import people
 import editorial
 import ai_tasks
+import publication
 from catalog import Catalog, Conflict
 
 HERE = Path(__file__).resolve().parent
@@ -170,7 +171,7 @@ class Editor(BaseHTTPRequestHandler):
                 )
             if self.path not in ("/api/preview", "/api/save"):
                 return self.reply(404, {"error": "未知地址"})
-            raw, changes, diff = store.proposal(req)
+            raw, changes, diff = publication.prepare(store, req)
             if self.path == "/api/save":
                 store.commit(raw, changes)
             self.reply(200, {"diff": diff, "files": list(changes)})

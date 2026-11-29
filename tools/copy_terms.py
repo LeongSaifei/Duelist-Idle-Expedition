@@ -3,11 +3,12 @@
 import json
 import re
 
-GLOSSARY = "scripts/contracts/glossary.gd"
+PUBLIC_TERMS = "data/terms.json"
 ITEMS = "data/bag_shop.json"
 NEIGHBORS = "data/camp_npcs.json"
 REFERENCE = re.compile(r"\[\[term:([A-Z_]+(?:/[a-zA-Z0-9_]+)*)\]\]")
 ICON_REFERENCE = re.compile(r"\[\[icon:([a-z0-9_]+)\]\]")
+LEVEL_REFERENCE = re.compile(r"\[\[level:(\d+|%d|\{[a-z_]+\})\]\]")
 QUOTED = r'"(?:[^"\\]|\\.)*"'
 CONSTANT = re.compile(
     rf"^const ([A-Z_]+)(?:: [^=]+ =| :=) (\{{[\s\S]*?\n\}}|\[[\s\S]*?\]|{QUOTED})",
@@ -18,37 +19,20 @@ CONSTANT = re.compile(
 def read_terms(root, read_text=None):
     if read_text is None:
         read_text = lambda path: (root / path).read_text(encoding="utf-8")
-    source = read_text(GLOSSARY)
-    entry = source.split("static var _term_sources := {", 1)[1].split("\n}", 1)[0]
-    buckets = set(re.findall(r'"([A-Z_]+)":', entry))
+    definition = json.loads(read_text(PUBLIC_TERMS))
     terms = {}
-    for match in CONSTANT.finditer(source):
-        bucket, literal = match.groups()
-        if bucket not in buckets:
-            continue
-        if literal.startswith("{"):
-            pairs = re.findall(rf"({QUOTED})\s*:\s*({QUOTED})", literal)
-            terms.update(
-                {
-                    f"{bucket}/{json.loads(key)}": json.loads(value)
-                    for key, value in pairs
-                }
-            )
-        elif literal.startswith("["):
-            terms.update(
-                {
-                    f"{bucket}/{index}": json.loads(value)
-                    for index, value in enumerate(re.findall(QUOTED, literal))
-                }
-            )
+    for bucket, group in definition["buckets"].items():
+        if isinstance(group, str):
+            terms[bucket] = group
         else:
-            terms[bucket] = json.loads(literal)
+            values = group.items() if isinstance(group, dict) else enumerate(group)
+            terms.update({f"{bucket}/{key}": name for key, name in values})
     items = json.loads(read_text(ITEMS))["items"]
     npcs = json.loads(read_text(NEIGHBORS))
     for rows, field, bucket in (
         (items, "name", "ITEMS"),
-        (npcs["base"] + npcs["extra"], "name", "NPC_NAMES"),
-        (npcs["base"] + npcs["extra"], "title", "NPC_TITLES"),
+        (npcs["neighbors"], "name", "NPC_NAMES"),
+        (npcs["neighbors"], "title", "NPC_TITLES"),
         (npcs["keepsakes"], "name", "KEEPSAKES"),
     ):
         terms.update({f"{bucket}/{row['id']}": row[field] for row in rows})
@@ -56,14 +40,13 @@ def read_terms(root, read_text=None):
     terms.update({f"CHARACTERS/{key}": row["name"] for key, row in characters.items()})
     occasions = json.loads(read_text("data/occasions.json"))
     terms.update({f"OCCASIONS/{row['id']}": row["name"] for row in occasions})
-    # Venue labels point to the same page or hall names used by the game.
-    venues = re.search(r"^const CAMP_VENUE_NAMES := \{(.*?)\n\}", source, re.M | re.S)
-    if venues:
-        entry = rf'"(\w+)": (\w+)\["(\w+)"\](?: \+ ({QUOTED}))?'
-        for venue, bucket, key, suffix in re.findall(entry, venues[1]):
-            terms[f"CAMP_VENUE_NAMES/{venue}"] = terms[f"{bucket}/{key}"] + (
-                json.loads(suffix) if suffix else ""
-            )
+    forge = json.loads(read_text("data/forge_workshop.json"))
+    for bucket in ("INSCRIPTIONS", "DOCTRINES", "OILS"):
+        terms.update({f"{bucket}/{row['id']}": row["name"] for row in forge[bucket.lower()]})
+    regions = json.loads(read_text("data/expedition/campaign.json"))["regions"]
+    terms.update({f"REGIONS/{i}": row["name"] for i, row in enumerate(regions)})
+    for venue, (bucket, key, suffix) in definition["CAMP_VENUE_NAMES"].items():
+        terms[f"CAMP_VENUE_NAMES/{venue}"] = terms[f"{bucket}/{key}"] + suffix
     return terms
 
 
@@ -84,6 +67,9 @@ def resolve(text, terms):
         raise ValueError("资材图标引用格式应为 [[icon:gold]]")
     if "[[term:" in result:
         raise ValueError("术语引用格式应为 [[term:RESOURCES/gold]]")
+    result = LEVEL_REFERENCE.sub(lambda match: "Lv\u2004" + match[1], result)
+    if "[[level:" in result:
+        raise ValueError("等级引用格式应为 [[level:5]]、[[level:%d]] 或 [[level:{level}]]")
     return result
 
 
@@ -99,19 +85,18 @@ DESCRIPTION_FIELDS = {
         "curio_sets": {"text"},
     },
     "data/forge_workshop.json": {
-        "inscriptions": {"subtitle", "codex_source", "codex_short"},
-        "doctrines": {"subtitle"},
-        "oils": {"subtitle", "codex_source", "codex_short"},
+        "inscriptions": {"desc", "subtitle", "codex_source", "codex_short"},
+        "doctrines": {"desc", "subtitle"},
+        "oils": {"desc", "subtitle", "codex_source", "codex_short"},
     },
     "data/game_balance.json": {
         "achievements": {"desc"},
         "collection_milestones": {"desc"},
         "achievement_stages": {"note"},
-        "heroes": {"detail", "role"},
+        "heroes": {"role"},
     },
     "data/camp_npcs.json": {
-        "base": {"facility_label"},
-        "extra": {"facility_label"},
+        "neighbors": {"facility_label"},
         "keepsakes": {"passive_text", "equip_text"},
     },
 }
@@ -120,8 +105,17 @@ DESCRIPTION_FIELDS = {
 def supports_copy(file, path):
     if file == "data/occasions.json":
         return len(path) >= 2 and path[1] not in {"id", "art_id", "kind"}
-    if file == "data/character_almanac.json":
-        return len(path) == 2 and path[1] in {"role", "skill", "advice"}
+    if file == "data/camp_npcs.json" and len(path) >= 3 and isinstance(path[1], int):
+        if path[0] == "neighbors":
+            return path[2] in {
+                "facility_label", "clue", "bio", "bond_note", "habit", "gift_reply",
+                "wish_reply", "greetings", "bond_lines", "moments", "play", "favor",
+                "venue_acts", "lesson",
+            } or (len(path) == 5 and path[2] == "routine" and path[4] == "activity")
+        if path[0] == "social_pairs":
+            return path[2] not in {"id", "a", "b"}
+    if file == "data/characters.json":
+        return len(path) == 3 and path[1] == "profile" and path[2] == "role"
     return file.startswith("data/copy/") or (
         len(path) == 3
         and isinstance(path[1], int)

@@ -1,11 +1,11 @@
 [gd_resource type="FontVariation" format=3 uid="uid://rb4diagagxgx"]
 
 [ext_resource type="FontFile" path="res://assets/fonts/runtime/crimson_pro.res" id="1_dsvc6"]
-[ext_resource type="FontVariation" path="res://assets/fonts/runtime/noto_serif_sc_550.tres" id="2_to4qd"]
+[ext_resource type="FontVariation" path="res://assets/fonts/runtime/title_cjk.tres" id="2_dsvc6"]
 
 [resource]
-resource_name = "UI Heading / Crimson Pro + Noto Serif SC"
-fallbacks = Array[Font]([ExtResource("2_to4qd")])
+resource_name = "UI Heading / Crimson Pro + ZhuZi A Old Mincho D"
+fallbacks = Array[Font]([ExtResource("2_dsvc6")])
 base_font = ExtResource("1_dsvc6")
 variation_opentype = {
 2003265652: 580.0

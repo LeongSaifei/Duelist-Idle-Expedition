@@ -274,7 +274,7 @@ func run() -> void:
  check(game.fps_cap==60 and game.refs.fps_60.button_pressed and game.master_volume==100 and game.ui_sfx_enabled and game.camp_dock.ambient_audio_enabled and game.window_mode.dock_pinned and not game.window_mode.pinned and not game.refs.motion.button_pressed and is_equal_approx(game.window_mode.ui_scale,0.0),"reset defaults restores display, fps, dock pin, ambient and UI audio preferences")
  check(game.refs.bgm_volume.value==100 and game.refs.battle_audio.button_pressed,"reset restores music and battle controls")
  await click(page.nav_buttons[2])
- check(game.refs.archive_meta.text.contains("营火 Lv.") and game.refs.archive_meta.text.contains("旅团"),"archive summary strip renders live camp and party overview")
+ check(game.refs.archive_meta.text.contains("营火 Lv ") and game.refs.archive_meta.text.contains("旅团"),"archive summary strip renders live camp and party overview")
  var save_dir:="user://test_settings_v4_save_%d"%Time.get_ticks_usec()
  DirAccess.make_dir_recursive_absolute(save_dir)
  var save_store:=preload("res://scripts/services/save_store.gd").new(save_dir.path_join("main.json"))

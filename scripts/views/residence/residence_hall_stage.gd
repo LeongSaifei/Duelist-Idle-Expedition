@@ -2166,44 +2166,29 @@ func _draw_celebration_underlay() -> void:
 		_markers_layer.draw_rect(Rect2(foot.x - col_w * 0.22, foot.y - col_h * 0.9, col_w * 0.44, col_h * 0.9 + 4.0), core)
 
 
-func _fit_nameplate(font: Font, font_num: Font, hero_name: String, is_owned: bool, level: int, max_pill_w: float) -> Dictionary:
-	var num_f: Font = font_num if font_num != null else font
+func _fit_nameplate(font: Font, hero_name: String, is_owned: bool, level: int, max_pill_w: float) -> Dictionary:
 	if is_owned:
-		var lv_str := str(level)
-		for spec in [[12, 10, 13, 7.0, 2.0, 20.0], [11, 9, 12, 5.0, 1.5, 14.0]]:
+		for spec in [[12, 13, 7.0, 20.0], [11, 12, 5.0, 14.0], [10, 11, 4.0, 8.0]]:
 			var name_fs: int = spec[0]
-			var lv_fs: int = spec[1]
-			var num_fs: int = spec[2]
-			var sep_gap: float = spec[3]
-			var lv_gap: float = spec[4]
-			var outer_pad: float = spec[5]
-			var nw := font.get_string_size(hero_name, HORIZONTAL_ALIGNMENT_LEFT, -1, name_fs).x
-			var lvw := font.get_string_size("LV", HORIZONTAL_ALIGNMENT_LEFT, -1, lv_fs).x
-			var numw := num_f.get_string_size(lv_str, HORIZONTAL_ALIGNMENT_LEFT, -1, num_fs).x
-			var total_w := nw + sep_gap + lvw + lv_gap + numw
+			var num_fs: int = spec[1]
+			var sep_gap: float = spec[2]
+			var outer_pad: float = spec[3]
+			var name_w := font.get_string_size(hero_name, HORIZONTAL_ALIGNMENT_LEFT, -1, name_fs).x
+			var total_w := name_w + sep_gap + UI.Typography.level_width(level, num_fs)
 			if total_w + outer_pad <= max_pill_w:
 				return {
 					"structured": true,
-					"text": "%s LV %d" % [hero_name, level],
-					"name_text": hero_name,
-					"name_fs": name_fs,
-					"name_w": nw,
-					"lv_fs": lv_fs,
-					"lv_w": lvw,
-					"lv_gap": lv_gap,
-					"num_text": lv_str,
-					"num_fs": num_fs,
-					"num_w": numw,
-					"sep_gap": sep_gap,
+					"text": CopyFormat.meta(hero_name, CopyFormat.level(level)),
+					"name": hero_name,
 					"font_size": name_fs,
+					"name_w": name_w,
+					"level": level,
+					"num_fs": num_fs,
+					"sep_gap": sep_gap,
 					"text_w": total_w,
-					"pill_w": roundf(maxf(74.0, total_w + outer_pad)),
+					"pill_w": roundf(clampf(total_w + outer_pad, minf(74.0, max_pill_w), max_pill_w)),
 				}
-	var candidates: Array[String] = []
-	if is_owned:
-		candidates = ["%s LV%d" % [hero_name, level], "%s %d" % [hero_name, level]]
-	else:
-		candidates = [hero_name]
+	var candidates: Array[String] = [hero_name]
 	var full_w := font.get_string_size(candidates[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 	if full_w + 20.0 <= max_pill_w:
 		return {"structured": false, "text": candidates[0], "font_size": 12, "text_w": full_w, "pill_w": roundf(maxf(62.0, full_w + 20.0))}
@@ -2227,11 +2212,8 @@ func _fit_nameplate(font: Font, font_num: Font, hero_name: String, is_owned: boo
 func compute_nameplate_layouts() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var font_caption := get_theme_font("font", "CaptionLabel")
-	var font_num := get_theme_font("font", "SectionLabel")
 	if font_caption == null:
 		font_caption = ThemeDB.fallback_font
-	if font_num == null:
-		font_num = font_caption
 	if font_caption == null or _actor_foot_points.is_empty():
 		return out
 	var hall_w := _active_hall_width()
@@ -2254,7 +2236,7 @@ func compute_nameplate_layouts() -> Array[Dictionary]:
 		var lvl := int(entry.get("level", 1))
 		var min_dx := float(_actor_col_pitch.get(vid_s, hall_w * 0.24))
 		var max_pill_w := clampf(floorf(min_dx - 4.0), 40.0, maxf(40.0, hall_w - 8.0))
-		var fit := _fit_nameplate(font_caption, font_num, hero_name, is_owned, lvl, max_pill_w)
+		var fit := _fit_nameplate(font_caption, hero_name, is_owned, lvl, max_pill_w)
 		var pill_w := float(fit.pill_w)
 		var lift := -2.0 * _seal_pulse if is_sel else 0.0
 		if vid_s == _select_bounce_vid and _select_bounce > 0.01 and motion_enabled:
@@ -2302,16 +2284,14 @@ func _draw_back_row_nameplates() -> void:
 	if not is_instance_valid(_back_plates_layer):
 		return
 	var font_caption := get_theme_font("font", "CaptionLabel")
-	var font_title := get_theme_font("font", "SectionLabel")
 	if font_caption == null:
 		return
-	var font_num: Font = font_title if font_title != null else font_caption
 	for item in compute_nameplate_layouts():
 		if bool(item.get("is_back", false)) and not bool(item.is_sel) and not bool(item.is_hov):
-			_draw_nameplate_item(_back_plates_layer, item, font_caption, font_num)
+			_draw_nameplate_item(_back_plates_layer, item, font_caption)
 
 
-func _draw_nameplate_item(canvas: Control, item: Dictionary, font_caption: Font, font_num: Font) -> void:
+func _draw_nameplate_item(canvas: Control, item: Dictionary, font_caption: Font) -> void:
 	var pill: Rect2 = item.rect
 	var is_sel := bool(item.is_sel)
 	var is_hov := bool(item.is_hov)
@@ -2337,30 +2317,17 @@ func _draw_nameplate_item(canvas: Control, item: Dictionary, font_caption: Font,
 	var shadow_c := Color(0.05, 0.03, 0.01, 0.72)
 	var mid_y := pill.position.y + (pill.size.y - (1.0 if is_sel else 0.0)) * 0.5
 	if bool(item.get("structured", false)):
-		var name_txt := String(item.name_text)
-		var name_fs := int(item.name_fs)
-		var name_w := float(item.name_w)
-		var sep_gap := float(item.sep_gap)
-		var lv_fs := int(item.lv_fs)
-		var lv_w := float(item.lv_w)
-		var lv_gap := float(item.lv_gap)
-		var num_txt := String(item.num_text)
 		var num_fs := int(item.num_fs)
 		var cur_x := roundf(pill.position.x + maxf(4.0, (pill.size.x - tw) * 0.5))
 		var name_col := Color("fff8e6") if (is_sel or is_hov) else Color("f8eed6")
-		var name_y := roundf(mid_y + (font_caption.get_ascent(name_fs) - font_caption.get_descent(name_fs)) * 0.5)
-		canvas.draw_string(font_caption, Vector2(cur_x + 0.5, name_y + 1.0), name_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, name_fs, shadow_c)
-		canvas.draw_string(font_caption, Vector2(cur_x, name_y), name_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, name_fs, name_col)
-		cur_x += name_w + sep_gap
-		# Clean readable warm-gold LV + bright Crimson Pro numeral (no confusing vertical bar or dot)
-		var lv_col := Color("f0d290") if (is_sel or is_hov) else Color("dfc080")
-		var num_col := Color("fff0b4") if (is_sel or is_hov) else Color("fbe29c")
-		var num_y := roundf(mid_y + (font_num.get_ascent(num_fs) - font_num.get_descent(num_fs)) * 0.5)
-		canvas.draw_string(font_caption, Vector2(cur_x + 0.5, num_y + 1.0), "LV", HORIZONTAL_ALIGNMENT_LEFT, -1, lv_fs, shadow_c)
-		canvas.draw_string(font_caption, Vector2(cur_x, num_y), "LV", HORIZONTAL_ALIGNMENT_LEFT, -1, lv_fs, lv_col)
-		cur_x += lv_w + lv_gap
-		canvas.draw_string(font_num, Vector2(cur_x + 0.5, num_y + 1.0), num_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, num_fs, shadow_c)
-		canvas.draw_string(font_num, Vector2(cur_x, num_y), num_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, num_fs, num_col)
+		var name_y := roundf(mid_y + (font_caption.get_ascent(fsize) - font_caption.get_descent(fsize)) * 0.5)
+		canvas.draw_string(font_caption, Vector2(cur_x + 0.5, name_y + 1.0), String(item.name), HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, shadow_c)
+		canvas.draw_string(font_caption, Vector2(cur_x, name_y), String(item.name), HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, name_col)
+		cur_x += float(item.name_w) + float(item.sep_gap)
+		var font := UI.Typography.level_font()
+		var num_y := roundf(mid_y + (font.get_ascent(num_fs) - font.get_descent(num_fs)) * 0.5)
+		UI.Typography.draw_level(canvas, Vector2(cur_x + 0.5, num_y + 1.0), int(item.level), num_fs, shadow_c)
+		UI.Typography.draw_level(canvas, Vector2(cur_x, num_y), int(item.level), num_fs, name_col)
 	else:
 		var text_col := Color("ffefb8") if is_sel else (Color("faf0d7") if is_hov else Color("e8d9bc", 0.92))
 		var tx := roundf(pill.position.x + maxf(4.0, (pill.size.x - tw) * 0.5))
@@ -2382,11 +2349,10 @@ func _draw_foreground_overlay() -> void:
 
 	# 1. Foreground wooden nameplates (front-row + hovered/selected back-row popped cleanly above all actors)
 	if font_caption != null:
-		var font_num: Font = font_title if font_title != null else font_caption
 		for item in compute_nameplate_layouts():
 			if bool(item.get("is_back", false)) and not bool(item.is_sel) and not bool(item.is_hov):
 				continue
-			_draw_nameplate_item(_vfx_overlay, item, font_caption, font_num)
+			_draw_nameplate_item(_vfx_overlay, item, font_caption)
 
 	# 2. Bright pixel-art gold-leaf & sakura/ember celebration particles!
 	for p in _particles:
@@ -2415,7 +2381,7 @@ func _draw_foreground_overlay() -> void:
 		var headline := String(c.headline)
 		var subline := String(c.subline)
 		var call_fs := 22
-		var hw := callout_font.get_string_size(headline, HORIZONTAL_ALIGNMENT_LEFT, -1, call_fs).x
+		var hw := UI.Typography.text_width(callout_font, headline, call_fs)
 		var sw := font_caption.get_string_size(subline, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x if (not subline.is_empty() and font_caption != null) else 0.0
 		var half_w := maxf(hw, sw) * 0.5
 		var cx := clampf(foot.x, half_w + 12.0, maxf(half_w + 12.0, hall_w - half_w - 12.0))
@@ -2427,8 +2393,8 @@ func _draw_foreground_overlay() -> void:
 		var shadow_c := Color(0.08, 0.04, 0.02, 0.86 * fade)
 		var gold_c := Color(GOLD_HI.r, GOLD_HI.g, GOLD_HI.b, fade) if is_lvl else Color(1.0, 0.88, 0.62, fade)
 		for off in [Vector2(-1.0, 1.0), Vector2(1.0, 1.0), Vector2(0.0, 2.0)]:
-			_vfx_overlay.draw_string(callout_font, Vector2(call_pos.x - hw * 0.5, call_pos.y) + off, headline, HORIZONTAL_ALIGNMENT_LEFT, -1, call_fs, shadow_c)
-		_vfx_overlay.draw_string(callout_font, Vector2(call_pos.x - hw * 0.5, call_pos.y), headline, HORIZONTAL_ALIGNMENT_LEFT, -1, call_fs, gold_c)
+			UI.Typography.draw_text(_vfx_overlay, callout_font, Vector2(call_pos.x - hw * 0.5, call_pos.y) + off, headline, call_fs, shadow_c)
+		UI.Typography.draw_text(_vfx_overlay, callout_font, Vector2(call_pos.x - hw * 0.5, call_pos.y), headline, call_fs, gold_c)
 
 		if not subline.is_empty() and font_caption != null:
 			for off in [Vector2(-1.0, 1.0), Vector2(1.0, 1.0)]:

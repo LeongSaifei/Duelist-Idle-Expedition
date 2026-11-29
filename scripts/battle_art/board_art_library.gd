@@ -144,34 +144,36 @@ static func apply_to_map(map_data: Dictionary, level_id: String, path: String = 
 		return with_appearance(map_data,overrides)
 	return map_data.duplicate(true)
 
-static func save_assignment(level_id: String, visual: Dictionary, path: String = ASSIGNMENTS) -> Array[String]:
+static func assignment_file(level_id: String, path: String = ASSIGNMENTS) -> String:
+	var id := Data.canonical_stage_id(level_id)
+	var formal := StageFiles.path_for(id)
+	return formal if path == ASSIGNMENTS and id.begins_with("stage_") and id.trim_prefix("stage_").is_valid_int() and FileAccess.file_exists(formal) else path
+
+
+static func save_assignment(level_id: String, visual: Dictionary, path: String = ASSIGNMENTS, expected := "") -> Array[String]:
 	if level_id.strip_edges().is_empty(): return [GameText.battle_ui("board_art_library.save_assignment")]
 	for forbidden in ["width","height","terrain","deployment","placements","rules","map","crossings"]:
 		if visual.has(forbidden):return [GameText.battle_ui("board_art_library.save_assignment_2")+forbidden]
 	var errors := selection_errors(visual)
 	if not errors.is_empty(): return errors
-	# The read cache canonicalizes legacy entries. Edit the on-disk document so saving
-	# one stage does not migrate or discard appearance data belonging to another.
-	var document: Dictionary={"version":1,"levels":{}}
-	if FileAccess.file_exists(path):
-		var parsed=JSON.parse_string(FileAccess.get_file_as_string(path))
-		if not parsed is Dictionary or not parsed.get("levels") is Dictionary or parsed.get("version",1)!=1:
-			return [GameText.battle_ui("board_art_library.save_assignment_3")]
-		document=parsed
+	var destination := assignment_file(level_id, path)
+	var current := FileAccess.get_sha256(destination) if FileAccess.file_exists(destination) else "missing"
+	if not expected.is_empty() and current != expected:
+		return [GameText.battle_ui("board_art_library.save_assignment_conflict")]
+	var document := StageFiles.read(destination) if current != "missing" else {"version": 1, "levels": {}}
+	var id := Data.canonical_stage_id(level_id)
 	var skin := appearance_only(visual)
 	skin.theme = selected_recipe(visual)
-	var id := Data.canonical_stage_id(level_id)
-	var stage_path := StageFiles.path_for(id)
-	if path == ASSIGNMENTS and FileAccess.file_exists(stage_path):
-		document = StageFiles.read(stage_path)
+	if destination != path:
 		if document.get("id") != id:
 			return [GameText.battle_ui("board_art_library.save_assignment_3")]
 		document.art = skin
-		path = stage_path
 	else:
+		if not document.get("levels") is Dictionary or document.get("version", 1) != 1:
+			return [GameText.battle_ui("board_art_library.save_assignment_3")]
 		document.levels[id] = skin
-	var absolute := ProjectSettings.globalize_path(path)
-	var temp := absolute+".tmp"
+	var absolute := ProjectSettings.globalize_path(destination)
+	var temp := "%s.%d.%d.tmp" % [absolute, OS.get_process_id(), Time.get_ticks_usec()]
 	var file := FileAccess.open(temp,FileAccess.WRITE)
 	if file == null: return [GameText.battle_ui("board_art_library.save_assignment_4")+str(FileAccess.get_open_error())]
 	if not file.store_string(JSON.stringify(document,"  ",false,true)+"\n"):
@@ -179,6 +181,10 @@ static func save_assignment(level_id: String, visual: Dictionary, path: String =
 		DirAccess.remove_absolute(temp)
 		return [GameText.battle_ui("board_art_library.save_assignment_5")]
 	file.close()
+	var latest := FileAccess.get_sha256(destination) if FileAccess.file_exists(destination) else "missing"
+	if latest != current:
+		DirAccess.remove_absolute(temp)
+		return [GameText.battle_ui("board_art_library.save_assignment_conflict")]
 	var error := DirAccess.rename_absolute(temp,absolute)
 	if error != OK:
 		DirAccess.remove_absolute(temp)

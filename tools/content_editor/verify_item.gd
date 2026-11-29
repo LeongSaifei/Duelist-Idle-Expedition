@@ -47,7 +47,7 @@ func _initialize() -> void:
 	if item.use_kind in ["open_wood", "open_mats", "camp_harvest"]:
 		var wood := int(model.state.wood)
 		var used := model.execute("bag_use", args[0] + "@1")
-		if not used.ok or Bag.item_qty(model.state, args[0]) != 0 or (item.use_kind == "open_wood" and model.state.wood != wood + Bag.wood_bundle_amount(model.state.camp)):
+		if not used.ok or Bag.item_qty(model.state, args[0]) != 0 or (item.use_kind == "open_wood" and model.state.wood != wood + Bag.effect_amount(item, model.state.camp)):
 			print("使用效果验证失败 ", used)
 			quit(1)
 			return

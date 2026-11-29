@@ -1,4 +1,7 @@
 extends Control
+
+const Facts = preload("res://scripts/views/codex/codex_fact_table.gd")
+var detail_facts: Facts
 ## 「岁时卷」纯净四目观天岁时图录 · 左目右鉴对开组件（Codex 8.0）
 ## 与魔物 / 人物 / 邻里 / 器物 / 地志五卷 100% 同构：
 ##   - 左页四目清净墨签（天象 12 / 锋面 5 / 节气 24 / 节庆 12，共 53 枚岁时印），四目皆零滚动一屏展印
@@ -7,13 +10,13 @@ extends Control
 ##     天时祝福与风物札记（亲历或当令启封）+ 「历书 ›」双向直达
 
 signal almanac_requested()
-signal return_requested()
 signal sound_requested(kind: String)
 signal page_flipped(dir: int)
 signal spread_flipped(dir: int)
 
 const BookChrome = preload("res://scripts/views/codex/codex_book_chrome.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const CodexContract = preload("res://scripts/contracts/codex_contract.gd")
 const AlmanacCatalog = preload("res://scripts/models/codex_almanac_catalog.gd")
@@ -26,7 +29,6 @@ const WHEEL_COOLDOWN_MS := 220
 var left_page: VBoxContainer
 var right_page: VBoxContainer
 var tally_label: Label
-var back_btn: Button
 var category_bar: HBoxContainer
 var category_buttons: Dictionary = {}
 var category_active_dots: Dictionary = {}
@@ -46,19 +48,8 @@ var events_grid: GridContainer
 # 右页考据画页控件
 var stage: AlmanacArtHelper.AlmanacShowcaseStage
 var name_label: Label
-var seal_badge: Control
 var almanac_jump_btn: Button
-var subtitle_label: Label
-var stats_grid: GridContainer
-var stat_keys: Array[Label] = []
-var stat_vals: Array[Label] = []
-var trigger_caption: Label
-var trigger_label: Label
-var blessing_box: HBoxContainer
-var blessing_label: Label
-var lore_box: HBoxContainer
 var lore_label: Label
-var sealed_label: Label
 var page_counter_label: Label
 
 # 兼容只读属性（供外部脚本查询状态）
@@ -75,10 +66,6 @@ var _cat_entries: Array[Dictionary] = []
 var _tile_buttons: Dictionary = {}
 var _last_render_sig := ""
 var _last_wheel_ms := -1000
-var _seal_text := ""
-var _seal_bg := Color("526d4a")
-var _seal_fg := Color("fbf3df")
-var _seal_gold := false
 var _apply_ink_tab_fn: Callable
 var _focus_ring_fn: Callable
 var _hairline_fn: Callable
@@ -91,7 +78,7 @@ func _init() -> void:
 	hide()
 
 
-func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: Callable) -> void:
+func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: Callable) -> void:
 	_apply_ink_tab_fn = apply_ink_tab_skin
 	_focus_ring_fn = focus_ring_fn
 	_hairline_fn = hairline_fn
@@ -135,17 +122,6 @@ func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, foc
 	tally_label.add_theme_color_override("font_color", Color("8a7c68"))
 	left_head.add_child(tally_label)
 
-	back_btn = Button.new()
-	back_btn.name = "AlmanacReturnShortcut"
-	back_btn.text = GameText.codex_ui("codex_almanac_spread.build.back_btn_text")
-	back_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	back_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	Typography.apply(back_btn, &"section")
-	back_btn.add_theme_font_size_override("font_size", 11)
-	apply_return_ribbon_skin.call(back_btn)
-	back_btn.pressed.connect(func(): return_requested.emit())
-	back_btn.hide()
-	left_head.add_child(back_btn)
 
 	# 四目墨签行（天象 / 季候天气 / 节气 / 节庆）
 	var filter_row := HBoxContainer.new()
@@ -314,13 +290,6 @@ func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, foc
 	name_label.add_theme_color_override("font_color", UI.INK)
 	title_row.add_child(name_label)
 
-	seal_badge = Control.new()
-	seal_badge.name = "AlmanacEntrySeal"
-	seal_badge.custom_minimum_size = Vector2(36, 22)
-	seal_badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	seal_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	seal_badge.draw.connect(_draw_seal_badge)
-	title_row.add_child(seal_badge)
 
 	var tr_sp := Control.new()
 	tr_sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -341,131 +310,14 @@ func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, foc
 		almanac_requested.emit())
 	title_row.add_child(almanac_jump_btn)
 
-	subtitle_label = Label.new()
-	subtitle_label.name = "AlmanacEntrySubtitle"
-	Typography.apply(subtitle_label, &"caption")
-	subtitle_label.add_theme_font_size_override("font_size", 12)
-	subtitle_label.add_theme_color_override("font_color", UI.MUTED)
-	right_page.add_child(subtitle_label)
-
-	# 三栏无框事实横栏（与器物卷 / 邻里卷 100% 统一）
 	right_page.add_child(hairline_fn.call())
-
-	stats_grid = GridContainer.new()
-	stats_grid.name = "AlmanacFactGrid"
-	stats_grid.columns = 3
-	stats_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	stats_grid.add_theme_constant_override("h_separation", 12)
-	right_page.add_child(stats_grid)
-
-	stat_keys.clear()
-	stat_vals.clear()
-	for idx in 3:
-		var col_box := VBoxContainer.new()
-		col_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		col_box.add_theme_constant_override("separation", 2)
-		var kl := Label.new()
-		Typography.apply(kl, &"caption")
-		kl.add_theme_font_size_override("font_size", 11)
-		kl.add_theme_color_override("font_color", Color("8f806b"))
-		col_box.add_child(kl)
-		var vl := Label.new()
-		Typography.apply(vl, &"section")
-		vl.add_theme_font_size_override("font_size", 13)
-		vl.add_theme_color_override("font_color", UI.INK)
-		vl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		col_box.add_child(vl)
-		stats_grid.add_child(col_box)
-		stat_keys.append(kl)
-		stat_vals.append(vl)
-
-	right_page.add_child(hairline_fn.call())
-
-	# 考据正文区：邂逅条件（恒显）+ 天时祝福与风物札记（亲历/当令启封）
-	var body_box := VBoxContainer.new()
-	body_box.name = "AlmanacDetailBody"
-	body_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body_box.clip_contents = true
-	body_box.add_theme_constant_override("separation", 12)
-	right_page.add_child(body_box)
-
-	var trig_box := VBoxContainer.new()
-	trig_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	trig_box.add_theme_constant_override("separation", 3)
-	body_box.add_child(trig_box)
-
-	trigger_caption = Label.new()
-	trigger_caption.name = "TriggerCaption"
-	trigger_caption.text = GameText.codex_ui("codex_almanac_catalog.resolve_entries.trigger_label")
-	Typography.apply(trigger_caption, &"caption")
-	trigger_caption.add_theme_font_size_override("font_size", 11)
-	trigger_caption.add_theme_color_override("font_color", Color("8f806b"))
-	trig_box.add_child(trigger_caption)
-
-	trigger_label = Label.new()
-	trigger_label.name = "TriggerText"
-	trigger_label.custom_minimum_size = Vector2(220, 0)
-	trigger_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	trigger_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	Typography.apply(trigger_label, &"body")
-	trigger_label.add_theme_font_size_override("font_size", 13)
-	trigger_label.add_theme_color_override("font_color", Color("46392c"))
-	trig_box.add_child(trigger_label)
-
-	blessing_box = HBoxContainer.new()
-	blessing_box.name = "BlessingBox"
-	blessing_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	blessing_box.add_theme_constant_override("separation", 8)
-	var bl_bar := ColorRect.new()
-	bl_bar.color = Color("b68232", 0.78)
-	bl_bar.custom_minimum_size = Vector2(2.5, 0)
-	bl_bar.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	bl_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	blessing_box.add_child(bl_bar)
-	blessing_label = Label.new()
-	blessing_label.name = "BlessingText"
-	blessing_label.custom_minimum_size = Vector2(200, 0)
-	blessing_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	blessing_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	Typography.apply(blessing_label, &"section")
-	blessing_label.add_theme_font_size_override("font_size", 13)
-	blessing_label.add_theme_color_override("font_color", Color("84521c"))
-	blessing_box.add_child(blessing_label)
-	body_box.add_child(blessing_box)
-
-	lore_box = HBoxContainer.new()
-	lore_box.name = "LoreBox"
-	lore_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lore_box.add_theme_constant_override("separation", 8)
-	var lore_bar := ColorRect.new()
-	lore_bar.color = Color(UI.SEAL.r, UI.SEAL.g, UI.SEAL.b, 0.42)
-	lore_bar.custom_minimum_size = Vector2(2.0, 0)
-	lore_bar.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	lore_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	lore_box.add_child(lore_bar)
+	var details := Facts.scroll_body(right_page)
+	detail_facts = Facts.new()
+	details.add_child(detail_facts)
 	lore_label = Label.new()
 	lore_label.name = "LoreText"
-	lore_label.custom_minimum_size = Vector2(200, 0)
-	lore_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lore_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	Typography.apply(lore_label, &"body")
-	lore_label.add_theme_font_size_override("font_size", 13)
-	lore_label.add_theme_color_override("font_color", Color("625342"))
-	lore_box.add_child(lore_label)
-	body_box.add_child(lore_box)
-
-	sealed_label = Label.new()
-	sealed_label.name = "SealedHint"
-	sealed_label.text = GameText.codex_ui("codex_almanac_spread.build.sealed_label_text")
-	sealed_label.custom_minimum_size = Vector2(200, 0)
-	sealed_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sealed_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	Typography.apply(sealed_label, &"caption")
-	sealed_label.add_theme_font_size_override("font_size", 12)
-	sealed_label.add_theme_color_override("font_color", Color("968874"))
-	sealed_label.hide()
-	body_box.add_child(sealed_label)
+	Facts.style_story(lore_label)
+	details.add_child(lore_label)
 
 	right_page.add_child(hairline_fn.call(Color(0.42, 0.33, 0.22, 0.16)))
 
@@ -1035,41 +887,36 @@ func _refresh_detail() -> void:
 		stage.set_motion(motion_enabled and is_visible_in_tree())
 
 	name_label.text = String(ent.name)
-	if is_active:
-		_set_seal(GameText.codex_ui("codex_almanac_spread.build_term_compact_tile"), UI.SEAL, Color("fbf3df"), true)
-	elif lit:
-		_set_seal(GameText.codex_ui("codex_almanac_catalog.resolve_entries_3"), Color("526d4a"), Color("fbf3df"), false)
-	else:
-		_set_seal(GameText.codex_ui("codex_almanac_catalog.resolve_entries_4"), Color("8c7e6a"), Color("f6eedc"), false)
-
-	subtitle_label.text = String(ent.subtitle)
-
-	var facts := [
-		[String(ent.fact_1_key), String(ent.fact_1_val)],
-		[String(ent.fact_2_key), String(ent.fact_2_val)],
-		[String(ent.fact_3_key), String(ent.fact_3_val)],
+	var status_key := "codex_almanac_spread.build_term_compact_tile" if is_active else ("codex_almanac_catalog.resolve_entries_3" if lit else "codex_almanac_catalog.resolve_entries_4")
+	var facts: Array = [
+		["first", String(ent.fact_1_key), String(ent.fact_1_val)],
+		["second", String(ent.fact_2_key), String(ent.fact_2_val)],
+		["status", GameText.codex_ui("fact.status"), GameText.codex_ui(status_key)],
 	]
-	for i in mini(3, stat_keys.size()):
-		stat_keys[i].text = facts[i][0]
-		stat_vals[i].text = facts[i][1]
-
-	# 出现条件永远展示，天时加成与风物介绍亲历后解锁
-	trigger_caption.text = String(ent.get("trigger_label", GameText.codex_ui("codex_almanac_catalog.resolve_entries.trigger_label")))
-	trigger_label.text = String(ent.get("trigger_text", ""))
-
-	var bl_title := String(ent.get("blessing_title", ""))
-	var bl_short := String(ent.get("blessing_short", ""))
-	var lore_txt := String(ent.get("lore", ""))
-
-	blessing_box.visible = lit and (not bl_title.is_empty() or not bl_short.is_empty())
-	if blessing_box.visible:
-		blessing_label.text = GameText.codex_ui("codex_almanac_spread.refresh_detail.blessing_label_text") % [bl_title, bl_short] if (not bl_title.is_empty() and not bl_short.is_empty()) else (GameText.codex_ui("codex_almanac_spread.refresh_detail.blessing_label_text_2") % [bl_title, bl_short])
-
-	lore_box.visible = lit and not lore_txt.is_empty()
-	if lore_box.visible:
-		lore_label.text = "「%s」" % lore_txt.trim_suffix("。")
-
-	sealed_label.visible = not lit
+	var category := String(ent.category)
+	if String(ent.fact_3_key) != GameText.codex_ui("fact.status"):
+		facts.insert(2, ["third", String(ent.fact_3_key), String(ent.fact_3_val)])
+	if category != AlmanacCatalog.CAT_OCCASIONS:
+		var category_name := String(AlmanacCatalog.CATEGORY_LABELS[category])
+		if bool(ent.get("major", false)):
+			category_name = GameText.codex_ui("codex_almanac_catalog.resolve_entries_5")
+		facts.push_front(["category", GameText.codex_ui("fact.category"), category_name])
+	var notes: Array = [
+		["trigger", String(ent.get("trigger_label", GameText.codex_ui("codex_almanac_catalog.resolve_entries.trigger_label"))), String(ent.get("trigger_text", ""))],
+	]
+	if lit:
+		var blessing := CopyFormat.meta(String(ent.get("blessing_title", "")), String(ent.get("blessing_short", "")))
+		if not blessing.is_empty():
+			notes.append(["blessing", GameText.codex_ui("fact.blessing"), blessing])
+	else:
+		notes.append(["lore", GameText.codex_ui("fact.conditions"), GameText.codex_ui("codex_almanac_spread.build.sealed_label_text")])
+	var lore := String(ent.get("lore", ""))
+	var narrative := category in [AlmanacCatalog.CAT_OCCASIONS, AlmanacCatalog.CAT_SPELLS]
+	if lit and not narrative and not lore.is_empty():
+		notes.append(["description", GameText.codex_ui("fact.description"), lore])
+	detail_facts.set_facts(facts, notes)
+	lore_label.visible = lit and narrative and not lore.is_empty()
+	lore_label.text = lore if lore_label.visible else ""
 
 	var cur_idx := 1
 	for i in _cat_entries.size():
@@ -1078,34 +925,6 @@ func _refresh_detail() -> void:
 			break
 	if page_counter_label != null:
 		page_counter_label.text = "%02d / %02d" % [cur_idx, maxi(1, _cat_entries.size())]
-
-
-func _set_seal(text_val: String, bg: Color, fg: Color, gold: bool) -> void:
-	_seal_text = text_val
-	_seal_bg = bg
-	_seal_fg = fg
-	_seal_gold = gold
-	if seal_badge != null:
-		var f := Typography.SECTION
-		var tw := f.get_string_size(text_val, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-		seal_badge.custom_minimum_size = Vector2(maxf(28.0, tw + 10.0), 20.0)
-		seal_badge.queue_redraw()
-
-
-func _draw_seal_badge() -> void:
-	if seal_badge == null or _seal_text.is_empty():
-		return
-	var f := Typography.SECTION
-	var fsize := 10
-	var tw := f.get_string_size(_seal_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
-	var bw := maxf(28.0, tw + 10.0)
-	var bh := 19.0
-	var r := Rect2(0.0, (seal_badge.size.y - bh) * 0.5, bw, bh)
-	seal_badge.draw_rect(r, _seal_bg)
-	var inner_col := Color("f5d68a", 0.52) if _seal_gold else Color(1.0, 0.96, 0.88, 0.24)
-	seal_badge.draw_rect(Rect2(r.position + Vector2(1.5, 1.5), r.size - Vector2(3.0, 3.0)), inner_col, false, 1.0)
-	var baseline := r.position.y + bh * 0.5 + (f.get_ascent(fsize) - f.get_descent(fsize)) * 0.5 - 0.5
-	seal_badge.draw_string(f, Vector2(r.position.x + (bw - tw) * 0.5, baseline), _seal_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, _seal_fg)
 
 
 func _draw_blind_corners(canvas: Control, s: Vector2) -> void:

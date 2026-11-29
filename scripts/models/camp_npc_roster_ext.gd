@@ -1,18 +1,8 @@
 extends RefCounted
-## Extended 22-Resident Roster (bringing total to 36 = 1:1 with every CampVillagers resident & seasonal role),
-## plus 12 Bespoke Festival/Event Moments, Extended Weather Moments, Sleep Profiles, and Shrine Venue Interactions.
+## Shared neighborhood event, weather and social profiles.
 
 const Catalog = preload("res://scripts/models/gameplay_catalog.gd")
 
-
-static var EXTRA_NPCS: Array:
-	get:
-		return Catalog.table("camp_npcs", "extra", Catalog.EMPTY_ARRAY)
-
-## 扩建 22 位邻里的个人天时共赏（每人 2 条，按人设挑选天象 / 天气；回礼沿用各自 moment_reward）。
-static var EXTRA_MOMENTS: Dictionary:
-	get:
-		return Catalog.table("camp_npcs", "extra_moments", Catalog.EMPTY_DICTIONARY)
 
 ## 12 大节庆与特殊事件专属互动表（每节皆有独立手绘绘马图案、专属动作名、分性格台词、头饰与节庆回礼！）
 static var FESTIVAL_MOMENTS: Dictionary = preload("res://scripts/models/occasion_catalog.gd").by_field("dialogue")

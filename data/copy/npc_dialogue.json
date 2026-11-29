@@ -27,7 +27,7 @@
 	"camp_neighbors_stage.play_tea_party_celebration_6": "清茶回甘，岁月安好。",
 	"camp_neighbors_stage.play_tea_party_celebration.toast_txt": "喵呜～挨着炉火打呼。",
 	"camp_neighbors_stage.play_tea_party_celebration.toast_txt_2": "汪呜！贴着茶席摇尾巴！",
-	"rumor.wish": "听说{neighbor}今天想要「{gift}」。",
-	"rumor.favor": "{neighbor}在找人帮忙「{favor}」，办完有回礼。",
-	"rumor.new_neighbors": "营火到 Lv.{level}，{neighbor}他们就会搬来。"
+	"rumor.wish": "听说{neighbor}今天想要“{gift}”。",
+	"rumor.favor": "{neighbor}在找人帮忙“{favor}”，办完有回礼。",
+	"rumor.new_neighbors": "营火到 [[level:{level}]]，{neighbor}他们就会搬来。"
 }

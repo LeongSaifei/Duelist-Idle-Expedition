@@ -1039,7 +1039,7 @@ func render(data: Dictionary) -> void:
 			card.panel.set_nested_hovered(false)
 
 		card.title.text = str(row.name)
-		card.description.text = str(row.desc)
+		UI.set_copy(card.description, str(row.desc))
 		card.badge.apply_state(id, plaque_state, is_secret)
 
 		card.claim.visible = pending
@@ -1392,7 +1392,7 @@ func _update_stage_header(animate := false) -> void:
 
 func _label(text: String, role: StringName) -> Label:
 	var label := Label.new()
-	label.text = text
+	UI.set_copy(label, text)
 	UI.Typography.apply(label, role)
 	label.clip_text = true
 	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS

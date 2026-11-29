@@ -137,7 +137,7 @@ static func playable_neighbor_ids() -> Array[String]:
 
 
 ## 从已通关关卡与旅团名册补齐图鉴记录（用于旧档迁移与读档纠偏）。
-static func sync_from_progress(state: Dictionary, mark_unread := false) -> void:
+static func sync_from_progress(state: Dictionary) -> void:
 	var codex := ensure_state(state)
 	var monsters: Dictionary = codex.monsters
 	for stage_id in state.get("cleared", []):
@@ -146,13 +146,11 @@ static func sync_from_progress(state: Dictionary, mark_unread := false) -> void:
 			continue
 		for item in stage_monster_entries(index):
 			var visual := String(item.visual)
-			var row: Dictionary = monsters.get(visual, {"seen": false, "defeated": false, "kills": 0, "unread": false})
-			var was_defeated := bool(row.get("defeated", false))
+			var row: Dictionary = monsters.get(visual, {"seen": false, "defeated": false, "kills": 0})
+
 			row["seen"] = true
 			row["defeated"] = true
 			row["kills"] = maxi(1, int(row.get("kills", 0)))
-			if not was_defeated and mark_unread:
-				row["unread"] = true
 			monsters[visual] = row
 	var humans: Dictionary = codex.humans
 	var slots: Dictionary = state.get("slots", {})
@@ -164,21 +162,17 @@ static func sync_from_progress(state: Dictionary, mark_unread := false) -> void:
 		var visual := Data.visual_of_slot(slots, slot_id) if (not slot_id.is_empty() and slots.has(slot_id)) else Data.visual_of(archetype)
 		if visual.is_empty():
 			continue
-		var row: Dictionary = humans.get(visual, {"recruited": false, "unread": false})
-		var was_recruited := bool(row.get("recruited", false))
+		var row: Dictionary = humans.get(visual, {"recruited": false})
+
 		row["recruited"] = true
-		if not was_recruited and mark_unread:
-			row["unread"] = true
 		humans[visual] = row
 	var neighbors: Dictionary = codex.neighbors
 	var bonds := CampNpcs.ensure_state(state)
 	for npc_id in CampNpcs.all_ids():
 		if bool(bonds.entries.get(npc_id, {}).get("met", false)):
-			var nrow: Dictionary = neighbors.get(npc_id, {"met": false, "unread": false})
-			var was_met := bool(nrow.get("met", false))
+			var nrow: Dictionary = neighbors.get(npc_id, {"met": false})
+
 			nrow["met"] = true
-			if not was_met and mark_unread:
-				nrow["unread"] = true
 			neighbors[npc_id] = nrow
 
 
@@ -213,7 +207,7 @@ static func record_monster_defeated(state: Dictionary, visual_id: String, count 
 
 static func _record_monster(monsters: Dictionary, id: String, kills: int) -> bool:
 	if not monsters.has(id):
-		monsters[id] = {"seen": false, "defeated": false, "kills": 0, "unread": false}
+		monsters[id] = {"seen": false, "defeated": false, "kills": 0}
 	var row: Dictionary = monsters[id]
 	var fresh := not bool(row.get("defeated" if kills > 0 else "seen", false))
 	if kills > 0:
@@ -221,58 +215,44 @@ static func _record_monster(monsters: Dictionary, id: String, kills: int) -> boo
 		row["kills"] = int(row.get("kills", 0)) + kills
 	if fresh or kills > 0:
 		row["seen"] = true
-	if fresh:
-		row["unread"] = true
 	return fresh
 
 
-static func record_human_recruited(state: Dictionary, visual_id: String, mark_unread := true) -> bool:
+static func record_human_recruited(state: Dictionary, visual_id: String) -> bool:
 	if visual_id.is_empty():
 		return false
 	var codex := ensure_state(state)
-	var row: Dictionary = codex.humans.get(visual_id, {"recruited": false, "unread": false})
+	var row: Dictionary = codex.humans.get(visual_id, {"recruited": false})
 	var newly_recruited := not bool(row.get("recruited", false))
 	if newly_recruited:
 		row["recruited"] = true
-		row["unread"] = mark_unread
 		codex.humans[visual_id] = row
 	return newly_recruited
 
 
-static func record_neighbor_met(state: Dictionary, npc_id: String, mark_unread := true) -> bool:
+static func record_neighbor_met(state: Dictionary, npc_id: String) -> bool:
 	if npc_id.is_empty() or not CampNpcs.is_known(npc_id):
 		return false
 	var codex := ensure_state(state)
-	var row: Dictionary = codex.neighbors.get(npc_id, {"met": false, "unread": false})
+	var row: Dictionary = codex.neighbors.get(npc_id, {"met": false})
 	var newly_met := not bool(row.get("met", false))
 	if newly_met:
 		row["met"] = true
-		row["unread"] = mark_unread
 		codex.neighbors[npc_id] = row
 	return newly_met
 
 
-static func mark_read(state: Dictionary, volume: String, visual_id: String) -> bool:
-	var codex := ensure_state(state)
-	var bucket_key := "humans" if volume == "humans" else ("neighbors" if volume == "neighbors" else "monsters")
-	var bucket: Dictionary = codex[bucket_key]
-	if not bucket.has(visual_id):
-		return false
-	var row: Dictionary = bucket[visual_id]
-	if not bool(row.get("unread", false)):
-		return false
-	row["unread"] = false
-	bucket[visual_id] = row
-	return true
+static func defeated_monster_ids(state: Dictionary) -> Array[String]:
+	var data: Dictionary = state.get("codex", {}).get("monsters", {})
+	var defeated: Array[String] = []
+	for id in playable_monster_ids():
+		if bool(data.get(id, {}).get("defeated", false)):
+			defeated.append(id)
+	return defeated
 
 
 static func defeated_monster_count(state: Dictionary) -> int:
-	var codex := ensure_state(state)
-	var count := 0
-	for id in playable_monster_ids():
-		if bool(codex.monsters.get(id, {}).get("defeated", false)):
-			count += 1
-	return count
+	return defeated_monster_ids(state).size()
 
 
 static func seen_monster_count(state: Dictionary) -> int:
@@ -333,27 +313,34 @@ static func reward_label(reward: Dictionary) -> String:
 	return "、".join(parts)
 
 
+static var _collection_metrics := {
+	"monsters_defeated": defeated_monster_count,
+	"humans_recruited": recruited_human_count,
+	"neighbors_met": met_neighbor_count,
+}
+
+
+static func has_collection_metric(kind: String) -> bool:
+	return _collection_metrics.has(kind)
+
+
 static func milestone_progress(state: Dictionary, kind: String) -> int:
-	match kind:
-		"monsters_defeated": return defeated_monster_count(state)
-		"neighbors_met": return met_neighbor_count(state)
-		_: return recruited_human_count(state)
+	var handler: Callable = _collection_metrics.get(kind, Callable())
+	return int(handler.call(state)) if handler.is_valid() else 0
 
 
 static func evaluate_milestones(state: Dictionary) -> Array:
-	return _milestone_rows(ensure_state(state).claimed_milestones, {
-		"monsters_defeated": defeated_monster_count(state),
-		"humans_recruited": recruited_human_count(state),
-		"neighbors_met": met_neighbor_count(state),
-	})
+	return _milestone_rows(state, ensure_state(state).claimed_milestones, {})
 
 
-static func _milestone_rows(claimed_list: Array, counts: Dictionary) -> Array:
+static func _milestone_rows(state: Dictionary, claimed_list: Array, counts: Dictionary) -> Array:
 	var rows: Array = []
 	for entry in MILESTONES:
 		var id := String(entry.id)
 		var goal := int(entry.goal)
 		var kind := String(entry.kind)
+		if not counts.has(kind):
+			counts[kind] = milestone_progress(state, kind)
 		var raw := int(counts[kind])
 		var claimed := claimed_list.has(id)
 		var done := claimed or raw >= goal
@@ -381,7 +368,6 @@ static func snapshot(state: Dictionary, claim_reason: Callable = Callable()) -> 
 	var monsters_seen := 0
 	var monsters_defeated := 0
 	var bosses_defeated := 0
-	var unread_monsters := 0
 	for id in playable_monster_ids():
 		var saved: Dictionary = codex.monsters.get(id, {})
 		var meta: Dictionary = catalog[id]
@@ -390,14 +376,10 @@ static func snapshot(state: Dictionary, claim_reason: Callable = Callable()) -> 
 		monsters_seen += int(seen)
 		monsters_defeated += int(defeated)
 		bosses_defeated += int(defeated and bool(meta.boss))
-		var unread := bool(saved.get("unread", false)) and (seen or defeated)
-		if unread:
-			unread_monsters += 1
 		monsters_out[id] = {
 			"seen": seen,
 			"defeated": defeated,
 			"kills": int(saved.get("kills", 0)),
-			"unread": unread,
 			"playable": true,
 			"boss": bool(meta.boss),
 			"boss_title": String(meta.boss_title),
@@ -408,22 +390,16 @@ static func snapshot(state: Dictionary, claim_reason: Callable = Callable()) -> 
 		}
 	var humans_out := {}
 	var humans_recruited := 0
-	var unread_humans := 0
 	for id in playable_human_ids():
 		var saved: Dictionary = codex.humans.get(id, {})
 		var recruited := bool(saved.get("recruited", false))
 		humans_recruited += int(recruited)
-		var unread := bool(saved.get("unread", false)) and recruited
-		if unread:
-			unread_humans += 1
 		humans_out[id] = {
 			"recruited": recruited,
-			"unread": unread,
 			"playable": true,
 		}
 	var neighbors_out := {}
 	var neighbors_met := 0
-	var unread_neighbors := 0
 	var camp_lvl := int(state.get("camp", 1))
 	var bond_entries: Dictionary = CampNpcs.ensure_state(state).entries
 	for entry in CampNpcs.NPCS:
@@ -434,14 +410,10 @@ static func snapshot(state: Dictionary, claim_reason: Callable = Callable()) -> 
 		var recorded := bool(saved.get("met", false))
 		neighbors_met += int(recorded)
 		var met := recorded or bool(bond_row.get("met", false))
-		var unread := bool(saved.get("unread", false)) and met
-		if unread:
-			unread_neighbors += 1
 		var pts := int(bond_row.get("bond", 0))
 		var lvl := CampNpcs.bond_level_for(pts)
 		neighbors_out[id] = {
 			"met": met,
-			"unread": unread,
 			"playable": true,
 			"unlocked": camp_lvl >= int(entry.unlock_camp),
 			"unlock_camp": int(entry.unlock_camp),
@@ -452,10 +424,9 @@ static func snapshot(state: Dictionary, claim_reason: Callable = Callable()) -> 
 			"gifts": int(bond_row.get("gifts", 0)),
 			"stories": int(bond_row.get("stories", 0)),
 		}
-	var milestones := _milestone_rows(codex.claimed_milestones, {
+	var milestones := _milestone_rows(state, codex.claimed_milestones, {
 		"monsters_defeated": monsters_defeated, "humans_recruited": humans_recruited, "neighbors_met": neighbors_met,
 	})
-	var unread_total := unread_monsters + unread_humans + unread_neighbors
 	var result := {
 		"volumes": VOLUMES.duplicate(true),
 		"monsters": monsters_out,
@@ -470,13 +441,8 @@ static func snapshot(state: Dictionary, claim_reason: Callable = Callable()) -> 
 		"humans_total": humans_out.size(),
 		"neighbors_met": neighbors_met,
 		"neighbors_total": neighbors_out.size(),
-		"unread_monsters": unread_monsters,
-		"unread_humans": unread_humans,
-		"unread_neighbors": unread_neighbors,
-		"unread_count": unread_total,
 		"milestones": milestones,
 		"pending_milestones": 0,
-		"attention_count": unread_total,
 		"cleared_stages": (state.get("cleared", []) as Array).duplicate(),
 	}
 	for row in milestones:

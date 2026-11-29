@@ -1,0 +1,262 @@
+{
+  "roster": {
+    "mode": "count",
+    "label": "初结旅团",
+    "authorable": true
+  },
+  "party": {
+    "mode": "count",
+    "label": "五骑齐发",
+    "authorable": true
+  },
+  "cleared": {
+    "mode": "count",
+    "label": "初踏征途",
+    "authorable": true
+  },
+  "duels": {
+    "mode": "count",
+    "label": "初克强敌",
+    "authorable": true
+  },
+  "weather_types": {
+    "mode": "count",
+    "label": "观云识天",
+    "authorable": true
+  },
+  "seasons": {
+    "mode": "count",
+    "label": "四时更迭",
+    "authorable": true
+  },
+  "solar_terms": {
+    "mode": "count",
+    "label": "初识节候",
+    "authorable": true
+  },
+  "camp_days": {
+    "mode": "count",
+    "label": "岁华一轮",
+    "authorable": true
+  },
+  "festivals": {
+    "mode": "count",
+    "label": "佳节频逢",
+    "authorable": true
+  },
+  "special_events": {
+    "mode": "count",
+    "label": "四方雅集",
+    "authorable": true
+  },
+  "festival_battles": {
+    "mode": "count",
+    "label": "佳节挥锋",
+    "authorable": true
+  },
+  "synoptic_spells": {
+    "mode": "count",
+    "label": "五令风信",
+    "authorable": true
+  },
+  "seasonal_items": {
+    "mode": "count",
+    "label": "时令雅藏",
+    "authorable": true
+  },
+  "codex_monsters": {
+    "mode": "count",
+    "label": "初识百怪",
+    "authorable": true
+  },
+  "npc_met": {
+    "mode": "count",
+    "label": "初闻烟火",
+    "authorable": true
+  },
+  "npc_max_bond": {
+    "mode": "count",
+    "label": "莫逆之交",
+    "authorable": true
+  },
+  "forge_smelts": {
+    "mode": "count",
+    "label": "炭火初融",
+    "authorable": true
+  },
+  "forge_inscriptions_equipped": {
+    "mode": "count",
+    "label": "铭印落刃",
+    "authorable": true
+  },
+  "forge_doctrine_total": {
+    "mode": "count",
+    "label": "百工精研",
+    "authorable": true
+  },
+  "forge_oil_wins": {
+    "mode": "count",
+    "label": "砺刃破阵",
+    "authorable": true
+  },
+  "npc_tea_parties": {
+    "mode": "count",
+    "label": "npc_tea_parties",
+    "authorable": false
+  },
+  "npc_favors_done": {
+    "mode": "count",
+    "label": "npc_favors_done",
+    "authorable": false
+  },
+  "any_level": {
+    "mode": "count",
+    "label": "小有所成",
+    "authorable": true
+  },
+  "any_gear": {
+    "mode": "count",
+    "label": "开炉淬火",
+    "authorable": true
+  },
+  "all_level": {
+    "mode": "count",
+    "label": "齐头并进",
+    "authorable": true
+  },
+  "camp": {
+    "mode": "count",
+    "label": "薪火渐旺",
+    "authorable": true
+  },
+  "gold": {
+    "mode": "count",
+    "label": "小有积蓄",
+    "authorable": true
+  },
+  "broken": {
+    "mode": "count",
+    "label": "初破桎梏",
+    "authorable": true
+  },
+  "spec": {
+    "mode": "count",
+    "label": "道有专攻",
+    "authorable": true
+  },
+  "lone_wolf": {
+    "mode": "test",
+    "label": "独行客",
+    "authorable": true
+  },
+  "bare_hands": {
+    "mode": "test",
+    "label": "赤手空拳",
+    "authorable": true
+  },
+  "even_keel": {
+    "mode": "test",
+    "label": "步调一致",
+    "authorable": true
+  },
+  "carry": {
+    "mode": "test",
+    "label": "一人成军",
+    "authorable": true
+  },
+  "hoarder": {
+    "mode": "test",
+    "label": "仓廪实",
+    "authorable": true
+  },
+  "gambler": {
+    "mode": "test",
+    "label": "手气不错",
+    "authorable": true
+  },
+  "awakened": {
+    "mode": "test",
+    "label": "破茧",
+    "authorable": true
+  },
+  "mutual_wipe": {
+    "mode": "test",
+    "label": "同归于尽",
+    "authorable": true
+  },
+  "all_clear": {
+    "mode": "test",
+    "label": "走遍三境",
+    "authorable": true
+  },
+  "peerless": {
+    "mode": "test",
+    "label": "天选之人",
+    "authorable": true
+  },
+  "minimalist": {
+    "mode": "test",
+    "label": "精兵简政",
+    "authorable": true
+  },
+  "hearth_keeper": {
+    "mode": "test",
+    "label": "安土重迁",
+    "authorable": true
+  },
+  "storm_battle": {
+    "mode": "test",
+    "label": "风雨无阻",
+    "authorable": true
+  },
+  "moonlit_battle": {
+    "mode": "test",
+    "label": "月下试剑",
+    "authorable": true
+  },
+  "codex_factions": {
+    "mode": "test",
+    "label": "四脉伏首",
+    "authorable": true
+  },
+  "all_weathers": {
+    "mode": "test",
+    "label": "阅尽晴雪",
+    "authorable": true
+  },
+  "holiday_winter_battle": {
+    "mode": "test",
+    "label": "雪夜赠礼",
+    "authorable": true
+  },
+  "solstice_battle": {
+    "mode": "test",
+    "label": "二至论剑",
+    "authorable": true
+  },
+  "spell_battle": {
+    "mode": "test",
+    "label": "风雪兼程",
+    "authorable": true
+  },
+  "npc_pet_whisperer": {
+    "mode": "test",
+    "label": "猫狗双全",
+    "authorable": true
+  },
+  "monsters_defeated": {
+    "mode": "collection",
+    "label": "已击败魔物种类",
+    "authorable": true
+  },
+  "humans_recruited": {
+    "mode": "collection",
+    "label": "已招募人物种类",
+    "authorable": true
+  },
+  "neighbors_met": {
+    "mode": "collection",
+    "label": "已结识邻里种类",
+    "authorable": true
+  }
+}

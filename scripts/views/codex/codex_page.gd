@@ -6,7 +6,6 @@ extends Control
 
 const CharacterFoley := preload("res://scripts/views/shared/character_foley.gd")
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
-signal entry_read_requested(volume: String, visual_id: String)
 signal roster_inspect_requested(member_id: String)
 signal neighbor_visit_requested(npc_id: String)
 signal expedition_stage_requested(stage_id: String)
@@ -15,7 +14,6 @@ signal shop_requested(tab: String)
 signal forge_requested(station: String)
 signal expedition_requested()
 signal almanac_requested()
-signal return_requested(page_key: String)
 signal sound_requested(kind: String)
 
 const Canvas = preload("res://scripts/views/codex/codex_page_canvas.gd")
@@ -45,7 +43,6 @@ const FIGURE_DEPTH_SHADER = preload("res://assets/ui/shaders/codex_figure_depth.
 
 static var STAT_LABELS := Specs.STAT_LABELS
 static var CLASS_NAMES := Specs.CLASS_NAMES
-static var RETURN_LABELS := Specs.RETURN_LABELS
 const VOLUME_CYCLE = Specs.VOLUME_CYCLE
 static var VOLUME_TABS := Specs.VOLUME_TABS
 
@@ -80,17 +77,12 @@ var active_volume := CodexContract.VOLUME_MONSTERS
 var active_lineage := ""
 var rumors_expanded := false
 var active_detail_id := ""
-var return_origin := ""
 var motion_enabled := true
 var paused := false
 var daylight := Vector3.ZERO
 var _active_action := "idle"
 var _stage_cycle_actions: Array[String] = []
 var _stage_cycle_cursor := 0
-var _detail_seal_text := ""
-var _detail_seal_bg := Color("9e4232")
-var _detail_seal_fg := Color("fbf3df")
-var _detail_seal_gold := false
 var _curl_prev_hover := false
 var _curl_next_hover := false
 var _curl_prev_t := 0.0
@@ -102,23 +94,18 @@ var _turn_dir := 1
 var _turn_tween: Tween
 var _ribbon_angle := 0.0
 var _ribbon_vel := 0.0
-var _seal_ripple := 0.0
-var _seal_ripple_tween: Tween
 var _brush_progress := 1.0
 var _brush_tween: Tween
 var _spread_tween: Tween
 var _demo_one_shot := false
 var _page_tween: Tween
-var _seal_tween: Tween
 var _tab_tweens: Dictionary = {}
-var _bond_beads_level := 0
 var _last_wheel_flip_ms := -1000
 
 # 书册物理容器与外露书签
 var book_overlay: Control
 var tabs_rail: Control
 var volume_buttons: Dictionary = {}
-var volume_dots: Dictionary = {}
 
 # 常驻双页区域
 var spread_host: Control
@@ -126,8 +113,6 @@ var left_page_host: Control
 var right_page_host: Control
 
 # 左页目录控件
-var origin_back_btn: Button
-var unread_jump_btn: Button
 var volume_title_label: Label
 var tally_label: Label
 var lineage_bar: HFlowContainer
@@ -157,30 +142,16 @@ var action_bar: HBoxContainer
 var action_chips_box: HBoxContainer
 var action_chips: Dictionary = {}
 var detail_name: Label
-var detail_seal_badge: Control
-var detail_record: Label
-var detail_sub: Label
 var detail_roster_btn: Button
 var detail_visit_btn: Button
 var detail_stats_block: VBoxContainer
-var detail_stats_grid: GridContainer
-var detail_stat_values: Dictionary = {}
-var detail_mid_divider: Control
-var detail_skill_box: VBoxContainer
-var detail_skill_name: Label
-var detail_skill_desc: Label
-var detail_advice: Label
-var detail_story_box: HBoxContainer
 var detail_story: Label
-var detail_sealed_label: Label
 var detail_colophon_box: VBoxContainer
 var detail_colophon_row: HFlowContainer
-var detail_bond_beads: Control
 var stage_shadow_layer: Control
 var _stage_depth_mat: ShaderMaterial
 var _stage_shadow_tier := "collected"
 var _stage_hovered := false
-var _hover_bond_idx := -1
 var _bond_bead_rects: Array[Rect2] = []
 var _rendered_detail_key := ""
 
@@ -189,7 +160,6 @@ var almanac_spread: AlmanacSpread
 var almanac_view: Control
 var almanac_left_page: Control
 var almanac_right_page: Control
-var almanac_back_btn: Button
 var almanac_phenomena_grid: GridContainer
 
 # 地志卷专属左右对开「十大远征地域名所图会」
@@ -211,7 +181,7 @@ func _init() -> void:
 func _ready() -> void:
 	_build_ui()
 	_layout_book(false)
-	_select_volume("monsters", false, false)
+	_select_volume("monsters", false)
 	visibility_changed.connect(_on_visibility_changed)
 	resized.connect(_on_resized)
 	set_process(false)
@@ -311,10 +281,6 @@ func _animate_brush_stroke(target_btn: Button) -> void:
 			(btn_obj as Control).queue_redraw(), 0.08, 1.0, 0.14)
 
 
-func _apply_return_ribbon_skin(btn: Button) -> void:
-	Canvas._apply_return_ribbon_skin(self, btn)
-
-
 func _build_ui() -> void:
 	Canvas._build_ui(self)
 
@@ -404,23 +370,17 @@ func _draw_stage_mount_corners() -> void:
 	Canvas._draw_stage_mount_corners(self)
 
 
-func _draw_detail_seal() -> void:
-	Canvas._draw_detail_seal(self)
-
-
 func _build_almanac_goshuincho() -> void:
 	# 岁时卷专属：委托独立组件 CodexAlmanacSpread 构建左目右鉴「纯净四目观天岁时图录」（Codex 8.0）
 	almanac_spread = AlmanacSpread.new()
 	spread_host.add_child(almanac_spread)
-	almanac_spread.build(_apply_return_ribbon_skin, _apply_ink_tab_skin, _focus_ring, _hairline)
+	almanac_spread.build(_apply_ink_tab_skin, _focus_ring, _hairline)
 	almanac_spread.almanac_requested.connect(func(): almanac_requested.emit())
-	almanac_spread.return_requested.connect(_return_to_origin)
 	almanac_spread.sound_requested.connect(func(kind: String): sound_requested.emit(kind))
 	almanac_spread.page_flipped.connect(_on_almanac_spread_flipped)
 	almanac_view = almanac_spread
 	almanac_left_page = almanac_spread.left_page
 	almanac_right_page = almanac_spread.right_page
-	almanac_back_btn = almanac_spread.back_btn
 	almanac_phenomena_grid = almanac_spread.phenomena_grid
 
 
@@ -428,10 +388,9 @@ func _build_regions_spread() -> void:
 	# 地志卷专属：委托独立组件 CodexRegionsSpread 构建十大远征地域名所图会
 	regions_spread = RegionsSpread.new()
 	spread_host.add_child(regions_spread)
-	regions_spread.build(library, _apply_return_ribbon_skin, _apply_ink_tab_skin, _focus_ring, _hairline)
+	regions_spread.build(library, _apply_ink_tab_skin, _focus_ring, _hairline)
 	regions_spread.expedition_stage_requested.connect(func(stage_id: String): expedition_stage_requested.emit(stage_id))
-	regions_spread.monster_inspect_requested.connect(func(vid: String): open_entry(CodexContract.VOLUME_MONSTERS, vid, false, CodexContract.VOLUME_REGIONS))
-	regions_spread.return_requested.connect(_return_to_origin)
+	regions_spread.monster_inspect_requested.connect(func(vid: String): open_entry(CodexContract.VOLUME_MONSTERS, vid))
 	regions_spread.sound_requested.connect(func(kind: String): sound_requested.emit(kind))
 	regions_spread.page_flipped.connect(_on_regions_page_flipped)
 
@@ -440,12 +399,11 @@ func _build_items_spread() -> void:
 	# 器物卷专属：委托独立组件 CodexItemsSpread 构建百物器用图录
 	items_spread = ItemsSpread.new()
 	spread_host.add_child(items_spread)
-	items_spread.build(_apply_return_ribbon_skin, _apply_ink_tab_skin, _focus_ring, _hairline)
+	items_spread.build(_apply_ink_tab_skin, _focus_ring, _hairline)
 	items_spread.bag_requested.connect(func(item_id: String): bag_requested.emit(item_id))
 	items_spread.shop_requested.connect(func(tab: String): shop_requested.emit(tab))
 	items_spread.forge_requested.connect(func(station: String): forge_requested.emit(station))
 	items_spread.expedition_requested.connect(func(): expedition_requested.emit())
-	items_spread.return_requested.connect(_return_to_origin)
 	items_spread.sound_requested.connect(func(kind: String): sound_requested.emit(kind))
 	items_spread.page_flipped.connect(_on_items_page_flipped)
 
@@ -467,7 +425,7 @@ func set_motion_enabled(enabled: bool) -> void:
 	if items_spread != null:
 		items_spread.set_motion_enabled(enabled)
 	if not enabled:
-		for tw in [_page_tween, _seal_tween, _turn_tween, _curl_prev_tween, _curl_next_tween, _seal_ripple_tween, _brush_tween, _spread_tween]:
+		for tw in [_page_tween, _turn_tween, _curl_prev_tween, _curl_next_tween, _brush_tween, _spread_tween]:
 			if tw != null:
 				tw.kill()
 		for tw in _tab_tweens.values():
@@ -476,7 +434,6 @@ func set_motion_enabled(enabled: bool) -> void:
 		_ribbon_angle = 0.0
 		_ribbon_vel = 0.0
 		_turn_progress = 1.0
-		_seal_ripple = 0.0
 		_brush_progress = 1.0
 		_curl_prev_t = 1.0 if _curl_prev_hover else 0.0
 		_curl_next_t = 1.0 if _curl_next_hover else 0.0
@@ -486,9 +443,6 @@ func set_motion_enabled(enabled: bool) -> void:
 			detail_drawer.position.x = 0.0
 		if spread_host != null:
 			spread_host.modulate.a = 1.0
-		if detail_seal_badge != null:
-			detail_seal_badge.scale = Vector2.ONE
-			detail_seal_badge.queue_redraw()
 		if book_overlay != null:
 			book_overlay.queue_redraw()
 		queue_redraw()
@@ -543,11 +497,8 @@ func set_item_jumps(jumps: Dictionary) -> void:
 		items_spread.set_available_jumps(jumps)
 
 
-func open_item_codex(item_id := "", from_page := "") -> void:
-	if not from_page.is_empty():
-		return_origin = from_page
-		_refresh_origin_back()
-	_select_volume(CodexContract.VOLUME_ITEMS, false, false)
+func open_item_codex(item_id := "") -> void:
+	_select_volume(CodexContract.VOLUME_ITEMS, false)
 	if items_spread != null and not item_id.is_empty():
 		items_spread.focus_item(item_id, false)
 
@@ -573,10 +524,7 @@ func set_current_climate(conditions: Dictionary, active_phenomena: Array = []) -
 		almanac_spread.set_current_climate(conditions, active_phenomena)
 
 
-func open_almanac_chronicle(sub_filter := "", from_page := "") -> void:
-	if not from_page.is_empty():
-		return_origin = from_page
-		_refresh_origin_back()
+func open_almanac_chronicle(sub_filter := "") -> void:
 	_select_volume(CodexContract.VOLUME_ALMANAC, false)
 	if almanac_spread != null:
 		var target_cat := AlmanacCatalog.CAT_PHENOMENA
@@ -621,7 +569,7 @@ func render(next_presentation: Dictionary) -> void:
 			items_spread.render(presentation, false)
 	else:
 		_refresh_cards()
-		_ensure_active_selection(false)
+		_ensure_active_selection()
 		if is_detail_open():
 			_refresh_detail(true)
 
@@ -631,13 +579,6 @@ func is_detail_open() -> bool:
 
 
 func handle_escape() -> bool:
-	if not return_origin.is_empty():
-		_return_to_origin()
-		return true
-	if active_volume == CodexContract.VOLUME_ALMANAC and almanac_spread != null and almanac_spread.active_category != AlmanacCatalog.CAT_PHENOMENA:
-		active_lineage = ""
-		almanac_spread.select_category(AlmanacCatalog.CAT_PHENOMENA, true)
-		return true
 	return false
 
 
@@ -653,7 +594,7 @@ func handle_shortcut(event: InputEventKey, viewport: Viewport) -> bool:
 			cur_idx = 0
 		var step := 1 if event.keycode == KEY_E else -1
 		sound_requested.emit(CodexContract.SOUND_VOLUME_TURN)
-		_select_volume(VOLUME_CYCLE[posmod(cur_idx + step, VOLUME_CYCLE.size())], true, true)
+		_select_volume(VOLUME_CYCLE[posmod(cur_idx + step, VOLUME_CYCLE.size())], true)
 		return true
 	if active_volume == CodexContract.VOLUME_ALMANAC and almanac_spread != null:
 		match event.keycode:
@@ -706,13 +647,10 @@ func handle_shortcut(event: InputEventKey, viewport: Viewport) -> bool:
 	return false
 
 
-func open_entry(volume: String, visual_id: String, keep_origin := true, from_page := "", turn_dir := 0) -> void:
+func open_entry(volume: String, visual_id: String, turn_dir := 0) -> void:
 	var target_vol := volume if volume in ["monsters", "humans", "neighbors"] else ("neighbors" if CampNpcs.is_known(visual_id) else "monsters")
-	if not keep_origin:
-		return_origin = from_page
-		_refresh_origin_back()
 	if active_volume != target_vol:
-		_select_volume(target_vol, false, true)
+		_select_volume(target_vol, true)
 	if target_vol == "neighbors":
 		if not CampNpcs.is_known(visual_id):
 			return
@@ -734,7 +672,6 @@ func open_entry(volume: String, visual_id: String, keep_origin := true, from_pag
 	elif resolved_dir == 0:
 		resolved_dir = 1
 
-	var was_unread := _is_unread(target_vol, visual_id)
 	var state := _entry_state(target_vol, visual_id)
 	var is_blind := (state == "unseen") or (target_vol == "neighbors" and state != "recruited")
 	active_detail_id = visual_id
@@ -747,25 +684,16 @@ func open_entry(volume: String, visual_id: String, keep_origin := true, from_pag
 
 	if changed:
 		_animate_page_turn(resolved_dir)
-	if was_unread:
-		_animate_seal_stamp()
 	if book_overlay != null:
 		book_overlay.queue_redraw()
-	if was_unread:
-		sound_requested.emit("seal")
-	elif is_blind:
+	if is_blind:
 		sound_requested.emit("ema_blind_tap")
 	else:
 		sound_requested.emit("page_flip")
 
-	if was_unread:
-		entry_read_requested.emit(target_vol, visual_id)
 
 
-func close_detail(clear_origin := false) -> void:
-	if clear_origin:
-		return_origin = ""
-		_refresh_origin_back()
+func close_detail() -> void:
 	# 常驻对开「左目右鉴」下不清空右页，保持书页完整优雅
 	paused = false
 	_demo_one_shot = false
@@ -800,32 +728,6 @@ func _animate_page_turn(dir := 1) -> void:
 		if book_overlay != null:
 			book_overlay.queue_redraw(), 0.0, 1.0, 0.21)
 	_nudge_ribbon(-0.26 if _turn_dir >= 0 else 0.26)
-
-
-func _animate_seal_stamp() -> void:
-	if detail_seal_badge == null:
-		return
-	if _seal_tween != null:
-		_seal_tween.kill()
-	if _seal_ripple_tween != null:
-		_seal_ripple_tween.kill()
-	if not motion_enabled or not is_visible_in_tree():
-		detail_seal_badge.scale = Vector2.ONE
-		_seal_ripple = 0.0
-		detail_seal_badge.queue_redraw()
-		return
-	detail_seal_badge.pivot_offset = detail_seal_badge.size * 0.5
-	detail_seal_badge.scale = Vector2(1.28, 1.28)
-	_seal_tween = TweenSlots.restart_tween(self, &"seal_tween").set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_seal_tween.tween_property(detail_seal_badge, "scale", Vector2(0.95, 0.95), 0.10)
-	_seal_tween.tween_property(detail_seal_badge, "scale", Vector2.ONE, 0.12)
-
-	_seal_ripple = 1.0
-	_seal_ripple_tween = TweenSlots.restart_tween(self, &"seal_ripple_tween").set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_seal_ripple_tween.tween_method(func(v: float):
-		_seal_ripple = v
-		if detail_seal_badge != null:
-			detail_seal_badge.queue_redraw(), 1.0, 0.0, 0.32)
 
 
 func _scroll_to_active_card() -> void:
@@ -938,46 +840,7 @@ func _on_right_page_wheel(event: InputEvent) -> void:
 	accept_event()
 
 
-func _return_to_origin() -> void:
-	var target := return_origin
-	return_origin = ""
-	_refresh_origin_back()
-	if target == CodexContract.VOLUME_REGIONS:
-		sound_requested.emit(CodexContract.SOUND_VOLUME_TURN)
-		_select_volume(CodexContract.VOLUME_REGIONS, true, true)
-		return
-	if not target.is_empty():
-		sound_requested.emit("wood")
-		return_requested.emit(target)
-
-
-func clear_return_origin() -> void:
-	return_origin = ""
-	_refresh_origin_back()
-
-
-func _refresh_origin_back() -> void:
-	var has_origin := RETURN_LABELS.has(return_origin)
-	var lbl := String(RETURN_LABELS[return_origin]) if has_origin else ""
-	if origin_back_btn != null:
-		origin_back_btn.visible = has_origin
-		if has_origin:
-			origin_back_btn.text = lbl
-	if almanac_back_btn != null:
-		almanac_back_btn.visible = has_origin and active_volume == CodexContract.VOLUME_ALMANAC
-		if has_origin:
-			almanac_back_btn.text = lbl
-	if regions_spread != null and regions_spread.back_btn != null:
-		regions_spread.back_btn.visible = has_origin and active_volume == CodexContract.VOLUME_REGIONS and return_origin != CodexContract.VOLUME_REGIONS
-		if has_origin:
-			regions_spread.back_btn.text = lbl
-	if items_spread != null and items_spread.back_btn != null:
-		items_spread.back_btn.visible = has_origin and active_volume == CodexContract.VOLUME_ITEMS
-		if has_origin:
-			items_spread.back_btn.text = lbl
-
-
-func _select_volume(volume: String, clear_origin := true, animated := false) -> void:
+func _select_volume(volume: String, animated := false) -> void:
 	active_volume = volume
 	active_lineage = ""
 	rumors_expanded = false
@@ -986,9 +849,6 @@ func _select_volume(volume: String, clear_origin := true, animated := false) -> 
 	var is_alm := active_volume == CodexContract.VOLUME_ALMANAC
 	var is_reg := active_volume == CodexContract.VOLUME_REGIONS
 	var is_itm := active_volume == CodexContract.VOLUME_ITEMS
-	if clear_origin:
-		return_origin = ""
-	_refresh_origin_back()
 
 	for spec in VOLUME_TABS:
 		var vid := String(spec.id)
@@ -1057,7 +917,7 @@ func _select_volume(volume: String, clear_origin := true, animated := false) -> 
 		_rebuild_cards()
 		_refresh_header()
 		_refresh_cards()
-		_ensure_active_selection(false)
+		_ensure_active_selection()
 	if animated and motion_enabled and is_visible_in_tree():
 		_nudge_ribbon(-0.42)
 		if spread_host != null:
@@ -1071,7 +931,7 @@ func _select_volume(volume: String, clear_origin := true, animated := false) -> 
 	queue_redraw()
 
 
-func _ensure_active_selection(emit_read := false) -> void:
+func _ensure_active_selection() -> void:
 	if active_volume == CodexContract.VOLUME_ALMANAC or active_volume == CodexContract.VOLUME_REGIONS or active_volume == CodexContract.VOLUME_ITEMS:
 		return
 	var order := _current_order()
@@ -1081,7 +941,7 @@ func _ensure_active_selection(emit_read := false) -> void:
 		detail_drawer.visible = true
 		_sync_selected_cards()
 		return
-	# 优先选中第一个已收集/已遇条目，让打开图鉴右页即呈现精彩活态插画（不静默清除未读印）
+	# 优先选中第一个已收集/已遇条目，让打开图鉴右页即呈现精彩活态插画
 	var chosen := String(order[0])
 	for id in order:
 		var st := _entry_state(active_volume, String(id))
@@ -1093,8 +953,6 @@ func _ensure_active_selection(emit_read := false) -> void:
 	detail_drawer.visible = true
 	_sync_selected_cards()
 	_refresh_detail()
-	if emit_read and _is_unread(active_volume, chosen):
-		entry_read_requested.emit(active_volume, chosen)
 
 
 func _rebuild_lineage_bar() -> void:
@@ -1113,16 +971,8 @@ func _refresh_header() -> void:
 	VolumePresenter._refresh_header(self)
 
 
-func _jump_to_next_unread() -> void:
-	VolumePresenter._jump_to_next_unread(self)
-
-
 func _entry_state(volume: String, id: String) -> String:
 	return VolumePresenter._entry_state(self, volume, id)
-
-
-func _is_unread(volume: String, id: String) -> bool:
-	return VolumePresenter._is_unread(self, volume, id)
 
 
 func _plate_serial_of(volume: String, id: String) -> int:
@@ -1175,7 +1025,7 @@ func _step_detail(delta: int) -> void:
 	if idx < 0:
 		idx = 0
 	var target := order[posmod(idx + delta, order.size())]
-	open_entry(active_volume, target, true, "", 1 if delta >= 0 else -1)
+	open_entry(active_volume, target, 1 if delta >= 0 else -1)
 
 
 func _toggle_stage_playback() -> void:
@@ -1311,23 +1161,6 @@ func _signature_action_name(id: String) -> String:
 
 func _refresh_detail(preserve_stage := false) -> void:
 	EntryPresenter._refresh_detail(self, preserve_stage)
-
-
-func _on_bond_beads_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion:
-		var mm := event as InputEventMouseMotion
-		var next_idx := -1
-		for i in _bond_bead_rects.size():
-			if _bond_bead_rects[i].has_point(mm.position):
-				next_idx = i
-				break
-		if next_idx != _hover_bond_idx:
-			_hover_bond_idx = next_idx
-			detail_bond_beads.queue_redraw()
-
-
-func _draw_neighbor_bond_beads() -> void:
-	Canvas._draw_neighbor_bond_beads(self)
 
 
 func _update_grid_columns() -> void:

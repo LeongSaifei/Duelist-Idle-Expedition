@@ -348,7 +348,8 @@ class ShelfGoodsTile extends MotionGuard.HoverButton:
 			var price_pos := Vector2(tag_r.get_center().x, tag_r.position.y + 34.0)
 			if not unlocked:
 				var requirement := GameText.shop_bag_ui("shop_craft_chrome.draw.p_txt_2") % camp_req
-				draw_string(fc, price_pos - Vector2(fc.get_string_size(requirement, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x * 0.5, 0), requirement, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.MUTED)
+				var requirement_width := Typography.text_width(fc, requirement, 11)
+				Typography.draw_text(self, fc, price_pos - Vector2(requirement_width * 0.5, 0), requirement, 11, UI.MUTED)
 			else:
 				ShopCraftChrome.draw_gold_amount(self, price_pos, fc, GameText.shop_bag_ui("shop_craft_chrome.draw.p_txt_3") % price, 11, UI.SEAL)
 				var o_txt := GameText.shop_bag_ui("shop_craft_chrome.draw.o_txt") % owned

@@ -4,7 +4,7 @@
 
 本规范确立《远征旅团》全游戏唯一权威术语词典与文案接口约定，覆盖代码模型、界面视图、场景文案、数据图录与项目文档。
 
-- **运行时术语唯一真相源**：[glossary.gd](../scripts/contracts/glossary.gd)（纯静态契约，零视图依赖、零磁盘 I/O）
+- **公共术语与淘汰词**在 [terms.json](../data/terms.json) 维护。实体名称由所属业务记录提供，[Glossary](../scripts/contracts/glossary.gd) 负责统一读取。
 - **运行时文案格式唯一真相源**：[copy_format.gd](../scripts/contracts/copy_format.gd)（等级、数量、符号、资材包与按钮长度契约）
 - **运行时文案**按用途维护在 [data/copy](../data/copy/)。共用说明沿用 `CopyCatalog` 接口。
 - **角色登记**：[data/characters.json](../data/characters.json) 直接供游戏读取。
@@ -44,7 +44,7 @@
 
 <!-- glossary:resources:end -->
 
-> **内联图标防误伤约定**：`ResourceText` 统一读取 `Glossary.RESOURCES` 与 `Glossary.resource_regex_pattern()`，自动排除珍玩「琥珀挂坠」等含资材字的复合专名（庭院柴犬正式名亦已避撞定为「小珀」），避免误转为资材图标。
+> **内联图标防误伤约定**：`ResourceText` 统一读取 `Glossary.RESOURCES` 与 `Glossary.resource_regex_pattern()`，自动排除珍玩「琥珀挂坠」等含资材字的复合专名（庭院柴犬正式名亦已避撞定为「小麦」），避免误转为资材图标。
 
 ### 2. 角色与职业
 
@@ -87,7 +87,7 @@
 
 <!-- glossary:pages:end -->
 
-- **同词辨义**：锻造坊是场所，角色穿戴的物品称装备，JSON 用 `[[term:EQUIPMENT_NAME]]`。功绩和演武仍可用于描述事迹和习武，也可出现在既有专名中。阿铃的正式称号保留「万屋女将」。
+- **同词辨义**：锻造坊是场所，角色穿戴的物品称装备，JSON 用 `[[term:EQUIPMENT_NAME]]`。功绩和演武仍可用于描述事迹和习武，也可出现在既有专名中。铃子的正式称号保留「万屋女将」。
 - **语义区分**：聚落整体称 **营地**，核心建筑与室内总览称 **本阵**，等级扩建核心称 **营火**；成员集合称 **旅团**，名册称 **花名册**。
 - **迎新帖常驻地址**由 `Glossary.camp_venue_name()` 按作息场所 ID 引用本表中的正式页面或厅名。
 - **本阵通俗表达约定**：扩建预览称 **蓝图 / 当前**（~~普请蓝图~~、~~现貌~~）、上限状态称 **当前上限已满**（~~本境已筑成~~）、招贤按钮称 **招募**（~~聘~~）、成员产出称 **产出**（~~入帐产出~~）、无人可招称 **暂无可招募成员**（~~群贤皆已归帐~~）、节日交互称 **节庆祈福**（~~岁时礼仪~~）、每日互动次数在悬停提示写作 **今日互动次数（茶兴） 余 N/M**；NPC 互动按钮统一走 `CampNpcs.action_plain_ui()` 白话短称（**打招呼 / 再聊聊 / 玩一局 / 逗逗它 / 送礼 / 心愿送礼 / 送礼盒 / 帮个忙 / 请喝一杯 / 请教 / 打听消息 / 领御守 / 领信物 / 看档案 / 叫醒 / 围炉煮茶**），严禁只放生僻四字文言且缺少悬停说明。
@@ -133,12 +133,12 @@
 
 | 等级 | 门槛 | 称号 | 淘汰词 |
 | --- | --- | --- | --- |
-| Lv.0 | 0 | **初见** | ~~萍水相逢~~ |
-| Lv.1 | 20 | **初识** | — |
-| Lv.2 | 50 | **熟络** | — |
-| Lv.3 | 100 | **知交** | — |
-| Lv.4 | 180 | **莫逆** | — |
-| Lv.5 | 300 | **挚友** | ~~营地挚友~~、~~契友~~ |
+| Lv 0 | 0 | **初见** | ~~萍水相逢~~ |
+| Lv 1 | 20 | **初识** | — |
+| Lv 2 | 50 | **熟络** | — |
+| Lv 3 | 100 | **知交** | — |
+| Lv 4 | 180 | **莫逆** | — |
+| Lv 5 | 300 | **挚友** | ~~营地挚友~~、~~契友~~ |
 
 <!-- glossary:bonds:end -->
 
@@ -292,41 +292,41 @@ NPC 的日程与互动见 [营地邻里](gameplay/CAMP_NPCS.md)。
 
 | 邻里 ID | 姓名 | 头衔 |
 | --- | --- | --- |
-| `innkeeper_osuzu` | 阿铃 | 万屋女将 |
+| `innkeeper_osuzu` | 铃子 | 万屋女将 |
 | `blacksmith_genzo` | 源藏 | 炉火铁匠 |
-| `storyteller_soan` | 宗安翁 | 说书长者 |
+| `storyteller_soan` | 宗安 | 说书长者 |
 | `shrine_kaede` | 枫 | 守阁巫女 |
-| `child_komame` | 小豆 | 风车童子 |
+| `child_komame` | 豆太 | 风车童子 |
 | `watchman_tetsuzo` | 铁造 | 巡夜更夫 |
 | `pet_mikan` | 蜜柑 | 檐下橘猫 |
-| `pet_kohaku` | 小珀 | 庭院柴犬 |
+| `pet_kohaku` | 小麦 | 庭院柴犬 |
 | `tea_maiden_hotaru` | 萤 | 茶屋花娘 |
 | `monk_genkai` | 玄海 | 云游行僧 |
 | `herbalist_chizuru` | 千鹤 | 町街药师 |
 | `drummer_raizo` | 雷藏 | 演武鼓手 |
 | `carpenter_tatsukichi` | 辰吉 | 本阵栋梁 |
 | `child_koume` | 小梅 | 捕萤童女 |
-| `steward_kurobe` | 九郎兵卫 | 本阵管事 |
+| `steward_kurobe` | 九郎 | 本阵管事 |
 | `well_goro` | 五郎 | 汲水伙计 |
-| `neighbor_oharu` | 阿春 | 织布邻妇 |
-| `tea_elder_moku` | 茂久翁 | 长椅茶客 |
-| `story_child_kanta` | 勘太 | 听书小童 |
+| `neighbor_oharu` | 春奈 | 织布邻妇 |
+| `tea_elder_moku` | 茂吉 | 长椅茶客 |
+| `story_child_kanta` | 康太 | 听书小童 |
 | `forge_hand_shinta` | 新太 | 运矿学徒 |
 | `sparrer_kenji` | 健司 | 演武剑手 |
 | `snow_worker_yohei` | 与平 | 铲雪壮工 |
-| `snow_child_yuki` | 阿雪 | 堆雪童子 |
+| `snow_child_yuki` | 雪乃 | 堆雪童子 |
 | `leaf_woman_akine` | 秋音 | 扫叶清妇 |
 | `taiko_master_jin` | 仁助 | 擂鼓师兄 |
-| `herb_grandma_sae` | 佐江婆 | 晒药采娘 |
-| `bellows_boy_toru` | 彻 | 司炉学童 |
+| `herb_grandma_sae` | 佐江 | 晒药采娘 |
+| `bellows_boy_toru` | 彻也 | 司炉学童 |
 | `arena_kid_ryota` | 良太 | 演武学童 |
 | `market_woman_kayo` | 加代 | 市集货娘 |
 | `guard_toranosuke` | 虎之助 | 本阵门卫 |
 | `lantern_ayane` | 绫音 | 提灯巫女 |
-| `arena_master_gan` | 岩翁 | 道场宗师 |
-| `wandering_monk_ku` | 空海师 | 苦行禅师 |
+| `arena_master_gan` | 岩吉 | 道场宗师 |
+| `wandering_monk_ku` | 空海 | 苦行禅师 |
 | `banner_man_kage` | 景胜 | 掌旗武士 |
-| `noble_lady_fuji` | 藤夫人 | 雅席贵妇 |
+| `noble_lady_fuji` | 藤乃 | 雅席贵妇 |
 | `festival_child_maru` | 小丸 | 祭典欢童 |
 
 <!-- glossary:neighbors:end -->
@@ -379,7 +379,7 @@ NPC 的日程与互动见 [营地邻里](gameplay/CAMP_NPCS.md)。
 | **图鉴六卷**（`CodexContract`） | **魔物卷 / 人物卷 / 邻里卷 / 器物卷 / 地志卷 / 岁时卷** | 收集三阶态：魔物/人物/邻里称 **未遇见 / 已遇见 / 已收录**；器物卷称 **未拥有 / 曾拥有 / 已拥有**；地志卷称 **未探索 / 探索中 / 已通关** |
 | **功绩阁六目分类**（`AchievementContract`） | **全部 / 初立营盘 / 锻兵修习 / 远行千里 / 岁时风物 / 秘闻** | 未解锁秘闻统一遮蔽为 `？？？` / `做到之后才会显现` |
 | **历书与岁时气候** | 时间制称 **营历**（现实 20 分钟 = 营历 1 日）；祈天称 **晴天娃娃**（祈晴 / 祈雨）；多日气候称 **季候锋面**（樱吹雪 / 梅雨 / 台风 / 寒潮 / 大雪封山）；天象提示称 **岁时风物笺**；离线结算称 **归营围炉** | — |
-| **NPC 对话框与互动**（`CampNpcs.action_plain_ui()`） | 随身小茶托左顶栏只显 **纯净姓名 + 5 枚情谊点 + `Lv.N`**（不拼冗长 `姓名 · 职业`）；互动体力称 **茶兴**（悬停必注 `今日互动次数（茶兴）`） | 悬停任何互动器物必由 `Artifacts.draw_action_slip()` 展示白话说明 + 像素消耗 |
+| **NPC 对话框与互动**（`CampNpcs.action_plain_ui()`） | 随身小茶托左顶栏只显 **纯净姓名 + 5 枚情谊点 + `Lv N`**（不拼冗长 `姓名 · 职业`）；互动体力称 **茶兴**（悬停必注 `今日互动次数（茶兴）`） | 悬停任何互动器物必由 `Artifacts.draw_action_slip()` 展示白话说明 + 像素消耗 |
 
 ---
 
@@ -397,8 +397,8 @@ NPC 的日程与互动见 [营地邻里](gameplay/CAMP_NPCS.md)。
 
 | 场景 | 规范格式 | 接口调用 | 正例 / 反例 |
 | --- | --- | --- | --- |
-| 角色/营火等级 | 统一 `Lv.N`（场景木匾牌除外） | `CopyFormat.level(5)` | `Lv.5`（禁 `LV.5`、`Lv 5`） |
-| 装备强化等级 | 居所卷宗用 `Lv.N`，其他使用通用 `+N` 格式的界面沿用原格式 | `CopyFormat.level(3)` / `CopyFormat.gear_level(3)` | `Lv.3` / `+3` |
+| 按钮、正文、角色与营火等级 | 统一 `Lv N`，大小写固定，间距由排版接口提供 | `CopyFormat.level(5)` / JSON `[[level:5]]` | `Lv 5` |
+| 装备强化等级 | 居所卷宗用 `Lv N`，其他使用通用 `+N` 格式的界面沿用原格式 | `CopyFormat.level(3)` / `CopyFormat.gear_level(3)` | `Lv 3` / `+3` |
 | 实体刀铭名称 | 基础名后直接接 `I`、`II` 或 `III` | `CopyFormat.inscription_name("疾风铭", 1)` | `疾风铭I` |
 | 中文句中计数 | 阿拉伯数字与前后汉字各留一个半角空格 | 文案模板 | `欢迎 4 位新邻里` |
 | 数量 / 次数 | 乘号 `×`（U+00D7） | `CopyFormat.count(4)` | `×4`（禁 `x4`、`*4`） |
@@ -408,8 +408,10 @@ NPC 的日程与互动见 [营地邻里](gameplay/CAMP_NPCS.md)。
 | 精确大数 | 三位逗号分隔 | `CopyFormat.amount_exact(123456)` | `123,456` |
 | 紧凑大数 | `K / M / B / T` | `CopyFormat.amount_compact(12500)` | `12.5K`（悬停展示精确值） |
 | 资材集合 | 严守 `Glossary.RESOURCE_ORDER` | `CopyFormat.resource_bundle(dict)` | `金币 100 星尘 3 琥珀 2` |
-| 成员状态签 | 等级 + 队伍名 | `CopyFormat.member_status(8, 0)` | `Lv.8 甲队` |
+| 成员状态签 | 等级 + 队伍名 | `CopyFormat.member_status(8, 0)` | `Lv 8 甲队` |
 | 按钮文案 | 单动作 ≤ 4 字（上限 6 字） | `CopyFormat.is_concise_button(s)` | `再战`、`出征`、`铭刻`（理由放副注或提示） |
+
+玩家可见文案用中文双引号“”，嵌套引用用单引号‘’。对白、图鉴和说明遵循同一规则，动态整句引用用 `CopyFormat.quote()`。编辑器和术语检查会拦截玩家文案中的直角引号。
 
 玩家可见文案禁用中圆点（`U+00B7`）。JSON 固定模板在并列内容间直接使用一个 `U+2004`，保留格式占位符、图标和换行。脚本拼接两项时用 `CopyFormat.meta(a, b)`，多项用 `CopyFormat.join_meta(parts)`。接口会去除字段首尾空白并跳过空项。读取旧版并列文本时，旧中圆点和旧窄空格（`U+2009`）连同两边的横向空白统一成当前分隔符。游戏窗口标题走词典与文案目录，项目配置里的历史应用名用于定位原有存档目录。
 
@@ -426,18 +428,18 @@ NPC 的日程与互动见 [营地邻里](gameplay/CAMP_NPCS.md)。
 1. **新增或改名系统名词**：资材、职业、页面/建筑/室内子厅/工位、队伍编制、品质档位、图鉴分卷、功绩分类、气候/节庆/系统专名；
 2. **新增或改名实体条目**：行囊/商铺物品、刀铭、战备药油、工坊技艺、珍玩套组、挚友信物、营地邻里及其头衔、远征地域、角色/魔物正式名；
 3. **新增或改写跨处复用的说明/引导/反馈文案**：操作指南、空态提示、拦截原因、弹窗文案、物品/材料/锻件描述、NPC 互动短称与悬停说明；
-4. **淘汰旧词**：任何被替换的旧叫法都应登记进 `Glossary.RETIRED_TERMS`，由门禁防止后续提交或合并把旧词带回仓库。
+4. **淘汰旧词**：在 `data/terms.json` 登记被替换的旧称。运行时的 `Glossary.RETIRED_TERMS` 和文档检查读取同一份规则。
 
 ### 2. 「三同步」强制落地步骤
 
-1. **先改运行时唯一真相源（代码侧）**：
-   - 系统与实体术语 → 更新 [glossary.gd](../scripts/contracts/glossary.gd)（同步 `RETIRED_TERMS` 与 `validate_self()`）；
+1. **先改术语或文案的源数据**
+   - 公共术语和淘汰词更新 [terms.json](../data/terms.json)。物品、邻里、信物、角色、锻件和节庆的名称随各自记录编辑。
    - 数字、符号与按钮格式 → 复用或扩展 [copy_format.gd](../scripts/contracts/copy_format.gd)；
    - 通俗说明、引导与反馈写入 [data/copy](../data/copy/) 对应的 JSON，保持短句，单条非指南文案 ≤ 75 字；
    - 角色正式名、职业和魔物族群 → 只修改 [data/characters.json](../data/characters.json) 后运行 `python3 tools/check_characters.py`。
 2. **再同步权威文档与业务文档（文档侧）**：
-   - 运行 `python3 tools/check_glossary.py --write-docs`，由源码重新生成本页带标记的表格。说明段落按需更新；
-   - 同步更新相关玩法文档、界面文档、[版本说明](RELEASE_NOTES.md) 与 [工程目录](development/project-structure.md)，确保文档中的名称、数量与存档版本号与源码 100% 一致。
+   - 运行 `python3 tools/check_glossary.py --write-docs`，从源数据重新生成本页带标记的表格。说明段落按需更新；
+   - 同步更新受影响的玩法、界面或开发文档。交付摘要见[版本说明](RELEASE_NOTES.md)。
 3. **最后过自动化防漂移门禁（验收侧）**：
 
 CI 在每次 push 和 PR 上检查生成表以及现行 Markdown。词典中登记过的旧称和错称会报出文件、行号和建议写法。普通文档里需要绑定到具体页面、物品或术语 ID 的名称，可在加粗或中文引号后加隐藏标记。CI 会检查标记前的文字是否与 ID 的正式名一致，包括词典尚未登记的错字。
@@ -447,7 +449,7 @@ CI 在每次 push 和 PR 上检查生成表以及现行 Markdown。词典中登�
 「锻造坊」<!-- term:PAGE_NAMES/forge -->
 ~~~
 
-本页的术语表由命令生成。新增已知错称或更换术语时，同步更新 `Glossary.RETIRED_TERMS`。
+提交前检查生成结果和普通文档用词。
 
 ```sh
 python3 tools/check_glossary.py --docs

@@ -47,8 +47,6 @@ func run() -> void:
  var upgrade: Button=game.refs.upgrade;var forge: Button=game.refs.forge
  check(browser.journal_view.actions.is_ancestor_of(upgrade) and browser.journal_view.actions.is_ancestor_of(forge),"original model-bound actions live in the fixed footer")
  check(not forge.is_visible_in_tree() and upgrade.is_visible_in_tree(),"archive exposes one primary operation")
- check(game.refs.hero_skill is RichTextLabel and game.refs.hero_skill.fit_content and not game.refs.hero_skill.scroll_active and game.refs.hero_skill.size.y>=game.refs.hero_skill.get_content_height(),"overview skill reserves its complete wrapped text height without an inner scrolling control")
- check(browser.journal_view.scroll.get_global_rect().encloses(game.refs.hero_skill.get_global_rect()),"standard residence shows the complete skill description above its fixed action area")
  var level_before: int=model.member_by_id("knight").level
  var gold_before: int=model.state.gold;var cost: int=Data.level_cost(model.member_by_id("knight"))
  check(game.refs.upgrade_preview.is_visible_in_tree() and game.refs.upgrade_preview.source_text.contains(str(cost)) and not browser.balance.visible,"archive exposes its real next-level price in the footer without a duplicate inventory row")
@@ -75,7 +73,7 @@ func run() -> void:
  var amount: int=Data.forge_amount(model.member_by_id("knight"));cost=Data.forge_gold_cost(model.member_by_id("knight"))
  await activate(forge)
  check(model.member_by_id("knight").gear==gear_before+1 and model.state.gold==gold_before-cost and model.state.materials.iron==iron_before-amount,"keyboard forging charges the selected member's gold and iron exactly once")
- check(browser.equipment_readout.text.ends_with("Lv.1") and game.refs.forge==forge,"equipment refresh preserves the action and updates the enhancement readout")
+ check(browser.equipment_readout.text.ends_with("Lv 1") and game.refs.forge==forge,"equipment refresh preserves the action and updates the enhancement readout")
  for window_size in [Vector2i(1120,700)]:
   game.management_window.size=window_size;await frame()
   for index in [0,1]:
@@ -90,7 +88,6 @@ func run() -> void:
     check(game.refs.forge_preview.is_visible_in_tree() and viewport.encloses(game.refs.forge_preview.get_global_rect()) and game.refs.forge_preview.source_text.contains("铁锭"),"equipment cost stays visible beside the preview")
    if index==0:
     browser.journal_view.scroll.scroll_vertical=99999;await frame()
-    check(game.refs.hero_skill.get_global_rect().end.y<=browser.journal_view.scroll.get_global_rect().end.y+1,"scrolling the dossier reaches the final line of the skill at %s"%window_size)
    check(browser.journal_view.get_global_rect().end.x<=viewport.end.x+1,"dossier fits the window width")
  var funded_gold: int=model.state.gold
  var training_need: int=Data.level_cost(model.member_by_id("knight"))

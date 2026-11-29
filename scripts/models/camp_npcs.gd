@@ -14,7 +14,7 @@ const Keepsakes = preload("res://scripts/models/camp_npc_keepsakes.gd")
 const Lines = preload("res://scripts/models/camp_npc_lines.gd")
 
 const BOND_THRESHOLDS := [0, 20, 50, 100, 180, 300]
-const BOND_TITLES := Glossary.BOND_TITLES
+static var BOND_TITLES: Array[String] = Glossary.BOND_TITLES
 const GROUPS := ["町民", "匠师", "长者", "灵伴"]
 const UNLOCK_TIERS := [1, 6, 12, 21, 30]
 
@@ -50,19 +50,9 @@ const DAILY_TOKEN_CAP := 3
 static var VENUES: Dictionary = Catalog.table("camp_npcs", "venues", Catalog.EMPTY_DICTIONARY)
 static var _toast_profiles: Dictionary = Catalog.table("camp_npcs", "toast_profiles", Catalog.EMPTY_DICTIONARY)
 static var _lesson_profiles: Dictionary = Catalog.table("camp_npcs", "lesson_profiles", Catalog.EMPTY_DICTIONARY)
-static var _npc_lessons: Dictionary = Catalog.table("camp_npcs", "npc_lessons", Catalog.EMPTY_DICTIONARY)
 static var _rumor_fallbacks: Array = Catalog.table("camp_npcs", "rumor_fallbacks", Catalog.EMPTY_ARRAY)
+static var _venue_defaults: Dictionary = Catalog.table("camp_npcs", "venue_defaults", Catalog.EMPTY_DICTIONARY)
 
-## 14 位邻里与灵伴的四时辰日常活动路径（晨 morning / 昼 midday / 暮 evening / 夜 night）
-## 每位角色都拥有连贯的营地动线，使土藏库房、招贤茶寮、居所町家、道场与本阵庭院随时都有鲜活邻里出入。
-static var ROUTINES: Dictionary:
-	get:
-		return Catalog.table("camp_npcs", "routines", Catalog.EMPTY_DICTIONARY)
-
-## 场所专属差异化交互库：同一位邻里在不同建筑会给出截然不同的动作名、情境台词与物资回礼！
-static var VENUE_INTERACTIONS: Dictionary:
-	get:
-		return Catalog.table("camp_npcs", "venue_interactions", Catalog.EMPTY_DICTIONARY)
 ## 每位达到 Lv.3「知交」的邻里带来 +2% 营地基础金币/木材产出暖意加成（上限 +20%，纯正向）。
 const BOND_BLESSING_PER_FRIEND := 0.02
 const BOND_BLESSING_CAP := 0.20
@@ -74,28 +64,9 @@ const GENEROUS_LEVEL := 4
 const GENEROUS_REWARD_MULT := 2
 const GENEROUS_VERBS := ["venue", "play", "toast", "lesson", "moment"]
 
-static var _npcs_merged: Array = []
-static var _npc_index: Dictionary = {}
 static var NPCS: Array:
 	get:
-		if _npcs_merged.is_empty():
-			_npcs_merged.append_array(BASE_NPCS)
-			_npcs_merged.append_array(Ext.EXTRA_NPCS)
-		return _npcs_merged
-
-static var BASE_NPCS: Array:
-	get:
-		return Catalog.table("camp_npcs", "base", Catalog.EMPTY_ARRAY)
-
-## 邻里雅玩小戏（每人每营历日限 1 次，免费游玩，纯正向情谊 + 小额回礼，丰富日常互动感）。
-static var PLAY_GAMES: Dictionary:
-	get:
-		return Catalog.table("camp_npcs", "play_games", Catalog.EMPTY_DICTIONARY)
-
-## 每日茶亭小托付（每营历日随机 2 位已解锁邻里发布以物易物 / 暖心小委托，+22 情谊并回赠实用物资）。
-static var DAILY_FAVORS: Dictionary:
-	get:
-		return Catalog.table("camp_npcs", "daily_favors", Catalog.EMPTY_DICTIONARY)
+		return Catalog.table("camp_npcs", "neighbors", Catalog.EMPTY_ARRAY)
 
 
 static func all_ids() -> Array[String]:
@@ -106,10 +77,7 @@ static func all_ids() -> Array[String]:
 
 
 static func npc_of(id: String) -> Dictionary:
-	if _npc_index.is_empty():
-		for entry in NPCS:
-			_npc_index[String(entry.id)] = entry
-	return _npc_index.get(id, {})
+	return Catalog.neighbor(id)
 
 
 static func is_known(id: String) -> bool:
@@ -440,12 +408,7 @@ static func home_venue_of(id: String) -> String:
 
 
 static func _routine_of(id: String) -> Dictionary:
-	if ROUTINES.has(id):
-		return ROUTINES[id]
-	var entry := npc_of(id)
-	if entry.has("routine") and entry.routine is Dictionary:
-		return entry.routine
-	return {}
+	return npc_of(id).get("routine", {})
 
 
 static func is_valid_venue(venue_id: String) -> bool:
@@ -536,12 +499,7 @@ static func venue_interaction_spec(id: String, venue_id: String) -> Dictionary:
 	var v_meta: Dictionary = VENUES.get(venue_id, VENUES["courtyard"])
 	var entry := npc_of(id)
 	var v_acts: Dictionary = entry.get("venue_acts", {})
-	var spec: Dictionary = {}
-	if v_acts.has(venue_id):
-		spec = v_acts[venue_id]
-	else:
-		var v_map: Dictionary = VENUE_INTERACTIONS.get(venue_id, {})
-		spec = v_map.get(id, v_map.get("_default", {}))
+	var spec: Dictionary = v_acts.get(venue_id, _venue_defaults.get(venue_id, {}))
 	var bond_amt := int(v_meta.get("bond", VENUE_BOND))
 	return {
 		"venue_id": venue_id,
@@ -632,21 +590,11 @@ static func _roll_reward_preview(caption: String, detail: String, spec: Dictiona
 
 
 static func play_spec_of(id: String) -> Dictionary:
-	if PLAY_GAMES.has(id):
-		return PLAY_GAMES[id]
-	var entry := npc_of(id)
-	if entry.has("play") and entry.play is Dictionary:
-		return entry.play
-	return {}
+	return npc_of(id).get("play", {})
 
 
 static func favor_spec_of(id: String) -> Dictionary:
-	if DAILY_FAVORS.has(id):
-		return DAILY_FAVORS[id]
-	var entry := npc_of(id)
-	if entry.has("favor") and entry.favor is Dictionary:
-		return entry.favor
-	return {}
+	return npc_of(id).get("favor", {})
 
 
 ## Deterministic-fair micro-game roll (pure-positive: ~40% great +16 / ~60% good +12, zero save-scum drift).
@@ -695,9 +643,9 @@ static func roll_toast_outcome(id: String, current_day: int, prior_count: int) -
 
 
 static func lesson_spec_of(id: String) -> Dictionary:
-	if _npc_lessons.has(id):
-		return _npc_lessons[id].duplicate(true)
 	var entry := npc_of(id)
+	if entry.has("lesson"):
+		return entry.lesson.duplicate(true)
 	var group := String(entry.get("group", "町民"))
 	var arch := String(entry.get("archetype", "man"))
 	var profile := "default"
@@ -1212,13 +1160,9 @@ static func has_daily_wish(id: String, current_day: int, camp_level: int) -> boo
 	return daily_wish_ids(current_day, camp_level).has(id)
 
 
-## 个人天时共赏表：核心 14 人写在 BASE_NPCS.moments，扩建 22 人集中维护于 Ext.EXTRA_MOMENTS。
+## 个人天时共赏由邻里记录提供。
 static func personal_moments_of(id: String) -> Dictionary:
-	var entry := npc_of(id)
-	var own: Dictionary = entry.get("moments", {})
-	if not own.is_empty():
-		return own
-	return Ext.EXTRA_MOMENTS.get(id, {})
+	return npc_of(id).get("moments", {})
 
 
 ## Resolves whether a special festival, weather, or phenomenon shared moment is currently available for this NPC.
@@ -1639,12 +1583,3 @@ static func snapshot(state: Dictionary, camp_level: int, current_day: int, env :
 		"total_interactions": total_interactions(read_state),
 		"daily_tokens_remaining": maxi(0, DAILY_TOKEN_CAP - used_today),
 	}
-
-
-static func _static_init() -> void:
-	preload("res://scripts/services/cache_registry.gd").register(clear_cache)
-
-
-static func clear_cache() -> void:
-	_npcs_merged.clear()
-	_npc_index.clear()

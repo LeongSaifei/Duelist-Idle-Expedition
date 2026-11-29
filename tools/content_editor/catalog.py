@@ -15,7 +15,7 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from check_glossary import parse_gd_dict, strip_allowed
+from check_glossary import COPY_CORNER_QUOTES_RE, strip_allowed
 from copy_terms import read_terms, resolve, supports_copy, DESCRIPTION_FIELDS
 
 SHOP = "data/bag_shop.json"
@@ -39,12 +39,7 @@ FIELD_NAMES = (
     "codex_short",
     "codex_jump",
 )
-# These handlers consume the actual item ID and require no per-item effect registration.
-SUPPLY_EFFECTS = {
-    "open_wood": "拆封获得木材",
-    "open_mats": "拆封获得材料",
-    "camp_harvest": "结算营地产出",
-}
+ITEM_EFFECTS = "data/item_effects.json"
 INTERFACE_COPY = "data/copy/interface.json"
 RARITY_KEYS = {
     "common": "item_icons.rarity_label_4",
@@ -168,29 +163,38 @@ class Catalog:
         if includes("items", "terms", "copy"):
             raw = self.read(ITEM_FILES)
             shop = json.loads(raw[SHOP])
-            item_revision = self.revision(raw)
+            shop_revision = self.revision(raw)
             if includes("items"):
+                effect_raw = self.read([ITEM_EFFECTS])
+                effect_revision = self.revision(effect_raw)
+                item_revision = self.revision({**raw, **effect_raw})
+                effects = json.loads(effect_raw[ITEM_EFFECTS])
                 copy = json.loads((self.root / INTERFACE_COPY).read_text(encoding="utf-8"))
                 result.update(item_revision=item_revision, item_schema={
                     "rarities": {key: display(copy[label]) for key, label in RARITY_KEYS.items()},
                     "jumps": {key: copy_terms[f"PAGE_NAMES/{key}"] for key in ITEM_JUMPS},
-                    "effects": SUPPLY_EFFECTS,
-                    "parameters": {"open_wood": ["amount"], "open_mats": ["amount"]},
+                    "effects": {key: spec["label"] for key, spec in effects.items() if spec["authorable"]},
+                    "specs": effects,
+                    "quantity_rules": {key: shop["rules"][key] for key in {
+                        value for spec in effects.values() for field, value in spec.get("quantity", {}).items()
+                        if field.endswith("_rule")
+                    }},
                 })
             for row in shop["items"]:
                 key = row["id"]
                 if includes("items"):
                     value = {field: row[field] for field in FIELD_NAMES if field in row}
+                    value["effect_args"] = row.get("effect_args", {})
                     value["icon_id"] = self.item_icon_id(row.get("icon_id", key))
                     records.append(dict(module="items", key=key, title=row["name"], group=row["category"],
-                                        revision=item_revision, value=value, files=ITEM_FILES))
+                                        revision=item_revision, contract_revision=effect_revision, value=value, files=(*ITEM_FILES, ITEM_EFFECTS)))
                 if includes("terms"):
                     records.append(dict(module="terms", key=key, title=row["name"], group="物品正式名",
-                                        revision=item_revision, value={"text": row["name"]}, files=[SHOP]))
+                                        revision=shop_revision, value={"text": row["name"]}, files=[SHOP]))
                 if includes("copy"):
                     records.append(dict(module="copy", key=json.dumps([SHOP, key], ensure_ascii=False),
                                         title=display(row["desc"]), group="item_descs",
-                                        revision=item_revision, value={"text": row["desc"]}, files=[SHOP]))
+                                        revision=shop_revision, value={"text": row["desc"]}, files=[SHOP]))
 
         if includes("copy"):
             for file in sorted(self.copy_files()):
@@ -207,12 +211,12 @@ class Catalog:
             stage_rows, result["stage_schema"] = stages.index(self)
             records.extend(stage_rows)
         if includes("achievements"):
-            raw = self.read([editorial.BALANCE])
+            raw = self.read([editorial.BALANCE, editorial.METRICS])
             data = json.loads(raw[editorial.BALANCE])
             result["achievement_schema"] = {
                 "revision": self.revision(raw),
                 "conditions": {
-                    row["kind"]: row["name"] for row in reversed(data["achievements"]) if row.get("kind")
+                    key: spec["label"] for key, spec in json.loads(raw[editorial.METRICS]).items() if spec["authorable"]
                 },
                 "groups": {row["id"]: row["name"] for row in data["achievement_stages"]},
             }
@@ -261,7 +265,7 @@ class Catalog:
                 raise ValueError("未知文案")
             files = [file]
         elif module in ("items", "terms"):
-            files = ITEM_FILES
+            files = ITEM_FILES + (ITEM_EFFECTS,) if module == "items" else ITEM_FILES
         else:
             raise ValueError("未知模块")
         raw = self.read(files)
@@ -314,10 +318,22 @@ class Catalog:
                     rows.append(row)
                 if row is None or value.get("id") != key:
                     raise ValueError("已发布物品的 ID 不可修改。")
-                self.update_item(row, value, creating)
+                self.update_item(row, value, data[ITEM_EFFECTS], creating)
                 row["desc"] = self.text(value["desc"], allow_terms=True)
                 params = set(re.findall(r"\{([a-zA-Z_]\w*)\}", row["desc"]))
-                supported = {"amount"} if row["use_kind"] in ("open_wood", "open_mats") else set()
+                spec = data[ITEM_EFFECTS][row["use_kind"]]
+                arguments = value.get("effect_args", {})
+                if not isinstance(arguments, dict):
+                    raise ValueError("效果参数格式无效")
+                limits = spec.get("arguments", {})
+                for name, amount in arguments.items():
+                    if name not in limits or type(amount) is not int or not limits[name]["min"] <= amount <= limits[name]["max"]:
+                        raise ValueError("效果参数取值无效：" + name)
+                if arguments:
+                    row["effect_args"] = arguments
+                else:
+                    row.pop("effect_args", None)
+                supported = set(spec["variables"])
                 if params - supported:
                     raise ValueError("说明包含当前效果无法提供的参数：" + "、".join(sorted(params - supported)))
             row["name"] = name
@@ -361,16 +377,18 @@ class Catalog:
         ):
             raise ValueError("请输入有效文字。")
         visible = value
-        if "[[term:" in value or "[[icon:" in value:
+        if "[[term:" in value or "[[icon:" in value or "[[level:" in value:
             if not allow_terms:
                 raise ValueError("此字段使用正式名或原文，请在文案模板中插入术语引用。")
             visible = resolve(value, read_terms(self.root))
+        if COPY_CORNER_QUOTES_RE.search(visible):
+            raise ValueError("游戏文案请用中文双引号“”及内层单引号‘’。")
         if HIDDEN_BOND.search(visible):
             raise ValueError("玩家可见文字不能透露情谊点数或增减量。")
-        glossary = (self.root / people.GLOSSARY).read_text(encoding="utf-8")
-        for term, replacement in parse_gd_dict(glossary, "RETIRED_TERMS").items():
+        glossary = json.loads((self.root / people.GLOSSARY).read_bytes())
+        for term, replacement in glossary["RETIRED_TERMS"].items():
             if term in strip_allowed(visible, term):
-                raise ValueError(f"请将「{term}」改用「{replacement}」。")
+                raise ValueError(f"请将“{term}”改用“{replacement}”。")
         return value
 
     def references(self, module, key):
@@ -429,7 +447,7 @@ class Catalog:
             term_id = key if module == "glossary" else f"ITEMS/{key}"
             token = f"[[term:{term_id}]]"
             files = {
-                (self.root / f) for f in (*DESCRIPTION_FIELDS, people.ALMANAC)
+                (self.root / f) for f in (*DESCRIPTION_FIELDS, people.NAMES)
             } | set((self.root / "data/copy").rglob("*.json"))
             for p in sorted(files):
                 if not p.is_file():
@@ -445,7 +463,7 @@ class Catalog:
     def item_icon_id(key):
         return key if "/" in key else "items/" + key
 
-    def update_item(self, row, v, creating=False):
+    def update_item(self, row, v, effects, creating=False):
         for k in ("camp", "buy_base", "sell_base"):
             if (
                 type(v[k]) is not int
@@ -466,7 +484,7 @@ class Catalog:
         if type(v["staple"]) is not bool:
             raise ValueError("常备商品字段无效。")
         if v["use_kind"] != row.get("use_kind") and not (
-            row["category"] == "supplies" and v["use_kind"] in SUPPLY_EFFECTS
+            row["category"] == "supplies" and effects.get(v["use_kind"], {}).get("authorable", False)
         ):
             raise ValueError("该物品不支持所选使用效果。")
         for key in ("short", "use_label", "codex_source", "codex_short"):

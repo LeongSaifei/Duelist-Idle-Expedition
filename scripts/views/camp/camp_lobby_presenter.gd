@@ -15,10 +15,10 @@ static func present(host: Control, presentation: Dictionary) -> void:
 	var free := bool(presentation.get("lobby_free", false))
 	var swap_state: Dictionary = presentation.get("lobby_refresh", {})
 	if host.swap != null:
-		host.swap.text = GameText.camp_ui("camp_lobby_presenter.present.host_swap_text") if free else GameText.camp_ui("camp_lobby_presenter.present.host_swap_text_2") % CopyFormat.amount_short_exact(cost)
-		UI.button_icon(host.swap,"refresh",16)
-		host._style_wood_plaque_button(host.swap, false)
 		host.swap.disabled = rows.is_empty() or not bool(swap_state.get("ok", false))
+		var detail := GameText.camp_ui("camp_lobby_presenter.present.swap_free") if free else (
+			GameText.camp_ui("camp_lobby_presenter.present.host_swap_text_2", true) % CopyFormat.amount_short_exact(cost))
+		host.swap_caption.set_detail(detail)
 	var signature := JSON.stringify(rows)
 	if signature == host.lobby_signature:
 		# Candidate identity can stay unchanged while money or capacity changes.
@@ -192,5 +192,5 @@ static func _update_lobby_action(presentation: Dictionary, action: Button, entry
 		var explanation: Label = action.get_meta("availability_label")
 		var shared_capacity := int(presentation.roster_count)>=int(presentation.roster_limit)
 		var shared_gold := int(presentation.get("gold",0))<int(presentation.get("recruit_cost",0))
-		explanation.text = str(offer.get("reason", entry.get("unlock_text", GameText.camp_ui("camp_lobby_presenter.update_lobby_action.fallback_reason"))))
+		UI.set_copy(explanation, str(offer.get("reason", entry.get("unlock_text", GameText.camp_ui("camp_lobby_presenter.update_lobby_action.fallback_reason")))))
 		explanation.visible = action.disabled and (not unlocked or (not shared_capacity and not shared_gold))

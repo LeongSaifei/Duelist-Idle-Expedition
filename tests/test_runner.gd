@@ -137,8 +137,13 @@ func _test_glossary_and_copy() -> void:
 	const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
 	const Names = preload("res://scripts/models/character_names.gd")
 
+	check(CopyFormat.quote("他说：“来喝茶。”") == "“他说：‘来喝茶。’”",
+		"copy: nested dialogue uses Chinese double and single quotation marks")
+	var greeting := String(CampNpcs.npc_of("child_komame").greetings.evening)
+	check(greeting.contains("铃子姐") and not greeting.contains("[[term:"),
+		"copy: neighbor dialogue resolves the current NPC name by ID")
 	var rumor := GameText.npc_dialogue("rumor.wish", {"neighbor": "甲", "gift": "乙"})
-	check(rumor.contains("甲") and rumor.contains("乙") and not rumor.contains("{"),
+	check(rumor.contains("甲") and rumor.contains("“乙”") and not rumor.contains("{"),
 		"copy: rumor substitutes the neighbor and requested gift")
 	var settings_scene := preload("res://scenes/ui/pages/settings_page.tscn").instantiate()
 	var defaults: Dictionary = preload("res://data/copy/scenes/settings_page.json").data
@@ -191,15 +196,18 @@ func _test_glossary_and_copy() -> void:
 		check(String(hero.get("job", "")) == Glossary.job_name(jid),
 			"glossary: hero archetype %s job label matches Glossary (%s)" % [jid, Glossary.job_name(jid)])
 	# CopyFormat contract checks.
-	check(CopyFormat.level(5) == "Lv.5" and CopyFormat.gear_level(3) == "+3" and CopyFormat.count(4) == "×4",
+	check(CopyFormat.level(5) == "Lv 5" and CopyFormat.gear_level(3) == "+3" and CopyFormat.count(4) == "×4",
 		"copy_format: level, gear and count follow canonical symbols")
+	check((Glossary.resolve_copy("[[level:%d]]") % 12) == "Lv 12"
+		and Glossary.resolve_copy("[[level:{level}]]").format({"level": 5}) == "Lv 5",
+		"copy_format: level templates keep positional and named placeholders")
 	check(CopyFormat.signed_int(-15, "%") == "−15%" and CopyFormat.signed_int(20, "%") == "+20%",
 		"copy_format: negative values use Unicode minus −")
 	check(CopyFormat.amount_exact(123456) == "123,456" and CopyFormat.amount_compact(12500) == "12.5K",
 		"copy_format: exact and compact number formatting")
 	check(CopyFormat.resource_bundle({"amber": 2, "gold": 100, "dust": 3}) == "金币 100 星尘 3 琥珀 2",
 		"copy_format: resource_bundle sorts strictly by Glossary.RESOURCE_ORDER")
-	check(CopyFormat.member_status(8, 0) == "Lv.8 甲队" and CopyFormat.member_status(8, -1) == "Lv.8",
+	check(CopyFormat.member_status(8, 0) == "Lv 8 甲队" and CopyFormat.member_status(8, -1) == "Lv 8",
 		"copy_format: member_status formats team suffix cleanly")
 	check(CopyFormat.join_meta(["", "锻造坊", "", "熔炉"]) == "锻造坊 熔炉",
 		"copy_format: join_meta skips empty items cleanly")
@@ -250,7 +258,7 @@ func _test_glossary_and_copy() -> void:
 		var nid := String(npc.id)
 		check(String(npc.name) == Glossary.npc_name(nid) and String(npc.title) == Glossary.npc_title(nid),
 			"glossary: NPC %s name/title match Glossary (%s %s)" % [nid, Glossary.npc_name(nid), Glossary.npc_title(nid)])
-	check(Glossary.npc_name("pet_kohaku") == "小珀" and Glossary.npc_title("innkeeper_osuzu") == "万屋女将" and Glossary.keepsake_name("ks_innkeeper_osuzu") == "木算盘",
+	check(Glossary.npc_name("pet_kohaku") == "小麦" and Glossary.npc_title("innkeeper_osuzu") == "万屋女将" and Glossary.keepsake_name("ks_innkeeper_osuzu") == "木算盘",
 		"glossary: disambiguated NPC/title/keepsake canonical terms active")
 	const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 	var copy_errors := CopyCatalog.validate_self()

@@ -39,12 +39,8 @@ class CraftButtonBox extends StyleBox:
 				_draw_room_charm(to_canvas_item, r)
 			"return_pass":
 				_draw_return_pass(to_canvas_item, r)
-			"ledger_tag":
-				_draw_ledger_tag(to_canvas_item, r)
 			"refresh_tag":
 				_draw_refresh_tag(to_canvas_item, r)
-			"cap_plaque":
-				_draw_cap_plaque(to_canvas_item, r)
 			"blueprint_scroll":
 				_draw_blueprint_scroll(to_canvas_item, r)
 			"wood_redirect":
@@ -203,67 +199,34 @@ class CraftButtonBox extends StyleBox:
 
 	func _draw_room_charm(ci: RID, r: Rect2) -> void:
 		# Sculpted Japanese 5-sided gabled hanging wooden charm ("切妻悬木器物札") for icon-first room switcher!
-		var drop := 5.0 if active else 3.0
-		if state == "pressed":
-			drop += 1.5
-		var top_y := r.position.y + drop
-		var bot_y := r.end.y - 2.0
+		var top_y := r.position.y + 4.0
+		var bot_y := r.end.y - 3.0
 		var lx := r.position.x + 2.0
 		var rx := r.end.x - 2.0
 		var cx := floorf((lx + rx) * 0.5)
-		var roof_h := 6.0
+		var shoulder_y := top_y + 6.0
+		RenderingServer.canvas_item_add_rect(ci, Rect2(cx - 1.0, r.position.y, 2.0, 5.0), Color("bfa78a"))
 
-		# Braided silk/hemp hanging cord connecting overhead cedar beam to charm apex eyelet
-		var cord_c := Color("c94933") if active else Color("d8c094")
-		RenderingServer.canvas_item_add_rect(ci, Rect2(cx - 1.0, r.position.y, 2.0, drop + 2.0), cord_c)
-		if active:
-			RenderingServer.canvas_item_add_rect(ci, Rect2(cx - 2.5, r.position.y + 1.0, 5.0, 2.0), Color("e6c26e"))
-
-		# 5-sided gabled Edo wooden charm silhouette (chamfered roof shoulders + solid cedar tablet)
-		var poly := PackedVector2Array([
-			Vector2(cx, top_y),
-			Vector2(rx, top_y + roof_h),
-			Vector2(rx, bot_y - 2.0),
-			Vector2(rx - 2.0, bot_y),
-			Vector2(lx + 2.0, bot_y),
-			Vector2(lx, bot_y - 2.0),
-			Vector2(lx, top_y + roof_h),
+		# All states use the same face silhouette. The cord and rail keep their material.
+		var face := PackedVector2Array([
+			Vector2(cx, top_y), Vector2(rx, shoulder_y), Vector2(rx, bot_y - 2.0),
+			Vector2(rx - 2.0, bot_y), Vector2(lx + 2.0, bot_y),
+			Vector2(lx, bot_y - 2.0), Vector2(lx, shoulder_y),
 		])
-		var sh := PackedVector2Array()
-		for pt in poly:
-			sh.append(pt + Vector2(0.0, 2.5))
-		RenderingServer.canvas_item_add_polygon(ci, sh, PackedColorArray([Color(0.05, 0.03, 0.01, 0.44)]))
-
-		var wood_c := Color("563c27f8") if active else (Color("3e2b1df2") if state == "normal" else (Color("573f2bf8") if state == "hover" else Color("302116fa")))
-		RenderingServer.canvas_item_add_polygon(ci, poly, PackedColorArray([wood_c]))
-
-		# Subtle carved vertical wood grain & warm inset lacquer recess behind the pixel icon
-		var inset_r := Rect2(lx + 3.0, top_y + roof_h + 2.0, (rx - lx) - 6.0, (bot_y - top_y - roof_h) - 6.0)
-		if inset_r.size.x > 6.0 and inset_r.size.y > 6.0:
-			var rec_c := Color("69492ef0") if active else (Color("483222d8") if state == "hover" else Color("332317c8"))
-			RenderingServer.canvas_item_add_rect(ci, inset_r, rec_c)
-			RenderingServer.canvas_item_add_rect(ci, Rect2(inset_r.position.x, inset_r.position.y, inset_r.size.x, 1.0), Color(0.98, 0.86, 0.62, 0.22 if active else 0.10))
-
-		# Gabled vermilion lacquer crown when active; warm sunlit bevel when idle/hover
+		var shadow := PackedVector2Array()
+		for point in face:
+			shadow.append(point + Vector2(0.0, 2.0))
+		RenderingServer.canvas_item_add_polygon(ci, shadow, PackedColorArray([Color(0.05, 0.03, 0.01, 0.44)]))
+		var ink := Color("3e2b1d")
 		if active:
-			var roof_poly := PackedVector2Array([
-				Vector2(cx, top_y),
-				Vector2(rx, top_y + roof_h),
-				Vector2(rx, top_y + roof_h + 2.5),
-				Vector2(cx, top_y + 2.5),
-				Vector2(lx, top_y + roof_h + 2.5),
-				Vector2(lx, top_y + roof_h),
-			])
-			RenderingServer.canvas_item_add_polygon(ci, roof_poly, PackedColorArray([Color("b8402d")]))
-		else:
-			var rim_c := Color(0.96, 0.84, 0.60, 0.34 if state == "hover" else 0.18)
-			RenderingServer.canvas_item_add_line(ci, Vector2(lx + 1.0, top_y + roof_h), Vector2(cx, top_y + 0.5), rim_c, 1.5)
-			RenderingServer.canvas_item_add_line(ci, Vector2(cx, top_y + 0.5), Vector2(rx - 1.0, top_y + roof_h), rim_c, 1.5)
-
-		# Drilled brass eyelet ring at apex + bottom cedar thickness bevel
-		RenderingServer.canvas_item_add_rect(ci, Rect2(cx - 1.5, top_y + 3.0, 3.0, 3.0), Color("d9b057") if (active or state == "hover") else Color("a88446"))
-		RenderingServer.canvas_item_add_rect(ci, Rect2(cx - 0.5, top_y + 4.0, 1.0, 1.0), Color("24170e"))
-		RenderingServer.canvas_item_add_rect(ci, Rect2(lx + 2.0, bot_y - 2.0, (rx - lx) - 4.0, 2.0), Color(0.08, 0.05, 0.02, 0.42))
+			ink = Color("735139") if state != "hover" else Color("805b40")
+		elif state == "hover":
+			ink = Color("59402f")
+		elif state == "pressed":
+			ink = Color("503728")
+		RenderingServer.canvas_item_add_polygon(ci, face, PackedColorArray([ink]))
+		RenderingServer.canvas_item_add_rect(ci, Rect2(cx - 1.0, top_y + 3.0, 2.0, 2.0), Color("37261c"))
+		RenderingServer.canvas_item_add_rect(ci, Rect2(lx + 2.0, bot_y - 2.0, rx - lx - 4.0, 2.0), Color(0.08, 0.05, 0.02, 0.40))
 
 	func _draw_return_pass(ci: RID, r: Rect2) -> void:
 		# Pure left-chamfered cedar gate-pass ("左削归庭木札") — silhouette alone conveys return direction, zero redundant icon!
@@ -288,22 +251,6 @@ class CraftButtonBox extends StyleBox:
 		RenderingServer.canvas_item_add_rect(ci, Rect2(pr.position.x + tip, pr.position.y, pr.size.x - tip - 2.0, 1.5), Color(0.96, 0.85, 0.62, 0.30 if state == "hover" else 0.16))
 		RenderingServer.canvas_item_add_rect(ci, Rect2(pr.position.x + tip, pr.end.y - 2.0, pr.size.x - tip - 2.0, 2.0), Color(0.07, 0.04, 0.02, 0.36))
 
-	func _draw_ledger_tag(ci: RID, r: Rect2) -> void:
-		# Japanese stab-bound washi ledger tag ("和缀书脊账簿札") — spine itself is the sole icon!
-		var dy := 1.5 if state == "pressed" else (1.0 if active else 0.0)
-		var tr := Rect2(r.position + Vector2(0.0, dy), r.size - Vector2(0.0, 2.0))
-		_stepped_rect(ci, Rect2(tr.position + Vector2(0.0, 2.0), tr.size), Color(0.05, 0.03, 0.01, 0.34), 2.0)
-		var wood_c := Color("4c3625f5") if active else (Color("3f2c1ef0") if state == "normal" else (Color("563e2bf8") if state == "hover" else Color("332318fa")))
-		_stepped_rect(ci, tr, wood_c, 2.0)
-		RenderingServer.canvas_item_add_rect(ci, Rect2(tr.position.x + 2.0, tr.position.y + 2.0, 5.0, tr.size.y - 4.0), Color("d6c7a9"))
-		RenderingServer.canvas_item_add_rect(ci, Rect2(tr.position.x + 1.0, tr.position.y + 7.0, 6.0, 1.5), Color("b88d42"))
-		RenderingServer.canvas_item_add_rect(ci, Rect2(tr.position.x + 1.0, tr.end.y - 9.0, 6.0, 1.5), Color("b88d42"))
-		if active:
-			RenderingServer.canvas_item_add_rect(ci, Rect2(tr.position.x + 7.0, tr.position.y, tr.size.x - 9.0, 3.0), Color("b0402d"))
-		else:
-			RenderingServer.canvas_item_add_rect(ci, Rect2(tr.position.x + 7.0, tr.position.y, tr.size.x - 9.0, 1.5), Color(0.96, 0.85, 0.62, 0.28 if state == "hover" else 0.14))
-		RenderingServer.canvas_item_add_rect(ci, Rect2(tr.position.x + 2.0, tr.end.y - 2.0, tr.size.x - 4.0, 2.0), Color(0.07, 0.04, 0.02, 0.36))
-
 	func _draw_refresh_tag(ci: RID, r: Rect2) -> void:
 		# Clean stepped dark-cedar tag letting the single refresh icon breathe with zero extra ring clutter
 		var dy := 1.5 if state == "pressed" else 0.0
@@ -311,15 +258,6 @@ class CraftButtonBox extends StyleBox:
 		if state != "disabled":
 			_stepped_rect(ci, Rect2(tr.position + Vector2(0.0, 2.0), tr.size), Color(0.05, 0.03, 0.01, 0.34), 2.0)
 		var wood_c := Color("33251bd8") if state == "disabled" else (Color("412e20f2") if state == "normal" else (Color("58402cf8") if state == "hover" else Color("332318fa")))
-		_stepped_rect(ci, tr, wood_c, 2.0)
-		RenderingServer.canvas_item_add_rect(ci, Rect2(tr.position.x + 2.0, tr.position.y, tr.size.x - 4.0, 1.5), Color(0.96, 0.85, 0.62, 0.28 if state == "hover" else 0.14))
-		RenderingServer.canvas_item_add_rect(ci, Rect2(tr.position.x + 2.0, tr.end.y - 2.0, tr.size.x - 4.0, 2.0), Color(0.07, 0.04, 0.02, 0.34))
-
-	func _draw_cap_plaque(ci: RID, r: Rect2) -> void:
-		# Matching clean stepped cedar inlay for Tea House roster counter ("3/6" / "4/4 ›") — zero old 4-corner-dot clutter!
-		var tr := Rect2(r.position, r.size - Vector2(0.0, 2.0))
-		_stepped_rect(ci, Rect2(tr.position + Vector2(0.0, 2.0), tr.size), Color(0.05, 0.03, 0.01, 0.32), 2.0)
-		var wood_c := Color("563e2bf8") if state == "hover" else Color("3f2c1ef0")
 		_stepped_rect(ci, tr, wood_c, 2.0)
 		RenderingServer.canvas_item_add_rect(ci, Rect2(tr.position.x + 2.0, tr.position.y, tr.size.x - 4.0, 1.5), Color(0.96, 0.85, 0.62, 0.28 if state == "hover" else 0.14))
 		RenderingServer.canvas_item_add_rect(ci, Rect2(tr.position.x + 2.0, tr.end.y - 2.0, tr.size.x - 4.0, 2.0), Color(0.07, 0.04, 0.02, 0.34))
@@ -698,15 +636,17 @@ static func style_eave_tag(btn: Button, active: bool) -> void:
 
 
 static func style_room_charm(btn: Button, active: bool) -> void:
-	var top_pad := 12.0 if active else 10.0
-	var bot_pad := 5.0 if active else 7.0
-	_apply_boxes(btn, "room_charm", 8.0, top_pad, 8.0, bot_pad, active)
+	btn.add_theme_font_size_override("font_size", 12)
+	_apply_boxes(btn, "room_charm", 5.0, 11.0, 5.0, 5.0, active)
 	btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	btn.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
-	btn.add_theme_color_override("icon_normal_color", Color("fff6de") if active else Color("e6d6b8"))
-	btn.add_theme_color_override("icon_hover_color", Color("ffffff"))
-	btn.add_theme_color_override("icon_pressed_color", Color("fae4aa"))
-	btn.add_theme_color_override("icon_hover_pressed_color", Color("ffffff"))
+	btn.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	btn.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	for state in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+		btn.add_theme_color_override("icon_" + state + "_color", Color.WHITE)
+	btn.add_theme_color_override("icon_disabled_color", Color(Color.WHITE, 0.75))
+	btn.add_theme_color_override("font_disabled_color", Color("c5b7a2"))
+	for color_name in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		btn.add_theme_color_override(color_name, Color("f5ede0"))
 	btn.set_meta("camp_button_kind", "eave_tag")
 
 
@@ -718,32 +658,6 @@ static func style_return_pass(btn: Button) -> void:
 	btn.add_theme_color_override("font_hover_color", Color("fae29c"))
 	btn.add_theme_color_override("font_pressed_color", Color("f4d88c"))
 	btn.set_meta("camp_button_kind", "return_pass")
-
-
-static func style_ledger_tag(btn: Button, active: bool) -> void:
-	btn.icon = null
-	btn.add_theme_font_size_override("font_size", 12)
-	_apply_boxes(btn, "ledger_tag", 16.0, 4.0, 12.0, 5.0, active)
-	btn.add_theme_color_override("font_color", Color("fae6b2") if active else Color("f5ebd6"))
-	btn.add_theme_color_override("font_hover_color", Color("fae29c"))
-	btn.add_theme_color_override("font_pressed_color", Color("f4d88c"))
-	btn.set_meta("camp_button_kind", "ledger_tag")
-
-
-static func style_refresh_tag(btn: Button) -> void:
-	btn.add_theme_font_size_override("font_size", 12)
-	_apply_boxes(btn, "refresh_tag", 11.0, 4.0, 11.0, 5.0)
-	btn.add_theme_color_override("font_color", Color("f5ebd6"))
-	btn.add_theme_color_override("font_hover_color", Color("fae29c"))
-	btn.add_theme_color_override("font_pressed_color", Color("f4d88c"))
-	btn.add_theme_color_override("font_disabled_color", Color("8a7865"))
-	_set_dark_icon_surface(btn)
-	btn.set_meta("camp_button_kind", "refresh_tag")
-
-
-static func style_cap_plaque(panel: PanelContainer, hovered := false) -> void:
-	panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	panel.add_theme_stylebox_override("panel", _make_box("cap_plaque", "hover" if hovered else "normal", 10.0, 4.0, 10.0, 5.0))
 
 
 static func style_quiet_close(btn: Button) -> void:

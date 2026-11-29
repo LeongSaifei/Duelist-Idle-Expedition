@@ -57,7 +57,7 @@ const RECRUIT_DRAWER_W := 332.0
 @onready var visitors_tab: Button = $VerandaDock/Bar/DockActions/VisitorsTab
 @onready var store_tab: Button = $VerandaDock/Bar/DockActions/StoreTab
 @onready var drawer: PanelContainer = $Drawer
-@onready var drawer_title: Label = $Drawer/Body/DrawerHeader/DrawerTitle
+@onready var drawer_title: LevelBadge = $Drawer/Body/DrawerHeader/DrawerTitle
 @onready var drawer_close: Button = $Drawer/Body/DrawerHeader/DrawerClose
 @onready var expansion_scroll: ScrollContainer = $Drawer/Body/ExpansionScroll
 @onready var expansion: VBoxContainer = $Drawer/Body/ExpansionScroll/Expansion
@@ -102,6 +102,8 @@ var _can_expand := false
 var _visitor_count := 0
 var _recruit_invite_qty := 0
 var invite_tea_btn: Button
+var swap_caption: Control
+var invite_caption: Control
 var next_badge: HBoxContainer
 var training_badge: HBoxContainer
 var result_toast: PanelContainer
@@ -142,13 +144,9 @@ var _progress_track: StyleBoxFlat
 var _progress_fill: StyleBoxFlat
 var _hotspot_buttons := {}
 var _courtyard_expand_dot: Control
-var _switcher_expand_dot: Control
 var _courtyard_mithril_dot: Control
-var _switcher_mithril_dot: Control
 var _courtyard_neighbors_dot: Control
-var _switcher_neighbors_dot: Control
 var _courtyard_shop_dot: Control
-var _switcher_shop_dot: Control
 var _mithril_full := false
 var _neighbors_attention := false
 var _pending_store_focus := ""
@@ -172,9 +170,7 @@ var _scroll_stamp_alpha := 0.0
 var room_top_bar: HBoxContainer
 var back_to_courtyard_btn: Button
 var ledger_btn: Button
-var roster_cap_plaque: PanelContainer
-var roster_cap_label: Label
-var roster_cap_arrow: Label
+var roster_cap_plaque: Button
 var room_switcher: HBoxContainer
 var room_switch_buttons := {} # "store" | "expansion" | "visitors" | "neighbors" | "shop" -> Button
 var neighbors_panel: CampNpcPanel
@@ -978,7 +974,7 @@ func set_ledger_open(open: bool) -> void:
 func show_notice(text: String) -> void:
 	if result_label == null or text.is_empty():
 		return
-	result_label.text = text
+	UI.set_copy(result_label, text)
 	result_label.show()
 	if result_toast != null:
 		result_toast.show()
@@ -1385,14 +1381,6 @@ func _sync_room_switcher() -> void:
 		var active: bool = active_drawer == k
 		btn.set_pressed_no_signal(active)
 		_style_wood_plaque_button(btn, active)
-	if _switcher_expand_dot != null:
-		_switcher_expand_dot.visible = _can_expand and active_drawer != "expansion"
-	if _switcher_mithril_dot != null:
-		_switcher_mithril_dot.visible = _mithril_full and active_drawer != "store"
-	if _switcher_neighbors_dot != null:
-		_switcher_neighbors_dot.visible = _neighbors_attention and active_drawer != "neighbors"
-	if _switcher_shop_dot != null:
-		_switcher_shop_dot.visible = _caravan_active and _caravan_offers_left > 0 and active_drawer != "shop"
 
 
 func _sync_dock_buttons() -> void:
@@ -1415,29 +1403,24 @@ func _sync_dock_buttons() -> void:
 			UI.style_estate_button(btn, 14.0, 5.0)
 	if _courtyard_expand_dot != null:
 		_courtyard_expand_dot.visible = _can_expand
-	if _switcher_expand_dot != null:
-		_switcher_expand_dot.visible = _can_expand and active_drawer != "expansion"
 	if _courtyard_mithril_dot != null:
 		_courtyard_mithril_dot.visible = _mithril_full
-	if _switcher_mithril_dot != null:
-		_switcher_mithril_dot.visible = _mithril_full and active_drawer != "store"
 	if _courtyard_neighbors_dot != null:
 		_courtyard_neighbors_dot.visible = _neighbors_attention
-	if _switcher_neighbors_dot != null:
-		_switcher_neighbors_dot.visible = _neighbors_attention and active_drawer != "neighbors"
 	if _courtyard_shop_dot != null:
 		_courtyard_shop_dot.visible = _caravan_active and _caravan_offers_left > 0
-	if _switcher_shop_dot != null:
-		_switcher_shop_dot.visible = _caravan_active and _caravan_offers_left > 0 and active_drawer != "shop"
 
 
 func _apply_courtyard_text_theme() -> void:
-	for label in [overview.get_node("Identity/CampTitle"), overview.get_node("Identity/CampLevel")]:
-		label.add_theme_color_override("font_color", SKY_IVORY)
-		label.add_theme_color_override("font_shadow_color", SKY_SHADOW)
-		label.add_theme_constant_override("shadow_offset_y", 1)
-		label.add_theme_constant_override("shadow_outline_size", 2)
-	overview.get_node("Identity/CampTitle").text = Glossary.page_name("camp")
+	var title: Label = overview.get_node("Identity/CampTitle")
+	title.add_theme_color_override("font_color", SKY_IVORY)
+	title.add_theme_color_override("font_shadow_color", SKY_SHADOW)
+	title.add_theme_constant_override("shadow_offset_y", 1)
+	title.add_theme_constant_override("shadow_outline_size", 2)
+	title.text = Glossary.page_name("camp")
+	var level_badge: LevelBadge = overview.get_node("Identity/CampLevel")
+	level_badge.set_number_size(title.get_theme_font_size("font_size"))
+	level_badge.set_ink(SKY_IVORY)
 	for key in ["Gold", "Wood"]:
 		var row := overview.get_node("Income/" + key)
 		var icon: TextureRect = row.get_node("Icon")
@@ -1587,7 +1570,7 @@ func present(snapshot: Dictionary) -> void:
 			_recruit_invite_qty = int(s_raw.get("qty", 0))
 			break
 	if invite_tea_btn != null:
-		invite_tea_btn.text = GameText.camp_ui("camp_management.present.invite_tea_btn_text") % _recruit_invite_qty
+		invite_caption.set_detail(GameText.camp_ui("camp_management.present.invite_tea_btn_text") % _recruit_invite_qty)
 		invite_tea_btn.visible = active_drawer == "visitors" and _visitor_count > 0 and _recruit_invite_qty > 0
 	var camp: Dictionary = snapshot.camp
 	var level := int(camp.level)
@@ -1596,8 +1579,8 @@ func present(snapshot: Dictionary) -> void:
 	_can_expand = not capped and bool(camp.get("action", {}).get("ok", false))
 	_mithril_full = int(snapshot.get("metals", 0)) >= maxi(1, int(snapshot.get("metal_cap", 3)))
 	art.set_level(level)
-	overview.get_node("Identity/CampLevel").text = CopyFormat.level(level)
-	next_badge.set_level(level, "→ %d" % (level + 1))
+	overview.get_node("Identity/CampLevel").set_level(level)
+	next_badge.set_transition(level, level + 1)
 
 	var gold_hr := roundi(float(camp.gold_per_tick) * 3600.0 / float(camp.period))
 	var wood_hr := roundi(float(camp.wood_per_tick) * 3600.0 / float(camp.period))
@@ -1605,14 +1588,17 @@ func present(snapshot: Dictionary) -> void:
 	var next_wood_hr := roundi(float(camp.get("next_wood_per_tick", camp.wood_per_tick)) * 3600.0 / float(camp.period))
 
 	# Zero-duplication Main Hall roller header: Lv appears ONCE, yield increase shown inline!
-	drawer_title.text = "Lv.%d" % level if capped else "Lv.%d → %d" % [level, level + 1]
+	if capped:
+		drawer_title.set_level(level)
+	else:
+		drawer_title.set_transition(level, level + 1)
 	if main_hall_gold_rate != null:
 		main_hall_gold_rate.text = _format_hall_rate(gold_hr, next_gold_hr if not capped else gold_hr)
 		main_hall_wood_rate.text = _format_hall_rate(wood_hr, next_wood_hr if not capped else wood_hr)
 
 	overview.get_node("Income/Gold/Amount").text = str(gold_hr)
 	overview.get_node("Income/Wood/Amount").text = str(wood_hr)
-	expansion.get_node("NextLevel").text = GameText.camp_ui("camp_management.present.text") if completed else GameText.camp_ui("camp_management.present.text_2") if capped else "Lv.%d → %d" % [level, level + 1]
+	expansion.get_node("NextLevel").text = GameText.camp_ui("camp_management.present.text") if completed else GameText.camp_ui("camp_management.present.text_2") if capped else CopyFormat.level_step(level, level + 1)
 	expansion.get_node("NextLevel").visible = capped
 	expansion.get_node("LevelTransition").visible = false
 	expansion.get_node("CostHeading").visible = not capped
@@ -1621,9 +1607,9 @@ func present(snapshot: Dictionary) -> void:
 	var region_name := str(frontier.get("name", ""))
 	var region_progress := int(frontier.get("progress", snapshot.get("progress", 0)))
 	var benefit: Label = expansion.get_node("Benefit")
-	benefit.text = GameText.camp_ui("camp_management.present.benefit_text") % snapshot.level_cap if completed else GameText.camp_ui("camp_management.present.benefit_text_2") if capped else CopyFormat.join_meta(_upgrade_benefits(snapshot))
+	UI.set_copy(benefit, GameText.camp_ui("camp_management.present.benefit_text") % snapshot.level_cap if completed else GameText.camp_ui("camp_management.present.benefit_text_2") if capped else CopyFormat.join_meta(_upgrade_benefits(snapshot)))
 	if capped and not completed and not region_name.is_empty():
-		benefit.text = GameText.camp_ui("camp_management.present.benefit_text_3") % [region_name, region_progress, snapshot.get("progress_full", 0)]
+		UI.set_copy(benefit, GameText.camp_ui("camp_management.present.benefit_text_3") % [region_name, region_progress, snapshot.get("progress_full", 0)])
 	# Hide Benefit when normal because scale deltas now render IN-PLACE inside the 4 tiles (zero duplication!)
 	benefit.visible = capped
 
@@ -1788,6 +1774,9 @@ func _resource(symbol: String, value: String, caption: String, available: bool) 
 
 func set_motion_enabled(enabled: bool) -> void:
 	motion_enabled = enabled
+	for caption in [swap_caption, invite_caption]:
+		if caption != null:
+			caption.motion_enabled = enabled
 	art.set_motion_enabled(enabled)
 	if storehouse_stage != null:
 		storehouse_stage.set_motion_enabled(enabled)
@@ -1966,7 +1955,7 @@ func present_snapshot(snapshot: Dictionary, context: Dictionary) -> void:
 	var reason: RichTextLabel = expansion.get_node("CampReason")
 	var action: Dictionary = snapshot.camp.action
 	button.disabled = not action.ok
-	reason.text = str(action.reason)
+	UI.set_copy(reason, str(action.reason))
 	set_offline_reward(context.get("offline_reward", {}))
 	present(snapshot)
 	update_progress(context.get("camp_progress", {}))

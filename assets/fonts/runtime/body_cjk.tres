@@ -1,0 +1,9 @@
+[gd_resource type="FontVariation" format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/runtime/lxgw_wenkai.res" id="wenkai"]
+[ext_resource type="FontVariation" path="res://assets/fonts/runtime/noto_sans_sc_450.tres" id="bundled"]
+
+[resource]
+resource_name = "CJK Body / LXGW WenKai Regular"
+base_font = ExtResource("wenkai")
+fallbacks = Array[Font]([ExtResource("bundled")])

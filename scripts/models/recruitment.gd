@@ -166,7 +166,7 @@ static func _hire(model: RefCounted, id: String, hero: Dictionary, cost: int) ->
 		"broken": false, "awakened": false, "spec": "",
 		"talent": {"hp": float(talent.hp), "atk": float(talent.atk), "spd": float(talent.spd)}})
 	var mat_id := Data.material_of(archetype)
-	Codex.record_human_recruited(state, Data.visual_of_slot(state.get("slots", {}), id), true)
+	Codex.record_human_recruited(state, Data.visual_of_slot(state.get("slots", {}), id))
 	CampNpcs.record_news(state, "recruit", model.journey_day())
 	model._check_achievements()
 	model.message.emit(CopyCatalog.FEEDBACK["member_joined_fmt"] % [hero.name, Data.material_name(mat_id)])

@@ -18,7 +18,7 @@ static func validate_slice(source: Dictionary, result: Dictionary) -> bool:
 		result.codex = codex_data
 	else:
 		result.codex = Codex.default_state()
-	Codex.sync_from_progress(result, false)
+	Codex.sync_from_progress(result)
 	return true
 
 
@@ -38,7 +38,7 @@ static func _codex_block(source: Variant) -> Dictionary:
 		if not key is String or key.is_empty() or not monsters_raw[key] is Dictionary:
 			return {}
 		var row: Dictionary = monsters_raw[key]
-		if not row.get("seen", false) is bool or not row.get("defeated", false) is bool or not row.get("unread", false) is bool:
+		if not row.get("seen", false) is bool or not row.get("defeated", false) is bool:
 			return {}
 		if not Format.whole(row.get("kills", 0), 0, 1000000000):
 			return {}
@@ -47,29 +47,26 @@ static func _codex_block(source: Variant) -> Dictionary:
 			"seen": bool(row.get("seen", false)) or defeated,
 			"defeated": defeated,
 			"kills": int(row.get("kills", 0)),
-			"unread": bool(row.get("unread", false)),
 		}
 	var humans := {}
 	for key in humans_raw:
 		if not key is String or key.is_empty() or not humans_raw[key] is Dictionary:
 			return {}
 		var row: Dictionary = humans_raw[key]
-		if not row.get("recruited", false) is bool or not row.get("unread", false) is bool:
+		if not row.get("recruited", false) is bool:
 			return {}
 		humans[key] = {
 			"recruited": bool(row.get("recruited", false)),
-			"unread": bool(row.get("unread", false)),
 		}
 	var neighbors := {}
 	for key in neighbors_raw:
 		if not key is String or not CampNpcs.is_known(String(key)) or not neighbors_raw[key] is Dictionary:
 			return {}
 		var row: Dictionary = neighbors_raw[key]
-		if not row.get("met", false) is bool or not row.get("unread", false) is bool:
+		if not row.get("met", false) is bool:
 			return {}
 		neighbors[String(key)] = {
 			"met": bool(row.get("met", false)),
-			"unread": bool(row.get("unread", false)),
 		}
 	var claimed: Array = []
 	for id in claimed_raw:

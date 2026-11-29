@@ -101,7 +101,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var badge = header.get_node("Level")
 	game.set_save_status("保存失败", true)
 	await tree.process_frame
-	check.call(header.is_visible_in_tree() and badge.number.text == "8" and badge.stamp.text == "LV" and not header.is_ancestor_of(game.refs.toast), "camp level stays visible through activity and save feedback")
+	check.call(header.is_visible_in_tree() and badge.number.text == "8" and badge.stamp.text == "Lv" and not header.is_ancestor_of(game.refs.toast), "camp level stays visible through activity and save feedback")
 	var content: Rect2 = header.get_node("Caption").get_global_rect().merge(badge.get_global_rect())
 	var left_inset: float = content.position.x - game.camp_dock.get_global_rect().position.x
 	check.call(is_equal_approx(left_inset, 8.0) and absf(content.get_center().y - header.get_global_rect().get_center().y) <= 1, "camp caption has a small left margin and the level group stays vertically centered")
@@ -559,11 +559,13 @@ func run(tree: SceneTree, check: Callable) -> void:
 	book.codex_chronicle_requested.emit("")
 	await tree.process_frame
 	var codex = game.codex_page
-	check.call(game.active_page == "codex" and codex.active_volume == "almanac" and codex.almanac_view.visible and codex.almanac_phenomena_grid.get_child_count() == Cal.PHENOMENA_CATALOG.size() and codex.almanac_spread.category_buttons.size() == 4 and codex.almanac_back_btn.visible and codex.almanac_back_btn.text == "返回历书", "clicking the Almanac chronicle jumps into Codex 岁时卷 displaying 4 pure climate categories with 返回历书 return")
-	codex.open_almanac_chronicle("terms", "almanac")
+	check.call(game.active_page == "codex" and codex.active_volume == "almanac" and codex.almanac_view.visible and codex.almanac_phenomena_grid.get_child_count() == Cal.PHENOMENA_CATALOG.size() and codex.almanac_spread.category_buttons.size() == 4, "clicking the Almanac chronicle jumps into Codex 岁时卷 displaying 4 pure climate categories")
+	codex.open_almanac_chronicle("terms")
 	await tree.process_frame
 	check.call(codex.almanac_spread.terms_rows_box.visible and codex.almanac_spread.terms_rows_box.get_child_count() == 4 and codex.almanac_spread._tile_buttons.size() == 24, "Codex 岁时卷 二十四节气 sub-tab renders all 24 solar terms across 4 seasonal rows with phenology and customs")
-	check.call(codex.handle_escape() and game.active_page == "almanac", "Esc from Codex 岁时卷 opened from Almanac returns cleanly to Almanac")
+	check.call(not codex.handle_escape() and game.active_page == "codex", "Codex leaves Escape handling to the window shell")
+	game._navigate("almanac")
+	await tree.process_frame
 	var occ_opt: OptionButton = game.pages.settings.occasion_options
 	check.call(occ_opt != null and occ_opt.item_count == 1 + Cal.FESTIVALS.size() + Cal.SPECIAL_EVENTS.size(), "Settings developer mode mounts the 节庆/事件 preview dropdown covering Auto + 8 festivals + 4 events")
 	# Weather / Climate / Season / Festival deep polish regressions:

@@ -29,6 +29,7 @@ class ContentEditing(unittest.TestCase):
             *stages.FILES,
             stages.LANDMARKS,
             catalog.ICON_DIRECTORY,
+            catalog.ITEM_EFFECTS,
             catalog.INTERFACE_COPY,
             "scripts/contracts/glossary.gd",
             "data/copy/npc_dialogue.json",
@@ -142,6 +143,60 @@ class ContentEditing(unittest.TestCase):
         with self.assertRaises(ValueError):
             stages.prepare(self.store, record)
 
+    def test_stale_shared_wave_cannot_replace_other_edit(self):
+        row = next(row for row in self.records if row["key"] == "stage_001")
+        _, data = stages.read(self.store)
+        pending = dict(row, value={**row["value"], "scope": "shared", "wave_id": "wave_slot_3",
+                                  "template": data[stages.WAVES]["wave_slot_3"]["template"]})
+        pending["dependencies"] = stages.dependencies(data, row["key"], pending["value"])
+        wave_path = self.root / stages.WAVES
+        current = json.loads(wave_path.read_bytes())
+        current["wave_slot_3"]["template"]["desc"] = "另一位编辑者先保存的波次说明"
+        wave_path.write_text(json.dumps(current, ensure_ascii=False))
+        with self.assertRaisesRegex(Conflict, "另一位编辑者先保存"):
+            ai_tasks.save(self.store, dict(request=pending, note="", before=row["value"],
+                                           title=row["title"], files=row["files"]))
+        self.assertEqual(json.loads(wave_path.read_bytes()), current)
+
+    def test_disjoint_stage_edit_can_rebase(self):
+        row = next(row for row in self.records if row["key"] == "stage_001")
+        _, data = stages.read(self.store)
+        pending = dict(row, value={**row["value"], "profile": "night"})
+        pending["dependencies"] = stages.dependencies(data, row["key"], pending["value"])
+        other = self.root / stages.stage_path("stage_002")
+        current = json.loads(other.read_bytes())
+        current["art"]["effects"] = {"profile": "dusk"}
+        other.write_text(json.dumps(current))
+        raw, updated = stages.prepare(self.store, pending)
+        self.store.commit(raw, self.store.diff(raw, updated)[1])
+        self.assertEqual(json.loads(other.read_bytes()), current)
+
+    def test_achievement_uses_registered_collection_metric(self):
+        schema = self.store.index("achievements")["achievement_schema"]
+        request = {
+            "module": "achievements", "key": "test_collection_goal", "create": True,
+            "revision": schema["revision"], "value": {
+                "name": "收集测试", "desc": "招募两类人物。", "kind": "humans_recruited",
+                "goal": 2, "stage": 1, "wood": 40,
+            },
+        }
+        raw, changes, _ = self.store.proposal(request)
+        self.store.commit(raw, changes)
+        data = json.loads((self.root / editorial.BALANCE).read_bytes())
+        self.assertEqual(data["achievements"][-1]["kind"], "humans_recruited")
+
+    def test_item_effect_arguments_follow_the_selected_effect(self):
+        req = self.fresh()
+        req["value"].update(effect_args={"base": 7, "per_camp": 2}, desc="获得 {amount} [[icon:wood]]。")
+        raw, changes, _ = self.store.proposal(req)
+        self.store.commit(raw, changes)
+        item = next(row for row in json.loads((self.root / SHOP).read_bytes())["items"] if row["id"] == req["key"])
+        self.assertEqual(item["effect_args"], {"base": 7, "per_camp": 2})
+        saved = next(row for row in self.store.index("items")["records"] if row["key"] == req["key"])
+        saved["value"]["use_kind"] = "open_mats"
+        with self.assertRaisesRegex(ValueError, "per_camp"):
+            self.store.proposal(saved)
+
     def test_ai_only_draft_keeps_game_files_untouched(self):
         req = self.fresh()
         req["value"].update(icon_id=ai_tasks.AI_ICON, use_kind="__ai_effect__", desc="")
@@ -216,7 +271,7 @@ class ContentEditing(unittest.TestCase):
 
         with patch.object(catalog, "atomic", fail), self.assertRaises(OSError):
             self.store.commit(raw, changes)
-        self.assertEqual(self.store.read(ITEM_FILES), raw)
+        self.assertEqual(self.store.read(raw), raw)
         (self.root / SHOP).write_bytes(raw[SHOP] + b"\n")
         with self.assertRaises(Conflict):
             self.store.commit(raw, changes)
@@ -228,14 +283,14 @@ class ContentEditing(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.store.proposal({**wish, "value": {"text": text}})
         raw, changes, _ = self.store.proposal(
-            {**wish, "value": {"text": "「{gift}」是{neighbor}的心愿。"}}
+            {**wish, "value": {"text": "“{gift}”是{neighbor}的心愿。"}}
         )
         self.store.commit(raw, changes)
 
     def test_neighbor_dialogue_and_routines(self):
         doc = json.loads((self.root / people.NEIGHBORS).read_bytes())
-        for table in ("base", "extra"):
-            key = doc[table][0]["id"]
+        for index in (0, 14):
+            key = doc["neighbors"][index]["id"]
             row = next(
                 r
                 for r in self.store.index()["records"]
@@ -244,7 +299,10 @@ class ContentEditing(unittest.TestCase):
             row["value"]["texts"]["profile/gift_reply"] = "情谊值为 30"
             with self.assertRaises(ValueError):
                 self.store.proposal(row)
-            row["value"]["texts"]["profile/gift_reply"] = "这份心意，我收下了。"
+            row["value"]["texts"]["profile/gift_reply"] = "「这份心意，我收下了。」"
+            with self.assertRaisesRegex(ValueError, "中文双引号"):
+                self.store.proposal(row)
+            row["value"]["texts"]["profile/gift_reply"] = "“请替我谢谢[[term:NPC_NAMES/innkeeper_osuzu]]。”"
             row["value"]["schedule"]["midday"]["activity"] = "整理行囊"
             raw, changes, _ = self.store.proposal(row)
             self.assertEqual(list(changes), [people.NEIGHBORS])
@@ -338,7 +396,7 @@ class ContentEditing(unittest.TestCase):
             for r in self.records
             if r["key"] == '["data/copy/npc_dialogue.json", "rumor.wish"]'
         )
-        row["value"]["text"] = "{neighbor}想用[[term:RESOURCES/gold]]买「{gift}」。"
+        row["value"]["text"] = "{neighbor}想用[[term:RESOURCES/gold]]买“{gift}”。"
         raw, changes, _ = self.store.proposal(row)
         self.store.commit(raw, changes)
         self.assertTrue(
@@ -365,7 +423,7 @@ class ContentEditing(unittest.TestCase):
             if "rumor.wish" in r["key"] and r["module"] == "copy"
         )
         request["value"] = {
-            "text": "{neighbor}想要「{gift}」，可用 [[icon:gold]] 购入。"
+            "text": "{neighbor}想要“{gift}”，可用 [[icon:gold]] 购入。"
         }
         self.assertTrue(self.store.proposal(request)[1])
         for value in ("[[icon:not_a_resource]]", "[[icon:gold", "[[icon:../coin]]"):
@@ -380,7 +438,7 @@ class ContentEditing(unittest.TestCase):
         )
         (self.root / SHOP).write_text(changes[SHOP])
         Catalog(self.root)
-        self.assertEqual(raw, self.store.read(ITEM_FILES))
+        self.assertEqual(raw, self.store.read(raw))
 
 
 if __name__ == "__main__":

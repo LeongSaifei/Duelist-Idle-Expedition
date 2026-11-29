@@ -1,7 +1,7 @@
 {
 	"codex_link_tip": "在器物卷查看收集进度",
 	"empty_generic": "去[[term:PAGE_NAMES/expedition]]收集珍玩，或去[[term:PAGE_NAMES/shop]]买补给和礼盒。",
-	"empty_keepsakes_fmt": "与邻里成为「%s」后，可免费[[term:VERBS/claim]]信物。",
+	"empty_keepsakes_fmt": "与邻里成为“%s”后，可免费[[term:VERBS/claim]]信物。",
 	"overview_intro": "查看资材、补给、珍玩与战备物品。",
 	"empty_bag_title": "[[term:PAGE_NAMES/bag]]为空",
 	"keepsake_giver_label": "赠送人",

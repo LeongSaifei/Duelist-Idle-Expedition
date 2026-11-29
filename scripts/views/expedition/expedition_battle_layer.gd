@@ -207,7 +207,7 @@ func show_deployment_feedback(reason: String) -> void:
 	if _deploy_feedback_tween != null:
 		_deploy_feedback_tween.kill()
 		_deploy_feedback_tween = null
-	deploy_feedback_label.text = reason
+	UI.set_copy(deploy_feedback_label, reason)
 	deploy_feedback_pill.visible = true
 	deploy_feedback_pill.modulate.a = 1.0
 	if _motion_enabled and is_inside_tree():

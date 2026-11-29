@@ -2,6 +2,10 @@
 
 本页列出近期交付与历史记录入口。运行方式见 [启动与导出](development/getting-started.md)，当前规则见 [玩法文档](gameplay/README.md)，目录导航见 [文档首页](README.md)。历史验收数字与截图只代表记录当时的版本。
 
+## 2026-11-29 开发交接
+
+关卡验证与游戏加载共用解析器，共享波次保存增加依赖冲突检查。物品效果和进度指标成为可复用配置。角色及邻里资料、锻件名称与说明归入源记录，公共词条与淘汰词由 JSON 维护。最新开发流程以 [AGENTS.md](../AGENTS.md) 与[内容注册指南](development/content-registration.md)为准。
+
 ## 2026-11-28 主分支交接
 
 ### 本次交付
@@ -14,7 +18,7 @@
 ### 后续维护
 
 - 固定术语用 `[[term:…]]` 引用词典，费用和奖励用 `[[icon:…]]` 接现有图标，保留数字和名称的占位符。动态并列文案用 `CopyFormat.meta()` 或 `join_meta()`。玩家只能看到情谊阶位和回应，具体点数、变化量与升阶所需点数留在内部。[术语词典与文案规范](GLOSSARY.md)
-- 悬停默认关闭。现有例外包括资材不足、邻里互动及商铺和锻造坊的舞台浮签。新内容通过稳定 ID 关联，人物和魔物的正式名从工作簿生成。移动素材时同步检查清单、UID 和生成脚本。[悬停提示规范](UI/design-principles.md#tooltip-悬停提示) · [内容注册指南](development/content-registration.md) · [素材规范](ASSET_ORGANIZATION.md)
+- 悬停默认关闭。现有例外包括资材不足、邻里互动及商铺和锻造坊的舞台浮签。新内容通过稳定 ID 关联，当时的角色表流程已在后续迁移中更新，现行来源见内容注册指南。移动素材时同步检查清单、UID 和生成脚本。[悬停提示规范](UI/design-principles.md#tooltip-悬停提示) · [内容注册指南](development/content-registration.md) · [素材规范](ASSET_ORGANIZATION.md)
 - 接手时先从远程 `main` 快进本地基线，再开独立工作树。已有分支先比较提交和未提交差异，共同改过的文件做三路合并。提交前运行 `python3 tools/check_glossary.py --docs`、`git diff --check` 和日常 QA，合并或重大改动前运行 `python3 tools/run_qa.py --full`。界面改动用隔离存档复核 1120 × 700 实机画面。[协作约定](../AGENTS.md) · [检查与验收](development/testing.md)
 
 ## 2026-11-28 · 页面边界、配置加载、存档与诊断
@@ -29,7 +33,7 @@
 这份集成记录涵盖行囊与商铺、锻造坊、双队并行远征、36 位营地邻里、62 项功绩、图鉴 7.0 六卷与全场景和风 UI 重构。
 
 - **行囊（快捷键 `B`）与商铺（快捷键 `0`）正式上线**：
-  - 新增统一物品与交易模型 `scripts/models/bag_shop.gd`、和风桐木百宝匣行囊（`bag_page.tscn` / `bag_page.gd`）与 `560×350` 和风商铺室内商铺（`shop_page.tscn` / `shop_page.gd` / `shop_stage.gd`），配套 46 枚 `32×32` 像素物品图集（`item_icons_atlas.png` / `item_icons.gd`）与新增通用导航图标；涵盖 8 种资材、28 款实体器物（12 款消耗补给、6 款邻里礼盒、10 款风雅与四时珍玩）、刀铭与战备药油，设今日特惠摊 / 常备百货架 / 寄售柜台 / 行商特惠摊四大拟物工位，由万屋女将阿铃情谊提供最高购价 −15% / 售出 +15% 且严守零套利与禁售秘银边界。详见 [行囊与商铺](UI/bag-and-shop.md) 与 [现行养成与经济规则](gameplay/GROWTH_RULES.md)。
+  - 新增统一物品与交易模型 `scripts/models/bag_shop.gd`、和风桐木百宝匣行囊（`bag_page.tscn` / `bag_page.gd`）与 `560×350` 和风商铺室内商铺（`shop_page.tscn` / `shop_page.gd` / `shop_stage.gd`），配套 46 枚 `32×32` 像素物品图集（`item_icons_atlas.png` / `item_icons.gd`）与新增通用导航图标；涵盖 8 种资材、28 款实体器物（12 款消耗补给、6 款邻里礼盒、10 款风雅与四时珍玩）、刀铭与战备药油，设今日特惠摊 / 常备百货架 / 寄售柜台 / 行商特惠摊四大拟物工位，由商铺掌柜的情谊提供最高购价 −15% / 售出 +15% 且严守零套利与禁售秘银边界。详见 [行囊与商铺](UI/bag-and-shop.md) 与 [现行养成与经济规则](gameplay/GROWTH_RULES.md)。
 - **锻造坊正式开放（第 9 页 / 快捷键 `9`）**：
   - 正式打通营地「锻造坊」建筑入口（`scenes/ui/pages/forge_page.tscn`、`scripts/contracts/forge_contract.gd`、`scripts/models/forge_workshop.gd`、`scripts/views/forge/forge_{page,workshop_stage,interior_art,craft_buttons}.gd`），在 `560×350×2×` 和风铁匠锻造坊室内提供 **熔炉六系转料（`smelt`）、刀铭实体锻件铭刻与精锻（`inscriptions`，上限 36 枚）、工坊技艺（`doctrines`，4 条全团技艺 + 铁匠源藏情谊最高 −20% 金币折扣）、双队战备药油（`oils`，仅胜场扣次）** 四大工坊玩法，并与居所装备页及远征准备栏深度互通，同步纳入存档与 4 项锻造坊成就。详见 [锻造坊](UI/forge-workshop.md) 与 [现行养成与经济规则](gameplay/GROWTH_RULES.md)。
 - **双队并行远征、12 槽位旅团与战前阵型**：

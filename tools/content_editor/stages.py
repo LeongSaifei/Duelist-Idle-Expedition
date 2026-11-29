@@ -3,6 +3,7 @@
 from copy import deepcopy
 from pathlib import Path
 import json
+import difflib
 import math
 import os
 import shutil
@@ -64,6 +65,22 @@ def wave_template(spec, board):
     return spec.get("by_board", {}).get(board, spec["template"])
 
 
+def dependencies(data, key, value):
+    row = data[stage_path(key)]
+    _, slot = ids(data[CAMPAIGN])[key]
+    home = slot_wave(slot)
+    chosen = home if value["scope"] == "inherit" else value["wave_id"]
+    return {
+        "stage": row, "wave": data[WAVES].get(chosen),
+        "home": data[WAVES][home]["template"],
+        "board": data[LAYOUTS]["maps"].get(value["layout"]),
+        "theme": data[THEMES]["themes"].get(value["theme"]),
+        "landmark": data[LANDMARKS].get(value["landmark"]),
+        "shared": [stage for stage in ids(data[CAMPAIGN]) if data[stage_path(stage)]["waves"] == chosen]
+        if value["scope"] == "shared" else [],
+    }
+
+
 def index(store):
     raw, data = read(store)
     campaign, layouts, library = (data[p] for p in (CAMPAIGN, LAYOUTS, WAVES))
@@ -90,7 +107,7 @@ def index(store):
                 module="stages", key=key, title=f"第 {n} 关",
                 group=campaign["regions"][region]["name"], revision=revision,
                 files=[path, WAVES, LAYOUTS, THEMES, LANDMARKS],
-                base=base, overridden=row["waves"] != slot_wave(slot),
+                base=base, source=row, overridden=row["waves"] != slot_wave(slot),
                 wave_id=row["waves"], home_wave=slot_wave(slot),
                 landmark=landmark,
                 shared=[k for k in stages if data[stage_path(k)]["waves"] == row["waves"]],
@@ -108,6 +125,7 @@ def index(store):
         maps=layouts["maps"], themes=list(data[THEMES]["themes"]),
         classes=CLASSES, profiles=PROFILES, weather=WEATHER,
         landmarks=landmarks,
+        theme_sources=data[THEMES]["themes"], landmark_sources=data[LANDMARKS],
         waves=library,
         routes={key: data[stage_path(key)]["waves"] for key in stages},
     )
@@ -162,14 +180,23 @@ def validate_template(template, base, store):
 
 def prepare(store, req):
     raw, data = read(store)
-    if req["revision"] != store.revision(raw):
-        from catalog import Conflict
-
-        raise Conflict("关卡或素材库已变更，请重新载入。")
     key, v = req["key"], req["value"]
     stages = ids(data[CAMPAIGN])
     if key not in stages:
         raise ValueError("未知关卡")
+    if req["revision"] != store.revision(raw):
+        from catalog import Conflict
+
+        before = req.get("dependencies")
+        current = dependencies(data, key, v)
+        if before != current:
+            def lines(value):
+                return json.dumps(value, sort_keys=True, ensure_ascii=False, indent=2).splitlines(True)
+
+            draft = {"wave": v.get("template"), "board": v.get("layout"), "theme": v.get("theme")}
+            change = "".join(difflib.unified_diff(lines(before), lines(current), "编辑时的依赖", "磁盘上的依赖"))
+            raise Conflict("关卡或选中的共用资源已更新。草稿已保留。\n" + change
+                           + "\n当前草稿的设置\n" + "".join(lines(draft)))
     row = data[stage_path(key)]
     _, slot = stages[key]
     library = data[WAVES]
@@ -235,29 +262,7 @@ def prepare(store, req):
     return raw, data
 
 
-def expanded(data):
-    """Adapt the editor draft to the existing Godot deployment validator."""
-    campaign, layouts, art = (deepcopy(data[p]) for p in (CAMPAIGN, LAYOUTS, ART))
-    library = data[WAVES]
-    campaign["stage_templates"] = [library[slot_wave(slot)]["template"] for slot in range(5)]
-    campaign["stage_overrides"] = {}
-    layouts["by_stage"] = {}
-    for key, (_, slot) in ids(campaign).items():
-        stage = data[stage_path(key)]
-        layouts["by_stage"][key] = stage["board"]
-        art["levels"][key] = stage["art"]
-        wave_id = stage["waves"]
-        spec = library[wave_id]
-        if stage["board"] not in spec["boards"]:
-            raise ValueError(f"{key} 的棋盘与波次不兼容")
-        if wave_id != slot_wave(slot) or stage["board"] in spec.get("by_board", {}):
-            campaign["stage_overrides"][key] = wave_template(spec, stage["board"])
-    layouts["default_by_slot"] = [layouts["by_stage"][f"stage_{slot:03}"] for slot in range(1, 6)]
-    return dict(zip((CAMPAIGN, LAYOUTS, ART), (campaign, layouts, art)))
-
-
 def engine(root, key, data, render=False):
-    expanded_data = expanded(data)
     godot = (
         os.environ.get("GODOT_BIN")
         or shutil.which("godot")
@@ -265,10 +270,7 @@ def engine(root, key, data, render=False):
     )
     with tempfile.TemporaryDirectory(prefix="expedition-stage-") as t:
         folder = Path(t)
-        for path in (CAMPAIGN, LAYOUTS, ART):
-            (folder / Path(path).name).write_text(
-                json.dumps(expanded_data[path], ensure_ascii=False), encoding="utf-8"
-            )
+        (folder / "source.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
         cmd = [
             godot,
             *(

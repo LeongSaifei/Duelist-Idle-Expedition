@@ -13,7 +13,7 @@ func run(check: Callable) -> void:
 	_test_use_feedback(check)
 	_test_sale_settlement(check)
 	_test_material_sale(check)
-	# 1. 零套利数学守卫（满级阿铃 -15% 购 / +15% 售 + 最高 25% 日替折后，购价仍严格高于售价）
+	# 1. 零套利数学守卫（满级铃子 -15% 购 / +15% 售 + 最高 25% 日替折后，购价仍严格高于售价）
 	var m_arb := Model.new()
 	m_arb.state.camp = 10
 	m_arb.state.npc_bonds["entries"][BagShop.PROPRIETOR_NPC_ID] = {"met": true, "bond": 360}

@@ -14,12 +14,12 @@ func run(tree: SceneTree, check: Callable) -> void:
 		var latin: FontFile = font.base_font
 		_check_sources(font, checked_fonts, check)
 		var expected_latin := "res://assets/fonts/runtime/crimson_pro.res" if is_serif else "res://assets/fonts/runtime/ibm_plex_sans.res"
-		var expected_fallback := "res://assets/fonts/runtime/noto_serif_sc_550.tres" if is_serif else "res://assets/fonts/runtime/noto_sans_sc_450.tres"
-		var expected_cjk_base := "res://assets/fonts/runtime/noto_serif_sc.res" if is_serif else "res://assets/fonts/runtime/noto_sans_sc.res"
+		var expected_fallback := "res://assets/fonts/runtime/title_cjk.tres" if is_serif else "res://assets/fonts/runtime/body_cjk.tres"
+		var expected_cjk_base := "res://assets/fonts/runtime/zhuzi_a_old_mincho_d.res" if is_serif else "res://assets/fonts/runtime/lxgw_wenkai.res"
 		var fallback_ok: bool = font.fallbacks.size() == 1 and font.fallbacks[0] is FontVariation and font.fallbacks[0].resource_path == expected_fallback
 		var chinese: FontFile = font.fallbacks[0].base_font if fallback_ok else null
 		check.call(latin.resource_path == expected_latin and fallback_ok and chinese != null and chinese.resource_path == expected_cjk_base,
-			"UI profile pairs dedicated numeral/Latin master with weighted Noto SC fallback: " + str(role))
+			"UI profile pairs dedicated numeral/Latin master with bundled Chinese font: " + str(role))
 		if chinese != null:
 			for character in "营地装备工坊死灵法师金币木材返回设置":
 				coverage = coverage and chinese.has_char(character.unicode_at(0))
@@ -29,18 +29,12 @@ func run(tree: SceneTree, check: Callable) -> void:
 		for code in range(32, 127):
 			latin_coverage = latin_coverage and latin.has_char(code)
 		for character in "×÷−–—…１２３Ｌｖ％":
-			latin_coverage = latin_coverage and (latin.has_char(character.unicode_at(0)) or (chinese != null and chinese.has_char(character.unicode_at(0))))
+			latin_coverage = latin_coverage and (latin.has_char(character.unicode_at(0)) or (fallback_ok and (font.fallbacks[0] as Font).has_char(character.unicode_at(0))))
 		check.call(latin_coverage, "readable UI font covers ASCII, UI punctuation and full-width labels: " + str(role))
 		var latin_coords := ts.font_get_variation_coordinates(font.get_rids()[0])
 		var expected_latin_w := 580.0 if is_serif else 480.0
 		check.call(is_equal_approx(float(latin_coords.get(weight_tag, 0)), expected_latin_w),
 			"rendered numeral/Latin RID uses the intended real weight: " + str(role))
-		if fallback_ok:
-			var cjk_var: FontVariation = font.fallbacks[0]
-			var cjk_coords := ts.font_get_variation_coordinates(cjk_var.get_rids()[0])
-			var expected_cjk_w := 550.0 if is_serif else 450.0
-			check.call(is_equal_approx(float(cjk_coords.get(weight_tag, 0)), expected_cjk_w),
-				"rendered Chinese fallback RID preserves the intended real weight: " + str(role))
 		var native: int = Typography.ROLES[role].size
 		var small_gap_ok := true
 		for small_size in range(8, 13):
@@ -57,8 +51,10 @@ func run(tree: SceneTree, check: Callable) -> void:
 		for digit in "123456789":
 			tabular = tabular and is_equal_approx(font.get_string_size(digit, HORIZONTAL_ALIGNMENT_LEFT, -1, native).x, digit_width)
 		check.call(tabular, "numeric counters and timers use strict tabular digit metrics: " + str(role))
-		var height_aligned := chinese != null and absf(font.get_height(native) - chinese.get_height(native)) <= 2.5
-		check.call(height_aligned, "numeral/Latin and Chinese share calibrated line metrics: " + str(role))
+		var previous: FontVariation = font.duplicate()
+		previous.fallbacks = [(font.fallbacks[0] as Font).fallbacks[0]]
+		check.call(is_equal_approx(font.get_height(native), previous.get_height(native)),
+			"the replacement CJK font keeps the shared profile line height: " + str(role))
 		# Exercise actual Chinese and numeral rasters; character coverage alone
 		# cannot detect a font that produces blank glyphs.
 		var size := Vector2i(native, 0)
@@ -72,6 +68,11 @@ func run(tree: SceneTree, check: Callable) -> void:
 			for index in raster.get_texture_count(0, size):
 				visible = visible or raster.get_texture_image(0, size, index).get_used_rect().has_area()
 			check.call(visible, "native-size font raster contains visible glyph pixels: %s / %s" % [role, pair[1]])
+	var plaque: FontVariation = Typography.PLAQUE
+	_check_sources(plaque, checked_fonts, check)
+	var plaque_source: String = plaque.base_font.get_meta("source_file", "")
+	check.call(plaque_source.ends_with("/ZKTKuangSKSJW.TTF") and plaque.has_char("壹".unicode_at(0)),
+		"architectural plaques use the bundled ZiKuTang KuangShan KaiShu font")
 	check.call(coverage, "all six primary UI profiles cover Chinese game text without system fallback")
 	var host := Control.new()
 	host.theme = ThemeResource

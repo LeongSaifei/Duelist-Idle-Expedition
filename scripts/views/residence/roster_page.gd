@@ -8,7 +8,7 @@ const COST_SHORTAGE_COLOR := Color("ff8a77")
 var compact_search_row: HBoxContainer
 var upper_display: VBoxContainer
 var info_rail: VBoxContainer
-var level_badge := Label.new()
+var level_badge := preload("res://scripts/views/shared/level_badge.gd").new()
 var level_pill: PanelContainer
 var sizing_info := false
 var stat_rows: Array[HBoxContainer] = []
@@ -552,9 +552,9 @@ func _style_journal() -> void:
 		var text = content.get_node(name)
 		text.theme_type_variation = "CaptionLabel"
 		text.add_theme_constant_override("line_spacing", 4)
-	for name in ["Seal", "SkillHeading", "Training/Title", "Equipment/Title"]:
+	for name in ["Seal", "Training/Title", "Equipment/Title"]:
 		content.get_node(name).theme_type_variation = "SectionLabel"
-	for heading_name in ["Seal", "SkillHeading"]:
+	for heading_name in ["Seal"]:
 		var heading_lbl: Label = content.get_node(heading_name)
 		heading_lbl.add_theme_color_override("font_color", UI.SEAL)
 		heading_lbl.draw.connect(_draw_section_stamp_rule.bind(heading_lbl))
@@ -565,9 +565,6 @@ func _style_journal() -> void:
 	if content.has_node("TalentBlock"):
 		call_deferred("_style_talent_block", content.get_node("TalentBlock"))
 	journal_view.scroll.follow_focus=true
-	var skill_rtl: RichTextLabel = journal_view.content.get_node("Skill")
-	skill_rtl.max_lines_visible=0
-	skill_rtl.add_theme_color_override("default_color", UI.INK)
 	portrait_view.size_flags_stretch_ratio = 1.0
 	journal_view.size_flags_stretch_ratio = 1.35
 
@@ -1074,11 +1071,12 @@ func present_growth(data: Dictionary, gold: int, camp_at_max := false) -> void:
 	balance.set_amounts(amounts)
 	var mat_name := str(ResourceText.NAMES.get(str(data.get("material","wood")),GameText.residence_ui("roster_page.present_growth.mat_name")))
 	if data.is_empty():
-		growth_readout.text=GameText.residence_ui("roster_page.present_growth.growth_readout_text");equipment_readout.text=GameText.residence_ui("roster_page.present_growth.equipment_readout_text")
+		UI.set_copy(growth_readout, GameText.residence_ui("roster_page.present_growth.growth_readout_text"))
+		UI.set_copy(equipment_readout, GameText.residence_ui("roster_page.present_growth.equipment_readout_text"))
 	else:
 		var level:=int(data.get("member",{}).get("level",1))
-		growth_readout.text="Lv.%d → %d"%[level,level+1] if owned and not data.get("level_at_limit",false) else GameText.residence_ui("roster_page.present_growth.growth_readout_text_2")%level if owned else GameText.residence_ui("roster_page.present_growth.growth_readout_text_3")
-		equipment_readout.text=GameText.residence_ui("roster_page.present_growth.equipment_readout_text_2") % CopyFormat.level(int(data.get("member", {}).get("gear", 0)))
+		UI.set_copy(growth_readout, CopyFormat.level_step(level, level + 1) if owned and not data.get("level_at_limit",false) else GameText.residence_ui("roster_page.present_growth.growth_readout_text_2")%level if owned else GameText.residence_ui("roster_page.present_growth.growth_readout_text_3"))
+		UI.set_copy(equipment_readout, GameText.residence_ui("roster_page.present_growth.equipment_readout_text_2") % CopyFormat.level(int(data.get("member", {}).get("gear", 0))))
 	if equipment_readout != null and equipment_readout.get_parent() is Control:
 		(equipment_readout.get_parent() as Control).visible = not owned
 	if level_pill != null:
@@ -1090,7 +1088,7 @@ func present_growth(data: Dictionary, gold: int, camp_at_max := false) -> void:
 			var cap := int(data.get("level_cap", 1))
 			var at_cap := bool(data.get("level_at_limit", false))
 			journal_cap_label.text = "/%d" % cap
-			level_badge.add_theme_color_override("font_color", Color("f7c46a") if at_cap else Color("fae3a2"))
+			level_badge.set_ink(Color("f7c46a") if at_cap else Color("fae3a2"))
 	if equipment_scroll.get_child(0).has_node("Context"):
 		var e_ctx: Label = equipment_scroll.get_child(0).get_node("Context")
 		e_ctx.text = ""
@@ -1266,7 +1264,7 @@ func _refresh_action_costs() -> void:
 				var offer: Dictionary = growth_data.get("actions", {}).get("upgrade", {})
 				var args: Array = offer.get("args", [])
 				var has_camp_level: bool = offer.get("code") == &"growth.camp_level" and not args.is_empty()
-				camp_cap_note.text = GameText.residence_ui("roster_page.refresh_action_costs.camp_cap_note_text") % str(args[0]) if has_camp_level else GameText.residence_ui("roster_page.refresh_action_costs")
+				UI.set_copy(camp_cap_note, GameText.residence_ui("roster_page.refresh_action_costs.camp_cap_note_text") % int(args[0]) if has_camp_level else GameText.residence_ui("roster_page.refresh_action_costs"))
 	if not owned:return
 	var stock: Dictionary={"gold":gold_stock,str(growth_data.get("material","wood")):int(growth_data.get("material_have",0))}
 	for entry in [[training_footer,"upgrade","level_at_limit",training_cost],[equipment_footer,"forge","gear_at_limit",equipment_cost]]:
@@ -1329,8 +1327,7 @@ func _build_display() -> void:
 	var lp_row := HBoxContainer.new()
 	lp_row.add_theme_constant_override("separation", 1)
 	level_pill.add_child(lp_row)
-	UI.Typography.apply(level_badge, &"heading")
-	level_badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	level_badge.set_number_size(18)
 	level_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	lp_row.add_child(level_badge)
 	badges.add_child(level_pill)
@@ -1439,7 +1436,7 @@ func _present_growth_feedback(before: Dictionary, after: Dictionary) -> void:
 		var delta:=snappedf(float(after.get("stats",{}).get(stat[0],0))-float(before.get("stats",{}).get(stat[0],0)),0.01)
 		if is_zero_approx(delta):continue
 		parts.append(GameText.residence_ui("roster_page.present_growth_feedback_3")%[stat[1],delta] if stat[0]=="interval" else "%s %+d"%[stat[1],int(delta)])
-	feedback_label.text = parts[0]
+	UI.set_copy(feedback_label, parts[0])
 	# Never display redundant text in ActionLedge; let calligraphy VFX + bamboo highlight tell the story cleanly.
 	feedback_label.hide()
 	feedback_timer.stop()

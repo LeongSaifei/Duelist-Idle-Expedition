@@ -37,7 +37,7 @@ const BAMBOO_HI := Color("a8cc93")
 
 static var CREST_GLYPHS: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/npc_interactions.json").data["camp_neighbor_dossier.crest_glyphs"])
 
-const BOND_LEVEL_LABELS := ["Lv.0", "Lv.1", "Lv.2", "Lv.3", "Lv.4", "Lv.5"]
+const LevelBadge = preload("res://scripts/views/shared/level_badge.gd")
 
 var current_id := ""
 var motion_enabled := true
@@ -56,7 +56,7 @@ var _crest_canvas: Control
 var _name_label: Label
 var _sub_label: Label
 var _seals_canvas: Control
-var _bond_title_label: Label
+var _bond_title_label: LevelBadge
 var _bond_rank_sub: Label
 var _footer_hint: Label
 var _beads_hit: Control
@@ -177,12 +177,11 @@ func _ready() -> void:
 	rank_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	seal_row.add_child(rank_col)
 
-	_bond_title_label = Label.new()
+	_bond_title_label = LevelBadge.new()
 	_bond_title_label.name = "BondTitle"
-	_bond_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	Typography.apply(_bond_title_label, &"heading")
-	_bond_title_label.add_theme_font_size_override("font_size", 12)
-	_bond_title_label.add_theme_color_override("font_color", SEAL)
+	_bond_title_label.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_bond_title_label.set_number_size(13)
+	_bond_title_label.set_ink(SEAL)
 	rank_col.add_child(_bond_title_label)
 
 	_bond_rank_sub = Label.new()
@@ -411,7 +410,7 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 	var nxt := int(info.get("bond_next", 20))
 	var is_max := bool(info.get("bond_max", false))
 	_bond_frac = 1.0 if is_max else clampf(float(pts - fl) / float(maxi(1, nxt - fl)), 0.0, 1.0)
-	_bond_title_label.text = "Lv.%d %s" % [_bond_level, String(info.get("bond_title", GameText.npc_interactions("camp_neighbor_dossier.present_neighbor.bond_title_label_text")))]
+	_bond_title_label.set_level(_bond_level, String(info.get("bond_title", GameText.npc_interactions("camp_neighbor_dossier.present_neighbor.bond_title_label_text"))))
 	_bond_rank_sub.text = ""
 	_bond_rank_sub.hide()
 	_seals_canvas.queue_redraw()

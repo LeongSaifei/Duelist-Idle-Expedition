@@ -1,11 +1,11 @@
 [gd_resource type="FontVariation" format=3 uid="uid://cm6m3o2qo4r13"]
 
 [ext_resource type="FontFile" path="res://assets/fonts/runtime/ibm_plex_sans.res" id="1_kua6i"]
-[ext_resource type="FontVariation" path="res://assets/fonts/runtime/noto_sans_sc_450.tres" id="2_anq5e"]
+[ext_resource type="FontVariation" path="res://assets/fonts/runtime/body_cjk.tres" id="2_kua6i"]
 
 [resource]
-resource_name = "UI Action / IBM Plex Sans + Noto Sans SC"
-fallbacks = Array[Font]([ExtResource("2_anq5e")])
+resource_name = "UI Action / IBM Plex Sans + LXGW WenKai"
+fallbacks = Array[Font]([ExtResource("2_kua6i")])
 base_font = ExtResource("1_kua6i")
 variation_opentype = {
 2003265652: 480.0

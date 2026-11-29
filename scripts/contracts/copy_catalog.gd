@@ -19,11 +19,18 @@ static var SHOP: Dictionary = Glossary.resolve_copy_data(preload("res://data/cop
 ## ── 4. 锻造坊说明（工位解锁 + 6 刀铭 + 4 工坊技艺 + 4 药油）───────────────
 static var FORGE: Dictionary = Glossary.resolve_copy_data(preload("res://data/copy/forge.json").data)
 
-static var INSCRIPTION_DESCS: Dictionary = Glossary.resolve_copy_data(preload("res://data/copy/inscription_descs.json").data)
+static var INSCRIPTION_DESCS: Dictionary = _forge_descriptions("inscriptions")
 
-static var DOCTRINE_DESCS: Dictionary = Glossary.resolve_copy_data(preload("res://data/copy/doctrine_descs.json").data)
+static var DOCTRINE_DESCS: Dictionary = _forge_descriptions("doctrines")
 
-static var OIL_DESCS: Dictionary = Glossary.resolve_copy_data(preload("res://data/copy/oil_descs.json").data)
+static var OIL_DESCS: Dictionary = _forge_descriptions("oils")
+
+static func _forge_descriptions(table: String) -> Dictionary:
+	var descriptions := {}
+	for row: Dictionary in preload("res://data/forge_workshop.json").data[table]:
+		descriptions[row.id] = Glossary.resolve_copy(row.desc)
+	return descriptions
+
 
 ## ── 5. 本阵、远征与历书界面说明 ────────────────────────────────────────────
 const CAMP_SOURCE = preload("res://data/copy/camp.json")

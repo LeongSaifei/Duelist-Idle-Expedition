@@ -11,7 +11,6 @@ const DOMAIN := &"archive"
 const ACTIONS: Array[String] = [
 	"claim_achievement",
 	"claim_codex_milestone",
-	"codex_read",
 ]
 
 
@@ -42,9 +41,6 @@ static func availability(model: RefCounted, action: String, raw_id: String) -> D
 				code = &"archive.milestone_incomplete"
 			elif int(state.metals) + int(milestone.reward.get("metals", 0)) > Data.METAL_CAP:
 				code = &"archive.mithril_full"
-		"codex_read":
-			if id.is_empty() or option.is_empty():
-				code = &"archive.entry_missing"
 	return {"ok": code == &"", "code": code, "args": [], "cost": 0, "gold_cost": 0}
 
 
@@ -54,7 +50,6 @@ static func execute(model: RefCounted, action: String, raw_id: String) -> Dictio
 		return result
 	var parts := raw_id.split("@")
 	var id := String(parts[0])
-	var option := String(parts[1]) if parts.size() > 1 else ""
 	match action:
 		"claim_achievement":
 			var reward := Achievements.reward_of(id)
@@ -68,8 +63,6 @@ static func execute(model: RefCounted, action: String, raw_id: String) -> Dictio
 			model.ledger.record_codex_claim(id)
 			Rewards.grant(model, milestone.reward, "codex", {"note": GameText.interface("archive_actions.execute.note_2") % String(milestone.name),
 				"record_empty": true, "record_daily": false, "check_achievements": false})
-		"codex_read":
-			result.ok = model.mark_codex_read(id, option)
 	if not result.ok:
 		result.code = &"action.state_changed"
 	else:

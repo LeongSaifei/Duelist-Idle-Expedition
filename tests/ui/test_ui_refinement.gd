@@ -418,7 +418,7 @@ func run() -> void:
  var plaque_chars_ok := plaque_font != null and plaque_font.resource_path == "res://assets/fonts/profiles/plaque.tres"
  for ch in "壹贰叁肆楼大堂雅阁望星轩":
   plaque_chars_ok = plaque_chars_ok and plaque_font.has_char(ch.unicode_at(0))
- check(plaque_chars_ok,"residence wall plaque uses dedicated Ma Shan Zheng calligraphy profile covering all floor signboard glyphs")
+ check(plaque_chars_ok,"residence wall plaque uses bundled ZiKuTang KuangShan KaiShu profile covering all floor signboard glyphs")
  var plaque_center: Vector2 = craft_hall.wall_plaque_rect().get_center()
  var plaque_hover := InputEventMouseMotion.new(); plaque_hover.position = plaque_center
  craft_hall._gui_input(plaque_hover)
@@ -482,7 +482,7 @@ func run() -> void:
  for np in craft_hall.compute_nameplate_layouts():
   if String(np.vid) == game.selected_visual:
    knight_np = String(np.text)
- check(rb.level_pill.visible and rb.journal_cap_label.get_parent() == rb.level_badge.get_parent() and rb.level_badge.text.begins_with("Lv.") and rb.level_badge.get_theme_font("font") == rb.journal_cap_label.get_theme_font("font") and knight_np.contains("LV ") and rb.journal_tabs.get_tab_icon(0) != null and rb.journal_tabs.get_tab_icon(1) != null and game.talent_rows.get_child(0).has_meta("talent_value"),"residence uses a serif Lv. header pill and retains physical hall tags, equips chamfered dossier tabs with icons, and binds calibrated talent meter metadata")
+ check(rb.level_pill.visible and rb.journal_cap_label.get_parent() == rb.level_badge.get_parent() and rb.level_badge.text.begins_with("Lv ") and rb.level_badge.stamp.get_theme_font("font") != rb.level_badge.number.get_theme_font("font") and knight_np.contains("Lv ") and rb.journal_tabs.get_tab_icon(0) != null and rb.journal_tabs.get_tab_icon(1) != null and game.talent_rows.get_child(0).has_meta("talent_value"),"residence uses the shared serif level badge and retains physical hall tags, equips chamfered dossier tabs with icons, and binds calibrated talent meter metadata")
  # Residence tactile responsiveness, bugfixes & bespoke Foley audio contract regression:
  # 2) Clicking a hero's wooden nameplate selects that hero instead of closing the drawer.
  rb.set_drawer_open(false, false); await settle()

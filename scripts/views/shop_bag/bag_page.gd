@@ -767,7 +767,7 @@ func _rebuild_detail() -> void:
 		rich_desc.set_description(desc)
 	else:
 		var desc_l := Label.new()
-		desc_l.text = desc
+		UI.set_copy(desc_l, desc)
 		desc_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		Typography.apply(desc_l, &"body")
 		desc_l.add_theme_font_size_override("font_size", 12)
@@ -905,7 +905,7 @@ func _add_ledger_kv(k: String, v: String) -> void:
 	kl.add_theme_font_size_override("font_size", 11)
 	kl.add_theme_color_override("font_color", UI.MUTED)
 	hb.add_child(kl)
-	if v.contains("[[icon:"):
+	if v.contains("[[icon:") or Typography.has_levels(v):
 		hb.add_child(ResourceText.description_label(v, UI.INK))
 	else:
 		var vl := Label.new()
@@ -923,8 +923,10 @@ func _build_item_controls(slot: Dictionary) -> void:
 	var iid := String(slot.id)
 	var qty := int(slot.qty)
 	var use_kind := String(slot.get("use_kind", ""))
+	var target := String(slot.get("use_target", ""))
+	var use_blocked := String(slot.get("use_blocked", ""))
 
-	if use_kind == "open_wood" or use_kind == "open_mats":
+	if target == "batch" and use_kind != "weather_pray":
 		if qty > 1:
 			var batch_row := HBoxContainer.new()
 			batch_row.add_theme_constant_override("separation", 6)
@@ -983,7 +985,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 
 	elif use_kind == "temper_forge":
 		var tr := int((_bag.get("charms", {}) as Dictionary).get("temper_ready", 0))
-		var can_t := tr < BagShop.MAX_TEMPER_STACK
+		var can_t := use_blocked.is_empty()
 		var go_row := HBoxContainer.new()
 		var go_forge := Button.new()
 		go_forge.text = GameText.shop_bag_ui("bag_page.build_item_controls.go_forge_text")
@@ -1001,8 +1003,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 				bag_action_requested.emit("bag_use", iid))
 
 	elif use_kind == "recruit_lobby":
-		var open_n := (_snapshot.get("lobby", []) as Array).size()
-		var can_r := open_n > 0
+		var can_r := use_blocked.is_empty()
 		var go_row := HBoxContainer.new()
 		var go_lobby := Button.new()
 		go_lobby.text = GameText.shop_bag_ui("bag_page.build_item_controls.go_lobby_text")
@@ -1020,7 +1021,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 
 	elif use_kind == "charm_drum":
 		var dw := int((_bag.get("charms", {}) as Dictionary).get("drum_wins", 0))
-		var can_d := dw < BagShop.MAX_CHARM_WINS
+		var can_d := use_blocked.is_empty()
 		var go_row := HBoxContainer.new()
 		var go_exp := Button.new()
 		go_exp.text = GameText.shop_bag_ui("bag_page.build_item_controls.go_exp_text")
@@ -1039,13 +1040,11 @@ func _build_item_controls(slot: Dictionary) -> void:
 
 	elif use_kind == "camp_harvest" or use_kind == "charm_fortune" or use_kind == "charm_edict" or use_kind == "seasonal_brew" or use_kind == "seasonal_hearth":
 		var charms_cur: Dictionary = _bag.get("charms", {})
-		var can_use := true
+		var can_use := use_blocked.is_empty()
 		var seal_lbl := String(slot.use_label)
-		if use_kind == "charm_fortune" and int(charms_cur.get("fortune_wins", 0)) >= BagShop.MAX_CHARM_WINS:
-			can_use = false
+		if use_kind == "charm_fortune" and not can_use:
 			seal_lbl = GameText.shop_bag_ui("bag_page.build_item_controls.seal_lbl") % [int(charms_cur.get("fortune_wins", 0)), BagShop.MAX_CHARM_WINS]
-		elif use_kind == "charm_edict" and int(charms_cur.get("edict_wins", 0)) >= BagShop.MAX_CHARM_WINS:
-			can_use = false
+		elif use_kind == "charm_edict" and not can_use:
 			seal_lbl = GameText.shop_bag_ui("bag_page.build_item_controls.seal_lbl_2") % [int(charms_cur.get("edict_wins", 0)), BagShop.MAX_CHARM_WINS]
 		var hint: String = GameText.shop_bag_ui("bag_page.build_item_controls.hint") if use_kind == "camp_harvest" else (GameText.shop_bag_ui("bag_page.build_item_controls_17") if use_kind == "seasonal_brew" else (CopyCatalog.BAG["winter_pack_short"] if use_kind == "seasonal_hearth" else GameText.shop_bag_ui("bag_page.build_item_controls_18")))
 		_set_seal(seal_lbl, can_use, hint, func():
@@ -1053,7 +1052,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 			stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_daily_stall_2"))
 			bag_action_requested.emit("bag_use", iid))
 
-	elif use_kind == "reroll_hero":
+	elif target == "member":
 		var lbl := Label.new()
 		lbl.text = GameText.shop_bag_ui("bag_page.build_item_controls.lbl_text")
 		Typography.apply(lbl, &"caption")
@@ -1083,7 +1082,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 				sel_locked = t_locked
 				sel_name = String(t.name)
 			var slip := Button.new()
-			slip.text = "%s%s" % [String(t.name), GameText.shop_bag_ui("bag_page.build_item_controls.slip_text") if t_locked else ""]
+			UI.set_copy(slip, "%s%s" % [String(t.name), GameText.shop_bag_ui("bag_page.build_item_controls.slip_text") if t_locked else ""])
 			slip.disabled = t_locked
 			ForgeButtons.style_hero_slip(slip, is_sel, t_locked)
 			slip.pressed.connect(func():
@@ -1100,7 +1099,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 			stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_daily_stall_2"))
 			bag_action_requested.emit("bag_use", "%s@%s" % [iid, _selected_hero_id]))
 
-	elif use_kind == "gift_npc":
+	elif target == "neighbor":
 		var lbl := Label.new()
 		lbl.text = CopyCatalog.BAG["gift_picker_hint"]
 		Typography.apply(lbl, &"caption")
@@ -1134,7 +1133,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 			if is_sel:
 				sel_npc_name = String(n.name)
 			var slip := Button.new()
-			slip.text = "%s Lv.%d%s" % [String(n.name), int(n.get("bond_level", 0)), "★" if is_art else ""]
+			UI.set_copy(slip, CopyFormat.meta(String(n.name), CopyFormat.level(int(n.get("bond_level", 0))) + ("★" if is_art else "")))
 			ForgeButtons.style_hero_slip(slip, is_sel, false)
 			slip.pressed.connect(func():
 				_selected_npc_id = nid
@@ -1471,7 +1470,7 @@ func _build_inscription_controls(slot: Dictionary) -> void:
 		var is_mine := (tid == cur_owner)
 		var t_locked := bool(t.get("locked", false))
 		var slip := Button.new()
-		slip.text = "%s%s" % [String(t.name), GameText.shop_bag_ui("bag_page.build_inscription_controls.slip_text") if is_mine else (GameText.shop_bag_ui("bag_page.build_item_controls.slip_text") if t_locked else "")]
+		UI.set_copy(slip, "%s%s" % [String(t.name), GameText.shop_bag_ui("bag_page.build_inscription_controls.slip_text") if is_mine else (GameText.shop_bag_ui("bag_page.build_item_controls.slip_text") if t_locked else "")])
 		slip.disabled = t_locked or (owner_locked and not is_mine)
 		ForgeButtons.style_hero_slip(slip, is_mine, slip.disabled)
 		slip.pressed.connect(func():
@@ -1587,7 +1586,7 @@ func _on_quick_sell_pressed() -> void:
 
 
 func _set_seal(label: String, enabled: bool, note: String, cb: Callable) -> void:
-	primary_seal_btn.text = label
+	UI.set_copy(primary_seal_btn, label)
 	primary_seal_btn.disabled = not enabled
 	_primary_cb = cb if enabled else Callable()
 	ledge_note.text = note

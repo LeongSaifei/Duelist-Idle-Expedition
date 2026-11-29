@@ -1,6 +1,7 @@
 extends RefCounted
 ## 计算功绩进度，维护已解锁和待领奖励列表。
 
+const Metrics = preload("res://data/progress_metrics.json")
 const Data = preload("res://scripts/models/game_data.gd")
 const Contract = preload("res://scripts/contracts/achievement_contract.gd")
 const Expedition = preload("res://scripts/models/expedition.gd")
@@ -16,6 +17,17 @@ static var _weather_count_cache := {}
 static var _festival_count_cache := {}
 static var _event_count_cache := {}
 static var _spell_count_cache := {}
+
+
+static func validate_registry() -> Array[String]:
+	var issues: Array[String] = []
+	for key: String in Metrics.data:
+		var mode: String = Metrics.data[key].mode
+		if (mode == "test" and _tests.has(key)) or (mode == "count" and _counts.has(key)) \
+				or (mode == "collection" and Codex.has_collection_metric(key)):
+			continue
+		issues.append("progress_metrics/%s: unbound %s provider" % [key, mode])
+	return issues
 
 
 static func catalog() -> Array:
@@ -124,9 +136,16 @@ static func stage_info(stage: int) -> Dictionary:
 
 ## 判定与面板共享同一套目标计算。ctx 仅在一次遍历内复用。
 static func _entry_progress(state: Dictionary, entry: Dictionary, ctx: Dictionary) -> int:
-	if entry.has("test"):
-		return int(entry.goal) if _condition(state, String(entry.test), ctx) else 0
-	return _progress(state, String(entry.kind), ctx)
+	var metric := String(entry.get("test", entry.get("kind", "")))
+	var spec: Dictionary = Metrics.data.get(metric, {})
+	match String(spec.get("mode", "")):
+		"test":
+			return int(entry.goal) if _condition(state, metric, ctx) else 0
+		"count":
+			return _progress(state, metric, ctx)
+		"collection":
+			return Codex.milestone_progress(state, metric)
+	return 0
 
 
 ## 模型结算只需要新解锁的 ID，顺序与功绩目录一致。
@@ -173,108 +192,171 @@ static func name_of(id: String) -> String:
 ##
 ## 共同的约束：**只用 state 里已有的量**（party / roster / gear / level / cleared /
 ## materials / lobby_rolled / awakened / codex / npc_bonds / daily_logs），不新开存档字段。
+static var _tests := {
+	"lone_wolf": _test_lone_wolf,
+	"bare_hands": _test_bare_hands,
+	"even_keel": _test_even_keel,
+	"carry": _test_carry,
+	"hoarder": _test_hoarder,
+	"gambler": _test_gambler,
+	"awakened": _test_awakened,
+	"mutual_wipe": _test_mutual_wipe,
+	"all_clear": _test_all_clear,
+	"peerless": _test_peerless,
+	"minimalist": _test_minimalist,
+	"hearth_keeper": _test_hearth_keeper,
+	"storm_battle": _test_storm_battle,
+	"moonlit_battle": _test_moonlit_battle,
+	"codex_factions": _test_codex_factions,
+	"all_weathers": _test_all_weathers,
+	"holiday_winter_battle": _test_holiday_winter_battle,
+	"solstice_battle": _test_solstice_battle,
+	"spell_battle": _test_spell_battle,
+	"npc_pet_whisperer": _test_npc_pet_whisperer,
+}
+
+
 static func _condition(state: Dictionary, name: String, ctx: Dictionary = {}) -> bool:
-	match name:
-		"lone_wolf":
-			var deployed := (state.get("party", []) as Array).size() + (state.get("party_b", []) as Array).size()
-			return deployed == 1 and (state.get("cleared", []) as Array).size() >= 3
-		"bare_hands":
-			for member in state.get("roster", []):
-				if int(member.get("gear", 0)) > 0:
-					return false
-			return _cleared_duel(state, ctx)
-		"even_keel":
-			var roster: Array = state.get("roster", [])
-			if roster.size() < 4:
-				return false
-			return _extreme(state, "level", true) == _extreme(state, "level", false) \
-				and _extreme(state, "level", false) >= 5
-		"carry":
-			var levels: Array = []
-			for member in state.get("roster", []):
-				levels.append(int(member.get("level", 1)))
-			if levels.size() < 2:
-				return false
-			var best := 0
-			var second := 0
-			for value in levels:
-				if value > best:
-					second = best
-					best = value
-				elif value > second:
-					second = value
-			return best - second >= 10
-		"hoarder":
-			var materials: Dictionary = state.get("materials", {})
-			for entry in Data.MATERIALS:
-				var id := String(entry.id)
-				var amount: int = int(state.get("wood", 0)) if id == "wood" else int(materials.get(id, 0))
-				if amount < 60:
-					return false
-			return true
-		"gambler":
-			return int(state.get("lobby_rolled", 0)) >= 25
-		"awakened":
-			for member in state.get("roster", []):
-				if bool(member.get("awakened", false)):
-					return true
+	var handler: Callable = _tests.get(name, Callable())
+	return bool(handler.call(state, ctx)) if handler.is_valid() else false
+
+
+static func _test_lone_wolf(state: Dictionary, _ctx: Dictionary) -> bool:
+	var deployed := (state.get("party", []) as Array).size() + (state.get("party_b", []) as Array).size()
+	return deployed == 1 and (state.get("cleared", []) as Array).size() >= 3
+
+
+static func _test_bare_hands(state: Dictionary, ctx: Dictionary) -> bool:
+	for member in state.get("roster", []):
+		if int(member.get("gear", 0)) > 0:
 			return false
-		"mutual_wipe":
-			return int(state.get("mutual_wins", 0)) > 0
-		"all_clear":
-			var cleared_set := _cleared_set(state, ctx)
-			for region in 3:
-				for slot in range(1, Data.STAGES_PER_REGION + 1):
-					if not cleared_set.has(Data.stage_id(region, slot)):
-						return false
-			return true
-		"peerless":
-			for member in state.get("roster", []):
-				var talent: Dictionary = member.get("talent", {})
-				for key in Data.TALENT_KEYS:
-					if Data.talent_tier_id(float(talent.get(key, 1.0))) == "peerless":
-						return true
+	return _cleared_duel(state, ctx)
+
+
+static func _test_even_keel(state: Dictionary, _ctx: Dictionary) -> bool:
+	var roster: Array = state.get("roster", [])
+	if roster.size() < 4:
+		return false
+	return _extreme(state, "level", true) == _extreme(state, "level", false) \
+		and _extreme(state, "level", false) >= 5
+
+
+static func _test_carry(state: Dictionary, _ctx: Dictionary) -> bool:
+	var levels: Array = []
+	for member in state.get("roster", []):
+		levels.append(int(member.get("level", 1)))
+	if levels.size() < 2:
+		return false
+	var best := 0
+	var second := 0
+	for value in levels:
+		if value > best:
+			second = best
+			best = value
+		elif value > second:
+			second = value
+	return best - second >= 10
+
+
+static func _test_hoarder(state: Dictionary, _ctx: Dictionary) -> bool:
+	var materials: Dictionary = state.get("materials", {})
+	for entry in Data.MATERIALS:
+		var id := String(entry.id)
+		var amount: int = int(state.get("wood", 0)) if id == "wood" else int(materials.get(id, 0))
+		if amount < 60:
 			return false
-		"minimalist":
-			return (state.get("roster", []) as Array).size() == 3 and _cleared_duel(state, ctx)
-		"hearth_keeper":
-			return int(state.get("camp", 1)) >= Data.CAMP_CAP_BASE and (state.get("cleared", []) as Array).is_empty()
-		"storm_battle":
-			return _battled_on_matching_day(state, func(cal: RefCounted, day_num: int) -> bool:
-				return SEVERE_WEATHERS.has(int(cal.conditions(day_num, false).weather)), ctx)
-		"moonlit_battle":
-			return _battled_on_matching_day(state, func(_cal: RefCounted, day_num: int) -> bool:
-				return int(CampCalendar.moon_phase_at(day_num).id) == 4, ctx)
-		"codex_factions":
-			var cleared_set := _cleared_set(state, ctx)
-			var codex_monsters: Dictionary = state.get("codex", {}).get("monsters", {})
-			var factions := {}
-			for region in Data.REGIONS.size():
-				if region >= Expedition.BOSS_VISUALS.size():
-					continue
-				var boss_id := String(Expedition.BOSS_VISUALS[region])
-				var beat := cleared_set.has(Data.stage_id(region, Data.DUEL_STAGE)) or bool(codex_monsters.get(boss_id, {}).get("defeated", false))
-				if not beat:
-					continue
-				var faction := preload("res://scripts/models/character_names.gd").group_id(boss_id)
-				if BOSS_FACTIONS.has(faction):
-					factions[faction] = true
-			return factions.size() >= BOSS_FACTIONS.size()
-		"all_weathers":
-			return _experienced_weather_count(state, ctx) >= CampCalendar.WEATHERS.size()
-		"holiday_winter_battle":
-			return _battled_on_matching_day(state, func(_cal: RefCounted, day_num: int) -> bool:
-				return String(CampCalendar.camp_festival_at(day_num).get("id", "")) in ["christmas", "new_years_eve"], ctx)
-		"solstice_battle":
-			return _battled_on_matching_day(state, func(_cal: RefCounted, day_num: int) -> bool:
-				return String(CampCalendar.solar_term_at(day_num).get("name", "")) in [GameText.interface("achievements.condition"), GameText.interface("achievements.condition_2")], ctx)
-		"spell_battle":
-			return _battled_on_matching_day(state, func(_cal: RefCounted, day_num: int) -> bool:
-				return not CampCalendar.synoptic_spell_at(day_num).is_empty(), ctx)
-		"npc_pet_whisperer":
-			return CampNpcs.pets_bond_reached(state, 3)
+	return true
+
+
+static func _test_gambler(state: Dictionary, _ctx: Dictionary) -> bool:
+	return int(state.get("lobby_rolled", 0)) >= 25
+
+
+static func _test_awakened(state: Dictionary, _ctx: Dictionary) -> bool:
+	for member in state.get("roster", []):
+		if bool(member.get("awakened", false)):
+			return true
 	return false
 
+
+static func _test_mutual_wipe(state: Dictionary, _ctx: Dictionary) -> bool:
+	return int(state.get("mutual_wins", 0)) > 0
+
+
+static func _test_all_clear(state: Dictionary, ctx: Dictionary) -> bool:
+	var cleared_set := _cleared_set(state, ctx)
+	for region in 3:
+		for slot in range(1, Data.STAGES_PER_REGION + 1):
+			if not cleared_set.has(Data.stage_id(region, slot)):
+				return false
+	return true
+
+
+static func _test_peerless(state: Dictionary, _ctx: Dictionary) -> bool:
+	for member in state.get("roster", []):
+		var talent: Dictionary = member.get("talent", {})
+		for key in Data.TALENT_KEYS:
+			if Data.talent_tier_id(float(talent.get(key, 1.0))) == "peerless":
+				return true
+	return false
+
+
+static func _test_minimalist(state: Dictionary, ctx: Dictionary) -> bool:
+	return (state.get("roster", []) as Array).size() == 3 and _cleared_duel(state, ctx)
+
+
+static func _test_hearth_keeper(state: Dictionary, _ctx: Dictionary) -> bool:
+	return int(state.get("camp", 1)) >= Data.CAMP_CAP_BASE and (state.get("cleared", []) as Array).is_empty()
+
+
+static func _test_storm_battle(state: Dictionary, ctx: Dictionary) -> bool:
+	return _battled_on_matching_day(state, func(cal: RefCounted, day_num: int) -> bool:
+		return SEVERE_WEATHERS.has(int(cal.conditions(day_num, false).weather)), ctx)
+
+
+static func _test_moonlit_battle(state: Dictionary, ctx: Dictionary) -> bool:
+	return _battled_on_matching_day(state, func(_cal: RefCounted, day_num: int) -> bool:
+		return int(CampCalendar.moon_phase_at(day_num).id) == 4, ctx)
+
+
+static func _test_codex_factions(state: Dictionary, ctx: Dictionary) -> bool:
+	var cleared_set := _cleared_set(state, ctx)
+	var codex_monsters: Dictionary = state.get("codex", {}).get("monsters", {})
+	var factions := {}
+	for region in Data.REGIONS.size():
+		if region >= Expedition.BOSS_VISUALS.size():
+			continue
+		var boss_id := String(Expedition.BOSS_VISUALS[region])
+		var beat := cleared_set.has(Data.stage_id(region, Data.DUEL_STAGE)) or bool(codex_monsters.get(boss_id, {}).get("defeated", false))
+		if not beat:
+			continue
+		var faction := preload("res://scripts/models/character_names.gd").group_id(boss_id)
+		if BOSS_FACTIONS.has(faction):
+			factions[faction] = true
+	return factions.size() >= BOSS_FACTIONS.size()
+
+
+static func _test_all_weathers(state: Dictionary, ctx: Dictionary) -> bool:
+	return _experienced_weather_count(state, ctx) >= CampCalendar.WEATHERS.size()
+
+
+static func _test_holiday_winter_battle(state: Dictionary, ctx: Dictionary) -> bool:
+	return _battled_on_matching_day(state, func(_cal: RefCounted, day_num: int) -> bool:
+		return String(CampCalendar.camp_festival_at(day_num).get("id", "")) in ["christmas", "new_years_eve"], ctx)
+
+
+static func _test_solstice_battle(state: Dictionary, ctx: Dictionary) -> bool:
+	return _battled_on_matching_day(state, func(_cal: RefCounted, day_num: int) -> bool:
+		return String(CampCalendar.solar_term_at(day_num).get("name", "")) in [GameText.interface("achievements.condition"), GameText.interface("achievements.condition_2")], ctx)
+
+
+static func _test_spell_battle(state: Dictionary, ctx: Dictionary) -> bool:
+	return _battled_on_matching_day(state, func(_cal: RefCounted, day_num: int) -> bool:
+		return not CampCalendar.synoptic_spell_at(day_num).is_empty(), ctx)
+
+
+static func _test_npc_pet_whisperer(state: Dictionary, _ctx: Dictionary) -> bool:
+	return CampNpcs.pets_bond_reached(state, 3)
 
 static func _shared_calendar(ctx: Dictionary) -> RefCounted:
 	if not ctx.has("cal"):
@@ -452,10 +534,8 @@ static func _codex_monster_count(state: Dictionary, ctx: Dictionary = {}) -> int
 				var id := Expedition.enemy_visual(stage_idx, String(enemy.class_id), bool(enemy.get("boss", false)))
 				if not id.is_empty():
 					monsters[id] = true
-	var codex_monsters: Dictionary = state.get("codex", {}).get("monsters", {})
-	for id in Codex.playable_monster_ids():
-		if bool(codex_monsters.get(id, {}).get("defeated", false)):
-			monsters[id] = true
+	for id: String in Codex.defeated_monster_ids(state):
+		monsters[id] = true
 	var count := monsters.size()
 	ctx["codex_monsters"] = count
 	return count
@@ -479,80 +559,169 @@ static func _cleared_duel_count(state: Dictionary, ctx: Dictionary = {}) -> int:
 	return count
 
 
-static func _progress(state: Dictionary, kind: String, ctx: Dictionary = {}) -> int:
-	match kind:
-		"roster":
-			return state.roster.size()
-		"party":
-			return maxi((state.get("party", []) as Array).size(), (state.get("party_b", []) as Array).size())
-		"cleared":
-			return (state.get("cleared", []) as Array).size()
-		"duels":
-			return _cleared_duel_count(state, ctx)
-		"weather_types":
-			return _experienced_weather_count(state, ctx)
-		"seasons":
-			return _experienced_seasons(state)
-		"solar_terms":
-			return _experienced_solar_terms(state)
-		"camp_days":
-			return maxi(1, CampCalendar.game_day(float(state.get("game_seconds", Data.STARTING_DAY_SECONDS))))
-		"festivals":
-			return _experienced_festival_count(state, ctx)
-		"special_events":
-			return _experienced_event_count(state, ctx)
-		"festival_battles":
-			return 1 if _battled_on_occasion_day(state, ctx) else 0
-		"synoptic_spells":
-			return _experienced_synoptic_spell_count(state, ctx)
-		"seasonal_items":
-			return BagShop.seasonal_discovered_count(state)
-		"codex_monsters":
-			return _codex_monster_count(state, ctx)
-		"npc_met":
-			return CampNpcs.met_count(state)
-		"npc_max_bond":
-			return CampNpcs.max_bond_level(state)
-		"forge_smelts":
-			return int(state.get("forge", {}).get("stats", {}).get("smelts", 0))
-		"forge_inscriptions_equipped":
-			return ForgeWorkshop.equipped_inscription_count(state)
-		"forge_doctrine_total":
-			return ForgeWorkshop.doctrine_total(state)
-		"forge_oil_wins":
-			return int(state.get("forge", {}).get("stats", {}).get("oil_wins", 0))
-		"npc_tea_parties":
-			return CampNpcs.tea_party_count(state)
-		"npc_favors_done":
-			return CampNpcs.favors_completed_count(state)
-		"any_level":
-			return _extreme(state, "level", true)
-		"any_gear":
-			return _extreme(state, "gear", true)
-		"all_level":
-			if state.roster.is_empty():
-				return 0
-			return _extreme(state, "level", false)
-		"camp":
-			return int(state.camp)
-		"gold":
-			return int(state.gold)
-		"broken":
-			var count := 0
-			for member in state.roster:
-				if bool(member.get("broken", false)):
-					count += 1
-			return count
-		"spec":
-			var picked: Array = []
-			for member in state.roster:
-				var spec := String(member.get("spec", ""))
-				if not spec.is_empty() and not picked.has(spec):
-					picked.append(spec)
-			return picked.size()
-		_:
-			return 0
+static var _counts := {
+	"roster": _count_roster,
+	"party": _count_party,
+	"cleared": _count_cleared,
+	"duels": _count_duels,
+	"weather_types": _count_weather_types,
+	"seasons": _count_seasons,
+	"solar_terms": _count_solar_terms,
+	"camp_days": _count_camp_days,
+	"festivals": _count_festivals,
+	"special_events": _count_special_events,
+	"festival_battles": _count_festival_battles,
+	"synoptic_spells": _count_synoptic_spells,
+	"seasonal_items": _count_seasonal_items,
+	"codex_monsters": _count_codex_monsters,
+	"npc_met": _count_npc_met,
+	"npc_max_bond": _count_npc_max_bond,
+	"forge_smelts": _count_forge_smelts,
+	"forge_inscriptions_equipped": _count_forge_inscriptions_equipped,
+	"forge_doctrine_total": _count_forge_doctrine_total,
+	"forge_oil_wins": _count_forge_oil_wins,
+	"npc_tea_parties": _count_npc_tea_parties,
+	"npc_favors_done": _count_npc_favors_done,
+	"any_level": _count_any_level,
+	"any_gear": _count_any_gear,
+	"all_level": _count_all_level,
+	"camp": _count_camp,
+	"gold": _count_gold,
+	"broken": _count_broken,
+	"spec": _count_spec,
+}
 
+
+static func _progress(state: Dictionary, kind: String, ctx: Dictionary = {}) -> int:
+	var handler: Callable = _counts.get(kind, Callable())
+	return int(handler.call(state, ctx)) if handler.is_valid() else 0
+
+
+static func _count_roster(state: Dictionary, _ctx: Dictionary) -> int:
+	return state.roster.size()
+
+
+static func _count_party(state: Dictionary, _ctx: Dictionary) -> int:
+	return maxi((state.get("party", []) as Array).size(), (state.get("party_b", []) as Array).size())
+
+
+static func _count_cleared(state: Dictionary, _ctx: Dictionary) -> int:
+	return (state.get("cleared", []) as Array).size()
+
+
+static func _count_duels(state: Dictionary, ctx: Dictionary) -> int:
+	return _cleared_duel_count(state, ctx)
+
+
+static func _count_weather_types(state: Dictionary, ctx: Dictionary) -> int:
+	return _experienced_weather_count(state, ctx)
+
+
+static func _count_seasons(state: Dictionary, _ctx: Dictionary) -> int:
+	return _experienced_seasons(state)
+
+
+static func _count_solar_terms(state: Dictionary, _ctx: Dictionary) -> int:
+	return _experienced_solar_terms(state)
+
+
+static func _count_camp_days(state: Dictionary, _ctx: Dictionary) -> int:
+	return maxi(1, CampCalendar.game_day(float(state.get("game_seconds", Data.STARTING_DAY_SECONDS))))
+
+
+static func _count_festivals(state: Dictionary, ctx: Dictionary) -> int:
+	return _experienced_festival_count(state, ctx)
+
+
+static func _count_special_events(state: Dictionary, ctx: Dictionary) -> int:
+	return _experienced_event_count(state, ctx)
+
+
+static func _count_festival_battles(state: Dictionary, ctx: Dictionary) -> int:
+	return 1 if _battled_on_occasion_day(state, ctx) else 0
+
+
+static func _count_synoptic_spells(state: Dictionary, ctx: Dictionary) -> int:
+	return _experienced_synoptic_spell_count(state, ctx)
+
+
+static func _count_seasonal_items(state: Dictionary, _ctx: Dictionary) -> int:
+	return BagShop.seasonal_discovered_count(state)
+
+
+static func _count_codex_monsters(state: Dictionary, ctx: Dictionary) -> int:
+	return _codex_monster_count(state, ctx)
+
+
+static func _count_npc_met(state: Dictionary, _ctx: Dictionary) -> int:
+	return CampNpcs.met_count(state)
+
+
+static func _count_npc_max_bond(state: Dictionary, _ctx: Dictionary) -> int:
+	return CampNpcs.max_bond_level(state)
+
+
+static func _count_forge_smelts(state: Dictionary, _ctx: Dictionary) -> int:
+	return int(state.get("forge", {}).get("stats", {}).get("smelts", 0))
+
+
+static func _count_forge_inscriptions_equipped(state: Dictionary, _ctx: Dictionary) -> int:
+	return ForgeWorkshop.equipped_inscription_count(state)
+
+
+static func _count_forge_doctrine_total(state: Dictionary, _ctx: Dictionary) -> int:
+	return ForgeWorkshop.doctrine_total(state)
+
+
+static func _count_forge_oil_wins(state: Dictionary, _ctx: Dictionary) -> int:
+	return int(state.get("forge", {}).get("stats", {}).get("oil_wins", 0))
+
+
+static func _count_npc_tea_parties(state: Dictionary, _ctx: Dictionary) -> int:
+	return CampNpcs.tea_party_count(state)
+
+
+static func _count_npc_favors_done(state: Dictionary, _ctx: Dictionary) -> int:
+	return CampNpcs.favors_completed_count(state)
+
+
+static func _count_any_level(state: Dictionary, _ctx: Dictionary) -> int:
+	return _extreme(state, "level", true)
+
+
+static func _count_any_gear(state: Dictionary, _ctx: Dictionary) -> int:
+	return _extreme(state, "gear", true)
+
+
+static func _count_all_level(state: Dictionary, _ctx: Dictionary) -> int:
+	if state.roster.is_empty():
+		return 0
+	return _extreme(state, "level", false)
+
+
+static func _count_camp(state: Dictionary, _ctx: Dictionary) -> int:
+	return int(state.camp)
+
+
+static func _count_gold(state: Dictionary, _ctx: Dictionary) -> int:
+	return int(state.gold)
+
+
+static func _count_broken(state: Dictionary, _ctx: Dictionary) -> int:
+	var count := 0
+	for member in state.roster:
+		if bool(member.get("broken", false)):
+			count += 1
+	return count
+
+
+static func _count_spec(state: Dictionary, _ctx: Dictionary) -> int:
+	var picked: Array = []
+	for member in state.roster:
+		var spec := String(member.get("spec", ""))
+		if not spec.is_empty() and not picked.has(spec):
+			picked.append(spec)
+	return picked.size()
 
 static func _extreme(state: Dictionary, field: String, want_max: bool) -> int:
 	var best := 0 if want_max else Data.MAX_LEVEL

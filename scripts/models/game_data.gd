@@ -641,7 +641,7 @@ static func starting_state(seed_value := 0) -> Dictionary:
 	for member in roster:
 		var visual := visual_of_slot(slots, String(member.id))
 		if not visual.is_empty():
-			starter_humans[visual] = {"recruited": true, "unread": false}
+			starter_humans[visual] = {"recruited": true}
 	return {"version": SaveFormat.CURRENT_VERSION, "created_at": now, "first_play_date": first_date,
 		"game_seconds": STARTING_DAY_SECONDS, "daily_logs": {},
 		"gold": 27, "wood": 4, "metals": 0, "camp": 1, "region": 0,

@@ -56,5 +56,5 @@
 	"settings_page.present_economy.body": "经济测试未开启",
 	"settings_page.format_backup_hint": "最近留存：%04d-%02d-%02d %02d:%02d 可随时恢复",
 	"settings_page.format_backup_hint_2": "已有上次[[term:GUILD_NAME]]备份，可随时恢复",
-	"settings_page.present_archive_meta": "建营第 %d 日 [[term:CAMPFIRE_NAME]] Lv.%d [[term:GUILD_NAME]] %d 人 第 %d-%d 关"
+	"settings_page.present_archive_meta": "建营第 %d 日 [[term:CAMPFIRE_NAME]] [[level:%d]] [[term:GUILD_NAME]] %d 人 第 %d-%d 关"
 }

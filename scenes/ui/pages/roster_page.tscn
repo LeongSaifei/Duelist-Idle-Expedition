@@ -6,7 +6,6 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/components/character_browser.tscn" id="browser"]
 [ext_resource type="Script" path="res://scripts/views/residence/roster_page.gd" id="script"]
 [ext_resource type="PackedScene" path="res://scenes/ui/components/growth_action.tscn" id="growth"]
-[ext_resource type="Script" path="res://scripts/views/shared/resource_text.gd" id="resource_text"]
 [ext_resource type="Script" path="res://scripts/views/residence/roster_filter_button.gd" id="roster_filter"]
 
 
@@ -173,20 +172,10 @@ text = "@copy"
 [node name="Rule1" type="HSeparator" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
 
-[node name="SkillHeading" type="Label" parent="Details/Journal/Body/Scroll/Content"]
+[node name="MoveName" type="Label" parent="Details/Journal/Body/Scroll/Content"]
 layout_mode = 2
-theme_type_variation = "CaptionLabel"
-theme_override_colors/font_color = Color(0.59, 0.28, 0.20, 1)
-text = "@copy"
-
-[node name="Skill" type="RichTextLabel" parent="Details/Journal/Body/Scroll/Content"]
-layout_mode = 2
-script = ExtResource("resource_text")
-role = &"body"
 theme_type_variation = "BodyLabel"
-text = ""
-autowrap_mode = 3
-metadata/game_ref = "hero_skill"
+metadata/game_ref = "hero_move"
 
 [node name="Training" parent="Details/Journal/Body/Scroll/Content" instance=ExtResource("growth")]
 layout_mode = 2

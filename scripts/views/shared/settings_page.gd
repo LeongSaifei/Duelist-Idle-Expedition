@@ -471,7 +471,7 @@ func show_fps(fps: int) -> void:
 ## Updates the left summary text inside the unified ArchiveStrip (`旅团档案`).
 func show_archive_meta(text: String) -> void:
 	var meta: Label = $Main/Body/Pages/Progress/Content/ArchiveStrip/Row/ArchiveMeta
-	meta.text = text
+	UI.set_copy(meta, text)
 
 
 ## Updates the right save-status text and color inside the unified ArchiveStrip (`旅团档案`).
@@ -1799,7 +1799,7 @@ func _present_economy(snapshot: Dictionary) -> void:
 	var path := String(data.get("path", ""))
 	if not path.is_empty():
 		body += "\n" + path
-	economy_summary.text = body
+	UI.set_copy(economy_summary, body)
 	sync_economy_preview(enabled, bool(data.get("pollution", false)))
 
 

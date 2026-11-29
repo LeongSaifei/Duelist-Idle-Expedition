@@ -39,7 +39,6 @@ const ESTATE_MUTED := Color("756552")
 const ESTATE_GOLD := Color("8d5424")
 const ESTATE_ALERT := Color("b03f2c")
 const ESTATE_SHADOW := Color("16110cc8")
-const WOOD_IVORY := Color("fbf1dc")
 const WOOD_WARM := Color("d6c19e")
 
 static func _upgrade_benefits(host: Control, snapshot: Dictionary) -> PackedStringArray:
@@ -136,7 +135,10 @@ static func _present_capacity(host: Control, snapshot: Dictionary, capped := fal
 		"Roster": "%d→%d" % [snapshot.roster_limit, next_roster] if rising.Roster else "%d" % snapshot.roster_limit,
 		"Jobs": "%d→%d" % [snapshot.job_limit, next_job] if rising.Jobs else "%d" % snapshot.job_limit,
 	}
-	host.training_badge.set_level(int(snapshot.level_cap), "→%d" % next_cap if rising.Training else "")
+	if rising.Training:
+		host.training_badge.set_transition(int(snapshot.level_cap), next_cap)
+	else:
+		host.training_badge.set_level(int(snapshot.level_cap))
 	for key in capacity:
 		host.capacity_grid.get_node(key + "/Body/Value").text = capacity[key]
 	host.capacity_grid.get_node("Training/Body/Value").add_theme_color_override("font_color", ESTATE_GOLD if rising.Training else ESTATE_IVORY)
@@ -164,19 +166,16 @@ static func _present_visitors_status(host: Control, snapshot: Dictionary) -> voi
 	var full := count >= limit
 	host._roster_full = full
 	var next_level := int(snapshot.get("roster_next_camp", -1))
-	if host.roster_cap_label != null:
-		host.roster_cap_label.text = "%d/%d" % [count, limit]
-		host.roster_cap_label.add_theme_color_override("font_color", Color("f4b094") if full else WOOD_IVORY)
-	if host.roster_cap_arrow != null:
-		host.roster_cap_arrow.visible = full
 	if host.roster_cap_plaque != null:
+		host.roster_cap_plaque.text = str(count) + "/" + str(limit) + (" ›" if full else "")
+		host.roster_cap_plaque.disabled = not full
 		host.roster_cap_plaque.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if full else Control.CURSOR_ARROW
 	# Keep hidden backing label synced cleanly for any tooling/inspection
 	var parts := PackedStringArray()
 	if full:
 		parts.append(GameText.camp_ui("camp_management_presenter.present_visitors_status_4") % [count, limit])
 		parts.append(GameText.camp_ui("camp_management_presenter.present_visitors_status_2") % next_level if next_level > 0 else GameText.camp_ui("camp_management.next_2"))
-	host.visitor_status.text = CopyFormat.join_meta(parts)
+	UI.set_copy(host.visitor_status, CopyFormat.join_meta(parts))
 
 
 static func _present_result(host: Control, snapshot: Dictionary) -> void:

@@ -552,7 +552,7 @@ static func present_party(host: Control, projection: Dictionary) -> void:
 		card.status.text = ""
 		if not entry.is_empty():
 			card.set_cover(entry.visual)
-			card.status.text = "Lv.%d" % entry.level
+			card.status.text = CopyFormat.level(int(entry.level))
 		card._arrange()
 	host.party_count.text = "%d / %d%s" % [entries.size(), limit, GameText.battle_ui("expedition_formation_presenter.present_party.host_party_count_text") if locked else ""]
 	host.party_empty.visible = entries.is_empty()

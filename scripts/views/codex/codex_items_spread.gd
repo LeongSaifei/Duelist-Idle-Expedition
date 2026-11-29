@@ -1,4 +1,7 @@
 extends Control
+
+const Facts = preload("res://scripts/views/codex/codex_fact_table.gd")
+var detail_facts: Facts
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## 「器物卷」百物器用图录 · 左目右鉴对开组件（Codex 7.0）
 ## 完整收录全仓 41 件物品（7 资材 / 8 补给 / 6 礼盒 / 10 珍玩 / 10 刀铭与油膏），
@@ -9,7 +12,6 @@ signal bag_requested(item_id: String)
 signal shop_requested(tab: String)
 signal forge_requested(station: String)
 signal expedition_requested()
-signal return_requested()
 signal sound_requested(kind: String)
 signal page_flipped(dir: int)
 
@@ -20,7 +22,6 @@ const OverlayScroll = preload("res://scripts/views/shared/overlay_scroll_contain
 const CodexContract = preload("res://scripts/contracts/codex_contract.gd")
 const BookChrome = preload("res://scripts/views/codex/codex_book_chrome.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
-const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
 const ItemCatalog = preload("res://scripts/models/codex_item_catalog.gd")
 const ItemIcons = preload("res://scripts/views/shared/item_icons.gd")
 
@@ -35,7 +36,6 @@ static var _stage_bg_cache := {}
 var left_page: VBoxContainer
 var right_page: VBoxContainer
 var tally_label: Label
-var back_btn: Button
 var category_bar: HBoxContainer
 var category_buttons: Dictionary = {}
 var ownership_btn: Button
@@ -51,14 +51,7 @@ var stage_bg_rect: TextureRect
 var stage_icon_canvas: Control
 var stage_mount_overlay: Control
 var name_label: Label
-var seal_badge: Control
 var jump_btn: Button
-var subtitle_label: Label
-var stats_grid: GridContainer
-var stat_values: Dictionary = {}
-var short_label: Label
-var desc_label: RichTextLabel
-var source_label: Label
 
 var active_category := "all"
 var ownership_filter := "all" # "all" / "owned" / "unowned"
@@ -73,10 +66,6 @@ var _tile_buttons: Dictionary = {}
 var _presentation: Dictionary = {}
 var _last_render_sig := ""
 var _last_wheel_ms := -1000
-var _seal_text := ""
-var _seal_bg := Color("526d4a")
-var _seal_fg := Color("fbf3df")
-var _seal_gold := false
 var _stage_hovered := false
 var _elapsed := 0.0
 var _shimmer := 0.0
@@ -114,7 +103,7 @@ func _process(delta: float) -> void:
 		stage_icon_canvas.queue_redraw()
 
 
-func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: Callable) -> void:
+func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: Callable) -> void:
 	_apply_ink_tab_fn = apply_ink_tab_skin
 	_focus_ring_fn = focus_ring_fn
 
@@ -156,17 +145,6 @@ func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, foc
 	tally_label.add_theme_color_override("font_color", Color("8a7c68"))
 	left_head.add_child(tally_label)
 
-	back_btn = Button.new()
-	back_btn.name = "ItemsReturnShortcut"
-	back_btn.text = GameText.codex_ui("codex_items_spread.build.back_btn_text")
-	back_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	back_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	Typography.apply(back_btn, &"section")
-	back_btn.add_theme_font_size_override("font_size", 11)
-	apply_return_ribbon_skin.call(back_btn)
-	back_btn.pressed.connect(func(): return_requested.emit())
-	back_btn.hide()
-	left_head.add_child(back_btn)
 
 	# 分类与拥有态筛行（单行清净排布）
 	var filter_row := HBoxContainer.new()
@@ -377,13 +355,6 @@ func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, foc
 	name_label.add_theme_color_override("font_color", Color("2c231b"))
 	head_row.add_child(name_label)
 
-	seal_badge = Control.new()
-	seal_badge.name = "ItemSealBadge"
-	seal_badge.custom_minimum_size = Vector2(34, 24)
-	seal_badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	seal_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	seal_badge.draw.connect(_draw_seal)
-	head_row.add_child(seal_badge)
 
 	var nsp := Control.new()
 	nsp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -402,98 +373,10 @@ func build(apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, foc
 	jump_btn.pressed.connect(_trigger_system_jump)
 	head_row.add_child(jump_btn)
 
-	subtitle_label = Label.new()
-	subtitle_label.name = "ItemSubtitle"
-	Typography.apply(subtitle_label, &"caption")
-	subtitle_label.add_theme_font_size_override("font_size", 12)
-	subtitle_label.add_theme_color_override("font_color", Color("7b6e5c"))
-	title_block.add_child(subtitle_label)
-
-	# 三栏无框事实横栏（品阶 / 持有 / 估值）
 	right_page.add_child(hairline_fn.call(Color(0.42, 0.34, 0.24, 0.15)))
-
-	stats_grid = GridContainer.new()
-	stats_grid.columns = 3
-	stats_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	stats_grid.add_theme_constant_override("h_separation", 12)
-	right_page.add_child(stats_grid)
-
-	for spec: Array in [["rarity", GameText.codex_ui("codex_items_spread.build")], ["qty", GameText.codex_ui("codex_items_spread.build_2")], ["value", GameText.codex_ui("codex_items_spread.build_3")]]:
-		var col := VBoxContainer.new()
-		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		col.add_theme_constant_override("separation", 2)
-		var kl := Label.new()
-		kl.text = String(spec[1])
-		Typography.apply(kl, &"caption")
-		kl.add_theme_font_size_override("font_size", 10)
-		kl.add_theme_color_override("font_color", Color("9a8d79"))
-		col.add_child(kl)
-		var key := String(spec[0])
-		if key == "value":
-			var price := ResourceText.description_label("—", Color("2e251d"), 14)
-			price.role = &"section"
-			col.add_child(price)
-			stat_values[key] = price
-		else:
-			var vl := Label.new()
-			vl.text = "—"
-			Typography.apply(vl, &"section")
-			vl.add_theme_font_size_override("font_size", 14)
-			vl.add_theme_color_override("font_color", Color("2e251d"))
-			col.add_child(vl)
-			stat_values[key] = vl
-		stats_grid.add_child(col)
-
-	right_page.add_child(hairline_fn.call(Color(0.42, 0.34, 0.24, 0.15)))
-
-	# 正文考据区
-	var prose := VBoxContainer.new()
-	prose.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	prose.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	prose.add_theme_constant_override("separation", 10)
-	right_page.add_child(prose)
-
-	short_label = Label.new()
-	short_label.name = "ItemShortEffect"
-	short_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	Typography.apply(short_label, &"section")
-	short_label.add_theme_font_size_override("font_size", 13)
-	short_label.add_theme_color_override("font_color", Color("5e3428"))
-	prose.add_child(short_label)
-
-	desc_label = ResourceText.new()
-
-	desc_label.role = &"body"
-	desc_label.icon_extent = 14
-	desc_label.name = "ItemDescription"
-	desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc_label.add_theme_constant_override("line_spacing", 6)
-	desc_label.add_theme_color_override("default_color", Color("3a3026"))
-	prose.add_child(desc_label)
-	desc_label.add_theme_font_size_override("normal_font_size", 13)
-
-	# 页底落款：来源途径（右侧留白避让淡朱「博物」小印）
-	var colophon := VBoxContainer.new()
-	colophon.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	colophon.add_theme_constant_override("separation", 6)
-	right_page.add_child(colophon)
-
-	colophon.add_child(hairline_fn.call(Color(0.42, 0.34, 0.24, 0.16)))
-
-	var col_pad := MarginContainer.new()
-	col_pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	col_pad.add_theme_constant_override("margin_right", 34)
-	colophon.add_child(col_pad)
-
-	source_label = Label.new()
-	source_label.name = "ItemSourceColophon"
-	source_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	source_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	Typography.apply(source_label, &"caption")
-	source_label.add_theme_font_size_override("font_size", 11)
-	source_label.add_theme_color_override("font_color", Color("7b6c58"))
-	col_pad.add_child(source_label)
+	var details := Facts.scroll_body(right_page)
+	detail_facts = Facts.new()
+	details.add_child(detail_facts)
 
 	_sync_filter_buttons()
 
@@ -858,12 +741,8 @@ func _refresh_detail() -> void:
 	next_btn.disabled = _visible_entries.size() <= 1
 	if ent.is_empty():
 		name_label.text = GameText.codex_ui("codex_items_spread.refresh_detail.name_label_text")
-		subtitle_label.text = ""
-		short_label.text = ""
-		desc_label.set_description("")
-		source_label.text = ""
+		detail_facts.set_facts([])
 		jump_btn.hide()
-		_set_seal("", Color("8c7e6a"), Color("fbf3df"), false)
 		return
 
 	var st := String(ent.state)
@@ -872,7 +751,6 @@ func _refresh_detail() -> void:
 	var unowned := (st == CodexContract.STATE_UNOWNED)
 	var cat_name := String(ItemCatalog.CATEGORY_LABELS.get(String(ent.category), GameText.codex_ui("codex_items_spread.refresh_detail.cat_name")))
 	var rar_name := String(ItemCatalog.RARITY_LABELS.get(rarity, GameText.codex_ui("codex_items_spread.refresh_detail.rar_name")))
-	var rar_col: Color = ItemCatalog.RARITY_COLORS.get(rarity, Color("7d6b56"))
 
 	stage_bg_rect.texture = _pedestal_texture(st, rarity)
 	stage_icon_canvas.queue_redraw()
@@ -880,22 +758,6 @@ func _refresh_detail() -> void:
 
 	name_label.text = String(ent.name)
 	name_label.add_theme_color_override("font_color", Color("6b5e4c") if unowned else Color("2c231b"))
-
-	if st == CodexContract.STATE_OWNED:
-		_set_seal(GameText.codex_ui("codex_items_spread.refresh_detail"), Color("466b43"), Color("fbf3df"), rarity == "epic")
-	elif st == CodexContract.STATE_DISCOVERED:
-		_set_seal(GameText.codex_ui("codex_items_spread.create_item_tile"), Color("b8833c"), Color("fbf3df"), false)
-	else:
-		_set_seal(GameText.codex_ui("codex_items_spread.create_item_tile_2"), Color("8c7e6a"), Color("f6eedc"), false)
-
-	var sub_parts: Array[String] = [cat_name, rar_name]
-	var stag := String(ent.get("season_tag", ""))
-	if not stag.is_empty():
-		sub_parts.append(stag)
-	var emeta := String(ent.get("extra_meta", ""))
-	if not emeta.is_empty():
-		sub_parts.append(emeta)
-	subtitle_label.text = CopyFormat.join_meta(sub_parts)
 
 	# 情境直达按钮（持有优先行囊，未拥有直达获取处；按当前宿主支持页面动态显隐）
 	var target_jump := _resolve_jump_target(ent)
@@ -911,23 +773,31 @@ func _refresh_detail() -> void:
 			"expedition":
 				jump_btn.text = GameText.codex_ui("codex_regions_spread.build.expedition_btn_text")
 
-	# 三栏事实条
-	(stat_values["rarity"] as Label).text = rar_name
-	(stat_values["rarity"] as Label).add_theme_color_override("font_color", rar_col)
-	(stat_values["qty"] as Label).text = ("×%d" % qty) if qty > 0 else (GameText.codex_ui("codex_items_spread.create_item_tile") if st == CodexContract.STATE_DISCOVERED else "0")
+	var status := GameText.codex_ui("codex_items_spread.refresh_detail" if st == CodexContract.STATE_OWNED else ("codex_items_spread.create_item_tile" if st == CodexContract.STATE_DISCOVERED else "codex_items_spread.create_item_tile_2"))
 	var sell_u := int(ent.get("sell_unit", 0))
 	var buy_b := int(ent.get("buy_base", 0))
-	var price: ResourceText = stat_values["value"]
+	var price := GameText.codex_ui("codex_items_spread.refresh_detail.text_3" if String(ent.id) == "metal" else "codex_items_spread.refresh_detail_2")
 	if sell_u > 0:
-		price.set_description(GameText.codex_ui("codex_items_spread.refresh_detail.text", true) % sell_u)
+		price = GameText.codex_ui("codex_items_spread.refresh_detail.text", true) % sell_u
 	elif buy_b > 0:
-		price.set_description(GameText.codex_ui("codex_items_spread.refresh_detail.text_2", true) % buy_b)
-	else:
-		price.set_description(GameText.codex_ui("codex_items_spread.refresh_detail.text_3") if String(ent.id) == "metal" else GameText.codex_ui("codex_items_spread.refresh_detail_2"))
-
-	short_label.text = String(ent.short)
-	desc_label.set_description(CopyCatalog.item_desc_for_rich_text(String(ent.id), String(ent.desc)))
-	source_label.text = GameText.codex_ui("codex_items_spread.refresh_detail.source_label_text") % String(ent.source)
+		price = GameText.codex_ui("codex_items_spread.refresh_detail.text_2", true) % buy_b
+	var facts: Array = [
+		["category", GameText.codex_ui("fact.category"), cat_name],
+		["rarity", GameText.codex_ui("codex_items_spread.build"), rar_name],
+		["qty", GameText.codex_ui("codex_items_spread.build_2"), str(qty)],
+		["value", GameText.codex_ui("codex_items_spread.build_3"), price],
+		["status", GameText.codex_ui("fact.status"), status],
+	]
+	for spec: Array in [["season_tag", "fact.season"], ["extra_meta", "fact.other"]]:
+		var value := String(ent.get(spec[0], ""))
+		if not value.is_empty():
+			facts.append([spec[0], GameText.codex_ui(spec[1]), value])
+	var desc := CopyCatalog.item_desc_for_rich_text(String(ent.id), String(ent.desc))
+	var notes: Array = [
+		["effect", GameText.codex_ui("fact.effect"), desc if not desc.is_empty() else String(ent.short)],
+		["source", GameText.codex_ui("fact.source"), String(ent.source)],
+	]
+	detail_facts.set_facts(facts, notes)
 
 
 func _resolve_jump_target(ent: Dictionary) -> String:
@@ -1069,36 +939,6 @@ static func _pedestal_texture(st: String, rarity: String) -> ImageTexture:
 	var tex := ImageTexture.create_from_image(img)
 	_stage_bg_cache[key] = tex
 	return tex
-
-
-func _set_seal(text_val: String, bg: Color, fg: Color, gold: bool) -> void:
-	_seal_text = text_val
-	_seal_bg = bg
-	_seal_fg = fg
-	_seal_gold = gold
-	if seal_badge != null:
-		seal_badge.visible = not text_val.is_empty()
-		if seal_badge.visible:
-			var f := Typography.SECTION
-			var tw := f.get_string_size(text_val, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-			seal_badge.custom_minimum_size = Vector2(maxf(30.0, tw + 10.0), 24.0)
-		seal_badge.queue_redraw()
-
-
-func _draw_seal() -> void:
-	if seal_badge == null or _seal_text.is_empty():
-		return
-	var f := Typography.SECTION
-	var fsize := 10
-	var tw := f.get_string_size(_seal_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
-	var bw := maxf(30.0, tw + 10.0)
-	var bh := 19.0
-	var r := Rect2(0.0, (seal_badge.size.y - bh) * 0.5, bw, bh)
-	seal_badge.draw_rect(r, _seal_bg)
-	var inner := Color("f5d68a", 0.50) if _seal_gold else Color(1.0, 0.96, 0.88, 0.25)
-	seal_badge.draw_rect(Rect2(r.position + Vector2(1.5, 1.5), r.size - Vector2(3.0, 3.0)), inner, false, 1.0)
-	var baseline := r.position.y + bh * 0.5 + (f.get_ascent(fsize) - f.get_descent(fsize)) * 0.5 - 0.5
-	seal_badge.draw_string(f, Vector2(r.position.x + (bw - tw) * 0.5, baseline), _seal_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, _seal_fg)
 
 
 func _on_right_wheel(event: InputEvent) -> void:

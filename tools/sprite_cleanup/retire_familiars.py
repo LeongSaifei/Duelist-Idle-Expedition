@@ -48,7 +48,7 @@ def retire(apply=False):
         raise ValueError('Archive already exists; refusing to overwrite history')
     ARCHIVE.mkdir(parents=True)
     snapshots = [runtime/name for name in ['catalog.json','gallery_catalog.json','asset_manifest.json']]
-    snapshots += [ROOT/'data'/name for name in ['character_almanac.json','character_codex.json']]
+    snapshots.append(ROOT/'data'/'characters.json')
     snapshots += [ROOT/'docs/animation/sprite/sprite_list.xlsx', ROOT/'scripts/models/character_names.gd']
     for source in snapshots:
         dest = ARCHIVE/'metadata'/source.relative_to(ROOT)
@@ -72,9 +72,8 @@ def retire(apply=False):
     for key in ['character_count','effect_count','animation_count']:
         manifest[key] = current[key]
     dump(manifest_path, manifest)
-    for name in ['character_almanac.json','character_codex.json']:
-        path = ROOT/'data'/name
-        dump(path, {id: value for id,value in json.loads(path.read_text()).items() if not id.startswith('Familiars/')})
+    path = ROOT/'data'/'characters.json'
+    dump(path, {id: value for id,value in json.loads(path.read_text()).items() if not id.startswith('Familiars/')})
     for rel, digest in retained.items():
         assert sha(ROOT/rel) == digest, rel
     dump(ARCHIVE/'archive_manifest.json', {'schema_version': 1, 'category': 'Familiars',

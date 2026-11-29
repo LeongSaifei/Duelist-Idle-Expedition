@@ -772,7 +772,8 @@ func set_maintenance(enabled: bool) -> void:
 	maintenance_mode=enabled;maintenance_banner.visible=enabled
 	_refresh_maintenance_layout()
 	if enabled and not provider_available:
-		status.text=GameText.battle_ui("expedition_page.set_maintenance.status_text");map_view.hide()
+		UI.set_copy(status, GameText.battle_ui("expedition_page.set_maintenance.status_text"))
+		map_view.hide()
 	elif not enabled:map_view.visible=not battle_running
 func _refresh_maintenance_layout() -> void:
 	var unavailable:=maintenance_mode and not provider_available
@@ -806,7 +807,7 @@ func _render_preparation() -> void:
 		"reason":GameText.battle_ui("expedition_page.render_preparation.reason") if provider_available else GameText.battle_ui("expedition_module.preparation.reason")})
 	stage_summary.text=str(data.stage);team_summary.text=str(data.team)
 	selection_valid=bool(data.valid)
-	status.text=str(data.reason)
+	UI.set_copy(status, str(data.reason))
 	status.visible = _locked_preview.is_empty() and not selection_valid and dashboard.visible and not _selected_details.is_empty()
 	if not selection_valid and _departing:_cancel_departure()
 	_refresh_buttons()
@@ -959,7 +960,7 @@ func _cancel_departure() -> void:
 	if is_instance_valid(start_button):_refresh_buttons()
 func _show_loading_error(message: String) -> void:
 	_cancel_departure()
-	status.text = message
+	UI.set_copy(status, message)
 	status.show()
 
 func _request_start() -> void:

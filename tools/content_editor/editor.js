@@ -315,8 +315,12 @@ function field(
     if (key === "icon_id") $("bigicon").replaceChildren(icon(inp.value));
     if (key === "text" || key === "文字") renderSample(draft[key]);
     if (tab === "items") {
+      if (key === "use_kind") {
+        const args = catalog.item_schema.specs[draft.use_kind]?.arguments ?? {};
+        draft.effect_args = Object.fromEntries(Object.entries(draft.effect_args ?? {}).filter(([key]) => key in args));
+        renderEffectArguments();
+      }
       renderItemPreview();
-      if (key === "use_kind") $("item-amount").hidden = !catalog.item_schema.parameters[draft.use_kind];
     }
   };
   lab.append(inp);
@@ -330,10 +334,12 @@ function section(title) {
   return f;
 }
 function displayTerms(text) {
-  return text.replace(
-    /\[\[term:([A-Z_]+(?:\/[a-zA-Z0-9_]+)*)\]\]/g,
-    (token, id) => catalog.copy_terms[id] ?? token,
-  );
+  return text
+    .replace(
+      /\[\[term:([A-Z_]+(?:\/[a-zA-Z0-9_]+)*)\]\]/g,
+      (token, id) => catalog.copy_terms[id] ?? token,
+    )
+    .replace(/\[\[level:(\d+|%d|\{[a-z_]+\})\]\]/g, "Lv\u2004$1");
 }
 
 function renderCopyPreview(host, text) {
@@ -409,6 +415,34 @@ function addTermPicker() {
   area.append(hint);
 }
 
+function renderEffectArguments() {
+  const host = $("item-effect-args");
+  const spec = catalog.item_schema.specs[draft.use_kind];
+  host.replaceChildren();
+  $("item-amount").hidden = !spec?.variables.includes("amount");
+  for (const [key, rule] of Object.entries(spec?.arguments ?? {})) {
+    const label = el("label", rule.label);
+    label.className = "field";
+    const control = el("input");
+    control.type = "number";
+    control.min = rule.min;
+    control.max = rule.max;
+    control.step = "1";
+    control.placeholder = "使用默认值";
+    control.value = draft.effect_args?.[key] ?? "";
+    control.oninput = () => {
+      draft.effect_args ??= {};
+      if (control.value === "") delete draft.effect_args[key];
+      else draft.effect_args[key] = Number(control.value);
+      dirty = true;
+      status("有未写入的修改");
+      renderItemPreview();
+    };
+    label.append(control);
+    host.append(label);
+  }
+}
+
 function renderItemPreview() {
   const card = $("item-preview");
   if (!card) return;
@@ -421,10 +455,16 @@ function renderItemPreview() {
     ),
   );
   const description = el("p");
-  renderCopyPreview(
-    description,
-    draft.desc ? displayTerms(draft.desc) : "物品说明",
-  );
+  let descriptionText = draft.desc ? displayTerms(draft.desc) : "物品说明";
+  const quantity = catalog.item_schema.specs[draft.use_kind]?.quantity;
+  if (quantity && descriptionText.includes("{amount}")) {
+    const camp = Math.max(1, Number(draft.camp) || 1);
+    const defaults = catalog.item_schema.quantity_rules;
+    const base = draft.effect_args?.base ?? defaults[quantity.base_rule] ?? quantity.base ?? 0;
+    const perCamp = draft.effect_args?.per_camp ?? defaults[quantity.per_camp_rule] ?? 0;
+    descriptionText = descriptionText.replaceAll("{amount}", String(base + camp * perCamp));
+  }
+  renderCopyPreview(description, descriptionText);
   summary.append(description);
   card.replaceChildren(icon(draft.icon_id), summary);
 }
@@ -573,19 +613,22 @@ function renderForm() {
       active.group === "supplies" ? { ...catalog.item_schema.effects } : {};
     choices.__ai_effect__ = "交给 AI 实现新效果";
     choices[draft.use_kind] =
-      catalog.item_schema.effects[draft.use_kind] ?? draft.use_kind;
+      catalog.item_schema.specs[draft.use_kind]?.label ?? draft.use_kind;
     field(f, "use_kind", "使用效果", { options: choices });
     const amount = el("button", "在说明中插入产出数量");
     amount.id = "item-amount";
     amount.type = "button";
-    amount.hidden = !catalog.item_schema.parameters[draft.use_kind];
     amount.onclick = () => {
       const input = $("field-desc");
       input.setRangeText("{amount}", input.selectionStart, input.selectionEnd, "end");
       input.dispatchEvent(new Event("input"));
       input.focus();
     };
-    f.append(amount);
+    const effectArgs = el("div");
+    effectArgs.id = "item-effect-args";
+    effectArgs.className = "wide";
+    f.append(effectArgs, amount);
+    renderEffectArguments();
     field(f, "use_label", "动作文字");
     field(f, "short", "行囊短说明", { wide: true });
     f = section("物品图鉴");
@@ -755,19 +798,44 @@ function newEntry() {
   $("field-name").focus();
 }
 function dialog(title, text) {
+  $("review-latest").hidden = true;
   $("dialogtitle").textContent = title;
   $("output").textContent = text;
   if (!$("dialog").open) $("dialog").showModal();
 }
 function request() {
-  return {
-    module: tab,
-    key: creating ? (draft.id.trim() || active.key) : active.key,
-    value: structuredClone(draft),
-    revision: active.revision,
-    create: creating,
+  const name = creating ? (draft.id.trim() || active.key) : active.key;
+  const previous = aiQueue.get(taskKey(tab, name))?.request;
+  const payload = {
+    module: tab, key: name, value: structuredClone(draft),
+    revision: previous?.revision ?? active.revision,
+    contract_revision: previous?.contract_revision ?? active.contract_revision, create: creating,
     draft_only: creating && (Boolean(active.draftOnly) || !draft.id.trim()),
   };
+  if (tab === "stages" && !creating) {
+    const schema = catalog.stage_schema;
+    const wave = draft.scope === "inherit" ? active.home_wave : draft.wave_id;
+    payload.dependencies = {
+      stage: active.source, wave: schema.waves[wave] ?? null, home: active.base,
+      board: schema.maps[draft.layout] ?? null,
+      theme: schema.theme_sources[draft.theme] ?? null,
+      landmark: schema.landmark_sources[draft.landmark] ?? null,
+      shared: draft.scope === "shared" ? Object.keys(schema.routes).filter((key) => schema.routes[key] === wave) : [],
+    };
+    if (previous?.dependencies) {
+      const baseline = previous.dependencies;
+      payload.revision = previous.revision;
+      Object.assign(payload.dependencies, {stage: baseline.stage, home: baseline.home});
+      const prior = previous.value;
+      const priorWave = prior.scope === "inherit" ? active.home_wave : prior.wave_id;
+      if (priorWave === wave) payload.dependencies.wave = baseline.wave;
+      if (prior.layout === draft.layout) payload.dependencies.board = baseline.board;
+      if (prior.theme === draft.theme) payload.dependencies.theme = baseline.theme;
+      if (prior.landmark === draft.landmark) payload.dependencies.landmark = baseline.landmark;
+      if (priorWave === wave && prior.scope === draft.scope) payload.dependencies.shared = baseline.shared;
+    }
+  }
+  return payload;
 }
 function queueCurrent() {
   const pending = request();
@@ -777,7 +845,7 @@ function queueCurrent() {
     request: pending,
     title: active.title,
     files: active.files,
-    before: active.value,
+    before: aiQueue.get(key)?.before ?? active.value,
     draft_key: creating ? active.key : undefined,
     note: $("ai-note")?.value ?? "",
     video: $("ai-video")?.checked ?? false,
@@ -821,7 +889,11 @@ $("handoff-open").onclick = async () => {
       button.disabled = false;
       await switchTab(tab, key, true);
     }
-    status(errors.length ? errors.join("；") : `已写入 ${applied} 项，${pendingAI.size} 项待 AI 完善。任务书已下载。`);
+    if (errors.length) {
+      dialog("保存冲突或错误", errors.join("\n\n"));
+      $("review-latest").hidden = creating || !aiQueue.has(taskKey(tab, active?.key));
+    }
+    status(errors.length ? "有条目未写入，草稿仍在编辑器中" : `已写入 ${applied} 项，${pendingAI.size} 项待 AI 完善。任务书已下载。`);
   } finally {
     button.disabled = false;
   }
@@ -851,6 +923,14 @@ $("preview").onclick = async () => {
     button.disabled = false;
   }
 };
+$("review-latest").onclick = () => {
+  if (!active || !confirm("打开磁盘版本会清除当前条目的待写入草稿。确定打开？")) return;
+  aiQueue.delete(taskKey(tab, active.key));
+  dirty = false;
+  $("dialog").close();
+  switchTab(tab, active.key, true);
+};
+
 $("verify").onclick = async () => {
   if (dirty) {
     status("请先写入修改，再运行验证");

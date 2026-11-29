@@ -392,7 +392,7 @@ func _test_action_registry_and_model_compat() -> void:
 	var domains := svc.actions.registered_domains()
 	for expected_domain in ["archive", "npc", "forge", "bag_shop", "roster", "camp"]:
 		check(domains.has(expected_domain), "ActionRegistry registers domain: " + expected_domain)
-	check(svc.actions.domain_of("forge_smelt") == &"forge" and svc.actions.domain_of("shop_restock") == &"bag_shop" and svc.actions.domain_of("npc_interact") == &"npc" and svc.actions.domain_of("codex_read") == &"archive" and svc.actions.domain_of("upgrade") == &"roster" and svc.actions.domain_of("camp") == &"camp", "ActionRegistry maps all 6 domains cleanly")
+	check(svc.actions.domain_of("forge_smelt") == &"forge" and svc.actions.domain_of("shop_restock") == &"bag_shop" and svc.actions.domain_of("npc_interact") == &"npc" and svc.actions.domain_of("claim_codex_milestone") == &"archive" and svc.actions.domain_of("upgrade") == &"roster" and svc.actions.domain_of("camp") == &"camp", "ActionRegistry maps all 6 domains cleanly")
 
 	var emitted := []
 	svc.bus.action_executed.connect(func(a: String, i: String, d: StringName, r: Dictionary):
@@ -448,6 +448,8 @@ func _test_action_registry_and_model_compat() -> void:
 
 func _test_expedition_catalog() -> void:
 	var errors := GameplayCatalog.validation_errors()
+	errors.append_array(preload("res://scripts/models/bag_item_use.gd").validate_registry())
+	errors.append_array(preload("res://scripts/models/achievements.gd").validate_registry())
 	check(errors.is_empty(), "authored expedition catalogs pass startup validation: " + str(errors))
 	if not errors.is_empty():
 		return

@@ -1,5 +1,8 @@
 extends RefCounted
 ## Loads and validates authored gameplay tables once per process.
+const ProgressMetrics = preload("res://data/progress_metrics.json")
+const ItemEffects = preload("res://scripts/contracts/item_effects.gd")
+const SchemaCheck = preload("res://scripts/contracts/catalog_schema.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const ExpeditionCatalog = preload("res://scripts/models/expedition_catalog.gd")
@@ -31,6 +34,10 @@ static func tables(group: String) -> Dictionary:
 	return _tables.get(group, EMPTY_DICTIONARY)
 
 
+static func neighbor(id: String) -> Dictionary:
+	return table("camp_npcs", "by_id", EMPTY_DICTIONARY).get(id, EMPTY_DICTIONARY)
+
+
 static func validation_errors() -> Array[String]:
 	_load()
 	return _errors.duplicate()
@@ -53,19 +60,15 @@ static func _load() -> void:
 			continue
 		data.erase("schema_version")
 		var error_count := _errors.size()
-		_check(data, schema.get(group), path)
+		SchemaCheck.check(data, schema.get(group), path, _errors)
 		if _errors.size() == error_count:
 			_tables[group] = data
 	if not _errors.is_empty():
 		return
-	var layouts := _read(ExpeditionCatalog.LAYOUTS_PATH)
-	if layouts.get("maps") is Dictionary:
-		StageFiles.bind(_tables.expedition, layouts, _errors,
-			func(value: Variant, path: String) -> void: _check(value, schema.expedition_wave, path))
-		if not _errors.is_empty():
-			return
-		_tables.expedition_layouts = ExpeditionCatalog.prepare_layouts(_tables.expedition, layouts, _errors)
-	ExpeditionCatalog.validate(_tables.expedition, _tables.get("expedition_layouts", EMPTY_DICTIONARY), _errors)
+	_tables.expedition_layouts = StageFiles.prepare(_tables.expedition,
+		_read(ExpeditionCatalog.LAYOUTS_PATH), _errors, schema.expedition_wave)
+	if not _errors.is_empty():
+		return
 	_bind_names()
 	_resolve_description_terms()
 	_check_references()
@@ -88,51 +91,11 @@ static func _read(path: String) -> Dictionary:
 
 ## Schema nodes describe a primitive, an array of one item shape, or object fields.
 ## A '?' suffix marks optional fields. '*' describes a map of uniform values.
-static func _check(value: Variant, shape: Variant, path: String) -> Variant:
-	if shape is Dictionary and shape.has("$number"):
-		var number: Variant = _check(value, shape["$number"], path)
-		if (number is int or number is float) and (number < shape.min or number > shape.get("max", INF)):
-			_errors.append("%s: expected number in [%s, %s]" % [path, shape.min, shape.get("max", INF)])
-		return number
-	if shape is Dictionary and value is Dictionary:
-		if shape.has("*"):
-			for key in value:
-				value[key] = _check(value[key], shape["*"], path + "/" + key)
-			return value
-		for field: String in shape:
-			var key := field.trim_suffix("?")
-			if value.has(key):
-				value[key] = _check(value[key], shape[field], path + "/" + key)
-			elif field == key:
-				_errors.append(path + "/" + key + ": required")
-		for key: String in value:
-			if not shape.has(key) and not shape.has(key + "?"):
-				_errors.append(path + "/" + key + ": unknown field")
-		return value
-	if shape is Array and shape.size() == 1 and value is Array:
-		for index in value.size():
-			value[index] = _check(value[index], shape[0], "%s/%d" % [path, index])
-		return value
-	match shape:
-		"string":
-			if value is String: return value
-		"bool":
-			if value is bool: return value
-		"int", "float":
-			if (value is float or value is int) and is_finite(float(value)):
-				if shape == "float": return float(value)
-				if float(value) == floorf(float(value)) and absf(float(value)) <= 9007199254740991.0:
-					return int(value)
-	_errors.append("%s: invalid value for schema" % path)
-	return value
-
-
 static func _resolve_description_terms() -> void:
 	var fields := {
 		"bag_shop": {"items": ["short", "use_label", "codex_source", "codex_short"], "curio_sets": ["text"]},
 		"forge_workshop": {"inscriptions": ["subtitle", "codex_source", "codex_short"], "doctrines": ["subtitle"], "oils": ["subtitle", "codex_source", "codex_short"]},
-		"game_balance": {"achievements": ["desc"], "collection_milestones": ["desc"], "achievement_stages": ["note"], "heroes": ["detail", "role"]},
-		"camp_npcs": {"base": ["facility_label"], "extra": ["facility_label"], "keepsakes": ["passive_text", "equip_text"]},
+		"game_balance": {"achievements": ["desc"], "collection_milestones": ["desc"], "achievement_stages": ["note"], "heroes": ["role"]},
 	}
 	for catalog in fields:
 		for group in fields[catalog]:
@@ -140,6 +103,8 @@ static func _resolve_description_terms() -> void:
 				for field: String in fields[catalog][group]:
 					if row.has(field):
 						row[field] = Glossary.resolve_copy(row[field])
+
+	_tables.camp_npcs = Glossary.resolve_copy_data(_tables.camp_npcs)
 
 
 static func _bind_names() -> void:
@@ -185,33 +150,42 @@ static func _same_ids(actual: Dictionary, expected: Dictionary, path: String) ->
 
 static func _check_references() -> void:
 	var npc: Dictionary = _tables.camp_npcs
-	var neighbors := _ids(npc.base + npc.extra, "camp_npcs")
-	_same_ids(neighbors, Glossary.NPC_NAMES, "camp_npcs")
-	_same_ids(npc.bond_lines, neighbors, "camp_npcs/bond_lines")
-	for id: String in npc.bond_lines:
-		if npc.bond_lines[id].size() != 5:
-			_errors.append("camp_npcs/bond_lines/%s: expected five lines" % id)
+	var neighbors := _ids(npc.neighbors, "camp_npcs/neighbors")
+	npc.by_id = {}
+	for row: Dictionary in npc.neighbors:
+		npc.by_id[row.id] = row
+		if row.bond_lines.size() != 5:
+			_errors.append("camp_npcs/neighbors/%s/bond_lines: expected five lines" % row.id)
+		for venue: String in row.get("venue_acts", {}):
+			if not npc.venues.has(venue):
+				_errors.append("camp_npcs/neighbors/%s: unknown venue %s" % [row.id, venue])
 	_ids(npc.social_pairs, "camp_npcs/social_pairs")
 	for pair: Dictionary in npc.social_pairs:
 		if pair.a == pair.b or not neighbors.has_all([pair.a, pair.b]):
 			_errors.append("camp_npcs/social_pairs/%s: invalid participants" % pair.id)
 	_same_ids(_ids(npc.keepsakes, "camp_npcs/keepsakes"), Glossary.KEEPSAKES, "camp_npcs/keepsakes")
-	_same_ids(_ids(npc.keepsakes, "camp_npcs/keepsakes", "npc_id"), neighbors, "camp_npcs/keepsakes/npc_id")
+	var owners := _ids(npc.keepsakes, "camp_npcs/keepsakes", "npc_id")
+	if not neighbors.has_all(owners.keys()):
+		_errors.append("camp_npcs/keepsakes: unknown neighbor")
 	for row: Dictionary in npc.keepsakes:
 		if not Color.html_is_valid(row.pal_main) or not Color.html_is_valid(row.pal_trim):
 			_errors.append("camp_npcs/keepsakes/%s: invalid palette" % row.id)
 		for field in ["passive_key", "equip_key"]:
 			if not KEEPSAKE_BONUS_KEYS.has(row[field]):
 				_errors.append("camp_npcs/keepsakes/%s/%s: unknown bonus" % [row.id, field])
-	for venue: String in npc.venue_interactions:
+	for venue: String in npc.venue_defaults:
 		if not npc.venues.has(venue):
 			_errors.append("camp_npcs/venue_interactions/%s: unknown venue" % venue)
-	_check_neighbor_events(npc, neighbors)
+	_check_neighbor_events(npc)
 	var shop: Dictionary = _tables.bag_shop
 	var items := _ids(shop.items, "bag_shop/items")
 	_same_ids(items, Glossary.ITEMS, "bag_shop/items")
 	var curios := {}
 	for item: Dictionary in shop.items:
+		if ItemEffects.spec(item.use_kind).is_empty():
+			_errors.append("bag_shop/items/%s: unknown effect %s" % [item.id, item.use_kind])
+		if not ItemEffects.validate_args(item.use_kind, item.get("effect_args", {})):
+			_errors.append("bag_shop/items/%s: invalid effect arguments" % item.id)
 		if item.category == "curios":
 			curios[item.id] = true
 		if item.buy_base < 0 or item.sell_base < 0 or item.camp < 1:
@@ -251,7 +225,14 @@ static func _check_references() -> void:
 	var stages := _ids(balance.achievement_stages, "game_balance/achievement_stages")
 	_ids(balance.achievements, "game_balance/achievements")
 	_ids(balance.collection_milestones, "game_balance/collection_milestones")
+	for milestone: Dictionary in balance.collection_milestones:
+		if ProgressMetrics.data.get(milestone.kind, {}).get("mode") != "collection":
+			_errors.append("game_balance/collection_milestones/%s: unknown collection metric" % milestone.id)
+
 	for achievement: Dictionary in balance.achievements:
+		var mode: String = ProgressMetrics.data.get(achievement.get("test", achievement.get("kind", "")), {}).get("mode", "")
+		if (achievement.has("test") and (mode != "test" or achievement.has("kind"))) or (not achievement.has("test") and mode not in ["count", "collection"]):
+			_errors.append("game_balance/achievements/%s: invalid progress metric" % achievement.id)
 		if not stages.has(achievement.stage):
 			_errors.append("game_balance/achievements/%s: unknown stage" % achievement.id)
 	_ids(_tables.expedition.regions, ExpeditionCatalog.CAMPAIGN_PATH + "/regions", "name")
@@ -259,21 +240,24 @@ static func _check_references() -> void:
 	_check_forge(_tables.forge_workshop)
 
 
-static func _check_neighbor_events(npc: Dictionary, neighbors: Dictionary) -> void:
+static func _check_neighbor_events(npc: Dictionary) -> void:
 	var profiles := {"default": true, "child": true, "companion": true, "artisan": true, "elder": true}
 	_same_ids(npc.toast_profiles, profiles, "camp_npcs/toast_profiles")
 	_same_ids(npc.lesson_profiles, profiles, "camp_npcs/lesson_profiles")
-	for id: String in npc.npc_lessons:
-		if not neighbors.has(id):
-			_errors.append("camp_npcs/npc_lessons/%s: unknown neighbor" % id)
 	if npc.rumor_fallbacks.is_empty() or npc.rumor_fallbacks.has(""):
 		_errors.append("camp_npcs/rumor_fallbacks: expected non-empty dialogue")
-	for group in ["toast_profiles", "lesson_profiles", "npc_lessons"]:
+	for group in ["toast_profiles", "lesson_profiles"]:
 		for id: String in npc[group]:
 			var event: Dictionary = npc[group][id]
 			for field in ["cost", "great_reward", "good_reward"]:
 				if not Glossary.RESOURCES.has_all(event[field].keys()):
 					_errors.append("camp_npcs/%s/%s/%s: unknown resource" % [group, id, field])
+
+	for row: Dictionary in npc.neighbors:
+		if row.has("lesson"):
+			for field in ["cost", "great_reward", "good_reward"]:
+				if not Glossary.RESOURCES.has_all(row.lesson[field].keys()):
+					_errors.append("camp_npcs/neighbors/%s/lesson/%s: unknown resource" % [row.id, field])
 
 
 static func _check_forge(forge: Dictionary) -> void:

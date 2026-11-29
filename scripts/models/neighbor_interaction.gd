@@ -51,7 +51,7 @@ static func _tea_party(model: RefCounted, block: Dictionary, cur_day: int, bond_
 		guest_row["bond"] = mini(9999, int(guest_row.get("bond", 0)) + bond_gain)
 		guest_row["stories"] = int(guest_row.get("stories", 0)) + 1
 		block.entries[guest_id] = guest_row
-		Codex.record_neighbor_met(state, guest_id, true)
+		Codex.record_neighbor_met(state, guest_id)
 		guests.append(guest_id)
 		if CampNpcs.bond_level_for(int(guest_row.bond)) > previous_level:
 			leveled_guests.append(guest_id)
@@ -105,8 +105,8 @@ static func _dilemma(model: RefCounted, block: Dictionary, cur_day: int, bond_mu
 	partner["talks"] = int(partner.get("talks", 0)) + 1
 	block.entries[win_id] = winner
 	block.entries[lose_id] = partner
-	Codex.record_neighbor_met(state, win_id, true)
-	Codex.record_neighbor_met(state, lose_id, true)
+	Codex.record_neighbor_met(state, win_id)
+	Codex.record_neighbor_met(state, lose_id)
 	var reward: Dictionary = pair.get("reward_a", {}) if side == "a" else pair.get("reward_b", {})
 	var win_npc := CampNpcs.npc_of(win_id)
 	var reward_parts: Array[String] = model._grant_resource_bundle(reward, GameText.npc_interactions("neighbor_interaction.dilemma") % String(win_npc.get("name", "")))
@@ -355,7 +355,7 @@ class Visit:
 		row["met"] = true
 		row["bond"] = clampi(prev_bond + bond_delta, 0, 9999)
 		block.entries[npc_id] = row
-		Codex.record_neighbor_met(state, npc_id, true)
+		Codex.record_neighbor_met(state, npc_id)
 		var next_level := CampNpcs.bond_level_for(int(row.bond))
 		model._check_achievements()
 		model.changed.emit()

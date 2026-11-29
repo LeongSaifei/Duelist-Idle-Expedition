@@ -16,7 +16,7 @@ def verify():
         before=json.loads((ARCHIVE/'metadata'/rel).read_text())
         current=json.loads((ROOT/rel).read_text())
         assert current==active_catalog(before),name
-    for name in ['character_almanac.json','character_codex.json']:
+    for name in ['characters.json']:
         rel='data/'+name
         before=json.loads((ARCHIVE/'metadata'/rel).read_text())
         current=json.loads((ROOT/rel).read_text())

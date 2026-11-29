@@ -1,15 +1,18 @@
 extends Control
+
+const Facts = preload("res://scripts/views/codex/codex_fact_table.gd")
+var detail_facts: Facts
 ## 「地志卷」十大远征地域名所图会 · 左目右画对开组件（Codex 6.0）
 ## 左页：2 列 × 5 行共 10 枚横幅浮世绘风物贴画（一屏零滚动，三阶工艺：未至水墨拓影 / 已抵淡彩初稿 / 踏破全彩泥金）；
 ## 右页：全幅 16-bit 一域一景手绘版画画窗 + 五关踏破珠轨（可悬停/直跳关卡）+ 精炼地志题跋 + 可直跳魔物卷的栖息名录。
 
 signal expedition_stage_requested(stage_id: String)
 signal monster_inspect_requested(visual_id: String)
-signal return_requested()
 signal sound_requested(kind: String)
 signal page_flipped(dir: int)
 
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const Codex = preload("res://scripts/models/codex.gd")
 const CodexContract = preload("res://scripts/contracts/codex_contract.gd")
@@ -24,7 +27,6 @@ const WHEEL_COOLDOWN_MS := 220
 var left_page: VBoxContainer
 var right_page: VBoxContainer
 var tally_label: Label
-var back_btn: Button
 var plates_grid: GridContainer
 var plate_buttons: Array[Button] = []
 
@@ -34,14 +36,9 @@ var stage_frame: Control
 var region_art: RegionArt
 var stage_mount_overlay: Control
 var name_label: Label
-var seal_badge: Control
 var expedition_btn: Button
-var subtitle_label: Label
 var stage_beads: Control
-var note_label: Label
-var quote_box: HBoxContainer
 var quote_label: Label
-var sealed_label: Label
 var ecology_box: VBoxContainer
 var ecology_row: HFlowContainer
 
@@ -52,10 +49,6 @@ var library: Library
 var daylight := Vector3.ZERO
 var motion_enabled := true
 
-var _seal_text := ""
-var _seal_bg := Color("9e4232")
-var _seal_fg := Color("fbf3df")
-var _seal_gold := false
 var _stage_hovered := false
 var _hover_stage_idx := -1
 var _stage_bead_rects: Array[Rect2] = []
@@ -72,7 +65,7 @@ func _init() -> void:
 	hide()
 
 
-func build(lib: Library, apply_return_ribbon_skin: Callable, apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: Callable) -> void:
+func build(lib: Library, apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: Callable) -> void:
 	library = lib
 	_apply_ink_tab_fn = apply_ink_tab_skin
 	_focus_ring_fn = focus_ring_fn
@@ -115,17 +108,6 @@ func build(lib: Library, apply_return_ribbon_skin: Callable, apply_ink_tab_skin:
 	tally_label.add_theme_color_override("font_color", Color("8a7c68"))
 	left_head.add_child(tally_label)
 
-	back_btn = Button.new()
-	back_btn.name = "RegionsReturnShortcut"
-	back_btn.text = GameText.codex_ui("codex_page_canvas.build_left_directory.host_origin_back_btn_text")
-	back_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	back_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	Typography.apply(back_btn, &"section")
-	back_btn.add_theme_font_size_override("font_size", 11)
-	apply_return_ribbon_skin.call(back_btn)
-	back_btn.pressed.connect(func(): return_requested.emit())
-	back_btn.hide()
-	left_head.add_child(back_btn)
 
 	left_page.add_child(hairline_fn.call())
 
@@ -242,13 +224,6 @@ func build(lib: Library, apply_return_ribbon_skin: Callable, apply_ink_tab_skin:
 	name_label.add_theme_color_override("font_color", Color("2c231b"))
 	head_row.add_child(name_label)
 
-	seal_badge = Control.new()
-	seal_badge.name = "RegionSealBadge"
-	seal_badge.custom_minimum_size = Vector2(36, 24)
-	seal_badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	seal_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	seal_badge.draw.connect(_draw_seal)
-	head_row.add_child(seal_badge)
 
 	var nsp := Control.new()
 	nsp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -266,13 +241,6 @@ func build(lib: Library, apply_return_ribbon_skin: Callable, apply_ink_tab_skin:
 	expedition_btn.add_theme_color_override("font_hover_color", UI.SEAL)
 	expedition_btn.pressed.connect(_jump_to_region_expedition)
 	head_row.add_child(expedition_btn)
-
-	subtitle_label = Label.new()
-	subtitle_label.name = "RegionSubtitle"
-	Typography.apply(subtitle_label, &"caption")
-	subtitle_label.add_theme_font_size_override("font_size", 12)
-	subtitle_label.add_theme_color_override("font_color", Color("7b6e5c"))
-	title_block.add_child(subtitle_label)
 
 	right_page.add_child(hairline_fn.call(Color(0.42, 0.34, 0.24, 0.16)))
 
@@ -293,55 +261,15 @@ func build(lib: Library, apply_return_ribbon_skin: Callable, apply_ink_tab_skin:
 
 	right_page.add_child(hairline_fn.call(Color(0.42, 0.34, 0.24, 0.14)))
 
-	# 精炼双段风土手记
-	var prose := VBoxContainer.new()
-	prose.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	prose.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	prose.add_theme_constant_override("separation", 10)
-	right_page.add_child(prose)
-
-	note_label = Label.new()
-	note_label.name = "RegionNote"
-	note_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	Typography.apply(note_label, &"body")
-	note_label.add_theme_font_size_override("font_size", 13)
-	note_label.add_theme_constant_override("line_spacing", 6)
-	note_label.add_theme_color_override("font_color", Color("3a3026"))
-	prose.add_child(note_label)
-
-	quote_box = HBoxContainer.new()
-	quote_box.name = "RegionQuoteBox"
-	quote_box.add_theme_constant_override("separation", 10)
-	prose.add_child(quote_box)
-
-	var qbar := ColorRect.new()
-	qbar.color = Color(UI.SEAL.r, UI.SEAL.g, UI.SEAL.b, 0.36)
-	qbar.custom_minimum_size = Vector2(2, 0)
-	qbar.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	qbar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	quote_box.add_child(qbar)
-
+	var details := Facts.scroll_body(right_page)
+	detail_facts = Facts.new()
+	details.add_child(detail_facts)
 	quote_label = Label.new()
-	quote_label.name = "RegionQuote"
-	quote_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	quote_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	Typography.apply(quote_label, &"section")
-	quote_label.add_theme_font_size_override("font_size", 12)
-	quote_label.add_theme_constant_override("line_spacing", 5)
-	quote_label.add_theme_color_override("font_color", Color("645544"))
-	quote_box.add_child(quote_label)
+	quote_label.name = "RegionStory"
+	Facts.style_story(quote_label)
+	details.add_child(quote_label)
 
-	sealed_label = Label.new()
-	sealed_label.name = "RegionSealedClue"
-	sealed_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	Typography.apply(sealed_label, &"body")
-	sealed_label.add_theme_font_size_override("font_size", 13)
-	sealed_label.add_theme_constant_override("line_spacing", 6)
-	sealed_label.add_theme_color_override("font_color", Color("7b6d5b"))
-	sealed_label.hide()
-	prose.add_child(sealed_label)
-
-	# 页底落款：该域栖息魔物与镇守首领（点击直跳魔物卷并挂载「返回地志」折签）
+	# 页底落款：该域栖息魔物与镇守首领（点击直跳魔物卷）
 	ecology_box = VBoxContainer.new()
 	ecology_box.name = "RegionEcologyColophon"
 	ecology_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -633,30 +561,26 @@ func _refresh_detail() -> void:
 	name_label.text = GameText.codex_ui("codex_regions_spread.refresh_detail.name_label_text") if unvisited else String(reg.name)
 	expedition_btn.visible = not unvisited
 
-	var ord_num := idx + 1
+	var status_key := "codex_entry_presenter.refresh_detail_6"
 	if st == CodexContract.STATE_CLEARED:
-		_set_seal(GameText.codex_ui("codex_regions_spread.refresh_detail"), UI.SEAL, Color("fbf3df"), true)
-		subtitle_label.text = GameText.codex_ui("codex_regions_spread.refresh_detail.subtitle_label_text") % ord_num
+		status_key = "codex_regions_spread.refresh_detail"
 	elif st == CodexContract.STATE_VISITED:
-		_set_seal(GameText.codex_ui("codex_regions_spread.refresh_detail_2"), Color("b8833c"), Color("fbf3df"), false)
-		subtitle_label.text = GameText.codex_ui("codex_regions_spread.refresh_detail.subtitle_label_text_2") % [ord_num, cc]
-	else:
-		_set_seal(GameText.codex_ui("codex_entry_presenter.refresh_detail_6"), Color("8c7e6a"), Color("f6eedc"), false)
-		subtitle_label.text = GameText.codex_ui("codex_regions_spread.refresh_detail.subtitle_label_text_3") % ord_num
-
+		status_key = "codex_regions_spread.refresh_detail_2"
+	var facts: Array = [
+		["order", GameText.codex_ui("fact.region_order"), str(idx + 1)],
+		["progress", GameText.codex_ui("fact.progress"), "%d / 5" % cc],
+		["status", GameText.codex_ui("fact.status"), GameText.codex_ui(status_key)],
+	]
+	var notes: Array = []
+	if unvisited:
+		var prev_known := idx > 0 and _region_state(idx - 1) != CodexContract.STATE_UNVISITED
+		var clue := GameText.codex_ui("codex_regions_spread.refresh_detail.sealed_label_text") % String(Codex.Data.REGIONS[idx - 1].name) if prev_known else GameText.codex_ui("codex_regions_spread.refresh_detail.sealed_label_text_2")
+		notes.append(["clue", GameText.codex_ui("fact.conditions"), clue])
+	detail_facts.set_facts(facts, notes)
 	stage_beads.visible = not unvisited
 	stage_beads.queue_redraw()
-
-	note_label.visible = not unvisited
-	quote_box.visible = not unvisited
-	sealed_label.visible = unvisited
-	if not unvisited:
-		note_label.text = String(lore.note)
-		quote_label.text = "「%s」" % String(lore.quote)
-	else:
-		var prev_name := String(Codex.Data.REGIONS[idx - 1].name) if idx > 0 else GameText.codex_ui("codex_regions_spread.refresh_detail.prev_name")
-		var prev_known := idx > 0 and _region_state(idx - 1) != CodexContract.STATE_UNVISITED
-		sealed_label.text = (GameText.codex_ui("codex_regions_spread.refresh_detail.sealed_label_text") % prev_name) if prev_known else GameText.codex_ui("codex_regions_spread.refresh_detail.sealed_label_text_2")
+	quote_label.visible = not unvisited
+	quote_label.text = "%s\n%s" % [String(lore.note), CopyFormat.quote(String(lore.quote))] if not unvisited else ""
 
 	_refresh_ecology(idx, unvisited)
 
@@ -712,36 +636,6 @@ func _refresh_ecology(idx: int, unvisited: bool) -> void:
 			sound_requested.emit(CodexContract.SOUND_WOOD)
 			monster_inspect_requested.emit(vid))
 		ecology_row.add_child(btn)
-
-
-func _set_seal(text_val: String, bg: Color, fg: Color, gold: bool) -> void:
-	_seal_text = text_val
-	_seal_bg = bg
-	_seal_fg = fg
-	_seal_gold = gold
-	if seal_badge != null:
-		seal_badge.visible = not text_val.is_empty()
-		if seal_badge.visible:
-			var f := Typography.SECTION
-			var tw := f.get_string_size(text_val, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-			seal_badge.custom_minimum_size = Vector2(maxf(30.0, tw + 10.0), 24.0)
-		seal_badge.queue_redraw()
-
-
-func _draw_seal() -> void:
-	if seal_badge == null or _seal_text.is_empty():
-		return
-	var f := Typography.SECTION
-	var fsize := 10
-	var tw := f.get_string_size(_seal_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
-	var bw := maxf(30.0, tw + 10.0)
-	var bh := 19.0
-	var r := Rect2(0.0, (seal_badge.size.y - bh) * 0.5, bw, bh)
-	seal_badge.draw_rect(r, _seal_bg)
-	var inner := Color("f5d68a", 0.50) if _seal_gold else Color(1.0, 0.96, 0.88, 0.25)
-	seal_badge.draw_rect(Rect2(r.position + Vector2(1.5, 1.5), r.size - Vector2(3.0, 3.0)), inner, false, 1.0)
-	var baseline := r.position.y + bh * 0.5 + (f.get_ascent(fsize) - f.get_descent(fsize)) * 0.5 - 0.5
-	seal_badge.draw_string(f, Vector2(r.position.x + (bw - tw) * 0.5, baseline), _seal_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, _seal_fg)
 
 
 func _draw_stage_beads() -> void:

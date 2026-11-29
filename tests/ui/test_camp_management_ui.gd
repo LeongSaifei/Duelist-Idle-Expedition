@@ -51,6 +51,7 @@ func run() -> void:
  DirAccess.make_dir_recursive_absolute(captures)
  var game:=Game.instantiate();root.add_child(game)
  var model:=Model.new()
+ preload("res://scripts/models/bag_shop.gd").add_item(model.state, "recruit_invite", 2)
  model.state.gold=10000;model.recruit("rogue")
  model.state.gold=45;model.state.wood=4600;model.state.materials.iron=0
  var intents: Array=[]
@@ -64,8 +65,20 @@ func run() -> void:
  game.management_window.size=Vector2i(2240,1400);await settle()
  var page=game.pages.camp
  page.open_drawer("visitors");await settle()
- check(page.roster_cap_plaque.is_visible_in_tree() and page.roster_cap_label.text=="4/4" and page.roster_cap_plaque.tooltip_text.is_empty(),"full roster shows a concise 4/4 plaque without a tooltip")
- check(page.swap.text.contains("换批") and page.swap.tooltip_text.is_empty(),"tea house refresh plaque uses concise wording and has no tooltip")
+ check(page.roster_cap_plaque.is_visible_in_tree() and page.roster_cap_plaque.text.begins_with("4/4") and page.roster_cap_plaque.tooltip_text.is_empty(),"full roster shows a concise 4/4 plaque without a tooltip")
+ check(page.swap.text=="换批" and page.swap_caption.get_parsed_text()=="换批" and page.swap.tooltip_text.is_empty(),"refresh shows only its action name at rest")
+ var swap_size: Vector2 = page.swap.size
+ page.swap.mouse_entered.emit()
+ await create_timer(0.18).timeout
+ check(page.swap_caption.get_parsed_text()=="免费" and page.swap.size==swap_size,"free refresh fades to an inline quote without resizing the plaque")
+ page.swap.mouse_exited.emit()
+ await create_timer(0.18).timeout
+ check(page.swap_caption.get_parsed_text()=="换批","the action name returns when the pointer leaves")
+ check(page.invite_tea_btn.is_visible_in_tree() and page.invite_caption.get_parsed_text()==page.invite_tea_btn.text,"invitation starts with the action name only")
+ page.invite_tea_btn.mouse_entered.emit()
+ await create_timer(0.18).timeout
+ check(page.invite_caption.get_parsed_text()=="×2","invitation reveals stock in the same caption slot")
+ page.invite_tea_btn.mouse_exited.emit()
  check(not page.recruit_drawer_open and page.selected_candidate_id.is_empty() and page.teahouse_stage.candidate_count()>0,"tea house opens panoramically with standing candidates and no pre-selected drawer")
  var close_hidden: bool=(not game.refs.has("close_window")) or (not game.refs.close_window.visible)
  check(not page.veranda_dock.visible and close_hidden and page.room_top_bar.visible,"sub-views hide veranda dock and close button while showing minimalist top plaques")
@@ -113,7 +126,7 @@ func run() -> void:
  await activate(game.refs.camp_upgrade,native)
  check(int(model.state.camp)==4 and intents.size()==1 and intents[0][0]=="camp","one activation requests and performs exactly one expansion")
  check(model.state.gold==before.gold-Data.camp_upgrade_gold(3) and model.state.wood==before.wood-Data.camp_upgrade_wood(3) and model.state.materials.iron==before.materials.iron-Data.camp_upgrade_iron(3),"existing model charges its original costs exactly once")
- check(not page.result_toast.visible and page.drawer_title.text.contains("Lv.4"),"completed expansion updates the level without opening a toast")
+ check(not page.result_toast.visible and page.drawer_title.text.contains("Lv 4"),"completed expansion updates the level without opening a toast")
  page.set_motion_enabled(false)
  check(not page.art.is_processing() and page.art.upgrade_flash==0 and not page.result_toast.visible,"reduced motion leaves the expanded level visible without flash or toast")
  await capture(game,"03-small-expanded")
@@ -126,7 +139,11 @@ func run() -> void:
  check(page.handle_escape() and not page.recruit_drawer_open and page.active_drawer=="visitors","first Esc closes only 招贤帖 drawer")
  await activate(page.swap,false)
  check(intents.size()==2 and intents[1][0]=="lobby" and model.state.lobby_rolled==recruit_state.lobby_rolled+1,"keyboard refresh uses the original lobby command once")
- check(page.roster_cap_plaque.is_visible_in_tree() and game.lobby_header.text.contains("300"),"capacity plaque survives refresh and the next original price is visible on 换批 button")
+ page.swap.mouse_entered.emit()
+ check(page.roster_cap_plaque.is_visible_in_tree() and game.lobby_header.text=="换批"
+  and page.swap_caption.get_parsed_text().begins_with("300")
+  and page.swap_caption.source_text.contains("[[icon:gold]]"),"paid refresh reveals the next original price with the gold icon in reduced motion")
+ page.swap.mouse_exited.emit()
  var after_refresh:=model.export_state()
  await create_timer(2.7).timeout
  var cleared:=true
@@ -227,7 +244,7 @@ func run() -> void:
  fresh_model.state.camp=3;fresh_model.state.unlocked=0;fresh_model.state.gold=5000;fresh_model.state.wood=5000;fresh_model.state.materials.iron=500;fresh_model.state.materials.amber=0
  game.render(fresh_model.snapshot());await settle()
  page.open_drawer("");await settle()
- check(page._courtyard_expand_dot.visible and page._switcher_expand_dot.visible,"expandable camp surfaces subtle vermilion wax-dot on Courtyard Main Hall plaque and room switcher")
+ check(page._courtyard_expand_dot.visible,"expandable camp surfaces subtle vermilion wax-dot on Courtyard Main Hall plaque")
  var key_q:=InputEventKey.new();key_q.keycode=KEY_Q;key_q.pressed=true
  page._input(key_q);await settle()
  check(page.active_drawer=="store","pressing Q in Courtyard slides directly into left Storehouse")
@@ -268,8 +285,7 @@ func run() -> void:
  check(page.active_drawer.is_empty(),"clicking Tea House noren doorway exits back to Courtyard")
  tea_model.state.gold=10000;tea_model.recruit("rogue");tea_model.recruit("mage")
  game.render(tea_model.snapshot());page.open_drawer("visitors");await settle()
- var cap_click:=InputEventMouseButton.new();cap_click.button_index=MOUSE_BUTTON_LEFT;cap_click.pressed=true
- page.roster_cap_plaque.gui_input.emit(cap_click);await settle()
+ page.roster_cap_plaque.pressed.emit();await settle()
  check(page.active_drawer=="expansion","clicking full 4/4 roster plaque in Tea House glides directly to Main Hall to expand")
  # 8) Deep bug-hunt & smooth-loop checks: active room-tab toggle back, blueprint auto-exit + centered walnut toast + Tab/Enter shortcuts, Storehouse empty-bay hover cue & handcart tap, Tea House R reroll + full-roster dossier redirect + empty auto-hide swap, hidden-window _input guard
  page.open_drawer("store");await settle()
@@ -323,7 +339,17 @@ func run() -> void:
  # 9) Bespoke Japanese pixel-craft button identity checks across all 4 rooms (zero generic flat-rectangle buttons!)
  check(String(game.refs.camp_upgrade.get_meta("camp_button_kind",""))=="hanko_seal" and game.refs.camp_upgrade.icon==null,"Main Hall expansion uses bespoke hand-carved cinnabar hanko seal without mismatched generic house icon")
  check(String(page.expansion.get_node("Expedition").get_meta("camp_button_kind",""))=="expedition_edict","Main Hall capped expedition action uses bespoke sumi-ink military edict plaque")
- check(String(page.back_to_courtyard_btn.get_meta("camp_button_kind",""))=="return_pass" and page.back_to_courtyard_btn.icon==null and String(page.ledger_btn.get_meta("camp_button_kind",""))=="ledger_tag" and page.ledger_btn.icon==null and String(page.swap.get_meta("camp_button_kind",""))=="refresh_tag","top-left room controls keep one pure craft signifier each with zero redundant icons")
+ var plaque_buttons: Array = [page.back_to_courtyard_btn, page.ledger_btn, page.roster_cap_plaque, page.swap, page.invite_tea_btn]
+ plaque_buttons.append_array(page.room_switch_buttons.values())
+ var chalk_colors := {}
+ var plaque_icons := {}
+ for plaque: Button in plaque_buttons:
+  check(String(plaque.get_meta("camp_button_kind",""))=="eave_tag" and plaque.icon!=null and not plaque.text.is_empty() and plaque.vertical_icon_alignment==VERTICAL_ALIGNMENT_TOP and plaque.alignment==HORIZONTAL_ALIGNMENT_CENTER,"camp navigation uses the shared icon-over-text wooden plaque for "+String(plaque.name))
+  if plaque.icon!=null:
+   plaque_icons[plaque.icon.resource_path] = true
+  chalk_colors[plaque.get_theme_color("icon_normal_color")] = true
+  check(plaque.get_children().all(func(child: Node) -> bool: return child==page.swap_caption or child==page.invite_caption),"room header plaque carries no message markers")
+ check(plaque_icons.size()==10 and chalk_colors.size()==1 and chalk_colors.has(Color.WHITE),"room header uses distinct registered icons in white")
  check(String(page.room_switch_buttons["expansion"].get_meta("camp_button_kind",""))=="eave_tag" and String(page.preview_next_btn.get_meta("camp_button_kind",""))=="blueprint_scroll","room switcher uses hanging cedar eave tags and blueprint toggle uses miniature indigo scroll tag")
  check(String(page.recruit_dossier._recruit_btn.get_meta("camp_button_kind","")) in ["teahouse_seal","wood_redirect"]  ,"Tea House dossier action uses centered Mizuhiki cinnabar seal or chamfered cedar redirect tally")
  # 10) Leaving Main Hall clears shared notices
@@ -335,7 +361,7 @@ func run() -> void:
  # 11) Seamless cross-room links & living courtyard micro-craft: cost-chip -> focused storehouse bay, Mithril full azure dot + ice-blue rate, Courtyard building navigation, stone lantern & tsukubai hitboxes, Tea House hover whisper + dossier mouse-wheel flip
  model.state.camp=3;model.state.unlocked=0;model.state.gold=500;model.state.metals=3
  game.render(model.snapshot());page.open_drawer("");await settle()
- check(page._courtyard_mithril_dot.visible and page._switcher_mithril_dot.visible,"capped Mithril surfaces subtle star-blue dot on Courtyard Storehouse plaque and room switcher")
+ check(page._courtyard_mithril_dot.visible,"capped Mithril surfaces subtle star-blue dot on Courtyard Storehouse plaque")
  check(page._hotspot_buttons.values().all(func(hotspot: Button) -> bool: return hotspot.tooltip_text.is_empty()),"Courtyard building plaques provide the names without a second label on hover")
  check(page.art.stone_lantern_rects().size()==2 and page.art.hit_courtyard_prop(page.art.tsukubai_rect().get_center())=="tsukubai","Courtyard stone lanterns and mossy tsukubai basin expose silent interactive hitboxes")
  page.open_drawer("expansion");await settle()
@@ -363,9 +389,9 @@ func run() -> void:
  identity_model.state.camp=6
  game.render(identity_model.snapshot());await process_frame
  var identity: Control=page.overview.get_node("Identity")
- var level_caption: Label=identity.get_node("CampLevel")
+ var level_caption: HBoxContainer=identity.get_node("CampLevel")
  var camp_title: Label=identity.get_node("CampTitle")
- check(camp_title.text=="本阵" and camp_title.get_theme_font_size("font_size")==level_caption.get_theme_font_size("font_size"),"courtyard identity uses the official page name and one font size")
+ check(camp_title.text=="本阵" and camp_title.get_theme_font_size("font_size")==level_caption.number.get_theme_font_size("font_size"),"courtyard identity uses the official page name and one font size")
  for resource in ["Gold","Wood"]:
   var row: Control=page.overview.get_node("Income/"+resource)
   var amount: Label=row.get_node("Amount")
@@ -374,7 +400,7 @@ func run() -> void:
   var center_y:=icon.get_global_rect().get_center().y
   check(amount.text.is_valid_int() and not amount.text.begins_with("+") and icon.texture!=null and absf(amount.get_global_rect().get_center().y-center_y)<=0.5 and absf(unit.get_global_rect().get_center().y-center_y)<=0.5,"courtyard "+resource+" output aligns its unsigned amount, icon and unit")
  check(identity.mouse_filter==Control.MOUSE_FILTER_IGNORE and identity.get_node("CampTitle").mouse_filter==Control.MOUSE_FILTER_IGNORE and level_caption.mouse_filter==Control.MOUSE_FILTER_IGNORE,"the courtyard title and level pass mouse events through")
- check(identity.tooltip_text.is_empty() and identity.get_node("CampTitle").tooltip_text.is_empty() and level_caption.tooltip_text.is_empty() and level_caption.text=="Lv.6","courtyard identity shows plain Lv.6 and exposes no tooltip")
+ check(identity.tooltip_text.is_empty() and identity.get_node("CampTitle").tooltip_text.is_empty() and level_caption.tooltip_text.is_empty() and level_caption.text=="Lv 6","courtyard identity shows plain Lv.6 and exposes no tooltip")
  var id_click:=InputEventMouseButton.new();id_click.button_index=MOUSE_BUTTON_LEFT;id_click.pressed=true
  identity.gui_input.emit(id_click);await process_frame
  check(page.active_drawer.is_empty(),"clicking the courtyard title does not open a room")

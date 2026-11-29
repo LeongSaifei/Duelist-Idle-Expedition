@@ -3,6 +3,7 @@ extends RefCounted
 ## Roster grid filtering/sorting, Residence Hall partitioning, hero detail sheet, and gear growth presenter.
 ## Stateless collaborator operating on ResidencePage (zero RefCounted back-references).
 
+const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const Data = preload("res://scripts/models/game_data.gd")
@@ -43,7 +44,7 @@ static func card_status(presentation: Dictionary, state: String, data: Dictionar
 
 static func bind_availability(button: Button, reason: Control, result: Dictionary) -> void:
 	button.disabled = not result.ok
-	reason.text = str(result.reason)
+	UI.set_copy(reason, str(result.reason))
 
 
 static func refresh_roster(view: Control) -> void:
@@ -168,7 +169,7 @@ static func refresh_details(view: Control) -> void:
 	var refs: Dictionary = view.refs
 	var presentation: Dictionary = view.presentation
 	refs.roster_browser.show_character(view.character_library, view.selected_visual)
-	refs.training_title.text = GameText.residence_ui("roster_page_presenter.refresh_details.refs_training_title_text")
+	UI.set_copy(refs.training_title, GameText.residence_ui("roster_page_presenter.refresh_details.refs_training_title_text"))
 	refs.hero_portrait.modulate = Color.WHITE
 	if not view.visual_members.has(view.selected_visual):
 		refs.upgrade.icon = null
@@ -177,14 +178,11 @@ static func refresh_details(view: Control) -> void:
 		refs.roster_browser.level_badge.hide()
 		for value in refs.stat_values.values():
 			value.text = "—"
-		var unimpl_skill_hdr: Label = refs.roster_browser.journal_view.content.get_node_or_null("SkillHeading")
-		if unimpl_skill_hdr != null:
-			unimpl_skill_hdr.text = GameText.residence_ui("roster_page_presenter.refresh_details.unimpl_skill_hdr_text")
-		refs.hero_skill.set_description("—")
+		refs.hero_move.hide()
 		refs.member_status.text = GameText.residence_ui("roster_page_presenter.card_status")
 		refs.upgrade_preview.text = ""
-		refs.hero_reason.text = GameText.residence_ui("roster_page_presenter.refresh_details.refs_hero_reason_text")
-		refs.upgrade.text = GameText.residence_ui("roster_page_presenter.refresh_details.refs_upgrade_text")
+		UI.set_copy(refs.hero_reason, GameText.residence_ui("roster_page_presenter.refresh_details.refs_hero_reason_text"))
+		UI.set_copy(refs.upgrade, GameText.residence_ui("roster_page_presenter.refresh_details.refs_upgrade_text"))
 		refs.upgrade.disabled = true
 		return
 	view.selected_hero = str(view.visual_members[view.selected_visual])
@@ -193,37 +191,33 @@ static func refresh_details(view: Control) -> void:
 	var member: Dictionary = data.member
 	var owned: bool = data.owned
 	refs.upgrade.icon = null
-	refs.training_title.text = GameText.residence_ui("roster_page_presenter.refresh_details.refs_training_title_text_2") % int(member.level) if owned else GameText.residence_ui("roster_page_presenter.refresh_details.refs_training_title_text_3")
+	UI.set_copy(refs.training_title, GameText.residence_ui("roster_page_presenter.refresh_details.refs_training_title_text_2") % int(member.level) if owned else GameText.residence_ui("roster_page_presenter.refresh_details.refs_training_title_text_3"))
 	var stats: Dictionary = data.stats
 	refs.hero_name.text = str(hero.name)
 	refs.hero_role.text = CopyFormat.meta(Glossary.job_name(Data.archetype_of_member(member)), hero.role)
 	refs.roster_browser.level_badge.visible = owned
-	refs.roster_browser.level_badge.text = CopyFormat.level(int(member.get("level", 1)))
+	refs.roster_browser.level_badge.set_level(int(member.get("level", 1)))
 	for attribute in refs.stat_values:
 		refs.stat_values[attribute].text = GameText.residence_ui("roster_page.present_equip_tiles.val_lbl_text_2") % stats[attribute] if attribute == "interval" else str(int(stats[attribute]))
 	var team_label := team_label_of(presentation, view.selected_hero)
 	refs.member_status.text = (GameText.residence_ui("roster_page_presenter.refresh_details.refs_member_status_text") + team_label) if not team_label.is_empty() else (GameText.residence_ui("roster_page_presenter.refresh_details.refs_member_status_text_2") if owned else GameText.residence_ui("roster_page_presenter.card_status_3"))
-	var skill_hdr: Label = refs.roster_browser.journal_view.content.get_node_or_null("SkillHeading")
-	if skill_hdr != null and not str(hero.skill).is_empty():
-		skill_hdr.text = GameText.residence_ui("roster_page_presenter.refresh_details.skill_hdr_text") % str(hero.skill)
-		refs.hero_skill.set_description(str(hero.detail))
-	else:
-		refs.hero_skill.set_description("%s\n%s" % [hero.skill, hero.detail])
+	refs.hero_move.text = str(hero.skill)
+	refs.hero_move.visible = not refs.hero_move.text.is_empty()
 	if not owned and not bool(data.get("unlocked", true)):
 		refs.member_status.text = GameText.residence_ui("roster_page_presenter.card_status_2")
-		refs.upgrade.text = GameText.residence_ui("roster_page_presenter.card_status_2")
+		UI.set_copy(refs.upgrade, GameText.residence_ui("roster_page_presenter.card_status_2"))
 		refs.upgrade.icon = null
 		refs.upgrade.disabled = true
 		refs.upgrade_preview.text = ""
-		refs.hero_reason.text = CopyFormat.meta(String(data.unlock_text), String(data.unlock_hint))
+		UI.set_copy(refs.hero_reason, CopyFormat.meta(String(data.unlock_text), String(data.unlock_hint)))
 		return
 	var action := "upgrade" if owned else "recruit"
 	var available: Dictionary = data.actions[action]
-	refs.upgrade.text = GameText.residence_ui("roster_page.present_growth_feedback") % (int(member.level) + 1) if owned else GameText.residence_ui("roster_page_presenter.refresh_details.refs_upgrade_text_2")
+	UI.set_copy(refs.upgrade, GameText.residence_ui("roster_page.present_growth_feedback") % (int(member.level) + 1) if owned else GameText.residence_ui("roster_page_presenter.refresh_details.refs_upgrade_text_2"))
 	if owned and data.level_at_limit:
 		var wall := int(data.get("level_cap", 40))
 		var ceiling := int(presentation.get("level_cap_max", 40))
-		refs.upgrade.text = GameText.residence_ui("roster_page_presenter.refresh_details.refs_upgrade_text_3") if wall >= ceiling else (GameText.residence_ui("roster_page_presenter.refresh_details") if bool(presentation.get("camp_at_maximum", false)) else GameText.residence_ui("roster_page_presenter.refresh_details_2"))
+		UI.set_copy(refs.upgrade, GameText.residence_ui("roster_page_presenter.refresh_details.refs_upgrade_text_3") if wall >= ceiling else (GameText.residence_ui("roster_page_presenter.refresh_details") if bool(presentation.get("camp_at_maximum", false)) else GameText.residence_ui("roster_page_presenter.refresh_details_2")))
 	refs.upgrade_preview.text = GameText.residence_ui("roster_page_presenter.refresh_details.refs_upgrade_preview_text", true) % view._number(int(available.cost)) if not (owned and data.level_at_limit) else ""
 	bind_availability(refs.upgrade, refs.hero_reason, available)
 
@@ -241,14 +235,14 @@ static func refresh_equipment(view: Control) -> void:
 		refs.forge.disabled = true
 		refs.roster_browser.present_growth(data, int(presentation.get("gold", 0)), bool(presentation.get("camp_at_maximum", false)))
 		return
-	refs.gear_title.text = GameText.residence_ui("roster_page.present_growth.equipment_readout_text_2") % CopyFormat.level(int(data.member.gear))
+	UI.set_copy(refs.gear_title, GameText.residence_ui("roster_page.present_growth.equipment_readout_text_2") % CopyFormat.level(int(data.member.gear)))
 	var offer: Dictionary = data.actions.forge
 	if not data.gear_at_limit:
 		refs.forge_preview.text = GameText.residence_ui("roster_page_presenter.refresh_equipment.refs_forge_preview_text", true) % [
 			view._number(int(offer.gold_cost)), CopyFormat.resource_icon(String(data.material)), view._number(int(offer.cost))]
 	else:
 		refs.forge_preview.text = ""
-	refs.forge.text = GameText.residence_ui("roster_page_presenter.refresh_equipment.refs_forge_text") % CopyFormat.level(int(data.member.gear) + 1) if not data.gear_at_limit else GameText.residence_ui("roster_page_presenter.refresh_equipment.refs_forge_text_2")
+	UI.set_copy(refs.forge, GameText.residence_ui("roster_page_presenter.refresh_equipment.refs_forge_text") % CopyFormat.level(int(data.member.gear) + 1) if not data.gear_at_limit else GameText.residence_ui("roster_page_presenter.refresh_equipment.refs_forge_text_2"))
 	bind_availability(refs.forge, refs.forge_reason, offer)
 	refs.forge_reason.visible = not data.gear_at_limit and not refs.forge_reason.text.is_empty()
 	refs.forge_preview.set_value(refs.forge_preview.text)

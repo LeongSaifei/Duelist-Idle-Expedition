@@ -2,13 +2,14 @@ extends RefCounted
 ## 全游戏统一文案格式化契约（纯静态函数，零视图依赖、零磁盘 I/O）。
 ##
 ## 统一约束：
-## - 等级统一 Lv.N（不混用 LV / N级）；
+## - 等级标签统一由 level() 生成，前缀和数字之间使用共用间距；
 ## - 数量/倍率统一 ×，负增量统一 Unicode 减号 −，演进流向统一 →，并列信息用三分之一字宽空格；
 ## - 资材包严格按 Glossary.RESOURCE_ORDER 顺序输出；
 ## - 按钮文案保持单动作简洁表达（≤ 6 字），详情与数值归入副注或悬浮提示。
 
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const Spacing = preload("res://scripts/contracts/copy_spacing.gd")
+const LEVEL_PREFIX := Spacing.LEVEL_PREFIX
 
 const META_SPACE := Spacing.GAP
 const SEP_ARROW := " → "
@@ -19,12 +20,20 @@ const EMPTY_DASH := "—"
 const INSCRIPTION_TIER_SUFFIXES := ["I", "II", "III"]
 
 
+static func quote(text: String) -> String:
+	return "“%s”" % text.replace("“", "‘").replace("”", "’")
+
+
 static func inscription_name(base_name: String, tier: int) -> String:
 	return base_name + INSCRIPTION_TIER_SUFFIXES[clampi(tier, 1, INSCRIPTION_TIER_SUFFIXES.size()) - 1]
 
 
+static func level_step(before: int, after: int) -> String:
+	return arrow_step(level(before), str(after))
+
+
 static func level(lv: int) -> String:
-	return "Lv.%d" % maxi(0, lv)
+	return Spacing.level(lv)
 
 
 static func gear_level(lv: int) -> String:

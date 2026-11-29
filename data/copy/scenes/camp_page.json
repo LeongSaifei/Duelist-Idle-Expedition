@@ -11,9 +11,6 @@
 	"Overview/Identity/CampTitle": {
 		"text": "[[term:PAGE_NAMES/camp]]"
 	},
-	"Overview/Identity/CampLevel": {
-		"text": "Lv.1"
-	},
 	"Overview/Income/Gold/Amount": {
 		"text": "120"
 	},
@@ -32,17 +29,14 @@
 	"Overview/CampTimer": {
 		"text": "自动入库 30 秒后"
 	},
-	"Drawer/Body/DrawerHeader/DrawerTitle": {
-		"text": "营建"
-	},
 	"Drawer/Body/ExpansionScroll/Expansion/Heading": {
 		"text": "营建"
 	},
 	"Drawer/Body/ExpansionScroll/Expansion/NextLevel": {
-		"text": "Lv.1 → 2"
+		"text": "[[level:1]] → 2"
 	},
 	"Drawer/Body/ExpansionScroll/Expansion/Benefit": {
-		"text": "[[term:VERBS/train]]上限 Lv.6 → 7"
+		"text": "[[term:VERBS/train]]上限 [[level:6]] → 7"
 	},
 	"Drawer/Body/ExpansionScroll/Expansion/CostHeading": {
 		"text": "所需资材"

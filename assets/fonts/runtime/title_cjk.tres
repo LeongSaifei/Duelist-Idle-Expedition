@@ -1,0 +1,9 @@
+[gd_resource type="FontVariation" format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/runtime/zhuzi_a_old_mincho_d.res" id="mincho"]
+[ext_resource type="FontVariation" path="res://assets/fonts/runtime/noto_serif_sc_550.tres" id="bundled"]
+
+[resource]
+resource_name = "CJK Title / FZFW ZhuZi A Old Mincho D"
+base_font = ExtResource("mincho")
+fallbacks = Array[Font]([ExtResource("bundled")])

@@ -125,10 +125,11 @@ func _arrange() -> void:
 	while caption_size>10 and caption_font.get_string_size(caption.text,HORIZONTAL_ALIGNMENT_LEFT,-1,caption_size).x>caption.size.x:
 		caption_size-=1
 	if caption.get_theme_font_size("font_size")!=caption_size:caption.add_theme_font_size_override("font_size",caption_size)
-	level_badge.visible = status.text.begins_with("Lv.")
+	level_badge.visible = status.text.begins_with(CopyFormat.LEVEL_PREFIX)
 	status.visible = not level_badge.visible
 	if level_badge.visible:
-		var pieces := CopyFormat.split_meta(status.text.trim_prefix("Lv."), true, 1)
+		var pieces := CopyFormat.split_meta(status.text.trim_prefix(CopyFormat.LEVEL_PREFIX), true, 1)
+		level_badge.set_ink(status.get_theme_color("font_color"))
 		level_badge.set_level(int(pieces[0]), pieces[1] if pieces.size() > 1 else "")
 		level_badge.position = Vector2(7, 6)
 		level_badge.size = Vector2(size.x - 14, 18)

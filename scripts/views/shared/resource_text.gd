@@ -5,7 +5,7 @@ const UI=preload("res://scripts/views/shared/ui_theme.gd")
 const Glossary=preload("res://scripts/contracts/glossary.gd")
 const CopyFormat=preload("res://scripts/contracts/copy_format.gd")
 const ResourceTooltip=preload("res://scripts/views/shared/resource_tooltip.gd")
-const NAMES=Glossary.RESOURCES
+static var NAMES: Dictionary = Glossary.RESOURCES
 @export var role: StringName=&"caption"
 @export var icon_extent:=18
 @export var show_resource_names:=false
@@ -51,7 +51,10 @@ static func description_label(value: String, color: Color, font_size := 11) -> R
  label.icon_extent = 14
  label.mouse_filter = Control.MOUSE_FILTER_IGNORE
  label.add_theme_color_override("default_color", color)
- label.ready.connect(func(): label.add_theme_font_size_override("normal_font_size", font_size))
+ label.ready.connect(func():
+  label.add_theme_font_size_override("normal_font_size", font_size)
+  if UI.Typography.has_levels(label.get_parsed_text()): label.set_description(value)
+ )
  label.set_description(value)
  return label
 
@@ -65,7 +68,7 @@ func set_value(value: String) -> void:
  ResourceTooltip.set_shortages(self, {})
  var resolved := Glossary.resolve_copy(value)
  if icon_surface == &"light":
-  text=format_resources(resolved,icon_extent,show_resource_names)
+  _set_resource_markup(format_resources(resolved,icon_extent,show_resource_names))
  else:
   _render_surface_resources(resolved)
  if is_inside_tree():_measure.call_deferred()
@@ -85,11 +88,18 @@ func _render_surface_resources(value: String, formatted_cost := false) -> void:
   if show_resource_names:markup+=" "+caption
   escaped=escaped.substr(0,found.get_start())+markup+escaped.substr(found.get_end())
   updates.append([img_key,sym])
- text=escaped
+ _set_resource_markup(escaped)
  for pair in updates:
   var tex: Texture2D=UI.icon(String(pair[1]),icon_surface)
   if tex!=null:
    update_image(String(pair[0]),RichTextLabel.UPDATE_TEXTURE,tex)
+func _set_resource_markup(value: String) -> void:
+ if UI.Typography.has_levels(value):
+  clear()
+  UI.Typography.add_level_runs(self, value, true)
+ else:
+  text = value
+
 func set_description(value: String) -> void:
  _description_mode = true
  _cost_markup = ""
@@ -98,6 +108,9 @@ func set_description(value: String) -> void:
  ResourceTooltip.set_shortages(self, {})
  if description.contains("[[icon:"):
   _render_inline_icons(description)
+ elif UI.Typography.has_levels(description):
+  clear()
+  UI.Typography.add_level_runs(self, description)
  else:
   text = description.replace("[", "[lb]")
  if is_inside_tree(): _measure.call_deferred()
@@ -107,7 +120,7 @@ func _render_inline_icons(value: String) -> void:
  var pattern := RegEx.create_from_string(Glossary.COPY_ICON_PATTERN)
  var index := 0
  for token in pattern.search_all(value):
-  add_text(value.substr(index, token.get_start() - index))
+  UI.Typography.add_level_runs(self, value.substr(index, token.get_start() - index))
   var id := token.get_string(1)
   if Glossary.is_known_resource(id):
    add_image(UIResources.icon(id, icon_surface), icon_extent, icon_extent, Color.WHITE,
@@ -115,7 +128,7 @@ func _render_inline_icons(value: String) -> void:
   else:
    add_text(token.get_string())
   index = token.get_end()
- add_text(value.substr(index))
+ UI.Typography.add_level_runs(self, value.substr(index))
 
 func _make_custom_tooltip(for_text: String) -> Control:
  return ResourceTooltip.for_owner(self, for_text)

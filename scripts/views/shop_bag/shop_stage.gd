@@ -1,5 +1,5 @@
 extends "res://scripts/views/shared/interior_stage_base.gd"
-## 商铺全幅活态室内舞台（560×350 离线像素画卷 + GPU 量化灯火着色器 + 实机阿铃像素角色）。
+## 商铺全幅活态室内舞台（560×350 离线像素画卷 + GPU 量化灯火着色器 + 实机铃子像素角色）。
 ## 全景零常驻黑底浮牌，悬停器物/掌柜仅浮出单行杉木名札；展开右侧货帖时平滑平移并无缝延展墙面与石板地。
 
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
@@ -291,7 +291,7 @@ func _draw_overlay() -> void:
 	var sx := vw / BASE_W
 	var sy := vh / BASE_H
 
-	# Draw live crisp 3x NEAREST Innkeeper Osuzu ("阿铃 · 商铺掌柜") standing cleanly behind the abacus counter
+	# Draw live crisp 3x NEAREST Innkeeper Osuzu ("铃子 · 商铺掌柜") standing cleanly behind the abacus counter
 	var pose := "idle_0"
 	if _osuzu_react_timer > 0.01:
 		pose = "react"

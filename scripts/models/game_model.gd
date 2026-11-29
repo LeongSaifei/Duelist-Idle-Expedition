@@ -543,13 +543,6 @@ func record_codex_defeat(visual_ids: Array) -> Array[String]:
 	return batch.new_ids
 
 
-func mark_codex_read(volume: String, visual_id: String) -> bool:
-	if Codex.mark_read(state, volume, visual_id):
-		changed.emit()
-		return true
-	return false
-
-
 func _missing_resources_reason(cost: Dictionary) -> String:
 	return CampResources.bundle_shortfall(state, cost)
 
@@ -609,7 +602,7 @@ func restore_state(value: Dictionary) -> void:
 	RegionProgression.normalize_stage(state)
 	CampTime.restore(state)
 	ForgeWorkshop.restore_inscription_owners(state)
-	Codex.sync_from_progress(state, false)
+	Codex.sync_from_progress(state)
 	stop_battle()
 	ledger.on_state_restored(state)
 

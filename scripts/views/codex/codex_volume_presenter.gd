@@ -16,10 +16,7 @@ const Expedition = preload("res://scripts/models/expedition.gd")
 
 
 static func _load_catalogs(host: Control) -> void:
-	var text  := FileAccess.get_file_as_string("res://data/character_almanac.json")
-	var parsed = JSON.parse_string(text)
-	if typeof(parsed) == TYPE_DICTIONARY:
-		host.almanac = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(parsed)
+	host.almanac = CharacterRecords.profiles()
 	for hero in Codex.Data.HEROES:
 		host.visual_members[String(hero.visual_id)] = String(hero.id)
 
@@ -134,7 +131,7 @@ static func _spawn_card(host: Control, id: String, parent_grid: GridContainer) -
 		if host.is_detail_open() and host.active_detail_id == id:
 			host._trigger_stage_demo()
 		else:
-			host.open_entry(host.active_volume, id, true, ""))
+			host.open_entry(host.active_volume, id))
 	parent_grid.add_child(card)
 	host.cards[id] = card
 
@@ -176,47 +173,6 @@ static func _refresh_header(host: Control) -> void:
 		if host.tally_label != null:
 			host.tally_label.text = "%d / %d" % [cur, total]
 
-	var unread_m  := int(host.codex_data.get("unread_monsters", 0))
-	var unread_h  := int(host.codex_data.get("unread_humans", 0))
-	var unread_n  := int(host.codex_data.get("unread_neighbors", 0))
-	var unread_total  := unread_m + unread_h + unread_n
-	if host.volume_dots.has("monsters"):
-		host.volume_dots["monsters"].visible = unread_m > 0
-	if host.volume_dots.has("humans"):
-		host.volume_dots["humans"].visible = unread_h > 0
-	if host.volume_dots.has("neighbors"):
-		host.volume_dots["neighbors"].visible = unread_n > 0
-	if host.volume_dots.has("items"):
-		host.volume_dots["items"].visible = false
-	if host.volume_dots.has("regions"):
-		host.volume_dots["regions"].visible = false
-	if host.volume_dots.has("almanac"):
-		host.volume_dots["almanac"].visible = false
-	if host.unread_jump_btn != null:
-		host.unread_jump_btn.visible = unread_total > 0 and host.active_volume != CodexContract.VOLUME_ALMANAC and host.active_volume != CodexContract.VOLUME_REGIONS and host.active_volume != CodexContract.VOLUME_ITEMS
-		if host.unread_jump_btn.visible:
-			host.unread_jump_btn.text = GameText.codex_ui("codex_volume_presenter.refresh_header.host_unread_jump_btn_text") % unread_total
-
-
-static func _jump_to_next_unread(host: Control) -> void:
-	var search_order: Array[String] = []
-	if host.active_volume in CodexContract.DATA_VOLUMES:
-		search_order.append(host.active_volume)
-	for vol in CodexContract.DATA_VOLUMES:
-		if not search_order.has(vol):
-			search_order.append(vol)
-	for vol in search_order:
-		for id in host.playable_order.get(vol, []):
-			var sid  := String(id)
-			if _is_unread(host, vol, sid):
-				if vol == host.active_volume and not host.active_lineage.is_empty():
-					host.active_lineage = ""
-					_sync_lineage_pressed(host)
-					_apply_filters(host, false)
-				host.open_entry(vol, sid, true, "")
-				return
-
-
 static func _entry_state(host: Control, volume: String, id: String) -> String:
 	if volume == "neighbors":
 		var ninfo: Dictionary = host.codex_data.get("neighbors", {}).get(id, {})
@@ -255,12 +211,6 @@ static func _entry_state(host: Control, volume: String, id: String) -> String:
 	return "upcoming"
 
 
-static func _is_unread(host: Control, volume: String, id: String) -> bool:
-	var bkey  := "humans" if volume == "humans" else ("neighbors" if volume == "neighbors" else "monsters")
-	var bucket: Dictionary = host.codex_data.get(bkey, {})
-	return bool(bucket.get(id, {}).get("unread", false))
-
-
 static func _plate_serial_of(host: Control, volume: String, id: String) -> int:
 	var order: Array = host.volume_order.get(volume, [])
 	var idx  := order.find(id)
@@ -283,20 +233,19 @@ static func _refresh_cards(host: Control) -> void:
 	for id in host.cards:
 		var card: Button = host.cards[id]
 		var state  = _entry_state(host, host.active_volume, id)
-		var unread  = _is_unread(host, host.active_volume, id)
 		var serial  = _plate_serial_of(host, host.active_volume, id)
 		if host.active_volume == "neighbors":
 			var npc  := CampNpcs.npc_of(id)
 			var ninfo: Dictionary = host.codex_data.get("neighbors", {}).get(id, {})
 			var met  = state == "recruited"
 			var blv  := int(ninfo.get("bond_level", 0))
-			var btag  := (GameText.codex_ui("codex_page_canvas.draw_neighbor_bond_beads.titles_3") if blv >= 3 else "") if met else ""
-			card.configure(host.library, id, host.active_volume, String(npc.get("name", "")), state, false, unread, serial, btag)
+			var btag := CampNpcs.bond_title(3) if met and blv >= 3 else ""
+			card.configure(host.library, id, host.active_volume, String(npc.get("name", "")), state, false, serial, btag)
 			card.set_selected(host.is_detail_open() and host.active_detail_id == id)
 			continue
 		var is_boss  = host.active_volume == "monsters" and bool(catalog.get(id, {}).get("boss", false))
 		var title  = host.library.title(id)
-		card.configure(host.library, id, host.active_volume, title, state, is_boss, unread, serial)
+		card.configure(host.library, id, host.active_volume, title, state, is_boss, serial)
 		card.set_selected(host.is_detail_open() and host.active_detail_id == id)
 	_apply_filters(host, false)
 

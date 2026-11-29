@@ -12,4 +12,8 @@ func _notification(what: int) -> void:
 		var target := root.get_node(NodePath(path))
 		for property: String in labels.data[path]:
 			if target.get(property) == "@copy":
-				target.set(property, Glossary.resolve_copy_data(labels.data[path][property]))
+				var value: Variant = Glossary.resolve_copy_data(labels.data[path][property])
+				if property == "text" and not Engine.is_editor_hint() and (target is Label or target is Button) and value is String:
+					preload("res://scripts/views/shared/level_copy.gd").set_text(target, value)
+				else:
+					target.set(property, value)

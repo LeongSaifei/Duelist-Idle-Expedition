@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Static anti-drift linter for game terminology and copy contracts.
 
-Reads RETIRED_TERMS and JOBS directly from scripts/contracts/glossary.gd (single source of truth),
+Reads public terms and retired names from data/terms.json and entity names from their owning records,
 then scans runtime string literals in scripts/, UI texts in scenes/, and data/ catalogs for
 retired or drifting terminology. Optionally checks active docs/ with --docs.
 """
@@ -16,10 +16,9 @@ import sys
 from pathlib import Path
 
 import glossary_markdown
-from copy_terms import read_terms
+from copy_terms import LEVEL_REFERENCE, PUBLIC_TERMS, read_terms
 
 ROOT = Path(__file__).resolve().parent.parent
-GLOSSARY_GD = ROOT / "scripts/contracts/glossary.gd"
 
 # Legitimate non-conflicting compound words that happen to contain a retired substring.
 ALLOWED_COMPOUNDS = {
@@ -39,13 +38,6 @@ SKIP_DIRS = {"legacy", "battle_lab", "pve", "dev", "archive", ".git", ".godot", 
 
 STRING_LITERAL_RE = re.compile(r'"((?:[^"\\]|\\.)*)"')
 TSCN_TEXT_RE = re.compile(r'^\s*(?:text|tooltip_text|placeholder_text|title)\s*=\s*"((?:[^"\\]|\\.)*)"')
-
-
-def parse_gd_dict(text: str, const_name: str) -> dict[str, str]:
-    m = re.search(rf"const\s+{const_name}\s*:?=\s*\{{(.*?)\n\}}", text, re.S)
-    if not m:
-        raise RuntimeError(f"Could not find `const {const_name}` in {GLOSSARY_GD}")
-    return dict(re.findall(r'"([^"]+)"\s*:\s*"([^"]+)"', m.group(1)))
 
 
 def strip_allowed(text: str, term: str) -> str:
@@ -101,7 +93,7 @@ def scan_scenes(retired: dict[str, str]) -> list[str]:
 def scan_data(retired: dict[str, str]) -> list[str]:
     violations: list[str] = []
     data_root = ROOT / "data"
-    names = ("character_almanac.json", "character_codex.json", "camp_npcs.json", "occasions.json", "bag_shop.json", "game_balance.json", "forge_workshop.json", "expedition/campaign.json")
+    names = ("characters.json", "camp_npcs.json", "occasions.json", "bag_shop.json", "game_balance.json", "forge_workshop.json", "expedition/campaign.json")
     from copy_terms import DESCRIPTION_FIELDS, resolve, supports_copy
 
     terms = read_terms(ROOT)
@@ -125,7 +117,7 @@ def scan_data(retired: dict[str, str]) -> list[str]:
         for lineno, line in enumerate(source.splitlines(), 1):
             if "[[term:" in line or "[[icon:" in line:
                 try:
-                    if not path.is_relative_to(data_root / "copy") and rel not in DESCRIPTION_FIELDS and rel != "data/character_almanac.json":
+                    if not path.is_relative_to(data_root / "copy") and rel not in DESCRIPTION_FIELDS and rel != "data/characters.json":
                         raise ValueError("此文件不支持术语或图标引用")
                     line = resolve(line, terms)
                 except ValueError as exc:
@@ -216,10 +208,9 @@ def scan_docs(retired, terms):
     return violations
 
 
-def check_catalog_invariants(glossary_text: str) -> list[str]:
+def check_catalog_invariants(terms, public) -> list[str]:
     errors: list[str] = []
-    resources = set(parse_gd_dict(glossary_text, "RESOURCES").values())
-    terms = read_terms(ROOT)
+    resources = set(public["buckets"]["RESOURCES"].values())
     def registry(bucket):
         return {key.split("/", 1)[1]: name for key, name in terms.items() if key.startswith(bucket + "/")}
 
@@ -258,11 +249,11 @@ def check_catalog_invariants(glossary_text: str) -> list[str]:
     # These catalogs resolve their display strings by ID at startup.
     for filename, tables, expected, reserved in [
         ("bag_shop.json", ("items",), items, set()),
-        ("camp_npcs.json", ("base", "extra"), npc_names, set()),
+        ("camp_npcs.json", ("neighbors",), npc_names, set()),
         ("camp_npcs.json", ("keepsakes",), keepsakes, set()),
-        ("forge_workshop.json", ("inscriptions",), parse_gd_dict(glossary_text, "INSCRIPTIONS"), {"name", "desc"}),
-        ("forge_workshop.json", ("doctrines",), parse_gd_dict(glossary_text, "DOCTRINES"), {"name", "desc"}),
-        ("forge_workshop.json", ("oils",), parse_gd_dict(glossary_text, "OILS"), {"name", "desc"}),
+        ("forge_workshop.json", ("inscriptions",), registry("INSCRIPTIONS"), set()),
+        ("forge_workshop.json", ("doctrines",), registry("DOCTRINES"), set()),
+        ("forge_workshop.json", ("oils",), registry("OILS"), set()),
     ]:
         try:
             catalog = json.loads((ROOT / "data" / filename).read_text(encoding="utf-8"))
@@ -281,7 +272,9 @@ CJK_RE = re.compile(r"[\u4e00-\u9fff]")
 BBCODE_RE = re.compile(r"\[/?[a-zA-Z0-9_=#:.\s-]+\]")
 ASCII_MINUS_RE = re.compile(r"(?:^|[\s\u4e00-\u9fff（(])-(?:\d|%[dsf.])")
 ASCII_X_RE = re.compile(r"(?:^|[\s\u4e00-\u9fff])x(?:\d|%d)", re.I)
-NON_CANON_LV_RE = re.compile(r"\b(?:LV\.\d+|Lv\s+\d+|lv\.?\d+)\b")
+LEVEL_LITERAL_RE = re.compile(r"(?<![a-z0-9_])lv[.．]?[ \t\u2004]*(?:\d|%d|\{[a-z_]+\})", re.I)
+
+CHINESE_LEVEL_RE = re.compile(r"(?:%[ds]|[0-9]+|[零〇一二三四五六七八九十百两]+|\{[a-z_]+\})[ \t\u2004]*级")
 
 
 def scan_copy_format_symbols() -> list[str]:
@@ -302,6 +295,8 @@ def scan_copy_format_symbols() -> list[str]:
                     m = TSCN_TEXT_RE.match(raw_line)
                     matches = [m.group(1)] if m else []
                 for lit in matches:
+                    if LEVEL_LITERAL_RE.search(lit) or CHINESE_LEVEL_RE.search(lit) or lit in {"LV", "lv", "Lv."}:
+                        violations.append(f"{rel}:{lineno}: use CopyFormat.level() for level text")
                     if not CJK_RE.search(lit):
                         continue
                     clean = BBCODE_RE.sub("", lit)
@@ -311,13 +306,14 @@ def scan_copy_format_symbols() -> list[str]:
                         violations.append(f"{rel}:{lineno}: use '×' instead of 'x' in \"{lit[:70]}\"")
                     if "->" in clean:
                         violations.append(f"{rel}:{lineno}: use '→' instead of '->' in \"{lit[:70]}\"")
-                    if NON_CANON_LV_RE.search(clean):
-                        violations.append(f"{rel}:{lineno}: use canonical 'Lv.N' in \"{lit[:70]}\"")
     return violations
 
 
-def scan_legacy_separators() -> list[str]:
-    """Reject legacy separators in authored game text and runtime literals."""
+COPY_CORNER_QUOTES_RE = re.compile(r"[「」『』]|\\u(?:300c|300d|300e|300f)", re.IGNORECASE)
+
+
+def scan_copy_punctuation() -> list[str]:
+    """Check punctuation in authored game text and runtime literals."""
     violations = []
     legacy_separator = re.compile(r"[\u00b7\u2009]|\\u(?:00b7|2009)", re.IGNORECASE)
     gd_tokens = re.compile(STRING_LITERAL_RE.pattern + r"|#.*$")
@@ -335,20 +331,22 @@ def scan_legacy_separators() -> list[str]:
         if any(part in SKIP_DIRS for part in path.relative_to(ROOT).parts):
             continue
         for line_no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            parts = [line]
             if path.suffix == ".gd":
-                for match in gd_tokens.finditer(line):
-                    if match[1] is None:
-                        break
-                    if not legacy_separator.search(match[1]):
-                        continue
-                    if rel == "scripts/contracts/copy_spacing.gd" and line.startswith(
-                        ("const LEGACY_GAP :=", "const LEGACY_THIN_SPACE :=")
-                    ):
-                        continue
-                    violations.append(f"{rel}:{line_no}: use CopyFormat.meta() or CopyFormat.join_meta() for parallel copy")
-                    break
-            elif legacy_separator.search(line):
-                violations.append(f"{rel}:{line_no}: use a single U+2004 three-per-em space in copy templates")
+                parts = [match[1] for match in gd_tokens.finditer(line) if match[1] is not None]
+            if path.suffix == ".json":
+                if LEVEL_LITERAL_RE.search(line) or CHINESE_LEVEL_RE.search(line):
+                    violations.append(f"{rel}:{line_no}: use [[level:…]] for level text")
+                if "[[level:" in LEVEL_REFERENCE.sub("", line):
+                    violations.append(f"{rel}:{line_no}: invalid [[level:…]] reference")
+            if any(COPY_CORNER_QUOTES_RE.search(part) for part in parts):
+                violations.append(f"{rel}:{line_no}: 玩家可见文案使用中文双引号“”及内层单引号‘’")
+            if any(legacy_separator.search(part) for part in parts):
+                if rel == "scripts/contracts/copy_spacing.gd" and line.startswith(
+                    ("const LEGACY_GAP :=", "const LEGACY_THIN_SPACE :=")
+                ):
+                    continue
+                violations.append(f"{rel}:{line_no}: use U+2004, CopyFormat.meta() or CopyFormat.join_meta() for parallel copy")
     return violations
 
 
@@ -359,12 +357,11 @@ def main() -> int:
     mode.add_argument("--write-docs", action="store_true", help="Refresh generated Markdown tables.")
     args = parser.parse_args()
 
-    glossary_text = GLOSSARY_GD.read_text(encoding="utf-8")
-    retired = parse_gd_dict(glossary_text, "RETIRED_TERMS")
-    jobs = parse_gd_dict(glossary_text, "JOBS")
+    public = json.loads((ROOT / PUBLIC_TERMS).read_bytes())
+    retired = public["RETIRED_TERMS"]
+    terms = read_terms(ROOT)
 
     if args.docs or args.write_docs:
-        terms = read_terms(ROOT)
         try:
             doc_errors = glossary_markdown.sync(ROOT, terms, write=args.write_docs)
         except (KeyError, TypeError, ValueError) as exc:
@@ -377,9 +374,9 @@ def main() -> int:
             return int(bool(doc_errors))
 
     errors: list[str] = []
-    errors.extend(check_catalog_invariants(glossary_text))
+    errors.extend(check_catalog_invariants(terms, public))
     errors.extend(scan_copy_format_symbols())
-    errors.extend(scan_legacy_separators())
+    errors.extend(scan_copy_punctuation())
     errors.extend(scan_scripts(retired))
     errors.extend(scan_scenes(retired))
     errors.extend(scan_data(retired))

@@ -18,7 +18,7 @@ const AlmanacArt = preload("res://scripts/views/camp/almanac_art.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
-const PAGE_NAMES := Glossary.PAGE_NAMES
+static var PAGE_NAMES: Dictionary = Glossary.PAGE_NAMES
 const SCALE_OPTIONS := WindowMode.SCALE_OPTIONS
 signal action_requested(action: String, id: String)
 signal save_requested
@@ -103,7 +103,6 @@ var economy_summary: Label
 var achievement_page: VBoxContainer
 var achievement_dot: Panel
 var codex_page: Control
-var codex_dot: Panel
 var codex_entry: Button
 var restore_available := false
 var backup_info := {}
@@ -379,7 +378,7 @@ func _bind_scene() -> void:
 			action_requested.emit("bag_use", item_id))
 	if pages.camp.has_signal("npc_codex_requested"):
 		pages.camp.npc_codex_requested.connect(func(npc_id: String):
-			open_codex_entry("neighbors", npc_id, "camp"))
+			open_codex_entry("neighbors", npc_id))
 	if pages.camp.has_signal("npc_welcome_acknowledged"):
 		pages.camp.npc_welcome_acknowledged.connect(func(tier: int):
 			action_requested.emit("npc_welcome_ack", str(tier)))
@@ -400,7 +399,7 @@ func _bind_scene() -> void:
 		pages.roster.npc_interact_requested.connect(_dispatch_npc_interact)
 	if pages.has("roster") and pages.roster.has_signal("npc_codex_requested"):
 		pages.roster.npc_codex_requested.connect(func(npc_id: String):
-			open_codex_entry("neighbors", npc_id, "roster"))
+			open_codex_entry("neighbors", npc_id))
 	if pages.has("roster") and pages.roster.has_signal("npc_veranda_requested"):
 		pages.roster.npc_veranda_requested.connect(_open_neighbor_from_dock)
 	if pages.has("pvp") and pages.pvp.has_signal("npc_interact_requested"):
@@ -410,7 +409,7 @@ func _bind_scene() -> void:
 			_dispatch_npc_interact(npc_id, verb))
 	if pages.has("pvp") and pages.pvp.has_signal("npc_codex_requested"):
 		pages.pvp.npc_codex_requested.connect(func(npc_id: String):
-			open_codex_entry("neighbors", npc_id, "pvp"))
+			open_codex_entry("neighbors", npc_id))
 	if pages.has("pvp") and pages.pvp.has_signal("npc_veranda_requested"):
 		pages.pvp.npc_veranda_requested.connect(_open_neighbor_from_dock)
 	if pages.has("roster") and pages.roster.hall_stage != null:
@@ -505,7 +504,7 @@ func _bind_scene() -> void:
 				action_requested.emit("bag_use", item_id))
 		pages.forge.npc_interact_requested.connect(_dispatch_npc_interact)
 		pages.forge.npc_codex_requested.connect(func(npc_id: String):
-			open_codex_entry("neighbors", npc_id, "forge"))
+			open_codex_entry("neighbors", npc_id))
 		pages.forge.camp_expand_requested.connect(func():
 			_navigate("camp")
 			if pages.camp.has_method("open_drawer"):
@@ -548,7 +547,7 @@ func _bind_scene() -> void:
 				_navigate("camp"))
 		pages.shop.npc_interact_requested.connect(_dispatch_npc_interact)
 		pages.shop.npc_codex_requested.connect(func(npc_id: String):
-			open_codex_entry("neighbors", npc_id, "shop"))
+			open_codex_entry("neighbors", npc_id))
 	if camp_dock.has_signal("storehouse_requested"):
 		camp_dock.storehouse_requested.connect(_open_storehouse_from_dock)
 	if camp_dock.has_signal("npc_clicked"):
@@ -607,7 +606,7 @@ func _bind_scene() -> void:
 	# 战斗结算仍可跳转到完整的旅团整备页。
 	expedition.team_selection_requested.connect(func(): _open_party_management(expedition.selected_team))
 	expedition.party_member_requested.connect(func(id): _open_party_management(expedition.selected_team, id))
-	expedition.codex_monster_requested.connect(func(visual_id: String): open_codex_entry("monsters", visual_id, "expedition"))
+	expedition.codex_monster_requested.connect(func(visual_id: String): open_codex_entry("monsters", visual_id))
 	if expedition.has_signal("forge_oil_requested"):
 		expedition.forge_oil_requested.connect(func(oil_id: String, team_idx: int):
 			action_requested.emit("forge_apply_oil", "%s@%d" % [oil_id, team_idx]))
@@ -1173,7 +1172,7 @@ func _build_achievement_panel() -> void:
 		achievement_page.npc_interact_requested.connect(_dispatch_npc_interact)
 	if achievement_page.has_signal("npc_codex_requested"):
 		achievement_page.npc_codex_requested.connect(func(npc_id: String):
-			open_codex_entry("neighbors", npc_id, "achievements"))
+			open_codex_entry("neighbors", npc_id))
 	if achievement_page.has_signal("npc_veranda_requested"):
 		achievement_page.npc_veranda_requested.connect(_open_neighbor_from_dock)
 
@@ -1190,16 +1189,11 @@ func _build_codex_panel() -> void:
 	pages.settings.get_parent().add_child(codex_page)
 	pages["codex"] = codex_page
 	codex_entry = nav.codex
-	codex_dot = codex_entry.get_node("PendingDot")
-	codex_page.entry_read_requested.connect(func(volume: String, visual_id: String): action_requested.emit("codex_read", "%s@%s" % [volume, visual_id]))
 	codex_page.roster_inspect_requested.connect(func(member_id: String):
 		refs.search.text = ""
 		_filter_roster(0)
 		_select_hero(member_id)
 		_navigate("roster"))
-	codex_page.return_requested.connect(func(page_key: String):
-		if pages.has(page_key):
-			_navigate(page_key))
 	if codex_page.has_signal("neighbor_visit_requested"):
 		codex_page.neighbor_visit_requested.connect(_open_neighbor_from_dock)
 	if codex_page.has_signal("expedition_stage_requested"):
@@ -1235,16 +1229,16 @@ func _build_codex_panel() -> void:
 		})
 	if pages.has("almanac") and pages.almanac.has_signal("codex_chronicle_requested"):
 		pages.almanac.codex_chronicle_requested.connect(func(sub_filter: String):
-			open_codex_almanac(sub_filter, "almanac"))
+			open_codex_almanac(sub_filter))
 
-func open_codex_entry(volume: String, visual_id: String, return_page := "") -> void:
+func open_codex_entry(volume: String, visual_id: String) -> void:
 	if modal != null and modal.visible:
 		return
 	_navigate("codex")
 	if codex_page != null:
-		codex_page.open_entry(volume, visual_id, false, return_page)
+		codex_page.open_entry(volume, visual_id)
 
-func open_codex_almanac(sub_filter := "", return_page := "") -> void:
+func open_codex_almanac(sub_filter := "") -> void:
 	if modal != null and modal.visible:
 		return
 	_navigate("codex")
@@ -1252,20 +1246,15 @@ func open_codex_almanac(sub_filter := "", return_page := "") -> void:
 		if codex_page.has_method("set_climate_chronicle"):
 			codex_page.set_climate_chronicle(climate_chronicle)
 		if codex_page.has_method("open_almanac_chronicle"):
-			codex_page.open_almanac_chronicle(sub_filter, return_page)
+			codex_page.open_almanac_chronicle(sub_filter)
 
 
-func open_codex_items(item_id := "", return_page := "") -> void:
+func open_codex_items(item_id := "") -> void:
 	if modal != null and modal.visible:
 		return
 	_navigate("codex")
 	if codex_page != null and codex_page.has_method("open_item_codex"):
-		codex_page.open_item_codex(item_id, return_page)
-
-func _refresh_codex_badge() -> void:
-	var data: Dictionary = presentation.get("codex", {})
-	var unread := int(data.get("unread_count", 0))
-	codex_dot.visible = unread > 0
+		codex_page.open_item_codex(item_id)
 
 func _emit_save() -> void:
 	save_requested.emit()
@@ -1408,7 +1397,7 @@ func _toggle_navigate(key: String) -> void:
 			refs.roster_browser.set_drawer_open(false, true)
 			return
 		if key == "codex" and codex_page != null and codex_page.is_detail_open():
-			codex_page.close_detail(true)
+			codex_page.close_detail()
 			return
 		_return_to_camp()
 		return
@@ -1568,9 +1557,7 @@ func _navigate(key: String) -> void:
 	refs.management_surface.grab_focus()
 	if key == "codex" and codex_page != null:
 		if not page_changed and codex_page.is_detail_open():
-			codex_page.close_detail(true)
-		else:
-			codex_page.clear_return_origin()
+			codex_page.close_detail()
 	if key == "achievements" and page_changed:
 		achievement_page.focus_default_card(true)
 	if key == "expedition" and expedition.battle_layer.settle_panel.is_visible_in_tree() and not expedition.battle_layer.settle_map_button.disabled:
@@ -1758,7 +1745,7 @@ func _present_toast_notice(value: String, _level: StringName = &"info") -> void:
 		refs.toast.offset_right = 280.0
 		refs.toast.offset_bottom = -10.0
 		refs.toast.offset_top = -42.0
-		refs.toast.text = value
+		UI.set_copy(refs.toast, value)
 		refs.toast.show()
 		refs.toast.get_node("MessageTimer").start()
 	else:

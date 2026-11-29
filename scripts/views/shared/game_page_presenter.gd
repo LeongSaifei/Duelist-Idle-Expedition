@@ -20,4 +20,3 @@ static func refresh_status(view: Control) -> void:
 	view._sync_camp_page_environment()
 	view.camp_dock.set_headquarters_level(int(view.presentation.camp.level))
 	view._refresh_achievement_badge()
-	view._refresh_codex_badge()

@@ -1,5 +1,6 @@
 extends RefCounted
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const Icons = preload("res://scripts/views/shared/ui_icons.gd")
 const IconSurface = preload("res://scripts/views/shared/icon_surface.gd")
 const Player = preload("res://scripts/views/shared/icon_animation_player.gd")
 const Motion = preload("res://scripts/views/shared/ui_motion.gd")
@@ -148,7 +149,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 		var dark_tex := UI.icon(key, &"dark")
 		var img := dark_tex.get_image()
 		var resolved := IconSurface.resolve_surface(key, &"dark")
-		all_dark_valid = all_dark_valid and dark_tex != UI.icon(key) and img.get_size() == Vector2i(48, 48) and img.get_used_rect().has_area() and Player.symbol_for(dark_tex) == key and dark_tex.get_meta("icon_surface") == resolved
+		all_dark_valid = all_dark_valid and dark_tex != UI.icon(key) and img.get_size() == Vector2i(48, 48) and img.get_used_rect().has_area() and Icons.symbol_of(dark_tex) == key and dark_tex.get_meta("icon_surface") == resolved
 		for edge in 48:
 			for pt in [Vector2i(edge, 0), Vector2i(edge, 47), Vector2i(0, edge), Vector2i(47, edge)]:
 				all_dark_edges_clear = all_dark_edges_clear and img.get_pixelv(pt).a <= 0.08
