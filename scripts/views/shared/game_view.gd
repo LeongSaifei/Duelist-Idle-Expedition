@@ -399,9 +399,6 @@ func _bind_scene() -> void:
 	if pages.camp.has_signal("forge_smelt_requested"):
 		pages.camp.forge_smelt_requested.connect(func(mat_id: String):
 			_open_forge_station("smelt", "", mat_id))
-	if pages.camp.has_signal("hero_inspect_requested"):
-		pages.camp.hero_inspect_requested.connect(func(member_id: String):
-			_open_party_management(roster_team, member_id))
 	if pages.has("roster") and pages.roster.has_signal("floor_audio_requested"):
 		pages.roster.floor_audio_requested.connect(func(kind: String):
 			if ui_audio != null:
@@ -1019,6 +1016,8 @@ func _check_seasonal_arrival_slips() -> void:
 	if not occ_id.is_empty() and occ_id != _last_slip_occ:
 		_last_slip_occ = occ_id
 		_last_slip_term = term_name
+		if occ_id == "caravan_market" or (management_window.visible and cond.get("occasion_kind", "") == "festival"):
+			return
 		var occ_name := String(cond.get("occasion_name", ""))
 		var fest_d: Dictionary = cond.get("festival", {})
 		var ev_d: Dictionary = cond.get("special_event", {})
@@ -1194,9 +1193,6 @@ func _build_codex_panel() -> Node:
 	if codex_page.has_signal("expedition_requested"):
 		codex_page.expedition_requested.connect(func():
 			_navigate("expedition"))
-	if codex_page.has_signal("almanac_requested"):
-		codex_page.almanac_requested.connect(func():
-			_navigate("almanac"))
 	if codex_page.has_method("set_item_jumps"):
 		codex_page.set_item_jumps({
 			"bag": true,

@@ -151,11 +151,12 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(not bulk_quote.ok and not String(bulk_quote.reason).is_empty()
 		and shop_page.primary_seal_btn.disabled
 		and shop_page.ledge_cost.source_text.contains(String(bulk_quote.reason))
-		and shop_page.ledge_cost.source_text.contains("[[icon:gold]]"),
+		and shop_page.seal_caption.source_text.ends_with("[[icon:gold]] %d" % int(bulk_quote.gold_cost)),
 		"bag_shop ui: a bulk purchase above capacity explains the block and keeps its price icon")
 	shop_page._staple_qty = 1
 	shop_page._rebuild_folio()
-	check.call(not shop_page.primary_seal_btn.disabled,
+	check.call(not shop_page.primary_seal_btn.disabled and not shop_page.ledge_cost.visible
+		and shop_page.seal_caption.source_text.ends_with("[[icon:gold]] %d" % int(model.availability("shop_buy_staple", "timber_bundle@1").gold_cost)),
 		"bag_shop ui: reducing the order to fit the remaining space enables checkout")
 	BagShop.remove_item(model.state, "timber_bundle", BagShop.MAX_STACK - 1)
 
@@ -166,14 +167,22 @@ func run(tree: SceneTree, check: Callable) -> void:
 	market_snapshot["camp_hub"]["caravan_active"] = true
 	ui.pages.shop.present(market_snapshot)
 	var caravan_button: Button = ui.pages.shop.eave_buttons["caravan"]
-	check.call(caravan_button.is_visible_in_tree() and not ui.pages.shop.eave_buttons["daily"].visible,
-		"bag_shop ui: market panorama exposes only the caravan plaque")
-	caravan_button.pressed.emit()
-	check.call(ui.pages.shop.active_station == "caravan",
-		"bag_shop ui: the market plaque opens the caravan folio from the panorama")
+	var cart: Rect2 = shop_stage._to_screen_rect(shop_stage.CART_RECT)
+	var merchant_point := cart.position + cart.size * Vector2(0.17, 0.55)
+	var cargo_point := cart.position + cart.size * Vector2(0.72, 0.63)
+	check.call(not caravan_button.is_visible_in_tree() and shop_stage._hit_test(merchant_point) == "caravan"
+		and shop_stage._hit_test(cargo_point) == "caravan", "bag_shop ui: both merchant and cart open the market stall")
+	var cart_click := InputEventMouseButton.new()
+	cart_click.position = cargo_point
+	cart_click.button_index = MOUSE_BUTTON_LEFT
+	cart_click.pressed = true
+	shop_stage._gui_input(cart_click)
+	check.call(ui.pages.shop.active_station == "caravan" and caravan_button.is_visible_in_tree(),
+		"bag_shop ui: cart opens caravan folio with its station switcher")
 	ui.pages.shop.present(model.snapshot())
-	check.call(not ui.pages.shop.eave_bar.visible and not ui.pages.shop.is_drawer_open(),
-		"bag_shop ui: ending market day restores a clean panorama")
+	check.call(not ui.pages.shop.eave_bar.visible and not ui.pages.shop.is_drawer_open()
+		and shop_stage._hit_test(shop_stage._to_screen_rect(shop_stage.CART_RECT).get_center()).is_empty(),
+		"bag_shop ui: ending market day closes the folio and removes the cart hotspot")
 
 	ui.pages.shop._open_osuzu_card()
 	await tree.process_frame

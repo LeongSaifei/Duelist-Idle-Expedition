@@ -1,10 +1,8 @@
 shader_type canvas_item;
 render_mode unshaded;
 
-global uniform vec3 camp_daylight;
-global uniform vec2 camp_precipitation;
-global uniform vec4 camp_celestial;
 
+#include "res://assets/camp/shaders/interior_window.gdshaderinc"
 uniform float elapsed = 0.0;
 uniform float motion_enabled = 1.0;
 uniform float furnace_flare : hint_range(0.0, 1.0) = 0.0;
@@ -45,9 +43,9 @@ void fragment() {
 	beam_power = mix(beam_power, 0.065 * (0.3 + 0.7 * moon_up), night);
 
 	float y_prog = clamp((q_uv.y - 0.22) / 0.62, 0.0, 1.0);
-	float shaft_l = smoothstep(0.11, 0.02, abs(q_uv.x - (0.415 + y_prog * 0.05))) * smoothstep(0.0, 0.18, y_prog) * smoothstep(1.0, 0.22, y_prog);
-	float shaft_r = smoothstep(0.11, 0.02, abs(q_uv.x - (0.775 + y_prog * 0.05))) * smoothstep(0.0, 0.18, y_prog) * smoothstep(1.0, 0.22, y_prog);
-	color += beam_col * (shaft_l + shaft_r) * beam_power;
+	float shaft_l = smoothstep(0.11, 0.02, abs(q_uv.x - (0.415 + y_prog * camp_window_slant() * 0.6))) * smoothstep(0.0, 0.18, y_prog) * smoothstep(1.0, 0.22, y_prog);
+	float shaft_r = smoothstep(0.11, 0.02, abs(q_uv.x - (0.775 + y_prog * camp_window_slant() * 0.6))) * smoothstep(0.0, 0.18, y_prog) * smoothstep(1.0, 0.22, y_prog);
+	color += beam_col * (shaft_l + shaft_r) * beam_power * camp_window_transmission();
 
 	// 2. Live flickering Tatara furnace hearth firelight & warm flagstone floor bounce!
 	float flick = 0.90 + 0.06 * sin(t * 7.8) + 0.04 * sin(t * 13.4 + 1.1);
@@ -91,5 +89,5 @@ void fragment() {
 	}
 	color += mix(vec3(1.00, 0.84, 0.48), vec3(1.00, 0.60, 0.26), step(q_uv.x, 0.38)) * mote * 0.26 * motion_enabled;
 
-	COLOR = vec4(color, tex.a);
+	COLOR = interior_window(tex, color, UV, vec4(194,75,278,38), motion_enabled);
 }

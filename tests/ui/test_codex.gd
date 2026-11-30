@@ -399,7 +399,7 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 	page.show()
 	page.set_motion_enabled(true)
 
-	# 岁时卷 8.0（纯净四目左目右鉴：12 天象 · 5 锋面 · 24 节气 4×6 · 12 节庆 = 53 枚，双向直达历书）
+	# 岁时卷 8.0（纯净四目左目右鉴：12 天象 · 5 锋面 · 24 节气 4×6 · 12 节庆 = 53 枚）
 	var AlmanacCatalog = load("res://scripts/models/codex_almanac_catalog.gd")
 	var AlmanacArtHelper = load("res://scripts/views/codex/codex_almanac_art.gd")
 	var entries: Array[Dictionary] = AlmanacCatalog.resolve_entries({})
@@ -430,7 +430,7 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 		and page.almanac_spread.category_buttons.size() == 4
 		and page.almanac_spread.category_buttons["spells"].text == "季候天气"
 		and page.almanac_spread.category_active_dots.is_empty()
-		and not page.almanac_spread.left_colophon_note.visible
+		and page.almanac_spread.find_child("JumpCurrentTerm", true, false) == null
 		and page.almanac_spread.phenomena_grid.get_child_count() == 12
 		and page.almanac_spread.tally_label.text == "7 / 53",
 		"codex almanac 8.1: opens cleanly in restrained 4-category layout with 季候天气 tab, pure 7 / 53 tally, and no redundant red dots")
@@ -481,12 +481,7 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 	page.almanac_spread.pulse_active_entry()
 	check.call(page.almanac_spread.stage._pulse > 0.5,
 		"codex almanac 8.0: clicking or pressing Space on a collected climate seal triggers showcase shimmer")
-	page.almanac_spread.almanac_jump_btn.pressed.emit()
-	await tree.process_frame
-	check.call(game.active_page == "almanac",
-		"codex almanac 8.0: clicking 历书 › jumps directly to the live Camp Almanac page")
-	game._navigate("codex")
-	await tree.process_frame
+	check.call(page.almanac_spread.find_child("AlmanacDirectJump", true, false) == null, "almanac detail title has no calendar shortcut")
 
 	# 地志卷 & 器物卷（Codex 7.0）：6 枚右缘织锦书签 + 41 件物品三阶图录 + 10 景地志版画
 	check.call(page.volume_buttons.size() == 6 and page.volume_buttons.has(CodexContract.VOLUME_REGIONS)

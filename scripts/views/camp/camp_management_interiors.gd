@@ -599,56 +599,15 @@ static func _create_room_plaque(host: Control, node_name: String, icon_id: Strin
 
 static func _style_room_plaque(button: Button, icon_id: String) -> void:
 	button.custom_minimum_size = Vector2(54, 51)
-	UI.button_icon(button, icon_id, 20, &"light")
 	CraftButtons.style_room_charm(button, false)
+	UI.button_icon(button, icon_id, 20, &"light")
 
 
 static func _attach_room_plaque_caption(button: Button, motion_enabled: bool) -> Control:
-	for suffix in ["", "focus_", "hover_", "pressed_", "hover_pressed_", "disabled_", "outline_"]:
-		button.add_theme_color_override("font_" + suffix + "color", Color.TRANSPARENT)
 	var caption := preload("res://scripts/views/camp/camp_room_plaque_caption.gd").new()
 	caption.motion_enabled = motion_enabled
 	button.add_child(caption)
 	return caption
-
-
-static func _create_vermilion_dot(host: Control, node_name: String) -> Control:
-	var dot := Control.new()
-	dot.name = node_name
-	dot.custom_minimum_size = Vector2(5, 5)
-	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	dot.visible = false
-	dot.draw.connect(func():
-		dot.draw_rect(Rect2(0.0, 0.0, 5.0, 5.0), Color("36130ec0"))
-		dot.draw_rect(Rect2(1.0, 1.0, 3.0, 3.0), Color("cc4d39"))
-		dot.draw_rect(Rect2(1.0, 1.0, 1.5, 1.0), Color("f2d58f", 0.8)))
-	return dot
-
-
-static func _create_azure_dot(host: Control, node_name: String) -> Control:
-	var dot := Control.new()
-	dot.name = node_name
-	dot.custom_minimum_size = Vector2(5, 5)
-	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	dot.visible = false
-	dot.draw.connect(func():
-		dot.draw_rect(Rect2(0.0, 0.0, 5.0, 5.0), Color("13273dc0"))
-		dot.draw_rect(Rect2(1.0, 1.0, 3.0, 3.0), Color("68aed9"))
-		dot.draw_rect(Rect2(1.0, 1.0, 1.5, 1.0), Color("e0f2fc", 0.8)))
-	return dot
-
-
-static func _create_amber_dot(host: Control, node_name: String) -> Control:
-	var dot := Control.new()
-	dot.name = node_name
-	dot.custom_minimum_size = Vector2(5, 5)
-	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	dot.visible = false
-	dot.draw.connect(func():
-		dot.draw_rect(Rect2(0.0, 0.0, 5.0, 5.0), Color("3d2208c0"))
-		dot.draw_rect(Rect2(1.0, 1.0, 3.0, 3.0), Color("dfa242"))
-		dot.draw_rect(Rect2(1.0, 1.0, 1.5, 1.0), Color("faebc0", 0.8)))
-	return dot
 
 
 static func _build_preview_bar(host: Control) -> void:
@@ -730,38 +689,6 @@ static func _build_courtyard_hotspots(host: Control) -> void:
 		tag.add_theme_stylebox_override("normal", UI.padded_ornament("422e1ff2", "8c6645", 10.0, 3.0, "panel", false, "wood_plaque"))
 		tag.modulate.a = 0.94
 		btn.add_child(tag)
-		if key == "expansion":
-			host._courtyard_expand_dot = _create_vermilion_dot(host, "CourtyardExpandDot")
-			tag.add_child(host._courtyard_expand_dot)
-			host._courtyard_expand_dot.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-			host._courtyard_expand_dot.offset_left = -8.0
-			host._courtyard_expand_dot.offset_top = 2.0
-			host._courtyard_expand_dot.offset_right = -2.0
-			host._courtyard_expand_dot.offset_bottom = 8.0
-		elif key == "store":
-			host._courtyard_mithril_dot = _create_azure_dot(host, "CourtyardMithrilDot")
-			tag.add_child(host._courtyard_mithril_dot)
-			host._courtyard_mithril_dot.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-			host._courtyard_mithril_dot.offset_left = -8.0
-			host._courtyard_mithril_dot.offset_top = 2.0
-			host._courtyard_mithril_dot.offset_right = -2.0
-			host._courtyard_mithril_dot.offset_bottom = 8.0
-		elif key == "neighbors":
-			host._courtyard_neighbors_dot = _create_amber_dot(host, "CourtyardNeighborsDot")
-			tag.add_child(host._courtyard_neighbors_dot)
-			host._courtyard_neighbors_dot.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-			host._courtyard_neighbors_dot.offset_left = -8.0
-			host._courtyard_neighbors_dot.offset_top = 2.0
-			host._courtyard_neighbors_dot.offset_right = -2.0
-			host._courtyard_neighbors_dot.offset_bottom = 8.0
-		elif key == "shop":
-			host._courtyard_shop_dot = _create_amber_dot(host, "CourtyardShopDot")
-			tag.add_child(host._courtyard_shop_dot)
-			host._courtyard_shop_dot.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-			host._courtyard_shop_dot.offset_left = -8.0
-			host._courtyard_shop_dot.offset_top = 2.0
-			host._courtyard_shop_dot.offset_right = -2.0
-			host._courtyard_shop_dot.offset_bottom = 8.0
 		btn.mouse_entered.connect(func():
 			host.art.hovered_zone = key
 			tag.add_theme_color_override("font_color", Color("fae29c"))

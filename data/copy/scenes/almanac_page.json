@@ -9,8 +9,5 @@
 	"Body/Cards/Month/Content/Nav/Next": {
 		"text": "›",
 		"accessibility_name": "下一季"
-	},
-	"Body/Cards/Month/Content/Footer": {
-		"text": "岁时[[term:PAGE_NAMES/codex]] 0/53  →"
 	}
 }

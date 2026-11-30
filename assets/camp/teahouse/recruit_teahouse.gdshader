@@ -1,9 +1,9 @@
 shader_type canvas_item;
 render_mode unshaded;
 
-global uniform vec3 camp_daylight;
-global uniform vec2 camp_precipitation;
 
+#include "res://assets/camp/shaders/interior_window.gdshaderinc"
+uniform vec4 window_opening = vec4(204,68,144,84);
 uniform float tier = 0.0;
 uniform float elapsed = 0.0;
 uniform float motion_enabled = 1.0;
@@ -45,7 +45,7 @@ void fragment() {
 	vec3 beam_col = mix(day_beam, dusk_beam, twilight * 0.86);
 	beam_col = mix(beam_col, night_beam, night * 0.88);
 
-	float slant = 0.28;
+	float slant = camp_window_slant();
 	float floor_t = clamp((q_uv.y - 0.51) / 0.48, 0.0, 1.0);
 	float sx = q_uv.x - floor_t * slant * 0.50;
 	float floor_fade = smoothstep(0.0, 0.08, floor_t) * smoothstep(1.0, 0.60, floor_t);
@@ -65,7 +65,7 @@ void fragment() {
 	float air_mask = air_lat * air_vert * step(0.20, q_uv.y);
 
 	float sun_power = mix(0.135, 0.155, twilight) * (1.0 - rain * 0.48);
-	sun_power = mix(sun_power, 0.085, night);
+	sun_power = mix(sun_power, 0.085, night) * camp_window_transmission();
 	color += beam_col * floor_light * sun_power * 1.12;
 	color += beam_col * air_mask * sun_power * 0.42;
 
@@ -112,5 +112,5 @@ void fragment() {
 		color = mix(color, vec3(0.96, 0.90, 0.76), refresh_veil * 0.34);
 	}
 
-	COLOR = vec4(clamp(color, 0.0, 1.0), tex.a);
+	COLOR = interior_window(tex, clamp(color, 0.0, 1.0), UV, window_opening, motion_enabled);
 }

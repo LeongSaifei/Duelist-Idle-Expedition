@@ -207,7 +207,7 @@
 | `pages.camp.set_environment(...)` / `set_npc_env_context(dl, env, season)` / `set_occasion(fest, ev, term_decor)` / `set_motion_enabled(enabled)` | 视图协调 → 本阵 | 同步昼夜、四季天气、NPC 节气上下文、节庆装饰与减少动态开关至庭院天幕、五间子厅（含嵌入商铺）与闲暇队员 |
 | `pages.camp.open_drawer(tab, instant)` / `toggle_drawer(tab)` / `open_neighbor(npc_id, instant)` / `open_shop_station(station, instant)` / `bind_shop_panel(panel)` / `handle_escape()` | 视图协调 ↔ 本阵 | 在庭院（`""`）与五厅（`"store" / "expansion" / "visitors" / "neighbors" / "shop"`）间以统一障子门与五枚图标挂札顶栏（`庭院` + `库房·主殿·招贤·邻里·商铺`）流转；`Q / E` 五厅轮切、`←/→` 或 `A/D` 切厅内工位/来客/邻里，`Esc` 与右键按「转场 → 庭院浮层/子抽屉/账簿/折帖/铃子小茶托 → 庭院」逐层返回 |
 | `pages.camp.apply_npc_feedback(result)` / `step_teahouse_candidate(dir)` / `neighbors_panel.step_neighbor(dir)` | 视图协调 / 输入 → 子厅 | 播放邻里互动气泡/特效与键盘左右轮切来客或邻里 |
-| `pages.camp.recruit_requested(hero_id)` / `npc_interact_requested(npc_id, verb)` / `npc_codex_requested(npc_id)` / `festival_ritual_requested(occasion_id)` / `forge_smelt_requested(mat_id)` / `hero_inspect_requested(member_id)` / `sound_requested(kind)` | 本阵 → 视图协调 | 提交招募、邻里互动、节庆祈福、库房账簿直达熔炉、庭院队员直达居所档案与程序化微音效请求（行商兑换统一经 `ShopPage.shop_action_requested("camp_caravan_buy", ...)`） |
+| `pages.camp.recruit_requested(hero_id)` / `npc_interact_requested(npc_id, verb)` / `npc_codex_requested(npc_id)` / `festival_ritual_requested(occasion_id)` / `forge_smelt_requested(mat_id)` / `sound_requested(kind)` | 本阵 → 视图协调 | 提交招募、邻里互动、节庆祈福、库房账簿直达熔炉与程序化微音效请求（行商兑换统一经 `ShopPage.shop_action_requested("camp_caravan_buy", ...)`） |
 
 ## 营地邻里与挚友信物契约与接口
 

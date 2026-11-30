@@ -12,6 +12,7 @@ const Typography = preload("res://scripts/views/shared/typography.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 
 const SHOP_SHADER: Shader = preload("res://assets/shop/shaders/shop_interior.gdshader")
+const CART_RECT := Rect2(82, 252, 96, 72)
 const BASE_W := 560.0
 const BASE_H := 350.0
 
@@ -20,6 +21,7 @@ signal proprietor_clicked()
 signal empty_clicked()
 
 static var HOTSPOTS := {
+	"caravan": {"rect": CART_RECT, "label": Glossary.shop_station_name("caravan")},
 	"daily": {"rect": Rect2(28, 114, 152, 134), "label": GameText.shop_bag_ui("shop_stage.hotspots.daily.label"), "anchor_x": 0.19},
 	"proprietor": {"rect": Rect2(236, 152, 76, 62), "label": Glossary.npc_display("innkeeper_osuzu"), "anchor_x": 0.49},
 	"sell": {"rect": Rect2(196, 198, 166, 66), "label": GameText.shop_bag_ui("shop_stage.hotspots.sell.label"), "anchor_x": 0.50},
@@ -42,6 +44,7 @@ var _fx_flash := 0.0
 var _fx_pos := Vector2(280, 195)
 var _fx_col := Color("f6dc8b")
 var _osuzu_react_timer := 0.0
+var _caravan_active := false
 var _quick_menu_open := false
 var _bubble: Dictionary = {} # {text, heart, life, max_life}
 var _popup: Dictionary = {} # {text, negative, life, max_life}
@@ -94,7 +97,12 @@ func _build_layers() -> void:
 	_layout_backdrop()
 
 
-func apply_snapshot(shop_snap: Dictionary) -> void:
+func apply_snapshot(shop_snap: Dictionary, caravan_active := false) -> void:
+	if _caravan_active != caravan_active:
+		_caravan_active = caravan_active
+		if not caravan_active and _hover_key == "caravan":
+			_set_hover_key("")
+		_overlay.queue_redraw()
 	var nxt_camp := maxi(1, int(shop_snap.get("camp", 1)))
 	if nxt_camp != camp_level:
 		camp_level = nxt_camp
@@ -323,6 +331,9 @@ func _draw_overlay() -> void:
 		var front_r := Rect2(roundf(_pan_x + 198.0 * sx), roundf(218.0 * sy), roundf(164.0 * sx), roundf(14.0 * sy))
 		_overlay.draw_rect(front_r, Color("5a3e29").lerp(Color("34271e"), counter_dark))
 
+	if _caravan_active:
+		_draw_merchant_cart(pose if pose != "react" else "idle_0")
+
 	# Smooth stepped warm-dimmed backdrop fade behind the wide right workstation (zero hard vertical seam!)
 	if not _active_station.is_empty():
 		var fade_x0 := vw * 0.28
@@ -382,7 +393,25 @@ func _draw_overlay() -> void:
 			_overlay.draw_string(cfont, Vector2(ppx, ppy), ptxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, pcol)
 
 
+func _draw_merchant_cart(pose: String) -> void:
+	var tint := Color.WHITE.lerp(Color("aeb9cb"), clampf(daylight.x, 0.0, 1.0) * 0.6)
+	var origin := CART_RECT.position
+	var pole := origin + Vector2(85, 4)
+	_overlay.draw_rect(_to_screen_rect(Rect2(pole, Vector2(2, 42))), Color("ad804c") * tint)
+	var flag := _to_screen_rect(Rect2(pole - Vector2(22, 0), Vector2(22, 12)))
+	_overlay.draw_rect(flag, Color("994e37") * tint)
+	var font_size := maxi(1, roundi(flag.size.y * 0.66))
+	var label_y := flag.get_center().y + (Typography.PLAQUE.get_ascent(font_size) - Typography.PLAQUE.get_descent(font_size)) * 0.5
+	_overlay.draw_string(Typography.PLAQUE, Vector2(flag.position.x, roundf(label_y)), HOTSPOTS.caravan.label,
+		HORIZONTAL_ALIGNMENT_CENTER, flag.size.x, font_size, Color("ffebc0") * tint)
+	_overlay.draw_texture_rect(ShopArt.handcart_texture(), _to_screen_rect(Rect2(origin + Vector2(33, 23), Vector2(63, 45))), false, tint)
+	var trader := CampNpcSprites.market_trader_texture(pose)
+	_overlay.draw_texture_rect(trader, _to_screen_rect(Rect2(origin + Vector2(-2, 10), Vector2(42, 54))), false, tint)
+
+
 func _hit_test(local_pos: Vector2) -> String:
+	if _caravan_active and _to_screen_rect(CART_RECT).has_point(local_pos):
+		return "caravan"
 	# Check proprietor first (smaller target behind counter)
 	for key: String in ["proprietor", "daily", "staples", "sell"]:
 		var sr := _to_screen_rect((HOTSPOTS[key] as Dictionary).rect)

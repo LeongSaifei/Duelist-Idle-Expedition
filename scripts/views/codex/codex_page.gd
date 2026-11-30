@@ -13,7 +13,6 @@ signal bag_requested(item_id: String)
 signal shop_requested(tab: String)
 signal forge_requested(station: String)
 signal expedition_requested()
-signal almanac_requested()
 signal sound_requested(kind: String)
 
 const Canvas = preload("res://scripts/views/codex/codex_page_canvas.gd")
@@ -380,7 +379,6 @@ func _build_almanac_goshuincho() -> void:
 	almanac_spread = AlmanacSpread.new()
 	spread_host.add_child(almanac_spread)
 	almanac_spread.build(_apply_ink_tab_skin, _focus_ring, _hairline)
-	almanac_spread.almanac_requested.connect(func(): almanac_requested.emit())
 	almanac_spread.sound_requested.connect(func(kind: String): sound_requested.emit(kind))
 	almanac_spread.page_flipped.connect(_on_almanac_spread_flipped)
 	almanac_view = almanac_spread

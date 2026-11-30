@@ -260,7 +260,10 @@ func run() -> void:
  fresh_model.state.camp=3;fresh_model.state.unlocked=0;fresh_model.state.gold=5000;fresh_model.state.wood=5000;fresh_model.state.materials.iron=500;fresh_model.state.materials.amber=0
  game.render(fresh_model.snapshot());await settle()
  page.open_drawer("");await settle()
- check(page._courtyard_expand_dot.visible,"expandable camp surfaces subtle vermilion wax-dot on Courtyard Main Hall plaque")
+ for plaque_button in page._hotspot_buttons.values():
+  var plaque:Label=plaque_button.get_node("Plaque")
+  check(plaque.get_child_count()==0,"courtyard building plaque contains only its name")
+ check(page.backdrop.sky.material.shader==preload("res://assets/camp/shaders/camp_sky.gdshader") and page.stage.get_node("WeatherAir").material.shader==preload("res://assets/camp/shaders/camp_air.gdshader") and page.backdrop.ground.material.shader==preload("res://assets/camp/shaders/camp_ground.gdshader"),"courtyard shares the camp sky, precipitation and ground weather renderers")
  var key_q:=InputEventKey.new();key_q.keycode=KEY_Q;key_q.pressed=true
  page.handle_shortcut(key_q, page.get_viewport());await settle()
  check(page.active_drawer=="store","pressing Q in Courtyard slides directly into left Storehouse")
@@ -379,7 +382,7 @@ func run() -> void:
  # 11) Seamless cross-room links & living courtyard micro-craft: cost-chip -> focused storehouse bay, Mithril full azure dot + ice-blue rate, Courtyard building navigation, stone lantern & tsukubai hitboxes, Tea House hover whisper + dossier mouse-wheel flip
  model.state.camp=3;model.state.unlocked=0;model.state.gold=500;model.state.metals=3
  game.render(model.snapshot());page.open_drawer("");await settle()
- check(page._courtyard_mithril_dot.visible,"capped Mithril surfaces subtle star-blue dot on Courtyard Storehouse plaque")
+ check(page.find_child("CourtyardMithrilDot",true,false)==null,"courtyard plaque stays clear at maximum stock or available expansion")
  check(page._hotspot_buttons.values().all(func(hotspot: Button) -> bool: return hotspot.tooltip_text.is_empty()),"Courtyard building plaques provide the names without a second label on hover")
  check(page.art.stone_lantern_rects().size()==2 and page.art.hit_courtyard_prop(page.art.tsukubai_rect().get_center())=="tsukubai","Courtyard stone lanterns and mossy tsukubai basin expose silent interactive hitboxes")
  page.open_drawer("expansion");await settle()
@@ -410,6 +413,10 @@ func run() -> void:
  var level_caption: HBoxContainer=identity.get_node("CampLevel")
  var camp_title: Label=identity.get_node("CampTitle")
  check(camp_title.text=="本阵" and camp_title.get_theme_font_size("font_size")==level_caption.number.get_theme_font_size("font_size"),"courtyard identity uses the official page name and one font size")
+ for part: Label in [level_caption.stamp,level_caption.number]:
+  check(part.get_theme_font_size("font_size")==camp_title.get_theme_font_size("font_size") and part.get_theme_color("font_shadow_color")==camp_title.get_theme_color("font_shadow_color"),"courtyard level matches the heading size and shadow ink")
+  for key in ["shadow_offset_x","shadow_offset_y","shadow_outline_size"]:
+   check(part.get_theme_constant(key)==camp_title.get_theme_constant(key),"courtyard level matches heading "+key)
  for resource in ["Gold","Wood"]:
   var row: Control=page.overview.get_node("Income/"+resource)
   var amount: Label=row.get_node("Amount")

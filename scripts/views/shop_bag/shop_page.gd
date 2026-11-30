@@ -3,7 +3,7 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## 商铺主页面（1120 × 700 和风商铺室内实景舞台 + 悬檐木额 + 三大差异化拟物工位）。
 ## - 日替特惠摊：绀青暖帘檐 + 绯红毛毡长案 + 四品漆座并列 + 红绳折价木札 + 手摇招财福铃
 ## - 常备百货架：双层厚杉木实木多宝格（行军补给六品 / 邻里风物四品）+ 层板前缘钉挂和纸价牌 + 竹筹案台
-## - 回收寄售柜：绀青账台布 + 鉴物木盘 + 实时倾角黄铜天平 + 大福帐单收据 + 一键清冗余珍玩
+## - 回收寄售柜：绀青账台布 + 鉴物木盘 + 实时倾角黄铜天平 + 大福帐单收据
 ## 左侧始终流畅推镜留出掌柜铃子与实时昼夜窗景，营造「掌柜在旁、案台在前」的沉浸町家氛围。
 
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
@@ -65,6 +65,7 @@ var drawer_gold_lbl: Label
 var body_host: VBoxContainer
 var ledge_cost: ResourceText
 var primary_seal_btn: Button
+var seal_caption: ResourceText
 var secondary_slot: HBoxContainer
 var stamp_fx: ShopCraftChrome.HankoStampFx
 
@@ -143,7 +144,7 @@ func _build_ui() -> void:
 	nameplate.add_child(nph)
 	top_left_row.add_child(nameplate)
 
-	# 2. Top hanging station plaques, with the caravan entry also available from the panorama
+	# 2. Top hanging station plaques, for switching between open workstations
 	eave_bar = HBoxContainer.new()
 	eave_bar.name = "StationEaveBar"
 	eave_bar.visible = false
@@ -266,6 +267,16 @@ func _build_ui() -> void:
 		if _primary_cb.is_valid():
 			_primary_cb.call())
 	seal_row.add_child(primary_seal_btn)
+	seal_caption = ResourceText.description_label("", primary_seal_btn.get_theme_color("font_color"), primary_seal_btn.get_theme_font_size("font_size"))
+	seal_caption.role = &"heading"
+	seal_caption.set_icon_surface(&"dark")
+	seal_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	seal_caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	seal_caption.autowrap_mode = TextServer.AUTOWRAP_OFF
+	seal_caption.fit_content = false
+	seal_caption.hide()
+	primary_seal_btn.add_child(seal_caption)
+	seal_caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	secondary_slot = HBoxContainer.new()
 	secondary_slot.add_theme_constant_override("separation", 6)
@@ -335,7 +346,7 @@ func present(snapshot: Dictionary) -> void:
 	if active_station == "caravan" and not _caravan_active:
 		close_drawer()
 	if stage != null:
-		stage.apply_snapshot(_shop)
+		stage.apply_snapshot(_shop, _caravan_active)
 	_refresh_chrome()
 	if not active_station.is_empty():
 		_rebuild_folio()
@@ -460,10 +471,10 @@ func _refresh_chrome() -> void:
 
 func _sync_eave_tags() -> void:
 	var workstation_open := not active_station.is_empty()
-	eave_bar.visible = workstation_open or _caravan_active
+	eave_bar.visible = workstation_open
 	for key: String in eave_buttons:
 		var btn: Control = eave_buttons[key]
-		btn.visible = _caravan_active if key == "caravan" else workstation_open
+		btn.visible = workstation_open and (key != "caravan" or _caravan_active)
 		if btn.visible:
 			CraftButtons.style_eave_tag(btn, key == active_station)
 			btn.queue_redraw()
@@ -503,7 +514,8 @@ func _sync_drawer_geometry() -> void:
 	drawer_box.custom_minimum_size.x = w
 	drawer_box.reset_size()
 	var min_h := drawer_box.get_combined_minimum_size().y
-	var h := clampf(roundf(min_h + 4.0), 340.0, vh - 72.0)
+	var height_floor := 0.0 if active_station == "caravan" else 340.0
+	var h := clampf(roundf(min_h + 4.0), height_floor, vh - 72.0)
 	var x := roundf(lerpf(vw + 24.0, vw - w - 18.0, _drawer_t))
 	var y := roundf(clampf((vh - h) * 0.5 + 18.0, 56.0, maxf(56.0, vh - h - 16.0)))
 	drawer_box.size = Vector2(w, h)
@@ -540,15 +552,18 @@ func _rebuild_folio() -> void:
 			_fill_sell_counter()
 		"caravan":
 			_fill_caravan_stall()
+	secondary_slot.visible = secondary_slot.get_child_count() > 0
 	call_deferred("_sync_drawer_geometry")
 
 
-func _configure_seal(label: String, enabled: bool, cost_text: String, reason: String, cb: Callable, show_gold := false) -> void:
-	UI.set_copy(primary_seal_btn, label)
-	if show_gold:
-		UI.button_icon(primary_seal_btn, UI.resource_symbol("gold"), 16)
-	else:
-		primary_seal_btn.icon = null
+func _configure_seal(label: String, enabled: bool, cost_text: String, reason: String, cb: Callable) -> void:
+	var inline_price := label.contains("[[icon:")
+	seal_caption.visible = inline_price
+	if inline_price:
+		seal_caption.set_description(label)
+		seal_caption.add_theme_color_override("default_color", primary_seal_btn.get_theme_color("font_color" if enabled else "font_disabled_color"))
+	primary_seal_btn.accessibility_name = UI.Glossary.resolve_copy(label)
+	UI.set_copy(primary_seal_btn, "" if inline_price else label)
 	primary_seal_btn.disabled = not enabled
 	_primary_cb = cb if enabled else Callable()
 	var blocked := not enabled and not reason.is_empty()
@@ -638,7 +653,7 @@ func _fill_daily_stall() -> void:
 	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tv.add_theme_constant_override("separation", 2)
 	var hl := Label.new()
-	hl.text = GameText.shop_bag_ui("shop_page.fill_daily_stall.hl_text") % [String(cur.name), int(cur.remaining), int(cur.stock)]
+	hl.text = String(cur.name)
 	Typography.apply(hl, &"heading")
 	hl.add_theme_font_size_override("font_size", 13)
 	hl.add_theme_color_override("font_color", UI.INK)
@@ -651,15 +666,12 @@ func _fill_daily_stall() -> void:
 	sh.add_child(tv)
 
 	var act: Dictionary = cur.action
-	var prop: Dictionary = _shop.get("proprietor", {})
-	var disc_note := (GameText.shop_bag_ui("shop_page.fill_daily_stall.disc_note") % int(prop.get("buy_discount_pct", 0))) if int(prop.get("buy_discount_pct", 0)) > 0 else ""
-	var cost_txt := GameText.shop_bag_ui("shop_page.fill_daily_stall.cost_txt", true) % [int(cur.price), int(cur.orig_price), disc_note]
 	var slot_i := _sel_daily_slot
-	_configure_seal(GameText.shop_bag_ui("shop_page.fill_daily_stall") % int(cur.price), bool(act.ok), cost_txt, String(act.reason), func():
+	_configure_seal(GameText.shop_bag_ui("shop_page.fill_daily_stall", true) % int(cur.price), bool(act.ok), "", String(act.reason), func():
 		sound_requested.emit("focus_tick")
 		stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_daily_stall_2"))
 		stage.trigger_fx("daily", true)
-		shop_action_requested.emit("shop_buy_daily", str(slot_i)), true)
+		shop_action_requested.emit("shop_buy_daily", str(slot_i)))
 
 	# Bespoke Brass Suzu Bell Button ("招来新货")
 	var restock: Dictionary = _shop.get("restock", {})
@@ -742,8 +754,7 @@ func _fill_staples_shelves() -> void:
 	var desc_col := VBoxContainer.new()
 	desc_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	desc_col.add_theme_constant_override("separation", 2)
-	var item_price := GameText.shop_bag_ui("shop_page.fill_staples_shelves.nm_text", true) % [String(sel_row.name), int(sel_row.price), int(sel_row.owned)]
-	var title := ResourceText.description_label(item_price, UI.INK, 13)
+	var title := ResourceText.description_label(String(sel_row.name), UI.INK, 13)
 	title.role = &"heading"
 	desc_col.add_child(title)
 	var description := CopyCatalog.item_desc_for_rich_text(String(sel_row.id), String(sel_row.desc))
@@ -783,7 +794,7 @@ func _fill_staples_shelves() -> void:
 	var total := int(quote.gold_cost)
 	var sid := String(sel_row.id)
 	var sq := _staple_qty
-	_configure_seal(GameText.shop_bag_ui("shop_page.fill_staples_shelves") % sq, bool(quote.ok), GameText.shop_bag_ui("shop_page.fill_staples_shelves_2", true) % total, String(quote.reason), func():
+	_configure_seal(GameText.shop_bag_ui("shop_page.fill_staples_shelves", true) % total, bool(quote.ok), "", String(quote.reason), func():
 		sound_requested.emit("focus_tick")
 		stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_daily_stall_2"))
 		stage.trigger_fx("staples", true)
@@ -992,12 +1003,11 @@ func _fill_sell_counter() -> void:
 			qrow.add_child(nb)
 		rcol.add_child(qrow)
 
-	var bonus_note := (GameText.shop_bag_ui("shop_page.fill_sell_counter.bonus_note") % bonus_pct) if bonus_pct > 0 else ""
 	var kind := String(sel_row.kind)
 	var rid := String(sel_row.id)
 	var ruid := int(sel_row.get("uid", 0))
 	var sq := _sell_qty
-	_configure_seal(GameText.shop_bag_ui("shop_page.fill_sell_counter_5") % payout, true, GameText.shop_bag_ui("shop_page.fill_sell_counter_6", true) % [payout, int(sel_row.unit_price), bonus_note], "", func():
+	_configure_seal(GameText.shop_bag_ui("shop_page.fill_sell_counter_5", true) % payout, true, "", "", func():
 		sound_requested.emit("focus_tick")
 		stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_sell_counter_7"))
 		stage.trigger_fx("sell", true)
@@ -1006,21 +1016,8 @@ func _fill_sell_counter() -> void:
 		elif kind == "material":
 			shop_action_requested.emit("shop_sell_material", "%s@%d" % [rid, sq])
 		elif kind == "inscription":
-			shop_action_requested.emit("shop_sell_inscription", str(ruid)), true)
+			shop_action_requested.emit("shop_sell_inscription", str(ruid)))
 
-	var dup_cnt := int(_shop.get("dup_curio_count", 0))
-	var dup_gold := int(_shop.get("dup_curio_gold", 0))
-	if dup_cnt > 0:
-		var dup_btn := Button.new()
-		dup_btn.text = GameText.shop_bag_ui("shop_page.fill_sell_counter.dup_btn_text") % dup_gold
-		ForgeButtons.style_quiet_salvage(dup_btn, false)
-		UI.button_icon(dup_btn, UI.resource_symbol("gold"), 14)
-		dup_btn.pressed.connect(func():
-			sound_requested.emit("focus_tick")
-			stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_sell_counter_7"))
-			stage.trigger_fx("sell", true)
-			shop_action_requested.emit("shop_sell_curios_all", ""))
-		secondary_slot.add_child(dup_btn)
 
 
 ## ── 4. 行商特惠摊（仅集市日出现）：三笔限量急料 / 优率易货 / 珍品 ───────────────
@@ -1036,101 +1033,129 @@ func _fill_caravan_stall() -> void:
 	body_host.add_child(cards_row)
 
 	for i in offers.size():
-		var raw: Dictionary = offers[i]
-		var oid := String(raw.get("id", ""))
-		var bought := bool(raw.get("bought", false))
-		var selected := (i == _sel_caravan_idx)
-
-		var card := PanelContainer.new()
-		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var card := _make_caravan_card(offers[i], i == _sel_caravan_idx)
 		card.mouse_filter = Control.MOUSE_FILTER_STOP
 		card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		var sb := UI.flat_box({
-			"bg_color": Color("f8efd9") if selected else (Color("e3d8c2a8") if bought else Color("ede2ca")),
-			"corner_radius_top_left": 3, "corner_radius_top_right": 3,
-			"corner_radius_bottom_left": 3, "corner_radius_bottom_right": 3,
-			"shadow_size": 5 if selected else 2,
-			"shadow_offset": Vector2(0, 2),
-			"shadow_color": Color(0.08, 0.05, 0.02, 0.34 if selected else 0.18),
-			"content_margin_left": 10.0,
-			"content_margin_right": 10.0,
-			"content_margin_top": 10.0,
-			"content_margin_bottom": 10.0,
-		})
-		card.add_theme_stylebox_override("panel", sb)
-		var sel_flag := selected
-		card.draw.connect(func():
-			if sel_flag:
-				card.draw_rect(Rect2(2.0, 0.0, card.size.x - 4.0, 2.0), UI.SEAL))
-		var pick_i := i
 		card.gui_input.connect(func(ev: InputEvent):
 			if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and ev.pressed:
-				_sel_caravan_idx = pick_i
+				_sel_caravan_idx = i
 				sound_requested.emit("abacus_clack")
 				_rebuild_folio())
 		cards_row.add_child(card)
-
-		var col := VBoxContainer.new()
-		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		col.add_theme_constant_override("separation", 4)
-		card.add_child(col)
-
-		var tag_l := Label.new()
-		tag_l.text = GameText.shop_bag_ui("shop_page.fill_caravan_stall.tag_l_text") if bought else (GameText.shop_bag_ui("shop_page.fill_caravan_stall.tag_l_text_2") if oid == "supply" else (GameText.shop_bag_ui("shop_page.fill_caravan_stall_3") if oid == "barter" else GameText.shop_bag_ui("shop_page.fill_caravan_stall_4")))
-		Typography.apply(tag_l, &"caption")
-		tag_l.add_theme_font_size_override("font_size", 11)
-		tag_l.add_theme_color_override("font_color", UI.MUTED if bought else UI.SEAL)
-		col.add_child(tag_l)
-
-		var title_l := Label.new()
-		title_l.text = String(raw.get("title", ""))
-		title_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		Typography.apply(title_l, &"heading")
-		title_l.add_theme_font_size_override("font_size", 13)
-		title_l.add_theme_color_override("font_color", UI.MUTED if bought else UI.INK)
-		col.add_child(title_l)
-
-		var reward_copy := ResourceText.mark_amounts("+%s" % String(raw.get("reward_text", "")))
-		var reward_line := ResourceText.description_label(reward_copy, UI.MUTED if bought else UI.GREEN, 12)
-		col.add_child(reward_line)
-
-		var cost_copy := ResourceText.mark_amounts(String(raw.get("cost_text", "")))
-		var cost_line := ResourceText.description_label(cost_copy, UI.MUTED)
-		col.add_child(cost_line)
 
 	var cur: Dictionary = offers[_sel_caravan_idx]
 	var cur_id := String(cur.get("id", ""))
 	var cur_bought := bool(cur.get("bought", false))
 	var act: Dictionary = cur.get("action", {})
 	var can_buy := (not cur_bought) and bool(act.get("ok", false))
-	var strip := _make_washi_strip()
-	body_host.add_child(strip)
-	var sv := VBoxContainer.new()
-	sv.add_theme_constant_override("separation", 3)
-	strip.add_child(sv)
-	var reward_copy := ResourceText.mark_amounts(String(cur.get("reward_text", "")))
-	var heading := ResourceText.description_label(CopyFormat.meta(String(cur.get("title", "")), "+%s" % reward_copy), UI.INK, 13)
-	heading.role = &"heading"
-	sv.add_child(heading)
-	var sd := Label.new()
-	sd.text = String(cur.get("subtitle", GameText.shop_bag_ui("shop_page.fill_caravan_stall.sd_text")))
-	sd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	Typography.apply(sd, &"body")
-	sd.add_theme_font_size_override("font_size", 12)
-	sd.add_theme_color_override("font_color", UI.MUTED)
-	sv.add_child(sd)
 
 	var bought_n := (_camp_hub.get("caravan_bought", []) as Array).size()
-	var btn_txt := GameText.shop_bag_ui("shop_page.fill_caravan_stall.btn_txt") if cur_bought else (GameText.shop_bag_ui("shop_page.fill_caravan_stall.btn_txt_2") % String(cur.get("cost_text", "")) if cur_id == "barter" else GameText.shop_bag_ui("shop_page.fill_caravan_stall_5") % String(cur.get("cost_text", "")))
+	var payment := CopyFormat.resource_bundle(cur.cost, CopyFormat.META_SPACE, false, false, "", true)
+	var btn_txt := GameText.shop_bag_ui("shop_page.fill_caravan_stall.btn_txt") if cur_bought else GameText.shop_bag_ui("shop_page.fill_caravan_stall_5") % payment
 	var cost_line := GameText.shop_bag_ui("shop_page.fill_caravan_stall.cost_line") % [bought_n, offers.size()]
-	var payment := ResourceText.mark_amounts(String(cur.get("cost_text", "")))
-	if not cur_bought and not payment.is_empty():
-		cost_line = CopyFormat.meta(payment, cost_line)
-	_configure_seal(btn_txt, can_buy, cost_line, String(act.get("reason", "")), func():
+	var reason := "" if cur_bought else String(act.get("reason", ""))
+	_configure_seal(btn_txt, can_buy, cost_line, reason, func():
 		sound_requested.emit("focus_tick")
 		stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_daily_stall_2"))
 		stage.trigger_fx("daily", true)
 		shop_action_requested.emit("camp_caravan_buy", cur_id))
+
+
+func _make_caravan_card(raw: Dictionary, selected: bool) -> PanelContainer:
+	var oid := String(raw.get("id", ""))
+	var bought := bool(raw.get("bought", false))
+
+	var card := PanelContainer.new()
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.add_theme_stylebox_override("panel", UI.flat_box({
+		"bg_color": Color("fbefd6") if selected else Color("e7dcc5"),
+		"shadow_size": 4, "shadow_offset": Vector2(0, 2),
+		"shadow_color": Color("1c140d55"),
+		"content_margin_left": 0, "content_margin_top": 0,
+		"content_margin_right": 0, "content_margin_bottom": 0,
+	}))
+	var col := VBoxContainer.new()
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_theme_constant_override("separation", 0)
+	card.add_child(col)
+
+	var display := PanelContainer.new()
+	display.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var cloth_color := Color("874b3a") if selected else Color("3e5359")
+	if bought:
+		cloth_color = cloth_color.darkened(0.22)
+	display.add_theme_stylebox_override("panel", UI.flat_box({
+		"bg_color": cloth_color,
+		"content_margin_left": 12, "content_margin_top": 7,
+		"content_margin_right": 12, "content_margin_bottom": 9,
+	}))
+	col.add_child(display)
+	display.draw.connect(func():
+		# Widely spaced paired threads give the display cloth a woven stripe.
+		for x in range(7, int(display.size.x), 22):
+			display.draw_rect(Rect2(x, 0, 1, display.size.y), Color("ffedc90d"))
+			display.draw_rect(Rect2(x + 2, 0, 1, display.size.y), Color("ffedc909")))
+	var tray := VBoxContainer.new()
+	tray.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tray.add_theme_constant_override("separation", 0)
+	display.add_child(tray)
+
+	var tag_l := Label.new()
+	tag_l.text = GameText.shop_bag_ui("shop_page.fill_caravan_stall.tag_l_text") if bought else (GameText.shop_bag_ui("shop_page.fill_caravan_stall.tag_l_text_2") if oid == "supply" else (GameText.shop_bag_ui("shop_page.fill_caravan_stall_3") if oid == "barter" else GameText.shop_bag_ui("shop_page.fill_caravan_stall_4")))
+	Typography.apply(tag_l, &"caption")
+	tag_l.add_theme_font_size_override("font_size", 11)
+	tag_l.add_theme_color_override("font_color", Color("fff0d1"))
+	tray.add_child(tag_l)
+
+	card.accessibility_name = String(raw.title)
+	var reward: Dictionary = raw.reward
+	var item_id: String
+	var item_name: String
+	var amount: int
+	if reward.has("oil_id"):
+		item_id = "oil_" + String(reward.oil_id)
+		item_name = UI.Glossary.oil_name(String(reward.oil_id))
+		amount = int(reward.oil_qty)
+	else:
+		var resource_id := String(reward.keys()[0])
+		item_id = UI.resource_symbol(resource_id)
+		item_name = UI.Glossary.resource_name(resource_id)
+		amount = int(reward[resource_id])
+	var goods := HBoxContainer.new()
+	goods.alignment = BoxContainer.ALIGNMENT_CENTER
+	goods.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tray.add_child(goods)
+	var artwork := CenterContainer.new()
+	artwork.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	goods.add_child(artwork)
+	artwork.add_child(UI.icon_rect(ItemIcons.id_for(item_id), 50, &"dark"))
+	var quantity := Label.new()
+	Typography.apply(quantity, &"caption")
+	quantity.size_flags_vertical = Control.SIZE_SHRINK_END
+	quantity.text = CopyFormat.count(amount)
+	quantity.add_theme_color_override("font_color", Color("fff0d1"))
+	goods.add_child(quantity)
+
+	var ticket := PanelContainer.new()
+	ticket.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ticket.add_theme_stylebox_override("panel", UI.padded_ornament("f5ead4", "d8caa9", 12, 7, "panel", false, "washi_inlay"))
+	col.add_child(ticket)
+	var details := HBoxContainer.new()
+	details.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ticket.add_child(details)
+	var name_label := Label.new()
+	Typography.apply(name_label, &"heading")
+	name_label.text = item_name
+	name_label.add_theme_font_size_override("font_size", 15)
+	name_label.add_theme_color_override("font_color", UI.INK)
+	details.add_child(name_label)
+	var price := CopyFormat.resource_bundle(raw.cost, CopyFormat.META_SPACE, false, false, "", true)
+	var cost_line := ResourceText.description_label(price, UI.INK, 13)
+	cost_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	cost_line.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	cost_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	details.add_child(cost_line)
+	return card
 
 
 func _make_washi_strip() -> PanelContainer:

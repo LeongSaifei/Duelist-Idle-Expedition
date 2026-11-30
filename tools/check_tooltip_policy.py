@@ -16,6 +16,11 @@ APPROVED_SLIPS = {
     "scripts/views/forge/forge_workshop_stage.gd",
     "scripts/views/shop_bag/shop_stage.gd",
 }
+COURTYARD_NAME_SOURCES = {
+    "scripts/views/camp/camp_courtyard_neighbors.gd",
+    "scripts/views/camp/camp_courtyard_heroes.gd",
+    "scripts/views/camp/camp_overview_art.gd",
+}
 NATIVE = re.compile(
     r'\b(?:tooltip_text|tooltip)\s*(?:=|\+=)(?!=)|["\']tooltip_text["\']'
     r'|\b(?:set_tooltip_text|set_item_tooltip|_make_custom_tooltip|_get_tooltip)\s*\('
@@ -40,6 +45,8 @@ def main() -> int:
                     errors.append((name, line_no, "native tooltip outside the shortage component"))
                 if INLINE.search(line):
                     errors.append((name, line_no, "inline hover tooltip"))
+                if "CourtyardLabels.draw_name(" in line and name not in COURTYARD_NAME_SOURCES:
+                    errors.append((name, line_no, "courtyard name tag outside the approved views"))
                 if name not in APPROVED_SLIPS and CUSTOM_SLIP.search(line):
                     errors.append((name, line_no, "custom hover slip outside the approved views"))
     for name, line, reason in errors:

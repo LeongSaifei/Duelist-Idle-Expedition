@@ -4,8 +4,9 @@ const Occasions = preload("res://scripts/models/occasion_catalog.gd")
 ## Full-bleed close-up 16-bit pixel-art samurai estate courtyard enclosure.
 ## Clean ukiyo-e pixel sky + pine grove canopy + tiled Japanese plastered compound wall (瓦塀) + raked courtyard ground.
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
-const BACKDROP_SHADER := preload("res://assets/camp/shaders/camp_backdrop.gdshader")
-const Calendar := preload("res://scripts/views/camp/camp_calendar.gd")
+
+var sky: ColorRect
+var ground: ColorRect
 
 var daylight := Vector3.ZERO
 var season := 0
@@ -32,14 +33,37 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	resized.connect(queue_redraw)
+	sky = ColorRect.new()
+	ground = ColorRect.new()
+	_setup_layer(sky, "CourtyardSky", preload("res://assets/camp/shaders/camp_sky.gdshader"))
+	_setup_layer(ground, "CourtyardGround", preload("res://assets/camp/shaders/camp_ground.gdshader"))
+	ground.color = Color("62533f")
+	resized.connect(_layout_scenery)
+	_layout_scenery()
 	MotionGuard.bind(self, _sync_process, false)
 	_sync_process()
+
+func _setup_layer(layer: ColorRect, layer_name: String, shader: Shader) -> void:
+	layer.name = layer_name
+	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.show_behind_parent = true
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	mat.set_shader_parameter("motion_enabled", float(motion_enabled))
+	layer.material = mat
+	add_child(layer)
+
 
 func _sync_season_trees() -> void:
 	queue_redraw()
 
 func _layout_scenery() -> void:
+	if sky != null:
+		sky.size = Vector2(size.x, horizon_y)
+		sky.material.set_shader_parameter("extent", sky.size)
+		ground.position.y = floorf(horizon_y / 4.0) * 4.0
+		ground.size = Vector2(size.x, maxf(0.0, size.y - ground.position.y))
+		ground.material.set_shader_parameter("canopy_centers", Vector3(size.x * 0.08, size.x * 0.90, size.x * 0.96))
 	queue_redraw()
 
 func set_environment(new_daylight: Vector3, new_season: int, new_mist := 0.0, new_rain := -1.0, new_snow := -1.0, new_snow_depth := -1.0, new_wetness := -1.0, new_storm := Vector3(-1, -1, -1), new_wind := 0.0, new_moon_phase := -1.0, new_phenomena := Vector4(-1, -1, -1, -1), new_celestial := Vector4(-9, -9, -9, -9), new_frost := -1.0) -> void:
@@ -104,6 +128,9 @@ func set_occasion(new_fest: String, new_ev: String, new_term_decor: String) -> v
 
 func set_motion_enabled(enabled: bool) -> void:
 	motion_enabled = enabled
+	if sky != null:
+		sky.material.set_shader_parameter("motion_enabled", float(enabled))
+		ground.material.set_shader_parameter("motion_enabled", float(enabled))
 	if not enabled:
 		elapsed = 0.0
 	_sync_process()
@@ -115,14 +142,6 @@ func _sync_process() -> void:
 func _process(delta: float) -> void:
 	elapsed += minf(delta, 0.1)
 	queue_redraw()
-
-func _draw_pixel_cloud(origin: Vector2, p: float, col: Color, hi: Color) -> void:
-	var ox := floorf(origin.x / p) * p
-	var oy := floorf(origin.y / p) * p
-	draw_rect(Rect2(ox + p * 3.0, oy, p * 6.0, p), hi)
-	draw_rect(Rect2(ox + p * 1.0, oy + p, p * 11.0, p), hi)
-	draw_rect(Rect2(ox, oy + p * 2.0, p * 14.0, p), col)
-	draw_rect(Rect2(ox + p * 1.0, oy + p * 3.0, p * 11.0, p), col)
 
 func _draw_canopy_silhouettes(s: Vector2, wall_top_y: float, p: float, col_back: Color, col_front: Color) -> void:
 	# Quiet dark Japanese cedar/pine grove silhouettes rising just behind the compound wall (close-range scale).
@@ -194,7 +213,7 @@ func _draw_courtyard_trees(s: Vector2, h_y: float, dark: float, dusk: float) -> 
 	var bark_d := _tint_env(Color("423228"), dark, dusk)
 	var bark_m := _tint_env(Color("5d483a"), dark, dusk)
 	var bark_h := _tint_env(Color("785e4c"), dark, dusk)
-	var winter_snow := clampf(snow_depth + (0.28 if season == 3 else 0.0), 0.0, 1.0)
+	var winter_snow := clampf(snow_depth, 0.0, 1.0)
 
 	# Mineral seasonal canopy palette shared with CampDock CampPixelTrees
 	var left_d: Color
@@ -323,7 +342,7 @@ func _draw_compound_wall(s: Vector2, h_y: float, dark: float, dusk: float) -> vo
 		draw_rect(Rect2(tx, top_y + 4.0, 2.0, 8.0), tile_dark)
 		draw_rect(Rect2(tx + 2.0, top_y + 4.0, 2.0, 4.0), tile_hi)
 		tx += 12.0
-	var wall_snow := clampf(snow_depth + (0.16 if season == 3 else 0.0), 0.0, 1.0)
+	var wall_snow := clampf(snow_depth, 0.0, 1.0)
 	if wall_snow > 0.10:
 		var snow_cap := Color("dce5ea").lerp(Color("687c96"), dark * 0.65)
 		snow_cap.a = clampf(wall_snow * 0.95, 0.0, 0.95)
@@ -346,247 +365,9 @@ func _draw() -> void:
 	var dusk := clampf(daylight.y, 0.0, 1.0)
 	var h_y := floorf(clampf(horizon_y, minf(120.0, s.y * 0.42), s.y * 0.80) / p) * p
 
-	# 1. Clean 12-band pixel sky (uncluttered, harmonious backdrop for the HQ hall).
-	var sky_top_day: Color = [Color("598388"), Color("3e7184"), Color("6c635f"), Color("4f667a")][season]
-	var sky_mid_day: Color = [Color("7fa09a"), Color("6896a0"), Color("99846d"), Color("748996")][season]
-	var sky_bot_day: Color = [Color("b4bea6"), Color("9cbba9"), Color("cbb189"), Color("a4b0b5")][season]
-
-	var sky_top: Color = sky_top_day.lerp(Color("3e4663"), dusk * 0.84).lerp(Color("202f49"), dark * 0.90)
-	var sky_mid: Color = sky_mid_day.lerp(Color("7c5e68"), dusk * 0.82).lerp(Color("2d405f"), dark * 0.88)
-	var sky_bot: Color = sky_bot_day.lerp(Color("d99259"), dusk * 0.82).lerp(Color("3f5370"), dark * 0.85)
-	if dark > 0.35:
-		var moon_sky_lift := lerpf(-0.045, 0.065, moon_illumination) * smoothstep(0.35, 0.85, dark)
-		sky_top = sky_top.lightened(moon_sky_lift) if moon_sky_lift >= 0.0 else sky_top.darkened(-moon_sky_lift)
-		sky_mid = sky_mid.lightened(moon_sky_lift * 0.85) if moon_sky_lift >= 0.0 else sky_mid.darkened(-moon_sky_lift * 0.85)
-		sky_bot = sky_bot.lightened(moon_sky_lift * 0.70) if moon_sky_lift >= 0.0 else sky_bot.darkened(-moon_sky_lift * 0.70)
-
-	var bands := 28
-	var band_h := maxf(4.0, ceilf(h_y / float(bands)))
-	for b in bands:
-		var t_b := float(b) / float(bands - 1)
-		var col := sky_top.lerp(sky_mid, t_b * 2.0) if t_b < 0.5 else sky_mid.lerp(sky_bot, (t_b - 0.5) * 2.0)
-		var y0 := float(b) * band_h
-		var y1 := h_y if b == bands - 1 else minf(h_y, y0 + band_h)
-		draw_rect(Rect2(0.0, y0, s.x, maxf(0.0, y1 - y0)), col)
-		if b + 1 < bands and y1 < h_y - 2.0:
-			var t_n := float(b + 1) / float(bands - 1)
-			var next_c := sky_top.lerp(sky_mid, t_n * 2.0) if t_n < 0.5 else sky_mid.lerp(sky_bot, (t_n - 0.5) * 2.0)
-			var dx := 0.0
-			while dx < s.x:
-				draw_rect(Rect2(dx, y1 - 2.0, 2.0, 2.0), next_c)
-				dx += 6.0
-
-	# 2. Pixel-grid stars, strict astronomical lunar orb (night + daytime pale moon), moving solar arc & slanted sunbeams!
-	var mp := 2.0
-	var sky_usable_h := maxf(80.0, h_y - 58.0)
-	var sun_x_n := clampf(celestial.x, 0.08, 0.92)
 	var sun_alt := celestial.y
-	var moon_x_n := clampf(celestial.z, 0.08, 0.92)
-	var moon_alt := celestial.w
-	var moon_cx := floorf(s.x * moon_x_n / mp) * mp
-	var moon_cy := floorf((18.0 + (1.0 - clampf(moon_alt, 0.0, 1.0)) * (sky_usable_h - 32.0)) / mp) * mp
-	var moon_above := moon_alt > -0.02
-	if dark >= 0.45:
-		var star_a := smoothstep(0.45, 0.85, dark) * 0.85 * (1.0 - clampf((mist - 0.8) * 0.65, 0.0, 0.72))
-		var eff_lum := moon_illumination if moon_above else 0.0
-		var star_boost := lerpf(1.32, 0.80, eff_lum)
-		for idx in 28:
-			var fx := fposmod(sin(float(idx) * 19.7 + 1.3) * 43758.5453, 1.0)
-			var fy := fposmod(sin(float(idx) * 37.1 + 2.9) * 23421.631, 1.0)
-			var sx := floorf(s.x * (0.04 + fx * 0.92) / 2.0) * 2.0
-			var sy := floorf(h_y * (0.06 + fy * 0.48) / 2.0) * 2.0
-			if moon_above and Vector2(sx - moon_cx, sy - moon_cy).length() < p * 4.8:
-				continue
-			var blink := 1.0 if sin(elapsed * 1.8 + float(idx) * 2.3) >= 0.0 else 0.55
-			var col := Color(0.97, 0.95, 0.84, clampf(star_a * star_boost * blink, 0.0, 0.96))
-			draw_rect(Rect2(sx, sy, 2.0, 2.0), col)
-			if idx % 5 == 0:
-				var cross := Color(0.97, 0.95, 0.84, clampf(star_a * star_boost * blink * 0.45, 0.0, 0.55))
-				draw_rect(Rect2(sx - 2.0, sy, 2.0, 2.0), cross)
-				draw_rect(Rect2(sx + 2.0, sy, 2.0, 2.0), cross)
-				draw_rect(Rect2(sx, sy - 2.0, 2.0, 2.0), cross)
-				draw_rect(Rect2(sx, sy + 2.0, 2.0, 2.0), cross)
-		# Crisp 2px pixel-grid moon at strict astronomical (moon_x, moon_alt) — omitted cleanly when below horizon!
-		if moon_above and star_a > 0.02:
-			var m_hor_fade := smoothstep(-0.02, 0.08, moon_alt)
-			var m_a := star_a * m_hor_fade
-			var blood := clampf(phenomena.z, 0.0, 1.0)
-			if moon_illumination > 0.08:
-				var halo_outer_a := m_a * lerpf(0.0, 0.085, moon_illumination)
-				var halo_inner_a := m_a * lerpf(0.02, 0.16, moon_illumination)
-				var halo_outer_c := Color(0.88, 0.87, 0.76, halo_outer_a).lerp(Color(0.82, 0.28, 0.22, halo_outer_a * 1.25), blood)
-				var halo_inner_c := Color(0.96, 0.92, 0.76, halo_inner_a).lerp(Color(0.92, 0.36, 0.24, halo_inner_a * 1.3), blood)
-				for dy in range(-12, 13):
-					for dx in range(-12, 13):
-						var d2 := float(dx * dx + dy * dy)
-						if d2 > 64.0 and d2 <= 104.0:
-							draw_rect(Rect2(moon_cx + float(dx) * mp, moon_cy + float(dy) * mp, mp, mp), halo_inner_c)
-						elif d2 > 104.0 and d2 <= 148.0 and moon_illumination > 0.35:
-							draw_rect(Rect2(moon_cx + float(dx) * mp, moon_cy + float(dy) * mp, mp, mp), halo_outer_c)
-
-			var moon_hi := Color(0.99, 0.96, 0.85, m_a).lerp(Color(0.96, 0.48, 0.30, m_a), blood)
-			var moon_mid := Color(0.92, 0.87, 0.71, m_a).lerp(Color(0.84, 0.30, 0.20, m_a), blood)
-			var moon_maria := Color(0.80, 0.75, 0.60, m_a).lerp(Color(0.56, 0.18, 0.15, m_a), blood)
-			var moon_dark := Color(0.13, 0.19, 0.31, m_a * 0.56).lerp(Color(0.24, 0.10, 0.10, m_a * 0.65), blood)
-			var moon_earth_rim := Color(0.32, 0.42, 0.58, m_a * 0.44).lerp(Color(0.60, 0.24, 0.20, m_a * 0.55), blood)
-			var moon_r := 7.6
-			for dy in range(-8, 9):
-				for dx in range(-8, 9):
-					var u := float(dx) / moon_r
-					var v := float(dy) / moon_r
-					var r2 := u * u + v * v
-					if r2 > 1.0:
-						continue
-					var lit := Calendar.moon_lit_at(u, v, moon_phase)
-					var cell_col: Color
-					if lit > 0.02:
-						var is_maria := ((dx + 2) * (dx + 2) + (dy + 2) * (dy + 2) <= 4) \
-							or ((dx - 2) * (dx - 2) + (dy + 1) * (dy + 1) <= 3) \
-							or ((dx + 1) * (dx + 1) + (dy - 3) * (dy - 3) <= 3)
-						if r2 > 0.68 and lit > 0.34:
-							cell_col = moon_hi
-						elif is_maria:
-							cell_col = moon_maria
-						else:
-							cell_col = moon_mid
-					else:
-						cell_col = moon_earth_rim if r2 > 0.78 else moon_dark
-					draw_rect(Rect2(moon_cx + float(dx) * mp, moon_cy + float(dy) * mp, mp, mp), cell_col)
-
-		# Diagonal stepped pixel shooting meteors on clear New Moon nights!
-		var meteor_str := clampf(phenomena.y, 0.0, 1.0)
-		if meteor_str > 0.05:
-			for m_i in 2:
-				var cyc := fposmod(elapsed * 0.24 + float(m_i) * 0.52, 1.0) if motion_enabled else (0.28 + float(m_i) * 0.14)
-				var gate := smoothstep(0.05, 0.16, cyc) * (1.0 - smoothstep(0.55, 0.72, cyc))
-				if gate <= 0.02:
-					continue
-				var x0 := floorf((s.x * (0.20 + float(m_i) * 0.48) + cyc * 130.0) / mp) * mp
-				var y0 := floorf((h_y * (0.14 + float(m_i) * 0.09) + cyc * 48.0) / mp) * mp
-				var head_a := clampf(star_a * meteor_str * gate, 0.0, 1.0)
-				draw_rect(Rect2(x0, y0, mp, mp), Color(1.0, 0.99, 0.90, head_a))
-				var glint_col := Color(0.96, 0.98, 1.0, head_a * 0.48)
-				draw_rect(Rect2(x0 - mp, y0, mp, mp), glint_col)
-				draw_rect(Rect2(x0 + mp, y0, mp, mp), glint_col)
-				draw_rect(Rect2(x0, y0 - mp, mp, mp), glint_col)
-				draw_rect(Rect2(x0, y0 + mp, mp, mp), glint_col)
-				for seg in range(1, 13):
-					var f_seg := pow(1.0 - float(seg) / 13.0, 1.15)
-					var px_m := floorf((x0 - float(seg) * 2.6) / mp) * mp
-					var py_m := floorf((y0 - float(seg) * 1.15) / mp) * mp
-					var col_m := Color(0.95, 0.98, 1.0, head_a * f_seg * 0.88)
-					draw_rect(Rect2(px_m, py_m, mp, mp), col_m)
-	else:
-		# Moving pixel Sun tracking strict astronomical (sun_x, sun_alt) + low-angle golden warmth!
-		var precip_veil := 0.0 if phenomena.x > 0.45 else clampf((rain_rate + snow_rate) * 0.62, 0.0, 0.92)
-		var sun_vis := smoothstep(-0.04, 0.08, sun_alt) * clampf(1.0 - dark * 1.65, 0.0, 1.0) * (1.0 - clampf((mist - 0.55) * 0.72, 0.0, 0.88)) * (1.0 - precip_veil)
-		var low_sun := 1.0 - smoothstep(0.08, 0.55, maxf(sun_alt, 0.0))
-		if sun_vis > 0.02:
-			# Circular 2px pixel-grid Sun disc & concentric stepped corona (harmonizes seamlessly with the 2px circular moon!)
-			var sun_cx := floorf(s.x * sun_x_n / mp) * mp
-			var sun_cy := floorf((18.0 + (1.0 - clampf(sun_alt, 0.0, 1.0)) * (sky_usable_h - 32.0)) / mp) * mp
-			var sun_tint := Color(1.0, 0.96, 0.84).lerp(Color(1.0, 0.74, 0.42), low_sun * 0.75)
-			var sun_rim := sun_tint.lerp(Color(1.0, 0.86, 0.56), 0.35)
-			var sun_outer_c := Color(sun_tint.r, sun_tint.g, sun_tint.b, (0.065 + 0.045 * low_sun) * sun_vis)
-			var sun_inner_c := Color(sun_tint.r, sun_tint.g, sun_tint.b, (0.145 + 0.075 * low_sun) * sun_vis)
-			for dy in range(-13, 14):
-				for dx in range(-13, 14):
-					var d2 := float(dx * dx + dy * dy)
-					if d2 <= 30.0:
-						var col_s := Color(1.0, 0.99, 0.92, 0.95 * sun_vis) if d2 <= 14.0 else Color(sun_rim.r, sun_rim.g, sun_rim.b, 0.88 * sun_vis)
-						draw_rect(Rect2(sun_cx + float(dx) * mp, sun_cy + float(dy) * mp, mp, mp), col_s)
-					elif d2 <= 74.0:
-						draw_rect(Rect2(sun_cx + float(dx) * mp, sun_cy + float(dy) * mp, mp, mp), sun_inner_c)
-					elif d2 <= 152.0:
-						draw_rect(Rect2(sun_cx + float(dx) * mp, sun_cy + float(dy) * mp, mp, mp), sun_outer_c)
-			# Feathered 3-pass soft-edge oblique Tyndall sunbeams angled from the live solar position!
-			if rain_rate < 0.95 and snow_rate < 0.40:
-				var slant_px := clampf(-(sun_x_n - 0.5) * 2.0 / maxf(0.30, maxf(sun_alt, 0.0) + 0.16), -1.4, 1.4) * (h_y * 0.46)
-				var beam_base := (0.018 + 0.016 * low_sun) * sun_vis * (1.0 - clampf(rain_rate * 0.35, 0.0, 0.5))
-				var y_bot := h_y - 52.0
-				for bi in 3:
-					var bx_top := s.x * (0.20 + float(bi) * 0.28) - slant_px * 0.42
-					var bw := 54.0 + float(bi % 2) * 24.0
-					for layer_i in 3:
-						var expand := float(2 - layer_i) * 18.0
-						var la := beam_base * (0.45 if layer_i == 0 else (0.75 if layer_i == 1 else 1.0))
-						var top_c := Color(sun_tint.r, sun_tint.g, sun_tint.b, la)
-						var bot_c := Color(sun_tint.r, sun_tint.g, sun_tint.b, la * 0.12)
-						draw_polygon(
-							PackedVector2Array([
-								Vector2(bx_top - expand, 0.0),
-								Vector2(bx_top + bw + expand, 0.0),
-								Vector2(bx_top + bw + expand + slant_px, y_bot),
-								Vector2(bx_top - expand + slant_px, y_bot),
-							]),
-							PackedColorArray([top_c, top_c, bot_c, bot_c])
-						)
-		# Translucent chalk-pale daytime moon (白昼淡月) when quarter/gibbous moon sits above daytime horizon!
-		var day_moon_a := smoothstep(0.06, 0.24, moon_alt) * smoothstep(0.14, 0.42, moon_illumination) * (1.0 - clampf(mist * 0.65, 0.0, 0.9)) * (1.0 - clampf(rain_rate * 0.5, 0.0, 0.9))
-		if day_moon_a > 0.04:
-			var dm_r := 7.0
-			for dy in range(-7, 8):
-				for dx in range(-7, 8):
-					var u := float(dx) / dm_r
-					var v := float(dy) / dm_r
-					if u * u + v * v > 1.0:
-						continue
-					if Calendar.moon_lit_at(u, v, moon_phase) > 0.04:
-						draw_rect(Rect2(moon_cx + float(dx) * mp, moon_cy + float(dy) * mp, mp, mp), Color(0.95, 0.97, 1.0, 0.30 * day_moon_a))
-
-	# Continuous gap-free stepped-pixel post-shower rainbow arc rising gently behind the cedar grove!
-	var rb_str := clampf(phenomena.x, 0.0, 1.0) * (1.0 - smoothstep(0.35, 0.62, dark))
-	if rb_str > 0.04:
-		var rb_cx := s.x * 0.54
-		var rb_cy := h_y + 14.0
-		var rb_outer := minf(s.x * 0.35, h_y * 0.93)
-		var rb_thick := p * 7.5
-		var rb_inner := maxf(p * 4.0, rb_outer - rb_thick)
-		var rb_colors: Array[Color] = [
-			Color("e67367"), Color("f0a95b"), Color("ebd975"),
-			Color("7fc48a"), Color("6baad9"), Color("8f7bc9"),
-		]
-		var y_min := maxf(0.0, floorf((rb_cy - rb_outer) / p) * p)
-		var y_max := floorf((h_y - 46.0) / p) * p
-		var gy := y_min
-		while gy <= y_max:
-			var dy := (gy + p * 0.5) - rb_cy
-			var dy2 := dy * dy
-			if dy2 < rb_outer * rb_outer:
-				var dx_out := sqrt(rb_outer * rb_outer - dy2) * 1.24
-				var dx_in := sqrt(rb_inner * rb_inner - dy2) * 1.24 if absf(dy) < rb_inner else 0.0
-				var horizon_fade := smoothstep(h_y - 46.0, h_y - 110.0, gy)
-				var spans: Array[Vector2] = []
-				if dx_in <= 0.5:
-					spans.append(Vector2(rb_cx - dx_out, rb_cx + dx_out))
-				else:
-					spans.append(Vector2(rb_cx - dx_out, rb_cx - dx_in))
-					spans.append(Vector2(rb_cx + dx_in, rb_cx + dx_out))
-				for sp_v in spans:
-					var gx := maxf(0.0, floorf(sp_v.x / p) * p)
-					var gx_end := minf(s.x - p, ceilf(sp_v.y / p) * p)
-					while gx <= gx_end:
-						var rx_n := ((gx + p * 0.5) - rb_cx) / 1.24
-						var rad := sqrt(rx_n * rx_n + dy2)
-						if rad >= rb_inner and rad <= rb_outer:
-							var t_b := clampf((rb_outer - rad) / rb_thick, 0.0, 0.9999)
-							var b_idx := int(floor(t_b * float(rb_colors.size())))
-							var edge_a := sin(t_b * PI)
-							var bc: Color = rb_colors[b_idx]
-							bc.a = rb_str * horizon_fade * lerpf(0.14, 0.34, edge_a)
-							draw_rect(Rect2(gx, gy, p, p), bc)
-						gx += p
-			gy += p
-
-	var cloud_col: Color = Color("e2dec9") if dark < 0.45 else Color("2b3952")
-	var cloud_hi: Color = Color("f4efe0") if dark < 0.45 else Color("3a4b68")
-	cloud_col = cloud_col.lerp(Color("d9946e"), dusk * 0.65)
-	cloud_hi = cloud_hi.lerp(Color("f4ba8c"), dusk * 0.65)
-	cloud_col.a = 0.42 if dark < 0.45 else 0.30
-	cloud_hi.a = 0.52 if dark < 0.45 else 0.38
-	var drift := fposmod(elapsed * 4.0, s.x + 120.0) if motion_enabled else 0.0
-	_draw_pixel_cloud(Vector2(fposmod(s.x * 0.24 + drift, s.x + 80.0) - 40.0, h_y * 0.24), p, cloud_col, cloud_hi)
-	_draw_pixel_cloud(Vector2(fposmod(s.x * 0.78 + drift * 0.7, s.x + 80.0) - 40.0, h_y * 0.16), p, cloud_col, cloud_hi)
+	var sun_x_n := clampf(celestial.x, 0.08, 0.92)
+	var sky_bot := _tint_env(Color("b4bea6"), dark, dusk)
 
 	# 3. Three-layer misty distant mountain ridge + close-range cedar grove behind the tiled compound wall (瓦塀).
 	var ridge_far := sky_bot.lerp(Color("4b6166").lerp(Color("243045"), dark * 0.82), 0.42)
@@ -648,11 +429,6 @@ func _draw() -> void:
 
 	var g_y0 := h_y + 10.0
 	var g_y1 := floorf(lerpf(g_y0, s.y, 0.36) / p) * p
-	var g_y2 := floorf(lerpf(g_y0, s.y, 0.70) / p) * p
-	draw_rect(Rect2(0.0, g_y0, s.x, maxf(0.0, g_y1 - g_y0)), earth_top)
-	draw_rect(Rect2(0.0, g_y1, s.x, maxf(0.0, g_y2 - g_y1)), earth_mid)
-	draw_rect(Rect2(0.0, g_y2, s.x, maxf(0.0, s.y - g_y2)), earth_bot)
-
 	# 4a. Dynamic solar-angle cast ground shadows stretching opposite the sun (long morning/evening, crisp short noon)!
 	var shadow_vis := smoothstep(0.02, 0.16, sun_alt) * (1.0 - smoothstep(0.35, 0.65, dark)) * (1.0 - clampf(mist * 0.55, 0.0, 0.85)) * (1.0 - clampf(rain_rate * 0.45, 0.0, 0.75))
 	if shadow_vis > 0.03:
@@ -731,9 +507,8 @@ func _draw() -> void:
 			var lx := floorf(fposmod(float(i) * 89.0 + ph * (120.0 + wind * 80.0) + sin(t_atmo * 1.8 + float(i)) * 18.0, s.x) / 2.0) * 2.0
 			var ly := floorf(lerpf(h_y * 0.28, s.y - 76.0, ph) / 2.0) * 2.0
 			draw_rect(Rect2(lx, ly, 4.0, 2.0), Color(leaf_c.r, leaf_c.g, leaf_c.b, sin(ph * PI) * 0.72))
-	elif clampf(phenomena.w, 0.0, 1.0) > 0.04 or (season == 1 and (dark > 0.25 or dusk > 0.25) and rain_rate < 0.05):
-		var ff_str := clampf(phenomena.w, 0.0, 1.0)
-		var glow_a := ff_str if ff_str > 0.04 else maxf(dark, dusk) * 0.65
+	if phenomena.w > 0.04:
+		var glow_a := phenomena.w
 		for fi in 16:
 			var u0 := fposmod(sin(float(fi) * 31.7 + 1.1) * 43758.5453, 1.0)
 			var v0 := fposmod(sin(float(fi) * 67.3 + 2.9) * 19381.4, 1.0)
@@ -747,72 +522,6 @@ func _draw() -> void:
 			draw_rect(Rect2(fx - 2.0, fy - 2.0, 6.0, 6.0), Color(0.84, 0.98, 0.42, glow_a * pulse * 0.22))
 			draw_rect(Rect2(fx, fy, 2.0, 2.0), Color(0.96, 1.0, 0.70, glow_a * pulse * 0.95))
 
-	# 5. Live courtyard rain streaks (sunlit gold in sunshower!), snowfall, dense fog banks & sparkling hoarfrost motes!
-	var t := elapsed if motion_enabled else 0.0
-	if mist > 0.35:
-		var fog_str := clampf((mist - 0.35) / 1.45, 0.0, 1.0)
-		var fog_col := Color("dde5e4").lerp(Color("4c5c70"), dark * 0.72)
-		var fog_drift := fposmod(t * (10.0 + absf(wind) * 28.0), s.x + 320.0)
-		# Soft atmospheric horizon wash + multi-tiered stepped-pixel fog ribbons (zero hard rectangular boxes!)
-		draw_rect(Rect2(0.0, 0.0, s.x, h_y + 18.0), Color(fog_col.r, fog_col.g, fog_col.b, fog_str * 0.24))
-		for fi in 5:
-			var fy := floorf((h_y - 84.0 + float(fi) * 32.0) / p) * p
-			var fh := floorf((22.0 + float(fi % 2) * 10.0) / p) * p
-			var fa := fog_str * (0.11 + 0.045 * float(fi % 3))
-			draw_rect(Rect2(0.0, fy, s.x, fh), Color(fog_col.r, fog_col.g, fog_col.b, fa))
-			draw_rect(Rect2(0.0, fy + p, s.x, maxf(p, fh - p * 2.0)), Color(fog_col.r, fog_col.g, fog_col.b, fa * 0.55))
-			# Feathered 3-tier drifting pixel fog wisp (tapered ends, zero sharp vertical edge)
-			var wisp_x := floorf((fposmod(float(fi) * 290.0 + fog_drift * (0.55 + float(fi) * 0.14), s.x + 300.0) - 260.0) / p) * p
-			draw_rect(Rect2(wisp_x, fy + p, 240.0, maxf(p, fh - p)), Color(fog_col.r, fog_col.g, fog_col.b, fa * 0.35))
-			draw_rect(Rect2(wisp_x + 28.0, fy, 184.0, fh), Color(fog_col.r, fog_col.g, fog_col.b, fa * 0.45))
-			draw_rect(Rect2(wisp_x + 60.0, fy - p, 120.0, fh), Color(fog_col.r, fog_col.g, fog_col.b, fa * 0.40))
-	if frost > 0.08:
-		var wall_top_f := floorf((h_y - 56.0) / p) * p
-		for wi in 18:
-			var wx_f := floorf((float(wi) + 0.5) / 18.0 * s.x / 2.0) * 2.0
-			var wtwk := 0.40 + 0.60 * sin(t * (2.2 + float(wi % 4) * 0.5) + float(wi) * 1.6) if motion_enabled else 0.70
-			if wtwk > 0.52:
-				draw_rect(Rect2(wx_f, wall_top_f + 4.0, 2.0, 2.0), Color(0.92, 0.98, 1.0, frost * wtwk * 0.80))
-		for ki in 26:
-			var kx := fposmod(sin(float(ki) * 41.3 + 2.1) * 43758.5, 1.0)
-			var ky := fposmod(sin(float(ki) * 83.7 + 4.9) * 19381.4 - t * 0.03, 1.0)
-			var twk := 0.45 + 0.55 * sin(t * (2.5 + float(ki % 5) * 0.6) + float(ki) * 1.9) if motion_enabled else (0.55 + 0.45 * sin(float(ki) * 1.7))
-			if twk < 0.35:
-				continue
-			var fx_k := floorf((kx * s.x + sin(t * 0.9 + float(ki)) * 6.0) / 2.0) * 2.0
-			var fy_k := floorf((h_y * 0.30 + ky * (s.y - h_y * 0.30 - 74.0)) / 2.0) * 2.0
-			draw_rect(Rect2(fx_k, fy_k, 2.0, 2.0), Color(0.88, 0.97, 1.0, frost * twk * 0.78))
-	if rain_rate > 0.05:
-		var drops := clampi(int(22.0 + rain_rate * 26.0), 18, 86)
-		var is_sunshower := dark < 0.45 and phenomena.x > 0.45 and rain_rate < 1.25
-		if is_sunshower:
-			# Delicate diagonal warm sunlit shafts slanting behind sunshower raindrops
-			var shaft_a := clampf((0.45 - dark) * 0.22, 0.04, 0.11)
-			for si in 3:
-				var sx0 := s.x * (0.18 + float(si) * 0.28)
-				var poly := PackedVector2Array([
-					Vector2(sx0, 0.0), Vector2(sx0 + 46.0, 0.0),
-					Vector2(sx0 + 132.0, s.y), Vector2(sx0 + 68.0, s.y),
-				])
-				draw_colored_polygon(poly, Color(1.0, 0.93, 0.68, shaft_a))
-		var rain_col := Color(0.98, 0.91, 0.68, clampf(0.32 + rain_rate * 0.14, 0.32, 0.62)) if is_sunshower else Color(0.76, 0.85, 0.92, clampf(0.24 + rain_rate * 0.14, 0.24, 0.58))
-		var slant := wind * 14.0
-		for i in drops:
-			var rx := fposmod(sin(float(i) * 43.1 + 3.7) * 43758.5, 1.0)
-			var ry := fposmod(sin(float(i) * 71.9 + 1.3) * 19381.4 + t * (1.2 + fposmod(float(i) * 0.17, 0.6)), 1.0)
-			var x0 := fposmod(rx * s.x + ry * slant * 8.0, s.x)
-			var y0 := ry * s.y
-			draw_line(Vector2(x0, y0), Vector2(x0 + slant * 0.35, y0 + 10.0 + rain_rate * 3.0), rain_col, 1.5)
-	if snow_rate > 0.05:
-		var flakes := clampi(int(24.0 + snow_rate * 28.0), 20, 92)
-		var flake_col := Color(0.95, 0.97, 0.99, clampf(0.50 + snow_rate * 0.16, 0.50, 0.88))
-		for i in flakes:
-			var rx := fposmod(sin(float(i) * 29.3 + 5.1) * 43758.5, 1.0)
-			var ry := fposmod(sin(float(i) * 53.7 + 2.1) * 19381.4 + t * (0.14 + fposmod(float(i) * 0.11, 0.12)), 1.0)
-			var fx := floorf(fposmod(rx * s.x + sin(t * 1.4 + float(i)) * 12.0 + t * wind * 32.0, s.x) / 2.0) * 2.0
-			var fy := floorf((ry * s.y) / 2.0) * 2.0
-			var sz := 4.0 if (i % 4 == 0 and snow_rate > 1.2) else 2.0
-			draw_rect(Rect2(fx, fy, sz, sz), flake_col)
 
 
 func _draw_courtyard_sky_occasions(s: Vector2, h_y: float, dark: float, dusk: float, p: float) -> void:
@@ -894,13 +603,6 @@ func _draw_courtyard_sky_occasions(s: Vector2, h_y: float, dark: float, dusk: fl
 					var sy := lerpf(h_y * 0.10, h_y * 0.40, frac)
 					draw_line(Vector2(sx, sy), Vector2(sx - 36.0, sy - 14.0), Color(0.95, 0.98, 1.0, sin(frac * PI) * sa * 0.88), 2.0)
 		"mid_autumn":
-			# Oversized luminous Harvest Moon halo + floating golden Osmanthus blossoms!
-			var ma := maxf(smoothstep(0.14, 0.54, dark), dusk * 0.7)
-			if ma > 0.08:
-				var mp := Vector2(s.x * 0.76, h_y * 0.28)
-				draw_circle(mp, 74.0, Color(1.0, 0.88, 0.52, ma * 0.12))
-				draw_circle(mp, 42.0, Color(1.0, 0.92, 0.64, ma * 0.20))
-				draw_circle(mp, 20.0, Color(1.0, 0.95, 0.76, ma * 0.92))
 			for oi in range(28):
 				var cyc := fposmod(t * (0.10 + float(oi % 3) * 0.03) + float(oi) * 0.14, 1.0)
 				var ox := floorf(fposmod(float(oi) * 67.0 + cyc * 90.0 + sin(t * 1.8 + float(oi)) * 16.0, s.x) / 2.0) * 2.0

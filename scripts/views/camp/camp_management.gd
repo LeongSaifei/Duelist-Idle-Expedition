@@ -19,7 +19,6 @@ signal npc_codex_requested(npc_id: String)
 signal npc_welcome_acknowledged(tier: int)
 signal festival_ritual_requested(occasion_id: String)
 signal forge_smelt_requested(mat_id: String)
-signal hero_inspect_requested(member_id: String)
 signal bag_item_use_requested(item_id: String)
 signal sound_requested(kind: String)
 
@@ -78,8 +77,6 @@ var active_drawer := "":
 var selected_candidate_id := ""
 var recruit_drawer_open := false
 var ledger_open := false
-var _caravan_active := false
-var _caravan_offers_left := 0
 var _seen_spoils_seq := 0
 var _focused_smelt_mat := ""
 var material_signature := ""
@@ -97,7 +94,6 @@ var _arranging := false
 var _last_snapshot := {}
 var _full_snapshot := {}
 var _offline_reward := {}
-var _can_expand := false
 var _visitor_count := 0
 var _recruit_invite_qty := 0
 var invite_tea_btn: Button
@@ -142,12 +138,6 @@ var env_term_decor := ""
 var _progress_track: StyleBoxFlat
 var _progress_fill: StyleBoxFlat
 var _hotspot_buttons := {}
-var _courtyard_expand_dot: Control
-var _courtyard_mithril_dot: Control
-var _courtyard_neighbors_dot: Control
-var _courtyard_shop_dot: Control
-var _mithril_full := false
-var _neighbors_attention := false
 var _pending_store_focus := ""
 var _pending_shop_station := ""
 var _pending_neighbor_id := ""
@@ -304,7 +294,11 @@ func _ready() -> void:
 	add_child(transition_veil)
 
 	# Main Hall stage interaction: click building/blueprint to flip 现貌 ↔ 蓝图; click empty sky/ground to return to Courtyard!
+	var air: ColorRect = stage.get_node("WeatherAir")
+	air.resized.connect(func(): air.material.set_shader_parameter("extent", air.size))
+	air.material.set_shader_parameter("extent", air.size)
 	stage.gui_input.connect(_on_stage_gui_input)
+	stage.mouse_exited.connect(func(): art.set_hovered_prop(""))
 
 	# Keep hidden veranda tab signals connected cleanly for any legacy/keyboard bindings.
 	expand_tab.pressed.connect(func(): toggle_drawer("expansion"))
@@ -452,8 +446,6 @@ func open_shop_station(station_key := "", instant := false) -> void:
 func _build_hub_bridges() -> void:
 	# Visiting idle troupe heroes on the courtyard gravel (1..2 recruited heroes)
 	courtyard_heroes = CourtyardHeroes.new()
-	courtyard_heroes.hero_inspect_requested.connect(func(member_id: String):
-		hero_inspect_requested.emit(member_id))
 	courtyard_heroes.sound_requested.connect(func(kind: String):
 		sound_requested.emit(kind))
 	stage.add_child(courtyard_heroes)
@@ -489,18 +481,6 @@ func apply_npc_feedback(result: Dictionary) -> void:
 
 func _build_room_top_bar() -> void:
 	CampManagementInteriors._build_room_top_bar(self)
-
-
-func _create_vermilion_dot(node_name: String) -> Control:
-	return CampManagementInteriors._create_vermilion_dot(self, node_name)
-
-
-func _create_azure_dot(node_name: String) -> Control:
-	return CampManagementInteriors._create_azure_dot(self, node_name)
-
-
-func _create_amber_dot(node_name: String) -> Control:
-	return CampManagementInteriors._create_amber_dot(self, node_name)
 
 
 func _build_preview_bar() -> void:
@@ -1400,14 +1380,6 @@ func _sync_dock_buttons() -> void:
 			UI.style_estate_seal_button(btn, 14.0, 5.0, false)
 		else:
 			UI.style_estate_button(btn, 14.0, 5.0)
-	if _courtyard_expand_dot != null:
-		_courtyard_expand_dot.visible = _can_expand
-	if _courtyard_mithril_dot != null:
-		_courtyard_mithril_dot.visible = _mithril_full
-	if _courtyard_neighbors_dot != null:
-		_courtyard_neighbors_dot.visible = _neighbors_attention
-	if _courtyard_shop_dot != null:
-		_courtyard_shop_dot.visible = _caravan_active and _caravan_offers_left > 0
 
 
 func _apply_courtyard_text_theme() -> void:
@@ -1418,8 +1390,7 @@ func _apply_courtyard_text_theme() -> void:
 	title.add_theme_constant_override("shadow_outline_size", 2)
 	title.text = Glossary.page_name("camp")
 	var level_badge: LevelBadge = overview.get_node("Identity/CampLevel")
-	level_badge.set_number_size(title.get_theme_font_size("font_size"))
-	level_badge.set_ink(SKY_IVORY)
+	level_badge.apply_heading_style(title)
 	for key in ["Gold", "Wood"]:
 		var row := overview.get_node("Income/" + key)
 		var icon: TextureRect = row.get_node("Icon")
@@ -1581,8 +1552,6 @@ func present(snapshot: Dictionary) -> void:
 	var level := int(camp.level)
 	var capped := bool(snapshot.get("camp_at_cap", false))
 	var completed := bool(snapshot.get("camp_at_maximum", false))
-	_can_expand = not capped and bool(camp.get("action", {}).get("ok", false))
-	_mithril_full = int(snapshot.get("metals", 0)) >= maxi(1, int(snapshot.get("metal_cap", 3)))
 	art.set_level(level)
 	overview.get_node("Identity/CampLevel").set_level(level)
 	next_badge.set_transition(level, level + 1)
@@ -1648,7 +1617,6 @@ func present(snapshot: Dictionary) -> void:
 	if ledger_open:
 		_refresh_ledger_popover()
 	_present_hub(snapshot)
-	_neighbors_attention = bool(snapshot.get("camp_npcs", {}).get("has_attention", false))
 	if neighbors_panel != null:
 		neighbors_panel.present(snapshot)
 	if courtyard_neighbors != null:
@@ -1671,11 +1639,6 @@ func present(snapshot: Dictionary) -> void:
 
 func _present_hub(snapshot: Dictionary) -> void:
 	var hub: Dictionary = snapshot.get("camp_hub", {})
-	_caravan_active = bool(hub.get("caravan_active", false))
-	_caravan_offers_left = 0
-	for offer in hub.get("caravan_offers", []):
-		if offer is Dictionary and not bool(offer.get("bought", false)):
-			_caravan_offers_left += 1
 	if art != null and art.has_method("set_hub_state"):
 		art.set_hub_state(hub)
 	if active_drawer == "shop" and shop_panel != null and shop_panel.has_method("present"):
@@ -1782,6 +1745,7 @@ func set_motion_enabled(enabled: bool) -> void:
 	for caption in [swap_caption, invite_caption]:
 		if caption != null:
 			caption.motion_enabled = enabled
+	stage.get_node("WeatherAir").material.set_shader_parameter("motion_enabled", float(enabled))
 	art.set_motion_enabled(enabled)
 	if storehouse_stage != null:
 		storehouse_stage.set_motion_enabled(enabled)

@@ -1,4 +1,5 @@
 extends ScrollContainer
+const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 
 
@@ -116,9 +117,7 @@ var sheet_moon_icon: TextureRect
 var sheet_moon_label: Label
 var sheet_weather_sub: Label
 var sheet_blessing_panel: PanelContainer
-var sheet_blessing_row: HBoxContainer
 var sheet_blessing_label: Label
-var sheet_phenomenon_label: Label
 var sheet_ledger_summary: Label
 var sheet_resource_grid: GridContainer
 var sheet_empty_box: VBoxContainer
@@ -176,9 +175,7 @@ var chronicle_tab_occasions: Button
 var chronicle_grid: GridContainer
 var chronicle_terms_track: Control
 
-var season_summary_label: Label
-var season_summary_hovered := false
-var footer_chronicle_hovered := false
+var season_summary_label: ResourceText
 var season_best_day_num := -1
 var _last_rendered_logs_hash := 0
 var _last_overrides_hash := 0
@@ -265,22 +262,9 @@ func _ready() -> void:
 	colophon_label.add_theme_color_override("font_color", INK_MUTED)
 	colophon_label.draw.connect(_draw_colophon_rule)
 
-	# Right folio header, precision-hit clickable chronicle footer, and anchored non-shifting nav buttons
 	var month_title: Label = $Body/Cards/Month/Content/Nav/Title
-	month_title.add_theme_color_override("font_color", Color.TRANSPARENT)
-	month_title.draw.connect(_draw_month_title.bind(month_title))
-	var footer_lbl: Label = $Body/Cards/Month/Content/Footer
-	footer_lbl.custom_minimum_size = Vector2(0, 22)
-	footer_lbl.add_theme_color_override("font_color", Color(0, 0, 0, 0))
-	footer_lbl.draw.connect(_draw_footer_seal)
-	footer_lbl.mouse_filter = Control.MOUSE_FILTER_STOP
-	footer_lbl.mouse_default_cursor_shape = Control.CURSOR_ARROW
-	footer_lbl.gui_input.connect(_on_calendar_footer_input)
-	footer_lbl.mouse_exited.connect(func():
-		if footer_chronicle_hovered:
-			footer_chronicle_hovered = false
-			footer_lbl.mouse_default_cursor_shape = Control.CURSOR_ARROW
-			footer_lbl.queue_redraw())
+	month_title.add_theme_color_override("font_color", INK_DARK)
+	var footer := $Body/Cards/Month/Content/Footer
 
 	for button in $Body/Cards/Month/Content/Nav.get_children():
 		if button is Button:
@@ -372,12 +356,10 @@ func _ready() -> void:
 	today_btn.pressed.connect(func(): show_today(true))
 
 	var nav := $Body/Cards/Month/Content/Nav
-	# Mount quiet seasonal harvest summary at bottom-left of Footer (balancing 岁时印录 on bottom-right & decluttering top Nav!)
-	season_summary_label = Label.new()
+	season_summary_label = ResourceText.description_label("", INK_MUTED, 11)
 	season_summary_label.name = "SeasonSummary"
-	season_summary_label.theme_type_variation = "CaptionLabel"
-	season_summary_label.add_theme_font_size_override("font_size", 11)
-	season_summary_label.add_theme_color_override("font_color", INK_MUTED)
+	season_summary_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	season_summary_label.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	season_summary_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	season_summary_label.mouse_filter = Control.MOUSE_FILTER_STOP
 	season_summary_label.gui_input.connect(_on_season_summary_input)
@@ -391,20 +373,14 @@ func _ready() -> void:
 	sum_style.content_margin_bottom = 1
 	season_summary_label.add_theme_stylebox_override("normal", sum_style)
 	season_summary_label.mouse_entered.connect(func():
-		season_summary_hovered = true
 		sum_style.bg_color = Color(0.86, 0.80, 0.68, 0.24)
-		season_summary_label.add_theme_color_override("font_color", INK_DARK)
+		season_summary_label.add_theme_color_override("default_color", INK_DARK)
 		season_summary_label.queue_redraw())
 	season_summary_label.mouse_exited.connect(func():
-		season_summary_hovered = false
 		sum_style.bg_color = Color(0.86, 0.80, 0.68, 0.0)
-		season_summary_label.add_theme_color_override("font_color", INK_MUTED)
+		season_summary_label.add_theme_color_override("default_color", INK_MUTED)
 		season_summary_label.queue_redraw())
-	footer_lbl.add_child(season_summary_label)
-	season_summary_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
-	season_summary_label.offset_left = 2
-	season_summary_label.offset_top = -10
-	season_summary_label.offset_bottom = 10
+	footer.add_child(season_summary_label)
 
 	# Tactile celadon-glazed hinoki bookmark plaque to flip straight into the full 7-day Forecast spread
 	forecast_toggle_btn = Button.new()
@@ -666,22 +642,12 @@ func _build_day_sheet() -> void:
 	sheet_blessing_panel.add_theme_stylebox_override("panel", bl_style)
 	content.add_child(sheet_blessing_panel)
 
-	sheet_blessing_row = HBoxContainer.new()
-	sheet_blessing_row.add_theme_constant_override("separation", 6)
-	sheet_blessing_panel.add_child(sheet_blessing_row)
-
 	sheet_blessing_label = Label.new()
 	sheet_blessing_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sheet_blessing_label.theme_type_variation = "CaptionLabel"
 	sheet_blessing_label.add_theme_font_size_override("font_size", 11)
 	sheet_blessing_label.add_theme_color_override("font_color", Color("8a551f"))
-	sheet_blessing_row.add_child(sheet_blessing_label)
-
-	sheet_phenomenon_label = Label.new()
-	sheet_phenomenon_label.theme_type_variation = "CaptionLabel"
-	sheet_phenomenon_label.add_theme_font_size_override("font_size", 11)
-	sheet_phenomenon_label.add_theme_color_override("font_color", FORECAST_INK)
-	sheet_blessing_row.add_child(sheet_phenomenon_label)
+	sheet_blessing_panel.add_child(sheet_blessing_label)
 
 	var rule := ColorRect.new()
 	rule.custom_minimum_size = Vector2(0, 1)
@@ -995,37 +961,6 @@ func set_chronicle_open(open: bool) -> void:
 		chronicle_overlay.visible = open
 		if open:
 			_refresh_chronicle_overlay()
-
-
-func _footer_seal_x(lbl: Label) -> float:
-	if lbl == null or lbl.size.x < 96.0 or lbl.text.is_empty():
-		return INF
-	var tw := Typography.CAPTION.get_string_size(lbl.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-	var text_x := floorf(lbl.size.x - tw - 7.0)
-	return maxf(0.0, text_x - 7.0)
-
-
-func _on_calendar_footer_input(event: InputEvent) -> void:
-	var footer_lbl: Label = $Body/Cards/Month/Content/Footer
-	if event is InputEventMouseMotion:
-		var mm := event as InputEventMouseMotion
-		var in_seal: bool = mm.position.x >= _footer_seal_x(footer_lbl)
-		if footer_chronicle_hovered != in_seal:
-			footer_chronicle_hovered = in_seal
-			footer_lbl.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if in_seal else Control.CURSOR_ARROW
-			footer_lbl.queue_redraw()
-		return
-	if event is InputEventMouseButton:
-		var mb := event as InputEventMouseButton
-		if not mb.pressed:
-			return
-		if mb.button_index == MOUSE_BUTTON_LEFT and mb.position.x >= _footer_seal_x(footer_lbl):
-			page_turned.emit(AlmanacContract.SOUND_INK_BRUSH)
-			codex_chronicle_requested.emit("")
-			get_viewport().set_input_as_handled()
-		elif mb.button_index == MOUSE_BUTTON_RIGHT:
-			_handle_quick_back()
-			get_viewport().set_input_as_handled()
 
 
 func _on_footer_chronicle_input(event: InputEvent) -> void:
@@ -1619,13 +1554,8 @@ func present_snapshot(snapshot: Dictionary, _context: Dictionary) -> void:
 		vista_weather_icon.night = _live_daylight.x >= 0.5
 	if vista_temp_label != null:
 		vista_temp_label.text = "%.1f°" % _live_temp
-	var live_moon := Calendar.moon_phase_at(live_day)
 	if colophon_label != null:
-		colophon_label.text = GameText.camp_ui("almanac_page.present_snapshot.colophon_label_text") % [
-			snapshot_environment_stamp(),
-			String(live_moon.name),
-			today_day_num,
-		]
+		colophon_label.text = GameText.camp_ui("almanac_page.present_snapshot.colophon_label_text") % today_day_num
 
 	if view_mode == "forecast":
 		_refresh_forecast_views()
@@ -1764,7 +1694,7 @@ func _refresh_month() -> void:
 		season_tabs[i].modulate.a = 1.0 if is_active else 0.58
 		season_tabs[i].queue_redraw()
 
-	$Body/Cards/Month/Content/Nav/Title.text = GameText.camp_ui("almanac_page.refresh_month.title_text") % [year, Calendar.SEASONS[season]]
+	$Body/Cards/Month/Content/Nav/Title.text = CopyFormat.meta(GameText.camp_ui("almanac_page.refresh_month.title_text") % year, Calendar.SEASONS[season])
 	$Body/Cards/Month/Content/Nav/Prev.disabled = season_index <= 0
 	$Body/Cards/Month/Content/Nav/Next.disabled = season_index >= 9999 * Calendar.SEASONS_PER_YEAR - 1
 	var on_today := season_index == _today_season_index() and selected_day_num == today_day_num
@@ -1893,30 +1823,15 @@ func _refresh_month() -> void:
 		if logged_days > 0:
 			var parts: Array[String] = [GameText.camp_ui("almanac_page.refresh_month_5") % logged_days]
 			if season_gold > 0:
-				parts.append(GameText.camp_ui("almanac_page.refresh_month_6") % _format_number(season_gold))
+				parts.append(GameText.camp_ui("almanac_page.refresh_month_6", true) % _format_number(season_gold))
 			elif season_wood > 0:
-				parts.append(GameText.camp_ui("almanac_page.refresh_month_7") % _format_number(season_wood))
-			season_summary_label.text = CopyFormat.join_meta(parts)
+				parts.append(GameText.camp_ui("almanac_page.refresh_month_7", true) % _format_number(season_wood))
+			season_summary_label.set_description(CopyFormat.join_meta(parts))
 			season_summary_label.visible = true
 			season_summary_label.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if season_best_day_num >= 1 else Control.CURSOR_ARROW
 		else:
-			season_summary_label.text = ""
+			season_summary_label.set_description("")
 			season_summary_label.visible = false
-
-
-func _draw_month_title(title: Label) -> void:
-	var parts := CopyFormat.split_meta(title.text, false, 1)
-	if parts.size() != 2:
-		return
-	var font := title.get_theme_font("font")
-	var font_size := title.get_theme_font_size("font_size")
-	var baseline := (title.size.y + font.get_ascent(font_size) - font.get_descent(font_size)) * 0.5
-	var year_width := font.get_string_size(parts[0], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	var dot_x := roundf(year_width + 5.0)
-	var dot_y := roundf(title.size.y * 0.5)
-	title.draw_string(font, Vector2(0, baseline), parts[0], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, INK_DARK)
-	title.draw_circle(Vector2(dot_x, dot_y), 1.5, INK_DARK, true, -1, true)
-	title.draw_string(font, Vector2(dot_x + 5.0, baseline), parts[1], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, INK_DARK)
 
 
 func _draw_ruled_ledger_grid() -> void:
@@ -2099,7 +2014,6 @@ func _refresh_day_sheet() -> void:
 	var term := Calendar.solar_term_at(day_num, season_idx)
 	var term_name := String(term.name)
 	var term_hint := String(term.hint)
-	var term_phen := String(term.get("phenology", term_hint))
 	var day_fest_id := String(cond.get("festival_id", ""))
 	var day_ev_id := String(cond.get("special_event_id", ""))
 	var day_occ_name := String(cond.get("occasion_name", ""))
@@ -2137,28 +2051,17 @@ func _refresh_day_sheet() -> void:
 			if not day_occ_name.is_empty():
 				sheet_blessing_label.text = day_occ_name
 				sheet_blessing_label.visible = true
-				sheet_phenomenon_label.text = term_phen
-				sheet_phenomenon_label.visible = not term_phen.is_empty()
 				if bl_style != null:
 					bl_style.accent_color = Color("a87430")
 		else:
 			var bl := Calendar.climate_blessing_at(day_num, season_idx, weather_idx, float(hero_minute) if use_live_weather else 720.0, day_fest_id, day_ev_id)
-			var ph := Calendar.phenomena_at(day_num, season_idx, weather_idx, float(hero_minute) if use_live_weather else 720.0)
 			var bl_text := AlmanacChrome.blessing_text(bl)
-			var ph_tag := AlmanacChrome.phenomenon_text(ph)
-			if ph_tag.is_empty() and not String(cond.get("spell_short", "")).is_empty():
-				ph_tag = "%s %d/%d" % [String(cond.get("spell_short", "")), int(cond.get("spell_day", 0)), int(cond.get("spell_duration", 0))]
-			if bool(cond.get("prayer_active", false)):
-				var p_lbl := GameText.camp_ui("almanac_page.refresh_month_3") if String(cond.get("prayer_mode", "")) == "sunny" else GameText.camp_ui("almanac_page.refresh_month_4")
-				ph_tag = p_lbl if ph_tag.is_empty() else (CopyFormat.meta(ph_tag, p_lbl))
 			sheet_blessing_label.text = bl_text
 			sheet_blessing_label.visible = not bl_text.is_empty()
-			sheet_phenomenon_label.text = ph_tag
-			sheet_phenomenon_label.visible = not ph_tag.is_empty()
 			if bl_style != null:
 				bl_style.accent_color = Color("a87430") if not bl_text.is_empty() else FORECAST_INK
 				sheet_blessing_panel.queue_redraw()
-			sheet_blessing_panel.visible = not bl_text.is_empty() or not ph_tag.is_empty()
+			sheet_blessing_panel.visible = not bl_text.is_empty()
 
 	for child in sheet_resource_grid.get_children():
 		child.queue_free()
@@ -2258,17 +2161,8 @@ func _draw_book_hardware() -> void:
 
 
 func _refresh_footer_chronicle() -> void:
-	var footer: Label = $Body/Cards/Month/Content/Footer
-	var label_txt := GameText.camp_ui("almanac_page.refresh_footer_chronicle.label_txt")
-	footer.text = label_txt
-	footer.queue_redraw()
 	if forecast_footer_label != null:
-		forecast_footer_label.text = label_txt
+		forecast_footer_label.text = GameText.camp_ui("almanac_page.refresh_footer_chronicle.label_txt")
 		forecast_footer_label.queue_redraw()
 	if chronicle_open:
 		_refresh_chronicle_overlay()
-
-
-func _draw_footer_seal() -> void:
-	var footer: Label = $Body/Cards/Month/Content/Footer
-	AlmanacChrome.draw_right_seal_for(footer, footer_chronicle_hovered)

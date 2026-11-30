@@ -672,19 +672,6 @@ func _draw_floor_markers() -> void:
 			var dx := sin(elapsed * 9.5 + float(li) * 1.4) * 5.0 * sw
 			c.draw_circle(Vector2(lx + dx, ly), 14.0, Color(1.0, 0.84, 0.42, 0.16 * sw))
 
-	if motion_enabled:
-		var petal_col := Color("f7c2cc") if season == 0 else (Color("8db87d") if season == 1 else (Color("e07a47") if season == 2 else Color("eef5fa")))
-		var win_x0 := 208.0 * sx
-		var win_w := 136.0 * sx
-		var win_y0 := 72.0 * sy
-		var win_h := 76.0 * sy
-		for pi in range(5):
-			var petal_ph := fposmod(elapsed * (0.11 + float(pi) * 0.02) + float(pi) * 0.21, 1.0)
-			var ptx := floorf((win_x0 + fposmod(float(pi) * 0.27 + petal_ph * 0.45 + sin(petal_ph * 6.0 + float(pi)) * 0.06, 1.0) * win_w) / 2.0) * 2.0
-			var pty := floorf((win_y0 + petal_ph * win_h) / 2.0) * 2.0
-			var pa := sin(petal_ph * PI) * 0.72
-			c.draw_rect(Rect2(ptx, pty, 4.0, 2.0 if season != 3 else 4.0), Color(petal_col.r, petal_col.g, petal_col.b, pa))
-
 	# 3. Subtle rising pixel steam wisps above the iron tea kettle on the right brazier
 	var kettle_x := 466.0 * sx
 	var kettle_y := 152.0 * sy

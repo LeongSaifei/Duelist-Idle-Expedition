@@ -284,7 +284,7 @@ static func idle_courtyard_heroes(model: RefCounted, day_num: int) -> Array[Dict
 		if model.has_method("member_expedition_locked") and model.member_expedition_locked(mid):
 			continue
 		var h: Dictionary = model.hero_of(mid)
-		var visual := String(h.get("visual", ""))
+		var visual := String(h.get("visual_id", ""))
 		if visual.is_empty():
 			continue
 		candidates.append({

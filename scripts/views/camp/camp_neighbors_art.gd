@@ -93,6 +93,7 @@ static func _compose(tier: int, db: int, season: int, wing := 0) -> Image:
 	else:
 		_draw_garden_backdrop(img, tier, db, season)
 
+	InteriorStage.mark_window(img, Rect2i(0, 0, W, 230))
 	# 3. Open veranda timber structure: left & right shoji sliding doors (passable sides carry bronze 引手 pull handles!)
 	_draw_veranda_architecture(img, tier, db, season, wing)
 
@@ -130,6 +131,7 @@ static func _draw_sky_and_hills(img: Image, db: int, season: int) -> void:
 		]:
 			PixelPainter.pixel(img, st.x, st.y, Color("f6eed4"))
 
+	InteriorStage.mark_window(img, Rect2i(0, 0, W, sky_h), true)
 	# Distant misty ridge
 	var far_c := InteriorStage.shade_environment(Color("8ea5a6") if season != 3 else Color("a8b6c2"), db, DUSK_TINT, NIGHT_TINT)
 	var near_c := InteriorStage.shade_environment(Color("66806c") if season != 2 else Color("856b58"), db, DUSK_TINT, NIGHT_TINT)

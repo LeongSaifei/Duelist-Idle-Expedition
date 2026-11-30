@@ -1,9 +1,8 @@
 shader_type canvas_item;
 render_mode unshaded;
 
-global uniform vec3 camp_daylight;
-global uniform vec2 camp_precipitation;
 
+#include "res://assets/camp/shaders/interior_window.gdshaderinc"
 uniform float tier = 0.0;
 uniform float elapsed = 0.0;
 uniform float motion_enabled = 1.0;
@@ -45,7 +44,7 @@ void fragment() {
 	beam_col = mix(beam_col, night_beam, night * 0.86);
 
 	float arch_prog = clamp((q_uv.y - 0.24) / 0.74, 0.0, 1.0);
-	float arch_cx = 0.095 + arch_prog * 0.16;
+	float arch_cx = 0.095 + arch_prog * camp_window_slant();
 	float arch_half = mix(0.055, 0.155, arch_prog);
 	float arch_lat = smoothstep(1.0, 0.12, abs(q_uv.x - arch_cx) / max(0.01, arch_half));
 	float arch_vert = smoothstep(0.0, 0.14, arch_prog) * smoothstep(1.0, 0.30, arch_prog);
@@ -53,7 +52,7 @@ void fragment() {
 	// Bright diagonal floor spill pool along left cedar boards
 	float floor_spill = step(0.77, q_uv.y) * smoothstep(0.32, 0.04, abs(q_uv.x - (0.14 + (q_uv.y - 0.77) * 0.45))) * smoothstep(1.0, 0.80, q_uv.y);
 	float arch_power = mix(0.13, 0.15, twilight) * (1.0 - rain * 0.44);
-	arch_power = mix(arch_power, 0.08, night) + door_flash * 0.16;
+	arch_power = mix(arch_power, 0.08, night) * camp_window_transmission() + door_flash * 0.16;
 	color += mix(beam_col, vec3(1.0, 0.84, 0.46), door_flash) * (arch_mask * 0.85 + floor_spill * 0.65) * arch_power;
 
 	// 2. Slanted barred ventilation window light shafts angling across the upper storage shelves
@@ -61,14 +60,14 @@ void fragment() {
 	for (int i = 0; i < 3; i++) {
 		float vx = (i == 0 ? 0.277 : (i == 1 ? 0.534 : 0.795));
 		float vp = clamp((q_uv.y - 0.17) / 0.44, 0.0, 1.0);
-		float vcx = vx + vp * 0.065;
+		float vcx = vx + vp * camp_window_slant() * 0.55;
 		float vlat = smoothstep(1.0, 0.18, abs(q_uv.x - vcx) / mix(0.052, 0.088, vp));
 		float vvert = smoothstep(0.0, 0.12, vp) * smoothstep(1.0, 0.22, vp);
 		// Subtle iron bar shadow stripes projected inside each shaft
 		float bars = 0.68 + 0.32 * smoothstep(0.12, 0.28, abs(fract((q_uv.x - vp * 0.14) * 58.0) - 0.5));
 		vent_mask += vlat * vvert * bars * step(0.17, q_uv.y);
 	}
-	color += beam_col * clamp(vent_mask, 0.0, 1.0) * mix(0.095, 0.055, night) * (1.0 - rain * 0.38);
+	color += beam_col * clamp(vent_mask, 0.0, 1.0) * mix(0.095, 0.055, night) * camp_window_transmission() * (1.0 - rain * 0.38);
 
 	// 3. Four warm flickering hanging Kura lanterns illuminating the storage shelves
 	float lan_power = mix(0.12, 0.30, max(night, twilight * 0.55)) * (1.0 + min(tier, 4.0) * 0.03);
@@ -109,5 +108,5 @@ void fragment() {
 		color += vec3(0.05, 0.036, 0.015) * spot * selection_strength;
 	}
 
-	COLOR = vec4(clamp(color, 0.0, 1.0), tex.a);
+	COLOR = interior_window(tex, clamp(color, 0.0, 1.0), UV, (UV.x < 0.18 ? vec4(22,78,60,192) : vec4(122,44,356,22)), motion_enabled);
 }

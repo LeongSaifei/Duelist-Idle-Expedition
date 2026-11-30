@@ -109,6 +109,7 @@ static func _draw_courtyard_vista(img: Image, db: int, season: int) -> void:
 			PixelPainter.rect(img, cl.x + 4, cl.y - 3, cl.z - 8, 4, cl_hi)
 			PixelPainter.rect(img, cl.x + 8, cl.y - 5, cl.z - 16, 2, cl_hi)
 
+	InteriorStage.mark_window(img, Rect2i(ox, oy, ow, oh), true)
 	# 3-layer misty mountain silhouettes
 	var far_hill := Color("9bb0ab") if db == 0 else (Color("8c6c7c") if db == 1 else Color("243452"))
 	var mid_hill := Color("769186") if db == 0 else (Color("735262") if db == 1 else Color("1c2942"))
@@ -218,6 +219,7 @@ static func _draw_courtyard_vista(img: Image, db: int, season: int) -> void:
 	PixelPainter.rect(img, lx - 6, ly - 2, 12, 2, st_m)
 	PixelPainter.rect(img, lx - 3, ly - 3, 6, 1, st_h)
 	PixelPainter.rect(img, lx - 1, ly - 4, 2, 1, st_h)
+	InteriorStage.mark_window(img, Rect2i(ox, oy, ow, oh))
 
 
 static func _apply_daylight_tint(img: Image, db: int, overlay_mask: Image) -> void:

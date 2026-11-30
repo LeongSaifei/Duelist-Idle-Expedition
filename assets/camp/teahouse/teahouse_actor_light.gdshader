@@ -1,7 +1,7 @@
 shader_type canvas_item;
 render_mode unshaded;
 
-global uniform vec3 camp_daylight;
+#include "res://assets/camp/shaders/camp_lighting.gdshaderinc"
 
 uniform float selected_boost : hint_range(0.0, 1.0) = 0.0;
 uniform float hover_boost : hint_range(0.0, 1.0) = 0.0;
@@ -62,7 +62,8 @@ void fragment() {
 	// Subtle volume shading on shadow-side edges + crisp directional rim glow on light-facing edges
 	color *= (1.0 - shade_edge * 0.14);
 	float rim_strength = mix(0.24, 0.36, focus) * mix(1.0, 0.85, night * 0.5);
-	color += rim_col * rim * rim_strength;
+	color *= mix(0.84, 1.0, camp_window_transmission());
+	color += rim_col * rim * rim_strength * camp_window_transmission();
 
 	// Warm soft golden focus edge pulse when selected
 	if (selected_boost > 0.01) {

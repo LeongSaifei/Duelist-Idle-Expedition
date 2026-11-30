@@ -91,6 +91,21 @@ static func get_texture(npc_id: String, pose := "idle_0", masked := false) -> Im
 	return tex
 
 
+## The visiting trader shares the adult figure, without registering a permanent neighbor.
+static func market_trader_texture(pose: String) -> Texture2D:
+	var key := "market_trader|" + pose
+	if not _cache.has(key):
+		var costume := {"garment": "apron", "tunic": "36567b", "accent": "9d683f", "hat": "kasa"}
+		var img := _compose_adult("market_trader", costume, "man", pose)
+		# The right sleeve and fingers reach across the cart handle.
+		PixelPainter.rect(img, 20, 21, 5, 3, INK)
+		PixelPainter.rect(img, 20, 21, 3, 2, NAVY_HI)
+		PixelPainter.rect(img, 23, 22, 3, 2, SKIN)
+		PixelPainter.pixel(img, 24, 22, SKIN_HI)
+		_cache[key] = ImageTexture.create_from_image(img)
+	return _cache[key]
+
+
 static func _to_silhouette(src: Image) -> Image:
 	var out := Image.create(src.get_width(), src.get_height(), false, Image.FORMAT_RGBA8)
 	out.fill(Color(0, 0, 0, 0))

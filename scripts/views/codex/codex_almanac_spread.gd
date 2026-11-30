@@ -7,9 +7,8 @@ var detail_facts: Facts
 ##   - 左页四目清净墨签（天象 12 / 锋面 5 / 节气 24 / 节庆 12，共 53 枚岁时印），四目皆零滚动一屏展印
 ##     其中二十四节气按春夏秋冬 4 行 × 6 枚圆形像素章整齐排布
 ##   - 右页为 224×98 时令浮世绘景窗（2× NEAREST）+ 居中 3× 朱印特写 + 邂逅条件（未遇亦明示）+
-##     天时祝福与风物札记（亲历或当令启封）+ 「历书 ›」双向直达
+##     天时祝福与风物札记（亲历或当令启封）
 
-signal almanac_requested()
 signal sound_requested(kind: String)
 signal page_flipped(dir: int)
 signal spread_flipped(dir: int)
@@ -34,8 +33,6 @@ var category_buttons: Dictionary = {}
 var category_active_dots: Dictionary = {}
 var cat_tally_label: Label
 var gallery_host: VBoxContainer
-var current_jump_btn: Button
-var left_colophon_note: Label
 
 # 四目容器（亦便于自动化测试直接核验结构）
 var phenomena_grid: GridContainer
@@ -48,7 +45,6 @@ var events_grid: GridContainer
 # 右页考据画页控件
 var stage: AlmanacArtHelper.AlmanacShowcaseStage
 var name_label: Label
-var almanac_jump_btn: Button
 var lore_label: Label
 var page_counter_label: Label
 
@@ -231,37 +227,6 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	events_grid.add_theme_constant_override("v_separation", 8)
 	occasions_box.add_child(events_grid)
 
-	left_page.add_child(hairline_fn.call(Color(0.42, 0.33, 0.22, 0.16)))
-
-	var left_foot := HBoxContainer.new()
-	left_foot.custom_minimum_size = Vector2(0, 22)
-	left_foot.add_theme_constant_override("separation", 8)
-	left_page.add_child(left_foot)
-
-	current_jump_btn = Button.new()
-	current_jump_btn.name = "JumpCurrentTerm"
-	current_jump_btn.text = GameText.codex_ui("codex_almanac_spread.build.current_jump_btn_text")
-	current_jump_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	Typography.apply(current_jump_btn, &"caption")
-	current_jump_btn.add_theme_font_size_override("font_size", 11)
-	apply_ink_tab_skin.call(current_jump_btn, true, false)
-	current_jump_btn.add_theme_color_override("font_color", UI.SEAL)
-	current_jump_btn.add_theme_color_override("font_hover_color", Color("7a2b1d"))
-	current_jump_btn.pressed.connect(_jump_to_current_term)
-	left_foot.add_child(current_jump_btn)
-
-	var lf_sp := Control.new()
-	lf_sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lf_sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	left_foot.add_child(lf_sp)
-
-	left_colophon_note = Label.new()
-	left_colophon_note.name = "AlmanacLeftColophon"
-	left_colophon_note.text = ""
-	left_colophon_note.hide()
-	left_foot.add_child(left_colophon_note)
-
-	# ── 右页：时令景窗 + 3× 朱印特写 + 完整邂逅条件 / 天时祝福 / 物候札记 + 历书直达 ──
 	right_page = VBoxContainer.new()
 	right_page.name = "AlmanacRightPage"
 	right_page.add_theme_constant_override("separation", 10)
@@ -274,40 +239,13 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	stage.stage_clicked.connect(pulse_active_entry)
 	right_page.add_child(stage)
 
-	# 标题行：条目名 + 朱砂/松青/石印状态章 + 右侧「历书 ›」直达
-	var title_row := HBoxContainer.new()
-	title_row.name = "AlmanacDetailTitleRow"
-	title_row.add_theme_constant_override("separation", 8)
-	right_page.add_child(title_row)
-
 	name_label = Label.new()
 	name_label.name = "AlmanacEntryName"
 	name_label.text = GameText.codex_ui("codex_almanac_spread.build.name_label_text")
 	Typography.apply(name_label, &"display")
 	name_label.add_theme_font_size_override("font_size", 22)
 	name_label.add_theme_color_override("font_color", UI.INK)
-	title_row.add_child(name_label)
-
-
-	var tr_sp := Control.new()
-	tr_sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tr_sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	title_row.add_child(tr_sp)
-
-	almanac_jump_btn = Button.new()
-	almanac_jump_btn.name = "AlmanacDirectJump"
-	almanac_jump_btn.text = GameText.codex_ui("codex_almanac_spread.build.almanac_jump_btn_text")
-	almanac_jump_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	Typography.apply(almanac_jump_btn, &"section")
-	almanac_jump_btn.add_theme_font_size_override("font_size", 12)
-	apply_ink_tab_skin.call(almanac_jump_btn, true, false)
-	almanac_jump_btn.add_theme_color_override("font_color", UI.SEAL)
-	almanac_jump_btn.add_theme_color_override("font_hover_color", Color("7a2b1d"))
-	almanac_jump_btn.pressed.connect(func():
-		sound_requested.emit(CodexContract.SOUND_WOOD)
-		almanac_requested.emit())
-	title_row.add_child(almanac_jump_btn)
-
+	right_page.add_child(name_label)
 	right_page.add_child(hairline_fn.call())
 	var details := Facts.scroll_body(right_page)
 	detail_facts = Facts.new()
@@ -462,17 +400,6 @@ func pulse_active_entry() -> void:
 		sound_requested.emit(CodexContract.SOUND_BLIND_TAP)
 
 
-func _jump_to_current_term() -> void:
-	var tname := current_solar_term
-	if tname.is_empty():
-		tname = GameText.codex_ui("codex_almanac_spread.jump_to_current_term.tname")
-	for ent in _entries:
-		if String(ent.category) == AlmanacCatalog.CAT_TERMS and String(ent.id) == tname:
-			select_entry(String(ent.key), true, 1)
-			return
-	select_category(AlmanacCatalog.CAT_TERMS, true)
-
-
 func _active_entry() -> Dictionary:
 	for ent in _cat_entries:
 		if String(ent.key) == active_entry_key:
@@ -515,9 +442,6 @@ func refresh(force_rebuild := false, _unused_focus_fn: Variant = null) -> void:
 
 	if tally_label != null:
 		tally_label.text = "%d / %d" % [int(counts.collected), int(counts.total)]
-	if current_jump_btn != null:
-		var term_txt := current_solar_term if not current_solar_term.is_empty() else GameText.codex_ui("codex_almanac_spread.jump_to_current_term.tname")
-		current_jump_btn.text = GameText.codex_ui("codex_almanac_spread.refresh.current_jump_btn_text") % term_txt
 
 	for cid: String in AlmanacCatalog.CATEGORY_ORDER:
 		if category_buttons.has(cid):

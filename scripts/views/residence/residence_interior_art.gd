@@ -128,6 +128,7 @@ static func _draw_floor1_vista(img: Image, db: int, season: int, moon_phase := 0
 			PixelPainter.rect(img, cl.x, cl.y, cl.z, 5, cl_lo)
 			PixelPainter.rect(img, cl.x + 3, cl.y - 3, cl.z - 6, 5, cl_hi)
 
+	InteriorStage.mark_window(img, Rect2i(ox, oy, ow, oh), true)
 	# 3 atmospheric mountain ridge layers
 	var far_hill := Color("9bb0ab") if db == 0 else (Color("8c6c7c") if db == 1 else Color("243452"))
 	var mid_hill := Color("769186") if db == 0 else (Color("735262") if db == 1 else Color("1c2942"))
@@ -198,6 +199,7 @@ static func _draw_floor1_vista(img: Image, db: int, season: int, moon_phase := 0
 	PixelPainter.rect(img, lx - 7, ly + 14, 14, 3, st_m)
 	PixelPainter.rect(img, lx - 3, ly + 17, 6, 9, st_d)
 	PixelPainter.rect(img, lx - 1, ly + 17, 2, 9, st_m)
+	InteriorStage.mark_window(img, Rect2i(ox, oy, ow, oh))
 
 
 static func _draw_floor2_vista(img: Image, db: int, season: int) -> void:
@@ -214,6 +216,7 @@ static func _draw_floor2_vista(img: Image, db: int, season: int) -> void:
 				continue
 			var frac := float(dy + r) / float(r * 2)
 			var col := top_c.lerp(mid_c, frac * 2.0) if frac < 0.5 else mid_c.lerp(bot_c, (frac - 0.5) * 2.0)
+			col.a = 235.0 / 255.0
 			# Sweeping concave Mt. Fuji volcanic silhouette (woodblock aesthetic, NOT a rigid triangle!)
 			var nx := absf(float(dx)) / 42.0
 			var fuji_h := 34.0 * exp(-nx * nx * 2.4)
@@ -236,7 +239,7 @@ static func _draw_floor2_vista(img: Image, db: int, season: int) -> void:
 				var md2 := (dx - 16) * (dx - 16) + (dy + 18) * (dy + 18)
 				var mcut := (dx - 20) * (dx - 20) + (dy + 20) * (dy + 20)
 				if md2 <= 32 and mcut > 20:
-					col = Color("fff5cc")
+					col = Color("fff5cceb")
 			PixelPainter.pixel(img, cx + dx, cy + dy, col)
 	# Organic overhanging seasonal branch curving across upper-left window edge
 	var b_leaf := InteriorStage.shade_environment(SAKURA_HI if season == 0 else (MAPLE_HI if season == 2 else (SNOW_HI if season == 3 else PINE_HI)), db, DUSK_TINT, NIGHT_TINT)
@@ -251,6 +254,7 @@ static func _draw_floor2_vista(img: Image, db: int, season: int) -> void:
 			for dx in range(-cl.z, cl.z + 1):
 				if dx * dx + dy * dy <= cl.z * cl.z:
 					PixelPainter.pixel(img, cl.x + dx, cl.y + dy, b_leaf if dy < 0 else b_leaf_m)
+	InteriorStage.mark_window(img, Rect2i(cx - r, cy - r, r * 2 + 1, r * 2 + 1))
 
 
 static func _draw_floor3_vista(img: Image, db: int, moon_phase := 0.5) -> void:
@@ -260,11 +264,6 @@ static func _draw_floor3_vista(img: Image, db: int, moon_phase := 0.5) -> void:
 	var sw := 180
 	var sh := 68
 	_sky_gradient(img, sx, sy, sw, sh, db, moon_phase)
-	# Distant silhouetted temple roofline & misty horizon band at bottom of skylight
-	var hor_c := Color("8aa8ad") if db == 0 else (Color("7d5563") if db == 1 else Color("17233b"))
-	for hx in range(sw):
-		var hh := roundi(10.0 + sin(float(hx) * 0.04) * 3.5 + cos(float(hx) * 0.09) * 1.5)
-		PixelPainter.rect(img, sx + hx, sy + sh - hh, 1, hh, hor_c)
 	if db < 2:
 		# Sculpted multi-lobed cumulus clouds with sunlit crests & warm/cool undersides
 		var cl_hi := Color("fbfcf8") if db == 0 else Color("fce0b6")
@@ -286,12 +285,20 @@ static func _draw_floor3_vista(img: Image, db: int, moon_phase := 0.5) -> void:
 								continue
 							var col := cl_hi if dy < -v.z / 3 else (cl_md if dy < v.z / 4 else cl_lo)
 							PixelPainter.pixel(img, px, py, col)
+	InteriorStage.mark_window(img, Rect2i(sx, sy, sw, sh), true)
+	# Distant silhouetted temple roofline & misty horizon band at bottom of skylight
+	var hor_c := Color("8aa8ad") if db == 0 else (Color("7d5563") if db == 1 else Color("17233b"))
+	for hx in range(sw):
+		var hh := roundi(10.0 + sin(float(hx) * 0.04) * 3.5 + cos(float(hx) * 0.09) * 1.5)
+		PixelPainter.rect(img, sx + hx, sy + sh - hh, 1, hh, hor_c)
+	if db < 2:
 		# Tiny distant silhouette geese gliding across the dusk/day sky
 		var bird_c := Color("4f646e") if db == 0 else Color("4a3342")
 		for bp in [Vector2i(sx + 92, sy + 22), Vector2i(sx + 100, sy + 26), Vector2i(sx + 107, sy + 21)]:
 			PixelPainter.pixel(img, bp.x, bp.y, bird_c)
 			PixelPainter.pixel(img, bp.x - 1, bp.y - 1, bird_c)
 			PixelPainter.pixel(img, bp.x + 1, bp.y - 1, bird_c)
+	InteriorStage.mark_window(img, Rect2i(sx, sy, sw, sh))
 
 
 static func _apply_interior_daylight(img: Image, db: int, floor_idx: int) -> void:

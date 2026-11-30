@@ -53,3 +53,15 @@ static func shade_environment(color: Color, bucket: int, dusk: Vector4, night: V
 		return color
 	var tint := dusk if bucket == 1 else night
 	return color.lerp(color * Color(tint.x, tint.y, tint.z), tint.w)
+
+
+## Reserve near-opaque alpha values for the window shader in cached RGBA8 art.
+## The subsequent architecture pass paints frames and lattice over both masks.
+static func mark_window(img: Image, bounds: Rect2i, sky := false) -> void:
+	var region := img.get_region(bounds)
+	var pixels := region.get_data()
+	for i in range(3, pixels.size(), 4):
+		if pixels[i] == 255:
+			pixels[i] = 235 if sky else 245
+	region.set_data(bounds.size.x, bounds.size.y, false, Image.FORMAT_RGBA8, pixels)
+	img.blit_rect(region, Rect2i(Vector2i.ZERO, bounds.size), bounds.position)
