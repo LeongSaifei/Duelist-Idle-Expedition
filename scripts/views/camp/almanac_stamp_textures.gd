@@ -2,8 +2,10 @@ extends RefCounted
 ## Shared 24×24 stamp textures. The resource stores the atlas regions for each state.
 
 const PACK_PATH := "res://assets/icons/almanac/stamps.tres"
+const Sizes = preload("res://assets/icons/_generated/sizes.gd")
 
 static var _textures: Dictionary = {}
+static var _small_textures: Dictionary = {}
 static var _loaded := false
 
 
@@ -26,6 +28,21 @@ static func resolve(id: String, variant: StringName) -> Texture2D:
 	return texture(id, variant == &"collected", variant == &"current")
 
 
+static func small_texture(id: String, variant: StringName) -> Texture2D:
+	var base := resolve(id, variant) as AtlasTexture
+	if base == null:
+		return null
+	var key := "%s/%s" % [id, variant]
+	if not _small_textures.has(key):
+		var tile := AtlasTexture.new()
+		tile.atlas = Sizes.ALMANAC_STAMPS_SMALL
+		var slot := Vector2i(base.region.position) / 24
+		tile.region = Rect2(Vector2(slot * 14), Vector2(14, 14))
+		tile.filter_clip = true
+		_small_textures[key] = tile
+	return _small_textures[key]
+
+
 static func _get_texture(key: String) -> Texture2D:
 	if not _loaded:
 		_loaded = true
@@ -37,6 +54,7 @@ static func _get_texture(key: String) -> Texture2D:
 
 static func clear_cache() -> void:
 	_textures = {}
+	_small_textures.clear()
 	_loaded = false
 
 static func _static_init() -> void:

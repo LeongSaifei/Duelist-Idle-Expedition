@@ -1,0 +1,79 @@
+{
+  "palette": {
+    "N": "253247",
+    "B": "415c71",
+    "O": "826b46",
+    "Y": "ffd17e",
+    "W": "fff1c8",
+    "G": "d7e598",
+    "A": "aee1e8",
+    "F": "c57a62",
+    "R": "9f4832"
+  },
+  "tiles": {
+    "occasions:summer_matsuri/collected": [
+      "..............",
+      "..RRRRRRRRRR..",
+      ".RNNNNYNNNNNR.",
+      ".RNNNNYNNANNR.",
+      ".RNNNNYNANNNR.",
+      ".RNYYYWYYYNNR.",
+      ".RNNNANYNNNNR.",
+      ".RNNNANYNNNNR.",
+      ".RNNNNNYNNNNR.",
+      ".RNNNNNNFNNNR.",
+      ".RNNFNNNFNNNR.",
+      ".RNNNRRRRNNNR.",
+      "..RRRRRRRRRR..",
+      ".............."
+    ],
+    "occasions:lantern_night/collected": [
+      "..............",
+      "..OOOOOOOOOO..",
+      ".ONNNNNNNNNNO.",
+      ".ONOONNNOONNO.",
+      ".ORYYRNRYYRNO.",
+      ".ORYWRNRYWRNO.",
+      ".ORYYRNRYYRNO.",
+      ".ONRRNNNRRNNO.",
+      ".ONNNNNNNNNNO.",
+      ".ONNNNOONNNNO.",
+      ".ONNNRWWRNNNO.",
+      ".ONNNRYYRNNNO.",
+      "..OOOOOOOOOO..",
+      ".............."
+    ],
+    "phenomena:fireflies/collected": [
+      "..............",
+      "..BBBBBBBBBB..",
+      ".BNNNNNNNNNNB.",
+      ".BNBNNNNNNNBB.",
+      ".BBGBNNNNNBNB.",
+      ".BBWGNNNGNNNB.",
+      ".BNNBNNGWBNNB.",
+      ".BNNNNNBGNNNB.",
+      ".BNNNNNNNNNNB.",
+      ".BNNGNNNNNNGB.",
+      ".BNGWBNNNNGBB.",
+      ".BNNBGNNBNGWB.",
+      "..BBBBBBBBBB..",
+      ".............."
+    ],
+    "phenomena:meteors/collected": [
+      "..............",
+      "..BBBBBBBBBB..",
+      ".BNNNNNNNANNB.",
+      ".BNNNNNNANNNB.",
+      ".BNNNNNANNNBB.",
+      ".BNNNNAWNNNNB.",
+      ".BNNNAWWNNNNB.",
+      ".BNNAWNNNNNNB.",
+      ".BNNNANNANNNB.",
+      ".BNBNNNAWNNNB.",
+      ".BNNNNAWNNNNB.",
+      ".BNNNANNNNNNB.",
+      "..BBBBBBBBBB..",
+      ".............."
+    ]
+  }
+}

@@ -6,7 +6,7 @@
 
 ## 岁时卷印章
 
-[PNG 图集](stamps.png) 与 [Godot 资源表](stamps.tres) 配套使用。岁时卷左页、右页特写和部分营地时令通知复用这套 `24 × 24` 印章，均采用近邻采样。当前 144 个状态引用共用 134 个图集格。
+[PNG 图集](stamps.png) 与 [Godot 资源表](stamps.tres) 配套使用。岁时卷左页、右页特写和部分营地时令通知复用这套 `24 × 24` 印章。当前 144 个状态引用共用 134 个图集格。14 像素档编译到共享图集，保留未收录印章的淡墨透明度。夜景中需要简化的印面按条目 ID 和状态维护在 [14 像素稿](sizes/stamps-14.json)。
 
 [素材生成脚本](../../../tools/icons/build_almanac_stamps.gd) 可将图集拆成独立 PNG，再把改好的原图打包。首次运行前先导入项目，从仓库根目录执行：
 
@@ -30,7 +30,7 @@ Godot --headless --path . --script tools/icons/build_almanac_stamps.gd -- \
   --build .local/outputs/almanac-stamps/source .local/outputs/almanac-stamps/build
 ```
 
-确认临时输出后，将 `stamps.png` 和 `stamps.tres` 一起替换到本目录。保留现有 `stamps.png.import`，重新导入 Godot，然后打开岁时卷检查左卡和右页。拆图输出与检查文件留在 `.local/`。再次拆图时使用新目录，以保留已经修改的原图。
+确认临时输出后，将 `stamps.png` 和 `stamps.tres` 一起替换到本目录。保留现有 `stamps.png.import`，运行 `python3 tools/icons/build_icon_index.py --rebuild-sizes`，重新导入 Godot，再检查小档印面及岁时卷左卡和右页。拆图输出与检查文件留在 `.local/`。再次拆图时使用新目录，以保留已经修改的原图。
 
 导出前的程序化画法和原始导出脚本见 [生成源码归档](../../../archive/ui/almanac_stamp_generators_20261128/README.md)。
 

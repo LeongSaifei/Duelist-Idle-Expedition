@@ -3,6 +3,7 @@ from collections import defaultdict
 from hashlib import sha256
 import json
 from pathlib import Path
+import re
 import xml.etree.ElementTree as ET
 
 from PIL import Image, ImageDraw
@@ -37,7 +38,7 @@ def axis_weights(source, target):
                for i in range(left // target, (right - 1) // target + 1)]
 
 
-def fit(source, size):
+def fit(source, size, *, preserve_translucent=False):
     """Draw a hard palette pixel from area coverage, with extra weight on narrow ink."""
     if size % source.width == 0 and size % source.height == 0:
         return source.resize((size, size), Image.Resampling.NEAREST)
@@ -46,6 +47,7 @@ def fit(source, size):
     target = image.load()
     cols, rows = list(axis_weights(source.width, size)), list(axis_weights(source.height, size))
     area = source.width * source.height
+    ink_limit = 150 if preserve_translucent else 90
     for y, ys in enumerate(rows):
         for x, xs in enumerate(cols):
             colors = defaultdict(int)
@@ -55,9 +57,9 @@ def fit(source, size):
                     color = source_pixels[sx, sy]
                     if color[3] == 0:
                         continue
-                    weight = xw * yw * color[3]
+                    weight = xw * yw * (255 if preserve_translucent else color[3])
                     coverage += weight
-                    colors[color] += weight * (5 if max(color[:3]) < 90 else 4)
+                    colors[color] += weight * (5 if max(color[:3]) < ink_limit else 4)
             if coverage * 3 >= area * 255:
                 target[x, y] = max(colors, key=colors.get)
     return image
@@ -97,6 +99,44 @@ def compile_display_packs(target, sources, source):
                 normals[str(size)] = sha256(output.read_bytes()).hexdigest()
         result[group] = {"atlases": atlases, "normals": normals, "cells": cells}
     return result
+
+
+def compile_small_stamps(target, sources, source):
+    # Keep the original slot numbering shared by all three stamp states.
+    sheet = source(ROOT / "almanac/stamps.png")
+    tile, size = 24, 14
+    columns, rows = sheet.width // tile, sheet.height // tile
+    atlas = Image.new("RGBA", (columns * size, rows * size))
+    for y in range(rows):
+        for x in range(columns):
+            left, top = x * tile, y * tile
+            frame = sheet.crop((left, top, left + tile, top + tile))
+            atlas.paste(fit(frame, size, preserve_translucent=True), (x * size, y * size))
+
+    table_path = "almanac/stamps.tres"
+    overrides_path = "almanac/sizes/stamps-14.json"
+    for name in (table_path, overrides_path):
+        sources[name] = sha256((ROOT / name).read_bytes()).hexdigest()
+    table = (ROOT / table_path).read_text()
+    keys = dict(re.findall(r'^"([^"]+)": SubResource\("([^"]+)"\)', table, re.M))
+    regions = {name: (int(x), int(y)) for name, x, y in re.findall(
+        r'\[sub_resource type="AtlasTexture" id="([^"]+)"\]\natlas = [^\n]+\nregion = Rect2\((\d+), (\d+), 24, 24\)',
+        table)}
+    overrides = read(ROOT / overrides_path)
+    palette = {token: tuple(bytes.fromhex(color)) for token, color in overrides["palette"].items()}
+    palette["."] = (0, 0, 0, 0)
+    slots = set()
+    for key, pixels in overrides["tiles"].items():
+        x, y = regions[keys[key]]
+        if (x, y) in slots or len(pixels) != size or any(len(row) != size for row in pixels):
+            raise ValueError(f"{key}: expected a single {size} × {size} override per stamp slot.")
+        slots.add((x, y))
+        frame = Image.new("RGBA", (size, size))
+        frame.putdata([palette[token] for row in pixels for token in row])
+        atlas.paste(frame, (x // tile * size, y // tile * size))
+    path = target / "almanac-stamps-14.png"
+    atlas.save(path, optimize=True)
+    return sha256(path.read_bytes()).hexdigest()
 
 
 def main():
@@ -183,7 +223,9 @@ def main():
         atlas.save(path, optimize=True)
         item_output[str(size)] = sha256(path.read_bytes()).hexdigest()
     display = compile_display_packs(target, sources, source)
-    manifest = {"entries": entries, "sources": sources, "atlases": output, "items": item_output, "display": display}
+    stamps = compile_small_stamps(target, sources, source)
+    manifest = {"entries": entries, "sources": sources, "atlases": output, "items": item_output,
+                "display": display, "almanac-stamps-14.png": stamps}
     (target / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
     project = ROOT.parent.parent
     preview = project / ".local/artifacts/icon-sizes.png"

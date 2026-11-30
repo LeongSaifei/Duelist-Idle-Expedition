@@ -1323,9 +1323,8 @@ static func occasion_stamp_texture(occ_id: String, collected: bool, size_px := 4
 
 
 ## Shared calendar tags and occasion badges use the packaged 14×14 PNGs.
-static func calendar_icon_texture(id: String, size_px := 0) -> Texture2D:
-	var key := "almanac/" + id
-	return UIIcons.texture_at(key, size_px) if size_px > 0 else UIIcons.texture(key)
+static func calendar_icon_texture(id: String, size_px := 14) -> Texture2D:
+	return UIIcons.texture_at("almanac/" + id, size_px)
 
 
 static func solar_term_stamp_texture(season: int, size_px := 26) -> Texture2D:

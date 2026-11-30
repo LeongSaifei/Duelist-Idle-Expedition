@@ -15,6 +15,8 @@ const RESOURCE_ALIASES := Index.RESOURCE_ALIASES
 static var _sized_textures := {}
 static var _atlas_images := {}
 static var _text_sizes := {}
+static var _usage_path := ""
+static var _usage := {}
 
 const ACHIEVEMENT_CATEGORY_IDS := {
 	AchievementContract.STAGE_ALL: "achievements/achievement_all",
@@ -81,17 +83,18 @@ static func text_texture(id: String, font_size: int, surface: StringName = &"lig
 	var source := text_source_size(id, font_size, variant)
 	if source == 0:
 		return null
-	var base := texture_at(id, source, surface, variant)
-	return _fit_texture(base, Vector2i.ONE * font_size)
+	var extent := Vector2i.ONE * font_size
+	var result := _fit_texture(_texture_at(id, Vector2i.ONE * source, surface, variant), extent)
+	if not _usage_path.is_empty() and result != null:
+		_record_usage(id, extent, surface, variant, source)
+	return result
 
 
 static func fitting_size(id: String, available: float) -> int:
 	var best := 0
-	for pattern in Sizes.SPECIALTY:
-		if id.match(pattern):
-			for size in Sizes.SPECIALTY[pattern]:
-				if size is int and size <= available:
-					best = maxi(best, size)
+	for size: int in Sizes.TEXT_SOURCE_SIZES.get(id, []):
+		if size <= available:
+			best = maxi(best, size)
 	return best
 
 
@@ -138,6 +141,13 @@ static func _item_id_at(id: String, variant: StringName) -> String:
 ## Resolve the artwork for a logical pixel size before assigning it to a control.
 static func texture_at(id: String, size: Variant, surface: StringName = &"light", variant: StringName = &"default") -> Texture2D:
 	var extent := _extent(size)
+	var result := _texture_at(id, extent, surface, variant)
+	if not _usage_path.is_empty() and result != null:
+		_record_usage(id, extent, surface, variant)
+	return result
+
+
+static func _texture_at(id: String, extent: Vector2i, surface: StringName, variant: StringName) -> Texture2D:
 	var logical := _size_key(extent)
 	var key := _symbol(id)
 	var general := variant != &"inventory" and _has_general_size(key, extent)
@@ -154,12 +164,29 @@ static func texture_at(id: String, size: Variant, surface: StringName = &"light"
 	elif Sizes.DISPLAY_CELLS.has(id):
 		var cell: Array = Sizes.DISPLAY_CELLS[id]
 		result = _atlas_cell(Sizes.DISPLAY_ATLASES["%s/%s" % [cell[0], logical]], cell[1], extent.x)
+	elif id.begins_with("expedition/team_banner_") and variant == &"default" and extent.x <= 24:
+		var art_id := "expedition/team_a" if id.ends_with("_0") else "expedition/team_b"
+		var atlas := _texture_at(art_id, extent, surface, variant)
+		# The atlas cell also has independent callers. Retain its metadata.
+		result = atlas.duplicate() as Texture2D
+		_sized_textures[cache_key] = _tag_icon(result, id, variant, extent)
+		return result
 	elif Index.SIZED_PROVIDER_IDS.has(id):
 		var provider = Index.PROVIDERS[Index.PROVIDER_IDS[id]]
-		return _tag_icon(provider.icon_texture_at(id.get_slice("/", 1), extent.x, surface, variant), id, variant, extent)
+		result = provider.icon_texture_at(id.get_slice("/", 1), extent.x, surface, variant)
+		if id.begins_with("expedition/team_banner_") and variant == &"default":
+			result = IconSurface.get_icon(id, result, surface)
+		_sized_textures[cache_key] = _tag_icon(result, id, variant, extent)
+		return result
 	else:
 		var item_id := _item_id_at(id, variant)
 		var item_key := item_id.get_slice("/", 1)
+		if item_id.begins_with("keepsakes/"):
+			var keepsake: Texture2D = Index.PROVIDERS.keepsakes.small_texture(item_key, extent.x, surface)
+			if keepsake != null:
+				return _tag_icon(keepsake, id, variant, extent)
+		if id.begins_with("almanac/") and id.contains(":") and extent.x == 14:
+			return _tag_icon(Stamps.small_texture(id.get_slice("/", 1), variant), id, variant, extent)
 		if item_id.begins_with("items/") and Index.ITEM_SLOTS.has(item_key) and Sizes.ITEMS.has(logical):
 			result = _atlas_cell(Sizes.ITEMS[logical], Index.ITEM_SLOTS[item_key], extent.x)
 		else:
@@ -208,13 +235,7 @@ static func item_at(id: String, size: int, surface: StringName = &"light") -> Te
 
 
 static func team_banner(team: int, size: int, active := true, surface: StringName = &"light") -> Texture2D:
-	var id := "expedition/team_banner_%d" % team
-	if not active:
-		return texture_at(id, size, surface, &"inactive")
-	var art_id := "expedition/team_a" if team == 0 else "expedition/team_b"
-	if _has_general_size(_symbol(art_id), Vector2i.ONE * size):
-		return texture_at(art_id, size, surface)
-	return adapt_procedural(id, texture(art_id, surface), size)
+	return texture_at("expedition/team_banner_%d" % team, size, surface, &"default" if active else &"inactive")
 
 
 static func moon_phase(phase: float, size: int, on_dark := false) -> Texture2D:
@@ -296,9 +317,39 @@ static func _fit_texture(base: Texture2D, extent: Vector2i) -> Texture2D:
 
 static func _static_init() -> void:
 	preload("res://scripts/services/cache_registry.gd").register(clear_cache)
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("--icon-size-audit="):
+			_usage_path = argument.trim_prefix("--icon-size-audit=")
+
+
+static func _record_usage(id: String, extent: Vector2i, surface: StringName, variant: StringName, source := 0) -> void:
+	if not id.contains("/"):
+		var qualified = Index.QUALIFIED_SYMBOLS.find_key(_symbol(id))
+		if qualified != null:
+			id = qualified
+		else:
+			var item_id := _item_id_at(id, variant)
+			if not item_id.is_empty():
+				id = item_id
+	var key := "%s|%s|%s|%s|%s" % [id, _size_key(extent), variant, surface, source]
+	if not _usage.has(key):
+		_usage[key] = {"id": id, "size": _size_key(extent), "variant": String(variant),
+			"surface": String(surface), "text_source": source, "requests": 0}
+	_usage[key]["requests"] += 1
+
+
+static func _write_usage() -> void:
+	if _usage_path.is_empty() or _usage.is_empty():
+		return
+	var file := FileAccess.open(_usage_path, FileAccess.WRITE)
+	if file == null:
+		push_error("Cannot write icon size audit: " + _usage_path)
+		return
+	file.store_string(JSON.stringify(_usage.values(), "\t") + "\n")
 
 
 static func clear_cache() -> void:
+	_write_usage()
 	_sized_textures.clear()
 	_atlas_images.clear()
 	_text_sizes.clear()

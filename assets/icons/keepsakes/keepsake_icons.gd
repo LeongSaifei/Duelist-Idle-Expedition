@@ -15,6 +15,8 @@ const GOLD := Color("d9ad52")
 const GOLD_HI := Color("f7dc8e")
 
 static var _cache := {}
+static var _small_cache := {}
+const SMALL_SHAPES := ["abacus", "cat_bell", "fan", "hairpin", "key"]
 
 
 static func has_icon(icon_id: String) -> bool:
@@ -41,6 +43,78 @@ static func texture(icon_id: String) -> ImageTexture:
 	var tex := ImageTexture.create_from_image(img)
 	_cache[icon_id] = tex
 	return tex
+
+
+static func small_texture(icon_id: String, size: int, surface: StringName) -> Texture2D:
+	if size > 22:
+		return null
+	var key := "%s:%d" % [icon_id, size]
+	if not _small_cache.has(key):
+		var entry := Keepsakes.keepsake_of_id(icon_id)
+		var shape := String(entry.get("shape", ""))
+		if shape not in SMALL_SHAPES:
+			_small_cache[key] = null
+			return null
+		var art := _render_small(shape, size, Color(String(entry.pal_main)), Color(String(entry.pal_trim)))
+		_small_cache[key] = ImageTexture.create_from_image(art)
+	var base: Texture2D = _small_cache[key]
+	if base == null or surface in [&"", &"light"]:
+		return base
+	return preload("res://scripts/views/shared/icon_surface.gd").get_icon("item::" + icon_id, base, &"dark_color" if surface == &"dark" else surface)
+
+
+static func _render_small(shape: String, size: int, main: Color, trim: Color) -> Image:
+	var art := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	var mid := size / 2
+	var radius := mid - 3
+	PixelPainter.ellipse(art, mid, size - 3, radius, 1, Color(0.06, 0.04, 0.02, 0.30))
+	match shape:
+		"abacus":
+			var left := mid - radius
+			art.fill_rect(Rect2i(left, mid - 4, radius * 2, 9), INK)
+			art.fill_rect(Rect2i(left + 1, mid - 3, radius * 2 - 2, 7), WOOD_DK)
+			for column in range(4):
+				var x := left + 2 + roundi(column * (radius * 2 - 5) / 3.0)
+				art.fill_rect(Rect2i(x, mid - 3, 1, 7), WOOD_HI)
+				art.set_pixel(x, mid - 2, main.lightened(0.22))
+				art.set_pixel(x, mid + 1 + column % 2, trim)
+				art.set_pixel(x, mid + 3, main.lightened(0.22))
+			art.fill_rect(Rect2i(left + 1, mid - 1, radius * 2 - 2, 1), INK)
+		"cat_bell":
+			art.fill_rect(Rect2i(mid - 4, mid - 5, 9, 2), main)
+			PixelPainter.ellipse(art, mid, mid + 1, radius - 1, 5, INK)
+			PixelPainter.ellipse(art, mid, mid + 1, radius - 2, 4, trim)
+			art.fill_rect(Rect2i(mid - 3, mid - 1, 2, 1), WASHI_HI)
+			art.fill_rect(Rect2i(mid - 3, mid + 2, 7, 1), INK)
+			art.set_pixel(mid, mid + 3, INK)
+		"fan":
+			for row in range(6):
+				var width := radius * 2 - 2 * absi(row - 2)
+				var left := mid - width / 2
+				var y := mid - 6 + row
+				art.fill_rect(Rect2i(left, y, width, 1), INK)
+				if row > 0 and row < 5:
+					art.fill_rect(Rect2i(left + 1, y, width - 2, 1), trim if row == 1 else main)
+					art.set_pixel(mid, y, trim)
+			art.fill_rect(Rect2i(mid - 1, mid - 1, 3, 5), INK)
+			art.fill_rect(Rect2i(mid, mid - 1, 1, 4), WOOD_HI)
+		"hairpin":
+			for step in range(radius + 2):
+				art.fill_rect(Rect2i(mid - radius + step, mid + radius - step - 1, 2, 2), INK)
+				art.set_pixel(mid - radius + step, mid + radius - step - 1, WOOD_HI)
+			PixelPainter.ellipse(art, mid + 3, mid - 3, 4, 4, INK)
+			PixelPainter.ellipse(art, mid + 3, mid - 3, 3, 3, main)
+			art.fill_rect(Rect2i(mid + 2, mid - 4, 2, 2), trim)
+			art.fill_rect(Rect2i(mid + 5, mid, 1, 4), trim)
+		"key":
+			PixelPainter.ellipse(art, mid - 3, mid - 1, 4, 4, INK)
+			PixelPainter.ellipse(art, mid - 3, mid - 1, 3, 3, main)
+			art.fill_rect(Rect2i(mid - 4, mid - 2, 2, 2), Color.TRANSPARENT)
+			art.fill_rect(Rect2i(mid, mid - 2, radius, 3), INK)
+			art.fill_rect(Rect2i(mid, mid - 1, radius - 1, 1), trim)
+			art.fill_rect(Rect2i(mid + radius - 1, mid + 1, 1, 3), INK)
+			art.fill_rect(Rect2i(mid + radius - 3, mid + 1, 1, 2), INK)
+	return art
 
 
 static func _render_icon(shape: String, main_c: Color, trim_c: Color) -> Image:
@@ -228,4 +302,5 @@ static func _static_init() -> void:
 
 
 static func clear_cache() -> void:
+	_small_cache.clear()
 	_cache.clear()

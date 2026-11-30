@@ -3,12 +3,17 @@ extends RefCounted
 ## Four seasonal emblems for the camp bar, independent of the collected stamps.
 static var _textures := {}
 
-static func texture(season: int) -> Texture2D:
-	if not _textures.has(season):
+static func texture(season: int, size := 16) -> Texture2D:
+	var key := Vector2i(season, size)
+	if not _textures.has(key):
 		var painter = new()
-		painter._paint(season)
-		_textures[season] = ImageTexture.create_from_image(painter.image)
-	return _textures[season]
+		painter.image = Image.create(size, size, false, Image.FORMAT_RGBA8)
+		if size < 16 and season == 3:
+			painter._paint_small_snowflake(size)
+		else:
+			painter._paint(season)
+		_textures[key] = ImageTexture.create_from_image(painter.image)
+	return _textures[key]
 
 static func clear_cache() -> void:
 	_textures.clear()
@@ -16,11 +21,24 @@ static func clear_cache() -> void:
 static func _static_init() -> void:
 	preload("res://scripts/services/cache_registry.gd").register(clear_cache)
 
-var image := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+var image: Image
 const INK := Color("2e231b")
 
 func _px(x: int, y: int, w: int, h: int, color: Color) -> void:
-	image.fill_rect(Rect2i(x, y, w, h), color)
+	var scale := image.get_width() / 16.0
+	var start := Vector2i((Vector2(x, y) * scale).round())
+	var end := Vector2i((Vector2(x + w, y + h) * scale).round())
+	image.fill_rect(Rect2i(start, (end - start).max(Vector2i.ONE)), color)
+
+func _paint_small_snowflake(size: int) -> void:
+	var ice := Color("5e8ca0")
+	var core := size / 2 - 1
+	image.fill_rect(Rect2i(1, core, size - 2, 2), ice)
+	image.fill_rect(Rect2i(core, 1, 2, size - 2), ice)
+	for y: int in [2, size - 4]:
+		for x: int in [2, size - 4]:
+			image.fill_rect(Rect2i(x, y, 2, 2), ice)
+	image.fill_rect(Rect2i(core, core, 2, 2), Color("b9dce6"))
 
 func _paint(season: int) -> void:
 	match season:

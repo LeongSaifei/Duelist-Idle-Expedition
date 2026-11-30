@@ -119,9 +119,12 @@ def main() -> int:
     parser.add_argument("--static", action="store_true", help="Run only Python static gates.")
     parser.add_argument("--full", action="store_true", help="Run full regression suite including test_runner.gd and asset/import checks.")
     parser.add_argument("--native", action="store_true", help="Run native mouse and keyboard smoke plus startup timings on the local desktop.")
+    parser.add_argument("--icon-size-audit-dir", type=Path, help="Write native icon size captures and the combined CSV to this folder.")
     args = parser.parse_args()
     if args.static and args.native:
         parser.error("--native requires the Godot runtime")
+    if args.icon_size_audit_dir and not args.native:
+        parser.error("--icon-size-audit-dir requires --native")
 
     with ExitStack() as stack:
         project = None if args.static else _isolated_project(stack)
@@ -168,10 +171,23 @@ def _run_gates(args: argparse.Namespace, project: Path | None) -> int:
         if args.native:
             native = [godot, "--path", str(project)]
             smoke = native + ["--", "--smoke-test"]
+            mouse_args, keyboard_args = smoke, smoke + ["--keyboard-smoke"]
+            if args.icon_size_audit_dir:
+                audit_dir = args.icon_size_audit_dir.resolve()
+                audit_dir.mkdir(parents=True, exist_ok=True)
+                mouse_capture = audit_dir / "native-mouse.json"
+                keyboard_capture = audit_dir / "native-keyboard.json"
+                for capture in [mouse_capture, keyboard_capture]:
+                    capture.unlink(missing_ok=True)
+                mouse_args = mouse_args + [f"--icon-size-audit={mouse_capture}"]
+                keyboard_args = keyboard_args + [f"--icon-size-audit={keyboard_capture}"]
             steps.extend([
-                ("native_mouse", smoke, ("UI FAILED", "SCRIPT ERROR", "UI_SMOKE_TIMEOUT")),
-                ("native_keyboard", smoke + ["--keyboard-smoke"], ("UI FAILED", "SCRIPT ERROR", "UI_SMOKE_TIMEOUT")),
+                ("native_mouse", mouse_args, ("UI FAILED", "SCRIPT ERROR", "UI_SMOKE_TIMEOUT")),
+                ("native_keyboard", keyboard_args, ("UI FAILED", "SCRIPT ERROR", "UI_SMOKE_TIMEOUT")),
             ])
+            if args.icon_size_audit_dir:
+                steps.append(("icon_size_report", [py, "tools/icons/report_icon_sizes.py", str(mouse_capture),
+                    str(keyboard_capture), "--output", str(audit_dir / "icon-size-usage.csv")], ()))
 
     failed: list[str] = []
     total_t = 0.0

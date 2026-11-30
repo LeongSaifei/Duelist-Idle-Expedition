@@ -63,9 +63,16 @@ func run(tree: SceneTree, check: Callable) -> void:
 		for team in [0, 1]:
 			var active := Icons.team_banner(team, extent)
 			var inactive := Icons.team_banner(team, extent, false)
-			check.call(active.get_size() == Vector2.ONE * extent and inactive.get_size() == active.get_size()
+			check.call(active == Icons.texture_at("expedition/team_banner_%d" % team, extent)
+				and active.get_size() == Vector2.ONE * extent and inactive.get_size() == active.get_size()
 				and active.get_image().get_data() != inactive.get_image().get_data(),
-				"both flag states are drawn directly at %d px" % extent)
+				"the same team ID supplies both flag states at %d px" % extent)
+	var stamp := Icons.texture_at("almanac/occasions:hanami", 14, &"light", &"unseen")
+	check.call(stamp is AtlasTexture and stamp.get_size() == Vector2(14, 14)
+		and stamp.get_image().get_used_rect().has_area()
+		and Icons.supports_size("almanac/occasions:hanami", 24, &"unseen")
+		and Icons.supports_size("expedition/region_crest_0", 18),
+		"the small stamp retains its faded mark and both native sizes are registered")
 	for extent in [10, 12, 13]:
 		check.call(Icons.moon_phase(0.5, extent).get_size() == Vector2.ONE * extent
 			and Icons.moon_phase(0.0, extent, true).get_size() == Vector2.ONE * extent,

@@ -1,4 +1,5 @@
 {
+  "almanac-stamps-14.png": "9f73f8e6113e14a640ad1ca54a79409541d4eeab599920c443669c1ce1268aab",
   "atlases": {
     "12": "11919aa9554bbdb6107f99f16f81c3650b015fdafde451ce4801e8a11f8cf20e",
     "14": "aea5f97a78bf7ce5a0faa99342095c508c2d2d507730326a975e2b0e44cf7bd1",
@@ -1760,6 +1761,9 @@
     "achievements/synoptic_spells_all.png": "35abbd5ac23326229febcf4b5885bdab55b7923d763d7269989f8002570d4583",
     "achievements/weather_12.png": "f9e2ec42bce06970c6aaed659bda8e8d3fa4677d80fd66726ebda19a95a9a354",
     "achievements/weather_6.png": "7d82b1034ef574c497ec2215c7426254c7f20ce02381e3da12c76a9e21a3cbe7",
+    "almanac/sizes/stamps-14.json": "39ef63c56281dd9ee9591e90816982b91248d5737ae6d0b4fb2074f3878e9a3d",
+    "almanac/stamps.png": "eb55bc6334cb5afa68fbe32d9f4cc94fe6f09ca5ff7ff8b1d27d9930021ce397",
+    "almanac/stamps.tres": "14f13b630b663a47866eec138b2abb4a6ac9eb14f8cae6e8490b967026671172",
     "camp/almanac/hover.png": "68f496c2bd6934042b8bf6fad6b2dafb1aee5fc0b3f896dba9730b3ca14a0cc6",
     "camp/almanac/icon.json": "c228231ec1cb8b0596fe4976fea91b7a1c6fd04a889821379a02f2fc16ed2d11",
     "camp/almanac/icon.svg": "e83237c8c219ee908f1c30b45041d422d8ef5949533165fa5f7154e333a1f819",

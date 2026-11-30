@@ -45,17 +45,22 @@ static func icon_texture(key: String, surface: StringName, variant: StringName) 
 static func icon_texture_at(key: String, size: int, surface: StringName, variant: StringName) -> Texture2D:
 	if key == "teru_bozu_0":
 		return LunarIcons.prayer(String(variant), size)
-	return LunarIcons.moon(int(key.trim_prefix("moon_phase_")), size, surface not in [&"", &"light"])
+	var on_dark := surface not in [&"", &"light"]
+	if key.begins_with("moon_phase_"):
+		return LunarIcons.moon(int(key.trim_prefix("moon_phase_")), size, on_dark)
+	if key.begins_with("season_"):
+		return preload("res://assets/icons/almanac/season_emblem.gd").texture(int(key.trim_prefix("season_")), size)
+	return texture_for(int(key.trim_prefix("weather_")), variant == &"night", on_dark, size)
 
-static func texture_for(kind: int, at_night: bool, bright_ink: bool) -> Texture2D:
-	var key := Vector3i(kind, int(at_night), int(bright_ink))
+static func texture_for(kind: int, at_night: bool, bright_ink: bool, size := 16) -> Texture2D:
+	var key := Vector3i(kind, int(at_night) * 2 + int(bright_ink), size)
 	if not _textures.has(key):
 		var painter = new()
 		painter.weather = kind
 		painter.night = at_night
 		painter.bright = bright_ink
-		painter._image = Image.create(16, 16, false, Image.FORMAT_RGBA8)
-		painter._paint(1.0, Vector2.ZERO)
+		painter._image = Image.create(size, size, false, Image.FORMAT_RGBA8)
+		painter._paint(size / 16.0, Vector2.ZERO)
 		_textures[key] = ImageTexture.create_from_image(painter._image)
 	return _textures[key]
 
@@ -66,7 +71,9 @@ static func _static_init() -> void:
 	preload("res://scripts/services/cache_registry.gd").register(clear_cache)
 
 func _px(x: int, y: int, w: int, h: int, col: Color, u: float, o: Vector2, raw := false) -> void:
-	_image.fill_rect(Rect2i(x, y, w, h), col if raw else _ink(col))
+	var start := Vector2i((o + Vector2(x, y) * u).round())
+	var end := Vector2i((o + Vector2(x + w, y + h) * u).round())
+	_image.fill_rect(Rect2i(start, (end - start).max(Vector2i.ONE)), col if raw else _ink(col))
 
 
 func _ink(color: Color) -> Color:
@@ -77,6 +84,9 @@ func _ink(color: Color) -> Color:
 	return color.lightened(0.55)
 
 func _paint(u: float, o: Vector2) -> void:
+	if u < 1.0 and weather in [2, 4, 5, 6, 7, 8, 10, 11, 15, 16]:
+		_paint_small_precipitation(u, o)
+		return
 	match weather:
 		0:
 			_sky_body(4, 4, true, u, o)
@@ -174,6 +184,35 @@ func _paint(u: float, o: Vector2) -> void:
 					for pt in [[4, 11], [8, 13], [11, 11]]:
 						_px(pt[0], pt[1], 2, 2, ICE, u, o)
 						_px(pt[0], pt[1], 1, 1, ICE_HI, u, o)
+
+func _paint_small_precipitation(u: float, o: Vector2) -> void:
+	if weather == 15:
+		_sky_body(1, 0, false, u, o)
+		_cloud(3, 2, false, u, o)
+	else:
+		_cloud(2, 0, weather not in [2, 4], u, o)
+	var size := _image.get_width()
+	var center := size / 2
+	var row := size - 4
+	match weather:
+		2, 5, 6, 7, 15, 16:
+			var drops: Array = {2: [center], 5: [center - 3], 6: [center - 4, center, center + 4],
+				7: [center - 2, center + 2], 15: [center - 2, center + 2], 16: [center - 3]}[weather]
+			for x: int in drops:
+				_px(x, row, 1, 2, GOLD if weather == 15 and x > center else RAIN, 1.0, o)
+				_px(x - 1, row + 2, 2, 1, GOLD if weather == 15 and x > center else RAIN, 1.0, o)
+		8:
+			for dx: int in [-3, 0, 3]:
+				_px(center + dx - 1, row + (1 if dx == 0 else 0), 2, 2, ICE, 1.0, o)
+	if weather in [4, 11, 16]:
+		var flakes: Array = {4: [center], 11: [center - 3, center + 3], 16: [center + 2]}[weather]
+		for x: int in flakes:
+			_px(x - 1, row + 1, 3, 1, ICE, 1.0, o)
+			_px(x, row, 1, 3, ICE, 1.0, o)
+			_px(x, row + 1, 1, 1, ICE_HI, 1.0, o)
+	if weather in [5, 10]:
+		_bolt(10 if weather == 5 else 6, 10, u, o)
+
 
 func _sky_body(x: int, y: int, full: bool, u: float, o: Vector2) -> void:
 	if night:

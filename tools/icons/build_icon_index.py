@@ -202,6 +202,10 @@ def build_sizes(root, catalog, directory):
         for size, digest in manifest[group].items():
             if sha256((generated / f"{prefix}{size}.png").read_bytes()).hexdigest() != digest:
                 raise ValueError(f"{group} {size}: generated size atlas was modified.")
+    stamp_atlas = "almanac-stamps-14.png"
+    stamp_sources = {"almanac/stamps.png", "almanac/stamps.tres", "almanac/sizes/stamps-14.json"}
+    if not stamp_sources <= tracked or sha256((generated / stamp_atlas).read_bytes()).hexdigest() != manifest.get(stamp_atlas):
+        raise ValueError("Almanac stamps: regenerate the 14 px size atlas.")
     rows = {key: str(value["row"]) for key, value in manifest["entries"].items()}
     by_image = {info["source"]: manifest["entries"][key]["sizes"] for key, info in common.items()}
     displays, display_atlases, landmark_normals = {}, {}, {}
@@ -258,6 +262,7 @@ def build_sizes(root, catalog, directory):
                           for key, entry in manifest["entries"].items() if len(entry["sizes"]) > len(policy["general_sizes"])})
         + table("GENERAL", {size: preload(f"_generated/sizes/{size}.png") for size in manifest["atlases"]})
         + table("ITEMS", {size: preload(f"_generated/sizes/items-{size}.png") for size in manifest["items"]})
+        + f"const ALMANAC_STAMPS_SMALL := {preload('_generated/sizes/' + stamp_atlas)}\n"
         + table("DISPLAY_CELLS", displays)
         + table("TEXT_SOURCE_SIZES", {
             id: json.dumps([size for size in entry["sizes"] if isinstance(size, int)])
@@ -361,6 +366,8 @@ def build(root=ROOT, include_sizes=True):
     for family in ["achievements", "almanac", "application"]:
         for path in sorted((root / family).glob("*")):
             if path.suffix not in [".png", ".svg"]:
+                continue
+            if family == "almanac" and path.name == "stamps.png":
                 continue
             key = f"{family}/{path.stem}"
             if (

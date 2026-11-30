@@ -6,11 +6,27 @@
       "count": 17,
       "variants": [
         "night"
+      ],
+      "sizes": [
+        12,
+        14,
+        16,
+        32,
+        48,
+        64
       ]
     },
     {
       "prefix": "season_",
-      "count": 4
+      "count": 4,
+      "sizes": [
+        12,
+        14,
+        16,
+        32,
+        48,
+        64
+      ]
     },
     {
       "prefix": "moon_phase_",
