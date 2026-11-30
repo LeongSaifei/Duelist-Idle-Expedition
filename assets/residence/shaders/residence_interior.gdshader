@@ -1,11 +1,8 @@
 shader_type canvas_item;
 render_mode unshaded;
 
-global uniform vec3 camp_daylight;
-global uniform vec2 camp_precipitation;
-global uniform vec4 camp_celestial;
-global uniform float camp_frost;
 
+#include "res://assets/camp/shaders/interior_window.gdshaderinc"
 uniform float floor_idx = 0.0;
 uniform float tier = 0.0;
 uniform float has_up_stairs = 1.0;
@@ -53,7 +50,7 @@ void fragment() {
 	vec3 beam_col = mix(day_beam_col, dusk_beam_col, twilight * 0.85);
 	beam_col = mix(beam_col, night_beam_col, night * 0.88);
 	float sun_power = mix(0.145, 0.185, max(twilight, low_sun * 0.6)) * (1.0 - rain * 0.50) * smoothstep(-0.04, 0.12, camp_celestial.y);
-	sun_power = mix(sun_power, 0.095 * (0.28 + 0.72 * moon_up), night);
+	sun_power = mix(sun_power, 0.095 * (0.28 + 0.72 * moon_up), night) * camp_window_transmission();
 
 	// Floor plane zone starts at wall_y (176 / 350 = 0.503) down to 0.94
 	float on_floor = smoothstep(0.495, 0.525, q_uv.y) * smoothstep(0.96, 0.89, q_uv.y);
@@ -164,5 +161,5 @@ void fragment() {
 		color += vec3(1.0, 0.90, 0.68) * focus_pool * 0.055 * selection_strength;
 	}
 
-	COLOR = vec4(clamp(color, vec3(0.0), vec3(1.0)), tex.a);
+	COLOR = interior_window(tex, clamp(color, vec3(0.0), vec3(1.0)), UV, (floor_idx < 0.5 ? vec4(192,68,132,94) : (floor_idx < 1.5 ? vec4(218,71,88,88) : vec4(176,64,180,68))), motion_enabled);
 }

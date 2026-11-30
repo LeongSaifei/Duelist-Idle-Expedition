@@ -102,7 +102,7 @@ class NorenValance extends Control:
 		var h := size.y
 		if w < 60.0:
 			return
-		var font: Font = Typography.HEADING
+		var font: Font = Typography.PLAQUE
 		# Soft shadow cast on stall top beneath the noren
 		draw_rect(Rect2(10.0, h - 7.0, w - 20.0, 7.0), Color(0.06, 0.03, 0.02, 0.34))
 		# Bamboo cross-pole with antique brass end-caps

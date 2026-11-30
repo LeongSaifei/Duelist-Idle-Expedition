@@ -3,6 +3,7 @@ shader_type canvas_item;
 // Renders warm paper chochin lantern glows, slanted clerestory daylight/moonlight shafts,
 // subtle dusk tinting, and drifting golden dust motes without breaking crisp pixel density.
 
+#include "res://assets/camp/shaders/interior_window.gdshaderinc"
 uniform float time_sec = 0.0;
 uniform float night_weight : hint_range(0.0, 1.0) = 0.0;
 uniform float dusk_weight : hint_range(0.0, 1.0) = 0.0;
@@ -52,10 +53,10 @@ void fragment() {
 	float sun_strength = (1.0 - night_weight * 0.72);
 	vec3 shaft_col = mix(vec3(1.0, 0.94, 0.78), vec3(0.70, 0.82, 1.0), night_weight);
 	float s1 = smoothstep(70.0, 118.0, px.y) * (1.0 - smoothstep(185.0, 290.0, px.y));
-	float slant1 = px.x - (px.y - 72.0) * 0.28;
+	float slant1 = px.x - (px.y - 72.0) * camp_window_slant();
 	float beam1 = smoothstep(208.0, 224.0, slant1) * (1.0 - smoothstep(336.0, 352.0, slant1));
 	float beam2 = smoothstep(42.0, 56.0, slant1) * (1.0 - smoothstep(148.0, 162.0, slant1));
-	col += shaft_col * (beam1 + beam2 * 0.85) * s1 * (0.095 * sun_strength);
+	col += shaft_col * (beam1 + beam2 * 0.85) * s1 * (0.095 * sun_strength * camp_window_transmission());
 
 	// Subtle drifting golden dust motes inside the light shafts
 	if (motion_enabled > 0.5 && (beam1 + beam2) * s1 > 0.15) {
@@ -73,5 +74,5 @@ void fragment() {
 	float vig = 1.0 - clamp(dot(centered, centered) * 0.22, 0.0, 0.24);
 	col *= vig;
 
-	COLOR = vec4(col, base.a);
+	COLOR = interior_window(base, col, UV, vec4(46,70,302,50), motion_enabled);
 }

@@ -86,6 +86,7 @@ static func _sky_rect(img: Image, x: int, y: int, w: int, h: int, db: int) -> vo
 		for st in [Vector2i(9, 5), Vector2i(24, 9), Vector2i(42, 4), Vector2i(54, 11), Vector2i(16, 15)]:
 			if st.x < w - 2 and st.y < h - 2:
 				PixelPainter.pixel(img, x + st.x, y + st.y, Color("f7f1d7"))
+	InteriorStage.mark_window(img, Rect2i(x, y, w, h), true)
 
 
 static func _draw_exterior_vistas(img: Image, db: int, season: int) -> void:
@@ -160,6 +161,7 @@ static func _draw_exterior_vistas(img: Image, db: int, season: int) -> void:
 	PixelPainter.rect(img, ox, out_ground_y, ow, 3, InteriorStage.shade_environment(Color("73654f"), db, DUSK_TINT, NIGHT_TINT))
 	for gy in range(out_ground_y + 5, FLOOR_Y - 4, 4):
 		PixelPainter.rect(img, ox, gy, ow, 1, InteriorStage.shade_environment(Color("8a7b61"), db, DUSK_TINT, NIGHT_TINT))
+	InteriorStage.mark_window(img, Rect2i(ox, oy, ow, oh))
 
 
 static func _apply_daylight_tint(img: Image, db: int, overlay_mask: Image) -> void:

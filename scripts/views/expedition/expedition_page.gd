@@ -375,7 +375,12 @@ func _position_team_tabs() -> void:
 		return
 	var in_battle := viewing_team >= 0 and team_snaps.has(viewing_team)
 	team_tabs.set_battle_style(in_battle)
-	team_tabs.visible = in_battle and not battle_layer.command_menu_available
+	var viewed: Dictionary = team_snaps.get(viewing_team, {})
+	var has_report := not (viewed.get("settlement", {}) as Dictionary).is_empty()
+	var map_tab: Button = team_tabs.buttons.get(-1)
+	if map_tab != null:
+		map_tab.visible = not has_report
+	team_tabs.visible = in_battle and not battle_layer.command_menu_available and (not has_report or team_snaps.size() > 1)
 	if in_battle:
 		team_tabs.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 		team_tabs.offset_left = 14.0

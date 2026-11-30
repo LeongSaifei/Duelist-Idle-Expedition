@@ -57,6 +57,18 @@ func set_number_size(px: int) -> void:
 	number.add_theme_font_size_override("font_size", px)
 
 
+## Match a heading's size, ink and shadow while keeping the shared level typefaces and spacing.
+func apply_heading_style(heading: Label) -> void:
+	var px := heading.get_theme_font_size("font_size")
+	set_number_size(px)
+	set_ink(heading.get_theme_color("font_color"))
+	for label: Label in [stamp, number, suffix]:
+		label.add_theme_font_size_override("font_size", px)
+		label.add_theme_color_override("font_shadow_color", heading.get_theme_color("font_shadow_color"))
+		for key in [&"shadow_offset_x", &"shadow_offset_y", &"shadow_outline_size"]:
+			label.add_theme_constant_override(key, heading.get_theme_constant(key))
+
+
 func set_ink(ink: Color) -> void:
 	for label: Label in [stamp, number, suffix]:
 		label.add_theme_color_override("font_color", ink)

@@ -213,7 +213,7 @@ func _test_camp_hub_ui(tree: SceneTree, check: Callable) -> void:
 	camp.present(model.snapshot())
 	await tree.process_frame
 	check.call(bool(camp.art.caravan_active), "CampHub UI: caravan day lights up unified 商铺 festive bunting")
-	check.call(camp._courtyard_shop_dot != null and camp._courtyard_shop_dot.visible, "CampHub UI: caravan day shows amber attention dot on 商铺")
+	check.call(camp.find_child("CourtyardShopDot", true, false) == null, "CampHub UI: caravan day keeps the shop plaque clear")
 
 	# Enter Yorozuya as unified 5th Camp sub-room (same RoomTopBar, Esc, Q/E, A/D!)
 	camp.open_shop_station("caravan", true)

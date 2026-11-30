@@ -636,6 +636,7 @@ static func style_eave_tag(btn: Button, active: bool) -> void:
 
 
 static func style_room_charm(btn: Button, active: bool) -> void:
+	btn.add_theme_constant_override("v_separation", 4)
 	btn.add_theme_font_size_override("font_size", 12)
 	_apply_boxes(btn, "room_charm", 5.0, 11.0, 5.0, 5.0, active)
 	btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER

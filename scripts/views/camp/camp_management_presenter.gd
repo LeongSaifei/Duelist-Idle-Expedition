@@ -284,7 +284,6 @@ static func present_materials(host: Control, snapshot: Dictionary) -> void:
 			tile.queue_free()
 	if host.storehouse_stage != null:
 		_sync_storehouse_bay_hover(host, host.storehouse_stage.focused_id)
-	host._mithril_full = int(snapshot.get("metals", 0)) >= maxi(1, int(snapshot.get("metal_cap", 3)))
 	host._sync_dock_buttons()
 	host._layout_storehouse_overlays.call_deferred()
 

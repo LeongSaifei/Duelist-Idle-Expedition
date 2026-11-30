@@ -10,14 +10,17 @@ var motion_enabled := true:
 			_refresh(false)
 
 var _button: Button
+var _native_ink := {}
 var _detail := ""
 var _target := ""
 var _hovered := false
 
 
 func _ready() -> void:
-	super._ready()
 	_button = get_parent() as Button
+	_font_size_px = _button.get_theme_font_size("font_size")
+	super._ready()
+	add_theme_font_override("normal_font", _button.get_theme_font("font"))
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fit_content = false
 	autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -27,9 +30,11 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var style := _button.get_theme_stylebox("normal")
 	offset_left = style.get_margin(SIDE_LEFT)
-	offset_top = style.get_margin(SIDE_TOP) + _button.get_theme_constant("icon_max_width")
+	offset_top = style.get_margin(SIDE_TOP) + _button.icon.get_height()
 	offset_right = -style.get_margin(SIDE_RIGHT)
-	offset_bottom = -style.get_margin(SIDE_BOTTOM)
+	offset_bottom = 0
+	for state in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_disabled_color"]:
+		_native_ink[state] = _button.get_theme_color(state)
 	_button.mouse_entered.connect(_set_hover.bind(true))
 	_button.mouse_exited.connect(_set_hover.bind(false))
 	visibility_changed.connect(_on_visibility_changed)
@@ -54,6 +59,12 @@ func _on_visibility_changed() -> void:
 
 
 func _refresh(animate: bool) -> void:
+	var show_detail := _hovered and not _detail.is_empty()
+	self_modulate.a = float(show_detail)
+	for state: String in _native_ink:
+		var color: Color = Color.TRANSPARENT if show_detail else _native_ink[state]
+		if _button.get_theme_color(state) != color:
+			_button.add_theme_color_override(state, color)
 	var ink := Color("c5b7a2") if _button.disabled else Color("f5ede0")
 	if get_theme_color("default_color") != ink:
 		add_theme_color_override("default_color", ink)

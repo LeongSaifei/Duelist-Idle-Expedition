@@ -224,7 +224,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	game.nav.almanac.pressed.emit()
 	await tree.process_frame
 	var book = game.pages.almanac
-	check.call(book.is_visible_in_tree() and book.colophon_label.text.contains("建营第 3 天"), "weather shortcut opens a pure open-book almanac with earned journey age independent of developer date preview")
+	check.call(book.is_visible_in_tree() and book.colophon_label.text == "建营第3天", "weather shortcut opens a pure open-book almanac with earned journey age independent of developer date preview")
 	check.call(book.sheet_badge_label.text == "今日" and book.get_node_or_null("Body/Cards/Details/VistaFrame/PreviewTag") == null, "almanac uses the same today label with or without a simulated date")
 	game.show_message("点击营地设施进行管理；从远征入口准备出发。")
 	check.call(not game.refs.toast.visible, "opening almanac suppresses passive onboarding welcome banners")
@@ -337,7 +337,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	bless_model.tick(100.0)
 	check.call(is_equal_approx(float(bless_model.state.metal_clock), 125.0), "GameModel applies pure-positive lunar mithril condensation acceleration cleanly when climate blessing is active")
 	check.call(game.refs.has("ambient_audio") and game.camp_dock.ambient_audio != null and game.get_preferences().get("ambient_audio_enabled", false) == true, "natural ambient white-noise soundscape mounts with a persisted settings switch")
-	check.call(book.get_node("Body/Cards/Month/Content/Footer").text == "图鉴" and book.get_global_rect().encloses(book.colophon_label.get_global_rect()), "almanac surfaces the restrained 图鉴 link without vertical overflow at 1120x700")
+	check.call(book.get_node("Body/Cards/Month/Content/Footer").get_child_count() == 1 and book.get_global_rect().encloses(book.colophon_label.get_global_rect()), "calendar footer contains only the harvest summary without vertical overflow at 1120x700")
 	# Climate v4: 4 new special weathers (浓雾/寒霜/太阳雨/雨夹雪), strict astronomical solar & lunar geometry, and streamlined Almanac UX
 	var sleet_rates := Cal.default_rates(16)
 	var sunshower_ph := Cal.phenomena_at(40, 1, 15, 14 * 60, 0.12, 24.0, 0.12)

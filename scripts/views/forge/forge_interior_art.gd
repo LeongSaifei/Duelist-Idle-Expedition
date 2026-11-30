@@ -5,6 +5,7 @@ extends RefCounted
 ## with offline-crafted pixel art (smithy_base.png + camp-tier upgrade overlays), rendered at exact
 ## 2x TEXTURE_FILTER_NEAREST on the fixed 1120x700 canvas.
 
+const InteriorStage = preload("res://scripts/views/shared/interior_stage_base.gd")
 const W := 560
 const H := 350
 const Calendar := preload("res://scripts/views/camp/camp_calendar.gd")
@@ -88,15 +89,6 @@ static func _paint_window_sky(img: Image, x: int, y: int, w: int, h: int, db: in
 		var frac := float(row) / float(maxi(1, h - 1))
 		var c := top_c.lerp(mid_c, frac * 2.0) if frac < 0.5 else mid_c.lerp(bot_c, (frac - 0.5) * 2.0)
 		img.fill_rect(Rect2i(x, y + row, w, 1), c)
-	# Soft distant pine/sakura/maple ridge silhouettes peeking into lower clerestory panes
-	var ridge := Color("5e7c66") if season == 0 else (Color("486b52") if season == 1 else (Color("9e543a") if season == 2 else Color("9db1bd")))
-	if db == 1:
-		ridge = ridge.lerp(Color("4a3236"), 0.45)
-	elif db == 2:
-		ridge = ridge.lerp(Color("162238"), 0.68)
-	for dx in range(w):
-		var hill := int(7.0 + sin(float(dx + x) * 0.11) * 3.5 + cos(float(dx) * 0.06) * 2.0)
-		img.fill_rect(Rect2i(x + dx, y + h - hill, 1, hill), ridge)
 	# Night stars + moon crescent in right window
 	if db == 2:
 		for st in [Vector2i(10, 7), Vector2i(28, 12), Vector2i(52, 6), Vector2i(64, 14)]:
@@ -111,6 +103,17 @@ static func _paint_window_sky(img: Image, x: int, y: int, w: int, h: int, db: in
 						var lit := Calendar.moon_lit_at(float(dx) / 4.0, float(dy) / 4.0, moon_phase)
 						if lit > 0.05:
 							img.set_pixel(mx + dx, my + dy, Color("fff6d4"))
+	InteriorStage.mark_window(img, Rect2i(x, y, w, h), true)
+	# Soft distant pine/sakura/maple ridge silhouettes peeking into lower clerestory panes
+	var ridge := Color("5e7c66") if season == 0 else (Color("486b52") if season == 1 else (Color("9e543a") if season == 2 else Color("9db1bd")))
+	if db == 1:
+		ridge = ridge.lerp(Color("4a3236"), 0.45)
+	elif db == 2:
+		ridge = ridge.lerp(Color("162238"), 0.68)
+	for dx in range(w):
+		var hill := int(7.0 + sin(float(dx + x) * 0.11) * 3.5 + cos(float(dx) * 0.06) * 2.0)
+		img.fill_rect(Rect2i(x + dx, y + h - hill, 1, hill), ridge)
+	InteriorStage.mark_window(img, Rect2i(x, y, w, h))
 
 
 static func _static_init() -> void:

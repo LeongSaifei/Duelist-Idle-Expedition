@@ -119,3 +119,14 @@ vec3 camp_decoration_weather(vec3 color, vec2 uv) {
 	float exposure = 1.0 - smoothstep(0.1, 0.85, uv.y);
 	return mix(color, vec3(0.88, 0.92, 0.92), exposure * camp_snow_depth.y);
 }
+
+
+// Direct illumination through a window follows the active sun or moon.
+float camp_window_slant() {
+	float azimuth = mix(camp_celestial.x, camp_celestial.z, camp_daylight.x);
+	return clamp((0.5 - azimuth) * 0.8, -0.36, 0.36);
+}
+
+float camp_window_transmission() {
+	return clamp(1.0 - camp_climate.y * 0.72 - camp_climate.w * 0.18 - camp_storm.x * 0.3, 0.04, 1.0);
+}

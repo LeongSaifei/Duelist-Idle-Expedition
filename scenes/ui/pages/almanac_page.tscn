@@ -90,13 +90,9 @@ size_flags_vertical = 3
 theme_override_constants/h_separation = 0
 theme_override_constants/v_separation = 0
 
-[node name="Footer" type="Label" parent="Body/Cards/Month/Content"]
+[node name="Footer" type="HBoxContainer" parent="Body/Cards/Month/Content"]
 custom_minimum_size = Vector2(0, 22)
-horizontal_alignment = 2
-vertical_alignment = 1
-theme_type_variation = "CaptionLabel"
-theme_override_font_sizes/font_size = 11
-text = "@copy"
+mouse_filter = 2
 
 [node name="SceneCopy" type="Node" parent="."]
 script = ExtResource("scene_copy")

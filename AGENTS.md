@@ -44,7 +44,7 @@
 - **和纸与木构表达层次。** 用材质、明度、柔和投影和方向高光。禁止给面板、卡片、按钮、木牌和输入框加显性外框、双线框或粗横条，键盘焦点环保留。复用 `UI.Typography`、`UIIcons`、`UIMotion` 和 `UI.make_box()`，基础控件样式来自 `assets/ui/game_theme.tres`。显示字体用 Crimson Pro 及 方正FW筑紫A老明朝简D，正文用 IBM Plex Sans 及 霞鹜文楷，实体木匾用字酷堂匡山楷书。像素素材用近邻采样。专题改动保持各页自身风格和职责。
 - **图鉴详情**。正式名下的说明一律进入共享资料表，每行最多五项。故事区用黑体正文，只显示背景和角色原话。技能说明、未读与图鉴回程入口已移除。见[图鉴规范](docs/UI/codex-system-design.md)。
 - **小悬浮窗待办统一登记。** 通过 `FloatingReminders.collect()` 汇总业务快照中的持续提醒。新增待办在同一处登记稳定 ID、状态来源和优先顺序，文案写入 `data/copy/interface.json`，验证出现、清除和超宽时的行为。页面只消费汇总，沿优先顺序显示一行完整条目，超宽项及其后的条目省略。空态显示「放松一下吧」。详见[小悬浮窗待办规范](docs/UI/settings.md#小悬浮窗待办)。
-- **默认禁用悬停提示。** 仅保留费用项资材不足（`ResourceTooltip.set_shortages()`）、邻里手绘姓名与状态浮签及行动提示（`Artifacts.draw_action_slip()`）、商铺与锻造坊现有舞台浮签。原生、富文本和手绘提示同守白名单。允许的浮签使用 `HoverPlacement` 定位，顶部不足向下翻，左右收进画布。必要信息放在正文、反馈或点击后的详情。新增例外须经项目维护者批准，并同步规范与检查门禁。见[悬停提示规范](docs/UI/design-principles.md#tooltip-悬停提示)。
+- **默认禁用悬停提示。** 仅保留费用项资材不足（`ResourceTooltip.set_shortages()`）、庭院节庆祈福器物的悬停名称、邻里手绘姓名与状态浮签及行动提示（`Artifacts.draw_action_slip()`）、商铺与锻造坊现有舞台浮签。原生、富文本和手绘提示同守白名单。允许的浮签使用 `HoverPlacement` 定位，顶部不足向下翻，左右收进画布。必要信息放在正文、反馈或点击后的详情。新增例外须经项目维护者批准，并同步规范与检查门禁。见[悬停提示规范](docs/UI/design-principles.md#tooltip-悬停提示)。
 
 ## 6. 素材与仓库清洁
 

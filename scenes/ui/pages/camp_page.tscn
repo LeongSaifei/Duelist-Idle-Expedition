@@ -13,6 +13,12 @@
 
 [ext_resource type="Script" path="res://scripts/views/shared/registered_icon.gd" id="registered_icon"]
 
+[ext_resource type="Shader" path="res://assets/camp/shaders/camp_air.gdshader" id="air_shader"]
+
+[sub_resource type="ShaderMaterial" id="courtyard_air"]
+resource_local_to_scene = true
+shader = ExtResource("air_shader")
+
 [sub_resource type="AtlasTexture" id="icon_expand"]
 script = ExtResource("registered_icon")
 size_px = 18
@@ -94,6 +100,12 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 texture_filter = 1
+
+[node name="WeatherAir" type="ColorRect" parent="Stage"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+material = SubResource("courtyard_air")
 
 [node name="CourtyardVisitors" type="Control" parent="Stage"]
 layout_mode = 1

@@ -13,12 +13,12 @@
 ### 1.1 画布、庭院与五厅壳层（「去套娃」原则）
 
 - **全屏活态庭院（默认态 `active_drawer == ""`）**：
-  - 通铺 12 阶像素昼夜天幕、远山松林、四季庭木、白壁瓦塀与节庆天象/院墙装饰（`camp_estate_backdrop.gd`），地平线严格锁定建筑基座 `art.floor_y()`，严禁建筑悬空。
-  - 庭院中景呈现实景三建筑：**库房**、**主殿**（按 Lv 1–39 生成建筑、窗光与屋面天气遮罩）、**招贤馆**（含等比站立来访者）；前景左右分列 **商铺**（行商日自动点亮庆典旗彩与余货金点）与 **茶亭**，配雪见石灯笼、石水钵、节庆 **节庆祈福** 道具、1–2 名闲暇串门队员（`CampCourtyardHeroes`）与避开摊位的庭院巡游邻里（`CampCourtyardNeighbors`）。
+  - 通铺 营地共享天气着色器绘制的昼夜天幕、远山松林、四季庭木、白壁瓦塀与节庆天象/院墙装饰（`camp_estate_backdrop.gd`），地平线严格锁定建筑基座 `art.floor_y()`，严禁建筑悬空。
+  - 庭院中景呈现实景三建筑：**库房**、**主殿**（按 Lv 1–39 生成建筑、窗光与屋面天气遮罩）、**招贤馆**（含等比站立来访者）；前景左右分列 **商铺**（行商日自动点亮庆典旗彩）与 **茶亭**，配雪见石灯笼、石水钵、节庆 **节庆祈福** 道具、1–2 名闲暇串门队员（`CampCourtyardHeroes`）与避开摊位的庭院巡游邻里（`CampCourtyardNeighbors`）。
   - 左上角仅保留单行静谧名牌（`本阵 Lv 1`），天幕零多余浮钮；底部为通栏广缘实木檐廊（`VerandaDock`，`62px` 高），左侧暗杉木浅槽展示金币和木材的小时产出，数量不加正号，数量、图标和单位沿同一水平中线对齐，右侧嵌入实体竹筒水漏（鹿威し）与倒计时，隐藏旧版冗余底栏按钮。
 - **五厅统一顶栏导航（`RoomTopBar`）**：
   - 进入任意子厅后隐藏檐廊与窗口关闭钮，显示左右两组室内顶栏木牌。左侧由庭院和当前厅的操作组成，右侧访问库房、主殿、招贤馆、茶亭与商铺。再次点击当前厅可返回庭院。
-  - 可扩建提示（主殿右上）、秘银已满提示（库房右上）、邻里心愿提示（茶亭右上）与行商余货提示（商铺右上）均以 **`5 × 5` 克制低饱和像素点**（朱漆点 / 星蓝点 / 琥珀金点）呈现，零弹窗、零角标文字。
+  - 五处建筑牌匾只显示名称。节庆祈福器物仅在悬停时显示与邻里同款的姓名签。
 - **单层物理壳层（「去套娃」原则）**：
   - **主殿「出头木轴和纸扩建卷轴」（`396px` 宽）**：直接绘制上下出头胡桃木圆轴、黄铜轴先与暖米和纸面（`#f4ecd9`），页眉以 `23px` 显示等级与扩建前后变化。规模格的图标、名称和数值共用纵向中轴，深墨色显示当前上限，暖金色显示本次扩建提高的前后上限。页眉与印章直接落纸面，高度随内容自适应紧贴并垂直居中，严禁底部大片空纸。
   - **招贤「漆木折帖」（`332px` 宽） / 库房「库房账簿」（`328px` 宽）**：外层单幅深胡桃木裱板（`wood_drawer`），页眉与底栏按钮直接落木面，中段嵌单张暖米和纸页（`washi_inlay`），**禁止**在深木壳内再嵌套第二层深木盒。
@@ -45,10 +45,10 @@
 | 区块小标、资材提示、货位产出率、顶栏木札 | `CaptionLabel` / `BodyLabel`（IBM Plex Sans 480 + 霞鹜文楷 Regular，`tnum=1`） | 低视觉疲劳、清晰锐利 |
 
 - **等级排版**：
-  - **庭院题铭**：如 `本阵 Lv 6`。等级通过 `LevelBadge` 绘制并沿用题名字色，数字为 `24px`。题名使用术语词典中的正式页名「本阵」。题铭仅作展示，鼠标移入、移出或点击均无反馈，也无浮注。通过庭院实体主殿或快捷键 `W` 进入主殿。
+  - **庭院题铭**：如 `本阵 Lv 6`。等级通过 `LevelBadge.apply_heading_style()` 沿用题名的字号、字色与阴影，Lv 前缀和数字同字号。题名使用术语词典中的正式页名「本阵」。题铭仅作展示，鼠标移入、移出或点击均无反馈，也无浮注。通过庭院实体主殿或快捷键 `W` 进入主殿。
   - **卷轴标题与正文提示**：主殿卷轴页眉用 `LevelBadge.set_transition()` 显示 `Lv 3 → 4`，前后等级数字共用 23 px 字体和卷轴字色。达到等级上限时用 `set_level()` 显示单个等级。
-- **室内顶栏**：左侧的庭院、账簿、名额、换批和邀约与右侧五厅入口共用悬挂木牌。上方是粉笔图标，下方是名称、动作或名额读数。图标经 `camp/room_*` 注册，统一白色粉笔风。库房账簿浮窗与账簿挂签左对齐，在挂签下方留 8 px 间距，浮窗高度随账簿内容调整。
-- **顶栏状态**：选中和悬停的高亮只留在木牌本体，挂绳和横梁保持原样。室内顶栏不显示消息点，庭院建筑牌上的状态提示仍按各自条件显示。
+- **室内顶栏**：左侧的庭院、账簿、名额、换批和邀约与右侧五厅入口共用悬挂木牌。上方是粉笔图标，下方是名称、动作或名额读数。名称、费用和余量共用 12 px 字号，图标与文字之间留 4 px。图标经 `camp/room_*` 注册，统一白色粉笔风。库房账簿浮窗与账簿挂签左对齐，在挂签下方留 8 px 间距，浮窗高度随账簿内容调整。
+- **顶栏状态**：选中和悬停的高亮只留在木牌本体，挂绳和横梁保持原样。室内顶栏不显示消息点，庭院建筑牌同样只展示名称。
 - **换批与邀约**平时只显示动作名。鼠标悬停时，下方一行文字在原位快速淡换。换批显示“免费”或金额和金币图标，邀约显示剩余数量。移开后恢复动作名，开启减少动态效果时立即切换。
 - **下阶蓝图**：画板左上显示「下阶蓝图」，右上显示「1:100」。
 
@@ -89,7 +89,8 @@
 ### 2.1 五档建筑演化与环境联动
 
 - **5 档联动建筑**：`ProceduralBuildings.stage_tier(level)` 将本阵 Lv 1–39 映射至 5 档形态（草创营舍 → 瓦舍本阵 → 旅团居馆 → 山城本阵 → 天守本阵），庭院三建筑、库房梁柱与招贤馆内饰同步升级；最高档自动隐藏主殿 `蓝图` 切换钮。
-- **昼夜 / 四季 / 天气 / 节庆穿透**：`set_environment(...)` 与 `set_occasion(fest, ev, term_decor)` 将实时光照、风速、雨雪雷暴、月相与节日装饰（花火、天灯、纸鸢、圣诞松等）同步下发至庭院天幕、建筑窗光与屋面遮罩、库房、招贤馆与茶亭；深夜宵禁时库房先于主殿熄灯。
+- **室内窗景**。招贤馆、库房、茶亭各进、商铺、锻造坊与居所各层通过同一组营地天空和空气绘制函数呈现窗外天气。季节决定树冠和远景植被，窗框、格栅和陈设遮挡室外降水。云量、雾、风暴及日月位置同时改变室内采光。图鉴人物舞台的纸窗透出柔化的天光，设置桌面的窗光也跟随日月方向和天气明暗。
+- **昼夜 / 四季 / 天气 / 节庆穿透**：庭院天空、空气和地面复用营地的对应着色器，读取同一组全局天气参数。`set_environment(...)` 与 `set_occasion(fest, ev, term_decor)` 将实时光照、风速、雨雪雷暴、月相与节日装饰（花火、天灯、纸鸢、圣诞松等）同步下发至庭院天幕、建筑窗光与屋面遮罩、库房、招贤馆与茶亭；深夜宵禁时库房先于主殿熄灯。
 
 ### 2.2 完整交互、跨厅静默直达与快捷键契约
 
@@ -99,7 +100,7 @@
 | **庭院（`""`）** | `Q` / `W` / `Enter` / `E` | 空间直达：`Q` → 左库房，`W` / `Enter` → 中主殿，`E` → 右招贤 |
 | **庭院（`""`）** | 左上题铭（如 `本阵 Lv 6`） | 展示本阵名与等级 |
 | **庭院（`""`）** | 檐廊左侧产出槽 / 右侧竹筒水漏 | 产出槽点击直达库房；水漏点击触发溅水光波与木击微音效 |
-| **庭院（`""`）** | 五处建筑木牌 / 节庆祈福 / 闲暇队员 / 石灯笼 / 石水钵 | 建筑用木牌和状态点引导，点击入厅；节庆祈福首次点击领奖并满院庆典；串门队员点击气泡直达居所档案；石灯笼与石水钵支持静默点击彩蛋 |
+| **庭院（`""`）** | 五处建筑木牌 / 节庆祈福 / 闲暇队员 / 石灯笼 / 石水钵 | 建筑用木牌引导，点击入厅；节庆祈福首次点击领奖并满院庆典；点击串门队员显示邻里同款问话气泡，姓名签只显示姓名；石灯笼与石水钵支持静默点击彩蛋 |
 | **五厅室内** | `Q` / `E` | 顺次在 **`库房 ↔ 主殿 ↔ 招贤 ↔ 茶亭 ↔ 商铺`** 五厅间循环滑切（障子门方向与空间方位一致） |
 | **五厅室内** | 右上当前激活木雕挂札 | 再次点击当前已激活的厅图标挂札，顺滑返回庭院 |
 | **主殿（`expansion`）** | `Tab` / 点击主殿建筑或蓝图画板 | 在实景与下阶靛青扩建蓝图间切换（`Enter` 扩建成功后若处于蓝图态自动切回实景观赏庆祝） |
@@ -138,12 +139,12 @@ flowchart LR
     GV -->|present / present_materials / set_environment| CP["CampPage\n(camp_management.gd)"]
     CP --> CB["CampCraftButtons\n(18类器物按钮/印章)"]
     CP --> OA["CampOverviewArt + CampEstateBackdrop\n(庭院三建筑 / 蓝图 / 商铺 / 节庆祈福 / 天幕)"]
-    CP --> CH["CampCourtyardHeroes\n(1-2名闲暇串门队员 + 档案直达)"]
+    CP --> CH["CampCourtyardHeroes\n(1-2名闲暇串门队员 + 问话气泡)"]
     CP --> SS["CampStorehouseStage + BayContainer\n(库房 8 货格 / 战利品推车 / 账簿)"]
     CP --> TS["RecruitTeahouseStage + CampRecruitDossier\n(全景招贤馆 / 漆木折帖)"]
     CP --> NP["CampNpcPanel + CampNeighborDossier\n(三进茶亭 / 漆木茶札)"]
     CP --> SP["ShopPage (商铺第5子厅)\n(特惠 / 百货 / 寄售 / 行商)"]
-    CP -->|recruit / npc / ritual / almanac / forge_smelt / hero_inspect / sound| GV
+    CP -->|recruit / npc / ritual / almanac / forge_smelt / sound| GV
     SP -->|shop_action / bag / npc / sound| GV
     GV -->|action_requested: camp / lobby / recruit / npc_interact / camp_caravan_buy / camp_festival_ritual| GC["GameController\nperform() + 写盘"]
     GC --> Model
@@ -161,7 +162,7 @@ flowchart LR
 | 信号 | `npc_interact_requested(npc_id: String, verb: String)` | 邻里茶亭/全建筑互动请求（`greet / play / gift / favor / toast / lesson / rumor / charm / keepsake / wake / moment:* / venue:* / all@tea_party / all@dilemma:*`） |
 | 信号 | `npc_codex_requested(npc_id: String)` | 邻里茶札点击「邻里卷 ›」跳转图鉴 |
 | 信号 | `festival_ritual_requested(occasion_id: String)` | 庭院节庆祈福道具首次点击发出（领奖 + 满院粒子庆典） |
-| 信号 | `forge_smelt_requested(mat_id)` / `hero_inspect_requested(member_id)` | 库房账簿直达熔炉、庭院闲暇队员气泡直达居所对应档案 |
+| 信号 | `forge_smelt_requested(mat_id)` | 库房账簿直达熔炉 |
 | 信号 | `sound_requested(kind: String)` | 请求 `UiAudio.play_camp()` 播放程序化微音效（严格遵守 `CampContract.VALID_SOUNDS`） |
 | 绑定 | `set_character_library(source: RefCounted)`、`bind_backdrop(node: Control)`、`bind_window_chrome(close_btn: Control)`、`bind_shop_panel(panel: Control)` | 注入角色动画库、院落天幕、窗口关闭钮与商铺子厅实例 |
 | 呈现 | `present(snapshot: Dictionary)`、`present_materials(snapshot: Dictionary)`、`present_courtyard_visitors(rows: Array)`、`update_progress(progress: Dictionary)`、`set_offline_reward(reward: Dictionary)` | 驱动庭院、主殿卷轴、库房 8 货格、来访者与闲暇队员站位、水漏进度、离线账簿与商铺（含行商特惠，天幕零多余浮钮） |
@@ -173,8 +174,8 @@ flowchart LR
 
 | 模块 | 对外方法 / 属性 | 说明 |
 | --- | --- | --- |
-| `CampOverviewArt`（`camp_overview_art.gd`） | `set_level(lvl)`、`set_preview_level(lvl)`、`set_environment(...)`、`set_hub_state(hub)`、`set_hovered_prop(prop)`、`set_motion_enabled(enabled)`、`trigger_upgrade_celebration()`、`trigger_ritual_celebration(oc_id)`、`stage_name() -> String`、`floor_y() -> float`、`center_x() -> float`、`house_rect() / depot_rect() / recruit_rect() / neighbors_rect() / shop_stall_rect() / ritual_prop_rect() / blueprint_mat_rect() / stone_lantern_rects() / tsukubai_rect()`、`hit_courtyard_prop(pos)`、`trigger_courtyard_prop(prop)` | 庭院实景三建筑 + 茶亭 + 商铺（行商日自动挂庆典旗彩与余货金点）+ 按需节庆祈福（右前景）+ 靛青蓝图画板渲染、建筑基座基准与环境彩蛋命中 |
-| `CampCourtyardHeroes`（`camp_courtyard_heroes.gd`） | `set_character_library(source)`、`set_motion_enabled(enabled)`、`set_floor_y(fy)`、`present(entries)`、`handle_motion(pos)`、`handle_click(pos)`、`handle_escape()`、`dismiss_bubble()` | 展示 1–2 名闲暇已招募队员在庭院砾石通道串门，点击弹出越前和纸气泡与「档案 ›」直达入口 |
+| `CampOverviewArt`（`camp_overview_art.gd`） | `set_level(lvl)`、`set_preview_level(lvl)`、`set_environment(...)`、`set_hub_state(hub)`、`set_hovered_prop(prop)`、`set_motion_enabled(enabled)`、`trigger_upgrade_celebration()`、`trigger_ritual_celebration(oc_id)`、`stage_name() -> String`、`floor_y() -> float`、`center_x() -> float`、`house_rect() / depot_rect() / recruit_rect() / neighbors_rect() / shop_stall_rect() / ritual_prop_rect() / blueprint_mat_rect() / stone_lantern_rects() / tsukubai_rect()`、`hit_courtyard_prop(pos)`、`trigger_courtyard_prop(prop)` | 庭院实景三建筑 + 茶亭 + 商铺（行商日自动挂庆典旗彩）+ 按需节庆祈福（右前景）+ 靛青蓝图画板渲染、建筑基座基准与环境彩蛋命中 |
+| `CampCourtyardHeroes`（`camp_courtyard_heroes.gd`） | `set_character_library(source)`、`set_motion_enabled(enabled)`、`set_floor_y(fy)`、`present(entries)`、`handle_motion(pos)`、`handle_click(pos)`、`handle_escape()`、`dismiss_bubble()` | 展示 1–2 名闲暇已招募队员在庭院砾石通道串门，点击弹出邻里同款问话气泡 |
 | `CampEstateBackdrop`（`camp_estate_backdrop.gd`） | `set_environment(...)`、`set_occasion(fest, ev, term_decor)`、`set_horizon(y: float)`、`set_motion_enabled(enabled)` | 通铺像素天幕、四季松林围墙与节庆装饰，地平线与 `art.floor_y()` 严丝合缝 |
 
 ### 3.4 四间全幅室内子模块
@@ -193,7 +194,7 @@ flowchart LR
 - **`snapshot.camp`**：`{level, period, gold_per_tick, wood_per_tick, next_gold_per_tick, next_wood_per_tick, next_level_cap, upgrade: {gold, wood, iron}, action: {ok, reason, cost}}`，配合顶层 `camp_cap`、`camp_at_cap`、`camp_at_maximum`、`camp_frontier`。
 - **`snapshot.material_rows` / `metals` / `metal_cap` / `metal_remaining`**：驱动库房 7 个材料/秘银货位（外加金币匣构成 8 货格）与招贤「新产」微标判定。
 - **`snapshot.lobby` & `snapshot.members[id]`**：驱动庭院来访者、茶寮站位（最多 10 槽，双排无重叠）与漆木折帖（含 `stats`、`talent`、`material`、`material_name`、`actions.recruit`）。
-- **`snapshot.camp_npcs`**：驱动庭院茶亭金点提示与 `CampNpcPanel` 邻里情谊、五印结缘、风吕敷每日心愿与天时绘马。
+- **`snapshot.camp_npcs`**：驱动 `CampNpcPanel` 邻里情谊、五印结缘、风吕敷每日心愿与天时绘马。
 - **`snapshot.camp_hub`**：驱动本阵跨系统中枢（`CampContract.validate_hub_snapshot()` 校验）：`caravan_active / caravan_next_days / caravan_offers / caravan_bought`、`ritual_active / ritual_claimed / ritual_id / ritual_title / ritual_verb / ritual_flavor / ritual_reward_text / ritual_action`、`occasion_name / blessing_title / blessing_short`、`idle_heroes` 与 `last_spoils_seq / last_spoils`。
 - **`progress()`**：`{fraction: float, remaining: float}`，同步庭院竹筒水漏水位与库房推车入库节拍。
 

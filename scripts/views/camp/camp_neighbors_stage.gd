@@ -97,7 +97,6 @@ var _bowl_pulse := 0.0
 var _bubbles: Array[Dictionary] = []
 var _popups: Array[Dictionary] = []
 var _particles: Array[Dictionary] = []
-var _ambient_flakes: Array[Dictionary] = []
 var _rng := RandomNumberGenerator.new()
 
 var _backdrop: TextureRect
@@ -141,14 +140,6 @@ func _ready() -> void:
 	_front_overlay = make_overlay("StageFrontOverlay", _draw_front_overlay, true)
 	add_child(_front_overlay)
 
-	for i in range(18):
-		_ambient_flakes.append({
-			"x": _rng.randf(),
-			"y": _rng.randf(),
-			"spd": _rng.randf_range(0.03, 0.08),
-			"phase": _rng.randf_range(0.0, TAU),
-		})
-
 	resized.connect(_layout_seats)
 	MotionGuard.bind(self, _sync_process, false)
 	mouse_exited.connect(clear_hover_state)
@@ -160,6 +151,7 @@ func _ready() -> void:
 
 func set_motion_enabled(enabled: bool) -> void:
 	motion_enabled = enabled
+	_sync_shader_uniforms()
 	for p in _portraits.values():
 		p.set_motion_enabled(enabled)
 	_sync_process()
@@ -704,9 +696,6 @@ func _process(delta: float) -> void:
 		if float(pt["life"]) >= float(pt["max_life"]):
 			_particles.remove_at(i)
 
-	for fl in _ambient_flakes:
-		fl["y"] = fposmod(float(fl["y"]) + float(fl["spd"]) * dt, 1.0)
-
 	_sync_shader_uniforms()
 	_queue_redraw_all()
 
@@ -726,7 +715,8 @@ func _refresh_backdrop_art() -> void:
 func _sync_shader_uniforms() -> void:
 	if _backdrop_material == null:
 		return
-	_backdrop_material.set_shader_parameter("daylight", daylight)
+	_backdrop_material.set_shader_parameter("window_opening", Vector4(70, 45, 420, 165))
+	_backdrop_material.set_shader_parameter("motion_enabled", float(motion_enabled))
 	_backdrop_material.set_shader_parameter("time_sec", elapsed if motion_enabled else 0.0)
 	_backdrop_material.set_shader_parameter("focus_uv", _focus_uv)
 	_backdrop_material.set_shader_parameter("focus_strength", 0.55 if not selected_id.is_empty() else 0.0)
@@ -744,39 +734,6 @@ func _draw_back_overlay() -> void:
 	if size.x < 40.0 or size.y < 40.0:
 		return
 	var ov := _back_overlay
-
-	# 1. Special rainbow arc in the courtyard sky when rainbow phenomenon is active!
-	var phenom := String(env_context.get("phenomenon", ""))
-	if phenom == "rainbow":
-		var r_center := Vector2(size.x * 0.54, size.y * 0.52)
-		var cols := [Color("f27c72"), Color("f5bd60"), Color("8bd685"), Color("72b8e8"), Color("b692e0")]
-		for i in range(cols.size()):
-			var c: Color = cols[i]
-			c.a = 0.26
-			ov.draw_arc(r_center, 185.0 - float(i) * 5.0, PI * 1.12, PI * 1.88, 28, c, 4.0)
-
-	# 2. Gentle seasonal / weather sky flakes (petals, snow, fireflies, or rain) in garden vista
-	var wmode := String(env_context.get("weather_mode", "clear"))
-	var show_rain := wmode in ["rain", "moderate_rain", "severe", "lightning"]
-	var show_snow := wmode == "light_snow" or (season == 3 and wmode == "clear")
-	var show_fireflies := phenom == "fireflies"
-	var show_petals := season in [0, 2] and wmode == "clear" and daylight.x < 0.5
-	if show_rain or show_snow or show_fireflies or show_petals:
-		for fl in _ambient_flakes:
-			var fx := (0.14 + float(fl.x) * 0.72) * size.x
-			var fy := (0.15 + float(fl.y) * 0.42) * size.y
-			var drift := sin(elapsed * 1.8 + float(fl.phase)) * 10.0
-			if show_rain:
-				ov.draw_line(Vector2(fx, fy), Vector2(fx - 3.0, fy + 10.0), Color(0.78, 0.88, 0.96, 0.45), 1.5)
-			elif show_fireflies:
-				var pulse := 0.35 + 0.65 * absf(sin(elapsed * 2.6 + float(fl.phase)))
-				ov.draw_circle(Vector2(fx + drift, fy), 4.5, Color(0.86, 0.98, 0.48, 0.22 * pulse))
-				ov.draw_rect(Rect2(roundf(fx + drift), roundf(fy), 2.5, 2.5), Color(0.98, 1.0, 0.68, 0.90 * pulse))
-			elif show_snow:
-				ov.draw_rect(Rect2(roundf(fx + drift), roundf(fy), 3.0, 3.0), Color(0.95, 0.97, 1.0, 0.78))
-			else:
-				var pc := Color("f4b8c8", 0.72) if season == 0 else Color("db6c38", 0.72)
-				ov.draw_rect(Rect2(roundf(fx + drift), roundf(fy), 3.0, 2.0), pc)
 
 	# 2b. Synced 12-occasion festival dressing across Teahouse Veranda eave & garden vista
 	_draw_veranda_occasion_decor(ov)

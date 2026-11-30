@@ -1,5 +1,6 @@
 @tool
 extends Control
+const CourtyardLabels = preload("res://scripts/views/camp/camp_courtyard_labels.gd")
 ## Full-screen interactive 3-building pixel-art Camp Courtyard:
 ## - Left: 5-tier Procedural Kura Storehouse (土藏库房) with openable vault doors, glowing vents & lanterns
 ## - Center: 5-tier Procedural Main Headquarters Hall (主殿, Lv.1..39) with sliding shoji doors, wind-swaying
@@ -1193,13 +1194,9 @@ func _draw_ritual_prop(ov: Control, dark: float, lantern_lit: float, night_air: 
 	if not ritual_claimed:
 		var sp_y := base_y - 36.0 + (sin(t * 4.0) * 2.0 if motion_enabled else 0.0)
 		ov.draw_rect(Rect2(cx - 2.0, floorf(sp_y / 2.0) * 2.0, 4.0, 4.0), Color("fff3bd"))
-	var fnt: Font = preload("res://scripts/views/shared/typography.gd").CAPTION
-	var txt := ritual_verb if not ritual_verb.is_empty() else GameText.camp_ui("camp_dock.sync_daylight.occ_prefix")
-	var tw := fnt.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-	var tx := floorf(cx - tw * 0.5)
-	var ty := base_y + 16.0
-	ov.draw_string(fnt, Vector2(tx, ty + 1.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.08, 0.05, 0.03, 0.88))
-	ov.draw_string(fnt, Vector2(tx, ty), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("fae29c") if (hov > 0.01 or not ritual_claimed) else Color("e6dac0"))
+	if _hovered_prop == "festival_ritual":
+		var txt := ritual_verb if not ritual_verb.is_empty() else GameText.camp_ui("camp_dock.sync_daylight.occ_prefix")
+		CourtyardLabels.draw_name(ov, Vector2(cx, base_y), txt)
 
 
 func _draw_ritual_particles(ov: Control) -> void:

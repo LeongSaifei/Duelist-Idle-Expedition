@@ -1,19 +1,8 @@
 extends Control
-## Lightweight diegetic visiting troupe members layer ("庭院闲暇队员串门"):
-## Displays 1..2 idle recruited heroes pausing quietly on the courtyard gravel corridor,
-## staggered cleanly away from building entrances and courtyard neighbors.
-## Clicking a visiting hero plays a brief reaction & opens an Echizen-washi micro-bubble
-## with a 1-click "查看档案 ›" jump straight to Residence Hall.
-
-const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
-const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
-signal hero_inspect_requested(member_id: String)
+const CourtyardLabels = preload("res://scripts/views/camp/camp_courtyard_labels.gd")
 signal sound_requested(kind: String)
 
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
-
 const SPOTS := [
 	{"nx": 0.305, "ny_off": 14.0, "flip": false},
 	{"nx": 0.695, "ny_off": 16.0, "flip": true},
@@ -28,10 +17,7 @@ var _actors: Array[Control] = []
 var _hit_rects: Dictionary = {} # member_id -> Rect2
 var _hovered_id := ""
 var _selected_id := ""
-var _bubble_panel: PanelContainer
-var _bubble_lbl: Label
-var _bubble_btn: Button
-var _bubble_tween: Tween
+var _speech := ""
 
 
 func _ready() -> void:
@@ -53,62 +39,7 @@ func _ready() -> void:
 		a.actor.animation_finished.connect(_on_actor_anim_done.bind(a))
 		add_child(a)
 		_actors.append(a)
-	_build_bubble()
 	resized.connect(_layout)
-
-
-func _build_bubble() -> void:
-	_bubble_panel = PanelContainer.new()
-	_bubble_panel.name = "HeroVisitBubble"
-	_bubble_panel.visible = false
-	_bubble_panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	_bubble_panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var box := UI.flat_box({
-		"bg_color": Color("faf3e2f5"),
-		"corner_radius_top_left": 3, "corner_radius_top_right": 3,
-		"corner_radius_bottom_left": 3, "corner_radius_bottom_right": 3,
-		"shadow_size": 8,
-		"shadow_offset": Vector2(0, 3),
-		"shadow_color": Color(0.08, 0.05, 0.03, 0.30),
-		"content_margin_left": 10.0,
-		"content_margin_right": 10.0,
-		"content_margin_top": 7.0,
-		"content_margin_bottom": 7.0,
-	})
-	_bubble_panel.add_theme_stylebox_override("panel", box)
-	add_child(_bubble_panel)
-
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 4)
-	_bubble_panel.add_child(col)
-
-	_bubble_lbl = Label.new()
-	_bubble_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_bubble_lbl.custom_minimum_size = Vector2(180.0, 0.0)
-	Typography.apply(_bubble_lbl, &"caption")
-	_bubble_lbl.add_theme_font_size_override("font_size", 11)
-	_bubble_lbl.add_theme_color_override("font_color", UI.INK)
-	col.add_child(_bubble_lbl)
-
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_END
-	col.add_child(row)
-
-	_bubble_btn = Button.new()
-	_bubble_btn.name = "HeroInspectJump"
-	_bubble_btn.text = GameText.camp_ui("camp_courtyard_heroes.build_bubble.bubble_btn_text")
-	_bubble_btn.theme_type_variation = "CaptionQuietButton"
-	_bubble_btn.focus_mode = Control.FOCUS_NONE
-	_bubble_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	_bubble_btn.set_meta("ui_custom_audio", true)
-	_bubble_btn.add_theme_color_override("font_color", UI.SEAL)
-	_bubble_btn.pressed.connect(func():
-		var target := _selected_id
-		dismiss_bubble()
-		if not target.is_empty():
-			sound_requested.emit("paper")
-			hero_inspect_requested.emit(target))
-	row.add_child(_bubble_btn)
 
 
 func set_character_library(source: RefCounted) -> void:
@@ -119,11 +50,6 @@ func set_motion_enabled(enabled: bool) -> void:
 	motion_enabled = enabled
 	for a in _actors:
 		a.set_motion_enabled(enabled)
-	if not enabled and _bubble_tween != null:
-		_bubble_tween.kill()
-		_bubble_tween = null
-		if _bubble_panel != null:
-			_bubble_panel.modulate = Color.WHITE
 
 
 func set_floor_y(fy: float) -> void:
@@ -183,7 +109,6 @@ func _layout() -> void:
 		a.arrange()
 		var mid := String(_entries[i].get("id", ""))
 		_hit_rects[mid] = Rect2(fx - 26.0, fy - 76.0, 52.0, 78.0)
-	_position_bubble()
 	queue_redraw()
 
 
@@ -200,13 +125,9 @@ func _draw() -> void:
 		var fy := r.end.y - 2.0
 		draw_rect(Rect2(roundf(cx - 16.0), roundf(fy - 2.0), 32.0, 5.0), Color(0.08, 0.05, 0.03, 0.30))
 		if mid == _hovered_id or mid == _selected_id:
-			var nm := CopyFormat.meta(String(_entries[i].get("name", "")), CopyFormat.level(int(_entries[i].get("level", 1))))
-			var f := Typography.CAPTION
-			var tw := Typography.text_width(f, nm, 11)
-			var pw := roundf(tw + 14.0)
-			var pr := Rect2(roundf(cx - pw * 0.5), roundf(fy + 4.0), pw, 20.0)
-			draw_rect(pr, Color("38261be6"))
-			Typography.draw_text(self, f, Vector2(pr.position.x + 7.0, pr.position.y + 14.0), nm, 11, Color("f8eed6"))
+			CourtyardLabels.draw_name(self, Vector2(cx, fy), String(_entries[i].name))
+		if mid == _selected_id:
+			CourtyardLabels.draw_speech(self, Vector2(cx, fy), _speech, 88.0)
 
 
 func hit_test(pos: Vector2) -> String:
@@ -244,7 +165,7 @@ func handle_escape() -> bool:
 func interact(member_id: String) -> bool:
 	if not _hit_rects.has(member_id):
 		return false
-	if _selected_id == member_id and _bubble_panel != null and _bubble_panel.visible:
+	if _selected_id == member_id:
 		dismiss_bubble()
 		sound_requested.emit("paper")
 		return true
@@ -257,46 +178,18 @@ func interact(member_id: String) -> bool:
 			break
 	if entry.is_empty():
 		return false
-	var line: String = GREETINGS[abs(member_id.hash()) % GREETINGS.size()]
-	UI.set_copy(_bubble_lbl, GameText.camp_ui("camp_courtyard_heroes.speech_fmt") % [String(entry.get("name", "")), CopyFormat.quote(line)])
-	_bubble_panel.visible = true
-	_position_bubble()
-	if motion_enabled and is_inside_tree():
-		if _bubble_tween != null:
-			_bubble_tween.kill()
-		_bubble_panel.modulate = Color(1.0, 1.0, 1.0, 0.0)
-		_bubble_tween = TweenSlots.restart_tween(self, &"bubble_tween").set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		_bubble_tween.tween_property(_bubble_panel, "modulate:a", 1.0, 0.12)
-		_bubble_tween.finished.connect(func(): _bubble_tween = null)
-	else:
-		_bubble_panel.modulate = Color.WHITE
+	_speech = GREETINGS[absi(member_id.hash()) % GREETINGS.size()]
 	sound_requested.emit("wood")
 	queue_redraw()
 	return true
 
 
 func dismiss_bubble() -> bool:
-	var was_open := _bubble_panel != null and _bubble_panel.visible
+	var was_open := not _selected_id.is_empty()
 	_selected_id = ""
-	if _bubble_tween != null:
-		_bubble_tween.kill()
-		_bubble_tween = null
-	if _bubble_panel != null:
-		_bubble_panel.visible = false
-		_bubble_panel.modulate = Color.WHITE
+	_speech = ""
 	queue_redraw()
 	return was_open
-
-
-func _position_bubble() -> void:
-	if _bubble_panel == null or not _bubble_panel.visible or not _hit_rects.has(_selected_id):
-		return
-	var r: Rect2 = _hit_rects[_selected_id]
-	_bubble_panel.reset_size()
-	var sz := _bubble_panel.get_combined_minimum_size()
-	var bx := clampf(roundf(r.get_center().x - sz.x * 0.5), 14.0, maxf(14.0, size.x - sz.x - 14.0))
-	var by := clampf(roundf(r.position.y - sz.y - 10.0), 14.0, maxf(14.0, size.y - sz.y - 74.0))
-	_bubble_panel.position = Vector2(bx, by)
 
 
 func _play_reaction(actor_ctrl: Control) -> void:

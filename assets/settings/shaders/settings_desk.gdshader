@@ -1,8 +1,7 @@
 shader_type canvas_item;
 render_mode unshaded;
 
-global uniform vec3 camp_daylight;
-global uniform vec2 camp_precipitation;
+#include "res://assets/camp/shaders/camp_lighting.gdshaderinc"
 
 uniform float elapsed = 0.0;
 uniform float motion_enabled = 1.0;
@@ -50,14 +49,14 @@ void fragment() {
 	beam_col = mix(beam_col, night_beam, night * 0.82);
 
 	float y_prog = clamp(q_uv.y / 0.78, 0.0, 1.0);
-	float beam_cx = 0.22 + y_prog * 0.24;
+	float beam_cx = 0.22 + y_prog * camp_window_slant();
 	float beam_half = mix(0.14, 0.28, y_prog);
 	float lat = smoothstep(1.0, 0.15, abs(q_uv.x - beam_cx) / max(0.01, beam_half));
 	float vert = smoothstep(0.0, 0.12, y_prog) * smoothstep(1.0, 0.30, y_prog);
 	float beam_mask = lat * vert;
 	float beam_strength = mix(0.048, 0.062, twilight) * (1.0 - rain * 0.35);
 	beam_strength = mix(beam_strength, 0.036, night);
-	color += beam_col * beam_mask * beam_strength;
+	color += beam_col * beam_mask * beam_strength * camp_window_transmission();
 
 	// 2. Warm flickering andon desk lantern pool radiating from upper-left corner.
 	float flick = 0.95 + 0.05 * sin(t * 2.8 + 0.4) * cos(t * 1.3 + 1.1);

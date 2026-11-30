@@ -1778,45 +1778,6 @@ func _draw_live_props(room_r: Rect2, tier: int, night: float) -> void:
 	var sx := room_r.size.x / 560.0
 	var sy := room_r.size.y / 350.0
 
-	# Live courtyard window weather & seasonal ecology: real rain streaks / snowfall / dry seasonal petals & summer fireflies
-	if current_floor == 0:
-		var win_r := Rect2(rx + 195.0 * sx, ry + 78.0 * sy, 126.0 * sx, 78.0 * sy)
-		if rain_rate > 0.08:
-			var drops := clampi(int(10.0 + rain_rate * 9.0), 10, 26)
-			var rain_c := Color(0.80, 0.90, 0.98, clampf(0.48 + rain_rate * 0.14, 0.48, 0.82))
-			var slant := wind * 6.5
-			for i in range(drops):
-				var fi := float(i)
-				var ph := fposmod((elapsed * (0.95 + float(i % 3) * 0.22) if motion_enabled else 0.0) + fi * 0.19, 1.0)
-				var px_r := win_r.position.x + fposmod(fi * 0.29 + ph * slant * 0.04, 1.0) * win_r.size.x
-				var py_r := win_r.position.y + ph * (win_r.size.y - 8.0)
-				_markers_layer.draw_line(
-					Vector2(roundf(px_r), roundf(py_r)),
-					Vector2(roundf(px_r + slant * 0.45), roundf(py_r + 8.0 + rain_rate * 2.2)),
-					rain_c, 1.4
-				)
-		if snow_rate > 0.08:
-			var flakes := clampi(int(8.0 + snow_rate * 8.0), 8, 20)
-			var snow_c := Color(0.95, 0.98, 1.0, clampf(0.62 + snow_rate * 0.14, 0.62, 0.92))
-			for i in range(flakes):
-				var fi := float(i)
-				var ph := fposmod((elapsed * (0.16 + float(i % 3) * 0.04) if motion_enabled else 0.0) + fi * 0.17, 1.0)
-				var px_s := win_r.position.x + fposmod(fi * 0.31 + sin(ph * TAU + fi) * 0.09 + ph * wind * 0.30, 1.0) * win_r.size.x
-				var py_s := win_r.position.y + ph * (win_r.size.y - 3.0)
-				var sz := 3.0 if (i % 3 == 0 and snow_rate > 1.0) else 2.0
-				_markers_layer.draw_rect(Rect2(roundf(px_s), roundf(py_s), sz, sz), snow_c)
-		if rain_rate <= 0.08 and snow_rate <= 0.08:
-			var draw_dry := season == 0 or season == 2 or (season == 1 and night >= 0.35)
-			if draw_dry:
-				var petal_c := Color("f7c4d0", 0.78) if season == 0 else (Color("f5e590", 0.62) if season == 1 else Color("e06a3f", 0.78))
-				for i in range(6):
-					var fi := float(i)
-					var ph := fposmod((elapsed * (0.14 + float(i % 3) * 0.03) if motion_enabled else 0.0) + fi * 0.17, 1.0)
-					var px_p := win_r.position.x + fposmod(0.85 - ph * 0.65 + sin(ph * TAU + fi) * 0.08 + fi * 0.19, 1.0) * win_r.size.x
-					var py_p := win_r.position.y + ph * win_r.size.y
-					var sz := 3.0 if (i % 2 == 0) else 2.0
-					_markers_layer.draw_rect(Rect2(roundf(px_p), roundf(py_p), sz, sz), petal_c)
-
 	var lantern_xs: Array = [112.0, 408.0] if current_floor == 0 else ([184.0, 338.0] if current_floor == 1 else [156.0, 358.0])
 	for li in range(lantern_xs.size()):
 		var is_hov_l := hovered_prop == ("lantern_%d" % li)
