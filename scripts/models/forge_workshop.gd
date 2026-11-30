@@ -20,6 +20,7 @@ const EFFECT_STATS := {
 }
 
 const Data = preload("res://scripts/models/game_data.gd")
+const CampResources = preload("res://scripts/models/camp_resources.gd")
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
 
 const Catalog = preload("res://scripts/models/gameplay_catalog.gd")
@@ -39,7 +40,6 @@ static var UNLOCK_CAMP: Dictionary = _config.get("unlock_camp", Catalog.EMPTY_DI
 static var SMELT_MATERIALS: Array = _smelting.get("materials", Catalog.EMPTY_ARRAY)
 static var SMELT_BATCH_OPTIONS: Array = _smelting.get("batch_options", Catalog.EMPTY_ARRAY)
 static var SMELT_BASE_GOLD: int = _smelting.get("base_gold", 0)
-static var SMELT_PICKER_BATCH_CAP: int = _smelting.get("picker_batch_cap", 0)
 static var INSCRIPTIONS: Array = _config.get("inscriptions", Catalog.EMPTY_ARRAY)
 static var INSCRIPTION_TIER_COSTS: Array = _config.get("inscription_tier_costs", Catalog.EMPTY_ARRAY)
 static var DOCTRINES: Array = _config.get("doctrines", Catalog.EMPTY_ARRAY)
@@ -153,10 +153,13 @@ static func genzo_discount(state: Dictionary) -> float:
 
 
 static func discounted_gold(state: Dictionary, base_gold: int) -> int:
+	return _price_with_discount(base_gold, genzo_discount(state))
+
+
+static func _price_with_discount(base_gold: int, discount: float) -> int:
 	if base_gold <= 0:
 		return 0
-	var rate := 1.0 - genzo_discount(state)
-	return maxi(1, Data.price(int(round(float(base_gold) * rate))))
+	return maxi(1, Data.price(roundi(float(base_gold) * (1.0 - discount))))
 
 
 static func tempering_gear_bonus(state: Dictionary) -> float:
@@ -220,25 +223,49 @@ static func smelt_ratio(kind: String, level := 0) -> Dictionary:
 ## ── 熔炉转料汇率（确定性整比）─────────────────────────────────────────────────
 static func smelt_quote(state: Dictionary, from_mat: String, to_mat: String, batches := 1) -> Dictionary:
 	if not is_smelt_material(from_mat) or not is_smelt_material(to_mat) or from_mat == to_mat:
-		return {"ok": false, "input": 0, "output": 0, "gold": 0, "ratio_text": ""}
-	var b := clampi(batches, 1, int(_smelting.batch_cap))
+		return {"ok": false}
+	if batches < 1 or batches > CampResources.MAX_SAVED_BALANCE:
+		return {"ok": false}
 	var kind := "wood_to_spec" if from_mat == "wood" else ("spec_to_wood" if to_mat == "wood" else "spec_to_spec")
 	var ratio := smelt_ratio(kind, doctrine_level(state, "smelting"))
-	var unit_in := int(ratio.unit_in)
-	var unit_out := int(ratio.unit_out)
-	var total_gold := discounted_gold(state, SMELT_BASE_GOLD * b)
-	return {
+	var quote := smelt_batch_quote(ratio, batches, genzo_discount(state))
+	quote.merge({
 		"ok": true,
 		"from": from_mat,
 		"to": to_mat,
-		"batches": b,
-		"unit_in": unit_in,
-		"unit_out": unit_out,
-		"input": unit_in * b,
-		"output": unit_out * b,
-		"gold": total_gold,
-		"ratio_text": "%d %s → %d %s" % [unit_in, Data.material_name(from_mat), unit_out, Data.material_name(to_mat)],
+		"batches": batches,
+		"unit_in": int(ratio.unit_in),
+		"unit_out": int(ratio.unit_out),
+		"ratio_text": "%d %s → %d %s" % [ratio.unit_in, Data.material_name(from_mat), ratio.unit_out, Data.material_name(to_mat)],
+	})
+	quote["fits_output"] = int(quote.output) <= smelt_output_room(CampResources.material_amount(state, to_mat))
+	return quote
+
+
+static func smelt_batch_quote(ratio: Dictionary, batches: int, discount: float) -> Dictionary:
+	return {
+		"input": int(ratio.unit_in) * batches,
+		"output": int(ratio.unit_out) * batches,
+		"gold": _price_with_discount(SMELT_BASE_GOLD * batches, discount),
 	}
+
+
+static func smelt_output_room(stock: int) -> int:
+	return maxi(0, CampResources.MAX_SAVED_BALANCE - stock)
+
+
+static func max_smelt_batches(ratio: Dictionary, discount: float, source: int, gold: int, target: int) -> int:
+	var lower := 0
+	var upper := mini(CampResources.MAX_SAVED_BALANCE,
+		mini(maxi(0, source) / int(ratio.unit_in), smelt_output_room(target) / int(ratio.unit_out)))
+	# The total is discounted and rounded once. Searching it preserves the exact executable quote.
+	while lower < upper:
+		var mid := lower + (upper - lower + 1) / 2
+		if _price_with_discount(SMELT_BASE_GOLD * mid, discount) <= gold:
+			lower = mid
+		else:
+			upper = mid - 1
+	return lower
 
 
 ## ── 刀铭费用、查询、熔毁返料与战斗效果 ─────────────────────────────────────────
@@ -527,7 +554,8 @@ static func snapshot(model: RefCounted) -> Dictionary:
 	var block := _read_block(state)
 	var camp := int(state.get("camp", 1))
 	var bond_lv := genzo_bond_level(state)
-	var disc_pct := int(round(genzo_discount(state) * 100.0))
+	var discount := genzo_discount(state)
+	var disc_pct := int(round(discount * 100.0))
 
 	# 1. 刃架已铸实体刀铭列表
 	var rack: Array = []
@@ -689,6 +717,7 @@ static func snapshot(model: RefCounted) -> Dictionary:
 			"bond_level": bond_lv,
 			"bond_title": CampNpcs.bond_title(bond_lv),
 			"discount_pct": disc_pct,
+			"discount": discount,
 		},
 		"smelt_level": doctrine_level(state, "smelting"),
 		"smelt_gold": discounted_gold(state, SMELT_BASE_GOLD),

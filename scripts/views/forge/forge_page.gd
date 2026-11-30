@@ -96,7 +96,7 @@ var _salvage_timer := 0.0
 
 var _smelt_from := "wood"
 var _smelt_to := "iron"
-var _smelt_batches := 1
+var _smelt_batch_index := 0
 
 var _selected_doctrine_id := "tempering"
 var _selected_oil_id := "whetstone"
@@ -351,6 +351,8 @@ func _build_ui() -> void:
 			for pt in [Vector2(8, 8), Vector2(s.x - 8, 8), Vector2(8, s.y - 8), Vector2(s.x - 8, s.y - 8)]:
 				drawer_box.draw_rect(Rect2(pt - Vector2(2, 2), Vector2(4, 4)), Color("c49c54", 0.70)))
 	drawer_box.gui_input.connect(_on_folio_gui_input)
+	# Rich text and nested containers can publish a new minimum after the folio rebuild.
+	drawer_box.minimum_size_changed.connect(_sync_drawer_geometry, CONNECT_DEFERRED)
 	add_child(drawer_box)
 
 	var d_col := VBoxContainer.new()
@@ -472,8 +474,7 @@ func _build_ui() -> void:
 
 	primary_seal_btn = Button.new()
 	primary_seal_btn.name = "PrimarySeal"
-	ForgeButtons.style_forge_seal(primary_seal_btn)
-	primary_seal_btn.custom_minimum_size = Vector2(188, 38)
+	ForgeButtons.style_forge_seal(primary_seal_btn, Vector2(188, 38))
 	primary_seal_btn.pressed.connect(func():
 		if _primary_callback.is_valid():
 			_primary_callback.call())
@@ -483,7 +484,7 @@ func _build_ui() -> void:
 	salvage_btn.name = "SalvageButton"
 	UI.set_copy(salvage_btn, Glossary.verb("salvage"))
 	salvage_btn.visible = false
-	ForgeButtons.style_quiet_salvage(salvage_btn, false)
+	ForgeButtons.style_salvage(salvage_btn, false)
 	salvage_btn.pressed.connect(_on_salvage_pressed)
 	seal_row.add_child(salvage_btn)
 
@@ -759,10 +760,9 @@ func _cycle_station_selection(step: int) -> bool:
 				_selected_recipe_id = String(recipes[posmod(cur + step, recipes.size())].id)
 				return true
 		"smelt":
-			var max_b := _max_smelt_batches()
-			var next_b := clampi(_smelt_batches - step, 1, maxi(1, max_b))
-			if next_b != _smelt_batches:
-				_smelt_batches = next_b
+			var next_index := clampi(_smelt_batch_index - step, 0, ForgeWorkshop.SMELT_BATCH_OPTIONS.size())
+			if next_index != _smelt_batch_index:
+				_smelt_batch_index = next_index
 				return true
 			return false
 		"doctrines":
@@ -838,7 +838,7 @@ func _set_drawer_open(open: bool) -> void:
 
 func _apply_drawer_t(t: float) -> void:
 	_drawer_t = clampf(t, 0.0, 1.0)
-	_sync_drawer_geometry()
+	_position_drawer()
 
 
 func _sync_drawer_geometry() -> void:
@@ -848,12 +848,19 @@ func _sync_drawer_geometry() -> void:
 	var vh := size.y if size.y > 100.0 else 700.0
 	var w := minf(DRAWER_W, vw - 480.0)
 	drawer_box.custom_minimum_size.x = w
-	drawer_box.reset_size()
-	var min_h := drawer_box.get_combined_minimum_size().y
-	var h := clampf(roundf(min_h + 4.0), 260.0, vh - 72.0)
-	var x := roundf(lerpf(vw + 20.0, vw - w - 18.0, _drawer_t))
-	var y := roundf(clampf((vh - h) * 0.5 + 16.0, 56.0, maxf(56.0, vh - h - 16.0)))
+	var h := minf(ceilf(drawer_box.get_combined_minimum_size().y) + 4.0, vh - 72.0)
 	drawer_box.size = Vector2(w, h)
+	_position_drawer()
+
+
+func _position_drawer() -> void:
+	if drawer_box == null:
+		return
+	var vw := size.x if size.x > 100.0 else 1120.0
+	var vh := size.y if size.y > 100.0 else 700.0
+	var h := drawer_box.size.y
+	var x := roundf(lerpf(vw + 20.0, vw - drawer_box.size.x - 18.0, _drawer_t))
+	var y := roundf(clampf((vh - h) * 0.5 + 16.0, 56.0, maxf(56.0, vh - h - 16.0)))
 	drawer_box.position = Vector2(x, y)
 	drawer_box.modulate.a = clampf(_drawer_t * 1.25, 0.0, 1.0)
 
@@ -1145,7 +1152,7 @@ func _fill_inscription_rack_mode(rack: Array) -> void:
 	salvage_btn.disabled = not bool(s_offer.ok)
 	var armed: bool = (_salvage_armed_uid == cur_uid and bool(s_offer.ok))
 	UI.set_copy(salvage_btn, GameText.forge_ui("forge_page.fill_inscription_rack_mode.salvage_btn_text") if armed else Glossary.verb("salvage"))
-	ForgeButtons.style_quiet_salvage(salvage_btn, armed)
+	ForgeButtons.style_salvage(salvage_btn, armed)
 
 
 func _fill_inscription_craft_mode() -> void:
@@ -1255,22 +1262,16 @@ func _append_temper_sand_strip(host: VBoxContainer, can_apply: bool) -> void:
 	var row := HBoxContainer.new()
 	row.name = "TemperSandStrip"
 	row.add_theme_constant_override("separation", 8)
-	row.add_child(UI.icon_rect("temper_sand", 18))
-	var lbl := Label.new()
-	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	Typography.apply(lbl, &"caption")
-	lbl.add_theme_font_size_override("font_size", 11)
-	if temper_ready > 0:
-		UI.set_copy(lbl, GameText.forge_ui("forge_page.append_temper_sand_strip.lbl_text") % temper_ready)
-		lbl.add_theme_color_override("font_color", UI.SEAL)
-	else:
-		UI.set_copy(lbl, GameText.forge_ui("forge_page.append_temper_sand_strip.lbl_text_2") % sand_qty)
-		lbl.add_theme_color_override("font_color", UI.MUTED)
+	var active := temper_ready > 0
+	var copy_key := "forge_page.append_temper_sand_strip.lbl_text" if active else "forge_page.append_temper_sand_strip.lbl_text_2"
+	var copy := GameText.forge_ui(copy_key, true) % (temper_ready if active else sand_qty)
+	var lbl := ResourceText.description_label(copy, UI.SEAL if active else UI.MUTED)
+	lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(lbl)
 	if sand_qty > 0 and temper_ready < 3:
 		var btn := Button.new()
 		btn.name = "SprinkleTemperSandButton"
-		UI.set_copy(btn, GameText.forge_ui("forge_page.append_temper_sand_strip.btn_text") if temper_ready > 0 else GameText.forge_ui("forge_page.append_temper_sand_strip.btn_text_2"))
+		UI.set_copy(btn, GameText.forge_ui("forge_page.append_temper_sand_strip.btn_text") if active else GameText.forge_ui("forge_page.append_temper_sand_strip.btn_text_2"))
 		btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		btn.focus_mode = Control.FOCUS_NONE
 		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -1300,7 +1301,7 @@ func _on_salvage_pressed() -> void:
 		_rebuild_folio()
 
 
-## ── 2. 红砖熔炉（双坩埚炭火流道 + 左源右目一步直选 + ×1/×3/×5/满炉竹筹）─────────
+## ── 2. 红砖熔炉（双坩埚、左右选料、六档炉次）─────────
 func _smelt_unit_ratio() -> Dictionary:
 	var ratios: Dictionary = _forge.get("smelt_ratios", {})
 	if _smelt_from == "wood":
@@ -1310,32 +1311,20 @@ func _smelt_unit_ratio() -> Dictionary:
 	return ratios.get("spec_to_spec", ForgeWorkshop.smelt_ratio("spec_to_spec"))
 
 
-func _max_smelt_batches() -> int:
-	var base_q := _smelt_unit_ratio()
-	var unit_in := maxi(1, int(base_q.get("unit_in", 2)))
-	var mats: Dictionary = _forge.get("materials", {})
-	var have_from := int(mats.get(_smelt_from, 0))
-	var by_mat := int(have_from / unit_in)
-	var disc_pct := int(_forge.get("genzo", {}).get("discount_pct", 0))
-	var unit_g := maxi(1, Data.price(int(round(float(ForgeWorkshop.SMELT_BASE_GOLD) * (1.0 - float(disc_pct) / 100.0)))))
-	var by_gold := int(int(_snapshot.get("gold", 0)) / unit_g)
-	return clampi(mini(by_mat, by_gold), 1, ForgeWorkshop.SMELT_PICKER_BATCH_CAP)
-
-
 func _fill_smelt_bench() -> void:
-	var base_q := _smelt_unit_ratio()
-	var unit_in := int(base_q.get("unit_in", 2))
-	var unit_out := int(base_q.get("unit_out", 1))
-	var max_b := _max_smelt_batches()
-	_smelt_batches = clampi(_smelt_batches, 1, maxi(int(ForgeWorkshop.SMELT_BATCH_OPTIONS.back()), max_b))
-	var in_amt := unit_in * _smelt_batches
-	var out_amt := unit_out * _smelt_batches
-	var disc_pct := int(_forge.get("genzo", {}).get("discount_pct", 0))
-	var gold_need := maxi(1, Data.price(int(round(float(ForgeWorkshop.SMELT_BASE_GOLD * _smelt_batches) * (1.0 - float(disc_pct) / 100.0)))))
+	var ratio := _smelt_unit_ratio()
 	var mats: Dictionary = _forge.get("materials", {})
 	var have_from := int(mats.get(_smelt_from, 0))
 	var have_to := int(mats.get(_smelt_to, 0))
 	var have_gold := int(_snapshot.get("gold", 0))
+	var discount := float(_forge.get("genzo", {}).get("discount", 0.0))
+	var options := ForgeWorkshop.SMELT_BATCH_OPTIONS
+	var max_selected := _smelt_batch_index == options.size()
+	var batches := ForgeWorkshop.max_smelt_batches(ratio, discount, have_from, have_gold, have_to) if max_selected else int(options[_smelt_batch_index])
+	var quote := ForgeWorkshop.smelt_batch_quote(ratio, batches, discount)
+	var in_amt := int(quote.input)
+	var out_amt := int(quote.output)
+	var gold_need := int(quote.gold)
 
 	# 2a. Glowing Molten Ember Crucible Bridge (Left Source -> Fire Flow + Swap -> Right Target)
 	var bridge := ForgeCraftChrome.SmeltFlowBridge.new()
@@ -1379,35 +1368,23 @@ func _fill_smelt_bench() -> void:
 
 	wcol.add_child(_hairline_rule())
 
-	# 2c. Bamboo Batch Notches (×1 · ×3 · ×5 · 满) + Refined Rate Jump
+	# 2c. Six equally sized batch choices and a link to the refining doctrine.
 	var notch_row := HBoxContainer.new()
 	notch_row.add_theme_constant_override("separation", 6)
 	wcol.add_child(notch_row)
 
-	for b in ForgeWorkshop.SMELT_BATCH_OPTIONS:
-		var bv := int(b)
+	for index in range(options.size() + 1):
+		var is_max := index == options.size()
 		var nb := Button.new()
-		UI.set_copy(nb, "×%d" % bv)
-		ForgeButtons.style_bamboo_notch(nb, _smelt_batches == bv)
+		nb.name = "SmeltBatchMax" if is_max else "SmeltBatch%d" % options[index]
+		UI.set_copy(nb, GameText.forge_ui("forge_page.fill_smelt_bench.max") if is_max else CopyFormat.amount_compact(int(options[index])).to_lower())
+		nb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ForgeButtons.style_bamboo_notch(nb, _smelt_batch_index == index)
 		nb.pressed.connect(func():
-			_smelt_batches = bv
+			_smelt_batch_index = index
 			sound_requested.emit("focus_tick")
 			_rebuild_folio())
 		notch_row.add_child(nb)
-
-	if max_b > 1:
-		var mb := Button.new()
-		UI.set_copy(mb, GameText.forge_ui("forge_page.fill_smelt_bench.mb_text") % max_b)
-		ForgeButtons.style_bamboo_notch(mb, _smelt_batches == max_b and not (max_b in ForgeWorkshop.SMELT_BATCH_OPTIONS))
-		mb.pressed.connect(func():
-			_smelt_batches = max_b
-			sound_requested.emit("focus_tick")
-			_rebuild_folio())
-		notch_row.add_child(mb)
-
-	var sp := Control.new()
-	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	notch_row.add_child(sp)
 
 	var lv := int(_forge.get("smelt_level", 0))
 	var doc_link := Button.new()
@@ -1421,17 +1398,20 @@ func _fill_smelt_bench() -> void:
 	notch_row.add_child(doc_link)
 
 	# Bottom Walnut Action Ledge
-	var can_smelt := _smelt_from != _smelt_to and have_from >= in_amt and have_gold >= gold_need
+	var required := ForgeWorkshop.smelt_batch_quote(ratio, 1, discount) if batches == 0 else quote
+	var can_smelt := batches > 0 and have_from >= in_amt and have_gold >= gold_need and out_amt <= ForgeWorkshop.smelt_output_room(have_to)
 	var miss: Array[String] = []
-	if have_from < in_amt:
-		miss.append(GameText.forge_ui("forge_page.fill_smelt_bench_3", true) % [CopyFormat.resource_icon(_smelt_from), in_amt - have_from])
-	if have_gold < gold_need:
-		miss.append(GameText.forge_ui("forge_page.fill_smelt_bench_4", true) % (gold_need - have_gold))
+	if have_from < int(required.input):
+		miss.append(GameText.forge_ui("forge_page.fill_smelt_bench_3", true) % [CopyFormat.resource_icon(_smelt_from), CopyFormat.amount_exact(int(required.input) - have_from)])
+	if have_gold < int(required.gold):
+		miss.append(GameText.forge_ui("forge_page.fill_smelt_bench_4", true) % CopyFormat.amount_exact(int(required.gold) - have_gold))
+	if int(required.output) > ForgeWorkshop.smelt_output_room(have_to):
+		miss.append(CopyCatalog.action_reason(&"forge.smelt_output_full"))
 	var fee_txt := GameText.forge_ui("forge_page.fill_smelt_bench.exchange", true) % [
 		CopyFormat.amount_exact(in_amt), CopyFormat.resource_icon(_smelt_from),
 		CopyFormat.amount_exact(gold_need), CopyFormat.amount_exact(out_amt), CopyFormat.resource_icon(_smelt_to)]
-	_configure_primary_seal(CopyFormat.meta(Glossary.verb("smelt"), "+%d %s" % [out_amt, Data.material_name(_smelt_to)]), can_smelt, fee_txt, " / ".join(miss), func():
-		_emit_forge("forge_smelt", "%s@%s@%d" % [_smelt_from, _smelt_to, _smelt_batches], "smelt", "focus_tick", GameText.forge_ui("forge_page.fill_smelt_bench_5")))
+	_configure_primary_seal(CopyFormat.meta(Glossary.verb("smelt"), "+%s %s" % [CopyFormat.amount_exact(out_amt), Data.material_name(_smelt_to)]), can_smelt, fee_txt, " / ".join(miss), func():
+		_emit_forge("forge_smelt", "%s@%s@%d" % [_smelt_from, _smelt_to, batches], "smelt", "focus_tick", GameText.forge_ui("forge_page.fill_smelt_bench_5")))
 
 
 func _build_smelt_picker_col(heading: String, is_source: bool, mats: Dictionary, accent: Color) -> VBoxContainer:

@@ -109,6 +109,7 @@ const GENZO_KEYS := [
 	"bond_level",
 	"bond_title",
 	"discount_pct",
+	"discount",
 ]
 
 

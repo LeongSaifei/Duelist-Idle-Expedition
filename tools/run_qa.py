@@ -1,226 +1,295 @@
 #!/usr/bin/env python3
-"""Unified one-command QA runner for Duelist-Idle-Expedition.
-
-Modes:
-  python3 tools/run_qa.py           # Fast gate (~25s): Python static gates + core Godot suites
-  python3 tools/run_qa.py --full    # Full gate (~2.5m): Fast gate + test_runner.gd + art/board/import gates
-  python3 tools/run_qa.py --static  # Static Python gates only (~2s)
-"""
+"""Run the same repository, Godot and desktop checks locally and in CI."""
 from __future__ import annotations
 
 import argparse
+from contextlib import ExitStack
+from dataclasses import dataclass
 import json
-import statistics
 import os
+from pathlib import Path
+import re
 import shutil
+import statistics
 import subprocess
 import sys
 import tempfile
 import time
-from contextlib import ExitStack
-from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-EXIT_LEAK_MESSAGES = ("were leaked at exit", "was leaked at exit", "resources still in use at exit",
-                      "resource still in use at exit", "RIDs of type", "RID allocations of type")
-DUPLICATE_DIALOG = "Attempting to parent and popup a dialog that already has a parent"
+GODOT_VERSION = "4.7.2"
+ENGINE_ERROR = re.compile(
+    r"^\s*(?:(?:USER |SCRIPT |SHADER )?ERROR:|FAIL:|UI_SMOKE_TIMEOUT:)"
+    r"|UID duplicate|were leaked at exit|was leaked at exit|resources? still in use at exit"
+    r"|RIDs? of type|RID allocations of type|Attempting to parent and popup a dialog that already has a parent",
+    re.MULTILINE | re.IGNORECASE,
+)
+ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
+CHECKS = r"[1-9]\d* checks, 0 failures"
+ARTIFACT_PATHS = (
+    ".local", ".tools", ".godot", "build", "artifacts", "outputs",
+    ":(top,exclude).local/.gdignore", ":(top,exclude)artifacts/.gdignore", ":(top,exclude)outputs/.gdignore",
+    *(f":(icase,glob)**/ExpeditionGuild*.{suffix}" for suffix in ("exe", "msi", "zip", "dmg", "pck")),
+)
+
+
+@dataclass(frozen=True)
+class Gate:
+    name: str
+    command: list[str]
+    engine: bool = False
+    completion: str | None = None
+    timeout: int = 180
 
 
 def _find_godot() -> str:
-    env_bin = os.environ.get("GODOT_BIN", "").strip()
-    if env_bin and Path(env_bin).exists():
-        return env_bin
-    mac_bin = Path("/Applications/Godot.app/Contents/MacOS/Godot")
-    if mac_bin.exists():
-        return str(mac_bin)
-    found = shutil.which("godot") or shutil.which("godot4")
-    if found:
-        return found
-    raise FileNotFoundError("Godot binary not found; set GODOT_BIN or install /Applications/Godot.app")
+    candidate = os.environ.get("GODOT_BIN") or shutil.which("godot") or shutil.which("godot4")
+    if not candidate and sys.platform == "darwin":
+        candidate = "/Applications/Godot.app/Contents/MacOS/Godot"
+    if not candidate or not Path(candidate).is_file():
+        raise FileNotFoundError("Godot not found. Set GODOT_BIN to the Godot executable.")
+    return str(Path(candidate).resolve())
 
 
-def _isolated_project(stack: ExitStack) -> Path:
-    """Give this run its own project cache, editor layout copy and user://."""
+def _user_data_home() -> Path:
     if sys.platform == "darwin":
-        data_home = Path.home() / "Library/Application Support"
-    elif os.name == "nt":
-        data_home = Path(os.environ["APPDATA"])
-    else:
-        data_home = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+        return Path.home() / "Library/Application Support"
+    if os.name == "nt":
+        return Path(os.environ["APPDATA"])
+    return Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+
+
+def _isolated_project(stack: ExitStack, *, warm: bool = False) -> tuple[Path, Path]:
+    """Copy inputs to a temporary project and give it a unique user://."""
+    data_home = _user_data_home()
     data_home.mkdir(parents=True, exist_ok=True)
-    user_dir = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="duelist-qa-", dir=data_home)))
+    user = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="duelist-qa-", dir=data_home)))
     project = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="duelist-project-")))
     for source in ROOT.iterdir():
-        if source.name == "override.cfg" or (source.name.startswith(".") and source.name != ".godot"):
+        if source.name == "override.cfg" or (source.name.startswith(".") and not (warm and source.name == ".godot")):
             continue
-        target = project / source.name
         if source.is_dir():
-            shutil.copytree(source, target, ignore=shutil.ignore_patterns("__pycache__", ".DS_Store"))
+            shutil.copytree(source, project / source.name, ignore=shutil.ignore_patterns("__pycache__", ".DS_Store"))
         else:
-            shutil.copy2(source, target)
+            shutil.copy2(source, project / source.name)
     (project / "override.cfg").write_text(
         '[application]\nconfig/use_custom_user_dir=true\n'
-        f'config/custom_user_dir_name="{user_dir.name}"\n', encoding="utf-8"
+        f'config/custom_user_dir_name="{user.name}"\n', encoding="utf-8"
     )
-    return project
+    return project, user
 
 
-GATE_TIMEOUTS = {"test_runner": 600, "godot_import_uid": 300, "native_mouse": 330, "native_keyboard": 330}
-DEFAULT_GATE_TIMEOUT = 180
+def _judge(gate: Gate, code: int, log: str) -> list[str]:
+    plain = ANSI.sub("", log)
+    errors = [f"exit status {code}"] if code else []
+    if gate.engine:
+        errors.extend(line.strip() for line in plain.splitlines() if ENGINE_ERROR.search(line))
+    if gate.completion and not re.search(gate.completion, plain, re.MULTILINE):
+        errors.append(f"missing successful completion matching {gate.completion}")
+    return errors
 
 
-def _run_step(name: str, cmd: list[str], fail_patterns: tuple[str, ...] = ()) -> tuple[bool, float, str]:
-    t0 = time.monotonic()
-    limit = GATE_TIMEOUTS.get(name, DEFAULT_GATE_TIMEOUT)
-    try:
-        proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=limit)
-    except subprocess.TimeoutExpired as exc:
-        logs = []
-        for stream in (exc.stdout, exc.stderr):
-            if stream:
-                logs.extend(stream.decode(errors="replace").splitlines()[-10:])
-        return False, time.monotonic() - t0, "\n".join([f"{name} timed out after {limit}s", *logs])
-    dt = time.monotonic() - t0
-    combined = (proc.stdout or "") + ("\n" + proc.stderr if proc.stderr else "")
-    unknown_icon_size = "Unregistered display size for icon"
-    ok = proc.returncode == 0 and unknown_icon_size not in combined
-    for pat in fail_patterns:
-        if pat in combined:
-            ok = False
-    lines = [l for l in combined.splitlines() if l.strip()]
-    if ok:
-        summary = lines[-1] if lines else f"exit={proc.returncode}"
-        return ok, dt, summary
-    important = [
-        l for l in lines
-        if any(tok in l for tok in ("FAIL:", "SCRIPT ERROR", "Parse Error", "Compile Error", "RESULT:", "FAILED", unknown_icon_size, DUPLICATE_DIALOG, *EXIT_LEAK_MESSAGES))
-    ][:12]
-    tail_lines = lines[-6:]
-    chosen = important + [l for l in tail_lines if l not in important]
-    return ok, dt, "\n".join(chosen) if chosen else f"exit={proc.returncode}"
+def _run_gate(gate: Gate, cwd: Path, env: dict[str, str], output: Path) -> dict:
+    started = time.monotonic()
+    log_path = output / f"{gate.name}.log"
+    with log_path.open("wb") as raw:
+        try:
+            proc = subprocess.run(gate.command, cwd=cwd, env=env, stdout=raw, stderr=subprocess.STDOUT,
+                                  timeout=gate.timeout)
+            code = proc.returncode
+            problem = None
+        except subprocess.TimeoutExpired:
+            code, problem = None, f"timed out after {gate.timeout}s"
+        except OSError as exc:
+            code, problem = None, str(exc)
+    log = log_path.read_text(encoding="utf-8", errors="replace")
+    errors = [problem] if problem else _judge(gate, code, log)
+    plain = ANSI.sub("", log)
+    match = re.search(gate.completion, plain, re.MULTILINE) if gate.completion else None
+    summary = match[0].strip() if match else next((line for line in reversed(plain.splitlines()) if line.strip()), "")
+    return {"name": gate.name, "status": "fail" if errors else "pass",
+            "seconds": round(time.monotonic() - started, 2), "exit_code": code,
+            "errors": errors, "log": log_path.name, "summary": summary}
 
 
-def _startup_timings(native: list[str]) -> str:
-    samples = []
-    for _ in range(3):
-        proc = subprocess.run(native + ["-s", "res://tests/ui/benchmark_startup.gd"],
-                              cwd=ROOT, capture_output=True, text=True, timeout=90)
-        row = next((line.removeprefix("STARTUP_TIMINGS ") for line in proc.stdout.splitlines()
-                    if line.startswith("STARTUP_TIMINGS ")), None)
-        if proc.returncode or row is None or "SCRIPT ERROR" in proc.stderr:
-            raise ValueError((proc.stderr or proc.stdout)[-1500:])
-        samples.append(json.loads(row))
-    return ", ".join(f"{key}={statistics.median(sample[key] for sample in samples):.0f} ms"
-                     for key in samples[0])
+def _static_gates() -> list[Gate]:
+    py = sys.executable
+    return [
+        Gate("qa_contract_tests", _unittest("tools", "test_run_qa.py")),
+        Gate("asset_layout", [py, "tools/check_asset_layout.py"]),
+        Gate("character_names", [py, "tools/check_characters.py"]),
+        Gate("glossary", [py, "tools/check_glossary.py", "--docs"]),
+        Gate("engineering_standards", [py, "tools/check_engineering_standards.py"]),
+        Gate("tooltip_policy", [py, "tools/check_tooltip_policy.py"]),
+        Gate("icon_registration_tests", _unittest("tools", "test_asset_layout.py")),
+        Gate("glossary_tests", _unittest("tools", "test_glossary_markdown.py")),
+        Gate("sprite_archive_tests", _unittest("tools/sprite_cleanup", "test_archive.py")),
+        Gate("sprite_archive", [py, "tools/sprite_cleanup/verify_current.py", "--archive"]),
+    ]
+
+
+def _unittest(folder: str, pattern: str = "test_*.py") -> list[str]:
+    return [sys.executable, "-m", "unittest", "discover", "-s", folder, "-p", pattern]
+
+
+def _runtime_gates(base: list[str], engine: str, full: bool, output: Path) -> list[Gate]:
+    suites = (
+        ("mixed_copy_layout", "ui/test_mixed_copy_layout", f"MIXED_COPY_LAYOUT: {CHECKS}$"),
+        ("test_core_services", "architecture/test_core_services", r"CORE_SERVICES_TEST_COMPLETE checks=[1-9]\d* failures=0$"),
+        ("test_expedition_dual_roster", "gameplay/test_expedition_dual_roster", f"RESULT: {CHECKS}$"),
+        ("test_settings_redesign", "ui/test_settings_redesign", f"RESULT: {CHECKS} \\(headless\\)$"),
+        ("test_offline_receipt", "ui/test_offline_receipt", f"OFFLINE_RECEIPT: {CHECKS} \\(headless\\)$"),
+        ("test_camp_management_ui", "ui/test_camp_management_ui", f"CAMP_MANAGEMENT_UI: {CHECKS} \\(headless\\)$"),
+    )
+    extended = (
+        ("test_combat_camera_tracking", "battle_art/test_combat_camera_tracking", r"COMBAT_CAMERA_TRACKING_RESULT failures=0$"),
+        ("test_battle_effects", "battle_art/test_battle_effects", r"BATTLE_EFFECTS_RESULT failures=0$"),
+        ("test_projectile_art", "battle_art/test_projectile_art", r"PROJECTILE_ART_RESULT .* failures=0$"),
+        ("test_battle_locomotion", "battle_art/test_battle_locomotion", f"RESULT: {CHECKS}$"),
+        ("test_board_island", "battle_art/test_board_island", f"RESULT: {CHECKS}$"),
+        ("camp_roof_masks", "backgrounds/test_camp_roof_masks", r"CAMP_ROOF_MASKS_COMPLETE levels=[1-9]\d*$"),
+        ("test_background_assets", "backgrounds/test_background_assets", r"BACKGROUND_ASSET_TEST_COMPLETE distinct_props=[1-9]\d*$"),
+        ("test_background_animations", "backgrounds/test_background_animations", r"BACKGROUND_ANIMATION_TEST_COMPLETE .* motion=true$"),
+        ("character_gallery", "sprites/test_gallery", f"GALLERY: {CHECKS}$"),
+        ("test_runner", "test_runner", f"RESULT: {CHECKS}$"),
+    )
+    gates = [Gate(name, base + ["--script", f"res://tests/{script}.gd"], True, f"^{marker}",
+                  600 if name == "test_runner" else 180)
+             for name, script, marker in suites + (extended if full else ())]
+    if full:
+        gates.extend([
+            Gate("content_editor_tests", _unittest("tools/content_editor")),
+            Gate("battle_integration", [sys.executable, "tools/check_battle_integration.py", "--godot", engine,
+                 "--qa-snapshot", "--output-dir", str(output / "battle-integration")], completion=r"^BATTLE_INTEGRATION: [1-9]\d* suites, 0 failures$", timeout=600),
+        ])
+    return gates
+
+
+def _desktop_gates(base: list[str], audit_dir: Path | None) -> list[Gate]:
+    smoke = base + ["--", "--smoke-test"]
+    gates = []
+    for mode, extra, sentinel in (("mouse", [], "native_mouse"), ("keyboard", ["--keyboard-smoke"], "keyboard")):
+        command = smoke + extra
+        if audit_dir:
+            capture = audit_dir / f"native-{mode}.json"
+            capture.unlink(missing_ok=True)
+            command += [f"--icon-size-audit={capture}"]
+        gates.append(Gate(f"native_{mode}", command, True,
+            rf"^UI_SMOKE_COMPLETE input={sentinel} checks=[1-9]\d* failures=0$", 330))
+    gates.append(Gate("native_mixed_copy", base + ["--script", "res://tests/ui/test_mixed_copy_layout.gd"],
+                      True, f"^MIXED_COPY_LAYOUT: {CHECKS}$"))
+    for index in range(1, 4):
+        gates.append(Gate(f"native_startup_{index}", base + ["--script", "res://tests/ui/benchmark_startup.gd"],
+                          True, r"^STARTUP_TIMINGS \{.+\}$", 90))
+    if audit_dir:
+        gates.append(Gate("icon_size_report", [sys.executable, "tools/icons/report_icon_sizes.py",
+            str(audit_dir / "native-mouse.json"), str(audit_dir / "native-keyboard.json"),
+            "--output", str(audit_dir / "icon-size-usage.csv")]))
+    return gates
+
+
+def _result_summary(results: list[dict], output: Path, environment: dict) -> int:
+    failed = [row["name"] for row in results if row["status"] == "fail"]
+    (output / "summary.json").write_text(json.dumps({"environment": environment, "gates": results},
+                                                    indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    startup = [row for row in results if row["name"].startswith("native_startup_") and row["status"] == "pass"]
+    if len(startup) == 3:
+        samples = [json.loads(row["summary"].split("STARTUP_TIMINGS ", 1)[1]) for row in startup]
+        print("Startup medians: " + ", ".join(f"{key}={statistics.median(s[key] for s in samples):.0f} ms"
+                                              for key in samples[0]))
+    observed = len([row for row in results if row["status"] == "pass"])
+    print(f"QA {'FAILED' if failed else 'PASSED'}: {observed}/{len(results)} passed. Logs: {output}", flush=True)
+    if failed:
+        print("Failed: " + ", ".join(failed), flush=True)
+    return int(bool(failed))
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--static", action="store_true", help="Run only Python static gates.")
-    parser.add_argument("--full", action="store_true", help="Run full regression suite including test_runner.gd and asset/import checks.")
-    parser.add_argument("--native", action="store_true", help="Run native mouse and keyboard smoke plus startup timings on the local desktop.")
-    parser.add_argument("--icon-size-audit-dir", type=Path, help="Write native icon size captures and the combined CSV to this folder.")
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--static", action="store_true", help="Run only repository checks.")
+    scope.add_argument("--runtime-only", action="store_true", help="Run Godot checks without the static checks.")
+    parser.add_argument("--full", action="store_true", help="Run the complete suite from a cold import.")
+    parser.add_argument("--native", action="store_true", help="Also run native mouse, keyboard and startup checks.")
+    parser.add_argument("--gate", action="append", help="Run a named gate and its import prerequisite. Repeat to add more.")
+    parser.add_argument("--output-dir", type=Path, help="Directory for raw logs, screenshots and summary.json.")
+    parser.add_argument("--icon-size-audit-dir", type=Path, help="Write icon captures and the combined CSV here when the icon reporter is installed.")
     args = parser.parse_args()
-    if args.static and args.native:
-        parser.error("--native requires the Godot runtime")
-    if args.icon_size_audit_dir and not args.native:
-        parser.error("--icon-size-audit-dir requires --native")
+    audit = args.icon_size_audit_dir
+    if (args.static and (args.full or args.native)) or (audit and not args.native):
+        parser.error("static, full and native flags are incompatible in that combination")
+    if audit:
+        if not (ROOT / "tools/icons/report_icon_sizes.py").is_file():
+            parser.error("the icon size reporter is not installed in this checkout")
+        audit = audit.resolve()
+        audit.mkdir(parents=True, exist_ok=True)
+    output = args.output_dir.resolve() if args.output_dir else ROOT / ".local/artifacts/qa"
+    output.mkdir(parents=True, exist_ok=True)
+    if not args.output_dir:
+        output = Path(tempfile.mkdtemp(prefix="run-", dir=output))
+    env = dict(os.environ)
+    context = {"platform": sys.platform, "python": sys.version.split()[0],
+               "revision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()}
+    results: list[dict] = []
 
+    def run(gate: Gate, cwd: Path = ROOT) -> bool:
+        row = _run_gate(gate, cwd, env, output)
+        results.append(row)
+        print(f"[{row['status'].upper()}] {gate.name:<28} ({row['seconds']:5.1f}s) {row['summary']}", flush=True)
+        for error in row["errors"][:8]:
+            print(f"       {error}", flush=True)
+        return row["status"] == "pass"
+
+    static = _static_gates()
+    if (not args.gate and not args.runtime_only) or "tracked_artifacts" in (args.gate or []):
+        found = subprocess.check_output(["git", "ls-files", "--", *ARTIFACT_PATHS], cwd=ROOT, text=True)
+        row = {"name": "tracked_artifacts", "status": "fail" if found else "pass",
+               "seconds": 0, "errors": found.splitlines(), "log": "tracked_artifacts.log"}
+        (output / row["log"]).write_text(found, encoding="utf-8")
+        results.append(row)
+        print(f"[{row['status'].upper()}] tracked_artifacts", flush=True)
+    static_names = {gate.name for gate in static} | {"tracked_artifacts"}
+    requested = set(args.gate or [])
+    for gate in static:
+        if (not requested and not args.runtime_only) or gate.name in requested:
+            run(gate)
+    if args.static or requested and requested <= static_names:
+        if requested - static_names:
+            parser.error(f"unknown static gate: {', '.join(sorted(requested - static_names))}")
+        return _result_summary(results, output, context)
+
+    try:
+        engine = _find_godot()
+        env["GODOT_BIN"] = engine
+    except OSError as exc:
+        parser.error(str(exc))
+    version_gate = Gate("godot_version", [engine, "--version"], completion=rf"^{re.escape(GODOT_VERSION)}\.stable\..+$")
+    if not run(version_gate):
+        return _result_summary(results, output, context)
+    context["godot"] = results[-1]["summary"]
     with ExitStack() as stack:
-        project = None if args.static else _isolated_project(stack)
-        return _run_gates(args, project)
-
-
-def _run_gates(args: argparse.Namespace, project: Path | None) -> int:
-    py = sys.executable
-    steps: list[tuple[str, list[str], tuple[str, ...]]] = [
-        ("asset_layout", [py, "tools/check_asset_layout.py"], ()),
-        ("glossary", [py, "tools/check_glossary.py", "--docs"], ()),
-        ("character_names", [py, "tools/check_characters.py"], ()),
-        ("engineering_standards", [py, "tools/check_engineering_standards.py"], ()),
-        ("tooltip_policy", [py, "tools/check_tooltip_policy.py"], ()),
-    ]
-
-    if not args.static:
-        godot = _find_godot()
-        base = [godot, "--headless", "--path", str(project)]
-        if args.full or not (project / ".godot/global_script_class_cache.cfg").is_file():
-            steps.append(("godot_import_uid", base + ["--import"], ("UID duplicate", "SCRIPT ERROR", DUPLICATE_DIALOG)))
-        steps.extend([
-            ("test_core_services", base + ["-s", "res://tests/architecture/test_core_services.gd"], ("SCRIPT ERROR", "FAIL:")),
-            ("mixed_copy_layout", base + ["-s", "res://tests/ui/test_mixed_copy_layout.gd"], ("SCRIPT ERROR", "FAIL:")),
-            ("test_expedition_dual_roster", base + ["-s", "res://tests/gameplay/test_expedition_dual_roster.gd"], ("SCRIPT ERROR", "FAIL:")),
-            ("test_settings_redesign", base + ["-s", "res://tests/ui/test_settings_redesign.gd"], ("SCRIPT ERROR", "FAIL:")),
-            ("test_offline_receipt", base + ["-s", "res://tests/ui/test_offline_receipt.gd"], ("SCRIPT ERROR", "FAIL:")),
-            ("test_camp_management_ui", base + ["-s", "res://tests/ui/test_camp_management_ui.gd"], ("SCRIPT ERROR", "FAIL:")),
-        ])
-        if args.full:
-            steps.extend([
-                ("icon_registration_tests", [py, "-m", "unittest", "discover", "-s", "tools", "-p", "test_asset_layout.py"], ()),
-                ("content_editor_tests", [py, "-m", "unittest", "discover", "-s", "tools/content_editor", "-p", "test_*.py"], ()),
-                ("test_combat_camera_tracking", base + ["-s", "res://tests/battle_art/test_combat_camera_tracking.gd"], ("SCRIPT ERROR", "FAIL:")),
-                ("test_battle_effects", base + ["-s", "res://tests/battle_art/test_battle_effects.gd"], ("SCRIPT ERROR", "FAIL:")),
-                ("test_projectile_art", base + ["-s", "res://tests/battle_art/test_projectile_art.gd"], ("SCRIPT ERROR", "FAIL:")),
-                ("test_battle_locomotion", base + ["-s", "res://tests/battle_art/test_battle_locomotion.gd"], ("SCRIPT ERROR", "FAIL:")),
-                ("test_board_island", base + ["-s", "res://tests/battle_art/test_board_island.gd"], ("SCRIPT ERROR", "FAIL:")),
-                ("camp_roof_masks", base + ["-s", "res://tests/backgrounds/test_camp_roof_masks.gd"], ("SCRIPT ERROR", "ERROR:")),
-                ("test_background_assets", base + ["-s", "res://tests/backgrounds/test_background_assets.gd"], ("SCRIPT ERROR", "FAIL:")),
-                ("test_background_animations", base + ["-s", "res://tests/backgrounds/test_background_animations.gd"], ("SCRIPT ERROR", "FAIL:")),
-                ("test_runner", base + ["-s", "res://tests/test_runner.gd"], ("SCRIPT ERROR", "FAIL:", *EXIT_LEAK_MESSAGES)),
-            ])
-
-        if args.native:
-            native = [godot, "--path", str(project)]
-            smoke = native + ["--", "--smoke-test"]
-            mouse_args, keyboard_args = smoke, smoke + ["--keyboard-smoke"]
-            if args.icon_size_audit_dir:
-                audit_dir = args.icon_size_audit_dir.resolve()
-                audit_dir.mkdir(parents=True, exist_ok=True)
-                mouse_capture = audit_dir / "native-mouse.json"
-                keyboard_capture = audit_dir / "native-keyboard.json"
-                for capture in [mouse_capture, keyboard_capture]:
-                    capture.unlink(missing_ok=True)
-                mouse_args = mouse_args + [f"--icon-size-audit={mouse_capture}"]
-                keyboard_args = keyboard_args + [f"--icon-size-audit={keyboard_capture}"]
-            steps.extend([
-                ("native_mouse", mouse_args, ("UI FAILED", "SCRIPT ERROR", "UI_SMOKE_TIMEOUT")),
-                ("native_mixed_copy", native + ["-s", "res://tests/ui/test_mixed_copy_layout.gd"], ("SCRIPT ERROR", "FAIL:")),
-                ("native_keyboard", keyboard_args, ("UI FAILED", "SCRIPT ERROR", "UI_SMOKE_TIMEOUT")),
-            ])
-            if args.icon_size_audit_dir:
-                steps.append(("icon_size_report", [py, "tools/icons/report_icon_sizes.py", str(mouse_capture),
-                    str(keyboard_capture), "--output", str(audit_dir / "icon-size-usage.csv")], ()))
-
-    failed: list[str] = []
-    total_t = 0.0
-    gate_count = len(steps) + int(args.native)
-    print(f"Running {gate_count} QA gate(s)...")
-    for name, cmd, pats in steps:
-        ok, dt, info = _run_step(name, cmd, pats)
-        total_t += dt
-        tag = "PASS" if ok else "FAIL"
-        print(f"[{tag}] {name:<28} ({dt:5.1f}s)  {info.splitlines()[-1] if ok else ''}")
-        if not ok:
-            failed.append(name)
-            for line in info.splitlines():
-                print(f"       {line}")
-
-    if args.native:
-        started = time.monotonic()
-        try:
-            timings = _startup_timings(native)
-        except (ValueError, OSError, subprocess.SubprocessError) as exc:
-            failed.append("native_startup")
-            print(f"[FAIL] native_startup  {exc}")
-        else:
-            print(f"[PASS] native_startup  {timings}")
-        total_t += time.monotonic() - started
-    print("-" * 72)
-    if failed:
-        print(f"QA FAILED: {len(failed)}/{gate_count} gate(s) failed in {total_t:.1f}s -> {', '.join(failed)}")
-        return 1
-    print(f"QA PASSED: {gate_count}/{gate_count} gate(s) passed in {total_t:.1f}s")
-    return 0
+        cold = args.full or "godot_import_uid" in requested
+        project, _ = _isolated_project(stack, warm=not cold)
+        base = [engine, "--headless", "--path", str(project)]
+        gates = _runtime_gates(base, engine, args.full or bool(requested), output)
+        if args.native or any(name.startswith("native_") for name in requested):
+            gates += _desktop_gates([engine, "--path", str(project)], audit)
+        known = static_names | {gate.name for gate in gates} | {"godot_version", "godot_import_uid"}
+        if requested - known:
+            parser.error(f"unknown gate: {', '.join(sorted(requested - known))}")
+        if cold or not (project / ".godot/global_script_class_cache.cfg").is_file():
+            imported = run(Gate("godot_import_uid", base + ["--import"], True,
+                                r"\[ DONE \].*first_scan_filesystem", 300), project)
+            if not imported:
+                return _result_summary(results, output, context)
+        # Shell-independent Python tools and Godot share the same snapshot and user directory.
+        for gate in gates:
+            if not requested or gate.name in requested:
+                run(gate, project)
+        artifacts = project / ".local/artifacts"
+        if artifacts.is_dir():
+            shutil.copytree(artifacts, output / "desktop", dirs_exist_ok=True)
+    return _result_summary(results, output, context)
 
 
 if __name__ == "__main__":

@@ -130,18 +130,6 @@
 
 ## 6. 自动化门禁（棘轮基线）与一键验收命令
 
-本仓通过 `tools/check_engineering_standards.py`（硬红线零容忍 + `tools/standards_ratchet.json` 存量债棘轮基线，只降不升）与 `tools/run_qa.py` 提供自动化验收：
+工程红线由 `tools/check_engineering_standards.py` 检查，存量债棘轮记录在 `tools/standards_ratchet.json`，只降不升。该检查由本地和 CI 共用的 `tools/run_qa.py` 执行。检查范围、通过条件、隔离存档、结果文件与发布门禁见[检查与验收](testing.md)。
 
-```sh
-# 快速门禁（~25s）：资产布局 + 术语 + 角色名表 + 工程规范 + 5 套核心 Godot 回归
-python3 tools/run_qa.py
-
-# 仅跑静态门禁（~3s）
-python3 tools/run_qa.py --static
-
-# 全量回归门禁（含 Godot --import UID 检查、test_runner.gd 3164 项、棋盘与背景测试）
-python3 tools/run_qa.py --full
-
-# 压低超大文件行数或进一步迁移 UI.make_box / UIMotion.restart_tween 后收紧棘轮基线
-python3 tools/check_engineering_standards.py --update-ratchet
-```
+缩小超大文件或继续迁移重复样式、补间实现后，用 `python3 tools/check_engineering_standards.py --update-ratchet` 收紧棘轮基线，再运行静态门禁。

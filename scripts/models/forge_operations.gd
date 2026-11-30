@@ -10,7 +10,7 @@ const Data = preload("res://scripts/models/game_data.gd")
 static func smelt(model: RefCounted, from_mat: String, to_mat: String, batches := 1) -> bool:
 	var state: Dictionary = model.state
 	var quote := ForgeWorkshop.smelt_quote(state, from_mat, to_mat, batches)
-	if not bool(quote.ok):
+	if not bool(quote.ok) or not bool(quote.fits_output):
 		return false
 	var mats := {from_mat: int(quote.input)}
 	if not model._spend_workshop_resources(int(quote.gold), mats, GameText.forge_ui("forge_operations.smelt") % [Data.material_name(from_mat), Data.material_name(to_mat), int(quote.output)]):

@@ -1,6 +1,7 @@
 extends RefCounted
 ## Camp level, resource balances and production clock.
 const Data = preload("res://scripts/models/game_data.gd")
+const CampResources = preload("res://scripts/models/camp_resources.gd")
 const Format = preload("res://scripts/services/save_format.gd")
 
 
@@ -12,7 +13,7 @@ static func register(registry: Dictionary) -> void:
 
 
 static func validate_slice(source: Dictionary, result: Dictionary) -> bool:
-	var bounds := {"gold": [0, 1000000000000], "wood": [0, 1000000000000],
+	var bounds := {"gold": [0, CampResources.MAX_SAVED_BALANCE], "wood": [0, CampResources.MAX_SAVED_BALANCE],
 		"metals": [0, Data.METAL_CAP], "camp": [1, MAX_CAMP_SAVED]}
 	for key in bounds:
 		if not Format.whole(source.get(key), bounds[key][0], bounds[key][1]):
@@ -35,7 +36,7 @@ static func validate_slice(source: Dictionary, result: Dictionary) -> bool:
 		var mat_id := String(entry.id)
 		if mat_id == "wood":
 			continue
-		if not Format.whole(stored.get(mat_id, 0), 0, 1000000000000):
+		if not Format.whole(stored.get(mat_id, 0), 0, CampResources.MAX_SAVED_BALANCE):
 			return false
 		mats[mat_id] = int(stored.get(mat_id, 0))
 	result.materials = mats

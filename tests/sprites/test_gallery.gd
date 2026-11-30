@@ -122,4 +122,4 @@ func _run() -> void:
 	host.queue_free()
 	await process_frame
 	print("GALLERY: %d checks, %d failures" % [checks, failures])
-	quit(failures)
+	quit(0 if failures == 0 else 1)

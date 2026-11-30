@@ -39,6 +39,8 @@ static func availability(model: RefCounted, action: String, raw_id: String) -> D
 			var quote := ForgeWorkshop.smelt_quote(state, id, to_mat, batches)
 			if not bool(quote.ok):
 				code = &"forge.invalid_smelting_pair"
+			elif not bool(quote.fits_output):
+				code = &"forge.smelt_output_full"
 			else:
 				cost = int(quote.input)
 				gold_cost = int(quote.gold)

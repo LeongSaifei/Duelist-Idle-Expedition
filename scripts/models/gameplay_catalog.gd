@@ -280,12 +280,12 @@ static func _check_forge(forge: Dictionary) -> void:
 	_same_ids(smelt_ids, known_materials, PATH + "/smelting/materials")
 	if smelt_ids.size() != smelting.materials.size():
 		_errors.append(PATH + "/smelting/materials: duplicate material")
-	if smelting.batch_options.is_empty() or smelting.picker_batch_cap < smelting.batch_cap:
-		_errors.append(PATH + "/smelting: invalid batch caps or missing batch options")
+	if smelting.batch_options.is_empty() or int(smelting.batch_options[0]) != 1:
+		_errors.append(PATH + "/smelting/batch_options: first option must be 1")
 	var previous_batch := 0
 	for size: int in smelting.batch_options:
-		if size <= previous_batch or size > smelting.batch_cap:
-			_errors.append(PATH + "/smelting/batch_options: expected ascending options within batch_cap")
+		if size <= previous_batch:
+			_errors.append(PATH + "/smelting/batch_options: expected strictly ascending options")
 			break
 		previous_batch = size
 	if smelting.ratios.size() != 3 or smelting.ratios[0].min_level != 0:
