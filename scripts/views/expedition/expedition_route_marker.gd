@@ -2,7 +2,6 @@ extends Button
 ## A landmark is the button. Its footprint never moves with hover or animation.
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const INK=preload("res://assets/expedition/shaders/expedition_landmark.gdshader")
-const SHADOW = preload("res://assets/expedition/shaders/expedition_shadow.gdshader")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const KINDS=["outpost","pass","supply","camp","duel"]
 const METADATA := "res://assets/icons/expedition/landmarks/landmarks.json"
@@ -27,9 +26,7 @@ var selected:=false
 var frontier:=false
 var ordinal:=1
 var illustration: TextureRect
-var cast_shadow: TextureRect
 var stamp_overlay: Control
-var shadow_material := ShaderMaterial.new()
 var motion_enabled := true
 var environment_clock := 0.0
 var world_x := 0.0
@@ -83,15 +80,6 @@ func _ready() -> void:
 				regional_landmarks[str(item.get("region_index", 0)) + ":" + str(item.get("landmark_kind", ""))] = key
 	for style in ["normal","hover","pressed","hover_pressed","disabled","focus"]:add_theme_stylebox_override(style,StyleBoxEmpty.new())
 	for color in ["font_color","font_hover_color","font_pressed_color","font_hover_pressed_color","font_disabled_color","font_focus_color","font_outline_color"]:add_theme_color_override(color,Color.TRANSPARENT)
-	cast_shadow = TextureRect.new()
-	cast_shadow.name = "LandmarkShadow"
-	cast_shadow.show_behind_parent = true
-	cast_shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cast_shadow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	cast_shadow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	shadow_material.shader = SHADOW
-	cast_shadow.material = shadow_material
-	add_child(cast_shadow)
 	illustration=TextureRect.new();illustration.name="LandmarkArt"
 	illustration.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	illustration.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
@@ -170,7 +158,6 @@ func refresh_art() -> void:
 	if id != _rendered_id or extent != _rendered_size:
 		var tile := UIIcons.texture_at("expedition/" + id, extent) as AtlasTexture
 		illustration.texture = tile
-		cast_shadow.texture = tile
 		_rendered_id = id
 		_rendered_size = extent
 		if not _hit_atlases.has(extent):
@@ -185,14 +172,8 @@ func refresh_art() -> void:
 	art_rect = Rect2((size.x - extent) * .5, 0, extent, extent)
 	illustration.position = Vector2(art_rect.position.x, art_rect.position.y - roundf(emphasis * 3.0))
 	illustration.size = art_rect.size
-	ink_material.set_shader_parameter("locked",1.0 if disabled else 0.0)
+	ink_material.set_shader_parameter("locked", 0.0 if entry.get("unlocked", entry.get("available", not disabled)) else 1.0)
 	ink_material.set_shader_parameter("selected",1.0 if selected else 0.0)
-	cast_shadow.position = art_rect.position
-	cast_shadow.size = art_rect.size
-	shadow_material.set_shader_parameter("ground_y", NATIVE_FOOT.y * artwork_scale(size.x))
-	shadow_material.set_shader_parameter("extent", extent)
-	shadow_material.set_shader_parameter("opacity", .16 if disabled else .40)
-	shadow_material.set_shader_parameter("world_foot",Vector2(world_x,world_y))
 	ink_material.set_shader_parameter("world_foot",Vector2(world_x,world_y))
 	ink_material.set_shader_parameter("world_x", world_x)
 	ink_material.set_shader_parameter("foliage", landmark_id() == "expedition_duel")

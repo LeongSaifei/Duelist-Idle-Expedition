@@ -224,6 +224,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	game.nav.almanac.pressed.emit()
 	await tree.process_frame
 	var book = game.pages.almanac
+	check.call(book._format_compact(10000) == "10k" and book._format_compact(1500000) == "1.5m", "almanac uses shared compact units for thousands and millions")
 	check.call(book.is_visible_in_tree() and book.colophon_label.text == "建营第3天", "weather shortcut opens a pure open-book almanac with earned journey age independent of developer date preview")
 	check.call(book.sheet_badge_label.text == "今日" and book.get_node_or_null("Body/Cards/Details/VistaFrame/PreviewTag") == null, "almanac uses the same today label with or without a simulated date")
 	game.show_message("点击营地设施进行管理；从远征入口准备出发。")

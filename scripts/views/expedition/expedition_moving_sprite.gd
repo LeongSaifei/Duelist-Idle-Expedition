@@ -3,11 +3,14 @@ extends AnimatedSprite2D
 
 const Specs = preload("res://scripts/views/expedition/expedition_battle_specs.gd")
 const MOVE_ACTIONS := [&"run", &"walk", &"runfast", &"run_fast", &"move", &"float", &"hover", &"fly", &"crawl", &"slither", &"idle"]
+const GROUND_GAITS := [&"run", &"walk", &"runfast", &"run_fast", &"move", &"crawl", &"slither"]
 const ENTER_VERTICAL := 0.25
 const EXIT_VERTICAL := 0.45
 
 var move_action: StringName
 var ground_human := false
+var ground_monster := false
+var stride_distance := 0.0
 var step_frames: Array = []
 var previous_board_position := Vector2.INF
 var vertical_distance := 0.0
@@ -26,6 +29,7 @@ func configure(visual: String) -> void:
 			move_action = candidate
 			break
 	ground_human = visual.begins_with("Humans/") and move_action in [&"run", &"walk", &"runfast", &"run_fast"] and sprite_frames.has_animation(&"idle")
+	ground_monster = visual.begins_with("Monsters/") and move_action in GROUND_GAITS and sprite_frames.get_frame_count(move_action) > 1
 	step_frames = Specs.SHORT_STEPS.get(visual, [])
 
 func track(board_position: Vector2, cell: Vector2, moving: bool, reset: bool) -> void:
@@ -34,13 +38,21 @@ func track(board_position: Vector2, cell: Vector2, moving: bool, reset: bool) ->
 	landed = false
 	moved = moving and not reset and not travel.is_zero_approx()
 	if reset or not moving:
+		stride_distance = 0.0
 		vertical_sign = 0
 		vertical_distance = 0.0
 		return
 	if not moved:
 		return
 	var screen := travel * cell
+	var direction_before := travel_direction
 	travel_direction = screen.normalized()
+	if ground_monster:
+		if direction_before.dot(travel_direction) < -0.5:
+			stride_distance = 0.0
+		var previous_stride := floori(stride_distance * 2.0)
+		stride_distance += travel.length()
+		landed = floori(stride_distance * 2.0) > previous_stride
 	var threshold := EXIT_VERTICAL if vertical_sign else ENTER_VERTICAL
 	if absf(screen.x) <= absf(screen.y) * threshold:
 		var direction := int(signf(travel.y))
@@ -49,7 +61,8 @@ func track(board_position: Vector2, cell: Vector2, moving: bool, reset: bool) ->
 		var previous_step := floori(vertical_distance * 2.0)
 		vertical_sign = direction
 		vertical_distance += travel.length()
-		landed = vertical_distance >= 1.0 and floori(vertical_distance * 2.0) > previous_step
+		if ground_human:
+			landed = vertical_distance >= 1.0 and floori(vertical_distance * 2.0) > previous_step
 	else:
 		vertical_sign = 0
 		vertical_distance = 0.0
@@ -87,3 +100,12 @@ func place_step(action: StringName) -> void:
 		animation = action
 	pause()
 	set_frame_and_progress(slot if walking else int(step_frames[slot]), 0.0)
+
+
+func place_monster_stride() -> void:
+	if animation != move_action:
+		animation = move_action
+	var count := sprite_frames.get_frame_count(move_action)
+	var frame_at_distance := fposmod(stride_distance, 1.0) * count
+	pause()
+	set_frame_and_progress(floori(frame_at_distance), fposmod(frame_at_distance, 1.0))

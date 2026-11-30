@@ -113,6 +113,9 @@ func run(tree: SceneTree, check: Callable) -> void:
 	million_button.pressed.emit()
 	check.call(forge.body_host.get_child(0).to_amt == 1_000_000 and forge.primary_seal_btn.disabled,
 		"forge batches: an unaffordable fixed option retains its full quote")
+	var fees: Array[Node] = forge.inscription_costs.get_children()
+	check.call(not fees.is_empty() and not fees[0].tooltip_text.is_empty() and not forge.ledge_cost.source_text.contains("缺"),
+		"forge batches: insufficient material shows the deficit on the fee only")
 	check.call(forge._cycle_station_selection(-1), "forge batches: scrolling advances from 1m to max")
 	forge._rebuild_folio()
 	check.call(forge.body_host.get_child(0).to_amt == 3, "forge batches: the scroll selects the next tier")

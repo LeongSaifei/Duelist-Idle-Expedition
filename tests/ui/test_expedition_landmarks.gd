@@ -79,11 +79,10 @@ func run() -> void:
 		unique_art[str(candidate.atlas_region())] = true
 		pixel_sampling = pixel_sampling and (
 			candidate.illustration.texture.get_size() == candidate.illustration.size
-			and candidate.cast_shadow.texture == candidate.illustration.texture
 			and candidate.illustration.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST)
 	check(unique_art.size() == Expedition.total_stages(), "all fifty real stages resolve to their own landmark regions")
 	check(correct_binding, "recycled landmark controls retain each stage's exact art identity across chapters")
-	check(pixel_sampling, "every landmark draws a size-matched atlas tile for its art and shadow")
+	check(pixel_sampling, "every landmark draws a size-matched pixel atlas tile")
 	for extent in [32, 121]:
 		var tile := UIIcons.texture_at("expedition/expedition_outpost", extent) as AtlasTexture
 		var normals := UIIcons.landmark_normals(extent)
@@ -165,7 +164,7 @@ func run() -> void:
 	lit_marker.grab_focus()
 	await frames(12)
 	check(lit_marker.emphasis > .9 and lit_marker.foot() == foot_before, "focus lights the landmark while its ground anchor stays fixed")
-	check(lit_marker.cast_shadow.texture == lit_marker.illustration.texture and lit_marker.cast_shadow.mouse_filter == Control.MOUSE_FILTER_IGNORE, "cast shadows use the exact landmark silhouette and never take pointer input")
+	check(not lit_marker.has_node("LandmarkShadow"), "landmarks have no separate dark projection behind the art")
 	page.set_motion_enabled(false)
 	var clock: float=map._clock;var shader_time: Variant=map._landscape.get_shader_parameter("clock_seconds")
 	await create_timer(.15).timeout

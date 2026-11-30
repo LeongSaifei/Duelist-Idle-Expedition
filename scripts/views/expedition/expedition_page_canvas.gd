@@ -657,12 +657,13 @@ static func _refresh_start_button_theme(host: Control) -> void:
 	if host._start_button_mode == "occupied":
 		var entry: Dictionary = host._locked_preview if not host._locked_preview.is_empty() else host._selected_details
 		var assignment: Dictionary = entry.get("assignment", {})
-		if not assignment.is_empty():
+		var team := int(host.selected_team) if host.is_team_fighting(host.selected_team) else int(assignment.get("team", -1))
+		if team >= 0:
 			if host.start_button.has_meta("ui_icon_player"):
 				host.start_button.get_meta("ui_icon_player").set_symbol("", &"light")
 			if host.start_button.has_meta("ui_icon_id"):
 				host.start_button.remove_meta("ui_icon_id")
-			host.start_button.icon = UIIcons.team_banner(assignment.team, 22)
+			host.start_button.icon = UIIcons.team_banner(team, 22)
 			host.start_button.add_theme_constant_override("icon_max_width", 22)
 			host.start_button.add_theme_color_override("icon_disabled_color", Color.WHITE)
 

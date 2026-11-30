@@ -596,6 +596,8 @@ func _show_stage() -> void:
 		if int(reward.get("metals", 0)) > 0: amounts.metals = int(reward.metals)
 		reward_label.set_amounts(amounts, "")
 	var assignment: Dictionary = entry.get("assignment", {})
+	if is_team_fighting(selected_team):
+		assignment = {"team": selected_team, "state": "battle"}
 	if not assignment.is_empty():
 		status.hide()
 		_start_button_mode = "occupied"
@@ -810,10 +812,14 @@ func is_team_fighting(team_index: int) -> bool:
 func set_battle(snapshot: Dictionary, team_index := 0) -> void:
 	if battle_layer==null:return
 	# 空的快照 = 这一队回地图了（撤退 / 结算后返回），标签跟着消失。
+	var previously_fighting := is_team_fighting(team_index)
 	if snapshot.is_empty():
 		team_snaps.erase(team_index)
 	else:
 		team_snaps[team_index] = snapshot
+	if team_index == selected_team and previously_fighting != is_team_fighting(team_index):
+		_show_stage()
+		_refresh_buttons()
 	team_status_changed.emit(team_index, snapshot)
 	if is_instance_valid(dual_roster) and dual_roster.visible:
 		dual_roster.present_team_status(team_index, snapshot)
@@ -858,7 +864,7 @@ func set_maintenance(enabled: bool) -> void:
 	elif not enabled:map_view.visible=not battle_running
 func _refresh_maintenance_layout() -> void:
 	var unavailable:=maintenance_mode and not provider_available
-	status.visible=_locked_preview.is_empty() and not unavailable and not battle_running and not selection_valid and not _selected_details.is_empty()
+	status.visible=not is_team_fighting(selected_team) and _locked_preview.is_empty() and not unavailable and not battle_running and not selection_valid and not _selected_details.is_empty()
 	dashboard.visible=not battle_running and not unavailable
 	arena_host.custom_minimum_size.y=56 if unavailable else 96
 	_arrange()
@@ -891,7 +897,7 @@ func _render_preparation() -> void:
 	UI.set_copy(stage_summary, str(data.stage));UI.set_copy(team_summary, str(data.team))
 	selection_valid=bool(data.valid)
 	UI.set_copy(status, str(data.reason))
-	status.visible = _locked_preview.is_empty() and not selection_valid and dashboard.visible and not _selected_details.is_empty()
+	status.visible = not is_team_fighting(selected_team) and _locked_preview.is_empty() and not selection_valid and dashboard.visible and not _selected_details.is_empty()
 	if not selection_valid and _departing:_cancel_departure()
 	_refresh_buttons()
 

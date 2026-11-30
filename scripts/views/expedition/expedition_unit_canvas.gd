@@ -156,7 +156,7 @@ static func _make_sprite(host: Control, unit: Dictionary) -> AnimatedSprite2D:
 static func _place(host: Control, sprite: AnimatedSprite2D, unit: Dictionary, cell: Vector2) -> void:
 	var id =_unit_key(host, unit)
 	var position: Vector2=unit.get("position",Vector2.ZERO)
-	var target =host._board_rect().position+position*cell
+	var target: Vector2 = host._board_rect().position + host._grounded_position(position, position) * cell
 	var resized: bool=not is_equal_approx(float(sprite.get_meta("cell_size",0.0)),cell.y)
 	var first_pose  = not host._sprite_targets.has(id)
 	if id == host._dragging_unit_id:
@@ -218,6 +218,7 @@ static func _place(host: Control, sprite: AnimatedSprite2D, unit: Dictionary, ce
 	sprite.z_index=0
 	if float(unit.get("hp",1.0))>0.0 and host._was_dead.has(id):
 		host._was_dead.erase(id);host._fade.erase(id);host._combo.erase(id);host._attack_hold.erase(id)
+		if sprite.has_meta("corpse_hold"): sprite.remove_meta("corpse_hold")
 
 
 static func unit_height(host: Control, id: String) -> float:
@@ -258,15 +259,19 @@ static func _play(host: Control, sprite: AnimatedSprite2D, id: String, unit: Dic
 	var hp  := float(unit.get("hp", 0.0))
 	var dying  := hp <= 0.0 or phase == "dead"
 	if dying:
-		if not host._was_dead.has(id) and host._sprites.has(id):
+		var just_fell: bool = not host._was_dead.has(id)
+		if just_fell:
 			host._spawn_death_burst(unit)
 		host._was_dead[id] = true
 		_play_once(host, sprite, id, _first_animation(host, sprite, [&"death", &"fall", &"idle"]))
 		# 少数怪物（比如虚空法师）只有 attack/idle 两套动作，没有死亡帧。
 		# 让它原地淡出，总比死了还站着像活人强。
 		var has_landing_pose  := sprite.animation == &"death" or (sprite.animation == &"fall" and not sprite.sprite_frames.get_animation_loop(&"fall"))
-		if not has_landing_pose and not host._fade.has(id):
-			host._fade[id] = 1.0
+		if just_fell:
+			if has_landing_pose:
+				sprite.set_meta("corpse_hold", _animation_span(sprite, sprite.animation, 0) + 1.4)
+			else:
+				host._fade[id] = 1.0
 		return
 	var visual: String = sprite.get_meta("visual", "")
 	var frames := sprite.sprite_frames
@@ -318,9 +323,16 @@ static func _play(host: Control, sprite: AnimatedSprite2D, id: String, unit: Dic
 		var actor := sprite as MovingSprite
 		wanted = actor.movement_animation() if actor else _first_animation(host, sprite, MovingSprite.MOVE_ACTIONS)
 		var vertical_step := actor != null and actor.ground_human and actor.vertical_sign != 0
-		var dust := actor.landed and wanted != &"idle" if vertical_step else (actor != null and actor.moved)
+		var monster_stride := actor != null and actor.ground_monster
+		var dust := actor.landed and wanted != &"idle" if vertical_step or monster_stride else (actor != null and actor.moved)
 		if dust and wanted not in [&"float", &"fly", &"hover", &"idle"]:
 			host.VfxCanvas.spawn_step(host, id, sprite.position, actor.travel_direction)
+		if monster_stride:
+			host._actions[id] = wanted
+			host._finished.erase(id)
+			sprite.material.set_shader_parameter("ordinary_swing", 0.0)
+			actor.place_monster_stride()
+			return
 		if vertical_step and wanted != &"idle":
 			host._actions[id] = wanted
 			host._finished.erase(id)
@@ -457,6 +469,8 @@ static func _draw_unit_shadows(host: Control, cell: Vector2) -> void:
 		if not unit is Dictionary:continue
 		var id =_unit_key(host, unit)
 		var opacity :=float(host._fade.get(id,1.0))
+		if opacity <= 0.0:
+			continue
 		if float(unit.get("hp",1.0))<=0.0:opacity*=.45
 		var sprite: AnimatedSprite2D = host._sprites.get(id)
 		var foot =sprite.position if sprite!=null else origin+(unit.get("position",Vector2.ZERO) as Vector2)*cell

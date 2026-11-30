@@ -802,16 +802,16 @@ func _sync_audio_context() -> void:
 	if not is_inside_tree() or not is_instance_valid(music) or not music.is_node_ready():
 		return
 	var dock_window := get_window()
-	var visible_window := not window_mode.concealed and dock_window.visible and dock_window.mode != Window.MODE_MINIMIZED
+	var visible_window := not window_mode.compact and not window_mode.concealed and dock_window.visible and dock_window.mode != Window.MODE_MINIMIZED
 	var management_open := management_window.visible and management_window.mode != Window.MODE_MINIMIZED
 	visible_window = visible_window or management_open or (dialog_window.visible and dialog_window.mode != Window.MODE_MINIMIZED)
 	var audio := _services().audio
 	# The headless backend has no native window, but still exposes user bus settings to tests.
 	var headless := DisplayServer.get_name() == "headless"
-	var hidden := window_mode.concealed if headless else not visible_window
+	var hidden := (window_mode.concealed or window_mode.compact) if headless else not visible_window
 	audio.set_window_silent(hidden)
 	if is_instance_valid(expedition):
-		expedition.set_audio_window_visible(management_open or headless)
+		expedition.set_audio_window_visible(not hidden and (management_open or headless))
 	var battle := false
 	if active_page == "expedition" and (management_open or headless):
 		battle = expedition.has_audible_battle()

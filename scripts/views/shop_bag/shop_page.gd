@@ -63,6 +63,7 @@ var drawer_title: Label
 var drawer_sub: Label
 var drawer_gold_lbl: Label
 var body_host: VBoxContainer
+var _staples_scroll: ScrollContainer
 var ledge_cost: ResourceText
 var primary_seal_btn: Button
 var seal_caption: ResourceText
@@ -373,6 +374,7 @@ func close_drawer() -> void:
 	if active_station.is_empty():
 		return
 	active_station = ""
+	_staples_scroll = null
 	sound_requested.emit("wood")
 	_sync_eave_tags()
 	_set_drawer_open(false)
@@ -526,6 +528,8 @@ func _sync_drawer_geometry() -> void:
 func _rebuild_folio() -> void:
 	if body_host == null or active_station.is_empty():
 		return
+	var scroll_position := _staples_scroll.scroll_vertical if active_station == "staples" and is_instance_valid(_staples_scroll) else 0
+	_staples_scroll = null
 	for child in body_host.get_children():
 		body_host.remove_child(child)
 		child.queue_free()
@@ -548,6 +552,8 @@ func _rebuild_folio() -> void:
 			_fill_daily_stall()
 		"staples":
 			_fill_staples_shelves()
+			if _staples_scroll != null:
+				_staples_scroll.set_deferred("scroll_vertical", scroll_position)
 		"sell":
 			_fill_sell_counter()
 		"caravan":
@@ -710,6 +716,7 @@ func _fill_staples_shelves() -> void:
 
 	# Two-tier Real Cedar Shelf Cabinet (scrollable when 3 bays: 5 Supplies + 5 Craft/Orders + 4 Gifts)
 	var shelf_scroll := ScrollContainer.new()
+	_staples_scroll = shelf_scroll
 	shelf_scroll.custom_minimum_size = Vector2(0, 344)
 	shelf_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	shelf_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

@@ -151,8 +151,17 @@ func run(tree: SceneTree, check: Callable) -> void:
 		and shop_page.ledge_cost.source_text.contains(String(bulk_quote.reason))
 		and shop_page.seal_caption.source_text.ends_with("[[icon:gold]] %d" % int(bulk_quote.gold_cost)),
 		"bag_shop ui: a bulk purchase above capacity explains the block and keeps its price icon")
+	await tree.process_frame
+	await tree.process_frame
+	var scroll: ScrollContainer = shop_page._staples_scroll
+	scroll.scroll_vertical = int(scroll.get_v_scroll_bar().max_value)
+	var shelf_offset := scroll.scroll_vertical
 	shop_page._staple_qty = 1
 	shop_page._rebuild_folio()
+	await tree.process_frame
+	await tree.process_frame
+	check.call(shelf_offset > 0 and shop_page._staples_scroll.scroll_vertical == shelf_offset,
+		"bag_shop ui: rebuilding a selected shelf offer preserves the scroll position")
 	check.call(not shop_page.primary_seal_btn.disabled and not shop_page.ledge_cost.visible
 		and shop_page.seal_caption.source_text.ends_with("[[icon:gold]] %d" % int(model.availability("shop_buy_staple", "timber_bundle@1").gold_cost)),
 		"bag_shop ui: reducing the order to fit the remaining space enables checkout")

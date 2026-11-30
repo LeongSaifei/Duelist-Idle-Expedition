@@ -23,6 +23,9 @@ const AllyToken = preload("res://scripts/views/expedition/expedition_hud_widgets
 const UnitInspectCard = preload("res://scripts/views/expedition/expedition_hud_widgets.gd").UnitInspectCard
 
 
+const STATUS_COPY_SIZE := 14
+
+
 static func _build_hud(host: Control) -> void:
 	host.hud = PanelContainer.new()
 	host.hud.z_index = 2
@@ -75,24 +78,25 @@ static func _build_hud(host: Control) -> void:
 	var caption_row := HBoxContainer.new()
 	caption_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	caption_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	caption_row.add_theme_constant_override("separation", UI.Typography.field_gap(14))
+	caption_row.add_theme_constant_override("separation", UI.Typography.field_gap(STATUS_COPY_SIZE))
 	caption_row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	caption_frame.add_child(caption_row)
 
 	var stage_field := HBoxContainer.new()
 	stage_field.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stage_field.add_theme_constant_override("separation", UI.Typography.inline_gap(14))
+	UI.Typography.bind_icon_row(stage_field)
 	caption_row.add_child(stage_field)
-	host.team_flag = UI.Icons.make_texture_rect(UIIcons.team_banner(0, 24), 24)
+	host.team_flag = UI.Icons.make_texture_rect(UIIcons.text_texture("expedition/team_banner_0", STATUS_COPY_SIZE), STATUS_COPY_SIZE)
 	stage_field.add_child(host.team_flag)
 
-	host.stage_label = host._paper_label(GameText.battle_ui("expedition_provider.stage_name"), 14, UI.INK)
+	host.stage_label = host._paper_label(GameText.battle_ui("expedition_provider.stage_name"), STATUS_COPY_SIZE, UI.INK)
 	host.stage_label.add_theme_font_override("font", UI.Typography.HEADING)
 	host.stage_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.stage_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	stage_field.add_child(host.stage_label)
 
-	host.wave_label = host._paper_label("", 12, UI.MUTED)
+	host.wave_label = host._paper_label("", STATUS_COPY_SIZE, UI.MUTED)
+	host.wave_label.add_theme_font_override("font", UI.Typography.HEADING)
 	host.wave_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.wave_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	caption_row.add_child(host.wave_label)
@@ -844,7 +848,7 @@ static func _update_status_caption(host: Control, snapshot: Dictionary, wave: in
 		resting: bool, timeout_warn: bool) -> void:
 	var team := int(snapshot.get("team", 0))
 	var surface := &"dark" if host._hud_palette.dark else &"light"
-	host.team_flag.texture = UIIcons.team_banner(team, 24, true, surface)
+	host.team_flag.texture = UIIcons.text_texture("expedition/team_banner_%d" % team, STATUS_COPY_SIZE, surface)
 	host.team_flag.accessibility_name = Glossary.team_name(team)
 	var ink: Color = host._hud_palette.muted
 	if resting:

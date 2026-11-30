@@ -77,6 +77,8 @@ func _ready() -> void:
 	_team_captions.assign([team_a_caption, team_b_caption])
 	_team_pies.assign([team_a_pie, team_b_pie])
 	var status_size := team_a_caption.get_theme_font_size("font_size")
+	for pie: ExpeditionProgressPie in _team_pies:
+		pie.custom_minimum_size = Vector2.ONE * status_size
 	var status_row := team_a_caption.get_parent().get_parent() as HBoxContainer
 	status_row.add_theme_constant_override("separation", UI.Typography.field_gap(status_size))
 	for team_caption: Label in _team_captions:

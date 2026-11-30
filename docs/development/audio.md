@@ -22,7 +22,7 @@
 | `SFX` | 战场出手、命中、波次、倒地和结算 | `battle_audio_enabled`、`sfx_volume` |
 | `Ambient` | 营地天气、檐滴、雷鸣与远征地域声景 | `ambient_audio_enabled`、`ambient_volume`；雷暴另受 `thunder_enabled` 控制 |
 
-`GameView._sync_audio_context()` 汇总桌面条、管理窗与对话窗的可见状态。所有窗口隐藏或最小化后总输出静默。两窗并存时共享一个配乐播放器组，每首曲目在本次会话内分别记住拍位。夜间和「减少动态效果」会收起部分配器；后者仍保留重击、倒地等听觉反馈。[窗口与音频状态](../../scripts/views/shared/game_view.gd) · [配乐播放与后台音色准备](../../scripts/views/shared/camp_music.gd)
+`GameView._sync_audio_context()` 汇总桌面条、管理窗与对话窗的可见状态。只留下小悬浮窗、所有窗口隐藏或最小化时，总输出静默。打开可见的管理窗后恢复该场景的声音。两窗并存时共享一个配乐播放器组，每首曲目在本次会话内分别记住拍位。夜间和「减少动态效果」会收起部分配器；后者仍保留重击、倒地等听觉反馈。[窗口与音频状态](../../scripts/views/shared/game_view.gd) · [配乐播放与后台音色准备](../../scripts/views/shared/camp_music.gd)
 
 所有场景共用双路配乐播放器。新曲在后台准备好后从旧曲的下一拍接入。普通界面换曲时，两首曲子约有 1.25 秒按等功率曲线交叠。连续换页时保留最新的选曲请求。场景无需配乐时传空曲目，旧曲渐弱后停止。非循环曲目播完且没有接续曲目时，余音渐弱收尾。显式静音和窗口隐藏时立即静音。
 

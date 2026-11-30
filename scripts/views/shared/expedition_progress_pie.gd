@@ -23,7 +23,7 @@ func present(snapshot: Dictionary, show_progress: bool) -> void:
 
 func _draw() -> void:
 	var center := size * 0.5
-	var radius := 4.0
+	var radius := maxf(1.0, minf(size.x, size.y) * 0.5 - 0.5)
 	draw_circle(center, radius, Color(ink, 0.26), true, -1.0, true)
 	if fraction >= 1.0:
 		draw_circle(center, radius, ink, true, -1.0, true)

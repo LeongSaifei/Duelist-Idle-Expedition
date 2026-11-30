@@ -264,7 +264,7 @@ func run() -> void:
 		and live_layer.wave_label.text == "3/3 波" and live_layer.hud.get_global_rect() == stage_strip,
 		"the same panel restores current wave progress after the announcement")
 	var surface := &"dark" if live_layer._hud_palette.dark else &"light"
-	check(live_layer.team_flag.texture == UIIcons.team_banner(0, 24, true, surface)
+	check(live_layer.team_flag.texture == UIIcons.text_texture("expedition/team_banner_0", live_layer.stage_label.get_theme_font_size("font_size"), surface)
 		and live_layer.team_flag.get_global_rect().end.x < live_layer.stage_label.global_position.x
 		and live_layer.stage_label.get_global_rect().end.x < live_layer.wave_label.global_position.x,
 		"the compact status caption reads team flag, stage title, then wave progress")
@@ -276,7 +276,7 @@ func run() -> void:
 	game.expedition.set_battle(resting, 1)
 	game.expedition.focus_team(1)
 	await frame()
-	check(live_layer.team_flag.texture == UIIcons.team_banner(1, 24, true, surface)
+	check(live_layer.team_flag.texture == UIIcons.text_texture("expedition/team_banner_1", live_layer.stage_label.get_theme_font_size("font_size"), surface)
 		and live_layer.wave_label.text == "下波 0.8 秒" and live_layer.hud.get_global_rect() == stage_strip,
 		"switching teams to an intermission replaces wave progress with its countdown in the same panel")
 	var ticking := resting.duplicate(true)
@@ -352,6 +352,14 @@ func run() -> void:
 	game.expedition.set_battle(settled_state);await frame()
 	live_layer._finish_ending();await frame()
 	check(live_layer.settle_seal != null and live_layer.settle_seal.glyph == "胜" and live_layer.settle_unlock.visible and live_layer.settle_stats_row.visible and live_layer.settle_stats_row.get_child_count() == 1, "folded settlement shows cinnabar seal, unlock banner and per-hero telemetry summary")
+	var stats: Array = settled_state.settlement.unit_stats
+	for index in 3:
+		stats.append(stats[0].duplicate())
+	game.expedition.set_battle(settled_state);await frame()
+	live_layer._finish_ending();await frame()
+	var report: Rect2 = live_layer.settle_scroll_paper.get_global_rect()
+	check(report.get_center().distance_to(live_layer.get_global_rect().get_center()) < 1.5,
+		"battle report stays centered when the squad and rewards expand the paper")
 	game.expedition.set_battle({});await frame()
 	check(not game.refs.has("close_window") and game.active_page=="expedition" and game.expedition.dashboard.visible and game.expedition.preparation_row.is_visible_in_tree(),"returning to the map restores the preparation controls cleanly without close chrome")
 	game.free();await process_frame

@@ -37,7 +37,7 @@ static func _build_settlement(host: Control) -> void:
 	margin.offset_left = 18
 	margin.offset_right = -18
 	margin.offset_top = 12
-	margin.offset_bottom = -14
+	margin.offset_bottom = -12
 
 	host.settle_panel = PanelContainer.new()
 	host.settle_panel.visible = false
@@ -55,18 +55,8 @@ static func _build_settlement(host: Control) -> void:
 	# 唯一主和纸战报笺（零外描边，靠三层柔和 AO 投影 + 顶沿 3px 语义色眉 + 手抄和纸肌理塑形）
 	host.settle_scroll_paper = PanelContainer.new()
 	host.settle_scroll_paper.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	var sync_scroll_clip  := func():
-		if host.settle_scroll_clip == null or host.settle_scroll_paper == null:
-			return
-		var full_w  = _target_scroll_paper_width(host)
-		var min_sz  = host.settle_scroll_paper.get_combined_minimum_size()
-		var h  := maxf(210.0, min_sz.y)
-		host.settle_scroll_paper.size = Vector2(full_w, h)
-		host.settle_scroll_paper.position = Vector2(roundf((host.settle_scroll_clip.size.x - full_w) * 0.5), 0.0)
-		if not is_equal_approx(host.settle_scroll_clip.custom_minimum_size.y, h):
-			host.settle_scroll_clip.custom_minimum_size.y = h
-	host.settle_scroll_clip.resized.connect(sync_scroll_clip)
-	host.settle_scroll_paper.minimum_size_changed.connect(sync_scroll_clip)
+	host.settle_scroll_clip.resized.connect(host._arrange_settlement)
+	host.settle_scroll_paper.minimum_size_changed.connect(host._arrange_settlement)
 	var sheet_style := UI.flat_box({
 		"bg_color": Color("f6f0e2"),
 		"corner_radius_top_left": 4, "corner_radius_top_right": 4,
@@ -208,63 +198,23 @@ static func _build_settlement(host: Control) -> void:
 	host.settle_loot_tray.add_theme_stylebox_override("panel", loot_box)
 	host.settle_columns.add_child(host.settle_loot_tray)
 
+	var loot_column := VBoxContainer.new()
+	loot_column.add_theme_constant_override("separation", UI.Typography.inline_gap(12))
+	host.settle_loot_tray.add_child(loot_column)
 	host.settle_loot_row = HBoxContainer.new()
 	host.settle_loot_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	host.settle_loot_row.add_theme_constant_override("separation", 12)
-	host.settle_loot_tray.add_child(host.settle_loot_row)
+	host.settle_loot_row.add_theme_constant_override("separation", UI.Typography.field_gap(12))
+	loot_column.add_child(host.settle_loot_row)
 
-	host.settle_loot = preload("res://scripts/views/shared/resource_text.gd").new()
-
-	host.settle_loot.role = &"section"
-	host.settle_loot.show_resource_names = false
-	host.settle_loot.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	host.settle_loot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	host.settle_loot.autowrap_mode = TextServer.AUTOWRAP_OFF
-	host.settle_loot.add_theme_color_override("default_color", UI.INK)
-	host.settle_loot_row.add_child(host.settle_loot)
+	host.settle_loot_name = _paper_label(host, "", 12, UI.INK)
+	host.settle_loot_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	host.settle_loot_name.custom_minimum_size.y = 16
+	loot_column.add_child(host.settle_loot_name)
 
 	host.settle_bonus_lbl = preload("res://scripts/views/shared/resource_text.gd").description_label("", Color("8a5d24"))
-	host.settle_bonus_lbl.visible = false
-	host.settle_bonus_lbl.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	host.settle_bonus_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	host.settle_bonus_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
-	host.settle_loot_row.add_child(host.settle_bonus_lbl)
-
-	host.settle_curio_btn = Button.new()
-	host.settle_curio_btn.name = "SettleCurioSlip"
-	host.settle_curio_btn.visible = false
-	host.settle_curio_btn.custom_minimum_size = Vector2(0, 30)
-	host.settle_curio_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	host.settle_curio_btn.focus_mode = Control.FOCUS_NONE
-	host.settle_curio_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	host.settle_curio_btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	host.settle_curio_btn.add_theme_constant_override("icon_max_width", 22)
-	host.settle_curio_btn.add_theme_constant_override("h_separation", UI.Typography.inline_gap(12))
-	host.settle_curio_btn.add_theme_font_override("font", UI.Typography.HEADING)
-	host.settle_curio_btn.add_theme_font_size_override("font_size", 12)
-	host.settle_curio_btn.add_theme_color_override("font_color", UI.SEAL)
-	host.settle_curio_btn.add_theme_color_override("font_hover_color", UI.SEAL)
-	host.settle_curio_btn.add_theme_color_override("font_pressed_color", UI.SEAL)
-	var c_norm := UI.flat_box({
-		"bg_color": Color("e7d9bc"),
-		"corner_radius_top_left": 3, "corner_radius_top_right": 3,
-		"corner_radius_bottom_left": 3, "corner_radius_bottom_right": 3,
-		"content_margin_left": 8.0,
-		"content_margin_right": 10.0,
-		"content_margin_top": 3.0,
-		"content_margin_bottom": 3.0,
-	})
-	var c_hov  := c_norm.duplicate() as StyleBoxFlat
-	c_hov.bg_color = Color("f7ecd4")
-	host.settle_curio_btn.add_theme_stylebox_override("normal", c_norm)
-	host.settle_curio_btn.add_theme_stylebox_override("hover", c_hov)
-	host.settle_curio_btn.add_theme_stylebox_override("pressed", c_hov)
-	host.settle_curio_btn.add_theme_stylebox_override("focus", c_hov)
-	host.settle_curio_btn.pressed.connect(func():
-		if not host._settle_curio_id.is_empty():
-			host.sound_requested.emit("paper", -14.0)
-			host.bag_curio_requested.emit(host._settle_curio_id))
-	host.settle_loot_row.add_child(host.settle_curio_btn)
+	host.settle_bonus_lbl.hide()
+	host.settle_bonus_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	loot_column.add_child(host.settle_bonus_lbl)
 
 
 	# 底部分割细线
@@ -351,16 +301,14 @@ static func _target_scroll_paper_width(host: Control) -> float:
 
 
 static func _arrange_settlement(host: Control) -> void:
-	var target_w  = _target_scroll_paper_width(host)
-	if host.settle_scroll_paper != null:
-		host.settle_scroll_paper.custom_minimum_size.x = target_w
-		var h  := maxf(180.0, host.settle_scroll_paper.get_combined_minimum_size().y)
-		if host.settle_scroll_clip != null:
-			if host._unroll_tween == null or not host._unroll_tween.is_running():
-				host.settle_scroll_clip.custom_minimum_size.x = target_w
-			host.settle_scroll_clip.custom_minimum_size.y = h
-			host.settle_scroll_paper.size = Vector2(target_w, h)
-			host.settle_scroll_paper.position = Vector2(roundf((host.settle_scroll_clip.size.x - target_w) * 0.5), 0.0)
+	if host.settle_scroll_paper != null and host.settle_scroll_clip != null:
+		var paper: PanelContainer = host.settle_scroll_paper
+		var clip: Control = host.settle_scroll_clip
+		var content := paper.get_combined_minimum_size()
+		var extent := content.max(Vector2(_target_scroll_paper_width(host), 210)).ceil()
+		clip.custom_minimum_size = extent
+		paper.size = extent
+		paper.position.x = roundf((clip.size.x - paper.size.x) * 0.5)
 	_size_settlement_shade(host)
 
 
@@ -399,11 +347,12 @@ static func _trigger_scroll_shake(host: Control) -> void:
 		return
 	if host._shake_tween != null:
 		host._shake_tween.kill()
-	var base_y  = host.settle_panel.position.y
+	var paper: PanelContainer = host.settle_scroll_paper
+	paper.position.y = 0.0
 	host._shake_tween = TweenSlots.restart_tween(host, &"shake_tween")
-	host._shake_tween.tween_property(host.settle_panel, "position:y", base_y + 4.0, 0.035)
-	host._shake_tween.tween_property(host.settle_panel, "position:y", base_y - 2.0, 0.045)
-	host._shake_tween.tween_property(host.settle_panel, "position:y", base_y, 0.05)
+	host._shake_tween.tween_property(paper, "position:y", 4.0, 0.035)
+	host._shake_tween.tween_property(paper, "position:y", -2.0, 0.045)
+	host._shake_tween.tween_property(paper, "position:y", 0.0, 0.05)
 
 
 static func _reveal_report(host: Control) -> void:
@@ -420,9 +369,7 @@ static func _reveal_report(host: Control) -> void:
 	host.settle_scrim.show()
 	if host.battle_view != null and host.battle_view.has_method("set_actors_visibility_for_settlement"):
 		host.battle_view.set_actors_visibility_for_settlement(true, true)
-	var target_w  = _target_scroll_paper_width(host)
-	if host.settle_scroll_paper != null:
-		host.settle_scroll_paper.custom_minimum_size.x = target_w
+	host.settle_scroll_paper.position.y = 0.0
 	_arrange_settlement(host)
 	if host.settle_sparks is TriumphBackdrop:
 		(host.settle_sparks as TriumphBackdrop).set_active(host._last_won and host._motion_enabled)
@@ -431,7 +378,6 @@ static func _reveal_report(host: Control) -> void:
 		# Beat 2: 手抄和纸战报笺如障子轻缓浮现 + 明朝题名淡入 + 御朱印落纸盖印
 		if host._unroll_tween != null:
 			host._unroll_tween.kill()
-		host.settle_scroll_clip.custom_minimum_size.x = target_w
 		host.settle_scroll_paper.modulate.a = 0.0
 		host._unroll_tween = TweenSlots.restart_tween(host, &"unroll_tween").set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		host._unroll_tween.tween_property(host.settle_scroll_paper, "modulate:a", 1.0, 0.22)
@@ -460,7 +406,6 @@ static func _reveal_report(host: Control) -> void:
 			if child is SquadPlinth:
 				(child as SquadPlinth).play_triumph_beat(0.14 + float(i) * 0.07, host._last_won)
 	else:
-		host.settle_scroll_clip.custom_minimum_size.x = target_w
 		if host.settle_seal is TriumphBanner:
 			(host.settle_seal as TriumphBanner).snap_final()
 		if host.settle_loot_tray != null:
@@ -496,12 +441,8 @@ static func _finish_ending(host: Control) -> void:
 	host.settle_scrim.show()
 	if host.battle_view != null and host.battle_view.has_method("set_actors_visibility_for_settlement"):
 		host.battle_view.set_actors_visibility_for_settlement(true, false)
-	var target_w  = _target_scroll_paper_width(host)
-	if host.settle_scroll_paper != null:
-		host.settle_scroll_paper.custom_minimum_size.x = target_w
-		host.settle_scroll_paper.modulate.a = 1.0
-	if host.settle_scroll_clip != null:
-		host.settle_scroll_clip.custom_minimum_size.x = target_w
+	host.settle_scroll_paper.position.y = 0.0
+	host.settle_scroll_paper.modulate.a = 1.0
 	_arrange_settlement(host)
 	host.settle_panel.modulate.a = 1.0
 	host.settle_scrim.modulate.a = 1.0
@@ -584,7 +525,6 @@ static func _show_settlement(host: Control, data: Dictionary) -> void:
 	UI.set_copy(host.settle_wave, GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_wave_text") % [int(data.get("wave", 0)), int(data.get("waves", 0))])
 	UI.set_copy(host.settle_time, "%ds" % int(data.get("seconds", 0)))
 	host.settle_no_loot.visible = false
-	host.settle_loot.visible = won
 	if host.settle_loot_tray != null:
 		host.settle_loot_tray.visible = won
 	var notice  := str(data.get("unlock_notice", ""))
@@ -592,43 +532,24 @@ static func _show_settlement(host: Control, data: Dictionary) -> void:
 	host.settle_unlock.visible = won and not notice.is_empty()
 	var ustats: Array = data.get("unit_stats", [])
 	if won:
-		var loot := GameText.battle_ui("expedition_report_presenter.show_settlement.loot", true) % [int(data.get("gold", 0)), int(data.get("wood", 0))]
-		if int(data.get("metals", 0)) > 0:
-			loot += GameText.battle_ui("expedition_report_presenter.show_settlement", true) % int(data.get("metals", 0))
-		host.settle_loot.set_description(loot)
+		_present_loot(host, data)
 		var b_tags: Array[String] = []
 		if bool(data.get("fortune_used", false)):
 			b_tags.append(GameText.battle_ui("expedition_report_presenter.show_settlement_2"))
-		var b_mat  := String(data.get("bonus_mat", ""))
-		if not b_mat.is_empty():
-			b_tags.append(GameText.battle_ui("expedition_report_presenter.show_settlement_3") % CopyFormat.resource_icon(b_mat))
 		var oil_u: Dictionary = data.get("oil_used", {}) if data.get("oil_used") is Dictionary else {}
 		if bool(oil_u.get("drum_protected", false)):
 			b_tags.append(GameText.battle_ui("expedition_report_presenter.show_settlement_4"))
 		if host.settle_bonus_lbl != null:
 			host.settle_bonus_lbl.visible = not b_tags.is_empty()
 			host.settle_bonus_lbl.set_description(CopyFormat.join_meta(b_tags))
-		var cid  := String(data.get("curio_id", ""))
-		var cname  := String(data.get("curio_name", ""))
-		var cnew  := bool(data.get("curio_is_new", false))
-		host._settle_curio_id = cid
-		if host.settle_curio_btn != null:
-			var has_curio  := not cid.is_empty()
-			host.settle_curio_btn.visible = has_curio
-			if has_curio:
-				host.settle_curio_btn.icon = UIIcons.item_at(cid, 22)
-				UI.set_copy(host.settle_curio_btn, "%s%s" % [cname if not cname.is_empty() else cid, GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_curio_btn_text") if cnew else ""])
 		if first:
 			UI.set_copy(host.settle_note, GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_note_text") if int(data.get("metals_overflow", 0)) > 0 else GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_note_text_2"))
 		else:
 			var pct  := int(round(float(data.get("rate", 1.0)) * 100.0))
 			UI.set_copy(host.settle_note, GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_note_text_3") % pct)
 	else:
-		host._settle_curio_id = ""
 		if host.settle_bonus_lbl != null:
 			host.settle_bonus_lbl.visible = false
-		if host.settle_curio_btn != null:
-			host.settle_curio_btn.visible = false
 		UI.set_copy(host.settle_note, _diagnose_defeat(host, defeat_reason, ustats))
 	# 首捷横批已明示首通且未溢出秘银时，不再在卷首重复露出「首通」二字（仍保留 text 供测试与悬停读取）
 	var hide_dup_first  := won and first and int(data.get("metals_overflow", 0)) <= 0
@@ -692,6 +613,56 @@ static func _show_settlement(host: Control, data: Dictionary) -> void:
 		host.settle_codex_button.hide()
 	UI.set_copy(host.settle_next_button, (GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_next_button_text") % left) if (auto and bool(data.get("auto_next", false))) else GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_next_button"))
 	UI.set_copy(host.settle_retry_button, (GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_retry_button_text") % left) if (auto and won and not bool(data.get("auto_next", false))) else GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_retry_button"))
+
+
+static func _present_loot(host: Control, data: Dictionary) -> void:
+	var row: HBoxContainer = host.settle_loot_row
+	var materials: Dictionary = data.get("materials", {})
+	var items: Dictionary = (data.get("items", {}) as Dictionary).duplicate()
+	var curio_id := String(data.get("curio_id", ""))
+	if not data.has("items") and not curio_id.is_empty():
+		items[curio_id] = 1
+	var rewards := {}
+	for id: String in UI.Glossary.RESOURCE_ORDER:
+		var quantity := int(data.get(id, materials.get(id, 0)))
+		if quantity > 0:
+			rewards[id] = quantity
+	rewards.merge(items)
+	if row.get_meta("rewards", {}) == rewards:
+		return
+	row.set_meta("rewards", rewards)
+	for child in row.get_children():
+		row.remove_child(child)
+		child.queue_free()
+	UI.set_copy(host.settle_loot_name, "")
+	for id: String in rewards:
+		var is_item := items.has(id)
+		var caption := UI.Glossary.item_name(id) if is_item else UI.Glossary.resource_name(id)
+		var tile := VBoxContainer.new()
+		tile.name = id
+		tile.add_theme_constant_override("separation", UI.Typography.inline_gap(12))
+		row.add_child(tile)
+		var icon := Button.new()
+		icon.name = "Icon"
+		icon.custom_minimum_size = Vector2(38, 32)
+		icon.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		icon.flat = true
+		icon.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		icon.accessibility_name = caption
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		icon.add_theme_constant_override("icon_max_width", 24)
+		icon.icon = UIIcons.item_at(id, 24) if is_item else UIIcons.texture_at(UIIcons.resource_symbol(id), 24)
+		icon.focus_entered.connect(func(): UI.set_copy(host.settle_loot_name, caption))
+		icon.pressed.connect(func():
+			UI.set_copy(host.settle_loot_name, caption)
+			if id == curio_id:
+				host.sound_requested.emit("paper", -14.0)
+				host.bag_curio_requested.emit(id))
+		tile.add_child(icon)
+		var amount := _paper_label(host, "+" + CopyFormat.amount_exact(int(rewards[id])), 12, UI.INK)
+		amount.name = "Amount"
+		amount.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tile.add_child(amount)
 
 
 static func _paper_label(host: Control, text: String, font_size: int, color: Color) -> Label:

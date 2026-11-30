@@ -129,7 +129,7 @@ func set_amounts(amounts: Dictionary, prefix: String = "", positive: bool = fals
 	set_value(prefix + CopyFormat.join_meta(parts))
 
 
-func set_costs(costs: Dictionary, stock: Dictionary, shortage_color := Color.TRANSPARENT) -> void:
+func set_costs(costs: Dictionary, stock: Dictionary, shortage_color := Color.TRANSPARENT, amount_first := false) -> void:
 	var hover_shortage := shortage_color.a > 0.0
 	var plain := PackedStringArray()
 	var parts: Array[Array] = []
@@ -155,8 +155,12 @@ func set_costs(costs: Dictionary, stock: Dictionary, shortage_color := Color.TRA
 		plain.append(caption)
 		if hover_shortage:
 			var name_suffix: String = " " + NAMES[key] if show_resource_names else ""
-			parts.append([CopyFormat.resource_icon(key) + name_suffix + " ", Color.TRANSPARENT])
-			parts.append([amount, ink])
+			if amount_first:
+				parts.append([amount, ink])
+				parts.append([" " + CopyFormat.resource_icon(key) + name_suffix, Color.TRANSPARENT])
+			else:
+				parts.append([CopyFormat.resource_icon(key) + name_suffix + " ", Color.TRANSPARENT])
+				parts.append([amount, ink])
 	var caption := CopyFormat.join_meta(plain) if not plain.is_empty() else GameText.interface("resource_text.set_costs.string")
 	if hover_shortage and not parts.is_empty():
 		if _parts != parts:

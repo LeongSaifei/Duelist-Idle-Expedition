@@ -163,16 +163,18 @@ func run(tree: SceneTree,check: Callable) -> void:
  var expedition=game.expedition
  expedition.set_map(null,[{"id":"reward_test","label":"测试关卡","reward":{"gold":45,"wood":23,"metals":1},"available":true,"position":Vector2(.5,.5)}],"reward_test")
  check.call(_icon_count(expedition.reward_label)==3 and expedition.reward_label.source_text.contains("45"),"resource: stage preview covers gold, wood and first-clear mithril")
- expedition.battle_layer.set_snapshot({"settlement":{"won":true,"gold":87,"wood":39,"metals":2,"bonus_mat":"iron"}})
- var settle_loot: RichTextLabel = expedition.battle_layer.settle_loot
- check.call(expedition.battle_layer.settle_loot.source_text.count("[[icon:")==3 and settle_loot.get_parsed_text().contains("+87"),"resource: settlement uses the actual paid reward values")
- check.call(expedition.battle_layer.settle_bonus_lbl.source_text.contains("[[icon:iron]]"),"resource: settlement preserves the bonus material icon by ID")
+ expedition.battle_layer.set_snapshot({"settlement":{"won":true,"gold":87,"wood":39,"metals":2,"materials":{"iron":4},"items":{"makie_inro":1},"curio_id":"makie_inro"}})
+ var loot: HBoxContainer = expedition.battle_layer.settle_loot_row
+ check.call(loot.get_child_count()==5 and loot.get_node("gold/Amount").text=="+87" and loot.get_node("iron/Amount").text=="+4","resource: settlement aligns actual paid currencies, bonus materials and items")
+ var gold_icon: Button = loot.get_node("gold/Icon")
+ gold_icon.pressed.emit()
+ check.call(gold_icon.icon.get_size()==Vector2(24,24) and expedition.battle_layer.settle_loot_name.text==gold_icon.accessibility_name,"resource: a reward icon reveals its name when activated")
  expedition.battle_layer.set_snapshot({"settlement":{"won":true,"first_clear":true,"gold":8,"wood":4,"metals":0}})
  check.call(not expedition.battle_layer.settle_note.text.contains("秘银"),"resource: ordinary first clears never promise a mithril reward")
  expedition.battle_layer.set_snapshot({"settlement":{"won":true,"first_clear":true,"gold":48,"wood":24,"metals":1}})
- check.call(expedition.battle_layer.settle_note.text=="首通" and expedition.battle_layer.settle_loot.source_text.contains("[[icon:metals]] +1") and expedition.battle_layer.settle_loot.source_text.count("[[icon:")==3,"resource: first clear status and its credited mithril are shown separately")
+ check.call(expedition.battle_layer.settle_note.text=="首通" and loot.get_node("metals/Amount").text=="+1" and loot.get_child_count()==3,"resource: first clear status and its credited mithril are shown separately")
  expedition.battle_layer.set_snapshot({"settlement":{"won":true,"first_clear":true,"gold":48,"wood":24,"metals":0,"metals_overflow":1}})
- check.call(expedition.battle_layer.settle_note.text.contains("秘银满") and expedition.battle_layer.settle_note.tooltip_text.is_empty() and expedition.battle_layer.settle_loot.source_text.count("[[icon:")==2,"resource: full mithril stock shows the cap explanation and only actually credited currencies")
+ check.call(expedition.battle_layer.settle_note.text.contains("秘银满") and expedition.battle_layer.settle_note.tooltip_text.is_empty() and loot.get_child_count()==2,"resource: full mithril stock shows the cap explanation and only actually credited currencies")
  var before:=model.export_state()
  var receipt=game.refs.offline_receipt
  receipt.set_motion_enabled(false)

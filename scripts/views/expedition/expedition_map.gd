@@ -326,7 +326,7 @@ func regions_summary() -> Array[Dictionary]:
 		item["total"] = int(item["total"]) + 1
 		if bool(entry.get("cleared", false)):
 			item["cleared"] = int(item["cleared"]) + 1
-		if bool(entry.get("available", false)):
+		if bool(entry.get("unlocked", entry.get("available", false))):
 			item["unlocked"] = true
 	return summary
 
@@ -348,7 +348,7 @@ func _sync_visible() -> void:
 	if _backdrop==null:return
 	_frontier_id = ""
 	for loc in locations:
-		if bool(loc.get("available", false)) and not bool(loc.get("cleared", false)):
+		if bool(loc.get("unlocked", loc.get("available", false))) and not bool(loc.get("cleared", false)):
 			_frontier_id = str(loc.get("id", ""))
 			break
 	var focus_index := int(_indices.get(selected_id, -1))
@@ -414,7 +414,7 @@ func _sync_visible() -> void:
 		var reg_info: Dictionary = biomes.region(reg_idx)
 		marker.region_index = reg_idx
 		marker.region_night = float(reg_info.get("night", 0.0))
-		light_rig.register(marker.ink_material);light_rig.register(marker.shadow_material)
+		light_rig.register(marker.ink_material)
 		marker.size=marker_size()
 		marker.set_motion_enabled(motion_enabled)
 		marker.set_environment_time(_clock)

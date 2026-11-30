@@ -2144,11 +2144,7 @@ static func _format_number(n: int) -> String:
 
 
 static func _format_compact(n: int) -> String:
-	if n >= 10000:
-		return "%.1fw" % (float(n) / 10000.0)
-	if n >= 1000:
-		return "%.1fk" % (float(n) / 1000.0)
-	return str(n)
+	return CopyFormat.amount_compact(n).to_lower()
 
 
 func _draw_book_hardware() -> void:

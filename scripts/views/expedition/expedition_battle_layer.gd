@@ -114,12 +114,10 @@ var settle_wave: Label
 var settle_time: Label
 var settle_no_loot: Label
 var settle_unlock: Label
-var settle_loot: RichTextLabel
 var settle_loot_tray: PanelContainer
 var settle_loot_row: HBoxContainer
 var settle_bonus_lbl: RichTextLabel
-var settle_curio_btn: Button
-var _settle_curio_id := ""
+var settle_loot_name: Label
 var _settle_dais_stage: PanelContainer
 var settle_stats_row: HBoxContainer
 var settle_note: Label

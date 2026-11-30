@@ -892,6 +892,9 @@ func _test_floating() -> void:
 	await click(ui.nav.roster)
 	await click(ui.refs.compact_dock)
 	check(ui.window_mode.compact and ui.floating_status.visible and not ui.refs.dock.visible and not ui.management_window.visible, "collapse leaves only the floating status window")
+	check(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"Master")), "the floating status window is silent")
+	check(ui.floating_status.team_a_pie.custom_minimum_size.x == ui.floating_status.team_a_caption.get_theme_font_size("font_size"),
+		"the floating battle progress marker follows the status font size")
 	check(window.get_window_id() == root_id and window.content_scale_size == ui.WindowMode.Layout.floating_canvas_size() and ui.floating_status.size == Vector2(ui.WindowMode.Layout.FLOATING_SIZE), "floating mode shrinks the native root surface to the floating card and its shadow gutter")
 	check(ui.floating_status.heading.text == "营地休整" and ui.floating_status.heading.visible and ui.floating_status.find_child("Detail", true, false) == null, "idle floating view restores the camp heading")
 	check(ui.floating_status._reminder_snapshot.has("bag") and ui.floating_status._reminder_snapshot.has("camp_hub"),

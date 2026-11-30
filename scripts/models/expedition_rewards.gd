@@ -102,6 +102,8 @@ static func grant(state: Dictionary, ledger: EconomyLedger, day: int, region: in
 		"wood": final_wood,
 		"metals": received_metals,
 		"metals_overflow": overflow,
+		"materials": receipt.materials,
+		"items": receipt.items,
 		"scavenged_mat": scavenged_mat,
 		"curio_id": curio.id,
 		"curio_name": curio.name,

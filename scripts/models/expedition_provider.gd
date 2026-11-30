@@ -244,11 +244,13 @@ func map_presentation() -> Dictionary:
 	for i in Expedition.total_stages():
 		var cleared: bool = model.expedition_cleared(Expedition.stage_id_at(i))
 		var entry := Expedition.map_location(i, cleared)
-		var gate := _stage_gate(i) if selection.ok else selection
+		var stage_gate := _stage_gate(i)
+		var gate := stage_gate if selection.ok else selection
 		var assignment: Dictionary = assignments.get(i, {})
 		var owner := int(assignment.get("team", -1))
 		entry.route_focus = i == focus_index
 		entry.available = gate.ok
+		entry.unlocked = stage_gate.ok or not assignment.is_empty()
 		entry.assignment = assignment
 		entry.busy_team = owner if owner != team else -1
 		entry.busy_label = Glossary.team_name(owner) if entry.busy_team >= 0 else ""
@@ -957,6 +959,7 @@ func _settle(snap: Dictionary) -> void:
 		"waves": int(snap.get("waves", 0)), "wave": int(snap.get("wave", 0)) + 1,
 		"seconds": int(round(seconds)), "gold": int(payout.gold), "wood": int(payout.wood),
 		"metals": int(payout.metals), "metals_overflow": int(payout.get("metals_overflow", 0)),
+		"materials": payout.get("materials", {}), "items": payout.get("items", {}),
 		"first_clear": first, "auto": repeat_delay > 0.0,
 		"unlock_notice": unlock_notice, "unit_stats": unit_stats,
 		# 面板标题要写清是哪一队打下来的；两队并行时"胜利"两个字不够。

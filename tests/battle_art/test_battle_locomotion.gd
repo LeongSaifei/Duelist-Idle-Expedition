@@ -62,6 +62,9 @@ func run() -> void:
 	fighter.hp = 0
 	battle.set_snapshot(state)
 	check(sprite.flip_h and sprite.animation == &"death", "death interrupts attack without flipping")
+	for index in 40:
+		battle._process(0.1)
+	check(is_zero_approx(sprite.modulate.a), "the death pose fades after its animation and a brief hold")
 	fighter.hp = 100
 	move(Vector2.DOWN * 1.1)
 	check(sprite.vertical_distance == 0.0, "revival drops old travel")
@@ -102,6 +105,11 @@ func run() -> void:
 		battle.set_snapshot(state)
 		check(sprite.animation == &"idle" and sprite.vertical_distance == 0.0, "stop clears travel for " + fighter.visual)
 		fighter.phase = "moving"
+	battle._water_cells = {Vector2i(4, 3): true}
+	check(battle._grounded_position(Vector2(3.96, 3.4), Vector2.ZERO).is_equal_approx(Vector2(3.8, 3.4)),
+		"ground contact stays inside the shoreline")
+	check(battle._grounded_position(Vector2(4.2, 3.4), Vector2(5.2, 3.4)) == Vector2(5.2, 3.4),
+		"interpolation over a wet corner falls back to the destination")
 	for visual in Battle.UnitCanvas.Specs.SHORT_STEPS:
 		var frames: SpriteFrames = battle._library.frames(visual)
 		var action := &"run" if frames.has_animation(&"run") else &"run_fast"

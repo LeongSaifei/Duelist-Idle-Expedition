@@ -342,4 +342,6 @@ v16 的 `camp_production` 保存未满一轮的产出秒数、专属素材轮次
 
 当前 PvP 创建／加入按钮禁用，装备只有原型强化等级。具体方法名、消息结构和网络协议尚未确定，不能仅解禁按钮当作已接入。
 
+远征准备页的地点条目以 `unlocked` 表示关卡可解锁后的展示状态，以 `available` 表示当前队伍可以选关。战报快照的 `settlement.materials` 与 `settlement.items` 来自实际入账回执。
+
 远征准备页的地点条目可选携带 `region_name / region_index / waves / description / terrain_name / reward / enemy_visuals` 作为展示与素材预备信息。没有 `position` 的条目自动形成可横移长路线，`route_index` 可指定排列顺序，`landmark_kind` 指定复用地标，`route_focus` 指定首次浏览章节；旧的归一化位置地图仍受支持。视图只创建可见段按钮，关卡数量不限制为五个。原有选择、校验、启动信号不变；视图不会重算奖励和关卡门槛。资源准备与角色卡投影说明见 [远征整备](UI/expedition-preparation.md)。

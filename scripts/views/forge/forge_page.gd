@@ -932,6 +932,10 @@ func _configure_inscription_seal(label: String, quote: Dictionary, offer: Dictio
 	costs.merge(quote.get("mats", {}))
 	var stock: Dictionary = _forge.get("materials", {}).duplicate()
 	stock["gold"] = int(_snapshot.get("gold", 0))
+	_show_ledge_costs(costs, stock)
+
+
+func _show_ledge_costs(costs: Dictionary, stock: Dictionary, amount_first := false) -> void:
 	for child in inscription_costs.get_children():
 		inscription_costs.remove_child(child)
 		child.queue_free()
@@ -945,7 +949,7 @@ func _configure_inscription_seal(label: String, quote: Dictionary, offer: Dictio
 		cost.add_theme_color_override("default_color", COST_TEXT_COLOR)
 		inscription_costs.add_child(cost)
 		cost.add_theme_font_size_override("normal_font_size", 11)
-		cost.set_costs({id: costs[id]}, stock, COST_SHORTAGE_COLOR)
+		cost.set_costs({id: costs[id]}, stock, COST_SHORTAGE_COLOR, amount_first)
 	inscription_costs.visible = inscription_costs.get_child_count() > 0
 
 
@@ -1400,18 +1404,12 @@ func _fill_smelt_bench() -> void:
 	# Bottom Walnut Action Ledge
 	var required := ForgeWorkshop.smelt_batch_quote(ratio, 1, discount) if batches == 0 else quote
 	var can_smelt := batches > 0 and have_from >= in_amt and have_gold >= gold_need and out_amt <= ForgeWorkshop.smelt_output_room(have_to)
-	var miss: Array[String] = []
-	if have_from < int(required.input):
-		miss.append(GameText.forge_ui("forge_page.fill_smelt_bench_3", true) % [CopyFormat.resource_icon(_smelt_from), CopyFormat.amount_exact(int(required.input) - have_from)])
-	if have_gold < int(required.gold):
-		miss.append(GameText.forge_ui("forge_page.fill_smelt_bench_4", true) % CopyFormat.amount_exact(int(required.gold) - have_gold))
-	if int(required.output) > ForgeWorkshop.smelt_output_room(have_to):
-		miss.append(CopyCatalog.action_reason(&"forge.smelt_output_full"))
-	var fee_txt := GameText.forge_ui("forge_page.fill_smelt_bench.exchange", true) % [
-		CopyFormat.amount_exact(in_amt), CopyFormat.resource_icon(_smelt_from),
-		CopyFormat.amount_exact(gold_need), CopyFormat.amount_exact(out_amt), CopyFormat.resource_icon(_smelt_to)]
-	_configure_primary_seal(CopyFormat.meta(Glossary.verb("smelt"), "+%s %s" % [CopyFormat.amount_exact(out_amt), Data.material_name(_smelt_to)]), can_smelt, fee_txt, " / ".join(miss), func():
+	var output_full := int(required.output) > ForgeWorkshop.smelt_output_room(have_to)
+	var reason := CopyCatalog.action_reason(&"forge.smelt_output_full") if output_full else ""
+	var output := GameText.forge_ui("forge_page.fill_smelt_bench.output", true) % [CopyFormat.amount_exact(out_amt), CopyFormat.resource_icon(_smelt_to)]
+	_configure_primary_seal(CopyFormat.meta(Glossary.verb("smelt"), "+%s %s" % [CopyFormat.amount_exact(out_amt), Data.material_name(_smelt_to)]), can_smelt, output, reason, func():
 		_emit_forge("forge_smelt", "%s@%s@%d" % [_smelt_from, _smelt_to, batches], "smelt", "focus_tick", GameText.forge_ui("forge_page.fill_smelt_bench_5")))
+	_show_ledge_costs({_smelt_from: int(required.input), "gold": int(required.gold)}, {_smelt_from: have_from, "gold": have_gold}, true)
 
 
 func _build_smelt_picker_col(heading: String, is_source: bool, mats: Dictionary, accent: Color) -> VBoxContainer:

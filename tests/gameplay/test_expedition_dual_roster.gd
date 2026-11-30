@@ -316,6 +316,11 @@ func _run() -> void:
 	prov_a.confirm_deployment()
 	check(prov_a.team_phase() == Provider.TeamPhase.BATTLE and not prov_a.can_select_stage(1).ok and prov_a.occupies_stage(0).ok, "battle holds its stage and blocks stage changes")
 	page._on_tab_viewed(-1)
+	var browse: Dictionary = prov_a.map_presentation().locations[Expedition.stage_index(1, 1)]
+	check(browse.unlocked and not browse.available, "a busy team does not relock previously unlocked destinations")
+	page.map_view.locked_preview_requested.emit(browse)
+	check(page.start_button.text == "正在作战" and page.start_button.disabled and page.start_button.icon == UIIcons.team_banner(0, 22),
+		"previewing another destination while the selected team is fighting shows its battle state")
 	page._set_selected_team(1, true)
 	var first: Dictionary = prov_b.map_presentation().locations[0]
 	page.map_view.locked_preview_requested.emit(first)

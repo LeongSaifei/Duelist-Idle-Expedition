@@ -66,8 +66,15 @@ func run() -> void:
 	var manual: Vector2 = battle.view_pan
 	battle._process(.5)
 	check(battle.view_pan == manual, "manual movement overrides automatic framing")
+	for step in 60:
+		battle._process(1.0 / 60.0)
+	check(battle.is_camera_offset(), "automatic framing waits while manual control is recent")
+	for step in 180:
+		battle._process(1.0 / 60.0)
+	check(not battle.is_camera_offset(), "automatic framing resumes after four seconds without input")
+	battle.pan_by(Vector2(12, 4))
 	battle.reset_camera()
-	check(not battle.is_camera_offset(), "reset re-enables automatic framing")
+	check(not battle.is_camera_offset(), "reset re-enables automatic framing immediately")
 	layer._wake_side_hud()
 	await process_frame
 	# The test controls the timer directly and keeps the pointer clear of both cards.

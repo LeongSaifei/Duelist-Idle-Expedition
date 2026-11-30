@@ -48,6 +48,7 @@ signal pinned_unit_changed(unit_id: String)
 const MIN_ZOOM = Specs.MIN_ZOOM
 const MAX_ZOOM = Specs.MAX_ZOOM
 const HOME_ZOOM = Specs.HOME_ZOOM
+const MANUAL_CAMERA_HOLD := 4.0
 var view_zoom := HOME_ZOOM
 var view_pan := Vector2.ZERO
 var camera_enabled := true
@@ -65,10 +66,12 @@ var _last_phase := ""
 var _last_view_size := Vector2.ZERO
 var _home_center := Vector2.ZERO
 var _camera_touched := false
+var _manual_camera_remaining := 0.0
 var _camera_velocity := Vector3.ZERO
 var _base_layout_key := Vector2.ZERO
 var _base_layout_map: Dictionary = {}
 var _base_layout_rect := Rect2()
+var _water_cells: Dictionary = {}
 var _lit_area := Rect2()
 ## 战前布阵拖拽态（仅 phase == "deploy" 生效，交战态绝不干扰镜头）。
 var _dragging_unit_id := ""
@@ -440,6 +443,7 @@ func zoom_at(factor: float,at: Vector2) -> void:
 	_set_follow_unit("")
 	_camera_velocity = Vector3.ZERO
 	_camera_touched=true
+	_manual_camera_remaining = MANUAL_CAMERA_HOLD
 	var previous:=_board_rect()
 	var next:=clampf(view_zoom*factor,MIN_ZOOM,MAX_ZOOM)
 	var ratio:=next/view_zoom
@@ -456,6 +460,7 @@ func pan_by(delta: Vector2) -> void:
 	_set_follow_unit("")
 	_camera_velocity = Vector3.ZERO
 	_camera_touched=true
+	_manual_camera_remaining = MANUAL_CAMERA_HOLD
 	view_pan+=delta
 	_clamp_camera();_refresh_camera()
 
@@ -710,7 +715,9 @@ func set_snapshot(value: Dictionary) -> void:
 		_impact_particles.clear()
 		_ground_impacts.clear()
 		var has_board := int(map_data.get("width", 0)) > 0 and int(map_data.get("height", 0)) > 0
-		_impact_surfaces = VfxCanvas.impact_surfaces(_art.plan(map_data)) if has_board else {}
+		var plan: Dictionary = _art.plan(map_data) if has_board else {}
+		_impact_surfaces = VfxCanvas.impact_surfaces(plan) if has_board else {}
+		_water_cells = plan.get("visual_wet", {})
 		_step_dust.clear()
 		_finisher_rings.clear()
 		_finisher_slowmo = 0.0
@@ -1099,6 +1106,37 @@ func _spawn_death_burst(unit: Dictionary) -> void:
 	VfxCanvas._spawn_death_burst(self, unit)
 
 
+
+func _grounded_position(point: Vector2, fallback: Vector2) -> Vector2:
+	if _water_cells.is_empty():
+		return point
+	var cell := Vector2i(point.floor())
+	if _water_cells.has(cell):
+		# Interpolation can cut across a wet corner between two legal poses.
+		if point != fallback:
+			return fallback
+		# A point on a tile boundary can round into the adjacent water cell.
+		var nearest := point
+		var best := INF
+		for neighbor: Vector2i in [cell + Vector2i.LEFT, cell + Vector2i.RIGHT, cell + Vector2i.UP, cell + Vector2i.DOWN]:
+			if not Rect2i(0, 0, _cols, _rows).has_point(neighbor) or _water_cells.has(neighbor):
+				continue
+			var corner := Vector2(neighbor)
+			var candidate := point.clamp(corner + Vector2.ONE * 0.20, corner + Vector2.ONE * 0.80)
+			var distance := point.distance_squared_to(candidate)
+			if distance < best:
+				nearest = candidate
+				best = distance
+		return nearest
+	var top_left := Vector2(cell)
+	var min_point := top_left + Vector2(
+		0.20 if _water_cells.has(cell + Vector2i.LEFT) else 0.0,
+		0.20 if _water_cells.has(cell + Vector2i.UP) else 0.0)
+	var max_point := top_left + Vector2(
+		0.80 if _water_cells.has(cell + Vector2i.RIGHT) else 1.0,
+		0.80 if _water_cells.has(cell + Vector2i.DOWN) else 1.0)
+	return point.clamp(min_point, max_point)
+
 func _process(delta: float) -> void:
 	if snapshot.get("paused", false):
 		return
@@ -1111,6 +1149,10 @@ func _process(delta: float) -> void:
 	_arrival_remaining = maxf(0.0, _arrival_remaining - delta)
 	if _motion_enabled:_art_clock += delta
 	if snapshot.is_empty():return
+	if _camera_touched and _combat_depth and not _panning and not snapshot.get("finished", false):
+		_manual_camera_remaining = maxf(0.0, _manual_camera_remaining - delta)
+		if is_zero_approx(_manual_camera_remaining):
+			_camera_touched = false
 	if not _final_falls.is_empty():
 		_final_age += delta
 		if _final_age >= _final_emphasis_end:
@@ -1129,10 +1171,14 @@ func _process(delta: float) -> void:
 			if is_instance_valid(_overlay):_overlay.queue_redraw()
 			return
 	# Smooth snapshot cadence in the view only. Large teleports and resize snap in _place.
+	var board_origin := _board_rect().position
+	var cell := _cell_size()
 	for id in _sprite_targets:
 		if not _sprites.has(id) or id == _dragging_unit_id:continue
 		var sprite: AnimatedSprite2D=_sprites[id]
-		sprite.position = sprite.position.lerp(_sprite_targets[id], 1.0 - exp(-delta * 24.0))
+		var target: Vector2 = _sprite_targets[id]
+		var next := sprite.position.lerp(target, 1.0 - exp(-delta * 24.0))
+		sprite.position = board_origin + _grounded_position((next - board_origin) / cell, (target - board_origin) / cell) * cell
 		var rec: Vector2 = _recoil.get(id, Vector2.ZERO)
 		var base_off: Vector2 = sprite.get_meta("base_offset", sprite.offset)
 		if not rec.is_zero_approx() and _motion_enabled:
@@ -1160,6 +1206,16 @@ func _process(delta: float) -> void:
 	for id in _flash.keys():
 		_flash[id]=float(_flash[id])-delta
 		if float(_flash[id])<=0.0:_flash.erase(id)
+	for id in _was_dead:
+		var sprite: AnimatedSprite2D = _sprites.get(id)
+		if sprite == null or not sprite.has_meta("corpse_hold"):
+			continue
+		var remaining := float(sprite.get_meta("corpse_hold")) - delta
+		if remaining <= 0.0:
+			sprite.remove_meta("corpse_hold")
+			_fade[id] = 1.0
+		else:
+			sprite.set_meta("corpse_hold", remaining)
 	for id in _fade.keys():_fade[id]=maxf(0.0,float(_fade[id])-delta*1.8)
 	for i in range(_popups.size() - 1, -1, -1):
 		_popups[i]["age"] = float(_popups[i]["age"]) + delta
@@ -1260,6 +1316,7 @@ func clear() -> void:
 	_camera_velocity = Vector3.ZERO
 	_base_layout_key = Vector2.ZERO
 	_base_layout_map = {}
+	_water_cells = {}
 	_lit_area = Rect2()
 	_combat_depth = false
 	_foreground_plan = {}
