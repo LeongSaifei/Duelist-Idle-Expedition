@@ -2,6 +2,7 @@ extends RefCounted
 ## 锻造坊核心玩法、战斗映射、双队油膏消耗、源藏折扣、成就与 SaveStore v12 迁移测试。
 
 const Data = preload("res://scripts/models/game_data.gd")
+const CampResources = preload("res://scripts/models/camp_resources.gd")
 const Model = preload("res://scripts/models/game_model.gd")
 const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
 const StatMapper = preload("res://scripts/models/stat_mapper.gd")
@@ -12,6 +13,7 @@ const Expedition = preload("res://scripts/models/expedition.gd")
 
 func run(_tree: SceneTree, check: Callable) -> void:
 	_test_unlocks_and_smelt(check)
+	_test_bulk_smelt(check)
 	_test_temper_payment(check)
 	_test_inscriptions_and_combat_mapping(check)
 	_test_doctrines_and_genzo_discount(check)
@@ -52,6 +54,43 @@ func _test_unlocks_and_smelt(check: Callable) -> void:
 	var res2 := model.execute("forge_smelt", "iron@hide@2")
 	check.call(res2.ok and model.material_amount("iron") == iron_before - 4 and model.material_amount("hide") == hide_before + 2,
 		"forge: Lv.0 specialty->specialty ratio is 2:1")
+
+
+func _test_bulk_smelt(check: Callable) -> void:
+	var model := Model.new()
+	model.state.npc_bonds.entries[ForgeWorkshop.GENZO_NPC_ID] = {"met": true, "bond": 140}
+	var discount := ForgeWorkshop.genzo_discount(model.state)
+	var ratio := ForgeWorkshop.smelt_ratio("wood_to_spec")
+	var quote_three := ForgeWorkshop.smelt_quote(model.state, "wood", "iron", 3)
+	var limit := ForgeWorkshop.max_smelt_batches(ratio, discount, 400, int(quote_three.gold), 0)
+	check.call(limit == 3 and int(quote_three.gold) < int(ForgeWorkshop.smelt_quote(model.state, "wood", "iron", 1).gold) * 3,
+		"forge bulk: max uses the rounded total with the actual discount")
+	check.call(ForgeWorkshop.max_smelt_batches(ratio, discount, 0, 100, 0) == 0,
+		"forge bulk: max is zero when no input is available")
+
+	var count := 1_000_000
+	var quote := ForgeWorkshop.smelt_quote(model.state, "wood", "iron", count)
+	model.state.wood = int(quote.input)
+	model.state.gold = int(quote.gold)
+	model.state.materials["iron"] = 0
+	var result := model.execute("forge_smelt", "wood@iron@%d" % count)
+	check.call(result.ok and int(model.state.wood) == 0 and int(model.state.gold) == 0
+		and model.material_amount("iron") == int(quote.output),
+		"forge bulk: the 1m batch spends and credits the full quote")
+	check.call(ForgeWorkshop.max_smelt_batches(ratio, discount, 12_000_000, 40_000_000, 0) == 3_000_000,
+		"forge bulk: max can exceed the largest fixed option")
+
+	model.state.wood = 12
+	model.state.gold = 100
+	model.state.materials["iron"] = CampResources.MAX_SAVED_BALANCE - 1
+	check.call(ForgeWorkshop.max_smelt_batches(ratio, discount, 12, 100, model.material_amount("iron")) == 1,
+		"forge bulk: max stops at the output inventory limit")
+	check.call(not model.execute("forge_smelt", "wood@iron@2").ok and int(model.state.wood) == 12
+		and int(model.state.gold) == 100,
+		"forge bulk: an oversized output is rejected before spending")
+	check.call(model.execute("forge_smelt", "wood@iron@1").ok
+		and model.material_amount("iron") == CampResources.MAX_SAVED_BALANCE,
+		"forge bulk: exact remaining capacity can be filled")
 
 
 func _test_temper_payment(check: Callable) -> void:

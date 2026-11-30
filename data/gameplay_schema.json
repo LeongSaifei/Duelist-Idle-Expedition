@@ -843,14 +843,6 @@
           "min": 1
         }
       ],
-      "batch_cap": {
-        "$number": "int",
-        "min": 1
-      },
-      "picker_batch_cap": {
-        "$number": "int",
-        "min": 1
-      },
       "base_gold": {
         "$number": "int",
         "min": 1

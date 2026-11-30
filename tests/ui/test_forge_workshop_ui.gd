@@ -93,6 +93,31 @@ func run(tree: SceneTree, check: Callable) -> void:
 		check.call(ui.pages.forge.primary_seal_btn.visible,
 			"forge ui: single primary hanko seal visible in " + station)
 
+	# Batch selection, preview and resource changes share one action contract.
+	var forge = ui.pages.forge
+	forge.open_station("smelt")
+	var batch_names := ["SmeltBatch1", "SmeltBatch10", "SmeltBatch100", "SmeltBatch1000", "SmeltBatch1000000", "SmeltBatchMax"]
+	var batch_texts := ["1", "10", "100", "1k", "1m", "max"]
+	for i in batch_names.size():
+		var batch_button := forge.body_host.find_child(batch_names[i], true, false) as Button
+		check.call(batch_button != null and batch_button.text == batch_texts[i], "forge batches: selector displays " + batch_texts[i])
+	var max_button := forge.body_host.find_child("SmeltBatchMax", true, false) as Button
+	max_button.pressed.emit()
+	check.call(forge.body_host.get_child(0).to_amt == 100 and not forge.primary_seal_btn.disabled,
+		"forge batches: max previews the full affordable amount beyond the old cap")
+	model.state.wood = 12
+	model.notify_changed()
+	check.call(forge.body_host.get_child(0).to_amt == 3, "forge batches: max follows live stock")
+	var million_button := forge.body_host.find_child("SmeltBatch1000000", true, false) as Button
+	million_button.pressed.emit()
+	check.call(forge.body_host.get_child(0).to_amt == 1_000_000 and forge.primary_seal_btn.disabled,
+		"forge batches: an unaffordable fixed option retains its full quote")
+	check.call(forge._cycle_station_selection(-1), "forge batches: scrolling advances from 1m to max")
+	forge._rebuild_folio()
+	check.call(forge.body_host.get_child(0).to_amt == 3, "forge batches: the scroll selects the next tier")
+	model.state.wood = 400
+	model.notify_changed()
+
 	# Q/E 步进切工位与 Esc 收回折帖
 	var before_station: String = ui.pages.forge.active_station
 	ui.pages.forge.step_station(1)
@@ -115,8 +140,11 @@ func run(tree: SceneTree, check: Callable) -> void:
 	await tree.process_frame
 	check.call(ui.pages.forge.salvage_btn.text == "确认熔毁？",
 		"forge ui: salvage button arms 2-step confirmation before destroying inscription")
+	check.call(forge.salvage_btn.get_theme_stylebox("normal").kind == forge.primary_seal_btn.get_theme_stylebox("normal").kind
+		and forge.salvage_btn.get_theme_font_size("font_size") == forge.primary_seal_btn.get_theme_font_size("font_size")
+		and forge.salvage_btn.size.y == forge.primary_seal_btn.size.y,
+		"forge ui: salvage confirmation matches the refine seal")
 
-	var forge = ui.pages.forge
 	forge._selected_recipe_id = "farshot"
 	var rack_grid: GridContainer = forge.body_host.get_child(0).get_child(0).get_child(0)
 	rack_grid.get_child(-1).pressed.emit()
@@ -182,6 +210,8 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(not ui.pages.forge.stage.motion_enabled and ui.pages.forge._drawer_tween == null and ui.pages.forge._folio_tween == null,
 		"forge ui: reduced motion disables forge stage animations and settles all active tweens")
 
+	await _check_folio_height(tree, forge, check)
+
 	# 8. 契约、音效路由与防双响回归验证
 	var snap_errors := ForgeContract.validate_snapshot(model.snapshot().forge)
 	check.call(snap_errors.is_empty(), "forge contract: snapshot passes canonical schema validator")
@@ -213,3 +243,29 @@ func run(tree: SceneTree, check: Callable) -> void:
 	ctrl.dispose()
 	ui.queue_free()
 	await tree.process_frame
+
+func _check_folio_height(tree: SceneTree, forge: Control, check: Callable) -> void:
+	forge.open_station("smelt")
+	for frame in 5:
+		await tree.process_frame
+	var quote: String = forge.ledge_cost.source_text
+	var compact_height: float = forge.drawer_box.size.y
+	forge.ledge_cost.set_description((quote + "\n").repeat(4) + quote)
+	for frame in 5:
+		await tree.process_frame
+	check.call(forge.drawer_box.size.y > compact_height,
+		"forge ui: the folio grows when the price text occupies more lines")
+	forge.ledge_cost.set_description(quote)
+	for frame in 5:
+		await tree.process_frame
+	check.call(is_equal_approx(forge.drawer_box.size.y, compact_height),
+		"forge ui: the folio shrinks again after the price text changes")
+	forge.open_station("doctrines")
+	for frame in 5:
+		await tree.process_frame
+	forge.close_drawer()
+	forge.open_station("smelt")
+	for frame in 5:
+		await tree.process_frame
+	check.call(is_equal_approx(forge.drawer_box.size.y, compact_height),
+		"forge ui: reopening the smelter does not keep the previous station height")

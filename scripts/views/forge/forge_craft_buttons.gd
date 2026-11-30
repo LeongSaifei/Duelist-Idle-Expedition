@@ -243,7 +243,7 @@ static func _apply(btn: Button, kind: String, pad_x: float, pad_y: float, active
 	btn.add_theme_stylebox_override("disabled", _make(kind, "disabled", pad_x, pad_y, active, accent, equipped))
 
 
-static func style_forge_seal(btn: Button) -> void:
+static func style_forge_seal(btn: Button, minimum_size := Vector2(168, 40)) -> void:
 	Typography.apply(btn, &"heading")
 	btn.add_theme_font_size_override("font_size", 15)
 	_apply(btn, "forge_seal", 22.0, 8.0)
@@ -251,7 +251,7 @@ static func style_forge_seal(btn: Button) -> void:
 	btn.add_theme_color_override("font_hover_color", Color("fff9ec"))
 	btn.add_theme_color_override("font_pressed_color", Color("f2dfc0"))
 	btn.add_theme_color_override("font_disabled_color", Color("96826c"))
-	btn.custom_minimum_size = Vector2(168, 40)
+	btn.custom_minimum_size = minimum_size
 
 
 static func style_folio_tab(btn: Button, active: bool) -> void:
@@ -325,6 +325,14 @@ static func style_oil_flask_tile(btn: Button, selected: bool, accent := Color("c
 static func style_team_banner_tile(btn: Button, team_idx: int, has_oil: bool) -> void:
 	var acc := Color("b43726") if team_idx == 0 else Color("2e5673")
 	_apply(btn, "team_banner_tile", 8.0, 6.0, has_oil, acc)
+
+
+static func style_salvage(btn: Button, armed: bool) -> void:
+	if armed:
+		style_forge_seal(btn, Vector2.ZERO)
+		return
+	btn.remove_theme_color_override("font_pressed_color")
+	style_quiet_salvage(btn, false)
 
 
 static func style_quiet_salvage(btn: Button, armed: bool) -> void:

@@ -1,6 +1,7 @@
 extends RefCounted
 ## 库存和资材收支。金币与木材保留顶层存储，账簿按原业务渠道记账。
 const Data = preload("res://scripts/models/game_data.gd")
+const MAX_SAVED_BALANCE := 1_000_000_000_000
 
 
 static func material_amount(state: Dictionary, mat_id: String) -> int:
