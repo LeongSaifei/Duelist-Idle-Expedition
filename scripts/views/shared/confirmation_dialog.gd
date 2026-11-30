@@ -144,7 +144,7 @@ func _build_chrome() -> void:
 	_postcard_close.offset_right = -10.0
 	_postcard_close.offset_top = 10.0
 	_postcard_close.offset_bottom = 36.0
-	_postcard_close.text = "×"
+	UI.set_copy(_postcard_close, "×")
 	UI.style_walnut_peg_close(_postcard_close)
 	_postcard_close.pressed.connect(func(): close_requested.emit())
 	_close_overlay.add_child(_postcard_close)
@@ -174,7 +174,7 @@ func _build_chrome() -> void:
 	_close_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_close_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_close_btn.focus_mode = Control.FOCUS_NONE
-	_close_btn.text = "×"
+	UI.set_copy(_close_btn, "×")
 	_close_btn.add_theme_font_size_override("font_size", 16)
 	_close_btn.add_theme_color_override("font_color", Color("9a8f7d"))
 	_close_btn.add_theme_color_override("font_hover_color", INK)

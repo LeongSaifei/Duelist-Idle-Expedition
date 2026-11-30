@@ -89,7 +89,7 @@ class TriumphBanner extends Control:
 		headline = new_headline
 		mood = new_mood
 		_motion = motion
-		var tw := UI.Typography.DISPLAY.get_string_size(headline, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+		var tw := UI.Typography.text_width(UI.Typography.DISPLAY, headline, 24)
 		custom_minimum_size = Vector2(roundf(tw + 36.0), 34.0)
 		set_process(false)
 		queue_redraw()
@@ -121,7 +121,7 @@ class TriumphBanner extends Control:
 		var is_mutual := mood == "mutual"
 		var fsize := 24
 		var font := UI.Typography.DISPLAY
-		var tw := font.get_string_size(headline, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
+		var tw := UI.Typography.text_width(font, headline, fsize)
 
 		# 1. 日本和风明朝体题名（「首 捷」/「凯 旋」/「惨 胜」/「败 北」）
 		var td := clampf(title_drop, 0.0, 1.0)
@@ -129,7 +129,7 @@ class TriumphBanner extends Control:
 			var ink := UI.INK if (is_win or is_mutual) else Color("4a433b")
 			var col := Color(ink.r, ink.g, ink.b, td)
 			var y_off := lerpf(4.0, 0.0, td)
-			draw_string(font, Vector2(0.0, roundf(25.0 + y_off)), headline, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, col)
+			UI.Typography.draw_text(self, font, Vector2(0.0, roundf(25.0 + y_off)), headline, fsize, col)
 
 		# 2. 题名右侧一枚 20×20 传统日本和风御朱印（落纸盖印微缩弹，零夸张火星）
 		var cs := clampf(chop_stamp, 0.0, 1.0)
@@ -147,8 +147,8 @@ class TriumphBanner extends Control:
 			draw_rect(Rect2(-8.0, 7.0, 16.0, 1.0), Color("f6f0e2", 0.34 * c_alpha))
 			draw_rect(Rect2(-8.0, -8.0, 1.0, 16.0), Color("f6f0e2", 0.34 * c_alpha))
 			draw_rect(Rect2(7.0, -8.0, 1.0, 16.0), Color("f6f0e2", 0.34 * c_alpha))
-			var gw := UI.Typography.HEADING.get_string_size(glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-			draw_string(UI.Typography.HEADING, Vector2(roundf(-gw * 0.5), 4.0), glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("faf4e6", c_alpha))
+			var gw := UI.Typography.text_width(UI.Typography.HEADING, glyph, 11)
+			UI.Typography.draw_text(self, UI.Typography.HEADING, Vector2(roundf(-gw * 0.5), 4.0), glyph, 11, Color("faf4e6", c_alpha))
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -326,18 +326,18 @@ class SquadPlinth extends Control:
 			draw_rect(Rect2(cx - 14.0, 50.0, 28.0, 38.0), Color("d9c8a6") if fallen < 0 else Color("cfc4b2"))
 			draw_rect(Rect2(cx - 12.0, 52.0, 24.0, 2.0), Color("a83b2b") if is_mvp else Color("7b5e3f"))
 			var initial := hero_name.left(1) if not hero_name.is_empty() else GameText.battle_ui("expedition_report_canvas.draw.initial")
-			var iw := UI.Typography.HEADING.get_string_size(initial, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-			draw_string(UI.Typography.HEADING, Vector2(roundf(cx - iw * 0.5), 74.0), initial, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, UI.INK)
+			var iw := UI.Typography.text_width(UI.Typography.HEADING, initial, 13)
+			UI.Typography.draw_text(self, UI.Typography.HEADING, Vector2(roundf(cx - iw * 0.5), 74.0), initial, 13, UI.INK)
 		# 落在床之间桧木地台上的柔和脚底影
 		draw_rect(Rect2(cx - 18.0, base_y - 1.0, 36.0, 3.0), Color(0.24, 0.16, 0.08, 0.24 if fallen < 0 else 0.14))
 		# 姓名与极简双行战报（输出 + 承伤）清爽排于木阶下方和纸区，保留最大留白
-		var name_w := UI.Typography.HEADING.get_string_size(hero_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-		draw_string(UI.Typography.HEADING, Vector2(roundf(cx - name_w * 0.5), base_y + 20.0), hero_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.INK if fallen < 0 else Color("736858"))
+		var name_w := UI.Typography.text_width(UI.Typography.HEADING, hero_name, 12)
+		UI.Typography.draw_text(self, UI.Typography.HEADING, Vector2(roundf(cx - name_w * 0.5), base_y + 20.0), hero_name, 12, UI.INK if fallen < 0 else Color("736858"))
 		var dmg_txt := (GameText.battle_ui("expedition_report_canvas.draw.dmg_txt") % display_dmg) if fallen < 0 else (GameText.battle_ui("expedition_report_canvas.draw.dmg_txt_2") % [fallen, display_dmg])
 		var dmg_col := UI.SEAL if fallen > 0 else (Color("8c5e24") if is_mvp else UI.INK)
-		var dmg_w := UI.Typography.CAPTION.get_string_size(dmg_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-		draw_string(UI.Typography.CAPTION, Vector2(roundf(cx - dmg_w * 0.5), base_y + 34.0), dmg_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, dmg_col)
+		var dmg_w := UI.Typography.text_width(UI.Typography.CAPTION, dmg_txt, 10)
+		UI.Typography.draw_text(self, UI.Typography.CAPTION, Vector2(roundf(cx - dmg_w * 0.5), base_y + 34.0), dmg_txt, 10, dmg_col)
 		var taken_txt := GameText.battle_ui("expedition_report_canvas.draw.taken_txt") % taken
 		var taken_col := Color("5a6a70") if is_tank else UI.MUTED
-		var taken_w := UI.Typography.CAPTION.get_string_size(taken_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-		draw_string(UI.Typography.CAPTION, Vector2(roundf(cx - taken_w * 0.5), base_y + 47.0), taken_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, taken_col)
+		var taken_w := UI.Typography.text_width(UI.Typography.CAPTION, taken_txt, 10)
+		UI.Typography.draw_text(self, UI.Typography.CAPTION, Vector2(roundf(cx - taken_w * 0.5), base_y + 47.0), taken_txt, 10, taken_col)

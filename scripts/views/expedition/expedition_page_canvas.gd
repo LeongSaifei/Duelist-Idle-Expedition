@@ -167,7 +167,7 @@ static func _skin(host: Control) -> void:
 	letter_col.add_theme_constant_override("separation", 6)
 	host.war_letter.add_child(letter_col)
 	host.war_letter_badge = Label.new()
-	host.war_letter_badge.text = ""
+	UI.set_copy(host.war_letter_badge, "")
 	host.war_letter_badge.visible = false
 	UI.Typography.apply(host.war_letter_badge, &"heading")
 	host.war_letter_badge.add_theme_font_size_override("font_size", 11)
@@ -276,7 +276,7 @@ static func _build_chapter_plaque(host: Control) -> void:
 	# 唯一主触发按钮（点整枚签即可展开/收起十章印谱）
 	host.chapter_button = Button.new()
 	host.chapter_button.name = "ChapterTrigger"
-	host.chapter_button.text = ""
+	UI.set_copy(host.chapter_button, "")
 	host.chapter_button.focus_mode = Control.FOCUS_ALL
 	host.chapter_button.set_meta("ui_custom_feedback", true)
 	_style_cedar_action(host, host.chapter_button)
@@ -372,7 +372,7 @@ static func _build_chapter_plaque(host: Control) -> void:
 	popup_col.add_child(popup_head)
 
 	host._popup_head_title = Label.new()
-	host._popup_head_title.text = GameText.battle_ui("expedition_page_canvas.build_chapter_plaque.host__popup_head_title_text")
+	UI.set_copy(host._popup_head_title, GameText.battle_ui("expedition_page_canvas.build_chapter_plaque.host__popup_head_title_text"))
 	UI.Typography.apply(host._popup_head_title, &"heading")
 	host._popup_head_title.add_theme_font_size_override("font_size", 13)
 	host._popup_head_title.add_theme_color_override("font_color", Color("3a2b1d"))
@@ -390,7 +390,7 @@ static func _build_chapter_plaque(host: Control) -> void:
 	# 「回前沿」快捷钮收进印谱顶部，平时完全不打扰主画幅（仍保留快捷键 H）
 	host.frontier_button = Button.new()
 	host.frontier_button.name = "FrontierJumpButton"
-	host.frontier_button.text = GameText.battle_ui("expedition_page_canvas.build_chapter_plaque.host_frontier_button_text")
+	UI.set_copy(host.frontier_button, GameText.battle_ui("expedition_page_canvas.build_chapter_plaque.host_frontier_button_text"))
 	host.frontier_button.focus_mode = Control.FOCUS_ALL
 	host.frontier_button.custom_minimum_size = Vector2(62, 22)
 	_style_cedar_action(host, host.frontier_button)
@@ -431,7 +431,7 @@ static func _rebuild_chapter_popup_items(host: Control) -> void:
 		total_cleared += int(info.get("cleared", 0))
 		total_stages += int(info.get("total", 0))
 	if host._popup_total_label != null:
-		host._popup_total_label.text = "%d/%d" % [total_cleared, total_stages]
+		UI.set_copy(host._popup_total_label, "%d/%d" % [total_cleared, total_stages])
 
 	for info in summary:
 		var r  := int(info.get("region_index", 0))
@@ -443,7 +443,7 @@ static func _rebuild_chapter_popup_items(host: Control) -> void:
 		var is_done  := (total > 0 and cleared >= total)
 
 		var btn  := Button.new()
-		btn.text = ""
+		UI.set_copy(btn, "")
 		btn.focus_mode = Control.FOCUS_NONE
 		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		btn.custom_minimum_size = Vector2(142.0, 40.0)
@@ -477,7 +477,7 @@ static func _rebuild_chapter_popup_items(host: Control) -> void:
 		inner.add_child(col)
 
 		var title_lbl  := Label.new()
-		title_lbl.text = CopyFormat.meta(num, name)
+		UI.set_copy(title_lbl, CopyFormat.meta(num, name))
 		title_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		UI.Typography.apply(title_lbl, &"heading" if is_current else &"body")
 		title_lbl.add_theme_font_size_override("font_size", 12)
@@ -772,7 +772,7 @@ static func _refresh_enemy_strip(host: Control, entry: Dictionary) -> void:
 
 		if masked:
 			var q  := Label.new()
-			q.text = "?"
+			UI.set_copy(q, "?")
 			q.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			q.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			q.mouse_filter = Control.MOUSE_FILTER_IGNORE

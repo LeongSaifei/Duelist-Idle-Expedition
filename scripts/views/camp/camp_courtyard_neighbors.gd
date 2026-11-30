@@ -577,8 +577,8 @@ func _draw_overlay() -> void:
 			ov.draw_rect(Rect2(bx, by + 2.0, 20.0, 15.0), Color("a84032") if hov else Color("8c362a", 0.90))
 			ov.draw_rect(Rect2(bx + 3.0, by + 1.0, 14.0, 1.0), Color("e8cfa0", 0.65))
 			if font != null:
-				var gw := font.get_string_size(GameText.npc_interactions("camp_courtyard_neighbors.draw_overlay.gw"), HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-				ov.draw_string(font, Vector2(floorf(bx + 10.0 - gw * 0.5), by + 13.0), GameText.npc_interactions("camp_courtyard_neighbors.draw_overlay.gw"), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("f7ecd4"))
+				var gw := Typography.text_width(font, GameText.npc_interactions("camp_courtyard_neighbors.draw_overlay.gw"), 11)
+				Typography.draw_text(ov, font, Vector2(floorf(bx + 10.0 - gw * 0.5), by + 13.0), GameText.npc_interactions("camp_courtyard_neighbors.draw_overlay.gw"), 11, Color("f7ecd4"))
 
 	# Stepped-pixel washi speech bubbles above greeted courtyard neighbors
 	if font != null:

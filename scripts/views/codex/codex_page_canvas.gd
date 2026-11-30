@@ -207,7 +207,7 @@ static func _build_ui(host: Control) -> void:
 		var vid  := String(spec.id)
 		var btn  := Button.new()
 		btn.name = "VolumeTab_" + vid
-		btn.text = String(spec.label)
+		UI.set_copy(btn, String(spec.label))
 		btn.toggle_mode = true
 		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		btn.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -330,7 +330,7 @@ static func _build_left_directory(host: Control) -> void:
 
 	host.volume_title_label = Label.new()
 	host.volume_title_label.name = "VolumeTitle"
-	host.volume_title_label.text = GameText.codex_ui("codex_page_canvas.build_left_directory.host_volume_title_label_text")
+	UI.set_copy(host.volume_title_label, GameText.codex_ui("codex_page_canvas.build_left_directory.host_volume_title_label_text"))
 	Typography.apply(host.volume_title_label, &"heading")
 	host.volume_title_label.add_theme_color_override("font_color", UI.INK)
 	top_row.add_child(host.volume_title_label)
@@ -431,14 +431,14 @@ static func _build_left_directory(host: Control) -> void:
 	host.empty_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	host.empty_box.add_theme_constant_override("separation", 8)
 	var empty_label  := Label.new()
-	empty_label.text = GameText.codex_ui("codex_page_canvas.build_left_directory.empty_label_text")
+	UI.set_copy(empty_label, GameText.codex_ui("codex_page_canvas.build_left_directory.empty_label_text"))
 	empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Typography.apply(empty_label, &"body")
 	empty_label.add_theme_color_override("font_color", UI.MUTED)
 	host.empty_box.add_child(empty_label)
 	host.empty_reset = Button.new()
 	host.empty_reset.name = "ResetFilters"
-	host.empty_reset.text = GameText.codex_ui("codex_page_canvas.build_left_directory.host_empty_reset_text")
+	UI.set_copy(host.empty_reset, GameText.codex_ui("codex_page_canvas.build_left_directory.host_empty_reset_text"))
 	host.empty_reset.theme_type_variation = "QuietButton"
 	host.empty_reset.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	host.empty_reset.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -475,7 +475,7 @@ static func _build_right_monograph(host: Control) -> void:
 
 	host.detail_prev_btn = Button.new()
 	host.detail_prev_btn.name = "PrevEntry"
-	host.detail_prev_btn.text = "‹"
+	UI.set_copy(host.detail_prev_btn, "‹")
 	host.detail_prev_btn.custom_minimum_size = Vector2(24, 20)
 	host.detail_prev_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	Typography.apply(host.detail_prev_btn, &"heading")
@@ -491,7 +491,7 @@ static func _build_right_monograph(host: Control) -> void:
 
 	host.detail_next_btn = Button.new()
 	host.detail_next_btn.name = "NextEntry"
-	host.detail_next_btn.text = "›"
+	UI.set_copy(host.detail_next_btn, "›")
 	host.detail_next_btn.custom_minimum_size = Vector2(24, 20)
 	host.detail_next_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	Typography.apply(host.detail_next_btn, &"heading")
@@ -637,7 +637,7 @@ static func _build_right_monograph(host: Control) -> void:
 
 	host.detail_roster_btn = Button.new()
 	host.detail_roster_btn.name = "InspectInRoster"
-	host.detail_roster_btn.text = GameText.codex_ui("codex_page_canvas.build_right_monograph.host_detail_roster_btn_text")
+	UI.set_copy(host.detail_roster_btn, GameText.codex_ui("codex_page_canvas.build_right_monograph.host_detail_roster_btn_text"))
 	host.detail_roster_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	host.detail_roster_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	Typography.apply(host.detail_roster_btn, &"caption")
@@ -654,7 +654,7 @@ static func _build_right_monograph(host: Control) -> void:
 
 	host.detail_visit_btn = Button.new()
 	host.detail_visit_btn.name = "VisitNeighborButton"
-	host.detail_visit_btn.text = GameText.codex_ui("codex_page_canvas.build_right_monograph.host_detail_visit_btn_text")
+	UI.set_copy(host.detail_visit_btn, GameText.codex_ui("codex_page_canvas.build_right_monograph.host_detail_visit_btn_text"))
 	host.detail_visit_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	host.detail_visit_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	Typography.apply(host.detail_visit_btn, &"caption")

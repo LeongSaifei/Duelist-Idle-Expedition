@@ -155,10 +155,11 @@
 
 ### 5. 中文排版可读性底线与行距纪律
 
-- **并列信息**：名称、状态与数值之间用一个三分之一字宽空格（`U+2004`）。在 1120 × 700 画布上，现有 UI 字体的 8–12 px 小字号至少留 3 px，间距随字号缩放。动态文案统一用 `CopyFormat.meta()` 或 `CopyFormat.join_meta()` 拼接。详见 [文案格式规范](../GLOSSARY.md#四文案格式标点与接口规范copyformat)。
+- **并列信息**：同一字段内的中英数字及图标按实际字号留小间距（字号 × 25%，四舍五入且至少 3 px）。并列字段用 `CopyFormat.meta()` 或 `CopyFormat.join_meta()` 标记，渲染间距取字号的 50% 四舍五入，且至少比小间距多 2 px。详见 [文案格式规范](../GLOSSARY.md#四文案格式标点与接口规范copyformat)。
 
-- **等级**：独立等级读数使用 `LevelBadge.set_level()`，场景自绘使用 `UI.Typography.draw_level()` 和 `level_width()`。按钮和普通正文使用 `UI.set_copy()`，内嵌图文使用 `ResourceText.set_description()`。所有入口共用 Crimson Pro（略倾斜的 `Lv` 和较大的半粗数字），字号缩小时仍留可辨间距。只有桌面营地条左上角的营地图章使用双色，其他位置的前缀和数字共用当前字色。正文模板使用 `[[level:5]]`、`[[level:%d]]` 或 `[[level:{level}]]`。界面里的具体等级一律写成 `Lv N`，包括操作按钮和自然句中的等级。
+- **等级**：独立等级读数使用 `LevelBadge.set_level()`，场景自绘使用 `UI.Typography.draw_level()` 和 `level_width()`。按钮和普通正文使用 `UI.set_copy()`，内嵌图文使用 `ResourceText.set_description()`。所有入口共用 Crimson Pro（略倾斜的 `Lv` 和较大的半粗数字），字号缩小时仍留可辨间距。仅桌面营地条和小悬浮窗共用的营地图章使用双色，其他位置的前缀和数字共用当前字色。正文模板使用 `[[level:5]]`、`[[level:%d]]` 或 `[[level:{level}]]`。界面里的具体等级一律写成 `Lv N`，包括操作按钮和自然句中的等级。
 - **升级预览**：独立读数使用 `LevelBadge.set_transition(6, 7)`，正文使用 `CopyFormat.level_step(6, 7)` 生成 `Lv 6 → 7`。等级数字使用 Crimson Pro 的齐线数字（`lnum`），前后等级共用字重、字号和字色。箭头与数字同字号，按数字字形的中线对齐。
+- **按钮文字**：默认、悬停与按下状态共用水平内容边距。透明的默认样式也要预留这段空间，确保紧凑按钮在悬停时能完整显示文字。
 
 - **字号下限**：
   - 所有可读中文副注、属性键名、状态标签与卡片说明统一 **`>= 11px`**（正文与长说明 **`>= 12px`**），严禁出现 `8–10px` 糊字中文。

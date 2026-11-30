@@ -94,7 +94,7 @@ func run() -> void:
  model.state.gold=training_need-7
  game.render(model.snapshot());await tab(browser,0)
  var training_price: RichTextLabel=game.refs.upgrade_preview
- check(upgrade.disabled and training_price.get_parsed_text().strip_edges()==str(training_need) and training_price._parts.count([str(training_need), browser.COST_SHORTAGE_COLOR])==1 and training_price.tooltip_text=="还差 7 金币","training shows only its required amount in shortage red and reveals the exact gold gap on hover")
+ check(upgrade.disabled and training_price.get_parsed_text().replace(UI.Typography.KEEP_TOGETHER, "").strip_edges()==str(training_need) and training_price._parts.count([str(training_need), browser.COST_SHORTAGE_COLOR])==1 and training_price.tooltip_text=="还差 7 金币","training shows only its required amount in shortage red and reveals the exact gold gap on hover")
  model.state.gold=training_need
  game.render(model.snapshot());await frame()
  check(not upgrade.disabled and not training_price._parts.any(func(part): return part[1]==browser.COST_SHORTAGE_COLOR) and training_price.tooltip_text.is_empty(),"funding training restores normal price text and clears the shortage hover")
@@ -114,6 +114,28 @@ func run() -> void:
  check(upgrade.disabled and not forge.is_visible_in_tree(),"unimplemented appearance cannot spend on the previous member")
  var state:=model.export_state();game._forge_selected()
  check(model.export_state()==state,"stale equipment command cannot mutate model state")
+ game._select_hero("ranger");await frame()
+ await tab(browser,1)
+ var equipment_content := browser.equipment_scroll.get_child(0) as VBoxContainer
+ var extra_content := Control.new()
+ extra_content.custom_minimum_size.y = 160.0
+ equipment_content.add_child(extra_content)
+ await frame()
+ var tall_height: float = browser.drawer_panel.size.y
+ extra_content.hide()
+ browser._sync_adaptive_drawer_box()
+ var scroll_padding: float = browser.equipment_scroll.get_theme_stylebox("panel").get_minimum_size().y
+ check(browser.equipment_scroll.custom_minimum_size.y <= equipment_content.get_combined_minimum_size().y + scroll_padding,
+  "equipment layout ignores the old rendered height before the next container sort")
+ await frame()
+ check(browser.drawer_panel.size.y < tall_height, "equipment drawer shrinks when visible content is removed")
+ extra_content.queue_free()
+ model.member_by_id("ranger").gear = Data.MAX_GEAR
+ game.render(model.snapshot());await tab(browser,0);await tab(browser,1)
+ var footer_gap: float = browser.drawer_panel.get_global_rect().end.y - browser.action_ledge.get_global_rect().end.y
+ var bottom_margin: float = browser.drawer_panel.get_theme_stylebox("panel").get_margin(SIDE_BOTTOM)
+ check(forge.disabled and not game.refs.forge_preview.visible and absf(footer_gap - bottom_margin) <= 1.0,
+  "maxed equipment leaves only the drawer's bottom margin below the footer after switching tabs")
  game.reset_session()
  check(game.roster_filter==1 and game.refs.filter.selected==1,"session reset keeps the owned filter and visible selector in sync")
  # Residence bug-fix regression checks: weapon classification, animated floor sync, programmatic focus preserves drawer, and 1F neighbors clear nameplates/drawer

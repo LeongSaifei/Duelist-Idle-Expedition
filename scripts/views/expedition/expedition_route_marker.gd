@@ -252,7 +252,7 @@ func _draw_floating_caption(active: bool) -> void:
 	var is_duel := landmark_kind() == "duel"
 	var cleared := bool(entry.get("cleared", false)) and not disabled
 	var font_size := 13 if active else 12
-	var text_w := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var text_w := UI.Typography.text_width(font, title, font_size)
 	var seal_pad := 11.0 if cleared else 0.0
 	var pad_x := 8.0 if active else 7.0
 	var pill_w := roundf(text_w + seal_pad + pad_x * 2.0)
@@ -302,7 +302,7 @@ func _draw_floating_caption(active: bool) -> void:
 	if cleared:
 		var seal_center := Vector2(roundf(pill_x + pad_x + 3.0), roundf(pill_y + pill_h * 0.5))
 		_draw_caption_cleared_seal(seal_center, bg)
-	draw_string(font, Vector2(text_x, text_y), title, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, ink)
+	UI.Typography.draw_text(self, font, Vector2(text_x, text_y), title, font_size, ink)
 
 	if has_focus() and UI.is_keyboard_focus_visible():
 		var center := Vector2(size.x * .5, pill_y + pill_h + 4.0)

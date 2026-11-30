@@ -154,7 +154,7 @@ func _build_ui() -> void:
 
 	back_to_camp_btn = Button.new()
 	back_to_camp_btn.name = "BackToCampButton"
-	back_to_camp_btn.text = GameText.forge_ui("forge_page.build_ui.back_to_camp_btn_text")
+	UI.set_copy(back_to_camp_btn, GameText.forge_ui("forge_page.build_ui.back_to_camp_btn_text"))
 	back_to_camp_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	back_to_camp_btn.focus_mode = Control.FOCUS_NONE
 	back_to_camp_btn.set_meta("ui_custom_audio", true)
@@ -189,7 +189,7 @@ func _build_ui() -> void:
 	top_left_row.add_child(nameplate)
 
 	nameplate_label = Label.new()
-	nameplate_label.text = GameText.forge_ui("forge_page.build_ui.nameplate_label_text")
+	UI.set_copy(nameplate_label, GameText.forge_ui("forge_page.build_ui.nameplate_label_text"))
 	Typography.apply(nameplate_label, &"heading")
 	nameplate_label.add_theme_font_size_override("font_size", 15)
 	nameplate_label.add_theme_color_override("font_color", Color("fbf0d6"))
@@ -217,7 +217,7 @@ func _build_ui() -> void:
 	for key: String in STATION_ORDER:
 		var btn := Button.new()
 		btn.name = "Eave_" + key
-		btn.text = ""
+		UI.set_copy(btn, "")
 		btn.focus_mode = Control.FOCUS_NONE
 		btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		btn.add_theme_constant_override("h_separation", 0)
@@ -287,7 +287,7 @@ func _build_ui() -> void:
 	g_ico.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	g_wrap.add_child(g_ico)
 	veranda_gold_lbl = Label.new()
-	veranda_gold_lbl.text = "0"
+	UI.set_copy(veranda_gold_lbl, "0")
 	Typography.apply(veranda_gold_lbl, &"heading")
 	veranda_gold_lbl.add_theme_font_size_override("font_size", 13)
 	veranda_gold_lbl.add_theme_color_override("font_color", Color("f4d793"))
@@ -311,7 +311,7 @@ func _build_ui() -> void:
 		chip.icon = UIIcons.texture_at(mat_id, 16, &"dark_color")
 		chip.expand_icon = true
 		chip.add_theme_constant_override("icon_max_width", 16)
-		chip.add_theme_constant_override("h_separation", 6)
+		chip.add_theme_constant_override("h_separation", Typography.inline_gap(12))
 		Typography.apply(chip, &"caption")
 		var c_norm := UI.flat_box({
 			"bg_color": Color("261910a8"),
@@ -328,7 +328,7 @@ func _build_ui() -> void:
 		chip.add_theme_stylebox_override("focus", c_hov)
 		chip.add_theme_color_override("font_color", Color("f4e8d1"))
 		chip.add_theme_color_override("font_hover_color", Color("fff6e0"))
-		chip.text = "%s 0" % Data.material_name(mat_id)
+		UI.set_copy(chip, "%s 0" % Data.material_name(mat_id))
 		var mid := mat_id
 		chip.pressed.connect(func(): open_smelt_for(mid))
 		mats_row.add_child(chip)
@@ -399,7 +399,7 @@ func _build_ui() -> void:
 	p_ico.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	purse.add_child(p_ico)
 	drawer_gold_lbl = Label.new()
-	drawer_gold_lbl.text = "0"
+	UI.set_copy(drawer_gold_lbl, "0")
 	Typography.apply(drawer_gold_lbl, &"heading")
 	drawer_gold_lbl.add_theme_font_size_override("font_size", 13)
 	drawer_gold_lbl.add_theme_color_override("font_color", Color("f4d793"))
@@ -409,7 +409,7 @@ func _build_ui() -> void:
 
 	var close_btn := Button.new()
 	close_btn.name = "CloseDrawer"
-	close_btn.text = "×"
+	UI.set_copy(close_btn, "×")
 	close_btn.custom_minimum_size = Vector2(26, 26)
 	close_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	close_btn.add_theme_font_size_override("font_size", 15)
@@ -481,7 +481,7 @@ func _build_ui() -> void:
 
 	salvage_btn = Button.new()
 	salvage_btn.name = "SalvageButton"
-	salvage_btn.text = Glossary.verb("salvage")
+	UI.set_copy(salvage_btn, Glossary.verb("salvage"))
 	salvage_btn.visible = false
 	ForgeButtons.style_quiet_salvage(salvage_btn, false)
 	salvage_btn.pressed.connect(_on_salvage_pressed)
@@ -795,14 +795,14 @@ func _refresh_chrome() -> void:
 	var gold := int(_snapshot.get("gold", 0))
 	var gold_txt := ResourceText.compact_amount(gold)
 	if veranda_gold_lbl != null:
-		veranda_gold_lbl.text = gold_txt
+		UI.set_copy(veranda_gold_lbl, gold_txt)
 	if drawer_gold_lbl != null:
-		drawer_gold_lbl.text = gold_txt
+		UI.set_copy(drawer_gold_lbl, gold_txt)
 	var mats: Dictionary = _forge.get("materials", {})
 	for mat_id in mat_chips:
 		var chip: Button = mat_chips[mat_id]
 		var amt := int(mats.get(mat_id, 0))
-		chip.text = "%s %s" % [Data.material_name(mat_id), ResourceText.compact_amount(amt)]
+		UI.set_copy(chip, "%s %s" % [Data.material_name(mat_id), ResourceText.compact_amount(amt)])
 	_sync_eave_tags()
 
 
@@ -876,10 +876,10 @@ func _rebuild_folio() -> void:
 	primary_seal_btn.visible = true
 
 	var meta: Dictionary = STATION_META.get(active_station, {})
-	drawer_title.text = String(meta.get("title", GameText.forge_ui("forge_page.build_ui.nameplate_label_text")))
+	UI.set_copy(drawer_title, String(meta.get("title", GameText.forge_ui("forge_page.build_ui.nameplate_label_text"))))
 	var g: Dictionary = _forge.get("genzo", {})
 	var disc := int(g.get("discount_pct", 0))
-	drawer_sub.text = (GameText.forge_ui("forge_page.rebuild_folio.drawer_sub_text") % disc) if disc > 0 else ""
+	UI.set_copy(drawer_sub, (GameText.forge_ui("forge_page.rebuild_folio.drawer_sub_text") % disc) if disc > 0 else "")
 	drawer_sub.visible = disc > 0
 
 	match active_station:
@@ -1070,7 +1070,7 @@ func _fill_inscription_rack_mode(rack: Array) -> void:
 	tv.add_child(name_row)
 
 	var d_name := Label.new()
-	d_name.text = String(selected_item.label)
+	UI.set_copy(d_name, String(selected_item.label))
 	d_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	Typography.apply(d_name, &"heading")
 	d_name.add_theme_font_size_override("font_size", 14)
@@ -1085,7 +1085,7 @@ func _fill_inscription_rack_mode(rack: Array) -> void:
 	name_row.add_child(rivets)
 
 	var eff := Label.new()
-	eff.text = String(selected_item.effect_text)
+	UI.set_copy(eff, String(selected_item.effect_text))
 	Typography.apply(eff, &"body")
 	eff.add_theme_font_size_override("font_size", 12)
 	eff.add_theme_color_override("font_color", UI.GREEN)
@@ -1099,7 +1099,7 @@ func _fill_inscription_rack_mode(rack: Array) -> void:
 	scol.add_child(eq_row)
 
 	var eq_tag := Label.new()
-	eq_tag.text = GameText.forge_ui("forge_page.fill_inscription_rack_mode.eq_tag_text")
+	UI.set_copy(eq_tag, GameText.forge_ui("forge_page.fill_inscription_rack_mode.eq_tag_text"))
 	eq_tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	Typography.apply(eq_tag, &"caption")
 	eq_tag.add_theme_font_size_override("font_size", 11)
@@ -1118,7 +1118,7 @@ func _fill_inscription_rack_mode(rack: Array) -> void:
 		var is_mine: bool = (tid == owner_id)
 		var t_locked: bool = bool(t.locked) or (owner_locked and not is_mine)
 		var h_slip := Button.new()
-		h_slip.text = String(t.name)
+		UI.set_copy(h_slip, String(t.name))
 		ForgeButtons.style_hero_slip(h_slip, is_mine, t_locked)
 		h_slip.pressed.connect(func():
 			if is_mine:
@@ -1144,7 +1144,7 @@ func _fill_inscription_rack_mode(rack: Array) -> void:
 	salvage_btn.visible = true
 	salvage_btn.disabled = not bool(s_offer.ok)
 	var armed: bool = (_salvage_armed_uid == cur_uid and bool(s_offer.ok))
-	salvage_btn.text = GameText.forge_ui("forge_page.fill_inscription_rack_mode.salvage_btn_text") if armed else Glossary.verb("salvage")
+	UI.set_copy(salvage_btn, GameText.forge_ui("forge_page.fill_inscription_rack_mode.salvage_btn_text") if armed else Glossary.verb("salvage"))
 	ForgeButtons.style_quiet_salvage(salvage_btn, armed)
 
 
@@ -1219,14 +1219,14 @@ func _fill_inscription_craft_mode() -> void:
 	sh.add_child(tv)
 
 	var r_hdr := Label.new()
-	r_hdr.text = String(selected_rec.name)
+	UI.set_copy(r_hdr, String(selected_rec.name))
 	Typography.apply(r_hdr, &"heading")
 	r_hdr.add_theme_font_size_override("font_size", 14)
 	r_hdr.add_theme_color_override("font_color", UI.INK)
 	tv.add_child(r_hdr)
 
 	var r_eff := Label.new()
-	r_eff.text = String(selected_rec.effect_text)
+	UI.set_copy(r_eff, String(selected_rec.effect_text))
 	Typography.apply(r_eff, &"body")
 	r_eff.add_theme_font_size_override("font_size", 12)
 	r_eff.add_theme_color_override("font_color", UI.GREEN)
@@ -1261,16 +1261,16 @@ func _append_temper_sand_strip(host: VBoxContainer, can_apply: bool) -> void:
 	Typography.apply(lbl, &"caption")
 	lbl.add_theme_font_size_override("font_size", 11)
 	if temper_ready > 0:
-		lbl.text = GameText.forge_ui("forge_page.append_temper_sand_strip.lbl_text") % temper_ready
+		UI.set_copy(lbl, GameText.forge_ui("forge_page.append_temper_sand_strip.lbl_text") % temper_ready)
 		lbl.add_theme_color_override("font_color", UI.SEAL)
 	else:
-		lbl.text = GameText.forge_ui("forge_page.append_temper_sand_strip.lbl_text_2") % sand_qty
+		UI.set_copy(lbl, GameText.forge_ui("forge_page.append_temper_sand_strip.lbl_text_2") % sand_qty)
 		lbl.add_theme_color_override("font_color", UI.MUTED)
 	row.add_child(lbl)
 	if sand_qty > 0 and temper_ready < 3:
 		var btn := Button.new()
 		btn.name = "SprinkleTemperSandButton"
-		btn.text = GameText.forge_ui("forge_page.append_temper_sand_strip.btn_text") if temper_ready > 0 else GameText.forge_ui("forge_page.append_temper_sand_strip.btn_text_2")
+		UI.set_copy(btn, GameText.forge_ui("forge_page.append_temper_sand_strip.btn_text") if temper_ready > 0 else GameText.forge_ui("forge_page.append_temper_sand_strip.btn_text_2"))
 		btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		btn.focus_mode = Control.FOCUS_NONE
 		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -1387,7 +1387,7 @@ func _fill_smelt_bench() -> void:
 	for b in ForgeWorkshop.SMELT_BATCH_OPTIONS:
 		var bv := int(b)
 		var nb := Button.new()
-		nb.text = "×%d" % bv
+		UI.set_copy(nb, "×%d" % bv)
 		ForgeButtons.style_bamboo_notch(nb, _smelt_batches == bv)
 		nb.pressed.connect(func():
 			_smelt_batches = bv
@@ -1397,7 +1397,7 @@ func _fill_smelt_bench() -> void:
 
 	if max_b > 1:
 		var mb := Button.new()
-		mb.text = GameText.forge_ui("forge_page.fill_smelt_bench.mb_text") % max_b
+		UI.set_copy(mb, GameText.forge_ui("forge_page.fill_smelt_bench.mb_text") % max_b)
 		ForgeButtons.style_bamboo_notch(mb, _smelt_batches == max_b and not (max_b in ForgeWorkshop.SMELT_BATCH_OPTIONS))
 		mb.pressed.connect(func():
 			_smelt_batches = max_b
@@ -1440,7 +1440,7 @@ func _build_smelt_picker_col(heading: String, is_source: bool, mats: Dictionary,
 	col.add_theme_constant_override("separation", 5)
 
 	var lbl := Label.new()
-	lbl.text = heading
+	UI.set_copy(lbl, heading)
 	Typography.apply(lbl, &"caption")
 	lbl.add_theme_font_size_override("font_size", 11)
 	lbl.add_theme_color_override("font_color", accent)
@@ -1461,7 +1461,7 @@ func _build_smelt_picker_col(heading: String, is_source: bool, mats: Dictionary,
 		cell.icon = UIIcons.texture_at(mat_id, 14)
 		cell.expand_icon = true
 		cell.add_theme_constant_override("icon_max_width", 14)
-		cell.text = "%s %s" % [Data.material_name(mat_id), ResourceText.compact_amount(amt)]
+		UI.set_copy(cell, "%s %s" % [Data.material_name(mat_id), ResourceText.compact_amount(amt)])
 		ForgeButtons.style_material_cell(cell, is_sel, accent)
 		var mid := mat_id
 		cell.pressed.connect(func():
@@ -1556,7 +1556,7 @@ func _fill_doctrines_scroll() -> void:
 		box.add_child(top)
 
 		var nm := Label.new()
-		nm.text = String(doc.name)
+		UI.set_copy(nm, String(doc.name))
 		nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		Typography.apply(nm, &"heading")
 		nm.add_theme_font_size_override("font_size", 13)
@@ -1653,7 +1653,7 @@ func _fill_oils_cauldron() -> void:
 	wcol.add_child(hdr)
 
 	var o_hdr := Label.new()
-	o_hdr.text = String(selected_oil.name)
+	UI.set_copy(o_hdr, String(selected_oil.name))
 	o_hdr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	Typography.apply(o_hdr, &"heading")
 	o_hdr.add_theme_font_size_override("font_size", 14)
@@ -1661,7 +1661,7 @@ func _fill_oils_cauldron() -> void:
 	hdr.add_child(o_hdr)
 
 	var o_eff := Label.new()
-	o_eff.text = GameText.forge_ui("forge_page.fill_oils_cauldron.o_eff_text") % [String(selected_oil.effect_text), int(selected_oil.charges)]
+	UI.set_copy(o_eff, GameText.forge_ui("forge_page.fill_oils_cauldron.o_eff_text") % [String(selected_oil.effect_text), int(selected_oil.charges)])
 	Typography.apply(o_eff, &"caption")
 	o_eff.add_theme_color_override("font_color", UI.GREEN)
 	hdr.add_child(o_eff)

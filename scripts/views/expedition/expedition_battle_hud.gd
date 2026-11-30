@@ -75,18 +75,22 @@ static func _build_hud(host: Control) -> void:
 	var caption_row := HBoxContainer.new()
 	caption_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	caption_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	caption_row.add_theme_constant_override("separation", 10)
+	caption_row.add_theme_constant_override("separation", UI.Typography.field_gap(14))
 	caption_row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	caption_frame.add_child(caption_row)
 
+	var stage_field := HBoxContainer.new()
+	stage_field.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stage_field.add_theme_constant_override("separation", UI.Typography.inline_gap(14))
+	caption_row.add_child(stage_field)
 	host.team_flag = UI.Icons.make_texture_rect(UIIcons.team_banner(0, 24), 24)
-	caption_row.add_child(host.team_flag)
+	stage_field.add_child(host.team_flag)
 
 	host.stage_label = host._paper_label(GameText.battle_ui("expedition_provider.stage_name"), 14, UI.INK)
 	host.stage_label.add_theme_font_override("font", UI.Typography.HEADING)
 	host.stage_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.stage_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	caption_row.add_child(host.stage_label)
+	stage_field.add_child(host.stage_label)
 
 	host.wave_label = host._paper_label("", 12, UI.MUTED)
 	host.wave_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -256,7 +260,7 @@ static func _build_hud(host: Control) -> void:
 	pause_row.add_theme_constant_override("separation", 8)
 	host.pause_banner.add_child(pause_row)
 	host.pause_resume_button = Button.new()
-	host.pause_resume_button.text = GameText.battle_ui("expedition_battle_hud.build_hud.host_pause_resume_button_text")
+	UI.set_copy(host.pause_resume_button, GameText.battle_ui("expedition_battle_hud.build_hud.host_pause_resume_button_text"))
 	_style_hud_action(host, host.pause_resume_button)
 	host.pause_resume_button.add_theme_color_override("font_color", UI.SEAL)
 	host.pause_resume_button.pressed.connect(func(): host.pause_toggled.emit())
@@ -267,7 +271,7 @@ static func _build_hud(host: Control) -> void:
 	pause_div2.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	pause_row.add_child(pause_div2)
 	host.pause_redeploy_button = Button.new()
-	host.pause_redeploy_button.text = GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_redeploy_button")
+	UI.set_copy(host.pause_redeploy_button, GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_redeploy_button"))
 	_style_hud_action(host, host.pause_redeploy_button)
 	host.pause_redeploy_button.pressed.connect(func(): host.redeploy_requested.emit())
 	pause_row.add_child(host.pause_redeploy_button)
@@ -599,7 +603,7 @@ static func _sync_deploy_bench(host: Control, snapshot: Dictionary) -> void:
 	var budget  := int(snapshot.get("party_budget", 0))
 	if host.deploy_budget_label != null:
 		host.deploy_budget_label.visible = budget > 0
-		host.deploy_budget_label.text = "%d/%d" % [cost, budget]
+		UI.set_copy(host.deploy_budget_label, "%d/%d" % [cost, budget])
 	var sig  := JSON.stringify([bench, host._motion_enabled])
 	if sig == host._bench_sig:
 		return
@@ -625,12 +629,12 @@ static func _set_deploy_commands(host: Control, deploying: bool) -> void:
 		return
 	host._disarm_retreat()
 	host._is_deploying = deploying
-	host.reset_cam_button.text = GameText.battle_ui("expedition_battle_hud.build_hud.host_deploy_reset_button_text") if deploying else GameText.battle_ui("expedition_battle_hud.build_hud.host_reset_cam_button_text")
+	UI.set_copy(host.reset_cam_button, GameText.battle_ui("expedition_battle_hud.build_hud.host_deploy_reset_button_text") if deploying else GameText.battle_ui("expedition_battle_hud.build_hud.host_reset_cam_button_text"))
 	host.pause_button.disabled = deploying
 	host.abort_button.disabled = false
 	if deploying:
-		host.pause_button.text = GameText.battle_ui("expedition_battle_hud.build_hud.host_pause_button_text")
-		host.abort_button.text = GameText.battle_ui("expedition_battle_hud.build_hud.host_deploy_start_button_text")
+		UI.set_copy(host.pause_button, GameText.battle_ui("expedition_battle_hud.build_hud.host_pause_button_text"))
+		UI.set_copy(host.abort_button, GameText.battle_ui("expedition_battle_hud.build_hud.host_deploy_start_button_text"))
 	UI.button_icon(host.abort_button, "start" if deploying else "retreat", BATTLE_CONTROL_ICON_SIZE)
 	host.abort_button.add_theme_color_override("icon_disabled_color", Color(1, 1, 1, 0.48))
 	_set_battle_control_ink(host, host.abort_button, deploying)
@@ -638,7 +642,7 @@ static func _set_deploy_commands(host: Control, deploying: bool) -> void:
 
 static func _sync_playback_speed(host: Control, snapshot: Dictionary) -> void:
 	host._current_speed = float(snapshot.get("playback_speed", host._current_speed))
-	host.speed_button.text = "2×" if host._current_speed >= 1.5 else "1×"
+	UI.set_copy(host.speed_button, "2×" if host._current_speed >= 1.5 else "1×")
 	host.speed_button.add_theme_color_override("font_color", _action_accent(host) if host._current_speed >= 1.5 else host._hud_palette.ink)
 
 
@@ -653,7 +657,7 @@ static func _update_hud(host: Control, snapshot: Dictionary, previous: Dictionar
 	var title  := str(snapshot.get("stage_name", ""))
 	if title.is_empty():
 		title = CopyFormat.split_meta(str(snapshot.get("settlement", {}).get("stage", "")))[-1]
-	host.stage_label.text = title if not title.is_empty() else str(snapshot.get("map", {}).get("name", GameText.battle_ui("expedition_provider.stage_name")))
+	UI.set_copy(host.stage_label, title if not title.is_empty() else str(snapshot.get("map", {}).get("name", GameText.battle_ui("expedition_provider.stage_name"))))
 	if deploying:
 		if host._settling:
 			host._reset_ending()
@@ -683,7 +687,7 @@ static func _update_hud(host: Control, snapshot: Dictionary, previous: Dictionar
 			var fixed_cells: Array = snapshot.get("fixed_cells", [])
 			if host.deploy_hint_label != null:
 				host.deploy_hint_label.visible = not fixed_cells.is_empty()
-				host.deploy_hint_label.text = GameText.battle_ui("expedition_battle_hud.update_hud.host_deploy_hint_label_text")
+				UI.set_copy(host.deploy_hint_label, GameText.battle_ui("expedition_battle_hud.update_hud.host_deploy_hint_label_text"))
 			_sync_deploy_bench(host, snapshot)
 		_refresh_inspect_card(host)
 		return
@@ -733,7 +737,7 @@ static func _update_hud(host: Control, snapshot: Dictionary, previous: Dictionar
 	_update_status_caption(host, snapshot, wave, waves, resting, timeout_warn)
 	host.wave_timeout_warning.visible = timeout_warn
 	if timeout_warn:
-		host.wave_timeout_warning.text = GameText.battle_ui("expedition_battle_hud.wave_timeout_warning") % ceili(wave_left)
+		UI.set_copy(host.wave_timeout_warning, GameText.battle_ui("expedition_battle_hud.wave_timeout_warning") % ceili(wave_left))
 	if host._wave_fill != null:
 		host._wave_fill.bg_color = Color("d8684e") if timeout_warn else Color("e0c28a", 0.90)
 
@@ -751,7 +755,7 @@ static func _update_hud(host: Control, snapshot: Dictionary, previous: Dictionar
 	_sync_camera_reset_state(host)
 	if host.speed_button != null and host.pause_button != null:
 		host._is_paused = bool(snapshot.get("paused", false))
-		host.pause_button.text = GameText.battle_ui("expedition_battle_hud.build_hud.host_pause_resume_button_text") if host._is_paused else GameText.battle_ui("expedition_battle_hud.build_hud.host_pause_button_text")
+		UI.set_copy(host.pause_button, GameText.battle_ui("expedition_battle_hud.build_hud.host_pause_resume_button_text") if host._is_paused else GameText.battle_ui("expedition_battle_hud.build_hud.host_pause_button_text"))
 		host.pause_button.add_theme_color_override("font_color", _action_accent(host) if host._is_paused else host._hud_palette.ink)
 		if host.pause_banner != null:
 			host.pause_banner.visible = live and host._is_paused
@@ -787,7 +791,7 @@ static func _update_hud(host: Control, snapshot: Dictionary, previous: Dictionar
 			_clear_wave_notice(host, true)
 	elif not resting and wave_index > previous_wave \
 		and host.is_visible_in_tree() and host.get_window().visible:
-		host.wave_title.text = GameText.battle_ui("expedition_battle_hud.wave_notice") % wave
+		UI.set_copy(host.wave_title, GameText.battle_ui("expedition_battle_hud.wave_notice") % wave)
 		host.sound_requested.emit("wave_drum", -17.0)
 		host._wave_notice_timer.start()
 		_present_hud_face(host)
@@ -845,13 +849,13 @@ static func _update_status_caption(host: Control, snapshot: Dictionary, wave: in
 	var ink: Color = host._hud_palette.muted
 	if resting:
 		var remaining := maxf(0.0, float(snapshot.get("wave_pause_remaining", 0.0)))
-		host.wave_label.text = GameText.battle_ui("expedition_battle_hud.next_wave_countdown") % remaining
+		UI.set_copy(host.wave_label, GameText.battle_ui("expedition_battle_hud.next_wave_countdown") % remaining)
 		ink = _action_accent(host)
 	else:
-		host.wave_label.text = GameText.battle_ui("expedition_battle_hud.wave_progress") % [wave, waves]
+		UI.set_copy(host.wave_label, GameText.battle_ui("expedition_battle_hud.wave_progress") % [wave, waves])
 		if timeout_warn:
 			ink = _alert_ink(host)
-	if host.wave_label.get_theme_color("font_color") != ink:
+	if UI.copy_ink(host.wave_label) != ink:
 		host.wave_label.add_theme_color_override("font_color", ink)
 
 
@@ -906,9 +910,9 @@ static func present_team_navigation(host: Control, current_team: int, snapshots:
 		var idle := snapshot.is_empty() and not current
 		var copy := CopyCatalog.EXPEDITION
 		if current:
-			button.text = copy["team_current"]
+			UI.set_copy(button, copy["team_current"])
 		else:
-			button.text = TeamStatus.label(snapshot)
+			UI.set_copy(button, TeamStatus.label(snapshot))
 		button.accessibility_name = "%s，%s" % [Glossary.team_name(index), button.text]
 		button.disabled = current or idle
 		button.add_theme_color_override("font_disabled_color", _alert_ink(host) if current else host._hud_palette.muted)
@@ -917,7 +921,7 @@ static func present_team_navigation(host: Control, current_team: int, snapshots:
 
 static func _battle_control(title: String, icon: String) -> Button:
 	var button := Button.new()
-	button.text = title
+	UI.set_copy(button, title)
 	button.clip_text = true
 	button.custom_minimum_size = BATTLE_CONTROL_SIZE
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND

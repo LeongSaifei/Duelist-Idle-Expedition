@@ -8,11 +8,12 @@ const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const TeamStatus = preload("res://scripts/contracts/expedition_team_status.gd")
 const UIIcons = preload("res://scripts/views/shared/ui_icons.gd")
+const ExpeditionProgressPie = preload("res://scripts/views/shared/expedition_progress_pie.gd")
 const Ribbon = preload("res://scripts/views/shared/sky_hover_ribbon.gd")
-const SECOND_ROW_FONT_SIZE := 11
 
 signal canopy_changed(value: float)
 signal storehouse_requested
+signal expedition_team_requested(team: int)
 signal utility_visibility_changed(active: bool)
 signal chrome_dirty
 
@@ -84,11 +85,12 @@ func _ensure_close_timer() -> void:
 	add_child(_close_timer)
 
 
-func _create_ribbon(ribbon_name: String, min_w: float, separation: int) -> SkyHoverRibbon:
+func _create_ribbon(ribbon_name: String) -> SkyHoverRibbon:
 	var r := Ribbon.new()
-	r.configure(ribbon_name, _ribbon_y, _ribbon_h, min_w, separation)
+	r.configure(ribbon_name, _ribbon_y, _ribbon_h, 0.0, Ribbon.ACTION_GAP)
 	r.mouse_entered.connect(cancel_close_check)
 	r.mouse_exited.connect(schedule_close_check)
+	r.minimum_size_changed.connect(arrange)
 	host.add_child(r)
 	return r
 
@@ -96,82 +98,51 @@ func _create_ribbon(ribbon_name: String, min_w: float, separation: int) -> SkyHo
 func _build_materials_ribbon(resources: Array[Dictionary], base_keys: Dictionary) -> void:
 	if is_instance_valid(materials_ribbon):
 		return
-	materials_ribbon = _create_ribbon("MaterialsRibbon", 180.0, 4)
-	var hov := UI.sky_slip(Color(0.07, 0.065, 0.06, 0.36), Color(1.0, 0.96, 0.88, 0.20), 4)
-	var prs := UI.sky_slip(Color(0.05, 0.045, 0.04, 0.50), Color(1.0, 0.96, 0.88, 0.24), 4)
-
+	materials_ribbon = _create_ribbon("MaterialsRibbon")
 	for entry in resources:
 		var key := String(entry.key)
 		if base_keys.has(key):
 			continue
-		var item_btn := Button.new()
-		item_btn.name = key.capitalize() + "Item"
-		item_btn.flat = true
-		item_btn.focus_mode = Control.FOCUS_NONE
-		item_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		item_btn.custom_minimum_size = Vector2(0, 24)
-		item_btn.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
-		item_btn.add_theme_stylebox_override("hover", hov)
-		item_btn.add_theme_stylebox_override("pressed", prs)
-		item_btn.mouse_entered.connect(cancel_close_check)
-		item_btn.mouse_exited.connect(schedule_close_check)
-		item_btn.pressed.connect(func():
-			close_all()
-			storehouse_requested.emit())
-		var wrap := MarginContainer.new()
-		wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		wrap.add_theme_constant_override("margin_left", 4)
-		wrap.add_theme_constant_override("margin_right", 4)
-		var inner := HBoxContainer.new()
-		inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		inner.add_theme_constant_override("separation", 3)
-		wrap.add_child(inner)
+		var content := HBoxContainer.new()
 		var ico := UI.icon_rect(String(entry.icon), 16, &"dark_color", true)
-		inner.add_child(ico)
-		var amt_l := Label.new()
-		amt_l.text = "0"
-		amt_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		amt_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		amt_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		UI.apply_sky_ink(amt_l, UI.SKY_INK, SECOND_ROW_FONT_SIZE, 0.42, 0.78)
-		inner.add_child(amt_l)
-		item_btn.add_child(wrap)
-		wrap.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		materials_ribbon.row.add_child(item_btn)
-		materials_rows[key] = {"button": item_btn, "icon": ico, "amount": amt_l, "wrap": wrap, "color": String(entry.color)}
+		content.add_child(ico)
+		var amount := Label.new()
+		UI.set_copy(amount, "0")
+		amount.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		amount.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		Ribbon.style_caption(amount)
+		content.add_child(amount)
+		var button := Ribbon.make_action_button("", false, func():
+			close_all()
+			storehouse_requested.emit(), cancel_close_check, schedule_close_check, content)
+		button.name = key.capitalize() + "Item"
+		materials_ribbon.add_action(button)
+		materials_rows[key] = {"button": button, "icon": ico, "amount": amount}
 
 
 func _build_expedition_ribbon() -> void:
 	var trigger: Button = _nav_refs.expedition
-	expedition_ribbon = _create_ribbon("ExpeditionRibbon", 0.0, 10)
+	expedition_ribbon = _create_ribbon("ExpeditionRibbon")
 	trigger.mouse_entered.connect(open_expedition)
 	trigger.mouse_exited.connect(schedule_close_check)
 	trigger.pressed.connect(close_all)
 	for team in 2:
 		var group := HBoxContainer.new()
-		group.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		group.add_theme_constant_override("separation", 3)
-		expedition_ribbon.row.add_child(group)
-		var flag := TextureRect.new()
-		flag.texture = UIIcons.team_banner(team, 16, true, &"dark")
-		flag.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		flag.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		flag.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		flag.custom_minimum_size = Vector2(15, 15)
-		flag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		group.add_child(flag)
+		group.add_child(UI.texture_rect(UIIcons.team_banner(team, 16, true, &"dark"), 16))
 		var caption := Label.new()
-		UI.apply_sky_ink(caption, UI.SKY_INK, SECOND_ROW_FONT_SIZE, 0.42, 0.78)
+		Ribbon.style_caption(caption)
 		caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		group.add_child(caption)
-		var pie := Control.new()
-		pie.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		pie.custom_minimum_size = Vector2(9, 9)
-		pie.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		pie.draw.connect(_draw_expedition_pie.bind(pie, team))
+		var pie := ExpeditionProgressPie.new()
+		pie.ink = UI.SKY_INK
 		group.add_child(pie)
-		_team_rows.append({"caption": caption, "pie": pie, "progress": 0.0})
+		var button := Ribbon.make_action_button("", false, func():
+			close_all()
+			expedition_team_requested.emit(team), cancel_close_check, schedule_close_check, group)
+		button.name = "Team%d" % team
+		expedition_ribbon.add_action(button)
+		_team_rows.append({"button": button, "caption": caption, "pie": pie})
 		set_team_status(team, {})
 
 
@@ -180,38 +151,18 @@ func set_team_status(team: int, snapshot: Dictionary) -> void:
 		return
 	var entry := _team_rows[team]
 	var caption: Label = entry.caption
-	var pie: Control = entry.pie
+	var pie: ExpeditionProgressPie = entry.pie
 	var kind := TeamStatus.kind(snapshot)
 	var show_pie := kind == TeamStatus.Kind.STAGE
 	var label := TeamStatus.label(snapshot)
-	if caption.text != label or pie.visible != show_pie:
-		caption.text = label
-		caption.accessibility_name = "%s，%s" % [Glossary.team_name(team), label]
+	var layout_changed := caption.text != label or pie.visible != show_pie
+	if caption.text != label:
+		UI.set_copy(caption, label)
+		entry.button.accessibility_name = "%s，%s" % [Glossary.team_name(team), label]
 		caption.add_theme_color_override("font_color", Color("ffae96") if kind == TeamStatus.Kind.FAILED else UI.SKY_INK)
-		pie.visible = show_pie
-		if expedition_ribbon.visible:
-			arrange()
-	var progress := clampf(float(snapshot.get("progress", 1.0 if snapshot.has("settlement") else 0.0)), 0.0, 1.0)
-	if not is_equal_approx(float(entry.progress), progress):
-		entry.progress = progress
-		if expedition_ribbon.visible and show_pie:
-			pie.queue_redraw()
-
-
-func _draw_expedition_pie(pie: Control, team: int) -> void:
-	var center := pie.size * 0.5
-	var radius := 4.0
-	pie.draw_circle(center, radius, Color(UI.SKY_INK, 0.26), true, -1.0, true)
-	var progress := float(_team_rows[team].progress)
-	if progress >= 1.0:
-		pie.draw_circle(center, radius, UI.SKY_INK, true, -1.0, true)
-	elif progress > 0.0:
-		var end := -PI * 0.5 + TAU * progress
-		var points := PackedVector2Array([center])
-		var steps := maxi(2, ceili(progress * 20.0))
-		for i in range(steps + 1):
-			points.append(center + Vector2.from_angle(lerpf(-PI * 0.5, end, float(i) / steps)) * radius)
-		pie.draw_colored_polygon(points, UI.SKY_INK)
+	pie.present(snapshot, show_pie)
+	if expedition_ribbon.visible and layout_changed:
+		arrange()
 
 
 func _expedition_trigger_rect() -> Rect2:
@@ -241,40 +192,37 @@ func _build_system_ribbon() -> void:
 	system_menu_btn.pressed.connect(toggle_system)
 	host.add_child(system_menu_btn)
 
-	system_ribbon = _create_ribbon("SystemRibbon", 144.0, 3)
+	system_ribbon = _create_ribbon("SystemRibbon")
 
-	system_settings_btn = Ribbon.make_action_button(GameText.camp_ui("camp_topbar_ribbons.build_system_ribbon.system_settings_btn"), GameText.camp_ui("camp_topbar_ribbons.build_system_ribbon.system_settings_btn_2"), false, func():
+	system_settings_btn = Ribbon.make_action_button(GameText.camp_ui("camp_topbar_ribbons.build_system_ribbon.system_settings_btn"), false, func():
 		close_all()
 		if _nav_refs.has("settings") and is_instance_valid(_nav_refs.settings):
 			_nav_refs.settings.pressed.emit(),
 		cancel_close_check, schedule_close_check)
-	system_ribbon.row.add_child(system_settings_btn)
-	system_ribbon.row.add_child(Ribbon.make_hairline())
+	system_ribbon.add_action(system_settings_btn)
 
-	system_save_row = Ribbon.make_action_button(GameText.camp_ui("camp_topbar_ribbons.build_system_ribbon.system_save_row"), GameText.camp_ui("camp_topbar_ribbons.build_system_ribbon.system_save_row_2"), false, func():
+	system_save_row = Ribbon.make_action_button(GameText.camp_ui("camp_topbar_ribbons.build_system_ribbon.system_save_row"), false, func():
 		close_all()
 		if _dock_refs.has("save") and is_instance_valid(_dock_refs.save):
 			_dock_refs.save.pressed.emit(),
 		cancel_close_check, schedule_close_check)
-	system_ribbon.row.add_child(system_save_row)
-	system_ribbon.row.add_child(Ribbon.make_hairline())
+	system_ribbon.add_action(system_save_row)
 
-	var hide_btn := Ribbon.make_action_button(GameText.camp_ui("camp_topbar_ribbons.build_system_ribbon.hide_btn"), GameText.camp_ui("camp_topbar_ribbons.build_system_ribbon.hide_btn_2"), false, func():
+	var hide_btn := Ribbon.make_action_button(GameText.camp_ui("camp_topbar_ribbons.build_system_ribbon.hide_btn"), false, func():
 		close_all()
 		if _dock_refs.has("hide_dock") and is_instance_valid(_dock_refs.hide_dock):
 			_dock_refs.hide_dock.pressed.emit(),
 		cancel_close_check, schedule_close_check)
 	hide_btn.name = "HideDock"
-	system_ribbon.row.add_child(hide_btn)
-	system_ribbon.row.add_child(Ribbon.make_hairline())
+	system_ribbon.add_action(hide_btn)
 
-	var quit_btn := Ribbon.make_action_button(GameText.camp_ui("camp_topbar_ribbons.build_system_ribbon.quit_btn"), GameText.camp_ui("camp_topbar_ribbons.build_system_ribbon.quit_btn_2"), true, func():
+	var quit_btn := Ribbon.make_action_button(GameText.camp_ui("camp_topbar_ribbons.build_system_ribbon.quit_btn"), true, func():
 		close_all()
 		if _dock_refs.has("quit") and is_instance_valid(_dock_refs.quit):
 			_dock_refs.quit.pressed.emit(),
 		cancel_close_check, schedule_close_check)
 	quit_btn.name = "Quit"
-	system_ribbon.row.add_child(quit_btn)
+	system_ribbon.add_action(quit_btn)
 
 
 func is_materials_open() -> bool:
@@ -368,21 +316,11 @@ func arrange() -> void:
 		var util_rect: Rect2 = _utility_rect_fn.call() if _utility_rect_fn.is_valid() else Rect2()
 		var anchor_r := util_rect.end.x if util_rect.has_area() else (w - _utility_margin_r)
 		system_ribbon.arrange_in(w, anchor_r)
-	if is_instance_valid(expedition_ribbon):
+	if is_instance_valid(expedition_ribbon) and not _team_rows.is_empty():
 		# Align the status text with the button caption even when its pie sits to the right.
 		var right_pie: Control = _team_rows.back().pie
-		var pie_space := right_pie.custom_minimum_size.x + 3.0 if right_pie.visible else 0.0
-		expedition_ribbon.arrange_in(w, float(_expedition_right_fn.call()) + 2.0 + pie_space)
-
-
-func sync_materials_widths() -> void:
-	for key in materials_rows:
-		var entry: Dictionary = materials_rows[key]
-		var btn: Button = entry.button
-		var amt_l: Label = entry.amount
-		var font := amt_l.get_theme_font("font")
-		var tw := ceilf(font.get_string_size(amt_l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, SECOND_ROW_FONT_SIZE).x) if font != null else 14.0
-		btn.custom_minimum_size = Vector2(4.0 + 15.0 + 3.0 + tw + 4.0, 24.0)
+		var pie_space := right_pie.custom_minimum_size.x + UI.Typography.inline_gap(Ribbon.FONT_SIZE) if right_pie.visible else 0.0
+		expedition_ribbon.arrange_in(w, float(_expedition_right_fn.call()) + 2.0 + Ribbon.ACTION_PADDING + pie_space)
 
 
 func update_material_row(key: String, compact_text: String, amount: int) -> void:
@@ -391,7 +329,8 @@ func update_material_row(key: String, compact_text: String, amount: int) -> void
 	var row: Dictionary = materials_rows[key]
 	var amt_l: Label = row.amount
 	var ico: TextureRect = row.icon
-	amt_l.text = compact_text
+	UI.set_copy(amt_l, compact_text)
+	row.button.accessibility_name = "%s，%s" % [Glossary.resource_name(key), compact_text]
 	var alpha := 1.0 if amount > 0 else 0.42
 	var ink_c := Color(UI.SKY_INK.r, UI.SKY_INK.g, UI.SKY_INK.b, alpha)
 	amt_l.add_theme_color_override("font_color", ink_c)
@@ -401,7 +340,6 @@ func update_material_row(key: String, compact_text: String, amount: int) -> void
 func open_materials() -> void:
 	if not is_instance_valid(materials_ribbon):
 		return
-	sync_materials_widths()
 	_open_exclusive(materials_ribbon)
 
 

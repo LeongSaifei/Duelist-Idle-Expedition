@@ -102,11 +102,13 @@ func _render() -> void:
 	if _parts.is_empty():
 		UI.Typography.add_copy_runs(self, _copy, icon_surface)
 	else:
-		for part in _parts:
+		for index in _parts.size():
+			var part := _parts[index]
 			var ink: Color = part[1]
 			if ink.a > 0.0:
 				push_color(ink)
-			UI.Typography.add_copy_runs(self, part[0], icon_surface)
+			var joins_next: bool = index + 1 < _parts.size() and part[0].begins_with("[[icon:")
+			UI.Typography.add_copy_runs(self, part[0], icon_surface, joins_next)
 			if ink.a > 0.0:
 				pop()
 	if is_inside_tree():
@@ -124,7 +126,7 @@ func set_amounts(amounts: Dictionary, prefix: String = "", positive: bool = fals
 			push_error("Unknown resource: " + str(key))
 			continue
 		parts.append("%s %s%s" % [NAMES[key], "+" if positive else "", str(amounts[key])])
-	set_value(prefix + "   ".join(parts))
+	set_value(prefix + CopyFormat.join_meta(parts))
 
 
 func set_costs(costs: Dictionary, stock: Dictionary, shortage_color := Color.TRANSPARENT) -> void:
@@ -149,13 +151,13 @@ func set_costs(costs: Dictionary, stock: Dictionary, shortage_color := Color.TRA
 			else:
 				caption += GameText.interface("resource_text.set_costs") % CopyFormat.amount_exact(need - have)
 		if not parts.is_empty():
-			parts.append(["   ", Color.TRANSPARENT])
+			parts.append([CopyFormat.META_SPACE, Color.TRANSPARENT])
 		plain.append(caption)
 		if hover_shortage:
 			var name_suffix: String = " " + NAMES[key] if show_resource_names else ""
 			parts.append([CopyFormat.resource_icon(key) + name_suffix + " ", Color.TRANSPARENT])
 			parts.append([amount, ink])
-	var caption := "   ".join(plain) if not plain.is_empty() else GameText.interface("resource_text.set_costs.string")
+	var caption := CopyFormat.join_meta(plain) if not plain.is_empty() else GameText.interface("resource_text.set_costs.string")
 	if hover_shortage and not parts.is_empty():
 		if _parts != parts:
 			source_text = caption
@@ -169,10 +171,10 @@ func set_costs(costs: Dictionary, stock: Dictionary, shortage_color := Color.TRA
 func _measure() -> void:
 	if max_lines_visible <= 0:
 		return
-	var font_size := get_theme_font_size("normal_font_size")
-	var height := maxf(font_size, get_theme_font("normal_font").get_height(font_size))
-	var limit := height * max_lines_visible + get_theme_constant("line_separation") * maxi(0, max_lines_visible - 1)
-	var required := minf(maxf(height, get_content_height()), limit)
+	var last_line := mini(max_lines_visible, get_line_count()) - 1
+	var required := 0.0
+	if last_line >= 0:
+		required = get_line_offset(last_line) + get_line_height(last_line)
 	if not is_equal_approx(custom_minimum_size.y, ceilf(required)):
 		custom_minimum_size.y = ceilf(required)
 

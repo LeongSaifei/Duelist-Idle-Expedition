@@ -43,6 +43,7 @@ def validate(root=ROOT):
         actual = {p.name for p in (assets / category).iterdir() if p.is_dir()}
         assert actual == expected, (category, actual ^ expected)
     for hero in heroes:
+        assert "role" not in hero, hero["id"]
         assert records[hero["visual_id"]]["job"] == hero["id"], hero
     for role in roles:
         owner = role.get("parent_id", role["id"])

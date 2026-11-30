@@ -177,9 +177,8 @@ func _draw_locked_secret(center: Vector2, radius: float) -> void:
 	if font == null:
 		return
 	var glyph := "?"
-	var extent := font.get_string_size(glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, 18)
-	draw_string(font, center + Vector2(-extent.x / 2.0, extent.y * 0.34), glyph,
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(accent, 0.68))
+	var extent := Typography.text_size(font, glyph, 18)
+	Typography.draw_text(self, font, center + Vector2(-extent.x / 2.0, extent.y * 0.34), glyph, 18, Color(accent, 0.68))
 
 
 func artwork_rect() -> Rect2:

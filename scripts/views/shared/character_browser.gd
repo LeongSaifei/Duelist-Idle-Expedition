@@ -1,4 +1,6 @@
 extends HBoxContainer
+
+const UI = preload("res://scripts/views/shared/ui_theme.gd")
 ## Base class for read-only almanacs and interactive roster pages.
 ## Owns shared view composition; subclasses/controllers own page data and commands.
 signal character_presented
@@ -48,7 +50,7 @@ var _presented_selection := ""
 func _ready() -> void:
 	cards = index_view.cards
 	index_view.normal_card_height = card_height
-	index_view.heading.text = index_caption
+	UI.set_copy(index_view.heading, index_caption)
 	index_view.heading.visible = not index_caption.is_empty()
 	preview = portrait_view.preview
 	title = portrait_view.title
@@ -102,7 +104,7 @@ func set_has_results(value: bool) -> void:
 func update_page_number(id: String) -> void:
 	current_selection = id
 	var ids := index_view.visible_ids()
-	page_number.text = "%02d / %02d" % [ids.find(id) + 1, ids.size()]
+	UI.set_copy(page_number, "%02d / %02d" % [ids.find(id) + 1, ids.size()])
 	previous_entry.disabled = ids.size() < 2
 	next_entry.disabled = ids.size() < 2
 

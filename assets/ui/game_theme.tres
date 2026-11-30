@@ -160,7 +160,17 @@ bg_color = Color(0.8862745, 0.84313726, 0.74509805, 1)
 border_color = Color(0.36862746, 0.27058825, 0.1882353, 1)
 sunken = true
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_nm723"]
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_quiet"]
+content_margin_left = 6.0
+content_margin_top = 4.0
+content_margin_right = 6.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_check"]
+content_margin_left = 4.0
+content_margin_top = 2.0
+content_margin_right = 4.0
+content_margin_bottom = 2.0
 
 [sub_resource type="StyleBox" id="StyleBox_bc16j"]
 resource_local_to_scene = false
@@ -946,11 +956,11 @@ CaptionQuietButton/colors/font_placeholder_color = Color(0.4509804, 0.40784314, 
 CaptionQuietButton/colors/font_pressed_color = Color(0.20392157, 0.16862746, 0.13333334, 1)
 CaptionQuietButton/font_sizes/font_size = 12
 CaptionQuietButton/fonts/font = ExtResource("3_885pg")
-CaptionQuietButton/styles/disabled = SubResource("StyleBoxEmpty_nm723")
+CaptionQuietButton/styles/disabled = SubResource("StyleBoxEmpty_quiet")
 CaptionQuietButton/styles/focus = SubResource("StyleBox_bc16j")
 CaptionQuietButton/styles/hover = SubResource("StyleBox_lkym7")
 CaptionQuietButton/styles/hover_pressed = SubResource("StyleBox_jltdk")
-CaptionQuietButton/styles/normal = SubResource("StyleBoxEmpty_nm723")
+CaptionQuietButton/styles/normal = SubResource("StyleBoxEmpty_quiet")
 CaptionQuietButton/styles/pressed = SubResource("StyleBox_nacxb")
 CheckBox/colors/font_color = Color(0.20392157, 0.16862746, 0.13333334, 1)
 CheckBox/colors/font_disabled_color = Color(0.4509804, 0.40784314, 0.34509805, 1)
@@ -979,12 +989,12 @@ CheckButton/icons/unchecked = ExtResource("samurai_switch_off")
 CheckButton/icons/unchecked_disabled = ExtResource("samurai_switch_off")
 CheckButton/icons/unchecked_disabled_mirrored = ExtResource("samurai_switch_off")
 CheckButton/icons/unchecked_mirrored = ExtResource("samurai_switch_off")
-CheckButton/styles/disabled = SubResource("StyleBoxEmpty_nm723")
+CheckButton/styles/disabled = SubResource("StyleBoxEmpty_check")
 CheckButton/styles/focus = SubResource("StyleBox_hy415")
 CheckButton/styles/hover = SubResource("StyleBox_check_hov")
 CheckButton/styles/hover_pressed = SubResource("StyleBox_check_hov")
-CheckButton/styles/normal = SubResource("StyleBoxEmpty_nm723")
-CheckButton/styles/pressed = SubResource("StyleBoxEmpty_nm723")
+CheckButton/styles/normal = SubResource("StyleBoxEmpty_check")
+CheckButton/styles/pressed = SubResource("StyleBoxEmpty_check")
 DangerButton/base_type = &"Button"
 DangerButton/colors/font_color = Color(0.61960787, 0.25882354, 0.19607843, 1)
 DangerButton/colors/font_disabled_color = Color(0.6039216, 0.56078434, 0.49019608, 1)
@@ -1185,11 +1195,11 @@ QuietButton/colors/font_placeholder_color = Color(0.4509804, 0.40784314, 0.34509
 QuietButton/colors/font_pressed_color = Color(0.20392157, 0.16862746, 0.13333334, 1)
 QuietButton/font_sizes/font_size = 15
 QuietButton/fonts/font = ExtResource("1_e6muf")
-QuietButton/styles/disabled = SubResource("StyleBoxEmpty_nm723")
+QuietButton/styles/disabled = SubResource("StyleBoxEmpty_quiet")
 QuietButton/styles/focus = SubResource("StyleBox_pft4l")
 QuietButton/styles/hover = SubResource("StyleBox_yn64s")
 QuietButton/styles/hover_pressed = SubResource("StyleBox_r22od")
-QuietButton/styles/normal = SubResource("StyleBoxEmpty_nm723")
+QuietButton/styles/normal = SubResource("StyleBoxEmpty_quiet")
 QuietButton/styles/pressed = SubResource("StyleBox_btwmi")
 RichTextLabel/colors/default_color = Color(0.6901961, 0.67058825, 0.62352943, 1)
 RichTextLabel/colors/font_color = Color(0.20392157, 0.16862746, 0.13333334, 1)
@@ -1268,11 +1278,11 @@ UtilityButton/colors/font_hover_pressed_color = Color(0.20392157, 0.16862746, 0.
 UtilityButton/colors/font_placeholder_color = Color(0.4509804, 0.40784314, 0.34509805, 1)
 UtilityButton/colors/font_pressed_color = Color(0.20392157, 0.16862746, 0.13333334, 1)
 UtilityButton/constants/icon_max_width = 20
-UtilityButton/styles/disabled = SubResource("StyleBoxEmpty_nm723")
+UtilityButton/styles/disabled = SubResource("StyleBoxEmpty_quiet")
 UtilityButton/styles/focus = SubResource("StyleBox_rucbk")
 UtilityButton/styles/hover = SubResource("StyleBox_jcene")
 UtilityButton/styles/hover_pressed = SubResource("StyleBox_0fnx3")
-UtilityButton/styles/normal = SubResource("StyleBoxEmpty_nm723")
+UtilityButton/styles/normal = SubResource("StyleBoxEmpty_quiet")
 UtilityButton/styles/pressed = SubResource("StyleBox_lovew")
 VBoxContainer/colors/font_color = Color(0.20392157, 0.16862746, 0.13333334, 1)
 VBoxContainer/colors/font_disabled_color = Color(0.4509804, 0.40784314, 0.34509805, 1)

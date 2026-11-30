@@ -54,7 +54,7 @@ static func _refresh_detail(host: Control, preserve_stage := false) -> void:
 	var serial_num  = host._plate_serial_of(host.active_volume, id)
 	var cn_num  := CodexCard.format_cn_serial(serial_num)
 
-	host.detail_serial.text = CopyFormat.meta(vol_name, cn_num)
+	UI.set_copy(host.detail_serial, CopyFormat.meta(vol_name, cn_num))
 	host._refresh_page_counter()
 
 	var tier  := "unseen" if masked else ("sketch" if state in ["seen", "unrecruited", "locked"] else ("upcoming" if state == "upcoming" else ("boss" if is_boss else "collected")))
@@ -79,7 +79,7 @@ static func _refresh_detail(host: Control, preserve_stage := false) -> void:
 			host.habitat_stage.set_motion_enabled(false)
 
 	var group_title  = host.library.group_title(id)
-	host.detail_name.text = (GameText.codex_ui("codex_entry_presenter.refresh_detail.host_detail_name_text") if is_boss else GameText.codex_ui("codex_entry_presenter.refresh_detail.host_detail_name_text_2")) if masked else host.library.title(id)
+	UI.set_copy(host.detail_name, (GameText.codex_ui("codex_entry_presenter.refresh_detail.host_detail_name_text") if is_boss else GameText.codex_ui("codex_entry_presenter.refresh_detail.host_detail_name_text_2")) if masked else host.library.title(id))
 	var member_id  := String(host.visual_members.get(id, ""))
 	host.detail_roster_btn.visible = (not is_monster) and not member_id.is_empty()
 
@@ -191,7 +191,7 @@ static func _refresh_neighbor_detail(host: Control, id: String, preserve_stage :
 	var serial_num  = host._plate_serial_of("neighbors", id)
 	var cn_num  := CodexCard.format_cn_serial(serial_num)
 
-	host.detail_serial.text = GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail.host_detail_serial_text") % [cn_num, group_label]
+	UI.set_copy(host.detail_serial, GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail.host_detail_serial_text") % [cn_num, group_label])
 	host._refresh_page_counter()
 
 	var tier  := "unseen" if masked else ("boss" if blv >= 3 else "collected")
@@ -215,7 +215,7 @@ static func _refresh_neighbor_detail(host: Control, id: String, preserve_stage :
 	if host.detail_visit_btn != null:
 		host.detail_visit_btn.visible = unlocked
 
-	host.detail_name.text = GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail.host_detail_name_text") if masked else String(npc.get("name", ""))
+	UI.set_copy(host.detail_name, GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail.host_detail_name_text") if masked else String(npc.get("name", "")))
 	var facts: Array = [["group", GameText.codex_ui("fact.category"), group_label]]
 	var notes: Array = []
 	if not masked:
@@ -286,7 +286,7 @@ static func _refresh_colophon_for_entry(host: Control, is_monster: bool, enc_met
 			var st_name  := Expedition.stage_name_at(st_idx)
 			var btn  := Button.new()
 			btn.name = "SightingStage_%d" % st_idx
-			btn.text = GameText.codex_ui("codex_entry_presenter.region_stage_fmt") % [CopyFormat.quote(reg_name), st_name]
+			UI.set_copy(btn, GameText.codex_ui("codex_entry_presenter.region_stage_fmt") % [CopyFormat.quote(reg_name), st_name])
 			btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 			Typography.apply(btn, &"caption")
 			btn.add_theme_font_size_override("font_size", 11)
@@ -348,7 +348,7 @@ static func _rebuild_action_chips(host: Control, id: String, masked: bool) -> vo
 		var btn  := Button.new()
 		btn.name = "ActionChip_" + act
 		var base_label  := String(Library.ACTIONS.get(act, act))
-		btn.text = base_label
+		UI.set_copy(btn, base_label)
 		btn.toggle_mode = true
 		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		Typography.apply(btn, &"section")

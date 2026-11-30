@@ -65,8 +65,16 @@ def check_hard_red_lines() -> list[str]:
     if legacy_dir.exists() and any(legacy_dir.rglob("*.gd")):
         errors.append("scripts/legacy/ contains .gd files (archive dead scripts under archive/ instead)")
 
-    # 4. Font SSOT: no direct preload/load of res://assets/fonts/ outside typography.gd
+    # 4. Typography SSOT: one font, copy, measurement and drawing entry point.
     font_re = re.compile(r'(?:preload|load)\(\s*["\']res://assets/fonts/')
+    raw_draw_re = re.compile(r"\b(?:draw_string|get_string_size)\s*\(")
+    raw_copy_re = re.compile(r"\b(\w+)\.text\s*=(?!=)")
+    editable_inputs = {
+        "scripts/views/shared/settings_page.gd": {"date_input"},
+        "scripts/views/shared/game_view.gd": {"search"},
+        "scripts/views/residence/residence_page.gd": {"search"},
+        "scripts/views/codex/enemy_gallery.gd": {"search"},
+    }
     for gd in _iter_gd_files("scripts"):
         rel = gd.relative_to(ROOT).as_posix()
         if rel == "scripts/views/shared/typography.gd":
@@ -77,6 +85,12 @@ def check_hard_red_lines() -> list[str]:
                 continue
             if font_re.search(line):
                 errors.append(f"{rel}:{idx}: direct font load forbidden (use Typography.*): {line.strip()}")
+            if rel.startswith("scripts/views/") and raw_draw_re.search(line):
+                errors.append(f"{rel}:{idx}: measure and draw player text with Typography.*")
+            if rel.startswith("scripts/views/") and rel != "scripts/views/shared/level_copy.gd":
+                for assignment in raw_copy_re.finditer(line):
+                    if assignment.group(1) not in editable_inputs.get(rel, set()):
+                        errors.append(f"{rel}:{idx}: set visible text with UI.set_copy()")
 
     # 5. Audio bus SSOT: no hardcoded Master bus assignment on AudioStreamPlayer
     master_bus_re = re.compile(r'\.bus\s*=\s*&?["\']Master["\']')

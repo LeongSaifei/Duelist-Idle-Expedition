@@ -32,6 +32,8 @@ var _selected_hero_id := ""
 var _selected_npc_id := ""
 var _use_batch := 1
 var _sell_armed_key := ""
+var _sell_armed_qty := 0
+var _sell_armed_unit := 0
 var _sell_timer := 0.0
 var _primary_cb: Callable = Callable()
 var _live_weather_cat := "sunny"
@@ -59,7 +61,6 @@ var detail_meta: Label
 var lock_item_btn: Button
 var showcase_stage: ShopCraftChrome.ArtifactShowcaseStage
 var washi_body: VBoxContainer
-var ledge_note: Label
 var primary_seal_btn: Button
 var quick_sell_btn: Button
 var stamp_fx: ShopCraftChrome.HankoStampFx
@@ -127,7 +128,7 @@ func _build_ui() -> void:
 	bar_acc.color = UI.SEAL
 	ph.add_child(bar_acc)
 	var title_lbl := Label.new()
-	title_lbl.text = GameText.shop_bag_ui("bag_page.build_ui.title_lbl_text")
+	UI.set_copy(title_lbl, GameText.shop_bag_ui("bag_page.build_ui.title_lbl_text"))
 	Typography.apply(title_lbl, &"heading")
 	title_lbl.add_theme_font_size_override("font_size", 15)
 	title_lbl.add_theme_color_override("font_color", Color("f4ead5"))
@@ -143,7 +144,7 @@ func _build_ui() -> void:
 	cat_row.add_theme_constant_override("separation", 6)
 	for cat_id: String in BagShop.CATEGORY_ORDER:
 		var btn := Button.new()
-		btn.text = String(BagShop.CATEGORY_LABELS[cat_id])
+		UI.set_copy(btn, String(BagShop.CATEGORY_LABELS[cat_id]))
 		btn.custom_minimum_size = Vector2(64, 30)
 		CraftButtons.style_eave_tag(btn, cat_id == active_category)
 		var cid := cat_id
@@ -154,7 +155,7 @@ func _build_ui() -> void:
 
 	var shop_btn := Button.new()
 	shop_btn.name = "GoShopButton"
-	shop_btn.text = GameText.shop_bag_ui("bag_page.build_ui.shop_btn_text")
+	UI.set_copy(shop_btn, GameText.shop_bag_ui("bag_page.build_ui.shop_btn_text"))
 	shop_btn.custom_minimum_size = Vector2(68, 28)
 	CraftButtons.style_wood_redirect(shop_btn)
 	shop_btn.pressed.connect(func():
@@ -241,13 +242,13 @@ func _build_ui() -> void:
 	cdb_title_col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	cdb_title_col.add_theme_constant_override("separation", 1)
 	var cdb_h := Label.new()
-	cdb_h.text = GameText.shop_bag_ui("bag_page.build_ui.cdb_h_text")
+	UI.set_copy(cdb_h, GameText.shop_bag_ui("bag_page.build_ui.cdb_h_text"))
 	Typography.apply(cdb_h, &"heading")
 	cdb_h.add_theme_font_size_override("font_size", 13)
 	cdb_h.add_theme_color_override("font_color", Color("f4ead5"))
 	cdb_title_col.add_child(cdb_h)
 	curio_count_lbl = Label.new()
-	curio_count_lbl.text = GameText.shop_bag_ui("bag_page.build_ui.curio_count_lbl_text")
+	UI.set_copy(curio_count_lbl, GameText.shop_bag_ui("bag_page.build_ui.curio_count_lbl_text"))
 	Typography.apply(curio_count_lbl, &"caption")
 	curio_count_lbl.add_theme_font_size_override("font_size", 10)
 	curio_count_lbl.add_theme_color_override("font_color", Color("c9b392"))
@@ -302,13 +303,13 @@ func _build_ui() -> void:
 	ksb_title_col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ksb_title_col.add_theme_constant_override("separation", 1)
 	var ksb_h := Label.new()
-	ksb_h.text = GameText.shop_bag_ui("bag_page.build_ui.ksb_h_text")
+	UI.set_copy(ksb_h, GameText.shop_bag_ui("bag_page.build_ui.ksb_h_text"))
 	Typography.apply(ksb_h, &"heading")
 	ksb_h.add_theme_font_size_override("font_size", 13)
 	ksb_h.add_theme_color_override("font_color", Color("f4ead5"))
 	ksb_title_col.add_child(ksb_h)
 	keepsake_count_lbl = Label.new()
-	keepsake_count_lbl.text = GameText.shop_bag_ui("bag_page.build_ui.keepsake_count_lbl_text")
+	UI.set_copy(keepsake_count_lbl, GameText.shop_bag_ui("bag_page.build_ui.keepsake_count_lbl_text"))
 	Typography.apply(keepsake_count_lbl, &"caption")
 	keepsake_count_lbl.add_theme_font_size_override("font_size", 10)
 	keepsake_count_lbl.add_theme_color_override("font_color", Color("c9b392"))
@@ -357,14 +358,14 @@ func _build_ui() -> void:
 	empty_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	empty_box.add_theme_constant_override("separation", 10)
 	empty_lbl = Label.new()
-	empty_lbl.text = CopyCatalog.BAG["empty_generic"]
+	UI.set_copy(empty_lbl, CopyCatalog.BAG["empty_generic"])
 	empty_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	empty_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	Typography.apply(empty_lbl, &"body")
 	empty_lbl.add_theme_color_override("font_color", Color("ccbca2"))
 	empty_box.add_child(empty_lbl)
 	empty_go = Button.new()
-	empty_go.text = GameText.shop_bag_ui("bag_page.build_ui.empty_go_text")
+	UI.set_copy(empty_go, GameText.shop_bag_ui("bag_page.build_ui.empty_go_text"))
 	empty_go.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	CraftButtons.style_wood_redirect(empty_go)
 	empty_go.pressed.connect(func():
@@ -399,13 +400,13 @@ func _build_ui() -> void:
 	hdr.add_theme_constant_override("separation", 1)
 	detail_title = Label.new()
 	detail_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	detail_title.text = GameText.shop_bag_ui("bag_page.build_ui.detail_title_text")
+	UI.set_copy(detail_title, GameText.shop_bag_ui("bag_page.build_ui.detail_title_text"))
 	Typography.apply(detail_title, &"heading")
 	detail_title.add_theme_font_size_override("font_size", 17)
 	detail_title.add_theme_color_override("font_color", Color("f7ecd6"))
 	hdr.add_child(detail_title)
 	detail_meta = Label.new()
-	detail_meta.text = GameText.shop_bag_ui("bag_page.build_ui.detail_meta_text")
+	UI.set_copy(detail_meta, GameText.shop_bag_ui("bag_page.build_ui.detail_meta_text"))
 	Typography.apply(detail_meta, &"caption")
 	detail_meta.add_theme_font_size_override("font_size", 11)
 	detail_meta.add_theme_color_override("font_color", Color("cbb798"))
@@ -415,7 +416,7 @@ func _build_ui() -> void:
 	lock_item_btn = Button.new()
 	lock_item_btn.name = "LockItemButton"
 	lock_item_btn.visible = false
-	lock_item_btn.text = GameText.shop_bag_ui("bag_page.build_ui.lock_item_btn_text")
+	UI.set_copy(lock_item_btn, GameText.shop_bag_ui("bag_page.build_ui.lock_item_btn_text"))
 	lock_item_btn.custom_minimum_size = Vector2(68, 26)
 	lock_item_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	lock_item_btn.focus_mode = Control.FOCUS_NONE
@@ -447,8 +448,8 @@ func _build_ui() -> void:
 			washi_panel.draw_rect(sr, Color(0.74, 0.22, 0.16, 0.28), false, 1.3)
 			var fh: Font = Typography.HEADING
 			if fh != null:
-				washi_panel.draw_string(fh, Vector2(sr.position.x + 8.5, sr.position.y + 13.0), GameText.shop_bag_ui("bag_page.build_ui"), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.74, 0.22, 0.16, 0.36))
-				washi_panel.draw_string(fh, Vector2(sr.position.x + 8.5, sr.position.y + 25.0), GameText.shop_bag_ui("bag_page.build_ui_2"), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.74, 0.22, 0.16, 0.36)))
+				Typography.draw_text(washi_panel, fh, Vector2(sr.position.x + 8.5, sr.position.y + 13.0), GameText.shop_bag_ui("bag_page.build_ui"), 10, Color(0.74, 0.22, 0.16, 0.36))
+				Typography.draw_text(washi_panel, fh, Vector2(sr.position.x + 8.5, sr.position.y + 25.0), GameText.shop_bag_ui("bag_page.build_ui_2"), 10, Color(0.74, 0.22, 0.16, 0.36)))
 	dcol.add_child(washi_panel)
 
 	var w_scroll := ScrollContainer.new()
@@ -463,22 +464,10 @@ func _build_ui() -> void:
 	w_scroll.add_child(washi_body)
 
 	# Bottom Lacquer Action Apron
-	var ledge := VBoxContainer.new()
-	ledge.add_theme_constant_override("separation", 6)
-	dcol.add_child(ledge)
-
-	ledge_note = Label.new()
-	ledge_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	ledge_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	Typography.apply(ledge_note, &"caption")
-	ledge_note.add_theme_font_size_override("font_size", 11)
-	ledge_note.add_theme_color_override("font_color", Color("e8d6b7"))
-	ledge.add_child(ledge_note)
-
 	var btn_row := HBoxContainer.new()
 	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	btn_row.add_theme_constant_override("separation", 10)
-	ledge.add_child(btn_row)
+	dcol.add_child(btn_row)
 
 	primary_seal_btn = Button.new()
 	primary_seal_btn.name = "PrimarySeal"
@@ -492,9 +481,8 @@ func _build_ui() -> void:
 	quick_sell_btn = Button.new()
 	quick_sell_btn.name = "QuickSellButton"
 	quick_sell_btn.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	quick_sell_btn.custom_minimum_size = Vector2(148, 40)
 	quick_sell_btn.visible = false
-	quick_sell_btn.text = GameText.shop_bag_ui("bag_page.build_ui.quick_sell_btn_text")
-	ForgeButtons.style_quiet_salvage(quick_sell_btn, false)
 	quick_sell_btn.pressed.connect(_on_quick_sell_pressed)
 	btn_row.add_child(quick_sell_btn)
 
@@ -606,13 +594,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _refresh_categories() -> void:
-	var unseen_cat: Dictionary = _bag.get("unseen_by_category", {})
 	for cat_id: String in cat_buttons:
 		var btn: Button = cat_buttons[cat_id]
-		var u_cnt := int(unseen_cat.get(cat_id, 0))
-		var base_lbl := String(BagShop.CATEGORY_LABELS.get(cat_id, cat_id))
-		var dot := " •" if (u_cnt > 0 and cat_id != "all" and cat_id != active_category) else ""
-		btn.text = base_lbl + dot
 		CraftButtons.style_eave_tag(btn, cat_id == active_category)
 
 
@@ -646,10 +629,10 @@ func _rebuild_grid() -> void:
 	grid_container.visible = not _filtered_slots.is_empty()
 	if empty_lbl != null and empty_go != null:
 		if active_category == "keepsakes":
-			empty_lbl.text = CopyCatalog.BAG["empty_keepsakes_fmt"] % Glossary.bond_title(5)
+			UI.set_copy(empty_lbl, CopyCatalog.BAG["empty_keepsakes_fmt"] % Glossary.bond_title(5))
 			empty_go.visible = false
 		else:
-			empty_lbl.text = CopyCatalog.BAG["empty_generic"]
+			UI.set_copy(empty_lbl, CopyCatalog.BAG["empty_generic"])
 			empty_go.visible = true
 
 	for s: Dictionary in _filtered_slots:
@@ -698,16 +681,16 @@ func _rebuild_detail() -> void:
 	if lock_item_btn != null:
 		lock_item_btn.visible = false
 	if slot.is_empty():
-		detail_title.text = GameText.shop_bag_ui("bag_page.build_ui.detail_title_text")
-		detail_meta.text = GameText.shop_bag_ui("bag_page.rebuild_detail.detail_meta_text")
+		UI.set_copy(detail_title, GameText.shop_bag_ui("bag_page.build_ui.detail_title_text"))
+		UI.set_copy(detail_meta, GameText.shop_bag_ui("bag_page.rebuild_detail.detail_meta_text"))
 		showcase_stage.set_artifact(UIIcons.item_at("coin", 68), "common", GameText.shop_bag_ui("bag_page.rebuild_detail"), "", CopyCatalog.BAG["empty_bag_title"])
 		var l := Label.new()
-		l.text = GameText.shop_bag_ui("bag_page.rebuild_detail.l_text")
+		UI.set_copy(l, GameText.shop_bag_ui("bag_page.rebuild_detail.l_text"))
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		Typography.apply(l, &"body")
 		l.add_theme_color_override("font_color", UI.MUTED)
 		washi_body.add_child(l)
-		_set_seal(GameText.shop_bag_ui("bag_page.rebuild_detail_2"), true, GameText.shop_bag_ui("bag_page.rebuild_detail_3"), func():
+		_set_seal(GameText.shop_bag_ui("bag_page.rebuild_detail_2"), true, func():
 			sound_requested.emit("paper")
 			shop_requested.emit("daily"))
 		return
@@ -718,22 +701,19 @@ func _rebuild_detail() -> void:
 	if lock_item_btn != null and kind == "item" and qty > 0:
 		var is_lk := bool(slot.get("locked", false))
 		lock_item_btn.visible = true
-		lock_item_btn.text = GameText.shop_bag_ui("bag_page.rebuild_detail.lock_item_btn_text") if is_lk else GameText.shop_bag_ui("bag_page.build_ui.lock_item_btn_text")
+		UI.set_copy(lock_item_btn, GameText.shop_bag_ui("bag_page.rebuild_detail.lock_item_btn_text") if is_lk else GameText.shop_bag_ui("bag_page.build_ui.lock_item_btn_text"))
 		CraftButtons.style_eave_tag(lock_item_btn, is_lk)
 	var cat_label := String(BagShop.CATEGORY_LABELS.get(String(slot.get("category", "")), GameText.shop_bag_ui("bag_page.rebuild_detail.cat_label")))
-	var s_tag := String(slot.get("season_tag", ""))
-	detail_title.text = String(slot.name)
-	detail_meta.text = CopyFormat.join_meta([ItemIcons.rarity_label(rar), cat_label, s_tag])
+	UI.set_copy(detail_title, String(slot.name))
+	UI.set_copy(detail_meta, cat_label)
 
 	# Populate Top Lacquer Showcase Stage
 	var stage_badge := (GameText.shop_bag_ui("bag_page.rebuild_detail.stage_badge") if bool(slot.get("equipped", false)) else GameText.shop_bag_ui("bag_page.rebuild_detail.stage_badge_2")) if kind == "keepsake" else (GameText.shop_bag_ui("bag_page.rebuild_detail_4") % ResourceText.compact_amount(qty))
-	var stage_sub := (CopyFormat.meta(String(slot.get("npc_name", "")), String(slot.get("npc_title", "")))) if kind == "keepsake" else String(slot.get("short", ""))
 	showcase_stage.set_artifact(
 		UIIcons.texture_at(ItemIcons.id_for(String(slot.get("icon_id", "coin"))), 68),
 		rar,
 		GameText.shop_bag_ui("bag_page.rebuild_detail_5") if kind == "keepsake" else ItemIcons.rarity_label(rar),
-		stage_badge,
-		stage_sub
+		stage_badge
 	)
 
 	# Hand-Copied Description
@@ -759,6 +739,9 @@ func _rebuild_detail() -> void:
 
 	# Antiquary Provenance & Appraisal Ledger Rows (fills slip with crisp, purposeful Japanese registry info!)
 	_append_provenance_rows(slot)
+	var effect_text := String(slot.get("effect_text", ""))
+	if not effect_text.is_empty():
+		_add_ledger_kv(GameText.shop_bag_ui("bag_page.ledger.effect"), effect_text)
 
 	washi_body.add_child(_rule())
 
@@ -774,19 +757,7 @@ func _rebuild_detail() -> void:
 	elif kind == "oil":
 		_build_oil_controls(slot)
 
-	# Quiet 2-step quick-sell for sellable items & unequipped inscriptions
-	if bool(slot.get("sellable", false)) and kind != "material" and qty > 0:
-		var unit_p := int(slot.get("sell_unit", 0))
-		if unit_p > 0:
-			quick_sell_btn.visible = true
-			var armed := (_sell_armed_key == String(slot.key))
-			quick_sell_btn.text = GameText.shop_bag_ui("bag_page.rebuild_detail.quick_sell_btn_text") if armed else (GameText.shop_bag_ui("bag_page.rebuild_detail.quick_sell_btn_text_2") % unit_p)
-			ForgeButtons.style_quiet_salvage(quick_sell_btn, armed)
-	if quick_sell_btn.visible:
-		if _sell_armed_key == String(slot.key):
-			quick_sell_btn.icon = null
-		else:
-			UI.button_icon(quick_sell_btn, UI.resource_symbol("gold"), 12, &"dark")
+	_update_quick_sell(slot)
 
 
 func _append_provenance_rows(slot: Dictionary) -> void:
@@ -803,9 +774,22 @@ func _append_provenance_rows(slot: Dictionary) -> void:
 	var sell_bonus := int(prop.get("sell_bonus_pct", 0))
 	var unit_sell := int(slot.get("sell_unit", 0))
 
-	var source_txt := GameText.shop_bag_ui("bag_page.append_provenance_rows.source_txt")
+	var source_txt := CopyFormat.meta(
+		GameText.shop_bag_ui("bag_page.sources.shop_staples"),
+		GameText.shop_bag_ui("bag_page.sources.shop_daily")
+	)
 	if kind == "material":
-		source_txt = GameText.shop_bag_ui("bag_page.append_provenance_rows.source_txt_2") if String(slot.id) == "metal" else GameText.shop_bag_ui("bag_page.append_provenance_rows_7")
+		if String(slot.id) == "metal":
+			source_txt = CopyFormat.meta(
+				GameText.shop_bag_ui("bag_page.sources.mithril_production"),
+				GameText.shop_bag_ui("bag_page.sources.duel_rewards")
+			)
+		else:
+			source_txt = CopyFormat.join_meta([
+				GameText.shop_bag_ui("bag_page.sources.camp_production"),
+				GameText.shop_bag_ui("bag_page.sources.expedition"),
+				GameText.shop_bag_ui("bag_page.sources.smelting"),
+			])
 	elif kind == "inscription":
 		source_txt = GameText.shop_bag_ui("bag_page.append_provenance_rows.source_txt_3")
 	elif kind == "oil":
@@ -880,7 +864,7 @@ func _add_ledger_kv(k: String, v: String) -> void:
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 8)
 	var kl := Label.new()
-	kl.text = k
+	UI.set_copy(kl, k)
 	kl.custom_minimum_size = Vector2(64, 0)
 	Typography.apply(kl, &"caption")
 	kl.add_theme_font_size_override("font_size", 11)
@@ -890,7 +874,7 @@ func _add_ledger_kv(k: String, v: String) -> void:
 		hb.add_child(ResourceText.description_label(v, UI.INK))
 	else:
 		var vl := Label.new()
-		vl.text = v
+		UI.set_copy(vl, v)
 		vl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		vl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		Typography.apply(vl, &"caption")
@@ -912,7 +896,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 			var batch_row := HBoxContainer.new()
 			batch_row.add_theme_constant_override("separation", 6)
 			var bl := Label.new()
-			bl.text = GameText.shop_bag_ui("bag_page.build_item_controls.bl_text")
+			UI.set_copy(bl, GameText.shop_bag_ui("bag_page.build_item_controls.bl_text"))
 			Typography.apply(bl, &"caption")
 			bl.add_theme_color_override("font_color", UI.MUTED)
 			batch_row.add_child(bl)
@@ -921,7 +905,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 				if int(b) == 5 and qty < 2:
 					continue
 				var nb := Button.new()
-				nb.text = "×%d" % bv
+				UI.set_copy(nb, "×%d" % bv)
 				ForgeButtons.style_bamboo_notch(nb, _use_batch == bv)
 				nb.pressed.connect(func():
 					_use_batch = bv
@@ -930,18 +914,17 @@ func _build_item_controls(slot: Dictionary) -> void:
 				batch_row.add_child(nb)
 			washi_body.add_child(batch_row)
 		var eff_b := clampi(_use_batch, 1, qty)
-		_set_seal(CopyFormat.meta(String(slot.use_label), "×%d" % eff_b), true, GameText.shop_bag_ui("bag_page.build_item_controls"), func():
+		_set_seal(CopyFormat.meta(String(slot.use_label), "×%d" % eff_b), true, func():
 			sound_requested.emit("focus_tick")
 			stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_2"))
 			bag_action_requested.emit("bag_use", "%s@%d" % [iid, eff_b]))
 
 	elif use_kind == "weather_pray":
-		var wp := _weather_pray_preview()
 		if qty > 1:
 			var batch_row := HBoxContainer.new()
 			batch_row.add_theme_constant_override("separation", 6)
 			var bl := Label.new()
-			bl.text = GameText.shop_bag_ui("bag_page.build_item_controls.bl_text_2")
+			UI.set_copy(bl, GameText.shop_bag_ui("bag_page.build_item_controls.bl_text_2"))
 			Typography.apply(bl, &"caption")
 			bl.add_theme_color_override("font_color", UI.MUTED)
 			batch_row.add_child(bl)
@@ -950,7 +933,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 				if int(b) == 5 and qty < 2:
 					continue
 				var nb := Button.new()
-				nb.text = "×%d" % bv
+				UI.set_copy(nb, "×%d" % bv)
 				ForgeButtons.style_bamboo_notch(nb, _use_batch == bv)
 				nb.pressed.connect(func():
 					_use_batch = bv
@@ -959,7 +942,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 				batch_row.add_child(nb)
 			washi_body.add_child(batch_row)
 		var eff_b := clampi(_use_batch, 1, qty)
-		_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_3") % eff_b, true, GameText.shop_bag_ui("bag_page.build_item_controls_4") % String(wp.label), func():
+		_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_3") % eff_b, true, func():
 			sound_requested.emit("focus_tick")
 			stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_5"))
 			bag_action_requested.emit("bag_use", "%s@%s:%d" % [iid, _live_weather_cat, eff_b]))
@@ -969,7 +952,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 		var can_t := use_blocked.is_empty()
 		var go_row := HBoxContainer.new()
 		var go_forge := Button.new()
-		go_forge.text = GameText.shop_bag_ui("bag_page.build_item_controls.go_forge_text")
+		UI.set_copy(go_forge, GameText.shop_bag_ui("bag_page.build_item_controls.go_forge_text"))
 		go_forge.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		CraftButtons.style_wood_redirect(go_forge)
 		go_forge.pressed.connect(func():
@@ -977,8 +960,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 			forge_requested.emit("inscriptions"))
 		go_row.add_child(go_forge)
 		washi_body.add_child(go_row)
-		_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_6") if can_t else GameText.shop_bag_ui("bag_page.build_item_controls_7") % [tr, BagShop.MAX_TEMPER_STACK], can_t,
-			GameText.shop_bag_ui("bag_page.build_item_controls_8"), func():
+		_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_6") if can_t else GameText.shop_bag_ui("bag_page.build_item_controls_7") % [tr, BagShop.MAX_TEMPER_STACK], can_t, func():
 				sound_requested.emit("focus_tick")
 				stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_9"))
 				bag_action_requested.emit("bag_use", iid))
@@ -987,7 +969,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 		var can_r := use_blocked.is_empty()
 		var go_row := HBoxContainer.new()
 		var go_lobby := Button.new()
-		go_lobby.text = GameText.shop_bag_ui("bag_page.build_item_controls.go_lobby_text")
+		UI.set_copy(go_lobby, GameText.shop_bag_ui("bag_page.build_item_controls.go_lobby_text"))
 		go_lobby.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		CraftButtons.style_wood_redirect(go_lobby)
 		go_lobby.pressed.connect(func():
@@ -995,7 +977,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 			camp_lobby_requested.emit())
 		go_row.add_child(go_lobby)
 		washi_body.add_child(go_row)
-		_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_10") if can_r else GameText.shop_bag_ui("bag_page.build_item_controls_11"), can_r, "", func():
+		_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_10") if can_r else GameText.shop_bag_ui("bag_page.build_item_controls_11"), can_r, func():
 				sound_requested.emit("focus_tick")
 				stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_13"))
 				bag_action_requested.emit("bag_use", iid))
@@ -1005,7 +987,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 		var can_d := use_blocked.is_empty()
 		var go_row := HBoxContainer.new()
 		var go_exp := Button.new()
-		go_exp.text = GameText.shop_bag_ui("bag_page.build_item_controls.go_exp_text")
+		UI.set_copy(go_exp, GameText.shop_bag_ui("bag_page.build_item_controls.go_exp_text"))
 		go_exp.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		CraftButtons.style_wood_redirect(go_exp)
 		go_exp.pressed.connect(func():
@@ -1013,8 +995,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 			expedition_requested.emit())
 		go_row.add_child(go_exp)
 		washi_body.add_child(go_row)
-		_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_14") if can_d else GameText.shop_bag_ui("bag_page.build_item_controls_15") % [dw, BagShop.MAX_CHARM_WINS], can_d,
-			CopyCatalog.BAG["oil_protect_hint"], func():
+		_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_14") if can_d else GameText.shop_bag_ui("bag_page.build_item_controls_15") % [dw, BagShop.MAX_CHARM_WINS], can_d, func():
 				sound_requested.emit("focus_tick")
 				stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_16"))
 				bag_action_requested.emit("bag_use", iid))
@@ -1027,15 +1008,14 @@ func _build_item_controls(slot: Dictionary) -> void:
 			seal_lbl = GameText.shop_bag_ui("bag_page.build_item_controls.seal_lbl") % [int(charms_cur.get("fortune_wins", 0)), BagShop.MAX_CHARM_WINS]
 		elif use_kind == "charm_edict" and not can_use:
 			seal_lbl = GameText.shop_bag_ui("bag_page.build_item_controls.seal_lbl_2") % [int(charms_cur.get("edict_wins", 0)), BagShop.MAX_CHARM_WINS]
-		var hint: String = GameText.shop_bag_ui("bag_page.build_item_controls.hint") if use_kind == "camp_harvest" else (GameText.shop_bag_ui("bag_page.build_item_controls_17") if use_kind == "seasonal_brew" else (CopyCatalog.BAG["winter_pack_short"] if use_kind == "seasonal_hearth" else GameText.shop_bag_ui("bag_page.build_item_controls_18")))
-		_set_seal(seal_lbl, can_use, hint, func():
+		_set_seal(seal_lbl, can_use, func():
 			sound_requested.emit("focus_tick")
 			stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_daily_stall_2"))
 			bag_action_requested.emit("bag_use", iid))
 
 	elif target == "member":
 		var lbl := Label.new()
-		lbl.text = GameText.shop_bag_ui("bag_page.build_item_controls.lbl_text")
+		UI.set_copy(lbl, GameText.shop_bag_ui("bag_page.build_item_controls.lbl_text"))
 		Typography.apply(lbl, &"caption")
 		lbl.add_theme_color_override("font_color", UI.MUTED)
 		washi_body.add_child(lbl)
@@ -1053,7 +1033,6 @@ func _build_item_controls(slot: Dictionary) -> void:
 			_selected_hero_id = String((targets[0] as Dictionary).id)
 
 		var sel_locked := false
-		var sel_name := ""
 		for t_raw in targets:
 			var t: Dictionary = t_raw
 			var tid := String(t.id)
@@ -1061,7 +1040,6 @@ func _build_item_controls(slot: Dictionary) -> void:
 			var t_locked := bool(t.get("locked", false))
 			if is_sel:
 				sel_locked = t_locked
-				sel_name = String(t.name)
 			var slip := Button.new()
 			UI.set_copy(slip, "%s%s" % [String(t.name), GameText.shop_bag_ui("bag_page.build_item_controls.slip_text") if t_locked else ""])
 			slip.disabled = t_locked
@@ -1074,15 +1052,14 @@ func _build_item_controls(slot: Dictionary) -> void:
 		washi_body.add_child(flow)
 
 		var ok := (not _selected_hero_id.is_empty()) and (not sel_locked)
-		var note := (GameText.shop_bag_ui("bag_page.build_item_controls.note") % sel_name) if ok else GameText.shop_bag_ui("bag_page.build_item_controls.note_2")
-		_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_19"), ok, note, func():
+		_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_19"), ok, func():
 			sound_requested.emit("focus_tick")
 			stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_daily_stall_2"))
 			bag_action_requested.emit("bag_use", "%s@%s" % [iid, _selected_hero_id]))
 
 	elif target == "neighbor":
 		var lbl := Label.new()
-		lbl.text = CopyCatalog.BAG["gift_picker_hint"]
+		UI.set_copy(lbl, CopyCatalog.BAG["gift_picker_hint"])
 		Typography.apply(lbl, &"caption")
 		lbl.add_theme_color_override("font_color", UI.MUTED)
 		washi_body.add_child(lbl)
@@ -1105,8 +1082,6 @@ func _build_item_controls(slot: Dictionary) -> void:
 		flow.add_theme_constant_override("v_separation", 6)
 		var sel_npc_name := ""
 		var art_gain := int(slot.get("artisan_bond_gain", 0))
-		var season_gain := int(slot.get("season_bond_gain", 0))
-		var is_in_season := bool(slot.get("in_season", false))
 		for n: Dictionary in unlocked:
 			var nid := String(n.id)
 			var is_sel := (nid == _selected_npc_id)
@@ -1124,8 +1099,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 		washi_body.add_child(flow)
 
 		var ok := not _selected_npc_id.is_empty()
-		var gift_note: String = CopyCatalog.BAG["gift_seasonal_hint"] if (is_in_season and season_gain > 0) else CopyCatalog.BAG["gift_instant_hint"]
-		_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_20") % sel_npc_name, ok, gift_note, func():
+		_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_20") % sel_npc_name, ok, func():
 			sound_requested.emit("focus_tick")
 			stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_21"))
 			bag_action_requested.emit("bag_use", "%s@%s" % [iid, _selected_npc_id]))
@@ -1136,7 +1110,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 		var disp_ids: Array = _bag.get("displayed_curios", [])
 		var max_disp := int(_bag.get("curio_max_displayed", 3))
 		var tip := Label.new()
-		tip.text = CopyCatalog.BAG["curio_display_guide_fmt"] % max_disp
+		UI.set_copy(tip, CopyCatalog.BAG["curio_display_guide_fmt"] % max_disp)
 		tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		Typography.apply(tip, &"caption")
 		tip.add_theme_color_override("font_color", UI.MUTED)
@@ -1144,7 +1118,7 @@ func _build_item_controls(slot: Dictionary) -> void:
 
 		var shop_row := HBoxContainer.new()
 		var go_sell := Button.new()
-		go_sell.text = GameText.shop_bag_ui("bag_page.build_item_controls.go_sell_text")
+		UI.set_copy(go_sell, GameText.shop_bag_ui("bag_page.build_item_controls.go_sell_text"))
 		go_sell.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		CraftButtons.style_wood_redirect(go_sell)
 		go_sell.pressed.connect(func():
@@ -1154,17 +1128,17 @@ func _build_item_controls(slot: Dictionary) -> void:
 		washi_body.add_child(shop_row)
 
 		if is_disp:
-			_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_22"), true, GameText.shop_bag_ui("bag_page.build_item_controls_23"), func():
+			_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_22"), true, func():
 				sound_requested.emit("wood")
 				stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_24"))
 				bag_action_requested.emit("bag_display_curio", iid))
 		elif disp_ids.size() < max_disp:
-			_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_25"), true, GameText.shop_bag_ui("bag_page.build_item_controls_26") % String(slot.get("display_effect_text", GameText.shop_bag_ui("bag_page.build_item_controls_27"))), func():
+			_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_25"), true, func():
 				sound_requested.emit("seal")
 				stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_28"))
 				bag_action_requested.emit("bag_display_curio", iid))
 		else:
-			_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_29") % [disp_ids.size(), max_disp], false, GameText.shop_bag_ui("bag_page.build_item_controls_30"), Callable())
+			_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_29") % [disp_ids.size(), max_disp], false, Callable())
 
 
 func _weather_pray_preview() -> Dictionary:
@@ -1204,7 +1178,7 @@ func _refresh_curio_display_bar() -> void:
 	var c_disc := int(_bag.get("curio_discovered", 0))
 	var c_tot := int(_bag.get("curio_total", 10))
 	if curio_count_lbl != null:
-		curio_count_lbl.text = GameText.shop_bag_ui("bag_page.refresh_curio_display_bar.curio_count_lbl_text") % [disp_entries.size(), max_disp, c_disc, c_tot]
+		UI.set_copy(curio_count_lbl, GameText.shop_bag_ui("bag_page.refresh_curio_display_bar.curio_count_lbl_text") % [disp_entries.size(), max_disp, c_disc, c_tot])
 	if curio_bonus_lbl != null:
 		var active_sets: Array = _bag.get("curio_active_sets", [])
 		var summary: Array = _bag.get("curio_bonus_summary", [])
@@ -1215,10 +1189,10 @@ func _refresh_curio_display_bar() -> void:
 		for s_txt in summary:
 			line_parts.append(String(s_txt))
 		if line_parts.is_empty():
-			curio_bonus_lbl.text = GameText.shop_bag_ui("bag_page.refresh_curio_display_bar.curio_bonus_lbl_text")
+			UI.set_copy(curio_bonus_lbl, GameText.shop_bag_ui("bag_page.refresh_curio_display_bar.curio_bonus_lbl_text"))
 			curio_bonus_lbl.add_theme_color_override("font_color", Color("bda98b"))
 		else:
-			curio_bonus_lbl.text = GameText.shop_bag_ui("bag_page.refresh_curio_display_bar.curio_bonus_lbl_text_2") + CopyFormat.join_meta(line_parts)
+			UI.set_copy(curio_bonus_lbl, GameText.shop_bag_ui("bag_page.refresh_curio_display_bar.curio_bonus_lbl_text_2") + CopyFormat.join_meta(line_parts))
 			curio_bonus_lbl.add_theme_color_override("font_color", Color("e6ca86"))
 	for child in curio_slots_row.get_children():
 		curio_slots_row.remove_child(child)
@@ -1255,7 +1229,7 @@ func _refresh_curio_display_bar() -> void:
 			hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			hb.add_child(UI.icon_rect(cid, 22))
 			var nl := Label.new()
-			nl.text = String(ce.name) + (GameText.shop_bag_ui("bag_page.refresh_curio_display_bar.nl_text") if in_s else "")
+			UI.set_copy(nl, String(ce.name) + (GameText.shop_bag_ui("bag_page.refresh_curio_display_bar.nl_text") if in_s else ""))
 			nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			nl.clip_text = true
 			nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1273,7 +1247,7 @@ func _refresh_curio_display_bar() -> void:
 			btn.add_theme_stylebox_override("normal", sb)
 			btn.add_theme_stylebox_override("disabled", sb)
 			btn.disabled = true
-			btn.text = GameText.shop_bag_ui("bag_page.refresh_curio_display_bar.btn_text")
+			UI.set_copy(btn, GameText.shop_bag_ui("bag_page.refresh_curio_display_bar.btn_text"))
 			Typography.apply(btn, &"caption")
 			btn.add_theme_font_size_override("font_size", 11)
 			btn.add_theme_color_override("font_disabled_color", Color("806d58"))
@@ -1292,19 +1266,19 @@ func _refresh_keepsake_equip_bar() -> void:
 	var ks_cnt := int(_bag.get("keepsake_count", 0))
 	var ks_tot := int(_bag.get("keepsake_total", 36))
 	if keepsake_count_lbl != null:
-		keepsake_count_lbl.text = GameText.shop_bag_ui("bag_page.refresh_keepsake_equip_bar.keepsake_count_lbl_text") % [eq_ids.size(), max_eq, ks_cnt, ks_tot]
+		UI.set_copy(keepsake_count_lbl, GameText.shop_bag_ui("bag_page.refresh_keepsake_equip_bar.keepsake_count_lbl_text") % [eq_ids.size(), max_eq, ks_cnt, ks_tot])
 	if keepsake_bonus_lbl != null:
 		var bonus_tags: Array = _bag.get("keepsake_bonus_summary", [])
 		if bonus_tags.is_empty():
 			keepsake_bonus_lbl.visible = false
-			keepsake_bonus_lbl.text = ""
+			UI.set_copy(keepsake_bonus_lbl, "")
 		else:
 			keepsake_bonus_lbl.visible = true
 			var preview_tags: Array[String] = []
 			for idx in range(mini(4, bonus_tags.size())):
 				preview_tags.append(String(bonus_tags[idx]))
 			var suffix := (GameText.shop_bag_ui("bag_page.refresh_keepsake_equip_bar.suffix") % bonus_tags.size()) if bonus_tags.size() > 4 else ""
-			keepsake_bonus_lbl.text = GameText.shop_bag_ui("bag_page.refresh_keepsake_equip_bar.keepsake_bonus_lbl_text") % [CopyFormat.join_meta(preview_tags), suffix]
+			UI.set_copy(keepsake_bonus_lbl, GameText.shop_bag_ui("bag_page.refresh_keepsake_equip_bar.keepsake_bonus_lbl_text") % [CopyFormat.join_meta(preview_tags), suffix])
 	for child in keepsake_slots_row.get_children():
 		keepsake_slots_row.remove_child(child)
 		child.queue_free()
@@ -1339,7 +1313,7 @@ func _refresh_keepsake_equip_bar() -> void:
 			hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			hb.add_child(UI.icon_rect(kid, 22))
 			var nl := Label.new()
-			nl.text = String(ks.get("name", kid))
+			UI.set_copy(nl, String(ks.get("name", kid)))
 			nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			nl.clip_text = true
 			nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1357,7 +1331,7 @@ func _refresh_keepsake_equip_bar() -> void:
 			btn.add_theme_stylebox_override("normal", sb)
 			btn.add_theme_stylebox_override("disabled", sb)
 			btn.disabled = true
-			btn.text = GameText.shop_bag_ui("bag_page.refresh_keepsake_equip_bar.btn_text")
+			UI.set_copy(btn, GameText.shop_bag_ui("bag_page.refresh_keepsake_equip_bar.btn_text"))
 			Typography.apply(btn, &"caption")
 			btn.add_theme_font_size_override("font_size", 11)
 			btn.add_theme_color_override("font_disabled_color", Color("806d58"))
@@ -1373,7 +1347,7 @@ func _build_keepsake_controls(slot: Dictionary) -> void:
 	var max_eq := int(_bag.get("keepsake_max_equipped", 3))
 
 	var tip := Label.new()
-	tip.text = GameText.shop_bag_ui("bag_page.build_keepsake_controls.tip_text") % [max_eq, eq_ids.size(), max_eq]
+	UI.set_copy(tip, GameText.shop_bag_ui("bag_page.build_keepsake_controls.tip_text") % [max_eq, eq_ids.size(), max_eq])
 	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	Typography.apply(tip, &"caption")
 	tip.add_theme_color_override("font_color", UI.MUTED)
@@ -1384,7 +1358,7 @@ func _build_keepsake_controls(slot: Dictionary) -> void:
 		visit_row.add_theme_constant_override("separation", 8)
 		var visit_btn := Button.new()
 		visit_btn.name = "VisitKeepsakeFriendBtn"
-		visit_btn.text = GameText.shop_bag_ui("bag_page.build_keepsake_controls.visit_btn_text") % npc_name
+		UI.set_copy(visit_btn, GameText.shop_bag_ui("bag_page.build_keepsake_controls.visit_btn_text") % npc_name)
 		visit_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		CraftButtons.style_wood_redirect(visit_btn)
 		visit_btn.pressed.connect(func():
@@ -1394,53 +1368,39 @@ func _build_keepsake_controls(slot: Dictionary) -> void:
 		washi_body.add_child(visit_row)
 
 	if is_eq:
-		_set_seal(GameText.shop_bag_ui("bag_page.build_keepsake_controls"), true, GameText.shop_bag_ui("bag_page.build_keepsake_controls_2"), func():
+		_set_seal(GameText.shop_bag_ui("bag_page.build_keepsake_controls"), true, func():
 			sound_requested.emit("wood")
 			stamp_fx.trigger(GameText.shop_bag_ui("bag_page.refresh_keepsake_equip_bar"))
 			bag_action_requested.emit("bag_equip_keepsake", kid))
 	elif eq_ids.size() < max_eq:
-		_set_seal(GameText.shop_bag_ui("bag_page.build_ui.ksb_h_text"), true, GameText.shop_bag_ui("bag_page.build_item_controls_26") % String(slot.get("equip_text", "")), func():
+		_set_seal(GameText.shop_bag_ui("bag_page.build_ui.ksb_h_text"), true, func():
 			sound_requested.emit("seal")
 			stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_keepsake_controls_3"))
 			bag_action_requested.emit("bag_equip_keepsake", kid))
 	else:
-		_set_seal(GameText.shop_bag_ui("bag_page.build_keepsake_controls_4") % [eq_ids.size(), max_eq], false, GameText.shop_bag_ui("bag_page.build_keepsake_controls_5"), Callable())
+		_set_seal(GameText.shop_bag_ui("bag_page.build_keepsake_controls_4") % [eq_ids.size(), max_eq], false, Callable())
 
 
 func _build_material_controls(slot: Dictionary) -> void:
 	var mid := String(slot.id)
-	var qty := int(slot.qty)
-	var unit_sell := int(slot.get("sell_unit", 0))
 	if mid == "metal":
 		var l := Label.new()
-		l.text = GameText.shop_bag_ui("bag_page.build_material_controls.l_text")
+		UI.set_copy(l, GameText.shop_bag_ui("bag_page.build_material_controls.l_text"))
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		Typography.apply(l, &"caption")
 		l.add_theme_color_override("font_color", UI.MUTED)
 		washi_body.add_child(l)
-		_set_seal(GameText.shop_bag_ui("bag_page.build_material_controls"), false, CopyCatalog.BAG["mithril_no_shop"], Callable())
+		_set_seal(GameText.shop_bag_ui("bag_page.build_material_controls"), false, Callable())
 	else:
-		_set_seal(GameText.shop_bag_ui("bag_page.build_material_controls_2"), true, GameText.shop_bag_ui("bag_page.build_material_controls_3"), func():
+		_set_seal(GameText.shop_bag_ui("bag_page.build_material_controls_2"), true, func():
 			sound_requested.emit("paper")
 			forge_requested.emit("smelt"))
-		if qty > 0 and unit_sell > 0:
-			quick_sell_btn.visible = true
-			var sell_n := mini(5, qty)
-			var armed := (_sell_armed_key == String(slot.key))
-			quick_sell_btn.text = GameText.shop_bag_ui("bag_page.build_material_controls.quick_sell_btn_text") % sell_n if armed else (GameText.shop_bag_ui("bag_page.build_material_controls.quick_sell_btn_text_2") % [sell_n, sell_n * unit_sell])
-			ForgeButtons.style_quiet_salvage(quick_sell_btn, armed)
 
 
 func _build_inscription_controls(slot: Dictionary) -> void:
 	var uid := int(slot.uid)
 	var cur_owner := String(slot.get("owner", ""))
 	var owner_locked := bool(slot.get("owner_locked", false))
-
-	var lbl := Label.new()
-	lbl.text = GameText.shop_bag_ui("bag_page.build_inscription_controls.lbl_text")
-	Typography.apply(lbl, &"caption")
-	lbl.add_theme_color_override("font_color", UI.MUTED)
-	washi_body.add_child(lbl)
 
 	var flow := HFlowContainer.new()
 	flow.add_theme_constant_override("h_separation", 6)
@@ -1463,9 +1423,12 @@ func _build_inscription_controls(slot: Dictionary) -> void:
 				stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_keepsake_controls_3"))
 				bag_action_requested.emit("forge_equip_inscription", "%d@%s" % [uid, tid]))
 		flow.add_child(slip)
-	washi_body.add_child(flow)
+	if flow.get_child_count() > 0:
+		washi_body.add_child(flow)
+	else:
+		flow.free()
 
-	_set_seal(GameText.shop_bag_ui("bag_page.build_inscription_controls"), true, CopyCatalog.BAG["inscription_usage_note"], func():
+	_set_seal(GameText.shop_bag_ui("bag_page.build_inscription_controls"), true, func():
 		sound_requested.emit("paper")
 		forge_requested.emit("inscriptions"))
 
@@ -1473,7 +1436,7 @@ func _build_inscription_controls(slot: Dictionary) -> void:
 func _build_oil_controls(slot: Dictionary) -> void:
 	var oid := String(slot.id)
 	var lbl := Label.new()
-	lbl.text = GameText.shop_bag_ui("bag_page.build_oil_controls.lbl_text")
+	UI.set_copy(lbl, GameText.shop_bag_ui("bag_page.build_oil_controls.lbl_text"))
 	Typography.apply(lbl, &"caption")
 	lbl.add_theme_color_override("font_color", UI.MUTED)
 	washi_body.add_child(lbl)
@@ -1513,38 +1476,63 @@ func _build_oil_controls(slot: Dictionary) -> void:
 		tr.add_child(UI.texture_rect(UIIcons.team_banner(t, 22), 22))
 
 		var tc := VBoxContainer.new()
+		tc.add_theme_constant_override("separation", 2)
 		tc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tc.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		tc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var th := Label.new()
-		th.text = String(to.get("label", Glossary.team_name(t)))
+		UI.set_copy(th, String(to.get("label", Glossary.team_name(t))))
 		th.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		Typography.apply(th, &"heading")
-		th.add_theme_font_size_override("font_size", 12)
+		Typography.apply(th, &"heading", 12)
 		th.add_theme_color_override("font_color", UI.INK)
 		tc.add_child(th)
 		var ts := Label.new()
-		ts.text = (GameText.shop_bag_ui("bag_page.build_oil_controls.ts_text") % [active_name.left(2), charges]) if has_oil else GameText.shop_bag_ui("bag_page.build_oil_controls.ts_text_2")
+		UI.set_copy(ts, (GameText.shop_bag_ui("bag_page.build_oil_controls.ts_text") % [active_name.left(2), charges]) if has_oil else GameText.shop_bag_ui("bag_page.build_oil_controls.ts_text_2"))
 		ts.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		Typography.apply(ts, &"caption")
-		ts.add_theme_font_size_override("font_size", 11)
+		Typography.apply(ts, &"caption", 11)
 		ts.add_theme_color_override("font_color", UI.GREEN if has_oil else UI.MUTED)
 		tc.add_child(ts)
 		tr.add_child(tc)
 		team_row.add_child(tbtn)
 	washi_body.add_child(team_row)
 
-	_set_seal(GameText.shop_bag_ui("bag_page.build_oil_controls_2"), true, CopyCatalog.BAG["oil_refill_tip"], func():
+	_set_seal(GameText.shop_bag_ui("bag_page.build_oil_controls_2"), true, func():
 		sound_requested.emit("paper")
 		forge_requested.emit("oils"))
 
 
+func _quick_sell_quantity(slot: Dictionary) -> int:
+	if not bool(slot.get("sellable", false)) or int(slot.get("sell_unit", 0)) <= 0:
+		return 0
+	return mini(int(slot.qty), 5 if String(slot.kind) == "material" else 1)
+
+
+func _update_quick_sell(slot: Dictionary) -> void:
+	var qty := _quick_sell_quantity(slot)
+	var unit := int(slot.get("sell_unit", 0))
+	if _sell_armed_key == String(slot.key) and (_sell_armed_qty != qty or _sell_armed_unit != unit):
+		_sell_armed_key = ""
+	quick_sell_btn.visible = qty > 0
+	if not quick_sell_btn.visible:
+		return
+	if _sell_armed_key == String(slot.key):
+		ForgeButtons.style_quiet_salvage(quick_sell_btn, true)
+		quick_sell_btn.icon = null
+		UI.set_copy(quick_sell_btn, GameText.shop_bag_ui("bag_page.quick_sell.confirm") % qty)
+	else:
+		CraftButtons.style_wood_redirect(quick_sell_btn)
+		var caption := GameText.shop_bag_ui("bag_page.quick_sell.action") % qty
+		UI.set_copy(quick_sell_btn, CopyFormat.meta(caption, "+%d" % (qty * unit)))
+		UI.button_icon(quick_sell_btn, UI.resource_symbol("gold"), 12, &"dark")
+
+
 func _on_quick_sell_pressed() -> void:
 	var slot := _find_selected()
-	if slot.is_empty():
+	var qty := _quick_sell_quantity(slot)
+	if qty <= 0:
 		return
 	var skey := String(slot.key)
-	if _sell_armed_key == skey:
+	if _sell_armed_key == skey and _sell_armed_qty == qty and _sell_armed_unit == int(slot.sell_unit):
 		_sell_armed_key = ""
 		_sell_timer = 0.0
 		set_process(false)
@@ -1554,24 +1542,23 @@ func _on_quick_sell_pressed() -> void:
 		if kind == "item":
 			bag_action_requested.emit("shop_sell_item", "%s@1" % String(slot.id))
 		elif kind == "material":
-			var sell_n := mini(5, int(slot.qty))
-			bag_action_requested.emit("shop_sell_material", "%s@%d" % [String(slot.id), sell_n])
+			bag_action_requested.emit("shop_sell_material", "%s@%d" % [String(slot.id), qty])
 		elif kind == "inscription":
 			bag_action_requested.emit("shop_sell_inscription", str(int(slot.uid)))
 	else:
 		_sell_armed_key = skey
+		_sell_armed_qty = qty
+		_sell_armed_unit = int(slot.sell_unit)
 		_sell_timer = 2.6
 		set_process(true)
 		sound_requested.emit("abacus_clack")
 		_rebuild_detail()
 
 
-func _set_seal(label: String, enabled: bool, note: String, cb: Callable) -> void:
+func _set_seal(label: String, enabled: bool, cb: Callable) -> void:
 	UI.set_copy(primary_seal_btn, label)
 	primary_seal_btn.disabled = not enabled
 	_primary_cb = cb if enabled else Callable()
-	ledge_note.text = note
-	ledge_note.visible = not note.is_empty()
 
 
 func _rule() -> ColorRect:

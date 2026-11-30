@@ -5,14 +5,14 @@ const Typography = preload("res://scripts/views/shared/typography.gd")
 
 static func draw_name(ov: Control, foot: Vector2, label_txt: String, asleep := false) -> void:
 	var font := Typography.CAPTION
-	var tw := font.get_string_size(label_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+	var tw := Typography.text_width(font, label_txt, 11)
 	var pw := tw + 16.0
 	var px := clampf(floorf(foot.x - pw * 0.5), 10.0, maxf(10.0, ov.size.x - pw - 10.0))
 	var pr := Rect2(px, floorf(foot.y + 4.0), pw, 18.0)
 	ov.draw_rect(Rect2(pr.position + Vector2(0, 2), pr.size), Color(0.05, 0.03, 0.02, 0.24))
 	ov.draw_rect(pr, Color("202536e8") if asleep else Color("302016e8"))
 	ov.draw_rect(Rect2(pr.position.x + 2.0, pr.end.y - 1.5, pr.size.x - 4.0, 1.5), Color("7b9cd0", 0.75) if asleep else Color("d9ad52", 0.75))
-	ov.draw_string(font, Vector2(pr.position.x + 8.0, pr.position.y + 13.0), label_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("f7ecd4"))
+	Typography.draw_text(ov, font, Vector2(pr.position.x + 8.0, pr.position.y + 13.0), label_txt, 11, Color("f7ecd4"))
 
 
 static func draw_speech(ov: Control, foot: Vector2, txt: String, height: float, fade := 1.0, heart := false) -> void:

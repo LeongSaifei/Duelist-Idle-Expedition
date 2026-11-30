@@ -239,7 +239,7 @@ static func _build_settlement(host: Control) -> void:
 	host.settle_curio_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	host.settle_curio_btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	host.settle_curio_btn.add_theme_constant_override("icon_max_width", 22)
-	host.settle_curio_btn.add_theme_constant_override("h_separation", 6)
+	host.settle_curio_btn.add_theme_constant_override("h_separation", UI.Typography.inline_gap(12))
 	host.settle_curio_btn.add_theme_font_override("font", UI.Typography.HEADING)
 	host.settle_curio_btn.add_theme_font_size_override("font_size", 12)
 	host.settle_curio_btn.add_theme_color_override("font_color", UI.SEAL)
@@ -282,7 +282,7 @@ static func _build_settlement(host: Control) -> void:
 
 	host.settle_codex_button = Button.new()
 	host.settle_codex_button.name = "SettleCodexNotice"
-	host.settle_codex_button.text = ""
+	UI.set_copy(host.settle_codex_button, "")
 	host.settle_codex_button.custom_minimum_size = Vector2(34, 34)
 	host.settle_codex_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	host.settle_codex_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -569,7 +569,7 @@ static func _show_settlement(host: Control, data: Dictionary) -> void:
 	var defeat_reason  := str(data.get("defeat_reason", ""))
 	var team  := str(data.get("team_label", ""))
 	var show_team  = (int(data.get("team", 0)) > 0 or bool(host._last_snapshot.get("dual_active", false))) and not team.is_empty()
-	host.settle_title.text = GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_title_text") if mutual else (GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_title_text_2") if won else GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_title_text_3"))
+	UI.set_copy(host.settle_title, GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_title_text") if mutual else (GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_title_text_2") if won else GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_title_text_3")))
 	if host.settle_seal is TriumphBanner:
 		var seal_glyph  := GameText.battle_ui("expedition_report_presenter.show_settlement.seal_glyph") if mutual else (GameText.battle_ui("expedition_report_presenter.show_settlement.seal_glyph_2") if won else GameText.battle_ui("expedition_report_presenter.show_settlement.seal_glyph_3"))
 		var banner_headline  := GameText.battle_ui("expedition_report_presenter.show_settlement.banner_headline") if mutual else ((GameText.battle_ui("expedition_report_presenter.show_settlement.banner_headline_2") if first else GameText.battle_ui("expedition_report_presenter.show_settlement.banner_headline_3")) if won else GameText.battle_ui("expedition_report_presenter.show_settlement.banner_headline_4"))
@@ -578,17 +578,17 @@ static func _show_settlement(host: Control, data: Dictionary) -> void:
 	if host.settle_scroll_paper != null:
 		host.settle_scroll_paper.queue_redraw()
 
-	host.settle_stage.text = (CopyFormat.meta(team, host.stage_label.text)) if show_team else host.stage_label.text
+	UI.set_copy(host.settle_stage, (CopyFormat.meta(team, host.stage_label.text)) if show_team else host.stage_label.text)
 	# 胜利已通关不啰嗦重复显示 3/3；仅失利未打满波次时提示进度
 	host.settle_wave.visible = (not won) and int(data.get("waves", 0)) > 1
-	host.settle_wave.text = GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_wave_text") % [int(data.get("wave", 0)), int(data.get("waves", 0))]
-	host.settle_time.text = "%ds" % int(data.get("seconds", 0))
+	UI.set_copy(host.settle_wave, GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_wave_text") % [int(data.get("wave", 0)), int(data.get("waves", 0))])
+	UI.set_copy(host.settle_time, "%ds" % int(data.get("seconds", 0)))
 	host.settle_no_loot.visible = false
 	host.settle_loot.visible = won
 	if host.settle_loot_tray != null:
 		host.settle_loot_tray.visible = won
 	var notice  := str(data.get("unlock_notice", ""))
-	host.settle_unlock.text = notice
+	UI.set_copy(host.settle_unlock, notice)
 	host.settle_unlock.visible = won and not notice.is_empty()
 	var ustats: Array = data.get("unit_stats", [])
 	if won:
@@ -617,19 +617,19 @@ static func _show_settlement(host: Control, data: Dictionary) -> void:
 			host.settle_curio_btn.visible = has_curio
 			if has_curio:
 				host.settle_curio_btn.icon = UIIcons.item_at(cid, 22)
-				host.settle_curio_btn.text = "%s%s" % [cname if not cname.is_empty() else cid, GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_curio_btn_text") if cnew else ""]
+				UI.set_copy(host.settle_curio_btn, "%s%s" % [cname if not cname.is_empty() else cid, GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_curio_btn_text") if cnew else ""])
 		if first:
-			host.settle_note.text = GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_note_text") if int(data.get("metals_overflow", 0)) > 0 else GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_note_text_2")
+			UI.set_copy(host.settle_note, GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_note_text") if int(data.get("metals_overflow", 0)) > 0 else GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_note_text_2"))
 		else:
 			var pct  := int(round(float(data.get("rate", 1.0)) * 100.0))
-			host.settle_note.text = GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_note_text_3") % pct
+			UI.set_copy(host.settle_note, GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_note_text_3") % pct)
 	else:
 		host._settle_curio_id = ""
 		if host.settle_bonus_lbl != null:
 			host.settle_bonus_lbl.visible = false
 		if host.settle_curio_btn != null:
 			host.settle_curio_btn.visible = false
-		host.settle_note.text = _diagnose_defeat(host, defeat_reason, ustats)
+		UI.set_copy(host.settle_note, _diagnose_defeat(host, defeat_reason, ustats))
 	# 首捷横批已明示首通且未溢出秘银时，不再在卷首重复露出「首通」二字（仍保留 text 供测试与悬停读取）
 	var hide_dup_first  := won and first and int(data.get("metals_overflow", 0)) <= 0
 	host.settle_note.visible = (not host.settle_note.text.is_empty()) and (not hide_dup_first)
@@ -638,7 +638,7 @@ static func _show_settlement(host: Control, data: Dictionary) -> void:
 	var auto  := bool(data.get("auto", false))
 	var left  := int(data.get("countdown", delay))
 	# 自动倒计时直接并入主按钮，彻底取消左下角孤立小字
-	host.settle_hint.text = ""
+	UI.set_copy(host.settle_hint, "")
 	host.settle_hint.visible = false
 	# 底栏严格收敛至最多 3 枚极简短词按钮：
 	# 失利：舆图 | 调阵 | 整备；胜利首通有下关：舆图 | 调阵 | 下一关；其余胜利：舆图 | 调阵 | 再战
@@ -685,13 +685,13 @@ static func _show_settlement(host: Control, data: Dictionary) -> void:
 			if not label.is_empty() and not names.has(label):
 				names.append(label)
 		var shown  := names[0] if names.size() == 1 else (GameText.battle_ui("expedition_report_presenter.show_settlement_5") % [names[0], names.size()]) if not names.is_empty() else ""
-		host.settle_codex_button.text = ""
+		UI.set_copy(host.settle_codex_button, "")
 		host.settle_codex_button.accessibility_name = CopyFormat.meta(GameText.battle_ui("expedition_report_presenter.show_settlement.codex_accessibility"), shown)
 		host.settle_codex_button.visible = not host._settle_codex_id.is_empty()
 	else:
 		host.settle_codex_button.hide()
-	host.settle_next_button.text = (GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_next_button_text") % left) if (auto and bool(data.get("auto_next", false))) else GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_next_button")
-	host.settle_retry_button.text = (GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_retry_button_text") % left) if (auto and won and not bool(data.get("auto_next", false))) else GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_retry_button")
+	UI.set_copy(host.settle_next_button, (GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_next_button_text") % left) if (auto and bool(data.get("auto_next", false))) else GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_next_button"))
+	UI.set_copy(host.settle_retry_button, (GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_retry_button_text") % left) if (auto and won and not bool(data.get("auto_next", false))) else GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_retry_button"))
 
 
 static func _paper_label(host: Control, text: String, font_size: int, color: Color) -> Label:
@@ -757,7 +757,7 @@ static func _populate_settlement_stats(host: Control, unit_stats: Array, won: bo
 
 static func _label(host: Control, text: String, font_size: int) -> Label:
 	var label  := Label.new()
-	label.text = text
+	UI.set_copy(label, text)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.add_theme_font_size_override("font_size", font_size)
 	return label
@@ -765,7 +765,7 @@ static func _label(host: Control, text: String, font_size: int) -> Label:
 
 static func _button(host: Control, text: String, callback: Callable) -> Button:
 	var button  := Button.new()
-	button.text = text
+	UI.set_copy(button, text)
 	button.custom_minimum_size.y = 32
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.pressed.connect(callback)

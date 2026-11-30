@@ -217,7 +217,7 @@ func configure(library: RefCounted, id: String, volume: String, title_text: Stri
 			_visual_loaded_id = id
 
 	# 未识只落极轻的汉字拓号（〇柒），彻底杜绝 8 张卡反复写「未识」的啰嗦
-	caption.text = format_cn_serial(plate_index) if masked else title_text
+	UI.set_copy(caption, format_cn_serial(plate_index) if masked else title_text)
 	var cap_col := Color("a59882") if masked else (UI.MUTED if is_upcoming else UI.INK)
 	caption.add_theme_color_override("font_color", cap_col)
 
@@ -357,21 +357,21 @@ func _draw_plate_craft() -> void:
 		if _craft_tier == "unseen":
 			plate_craft.draw_rect(seal_rect, Color("8e7448", 0.24))
 			var f := Typography.CAPTION
-			plate_craft.draw_string(f, seal_rect.position + Vector2(2.5, 10.5), GameText.codex_ui("codex_card.draw_plate_craft"), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("856b40", 0.72))
+			Typography.draw_text(plate_craft, f, seal_rect.position + Vector2(2.5, 10.5), GameText.codex_ui("codex_card.draw_plate_craft"), 9, Color("856b40", 0.72))
 		else:
 			plate_craft.draw_rect(seal_rect, Color("a64232", 0.88))
 			plate_craft.draw_rect(Rect2(seal_rect.position + Vector2(1.0, 1.0), seal_rect.size - Vector2(2.0, 2.0)), Color("f0cf7d", 0.22), false, 1.0)
 			var f := Typography.CAPTION
-			plate_craft.draw_string(f, seal_rect.position + Vector2(2.5, 10.5), GameText.codex_ui("codex_card.draw_plate_craft"), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("fbf3df"))
+			Typography.draw_text(plate_craft, f, seal_rect.position + Vector2(2.5, 10.5), GameText.codex_ui("codex_card.draw_plate_craft"), 9, Color("fbf3df"))
 
 
 func _clear_tag() -> void:
-	state_label.text = ""
+	UI.set_copy(state_label, "")
 	state_tag.hide()
 
 
 func _set_tag(text: String, bg: String, fg: String) -> void:
-	state_label.text = text
+	UI.set_copy(state_label, text)
 	state_label.add_theme_color_override("font_color", Color(fg))
 	var style := UI.flat_box({
 		"bg_color": Color(bg, 0.88),
@@ -439,7 +439,7 @@ func _arrange() -> void:
 	caption.size = Vector2(maxf(1.0, body.size.x - 10), caption_height)
 	var font: Font = caption.get_theme_font("font")
 	var font_size := 12
-	while font_size > 10 and font.get_string_size(caption.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > caption.size.x:
+	while font_size > 10 and Typography.text_width(font, caption.text, font_size) > caption.size.x:
 		font_size -= 1
 	if caption.get_theme_font_size("font_size") != font_size:
 		caption.add_theme_font_size_override("font_size", font_size)

@@ -472,7 +472,7 @@ export function editPerson({ record, draft, schema, section, changed, api }) {
       for (const [k, v] of Object.entries(draft.archetype))
         edit(
           f,
-          k === "skill" ? "职业招式名" : k === "role" ? "职业部署定位" : title(k),
+          k === "skill" ? "职业招式名" : title(k),
           v,
           (n) => {
             draft.archetype[k] = n;

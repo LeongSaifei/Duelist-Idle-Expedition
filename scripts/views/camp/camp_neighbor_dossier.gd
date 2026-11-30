@@ -400,8 +400,8 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 	_crest_char = String(CREST_GLYPHS.get(npc_id, GameText.npc_interactions("camp_neighbor_dossier.crest_char")))
 	_crest_canvas.queue_redraw()
 
-	_name_label.text = String(info.get("name", ""))
-	_sub_label.text = String(info.get("title", ""))
+	UI.set_copy(_name_label, String(info.get("name", "")))
+	UI.set_copy(_sub_label, String(info.get("title", "")))
 
 	var pts := int(info.get("bond", 0))
 	_bond_level = clampi(int(info.get("bond_level", 0)), 0, 5)
@@ -410,7 +410,7 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 	var is_max := bool(info.get("bond_max", false))
 	_bond_frac = 1.0 if is_max else clampf(float(pts - fl) / float(maxi(1, nxt - fl)), 0.0, 1.0)
 	_bond_title_label.set_level(_bond_level, String(info.get("bond_title", GameText.npc_interactions("camp_neighbor_dossier.present_neighbor.bond_title_label_text"))))
-	_bond_rank_sub.text = ""
+	UI.set_copy(_bond_rank_sub, "")
 	_bond_rank_sub.hide()
 	_seals_canvas.queue_redraw()
 
@@ -562,7 +562,7 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 	# Quiet single-line whereabouts stamp on the calling card (no verbose multi-line tooltip essay!)
 	var v_lbl := String(sched.get("venue_label", CampNpcs.venue_label("veranda")))
 	var v_act := String(sched.get("activity", GameText.npc_interactions("camp_npcs.current_schedule_for.activity")))
-	_footer_hint.text = (GameText.npc_interactions("camp_neighbor_dossier.present_neighbor.footer_hint_text") % v_lbl) if asleep else (GameText.npc_interactions("camp_neighbor_dossier.present_neighbor.footer_hint_text_2") % [v_lbl, v_act])
+	UI.set_copy(_footer_hint, (GameText.npc_interactions("camp_neighbor_dossier.present_neighbor.footer_hint_text") % v_lbl) if asleep else (GameText.npc_interactions("camp_neighbor_dossier.present_neighbor.footer_hint_text_2") % [v_lbl, v_act]))
 
 	_layout_table_zones()
 	if is_instance_valid(_hover_overlay):
@@ -679,8 +679,8 @@ func _draw_hanko_crest() -> void:
 	_crest_canvas.draw_rect(Rect2(r.end.x - 4.0, r.position.y + 3.0, 1.0, r.size.y - 6.0), in_col)
 	var font := Typography.HEADING
 	if font != null:
-		var tw := font.get_string_size(_crest_char, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-		_crest_canvas.draw_string(font, Vector2(floorf(s.x * 0.5 - tw * 0.5), floorf(s.y * 0.5 + 5.0)), _crest_char, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, IVORY)
+		var tw := Typography.text_width(font, _crest_char, 13)
+		Typography.draw_text(_crest_canvas, font, Vector2(floorf(s.x * 0.5 - tw * 0.5), floorf(s.y * 0.5 + 5.0)), _crest_char, 13, IVORY)
 
 
 func _draw_bond_seals() -> void:

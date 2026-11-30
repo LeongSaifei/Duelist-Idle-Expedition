@@ -1,6 +1,8 @@
 @tool
 extends Control
 const CourtyardLabels = preload("res://scripts/views/camp/camp_courtyard_labels.gd")
+
+const UI = preload("res://scripts/views/shared/ui_theme.gd")
 ## Full-screen interactive 3-building pixel-art Camp Courtyard:
 ## - Left: 5-tier Procedural Kura Storehouse (土藏库房) with openable vault doors, glowing vents & lanterns
 ## - Center: 5-tier Procedural Main Headquarters Hall (主殿, Lv.1..39) with sliding shoji doors, wind-swaying
@@ -1386,7 +1388,7 @@ func _draw_blueprint_annotations(ov: Control, house: Control, fy: float) -> void
 			ov.draw_circle(pt, 5.0, Color(0.95, 0.38, 0.28, 0.24))
 			ov.draw_circle(pt, 2.5, verm)
 	var fnt: Font = preload("res://scripts/views/shared/typography.gd").CAPTION
-	ov.draw_string(fnt, Vector2(mx + 20.0, my + 26.0), GameText.camp_ui("camp_overview_art.draw_blueprint_annotations"), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.88, 0.96, 1.0, 0.94))
+	UI.Typography.draw_text(ov, fnt, Vector2(mx + 20.0, my + 26.0), GameText.camp_ui("camp_overview_art.draw_blueprint_annotations"), 12, Color(0.88, 0.96, 1.0, 0.94))
 	var scale_txt := "1:100"
-	var stw := fnt.get_string_size(scale_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-	ov.draw_string(fnt, Vector2(mx + mat_w - stw - 20.0, my + 26.0), scale_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.74, 0.89, 0.98, 0.78))
+	var stw := UI.Typography.text_width(fnt, scale_txt, 11)
+	UI.Typography.draw_text(ov, fnt, Vector2(mx + mat_w - stw - 20.0, my + 26.0), scale_txt, 11, Color(0.74, 0.89, 0.98, 0.78))

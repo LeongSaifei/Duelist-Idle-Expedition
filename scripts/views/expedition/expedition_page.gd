@@ -311,7 +311,7 @@ func _refresh_chapter_bar() -> void:
 	_chapter_total = maxi(1, int(active_info.get("total", 5)))
 	_chapter_region_count = summary.size()
 	var unlocked := bool(active_info.get("unlocked", true))
-	chapter_label.text = str(active_info.get("region_name", ""))
+	UI.set_copy(chapter_label, str(active_info.get("region_name", "")))
 	if chapter_crest != null:
 		chapter_crest.texture = UIIcons.region_crest(_chapter_region_idx, 30, unlocked)
 	if chapter_beads != null:
@@ -432,8 +432,11 @@ func _on_tab_viewed(index: int) -> void:
 		if String(cur_snap.get("phase", "")) == "deploy":
 			deployment_cancel_requested.emit()
 			return
-	# 点了一个已经没有战场的队（比如刚结算完返回地图）：退回地图，不要显示空战场。
-	viewing_team = index if index < 0 or team_snaps.has(index) else -1
+	# 切换前队伍可能已返回舆图。
+	_show_team_view(index if team_snaps.has(index) else -1)
+
+func _show_team_view(index: int) -> void:
+	viewing_team = index
 	if viewing_team >= 0:
 		_set_selected_team(viewing_team, false)
 	_refresh_tabs()
@@ -446,6 +449,13 @@ func focus_team(index: int) -> void:
 	if not team_snaps.has(index):
 		return
 	_on_tab_viewed(index)
+
+func view_team_from_camp(index: int) -> void:
+	if TeamStatus.kind(team_snaps.get(index, {})) == TeamStatus.Kind.IDLE:
+		_show_team_view(-1)
+		_set_selected_team(index, true)
+	else:
+		_show_team_view(index)
 
 func _set_selected_team(index: int, announce: bool) -> void:
 	var next_team := clampi(index, 0, Data.EXPEDITION_TEAMS - 1)
@@ -558,13 +568,13 @@ func _show_stage() -> void:
 		war_letter.visible = not entry.is_empty()
 	if war_letter_badge != null:
 		if not previewing and bool(entry.get("duel", false)):
-			war_letter_badge.text = GameText.battle_ui("expedition_page.show_stage.war_letter_badge_text")
+			UI.set_copy(war_letter_badge, GameText.battle_ui("expedition_page.show_stage.war_letter_badge_text"))
 			war_letter_badge.visible = true
 		else:
-			war_letter_badge.text = ""
+			UI.set_copy(war_letter_badge, "")
 			war_letter_badge.visible = false
-	stage_name.text = str(entry.get("label", GameText.battle_ui("expedition_page.show_stage.stage_name_text")))
-	stage_seal.text = str(entry.get("terrain_name", ""))
+	UI.set_copy(stage_name, str(entry.get("label", GameText.battle_ui("expedition_page.show_stage.stage_name_text"))))
+	UI.set_copy(stage_seal, str(entry.get("terrain_name", "")))
 	# 地形直见于地图画面，关札内隐藏冗余地形名
 	stage_seal.visible = false
 	wave_count.visible = not entry.is_empty()
@@ -573,13 +583,13 @@ func _show_stage() -> void:
 	_refresh_enemy_strip(entry)
 	if entry.is_empty():
 		UI.button_icon(start_button, "start", 18)
-		stage_seal.text = ""
+		UI.set_copy(stage_seal, "")
 		reward_label.set_value("")
-		start_button.text = GameText.battle_ui("expedition_page.show_stage.start_button_text")
+		UI.set_copy(start_button, GameText.battle_ui("expedition_page.show_stage.start_button_text"))
 		_start_button_mode = "start"
 		_refresh_start_button_theme()
 		return
-	wave_count.text = GameText.battle_ui("expedition_page.show_stage.wave_count_text") % int(entry.get("waves", 1))
+	UI.set_copy(wave_count, GameText.battle_ui("expedition_page.show_stage.wave_count_text") % int(entry.get("waves", 1)))
 	var cleared := bool(entry.get("cleared", false))
 	if not reward.is_empty():
 		var amounts := {"gold": int(reward.get("gold", 0)), "wood": int(reward.get("wood", 0))}
@@ -590,19 +600,19 @@ func _show_stage() -> void:
 		status.hide()
 		_start_button_mode = "occupied"
 		match assignment.state:
-			"battle": start_button.text = GameText.battle_ui("expedition_page.occupied.battle")
-			"deploy": start_button.text = GameText.battle_ui("expedition_page.occupied.deploy")
-			"countdown": start_button.text = GameText.battle_ui("expedition_page.occupied.countdown")
+			"battle": UI.set_copy(start_button, GameText.battle_ui("expedition_page.occupied.battle"))
+			"deploy": UI.set_copy(start_button, GameText.battle_ui("expedition_page.occupied.deploy"))
+			"countdown": UI.set_copy(start_button, GameText.battle_ui("expedition_page.occupied.countdown"))
 		_refresh_start_button_theme()
 	elif previewing:
 		status.hide()
 		UI.button_icon(start_button, "start", 18)
-		start_button.text = GameText.battle_ui("expedition_page.show_stage.start_button_text_2")
+		UI.set_copy(start_button, GameText.battle_ui("expedition_page.show_stage.start_button_text_2"))
 		_start_button_mode = "retry"
 		_refresh_start_button_theme()
 	else:
 		status.visible = not status.text.is_empty()
-		start_button.text = GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_retry_button") if cleared else GameText.battle_ui("expedition_dual_roster.build.act_badge_text")
+		UI.set_copy(start_button, GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_retry_button") if cleared else GameText.battle_ui("expedition_dual_roster.build.act_badge_text"))
 		UI.button_icon(start_button, "retry" if cleared else "start", 18)
 		_start_button_mode = "retry" if cleared else "start"
 		_refresh_start_button_theme()
@@ -837,8 +847,8 @@ func _build_maintenance() -> void:
 	maintenance_banner.add_theme_stylebox_override("panel",UI.ornament("fdf3e2","c9a25e",10))
 	full_view.add_child(maintenance_banner);full_view.move_child(maintenance_banner,0)
 	var column:=VBoxContainer.new();maintenance_banner.add_child(column)
-	var title:=Label.new();title.text=GameText.battle_ui("expedition_page.build_maintenance.title_text");title.add_theme_font_size_override("font_size",17);column.add_child(title)
-	var body:=Label.new();body.text=CopyCatalog.EXPEDITION["stage_locked_hint"];body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;body.add_theme_constant_override("line_spacing",4);column.add_child(body)
+	var title:=Label.new();UI.set_copy(title, GameText.battle_ui("expedition_page.build_maintenance.title_text"));title.add_theme_font_size_override("font_size",17);column.add_child(title)
+	var body:=Label.new();UI.set_copy(body, CopyCatalog.EXPEDITION["stage_locked_hint"]);body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;body.add_theme_constant_override("line_spacing",4);column.add_child(body)
 func set_maintenance(enabled: bool) -> void:
 	maintenance_mode=enabled;maintenance_banner.visible=enabled
 	_refresh_maintenance_layout()
@@ -878,7 +888,7 @@ func _render_preparation() -> void:
 	var data: Dictionary = team_prep.get(selected_team, {
 		"stage":GameText.battle_ui("expedition_module.preparation.stage"),"team":GameText.battle_ui("expedition_module.preparation.team"),"valid":false,
 		"reason":GameText.battle_ui("expedition_page.render_preparation.reason") if provider_available else GameText.battle_ui("expedition_module.preparation.reason")})
-	stage_summary.text=str(data.stage);team_summary.text=str(data.team)
+	UI.set_copy(stage_summary, str(data.stage));UI.set_copy(team_summary, str(data.team))
 	selection_valid=bool(data.valid)
 	UI.set_copy(status, str(data.reason))
 	status.visible = _locked_preview.is_empty() and not selection_valid and dashboard.visible and not _selected_details.is_empty()
@@ -971,8 +981,8 @@ func _draw_charm_slip() -> void:
 		return
 	var title := CopyFormat.meta(String(_active_charm_data.get("npc_name", "")), String(_active_charm_data.get("title", GameText.battle_ui("expedition_page.draw_charm_slip.title"))))
 	var desc := String(_active_charm_data.get("summary", ""))
-	var w1 := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-	var w2 := font.get_string_size(desc, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+	var w1 := UI.Typography.text_width(font, title, 11)
+	var w2 := UI.Typography.text_width(font, desc, 10)
 	var bw := maxf(w1, w2) + 20.0
 	var bh := 38.0
 	var bx := -bw - 6.0
@@ -982,8 +992,8 @@ func _draw_charm_slip() -> void:
 	_charm_slip.draw_rect(Rect2(bx + 2.0, by, bw - 4.0, bh), paper)
 	_charm_slip.draw_rect(Rect2(bx, by + 2.0, bw, bh - 4.0), paper)
 	_charm_slip.draw_rect(Rect2(bx + 2.0, by, bw - 4.0, 2.0), Color("d9ad52"))
-	_charm_slip.draw_string(font, Vector2(bx + 10.0, by + 16.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("34291f"))
-	_charm_slip.draw_string(font, Vector2(bx + 10.0, by + 31.0), desc, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("73624e"))
+	UI.Typography.draw_text(_charm_slip, font, Vector2(bx + 10.0, by + 16.0), title, 11, Color("34291f"))
+	UI.Typography.draw_text(_charm_slip, font, Vector2(bx + 10.0, by + 31.0), desc, 10, Color("73624e"))
 func _selected_team_locked() -> bool:
 	var teams: Array = _projection.get("teams", [])
 	return selected_team < teams.size() and bool(teams[selected_team].get("locked", false))

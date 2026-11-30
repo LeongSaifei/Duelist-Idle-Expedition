@@ -892,7 +892,7 @@ static func _draw_damage_popups(host: Control, canvas: CanvasItem, cell: Vector2
 		var punch  := roundi((4.5 if lethal else 3.5) * maxf(0.0, 1.0 - t / 0.16)) if heavy else 0
 		var fsize  := (16 + punch) if lethal else ((14 + punch) if heavy else 11)
 		var used_font  := bold_font if (heavy or lethal) else font
-		var tw  := used_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
+		var tw  := UI.Typography.text_width(used_font, text, fsize)
 		var badge_w  := 16.0 if (lethal and not ally_hit) else 0.0
 		var box_w  := tw + badge_w + 4.0
 		var box_h  := float(fsize) + 4.0
@@ -969,11 +969,11 @@ static func _draw_damage_popups(host: Control, canvas: CanvasItem, cell: Vector2
 			var spark_col  := Color("ffcb78", spark_a) if lethal else Color("fff2bd", spark_a)
 			canvas.draw_rect(Rect2(at + Vector2(-spread, -float(fsize) * 0.62), Vector2(2, 2)), spark_col)
 			canvas.draw_rect(Rect2(at + Vector2(tw + spread - 2.0, -float(fsize) * 0.36), Vector2(2, 2)), Color("f2a858", spark_a))
-		canvas.draw_string(used_font, at + Vector2(1, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, shadow)
-		canvas.draw_string(used_font, at + Vector2(-1, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, shadow)
-		canvas.draw_string(used_font, at + Vector2(0, 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, shadow)
-		canvas.draw_string(used_font, at + Vector2(0, -1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, shadow)
-		canvas.draw_string(used_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, fill)
+		UI.Typography.draw_text(canvas, used_font, at + Vector2(1, 0), text, fsize, shadow)
+		UI.Typography.draw_text(canvas, used_font, at + Vector2(-1, 0), text, fsize, shadow)
+		UI.Typography.draw_text(canvas, used_font, at + Vector2(0, 1), text, fsize, shadow)
+		UI.Typography.draw_text(canvas, used_font, at + Vector2(0, -1), text, fsize, shadow)
+		UI.Typography.draw_text(canvas, used_font, at, text, fsize, fill)
 		# 对敌终结击杀：数字右侧落一枚克制朱砂像素小印「破」
 		if lethal and not ally_hit:
 			var bx  := roundf(at.x + tw + 3.0)
@@ -981,7 +981,7 @@ static func _draw_damage_popups(host: Control, canvas: CanvasItem, cell: Vector2
 			canvas.draw_rect(Rect2(bx, by + 1.0, 13.0, 13.0), Color("1f140d", vis_a * 0.45))
 			canvas.draw_rect(Rect2(bx, by, 13.0, 13.0), Color("b83c2b", vis_a * 0.94))
 			canvas.draw_rect(Rect2(bx + 1.0, by + 1.0, 11.0, 1.0), Color("f4d79e", vis_a * 0.45))
-			canvas.draw_string(bold_font, Vector2(bx + 2.0, by + 10.5), GameText.battle_ui("expedition_battle_vfx.draw_damage_popups"), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("fff5dc", vis_a))
+			UI.Typography.draw_text(canvas, bold_font, Vector2(bx + 2.0, by + 10.5), GameText.battle_ui("expedition_battle_vfx.draw_damage_popups"), 9, Color("fff5dc", vis_a))
 
 
 static func _draw_vignette(host: Control, canvas: CanvasItem) -> void:

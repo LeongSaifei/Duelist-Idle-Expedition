@@ -370,10 +370,10 @@ func _draw_folio_numeral() -> void:
 		return
 	var text: String = numerals[selected_section]
 	var fsize := 12
-	var sz := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize)
+	var sz := UI.Typography.text_size(f, text, fsize)
 	var seal_left_x := size.x * float(DeskArt.BOOK_R - 41) / float(DeskArt.W) - main_panel.position.x
 	var seal_mid_y := size.y * float(DeskArt.BOOK_B - 31) / float(DeskArt.H) - main_panel.position.y
-	main_panel.draw_string(f, Vector2(floorf(seal_left_x - sz.x - 10.0), floorf(seal_mid_y + 4.5)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, Color(0.45, 0.34, 0.23, 0.58))
+	UI.Typography.draw_text(main_panel, f, Vector2(floorf(seal_left_x - sz.x - 10.0), floorf(seal_mid_y + 4.5)), text, fsize, Color(0.45, 0.34, 0.23, 0.58))
 
 
 ## Binds procedural UI audio and motion feedback helpers owned by GameView.
@@ -410,7 +410,7 @@ func show_volume(percent: int) -> void:
 	var vol := clampi(percent, 0, 100)
 	var row: HBoxContainer = $Main/Body/Pages/Display/Content/VolumeRow
 	var amount: Label = row.get_node("Amount")
-	amount.text = GameText.settings_ui("settings_page.show_volume.amount_text") if vol <= 0 else "%d%%" % vol
+	UI.set_copy(amount, GameText.settings_ui("settings_page.show_volume.amount_text") if vol <= 0 else "%d%%" % vol)
 	amount.add_theme_color_override("font_color", UI.SEAL if vol <= 0 else NOTE_INK)
 	var mute_btn: Button = row.get_node("MuteButton")
 	mute_btn.icon = _bell_muted_tex if vol <= 0 else _bell_tex
@@ -434,7 +434,7 @@ func show_archive_meta(text: String) -> void:
 ## Updates the right save-status text and color inside the unified ArchiveStrip (`旅团档案`).
 func show_save_status(status: String, alert := false) -> void:
 	var lbl: Label = $Main/Body/Pages/Progress/Content/ArchiveStrip/Row/SettingsSave
-	lbl.text = status
+	UI.set_copy(lbl, status)
 	lbl.add_theme_color_override("font_color", UI.ORANGE if alert else NOTE_INK)
 
 
@@ -495,7 +495,7 @@ func _setup_ledger_chrome() -> void:
 				rule.draw_rect(Rect2(4.0, 0.0, w - 8.0, 1.0), Color(0.35, 0.25, 0.16, 0.20))
 				rule.draw_rect(Rect2(w * 0.5 - 12.0, 0.0, 24.0, 1.5), Color(0.62, 0.26, 0.20, 0.45)))
 
-	$Navigation/Body/Version.text = GameText.settings_ui("settings_page.setup_ledger_chrome.version_text") + str(ProjectSettings.get_setting("application/config/version", "0.1"))
+	UI.set_copy($Navigation/Body/Version, GameText.settings_ui("settings_page.setup_ledger_chrome.version_text") + str(ProjectSettings.get_setting("application/config/version", "0.1")))
 	$Navigation/Body/Version.add_theme_color_override("font_color", UI.MUTED)
 
 	for i in SECTIONS.size():
@@ -503,7 +503,7 @@ func _setup_ledger_chrome() -> void:
 		nav_buttons.append(button)
 		button.set_meta("ui_custom_audio", true)
 		button.toggle_mode = true
-		button.text = SECTIONS[i].title
+		UI.set_copy(button, SECTIONS[i].title)
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		UI.button_icon(button, SECTIONS[i].icon, 18)
 		button.pressed.connect(select_section.bind(i))
@@ -1261,7 +1261,7 @@ func _connect_controls() -> void:
 		_bind_vernier_slider_audio(slider, channel, 2.0 if channel == "temperature" else 5.0)
 		slider.drag_started.connect(func(): dragging_amounts[channel] = false)
 		slider.value_changed.connect(func(amount):
-			row.get_node("Amount").text = _amount_text(channel, roundi(amount))
+			UI.set_copy(row.get_node("Amount"), _amount_text(channel, roundi(amount)))
 			if not advanced_open:
 				return
 			if not dragging_amounts.has(channel):
@@ -1373,8 +1373,8 @@ func show_conditions(state: Dictionary, season: int, weather: int) -> void:
 	_last_weather = int(state.weather)
 	var d := Calendar.date_dict(int(state.day))
 	var term_name := String(state.get("solar_term_name", ""))
-	almanac.get_node("Summary/Calendar/Date/Month").text = GameText.settings_ui("settings_page.show_conditions.text") % [int(d.year), Calendar.SEASONS[_last_season]]
-	almanac.get_node("Summary/Calendar/Date/Day").text = "%02d" % int(d.day)
+	UI.set_copy(almanac.get_node("Summary/Calendar/Date/Month"), GameText.settings_ui("settings_page.show_conditions.text") % [int(d.year), Calendar.SEASONS[_last_season]])
+	UI.set_copy(almanac.get_node("Summary/Calendar/Date/Day"), "%02d" % int(d.day))
 	# Avoid repeating the season name already shown on the tear-off calendar header.
 	var cond_parts: PackedStringArray = []
 	if not term_name.is_empty():
@@ -1383,13 +1383,13 @@ func show_conditions(state: Dictionary, season: int, weather: int) -> void:
 	if not occ_name.is_empty():
 		cond_parts.append(occ_name)
 	cond_parts.append(String(Calendar.WEATHERS[_last_weather].name))
-	almanac.get_node("Summary/Report/Conditions").text = CopyFormat.join_meta(cond_parts)
+	UI.set_copy(almanac.get_node("Summary/Report/Conditions"), CopyFormat.join_meta(cond_parts))
 	var blessing: Dictionary = state.get("blessing", {})
 	var bl_lbl: Label = almanac.get_node("BlessingLine")
 	var bl_title := String(blessing.get("title", ""))
 	if not bl_title.is_empty():
 		var bl_short := String(blessing.get("short", ""))
-		bl_lbl.text = GameText.settings_ui("settings_page.show_conditions.bl_lbl_text") % [bl_title, bl_short] if not bl_short.is_empty() else (GameText.settings_ui("settings_page.show_conditions.bl_lbl_text_2") % bl_title)
+		UI.set_copy(bl_lbl, GameText.settings_ui("settings_page.show_conditions.bl_lbl_text") % [bl_title, bl_short] if not bl_short.is_empty() else (GameText.settings_ui("settings_page.show_conditions.bl_lbl_text_2") % bl_title))
 		bl_lbl.visible = true
 	else:
 		bl_lbl.visible = false
@@ -1398,7 +1398,7 @@ func show_conditions(state: Dictionary, season: int, weather: int) -> void:
 	if not date_input.has_focus():
 		date_input.text = displayed_date
 	date_input.placeholder_text = GameText.settings_ui("settings_page.show_conditions.date_input_placeholder_text")
-	editor.get_node("Error").text = GameText.settings_ui("settings_page.show_conditions.text_2")
+	UI.set_copy(editor.get_node("Error"), GameText.settings_ui("settings_page.show_conditions.text_2"))
 	season_options.select(season + 1)
 	weather_options.select(weather + 1)
 	if is_instance_valid(folio_plate):
@@ -1422,7 +1422,7 @@ func show_atmosphere(overrides: Dictionary, wind: float, rates: Vector2, tempera
 		"snow": roundi(_last_snow_norm * 100.0),
 	}
 	var wind_text := GameText.settings_ui("settings_page.show_atmosphere.wind_text") if auto_values.wind == 0 else GameText.settings_ui("settings_page.show_atmosphere") % [GameText.settings_ui("settings_page.show_atmosphere_2") if wind < 0.0 else GameText.settings_ui("settings_page.show_atmosphere_3"), auto_values.wind]
-	almanac.get_node("Summary/Report/Wind").text = wind_text
+	UI.set_copy(almanac.get_node("Summary/Report/Wind"), wind_text)
 	direction_options.select(overrides.get("direction", -1) + 1)
 	for channel in amount_rows:
 		if dragging_amounts.has(channel):
@@ -1430,7 +1430,7 @@ func show_atmosphere(overrides: Dictionary, wind: float, rates: Vector2, tempera
 		var row: HBoxContainer = amount_rows[channel]
 		var amount: int = overrides.get(channel, auto_values[channel])
 		row.get_node("Slider").set_value_no_signal(amount)
-		row.get_node("Amount").text = _amount_text(channel, amount)
+		UI.set_copy(row.get_node("Amount"), _amount_text(channel, amount))
 		var automatic: Button = row.get_node("Auto")
 		automatic.set_pressed_no_signal(not overrides.has(channel))
 	if is_instance_valid(folio_plate):
@@ -1441,7 +1441,7 @@ func show_atmosphere(overrides: Dictionary, wind: float, rates: Vector2, tempera
 func show_time(clock: String, temperature: float) -> void:
 	_last_clock = clock
 	_last_temp = temperature
-	almanac.get_node("Summary/Report/DateTime").text = GameText.settings_ui("settings_page.show_time.text") % [clock, snappedf(temperature, 0.1)]
+	UI.set_copy(almanac.get_node("Summary/Report/DateTime"), GameText.settings_ui("settings_page.show_time.text") % [clock, snappedf(temperature, 0.1)])
 	if is_instance_valid(folio_plate):
 		folio_plate.sync_climate(_last_season, _last_weather, _last_wind, _last_temp, _last_clock, thunder_switch.button_pressed, _last_rain_norm, _last_snow_norm)
 
@@ -1462,7 +1462,7 @@ func _mount_occasion_preview_selector() -> void:
 	editor.move_child(row_pad, choices.get_index() + 1)
 
 	var lbl := Label.new()
-	lbl.text = GameText.settings_ui("settings_page.mount_occasion_preview_selector.lbl_text")
+	UI.set_copy(lbl, GameText.settings_ui("settings_page.mount_occasion_preview_selector.lbl_text"))
 	lbl.custom_minimum_size = Vector2(46, 0)
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	lbl.theme_type_variation = "BodyLabel"
@@ -1479,7 +1479,7 @@ func _mount_occasion_preview_selector() -> void:
 	row.add_child(occasion_options)
 
 	var hint := Label.new()
-	hint.text = GameText.settings_ui("settings_page.mount_occasion_preview_selector.hint_text")
+	UI.set_copy(hint, GameText.settings_ui("settings_page.mount_occasion_preview_selector.hint_text"))
 	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hint.theme_type_variation = "CaptionLabel"
 	hint.add_theme_color_override("font_color", NOTE_INK)
@@ -1566,7 +1566,7 @@ func _arrange() -> void:
 		var button: Button = nav_buttons[i]
 		var active := i == selected_section
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.text = SECTIONS[i].title
+		UI.set_copy(button, SECTIONS[i].title)
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.theme_type_variation = "Button"
 		button.custom_minimum_size.y = 36
@@ -1661,12 +1661,12 @@ func sync_switches() -> void:
 	for button in _switches():
 		UI.Typography.apply(button, &"caption")
 		if paired_labels.has(button):
-			button.text = paired_labels[button]
+			UI.set_copy(button, paired_labels[button])
 			var pcol := UI.INK if button.button_pressed else NOTE_INK
 			for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
 				button.add_theme_color_override(state, pcol)
 		else:
-			button.text = GameText.settings_ui("settings_page.sync_switches.button_text") if button.button_pressed else GameText.settings_ui("settings_page.sync_switches.button_text_2")
+			UI.set_copy(button, GameText.settings_ui("settings_page.sync_switches.button_text") if button.button_pressed else GameText.settings_ui("settings_page.sync_switches.button_text_2"))
 			var color := UI.GREEN if button.button_pressed else NOTE_INK
 			for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
 				button.add_theme_color_override(state, color)
@@ -1674,7 +1674,7 @@ func sync_switches() -> void:
 		# CheckButton's hover style needs room for both the full text and the wooden bolt.
 		var font := button.get_theme_font("font")
 		var font_size := button.get_theme_font_size("font_size")
-		var text_width := font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		var text_width := UI.Typography.text_width(font, button.text, font_size)
 		var icon_width := button.get_theme_icon("checked").get_width()
 		var padding := button.get_theme_stylebox("hover").get_minimum_size().x
 		button.custom_minimum_size.x = ceilf(text_width + icon_width + padding + button.get_theme_constant("h_separation"))
@@ -1696,7 +1696,7 @@ func present_snapshot(snapshot: Dictionary, context: Dictionary) -> void:
 	var has_backup := bool(context.get("restore_available", false))
 	_present_economy(snapshot)
 	restore_button.disabled = not has_backup
-	restore_hint.text = _format_backup_hint(has_backup, context.get("backup_info", {}))
+	UI.set_copy(restore_hint, _format_backup_hint(has_backup, context.get("backup_info", {})))
 	_present_archive_meta(snapshot)
 	present_save_status(snapshot, String(context.get("save_status", GameText.interface("game_view.save_status"))), bool(context.get("save_failed", false)), has_backup)
 
@@ -1715,7 +1715,7 @@ func _present_economy(snapshot: Dictionary) -> void:
 		return
 	var data: Dictionary = snapshot.get("economy", {})
 	var enabled := bool(data.get("test_mode", false))
-	economy_button.text = GameText.settings_ui("settings_page.present_economy.economy_button_text") % (GameText.settings_ui("settings_page.present_economy.economy_button_text_2") if enabled else GameText.settings_ui("settings_page.present_economy.economy_button_text_3"))
+	UI.set_copy(economy_button, GameText.settings_ui("settings_page.present_economy.economy_button_text") % (GameText.settings_ui("settings_page.present_economy.economy_button_text_2") if enabled else GameText.settings_ui("settings_page.present_economy.economy_button_text_3")))
 	if enabled:
 		var brass_normal := UI.padded_ornament("ead092", "946b32", 12.0, 5.0, "button", true)
 		var brass_hover := UI.padded_ornament("f2dba4", "946b32", 12.0, 5.0, "button", true)
@@ -1773,7 +1773,7 @@ func apply_environment_context(env: Dictionary) -> void:
 			show_occasion(String(env.festival_override), String(env.event_override))
 		&"clock":
 			camp_time.set_value_no_signal(int(env.display_minute))
-			camp_time_label.text = String(env.clock_text)
+			UI.set_copy(camp_time_label, String(env.clock_text))
 			show_time(camp_time_label.text, float(env.temperature))
 			show_atmosphere(env.overrides, float(env.wind), env.target_rates, float(env.temperature))
 

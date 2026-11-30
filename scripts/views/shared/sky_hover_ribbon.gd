@@ -6,6 +6,10 @@ extends PanelContainer
 
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const ACTION_HEIGHT := 24
+const ACTION_PADDING := 7
+const ACTION_GAP := 3
+const FONT_SIZE := 11
 
 var row: HBoxContainer
 var row_y := 28.0
@@ -42,6 +46,11 @@ func arrange_in(container_width: float, anchor_right: float) -> void:
 	var x := clampf(anchor_right - w, edge_margin, maxf(edge_margin, container_width - w - edge_margin))
 	position = Vector2(roundf(x), row_y)
 	size = Vector2(w, row_height)
+
+func add_action(button: Button) -> void:
+	if row.get_child_count() > 0:
+		row.add_child(make_hairline())
+	row.add_child(button)
 
 
 func contains_hover_bridge(point: Vector2, trigger_rect: Rect2) -> bool:
@@ -91,38 +100,38 @@ static func make_hairline(height := 10, container_height := 24) -> Control:
 
 static func make_action_button(
 	title: String,
-	tip: String,
 	danger: bool,
 	action: Callable,
 	on_enter: Callable = Callable(),
-	on_exit: Callable = Callable()
+	on_exit: Callable = Callable(),
+	content: HBoxContainer = null
 ) -> Button:
 	var btn := Button.new()
-	btn.text = title
+	UI.set_copy(btn, title)
 	btn.focus_mode = Control.FOCUS_ALL
 	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	btn.custom_minimum_size = Vector2(0, 24)
+	btn.custom_minimum_size.y = ACTION_HEIGHT
 	btn.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var norm := StyleBoxEmpty.new()
-	norm.content_margin_left = 7.0
-	norm.content_margin_right = 7.0
+	norm.content_margin_left = ACTION_PADDING
+	norm.content_margin_right = ACTION_PADDING
 	var hov := UI.sky_slip(
 		Color(0.74, 0.26, 0.18, 0.36) if danger else Color(0.07, 0.065, 0.06, 0.36),
 		Color(1.0, 0.96, 0.88, 0.20),
 		4,
-		7.0
+		ACTION_PADDING
 	)
 	var prs := UI.sky_slip(
 		Color(0.62, 0.20, 0.14, 0.50) if danger else Color(0.05, 0.045, 0.04, 0.50),
 		Color(1.0, 0.96, 0.88, 0.24),
 		4,
-		7.0
+		ACTION_PADDING
 	)
 	btn.add_theme_stylebox_override("normal", norm)
 	btn.add_theme_stylebox_override("hover", hov)
 	btn.add_theme_stylebox_override("pressed", prs)
 	btn.add_theme_stylebox_override("focus", UI.ornament("00000000", "d9a95c", 2, "focus"))
-	UI.apply_sky_ink(btn, Color("f4b6a6") if danger else UI.SKY_INK, 12, 0.42, 0.78)
+	style_caption(btn, Color("f4b6a6") if danger else UI.SKY_INK)
 	btn.add_theme_color_override("font_hover_color", Color("ffd8ce") if danger else UI.SKY_INK_HOVER)
 	btn.add_theme_color_override("font_pressed_color", Color("ffe7b5"))
 	if on_enter.is_valid():
@@ -131,4 +140,20 @@ static func make_action_button(
 		btn.mouse_exited.connect(on_exit)
 	if action.is_valid():
 		btn.pressed.connect(action)
+	if content != null:
+		btn.add_child(content)
+		content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		content.alignment = BoxContainer.ALIGNMENT_CENTER
+		content.add_theme_constant_override("separation", UI.Typography.inline_gap(FONT_SIZE))
+		content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		content.offset_left = ACTION_PADDING
+		content.offset_right = -ACTION_PADDING
+		var fit := func(): btn.custom_minimum_size.x = content.get_combined_minimum_size().x + ACTION_PADDING * 2
+		content.minimum_size_changed.connect(fit)
+		fit.call()
 	return btn
+
+
+static func style_caption(control: Control, ink := UI.SKY_INK) -> void:
+	UI.Typography.apply(control, &"caption")
+	UI.apply_sky_ink(control, ink, FONT_SIZE, 0.42, 0.78)

@@ -352,7 +352,7 @@ func _ready() -> void:
 		_browse(4 if Input.is_key_pressed(KEY_SHIFT) else 1))
 	var today_btn: Button = $Body/Cards/Month/Content/Nav/Today
 	today_btn.set_meta("ui_custom_audio", true)
-	today_btn.text = GameText.camp_ui("almanac_page.ready.today_btn_text")
+	UI.set_copy(today_btn, GameText.camp_ui("almanac_page.ready.today_btn_text"))
 	today_btn.pressed.connect(func(): show_today(true))
 
 	var nav := $Body/Cards/Month/Content/Nav
@@ -386,7 +386,7 @@ func _ready() -> void:
 	forecast_toggle_btn = Button.new()
 	forecast_toggle_btn.name = "ForecastToggle"
 	forecast_toggle_btn.set_meta("ui_custom_audio", true)
-	forecast_toggle_btn.text = GameText.camp_ui("almanac_page.ready.forecast_toggle_btn_text")
+	UI.set_copy(forecast_toggle_btn, GameText.camp_ui("almanac_page.ready.forecast_toggle_btn_text"))
 	forecast_toggle_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	forecast_toggle_btn.custom_minimum_size = Vector2(88, 30)
 	_style_forecast_pill(forecast_toggle_btn)
@@ -509,13 +509,13 @@ func _draw_vista_hover_cue() -> void:
 	var rise := (1.0 - a) * 2.0
 	var f: Font = Typography.CAPTION
 	var txt := GameText.camp_ui("almanac_forecast_view.mount.back_btn_text") if view_mode == "forecast" else GameText.camp_ui("almanac_page.draw_vista_hover_cue")
-	var tw := f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+	var tw := Typography.text_width(f, txt, 10)
 	var pad_x := 8.0
 	var bw := tw + pad_x * 2.0
 	var bx := s.x - bw - 6.0
 	var by := s.y - 20.0 + rise
 	vista_hover_cue.draw_rect(Rect2(bx, by, bw, 16.0), Color(0.08, 0.10, 0.14, 0.52 * a))
-	vista_hover_cue.draw_string(f, Vector2(bx + pad_x, by + 11.5), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.965, 0.933, 0.863, a))
+	Typography.draw_text(vista_hover_cue, f, Vector2(bx + pad_x, by + 11.5), txt, 10, Color(0.965, 0.933, 0.863, a))
 
 
 func _draw_vista_corner_scrim() -> void:
@@ -659,7 +659,7 @@ func _build_day_sheet() -> void:
 	content.add_child(ledger_head)
 
 	var ledger_title := Label.new()
-	ledger_title.text = GameText.camp_ui("almanac_page.build_day_sheet.ledger_title_text")
+	UI.set_copy(ledger_title, GameText.camp_ui("almanac_page.build_day_sheet.ledger_title_text"))
 	ledger_title.theme_type_variation = "SectionLabel"
 	ledger_title.add_theme_font_size_override("font_size", 13)
 	ledger_title.add_theme_color_override("font_color", INK_DARK)
@@ -1391,7 +1391,7 @@ func _add_season(season: int) -> void:
 	icon.season = season
 	row.add_child(icon)
 	var name_label := Label.new()
-	name_label.text = Calendar.SEASONS[season]
+	UI.set_copy(name_label, Calendar.SEASONS[season])
 	name_label.theme_type_variation = "CaptionLabel"
 	name_label.add_theme_color_override("font_color", SEASON_INKS[season])
 	name_label.add_theme_font_size_override("font_size", 13)
@@ -1553,9 +1553,9 @@ func present_snapshot(snapshot: Dictionary, _context: Dictionary) -> void:
 		vista_weather_icon.weather = weather_idx
 		vista_weather_icon.night = _live_daylight.x >= 0.5
 	if vista_temp_label != null:
-		vista_temp_label.text = "%.1f°" % _live_temp
+		UI.set_copy(vista_temp_label, "%.1f°" % _live_temp)
 	if colophon_label != null:
-		colophon_label.text = GameText.camp_ui("almanac_page.present_snapshot.colophon_label_text") % today_day_num
+		UI.set_copy(colophon_label, GameText.camp_ui("almanac_page.present_snapshot.colophon_label_text") % today_day_num)
 
 	if view_mode == "forecast":
 		_refresh_forecast_views()
@@ -1694,7 +1694,7 @@ func _refresh_month() -> void:
 		season_tabs[i].modulate.a = 1.0 if is_active else 0.58
 		season_tabs[i].queue_redraw()
 
-	$Body/Cards/Month/Content/Nav/Title.text = CopyFormat.meta(GameText.camp_ui("almanac_page.refresh_month.title_text") % year, Calendar.SEASONS[season])
+	UI.set_copy($Body/Cards/Month/Content/Nav/Title, CopyFormat.meta(GameText.camp_ui("almanac_page.refresh_month.title_text") % year, Calendar.SEASONS[season]))
 	$Body/Cards/Month/Content/Nav/Prev.disabled = season_index <= 0
 	$Body/Cards/Month/Content/Nav/Next.disabled = season_index >= 9999 * Calendar.SEASONS_PER_YEAR - 1
 	var on_today := season_index == _today_season_index() and selected_day_num == today_day_num
@@ -1746,7 +1746,7 @@ func _refresh_month() -> void:
 		var occ_col_hex := String(fest_d.get("color", ev_d.get("color", "9c3e2e")))
 		var is_today_festival := is_today and occ_kind == "festival" and not occ_name.is_empty()
 
-		cell.text = occ_name if is_today_festival else str(day)
+		UI.set_copy(cell, occ_name if is_today_festival else str(day))
 		cell.add_theme_font_size_override("font_size", 15 if is_today_festival else 18)
 		cell.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		weather_icons[i].weather = int(cond.weather)
@@ -1910,10 +1910,10 @@ func _draw_day_cell_decor(cell_index: int) -> void:
 	var mid_y := cell.size.y * 0.5
 	var temp_txt := String(meta.get("temp_text", ""))
 	if not temp_txt.is_empty():
-		var t_w := f.get_string_size(temp_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+		var t_w := Typography.text_width(f, temp_txt, 10)
 		var t_col := VERMILION.lerp(INK_DARK, 0.35) if is_today else (FORECAST_INK if is_forecast else INK_MUTED)
 		t_col.a = 0.68 if is_today else 0.56
-		cell.draw_string(f, Vector2(floorf(icon_cx - t_w * 0.5), floorf(mid_y + 23.0)), temp_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, t_col)
+		Typography.draw_text(cell, f, Vector2(floorf(icon_cx - t_w * 0.5), floorf(mid_y + 23.0)), temp_txt, 10, t_col)
 	elif bool(meta.get("is_distant", false)):
 		var cloud_tex := AlmanacArt.distant_cloud_watermark_texture()
 		cell.draw_texture_rect(cloud_tex, Rect2(floorf(icon_cx - 16.0), floorf(mid_y - 8.0), 32.0, 16.0), false, Color(1.0, 1.0, 1.0, 0.78))
@@ -1924,7 +1924,7 @@ func _draw_day_cell_decor(cell_index: int) -> void:
 	# Today is a Major Festival: top-left numeral is cleanly replaced by the festival name + crisp 14x14 mini-emblem right beside it
 	if is_today_festival:
 		var f_disp: Font = Typography.DISPLAY
-		var title_w := f_disp.get_string_size(occ_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+		var title_w := Typography.text_width(f_disp, occ_name, 15)
 		var mini_tex := AlmanacArt.calendar_icon_texture(occ_id)
 		var em_x := floorf(12.0 + title_w + 4.0)
 		if em_x + 14.0 < cell.size.x - 20.0:
@@ -1932,7 +1932,7 @@ func _draw_day_cell_decor(cell_index: int) -> void:
 
 	# Bottom-left founding marker or harvest gold dot + whisper-soft compact yield readout (+1.2k)
 	if is_first_day:
-		cell.draw_string(f, Vector2(12.0 if is_today else 10.0, cell.size.y - tag_pad_b), GameText.camp_ui("almanac_page.draw_day_cell_decor"), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(VERMILION.r, VERMILION.g, VERMILION.b, 0.80))
+		Typography.draw_text(cell, f, Vector2(12.0 if is_today else 10.0, cell.size.y - tag_pad_b), GameText.camp_ui("almanac_page.draw_day_cell_decor"), 10, Color(VERMILION.r, VERMILION.g, VERMILION.b, 0.80))
 	elif has_yield:
 		var dot_x := 15.0 if is_today else 13.0
 		var dot_y := cell.size.y - (tag_pad_b + 3.0)
@@ -1940,11 +1940,11 @@ func _draw_day_cell_decor(cell_index: int) -> void:
 		cell.draw_circle(Vector2(dot_x, dot_y), 2.3, Color(GOLD_BRASS.r, GOLD_BRASS.g, GOLD_BRASS.b, 0.86), true, -1, true)
 		var y_txt := String(meta.get("yield_short", ""))
 		if not y_txt.is_empty():
-			var yw := f.get_string_size(y_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
+			var yw := Typography.text_width(f, y_txt, 9)
 			if dot_x + 6.0 + yw < right_tag_left - 3.0:
 				var y_col := GOLD_BRASS.darkened(0.14)
 				y_col.a = 0.74
-				cell.draw_string(f, Vector2(dot_x + 5.5, cell.size.y - tag_pad_b), y_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, y_col)
+				Typography.draw_text(cell, f, Vector2(dot_x + 5.5, cell.size.y - tag_pad_b), y_txt, 9, y_col)
 
 
 	# Selected day: refined 4-corner cinnabar reading brackets (朱批四角印)
@@ -1984,27 +1984,27 @@ func _refresh_day_sheet() -> void:
 
 	if is_today:
 		day_sheet_style.accent_color = VERMILION
-		sheet_badge_label.text = GameText.camp_ui("almanac_forecast_view.apply_moment.day_tag")
+		UI.set_copy(sheet_badge_label, GameText.camp_ui("almanac_forecast_view.apply_moment.day_tag"))
 		sheet_badge_label.add_theme_color_override("font_color", VERMILION)
 		sheet_num_label.add_theme_color_override("font_color", VERMILION)
 	elif is_forecast:
 		day_sheet_style.accent_color = FORECAST_INK
-		sheet_badge_label.text = GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_badge_label_text") % (day_num - today_day_num)
+		UI.set_copy(sheet_badge_label, GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_badge_label_text") % (day_num - today_day_num))
 		sheet_badge_label.add_theme_color_override("font_color", FORECAST_INK)
 		sheet_num_label.add_theme_color_override("font_color", FORECAST_INK)
 	elif is_first_day:
 		day_sheet_style.accent_color = Color("8c552b")
-		sheet_badge_label.text = GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_badge_label_text_2")
+		UI.set_copy(sheet_badge_label, GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_badge_label_text_2"))
 		sheet_badge_label.add_theme_color_override("font_color", Color("8c552b"))
 		sheet_num_label.add_theme_color_override("font_color", Color("7a4620"))
 	elif is_distant:
 		day_sheet_style.accent_color = INK_FAINT
-		sheet_badge_label.text = GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_badge_label_text_3")
+		UI.set_copy(sheet_badge_label, GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_badge_label_text_3"))
 		sheet_badge_label.add_theme_color_override("font_color", INK_FAINT)
 		sheet_num_label.add_theme_color_override("font_color", INK_MUTED)
 	else:
 		day_sheet_style.accent_color = INK_MUTED
-		sheet_badge_label.text = GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_badge_label_text_4")
+		UI.set_copy(sheet_badge_label, GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_badge_label_text_4"))
 		sheet_badge_label.add_theme_color_override("font_color", INK_MUTED)
 		sheet_num_label.add_theme_color_override("font_color", INK_DARK)
 	$Body/Cards/Details/DaySheet.queue_redraw()
@@ -2018,45 +2018,45 @@ func _refresh_day_sheet() -> void:
 	var day_ev_id := String(cond.get("special_event_id", ""))
 	var day_occ_name := String(cond.get("occasion_name", ""))
 
-	sheet_header_label.text = GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_header_label_text") % [
+	UI.set_copy(sheet_header_label, GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_header_label_text") % [
 		int(d.year),
 		Calendar.SEASONS[season_idx],
 		term_name,
 		(CopyFormat.META_SPACE + day_occ_name) if not day_occ_name.is_empty() else "",
-	]
-	sheet_num_label.text = str(int(d.day))
+	])
+	UI.set_copy(sheet_num_label, str(int(d.day)))
 
 	var day_moon := Calendar.moon_phase_at(day_num)
 	if sheet_moon_icon != null and sheet_moon_label != null:
 		sheet_moon_icon.texture = UIIcons.moon_phase(float(day_moon.phase), 13, false)
-		sheet_moon_label.text = String(day_moon.name)
+		UI.set_copy(sheet_moon_label, String(day_moon.name))
 
 	if is_distant:
 		sheet_weather_icon.visible = false
-		sheet_weather_name.text = day_occ_name if not day_occ_name.is_empty() else GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_weather_name_text")
-		sheet_weather_sub.text = term_hint
+		UI.set_copy(sheet_weather_name, day_occ_name if not day_occ_name.is_empty() else GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_weather_name_text"))
+		UI.set_copy(sheet_weather_sub, term_hint)
 	else:
 		sheet_weather_icon.visible = true
 		sheet_weather_icon.weather = weather_idx
 		sheet_weather_icon.bright = false
-		sheet_weather_name.text = String(Calendar.WEATHERS[weather_idx].name)
+		UI.set_copy(sheet_weather_name, String(Calendar.WEATHERS[weather_idx].name))
 		var bounds := calendar.daily_temperature_bounds(day_num, use_live_weather)
 		var temp_str := (GameText.camp_ui("almanac_page.refresh_day_sheet.temp_str") % roundi(bounds.x)) if (use_live_weather and calendar.overrides.has("temperature")) else ("%d° ~ %d°C" % [roundi(bounds.x), roundi(bounds.y)])
-		sheet_weather_sub.text = temp_str
+		UI.set_copy(sheet_weather_sub, temp_str)
 
 	if sheet_blessing_panel != null:
 		var bl_style := sheet_blessing_panel.get_theme_stylebox("panel") as BlessingNoteStyleBox
 		if is_distant:
 			sheet_blessing_panel.visible = not day_occ_name.is_empty()
 			if not day_occ_name.is_empty():
-				sheet_blessing_label.text = day_occ_name
+				UI.set_copy(sheet_blessing_label, day_occ_name)
 				sheet_blessing_label.visible = true
 				if bl_style != null:
 					bl_style.accent_color = Color("a87430")
 		else:
 			var bl := Calendar.climate_blessing_at(day_num, season_idx, weather_idx, float(hero_minute) if use_live_weather else 720.0, day_fest_id, day_ev_id)
 			var bl_text := AlmanacChrome.blessing_text(bl)
-			sheet_blessing_label.text = bl_text
+			UI.set_copy(sheet_blessing_label, bl_text)
 			sheet_blessing_label.visible = not bl_text.is_empty()
 			if bl_style != null:
 				bl_style.accent_color = Color("a87430") if not bl_text.is_empty() else FORECAST_INK
@@ -2077,7 +2077,7 @@ func _refresh_day_sheet() -> void:
 		notes.append(GameText.camp_ui("almanac_page.refresh_day_sheet_3") % offline_s)
 	if battles > 0:
 		notes.append(GameText.camp_ui("almanac_page.refresh_day_sheet_4") % battles)
-	sheet_ledger_summary.text = CopyFormat.join_meta(notes)
+	UI.set_copy(sheet_ledger_summary, CopyFormat.join_meta(notes))
 
 	var shown := 0
 	for spec in UI.Resources.entries():
@@ -2091,13 +2091,13 @@ func _refresh_day_sheet() -> void:
 	sheet_empty_box.visible = shown == 0
 	if shown == 0:
 		if is_today:
-			sheet_empty_note.text = GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_empty_note_text")
+			UI.set_copy(sheet_empty_note, GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_empty_note_text"))
 		elif is_forecast:
-			sheet_empty_note.text = GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_empty_note_text_2")
+			UI.set_copy(sheet_empty_note, GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_empty_note_text_2"))
 		elif is_distant:
-			sheet_empty_note.text = GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_empty_note_text_3")
+			UI.set_copy(sheet_empty_note, GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_empty_note_text_3"))
 		else:
-			sheet_empty_note.text = GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_empty_note_text_4")
+			UI.set_copy(sheet_empty_note, GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_empty_note_text_4"))
 
 
 func _build_resource_chip(spec: Dictionary, amount: int) -> PanelContainer:
@@ -2123,7 +2123,7 @@ func _build_resource_chip(spec: Dictionary, amount: int) -> PanelContainer:
 	row.add_child(UI.icon_rect(key, 18))
 
 	var name_lbl := Label.new()
-	name_lbl.text = String(spec.name)
+	UI.set_copy(name_lbl, String(spec.name))
 	name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_lbl.theme_type_variation = "CaptionLabel"
 	name_lbl.add_theme_font_size_override("font_size", 12)
@@ -2131,7 +2131,7 @@ func _build_resource_chip(spec: Dictionary, amount: int) -> PanelContainer:
 	row.add_child(name_lbl)
 
 	var val_lbl := Label.new()
-	val_lbl.text = "+%s" % _format_number(amount)
+	UI.set_copy(val_lbl, "+%s" % _format_number(amount))
 	val_lbl.theme_type_variation = "BodyLabel"
 	val_lbl.add_theme_font_size_override("font_size", 13)
 	val_lbl.add_theme_color_override("font_color", UI.Resources.color(key, &"paper"))
@@ -2162,7 +2162,7 @@ func _draw_book_hardware() -> void:
 
 func _refresh_footer_chronicle() -> void:
 	if forecast_footer_label != null:
-		forecast_footer_label.text = GameText.camp_ui("almanac_page.refresh_footer_chronicle.label_txt")
+		UI.set_copy(forecast_footer_label, GameText.camp_ui("almanac_page.refresh_footer_chronicle.label_txt"))
 		forecast_footer_label.queue_redraw()
 	if chronicle_open:
 		_refresh_chronicle_overlay()

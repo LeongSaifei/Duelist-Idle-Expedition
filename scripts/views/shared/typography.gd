@@ -24,8 +24,26 @@ const ROLES := {
 
 static var _level_tag_font: FontVariation
 static var _level_number_font: FontVariation
-static var _level_runs := RegEx.create_from_string(Spacing.LEVEL_PREFIX + "(\\d+)(" + CopyFormat.SEP_ARROW + "\\d+)?")
-static var _icon_runs := RegEx.create_from_string(Glossary.COPY_ICON_PATTERN)
+static var _level_runs: RegEx
+static var _icon_runs: RegEx
+static var _space_runs: RegEx
+# Compact amounts and inscription names keep their suffixes attached.
+const MIXED_BOUNDARY_PATTERN := (
+	"(?<=[\\p{sc=Han}\\p{sc=Hiragana}\\p{sc=Katakana}])(?=[\\p{sc=Latin}0-9]|[+−×][0-9])"
+	+ "|(?<=[\\p{sc=Latin}0-9%％])(?=[\\p{sc=Han}\\p{sc=Hiragana}\\p{sc=Katakana}])"
+	+ "|(?<=\\p{sc=Latin})(?=[0-9])|(?<=[0-9])(?=\\p{sc=Latin})(?![KkMBTPE](?![\\p{sc=Latin}0-9]))")
+static var _mixed_boundaries: RegEx
+static var _inscription_suffix: RegEx
+static var _inline_before: RegEx
+static var _inline_after: RegEx
+static var _spacing_fonts: Dictionary[int, FontFile] = {}
+const KEEP_TOGETHER := "\u2060"
+const MAX_CANVAS_LAYOUTS := 192
+static var _canvas_layouts := {}
+static var _duration: RegEx
+const AMOUNT := "[+−-]?[0-9][0-9,.]*(?:[KkMBTPE%％](?![A-Za-z0-9]))?"
+static var _amount_before: RegEx
+static var _amount_after: RegEx
 
 
 static func level_font(prefix := false) -> FontVariation:
@@ -50,25 +68,73 @@ static func level_tag_size(number_size: int) -> int:
 	return maxi(10, roundi(number_size * 11.0 / 16.0))
 
 
+static func inline_gap(size: int) -> int:
+	return Spacing.inline_gap(size)
+
+
+static func field_gap(size: int) -> int:
+	return Spacing.field_gap(size)
+
+
 static func level_gap(number_size: int) -> int:
-	var font := level_font(true)
-	var gap := font.get_string_size(Spacing.GAP, HORIZONTAL_ALIGNMENT_LEFT, -1, level_tag_size(number_size)).x
-	return maxi(3, roundi(gap))
+	return inline_gap(number_size)
+
+
+static func _spacing_font(size: int, level_space := false) -> FontFile:
+	var key := -size if level_space else size
+	if not _spacing_fonts.has(key):
+		var font := FontFile.new()
+		# Transparent bitmap glyph advances carry precise, breakable spaces in Godot text runs.
+		for space in [" ", Spacing.GAP]:
+			var width := inline_gap(size) if space == " " or level_space else field_gap(size)
+			var glyph: int = space.unicode_at(0)
+			font.set_glyph_advance(0, size, glyph, Vector2(width, 0))
+			font.set_glyph_size(0, Vector2i(size, 0), glyph, Vector2.ZERO)
+		_spacing_fonts[key] = font
+	return _spacing_fonts[key]
+
+
+class CopyLayout extends RefCounted:
+	var paragraph := TextParagraph.new()
+	var images: Dictionary[int, Texture2D] = {}
+
+	func rebuild(runs: Array[Array]) -> void:
+		paragraph.clear()
+		images.clear()
+		for run in runs:
+			if run[0] is Texture2D:
+				var object_id := images.size()
+				paragraph.add_object(object_id, run[2], INLINE_ALIGNMENT_CENTER)
+				images[object_id] = run[0]
+			else:
+				paragraph.add_string(run[0], run[1], run[2])
+
+	func baseline() -> float:
+		return paragraph.get_line_ascent(0) if paragraph.get_line_count() > 0 else 0.0
+
+	func visible_line_count() -> int:
+		var limit := paragraph.max_lines_visible
+		return mini(paragraph.get_line_count(), limit) if limit > 0 else paragraph.get_line_count()
+
+	func draw(canvas: CanvasItem, origin: Vector2, ink: Color) -> void:
+		paragraph.draw(canvas.get_canvas_item(), origin, ink)
+		if images.is_empty():
+			return
+		for line in visible_line_count():
+			for object_id: int in paragraph.get_line_objects(line):
+				var rect := paragraph.get_line_object_rect(line, object_id)
+				if paragraph.width > 0 and rect.end.x > paragraph.width:
+					continue
+				rect.position += origin
+				canvas.draw_texture_rect(images[object_id], rect, false)
 
 
 static func level_width(value: int, number_size: int) -> float:
-	return _level_tag_width(number_size) + level_gap(number_size) \
-		+ level_font().get_string_size(str(maxi(0, value)), HORIZONTAL_ALIGNMENT_LEFT, -1, number_size).x
+	return text_width(level_font(), CopyFormat.level(value), number_size)
 
 
 static func draw_level(canvas: CanvasItem, baseline: Vector2, value: int, number_size: int, ink: Color) -> void:
-	canvas.draw_string(level_font(true), baseline, Spacing.LEVEL_TAG, HORIZONTAL_ALIGNMENT_LEFT, -1, level_tag_size(number_size), ink)
-	baseline.x += _level_tag_width(number_size) + level_gap(number_size)
-	canvas.draw_string(level_font(), baseline, str(maxi(0, value)), HORIZONTAL_ALIGNMENT_LEFT, -1, number_size, ink)
-
-
-static func _level_tag_width(number_size: int) -> float:
-	return level_font(true).get_string_size(Spacing.LEVEL_TAG, HORIZONTAL_ALIGNMENT_LEFT, -1, level_tag_size(number_size)).x
+	draw_text(canvas, level_font(), baseline, CopyFormat.level(value), number_size, ink)
 
 
 static func has_levels(value: String) -> bool:
@@ -76,101 +142,179 @@ static func has_levels(value: String) -> bool:
 
 
 static func text_width(font: Font, value: String, size: int) -> float:
-	return draw_text(null, font, Vector2.ZERO, value, size, Color.WHITE)
+	return text_size(font, value, size).x
+
+
+static func text_size(font: Font, value: String, size: int) -> Vector2:
+	return _canvas_layout(font, value, size).paragraph.get_size()
 
 
 static func icon_text_width(font: Font, value: String, size: int, icon: Texture2D) -> float:
-	return text_width(font, value, size) + (size + 3.0 if icon != null else 0.0)
+	return _canvas_layout(font, value, size, icon).paragraph.get_size().x
 
 
 static func draw_icon_text(canvas: CanvasItem, font: Font, baseline: Vector2, value: String, size: int, ink: Color, icon: Texture2D) -> void:
-	if icon != null:
-		var top := (font.get_descent(size) - font.get_ascent(size) - size) * 0.5
-		canvas.draw_texture(icon, (baseline + Vector2(0.0, top)).round())
-		baseline.x += size + 3.0
-	draw_text(canvas, font, baseline.round(), value, size, ink)
+	var layout := _canvas_layout(font, value, size, icon)
+	layout.draw(canvas, baseline - Vector2(0, layout.baseline()), ink)
 
 
 static func draw_text(canvas: CanvasItem, font: Font, baseline: Vector2, value: String, size: int, ink: Color) -> float:
+	var layout := _canvas_layout(font, value, size)
+	if canvas != null:
+		layout.draw(canvas, baseline - Vector2(0, layout.baseline()), ink)
+	return layout.paragraph.get_size().x
+
+
+static func _canvas_layout(font: Font, value: String, size: int, icon: Texture2D = null,
+		width := -1.0, alignment := HORIZONTAL_ALIGNMENT_LEFT) -> CopyLayout:
+	var key := [font, value, size, icon, width, alignment]
+	if _canvas_layouts.has(key):
+		return _canvas_layouts[key]
+	var layout := CopyLayout.new()
+	var runs := copy_runs(value, font, size)
+	if icon != null:
+		runs.push_front([" ", _spacing_font(size), size])
+		runs.push_front([icon, "", icon.get_size()])
+	layout.rebuild(runs)
+	layout.paragraph.width = width
+	layout.paragraph.alignment = alignment
+	if width > 0.0:
+		layout.paragraph.max_lines_visible = 1
+		layout.paragraph.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	if _canvas_layouts.size() == MAX_CANVAS_LAYOUTS:
+		_canvas_layouts.erase(_canvas_layouts.keys()[0])
+	_canvas_layouts[key] = layout
+	return layout
+
+
+static func needs_copy_layout(value: String) -> bool:
+	return value.contains("[[icon:") or value.contains(" ") or value.contains("\t") or value.contains(Spacing.GAP) or _boundary_pattern().search(value) != null
+
+
+static func _boundary_pattern() -> RegEx:
+	if _mixed_boundaries == null:
+		_mixed_boundaries = RegEx.create_from_string(MIXED_BOUNDARY_PATTERN)
+	return _mixed_boundaries
+
+
+## Native item lists accept plain text only. Use typographic spaces for both boundaries.
+static func native_item_copy(value: String) -> String:
+	var resolved := Glossary.resolve_copy(value)
+	var normalized := _normalize_boundaries(resolved).replace(Spacing.LEVEL_PREFIX, Spacing.LEVEL_TAG + " ")
+	return normalized.replace(" ", "\u2005").replace(Spacing.GAP, "\u2002")
+
+
+static func shape_copy(paragraph: TextParagraph, value: String, font: Font, size: int) -> void:
+	var layout := CopyLayout.new()
+	layout.paragraph = paragraph
+	layout.rebuild(copy_runs(value, font, size))
+
+
+static func _prepare_copy_patterns() -> void:
+	if _duration != null:
+		return
+	_level_runs = RegEx.create_from_string(Spacing.LEVEL_PREFIX + "(\\d+)(/\\d+|" + CopyFormat.SEP_ARROW + "\\d+)?")
+	_icon_runs = RegEx.create_from_string(Glossary.COPY_ICON_PATTERN)
+	_space_runs = RegEx.create_from_string("[ \t" + Spacing.GAP + "]+")
+	_inscription_suffix = RegEx.create_from_string("(铭) (I{1,3})(?![A-Za-z0-9])")
+	_inline_before = RegEx.create_from_string("[\\p{L}\\p{N}%％]\\z")
+	_inline_after = RegEx.create_from_string("\\A[\\p{L}\\p{N}+−×]")
+	_duration = RegEx.create_from_string("([0-9]) (秒钟|分钟|小时|秒|分|时|(?:min|[sh])\\b)")
+	_amount_before = RegEx.create_from_string(AMOUNT + "[ \t]*\\z")
+	_amount_after = RegEx.create_from_string("\\A[ \t]*" + AMOUNT)
+
+
+static func _normalize_boundaries(value: String) -> String:
+	_prepare_copy_patterns()
+	return _inscription_suffix.sub(_boundary_pattern().sub(value, " ", true), "$1$2", true)
+
+
+static func _append_text_runs(runs: Array[Array], value: String, font: Font, size: int) -> void:
+	var normalized := _duration.sub(_normalize_boundaries(value), "$1" + KEEP_TOGETHER + " " + KEEP_TOGETHER + "$2", true)
+	var start := 0
+	for gap in _space_runs.search_all(normalized):
+		if gap.get_start() > start:
+			runs.append([normalized.substr(start, gap.get_start() - start), font, size])
+		var space := Spacing.GAP if gap.get_string().contains(Spacing.GAP) else " "
+		runs.append([space, _spacing_font(size), size])
+		start = gap.get_end()
+	if start < normalized.length():
+		runs.append([normalized.substr(start), font, size])
+
+
+static func _append_level_runs(runs: Array[Array], value: String, font: Font, size: int) -> void:
 	var pos := 0
-	var offset := 0.0
 	if has_levels(value):
 		for level in _level_runs.search_all(value):
-			offset += _draw_run(canvas, font, baseline + Vector2(offset, 0), value.substr(pos, level.get_start() - pos), size, ink)
-			var number := int(level.get_string(1))
-			if canvas != null:
-				draw_level(canvas, baseline + Vector2(offset, 0), number, size, ink)
-			offset += level_width(number, size)
-			offset += _draw_run(canvas, level_font(), baseline + Vector2(offset, 0), level.get_string(2), size, ink)
+			var before := value.substr(pos, level.get_start() - pos)
+			if pos > 0 and _inline_after.search(before) != null:
+				before = " " + before
+			if _inline_before.search(before) != null or (pos > 0 and before.is_empty()):
+				before += " "
+			_append_text_runs(runs, before, font, size)
+			runs.append([Spacing.LEVEL_TAG + KEEP_TOGETHER, level_font(true), level_tag_size(size)])
+			runs.append([Spacing.GAP, _spacing_font(size, true), size])
+			var number := level.get_string(1) + level.get_string(2)
+			number = number.replace("/", KEEP_TOGETHER + "/" + KEEP_TOGETHER)
+			number = number.replace(" ", KEEP_TOGETHER + " " + KEEP_TOGETHER)
+			_append_text_runs(runs, KEEP_TOGETHER + number, level_font(), size)
 			pos = level.get_end()
-	return offset + _draw_run(canvas, font, baseline + Vector2(offset, 0), value.substr(pos), size, ink)
+	var trailing := value.substr(pos)
+	if pos > 0 and _inline_after.search(trailing) != null:
+		trailing = " " + trailing
+	_append_text_runs(runs, trailing, font, size)
 
 
-static func _draw_run(canvas: CanvasItem, font: Font, baseline: Vector2, value: String, size: int, ink: Color) -> float:
-	if value.is_empty():
-		return 0.0
-	if canvas != null:
-		canvas.draw_string(font, baseline, value, HORIZONTAL_ALIGNMENT_LEFT, -1, size, ink)
-	return font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-
-
-static func shape_level_copy(paragraph: TextParagraph, value: String, font: Font, size: int) -> void:
-	for run in _copy_runs(value, font, size):
-		if run[0] is int:
-			paragraph.add_object(run[1], Vector2(float(run[0]), 0.0), INLINE_ALIGNMENT_CENTER)
-		elif not String(run[0]).is_empty():
-			paragraph.add_string(run[0], run[1], run[2])
-
-
-static func _copy_runs(value: String, font: Font, size: int) -> Array[Array]:
+static func copy_runs(value: String, font: Font, size: int, surface: StringName = &"light", joins_next := false) -> Array[Array]:
+	_prepare_copy_patterns()
 	var runs: Array[Array] = []
-	var pos := 0
-	for level in _level_runs.search_all(value):
-		runs.append([value.substr(pos, level.get_start() - pos), font, size])
-		runs.append([Spacing.LEVEL_TAG, level_font(true), level_tag_size(size)])
-		runs.append([level_gap(size), level.get_start()])
-		runs.append([level.get_string(1) + level.get_string(2), level_font(), size])
-		pos = level.get_end()
-	runs.append([value.substr(pos), font, size])
+	var index := 0
+	if value.contains("[[icon:"):
+		for token in _icon_runs.search_all(value):
+			var before := value.substr(index, token.get_start() - index)
+			var amount := _amount_before.search(before)
+			if amount != null:
+				var digits := amount.get_string().strip_edges()
+				before = before.substr(0, amount.get_start()) + digits + KEEP_TOGETHER + " " + KEEP_TOGETHER
+			elif _inline_before.search(before) != null or (before.is_empty() and index > 0):
+				before += " "
+			_append_level_runs(runs, before, font, size)
+			var id := token.get_string(1)
+			var alt := Glossary.icon_alt(id, token.get_string(2))
+			var texture := Icons.text_texture(id, size, surface)
+			if texture == null:
+				_append_level_runs(runs, alt if not alt.is_empty() else token.get_string(), font, size)
+			else:
+				runs.append([texture, alt, Vector2(size, size)])
+			index = token.get_end()
+			var after := value.substr(index)
+			if _amount_after.search(after) != null:
+				index += after.length() - after.lstrip(" \t").length()
+				_append_text_runs(runs, KEEP_TOGETHER + " " + KEEP_TOGETHER, font, size)
+			elif joins_next:
+				var name := after.strip_edges()
+				var gap := KEEP_TOGETHER + " " + KEEP_TOGETHER
+				_append_text_runs(runs, gap if name.is_empty() else gap + name + gap, font, size)
+				index = value.length()
+			elif _inline_after.search(after) != null:
+				_append_text_runs(runs, " ", font, size)
+	_append_level_runs(runs, value.substr(index), font, size)
 	return runs
 
 
-static func _add_level_runs(label: RichTextLabel, value: String) -> void:
-	if not has_levels(value):
-		label.add_text(value)
-		return
+static func add_copy_runs(label: RichTextLabel, value: String, surface: StringName = &"light", joins_next := false) -> void:
+	var font := label.get_theme_font("normal_font")
 	var size := label.get_theme_font_size("normal_font_size")
-	var pos := 0
-	for level in _level_runs.search_all(value):
-		label.add_text(value.substr(pos, level.get_start() - pos))
-		label.push_font(level_font(true), level_tag_size(size))
-		label.add_text(Spacing.LEVEL_TAG + Spacing.GAP)
-		label.pop()
-		label.push_font(level_font(), size)
-		label.add_text(level.get_string(1) + level.get_string(2))
-		label.pop()
-		pos = level.get_end()
-	label.add_text(value.substr(pos))
-
-
-static func add_copy_runs(label: RichTextLabel, value: String, surface: StringName = &"light") -> void:
-	if not value.contains("[[icon:"):
-		_add_level_runs(label, value)
-		return
-	var size := label.get_theme_font_size("normal_font_size")
-	var index := 0
-	for token in _icon_runs.search_all(value):
-		_add_level_runs(label, value.substr(index, token.get_start() - index))
-		var id := token.get_string(1)
-		var alt := Glossary.icon_alt(id, token.get_string(2))
-		var texture := Icons.text_texture(id, size, surface)
-		if texture == null:
-			label.add_text(alt if not alt.is_empty() else token.get_string())
+	for run in copy_runs(value, font, size, surface, joins_next):
+		if run[0] is Texture2D:
+			label.add_image(run[0], size, size, Color.WHITE, INLINE_ALIGNMENT_CENTER,
+				Rect2(), null, false, "", RichTextLabel.IMAGE_UNIT_PIXEL, RichTextLabel.IMAGE_UNIT_PIXEL, run[1])
+		elif run[1] == font:
+			label.add_text(run[0])
 		else:
-			label.add_image(texture, size, size, Color.WHITE, INLINE_ALIGNMENT_CENTER,
-				Rect2(), null, false, "", RichTextLabel.IMAGE_UNIT_PIXEL, RichTextLabel.IMAGE_UNIT_PIXEL, alt)
-		index = token.get_end()
-	_add_level_runs(label, value.substr(index))
+			label.push_font(run[1], run[2])
+			label.add_text(run[0])
+			label.pop()
 
 
 static func set_rich_copy(label: RichTextLabel, value: String) -> void:
@@ -209,6 +353,11 @@ static func _sync_icon_row(row: Variant) -> void:
 			label = children[index - 1] as Label
 		if label != null:
 			fit_label_icon(icon, label)
+			if children.size() == 2:
+				var size := label.label_settings.font_size if label.label_settings != null else label.get_theme_font_size("font_size")
+				var gap := inline_gap(size)
+				if row.get_theme_constant("separation") != gap:
+					row.add_theme_constant_override("separation", gap)
 
 
 static func fit_label_icon(icon: TextureRect, label: Label) -> void:
@@ -259,6 +408,8 @@ static func _static_init() -> void:
 static func clear_cache() -> void:
 	_level_tag_font = null
 	_level_number_font = null
+	_spacing_fonts.clear()
+	_canvas_layouts.clear()
 
 
 static func apply(control: Control, role: StringName, size_px := 0) -> void:
@@ -290,17 +441,12 @@ static func role_for_size(requested: int) -> StringName:
 
 ## Draw a compact caption without letting a wide item name overlap its neighbors.
 static func draw_centered_caption(canvas: CanvasItem, baseline: Vector2, max_width: float, font: Font, value: String, font_size: int, ink: Color) -> void:
-	var width := text_width(font, value, font_size)
-	if width > max_width:
-		var low := 0
-		var high := value.length()
-		while low < high:
-			var middle := (low + high + 1) >> 1
-			var candidate := value.left(middle) + "…"
-			if text_width(font, candidate, font_size) <= max_width:
-				low = middle
-			else:
-				high = middle - 1
-		value = value.left(low) + "…"
-		width = text_width(font, value, font_size)
-	draw_text(canvas, font, baseline - Vector2(width * 0.5, 0.0), value, font_size, ink)
+	draw_bounded_text(canvas, font, baseline - Vector2(max_width * 0.5, 0.0), value, HORIZONTAL_ALIGNMENT_CENTER, max_width, font_size, ink)
+
+
+static func draw_bounded_text(canvas: CanvasItem, font: Font, baseline: Vector2, value: String,
+		alignment: HorizontalAlignment, max_width: float, font_size: int, ink: Color) -> void:
+	if max_width <= 0.0:
+		return
+	var layout := _canvas_layout(font, value, font_size, null, max_width, alignment)
+	layout.draw(canvas, baseline - Vector2(0, layout.baseline()), ink)

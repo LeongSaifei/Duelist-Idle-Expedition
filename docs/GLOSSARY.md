@@ -56,7 +56,7 @@
 | --- | --- | --- | --- | --- |
 | `knight` | **重卫** | 铁锭（`iron`） | **重卫**（`Humans/Knight/Bulwark`）、**禁卫**（`Humans/Knight/Guardian`）、**十字军**（`Humans/Knight/Crusader`） | ~~铁卫~~ |
 | `ranger` | **弓侍** | 木材（`wood`） | **弓侍**（`Humans/Ranger/Marksman`）、**狙击手**（`Humans/Ranger/Sharpshooter`）、**风行者**（`Humans/Ranger/Windrunner`） | ~~神射手~~ |
-| `cleric` | **祈师** | 灵灰（`ash`） | **祈师**（`Humans/Knight/Paladin`）、**异端审判**（`Humans/Knight/Inquisitor`）、**执旗官**（`Humans/Knight/Banneret`） | ~~圣骑~~、~~圣职~~ |
+| `cleric` | **祈师** | 灵灰（`ash`） | **执政官**（`Humans/Warlock/Archon`）、**异端审判**（`Humans/Knight/Inquisitor`）、**执旗官**（`Humans/Knight/Banneret`） | ~~圣骑~~、~~圣职~~ |
 | `mage` | **术师** | 星尘（`dust`） | **术师**（`Humans/Warlock/Sorcerer`）、**火炎术士**（`Humans/Warlock/Pyromancer`）、**术士**（`Humans/Warlock/Warlock`） | — |
 | `rogue` | **暗忍** | 兽皮（`hide`） | **暗忍**（`Humans/Assassin/Assassin`）、**决斗家**（`Humans/Assassin/Duelist`）、**影忍**（`Humans/Assassin/Shinobi`） | — |
 | `warden` | **统帅** | 琥珀（`amber`） | **统帅**（`Humans/Knight/Commander`）、**战将**（`Humans/Samurai/Warlord`）、**破军**（`Humans/Samurai/Kensei`） | ~~统领~~、~~守望~~ |
@@ -417,11 +417,11 @@ NPC 的日程与互动见 [营地邻里](gameplay/CAMP_NPCS.md)。
 | 升级预览 | 前后等级数字使用同一字号、字体与字色 | `CopyFormat.level_step(6, 7)` / `LevelBadge.set_transition(6, 7)` | `Lv 6 → 7` |
 | 装备强化等级 | 居所卷宗用 `Lv N`，其他使用通用 `+N` 格式的界面沿用原格式 | `CopyFormat.level(3)` / `CopyFormat.gear_level(3)` | `Lv 3` / `+3` |
 | 实体刀铭名称 | 基础名后直接接 `I`、`II` 或 `III` | `CopyFormat.inscription_name("疾风铭", 1)` | `疾风铭I` |
-| 中文句中计数 | 阿拉伯数字与前后汉字各留一个半角空格 | 文案模板 | `欢迎 4 位新邻里` |
+| 中文句中计数 | 数字和汉字之间使用随字号计算的小间距 | 文案模板 | `欢迎 4 位新邻里` |
 | 数量 / 次数 | 乘号 `×`（U+00D7） | `CopyFormat.count(4)` | `×4`（禁 `x4`、`*4`） |
 | 折扣 / 负增量 | 数学减号 `−`（U+2212） | `CopyFormat.percent_delta(-15)` | `−15%`（禁连字符 `-15%`） |
 | 演进 / 前后对比 | 箭头 ` → ` | `CopyFormat.arrow_step("Ⅰ", "Ⅱ")` | `Ⅰ → Ⅱ` |
-| 并列信息 | 单个三分之一字宽空格 `U+2004`，8–12 px 字号下至少 3 个画布像素 | `CopyFormat.meta(a, b)` 或 `CopyFormat.join_meta([a, b, c])` | `锻造坊 熔炉` |
+| 并列信息 | 用 `U+2004` 标记字段边界，渲染时的间距至少比字段内宽 2 px | `CopyFormat.meta(a, b)` 或 `CopyFormat.join_meta([a, b, c])` | `锻造坊 熔炉` |
 | 精确大数 | 三位逗号分隔 | `CopyFormat.amount_exact(123456)` | `123,456` |
 | 紧凑大数 | `K / M / B / T` | `CopyFormat.amount_compact(12500)` | `12.5K`（悬停展示精确值） |
 | 资材集合 | 严守 `Glossary.RESOURCE_ORDER` | `CopyFormat.resource_bundle(dict)` | `金币 100 星尘 3 琥珀 2` |

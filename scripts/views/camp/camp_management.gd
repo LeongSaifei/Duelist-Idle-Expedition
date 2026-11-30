@@ -307,7 +307,7 @@ func _ready() -> void:
 	if has_node("VerandaDock/Bar/DockActions"):
 		neighbors_tab = Button.new()
 		neighbors_tab.name = "NeighborsTab"
-		neighbors_tab.text = GameText.camp_ui("camp_management.ready.neighbors_tab_text")
+		UI.set_copy(neighbors_tab, GameText.camp_ui("camp_management.ready.neighbors_tab_text"))
 		neighbors_tab.toggle_mode = true
 		neighbors_tab.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		neighbors_tab.set_meta("ui_custom_audio", true)
@@ -702,7 +702,7 @@ func _sync_preview_pills() -> void:
 		preview_bar.visible = active_drawer == "expansion" and has_next
 	preview_current_btn.visible = false
 	preview_next_btn.visible = has_next
-	preview_next_btn.text = GameText.camp_ui("camp_management.sync_preview_pills.preview_next_btn_text") if is_bp else GameText.camp_ui("camp_management.sync_preview_pills.preview_next_btn_text_2")
+	UI.set_copy(preview_next_btn, GameText.camp_ui("camp_management.sync_preview_pills.preview_next_btn_text") if is_bp else GameText.camp_ui("camp_management.sync_preview_pills.preview_next_btn_text_2"))
 	_style_wood_plaque_button(preview_next_btn, is_bp)
 
 
@@ -1374,7 +1374,7 @@ func _sync_dock_buttons() -> void:
 		var btn: Button = entry[0]
 		var key: String = entry[1]
 		var active: bool = active_drawer == key
-		btn.text = entry[2]
+		UI.set_copy(btn, entry[2])
 		btn.set_pressed_no_signal(active)
 		if active:
 			UI.style_estate_seal_button(btn, 14.0, 5.0, false)
@@ -1388,7 +1388,7 @@ func _apply_courtyard_text_theme() -> void:
 	title.add_theme_color_override("font_shadow_color", SKY_SHADOW)
 	title.add_theme_constant_override("shadow_offset_y", 1)
 	title.add_theme_constant_override("shadow_outline_size", 2)
-	title.text = Glossary.page_name("camp")
+	UI.set_copy(title, Glossary.page_name("camp"))
 	var level_badge: LevelBadge = overview.get_node("Identity/CampLevel")
 	level_badge.apply_heading_style(title)
 	for key in ["Gold", "Wood"]:
@@ -1469,7 +1469,7 @@ func _layout_stage_objects() -> void:
 		v_btn.position = rr.position - Vector2(6.0, 6.0)
 		v_btn.size = rr.size + Vector2(12.0, 22.0)
 		var plaque: Label = v_btn.get_node("Plaque")
-		plaque.text = GameText.camp_ui("camp_management.layout_stage_objects.plaque_text")
+		UI.set_copy(plaque, GameText.camp_ui("camp_management.layout_stage_objects.plaque_text"))
 		plaque.position = Vector2((v_btn.size.x - 68.0) * 0.5, v_btn.size.y - 30.0)
 		plaque.size = Vector2(68.0, 22.0)
 	if _hotspot_buttons.has("neighbors"):
@@ -1479,7 +1479,7 @@ func _layout_stage_objects() -> void:
 		n_btn.position = nr.position
 		n_btn.size = nr.size
 		var plaque: Label = n_btn.get_node("Plaque")
-		plaque.text = GameText.camp_ui("camp_management.layout_stage_objects.plaque_text_2")
+		UI.set_copy(plaque, GameText.camp_ui("camp_management.layout_stage_objects.plaque_text_2"))
 		plaque.position = Vector2((n_btn.size.x - 58.0) * 0.5, n_btn.size.y - 22.0)
 		plaque.size = Vector2(58.0, 22.0)
 	if _hotspot_buttons.has("shop"):
@@ -1489,7 +1489,7 @@ func _layout_stage_objects() -> void:
 		s_btn.position = sr.position
 		s_btn.size = sr.size
 		var plaque: Label = s_btn.get_node("Plaque")
-		plaque.text = GameText.camp_ui("camp_management.layout_stage_objects.plaque_text_3")
+		UI.set_copy(plaque, GameText.camp_ui("camp_management.layout_stage_objects.plaque_text_3"))
 		plaque.position = Vector2((s_btn.size.x - 58.0) * 0.5, s_btn.size.y - 22.0)
 		plaque.size = Vector2(58.0, 22.0)
 	if preview_bar != null and preview_bar.visible:
@@ -1567,12 +1567,12 @@ func present(snapshot: Dictionary) -> void:
 	else:
 		drawer_title.set_transition(level, level + 1)
 	if main_hall_gold_rate != null:
-		main_hall_gold_rate.text = _format_hall_rate(gold_hr, next_gold_hr if not capped else gold_hr)
-		main_hall_wood_rate.text = _format_hall_rate(wood_hr, next_wood_hr if not capped else wood_hr)
+		UI.set_copy(main_hall_gold_rate, _format_hall_rate(gold_hr, next_gold_hr if not capped else gold_hr))
+		UI.set_copy(main_hall_wood_rate, _format_hall_rate(wood_hr, next_wood_hr if not capped else wood_hr))
 
-	overview.get_node("Income/Gold/Amount").text = str(gold_hr)
-	overview.get_node("Income/Wood/Amount").text = str(wood_hr)
-	expansion.get_node("NextLevel").text = GameText.camp_ui("camp_management.present.text") if completed else GameText.camp_ui("camp_management.present.text_2") if capped else CopyFormat.level_step(level, level + 1)
+	UI.set_copy(overview.get_node("Income/Gold/Amount"), str(gold_hr))
+	UI.set_copy(overview.get_node("Income/Wood/Amount"), str(wood_hr))
+	UI.set_copy(expansion.get_node("NextLevel"), GameText.camp_ui("camp_management.present.text") if completed else GameText.camp_ui("camp_management.present.text_2") if capped else CopyFormat.level_step(level, level + 1))
 	expansion.get_node("NextLevel").visible = capped
 	expansion.get_node("LevelTransition").visible = false
 	expansion.get_node("CostHeading").visible = not capped
@@ -1589,10 +1589,10 @@ func present(snapshot: Dictionary) -> void:
 
 	var upgrade_btn: Button = expansion.get_node("CampUpgrade")
 	var expedition_btn: Button = expansion.get_node("Expedition")
-	upgrade_btn.text = GameText.camp_ui("camp_management.present.upgrade_btn_text") if capped else GameText.camp_ui("camp_management.present.upgrade_btn_text_2")
+	UI.set_copy(upgrade_btn, GameText.camp_ui("camp_management.present.upgrade_btn_text") if capped else GameText.camp_ui("camp_management.present.upgrade_btn_text_2"))
 	upgrade_btn.visible = not capped
 	expedition_btn.visible = capped
-	expedition_btn.text = GameText.camp_ui("camp_management.present.expedition_btn_text") if completed else GameText.camp_ui("camp_management.present.expedition_btn_text_2")
+	UI.set_copy(expedition_btn, GameText.camp_ui("camp_management.present.expedition_btn_text") if completed else GameText.camp_ui("camp_management.present.expedition_btn_text_2"))
 
 	_present_capacity(snapshot, capped)
 	_present_visitors_status(snapshot)
@@ -1677,7 +1677,7 @@ func update_progress(progress: Dictionary) -> void:
 	_veranda_elapsed += 0.08
 	overview.get_node("CampProgress").value = frac * 100.0
 	var seconds := ceili(maxf(0.0, float(progress.get("remaining", 0))))
-	overview.get_node("CampTimer").text = GameText.camp_ui("camp_management.update_progress.text") % seconds if seconds > 0 else GameText.camp_ui("camp_management.update_progress.text_2")
+	UI.set_copy(overview.get_node("CampTimer"), GameText.camp_ui("camp_management.update_progress.text") % seconds if seconds > 0 else GameText.camp_ui("camp_management.update_progress.text_2"))
 	if is_instance_valid(veranda_water_clock):
 		veranda_water_clock.queue_redraw()
 	if storehouse_stage != null:
@@ -1721,7 +1721,7 @@ func _resource(symbol: String, value: String, caption: String, available: bool) 
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(icon)
 	var label := Label.new()
-	label.text = value
+	UI.set_copy(label, value)
 	label.theme_type_variation = "BodyLabel"
 	# Keep the full font metrics in the resource row instead of the compact body spacing.
 	var amount_font := UI.Typography.BODY.duplicate() as FontVariation
@@ -1734,7 +1734,7 @@ func _resource(symbol: String, value: String, caption: String, available: bool) 
 	if not caption.is_empty():
 		var text := Label.new()
 		text.theme_type_variation = "CaptionLabel"
-		text.text = caption
+		UI.set_copy(text, caption)
 		text.add_theme_color_override("font_color", ESTATE_SAND)
 		row.add_child(text)
 	return row

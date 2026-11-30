@@ -517,8 +517,8 @@ func _draw_dynamic_scene() -> void:
 		c.draw_rect(Rect2(tr.end.x - 6.0, tr.get_center().y - 1.0, 2.0, 2.0), Color("f5dc8e"))
 		var tag_font: Font = Typography.CAPTION
 		var tag_txt := GameText.camp_ui("camp_storehouse_stage.draw_dynamic_scene.tag_txt")
-		var t_w := tag_font.get_string_size(tag_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-		c.draw_string(tag_font, Vector2(tx + (tag_w - t_w) * 0.5, ty + 17.0), tag_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("fae6b4"))
+		var t_w := Typography.text_width(tag_font, tag_txt, 12)
+		Typography.draw_text(c, tag_font, Vector2(tx + (tag_w - t_w) * 0.5, ty + 17.0), tag_txt, 12, Color("fae6b4"))
 
 	# 3. Live Animated Wooden Supply Handcart & Pixel Courier rolling along floorboard track
 	var track_y := floorf(320.0 * sy)
@@ -540,9 +540,9 @@ func _draw_dynamic_scene() -> void:
 		var col: Color = pop.color
 		col.a = a
 		var text := String(pop.text)
-		var tw := pop_font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, 16).x
-		c.draw_string(pop_font, Vector2(px - tw * 0.5, py + 1.5), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.08, 0.05, 0.02, a * 0.85))
-		c.draw_string(pop_font, Vector2(px - tw * 0.5, py), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, col)
+		var tw := Typography.text_width(pop_font, text, 16)
+		Typography.draw_text(c, pop_font, Vector2(px - tw * 0.5, py + 1.5), text, 16, Color(0.08, 0.05, 0.02, a * 0.85))
+		Typography.draw_text(c, pop_font, Vector2(px - tw * 0.5, py), text, 16, col)
 
 
 func _draw_bay_props(c: Control, id: String, _spec: Dictionary, r: Rect2, base_y: float, tier: int, _inactive: bool) -> void:

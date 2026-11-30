@@ -76,7 +76,8 @@ func set_character(source: RefCounted, id: String, include_effects := false, for
 	if include_effects:
 		for effect in library.effects(id):
 			for entry in effect.animations:
-				action_picker.add_item(GameText.interface("character_portrait.set_character") + str(effect.name) + " / " + str(Library.ACTIONS.get(entry.name, entry.name)))
+				var caption := GameText.interface("character_portrait.set_character") + str(effect.name) + " / " + str(Library.ACTIONS.get(entry.name, entry.name))
+				action_picker.add_item(UI.Typography.native_item_copy(caption))
 				action_picker.set_item_metadata(action_picker.item_count - 1, str(effect.id) + "::" + str(entry.name))
 	action_picker.select(chosen)
 	play_selected()
@@ -93,7 +94,7 @@ func play_selected() -> void:
 	preview.play_action(action)
 	preview.actor.speed_scale = [0.5, 1.0, 2.0][speed.selected]
 	var frames: SpriteFrames = preview.actor.sprite_frames
-	animation_info.text = GameText.interface("character_portrait.play_selected.animation_info_text") % [frames.get_frame_count(action), frames.get_animation_speed(action), GameText.interface("sprite_animation_preview.select_action") if frames.get_animation_loop(action) else GameText.interface("character_portrait.play_selected.animation_info_text_2")]
+	UI.set_copy(animation_info, GameText.interface("character_portrait.play_selected.animation_info_text") % [frames.get_frame_count(action), frames.get_animation_speed(action), GameText.interface("sprite_animation_preview.select_action") if frames.get_animation_loop(action) else GameText.interface("character_portrait.play_selected.animation_info_text_2")])
 	sync_motion()
 
 func set_motion_enabled(enabled: bool) -> void:
@@ -190,7 +191,7 @@ func _on_stage_input(event: InputEvent) -> void:
 	demo_index += 1
 	preview.play_action(action_name)
 	if demo_badge != null:
-		demo_badge.text = str(Library.ACTIONS.get(action_name, action_name))
+		UI.set_copy(demo_badge, str(Library.ACTIONS.get(action_name, action_name)))
 		demo_badge.visible = true
 
 func celebrate_action() -> void:

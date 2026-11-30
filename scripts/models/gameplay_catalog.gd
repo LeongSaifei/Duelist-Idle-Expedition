@@ -95,7 +95,7 @@ static func _resolve_description_terms() -> void:
 	var fields := {
 		"bag_shop": {"items": ["short", "use_label", "codex_source", "codex_short"], "curio_sets": ["text"]},
 		"forge_workshop": {"inscriptions": ["subtitle", "codex_source", "codex_short"], "doctrines": ["subtitle"], "oils": ["subtitle", "codex_source", "codex_short"]},
-		"game_balance": {"achievements": ["desc"], "collection_milestones": ["desc"], "achievement_stages": ["note"], "heroes": ["role"]},
+		"game_balance": {"achievements": ["desc"], "collection_milestones": ["desc"], "achievement_stages": ["note"]},
 	}
 	for catalog in fields:
 		for group in fields[catalog]:

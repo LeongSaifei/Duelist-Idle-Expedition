@@ -90,8 +90,8 @@ func present_slip(title: String, subtitle: String, stamp_tex: Texture2D, accent 
 	var f_cap: Font = Typography.CAPTION
 	var t_fs := 12 if compact_mode else 13
 	var s_fs := 10 if compact_mode else 11
-	var tw := f_head.get_string_size(_title, HORIZONTAL_ALIGNMENT_LEFT, -1, t_fs).x
-	var sw := f_cap.get_string_size(_subtitle, HORIZONTAL_ALIGNMENT_LEFT, -1, s_fs).x
+	var tw := Typography.text_width(f_head, _title, t_fs)
+	var sw := Typography.text_width(f_cap, _subtitle, s_fs)
 	var stamp_space := 38.0 if _stamp_tex != null else 12.0
 	var right_pad := 42.0 if not compact_mode else 24.0
 	var target_w := clampf(stamp_space + maxf(tw, sw) + right_pad, 200.0 if compact_mode else 244.0, 304.0 if compact_mode else 360.0)
@@ -226,13 +226,13 @@ func _draw() -> void:
 	var title_y := mid_y - (2.0 if compact_mode else 3.0)
 	var sub_y := mid_y + (11.5 if compact_mode else 13.0)
 	var max_tw := maxf(40.0, body.end.x - text_x - (16.0 if compact_mode else 34.0))
-	draw_string(f_head, Vector2(text_x, title_y), _title, HORIZONTAL_ALIGNMENT_LEFT, max_tw, t_fs, INK_DARK)
+	Typography.draw_bounded_text(self, f_head, Vector2(text_x, title_y), _title, HORIZONTAL_ALIGNMENT_LEFT, max_tw, t_fs, INK_DARK)
 	if not _subtitle.is_empty():
-		draw_string(f_cap, Vector2(text_x, sub_y), _subtitle, HORIZONTAL_ALIGNMENT_LEFT, max_tw, s_fs, INK_MUTED)
+		Typography.draw_bounded_text(self, f_cap, Vector2(text_x, sub_y), _subtitle, HORIZONTAL_ALIGNMENT_LEFT, max_tw, s_fs, INK_MUTED)
 
 	# 6. Quiet hover cue on the right edge
 	if not compact_mode:
 		var cue := GameText.interface("seasonal_slip_toast.draw.cue")
-		var cw := f_cap.get_string_size(cue, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+		var cw := Typography.text_width(f_cap, cue, 10)
 		var cue_col := VERMILION if _hovered else Color(INK_MUTED.r, INK_MUTED.g, INK_MUTED.b, 0.58)
-		draw_string(f_cap, Vector2(body.end.x - cw - 8.0, mid_y + 3.5), cue, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, cue_col)
+		Typography.draw_text(self, f_cap, Vector2(body.end.x - cw - 8.0, mid_y + 3.5), cue, 10, cue_col)

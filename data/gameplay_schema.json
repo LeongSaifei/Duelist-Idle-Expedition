@@ -503,7 +503,6 @@
     "heroes": [
       {
         "id": "string",
-        "role": "string",
         "visual_id": "string",
         "hp": "int",
         "atk": "int",

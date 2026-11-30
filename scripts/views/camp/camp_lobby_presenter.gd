@@ -39,7 +39,7 @@ static func present(host: Control, presentation: Dictionary) -> void:
 		child.queue_free()
 	if rows.is_empty():
 		var empty := Label.new()
-		empty.text = GameText.camp_ui("camp_lobby_presenter.present.empty_text")
+		UI.set_copy(empty, GameText.camp_ui("camp_lobby_presenter.present.empty_text"))
 		empty.theme_type_variation = "CaptionLabel"
 		empty.add_theme_color_override("font_color", UI.MUTED)
 		host.visitors.add_child(empty)
@@ -59,7 +59,7 @@ static func present(host: Control, presentation: Dictionary) -> void:
 			clear_highlight.wait_time = 2.5
 			talent.add_child(clear_highlight)
 			clear_highlight.timeout.connect(func():
-				talent.text=original_text
+				UI.set_copy(talent, original_text)
 				talent.add_theme_color_override("font_color", Color("665746"))
 				clear_highlight.queue_free())
 			clear_highlight.start()
@@ -128,7 +128,7 @@ static func _lobby_card(host: Control, presentation: Dictionary, entry: Dictiona
 	var title := Label.new()
 	var hero_name := String(hero.get("name", "?"))
 	var hero_job := String(hero.get("job", ""))
-	title.text = CopyFormat.meta(hero_name, hero_job) if not hero_job.is_empty() and hero_job != hero_name else hero_name
+	UI.set_copy(title, CopyFormat.meta(hero_name, hero_job) if not hero_job.is_empty() and hero_job != hero_name else hero_name)
 	title.mouse_filter = Control.MOUSE_FILTER_PASS
 	title.theme_type_variation = "SectionLabel"
 	title.add_theme_color_override("font_color", Color("34291f"))
@@ -137,15 +137,15 @@ static func _lobby_card(host: Control, presentation: Dictionary, entry: Dictiona
 	var mat_name := str(member_data.get("material_name", ""))
 	if not mat_name.is_empty():
 		var yield_line := Label.new()
-		yield_line.text = GameText.camp_ui("camp_lobby_presenter.lobby_card.yield_line_text") % mat_name
+		UI.set_copy(yield_line, GameText.camp_ui("camp_lobby_presenter.lobby_card.yield_line_text") % mat_name)
 		yield_line.theme_type_variation = "CaptionLabel"
 		yield_line.add_theme_color_override("font_color", Color("8a5222"))
 		text.add_child(yield_line)
 	var tiers: Dictionary = entry.get("talent_tiers", {})
 	var talent := Label.new()
 	talent.name = "Talents"
-	talent.text = GameText.camp_ui("camp_lobby_presenter.lobby_card.talent_text") % [
-		String(tiers.get("hp", "")), String(tiers.get("atk", "")), String(tiers.get("spd", ""))]
+	UI.set_copy(talent, GameText.camp_ui("camp_lobby_presenter.lobby_card.talent_text") % [
+		String(tiers.get("hp", "")), String(tiers.get("atk", "")), String(tiers.get("spd", ""))])
 	talent.theme_type_variation = "CaptionLabel"
 	talent.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	talent.add_theme_constant_override("line_spacing", 4)
@@ -155,7 +155,7 @@ static func _lobby_card(host: Control, presentation: Dictionary, entry: Dictiona
 		if str(tiers.get(key, Glossary.TALENT_TIERS["plain"])) != Glossary.TALENT_TIERS["plain"]:
 			highlights.append({"hp":GameText.camp_ui("camp_lobby_presenter.lobby_card.hp"),"atk":GameText.camp_ui("camp_lobby_presenter.lobby_card.atk"),"spd":GameText.camp_ui("camp_lobby_presenter.lobby_card.spd")}[key]+str(tiers[key]))
 	talent.mouse_filter = Control.MOUSE_FILTER_PASS
-	talent.text = CopyFormat.join_meta(highlights) if not highlights.is_empty() else GameText.camp_ui("camp_lobby_presenter.lobby_card.talent_text_2")
+	UI.set_copy(talent, CopyFormat.join_meta(highlights) if not highlights.is_empty() else GameText.camp_ui("camp_lobby_presenter.lobby_card.talent_text_2"))
 	text.add_child(talent)
 	var availability := Label.new()
 	availability.theme_type_variation = "CaptionLabel"
@@ -182,7 +182,7 @@ static func _update_lobby_action(presentation: Dictionary, action: Button, entry
 	var id := str(entry.get("id", ""))
 	var offer: Dictionary = presentation.get("members", {}).get(id, {}).get("actions", {}).get("recruit", {})
 	var unlocked := bool(entry.get("unlocked", false))
-	action.text = GameText.camp_ui("camp_lobby_presenter.update_lobby_action.action_text") % CopyFormat.amount_short_exact(int(offer.get("cost", cost))) if unlocked else GameText.camp_ui("camp_lobby_presenter.update_lobby_action.action_text_2")
+	UI.set_copy(action, GameText.camp_ui("camp_lobby_presenter.update_lobby_action.action_text") % CopyFormat.amount_short_exact(int(offer.get("cost", cost))) if unlocked else GameText.camp_ui("camp_lobby_presenter.update_lobby_action.action_text_2"))
 	action.disabled = not bool(offer.get("ok", false))
 	if not action.disabled:
 		UI.style_estate_seal_button(action, 10.0, 4.0)

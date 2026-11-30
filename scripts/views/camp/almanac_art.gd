@@ -1527,10 +1527,10 @@ class AlmanacThermalCurve extends Control:
 		# Left-margin high/low temperature ticks (avoid duplicate top/bottom tick when temperature is pinned constant)
 		var ink_muted := Color("6e6251")
 		if t_max - t_min < 0.5:
-			draw_string(f, Vector2(0.0, pad_t + plot_h * 0.5 + 3.0), "%d°" % roundi(t_max), HORIZONTAL_ALIGNMENT_RIGHT, pad_l - 5.0, 10, ink_muted)
+			Typography.draw_bounded_text(self, f, Vector2(0.0, pad_t + plot_h * 0.5 + 3.0), "%d°" % roundi(t_max), HORIZONTAL_ALIGNMENT_RIGHT, pad_l - 5.0, 10, ink_muted)
 		else:
-			draw_string(f, Vector2(0.0, pad_t + 4.0), "%d°" % roundi(t_max), HORIZONTAL_ALIGNMENT_RIGHT, pad_l - 5.0, 10, ink_muted)
-			draw_string(f, Vector2(0.0, pad_t + plot_h + 3.0), "%d°" % roundi(t_min), HORIZONTAL_ALIGNMENT_RIGHT, pad_l - 5.0, 10, ink_muted)
+			Typography.draw_bounded_text(self, f, Vector2(0.0, pad_t + 4.0), "%d°" % roundi(t_max), HORIZONTAL_ALIGNMENT_RIGHT, pad_l - 5.0, 10, ink_muted)
+			Typography.draw_bounded_text(self, f, Vector2(0.0, pad_t + plot_h + 3.0), "%d°" % roundi(t_min), HORIZONTAL_ALIGNMENT_RIGHT, pad_l - 5.0, 10, ink_muted)
 
 		# 3. Soft translucent ink fill under curve + color-graded continuous thermal curve
 		var pts := PackedVector2Array()
@@ -1598,7 +1598,7 @@ class AlmanacThermalCurve extends Control:
 			var ph_hits := active_phenomena_at(scrub_minute)
 			var ph_suffix := (CopyFormat.META_SPACE + ph_hits[0]) if not ph_hits.is_empty() else ""
 			var readout := CopyFormat.meta(_clock_label(scrub_minute), "%.1f°C%s" % [st, ph_suffix])
-			var rw := f.get_string_size(readout, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+			var rw := Typography.text_width(f, readout, 10)
 			var pin_pad := 10.0 if pinned else 0.0
 			var pill_w := rw + 12.0 + pin_pad
 			var pill_x := clampf(sx - pill_w * 0.5, pad_l, pad_l + plot_w - pill_w)
@@ -1608,23 +1608,23 @@ class AlmanacThermalCurve extends Control:
 			draw_line(Vector2(pill_x + 1.0, pill_y + 14.5), Vector2(pill_x + pill_w - 1.0, pill_y + 14.5), Color(sc.r, sc.g, sc.b, 0.62 if pinned else 0.45), 1.4 if pinned else 1.2)
 			if pinned:
 				draw_circle(Vector2(pill_x + 7.0, pill_y + 7.5), 2.4, cinnabar, true, -1, true)
-			draw_string(f, Vector2(pill_x + 6.0 + pin_pad, pill_y + 11.0), readout, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("2d261f"))
+			Typography.draw_text(self, f, Vector2(pill_x + 6.0 + pin_pad, pill_y + 11.0), readout, 10, Color("2d261f"))
 
 		# 5. Baseline labels: 0时, 日出, 日落, 24时 (clamped cleanly so they never overlap)
 		var base_y := pad_t + plot_h + 13.0
 		var gold_ink := Color("996f2a")
 		var sr_lbl := GameText.camp_ui("almanac_art.draw.sr_lbl") + sunrise_text.substr(0, 5)
 		var ss_lbl := GameText.camp_ui("almanac_art.draw.ss_lbl") + sunset_text.substr(0, 5)
-		var sr_w := f.get_string_size(sr_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-		var ss_w := f.get_string_size(ss_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+		var sr_w := Typography.text_width(f, sr_lbl, 10)
+		var ss_w := Typography.text_width(f, ss_lbl, 10)
 		var end_lbl := GameText.camp_ui("almanac_art.draw.end_lbl")
-		var ew := f.get_string_size(end_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-		draw_string(f, Vector2(pad_l, base_y), GameText.camp_ui("almanac_art.draw"), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("948874"))
+		var ew := Typography.text_width(f, end_lbl, 10)
+		Typography.draw_text(self, f, Vector2(pad_l, base_y), GameText.camp_ui("almanac_art.draw"), 10, Color("948874"))
 		var sr_lx := clampf(sr_x - sr_w * 0.5, pad_l + 24.0, pad_l + plot_w * 0.48 - sr_w)
 		var ss_lx := clampf(ss_x - ss_w * 0.5, sr_lx + sr_w + 10.0, pad_l + plot_w - ew - ss_w - 8.0)
-		draw_string(f, Vector2(sr_lx, base_y), sr_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, gold_ink)
-		draw_string(f, Vector2(ss_lx, base_y), ss_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, gold_ink)
-		draw_string(f, Vector2(pad_l + plot_w - ew, base_y), end_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("948874"))
+		Typography.draw_text(self, f, Vector2(sr_lx, base_y), sr_lbl, 10, gold_ink)
+		Typography.draw_text(self, f, Vector2(ss_lx, base_y), ss_lbl, 10, gold_ink)
+		Typography.draw_text(self, f, Vector2(pad_l + plot_w - ew, base_y), end_lbl, 10, Color("948874"))
 
 
 ## 11. Crisp 16x8 pixel-art Japanese suyari-gasumi cloud ribbon watermark (rendered at 2x = 32x16 NEAREST)

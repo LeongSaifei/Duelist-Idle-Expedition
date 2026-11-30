@@ -2,6 +2,7 @@ class_name UIIcons
 extends RefCounted
 ## Registry for logical-sized pixel art, surface colors and shared controls.
 
+const Spacing = preload("res://scripts/contracts/copy_spacing.gd")
 const IconSurface = preload("res://scripts/views/shared/icon_surface.gd")
 const ItemIconsRef = preload("res://scripts/views/shared/item_icons.gd")
 const AchievementContract = preload("res://scripts/contracts/achievement_contract.gd")
@@ -559,7 +560,7 @@ static func _set_button_icon(button: Button, symbol: String, variant: StringName
 		button.icon = artwork
 	button.expand_icon = not text_sized
 	button.add_theme_constant_override("icon_max_width", extent)
-	button.add_theme_constant_override("h_separation", 8 if extent >= 18 else 6)
+	button.add_theme_constant_override("h_separation", Spacing.inline_gap(extent) if text_sized else (8 if extent >= 18 else 6))
 	if not button.has_meta("ui_icon_player") and button.has_meta("ui_motion_icon_bind"):
 		var bind_icon: Callable = button.get_meta("ui_motion_icon_bind")
 		if bind_icon.is_valid():

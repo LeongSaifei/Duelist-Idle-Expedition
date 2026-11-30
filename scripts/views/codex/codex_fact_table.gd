@@ -1,4 +1,6 @@
 extends VBoxContainer
+
+const UI = preload("res://scripts/views/shared/ui_theme.gd")
 ## Detail facts use a five-column grid followed by full-width explanatory rows.
 
 const Typography = preload("res://scripts/views/shared/typography.gd")
@@ -65,7 +67,7 @@ static func _cell(fact: Array) -> VBoxContainer:
 	cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cell.add_theme_constant_override("separation", 4)
 	var key := Label.new()
-	key.text = String(fact[1])
+	UI.set_copy(key, String(fact[1]))
 	key.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	Typography.apply(key, &"caption")
 	key.add_theme_constant_override("line_spacing", 4)
@@ -79,7 +81,7 @@ static func _cell(fact: Array) -> VBoxContainer:
 	else:
 		var label := Label.new()
 		label.name = "Value"
-		label.text = value
+		UI.set_copy(label, value)
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		Typography.apply(label, &"body")
 		label.add_theme_color_override("font_color", FACT_INK)

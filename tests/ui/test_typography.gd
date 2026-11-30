@@ -2,6 +2,7 @@ extends RefCounted
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const ThemeResource = preload("res://assets/ui/game_theme.tres")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
+const UI = preload("res://scripts/views/shared/ui_theme.gd")
 
 func run(tree: SceneTree, check: Callable) -> void:
 	var coverage := true
@@ -36,16 +37,18 @@ func run(tree: SceneTree, check: Callable) -> void:
 		check.call(is_equal_approx(float(latin_coords.get(weight_tag, 0)), expected_latin_w),
 			"rendered numeral/Latin RID uses the intended real weight: " + str(role))
 		var native: int = Typography.ROLES[role].size
-		var small_gap_ok := true
-		for small_size in range(8, 13):
-			var together := font.get_string_size("甲队待命", HORIZONTAL_ALIGNMENT_LEFT, -1, small_size).x
-			var separated := font.get_string_size(CopyFormat.meta("甲队", "待命"), HORIZONTAL_ALIGNMENT_LEFT, -1, small_size).x
-			small_gap_ok = small_gap_ok and separated - together >= 3.0
-		check.call(small_gap_ok, "small copy spacing stays at least 3 canvas pixels: " + str(role))
-		var native_gap := font.get_string_size(CopyFormat.META_SPACE, HORIZONTAL_ALIGNMENT_LEFT, -1, native).x
-		var double_gap := font.get_string_size(CopyFormat.META_SPACE, HORIZONTAL_ALIGNMENT_LEFT, -1, native * 2).x
-		check.call(double_gap > native_gap and absf(double_gap - native_gap * 2.0) <= 1.0,
-			"copy spacing scales with the font size: " + str(role))
+		var inline_gap := Typography.inline_gap(native)
+		var field_gap := Typography.field_gap(native)
+		var tokens := Typography.text_width(font, "攻击", native) + Typography.text_width(font, "12.5K", native)
+		var mixed := Typography.text_width(font, "攻击12.5K", native)
+		var separated := Typography.text_width(font, CopyFormat.meta("攻击", "12.5K"), native)
+		var paragraph := TextParagraph.new()
+		Typography.shape_copy(paragraph, CopyFormat.meta("攻击", "12.5K"), font, native)
+		check.call(inline_gap >= 3 and field_gap >= inline_gap + 2
+			and is_equal_approx(mixed - tokens, float(inline_gap))
+			and is_equal_approx(separated - tokens, float(field_gap))
+			and is_equal_approx(paragraph.get_non_wrapped_size().x, separated),
+			"mixed copy and parallel fields share exact paragraph and canvas spacing: " + str(role))
 		var digit_width := font.get_string_size("0", HORIZONTAL_ALIGNMENT_LEFT, -1, native).x
 		var tabular := digit_width > 0
 		for digit in "123456789":
@@ -77,6 +80,29 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var host := Control.new()
 	host.theme = ThemeResource
 	tree.root.add_child(host)
+	var caption := Label.new()
+	caption.theme_type_variation = &"CaptionLabel"
+	host.add_child(caption)
+	UI.set_copy(caption, "30秒")
+	var caption_copy: Control = caption.get_meta(&"_level_copy")
+	check.call(caption_copy._ink(&"font_shadow_color").a == 0.0, "formatted caption inherits the transparent default shadow")
+	var rich := RichTextLabel.new()
+	host.add_child(rich)
+	rich.add_theme_font_size_override("normal_font_size", 14)
+	rich.size = Vector2(320, 40)
+	Typography.add_copy_runs(rich, "[[icon:gold]]12.5K" + CopyFormat.META_SPACE + "按Esc返回")
+	check.call(rich.get_parsed_text().replace(Typography.KEEP_TOGETHER, "") == "  12.5K" + CopyFormat.META_SPACE + "按 Esc 返回",
+		"rich copy inserts a small gap after an icon and at script boundaries")
+	var rich_font := rich.get_theme_font("normal_font")
+	var rich_width := 14 + Typography.inline_gap(14) + Typography.text_width(
+		rich_font, CopyFormat.meta("12.5K", "按Esc返回"), 14)
+	check.call(absf(rich.get_content_width() - rich_width) <= 1.0,
+		"rich icons and text use the same measured boundary widths")
+	var wrap := TextParagraph.new()
+	wrap.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_TRIM_START_EDGE_SPACES | TextServer.BREAK_TRIM_END_EDGE_SPACES
+	wrap.width = Typography.text_width(rich_font, "Alpha12", 14) + Typography.field_gap(14)
+	Typography.shape_copy(wrap, CopyFormat.meta("Alpha12", "Alpha12"), rich_font, 14)
+	check.call(wrap.get_line_count() == 2, "a field separator can wrap at the line edge")
 	for entry in [
 		["DisplayLabel", &"display", false], ["HeadingLabel", &"heading", false],
 		["SectionLabel", &"section", false], ["ValueLabel", &"section", false],

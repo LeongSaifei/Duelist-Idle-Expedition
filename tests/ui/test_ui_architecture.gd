@@ -139,7 +139,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var trig := Rect2(310.0, 4.0, 80.0, 22.0)
 	check.call(ribbon.get_theme_stylebox("panel") is StyleBoxEmpty and ribbon.position == Vector2(230.0, 26.0) and ribbon.size == Vector2(160.0, 24.0), "arch: SkyHoverRibbon arranges right-aligned boxless Row 2 cleanly inside bounds")
 	check.call(ribbon.contains_hover_bridge(Vector2(290.0, 24.0), trig) and not ribbon.contains_hover_bridge(Vector2(10.0, 10.0), trig), "arch: SkyHoverRibbon supports diagonal hover-bridge grace without false positives")
-	var action_btn := SkyRibbon.make_action_button("设置", "提示", false, Callable())
+	var action_btn := SkyRibbon.make_action_button("设置", false, Callable())
 	check.call(action_btn.text == "设置" and action_btn.get_theme_stylebox("normal") is StyleBoxEmpty and action_btn.get_theme_stylebox("hover") is StyleBoxFlat, "arch: SkyHoverRibbon.make_action_button produces canonical boxless sky-ink button")
 	action_btn.free()
 	ribbon.free()

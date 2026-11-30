@@ -103,7 +103,7 @@ func _ready() -> void:
 	progress.add_child(pad_l)
 
 	progress_caption = Label.new()
-	progress_caption.text = GameText.codex_ui("achievement_page.ready.progress_caption_text")
+	UI.set_copy(progress_caption, GameText.codex_ui("achievement_page.ready.progress_caption_text"))
 	UI.Typography.apply(progress_caption, &"caption")
 	progress_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	progress.add_child(progress_caption)
@@ -230,7 +230,7 @@ func _ready() -> void:
 		grid_spacers.append(grid_spacer)
 
 	empty = Label.new()
-	empty.text = GameText.codex_ui("achievement_page.ready.empty_text")
+	UI.set_copy(empty, GameText.codex_ui("achievement_page.ready.empty_text"))
 	empty.hide()
 	content.add_child(empty)
 
@@ -528,8 +528,8 @@ func _draw_progress_tray() -> void:
 		progress_box.draw_rect(seal_r, Color("e8bf68", 0.85), false, 1.0)
 		var font: Font = Typography.SECTION
 		var glyph := GameText.codex_ui("achievement_page.draw_progress_tray.glyph")
-		var tw := font.get_string_size(glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
-		progress_box.draw_string(font, Vector2(sx - tw * 0.5, sy + 3.4), glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("fbf0d2"))
+		var tw := Typography.text_width(font, glyph, 9)
+		Typography.draw_text(progress_box, font, Vector2(sx - tw * 0.5, sy + 3.4), glyph, 9, Color("fbf0d2"))
 
 
 func _draw_overall_bar() -> void:
@@ -998,7 +998,7 @@ func render(data: Dictionary) -> void:
 	_bar_target_ratio = clampf(float(completed) / float(maxi(1, total)), 0.0, 1.0)
 	if pad_r != null:
 		pad_r.custom_minimum_size.x = 26.0 if _bar_target_ratio >= 1.0 else 6.0
-	summary.text = "%d/%d" % [completed, total]
+	UI.set_copy(summary, "%d/%d" % [completed, total])
 	overall.max_value = maxi(1, total)
 	overall.value = completed
 	if suppress_fx or not motion_enabled or not is_visible_in_tree():
@@ -1038,23 +1038,23 @@ func render(data: Dictionary) -> void:
 		else:
 			card.panel.set_nested_hovered(false)
 
-		card.title.text = str(row.name)
+		UI.set_copy(card.title, str(row.name))
 		UI.set_copy(card.description, str(row.desc))
 		card.badge.apply_state(id, plaque_state, is_secret)
 
 		card.claim.visible = pending
 		card.claim.disabled = claim_blocked
 		card.claim.mouse_filter = Control.MOUSE_FILTER_IGNORE if claim_blocked else Control.MOUSE_FILTER_STOP
-		card.claim.text = GameText.codex_ui("achievement_page.render.card_claim_text") if claim_blocked else GameText.codex_ui("achievement_page.render.card_claim_text_2")
+		UI.set_copy(card.claim, GameText.codex_ui("achievement_page.render.card_claim_text") if claim_blocked else GameText.codex_ui("achievement_page.render.card_claim_text_2"))
 		match plaque_state:
 			Contract.PlaqueState.PENDING, Contract.PlaqueState.BLOCKED:
-				card.status.text = GameText.codex_ui("achievement_page.render.card_status_text")
+				UI.set_copy(card.status, GameText.codex_ui("achievement_page.render.card_status_text"))
 			Contract.PlaqueState.CLAIMED:
-				card.status.text = GameText.codex_ui("achievement_page.render.card_status_text_2") if claimed else GameText.codex_ui("achievement_page.render.card_status_text_3")
+				UI.set_copy(card.status, GameText.codex_ui("achievement_page.render.card_status_text_2") if claimed else GameText.codex_ui("achievement_page.render.card_status_text_3"))
 			Contract.PlaqueState.MASKED:
-				card.status.text = GameText.codex_ui("achievement_page.render.card_status_text_4")
+				UI.set_copy(card.status, GameText.codex_ui("achievement_page.render.card_status_text_4"))
 			_:
-				card.status.text = "%d / %d" % [int(row.progress), int(row.goal)]
+				UI.set_copy(card.status, "%d / %d" % [int(row.progress), int(row.goal)])
 
 		# 4-state Ema typography hierarchy:
 		# - Masked secret: blind wood plaque with centered "?" seal only.
@@ -1072,7 +1072,7 @@ func render(data: Dictionary) -> void:
 		card.bar.visible = plaque_state == Contract.PlaqueState.IN_PROGRESS
 
 		var status_font: Font = card.status.get_theme_font("font")
-		card.status.custom_minimum_size.x = maxf(32.0, ceilf(status_font.get_string_size(card.status.text, HORIZONTAL_ALIGNMENT_RIGHT, -1, card.status.get_theme_font_size("font_size")).x) + 2.0)
+		card.status.custom_minimum_size.x = maxf(32.0, ceilf(Typography.text_width(status_font, card.status.text, card.status.get_theme_font_size("font_size"))) + 2.0)
 		if keepsake:
 			card.status.add_theme_color_override("font_color", Color("667c5e"))
 			card.title.add_theme_color_override("font_color", UI.INK)
@@ -1273,13 +1273,13 @@ func _draw_vfx_overlay() -> void:
 		var content_h := float(font.get_height(fsize))
 		if entries.is_empty():
 			var fallback := str(pop.get("fallback", ""))
-			content_w = font.get_string_size(fallback, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
+			content_w = Typography.text_width(font, fallback, fsize)
 		else:
 			for idx in entries.size():
 				if idx > 0:
 					content_w += 10.0
 				var entry: Dictionary = entries[idx]
-				content_w += 16.0 + 4.0 + font.get_string_size(str(entry.text), HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
+				content_w += 16.0 + 4.0 + Typography.text_width(font, str(entry.text), fsize)
 		var pill_w := content_w + 20.0
 		var pill_h := content_h + 8.0
 		var scroll_top := scroll.position.y + 8.0 if is_instance_valid(scroll) else 8.0
@@ -1295,7 +1295,7 @@ func _draw_vfx_overlay() -> void:
 		var cy := pill.position.y + pill.size.y * 0.5
 		if entries.is_empty():
 			var fallback := str(pop.get("fallback", ""))
-			_vfx_overlay.draw_string(font, Vector2(cx, cy + fsize * 0.34), fallback, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, text_col)
+			Typography.draw_text(_vfx_overlay, font, Vector2(cx, cy + fsize * 0.34), fallback, fsize, text_col)
 		else:
 			for idx in entries.size():
 				if idx > 0:
@@ -1306,8 +1306,8 @@ func _draw_vfx_overlay() -> void:
 					_vfx_overlay.draw_texture_rect(tex, Rect2(floorf(cx), floorf(cy - 8.0), 16.0, 16.0), false, Color(1.0, 1.0, 1.0, alpha))
 				cx += 20.0
 				var txt := str(entry.text)
-				_vfx_overlay.draw_string(font, Vector2(cx, cy + fsize * 0.34), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, text_col)
-				cx += font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
+				Typography.draw_text(_vfx_overlay, font, Vector2(cx, cy + fsize * 0.34), txt, fsize, text_col)
+				cx += Typography.text_width(font, txt, fsize)
 
 
 func _clear_transient_overlays() -> void:
@@ -1367,7 +1367,7 @@ func _update_stage_header(animate := false) -> void:
 	var text := ""
 	if selected_stage != 0 and stage_boxes.has(selected_stage):
 		text = str(stage_boxes[selected_stage].caption)
-	stage_label.text = text
+	UI.set_copy(stage_label, text)
 	if animate and motion_enabled and is_visible_in_tree() and not text.is_empty():
 		if _stage_tween != null:
 			_stage_tween.kill()

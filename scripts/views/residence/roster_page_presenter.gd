@@ -65,7 +65,7 @@ static func refresh_roster(view: Control) -> void:
 		var title: String = view.character_library.title(visual_id)
 		var group: String = view.character_library.group_title(visual_id)
 		var state := card_state(member_id, data, owned)
-		button.caption.text = title
+		UI.set_copy(button.caption, title)
 		button.set_status(card_status(presentation, state, data))
 		button.member_id = member_id
 		button.owned = owned
@@ -101,8 +101,8 @@ static func refresh_roster(view: Control) -> void:
 	refs.roster_browser.set_has_results(count > 0)
 	refs.selection_empty.visible = count == 0
 	refs.roster_empty.visible = false
-	refs.roster_empty.text = GameText.residence_ui("roster_page_presenter.refresh_roster.refs_roster_empty_text")
-	refs.roster_count.text = GameText.residence_ui("roster_page_presenter.refresh_roster.refs_roster_count_text") % count
+	UI.set_copy(refs.roster_empty, GameText.residence_ui("roster_page_presenter.refresh_roster.refs_roster_empty_text"))
+	UI.set_copy(refs.roster_count, GameText.residence_ui("roster_page_presenter.refresh_roster.refs_roster_count_text") % count)
 	refs.roster_count.mouse_filter = Control.MOUSE_FILTER_PASS
 	refs.roster_browser.update_page_number(view.selected_visual)
 
@@ -178,13 +178,13 @@ static func refresh_details(view: Control) -> void:
 	refs.hero_portrait.modulate = Color.WHITE
 	if not view.visual_members.has(view.selected_visual):
 		refs.upgrade.icon = null
-		refs.hero_name.text = view.character_library.title(view.selected_visual)
-		refs.hero_role.text = GameText.residence_ui("roster_page_presenter.refresh_details.refs_hero_role_text") % view.character_library.group_title(view.selected_visual)
+		UI.set_copy(refs.hero_name, view.character_library.title(view.selected_visual))
+		UI.set_copy(refs.hero_role, GameText.residence_ui("roster_page_presenter.refresh_details.refs_hero_role_text") % view.character_library.group_title(view.selected_visual))
 		refs.roster_browser.level_badge.hide()
 		for value in refs.stat_values.values():
-			value.text = "—"
+			UI.set_copy(value, "—")
 		refs.hero_move.hide()
-		refs.member_status.text = GameText.residence_ui("roster_page_presenter.card_status")
+		UI.set_copy(refs.member_status, GameText.residence_ui("roster_page_presenter.card_status"))
 		refs.upgrade_preview.set_value("")
 		UI.set_copy(refs.hero_reason, GameText.residence_ui("roster_page_presenter.refresh_details.refs_hero_reason_text"))
 		UI.set_copy(refs.upgrade, GameText.residence_ui("roster_page_presenter.refresh_details.refs_upgrade_text"))
@@ -198,18 +198,18 @@ static func refresh_details(view: Control) -> void:
 	refs.upgrade.icon = null
 	UI.set_copy(refs.training_title, GameText.residence_ui("roster_page_presenter.refresh_details.refs_training_title_text_2") % int(member.level) if owned else GameText.residence_ui("roster_page_presenter.refresh_details.refs_training_title_text_3"))
 	var stats: Dictionary = data.stats
-	refs.hero_name.text = str(hero.name)
-	refs.hero_role.text = CopyFormat.meta(Glossary.job_name(Data.archetype_of_member(member)), hero.role)
+	UI.set_copy(refs.hero_name, str(hero.name))
+	UI.set_copy(refs.hero_role, Glossary.job_name(String(data.archetype)))
 	refs.roster_browser.level_badge.visible = owned
 	refs.roster_browser.level_badge.set_level(int(member.get("level", 1)))
 	for attribute in refs.stat_values:
-		refs.stat_values[attribute].text = GameText.residence_ui("roster_page.present_equip_tiles.val_lbl_text_2") % stats[attribute] if attribute == "interval" else str(int(stats[attribute]))
+		UI.set_copy(refs.stat_values[attribute], GameText.residence_ui("roster_page.present_equip_tiles.val_lbl_text_2") % stats[attribute] if attribute == "interval" else str(int(stats[attribute])))
 	var team_label := team_label_of(presentation, view.selected_hero)
-	refs.member_status.text = (GameText.residence_ui("roster_page_presenter.refresh_details.refs_member_status_text") + team_label) if not team_label.is_empty() else (GameText.residence_ui("roster_page_presenter.refresh_details.refs_member_status_text_2") if owned else GameText.residence_ui("roster_page_presenter.card_status_3"))
-	refs.hero_move.text = str(hero.skill)
+	UI.set_copy(refs.member_status, (GameText.residence_ui("roster_page_presenter.refresh_details.refs_member_status_text") + team_label) if not team_label.is_empty() else (GameText.residence_ui("roster_page_presenter.refresh_details.refs_member_status_text_2") if owned else GameText.residence_ui("roster_page_presenter.card_status_3")))
+	UI.set_copy(refs.hero_move, str(hero.skill))
 	refs.hero_move.visible = not refs.hero_move.text.is_empty()
 	if not owned and not bool(data.get("unlocked", true)):
-		refs.member_status.text = GameText.residence_ui("roster_page_presenter.card_status_2")
+		UI.set_copy(refs.member_status, GameText.residence_ui("roster_page_presenter.card_status_2"))
 		UI.set_copy(refs.upgrade, GameText.residence_ui("roster_page_presenter.card_status_2"))
 		refs.upgrade.icon = null
 		refs.upgrade.disabled = true

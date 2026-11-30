@@ -90,7 +90,7 @@ func _build() -> void:
 	forge_link_button = Button.new()
 	forge_link_button.name = "OilSlipForgeButton"
 	forge_link_button.set_meta("ui_custom_feedback", true)
-	forge_link_button.text = GameText.battle_ui("expedition_oil_popover.build.forge_link_button_text")
+	UI.set_copy(forge_link_button, GameText.battle_ui("expedition_oil_popover.build.forge_link_button_text"))
 	forge_link_button.focus_mode = Control.FOCUS_NONE
 	forge_link_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	forge_link_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -132,7 +132,7 @@ func present(forge_snap: Dictionary, selected_team: int) -> void:
 	_selected_team = clampi(selected_team, 0, TEAM_COLORS.size() - 1)
 	team_icon.texture = UIIcons.team_banner(_selected_team, 16)
 	var tname := Glossary.team_name(_selected_team)
-	title_label.text = GameText.battle_ui("expedition_oil_popover.present.title_label_text") % tname
+	UI.set_copy(title_label, GameText.battle_ui("expedition_oil_popover.present.title_label_text") % tname)
 	title_label.add_theme_color_override("font_color", TEAM_COLORS[_selected_team])
 
 	var team_oils: Array = forge_snap.get("team_oils", [])
@@ -252,7 +252,7 @@ func _build_oil_row(entry: Dictionary, active_id: String, active_charges: int) -
 	var name_lbl := Label.new()
 	name_lbl.name = "OilName"
 	name_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	name_lbl.text = oname
+	UI.set_copy(name_lbl, oname)
 	name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	UI.Typography.apply(name_lbl, &"heading")
@@ -266,7 +266,7 @@ func _build_oil_row(entry: Dictionary, active_id: String, active_charges: int) -
 		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		mark.text = (
+		UI.set_copy(mark,
 			GameText.battle_ui("expedition_oil_popover.build_oil_row.remaining_text") % active_charges
 			if is_active else GameText.battle_ui("expedition_oil_popover.build_oil_row.replace_text")
 		)
@@ -283,7 +283,7 @@ func _build_oil_row(entry: Dictionary, active_id: String, active_charges: int) -
 	var eff_lbl := Label.new()
 	eff_lbl.name = "OilEffect"
 	eff_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	eff_lbl.text = eff
+	UI.set_copy(eff_lbl, eff)
 	eff_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	eff_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	eff_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -297,7 +297,7 @@ func _build_oil_row(entry: Dictionary, active_id: String, active_charges: int) -
 	stock_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stock_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	stock_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	stock_lbl.text = GameText.battle_ui("expedition_oil_popover.build_oil_row.stock_text") % stock
+	UI.set_copy(stock_lbl, GameText.battle_ui("expedition_oil_popover.build_oil_row.stock_text") % stock)
 	UI.Typography.apply(stock_lbl, &"caption")
 	stock_lbl.add_theme_font_size_override("font_size", OIL_DETAIL_FONT_SIZE)
 	stock_lbl.add_theme_color_override("font_color", Color("756f65"))

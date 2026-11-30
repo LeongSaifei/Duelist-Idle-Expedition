@@ -53,7 +53,7 @@ static func _add_hall_income_rate(income: HBoxContainer, resource: String) -> La
 
 static func _hall_income_label(value: String) -> Label:
 	var label := Label.new()
-	label.text = value
+	UI.set_copy(label, value)
 	label.theme_type_variation = "CaptionLabel"
 	label.add_theme_color_override("font_color", ESTATE_SAND)
 	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -116,9 +116,9 @@ static func _build_main_hall_wood_drawer(host: Control) -> void:
 
 	host.expansion.get_node("NextLevel").add_theme_color_override("font_color", ESTATE_IVORY)
 	host.expansion.get_node("Benefit").add_theme_color_override("font_color", ESTATE_SAND)
-	host.expansion.get_node("CapacityHeading").text = GameText.camp_ui("camp_management_interiors.build_main_hall_wood_drawer.text")
+	UI.set_copy(host.expansion.get_node("CapacityHeading"), GameText.camp_ui("camp_management_interiors.build_main_hall_wood_drawer.text"))
 	host.expansion.get_node("CapacityHeading").add_theme_color_override("font_color", UI.SEAL)
-	host.expansion.get_node("CostHeading").text = GameText.camp_ui("camp_management_interiors.build_main_hall_wood_drawer.text_2")
+	UI.set_copy(host.expansion.get_node("CostHeading"), GameText.camp_ui("camp_management_interiors.build_main_hall_wood_drawer.text_2"))
 	host.expansion.get_node("CostHeading").add_theme_color_override("font_color", UI.SEAL)
 	host.expansion.get_node("CampReason").add_theme_color_override("default_color", ESTATE_ALERT)
 
@@ -304,13 +304,13 @@ static func _build_storehouse_interior(host: Control) -> void:
 	var pop_hdr_row := HBoxContainer.new()
 	pop_hdr_pad.add_child(pop_hdr_row)
 	var pop_title := Label.new()
-	pop_title.text = GameText.camp_ui("camp_management_interiors.build_storehouse_interior.pop_title_text")
+	UI.set_copy(pop_title, GameText.camp_ui("camp_management_interiors.build_storehouse_interior.pop_title_text"))
 	pop_title.theme_type_variation = "SectionLabel"
 	pop_title.add_theme_color_override("font_color", WOOD_IVORY)
 	pop_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pop_hdr_row.add_child(pop_title)
 	var pop_close := Button.new()
-	pop_close.text = "×"
+	UI.set_copy(pop_close, "×")
 	pop_close.custom_minimum_size = Vector2(24, 24)
 	pop_close.focus_mode = Control.FOCUS_NONE
 	pop_close.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -347,7 +347,7 @@ static func _build_storehouse_interior(host: Control) -> void:
 
 	host.ledger_caravan_link = Button.new()
 	host.ledger_caravan_link.name = "LedgerCaravanLink"
-	host.ledger_caravan_link.text = GameText.camp_ui("camp_management_interiors.build_storehouse_interior.host_ledger_caravan_link_text")
+	UI.set_copy(host.ledger_caravan_link, GameText.camp_ui("camp_management_interiors.build_storehouse_interior.host_ledger_caravan_link_text"))
 	host.ledger_caravan_link.flat = true
 	host.ledger_caravan_link.theme_type_variation = "CaptionQuietButton"
 	host.ledger_caravan_link.focus_mode = Control.FOCUS_NONE
@@ -364,7 +364,7 @@ static func _build_storehouse_interior(host: Control) -> void:
 
 	var smelt_link := Button.new()
 	smelt_link.name = "LedgerSmeltLink"
-	smelt_link.text = GameText.camp_ui("camp_management_interiors.build_storehouse_interior.smelt_link_text")
+	UI.set_copy(smelt_link, GameText.camp_ui("camp_management_interiors.build_storehouse_interior.smelt_link_text"))
 	smelt_link.flat = true
 	smelt_link.theme_type_variation = "CaptionQuietButton"
 	smelt_link.focus_mode = Control.FOCUS_NONE
@@ -536,7 +536,7 @@ static func _build_room_top_bar(host: Control) -> void:
 	host.swap.set_meta("ui_custom_feedback", true)
 	host.swap.set_meta("ui_custom_audio", true)
 	_style_room_plaque(host.swap, "camp/room_refresh")
-	host.swap.text = GameText.camp_ui("camp_lobby_presenter.present.host_swap_text")
+	UI.set_copy(host.swap, GameText.camp_ui("camp_lobby_presenter.present.host_swap_text"))
 	host.swap_caption = _attach_room_plaque_caption(host.swap, host.motion_enabled)
 	host.swap.pressed.connect(func():
 		host.sound_requested.emit("paper")
@@ -639,7 +639,7 @@ static func _create_wood_nav_button(host: Control, node_name: String, label_text
 	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn.set_meta("ui_custom_feedback", true)
 	btn.set_meta("ui_custom_audio", true)
-	btn.text = label_text
+	UI.set_copy(btn, label_text)
 	btn.add_theme_font_size_override("font_size", 12)
 	_style_wood_plaque_button(host, btn)
 	return btn
@@ -681,7 +681,7 @@ static func _build_courtyard_hotspots(host: Control) -> void:
 		# Carved dark-walnut hanging eave wooden plaque (垂木牌 / 木札) with warm ivory serif text
 		var tag := Label.new()
 		tag.name = "Plaque"
-		tag.text = entry[1]
+		UI.set_copy(tag, entry[1])
 		tag.theme_type_variation = "CaptionLabel"
 		tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE

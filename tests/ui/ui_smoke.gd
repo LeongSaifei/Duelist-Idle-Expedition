@@ -2,6 +2,7 @@ extends RefCounted
 ## Real scene/input checks using isolated saves. No player progress is loaded.
 const Data = preload("res://scripts/models/game_data.gd")
 const Expedition = preload("res://scripts/models/expedition.gd")
+const UI = preload("res://scripts/views/shared/ui_theme.gd")
 var app: Control
 var ui: Control
 var checks := 0
@@ -804,8 +805,58 @@ func _test_expedition_input() -> void:
 	page.start_requested.connect(start_handler)
 	controller._refresh_each()
 
+func _test_camp_ribbon_navigation() -> void:
+	var ribbons = ui.camp_dock._topbar_ribbons
+	ui.expedition.set_battle({"stage_name": "第九关", "progress": 0.4}, 0)
+	ribbons.open_materials()
+	await ui.get_tree().create_timer(0.15).timeout
+	var material_row: Control = ribbons.materials_ribbon
+	var material_button: Button = ribbons.materials_rows.iron.button
+	var material_caption: Label = ribbons.materials_rows.iron.amount
+	await capture("ui-camp-materials-ribbon.png")
+	ribbons.open_system()
+	await ui.get_tree().create_timer(0.15).timeout
+	var system_row: Control = ribbons.system_ribbon
+	var system_button: Button = ribbons.system_settings_btn
+	await capture("ui-camp-system-ribbon.png")
+	ribbons.close_all()
+	if keyboard_input:
+		ribbons.open_expedition()
+	else:
+		await click(ui.nav.expedition, true, true)
+	var team_a: Button = ribbons.expedition_ribbon.row.get_node("Team0")
+	var team_b: Button = ribbons.expedition_ribbon.row.get_node("Team1")
+	var team_caption: Label = ribbons._team_rows[0].caption
+	check(ribbons.expedition_ribbon.visible and team_a is Button and team_b is Button,
+		"camp expedition hover offers two actionable team buttons")
+	check(team_a.size.y == material_button.size.y and team_a.size.y == system_button.size.y
+		and team_a.get_theme_font_size("font_size") == material_caption.get_theme_font_size("font_size")
+		and team_caption.get_theme_font_size("font_size") == system_button.get_theme_font_size("font_size")
+		and material_row.row_y == system_row.row_y and material_row.row_y == ribbons.expedition_ribbon.row_y,
+		"camp secondary menus share button height, font size and row baseline")
+	await click(team_a)
+	check(ui.management_window.visible and ui.expedition.viewing_team == 0 and ui.expedition.battle_running and idle(),
+		"camp team action opens the existing battle view without starting an encounter")
+	ui._return_to_camp()
+	if keyboard_input:
+		ribbons.open_expedition()
+	else:
+		await click(ui.nav.expedition, true, true)
+	await click(team_b)
+	check(ui.management_window.visible and ui.active_page == "expedition" and ui.expedition.map_view.visible
+		and ui.expedition.selected_team == 1 and not ui.expedition.battle_running and idle(),
+		"camp idle team action opens the map with that team selected while another team has a battlefield")
+	ui._return_to_camp()
+	ribbons.open_expedition()
+	await ui.get_tree().create_timer(0.15).timeout
+	await capture("ui-camp-expedition-ribbon.png")
+	ui.expedition.set_battle({}, 0)
+	ribbons.close_all()
+
+
 func _test_floating() -> void:
 	ui._return_to_camp()
+	await _test_camp_ribbon_navigation()
 	var window := ui.get_window()
 	var original_position := window.position
 	var original_size := window.size
@@ -854,16 +905,32 @@ func _test_floating() -> void:
 	var moved_floating := window.position
 	ui.window_mode.tick(0.6)
 	check(window.position == moved_floating, "floating window does not snap back during polling")
-	ui.expedition.set_battle({"stage_name": "第九关"}, 0)
+	ui.expedition.set_battle({"stage_name": "第九关", "progress": 0.25}, 0)
 	check(not ui.floating_status.heading.visible and ui.floating_status.team_a_caption.text == "第九关"
 		and not ui.floating_status.team_b_caption.get_parent().visible, "a single active team shows its own banner and stage")
+	var floating = ui.floating_status
+	var camp_level: Control = ui.camp_dock.get_node("CampBadge/Level")
+	check(floating.camp_button.get_global_rect().encloses(floating.level_label.get_global_rect())
+		and floating.level_label._sky_mode
+		and floating.level_label.number.get_theme_font_size("font_size") == camp_level.number.get_theme_font_size("font_size")
+		and floating.level_label.stamp.get_theme_color("font_color") == camp_level.stamp.get_theme_color("font_color"),
+		"floating camp shortcut uses the dock crest and level typography")
+	check(floating.weather_icon.size == Vector2(16, 16)
+		and floating.almanac_button.get_global_rect().encloses(floating.weather_icon.get_global_rect()),
+		"the weather badge has its full native icon area inside the shortcut")
+	check(floating.team_a_pie.visible and is_equal_approx(floating.team_a_pie.fraction, 0.25),
+		"the active team shows its current battle progress")
+	ui.expedition.set_battle({"stage_name": "第九关", "progress": 0.60}, 0)
+	check(is_equal_approx(floating.team_a_pie.fraction, 0.60), "progress updates while the stage title stays the same")
 	ui.expedition.set_battle({"finished": true, "settlement": {"won": false}}, 1)
 	await frame()
 	var left: Control = ui.floating_status.team_a_caption.get_parent()
 	var right: Control = ui.floating_status.team_b_caption.get_parent()
 	check(left.get_child(0).texture != null and right.get_child(0).texture != null
 		and ui.floating_status.team_b_caption.text == "战败"
-		and right.get_global_rect().position.x - left.get_global_rect().end.x >= 12.0,
+		and not floating.team_b_pie.visible
+		and is_equal_approx(right.get_global_rect().position.x - left.get_global_rect().end.x,
+			float(UI.Typography.field_gap(ui.floating_status.team_a_caption.get_theme_font_size("font_size")))),
 		"both statuses use their banners with a clear gap")
 	reminders_snapshot.camp.action.available = true
 	reminders_snapshot.camp_npcs.has_attention = true
@@ -885,6 +952,9 @@ func _test_floating() -> void:
 	check(ui.floating_status.size == Vector2(ui.WindowMode.Layout.FLOATING_SIZE)
 		and reminders.get_global_rect().end.y <= ui.floating_status.progress_label.get_global_rect().position.y,
 		"the reminder line fits above the countdown in the fixed floating window")
+	var reminder_center: float = (left.get_global_rect().end.y + floating.progress_label.get_global_rect().position.y) * 0.5
+	check(absf(reminders.get_global_rect().get_center().y - reminder_center) <= 1.0,
+		"the reminder text sits vertically between the team header and countdown")
 	await capture("ui-floating-reminders.png")
 	reminders_snapshot.camp.action.available = false
 	reminders_snapshot.camp_npcs.has_attention = false

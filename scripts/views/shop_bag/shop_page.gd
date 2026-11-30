@@ -103,7 +103,7 @@ func _build_ui() -> void:
 
 	back_to_camp_btn = Button.new()
 	back_to_camp_btn.name = "BackToCampButton"
-	back_to_camp_btn.text = GameText.shop_bag_ui("shop_page.build_ui.back_to_camp_btn_text")
+	UI.set_copy(back_to_camp_btn, GameText.shop_bag_ui("shop_page.build_ui.back_to_camp_btn_text"))
 	back_to_camp_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	back_to_camp_btn.focus_mode = Control.FOCUS_NONE
 	CraftButtons.style_return_pass(back_to_camp_btn)
@@ -136,7 +136,7 @@ func _build_ui() -> void:
 	acc.color = UI.SEAL
 	nph.add_child(acc)
 	var npl := Label.new()
-	npl.text = GameText.shop_bag_ui("shop_page.build_ui.npl_text")
+	UI.set_copy(npl, GameText.shop_bag_ui("shop_page.build_ui.npl_text"))
 	Typography.apply(npl, &"heading")
 	npl.add_theme_font_size_override("font_size", 15)
 	npl.add_theme_color_override("font_color", Color("f4ead5"))
@@ -159,7 +159,7 @@ func _build_ui() -> void:
 	for key: String in ALL_STATIONS:
 		var btn := Button.new()
 		btn.name = "ShopStation_" + key
-		btn.text = String((STATION_META[key] as Dictionary).tab)
+		UI.set_copy(btn, String((STATION_META[key] as Dictionary).tab))
 		btn.custom_minimum_size = Vector2(68, 32)
 		btn.visible = key != "caravan"
 		btn.set_meta("ui_custom_audio", true)
@@ -224,7 +224,7 @@ func _build_ui() -> void:
 	purse.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	purse.add_child(UI.icon_rect("gold", 16, &"dark"))
 	drawer_gold_lbl = Label.new()
-	drawer_gold_lbl.text = "0"
+	UI.set_copy(drawer_gold_lbl, "0")
 	Typography.apply(drawer_gold_lbl, &"heading")
 	drawer_gold_lbl.add_theme_font_size_override("font_size", 14)
 	drawer_gold_lbl.add_theme_color_override("font_color", Color("f4d793"))
@@ -232,7 +232,7 @@ func _build_ui() -> void:
 	top_hdr.add_child(purse)
 
 	var close_btn := Button.new()
-	close_btn.text = "×"
+	UI.set_copy(close_btn, "×")
 	CraftButtons.style_quiet_close(close_btn)
 	close_btn.pressed.connect(close_drawer)
 	top_hdr.add_child(close_btn)
@@ -465,7 +465,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _refresh_chrome() -> void:
 	var gold := int(_shop.get("gold", _snapshot.get("gold", 0)))
 	if drawer_gold_lbl != null:
-		drawer_gold_lbl.text = ResourceText.compact_amount(gold)
+		UI.set_copy(drawer_gold_lbl, ResourceText.compact_amount(gold))
 	_sync_eave_tags()
 
 
@@ -535,7 +535,7 @@ func _rebuild_folio() -> void:
 	_primary_cb = Callable()
 
 	var meta: Dictionary = STATION_META.get(active_station, {})
-	drawer_title.text = String(meta.get("title", GameText.shop_bag_ui("shop_page.build_ui.npl_text")))
+	UI.set_copy(drawer_title, String(meta.get("title", GameText.shop_bag_ui("shop_page.build_ui.npl_text"))))
 	var prop: Dictionary = _shop.get("proprietor", {})
 	var lv := int(prop.get("bond_level", 0))
 	var perk := ""
@@ -653,7 +653,7 @@ func _fill_daily_stall() -> void:
 	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tv.add_theme_constant_override("separation", 2)
 	var hl := Label.new()
-	hl.text = String(cur.name)
+	UI.set_copy(hl, String(cur.name))
 	Typography.apply(hl, &"heading")
 	hl.add_theme_font_size_override("font_size", 13)
 	hl.add_theme_color_override("font_color", UI.INK)
@@ -769,7 +769,7 @@ func _fill_staples_shelves() -> void:
 	tally_col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	tally_col.add_theme_constant_override("separation", 3)
 	var tl := Label.new()
-	tl.text = GameText.shop_bag_ui("shop_page.fill_staples_shelves.tl_text")
+	UI.set_copy(tl, GameText.shop_bag_ui("shop_page.fill_staples_shelves.tl_text"))
 	tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Typography.apply(tl, &"caption")
 	tl.add_theme_font_size_override("font_size", 10)
@@ -779,7 +779,7 @@ func _fill_staples_shelves() -> void:
 	b_row.add_theme_constant_override("separation", 5)
 	for bv in sel_row.quotes:
 		var nb := Button.new()
-		nb.text = "×%d" % int(bv)
+		UI.set_copy(nb, "×%d" % int(bv))
 		ForgeButtons.style_bamboo_notch(nb, _staple_qty == int(bv))
 		var qv := int(bv)
 		nb.pressed.connect(func():
@@ -829,7 +829,7 @@ func _fill_sell_counter() -> void:
 		var empty_strip := _make_washi_strip()
 		body_host.add_child(empty_strip)
 		var em := Label.new()
-		em.text = CopyCatalog.SHOP["sell_empty"]
+		UI.set_copy(em, CopyCatalog.SHOP["sell_empty"])
 		em.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		Typography.apply(em, &"body")
 		em.add_theme_color_override("font_color", UI.MUTED)
@@ -891,7 +891,7 @@ func _fill_sell_counter() -> void:
 	tray.add_child(tray_col)
 
 	var tray_hdr := Label.new()
-	tray_hdr.text = CopyCatalog.SHOP["sell_tray_hint"]
+	UI.set_copy(tray_hdr, CopyCatalog.SHOP["sell_tray_hint"])
 	Typography.apply(tray_hdr, &"caption")
 	tray_hdr.add_theme_font_size_override("font_size", 11)
 	tray_hdr.add_theme_color_override("font_color", Color("d8c3a0"))
@@ -952,22 +952,22 @@ func _fill_sell_counter() -> void:
 			receipt.draw_rect(sr, Color(0.74, 0.22, 0.16, 0.34), false, 1.4)
 			var fh: Font = Typography.HEADING
 			if fh != null:
-				receipt.draw_string(fh, Vector2(sr.position.x + 7.5, sr.position.y + 12.5), GameText.shop_bag_ui("shop_page.fill_sell_counter_2"), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.74, 0.22, 0.16, 0.42))
-				receipt.draw_string(fh, Vector2(sr.position.x + 7.5, sr.position.y + 23.5), GameText.shop_bag_ui("shop_page.fill_sell_counter_3"), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.74, 0.22, 0.16, 0.42)))
+				Typography.draw_text(receipt, fh, Vector2(sr.position.x + 7.5, sr.position.y + 12.5), GameText.shop_bag_ui("shop_page.fill_sell_counter_2"), 10, Color(0.74, 0.22, 0.16, 0.42))
+				Typography.draw_text(receipt, fh, Vector2(sr.position.x + 7.5, sr.position.y + 23.5), GameText.shop_bag_ui("shop_page.fill_sell_counter_3"), 10, Color(0.74, 0.22, 0.16, 0.42)))
 	right_col.add_child(receipt)
 	var rcol := VBoxContainer.new()
 	rcol.add_theme_constant_override("separation", 6)
 	receipt.add_child(rcol)
 
 	var r_title := Label.new()
-	r_title.text = GameText.shop_bag_ui("shop_page.fill_sell_counter.r_title_text")
+	UI.set_copy(r_title, GameText.shop_bag_ui("shop_page.fill_sell_counter.r_title_text"))
 	Typography.apply(r_title, &"caption")
 	r_title.add_theme_font_size_override("font_size", 10)
 	r_title.add_theme_color_override("font_color", UI.SEAL)
 	rcol.add_child(r_title)
 
 	var r_name := Label.new()
-	r_name.text = String(sel_row.name)
+	UI.set_copy(r_name, String(sel_row.name))
 	r_name.clip_text = true
 	Typography.apply(r_name, &"heading")
 	r_name.add_theme_font_size_override("font_size", 14)
@@ -993,7 +993,7 @@ func _fill_sell_counter() -> void:
 			opts.append(max_q)
 		for qv: int in opts:
 			var nb := Button.new()
-			nb.text = (GameText.shop_bag_ui("shop_page.fill_sell_counter.nb_text") % qv) if (qv == max_q and qv != 1 and qv != 5) else ("×%d" % qv)
+			UI.set_copy(nb, (GameText.shop_bag_ui("shop_page.fill_sell_counter.nb_text") % qv) if (qv == max_q and qv != 1 and qv != 5) else ("×%d" % qv))
 			ForgeButtons.style_bamboo_notch(nb, _sell_qty == qv)
 			var pick := qv
 			nb.pressed.connect(func():
@@ -1101,7 +1101,7 @@ func _make_caravan_card(raw: Dictionary, selected: bool) -> PanelContainer:
 	display.add_child(tray)
 
 	var tag_l := Label.new()
-	tag_l.text = GameText.shop_bag_ui("shop_page.fill_caravan_stall.tag_l_text") if bought else (GameText.shop_bag_ui("shop_page.fill_caravan_stall.tag_l_text_2") if oid == "supply" else (GameText.shop_bag_ui("shop_page.fill_caravan_stall_3") if oid == "barter" else GameText.shop_bag_ui("shop_page.fill_caravan_stall_4")))
+	UI.set_copy(tag_l, GameText.shop_bag_ui("shop_page.fill_caravan_stall.tag_l_text") if bought else (GameText.shop_bag_ui("shop_page.fill_caravan_stall.tag_l_text_2") if oid == "supply" else (GameText.shop_bag_ui("shop_page.fill_caravan_stall_3") if oid == "barter" else GameText.shop_bag_ui("shop_page.fill_caravan_stall_4"))))
 	Typography.apply(tag_l, &"caption")
 	tag_l.add_theme_font_size_override("font_size", 11)
 	tag_l.add_theme_color_override("font_color", Color("fff0d1"))
@@ -1132,7 +1132,7 @@ func _make_caravan_card(raw: Dictionary, selected: bool) -> PanelContainer:
 	var quantity := Label.new()
 	Typography.apply(quantity, &"caption")
 	quantity.size_flags_vertical = Control.SIZE_SHRINK_END
-	quantity.text = CopyFormat.count(amount)
+	UI.set_copy(quantity, CopyFormat.count(amount))
 	quantity.add_theme_color_override("font_color", Color("fff0d1"))
 	goods.add_child(quantity)
 
@@ -1145,7 +1145,7 @@ func _make_caravan_card(raw: Dictionary, selected: bool) -> PanelContainer:
 	ticket.add_child(details)
 	var name_label := Label.new()
 	Typography.apply(name_label, &"heading")
-	name_label.text = item_name
+	UI.set_copy(name_label, item_name)
 	name_label.add_theme_font_size_override("font_size", 15)
 	name_label.add_theme_color_override("font_color", UI.INK)
 	details.add_child(name_label)

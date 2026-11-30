@@ -373,7 +373,7 @@ func _populate() -> void:
 	_tea_max = int(npcs_data.get("tea_spirit_max", CampNpcs.TEA_SPIRIT_MAX))
 	_tea_rem = int(npcs_data.get("tea_spirit_remaining", _tea_max))
 
-	_name_lbl.text = String(entry.name)
+	UI.set_copy(_name_lbl, String(entry.name))
 
 	for b in [_venue_btn, _play_btn, _gift_btn, _bag_gift_btn, _favor_btn, _moment_btn, _toast_btn, _lesson_btn, _rumor_btn, _charm_btn, _keepsake_btn, _wake_btn]:
 		b.hide()
@@ -570,10 +570,10 @@ func _position_tray() -> void:
 			vis_cnt += 1
 	var hfont := Typography.HEADING
 	var cfont := Typography.CAPTION
-	var nm_w := hfont.get_string_size(_name_lbl.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x if hfont != null else 96.0
+	var nm_w := Typography.text_width(hfont, _name_lbl.text, 13) if hfont != null else 96.0
 	var perk_w := 0.0
 	if not perk_badge_text.is_empty():
-		perk_w = (cfont.get_string_size(perk_badge_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x if cfont != null else 64.0) + 20.0
+		perk_w = (Typography.text_width(cfont, perk_badge_text, 10) if cfont != null else 64.0) + 20.0
 	var beads_w := float(maxi(1, _tea_max) - 1) * 11.0 + 24.0
 	var min_hdr_w := 24.0 + nm_w + 84.0 + perk_w + beads_w + 22.0
 	var tray_w := clampf(maxf(float(vis_cnt) * 72.0 + 32.0, min_hdr_w), 278.0, 584.0)
@@ -629,7 +629,7 @@ func _draw_tray_bg() -> void:
 
 	# 5 understated inlaid bond dots tucked quietly right after the name text (guaranteed clear of Tea-Spirit beads!)
 	var hfont := Typography.HEADING
-	var nm_w := hfont.get_string_size(_name_lbl.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x if hfont != null else 96.0
+	var nm_w := Typography.text_width(hfont, _name_lbl.text, 13) if hfont != null else 96.0
 	var max_dots_x := maxf(24.0, _beads_rect.position.x - 44.0)
 	var dot_start_x := minf(22.0 + nm_w + 12.0, max_dots_x)
 	var dot_cy := 18.0
@@ -650,7 +650,7 @@ func _draw_tray_bg() -> void:
 	elif not perk_badge_text.is_empty():
 		var cfont := Typography.CAPTION
 		if cfont != null:
-			var pw := cfont.get_string_size(perk_badge_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 12.0
+			var pw := Typography.text_width(cfont, perk_badge_text, 10) + 12.0
 			var px := floorf(right_cursor)
 			if px + pw <= _beads_rect.position.x - 8.0:
 				var py := 10.0
@@ -658,7 +658,7 @@ func _draw_tray_bg() -> void:
 				_tray.draw_rect(Rect2(px + 1.0, py, pw - 2.0, ph), Color("4f331ecc"))
 				_tray.draw_rect(Rect2(px, py + 1.0, pw, ph - 2.0), Color("4f331ecc"))
 				_tray.draw_rect(Rect2(px + 2.0, py, pw - 4.0, 1.0), Color("e6c178", 0.34))
-				_tray.draw_string(cfont, Vector2(px + 6.0, py + 12.0), perk_badge_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, GOLD_HI)
+				Typography.draw_text(_tray, cfont, Vector2(px + 6.0, py + 12.0), perk_badge_text, 10, GOLD_HI)
 
 
 func _draw_hover_slip() -> void:

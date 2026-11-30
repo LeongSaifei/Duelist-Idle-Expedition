@@ -48,7 +48,12 @@ static func set_copy(control: Control, value: String) -> void:
 		else:
 			Typography.set_rich_copy(control, value)
 		return
-	preload("res://scripts/views/shared/level_copy.gd").set_text(control, Glossary.resolve_copy(value))
+	var formatted := Glossary.resolve_copy(value, true) if value.contains("[[icon:") else ""
+	preload("res://scripts/views/shared/level_copy.gd").set_text(control, Glossary.resolve_copy(value), formatted)
+
+
+static func copy_ink(control: Control, key := &"font_color") -> Color:
+	return preload("res://scripts/views/shared/level_copy.gd").display_ink(control, key)
 
 
 static func pixel_box(background: String, border := "78685e", padding := 8) -> StyleBoxTexture:
@@ -352,7 +357,7 @@ static func utility_button(symbol: String, caption := "", extent := 32) -> Butto
 	button_icon(button, symbol)
 	button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	button.text = caption
+	set_copy(button, caption)
 	button.custom_minimum_size = Vector2(extent, extent)
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.theme_type_variation = "UtilityButton"

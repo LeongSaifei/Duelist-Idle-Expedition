@@ -75,7 +75,7 @@ func _init(library: Library, entry: Dictionary, motion: bool) -> void:
 
 	# 备战席单卡只显示立绘和木栏短名
 	var hname := str(entry.get("name", hero_id))
-	_name_tag.text = hname
+	UI.set_copy(_name_tag, hname)
 	_name_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_name_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_name_tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

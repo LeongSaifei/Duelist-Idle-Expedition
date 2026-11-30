@@ -1722,8 +1722,8 @@ func _draw_empty_floor_whisper(room_r: Rect2) -> void:
 	var subline := GameText.residence_ui("residence_hall_stage.draw_empty_floor_whisper.subline")
 	var head_fs := 15
 	var sub_fs := 12
-	var hw := hfont.get_string_size(headline, HORIZONTAL_ALIGNMENT_LEFT, -1, head_fs).x
-	var sw := font_caption.get_string_size(subline, HORIZONTAL_ALIGNMENT_LEFT, -1, sub_fs).x
+	var hw := UI.Typography.text_width(hfont, headline, head_fs)
+	var sw := UI.Typography.text_width(font_caption, subline, sub_fs)
 	var seal_sz := 5.0
 	var seal_gap := 8.0
 	var row1_w := seal_sz + seal_gap + hw
@@ -1760,7 +1760,7 @@ func _draw_empty_floor_whisper(room_r: Rect2) -> void:
 	var head_mid_y := r.position.y + 23.0
 	var head_base_y := roundf(head_mid_y + (hfont.get_ascent(head_fs) - hfont.get_descent(head_fs)) * 0.5)
 	_markers_layer.draw_rect(Rect2(row1_x, roundf(head_mid_y - seal_sz * 0.5), seal_sz, seal_sz), VERMILION_HI if night >= 0.5 else VERMILION)
-	_markers_layer.draw_string(hfont, Vector2(row1_x + seal_sz + seal_gap, head_base_y), headline, HORIZONTAL_ALIGNMENT_LEFT, -1, head_fs, head_c)
+	UI.Typography.draw_text(_markers_layer, hfont, Vector2(row1_x + seal_sz + seal_gap, head_base_y), headline, head_fs, head_c)
 
 	# Subtle centered hairline divider
 	var rule_y := roundf(r.position.y + 39.0)
@@ -1769,7 +1769,7 @@ func _draw_empty_floor_whisper(room_r: Rect2) -> void:
 	# Row 2: Crisp invitation copy
 	var sub_mid_y := r.position.y + 55.0
 	var sub_base_y := roundf(sub_mid_y + (font_caption.get_ascent(sub_fs) - font_caption.get_descent(sub_fs)) * 0.5)
-	_markers_layer.draw_string(font_caption, Vector2(roundf(cx - sw * 0.5), sub_base_y), subline, HORIZONTAL_ALIGNMENT_LEFT, -1, sub_fs, sub_c)
+	UI.Typography.draw_text(_markers_layer, font_caption, Vector2(roundf(cx - sw * 0.5), sub_base_y), subline, sub_fs, sub_c)
 
 
 func _draw_live_props(room_r: Rect2, tier: int, night: float) -> void:
@@ -1857,8 +1857,8 @@ func wall_plaque_rect() -> Rect2:
 	var sub_tag := "" if bool(info.get("is_owned_floor", false)) else GameText.residence_ui("residence_hall_stage.wall_plaque_rect.sub_tag")
 	var content_w := 92.0
 	if font_plaque != null:
-		var title_w := font_plaque.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x
-		var sub_w := font_caption.get_string_size(sub_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x if (not sub_tag.is_empty() and font_caption != null) else 0.0
+		var title_w := UI.Typography.text_width(font_plaque, title, 21)
+		var sub_w := UI.Typography.text_width(font_caption, sub_tag, 11) if (not sub_tag.is_empty() and font_caption != null) else 0.0
 		content_w = title_w + ((8.0 + sub_w) if not sub_tag.is_empty() else 0.0)
 	var pw := roundf(clampf(content_w + 46.0, 140.0, 240.0))
 	var px := roundf(room_r.position.x + cx_px * sx - pw * 0.5)
@@ -1885,8 +1885,8 @@ func _draw_wall_floor_plaque(room_r: Rect2, tier: int, night: float) -> void:
 	var rect := wall_plaque_rect()
 	var title_fs := 21
 	var sub_fs := 11
-	var title_w := font_plaque.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, title_fs).x
-	var sub_w := font_caption.get_string_size(sub_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, sub_fs).x if not sub_tag.is_empty() else 0.0
+	var title_w := UI.Typography.text_width(font_plaque, title, title_fs)
+	var sub_w := UI.Typography.text_width(font_caption, sub_tag, sub_fs) if not sub_tag.is_empty() else 0.0
 	var gap := 8.0 if not sub_tag.is_empty() else 0.0
 
 	# 1. Two wrought-iron hanging brackets anchoring the Gaku plaque into the ceiling tie-beam
@@ -1936,12 +1936,12 @@ func _draw_wall_floor_plaque(room_r: Rect2, tier: int, night: float) -> void:
 	var title_base_y := roundf(mid_y + (font_plaque.get_ascent(title_fs) - font_plaque.get_descent(title_fs)) * 0.5)
 
 	var title_col := (Color("fff1be") if hovered_plaque else (Color("f8e09e") if tier >= 2 else Color("f6e6c2"))).lerp(Color("e8d29c"), night * 0.20)
-	_markers_layer.draw_string(font_plaque, Vector2(cursor_x + 1.0, title_base_y + 1.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, title_fs, Color(0.06, 0.03, 0.02, 0.68))
-	_markers_layer.draw_string(font_plaque, Vector2(cursor_x, title_base_y), title, HORIZONTAL_ALIGNMENT_LEFT, -1, title_fs, title_col)
+	UI.Typography.draw_text(_markers_layer, font_plaque, Vector2(cursor_x + 1.0, title_base_y + 1.0), title, title_fs, Color(0.06, 0.03, 0.02, 0.68))
+	UI.Typography.draw_text(_markers_layer, font_plaque, Vector2(cursor_x, title_base_y), title, title_fs, title_col)
 	if not sub_tag.is_empty():
 		cursor_x += title_w + gap
 		var sub_col := Color("d6c3a4").lerp(Color("b09e82"), night * 0.25)
-		_markers_layer.draw_string(font_caption, Vector2(cursor_x, mid_y + float(sub_fs) * 0.36), sub_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, sub_fs, sub_col)
+		UI.Typography.draw_text(_markers_layer, font_caption, Vector2(cursor_x, mid_y + float(sub_fs) * 0.36), sub_tag, sub_fs, sub_col)
 	if hovered_plaque and floors.size() > 1:
 		var n := floors.size()
 		var pip_w := 4.0
@@ -2134,7 +2134,7 @@ func _fit_nameplate(font: Font, hero_name: String, is_owned: bool, level: int, m
 			var num_fs: int = spec[1]
 			var sep_gap: float = spec[2]
 			var outer_pad: float = spec[3]
-			var name_w := font.get_string_size(hero_name, HORIZONTAL_ALIGNMENT_LEFT, -1, name_fs).x
+			var name_w := UI.Typography.text_width(font, hero_name, name_fs)
 			var total_w := name_w + sep_gap + UI.Typography.level_width(level, num_fs)
 			if total_w + outer_pad <= max_pill_w:
 				return {
@@ -2150,23 +2150,23 @@ func _fit_nameplate(font: Font, hero_name: String, is_owned: bool, level: int, m
 					"pill_w": roundf(clampf(total_w + outer_pad, minf(74.0, max_pill_w), max_pill_w)),
 				}
 	var candidates: Array[String] = [hero_name]
-	var full_w := font.get_string_size(candidates[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+	var full_w := UI.Typography.text_width(font, candidates[0], 12)
 	if full_w + 20.0 <= max_pill_w:
 		return {"structured": false, "text": candidates[0], "font_size": 12, "text_w": full_w, "pill_w": roundf(maxf(62.0, full_w + 20.0))}
 	for fsize in [11, 10, 9]:
 		var pad_x := 14.0 if fsize >= 10 else 8.0
 		for cand in candidates:
-			var cw := font.get_string_size(cand, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
+			var cw := UI.Typography.text_width(font, cand, fsize)
 			if cw + pad_x <= max_pill_w:
 				return {"structured": false, "text": cand, "font_size": fsize, "text_w": cw, "pill_w": roundf(cw + pad_x)}
 	var fallback := candidates[candidates.size() - 1]
 	var max_text_w := maxf(16.0, max_pill_w - 6.0)
 	var trimmed := fallback
-	while trimmed.length() > 1 and font.get_string_size(trimmed + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x > max_text_w:
+	while trimmed.length() > 1 and UI.Typography.text_width(font, trimmed + "…", 9) > max_text_w:
 		trimmed = trimmed.substr(0, trimmed.length() - 1)
 	if trimmed != fallback:
 		trimmed += "…"
-	var tw := font.get_string_size(trimmed, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
+	var tw := UI.Typography.text_width(font, trimmed, 9)
 	return {"structured": false, "text": trimmed, "font_size": 9, "text_w": tw, "pill_w": minf(max_pill_w, roundf(tw + 6.0))}
 
 
@@ -2282,8 +2282,8 @@ func _draw_nameplate_item(canvas: Control, item: Dictionary, font_caption: Font)
 		var cur_x := roundf(pill.position.x + maxf(4.0, (pill.size.x - tw) * 0.5))
 		var name_col := Color("fff8e6") if (is_sel or is_hov) else Color("f8eed6")
 		var name_y := roundf(mid_y + (font_caption.get_ascent(fsize) - font_caption.get_descent(fsize)) * 0.5)
-		canvas.draw_string(font_caption, Vector2(cur_x + 0.5, name_y + 1.0), String(item.name), HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, shadow_c)
-		canvas.draw_string(font_caption, Vector2(cur_x, name_y), String(item.name), HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, name_col)
+		UI.Typography.draw_text(canvas, font_caption, Vector2(cur_x + 0.5, name_y + 1.0), String(item.name), fsize, shadow_c)
+		UI.Typography.draw_text(canvas, font_caption, Vector2(cur_x, name_y), String(item.name), fsize, name_col)
 		cur_x += float(item.name_w) + float(item.sep_gap)
 		var font := UI.Typography.level_font()
 		var num_y := roundf(mid_y + (font.get_ascent(num_fs) - font.get_descent(num_fs)) * 0.5)
@@ -2293,8 +2293,8 @@ func _draw_nameplate_item(canvas: Control, item: Dictionary, font_caption: Font)
 		var text_col := Color("ffefb8") if is_sel else (Color("faf0d7") if is_hov else Color("e8d9bc", 0.92))
 		var tx := roundf(pill.position.x + maxf(4.0, (pill.size.x - tw) * 0.5))
 		var ty := roundf(mid_y + (font_caption.get_ascent(fsize) - font_caption.get_descent(fsize)) * 0.5)
-		canvas.draw_string(font_caption, Vector2(tx + 0.5, ty + 1.0), tag_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, shadow_c)
-		canvas.draw_string(font_caption, Vector2(tx, ty), tag_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, text_col)
+		UI.Typography.draw_text(canvas, font_caption, Vector2(tx + 0.5, ty + 1.0), tag_text, fsize, shadow_c)
+		UI.Typography.draw_text(canvas, font_caption, Vector2(tx, ty), tag_text, fsize, text_col)
 
 
 func _draw_foreground_overlay() -> void:
@@ -2343,7 +2343,7 @@ func _draw_foreground_overlay() -> void:
 		var subline := String(c.subline)
 		var call_fs := 22
 		var hw := UI.Typography.text_width(callout_font, headline, call_fs)
-		var sw := font_caption.get_string_size(subline, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x if (not subline.is_empty() and font_caption != null) else 0.0
+		var sw := UI.Typography.text_width(font_caption, subline, 11) if (not subline.is_empty() and font_caption != null) else 0.0
 		var half_w := maxf(hw, sw) * 0.5
 		var cx := clampf(foot.x, half_w + 12.0, maxf(half_w + 12.0, hall_w - half_w - 12.0))
 		var call_pos := Vector2(roundf(cx), roundf(foot.y - 118.0 - lift))
@@ -2359,8 +2359,8 @@ func _draw_foreground_overlay() -> void:
 
 		if not subline.is_empty() and font_caption != null:
 			for off in [Vector2(-1.0, 1.0), Vector2(1.0, 1.0)]:
-				_vfx_overlay.draw_string(font_caption, Vector2(call_pos.x - sw * 0.5, call_pos.y + 17.0) + off, subline, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, shadow_c)
-			_vfx_overlay.draw_string(font_caption, Vector2(call_pos.x - sw * 0.5, call_pos.y + 17.0), subline, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.98, 0.95, 0.86, 0.98 * fade))
+				UI.Typography.draw_text(_vfx_overlay, font_caption, Vector2(call_pos.x - sw * 0.5, call_pos.y + 17.0) + off, subline, 11, shadow_c)
+			UI.Typography.draw_text(_vfx_overlay, font_caption, Vector2(call_pos.x - sw * 0.5, call_pos.y + 17.0), subline, 11, Color(0.98, 0.95, 0.86, 0.98 * fade))
 
 
 func _draw_prop_hover_glint(room_r: Rect2) -> void:
@@ -2444,7 +2444,7 @@ func _draw_stair_directional_badge(anchor: Vector2, align_right: bool, text: Str
 	if font_title == null:
 		return
 	var fs := 13
-	var tw := font_title.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var tw := UI.Typography.text_width(font_title, text, fs)
 	var bw := roundf(tw + 22.0)
 	var bh := 26.0
 	var bx := (anchor.x - bw - 8.0) if align_right else (anchor.x + 6.0)
@@ -2456,7 +2456,7 @@ func _draw_stair_directional_badge(anchor: Vector2, align_right: bool, text: Str
 	_vfx_overlay.draw_rect(Rect2(pill.position.x, pill.end.y - 1.5, pill.size.x, 1.5), Color(0.06, 0.03, 0.01, 0.48))
 	var text_col := Color(GOLD_HI.r, GOLD_HI.g, GOLD_HI.b, 0.98)
 	var base_y := roundf(pill.get_center().y + (font_title.get_ascent(fs) - font_title.get_descent(fs)) * 0.5)
-	_vfx_overlay.draw_string(font_title, Vector2(pill.position.x + 11.0, base_y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, text_col)
+	UI.Typography.draw_text(_vfx_overlay, font_title, Vector2(pill.position.x + 11.0, base_y), text, fs, text_col)
 
 
 func _actor_head_anchor(visual_id: String) -> Vector2:

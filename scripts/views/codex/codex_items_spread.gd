@@ -126,7 +126,7 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 
 	var title := Label.new()
 	title.name = "ItemsTitle"
-	title.text = GameText.codex_ui("codex_items_spread.build.title_text")
+	UI.set_copy(title, GameText.codex_ui("codex_items_spread.build.title_text"))
 	Typography.apply(title, &"heading")
 	title.add_theme_color_override("font_color", UI.INK)
 	left_head.add_child(title)
@@ -159,7 +159,7 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	for cid: String in ItemCatalog.CATEGORY_ORDER:
 		var btn := Button.new()
 		btn.name = "ItemCat_" + cid
-		btn.text = String(ItemCatalog.CATEGORY_LABELS[cid])
+		UI.set_copy(btn, String(ItemCatalog.CATEGORY_LABELS[cid]))
 		btn.toggle_mode = true
 		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		Typography.apply(btn, &"section")
@@ -177,7 +177,7 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 
 	ownership_btn = Button.new()
 	ownership_btn.name = "ItemsOwnershipFilter"
-	ownership_btn.text = GameText.codex_ui("codex_items_spread.build.ownership_btn_text")
+	UI.set_copy(ownership_btn, GameText.codex_ui("codex_items_spread.build.ownership_btn_text"))
 	ownership_btn.toggle_mode = true
 	ownership_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	Typography.apply(ownership_btn, &"caption")
@@ -226,14 +226,14 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	empty_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	empty_box.add_theme_constant_override("separation", 8)
 	var empty_lbl := Label.new()
-	empty_lbl.text = GameText.codex_ui("codex_items_spread.build.empty_lbl_text")
+	UI.set_copy(empty_lbl, GameText.codex_ui("codex_items_spread.build.empty_lbl_text"))
 	empty_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Typography.apply(empty_lbl, &"body")
 	empty_lbl.add_theme_color_override("font_color", UI.MUTED)
 	empty_box.add_child(empty_lbl)
 	empty_reset = Button.new()
 	empty_reset.name = "ItemsResetFilter"
-	empty_reset.text = GameText.codex_ui("codex_items_spread.build.empty_reset_text")
+	UI.set_copy(empty_reset, GameText.codex_ui("codex_items_spread.build.empty_reset_text"))
 	empty_reset.theme_type_variation = "QuietButton"
 	empty_reset.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	empty_reset.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -265,7 +265,7 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 
 	prev_btn = Button.new()
 	prev_btn.name = "PrevItem"
-	prev_btn.text = "‹"
+	UI.set_copy(prev_btn, "‹")
 	prev_btn.custom_minimum_size = Vector2(24, 20)
 	prev_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	Typography.apply(prev_btn, &"heading")
@@ -276,7 +276,7 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 
 	next_btn = Button.new()
 	next_btn.name = "NextItem"
-	next_btn.text = "›"
+	UI.set_copy(next_btn, "›")
 	next_btn.custom_minimum_size = Vector2(24, 20)
 	next_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	Typography.apply(next_btn, &"heading")
@@ -360,7 +360,7 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 
 	jump_btn = Button.new()
 	jump_btn.name = "ItemSystemJump"
-	jump_btn.text = GameText.codex_ui("codex_items_spread.build.jump_btn_text")
+	UI.set_copy(jump_btn, GameText.codex_ui("codex_items_spread.build.jump_btn_text"))
 	jump_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	jump_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	Typography.apply(jump_btn, &"caption")
@@ -417,7 +417,7 @@ func render(next_pres: Dictionary, force := false) -> void:
 	_last_render_sig = sig
 	var counts := ItemCatalog.summary_counts(_entries)
 	if tally_label != null:
-		tally_label.text = "%d / %d" % [int(counts.collected), int(counts.total)]
+		UI.set_copy(tally_label, "%d / %d" % [int(counts.collected), int(counts.total)])
 	_rebuild_grid(false)
 
 
@@ -514,7 +514,7 @@ func _sync_filter_buttons() -> void:
 		btn.set_pressed_no_signal(String(cid) == active_category)
 		btn.queue_redraw()
 	if ownership_btn != null:
-		ownership_btn.text = "%s ▾" % String(OWN_FILTER_LABELS.get(ownership_filter, GameText.codex_ui("achievement_page.ready")))
+		UI.set_copy(ownership_btn, "%s ▾" % String(OWN_FILTER_LABELS.get(ownership_filter, GameText.codex_ui("achievement_page.ready"))))
 		ownership_btn.set_pressed_no_signal(ownership_filter != "all")
 		ownership_btn.queue_redraw()
 
@@ -616,7 +616,7 @@ func _create_item_tile(ent: Dictionary) -> Button:
 
 	var cap := Label.new()
 	cap.name = "Caption"
-	cap.text = String(ent.name)
+	UI.set_copy(cap, String(ent.name))
 	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	cap.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	Typography.apply(cap, &"caption")
@@ -681,11 +681,11 @@ func _draw_item_tile_craft(ov: Control, iid: String, st: String, qty: int, rarit
 		var f := Typography.CAPTION
 		if st == CodexContract.STATE_OWNED and qty > 0:
 			var qtxt := "99+" if qty > 99 else ("×%d" % qty)
-			var tw := f.get_string_size(qtxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
-			ov.draw_string(f, Vector2(s.x - tw - 6.0, 12.5), qtxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("635442"))
+			var tw := Typography.text_width(f, qtxt, 9)
+			Typography.draw_text(ov, f, Vector2(s.x - tw - 6.0, 12.5), qtxt, 9, Color("635442"))
 		elif st == CodexContract.STATE_DISCOVERED:
-			var tw := f.get_string_size(GameText.codex_ui("codex_items_spread.draw_item_tile_craft.tw"), HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
-			ov.draw_string(f, Vector2(s.x - tw - 6.0, 12.5), GameText.codex_ui("codex_items_spread.draw_item_tile_craft.tw"), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("9a8668"))
+			var tw := Typography.text_width(f, GameText.codex_ui("codex_items_spread.draw_item_tile_craft.tw"), 9)
+			Typography.draw_text(ov, f, Vector2(s.x - tw - 6.0, 12.5), GameText.codex_ui("codex_items_spread.draw_item_tile_craft.tw"), 9, Color("9a8668"))
 	if is_sel:
 		ov.draw_rect(Rect2(12.0, s.y - 2.5, maxf(4.0, s.x - 24.0), 2.5), UI.SEAL)
 
@@ -737,7 +737,7 @@ func _refresh_detail() -> void:
 	prev_btn.disabled = _visible_entries.size() <= 1
 	next_btn.disabled = _visible_entries.size() <= 1
 	if ent.is_empty():
-		name_label.text = GameText.codex_ui("codex_items_spread.refresh_detail.name_label_text")
+		UI.set_copy(name_label, GameText.codex_ui("codex_items_spread.refresh_detail.name_label_text"))
 		detail_facts.set_facts([])
 		jump_btn.hide()
 		return
@@ -753,7 +753,7 @@ func _refresh_detail() -> void:
 	stage_icon_canvas.queue_redraw()
 	_sync_process()
 
-	name_label.text = String(ent.name)
+	UI.set_copy(name_label, String(ent.name))
 	name_label.add_theme_color_override("font_color", Color("6b5e4c") if unowned else Color("2c231b"))
 
 	# 情境直达按钮（持有优先行囊，未拥有直达获取处；按当前宿主支持页面动态显隐）
@@ -762,13 +762,13 @@ func _refresh_detail() -> void:
 	if jump_btn.visible:
 		match target_jump:
 			"bag":
-				jump_btn.text = GameText.codex_ui("codex_items_spread.build.jump_btn_text")
+				UI.set_copy(jump_btn, GameText.codex_ui("codex_items_spread.build.jump_btn_text"))
 			"shop":
-				jump_btn.text = GameText.codex_ui("codex_items_spread.refresh_detail.jump_btn_text")
+				UI.set_copy(jump_btn, GameText.codex_ui("codex_items_spread.refresh_detail.jump_btn_text"))
 			"forge":
-				jump_btn.text = GameText.codex_ui("codex_items_spread.refresh_detail.jump_btn_text_2")
+				UI.set_copy(jump_btn, GameText.codex_ui("codex_items_spread.refresh_detail.jump_btn_text_2"))
 			"expedition":
-				jump_btn.text = GameText.codex_ui("codex_regions_spread.build.expedition_btn_text")
+				UI.set_copy(jump_btn, GameText.codex_ui("codex_regions_spread.build.expedition_btn_text"))
 
 	var status := GameText.codex_ui("codex_items_spread.refresh_detail" if st == CodexContract.STATE_OWNED else ("codex_items_spread.create_item_tile" if st == CodexContract.STATE_DISCOVERED else "codex_items_spread.create_item_tile_2"))
 	var sell_u := int(ent.get("sell_unit", 0))

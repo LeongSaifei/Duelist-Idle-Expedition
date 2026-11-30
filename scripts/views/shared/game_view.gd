@@ -487,6 +487,7 @@ func _bind_scene() -> void:
 		nav[key].pressed.connect(_toggle_navigate.bind(key))
 	if camp_dock.has_signal("storehouse_requested"):
 		camp_dock.storehouse_requested.connect(_open_storehouse_from_dock)
+	camp_dock.expedition_team_requested.connect(_open_expedition_team_from_dock)
 	if camp_dock.has_signal("npc_clicked"):
 		camp_dock.npc_clicked.connect(_open_neighbor_from_dock)
 	if camp_dock.has_signal("npc_quick_greet_requested"):
@@ -681,7 +682,7 @@ func _bind_settings_controls() -> void:
 	music_slider.drag_started.connect(func(): _dragging_bgm = true)
 	music_slider.value_changed.connect(func(level: float):
 		_services().audio.set_bus_volume(AudioService.BUS_BGM, roundi(level))
-		refs.bgm_volume_label.text = "%d%%" % roundi(level)
+		UI.set_copy(refs.bgm_volume_label, "%d%%" % roundi(level))
 		_sync_audio_context()
 		if not _dragging_bgm: _save_settings())
 	music_slider.drag_ended.connect(func(changed: bool):
@@ -834,7 +835,7 @@ func _show_audio_channels() -> void:
 	var audio := _services().audio
 	var bgm := audio.get_bus_volume(AudioService.BUS_BGM)
 	refs.bgm_volume.set_value_no_signal(bgm)
-	refs.bgm_volume_label.text = "%d%%" % bgm
+	UI.set_copy(refs.bgm_volume_label, "%d%%" % bgm)
 	refs.battle_audio.set_pressed_no_signal(not audio.is_bus_muted(AudioService.BUS_SFX))
 	pages.settings.sync_switches()
 	_sync_audio_context()
@@ -1384,6 +1385,12 @@ func _toggle_navigate(key: String) -> void:
 		_return_to_camp()
 		return
 	_navigate(key)
+
+func _open_expedition_team_from_dock(team: int) -> void:
+	if modal.visible:
+		return
+	expedition.view_team_from_camp(team)
+	_navigate("expedition")
 
 func _open_storehouse_from_dock() -> void:
 	if modal.visible:

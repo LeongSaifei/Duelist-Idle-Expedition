@@ -233,7 +233,7 @@ func _disarm_retreat() -> void:
 	_retreat_armed = false
 	_retreat_arm_timer = 0.0
 	if abort_button != null:
-		abort_button.text = GameText.battle_ui("expedition_provider.request_stage_4")
+		UI.set_copy(abort_button, GameText.battle_ui("expedition_provider.request_stage_4"))
 		Hud._set_battle_control_ink(self, abort_button)
 
 
@@ -260,7 +260,7 @@ func _on_abort_pressed() -> void:
 		_retreat_arm_timer = 2.5
 		set_process(true)
 		if abort_button != null:
-			abort_button.text = GameText.battle_ui("expedition_battle_layer.on_abort_pressed.abort_button_text")
+			UI.set_copy(abort_button, GameText.battle_ui("expedition_battle_layer.on_abort_pressed.abort_button_text"))
 			Hud._set_battle_control_ink(self, abort_button, true)
 		return
 	_disarm_retreat()

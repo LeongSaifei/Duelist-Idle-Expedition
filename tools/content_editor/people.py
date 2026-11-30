@@ -187,7 +187,7 @@ def index(store):
             if default:
                 row["files"] += (GLOSSARY,)
                 value["archetype"] = {
-                    k: default[k] for k in (*STATS, "skill", "role")
+                    k: default[k] for k in (*STATS, "skill")
                 }
         else:
             value["lore"] = actor.get("lore", "")
@@ -329,13 +329,7 @@ def prepare(store, req):
                     ):
                         raise ValueError("职业属性的取值无效：" + k)
                     default[k] = v
-                for k in ("role", "skill"):
-                    default[k] = checked_text(
-                        store,
-                        archetype[k],
-                        default[k],
-                        allow_terms=k == "role",
-                    )
+                default["skill"] = checked_text(store, archetype["skill"], default["skill"])
             data[BALANCE] = balance
         else:
             campaign = parse(raw, CAMPAIGN)

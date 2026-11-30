@@ -49,19 +49,13 @@ class DeploymentCard extends Formation.Portrait:
 			"content_margin_right": 3,
 		})
 		status.add_theme_stylebox_override("normal", ink)
-		var letters := LabelSettings.new()
-		letters.font = Typography.ACTION
-		letters.font_size = 10
-		letters.font_color = Color("f6e8cb")
-		status.label_settings = letters
+		Typography.apply(status, &"action", 10)
+		status.add_theme_color_override("font_color", Color("f6e8cb"))
 		status.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 		lane_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		lane_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var lane_settings := LabelSettings.new()
-		lane_settings.font = Typography.CAPTION
-		lane_settings.font_size = 10
-		lane_settings.font_color = Color("7e6a50")
-		lane_tag.label_settings = lane_settings
+		Typography.apply(lane_tag, &"caption", 10)
+		lane_tag.add_theme_color_override("font_color", Color("7e6a50"))
 		surface.add_child(lane_tag)
 		_drop_overlay = Control.new()
 		_drop_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -186,7 +180,7 @@ class DeploymentCard extends Formation.Portrait:
 				image.custom_minimum_size = drag_preview_size
 				wrap.add_child(image)
 				var hint := Label.new()
-				hint.text = GameText.battle_ui("expedition_formation_card.get_drag_data.hint_text")
+				UI.set_copy(hint, GameText.battle_ui("expedition_formation_card.get_drag_data.hint_text"))
 				hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 				Typography.apply(hint, &"caption")
 				hint.add_theme_font_size_override("font_size", 11)

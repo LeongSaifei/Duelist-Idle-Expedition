@@ -31,14 +31,14 @@ static func draw_calendar_tag(cell: Control, text: String, icon: Texture2D, icon
 		return cell.size.x - INSET
 
 	var font: Font = Typography.CJK_SERIF
-	var text_width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+	var text_width := Typography.text_width(font, text, FONT_SIZE)
 	var text_x := floorf(cell.size.x - INSET - text_width)
 	var baseline := floorf(cell.size.y - INSET)
 	var icon_x := text_x - ICON_GAP - icon_bounds.size.x
 	var text_center := baseline - (font.get_ascent(FONT_SIZE) - font.get_descent(FONT_SIZE)) * 0.5
 	var icon_y := roundf(text_center - icon_bounds.size.y * 0.5)
 	cell.draw_texture_rect_region(icon, Rect2(Vector2(icon_x, icon_y), Vector2(icon_bounds.size)), Rect2(icon_bounds))
-	cell.draw_string(font, Vector2(text_x, baseline), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, INK_DARK)
+	Typography.draw_text(cell, font, Vector2(text_x, baseline), text, FONT_SIZE, INK_DARK)
 	return icon_x
 
 
@@ -278,7 +278,7 @@ class ForecastDayRow extends Control:
 		var has_subtitle := not date_marks.is_empty() or not sub_txt.is_empty()
 		var date_baseline := mid_y - 3.0 if has_subtitle else mid_y + 4.0
 		var rel_col := VERMILION if is_today else INK_DARK
-		draw_string(f_head, Vector2(12.0, date_baseline), rel_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, rel_col)
+		Typography.draw_text(self, f_head, Vector2(12.0, date_baseline), rel_txt, 14, rel_col)
 		if not date_marks.is_empty():
 			const ICON_SIZE := 14.0
 			const MARK_GAP := 5.0
@@ -289,14 +289,14 @@ class ForecastDayRow extends Control:
 				draw_texture_rect(icon, Rect2(mark_x, floorf(mid_y + 3.0), ICON_SIZE, ICON_SIZE), false)
 				var text_x := mark_x + ICON_SIZE + MARK_GAP
 				var mark_text := String(mark.text)
-				draw_string(f_head, Vector2(text_x, mid_y + 14.0), mark_text, HORIZONTAL_ALIGNMENT_LEFT, -1, MARK_FONT_SIZE, mark.color)
-				mark_x = text_x + f_head.get_string_size(mark_text, HORIZONTAL_ALIGNMENT_LEFT, -1, MARK_FONT_SIZE).x + 10.0
+				Typography.draw_text(self, f_head, Vector2(text_x, mid_y + 14.0), mark_text, MARK_FONT_SIZE, mark.color)
+				mark_x = text_x + Typography.text_width(f_head, mark_text, MARK_FONT_SIZE) + 10.0
 		elif not sub_txt.is_empty():
-			draw_string(f_cap, Vector2(12.0, mid_y + 14.0), sub_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, INK_MUTED)
+			Typography.draw_text(self, f_cap, Vector2(12.0, mid_y + 14.0), sub_txt, 11, INK_MUTED)
 
 		# Column 2 (x = 138..244): WeatherIcon (child) + Weather Name + Teru Teru Bozu prayer talisman + Key Moon glyph
 		var w_name := String(data.get("weather_name", ""))
-		draw_string(f_body, Vector2(166.0, mid_y + 5.0), w_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, INK_DARK)
+		Typography.draw_text(self, f_body, Vector2(166.0, mid_y + 5.0), w_name, 13, INK_DARK)
 		if bool(data.get("prayer_active", false)):
 			var p_tex := UIIcons.teru_bozu(String(data.get("prayer_mode", "")), 14)
 			draw_texture_rect(p_tex, Rect2(207.0, floorf(mid_y - 7.0), 14.0, 14.0), false)
@@ -309,7 +309,7 @@ class ForecastDayRow extends Control:
 		var t_hi := float(data.get("t_high", 15.0))
 		var lo_str := "%d°" % roundi(t_lo)
 		var hi_str := "%d°" % roundi(t_hi)
-		draw_string(f_cap, Vector2(246.0, mid_y + 4.0), lo_str, HORIZONTAL_ALIGNMENT_RIGHT, 30.0, 12, Color(INK_MUTED.r, INK_MUTED.g, INK_MUTED.b, 0.78))
+		Typography.draw_bounded_text(self, f_cap, Vector2(246.0, mid_y + 4.0), lo_str, HORIZONTAL_ALIGNMENT_RIGHT, 30.0, 12, Color(INK_MUTED.r, INK_MUTED.g, INK_MUTED.b, 0.78))
 		var bar_x0 := 284.0
 		var bar_w := 142.0
 		var bar_h := 5.0
@@ -334,7 +334,7 @@ class ForecastDayRow extends Control:
 			var dot_x := bar_x0 + live_u * bar_w
 			draw_circle(Vector2(dot_x, mid_y), 3.6, VERMILION, true, -1, true)
 			draw_circle(Vector2(dot_x, mid_y), 1.8, IVORY, true, -1, true)
-		draw_string(f_cap, Vector2(bar_x0 + bar_w + 8.0, mid_y + 4.0), hi_str, HORIZONTAL_ALIGNMENT_LEFT, 32.0, 12, INK_DARK)
+		Typography.draw_bounded_text(self, f_cap, Vector2(bar_x0 + bar_w + 8.0, mid_y + 4.0), hi_str, HORIZONTAL_ALIGNMENT_LEFT, 32.0, 12, INK_DARK)
 
 		# Column 4 (x = 474..s.x - 10): High-signal highlights ONLY
 		var bl_txt := String(data.get("blessing_tag", ""))
@@ -345,7 +345,7 @@ class ForecastDayRow extends Control:
 			var line := ""
 			for item in CopyFormat.split_meta(bl_txt):
 				var combined := CopyFormat.meta(line, item)
-				if not line.is_empty() and f_cap.get_string_size(combined, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x > right_edge - 474.0:
+				if not line.is_empty() and Typography.text_width(f_cap, combined, 11) > right_edge - 474.0:
 					lines.append(line)
 					line = item
 				else:
@@ -354,12 +354,12 @@ class ForecastDayRow extends Control:
 		var lines_count := lines.size() + int(not ph_txt.is_empty())
 		var text_y := mid_y + 4.0 - (lines_count - 1) * 6.5
 		for line in lines:
-			var width := f_cap.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-			draw_string(f_cap, Vector2(right_edge - width, text_y), line, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("8a551f"))
+			var width := Typography.text_width(f_cap, line, 11)
+			Typography.draw_text(self, f_cap, Vector2(right_edge - width, text_y), line, 11, Color("8a551f"))
 			text_y += 13.0
 		if not ph_txt.is_empty():
-			var width := f_cap.get_string_size(ph_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-			draw_string(f_cap, Vector2(right_edge - width, text_y), ph_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, FORECAST_INK)
+			var width := Typography.text_width(f_cap, ph_txt, 10)
+			Typography.draw_text(self, f_cap, Vector2(right_edge - width, text_y), ph_txt, 10, FORECAST_INK)
 
 
 class PageFlipOverlay extends Control:
@@ -570,7 +570,7 @@ static func draw_right_seal_for(lbl: Label, is_hovered: bool) -> void:
 		return
 	var font: Font = Typography.CAPTION
 	var fsize := 11
-	var tw := font.get_string_size(lbl.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
+	var tw := Typography.text_width(font, lbl.text, fsize)
 	var y_mid := lbl.size.y * 0.5
 	var text_x := floorf(lbl.size.x - tw - 7.0)
 	var slip_x := maxf(0.0, text_x - 7.0)
@@ -583,4 +583,4 @@ static func draw_right_seal_for(lbl: Label, is_hovered: bool) -> void:
 	lbl.draw_rect(Rect2(slip_x + 1.0, slip_y, slip_w - 2.0, 1.0), Color(1.0, 0.99, 0.96, 0.86))
 	lbl.draw_rect(Rect2(slip_x + 1.0, slip_y + slip_h - 1.2, slip_w - 2.0, 1.2), Color(0.46, 0.36, 0.24, 0.14))
 	var baseline := slip_y + (slip_h + font.get_ascent(fsize) - font.get_descent(fsize)) * 0.5
-	lbl.draw_string(font, Vector2(text_x, baseline), lbl.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, VERMILION if is_hovered else INK_MUTED)
+	Typography.draw_text(lbl, font, Vector2(text_x, baseline), lbl.text, fsize, VERMILION if is_hovered else INK_MUTED)

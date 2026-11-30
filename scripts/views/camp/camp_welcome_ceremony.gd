@@ -246,7 +246,7 @@ func _layout_ceremony() -> void:
 		card_slide = pow(1.0 - ct, 3.0) * 34.0
 	_card_rect = Rect2(floorf((w - cw) * 0.5), floorf(h - ch - 18.0 + card_slide), cw, ch)
 	var ack_text := String(CopyCatalog.CAMP["welcome_ack"])
-	var ack_width := ceilf(Typography.CAPTION.get_string_size(ack_text, HORIZONTAL_ALIGNMENT_LEFT, -1, ACK_FONT_SIZE).x) + ACK_PADDING * 2.0
+	var ack_width := ceilf(Typography.text_width(Typography.CAPTION, ack_text, ACK_FONT_SIZE)) + ACK_PADDING * 2.0
 	_dismiss_rect = Rect2(_card_rect.end.x - 14.0 - ack_width, _card_rect.position.y + 9.0, ack_width, 22.0)
 
 	var count := maxi(1, _newcomers.size())
@@ -333,7 +333,7 @@ func _draw_overlay() -> void:
 			# Crisp 1-line Echizen washi greeting slip above head (staggered gracefully!)
 			if font != null:
 				var line := String(n.line)
-				var tw := font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+				var tw := Typography.text_width(font, line, 11)
 				var bw := tw + 20.0
 				var bh := 22.0
 				var bx := clampf(floorf(foot.x - bw * 0.5), 14.0, maxf(14.0, size.x - bw - 14.0))
@@ -344,7 +344,7 @@ func _draw_overlay() -> void:
 				ov.draw_rect(Rect2(bx + 2.0, by, bw - 4.0, 1.5), GOLD_HI)
 				ov.draw_rect(Rect2(foot.x - 2.5, by + bh, 5.0, 2.0), WASHI_BG)
 				ov.draw_rect(Rect2(bx + 6.0, by + 8.5, 4.0, 4.0), VERMILION)
-				ov.draw_string(font, Vector2(bx + 14.0, by + 15.0), line, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, INK)
+				Typography.draw_text(ov, font, Vector2(bx + 14.0, by + 15.0), line, 11, INK)
 
 	# Bottom Echizen Washi & Dark-Walnut Scroll Card ("新邻入营帖") — zero outer wireframe borders!
 	var cr := _card_rect
@@ -357,7 +357,7 @@ func _draw_overlay() -> void:
 
 	var hdr := String(CopyCatalog.CAMP["welcome_title_fmt"]) % _newcomers.size()
 	if hfont != null:
-		ov.draw_string(hfont, Vector2(cr.position.x + 14.0, cr.position.y + 26.0), hdr, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("fbf1dc"))
+		Typography.draw_text(ov, hfont, Vector2(cr.position.x + 14.0, cr.position.y + 26.0), hdr, 15, Color("fbf1dc"))
 
 	# Quiet wooden dismiss plaque ("知道了")
 	var dr := _dismiss_rect
@@ -367,7 +367,8 @@ func _draw_overlay() -> void:
 	ov.draw_rect(Rect2(dr.position.x + 3.0, dr.position.y, dr.size.x - 6.0, 1.5), GOLD_HI if _dismiss_hovered else GOLD)
 	if font != null:
 		var ack_baseline := dr.get_center().y + (font.get_ascent(ACK_FONT_SIZE) - font.get_descent(ACK_FONT_SIZE)) * 0.5
-		ov.draw_string(font, Vector2(dr.position.x, roundf(ack_baseline)), CopyCatalog.CAMP["welcome_ack"], HORIZONTAL_ALIGNMENT_CENTER, dr.size.x, ACK_FONT_SIZE, Color("fff3d4"))
+		Typography.draw_centered_caption(ov, Vector2(dr.get_center().x, roundf(ack_baseline)), dr.size.x,
+			font, CopyCatalog.CAMP["welcome_ack"], ACK_FONT_SIZE, Color("fff3d4"))
 
 	# 4 Echizen Washi Newcomer Name Slips (click to visit directly!)
 	for i in range(_newcomers.size()):
@@ -382,8 +383,8 @@ func _draw_overlay() -> void:
 		# Left vertical vermilion-gold accent bar (zero outer border!)
 		ov.draw_rect(Rect2(sr.position.x, sr.position.y + 6.0, 3.0, sr.size.y - 12.0), VERMILION if hov else GOLD)
 		if hfont != null:
-			ov.draw_string(hfont, Vector2(sr.position.x + 12.0, sr.position.y + 22.0), String(n.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, INK)
+			Typography.draw_text(ov, hfont, Vector2(sr.position.x + 12.0, sr.position.y + 22.0), String(n.name), 13, INK)
 		if font != null:
-			ov.draw_string(font, Vector2(sr.position.x + 12.0, sr.position.y + 39.0), String(n.title), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, MUTED)
+			Typography.draw_text(ov, font, Vector2(sr.position.x + 12.0, sr.position.y + 39.0), String(n.title), 11, MUTED)
 			var loc_txt := GameText.camp_ui("camp_welcome_ceremony.draw_overlay.loc_txt") % String(n.venue_name)
-			ov.draw_string(font, Vector2(sr.position.x + 12.0, sr.position.y + 54.0), loc_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("8c5628") if hov else Color("7d6a54"))
+			Typography.draw_text(ov, font, Vector2(sr.position.x + 12.0, sr.position.y + 54.0), loc_txt, 10, Color("8c5628") if hov else Color("7d6a54"))

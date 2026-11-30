@@ -364,7 +364,7 @@ func _draw_overlay() -> void:
 			var fade := 1.0 if not motion_enabled else (minf(1.0, (life + 0.16) * 6.0) * clampf((max_life - life) * 2.2, 0.0, 1.0))
 			if fade > 0.02:
 				var txt := String(_bubble.get("text", ""))
-				var tw := cfont.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+				var tw := Typography.text_width(cfont, txt, 11)
 				var bw := tw + 22.0
 				var bh := 24.0
 				var bx := clampf(floorf(osuzu_cx - bw * 0.5), 14.0, maxf(14.0, vw - bw - 14.0))
@@ -378,19 +378,19 @@ func _draw_overlay() -> void:
 				_overlay.draw_rect(Rect2(tx - 1.5, by + bh + 2.0, 3.0, 2.0), paper_c)
 				var seal_c := Color(0.70, 0.24, 0.18, 0.94 * fade) if bool(_bubble.get("heart", false)) else Color(0.78, 0.58, 0.26, 0.90 * fade)
 				_overlay.draw_rect(Rect2(bx + 6.0, by + 9.5, 4.5, 4.5), seal_c)
-				_overlay.draw_string(cfont, Vector2(bx + 15.0, by + 16.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.20, 0.16, 0.12, fade))
+				Typography.draw_text(_overlay, cfont, Vector2(bx + 15.0, by + 16.0), txt, 11, Color(0.20, 0.16, 0.12, fade))
 		if not _popup.is_empty():
 			var plife := float(_popup.get("life", 0.0))
 			var pml := maxf(0.1, float(_popup.get("max_life", 2.1)))
 			var pt := clampf(plife / pml, 0.0, 1.0)
 			var pa := 1.0 if not motion_enabled else clampf((1.0 - pt) * 2.0, 0.0, 1.0)
 			var ptxt := String(_popup.get("text", ""))
-			var ptw := cfont.get_string_size(ptxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+			var ptw := Typography.text_width(cfont, ptxt, 11)
 			var ppx := clampf(floorf(osuzu_cx - ptw * 0.5), 14.0, maxf(14.0, vw - ptw - 14.0))
 			var ppy := clampf(floorf(bubble_anchor_y - 12.0 - (pt * 20.0 if motion_enabled else 0.0)), 36.0, vh - 20.0)
 			var pcol := Color(0.95, 0.44, 0.36, pa) if bool(_popup.get("negative", false)) else Color(0.98, 0.87, 0.52, pa)
-			_overlay.draw_string(cfont, Vector2(ppx + 1.0, ppy + 1.0), ptxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.08, 0.04, 0.02, 0.85 * pa))
-			_overlay.draw_string(cfont, Vector2(ppx, ppy), ptxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, pcol)
+			Typography.draw_text(_overlay, cfont, Vector2(ppx + 1.0, ppy + 1.0), ptxt, 11, Color(0.08, 0.04, 0.02, 0.85 * pa))
+			Typography.draw_text(_overlay, cfont, Vector2(ppx, ppy), ptxt, 11, pcol)
 
 
 func _draw_merchant_cart(pose: String) -> void:
@@ -459,7 +459,7 @@ func _sync_hover_slip() -> void:
 		return
 	var hs: Dictionary = HOTSPOTS[_hover_key]
 	if _hover_lbl.text != String(hs.label):
-		_hover_lbl.text = String(hs.label)
+		UI.set_copy(_hover_lbl, String(hs.label))
 		_hover_slip.reset_size()
 	var hotspot := _to_screen_rect(hs.rect)
 	var slip_size := _hover_slip.get_combined_minimum_size()

@@ -27,8 +27,8 @@
 
 - **术语按 ID 引用。** 脚本调用 `Glossary`，JSON 用 `[[term:类别/ID]]`，正式页面名在导航、牌匾、提示和正文统一。先改公共词条或实体所属记录，把确认废弃的称呼加入淘汰规则。运行 `python3 tools/check_glossary.py --write-docs` 生成[术语表](docs/GLOSSARY.md)，再运行 `python3 tools/check_glossary.py --docs` 检查活跃文档与文案。普通 Markdown 出现容易漂移的页面名时沿用词典的 [ID 标记写法](docs/GLOSSARY.md)。禁止手改生成区域、在页面另设名称表或放宽淘汰规则来通过检查。
 - **玩家可见文案由数据维护。** 界面与反馈按用途写入 `data/copy/`，实体说明和专属剧情写在所属记录。优先复用 `CopyCatalog`、`GameText` 和场景文案接口。NPC 动态对白与允许的悬停用模板，代码负责选句、填参和渲染。迁移保留原有数量、对象与格式占位符。剧情原句按语义核对。游戏文案用中文双引号“”引用，内层用单引号‘’，动态整句引用走 `CopyFormat.quote()`。
-- **按钮写动作，提示写原因与下一步。** 普通说明尽量一句讲清，单条非指南文案不超过 75 字。费用、门槛、对象和不可逆后果必须写明。费用和奖励使用 `ResourceText` 与 `[[icon:资源ID]]`，保留数量占位符；并列信息使用 `CopyFormat.meta()` 或 `join_meta()`。玩家可见文字禁用中圆点和页面私定的固定间隔，字号适配及最小可辨间距遵循[排版规范](docs/GLOSSARY.md)。
-- **等级排版统一。** 脚本用 `CopyFormat.level()`，JSON 用 `[[level:5]]`、`[[level:%d]]` 或 `[[level:{level}]]`。独立读数用 `LevelBadge`，场景自绘用 `UI.Typography.draw_level()`，按钮和普通正文用 `UI.set_copy()`，内嵌图文用 `ResourceText.set_description()`。具体等级统一用 `Lv N`，术语门禁检查旧写法与数字加“级”。`Lv` 和数字之间的间距由共用排版生成。只有桌面营地条左上角的营地图章可以双色。
+- **按钮写动作，提示写原因与下一步。** 普通说明尽量一句讲清，单条非指南文案不超过 75 字。费用、门槛、对象和不可逆后果必须写明。费用和奖励使用 `ResourceText` 与 `[[icon:资源ID]]`，保留数量占位符；并列字段使用 `CopyFormat.meta()` 或 `join_meta()`。字段内中英数字及图标使用随字号计算的小间距，独立字段使用更宽的间距。 显示控件统一使用 `UI.set_copy()`，自绘和测宽统一使用 `UI.Typography`，可编辑输入保留原始文本。玩家可见文字禁用中圆点和页面私定的固定间隔，详见[排版规范](docs/GLOSSARY.md)。
+- **等级排版统一。** 脚本用 `CopyFormat.level()`，JSON 用 `[[level:5]]`、`[[level:%d]]` 或 `[[level:{level}]]`。独立读数用 `LevelBadge`，场景自绘用 `UI.Typography.draw_level()`，按钮和普通正文用 `UI.set_copy()`，内嵌图文用 `ResourceText.set_description()`。具体等级统一用 `Lv N`，术语门禁检查旧写法与数字加“级”。`Lv` 和数字之间的间距由共用排版生成。仅桌面营地条和小悬浮窗共用的营地图章可以双色。
 - **情谊数值留给玩家探索。** 对白、悬停、按钮、飘字、图鉴、物品说明和账本一律隐藏情谊点数、单次增减、升阶门槛和情谊倍率。用邻里反应、称号及已达到的阶位表达变化。
 
 ## 4. 玩法架构与存档

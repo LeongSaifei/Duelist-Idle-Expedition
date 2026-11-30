@@ -9,7 +9,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var model := Model.new()
 	model.state.camp = 12
 	var snapshot := model.snapshot()
-	var bindings := {"knight":"Humans/Knight/Bulwark","ranger":"Humans/Ranger/Marksman","cleric":"Humans/Knight/Paladin","mage":"Humans/Warlock/Sorcerer","rogue":"Humans/Assassin/Assassin","warden":"Humans/Knight/Commander"}
+	var bindings := {"knight":"Humans/Knight/Bulwark","ranger":"Humans/Ranger/Marksman","cleric":"Humans/Warlock/Archon","mage":"Humans/Warlock/Sorcerer","rogue":"Humans/Assassin/Assassin","warden":"Humans/Knight/Commander"}
 	for hero in snapshot.catalog:
 		# 槽位从 6 个扩到 12 个之后，catalog 里有 s7…s12，而 bindings 只认识前六个职业号。
 		# 不判一下就 `bindings["s7"]` → "Invalid access to property or key 's7'"，

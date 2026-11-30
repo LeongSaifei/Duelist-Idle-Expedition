@@ -6,6 +6,7 @@ const Model = preload("res://scripts/models/game_model.gd")
 const Provider = preload("res://scripts/models/expedition_provider.gd")
 const Controller = preload("res://scripts/controllers/expedition_controller.gd")
 const Expedition = preload("res://scripts/models/expedition.gd")
+const SaveStore = preload("res://scripts/services/save_store.gd")
 const UIIcons = preload("res://scripts/views/shared/ui_icons.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 
@@ -245,7 +246,7 @@ func _run() -> void:
 	var inactive_stock: Label = empty_row.find_child("OilStock", true, false)
 	var forge_link: Button = page.oil_slip.forge_link_button
 	check(remaining.text == "余 %d 场" % model.snapshot().forge.team_oils[0].charges
-		and remaining.get_theme_color("font_color") == UI.GREEN and empty_stock.text == "持 0",
+		and UI.copy_ink(remaining) == UI.GREEN and empty_stock.text == "持 0",
 		"ui: the active row shows remaining wins in green")
 	check(replace.text == "替换" and replace.get_theme_color("font_color") == UI.SEAL
 		and wax_stock.text == "持 2"
@@ -268,7 +269,7 @@ func _run() -> void:
 			and absf(stock_bounds.get_center().y - effect.get_global_rect().get_center().y) <= 1.0
 			and (upper_status == null or is_equal_approx(upper_status.get_global_rect().end.x, stock_bounds.end.x))
 			and stock.get_theme_font_size("font_size") == effect.get_theme_font_size("font_size")
-			and stock.get_theme_color("font_color") == empty_stock.get_theme_color("font_color"),
+			and UI.copy_ink(stock) == UI.copy_ink(empty_stock),
 			"ui: gray inventory aligns with effect text and shares the status right edge")
 	check(forge_link.text == "锻造坊"
 		and forge_link.global_position.x > page.oil_slip.title_label.global_position.x
@@ -416,11 +417,26 @@ func _check_deployment_bench(model: Model, page: Control, provider: Provider) ->
 func _check_paladin_contact() -> void:
 	const PALADIN := "Humans/Knight/Paladin"
 	const ARCHON := "Humans/Warlock/Archon"
-	var legacy_roster := [{"id":"cleric","level":1,"gear":0,"spec":"zeal"}]
-	check(Expedition.hero_class_id("cleric",legacy_roster) == "tank", "legacy cleric record resolves the sword-wielding default")
-	var slots := {"cleric":{"archetype":"cleric","visual":ARCHON}}
-	check(Expedition.hero_class_id("cleric",legacy_roster,slots) == "mage", "other cleric visuals retain their ranged class")
-	var attack := Expedition.StatMapper.expedition_definition("cleric",legacy_roster[0],PALADIN,{"range_add":1.0})
+	var old_save := Expedition.Data.starting_state()
+	old_save.slots.cleric = {"archetype": "cleric", "name": "祈师", "visual": PALADIN}
+	old_save.roster = [{"id": "cleric", "archetype": "cleric", "level": 7, "gear": 2, "spec": "zeal"}]
+	old_save.party = ["cleric"]
+	var restored := SaveStore.validate(old_save)
+	check(not restored.is_empty() and restored.slots.cleric.visual == PALADIN
+		and restored.slots.cleric.archetype == "knight" and restored.roster[0].archetype == "knight"
+		and restored.roster[0].level == 7 and restored.roster[0].gear == 2
+		and restored.roster[0].spec == "bulwark" and restored.party == ["cleric"]
+		and Expedition.Data.slot_hero(restored.slots, "cleric").name == "誓卫",
+		"saved Paladin keeps his appearance, level, gear and team while moving to the matching knight branch")
+	if restored.is_empty():
+		return
+	var slots: Dictionary = restored.slots
+	var roster := [{"id": "cleric", "archetype": "knight", "level": 1, "gear": 0, "spec": "bulwark"}]
+	check(Expedition.Data.visual_of("cleric") == ARCHON
+		and Expedition.hero_class_id("cleric", [{"id": "cleric"}]) == "mage",
+		"the default cleric appearance is ranged")
+	check(Expedition.hero_class_id("cleric", roster, slots) == "tank", "the restored Paladin uses the melee class")
+	var attack := Expedition.StatMapper.expedition_definition("knight", roster[0], PALADIN, {"range_add": 1.0})
 	check(is_equal_approx(attack.range,.45) and attack.aoe_radius == 0.0 and attack.projectile_speed == 0.0, "reach modifiers never turn the sword thrust into a projectile")
 	for index in Expedition.total_stages():
 		var map := Expedition.map_of(index)
@@ -428,11 +444,11 @@ func _check_paladin_contact() -> void:
 		if fixed.is_empty():
 			continue
 		var saved := {"cleric":fixed[0]}
-		var spawn := Expedition.preview_deployment_snapshot(index, ["cleric"], legacy_roster, saved)
+		var spawn := Expedition.preview_deployment_snapshot(index, ["cleric"], roster, saved, slots)
 		check(spawn.units[0].cell != fixed[0] and not spawn.units[0].can_fixed and spawn.units[0].class_id == "tank", "old saved high-ground spot falls back to legal melee deployment")
 		break
 	var run := Expedition.new()
-	var start_errors := run.begin(0,["cleric"],legacy_roster,7)
+	var start_errors := run.begin(0, ["cleric"], roster, 7, {}, slots)
 	check(start_errors.is_empty(), "official expedition accepts the close-combat definition")
 	if not start_errors.is_empty():
 		return
@@ -459,7 +475,8 @@ func _check_paladin_contact() -> void:
 	check(approached and melee and not projectile, "Paladin walks to contact and lands a real melee hit")
 
 	var model := Model.new()
-	model.state.roster = legacy_roster
+	model.state.slots = slots
+	model.state.roster = roster
 	model.state.party = ["cleric"]
 	var provider := Provider.new(model)
 	provider.stage_index = 0

@@ -120,7 +120,7 @@ func _ready() -> void:
 	_close_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_close_btn.focus_mode = Control.FOCUS_NONE
 	_close_btn.set_meta("ui_custom_audio", true)
-	_close_btn.text = "×"
+	UI.set_copy(_close_btn, "×")
 	_close_btn.add_theme_font_size_override("font_size", 15)
 	CraftButtons.style_quiet_close(_close_btn)
 	_close_btn.pressed.connect(func(): close_requested.emit())
@@ -173,7 +173,7 @@ func _ready() -> void:
 
 	_mat_new_badge = Label.new()
 	_mat_new_badge.name = "NewProductionTag"
-	_mat_new_badge.text = GameText.camp_ui("camp_recruit_dossier.ready.mat_new_badge_text")
+	UI.set_copy(_mat_new_badge, GameText.camp_ui("camp_recruit_dossier.ready.mat_new_badge_text"))
 	_mat_new_badge.theme_type_variation = "CaptionLabel"
 	_mat_new_badge.add_theme_font_size_override("font_size", 11)
 	_mat_new_badge.add_theme_color_override("font_color", Color("9e4232"))
@@ -202,7 +202,7 @@ func _ready() -> void:
 		tile.add_child(row)
 		row.add_child(UI.icon_rect(String(spec.icon), 16))
 		var cap := Label.new()
-		cap.text = String(spec.label)
+		UI.set_copy(cap, String(spec.label))
 		cap.theme_type_variation = "CaptionLabel"
 		cap.add_theme_color_override("font_color", SAND)
 		cap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -216,7 +216,7 @@ func _ready() -> void:
 
 	# 2c. 3 Tactile Ink-Scale Talent Bars (体质 / 力量 / 敏捷) — single concise readout per stat!
 	var t_lbl := Label.new()
-	t_lbl.text = GameText.camp_ui("camp_recruit_dossier.ready.t_lbl_text")
+	UI.set_copy(t_lbl, GameText.camp_ui("camp_recruit_dossier.ready.t_lbl_text"))
 	t_lbl.theme_type_variation = "SectionLabel"
 	t_lbl.add_theme_color_override("font_color", UI.SEAL)
 	body.add_child(t_lbl)
@@ -317,16 +317,15 @@ func present_candidate(snapshot: Dictionary, hero_id: String) -> void:
 
 	var h_name := String(hero.get("name", "?"))
 	var h_job := Glossary.job_name(String(hero.get("archetype", hero_id)))
-	var h_role := String(hero.get("role", ""))
-	_name_label.text = h_name
-	_role_label.text = CopyFormat.meta(h_job, h_role) if not h_role.is_empty() else h_job
+	UI.set_copy(_name_label, h_name)
+	UI.set_copy(_role_label, h_job)
 
 	var mat_id := String(data.get("material", "wood"))
 	var mat_name := String(data.get("material_name", GameText.camp_ui("camp_recruit_dossier.present_candidate.mat_name")))
 	_current_material_id = mat_id
 	_material_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_material_icon.texture = UIIcons.texture_at(mat_id, 18)
-	_material_label.text = GameText.camp_ui("camp_recruit_dossier.present_candidate.material_label_text") % mat_name
+	UI.set_copy(_material_label, GameText.camp_ui("camp_recruit_dossier.present_candidate.material_label_text") % mat_name)
 	var mat_income := 0
 	for mrow in snapshot.get("material_rows", []):
 		if String(mrow.get("id", "")) == mat_id:
@@ -335,10 +334,10 @@ func present_candidate(snapshot: Dictionary, hero_id: String) -> void:
 	if _mat_new_badge != null:
 		_mat_new_badge.visible = mat_id != "wood" and mat_income <= 0
 
-	_stat_values["hp"].text = str(int(stats.get("hp", 0)))
-	_stat_values["atk"].text = str(int(stats.get("atk", 0)))
-	_stat_values["def"].text = str(int(stats.get("def", 0)))
-	_stat_values["spd"].text = GameText.camp_ui("camp_recruit_dossier.present_candidate.text") % float(stats.get("interval", 1.5))
+	UI.set_copy(_stat_values["hp"], str(int(stats.get("hp", 0))))
+	UI.set_copy(_stat_values["atk"], str(int(stats.get("atk", 0))))
+	UI.set_copy(_stat_values["def"], str(int(stats.get("def", 0))))
+	UI.set_copy(_stat_values["spd"], GameText.camp_ui("camp_recruit_dossier.present_candidate.text") % float(stats.get("interval", 1.5)))
 
 	_update_talent_rows(talent, same_hero)
 
@@ -349,18 +348,18 @@ func present_candidate(snapshot: Dictionary, hero_id: String) -> void:
 
 	_full_redirect = (not can_recruit) and roster_full
 	_recruit_price.get_parent().visible = gold_cost > 0 and not _full_redirect
-	_recruit_price_amount.text = CopyFormat.amount_exact(gold_cost)
+	UI.set_copy(_recruit_price_amount, CopyFormat.amount_exact(gold_cost))
 	_recruit_price_amount.add_theme_color_override("font_color", Color("ff8a77") if shortage > 0 else IVORY)
 	ResourceTooltip.set_shortages(_recruit_price, {"gold": shortage})
 
 	if _full_redirect:
 		_style_wood_redirect_button(_recruit_btn)
 		_recruit_btn.disabled = false
-		_recruit_btn.text = GameText.camp_ui("camp_recruit_dossier.present_candidate.recruit_btn_text")
+		UI.set_copy(_recruit_btn, GameText.camp_ui("camp_recruit_dossier.present_candidate.recruit_btn_text"))
 	else:
 		_style_seal_stamp_button(_recruit_btn)
 		_recruit_btn.disabled = not can_recruit
-		_recruit_btn.text = GameText.camp_ui("camp_recruit_dossier.present_candidate.recruit_btn_text_2")
+		UI.set_copy(_recruit_btn, GameText.camp_ui("camp_recruit_dossier.present_candidate.recruit_btn_text_2"))
 
 
 func _build_talent_row(key: String) -> void:
@@ -369,7 +368,7 @@ func _build_talent_row(key: String) -> void:
 	row.add_theme_constant_override("separation", 8)
 
 	var caption := Label.new()
-	caption.text = TALENT_NAMES[key]
+	UI.set_copy(caption, TALENT_NAMES[key])
 	caption.theme_type_variation = "CaptionLabel"
 	caption.add_theme_color_override("font_color", SAND)
 	caption.custom_minimum_size = Vector2(36, 0)
@@ -405,7 +404,7 @@ func _update_talent_rows(talent: Dictionary, same_hero: bool) -> void:
 			continue
 		bar.set_meta("multiplier", multiplier)
 		bar.queue_redraw()
-		readout.text = GameText.camp_ui("camp_recruit_dossier.update_talent_rows.readout_text") if is_equal_approx(multiplier, 1.0) else "%+.0f%%" % ((multiplier - 1.0) * 100.0)
+		UI.set_copy(readout, GameText.camp_ui("camp_recruit_dossier.update_talent_rows.readout_text") if is_equal_approx(multiplier, 1.0) else "%+.0f%%" % ((multiplier - 1.0) * 100.0))
 		readout.add_theme_color_override("font_color", _talent_color(multiplier))
 		if same_hero and motion_enabled and is_visible_in_tree():
 			row.modulate = Color(1.32, 1.18, 0.72, 1.0)

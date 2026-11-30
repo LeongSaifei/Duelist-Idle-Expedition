@@ -15,9 +15,10 @@ const UTILITY_GAP := 4.0
 const UTILITY_PAD := 2.0
 const UTILITY_MARGIN_R := 10.0
 const RIBBON_Y := 26.0
-const RIBBON_HEIGHT := 24.0
+const RIBBON_HEIGHT := preload("res://scripts/views/shared/sky_hover_ribbon.gd").ACTION_HEIGHT
 signal clock_updated(minute: int)
 signal storehouse_requested
+signal expedition_team_requested(team: int)
 signal dock_snap_requested
 signal npc_clicked(npc_id: String)
 signal npc_quick_greet_requested(npc_id: String)
@@ -294,6 +295,8 @@ func _mount_sky_layers() -> void:
 		top_controls.append(_materials_popup)
 	if is_instance_valid(_system_popup):
 		top_controls.append(_system_popup)
+	if is_instance_valid(_topbar_ribbons):
+		top_controls.append(_topbar_ribbons.expedition_ribbon)
 	for ctrl in top_controls:
 		move_child(ctrl, get_child_count() - 1)
 	if not is_instance_valid(outer_rim_layer):
@@ -666,9 +669,9 @@ func _sync_daylight(explicit_game_seconds := -1.0, manual := false, saved: Dicti
 	if dock_visible:
 		$Almanac/Summary/SeasonIcon.season = season
 		$Almanac/Summary/SeasonIcon.visible = false
-		$Almanac/Summary/Temperature.text = _climate_full_text
+		UI.set_copy($Almanac/Summary/Temperature, _climate_full_text)
 		$Almanac/Summary/WeatherIcon.weather = int(conditions.weather)
-		$Almanac/Summary/Forecast.text = weather_name
+		UI.set_copy($Almanac/Summary/Forecast, weather_name)
 		$Almanac/Summary/Forecast.visible = false
 	daylight = daylight_at(phase, sun_sr, sun_ss)
 	celestial = Calendar.celestial_at(day, season, current_minute)
@@ -817,9 +820,9 @@ func _sync_occasion_badge() -> void:
 	_occasion_badge_icon.visible = show_badge
 	_occasion_badge_label.visible = show_badge
 	if not show_badge:
-		_occasion_badge_label.text = ""
+		UI.set_copy(_occasion_badge_label, "")
 		return
-	_occasion_badge_label.text = occ_name
+	UI.set_copy(_occasion_badge_label, occ_name)
 	var occ_id := active_festival_id if is_fest else active_event_id
 	_occasion_badge_icon.texture = AlmanacArt.calendar_icon_texture(occ_id, 14)
 	var spec: Dictionary = Calendar.festival_by_id(active_festival_id) if is_fest else Calendar.special_event_by_id(active_event_id)
@@ -1008,6 +1011,7 @@ func _ensure_topbar_ribbons() -> void:
 		if is_instance_valid(sky_chrome_layer):
 			sky_chrome_layer.queue_redraw())
 	_topbar_ribbons.storehouse_requested.connect(func(): storehouse_requested.emit())
+	_topbar_ribbons.expedition_team_requested.connect(expedition_team_requested.emit)
 	_topbar_ribbons.utility_visibility_changed.connect(func(active: bool): _sync_utility_visibility(active))
 	_topbar_ribbons.chrome_dirty.connect(func():
 		if is_instance_valid(sky_chrome_layer):
@@ -1094,10 +1098,11 @@ func _arrange_center_tabs() -> void:
 		var bw := x1 - x0
 		btn.position = Vector2(x0, 4.0)
 		btn.size = Vector2(bw, 24.0)
-		# Center icon + 4px gap + text as one tight unit inside each tab slot (zero awkward wide gap!)
+		# Center the icon and caption together inside each tab.
 		var font := btn.get_theme_font("font")
-		var text_w := ceilf(font.get_string_size(btn.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x) if font != null else 24.0
-		var content_w := 14.0 + 4.0 + text_w
+		var text_w := ceilf(UI.Typography.text_width(font, btn.text, 12)) if font != null else 24.0
+		var icon_gap := UI.Typography.inline_gap(12)
+		var content_w := 14.0 + icon_gap + text_w
 		var pad_x := maxf(4.0, floorf((bw - content_w) * 0.5))
 		for st in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 			var sb := btn.get_theme_stylebox(st)
@@ -1107,7 +1112,7 @@ func _arrange_center_tabs() -> void:
 				sb.content_margin_top = 0.0
 				sb.content_margin_bottom = 0.0
 		if btn == nav.expedition:
-			_expedition_caption.position.x = pad_x + 14.0 + 4.0
+			_expedition_caption.position.x = pad_x + 14.0 + icon_gap
 			_expedition_caption.arrange()
 
 
@@ -1168,8 +1173,8 @@ func _arrange_top_left() -> void:
 	var avail_w := maxf(104.0, max_right - ax)
 	var t_font := temp_lbl.get_theme_font("font")
 	var t_size := temp_lbl.get_theme_font_size("font_size")
-	var full_temp_w := ceilf(t_font.get_string_size(_climate_full_text if not _climate_full_text.is_empty() else temp_lbl.text, HORIZONTAL_ALIGNMENT_LEFT, -1, t_size).x)
-	var compact_temp_w := ceilf(t_font.get_string_size(_climate_compact_text if not _climate_compact_text.is_empty() else temp_lbl.text, HORIZONTAL_ALIGNMENT_LEFT, -1, t_size).x)
+	var full_temp_w := ceilf(UI.Typography.text_width(t_font, _climate_full_text if not _climate_full_text.is_empty() else temp_lbl.text, t_size))
+	var compact_temp_w := ceilf(UI.Typography.text_width(t_font, _climate_compact_text if not _climate_compact_text.is_empty() else temp_lbl.text, t_size))
 	var base_chrome_w := 6.0 + 16.0 + 6.0 + 10.0
 	var chosen_temp := _climate_full_text if not _climate_full_text.is_empty() else temp_lbl.text
 	var chosen_temp_w := full_temp_w
@@ -1178,14 +1183,14 @@ func _arrange_top_left() -> void:
 	if is_instance_valid(_occasion_pill) and _occasion_pill.visible and is_instance_valid(_occasion_badge_label):
 		var o_font := _occasion_badge_label.get_theme_font("font")
 		var o_size := _occasion_badge_label.get_theme_font_size("font_size")
-		var occ_width := ceilf(o_font.get_string_size(_occasion_badge_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, o_size).x)
+		var occ_width := ceilf(UI.Typography.text_width(o_font, _occasion_badge_label.text, o_size))
 		occ_extra = 6.0 + 5.0 + 14.0 + 4.0 + 6.0 + occ_width
 		if base_chrome_w + full_temp_w + occ_extra > avail_w:
 			chosen_temp = _climate_compact_text if not _climate_compact_text.is_empty() else chosen_temp
 			chosen_temp_w = compact_temp_w
 
 	if not chosen_temp.is_empty():
-		temp_lbl.text = chosen_temp
+		UI.set_copy(temp_lbl, chosen_temp)
 	var ideal_w := base_chrome_w + chosen_temp_w + occ_extra
 	var aw := clampf(ideal_w, 96.0, avail_w)
 	almanac_btn.position = Vector2(ax, 4.0)
@@ -1362,8 +1367,8 @@ func _arrange_resources() -> void:
 	var available := maxf(96.0, minf(360.0, right_anchor - min_left))
 	var compact := available < 160.0
 	var font_sz := 11 if compact else 12
-	var icon_gap := 3.0 if compact else 4.0
-	var item_pad := 6.0 if compact else 12.0
+	var icon_gap := UI.Typography.inline_gap(font_sz)
+	var item_pad := UI.Typography.field_gap(font_sz)
 	var rows: Array = [[]]
 	var widths: Array[float] = [0.0]
 	for entry in RESOURCES:
@@ -1450,7 +1455,7 @@ func present_resources(snapshot: Dictionary) -> void:
 		var amount := int(amounts[key])
 		var is_base := BASE_RESOURCES.has(key)
 		var label: Label = refs[key]
-		label.text = compact_amount(amount)
+		UI.set_copy(label, compact_amount(amount))
 		if key == "metals":
 			label.text += "/" + compact_amount(mat_cap)
 			_materials_mithril_full = mat_cap > 0 and amount >= mat_cap
@@ -1465,8 +1470,6 @@ func present_resources(snapshot: Dictionary) -> void:
 				_materials_stocked_count += 1
 			if is_instance_valid(_topbar_ribbons):
 				_topbar_ribbons.update_material_row(key, label.text, amount)
-	if is_instance_valid(_topbar_ribbons):
-		_topbar_ribbons.sync_materials_widths()
 	_arrange_resources()
 	_arrange_ribbons()
 	queue_redraw()
@@ -1710,11 +1713,11 @@ func _style_chrome() -> void:
 		button.add_theme_color_override("font_hover_color", Color("fff9ec"))
 		button.add_theme_color_override("font_pressed_color", Color("ffe7b5"))
 		button.add_theme_color_override("font_hover_pressed_color", Color("ffe7b5"))
-		# Left-aligned icon+text with symmetric computed padding in _arrange_center_tabs() keeps exact 4px gap!
+		# Keep the icon and caption on the same text spacing as the rest of the UI.
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.expand_icon = true
-		button.add_theme_constant_override("h_separation", 4)
+		button.add_theme_constant_override("h_separation", UI.Typography.inline_gap(12))
 		button.add_theme_constant_override("icon_max_width", 14)
 		button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		UI.set_icon_surface(button, &"dark")

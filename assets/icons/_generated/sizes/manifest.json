@@ -1,13 +1,13 @@
 {
   "almanac-stamps-14.png": "9f73f8e6113e14a640ad1ca54a79409541d4eeab599920c443669c1ce1268aab",
   "atlases": {
-    "12": "11919aa9554bbdb6107f99f16f81c3650b015fdafde451ce4801e8a11f8cf20e",
-    "14": "aea5f97a78bf7ce5a0faa99342095c508c2d2d507730326a975e2b0e44cf7bd1",
-    "16": "6b70575cd69754eed34ca092f0a776ad9a197d7d9429abbfd85b9db9eb77072e",
-    "18": "0f27b277c23b63f1ed3b8bddbdbf84dfdbdd88b0aeb8f80155ba68ded657fddc",
-    "20": "6177e1d68c0e96838ea83797852d7df3808ec66ba615b3b544b0ed9db137b1b3",
-    "22": "4836343a4591060501c81cddce82954b9133e7d8cd63107cf301c3388c2fc299",
-    "24": "4be19e0e71e4b563a0b8b5e6eb396cce7e7910763413a9c32f415946a558e7a0"
+    "12": "5749ea340cd3a97ad9482ee60cc2a78e7f5e909708b7524f2594e667b49f16a3",
+    "14": "d2389442aba2735a2acaaedab1e874cde3ff6495d43b3e2f9c8f66e6e7418cb8",
+    "16": "277edd5af8c863dc87671afafad36feec63ff1100a3d7c23407b37fcba260fd7",
+    "18": "15c4ac8ede8bdb0067620527e866ebe1a0a98822c4f6e94ffc8872e1eb9404f1",
+    "20": "33cfee9b045b951cd16221d36bb064f7175a6e5f8408219d53f734d36cf43a8a",
+    "22": "511ff06d449310b63d13673b13f6cd128c9c681b2396e3d42ac90b8f9ef1210d",
+    "24": "066bfd031230379f2ab4dee9a829cc19694fbbd83320032265038aa3ef3363c2"
   },
   "display": {
     "achievement-categories": {
@@ -1845,13 +1845,13 @@
     "camp/room_ledger/sizes/12.png": "729935a8c92dcbd461fc5122220db248fcc8760e32c94b48d11a7d49e306d0c5",
     "camp/room_ledger/sizes/14.png": "0dd0dc7a75486a50f1e144140561351b1d9487fe6895963e83125d685d7d7d75",
     "camp/room_recruit/icon.png": "16408a27f35bddb0c1f8fbb29d5adc1653df56261899e160c0643b86db86746f",
-    "camp/room_recruit/sizes/12.png": "36ae33daa255413ce0cf121591738f179caf4d655702a9570fc5b28c7d66641f",
-    "camp/room_recruit/sizes/14.png": "7963e77f748c9e3b53a48602c51af6ec615ab6e9f08390c2a7cd3e895be01f77",
-    "camp/room_recruit/sizes/16.png": "dc91de7109d4c131e6b6260a067877139ba5c172f9a5f0cbf2c5de50557b3361",
-    "camp/room_recruit/sizes/18.png": "532f86121fdd024816031d487e23da02170ae8ca1db5cf1d95edb4d41fdd6c37",
-    "camp/room_recruit/sizes/20.png": "57f8597c06f36aa6ab05c94cbd8b0cb10263ff06adc156bffa4503ce9b1436b2",
-    "camp/room_recruit/sizes/22.png": "66eb26f7bb9b4447d8f60edf30d9803e35081735f69d4b77a25072b9a9719479",
-    "camp/room_recruit/sizes/24.png": "30cedf04edcbf6ce7ffc8b408862e7c2df4008b2e7b13e2a6badfe669b1485ea",
+    "camp/room_recruit/sizes/12.png": "d4906f902e6383ff13370bb41363e79f8649daf40c752d35dbbcc0cd6ba34dbf",
+    "camp/room_recruit/sizes/14.png": "5583e572226976b7d2234af372ce86732dbabae5919de483c037d4b84e7db8a3",
+    "camp/room_recruit/sizes/16.png": "37de5f07e2de5208cb2b6078f4ef7debbf274f0d752504f1ad34c1c6d89d8bc7",
+    "camp/room_recruit/sizes/18.png": "87ae4bbe7d30c48a00336eedb30e2360529b063cf16cb91945c9b5f000b7fea5",
+    "camp/room_recruit/sizes/20.png": "020fbee7600d2fe67069f3439b2f059bed5216e9d482be0345d534b5c1823cf3",
+    "camp/room_recruit/sizes/22.png": "90dc235507b5a9996b314a125397848d3d612fb2a557c443c5601fddd162ca1f",
+    "camp/room_recruit/sizes/24.png": "0fb44cfd95fce6dfcd713800f9df488e3183e8b5314bf808750ebeed69561b21",
     "camp/room_refresh/icon.png": "25f05bcb2a76739549fe4ef5e6216ea972890626350a99d4acd4cd584c6097da",
     "camp/room_shop/icon.png": "359ca9bcfb34f167dbaabde6c7167678be6765ade7426d0973751eeb5f7e04c3",
     "camp/room_store/icon.png": "956b7d428085fd00f306ffcf2d048fbeb0dd8aa90d0458cc2dae7815e0e708cc",
