@@ -96,7 +96,7 @@ func _build_bubble() -> void:
 
 	_bubble_btn = Button.new()
 	_bubble_btn.name = "HeroInspectJump"
-	_bubble_btn.text = GameText.camp_ui("camp_courtyard_heroes.build_bubble.bubble_btn_text")
+	UI.set_copy(_bubble_btn, GameText.camp_ui("camp_courtyard_heroes.build_bubble.bubble_btn_text"))
 	_bubble_btn.theme_type_variation = "CaptionQuietButton"
 	_bubble_btn.focus_mode = Control.FOCUS_NONE
 	_bubble_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND

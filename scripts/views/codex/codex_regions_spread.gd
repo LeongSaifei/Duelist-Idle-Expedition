@@ -89,7 +89,7 @@ func build(lib: Library, apply_ink_tab_skin: Callable, focus_ring_fn: Callable, 
 
 	var title := Label.new()
 	title.name = "RegionsTitle"
-	title.text = GameText.codex_ui("codex_regions_spread.build.title_text")
+	UI.set_copy(title, GameText.codex_ui("codex_regions_spread.build.title_text"))
 	Typography.apply(title, &"heading")
 	title.add_theme_color_override("font_color", UI.INK)
 	left_head.add_child(title)
@@ -141,7 +141,7 @@ func build(lib: Library, apply_ink_tab_skin: Callable, focus_ring_fn: Callable, 
 
 	prev_btn = Button.new()
 	prev_btn.name = "PrevRegion"
-	prev_btn.text = "‹"
+	UI.set_copy(prev_btn, "‹")
 	prev_btn.custom_minimum_size = Vector2(24, 20)
 	prev_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	Typography.apply(prev_btn, &"heading")
@@ -152,7 +152,7 @@ func build(lib: Library, apply_ink_tab_skin: Callable, focus_ring_fn: Callable, 
 
 	next_btn = Button.new()
 	next_btn.name = "NextRegion"
-	next_btn.text = "›"
+	UI.set_copy(next_btn, "›")
 	next_btn.custom_minimum_size = Vector2(24, 20)
 	next_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	Typography.apply(next_btn, &"heading")
@@ -229,7 +229,7 @@ func build(lib: Library, apply_ink_tab_skin: Callable, focus_ring_fn: Callable, 
 
 	expedition_btn = Button.new()
 	expedition_btn.name = "JumpRegionExpedition"
-	expedition_btn.text = GameText.codex_ui("codex_regions_spread.build.expedition_btn_text")
+	UI.set_copy(expedition_btn, GameText.codex_ui("codex_regions_spread.build.expedition_btn_text"))
 	expedition_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	expedition_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	Typography.apply(expedition_btn, &"caption")
@@ -376,7 +376,7 @@ func _draw_plate_craft(overlay: Control, idx: int) -> void:
 			var r := Rect2(9.0, 9.0, 14.0, 14.0)
 			overlay.draw_rect(r, Color("a64232", 0.92))
 			overlay.draw_rect(Rect2(r.position + Vector2(1.0, 1.0), r.size - Vector2(2.0, 2.0)), Color("f0cf7d", 0.34), false, 1.0)
-			overlay.draw_string(Typography.CAPTION, r.position + Vector2(2.5, 10.5), GameText.codex_ui("codex_regions_spread.draw_plate_craft"), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("fbf3df"))
+			Typography.draw_text(overlay, Typography.CAPTION, r.position + Vector2(2.5, 10.5), GameText.codex_ui("codex_regions_spread.draw_plate_craft"), 9, Color("fbf3df"))
 	if is_sel:
 		overlay.draw_rect(Rect2(14.0, s.y - 2.5, maxf(4.0, s.x - 28.0), 2.5), UI.SEAL)
 
@@ -503,7 +503,7 @@ func _refresh_all() -> void:
 		if _region_state(i) == CodexContract.STATE_CLEARED:
 			cleared_regions += 1
 	if tally_label != null:
-		tally_label.text = "%d / %d" % [cleared_regions, Codex.Data.REGIONS.size()]
+		UI.set_copy(tally_label, "%d / %d" % [cleared_regions, Codex.Data.REGIONS.size()])
 	_refresh_plates()
 	_refresh_detail()
 
@@ -528,13 +528,13 @@ func _refresh_plates() -> void:
 		var prog: Label = btn.get_node("Body/Foot/Prog")
 		var cc := _region_cleared_count(i)
 		if st == CodexContract.STATE_UNVISITED:
-			cap.text = CodexCard.format_cn_serial(i + 1)
+			UI.set_copy(cap, CodexCard.format_cn_serial(i + 1))
 			cap.add_theme_color_override("font_color", Color("a59882"))
-			prog.text = ""
+			UI.set_copy(prog, "")
 		else:
-			cap.text = String(reg.name)
+			UI.set_copy(cap, String(reg.name))
 			cap.add_theme_color_override("font_color", UI.INK)
-			prog.text = "%d/5" % cc if st == CodexContract.STATE_VISITED else ""
+			UI.set_copy(prog, "%d/5" % cc if st == CodexContract.STATE_VISITED else "")
 			prog.add_theme_color_override("font_color", Color("8a7b66"))
 		btn.queue_redraw()
 		var ov := btn.get_node_or_null("CraftOverlay")
@@ -555,7 +555,7 @@ func _refresh_detail() -> void:
 	region_art.set_motion_enabled(motion_enabled and not unvisited)
 	stage_frame.mouse_default_cursor_shape = Control.CURSOR_ARROW if unvisited else Control.CURSOR_POINTING_HAND
 
-	name_label.text = GameText.codex_ui("codex_regions_spread.refresh_detail.name_label_text") if unvisited else String(reg.name)
+	UI.set_copy(name_label, GameText.codex_ui("codex_regions_spread.refresh_detail.name_label_text") if unvisited else String(reg.name))
 	expedition_btn.visible = not unvisited
 
 	var status_key := "codex_entry_presenter.refresh_detail_6"
@@ -577,7 +577,7 @@ func _refresh_detail() -> void:
 	stage_beads.visible = not unvisited
 	stage_beads.queue_redraw()
 	quote_label.visible = not unvisited
-	quote_label.text = "%s\n%s" % [String(lore.note), CopyFormat.quote(String(lore.quote))] if not unvisited else ""
+	UI.set_copy(quote_label, "%s\n%s" % [String(lore.note), CopyFormat.quote(String(lore.quote))] if not unvisited else "")
 
 	_refresh_ecology(idx, unvisited)
 
@@ -591,7 +591,7 @@ func _refresh_ecology(idx: int, unvisited: bool) -> void:
 		return
 
 	var lbl := Label.new()
-	lbl.text = GameText.codex_ui("codex_regions_spread.refresh_ecology.lbl_text")
+	UI.set_copy(lbl, GameText.codex_ui("codex_regions_spread.refresh_ecology.lbl_text"))
 	Typography.apply(lbl, &"caption")
 	lbl.add_theme_font_size_override("font_size", 11)
 	lbl.add_theme_color_override("font_color", Color("7b6c58"))
@@ -622,7 +622,7 @@ func _refresh_ecology(idx: int, unvisited: bool) -> void:
 		var m_title := library.title(vid) if (known and library != null and library.entries.has(vid)) else (GameText.codex_ui("codex_entry_presenter.refresh_detail.host_detail_name_text") if is_boss else GameText.codex_ui("codex_entry_presenter.refresh_detail.host_detail_name_text_2"))
 		var btn := Button.new()
 		btn.name = "RegionMonster_" + vid.replace("/", "_")
-		btn.text = (m_title + " ★ →") if is_boss else (m_title + " →")
+		UI.set_copy(btn, (m_title + " ★ →") if is_boss else (m_title + " →"))
 		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		Typography.apply(btn, &"caption")
 		btn.add_theme_font_size_override("font_size", 11)
@@ -670,9 +670,9 @@ func _draw_stage_beads() -> void:
 		if is_done:
 			stage_beads.draw_circle(Vector2(cx - 1.0, y_mid - 1.0), 1.1, Color(1.0, 0.96, 0.88, 0.60), true, -1, true)
 		var txt := labels[k]
-		var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
+		var tw := Typography.text_width(font, txt, fsize)
 		var t_col := UI.SEAL if (is_hov or (is_boss and is_done)) else (Color("4b3c2d") if is_done else Color("9e907b"))
-		stage_beads.draw_string(font, Vector2(cx - tw * 0.5, 29.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, t_col)
+		Typography.draw_text(stage_beads, font, Vector2(cx - tw * 0.5, 29.0), txt, fsize, t_col)
 
 
 func _on_stage_beads_input(event: InputEvent) -> void:

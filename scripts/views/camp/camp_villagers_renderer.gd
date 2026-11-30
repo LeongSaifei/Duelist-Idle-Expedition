@@ -1,5 +1,7 @@
 class_name CampVillagersRenderer
 extends RefCounted
+
+const UI = preload("res://scripts/views/shared/ui_theme.gd")
 ## Procedural pixel-art CanvasItem renderer for CampVillagers (residents, commuters, pets, watchman, effects, speech bubbles).
 ## Stateless static renderer operating on host: Control (zero RefCounted back-references).
 
@@ -161,7 +163,7 @@ static func draw_all(host: Control) -> void:
 		active_bubble_ids[bnid] = true
 		var txt := String(b.get("text", ""))
 		var anchor: Vector2 = Vector2(b.get("pos_override", Vector2.ZERO)) if b.has("pos_override") else host._npc_anchor_pos(bnid)
-		var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+		var tw := UI.Typography.text_width(font, txt, 10)
 		var bw := tw + 12.0
 		var bh := 16.0
 		var bx := clampf(roundf(anchor.x - bw * 0.5), 6.0, maxf(6.0, host.size.x - bw - 6.0))
@@ -169,7 +171,7 @@ static func draw_all(host: Control) -> void:
 		host.draw_rect(Rect2(bx + 1.0, by + 2.0, bw, bh), Color(0.10, 0.07, 0.04, 0.20 * fade))
 		host.draw_rect(Rect2(bx, by, bw, bh), Color(0.96, 0.93, 0.85, 0.94 * fade))
 		host.draw_rect(Rect2(bx, by, 2.0, bh), Color(0.71, 0.24, 0.18, 0.92 * fade) if bool(b.get("heart", false)) else Color(0.78, 0.62, 0.34, 0.85 * fade))
-		host.draw_string(font, Vector2(bx + 6.0, by + 11.5), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.20, 0.16, 0.12, fade))
+		UI.Typography.draw_text(host, font, Vector2(bx + 6.0, by + 11.5), txt, 10, Color(0.20, 0.16, 0.12, fade))
 
 	if font != null and not host.hovered_npc_id.is_empty() and not active_bubble_ids.has(host.hovered_npc_id):
 		var hentry := CampNpcs.npc_of(host.hovered_npc_id)
@@ -181,7 +183,7 @@ static func draw_all(host: Control) -> void:
 			var has_dot: bool = hwish or hfavor or hungreet
 			var dot_col := Color("d99b38") if hwish else (Color("365273") if hfavor else Color("b83c2c"))
 			var anchor: Vector2 = host._npc_anchor_pos(host.hovered_npc_id)
-			var tw := font.get_string_size(hname, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+			var tw := UI.Typography.text_width(font, hname, 10)
 			var bw := tw + (16.0 if has_dot else 12.0)
 			var bh := 15.0
 			var bx := clampf(roundf(anchor.x - bw * 0.5), 6.0, maxf(6.0, host.size.x - bw - 6.0))
@@ -193,7 +195,7 @@ static func draw_all(host: Control) -> void:
 			if has_dot:
 				host.draw_circle(Vector2(bx + 7.5, by + bh * 0.5), 2.0, dot_col)
 				tx = bx + 11.5
-			host.draw_string(font, Vector2(tx, by + 11.0), hname, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("2e2218"))
+			UI.Typography.draw_text(host, font, Vector2(tx, by + 11.0), hname, 10, Color("2e2218"))
 
 
 static func _draw_mini_snowman(host: Control, foot: Vector2) -> void:

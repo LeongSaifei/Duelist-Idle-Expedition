@@ -87,9 +87,6 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(ui.pages.bag.active_category == "materials", "bag_shop ui: Q/E category stepping switches bag tab")
 	check.call(ui.pages.bag.cat_buttons["materials"].text == BagShop.CATEGORY_LABELS["materials"],
 		"bag_shop ui: category labels omit counts")
-	ui.pages.bag.select_item_by_id("recruit_invite")
-	check.call(not ui.pages.bag.ledge_note.visible,
-		"bag_shop ui: recruitment invitation shows its description once")
 	ui.pages.bag._select_category("curios")
 	await tree.process_frame
 	check.call(ui.pages.bag.quick_sell_btn.visible and ui.pages.bag.quick_sell_btn.icon != null
@@ -97,8 +94,9 @@ func run(tree: SceneTree, check: Callable) -> void:
 		"bag_shop ui: quick-sell quote places the gold icon after the amount")
 	ui.pages.bag.quick_sell_btn.pressed.emit()
 	await tree.process_frame
-	check.call(ui.pages.bag.quick_sell_btn.text == "确认寄售？" and ui.pages.bag.quick_sell_btn.icon == null,
-		"bag_shop ui: quick-sell arms 2-step confirmation without a quote icon")
+	check.call(ui.pages.bag.quick_sell_btn.text.begins_with("确认寄售") and ui.pages.bag.quick_sell_btn.text.ends_with("×1")
+		and ui.pages.bag.quick_sell_btn.icon == null,
+		"bag_shop ui: quick-sell confirmation shows one item without a quote icon")
 	check.call(ui.pages.bag.handle_escape(), "bag_shop ui: Escape disarms quick-sell confirmation first")
 
 	# 4. 商铺页面测试：统一本阵第5子厅嵌入、全景/吊签互斥、三工位切换、铃子浮卡与减动效

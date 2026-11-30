@@ -417,7 +417,7 @@ func _layout_candidates() -> void:
 		_hit_rects[cid] = Rect2(cx - 52.0, fy - hit_top, 104.0, hit_top + hit_bot)
 
 		var label_text := String(entry.name)
-		var tw := cap_font.get_string_size(label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x if cap_font != null else 44.0
+		var tw := Typography.text_width(cap_font, label_text, 13) if cap_font != null else 44.0
 		var content_w := 14.0 + 5.0 + tw
 		var ly := floorf(fy + (12.0 if is_back else 14.0))
 		_label_rects[cid] = Rect2(floorf(cx - content_w * 0.5), ly, ceilf(content_w), 18.0)
@@ -660,8 +660,8 @@ func _draw_floor_markers() -> void:
 		c.draw_rect(Rect2(tr_e.end.x - 6.0, tr_e.get_center().y - 1.0, 2.0, 2.0), GOLD_HI)
 		var e_font: Font = Typography.CAPTION
 		var e_txt := GameText.camp_ui("camp_storehouse_stage.draw_dynamic_scene.tag_txt")
-		var ew := e_font.get_string_size(e_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-		c.draw_string(e_font, Vector2(ex + (tw_e - ew) * 0.5, ey + 17.0), e_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("fae6b4"))
+		var ew := Typography.text_width(e_font, e_txt, 12)
+		Typography.draw_text(c, e_font, Vector2(ex + (tw_e - ew) * 0.5, ey + 17.0), e_txt, 12, Color("fae6b4"))
 
 	# 2b. Subtle lantern sway highlight on clicked lanterns + seasonal drifting petals/leaves/snow in veranda
 	for li in range(2):
@@ -787,8 +787,8 @@ func _draw_foreground_overlay() -> void:
 			ov.draw_rect(Rect2(pt, Vector2(2.0, 2.0)), GOLD)
 		var fnt: Font = Typography.HEADING
 		var txt := GameText.camp_ui("camp_management_presenter.update_courtyard_tooltips.v_txt")
-		var tw := fnt.get_string_size(txt, HORIZONTAL_ALIGNMENT_CENTER, -1, 18).x
-		ov.draw_string(fnt, Vector2(sx + (sw - tw) * 0.5, sy + 39.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("f6ebd0"))
+		var tw := Typography.text_width(fnt, txt, 18)
+		Typography.draw_text(ov, fnt, Vector2(sx + (sw - tw) * 0.5, sy + 39.0), txt, 18, Color("f6ebd0"))
 	else:
 		# 2. High-legibility boxless tatami-ink foot caption (soft feathered mist clears straw weave, zero hard box!)
 		var name_font: Font = Typography.SECTION if Typography.SECTION != null else Typography.CAPTION
@@ -802,7 +802,7 @@ func _draw_foreground_overlay() -> void:
 			var is_sel := cid == selected_id
 			var is_hov := cid == hovered_id
 			var label_text := String(entry.name)
-			var tw := name_font.get_string_size(label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+			var tw := Typography.text_width(name_font, label_text, 13)
 			var icon_sz := 14.0
 			var gap := 5.0
 			var total_w := icon_sz + gap + tw
@@ -835,8 +835,8 @@ func _draw_foreground_overlay() -> void:
 
 			# Crisp 4-direction subtle contrast halo so every stroke pops sharply against the tatami
 			for off in [Vector2(0.0, 1.0), Vector2(0.0, -1.0), Vector2(1.0, 0.0), Vector2(-1.0, 0.0)]:
-				ov.draw_string(name_font, text_pos + off, label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, halo_col)
-			ov.draw_string(name_font, text_pos, label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, text_col)
+				Typography.draw_text(ov, name_font, text_pos + off, label_text, 13, halo_col)
+			Typography.draw_text(ov, name_font, text_pos, label_text, 13, text_col)
 
 			if is_sel:
 				var line_col := Color("f5be6b", 0.92) if is_night else Color("a83220", 0.90)
@@ -857,10 +857,10 @@ func _draw_foreground_overlay() -> void:
 		var a := smoothstep(0.0, 0.14, frac) * (1.0 - smoothstep(0.62, 1.0, frac))
 		var lbl := String(cel.label)
 		var fnt: Font = Typography.SECTION
-		var tw := fnt.get_string_size(lbl, HORIZONTAL_ALIGNMENT_CENTER, -1, 15).x
+		var tw := Typography.text_width(fnt, lbl, 15)
 		var bw := tw + 24.0
 		var bh := 28.0
 		var br := Rect2(floorf(pos.x - bw * 0.5), floorf(pos.y - bh * 0.5), bw, bh)
 		ov.draw_rect(br, Color(VERMILION.r, VERMILION.g, VERMILION.b, a * 0.94))
 		ov.draw_rect(Rect2(br.position.x + 2.0, br.position.y, br.size.x - 4.0, 1.5), Color(1.0, 0.90, 0.72, a * 0.55))
-		ov.draw_string(fnt, Vector2(br.position.x + 12.0, br.position.y + 19.0), lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1.0, 0.95, 0.84, a))
+		Typography.draw_text(ov, fnt, Vector2(br.position.x + 12.0, br.position.y + 19.0), lbl, 15, Color(1.0, 0.95, 0.84, a))

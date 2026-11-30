@@ -148,8 +148,8 @@ class NorenValance extends Control:
 			draw_arc(Vector2(cx, cy), 10.5, 0.0, TAU, 24, Color("efe4cd", 0.85), 1.4, true)
 			if font != null:
 				var g: String = GLYPHS[i]
-				var gsz := font.get_string_size(g, HORIZONTAL_ALIGNMENT_CENTER, -1, 12)
-				draw_string(font, Vector2(cx - gsz.x * 0.5, cy + 4.5), g, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("f6ebd6"))
+				var gsz := Typography.text_size(font, g, 12)
+				Typography.draw_text(self, font, Vector2(cx - gsz.x * 0.5, cy + 4.5), g, 12, Color("f6ebd6"))
 
 
 ## ── 2. 特惠摊：绯红毛毡陈列台座 + 红绳折价木札 + 售罄「完売」朱砂方印 ──────────────
@@ -231,18 +231,18 @@ class DailyPedestalTile extends MotionGuard.HoverButton:
 			var f_cap: Font = Typography.HEADING
 			if f_cap != null:
 				var dtxt := "-%d%%" % discount_pct
-				var dsz := f_cap.get_string_size(dtxt, HORIZONTAL_ALIGNMENT_CENTER, -1, 11)
-				draw_string(f_cap, Vector2(tag_r.get_center().x - dsz.x * 0.5 + 1.0, tag_r.position.y + 14.0), dtxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.SEAL)
+				var dsz := Typography.text_size(f_cap, dtxt, 11)
+				Typography.draw_text(self, f_cap, Vector2(tag_r.get_center().x - dsz.x * 0.5 + 1.0, tag_r.position.y + 14.0), dtxt, 11, UI.SEAL)
 
 		# 4b. Optional Seasonal Tag pill at top-left (春令 / 夏令 / 秋令 / 冬令)
 		if not season_tag.is_empty() and not sold_out:
 			var f_s: Font = Typography.CAPTION
 			if f_s != null:
-				var s_sz := f_s.get_string_size(season_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10)
+				var s_sz := Typography.text_size(f_s, season_tag, 10)
 				var s_r := Rect2(8.0, 12.0, s_sz.x + 10.0, 18.0)
 				draw_rect(s_r, Color("4a2e19", 0.92))
 				draw_rect(Rect2(s_r.position.x, s_r.position.y, s_r.size.x, 1.5), Color("e6c077", 0.85))
-				draw_string(f_s, Vector2(s_r.position.x + 5.0, s_r.position.y + 13.0), season_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("fae4ad"))
+				Typography.draw_text(self, f_s, Vector2(s_r.position.x + 5.0, s_r.position.y + 13.0), season_tag, 10, Color("fae4ad"))
 
 		# 5. Pinned Washi Price Slip directly below the lacquer pedestal
 		var slip_r := Rect2(8.0, 108.0, w - 16.0, h - 114.0)
@@ -266,12 +266,12 @@ class DailyPedestalTile extends MotionGuard.HoverButton:
 			var price_pos := Vector2(slip_r.get_center().x, slip_r.position.y + 42.0)
 			if sold_out:
 				var sold := GameText.shop_bag_ui("shop_page.fill_caravan_stall.btn_txt")
-				draw_string(fc, price_pos - Vector2(fc.get_string_size(sold, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x * 0.5, 0), sold, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.MUTED)
+				Typography.draw_text(self, fc, price_pos - Vector2(Typography.text_width(fc, sold, 12) * 0.5, 0), sold, 12, UI.MUTED)
 			else:
 				ShopCraftChrome.draw_gold_amount(self, price_pos, fc, GameText.shop_bag_ui("shop_craft_chrome.draw.p_txt") % price, 12, UI.SEAL)
 			var s_txt := (GameText.shop_bag_ui("shop_craft_chrome.draw.s_txt") % [orig_price, remaining, stock]) if not sold_out else GameText.shop_bag_ui("shop_craft_chrome.draw.s_txt_2")
-			var ssz := fc.get_string_size(s_txt, HORIZONTAL_ALIGNMENT_CENTER, -1, 10)
-			draw_string(fc, Vector2(slip_r.get_center().x - ssz.x * 0.5, slip_r.position.y + 57.0), s_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UI.MUTED)
+			var ssz := Typography.text_size(fc, s_txt, 10)
+			Typography.draw_text(self, fc, Vector2(slip_r.get_center().x - ssz.x * 0.5, slip_r.position.y + 57.0), s_txt, 10, UI.MUTED)
 
 		# 6. Hand-stamped vermilion square Hanko seal ("完売") when sold out
 		if sold_out:
@@ -280,8 +280,8 @@ class DailyPedestalTile extends MotionGuard.HoverButton:
 			draw_rect(sr, Color(0.75, 0.22, 0.17, 0.85), false, 2.2)
 			if fh != null:
 				var st := GameText.shop_bag_ui("shop_craft_chrome.draw.st")
-				var st_sz := fh.get_string_size(st, HORIZONTAL_ALIGNMENT_CENTER, -1, 16)
-				draw_string(fh, Vector2(sr.get_center().x - st_sz.x * 0.5, sr.get_center().y + 6.0), st, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.76, 0.20, 0.15, 0.92))
+				var st_sz := Typography.text_size(fh, st, 16)
+				Typography.draw_text(self, fh, Vector2(sr.get_center().x - st_sz.x * 0.5, sr.get_center().y + 6.0), st, 16, Color(0.76, 0.20, 0.15, 0.92))
 
 
 ## ── 3. 常备百货架：实木层板单品位（器物稳坐杉木层板 + 前缘钉挂和纸价牌）────────────
@@ -353,8 +353,8 @@ class ShelfGoodsTile extends MotionGuard.HoverButton:
 			else:
 				ShopCraftChrome.draw_gold_amount(self, price_pos, fc, GameText.shop_bag_ui("shop_craft_chrome.draw.p_txt_3") % price, 11, UI.SEAL)
 				var o_txt := GameText.shop_bag_ui("shop_craft_chrome.draw.o_txt") % owned
-				var osz := fc.get_string_size(o_txt, HORIZONTAL_ALIGNMENT_CENTER, -1, 9)
-				draw_string(fc, Vector2(tag_r.get_center().x - osz.x * 0.5, tag_r.position.y + 46.0), o_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, UI.MUTED)
+				var osz := Typography.text_size(fc, o_txt, 9)
+				Typography.draw_text(self, fc, Vector2(tag_r.get_center().x - osz.x * 0.5, tag_r.position.y + 46.0), o_txt, 9, UI.MUTED)
 
 
 ## ── 4. 常备百货架：带实木横隔板与木托榫的层板容器 ─────────────────────────────────
@@ -400,8 +400,8 @@ class CedarShelfBay extends Control:
 		draw_circle(Vector2(pl_r.end.x - 7.0, pl_r.get_center().y), 1.8, Color("d4b068"))
 		var fh: Font = Typography.HEADING
 		if fh != null:
-			var tsz := fh.get_string_size(title_text, HORIZONTAL_ALIGNMENT_CENTER, -1, 11)
-			draw_string(fh, Vector2(pl_r.get_center().x - tsz.x * 0.5, pl_r.position.y + 14.0), title_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("f2e3c6"))
+			var tsz := Typography.text_size(fh, title_text, 11)
+			Typography.draw_text(self, fh, Vector2(pl_r.get_center().x - tsz.x * 0.5, pl_r.position.y + 14.0), title_text, 11, Color("f2e3c6"))
 
 		# Thick 3D-beveled Horizontal Cedar Shelf Plank (items sit right at y = 26 + 74 = 100!)
 		var plank_y := 98.0
@@ -524,8 +524,8 @@ class BrassBalanceScale extends Control:
 				ShopCraftChrome.draw_gold_amount(self, Vector2(cx, h - 3.0), fc, value, 11, Color("f4dca0"), &"dark")
 			else:
 				var value := GameText.shop_bag_ui("shop_craft_chrome.draw.vtxt_2")
-				var width := fc.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-				draw_string(fc, Vector2(cx - width * 0.5, h - 3.0), value, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("f4dca0"))
+				var width := Typography.text_width(fc, value, 11)
+				Typography.draw_text(self, fc, Vector2(cx - width * 0.5, h - 3.0), value, 11, Color("f4dca0"))
 
 
 ## ── 6. 手摇招财福铃「招来新货」按钮 ───────────────────────────────────────────────
@@ -597,7 +597,7 @@ class LuckyBellButton extends Button:
 		var fh: Font = Typography.HEADING
 		var ink := Color("f5e7cc") if not disabled else Color("9e8e79")
 		if fh != null:
-			draw_string(fh, Vector2(34.0, 17.0), GameText.shop_bag_ui("shop_craft_chrome.draw"), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, ink)
+			Typography.draw_text(self, fh, Vector2(34.0, 17.0), GameText.shop_bag_ui("shop_craft_chrome.draw"), 12, ink)
 
 
 static func draw_gold_amount(canvas: CanvasItem, at: Vector2, font: Font, amount: String, font_size: int, ink: Color, surface := &"light") -> void:
@@ -657,8 +657,8 @@ class HankoStampFx extends Control:
 		var fh: Font = Typography.HEADING
 		if fh != null:
 			var fsz := int(roundf(24.0 * sc))
-			var gsz := fh.get_string_size(_glyph, HORIZONTAL_ALIGNMENT_CENTER, -1, fsz)
-			draw_string(fh, Vector2(c.x - gsz.x * 0.5, c.y + float(fsz) * 0.36), _glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, Color(0.78, 0.18, 0.14, 0.94 * alpha))
+			var gsz := Typography.text_size(fh, _glyph, fsz)
+			Typography.draw_text(self, fh, Vector2(c.x - gsz.x * 0.5, c.y + float(fsz) * 0.36), _glyph, fsz, Color(0.78, 0.18, 0.14, 0.94 * alpha))
 
 
 ## ── 8. 行囊：凹刻桐木多宝格（内凹木影 + 锦缎袱纱座垫 + 木刻计数牌）─────────────
@@ -726,7 +726,7 @@ class PaulowniaCubbyCell extends MotionGuard.HoverButton:
 		var fc: Font = Typography.CAPTION
 		var left_x := 5.0
 		if not price_badge.is_empty() and fc != null:
-			var psz := fc.get_string_size(price_badge, HORIZONTAL_ALIGNMENT_LEFT, -1, 10)
+			var psz := Typography.text_size(fc, price_badge, 10)
 			var pr := Rect2(left_x, 5.0, psz.x + 25.0, 16.0)
 			draw_rect(pr, Color("e6d4b0") if is_selected else Color(0.14, 0.09, 0.06, 0.86))
 			var surface := &"light" if is_selected else &"dark"
@@ -752,15 +752,15 @@ class PaulowniaCubbyCell extends MotionGuard.HoverButton:
 			var seal_bg := Color("a87728", 0.94) if owner_str == GameText.interface("bag_shop.snapshot_bag.owner") else Color(0.74, 0.21, 0.16, 0.92)
 			draw_circle(sc, 9.0, seal_bg)
 			if fc != null:
-				var esz := fc.get_string_size(seal_glyph, HORIZONTAL_ALIGNMENT_CENTER, -1, 10)
-				draw_string(fc, Vector2(sc.x - esz.x * 0.5, sc.y + 3.5), seal_glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("faf0dc"))
+				var esz := Typography.text_size(fc, seal_glyph, 10)
+				Typography.draw_text(self, fc, Vector2(sc.x - esz.x * 0.5, sc.y + 3.5), seal_glyph, 10, Color("faf0dc"))
 		elif qty > 0 and fc != null:
 			var q_txt := ResourceText.compact_amount(qty)
-			var qsz := fc.get_string_size(q_txt, HORIZONTAL_ALIGNMENT_RIGHT, -1, 10)
+			var qsz := Typography.text_size(fc, q_txt, 10)
 			var pill_w := maxf(22.0, qsz.x + 10.0)
 			var pill_r := Rect2(w - pill_w - 5.0, 5.0, pill_w, 16.0)
 			draw_rect(pill_r, Color("d9c8a6") if is_selected else Color(0.14, 0.09, 0.06, 0.85))
-			draw_string(fc, Vector2(pill_r.get_center().x - qsz.x * 0.5, pill_r.position.y + 12.0), q_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UI.INK if is_selected else Color("edd7ab"))
+			Typography.draw_text(self, fc, Vector2(pill_r.get_center().x - qsz.x * 0.5, pill_r.position.y + 12.0), q_txt, 10, UI.INK if is_selected else Color("edd7ab"))
 
 		# 5. Centered Item Short Name along lower wood rail
 		if fc != null:
@@ -787,7 +787,7 @@ class ArtifactShowcaseStage extends Control:
 		size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	func set_artifact(tex: Texture2D, p_rarity: String, p_rar_lbl: String, p_stock: String, p_headline: String) -> void:
+	func set_artifact(tex: Texture2D, p_rarity: String, p_rar_lbl: String, p_stock: String, p_headline := "") -> void:
 		icon_tex = tex
 		rarity = p_rarity
 		rarity_label = p_rar_lbl
@@ -850,23 +850,23 @@ class ArtifactShowcaseStage extends Control:
 		draw_rect(sr, Color(rar_col.r, rar_col.g, rar_col.b, 0.22))
 		draw_rect(sr, Color(rar_col.r, rar_col.g, rar_col.b, 0.85), false, 1.4)
 		if fh != null and rarity_label.length() >= 2:
-			draw_string(fh, Vector2(sr.position.x + 6.5, sr.position.y + 18.0), rarity_label.substr(0, 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("f7ecd6"))
-			draw_string(fh, Vector2(sr.position.x + 6.5, sr.position.y + 37.0), rarity_label.substr(1, 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("f7ecd6"))
+			Typography.draw_text(self, fh, Vector2(sr.position.x + 6.5, sr.position.y + 18.0), rarity_label.substr(0, 1), 12, Color("f7ecd6"))
+			Typography.draw_text(self, fh, Vector2(sr.position.x + 6.5, sr.position.y + 37.0), rarity_label.substr(1, 1), 12, Color("f7ecd6"))
 
 		# 5. Top-right Wooden Stock Tally Plaque
 		if fc != null and not stock_label.is_empty():
-			var ssz := fc.get_string_size(stock_label, HORIZONTAL_ALIGNMENT_RIGHT, -1, 11)
+			var ssz := Typography.text_size(fc, stock_label, 11)
 			var pr := Rect2(w - ssz.x - 24.0, 14.0, ssz.x + 12.0, 22.0)
 			draw_rect(pr, Color(0.10, 0.07, 0.04, 0.72))
 			draw_rect(Rect2(pr.position.x, pr.position.y, pr.size.x, 1.0), Color("c49c54", 0.45))
-			draw_string(fc, Vector2(pr.position.x + 6.0, pr.position.y + 15.0), stock_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("f0d79e"))
+			Typography.draw_text(self, fc, Vector2(pr.position.x + 6.0, pr.position.y + 15.0), stock_label, 11, Color("f0d79e"))
 
 		# 6. Bottom Gold-Accent Effect Headline Banner
 		if fh != null and not effect_headline.is_empty():
 			var htxt := effect_headline
-			var hsz := fh.get_string_size(htxt, HORIZONTAL_ALIGNMENT_CENTER, -1, 13)
+			var hsz := Typography.text_size(fh, htxt, 13)
 			draw_rect(Rect2(12.0, h - 30.0, w - 24.0, 22.0), Color(0.10, 0.06, 0.04, 0.65))
-			draw_string(fh, Vector2(cx - hsz.x * 0.5, h - 14.0), htxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("f4d899"))
+			Typography.draw_text(self, fh, Vector2(cx - hsz.x * 0.5, h - 14.0), htxt, 13, Color("f4d899"))
 
 
 static func _static_init() -> void:

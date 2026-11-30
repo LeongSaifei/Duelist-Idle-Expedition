@@ -6,6 +6,7 @@ const Model = preload("res://scripts/models/game_model.gd")
 const Controller = preload("res://scripts/controllers/game_controller.gd")
 const ForgeContract = preload("res://scripts/contracts/forge_contract.gd")
 const UiAudio = preload("res://scripts/views/shared/ui_audio.gd")
+const Typography = preload("res://scripts/views/shared/typography.gd")
 
 
 class MemorySaves extends RefCounted:
@@ -126,7 +127,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	await tree.process_frame
 	var dust_price: RichTextLabel = forge.inscription_costs.get_child(2)
 	check.call(forge.primary_seal_btn.disabled and not forge.ledge_cost.visible
-		and dust_price.get_parsed_text().strip_edges() == str(dust_needed)
+		and dust_price.get_parsed_text().replace(Typography.KEEP_TOGETHER, "").strip_edges() == str(dust_needed)
 		and dust_price._parts.has([str(dust_needed), Color("ff8a77")]) and dust_price.tooltip_text == "还差 1 星尘"
 		and forge.inscription_costs.get_child(0).tooltip_text.is_empty()
 		and forge.inscription_costs.get_child(1).tooltip_text.is_empty(),

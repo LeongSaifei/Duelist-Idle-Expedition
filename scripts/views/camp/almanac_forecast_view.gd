@@ -122,7 +122,7 @@ func mount(details: VBoxContainer, colophon_idx: int, month_panel: PanelContaine
 	today_box.add_child(curve_head_row)
 
 	curve_head_label = Label.new()
-	curve_head_label.text = GameText.camp_ui("almanac_forecast_view.mount.curve_head_label_text")
+	UI.set_copy(curve_head_label, GameText.camp_ui("almanac_forecast_view.mount.curve_head_label_text"))
 	curve_head_label.theme_type_variation = "CaptionLabel"
 	curve_head_label.add_theme_font_size_override("font_size", 11)
 	curve_head_label.add_theme_color_override("font_color", Chrome.INK_MUTED)
@@ -170,7 +170,7 @@ func mount(details: VBoxContainer, colophon_idx: int, month_panel: PanelContaine
 	moon_col.add_theme_constant_override("separation", 2)
 	metrics_row.add_child(moon_col)
 	var moon_k := Label.new()
-	moon_k.text = GameText.camp_ui("almanac_forecast_view.mount.moon_k_text")
+	UI.set_copy(moon_k, GameText.camp_ui("almanac_forecast_view.mount.moon_k_text"))
 	moon_k.theme_type_variation = "CaptionLabel"
 	moon_k.add_theme_font_size_override("font_size", 11)
 	moon_k.add_theme_color_override("font_color", Chrome.INK_FAINT)
@@ -201,7 +201,7 @@ func mount(details: VBoxContainer, colophon_idx: int, month_panel: PanelContaine
 	week_box.add_child(fc_nav)
 
 	week_title = Label.new()
-	week_title.text = GameText.camp_ui("almanac_forecast_view.mount.fc_title_text")
+	UI.set_copy(week_title, GameText.camp_ui("almanac_forecast_view.mount.fc_title_text"))
 	week_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	week_title.theme_type_variation = "DisplayLabel"
 	week_title.add_theme_font_size_override("font_size", 22)
@@ -211,10 +211,10 @@ func mount(details: VBoxContainer, colophon_idx: int, month_panel: PanelContaine
 	teru_bozu_btn = Button.new()
 	teru_bozu_btn.name = "TeruBozuBtn"
 	teru_bozu_btn.set_meta("ui_custom_audio", true)
-	teru_bozu_btn.text = GameText.camp_ui("almanac_forecast_view.mount.teru_bozu_btn_text")
+	UI.set_copy(teru_bozu_btn, GameText.camp_ui("almanac_forecast_view.mount.teru_bozu_btn_text"))
 	teru_bozu_btn.icon = UIIcons.teru_bozu("", 14)
 	teru_bozu_btn.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	teru_bozu_btn.add_theme_constant_override("h_separation", 4)
+	teru_bozu_btn.add_theme_constant_override("h_separation", UI.Typography.inline_gap(teru_bozu_btn.get_theme_font_size("font_size")))
 	teru_bozu_btn.add_theme_constant_override("icon_max_width", 14)
 	teru_bozu_btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	teru_bozu_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -226,7 +226,7 @@ func mount(details: VBoxContainer, colophon_idx: int, month_panel: PanelContaine
 	back_btn = Button.new()
 	back_btn.name = "ForecastBack"
 	back_btn.set_meta("ui_custom_audio", true)
-	back_btn.text = GameText.camp_ui("almanac_forecast_view.mount.back_btn_text")
+	UI.set_copy(back_btn, GameText.camp_ui("almanac_forecast_view.mount.back_btn_text"))
 	back_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	back_btn.custom_minimum_size = Vector2(96, 30)
 	Chrome.style_return_plaque(back_btn)
@@ -318,7 +318,7 @@ func _add_metric_col(parent: HBoxContainer, title: String) -> Label:
 	col.add_theme_constant_override("separation", 2)
 	parent.add_child(col)
 	var k := Label.new()
-	k.text = title
+	UI.set_copy(k, title)
 	k.theme_type_variation = "CaptionLabel"
 	k.add_theme_font_size_override("font_size", 11)
 	k.add_theme_color_override("font_color", Chrome.INK_FAINT)
@@ -564,27 +564,27 @@ func apply_moment() -> void:
 	var feels := Calendar.feels_like_at(temp, wind, w_idx)
 
 	# 1. Left Folio readings synced to target day + moment
-	temp_label.text = "%.1f°C" % temp
+	UI.set_copy(temp_label, "%.1f°C" % temp)
 	weather_icon.weather = w_idx
 	weather_icon.night = dl.x >= 0.5
-	weather_name.text = String(Calendar.WEATHERS[w_idx].name)
-	feels_label.text = GameText.camp_ui("almanac_forecast_view.apply_moment.feels_label_text") % [roundi(feels), float(sun.daylight_hours)]
+	UI.set_copy(weather_name, String(Calendar.WEATHERS[w_idx].name))
+	UI.set_copy(feels_label, GameText.camp_ui("almanac_forecast_view.apply_moment.feels_label_text") % [roundi(feels), float(sun.daylight_hours)])
 
 	var d := Calendar.date_dict(dn)
 	var day_tag := GameText.camp_ui("almanac_forecast_view.apply_moment.day_tag") if off == 0 else (GameText.camp_ui("almanac_forecast_view.apply_moment") if off == 1 else (GameText.camp_ui("almanac_forecast_view.apply_moment_2") if off == 2 else (GameText.camp_ui("almanac_forecast_view.apply_moment_3") % [Chrome.SEASON_CHARS[s_idx], int(d.day)])))
 	var clk_str := format_clock_min(pm)
 	if curve_head_label != null:
 		if is_pinned:
-			curve_head_label.text = GameText.camp_ui("almanac_forecast_view.apply_moment.curve_head_label_text") % [day_tag, clk_str]
+			UI.set_copy(curve_head_label, GameText.camp_ui("almanac_forecast_view.apply_moment.curve_head_label_text") % [day_tag, clk_str])
 			curve_head_label.add_theme_color_override("font_color", Chrome.VERMILION)
 		elif scrubbing:
-			curve_head_label.text = GameText.camp_ui("almanac_forecast_view.apply_moment.curve_head_label_text_2") % [day_tag, clk_str]
+			UI.set_copy(curve_head_label, GameText.camp_ui("almanac_forecast_view.apply_moment.curve_head_label_text_2") % [day_tag, clk_str])
 			curve_head_label.add_theme_color_override("font_color", Chrome.FORECAST_INK)
 		elif not is_td:
-			curve_head_label.text = GameText.camp_ui("almanac_forecast_view.apply_moment.curve_head_label_text_3") % day_tag
+			UI.set_copy(curve_head_label, GameText.camp_ui("almanac_forecast_view.apply_moment.curve_head_label_text_3") % day_tag)
 			curve_head_label.add_theme_color_override("font_color", Chrome.FORECAST_INK)
 		else:
-			curve_head_label.text = GameText.camp_ui("almanac_forecast_view.mount.curve_head_label_text")
+			UI.set_copy(curve_head_label, GameText.camp_ui("almanac_forecast_view.mount.curve_head_label_text"))
 			curve_head_label.add_theme_color_override("font_color", Chrome.INK_MUTED)
 	var top_hint := ""
 	if not is_pinned and thermal_curve != null:
@@ -601,15 +601,15 @@ func apply_moment() -> void:
 						break
 			top_hint = "%s %s" % [event_name, format_clock_min(start_minute)]
 			break
-	curve_hint_label.text = top_hint
+	UI.set_copy(curve_hint_label, top_hint)
 	curve_hint_label.visible = not top_hint.is_empty()
 
 	var strength := roundi(absf(wind) * 100.0)
 	var wind_dir := GameText.camp_ui("almanac_forecast_view.apply_moment.wind_dir") if wind < -0.02 else (GameText.camp_ui("almanac_forecast_view.apply_moment.wind_dir_2") if wind > 0.02 else GameText.camp_ui("almanac_forecast_view.apply_moment.wind_dir_3"))
-	wind_val.text = GameText.camp_ui("almanac_forecast_view.apply_moment.wind_dir_3") if strength == 0 else "%s %d%%" % [wind_dir, strength]
-	hum_val.text = "%d%%" % roundi(float(intra.get("humidity", 0.5)) * 100.0)
+	UI.set_copy(wind_val, GameText.camp_ui("almanac_forecast_view.apply_moment.wind_dir_3") if strength == 0 else "%s %d%%" % [wind_dir, strength])
+	UI.set_copy(hum_val, "%d%%" % roundi(float(intra.get("humidity", 0.5)) * 100.0))
 	moon_icon.texture = UIIcons.moon_phase(float(moon.phase), 12, false)
-	moon_val.text = "%s" % String(moon.name)
+	UI.set_copy(moon_val, "%s" % String(moon.name))
 
 	var fest_id := String(cond.get("festival_id", ""))
 	var ev_id := String(cond.get("special_event_id", ""))
@@ -660,7 +660,7 @@ func refresh_all() -> void:
 	if calendar == null or today.is_empty() or today_box == null:
 		return
 	var today_day_num := int(ctx.get("today_day_num", 1))
-	week_title.text = (CopyCatalog.ALMANAC["calendar_preview_title"] % Calendar.format_date(today_day_num)
+	UI.set_copy(week_title, CopyCatalog.ALMANAC["calendar_preview_title"] % Calendar.format_date(today_day_num)
 		if bool(ctx.get("is_date_preview", false)) else GameText.camp_ui("almanac_forecast_view.mount.fc_title_text"))
 	var hero_minute := int(ctx.get("hero_minute", 720))
 	var live_state: Dictionary = ctx.get("live_state", {})
@@ -675,13 +675,13 @@ func refresh_all() -> void:
 		teru_bozu_btn.icon = UIIcons.teru_bozu(p_mode, 14)
 		match p_mode:
 			"sunny":
-				teru_bozu_btn.text = GameText.camp_ui("almanac_forecast_view.refresh_all.teru_bozu_btn_text")
+				UI.set_copy(teru_bozu_btn, GameText.camp_ui("almanac_forecast_view.refresh_all.teru_bozu_btn_text"))
 				teru_bozu_btn.add_theme_color_override("font_color", Chrome.VERMILION)
 			"rainy":
-				teru_bozu_btn.text = GameText.camp_ui("almanac_forecast_view.refresh_all.teru_bozu_btn_text_2")
+				UI.set_copy(teru_bozu_btn, GameText.camp_ui("almanac_forecast_view.refresh_all.teru_bozu_btn_text_2"))
 				teru_bozu_btn.add_theme_color_override("font_color", Color("3b5d85"))
 			_:
-				teru_bozu_btn.text = GameText.camp_ui("almanac_forecast_view.mount.teru_bozu_btn_text")
+				UI.set_copy(teru_bozu_btn, GameText.camp_ui("almanac_forecast_view.mount.teru_bozu_btn_text"))
 				teru_bozu_btn.add_theme_color_override("font_color", Chrome.INK_DARK)
 
 	var row_entries: Array[Dictionary] = []
@@ -791,16 +791,16 @@ func refresh_all() -> void:
 		countdown_icon.texture = AlmanacArt.calendar_icon_texture(next_fest_id, 14)
 		countdown_icon.visible = true
 		if next_fest_days == 0:
-			countdown_label.text = GameText.camp_ui("almanac_forecast_view.refresh_all.countdown_label_text") % next_fest_name
+			UI.set_copy(countdown_label, GameText.camp_ui("almanac_forecast_view.refresh_all.countdown_label_text") % next_fest_name)
 			countdown_label.add_theme_color_override("font_color", Chrome.VERMILION)
 		else:
-			countdown_label.text = GameText.camp_ui("almanac_forecast_view.refresh_all.countdown_label_text_2") % [next_fest_name, next_fest_days]
+			UI.set_copy(countdown_label, GameText.camp_ui("almanac_forecast_view.refresh_all.countdown_label_text_2") % [next_fest_name, next_fest_days])
 			countdown_label.add_theme_color_override("font_color", Chrome.INK_MUTED)
 		if countdown_hit != null:
 			countdown_hit.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	else:
 		countdown_icon.visible = false
-		countdown_label.text = ""
+		UI.set_copy(countdown_label, "")
 		if countdown_hit != null:
 			countdown_hit.mouse_default_cursor_shape = Control.CURSOR_ARROW
 

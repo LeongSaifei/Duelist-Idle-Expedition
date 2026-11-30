@@ -558,14 +558,14 @@ func _draw_overlay() -> void:
 			ov.draw_circle(foot + Vector2(0.0, -3.0), 18.0, Color(0.68, 0.78, 0.96, 0.14) if asleep else Color(0.98, 0.84, 0.52, 0.16))
 			var nm := String(CampNpcs.npc_of(nid).get("name", ""))
 			var label_txt := (GameText.npc_interactions("camp_courtyard_neighbors.draw_overlay.label_txt") % nm) if asleep else nm
-			var tw := font.get_string_size(label_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+			var tw := Typography.text_width(font, label_txt, 11)
 			var pw := tw + 16.0
 			var px := clampf(floorf(foot.x - pw * 0.5), 10.0, maxf(10.0, size.x - pw - 10.0))
 			var pr := Rect2(px, floorf(foot.y + 4.0), pw, 18.0)
 			ov.draw_rect(Rect2(pr.position + Vector2(0, 2), pr.size), Color(0.05, 0.03, 0.02, 0.24))
 			ov.draw_rect(pr, Color("202536e8") if asleep else Color("302016e8"))
 			ov.draw_rect(Rect2(pr.position.x + 2.0, pr.end.y - 1.5, pr.size.x - 4.0, 1.5), Color("7b9cd0", 0.75) if asleep else Color("d9ad52", 0.75))
-			ov.draw_string(font, Vector2(pr.position.x + 8.0, pr.position.y + 13.0), label_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, IVORY)
+			Typography.draw_text(ov, font, Vector2(pr.position.x + 8.0, pr.position.y + 13.0), label_txt, 11, IVORY)
 
 	# Restrained antique-vermilion Dual-NPC Dilemma wooden seal ("议") midway between debate partners (zero yellow glow halo!)
 	if (dilemma_tray == null or not dilemma_tray.is_open) and (quick_menu == null or not quick_menu.is_open):
@@ -583,8 +583,8 @@ func _draw_overlay() -> void:
 			ov.draw_rect(Rect2(bx, by + 2.0, 20.0, 15.0), Color("a84032") if hov else Color("8c362a", 0.90))
 			ov.draw_rect(Rect2(bx + 3.0, by + 1.0, 14.0, 1.0), Color("e8cfa0", 0.65))
 			if font != null:
-				var gw := font.get_string_size(GameText.npc_interactions("camp_courtyard_neighbors.draw_overlay.gw"), HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-				ov.draw_string(font, Vector2(floorf(bx + 10.0 - gw * 0.5), by + 13.0), GameText.npc_interactions("camp_courtyard_neighbors.draw_overlay.gw"), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("f7ecd4"))
+				var gw := Typography.text_width(font, GameText.npc_interactions("camp_courtyard_neighbors.draw_overlay.gw"), 11)
+				Typography.draw_text(ov, font, Vector2(floorf(bx + 10.0 - gw * 0.5), by + 13.0), GameText.npc_interactions("camp_courtyard_neighbors.draw_overlay.gw"), 11, Color("f7ecd4"))
 
 	# Stepped-pixel washi speech bubbles above greeted courtyard neighbors
 	if font != null:

@@ -661,7 +661,7 @@ func _draw() -> void:
 	var titles := ["", GameText.settings_ui("settings_folio_art.draw.titles"), GameText.settings_ui("settings_folio_art.draw.titles_2"), GameText.settings_ui("settings_folio_art.draw.titles_3"), GameText.settings_ui("settings_folio_art.draw.titles_4")]
 	if _font != null and section >= 0 and section < titles.size() and not titles[section].is_empty():
 		var title: String = titles[section]
-		var sz := _font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 11)
-		draw_string(_font, Vector2(floorf((size.x - sz.x) * 0.5), floorf(illustration.position.y - 4.0)), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.MUTED)
+		var sz := UI.Typography.text_size(_font, title, 11)
+		UI.Typography.draw_text(self, _font, Vector2(floorf((size.x - sz.x) * 0.5), floorf(illustration.position.y - 4.0)), title, 11, UI.MUTED)
 	if _tex != null:
 		draw_texture_rect(_tex, illustration, false)

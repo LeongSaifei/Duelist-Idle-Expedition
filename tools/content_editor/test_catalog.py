@@ -396,7 +396,7 @@ class ContentEditing(unittest.TestCase):
         profile = human["value"]["profile"]
         self.assertEqual(set(profile), {"skill_name", "story"})
         self.assertNotIn("lore", human["value"])
-        self.assertIn("role", human["value"]["archetype"])
+        self.assertNotIn("role", human["value"]["archetype"])
         profile["story"] = "他让开城门，让旅人先进去。"
         raw, changes, _ = self.store.proposal(human)
         self.assertEqual(set(changes), {people.NAMES})

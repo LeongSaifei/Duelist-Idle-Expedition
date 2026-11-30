@@ -1,5 +1,7 @@
 @tool
 extends Control
+
+const UI = preload("res://scripts/views/shared/ui_theme.gd")
 ## Full-screen interactive 3-building pixel-art Camp Courtyard:
 ## - Left: 5-tier Procedural Kura Storehouse (土藏库房) with openable vault doors, glowing vents & lanterns
 ## - Center: 5-tier Procedural Main Headquarters Hall (主殿, Lv.1..39) with sliding shoji doors, wind-swaying
@@ -1195,11 +1197,11 @@ func _draw_ritual_prop(ov: Control, dark: float, lantern_lit: float, night_air: 
 		ov.draw_rect(Rect2(cx - 2.0, floorf(sp_y / 2.0) * 2.0, 4.0, 4.0), Color("fff3bd"))
 	var fnt: Font = preload("res://scripts/views/shared/typography.gd").CAPTION
 	var txt := ritual_verb if not ritual_verb.is_empty() else GameText.camp_ui("camp_dock.sync_daylight.occ_prefix")
-	var tw := fnt.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+	var tw := UI.Typography.text_width(fnt, txt, 11)
 	var tx := floorf(cx - tw * 0.5)
 	var ty := base_y + 16.0
-	ov.draw_string(fnt, Vector2(tx, ty + 1.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.08, 0.05, 0.03, 0.88))
-	ov.draw_string(fnt, Vector2(tx, ty), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("fae29c") if (hov > 0.01 or not ritual_claimed) else Color("e6dac0"))
+	UI.Typography.draw_text(ov, fnt, Vector2(tx, ty + 1.0), txt, 11, Color(0.08, 0.05, 0.03, 0.88))
+	UI.Typography.draw_text(ov, fnt, Vector2(tx, ty), txt, 11, Color("fae29c") if (hov > 0.01 or not ritual_claimed) else Color("e6dac0"))
 
 
 func _draw_ritual_particles(ov: Control) -> void:
@@ -1389,7 +1391,7 @@ func _draw_blueprint_annotations(ov: Control, house: Control, fy: float) -> void
 			ov.draw_circle(pt, 5.0, Color(0.95, 0.38, 0.28, 0.24))
 			ov.draw_circle(pt, 2.5, verm)
 	var fnt: Font = preload("res://scripts/views/shared/typography.gd").CAPTION
-	ov.draw_string(fnt, Vector2(mx + 20.0, my + 26.0), GameText.camp_ui("camp_overview_art.draw_blueprint_annotations"), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.88, 0.96, 1.0, 0.94))
+	UI.Typography.draw_text(ov, fnt, Vector2(mx + 20.0, my + 26.0), GameText.camp_ui("camp_overview_art.draw_blueprint_annotations"), 12, Color(0.88, 0.96, 1.0, 0.94))
 	var scale_txt := "1:100"
-	var stw := fnt.get_string_size(scale_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-	ov.draw_string(fnt, Vector2(mx + mat_w - stw - 20.0, my + 26.0), scale_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.74, 0.89, 0.98, 0.78))
+	var stw := UI.Typography.text_width(fnt, scale_txt, 11)
+	UI.Typography.draw_text(ov, fnt, Vector2(mx + mat_w - stw - 20.0, my + 26.0), scale_txt, 11, Color(0.74, 0.89, 0.98, 0.78))

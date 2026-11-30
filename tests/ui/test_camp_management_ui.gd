@@ -368,6 +368,16 @@ func run() -> void:
   chalk_colors[plaque.get_theme_color("icon_normal_color")] = true
   check(plaque.get_children().all(func(child: Node) -> bool: return child==page.swap_caption or child==page.invite_caption),"room header plaque carries no message markers")
  check(plaque_icons.size()==10 and chalk_colors.size()==1 and chalk_colors.has(Color.WHITE),"room header uses distinct registered icons in white")
+ var recruit_chalk: Image = page.room_switch_buttons["visitors"].icon.get_image()
+ var chalk_visible := false
+ var chalk_neutral := true
+ for y in recruit_chalk.get_height():
+  for x in recruit_chalk.get_width():
+   var pixel := recruit_chalk.get_pixel(x, y)
+   if pixel.a > 0.0:
+    chalk_visible = true
+    chalk_neutral = chalk_neutral and is_equal_approx(pixel.r, pixel.g) and is_equal_approx(pixel.g, pixel.b)
+ check(chalk_visible and chalk_neutral,"recruitment plaque uses actual monochrome chalk pixels")
  check(String(page.room_switch_buttons["expansion"].get_meta("camp_button_kind",""))=="eave_tag" and String(page.preview_next_btn.get_meta("camp_button_kind",""))=="blueprint_scroll","room switcher uses hanging cedar eave tags and blueprint toggle uses miniature indigo scroll tag")
  check(String(page.recruit_dossier._recruit_btn.get_meta("camp_button_kind","")) in ["teahouse_seal","wood_redirect"]  ,"Tea House dossier action uses centered Mizuhiki cinnabar seal or chamfered cedar redirect tally")
  # 10) Leaving Main Hall clears shared notices

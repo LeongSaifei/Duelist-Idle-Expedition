@@ -45,7 +45,6 @@ const ResourceText=preload("res://scripts/views/shared/resource_text.gd")
 var balance: ResourceText
 var growth_data: Dictionary={}
 var gold_stock:=0
-const UI=preload("res://scripts/views/shared/ui_theme.gd")
 const Data=preload("res://scripts/models/game_data.gd")
 const CopyFormat=preload("res://scripts/contracts/copy_format.gd")
 const Contract=preload("res://scripts/contracts/residence_contract.gd")
@@ -103,9 +102,9 @@ func _ready() -> void:
 	search.placeholder_text = GameText.residence_ui("roster_page.ready.search_placeholder_text")
 	index_view.get_node("Content/Filters").hide()
 	var reset: Button = $EmptySelection/Message/Reset
-	reset.text = GameText.residence_ui("roster_page.ready.reset_text")
-	$EmptySelection/Message/Title.text = GameText.residence_ui("roster_page.ready.title_text")
-	$EmptySelection/Message/Hint.text = ""
+	UI.set_copy(reset, GameText.residence_ui("roster_page.ready.reset_text"))
+	UI.set_copy($EmptySelection/Message/Title, GameText.residence_ui("roster_page.ready.title_text"))
+	UI.set_copy($EmptySelection/Message/Hint, "")
 	$EmptySelection/Message/Hint.visible = false
 	compact_stack = VBoxContainer.new()
 	compact_stack.name = "CompactMembers"
@@ -276,6 +275,9 @@ func _build_residence_drawer() -> void:
 	drawer_panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	drawer_panel.add_theme_stylebox_override("panel", _wood_drawer_style())
 	drawer_slot.add_child(drawer_panel)
+	drawer_panel.minimum_size_changed.connect(func(): call_deferred("_sync_adaptive_drawer_box"))
+	drawer_slot.resized.connect(_sync_adaptive_drawer_box)
+	drawer_panel.visibility_changed.connect(_sync_adaptive_drawer_box)
 
 	drawer_column = VBoxContainer.new()
 	drawer_column.name = "DrawerColumn"
@@ -304,7 +306,7 @@ func _build_residence_drawer() -> void:
 	drawer_close_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	drawer_close_btn.focus_mode = Control.FOCUS_NONE
 	drawer_close_btn.set_meta("ui_custom_audio", true)
-	drawer_close_btn.text = "×"
+	UI.set_copy(drawer_close_btn, "×")
 	drawer_close_btn.add_theme_font_size_override("font_size", 15)
 	drawer_close_btn.add_theme_stylebox_override("normal", UI.padded_ornament("473222d0", "7a583d", 4.0, 2.0, "plaque", false))
 	drawer_close_btn.add_theme_stylebox_override("hover", UI.padded_ornament("62452ff5", "a67c52", 4.0, 2.0, "plaque", false))
@@ -374,7 +376,6 @@ func set_drawer_open(open: bool, animate := true) -> void:
 func _set_drawer_progress(t: float) -> void:
 	_drawer_t = clampf(t, 0.0, 1.0)
 	var dw := _drawer_target_width()
-	_sync_adaptive_drawer_box()
 	if drawer_panel != null:
 		var slide_x := roundf((1.0 - _drawer_t) * 28.0)
 		drawer_panel.position.x = slide_x
@@ -391,40 +392,20 @@ func _drawer_target_width() -> float:
 
 
 func _sync_adaptive_drawer_box() -> void:
-	if drawer_panel == null or ledger_sheet == null or journal_tabs == null:
+	if equipment_scroll == null or not details.is_visible_in_tree():
 		return
-	var dw := _drawer_target_width()
-	var avail_h := size.y if size.y > 120.0 else 700.0
-	var portrait_h := clampf(portrait_view.size.y if portrait_view.size.y > 10.0 else portrait_view.get_combined_minimum_size().y, 44.0, 96.0)
-	var tabs_h := clampf(journal_tabs.get_combined_minimum_size().y, 24.0, 42.0)
-	var ledge_raw := action_ledge.get_combined_minimum_size().y if action_ledge != null else 72.0
-	var ledge_h := clampf(ledge_raw, 64.0, 136.0)
-	var chrome_h := portrait_h + tabs_h + ledge_h + 40.0
-	var max_scroll_h := maxf(120.0, avail_h - chrome_h - 32.0)
-	var active_scroll: ScrollContainer = journal_view.scroll if journal_tabs.current_tab == 0 else equipment_scroll
-	var content_node := active_scroll.get_child(0) as Control if active_scroll.get_child_count() > 0 else null
-	var needed_h := 190.0
-	if content_node != null:
-		needed_h = maxf(content_node.get_combined_minimum_size().y, content_node.size.y)
-		if content_node is VBoxContainer:
-			var sep := float(content_node.get_theme_constant("separation"))
-			var sum_h := 0.0
-			var vis_count := 0
-			for child in content_node.get_children():
-				if child is Control and (child as Control).visible:
-					sum_h += (child as Control).get_combined_minimum_size().y
-					vis_count += 1
-			if vis_count > 1:
-				sum_h += sep * float(vis_count - 1)
-			needed_h = maxf(needed_h, sum_h)
-		needed_h += 8.0
-	var target_scroll_h := clampf(needed_h, 120.0, max_scroll_h)
-	journal_view.scroll.custom_minimum_size.y = target_scroll_h if journal_tabs.current_tab == 0 else 0.0
-	equipment_scroll.custom_minimum_size.y = target_scroll_h if journal_tabs.current_tab == 1 else 0.0
-	var panel_h := clampf(portrait_h + tabs_h + target_scroll_h + ledge_h + 50.0, 240.0, avail_h - 32.0)
-	var slot_h := drawer_slot.size.y if drawer_slot.size.y > 120.0 else avail_h
-	drawer_panel.size = Vector2(dw, roundf(panel_h))
-	drawer_panel.position.y = roundf(clampf((slot_h - panel_h) * 0.5, 16.0, maxf(16.0, slot_h - panel_h - 16.0)))
+	var slot_h := drawer_slot.size.y if drawer_slot.size.y > 120.0 else size.y
+	var showing_archive := journal_view.scroll.visible
+	var active_scroll: ScrollContainer = journal_view.scroll if showing_archive else equipment_scroll
+	var content: Control = journal_view.content if showing_archive else equipment_scroll.get_child(0)
+	# The rendered content may still have its old size while Godot sorts containers.
+	var scroll_padding := active_scroll.get_theme_stylebox("panel").get_minimum_size().y
+	var content_h := content.get_combined_minimum_size().y + scroll_padding
+	var frame_h := drawer_panel.get_combined_minimum_size().y - active_scroll.get_combined_minimum_size().y
+	var available_scroll_h := maxf(0.0, slot_h - frame_h - 32.0)
+	active_scroll.custom_minimum_size.y = minf(content_h, available_scroll_h)
+	drawer_panel.size = Vector2(_drawer_target_width(), ceilf(drawer_panel.get_combined_minimum_size().y))
+	drawer_panel.position.y = roundf(maxf(16.0, (slot_h - drawer_panel.size.y) * 0.5))
 
 
 func _sync_drawer_layout(_animate := false) -> void:
@@ -434,6 +415,7 @@ func _sync_drawer_layout(_animate := false) -> void:
 		details.custom_minimum_size.x = dw
 	if drawer_slot != null:
 		drawer_slot.custom_minimum_size.x = dw
+	_sync_adaptive_drawer_box()
 	if _drawer_tween == null or not _drawer_tween.is_running():
 		_set_drawer_progress(1.0 if drawer_open else 0.0)
 
@@ -517,7 +499,7 @@ func _style_journal() -> void:
 		attributes.add_child(panel)
 		row.reparent(panel)
 		stat_rows.append(row)
-		row.get_node("Caption").text = GameText.residence_ui("roster_page.style_journal.text") if name == "IntervalRow" else row.get_node("Caption").text
+		UI.set_copy(row.get_node("Caption"), GameText.residence_ui("roster_page.style_journal.text") if name == "IntervalRow" else row.get_node("Caption").text)
 		row.custom_minimum_size.y = 28
 		row.add_theme_constant_override("separation", 5)
 		row.get_node("Caption").theme_type_variation = "CaptionLabel"
@@ -589,7 +571,7 @@ func _build_growth_tabs() -> void:
 		journal_tabs.add_tab(tab_spec[0])
 		journal_tabs.set_tab_icon(ti, UIIcons.texture_at(tab_spec[1], 14, &"light" if ti == 0 else &"dark_color"))
 	journal_tabs.tab_alignment=TabBar.ALIGNMENT_CENTER
-	journal_tabs.add_theme_constant_override("h_separation", 6)
+	journal_tabs.add_theme_constant_override("h_separation", UI.Typography.inline_gap(journal_tabs.get_theme_font_size("font_size")))
 	journal_tabs.add_theme_constant_override("icon_max_width", 14)
 	journal_tabs.add_theme_color_override("font_selected_color", UI.INK)
 	journal_tabs.add_theme_color_override("font_hovered_color", Color("fae9c6"))
@@ -706,7 +688,7 @@ func _build_growth_tabs() -> void:
 		tile.add_child(row)
 		row.add_child(UI.icon_rect(spec[2], 16))
 		var cap := Label.new()
-		cap.text = spec[1]; cap.theme_type_variation = "CaptionLabel"
+		UI.set_copy(cap, spec[1]); cap.theme_type_variation = "CaptionLabel"
 		cap.add_theme_color_override("font_color", Color("665644"))
 		cap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(cap)
@@ -771,7 +753,7 @@ func _build_growth_tabs() -> void:
 
 	camp_expand_link = Button.new()
 	camp_expand_link.name = "CampExpandLink"
-	camp_expand_link.text = GameText.residence_ui("roster_page.build_growth_tabs.camp_expand_link_text")
+	UI.set_copy(camp_expand_link, GameText.residence_ui("roster_page.build_growth_tabs.camp_expand_link_text"))
 	camp_expand_link.theme_type_variation = "CaptionQuietButton"
 	camp_expand_link.alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	camp_expand_link.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -900,7 +882,7 @@ func _draw_section_stamp_rule(lbl: Label) -> void:
 	var fs := lbl.get_theme_font_size("font_size")
 	if font == null:
 		return
-	var tw := font.get_string_size(lbl.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var tw := UI.Typography.text_width(font, lbl.text, fs)
 	var rx := tw + 8.0
 	if rx >= lbl.size.x - 10.0:
 		return
@@ -957,7 +939,7 @@ func _draw_talent_heading_rule(heading: HBoxContainer) -> void:
 		return
 	var rfont := right_lbl.get_theme_font("font")
 	var rfs := right_lbl.get_theme_font_size("font_size")
-	var rw := rfont.get_string_size(right_lbl.text, HORIZONTAL_ALIGNMENT_LEFT, -1, rfs).x if rfont != null else 28.0
+	var rw := UI.Typography.text_width(rfont, right_lbl.text, rfs) if rfont != null else 28.0
 	var x0 := left_lbl.position.x + left_lbl.size.x + 8.0
 	var x1 := heading.size.x - rw - 8.0
 	if x1 <= x0 + 8.0:
@@ -1087,11 +1069,11 @@ func present_growth(data: Dictionary, gold: int, camp_at_max := false) -> void:
 			var level := int(data.get("member", {}).get("level", 1))
 			var cap := int(data.get("level_cap", 1))
 			var at_cap := bool(data.get("level_at_limit", false))
-			journal_cap_label.text = "/%d" % cap
+			UI.set_copy(journal_cap_label, "/%d" % cap)
 			level_badge.set_ink(Color("f7c46a") if at_cap else Color("fae3a2"))
 	if equipment_scroll.get_child(0).has_node("Context"):
 		var e_ctx: Label = equipment_scroll.get_child(0).get_node("Context")
-		e_ctx.text = ""
+		UI.set_copy(e_ctx, "")
 		e_ctx.visible = false
 		e_ctx.custom_minimum_size.y = 0.0
 	if is_instance_valid(weapon_forge) and owned:
@@ -1103,8 +1085,8 @@ func present_growth(data: Dictionary, gold: int, camp_at_max := false) -> void:
 		if owned:
 			var ins: Dictionary = data.get("inscription", {})
 			var inscription_name := String(ins.get("label", GameText.residence_ui("roster_page.present_growth.inscription_name")))
-			inscription_label.text = GameText.residence_ui("roster_page.present_growth.inscription_label_text") % inscription_name
-			inscription_bonus.text = String(ins.get("effect_text", ""))
+			UI.set_copy(inscription_label, GameText.residence_ui("roster_page.present_growth.inscription_label_text") % inscription_name)
+			UI.set_copy(inscription_bonus, String(ins.get("effect_text", "")))
 			inscription_bonus.visible = not inscription_bonus.text.is_empty()
 			inscription_bar.accessibility_name = inscription_label.text
 	_present_inline_stat_deltas(data)
@@ -1135,10 +1117,10 @@ func _present_inline_stat_deltas(data: Dictionary) -> void:
 		if is_zero_approx(gain):
 			lbl.visible = false
 		elif key == "interval":
-			lbl.text = GameText.residence_ui("roster_page.present_inline_stat_deltas.lbl_text") % absf(gain) if gain < 0.0 else "+%.2f" % gain
+			UI.set_copy(lbl, GameText.residence_ui("roster_page.present_inline_stat_deltas.lbl_text") % absf(gain) if gain < 0.0 else "+%.2f" % gain)
 			lbl.visible = true
 		else:
-			lbl.text = "%+d" % int(gain)
+			UI.set_copy(lbl, "%+d" % int(gain))
 			lbl.visible = true
 
 
@@ -1165,12 +1147,12 @@ func _present_equip_tiles(data: Dictionary) -> void:
 			if is_zero_approx(gain):
 				d_lbl.visible = false
 			elif key == "interval":
-				d_lbl.text = GameText.residence_ui("roster_page.present_inline_stat_deltas.lbl_text") % absf(gain) if gain < 0.0 else "+%.2f" % gain
+				UI.set_copy(d_lbl, GameText.residence_ui("roster_page.present_inline_stat_deltas.lbl_text") % absf(gain) if gain < 0.0 else "+%.2f" % gain)
 				d_lbl.visible = true
 			else:
-				d_lbl.text = "%+d" % int(gain)
+				UI.set_copy(d_lbl, "%+d" % int(gain))
 				d_lbl.visible = true
-		val_lbl.text = ((GameText.residence_ui("roster_page.present_equip_tiles.val_lbl_text") if d_lbl.visible else GameText.residence_ui("roster_page.present_equip_tiles.val_lbl_text_2")) % cur if key == "interval" else str(int(cur))) if not data.is_empty() else "—"
+		UI.set_copy(val_lbl, ((GameText.residence_ui("roster_page.present_equip_tiles.val_lbl_text") if d_lbl.visible else GameText.residence_ui("roster_page.present_equip_tiles.val_lbl_text_2")) % cur if key == "interval" else str(int(cur))) if not data.is_empty() else "—")
 
 func _present_stat_grid(grid: GridContainer,data: Dictionary,delta_key: String) -> void:
 	var stats: Dictionary=data.get("stats",{})
@@ -1194,9 +1176,9 @@ func _present_stat_grid(grid: GridContainer,data: Dictionary,delta_key: String) 
 		var after_text := "%.2f"%after if timed else str(int(after))
 		var changed := not is_zero_approx(gain)
 		var delta_text := ((GameText.residence_ui("roster_page.present_inline_stat_deltas.lbl_text")%absf(gain) if gain<0 else GameText.residence_ui("roster_page.present_stat_grid.delta_text")%gain) if timed else "%+d"%int(gain)) if changed else GameText.residence_ui("roster_page.present_stat_grid.delta_text_2")
-		values.append_array([stat[1],before_text if not data.is_empty() else "—",(after_text+"  "+delta_text) if not data.is_empty() and not capped else "—"])
+		values.append_array([stat[1],before_text if not data.is_empty() else "—",CopyFormat.meta(after_text, delta_text) if not data.is_empty() and not capped else "—"])
 		changes.append(changed and not capped)
-	for i in values.size():grid.get_child(i).text=values[i]
+	for i in values.size():UI.set_copy(grid.get_child(i), values[i])
 	for row in range(1,5):
 		var label: Label=grid.get_child(row*3+2)
 		label.add_theme_color_override("font_color",UI.GREEN if changes[row-1] else UI.MUTED)
@@ -1349,7 +1331,7 @@ func _sync_identity() -> void:
 		var font_size: int=label.get_theme_font_size("font_size")
 		var rows:=0
 		for line in label.text.split("\n"):
-			rows+=maxi(1,ceili(font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x/maxf(info_rail.size.x,80)))
+			rows+=maxi(1,ceili(UI.Typography.text_width(font, line, font_size)/maxf(info_rail.size.x,80)))
 		label.custom_minimum_size.y=ceilf(font.get_height(font_size)*rows)+2
 	sizing_info = false
 
@@ -1443,7 +1425,7 @@ func _present_growth_feedback(before: Dictionary, after: Dictionary) -> void:
 	# Trigger dedicated on-character Level-Up / Forge celebration animation right in the Residence Hall!
 	if is_instance_valid(hall_stage):
 		var delta_list: PackedStringArray = parts.slice(1)
-		var delta_text := "  ".join(delta_list)
+		var delta_text := CopyFormat.join_meta(delta_list)
 		if upgraded:
 			hall_stage.play_level_up_effect(current_selection, int(new_member.level), delta_text)
 		else:

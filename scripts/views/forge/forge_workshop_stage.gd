@@ -594,7 +594,7 @@ func _draw_hover_slip(anchor: Rect2, title: String, sub: String, unlocked: bool,
 	var font_t := Typography.HEADING
 	var font_s := Typography.CAPTION
 	var combined_gap := 8.0
-	var tw := font_t.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+	var tw := Typography.text_width(font_t, title, 13)
 	var sw := Typography.text_width(font_s, sub, 11)
 	var w := roundf(tw + combined_gap + sw + 22.0)
 	var h := 26.0
@@ -614,5 +614,5 @@ func _draw_hover_slip(anchor: Rect2, title: String, sub: String, unlocked: bool,
 	var s_col := Color("dec494") if unlocked else Color("9e907c")
 	t_col.a *= alpha
 	s_col.a *= alpha
-	_overlay.draw_string(font_t, Vector2(rect.position.x + 12.0, rect.position.y + 17.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, t_col)
+	Typography.draw_text(_overlay, font_t, Vector2(rect.position.x + 12.0, rect.position.y + 17.0), title, 13, t_col)
 	Typography.draw_text(_overlay, font_s, Vector2(rect.position.x + 12.0 + tw + combined_gap, rect.position.y + 17.0), sub, 11, s_col)

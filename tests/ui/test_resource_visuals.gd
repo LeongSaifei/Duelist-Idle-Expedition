@@ -17,14 +17,14 @@ func run(tree: SceneTree,check: Callable) -> void:
  row.set_amounts(values)
  await tree.process_frame
  check.call(paths.size()==8,"resource: all eight resources have distinct artwork, no generic forge fallback")
- check.call(row.get_parsed_text().count("  321")==8 and not row.get_parsed_text().contains("金币"),"resource: amounts render inline image positions and numeric values")
+ check.call(row.get_parsed_text().replace(UI.Typography.KEEP_TOGETHER, "").count("  321")==8 and not row.get_parsed_text().contains("金币"),"resource: amounts render inline image positions and numeric values")
  check.call(row.tooltip_text.is_empty() and row.source_text.contains("星尘") and not row.hint_underlined and row.focus_mode==Control.FOCUS_NONE,"resource: plain descriptions remain available without dotted underlines or extra keyboard stops")
  row.set_value("金币 15 [url=https://example.invalid]不要打开[/url]")
  check.call(row.get_parsed_text().contains("[url=https://example.invalid]不要打开[/url]"),"resource: arbitrary presentation text is displayed literally")
  row.add_theme_font_size_override("normal_font_size",13)
  var mix := "按[[icon:controls/search|查找]]查看[[level:5]]，花[[icon:gold]] 8。"
  UI.set_copy(row,mix)
- check.call(row.get_parsed_text()=="按 查看Lv 5，花  8。" and row.get_theme_font_size("normal_font_size")==13
+ check.call(row.get_parsed_text().replace(UI.Typography.KEEP_TOGETHER, "")=="按   查看 Lv 5，花   8。" and row.get_theme_font_size("normal_font_size")==13
   and UI.Icons.text_texture("controls/search",13).get_size()==Vector2(13,13)
   and UI.Icons.text_texture("gold",13).get_size()==Vector2(13,13),
   "resource: paragraphs mix regular icons, resources and levels at their exact font size")

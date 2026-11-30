@@ -126,7 +126,7 @@ func _build_cartouche() -> void:
 	_cartouche_stamp = Label.new()
 	_cartouche_stamp.name = "HankoStamp"
 	_cartouche_stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_cartouche_stamp.text = GameText.camp_ui("offline_camp_vignette.build_cartouche.cartouche_stamp_text")
+	UI.set_copy(_cartouche_stamp, GameText.camp_ui("offline_camp_vignette.build_cartouche.cartouche_stamp_text"))
 	_cartouche_stamp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_cartouche_stamp.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_cartouche_stamp.custom_minimum_size = Vector2(18, 18)
@@ -167,9 +167,9 @@ func _refresh_cartouche_text() -> void:
 	elif season == 0 and dark < 0.25 and dusk < 0.30:
 		phase_ch = GameText.camp_ui("offline_camp_vignette.refresh_cartouche_text.phase_ch_2")
 	var suffix := GameText.camp_ui("offline_camp_vignette.refresh_cartouche_text.suffix") if is_bountiful else ""
-	_cartouche_text.text = GameText.camp_ui("offline_camp_vignette.refresh_cartouche_text.cartouche_text_text") % [season_ch, phase_ch, maxi(1, journey_day), suffix]
+	UI.set_copy(_cartouche_text, GameText.camp_ui("offline_camp_vignette.refresh_cartouche_text.cartouche_text_text") % [season_ch, phase_ch, maxi(1, journey_day), suffix])
 	if is_instance_valid(_cartouche_stamp):
-		_cartouche_stamp.text = GameText.camp_ui("offline_camp_vignette.refresh_cartouche_text.cartouche_stamp_text") if is_bountiful else GameText.camp_ui("offline_camp_vignette.build_cartouche.cartouche_stamp_text")
+		UI.set_copy(_cartouche_stamp, GameText.camp_ui("offline_camp_vignette.refresh_cartouche_text.cartouche_stamp_text") if is_bountiful else GameText.camp_ui("offline_camp_vignette.build_cartouche.cartouche_stamp_text"))
 
 
 func set_camp_context(new_daylight: Vector3, new_season: int, new_level: int, new_snow := 0.0, new_weather := 0) -> void:

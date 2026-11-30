@@ -103,7 +103,7 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 
 	var title := Label.new()
 	title.name = "AlmanacTitle"
-	title.text = GameText.codex_ui("codex_almanac_spread.build.title_text")
+	UI.set_copy(title, GameText.codex_ui("codex_almanac_spread.build.title_text"))
 	Typography.apply(title, &"heading")
 	title.add_theme_color_override("font_color", UI.INK)
 	left_head.add_child(title)
@@ -136,7 +136,7 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	for cid: String in AlmanacCatalog.CATEGORY_ORDER:
 		var btn := Button.new()
 		btn.name = "AlmanacCat_" + cid
-		btn.text = String(AlmanacCatalog.CATEGORY_LABELS[cid])
+		UI.set_copy(btn, String(AlmanacCatalog.CATEGORY_LABELS[cid]))
 		btn.toggle_mode = true
 		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		Typography.apply(btn, &"section")
@@ -213,7 +213,7 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	var ev_sep_row := HBoxContainer.new()
 	ev_sep_row.add_theme_constant_override("separation", 8)
 	var ev_cap := Label.new()
-	ev_cap.text = GameText.codex_ui("codex_almanac_catalog.resolve_entries_8")
+	UI.set_copy(ev_cap, GameText.codex_ui("codex_almanac_catalog.resolve_entries_8"))
 	Typography.apply(ev_cap, &"caption")
 	ev_cap.add_theme_font_size_override("font_size", 11)
 	ev_cap.add_theme_color_override("font_color", Color("8a7b67"))
@@ -240,7 +240,7 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 
 	current_jump_btn = Button.new()
 	current_jump_btn.name = "JumpCurrentTerm"
-	current_jump_btn.text = GameText.codex_ui("codex_almanac_spread.build.current_jump_btn_text")
+	UI.set_copy(current_jump_btn, GameText.codex_ui("codex_almanac_spread.build.current_jump_btn_text"))
 	current_jump_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	Typography.apply(current_jump_btn, &"caption")
 	current_jump_btn.add_theme_font_size_override("font_size", 11)
@@ -257,7 +257,7 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 
 	left_colophon_note = Label.new()
 	left_colophon_note.name = "AlmanacLeftColophon"
-	left_colophon_note.text = ""
+	UI.set_copy(left_colophon_note, "")
 	left_colophon_note.hide()
 	left_foot.add_child(left_colophon_note)
 
@@ -282,7 +282,7 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 
 	name_label = Label.new()
 	name_label.name = "AlmanacEntryName"
-	name_label.text = GameText.codex_ui("codex_almanac_spread.build.name_label_text")
+	UI.set_copy(name_label, GameText.codex_ui("codex_almanac_spread.build.name_label_text"))
 	Typography.apply(name_label, &"display")
 	name_label.add_theme_font_size_override("font_size", 22)
 	name_label.add_theme_color_override("font_color", UI.INK)
@@ -296,7 +296,7 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 
 	almanac_jump_btn = Button.new()
 	almanac_jump_btn.name = "AlmanacDirectJump"
-	almanac_jump_btn.text = GameText.codex_ui("codex_almanac_spread.build.almanac_jump_btn_text")
+	UI.set_copy(almanac_jump_btn, GameText.codex_ui("codex_almanac_spread.build.almanac_jump_btn_text"))
 	almanac_jump_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	Typography.apply(almanac_jump_btn, &"section")
 	almanac_jump_btn.add_theme_font_size_override("font_size", 12)
@@ -326,7 +326,7 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 
 	page_counter_label = Label.new()
 	page_counter_label.name = "AlmanacPageCounter"
-	page_counter_label.text = "01 / 12"
+	UI.set_copy(page_counter_label, "01 / 12")
 	Typography.apply(page_counter_label, &"caption")
 	page_counter_label.add_theme_font_size_override("font_size", 11)
 	page_counter_label.add_theme_color_override("font_color", UI.MUTED)
@@ -514,10 +514,10 @@ func refresh(force_rebuild := false, _unused_focus_fn: Variant = null) -> void:
 	var by_cat: Dictionary = counts.by_category
 
 	if tally_label != null:
-		tally_label.text = "%d / %d" % [int(counts.collected), int(counts.total)]
+		UI.set_copy(tally_label, "%d / %d" % [int(counts.collected), int(counts.total)])
 	if current_jump_btn != null:
 		var term_txt := current_solar_term if not current_solar_term.is_empty() else GameText.codex_ui("codex_almanac_spread.jump_to_current_term.tname")
-		current_jump_btn.text = GameText.codex_ui("codex_almanac_spread.refresh.current_jump_btn_text") % term_txt
+		UI.set_copy(current_jump_btn, GameText.codex_ui("codex_almanac_spread.refresh.current_jump_btn_text") % term_txt)
 
 	for cid: String in AlmanacCatalog.CATEGORY_ORDER:
 		if category_buttons.has(cid):
@@ -527,7 +527,7 @@ func refresh(force_rebuild := false, _unused_focus_fn: Variant = null) -> void:
 
 	var cur_cat_info: Dictionary = by_cat.get(active_category, {"collected": 0, "total": 0})
 	if cat_tally_label != null:
-		cat_tally_label.text = "%d / %d" % [int(cur_cat_info.collected), int(cur_cat_info.total)]
+		UI.set_copy(cat_tally_label, "%d / %d" % [int(cur_cat_info.collected), int(cur_cat_info.total)])
 
 	_cat_entries.clear()
 	for ent in _entries:
@@ -641,9 +641,9 @@ func _build_season_row_badge(s_idx: int) -> Control:
 		c.draw_rect(Rect2(0.0, 4.0, 2.5, sz.y - 8.0), Color(col.r, col.g, col.b, 0.85))
 		var f := Typography.SECTION
 		var fsize := 12
-		var tw := f.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
+		var tw := Typography.text_width(f, ch, fsize)
 		var baseline := sz.y * 0.5 + (f.get_ascent(fsize) - f.get_descent(fsize)) * 0.5
-		c.draw_string(f, Vector2((sz.x - tw) * 0.5 + 1.0, baseline), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, col))
+		Typography.draw_text(c, f, Vector2((sz.x - tw) * 0.5 + 1.0, baseline), ch, fsize, col))
 	return c
 
 
@@ -674,7 +674,7 @@ func _draw_plate_overlay(tile: Button, entry_key: String, lit: bool, is_active: 
 		var r := Rect2(s.x - 16.0, 4.0, 12.0, 12.0)
 		tile.draw_rect(r, UI.SEAL)
 		var f := Typography.CAPTION
-		tile.draw_string(f, r.position + Vector2(2.0, 9.5), GameText.codex_ui("codex_almanac_spread.draw_plate_overlay"), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("fbf3df"))
+		Typography.draw_text(tile, f, r.position + Vector2(2.0, 9.5), GameText.codex_ui("codex_almanac_spread.draw_plate_overlay"), 8, Color("fbf3df"))
 
 
 func _build_square_stamp_tile(ent: Dictionary, stamp_px: int, min_h: int) -> Button:
@@ -716,7 +716,7 @@ func _build_square_stamp_tile(ent: Dictionary, stamp_px: int, min_h: int) -> But
 	vb.add_child(stamp)
 
 	var title := Label.new()
-	title.text = String(ent.name)
+	UI.set_copy(title, String(ent.name))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	Typography.apply(title, &"section" if lit else &"caption")
@@ -766,7 +766,7 @@ func _build_term_compact_tile(ent: Dictionary) -> Button:
 	vb.add_child(stamp)
 
 	var title := Label.new()
-	title.text = String(ent.name)
+	UI.set_copy(title, String(ent.name))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Typography.apply(title, &"section" if lit else &"caption")
 	title.add_theme_font_size_override("font_size", 11)
@@ -828,7 +828,7 @@ func _build_spell_plaque(ent: Dictionary) -> Button:
 	mid.add_child(top_r)
 
 	var nm := Label.new()
-	nm.text = String(ent.name)
+	UI.set_copy(nm, String(ent.name))
 	Typography.apply(nm, &"heading" if lit else &"section")
 	nm.add_theme_font_size_override("font_size", 15)
 	nm.add_theme_color_override("font_color", UI.SEAL if is_active else (accent if lit else Color("7e705c")))
@@ -836,7 +836,7 @@ func _build_spell_plaque(ent: Dictionary) -> Button:
 	top_r.add_child(nm)
 
 	var sched := Label.new()
-	sched.text = GameText.codex_ui("codex_almanac_spread.build_spell_plaque.sched_text") % [String(ent.fact_2_val), int(ent.get("duration", 3))]
+	UI.set_copy(sched, GameText.codex_ui("codex_almanac_spread.build_spell_plaque.sched_text") % [String(ent.fact_2_val), int(ent.get("duration", 3))])
 	sched.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	Typography.apply(sched, &"caption")
 	sched.add_theme_font_size_override("font_size", 11)
@@ -846,7 +846,7 @@ func _build_spell_plaque(ent: Dictionary) -> Button:
 
 	var phases_arr: Array = ent.get("phases", [])
 	var phase_lbl := Label.new()
-	phase_lbl.text = " → ".join(PackedStringArray(phases_arr))
+	UI.set_copy(phase_lbl, " → ".join(PackedStringArray(phases_arr)))
 	phase_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	Typography.apply(phase_lbl, &"caption")
 	phase_lbl.add_theme_font_size_override("font_size", 11)
@@ -884,7 +884,7 @@ func _refresh_detail() -> void:
 		stage.configure(ent, bg_tex, st_tex)
 		stage.set_motion(motion_enabled and is_visible_in_tree())
 
-	name_label.text = String(ent.name)
+	UI.set_copy(name_label, String(ent.name))
 	var status_key := "codex_almanac_spread.build_term_compact_tile" if is_active else ("codex_almanac_catalog.resolve_entries_3" if lit else "codex_almanac_catalog.resolve_entries_4")
 	var facts: Array = [
 		["first", String(ent.fact_1_key), String(ent.fact_1_val)],
@@ -917,7 +917,7 @@ func _refresh_detail() -> void:
 			notes.append(["description", GameText.codex_ui("fact.description"), lore])
 	detail_facts.set_facts(facts, notes)
 	lore_label.visible = lit and not story.is_empty()
-	lore_label.text = story if lore_label.visible else ""
+	UI.set_copy(lore_label, story if lore_label.visible else "")
 
 	var cur_idx := 1
 	for i in _cat_entries.size():
@@ -925,7 +925,7 @@ func _refresh_detail() -> void:
 			cur_idx = i + 1
 			break
 	if page_counter_label != null:
-		page_counter_label.text = "%02d / %02d" % [cur_idx, maxi(1, _cat_entries.size())]
+		UI.set_copy(page_counter_label, "%02d / %02d" % [cur_idx, maxi(1, _cat_entries.size())])
 
 
 func _draw_blind_corners(canvas: Control, s: Vector2) -> void:

@@ -90,7 +90,7 @@ func _ready() -> void:
 	_sync_state()
 
 func set_status(value: String) -> void:
-	status.text = value
+	UI.set_copy(status, value)
 	# Content refresh must not depend on a font's minimum-size change.
 	_arrange()
 
@@ -122,21 +122,22 @@ func _arrange() -> void:
 	caption.size = Vector2(size.x-10,17)
 	var caption_font: Font=caption.get_theme_font("font")
 	var caption_size:=12
-	while caption_size>10 and caption_font.get_string_size(caption.text,HORIZONTAL_ALIGNMENT_LEFT,-1,caption_size).x>caption.size.x:
+	while caption_size>10 and Typography.text_width(caption_font, caption.text, caption_size)>caption.size.x:
 		caption_size-=1
 	if caption.get_theme_font_size("font_size")!=caption_size:caption.add_theme_font_size_override("font_size",caption_size)
 	level_badge.visible = status.text.begins_with(CopyFormat.LEVEL_PREFIX)
 	status.visible = not level_badge.visible
 	if level_badge.visible:
 		var pieces := CopyFormat.split_meta(status.text.trim_prefix(CopyFormat.LEVEL_PREFIX), true, 1)
-		level_badge.set_ink(status.get_theme_color("font_color"))
+		level_badge.set_ink(UI.copy_ink(status))
 		level_badge.set_level(int(pieces[0]), pieces[1] if pieces.size() > 1 else "")
 		level_badge.position = Vector2(7, 6)
 		level_badge.size = Vector2(size.x - 14, 18)
 	status.position = Vector2(7,8)
 	status.size = Vector2(size.x-14,15)
 	var status_size:=12
-	while status_size>10 and status.get_theme_font("font").get_string_size(status.text,HORIZONTAL_ALIGNMENT_LEFT,-1,status_size).x>status.size.x:status_size-=1
+	while status_size > 10 and UI.Typography.text_width(status.get_theme_font("font"), status.text, status_size) > status.size.x:
+		status_size -= 1
 	if status.get_theme_font_size("font_size")!=status_size:status.add_theme_font_size_override("font_size",status_size)
 	if compact_layout:
 		cover.position = Vector2(7, 6)

@@ -18,5 +18,5 @@ func _init() -> void:
  select(1)
 func select(index: int) -> void:
  selected = clampi(index,0,1)
- text = GameText.residence_ui("roster_filter_button.select.text") if selected == 1 else GameText.residence_ui("roster_filter_button.select")
+ UI.set_copy(self, GameText.residence_ui("roster_filter_button.select.text") if selected == 1 else GameText.residence_ui("roster_filter_button.select"))
  set_pressed_no_signal(selected == 1)

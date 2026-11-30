@@ -169,7 +169,7 @@ static func _make_pill_icon_button(node_name: String, caption: String, icon_tex:
 
 	var lbl  := Label.new()
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	lbl.text = caption
+	UI.set_copy(lbl, caption)
 	lbl.clip_text = true
 	lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -219,7 +219,7 @@ static func _refresh_team_oil_button(host: Control) -> void:
 		if host._oil_pill_icon != null:
 			host._oil_pill_icon.texture = UIIcons.item_at("oil_" + active_id, PILL_ICON_SIZE, surf)
 		if host._oil_pill_label != null:
-			host._oil_pill_label.text = lbl_txt
+			UI.set_copy(host._oil_pill_label, lbl_txt)
 			host._oil_pill_label.add_theme_color_override("font_color", Color("72e0a8") if dark else UI.GREEN)
 		if host._oil_active_dot != null:
 			host._oil_active_dot.visible = true
@@ -228,7 +228,7 @@ static func _refresh_team_oil_button(host: Control) -> void:
 		if host._oil_pill_icon != null:
 			host._oil_pill_icon.texture = UIIcons.texture_at("oil", PILL_ICON_SIZE, surf)
 		if host._oil_pill_label != null:
-			host._oil_pill_label.text = GameText.battle_ui("expedition_formation_presenter.build_team_picker.oil_pack")
+			UI.set_copy(host._oil_pill_label, GameText.battle_ui("expedition_formation_presenter.build_team_picker.oil_pack"))
 			host._oil_pill_label.add_theme_color_override("font_color", Color(t.ink))
 		if host._oil_active_dot != null:
 			host._oil_active_dot.visible = false
@@ -260,7 +260,7 @@ static func _open_charm_menu(host: Control) -> void:
 		var qty  = _bag_owned_qty(host, iid)
 		var active_w  := int(charms.get(String(d.wins_key), 0))
 		var status_s  := (GameText.battle_ui("expedition_formation_presenter.open_charm_menu.status_s") % [active_w, qty]) if active_w > 0 else (GameText.battle_ui("expedition_formation_presenter.open_charm_menu.status_s_2") % qty)
-		host.charm_prep_popup.add_item(CopyFormat.meta("%s（%s）" % [String(d.name), status_s], String(d.desc)), i)
+		host.charm_prep_popup.add_item(UI.Typography.native_item_copy(CopyFormat.meta("%s（%s）" % [String(d.name), status_s], String(d.desc))), i)
 		host.charm_prep_popup.set_item_metadata(i, iid)
 		host.charm_prep_popup.set_item_disabled(i, qty <= 0 or active_w >= BagShop.MAX_CHARM_WINS)
 	host.charm_prep_popup.add_separator()
@@ -313,17 +313,17 @@ static func _refresh_team_charm_button(host: Control) -> void:
 	if active_parts.size() == 1:
 		host.charm_prep_button.accessibility_name = active_parts[0]
 		if host._charm_pill_label != null:
-			host._charm_pill_label.text = CopyFormat.split_meta(active_parts[0])[-1]
+			UI.set_copy(host._charm_pill_label, CopyFormat.split_meta(active_parts[0])[-1])
 			host._charm_pill_label.add_theme_color_override("font_color", Color("f4cc72") if dark else UI.SEAL)
 	elif active_parts.size() > 1:
 		host.charm_prep_button.accessibility_name = GameText.battle_ui("expedition_formation_presenter.refresh_team_charm_button.host_charm_prep_button_text") % active_parts.size()
 		if host._charm_pill_label != null:
-			host._charm_pill_label.text = GameText.battle_ui("expedition_formation_presenter.refresh_team_charm_button.host_charm_prep_button_text") % active_parts.size()
+			UI.set_copy(host._charm_pill_label, GameText.battle_ui("expedition_formation_presenter.refresh_team_charm_button.host_charm_prep_button_text") % active_parts.size())
 			host._charm_pill_label.add_theme_color_override("font_color", Color("f4cc72") if dark else UI.SEAL)
 	else:
 		host.charm_prep_button.accessibility_name = GameText.battle_ui("expedition_formation_presenter.build_team_picker.charm_pack")
 		if host._charm_pill_label != null:
-			host._charm_pill_label.text = GameText.battle_ui("expedition_formation_presenter.build_team_picker.charm_pack")
+			UI.set_copy(host._charm_pill_label, GameText.battle_ui("expedition_formation_presenter.build_team_picker.charm_pack"))
 			host._charm_pill_label.add_theme_color_override("font_color", Color(t.ink))
 	var tip_lines: Array[String] = []
 	if not active_parts.is_empty():
@@ -360,7 +360,7 @@ static func _refresh_team_icons(host: Control) -> void:
 		host._team_overlay_nodes[i].queue_redraw()
 		var caption: Label = host._team_captions[i]
 		var snap: Dictionary = host.team_snaps.get(i, {})
-		caption.text = TeamStatus.label(snap)
+		UI.set_copy(caption, TeamStatus.label(snap))
 		caption.add_theme_color_override("font_color", Color(theme.ink))
 		host.team_cards[i].accessibility_name = CopyFormat.meta(Glossary.team_name(i), caption.text)
 
@@ -498,13 +498,13 @@ static func present_party(host: Control, projection: Dictionary) -> void:
 		card.slot_role = SLOT_ROLES[i] if i < SLOT_ROLES.size() else GameText.battle_ui("expedition_formation_presenter.present_party.card_slot_role")
 		card.member_id = str(entry.get("id", ""))
 		card.set_cover("")
-		card.caption.text = str(entry.get("name", "＋"))
-		card.status.text = ""
+		UI.set_copy(card.caption, str(entry.get("name", "＋")))
+		UI.set_copy(card.status, "")
 		if not entry.is_empty():
 			card.set_cover(entry.visual)
-			card.status.text = CopyFormat.level(int(entry.level))
+			UI.set_copy(card.status, CopyFormat.level(int(entry.level)))
 		card._arrange()
-	host.party_count.text = "%d / %d%s" % [entries.size(), limit, GameText.battle_ui("expedition_formation_presenter.present_party.host_party_count_text") if locked else ""]
+	UI.set_copy(host.party_count, "%d / %d%s" % [entries.size(), limit, GameText.battle_ui("expedition_formation_presenter.present_party.host_party_count_text") if locked else ""])
 	host.party_empty.visible = entries.is_empty()
 	host.party_grid.visible = limit > 0
 	host.team_button.disabled = locked

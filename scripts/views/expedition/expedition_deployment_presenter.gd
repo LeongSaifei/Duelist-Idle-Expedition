@@ -332,13 +332,13 @@ static func _draw_deployment_overlay(host: Control, canvas: CanvasItem, cell: Ve
 		var local_cur  = host._drag_screen_pos - host._board_rect().position
 		var tag  := GameText.battle_ui("expedition_deployment_presenter.draw_deployment_overlay.tag")
 		var f  := UI.Typography.CAPTION
-		var tw  := f.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+		var tw  := UI.Typography.text_width(f, tag, 11)
 		var pill  := Rect2(roundf(local_cur.x - tw * 0.5 - 10.0), roundf(local_cur.y + 8.0), roundf(tw + 20.0), 22.0)
 		canvas.draw_rect(Rect2(pill.position + Vector2(1.0, 2.0), pill.size), Color(0.14, 0.10, 0.06, 0.24))
 		canvas.draw_rect(pill, Color("f6efe0", 0.95))
 		canvas.draw_rect(Rect2(pill.position, Vector2(pill.size.x, 1.5)), Color(1.0, 0.99, 0.95, 0.88))
 		canvas.draw_rect(Rect2(pill.position.x, pill.end.y - 1.5, pill.size.x, 1.5), Color("b84432", 0.55))
-		canvas.draw_string(f, Vector2(pill.position.x + 10.0, pill.position.y + 15.0), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("a63c2c"))
+		UI.Typography.draw_text(canvas, f, Vector2(pill.position.x + 10.0, pill.position.y + 15.0), tag, 11, Color("a63c2c"))
 		return
 	if focus_unit.is_empty():
 		return

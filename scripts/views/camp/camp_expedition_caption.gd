@@ -15,7 +15,7 @@ func setup(button: Button) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for glyph in button.text:
 		var letter := Label.new()
-		letter.text = glyph
+		UI.set_copy(letter, glyph)
 		letter.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		letter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		letter.add_theme_font_override("font", button.get_theme_font("font"))

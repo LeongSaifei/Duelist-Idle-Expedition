@@ -1,6 +1,7 @@
 extends PanelContainer
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const Bindings = preload("res://scripts/views/shared/scene_bindings.gd")
+const ExpeditionProgressPie = preload("res://scripts/views/shared/expedition_progress_pie.gd")
 const LevelBadge = preload("res://scripts/views/shared/level_badge.gd")
 const TeamStatus = preload("res://scripts/contracts/expedition_team_status.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
@@ -30,11 +31,12 @@ var utility_strip: PanelContainer
 var hide_button: Button
 var settings_button: Button
 var quit_button: Button
-var heading_row: HBoxContainer
 var heading: Label
 var reminder_label: Label
 var team_a_caption: Label
 var team_b_caption: Label
+var team_a_pie: ExpeditionProgressPie
+var team_b_pie: ExpeditionProgressPie
 var level_label: LevelBadge
 var season_icon: Control
 var weather_icon: Control
@@ -46,6 +48,7 @@ var expand_button: Button
 var expedition_button: Button
 
 var _team_captions: Array[Label] = []
+var _team_pies: Array[ExpeditionProgressPie] = []
 var _team_kinds: Array[int] = [TeamStatus.Kind.IDLE, TeamStatus.Kind.IDLE]
 var _reminder_snapshot: Dictionary = {}
 var _reminders: Dictionary[String, String] = {}
@@ -69,9 +72,16 @@ func _ready() -> void:
 	for key in nodes:
 		set(key, nodes[key])
 
-	level_label.set_number_size(12)
-	level_label.set_ink(Color(0.243, 0.2, 0.157))
+	level_label.set_sky_mode(true)
+	weather_icon.bright = true
 	_team_captions.assign([team_a_caption, team_b_caption])
+	_team_pies.assign([team_a_pie, team_b_pie])
+	var status_size := team_a_caption.get_theme_font_size("font_size")
+	var status_row := team_a_caption.get_parent().get_parent() as HBoxContainer
+	status_row.add_theme_constant_override("separation", UI.Typography.field_gap(status_size))
+	for team_caption: Label in _team_captions:
+		var team_row := team_caption.get_parent() as HBoxContainer
+		team_row.add_theme_constant_override("separation", UI.Typography.inline_gap(status_size))
 	heading.mouse_filter = Control.MOUSE_FILTER_PASS
 	reminder_label.resized.connect(_update_reminder_label)
 	_update_reminder_label()
@@ -183,7 +193,7 @@ func _wire_interactions() -> void:
 	for ctrl in [self, camp_button, almanac_button, hide_button, settings_button, quit_button, resources, expedition_button, expand_button]:
 		watch_hover.call(ctrl)
 
-	for redraw_btn in [camp_button, almanac_button, expedition_button]:
+	for redraw_btn in [camp_button, almanac_button]:
 		if redraw_btn != null:
 			redraw_btn.mouse_entered.connect(queue_redraw)
 			redraw_btn.mouse_exited.connect(queue_redraw)
@@ -204,7 +214,6 @@ func _wire_interactions() -> void:
 		expand_button.pressed.connect(func(): expand_requested.emit())
 	if is_instance_valid(expedition_button):
 		expedition_button.pressed.connect(func(): expedition_requested.emit())
-		expedition_button.draw.connect(_draw_expedition_pip)
 
 	# Direct clickable bottom-left resource readout -> Camp Storehouse!
 	if is_instance_valid(resources):
@@ -279,8 +288,6 @@ func _sync_env_badges() -> void:
 		weather_icon.night = env_daylight.x >= 0.5
 	if is_instance_valid(level_label):
 		level_label.set_level(env_camp_level)
-	if is_instance_valid(camp_button):
-		camp_button.custom_minimum_size.x = 58.0 if env_camp_level >= 10 else 52.0
 
 
 func set_camp_status(resource_text: String, fraction: float, caption: String, yield_text: String = "") -> void:
@@ -293,7 +300,7 @@ func set_camp_status(resource_text: String, fraction: float, caption: String, yi
 			queue_redraw()
 	progress.value = clampf(fraction, 0.0, 1.0) * 100.0
 	if progress_label.text != caption:
-		progress_label.text = caption
+		UI.set_copy(progress_label, caption)
 
 
 func present_reminders(snapshot: Dictionary) -> void:
@@ -307,37 +314,37 @@ func present_reminders(snapshot: Dictionary) -> void:
 
 func _update_reminder_label() -> void:
 	if _reminders.is_empty():
-		reminder_label.text = GameText.interface("floating_status.reminders.idle")
+		UI.set_copy(reminder_label, GameText.interface("floating_status.reminders.idle"))
 		return
 	var font := reminder_label.get_theme_font("font")
 	var font_size := reminder_label.get_theme_font_size("font_size")
 	var caption := ""
 	for entry: String in _reminders.values():
 		var candidate := CopyFormat.meta(caption, entry)
-		if font.get_string_size(candidate, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > reminder_label.size.x:
+		if UI.Typography.text_width(font, candidate, font_size) > reminder_label.size.x:
 			break
 		caption = candidate
-	reminder_label.text = caption
+	UI.set_copy(reminder_label, caption)
 
 
 func set_expedition_team_status(team: int, snapshot: Dictionary) -> void:
 	if team < 0 or team >= _team_captions.size():
 		return
 	var kind := TeamStatus.kind(snapshot)
+	_team_pies[team].present(snapshot, TeamStatus.is_fighting(snapshot))
 	var label := _team_captions[team]
 	var caption := "" if kind == TeamStatus.Kind.IDLE else TeamStatus.label(snapshot)
 	if _team_kinds[team] == kind and label.text == caption:
 		return
 	var defeat_changed := (_team_kinds[team] == TeamStatus.Kind.FAILED) != (kind == TeamStatus.Kind.FAILED)
 	_team_kinds[team] = kind
-	label.text = caption
+	UI.set_copy(label, caption)
 	label.add_theme_color_override("font_color", UI.SEAL if kind == TeamStatus.Kind.FAILED else UI.INK)
 	label.accessibility_name = CopyFormat.meta(Glossary.team_name(team), caption) if not caption.is_empty() else ""
 	label.get_parent().visible = kind != TeamStatus.Kind.IDLE
 	heading.visible = not _has_team_status()
 	if defeat_changed:
 		present_reminders(_reminder_snapshot)
-	expedition_button.queue_redraw()
 	queue_redraw()
 
 
@@ -348,21 +355,6 @@ func clear_team_status() -> void:
 
 func _has_team_status() -> bool:
 	return _team_kinds.has(TeamStatus.Kind.STAGE) or _team_kinds.has(TeamStatus.Kind.FAILED)
-
-
-func _draw_expedition_pip() -> void:
-	if not is_instance_valid(expedition_button) or not _has_team_status():
-		return
-	var s := expedition_button.size
-	var pip := Vector2(s.x - 5.0, 5.0)
-	expedition_button.draw_circle(pip, 4.2, Color(0.76, 0.27, 0.19, 0.24))
-	expedition_button.draw_circle(pip, 2.8, Color("faf4e6"))
-	expedition_button.draw_circle(pip, 1.9, Color("b83c2a") if _team_kinds.has(TeamStatus.Kind.FAILED) else Color("cb5d3c"))
-
-
-func _draw_chevron(cx: float, cy: float, col: Color) -> void:
-	draw_line(Vector2(cx - 1.8, cy - 3.0), Vector2(cx + 1.2, cy), col, 1.25, true)
-	draw_line(Vector2(cx + 1.2, cy), Vector2(cx - 1.8, cy + 3.0), col, 1.25, true)
 
 
 func _draw() -> void:
@@ -472,25 +464,15 @@ func _draw() -> void:
 	draw_rect(Rect2(0.0, banner_h - 2.0, w, 2.0), Color(paper.r, paper.g, paper.b, 0.55))
 	draw_rect(Rect2(0.0, banner_h, w, 2.0), Color(0.14, 0.10, 0.06, 0.06))
 
-	# 2. Frosted warm-washi clickable micro-tags for Top-Left Lv & Weather inside the sky banner!
-	for item in [camp_button, almanac_button]:
-		var btn: Button = item
+	# Both shortcuts share the same translucent sky backing.
+	for btn: Button in [camp_button, almanac_button]:
 		if not is_instance_valid(btn) or not btn.visible:
 			continue
 		var r := Rect2(btn.get_global_rect().position - global_position, btn.size)
-		var hov: bool = btn.is_hovered() or (btn.has_focus() and UI.is_keyboard_focus_visible())
-		draw_rect(Rect2(r.position + Vector2(0.0, 1.0), r.size), Color(0.08, 0.05, 0.03, 0.22))
-		draw_rect(r, Color("fbf6ea") if hov else Color("f6efe0eb"))
-		draw_rect(Rect2(r.position.x + 1.0, r.position.y, r.size.x - 2.0, 1.0), Color(1.0, 0.99, 0.96, 0.90))
-		_draw_chevron(r.end.x - 5.5 + (1.0 if hov else 0.0), r.get_center().y, Color("9e4232") if hov else Color("8b7c68"))
+		var hovered := btn.is_hovered() or (btn.has_focus() and UI.is_keyboard_focus_visible())
+		draw_rect(r, Color(0.07, 0.065, 0.06, 0.68 if hovered else 0.43))
 
-	# 3. Left quiet bookmark status accent beside Heading
-	var accent := Color("b04833") if in_activity else Color("526d4a")
-	if is_instance_valid(heading_row):
-		var hy := heading_row.get_global_rect().position.y - global_position.y
-		draw_rect(Rect2(6.0, hy + 4.0, 2.5, 13.0), accent)
-
-	# 4. Subtle footer hairline divider + hover highlight on clickable resource readout
+	# Subtle footer hairline divider + hover highlight on clickable resource readout
 	var footer_y := h - 40.0
 	draw_rect(Rect2(14.0, footer_y, w - 28.0, 1.0), Color(0.45, 0.37, 0.27, 0.13))
 	if _resources_hovered and is_instance_valid(resources) and not resources.source_text.is_empty():

@@ -3,7 +3,7 @@ extends RefCounted
 ##
 ## 统一约束：
 ## - 等级标签统一由 level() 生成，前缀和数字之间使用共用间距；
-## - 数量/倍率统一 ×，负增量统一 Unicode 减号 −，演进流向统一 →，并列信息用三分之一字宽空格；
+## - 数量用 ×，负增量用 Unicode 减号 −，演进用 →，并列字段用 U+2004 标记。
 ## - 资材包严格按 Glossary.RESOURCE_ORDER 顺序输出；
 ## - 按钮文案保持单动作简洁表达（≤ 6 字），详情与数值归入副注或悬浮提示。
 
@@ -34,6 +34,10 @@ static func level_step(before: int, after: int) -> String:
 
 static func level(lv: int) -> String:
 	return Spacing.level(lv)
+
+
+static func level_with_cap(current: int, cap: int) -> String:
+	return "%s/%d" % [level(current), maxi(0, cap)]
 
 
 static func gear_level(lv: int) -> String:

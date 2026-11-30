@@ -184,9 +184,9 @@ func _draw() -> void:
 	var font_title := get_theme_font("font", "SectionLabel")
 	var font_cap := get_theme_font("font", "CaptionLabel")
 	if font_title != null:
-		draw_string(font_title, Vector2(11.0, 22.0), weapon_title, HORIZONTAL_ALIGNMENT_LEFT, int(size.x - 94.0), 13, Color("f6e9cc"))
+		UI.Typography.draw_bounded_text(self, font_title, Vector2(11.0, 22.0), weapon_title, HORIZONTAL_ALIGNMENT_LEFT, int(size.x - 94.0), 13, Color("f6e9cc"))
 	if font_cap != null:
-		var tier_txt := "%s/%d" % [CopyFormat.level(gear_level), gear_cap]
+		var tier_txt := CopyFormat.level_with_cap(gear_level, gear_cap)
 		var tw := UI.Typography.text_width(font_cap, tier_txt, 11)
 		var tier_col := Color("f7dc8d") if tier >= 2 else Color("d4c09e")
 		UI.Typography.draw_text(self, font_cap, Vector2(size.x - tw - 11.0, 21.0), tier_txt, 11, tier_col)

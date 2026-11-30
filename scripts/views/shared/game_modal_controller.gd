@@ -47,10 +47,10 @@ static func show_modal(view: Control, title: String, body: String, accept := "",
 		var focused := source_window.gui_get_focus_owner()
 		view.modal_previous_focus = weakref(focused) if focused != null else null
 	refs.modal_scroll.scroll_vertical = 0
-	refs.modal_title.text = title
+	UI.set_copy(refs.modal_title, title)
 	refs.modal_body.set_description(body)
-	refs.modal_ok.text = GameText.interface("modal.acknowledge") if accept.is_empty() else accept
-	refs.modal_cancel.text = GameText.interface("game_modal_controller.show_modal.refs_modal_cancel_text")
+	UI.set_copy(refs.modal_ok, GameText.interface("modal.acknowledge") if accept.is_empty() else accept)
+	UI.set_copy(refs.modal_cancel, GameText.interface("game_modal_controller.show_modal.refs_modal_cancel_text"))
 	refs.modal_cancel.visible = cancel
 	if view.modal.has_method("configure_presentation"):
 		view.modal.configure_presentation(title, body, receipt, cancel)
@@ -115,7 +115,7 @@ static func show_menu(view: Control) -> void:
 	var open_settings := func():
 		view._navigate("settings")
 	show_modal(view, GameText.interface("game_modal_controller.show_menu"), CopyCatalog.HELP["settings_hint"], GameText.interface("game_modal_controller.show_menu_2"), open_settings, true)
-	view.refs.modal_cancel.text = GameText.interface("game_modal_controller.show_menu.view_refs_modal_cancel_text")
+	UI.set_copy(view.refs.modal_cancel, GameText.interface("game_modal_controller.show_menu.view_refs_modal_cancel_text"))
 
 
 static func show_offline(view: Control) -> void:

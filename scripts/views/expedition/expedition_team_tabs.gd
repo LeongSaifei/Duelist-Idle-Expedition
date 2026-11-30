@@ -149,7 +149,7 @@ func set_tab(index: int, text: String, badge: bool) -> void:
 		button.pressed.connect(func(): view_requested.emit(index))
 		_row.add_child(button)
 		buttons[index] = button
-	button.text = text + ("！" if badge else "")
+	UI.set_copy(button, text + ("！" if badge else ""))
 
 
 ## 只留下还在的标签（队伍撤退 / 结算返回地图后，它的标签就该消失）。

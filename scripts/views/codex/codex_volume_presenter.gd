@@ -1,4 +1,6 @@
 extends RefCounted
+
+const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const CharacterRecords = preload("res://scripts/models/character_names.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Projects volume entries into directory cards, counts and navigation.
@@ -88,7 +90,7 @@ static func _rebuild_lineage_bar(host: Control) -> void:
 static func _add_lineage_button(host: Control, group: String, title: String) -> void:
 	var btn  := Button.new()
 	btn.name = "Lineage_" + ("All" if group.is_empty() else group)
-	btn.text = title
+	UI.set_copy(btn, title)
 	btn.toggle_mode = true
 	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	Typography.apply(btn, &"section")
@@ -145,7 +147,7 @@ static func _refresh_header(host: Control) -> void:
 		cur = int(alm_counts.collected)
 		total = maxi(1, int(alm_counts.total))
 		if host.tally_label != null:
-			host.tally_label.text = "%d / %d" % [cur, total]
+			UI.set_copy(host.tally_label, "%d / %d" % [cur, total])
 	elif host.active_volume == CodexContract.VOLUME_REGIONS:
 		var r_done  := 0
 		var cleared_map  := {}
@@ -156,11 +158,11 @@ static func _refresh_header(host: Control) -> void:
 			if cleared_map.has(Expedition.stage_id_at(boss_stage)):
 				r_done += 1
 		if host.tally_label != null:
-			host.tally_label.text = "%d / %d" % [r_done, Codex.Data.REGIONS.size()]
+			UI.set_copy(host.tally_label, "%d / %d" % [r_done, Codex.Data.REGIONS.size()])
 	elif host.active_volume == CodexContract.VOLUME_ITEMS:
 		var item_counts  := ItemCatalog.summary_counts(ItemCatalog.resolve_entries(host.presentation))
 		if host.tally_label != null:
-			host.tally_label.text = "%d / %d" % [int(item_counts.collected), int(item_counts.total)]
+			UI.set_copy(host.tally_label, "%d / %d" % [int(item_counts.collected), int(item_counts.total)])
 	else:
 		var m_done  := int(host.codex_data.get("monsters_defeated", 0))
 		var m_total  := int(host.codex_data.get("monsters_total", Codex.playable_monster_ids().size()))
@@ -171,7 +173,7 @@ static func _refresh_header(host: Control) -> void:
 		cur = m_done if host.active_volume == "monsters" else (n_done if host.active_volume == "neighbors" else h_done)
 		total = m_total if host.active_volume == "monsters" else (n_total if host.active_volume == "neighbors" else h_total)
 		if host.tally_label != null:
-			host.tally_label.text = "%d / %d" % [cur, total]
+			UI.set_copy(host.tally_label, "%d / %d" % [cur, total])
 
 static func _entry_state(host: Control, volume: String, id: String) -> String:
 	if volume == "neighbors":
@@ -288,7 +290,7 @@ static func _apply_filters(host: Control, reset_scroll: bool) -> void:
 	host.upcoming_grid.visible = show_upcoming_cards and upcoming_matched > 0
 	if host.upcoming_toggle_btn != null:
 		var prefix  := GameText.codex_ui("codex_volume_presenter.apply_filters.prefix") if host.active_volume == CodexContract.VOLUME_MONSTERS else GameText.codex_ui("codex_volume_presenter.apply_filters")
-		host.upcoming_toggle_btn.text = CopyFormat.meta(prefix, "%d %s" % [upcoming_matched, "▴" if host.upcoming_grid.visible else "▾"])
+		UI.set_copy(host.upcoming_toggle_btn, CopyFormat.meta(prefix, "%d %s" % [upcoming_matched, "▴" if host.upcoming_grid.visible else "▾"]))
 
 	var total_visible  := playable_visible + (upcoming_matched if host.upcoming_grid.visible else 0)
 	host.empty_box.visible = total_visible == 0
@@ -321,6 +323,6 @@ static func _refresh_page_counter(host: Control) -> void:
 	var idx  = order.find(host.active_detail_id)
 	var total  := maxi(1, order.size())
 	var cur  = idx + 1 if idx >= 0 else 1
-	host.detail_page_label.text = "%02d / %02d" % [cur, total]
+	UI.set_copy(host.detail_page_label, "%02d / %02d" % [cur, total])
 	host.detail_prev_btn.disabled = total <= 1
 	host.detail_next_btn.disabled = total <= 1

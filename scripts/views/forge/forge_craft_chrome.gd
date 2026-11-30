@@ -98,13 +98,13 @@ class InscriptionRackTile extends MotionGuard.HoverButton:
 			var sc := Vector2(w - 13.0, 13.0)
 			draw_circle(sc, 8.0, Color("b23828"))
 			if fc != null:
-				var esz := fc.get_string_size(GameText.forge_ui("forge_page.fill_inscription_rack_mode_3"), HORIZONTAL_ALIGNMENT_CENTER, -1, 9)
-				draw_string(fc, Vector2(sc.x - esz.x * 0.5, sc.y + 3.2), GameText.forge_ui("forge_page.fill_inscription_rack_mode_3"), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("fbf0da"))
+				var esz := Typography.text_size(fc, GameText.forge_ui("forge_page.fill_inscription_rack_mode_3"), 9)
+				Typography.draw_text(self, fc, Vector2(sc.x - esz.x * 0.5, sc.y + 3.2), GameText.forge_ui("forge_page.fill_inscription_rack_mode_3"), 9, Color("fbf0da"))
 
 		# Centered title along lower wood bar
 		if fc != null:
-			var nsz := fc.get_string_size(title_text, HORIZONTAL_ALIGNMENT_CENTER, -1, 11)
-			draw_string(fc, Vector2(w * 0.5 - nsz.x * 0.5, h - 10.0), title_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.INK if is_selected else Color("efe2c9"))
+			var nsz := Typography.text_size(fc, title_text, 11)
+			Typography.draw_text(self, fc, Vector2(w * 0.5 - nsz.x * 0.5, h - 10.0), title_text, 11, UI.INK if is_selected else Color("efe2c9"))
 
 
 ## ── 2. 刀铭刃架末格：「＋ 新铸」铁砧锻印格 ─────────────────────────────────────────
@@ -135,8 +135,8 @@ class NewForgeAnvilTile extends MotionGuard.HoverButton:
 		var fc: Font = Typography.CAPTION
 		if fc != null:
 			var t := GameText.forge_ui("forge_craft_chrome.draw.t") if not disabled else GameText.forge_ui("forge_craft_chrome.draw.t_2")
-			var tsz := fc.get_string_size(t, HORIZONTAL_ALIGNMENT_CENTER, -1, 11)
-			draw_string(fc, Vector2(cx - tsz.x * 0.5, h - 12.0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("f0d49a") if not disabled else Color("8a7865"))
+			var tsz := Typography.text_size(fc, t, 11)
+			Typography.draw_text(self, fc, Vector2(cx - tsz.x * 0.5, h - 12.0), t, 11, Color("f0d49a") if not disabled else Color("8a7865"))
 
 
 ## ── 3. 红砖熔炉：双坩埚炭火流道（投入源料 → 熔火槽/对调 → 炼出目标）────────────────
@@ -163,7 +163,7 @@ class SmeltFlowBridge extends Control:
 		size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 		swap_btn = Button.new()
-		swap_btn.text = ""
+		UI.set_copy(swap_btn, "")
 		ForgeCraftChrome._setup_craft_button(swap_btn)
 		swap_btn.custom_minimum_size = Vector2(32, 32)
 		swap_btn.set_anchors_preset(Control.PRESET_CENTER)
@@ -239,9 +239,9 @@ class SmeltFlowBridge extends Control:
 		var fh: Font = Typography.HEADING
 		var fc: Font = Typography.CAPTION
 		if fh != null:
-			draw_string(fh, Vector2(r.position.x + 52.0, r.position.y + 30.0), main_t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("faf0db") if enough else Color("f2a88a"))
+			Typography.draw_text(self, fh, Vector2(r.position.x + 52.0, r.position.y + 30.0), main_t, 14, Color("faf0db") if enough else Color("f2a88a"))
 		if fc != null:
-			draw_string(fc, Vector2(r.position.x + 52.0, r.position.y + 50.0), stock_t, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("cbb694") if enough else Color("e88e72"))
+			Typography.draw_text(self, fc, Vector2(r.position.x + 52.0, r.position.y + 50.0), stock_t, 11, Color("cbb694") if enough else Color("e88e72"))
 
 
 ## ── 4. 军械图卷案：上下木轴与蓝染轴头饰条 ─────────────────────────────────────────
@@ -352,8 +352,8 @@ class OilShelfBottleTile extends MotionGuard.HoverButton:
 			Typography.draw_centered_caption(self, Vector2(tag_r.get_center().x, tag_r.position.y + 16.0), tag_r.size.x - 8.0, fh, oil_name, 12, UI.INK)
 		if fc != null:
 			var st := "×%d" % stock if stock > 0 else "—"
-			var ssz := fc.get_string_size(st, HORIZONTAL_ALIGNMENT_CENTER, -1, 10)
-			draw_string(fc, Vector2(tag_r.get_center().x - ssz.x * 0.5, tag_r.position.y + 30.0), st, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UI.GREEN if stock > 0 else UI.MUTED)
+			var ssz := Typography.text_size(fc, st, 10)
+			Typography.draw_text(self, fc, Vector2(tag_r.get_center().x - ssz.x * 0.5, tag_r.position.y + 30.0), st, 10, UI.GREEN if stock > 0 else UI.MUTED)
 
 
 ## ── 6. 药油铜釜：双队军旗一键涂抹牌（带胜场圆珠 + 现熬直涂态）───────────────────────
@@ -395,10 +395,10 @@ class WarBannerOilTile extends MotionGuard.HoverButton:
 		var fc: Font = Typography.CAPTION
 		if fh != null:
 			var t_str := team_label + (GameText.forge_ui("forge_craft_chrome.draw.t_str") if is_locked else "")
-			draw_string(fh, Vector2(46.0, 24.0), t_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, UI.INK if not disabled else UI.MUTED)
+			Typography.draw_text(self, fh, Vector2(46.0, 24.0), t_str, 13, UI.INK if not disabled else UI.MUTED)
 		if fc != null:
 			var sub_c := UI.GREEN if has_oil else (UI.SEAL if is_brew_direct else UI.MUTED)
-			draw_string(fc, Vector2(46.0, 42.0), action_sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, sub_c)
+			Typography.draw_text(self, fc, Vector2(46.0, 42.0), action_sub, 11, sub_c)
 
 		# Victory-Charge Beads (● ● ●) on the right side
 		var pips := clampi(maxi(max_pips, charges), 3, 5)

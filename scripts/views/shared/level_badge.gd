@@ -1,6 +1,6 @@
 @tool
 extends HBoxContainer
-## Shared level badge. Only the camp dock opts into the two-tone crest.
+## Shared level badge. The camp dock and floating window share the two-tone crest.
 
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
@@ -21,6 +21,7 @@ var _sky_glyph := Control.new()
 var _sky_rim_col := Color("d8b882")
 var _sky_mode := false
 var _row := HBoxContainer.new()
+var _suffix_padding := StyleBoxEmpty.new()
 var _level := 1
 var _target_level := -1
 
@@ -43,18 +44,21 @@ func _init() -> void:
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_row.add_child(label)
-	stamp.text = Spacing.LEVEL_TAG
+	UI.set_copy(stamp, Spacing.LEVEL_TAG)
 	stamp.add_theme_font_override("font", Typography.level_font(true))
 	number.add_theme_font_override("font", Typography.level_font())
 	Typography.apply(suffix, &"caption")
+	suffix.add_theme_stylebox_override("normal", _suffix_padding)
 	set_number_size(14)
 	set_level(1)
 
 
 func set_number_size(px: int) -> void:
 	_row.add_theme_constant_override("separation", Typography.level_gap(px))
+	_suffix_padding.content_margin_left = Typography.field_gap(px) - Typography.inline_gap(px)
 	stamp.add_theme_font_size_override("font_size", Typography.level_tag_size(px))
 	number.add_theme_font_size_override("font_size", px)
+	_refresh_number_width()
 
 
 func set_ink(ink: Color) -> void:
@@ -86,23 +90,30 @@ func set_sky_mode(enabled: bool) -> void:
 func set_transition(current: int, target: int) -> void:
 	_level = maxi(0, current)
 	_target_level = maxi(0, target)
-	suffix.text = ""
+	UI.set_copy(suffix, "")
 	_refresh_level()
 
 
 func set_level(value: int, detail := "") -> void:
 	_level = maxi(0, value)
 	_target_level = -1
-	suffix.text = detail
+	UI.set_copy(suffix, detail)
 	_refresh_level()
 
 
 func _refresh_level() -> void:
 	var current := str(_level)
-	number.text = CopyFormat.arrow_step(current, str(_target_level)) if _target_level >= 0 and not _sky_mode else current
+	var formatted := CopyFormat.arrow_step(current, str(_target_level)) if _target_level >= 0 and not _sky_mode else current
+	UI.set_copy(number, formatted)
+	_refresh_number_width()
 	suffix.visible = not suffix.text.is_empty() and not _sky_mode
 	if _sky_mode:
 		_update_crest_level(_level)
+
+
+func _refresh_number_width() -> void:
+	var size := number.get_theme_font_size("font_size")
+	number.custom_minimum_size.x = ceilf(Typography.text_width(Typography.level_font(), number.text, size)) if _target_level >= 0 and not _sky_mode else 0.0
 
 
 func _update_crest_level(value: int) -> void:

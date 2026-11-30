@@ -217,7 +217,7 @@ func present(reward: Dictionary) -> void:
 	_receipt_key = JSON.stringify([seconds, entries])
 	var hours := seconds / 3600
 	var minutes := (seconds % 3600) / 60
-	duration.text = GameText.camp_ui("offline_receipt.present.duration_text") % [hours, minutes] if hours > 0 else (GameText.camp_ui("offline_receipt.present.duration_text_2") % [minutes, seconds % 60] if seconds >= 5 else GameText.camp_ui("offline_receipt.present"))
+	UI.set_copy(duration, GameText.camp_ui("offline_receipt.present.duration_text") % [hours, minutes] if hours > 0 else (GameText.camp_ui("offline_receipt.present.duration_text_2") % [minutes, seconds % 60] if seconds >= 5 else GameText.camp_ui("offline_receipt.present")))
 	var has_rewards := not entries.is_empty()
 	var has_rare := false
 	for e in entries:
@@ -227,14 +227,14 @@ func present(reward: Dictionary) -> void:
 	_bountiful = has_rewards and (seconds >= 4 * 3600 or has_rare)
 
 	# Keep status metadata updated for contracts/tests while hidden visually
-	status.text = GameText.camp_ui("offline_receipt.present.status_text") if has_rewards else GameText.camp_ui("offline_receipt.present.status_text_2")
+	UI.set_copy(status, GameText.camp_ui("offline_receipt.present.status_text") if has_rewards else GameText.camp_ui("offline_receipt.present.status_text_2"))
 	status.visible = false
 
 	# Restrained note: stay silent unless the 8-hour settlement cap was reached.
 	var capped := has_rewards and seconds >= Data.OFFLINE_CAP_SECONDS
-	note.text = GameText.camp_ui("offline_receipt.present.note_text") % CopyFormat.duration_words(Data.OFFLINE_CAP_SECONDS) if capped else ""
+	UI.set_copy(note, GameText.camp_ui("offline_receipt.present.note_text") % CopyFormat.duration_words(Data.OFFLINE_CAP_SECONDS) if capped else "")
 	note.visible = capped
-	$Empty/Message.text = GameText.camp_ui("offline_receipt.present.message_text")
+	UI.set_copy($Empty/Message, GameText.camp_ui("offline_receipt.present.message_text"))
 
 	if is_instance_valid(vignette):
 		vignette.custom_minimum_size.y = scene_crown_height()
@@ -247,8 +247,8 @@ func present(reward: Dictionary) -> void:
 	for card in cards.values():
 		card.hide()
 		card.rotation = 0.0
-	gold.text = "+0"
-	wood.text = "+0"
+	UI.set_copy(gold, "+0")
+	UI.set_copy(wood, "+0")
 	for index in entries.size():
 		var entry: Dictionary = entries[index]
 		var key := str(entry.id)
@@ -258,9 +258,9 @@ func present(reward: Dictionary) -> void:
 		var card: PanelContainer = cards[key]
 		rewards.move_child(card, index)
 		card.show()
-		card.get_node("Content/Caption/Name").text = str(entry.name)
+		UI.set_copy(card.get_node("Content/Caption/Name"), str(entry.name))
 		var amt_lbl: Label = card.get_node("Content/Amount")
-		amt_lbl.text = _entry_text(entry)
+		UI.set_copy(amt_lbl, _entry_text(entry))
 		UI.Typography.apply(amt_lbl, &"heading" if entries.size() > 6 else &"display")
 		if entries.size() > 6:
 			amt_lbl.add_theme_font_size_override("font_size", 15)
@@ -532,7 +532,7 @@ func play_intro() -> void:
 		card.self_modulate = Color(1, 1, 1, 0)
 		_card_sway_vel[key] = 0.16 if (index % 2 == 0) else -0.16
 		if not entry.has("raw"):
-			card.get_node("Content/Amount").text = "+0"
+			UI.set_copy(card.get_node("Content/Amount"), "+0")
 		_intro.tween_property(card, "self_modulate", Color.WHITE, 0.24).set_delay(index * 0.045)
 		if not entry.has("raw"):
 			_intro.tween_method(_count_amount.bind(entry), 0.0, 1.0, 0.64).set_delay(0.08 + index * 0.04).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
@@ -548,7 +548,7 @@ func _play_icon(icon: TextureRect) -> void:
 func _count_amount(progress: float, entry: Dictionary) -> void:
 	var total := int(entry.amount)
 	var amount := total if progress >= 1.0 else mini(total, maxi(0, roundi(float(total) * progress)))
-	cards[str(entry.id)].get_node("Content/Amount").text = "+" + _display_amount(amount)
+	UI.set_copy(cards[str(entry.id)].get_node("Content/Amount"), "+" + _display_amount(amount))
 
 
 func _intro_finished() -> void:
@@ -566,7 +566,7 @@ func finish_animation() -> void:
 			continue
 		var card: PanelContainer = cards[str(entry.id)]
 		card.self_modulate = Color.WHITE
-		card.get_node("Content/Amount").text = _entry_text(entry)
+		UI.set_copy(card.get_node("Content/Amount"), _entry_text(entry))
 
 
 func set_motion_enabled(enabled: bool) -> void:

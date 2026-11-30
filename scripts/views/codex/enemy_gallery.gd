@@ -1,4 +1,5 @@
 extends "res://scripts/views/shared/character_browser.gd"
+
 const CharacterRecords = preload("res://scripts/models/character_names.gd")
 const Facts = preload("res://scripts/views/codex/codex_fact_table.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
@@ -36,7 +37,7 @@ func _ready() -> void:
 	filter.item_selected.connect(_filter)
 	search.text_changed.connect(func(_text): _filter(filter.selected))
 	for entry in [["Humans", human_tab], ["Monsters", monster_tab]]:
-		entry[1].text = Library.CATEGORIES[entry[0]]
+		UI.set_copy(entry[1], Library.CATEGORIES[entry[0]])
 		entry[1].pressed.connect(set_category.bind(entry[0]))
 	for group in Library.CATEGORIES:
 		for role in library.roles(group):
@@ -82,7 +83,7 @@ func _filter(index: int) -> void:
 			index_view.prepare_card(library, id, true)
 			if first.is_empty():
 				first = id
-	count.text = "%d / %d" % [visible_count, library.roles(category).size()]
+	UI.set_copy(count, "%d / %d" % [visible_count, library.roles(category).size()])
 	empty.visible = first.is_empty()
 	set_has_results(not first.is_empty())
 	info_panel.visible = not first.is_empty()
@@ -100,8 +101,8 @@ func select(id: String) -> void:
 	var changed := current_selection != id
 	selected = id
 	_last_selection[category] = id
-	title.text = library.title(id)
-	subtitle.text = CopyFormat.meta(library.group_title(id), library.entries[id].name)
+	UI.set_copy(title, library.title(id))
+	UI.set_copy(subtitle, CopyFormat.meta(library.group_title(id), library.entries[id].name))
 	show_character(library, id, true)
 	# A matching search must preserve the chosen action and reading position.
 	# Empty results pause the preview, so restore the user's playback preference.
@@ -120,16 +121,16 @@ func set_enemy_details(values: Dictionary) -> void:
 func _refresh_details() -> void:
 	var data: Dictionary = enemy_details.get(selected, {})
 	var profile: Dictionary = almanac.get(selected, {})
-	story.text = str(profile.get("story", ""))
+	UI.set_copy(story, str(profile.get("story", "")))
 	role_badge.hide()
 	var signature_index := _signature_index()
 	signature_play.disabled = signature_index < 0
-	signature_play.text = GameText.codex_ui("enemy_gallery.refresh_details.signature_play_text")
+	UI.set_copy(signature_play, GameText.codex_ui("enemy_gallery.refresh_details.signature_play_text"))
 	if signature_index < 0:
-		signature_play.text = GameText.codex_ui("enemy_gallery.refresh_details.signature_play_text_2")
+		UI.set_copy(signature_play, GameText.codex_ui("enemy_gallery.refresh_details.signature_play_text_2"))
 
 	var position := library.roles(category).find(library.entries.get(selected, {})) + 1
-	entry_number.text = GameText.codex_ui("enemy_gallery.refresh_details.entry_number_text") % [Library.CATEGORIES[category], position]
+	UI.set_copy(entry_number, GameText.codex_ui("enemy_gallery.refresh_details.entry_number_text") % [Library.CATEGORIES[category], position])
 	var attributes: Dictionary = data.get("attributes", {})
 	if attributes.is_empty() and library.entries.has(selected):
 		attributes = {

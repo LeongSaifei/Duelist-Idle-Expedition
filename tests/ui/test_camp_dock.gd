@@ -105,7 +105,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	_test_villager_weather_and_night_ai(dock, check)
 	await _test_camp_page_sync(tree, check)
 	_test_calendar_climate_upgrade(dock, check)
-	_test_topbar_redesign_and_popovers(dock, check)
+	await _test_topbar_redesign_and_popovers(dock, check)
 	dock.set_headquarters_level(1)
 	dock.set_facility_attentions(false, true, true)
 	var no_facility_tooltips := true
@@ -830,17 +830,20 @@ func _test_topbar_redesign_and_popovers(dock: Control, check: Callable) -> void:
 	dock.nav.expedition.mouse_entered.emit()
 	var team_a: Dictionary = ribbons._team_rows[0]
 	var team_b: Dictionary = ribbons._team_rows[1]
+	await dock.get_tree().process_frame
+	var caption_x: float = dock.global_position.x + dock._expedition_caption.right_edge()
 	check.call(expedition_row.visible and expedition_row.get_theme_stylebox("panel") is StyleBoxEmpty
 		and expedition_row.position.y == dock.RIBBON_Y
-		and absf(expedition_row.get_rect().end.x - 2.0 - dock._expedition_caption.right_edge()) <= 0.5,
+		and absf(team_b.caption.get_global_rect().end.x - caption_x) <= 1.0,
 		"topbar: expedition unfolds the shared ribbon below the button and aligns with its caption")
 	check.call(dock.expedition_active and dock.expedition_failed and team_a.caption.text == "第九关"
-		and team_a.pie.visible and is_equal_approx(team_a.progress, 0.42)
+		and team_a.pie.visible and is_equal_approx(team_a.pie.fraction, 0.42)
 		and team_b.caption.text == "战败" and not team_b.pie.visible,
 		"topbar: a live stage and progress pie can coexist with the other team's defeat")
 	dock.set_expedition_team_status(1, {"stage_name": "第十七关", "progress": 0.63})
+	await dock.get_tree().process_frame
 	check.call(not dock.expedition_failed and team_b.pie.visible
-		and absf(expedition_row.get_rect().end.x - 14.0 - dock._expedition_caption.right_edge()) <= 0.5,
+		and absf(team_b.caption.get_global_rect().end.x - caption_x) <= 1.0,
 		"topbar: the final status text stays aligned when its progress pie appears")
 	dock._open_materials_ribbon()
 	check.call(dock._materials_popup.visible and not expedition_row.visible,

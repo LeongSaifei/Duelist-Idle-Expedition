@@ -1,4 +1,5 @@
 extends RefCounted
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 ## Reusable battle HUD controls.
 
@@ -306,9 +307,9 @@ class AllyToken extends Button:
 		# 角色短名（居中于立绘下方）
 		var name_font := UI.Typography.CAPTION
 		var shown_name := _display_name.left(4) if _display_name.length() > 4 else _display_name
-		var nw := name_font.get_string_size(shown_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+		var nw := UI.Typography.text_width(name_font, shown_name, 10)
 		var name_col := UI.INK if alive else Color("7b7063")
-		_overlay.draw_string(name_font, Vector2(roundf((w - nw) * 0.5), 52.5), shown_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, name_col)
+		UI.Typography.draw_text(_overlay, name_font, Vector2(roundf((w - nw) * 0.5), 52.5), shown_name, 10, name_col)
 
 		# 5px 血条（含淡金削血残影）
 		var bar := Rect2(4.0, 56.0, w - 8.0, 5.0)
@@ -327,8 +328,8 @@ class AllyToken extends Button:
 		# 血量数字（底行等宽清晰读数）
 		var hp_txt := ("%d/%d" % [_hp_val, _max_hp_val]) if alive else GameText.battle_ui("expedition_hud_widgets.draw_overlay.hp_txt")
 		var hp_col := (Color("a83b2b") if ratio <= 0.25 else UI.MUTED) if alive else UI.SEAL
-		var hw := name_font.get_string_size(hp_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
-		_overlay.draw_string(name_font, Vector2(roundf((w - hw) * 0.5), 71.0), hp_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, hp_col)
+		var hw := UI.Typography.text_width(name_font, hp_txt, 9)
+		UI.Typography.draw_text(_overlay, name_font, Vector2(roundf((w - hw) * 0.5), 71.0), hp_txt, 9, hp_col)
 
 		# 受击瞬红闪反馈
 		if _hit_flash > 0.0:
@@ -421,7 +422,7 @@ class UnitInspectCard extends PanelContainer:
 
 		var head := HBoxContainer.new()
 		head.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		head.add_theme_constant_override("separation", 6)
+		head.add_theme_constant_override("separation", UI.Typography.field_gap(13))
 		col.add_child(head)
 
 		_name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -463,12 +464,12 @@ class UnitInspectCard extends PanelContainer:
 		var stats := HBoxContainer.new()
 		stats.name = "CombatStats"
 		stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		stats.add_theme_constant_override("separation", 8)
+		stats.add_theme_constant_override("separation", UI.Typography.field_gap(11))
 		col.add_child(stats)
 		for symbol in ["weapon", "combat/range", "speed"]:
 			var entry := HBoxContainer.new()
 			entry.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			entry.add_theme_constant_override("separation", 3)
+			entry.add_theme_constant_override("separation", UI.Typography.inline_gap(11))
 			entry.add_child(UI.icon_rect(symbol, 14))
 			var value := Label.new()
 			_style_stat_value(value)
@@ -476,7 +477,7 @@ class UnitInspectCard extends PanelContainer:
 			stats.add_child(entry)
 			_stat_values.append(value)
 		_style_stat_value(_splash_label)
-		_splash_label.text = GameText.battle_ui("expedition_hud_widgets.update_unit_4")
+		UI.set_copy(_splash_label, GameText.battle_ui("expedition_hud_widgets.update_unit_4"))
 		stats.add_child(_splash_label)
 
 	func _style_stat_value(label: Label) -> void:
@@ -490,7 +491,7 @@ class UnitInspectCard extends PanelContainer:
 		var label := _stat_values[index]
 		label.get_parent().visible = not value.is_empty()
 		if label.text != value:
-			label.text = value
+			UI.set_copy(label, value)
 			label.accessibility_name = "%s %s" % [caption, value]
 
 	func _draw_card_bg() -> void:
@@ -546,7 +547,7 @@ class UnitInspectCard extends PanelContainer:
 			_visual_id = next_vis
 			_actor.set_visual(_library, next_vis)
 		_actor.modulate = Color.WHITE if _alive else Color(0.56, 0.52, 0.48, 0.65)
-		_name_label.text = display_name
+		UI.set_copy(_name_label, display_name)
 		var cid := str(unit.get("class_id", "warrior"))
 		var class_cn := String(CLASS_CN.get(cid, cid))
 		var lv := int(unit.get("level", 0))
@@ -559,12 +560,12 @@ class UnitInspectCard extends PanelContainer:
 			if _level_badge.visible:
 				_level_badge.set_level(lv, job)
 			else:
-				_role_label.text = job
+				UI.set_copy(_role_label, job)
 		elif _is_boss:
-			_role_label.text = GameText.battle_ui("expedition_hud_widgets.update_unit.role_label_text")
+			UI.set_copy(_role_label, GameText.battle_ui("expedition_hud_widgets.update_unit.role_label_text"))
 		else:
-			_role_label.text = GameText.battle_ui("expedition_hud_widgets.update_unit.role_label_text_2") % class_cn
-		_hp_num.text = ("%d / %d" % [roundi(hp), roundi(max_hp)]) if _alive else GameText.battle_ui("expedition_hud_widgets.draw_overlay.hp_txt")
+			UI.set_copy(_role_label, GameText.battle_ui("expedition_hud_widgets.update_unit.role_label_text_2") % class_cn)
+		UI.set_copy(_hp_num, CopyFormat.ratio(roundi(hp), roundi(max_hp)) if _alive else GameText.battle_ui("expedition_hud_widgets.draw_overlay.hp_txt"))
 		_hp_num.add_theme_color_override("font_color", UI.SEAL if (not _alive or (_team == "red" and _hp_ratio <= 0.25)) else UI.INK)
 		var dmg := float(unit.get("damage", 0.0))
 		var rng := float(unit.get("range", 0.0))

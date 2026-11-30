@@ -137,7 +137,7 @@ class HeroTile extends PanelContainer:
 
 		var cost_lbl := Label.new()
 		cost_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		cost_lbl.text = GameText.battle_ui("expedition_dual_roster.init.cost_lbl_text") % int(entry.get("cost", 1))
+		UI.set_copy(cost_lbl, GameText.battle_ui("expedition_dual_roster.init.cost_lbl_text") % int(entry.get("cost", 1)))
 		UI.Typography.apply(cost_lbl, &"caption")
 		cost_lbl.add_theme_font_size_override("font_size", 9)
 		cost_lbl.add_theme_color_override("font_color", Color("8f6328"))
@@ -170,7 +170,7 @@ class HeroTile extends PanelContainer:
 		# 角色名 + 职业（无任何底部按钮，版面清朗如木刻将棋）
 		var name_lbl := Label.new()
 		name_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		name_lbl.text = String(entry.get("name", hero_id))
+		UI.set_copy(name_lbl, String(entry.get("name", hero_id)))
 		name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		name_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		UI.Typography.apply(name_lbl, &"heading")
@@ -180,7 +180,7 @@ class HeroTile extends PanelContainer:
 
 		var job_lbl := Label.new()
 		job_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		job_lbl.text = String(entry.get("job", ""))
+		UI.set_copy(job_lbl, String(entry.get("job", "")))
 		job_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		UI.Typography.apply(job_lbl, &"caption")
 		job_lbl.add_theme_font_size_override("font_size", 9)
@@ -228,10 +228,10 @@ class HeroTile extends PanelContainer:
 		if _can_accept_drop and team_index < 0:
 			return
 		var cue := GameText.battle_ui("expedition_dual_roster.draw_drop_overlay.cue") if _can_accept_drop else GameText.battle_ui("expedition_dual_roster.draw_drop_overlay.cue_2")
-		var cw := UI.Typography.CAPTION.get_string_size(cue, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+		var cw := UI.Typography.text_width(UI.Typography.CAPTION, cue, 10)
 		var pill := Rect2(roundf((s.x - cw - 10.0) * 0.5), roundf(s.y * 0.36), cw + 10.0, 16.0)
 		_drop_overlay.draw_rect(pill, Color("261d15", 0.86))
-		_drop_overlay.draw_string(UI.Typography.CAPTION, Vector2(pill.position.x + 5.0, pill.position.y + 12.0), cue, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("fff3d4"))
+		UI.Typography.draw_text(_drop_overlay, UI.Typography.CAPTION, Vector2(pill.position.x + 5.0, pill.position.y + 12.0), cue, 10, Color("fff3d4"))
 
 	func _clear_drop() -> void:
 		if _drop_hovered:
@@ -321,12 +321,12 @@ class EmptySlotTile extends PanelContainer:
 		if unlocked:
 			_overlay.draw_rect(Rect2(8.0, 8.0, s.x - 16.0, 1.0), Color(0.36, 0.28, 0.18, 0.14))
 			_overlay.draw_rect(Rect2(8.0, s.y - 9.0, s.x - 16.0, 1.0), Color(0.36, 0.28, 0.18, 0.14))
-			var nw := UI.Typography.DISPLAY.get_string_size(num, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
-			_overlay.draw_string(UI.Typography.DISPLAY, Vector2(roundf(cx - nw * 0.5), cy + 6.0), num, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("9a886f", 0.50))
+			var nw := UI.Typography.text_width(UI.Typography.DISPLAY, num, 17)
+			UI.Typography.draw_text(_overlay, UI.Typography.DISPLAY, Vector2(roundf(cx - nw * 0.5), cy + 6.0), num, 17, Color("9a886f", 0.50))
 		else:
 			var lock_txt := GameText.battle_ui("expedition_dual_roster.draw_slot.lock_txt")
-			var lw := UI.Typography.CAPTION.get_string_size(lock_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-			_overlay.draw_string(UI.Typography.CAPTION, Vector2(roundf(cx - lw * 0.5), cy + 4.0), lock_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("988c7b", 0.58))
+			var lw := UI.Typography.text_width(UI.Typography.CAPTION, lock_txt, 10)
+			UI.Typography.draw_text(_overlay, UI.Typography.CAPTION, Vector2(roundf(cx - lw * 0.5), cy + 4.0), lock_txt, 10, Color("988c7b", 0.58))
 		if _drop_hovered:
 			var col: Color = TEAM_COLORS[team_index] if _can_accept else Color("c45440")
 			_overlay.draw_rect(Rect2(Vector2.ZERO, s), Color(col.r, col.g, col.b, 0.20))
@@ -436,7 +436,7 @@ func _build() -> void:
 	root_col.add_child(head_row)
 
 	var title_lbl := Label.new()
-	title_lbl.text = GameText.battle_ui("expedition_formation_presenter.build_team_picker.roster_pack")
+	UI.set_copy(title_lbl, GameText.battle_ui("expedition_formation_presenter.build_team_picker.roster_pack"))
 	UI.Typography.apply(title_lbl, &"display")
 	title_lbl.add_theme_font_size_override("font_size", 19)
 	title_lbl.add_theme_color_override("font_color", UI.INK)
@@ -456,7 +456,7 @@ func _build() -> void:
 
 	swap_button = Button.new()
 	swap_button.name = "DualRosterSwapButton"
-	swap_button.text = GameText.battle_ui("expedition_dual_roster.build.swap_button_text")
+	UI.set_copy(swap_button, GameText.battle_ui("expedition_dual_roster.build.swap_button_text"))
 	swap_button.custom_minimum_size = Vector2(74, 26)
 	swap_button.focus_mode = Control.FOCUS_NONE
 	swap_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -539,7 +539,7 @@ func _build() -> void:
 			banner.add_theme_stylebox_override(state, highlight)
 		banner.custom_minimum_size.y = 24.0
 		UI.button_icon(banner, "expedition/team_a" if t_idx == 0 else "expedition/team_b", 20, &"light")
-		banner.add_theme_constant_override("h_separation", 5)
+		banner.add_theme_constant_override("h_separation", UI.Typography.inline_gap(14))
 		banner.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		banner.pressed.connect(func():
 			sound_requested.emit("paper", -17.0)
@@ -621,7 +621,7 @@ func _build() -> void:
 	rcol.add_child(rhead)
 
 	var rtitle := Label.new()
-	rtitle.text = Glossary.RESERVE_SEAT
+	UI.set_copy(rtitle, Glossary.RESERVE_SEAT)
 	UI.Typography.apply(rtitle, &"heading")
 	rtitle.add_theme_font_size_override("font_size", 13)
 	rtitle.add_theme_color_override("font_color", UI.INK)
@@ -656,7 +656,7 @@ func _build() -> void:
 	reserve_scroller.add_child(reserve_row)
 
 	reserve_empty_label = Label.new()
-	reserve_empty_label.text = GameText.battle_ui("expedition_dual_roster.build.reserve_empty_label_text")
+	UI.set_copy(reserve_empty_label, GameText.battle_ui("expedition_dual_roster.build.reserve_empty_label_text"))
 	reserve_empty_label.custom_minimum_size.y = reserve_scroller.custom_minimum_size.y
 	reserve_empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	reserve_empty_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -713,7 +713,7 @@ func close() -> void:
 func show_feedback(text: String) -> void:
 	if feedback_label == null or text.is_empty():
 		return
-	feedback_label.text = text
+	UI.set_copy(feedback_label, text)
 	feedback_label.visible = true
 	feedback_label.modulate.a = 1.0
 	if _feedback_tween != null:
@@ -776,9 +776,9 @@ func present(projection: Dictionary, selected_team: int) -> void:
 				total_power += int((members[sid] as Dictionary).get("power", 0))
 		camp_lock_overlays[t].visible = team_locked[t]
 		var labels := camp_meta_labels[t]
-		labels[0].text = "%d/%d" % [ids.size(), cap]
-		labels[1].text = GameText.battle_ui("expedition_dual_roster.present.cost") % [team_costs[t], budget]
-		labels[2].text = GameText.battle_ui("expedition_dual_roster.present.power") % total_power
+		UI.set_copy(labels[0], "%d/%d" % [ids.size(), cap])
+		UI.set_copy(labels[1], GameText.battle_ui("expedition_dual_roster.present.cost") % [team_costs[t], budget])
+		UI.set_copy(labels[2], GameText.battle_ui("expedition_dual_roster.present.power") % total_power)
 
 		var srow := camp_slots_rows[t]
 		for child in srow.get_children():
@@ -834,7 +834,7 @@ func present(projection: Dictionary, selected_team: int) -> void:
 		reserve_row.add_child(tile)
 	reserve_empty_label.visible = reserve_entries.is_empty()
 	reserve_scroller.visible = not reserve_empty_label.visible
-	reserve_count_label.text = (GameText.battle_ui("expedition_dual_roster.present.reserve_count_label_text") % reserve_entries.size()) if not reserve_entries.is_empty() else ""
+	UI.set_copy(reserve_count_label, (GameText.battle_ui("expedition_dual_roster.present.reserve_count_label_text") % reserve_entries.size()) if not reserve_entries.is_empty() else "")
 
 
 func present_team_status(team: int, snapshot: Dictionary) -> void:
@@ -845,7 +845,7 @@ func present_team_status(team: int, snapshot: Dictionary) -> void:
 	var banner := camp_banners[team]
 	if banner.text == caption:
 		return
-	banner.text = caption
+	UI.set_copy(banner, caption)
 	banner.accessibility_name = CopyFormat.meta(Glossary.team_name(team), caption) if not caption.is_empty() else Glossary.team_name(team)
 	var ink := UI.SEAL if kind == TeamStatus.Kind.FAILED else TEAM_COLORS[team]
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
@@ -1122,10 +1122,10 @@ func _draw_camp_drag_guide(ov: Control, team_idx: int) -> void:
 		return
 	var tag := String(check.get("reason", ""))
 	if not tag.is_empty():
-		var tw := UI.Typography.CAPTION.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+		var tw := UI.Typography.text_width(UI.Typography.CAPTION, tag, 10)
 		var pr := Rect2(roundf((s.x - tw - 14.0) * 0.5), s.y - 22.0, tw + 14.0, 17.0)
 		ov.draw_rect(pr, Color("3b3128", 0.82))
-		ov.draw_string(UI.Typography.CAPTION, Vector2(pr.position.x + 7.0, pr.position.y + 12.5), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("fff6e0"))
+		UI.Typography.draw_text(ov, UI.Typography.CAPTION, Vector2(pr.position.x + 7.0, pr.position.y + 12.5), tag, 10, Color("fff6e0"))
 
 
 func _draw_reserve_drag_guide() -> void:
@@ -1140,7 +1140,7 @@ func _draw_reserve_drag_guide() -> void:
 		return
 	var tag := String(check.get("reason", ""))
 	if not tag.is_empty():
-		var tw := UI.Typography.CAPTION.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+		var tw := UI.Typography.text_width(UI.Typography.CAPTION, tag, 10)
 		var pr := Rect2(roundf((s.x - tw - 14.0) * 0.5), s.y - 22.0, tw + 14.0, 17.0)
 		reserve_drop_overlay.draw_rect(pr, Color("3c3024", 0.85))
-		reserve_drop_overlay.draw_string(UI.Typography.CAPTION, Vector2(pr.position.x + 7.0, pr.position.y + 12.5), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("fff5dc"))
+		UI.Typography.draw_text(reserve_drop_overlay, UI.Typography.CAPTION, Vector2(pr.position.x + 7.0, pr.position.y + 12.5), tag, 10, Color("fff5dc"))

@@ -232,7 +232,7 @@ flowchart LR
    ```
 2. **成长与装备数据 `presentation.members[selected_hero]`（传递给 `present_growth(data, gold, camp_at_max)`）**：
    - `owned: bool`、`unlocked: bool`、`unlock_text: String`、`unlock_hint: String`
-   - `hero: {id, name, job, role, skill, detail}`
+   - `hero: {id, name, job, skill, detail}`
    - `member: {id, level, gear}`、`display_member: {id, level, gear}`
    - `stats: {hp, atk, def, interval}`、`level_growth`、`gear_growth`
    - `talent: {hp, atk, spd}`（倍率，如 `1.0`、`0.97`、`1.14`）、`talent_tiers: {hp, atk, spd}`

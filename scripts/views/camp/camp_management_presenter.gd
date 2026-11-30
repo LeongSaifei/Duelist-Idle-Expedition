@@ -99,7 +99,7 @@ static func _present_costs(host: Control, snapshot: Dictionary, capped: bool) ->
 				costs.add_child(chip)
 			chip.show()
 			var label: Label = chip.get_child(1)
-			label.text = host._number(amount)
+			UI.set_copy(label, host._number(amount))
 			var gap := maxi(0, amount - stock)
 			label.add_theme_color_override("font_color", ESTATE_ALERT if gap > 0 else ESTATE_IVORY)
 			ResourceTooltip.set_shortages(chip, {key: gap})
@@ -139,7 +139,7 @@ static func _present_capacity(host: Control, snapshot: Dictionary, capped := fal
 	else:
 		host.training_badge.set_level(int(snapshot.level_cap))
 	for key in capacity:
-		host.capacity_grid.get_node(key + "/Body/Value").text = capacity[key]
+		UI.set_copy(host.capacity_grid.get_node(key + "/Body/Value"), capacity[key])
 	host.capacity_grid.get_node("Training/Body/Value").add_theme_color_override("font_color", ESTATE_GOLD if rising.Training else ESTATE_IVORY)
 	var limits := {
 		"Party": [snapshot.party.size(), snapshot.party_limit, "party_next_camp"],
@@ -166,7 +166,7 @@ static func _present_visitors_status(host: Control, snapshot: Dictionary) -> voi
 	host._roster_full = full
 	var next_level := int(snapshot.get("roster_next_camp", -1))
 	if host.roster_cap_plaque != null:
-		host.roster_cap_plaque.text = str(count) + "/" + str(limit) + (" ›" if full else "")
+		UI.set_copy(host.roster_cap_plaque, str(count) + "/" + str(limit) + (" ›" if full else ""))
 		host.roster_cap_plaque.disabled = not full
 		host.roster_cap_plaque.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if full else Control.CURSOR_ARROW
 	# Keep hidden backing label synced cleanly for any tooling/inspection
@@ -227,9 +227,9 @@ static func present_materials(host: Control, snapshot: Dictionary) -> void:
 	var gold_tick := int(camp.get("gold_per_tick", 0))
 	var period := maxi(1, int(camp.get("period", 30)))
 	if host.gold_plaque != null:
-		host.gold_plaque.get_node("Body/Heading/Amount").text = ResourceText.compact_amount(gold_stock)
+		UI.set_copy(host.gold_plaque.get_node("Body/Heading/Amount"), ResourceText.compact_amount(gold_stock))
 		var g_rate: Label = host.gold_plaque.get_node("Body/Rate")
-		g_rate.text = GameText.camp_ui("camp_management_presenter.present_materials.g_rate_text") % [gold_tick, period]
+		UI.set_copy(g_rate, GameText.camp_ui("camp_management_presenter.present_materials.g_rate_text") % [gold_tick, period])
 		_style_bay_plaque(host, host.gold_plaque, false)
 
 	# 2. Update the 7 material bay wooden tally plaques inside `materials` (all 6 Data.MATERIALS + metal)
@@ -268,12 +268,12 @@ static func present_materials(host: Control, snapshot: Dictionary) -> void:
 		var income_val := int(entry.income)
 		var inactive := id != "metal" and id != "wood" and income_val <= 0 and amount_val <= 0
 		var amount: Label = tile.get_node("Body/Heading/Amount")
-		amount.text = ResourceText.compact_amount(amount_val) + " / %d" % int(entry.cap) if id == "metal" else ResourceText.compact_amount(amount_val)
+		UI.set_copy(amount, ResourceText.compact_amount(amount_val) + " / %d" % int(entry.cap) if id == "metal" else ResourceText.compact_amount(amount_val))
 		var rate: Label = tile.get_node("Body/Rate")
 		if id == "metal":
-			rate.text = GameText.camp_ui("camp_management_presenter.present_materials.rate_text") if amount_val >= int(entry.cap) else GameText.camp_ui("camp_management_presenter.present_materials") % (float(entry.remaining) / 60.0) if int(entry.remaining) >= 60 else GameText.camp_ui("camp_management_presenter.present_materials_2") % int(entry.remaining)
+			UI.set_copy(rate, GameText.camp_ui("camp_management_presenter.present_materials.rate_text") if amount_val >= int(entry.cap) else GameText.camp_ui("camp_management_presenter.present_materials") % (float(entry.remaining) / 60.0) if int(entry.remaining) >= 60 else GameText.camp_ui("camp_management_presenter.present_materials_2") % int(entry.remaining))
 		else:
-			rate.text = GameText.camp_ui("camp_management_presenter.present_materials.g_rate_text") % [income_val, int(entry.period)] if income_val > 0 else "—"
+			UI.set_copy(rate, GameText.camp_ui("camp_management_presenter.present_materials.g_rate_text") % [income_val, int(entry.period)] if income_val > 0 else "—")
 			rate.mouse_filter = Control.MOUSE_FILTER_PASS
 		_style_bay_plaque(host, tile, inactive)
 		if id == "metal" and amount_val >= int(entry.cap):
@@ -305,7 +305,7 @@ static func _sync_storehouse_bay_hover(host: Control, focused: String) -> void:
 		if bool(tile.get_meta("dim_inactive", false)):
 			var rate: Label = tile.get_node_or_null("Body/Rate")
 			if rate != null:
-				rate.text = GameText.camp_ui("camp_management_presenter.sync_storehouse_bay_hover.rate_text") if is_hov else "—"
+				UI.set_copy(rate, GameText.camp_ui("camp_management_presenter.sync_storehouse_bay_hover.rate_text") if is_hov else "—")
 				rate.add_theme_color_override("font_color", Color("f2ca7e") if is_hov else Color("8a7c68"))
 			if is_hov:
 				tile.add_theme_stylebox_override("panel", UI.padded_ornament("3f2d1ee8", "8c6645", 9.0, 4.0, "panel", false, "wood_plaque"))
@@ -356,7 +356,7 @@ static func _create_bay_plaque(host: Control, id: String, title: String) -> Pane
 
 	var name_lbl := Label.new()
 	name_lbl.name = "Name"
-	name_lbl.text = title
+	UI.set_copy(name_lbl, title)
 	name_lbl.theme_type_variation = "CaptionLabel"
 	name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heading.add_child(name_lbl)
@@ -424,11 +424,11 @@ static func _refresh_ledger_popover(host: Control) -> void:
 		var hrs := secs / 3600
 		var mins := (secs % 3600) / 60
 		var dur := GameText.camp_ui("camp_management_presenter.refresh_ledger_popover.dur") % [hrs, mins] if hrs > 0 else GameText.camp_ui("camp_management_presenter.refresh_ledger_popover.dur_2") % [mins, secs % 60]
-		host.ledger_summary_label.text = GameText.camp_ui("camp_management_presenter.refresh_ledger_popover.host_ledger_summary_label_text") % dur
+		UI.set_copy(host.ledger_summary_label, GameText.camp_ui("camp_management_presenter.refresh_ledger_popover.host_ledger_summary_label_text") % dur)
 		for it in items:
 			host.ledger_entries_box.add_child(_ledger_row(host, it[0], it[1], it[2]))
 	else:
-		host.ledger_summary_label.text = GameText.camp_ui("camp_management_presenter.refresh_ledger_popover.host_ledger_summary_label_text_2")
+		UI.set_copy(host.ledger_summary_label, GameText.camp_ui("camp_management_presenter.refresh_ledger_popover.host_ledger_summary_label_text_2"))
 		host.ledger_entries_box.add_child(_ledger_row(host, "coin", GameText.camp_ui("camp_management_presenter.refresh_ledger_popover"), GameText.camp_ui("camp_management_presenter.refresh_ledger_popover_2") % host._number(gold_hr)))
 		host.ledger_entries_box.add_child(_ledger_row(host, "wood", GameText.camp_ui("camp_management_presenter.refresh_ledger_popover_3"), GameText.camp_ui("camp_management_presenter.refresh_ledger_popover_2") % host._number(wood_hr)))
 		for row in host._full_snapshot.get("material_rows", []):
@@ -447,13 +447,13 @@ static func _ledger_row(host: Control, icon_key: String, title: String, value: S
 	slot.add_child(row)
 	row.add_child(UI.icon_rect(icon_key, 16))
 	var name_l := Label.new()
-	name_l.text = title
+	UI.set_copy(name_l, title)
 	name_l.theme_type_variation = "CaptionLabel"
 	name_l.add_theme_color_override("font_color", ESTATE_SAND)
 	name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(name_l)
 	var val_l := Label.new()
-	val_l.text = value
+	UI.set_copy(val_l, value)
 	val_l.theme_type_variation = "SectionLabel"
 	val_l.add_theme_color_override("font_color", ESTATE_IVORY)
 	row.add_child(val_l)

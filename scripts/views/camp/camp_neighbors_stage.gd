@@ -885,12 +885,12 @@ func _draw_front_overlay() -> void:
 				ov.draw_rect(Rect2(fx, fy + 1.0, 18.0, 16.0), Color("eae3d3d8"))
 				ov.draw_rect(Rect2(fx + 2.0, fy, 14.0, 2.0), Color("4a6480", 0.82))
 				if font != null:
-					ov.draw_string(font, Vector2(fx + 4.0, fy + 13.0), GameText.npc_interactions("camp_neighbors_stage.draw_front_overlay"), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("3c526b"))
+					Typography.draw_text(ov, font, Vector2(fx + 4.0, fy + 13.0), GameText.npc_interactions("camp_neighbors_stage.draw_front_overlay"), 10, Color("3c526b"))
 
 		# Restrained dark-walnut name footplate ONLY on hover or selection
 		if (id == hovered_id or id == selected_id) and font != null:
 			var nm := String(info.get("name", ""))
-			var tw := font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+			var tw := Typography.text_width(font, nm, 11)
 			var pw := tw + 14.0
 			var ph := 18.0
 			var pr := Rect2(roundf(foot.x - pw * 0.5), roundf(foot.y + 4.0), pw, ph)
@@ -898,7 +898,7 @@ func _draw_front_overlay() -> void:
 			ov.draw_rect(pr, WOOD_DARK if id == selected_id else WOOD_DEEP)
 			if id == selected_id:
 				ov.draw_rect(Rect2(pr.position.x, pr.end.y - 2.0, pr.size.x, 2.0), GOLD)
-			ov.draw_string(font, Vector2(pr.position.x + 7.0, pr.position.y + 13.0), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, IVORY)
+			Typography.draw_text(ov, font, Vector2(pr.position.x + 7.0, pr.position.y + 13.0), nm, 11, IVORY)
 
 	# 2. Interaction particles (hearts, sparks, steam, petals)
 	for pt in _particles:
@@ -1037,8 +1037,8 @@ func _draw_shoji_door_hover(ov: Control, font: Font, side: String, ajar: float) 
 		ov.draw_rect(Rect2(sx + 4.0, sy + 2.0, slip_w - 8.0, 1.5), Color(0.70, 0.26, 0.19, 0.78 * a))
 		for ci in range(lbl.length()):
 			var ch := lbl.substr(ci, 1)
-			var cw := font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-			ov.draw_string(font, Vector2(floorf(sx + (slip_w - cw) * 0.5), sy + 20.0 + float(ci) * 16.0), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.20, 0.16, 0.12, a))
+			var cw := Typography.text_width(font, ch, 12)
+			Typography.draw_text(ov, font, Vector2(floorf(sx + (slip_w - cw) * 0.5), sy + 20.0 + float(ci) * 16.0), ch, 12, Color(0.20, 0.16, 0.12, a))
 
 
 func _draw_veranda_occasion_decor(ov: Control) -> void:

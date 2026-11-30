@@ -91,7 +91,7 @@ func _test_copy_term_references() -> void:
 	var rich := ResourceText.new()
 	root.add_child(rich)
 	rich.set_description(icon_line)
-	check(rich.get_parsed_text().begins_with("奖励 ") and rich.get_parsed_text().ends_with(" 2")
+	check(rich.get_parsed_text().begins_with("奖励 ") and rich.get_parsed_text().replace(UI.Typography.KEEP_TOGETHER, "").ends_with(" 2")
 		and not rich.get_parsed_text().contains("[[icon:") and rich.tooltip_text.is_empty(),
 		"rich descriptions render inline resource icons without a hover popup")
 	rich.free()
@@ -893,6 +893,19 @@ func _test_engineering_primitives_and_hygiene() -> void:
 
 	# Unified Typography single source
 	check(UI.Typography.PLAQUE != null and UI.Typography.NUMERAL_SERIF != null, "Typography exposes PLAQUE and NUMERAL_SERIF masters")
+	var capped_level := CopyFormat.level_with_cap(10, 10)
+	var level_font := UI.Typography.level_font()
+	var current_width := level_font.get_string_size("10", HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+	var fraction_width := level_font.get_string_size("10/10", HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+	var expected_width := UI.Typography.level_width(10, 11) - current_width + fraction_width
+	check(capped_level == "Lv 10/10" and is_equal_approx(UI.Typography.text_width(UI.Typography.CAPTION, capped_level, 11), expected_width), "capped level measures both numbers and the slash in the shared level font")
+	var theme := UI.create()
+	for variation: StringName in [&"CaptionQuietButton", &"QuietButton", &"UtilityButton", &"CheckButton"]:
+		var normal := theme.get_stylebox(&"normal", variation)
+		var hover := theme.get_stylebox(&"hover", variation)
+		check(normal.get_margin(SIDE_LEFT) == hover.get_margin(SIDE_LEFT)
+			and normal.get_margin(SIDE_RIGHT) == hover.get_margin(SIDE_RIGHT),
+			"%s reserves the same text width before and during hover" % variation)
 
 	# UI.make_box lightweight factory
 	var box := UI.make_box(Color("faf4e6"), Color("927858"), 4, 1, 10.0, 6.0)
@@ -1001,6 +1014,9 @@ func _test_historical_save_fixtures() -> void:
 		var label := "v%d save fixture" % version
 		check(not restored.is_empty(), label + " loads through SaveStore")
 		if not restored.is_empty():
+			if version <= 6:
+				check(restored.slots.cleric.visual == "Humans/Knight/Paladin" and restored.slots.cleric.archetype == "knight",
+					label + " preserves the implicit Paladin identity under his current job")
 			check(restored.version == SaveStore.CURRENT_VERSION and restored.gold == 1234 + version
 				and restored.wood == 76 and restored.metals == 2 and restored.materials.iron == 12
 				and restored.roster[0].level == 5 and restored.roster[0].gear == 2

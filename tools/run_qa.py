@@ -145,6 +145,7 @@ def _run_gates(args: argparse.Namespace, project: Path | None) -> int:
             steps.append(("godot_import_uid", base + ["--import"], ("UID duplicate", "SCRIPT ERROR", DUPLICATE_DIALOG)))
         steps.extend([
             ("test_core_services", base + ["-s", "res://tests/architecture/test_core_services.gd"], ("SCRIPT ERROR", "FAIL:")),
+            ("mixed_copy_layout", base + ["-s", "res://tests/ui/test_mixed_copy_layout.gd"], ("SCRIPT ERROR", "FAIL:")),
             ("test_expedition_dual_roster", base + ["-s", "res://tests/gameplay/test_expedition_dual_roster.gd"], ("SCRIPT ERROR", "FAIL:")),
             ("test_settings_redesign", base + ["-s", "res://tests/ui/test_settings_redesign.gd"], ("SCRIPT ERROR", "FAIL:")),
             ("test_offline_receipt", base + ["-s", "res://tests/ui/test_offline_receipt.gd"], ("SCRIPT ERROR", "FAIL:")),
@@ -170,6 +171,7 @@ def _run_gates(args: argparse.Namespace, project: Path | None) -> int:
             smoke = native + ["--", "--smoke-test"]
             steps.extend([
                 ("native_mouse", smoke, ("UI FAILED", "SCRIPT ERROR", "UI_SMOKE_TIMEOUT")),
+                ("native_mixed_copy", native + ["-s", "res://tests/ui/test_mixed_copy_layout.gd"], ("SCRIPT ERROR", "FAIL:")),
                 ("native_keyboard", smoke + ["--keyboard-smoke"], ("UI FAILED", "SCRIPT ERROR", "UI_SMOKE_TIMEOUT")),
             ])
 

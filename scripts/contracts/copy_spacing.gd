@@ -12,6 +12,14 @@ static var _legacy_pattern := RegEx.create_from_string("[\\t \\p{Zs}]*[" + LEGAC
 static var _level_pattern := RegEx.create_from_string("\\[\\[level:(\\d+|%d|\\{[a-z_]+\\})\\]\\]")
 
 
+static func inline_gap(size: int) -> int:
+	return maxi(3, roundi(size * 0.25))
+
+
+static func field_gap(size: int) -> int:
+	return maxi(inline_gap(size) + 2, roundi(size * 0.5))
+
+
 static func level(value: int) -> String:
 	return LEVEL_PREFIX + str(maxi(0, value))
 

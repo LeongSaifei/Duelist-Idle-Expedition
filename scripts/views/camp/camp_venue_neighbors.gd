@@ -637,7 +637,7 @@ func _draw_overlay() -> void:
 		if nid == hovered_npc_id and font != null:
 			ov.draw_circle(foot + Vector2(0.0, -3.0), 18.0, Color(0.68, 0.78, 0.96, 0.14) if asleep else Color(0.98, 0.84, 0.52, 0.16))
 			var main_txt := (GameText.npc_interactions("camp_courtyard_neighbors.draw_overlay.label_txt") % String(a.name)) if asleep else String(a.name)
-			var mw := font.get_string_size(main_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+			var mw := Typography.text_width(font, main_txt, 11)
 			var pw := mw + 16.0
 			var ph := 18.0
 			var px := clampf(floorf(foot.x - pw * 0.5), 10.0, maxf(10.0, size.x - pw - 10.0))
@@ -646,7 +646,7 @@ func _draw_overlay() -> void:
 			ov.draw_rect(Rect2(px + 2.0, py, pw - 4.0, ph), Color("202536e8") if asleep else Color("302016e8"))
 			ov.draw_rect(Rect2(px, py + 2.0, pw, ph - 4.0), Color("202536e8") if asleep else Color("302016e8"))
 			ov.draw_rect(Rect2(px + 2.0, py + ph - 1.5, pw - 4.0, 1.5), Color("7b9cd0", 0.75) if asleep else Color("d9ad52", 0.75))
-			ov.draw_string(font, Vector2(px + 8.0, py + 13.0), main_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, IVORY)
+			Typography.draw_text(ov, font, Vector2(px + 8.0, py + 13.0), main_txt, 11, IVORY)
 
 	# Restrained antique-vermilion Dual-NPC Dilemma wooden seal ("议") midway between active debate partners!
 	if (dilemma_tray == null or not dilemma_tray.is_open) and (quick_menu == null or not quick_menu.is_open):
@@ -664,8 +664,8 @@ func _draw_overlay() -> void:
 			ov.draw_rect(Rect2(bx, by + 2.0, 20.0, 15.0), Color("a84032") if hov else Color("8c362a", 0.90))
 			ov.draw_rect(Rect2(bx + 3.0, by + 1.0, 14.0, 1.0), Color("e8cfa0", 0.65))
 			if font != null:
-				var gw := font.get_string_size(GameText.npc_interactions("camp_courtyard_neighbors.draw_overlay.gw"), HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-				ov.draw_string(font, Vector2(floorf(bx + 10.0 - gw * 0.5), by + 13.0), GameText.npc_interactions("camp_courtyard_neighbors.draw_overlay.gw"), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("f7ecd4"))
+				var gw := Typography.text_width(font, GameText.npc_interactions("camp_courtyard_neighbors.draw_overlay.gw"), 11)
+				Typography.draw_text(ov, font, Vector2(floorf(bx + 10.0 - gw * 0.5), by + 13.0), GameText.npc_interactions("camp_courtyard_neighbors.draw_overlay.gw"), 11, Color("f7ecd4"))
 
 	# Pixel particles
 	for pt in _particles:

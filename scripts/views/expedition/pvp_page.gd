@@ -139,7 +139,7 @@ class SparringBoardStage extends Control:
 			draw_rect(Rect2(px - 16.0, py - 2.0, 32.0, 4.0), Color("dfd2b8", 0.78))
 			draw_rect(Rect2(px - 2.0, py - 1.0, 4.0, 2.0), Color("a74938", 0.34))
 			var num: String = preload("res://scripts/views/expedition/expedition_page_specs.gd").SLOT_NUMERALS[i] if i < preload("res://scripts/views/expedition/expedition_page_specs.gd").SLOT_NUMERALS.size() else str(i + 1)
-			draw_string(slot_font, Vector2(px - 5.0, py + 15.0), num, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("9a886c", 0.65))
+			UI.Typography.draw_text(self, slot_font, Vector2(px - 5.0, py + 15.0), num, 10, Color("9a886c", 0.65))
 
 		# 5. 右侧「虚席待战」：精绘像素战旗 + 木质棋座 + 朱泥方印
 		var rx := roundf(inner.position.x + inner.size.x * 0.75)
@@ -225,7 +225,7 @@ class CinnabarStamp extends Control:
 		draw_rect(Rect2(cx - 2.0, cy - 2.0, 5.0, 5.0), cinnabar)
 		draw_rect(Rect2(cx, cy, 1.0, 1.0), Color("f6ead0", 0.92))
 		var font := UI.Typography.HEADING
-		draw_string(font, Vector2(18.0, cy + 4.5), GameText.battle_ui("pvp_page.draw"), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("6c5740", 0.88))
+		UI.Typography.draw_text(self, font, Vector2(18.0, cy + 4.5), GameText.battle_ui("pvp_page.draw"), 12, Color("6c5740", 0.88))
 
 
 class WarriorPlinth extends Control:
@@ -346,7 +346,7 @@ func _build_board() -> void:
 	dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	plaque_row.add_child(dot)
 	var title_lbl := Label.new()
-	title_lbl.text = GameText.battle_ui("pvp_page.build_board.title_lbl_text")
+	UI.set_copy(title_lbl, GameText.battle_ui("pvp_page.build_board.title_lbl_text"))
 	UI.Typography.apply(title_lbl, &"heading")
 	title_lbl.add_theme_font_size_override("font_size", 15)
 	title_lbl.add_theme_color_override("font_color", Color("322419"))
@@ -357,7 +357,7 @@ func _build_board() -> void:
 	# 右侧阵营简标（单次出现「虚席待战」）+ 朱泥方印
 	var right_tag := Label.new()
 	right_tag.name = "ChallengeCaption"
-	right_tag.text = GameText.battle_ui("pvp_page.build_board.right_tag_text")
+	UI.set_copy(right_tag, GameText.battle_ui("pvp_page.build_board.right_tag_text"))
 	UI.Typography.apply(right_tag, &"heading")
 	right_tag.add_theme_font_size_override("font_size", 14)
 	right_tag.add_theme_color_override("font_color", Color("6b5640"))
@@ -393,7 +393,7 @@ func _build_board() -> void:
 	_stage_panel.add_child(dojo_neighbors)
 
 	_empty_hint = Label.new()
-	_empty_hint.text = GameText.battle_ui("pvp_page.build_board.empty_hint_text")
+	UI.set_copy(_empty_hint, GameText.battle_ui("pvp_page.build_board.empty_hint_text"))
 	_empty_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_empty_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	UI.Typography.apply(_empty_hint, &"heading")
@@ -436,7 +436,7 @@ func _build_board() -> void:
 		var nav_btn := rail_row.find_child("NavigateButton", true, false) as Button
 		if nav_btn != null:
 			rail_row.move_child(_stats_label, nav_btn.get_index())
-			nav_btn.text = GameText.battle_ui("pvp_page.build_board.nav_btn_text")
+			UI.set_copy(nav_btn, GameText.battle_ui("pvp_page.build_board.nav_btn_text"))
 			nav_btn.theme_type_variation = &"PrimaryButton"
 			nav_btn.custom_minimum_size = Vector2(124, 42)
 			nav_btn.add_theme_font_size_override("font_size", 14)
@@ -510,7 +510,7 @@ func present(projection: Dictionary) -> void:
 		if not party.is_empty() and total_hp > 0:
 			parts.append(GameText.battle_ui("pvp_page.present") % total_hp)
 			parts.append(GameText.battle_ui("pvp_page.present_2") % total_atk)
-		_stats_label.text = CopyFormat.join_meta(parts)
+		UI.set_copy(_stats_label, CopyFormat.join_meta(parts))
 		_stats_label.visible = not parts.is_empty()
 
 	for child in _deck_row.get_children():
@@ -603,9 +603,9 @@ func present_snapshot(snapshot: Dictionary, _context: Dictionary) -> void:
 		names.append(str(snapshot.members[id].hero.name))
 	var label: Label = get_node("ScrollContainer/VBoxContainer/RailPanel/RailRow/PvpParty")
 	if names.is_empty():
-		label.text = CopyCatalog.HELP["party_empty_status_fmt"] % snapshot.party_limit
+		UI.set_copy(label, CopyCatalog.HELP["party_empty_status_fmt"] % snapshot.party_limit)
 	else:
-		label.text = GameText.battle_ui("pvp_page.present_snapshot.label_text") % [snapshot.party.size(), snapshot.party_limit, " / ".join(names)]
+		UI.set_copy(label, GameText.battle_ui("pvp_page.present_snapshot.label_text") % [snapshot.party.size(), snapshot.party_limit, " / ".join(names)])
 
 
 func handle_shortcut(event: InputEventKey, viewport: Viewport) -> bool:

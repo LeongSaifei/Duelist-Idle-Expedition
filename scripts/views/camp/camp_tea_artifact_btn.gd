@@ -231,7 +231,7 @@ func _draw() -> void:
 	# Ultra-restrained 1-line handwritten caption resting gently beneath the physical object (zero corner spoiler tags!)
 	var cap_font := Typography.CAPTION
 	if cap_font != null and not caption_text.is_empty():
-		var tw := cap_font.get_string_size(caption_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+		var tw := Typography.text_width(cap_font, caption_text, 11)
 		var tx := floorf(cx - tw * 0.5)
 		var ty := floorf(size.y - 4.0)
 		if grounded_plaque:
@@ -251,5 +251,5 @@ func _draw() -> void:
 		else:
 			col = GOLD_HI if _hovered else IVORY
 		if not dark_caption:
-			draw_string(cap_font, Vector2(tx + 1.0, ty + 1.0), caption_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.05, 0.03, 0.01, 0.78))
-		draw_string(cap_font, Vector2(tx, ty), caption_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, col)
+			Typography.draw_text(self, cap_font, Vector2(tx + 1.0, ty + 1.0), caption_text, 11, Color(0.05, 0.03, 0.01, 0.78))
+		Typography.draw_text(self, cap_font, Vector2(tx, ty), caption_text, 11, col)

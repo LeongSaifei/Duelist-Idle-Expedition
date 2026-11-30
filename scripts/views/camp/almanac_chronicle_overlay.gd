@@ -58,7 +58,7 @@ func _build_ui() -> void:
 	box.add_child(head)
 
 	header_label = Label.new()
-	header_label.text = GameText.camp_ui("almanac_chronicle_overlay.build_ui.header_label_text")
+	UI.set_copy(header_label, GameText.camp_ui("almanac_chronicle_overlay.build_ui.header_label_text"))
 	header_label.theme_type_variation = "SectionLabel"
 	header_label.add_theme_font_size_override("font_size", 15)
 	header_label.add_theme_color_override("font_color", Chrome.INK_DARK)
@@ -66,7 +66,7 @@ func _build_ui() -> void:
 
 	tab_phenomena = Button.new()
 	tab_phenomena.set_meta("ui_custom_audio", true)
-	tab_phenomena.text = GameText.camp_ui("almanac_chronicle_overlay.build_ui.tab_phenomena_text")
+	UI.set_copy(tab_phenomena, GameText.camp_ui("almanac_chronicle_overlay.build_ui.tab_phenomena_text"))
 	tab_phenomena.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	Chrome.style_nav_button(tab_phenomena)
 	tab_phenomena.pressed.connect(func():
@@ -79,7 +79,7 @@ func _build_ui() -> void:
 
 	tab_occasions = Button.new()
 	tab_occasions.set_meta("ui_custom_audio", true)
-	tab_occasions.text = GameText.camp_ui("camp_dock.sync_daylight.occ_prefix")
+	UI.set_copy(tab_occasions, GameText.camp_ui("camp_dock.sync_daylight.occ_prefix"))
 	tab_occasions.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	Chrome.style_nav_button(tab_occasions)
 	tab_occasions.pressed.connect(func():
@@ -102,7 +102,7 @@ func _build_ui() -> void:
 	var open_in_codex := Button.new()
 	open_in_codex.name = "OpenChronicleInCodex"
 	open_in_codex.set_meta("ui_custom_audio", true)
-	open_in_codex.text = GameText.camp_ui("almanac_chronicle_overlay.build_ui.open_in_codex_text")
+	UI.set_copy(open_in_codex, GameText.camp_ui("almanac_chronicle_overlay.build_ui.open_in_codex_text"))
 	open_in_codex.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	Chrome.style_nav_button(open_in_codex)
 	open_in_codex.pressed.connect(func():
@@ -113,7 +113,7 @@ func _build_ui() -> void:
 
 	var close_stamp := Button.new()
 	close_stamp.set_meta("ui_custom_audio", true)
-	close_stamp.text = GameText.camp_ui("almanac_chronicle_overlay.build_ui.close_stamp_text")
+	UI.set_copy(close_stamp, GameText.camp_ui("almanac_chronicle_overlay.build_ui.close_stamp_text"))
 	close_stamp.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	Chrome.style_nav_button(close_stamp)
 	close_stamp.pressed.connect(func():
@@ -156,7 +156,7 @@ func refresh(chronicle: Dictionary, tab: String) -> void:
 	var is_occ := _tab == "occasions"
 	var catalog: Array = Calendar.OCCASIONS_CATALOG if is_occ else Calendar.PHENOMENA_CATALOG
 	var seen_list: Array = seen_occ if is_occ else seen_ph
-	count_label.text = GameText.camp_ui("almanac_chronicle_overlay.refresh.count_label_text") % [seen_list.size(), catalog.size()]
+	UI.set_copy(count_label, GameText.camp_ui("almanac_chronicle_overlay.refresh.count_label_text") % [seen_list.size(), catalog.size()])
 	if tab_phenomena != null and tab_occasions != null:
 		tab_phenomena.add_theme_color_override("font_color", Chrome.VERMILION if not is_occ else Chrome.INK_MUTED)
 		tab_occasions.add_theme_color_override("font_color", Chrome.VERMILION if is_occ else Chrome.INK_MUTED)
@@ -195,7 +195,7 @@ func refresh(chronicle: Dictionary, tab: String) -> void:
 		vb.add_child(stamp)
 
 		var title := Label.new()
-		title.text = pname
+		UI.set_copy(title, pname)
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		title.theme_type_variation = "SectionLabel" if got else "CaptionLabel"
 		title.add_theme_font_size_override("font_size", 12)
@@ -226,8 +226,8 @@ func _draw_terms_track() -> void:
 	var y_mid := s.y * 0.5
 	var baseline := y_mid + (font.get_ascent(fsize) - font.get_descent(fsize)) * 0.5
 	var head_txt := GameText.camp_ui("almanac_chronicle_overlay.draw_terms_track.head_txt") % seen_tm.size()
-	terms_track.draw_string(font, Vector2(0.0, baseline), head_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, Chrome.INK_MUTED)
-	var start_x := font.get_string_size(head_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x + 16.0
+	Typography.draw_text(terms_track, font, Vector2(0.0, baseline), head_txt, fsize, Chrome.INK_MUTED)
+	var start_x := Typography.text_width(font, head_txt, fsize) + 16.0
 	var avail_w := maxf(140.0, s.x - start_x - 4.0)
 	var group_gap := 10.0
 	var bead_pitch := minf(16.0, (avail_w - group_gap * 3.0) / 24.0)

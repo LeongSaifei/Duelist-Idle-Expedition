@@ -142,8 +142,8 @@
     }
   },
   "Humans/Knight/Paladin": {
-    "name": "祈师",
-    "job": "cleric",
+    "name": "誓卫",
+    "job": "knight",
     "expedition_class": "tank",
     "profile": {
       "skill_name": "圣盾反震",

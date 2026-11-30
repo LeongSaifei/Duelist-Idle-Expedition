@@ -109,11 +109,8 @@ class ShelfPortrait extends Portrait:
 			"content_margin_bottom": 1,
 		})
 		status.add_theme_stylebox_override("normal", ink)
-		var letters := LabelSettings.new()
-		letters.font = Typography.ACTION
-		letters.font_size = 10
-		letters.font_color = Color("f6e8cb")
-		status.label_settings = letters
+		Typography.apply(status, &"action", 10)
+		status.add_theme_color_override("font_color", Color("f6e8cb"))
 		status.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 
 		_badge_overlay = Control.new()
@@ -280,14 +277,14 @@ func _ready() -> void:
 	header_row.add_theme_constant_override("separation", 8)
 	body.add_child(header_row)
 
-	header_hint.text = GameText.battle_ui("expedition_formation.ready.header_hint_text")
+	UI.set_copy(header_hint, GameText.battle_ui("expedition_formation.ready.header_hint_text"))
 	UI.Typography.apply(header_hint, &"heading")
 	header_hint.add_theme_font_size_override("font_size", 12)
 	header_hint.add_theme_color_override("font_color", Color("4d3b29"))
 	header_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header_row.add_child(header_hint)
 
-	cost_label.text = ""
+	UI.set_copy(cost_label, "")
 	UI.Typography.apply(cost_label, &"caption")
 	cost_label.add_theme_font_size_override("font_size", 11)
 	cost_label.add_theme_color_override("font_color", Color("73593a"))
@@ -316,7 +313,7 @@ func _draw_chest_ornaments() -> void:
 func set_budget(cost: int, budget: int) -> void:
 	cost_label.visible = budget > 0
 	if budget > 0:
-		cost_label.text = GameText.battle_ui("expedition_formation.set_budget.cost_label_text") % [cost, budget]
+		UI.set_copy(cost_label, GameText.battle_ui("expedition_formation.set_budget.cost_label_text") % [cost, budget])
 		cost_label.add_theme_color_override("font_color", Color("b83c2a") if cost > budget else Color("73593a"))
 
 func present(owned: Array, deployed: Array) -> void:
@@ -345,13 +342,13 @@ func present(owned: Array, deployed: Array) -> void:
 		card.job_text = str(entry.get("job", ""))
 		card.cover.texture = null
 		card.set_cover(entry.visual)
-		card.caption.text = entry.name
+		UI.set_copy(card.caption, entry.name)
 		# 已经被**另一队**带走的人：打上队伍角标并直接禁用。
 		# 以前他和待命的人长得一模一样，点下去才被模型拒（"该成员已在一队"），
 		# 玩家只能一个个试过去 —— 给空队编队时根本看不出谁真的能用。
 		var busy := String(entry.get("busy", ""))
 		card.disabled = not busy.is_empty()
-		card.status.text = busy if not busy.is_empty() else GameText.battle_ui("expedition_formation.present.card_status_text") % entry.level
+		UI.set_copy(card.status, busy if not busy.is_empty() else GameText.battle_ui("expedition_formation.present.card_status_text") % entry.level)
 		var slot := deployed.find(entry.id)
 		card.set_seat_index(slot)
 		var where: String = CopyCatalog.EXPEDITION["slot_drag_tip_fmt"] % (slot + 1) if slot >= 0 else GameText.battle_ui("expedition_formation.present")

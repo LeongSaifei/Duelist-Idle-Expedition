@@ -325,8 +325,8 @@ func _draw_ema_ornament() -> void:
 		var font: Font = Typography.SECTION
 		var glyph := GameText.codex_ui("achievement_card.draw_ema_ornament.glyph") if secret_state else GameText.codex_ui("achievement_card.draw_ema_ornament.glyph_2")
 		var fsize := maxi(7, roundi(9.5 * _seal_scale))
-		var tw := font.get_string_size(glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
-		ornament.draw_string(font, Vector2(seal_center.x - tw * 0.5, seal_center.y + fsize * 0.36), glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, seal_col)
+		var tw := Typography.text_width(font, glyph, fsize)
+		Typography.draw_text(ornament, font, Vector2(seal_center.x - tw * 0.5, seal_center.y + fsize * 0.36), glyph, fsize, seal_col)
 
 	if has_focus(true) and keyboard_focus_visible:
 		var m := 0.8

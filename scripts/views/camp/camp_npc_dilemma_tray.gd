@@ -126,7 +126,7 @@ func _make_wooden_slip(node_name: String, side: String, accent: Color) -> Button
 	var empty := StyleBoxEmpty.new()
 	for st in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 		btn.add_theme_stylebox_override(st, empty)
-	btn.text = ""
+	UI.set_copy(btn, "")
 	btn.set_meta("side", side)
 	btn.set_meta("accent", accent)
 	btn.set_meta("slip_title", "")
@@ -173,9 +173,9 @@ func open_for_pair(anchor_pos: Vector2, full_snapshot: Dictionary, pair: Diction
 	var npc_b := CampNpcs.npc_of(String(pair.b))
 	var name_a := String(npc_a.get("name", ""))
 	var name_b := String(npc_b.get("name", ""))
-	_relation_lbl.text = String(pair.get("relation", GameText.npc_interactions("camp_npc_dilemma_tray.open_for_pair.relation_lbl_text")))
-	_names_lbl.text = "%s ↔ %s" % [name_a, name_b]
-	_topic_lbl.text = String(pair.get("topic", ""))
+	UI.set_copy(_relation_lbl, String(pair.get("relation", GameText.npc_interactions("camp_npc_dilemma_tray.open_for_pair.relation_lbl_text"))))
+	UI.set_copy(_names_lbl, "%s ↔ %s" % [name_a, name_b])
+	UI.set_copy(_topic_lbl, String(pair.get("topic", "")))
 
 	_btn_a.disabled = not can_afford
 	_btn_a.set_meta("slip_title", String(pair.get("choice_a", "")))
@@ -276,7 +276,8 @@ func _draw_wooden_slip(btn: Button) -> void:
 	var hfont := Typography.HEADING
 	var title := String(btn.get_meta("slip_title", ""))
 	var baseline := r.get_center().y + (hfont.get_ascent(13) - hfont.get_descent(13)) * 0.5
-	btn.draw_string(hfont, Vector2(10, roundf(baseline)), title, HORIZONTAL_ALIGNMENT_CENTER, s.x - 14, 13, INK if not btn.disabled else Color("5c5246"))
+	UI.Typography.draw_centered_caption(btn, Vector2(10 + (s.x - 14) * 0.5, roundf(baseline)), s.x - 14,
+		hfont, title, 13, INK if not btn.disabled else Color("5c5246"))
 
 
 

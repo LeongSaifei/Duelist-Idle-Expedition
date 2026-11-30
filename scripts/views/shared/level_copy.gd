@@ -1,5 +1,5 @@
 extends Control
-## Shape inline levels while the native control keeps its text, layout and interaction.
+## Shape mixed inline copy while the native control keeps its text, layout and interaction.
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const META := &"_level_copy"
 const LABEL_INKS := [&"font_color", &"font_outline_color", &"font_shadow_color"]
@@ -8,19 +8,27 @@ const BUTTON_INKS := [&"font_color", &"font_hover_color", &"font_pressed_color",
 
 var _host: Control
 var _inks := {}
-var _paragraph := TextParagraph.new()
+var _layout := Typography.CopyLayout.new()
+var _source := ""
+var _surface: StringName
 var _value := ""
 var _font: Font
 var _font_size := 0
 var _updating_ink := false
+var _authored_minimum := Vector2.ZERO
+var _applied_minimum := Vector2(-1, -1)
 
 
-static func set_text(host: Control, value: String) -> void:
+static func set_text(host: Control, value: String, formatted := "") -> void:
+	var current := host.get_meta(META) as Control if host.has_meta(META) else null
+	var source := formatted if not formatted.is_empty() else value
+	if current != null and current._source == source and host.text == value:
+		return
 	host.text = value
 	if not (host is Label or host is Button):
 		return
-	var copy: Control = host.get_meta(META, null) if host.has_meta(META) else null
-	if not Typography.has_levels(value):
+	var copy: Control = current
+	if not Typography.needs_copy_layout(source) or (host is Label and host.label_settings != null):
 		if copy != null:
 			copy._restore_ink()
 			host.remove_meta(META)
@@ -30,13 +38,23 @@ static func set_text(host: Control, value: String) -> void:
 	if copy == null:
 		copy = new()
 		copy._host = host
+		copy._source = source
+		copy._authored_minimum = host.custom_minimum_size
 		copy.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		host.set_meta(META, copy)
-		host.add_child(copy)
+		host.add_child(copy, false, Node.INTERNAL_MODE_BACK)
 		host.draw.connect(copy.queue_redraw)
-		host.theme_changed.connect(copy._hide_native_ink)
-	copy._hide_native_ink()
-	copy.queue_redraw()
+		host.resized.connect(copy._sync_layout, CONNECT_DEFERRED)
+		host.minimum_size_changed.connect(copy._sync_layout, CONNECT_DEFERRED)
+		host.theme_changed.connect(copy._on_theme_changed)
+	copy._source = source
+	copy._on_theme_changed()
+	copy._sync_layout()
+
+
+static func display_ink(host: Control, key: StringName) -> Color:
+	var copy := host.get_meta(META) as Control if host.has_meta(META) else null
+	return copy._ink(key) if copy != null else host.get_theme_color(key)
 
 
 func _hide_native_ink() -> void:
@@ -52,9 +70,20 @@ func _hide_native_ink() -> void:
 	_updating_ink = false
 
 
+func _on_theme_changed() -> void:
+	if _updating_ink:
+		return
+	_hide_native_ink()
+	_sync_layout.call_deferred()
+
+
 func _restore_ink() -> void:
 	_host.draw.disconnect(queue_redraw)
-	_host.theme_changed.disconnect(_hide_native_ink)
+	_host.resized.disconnect(_sync_layout)
+	_host.minimum_size_changed.disconnect(_sync_layout)
+	_host.theme_changed.disconnect(_on_theme_changed)
+	_remember_authored_minimum()
+	_host.custom_minimum_size = _authored_minimum
 	for key: StringName in LABEL_INKS if _host is Label else BUTTON_INKS:
 		if _host.get_theme_color(key) != Color.TRANSPARENT:
 			continue
@@ -67,56 +96,71 @@ func _restore_ink() -> void:
 func _ink(key: StringName) -> Color:
 	if _host.get_theme_color(key) != Color.TRANSPARENT:
 		return _host.get_theme_color(key)
+	if _inks.has(key):
+		return _inks[key]
 	var kind := _host.theme_type_variation
-	if kind.is_empty():
+	if kind.is_empty() or not has_theme_color(key, kind):
 		kind = &"Label" if _host is Label else &"Button"
-	return _inks.get(key, get_theme_color(key, kind))
+	return get_theme_color(key, kind)
+
+
+func _sync_layout() -> void:
+	if not is_instance_valid(_host) or not _host.has_meta(META) or _host.get_meta(META) != self:
+		return
+	var paragraph := _layout.paragraph
+	var font := _host.get_theme_font("font")
+	var font_size := _host.get_theme_font_size("font_size")
+	var surface := StringName(_host.get_meta("ui_icon_surface", &"light"))
+	if _value != _source or _font != font or _font_size != font_size or _surface != surface:
+		_font = font
+		_font_size = font_size
+		_value = _source
+		_surface = surface
+		_layout.rebuild(Typography.copy_runs(_source, font, font_size, surface))
+	paragraph.line_spacing = _host.get_theme_constant("line_spacing")
+	paragraph.break_flags = TextServer.BREAK_MANDATORY | _host.autowrap_trim_flags
+	match _host.autowrap_mode:
+		TextServer.AUTOWRAP_ARBITRARY: paragraph.break_flags |= TextServer.BREAK_GRAPHEME_BOUND
+		TextServer.AUTOWRAP_WORD: paragraph.break_flags |= TextServer.BREAK_WORD_BOUND
+		TextServer.AUTOWRAP_WORD_SMART: paragraph.break_flags |= TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+	paragraph.text_overrun_behavior = _host.text_overrun_behavior
+	var bounds := _content_bounds()
+	if _host is Button:
+		paragraph.alignment = _host.alignment
+	else:
+		paragraph.alignment = _host.horizontal_alignment
+		paragraph.max_lines_visible = _host.max_lines_visible
+	paragraph.width = maxf(1.0, bounds.size.x)
+	_reserve_content_size(bounds)
+	queue_redraw()
+
+
+func _content_bounds() -> Rect2:
+	var bounds := Rect2(Vector2.ZERO, _host.size)
+	if _host is Button:
+		return _button_bounds(bounds)
+	var style := _host.get_theme_stylebox("normal")
+	bounds.position = style.get_offset()
+	bounds.size -= style.get_minimum_size()
+	return bounds
 
 
 func _draw() -> void:
-	var font := _host.get_theme_font("font")
-	var font_size := _host.get_theme_font_size("font_size")
-	var value: String = _host.text
-	if _value != value or _font != font or _font_size != font_size:
-		_font = font
-		_font_size = font_size
-		_value = value
-		_paragraph.clear()
-		Typography.shape_level_copy(_paragraph, value, font, font_size)
-	_paragraph.line_spacing = _host.get_theme_constant("line_spacing")
-	_paragraph.break_flags = TextServer.BREAK_MANDATORY | _host.autowrap_trim_flags
-	match _host.autowrap_mode:
-		TextServer.AUTOWRAP_ARBITRARY: _paragraph.break_flags |= TextServer.BREAK_GRAPHEME_BOUND
-		TextServer.AUTOWRAP_WORD: _paragraph.break_flags |= TextServer.BREAK_WORD_BOUND
-		TextServer.AUTOWRAP_WORD_SMART: _paragraph.break_flags |= TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
-	_paragraph.text_overrun_behavior = _host.text_overrun_behavior
-	var bounds := Rect2(Vector2.ZERO, _host.size)
-	var color := _ink(&"font_color")
-	var vertical := VERTICAL_ALIGNMENT_CENTER
-	if _host is Button:
-		bounds = _button_bounds(bounds)
-		_paragraph.alignment = _host.alignment
-		color = _button_ink()
-	else:
-		var style := _host.get_theme_stylebox("normal")
-		bounds.position = style.get_offset()
-		bounds.size -= style.get_minimum_size()
-		_paragraph.alignment = _host.horizontal_alignment
-		_paragraph.max_lines_visible = _host.max_lines_visible
-		vertical = _host.vertical_alignment
-	_paragraph.width = maxf(1.0, bounds.size.x)
+	var paragraph := _layout.paragraph
+	var bounds := _content_bounds()
 	var origin := bounds.position
+	var vertical: int = _host.vertical_alignment if _host is Label else VERTICAL_ALIGNMENT_CENTER
 	if vertical == VERTICAL_ALIGNMENT_CENTER:
-		origin.y += (bounds.size.y - _paragraph.get_size().y) * 0.5
+		origin.y += (bounds.size.y - paragraph.get_size().y) * 0.5
 	elif vertical == VERTICAL_ALIGNMENT_BOTTOM:
-		origin.y += bounds.size.y - _paragraph.get_size().y
+		origin.y += bounds.size.y - paragraph.get_size().y
 	var outline := _host.get_theme_constant("outline_size")
 	if outline > 0:
-		_paragraph.draw_outline(get_canvas_item(), origin, outline, _ink(&"font_outline_color"))
+		paragraph.draw_outline(get_canvas_item(), origin, outline, _ink(&"font_outline_color"))
 	if _host is Label and _ink(&"font_shadow_color").a > 0.0:
 		var shadow_offset := Vector2(_host.get_theme_constant("shadow_offset_x"), _host.get_theme_constant("shadow_offset_y"))
-		_paragraph.draw(get_canvas_item(), origin + shadow_offset, _ink(&"font_shadow_color"))
-	_paragraph.draw(get_canvas_item(), origin, color)
+		paragraph.draw(get_canvas_item(), origin + shadow_offset, _ink(&"font_shadow_color"))
+	_layout.draw(self, origin, _button_ink() if _host is Button else _ink(&"font_color"))
 
 
 func _button_style() -> StringName:
@@ -135,9 +179,31 @@ func _button_ink() -> Color:
 	return _ink(StringName("font_" + state + "_color"))
 
 
+func _remember_authored_minimum() -> void:
+	for axis in 2:
+		if not is_equal_approx(_host.custom_minimum_size[axis], _applied_minimum[axis]):
+			_authored_minimum[axis] = _host.custom_minimum_size[axis]
+
+
+func _reserve_content_size(bounds: Rect2) -> void:
+	_remember_authored_minimum()
+	var required := _authored_minimum
+	var padding := _host.size - bounds.size
+	var paragraph := _layout.paragraph
+	if not _host.clip_text and _host.autowrap_mode == TextServer.AUTOWRAP_OFF \
+			and _host.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING:
+		required.x = maxf(required.x, ceilf(paragraph.get_non_wrapped_size().x + padding.x))
+	if bounds.size.x > 1.0:
+		required.y = maxf(required.y, ceilf(paragraph.get_size().y + padding.y))
+	_applied_minimum = required
+	if not _host.custom_minimum_size.is_equal_approx(required):
+		_host.custom_minimum_size = required
+
+
 func _button_bounds(bounds: Rect2) -> Rect2:
 	var button := _host as Button
-	var style := button.get_theme_stylebox(_button_style())
+	# Match the rest layout so a hover or press style cannot narrow the shaped text.
+	var style := button.get_theme_stylebox("normal")
 	bounds.position = style.get_offset()
 	bounds.size -= style.get_minimum_size()
 	if button.icon == null:
@@ -148,11 +214,11 @@ func _button_bounds(bounds: Rect2) -> Rect2:
 		icon_size *= float(limit) / icon_size.x
 	var separation := button.get_theme_constant("h_separation")
 	if button.vertical_icon_alignment != VERTICAL_ALIGNMENT_CENTER:
-		var occupied := icon_size.y
+		var occupied := icon_size.y + button.get_theme_constant("v_separation")
 		if button.vertical_icon_alignment == VERTICAL_ALIGNMENT_TOP:
 			bounds.position.y += occupied
 		bounds.size.y -= occupied
-	if button.icon_alignment != HORIZONTAL_ALIGNMENT_CENTER:
+	elif button.icon_alignment != HORIZONTAL_ALIGNMENT_CENTER:
 		var occupied := icon_size.x + separation
 		if button.icon_alignment == HORIZONTAL_ALIGNMENT_LEFT:
 			bounds.position.x += occupied

@@ -1,4 +1,6 @@
 extends PanelContainer
+
+const UI = preload("res://scripts/views/shared/ui_theme.gd")
 ## Shared character index; page controllers provide filters and card state.
 signal character_selected(id: String)
 signal recall_requested(id: String)
@@ -48,7 +50,7 @@ func add_character(library: RefCounted, id: String, visible_now := false) -> But
 	# Thumbnails use the same category ruler as portraits.
 	card.preview.preserve_relative_size = true
 	card.apply_codex_skin()
-	card.caption.text = library.title(id)
+	UI.set_copy(card.caption, library.title(id))
 	card.recall_target = self
 	card.visible = visible_now
 	card.pressed.connect(func(): character_selected.emit(id))

@@ -110,7 +110,6 @@ DESCRIPTION_FIELDS = {
         "achievements": {"desc"},
         "collection_milestones": {"desc"},
         "achievement_stages": {"note"},
-        "heroes": {"role"},
     },
     "data/camp_npcs.json": {
         "neighbors": {"facility_label"},

@@ -55,7 +55,7 @@ var caption: String:
 	set(value):
 		var label: Label = Bindings.collect(self, "facility_ref").get("caption")
 		if label != null:
-			label.text = value
+			UI.set_copy(label, value)
 			_fit_plaque_width()
 var plaque_icon: Texture2D:
 	get:
@@ -114,7 +114,7 @@ func _fit_plaque_width() -> void:
 		return
 	var font := label.get_theme_font("font")
 	var font_size := label.get_theme_font_size("font_size")
-	var tw := ceilf(font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+	var tw := ceilf(UI.Typography.text_width(font, label.text, font_size))
 	# Snug content-hugging wooden slip: icon(14) + sep(4) + text + 10px side margins (60..84px).
 	var half_w := roundf(clampf((14.0 + 4.0 + tw + 20.0) * 0.5, 30.0, 44.0))
 	plaque_node.offset_left = -half_w

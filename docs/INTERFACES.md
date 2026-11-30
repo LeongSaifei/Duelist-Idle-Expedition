@@ -114,6 +114,7 @@
 | `set_preparation(stage_text: String, team_text: String, valid: bool, reason: String)` | PvE → 界面 | 更新关卡、队伍摘要、是否允许开始及状态文字 |
 | `reset_preparation()` | PvE → 界面 | 清除准备状态 |
 | `team_status_changed(team, snapshot)` | 远征页面 → 营地条和小悬浮窗 | 按队转发战斗快照，营地条与远征界面共用 [队伍状态契约](../scripts/contracts/expedition_team_status.gd) 读取「闲置」「第 N 关」「战败」。 |
+| `expedition_team_requested(team)` | 营地条 → `GameView` | 点击展开菜单的队伍按钮，转给 `ExpeditionPage.view_team_from_camp(team)`。有战场或战报时直接查看，闲置时打开舆图并选中该队。 |
 
 - 关卡 ID、队伍 ID、校验、战斗和奖励由 PvE 模块持有；界面只显示摘要、发送请求。
 - 先连接信号，再开放入口。点击开始后按钮立即禁用；需要重试时由 PvE 再次调用 `set_preparation(...)`。

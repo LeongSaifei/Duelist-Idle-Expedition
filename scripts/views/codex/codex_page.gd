@@ -829,7 +829,7 @@ func _select_volume(volume: String, animated := false) -> void:
 			volume_buttons[vid].set_pressed_no_signal(vid == active_volume)
 			volume_buttons[vid].queue_redraw()
 		if vid == active_volume and volume_title_label != null:
-			volume_title_label.text = String(spec.title)
+			UI.set_copy(volume_title_label, String(spec.title))
 
 	left_page_host.visible = not is_alm and not is_reg and not is_itm
 	right_page_host.visible = not is_alm and not is_reg and not is_itm

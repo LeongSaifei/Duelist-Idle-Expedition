@@ -1,4 +1,6 @@
 extends Control
+
+const UI = preload("res://scripts/views/shared/ui_theme.gd")
 ## A pannable, virtualized route. Providers own all stages, gates and rewards.
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
@@ -403,7 +405,7 @@ func _sync_visible() -> void:
 		marker.entry=entry;marker.selected=id==selected_id;marker.ordinal=i+1
 		marker.outline_selected = id == _outline_selection
 		marker.frontier = (id == _frontier_id and not bool(entry.get("cleared", false)))
-		marker.text=("▶ " if marker.selected else "")+("✓ " if entry.get("cleared",false) else "")+str(entry.get("label",id))
+		UI.set_copy(marker, ("▶ " if marker.selected else "")+("✓ " if entry.get("cleared",false) else "")+str(entry.get("label",id)))
 		marker.disabled=not available or not bool(entry.get("available",false))
 		if not marker.interaction_held:marker.set_pressed_no_signal(marker.selected)
 		marker.world_x = route_point(i).x
