@@ -8,6 +8,9 @@ on:
       - '.github/workflows/release-smoke.yml'
       - 'export_presets.cfg'
       - 'project.godot'
+      - 'scripts/main.gd'
+      - 'tools/run_qa.py'
+      - 'tools/Install-Godot.ps1'
       - 'tools/check_release_package.py'
   workflow_dispatch:
 

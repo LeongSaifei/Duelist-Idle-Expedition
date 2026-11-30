@@ -20,7 +20,7 @@ SUITES = {
     "tests/battle_core/test_buffered_lifecycle.gd": r"^BUFFER_LIFECYCLE_FALLBACK_OK loading/full$",
     "tests/battle_core/test_team_integration.gd": f"^TEAM_INTEGRATION: {CHECKS}$",
     "tools/battle_lab/tests/test_lab.gd": r"^Battle lab: ([1-9]\d*)/\1 checks passed in \d+ ms$",
-    "tools/battle_lab/tests/test_map_gates.gd": r"^MAP_GATES [1-9]\d* failures=0$",
+    "tools/battle_lab/tests/test_map_gates.gd": r"^MAP_GATES [1-9]\d* failures=\[\]$",
     "tests/battle_core/test_battle_core.gd": SUMMARY,
     "tests/battle_core/test_battle_core_boundaries.gd": f"^EDGE RESULT: {CHECKS}$",
     "tests/battle_core/test_battle_core_symmetry.gd": SUMMARY,

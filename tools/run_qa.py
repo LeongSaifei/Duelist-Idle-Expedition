@@ -260,7 +260,7 @@ def main() -> int:
         env["GODOT_BIN"] = engine
     except OSError as exc:
         parser.error(str(exc))
-    version_gate = Gate("godot_version", [engine, "--version"], completion=rf"^{re.escape(GODOT_VERSION)}\.stable\.")
+    version_gate = Gate("godot_version", [engine, "--version"], completion=rf"^{re.escape(GODOT_VERSION)}\.stable\..+$")
     if not run(version_gate):
         return _result_summary(results, output, context)
     context["godot"] = results[-1]["summary"]
