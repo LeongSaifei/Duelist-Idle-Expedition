@@ -40,6 +40,16 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	var release_smoke := false
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("--release-smoke="):
+			var expected_dir := argument.trim_prefix("--release-smoke=")
+			if OS.has_feature("editor") or not expected_dir.begins_with("duelist-qa-") or OS.get_user_data_dir().get_file() != expected_dir:
+				set_process(false)
+				push_error("Release smoke requires an exported package with an isolated user directory.")
+				get_tree().quit(1)
+				return
+			release_smoke = true
 	var catalog_errors := GameplayCatalog.validation_errors()
 	if not catalog_errors.is_empty():
 		set_process(false)
@@ -72,8 +82,10 @@ func _ready() -> void:
 	desktop_menu.action_requested.connect(view.handle_desktop_action)
 	add_child(desktop_menu)
 	get_tree().auto_accept_quit = false
-	if smoke:
-		call_deferred("_run_smoke")
+	if release_smoke:
+		_run_release_smoke.call_deferred()
+	elif smoke:
+		_run_smoke.call_deferred()
 
 ## 建 `Data.EXPEDITION_TEAMS` 个 provider 并让它们互相认识。
 ## 每队一个实例（而不是一个实例跑多条 lane）是刻意的：队伍编号只在"取哪份编队"和
@@ -142,6 +154,23 @@ func _run_smoke() -> void:
 		push_error("UI_SMOKE_TIMEOUT: 超过 %d 秒仍未结束，强制退出以免留下僵尸窗口" % int(SMOKE_TIMEOUT))
 		get_tree().quit(1))
 	await test.new().run(self)
+
+
+func _run_release_smoke() -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var camp_ready := is_instance_valid(camp_dock) and camp_dock.is_node_ready()
+	var icon := UIIcons.texture_at("resources/gold", 16)
+	var resources_ready := icon != null and icon.get_size() == Vector2(16, 16)
+	var saved := controller.save(false) and FileAccess.file_exists(controller.saves.path)
+	var restored: Dictionary = controller.saves.read() if saved else {}
+	if not camp_ready or not resources_ready or int(restored.get("camp", 0)) != controller.model.state.camp:
+		push_error("Release smoke failed: camp=%s, resources=%s, save=%s, reload=%s" % [
+			camp_ready, resources_ready, saved, not restored.is_empty()])
+		get_tree().quit(1)
+		return
+	print("RELEASE_SMOKE_COMPLETE camp=1 resources=1 save=1 reload=1")
+	get_tree().quit()
 
 
 ## 清理这一次冒烟测试自己写出来的临时存档。

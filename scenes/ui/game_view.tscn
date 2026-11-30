@@ -83,6 +83,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="ManagementWindow" type="Window" parent="."]
+theme = ExtResource("2")
 visible = false
 unresizable = true
 
@@ -110,6 +111,7 @@ offset_right = -16.0
 offset_bottom = -22.0
 
 [node name="ConfirmationWindow" type="Window" parent="."]
+theme = ExtResource("2")
 visible = false
 
 [node name="ConfirmationDialog" parent="ConfirmationWindow" instance=ExtResource("6")]
