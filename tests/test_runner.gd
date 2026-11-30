@@ -2157,7 +2157,9 @@ func _test_battle_feedback() -> void:
 	while tail.active() and tail_guard < 60 * 60:
 		tail.tick(1.0 / 60.0)
 		tail_guard += 1
-	for _i in range(30):
+	check(tail.finished(), "feedback: the battle ends before the hit trail expires")
+	var trail_frames := ceili(maxf(Expedition.HIT_LIFE, Expedition.SPELL_HIT_LIFE) * 60.0)
+	for _i in range(trail_frames + 1):
 		tail.tick(1.0 / 60.0)
 	check((tail.snapshot().get("hits", []) as Array).is_empty(),
 		"feedback: the hit trail finishes after the battle ends, not frozen on the victory screen")
