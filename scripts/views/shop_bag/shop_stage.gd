@@ -402,8 +402,11 @@ func _draw_merchant_cart(pose: String) -> void:
 	_overlay.draw_rect(flag, Color("994e37") * tint)
 	var font_size := maxi(1, roundi(flag.size.y * 0.66))
 	var label_y := flag.get_center().y + (Typography.PLAQUE.get_ascent(font_size) - Typography.PLAQUE.get_descent(font_size)) * 0.5
-	_overlay.draw_string(Typography.PLAQUE, Vector2(flag.position.x, roundf(label_y)), HOTSPOTS.caravan.label,
-		HORIZONTAL_ALIGNMENT_CENTER, flag.size.x, font_size, Color("ffebc0") * tint)
+	var label_text: String = HOTSPOTS.caravan.label
+	var label_width := Typography.text_width(Typography.PLAQUE, label_text, font_size)
+	var label_x := flag.get_center().x - label_width * 0.5
+	Typography.draw_text(_overlay, Typography.PLAQUE, Vector2(roundf(label_x), roundf(label_y)),
+		label_text, font_size, Color("ffebc0") * tint)
 	_overlay.draw_texture_rect(ShopArt.handcart_texture(), _to_screen_rect(Rect2(origin + Vector2(33, 23), Vector2(63, 45))), false, tint)
 	var trader := CampNpcSprites.market_trader_texture(pose)
 	_overlay.draw_texture_rect(trader, _to_screen_rect(Rect2(origin + Vector2(-2, 10), Vector2(42, 54))), false, tint)
