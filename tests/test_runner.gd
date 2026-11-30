@@ -23,6 +23,7 @@ const TypographyTests = preload("res://tests/ui/test_typography.gd")
 const PreviewTests = preload("res://tests/ui/test_character_previews.gd")
 const CampDockTests = preload("res://tests/ui/test_camp_dock.gd")
 const BattleView = preload("res://scripts/views/expedition/expedition_battle.gd")
+const CharacterLibrary = preload("res://scripts/views/shared/character_library.gd")
 const ResourceVisualTests = preload("res://tests/ui/test_resource_visuals.gd")
 const GrowthPanels = preload("res://tests/ui/test_growth_panels.gd")
 const RosterDragTests = preload("res://tests/ui/test_roster_drag.gd")
@@ -976,21 +977,13 @@ func _test_materials() -> void:
 ## 这一条以前没人守，合并 main 之后 6 个角色全都没了 visual_id，界面上属性表全是「—」、
 ## 「已编队」列表空着、突破/专精/觉醒三个按钮根本点不进去，但所有测试都是绿的。
 func _test_art_binding() -> void:
-	var raw := FileAccess.get_file_as_string("res://assets/characters/catalog.json")
-	var parsed: Variant = JSON.parse_string(raw)
-	check(parsed is Dictionary, "art: catalog.json 可解析")
-	if not parsed is Dictionary:
-		return
-	var catalog: Dictionary = parsed
-	var visuals := {}
-	for role in catalog.get("roles", []):
-		visuals[str(role.id)] = true
-	check(visuals.size() > 0, "art: 美术目录里至少有一个角色")
+	var library := CharacterLibrary.new(true)
+	check(not library.entries.is_empty(), "art: 美术目录里至少有一个角色")
 	var used := {}
 	for hero in Data.HEROES:
 		var id := String(hero.id)
 		var visual_id := Data.visual_of(id)
-		check(not visual_id.is_empty() and visuals.has(visual_id), "art: %s 的 visual_id 指向存在的美术资源（%s）" % [id, visual_id])
+		check(not visual_id.is_empty() and library.frames(visual_id) != null, "art: %s 的 visual_id 指向存在的美术资源（%s）" % [id, visual_id])
 		check(not used.has(visual_id), "art: %s 的 visual_id 没有被别的角色占用（%s）" % [id, visual_id])
 		used[visual_id] = true
 	check(used.size() == Data.HEROES.size(), "art: 每个角色都有独立的美术绑定")

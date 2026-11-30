@@ -137,10 +137,10 @@ class HeroTile extends PanelContainer:
 
 		var cost_lbl := Label.new()
 		cost_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		UI.set_copy(cost_lbl, GameText.battle_ui("expedition_dual_roster.init.cost_lbl_text") % int(entry.get("cost", 1)))
 		UI.Typography.apply(cost_lbl, &"caption")
 		cost_lbl.add_theme_font_size_override("font_size", 9)
 		cost_lbl.add_theme_color_override("font_color", Color("8f6328"))
+		UI.set_copy(cost_lbl, GameText.battle_ui("expedition_dual_roster.init.cost_lbl_text") % int(entry.get("cost", 1)))
 		top_row.add_child(cost_lbl)
 
 		# 中间像素立绘龛（营内与备战席统一 54px 高与细腻倍率，比例饱满统一）
@@ -170,21 +170,21 @@ class HeroTile extends PanelContainer:
 		# 角色名 + 职业（无任何底部按钮，版面清朗如木刻将棋）
 		var name_lbl := Label.new()
 		name_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		UI.set_copy(name_lbl, String(entry.get("name", hero_id)))
 		name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		name_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		UI.Typography.apply(name_lbl, &"heading")
 		name_lbl.add_theme_font_size_override("font_size", 11)
 		name_lbl.add_theme_color_override("font_color", UI.INK)
+		UI.set_copy(name_lbl, String(entry.get("name", hero_id)))
 		col.add_child(name_lbl)
 
 		var job_lbl := Label.new()
 		job_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		UI.set_copy(job_lbl, String(entry.get("job", "")))
 		job_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		UI.Typography.apply(job_lbl, &"caption")
 		job_lbl.add_theme_font_size_override("font_size", 9)
 		job_lbl.add_theme_color_override("font_color", UI.MUTED)
+		UI.set_copy(job_lbl, String(entry.get("job", "")))
 		col.add_child(job_lbl)
 
 		var stats: Dictionary = entry.get("stats", {})
