@@ -56,8 +56,6 @@ static func _migrate_v4(raw: Dictionary) -> Dictionary:
 	migrated["version"] = 5
 	if not migrated.get("slots") is Dictionary:
 		migrated["slots"] = Data.identity_slots()
-		# 早期存档的祈师外观由 v6 迁移按当时的默认形象补齐。
-		migrated.slots.cleric.erase("visual")
 	if not migrated.get("seed") is int:
 		migrated["seed"] = 0
 	if not migrated.get("lobby_rolled") is int:

@@ -37,21 +37,13 @@ static func apply(migrated: Dictionary) -> Dictionary:
 
 
 ## 补齐双队 `party_b` 与 12 槽位身份映射（同时兼容 v6→v7 与本地 v7–v10→v11 升级）。
-static func _ensure_parallel_slots(migrated: Dictionary, preserve_legacy_cleric := false) -> void:
+static func _ensure_parallel_slots(migrated: Dictionary) -> void:
 	if not migrated.get("party_b") is Array:
 		migrated["party_b"] = []
 	var defaults := Data.identity_slots()
 	var slots: Dictionary = {}
 	if migrated.get("slots") is Dictionary:
 		slots = (migrated.get("slots") as Dictionary).duplicate(true)
-	if preserve_legacy_cleric:
-		# v6 及更早的祈师槽位使用当时的持剑默认形象。
-		var legacy: Variant = slots.get("cleric", {})
-		if legacy is Dictionary and legacy.get("archetype", "cleric") == "cleric" and legacy.get("visual", "") == "":
-			legacy["archetype"] = "cleric"
-			legacy["name"] = legacy.get("name", Data.Glossary.job_name("cleric"))
-			legacy["visual"] = "Humans/Knight/Paladin"
-			slots["cleric"] = legacy
 	for slot_id in Data.SLOTS:
 		var key := String(slot_id)
 		if slots.has(key):
@@ -76,7 +68,7 @@ static func _migrate_v6(raw: Dictionary) -> Dictionary:
 	if not Format.whole(migrated.get("created_at"), 1, 4102444800):
 		var last: Variant = migrated.get("last_seen")
 		migrated["created_at"] = int(last) if Format.whole(last, 1, 4102444800) else int(Time.get_unix_time_from_system())
-	_ensure_parallel_slots(migrated, true)
+	_ensure_parallel_slots(migrated)
 	return migrated
 
 
