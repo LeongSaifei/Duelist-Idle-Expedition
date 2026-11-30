@@ -1,0 +1,59 @@
+name: Verify release packages
+
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+    paths:
+      - '.github/workflows/release-smoke.yml'
+      - 'export_presets.cfg'
+      - 'project.godot'
+      - 'tools/check_release_package.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  packaged-game:
+    name: Release package / ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: Windows, runner: windows-latest }
+          - { platform: macOS, runner: macos-latest }
+    steps:
+      - if: runner.os == 'Windows'
+        run: git config --system core.longpaths true
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare Godot for Windows
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $enginePath = & .\tools\Install-Godot.ps1
+          "GODOT_BIN=$enginePath" >> $env:GITHUB_ENV
+      - name: Prepare Godot for macOS
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_macos.universal.zip
+          echo "c58a24e31d720be9d62f60cb5627c4e695fb72f21b0cfe1bc9ccaa9a3b3ba63e  $RUNNER_TEMP/godot.zip" | shasum -a 256 -c
+          ditto -x -k "$RUNNER_TEMP/godot.zip" "$RUNNER_TEMP"
+          echo "GODOT_BIN=$RUNNER_TEMP/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+      - name: Download pinned release templates
+        shell: bash
+        run: curl --fail --location --retry 3 --output "$RUNNER_TEMP/export_templates.tpz" https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz
+      - name: Export and smoke-test the actual executable
+        shell: bash
+        run: python3 tools/check_release_package.py --templates "$RUNNER_TEMP/export_templates.tpz" --output-dir .local/artifacts/qa/package
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-package-${{ matrix.platform }}
+          path: .local/artifacts/qa/package/

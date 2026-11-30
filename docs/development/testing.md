@@ -17,37 +17,34 @@
 
 ## 一键 QA 与基础命令
 
-运行 `python3 tools/run_qa.py` 或 `--full` 时，启动器复制当前工作区到临时项目，为该次运行建立独立的 `user://` 和导入缓存，并在结束时清理。工作区已有的 `override.cfg` 仅用于本地游戏，QA 使用自己的配置。全量验收先导入再运行回归；日常验收在缺少导入缓存时也先导入。`--static` 只运行 Python 门禁。可通过 `GODOT_BIN` 指定引擎。每项门禁默认限时 180 秒，Godot 导入限时 300 秒，主回归套件限时 600 秒。超时计为该项失败并保留最后的输出，后续门禁继续运行。
+本地和 GitHub Actions 使用同一套 `tools/run_qa.py` 检查定义。日常开发使用已有缓存的临时副本。全量和 CI 从空导入缓存开始，运行目录和 `user://` 均与玩家存档隔离。静态检查在工作区执行，运行时和编辑器测试在临时项目执行。可通过 `GODOT_BIN` 指定 Godot 4.7.2 stable。
 
-手工单跑下文的 Godot 命令、预览或截图时，使用专用测试副本，并在副本的 `override.cfg` 设置 `application/config/use_custom_user_dir=true` 和独立的 `application/config/custom_user_dir_name`。
+| 阶段 | 命令或 GitHub 检查 | 覆盖范围 |
+| --- | --- | --- |
+| 日常开发 | `python3 tools/run_qa.py` | 静态规则和五套核心运行回归 |
+| 静态门禁 | `python3 tools/run_qa.py --static`，**QA / Static** | 素材、术语、角色、工程棘轮、悬停规则、归档哈希及误提交产物 |
+| 合并前 | `python3 tools/run_qa.py --full`，**QA / Headless** | 冷导入、核心与综合回归、编辑器、棋盘、角色图录、背景和战斗专项。CI 已独立执行静态作业，因此运行时作业使用 `--full --runtime-only` |
+| Windows 源码启动 | **QA / Windows launcher** | Windows 本机启动、首次导入、复用与修复缓存 |
+| 原生桌面 | `python3 tools/run_qa.py --full --native` | 原生窗口鼠标和键盘、窗口切换、启动与首次打开计时 |
+| 发布前 | **Verify release packages** | Windows 和 macOS 使用正式预设导出并运行成品，在隔离目录验证进入营地、加载图标、写入及重读存档、正常退出 |
+
+Godot 门禁要求退出码为 0、输出该用例的成功完成标记，并且日志无运行错误、导入错误或退出泄漏。失败用例在自己的测试进程中检查预期错误。默认单项限时 180 秒，冷导入限时 300 秒，综合回归和战斗集成各限时 600 秒。冷导入失败时，依赖导入的测试停止运行。
+
+每次执行保存原始日志和 `summary.json`，原生运行还保留截图。默认位置为 `.local/artifacts/qa/run-*/`，CI 每项上传自己的验收文件。用 `--output-dir` 指定结果位置，或用 `--gate` 复验单项。例如：
 
 ```sh
-# 日常开发一键 QA（静态门禁 + 5 套核心 Godot 回归）
-python3 tools/run_qa.py
-# 合并或重大改动前全量 QA（另含编辑器、导入、棋盘、背景与综合回归）
-python3 tools/run_qa.py --full
+python3 tools/run_qa.py --gate godot_import_uid
+python3 tools/run_qa.py --gate native_mouse
 python3 tools/run_qa.py --full --native
 ```
 
-按单项独立执行的基础命令：
-
-```sh
-python3 tools/check_engineering_standards.py
-python3 tools/check_tooltip_policy.py
-python3 tools/check_glossary.py --docs
-python3 tools/check_characters.py
-python3 tools/check_asset_layout.py
-python3 -m unittest discover -s tools -p 'test_asset_layout.py'
-python3 -m unittest discover -s tools/content_editor
-Godot --headless --path . --editor --import --quit
-Godot --headless --path . --script tests/test_runner.gd
-Godot --path . -- --smoke-test --keyboard-smoke
-git diff --check
-```
+手工单跑下文的 Godot 命令、预览或截图时，使用专用测试副本，并在副本的 `override.cfg` 设置 `application/config/use_custom_user_dir=true` 和独立的 `application/config/custom_user_dir_name`。
 
 先在 `data/terms.json` 或实体所属记录修改术语，再运行 `python3 tools/check_glossary.py --write-docs` 生成词典表。CI 会在推送和拉取请求时检查生成区域及活跃文档。旧称或术语标记不一致时，按文件和行号修正文案，历史例外按术语规范处理。
 
-目录或素材变化时按上述顺序执行。GitHub Actions（`.github/workflows/validate.yml`）还会自动拦截误提交的 `.local/`、`.tools/`、`.godot/` 与打包产物，并执行归档哈希与背景资源检查。界面冒烟使用图形窗口；`--headless` 不能替代原生鼠标、桌面隐藏和系统托盘验收。
+[验证工作流](../../.github/workflows/validate.yml)在拉取请求和 `main` 提交后运行。仓库管理员在三项固定名称的检查跑通后，使用 [main 规则集定义](../../.github/main-ruleset.json)启用拉取请求与必过检查。若仓库已有同名规则，更新已有规则。启用后核对 `main` 的适用规则和下一条拉取请求的必过项。
+
+[发布包工作流](../../.github/workflows/release-smoke.yml)随版本标签运行，也可手动执行。结果以发布候选提交为准。测试导出使用正式预设并写入独立的测试专用存档目录。验收作业上传日志及结论。
 
 完整桌面验收可在同一入口加 `--native`。它在隔离项目中依次运行原生鼠标、键盘冒烟，并对营地首帧和各个按需挂载的页面首次打开记录三次独立启动的中位数。运行时保持桌面解锁、游戏窗口无遮挡。
 

@@ -321,7 +321,7 @@ func frame() -> void:
 	await ui.get_tree().process_frame
 	await ui.get_tree().process_frame
 
-func click(button: Control, wait_after := true, hover_only := false, local_point := Vector2.INF) -> void:
+func click(button: Control, wait_after := true, hover_only := false, local_point := Vector2.INF, expected_hit: Control = null) -> void:
 	if button == ui.refs.quit or button == ui.refs.hide_dock:
 		var ribbons = ui.camp_dock._topbar_ribbons
 		if not ribbons.is_system_open():
@@ -372,7 +372,10 @@ func click(button: Control, wait_after := true, hover_only := false, local_point
 		button.get_window().grab_focus()
 		await ui.get_tree().create_timer(0.16).timeout
 	var position := Vector2.ZERO
-	for attempt in range(4):
+	var target := expected_hit if expected_hit != null else button
+	var hovered: Control
+	var hit := false
+	for attempt in range(8):
 		position = button.get_global_rect().get_center() if local_point == Vector2.INF else button.get_global_transform() * local_point
 		if native_display:
 			if attempt > 0:
@@ -385,9 +388,17 @@ func click(button: Control, wait_after := true, hover_only := false, local_point
 		motion.window_id = button.get_window().get_window_id()
 		motion.position = position
 		viewport.push_input(motion, true)
-		var hovered := viewport.gui_get_hovered_control()
-		if hovered == button or (hovered != null and button.is_ancestor_of(hovered)) or ui.modal.visible:
+		hovered = viewport.gui_get_hovered_control()
+		hit = hovered == target or (hovered != null and target.is_ancestor_of(hovered))
+		if hit:
 			break
+	if not hit:
+		var actual := str(hovered.get_path()) if is_instance_valid(hovered) else "none"
+		check(false, "Mouse did not reach %s at %s (hovered %s, window focused %s)" % [
+			target.get_path(), position, actual, button.get_window().has_focus()])
+		await capture("ui-mouse-hit-failure.png")
+		ui.get_tree().quit(1)
+		return
 	if hover_only:
 		await ui.get_tree().create_timer(0.15).timeout
 		return
@@ -623,7 +634,7 @@ func run(shell: Control) -> void:
 	await key(KEY_F1)
 	check(not ui.modal.visible, "F1 leaves the current page visible")
 	ui.show_modal("测试提示", "验证弹窗打开时的输入。")
-	await click(ui.nav.camp)
+	await click(ui.nav.camp, true, false, Vector2.INF, ui.get_node("DockBlocker"))
 	check(ui.active_page == "expedition" and ui.modal.visible, "dialog blocks clicks on underlying navigation")
 	await key(KEY_TAB)
 	check(ui.modal.is_ancestor_of(ui.dialog_window.gui_get_focus_owner()), "tab focus remains inside confirmation viewport")

@@ -129,7 +129,7 @@ func _run() -> void:
 	PresentationCaches.clear_all()
 	await process_frame
 	print("RESULT: %d checks, %d failures" % [checks, failures])
-	quit(failures)
+	quit(0 if failures == 0 else 1)
 
 func _test_glossary_and_copy() -> void:
 	const Glossary = preload("res://scripts/contracts/glossary.gd")
