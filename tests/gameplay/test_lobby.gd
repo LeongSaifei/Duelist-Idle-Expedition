@@ -322,9 +322,10 @@ func _migrates_v4(check: Callable) -> void:
 		"save: migration maps every old job onto its own slot")
 	var ok := true
 	for member in migrated.roster:
-		if String(member.get("archetype", "")) != String(member.id):
+		var expected_job := "knight" if member.id == "cleric" else String(member.id)
+		if String(member.get("archetype", "")) != expected_job:
 			ok = false
-	check.call(ok, "save: migration gives every old member its own job back")
+	check.call(ok, "save: migration restores old jobs and maps the historical Paladin to his current job")
 
 
 ## v6 老档：只认识**六个**槽位（12 槽之前的形状），而且槽位里没有立绘。
@@ -361,7 +362,8 @@ func _migrates_v6(check: Callable) -> void:
 	for slot_id in six:
 		var before: Dictionary = six[slot_id]
 		var after: Dictionary = migrated.slots.get(slot_id, {})
-		if String(after.get("archetype", "")) != String(before.get("archetype", "")) \
+		var expected_job := "knight" if slot_id == "cleric" else String(before.get("archetype", ""))
+		if String(after.get("archetype", "")) != expected_job \
 			or String(after.get("name", "")) != String(before.get("name", "")):
 			kept = false
 	for slot_id in migrated.slots:
@@ -369,7 +371,7 @@ func _migrates_v6(check: Callable) -> void:
 		if visual.is_empty() or visuals.has(visual):
 			kept = false
 		visuals[visual] = true
-	check.call(kept, "save: migration keeps every old slot's job and nickname, and gives each slot its own portrait")
+	check.call(kept, "save: migration keeps nicknames and assigns unique portraits with their current jobs")
 
 
 ## 大厅面板必须挂在营地页上：挂在别处、或者根本没挂上，玩家就还是找不到招募入口。
