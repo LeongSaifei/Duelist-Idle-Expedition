@@ -28,7 +28,9 @@ static func set_text(host: Control, value: String, formatted := "") -> void:
 	if not (host is Label or host is Button):
 		return
 	var copy: Control = current
-	if not Typography.needs_copy_layout(source) or (host is Label and host.label_settings != null):
+	var hidden_native: bool = bool(host.get_meta(&"ui_hide_native_copy", false)) \
+		or (copy == null and host.has_theme_color_override(&"font_color") and host.get_theme_color(&"font_color").a <= 0.0)
+	if hidden_native or not Typography.needs_copy_layout(source) or (host is Label and host.label_settings != null):
 		if copy != null:
 			copy._restore_ink()
 			host.remove_meta(META)

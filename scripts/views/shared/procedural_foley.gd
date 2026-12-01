@@ -130,6 +130,16 @@ const CONTACTS := {
 	"heavy_hit": [[0, "iron", 0.48, 1.37], [0.009, "body", 0.65, 1.09], [0.044, "iron", 0.20, 0.91]],
 	"fireball_boom": [[0, "ember", 0.58, 1.35], [0.023, "body", 0.57, 0.84], [0.055, "ember", 0.51, 0.74], [0.108, "grain", 0.24, 1.4]],
 	"unit_down": [[0, "cloth", 0.53, 0.88], [0.047, "body", 0.55, 1.18], [0.077, "iron", 0.24, 0.76]],
+	"taiko_war_drum": [[0, "wheel", 0.26, 1.42], [0.006, "drum", 0.78, 0.84], [0.042, "body", 0.42, 0.74], [0.145, "drum", 0.34, 1.04]],
+	"hanko_stamp": [[0, "wheel", 0.46, 0.84], [0.012, "body", 0.52, 0.92], [0.048, "stone", 0.26, 0.76]],
+	"flask_cork": [[0, "ceramic", 0.34, 1.18], [0.032, "wheel", 0.40, 1.46], [0.074, "air", 0.32, 1.14]],
+	"clapper_pause": [[0, "wheel", 0.56, 1.62], [0.052, "wheel", 0.48, 1.78]],
+	"gong_warn": [[0, "bronze", 0.44, 0.92], [0.035, "bell", 0.24, 0.78]],
+	"gong_retreat": [[0, "bronze", 0.62, 0.68], [0.028, "bell", 0.36, 0.62], [0.115, "bronze", 0.28, 0.54]],
+	"hourglass_flip": [[0, "bronze", 0.28, 1.48], [0.036, "grain", 0.42, 1.18], [0.095, "grain", 0.32, 1.32]],
+	"banner_flutter": [[0, "cloth", 0.48, 1.24], [0.038, "air", 0.34, 1.05], [0.088, "wheel", 0.26, 1.16]],
+	"blade_hover": [[0, "iron", 0.20, 2.05], [0.016, "air", 0.26, 1.82]],
+	"blade_unsheathe": [[0, "wheel", 0.24, 1.30], [0.012, "iron", 0.56, 1.76], [0.038, "air", 0.44, 1.48], [0.068, "bell", 0.26, 1.94]],
 }
 
 static func contacts(kind: String, variant: int) -> AudioStreamWAV:

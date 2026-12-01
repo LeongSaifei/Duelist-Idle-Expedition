@@ -5,6 +5,7 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const ArtifactBtn = preload("res://scripts/views/expedition/expedition_artifact_btn.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
 const Specs = preload("res://scripts/views/expedition/expedition_hud_specs.gd")
 const WASHI_TEX = Specs.WASHI_TEX
@@ -224,75 +225,84 @@ static func _build_settlement(host: Control) -> void:
 	foot_rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.settle_columns.add_child(foot_rule)
 
-	# 4. 笺尾操作行：左「静默新图鉴书签」 | 右「舆图 / 调阵 / 下一关（或再战・整备）」
+	# 4. 笺尾极简器物行：左「静默小器物（新图鉴小册 / 卷角舆图 / 调阵木驹）」 | 右「唯一醒目木柄方印（下一关 / 再战 / 整备）」
 	var foot_row  := HBoxContainer.new()
-	foot_row.alignment = BoxContainer.ALIGNMENT_END
-	foot_row.add_theme_constant_override("separation", 8)
+	foot_row.alignment = BoxContainer.ALIGNMENT_BEGIN
+	foot_row.clip_contents = false
+	foot_row.add_theme_constant_override("separation", 10)
 	host.settle_columns.add_child(foot_row)
 
-	host.settle_codex_button = Button.new()
-	host.settle_codex_button.name = "SettleCodexNotice"
-	UI.set_copy(host.settle_codex_button, "")
-	host.settle_codex_button.custom_minimum_size = Vector2(34, 34)
-	host.settle_codex_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	host.settle_codex_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	host.settle_codex_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	host.settle_codex_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	UI.button_icon(host.settle_codex_button, "book", 18)
-	var codex_norm := UI.make_box(Color("ebe1cb"), Color.TRANSPARENT, 3)
-	var codex_hov  := codex_norm.duplicate() as StyleBoxFlat
-	codex_hov.bg_color = Color("faf4e6")
-	host.settle_codex_button.add_theme_stylebox_override("normal", codex_norm)
-	host.settle_codex_button.add_theme_stylebox_override("hover", codex_hov)
-	host.settle_codex_button.add_theme_stylebox_override("pressed", codex_hov)
-	host.settle_codex_button.add_theme_stylebox_override("focus", codex_hov)
-	var red_dot  := Control.new()
-	red_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	red_dot.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	red_dot.draw.connect(func():
-		var rs  := red_dot.size
-		red_dot.draw_rect(Rect2(rs.x - 9.0, 4.0, 5.0, 5.0), Color("a83b2b"))
-		red_dot.draw_rect(Rect2(rs.x - 8.0, 5.0, 2.0, 2.0), Color("f8d6a8", 0.85)))
-	host.settle_codex_button.add_child(red_dot)
-	host.settle_codex_button.pressed.connect(func():
+	var codex_btn := ArtifactBtn.new()
+	codex_btn.name = "SettleCodexNotice"
+	UI.set_copy(codex_btn, "")
+	codex_btn.custom_minimum_size = Vector2(42, 42)
+	codex_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	codex_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	codex_btn.configure("codex_scroll_seal", "normal", GameText.battle_ui("expedition_artifacts.codex"), "", 0.95)
+	codex_btn.pressed.connect(func():
 		if not host._settle_codex_id.is_empty():
+			host.sound_requested.emit("paper", -16.0)
 			host.codex_requested.emit(host._settle_codex_id))
-	host.settle_codex_button.hide()
+	codex_btn.hide()
+	host.settle_codex_button = codex_btn
 	foot_row.add_child(host.settle_codex_button)
 
 	host.settle_hint = _paper_label(host, "", 11, UI.MUTED)
 	host.settle_hint.visible = false
 	foot_row.add_child(host.settle_hint)
 
-	var foot_spacer  := Control.new()
-	foot_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	foot_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	foot_row.add_child(foot_spacer)
-
 	host.settle_actions = HBoxContainer.new()
-	host.settle_actions.size_flags_horizontal = Control.SIZE_SHRINK_END
+	host.settle_actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	host.settle_actions.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	host.settle_actions.alignment = BoxContainer.ALIGNMENT_END
-	host.settle_actions.add_theme_constant_override("separation", 8)
+	host.settle_actions.clip_contents = false
+	host.settle_actions.alignment = BoxContainer.ALIGNMENT_BEGIN
+	host.settle_actions.add_theme_constant_override("separation", 10)
 	foot_row.add_child(host.settle_actions)
 
 	host.resized.connect(host._arrange_settlement)
 	host.settle_panel.resized.connect(host._size_settlement_shade)
 	_arrange_settlement(host)
 
-	host.settle_map_button = _button(host, GameText.battle_ui("expedition_page_canvas.build_chapter_plaque.host__popup_head_title_text"), func(): host.settle_action.emit("map"))
-	UI.button_icon(host.settle_map_button, "map", 16)
+	host.settle_map_button = _artifact_button(host, "SettleMapScroll", "map_scroll_corner", GameText.battle_ui("expedition_page_canvas.build_chapter_plaque.host__popup_head_title_text"), func():
+		host.sound_requested.emit("paper", -16.5)
+		host.settle_action.emit("map"))
+	host.settle_map_button.focus_mode = Control.FOCUS_ALL
 	host.settle_actions.add_child(host.settle_map_button)
-	host.settle_team_button = _button(host, GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_team_button"), func(): host.settle_action.emit("team"))
-	UI.button_icon(host.settle_team_button, "party", 16)
-	host.settle_actions.add_child(host.settle_team_button)
-	host.settle_redeploy_button = _button(host, GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_redeploy_button"), func(): host.settle_action.emit("redeploy"))
+
+	host.settle_redeploy_button = _artifact_button(host, "SettleRedeployShogi", "shogi_redeploy", GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_redeploy_button"), func():
+		host.sound_requested.emit("wood", -15.5)
+		host.settle_action.emit("redeploy"))
+	host.settle_redeploy_button.focus_mode = Control.FOCUS_ALL
 	host.settle_actions.add_child(host.settle_redeploy_button)
-	host.settle_retry_button = _button(host, GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_retry_button"), func(): host.settle_action.emit("retry"))
-	UI.button_icon(host.settle_retry_button, "retry", 16)
+
+	var actions_spacer := Control.new()
+	actions_spacer.name = "SettleActionsSpacer"
+	actions_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	actions_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	host.settle_actions.add_child(actions_spacer)
+
+	host.settle_team_button = _artifact_button(host, "SettleTeamSeal", "tiger_tally", GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_team_button"), func():
+		if host.settle_team_button is ArtifactBtn:
+			(host.settle_team_button as ArtifactBtn).trigger_impact(Color("d6a44e"))
+		host.sound_requested.emit("hanko_stamp", -15.0)
+		host.settle_action.emit("team"))
+	host.settle_team_button.focus_mode = Control.FOCUS_ALL
+	host.settle_actions.add_child(host.settle_team_button)
+
+	host.settle_retry_button = _artifact_button(host, "SettleRetrySeal", "war_hanko_seal", GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_retry_button"), func():
+		if host.settle_retry_button is ArtifactBtn:
+			(host.settle_retry_button as ArtifactBtn).trigger_impact(Color("d99b44"))
+		host.sound_requested.emit("hanko_stamp", -14.5)
+		host.settle_action.emit("retry"))
+	host.settle_retry_button.focus_mode = Control.FOCUS_ALL
 	host.settle_actions.add_child(host.settle_retry_button)
-	host.settle_next_button = _button(host, GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_next_button"), func(): host.settle_action.emit("next"))
-	UI.button_icon(host.settle_next_button, "next", 16)
+
+	host.settle_next_button = _artifact_button(host, "SettleNextSeal", "war_hanko_seal", GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_next_button"), func():
+		if host.settle_next_button is ArtifactBtn:
+			(host.settle_next_button as ArtifactBtn).trigger_impact(Color("e25c46"))
+		host.sound_requested.emit("hanko_stamp", -14.5)
+		host.settle_action.emit("next"))
+	host.settle_next_button.focus_mode = Control.FOCUS_ALL
 	host.settle_actions.add_child(host.settle_next_button)
 
 
@@ -338,25 +348,34 @@ static func _size_settlement_shade(host: Control) -> void:
 
 
 static func _set_actions_enabled(host: Control, enabled: bool) -> void:
-	for button: Button in host.settle_actions.get_children():
-		button.disabled = not enabled
+	for child in host.settle_actions.get_children():
+		if child is Button:
+			(child as Button).disabled = not enabled
 
 
 static func _trigger_scroll_shake(host: Control) -> void:
 	if host.settle_panel == null or not host._motion_enabled:
 		return
+	if host.settle_seal is TriumphBanner:
+		(host.settle_seal as TriumphBanner).trigger_burst()
 	if host._shake_tween != null:
 		host._shake_tween.kill()
 	var paper: PanelContainer = host.settle_scroll_paper
 	paper.position.y = 0.0
 	host._shake_tween = TweenSlots.restart_tween(host, &"shake_tween")
-	host._shake_tween.tween_property(paper, "position:y", 4.0, 0.035)
-	host._shake_tween.tween_property(paper, "position:y", -2.0, 0.045)
+	host._shake_tween.tween_property(paper, "position:y", 4.5, 0.032)
+	host._shake_tween.tween_property(paper, "position:y", -2.0, 0.042)
 	host._shake_tween.tween_property(paper, "position:y", 0.0, 0.05)
 
 
 static func _reveal_report(host: Control) -> void:
 	host.hud.hide()
+	if host.corner_left_dock != null:
+		host.corner_left_dock.hide()
+	if host.corner_right_dock != null:
+		host.corner_right_dock.hide()
+	if host.deploy_action_dock != null:
+		host.deploy_action_dock.hide()
 	if host.ally_strip != null:
 		host.ally_strip.hide()
 	if host.pause_scrim != null:
@@ -429,6 +448,12 @@ static func _finish_ending(host: Control) -> void:
 		host._shake_tween.kill()
 		host._shake_tween = null
 	host.hud.hide()
+	if host.corner_left_dock != null:
+		host.corner_left_dock.hide()
+	if host.corner_right_dock != null:
+		host.corner_right_dock.hide()
+	if host.deploy_action_dock != null:
+		host.deploy_action_dock.hide()
 	if host.ally_strip != null:
 		host.ally_strip.hide()
 	if host.pause_scrim != null:
@@ -613,6 +638,18 @@ static func _show_settlement(host: Control, data: Dictionary) -> void:
 		host.settle_codex_button.hide()
 	UI.set_copy(host.settle_next_button, (GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_next_button_text") % left) if (auto and bool(data.get("auto_next", false))) else GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_next_button"))
 	UI.set_copy(host.settle_retry_button, (GameText.battle_ui("expedition_report_presenter.show_settlement.host_settle_retry_button_text") % left) if (auto and won and not bool(data.get("auto_next", false))) else GameText.battle_ui("expedition_report_presenter.build_settlement.host_settle_retry_button"))
+	if host.settle_next_button is ArtifactBtn:
+		var nb := host.settle_next_button as ArtifactBtn
+		nb.whisper_text = host.settle_next_button.text
+		nb.force_whisper = auto and bool(data.get("auto_next", false)) and left > 0
+	if host.settle_retry_button is ArtifactBtn:
+		var rb := host.settle_retry_button as ArtifactBtn
+		rb.whisper_text = host.settle_retry_button.text
+		rb.force_whisper = auto and won and not bool(data.get("auto_next", false)) and left > 0
+	if host.settle_team_button is ArtifactBtn:
+		var tb := host.settle_team_button as ArtifactBtn
+		tb.whisper_text = host.settle_team_button.text
+		tb.force_whisper = false
 
 
 static func _present_loot(host: Control, data: Dictionary) -> void:
@@ -734,6 +771,17 @@ static func _label(host: Control, text: String, font_size: int) -> Label:
 	return label
 
 
+static func _artifact_button(host: Control, node_name: String, kind: String, text: String, callback: Callable) -> ArtifactBtn:
+	var btn := ArtifactBtn.new()
+	btn.name = node_name
+	UI.set_copy(btn, text)
+	btn.accessibility_name = text
+	btn.custom_minimum_size = Vector2(44, 42)
+	btn.configure(kind, "normal", text, "", 0.95)
+	btn.pressed.connect(callback)
+	return btn
+
+
 static func _button(host: Control, text: String, callback: Callable) -> Button:
 	var button  := Button.new()
 	UI.set_copy(button, text)
@@ -748,6 +796,29 @@ static func _style_settlement_action(host: Control, button: Button, primary: boo
 	if button.has_meta("primary_action_key") and str(button.get_meta("primary_action_key")) == key:
 		return
 	button.set_meta("primary_action_key", key)
+	if button is ArtifactBtn:
+		var art := button as ArtifactBtn
+		if primary:
+			var pal := "a24231|b74e3b|833325|e8cc8c|normal"
+			var glyph := GameText.battle_ui("expedition_artifacts.seal_next")
+			if tone == "bronze":
+				pal = "8d5b36|a26b41|704628|e6cb8e|normal"
+				glyph = GameText.battle_ui("expedition_artifacts.seal_retry")
+			elif tone == "cedar":
+				pal = "3c5268|4e6985|2a3a4a|d8ccb2|normal"
+				glyph = GameText.battle_ui("expedition_artifacts.seal_redeploy")
+			art.custom_minimum_size = Vector2(66, 58)
+			art.configure("war_hanko_seal", pal, button.text, glyph, 0.94)
+			art.seal_glyph_size = 13
+			art.seal_glyph_offset = Vector2(0.0, 2.0)
+			art.seal_glyph_color = Color("fff7df")
+			art.whisper_above = true
+		else:
+			art.custom_minimum_size = Vector2(44, 42)
+			art.pixel_scale = 0.95
+			art.seal_glyph = ""
+			art.whisper_above = true
+		return
 	if primary:
 		button.custom_minimum_size = Vector2(114, 38)
 		UI.style_war_order_button(button, tone if not tone.is_empty() else "vermilion", 20.0, 7.0)

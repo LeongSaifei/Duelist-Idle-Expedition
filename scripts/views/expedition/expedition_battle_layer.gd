@@ -33,6 +33,7 @@ signal redeploy_requested
 const ReportPresenter = preload("res://scripts/views/expedition/expedition_report_presenter.gd")
 const Hud = preload("res://scripts/views/expedition/expedition_battle_hud.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const ArtifactBtn = preload("res://scripts/views/expedition/expedition_artifact_btn.gd")
 const DeployBenchCard = preload("res://scripts/views/expedition/expedition_deploy_bench_card.gd")
 const Battle = preload("res://scripts/views/expedition/expedition_battle.gd")
 const Library = preload("res://scripts/views/shared/character_library.gd")
@@ -66,6 +67,21 @@ var _wave_fill: StyleBoxFlat
 var _wave_tween: Tween
 var hud_status_face: VBoxContainer
 var controls_bar: HBoxContainer
+var corner_left_dock: Control
+var corner_right_dock: Control
+var corner_left_row: HBoxContainer
+var corner_right_row: HBoxContainer
+var team_drawer_row: HBoxContainer
+var command_drawer_row: HBoxContainer
+var gunbai_button: Button
+var _command_drawer_open := false
+var _command_drawer_pinned := false
+var _team_drawer_open := false
+var _dual_teams_active := false
+var _drawer_close_timer: Timer
+var deploy_action_dock: Control
+var deploy_action_button: Button
+var deploy_reset_button: Button
 var wave_title: Label
 var _wave_notice_timer: Timer
 var _hud_face: Control
@@ -81,7 +97,6 @@ var ally_strip: HBoxContainer
 var _ally_tokens: Dictionary = {}
 var inspect_dock: Control
 var _hud_idle_timer: Timer
-var _hud_dim_tween: Tween
 var unit_inspect_card: PanelContainer
 var _inspect_tween: Tween
 var _inspect_visible := false
@@ -176,15 +191,21 @@ func _ready() -> void:
 	_build_hud()
 	_hud_idle_timer = Timer.new()
 	_hud_idle_timer.one_shot = true
-	_hud_idle_timer.wait_time = 1.35
+	_hud_idle_timer.wait_time = 1.50
 	_hud_idle_timer.timeout.connect(_dim_side_hud)
 	add_child(_hud_idle_timer)
+	_drawer_close_timer = Timer.new()
+	_drawer_close_timer.one_shot = true
+	_drawer_close_timer.wait_time = 0.24
+	_drawer_close_timer.timeout.connect(_collapse_hovered_drawers)
+	add_child(_drawer_close_timer)
 	battle_view.wave_arrived.connect(_on_wave_arrived)
 	battle_view.camera_changed.connect(func(_z): _sync_camera_reset_state())
 	_build_settlement()
 	visibility_changed.connect(_check_ending_visibility)
 	get_window().visibility_changed.connect(_check_ending_visibility)
 	get_window().mouse_exited.connect(_set_command_menu_visible.bind(false))
+	get_window().mouse_exited.connect(_collapse_hovered_drawers)
 	get_window().visibility_changed.connect(_reset_hidden_hud)
 	visibility_changed.connect(_reset_hidden_hud)
 	set_process(false)
@@ -232,7 +253,14 @@ func _disarm_retreat() -> void:
 	_retreat_arm_timer = 0.0
 	if abort_button != null:
 		UI.set_copy(abort_button, GameText.battle_ui("expedition_provider.request_stage_4"))
+		if abort_button is ArtifactBtn:
+			var art := abort_button as ArtifactBtn
+			art.set_armed(false)
+			if not _is_deploying:
+				art.whisper_text = GameText.battle_ui("expedition_provider.request_stage_4")
 		Hud._set_battle_control_ink(self, abort_button)
+	_sync_command_drawer()
+	_wake_side_hud()
 
 
 func disarm_retreat_if_armed() -> bool:
@@ -247,6 +275,9 @@ func _on_primary_command_pressed() -> void:
 	if abort_button.disabled:
 		return
 	if _is_deploying:
+		if abort_button is ArtifactBtn:
+			(abort_button as ArtifactBtn).trigger_impact(Color("f5d282"))
+		sound_requested.emit("blade_unsheathe", -14.0)
 		deployment_confirm_requested.emit()
 	else:
 		_on_abort_pressed()
@@ -259,10 +290,124 @@ func _on_abort_pressed() -> void:
 		set_process(true)
 		if abort_button != null:
 			UI.set_copy(abort_button, GameText.battle_ui("expedition_battle_layer.on_abort_pressed.abort_button_text"))
+			if abort_button is ArtifactBtn:
+				var art := abort_button as ArtifactBtn
+				art.whisper_text = GameText.battle_ui("expedition_artifacts.gong_confirm")
+				art.set_armed(true)
+				art.trigger_impact(Color("e6563c"))
 			Hud._set_battle_control_ink(self, abort_button, true)
+		sound_requested.emit("gong_warn", -15.5)
+		_sync_command_drawer()
+		_wake_side_hud()
 		return
+	if abort_button is ArtifactBtn:
+		(abort_button as ArtifactBtn).trigger_impact(Color("e6563c"))
+	sound_requested.emit("gong_retreat", -14.0)
 	_disarm_retreat()
 	abort_requested.emit()
+
+
+func toggle_command_drawer() -> void:
+	_command_drawer_pinned = not _command_drawer_pinned
+	if gunbai_button is ArtifactBtn:
+		(gunbai_button as ArtifactBtn).trigger_impact(Color("f2cb72"))
+	sound_requested.emit("paper", -17.0)
+	_set_command_drawer_open(_command_drawer_pinned or _is_paused or _retreat_armed)
+	_wake_side_hud()
+
+
+func _sync_command_drawer(immediate := false) -> void:
+	var must_open := _is_paused or _retreat_armed or _command_drawer_pinned
+	if must_open:
+		_set_command_drawer_open(true, immediate)
+	else:
+		var hovering_right := false
+		if corner_right_dock != null and corner_right_dock.visible and is_inside_tree():
+			var ptr := get_global_mouse_position()
+			var zone := corner_right_dock.get_global_rect().grow(14.0)
+			if gunbai_button != null and gunbai_button.visible:
+				zone = zone.merge(gunbai_button.get_global_rect().grow(16.0))
+			hovering_right = zone.has_point(ptr)
+		_set_command_drawer_open(hovering_right, immediate)
+
+
+func _set_command_drawer_open(opened: bool, immediate := false) -> void:
+	if command_drawer_row == null:
+		return
+	if _command_drawer_open == opened and not immediate and command_drawer_row.visible == opened:
+		_sync_gunbai_visual()
+		return
+	_command_drawer_open = opened
+	TweenSlots.kill_tween(self, &"command_drawer_tween")
+	if immediate or not _motion_enabled or not is_inside_tree() or not get_window().visible:
+		command_drawer_row.visible = opened
+		command_drawer_row.modulate.a = 1.0 if opened else 0.0
+		_sync_gunbai_visual()
+		return
+	if opened:
+		command_drawer_row.visible = true
+		command_drawer_row.modulate.a = 0.0
+		var tw := TweenSlots.restart_tween(self, &"command_drawer_tween").set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.tween_property(command_drawer_row, "modulate:a", 1.0, 0.14)
+	else:
+		var tw := TweenSlots.restart_tween(self, &"command_drawer_tween").set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_property(command_drawer_row, "modulate:a", 0.0, 0.12)
+		tw.tween_callback(func():
+			if is_instance_valid(command_drawer_row) and not _command_drawer_open:
+				command_drawer_row.visible = false)
+	_sync_gunbai_visual()
+
+
+func _set_team_drawer_open(opened: bool, immediate := false) -> void:
+	if team_drawer_row == null:
+		return
+	var target := opened and _dual_teams_active
+	if _team_drawer_open == target and not immediate and team_drawer_row.visible == target:
+		return
+	_team_drawer_open = target
+	TweenSlots.kill_tween(self, &"team_drawer_tween")
+	if immediate or not _motion_enabled or not is_inside_tree() or not get_window().visible:
+		team_drawer_row.visible = target
+		team_drawer_row.modulate.a = 1.0 if target else 0.0
+		return
+	if target:
+		team_drawer_row.visible = true
+		team_drawer_row.modulate.a = 0.0
+		var tw := TweenSlots.restart_tween(self, &"team_drawer_tween").set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.tween_property(team_drawer_row, "modulate:a", 1.0, 0.14)
+	else:
+		var tw := TweenSlots.restart_tween(self, &"team_drawer_tween").set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_property(team_drawer_row, "modulate:a", 0.0, 0.12)
+		tw.tween_callback(func():
+			if is_instance_valid(team_drawer_row) and not _team_drawer_open:
+				team_drawer_row.visible = false)
+
+
+func _collapse_hovered_drawers() -> void:
+	if not _is_paused and not _retreat_armed and not _command_drawer_pinned:
+		_set_command_drawer_open(false)
+	_set_team_drawer_open(false)
+
+
+func _sync_gunbai_visual() -> void:
+	if gunbai_button == null or not gunbai_button is ArtifactBtn:
+		return
+	var art := gunbai_button as ArtifactBtn
+	var fast := _current_speed >= 1.5
+	var v := ("fast|open" if _command_drawer_open else "fast") if fast else ("open" if _command_drawer_open else "calm")
+	art.set_variant(v)
+	art.whisper_text = GameText.battle_ui("expedition_artifacts.gunbai_close") if _command_drawer_pinned else ("2×" if fast else GameText.battle_ui("expedition_artifacts.gunbai_open"))
+
+
+func _wake_ally_strip() -> void:
+	if ally_strip == null:
+		return
+	TweenSlots.kill_tween(self, &"ally_dim_tween")
+	ally_strip.modulate.a = 1.0
+	if inspect_dock != null:
+		inspect_dock.modulate.a = 1.0
+	if _hud_idle_timer != null and _can_dim_side_hud():
+		_hud_idle_timer.start()
 
 
 func handle_keyboard_back() -> bool:
@@ -279,17 +424,23 @@ func handle_keyboard_back() -> bool:
 
 
 func _can_dim_side_hud() -> bool:
-	return _motion_enabled and not _last_snapshot.is_empty() and not _is_deploying 		and not _is_paused and not _settling and not _last_snapshot.get("finished", false) 		and is_visible_in_tree() and get_window().visible
+	return _motion_enabled and not _last_snapshot.is_empty() and not _is_deploying \
+		and not _is_paused and not _retreat_armed and not _command_drawer_open and not _settling and not _last_snapshot.get("finished", false) \
+		and is_visible_in_tree() and get_window().visible
 
 
-func _wake_side_hud() -> void:
+func _wake_side_hud(include_corners := true) -> void:
 	if _hud_idle_timer == null:
 		return
-	if _hud_dim_tween != null:
-		_hud_dim_tween.kill()
-		_hud_dim_tween = null
+	TweenSlots.kill_tween(self, &"ally_dim_tween")
 	ally_strip.modulate.a = 1.0
 	inspect_dock.modulate.a = 1.0
+	if include_corners:
+		TweenSlots.kill_tween(self, &"corner_dim_tween")
+		if corner_left_dock != null:
+			corner_left_dock.modulate.a = 1.0
+		if corner_right_dock != null:
+			corner_right_dock.modulate.a = 1.0
 	if _can_dim_side_hud():
 		_hud_idle_timer.start()
 	else:
@@ -300,27 +451,58 @@ func _dim_side_hud() -> void:
 	if not _can_dim_side_hud():
 		return
 	var pointer := get_global_mouse_position()
-	if ally_strip.visible and ally_strip.get_global_rect().has_point(pointer):
-		return
-	if unit_inspect_card.visible and unit_inspect_card.get_global_rect().has_point(pointer):
-		return
 	var focused := get_viewport().gui_get_focus_owner()
-	if UI.is_keyboard_focus_visible() and focused != null and is_ancestor_of(focused):
+	var kb_focus := UI.is_keyboard_focus_visible() and focused != null and is_ancestor_of(focused)
+	if kb_focus:
 		return
-	_hud_dim_tween = TweenSlots.restart_tween(self, &"hud_dim_tween")
-	_hud_dim_tween.set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	_hud_dim_tween.tween_property(ally_strip,"modulate:a",.46,.28)
-	_hud_dim_tween.tween_property(inspect_dock,"modulate:a",.46,.28)
+	var keep_ally := (ally_strip.visible and ally_strip.get_global_rect().has_point(pointer)) \
+		or (unit_inspect_card.visible and unit_inspect_card.get_global_rect().has_point(pointer))
+	var keep_corners := (corner_left_dock != null and corner_left_dock.visible and corner_left_dock.get_global_rect().grow(18.0).has_point(pointer)) \
+		or (corner_right_dock != null and corner_right_dock.visible and corner_right_dock.get_global_rect().grow(18.0).has_point(pointer))
+	if not keep_ally:
+		var ally_tw := TweenSlots.restart_tween(self, &"ally_dim_tween").set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		ally_tw.tween_property(ally_strip, "modulate:a", 0.55, 0.32)
+		ally_tw.tween_property(inspect_dock, "modulate:a", 0.55, 0.32)
+	if not keep_corners:
+		var corner_tw := TweenSlots.restart_tween(self, &"corner_dim_tween").set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		if corner_left_dock != null:
+			corner_tw.tween_property(corner_left_dock, "modulate:a", 0.46, 0.32)
+		if corner_right_dock != null:
+			corner_tw.tween_property(corner_right_dock, "modulate:a", 0.46, 0.32)
 
 
 func _input(event: InputEvent) -> void:
 	if not visible or not is_visible_in_tree():
 		return
-	if event is InputEventMouseMotion or (event is InputEventMouseButton and event.pressed) or (event is InputEventKey and event.pressed and not event.echo):
+	if event is InputEventMouseMotion:
+		var at: Vector2 = (event as InputEventMouseMotion).position
+		_wake_side_hud(at.y <= 120.0 or _command_drawer_open or _team_drawer_open)
+		if command_menu_available and not _is_deploying and not _settling:
+			var in_right := false
+			if corner_right_dock != null and corner_right_dock.visible:
+				var r_zone := gunbai_button.get_global_rect().grow(18.0) if (gunbai_button != null and gunbai_button.visible) else corner_right_dock.get_global_rect()
+				if _command_drawer_open:
+					r_zone = r_zone.merge(corner_right_dock.get_global_rect().grow(14.0))
+				in_right = r_zone.has_point(at)
+			var in_left := false
+			if corner_left_dock != null and corner_left_dock.visible and _dual_teams_active:
+				var l_zone := map_button.get_global_rect().grow(16.0) if map_button != null else corner_left_dock.get_global_rect()
+				if _team_drawer_open:
+					l_zone = l_zone.merge(corner_left_dock.get_global_rect().grow(14.0))
+				in_left = l_zone.has_point(at)
+			if in_right:
+				if _drawer_close_timer != null:
+					_drawer_close_timer.stop()
+				_set_command_drawer_open(true)
+			if in_left:
+				if _drawer_close_timer != null:
+					_drawer_close_timer.stop()
+				_set_team_drawer_open(true)
+			if not in_right and not in_left and (_command_drawer_open or _team_drawer_open):
+				if _drawer_close_timer != null and _drawer_close_timer.is_stopped():
+					_drawer_close_timer.start()
+	elif (event is InputEventMouseButton and event.pressed) or (event is InputEventKey and event.pressed and not event.echo):
 		_wake_side_hud()
-	if event is InputEventMouseMotion and command_menu_available:
-		var pointer := (hud.make_input_local(event) as InputEventMouseMotion).position
-		_set_command_menu_visible(Rect2(Vector2.ZERO, hud.size).has_point(pointer))
 	# Tap-to-skip settlement unroll animation cleanly!
 	if _settling and _ending_tween != null:
 		if (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) or (
@@ -351,7 +533,10 @@ func _input(event: InputEvent) -> void:
 	if _is_deploying:
 		if event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
 			var focus := get_viewport().gui_get_focus_owner()
-			if focus is Button and controls_bar.is_ancestor_of(focus) and focus != abort_button:
+			if focus is Button and focus != abort_button and (
+					(corner_left_dock != null and corner_left_dock.is_ancestor_of(focus))
+					or (corner_right_dock != null and corner_right_dock.is_ancestor_of(focus))
+					or (deploy_dock != null and deploy_dock.is_ancestor_of(focus))):
 				return
 			_on_primary_command_pressed()
 			get_viewport().set_input_as_handled()
@@ -377,6 +562,9 @@ func set_snapshot(snapshot: Dictionary) -> void:
 		_wake_side_hud()
 		_reset_ending()
 		_disarm_retreat()
+		_command_drawer_pinned = false
+		_set_command_drawer_open(false, true)
+		_set_team_drawer_open(false, true)
 		_saw_combat = false
 		battle_view.visible = false
 		battle_view.clear()
@@ -390,6 +578,12 @@ func set_snapshot(snapshot: Dictionary) -> void:
 			deploy_dock.visible = false
 		if deploy_feedback_pill != null:
 			deploy_feedback_pill.visible = false
+		if corner_left_dock != null:
+			corner_left_dock.visible = false
+		if corner_right_dock != null:
+			corner_right_dock.visible = false
+		if deploy_action_dock != null:
+			deploy_action_dock.visible = false
 		abort_button.visible = false
 		_clear_ally_strip()
 		if pause_scrim != null:
@@ -418,6 +612,17 @@ func set_motion_enabled(enabled: bool) -> void:
 	settle_sparks.set_active(enabled and settle_panel.visible and _last_won)
 	if settle_seal is TriumphBanner:
 		(settle_seal as TriumphBanner).set_motion_enabled(enabled)
+	for ctrl in [map_button, gunbai_button, reset_cam_button, speed_button, pause_button, abort_button, pause_redeploy_button, deploy_reset_button,
+			settle_codex_button, settle_map_button, settle_redeploy_button, settle_team_button, settle_retry_button, settle_next_button]:
+		if ctrl is ArtifactBtn:
+			(ctrl as ArtifactBtn).set_motion_enabled(enabled)
+	for tbtn in command_team_buttons:
+		if tbtn is ArtifactBtn:
+			(tbtn as ArtifactBtn).set_motion_enabled(enabled)
+	for uid in _ally_tokens:
+		var tok: AllyToken = _ally_tokens[uid]
+		if is_instance_valid(tok):
+			tok.set_motion_enabled(enabled)
 	if not enabled:
 		_reset_wave_highlight()
 		_clear_wave_notice()
@@ -463,6 +668,8 @@ func _set_command_menu_visible(hovered: bool, immediate := false) -> void:
 func _reset_hidden_hud() -> void:
 	if not is_visible_in_tree() or not get_window().visible:
 		_set_command_menu_visible(false, true)
+		_set_command_drawer_open(_is_paused or _retreat_armed or _command_drawer_pinned, true)
+		_set_team_drawer_open(false, true)
 		_clear_wave_notice()
 	_wake_side_hud()
 
