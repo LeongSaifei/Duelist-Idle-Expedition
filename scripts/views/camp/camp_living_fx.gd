@@ -18,6 +18,17 @@ var _particles: Array[Dictionary] = []
 var _flashes: Array[Dictionary] = []
 var _lanterns: Array[Dictionary] = []
 var _meteors: Array[Dictionary] = []
+var _ripples: Array[Dictionary] = []
+var _critters: Array[Dictionary] = []
+var _eco_weather := 0
+var _eco_season := 0
+var _eco_daylight := Vector3.ZERO
+var _eco_wind := 0.0
+var _eco_temp := 15.0
+var _eco_wetness := 0.0
+var _eco_snow := 0.0
+var _eco_frost := 0.0
+var _eco_clock := 0.0
 var _redraw_clock := MotionGuard.RedrawClock.new(1.0 / 30.0)
 var _rng := RandomNumberGenerator.new()
 
@@ -37,12 +48,60 @@ func set_motion_enabled(enabled: bool) -> void:
 		_flashes.clear()
 		_lanterns.clear()
 		_meteors.clear()
+		_ripples.clear()
+		_critters.clear()
 		set_process(false)
 		queue_redraw()
 
 
 func active_count() -> int:
-	return _particles.size() + _flashes.size() + _lanterns.size() + _meteors.size()
+	return _particles.size() + _flashes.size() + _lanterns.size() + _meteors.size() + _ripples.size()
+
+
+func sync_weather_ecology(weather_id: int, season: int, daylight: Vector3, wind: float, temp: float, wetness: float, snow_depth: float, frost: float) -> void:
+	_eco_weather = weather_id
+	_eco_season = clampi(season, 0, 3)
+	_eco_daylight = daylight
+	_eco_wind = wind
+	_eco_temp = temp
+	_eco_wetness = clampf(wetness, 0.0, 1.0)
+	_eco_snow = clampf(snow_depth, 0.0, 1.0)
+	_eco_frost = clampf(frost, 0.0, 1.0)
+	if not motion_enabled or Engine.is_editor_hint() or DisplayServer.get_name() == "headless" or not is_visible_in_tree():
+		_critters.clear()
+		return
+	var desired_kind := _desired_critter_kind()
+	if desired_kind.is_empty():
+		_critters.clear()
+		return
+	var need_rebuild := _critters.is_empty() or String(_critters[0].get("kind", "")) != desired_kind
+	if need_rebuild and size.x > 120.0 and size.y > 60.0:
+		_critters.clear()
+		var cnt := 2
+		for ci in cnt:
+			var dir := 1.0 if ci % 2 == 0 else -1.0
+			_critters.append({
+				"kind": desired_kind,
+				"pos": Vector2(size.x * (0.24 + float(ci) * 0.46), clampf(size.y * (0.44 + float(ci) * 0.14), SKY_SAFE_TOP + 8.0, size.y - 22.0)),
+				"dir": dir,
+				"phase": float(ci) * 2.4 + _rng.randf_range(0.0, 1.5),
+				"speed": (38.0 if desired_kind == "swallow" else (14.0 if desired_kind == "butterfly" else 22.0)) + float(ci) * 4.0,
+			})
+		_wake()
+
+
+func _desired_critter_kind() -> String:
+	if _eco_daylight.x >= 0.42:
+		return ""
+	if _eco_weather in [5, 7, 8, 9, 10, 11, 20, 21, 22, 26] or absf(_eco_wind) > 0.62:
+		return ""
+	if _eco_season in [0, 1] and _eco_weather in [1, 2, 23, 27]:
+		return "swallow"
+	if _eco_season in [0, 1] and _eco_weather in [0, 18, 25]:
+		return "butterfly"
+	if _eco_season == 2 and _eco_weather in [0, 18, 25]:
+		return "dragonfly"
+	return ""
 
 
 ## Unified 4-tier camp growth & achievement tier shared between CampDock & CampEstateBackdrop.
@@ -281,6 +340,12 @@ static func handle_dock_click(dock: Control, pos: Vector2, right_click: bool) ->
 		var cue: String = dock.living_fx.try_interact_at(pos - dock.living_fx.position, {
 			"lamps": dock.building_fx.streetlamp_anchors, "forge_anchor": dock.building_fx.forge_anchor,
 			"facilities": dock.building_fx.facility_layouts, "occ": dock.building_fx.active_occasion(),
+			"weather_id": int(dock.conditions.get("weather", 0)),
+			"season": int(dock.conditions.get("season", 0)),
+			"wind": float(dock.wind),
+			"wetness": float(dock.weather.wetness),
+			"snow_depth": float(dock.weather.snow_depth.x),
+			"frost": float(dock.weather.frost),
 		})
 		if not cue.is_empty():
 			dock.scenery_audio_requested.emit(cue)
@@ -332,16 +397,84 @@ func try_interact_at(pos: Vector2, ctx: Dictionary) -> String:
 			})
 		_wake()
 		return "hearth_crackle"
-	# 3. Active festival / special-event open sky -> launch bespoke interactive spectacle!
-	var occ := String(ctx.get("occ", ""))
-	if occ.is_empty():
-		return ""
+	# 3. Weather tactile desk-toys: shake snow/frost off eaves, splash wet courtyard puddles, or swirl breezes!
 	var facilities: Dictionary = ctx.get("facilities", {})
+	var snow_lv := float(ctx.get("snow_depth", _eco_snow))
+	var frost_lv := float(ctx.get("frost", _eco_frost))
+	var wet_lv := float(ctx.get("wetness", _eco_wetness))
+	var w_id := int(ctx.get("weather_id", _eco_weather))
+	var s_idx := int(ctx.get("season", _eco_season))
+	var cur_wind := float(ctx.get("wind", _eco_wind))
+	if snow_lv >= 0.14 or frost_lv >= 0.30 or w_id in [4, 11, 14, 17, 20, 22, 24, 26]:
+		for key: String in facilities:
+			var f_info: Dictionary = facilities[key]
+			var fr: Rect2 = f_info.get("rect", Rect2())
+			var eave_y := float(f_info.get("eave_y", fr.position.y + fr.size.y * 0.45))
+			if fr.has_area() and pos.x >= fr.position.x - 4.0 and pos.x <= fr.end.x + 4.0 and absf(pos.y - eave_y) <= 9.0:
+				for si in 10:
+					_push_particle({
+						"pos": pos + Vector2(_rng.randf_range(-10.0, 10.0), _rng.randf_range(-2.0, 2.0)),
+						"vel": Vector2(_rng.randf_range(-14.0, 14.0) + cur_wind * 18.0, _rng.randf_range(-8.0, 8.0)),
+						"gravity": 34.0,
+						"life": 0.0,
+						"max_life": _rng.randf_range(0.55, 1.05),
+						"size": 2.0 if si % 2 == 0 else 1.5,
+						"col": Color("f4fbff") if si % 3 != 0 else Color("bfe2f5"),
+						"sway": 5.0,
+						"phase": float(si),
+						"glow": si % 4 == 0,
+					})
+				_wake()
+				return "wind_chime"
+	var inside_facility := false
 	for key: String in facilities:
 		var fr: Rect2 = facilities[key].get("rect", Rect2())
 		if fr.has_area() and fr.has_point(pos):
-			return ""
-	return _spawn_festival_sky_toy(pos, occ)
+			inside_facility = true
+			break
+	if not inside_facility and wet_lv >= 0.28 and pos.y >= maxf(SKY_SAFE_TOP + 24.0, size.y * 0.72):
+		_ripples.append({"pos": pos, "life": 0.0, "max_life": 0.75, "radius": 13.0})
+		for di in 5:
+			_push_particle({
+				"pos": pos + Vector2(_rng.randf_range(-3.0, 3.0), 0.0),
+				"vel": Vector2(_rng.randf_range(-14.0, 14.0), _rng.randf_range(-26.0, -14.0)),
+				"gravity": 58.0,
+				"life": 0.0,
+				"max_life": _rng.randf_range(0.35, 0.55),
+				"size": 1.6,
+				"col": Color("c7e6f5"),
+				"sway": 0.0,
+				"phase": 0.0,
+				"glow": false,
+			})
+		_wake()
+		return "water"
+	# 4. Active festival / special-event open sky -> launch bespoke interactive spectacle!
+	var occ := String(ctx.get("occ", ""))
+	if inside_facility:
+		return ""
+	if not occ.is_empty():
+		return _spawn_festival_sky_toy(pos, occ)
+	# 5. Open-sky gentle wind/petal/mist swirl on breezy or sunlit-mist days
+	if absf(cur_wind) >= 0.22 or w_id in [18, 25]:
+		var swirl_col := Color("f8d6a8") if w_id == 25 else (Color("f8bfd0") if s_idx == 0 else (Color("e38446") if s_idx == 2 else Color("d8ead6")))
+		var dir := 1.0 if cur_wind >= 0.0 else -1.0
+		for wi in 6:
+			_push_particle({
+				"pos": pos + Vector2(_rng.randf_range(-8.0, 8.0), _rng.randf_range(-5.0, 5.0)),
+				"vel": Vector2(dir * _rng.randf_range(16.0, 32.0), _rng.randf_range(-10.0, 6.0)),
+				"gravity": 6.0,
+				"life": 0.0,
+				"max_life": _rng.randf_range(0.95, 1.55),
+				"size": 2.0,
+				"col": swirl_col,
+				"sway": 7.0,
+				"phase": float(wi) * 1.1,
+				"glow": w_id == 25 and wi % 2 == 0,
+			})
+		_wake()
+		return "wind_chime"
+	return ""
 
 
 func _spawn_festival_sky_toy(pos: Vector2, occ: String) -> String:
@@ -478,7 +611,39 @@ func _process(delta: float) -> void:
 			_meteors.remove_at(m)
 		m -= 1
 
-	if active_count() == 0:
+	var rp := _ripples.size() - 1
+	while rp >= 0:
+		var rip: Dictionary = _ripples[rp]
+		rip.life = float(rip.life) + dt
+		if float(rip.life) >= float(rip.max_life):
+			_ripples.remove_at(rp)
+		rp -= 1
+
+	if not _critters.is_empty() and is_visible_in_tree():
+		_eco_clock += dt
+		for cr: Dictionary in _critters:
+			var kind := String(cr.get("kind", ""))
+			var pos: Vector2 = cr.pos
+			var dir := float(cr.dir)
+			var spd := float(cr.speed)
+			var ph := float(cr.phase)
+			if kind == "swallow":
+				pos.x += dir * spd * dt
+				pos.y += sin(_eco_clock * 3.4 + ph) * 10.0 * dt
+			elif kind == "butterfly":
+				pos.x += dir * spd * dt + sin(_eco_clock * 2.2 + ph) * 6.0 * dt
+				pos.y += cos(_eco_clock * 4.5 + ph) * 8.0 * dt
+			else:
+				pos.x += dir * spd * dt
+				pos.y += sin(_eco_clock * 5.0 + ph) * 5.0 * dt
+			if pos.x > size.x + 12.0:
+				pos.x = -10.0
+			elif pos.x < -12.0:
+				pos.x = size.x + 10.0
+			pos.y = clampf(pos.y, SKY_SAFE_TOP + 6.0, maxf(SKY_SAFE_TOP + 12.0, size.y - 20.0))
+			cr.pos = pos
+
+	if active_count() == 0 and _critters.is_empty():
 		set_process(false)
 		queue_redraw()
 		return
@@ -536,6 +701,42 @@ func _draw() -> void:
 		if bool(p.get("glow", false)):
 			draw_circle(pos, sz * 2.2, Color(col.r, col.g, col.b, a * 0.24))
 		draw_rect(Rect2(roundf(pos.x), roundf(pos.y), sz, sz), c)
+
+	for rip: Dictionary in _ripples:
+		var u := clampf(float(rip.life) / maxf(0.01, float(rip.max_life)), 0.0, 1.0)
+		var a := (1.0 - u) * 0.55
+		var rad := 2.0 + u * float(rip.radius)
+		var pt: Vector2 = rip.pos
+		draw_arc(pt, rad, 0.0, TAU, 16, Color(0.84, 0.94, 1.0, a), 1.0)
+		if u > 0.22:
+			draw_arc(pt, maxf(1.5, rad * 0.58), 0.0, TAU, 12, Color(0.92, 0.98, 1.0, a * 0.65), 1.0)
+
+	for cr: Dictionary in _critters:
+		var pt: Vector2 = cr.pos
+		if pt.y < SKY_SAFE_TOP:
+			continue
+		var kind := String(cr.kind)
+		var flap := sin(_eco_clock * (11.0 if kind == "swallow" else 9.0) + float(cr.phase))
+		var rx := roundf(pt.x)
+		var ry := roundf(pt.y)
+		if kind == "swallow":
+			var body_c := Color("243144")
+			draw_rect(Rect2(rx - 1.0, ry, 3.0, 1.5), body_c)
+			var wy := -1.5 if flap >= 0.0 else 1.5
+			draw_rect(Rect2(rx - 2.5, ry + wy, 2.0, 1.0), body_c)
+			draw_rect(Rect2(rx + 1.5, ry + wy, 2.0, 1.0), body_c)
+			draw_rect(Rect2(rx, ry + 1.0, 1.5, 1.0), Color("e8edf2"))
+		elif kind == "butterfly":
+			var wing_c := Color("f7df8c") if int(cr.phase) % 2 == 0 else Color("f7cfd9")
+			var w_h := 2.0 if flap >= 0.0 else 1.0
+			draw_rect(Rect2(rx - 2.0, ry - w_h, 2.0, w_h), wing_c)
+			draw_rect(Rect2(rx + 1.0, ry - w_h, 2.0, w_h), wing_c)
+			draw_rect(Rect2(rx, ry, 1.0, 1.5), Color("4a3b2c"))
+		else:
+			# Autumn vermilion dragonfly
+			draw_rect(Rect2(rx - 2.0, ry, 4.0, 1.0), Color("c4472e"))
+			var wy := -1.0 if flap >= 0.0 else 1.0
+			draw_rect(Rect2(rx - 1.0, ry + wy, 3.0, 1.0), Color(0.92, 0.96, 1.0, 0.72))
 
 
 # ---------------------------------------------------------------------------

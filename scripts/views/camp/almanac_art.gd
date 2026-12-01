@@ -1431,6 +1431,7 @@ class AlmanacThermalCurve extends Control:
 	var sunset_text := "18:00"
 	var is_today_curve := true
 	var phenomena_windows: Array[Dictionary] = []
+	var weather_arc_shifts: Array[Dictionary] = []
 	var scrub_active := false
 	var scrub_minute := -1.0
 	var pinned := false
@@ -1465,6 +1466,14 @@ class AlmanacThermalCurve extends Control:
 		for w_raw in windows:
 			if w_raw is Dictionary:
 				phenomena_windows.append((w_raw as Dictionary).duplicate())
+		queue_redraw()
+
+	func set_weather_arc(arc: Dictionary) -> void:
+		weather_arc_shifts.clear()
+		if bool(arc.get("has_arc", false)):
+			for sh in arc.get("shifts", []):
+				if sh is Dictionary:
+					weather_arc_shifts.append((sh as Dictionary).duplicate())
 		queue_redraw()
 
 	func active_phenomena_at(minute: float) -> Array[String]:
@@ -1651,6 +1660,20 @@ class AlmanacThermalCurve extends Control:
 				draw_rect(Rect2(s_x, by, bw, 2.0), Color(w_col.r, w_col.g, w_col.b, 0.36 if is_hit else 0.16))
 				draw_line(Vector2(s_x, by), Vector2(s_x + bw, by), Color(w_col.r, w_col.g, w_col.b, 0.72 if is_hit else 0.38), 1.0)
 				draw_circle(Vector2(p_x, by + 0.8), 1.9 if is_hit else 1.3, Color(w_col.r, w_col.g, w_col.b, 0.90 if is_hit else 0.58), true, -1, true)
+
+		# 3c. Whisper-light intraday weather shift markers along top guide when the day has a multi-stage weather arc
+		if not weather_arc_shifts.is_empty() and not scrub_active:
+			for sh: Dictionary in weather_arc_shifts:
+				var shm := float(sh.get("minute", -1.0))
+				var sh_name := String(sh.get("name", ""))
+				if shm <= 0.0 or sh_name.is_empty():
+					continue
+				var shx := pad_l + clampf(shm / 1440.0, 0.0, 1.0) * plot_w
+				draw_line(Vector2(shx, pad_t), Vector2(shx, pad_t + plot_h), Color(0.36, 0.48, 0.56, 0.22), 1.0)
+				var tag_txt := "→ %s" % sh_name
+				var tw := Typography.text_width(f, tag_txt, 9)
+				var tx := clampf(shx - tw * 0.5, pad_l + 2.0, pad_l + plot_w - tw - 2.0)
+				Typography.draw_text(self, f, Vector2(tx, pad_t - 4.0), tag_txt, 9, Color("5a6a73"))
 
 		# 4. Live current-time cinnabar marker & subtle vertical pointer (only on Today's curve)
 		var cinnabar := Color("9c3e2e")

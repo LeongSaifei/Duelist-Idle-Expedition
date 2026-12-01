@@ -1128,6 +1128,36 @@
       72
     ]
   },
+  "almanac/phenomena:afterglow": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      24,
+      26,
+      48,
+      72
+    ]
+  },
+  "almanac/phenomena:aurora": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      24,
+      26,
+      48,
+      72
+    ]
+  },
   "almanac/phenomena:blood_moon": {
     "owner": "almanac/stamps.tres",
     "variants": [
@@ -1144,6 +1174,21 @@
     ]
   },
   "almanac/phenomena:dense_fog": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      24,
+      26,
+      48,
+      72
+    ]
+  },
+  "almanac/phenomena:double_rainbow": {
     "owner": "almanac/stamps.tres",
     "variants": [
       "unseen",
@@ -1189,6 +1234,21 @@
     ]
   },
   "almanac/phenomena:full_moon": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      24,
+      26,
+      48,
+      72
+    ]
+  },
+  "almanac/phenomena:halo": {
     "owner": "almanac/stamps.tres",
     "variants": [
       "unseen",
@@ -1446,7 +1506,52 @@
       72
     ]
   },
+  "almanac/slip_spells:rime_freeze": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      24,
+      26,
+      48,
+      72
+    ]
+  },
   "almanac/slip_spells:sakura_blizzard": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      24,
+      26,
+      48,
+      72
+    ]
+  },
+  "almanac/slip_spells:spring_mist": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      24,
+      26,
+      48,
+      72
+    ]
+  },
+  "almanac/slip_spells:sultry_thunder": {
     "owner": "almanac/stamps.tres",
     "variants": [
       "unseen",
@@ -1689,7 +1794,52 @@
       72
     ]
   },
+  "almanac/spells:rime_freeze": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      24,
+      26,
+      48,
+      72
+    ]
+  },
   "almanac/spells:sakura_blizzard": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      24,
+      26,
+      48,
+      72
+    ]
+  },
+  "almanac/spells:spring_mist": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      24,
+      26,
+      48,
+      72
+    ]
+  },
+  "almanac/spells:sultry_thunder": {
     "owner": "almanac/stamps.tres",
     "variants": [
       "unseen",

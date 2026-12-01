@@ -267,5 +267,6 @@
 	"codex_v9.seal.unmet": "待结识",
 	"codex_v9.seal.unarrived": "未至",
 	"codex_v9.price.sell": "[[term:VERBS/sell]] %d",
-	"codex_v9.price.buy": "购入 %d"
+	"codex_v9.price.buy": "购入 %d",
+	"codex_almanac_spread.showcase_btn": "赏景"
 }

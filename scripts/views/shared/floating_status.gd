@@ -100,6 +100,10 @@ var env_camp_level := 1
 var env_term_name := ""
 var env_festival_id := ""
 var env_event_id := ""
+var env_phenomena := Vector4.ZERO
+var env_phenomena_ext := Vector4.ZERO
+var env_wind := 0.0
+var env_frost := 0.0
 
 var _motion_enabled := true
 var _anim_t := 0.0
@@ -440,7 +444,11 @@ func apply_environment_context(env: Dictionary) -> void:
 		int(env.camp_level),
 		String(env.get("term_name", "")),
 		String(env.get("festival_id", "")),
-		String(env.get("event_id", ""))
+		String(env.get("event_id", "")),
+		Vector4(env.get("phenomena_vec", Vector4.ZERO)),
+		Vector4(env.get("phenomena_ext", Vector4.ZERO)),
+		float(env.get("wind", 0.0)),
+		float(env.get("frost", 0.0))
 	)
 
 
@@ -452,13 +460,18 @@ func set_environment(
 	camp_level := 0,
 	term_name := "",
 	festival_id := "",
-	event_id := ""
+	event_id := "",
+	phenomena_vec := Vector4.ZERO,
+	phenomena_ext := Vector4.ZERO,
+	wind := 0.0,
+	frost := 0.0
 ) -> void:
 	var s := clampi(season, 0, 3)
 	var w := maxi(0, weather)
 	var sn := clampf(snow_depth, 0.0, 1.0)
 	var lvl := camp_level if camp_level > 0 else env_camp_level
 	var tn := term_name if not term_name.is_empty() else env_term_name
+	var fr := clampf(frost, 0.0, 1.0)
 	if (
 		not env_daylight.is_equal_approx(daylight)
 		or env_season != s
@@ -468,6 +481,10 @@ func set_environment(
 		or env_term_name != tn
 		or env_festival_id != festival_id
 		or env_event_id != event_id
+		or not env_phenomena.is_equal_approx(phenomena_vec)
+		or not env_phenomena_ext.is_equal_approx(phenomena_ext)
+		or not is_equal_approx(env_wind, wind)
+		or not is_equal_approx(env_frost, fr)
 	):
 		env_daylight = daylight
 		env_season = s
@@ -477,6 +494,10 @@ func set_environment(
 		env_term_name = tn
 		env_festival_id = festival_id
 		env_event_id = event_id
+		env_phenomena = phenomena_vec
+		env_phenomena_ext = phenomena_ext
+		env_wind = wind
+		env_frost = fr
 		_sync_env_badges()
 		queue_redraw()
 
@@ -649,6 +670,10 @@ func _draw() -> void:
 			"snow_depth": env_snow_depth,
 			"camp_level": env_camp_level,
 			"occasion": env_festival_id if not env_festival_id.is_empty() else env_event_id,
+			"phenomena": env_phenomena,
+			"phenomena_ext": env_phenomena_ext,
+			"wind": env_wind,
+			"frost": env_frost,
 		},
 		_anim_t,
 		in_activity,

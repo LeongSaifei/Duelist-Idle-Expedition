@@ -212,6 +212,8 @@
 	"almanac_forecast_view.refresh_all_3": "\n节庆：",
 	"almanac_forecast_view.refresh_all.countdown_label_text": "今日节日：%s",
 	"almanac_forecast_view.refresh_all.countdown_label_text_2": "距“%s”还有 %d 天",
+	"almanac_forecast_view.refresh_all.sky_window_soon": "%d 日后“%s”",
+	"almanac_forecast_view.refresh_all.sky_window_today": "今夜“%s”",
 	"camp_storehouse_stage.get_tooltip": "返回庭院（Esc / 右键）",
 	"camp_storehouse_stage.get_tooltip_2": "运粮推车 轻敲",
 	"camp_storehouse_stage.draw_dynamic_scene.tag_txt": "← 庭院",

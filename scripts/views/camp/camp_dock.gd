@@ -71,6 +71,8 @@ var foliage: Array[TextureRect] = []
 var conditions := {}
 var phenomena := {}
 var phenomena_vec := Vector4.ZERO
+var phenomena_ext := Vector4.ZERO
+var _intraday_weather := -1
 var celestial := {}
 var celestial_vec := Vector4(0.5, 0.72, 0.25, -0.5)
 var climate_blessing := {}
@@ -579,7 +581,8 @@ func set_ambient_audio_enabled(enabled: bool) -> void:
 func _sync_ambient_conditions() -> void:
 	if is_instance_valid(ambient_audio):
 		ambient_audio.set_conditions(weather.rates.x, wind, int(conditions.get("season", 0)), daylight.x,
-			weather.rates.y, weather.storm.y, active_festival_id, active_event_id, active_term_decor, temperature)
+			weather.rates.y, weather.storm.y, active_festival_id, active_event_id, active_term_decor, temperature,
+			int(conditions.get("weather", 0)))
 
 
 func _sync_weather_visibility() -> void:
@@ -595,7 +598,11 @@ func _update_weather(now: float) -> void:
 	var dock_visible := WeatherMotion.visible(self)
 	if dock_visible:
 		scenery.get_node("FallingLeaves").set_surface(weather.wetness + weather.ice, weather.snow_depth.y)
-		$Thunder.set_strength(weather.storm.z if thunder_enabled else 0.0)
+		var cur_w := int(conditions.get("weather", 0))
+		if $Thunder.has_method("set_mode"):
+			$Thunder.set_mode("winter_muffled" if cur_w == 26 else ("distant_heat" if cur_w == 27 else "sharp"))
+		var thunder_str := maxf(weather.storm.z, 0.28 if cur_w == 27 else 0.0) if thunder_enabled else 0.0
+		$Thunder.set_strength(thunder_str)
 	RenderingServer.global_shader_parameter_set(&"camp_precipitation", weather.rates if precipitation_enabled else Vector2.ZERO)
 	RenderingServer.global_shader_parameter_set(&"camp_storm", weather.storm if thunder_enabled else Vector3(weather.storm.x, weather.storm.y, 0.0))
 	RenderingServer.global_shader_parameter_set(&"camp_wetness", weather.wetness if precipitation_enabled else 0.0)
@@ -671,10 +678,19 @@ func _sync_daylight(explicit_game_seconds := -1.0, manual := false, saved: Dicti
 		phase = _phase_for_minute(minute)
 	current_minute = float(minute)
 	var season: int = int(conditions.season)
+	var base_weather := int(conditions.weather)
+	var eff_weather := base_weather
+	if calendar.weather_override < 0 and preview_minute < 0 and not calendar.overrides.has("rain") and not calendar.overrides.has("snow"):
+		eff_weather = Calendar.intraday_weather_at(day, base_weather, season, current_minute)
+		if _intraday_weather != eff_weather and not env_dirty:
+			_intraday_weather = eff_weather
+			weather.change_to(eff_weather, wall_now, calendar.precipitation(eff_weather))
+	else:
+		_intraday_weather = base_weather
 	var sun_sr := float(conditions.get("sunrise", -1.0))
 	var sun_ss := float(conditions.get("sunset", -1.0))
 	# Compute intraday microclimate BEFORE weather.sample() so real afternoon showers drive live rain & surface wetness!
-	var intra_pre := Calendar.intraday_profile(day, int(conditions.weather), season, current_minute)
+	var intra_pre := Calendar.intraday_profile(day, eff_weather, season, current_minute)
 	if calendar.weather_override < 0 and not calendar.overrides.has("rain") and not calendar.overrides.has("snow"):
 		var sh_str := float(intra_pre.get("shower_strength", 0.0))
 		weather.intraday_rain = sh_str * 1.18
@@ -683,11 +699,11 @@ func _sync_daylight(explicit_game_seconds := -1.0, manual := false, saved: Dicti
 		weather.intraday_rain = 0.0
 		weather.intraday_cloud = 0.0
 	var raw_wind := calendar.wind_at(day, minute)
-	_update_wind(raw_wind if calendar.overrides.has("wind") else Calendar.effective_wind_for_weather(raw_wind, int(conditions.weather)))
+	_update_wind(raw_wind if calendar.overrides.has("wind") else Calendar.effective_wind_for_weather(raw_wind, eff_weather))
 	var desired_thermal_offset := effective_seconds - wall_now - DAY_CYCLE_SECONDS * 0.5
 	if weather.held_minute != preview_minute or not is_equal_approx(weather.clock_offset, desired_thermal_offset):
 		weather.sample(wall_now)
-	_set_thermal_clock(season, effective_seconds, wall_now, day, int(conditions.weather), wind)
+	_set_thermal_clock(season, effective_seconds, wall_now, day, eff_weather, wind)
 	_update_weather(wall_now)
 	temperature = weather.temperature_at(wall_now)
 	var term_name: String = String(conditions.get("solar_term_name", ""))
@@ -696,13 +712,13 @@ func _sync_daylight(explicit_game_seconds := -1.0, manual := false, saved: Dicti
 	var season_char: String = String(Calendar.SEASONS[season]).left(1)
 	_climate_full_text = CopyFormat.meta("%s %d°C" % [season_char, roundi(temperature)], "%02d:%02d" % [hh, mm])
 	_climate_compact_text = CopyFormat.meta(season_char, "%02d:%02d" % [hh, mm])
-	var weather_name: String = Calendar.WEATHERS[int(conditions.weather)].name
+	var weather_name: String = Calendar.WEATHERS[eff_weather].name
 	var dock_visible := WeatherMotion.visible(self)
 	if dock_visible:
 		$Almanac/Summary/SeasonIcon.season = season
 		$Almanac/Summary/SeasonIcon.visible = false
 		UI.set_copy($Almanac/Summary/Temperature, _climate_full_text)
-		$Almanac/Summary/WeatherIcon.weather = int(conditions.weather)
+		$Almanac/Summary/WeatherIcon.weather = eff_weather
 		UI.set_copy($Almanac/Summary/Forecast, weather_name)
 		$Almanac/Summary/Forecast.visible = false
 	daylight = daylight_at(phase, sun_sr, sun_ss)
@@ -715,15 +731,18 @@ func _sync_daylight(explicit_game_seconds := -1.0, manual := false, saved: Dicti
 	active_term_decor = String(conditions.get("solar_term_decor", ""))
 	if active_festival_id != prev_fest or active_event_id != prev_ev:
 		occasion_changed.emit(active_festival_id, active_event_id)
-	phenomena = Calendar.phenomena_at(day, season, int(conditions.weather), current_minute, wind, temperature, daylight.x)
+	phenomena = Calendar.phenomena_at(day, season, eff_weather, current_minute, wind, temperature, daylight.x)
 	phenomena_vec = phenomena.vector
 	var phenomena_ext_vec: Vector4 = phenomena.get("ext_vector", Vector4.ZERO)
 	var micro_vec: Vector4 = phenomena.get("microclimate_vector", Vector4(Calendar.season_progress_at(day, current_minute), 0.0, 0.0, 0.0))
 	# Also surface a natural post-rain rainbow (+ faint secondary rainbow) whenever rain clears in daytime while ground stays damp.
-	if int(conditions.weather) in [0, 1] and weather.wetness >= 0.14 and weather.rates.x <= 0.35 and weather.target_rates.x < 0.12 and daylight.x < 0.58:
+	if eff_weather in [0, 1] and weather.wetness >= 0.14 and weather.rates.x <= 0.35 and weather.target_rates.x < 0.12 and daylight.x < 0.58:
 		var wet_rb := clampf(smoothstep(0.14, 0.45, weather.wetness) * (1.0 - smoothstep(0.32, 0.58, daylight.x)), 0.0, 1.0)
 		phenomena_vec.x = maxf(phenomena_vec.x, wet_rb)
 		phenomena_ext_vec.z = maxf(phenomena_ext_vec.z, smoothstep(0.50, 0.92, phenomena_vec.x) * 0.85)
+	phenomena_ext = phenomena_ext_vec
+	if is_instance_valid(living_fx) and living_fx.has_method("sync_weather_ecology"):
+		living_fx.sync_weather_ecology(eff_weather, season, daylight, wind, temperature, weather.wetness, weather.snow_depth.x, weather.frost)
 	climate_blessing = conditions.blessing
 	var occ_name := String(conditions.get("occasion_name", ""))
 	var moon_name: String = String(conditions.get("moon_name", GameText.camp_ui("camp_dock.sync_daylight.string")))
@@ -797,7 +816,8 @@ func _sync_villagers_env(snap := false) -> void:
 			phenomena_vec,
 			float(conditions.get("moon_illumination", 0.5)),
 			weather.sky.x,
-			weather.sky.z
+			weather.sky.z,
+			phenomena_ext
 		)
 	if is_instance_valid(building_fx):
 		if building_fx.has_method("set_occasion"):

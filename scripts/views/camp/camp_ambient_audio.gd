@@ -34,6 +34,8 @@ var _targets: Dictionary = {
 	"rain": 0.0,
 	"roof": 0.0, "kettle": 0.0, "forge_fire": 0.0,
 	"wind": 0.0,
+	"howl": 0.0,
+	"ice_patter": 0.0,
 	"cricket": 0.0,
 	"bird": 0.0,
 	"cicada": 0.0,
@@ -44,6 +46,8 @@ var _levels: Dictionary = {
 	"rain": 0.0,
 	"roof": 0.0, "kettle": 0.0, "forge_fire": 0.0,
 	"wind": 0.0,
+	"howl": 0.0,
+	"ice_patter": 0.0,
 	"cricket": 0.0,
 	"bird": 0.0,
 	"cicada": 0.0,
@@ -54,11 +58,14 @@ const LAYER_PEAK_DB := {
 	"rain": -23.5,
 	"roof": -27.0, "kettle": -32.0, "forge_fire": -32.0,
 	"wind": -26.0,
+	"howl": -28.0,
+	"ice_patter": -26.5,
 	"cricket": -27.5,
 	"cicada": -29.5,
 	"hearth": -27.5,
 }
 var _rain_pitch := 1.0
+var _weather_id := 0
 var _festival_mode := "fireworks" # Legacy mode tag ("fireworks" | "bell" | occasion id)
 var _festival_points: Array[String] = []
 var _festival_burst_remaining := 0.0
@@ -156,6 +163,10 @@ func _space_level(key: String) -> float:
 		return float(_targets.get(key, 0.0))
 	if key == "roof":
 		return float(_targets.rain) * (0.24 if _space in READING else 0.62)
+	if key == "ice_patter":
+		return float(_targets.ice_patter) * (0.18 if _space in READING else 0.44)
+	if key == "howl":
+		return float(_targets.howl) * (0.06 if _space in READING else 0.20)
 	if _space == "forge":
 		if key == "forge_fire":
 			var base := 0.55
@@ -205,24 +216,52 @@ func set_conditions(
 	festival_id := "",
 	event_id := "",
 	term_decor := "",
-	temp := 15.0
+	temp := 15.0,
+	weather_id := 0
 ) -> void:
+	_weather_id = weather_id
 	var wind_abs := clampf(absf(wind_strength), 0.0, 1.0)
 	var eff_rain := maxf(rain_rate, hail_rate * 0.85)
 	_targets["rain"] = clampf(eff_rain / 2.2, 0.0, 1.0)
-	_rain_pitch = 1.12 if hail_rate > 0.15 else (0.94 if snow_rate > 0.25 and rain_rate > 0.25 else 1.0)
+	_rain_pitch = 1.12 if hail_rate > 0.15 else (0.90 if weather_id in [2, 23] else (0.94 if snow_rate > 0.25 and rain_rate > 0.25 else 1.0))
 
-	var wind_lv := clampf((wind_abs - 0.14) / 0.86, 0.0, 1.0) * (1.12 if snow_rate > 0.1 else 0.92)
+	var wind_lv := clampf((wind_abs - 0.14) / 0.86, 0.0, 1.0) * (1.16 if snow_rate > 0.1 or weather_id == 22 else 0.92)
+	if weather_id == 27:
+		wind_lv *= 0.20
 	_targets["wind"] = clampf(wind_lv, 0.0, 1.0)
+
+	# Howling gale/blizzard eave resonance (暴风雪 / 狂风 / 雷雪)
+	var howl_lv := 0.0
+	if weather_id == 22:
+		howl_lv = clampf(0.55 + wind_abs * 0.45, 0.0, 1.0)
+	elif weather_id == 9:
+		howl_lv = clampf(0.40 + wind_abs * 0.45, 0.0, 0.85)
+	elif weather_id == 26:
+		howl_lv = clampf(0.32 + wind_abs * 0.35, 0.0, 0.70)
+	elif wind_abs > 0.65:
+		howl_lv = clampf((wind_abs - 0.65) / 0.35 * 0.55, 0.0, 0.55)
+	_targets["howl"] = howl_lv
+
+	# Crisp crystalline pellet tapping on wooden eaves & windowpanes (冰雹 / 冻雨 / 霰雪 / 雨夹雪)
+	var ice_lv := 0.0
+	if weather_id == 8 or hail_rate >= 0.65:
+		ice_lv = clampf(maxf(0.75, hail_rate), 0.0, 1.0)
+	elif weather_id == 20:
+		ice_lv = 0.72
+	elif weather_id == 24 or hail_rate > 0.15:
+		ice_lv = clampf(maxf(0.62, hail_rate), 0.0, 0.85)
+	elif weather_id == 6:
+		ice_lv = 0.32
+	_targets["ice_patter"] = ice_lv
 
 	# Calm dry summer & autumn night crickets
 	var night_calm := (season == 1 or season == 2) and dark >= 0.48 and eff_rain < 0.06 and wind_abs < 0.50
 	var cricket_scale := 1.0 if season == 1 else 0.72
 	_targets["cricket"] = clampf(smoothstep(0.48, 0.78, dark) * (1.0 - wind_abs * 1.4) * cricket_scale, 0.0, 1.0) if night_calm else 0.0
 
-	# Sparse calm spring & crisp autumn morning/daytime birdsong
-	var bird_ok := (season == 0 or season == 2) and dark < 0.36 and eff_rain < 0.06 and snow_rate < 0.05 and wind_abs < 0.48
-	var bird_scale := 1.0 if season == 0 else 0.68
+	# Sparse calm spring & crisp autumn morning/daytime birdsong (lifted in 晴岚 warm valley mist)
+	var bird_ok := (season == 0 or season == 2 or weather_id == 25) and dark < 0.36 and eff_rain < 0.06 and snow_rate < 0.05 and wind_abs < 0.48
+	var bird_scale := 1.15 if weather_id == 25 else (1.0 if season == 0 else 0.68)
 	_targets["bird"] = clampf((1.0 - smoothstep(0.15, 0.36, dark)) * (1.0 - wind_abs * 1.1) * bird_scale, 0.0, 1.0) if bird_ok else 0.0
 
 	# Warm summer daytime cicada shimmer (peaking in 酷暑 heatwaves + subtle glass wind-chime under summer decor)
@@ -371,6 +410,8 @@ func _ensure_streams() -> void:
 	_streams_ready = true
 	_players["rain"].stream = _make_rain_loop()
 	_players["wind"].stream = _make_wind_loop()
+	_players["howl"].stream = _make_howl_loop()
+	_players["ice_patter"].stream = _make_ice_patter_loop()
 	_players["cricket"].stream = _make_cricket_loop()
 	_players["cicada"].stream = _make_cicada_loop()
 	_players["hearth"].stream = _make_hearth_loop()
@@ -408,7 +449,7 @@ func _process(delta: float) -> void:
 	if audible and ornaments and _space in OUTDOOR and float(_levels.rain) > 0.12:
 		_drip_wait -= delta
 		if _drip_wait <= 0.0:
-			_drip_wait = _rng.randf_range(2.7, 8.4)
+			_drip_wait = _rng.randf_range(1.6, 4.8) if _weather_id in [2, 23] else _rng.randf_range(2.7, 8.4)
 			if _drip.stream == null:
 				_drip.stream = preload("res://scripts/views/shared/procedural_foley.gd").material("water", 1)
 			_drip.volume_db = -27.0 + linear_to_db(_levels.rain)
@@ -626,4 +667,66 @@ static func _make_hearth_loop() -> AudioStreamWAV:
 			pop = rng.randf_range(-1.0, 1.0) * pop_env
 			pop_env *= 0.94
 		buf[i] = clampf(low * 0.72 + pop * 0.26, -1.0, 1.0)
+	return _finalize_loop(buf)
+
+
+static func _make_howl_loop() -> AudioStreamWAV:
+	# Resonant sweeping gale/blizzard eave howl + soft powdery snow hiss.
+	var count := int(MIX_RATE * (LONG_LOOP_SECONDS + 0.25))
+	var buf := PackedFloat32Array()
+	buf.resize(count)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7417
+	var bp1 := 0.0
+	var bp2 := 0.0
+	var hiss := 0.0
+	var phase := 0.0
+	for i in count:
+		var t := float(i) / float(MIX_RATE)
+		var white := rng.randf_range(-1.0, 1.0)
+		var swell := 0.50 + 0.50 * sin(t * TAU / LONG_LOOP_SECONDS)
+		var freq := 255.0 + 165.0 * swell + 28.0 * sin(t * TAU * 2.0 / LONG_LOOP_SECONDS)
+		phase += TAU * freq / float(MIX_RATE)
+		bp1 = lerpf(bp1, white, 0.035)
+		bp2 = lerpf(bp2, bp1, 0.030)
+		hiss = lerpf(hiss, white, 0.18)
+		var flute := sin(phase) * (0.14 + 0.16 * swell) * (0.55 + 0.45 * absf(bp1 * 3.0))
+		var wind_body := (bp1 - bp2 * 0.5) * 1.45 * (0.6 + 0.4 * swell)
+		var snow_hiss := (white - hiss) * 0.055 * (0.5 + 0.5 * swell)
+		buf[i] = clampf(wind_body + flute + snow_hiss, -1.0, 1.0)
+	return _finalize_loop(buf)
+
+
+static func _make_ice_patter_loop() -> AudioStreamWAV:
+	# Crisp crystalline pellets (graupel / freezing rain / hail) tapping wooden eaves & window glass.
+	var count := int(MIX_RATE * (LOOP_SECONDS + 0.25))
+	var buf := PackedFloat32Array()
+	buf.resize(count)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7901
+	var env := 0.0
+	var phase := 0.0
+	var freq := 2400.0
+	var env2 := 0.0
+	var phase2 := 0.0
+	var freq2 := 3100.0
+	for i in count:
+		if rng.randf() < 0.0055:
+			env = rng.randf_range(0.22, 0.52)
+			freq = rng.randf_range(1900.0, 3400.0)
+			phase = 0.0
+		if rng.randf() < 0.0038:
+			env2 = rng.randf_range(0.18, 0.42)
+			freq2 = rng.randf_range(2600.0, 4100.0)
+			phase2 = 0.0
+		var sig := 0.0
+		if env > 0.002:
+			phase += TAU * freq / float(MIX_RATE)
+			sig += (sin(phase) * 0.7 + sin(phase * 2.3) * 0.3) * env
+			env *= 0.962
+		if env2 > 0.002:
+			phase2 += TAU * freq2 / float(MIX_RATE)
+			sig += sin(phase2) * env2
+			env2 *= 0.955
+		buf[i] = clampf(sig * 0.62, -1.0, 1.0)
 	return _finalize_loop(buf)

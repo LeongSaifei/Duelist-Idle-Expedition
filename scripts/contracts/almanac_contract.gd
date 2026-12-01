@@ -67,8 +67,8 @@ const SOLAR_TERMS_COUNT := 24
 const WEATHER_COUNT := 28
 const FESTIVAL_COUNT := 8
 const SPECIAL_EVENT_COUNT := 4
-const SYNOPTIC_SPELLS_COUNT := 5
-const PHENOMENA_COUNT := 12
+const SYNOPTIC_SPELLS_COUNT := 8
+const PHENOMENA_COUNT := 16
 const OCCASIONS_COUNT := FESTIVAL_COUNT + SPECIAL_EVENT_COUNT # 12
 
 ## Required keys returned by CampCalendarModel.conditions() / CampDock.conditions.

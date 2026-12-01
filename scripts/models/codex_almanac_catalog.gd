@@ -107,9 +107,33 @@ static var PHENOMENA_META := {
 		"blessing_title": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.sleet.blessing_title"), "blessing_short": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.sleet.blessing_short"),
 		"mood": "sleet",
 	},
+	"afterglow": {
+		"season_idx": 2, "season_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.afterglow.season_text"), "window_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.afterglow.window_text"),
+		"trigger": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.afterglow.trigger"),
+		"blessing_title": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.afterglow.blessing_title"), "blessing_short": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.afterglow.blessing_short"),
+		"mood": "afterglow",
+	},
+	"halo": {
+		"season_idx": 0, "season_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.halo.season_text"), "window_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.halo.window_text"),
+		"trigger": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.halo.trigger"),
+		"blessing_title": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.halo.blessing_title"), "blessing_short": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.halo.blessing_short"),
+		"mood": "halo",
+	},
+	"double_rainbow": {
+		"season_idx": 1, "season_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.double_rainbow.season_text"), "window_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.double_rainbow.window_text"),
+		"trigger": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.double_rainbow.trigger"),
+		"blessing_title": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.double_rainbow.blessing_title"), "blessing_short": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.double_rainbow.blessing_short"),
+		"mood": "double_rainbow",
+	},
+	"aurora": {
+		"season_idx": 3, "season_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.aurora.season_text"), "window_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.aurora.window_text"),
+		"trigger": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.aurora.trigger"),
+		"blessing_title": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.aurora.blessing_title"), "blessing_short": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.aurora.blessing_short"),
+		"mood": "aurora",
+	},
 }
 
-## 5 大多日季候锋面兜底目录（与主线 CampCalendarModel.SYNOPTIC_SPELLS 保持 100% 字节级一致）
+## 8 大多日季候锋面兜底目录（与主线 CampCalendarModel.SYNOPTIC_SPELLS 保持 100% 一致）
 static var FALLBACK_SPELLS := [
 	{
 		"id": "sakura_blizzard", "name": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.sakura_blizzard.name"), "short": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.sakura_blizzard.short"), "season": 0, "start_day": 17,
@@ -119,11 +143,25 @@ static var FALLBACK_SPELLS := [
 		"blessing": {"title": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.blessing.title"), "short": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.blessing.short")},
 	},
 	{
+		"id": "spring_mist", "name": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.spring_mist.name"), "short": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.spring_mist.short"), "season": 0, "start_day": 5,
+		"weathers": [25, 23, 18], "phases": [GameText.almanac_ui("codex_almanac_catalog.fallback_spells.spring_mist"), GameText.almanac_ui("codex_almanac_catalog.fallback_spells.spring_mist_2"), GameText.almanac_ui("codex_almanac_catalog.fallback_spells.spring_mist_3")],
+		"color": "b8835a",
+		"desc": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.spring_mist.desc"),
+		"blessing": {"title": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.blessing.title_6"), "short": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.blessing.short_6")},
+	},
+	{
 		"id": "plum_rain", "name": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.plum_rain.name"), "short": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.plum_rain.short"), "season": 1, "start_day": 11,
-		"weathers": [3, 2, 7, 15], "phases": [GameText.almanac_ui("codex_almanac_catalog.fallback_spells.plum_rain"), GameText.almanac_ui("codex_almanac_catalog.fallback_spells.plum_rain_2"), GameText.almanac_ui("codex_almanac_catalog.fallback_spells.plum_rain_3"), GameText.almanac_ui("codex_almanac_catalog.fallback_spells.plum_rain_4")],
+		"weathers": [23, 2, 7, 15], "phases": [GameText.almanac_ui("codex_almanac_catalog.fallback_spells.plum_rain"), GameText.almanac_ui("codex_almanac_catalog.fallback_spells.plum_rain_2"), GameText.almanac_ui("codex_almanac_catalog.fallback_spells.plum_rain_3"), GameText.almanac_ui("codex_almanac_catalog.fallback_spells.plum_rain_4")],
 		"color": "4a7d6c",
 		"desc": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.plum_rain.desc"),
 		"blessing": {"title": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.blessing.title_2"), "short": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.blessing.short_2")},
+	},
+	{
+		"id": "sultry_thunder", "name": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.sultry_thunder.name"), "short": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.sultry_thunder.short"), "season": 1, "start_day": 19,
+		"weathers": [27, 19, 5], "phases": [GameText.almanac_ui("codex_almanac_catalog.fallback_spells.sultry_thunder"), GameText.almanac_ui("codex_almanac_catalog.fallback_spells.sultry_thunder_2"), GameText.almanac_ui("codex_almanac_catalog.fallback_spells.sultry_thunder_3")],
+		"color": "a45e32",
+		"desc": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.sultry_thunder.desc"),
+		"blessing": {"title": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.blessing.title_7"), "short": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.blessing.short_7")},
 	},
 	{
 		"id": "typhoon_transit", "name": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.typhoon_transit.name"), "short": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.typhoon_transit.short"), "season": 1, "start_day": 25,
@@ -141,10 +179,17 @@ static var FALLBACK_SPELLS := [
 	},
 	{
 		"id": "winter_blizzard", "name": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.winter_blizzard.name"), "short": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.winter_blizzard.short"), "season": 3, "start_day": 11,
-		"weathers": [12, 4, 11, 0], "phases": [GameText.almanac_ui("codex_almanac_catalog.fallback_spells.winter_blizzard"), GameText.almanac_ui("codex_almanac_catalog.fallback_spells.winter_blizzard_2"), GameText.almanac_ui("codex_almanac_catalog.fallback_spells.winter_blizzard_3"), GameText.almanac_ui("codex_almanac_catalog.fallback_spells.winter_blizzard_4")],
+		"weathers": [12, 22, 26, 0], "phases": [GameText.almanac_ui("codex_almanac_catalog.fallback_spells.winter_blizzard"), GameText.almanac_ui("codex_almanac_catalog.fallback_spells.winter_blizzard_2"), GameText.almanac_ui("codex_almanac_catalog.fallback_spells.winter_blizzard_3"), GameText.almanac_ui("codex_almanac_catalog.fallback_spells.winter_blizzard_4")],
 		"color": "4a6e8a",
 		"desc": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.winter_blizzard.desc"),
 		"blessing": {"title": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.blessing.title_5"), "short": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.blessing.short_5")},
+	},
+	{
+		"id": "rime_freeze", "name": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.rime_freeze.name"), "short": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.rime_freeze.short"), "season": 3, "start_day": 20,
+		"weathers": [13, 17, 24], "phases": [GameText.almanac_ui("codex_almanac_catalog.fallback_spells.rime_freeze"), GameText.almanac_ui("codex_almanac_catalog.fallback_spells.rime_freeze_2"), GameText.almanac_ui("codex_almanac_catalog.fallback_spells.rime_freeze_3")],
+		"color": "5c8ca6",
+		"desc": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.rime_freeze.desc"),
+		"blessing": {"title": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.blessing.title_8"), "short": GameText.almanac_ui("codex_almanac_catalog.fallback_spells.blessing.short_8")},
 	},
 ]
 

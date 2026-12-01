@@ -925,10 +925,21 @@ func _sync_audio_context() -> void:
 	var route_moving := Callable(expedition, &"is_music_route_moving") if location.begins_with("region_") and not battle else Callable()
 	var battle_cue: Dictionary = expedition.battle_music_context() if active_page == "expedition" and (management_open or headless) else {}
 	var active_occ := ""
+	var weather_mood := "clear"
 	if is_instance_valid(camp_dock):
 		active_occ = camp_dock.active_festival_id if not camp_dock.active_festival_id.is_empty() else camp_dock.active_event_id
+		var w_idx := int(camp_dock.conditions.get("weather", 0))
+		var p_ids: Array = camp_dock.phenomena.get("active_ids", [])
+		if p_ids.has("aurora") or p_ids.has("blood_moon") or p_ids.has("double_rainbow") or p_ids.has("meteors"):
+			weather_mood = "celestial"
+		elif w_idx in [5, 7, 8, 9, 10, 11, 20, 22, 26]:
+			weather_mood = "storm"
+		elif w_idx in [4, 6, 14, 16, 17, 24]:
+			weather_mood = "snow_still"
+		elif w_idx in [2, 3, 12, 13, 15, 23, 25]:
+			weather_mood = "gentle_wet"
 	music.set_context(audible, camp_dock.daylight.x >= 0.5, battle, refs.motion.button_pressed,
-		location, route_moving, battle and expedition.is_viewed_battle_paused(), battle_cue, active_occ)
+		location, route_moving, battle and expedition.is_viewed_battle_paused(), battle_cue, active_occ, weather_mood)
 
 func _show_audio_channels() -> void:
 	var audio := _services().audio
@@ -1293,7 +1304,7 @@ func _check_seasonal_arrival_slips() -> void:
 		_last_slip_spell = ""
 
 	# Priority 3: Rare visual phenomenon first arrival on this day
-	const RARE_PHENOMS := ["blood_moon", "aurora", "rainbow", "meteors", "first_snow", "sunshower", "fireflies"]
+	const RARE_PHENOMS := ["blood_moon", "aurora", "double_rainbow", "rainbow", "meteors", "first_snow", "sunshower", "fireflies"]
 	for pid: String in RARE_PHENOMS:
 		if active_ids.has(pid):
 			var dedup_key := "%d:%s" % [day_num, pid]
@@ -1301,23 +1312,19 @@ func _check_seasonal_arrival_slips() -> void:
 				_seen_phenom_slips[dedup_key] = true
 				var p_name := ""
 				var p_hint := ""
-				if pid == "aurora":
-					p_name = GameText.camp_ui("camp_calendar_model.phenomena_at.aurora_name")
-					p_hint = GameText.camp_ui("camp_calendar_model.phenomena_at.aurora_hint")
-				else:
-					for spec: Dictionary in camp_dock.Calendar.PHENOMENA_CATALOG:
-						if String(spec.id) == pid:
-							p_name = String(spec.name)
-							p_hint = String(spec.hint)
-							break
+				for spec: Dictionary in camp_dock.Calendar.PHENOMENA_CATALOG:
+					if String(spec.id) == pid:
+						p_name = String(spec.name)
+						p_hint = String(spec.hint)
+						break
 				if not p_name.is_empty():
 					var p_col := Color("9c3e2e") if pid == "blood_moon" else (Color("2b7a68") if pid == "aurora" else (Color("43684a") if pid == "fireflies" else Color("3d6278")))
-					var p_min := 22.5 * 60.0 if pid in ["meteors", "blood_moon", "fireflies", "aurora"] else (15.5 * 60.0 if pid in ["rainbow", "sunshower"] else 16.5 * 60.0)
-					var p_w := 0 if pid in ["meteors", "blood_moon", "fireflies", "aurora"] else (15 if pid in ["rainbow", "sunshower"] else 4)
-					var p_fx := "aurora" if pid == "aurora" else ("meteors" if pid == "meteors" else ("blood_moon" if pid == "blood_moon" else ("fireflies" if pid == "fireflies" else ("rainbow" if pid in ["rainbow", "sunshower"] else "snow"))))
+					var p_min := 22.5 * 60.0 if pid in ["meteors", "blood_moon", "fireflies", "aurora"] else (15.5 * 60.0 if pid in ["rainbow", "double_rainbow", "sunshower"] else 16.5 * 60.0)
+					var p_w := 0 if pid in ["meteors", "blood_moon", "fireflies", "aurora"] else (15 if pid in ["rainbow", "double_rainbow", "sunshower"] else 4)
+					var p_fx := "aurora" if pid == "aurora" else ("meteors" if pid == "meteors" else ("blood_moon" if pid == "blood_moon" else ("fireflies" if pid == "fireflies" else ("rainbow" if pid in ["rainbow", "double_rainbow", "sunshower"] else "snow"))))
 					var bl_short := String(camp_dock.climate_blessing.get("short", ""))
 					var scene_st := _build_showcase_scene_state(day_num, 3 if pid == "aurora" else s_idx, p_w, p_min, "", "", term_decor, pid)
-					var stamp_tex := AlmanacArt.phenomenon_stamp_texture("meteors" if pid == "aurora" else pid, true, stamp_size)
+					var stamp_tex := AlmanacArt.phenomenon_stamp_texture(pid, true, stamp_size)
 					show_seasonal_slip(p_name, p_hint, stamp_tex, p_col, 5.5, {
 						"category": GameText.interface("seasonal_slip_toast.category.phenomenon"),
 						"blessing": bl_short,
@@ -1325,6 +1332,67 @@ func _check_seasonal_arrival_slips() -> void:
 						"scene_state": scene_st,
 					})
 					return
+
+func _replay_codex_almanac_showcase(entry: Dictionary) -> void:
+	if not is_instance_valid(camp_dock) or entry.is_empty():
+		return
+	var cat := String(entry.get("category", ""))
+	var eid := String(entry.get("id", ""))
+	var title := String(entry.get("name", ""))
+	var subtitle := String(entry.get("lore", ""))
+	var bl_short := String(entry.get("blessing_short", ""))
+	var s_idx := clampi(int(entry.get("season_idx", 0)), 0, 3)
+	var stamp_size := SeasonalSlipToast.stamp_size(false)
+	var day_num := maxi(1, int(camp_dock.conditions.get("day", 1)))
+	if cat == "phenomena":
+		var p_col := Color("9c3e2e") if eid in ["blood_moon", "afterglow"] else (Color("2b7a68") if eid == "aurora" else (Color("43684a") if eid == "fireflies" else Color("3d6278")))
+		var p_min := 22.5 * 60.0 if eid in ["meteors", "blood_moon", "full_moon", "fireflies", "aurora"] else (18.2 * 60.0 if eid == "afterglow" else (7.0 * 60.0 if eid in ["morning_mist", "hoarfrost"] else 15.5 * 60.0))
+		var p_w := 0
+		match eid:
+			"first_snow": p_w = 4
+			"thunderstorm": p_w = 5
+			"morning_mist": p_w = 3
+			"dense_fog": p_w = 13
+			"hoarfrost": p_w = 14
+			"sunshower", "rainbow", "double_rainbow": p_w = 15
+			"sleet": p_w = 16
+			"halo": p_w = 1
+		var p_fx := "aurora" if eid == "aurora" else ("meteors" if eid == "meteors" else ("blood_moon" if eid == "blood_moon" else ("fireflies" if eid == "fireflies" else ("rainbow" if eid in ["rainbow", "double_rainbow", "sunshower"] else ("snow" if eid in ["first_snow", "sleet", "hoarfrost"] else "default")))))
+		var scene_st := _build_showcase_scene_state(day_num, 3 if eid == "aurora" else s_idx, p_w, p_min, "", "", "", eid)
+		if eid == "double_rainbow":
+			scene_st["phenomena"]["rainbow"] = 1.0
+		var stamp_tex := AlmanacArt.phenomenon_stamp_texture(eid, true, stamp_size)
+		show_seasonal_slip(title, subtitle, stamp_tex, p_col, 6.0, {
+			"category": GameText.interface("seasonal_slip_toast.category.phenomenon"),
+			"blessing": bl_short,
+			"fx_theme": p_fx,
+			"scene_state": scene_st,
+		})
+	elif cat == "spells":
+		var sp_col := Color(String(entry.get("accent_hex", "5c7a8a")))
+		var sp_w := 22 if eid == "winter_blizzard" else (25 if eid == "spring_mist" else (27 if eid == "sultry_thunder" else (17 if eid == "rime_freeze" else (23 if eid == "plum_rain" else (9 if eid == "typhoon_transit" else (14 if eid == "autumn_chill" else 0))))))
+		var scene_st := _build_showcase_scene_state(day_num, s_idx, sp_w, 15.0 * 60.0, "", "", "")
+		show_seasonal_slip(title, subtitle, AlmanacArt.spell_stamp_texture(eid, true, stamp_size), sp_col, 6.0, {
+			"category": GameText.interface("seasonal_slip_toast.category.spell"),
+			"tag": GameText.interface("seasonal_slip_toast.spell_days") % int(entry.get("duration", 3)),
+			"blessing": bl_short,
+			"fx_theme": "snow" if eid in ["winter_blizzard", "rime_freeze"] else ("blossom" if eid == "sakura_blizzard" else "default"),
+			"scene_state": scene_st,
+		})
+	elif cat == "occasions":
+		var occ_kind := String(entry.get("kind", "festival"))
+		var occ_col := Color(String(entry.get("accent_hex", "9c3e2e")))
+		var night_occasions := ["summer_matsuri", "mid_autumn", "halloween", "christmas", "new_years_eve", "tanabata", "lantern_night", "bonfire_feast", "starlight_watch"]
+		var show_min := 21.5 * 60.0 if eid in night_occasions else 10.5 * 60.0
+		var fx_theme := "blossom" if eid == "hanami" else ("snow" if eid in ["christmas", "new_years_eve"] else ("meteors" if eid == "starlight_watch" else "default"))
+		var scene_st := _build_showcase_scene_state(day_num, s_idx, 0, show_min, eid if occ_kind == "festival" else "", eid if occ_kind != "festival" else "", "")
+		show_seasonal_slip(title, subtitle, AlmanacArt.occasion_stamp_texture(eid, true, stamp_size), occ_col, 6.0, {
+			"category": GameText.interface("seasonal_slip_toast.category.festival" if occ_kind == "festival" else "seasonal_slip_toast.category.event"),
+			"blessing": bl_short,
+			"fx_theme": fx_theme,
+			"scene_state": scene_st,
+		})
+
 
 func _display_conditions(_state: Dictionary) -> void:
 	_sync_camp_page_environment(&"conditions")
@@ -1440,6 +1508,8 @@ func _build_codex_panel() -> Node:
 	if codex_page.has_signal("expedition_requested"):
 		codex_page.expedition_requested.connect(func():
 			_navigate("expedition"))
+	if codex_page.has_signal("almanac_showcase_requested"):
+		codex_page.almanac_showcase_requested.connect(_replay_codex_almanac_showcase)
 	if codex_page.has_method("set_item_jumps"):
 		codex_page.set_item_jumps({
 			"bag": true,

@@ -26,6 +26,7 @@ const MotionGuard := preload("res://scripts/views/shared/motion_guard.gd")
 const ExpeditionAmbientAudio = preload("res://scripts/views/expedition/expedition_ambient_audio.gd")
 const ArtifactBtn = preload("res://scripts/views/camp/camp_tea_artifact_btn.gd")
 const ExpArtifactBtn = preload("res://scripts/views/expedition/expedition_artifact_btn.gd")
+const CalendarModel = preload("res://scripts/models/camp_calendar_model.gd")
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const WALNUT_TEX = preload("res://assets/ui/textures/walnut_grain.png")
 const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")
@@ -234,6 +235,7 @@ func _ready() -> void:
 		sound_requested.emit(kind, vol))
 	arena_host.add_child(oil_slip)
 	_build_active_charm_badge()
+	_build_climate_resonance_pill()
 	_ambient_audio = ExpeditionAmbientAudio.new()
 	_ambient_audio.name = "ExpeditionAmbientAudio"
 	add_child(_ambient_audio)
@@ -908,6 +910,7 @@ func _render_view() -> void:
 	var snapshot: Dictionary = team_snaps.get(viewing_team, {}) if viewing_team >= 0 else {}
 	battle_running = not snapshot.is_empty()
 	if battle_running: _cancel_departure()
+	_refresh_climate_resonance_pill()
 	battle_layer.set_snapshot(snapshot)
 	battle_layer.present_team_navigation(viewing_team, team_snaps)
 	settlement_state_changed.emit(bool(snapshot.get("finished", false)))
@@ -1079,6 +1082,85 @@ func _draw_charm_slip() -> void:
 	_charm_slip.draw_rect(Rect2(bx + 2.0, by, bw - 4.0, 2.0), Color("d9ad52"))
 	UI.Typography.draw_text(_charm_slip, font, Vector2(bx + 10.0, by + 16.0), title, 11, Color("34291f"))
 	UI.Typography.draw_text(_charm_slip, font, Vector2(bx + 10.0, by + 31.0), desc, 10, Color("73624e"))
+
+var _climate_pill: PanelContainer
+var _climate_pill_icon: TextureRect
+var _climate_pill_label: Label
+var _climate_env: Dictionary = {}
+
+func _build_climate_resonance_pill() -> void:
+	if arena_host == null or _climate_pill != null:
+		return
+	_climate_pill = PanelContainer.new()
+	_climate_pill.name = "ExpeditionClimatePill"
+	_climate_pill.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	_climate_pill.offset_left = 14.0
+	_climate_pill.offset_top = 12.0
+	_climate_pill.z_index = MAP_OVERLAY_Z
+	_climate_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_climate_pill.add_theme_stylebox_override("panel", UI.floating_slip(10.0, 10.0, 4.0))
+	_climate_pill.visible = false
+	arena_host.add_child(_climate_pill)
+
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_climate_pill.add_child(row)
+
+	_climate_pill_icon = UI.texture_rect(null, 14)
+	_climate_pill_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(_climate_pill_icon)
+
+	_climate_pill_label = Label.new()
+	_climate_pill_label.theme_type_variation = "CaptionLabel"
+	_climate_pill_label.add_theme_font_size_override("font_size", 11)
+	_climate_pill_label.add_theme_color_override("font_color", Color("3d3124"))
+	_climate_pill_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(_climate_pill_label)
+
+
+func apply_environment_context(env: Dictionary) -> void:
+	if env.is_empty():
+		return
+	_climate_env = env.duplicate(true)
+	_refresh_climate_resonance_pill()
+
+
+func _refresh_climate_resonance_pill() -> void:
+	if _climate_pill == null or _climate_pill_label == null:
+		return
+	var cond: Dictionary = _climate_env.get("conditions", {})
+	if cond.is_empty() or viewing_team >= 0:
+		_climate_pill.visible = false
+		return
+	var daylight: Vector3 = _climate_env.get("daylight", Vector3.ZERO)
+	var ctx := {
+		"day": int(cond.get("day", 1)),
+		"weather": int(cond.get("weather", 0)),
+		"is_night": daylight.x >= 0.5,
+		"spell_id": String(cond.get("spell_id", "")),
+		"prayer_active": bool(cond.get("prayer_active", false)),
+		"moon_phase_id": int(cond.get("moon_phase_id", 0)),
+		"blessing": cond.get("blessing", {}),
+	}
+	var bonus := CalendarModel.expedition_weather_bonus(ctx)
+	if not bool(bonus.get("active", false)):
+		_climate_pill.visible = false
+		return
+	var wid := clampi(int(cond.get("weather", 0)), 0, CalendarModel.WEATHERS.size() - 1)
+	var bl: Dictionary = cond.get("blessing", {})
+	var btitle := String(bl.get("title", String(CalendarModel.WEATHERS[wid].name)))
+	var parts: Array[String] = []
+	var gp := roundi(float(bonus.get("gold_pct", 0.0)) * 100.0)
+	var wp := roundi(float(bonus.get("wood_pct", 0.0)) * 100.0)
+	if gp > 0:
+		parts.append("%s +%d%%" % [Glossary.resource_name("gold"), gp])
+	if wp > 0:
+		parts.append("%s +%d%%" % [Glossary.resource_name("wood"), wp])
+	if _climate_pill_icon != null:
+		_climate_pill_icon.texture = UIIcons.texture_at("almanac/weather_%d" % wid, 14, &"light", &"night" if daylight.x >= 0.5 else &"default")
+	UI.set_copy(_climate_pill_label, CopyFormat.meta(btitle, CopyFormat.join_meta(parts)))
+	_climate_pill.visible = not parts.is_empty()
 func _selected_team_locked() -> bool:
 	var teams: Array = _projection.get("teams", [])
 	return selected_team < teams.size() and bool(teams[selected_team].get("locked", false))
