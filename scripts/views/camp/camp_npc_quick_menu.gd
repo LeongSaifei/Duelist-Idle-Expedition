@@ -41,6 +41,7 @@ var _daylight := Vector3.ZERO
 var _anchor_pos := Vector2.ZERO
 var _is_sleeping := false
 var _moment_key := ""
+var _festival_occ := ""
 var _bond_level := 0
 var _tea_rem := CampNpcs.TEA_SPIRIT_MAX
 var _tea_max := CampNpcs.TEA_SPIRIT_MAX
@@ -55,11 +56,13 @@ var _beads_hit: Control
 var _actions_row: HBoxContainer
 var _hover_slip: Control
 
+var _festival_btn: ArtifactBtn
 var _venue_btn: ArtifactBtn
 var _play_btn: ArtifactBtn
 var _gift_btn: ArtifactBtn
 var _bag_gift_btn: ArtifactBtn
 var _bag_gift_popup: PopupMenu
+var _stroll_btn: ArtifactBtn
 var _favor_btn: ArtifactBtn
 var _moment_btn: ArtifactBtn
 var _toast_btn: ArtifactBtn
@@ -121,6 +124,13 @@ func _ready() -> void:
 	_actions_row.add_theme_constant_override("separation", 4)
 	_tray.add_child(_actions_row)
 
+	_festival_btn = _make_slot("QuickFestivalAction", Vector2(70, 84))
+	_festival_btn.pressed.connect(func():
+		if not current_npc_id.is_empty() and not _festival_occ.is_empty():
+			_festival_btn.trigger_pulse()
+			interact_requested.emit(current_npc_id, "festival:" + _festival_occ))
+	_actions_row.add_child(_festival_btn)
+
 	_venue_btn = _make_slot("QuickVenueAction", Vector2(70, 84))
 	_venue_btn.pressed.connect(func():
 		if not current_npc_id.is_empty():
@@ -151,6 +161,13 @@ func _ready() -> void:
 	_bag_gift_popup.name = "QuickBagGiftMenu"
 	_bag_gift_popup.id_pressed.connect(_on_bag_gift_selected)
 	add_child(_bag_gift_popup)
+
+	_stroll_btn = _make_slot("QuickStrollAction", Vector2(68, 84))
+	_stroll_btn.pressed.connect(func():
+		if not current_npc_id.is_empty():
+			_stroll_btn.trigger_pulse()
+			interact_requested.emit(current_npc_id, "stroll"))
+	_actions_row.add_child(_stroll_btn)
 
 	_favor_btn = _make_slot("QuickFavorAction", Vector2(68, 84))
 	_favor_btn.pressed.connect(func():
@@ -226,7 +243,7 @@ func _ready() -> void:
 
 
 func _all_action_buttons() -> Array[ArtifactBtn]:
-	return [_venue_btn, _play_btn, _gift_btn, _bag_gift_btn, _favor_btn, _moment_btn, _toast_btn, _lesson_btn, _rumor_btn, _charm_btn, _keepsake_btn, _wake_btn, _codex_btn]
+	return [_festival_btn, _venue_btn, _play_btn, _gift_btn, _bag_gift_btn, _stroll_btn, _favor_btn, _moment_btn, _toast_btn, _lesson_btn, _rumor_btn, _charm_btn, _keepsake_btn, _wake_btn, _codex_btn]
 
 
 func _make_slot(node_name: String, min_sz: Vector2) -> ArtifactBtn:
@@ -375,8 +392,9 @@ func _populate() -> void:
 
 	UI.set_copy(_name_lbl, String(entry.name))
 
-	for b in [_venue_btn, _play_btn, _gift_btn, _bag_gift_btn, _favor_btn, _moment_btn, _toast_btn, _lesson_btn, _rumor_btn, _charm_btn, _keepsake_btn, _wake_btn]:
+	for b in [_festival_btn, _venue_btn, _play_btn, _gift_btn, _bag_gift_btn, _stroll_btn, _favor_btn, _moment_btn, _toast_btn, _lesson_btn, _rumor_btn, _charm_btn, _keepsake_btn, _wake_btn]:
 		b.hide()
+	_festival_occ = ""
 
 	if _is_sleeping:
 		_wake_btn.show()
@@ -385,6 +403,21 @@ func _populate() -> void:
 		var wake_ui := CampNpcs.action_plain_ui(current_npc_id, "wake", _snapshot, current_venue_id, _env)
 		_wake_btn.configure_artifact("wake_bell", String(wake_ui.caption), "", SEAL_HI, String(wake_ui.detail), "normal", null, wake_costs)
 	else:
+		# 0. Dedicated Festival-Exclusive Interaction Button (0 Tea Spirit, ALWAYS visible during any of the 12 festivals!)
+		_festival_occ = CampNpcs.active_festival_id(_env, _snapshot)
+		if not _festival_occ.is_empty():
+			var fspec_q := CampNpcs.Festivals.festival_spec(_festival_occ)
+			var fdone_q := bool(info.get("festival_done_today", false))
+			var fui_q := CampNpcs.action_plain_ui(current_npc_id, "festival", _snapshot, current_venue_id, _env)
+			var fpal_q := "%s|%s" % [String(fspec_q.get("accent", "d94e34")), String(fspec_q.get("trim", "fae088"))]
+			_festival_btn.show()
+			if fdone_q:
+				_festival_btn.disabled = true
+				_festival_btn.configure_artifact("festival_lantern", String(fui_q.caption), "", MUTED, String(fui_q.detail), "disabled", null, [])
+			else:
+				_festival_btn.disabled = false
+				_festival_btn.configure_artifact("festival_lantern", String(fui_q.caption), "", GOLD_HI, String(fui_q.detail), fpal_q, null, [], "", fui_q.get("reward_amounts", {}))
+
 		# 1. Venue-Specific Signature Action
 		var vdone := bool(info.get("venue_done_today", false))
 		var vcosts := CampNpcs.action_cost_items(current_npc_id, "venue", _snapshot)
@@ -440,6 +473,8 @@ func _populate() -> void:
 		var max_ex := 0 if (can_claim_keepsake or can_offer_charm) else 1
 		var has_favor := bool(info.get("has_favor", false))
 		var moment := CampNpcs.active_moment_for(current_npc_id, _env)
+		if not _festival_occ.is_empty() and String(moment.get("key", "")).begins_with("occasion:"):
+			moment = {}
 		var has_moment := not moment.is_empty()
 		var extras: Array[String] = []
 		if max_ex > 0:
@@ -462,6 +497,17 @@ func _populate() -> void:
 
 		for ev_name in extras:
 			match ev_name:
+				"stroll":
+					var stdone := bool(info.get("stroll_done_today", false))
+					var stcosts := CampNpcs.action_cost_items(current_npc_id, "stroll", _snapshot)
+					var stui := CampNpcs.action_plain_ui(current_npc_id, "stroll", _snapshot, current_venue_id, _env)
+					_stroll_btn.show()
+					if stdone:
+						_stroll_btn.disabled = true
+						_stroll_btn.configure_artifact("stroll_parasol", String(stui.caption), "", MUTED, String(stui.detail), "disabled", null, [])
+					else:
+						_stroll_btn.disabled = not _costs_affordable(stcosts)
+						_stroll_btn.configure_artifact("stroll_parasol", String(stui.caption), "", BAMBOO_HI, String(stui.detail), "normal", null, stcosts, "", stui.get("reward_amounts", {}))
 				"moment":
 					var mdone := bool(info.get("moment_done_today", false))
 					var ema_v := String(moment.get("ema_variant", _moment_key))
@@ -526,12 +572,7 @@ func _populate() -> void:
 
 
 func _owned_bag_gifts() -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	var bag: Dictionary = _snapshot.get("bag", {})
-	for s_raw in bag.get("slots", []):
-		if s_raw is Dictionary and String(s_raw.get("kind", "")) == "item" and String(s_raw.get("use_kind", "")) == "gift_npc" and int(s_raw.get("qty", 0)) > 0:
-			out.append(s_raw)
-	return out
+	return CampNpcs.owned_bag_gifts(_snapshot, current_npc_id, _env)
 
 
 func _open_bag_gift_menu() -> void:
@@ -544,10 +585,14 @@ func _open_bag_gift_menu() -> void:
 	for i in gifts.size():
 		var g: Dictionary = gifts[i]
 		var gid := String(g.id)
-		_bag_gift_popup.add_icon_item(UIIcons.item_at(String(g.get("icon_id", gid)), 24), "%s ×%d" % [String(g.name), int(g.qty)], i)
+		_bag_gift_popup.add_icon_item(
+			UIIcons.item_at(String(g.get("icon_id", gid)), 24),
+			Typography.native_item_copy(String(g.get("menu_label", String(g.name)))),
+			i
+		)
 		_bag_gift_popup.set_item_metadata(i, gid)
 	var r := _bag_gift_btn.get_global_rect()
-	_bag_gift_popup.position = Vector2i(int(r.position.x), int(r.position.y - maxi(72, gifts.size() * 28 + 16)))
+	_bag_gift_popup.position = Vector2i(int(r.position.x), int(r.position.y - maxi(72, mini(10, gifts.size()) * 28 + 16)))
 	_bag_gift_popup.popup()
 
 
@@ -576,7 +621,16 @@ func _position_tray() -> void:
 		perk_w = (Typography.text_width(cfont, perk_badge_text, 10) if cfont != null else 64.0) + 20.0
 	var beads_w := float(maxi(1, _tea_max) - 1) * 11.0 + 24.0
 	var min_hdr_w := 24.0 + nm_w + 84.0 + perk_w + beads_w + 22.0
-	var tray_w := clampf(maxf(float(vis_cnt) * 72.0 + 32.0, min_hdr_w), 278.0, 584.0)
+	var sep := 6 if vis_cnt <= 6 else (4 if vis_cnt <= 8 else 2)
+	var tray_w := clampf(maxf(float(vis_cnt) * 70.0 + 32.0, min_hdr_w), 278.0, 720.0)
+	var avail_w := maxf(220.0, tray_w - 24.0)
+	var slot_w := clampf(floorf((avail_w - float(maxi(0, vis_cnt - 1)) * float(sep)) / float(maxi(1, vis_cnt))), 54.0, 72.0)
+	var pscale := 1.5 if vis_cnt <= 7 else 1.35
+	for b in _all_action_buttons():
+		if b != null:
+			b.custom_minimum_size = Vector2(slot_w, 84.0)
+			b.pixel_scale = pscale
+	_actions_row.add_theme_constant_override("separation", sep)
 	var tray_h := 118.0
 	var p_sz := size if size.x > 100.0 else Vector2(1120.0, 700.0)
 	var tx := clampf(floorf(_anchor_pos.x - tray_w * 0.5), 16.0, maxf(16.0, p_sz.x - tray_w - 16.0))

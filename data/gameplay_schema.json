@@ -363,6 +363,15 @@
         "codex_source": "string",
         "codex_order": "int",
         "icon_id?": "string",
+        "giver_npc?": "string",
+        "fav_recipient?": "string",
+        "shape?": "string",
+        "pal_main?": "string",
+        "pal_trim?": "string",
+        "osuzu_note?": "string",
+        "displayable?": "bool",
+        "festival_id?": "string",
+        "romance_gain?": "int",
         "effect_args?": {
           "*": "int"
         }

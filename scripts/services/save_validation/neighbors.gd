@@ -63,6 +63,15 @@ static func validate_bonds(source: Variant, camp_lvl := 1) -> Dictionary:
 			return {}
 		if not Format.whole(row.get("toast_day", 0), 0, 10000000) or not Format.whole(row.get("lesson_day", 0), 0, 10000000) or not Format.whole(row.get("rumor_day", 0), 0, 10000000):
 			return {}
+		if not Format.whole(row.get("romance", 0), 0, CampNpcs.Romance.MAX_ROMANCE):
+			return {}
+		if not Format.whole(row.get("date_day", 0), 0, 10000000) or not Format.whole(row.get("spouse_gift_day", 0), 0, 10000000) or not Format.whole(row.get("trinkets_given", 0), 0, 1000000):
+			return {}
+		if not Format.whole(row.get("stroll_day", 0), 0, 10000000) or not Format.whole(row.get("festival_day", 0), 0, 10000000):
+			return {}
+		var flast: Variant = row.get("festival_last", "")
+		if not flast is String or String(flast).length() > 24 or (not String(flast).is_empty() and not CampNpcs.Festivals.is_known_festival(String(flast))):
+			return {}
 		var mtag: Variant = row.get("moment_tag", "")
 		if not mtag is String or String(mtag).length() > 32:
 			return {}
@@ -88,6 +97,13 @@ static func validate_bonds(source: Variant, camp_lvl := 1) -> Dictionary:
 			"toast_day": int(row.get("toast_day", 0)),
 			"lesson_day": int(row.get("lesson_day", 0)),
 			"rumor_day": int(row.get("rumor_day", 0)),
+			"romance": int(row.get("romance", 0)) if CampNpcs.Romance.is_romanceable(String(key)) else 0,
+			"date_day": int(row.get("date_day", 0)),
+			"spouse_gift_day": int(row.get("spouse_gift_day", 0)),
+			"trinkets_given": int(row.get("trinkets_given", 0)),
+			"stroll_day": int(row.get("stroll_day", 0)),
+			"festival_day": int(row.get("festival_day", 0)),
+			"festival_last": String(flast),
 		}
 	if not Format.whole(source.get("tea_party_day", 0), 0, 10000000) or not Format.whole(source.get("tea_parties", 0), 0, 1000000) or not Format.whole(source.get("favors_done", 0), 0, 1000000) or not Format.whole(source.get("venue_visits", 0), 0, 1000000):
 		return {}
@@ -156,6 +172,18 @@ static func validate_bonds(source: Variant, camp_lvl := 1) -> Dictionary:
 	var news_raw: Variant = source.get("news_kind", "")
 	if not news_raw is String or (not String(news_raw).is_empty() and not CampNpcs.Lines.is_valid_news(String(news_raw))):
 		return {}
+	var sp_raw_id: Variant = source.get("spouse_id", "")
+	if not sp_raw_id is String:
+		return {}
+	var sp_id := String(sp_raw_id)
+	if not sp_id.is_empty() and not CampNpcs.Romance.is_romanceable(sp_id):
+		return {}
+	if not Format.whole(source.get("married_day", 0), 0, 10000000) or not Format.whole(source.get("divorce_day", 0), 0, 10000000):
+		return {}
+	if not Format.whole(source.get("romance_dates", 0), 0, 1000000) or not Format.whole(source.get("trinkets_received", 0), 0, 1000000):
+		return {}
+	if not Format.whole(source.get("festival_item_day", 0), 0, 10000000):
+		return {}
 	return {
 		"entries": entries,
 		"daily_tokens_day": int(source.get("daily_tokens_day", 1)),
@@ -178,4 +206,10 @@ static func validate_bonds(source: Variant, camp_lvl := 1) -> Dictionary:
 		"equipped_keepsakes": eq_clean,
 		"news_day": int(source.get("news_day", 0)),
 		"news_kind": String(news_raw),
+		"spouse_id": sp_id,
+		"married_day": int(source.get("married_day", 0)),
+		"divorce_day": int(source.get("divorce_day", 0)),
+		"romance_dates": int(source.get("romance_dates", 0)),
+		"trinkets_received": int(source.get("trinkets_received", 0)),
+		"festival_item_day": int(source.get("festival_item_day", 0)),
 	}

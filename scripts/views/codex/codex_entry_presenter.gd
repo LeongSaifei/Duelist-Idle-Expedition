@@ -226,6 +226,29 @@ static func _refresh_neighbor_detail(host: Control, id: String, preserve_stage :
 		var personality := String(npc.get("personality", ""))
 		if not personality.is_empty():
 			facts.append(["personality", GameText.codex_ui("fact.personality"), personality])
+		var sig_name := String(ninfo.get("signature_trinket_name", String(CampNpcs.Trinkets.signature_def_for(id).get("name", ""))))
+		if not sig_name.is_empty():
+			var sig_tag := "已藏" if bool(ninfo.get("signature_trinket_owned", false)) else "未得"
+			facts.append(["trinket", GameText.codex_ui("fact.trinket"), CopyFormat.meta(sig_name, sig_tag)])
+		var ks_name := String(ninfo.get("keepsake_name", String(CampNpcs.Keepsakes.keepsake_of_npc(id).get("name", ""))))
+		if not ks_name.is_empty():
+			var ks_tag := "已领" if bool(ninfo.get("keepsake_claimed", false)) else CopyFormat.level(CampNpcs.Keepsakes.REQUIRED_BOND_LEVEL)
+			facts.append(["keepsake", GameText.codex_ui("fact.keepsake"), CopyFormat.meta(ks_name, ks_tag)])
+		if bool(ninfo.get("is_spouse", false)):
+			facts.append(["romance", GameText.codex_ui("fact.romance"), "营地伴侣"])
+			var sp_sum := String(ninfo.get("spouse_bonus_summary", ""))
+			if not sp_sum.is_empty():
+				notes.append(["spouse_bond", GameText.codex_ui("fact.spouse_bond"), sp_sum])
+		elif bool(ninfo.get("romanceable", false)) and blv >= CampNpcs.Romance.UNLOCK_BOND_LEVEL:
+			var rval := int(ninfo.get("romance", 0))
+			var rtitle := String(ninfo.get("romance_title", CampNpcs.Romance.romance_title(rval, false)))
+			facts.append(["romance", GameText.codex_ui("fact.romance"), CopyFormat.meta("心动 %d" % rval, rtitle)])
+		var habit := String(npc.get("habit", "")).strip_edges()
+		if not habit.is_empty():
+			notes.append(["habit", GameText.codex_ui("fact.habit"), habit])
+		var rels := _neighbor_relations_text(id)
+		if not rels.is_empty():
+			notes.append(["relations", GameText.codex_ui("fact.relations"), rels])
 		if blv < 3:
 			notes.append(["lore", GameText.codex_ui("fact.conditions"), GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail.host_detail_story_text")])
 	else:
@@ -245,6 +268,22 @@ static func _refresh_neighbor_detail(host: Control, id: String, preserve_stage :
 	host.detail_colophon_box.hide()
 	if not keep_stage and host.detail_scroll != null:
 		host.detail_scroll.scroll_vertical = 0
+
+
+static func _neighbor_relations_text(id: String) -> String:
+	var parts: Array[String] = []
+	for pair: Dictionary in CampNpcs.Ext.SOCIAL_PAIRS:
+		var a := String(pair.get("a", ""))
+		var b := String(pair.get("b", ""))
+		if a != id and b != id:
+			continue
+		var other_id := b if a == id else a
+		var other_name := String(CampNpcs.npc_of(other_id).get("name", ""))
+		if other_name.is_empty():
+			continue
+		var rel := String(pair.get("relation", ""))
+		parts.append("%s（%s）" % [other_name, rel] if not rel.is_empty() else other_name)
+	return CopyFormat.join_meta(parts)
 
 
 static func _clear_colophon(host: Control) -> void:

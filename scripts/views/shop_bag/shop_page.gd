@@ -1013,17 +1013,35 @@ func _fill_sell_counter() -> void:
 	var kind := String(sel_row.kind)
 	var rid := String(sel_row.id)
 	var ruid := int(sel_row.get("uid", 0))
+	var osuzu_note := String(sel_row.get("osuzu_note", ""))
 	var sq := _sell_qty
 	_configure_seal(GameText.shop_bag_ui("shop_page.fill_sell_counter_5", true) % payout, true, "", "", func():
 		sound_requested.emit("focus_tick")
 		stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_sell_counter_7"))
 		stage.trigger_fx("sell", true)
+		if not osuzu_note.is_empty():
+			stage.show_proprietor_bubble(osuzu_note, true)
 		if kind == "item":
 			shop_action_requested.emit("shop_sell_item", "%s@%d" % [rid, sq])
 		elif kind == "material":
 			shop_action_requested.emit("shop_sell_material", "%s@%d" % [rid, sq])
 		elif kind == "inscription":
 			shop_action_requested.emit("shop_sell_inscription", str(ruid)))
+
+	var dup_t_cnt := int(_shop.get("dup_trinket_count", 0))
+	var dup_t_gold := int(_shop.get("dup_trinket_gold", 0))
+	if dup_t_cnt > 0 and secondary_slot != null:
+		var tbtn := Button.new()
+		tbtn.name = "SellSpareTrinketsButton"
+		UI.set_copy(tbtn, "售多余小物 ×%d（+%d）" % [dup_t_cnt, dup_t_gold])
+		tbtn.set_meta("ui_custom_audio", true)
+		CraftButtons.style_wood_redirect(tbtn)
+		tbtn.pressed.connect(func():
+			sound_requested.emit("focus_tick")
+			stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_sell_counter_7"))
+			stage.trigger_fx("sell", true)
+			shop_action_requested.emit("shop_sell_trinkets_all", ""))
+		secondary_slot.add_child(tbtn)
 
 
 

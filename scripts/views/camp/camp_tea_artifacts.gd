@@ -89,6 +89,16 @@ static func get_texture(kind: String, variant := "normal") -> ImageTexture:
 			img = _draw_omamori_charm(variant)
 		"keepsake_box":
 			img = _draw_keepsake_box(variant)
+		"romance_fan":
+			img = _draw_romance_fan(variant)
+		"red_knot":
+			img = _draw_red_knot(variant)
+		"spouse_box":
+			img = _draw_spouse_box(variant)
+		"festival_lantern":
+			img = _draw_festival_lantern(variant)
+		"stroll_parasol":
+			img = _draw_stroll_parasol(variant)
 		_:
 			img = _draw_teacup_poke("normal")
 	var tex := ImageTexture.create_from_image(img)
@@ -1093,6 +1103,156 @@ static func _draw_keepsake_box(variant: String) -> Image:
 	if hover and not disabled:
 		PixelPainter.pixel(img, 6, ky + 1, Color("fff5c2"))
 		PixelPainter.pixel(img, 28, ky + 2, gold)
+	return img
+
+
+static func _draw_romance_fan(variant: String) -> Image:
+	var img := Image.create(44, 40, false, Image.FORMAT_RGBA8)
+	var muted := (variant == "disabled")
+	var rose := Color("806864") if muted else Color("d65a6a")
+	var rose_hi := Color("9c8682") if muted else Color("f598a4")
+	var rose_dk := Color("594744") if muted else Color("9e3444")
+	var trim := Color("9c8c78") if muted else GOLD_HI
+	PixelPainter.ellipse(img, 22, 34, 12, 3, Color(0.05, 0.03, 0.02, 0.30))
+	for r in range(8, 20):
+		var span := int(round(float(r) * 0.92))
+		for dx in range(-span, span + 1):
+			var px := 22 + dx
+			var py := 30 - r
+			if px < 2 or px > 41 or py < 3 or py > 35:
+				continue
+			if abs(dx) == span or r == 19 or r == 8:
+				img.set_pixel(px, py, INK)
+			elif r >= 16:
+				img.set_pixel(px, py, rose_hi)
+			elif r >= 12:
+				img.set_pixel(px, py, rose)
+			else:
+				img.set_pixel(px, py, rose_dk)
+	for off in [-9, -4, 0, 4, 9]:
+		img.fill_rect(Rect2i(22 + off, 16, 1, 12), trim)
+	img.fill_rect(Rect2i(20, 27, 5, 6), INK)
+	img.fill_rect(Rect2i(21, 28, 3, 4), WOOD_HI)
+	img.set_pixel(22, 30, trim)
+	return img
+
+
+static func _draw_red_knot(variant: String) -> Image:
+	var img := Image.create(44, 40, false, Image.FORMAT_RGBA8)
+	var muted := (variant == "disabled")
+	var red := Color("7d6864") if muted else Color("c9382e")
+	var red_hi := Color("9e8884") if muted else Color("f2685a")
+	var gold := Color("9c8c78") if muted else GOLD_HI
+	PixelPainter.ellipse(img, 22, 34, 13, 3, Color(0.05, 0.03, 0.02, 0.30))
+	PixelPainter.ellipse(img, 16, 17, 7, 6, INK)
+	PixelPainter.ellipse(img, 28, 17, 7, 6, INK)
+	PixelPainter.ellipse(img, 16, 17, 6, 5, red)
+	PixelPainter.ellipse(img, 28, 17, 6, 5, red)
+	PixelPainter.ellipse(img, 16, 17, 2, 2, Color(0, 0, 0, 0))
+	PixelPainter.ellipse(img, 28, 17, 2, 2, Color(0, 0, 0, 0))
+	img.fill_rect(Rect2i(19, 13, 6, 8), INK)
+	img.fill_rect(Rect2i(20, 14, 4, 6), gold)
+	img.fill_rect(Rect2i(21, 15, 2, 4), red_hi)
+	img.fill_rect(Rect2i(15, 22, 3, 10), INK)
+	img.fill_rect(Rect2i(26, 22, 3, 10), INK)
+	img.fill_rect(Rect2i(16, 22, 1, 9), red)
+	img.fill_rect(Rect2i(27, 22, 1, 9), red)
+	img.fill_rect(Rect2i(15, 30, 3, 4), gold)
+	img.fill_rect(Rect2i(26, 30, 3, 4), gold)
+	return img
+
+
+static func _draw_spouse_box(variant: String) -> Image:
+	var img := Image.create(44, 40, false, Image.FORMAT_RGBA8)
+	var muted := (variant == "disabled")
+	var lacq := Color("6b5d56") if muted else Color("a83228")
+	var lacq_hi := Color("8a7a72") if muted else Color("d95243")
+	var gold := Color("9c8c78") if muted else GOLD_HI
+	PixelPainter.ellipse(img, 22, 34, 14, 3, Color(0.05, 0.03, 0.02, 0.30))
+	img.fill_rect(Rect2i(10, 12, 24, 21), INK)
+	img.fill_rect(Rect2i(11, 13, 22, 19), lacq)
+	img.fill_rect(Rect2i(11, 13, 22, 5), lacq_hi)
+	img.fill_rect(Rect2i(11, 22, 22, 2), INK)
+	img.fill_rect(Rect2i(20, 11, 4, 22), gold)
+	img.fill_rect(Rect2i(17, 9, 10, 4), INK)
+	img.fill_rect(Rect2i(18, 10, 8, 2), gold)
+	return img
+
+
+static func _draw_festival_lantern(variant: String) -> Image:
+	# 44x40: Glowing Japanese festival paper lantern (祭典提灯) with dynamic festival palette & golden tassel
+	var img := Image.create(44, 40, false, Image.FORMAT_RGBA8)
+	var muted := (variant == "disabled")
+	var accent := Color("d94e34")
+	var trim := Color("fae088")
+	if not muted and variant.contains("|"):
+		var parts := variant.split("|")
+		if parts.size() >= 2 and parts[0].is_valid_html_color() and parts[1].is_valid_html_color():
+			accent = Color(parts[0])
+			trim = Color(parts[1])
+	var body_c := Color("6e625a") if muted else accent
+	var body_hi := Color("8a7c72") if muted else accent.lightened(0.28)
+	var body_dk := Color("4f453f") if muted else accent.darkened(0.28)
+	var gold_c := Color("9c8c78") if muted else trim
+	PixelPainter.ellipse(img, 22, 36, 12, 3, Color(0.05, 0.03, 0.02, 0.30))
+	if not muted:
+		# Soft warm festive halo around lantern
+		PixelPainter.ellipse(img, 22, 19, 15, 13, Color(trim.r, trim.g, trim.b, 0.18))
+	# Hanging brass hook & top cap
+	img.fill_rect(Rect2i(21, 2, 2, 5), INK)
+	img.fill_rect(Rect2i(19, 3, 6, 2), gold_c)
+	img.fill_rect(Rect2i(16, 6, 12, 4), INK)
+	img.fill_rect(Rect2i(17, 7, 10, 2), WOOD_DK if muted else Color("3b2416"))
+	img.fill_rect(Rect2i(18, 7, 8, 1), gold_c)
+	# Ribbed paper lantern body
+	PixelPainter.ellipse(img, 22, 19, 11, 10, INK)
+	PixelPainter.ellipse(img, 22, 19, 10, 9, body_c)
+	PixelPainter.ellipse(img, 22, 19, 6, 8, body_hi)
+	PixelPainter.ellipse(img, 22, 19, 3, 5, WASHI_HI if not muted else Color("a89c90"))
+	# Horizontal bamboo paper ribs
+	for ry in [13, 17, 21, 25]:
+		img.fill_rect(Rect2i(13, ry, 18, 1), Color(body_dk.r, body_dk.g, body_dk.b, 0.55))
+	# Bottom lacquered collar & swaying tassel
+	img.fill_rect(Rect2i(16, 28, 12, 3), INK)
+	img.fill_rect(Rect2i(17, 29, 10, 1), gold_c)
+	img.fill_rect(Rect2i(20, 31, 4, 6), INK)
+	img.fill_rect(Rect2i(21, 31, 2, 5), gold_c)
+	if not muted:
+		img.set_pixel(8, 11, trim)
+		img.set_pixel(35, 13, WASHI_HI)
+		img.set_pixel(33, 27, trim)
+	return img
+
+
+static func _draw_stroll_parasol(variant: String) -> Image:
+	# 44x40: Tilted handmade Japanese wagasa oiled-paper parasol (和风纸伞) for scenic camp strolls
+	var img := Image.create(44, 40, false, Image.FORMAT_RGBA8)
+	var muted := (variant == "disabled")
+	var canopy := Color("6c6862") if muted else CELADON
+	var canopy_hi := Color("8c867d") if muted else CELADON_HI
+	var canopy_dk := Color("4f4b46") if muted else CELADON_DK
+	var rib_c := Color("9c9080") if muted else GOLD_HI
+	PixelPainter.ellipse(img, 22, 35, 13, 3, Color(0.05, 0.03, 0.02, 0.28))
+	# Bamboo handle shaft
+	for i in range(18):
+		var hx := 15 + int(round(float(i) * 0.45))
+		var hy := 33 - i
+		img.fill_rect(Rect2i(hx - 1, hy - 1, 3, 3), INK)
+		img.set_pixel(hx, hy, WOOD_HI if not muted else Color("807468"))
+	# Dome canopy with scalloped bamboo ribs
+	PixelPainter.ellipse(img, 24, 17, 14, 9, INK)
+	PixelPainter.ellipse(img, 24, 17, 13, 8, canopy)
+	img.fill_rect(Rect2i(9, 19, 30, 10), Color(0, 0, 0, 0))
+	# Scalloped bottom rim
+	for sx in range(11, 37, 4):
+		img.fill_rect(Rect2i(sx, 18, 4, 2), INK)
+		img.fill_rect(Rect2i(sx + 1, 17, 2, 2), canopy_dk)
+	# Highlight dome & center finial
+	PixelPainter.ellipse(img, 22, 13, 7, 4, canopy_hi)
+	for rx in [16, 20, 24, 28, 32]:
+		img.fill_rect(Rect2i(rx, 11, 1, 7), Color(rib_c.r, rib_c.g, rib_c.b, 0.65))
+	img.fill_rect(Rect2i(23, 6, 3, 4), INK)
+	img.fill_rect(Rect2i(24, 7, 1, 2), rib_c)
 	return img
 
 

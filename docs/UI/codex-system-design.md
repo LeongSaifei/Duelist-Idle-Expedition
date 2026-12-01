@@ -42,13 +42,13 @@
   - **页底直达链接**。魔物的出没关显示地域与关名，无箭头，点击只定位远征关卡。普通说明与计数归入表格。
   - **静默增量刷新纪律**：后台营地资源 Tick 或状态刷新触发 `render()` 时，若当前条目与解锁态未变，严格保留右页角色朝向（`flip_h`）、进行中的演武动作与滚动位；岁时卷与地志卷均以内容签名防抖跳过无变更全量重建，切卷或隐藏页面时立即暂停后台栖境与画窗 `_process()`。
 
-### 3. 器物卷专属装帧：全仓 45 件物品「百物器用图录」（`scripts/models/codex_item_catalog.gd`、`scripts/views/codex/codex_items_spread.gd`）
+### 3. 器物卷专属装帧：全仓 100 件物品「百物器用图录」（`scripts/models/codex_item_catalog.gd`、`scripts/views/codex/codex_items_spread.gd`）
 
-- **实时对接物品系统（零存档结构变更）**：完整收录全仓 **45 件物品**（7 种资材 + 12 款消耗补给 + 6 款邻里礼盒 + 10 款风雅与四时珍玩 + 6 款刀铭 + 4 款战备药油），共用 `ItemIcons`（`assets/icons/items/item_icons_atlas.png`）`32×32 NEAREST` 像素图标，实时读取 `presentation.bag`（含 `slots` 与 `discovered`）、`presentation.forge` 与基础资材字段自动推导三阶状态：
+- **实时对接物品系统（零存档结构变更）**：完整收录全仓 **100 件物品**（7 种资材 + 12 款消耗补给 + 7 款邻里礼盒与定情信物 + 54 款闲趣小物与节庆限定物品 + 10 款风雅与四时珍玩 + 6 款刀铭 + 4 款战备药油），共用 `UIIcons` / `ItemIcons`（`assets/icons/items/pack.json` 静态图集 + `assets/icons/items/provider.json` 程序绘制提供器）`32×32 NEAREST` 像素图标，实时读取 `presentation.bag`（含 `slots` 与 `discovered`）、`presentation.forge` 与基础资材字段自动推导三阶状态：
   - **已拥有（`owned`）**：当前行囊 / 仓库 / 刃架持有 `qty > 0`，全彩 `2×` 图标 + 品质矿彩点 + 数量标（`×N`）；
   - **曾拥有（`discovered`）**：曾获得但当前已使用或出售（`qty == 0` 且在 `inventory.discovered` 中），温润淡彩 + 右上「曾」字轻印；
   - **未拥有（`unowned`）**：尚未获得，古宣盲压四隅角痕 + 柔和棕褐墨拓剪影，保留清晰名称与来源线索方便定向收集。
-- **双维筛选与床之间花台大展**：左页支持 `全部 / 资材 / 补给 / 礼盒 / 珍玩 / 装备` 六品类筛签 + `全部 / 已拥有 / 未拥有` 三态拥有筛选；右页以原生 `224×98` @ `2× NEAREST` 和风床之间障子与黑胡桃木雕花台承托 `96×96`（`3× NEAREST`）器物主图，资料表包括类别、品阶、数量、估值、状态、效果与来源。
+- **双维筛选与床之间花台大展**：左页支持 `全部 / 资材 / 补给 / 礼盒 / 小物 / 珍玩 / 装备` 七品类筛签 + `全部 / 已拥有 / 未拥有` 三态拥有筛选；右页以原生 `224×98` @ `2× NEAREST` 和风床之间障子与黑胡桃木雕花台承托 `96×96`（`3× NEAREST`）器物主图，资料表包括类别、品阶、数量、估值、状态、效果与来源（小物条目附注 `节庆限定`、`转赠合拍` 与 `可陈设床之间` 信息）。
 - **物品使用入口**。器物卷根据持有状态与来源提供行囊、商铺、锻造坊或远征的直达操作。
 
 ### 4. 地志卷专属装帧：十大远征地区「名所图会」（`scripts/views/codex/codex_regions_spread.gd`、`scripts/views/codex/codex_region_art.gd`）

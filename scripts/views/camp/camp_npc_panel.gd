@@ -11,6 +11,8 @@ signal sound_requested(kind: String)
 
 const NeighborsStage = preload("res://scripts/views/camp/camp_neighbors_stage.gd")
 const NeighborDossier = preload("res://scripts/views/camp/camp_neighbor_dossier.gd")
+const DateTray = preload("res://scripts/views/camp/camp_npc_date_tray.gd")
+const WeddingCeremony = preload("res://scripts/views/camp/camp_wedding_ceremony.gd")
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
 const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
 const Artifacts = preload("res://scripts/views/camp/camp_tea_artifacts.gd")
@@ -40,6 +42,8 @@ var tea_party_btn: ArtifactBtn
 var _brazier_slip: Control
 var dossier_slot: Control
 var dossier: NeighborDossier
+var date_tray: DateTray
+var wedding_ceremony: WeddingCeremony
 
 
 func _ready() -> void:
@@ -101,6 +105,11 @@ func _ready() -> void:
 	dossier.name = "NeighborDossier"
 	dossier.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dossier.interact_requested.connect(func(npc_id: String, verb: String):
+		if verb == "date_open":
+			if date_tray != null:
+				sound_requested.emit("paper")
+				date_tray.open_for(npc_id)
+			return
 		interact_requested.emit(npc_id, verb))
 	dossier.codex_jump_requested.connect(func(npc_id: String):
 		sound_requested.emit("wood")
@@ -110,6 +119,16 @@ func _ready() -> void:
 		set_dossier_open(false, true))
 	dossier.cycle_requested.connect(_on_cycle_neighbor)
 	dossier_slot.add_child(dossier)
+
+	date_tray = DateTray.new()
+	date_tray.name = "NeighborDateTray"
+	date_tray.choice_selected.connect(func(npc_id: String, idx: int):
+		interact_requested.emit(npc_id, "date:%d" % idx))
+	add_child(date_tray)
+
+	wedding_ceremony = WeddingCeremony.new()
+	wedding_ceremony.name = "NeighborWeddingCeremony"
+	add_child(wedding_ceremony)
 
 	resized.connect(func(): _apply_dossier_progress(_dossier_t))
 
@@ -148,12 +167,14 @@ func present(full_snapshot: Dictionary) -> void:
 	var npcs_data: Dictionary = full_snapshot.get("camp_npcs", {}).duplicate(true)
 	# Enrich moment_pending using live env_context so scene sparkles stay real-time accurate!
 	var by_id: Dictionary = npcs_data.get("by_id", {})
+	var occ_live := CampNpcs.active_festival_id(env_context, full_snapshot)
 	for id in by_id:
 		var info: Dictionary = by_id[id]
 		if bool(info.get("unlocked", false)):
 			var m := CampNpcs.active_moment_for(String(id), env_context)
 			info["moment"] = m
-			info["moment_pending"] = not m.is_empty() and not bool(info.get("moment_done_today", false))
+			var is_occ_m := not occ_live.is_empty() and String(m.get("key", "")).begins_with("occasion:")
+			info["moment_pending"] = (not bool(info.get("festival_done_today", false))) if is_occ_m else (not m.is_empty() and not bool(info.get("moment_done_today", false)))
 	if stage != null:
 		stage.set_environment(daylight, season, lvl, env_context)
 		stage.present_neighbors(npcs_data, selected_npc_id)
@@ -171,7 +192,7 @@ func _refresh_tea_party_btn(full_snapshot: Dictionary, npcs_data: Dictionary) ->
 	var tea_need := int(npcs_data.get("tea_party_spirit_cost", CampNpcs.TEA_PARTY_SPIRIT_COST))
 	var tea_rem := int(npcs_data.get("tea_spirit_remaining", CampNpcs.TEA_SPIRIT_MAX))
 	var wood := int(full_snapshot.get("wood", 0))
-	var tp_ui := CampNpcs.action_plain_ui("all", "tea_party", full_snapshot)
+	var tp_ui := CampNpcs.action_plain_ui("all", "tea_party", full_snapshot, "veranda", env_context)
 	if done:
 		tea_party_btn.disabled = true
 		tea_party_btn.configure_artifact("brazier_kettle", String(tp_ui.caption), "", Color("9c8b76"), String(tp_ui.detail), "disabled", null, [])
@@ -236,6 +257,12 @@ func set_dossier_open(open: bool, animate := true) -> void:
 
 
 func handle_escape() -> bool:
+	if wedding_ceremony != null and wedding_ceremony.handle_escape():
+		sound_requested.emit("paper")
+		return true
+	if date_tray != null and date_tray.handle_escape():
+		sound_requested.emit("paper")
+		return true
 	if dossier_open:
 		set_dossier_open(false, true)
 		return true
@@ -253,6 +280,10 @@ func apply_interaction_feedback(result: Dictionary) -> void:
 		sound_requested.emit("tea_served")
 		return
 	var npc_id := String(result.get("npc_id", selected_npc_id))
+	if bool(result.get("married_now", false)) and wedding_ceremony != null:
+		var bsum := String(_snapshot.get("camp_npcs", {}).get("spouse_bonus_summary", ""))
+		wedding_ceremony.begin_wedding(npc_id, bsum)
+		sound_requested.emit("chime")
 	var delta := int(result.get("bond_delta", 0))
 	var leveled := bool(result.get("leveled_up", false))
 	var wish_hit := bool(result.get("wish_hit", false))
@@ -265,13 +296,13 @@ func apply_interaction_feedback(result: Dictionary) -> void:
 	var anim_kind := "wake" if verb == "wake" else String(npc.get("anim_kind", "tea_pour"))
 	var line := CampNpcs.feedback_line(result, env_context)
 	if stage != null:
-		stage.show_bubble(npc_id, line, verb != "wake" and (leveled or wish_hit or play_great or verb in ["gift", "wish_gift", "favor", "moment", "toast", "lesson"]))
-		stage.play_interaction_vfx(npc_id, anim_kind, delta, verb != "wake" and (leveled or wish_hit or play_great or verb in ["favor", "moment", "toast", "lesson"]), reward_text)
+		stage.show_bubble(npc_id, line, verb != "wake" and (leveled or wish_hit or play_great or verb in ["gift", "wish_gift", "favor", "moment", "toast", "lesson", "festival", "stroll"]))
+		stage.play_interaction_vfx(npc_id, anim_kind, delta, verb != "wake" and (leveled or wish_hit or play_great or verb in ["favor", "moment", "toast", "lesson", "festival", "stroll"]), reward_text)
 	if verb == "wake":
 		sound_requested.emit("wood")
-	elif leveled or wish_hit or play_great:
+	elif leveled or wish_hit or play_great or verb == "festival":
 		sound_requested.emit("chime")
-	elif verb in ["moment", "favor", "toast", "lesson"]:
+	elif verb in ["moment", "favor", "toast", "lesson", "stroll"]:
 		sound_requested.emit("seal")
 	else:
 		sound_requested.emit("paper")

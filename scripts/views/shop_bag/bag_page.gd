@@ -796,6 +796,15 @@ func _append_provenance_rows(slot: Dictionary) -> void:
 		source_txt = GameText.shop_bag_ui("bag_page.append_provenance_rows.source_txt_4")
 	elif cat == "curios":
 		source_txt = GameText.shop_bag_ui("bag_page.append_provenance_rows.source_txt_5")
+	elif cat == "trinkets":
+		var fname := String(slot.get("festival_name", ""))
+		var gname := String(slot.get("giver_name", ""))
+		if not fname.is_empty():
+			source_txt = "%s节庆限定" % fname
+		elif not gname.is_empty():
+			source_txt = "%s日常赠予" % gname
+		else:
+			source_txt = "邻里互动惊喜偶得"
 	elif cat == "gifts":
 		source_txt = CopyCatalog.BAG["gift_source_label"]
 
@@ -843,7 +852,7 @@ func _append_provenance_rows(slot: Dictionary) -> void:
 	elif use_kind == "recruit_lobby":
 		var open_n := (_snapshot.get("lobby", []) as Array).size()
 		_add_ledger_kv(GameText.shop_bag_ui("bag_page.append_provenance_rows_26"), (GameText.shop_bag_ui("bag_page.append_provenance_rows_27") % open_n) if open_n > 0 else GameText.shop_bag_ui("bag_page.append_provenance_rows_28"))
-	elif cat == "curios":
+	elif cat == "curios" or cat == "trinkets":
 		var dfx := String(slot.get("display_effect_text", ""))
 		if not dfx.is_empty():
 			var d_state := GameText.shop_bag_ui("bag_page.append_provenance_rows.d_state") if bool(slot.get("displayed", false)) else GameText.shop_bag_ui("bag_page.append_provenance_rows.d_state_2")
@@ -851,7 +860,9 @@ func _append_provenance_rows(slot: Dictionary) -> void:
 		var set_names := _curio_set_hints_for(String(slot.get("id", "")))
 		if not set_names.is_empty():
 			_add_ledger_kv(GameText.shop_bag_ui("bag_page.append_provenance_rows_30"), set_names)
-		if int(slot.get("season", -1)) >= 0:
+		if cat == "trinkets":
+			_add_ledger_kv(CopyCatalog.BAG["collection_progress_label"], "闲趣小物已藏 %d/%d" % [int(_bag.get("trinket_discovered", 0)), int(_bag.get("trinket_total", 54))])
+		elif int(slot.get("season", -1)) >= 0:
 			_add_ledger_kv(GameText.shop_bag_ui("bag_page.append_provenance_rows_31"), GameText.shop_bag_ui("bag_page.append_provenance_rows_32") % [int(_bag.get("seasonal_discovered", 0)), int(_bag.get("seasonal_total", 8))])
 		else:
 			_add_ledger_kv(CopyCatalog.BAG["collection_progress_label"], GameText.shop_bag_ui("bag_page.append_provenance_rows_33") % [int(_bag.get("curio_discovered", 0)), int(_bag.get("curio_total", 10))])

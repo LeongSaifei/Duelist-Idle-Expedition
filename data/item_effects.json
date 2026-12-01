@@ -99,6 +99,20 @@
     "target": "none",
     "authorable": false
   },
+  "trinket": {
+    "handler": "trinket",
+    "label": "转赠邻里",
+    "variables": [],
+    "target": "neighbor",
+    "authorable": false
+  },
+  "propose_npc": {
+    "handler": "propose",
+    "label": "系红线定情",
+    "variables": [],
+    "target": "neighbor",
+    "authorable": false
+  },
   "charm_fortune": {
     "handler": "charge",
     "label": "charm_fortune",

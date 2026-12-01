@@ -12,6 +12,9 @@ const Limits = preload("res://scripts/models/camp_npc_daily_limits.gd")
 const Ext = preload("res://scripts/models/camp_npc_roster_ext.gd")
 const Keepsakes = preload("res://scripts/models/camp_npc_keepsakes.gd")
 const Lines = preload("res://scripts/models/camp_npc_lines.gd")
+const Romance = preload("res://scripts/models/camp_npc_romance.gd")
+const Trinkets = preload("res://scripts/models/camp_npc_trinkets.gd")
+const Festivals = preload("res://scripts/models/camp_npc_festivals.gd")
 
 const BOND_THRESHOLDS := [0, 20, 50, 100, 180, 300]
 static var BOND_TITLES: Array[String] = Glossary.BOND_TITLES
@@ -62,7 +65,7 @@ const TOAST_MIN_LEVEL := 1
 const LESSON_MIN_LEVEL := 2
 const GENEROUS_LEVEL := 4
 const GENEROUS_REWARD_MULT := 2
-const GENEROUS_VERBS := ["venue", "play", "toast", "lesson", "moment"]
+const GENEROUS_VERBS := ["venue", "play", "toast", "lesson", "moment", "stroll", "festival"]
 
 static var NPCS: Array:
 	get:
@@ -89,6 +92,8 @@ static func is_verb_unlocked(verb: String, bond_level: int) -> bool:
 	match verb:
 		"toast":
 			return bond_level >= TOAST_MIN_LEVEL
+		"stroll":
+			return bond_level >= Festivals.STROLL_MIN_LEVEL
 		"lesson":
 			return bond_level >= LESSON_MIN_LEVEL
 		"charm":
@@ -188,6 +193,12 @@ static func default_state() -> Dictionary:
 		"equipped_keepsakes": [],
 		"news_day": 0,
 		"news_kind": "",
+		"spouse_id": "",
+		"married_day": 0,
+		"divorce_day": 0,
+		"romance_dates": 0,
+		"trinkets_received": 0,
+		"festival_item_day": 0,
 	}
 
 
@@ -237,6 +248,18 @@ static func ensure_state(state: Dictionary) -> Dictionary:
 		block["news_day"] = 0
 	if not block.get("news_kind", "") is String:
 		block["news_kind"] = ""
+	if not block.get("spouse_id", "") is String:
+		block["spouse_id"] = ""
+	if not (block.get("married_day", 0) is int or block.get("married_day", 0) is float):
+		block["married_day"] = 0
+	if not (block.get("divorce_day", 0) is int or block.get("divorce_day", 0) is float):
+		block["divorce_day"] = 0
+	if not (block.get("romance_dates", 0) is int or block.get("romance_dates", 0) is float):
+		block["romance_dates"] = 0
+	if not (block.get("trinkets_received", 0) is int or block.get("trinkets_received", 0) is float):
+		block["trinkets_received"] = 0
+	if not (block.get("festival_item_day", 0) is int or block.get("festival_item_day", 0) is float):
+		block["festival_item_day"] = 0
 	return block
 
 
@@ -262,6 +285,13 @@ static func entry_row(state: Dictionary, id: String) -> Dictionary:
 			"toast_day": int(raw.get("toast_day", 0)),
 			"lesson_day": int(raw.get("lesson_day", 0)),
 			"rumor_day": int(raw.get("rumor_day", 0)),
+			"romance": clampi(int(raw.get("romance", 0)), 0, Romance.MAX_ROMANCE),
+			"date_day": int(raw.get("date_day", 0)),
+			"spouse_gift_day": int(raw.get("spouse_gift_day", 0)),
+			"trinkets_given": int(raw.get("trinkets_given", 0)),
+			"stroll_day": int(raw.get("stroll_day", 0)),
+			"festival_day": int(raw.get("festival_day", 0)),
+			"festival_last": String(raw.get("festival_last", "")),
 		}
 	return {
 		"met": false,
@@ -281,6 +311,13 @@ static func entry_row(state: Dictionary, id: String) -> Dictionary:
 		"toast_day": 0,
 		"lesson_day": 0,
 		"rumor_day": 0,
+		"romance": 0,
+		"date_day": 0,
+		"spouse_gift_day": 0,
+		"trinkets_given": 0,
+		"stroll_day": 0,
+		"festival_day": 0,
+		"festival_last": "",
 	}
 
 
@@ -382,6 +419,11 @@ static func is_sleeping(id: String, env := {}, daylight := Vector3.ZERO) -> bool
 
 static func sleep_grumble_line(id: String) -> String:
 	var entry := npc_of(id)
+	var arch := String(entry.get("archetype", ""))
+	if arch == "pet_cat":
+		return "喵嗷？！炸毛瞪眼转身！"
+	if arch == "pet_dog":
+		return "呜汪……耷耳埋进爪子里。"
 	var grp := String(entry.get("group", "resident"))
 	var pool: Array = Ext.WAKE_GRUMBLES.get(grp, Ext.WAKE_GRUMBLES["resident"])
 	if pool.is_empty():
@@ -751,11 +793,11 @@ static func curated_extra_verbs(id: String, has_favor: bool, has_moment: bool, m
 	var order: Array[String]
 	match grp:
 		"artisan", "pet":
-			order = ["lesson", "toast", "rumor"]
+			order = ["stroll", "lesson", "toast", "rumor"]
 		"elder":
-			order = ["rumor", "toast", "lesson"]
+			order = ["stroll", "rumor", "toast", "lesson"]
 		_:
-			order = ["toast", "rumor", "lesson"]
+			order = ["stroll", "toast", "lesson", "rumor"]
 	for v in order:
 		if out.size() >= max_extras:
 			break
@@ -873,10 +915,84 @@ static func action_cost_items(id: String, verb: String, snap: Dictionary) -> Arr
 		"dilemma":
 			out.append({"kind": "tea", "amount": 1, "affordable": tea_rem >= 1})
 			return out
+		"date":
+			if bool(info.get("date_done_today", false)):
+				return out
+			out.append({"kind": "tea", "amount": 1, "affordable": tea_rem >= 1})
+			return out
+		"stroll":
+			if bool(info.get("stroll_done_today", false)) or not is_verb_unlocked("stroll", int(info.get("bond_level", 0))):
+				return out
+			out.append({"kind": "tea", "amount": 1, "affordable": tea_rem >= 1})
+			return out
+		"festival", "marry", "spouse_gift", "divorce":
+			return out
 	return out
 
 
-## 通俗易懂的邻里互动按钮短称与悬停说明（供小茶托、茶案与围炉共用，零视图依赖）。
+static func _personalized_toast_caption(id: String, _entry: Dictionary, is_pet: bool, arch: String, grp: String) -> String:
+	if is_pet:
+		return "喂小鱼干" if arch == "pet_cat" else "啃肉干棒"
+	if arch == "child":
+		return "分蜜糖果"
+	match id:
+		"bellows_boy_toru":
+			return "围炉甜茶"
+		"blacksmith_genzo", "forge_hand_shinta":
+			return "炙铁小酌"
+		"carpenter_tatsukichi":
+			return "歇刨饮茶"
+		"shrine_kaede", "lantern_ayane":
+			return "甜酒祈福"
+		"tea_maiden_hotaru", "tea_elder_moku", "noble_lady_fuji":
+			return "斗茶品茗"
+		"herbalist_chizuru", "herb_grandma_sae":
+			return "尝花草茶"
+		"monk_genkai", "wandering_monk_ku":
+			return "对饮清泉"
+		"innkeeper_osuzu", "market_woman_kayo":
+			return "温酒算账"
+		"steward_kurobe":
+			return "对账品茗"
+		"watchman_tetsuzo":
+			return "夜巡温酒"
+		"well_goro", "snow_worker_yohei":
+			return "畅饮麦茶"
+		"neighbor_oharu", "leaf_woman_akine":
+			return "廊下花茶"
+		"drummer_raizo", "taiko_master_jin", "sparrer_kenji", "guard_toranosuke", "banner_man_kage":
+			return "豪饮一碗"
+	if grp == "elder":
+		return "慢品清茗"
+	return "围炉小酌"
+
+
+static func _personalized_rumor_caption(id: String, _entry: Dictionary, is_pet: bool, arch: String, grp: String) -> String:
+	if is_pet:
+		return "看它嗅闻"
+	if arch == "child":
+		return "听小秘密"
+	match id:
+		"innkeeper_osuzu", "market_woman_kayo", "steward_kurobe":
+			return "问市集风声"
+		"blacksmith_genzo", "carpenter_tatsukichi", "forge_hand_shinta", "bellows_boy_toru":
+			return "聊工坊趣闻"
+		"storyteller_soan", "tea_elder_moku", "noble_lady_fuji", "tea_maiden_hotaru":
+			return "听茶客奇谈"
+		"sparrer_kenji", "drummer_raizo", "taiko_master_jin", "arena_master_gan", "guard_toranosuke", "banner_man_kage":
+			return "探道场近况"
+		"herbalist_chizuru", "herb_grandma_sae":
+			return "问草药轶事"
+		"shrine_kaede", "lantern_ayane", "monk_genkai", "wandering_monk_ku":
+			return "问节气吉兆"
+		"watchman_tetsuzo":
+			return "听长街夜闻"
+		"well_goro", "neighbor_oharu", "snow_worker_yohei", "leaf_woman_akine":
+			return "聊町街闲话"
+	return "聊营地闲话" if grp == "resident" else "听邻里趣闻"
+
+
+## 兼具个性化与可读性的邻里互动按钮短称与悬停说明（主标签直显每人专属动作，供小茶托与茶案共用，零视图依赖）。
 static func action_plain_ui(id: String, verb: String, snap: Dictionary, venue_id := "veranda", env := {}) -> Dictionary:
 	var npcs_data: Dictionary = snap.get("camp_npcs", {})
 	var info: Dictionary = (npcs_data.get("by_id", {}) as Dictionary).get(id, {})
@@ -886,24 +1002,25 @@ static func action_plain_ui(id: String, verb: String, snap: Dictionary, venue_id
 	var is_pet := (grp == "pet" or arch in ["pet_cat", "pet_dog"])
 	match verb:
 		"greet":
+			var gverb := String(entry.get("greet_verb", GameText.npc_interactions("camp_npcs.action_plain_ui.greet.caption_2")))
 			if bool(info.get("greeted_today", false)):
 				return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.greet.caption"), "detail": GameText.npc_interactions("camp_npcs.action_plain_ui.greet.detail")}
 			var reward: Dictionary = entry.get("token_reward", {}) if int(npcs_data.get("daily_tokens_remaining", 0)) > 0 else {}
-			return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.greet.caption_2"), "detail": GameText.npc_interactions("camp_npcs.action_plain_ui.greet.detail_2"), "reward_amounts": reward}
+			return {"caption": gverb, "detail": CopyFormat.meta(gverb, "可能获赠邻里小物"), "reward_amounts": reward}
 		"venue":
+			var vspec := venue_interaction_spec(id, venue_id)
+			var vverb := String(vspec.get("verb", GameText.npc_interactions("camp_npcs.action_plain_ui.greet.caption_2")))
 			if bool(info.get("venue_done_today", false)):
 				return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.greet.caption"), "detail": GameText.npc_interactions("camp_npcs.action_plain_ui.greet.detail")}
-			var vspec := venue_interaction_spec(id, venue_id)
 			var mult := reward_mult_for("venue", int(info.get("bond_level", 0)))
 			var reward := scale_reward(vspec.get("reward", {}), mult)
-			return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.greet.caption_2"), "detail": String(vspec.verb), "reward_amounts": reward}
+			return {"caption": vverb, "detail": CopyFormat.meta(vverb, "可能获赠邻里小物"), "reward_amounts": reward}
 		"play":
 			var pspec := play_spec_of(id)
 			var pname := String(info.get("play_label", pspec.get("label", GameText.npc_interactions("camp_npcs.action_plain_ui.play.pname"))))
 			if bool(info.get("played_today", false)):
 				return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.play.caption"), "detail": GameText.npc_interactions("camp_npcs.action_plain_ui.play.detail")}
-			var caption := GameText.npc_interactions("camp_npcs.action_plain_ui.play.caption_2") if is_pet else GameText.npc_interactions("camp_npcs.action_plain_ui.play")
-			return _roll_reward_preview(caption, pname, pspec, "play", int(info.get("bond_level", 0)), PLAY_DEFAULT_REWARD)
+			return _roll_reward_preview(pname, CopyFormat.meta(pname, "可能获赠邻里小物"), pspec, "play", int(info.get("bond_level", 0)), PLAY_DEFAULT_REWARD)
 		"gift":
 			if bool(info.get("gifted_today", false)):
 				return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.gift.caption"), "detail": GameText.npc_interactions("camp_npcs.action_plain_ui.gift.detail")}
@@ -911,22 +1028,22 @@ static func action_plain_ui(id: String, verb: String, snap: Dictionary, venue_id
 			var wish_p := bool(info.get("wish_pending", false))
 			if wish_p:
 				return {
-					"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.gift.caption_2"),
+					"caption": "赠" + gname if gname.length() <= 3 else GameText.npc_interactions("camp_npcs.action_plain_ui.gift.caption_2"),
 					"detail": GameText.npc_interactions("gift.wish.detail", {"gift": gname}),
 					"reward_amounts": entry.get("wish_reward", {}),
 				}
 			return {
-				"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.gift.caption_3"),
+				"caption": "赠" + gname if gname.length() <= 3 else GameText.npc_interactions("camp_npcs.action_plain_ui.gift.caption_3"),
 				"detail": GameText.npc_interactions("gift.offer.detail", {"gift": gname}),
 			}
 		"bag_gift":
-			return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.bag_gift.caption"), "detail": GameText.npc_interactions("camp_npcs.action_plain_ui.bag_gift.detail")}
+			return {"caption": "送礼小物", "detail": "赠送行囊礼盒或转赠闲趣小物，不占每日送礼次数"}
 		"favor":
 			var fspec := favor_spec_of(id)
 			var fname := String(info.get("favor_label", fspec.get("label", GameText.npc_interactions("camp_npcs.action_plain_ui.favor.fname"))))
 			if bool(info.get("favor_done_today", false)):
 				return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.favor.caption"), "detail": GameText.npc_interactions("camp_npcs.action_plain_ui.favor.detail")}
-			return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.favor.caption_2"), "detail": fname, "reward_amounts": fspec.get("reward", {})}
+			return {"caption": fname, "detail": CopyFormat.meta(fname, "可能获赠邻里小物"), "reward_amounts": fspec.get("reward", {})}
 		"moment":
 			var moment := active_moment_for(id, env)
 			var mlabel := String(moment.get("label", GameText.npc_interactions("camp_npcs.action_plain_ui.moment.mlabel")))
@@ -939,24 +1056,61 @@ static func action_plain_ui(id: String, verb: String, snap: Dictionary, venue_id
 		"toast":
 			if bool(info.get("toasted_today", false)):
 				return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.toast.caption") if is_pet else GameText.npc_interactions("camp_npcs.action_plain_ui.toast"), "detail": GameText.npc_interactions("camp_npcs.action_plain_ui.toast.detail")}
-			var cap := GameText.npc_interactions("camp_npcs.action_plain_ui.toast.cap") if is_pet else (GameText.npc_interactions("camp_npcs.action_plain_ui.toast.cap_2") if arch == "child" else (GameText.npc_interactions("camp_npcs.action_plain_ui.toast_2") if grp == "elder" else GameText.npc_interactions("camp_npcs.action_plain_ui.toast_3")))
+			var cap := _personalized_toast_caption(id, entry, is_pet, arch, grp)
 			return _roll_reward_preview(cap, cap, toast_spec_of(id), "toast", int(info.get("bond_level", 0)), TOAST_DEFAULT_REWARD)
 		"lesson":
 			var lspec := lesson_spec_of(id)
 			var lname := String(info.get("lesson_label", lspec.get("label", GameText.npc_interactions("camp_npcs.action_plain_ui.lesson.lname"))))
 			if bool(info.get("lesson_done_today", false)):
 				return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.lesson.caption"), "detail": GameText.npc_interactions("camp_npcs.action_plain_ui.lesson.detail")}
-			return _roll_reward_preview(GameText.npc_interactions("camp_npcs.action_plain_ui.lesson.caption_2"), lname,
-				lspec, "lesson", int(info.get("bond_level", 0)), LESSON_DEFAULT_REWARD)
+			return _roll_reward_preview(lname, lname, lspec, "lesson", int(info.get("bond_level", 0)), LESSON_DEFAULT_REWARD)
 		"rumor":
 			var rem := int(npcs_data.get("rumors_remaining", RUMOR_DAILY_CAP))
 			if rem <= 0:
 				return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.rumor.caption"), "detail": GameText.npc_interactions("camp_npcs.action_plain_ui.rumor.detail")}
 			if bool(info.get("rumor_done_today", false)):
 				return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.rumor.caption"), "detail": GameText.npc_interactions("camp_npcs.action_plain_ui.rumor.detail_2")}
+			var rcap := _personalized_rumor_caption(id, entry, is_pet, arch, grp)
 			return {
-				"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.rumor.caption_2"),
+				"caption": rcap,
 				"detail": GameText.npc_interactions("rumor.remaining.detail", {"remaining": rem}),
+			}
+		"date":
+			var sc := Romance.date_scenario_for(id)
+			var dtitle := String(sc.get("title", "相约小叙"))
+			if bool(info.get("date_done_today", false)):
+				return {"caption": "今日已叙", "detail": "今日已相约小叙，明日再来升温心动"}
+			return {"caption": dtitle, "detail": "与%s相约小叙，三选一回应提升心动值" % String(entry.get("name", ""))}
+		"marry":
+			return {"caption": "系红线成婚", "detail": "消耗 1 枚同心红线结，举办营地祝言结为伴侣"}
+		"spouse_gift":
+			if not bool(info.get("spouse_gift_ready", false)):
+				return {"caption": "今日已领", "detail": "今日伴侣手作已收下，明日再来"}
+			return {"caption": "领伴侣手作", "detail": "免费领取伴侣清晨备好的暖心手作与小物"}
+		"divorce":
+			return {"caption": "和平解缘", "detail": "归还红线解除伴侣关系，情谊保留无惩罚"}
+		"stroll":
+			var st_spec := Festivals.stroll_spec_of(id)
+			var st_verb := String(st_spec.get("verb", "结伴同游"))
+			if bool(info.get("stroll_done_today", false)):
+				return {"caption": "今日已游", "detail": "今日已结伴同游，明日再约"}
+			var st_rew := scale_reward(st_spec.get("reward", {}), reward_mult_for("stroll", int(info.get("bond_level", 0))))
+			return {"caption": st_verb, "detail": CopyFormat.meta(st_verb, "更易获赠邻里小物"), "reward_amounts": st_rew}
+		"festival":
+			var occ_id := active_festival_id(env, snap)
+			var fspec := Festivals.festival_spec(occ_id)
+			if fspec.is_empty():
+				return {"caption": "共庆佳节", "detail": "今日暂无进行中的节庆"}
+			var fverb := String(fspec.get("verb", "共庆佳节"))
+			if bool(info.get("festival_done_today", false)):
+				return {"caption": "今日已庆", "detail": "今日已与%s共庆%s" % [String(entry.get("name", "")), String(fspec.get("name", "佳节"))]}
+			var fitem_id := String(fspec.get("item_id", ""))
+			var fitem_name := String(Trinkets.item_def(fitem_id).get("name", ""))
+			var frew := scale_reward(fspec.get("reward", {}), reward_mult_for("festival", int(info.get("bond_level", 0))))
+			return {
+				"caption": fverb,
+				"detail": CopyFormat.join_meta(["%s专属" % String(fspec.get("name", "佳节")), "0茶兴", "赠%s" % CopyFormat.quote(fitem_name)]),
+				"reward_amounts": frew,
 			}
 		"charm":
 			var cspec := charm_spec_of(id)
@@ -971,10 +1125,76 @@ static func action_plain_ui(id: String, verb: String, snap: Dictionary, venue_id
 		"codex":
 			return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.codex.caption"), "detail": GameText.npc_interactions("camp_npcs.action_plain_ui.codex.detail")}
 		"tea_party":
+			var tp_occ := active_festival_id(env, snap)
 			if bool(npcs_data.get("tea_party_done", false)):
 				return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.tea_party.caption"), "detail": GameText.npc_interactions("camp_npcs.action_plain_ui.tea_party.detail")}
+			if not tp_occ.is_empty():
+				var tp_cap := Festivals.festival_party_caption(tp_occ)
+				var fitem := String(Trinkets.item_def(Festivals.festival_item_id(tp_occ)).get("name", "节日小物"))
+				return {
+					"caption": tp_cap if not tp_cap.is_empty() else "节庆茶宴",
+					"detail": CopyFormat.join_meta(["全营情谊更暖", "必得%s" % CopyFormat.quote(fitem)]),
+				}
 			return {"caption": GameText.npc_interactions("camp_npcs.action_plain_ui.tea_party.caption_2"), "detail": GameText.npc_interactions("camp_npcs.action_plain_ui.tea_party.detail_2")}
 	return {"caption": "", "detail": ""}
+
+
+static func active_festival_id(env := {}, snap := {}) -> String:
+	var occ := ""
+	if env.has("occasion"):
+		occ = String(env.get("occasion", ""))
+	elif snap.get("camp_hub") is Dictionary:
+		occ = String((snap["camp_hub"] as Dictionary).get("occasion_id", ""))
+	return occ if Festivals.is_known_festival(occ) else ""
+
+
+## 统一检索并排序可向指定邻里赠送的行囊礼盒与闲趣小物（供茶案与庭院小茶托共用，零视图依赖）。
+## 自动按「当令佳节 > 合拍小物 > 其余节庆 > 常规礼盒/小物」排序，并保护已锁定或独件陈设中的藏品。
+static func owned_bag_gifts(snap: Dictionary, npc_id: String, env := {}) -> Array[Dictionary]:
+	var fest_hits: Array[Dictionary] = []
+	var favs: Array[Dictionary] = []
+	var fest_others: Array[Dictionary] = []
+	var others: Array[Dictionary] = []
+	var bag: Dictionary = snap.get("bag", {})
+	var occ_now := active_festival_id(env, snap)
+	for s_raw in bag.get("slots", []):
+		if not (s_raw is Dictionary):
+			continue
+		if String(s_raw.get("kind", "")) != "item":
+			continue
+		var qty := int(s_raw.get("qty", 0))
+		if qty <= 0:
+			continue
+		var uk := String(s_raw.get("use_kind", ""))
+		if uk != "gift_npc" and uk != "trinket":
+			continue
+		if (bool(s_raw.get("locked", false)) or bool(s_raw.get("displayed", false))) and qty <= 1:
+			continue
+		var fid := String(s_raw.get("festival_id", ""))
+		var is_fav := uk == "trinket" and String(s_raw.get("fav_recipient", "")) == npc_id
+		var tag := ""
+		if not fid.is_empty() and fid == occ_now:
+			tag = "★佳节"
+		elif is_fav:
+			tag = "★合拍"
+		elif not fid.is_empty():
+			tag = "节庆"
+		var row := (s_raw as Dictionary).duplicate()
+		var base_label := "%s ×%d" % [String(row.get("name", row.get("id", ""))), qty]
+		row["gift_tag"] = tag
+		row["menu_label"] = CopyFormat.meta(base_label, tag) if not tag.is_empty() else base_label
+		if tag == "★佳节":
+			fest_hits.append(row)
+		elif is_fav:
+			favs.append(row)
+		elif not fid.is_empty():
+			fest_others.append(row)
+		else:
+			others.append(row)
+	fest_hits.append_array(favs)
+	fest_hits.append_array(fest_others)
+	fest_hits.append_array(others)
+	return fest_hits
 
 
 static func close_friend_count(state: Dictionary, factions := {}) -> int:
@@ -1382,8 +1602,14 @@ static func feedback_line(result: Dictionary, env := {}) -> String:
 static func snapshot(state: Dictionary, camp_level: int, current_day: int, env := {}) -> Dictionary:
 	# Read-only projection: normalize on a detached npc_bonds copy so snapshot() never mutates live state.
 	var raw_bonds: Variant = state.get("npc_bonds", null)
-	var read_state := {"npc_bonds": (raw_bonds as Dictionary).duplicate(true) if raw_bonds is Dictionary else default_state()}
+	var raw_inv: Variant = state.get("inventory", null)
+	var read_state := {
+		"npc_bonds": (raw_bonds as Dictionary).duplicate(true) if raw_bonds is Dictionary else default_state(),
+		"inventory": (raw_inv as Dictionary).duplicate(true) if raw_inv is Dictionary else {},
+	}
 	var block := ensure_state(read_state)
+	var cur_spouse_id := Romance.spouse_id(read_state)
+	var has_red_knot := Romance._inv_qty(read_state, Romance.MARRY_ITEM_ID) > 0
 	var day_n := maxi(1, current_day)
 	var used_today := int(block.get("daily_tokens_used", 0)) if int(block.get("daily_tokens_day", 1)) == day_n else 0
 	var ks_bonuses := Keepsakes.total_bonuses(read_state)
@@ -1535,6 +1761,26 @@ static func snapshot(state: Dictionary, camp_level: int, current_day: int, env :
 			"bio": String(entry.bio),
 			"bond_note": String(entry.bond_note),
 			"habit": String(entry.habit),
+			"romanceable": Romance.is_romanceable(id),
+			"romance": int(row.get("romance", 0)) if Romance.is_romanceable(id) else 0,
+			"romance_tier": Romance.romance_tier(int(row.get("romance", 0))) if Romance.is_romanceable(id) else 0,
+			"romance_title": Romance.romance_title(int(row.get("romance", 0)), cur_spouse_id == id) if Romance.is_romanceable(id) else "",
+			"romance_unlocked": Romance.is_romanceable(id) and lvl >= Romance.UNLOCK_BOND_LEVEL,
+			"is_spouse": cur_spouse_id == id,
+			"date_done_today": int(row.get("date_day", 0)) == day_n,
+			"can_date": unlocked and Romance.is_romanceable(id) and lvl >= Romance.UNLOCK_BOND_LEVEL and int(row.get("date_day", 0)) != day_n and tea_rem >= 1,
+			"can_marry": unlocked and cur_spouse_id.is_empty() and Romance.is_romanceable(id) and lvl >= Romance.MARRY_BOND_LEVEL and int(row.get("romance", 0)) >= Romance.MAX_ROMANCE and has_red_knot,
+			"spouse_gift_ready": unlocked and cur_spouse_id == id and int(row.get("spouse_gift_day", 0)) != day_n,
+			"signature_trinket_id": Trinkets.signature_id_for(id),
+			"signature_trinket_name": String(Trinkets.signature_def_for(id).get("name", "")),
+			"signature_trinket_owned": ((read_state.inventory as Dictionary).get("discovered", []) as Array).has(Trinkets.signature_id_for(id)),
+			"stroll_day": int(row.get("stroll_day", 0)),
+			"stroll_done_today": int(row.get("stroll_day", 0)) == day_n,
+			"stroll_unlocked": is_verb_unlocked("stroll", lvl),
+			"stroll_label": String(Festivals.stroll_spec_of(id).get("verb", "结伴同游")),
+			"festival_day": int(row.get("festival_day", 0)),
+			"festival_done_today": int(row.get("festival_day", 0)) == day_n,
+			"festival_last": String(row.get("festival_last", "")),
 		}
 		items.append(data)
 		by_id[id] = data
@@ -1572,6 +1818,13 @@ static func snapshot(state: Dictionary, camp_level: int, current_day: int, env :
 		"keepsakes": ks_owned.duplicate(),
 		"equipped_keepsakes": ks_equipped.duplicate(),
 		"keepsake_bonuses": ks_bonuses,
+		"spouse_id": cur_spouse_id,
+		"spouse_name": String(npc_of(cur_spouse_id).get("name", "")) if not cur_spouse_id.is_empty() else "",
+		"spouse_bonuses": Romance.spouse_bonuses(read_state),
+		"spouse_bonus_summary": Romance.spouse_bonus_summary(read_state),
+		"trinkets_discovered": Trinkets.discovered_count(read_state),
+		"trinkets_total": Trinkets.total_count(),
+		"has_red_knot": has_red_knot,
 		"news_kind": news_today(read_state, day_n),
 		"tea_parties": int(block.get("tea_parties", 0)),
 		"favors_done": int(block.get("favors_done", 0)),
