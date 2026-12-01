@@ -260,6 +260,10 @@
       "category": "camp",
       "source": "camp/room_ledger/icon.png"
     },
+    "camp__room_pref": {
+      "category": "camp",
+      "source": "camp/room_pref/icon.png"
+    },
     "camp__room_recruit": {
       "category": "camp",
       "source": "camp/room_recruit/icon.png"
@@ -279,6 +283,10 @@
     "camp__room_tea": {
       "category": "camp",
       "source": "camp/room_tea/icon.png"
+    },
+    "camp__room_visit": {
+      "category": "camp",
+      "source": "camp/room_visit/icon.png"
     },
     "shop": {
       "category": "camp",

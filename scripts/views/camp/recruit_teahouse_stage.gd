@@ -245,6 +245,7 @@ func present_candidates(snapshot: Dictionary, current_selected: String) -> void:
 
 
 var filter_mode := "all"
+var preference_filter := ""
 
 
 func set_filter_mode(mode: String) -> void:
@@ -256,16 +257,35 @@ func set_filter_mode(mode: String) -> void:
 	_redraw_all()
 
 
+func set_preference_filter(pref: String) -> void:
+	if pref == preference_filter:
+		return
+	preference_filter = pref
+	_sync_actor_lighting()
+	_redraw_all()
+
+
 func matches_filter(entry: Dictionary) -> bool:
-	if filter_mode == "new_mat":
-		return bool(entry.get("is_new_mat", false))
-	if filter_mode == "new_job":
-		return bool(entry.get("is_new_job", false))
+	if filter_mode == "new_mat" and not bool(entry.get("is_new_mat", false)):
+		return false
+	if filter_mode == "new_job" and not bool(entry.get("is_new_job", false)):
+		return false
+	if preference_filter == "need_mat":
+		var any_new_mat := false
+		for c in candidates:
+			if bool(c.get("is_new_mat", false)):
+				any_new_mat = true
+				break
+		if any_new_mat and not bool(entry.get("is_new_mat", false)):
+			return false
+	elif not preference_filter.is_empty():
+		if String(entry.get("archetype", "")) != preference_filter:
+			return false
 	return true
 
 
 func filtered_candidates() -> Array:
-	if filter_mode == "all":
+	if filter_mode == "all" and preference_filter.is_empty():
 		return candidates
 	var out: Array = []
 	for entry in candidates:
@@ -352,6 +372,8 @@ func reset_session() -> void:
 	selected_id = ""
 	hovered_id = ""
 	_hovered_prop = ""
+	filter_mode = "all"
+	preference_filter = ""
 	drawer_open = false
 	drawer_width = 0.0
 	_selection_t = 0.0

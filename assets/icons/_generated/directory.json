@@ -3159,6 +3159,20 @@
       24
     ]
   },
+  "camp/room_pref": {
+    "owner": "camp/room_pref/icon.png",
+    "image": "camp/room_pref/icon.png",
+    "animated": false,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
+  },
   "camp/room_recruit": {
     "owner": "camp/room_recruit/icon.png",
     "image": "camp/room_recruit/icon.png",
@@ -3218,6 +3232,20 @@
   "camp/room_tea": {
     "owner": "camp/room_tea/icon.png",
     "image": "camp/room_tea/icon.png",
+    "animated": false,
+    "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ]
+  },
+  "camp/room_visit": {
+    "owner": "camp/room_visit/icon.png",
+    "image": "camp/room_visit/icon.png",
     "animated": false,
     "sizes": [
       12,

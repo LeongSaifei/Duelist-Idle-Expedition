@@ -678,9 +678,19 @@ func run() -> void:
  check(emitted_decree[0] == "martial" and not page.main_hall_stage.is_decree_rack_open(),"clicking a Hearth Decree slip emits camp_decree_requested and closes rack")
  game.render(open_slot_model.snapshot());await settle()
  page.open_drawer("visitors",true);await settle()
- check(page.recruit_pref_btn != null and page.recruit_pref_btn.visible,"Tea House shows compact recruit preference cycle charm")
+ check(page.recruit_pref_btn != null and page.recruit_pref_btn.visible and page.recruit_pref_caption != null,"Tea House shows compact recruit preference cycle charm with matching monochrome icon and hover caption")
  page.cycle_recruit_preference()
- check(page.recruit_preference() == "need_mat","cycling Tea House recruit preference advances cleanly to need_mat")
+ check(page.recruit_preference() == "need_mat" and page.teahouse_stage.preference_filter == "need_mat","cycling Tea House recruit preference advances to need_mat and immediately spotlights matching candidates on tatami")
+ var bias_model := Model.new()
+ bias_model.state.camp = 12; bias_model.state.gold = 9999
+ check(bias_model.refresh_lobby("warden"),"refresh_lobby with job preference succeeds cleanly")
+ var warden_count := 0
+ for cand in bias_model.snapshot().lobby:
+  if String(cand.archetype) == "warden":
+   warden_count += 1
+ check(warden_count >= 2,"refresh_lobby with job preference genuinely biases refreshed batch to include >= 2 matching candidates")
+ page.reset_session()
+ page.open_drawer("visitors",true);await settle()
  var cand_id2 := String(page.teahouse_stage.candidates[0].id)
  page.select_candidate(cand_id2, false);await process_frame
  var cand_vid := String(open_slot_model.hero_of(cand_id2).get("visual_id", ""))
@@ -689,7 +699,7 @@ func run() -> void:
  page.open_drawer("neighbors",true);await settle()
  var att_list: Array[String] = page.neighbors_panel.attention_neighbor_ids()
  if not att_list.is_empty():
-  check(page.neighbor_attention_btn != null and page.neighbor_attention_btn.visible,"Tea Veranda shows 寻访 quick-jump charm when unlocked neighbors have attention")
+  check(page.neighbor_attention_btn != null and page.neighbor_attention_btn.visible and page.neighbor_attention_caption != null,"Tea Veranda shows monochrome 寻访 quick-jump charm with live attention count caption")
   check(page.neighbors_panel.jump_next_attention() and page.neighbors_panel.dossier_open,"clicking 寻访 jumps straight to an attention neighbor and opens dossier")
  page.neighbors_panel.select_npc("innkeeper_osuzu", false);await process_frame
  check(page.neighbors_panel.dossier._keepsake_toggle_btn.visible,"Neighbor dossier exposes direct keepsake equip/unequip button once Lv.5 keepsake is owned")

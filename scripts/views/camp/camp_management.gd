@@ -109,7 +109,9 @@ var invite_tea_btn: Button
 var swap_caption: Control
 var invite_caption: Control
 var recruit_pref_btn: Button
+var recruit_pref_caption: Control
 var neighbor_attention_btn: Button
+var neighbor_attention_caption: Control
 var _recruit_pref := ""
 const RECRUIT_PREF_ORDER := ["", "need_mat", "knight", "warden", "ranger", "mage", "rogue", "cleric"]
 var next_badge: HBoxContainer
@@ -1145,8 +1147,8 @@ func _apply_room_state(next: String, prev: String, animate_main_hall: bool) -> v
 		invite_tea_btn.visible = in_tea and _visitor_count > 0 and _recruit_invite_qty > 0
 	if recruit_pref_btn != null:
 		recruit_pref_btn.visible = in_tea and _visitor_count > 0
-	if neighbor_attention_btn != null:
-		neighbor_attention_btn.visible = in_neighbors and neighbors_panel != null and not neighbors_panel.attention_neighbor_ids().is_empty()
+		_sync_recruit_pref_button()
+	_sync_neighbor_attention_button()
 	preview_bar.visible = in_main
 
 	# Show exact stage/view for each room — set solo_hall_mode BEFORE resizing Art so horizon_y stays locked to floor_y()!
@@ -1479,8 +1481,8 @@ func present(snapshot: Dictionary) -> void:
 		invite_tea_btn.visible = active_drawer == "visitors" and _visitor_count > 0 and _recruit_invite_qty > 0
 	if recruit_pref_btn != null:
 		recruit_pref_btn.visible = active_drawer == "visitors" and _visitor_count > 0
-	if neighbor_attention_btn != null:
-		neighbor_attention_btn.visible = active_drawer == "neighbors" and neighbors_panel != null and not neighbors_panel.attention_neighbor_ids().is_empty()
+		_sync_recruit_pref_button()
+	_sync_neighbor_attention_button()
 	var camp: Dictionary = snapshot.camp
 	var level := int(camp.level)
 	var capped := bool(snapshot.get("camp_at_cap", false))
@@ -1563,8 +1565,7 @@ func present(snapshot: Dictionary) -> void:
 	_present_hub(snapshot)
 	if neighbors_panel != null:
 		neighbors_panel.present(snapshot)
-		if neighbor_attention_btn != null:
-			neighbor_attention_btn.visible = active_drawer == "neighbors" and not neighbors_panel.attention_neighbor_ids().is_empty()
+		_sync_neighbor_attention_button()
 	if courtyard_neighbors != null:
 		courtyard_neighbors.present(snapshot)
 		CampManagementPresenter.maybe_trigger_feast(self)
@@ -1691,7 +1692,7 @@ func _resource(symbol: String, value: String, caption: String, available: bool) 
 
 func set_motion_enabled(enabled: bool) -> void:
 	motion_enabled = enabled
-	for caption in [swap_caption, invite_caption]:
+	for caption in [swap_caption, invite_caption, recruit_pref_caption, neighbor_attention_caption]:
 		if caption != null:
 			caption.motion_enabled = enabled
 	stage.get_node("WeatherAir").material.set_shader_parameter("motion_enabled", float(enabled))
@@ -1782,14 +1783,30 @@ func cycle_recruit_preference() -> void:
 
 
 func _sync_recruit_pref_button() -> void:
+	if teahouse_stage != null and teahouse_stage.has_method("set_preference_filter"):
+		teahouse_stage.set_preference_filter(_recruit_pref)
 	if recruit_pref_btn == null:
 		return
 	var label := GameText.camp_ui("camp_management_interiors.recruit_pref.any")
+	var detail := GameText.camp_ui("camp_management_interiors.recruit_pref.hint_any")
 	if _recruit_pref == "need_mat":
 		label = GameText.camp_ui("camp_management_interiors.recruit_pref.need_mat")
+		detail = GameText.camp_ui("camp_management_interiors.recruit_pref.hint_need_mat")
 	elif not _recruit_pref.is_empty():
 		label = Glossary.job_name(_recruit_pref)
+		detail = GameText.camp_ui("camp_management_interiors.recruit_pref.hint_job") % label
 	UI.set_copy(recruit_pref_btn, label)
+	if recruit_pref_caption != null:
+		recruit_pref_caption.set_detail(detail)
+
+
+func _sync_neighbor_attention_button() -> void:
+	if neighbor_attention_btn == null or neighbors_panel == null:
+		return
+	var att_count: int = neighbors_panel.attention_neighbor_ids().size()
+	neighbor_attention_btn.visible = active_drawer == "neighbors" and att_count > 0
+	if neighbor_attention_caption != null:
+		neighbor_attention_caption.set_detail(GameText.camp_ui("camp_management_interiors.neighbor_attention.count") % att_count if att_count > 0 else "")
 
 
 func is_main_hall_blueprint_active() -> bool:

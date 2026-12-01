@@ -509,6 +509,10 @@
 	"camp_management_interiors.recruit_pref.any": "不限",
 	"camp_management_interiors.recruit_pref.need_mat": "缺材",
 	"camp_management_interiors.recruit_pref.access": "招贤偏好",
+	"camp_management_interiors.recruit_pref.hint_any": "换批偏向",
+	"camp_management_interiors.recruit_pref.hint_need_mat": "偏缺材",
+	"camp_management_interiors.recruit_pref.hint_job": "偏%s",
 	"camp_management_interiors.neighbor_attention.label": "寻访",
+	"camp_management_interiors.neighbor_attention.count": "待访 %d",
 	"camp_management_interiors.neighbor_attention.access": "有事邻里"
 }
