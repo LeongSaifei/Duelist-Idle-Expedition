@@ -13,11 +13,14 @@ extends RefCounted
 ## - BagRitualFx：全屏轻量仪式粒子与光晕层（沙漏流砂、线香青烟、拆箱木屑、床之间金丝、入囊弧线）
 
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
+const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const UIMotion = preload("res://scripts/views/shared/ui_motion.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
+const ForgeButtons = preload("res://scripts/views/forge/forge_craft_buttons.gd")
+const BagShop = preload("res://scripts/models/bag_shop.gd")
 const ShopCraftChrome = preload("res://scripts/views/shop_bag/shop_craft_chrome.gd")
 
 const WALNUT_TEX: Texture2D = preload("res://assets/ui/textures/walnut_grain.png")
@@ -133,6 +136,515 @@ static func append_curio_set_back_blocks(target: VBoxContainer, sets: Array[Dict
 		col.add_child(eff)
 	row.add_child(col)
 	target.add_child(row)
+
+
+static func append_osuzu_margin_note(target: VBoxContainer, label_txt: String, note: String) -> void:
+	if note.is_empty():
+		return
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	var kl := Label.new()
+	UI.set_copy(kl, label_txt)
+	kl.custom_minimum_size = Vector2(62, 0)
+	kl.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	Typography.apply(kl, &"caption", 11)
+	kl.add_theme_color_override("font_color", Color("8f3a2a"))
+	row.add_child(kl)
+	var accent := ColorRect.new()
+	accent.custom_minimum_size = Vector2(2, 0)
+	accent.color = Color("b6543d", 0.72)
+	row.add_child(accent)
+	var vl := Label.new()
+	UI.set_copy(vl, CopyFormat.quote(note))
+	vl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vl.add_theme_constant_override("line_spacing", 4)
+	Typography.apply(vl, &"caption", 11)
+	vl.add_theme_color_override("font_color", Color("5f3c24"))
+	row.add_child(vl)
+	target.add_child(row)
+
+
+static func sort_bag_slots(slots: Array[Dictionary], mode: int) -> Array[Dictionary]:
+	if mode <= 0 or slots.size() <= 1:
+		return slots
+	var indexed: Array[Dictionary] = []
+	for i in slots.size():
+		var s: Dictionary = slots[i]
+		var prio := 0
+		if mode == 1: # 可陈优先
+			if bool(s.get("displayed", false)):
+				prio = 300
+			elif bool(s.get("can_display", false)):
+				prio = 220 if bool(s.get("in_season", false)) else 200
+			elif bool(s.get("equipped", false)):
+				prio = 180
+			elif bool(s.get("in_season", false)):
+				prio = 120
+		elif mode == 2: # 多余优先
+			var qty := int(s.get("qty", 0))
+			var excess := (qty - 1) if (qty > 1 and not bool(s.get("locked", false)) and bool(s.get("sellable", false))) else 0
+			prio = (1000 + mini(excess, 500)) if excess > 0 else mini(qty, 500)
+		indexed.append({"slot": s, "prio": prio, "idx": i})
+	indexed.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if int(a.prio) != int(b.prio):
+			return int(a.prio) > int(b.prio)
+		return int(a.idx) < int(b.idx))
+	var out: Array[Dictionary] = []
+	for row: Dictionary in indexed:
+		out.append(row.slot)
+	return out
+
+
+static func sort_neighbors_for_slot(unlocked: Array[Dictionary], slot: Dictionary, active_occasion: String, spouse_id: String, art_gain: int, artisan_fn: Callable) -> Array[Dictionary]:
+	if unlocked.size() <= 1:
+		return unlocked
+	var use_kind := String(slot.get("use_kind", ""))
+	var giver_id := String(slot.get("giver_npc", ""))
+	var fav_id := String(slot.get("fav_recipient", ""))
+	var fest_id := String(slot.get("festival_id", ""))
+	var in_fest := not fest_id.is_empty() and fest_id == active_occasion
+	var scored: Array[Dictionary] = []
+	for i in unlocked.size():
+		var n: Dictionary = unlocked[i]
+		var nid := String(n.id)
+		var blv := int(n.get("bond_level", 0))
+		var tier := 50
+		if use_kind == "trinket":
+			if not fest_id.is_empty() and (in_fest or nid == fav_id):
+				tier = 0 if nid == fav_id else 5
+			elif not spouse_id.is_empty() and nid == spouse_id:
+				tier = 10
+			elif not fav_id.is_empty() and nid == fav_id:
+				tier = 15
+			elif not giver_id.is_empty() and nid == giver_id:
+				tier = 20
+			else:
+				tier = 40 - mini(blv, 10)
+		else:
+			if art_gain > 0 and artisan_fn.is_valid() and bool(artisan_fn.call(nid)):
+				tier = 0
+			elif not spouse_id.is_empty() and nid == spouse_id:
+				tier = 10
+			else:
+				tier = 40 - mini(blv, 10)
+		scored.append({"npc": n, "tier": tier, "blv": blv, "idx": i})
+	scored.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if int(a.tier) != int(b.tier):
+			return int(a.tier) < int(b.tier)
+		if int(a.blv) != int(b.blv):
+			return int(a.blv) > int(b.blv)
+		return int(a.idx) < int(b.idx))
+	var out: Array[Dictionary] = []
+	for row: Dictionary in scored:
+		out.append(row.npc)
+	return out
+
+
+static func build_neighbor_slips(target_box: VBoxContainer, unlocked: Array[Dictionary], opts: Dictionary) -> Dictionary:
+	var slot: Dictionary = opts.get("slot", {})
+	var use_kind := String(slot.get("use_kind", ""))
+	var is_propose := (use_kind == "propose_npc")
+	var active_occ := String(opts.get("active_occasion", ""))
+	var spouse_id := String(opts.get("spouse_id", ""))
+	var spouse_name := String(opts.get("spouse_name", ""))
+	var selected_id := String(opts.get("selected_npc_id", ""))
+	var expanded := bool(opts.get("expanded", false))
+	var art_gain := int(opts.get("art_gain", 0))
+	var artisan_fn: Callable = opts.get("artisan_fn", Callable())
+	var romance_fn: Callable = opts.get("romance_fn", Callable())
+	var can_marry_fn: Callable = opts.get("can_marry_fn", Callable())
+	var on_select: Callable = opts.get("on_select", Callable())
+	var on_drop_npc: Callable = opts.get("on_drop_npc", Callable())
+	var on_toggle_expand: Callable = opts.get("on_toggle_expand", Callable())
+
+	var candidates: Array[Dictionary] = []
+	var ready_map := {}
+	if is_propose:
+		if not spouse_id.is_empty():
+			var ml := Label.new()
+			UI.set_copy(ml, GameText.shop_bag_ui("bag_page.propose.already_married_fmt") % spouse_name)
+			ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			ml.add_theme_constant_override("line_spacing", 4)
+			Typography.apply(ml, &"caption", 11)
+			ml.add_theme_color_override("font_color", Color("7a4c1d"))
+			target_box.add_child(ml)
+			return {"selected_npc_id": "", "selected_npc_name": "", "selected_ready": false, "drag_targets": []}
+		var ready_list: Array[Dictionary] = []
+		var pending_list: Array[Dictionary] = []
+		for n: Dictionary in unlocked:
+			var nid := String(n.id)
+			if romance_fn.is_valid() and not bool(romance_fn.call(nid)):
+				continue
+			var ok_m := can_marry_fn.is_valid() and bool(can_marry_fn.call(nid))
+			ready_map[nid] = ok_m
+			if ok_m:
+				ready_list.append(n)
+			else:
+				pending_list.append(n)
+		candidates.append_array(ready_list)
+		candidates.append_array(pending_list)
+		if ready_list.is_empty():
+			var nl := Label.new()
+			UI.set_copy(nl, GameText.shop_bag_ui("bag_page.propose.none_ready"))
+			nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			nl.add_theme_constant_override("line_spacing", 4)
+			Typography.apply(nl, &"caption", 11)
+			nl.add_theme_color_override("font_color", UI.MUTED)
+			target_box.add_child(nl)
+	else:
+		candidates = sort_neighbors_for_slot(unlocked, slot, active_occ, spouse_id, art_gain, artisan_fn)
+
+	var valid_sel := false
+	for n: Dictionary in candidates:
+		if String(n.id) == selected_id and (not is_propose or bool(ready_map.get(selected_id, false))):
+			valid_sel = true
+			break
+	if not valid_sel:
+		selected_id = ""
+		for n: Dictionary in candidates:
+			var cid := String(n.id)
+			if not is_propose or bool(ready_map.get(cid, false)):
+				selected_id = cid
+				break
+
+	var limit := candidates.size() if (expanded or is_propose or candidates.size() <= 10) else 8
+	var shown: Array[Dictionary] = []
+	for i in range(mini(limit, candidates.size())):
+		shown.append(candidates[i])
+	if not selected_id.is_empty() and limit < candidates.size():
+		var in_shown := false
+		for n: Dictionary in shown:
+			if String(n.id) == selected_id:
+				in_shown = true
+				break
+		if not in_shown:
+			for n: Dictionary in candidates:
+				if String(n.id) == selected_id:
+					shown.append(n)
+					break
+
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", 6)
+	flow.add_theme_constant_override("v_separation", 6)
+	var giver_id := String(slot.get("giver_npc", ""))
+	var fest_id := String(slot.get("festival_id", ""))
+	var in_fest := not fest_id.is_empty() and fest_id == active_occ
+	var sel_name := ""
+	var sel_ready := false
+	var drag_targets: Array[Dictionary] = []
+
+	for n: Dictionary in shown:
+		var nid := String(n.id)
+		var is_sel := (nid == selected_id)
+		var locked_p := is_propose and not bool(ready_map.get(nid, false))
+		if is_sel:
+			sel_name = String(n.name)
+			sel_ready = not locked_p
+		var suffix := ""
+		if is_propose:
+			suffix = CopyFormat.level(int(n.get("bond_level", 0)))
+		else:
+			var is_art := art_gain > 0 and artisan_fn.is_valid() and bool(artisan_fn.call(nid))
+			if not spouse_id.is_empty() and nid == spouse_id:
+				suffix = GameText.shop_bag_ui("bag_page.neighbor.tag_spouse")
+			elif use_kind == "trinket" and not giver_id.is_empty() and nid == giver_id:
+				suffix = GameText.shop_bag_ui("bag_page.neighbor.tag_origin")
+			elif use_kind == "trinket" and in_fest:
+				suffix = GameText.shop_bag_ui("bag_page.neighbor.tag_festival")
+			else:
+				suffix = CopyFormat.level(int(n.get("bond_level", 0))) + ("★" if is_art else "")
+		var slip := Button.new()
+		UI.set_copy(slip, CopyFormat.meta(String(n.name), suffix))
+		slip.disabled = locked_p
+		ForgeButtons.style_hero_slip(slip, is_sel, locked_p)
+		if not locked_p:
+			var cap_id := nid
+			slip.pressed.connect(func():
+				if on_select.is_valid():
+					on_select.call(cap_id))
+			if on_drop_npc.is_valid():
+				drag_targets.append({"node": slip, "callback": func(): on_drop_npc.call(cap_id)})
+		flow.add_child(slip)
+	target_box.add_child(flow)
+
+	if not is_propose and candidates.size() > 10:
+		var tog := Button.new()
+		var hidden_n := maxi(0, candidates.size() - shown.size())
+		UI.set_copy(tog, GameText.shop_bag_ui("bag_page.neighbor.collapse_more") if expanded else (GameText.shop_bag_ui("bag_page.neighbor.expand_more_fmt") % hidden_n))
+		style_parchment_pass(tog)
+		tog.custom_minimum_size = Vector2(0, 24)
+		tog.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		tog.pressed.connect(func():
+			if on_toggle_expand.is_valid():
+				on_toggle_expand.call())
+		target_box.add_child(tog)
+
+	return {"selected_npc_id": selected_id, "selected_npc_name": sel_name, "selected_ready": sel_ready, "drag_targets": drag_targets}
+
+
+static func add_ledger_kv(target_box: VBoxContainer, k: String, v: String) -> void:
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 8)
+	var kl := Label.new()
+	UI.set_copy(kl, k)
+	kl.custom_minimum_size = Vector2(62, 0)
+	Typography.apply(kl, &"caption", 11)
+	kl.add_theme_color_override("font_color", UI.MUTED)
+	hb.add_child(kl)
+	if v.contains("[[icon:") or Typography.has_levels(v):
+		hb.add_child(ResourceText.description_label(v, UI.INK))
+	else:
+		var vl := Label.new()
+		UI.set_copy(vl, v)
+		vl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		vl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		vl.add_theme_constant_override("line_spacing", 4)
+		Typography.apply(vl, &"caption", 11)
+		vl.add_theme_color_override("font_color", UI.INK)
+		hb.add_child(vl)
+	target_box.add_child(hb)
+
+
+static func curio_partner_ids_for(sel: Dictionary) -> Dictionary:
+	var out := {}
+	if sel.is_empty() or not (String(sel.get("category", "")) in ["curios", "trinkets"]):
+		return out
+	var sid := String(sel.get("id", ""))
+	for sdef: Dictionary in BagShop.CURIO_SETS:
+		var members: Array = sdef.members
+		if members.has(sid):
+			for mid in members:
+				var ms := String(mid)
+				if ms != sid:
+					out[ms] = true
+	return out
+
+
+static func curio_set_entries_for(bag: Dictionary, curio_id: String) -> Array[Dictionary]:
+	var disp_ids: Array = bag.get("displayed_curios", [])
+	var owned_ids := {}
+	for s_raw in bag.get("slots", []):
+		var sd: Dictionary = s_raw
+		if String(sd.get("category", "")) in ["curios", "trinkets"] and int(sd.get("qty", 0)) > 0:
+			owned_ids[String(sd.get("id", ""))] = true
+	var out: Array[Dictionary] = []
+	for sdef: Dictionary in BagShop.CURIO_SETS:
+		var members: Array = sdef.members
+		if not members.has(curio_id):
+			continue
+		var matched := 0
+		var m_rows: Array[Dictionary] = []
+		for mid in members:
+			var ms := String(mid)
+			var is_disp := disp_ids.has(ms)
+			if is_disp:
+				matched += 1
+			var idef := BagShop.item_def(ms)
+			m_rows.append({"id": ms, "name": String(idef.get("name", ms)), "displayed": is_disp, "owned": owned_ids.has(ms)})
+		var req := int(sdef.min_count)
+		out.append({
+			"id": String(sdef.id), "name": String(sdef.name), "text": String(sdef.text),
+			"matched": matched, "required": req, "active": matched >= req,
+			"state": GameText.shop_bag_ui("bag_page.curio_set_hints_for.state_s") if matched >= req else ("%d/%d" % [matched, req]),
+			"members": m_rows,
+		})
+	return out
+
+
+static func dup_batch_summary(bag: Dictionary, active_category: String) -> Dictionary:
+	if active_category != "curios" and active_category != "trinkets":
+		return {"count": 0, "gold": 0}
+	var cnt := 0
+	var gold := 0
+	for s_raw in bag.get("slots", []):
+		var sd: Dictionary = s_raw
+		if String(sd.get("category", "")) != active_category or bool(sd.get("locked", false)):
+			continue
+		var q := int(sd.get("qty", 0))
+		if q > 1:
+			cnt += (q - 1)
+			gold += (q - 1) * int(sd.get("sell_unit", 0))
+	return {"count": cnt, "gold": gold}
+
+
+static func weather_pray_preview(weather_cat: String, weather_title: String) -> Dictionary:
+	if weather_cat in ["rain", "storm", "drizzle", "typhoon", "shower", "plum_rain"]:
+		return {"label": GameText.shop_bag_ui("bag_page.weather_pray_preview.label") % weather_title, "yield_text": GameText.shop_bag_ui("bag_page.weather_pray_preview.yield_text", true)}
+	if weather_cat in ["snow", "fog", "frost", "blizzard", "sleet", "cold_snap", "mist"]:
+		return {"label": GameText.shop_bag_ui("bag_page.weather_pray_preview.label_2") % weather_title, "yield_text": GameText.shop_bag_ui("bag_page.weather_pray_preview.yield_text_2", true)}
+	return {"label": GameText.shop_bag_ui("bag_page.weather_pray_preview.label_3") % weather_title, "yield_text": GameText.shop_bag_ui("bag_page.weather_pray_preview.yield_text_3", true)}
+
+
+static func append_provenance_rows(washi_back: VBoxContainer, bag: Dictionary, slot: Dictionary) -> void:
+	var kind := String(slot.get("kind", ""))
+	var cat := String(slot.get("category", ""))
+	if kind == "keepsake":
+		var is_eq := bool(slot.get("equipped", false))
+		add_ledger_kv(washi_back, CopyCatalog.BAG["keepsake_giver_label"], CopyCatalog.BAG["keepsake_giver_fmt"] % [String(slot.get("npc_name", "")), String(slot.get("npc_title", ""))])
+		add_ledger_kv(washi_back, GameText.shop_bag_ui("bag_page.append_provenance_rows"), GameText.shop_bag_ui("bag_page.append_provenance_rows_2") % String(slot.get("passive_text", "")))
+		add_ledger_kv(washi_back, GameText.shop_bag_ui("bag_page.build_ui.ksb_h_text"), "%s（%s）" % [String(slot.get("equip_text", "")), GameText.shop_bag_ui("bag_page.append_provenance_rows_3") if is_eq else GameText.shop_bag_ui("bag_page.append_provenance_rows_4")])
+		add_ledger_kv(washi_back, GameText.shop_bag_ui("bag_page.append_provenance_rows_5"), GameText.shop_bag_ui("bag_page.append_provenance_rows_6"))
+		return
+	var prop: Dictionary = bag.get("proprietor", {})
+	var sell_bonus := int(prop.get("sell_bonus_pct", 0))
+	var unit_sell := int(slot.get("sell_unit", 0))
+	var source_txt := CopyFormat.meta(GameText.shop_bag_ui("bag_page.sources.shop_staples"), GameText.shop_bag_ui("bag_page.sources.shop_daily"))
+	if kind == "material":
+		if String(slot.id) == "metal":
+			source_txt = CopyFormat.meta(GameText.shop_bag_ui("bag_page.sources.mithril_production"), GameText.shop_bag_ui("bag_page.sources.duel_rewards"))
+		else:
+			source_txt = CopyFormat.join_meta([GameText.shop_bag_ui("bag_page.sources.camp_production"), GameText.shop_bag_ui("bag_page.sources.expedition"), GameText.shop_bag_ui("bag_page.sources.smelting")])
+	elif kind == "inscription":
+		source_txt = GameText.shop_bag_ui("bag_page.append_provenance_rows.source_txt_3")
+	elif kind == "oil":
+		source_txt = GameText.shop_bag_ui("bag_page.append_provenance_rows.source_txt_4")
+	elif cat == "curios":
+		source_txt = GameText.shop_bag_ui("bag_page.append_provenance_rows.source_txt_5")
+	elif cat == "trinkets":
+		var fname := String(slot.get("festival_name", ""))
+		var gname := String(slot.get("giver_name", ""))
+		if not fname.is_empty():
+			source_txt = GameText.shop_bag_ui("bag_page.trinket.source_festival_fmt") % fname
+		elif not gname.is_empty():
+			source_txt = GameText.shop_bag_ui("bag_page.trinket.source_giver_fmt") % gname
+		else:
+			source_txt = GameText.shop_bag_ui("bag_page.trinket.source_surprise")
+	elif cat == "gifts":
+		source_txt = CopyCatalog.BAG["gift_source_label"]
+
+	var val_txt := GameText.shop_bag_ui("bag_page.append_provenance_rows.val_txt")
+	if bool(slot.get("locked", false)):
+		val_txt = GameText.shop_bag_ui("bag_page.append_provenance_rows.val_txt_2")
+	elif kind == "item" and bool(slot.get("displayed", false)) and int(slot.get("qty", 0)) <= 1:
+		val_txt = GameText.shop_bag_ui("bag_page.append_provenance_rows.val_txt_3")
+	elif kind == "inscription" and String(slot.get("owner", "")) != "":
+		val_txt = GameText.shop_bag_ui("bag_page.append_provenance_rows.val_txt_4")
+	elif bool(slot.get("sellable", false)) and unit_sell > 0:
+		var bonus_s := (GameText.shop_bag_ui("shop_page.fill_sell_counter_4") % sell_bonus) if sell_bonus > 0 else ""
+		val_txt = GameText.shop_bag_ui("bag_page.append_provenance_rows.val_txt_5", true) % [unit_sell, bonus_s]
+	elif kind == "oil":
+		val_txt = GameText.shop_bag_ui("bag_page.append_provenance_rows.val_txt_6")
+
+	add_ledger_kv(washi_back, GameText.shop_bag_ui("bag_page.append_provenance_rows_8"), source_txt)
+	add_ledger_kv(washi_back, GameText.shop_bag_ui("bag_page.append_provenance_rows_5"), val_txt)
+	if cat == "curios" or cat == "trinkets":
+		append_curio_set_back_blocks(washi_back, curio_set_entries_for(bag, String(slot.get("id", ""))), GameText.shop_bag_ui("bag_page.append_provenance_rows_30"), GameText.shop_bag_ui("bag_page.curio_set.effect_prefix"))
+		if cat == "trinkets":
+			append_osuzu_margin_note(washi_back, GameText.shop_bag_ui("bag_page.trinket.osuzu_note_label"), String(slot.get("osuzu_note", "")))
+			add_ledger_kv(washi_back, CopyCatalog.BAG["collection_progress_label"], GameText.shop_bag_ui("bag_page.trinket.collection_fmt") % [int(bag.get("trinket_discovered", 0)), int(bag.get("trinket_total", 54))])
+		elif int(slot.get("season", -1)) >= 0:
+			add_ledger_kv(washi_back, GameText.shop_bag_ui("bag_page.append_provenance_rows_31"), GameText.shop_bag_ui("bag_page.append_provenance_rows_32") % [int(bag.get("seasonal_discovered", 0)), int(bag.get("seasonal_total", 8))])
+		else:
+			add_ledger_kv(washi_back, CopyCatalog.BAG["collection_progress_label"], GameText.shop_bag_ui("bag_page.append_provenance_rows_33") % [int(bag.get("curio_discovered", 0)), int(bag.get("curio_total", 10))])
+
+
+static func style_sort_wood_chip(btn: Button) -> void:
+	btn.focus_mode = Control.FOCUS_ALL
+	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var base := UI.make_box(Color("2b1d13", 0.92), Color.TRANSPARENT, 3, 0, 8.0, 2.0)
+	var hov := UI.make_box(Color("3c281a", 0.96), Color.TRANSPARENT, 3, 0, 8.0, 2.0)
+	btn.add_theme_stylebox_override("normal", base)
+	btn.add_theme_stylebox_override("hover", hov)
+	btn.add_theme_stylebox_override("pressed", hov)
+	btn.add_theme_stylebox_override("focus", UI.focus_ring())
+	Typography.apply(btn, &"caption", 11)
+	btn.add_theme_color_override("font_color", Color("d8c098"))
+	btn.add_theme_color_override("font_hover_color", Color("fae4ad"))
+	btn.add_theme_color_override("font_pressed_color", Color("fae4ad"))
+
+
+static func style_clear_dups_tag(btn: Button, armed: bool) -> void:
+	btn.focus_mode = Control.FOCUS_ALL
+	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var bg := Color("762d22", 0.96) if armed else Color("2b384a", 0.92)
+	var bg_h := Color("8a3629", 0.98) if armed else Color("384960", 0.96)
+	btn.add_theme_stylebox_override("normal", UI.make_box(bg, Color.TRANSPARENT, 3, 0, 8.0, 2.0))
+	btn.add_theme_stylebox_override("hover", UI.make_box(bg_h, Color.TRANSPARENT, 3, 0, 8.0, 2.0))
+	btn.add_theme_stylebox_override("pressed", UI.make_box(bg_h, Color.TRANSPARENT, 3, 0, 8.0, 2.0))
+	btn.add_theme_stylebox_override("focus", UI.focus_ring())
+	Typography.apply(btn, &"caption", 11)
+	var fg := Color("fff1d8") if armed else Color("e6cfa0")
+	btn.add_theme_color_override("font_color", fg)
+	btn.add_theme_color_override("font_hover_color", Color("fff4dc"))
+	btn.add_theme_color_override("font_pressed_color", Color("fff4dc"))
+
+
+class RegiftReplySlip extends PanelContainer:
+	var motion_enabled := true
+	var _title_lbl: Label
+	var _body_lbl: Label
+	var _timer: Timer
+
+	func _init() -> void:
+		name = "RegiftReplySlip"
+		visible = false
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_theme_stylebox_override("panel", UI.flat_box({
+			"bg_color": Color("f6ecda", 0.96),
+			"shadow_color": Color(0.08, 0.04, 0.02, 0.30),
+			"shadow_size": 6,
+			"shadow_offset": Vector2(0, 2),
+			"content_margin_left": 10,
+			"content_margin_right": 10,
+			"content_margin_top": 6,
+			"content_margin_bottom": 6,
+		}))
+		var hb := HBoxContainer.new()
+		hb.add_theme_constant_override("separation", 8)
+		var bar := ColorRect.new()
+		bar.custom_minimum_size = Vector2(2.5, 0)
+		bar.color = Color("b64430", 0.85)
+		hb.add_child(bar)
+		var vb := VBoxContainer.new()
+		vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		vb.add_theme_constant_override("separation", 2)
+		_title_lbl = Label.new()
+		Typography.apply(_title_lbl, &"caption", 11)
+		_title_lbl.add_theme_color_override("font_color", Color("8f3a2a"))
+		vb.add_child(_title_lbl)
+		_body_lbl = Label.new()
+		_body_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_body_lbl.add_theme_constant_override("line_spacing", 4)
+		Typography.apply(_body_lbl, &"caption", 11)
+		_body_lbl.add_theme_color_override("font_color", UI.INK)
+		vb.add_child(_body_lbl)
+		hb.add_child(vb)
+		add_child(hb)
+
+		_timer = Timer.new()
+		_timer.one_shot = true
+		_timer.wait_time = 4.6
+		_timer.timeout.connect(dismiss)
+		add_child(_timer)
+
+	func show_reply(title_txt: String, line: String) -> void:
+		if line.is_empty():
+			return
+		UI.set_copy(_title_lbl, title_txt)
+		UI.set_copy(_body_lbl, CopyFormat.quote(line))
+		visible = true
+		UIMotion.kill_tween(self, &"reply")
+		if motion_enabled:
+			modulate.a = 0.0
+			var tw := UIMotion.restart_tween(self, &"reply")
+			tw.tween_property(self, "modulate:a", 1.0, 0.16)
+		else:
+			modulate.a = 1.0
+		if is_inside_tree():
+			_timer.start()
+
+	func dismiss(immediate := false) -> void:
+		if not visible:
+			return
+		_timer.stop()
+		UIMotion.kill_tween(self, &"reply")
+		if not immediate and motion_enabled and is_inside_tree():
+			var tw := UIMotion.restart_tween(self, &"reply")
+			tw.tween_property(self, "modulate:a", 0.0, 0.14)
+			tw.tween_callback(func(): visible = false)
+		else:
+			visible = false
 
 
 static func style_parchment_pass(btn: Button) -> void:

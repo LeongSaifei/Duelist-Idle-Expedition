@@ -167,6 +167,9 @@ func perform(action: String, id: String) -> Dictionary:
 			services.bus.emit_npc_feedback(result)
 		if is_instance_valid(view) and view.has_method("show_npc_interaction_result"):
 			view.show_npc_interaction_result(result)
+	elif result.ok and action == "bag_use":
+		if is_instance_valid(view) and view.has_method("show_bag_use_result"):
+			view.show_bag_use_result(result)
 	return result
 
 func tick(delta: float) -> void:

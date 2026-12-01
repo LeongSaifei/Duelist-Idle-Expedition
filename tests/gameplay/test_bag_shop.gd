@@ -14,6 +14,7 @@ func run(check: Callable) -> void:
 	_test_use_feedback(check)
 	_test_sale_settlement(check)
 	_test_material_sale(check)
+	_test_trinket_regift_tags(check)
 	# 1. 零套利数学守卫（满级铃子 -15% 购 / +15% 售 + 最高 25% 日替折后，购价仍严格高于售价）
 	var m_arb := Model.new()
 	m_arb.state.camp = 10
@@ -415,3 +416,15 @@ func _test_purchase_quotes(check: Callable) -> void:
 	var attempt := model.execute("shop_buy_daily", "1")
 	check.call(not quote.ok and model.snapshot().shop.daily[1].action == quote and attempt.reason == quote.reason
 		and before == model.export_state(), "full item stacks reject the same quote without modifying stock or gold")
+
+
+func _test_trinket_regift_tags(check: Callable) -> void:
+	var model := Model.new()
+	model.state.camp = 6
+	BagShop.add_item(model.state, "trinket_crooked_iron_pony", 2, false)
+	var fav_res := model.execute("bag_use", "trinket_crooked_iron_pony@forge_hand_shinta")
+	check.call(fav_res.ok and String(fav_res.get("relation", "")) == "favorite" and String(fav_res.get("note", "")).contains("正合心意"),
+		"bag_shop: regifting trinket to fav_recipient produces '正合心意' tag")
+	var self_res := model.execute("bag_use", "trinket_crooked_iron_pony@blacksmith_genzo")
+	check.call(self_res.ok and String(self_res.get("relation", "")) == "self" and String(self_res.get("note", "")).contains("物归原主"),
+		"bag_shop: returning trinket to original giver produces '物归原主' tag")
