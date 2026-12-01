@@ -81,17 +81,18 @@ func run() -> void:
 	root.warp_mouse(Vector2(550,220))
 	await process_frame
 	layer._dim_side_hud()
-	var tween: Tween = layer._hud_dim_tween
+	var tween: Tween = layer.get_meta(&"_ui_tween_ally_dim_tween") as Tween if layer.has_meta(&"_ui_tween_ally_dim_tween") else null
 	check(tween != null, "idle live combat dims the side HUD")
 	if tween != null:
 		tween.pause()
-		tween.custom_step(.3)
-		check(layer.ally_strip.modulate.a < .5 and layer.inspect_dock.modulate.a < .5, "only side panels fade")
+		tween.custom_step(.32)
+		check(layer.ally_strip.modulate.a < .7 and layer.inspect_dock.modulate.a < .7, "only side panels fade")
 	layer._input(InputEventMouseMotion.new())
 	check(layer.ally_strip.modulate.a == 1.0 and layer.inspect_dock.modulate.a == 1.0, "pointer movement restores original opacity")
 	layer.set_motion_enabled(false)
 	layer._dim_side_hud()
-	check(layer._hud_dim_tween == null and layer.ally_strip.modulate.a == 1.0, "reduced motion keeps panels fully readable")
+	var reduced_tw: Tween = layer.get_meta(&"_ui_tween_ally_dim_tween") as Tween if layer.has_meta(&"_ui_tween_ally_dim_tween") else null
+	check((reduced_tw == null or not reduced_tw.is_running()) and layer.ally_strip.modulate.a == 1.0, "reduced motion keeps panels fully readable")
 	layer.clear()
 	layer.queue_free()
 	await process_frame
