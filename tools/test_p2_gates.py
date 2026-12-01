@@ -51,6 +51,8 @@ class ContentPipelineTests(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertEqual(stats["npcs"], 36)
         self.assertEqual(stats["stages"], 50)
+        self.assertGreaterEqual(stats["forage_entries"], 30)
+        self.assertGreaterEqual(stats["drop_enemies"], 45)
 
 
 class GovernanceGateTests(unittest.TestCase):
@@ -64,11 +66,12 @@ class GovernanceGateTests(unittest.TestCase):
             "views_model_preload_max": 36,
             "views_deep_node_path_max": 51,
             "views_theme_override_max": 1925,
+            "views_hardcoded_cjk_max": 75,
         }
 
     def test_ratchet_monotonic_allows_equal_or_tighter(self):
         base = self._sample_ratchet()
-        tighter = dict(base, views_model_preload_max=30, views_deep_node_path_max=40)
+        tighter = dict(base, views_model_preload_max=30, views_deep_node_path_max=40, views_hardcoded_cjk_max=60)
         self.assertEqual(check_ratchet_monotonic.compare_ratchets(base, base), [])
         self.assertEqual(check_ratchet_monotonic.compare_ratchets(base, tighter), [])
 
@@ -76,6 +79,9 @@ class GovernanceGateTests(unittest.TestCase):
         base = self._sample_ratchet()
         looser = dict(base, views_model_preload_max=37)
         self.assertTrue(check_ratchet_monotonic.compare_ratchets(base, looser))
+
+        looser_cjk = dict(base, views_hardcoded_cjk_max=76)
+        self.assertTrue(check_ratchet_monotonic.compare_ratchets(base, looser_cjk))
 
         looser_hub = dict(base, core_hubs_max_lines={"scripts/models/game_model.gd": 615})
         self.assertTrue(check_ratchet_monotonic.compare_ratchets(base, looser_hub))
@@ -87,8 +93,16 @@ class GovernanceGateTests(unittest.TestCase):
         del removed_key["views_theme_override_max"]
         self.assertTrue(check_ratchet_monotonic.compare_ratchets(base, removed_key))
 
-    def test_repo_passes_12_engineering_red_lines(self):
+    def test_repo_passes_14_engineering_red_lines(self):
         self.assertEqual(check_engineering_standards.check_hard_red_lines(), [])
+        self.assertEqual(
+            check_engineering_standards._extract_gd_string_literals('var s := "hello" # 中文注释'),
+            ["hello"],
+        )
+        self.assertEqual(
+            check_engineering_standards._extract_gd_string_literals('var s := "硬编码文案" # comment'),
+            ["硬编码文案"],
+        )
 
     def test_codex_hooks_config_and_anti_bypass_guard(self):
         import json

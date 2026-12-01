@@ -61,11 +61,11 @@ static func material_sound_for(slot: Dictionary) -> String:
 
 static func make_curio_tag(text: String, bg: Color, fg: Color, pad_x := 6.0) -> Control:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", UI.make_box(bg, Color.TRANSPARENT, 3, 0, pad_x, 1.0))
+	UI.set_panel_style(p, UI.make_box(bg, Color.TRANSPARENT, 3, 0, pad_x, 1.0))
 	var l := Label.new()
 	UI.set_copy(l, text)
 	Typography.apply(l, &"caption", 11)
-	l.add_theme_color_override("font_color", fg)
+	UI.set_ink(l, fg)
 	p.add_child(l)
 	return p
 
@@ -73,18 +73,18 @@ static func make_curio_tag(text: String, bg: Color, fg: Color, pad_x := 6.0) -> 
 static func append_curio_set_front_strip(target: VBoxContainer, sets: Array[Dictionary], front_label: String) -> void:
 	for entry: Dictionary in sets:
 		var hb := HBoxContainer.new()
-		hb.add_theme_constant_override("separation", 6)
+		UI.set_spacing(hb, 6)
 		hb.alignment = BoxContainer.ALIGNMENT_BEGIN
 		var kl := Label.new()
 		UI.set_copy(kl, front_label)
 		Typography.apply(kl, &"caption", 11)
-		kl.add_theme_color_override("font_color", UI.MUTED)
+		UI.set_ink(kl, UI.MUTED)
 		hb.add_child(kl)
 		var active := bool(entry.active)
 		var nl := Label.new()
 		UI.set_copy(nl, String(entry.name))
 		Typography.apply(nl, &"caption", 11)
-		nl.add_theme_color_override("font_color", Color("6e4315") if active else UI.INK)
+		UI.set_ink(nl, Color("6e4315") if active else UI.INK)
 		hb.add_child(nl)
 		hb.add_child(make_curio_tag(String(entry.state), Color("e6cfa0") if active else Color("e0d5c2"), Color("5e380d") if active else UI.MUTED, 5.0))
 		target.add_child(hb)
@@ -94,25 +94,25 @@ static func append_curio_set_back_blocks(target: VBoxContainer, sets: Array[Dict
 	if sets.is_empty():
 		return
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
+	UI.set_spacing(row, 8)
 	var kl := Label.new()
 	UI.set_copy(kl, row_label)
 	kl.custom_minimum_size = Vector2(62, 0)
 	kl.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	Typography.apply(kl, &"caption", 11)
-	kl.add_theme_color_override("font_color", UI.MUTED)
+	UI.set_ink(kl, UI.MUTED)
 	row.add_child(kl)
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	col.add_theme_constant_override("separation", 4)
+	UI.set_spacing(col, 4)
 	for entry: Dictionary in sets:
 		var active := bool(entry.active)
 		var hdr := HBoxContainer.new()
-		hdr.add_theme_constant_override("separation", 6)
+		UI.set_spacing(hdr, 6)
 		var nl := Label.new()
 		UI.set_copy(nl, String(entry.name))
 		Typography.apply(nl, &"body", 12)
-		nl.add_theme_color_override("font_color", Color("6e4315") if active else UI.INK)
+		UI.set_ink(nl, Color("6e4315") if active else UI.INK)
 		hdr.add_child(nl)
 		hdr.add_child(make_curio_tag(String(entry.state), Color("e6cfa0") if active else Color("e0d5c2"), Color("5e380d") if active else UI.MUTED, 5.0))
 		col.add_child(hdr)
@@ -131,7 +131,7 @@ static func append_curio_set_back_blocks(target: VBoxContainer, sets: Array[Dict
 		eff.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		eff.add_theme_constant_override("line_spacing", 4)
 		Typography.apply(eff, &"caption", 11)
-		eff.add_theme_color_override("font_color", Color("7a4c1d") if active else UI.MUTED)
+		UI.set_ink(eff, Color("7a4c1d") if active else UI.MUTED)
 		col.add_child(eff)
 	row.add_child(col)
 	target.add_child(row)
@@ -141,13 +141,13 @@ static func append_osuzu_margin_note(target: VBoxContainer, label_txt: String, n
 	if note.is_empty():
 		return
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
+	UI.set_spacing(row, 8)
 	var kl := Label.new()
 	UI.set_copy(kl, label_txt)
 	kl.custom_minimum_size = Vector2(62, 0)
 	kl.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	Typography.apply(kl, &"caption", 11)
-	kl.add_theme_color_override("font_color", Color("8f3a2a"))
+	UI.set_ink(kl, Color("8f3a2a"))
 	row.add_child(kl)
 	var accent := ColorRect.new()
 	accent.custom_minimum_size = Vector2(2, 0)
@@ -159,7 +159,7 @@ static func append_osuzu_margin_note(target: VBoxContainer, label_txt: String, n
 	vl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vl.add_theme_constant_override("line_spacing", 4)
 	Typography.apply(vl, &"caption", 11)
-	vl.add_theme_color_override("font_color", Color("5f3c24"))
+	UI.set_ink(vl, Color("5f3c24"))
 	row.add_child(vl)
 	target.add_child(row)
 
@@ -271,7 +271,7 @@ static func build_neighbor_slips(target_box: VBoxContainer, unlocked: Array[Dict
 			ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			ml.add_theme_constant_override("line_spacing", 4)
 			Typography.apply(ml, &"caption", 11)
-			ml.add_theme_color_override("font_color", Color("7a4c1d"))
+			UI.set_ink(ml, Color("7a4c1d"))
 			target_box.add_child(ml)
 			return {"selected_npc_id": "", "selected_npc_name": "", "selected_ready": false, "drag_targets": []}
 		var ready_list: Array[Dictionary] = []
@@ -294,7 +294,7 @@ static func build_neighbor_slips(target_box: VBoxContainer, unlocked: Array[Dict
 			nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			nl.add_theme_constant_override("line_spacing", 4)
 			Typography.apply(nl, &"caption", 11)
-			nl.add_theme_color_override("font_color", UI.MUTED)
+			UI.set_ink(nl, UI.MUTED)
 			target_box.add_child(nl)
 	else:
 		candidates = sort_neighbors_for_slot(unlocked, slot, active_occ, spouse_id, art_gain, artisan_fn)
@@ -391,7 +391,7 @@ static func build_neighbor_slips(target_box: VBoxContainer, unlocked: Array[Dict
 
 static func add_ledger_kv(target_box: VBoxContainer, k: String, v: String) -> void:
 	var hb := HBoxContainer.new()
-	hb.add_theme_constant_override("separation", 8)
+	UI.set_spacing(hb, 8)
 	var kl := Label.new()
 	UI.set_copy(kl, k)
 	kl.custom_minimum_size = Vector2(62, 0)
@@ -571,7 +571,7 @@ static func style_sort_wood_chip(btn: Button) -> void:
 	btn.add_theme_stylebox_override("pressed", hov)
 	btn.add_theme_stylebox_override("focus", UI.focus_ring())
 	Typography.apply(btn, &"caption", 11)
-	btn.add_theme_color_override("font_color", Color("d8c098"))
+	UI.set_ink(btn, Color("d8c098"))
 	btn.add_theme_color_override("font_hover_color", Color("fae4ad"))
 	btn.add_theme_color_override("font_pressed_color", Color("fae4ad"))
 
@@ -587,7 +587,7 @@ static func style_clear_dups_tag(btn: Button, armed: bool) -> void:
 	btn.add_theme_stylebox_override("focus", UI.focus_ring())
 	Typography.apply(btn, &"caption", 11)
 	var fg := Color("fff1d8") if armed else Color("e6cfa0")
-	btn.add_theme_color_override("font_color", fg)
+	UI.set_ink(btn, fg)
 	btn.add_theme_color_override("font_hover_color", Color("fff4dc"))
 	btn.add_theme_color_override("font_pressed_color", Color("fff4dc"))
 
@@ -613,23 +613,23 @@ class RegiftReplySlip extends PanelContainer:
 			"content_margin_bottom": 6,
 		}))
 		var hb := HBoxContainer.new()
-		hb.add_theme_constant_override("separation", 8)
+		UI.set_spacing(hb, 8)
 		var bar := ColorRect.new()
 		bar.custom_minimum_size = Vector2(2.5, 0)
 		bar.color = Color("b64430", 0.85)
 		hb.add_child(bar)
 		var vb := VBoxContainer.new()
 		vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		vb.add_theme_constant_override("separation", 2)
+		UI.set_spacing(vb, 2)
 		_title_lbl = Label.new()
 		Typography.apply(_title_lbl, &"caption", 11)
-		_title_lbl.add_theme_color_override("font_color", Color("8f3a2a"))
+		UI.set_ink(_title_lbl, Color("8f3a2a"))
 		vb.add_child(_title_lbl)
 		_body_lbl = Label.new()
 		_body_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_body_lbl.add_theme_constant_override("line_spacing", 4)
 		Typography.apply(_body_lbl, &"caption", 11)
-		_body_lbl.add_theme_color_override("font_color", UI.INK)
+		UI.set_ink(_body_lbl, UI.INK)
 		vb.add_child(_body_lbl)
 		hb.add_child(vb)
 		add_child(hb)
@@ -689,7 +689,7 @@ static func style_parchment_pass(btn: Button) -> void:
 	btn.add_theme_stylebox_override("pressed", vb_n)
 	btn.add_theme_stylebox_override("focus", UI.focus_ring())
 	Typography.apply(btn, &"caption", 11)
-	btn.add_theme_color_override("font_color", Color("5c3222"))
+	UI.set_ink(btn, Color("5c3222"))
 	btn.add_theme_color_override("font_hover_color", Color("7a2c1f"))
 	btn.draw.connect(func():
 		btn.draw_rect(Rect2(0.0, 4.0, 2.5, maxf(0.0, btn.size.y - 8.0)), UI.SEAL))
@@ -1235,7 +1235,7 @@ class FlipWashiSlip extends Control:
 		front_body = VBoxContainer.new()
 		front_body.name = "FrontBody"
 		front_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		front_body.add_theme_constant_override("separation", 7)
+		UI.set_spacing(front_body, 7)
 		f_scroll.add_child(front_body)
 
 		var b_scroll := ScrollContainer.new()
@@ -1249,7 +1249,7 @@ class FlipWashiSlip extends Control:
 		back_body = VBoxContainer.new()
 		back_body.name = "BackBody"
 		back_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		back_body.add_theme_constant_override("separation", 6)
+		UI.set_spacing(back_body, 6)
 		b_scroll.add_child(back_body)
 
 		# Dedicated corner flip trigger mounted above scrolls so mouse & keyboard never get occluded!

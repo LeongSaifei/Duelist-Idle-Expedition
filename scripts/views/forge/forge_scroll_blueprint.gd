@@ -12,7 +12,7 @@ const InteriorArt = preload("res://scripts/views/forge/forge_interior_art.gd")
 const WeaponForgeArt = preload("res://scripts/views/forge/weapon_forge_art.gd")
 const ForgeCloseupBase = preload("res://scripts/views/forge/forge_closeup_base.gd")
 
-const STAGE_CHARS := ["壹", "贰", "叁", "肆", "极"]
+static var STAGE_CHARS: PackedStringArray = GameText.forge_ui("forge_scroll.stage_chars").split(",")
 const STAGE_TILTS := [-0.055, 0.042, -0.036, 0.048, 0.0]
 const DOCTRINE_TITLE_KEYS := {
 	"tempering": "forge_scroll.title_tempering",

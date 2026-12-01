@@ -11,9 +11,7 @@ const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const UIMotion = preload("res://scripts/views/shared/ui_motion.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
-const BagShop = preload("res://scripts/models/bag_shop.gd")
-const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
-const Data = preload("res://scripts/models/game_data.gd")
+const CampNpcs = preload("res://scripts/contracts/camp_npc_catalog_view.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
@@ -151,7 +149,7 @@ func _build_ui() -> void:
 	var desk_split := HBoxContainer.new()
 	desk_split.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	desk_split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	desk_split.add_theme_constant_override("separation", 20)
+	UI.set_spacing(desk_split, 20)
 	outer.add_child(desk_split)
 
 	# ── LEFT COLUMN: Open Mortise-and-Tenon Paulownia Travel Chest (~630px) ───────────
@@ -159,7 +157,7 @@ func _build_ui() -> void:
 	chest_col.name = "PaulowniaChest"
 	chest_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	chest_col.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	chest_col.add_theme_constant_override("separation", 0)
+	UI.set_spacing(chest_col, 0)
 	desk_split.add_child(chest_col)
 
 	# Carved Wooden Drawer Divider Tabs tucked directly into the chest's top lip
@@ -172,10 +170,10 @@ func _build_ui() -> void:
 	cat_row.name = "CategoryBar"
 	cat_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	UI.set_spacing(cat_row, 3)
-	for cat_id: String in BagShop.CATEGORY_ORDER:
+	for cat_id: String in GameCatalogView.BAG_CATEGORY_ORDER:
 		var btn := BagDeskChrome.ChestDrawerTab.new()
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		UI.set_copy(btn, String(BagShop.CATEGORY_LABELS[cat_id]))
+		UI.set_copy(btn, String(GameCatalogView.BAG_CATEGORY_LABELS[cat_id]))
 		btn.is_active = (cat_id == active_category)
 		btn.motion_enabled = motion_enabled
 		var cid := cat_id
@@ -204,7 +202,7 @@ func _build_ui() -> void:
 		"content_margin_top": 14,
 		"content_margin_bottom": 16,
 	})
-	chest_body.add_theme_stylebox_override("panel", chest_sb)
+	UI.set_panel_style(chest_body, chest_sb)
 	chest_body.draw.connect(_draw_chest_rim)
 	chest_body.gui_input.connect(_on_chest_wood_input)
 	chest_wrap.add_child(chest_body)
@@ -217,7 +215,7 @@ func _build_ui() -> void:
 	chest_tools.offset_top = -25
 	chest_tools.offset_bottom = -3
 	chest_tools.alignment = BoxContainer.ALIGNMENT_END
-	chest_tools.add_theme_constant_override("separation", 6)
+	UI.set_spacing(chest_tools, 6)
 	chest_tools.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	chest_wrap.add_child(chest_tools)
 
@@ -244,7 +242,7 @@ func _build_ui() -> void:
 
 	grid_host = VBoxContainer.new()
 	grid_host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid_host.add_theme_constant_override("separation", 10)
+	UI.set_spacing(grid_host, 10)
 	scroll.add_child(grid_host)
 
 	grid_container = GridContainer.new()
@@ -259,7 +257,7 @@ func _build_ui() -> void:
 	empty_box.visible = false
 	empty_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	empty_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	empty_box.add_theme_constant_override("separation", 10)
+	UI.set_spacing(empty_box, 10)
 	var empty_spacer := Control.new()
 	empty_spacer.custom_minimum_size = Vector2(0, 68)
 	empty_box.add_child(empty_spacer)
@@ -269,7 +267,7 @@ func _build_ui() -> void:
 	empty_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	empty_lbl.add_theme_constant_override("line_spacing", 4)
 	Typography.apply(empty_lbl, &"body")
-	empty_lbl.add_theme_color_override("font_color", Color("ccbca2"))
+	UI.set_ink(empty_lbl, Color("ccbca2"))
 	empty_box.add_child(empty_lbl)
 	empty_go = Button.new()
 	UI.set_copy(empty_go, GameText.shop_bag_ui("bag_page.build_ui.empty_go_text"))
@@ -286,12 +284,12 @@ func _build_ui() -> void:
 	right_col.name = "AppraisalDesk"
 	right_col.custom_minimum_size = Vector2(442, 0)
 	right_col.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	right_col.add_theme_constant_override("separation", 8)
+	UI.set_spacing(right_col, 8)
 	desk_split.add_child(right_col)
 
 	# 1. Top Desk Row: Miniature Physical Dioramas (Tokonoma Alcove / Woven Obi / Still Life) + Brass Lamp
 	var top_desk_row := HBoxContainer.new()
-	top_desk_row.add_theme_constant_override("separation", 8)
+	UI.set_spacing(top_desk_row, 8)
 	right_col.add_child(top_desk_row)
 
 	var shelf_host := VBoxContainer.new()
@@ -351,7 +349,7 @@ func _build_ui() -> void:
 	batch_bar = HBoxContainer.new()
 	batch_bar.name = "BambooBatchBar"
 	batch_bar.visible = false
-	batch_bar.add_theme_constant_override("separation", 5)
+	UI.set_spacing(batch_bar, 5)
 	batch_bar.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	batch_bar.offset_left = -104
 	batch_bar.offset_right = -16
@@ -391,7 +389,7 @@ func _build_ui() -> void:
 	var prop_row := HBoxContainer.new()
 	prop_row.name = "DeskPropRow"
 	prop_row.custom_minimum_size = Vector2(0, 54)
-	prop_row.add_theme_constant_override("separation", 8)
+	UI.set_spacing(prop_row, 8)
 	prop_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	right_col.add_child(prop_row)
 
@@ -676,9 +674,9 @@ func select_item_by_id(item_id: String, category := "") -> void:
 			target_cat = "keepsakes"
 			resolved_key = "ks:" + iid
 		else:
-			var idef := BagShop.item_def(iid)
+			var idef := GameCatalogView.bag_item_def(iid)
 			target_cat = String(idef.get("category", "all")) if not idef.is_empty() else "all"
-	if not BagShop.CATEGORY_ORDER.has(target_cat):
+	if not GameCatalogView.BAG_CATEGORY_ORDER.has(target_cat):
 		target_cat = "all"
 	active_category = target_cat
 	selected_key = resolved_key
@@ -727,18 +725,18 @@ func handle_escape() -> bool:
 
 
 func step_category(dir: int) -> void:
-	var idx := BagShop.CATEGORY_ORDER.find(active_category)
+	var idx := GameCatalogView.BAG_CATEGORY_ORDER.find(active_category)
 	if idx < 0:
 		idx = 0
-	var nxt := posmod(idx + dir, BagShop.CATEGORY_ORDER.size())
-	_select_category(String(BagShop.CATEGORY_ORDER[nxt]), dir)
+	var nxt := posmod(idx + dir, GameCatalogView.BAG_CATEGORY_ORDER.size())
+	_select_category(String(GameCatalogView.BAG_CATEGORY_ORDER[nxt]), dir)
 
 
 func _select_category(cat_id: String, slide_dir := 0) -> void:
 	if active_category == cat_id:
 		return
-	var prev_idx := BagShop.CATEGORY_ORDER.find(active_category)
-	var next_idx := BagShop.CATEGORY_ORDER.find(cat_id)
+	var prev_idx := GameCatalogView.BAG_CATEGORY_ORDER.find(active_category)
+	var next_idx := GameCatalogView.BAG_CATEGORY_ORDER.find(cat_id)
 	var dir := slide_dir if slide_dir != 0 else (1 if next_idx > prev_idx else -1)
 	active_category = cat_id
 	_sell_armed_key = ""
@@ -820,7 +818,7 @@ func _material_sound_for(slot: Dictionary) -> String:
 
 
 func _is_drag_curio() -> bool:
-	return String(_drag_slot.get("kind", "")) == "item" and (String(_drag_slot.get("category", "")) == "curios" or BagShop.is_curio_id(String(_drag_slot.get("id", ""))))
+	return String(_drag_slot.get("kind", "")) == "item" and (String(_drag_slot.get("category", "")) == "curios" or GameCatalogView.bag_is_curio_id(String(_drag_slot.get("id", ""))))
 
 
 func _begin_drag(slot: Dictionary, local_pos: Vector2) -> void:
@@ -905,7 +903,7 @@ func _finish_drag(local_pos: Vector2) -> void:
 		return
 
 	# 2. Curio or displayable trinket dropped onto Miniature Tokonoma Alcove -> display in Tokonoma!
-	if kind == "item" and (String(slot.get("category", "")) == "curios" or BagShop.is_curio_id(iid)) and curio_display_bar != null and curio_display_bar.visible and curio_display_bar.get_global_rect().has_point(gp):
+	if kind == "item" and (String(slot.get("category", "")) == "curios" or GameCatalogView.bag_is_curio_id(iid)) and curio_display_bar != null and curio_display_bar.visible and curio_display_bar.get_global_rect().has_point(gp):
 		if not bool(slot.get("displayed", false)):
 			var disp_ids: Array = _bag.get("displayed_curios", [])
 			var max_disp := int(_bag.get("curio_max_displayed", 3))
@@ -1170,187 +1168,11 @@ func _find_selected() -> Dictionary:
 
 
 func _rebuild_detail() -> void:
-	for child in washi_body.get_children():
-		washi_body.remove_child(child)
-		child.queue_free()
-	for child in washi_back.get_children():
-		washi_back.remove_child(child)
-		child.queue_free()
-	for child in batch_bar.get_children():
-		batch_bar.remove_child(child)
-		child.queue_free()
-	batch_bar.visible = false
-	_drag_drop_targets.clear()
-	_primary_cb = Callable()
-	quick_sell_btn.visible = false
-	context_pass_btn.visible = false
-	if lock_item_btn != null:
-		lock_item_btn.visible = false
-	if codex_jump_btn != null:
-		codex_jump_btn.visible = false
-
-	var slot := _find_selected()
-	if slot.is_empty():
-		appraisal_mat.set_artifact(null, "common", "", "", GameText.shop_bag_ui("bag_page.build_ui.detail_title_text"), GameText.shop_bag_ui("bag_page.rebuild_detail.detail_meta_text"), false)
-		flip_slip.has_back_content = false
-		flip_slip.reset_to_front()
-		var l := Label.new()
-		UI.set_copy(l, GameText.shop_bag_ui("bag_page.rebuild_detail.l_text"))
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.add_theme_constant_override("line_spacing", 4)
-		Typography.apply(l, &"body", 12)
-		l.add_theme_color_override("font_color", UI.MUTED)
-		washi_body.add_child(l)
-		_set_seal(GameText.shop_bag_ui("bag_page.desk.shop_bell_tag"), true, func():
-			shop_bell_btn.ring()
-			sound_requested.emit("lucky_bell")
-			shop_requested.emit("daily"), "cedar")
-		return
-
-	var rar := String(slot.get("rarity", "common"))
-	var qty := int(slot.get("qty", 0))
-	var kind := String(slot.get("kind", ""))
-	if codex_jump_btn != null:
-		codex_jump_btn.visible = kind in ["item", "material", "oil", "inscription"]
-	if lock_item_btn != null and kind in ["item", "fish"] and qty > 0:
-		var is_lk := bool(slot.get("locked", false))
-		lock_item_btn.visible = true
-		lock_item_btn.is_locked = is_lk
-		UI.set_copy(lock_item_btn, GameText.shop_bag_ui("bag_page.rebuild_detail.lock_item_btn_text") if is_lk else GameText.shop_bag_ui("bag_page.build_ui.lock_item_btn_text"))
-
-	var cat_label := String(BagShop.CATEGORY_LABELS.get(String(slot.get("category", "")), GameText.shop_bag_ui("bag_page.rebuild_detail.cat_label")))
-	var stage_badge := (GameText.shop_bag_ui("bag_page.rebuild_detail.stage_badge") if bool(slot.get("equipped", false)) else GameText.shop_bag_ui("bag_page.rebuild_detail.stage_badge_2")) if kind == "keepsake" else (GameText.shop_bag_ui("bag_page.rebuild_detail_4") % ResourceText.compact_amount(qty))
-	var mat_interactive := (kind == "item" and String(slot.get("use_target", "")) not in ["member", "neighbor"]) or kind == "keepsake"
-	appraisal_mat.set_artifact(
-		UIIcons.texture_at(ItemIcons.id_for(String(slot.get("icon_id", "coin"))), 68),
-		rar,
-		GameText.shop_bag_ui("bag_page.rebuild_detail_5") if kind == "keepsake" else ItemIcons.rarity_label(rar),
-		stage_badge,
-		String(slot.name),
-		cat_label,
-		mat_interactive,
-		GameText.shop_bag_ui("bag_page.desk.mat_drop_hint") if mat_interactive else ""
-	)
-
-	# ── Front Face of Flip-Corner Washi Slip (strictly concise: 1-line desc + 1-line key status) ──
-	var item_id := String(slot.get("id", ""))
-	var desc := CopyCatalog.item_desc_for_rich_text(item_id, String(slot.get("desc", "")))
-	if desc.contains("[[icon:"):
-		var rich_desc := ResourceText.new()
-		rich_desc.role = &"body"
-		rich_desc.add_theme_color_override("default_color", UI.INK)
-		washi_body.add_child(rich_desc)
-		rich_desc.add_theme_font_size_override("normal_font_size", 12)
-		rich_desc.set_description(desc)
-	else:
-		var desc_l := Label.new()
-		UI.set_copy(desc_l, desc)
-		desc_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		desc_l.add_theme_constant_override("line_spacing", 5)
-		Typography.apply(desc_l, &"body", 12)
-		desc_l.add_theme_color_override("font_color", UI.INK)
-		washi_body.add_child(desc_l)
-
-	# Single concise live-status highlight on front face (zero multi-row ERP table!)
-	var front_status := _front_status_line(slot)
-	if not front_status.is_empty():
-		washi_body.add_child(_rule())
-		if front_status.contains("[[icon:") or Typography.has_levels(front_status):
-			washi_body.add_child(ResourceText.description_label(front_status, Color("7a4c1d")))
-		else:
-			var sl := Label.new()
-			UI.set_copy(sl, front_status)
-			sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			sl.add_theme_constant_override("line_spacing", 4)
-			Typography.apply(sl, &"caption", 11)
-			sl.add_theme_color_override("font_color", Color("7a4c1d"))
-			washi_body.add_child(sl)
-	if String(slot.get("category", "")) in ["curios", "trinkets"]:
-		BagDeskChrome.append_curio_set_front_strip(washi_body, _curio_set_entries_for(item_id), GameText.shop_bag_ui("bag_page.curio_set.front_label"))
-
-	# ── Back Face of Flip-Corner Washi Slip (provenance, appraisal value, sets, collection) ──
-	_append_provenance_rows(slot)
-	var effect_text := String(slot.get("effect_text", ""))
-	if not effect_text.is_empty():
-		_add_ledger_kv(washi_back, GameText.shop_bag_ui("bag_page.ledger.effect"), effect_text)
-	flip_slip.has_back_content = washi_back.get_child_count() > 0
-	flip_slip.queue_redraw()
-
-	# ── Contextual Interactive Props (Bamboo tallies / Wooden Target Slips / Hanko Seal / Pass Token) ──
-	if kind == "item":
-		_build_item_controls(slot)
-	elif kind == "keepsake":
-		_build_keepsake_controls(slot)
-	elif kind == "material":
-		_build_material_controls(slot)
-	elif kind == "inscription":
-		_build_inscription_controls(slot)
-	elif kind == "oil":
-		_build_oil_controls(slot)
-	elif kind == "fish":
-		_build_fish_controls(slot)
-
-	# Sync appraisal fukusa direct-activation & accurate hover whisper with final seal availability!
-	var can_direct := mat_interactive and _primary_cb.is_valid() and not primary_seal_btn.disabled
-	appraisal_mat.can_activate = can_direct
-	appraisal_mat.hover_action_hint = primary_seal_btn.text if can_direct else ""
-	appraisal_mat.queue_redraw()
-	_update_quick_sell(slot)
-	_update_clear_dups_btn()
+	BagDetailPresenter.rebuild_detail(self)
 
 
 func _front_status_line(slot: Dictionary) -> String:
-	var kind := String(slot.get("kind", ""))
-	var cat := String(slot.get("category", ""))
-	var camp_raw: Variant = _snapshot.get("camp", 1)
-	var camp_lv := maxi(1, int((camp_raw as Dictionary).get("level", 1)) if camp_raw is Dictionary else int(camp_raw))
-	var use_kind := String(slot.get("use_kind", ""))
-	if kind == "keepsake":
-		var is_eq := bool(slot.get("equipped", false))
-		return "%s（%s）" % [String(slot.get("equip_text", "")), GameText.shop_bag_ui("bag_page.append_provenance_rows_3") if is_eq else GameText.shop_bag_ui("bag_page.append_provenance_rows_4")]
-	if kind == "inscription":
-		var eff := String(slot.get("effect_text", ""))
-		var own_name := String(slot.get("owner_name", ""))
-		return CopyFormat.meta(eff, (GameText.shop_bag_ui("bag_page.append_provenance_rows_35") % own_name) if not own_name.is_empty() else GameText.shop_bag_ui("bag_page.append_provenance_rows_36"))
-	if kind == "oil":
-		return String(slot.get("effect_text", ""))
-	if use_kind == "camp_harvest":
-		var est_g := Data.camp_gold(camp_lv) * 30
-		var est_w := Data.camp_wood(camp_lv) * 30
-		return GameText.shop_bag_ui("bag_page.append_provenance_rows_10", true) % [ResourceText.compact_amount(est_g), ResourceText.compact_amount(est_w)]
-	if use_kind == "open_wood":
-		return GameText.shop_bag_ui("bag_page.append_provenance_rows_12", true) % BagShop.wood_bundle_amount(camp_lv)
-	if use_kind == "charm_fortune":
-		var fw := int((_bag.get("charms", {}) as Dictionary).get("fortune_wins", 0))
-		return (GameText.shop_bag_ui("bag_page.append_provenance_rows_14") % fw) if fw > 0 else ""
-	if use_kind == "charm_edict":
-		var ew := int((_bag.get("charms", {}) as Dictionary).get("edict_wins", 0))
-		return (GameText.shop_bag_ui("bag_page.append_provenance_rows_17") % ew) if ew > 0 else ""
-	if use_kind == "charm_drum":
-		var dw := int((_bag.get("charms", {}) as Dictionary).get("drum_wins", 0))
-		return (GameText.shop_bag_ui("bag_page.append_provenance_rows_20") % dw) if dw > 0 else ""
-	if use_kind == "temper_forge":
-		var tr := int((_bag.get("charms", {}) as Dictionary).get("temper_ready", 0))
-		return (GameText.shop_bag_ui("bag_page.append_provenance_rows_22") % tr) if tr > 0 else GameText.shop_bag_ui("bag_page.append_provenance_rows_23")
-	if use_kind == "weather_pray":
-		var wp := _weather_pray_preview()
-		return GameText.shop_bag_ui("bag_page.append_provenance_rows_25") % [String(wp.label), String(wp.yield_text)]
-	if use_kind == "recruit_lobby":
-		var open_n := (_snapshot.get("lobby", []) as Array).size()
-		return (GameText.shop_bag_ui("bag_page.append_provenance_rows_27") % open_n) if open_n > 0 else GameText.shop_bag_ui("bag_page.append_provenance_rows_28")
-	if cat == "curios" or cat == "trinkets":
-		var dfx := String(slot.get("display_effect_text", ""))
-		if not dfx.is_empty():
-			var d_state := GameText.shop_bag_ui("bag_page.append_provenance_rows.d_state") if bool(slot.get("displayed", false)) else GameText.shop_bag_ui("bag_page.append_provenance_rows.d_state_2")
-			return "%s（%s）" % [dfx, d_state]
-		if cat == "trinkets":
-			var fname := String(slot.get("festival_name", ""))
-			if not fname.is_empty():
-				return GameText.shop_bag_ui("bag_page.trinket.front_festival_fmt") % fname
-			var gname := String(slot.get("giver_name", ""))
-			if not gname.is_empty():
-				return GameText.shop_bag_ui("bag_page.trinket.front_giver_fmt") % gname
-	return ""
+	return BagDetailPresenter.front_status_line(self, slot)
 
 
 func _append_provenance_rows(slot: Dictionary) -> void:
@@ -1389,237 +1211,7 @@ func _set_context_pass(label: String, cb: Callable) -> void:
 
 
 func _build_item_controls(slot: Dictionary) -> void:
-	var iid := String(slot.id)
-	var qty := int(slot.qty)
-	var use_kind := String(slot.get("use_kind", ""))
-	var target := String(slot.get("use_target", ""))
-	var use_blocked := String(slot.get("use_blocked", ""))
-
-	if target == "batch" and use_kind != "weather_pray":
-		_mount_bamboo_batch_tallies(qty)
-		var eff_b := clampi(_use_batch, 1, qty)
-		_set_seal(CopyFormat.meta(String(slot.use_label), "×%d" % eff_b) if eff_b > 1 else String(slot.use_label), true, func():
-			_play_item_ritual(use_kind)
-			stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_2"))
-			bag_action_requested.emit("bag_use", "%s@%d" % [iid, eff_b]))
-
-	elif use_kind == "weather_pray":
-		_mount_bamboo_batch_tallies(qty)
-		var eff_b := clampi(_use_batch, 1, qty)
-		_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_3") % eff_b, true, func():
-			_play_item_ritual("weather_pray")
-			stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_5"))
-			bag_action_requested.emit("bag_use", "%s@%s:%d" % [iid, _live_weather_cat, eff_b]))
-
-	elif use_kind == "temper_forge":
-		var can_t := use_blocked.is_empty()
-		_set_context_pass(GameText.shop_bag_ui("bag_page.desk.pass_forge"), func():
-			sound_requested.emit("paper")
-			forge_requested.emit("inscriptions"))
-		_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_6") if can_t else GameText.shop_bag_ui("bag_page.desk.seal_full_short"), can_t, func():
-			_play_item_ritual("temper_forge")
-			stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_9"))
-			bag_action_requested.emit("bag_use", iid))
-
-	elif use_kind == "recruit_lobby":
-		var can_r := use_blocked.is_empty()
-		_set_context_pass(GameText.shop_bag_ui("bag_page.desk.pass_visitors"), func():
-			sound_requested.emit("paper")
-			camp_lobby_requested.emit())
-		_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_10") if can_r else GameText.shop_bag_ui("bag_page.build_item_controls_11"), can_r, func():
-			_play_item_ritual("recruit_lobby")
-			stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_13"))
-			bag_action_requested.emit("bag_use", iid))
-
-	elif use_kind == "charm_drum":
-		var can_d := use_blocked.is_empty()
-		_set_context_pass(GameText.shop_bag_ui("bag_page.desk.pass_expedition"), func():
-			sound_requested.emit("paper")
-			expedition_requested.emit())
-		_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_14") if can_d else GameText.shop_bag_ui("bag_page.desk.seal_full_short"), can_d, func():
-			_play_item_ritual("charm_drum")
-			stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_16"))
-			bag_action_requested.emit("bag_use", iid))
-
-	elif use_kind in ["camp_harvest", "charm_fortune", "charm_edict", "seasonal_brew", "seasonal_hearth", "weather_hearth", "weather_stargaze", "weather_talisman"]:
-		var can_use := use_blocked.is_empty()
-		var seal_lbl := String(slot.use_label) if can_use else GameText.shop_bag_ui("bag_page.desk.seal_full_short")
-		_set_seal(seal_lbl, can_use, func():
-			_play_item_ritual(use_kind)
-			stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_daily_stall_2"))
-			bag_action_requested.emit("bag_use", iid))
-
-	elif target == "member":
-		var targets: Array = _bag.get("targets", [])
-		var flow := HFlowContainer.new()
-		flow.add_theme_constant_override("h_separation", 6)
-		flow.add_theme_constant_override("v_separation", 6)
-		var valid_sel := false
-		for t_raw in targets:
-			if String((t_raw as Dictionary).id) == _selected_hero_id:
-				valid_sel = true
-		if not valid_sel and not targets.is_empty():
-			_selected_hero_id = String((targets[0] as Dictionary).id)
-
-		var sel_locked := false
-		for t_raw in targets:
-			var t: Dictionary = t_raw
-			var tid := String(t.id)
-			var is_sel := (tid == _selected_hero_id)
-			var t_locked := bool(t.get("locked", false))
-			if is_sel:
-				sel_locked = t_locked
-			var slip := Button.new()
-			UI.set_copy(slip, "%s%s" % [String(t.name), GameText.shop_bag_ui("bag_page.build_item_controls.slip_text") if t_locked else ""])
-			slip.disabled = t_locked
-			ForgeButtons.style_hero_slip(slip, is_sel, t_locked)
-			slip.pressed.connect(func():
-				_selected_hero_id = tid
-				sound_requested.emit("abacus_clack")
-				_rebuild_detail())
-			if not t_locked:
-				_drag_drop_targets.append({"node": slip, "callback": func():
-					_play_item_ritual("reroll")
-					stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_daily_stall_2"))
-					bag_action_requested.emit("bag_use", "%s@%s" % [iid, tid])})
-			flow.add_child(slip)
-		washi_body.add_child(flow)
-
-		var ok := (not _selected_hero_id.is_empty()) and (not sel_locked)
-		_set_seal(GameText.shop_bag_ui("bag_page.build_item_controls_19"), ok, func():
-			_play_item_ritual("reroll")
-			stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_daily_stall_2"))
-			bag_action_requested.emit("bag_use", "%s@%s" % [iid, _selected_hero_id]))
-
-	elif target == "neighbor":
-		var npcs_dict: Dictionary = _snapshot.get("camp_npcs", {})
-		var unlocked: Array[Dictionary] = []
-		var spouse_id := ""
-		var spouse_name := ""
-		var by_id := {}
-		for n_raw in npcs_dict.get("items", []):
-			var nd: Dictionary = n_raw
-			if bool(nd.get("unlocked", false)):
-				unlocked.append(nd)
-				by_id[String(nd.id)] = nd
-			if bool(nd.get("is_spouse", false)):
-				spouse_id = String(nd.id)
-				spouse_name = String(nd.name)
-		var is_propose := (use_kind == "propose_npc")
-		var res := BagDeskChrome.build_neighbor_slips(washi_body, unlocked, {
-			"slot": slot,
-			"active_occasion": CampNpcs.active_festival_id({}, _snapshot),
-			"spouse_id": spouse_id, "spouse_name": spouse_name,
-			"selected_npc_id": _selected_npc_id, "expanded": _neighbors_expanded,
-			"art_gain": int(slot.get("artisan_bond_gain", 0)),
-			"artisan_fn": func(nid: String) -> bool: return BagShop.is_artisan_npc(nid),
-			"romance_fn": func(nid: String) -> bool: return bool((by_id.get(nid, {}) as Dictionary).get("romanceable", false)),
-			"can_marry_fn": func(nid: String) -> bool: return bool((by_id.get(nid, {}) as Dictionary).get("can_marry", false)),
-			"on_select": func(nid: String):
-				_selected_npc_id = nid
-				sound_requested.emit("silk_rustle")
-				_rebuild_detail(),
-			"on_drop_npc": func(nid: String):
-				_play_item_ritual("gift_npc")
-				stamp_fx.trigger(GameText.shop_bag_ui("bag_page.propose.stamp") if is_propose else GameText.shop_bag_ui("bag_page.build_item_controls_21"))
-				bag_action_requested.emit("bag_use", "%s@%s" % [iid, nid]),
-			"on_toggle_expand": func():
-				_neighbors_expanded = not _neighbors_expanded
-				sound_requested.emit("paper")
-				_rebuild_detail(),
-		})
-		_selected_npc_id = String(res.selected_npc_id)
-		_drag_drop_targets.append_array(res.drag_targets)
-		var sel_npc_name := String(res.selected_npc_name)
-		var ok := (not _selected_npc_id.is_empty()) and bool(res.selected_ready)
-		var seal_txt := (GameText.shop_bag_ui("bag_page.propose.seal_short") % sel_npc_name if ok else String(slot.use_label)) if is_propose else (GameText.shop_bag_ui("bag_page.build_item_controls_20") % sel_npc_name)
-		_set_seal(seal_txt, ok, func():
-			_play_item_ritual("gift_npc")
-			stamp_fx.trigger(GameText.shop_bag_ui("bag_page.propose.stamp") if is_propose else GameText.shop_bag_ui("bag_page.build_item_controls_21"))
-			bag_action_requested.emit("bag_use", "%s@%s" % [iid, _selected_npc_id]))
-		if bool(slot.get("can_display", false)):
-			var is_disp := bool(slot.get("displayed", false))
-			var disp_ids: Array = _bag.get("displayed_curios", [])
-			var max_disp := int(_bag.get("curio_max_displayed", 3))
-			if is_disp:
-				_set_context_pass(GameText.shop_bag_ui("bag_page.desk.seal_remove_short"), func():
-					sound_requested.emit("wood")
-					stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_24"))
-					bag_action_requested.emit("bag_display_curio", iid))
-			elif disp_ids.size() < max_disp:
-				_set_context_pass(GameText.shop_bag_ui("bag_page.desk.seal_display_short"), func():
-					sound_requested.emit("porcelain_tap")
-					ritual_fx.play_ritual("curio", _to_local(appraisal_mat.artifact_center_global()))
-					stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_28"))
-					bag_action_requested.emit("bag_display_curio", iid))
-
-	elif use_kind in ["prepare_medkit", "prepare_feast"]:
-		var hint := Label.new()
-		hint.theme_type_variation = &"WashiCaptionMuted"
-		UI.set_copy(hint, GameText.interface("expedition_supplies.bag_supply_hint"))
-		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		Typography.apply(hint, &"caption", 12)
-		washi_body.add_child(hint)
-		_set_context_pass(GameText.shop_bag_ui("bag_page.desk.pass_shop_sell"), func():
-			shop_bell_btn.ring()
-			sound_requested.emit("lucky_bell")
-			shop_requested.emit("sell"))
-		_set_seal(GameText.interface("expedition_supplies.bag_go_expedition"), true, func():
-			sound_requested.emit("wood")
-			expedition_requested.emit(), "cedar")
-
-	elif use_kind == "order_shop_stock":
-		var hint := Label.new()
-		hint.theme_type_variation = &"WashiCaptionMuted"
-		UI.set_copy(hint, GameText.interface("expedition_supplies.bag_order_hint"))
-		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		Typography.apply(hint, &"caption", 12)
-		washi_body.add_child(hint)
-		_set_context_pass(GameText.shop_bag_ui("bag_page.desk.pass_shop_sell"), func():
-			shop_bell_btn.ring()
-			sound_requested.emit("lucky_bell")
-			shop_requested.emit("sell"))
-		_set_seal(GameText.interface("expedition_supplies.bag_go_shop"), true, func():
-			shop_bell_btn.ring()
-			sound_requested.emit("lucky_bell")
-			shop_requested.emit("daily"), "gold")
-
-	elif String(slot.get("category", "")) == "spoils":
-		var src_str := String(slot.get("codex_source", "")).strip_edges()
-		if not src_str.is_empty():
-			var src_lbl := Label.new()
-			src_lbl.theme_type_variation = &"WashiCaptionMuted"
-			UI.set_copy(src_lbl, CopyFormat.meta(GameText.shop_bag_ui("bag_page.append_provenance_rows_8"), src_str))
-			src_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			Typography.apply(src_lbl, &"caption", 12)
-			washi_body.add_child(src_lbl)
-		_set_seal(GameText.shop_bag_ui("bag_page.desk.pass_shop_sell"), true, func():
-			shop_bell_btn.ring()
-			sound_requested.emit("lucky_bell")
-			shop_requested.emit("sell"), "gold")
-
-	else:
-		# Curio Tokonoma Display Toggle + Quiet Shop Consignment Pass
-		var is_disp := bool(slot.get("displayed", false))
-		var disp_ids: Array = _bag.get("displayed_curios", [])
-		var max_disp := int(_bag.get("curio_max_displayed", 3))
-		_set_context_pass(GameText.shop_bag_ui("bag_page.desk.pass_shop_sell"), func():
-			shop_bell_btn.ring()
-			sound_requested.emit("lucky_bell")
-			shop_requested.emit("sell"))
-		if is_disp:
-			_set_seal(GameText.shop_bag_ui("bag_page.desk.seal_remove_short"), true, func():
-				sound_requested.emit("wood")
-				stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_24"))
-				bag_action_requested.emit("bag_display_curio", iid), "cedar")
-		elif disp_ids.size() < max_disp:
-			_set_seal(GameText.shop_bag_ui("bag_page.desk.seal_display_short"), true, func():
-				sound_requested.emit("porcelain_tap")
-				ritual_fx.play_ritual("curio", _to_local(appraisal_mat.artifact_center_global()))
-				stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_28"))
-				bag_action_requested.emit("bag_display_curio", iid), "gold")
-		else:
-			_set_seal(GameText.shop_bag_ui("bag_page.desk.seal_full_short"), false, Callable(), "cedar")
+	BagDetailPresenter.build_item_controls(self, slot)
 
 
 func _weather_pray_preview() -> Dictionary:
@@ -1645,87 +1237,15 @@ func _refresh_curio_display_bar() -> void:
 	curio_display_bar.visible = show_bar
 	if not show_bar:
 		return
-	_curio_resonance_pairs = curio_display_bar.populate_from_bag(_bag, cur_sel, BagShop.CURIO_SETS, _desk_env_dict(), _dragging and _is_drag_curio())
+	_curio_resonance_pairs = curio_display_bar.populate_from_bag(_bag, cur_sel, GameCatalogView.BAG_CURIO_SETS, _desk_env_dict(), _dragging and _is_drag_curio())
 
 
 func _refresh_keepsake_equip_bar() -> void:
-	if keepsake_equip_bar == null:
-		return
-	var show_bar := (active_category == "keepsakes") or (_dragging and String(_drag_slot.get("kind", "")) == "keepsake")
-	keepsake_equip_bar.visible = show_bar
-	if not show_bar:
-		return
-	var eq_ids: Array = _bag.get("equipped_keepsakes", [])
-	var max_eq := int(_bag.get("keepsake_max_equipped", 3))
-	var ks_cnt := int(_bag.get("keepsake_count", 0))
-	var ks_tot := int(_bag.get("keepsake_total", 36))
-	keepsake_equip_bar.max_slots = max_eq
-	keepsake_equip_bar.count_text = GameText.shop_bag_ui("bag_page.refresh_keepsake_equip_bar.keepsake_count_lbl_text") % [eq_ids.size(), max_eq, ks_cnt, ks_tot]
-	var stage_entries: Array[Dictionary] = []
-	for kid_raw in eq_ids:
-		var kid := String(kid_raw)
-		var ks := CampNpcs.Keepsakes.keepsake_of_id(kid)
-		stage_entries.append({
-			"id": kid,
-			"name": String(ks.get("name", kid)),
-			"icon_tex": UIIcons.texture_at(ItemIcons.id_for(kid), 48),
-		})
-	keepsake_equip_bar.entries = stage_entries
-	var cur_sel := _find_selected()
-	keepsake_equip_bar.selected_keepsake_id = String(cur_sel.get("id", "")) if (not cur_sel.is_empty() and String(cur_sel.get("kind", "")) == "keepsake") else ""
-	keepsake_equip_bar.can_equip_selected = (not cur_sel.is_empty()) and String(cur_sel.get("kind", "")) == "keepsake" and not bool(cur_sel.get("equipped", false)) and eq_ids.size() < max_eq
-	keepsake_equip_bar.set_drop_highlight(_dragging and String(_drag_slot.get("kind", "")) == "keepsake")
-	keepsake_equip_bar.apply_desk_env(_desk_env_dict())
-	if keepsake_bonus_lbl != null:
-		var bonus_tags: Array = _bag.get("keepsake_bonus_summary", [])
-		if bonus_tags.is_empty():
-			keepsake_bonus_lbl.visible = false
-			UI.set_copy(keepsake_bonus_lbl, "")
-		else:
-			keepsake_bonus_lbl.visible = true
-			var preview_tags: Array[String] = []
-			for idx in range(mini(3, bonus_tags.size())):
-				preview_tags.append(String(bonus_tags[idx]))
-			var suffix := (GameText.shop_bag_ui("bag_page.refresh_keepsake_equip_bar.suffix") % bonus_tags.size()) if bonus_tags.size() > 3 else ""
-			UI.set_copy(keepsake_bonus_lbl, GameText.shop_bag_ui("bag_page.refresh_keepsake_equip_bar.keepsake_bonus_lbl_text") % [CopyFormat.join_meta(preview_tags), suffix])
-	keepsake_equip_bar.queue_redraw()
+	BagDetailPresenter.refresh_keepsake_equip_bar(self)
 
 
 func _build_keepsake_controls(slot: Dictionary) -> void:
-	var kid := String(slot.id)
-	var nid := String(slot.get("npc_id", ""))
-	var npc_name := String(slot.get("npc_name", GameText.shop_bag_ui("bag_page.build_keepsake_controls.npc_name")))
-	var is_eq := bool(slot.get("equipped", false))
-	var eq_ids: Array = _bag.get("equipped_keepsakes", [])
-	var max_eq := int(_bag.get("keepsake_max_equipped", 3))
-
-	if not nid.is_empty():
-		var visit_row := HBoxContainer.new()
-		visit_row.add_theme_constant_override("separation", 8)
-		var visit_btn := Button.new()
-		visit_btn.name = "VisitKeepsakeFriendBtn"
-		UI.set_copy(visit_btn, GameText.shop_bag_ui("bag_page.build_keepsake_controls.visit_btn_text") % npc_name)
-		visit_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		BagDeskChrome.style_parchment_pass(visit_btn)
-		visit_btn.pressed.connect(func():
-			sound_requested.emit("paper")
-			neighbor_visit_requested.emit(nid))
-		visit_row.add_child(visit_btn)
-		washi_body.add_child(visit_row)
-
-	if is_eq:
-		_set_seal(GameText.shop_bag_ui("bag_page.desk.seal_unequip_short"), true, func():
-			sound_requested.emit("silk_rustle")
-			stamp_fx.trigger(GameText.shop_bag_ui("bag_page.refresh_keepsake_equip_bar"))
-			bag_action_requested.emit("bag_equip_keepsake", kid), "cedar")
-	elif eq_ids.size() < max_eq:
-		_set_seal(GameText.shop_bag_ui("bag_page.desk.seal_equip_short"), true, func():
-			sound_requested.emit("silk_rustle")
-			ritual_fx.play_ritual("keepsake", _to_local(appraisal_mat.artifact_center_global()))
-			stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_keepsake_controls_3"))
-			bag_action_requested.emit("bag_equip_keepsake", kid), "vermilion")
-	else:
-		_set_seal(GameText.shop_bag_ui("bag_page.desk.seal_full_short"), false, Callable(), "cedar")
+	BagDetailPresenter.build_keepsake_controls(self, slot)
 
 
 func _build_material_controls(slot: Dictionary) -> void:
@@ -1733,108 +1253,11 @@ func _build_material_controls(slot: Dictionary) -> void:
 
 
 func _build_inscription_controls(slot: Dictionary) -> void:
-	var uid := int(slot.uid)
-	var cur_owner := String(slot.get("owner", ""))
-	var owner_locked := bool(slot.get("owner_locked", false))
-
-	var flow := HFlowContainer.new()
-	flow.add_theme_constant_override("h_separation", 6)
-	flow.add_theme_constant_override("v_separation", 6)
-	for t_raw in _bag.get("targets", []):
-		var t: Dictionary = t_raw
-		var tid := String(t.id)
-		var is_mine := (tid == cur_owner)
-		var t_locked := bool(t.get("locked", false))
-		var slip := Button.new()
-		UI.set_copy(slip, "%s%s" % [String(t.name), GameText.shop_bag_ui("bag_page.build_inscription_controls.slip_text") if is_mine else (GameText.shop_bag_ui("bag_page.build_item_controls.slip_text") if t_locked else "")])
-		slip.disabled = t_locked or (owner_locked and not is_mine)
-		ForgeButtons.style_hero_slip(slip, is_mine, slip.disabled)
-		var eq_cb := func():
-			if is_mine:
-				sound_requested.emit("wood")
-				bag_action_requested.emit("forge_equip_inscription", "%d@" % uid)
-			else:
-				sound_requested.emit("blade_ring")
-				ritual_fx.play_ritual("temper", _to_local(appraisal_mat.artifact_center_global()))
-				stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_keepsake_controls_3"))
-				bag_action_requested.emit("forge_equip_inscription", "%d@%s" % [uid, tid])
-		slip.pressed.connect(eq_cb)
-		if not slip.disabled:
-			_drag_drop_targets.append({"node": slip, "callback": eq_cb})
-		flow.add_child(slip)
-	if flow.get_child_count() > 0:
-		washi_body.add_child(flow)
-	else:
-		flow.free()
-
-	_set_seal(GameText.shop_bag_ui("bag_page.desk.pass_forge"), true, func():
-		sound_requested.emit("paper")
-		forge_requested.emit("inscriptions"), "cedar")
+	BagDetailPresenter.build_inscription_controls(self, slot)
 
 
 func _build_oil_controls(slot: Dictionary) -> void:
-	var oid := String(slot.id)
-	var team_row := HBoxContainer.new()
-	team_row.add_theme_constant_override("separation", 8)
-	var team_oils: Array = _bag.get("team_oils", [])
-	var apply_offers: Array = slot.get("apply_actions", [])
-	for t in Data.EXPEDITION_TEAMS:
-		var to: Dictionary = team_oils[t] if t < team_oils.size() else {}
-		var a_offer: Dictionary = apply_offers[t] if t < apply_offers.size() else {"ok": false, "reason": ""}
-		var active_name := String(to.get("name", ""))
-		var charges := int(to.get("charges", 0))
-		var has_oil := (not active_name.is_empty()) and charges > 0
-
-		var tbtn := Button.new()
-		tbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tbtn.custom_minimum_size = Vector2(0, 44)
-		tbtn.disabled = not bool(a_offer.get("ok", false))
-		ForgeButtons.style_team_banner_tile(tbtn, t, has_oil)
-		var tidx := t
-		var apply_cb := func():
-			sound_requested.emit("oil_brew")
-			ritual_fx.play_ritual("sparkle", _to_local(appraisal_mat.artifact_center_global()))
-			stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_oil_controls"))
-			bag_action_requested.emit("forge_apply_oil", "%s@%d" % [oid, tidx])
-		tbtn.pressed.connect(apply_cb)
-		if not tbtn.disabled:
-			_drag_drop_targets.append({"node": tbtn, "callback": apply_cb})
-
-		var tr := HBoxContainer.new()
-		tr.set_anchors_preset(Control.PRESET_FULL_RECT)
-		tr.offset_left = 8
-		tr.offset_right = -8
-		tr.offset_top = 4
-		tr.offset_bottom = -4
-		tr.add_theme_constant_override("separation", 6)
-		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tbtn.add_child(tr)
-		tr.add_child(UI.texture_rect(UIIcons.team_banner(t, 20), 20))
-
-		var tc := VBoxContainer.new()
-		tc.add_theme_constant_override("separation", 1)
-		tc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tc.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		tc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var th := Label.new()
-		UI.set_copy(th, String(to.get("label", Glossary.team_name(t))))
-		th.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		Typography.apply(th, &"heading", 11)
-		th.add_theme_color_override("font_color", UI.INK)
-		tc.add_child(th)
-		var ts := Label.new()
-		UI.set_copy(ts, (GameText.shop_bag_ui("bag_page.build_oil_controls.ts_text") % [active_name.left(2), charges]) if has_oil else GameText.shop_bag_ui("bag_page.build_oil_controls.ts_text_2"))
-		ts.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		Typography.apply(ts, &"caption", 11)
-		ts.add_theme_color_override("font_color", UI.GREEN if has_oil else UI.MUTED)
-		tc.add_child(ts)
-		tr.add_child(tc)
-		team_row.add_child(tbtn)
-	washi_body.add_child(team_row)
-
-	_set_seal(GameText.shop_bag_ui("bag_page.desk.pass_forge"), true, func():
-		sound_requested.emit("paper")
-		forge_requested.emit("oils"), "cedar")
+	BagDetailPresenter.build_oil_controls(self, slot)
 
 
 func _build_fish_controls(slot: Dictionary) -> void:
@@ -1846,67 +1269,11 @@ func _quick_sell_quantity(slot: Dictionary) -> int:
 
 
 func _update_quick_sell(slot: Dictionary) -> void:
-	var qty := _quick_sell_quantity(slot)
-	var unit := int(slot.get("sell_unit", 0))
-	if _sell_armed_key == String(slot.key) and (_sell_armed_qty != qty or _sell_armed_unit != unit):
-		_sell_armed_key = ""
-	quick_sell_btn.visible = qty > 0
-	if not quick_sell_btn.visible:
-		return
-	var is_armed := (_sell_armed_key == String(slot.key))
-	quick_sell_btn.armed = is_armed
-	if is_armed:
-		quick_sell_btn.icon = null
-		quick_sell_btn.unit_total_text = ""
-		UI.set_copy(quick_sell_btn, GameText.shop_bag_ui("bag_page.quick_sell.confirm") % qty)
-	else:
-		var caption := GameText.shop_bag_ui("bag_page.quick_sell.action") % qty
-		var amt_str := "+%d" % (qty * unit)
-		quick_sell_btn.unit_total_text = amt_str
-		UI.set_copy(quick_sell_btn, CopyFormat.meta(caption, amt_str))
-		UI.button_icon(quick_sell_btn, UI.resource_symbol("gold"), 12, &"dark")
-	quick_sell_btn.queue_redraw()
+	BagDetailPresenter.update_quick_sell(self, slot)
 
 
 func _on_quick_sell_pressed() -> void:
-	var slot := _find_selected()
-	var qty := _quick_sell_quantity(slot)
-	if qty <= 0:
-		return
-	var skey := String(slot.key)
-	if _sell_armed_key == skey and _sell_armed_qty == qty and _sell_armed_unit == int(slot.sell_unit):
-		_sell_armed_key = ""
-		_sell_timer = 0.0
-		_sync_motion_process()
-		sound_requested.emit("coin_spill")
-		quick_sell_btn.trigger_bounce()
-		var tex := UIIcons.texture_at(ItemIcons.id_for(String(slot.get("icon_id", "coin"))), 48)
-		if ritual_fx != null and appraisal_mat != null:
-			ritual_fx.play_ritual(
-				"pouch_drop",
-				_to_local(appraisal_mat.artifact_center_global()),
-				_to_local(quick_sell_btn.global_position + Vector2(28.0, 26.0)),
-				tex
-			)
-		stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_sell_counter_7"))
-		var kind := String(slot.kind)
-		if kind == "item":
-			bag_action_requested.emit("shop_sell_item", "%s@1" % String(slot.id))
-		elif kind == "material":
-			bag_action_requested.emit("shop_sell_material", "%s@%d" % [String(slot.id), qty])
-		elif kind == "inscription":
-			bag_action_requested.emit("shop_sell_inscription", str(int(slot.uid)))
-		elif kind == "fish":
-			bag_action_requested.emit("forage_sell_fish", "%s@1" % String(slot.id))
-	else:
-		_sell_armed_key = skey
-		_sell_armed_qty = qty
-		_sell_armed_unit = int(slot.sell_unit)
-		_sell_timer = 3.2
-		_sync_motion_process()
-		quick_sell_btn.trigger_bounce()
-		sound_requested.emit("pouch_cinch")
-		_rebuild_detail()
+	BagDetailPresenter.on_quick_sell_pressed(self)
 
 
 func _cycle_sort_mode() -> void:

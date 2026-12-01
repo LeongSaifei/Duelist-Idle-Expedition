@@ -3,13 +3,17 @@
   "large_scripts_max_lines": {},
   "core_hubs_max_lines": {
     "scripts/models/game_model.gd": 610,
-    "scripts/views/shared/game_view.gd": 1924,
-    "scripts/views/camp/camp_villagers.gd": 1560,
-    "scripts/views/camp/camp_management.gd": 1925
+    "scripts/models/camp_calendar_model.gd": 1309,
+    "scripts/views/shared/game_view.gd": 1899,
+    "scripts/views/camp/camp_villagers.gd": 1555,
+    "scripts/views/camp/camp_management.gd": 1855,
+    "scripts/views/camp/camp_dock.gd": 1435,
+    "scripts/views/shop_bag/bag_page.gd": 1356
   },
-  "views_stylebox_flat_new_max": 4,
-  "views_bare_create_tween_max": 1,
-  "views_model_preload_max": 36,
-  "views_deep_node_path_max": 51,
-  "views_theme_override_max": 1925
+  "views_stylebox_flat_new_max": 0,
+  "views_bare_create_tween_max": 0,
+  "views_model_preload_max": 0,
+  "views_deep_node_path_max": 0,
+  "views_theme_override_max": 1074,
+  "views_hardcoded_cjk_max": 0
 }

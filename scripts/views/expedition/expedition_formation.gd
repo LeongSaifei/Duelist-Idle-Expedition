@@ -94,9 +94,8 @@ class ShelfPortrait extends Portrait:
 		super()
 		name_strip_height = NAME_HEIGHT
 		_apply_card_tone()
-		Typography.apply(caption, &"heading")
-		caption.add_theme_font_size_override("font_size", 11)
-		caption.add_theme_color_override("font_color", Color("2d2116"))
+		Typography.apply(caption, &"heading", 11)
+		UI.set_ink(caption, Color("2d2116"))
 
 		# Unified translucent warm-ink level badge matching bottom deployment slots.
 		var ink := UI.flat_box({
@@ -109,7 +108,7 @@ class ShelfPortrait extends Portrait:
 		})
 		status.add_theme_stylebox_override("normal", ink)
 		Typography.apply(status, &"action", 10)
-		status.add_theme_color_override("font_color", Color("f6e8cb"))
+		UI.set_ink(status, Color("f6e8cb"))
 		status.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 
 		_badge_overlay = Control.new()
@@ -138,7 +137,7 @@ class ShelfPortrait extends Portrait:
 		tally_hover.bg_color = Color("fffaf0")
 		var tally_sel := tally.duplicate() as StyleBoxFlat
 		tally_sel.bg_color = Color("fcf0d5")
-		paper.add_theme_stylebox_override("panel", tally)
+		UI.set_panel_style(paper, tally)
 		add_theme_stylebox_override("normal", tally)
 		add_theme_stylebox_override("hover", tally_hover)
 		add_theme_stylebox_override("pressed", tally_sel)
@@ -270,28 +269,26 @@ func _ready() -> void:
 	draw.connect(_draw_chest_ornaments)
 
 	var body := VBoxContainer.new()
-	body.add_theme_constant_override("separation", 8)
+	UI.set_spacing(body, 8)
 	add_child(body)
 
-	header_row.add_theme_constant_override("separation", 8)
+	UI.set_spacing(header_row, 8)
 	body.add_child(header_row)
 
 	UI.set_copy(header_hint, GameText.battle_ui("expedition_formation.ready.header_hint_text"))
-	UI.Typography.apply(header_hint, &"heading")
-	header_hint.add_theme_font_size_override("font_size", 12)
-	header_hint.add_theme_color_override("font_color", Color("4d3b29"))
+	UI.Typography.apply(header_hint, &"heading", 12)
+	UI.set_ink(header_hint, Color("4d3b29"))
 	header_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header_row.add_child(header_hint)
 
 	UI.set_copy(cost_label, "")
-	UI.Typography.apply(cost_label, &"caption")
-	cost_label.add_theme_font_size_override("font_size", 11)
-	cost_label.add_theme_color_override("font_color", Color("73593a"))
+	UI.Typography.apply(cost_label, &"caption", 11)
+	UI.set_ink(cost_label, Color("73593a"))
 	cost_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header_row.add_child(cost_label)
 
 	# Transparent single-layer container (no nested box-inside-a-box pit!).
-	felt_tray.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	UI.set_panel_style(felt_tray, StyleBoxEmpty.new())
 	body.add_child(felt_tray)
 
 	felt_tray.add_child(grid)
@@ -313,7 +310,7 @@ func set_budget(cost: int, budget: int) -> void:
 	cost_label.visible = budget > 0
 	if budget > 0:
 		UI.set_copy(cost_label, GameText.battle_ui("expedition_formation.set_budget.cost_label_text") % [cost, budget])
-		cost_label.add_theme_color_override("font_color", Color("b83c2a") if cost > budget else Color("73593a"))
+		UI.set_ink(cost_label, Color("b83c2a") if cost > budget else Color("73593a"))
 
 func present(owned: Array, deployed: Array) -> void:
 	_deployed_ids = deployed.duplicate()

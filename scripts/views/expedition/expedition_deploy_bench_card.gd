@@ -102,9 +102,8 @@ func _init(library: Library, entry: Dictionary, motion: bool) -> void:
 	_name_tag.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_name_tag.position = Vector2(2, 62)
 	_name_tag.size = Vector2(64, 18)
-	UI.Typography.apply(_name_tag, &"caption")
-	_name_tag.add_theme_font_size_override("font_size", 11)
-	_name_tag.add_theme_color_override("font_color", Color("f7ecd4") if is_deployed else Color("bfa98b"))
+	UI.Typography.apply(_name_tag, &"caption", 11)
+	UI.set_ink(_name_tag, Color("f7ecd4") if is_deployed else Color("bfa98b"))
 	_name_tag.add_theme_color_override("font_shadow_color", Color(0.06, 0.03, 0.01, 0.76))
 	_name_tag.add_theme_constant_override("shadow_offset_x", 0)
 	_name_tag.add_theme_constant_override("shadow_offset_y", 1)

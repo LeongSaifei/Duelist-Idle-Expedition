@@ -473,7 +473,7 @@ class UnitInspectCard extends PanelContainer:
 
 		var row := HBoxContainer.new()
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_theme_constant_override("separation", 10)
+		UI.set_spacing(row, 10)
 		add_child(row)
 
 		# 左侧内凹木雕肖像龛（与左下将棋命札同宗：微凹木槽 + 木质承台 + 柔和落影）
@@ -510,7 +510,7 @@ class UnitInspectCard extends PanelContainer:
 		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		col.add_theme_constant_override("separation", 5)
+		UI.set_spacing(col, 5)
 		row.add_child(col)
 
 		var head := HBoxContainer.new()
@@ -519,15 +519,13 @@ class UnitInspectCard extends PanelContainer:
 		col.add_child(head)
 
 		_name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		UI.Typography.apply(_name_label, &"heading")
-		_name_label.add_theme_font_size_override("font_size", 13)
-		_name_label.add_theme_color_override("font_color", UI.INK)
+		UI.Typography.apply(_name_label, &"heading", 13)
+		UI.set_ink(_name_label, UI.INK)
 		head.add_child(_name_label)
 
 		_role_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		UI.Typography.apply(_role_label, &"caption")
-		_role_label.add_theme_font_size_override("font_size", 11)
-		_role_label.add_theme_color_override("font_color", UI.MUTED)
+		UI.Typography.apply(_role_label, &"caption", 11)
+		UI.set_ink(_role_label, UI.MUTED)
 		_role_label.size_flags_vertical = Control.SIZE_SHRINK_END
 		head.add_child(_role_label)
 		_level_badge.set_number_size(12)
@@ -538,7 +536,7 @@ class UnitInspectCard extends PanelContainer:
 		# 竹节刻度血槽 + 等宽数值
 		var hp_row := HBoxContainer.new()
 		hp_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		hp_row.add_theme_constant_override("separation", 7)
+		UI.set_spacing(hp_row, 7)
 		col.add_child(hp_row)
 
 		_hp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -549,9 +547,8 @@ class UnitInspectCard extends PanelContainer:
 		hp_row.add_child(_hp_bar)
 
 		_hp_num.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		UI.Typography.apply(_hp_num, &"caption")
-		_hp_num.add_theme_font_size_override("font_size", 11)
-		_hp_num.add_theme_color_override("font_color", UI.INK)
+		UI.Typography.apply(_hp_num, &"caption", 11)
+		UI.set_ink(_hp_num, UI.INK)
 		hp_row.add_child(_hp_num)
 
 		var stats := HBoxContainer.new()
@@ -580,13 +577,13 @@ class UnitInspectCard extends PanelContainer:
 		var dark_tone := _dark_surface or _team != "red"
 		_card_ink = Color("f6ecd6") if dark_tone else Color("2b1e14")
 		_card_muted = Color("c9b698") if dark_tone else Color("634e38")
-		_name_label.add_theme_color_override("font_color", _card_ink)
-		_role_label.add_theme_color_override("font_color", _card_muted)
+		UI.set_ink(_name_label, _card_ink)
+		UI.set_ink(_role_label, _card_muted)
 		_level_badge.set_ink(_card_muted)
 		var stat_col := Color("eadcc2") if dark_tone else Color("3c2d1e")
 		for lbl in _stat_values:
-			lbl.add_theme_color_override("font_color", stat_col)
-		_splash_label.add_theme_color_override("font_color", stat_col)
+			UI.set_ink(lbl, stat_col)
+		UI.set_ink(_splash_label, stat_col)
 		var surf := &"dark" if dark_tone else &"light"
 		for ic in _stat_icons:
 			var sym := String(ic.get_meta("stat_symbol", ""))
@@ -605,9 +602,8 @@ class UnitInspectCard extends PanelContainer:
 	func _style_stat_value(label: Label) -> void:
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		UI.Typography.apply(label, &"caption")
-		label.add_theme_font_size_override("font_size", 11)
-		label.add_theme_color_override("font_color", Color("3c2d1e"))
+		UI.Typography.apply(label, &"caption", 11)
+		UI.set_ink(label, Color("3c2d1e"))
 
 	func _set_stat(index: int, value: String, caption: String) -> void:
 		var label := _stat_values[index]
@@ -705,7 +701,7 @@ class UnitInspectCard extends PanelContainer:
 		UI.set_copy(_hp_num, CopyFormat.ratio(roundi(hp), roundi(max_hp)) if _alive else GameText.battle_ui("expedition_hud_widgets.draw_overlay.hp_txt"))
 		var dark_tone := _dark_surface or _team != "red"
 		var low_hp_col := Color("f0826c") if dark_tone else UI.SEAL
-		_hp_num.add_theme_color_override("font_color", low_hp_col if (not _alive or (_team == "red" and _hp_ratio <= 0.25)) else _card_ink)
+		UI.set_ink(_hp_num, low_hp_col if (not _alive or (_team == "red" and _hp_ratio <= 0.25)) else _card_ink)
 		var dmg := float(unit.get("damage", 0.0))
 		var rng := float(unit.get("range", 0.0))
 		var itv := float(unit.get("attack_interval", 0.0))

@@ -50,12 +50,12 @@ class DeploymentCard extends Formation.Portrait:
 		})
 		status.add_theme_stylebox_override("normal", ink)
 		Typography.apply(status, &"action", 10)
-		status.add_theme_color_override("font_color", Color("f6e8cb"))
+		UI.set_ink(status, Color("f6e8cb"))
 		status.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 		lane_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		lane_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		Typography.apply(lane_tag, &"caption", 10)
-		lane_tag.add_theme_color_override("font_color", Color("7e6a50"))
+		UI.set_ink(lane_tag, Color("7e6a50"))
 		surface.add_child(lane_tag)
 		_drop_overlay = Control.new()
 		_drop_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -141,9 +141,9 @@ class DeploymentCard extends Formation.Portrait:
 			opts["shadow_size"] = 3
 			opts["shadow_offset"] = Vector2(0, 2)
 			opts["shadow_color"] = Color(0.16, 0.12, 0.07, 0.16)
-		paper.add_theme_stylebox_override("panel", UI.flat_box(opts))
+		UI.set_panel_style(paper, UI.flat_box(opts))
 		shadow.visible = filled
-		caption.add_theme_color_override("font_color", Color("8a7658"))
+		UI.set_ink(caption, Color("8a7658"))
 
 	func _gui_input(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
@@ -170,7 +170,7 @@ class DeploymentCard extends Formation.Portrait:
 			if frame_tex != null:
 				var wrap := VBoxContainer.new()
 				wrap.alignment = BoxContainer.ALIGNMENT_CENTER
-				wrap.add_theme_constant_override("separation", 2)
+				UI.set_spacing(wrap, 2)
 				var image := TextureRect.new()
 				image.texture = frame_tex
 				image.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -181,9 +181,8 @@ class DeploymentCard extends Formation.Portrait:
 				var hint := Label.new()
 				UI.set_copy(hint, GameText.battle_ui("expedition_formation_card.get_drag_data.hint_text"))
 				hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-				Typography.apply(hint, &"caption")
-				hint.add_theme_font_size_override("font_size", 11)
-				hint.add_theme_color_override("font_color", Color("faf2df"))
+				Typography.apply(hint, &"caption", 11)
+				UI.set_ink(hint, Color("faf2df"))
 				var pill := UI.flat_box({
 					"bg_color": Color("3a2b1e", 0.84),
 					"corner_radius_top_left": 2,

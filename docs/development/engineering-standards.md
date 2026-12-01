@@ -28,7 +28,7 @@
   - 全局切页动作在 `InputActions.PAGE_BY_ACTION` 中显式绑定页面 ID。页内前后切换通过 `InputActions.tab_step()` 匹配当前绑定，返回键匹配完整修饰键状态。历书明确支持 Shift 加速翻季。页内键由当前页实现 `handle_shortcut(event, viewport) -> bool`，返回是否消费；独立预览通过 `PageContract.route_standalone_shortcut()` 调用同一入口。替换、注销页面和清理注册表时，由注册表断开该次注册的音效连接。
   - 桌面营地天气按墙钟采样。营地条或所在窗口隐藏时暂停其逐帧天气绘制，环境定时器继续同步游戏时间，重新显示时立即采样积水、积雪和降水。开启「减少动态效果」后继续暂停逐帧刷新。
   - `ActionRegistry`（`scripts/services/action_registry.gd` + `scripts/models/actions/*_actions.gd`）：新增玩法动作必须按业务域（`archive / npc / forge / bag_shop / roster / camp` 或新域）注册为独立 `*_actions.gd` 处理器，禁止往 `game_model.gd` 的 `availability()` / `execute()` 重新塞入巨型 `match` 分支。 注册动作和远征复合操作使用可嵌套的变更批次。模型通知和动作事件在外层提交后发送，控制器据此安排刷新和持久化。
-  - `NotificationService` & `GameLogger`（`scripts/services/notification_service.gd`、`game_logger.gd`）：用户提示走 `NotificationService`（分级、冷却去重、64 条历史），调试与诊断日志走 `GameLogger`（512 条环形缓冲，可通过 `AppServices.export_diagnostic_bundle(path)` 或设置页开发者分区「导出诊断包」按钮导出）。
+  - `NotificationService` & `GameLogger`（`scripts/services/notification_service.gd`、`game_logger.gd`、`engine_logger_bridge.gd`）：用户提示走 `NotificationService`（分级、冷却去重、64 条历史）；调试与诊断日志走 `GameLogger`（512 条环形缓冲、会话级轮转 JSONL 落盘 `user://logs/session-*.jsonl` 上限 5 份 × 256 KB、5 秒刷屏折叠去重、敏感键与本机用户路径自动脱敏、经 Godot 4.7 原生 `OS.add_logger()` 桥接 `EngineLoggerBridge` 捕获引擎错误与堆栈、发生 `ERROR` 时按 60 秒冷却自动导出 `user://logs/last_error_bundle.json`，可通过设置页进度栏「日志目录」或开发者分区「导出诊断包」查看与导出）。运行时脚本禁止裸调 `print()`（由工程红线 14 守护）。
   - 战斗地形导航核已拆分为三层无环协作模块：`terrain.gd`（门面与查询入口）、`terrain_graph.gd`（静态可见性图与 APSP）与 `terrain_solver.gd`（攻击路由求解与热缓存验证）。
   - 界面与战斗拟音拆分至 `ui_audio.gd`（回放调度与领域音量）、`ui_audio_synth.gd`（纯程序化界面拟音合成）及 `battle_sfx.gd`（战斗优先级混音准入、声像与战鼓合成）。
   - 居所大厅与营地条的绘制与布局分别抽离至 `residence_hall_canvas.gd` 与 `camp_dock_layout.gd`；邻里情缘、12 节庆与闲趣小物文案外置至 `data/copy/npc_{romance,festivals,trinkets}.json`。
@@ -122,7 +122,7 @@
   - `WorkerService`（`scripts/services/worker_service.gd`）：托管 Godot 4 `WorkerThreadPool` 后台任务，负责主线程延迟回传与退出排空（如 `UIAudio.warm_common_cues_async()`、`CampMusic` 音频预烘焙与 `ExpeditionDepartureLoader.prewarm_terrain_async()` 棋盘导航预热）；
   - `AudioService`（`scripts/services/audio_service.gd`）与 `PolyphonicSfxPlayer`（`scripts/views/shared/polyphonic_sfx_player.gd`）：统一管理 5 轨总线、原生 `AudioEffectLimiter / AudioEffectLowPassFilter / AudioEffectReverb` 实时 DSP 与 `AudioStreamPolyphonic` 单节点多声道 SFX 回放；
   - `AppServices.engine_metrics()`：接入 Godot `Performance.get_monitor()` 与静态内存指标并输出至诊断包；
-  - `GameCatalogView` 与 `scripts/contracts/types/`（`BattleUnitSpec`、`EconomyDelta`）：视图只读契约门面与强类型 DTO，`StatMapper.to_unit_spec()` 与 `RewardPipeline.to_economy_delta()` / `grant_delta()` 分别贯通战斗与经济强类型边界；`check_engineering_standards.py` 以 `views_model_preload_max`、`views_deep_node_path_max` 与 `views_theme_override_max` 棘轮防止越层直连、脆路径与散落主题覆写回潮；
+  - `GameCatalogView`、`CampNpcCatalogView` 与 `scripts/contracts/types/`（`BattleUnitSpec`、`EconomyDelta`）：视图只读契约门面与强类型 DTO，`StatMapper.to_unit_spec()` 与 `RewardPipeline.to_economy_delta()` / `grant_delta()` 分别贯通战斗与经济强类型边界；`scripts/views/` 已实现零直接 `preload("res://scripts/models/...")`、零深层 `$A/B/C/D+` 路径、零裸 `StyleBoxFlat.new()`、零裸 `create_tween()` 与零视图硬编码中文（`views_model_preload_max = 0`、`views_deep_node_path_max = 0`、`views_stylebox_flat_new_max = 0`、`views_bare_create_tween_max = 0`、`views_hardcoded_cjk_max = 0`），并统一通过 `UI.set_spacing()` / `UI.set_panel_style()` / `UI.set_ink()` 与 `Typography.apply(ctrl, role, size)` 收敛主题覆写；
   - `ParticleBatch2D`（`scripts/views/shared/particle_batch_2d.gd`）、`BakedLayer2D`（`scripts/views/shared/baked_layer_2d.gd`）、`LitSpriteFactory`（`scripts/views/shared/lit_sprite_factory.gd`）与 `CanvasBatchUtils`（`scripts/views/shared/canvas_batch_utils.gd`）：提供 Godot 4.7 `MultiMeshInstance2D` 2D 粒子合批（已接入营地环境粒子）、`SubViewport UPDATE_ONCE` 静态远景纹理缓存（已接入营地山脊与离线汇报天空层）、`CanvasTexture` 法线/灯笼 `PointLight2D` 工厂（已接入营地夜灯）及 `CanvasGroup` 叠层淡入；
   - `assets/ui/game_theme.tres`：声明共享 `Theme` Type Variations（`VermilionStampLabel`、`WashiCaptionMuted`、`InkSectionTitle`、`WashiInkBodyLabel`、`WashiGoldValueLabel`），新控件优先声明 `theme_type_variation` 而非零散 `add_theme_*_override`；
   - `SettingsPage`（`scripts/views/shared/settings_page.gd`）：已拆分为页面主体、`SettingsPageChrome`（`settings_page_chrome.gd`，自定义 `StyleBox` 与接入 `CacheRegistry` 的像素图标缓存）与 `SettingsPageAlmanac`（`settings_page_almanac.gd`，开发者天象校准），消除深层 `$Main/Body/Pages/...` 节点路径；
@@ -133,9 +133,11 @@
   - `CampVillagersRenderer`（`scripts/views/camp/camp_villagers_renderer.gd`）：纯像素 CanvasItem 绘制层（小人、宠物、巡夜人、粒子、和纸气泡）。
 - **`AlmanacPage`（`scripts/views/camp/almanac_page.gd`）**：
   - `AlmanacDaySheet`（`scripts/views/camp/almanac_day_sheet.gd`）：左页日签构建与刷新、月历格线与日格装饰、观景角标绘制。
-- **`ResidenceHallStage`（`scripts/views/residence/residence_hall_stage.gd`）与 `CampDock`（`scripts/views/camp/camp_dock.gd`）**：
+- **`ResidenceHallStage`（`scripts/views/residence/residence_hall_stage.gd`）、`CampDock`（`scripts/views/camp/camp_dock.gd`）、`BagPage`（`scripts/views/shop_bag/bag_page.gd`）与 `CampCalendarModel`（`scripts/models/camp_calendar_model.gd`）**：
   - `ResidenceHallCanvas`（`scripts/views/residence/residence_hall_canvas.gd`）：居所地面标识、角色投影、名牌与匾额自绘；
-  - `CampDockLayout`（`scripts/views/camp/camp_dock_layout.gd`）：桌面营地条建筑档位、顶部导航与天气热区排布。
+  - `CampDockLayout`（`scripts/views/camp/camp_dock_layout.gd`）与 `CampDockChrome`（`scripts/views/camp/camp_dock_chrome.gd`）：桌面营地条建筑档位、顶栏装饰样式、街灯/地面光源与节庆徽章排布；
+  - `BagDetailPresenter`（`scripts/views/shop_bag/bag_detail_presenter.gd`）：行囊右页详单、情境操作印章、挚友信物丝绦架与快捷寄售交互；
+  - `CampCalendarPhenomena`（`scripts/models/camp_calendar_phenomena.gd`）：无状态天文日月、日内微气候、天象奇观与时令祝福求值。
 - **`UIAudio`（`scripts/views/shared/ui_audio.gd`）与 `Terrain`（`scripts/battle_core/point_circle/terrain.gd`）**：
   - `UiAudioSynth`（`scripts/views/shared/ui_audio_synth.gd`）与 `BattleSfx`（`scripts/views/expedition/battle_sfx.gd`）：分离界面程序化波形合成与战斗打击/声道拟音；
   - `TerrainGraph`（`scripts/battle_core/point_circle/terrain_graph.gd`）与 `TerrainSolver`（`scripts/battle_core/point_circle/terrain_solver.gd`）：分离棋盘几何可视图构建与路由求解。

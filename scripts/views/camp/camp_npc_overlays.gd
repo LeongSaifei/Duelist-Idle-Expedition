@@ -6,7 +6,7 @@ extends Control
 signal interact_requested(npc_id: String, verb: String)
 signal sound_requested(kind: String)
 
-const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+const CampNpcs = preload("res://scripts/contracts/camp_npc_catalog_view.gd")
 const DateTray = preload("res://scripts/views/camp/camp_npc_date_tray.gd")
 const WeddingCeremony = preload("res://scripts/views/camp/camp_wedding_ceremony.gd")
 

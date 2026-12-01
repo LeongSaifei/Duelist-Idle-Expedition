@@ -86,7 +86,7 @@ func _ready() -> void:
 	journal_view.content.minimum_size_changed.connect(func(): call_deferred("_sync_adaptive_drawer_box"))
 	_build_growth_tabs()
 	character_presented.connect(_reset_dossier_scroll)
-	filter = $Index/Content/Filters/Filter
+	filter = index_view.filters.get_node("Filter")
 	compact_search_row = HBoxContainer.new()
 	compact_search_row.name = "SearchRow"
 	compact_search_row.add_theme_constant_override("separation",6)

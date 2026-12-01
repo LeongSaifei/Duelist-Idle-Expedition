@@ -61,7 +61,7 @@ func _sync_ink() -> void:
 			if _button.has_focus():
 				ink = Color("fff9ec")
 	for letter in _letters:
-		letter.add_theme_color_override("font_color", ink)
+		UI.set_ink(letter, ink)
 
 
 func _sync_bounce() -> void:

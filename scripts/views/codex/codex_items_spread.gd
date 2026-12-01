@@ -130,11 +130,11 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	# ── 左页：器物卷目录（分类墨签 + 拥有态切换 + 4 列器物贴画墙） ──
 	left_page = VBoxContainer.new()
 	left_page.name = "ItemsLeftPage"
-	left_page.add_theme_constant_override("separation", 6)
+	UI.set_spacing(left_page, 6)
 	add_child(left_page)
 
 	var left_head := HBoxContainer.new()
-	left_head.add_theme_constant_override("separation", 8)
+	UI.set_spacing(left_head, 8)
 	left_page.add_child(left_head)
 
 	var bar := ColorRect.new()
@@ -148,7 +148,7 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	title.name = "ItemsTitle"
 	UI.set_copy(title, GameText.codex_ui("codex_items_spread.build.title_text"))
 	Typography.apply(title, &"heading")
-	title.add_theme_color_override("font_color", UI.INK)
+	UI.set_ink(title, UI.INK)
 	left_head.add_child(title)
 
 	var sp := Control.new()
@@ -160,20 +160,20 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	tally_label.name = "ItemsTally"
 	tally_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	Typography.apply(tally_label, &"caption")
-	tally_label.add_theme_color_override("font_color", Color("8a7c68"))
+	UI.set_ink(tally_label, Color("8a7c68"))
 	left_head.add_child(tally_label)
 
 
 	# 分类与拥有态筛行（单行清净排布）
 	var filter_row := HBoxContainer.new()
 	filter_row.name = "ItemsFilterRow"
-	filter_row.add_theme_constant_override("separation", 4)
+	UI.set_spacing(filter_row, 4)
 	left_page.add_child(filter_row)
 
 	category_bar = HBoxContainer.new()
 	category_bar.name = "ItemsCategoryBar"
 	category_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	category_bar.add_theme_constant_override("separation", 4)
+	UI.set_spacing(category_bar, 4)
 	filter_row.add_child(category_bar)
 
 	for cid: String in GameCatalogView.ITEM_CATEGORY_ORDER:
@@ -248,7 +248,7 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	UI.set_copy(empty_lbl, GameText.codex_ui("codex_items_spread.build.empty_lbl_text"))
 	empty_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Typography.apply(empty_lbl, &"body")
-	empty_lbl.add_theme_color_override("font_color", UI.MUTED)
+	UI.set_ink(empty_lbl, UI.MUTED)
 	empty_box.add_child(empty_lbl)
 	empty_reset = Button.new()
 	empty_reset.name = "ItemsResetFilter"
@@ -275,12 +275,12 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	right_page = VBoxContainer.new()
 	right_page.name = "ItemsRightPage"
 	right_page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	right_page.add_theme_constant_override("separation", 10)
+	UI.set_spacing(right_page, 10)
 	right_page.gui_input.connect(_on_right_wheel)
 	right_host.add_child(right_page)
 
 	var head_bar := HBoxContainer.new()
-	head_bar.add_theme_constant_override("separation", 4)
+	UI.set_spacing(head_bar, 4)
 	head_bar.hide()
 	right_page.add_child(head_bar)
 
@@ -294,8 +294,7 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	UI.set_copy(prev_btn, "‹")
 	prev_btn.custom_minimum_size = Vector2(24, 20)
 	prev_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	Typography.apply(prev_btn, &"heading")
-	prev_btn.add_theme_font_size_override("font_size", 16)
+	Typography.apply(prev_btn, &"heading", 16)
 	apply_ink_tab_skin.call(prev_btn, true)
 	prev_btn.pressed.connect(func(): step_item(-1))
 	head_bar.add_child(prev_btn)
@@ -305,8 +304,7 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	UI.set_copy(next_btn, "›")
 	next_btn.custom_minimum_size = Vector2(24, 20)
 	next_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	Typography.apply(next_btn, &"heading")
-	next_btn.add_theme_font_size_override("font_size", 16)
+	Typography.apply(next_btn, &"heading", 16)
 	apply_ink_tab_skin.call(next_btn, true)
 	next_btn.pressed.connect(func(): step_item(1))
 	head_bar.add_child(next_btn)
@@ -370,17 +368,17 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 
 	# 题铭区：大号器名 + 手刻方印 + 卷角木印直达行囊/商铺/锻坊/远征
 	var title_block := VBoxContainer.new()
-	title_block.add_theme_constant_override("separation", 6)
+	UI.set_spacing(title_block, 6)
 	right_page.add_child(title_block)
 
 	var head_row := HBoxContainer.new()
-	head_row.add_theme_constant_override("separation", 8)
+	UI.set_spacing(head_row, 8)
 	title_block.add_child(head_row)
 
 	name_label = Label.new()
 	name_label.name = "ItemDetailName"
 	Typography.apply(name_label, &"display")
-	name_label.add_theme_color_override("font_color", Color("2c231b"))
+	UI.set_ink(name_label, Color("2c231b"))
 	head_row.add_child(name_label)
 
 	hanko_seal = MarginSlip.HankoSeal.new()
@@ -444,9 +442,8 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	var slip_box := margin_slip.get_content_box()
 	var slip_head := Label.new()
 	UI.set_copy(slip_head, GameText.codex_ui("codex_v9.slip.items"))
-	Typography.apply(slip_head, &"section")
-	slip_head.add_theme_font_size_override("font_size", 12)
-	slip_head.add_theme_color_override("font_color", UI.SEAL)
+	Typography.apply(slip_head, &"section", 12)
+	UI.set_ink(slip_head, UI.SEAL)
 	slip_box.add_child(slip_head)
 	slip_box.add_child(hairline_fn.call(Color(0.42, 0.34, 0.24, 0.18)))
 	detail_facts = Facts.new()
@@ -455,7 +452,7 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	colophon_box = VBoxContainer.new()
 	colophon_box.name = "ItemColophonBox"
 	colophon_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	colophon_box.add_theme_constant_override("separation", 6)
+	UI.set_spacing(colophon_box, 6)
 	colophon_box.hide()
 	slip_box.add_child(colophon_box)
 
@@ -465,9 +462,8 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	osuzu_note_label.name = "ItemOsuzuNote"
 	osuzu_note_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	osuzu_note_label.add_theme_constant_override("line_spacing", 4)
-	Typography.apply(osuzu_note_label, &"caption")
-	osuzu_note_label.add_theme_font_size_override("font_size", 11)
-	osuzu_note_label.add_theme_color_override("font_color", Color("665643"))
+	Typography.apply(osuzu_note_label, &"caption", 11)
+	UI.set_ink(osuzu_note_label, Color("665643"))
 	osuzu_note_label.hide()
 	colophon_box.add_child(osuzu_note_label)
 
@@ -806,7 +802,7 @@ func _create_item_tile(ent: Dictionary) -> Button:
 	body.offset_right = -4
 	body.offset_bottom = -6
 	body.alignment = BoxContainer.ALIGNMENT_CENTER
-	body.add_theme_constant_override("separation", 3)
+	UI.set_spacing(body, 3)
 	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn.add_child(body)
 
@@ -833,9 +829,8 @@ func _create_item_tile(ent: Dictionary) -> Button:
 	UI.set_copy(cap, String(ent.name))
 	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	cap.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	Typography.apply(cap, &"caption")
-	cap.add_theme_font_size_override("font_size", 11)
-	cap.add_theme_color_override("font_color", UI.INK if st == CodexContract.STATE_OWNED else (Color("6f614e") if collected else Color("9c8f7b")))
+	Typography.apply(cap, &"caption", 11)
+	UI.set_ink(cap, UI.INK if st == CodexContract.STATE_OWNED else (Color("6f614e") if collected else Color("9c8f7b")))
 	cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	body.add_child(cap)
 
@@ -968,7 +963,7 @@ func _refresh_detail() -> void:
 	_sync_process()
 
 	UI.set_copy(name_label, String(ent.name))
-	name_label.add_theme_color_override("font_color", Color("6b5e4c") if unowned else Color("2c231b"))
+	UI.set_ink(name_label, Color("6b5e4c") if unowned else Color("2c231b"))
 
 	# 情境卷角木印（持有优先行囊，未拥有直达获取处；按当前宿主支持页面动态显隐）
 	var target_jump := _resolve_jump_target(ent)
@@ -1047,7 +1042,7 @@ func _refresh_detail() -> void:
 			main_body = String(ent.source).strip_edges()
 		UI.set_copy(story_label, main_body)
 		story_label.visible = not main_body.is_empty()
-		story_label.add_theme_color_override("font_color", Color("7a6c59") if unowned else Color("3f3326"))
+		UI.set_ink(story_label, Color("7a6c59") if unowned else Color("3f3326"))
 
 
 func _resolve_jump_target(ent: Dictionary) -> String:

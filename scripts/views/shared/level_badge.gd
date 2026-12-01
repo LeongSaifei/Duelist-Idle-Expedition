@@ -29,7 +29,7 @@ var _target_level := -1
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_sky_crest.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_sky_crest.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	UI.set_panel_style(_sky_crest, StyleBoxEmpty.new())
 	add_child(_sky_crest)
 	_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_sky_crest.add_child(_row)
@@ -75,7 +75,7 @@ func apply_heading_style(heading: Label) -> void:
 
 func set_ink(ink: Color) -> void:
 	for label: Label in [stamp, number, suffix]:
-		label.add_theme_color_override("font_color", ink)
+		UI.set_ink(label, ink)
 
 
 func set_sky_mode(enabled: bool) -> void:
@@ -139,8 +139,8 @@ func _update_crest_level(value: int) -> void:
 		_sky_rim_col = Color("b2d9a4")
 	else:
 		_sky_rim_col = Color("d8b882")
-	stamp.add_theme_color_override("font_color", _sky_rim_col)
-	number.add_theme_color_override("font_color", Color("fff9ea") if value < 10 else _sky_rim_col.lightened(0.32))
+	UI.set_ink(stamp, _sky_rim_col)
+	UI.set_ink(number, Color("fff9ea") if value < 10 else _sky_rim_col.lightened(0.32))
 	_sky_glyph.queue_redraw()
 
 

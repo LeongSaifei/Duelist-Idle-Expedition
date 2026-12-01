@@ -22,7 +22,71 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RATCHET_PATH = ROOT / "tools" / "standards_ratchet.json"
 RAW_THREAD_WHITELIST = {"scripts/battle_core/point_circle/buffered_sim.gd"}
+PRINT_WHITELIST = {
+    "scripts/services/game_logger.gd",
+    "scripts/main.gd",
+    "scripts/sprites/sprite_animation_preview.gd",
+    "scripts/backgrounds/animation_preview.gd",
+}
 NEW_VIEW_MAX_LINES = 1200
+CJK_CHAR_RE = re.compile(r"[\u4e00-\u9fff]")
+
+
+def _extract_gd_string_literals(line: str) -> list[str]:
+    """Extract string literal contents from a GDScript line, ignoring comments."""
+    out: list[str] = []
+    i = 0
+    n = len(line)
+    while i < n:
+        ch = line[i]
+        if ch == "#":
+            break
+        if ch in ('"', "'"):
+            quote = ch
+            i += 1
+            buf: list[str] = []
+            while i < n:
+                c = line[i]
+                if c == "\\" and i + 1 < n:
+                    buf.append(line[i + 1])
+                    i += 2
+                    continue
+                if c == quote:
+                    i += 1
+                    break
+                buf.append(c)
+                i += 1
+            out.append("".join(buf))
+            continue
+        i += 1
+    return out
+
+
+def _strip_gd_strings_and_comments(line: str) -> str:
+    """Return code outside string literals and comments for reliable token matching."""
+    out: list[str] = []
+    i = 0
+    n = len(line)
+    while i < n:
+        ch = line[i]
+        if ch == "#":
+            break
+        if ch in ('"', "'"):
+            quote = ch
+            i += 1
+            while i < n:
+                if line[i] == "\\" and i + 1 < n:
+                    i += 2
+                    continue
+                if line[i] == quote:
+                    i += 1
+                    break
+                i += 1
+            out.append('""')
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
 
 
 def _iter_gd_files(subdir: str = "scripts") -> list[Path]:
@@ -172,6 +236,63 @@ def check_hard_red_lines() -> list[str]:
         if clear_cache_re.search(text) and "CacheRegistry" not in text and "cache_registry.gd" not in text:
             errors.append(f"{rel}: defines static clear_cache() without CacheRegistry.register() (risk of exit RID leak)")
 
+    # 13. Resource integrity: static res:// existence, .gdshader.uid pairing, zero duplicate class_name
+    gd_res_re = re.compile(r'(?:preload|load|ResourceLoader\.load)\(\s*["\'](res://[^"\']+)["\']')
+    ext_res_re = re.compile(r'path="(res://[^"]+)"')
+    class_name_re = re.compile(r"^\s*class_name\s+([A-Za-z_][A-Za-z0-9_]*)", re.M)
+    seen_class_names: dict[str, str] = {}
+    for gd in _iter_gd_files("scripts"):
+        rel = gd.relative_to(ROOT).as_posix()
+        text = gd.read_text(encoding="utf-8")
+        cn_match = class_name_re.search(text)
+        if cn_match:
+            cname = cn_match.group(1)
+            if cname in seen_class_names:
+                errors.append(f"{rel}: duplicate class_name '{cname}' (already declared in {seen_class_names[cname]})")
+            else:
+                seen_class_names[cname] = rel
+        for idx, line in enumerate(text.splitlines(), 1):
+            if line.lstrip().startswith("#"):
+                continue
+            for m in gd_res_re.finditer(line):
+                raw = m.group(1)
+                if "%" in raw or raw.endswith("/"):
+                    continue
+                target = raw[len("res://"):]
+                if not (ROOT / target).exists():
+                    errors.append(f"{rel}:{idx}: missing static resource '{raw}'")
+    for folder, glob_pat in (("scenes", "*.tscn"), ("assets", "*.tres")):
+        base_dir = ROOT / folder
+        if not base_dir.exists():
+            continue
+        for res_file in sorted(base_dir.rglob(glob_pat)):
+            rel = res_file.relative_to(ROOT).as_posix()
+            for idx, line in enumerate(res_file.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
+                for m in ext_res_re.finditer(line):
+                    raw = m.group(1)
+                    target = raw[len("res://"):]
+                    if not (ROOT / target).exists():
+                        errors.append(f"{rel}:{idx}: missing ext_resource '{raw}'")
+    assets_dir = ROOT / "assets"
+    if assets_dir.exists():
+        for shader in sorted(assets_dir.rglob("*.gdshader")):
+            if not Path(f"{shader}.uid").exists():
+                rel = shader.relative_to(ROOT).as_posix()
+                errors.append(f"{rel}: missing sibling .gdshader.uid (run Godot --headless --path . --import)")
+
+    # 14. Structured logging discipline: ban raw print() in scripts/ outside explicit whitelist
+    raw_print_re = re.compile(r"\bprint\s*\(")
+    for gd in _iter_gd_files("scripts"):
+        rel = gd.relative_to(ROOT).as_posix()
+        if rel in PRINT_WHITELIST:
+            continue
+        for idx, line in enumerate(gd.read_text(encoding="utf-8").splitlines(), 1):
+            if line.lstrip().startswith("#"):
+                continue
+            code = _strip_gd_strings_and_comments(line)
+            if raw_print_re.search(code):
+                errors.append(f"{rel}:{idx}: raw print() forbidden in runtime scripts (use AppServices.of(self).logger)")
+
     return errors
 
 
@@ -211,6 +332,11 @@ def check_new_view_files(base_ref: str | None = None, staged: bool = False) -> l
                 errors.append(f"{rel}:{idx}: new view script must use UI.make_box() / UI.flat_box() instead of StyleBoxFlat.new()")
             if "create_tween()" in line:
                 errors.append(f"{rel}:{idx}: new view script must use TweenSlots.restart_tween() instead of bare create_tween()")
+            for literal in _extract_gd_string_literals(line):
+                if CJK_CHAR_RE.search(literal):
+                    errors.append(
+                        f"{rel}:{idx}: new view script must not hardcode CJK copy {literal!r} (move to data/copy/ and use GameText)"
+                    )
     return errors
 
 
@@ -221,6 +347,7 @@ def measure_ratchet_metrics() -> dict:
     view_model_preload_count = 0
     view_deep_node_path_count = 0
     view_theme_override_count = 0
+    view_hardcoded_cjk_count = 0
     model_preload_re = re.compile(r'preload\(\s*["\']res://scripts/models/')
     deep_path_re = re.compile(r'\$[A-Za-z0-9_]+(?:/[A-Za-z0-9_]+){3,}')
     theme_override_re = re.compile(r'add_theme_[a-z_]+_override\(')
@@ -238,20 +365,29 @@ def measure_ratchet_metrics() -> dict:
                     continue
                 if "StyleBoxFlat.new()" in line and rel != "scripts/views/shared/ui_theme.gd":
                     stylebox_flat_count += 1
-                if "create_tween()" in line and rel != "scripts/views/shared/ui_motion.gd":
+                if "create_tween()" in line and rel not in (
+                    "scripts/views/shared/ui_motion.gd",
+                    "scripts/views/shared/tween_slots.gd",
+                ):
                     bare_tween_count += 1
                 if model_preload_re.search(line):
                     view_model_preload_count += 1
                 view_deep_node_path_count += len(deep_path_re.findall(line))
                 view_theme_override_count += len(theme_override_re.findall(line))
+                for literal in _extract_gd_string_literals(line):
+                    if CJK_CHAR_RE.search(literal):
+                        view_hardcoded_cjk_count += 1
 
-    # Also track the 4 core refactored hubs explicitly even after they drop below 2,000 lines
+    # Also track the 7 core refactored hubs explicitly even after they drop below 2,000 lines
     tracked_hubs = {}
     for rel in (
         "scripts/models/game_model.gd",
+        "scripts/models/camp_calendar_model.gd",
         "scripts/views/shared/game_view.gd",
         "scripts/views/camp/camp_villagers.gd",
         "scripts/views/camp/camp_management.gd",
+        "scripts/views/camp/camp_dock.gd",
+        "scripts/views/shop_bag/bag_page.gd",
     ):
         p = ROOT / rel
         if p.exists():
@@ -266,6 +402,7 @@ def measure_ratchet_metrics() -> dict:
         "views_model_preload_max": view_model_preload_count,
         "views_deep_node_path_max": view_deep_node_path_count,
         "views_theme_override_max": view_theme_override_count,
+        "views_hardcoded_cjk_max": view_hardcoded_cjk_count,
     }
 
 
@@ -317,6 +454,12 @@ def check_ratchet(current: dict, baseline: dict) -> list[str]:
         errors.append(
             f"Manual add_theme_*_override() in scripts/views/ grew: {current['views_theme_override_max']} > "
             f"baseline {baseline['views_theme_override_max']} (prefer game_theme.tres Type Variations)"
+        )
+
+    if "views_hardcoded_cjk_max" in baseline and current["views_hardcoded_cjk_max"] > baseline["views_hardcoded_cjk_max"]:
+        errors.append(
+            f"Hardcoded CJK string literals in scripts/views/ grew: {current['views_hardcoded_cjk_max']} > "
+            f"baseline {baseline['views_hardcoded_cjk_max']} (move player copy to data/copy/ and use GameText)"
         )
 
     return errors
@@ -378,10 +521,11 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     print(
-        "ENGINEERING STANDARDS OK: 12 hard red lines passed; ratchet metrics "
+        "ENGINEERING STANDARDS OK: 14 hard red lines passed; ratchet metrics "
         f"(>2000L scripts={current['max_large_script_count']}, "
         f"StyleBoxFlat.new={current['views_stylebox_flat_new_max']}, "
-        f"create_tween={current['views_bare_create_tween_max']}) within baseline."
+        f"create_tween={current['views_bare_create_tween_max']}, "
+        f"hardcoded_cjk={current['views_hardcoded_cjk_max']}) within baseline."
     )
     return 0
 

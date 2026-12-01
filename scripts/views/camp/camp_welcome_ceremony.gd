@@ -12,7 +12,7 @@ signal newcomer_visit_requested(npc_id: String, tier: int)
 
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
-const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+const CampNpcs = preload("res://scripts/contracts/camp_npc_catalog_view.gd")
 const NpcPortrait = preload("res://scripts/views/camp/camp_npc_portrait.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")

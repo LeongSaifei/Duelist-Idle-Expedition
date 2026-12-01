@@ -11,10 +11,10 @@ signal closed
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
-const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+const CampNpcs = preload("res://scripts/contracts/camp_npc_catalog_view.gd")
 const NpcPortrait = preload("res://scripts/views/camp/camp_npc_portrait.gd")
 
-const TALLY_NUMS := ["壹", "贰", "叁"]
+static var TALLY_NUMS: PackedStringArray = GameText.camp_ui("camp_npc_date_tray.tally_nums").split(",")
 
 var is_open := false
 var current_npc_id := ""
@@ -55,35 +55,34 @@ func _ready() -> void:
 	_card.offset_right = 286.0
 	_card.offset_top = -152.0
 	_card.offset_bottom = 152.0
-	_card.add_theme_stylebox_override("panel", UI.padded_ornament("322016fa", "cfa06c", 16.0, 14.0, "panel", false, "wood_drawer"))
+	UI.set_panel_style(_card, UI.padded_ornament("322016fa", "cfa06c", 16.0, 14.0, "panel", false, "wood_drawer"))
 	add_child(_card)
 
 	var hbox := HBoxContainer.new()
-	hbox.add_theme_constant_override("separation", 14)
+	UI.set_spacing(hbox, 14)
 	_card.add_child(hbox)
 
 	# ── 左侧：暗胡桃木立绘龛窗（2.5x 实时像素立绘 + 朱砂小印 + 名号）───────────────
 	var left_panel := PanelContainer.new()
 	left_panel.custom_minimum_size = Vector2(142, 0)
-	left_panel.add_theme_stylebox_override("panel", UI.padded_ornament("241710f4", "9e724e", 10.0, 10.0, "panel", false, "wood_plaque"))
+	UI.set_panel_style(left_panel, UI.padded_ornament("241710f4", "9e724e", 10.0, 10.0, "panel", false, "wood_plaque"))
 	hbox.add_child(left_panel)
 
 	var left_col := VBoxContainer.new()
 	left_col.alignment = BoxContainer.ALIGNMENT_CENTER
-	left_col.add_theme_constant_override("separation", 6)
+	UI.set_spacing(left_col, 6)
 	left_panel.add_child(left_col)
 
 	_seal_lbl = Label.new()
 	_seal_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Typography.apply(_seal_lbl, &"caption")
-	_seal_lbl.add_theme_font_size_override("font_size", 11)
-	_seal_lbl.add_theme_color_override("font_color", Color("f7dc8e"))
+	Typography.apply(_seal_lbl, &"caption", 11)
+	UI.set_ink(_seal_lbl, Color("f7dc8e"))
 	left_col.add_child(_seal_lbl)
 
 	var stage_box := PanelContainer.new()
 	stage_box.custom_minimum_size = Vector2(114, 126)
 	stage_box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	stage_box.add_theme_stylebox_override("panel", UI.padded_ornament("f5eedcf4", "c4a87c", 6.0, 6.0, "panel", false, "washi_inlay"))
+	UI.set_panel_style(stage_box, UI.padded_ornament("f5eedcf4", "c4a87c", 6.0, 6.0, "panel", false, "washi_inlay"))
 	left_col.add_child(stage_box)
 
 	_portrait = NpcPortrait.new()
@@ -94,68 +93,62 @@ func _ready() -> void:
 
 	_npc_name_lbl = Label.new()
 	_npc_name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Typography.apply(_npc_name_lbl, &"heading")
-	_npc_name_lbl.add_theme_font_size_override("font_size", 15)
-	_npc_name_lbl.add_theme_color_override("font_color", Color("fff4dc"))
+	Typography.apply(_npc_name_lbl, &"heading", 15)
+	UI.set_ink(_npc_name_lbl, Color("fff4dc"))
 	left_col.add_child(_npc_name_lbl)
 
 	_npc_title_lbl = Label.new()
 	_npc_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Typography.apply(_npc_title_lbl, &"caption")
-	_npc_title_lbl.add_theme_font_size_override("font_size", 11)
-	_npc_title_lbl.add_theme_color_override("font_color", Color("d8c3a2"))
+	Typography.apply(_npc_title_lbl, &"caption", 11)
+	UI.set_ink(_npc_title_lbl, Color("d8c3a2"))
 	left_col.add_child(_npc_title_lbl)
 
 	# ── 右侧：手漉和纸折帖 + 三枚无框木札回应 ─────────────────────────────────────
 	var right_col := VBoxContainer.new()
 	right_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right_col.add_theme_constant_override("separation", 8)
+	UI.set_spacing(right_col, 8)
 	hbox.add_child(right_col)
 
 	var head_row := HBoxContainer.new()
-	head_row.add_theme_constant_override("separation", 8)
+	UI.set_spacing(head_row, 8)
 	right_col.add_child(head_row)
 
 	_title_lbl = Label.new()
 	_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	Typography.apply(_title_lbl, &"heading")
-	_title_lbl.add_theme_font_size_override("font_size", 16)
-	_title_lbl.add_theme_color_override("font_color", Color("fae294"))
+	Typography.apply(_title_lbl, &"heading", 16)
+	UI.set_ink(_title_lbl, Color("fae294"))
 	head_row.add_child(_title_lbl)
 
 	var close_btn := Button.new()
 	close_btn.name = "DateCloseBtn"
 	close_btn.flat = true
 	close_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	UI.set_copy(close_btn, "暂别")
-	Typography.apply(close_btn, &"caption")
-	close_btn.add_theme_font_size_override("font_size", 11)
-	close_btn.add_theme_color_override("font_color", Color("d4bda0"))
+	UI.set_copy(close_btn, GameText.camp_ui("camp_npc_date_tray.close"))
+	Typography.apply(close_btn, &"caption", 11)
+	UI.set_ink(close_btn, Color("d4bda0"))
 	close_btn.add_theme_color_override("font_hover_color", Color("fff4dc"))
 	close_btn.pressed.connect(close_tray)
 	head_row.add_child(close_btn)
 
 	_subtitle_lbl = Label.new()
-	Typography.apply(_subtitle_lbl, &"caption")
-	_subtitle_lbl.add_theme_font_size_override("font_size", 11)
-	_subtitle_lbl.add_theme_color_override("font_color", Color("d6bc98"))
+	Typography.apply(_subtitle_lbl, &"caption", 11)
+	UI.set_ink(_subtitle_lbl, Color("d6bc98"))
 	right_col.add_child(_subtitle_lbl)
 
 	var inlay := PanelContainer.new()
 	inlay.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	inlay.add_theme_stylebox_override("panel", UI.padded_ornament("f7f0de", "c4a87c", 12.0, 10.0, "panel", false, "washi_inlay"))
+	UI.set_panel_style(inlay, UI.padded_ornament("f7f0de", "c4a87c", 12.0, 10.0, "panel", false, "washi_inlay"))
 	right_col.add_child(inlay)
 
 	_prompt_lbl = Label.new()
 	_prompt_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_prompt_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	Typography.apply(_prompt_lbl, &"body")
-	_prompt_lbl.add_theme_font_size_override("font_size", 13)
-	_prompt_lbl.add_theme_color_override("font_color", UI.INK)
+	Typography.apply(_prompt_lbl, &"body", 13)
+	UI.set_ink(_prompt_lbl, UI.INK)
 	inlay.add_child(_prompt_lbl)
 
 	_choices_box = VBoxContainer.new()
-	_choices_box.add_theme_constant_override("separation", 6)
+	UI.set_spacing(_choices_box, 6)
 	right_col.add_child(_choices_box)
 
 
@@ -177,7 +170,7 @@ func open_for(npc_id: String) -> void:
 		npc,
 		default_title,
 		CopyFormat.meta(String(npc.get("name", npc_id)), String(sc.get("title", default_title))),
-		"静坐片刻，选一句最贴近心意的话回应",
+		GameText.camp_ui("camp_npc_date_tray.date_subtitle"),
 		String(sc.get("prompt", "")),
 		sc.get("choices", [])
 	)
@@ -191,13 +184,13 @@ func open_story_for(npc_id: String, act: Dictionary) -> void:
 	var npc := CampNpcs.npc_of(npc_id)
 	var stage_n := int(act.get("stage", 0)) + 1
 	var total_n := maxi(1, int(act.get("total_stages", 3)))
-	var arc_title := String(act.get("arc_title", "羁绊小传"))
-	var act_title := String(act.get("title", "往事章节"))
+	var arc_title := String(act.get("arc_title", GameText.camp_ui("camp_npc_date_tray.story_arc_default")))
+	var act_title := String(act.get("title", GameText.camp_ui("camp_npc_date_tray.story_act_default")))
 	_populate_folio(
 		npc,
-		"羁绊小传 第%d/%d幕" % [stage_n, total_n],
+		GameText.camp_ui("camp_npc_date_tray.story_seal_fmt") % [stage_n, total_n],
 		CopyFormat.meta(arc_title, act_title),
-		"倾听%s的往事，你的回应将记入营地志" % String(npc.get("name", "")),
+		GameText.camp_ui("camp_npc_date_tray.story_subtitle_fmt") % String(npc.get("name", "")),
 		String(act.get("prompt", "")),
 		act.get("choices", [])
 	)
@@ -227,9 +220,8 @@ func _populate_folio(npc: Dictionary, seal_text: String, title_text: String, sub
 		btn.set_meta("ui_custom_audio", true)
 		var glyph := String(TALLY_NUMS[i]) if i < TALLY_NUMS.size() else str(i + 1)
 		UI.set_copy(btn, CopyFormat.meta(glyph, String(choices[i])))
-		Typography.apply(btn, &"body")
-		btn.add_theme_font_size_override("font_size", 12)
-		btn.add_theme_color_override("font_color", Color("fbf1dc"))
+		Typography.apply(btn, &"body", 12)
+		UI.set_ink(btn, Color("fbf1dc"))
 		btn.add_theme_color_override("font_hover_color", Color("fff8e8"))
 		var accent_b := "c97864" if mode == "date" else "cfa45a"
 		btn.add_theme_stylebox_override("normal", UI.padded_ornament("472e22", "8f624c", 12.0, 6.0, "panel", false, "wood_plaque"))

@@ -250,7 +250,7 @@ func _update_highlight() -> void:
 	var plaque: Panel = plaque_node if plaque_node != null else Bindings.collect(self, "facility_ref").get("plaque")
 	var active := not disabled and (is_hovered() or has_focus() or button_pressed or window_active)
 	if plaque != null:
-		plaque.add_theme_stylebox_override("panel", HIGHLIGHT if active else normal_style)
+		UI.set_panel_style(plaque, HIGHLIGHT if active else normal_style)
 	if hover_tween != null:
 		hover_tween.kill()
 	if motion_enabled and is_inside_tree() and not Engine.is_editor_hint():

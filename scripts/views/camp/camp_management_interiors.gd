@@ -8,7 +8,6 @@ const Glossary = preload("res://scripts/contracts/glossary.gd")
 const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const LevelBadge = preload("res://scripts/views/shared/level_badge.gd")
-const Data = preload("res://scripts/models/game_data.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
 const ProceduralBuildings = preload("res://scripts/views/camp/camp_buildings_procedural.gd")
@@ -41,7 +40,7 @@ const WOOD_WARM := Color("d6c19e")
 static func _add_hall_income_rate(income: HBoxContainer, resource: String) -> Label:
 	var rate := HBoxContainer.new()
 	rate.name = resource.capitalize()
-	rate.add_theme_constant_override("separation", 3)
+	UI.set_spacing(rate, 3)
 	income.add_child(rate)
 
 	var amount := _hall_income_label("")
@@ -55,7 +54,7 @@ static func _hall_income_label(value: String) -> Label:
 	var label := Label.new()
 	UI.set_copy(label, value)
 	label.theme_type_variation = "CaptionLabel"
-	label.add_theme_color_override("font_color", ESTATE_SAND)
+	UI.set_ink(label, ESTATE_SAND)
 	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return label
 
@@ -69,16 +68,16 @@ static func _build_main_hall_wood_drawer(host: Control) -> void:
 	scroll_pad.content_margin_right = 28.0
 	scroll_pad.content_margin_top = 30.0
 	scroll_pad.content_margin_bottom = 35.0
-	host.drawer.add_theme_stylebox_override("panel", scroll_pad)
+	UI.set_panel_style(host.drawer, scroll_pad)
 	host.drawer.draw.connect(host._draw_main_hall_scroll_rollers)
 	var drawer_body: VBoxContainer = host.get_node("Drawer/Body")
-	drawer_body.add_theme_constant_override("separation", 8)
+	UI.set_spacing(drawer_body, 8)
 
 	# Scroll ink header directly on the top of the unrolled washi sheet (zero dark box frame!)
 	var header_node: HBoxContainer = host.get_node("Drawer/Body/DrawerHeader")
 	var hdr_col := VBoxContainer.new()
 	hdr_col.name = "ScrollInkHeader"
-	hdr_col.add_theme_constant_override("separation", 2)
+	UI.set_spacing(hdr_col, 2)
 	host._scroll_hdr_col = hdr_col
 	drawer_body.add_child(hdr_col)
 	drawer_body.move_child(hdr_col, 0)
@@ -91,7 +90,7 @@ static func _build_main_hall_wood_drawer(host: Control) -> void:
 
 	var income := HBoxContainer.new()
 	income.name = "MainHallIncome"
-	income.add_theme_constant_override("separation", 0)
+	UI.set_spacing(income, 0)
 	hdr_col.add_child(income)
 	host.main_hall_gold_rate = _add_hall_income_rate(income, "gold")
 	income.add_child(_hall_income_label(CopyFormat.META_SPACE))
@@ -104,7 +103,7 @@ static func _build_main_hall_wood_drawer(host: Control) -> void:
 
 	# Scroll body directly on the handmade washi sheet (tight 5px heading-to-content rhythm, 12px section breathing, 18px symmetric action gap)
 	host.expansion_scroll.visible = true
-	host.expansion.add_theme_constant_override("separation", 5)
+	UI.set_spacing(host.expansion, 5)
 
 	# Animated stamped vermilion "普请" seal mark overlaid on the scroll corner upon expansion
 	host._scroll_stamp_overlay = Control.new()
@@ -141,15 +140,15 @@ static func _build_main_hall_wood_drawer(host: Control) -> void:
 	capacity_value_font.spacing_top = -2
 	capacity_value_font.spacing_bottom = 2
 	for tile in host.capacity_grid.get_children():
-		tile.add_theme_stylebox_override("panel", UI.padded_ornament("ebe0ca", "966e46", 9.0, 6.0, "panel", false, "bamboo_slot"))
+		UI.set_panel_style(tile, UI.padded_ornament("ebe0ca", "966e46", 9.0, 6.0, "panel", false, "bamboo_slot"))
 		tile.get_node("Body").add_theme_constant_override("separation", 6)
 		var caption: Label = tile.get_node("Body/Caption")
 		UI.Typography.apply(caption, &"caption")
-		caption.add_theme_color_override("font_color", ESTATE_SAND)
+		UI.set_ink(caption, ESTATE_SAND)
 		var value_label: Label = tile.get_node("Body/Value")
 		UI.Typography.apply(value_label, &"section")
 		value_label.add_theme_font_override("font", capacity_value_font)
-		value_label.add_theme_color_override("font_color", ESTATE_IVORY)
+		UI.set_ink(value_label, ESTATE_IVORY)
 		tile.focus_mode = Control.FOCUS_NONE
 		tile.mouse_filter = Control.MOUSE_FILTER_STOP
 		for child in tile.find_children("*", "Control", true, false):
@@ -157,9 +156,9 @@ static func _build_main_hall_wood_drawer(host: Control) -> void:
 		if String(tile.name) == "Roster":
 			tile.mouse_entered.connect(func():
 				if host._roster_can_recruit:
-					tile.add_theme_stylebox_override("panel", UI.padded_ornament("f5ecd8", "c49458", 9.0, 6.0, "panel", false, "bamboo_slot")))
+					UI.set_panel_style(tile, UI.padded_ornament("f5ecd8", "c49458", 9.0, 6.0, "panel", false, "bamboo_slot")))
 			tile.mouse_exited.connect(func():
-				tile.add_theme_stylebox_override("panel", UI.padded_ornament("ebe0ca", "966e46", 9.0, 6.0, "panel", false, "bamboo_slot")))
+				UI.set_panel_style(tile, UI.padded_ornament("ebe0ca", "966e46", 9.0, 6.0, "panel", false, "bamboo_slot")))
 			tile.gui_input.connect(func(event: InputEvent):
 				if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and host._roster_can_recruit:
 					host.sound_requested.emit("wood")
@@ -273,9 +272,9 @@ static func _build_storehouse_interior(host: Control) -> void:
 	host.store_bay_slip.visible = false
 	host.store_bay_slip.mouse_filter = Control.MOUSE_FILTER_STOP
 	host.store_bay_slip.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	host.store_bay_slip.add_theme_stylebox_override("panel", UI.padded_ornament("3b291cf7", "966e46", 8.0, 4.0, "panel", false, "wood_plaque"))
+	UI.set_panel_style(host.store_bay_slip, UI.padded_ornament("3b291cf7", "966e46", 8.0, 4.0, "panel", false, "wood_plaque"))
 	var slip_row := HBoxContainer.new()
-	slip_row.add_theme_constant_override("separation", 10)
+	UI.set_spacing(slip_row, 10)
 	host.store_bay_slip.add_child(slip_row)
 	var make_slip_btn := func(bname: String, txt: String, col: Color) -> Button:
 		var b := Button.new()
@@ -286,7 +285,7 @@ static func _build_storehouse_interior(host: Control) -> void:
 		b.focus_mode = Control.FOCUS_NONE
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		b.set_meta("ui_custom_audio", true)
-		b.add_theme_color_override("font_color", col)
+		UI.set_ink(b, col)
 		b.add_theme_color_override("font_hover_color", Color("fae7b4"))
 		return b
 	host._store_slip_smelt_btn = make_slip_btn.call("BaySmeltBtn", GameText.camp_ui("camp_management_interiors.bay_slip.smelt"), Color("f2ca7e"))
@@ -337,12 +336,12 @@ static func _build_storehouse_interior(host: Control) -> void:
 	host.ledger_popover.mouse_filter = Control.MOUSE_FILTER_STOP
 	host.ledger_popover.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	host.ledger_popover.custom_minimum_size = Vector2(328.0, 0.0)
-	host.ledger_popover.add_theme_stylebox_override("panel", UI.padded_ornament("3b291cf7", "8c6645", 10.0, 10.0, "panel", false, "wood_drawer"))
+	UI.set_panel_style(host.ledger_popover, UI.padded_ornament("3b291cf7", "8c6645", 10.0, 10.0, "panel", false, "wood_drawer"))
 	host.storehouse_view.add_child(host.ledger_popover)
 
 	var pop_col := VBoxContainer.new()
 	pop_col.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	pop_col.add_theme_constant_override("separation", 8)
+	UI.set_spacing(pop_col, 8)
 	host.ledger_popover.add_child(pop_col)
 
 	# Single-frame dark-walnut header directly on the outer folder (zero nested inner plaque box!)
@@ -355,7 +354,7 @@ static func _build_storehouse_interior(host: Control) -> void:
 	var pop_title := Label.new()
 	UI.set_copy(pop_title, GameText.camp_ui("camp_management_interiors.build_storehouse_interior.pop_title_text"))
 	pop_title.theme_type_variation = "SectionLabel"
-	pop_title.add_theme_color_override("font_color", WOOD_IVORY)
+	UI.set_ink(pop_title, WOOD_IVORY)
 	pop_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pop_hdr_row.add_child(pop_title)
 	var pop_close := Button.new()
@@ -371,23 +370,23 @@ static func _build_storehouse_interior(host: Control) -> void:
 	pop_hdr_row.add_child(pop_close)
 
 	var pop_sheet := PanelContainer.new()
-	pop_sheet.add_theme_stylebox_override("panel", UI.padded_ornament("f3ebd7", "9c734b", 10.0, 9.0, "panel", false, "washi_inlay"))
+	UI.set_panel_style(pop_sheet, UI.padded_ornament("f3ebd7", "9c734b", 10.0, 9.0, "panel", false, "washi_inlay"))
 	pop_col.add_child(pop_sheet)
 
 	host.ledger_body = VBoxContainer.new()
-	host.ledger_body.add_theme_constant_override("separation", 7)
+	UI.set_spacing(host.ledger_body, 7)
 	pop_sheet.add_child(host.ledger_body)
 
 	host.ledger_summary_label = Label.new()
 	host.ledger_summary_label.theme_type_variation = "CaptionLabel"
-	host.ledger_summary_label.add_theme_color_override("font_color", ESTATE_SAND)
+	UI.set_ink(host.ledger_summary_label, ESTATE_SAND)
 	host.ledger_summary_label.custom_minimum_size = Vector2(288.0, 0.0)
 	host.ledger_summary_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	host.ledger_summary_label.add_theme_constant_override("line_spacing", 4)
 	host.ledger_body.add_child(host.ledger_summary_label)
 
 	host.ledger_entries_box = VBoxContainer.new()
-	host.ledger_entries_box.add_theme_constant_override("separation", 4)
+	UI.set_spacing(host.ledger_entries_box, 4)
 	host.ledger_body.add_child(host.ledger_entries_box)
 
 	var footer := HBoxContainer.new()
@@ -402,7 +401,7 @@ static func _build_storehouse_interior(host: Control) -> void:
 	host.ledger_caravan_link.focus_mode = Control.FOCUS_NONE
 	host.ledger_caravan_link.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	host.ledger_caravan_link.set_meta("ui_custom_audio", true)
-	host.ledger_caravan_link.add_theme_color_override("font_color", UI.SEAL)
+	UI.set_ink(host.ledger_caravan_link, UI.SEAL)
 	host.ledger_caravan_link.hide()
 	host.ledger_caravan_link.pressed.connect(func():
 		host.sound_requested.emit("wood")
@@ -419,7 +418,7 @@ static func _build_storehouse_interior(host: Control) -> void:
 	bag_link.focus_mode = Control.FOCUS_NONE
 	bag_link.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	bag_link.set_meta("ui_custom_audio", true)
-	bag_link.add_theme_color_override("font_color", ESTATE_SAND)
+	UI.set_ink(bag_link, ESTATE_SAND)
 	bag_link.add_theme_color_override("font_hover_color", ESTATE_GOLD)
 	bag_link.pressed.connect(func():
 		host.sound_requested.emit("paper")
@@ -436,7 +435,7 @@ static func _build_storehouse_interior(host: Control) -> void:
 	smelt_link.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	smelt_link.set_meta("ui_custom_audio", true)
 	smelt_link.set_meta("ui_custom_feedback", true)
-	smelt_link.add_theme_color_override("font_color", ESTATE_GOLD)
+	UI.set_ink(smelt_link, ESTATE_GOLD)
 	smelt_link.add_theme_color_override("font_hover_color", UI.SEAL)
 	smelt_link.pressed.connect(func():
 		host.sound_requested.emit("wood")
@@ -500,13 +499,13 @@ static func _build_teahouse_interior(host: Control) -> void:
 	host.post_recruit_bar.visible = false
 	host.post_recruit_bar.mouse_filter = Control.MOUSE_FILTER_STOP
 	host.post_recruit_bar.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	host.post_recruit_bar.add_theme_stylebox_override("panel", UI.padded_ornament("3b291cf2", "966e46", 12.0, 5.0, "panel", false, "wood_plaque"))
+	UI.set_panel_style(host.post_recruit_bar, UI.padded_ornament("3b291cf2", "966e46", 12.0, 5.0, "panel", false, "wood_plaque"))
 	var pr_row := HBoxContainer.new()
-	pr_row.add_theme_constant_override("separation", 10)
+	UI.set_spacing(pr_row, 10)
 	host.post_recruit_bar.add_child(pr_row)
 	host.post_recruit_label = Label.new()
 	host.post_recruit_label.theme_type_variation = "CaptionLabel"
-	host.post_recruit_label.add_theme_color_override("font_color", Color("f5e5c4"))
+	UI.set_ink(host.post_recruit_label, Color("f5e5c4"))
 	pr_row.add_child(host.post_recruit_label)
 	var pr_btn := Button.new()
 	pr_btn.name = "PostRecruitInspectBtn"
@@ -516,7 +515,7 @@ static func _build_teahouse_interior(host: Control) -> void:
 	pr_btn.focus_mode = Control.FOCUS_NONE
 	pr_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	pr_btn.set_meta("ui_custom_audio", true)
-	pr_btn.add_theme_color_override("font_color", Color("f2ca7e"))
+	UI.set_ink(pr_btn, Color("f2ca7e"))
 	pr_btn.add_theme_color_override("font_hover_color", Color("fff2cc"))
 	pr_btn.pressed.connect(func():
 		var rid := String(host._last_recruited_id)
@@ -603,7 +602,7 @@ static func _build_room_top_bar(host: Control) -> void:
 	host.room_top_bar.offset_right = -14.0
 	host.room_top_bar.offset_bottom = 48.0
 	host.room_top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	host.room_top_bar.add_theme_constant_override("separation", 8)
+	UI.set_spacing(host.room_top_bar, 8)
 	host.room_top_bar.visible = false
 	host.add_child(host.room_top_bar)
 
@@ -691,10 +690,10 @@ static func _build_room_top_bar(host: Control) -> void:
 	host.store_focus_bar.visible = false
 	host.store_focus_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	host.store_focus_bar.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	host.store_focus_bar.add_theme_stylebox_override("panel", UI.padded_ornament("3b291cf0", "966e46", 10.0, 4.0, "panel", false, "wood_plaque"))
+	UI.set_panel_style(host.store_focus_bar, UI.padded_ornament("3b291cf0", "966e46", 10.0, 4.0, "panel", false, "wood_plaque"))
 	var sf_row := HBoxContainer.new()
 	sf_row.name = "Row"
-	sf_row.add_theme_constant_override("separation", 8)
+	UI.set_spacing(sf_row, 8)
 	host.store_focus_bar.add_child(sf_row)
 	var sf_icon := UI.icon_rect("iron", 16, &"dark_color")
 	sf_icon.name = "Icon"
@@ -703,13 +702,13 @@ static func _build_room_top_bar(host: Control) -> void:
 	sf_info.name = "Info"
 	sf_info.theme_type_variation = "CaptionLabel"
 	sf_info.add_theme_font_size_override("font_size", 11)
-	sf_info.add_theme_color_override("font_color", WOOD_IVORY)
+	UI.set_ink(sf_info, WOOD_IVORY)
 	sf_row.add_child(sf_info)
 	var sf_sources := Label.new()
 	sf_sources.name = "Sources"
 	sf_sources.theme_type_variation = "CaptionLabel"
 	sf_sources.add_theme_font_size_override("font_size", 11)
-	sf_sources.add_theme_color_override("font_color", Color("d6c19e"))
+	UI.set_ink(sf_sources, Color("d6c19e"))
 	sf_row.add_child(sf_sources)
 	var sf_smelt := Button.new()
 	sf_smelt.name = "SmeltBtn"
@@ -719,7 +718,7 @@ static func _build_room_top_bar(host: Control) -> void:
 	sf_smelt.set_meta("ui_custom_audio", true)
 	sf_smelt.theme_type_variation = "CaptionLabel"
 	sf_smelt.add_theme_font_size_override("font_size", 11)
-	sf_smelt.add_theme_color_override("font_color", Color("fae294"))
+	UI.set_ink(sf_smelt, Color("fae294"))
 	sf_smelt.add_theme_color_override("font_hover_color", Color("fff7e0"))
 	sf_smelt.add_theme_stylebox_override("normal", UI.padded_ornament("5c3a21e8", "c99448", 8.0, 2.0, "panel", false, "wood_plaque"))
 	sf_smelt.add_theme_stylebox_override("hover", UI.padded_ornament("754b2af5", "f0c869", 8.0, 2.0, "panel", false, "wood_plaque"))
@@ -737,7 +736,7 @@ static func _build_room_top_bar(host: Control) -> void:
 	sf_close.focus_mode = Control.FOCUS_NONE
 	sf_close.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	sf_close.set_meta("ui_custom_audio", true)
-	sf_close.add_theme_color_override("font_color", Color("c4b293"))
+	UI.set_ink(sf_close, Color("c4b293"))
 	sf_close.add_theme_color_override("font_hover_color", WOOD_IVORY)
 	sf_close.pressed.connect(func():
 		host.sound_requested.emit("paper")
@@ -751,7 +750,7 @@ static func _build_room_top_bar(host: Control) -> void:
 	host.teahouse_filter_bar.name = "TeahouseFilterBar"
 	host.teahouse_filter_bar.visible = false
 	host.teahouse_filter_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	host.teahouse_filter_bar.add_theme_constant_override("separation", 6)
+	UI.set_spacing(host.teahouse_filter_bar, 6)
 	host.room_top_bar.add_child(host.teahouse_filter_bar)
 
 	var right_spacer := Control.new()
@@ -784,7 +783,7 @@ static func _add_room_rail(parent: Control, node_name: String) -> HBoxContainer:
 	rail.name = node_name
 	rail.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rail.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	rail.add_theme_constant_override("separation", 7)
+	UI.set_spacing(rail, 7)
 	rail.draw.connect(func(): CraftButtons.draw_eave_rail(rail))
 	parent.add_child(rail)
 	return rail
@@ -814,7 +813,7 @@ static func _build_preview_bar(host: Control) -> void:
 	# Single restrained wooden flip-tag ("蓝图" ↔ "当前") — eliminates dual-button clutter & auto-hides at max tier!
 	host.preview_bar = HBoxContainer.new()
 	host.preview_bar.name = "PreviewBar"
-	host.preview_bar.add_theme_constant_override("separation", 6)
+	UI.set_spacing(host.preview_bar, 6)
 	host.preview_bar.visible = false
 	host.add_child(host.preview_bar)
 	host.preview_current_btn = _create_wood_nav_button(host, "PreviewCurrent", GameText.camp_ui("camp_management.sync_preview_pills.preview_next_btn_text"), GameText.camp_ui("camp_management_interiors.build_preview_bar.host_preview_current_btn"))
@@ -829,7 +828,7 @@ static func _build_preview_bar(host: Control) -> void:
 	host.preview_bar.add_child(host.preview_next_btn)
 	host.hall_tier_bar = HBoxContainer.new()
 	host.hall_tier_bar.name = "HallTierBar"
-	host.hall_tier_bar.add_theme_constant_override("separation", 5)
+	UI.set_spacing(host.hall_tier_bar, 5)
 	host.hall_tier_bar.visible = false
 	host.add_child(host.hall_tier_bar)
 	host._sync_preview_pills()
@@ -891,19 +890,19 @@ static func _build_courtyard_hotspots(host: Control) -> void:
 		tag.theme_type_variation = "CaptionLabel"
 		tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tag.add_theme_color_override("font_color", Color("f7ecd4"))
+		UI.set_ink(tag, Color("f7ecd4"))
 		tag.add_theme_stylebox_override("normal", UI.padded_ornament("422e1ff2", "8c6645", 10.0, 3.0, "panel", false, "wood_plaque"))
 		tag.modulate.a = 0.94
 		btn.add_child(tag)
 		btn.mouse_entered.connect(func():
 			host.art.hovered_zone = key
-			tag.add_theme_color_override("font_color", Color("fae29c"))
+			UI.set_ink(tag, Color("fae29c"))
 			tag.modulate.a = 1.0
 			host.sound_requested.emit("ema_hover"))
 		btn.mouse_exited.connect(func():
 			if host.art.hovered_zone == key:
 				host.art.hovered_zone = ""
-			tag.add_theme_color_override("font_color", Color("f7ecd4"))
+			UI.set_ink(tag, Color("f7ecd4"))
 			tag.modulate.a = 0.92)
 		btn.pressed.connect(func():
 			host.sound_requested.emit("wood")

@@ -77,7 +77,7 @@ func _ready() -> void:
 	root_col.name = "DrawerColumn"
 	root_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	root_col.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root_col.add_theme_constant_override("separation", 8)
+	UI.set_spacing(root_col, 8)
 	add_child(root_col)
 
 	# 1. Single-Frame Walnut Header directly on the outer lacquer folder (zero nested inner plaque box!)
@@ -90,26 +90,26 @@ func _ready() -> void:
 	root_col.add_child(header_pad)
 
 	var hdr_row := HBoxContainer.new()
-	hdr_row.add_theme_constant_override("separation", 8)
+	UI.set_spacing(hdr_row, 8)
 	header_pad.add_child(hdr_row)
 
 	var title_col := VBoxContainer.new()
 	title_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title_col.add_theme_constant_override("separation", 2)
+	UI.set_spacing(title_col, 2)
 	hdr_row.add_child(title_col)
 
 	_name_label = Label.new()
 	_name_label.name = "HeroName"
 	_name_label.theme_type_variation = "HeadingLabel"
 	_name_label.add_theme_font_size_override("font_size", 19)
-	_name_label.add_theme_color_override("font_color", IVORY)
+	UI.set_ink(_name_label, IVORY)
 	title_col.add_child(_name_label)
 
 	_role_label = Label.new()
 	_role_label.name = "HeroRole"
 	_role_label.theme_type_variation = "CaptionLabel"
 	_role_label.add_theme_font_size_override("font_size", 12)
-	_role_label.add_theme_color_override("font_color", WARM_SUB)
+	UI.set_ink(_role_label, WARM_SUB)
 	title_col.add_child(_role_label)
 
 	_close_btn = Button.new()
@@ -132,13 +132,13 @@ func _ready() -> void:
 	inlay.name = "WashiSheet"
 	inlay.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	inlay.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	inlay.add_theme_stylebox_override("panel", UI.padded_ornament("f3ebd7", "9c734b", 12.0, 11.0, "panel", false, "washi_inlay"))
+	UI.set_panel_style(inlay, UI.padded_ornament("f3ebd7", "9c734b", 12.0, 11.0, "panel", false, "washi_inlay"))
 	root_col.add_child(inlay)
 
 	var body := VBoxContainer.new()
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 10)
+	UI.set_spacing(body, 10)
 	inlay.add_child(body)
 
 	# 2a. Interactive Material Production Strip (click to jump straight to that shelf in Storehouse!)
@@ -146,11 +146,11 @@ func _ready() -> void:
 	_mat_pill.name = "MaterialStrip"
 	_mat_pill.mouse_filter = Control.MOUSE_FILTER_STOP
 	_mat_pill.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	_mat_pill.add_theme_stylebox_override("panel", UI.padded_ornament("e7dbc3", "966e46", 10.0, 6.0, "panel", false, "bamboo_slot"))
+	UI.set_panel_style(_mat_pill, UI.padded_ornament("e7dbc3", "966e46", 10.0, 6.0, "panel", false, "bamboo_slot"))
 	_mat_pill.mouse_entered.connect(func():
-		_mat_pill.add_theme_stylebox_override("panel", UI.padded_ornament("efe4cc", "b08354", 10.0, 6.0, "panel", false, "bamboo_slot")))
+		UI.set_panel_style(_mat_pill, UI.padded_ornament("efe4cc", "b08354", 10.0, 6.0, "panel", false, "bamboo_slot")))
 	_mat_pill.mouse_exited.connect(func():
-		_mat_pill.add_theme_stylebox_override("panel", UI.padded_ornament("e7dbc3", "966e46", 10.0, 6.0, "panel", false, "bamboo_slot")))
+		UI.set_panel_style(_mat_pill, UI.padded_ornament("e7dbc3", "966e46", 10.0, 6.0, "panel", false, "bamboo_slot")))
 	_mat_pill.gui_input.connect(func(event: InputEvent):
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and not _current_material_id.is_empty():
 			material_requested.emit(_current_material_id))
@@ -158,7 +158,7 @@ func _ready() -> void:
 
 	var mat_row := HBoxContainer.new()
 	mat_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	mat_row.add_theme_constant_override("separation", 7)
+	UI.set_spacing(mat_row, 7)
 	_mat_pill.add_child(mat_row)
 
 	_material_icon = UI.icon_rect("", 18)
@@ -167,7 +167,7 @@ func _ready() -> void:
 	_material_label = Label.new()
 	_material_label.theme_type_variation = "CaptionLabel"
 	_material_label.add_theme_font_size_override("font_size", 12)
-	_material_label.add_theme_color_override("font_color", GOLD)
+	UI.set_ink(_material_label, GOLD)
 	_material_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_material_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mat_row.add_child(_material_label)
@@ -177,7 +177,7 @@ func _ready() -> void:
 	UI.set_copy(_mat_new_badge, GameText.camp_ui("camp_recruit_dossier.ready.mat_new_badge_text"))
 	_mat_new_badge.theme_type_variation = "CaptionLabel"
 	_mat_new_badge.add_theme_font_size_override("font_size", 11)
-	_mat_new_badge.add_theme_color_override("font_color", Color("9e4232"))
+	UI.set_ink(_mat_new_badge, Color("9e4232"))
 	_mat_new_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_mat_new_badge.visible = false
 	mat_row.add_child(_mat_new_badge)
@@ -197,20 +197,20 @@ func _ready() -> void:
 	]:
 		var tile := PanelContainer.new()
 		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tile.add_theme_stylebox_override("panel", UI.padded_ornament("e7dbc3", "966e46", 9.0, 5.0, "panel", false, "bamboo_slot"))
+		UI.set_panel_style(tile, UI.padded_ornament("e7dbc3", "966e46", 9.0, 5.0, "panel", false, "bamboo_slot"))
 		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 5)
+		UI.set_spacing(row, 5)
 		tile.add_child(row)
 		row.add_child(UI.icon_rect(String(spec.icon), 16))
 		var cap := Label.new()
 		UI.set_copy(cap, String(spec.label))
 		cap.theme_type_variation = "CaptionLabel"
-		cap.add_theme_color_override("font_color", SAND)
+		UI.set_ink(cap, SAND)
 		cap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(cap)
 		var val := Label.new()
 		val.theme_type_variation = "SectionLabel"
-		val.add_theme_color_override("font_color", INK)
+		UI.set_ink(val, INK)
 		row.add_child(val)
 		_stat_values[String(spec.key)] = val
 		stat_grid.add_child(tile)
@@ -219,15 +219,15 @@ func _ready() -> void:
 	var t_lbl := Label.new()
 	UI.set_copy(t_lbl, GameText.camp_ui("camp_recruit_dossier.ready.t_lbl_text"))
 	t_lbl.theme_type_variation = "SectionLabel"
-	t_lbl.add_theme_color_override("font_color", UI.SEAL)
+	UI.set_ink(t_lbl, UI.SEAL)
 	body.add_child(t_lbl)
 
 	var talent_tray := PanelContainer.new()
-	talent_tray.add_theme_stylebox_override("panel", UI.padded_ornament("e9dec6", "966e46", 10.0, 8.0, "panel", false, "bamboo_slot"))
+	UI.set_panel_style(talent_tray, UI.padded_ornament("e9dec6", "966e46", 10.0, 8.0, "panel", false, "bamboo_slot"))
 	body.add_child(talent_tray)
 
 	_talent_rows = VBoxContainer.new()
-	_talent_rows.add_theme_constant_override("separation", 7)
+	UI.set_spacing(_talent_rows, 7)
 	talent_tray.add_child(_talent_rows)
 	for key: String in TALENT_NAMES:
 		_build_talent_row(key)
@@ -245,7 +245,7 @@ func _ready() -> void:
 
 	var action_column := VBoxContainer.new()
 	action_column.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	action_column.add_theme_constant_override("separation", 4)
+	UI.set_spacing(action_column, 4)
 	action_pad.add_child(action_column)
 
 	var price_inset := MarginContainer.new()
@@ -255,7 +255,7 @@ func _ready() -> void:
 	_recruit_price = HBoxContainer.new()
 	_recruit_price.name = "RecruitPrice"
 	_recruit_price.mouse_filter = Control.MOUSE_FILTER_STOP
-	_recruit_price.add_theme_constant_override("separation", 6)
+	UI.set_spacing(_recruit_price, 6)
 	price_inset.add_child(_recruit_price)
 	_recruit_price.add_child(UI.icon_rect("coin", 14, &"dark_color"))
 	_recruit_price_amount = Label.new()
@@ -367,7 +367,7 @@ func present_candidate(snapshot: Dictionary, hero_id: String) -> void:
 	_full_redirect = (not can_recruit) and roster_full
 	_recruit_price.get_parent().visible = gold_cost > 0 and not _full_redirect
 	UI.set_copy(_recruit_price_amount, CopyFormat.amount_exact(gold_cost))
-	_recruit_price_amount.add_theme_color_override("font_color", Color("ff8a77") if shortage > 0 else IVORY)
+	UI.set_ink(_recruit_price_amount, Color("ff8a77") if shortage > 0 else IVORY)
 	ResourceTooltip.set_shortages(_recruit_price, {"gold": shortage})
 
 	if _full_redirect:
@@ -383,12 +383,12 @@ func present_candidate(snapshot: Dictionary, hero_id: String) -> void:
 func _build_talent_row(key: String) -> void:
 	var row := HBoxContainer.new()
 	row.name = "TalentRow_" + key
-	row.add_theme_constant_override("separation", 8)
+	UI.set_spacing(row, 8)
 
 	var caption := Label.new()
 	UI.set_copy(caption, TALENT_NAMES[key])
 	caption.theme_type_variation = "CaptionLabel"
-	caption.add_theme_color_override("font_color", SAND)
+	UI.set_ink(caption, SAND)
 	caption.custom_minimum_size = Vector2(36, 0)
 	row.add_child(caption)
 
@@ -423,7 +423,7 @@ func _update_talent_rows(talent: Dictionary, same_hero: bool) -> void:
 		bar.set_meta("multiplier", multiplier)
 		bar.queue_redraw()
 		UI.set_copy(readout, GameText.camp_ui("camp_recruit_dossier.update_talent_rows.readout_text") if is_equal_approx(multiplier, 1.0) else "%+.0f%%" % ((multiplier - 1.0) * 100.0))
-		readout.add_theme_color_override("font_color", _talent_color(multiplier))
+		UI.set_ink(readout, _talent_color(multiplier))
 		if same_hero and motion_enabled and is_visible_in_tree():
 			row.modulate = Color(1.32, 1.18, 0.72, 1.0)
 			var tween := UIMotion.restart_tween(row).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)

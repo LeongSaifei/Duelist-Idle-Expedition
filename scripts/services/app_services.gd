@@ -14,6 +14,7 @@ var actions: ActionRegistry
 var notifications: NotificationService
 var logger: GameLogger
 var workers: WorkerService
+var _engine_logger_bridge: EngineLoggerBridge
 
 static var _test_scopes: Array[AppServices] = []
 
@@ -26,7 +27,30 @@ func _init() -> void:
 	actions = ActionRegistry.new(bus)
 	notifications = NotificationService.new(bus)
 	logger = GameLogger.new(bus)
-	workers = WorkerService.new()
+	workers = WorkerService.new(logger)
+
+
+func attach_engine_logger() -> bool:
+	if _engine_logger_bridge == null:
+		_engine_logger_bridge = EngineLoggerBridge.new(logger)
+	return _engine_logger_bridge.attach()
+
+
+func detach_engine_logger() -> void:
+	if _engine_logger_bridge != null:
+		_engine_logger_bridge.detach()
+		_engine_logger_bridge = null
+
+
+func enable_session_logging(dir_path := "user://logs") -> Error:
+	if logger == null:
+		return ERR_UNAVAILABLE
+	var err := logger.enable_file_logging(dir_path)
+	if err == OK:
+		var dump_path := dir_path.path_join("last_error_bundle.json")
+		logger.auto_error_callback = func(trigger_entry: Dictionary) -> void:
+			export_diagnostic_bundle(dump_path, {"trigger": "auto_error", "error_event": trigger_entry})
+	return err
 
 
 static func install(root_node: Node, services: AppServices) -> void:
@@ -89,19 +113,22 @@ func export_diagnostic_bundle(path: String, extra: Dictionary = {}) -> Error:
 		"registered_pages": pages.keys() if pages != null else [],
 		"action_domains": actions.registered_domains() if actions != null else {},
 		"recent_notifications": notifications.history(24) if notifications != null else [],
+		"engine_logger_attached": _engine_logger_bridge != null and _engine_logger_bridge.is_attached(),
+		"save_version": preload("res://scripts/services/save_format.gd").CURRENT_VERSION,
 	}
 	ctx.merge(extra, true)
 	return logger.export_diagnostic_json(path, ctx)
 
 
 func dispose() -> void:
+	detach_engine_logger()
 	if workers != null:
 		workers.dispose()
 	if notifications != null:
 		notifications.clear_presenters()
 		notifications.clear_history()
 	if logger != null:
-		logger.clear()
+		logger.dispose()
 	if pages != null:
 		pages.clear()
 	if input != null:

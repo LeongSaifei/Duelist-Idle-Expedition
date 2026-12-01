@@ -175,35 +175,33 @@ func _build_washi_note() -> void:
 	_note_panel.name = "WashiAppraisalNote"
 	_note_panel.visible = false
 	_note_panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	_note_panel.add_theme_stylebox_override("panel", UI.padded_ornament("f6eedb", "d8caa8", 13.0, 9.0, "panel", false, "washi_inlay"))
+	UI.set_panel_style(_note_panel, UI.padded_ornament("f6eedb", "d8caa8", 13.0, 9.0, "panel", false, "washi_inlay"))
 	_note_panel.draw.connect(_draw_note_surface)
 	add_child(_note_panel)
 
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 5)
+	UI.set_spacing(col, 5)
 	_note_panel.add_child(col)
 
 	# Row 1: Title + Owned count + Bamboo Quantity Tallies
 	var hdr := HBoxContainer.new()
-	hdr.add_theme_constant_override("separation", 8)
+	UI.set_spacing(hdr, 8)
 	col.add_child(hdr)
 
 	_note_title = Label.new()
 	_note_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_note_title.clip_text = true
-	Typography.apply(_note_title, &"heading")
-	_note_title.add_theme_font_size_override("font_size", 14)
-	_note_title.add_theme_color_override("font_color", UI.INK)
+	Typography.apply(_note_title, &"heading", 14)
+	UI.set_ink(_note_title, UI.INK)
 	hdr.add_child(_note_title)
 
 	_note_owned = Label.new()
-	Typography.apply(_note_owned, &"caption")
-	_note_owned.add_theme_font_size_override("font_size", 11)
-	_note_owned.add_theme_color_override("font_color", UI.MUTED)
+	Typography.apply(_note_owned, &"caption", 11)
+	UI.set_ink(_note_owned, UI.MUTED)
 	hdr.add_child(_note_owned)
 
 	_note_qty_row = HBoxContainer.new()
-	_note_qty_row.add_theme_constant_override("separation", 4)
+	UI.set_spacing(_note_qty_row, 4)
 	hdr.add_child(_note_qty_row)
 
 	# Row 2: Single concise hand-copied description with inline resource icons
@@ -222,7 +220,7 @@ func _build_washi_note() -> void:
 
 	# Row 3: Shortage/Block reason (left) + Tactile Carved Seal Button (right)
 	var foot := HBoxContainer.new()
-	foot.add_theme_constant_override("separation", 8)
+	UI.set_spacing(foot, 8)
 	col.add_child(foot)
 
 	_note_reason = ResourceText.description_label("", Color("a83b28"), 11)

@@ -6,7 +6,7 @@ const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
-const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+const CampNpcs = preload("res://scripts/contracts/camp_npc_catalog_view.gd")
 const NpcPortrait = preload("res://scripts/views/camp/camp_npc_portrait.gd")
 const Habitat = preload("res://scripts/views/codex/codex_habitat.gd")
 const STOCK = preload("res://assets/ui/materials/floating_card_stock.gdshader")
@@ -97,7 +97,7 @@ func _init() -> void:
 	# 零外描边手工和纸卡托
 	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	paper.material = stock_material
-	paper.add_theme_stylebox_override("panel", UI.make_box(UI.PAPER_BASE, Color.TRANSPARENT, 2))
+	UI.set_panel_style(paper, UI.make_box(UI.PAPER_BASE, Color.TRANSPARENT, 2))
 	surface.add_child(paper)
 
 	# 个体变奏木版画栖境底板（整数网格 NEAREST）
@@ -138,8 +138,7 @@ func _init() -> void:
 	# 极简手书墨印小签（仅用于「遇」「待募」「未启」等轻量提示）
 	state_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	state_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	Typography.apply(state_label, &"caption")
-	state_label.add_theme_font_size_override("font_size", 10)
+	Typography.apply(state_label, &"caption", 10)
 	state_tag.add_child(state_label)
 	state_tag.hide()
 	surface.add_child(state_tag)
@@ -150,7 +149,7 @@ func _init() -> void:
 	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	caption.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	Typography.apply(caption, &"caption")
-	caption.add_theme_color_override("font_color", UI.INK)
+	UI.set_ink(caption, UI.INK)
 	surface.add_child(caption)
 
 	selected_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -160,7 +159,7 @@ func _init() -> void:
 
 	focus_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var focus_style := UI.make_box(Color.TRANSPARENT, UI.SEAL, 2, 2)
-	focus_frame.add_theme_stylebox_override("panel", focus_style)
+	UI.set_panel_style(focus_frame, focus_style)
 	focus_frame.hide()
 	surface.add_child(focus_frame)
 
@@ -218,7 +217,7 @@ func configure(library: RefCounted, id: String, volume: String, title_text: Stri
 	# 未识只落极轻的汉字拓号（〇柒），彻底杜绝 8 张卡反复写「未识」的啰嗦
 	UI.set_copy(caption, format_cn_serial(plate_index) if masked else title_text)
 	var cap_col := Color("a59882") if masked else (UI.MUTED if is_upcoming else UI.INK)
-	caption.add_theme_color_override("font_color", cap_col)
+	UI.set_ink(caption, cap_col)
 
 	match state:
 		"unseen":
@@ -303,7 +302,7 @@ func _apply_paper_tone() -> void:
 		tone = Color("fbf3df")
 	else:
 		tone = Color("f8f1e0")
-	paper.add_theme_stylebox_override("panel", UI.make_box(tone, Color.TRANSPARENT, 2))
+	UI.set_panel_style(paper, UI.make_box(tone, Color.TRANSPARENT, 2))
 
 
 func set_selected(value: bool) -> void:
@@ -371,7 +370,7 @@ func _clear_tag() -> void:
 
 func _set_tag(text: String, bg: String, fg: String) -> void:
 	UI.set_copy(state_label, text)
-	state_label.add_theme_color_override("font_color", Color(fg))
+	UI.set_ink(state_label, Color(fg))
 	var style := UI.flat_box({
 		"bg_color": Color(bg, 0.88),
 		"corner_radius_top_left": 2, "corner_radius_top_right": 2,
@@ -381,7 +380,7 @@ func _set_tag(text: String, bg: String, fg: String) -> void:
 		"content_margin_top": 0,
 		"content_margin_bottom": 1,
 	})
-	state_tag.add_theme_stylebox_override("panel", style)
+	UI.set_panel_style(state_tag, style)
 	state_tag.visible = not text.is_empty()
 
 

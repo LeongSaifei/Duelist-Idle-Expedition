@@ -164,5 +164,16 @@
 	"forge_oil.banner_hover_swap": "换涂%s",
 	"forge_oil.banner_apply": "[[term:VERBS/apply_oil]][[term:FORGE_STATIONS/oils]]",
 	"forge_oil.banner_brew_apply": "现煮并[[term:VERBS/apply_oil]]",
-	"forge_oil.banner_shortage": "材料不足"
+	"forge_oil.banner_shortage": "材料不足",
+	"forge_scroll.max_seal": "极",
+	"forge_scroll.stage_chars": "壹,贰,叁,肆,极",
+	"weapon_forge_art.kw.bulwark": "重卫,禁卫,重骑",
+	"weapon_forge_art.kw.paladin": "誓卫,十字军,审判",
+	"weapon_forge_art.kw.commander": "统帅,执旗",
+	"weapon_forge_art.kw.musketeer": "火炮,投弹,纵火",
+	"weapon_forge_art.kw.archer": "射,弓,狙,弩,标枪",
+	"weapon_forge_art.kw.duelist": "决斗",
+	"weapon_forge_art.kw.assassin": "刺,忍",
+	"weapon_forge_art.kw.sorcerer": "法,术,医,药",
+	"weapon_forge_art.kw.samurai": "狂,武,战将,剑,破军,浪人,拳,禅"
 }

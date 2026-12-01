@@ -117,7 +117,7 @@ class HeroTile extends PanelContainer:
 
 		var col := VBoxContainer.new()
 		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		col.add_theme_constant_override("separation", 2)
+		UI.set_spacing(col, 2)
 		add_child(col)
 
 		# 顶行：左上等级 + 右上费用
@@ -138,9 +138,8 @@ class HeroTile extends PanelContainer:
 
 		var cost_lbl := Label.new()
 		cost_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		UI.Typography.apply(cost_lbl, &"caption")
-		cost_lbl.add_theme_font_size_override("font_size", 11)
-		cost_lbl.add_theme_color_override("font_color", Color("8a5d22"))
+		UI.Typography.apply(cost_lbl, &"caption", 11)
+		UI.set_ink(cost_lbl, Color("8a5d22"))
 		UI.set_copy(cost_lbl, GameText.battle_ui("expedition_dual_roster.init.cost_lbl_text") % int(entry.get("cost", 1)))
 		top_row.add_child(cost_lbl)
 
@@ -175,18 +174,16 @@ class HeroTile extends PanelContainer:
 		name_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		name_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		UI.Typography.apply(name_lbl, &"heading")
-		name_lbl.add_theme_font_size_override("font_size", 12)
-		name_lbl.add_theme_color_override("font_color", UI.INK)
+		UI.Typography.apply(name_lbl, &"heading", 12)
+		UI.set_ink(name_lbl, UI.INK)
 		UI.set_copy(name_lbl, String(entry.get("name", hero_id)))
 		col.add_child(name_lbl)
 
 		var job_lbl := Label.new()
 		job_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		job_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		UI.Typography.apply(job_lbl, &"caption")
-		job_lbl.add_theme_font_size_override("font_size", 11)
-		job_lbl.add_theme_color_override("font_color", UI.MUTED)
+		UI.Typography.apply(job_lbl, &"caption", 11)
+		UI.set_ink(job_lbl, UI.MUTED)
 		UI.set_copy(job_lbl, String(entry.get("job", "")))
 		col.add_child(job_lbl)
 
@@ -416,7 +413,7 @@ func _build() -> void:
 	sheet_pad.content_margin_right = 28.0
 	sheet_pad.content_margin_top = 18.0
 	sheet_pad.content_margin_bottom = 18.0
-	scroll_panel.add_theme_stylebox_override("panel", sheet_pad)
+	UI.set_panel_style(scroll_panel, sheet_pad)
 	scroll_panel.draw.connect(func():
 		var s := scroll_panel.size
 		if s.x < 40.0 or s.y < 40.0:
@@ -442,19 +439,18 @@ func _build() -> void:
 	center.add_child(scroll_panel)
 
 	var root_col := VBoxContainer.new()
-	root_col.add_theme_constant_override("separation", 12)
+	UI.set_spacing(root_col, 12)
 	scroll_panel.add_child(root_col)
 
 	# 1. 极简卷首：标题 + 拖拽提示 + 反馈轻字 + 唯一轻巧「甲↔乙」互换 + 静默自动保存提示（无「完成」键）
 	var head_row := HBoxContainer.new()
-	head_row.add_theme_constant_override("separation", 10)
+	UI.set_spacing(head_row, 10)
 	root_col.add_child(head_row)
 
 	var title_lbl := Label.new()
 	UI.set_copy(title_lbl, GameText.battle_ui("expedition_formation_presenter.build_team_picker.roster_pack"))
-	UI.Typography.apply(title_lbl, &"display")
-	title_lbl.add_theme_font_size_override("font_size", 19)
-	title_lbl.add_theme_color_override("font_color", UI.INK)
+	UI.Typography.apply(title_lbl, &"display", 19)
+	UI.set_ink(title_lbl, UI.INK)
 	head_row.add_child(title_lbl)
 
 	var head_sp := Control.new()
@@ -464,9 +460,8 @@ func _build() -> void:
 	feedback_label = Label.new()
 	feedback_label.visible = false
 	feedback_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	UI.Typography.apply(feedback_label, &"caption")
-	feedback_label.add_theme_font_size_override("font_size", 11)
-	feedback_label.add_theme_color_override("font_color", UI.SEAL)
+	UI.Typography.apply(feedback_label, &"caption", 11)
+	UI.set_ink(feedback_label, UI.SEAL)
 	head_row.add_child(feedback_label)
 
 	swap_button = Button.new()
@@ -475,8 +470,7 @@ func _build() -> void:
 	swap_button.custom_minimum_size = Vector2(82, 26)
 	swap_button.focus_mode = Control.FOCUS_NONE
 	swap_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	UI.Typography.apply(swap_button, &"caption")
-	swap_button.add_theme_font_size_override("font_size", 11)
+	UI.Typography.apply(swap_button, &"caption", 11)
 	for st in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
 		swap_button.add_theme_color_override(st, Color("f6ebd2"))
 	var sw_norm := UI.flat_box({
@@ -521,7 +515,7 @@ func _build() -> void:
 
 	# 2. 中部：左「朱红甲队营」 | 右「靛蓝乙队营」并行并列
 	var camps_row := HBoxContainer.new()
-	camps_row.add_theme_constant_override("separation", 14)
+	UI.set_spacing(camps_row, 14)
 	camps_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	root_col.add_child(camps_row)
 
@@ -548,7 +542,7 @@ func _build() -> void:
 			"content_margin_top": 10,
 			"content_margin_bottom": 16,
 		})
-		camp.add_theme_stylebox_override("panel", cbox)
+		UI.set_panel_style(camp, cbox)
 		var team_i := t_idx
 		camp.draw.connect(func():
 			var cs := camp.size
@@ -562,11 +556,11 @@ func _build() -> void:
 		camp_panels.append(camp)
 
 		var ccol := VBoxContainer.new()
-		ccol.add_theme_constant_override("separation", 10)
+		UI.set_spacing(ccol, 10)
 		camp.add_child(ccol)
 
 		var chead := HBoxContainer.new()
-		chead.add_theme_constant_override("separation", 6)
+		UI.set_spacing(chead, 6)
 		ccol.add_child(chead)
 
 		var banner := Button.new()
@@ -575,8 +569,7 @@ func _build() -> void:
 		banner.toggle_mode = true
 		banner.button_group = banner_group
 		banner.accessibility_name = Glossary.team_name(t_idx)
-		UI.Typography.apply(banner, &"heading")
-		banner.add_theme_font_size_override("font_size", 14)
+		UI.Typography.apply(banner, &"heading", 14)
 		for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
 			banner.add_theme_color_override(state, TEAM_COLORS[t_idx])
 		var normal := UI.make_box(Color.TRANSPARENT, Color.TRANSPARENT, 3, 0, 3.0, 2.0)
@@ -598,15 +591,14 @@ func _build() -> void:
 		var meta := HBoxContainer.new()
 		meta.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		meta.alignment = BoxContainer.ALIGNMENT_END
-		meta.add_theme_constant_override("separation", 10)
+		UI.set_spacing(meta, 10)
 		chead.add_child(meta)
 		var labels: Array[Label] = []
 		for i in 3:
 			var label := Label.new()
 			label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			UI.Typography.apply(label, &"caption")
-			label.add_theme_font_size_override("font_size", 11)
-			label.add_theme_color_override("font_color", Color("5c4d3b"))
+			UI.Typography.apply(label, &"caption", 11)
+			UI.set_ink(label, Color("5c4d3b"))
 			meta.add_child(label)
 			labels.append(label)
 		camp_meta_labels.append(labels)
@@ -614,7 +606,7 @@ func _build() -> void:
 		var slots_row := HBoxContainer.new()
 		slots_row.name = "CampSlots_%d" % t_idx
 		slots_row.alignment = BoxContainer.ALIGNMENT_CENTER
-		slots_row.add_theme_constant_override("separation", 7)
+		UI.set_spacing(slots_row, 7)
 		ccol.add_child(slots_row)
 		camp_slots_rows.append(slots_row)
 
@@ -652,7 +644,7 @@ func _build() -> void:
 		"content_margin_top": 10,
 		"content_margin_bottom": 10,
 	})
-	res_zone.add_theme_stylebox_override("panel", rbox)
+	UI.set_panel_style(res_zone, rbox)
 	res_zone.draw.connect(func():
 		var rs := res_zone.size
 		if rs.x > 16.0 and rs.y > 16.0:
@@ -661,24 +653,22 @@ func _build() -> void:
 	reserve_panel = res_zone
 
 	var rcol := VBoxContainer.new()
-	rcol.add_theme_constant_override("separation", 8)
+	UI.set_spacing(rcol, 8)
 	res_zone.add_child(rcol)
 
 	var rhead := HBoxContainer.new()
-	rhead.add_theme_constant_override("separation", 10)
+	UI.set_spacing(rhead, 10)
 	rcol.add_child(rhead)
 
 	var rtitle := Label.new()
 	UI.set_copy(rtitle, Glossary.RESERVE_SEAT)
-	UI.Typography.apply(rtitle, &"heading")
-	rtitle.add_theme_font_size_override("font_size", 13)
-	rtitle.add_theme_color_override("font_color", UI.INK)
+	UI.Typography.apply(rtitle, &"heading", 13)
+	UI.set_ink(rtitle, UI.INK)
 	rhead.add_child(rtitle)
 
 	reserve_count_label = Label.new()
-	UI.Typography.apply(reserve_count_label, &"caption")
-	reserve_count_label.add_theme_font_size_override("font_size", 11)
-	reserve_count_label.add_theme_color_override("font_color", UI.MUTED)
+	UI.Typography.apply(reserve_count_label, &"caption", 11)
+	UI.set_ink(reserve_count_label, UI.MUTED)
 	rhead.add_child(reserve_count_label)
 
 	var rsp := Control.new()
@@ -687,9 +677,8 @@ func _build() -> void:
 
 	inspect_strip_label = Label.new()
 	UI.set_copy(inspect_strip_label, "")
-	UI.Typography.apply(inspect_strip_label, &"caption")
-	inspect_strip_label.add_theme_font_size_override("font_size", 11)
-	inspect_strip_label.add_theme_color_override("font_color", Color("66543f"))
+	UI.Typography.apply(inspect_strip_label, &"caption", 11)
+	UI.set_ink(inspect_strip_label, Color("66543f"))
 	rhead.add_child(inspect_strip_label)
 
 	reserve_scroller = ScrollContainer.new()
@@ -700,7 +689,7 @@ func _build() -> void:
 
 	reserve_row = HBoxContainer.new()
 	reserve_row.name = "DualReserveRow"
-	reserve_row.add_theme_constant_override("separation", 8)
+	UI.set_spacing(reserve_row, 8)
 	reserve_scroller.add_child(reserve_row)
 
 	reserve_empty_label = Label.new()
@@ -709,7 +698,7 @@ func _build() -> void:
 	reserve_empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	reserve_empty_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	UI.Typography.apply(reserve_empty_label, &"caption")
-	reserve_empty_label.add_theme_color_override("font_color", UI.MUTED)
+	UI.set_ink(reserve_empty_label, UI.MUTED)
 	reserve_empty_label.visible = false
 	rcol.add_child(reserve_empty_label)
 

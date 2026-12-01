@@ -6,7 +6,7 @@ const GameText = preload("res://scripts/contracts/game_text.gd")
 ## Procedural pixel-art CanvasItem renderer for CampVillagers (residents, commuters, pets, watchman, effects, speech bubbles).
 ## Stateless static renderer operating on host: Control (zero RefCounted back-references).
 
-const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+const CampNpcs = preload("res://scripts/contracts/camp_npc_catalog_view.gd")
 const INK = CampVillagersSpecs.INK
 const SKIN = CampVillagersSpecs.SKIN
 const SKIN_WARM = CampVillagersSpecs.SKIN_WARM

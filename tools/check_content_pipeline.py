@@ -163,12 +163,133 @@ def validate_repo(root: Path = ROOT) -> tuple[list[str], dict[str, int]]:
         if isinstance(waves, str) and waves not in wave_ids:
             errors.append(f"{rel}: unknown waves '{waves}' (not in data/expedition/waves.json)")
 
+    # 4. Validate data/camp_forage.json (daily limits, wood_finds, fish_pool)
+    forage_path = data / "camp_forage.json"
+    forage_count = 0
+    if forage_path.is_file():
+        forage = json.loads(forage_path.read_text(encoding="utf-8"))
+        valid_rarities = {"common", "uncommon", "rare", "epic", "legendary"}
+        valid_trees = {"bamboo", "cherry", "ginkgo", "maple"}
+        valid_weather = {"clear", "fog", "rain", "snow", "storm"}
+        valid_times = {"dawn", "day", "dusk", "night"}
+        for lim_k, lim_v in forage.get("daily_limits", {}).items():
+            if not isinstance(lim_v, (int, float)) or lim_v <= 0:
+                errors.append(f"camp_forage.json:daily_limits.{lim_k} must be > 0 (got {lim_v!r})")
+        seen_forage_ids: set[str] = set()
+        for idx, wf in enumerate(forage.get("wood_finds", [])):
+            forage_count += 1
+            wid = str(wf.get("id", ""))
+            if not wid:
+                errors.append(f"camp_forage.json:wood_finds[{idx}] missing id")
+            elif wid in seen_forage_ids:
+                errors.append(f"camp_forage.json:wood_finds[{idx}] duplicate id '{wid}'")
+            seen_forage_ids.add(wid)
+            if wf.get("rarity") not in valid_rarities:
+                errors.append(f"camp_forage.json:wood_finds.{wid} invalid rarity {wf.get('rarity')!r}")
+            bad_seasons = [s for s in wf.get("seasons", []) if s not in (0, 1, 2, 3)]
+            if bad_seasons:
+                errors.append(f"camp_forage.json:wood_finds.{wid} invalid seasons {bad_seasons}")
+            trees = wf.get("trees", [])
+            if not trees or any(t not in valid_trees for t in trees):
+                errors.append(f"camp_forage.json:wood_finds.{wid} invalid trees {trees!r}")
+        for idx, fish in enumerate(forage.get("fish_pool", [])):
+            forage_count += 1
+            fid = str(fish.get("id", ""))
+            if not fid:
+                errors.append(f"camp_forage.json:fish_pool[{idx}] missing id")
+            elif fid in seen_forage_ids:
+                errors.append(f"camp_forage.json:fish_pool[{idx}] duplicate id '{fid}'")
+            seen_forage_ids.add(fid)
+            if fish.get("rarity") not in valid_rarities:
+                errors.append(f"camp_forage.json:fish_pool.{fid} invalid rarity {fish.get('rarity')!r}")
+            if not isinstance(fish.get("weight"), (int, float)) or fish["weight"] <= 0:
+                errors.append(f"camp_forage.json:fish_pool.{fid} weight must be > 0")
+            if not isinstance(fish.get("gold_mult"), (int, float)) or fish["gold_mult"] <= 0:
+                errors.append(f"camp_forage.json:fish_pool.{fid} gold_mult must be > 0")
+            bad_seasons = [s for s in fish.get("seasons", []) if s not in (0, 1, 2, 3)]
+            if bad_seasons:
+                errors.append(f"camp_forage.json:fish_pool.{fid} invalid seasons {bad_seasons}")
+            bad_weather = [w for w in fish.get("weather", []) if w not in valid_weather]
+            if bad_weather:
+                errors.append(f"camp_forage.json:fish_pool.{fid} invalid weather {bad_weather}")
+            bad_times = [t for t in fish.get("time", []) if t not in valid_times]
+            if bad_times:
+                errors.append(f"camp_forage.json:fish_pool.{fid} invalid time {bad_times}")
+
+    # 5. Validate data/expedition/drops.json against characters.json and bag_shop.json
+    drops_path = data / "expedition" / "drops.json"
+    drop_enemy_count = 0
+    if drops_path.is_file():
+        chars_raw = json.loads((data / "characters.json").read_text(encoding="utf-8"))
+        char_ids = set(chars_raw.keys()) if isinstance(chars_raw, dict) else {
+            row["id"] for row in chars_raw if isinstance(row, dict) and "id" in row
+        }
+        drops = json.loads(drops_path.read_text(encoding="utf-8"))
+
+        def _check_drop_entry(entry: dict, ctx: str) -> None:
+            if not isinstance(entry, dict):
+                errors.append(f"drops.json:{ctx} must be an object")
+                return
+            iid = str(entry.get("item_id", ""))
+            if not iid or iid not in item_ids:
+                errors.append(f"drops.json:{ctx}.item_id '{iid}' not found in data/bag_shop.json")
+            if "chance_bp" in entry:
+                cbp = entry["chance_bp"]
+                if not isinstance(cbp, int) or cbp < 0 or cbp > 10000:
+                    errors.append(f"drops.json:{ctx}.chance_bp out of [0, 10000]: {cbp!r}")
+            if "weight" in entry:
+                w = entry["weight"]
+                if not isinstance(w, (int, float)) or w <= 0:
+                    errors.append(f"drops.json:{ctx}.weight must be > 0: {w!r}")
+            qmin = entry.get("qty_min", 1)
+            qmax = entry.get("qty_max", qmin)
+            if not isinstance(qmin, int) or not isinstance(qmax, int) or qmin < 1 or qmax < qmin:
+                errors.append(f"drops.json:{ctx} invalid qty range [{qmin!r}, {qmax!r}]")
+
+        for bucket in ("normal_enemies", "bosses"):
+            table = drops.get(bucket, {})
+            if not isinstance(table, dict):
+                errors.append(f"drops.json:{bucket} must be an object")
+                continue
+            for enemy_id, slots in table.items():
+                drop_enemy_count += 1
+                if enemy_id not in char_ids:
+                    errors.append(f"drops.json:{bucket}.{enemy_id} not found in data/characters.json")
+                if isinstance(slots, dict):
+                    for slot_name, slot_entry in slots.items():
+                        _check_drop_entry(slot_entry, f"{bucket}.{enemy_id}.{slot_name}")
+
+        for pool_name in ("regional", "common", "boss_usables"):
+            pool = drops.get(pool_name, {})
+            if not isinstance(pool, dict):
+                continue
+            any_bp = pool.get("any_drop_chance_bp")
+            if any_bp is not None and (not isinstance(any_bp, int) or any_bp < 0 or any_bp > 10000):
+                errors.append(f"drops.json:{pool_name}.any_drop_chance_bp out of [0, 10000]: {any_bp!r}")
+            if pool_name == "regional":
+                seen_regions: set[int] = set()
+                for ridx, reg in enumerate(pool.get("regions", [])):
+                    rnum = reg.get("region")
+                    if not isinstance(rnum, int) or rnum < 0:
+                        errors.append(f"drops.json:regional.regions[{ridx}] invalid region {rnum!r}")
+                    elif rnum in seen_regions:
+                        errors.append(f"drops.json:regional duplicate region {rnum}")
+                    else:
+                        seen_regions.add(rnum)
+                    for eidx, entry in enumerate(reg.get("entries", [])):
+                        _check_drop_entry(entry, f"regional.region_{rnum}.entries[{eidx}]")
+            else:
+                for eidx, entry in enumerate(pool.get("entries", [])):
+                    _check_drop_entry(entry, f"{pool_name}.entries[{eidx}]")
+
     stats = {
         "npcs": len(npc_ids),
         "occasions": len(occasion_ids),
         "copy_files": len(copy_files),
         "copy_strings": copy_string_count,
         "stages": len(stage_files),
+        "forage_entries": forage_count,
+        "drop_enemies": drop_enemy_count,
     }
     return errors, stats
 
@@ -185,7 +306,8 @@ def main() -> int:
     print(
         f"CONTENT PIPELINE OK: {stats['npcs']} NPCs, {stats['occasions']} occasions, "
         f"{stats['copy_files']} copy tables ({stats['copy_strings']} strings), "
-        f"{stats['stages']} stages verified."
+        f"{stats['stages']} stages, {stats['forage_entries']} forage entries, "
+        f"{stats['drop_enemies']} drop tables verified."
     )
     return 0
 

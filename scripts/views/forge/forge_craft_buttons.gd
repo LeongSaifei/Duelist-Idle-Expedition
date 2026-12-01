@@ -244,8 +244,7 @@ static func _apply(btn: Button, kind: String, pad_x: float, pad_y: float, active
 
 
 static func style_forge_seal(btn: Button, minimum_size := Vector2(168, 40)) -> void:
-	Typography.apply(btn, &"heading")
-	btn.add_theme_font_size_override("font_size", 15)
+	Typography.apply(btn, &"heading", 15)
 	_apply(btn, "forge_seal", 22.0, 7.0, false, Color("a83928"), false, 9.0)
 	btn.add_theme_color_override("font_color", Color("fdf3df"))
 	btn.add_theme_color_override("font_hover_color", Color("fff9ec"))
@@ -255,8 +254,7 @@ static func style_forge_seal(btn: Button, minimum_size := Vector2(168, 40)) -> v
 
 
 static func style_folio_tab(btn: Button, active: bool) -> void:
-	Typography.apply(btn, &"heading")
-	btn.add_theme_font_size_override("font_size", 13)
+	Typography.apply(btn, &"heading", 13)
 	_apply(btn, "folio_tab", 18.0, 6.0, active)
 	btn.add_theme_color_override("font_color", Color("34291f") if active else Color("d8c5a5"))
 	btn.add_theme_color_override("font_hover_color", Color("34291f") if active else Color("f9e9c8"))
@@ -265,8 +263,7 @@ static func style_folio_tab(btn: Button, active: bool) -> void:
 
 
 static func style_medallion_tile(btn: Button, selected: bool, accent := Color("a83928"), equipped := false) -> void:
-	Typography.apply(btn, &"heading")
-	btn.add_theme_font_size_override("font_size", 12)
+	Typography.apply(btn, &"heading", 12)
 	_apply(btn, "medallion_tile", 8.0, 7.0, selected, accent, equipped)
 	btn.add_theme_color_override("font_color", Color("2d2118") if selected else Color("4d3d2e"))
 	btn.add_theme_color_override("font_hover_color", Color("2d2118"))
@@ -283,16 +280,14 @@ static func style_hero_slip(btn: Button, equipped: bool, locked := false) -> voi
 
 
 static func style_crucible_well(btn: Button, active: bool, accent := Color("c44a32")) -> void:
-	Typography.apply(btn, &"heading")
-	btn.add_theme_font_size_override("font_size", 13)
+	Typography.apply(btn, &"heading", 13)
 	_apply(btn, "crucible_well", 10.0, 8.0, active, accent)
 	btn.add_theme_color_override("font_color", Color("2d2118"))
 	btn.add_theme_color_override("font_hover_color", Color("2d2118"))
 
 
 static func style_swap_glyph(btn: Button) -> void:
-	Typography.apply(btn, &"heading")
-	btn.add_theme_font_size_override("font_size", 15)
+	Typography.apply(btn, &"heading", 15)
 	_apply(btn, "swap_glyph", 6.0, 4.0)
 	btn.add_theme_color_override("font_color", Color("7a5a3a"))
 	btn.add_theme_color_override("font_hover_color", Color("a83928"))
@@ -336,8 +331,7 @@ static func style_salvage(btn: Button, armed: bool) -> void:
 
 
 static func style_quiet_salvage(btn: Button, armed: bool) -> void:
-	Typography.apply(btn, &"caption")
-	btn.add_theme_font_size_override("font_size", 11)
+	Typography.apply(btn, &"caption", 11)
 	_apply(btn, "quiet_salvage", 8.0, 5.0, armed)
 	btn.add_theme_color_override("font_color", Color("fdf3df") if armed else Color("c9b393"))
 	btn.add_theme_color_override("font_hover_color", Color("fff9ec") if armed else Color("f2cb8c"))

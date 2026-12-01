@@ -76,12 +76,12 @@ func _draw_slip_chrome() -> void:
 
 func _build() -> void:
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 7)
+	UI.set_spacing(col, 7)
 	add_child(col)
 
 	var head := HBoxContainer.new()
 	head.set_meta("ui_text_icon_row", false)
-	head.add_theme_constant_override("separation", 7)
+	UI.set_spacing(head, 7)
 	col.add_child(head)
 
 	team_icon = UI.texture_rect(UIIcons.team_banner(0, 20), 20)
@@ -89,9 +89,8 @@ func _build() -> void:
 	head.add_child(team_icon)
 
 	title_label = Label.new()
-	UI.Typography.apply(title_label, &"heading")
-	title_label.add_theme_font_size_override("font_size", 13)
-	title_label.add_theme_color_override("font_color", UI.INK)
+	UI.Typography.apply(title_label, &"heading", 13)
+	UI.set_ink(title_label, UI.INK)
 	head.add_child(title_label)
 
 	var sp := Control.new()
@@ -106,10 +105,9 @@ func _build() -> void:
 	forge_link_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	forge_link_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	forge_link_button.custom_minimum_size = Vector2(0, 24)
-	UI.Typography.apply(forge_link_button, &"caption")
-	forge_link_button.add_theme_font_size_override("font_size", 11)
+	UI.Typography.apply(forge_link_button, &"caption", 11)
 	var ink := Color("6b563c")
-	forge_link_button.add_theme_color_override("font_color", ink)
+	UI.set_ink(forge_link_button, ink)
 	forge_link_button.add_theme_color_override("font_hover_color", ink)
 	forge_link_button.add_theme_color_override("font_pressed_color", UI.SEAL)
 	var transparent := UI.make_box(Color.TRANSPARENT, Color.TRANSPARENT, 2, 0, 6)
@@ -131,7 +129,7 @@ func _build() -> void:
 
 	rows_box = VBoxContainer.new()
 	rows_box.name = "OilSlipRows"
-	rows_box.add_theme_constant_override("separation", 5)
+	UI.set_spacing(rows_box, 5)
 	col.add_child(rows_box)
 
 
@@ -144,7 +142,7 @@ func present(forge_snap: Dictionary, selected_team: int) -> void:
 	team_icon.texture = UIIcons.team_banner(_selected_team, 20)
 	var tname := Glossary.team_name(_selected_team)
 	UI.set_copy(title_label, GameText.battle_ui("expedition_oil_popover.present.title_label_text") % tname)
-	title_label.add_theme_color_override("font_color", TEAM_COLORS[_selected_team])
+	UI.set_ink(title_label, TEAM_COLORS[_selected_team])
 
 	var team_oils: Array = forge_snap.get("team_oils", [])
 	var cur: Dictionary = team_oils[_selected_team] if _selected_team < team_oils.size() else {}
@@ -218,7 +216,7 @@ func _build_oil_row(entry: Dictionary, active_id: String, active_charges: int) -
 	row.offset_right = -8
 	row.offset_top = 4
 	row.offset_bottom = -4
-	row.add_theme_constant_override("separation", 8)
+	UI.set_spacing(row, 8)
 	btn.add_child(row)
 
 	# 左侧专属药瓶木龛（生效中采用深胡桃漆木槽配鎏金底沿托起釉彩药瓶，可涂抹用暖杉木槽，未持有自然退隐）
@@ -235,7 +233,7 @@ func _build_oil_row(entry: Dictionary, active_id: String, active_charges: int) -
 		"content_margin_right": 4,
 		"content_margin_bottom": 4,
 	})
-	flask_wrap.add_theme_stylebox_override("panel", fbox)
+	UI.set_panel_style(flask_wrap, fbox)
 	flask_wrap.draw.connect(func():
 		var fs := flask_wrap.size
 		if is_active:
@@ -260,12 +258,12 @@ func _build_oil_row(entry: Dictionary, active_id: String, active_charges: int) -
 	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	info.add_theme_constant_override("separation", 1)
+	UI.set_spacing(info, 1)
 	row.add_child(info)
 
 	var name_line := HBoxContainer.new()
 	name_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	name_line.add_theme_constant_override("separation", 6)
+	UI.set_spacing(name_line, 6)
 	info.add_child(name_line)
 
 	var name_lbl := Label.new()
@@ -276,7 +274,7 @@ func _build_oil_row(entry: Dictionary, active_id: String, active_charges: int) -
 	name_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	UI.Typography.apply(name_lbl, &"heading")
 	name_lbl.add_theme_font_size_override("font_size", OIL_NAME_FONT_SIZE)
-	name_lbl.add_theme_color_override("font_color", UI.INK if (ok or is_active) else Color("8a7e6e"))
+	UI.set_ink(name_lbl, UI.INK if (ok or is_active) else Color("8a7e6e"))
 	name_line.add_child(name_lbl)
 
 	if is_active or can_replace:
@@ -291,12 +289,12 @@ func _build_oil_row(entry: Dictionary, active_id: String, active_charges: int) -
 		)
 		UI.Typography.apply(mark, &"caption")
 		mark.add_theme_font_size_override("font_size", OIL_NAME_FONT_SIZE)
-		mark.add_theme_color_override("font_color", UI.GREEN if is_active else UI.SEAL)
+		UI.set_ink(mark, UI.GREEN if is_active else UI.SEAL)
 		name_line.add_child(mark)
 
 	var detail_line := HBoxContainer.new()
 	detail_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	detail_line.add_theme_constant_override("separation", 6)
+	UI.set_spacing(detail_line, 6)
 	info.add_child(detail_line)
 
 	var eff_lbl := Label.new()
@@ -308,7 +306,7 @@ func _build_oil_row(entry: Dictionary, active_id: String, active_charges: int) -
 	eff_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	UI.Typography.apply(eff_lbl, &"caption")
 	eff_lbl.add_theme_font_size_override("font_size", OIL_DETAIL_FONT_SIZE)
-	eff_lbl.add_theme_color_override("font_color", UI.MUTED if (ok or is_active) else Color("8b7d68"))
+	UI.set_ink(eff_lbl, UI.MUTED if (ok or is_active) else Color("8b7d68"))
 	detail_line.add_child(eff_lbl)
 
 	var stock_lbl := Label.new()
@@ -319,7 +317,7 @@ func _build_oil_row(entry: Dictionary, active_id: String, active_charges: int) -
 	UI.set_copy(stock_lbl, GameText.battle_ui("expedition_oil_popover.build_oil_row.stock_text") % stock)
 	UI.Typography.apply(stock_lbl, &"caption")
 	stock_lbl.add_theme_font_size_override("font_size", OIL_DETAIL_FONT_SIZE)
-	stock_lbl.add_theme_color_override("font_color", Color("756f65"))
+	UI.set_ink(stock_lbl, Color("756f65"))
 	detail_line.add_child(stock_lbl)
 
 	btn.pressed.connect(func():

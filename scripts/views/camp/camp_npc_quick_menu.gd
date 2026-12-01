@@ -13,7 +13,7 @@ signal veranda_jump_requested(npc_id: String)
 signal cycle_requested(direction: int)
 signal closed
 
-const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+const CampNpcs = preload("res://scripts/contracts/camp_npc_catalog_view.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
 const Artifacts = preload("res://scripts/views/camp/camp_tea_artifacts.gd")
@@ -104,9 +104,8 @@ func _ready() -> void:
 
 	_name_lbl = Label.new()
 	_name_lbl.name = "QuickNpcName"
-	Typography.apply(_name_lbl, &"heading")
-	_name_lbl.add_theme_font_size_override("font_size", 13)
-	_name_lbl.add_theme_color_override("font_color", IVORY)
+	Typography.apply(_name_lbl, &"heading", 13)
+	UI.set_ink(_name_lbl, IVORY)
 	_name_lbl.position = Vector2(22, 9)
 	_name_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tray.add_child(_name_lbl)
@@ -127,7 +126,7 @@ func _ready() -> void:
 	_actions_row = HBoxContainer.new()
 	_actions_row.name = "QuickArtifactsRow"
 	_actions_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	_actions_row.add_theme_constant_override("separation", 4)
+	UI.set_spacing(_actions_row, 4)
 	_tray.add_child(_actions_row)
 
 	_festival_btn = _make_slot("QuickFestivalAction", Vector2(70, 84))

@@ -135,7 +135,7 @@ func use_residence_stage() -> void:
 		"content_margin_right": 1,
 		"content_margin_bottom": 1,
 	})
-	stage.add_theme_stylebox_override("panel", frame)
+	UI.set_panel_style(stage, frame)
 	preview.ground_ratio = 0.80
 	preview.scale_step = 0.25
 	preview.focus_idle_camera = true
@@ -172,7 +172,7 @@ func _ensure_residence_overlays() -> void:
 	demo_badge.offset_top = -22.0
 	demo_badge.offset_right = 140.0
 	demo_badge.offset_bottom = -4.0
-	demo_badge.add_theme_color_override("font_color", Color(0.32, 0.27, 0.21, 0.85))
+	UI.set_ink(demo_badge, Color(0.32, 0.27, 0.21, 0.85))
 	demo_badge.visible = false
 	hud.add_child(demo_badge)
 

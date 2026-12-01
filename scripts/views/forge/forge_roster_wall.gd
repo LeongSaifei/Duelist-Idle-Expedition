@@ -9,7 +9,6 @@ const UIIcons = preload("res://scripts/views/shared/ui_icons.gd")
 const ShopCraftChrome = preload("res://scripts/views/shop_bag/shop_craft_chrome.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
-const Data = preload("res://scripts/models/game_data.gd")
 const CharacterLibrary = preload("res://scripts/views/shared/character_library.gd")
 const ForgeCloseupBase = preload("res://scripts/views/forge/forge_closeup_base.gd")
 
@@ -56,7 +55,7 @@ static func _ensure_lib() -> RefCounted:
 static func hero_portrait(visual_id: String, job_id: String) -> Dictionary:
 	var vid := visual_id
 	if vid.is_empty():
-		var pool: Array = Data.CHARACTERS_BY_JOB.get(job_id, [])
+		var pool: Array = GameCatalogView.CHARACTERS_BY_JOB.get(job_id, [])
 		if not pool.is_empty():
 			vid = String(pool[0])
 		else:

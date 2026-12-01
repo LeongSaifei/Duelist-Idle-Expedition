@@ -6,7 +6,7 @@ extends Control
 ## Shared by 「町街茶亭暖廊」, 「本阵庭院漫步邻里」 and 「图鉴 · 邻里卷」.
 
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
-const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+const CampNpcs = preload("res://scripts/contracts/camp_npc_catalog_view.gd")
 const NpcSprites = preload("res://scripts/views/camp/camp_npc_sprites.gd")
 
 var npc_id := ""

@@ -125,12 +125,12 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	# ── 左页：岁时卷目录（四目墨签 + 零滚动印谱陈列 + 当令速跳页脚） ──
 	left_page = VBoxContainer.new()
 	left_page.name = "AlmanacLeftPage"
-	left_page.add_theme_constant_override("separation", 6)
+	UI.set_spacing(left_page, 6)
 	add_child(left_page)
 
 	var left_head := HBoxContainer.new()
 	left_head.custom_minimum_size = Vector2(0, 26)
-	left_head.add_theme_constant_override("separation", 8)
+	UI.set_spacing(left_head, 8)
 	left_page.add_child(left_head)
 
 	var bar := ColorRect.new()
@@ -144,7 +144,7 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	title.name = "AlmanacTitle"
 	UI.set_copy(title, GameText.codex_ui("codex_almanac_spread.build.title_text"))
 	Typography.apply(title, &"heading")
-	title.add_theme_color_override("font_color", UI.INK)
+	UI.set_ink(title, UI.INK)
 	left_head.add_child(title)
 
 	var sp := Control.new()
@@ -156,20 +156,20 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	tally_label.name = "AlmanacTally"
 	tally_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	Typography.apply(tally_label, &"caption")
-	tally_label.add_theme_color_override("font_color", Color("8a7c68"))
+	UI.set_ink(tally_label, Color("8a7c68"))
 	left_head.add_child(tally_label)
 
 
 	# 四目墨签行（天象 / 季候天气 / 节气 / 节庆）
 	var filter_row := HBoxContainer.new()
 	filter_row.name = "AlmanacFilterRow"
-	filter_row.add_theme_constant_override("separation", 6)
+	UI.set_spacing(filter_row, 6)
 	left_page.add_child(filter_row)
 
 	category_bar = HBoxContainer.new()
 	category_bar.name = "AlmanacCategoryBar"
 	category_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	category_bar.add_theme_constant_override("separation", 6)
+	UI.set_spacing(category_bar, 6)
 	filter_row.add_child(category_bar)
 
 	for cid: String in GameCatalogView.ALMANAC_CATEGORY_ORDER:
@@ -192,9 +192,8 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	cat_tally_label = Label.new()
 	cat_tally_label.name = "AlmanacCatTally"
 	cat_tally_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	Typography.apply(cat_tally_label, &"caption")
-	cat_tally_label.add_theme_font_size_override("font_size", 11)
-	cat_tally_label.add_theme_color_override("font_color", Color("8f806b"))
+	Typography.apply(cat_tally_label, &"caption", 11)
+	UI.set_ink(cat_tally_label, Color("8f806b"))
 	filter_row.add_child(cat_tally_label)
 
 	left_page.add_child(hairline_fn.call())
@@ -203,7 +202,7 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	gallery_host.name = "AlmanacGalleryHost"
 	gallery_host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	gallery_host.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	gallery_host.add_theme_constant_override("separation", 6)
+	UI.set_spacing(gallery_host, 6)
 	left_page.add_child(gallery_host)
 
 	# 五个专属零滚动印谱容器
@@ -220,7 +219,7 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	rare_list.name = "RareWeatherList"
 	rare_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rare_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	rare_list.add_theme_constant_override("separation", 8)
+	UI.set_spacing(rare_list, 8)
 	rare_list.hide()
 	gallery_host.add_child(rare_list)
 
@@ -228,7 +227,7 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	spells_list.name = "SpellsList"
 	spells_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	spells_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	spells_list.add_theme_constant_override("separation", 5)
+	UI.set_spacing(spells_list, 5)
 	spells_list.hide()
 	gallery_host.add_child(spells_list)
 
@@ -236,7 +235,7 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	terms_rows_box.name = "SolarTermsRows"
 	terms_rows_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	terms_rows_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	terms_rows_box.add_theme_constant_override("separation", 8)
+	UI.set_spacing(terms_rows_box, 8)
 	terms_rows_box.hide()
 	gallery_host.add_child(terms_rows_box)
 
@@ -244,7 +243,7 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	occasions_box.name = "OccasionsBox"
 	occasions_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	occasions_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	occasions_box.add_theme_constant_override("separation", 8)
+	UI.set_spacing(occasions_box, 8)
 	occasions_box.hide()
 	gallery_host.add_child(occasions_box)
 
@@ -259,12 +258,11 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	occasions_box.add_child(festivals_grid)
 
 	var ev_sep_row := HBoxContainer.new()
-	ev_sep_row.add_theme_constant_override("separation", 8)
+	UI.set_spacing(ev_sep_row, 8)
 	var ev_cap := Label.new()
 	UI.set_copy(ev_cap, GameText.codex_ui("codex_almanac_catalog.resolve_entries_8"))
-	Typography.apply(ev_cap, &"caption")
-	ev_cap.add_theme_font_size_override("font_size", 11)
-	ev_cap.add_theme_color_override("font_color", Color("8a7b67"))
+	Typography.apply(ev_cap, &"caption", 11)
+	UI.set_ink(ev_cap, Color("8a7b67"))
 	ev_sep_row.add_child(ev_cap)
 	ev_sep_row.add_child(hairline_fn.call(Color(0.42, 0.34, 0.24, 0.14)))
 	occasions_box.add_child(ev_sep_row)
@@ -312,7 +310,7 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	right_page = VBoxContainer.new()
 	right_page.name = "AlmanacRightPage"
 	right_page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	right_page.add_theme_constant_override("separation", 10)
+	UI.set_spacing(right_page, 10)
 	right_page.gui_input.connect(_on_right_wheel)
 	right_host.add_child(right_page)
 
@@ -328,19 +326,18 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	stage.add_child(rubbing_overlay)
 
 	var title_block := VBoxContainer.new()
-	title_block.add_theme_constant_override("separation", 6)
+	UI.set_spacing(title_block, 6)
 	right_page.add_child(title_block)
 
 	var head_row := HBoxContainer.new()
-	head_row.add_theme_constant_override("separation", 8)
+	UI.set_spacing(head_row, 8)
 	title_block.add_child(head_row)
 
 	name_label = Label.new()
 	name_label.name = "AlmanacEntryName"
 	UI.set_copy(name_label, GameText.codex_ui("codex_almanac_spread.build.name_label_text"))
-	Typography.apply(name_label, &"display")
-	name_label.add_theme_font_size_override("font_size", 22)
-	name_label.add_theme_color_override("font_color", UI.INK)
+	Typography.apply(name_label, &"display", 22)
+	UI.set_ink(name_label, UI.INK)
 	head_row.add_child(name_label)
 
 	hanko_seal = MarginSlip.HankoSeal.new()
@@ -357,9 +354,8 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	UI.set_copy(showcase_btn, GameText.codex_ui("codex_almanac_spread.showcase_btn"))
 	showcase_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	showcase_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	Typography.apply(showcase_btn, &"caption")
-	showcase_btn.add_theme_font_size_override("font_size", 11)
-	showcase_btn.add_theme_color_override("font_color", UI.SEAL)
+	Typography.apply(showcase_btn, &"caption", 11)
+	UI.set_ink(showcase_btn, UI.SEAL)
 	showcase_btn.add_theme_color_override("font_hover_color", Color("7a2417"))
 	showcase_btn.add_theme_color_override("font_pressed_color", Color("5e1a10"))
 	showcase_btn.add_theme_stylebox_override("normal", UI.make_box(Color(0.62, 0.24, 0.18, 0.08), Color.TRANSPARENT, 3, 0, 8.0, 3.0))
@@ -414,7 +410,7 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	colophon_box = VBoxContainer.new()
 	colophon_box.name = "AlmanacColophonBox"
 	colophon_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	colophon_box.add_theme_constant_override("separation", 6)
+	UI.set_spacing(colophon_box, 6)
 	colophon_box.hide()
 	slip_box.add_child(colophon_box)
 
@@ -791,7 +787,7 @@ func _rebuild_left_gallery() -> void:
 				row.name = "SolarSeasonRow_%d" % s_idx
 				row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				row.size_flags_vertical = Control.SIZE_EXPAND_FILL
-				row.add_theme_constant_override("separation", 6)
+				UI.set_spacing(row, 6)
 				terms_rows_box.add_child(row)
 
 				var badge := _build_season_row_badge(s_idx)
@@ -800,7 +796,7 @@ func _rebuild_left_gallery() -> void:
 				var six_row := HBoxContainer.new()
 				six_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				six_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
-				six_row.add_theme_constant_override("separation", 5)
+				UI.set_spacing(six_row, 5)
 				row.add_child(six_row)
 
 				for k in 6:
@@ -895,7 +891,7 @@ func _build_square_stamp_tile(ent: Dictionary, stamp_px: int, min_h: int) -> But
 	var vb := VBoxContainer.new()
 	vb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	vb.alignment = BoxContainer.ALIGNMENT_CENTER
-	vb.add_theme_constant_override("separation", 4)
+	UI.set_spacing(vb, 4)
 	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tile.add_child(vb)
 
@@ -916,7 +912,7 @@ func _build_square_stamp_tile(ent: Dictionary, stamp_px: int, min_h: int) -> But
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	Typography.apply(title, &"section" if lit else &"caption")
 	title.add_theme_font_size_override("font_size", 11 if active_category == GameCatalogView.ALMANAC_CAT_OCCASIONS else 12)
-	title.add_theme_color_override("font_color", UI.SEAL if is_active else (Color("5a3829") if lit else Color("8f806a")))
+	UI.set_ink(title, UI.SEAL if is_active else (Color("5a3829") if lit else Color("8f806a")))
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_child(title)
 	return tile
@@ -945,7 +941,7 @@ func _build_term_compact_tile(ent: Dictionary) -> Button:
 	var vb := VBoxContainer.new()
 	vb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	vb.alignment = BoxContainer.ALIGNMENT_CENTER
-	vb.add_theme_constant_override("separation", 4)
+	UI.set_spacing(vb, 4)
 	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tile.add_child(vb)
 
@@ -964,7 +960,7 @@ func _build_term_compact_tile(ent: Dictionary) -> Button:
 	UI.set_copy(title, String(ent.name))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Typography.apply(title, &"section" if lit else &"caption", 11)
-	title.add_theme_color_override("font_color", UI.SEAL if is_active else (season_col if lit else Color("8f806a")))
+	UI.set_ink(title, UI.SEAL if is_active else (season_col if lit else Color("8f806a")))
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_child(title)
 	return tile
@@ -1003,7 +999,7 @@ func _build_wide_plaque(ent: Dictionary, is_rare: bool) -> Button:
 	hb.offset_left = 12
 	hb.offset_right = -12
 	hb.alignment = BoxContainer.ALIGNMENT_CENTER
-	hb.add_theme_constant_override("separation", 12)
+	UI.set_spacing(hb, 12)
 	hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tile.add_child(hb)
 
@@ -1021,19 +1017,19 @@ func _build_wide_plaque(ent: Dictionary, is_rare: bool) -> Button:
 	var mid := VBoxContainer.new()
 	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mid.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	mid.add_theme_constant_override("separation", 3)
+	UI.set_spacing(mid, 3)
 	mid.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hb.add_child(mid)
 
 	var top_r := HBoxContainer.new()
-	top_r.add_theme_constant_override("separation", 8)
+	UI.set_spacing(top_r, 8)
 	top_r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mid.add_child(top_r)
 
 	var nm := Label.new()
 	UI.set_copy(nm, String(ent.name))
 	Typography.apply(nm, &"heading" if lit else &"section", 15)
-	nm.add_theme_color_override("font_color", UI.SEAL if is_active else (accent if lit else Color("7e705c")))
+	UI.set_ink(nm, UI.SEAL if is_active else (accent if lit else Color("7e705c")))
 	nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top_r.add_child(nm)
 
@@ -1043,7 +1039,7 @@ func _build_wide_plaque(ent: Dictionary, is_rare: bool) -> Button:
 	UI.set_copy(meta_lbl, meta_text)
 	meta_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	Typography.apply(meta_lbl, &"caption", 11)
-	meta_lbl.add_theme_color_override("font_color", Color("8a7c68"))
+	UI.set_ink(meta_lbl, Color("8a7c68"))
 	meta_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top_r.add_child(meta_lbl)
 
@@ -1052,7 +1048,7 @@ func _build_wide_plaque(ent: Dictionary, is_rare: bool) -> Button:
 	UI.set_copy(sub_lbl, sub_text)
 	sub_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	Typography.apply(sub_lbl, &"caption", 11)
-	sub_lbl.add_theme_color_override("font_color", Color("665848") if lit else Color("9a8c78"))
+	UI.set_ink(sub_lbl, Color("665848") if lit else Color("9a8c78"))
 	sub_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mid.add_child(sub_lbl)
 	return tile
@@ -1140,7 +1136,7 @@ func _refresh_detail() -> void:
 		rubbing_overlay.configure(not lit, String(ent.get("trigger_text", "")))
 	lore_label.visible = lit and not story.is_empty()
 	UI.set_copy(lore_label, story if lore_label.visible else "")
-	lore_label.add_theme_color_override("font_color", Color("3f3326"))
+	UI.set_ink(lore_label, Color("3f3326"))
 
 	var cur_idx := 1
 	for i in _cat_entries.size():

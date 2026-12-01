@@ -50,18 +50,18 @@ func _init() -> void:
 
 func _build_ui() -> void:
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 8)
+	UI.set_spacing(box, 8)
 	add_child(box)
 
 	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 10)
+	UI.set_spacing(head, 10)
 	box.add_child(head)
 
 	header_label = Label.new()
 	UI.set_copy(header_label, GameText.camp_ui("almanac_chronicle_overlay.build_ui.header_label_text"))
 	header_label.theme_type_variation = "SectionLabel"
 	header_label.add_theme_font_size_override("font_size", 15)
-	header_label.add_theme_color_override("font_color", Chrome.INK_DARK)
+	UI.set_ink(header_label, Chrome.INK_DARK)
 	head.add_child(header_label)
 
 	tab_phenomena = Button.new()
@@ -96,7 +96,7 @@ func _build_ui() -> void:
 	count_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	count_label.theme_type_variation = "CaptionLabel"
 	count_label.add_theme_font_size_override("font_size", 12)
-	count_label.add_theme_color_override("font_color", Chrome.VERMILION)
+	UI.set_ink(count_label, Chrome.VERMILION)
 	head.add_child(count_label)
 
 	var open_in_codex := Button.new()
@@ -158,8 +158,8 @@ func refresh(chronicle: Dictionary, tab: String) -> void:
 	var seen_list: Array = seen_occ if is_occ else seen_ph
 	UI.set_copy(count_label, GameText.camp_ui("almanac_chronicle_overlay.refresh.count_label_text") % [seen_list.size(), catalog.size()])
 	if tab_phenomena != null and tab_occasions != null:
-		tab_phenomena.add_theme_color_override("font_color", Chrome.VERMILION if not is_occ else Chrome.INK_MUTED)
-		tab_occasions.add_theme_color_override("font_color", Chrome.VERMILION if is_occ else Chrome.INK_MUTED)
+		UI.set_ink(tab_phenomena, Chrome.VERMILION if not is_occ else Chrome.INK_MUTED)
+		UI.set_ink(tab_occasions, Chrome.VERMILION if is_occ else Chrome.INK_MUTED)
 	for child in grid.get_children():
 		grid.remove_child(child)
 		child.queue_free()
@@ -182,10 +182,10 @@ func refresh(chronicle: Dictionary, tab: String) -> void:
 			props["shadow_color"] = Color(0.16, 0.11, 0.06, 0.10)
 			props["shadow_size"] = 3
 			props["shadow_offset"] = Vector2(0, 1)
-		cell_panel.add_theme_stylebox_override("panel", UI.flat_box(props))
+		UI.set_panel_style(cell_panel, UI.flat_box(props))
 		var vb := VBoxContainer.new()
 		vb.alignment = BoxContainer.ALIGNMENT_CENTER
-		vb.add_theme_constant_override("separation", 5)
+		UI.set_spacing(vb, 5)
 		vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		cell_panel.add_child(vb)
 
@@ -198,7 +198,7 @@ func refresh(chronicle: Dictionary, tab: String) -> void:
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		title.theme_type_variation = "SectionLabel" if got else "CaptionLabel"
 		title.add_theme_font_size_override("font_size", 12)
-		title.add_theme_color_override("font_color", Chrome.VERMILION if got else Chrome.INK_FAINT)
+		UI.set_ink(title, Chrome.VERMILION if got else Chrome.INK_FAINT)
 		title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		vb.add_child(title)
 		grid.add_child(cell_panel)

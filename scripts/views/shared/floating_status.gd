@@ -181,7 +181,7 @@ func _style_controls() -> void:
 		var glass := UI.make_box(Color(0.09, 0.07, 0.055, 0.78), Color.TRANSPARENT, 2, 0, 3.0, 1.0)
 		glass.border_width_top = 1
 		glass.border_color = Color(0.95, 0.85, 0.62, 0.28)
-		utility_strip.add_theme_stylebox_override("panel", glass)
+		UI.set_panel_style(utility_strip, glass)
 
 	var empty := StyleBoxEmpty.new()
 	var hover_pill := UI.make_box(Color(0.96, 0.88, 0.70, 0.20), Color.TRANSPARENT, 2, 0, 0.0, 0.0)
@@ -587,9 +587,9 @@ func _update_reminder_label() -> void:
 	if not _hovered_charm_key.is_empty():
 		var name := Glossary.page_name(_hovered_charm_key)
 		UI.set_copy(reminder_label, name)
-		reminder_label.add_theme_color_override("font_color", UI.SEAL)
+		UI.set_ink(reminder_label, UI.SEAL)
 		return
-	reminder_label.add_theme_color_override("font_color", Color(0.32, 0.27, 0.21, 1.0))
+	UI.set_ink(reminder_label, Color(0.32, 0.27, 0.21, 1.0))
 	if _reminders.is_empty():
 		# Idle card center stays transparent to whole-card drag!
 		reminder_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -621,7 +621,7 @@ func set_expedition_team_status(team: int, snapshot: Dictionary) -> void:
 	var defeat_changed := (_team_kinds[team] == TeamStatus.Kind.FAILED) != (kind == TeamStatus.Kind.FAILED)
 	_team_kinds[team] = kind
 	UI.set_copy(label, caption)
-	label.add_theme_color_override("font_color", UI.SEAL if kind == TeamStatus.Kind.FAILED else UI.INK)
+	UI.set_ink(label, UI.SEAL if kind == TeamStatus.Kind.FAILED else UI.INK)
 	label.accessibility_name = CopyFormat.meta(Glossary.team_name(team), caption) if not caption.is_empty() else ""
 	label.get_parent().visible = kind != TeamStatus.Kind.IDLE
 	heading.visible = not _has_team_status()

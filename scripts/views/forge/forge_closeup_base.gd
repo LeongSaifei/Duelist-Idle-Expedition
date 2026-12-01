@@ -112,7 +112,7 @@ static func make_focus_slip_panel(dark := true) -> PanelContainer:
 		"content_margin_top": 8.0,
 		"content_margin_bottom": 8.0,
 	})
-	panel.add_theme_stylebox_override("panel", st)
+	UI.set_panel_style(panel, st)
 	return panel
 
 
@@ -141,9 +141,8 @@ static func make_index_chip(label_text: String) -> Button:
 	b.custom_minimum_size = Vector2(54, 24)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	prep_hit_button(b)
-	Typography.apply(b, &"caption")
-	b.add_theme_font_size_override("font_size", 11)
-	b.add_theme_color_override("font_color", Color("d8c096"))
+	Typography.apply(b, &"caption", 11)
+	UI.set_ink(b, Color("d8c096"))
 	b.add_theme_color_override("font_hover_color", Color("fff4d6"))
 	b.add_theme_color_override("font_disabled_color", Color("705d49"))
 	return b
@@ -165,7 +164,7 @@ static func style_index_chip(b: Button, active: bool, accent_brass := false) -> 
 	b.add_theme_stylebox_override("hover", hov)
 	b.add_theme_stylebox_override("pressed", hov)
 	b.add_theme_stylebox_override("focus", hov)
-	b.add_theme_color_override("font_color", Color("fff4d6") if (active or accent_brass) else Color("c9b087"))
+	UI.set_ink(b, Color("fff4d6") if (active or accent_brass) else Color("c9b087"))
 
 
 ## ── 统一公共接口（子类按需覆写）──────────────────────────────────────────────

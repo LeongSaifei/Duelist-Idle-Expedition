@@ -16,7 +16,7 @@ extends Control
 
 const InteriorStage = preload("res://scripts/views/shared/interior_stage_base.gd")
 const Calendar = preload("res://scripts/views/camp/camp_calendar.gd")
-const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+const CampNpcs = preload("res://scripts/contracts/camp_npc_catalog_view.gd")
 const CampVillagersSim = preload("res://scripts/views/camp/camp_villagers_sim.gd")
 const ParticleBatch2DScript = preload("res://scripts/views/shared/particle_batch_2d.gd")
 

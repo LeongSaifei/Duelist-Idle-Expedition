@@ -18,7 +18,7 @@ const Typography = preload("res://scripts/views/shared/typography.gd")
 const WeatherIcon = preload("res://scripts/views/shared/weather_badge.gd")
 const SeasonIcon = preload("res://scripts/views/shared/season_icon.gd")
 const AlmanacArt = preload("res://scripts/views/camp/almanac_art.gd")
-const CampNpcStories = preload("res://scripts/models/camp_npc_stories.gd")
+const CampNpcStories = preload("res://scripts/contracts/camp_npc_catalog_view.gd")
 const AlmanacChrome = preload("res://scripts/views/camp/almanac_chrome.gd")
 const AlmanacChronicleOverlay = preload("res://scripts/views/camp/almanac_chronicle_overlay.gd")
 const AlmanacForecastView = preload("res://scripts/views/camp/almanac_forecast_view.gd")
@@ -62,6 +62,15 @@ var weather_icons: Array[WeatherIcon] = []
 var cell_meta: Array[Dictionary] = []
 var _calendar_tag_icon_bounds: Dictionary = {}
 var season_tabs: Array[PanelContainer] = []
+
+@onready var _details_card: VBoxContainer = $Body/Cards/Details
+@onready var _month_card: PanelContainer = $Body/Cards/Month
+@onready var _day_sheet: Control = _details_card.get_node("DaySheet")
+@onready var _vista_frame: Control = _details_card.get_node("VistaFrame")
+@onready var _month_content: Control = _month_card.get_node("Content")
+@onready var _month_nav: HBoxContainer = _month_content.get_node("Nav")
+@onready var _month_grid: GridContainer = _month_content.get_node("Grid")
+@onready var _month_seasons: Control = _month_content.get_node("Seasons")
 
 var highlight: StyleBox
 var tile: StyleBox
@@ -262,27 +271,27 @@ func _ready() -> void:
 	_build_day_sheet()
 	_build_forecast_views()
 
-	colophon_label = $Body/Cards/Details/Colophon
+	colophon_label = _details_card.get_node("Colophon")
 	colophon_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	colophon_label.add_theme_color_override("font_color", INK_MUTED)
+	UI.set_ink(colophon_label, INK_MUTED)
 	colophon_label.draw.connect(_draw_colophon_rule)
 
-	var month_title: Label = $Body/Cards/Month/Content/Nav/Title
+	var month_title: Label = _month_nav.get_node("Title")
 	month_title.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	month_title.add_theme_color_override("font_color", INK_DARK)
-	var footer := $Body/Cards/Month/Content/Footer
+	UI.set_ink(month_title, INK_DARK)
+	var footer := _month_content.get_node("Footer")
 
-	for button in $Body/Cards/Month/Content/Nav.get_children():
+	for button in _month_nav.get_children():
 		if button is Button:
 			_style_nav_button(button)
-	var nav_prev: Button = $Body/Cards/Month/Content/Nav/Prev
-	var nav_next: Button = $Body/Cards/Month/Content/Nav/Next
-	var nav_today: Button = $Body/Cards/Month/Content/Nav/Today
+	var nav_prev: Button = _month_nav.get_node("Prev")
+	var nav_next: Button = _month_nav.get_node("Next")
+	var nav_today: Button = _month_nav.get_node("Today")
 	nav_prev.custom_minimum_size = Vector2(30, 30)
 	nav_next.custom_minimum_size = Vector2(30, 30)
 	nav_today.custom_minimum_size = Vector2(62, 30)
 	# Streamlined Year Stepper on the left ([‹] 第N年 [›]) + Spacer + [回今日] [天气预报] on the right
-	var nav_bar: HBoxContainer = $Body/Cards/Month/Content/Nav
+	var nav_bar: HBoxContainer = _month_nav
 	var nav_spacer := Control.new()
 	nav_spacer.name = "NavSpacer"
 	nav_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -294,7 +303,7 @@ func _ready() -> void:
 	nav_bar.move_child(nav_spacer, 3)
 	nav_bar.move_child(nav_today, 4)
 
-	var grid: GridContainer = $Body/Cards/Month/Content/Grid
+	var grid: GridContainer = _month_grid
 	grid.draw.connect(_draw_ruled_ledger_grid)
 	grid.resized.connect(grid.queue_redraw)
 
@@ -362,18 +371,18 @@ func _ready() -> void:
 	page_flip.visible = visible
 	add_child(page_flip)
 
-	$Body/Cards/Month/Content/Nav/Prev.set_meta("ui_custom_audio", true)
-	$Body/Cards/Month/Content/Nav/Next.set_meta("ui_custom_audio", true)
-	$Body/Cards/Month/Content/Nav/Prev.pressed.connect(func():
+	_month_nav.get_node("Prev").set_meta("ui_custom_audio", true)
+	_month_nav.get_node("Next").set_meta("ui_custom_audio", true)
+	_month_nav.get_node("Prev").pressed.connect(func():
 		_browse(-Calendar.SEASONS_PER_YEAR))
-	$Body/Cards/Month/Content/Nav/Next.pressed.connect(func():
+	_month_nav.get_node("Next").pressed.connect(func():
 		_browse(Calendar.SEASONS_PER_YEAR))
-	var today_btn: Button = $Body/Cards/Month/Content/Nav/Today
+	var today_btn: Button = _month_nav.get_node("Today")
 	today_btn.set_meta("ui_custom_audio", true)
 	UI.set_copy(today_btn, GameText.camp_ui("almanac_page.ready.today_btn_text"))
 	today_btn.pressed.connect(func(): show_today(true))
 
-	var nav := $Body/Cards/Month/Content/Nav
+	var nav := _month_nav
 	season_summary_label = ResourceText.description_label("", INK_MUTED, 11)
 	season_summary_label.name = "SeasonSummary"
 	season_summary_label.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -381,14 +390,17 @@ func _ready() -> void:
 	season_summary_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	season_summary_label.mouse_filter = Control.MOUSE_FILTER_STOP
 	season_summary_label.gui_input.connect(_on_season_summary_input)
-	var sum_style := StyleBoxFlat.new()
-	sum_style.bg_color = Color(0.86, 0.80, 0.68, 0.0)
-	sum_style.set_border_width_all(0)
-	sum_style.set_corner_radius_all(3)
-	sum_style.content_margin_left = 4
-	sum_style.content_margin_right = 6
-	sum_style.content_margin_top = 1
-	sum_style.content_margin_bottom = 1
+	var sum_style := UI.flat_box({
+		"bg_color": Color(0.86, 0.80, 0.68, 0.0),
+		"corner_radius_top_left": 3,
+		"corner_radius_top_right": 3,
+		"corner_radius_bottom_left": 3,
+		"corner_radius_bottom_right": 3,
+		"content_margin_left": 4.0,
+		"content_margin_right": 6.0,
+		"content_margin_top": 1.0,
+		"content_margin_bottom": 1.0,
+	}).duplicate() as StyleBoxFlat
 	season_summary_label.add_theme_stylebox_override("normal", sum_style)
 	season_summary_label.mouse_entered.connect(func():
 		sum_style.bg_color = Color(0.86, 0.80, 0.68, 0.24)
@@ -419,7 +431,7 @@ func _ready() -> void:
 
 
 func _build_vista_window() -> void:
-	var frame: Control = $Body/Cards/Details/VistaFrame
+	var frame: Control = _vista_frame
 	frame.mouse_filter = Control.MOUSE_FILTER_STOP
 	frame.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	frame.gui_input.connect(_on_vista_input)
@@ -452,11 +464,11 @@ func _build_vista_window() -> void:
 	vista_scrub_badge.offset_left = 8
 	vista_scrub_badge.offset_top = 8
 	var scrub_sb := UI.make_box(Color(0.11, 0.09, 0.07, 0.66), Color.TRANSPARENT, 2, 0, 7.0, 2.0)
-	vista_scrub_badge.add_theme_stylebox_override("panel", scrub_sb)
+	UI.set_panel_style(vista_scrub_badge, scrub_sb)
 	vista_scrub_badge_label = Label.new()
 	vista_scrub_badge_label.theme_type_variation = "CaptionLabel"
 	vista_scrub_badge_label.add_theme_font_size_override("font_size", 11)
-	vista_scrub_badge_label.add_theme_color_override("font_color", Color("faf2df"))
+	UI.set_ink(vista_scrub_badge_label, Color("faf2df"))
 	vista_scrub_badge_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vista_scrub_badge.add_child(vista_scrub_badge_label)
 	frame.add_child(vista_scrub_badge)
@@ -478,7 +490,7 @@ func _build_vista_window() -> void:
 	corner_row.visible = false
 	corner_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	corner_row.alignment = BoxContainer.ALIGNMENT_END
-	corner_row.add_theme_constant_override("separation", 5)
+	UI.set_spacing(corner_row, 5)
 	corner_row.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	corner_row.offset_left = -190
 	corner_row.offset_right = -10
@@ -500,7 +512,7 @@ func _build_vista_window() -> void:
 	vista_temp_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	vista_temp_label.theme_type_variation = "DisplayLabel"
 	vista_temp_label.add_theme_font_size_override("font_size", 17)
-	vista_temp_label.add_theme_color_override("font_color", IVORY)
+	UI.set_ink(vista_temp_label, IVORY)
 	vista_temp_label.add_theme_color_override("font_shadow_color", Color(0.06, 0.07, 0.10, 0.72))
 	vista_temp_label.add_theme_constant_override("shadow_offset_x", 0)
 	vista_temp_label.add_theme_constant_override("shadow_offset_y", 1)
@@ -561,9 +573,9 @@ func _forecast_context() -> Dictionary:
 
 
 func _build_forecast_views() -> void:
-	var details: VBoxContainer = $Body/Cards/Details
-	var colophon_idx := $Body/Cards/Details/Colophon.get_index()
-	var month_panel: PanelContainer = $Body/Cards/Month
+	var details: VBoxContainer = _details_card
+	var colophon_idx := _details_card.get_node("Colophon").get_index()
+	var month_panel: PanelContainer = _month_card
 	forecast_view = AlmanacForecastView.new()
 	forecast_view.mount(details, colophon_idx, month_panel, _forecast_context)
 	forecast_view.back_requested.connect(func(): set_view_mode("calendar", true))
@@ -612,17 +624,17 @@ func set_view_mode(mode: String, animate := true) -> void:
 	var is_fc := view_mode == "forecast"
 	set_chronicle_open(false)
 
-	var vista_frame: Control = $Body/Cards/Details/VistaFrame
+	var vista_frame: Control = _vista_frame
 	vista_frame.custom_minimum_size = Vector2(0, 168 if is_fc else 208)
 	if vista_corner_scrim != null:
 		vista_corner_scrim.visible = false
 	var corner_row := vista_frame.get_node_or_null("VistaCornerRow")
 	if corner_row != null:
 		corner_row.visible = false
-	$Body/Cards/Details/DaySheet.visible = not is_fc
+	_day_sheet.visible = not is_fc
 	if forecast_today_box != null:
 		forecast_today_box.visible = is_fc
-	$Body/Cards/Month/Content.visible = not is_fc
+	_month_content.visible = not is_fc
 	if forecast_week_box != null:
 		forecast_week_box.visible = is_fc
 	if is_fc:
@@ -641,7 +653,7 @@ func set_view_mode(mode: String, animate := true) -> void:
 		vista_hover_cue.queue_redraw()
 	if animate and prev != view_mode:
 		_trigger_month_flip(1 if is_fc else -1)
-		_animate_folio_reveal(forecast_today_box if is_fc else $Body/Cards/Details/DaySheet)
+		_animate_folio_reveal(forecast_today_box if is_fc else _day_sheet)
 		_nudge_bookmark(3.0)
 		page_turned.emit(AlmanacContract.SOUND_MONTH)
 
@@ -986,7 +998,7 @@ func select_day(day_num: int, animate := true) -> void:
 	if selected_day_num == target:
 		return
 	selected_day_num = target
-	var today_btn: Button = $Body/Cards/Month/Content/Nav/Today
+	var today_btn: Button = _month_nav.get_node("Today")
 	var on_today := season_index == _today_season_index() and selected_day_num == today_day_num
 	today_btn.disabled = on_today
 	today_btn.visible = not on_today
@@ -1025,7 +1037,7 @@ func _animate_folio_reveal(node: Control) -> void:
 
 
 func _animate_sheet_settle() -> void:
-	var content: Control = $Body/Cards/Details/DaySheet/Content
+	var content: Control = _day_sheet.get_node("Content")
 	if content == null or not motion_enabled or not is_visible_in_tree():
 		if content != null:
 			content.modulate.a = 1.0
@@ -1127,7 +1139,7 @@ func _trigger_day_flip() -> void:
 	if page_flip == null:
 		return
 	_sync_page_flip_bounds()
-	var sheet: Control = $Body/Cards/Details/DaySheet
+	var sheet: Control = _day_sheet
 	var local_rect := Rect2(sheet.get_global_rect().position - page_flip.get_global_rect().position, sheet.size)
 	page_flip.trigger("day_flip", local_rect, motion_enabled and is_visible_in_tree())
 
@@ -1158,15 +1170,15 @@ func bind_window(background: ColorRect, foreground: CardRain, close_button: Butt
 	rain = foreground
 	rain.page = self
 	rain.close_button = close_button
-	var vista_frame: Control = $Body/Cards/Details/VistaFrame
-	var primary_eaves: Array[Control] = [vista_frame, $Body/Cards/Details/DaySheet, $Body/Cards/Month]
-	var roof_eaves: Array[Control] = [vista_frame, $Body/Cards/Month]
+	var vista_frame: Control = _vista_frame
+	var primary_eaves: Array[Control] = [vista_frame, _day_sheet, _month_card]
+	var roof_eaves: Array[Control] = [vista_frame, _month_card]
 	if close_button != null:
 		primary_eaves.append(close_button)
 		roof_eaves.append(close_button)
 	rain.eaves.assign(roof_eaves)
 	rain.cards.assign(primary_eaves)
-	for node in $Body/Cards/Month/Content/Nav.get_children():
+	for node in _month_nav.get_children():
 		if node is Button:
 			rain.cards.append(node)
 	rain.cards.append_array(season_tabs)
@@ -1219,10 +1231,10 @@ func _add_season(season: int) -> void:
 	tab.mouse_filter = Control.MOUSE_FILTER_STOP
 	tab.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	tab.gui_input.connect(_on_season_tab_input.bind(season))
-	$Body/Cards/Month/Content/Seasons.add_child(tab)
+	_month_seasons.add_child(tab)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 5)
+	UI.set_spacing(row, 5)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tab.add_child(row)
 	var icon := SeasonIcon.new()
@@ -1233,7 +1245,7 @@ func _add_season(season: int) -> void:
 	var name_label := Label.new()
 	UI.set_copy(name_label, Calendar.SEASONS[season])
 	name_label.theme_type_variation = "CaptionLabel"
-	name_label.add_theme_color_override("font_color", SEASON_INKS[season])
+	UI.set_ink(name_label, SEASON_INKS[season])
 	name_label.add_theme_font_size_override("font_size", 13)
 	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(name_label)
@@ -1244,7 +1256,7 @@ func _add_season(season: int) -> void:
 	style.content_margin_bottom = 6
 	style.content_margin_left = 10
 	style.content_margin_right = 8
-	tab.add_theme_stylebox_override("panel", style)
+	UI.set_panel_style(tab, style)
 	tab.mouse_entered.connect(func():
 		style.hovered = true
 		tab.queue_redraw())
@@ -1286,7 +1298,7 @@ func _cell() -> Label:
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.theme_type_variation = "DisplayLabel"
 	label.add_theme_font_size_override("font_size", 18)
-	$Body/Cards/Month/Content/Grid.add_child(label)
+	_month_grid.add_child(label)
 	return label
 
 
@@ -1464,7 +1476,7 @@ func show_today(animate := true) -> void:
 		if animate:
 			if was_forecast or prev_season != season_index:
 				_trigger_month_flip(1 if season_index > prev_season else -1)
-				_animate_folio_reveal($Body/Cards/Details/DaySheet)
+				_animate_folio_reveal(_day_sheet)
 				_nudge_bookmark(6.0)
 				page_turned.emit(AlmanacContract.SOUND_SEAL)
 			elif prev_day != selected_day_num and prev_day >= 1:
@@ -1534,11 +1546,11 @@ func _refresh_month() -> void:
 		season_tabs[i].modulate.a = 1.0 if is_active else 0.58
 		season_tabs[i].queue_redraw()
 
-	UI.set_copy($Body/Cards/Month/Content/Nav/Title, GameText.camp_ui("almanac_page.refresh_month.title_text") % year)
-	$Body/Cards/Month/Content/Nav/Prev.disabled = season_index < Calendar.SEASONS_PER_YEAR
-	$Body/Cards/Month/Content/Nav/Next.disabled = season_index >= 9999 * Calendar.SEASONS_PER_YEAR - Calendar.SEASONS_PER_YEAR
+	UI.set_copy(_month_nav.get_node("Title"), GameText.camp_ui("almanac_page.refresh_month.title_text") % year)
+	_month_nav.get_node("Prev").disabled = season_index < Calendar.SEASONS_PER_YEAR
+	_month_nav.get_node("Next").disabled = season_index >= 9999 * Calendar.SEASONS_PER_YEAR - Calendar.SEASONS_PER_YEAR
 	var on_today := season_index == _today_season_index() and selected_day_num == today_day_num
-	var today_btn: Button = $Body/Cards/Month/Content/Nav/Today
+	var today_btn: Button = _month_nav.get_node("Today")
 	today_btn.disabled = on_today
 	today_btn.visible = not on_today
 
@@ -1596,16 +1608,16 @@ func _refresh_month() -> void:
 
 		if is_today:
 			cell.add_theme_stylebox_override("normal", highlight)
-			cell.add_theme_color_override("font_color", VERMILION)
+			UI.set_ink(cell, VERMILION)
 		elif is_forecast:
 			cell.add_theme_stylebox_override("normal", forecast_tile)
-			cell.add_theme_color_override("font_color", FORECAST_INK)
+			UI.set_ink(cell, FORECAST_INK)
 		elif is_distant:
 			cell.add_theme_stylebox_override("normal", muted_tile)
-			cell.add_theme_color_override("font_color", INK_FAINT)
+			UI.set_ink(cell, INK_FAINT)
 		else:
 			cell.add_theme_stylebox_override("normal", tile)
-			cell.add_theme_color_override("font_color", INK_DARK)
+			UI.set_ink(cell, INK_DARK)
 
 		var temp_text := ""
 		var bounds := Vector2.ZERO
@@ -1658,7 +1670,7 @@ func _refresh_month() -> void:
 		}
 		cell.queue_redraw()
 
-	$Body/Cards/Month/Content/Grid.queue_redraw()
+	_month_grid.queue_redraw()
 
 	if season_summary_label != null:
 		if logged_days > 0:

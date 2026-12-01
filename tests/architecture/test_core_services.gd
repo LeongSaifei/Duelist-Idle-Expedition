@@ -64,6 +64,7 @@ func _run() -> void:
 	_test_snapshot_projections()
 	_test_snapshot_revisions()
 	_test_notification_service_and_logger()
+	_test_logging_2_0()
 	_test_gameplay_diagnostic_bundle()
 	_test_engineering_primitives_and_hygiene()
 	_test_copy_term_references()
@@ -804,6 +805,76 @@ func _test_notification_service_and_logger() -> void:
 	var parsed: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(diag_path))
 	check(parsed.has("recent_logs") and parsed.has("context") and parsed.context.active_page == "forge" and parsed.context.probe == "ok", "diagnostic bundle preserves active page, context, and structured logs")
 	DirAccess.remove_absolute(diag_path)
+
+	svc.dispose()
+
+
+func _test_logging_2_0() -> void:
+	# 1. PII / home-path redaction and sensitive-key scrubbing
+	var masked_mac := GameLogger.sanitize_text("failed at /Users/alice/Documents/save.json")
+	var masked_win := GameLogger.sanitize_text("failed at C:\\Users\\bob\\AppData\\save.json")
+	check(not masked_mac.contains("alice") and masked_mac.contains("<USER_HOME>"), "GameLogger masks macOS home paths")
+	check(not masked_win.contains("bob") and masked_win.contains("<USER_HOME>"), "GameLogger masks Windows home paths")
+	var scrubbed: Variant = GameLogger.sanitize_value({"raw_save": "{\"gold\":999}", "note": "/home/carol/x"})
+	check(scrubbed.raw_save == "<redacted>" and not String(scrubbed.note).contains("carol"),
+		"GameLogger redacts sensitive keys and nested paths")
+
+	# 2. 5-second rate-limit dedupe + auto_error_callback cooldown + recent_errors
+	var svc := AppServices.new()
+	for i in 5:
+		svc.logger.warn(&"dedupe_qa", "repeated_warn", {"step": 1})
+	var deduped := svc.logger.entries(GameLogger.Level.WARN, &"dedupe_qa")
+	check(deduped.size() == 1 and int(deduped[0].get("suppressed", 0)) == 4
+		and int(svc.logger.counts().get("suppressed_duplicates", 0)) >= 4,
+		"GameLogger deduplicates repeated entries within 5s window and counts suppressed duplicates")
+
+	var auto_dump_hits := [0]
+	svc.logger.auto_error_callback = func(_entry: Dictionary) -> void:
+		auto_dump_hits[0] += 1
+	svc.logger.error(&"qa_err", "synthetic_err_1", {"code": 1})
+	svc.logger.error(&"qa_err", "synthetic_err_2", {"code": 2})
+	var report := svc.logger.build_diagnostic_report()
+	check(auto_dump_hits[0] == 1 and not String(report.get("session_id", "")).is_empty()
+		and (report.get("recent_errors", []) as Array).size() >= 2,
+		"GameLogger fires auto_error_callback with cooldown and reports recent_errors + session_id")
+
+	# 3. Godot 4.7 native EngineLoggerBridge via OS.add_logger / OS.remove_logger
+	check(svc.attach_engine_logger(), "AppServices attaches EngineLoggerBridge via OS.add_logger()")
+	push_warning("logging_2_0_bridge_probe")
+	var eng_warns := svc.logger.entries(GameLogger.Level.WARN, &"engine")
+	var found_probe := false
+	var has_bt := false
+	for e in eng_warns:
+		if String(e.get("message", "")).contains("logging_2_0_bridge_probe"):
+			found_probe = true
+			var ctx_dict: Dictionary = e.get("context", {})
+			has_bt = ctx_dict.get("backtrace", []) is Array and not (ctx_dict.get("backtrace", []) as Array).is_empty()
+	check(found_probe and has_bt, "EngineLoggerBridge captures engine warnings with ScriptBacktrace frames")
+	svc.detach_engine_logger()
+
+	# 4. Rotating JSONL session file logging (capped at MAX_LOG_FILES)
+	var log_dir := "user://test_logs_%d" % Time.get_ticks_usec()
+	var last_file := ""
+	for s in range(GameLogger.MAX_LOG_FILES + 2):
+		var gl := GameLogger.new()
+		gl.session_id = "20261201-00000%d-test" % s
+		check(gl.enable_file_logging(log_dir) == OK, "GameLogger enables session JSONL file logging")
+		last_file = gl.active_log_path()
+		gl.info(&"lifecycle", "session_tick", {"idx": s, "path": "/Users/secret/file.json"})
+		gl.dispose()
+	var kept: Array[String] = []
+	for fname in DirAccess.get_files_at(log_dir):
+		if String(fname).begins_with("session-") and String(fname).ends_with(".jsonl"):
+			kept.append(String(fname))
+	check(kept.size() == GameLogger.MAX_LOG_FILES, "GameLogger rotates and caps session JSONL files at MAX_LOG_FILES")
+	var last_text := FileAccess.get_file_as_string(last_file).strip_edges()
+	var first_line: Variant = JSON.parse_string(last_text.split("\n")[0]) if not last_text.is_empty() else null
+	check(first_line is Dictionary and first_line.has("ts") and first_line.has("session")
+		and not last_text.contains("secret"),
+		"session JSONL writes valid timestamped records with PII masked")
+	for fname in DirAccess.get_files_at(log_dir):
+		DirAccess.remove_absolute(log_dir.path_join(String(fname)))
+	DirAccess.remove_absolute(log_dir)
 
 	svc.dispose()
 

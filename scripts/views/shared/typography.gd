@@ -216,10 +216,10 @@ static func _prepare_copy_patterns() -> void:
 	_level_runs = RegEx.create_from_string(Spacing.LEVEL_PREFIX + "(\\d+)(/\\d+|" + CopyFormat.SEP_ARROW + "\\d+)?")
 	_icon_runs = RegEx.create_from_string(Glossary.COPY_ICON_PATTERN)
 	_space_runs = RegEx.create_from_string("[ \t" + Spacing.GAP + "]+")
-	_inscription_suffix = RegEx.create_from_string("(铭) (I{1,3})(?![A-Za-z0-9])")
+	_inscription_suffix = RegEx.create_from_string(GameText.interface("typography.regex.inscription_suffix"))
 	_inline_before = RegEx.create_from_string("[\\p{L}\\p{N}%％]\\z")
 	_inline_after = RegEx.create_from_string("\\A[\\p{L}\\p{N}+−×]")
-	_duration = RegEx.create_from_string("([0-9]) (秒钟|分钟|小时|秒|分|时|(?:min|[sh])\\b)")
+	_duration = RegEx.create_from_string(GameText.interface("typography.regex.duration_unit"))
 	_amount_before = RegEx.create_from_string(AMOUNT + "[ \t]*\\z")
 	_amount_after = RegEx.create_from_string("\\A[ \t]*" + AMOUNT)
 

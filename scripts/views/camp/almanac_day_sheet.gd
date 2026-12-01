@@ -8,7 +8,7 @@ const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const WeatherIcon = preload("res://scripts/views/shared/weather_badge.gd")
 const AlmanacArt = preload("res://scripts/views/camp/almanac_art.gd")
-const CampNpcStories = preload("res://scripts/models/camp_npc_stories.gd")
+const CampNpcStories = preload("res://scripts/contracts/camp_npc_catalog_view.gd")
 const AlmanacChrome = preload("res://scripts/views/camp/almanac_chrome.gd")
 
 const FORECAST_DAYS := AlmanacContract.FORECAST_DAYS
@@ -73,13 +73,13 @@ static func build_day_sheet(host) -> void:
 	host.day_sheet_style.content_margin_right = 10
 	host.day_sheet_style.content_margin_top = 10
 	host.day_sheet_style.content_margin_bottom = 8
-	sheet.add_theme_stylebox_override("panel", host.day_sheet_style)
+	UI.set_panel_style(sheet, host.day_sheet_style)
 
 	var content: VBoxContainer = host.get_node("Body/Cards/Details/DaySheet/Content")
-	content.add_theme_constant_override("separation", 10)
+	UI.set_spacing(content, 10)
 
 	var header_row := HBoxContainer.new()
-	header_row.add_theme_constant_override("separation", 6)
+	UI.set_spacing(header_row, 6)
 	content.add_child(header_row)
 
 	host.sheet_header_label = Label.new()
@@ -87,18 +87,18 @@ static func build_day_sheet(host) -> void:
 	host.sheet_header_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	host.sheet_header_label.theme_type_variation = "CaptionLabel"
 	host.sheet_header_label.add_theme_font_size_override("font_size", 12)
-	host.sheet_header_label.add_theme_color_override("font_color", INK_MUTED)
+	UI.set_ink(host.sheet_header_label, INK_MUTED)
 	header_row.add_child(host.sheet_header_label)
 
 	host.sheet_badge_label = Label.new()
 	host.sheet_badge_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	host.sheet_badge_label.theme_type_variation = "CaptionLabel"
 	host.sheet_badge_label.add_theme_font_size_override("font_size", 11)
-	host.sheet_badge_label.add_theme_color_override("font_color", VERMILION)
+	UI.set_ink(host.sheet_badge_label, VERMILION)
 	header_row.add_child(host.sheet_badge_label)
 
 	var focal_row := HBoxContainer.new()
-	focal_row.add_theme_constant_override("separation", 12)
+	UI.set_spacing(focal_row, 12)
 	focal_row.custom_minimum_size = Vector2(0, 56)
 	content.add_child(focal_row)
 
@@ -108,17 +108,17 @@ static func build_day_sheet(host) -> void:
 	host.sheet_num_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	host.sheet_num_label.theme_type_variation = "DisplayLabel"
 	host.sheet_num_label.add_theme_font_size_override("font_size", 40)
-	host.sheet_num_label.add_theme_color_override("font_color", VERMILION)
+	UI.set_ink(host.sheet_num_label, VERMILION)
 	focal_row.add_child(host.sheet_num_label)
 
 	var weather_col := VBoxContainer.new()
 	weather_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	weather_col.alignment = BoxContainer.ALIGNMENT_CENTER
-	weather_col.add_theme_constant_override("separation", 4)
+	UI.set_spacing(weather_col, 4)
 	focal_row.add_child(weather_col)
 
 	var weather_top := HBoxContainer.new()
-	weather_top.add_theme_constant_override("separation", 6)
+	UI.set_spacing(weather_top, 6)
 	weather_col.add_child(weather_top)
 
 	host.sheet_weather_icon = WeatherIcon.new()
@@ -131,12 +131,12 @@ static func build_day_sheet(host) -> void:
 	host.sheet_weather_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	host.sheet_weather_name.theme_type_variation = "HeadingLabel"
 	host.sheet_weather_name.add_theme_font_size_override("font_size", 16)
-	host.sheet_weather_name.add_theme_color_override("font_color", INK_DARK)
+	UI.set_ink(host.sheet_weather_name, INK_DARK)
 	weather_top.add_child(host.sheet_weather_name)
 
 	var moon_row := HBoxContainer.new()
 	moon_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	moon_row.add_theme_constant_override("separation", 4)
+	UI.set_spacing(moon_row, 4)
 	weather_top.add_child(moon_row)
 
 	host.sheet_moon_icon = UI.texture_rect(null, 13)
@@ -145,14 +145,14 @@ static func build_day_sheet(host) -> void:
 	host.sheet_moon_label = Label.new()
 	host.sheet_moon_label.theme_type_variation = "CaptionLabel"
 	host.sheet_moon_label.add_theme_font_size_override("font_size", 11)
-	host.sheet_moon_label.add_theme_color_override("font_color", INK_MUTED)
+	UI.set_ink(host.sheet_moon_label, INK_MUTED)
 	host.sheet_moon_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	moon_row.add_child(host.sheet_moon_label)
 
 	host.sheet_weather_sub = Label.new()
 	host.sheet_weather_sub.theme_type_variation = "CaptionLabel"
 	host.sheet_weather_sub.add_theme_font_size_override("font_size", 12)
-	host.sheet_weather_sub.add_theme_color_override("font_color", INK_MUTED)
+	UI.set_ink(host.sheet_weather_sub, INK_MUTED)
 	weather_col.add_child(host.sheet_weather_sub)
 
 	host.sheet_blessing_panel = PanelContainer.new()
@@ -162,14 +162,14 @@ static func build_day_sheet(host) -> void:
 	bl_style.content_margin_right = 4
 	bl_style.content_margin_top = 1
 	bl_style.content_margin_bottom = 1
-	host.sheet_blessing_panel.add_theme_stylebox_override("panel", bl_style)
+	UI.set_panel_style(host.sheet_blessing_panel, bl_style)
 	content.add_child(host.sheet_blessing_panel)
 
 	host.sheet_blessing_label = Label.new()
 	host.sheet_blessing_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	host.sheet_blessing_label.theme_type_variation = "CaptionLabel"
 	host.sheet_blessing_label.add_theme_font_size_override("font_size", 11)
-	host.sheet_blessing_label.add_theme_color_override("font_color", Color("8a551f"))
+	UI.set_ink(host.sheet_blessing_label, Color("8a551f"))
 	host.sheet_blessing_panel.add_child(host.sheet_blessing_label)
 
 	var rule := ColorRect.new()
@@ -181,7 +181,7 @@ static func build_day_sheet(host) -> void:
 	host.sheet_ledger_summary.visible = false
 	host.sheet_ledger_summary.theme_type_variation = "CaptionLabel"
 	host.sheet_ledger_summary.add_theme_font_size_override("font_size", 11)
-	host.sheet_ledger_summary.add_theme_color_override("font_color", INK_MUTED)
+	UI.set_ink(host.sheet_ledger_summary, INK_MUTED)
 	content.add_child(host.sheet_ledger_summary)
 
 	host.sheet_resource_grid = GridContainer.new()
@@ -203,7 +203,7 @@ static func build_day_sheet(host) -> void:
 	host.sheet_empty_note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	host.sheet_empty_note.theme_type_variation = "CaptionLabel"
 	host.sheet_empty_note.add_theme_font_size_override("font_size", 12)
-	host.sheet_empty_note.add_theme_color_override("font_color", INK_FAINT)
+	UI.set_ink(host.sheet_empty_note, INK_FAINT)
 	host.sheet_empty_box.add_child(host.sheet_empty_note)
 
 
@@ -351,28 +351,28 @@ static func refresh_day_sheet(host) -> void:
 	if is_today:
 		host.day_sheet_style.accent_color = VERMILION
 		UI.set_copy(host.sheet_badge_label, GameText.camp_ui("almanac_forecast_view.apply_moment.day_tag"))
-		host.sheet_badge_label.add_theme_color_override("font_color", VERMILION)
-		host.sheet_num_label.add_theme_color_override("font_color", VERMILION)
+		UI.set_ink(host.sheet_badge_label, VERMILION)
+		UI.set_ink(host.sheet_num_label, VERMILION)
 	elif is_forecast:
 		host.day_sheet_style.accent_color = FORECAST_INK
 		UI.set_copy(host.sheet_badge_label, GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_badge_label_text") % (day_num - host.today_day_num))
-		host.sheet_badge_label.add_theme_color_override("font_color", FORECAST_INK)
-		host.sheet_num_label.add_theme_color_override("font_color", FORECAST_INK)
+		UI.set_ink(host.sheet_badge_label, FORECAST_INK)
+		UI.set_ink(host.sheet_num_label, FORECAST_INK)
 	elif is_first_day:
 		host.day_sheet_style.accent_color = Color("8c552b")
 		UI.set_copy(host.sheet_badge_label, GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_badge_label_text_2"))
-		host.sheet_badge_label.add_theme_color_override("font_color", Color("8c552b"))
-		host.sheet_num_label.add_theme_color_override("font_color", Color("7a4620"))
+		UI.set_ink(host.sheet_badge_label, Color("8c552b"))
+		UI.set_ink(host.sheet_num_label, Color("7a4620"))
 	elif is_distant:
 		host.day_sheet_style.accent_color = INK_FAINT
 		UI.set_copy(host.sheet_badge_label, GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_badge_label_text_3"))
-		host.sheet_badge_label.add_theme_color_override("font_color", INK_FAINT)
-		host.sheet_num_label.add_theme_color_override("font_color", INK_MUTED)
+		UI.set_ink(host.sheet_badge_label, INK_FAINT)
+		UI.set_ink(host.sheet_num_label, INK_MUTED)
 	else:
 		host.day_sheet_style.accent_color = INK_MUTED
 		UI.set_copy(host.sheet_badge_label, GameText.camp_ui("almanac_page.refresh_day_sheet.sheet_badge_label_text_4"))
-		host.sheet_badge_label.add_theme_color_override("font_color", INK_MUTED)
-		host.sheet_num_label.add_theme_color_override("font_color", INK_DARK)
+		UI.set_ink(host.sheet_badge_label, INK_MUTED)
+		UI.set_ink(host.sheet_num_label, INK_DARK)
 	host.get_node("Body/Cards/Details/DaySheet").queue_redraw()
 
 	var season_idx := int(cond.season)
@@ -412,7 +412,7 @@ static func refresh_day_sheet(host) -> void:
 	var bday_names: Array[String] = []
 	for bd: Dictionary in day_bdays:
 		bday_names.append(String(bd.get("name", "")))
-	var bday_tail := ("邻里生辰：%s" % "、".join(bday_names)) if not bday_names.is_empty() else ""
+	var bday_tail := (GameText.camp_ui("almanac_day_sheet.birthday_tail") % "、".join(bday_names)) if not bday_names.is_empty() else ""
 
 	if host.sheet_blessing_panel != null:
 		var bl_style := host.sheet_blessing_panel.get_theme_stylebox("panel") as BlessingNoteStyleBox
@@ -491,10 +491,10 @@ static func build_resource_chip(spec: Dictionary, amount: int) -> PanelContainer
 		"content_margin_top": 3,
 		"content_margin_bottom": 3,
 	})
-	chip.add_theme_stylebox_override("panel", style)
+	UI.set_panel_style(chip, style)
 
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 6)
+	UI.set_spacing(row, 6)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	chip.add_child(row)
 
@@ -506,13 +506,13 @@ static func build_resource_chip(spec: Dictionary, amount: int) -> PanelContainer
 	name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_lbl.theme_type_variation = "CaptionLabel"
 	name_lbl.add_theme_font_size_override("font_size", 12)
-	name_lbl.add_theme_color_override("font_color", INK_MUTED)
+	UI.set_ink(name_lbl, INK_MUTED)
 	row.add_child(name_lbl)
 
 	var val_lbl := Label.new()
 	UI.set_copy(val_lbl, "+%s" % UI.Resources.exact(amount))
 	val_lbl.theme_type_variation = "BodyLabel"
 	val_lbl.add_theme_font_size_override("font_size", 13)
-	val_lbl.add_theme_color_override("font_color", UI.Resources.color(key, &"paper"))
+	UI.set_ink(val_lbl, UI.Resources.color(key, &"paper"))
 	row.add_child(val_lbl)
 	return chip

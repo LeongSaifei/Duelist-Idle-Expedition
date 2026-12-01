@@ -7,7 +7,7 @@ extends RefCounted
 ## layered kimono folds/obi, bespoke held craft props, and animated frames (idle_0/idle_1/blink/react).
 
 const PixelPainter = preload("res://scripts/views/shared/pixel_painter.gd")
-const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+const CampNpcs = preload("res://scripts/contracts/camp_npc_catalog_view.gd")
 
 const HUMAN_W := 28
 const HUMAN_H := 36

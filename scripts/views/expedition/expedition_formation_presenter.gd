@@ -24,7 +24,7 @@ static func _build_team_picker(host: Control) -> void:
 	host.team_picker_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.team_picker_pill.size_flags_vertical = Control.SIZE_SHRINK_END
 	host.team_picker_pill.clip_contents = false
-	host.team_picker_pill.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	UI.set_panel_style(host.team_picker_pill, StyleBoxEmpty.new())
 	var start_idx  = host.start_button.get_index()
 	host.preparation_row.add_child(host.team_picker_pill)
 	host.preparation_row.move_child(host.team_picker_pill, start_idx)
@@ -32,7 +32,7 @@ static func _build_team_picker(host: Control) -> void:
 	host.team_picker.name = "TeamPicker"
 	host.team_picker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.team_picker.clip_contents = false
-	host.team_picker.add_theme_constant_override("separation", 10)
+	UI.set_spacing(host.team_picker, 10)
 	host.team_picker_pill.add_child(host.team_picker)
 	var group  := ButtonGroup.new()
 	host._team_icon_rects.clear()
@@ -217,9 +217,8 @@ static func _make_artifact_slot(node_name: String, kind: String, variant: String
 	lbl.visible = false
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.set_copy(lbl, caption)
-	UI.Typography.apply(lbl, &"caption")
-	lbl.add_theme_font_size_override("font_size", 11)
-	lbl.add_theme_color_override("font_color", UI.INK)
+	UI.Typography.apply(lbl, &"caption", 11)
+	UI.set_ink(lbl, UI.INK)
 	btn.add_child(lbl)
 
 	var overlay := Control.new()
@@ -273,7 +272,7 @@ static func _refresh_team_oil_button(host: Control) -> void:
 			host._oil_pill_icon.texture = UIIcons.item_at("oil_" + active_id, PILL_ICON_SIZE, surf)
 		if host._oil_pill_label != null:
 			UI.set_copy(host._oil_pill_label, lbl_txt)
-			host._oil_pill_label.add_theme_color_override("font_color", Color("72e0a8") if dark else UI.GREEN)
+			UI.set_ink(host._oil_pill_label, Color("72e0a8") if dark else UI.GREEN)
 		if host._oil_active_dot != null:
 			host._oil_active_dot.visible = true
 		if art_btn != null:
@@ -288,7 +287,7 @@ static func _refresh_team_oil_button(host: Control) -> void:
 			host._oil_pill_icon.texture = UIIcons.texture_at("oil", PILL_ICON_SIZE, surf)
 		if host._oil_pill_label != null:
 			UI.set_copy(host._oil_pill_label, base_lbl)
-			host._oil_pill_label.add_theme_color_override("font_color", Color(t.ink))
+			UI.set_ink(host._oil_pill_label, Color(t.ink))
 		if host._oil_active_dot != null:
 			host._oil_active_dot.visible = false
 		if art_btn != null:
@@ -378,17 +377,17 @@ static func _refresh_team_charm_button(host: Control) -> void:
 		host.charm_prep_button.accessibility_name = active_parts[0]
 		if host._charm_pill_label != null:
 			UI.set_copy(host._charm_pill_label, CopyFormat.split_meta(active_parts[0])[-1])
-			host._charm_pill_label.add_theme_color_override("font_color", Color("f4cc72") if dark else UI.SEAL)
+			UI.set_ink(host._charm_pill_label, Color("f4cc72") if dark else UI.SEAL)
 	elif active_parts.size() > 1:
 		host.charm_prep_button.accessibility_name = GameText.battle_ui("expedition_formation_presenter.refresh_team_charm_button.host_charm_prep_button_text") % active_parts.size()
 		if host._charm_pill_label != null:
 			UI.set_copy(host._charm_pill_label, GameText.battle_ui("expedition_formation_presenter.refresh_team_charm_button.host_charm_prep_button_text") % active_parts.size())
-			host._charm_pill_label.add_theme_color_override("font_color", Color("f4cc72") if dark else UI.SEAL)
+			UI.set_ink(host._charm_pill_label, Color("f4cc72") if dark else UI.SEAL)
 	else:
 		host.charm_prep_button.accessibility_name = GameText.battle_ui("expedition_formation_presenter.build_team_picker.charm_pack")
 		if host._charm_pill_label != null:
 			UI.set_copy(host._charm_pill_label, GameText.battle_ui("expedition_formation_presenter.build_team_picker.charm_pack"))
-			host._charm_pill_label.add_theme_color_override("font_color", Color(t.ink))
+			UI.set_ink(host._charm_pill_label, Color(t.ink))
 	var tip_lines: Array[String] = []
 	if not active_parts.is_empty():
 		tip_lines.append(GameText.battle_ui("expedition_formation_presenter.refresh_team_charm_button_4") + " / ".join(active_parts))
@@ -427,7 +426,7 @@ static func _refresh_team_icons(host: Control) -> void:
 		var snap: Dictionary = host.team_snaps.get(i, {})
 		var status_txt := TeamStatus.label(snap)
 		UI.set_copy(caption, status_txt)
-		caption.add_theme_color_override("font_color", Color(theme.ink))
+		UI.set_ink(caption, Color(theme.ink))
 		host.team_cards[i].accessibility_name = CopyFormat.meta(Glossary.team_name(i), caption.text)
 		var art_btn := host.team_cards[i] as ArtifactBtn
 		if art_btn != null:

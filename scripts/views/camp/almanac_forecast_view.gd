@@ -68,7 +68,7 @@ func mount(details: VBoxContainer, colophon_idx: int, month_panel: PanelContaine
 	today_box.visible = false
 	today_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	today_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	today_box.add_theme_constant_override("separation", 9)
+	UI.set_spacing(today_box, 9)
 	details.add_child(today_box)
 	details.move_child(today_box, colophon_idx)
 
@@ -78,24 +78,24 @@ func mount(details: VBoxContainer, colophon_idx: int, month_panel: PanelContaine
 	today_box.add_child(top_rule)
 
 	var live_row := HBoxContainer.new()
-	live_row.add_theme_constant_override("separation", 10)
+	UI.set_spacing(live_row, 10)
 	live_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	today_box.add_child(live_row)
 
 	temp_label = Label.new()
 	temp_label.theme_type_variation = "DisplayLabel"
 	temp_label.add_theme_font_size_override("font_size", 30)
-	temp_label.add_theme_color_override("font_color", Chrome.INK_DARK)
+	UI.set_ink(temp_label, Chrome.INK_DARK)
 	live_row.add_child(temp_label)
 
 	var live_meta := VBoxContainer.new()
 	live_meta.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	live_meta.alignment = BoxContainer.ALIGNMENT_CENTER
-	live_meta.add_theme_constant_override("separation", 1)
+	UI.set_spacing(live_meta, 1)
 	live_row.add_child(live_meta)
 
 	var w_line := HBoxContainer.new()
-	w_line.add_theme_constant_override("separation", 6)
+	UI.set_spacing(w_line, 6)
 	live_meta.add_child(w_line)
 
 	weather_icon = WeatherIcon.new()
@@ -107,25 +107,25 @@ func mount(details: VBoxContainer, colophon_idx: int, month_panel: PanelContaine
 	weather_name = Label.new()
 	weather_name.theme_type_variation = "HeadingLabel"
 	weather_name.add_theme_font_size_override("font_size", 16)
-	weather_name.add_theme_color_override("font_color", Chrome.INK_DARK)
+	UI.set_ink(weather_name, Chrome.INK_DARK)
 	w_line.add_child(weather_name)
 
 	feels_label = Label.new()
 	feels_label.theme_type_variation = "CaptionLabel"
 	feels_label.add_theme_font_size_override("font_size", 11)
-	feels_label.add_theme_color_override("font_color", Chrome.INK_MUTED)
+	UI.set_ink(feels_label, Chrome.INK_MUTED)
 	live_meta.add_child(feels_label)
 
 	# Borderless hand-inked 24h diurnal curve drawn directly onto washi
 	var curve_head_row := HBoxContainer.new()
-	curve_head_row.add_theme_constant_override("separation", 6)
+	UI.set_spacing(curve_head_row, 6)
 	today_box.add_child(curve_head_row)
 
 	curve_head_label = Label.new()
 	UI.set_copy(curve_head_label, GameText.camp_ui("almanac_forecast_view.mount.curve_head_label_text"))
 	curve_head_label.theme_type_variation = "CaptionLabel"
 	curve_head_label.add_theme_font_size_override("font_size", 11)
-	curve_head_label.add_theme_color_override("font_color", Chrome.INK_MUTED)
+	UI.set_ink(curve_head_label, Chrome.INK_MUTED)
 	curve_head_row.add_child(curve_head_label)
 
 	curve_hint_label = Label.new()
@@ -135,7 +135,7 @@ func mount(details: VBoxContainer, colophon_idx: int, month_panel: PanelContaine
 	curve_hint_label.hide()
 	curve_hint_label.theme_type_variation = "CaptionLabel"
 	curve_hint_label.add_theme_font_size_override("font_size", 11)
-	curve_hint_label.add_theme_color_override("font_color", Chrome.FORECAST_INK)
+	UI.set_ink(curve_hint_label, Chrome.FORECAST_INK)
 	curve_head_row.add_child(curve_hint_label)
 
 	thermal_curve = AlmanacArt.AlmanacThermalCurve.new()
@@ -157,7 +157,7 @@ func mount(details: VBoxContainer, colophon_idx: int, month_panel: PanelContaine
 
 	# Restrained 3-column borderless weather readings (Wind / Humidity / 3D Moon — no hPa clutter)
 	var metrics_row := HBoxContainer.new()
-	metrics_row.add_theme_constant_override("separation", 10)
+	UI.set_spacing(metrics_row, 10)
 	today_box.add_child(metrics_row)
 
 	wind_val = _add_metric_col(metrics_row, GameText.camp_ui("almanac_forecast_view.mount.wind_val"))
@@ -167,23 +167,23 @@ func mount(details: VBoxContainer, colophon_idx: int, month_panel: PanelContaine
 
 	var moon_col := VBoxContainer.new()
 	moon_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	moon_col.add_theme_constant_override("separation", 2)
+	UI.set_spacing(moon_col, 2)
 	metrics_row.add_child(moon_col)
 	var moon_k := Label.new()
 	UI.set_copy(moon_k, GameText.camp_ui("almanac_forecast_view.mount.moon_k_text"))
 	moon_k.theme_type_variation = "CaptionLabel"
 	moon_k.add_theme_font_size_override("font_size", 11)
-	moon_k.add_theme_color_override("font_color", Chrome.INK_FAINT)
+	UI.set_ink(moon_k, Chrome.INK_FAINT)
 	moon_col.add_child(moon_k)
 	var moon_v_row := HBoxContainer.new()
-	moon_v_row.add_theme_constant_override("separation", 4)
+	UI.set_spacing(moon_v_row, 4)
 	moon_col.add_child(moon_v_row)
 	moon_icon = UI.texture_rect(null, 12)
 	moon_v_row.add_child(moon_icon)
 	moon_val = Label.new()
 	moon_val.theme_type_variation = "CaptionLabel"
 	moon_val.add_theme_font_size_override("font_size", 11)
-	moon_val.add_theme_color_override("font_color", Chrome.INK_DARK)
+	UI.set_ink(moon_val, Chrome.INK_DARK)
 	moon_v_row.add_child(moon_val)
 
 	# 2. Right Folio: 未来七日天气 (mounted inside Month alongside Content)
@@ -192,12 +192,12 @@ func mount(details: VBoxContainer, colophon_idx: int, month_panel: PanelContaine
 	week_box.visible = false
 	week_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	week_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	week_box.add_theme_constant_override("separation", 8)
+	UI.set_spacing(week_box, 8)
 	week_box.gui_input.connect(func(ev: InputEvent): quick_back_input.emit(ev))
 	month_panel.add_child(week_box)
 
 	var fc_nav := HBoxContainer.new()
-	fc_nav.add_theme_constant_override("separation", 8)
+	UI.set_spacing(fc_nav, 8)
 	week_box.add_child(fc_nav)
 
 	week_title = Label.new()
@@ -205,7 +205,7 @@ func mount(details: VBoxContainer, colophon_idx: int, month_panel: PanelContaine
 	week_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	week_title.theme_type_variation = "DisplayLabel"
 	week_title.add_theme_font_size_override("font_size", 22)
-	week_title.add_theme_color_override("font_color", Chrome.INK_DARK)
+	UI.set_ink(week_title, Chrome.INK_DARK)
 	fc_nav.add_child(week_title)
 
 	teru_bozu_btn = Button.new()
@@ -242,7 +242,7 @@ func mount(details: VBoxContainer, colophon_idx: int, month_panel: PanelContaine
 	rows_box.name = "ForecastRows"
 	rows_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rows_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	rows_box.add_theme_constant_override("separation", 0)
+	UI.set_spacing(rows_box, 0)
 	week_box.add_child(rows_box)
 
 	for i in FORECAST_DAYS:
@@ -257,13 +257,13 @@ func mount(details: VBoxContainer, colophon_idx: int, month_panel: PanelContaine
 
 	var fc_foot := HBoxContainer.new()
 	fc_foot.custom_minimum_size = Vector2(0, 22)
-	fc_foot.add_theme_constant_override("separation", 6)
+	UI.set_spacing(fc_foot, 6)
 	week_box.add_child(fc_foot)
 
 	countdown_hit = HBoxContainer.new()
 	countdown_hit.name = "FestivalCountdownHit"
 	countdown_hit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	countdown_hit.add_theme_constant_override("separation", 6)
+	UI.set_spacing(countdown_hit, 6)
 	countdown_hit.mouse_filter = Control.MOUSE_FILTER_STOP
 	countdown_hit.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	countdown_hit.gui_input.connect(_on_countdown_input)
@@ -284,7 +284,7 @@ func mount(details: VBoxContainer, colophon_idx: int, month_panel: PanelContaine
 	countdown_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	countdown_label.theme_type_variation = "CaptionLabel"
 	countdown_label.add_theme_font_size_override("font_size", 11)
-	countdown_label.add_theme_color_override("font_color", Chrome.INK_MUTED)
+	UI.set_ink(countdown_label, Chrome.INK_MUTED)
 	countdown_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	countdown_hit.add_child(countdown_label)
 
@@ -294,7 +294,7 @@ func mount(details: VBoxContainer, colophon_idx: int, month_panel: PanelContaine
 	footer_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	footer_label.theme_type_variation = "CaptionLabel"
 	footer_label.add_theme_font_size_override("font_size", 11)
-	footer_label.add_theme_color_override("font_color", Color(0, 0, 0, 0))
+	UI.set_ink(footer_label, Color(0, 0, 0, 0))
 	footer_label.mouse_filter = Control.MOUSE_FILTER_STOP
 	footer_label.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	footer_label.gui_input.connect(func(ev: InputEvent): footer_chronicle_input.emit(ev))
@@ -315,18 +315,18 @@ func _ctx() -> Dictionary:
 func _add_metric_col(parent: HBoxContainer, title: String) -> Label:
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	col.add_theme_constant_override("separation", 2)
+	UI.set_spacing(col, 2)
 	parent.add_child(col)
 	var k := Label.new()
 	UI.set_copy(k, title)
 	k.theme_type_variation = "CaptionLabel"
 	k.add_theme_font_size_override("font_size", 11)
-	k.add_theme_color_override("font_color", Chrome.INK_FAINT)
+	UI.set_ink(k, Chrome.INK_FAINT)
 	col.add_child(k)
 	var v := Label.new()
 	v.theme_type_variation = "CaptionLabel"
 	v.add_theme_font_size_override("font_size", 11)
-	v.add_theme_color_override("font_color", Chrome.INK_DARK)
+	UI.set_ink(v, Chrome.INK_DARK)
 	col.add_child(v)
 	return v
 
@@ -593,16 +593,16 @@ func apply_moment() -> void:
 	if curve_head_label != null:
 		if is_pinned:
 			UI.set_copy(curve_head_label, GameText.camp_ui("almanac_forecast_view.apply_moment.curve_head_label_text") % [day_tag, clk_str])
-			curve_head_label.add_theme_color_override("font_color", Chrome.VERMILION)
+			UI.set_ink(curve_head_label, Chrome.VERMILION)
 		elif scrubbing:
 			UI.set_copy(curve_head_label, GameText.camp_ui("almanac_forecast_view.apply_moment.curve_head_label_text_2") % [day_tag, clk_str])
-			curve_head_label.add_theme_color_override("font_color", Chrome.FORECAST_INK)
+			UI.set_ink(curve_head_label, Chrome.FORECAST_INK)
 		elif not is_td:
 			UI.set_copy(curve_head_label, GameText.camp_ui("almanac_forecast_view.apply_moment.curve_head_label_text_3") % day_tag)
-			curve_head_label.add_theme_color_override("font_color", Chrome.FORECAST_INK)
+			UI.set_ink(curve_head_label, Chrome.FORECAST_INK)
 		else:
 			UI.set_copy(curve_head_label, GameText.camp_ui("almanac_forecast_view.mount.curve_head_label_text"))
-			curve_head_label.add_theme_color_override("font_color", Chrome.INK_MUTED)
+			UI.set_ink(curve_head_label, Chrome.INK_MUTED)
 	var top_hint := ""
 	if not is_pinned and thermal_curve != null:
 		var windows := thermal_curve.phenomena_windows
@@ -684,13 +684,13 @@ func refresh_all() -> void:
 		match p_mode:
 			"sunny":
 				UI.set_copy(teru_bozu_btn, GameText.camp_ui("almanac_forecast_view.refresh_all.teru_bozu_btn_text"))
-				teru_bozu_btn.add_theme_color_override("font_color", Chrome.VERMILION)
+				UI.set_ink(teru_bozu_btn, Chrome.VERMILION)
 			"rainy":
 				UI.set_copy(teru_bozu_btn, GameText.camp_ui("almanac_forecast_view.refresh_all.teru_bozu_btn_text_2"))
-				teru_bozu_btn.add_theme_color_override("font_color", Color("3b5d85"))
+				UI.set_ink(teru_bozu_btn, Color("3b5d85"))
 			_:
 				UI.set_copy(teru_bozu_btn, GameText.camp_ui("almanac_forecast_view.mount.teru_bozu_btn_text"))
-				teru_bozu_btn.add_theme_color_override("font_color", Chrome.INK_DARK)
+				UI.set_ink(teru_bozu_btn, Chrome.INK_DARK)
 
 	var row_entries: Array[Dictionary] = []
 	var week_min := 999.0
@@ -832,13 +832,13 @@ func refresh_all() -> void:
 		var fest_txt := (GameText.camp_ui("almanac_forecast_view.refresh_all.countdown_label_text") % next_fest_name) if next_fest_days == 0 else (GameText.camp_ui("almanac_forecast_view.refresh_all.countdown_label_text_2") % [next_fest_name, next_fest_days])
 		var full_txt := CopyFormat.meta(fest_txt, sky_win_txt) if not sky_win_txt.is_empty() else fest_txt
 		UI.set_copy(countdown_label, full_txt)
-		countdown_label.add_theme_color_override("font_color", Chrome.VERMILION if next_fest_days == 0 else Chrome.INK_MUTED)
+		UI.set_ink(countdown_label, Chrome.VERMILION if next_fest_days == 0 else Chrome.INK_MUTED)
 		if countdown_hit != null:
 			countdown_hit.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	elif not sky_win_txt.is_empty():
 		countdown_icon.visible = false
 		UI.set_copy(countdown_label, sky_win_txt)
-		countdown_label.add_theme_color_override("font_color", Chrome.INK_MUTED)
+		UI.set_ink(countdown_label, Chrome.INK_MUTED)
 		if countdown_hit != null:
 			countdown_hit.mouse_default_cursor_shape = Control.CURSOR_ARROW
 	else:

@@ -80,11 +80,11 @@ func build(lib: Library, apply_ink_tab_skin: Callable, focus_ring_fn: Callable, 
 	# ── 左页：地志卷 2×5 十枚横幅风物贴画（一屏零滚动） ──
 	left_page = VBoxContainer.new()
 	left_page.name = "RegionsLeftPage"
-	left_page.add_theme_constant_override("separation", 6)
+	UI.set_spacing(left_page, 6)
 	add_child(left_page)
 
 	var left_head := HBoxContainer.new()
-	left_head.add_theme_constant_override("separation", 8)
+	UI.set_spacing(left_head, 8)
 	left_page.add_child(left_head)
 
 	var bar := ColorRect.new()
@@ -98,7 +98,7 @@ func build(lib: Library, apply_ink_tab_skin: Callable, focus_ring_fn: Callable, 
 	title.name = "RegionsTitle"
 	UI.set_copy(title, GameText.codex_ui("codex_regions_spread.build.title_text"))
 	Typography.apply(title, &"heading")
-	title.add_theme_color_override("font_color", UI.INK)
+	UI.set_ink(title, UI.INK)
 	left_head.add_child(title)
 
 	var sp := Control.new()
@@ -110,7 +110,7 @@ func build(lib: Library, apply_ink_tab_skin: Callable, focus_ring_fn: Callable, 
 	tally_label.name = "RegionsTally"
 	tally_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	Typography.apply(tally_label, &"caption")
-	tally_label.add_theme_color_override("font_color", Color("8a7c68"))
+	UI.set_ink(tally_label, Color("8a7c68"))
 	left_head.add_child(tally_label)
 
 
@@ -139,12 +139,12 @@ func build(lib: Library, apply_ink_tab_skin: Callable, focus_ring_fn: Callable, 
 	right_page = VBoxContainer.new()
 	right_page.name = "RegionsRightPage"
 	right_page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	right_page.add_theme_constant_override("separation", 10)
+	UI.set_spacing(right_page, 10)
 	right_page.gui_input.connect(_on_right_wheel)
 	right_host.add_child(right_page)
 
 	var head_bar := HBoxContainer.new()
-	head_bar.add_theme_constant_override("separation", 4)
+	UI.set_spacing(head_bar, 4)
 	head_bar.hide()
 	right_page.add_child(head_bar)
 
@@ -158,8 +158,7 @@ func build(lib: Library, apply_ink_tab_skin: Callable, focus_ring_fn: Callable, 
 	UI.set_copy(prev_btn, "‹")
 	prev_btn.custom_minimum_size = Vector2(24, 20)
 	prev_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	Typography.apply(prev_btn, &"heading")
-	prev_btn.add_theme_font_size_override("font_size", 16)
+	Typography.apply(prev_btn, &"heading", 16)
 	apply_ink_tab_skin.call(prev_btn, true)
 	prev_btn.pressed.connect(func(): step_region(-1))
 	head_bar.add_child(prev_btn)
@@ -169,8 +168,7 @@ func build(lib: Library, apply_ink_tab_skin: Callable, focus_ring_fn: Callable, 
 	UI.set_copy(next_btn, "›")
 	next_btn.custom_minimum_size = Vector2(24, 20)
 	next_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	Typography.apply(next_btn, &"heading")
-	next_btn.add_theme_font_size_override("font_size", 16)
+	Typography.apply(next_btn, &"heading", 16)
 	apply_ink_tab_skin.call(next_btn, true)
 	next_btn.pressed.connect(func(): step_region(1))
 	head_bar.add_child(next_btn)
@@ -227,17 +225,17 @@ func build(lib: Library, apply_ink_tab_skin: Callable, focus_ring_fn: Callable, 
 
 	# 题铭行：地域正名 + 手刻朱泥方印 + 卷角远征木印
 	var title_block := VBoxContainer.new()
-	title_block.add_theme_constant_override("separation", 4)
+	UI.set_spacing(title_block, 4)
 	right_page.add_child(title_block)
 
 	var head_row := HBoxContainer.new()
-	head_row.add_theme_constant_override("separation", 8)
+	UI.set_spacing(head_row, 8)
 	title_block.add_child(head_row)
 
 	name_label = Label.new()
 	name_label.name = "RegionName"
 	Typography.apply(name_label, &"display")
-	name_label.add_theme_color_override("font_color", Color("2c231b"))
+	UI.set_ink(name_label, Color("2c231b"))
 	head_row.add_child(name_label)
 
 	hanko_seal = MarginSlip.HankoSeal.new()
@@ -292,9 +290,8 @@ func build(lib: Library, apply_ink_tab_skin: Callable, focus_ring_fn: Callable, 
 	var slip_box := margin_slip.get_content_box()
 	var slip_head := Label.new()
 	UI.set_copy(slip_head, GameText.codex_ui("codex_v9.slip.regions"))
-	Typography.apply(slip_head, &"section")
-	slip_head.add_theme_font_size_override("font_size", 12)
-	slip_head.add_theme_color_override("font_color", UI.SEAL)
+	Typography.apply(slip_head, &"section", 12)
+	UI.set_ink(slip_head, UI.SEAL)
 	slip_box.add_child(slip_head)
 	slip_box.add_child(hairline_fn.call(Color(0.42, 0.34, 0.24, 0.18)))
 
@@ -304,7 +301,7 @@ func build(lib: Library, apply_ink_tab_skin: Callable, focus_ring_fn: Callable, 
 	ecology_box = VBoxContainer.new()
 	ecology_box.name = "RegionEcologyColophon"
 	ecology_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ecology_box.add_theme_constant_override("separation", 6)
+	UI.set_spacing(ecology_box, 6)
 	slip_box.add_child(ecology_box)
 
 	ecology_box.add_child(hairline_fn.call(Color(0.42, 0.34, 0.24, 0.16)))
@@ -341,7 +338,7 @@ func _create_region_plate(idx: int) -> Button:
 	body.offset_top = 5
 	body.offset_right = -5
 	body.offset_bottom = -6
-	body.add_theme_constant_override("separation", 4)
+	UI.set_spacing(body, 4)
 	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn.add_child(body)
 
@@ -363,7 +360,7 @@ func _create_region_plate(idx: int) -> Button:
 
 	var foot := HBoxContainer.new()
 	foot.name = "Foot"
-	foot.add_theme_constant_override("separation", 6)
+	UI.set_spacing(foot, 6)
 	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	body.add_child(foot)
 
@@ -371,15 +368,13 @@ func _create_region_plate(idx: int) -> Button:
 	cap.name = "Caption"
 	cap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cap.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	Typography.apply(cap, &"section")
-	cap.add_theme_font_size_override("font_size", 12)
+	Typography.apply(cap, &"section", 12)
 	cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	foot.add_child(cap)
 
 	var prog := Label.new()
 	prog.name = "Prog"
-	Typography.apply(prog, &"caption")
-	prog.add_theme_font_size_override("font_size", 10)
+	Typography.apply(prog, &"caption", 10)
 	prog.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	foot.add_child(prog)
 
@@ -666,13 +661,13 @@ func _refresh_plates() -> void:
 		var cc := _region_cleared_count(i)
 		if st == CodexContract.STATE_UNVISITED:
 			UI.set_copy(cap, CodexCard.format_cn_serial(i + 1))
-			cap.add_theme_color_override("font_color", Color("a59882"))
+			UI.set_ink(cap, Color("a59882"))
 			UI.set_copy(prog, "")
 		else:
 			UI.set_copy(cap, String(reg.name))
-			cap.add_theme_color_override("font_color", UI.INK)
+			UI.set_ink(cap, UI.INK)
 			UI.set_copy(prog, "%d/5" % cc if st == CodexContract.STATE_VISITED else "")
-			prog.add_theme_color_override("font_color", Color("8a7b66"))
+			UI.set_ink(prog, Color("8a7b66"))
 		btn.queue_redraw()
 		var ov := btn.get_node_or_null("CraftOverlay")
 		if ov != null:
@@ -723,11 +718,11 @@ func _refresh_detail() -> void:
 		var clue_txt := String(notes[0][2]) if not notes.is_empty() else ""
 		quote_label.visible = not clue_txt.is_empty()
 		UI.set_copy(quote_label, clue_txt)
-		quote_label.add_theme_color_override("font_color", Color("7a6c59"))
+		UI.set_ink(quote_label, Color("7a6c59"))
 	else:
 		quote_label.visible = true
 		UI.set_copy(quote_label, "%s\n%s" % [String(lore.note), CopyFormat.quote(String(lore.quote))])
-		quote_label.add_theme_color_override("font_color", Color("3f3326"))
+		UI.set_ink(quote_label, Color("3f3326"))
 
 	_refresh_ecology(idx, unvisited)
 
@@ -742,9 +737,8 @@ func _refresh_ecology(idx: int, unvisited: bool) -> void:
 
 	var lbl := Label.new()
 	UI.set_copy(lbl, GameText.codex_ui("codex_regions_spread.refresh_ecology.lbl_text"))
-	Typography.apply(lbl, &"caption")
-	lbl.add_theme_font_size_override("font_size", 11)
-	lbl.add_theme_color_override("font_color", Color("7b6c58"))
+	Typography.apply(lbl, &"caption", 11)
+	UI.set_ink(lbl, Color("7b6c58"))
 	ecology_row.add_child(lbl)
 
 	# 收集本地域 5 关出现的全部魔物（含第 5 关镇守首领），去重且首领置后标「★」
@@ -774,10 +768,9 @@ func _refresh_ecology(idx: int, unvisited: bool) -> void:
 		btn.name = "RegionMonster_" + vid.replace("/", "_")
 		UI.set_copy(btn, (m_title + " ★ →") if is_boss else (m_title + " →"))
 		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		Typography.apply(btn, &"caption")
-		btn.add_theme_font_size_override("font_size", 11)
+		Typography.apply(btn, &"caption", 11)
 		_apply_ink_tab_fn.call(btn, true)
-		btn.add_theme_color_override("font_color", UI.SEAL if (is_boss and known) else (Color("5a4b38") if known else Color("9e907b")))
+		UI.set_ink(btn, UI.SEAL if (is_boss and known) else (Color("5a4b38") if known else Color("9e907b")))
 		btn.add_theme_color_override("font_hover_color", UI.SEAL)
 		btn.pressed.connect(func():
 			sound_requested.emit(CodexContract.SOUND_WOOD)

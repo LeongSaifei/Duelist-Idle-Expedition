@@ -124,7 +124,7 @@ class IconSummaryBar extends HFlowContainer:
 			var whisper := String(item.get("whisper", ""))
 			var accent: Color = item.get("accent", Color("7a6953"))
 			var row := HBoxContainer.new()
-			row.add_theme_constant_override("separation", 4)
+			UI.set_spacing(row, 4)
 			row.mouse_filter = Control.MOUSE_FILTER_PASS if not whisper.is_empty() else Control.MOUSE_FILTER_IGNORE
 			var tr := TextureRect.new()
 			tr.texture = CodexIcons.get_icon_12(icon_id, accent)
@@ -138,7 +138,7 @@ class IconSummaryBar extends HFlowContainer:
 			UI.set_copy(lbl, value)
 			Typography.apply(lbl, &"caption", true)
 			lbl.add_theme_font_size_override("font_size", 12)
-			lbl.add_theme_color_override("font_color", Color("3c3024"))
+			UI.set_ink(lbl, Color("3c3024"))
 			lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			row.add_child(lbl)
 			if not whisper.is_empty():
@@ -201,7 +201,7 @@ func _init() -> void:
 	_content_box = VBoxContainer.new()
 	_content_box.name = "SlipContent"
 	_content_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_content_box.add_theme_constant_override("separation", 10)
+	UI.set_spacing(_content_box, 10)
 	pad.add_child(_content_box)
 
 	# Peeking folded washi ear button on left side of the slip.

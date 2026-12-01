@@ -115,18 +115,18 @@ func _build_hall_shell() -> void:
 	top_bar.offset_right = -12.0
 	top_bar.offset_bottom = 48.0
 	top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	top_bar.add_theme_constant_override("separation", 8)
+	UI.set_spacing(top_bar, 8)
 	hall_host.add_child(top_bar)
 
 	top_left_pill = PanelContainer.new()
 	top_left_pill.name = "TopLeftPill"
 	top_left_pill.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	top_left_pill.add_theme_stylebox_override("panel", _floating_pill_style())
+	UI.set_panel_style(top_left_pill, _floating_pill_style())
 	top_left_pill.visible = false
 	top_bar.add_child(top_left_pill)
 
 	top_left_row = HBoxContainer.new()
-	top_left_row.add_theme_constant_override("separation", 8)
+	UI.set_spacing(top_left_row, 8)
 	top_left_pill.add_child(top_left_row)
 
 	# Keep legacy search/filter/count nodes hidden from the Residence Hall UI
@@ -148,13 +148,13 @@ func _build_hall_shell() -> void:
 	floor_pill.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	floor_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	floor_pill.visible = false
-	floor_pill.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	UI.set_panel_style(floor_pill, StyleBoxEmpty.new())
 	top_bar.visible = false
 	top_bar.add_child(floor_pill)
 
 	floor_row = HBoxContainer.new()
 	floor_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	floor_row.add_theme_constant_override("separation", 8)
+	UI.set_spacing(floor_row, 8)
 	floor_pill.add_child(floor_row)
 
 	floor_down_btn = _create_wood_plaque_button("FloorDown", GameText.residence_ui("residence_page.build_hall_shell.floor_down_btn"))
@@ -212,7 +212,7 @@ func _create_wood_plaque_button(node_name: String, label_text: String) -> Button
 	btn.add_theme_stylebox_override("pressed", _wood_plaque_style("362519fa", "63452e"))
 	btn.add_theme_stylebox_override("disabled", _wood_plaque_style("33251bd8", "4d3929"))
 	btn.add_theme_stylebox_override("focus", _wood_plaque_style("5e432ef8", "a67c52"))
-	btn.add_theme_color_override("font_color", Color("f7efdd"))
+	UI.set_ink(btn, Color("f7efdd"))
 	btn.add_theme_color_override("font_hover_color", Color("f7dc8d"))
 	btn.add_theme_color_override("font_pressed_color", Color("f4d88c"))
 	btn.add_theme_color_override("font_disabled_color", Color("a6947c"))
@@ -369,19 +369,19 @@ func _build_talent_block() -> void:
 		return
 	var block := VBoxContainer.new()
 	block.name = "TalentBlock"
-	block.add_theme_constant_override("separation", 2)
+	UI.set_spacing(block, 2)
 	block.add_child(HSeparator.new())
 	var heading := HBoxContainer.new()
-	heading.add_theme_constant_override("separation", 6)
+	UI.set_spacing(heading, 6)
 	var title := Label.new()
 	UI.set_copy(title, GameText.residence_ui("residence_page.build_talent_block.title_text"))
 	title.theme_type_variation = "SectionLabel"
-	title.add_theme_color_override("font_color", UI.ORANGE)
+	UI.set_ink(title, UI.ORANGE)
 	heading.add_child(title)
 	talent_attempt = Label.new()
 	talent_attempt.mouse_filter = Control.MOUSE_FILTER_PASS
 	talent_attempt.theme_type_variation = "CaptionLabel"
-	talent_attempt.add_theme_color_override("font_color", UI.MUTED)
+	UI.set_ink(talent_attempt, UI.MUTED)
 	talent_attempt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	talent_attempt.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	heading.add_child(talent_attempt)
@@ -403,7 +403,7 @@ func _build_talent_block() -> void:
 	block.add_child(heading)
 	talent_rows = HBoxContainer.new()
 	talent_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	talent_rows.add_theme_constant_override("separation", 12)
+	UI.set_spacing(talent_rows, 12)
 	block.add_child(talent_rows)
 	host.add_child(block)
 	# 放在属性行（Hp/Atk/Def/Interval）之后、技能标题之前。
@@ -455,19 +455,19 @@ func _refresh_talent() -> void:
 		var row := HBoxContainer.new()
 		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.alignment = BoxContainer.ALIGNMENT_CENTER
-		row.add_theme_constant_override("separation", 5)
+		UI.set_spacing(row, 5)
 		row.set_meta("talent_value", value)
 		row.set_meta("talent_color", t_col)
 		var caption := Label.new()
 		UI.set_copy(caption, {"hp": GameText.residence_ui("residence_page.refresh_talent.hp"), "atk": GameText.residence_ui("residence_page.refresh_talent.atk"), "spd": GameText.residence_ui("residence_page.refresh_talent.spd")}[key])
 		caption.theme_type_variation = "CaptionLabel"
-		caption.add_theme_color_override("font_color", Color("665644"))
+		UI.set_ink(caption, Color("665644"))
 		row.add_child(caption)
 		var amount := Label.new()
 		UI.set_copy(amount, "%+.0f%%" % ((value-1.0)*100.0) if not is_equal_approx(value,1.0) else GameText.residence_ui("residence_page.refresh_talent.amount_text"))
 		amount.mouse_filter = Control.MOUSE_FILTER_PASS
 		amount.theme_type_variation = "CaptionLabel"
-		amount.add_theme_color_override("font_color", t_col)
+		UI.set_ink(amount, t_col)
 		row.add_child(amount)
 		talent_rows.add_child(row)
 	talent_rows.queue_redraw()

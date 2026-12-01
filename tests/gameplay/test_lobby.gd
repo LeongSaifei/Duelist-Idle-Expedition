@@ -393,6 +393,8 @@ func _panel_is_mounted(tree: SceneTree, check: Callable) -> void:
 			"lobby: the refresh button carries a price label")
 	model.state.camp = 8
 	model.state.gold = 0
+	game.pages.camp.open_drawer("visitors")
+	game.pages.camp.visitors_panel.visible = true
 	game.render(model.snapshot())
 	var first_card: Control = game.lobby_rows.get_child(0)
 	var first_action: Button = first_card.get_child(-1)

@@ -93,10 +93,10 @@ func _build_layers() -> void:
 		"content_margin_top": 4,
 		"content_margin_bottom": 4,
 	})
-	_hover_slip.add_theme_stylebox_override("panel", sb)
+	UI.set_panel_style(_hover_slip, sb)
 	_hover_lbl = Label.new()
 	Typography.apply(_hover_lbl, &"caption")
-	_hover_lbl.add_theme_color_override("font_color", Color("f7ecd6"))
+	UI.set_ink(_hover_lbl, Color("f7ecd6"))
 	_hover_slip.add_child(_hover_lbl)
 	add_child(_hover_slip)
 

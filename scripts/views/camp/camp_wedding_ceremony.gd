@@ -9,7 +9,7 @@ const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
-const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+const CampNpcs = preload("res://scripts/contracts/camp_npc_catalog_view.gd")
 const NpcPortrait = preload("res://scripts/views/camp/camp_npc_portrait.gd")
 
 var is_active := false
@@ -127,12 +127,12 @@ func _ready() -> void:
 	_card.offset_right = 268.0
 	_card.offset_top = -132.0
 	_card.offset_bottom = 148.0
-	_card.add_theme_stylebox_override("panel", UI.padded_ornament("4a1c1af6", "e0b562", 18.0, 14.0, "panel", false, "wood_drawer"))
+	UI.set_panel_style(_card, UI.padded_ornament("4a1c1af6", "e0b562", 18.0, 14.0, "panel", false, "wood_drawer"))
 	add_child(_card)
 
 	var col := VBoxContainer.new()
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.add_theme_constant_override("separation", 8)
+	UI.set_spacing(col, 8)
 	_card.add_child(col)
 
 	var badge := Label.new()
@@ -140,20 +140,19 @@ func _ready() -> void:
 	UI.set_copy(badge, CopyFormat.meta(
 		GameText.npc_interactions("camp_wedding.badge.left"),
 		GameText.npc_interactions("camp_wedding.badge.right")))
-	Typography.apply(badge, &"caption")
-	badge.add_theme_font_size_override("font_size", 11)
-	badge.add_theme_color_override("font_color", Color("f7dc8e"))
+	Typography.apply(badge, &"caption", 11)
+	UI.set_ink(badge, Color("f7dc8e"))
 	col.add_child(badge)
 
 	var center_row := HBoxContainer.new()
 	center_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	center_row.add_theme_constant_override("separation", 14)
+	UI.set_spacing(center_row, 14)
 	col.add_child(center_row)
 
 	var portrait_frame := PanelContainer.new()
 	portrait_frame.name = "WeddingSpousePortraitBox"
 	portrait_frame.custom_minimum_size = Vector2(96, 108)
-	portrait_frame.add_theme_stylebox_override("panel", UI.padded_ornament("f7f0de", "e0b562", 5.0, 5.0, "panel", false, "washi_inlay"))
+	UI.set_panel_style(portrait_frame, UI.padded_ornament("f7f0de", "e0b562", 5.0, 5.0, "panel", false, "washi_inlay"))
 	center_row.add_child(portrait_frame)
 
 	_portrait = NpcPortrait.new()
@@ -167,12 +166,12 @@ func _ready() -> void:
 	var text_col := VBoxContainer.new()
 	text_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text_col.alignment = BoxContainer.ALIGNMENT_CENTER
-	text_col.add_theme_constant_override("separation", 8)
+	UI.set_spacing(text_col, 8)
 	center_row.add_child(text_col)
 
 	var head_row := HBoxContainer.new()
 	head_row.alignment = BoxContainer.ALIGNMENT_BEGIN
-	head_row.add_theme_constant_override("separation", 8)
+	UI.set_spacing(head_row, 8)
 	text_col.add_child(head_row)
 
 	_knot_ornament = Control.new()
@@ -185,28 +184,25 @@ func _ready() -> void:
 
 	_heading_lbl = Label.new()
 	_heading_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	Typography.apply(_heading_lbl, &"heading")
-	_heading_lbl.add_theme_font_size_override("font_size", 19)
-	_heading_lbl.add_theme_color_override("font_color", Color("fff6e0"))
+	Typography.apply(_heading_lbl, &"heading", 19)
+	UI.set_ink(_heading_lbl, Color("fff6e0"))
 	head_row.add_child(_heading_lbl)
 
 	var inlay := PanelContainer.new()
-	inlay.add_theme_stylebox_override("panel", UI.padded_ornament("f7f0de", "d9ad52", 12.0, 9.0, "panel", false, "washi_inlay"))
+	UI.set_panel_style(inlay, UI.padded_ornament("f7f0de", "d9ad52", 12.0, 9.0, "panel", false, "washi_inlay"))
 	text_col.add_child(inlay)
 
 	_vow_lbl = Label.new()
 	_vow_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	Typography.apply(_vow_lbl, &"body")
-	_vow_lbl.add_theme_font_size_override("font_size", 13)
-	_vow_lbl.add_theme_color_override("font_color", UI.INK)
+	Typography.apply(_vow_lbl, &"body", 13)
+	UI.set_ink(_vow_lbl, UI.INK)
 	inlay.add_child(_vow_lbl)
 
 	_bonus_lbl = Label.new()
 	_bonus_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_bonus_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	Typography.apply(_bonus_lbl, &"caption")
-	_bonus_lbl.add_theme_font_size_override("font_size", 11)
-	_bonus_lbl.add_theme_color_override("font_color", Color("fae294"))
+	Typography.apply(_bonus_lbl, &"caption", 11)
+	UI.set_ink(_bonus_lbl, Color("fae294"))
 	col.add_child(_bonus_lbl)
 
 	var ok_btn := Button.new()
@@ -216,9 +212,8 @@ func _ready() -> void:
 	ok_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	ok_btn.set_meta("ui_custom_audio", true)
 	UI.set_copy(ok_btn, GameText.npc_interactions("camp_wedding.confirm"))
-	Typography.apply(ok_btn, &"heading")
-	ok_btn.add_theme_font_size_override("font_size", 13)
-	ok_btn.add_theme_color_override("font_color", Color("fff5de"))
+	Typography.apply(ok_btn, &"heading", 13)
+	UI.set_ink(ok_btn, Color("fff5de"))
 	ok_btn.add_theme_stylebox_override("normal", UI.padded_ornament("8c2d24", "e0b562", 14.0, 6.0, "panel", false, "wood_plaque"))
 	ok_btn.add_theme_stylebox_override("hover", UI.padded_ornament("ad3b30", "f7dc8e", 14.0, 6.0, "panel", false, "wood_plaque"))
 	ok_btn.pressed.connect(dismiss)

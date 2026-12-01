@@ -19,15 +19,28 @@ const _ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
 const _Codex = preload("res://scripts/models/codex.gd")
 const _CodexItems = preload("res://scripts/models/codex_item_catalog.gd")
 const _CodexAlmanac = preload("res://scripts/models/codex_almanac_catalog.gd")
+const _CalendarModel = preload("res://scripts/models/camp_calendar_model.gd")
 
 const CHARACTER_CATEGORIES := _CharacterNames.CATEGORIES
+static var CHARACTERS_BY_JOB: Dictionary = _GameData.CHARACTERS_BY_JOB
+static var CAMP_PERIOD: float = _GameData.CAMP_PERIOD
+static var MATERIAL_EVERY_N_CAMP_TICKS: int = _GameData.MATERIAL_EVERY_N_CAMP_TICKS
+static var METAL_PERIOD: int = _GameData.METAL_PERIOD
 const PARTY_LIMIT: int = _GameData.PARTY_LIMIT
 const EXPEDITION_TEAMS: int = _GameData.EXPEDITION_TEAMS
 const MAX_GEAR: int = _GameData.MAX_GEAR
 const STAGES_PER_REGION: int = _GameData.STAGES_PER_REGION
 const SHOP_PROPRIETOR_NPC_ID: String = _BagShop.PROPRIETOR_NPC_ID
 const MAX_CHARM_WINS: int = _BagShop.MAX_CHARM_WINS
+static var BAG_CATEGORY_LABELS: Dictionary = _BagShop.CATEGORY_LABELS
+const BAG_CATEGORY_ORDER := _BagShop.CATEGORY_ORDER
+static var BAG_CURIO_SETS: Array = _BagShop.CURIO_SETS
 const FORGE_GENZO_NPC_ID: String = _ForgeWorkshop.GENZO_NPC_ID
+const FORGE_OIL_STOCK_CAP: int = _ForgeWorkshop.OIL_STOCK_CAP
+const FORGE_MAX_INSCRIPTIONS: int = _ForgeWorkshop.MAX_INSCRIPTIONS
+const FORGE_MAX_INSCRIPTION_TIER: int = _ForgeWorkshop.MAX_INSCRIPTION_TIER
+static var FORGE_SMELT_BATCH_OPTIONS: Array = _ForgeWorkshop.SMELT_BATCH_OPTIONS
+static var FORGE_SMELT_MATERIALS: Array = _ForgeWorkshop.SMELT_MATERIALS
 const NPC_GROUPS := _CampNpcs.GROUPS
 const ALMANAC_CAT_PHENOMENA: String = _CodexAlmanac.CAT_PHENOMENA
 const ALMANAC_CAT_RARE: String = _CodexAlmanac.CAT_RARE
@@ -65,6 +78,30 @@ static func offline_cap_seconds() -> int:
 
 static func lobby_refresh_cost() -> int:
 	return _GameData.LOBBY_REFRESH_COST
+
+
+static func camp_gold(camp_lv: int) -> int:
+	return _GameData.camp_gold(camp_lv)
+
+
+static func camp_wood(camp_lv: int) -> int:
+	return _GameData.camp_wood(camp_lv)
+
+
+static func bag_wood_bundle_amount(camp_lv: int) -> int:
+	return _BagShop.wood_bundle_amount(camp_lv)
+
+
+static func bag_is_artisan_npc(npc_id: String) -> bool:
+	return _BagShop.is_artisan_npc(npc_id)
+
+
+static func npc_active_festival_id(state: Dictionary, snapshot: Dictionary = {}) -> String:
+	return _CampNpcs.active_festival_id(state, snapshot)
+
+
+static func keepsake_of_id(kid: String) -> Dictionary:
+	return _CampNpcs.Keepsakes.keepsake_of_id(kid)
 
 
 static func member_stats(member: Dictionary, forge_mods := {}) -> Dictionary:
@@ -287,6 +324,70 @@ static func codex_almanac_season_short() -> Array:
 
 static func codex_almanac_entries(chronicle: Dictionary, live_context := {}) -> Array[Dictionary]:
 	return _CodexAlmanac.resolve_entries(chronicle, live_context)
+
+
+static func party_cap(camp_level: int) -> int:
+	return _GameData.party_cap(camp_level)
+
+
+static func roster_cap(camp_level: int) -> int:
+	return _GameData.roster_cap(camp_level)
+
+
+static func spec_of(archetype: String, spec_id: String) -> Dictionary:
+	return _GameData.spec_of(archetype, spec_id)
+
+
+static func archetype_for_visual(visual_id: String) -> String:
+	return _GameData.archetype_for_visual(visual_id)
+
+
+static func bag_is_curio_id(item_id: String) -> bool:
+	return _BagShop.is_curio_id(item_id)
+
+
+static func forge_smelt_ratio(kind: String, level := 0) -> Dictionary:
+	return _ForgeWorkshop.smelt_ratio(kind, level)
+
+
+static func forge_smelt_batch_quote(ratio: Dictionary, batches: int, discount: float) -> Dictionary:
+	return _ForgeWorkshop.smelt_batch_quote(ratio, batches, discount)
+
+
+static func forge_smelt_output_room(stock: int) -> int:
+	return _ForgeWorkshop.smelt_output_room(stock)
+
+
+static func forge_max_smelt_batches(ratio: Dictionary, discount: float, source: int, gold: int, target: int) -> int:
+	return _ForgeWorkshop.max_smelt_batches(ratio, discount, source, gold, target)
+
+
+static func expedition_region_of(index: int) -> int:
+	return _Expedition.region_of(index)
+
+
+static func expedition_encounter_stats(stage_index: int, wave_index: int, enemy: Dictionary, average_level: float) -> Dictionary:
+	return _Expedition.encounter_stats(stage_index, wave_index, enemy, average_level)
+
+
+static func expedition_class_stats(archetype: String) -> Dictionary:
+	return _Expedition.Config.classes().get(archetype, {})
+
+
+static func expedition_class_override(visual: String) -> String:
+	return _Expedition.StatMapper.expedition_class_override(visual)
+
+
+static func expedition_definition(hero_id: String, member: Dictionary, visual: String, combat_mods := {}) -> Dictionary:
+	return _Expedition.StatMapper.expedition_definition(hero_id, member, visual, combat_mods)
+
+
+static func calendar_weathers() -> Array:
+	return _CalendarModel.WEATHERS
+
+
+static func expedition_weather_bonus(ctx: Dictionary) -> Dictionary:
+	return _CalendarModel.expedition_weather_bonus(ctx)
 
 
 static func codex_almanac_summary_counts(entries: Array[Dictionary]) -> Dictionary:

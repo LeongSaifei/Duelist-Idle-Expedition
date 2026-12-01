@@ -376,7 +376,7 @@ class CedarShelfBay extends Control:
 		items_box.offset_top = 26
 		items_box.offset_bottom = -4
 		items_box.alignment = BoxContainer.ALIGNMENT_CENTER
-		items_box.add_theme_constant_override("separation", 6)
+		UI.set_spacing(items_box, 6)
 		add_child(items_box)
 
 	func _draw() -> void:

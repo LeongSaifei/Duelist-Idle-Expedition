@@ -31,6 +31,7 @@ NUMERIC_CAPS = (
     "views_model_preload_max",
     "views_deep_node_path_max",
     "views_theme_override_max",
+    "views_hardcoded_cjk_max",
 )
 
 

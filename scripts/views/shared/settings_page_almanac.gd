@@ -185,7 +185,7 @@ static func mount_occasion_preview_selector(page: Node) -> void:
 		return
 	var row := HBoxContainer.new()
 	row.name = "OccasionRow"
-	row.add_theme_constant_override("separation", 8)
+	UI.set_spacing(row, 8)
 	var row_pad := MarginContainer.new()
 	row_pad.name = "OccasionPad"
 	row_pad.add_theme_constant_override("margin_left", 14)

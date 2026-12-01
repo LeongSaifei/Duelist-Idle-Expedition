@@ -2,6 +2,8 @@ extends Control
 ## Two layers of soft warm-ink shadow for desktop windows.
 ## Renders into the parent native Window's transparent shadow gutter without touching inner art.
 
+const UI = preload("res://scripts/views/shared/ui_theme.gd")
+
 @export var corner_radius := 4.0
 @export var ambient_size := 16.0
 @export var ambient_offset := Vector2(0.0, 6.0)
@@ -36,18 +38,21 @@ func _draw() -> void:
 
 
 static func _make_shadow_style(radius: float, sz: float, offset: Vector2, alpha: float) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.draw_center = true
+	var r := roundi(radius)
 	# A nearly transparent backing lets StyleBoxFlat render its soft shadow.
-	sb.bg_color = Color(0.10, 0.08, 0.06, 0.01)
-	sb.set_border_width_all(0)
-	sb.set_corner_radius_all(roundi(radius))
-	sb.corner_detail = 4
-	sb.anti_aliasing = true
-	sb.shadow_color = Color(0.05, 0.035, 0.02, alpha)
-	sb.shadow_size = roundi(sz)
-	sb.shadow_offset = offset
-	return sb
+	return UI.flat_box({
+		"draw_center": true,
+		"bg_color": Color(0.10, 0.08, 0.06, 0.01),
+		"corner_radius_top_left": r,
+		"corner_radius_top_right": r,
+		"corner_radius_bottom_left": r,
+		"corner_radius_bottom_right": r,
+		"corner_detail": 4,
+		"anti_aliasing": true,
+		"shadow_color": Color(0.05, 0.035, 0.02, alpha),
+		"shadow_size": roundi(sz),
+		"shadow_offset": offset,
+	})
 
 
 static var _elevation_cache: Dictionary = {}

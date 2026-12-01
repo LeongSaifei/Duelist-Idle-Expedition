@@ -98,7 +98,7 @@ func _init() -> void:
 	shade.set_shader_parameter("shadow_strength", 2.15)
 	paper.material = stock
 	_plaque_style.roof_drop = EMA_ROOF_DROP
-	paper.add_theme_stylebox_override("panel", _plaque_style)
+	UI.set_panel_style(paper, _plaque_style)
 	shadow.material = shade
 	for decoration in [surface, paper, ornament, shadow, body]:
 		decoration.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -108,7 +108,7 @@ func _init() -> void:
 	surface.add_child(ornament)
 	surface.add_child(body)
 	ornament.draw.connect(_draw_ema_ornament)
-	body.add_theme_constant_override("separation", 10)
+	UI.set_spacing(body, 10)
 	body.minimum_size_changed.connect(update_minimum_size)
 	apply_state(Contract.PlaqueState.IN_PROGRESS, false)
 	set_process(false)

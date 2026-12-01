@@ -335,11 +335,11 @@ func _build_board() -> void:
 		"content_margin_top": 6.0,
 		"content_margin_bottom": 6.0,
 	})
-	plaque.add_theme_stylebox_override("panel", plaque_box)
+	UI.set_panel_style(plaque, plaque_box)
 	plaque.draw.connect(func():
 		plaque.draw_texture_rect(WASHI_TEX, Rect2(Vector2.ZERO, plaque.size), true, Color(0.96, 0.92, 0.80, 0.36)))
 	var plaque_row := HBoxContainer.new()
-	plaque_row.add_theme_constant_override("separation", 8)
+	UI.set_spacing(plaque_row, 8)
 	var dot := ColorRect.new()
 	dot.color = Color("b23c2b")
 	dot.custom_minimum_size = Vector2(7, 7)
@@ -347,9 +347,8 @@ func _build_board() -> void:
 	plaque_row.add_child(dot)
 	var title_lbl := Label.new()
 	UI.set_copy(title_lbl, GameText.battle_ui("pvp_page.build_board.title_lbl_text"))
-	UI.Typography.apply(title_lbl, &"heading")
-	title_lbl.add_theme_font_size_override("font_size", 15)
-	title_lbl.add_theme_color_override("font_color", Color("322419"))
+	UI.Typography.apply(title_lbl, &"heading", 15)
+	UI.set_ink(title_lbl, Color("322419"))
 	plaque_row.add_child(title_lbl)
 	plaque.add_child(plaque_row)
 	_stage_panel.add_child(plaque)
@@ -358,9 +357,8 @@ func _build_board() -> void:
 	var right_tag := Label.new()
 	right_tag.name = "ChallengeCaption"
 	UI.set_copy(right_tag, GameText.battle_ui("pvp_page.build_board.right_tag_text"))
-	UI.Typography.apply(right_tag, &"heading")
-	right_tag.add_theme_font_size_override("font_size", 14)
-	right_tag.add_theme_color_override("font_color", Color("6b5640"))
+	UI.Typography.apply(right_tag, &"heading", 14)
+	UI.set_ink(right_tag, Color("6b5640"))
 	right_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	right_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	right_tag.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -396,9 +394,8 @@ func _build_board() -> void:
 	UI.set_copy(_empty_hint, GameText.battle_ui("pvp_page.build_board.empty_hint_text"))
 	_empty_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_empty_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	UI.Typography.apply(_empty_hint, &"heading")
-	_empty_hint.add_theme_font_size_override("font_size", 15)
-	_empty_hint.add_theme_color_override("font_color", Color("7a654d"))
+	UI.Typography.apply(_empty_hint, &"heading", 15)
+	UI.set_ink(_empty_hint, Color("7a654d"))
 	_empty_hint.visible = false
 	_deck_row.add_child(_empty_hint)
 
@@ -413,7 +410,7 @@ func _build_board() -> void:
 		"content_margin_top": 10.0,
 		"content_margin_bottom": 10.0,
 	})
-	rail_panel.add_theme_stylebox_override("panel", rail_box)
+	UI.set_panel_style(rail_panel, rail_box)
 	rail_panel.draw.connect(func():
 		rail_panel.draw_texture_rect(WASHI_TEX, Rect2(Vector2.ZERO, rail_panel.size), true, Color(0.96, 0.92, 0.80, 0.36))
 		rail_panel.draw_rect(Rect2(0, 0, rail_panel.size.x, 1), Color("c4b28e", 0.75))
@@ -422,13 +419,12 @@ func _build_board() -> void:
 	var rail_row := rail_panel.find_child("RailRow", true, false) as HBoxContainer
 	var party_label := rail_panel.find_child("PvpParty", true, false) as Label
 	if party_label != null:
-		UI.Typography.apply(party_label, &"body")
-		party_label.add_theme_font_size_override("font_size", 12)
-		party_label.add_theme_color_override("font_color", Color("36281c"))
+		UI.Typography.apply(party_label, &"body", 12)
+		UI.set_ink(party_label, Color("36281c"))
 
 	_stats_label = Label.new()
 	UI.Typography.apply(_stats_label, &"caption")
-	_stats_label.add_theme_color_override("font_color", Color("7d5b2e"))
+	UI.set_ink(_stats_label, Color("7d5b2e"))
 	_stats_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_stats_label.visible = false
 	if rail_row != null:

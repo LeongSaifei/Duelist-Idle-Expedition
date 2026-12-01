@@ -73,6 +73,13 @@ static func prepare(tree: SceneTree, paths: Array[String], is_current: Callable)
 				status = Status.LOAD_FAILED
 		if not pending.is_empty():
 			await tree.process_frame
+	if status != Status.READY and tree != null and tree.root != null:
+		var svc := AppServices.of(tree.root)
+		if svc != null and svc.logger != null:
+			svc.logger.warn(&"expedition", "departure_preload_failed", {
+				"status": status,
+				"path_count": paths.size(),
+			})
 	if is_current.is_valid() and bool(is_current.call()):
 		result.status = status
 	return result

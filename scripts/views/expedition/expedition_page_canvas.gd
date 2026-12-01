@@ -22,9 +22,8 @@ const REGION_CTA_PALETTES = Specs.REGION_CTA_PALETTES
 
 static func _style_cedar_action(host: Control, button: Button) -> void:
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	UI.Typography.apply(button, &"caption")
-	button.add_theme_font_size_override("font_size", 11)
-	button.add_theme_color_override("font_color", Color("5e4b36"))
+	UI.Typography.apply(button, &"caption", 11)
+	UI.set_ink(button, Color("5e4b36"))
 	for st in ["font_hover_color", "font_focus_color", "font_hover_pressed_color"]:
 		button.add_theme_color_override(st, Color("291d13"))
 	button.add_theme_color_override("font_pressed_color", Color("9c3828"))
@@ -52,18 +51,17 @@ static func _style_cedar_action(host: Control, button: Button) -> void:
 
 static func _skin(host: Control) -> void:
 	for label in [host.stage_seal, host.wave_count, host.status]:
-		label.add_theme_color_override("font_color", Color("66533e"))
-	host.party_count.add_theme_color_override("font_color", Color("6e5a42"))
-	host.party_empty.add_theme_color_override("font_color", Color("7a654b"))
+		UI.set_ink(label, Color("66533e"))
+	UI.set_ink(host.party_count, Color("6e5a42"))
+	UI.set_ink(host.party_empty, Color("7a654b"))
 	host.reward_label.add_theme_color_override("default_color", Color("4c3b29"))
-	UI.Typography.apply(host.stage_name, &"heading")
-	host.stage_name.add_theme_font_size_override("font_size", 17)
-	host.stage_name.add_theme_color_override("font_color", Color("332418"))
+	UI.Typography.apply(host.stage_name, &"heading", 17)
+	UI.set_ink(host.stage_name, Color("332418"))
 	# Engraved plain ink terrain label inside wooden tally (zero HTML pill box!).
 	host.stage_seal.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	host.stage_seal.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	host.stage_seal.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
-	host.stage_seal.add_theme_color_override("font_color", Color("7a5f42"))
+	UI.set_ink(host.stage_seal, Color("7a5f42"))
 
 	# Full-bleed floating-island bottom overlay: zero heavy full-width dark slab!
 	# Left floating light-hinoki party tray + open transparent middle river + right floating war-order tally.
@@ -77,7 +75,7 @@ static func _skin(host: Control) -> void:
 	footer.offset_bottom = -14.0
 	footer.offset_top = -102.0
 	footer.custom_minimum_size = Vector2.ZERO
-	footer.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	UI.set_panel_style(footer, StyleBoxEmpty.new())
 	host.preparation_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.preparation_row.size_flags_vertical = Control.SIZE_SHRINK_END
 
@@ -160,7 +158,7 @@ static func _skin(host: Control) -> void:
 	letter_pad.content_margin_right = 14.0
 	letter_pad.content_margin_top = 16.0
 	letter_pad.content_margin_bottom = 14.0
-	host.war_letter.add_theme_stylebox_override("panel", letter_pad)
+	UI.set_panel_style(host.war_letter, letter_pad)
 	host.war_letter.draw.connect(func():
 		var s: Vector2 = host.war_letter.size
 		if s.x < 40.0 or s.y < 36.0:
@@ -234,32 +232,31 @@ static func _skin(host: Control) -> void:
 	host.map_view.add_child(rolled)
 
 	var letter_col  := VBoxContainer.new()
-	letter_col.add_theme_constant_override("separation", 6)
+	UI.set_spacing(letter_col, 6)
 	host.war_letter.add_child(letter_col)
 	host.war_letter_badge = Label.new()
 	UI.set_copy(host.war_letter_badge, "")
 	host.war_letter_badge.visible = false
-	UI.Typography.apply(host.war_letter_badge, &"heading")
-	host.war_letter_badge.add_theme_font_size_override("font_size", 11)
+	UI.Typography.apply(host.war_letter_badge, &"heading", 11)
 	host.war_letter_badge.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
-	host.war_letter_badge.add_theme_color_override("font_color", UI.SEAL)
+	UI.set_ink(host.war_letter_badge, UI.SEAL)
 	host.war_letter_badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	# Clean typographic hierarchy inside WarLetter:
 	# Row 1: Stage Name (left) + compact wave/duel count (right)
 	# Row 2: Codex-unified enemy specimen portraits (clean frameless recessed pockets)
 	# Row 3: Pure icon+number rewards
 	stage_details.reparent(letter_col)
-	stage_details.add_theme_constant_override("separation", 7)
+	UI.set_spacing(stage_details, 7)
 	var title_row  := host.stage_name.get_parent() as HBoxContainer
 	if title_row != null:
-		title_row.add_theme_constant_override("separation", 8)
+		UI.set_spacing(title_row, 8)
 		host.stage_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		host.stage_seal.visible = false
 		host.stage_seal.reparent(letter_col)
 		host.wave_count.reparent(title_row)
 		host.wave_count.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		host.wave_count.add_theme_font_size_override("font_size", 11)
-		host.wave_count.add_theme_color_override("font_color", Color("7a654b"))
+		UI.set_ink(host.wave_count, Color("7a654b"))
 		title_row.add_child(host.war_letter_badge)
 	else:
 		letter_col.add_child(host.war_letter_badge)
@@ -268,7 +265,7 @@ static func _skin(host: Control) -> void:
 	host.status.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	host.enemy_strip = HBoxContainer.new()
 	host.enemy_strip.name = "EnemyPreviewStrip"
-	host.enemy_strip.add_theme_constant_override("separation", 6)
+	UI.set_spacing(host.enemy_strip, 6)
 	host.enemy_strip.visible = false
 	host.enemy_preview_row = host.enemy_strip
 	stage_details.add_child(host.enemy_strip)
@@ -325,7 +322,7 @@ static func _build_chapter_plaque(host: Control) -> void:
 	plaque_pad.content_margin_right = 0.0
 	plaque_pad.content_margin_top = 5.0
 	plaque_pad.content_margin_bottom = 0.0
-	host.chapter_bar.add_theme_stylebox_override("panel", plaque_pad)
+	UI.set_panel_style(host.chapter_bar, plaque_pad)
 	host.chapter_bar.draw.connect(func():
 		var ps: Vector2 = host.chapter_bar.size
 		if ps.x < 24.0 or ps.y < 24.0:
@@ -368,7 +365,7 @@ static func _build_chapter_plaque(host: Control) -> void:
 
 	var trigger_row  := HBoxContainer.new()
 	trigger_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	trigger_row.add_theme_constant_override("separation", 8)
+	UI.set_spacing(trigger_row, 8)
 	host.chapter_button.add_child(trigger_row)
 
 	# 左侧 34×34 木质内凹山川纹章槽
@@ -392,14 +389,13 @@ static func _build_chapter_plaque(host: Control) -> void:
 	var text_col  := VBoxContainer.new()
 	text_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	text_col.alignment = BoxContainer.ALIGNMENT_CENTER
-	text_col.add_theme_constant_override("separation", 4)
+	UI.set_spacing(text_col, 4)
 	trigger_row.add_child(text_col)
 
 	host.chapter_label = Label.new()
 	host.chapter_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UI.Typography.apply(host.chapter_label, &"heading")
-	host.chapter_label.add_theme_font_size_override("font_size", 15)
-	host.chapter_label.add_theme_color_override("font_color", Color("f6ebd2"))
+	UI.Typography.apply(host.chapter_label, &"heading", 15)
+	UI.set_ink(host.chapter_label, Color("f6ebd2"))
 	host.chapter_label.add_theme_color_override("font_shadow_color", Color(0.05, 0.03, 0.01, 0.78))
 	host.chapter_label.add_theme_constant_override("shadow_offset_x", 0)
 	host.chapter_label.add_theme_constant_override("shadow_offset_y", 1)
@@ -431,7 +427,7 @@ static func _build_chapter_plaque(host: Control) -> void:
 		"content_margin_top": 10.0,
 		"content_margin_bottom": 11.0,
 	}).duplicate() as StyleBoxFlat
-	host.chapter_popup.add_theme_stylebox_override("panel", popup_box)
+	UI.set_panel_style(host.chapter_popup, popup_box)
 	host.chapter_popup.draw.connect(func():
 		var ps: Vector2 = host.chapter_popup.size
 		if ps.x < 24.0 or ps.y < 24.0:
@@ -446,27 +442,25 @@ static func _build_chapter_plaque(host: Control) -> void:
 	host.map_view.add_child(host.chapter_popup)
 
 	var popup_col  := VBoxContainer.new()
-	popup_col.add_theme_constant_override("separation", 8)
+	UI.set_spacing(popup_col, 8)
 	host.chapter_popup.add_child(popup_col)
 
 	var popup_head  := HBoxContainer.new()
-	popup_head.add_theme_constant_override("separation", 8)
+	UI.set_spacing(popup_head, 8)
 	popup_col.add_child(popup_head)
 
 	host._popup_head_title = Label.new()
 	UI.set_copy(host._popup_head_title, GameText.battle_ui("expedition_page_canvas.build_chapter_plaque.host__popup_head_title_text"))
-	UI.Typography.apply(host._popup_head_title, &"heading")
-	host._popup_head_title.add_theme_font_size_override("font_size", 13)
-	host._popup_head_title.add_theme_color_override("font_color", Color("3a2b1d"))
+	UI.Typography.apply(host._popup_head_title, &"heading", 13)
+	UI.set_ink(host._popup_head_title, Color("3a2b1d"))
 	popup_head.add_child(host._popup_head_title)
 
 	host._popup_total_label = Label.new()
 	host._popup_total_label.name = "AtlasTotalProgress"
 	host._popup_total_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	host._popup_total_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	UI.Typography.apply(host._popup_total_label, &"caption")
-	host._popup_total_label.add_theme_font_size_override("font_size", 11)
-	host._popup_total_label.add_theme_color_override("font_color", Color("826c51"))
+	UI.Typography.apply(host._popup_total_label, &"caption", 11)
+	UI.set_ink(host._popup_total_label, Color("826c51"))
 	popup_head.add_child(host._popup_total_label)
 
 	# 「回前沿」快捷钮收进印谱顶部，平时完全不打扰主画幅（仍保留快捷键 H）
@@ -541,7 +535,7 @@ static func _rebuild_chapter_popup_items(host: Control) -> void:
 
 		var inner  := HBoxContainer.new()
 		inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		inner.add_theme_constant_override("separation", 7)
+		UI.set_spacing(inner, 7)
 		inner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		inner.offset_left = 7.0
 		inner.offset_right = -16.0 if is_done else -7.0
@@ -555,7 +549,7 @@ static func _rebuild_chapter_popup_items(host: Control) -> void:
 		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		col.alignment = BoxContainer.ALIGNMENT_CENTER
 		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		col.add_theme_constant_override("separation", 3)
+		UI.set_spacing(col, 3)
 		inner.add_child(col)
 
 		var title_lbl  := Label.new()
@@ -563,7 +557,7 @@ static func _rebuild_chapter_popup_items(host: Control) -> void:
 		title_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		UI.Typography.apply(title_lbl, &"heading" if is_current else &"body")
 		title_lbl.add_theme_font_size_override("font_size", 12)
-		title_lbl.add_theme_color_override("font_color", Color(t.ink) if unlocked else Color(t.muted) * Color(1, 1, 1, 0.72))
+		UI.set_ink(title_lbl, Color(t.ink) if unlocked else Color(t.muted) * Color(1, 1, 1, 0.72))
 		col.add_child(title_lbl)
 
 		var mini_beads  := Control.new()
@@ -613,7 +607,7 @@ static func _apply_region_ui_theme(host: Control, region_idx: int, force := fals
 	if host._chapter_crest_frame != null:
 		host._chapter_crest_frame.queue_redraw()
 	if host.chapter_label != null:
-		host.chapter_label.add_theme_color_override("font_color", Color("f6ebd2"))
+		UI.set_ink(host.chapter_label, Color("f6ebd2"))
 	if host.chapter_beads != null:
 		host.chapter_beads.queue_redraw()
 	if host.chapter_popup != null:
@@ -627,11 +621,11 @@ static func _apply_region_ui_theme(host: Control, region_idx: int, force := fals
 			pbox.shadow_color = t.shadow
 		host.chapter_popup.queue_redraw()
 		if host._popup_head_title != null:
-			host._popup_head_title.add_theme_color_override("font_color", t.ink)
+			UI.set_ink(host._popup_head_title, t.ink)
 		if host._popup_total_label != null:
-			host._popup_total_label.add_theme_color_override("font_color", t.muted)
+			UI.set_ink(host._popup_total_label, t.muted)
 		if host.frontier_button != null:
-			host.frontier_button.add_theme_color_override("font_color", t.accent)
+			UI.set_ink(host.frontier_button, t.accent)
 			for st in ["font_hover_color", "font_focus_color", "font_hover_pressed_color"]:
 				host.frontier_button.add_theme_color_override(st, t.ink)
 			var fhov  := host.frontier_button.get_theme_stylebox("hover") as StyleBoxFlat
@@ -648,13 +642,13 @@ static func _apply_region_ui_theme(host: Control, region_idx: int, force := fals
 			wbox.shadow_color = t.shadow
 		host.war_letter.queue_redraw()
 	if host.stage_name != null:
-		host.stage_name.add_theme_color_override("font_color", t.ink)
+		UI.set_ink(host.stage_name, t.ink)
 	if host.wave_count != null:
-		host.wave_count.add_theme_color_override("font_color", t.muted)
+		UI.set_ink(host.wave_count, t.muted)
 	if host.war_letter_badge != null:
-		host.war_letter_badge.add_theme_color_override("font_color", t.accent)
+		UI.set_ink(host.war_letter_badge, t.accent)
 	if host.status != null:
-		host.status.add_theme_color_override("font_color", t.muted)
+		UI.set_ink(host.status, t.muted)
 	if host.reward_label != null:
 		var dark_r := bool(t.get("dark", false))
 		host.reward_label.add_theme_color_override("default_color", t.ink if dark_r else Color("4c3b29"))
@@ -687,7 +681,7 @@ static func _apply_region_ui_theme(host: Control, region_idx: int, force := fals
 		if host._roster_pill_icon != null:
 			host._roster_pill_icon.texture = UIIcons.texture_at("party", 24, surf)
 		if host._roster_pill_label != null:
-			host._roster_pill_label.add_theme_color_override("font_color", Color(t.ink))
+			UI.set_ink(host._roster_pill_label, Color(t.ink))
 		if host.roster_pill_button is ArtifactBtn:
 			(host.roster_pill_button as ArtifactBtn).set_ambient(dark_ui, Color(t.accent))
 	if host.oil_button != null:
@@ -849,9 +843,8 @@ static func _refresh_enemy_strip(host: Control, entry: Dictionary) -> void:
 			q.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			q.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			q.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-			UI.Typography.apply(q, &"display")
-			q.add_theme_font_size_override("font_size", 14)
-			q.add_theme_color_override("font_color", Color("f7eed7"))
+			UI.Typography.apply(q, &"display", 14)
+			UI.set_ink(q, Color("f7eed7"))
 			q.add_theme_color_override("font_shadow_color", Color(0.08, 0.06, 0.04, 0.78))
 			q.add_theme_constant_override("shadow_offset_x", 0)
 			q.add_theme_constant_override("shadow_offset_y", 1)

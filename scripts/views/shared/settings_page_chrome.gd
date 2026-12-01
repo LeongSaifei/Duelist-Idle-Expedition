@@ -511,7 +511,7 @@ static func style_quiet_seal_link(page: Node, button: Button) -> void:
 	button.add_theme_stylebox_override("hover", hov)
 	button.add_theme_stylebox_override("pressed", prs)
 	button.add_theme_stylebox_override("focus", UI.ornament("00000000", "9e4232", 3, "focus"))
-	button.add_theme_color_override("font_color", LINK_INK)
+	UI.set_ink(button, LINK_INK)
 	button.add_theme_color_override("font_hover_color", UI.SEAL)
 	button.add_theme_color_override("font_focus_color", UI.SEAL)
 	button.add_theme_color_override("font_pressed_color", UI.SEAL_PRESSED)
@@ -648,7 +648,7 @@ static func mount_camp_toys_footer(page: Node, controls_content: VBoxContainer) 
 		if r.size.x > 24.0 and r.size.y > 12.0:
 			panel.draw_rect(Rect2(0.0, 5.0, 2.0, r.size.y - 10.0), Color(0.56, 0.44, 0.30, 0.42)))
 	var hbox := HBoxContainer.new()
-	hbox.add_theme_constant_override("separation", 10)
+	UI.set_spacing(hbox, 10)
 	panel.add_child(hbox)
 	var tag := Label.new()
 	tag.theme_type_variation = &"CaptionLabel"

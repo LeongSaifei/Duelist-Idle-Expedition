@@ -567,5 +567,13 @@
 	"camp_companion.whisper.spouse_weather": "天色变了，手冷记得暖暖火炉。",
 	"camp_companion.whisper.friend_weather": "起风变天了，留意加衣呀。",
 	"camp_companion.whisper.spouse_night": "夜深啦，别太累着，我陪你守灯。",
-	"camp_companion.whisper.friend_night": "夜色已深，早些歇息才好。"
+	"camp_companion.whisper.friend_night": "夜色已深，早些歇息才好。",
+	"almanac_day_sheet.birthday_tail": "邻里生辰：%s",
+	"camp_npc_date_tray.tally_nums": "壹,贰,叁",
+	"camp_npc_date_tray.close": "暂别",
+	"camp_npc_date_tray.date_subtitle": "静坐片刻，选一句最贴近心意的话回应",
+	"camp_npc_date_tray.story_arc_default": "羁绊小传",
+	"camp_npc_date_tray.story_act_default": "往事章节",
+	"camp_npc_date_tray.story_seal_fmt": "羁绊小传 第%d/%d幕",
+	"camp_npc_date_tray.story_subtitle_fmt": "倾听%s的往事，你的回应将记入[[term:SETTLEMENT_NAME]]志"
 }

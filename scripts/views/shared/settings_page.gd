@@ -199,7 +199,7 @@ func show_volume(percent: int) -> void:
 	var row: HBoxContainer = display_content.get_node("VolumeRow")
 	var amount: Label = row.get_node("Amount")
 	UI.set_copy(amount, GameText.settings_ui("settings_page.show_volume.amount_text") if vol <= 0 else "%d%%" % vol)
-	amount.add_theme_color_override("font_color", UI.SEAL if vol <= 0 else NOTE_INK)
+	UI.set_ink(amount, UI.SEAL if vol <= 0 else NOTE_INK)
 	var mute_btn: Button = row.get_node("MuteButton")
 	mute_btn.icon = _bell_muted_tex if vol <= 0 else _bell_tex
 
@@ -209,7 +209,7 @@ func show_bgm_volume(percent: int) -> void:
 	var row: HBoxContainer = display_content.get_node("MusicRow")
 	var amount: Label = row.get_node("Amount")
 	UI.set_copy(amount, GameText.settings_ui("settings_page.show_volume.amount_text") if vol <= 0 else "%d%%" % vol)
-	amount.add_theme_color_override("font_color", UI.SEAL if vol <= 0 else NOTE_INK)
+	UI.set_ink(amount, UI.SEAL if vol <= 0 else NOTE_INK)
 	var mute_btn: Button = row.get_node_or_null("MuteButton")
 	if mute_btn != null:
 		mute_btn.icon = _music_muted_tex if vol <= 0 else _music_tex
@@ -233,7 +233,7 @@ func show_archive_meta(text: String) -> void:
 func show_save_status(status: String, alert := false) -> void:
 	var lbl: Label = progress_content.get_node("ArchiveStrip/Row/SettingsSave")
 	UI.set_copy(lbl, status)
-	lbl.add_theme_color_override("font_color", UI.ORANGE if alert else NOTE_INK)
+	UI.set_ink(lbl, UI.ORANGE if alert else NOTE_INK)
 
 
 func sync_archive_preview(failed: bool, testing: bool, has_backup: bool) -> void:
@@ -276,8 +276,8 @@ func _bind_vernier_slider_audio(slider: HSlider, key: String, bucket_step: float
 
 
 func _setup_ledger_chrome() -> void:
-	nav_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	main_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	UI.set_panel_style(nav_panel, StyleBoxEmpty.new())
+	UI.set_panel_style(main_panel, StyleBoxEmpty.new())
 	main_panel.draw.connect(_draw_folio_numeral)
 	nav_body.get_node("BrandHeader/Brand").add_theme_color_override("font_color", UI.INK)
 	for rule in [nav_body.get_node("BrandRule"), nav_body.get_node("SpineRule")]:
@@ -288,7 +288,7 @@ func _setup_ledger_chrome() -> void:
 				rule.draw_rect(Rect2(w * 0.5 - 12.0, 0.0, 24.0, 1.5), Color(0.62, 0.26, 0.20, 0.45)))
 	var ver_lbl: Label = nav_body.get_node("Version")
 	UI.set_copy(ver_lbl, GameText.settings_ui("settings_page.setup_ledger_chrome.version_text") + str(ProjectSettings.get_setting("application/config/version", "0.1")))
-	ver_lbl.add_theme_color_override("font_color", UI.MUTED)
+	UI.set_ink(ver_lbl, UI.MUTED)
 	for i in SECTIONS.size():
 		var button: Button = nav_list.get_child(i)
 		nav_buttons.append(button)
@@ -331,7 +331,7 @@ func _setup_pages() -> void:
 		h.add_theme_stylebox_override("normal", section_pad)
 		var is_danger: bool = (h.name == "NewHeading")
 		if is_danger:
-			h.add_theme_color_override("font_color", UI.SEAL)
+			UI.set_ink(h, UI.SEAL)
 		else:
 			h.theme_type_variation = &"InkSectionTitle"
 		Chrome.attach_section_heading_ornament(h, is_danger)
@@ -363,7 +363,7 @@ func _setup_pages() -> void:
 	]:
 		n.theme_type_variation = &"WashiCaptionMuted"
 	for sep in [save_hdr.get_node("Sep1"), save_hdr.get_node("Sep2")]:
-		sep.add_theme_color_override("font_color", Color(0.45, 0.35, 0.24, 0.35))
+		UI.set_ink(sep, Color(0.45, 0.35, 0.24, 0.35))
 
 	for row in [
 		scale_row, display_content.get_node("Pinned"), display_content.get_node("Motion"),
@@ -436,7 +436,7 @@ func _setup_pages() -> void:
 	cal_style.content_margin_top = 0.0
 	cal_style.content_margin_bottom = 2.0
 	var cal_card: Node = summary_row.get_node("Calendar")
-	cal_card.add_theme_stylebox_override("panel", cal_style)
+	UI.set_panel_style(cal_card, cal_style)
 	cal_card.get_node("Date/Month").add_theme_color_override("font_color", Color("faf4e6"))
 	cal_card.get_node("Date/Day").add_theme_color_override("font_color", UI.INK)
 	var report: Node = summary_row.get_node("Report")
@@ -450,7 +450,7 @@ func _setup_pages() -> void:
 	badge_box.content_margin_right = 10.0
 	badge_box.content_margin_top = 6.0
 	badge_box.content_margin_bottom = 6.0
-	badge.add_theme_stylebox_override("panel", badge_box)
+	UI.set_panel_style(badge, badge_box)
 	badge.draw.connect(func():
 		if badge.size.y > 20.0:
 			badge.draw_rect(Rect2(0.0, 12.0, 1.0, badge.size.y - 24.0), Color(0.35, 0.26, 0.17, 0.16)))
@@ -499,13 +499,13 @@ func _setup_pages() -> void:
 	backup_pad.content_margin_top = 10.0
 	backup_pad.content_margin_bottom = 12.0
 	backup_pad.content_margin_right = 8.0
-	backup_card.add_theme_stylebox_override("panel", backup_pad)
+	UI.set_panel_style(backup_card, backup_pad)
 	var new_pad := StyleBoxEmpty.new()
 	new_pad.content_margin_left = 16.0
 	new_pad.content_margin_right = 14.0
 	new_pad.content_margin_top = 10.0
 	new_pad.content_margin_bottom = 12.0
-	new_card.add_theme_stylebox_override("panel", new_pad)
+	UI.set_panel_style(new_card, new_pad)
 	new_card.draw.connect(func():
 		var r := Rect2(Vector2.ZERO, new_card.size)
 		if r.size.x > 20.0 and r.size.y > 20.0:
@@ -516,7 +516,7 @@ func _setup_pages() -> void:
 		var cp := StyleBoxEmpty.new()
 		cp.content_margin_top = 4.0
 		cp.content_margin_bottom = 6.0
-		card.add_theme_stylebox_override("panel", cp)
+		UI.set_panel_style(card, cp)
 	var keycap := Chrome.KeycapStyle.new()
 	keycap.content_margin_left = 6.0
 	keycap.content_margin_right = 6.0
@@ -524,14 +524,14 @@ func _setup_pages() -> void:
 	keycap.content_margin_bottom = 4.0
 	for key_label in controls_content.find_children("Key", "Label", true, false):
 		key_label.add_theme_stylebox_override("normal", keycap)
-		key_label.add_theme_color_override("font_color", UI.INK)
+		UI.set_ink(key_label, UI.INK)
 	var icon_keycap := Chrome.KeycapStyle.new()
 	icon_keycap.content_margin_left = 5.0
 	icon_keycap.content_margin_right = 5.0
 	icon_keycap.content_margin_top = 3.0
 	icon_keycap.content_margin_bottom = 4.0
 	for key_icon_box in controls_content.find_children("KeyIcon", "PanelContainer", true, false):
-		key_icon_box.add_theme_stylebox_override("panel", icon_keycap)
+		UI.set_panel_style(key_icon_box, icon_keycap)
 	for ctrl_row in controls_content.find_children("*", "HBoxContainer", true, false):
 		if ctrl_row.name != "ActionCards":
 			Chrome.attach_row_hover_wash(ctrl_row)
@@ -544,7 +544,7 @@ func _setup_pages() -> void:
 	ledger_box.content_margin_top = 18.0
 	ledger_box.content_margin_bottom = 14.0
 	summary_lbl.add_theme_stylebox_override("normal", ledger_box)
-	summary_lbl.add_theme_color_override("font_color", UI.INK)
+	UI.set_ink(summary_lbl, UI.INK)
 	summary_lbl.add_theme_constant_override("line_spacing", 5)
 
 	for opt in [scale_row.get_node("UiScale"), almanac.get_node("DaylightRow/Options"), season_options, weather_options, direction_options]:
@@ -562,6 +562,7 @@ func _setup_pages() -> void:
 	]:
 		UI.style_tablet_button(button, 12.0, 5.0)
 	_mount_diagnostic_export_button()
+	_mount_open_log_dir_button(save_hdr)
 	for quiet_link in [
 		almanac_hdr.get_node("OpenAlmanacButton"), layout_hdr.get_node("ResetDefaultsButton"),
 		save_hdr.get_node("ExportSaveButton"), save_hdr.get_node("ImportSaveButton"),
@@ -715,7 +716,7 @@ func _arrange() -> void:
 		main_style.content_margin_bottom = 74.0
 
 	nav_body.vertical = true
-	nav_body.add_theme_constant_override("separation", 8)
+	UI.set_spacing(nav_body, 8)
 	nav_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nav_list.vertical = true
 	nav_buttons[4].visible = advanced_open
@@ -964,6 +965,44 @@ func _on_diagnostic_export_pressed() -> void:
 	if svc.notifications != null:
 		svc.notifications.notify((GameText.settings_ui("settings_page.diagnostic_export.ok") % out_path) if err == OK else (GameText.settings_ui("settings_page.diagnostic_export.fail") % err), &"diagnostics", "", 0)
 	_play_sound("seal" if err == OK else "locked_thud")
+
+
+func _mount_open_log_dir_button(save_hdr: Control) -> void:
+	if save_hdr == null or save_hdr.has_node("OpenLogDirButton"):
+		return
+	var sep_src := save_hdr.get_node_or_null("Sep2") as Label
+	if sep_src != null and not save_hdr.has_node("Sep3"):
+		var sep := sep_src.duplicate() as Label
+		sep.name = "Sep3"
+		save_hdr.add_child(sep)
+	var btn := Button.new()
+	btn.name = "OpenLogDirButton"
+	btn.theme_type_variation = &"CaptionButton"
+	btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	btn.custom_minimum_size = Vector2(0, 26)
+	btn.focus_mode = Control.FOCUS_ALL
+	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var save_dir_btn := save_hdr.get_node_or_null("OpenSaveDirButton") as Button
+	if save_dir_btn != null and save_dir_btn.icon != null:
+		btn.icon = save_dir_btn.icon
+		btn.expand_icon = true
+	UI.set_copy(btn, GameText.settings_ui("settings_page.open_log_dir.button"))
+	Chrome.style_quiet_seal_link(self, btn)
+	btn.set_meta("ui_custom_audio", true)
+	btn.pressed.connect(_on_open_log_dir_pressed)
+	save_hdr.add_child(btn)
+
+
+func _on_open_log_dir_pressed() -> void:
+	var dir_path := ProjectSettings.globalize_path("user://logs")
+	DirAccess.make_dir_recursive_absolute(dir_path)
+	if DisplayServer.get_name() != "headless":
+		OS.shell_open(dir_path)
+	var svc := AppServices.of(self)
+	if svc != null and svc.logger != null:
+		svc.logger.info(&"diagnostics", "open_log_dir", {"path": "user://logs"})
+	_play_sound("seal")
 
 
 func handle_shortcut(event: InputEventKey, _viewport: Viewport) -> bool:

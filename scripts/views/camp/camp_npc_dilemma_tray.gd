@@ -8,7 +8,7 @@ extends Control
 signal choice_selected(pair_id: String, side: String)
 signal closed
 
-const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+const CampNpcs = preload("res://scripts/contracts/camp_npc_catalog_view.gd")
 const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
 const Artifacts = preload("res://scripts/views/camp/camp_tea_artifacts.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
@@ -73,7 +73,7 @@ func _ready() -> void:
 	var header := HBoxContainer.new()
 	header.name = "DilemmaHeader"
 	header.position = Vector2(22, 9)
-	header.add_theme_constant_override("separation", 4)
+	UI.set_spacing(header, 4)
 	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tray.add_child(header)
 	_relation_lbl = Label.new()
@@ -87,16 +87,14 @@ func _ready() -> void:
 	header.add_child(dot)
 	header.add_child(_names_lbl)
 	for label: Label in [_relation_lbl, _names_lbl]:
-		Typography.apply(label, &"heading")
-		label.add_theme_font_size_override("font_size", 13)
-		label.add_theme_color_override("font_color", IVORY)
+		Typography.apply(label, &"heading", 13)
+		UI.set_ink(label, IVORY)
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	_topic_lbl = Label.new()
 	_topic_lbl.name = "DilemmaTopic"
-	Typography.apply(_topic_lbl, &"body")
-	_topic_lbl.add_theme_font_size_override("font_size", 12)
-	_topic_lbl.add_theme_color_override("font_color", IVORY)
+	Typography.apply(_topic_lbl, &"body", 12)
+	UI.set_ink(_topic_lbl, IVORY)
 	_topic_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_topic_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tray.add_child(_topic_lbl)

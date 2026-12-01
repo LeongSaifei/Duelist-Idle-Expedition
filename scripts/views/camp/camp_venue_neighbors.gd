@@ -15,7 +15,7 @@ signal codex_jump_requested(npc_id: String)
 signal veranda_jump_requested(npc_id: String)
 
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
-const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+const CampNpcs = preload("res://scripts/contracts/camp_npc_catalog_view.gd")
 const NpcPortrait = preload("res://scripts/views/camp/camp_npc_portrait.gd")
 const QuickMenu = preload("res://scripts/views/camp/camp_npc_quick_menu.gd")
 const DilemmaTray = preload("res://scripts/views/camp/camp_npc_dilemma_tray.gd")

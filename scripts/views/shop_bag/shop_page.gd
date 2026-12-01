@@ -81,7 +81,7 @@ func _build_ui() -> void:
 	top_left_row = HBoxContainer.new()
 	top_left_row.name = "TopLeftChrome"
 	top_left_row.position = Vector2(20, 16)
-	top_left_row.add_theme_constant_override("separation", 8)
+	UI.set_spacing(top_left_row, 8)
 	add_child(top_left_row)
 
 	back_to_camp_btn = Button.new()
@@ -108,22 +108,21 @@ func _build_ui() -> void:
 		"content_margin_top": 6,
 		"content_margin_bottom": 6,
 	})
-	nameplate.add_theme_stylebox_override("panel", np_sb)
+	UI.set_panel_style(nameplate, np_sb)
 	nameplate.draw.connect(func():
 		var s := nameplate.size
 		nameplate.draw_rect(Rect2(2, 0, s.x - 4, 1.0), Color("c49c54", 0.50))
 		nameplate.draw_circle(Vector2(s.x - 6, s.y * 0.5), 1.6, Color("d4b068", 0.72)))
 	var nph := HBoxContainer.new()
-	nph.add_theme_constant_override("separation", 8)
+	UI.set_spacing(nph, 8)
 	var acc := ColorRect.new()
 	acc.custom_minimum_size = Vector2(3, 18)
 	acc.color = UI.SEAL
 	nph.add_child(acc)
 	var npl := Label.new()
 	UI.set_copy(npl, GameText.shop_bag_ui("shop_page.build_ui.npl_text"))
-	Typography.apply(npl, &"heading")
-	npl.add_theme_font_size_override("font_size", 15)
-	npl.add_theme_color_override("font_color", Color("f4ead5"))
+	Typography.apply(npl, &"heading", 15)
+	UI.set_ink(npl, Color("f4ead5"))
 	nph.add_child(npl)
 	nameplate.add_child(nph)
 	top_left_row.add_child(nameplate)

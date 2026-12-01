@@ -138,7 +138,7 @@ static func _apply_ink_tab_skin(host: Control, btn: Button, compact := false, br
 	btn.add_theme_stylebox_override("hover_pressed", pressed)
 	btn.add_theme_stylebox_override("disabled", normal)
 	btn.add_theme_stylebox_override("focus", _focus_ring(host, 2))
-	btn.add_theme_color_override("font_color", UI.MUTED)
+	UI.set_ink(btn, UI.MUTED)
 	btn.add_theme_color_override("font_disabled_color", UI.FAINT)
 	btn.add_theme_color_override("font_hover_color", UI.INK)
 	btn.add_theme_color_override("font_pressed_color", UI.SEAL)
@@ -209,7 +209,7 @@ static func _apply_bookmark_tab_skin(host: Control, btn: Button, base_bg: Color)
 	btn.add_theme_stylebox_override("pressed", active)
 	btn.add_theme_stylebox_override("hover_pressed", active)
 	btn.add_theme_stylebox_override("focus", _focus_ring(host, 3))
-	btn.add_theme_color_override("font_color", Color("e7dac3"))
+	UI.set_ink(btn, Color("e7dac3"))
 	btn.add_theme_color_override("font_hover_color", Color("fbf3df"))
 	btn.add_theme_color_override("font_pressed_color", UI.INK)
 	btn.add_theme_color_override("font_hover_pressed_color", UI.INK)
@@ -255,8 +255,7 @@ static func _build_ui(host: Control) -> void:
 		btn.toggle_mode = true
 		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		btn.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		Typography.apply(btn, &"section")
-		btn.add_theme_font_size_override("font_size", 14)
+		Typography.apply(btn, &"section", 14)
 		btn.add_theme_constant_override("line_spacing", 2)
 		_apply_bookmark_tab_skin(host, btn, spec.bg)
 		btn.draw.connect(host._draw_bookmark_craft.bind(btn, vid))
@@ -402,13 +401,13 @@ static func _build_left_directory(host: Control) -> void:
 	var root  := VBoxContainer.new()
 	root.name = "LeftDirectoryRoot"
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.add_theme_constant_override("separation", 6)
+	UI.set_spacing(root, 6)
 	host.left_page_host.add_child(root)
 
 	# 眉行：古籍朱砂竖引 + 卷名 + 轻墨计数 + 回程朱丝折签（按需）；彻底移除啰嗦的放大镜与「未录」开关
 	var top_row  := HBoxContainer.new()
 	top_row.name = "DirectoryHeader"
-	top_row.add_theme_constant_override("separation", 8)
+	UI.set_spacing(top_row, 8)
 	root.add_child(top_row)
 
 	var title_bar  := ColorRect.new()
@@ -422,7 +421,7 @@ static func _build_left_directory(host: Control) -> void:
 	host.volume_title_label.name = "VolumeTitle"
 	UI.set_copy(host.volume_title_label, GameText.codex_ui("codex_page_canvas.build_left_directory.host_volume_title_label_text"))
 	Typography.apply(host.volume_title_label, &"heading")
-	host.volume_title_label.add_theme_color_override("font_color", UI.INK)
+	UI.set_ink(host.volume_title_label, UI.INK)
 	top_row.add_child(host.volume_title_label)
 
 	var sp  := Control.new()
@@ -434,13 +433,13 @@ static func _build_left_directory(host: Control) -> void:
 	host.tally_label.name = "CollectionCount"
 	host.tally_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	Typography.apply(host.tally_label, &"caption")
-	host.tally_label.add_theme_color_override("font_color", Color("8a7c68"))
+	UI.set_ink(host.tally_label, Color("8a7c68"))
 	top_row.add_child(host.tally_label)
 
 	# 系谱筛行 + 右端统一三态收录快筛印章（全部 / 已录 / 未录，与器物卷 100% 同构）
 	var filter_row := HBoxContainer.new()
 	filter_row.name = "DirectoryFilterRow"
-	filter_row.add_theme_constant_override("separation", 4)
+	UI.set_spacing(filter_row, 4)
 	root.add_child(filter_row)
 
 	host.lineage_bar = HFlowContainer.new()
@@ -487,7 +486,7 @@ static func _build_left_directory(host: Control) -> void:
 	var scroll_body  := VBoxContainer.new()
 	scroll_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll_body.mouse_filter = Control.MOUSE_FILTER_PASS
-	scroll_body.add_theme_constant_override("separation", 14)
+	UI.set_spacing(scroll_body, 14)
 	margin.add_child(scroll_body)
 
 	host.gallery_grid = GridContainer.new()
@@ -503,11 +502,11 @@ static func _build_left_directory(host: Control) -> void:
 	host.upcoming_section.name = "UpcomingSection"
 	host.upcoming_section.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	host.upcoming_section.mouse_filter = Control.MOUSE_FILTER_PASS
-	host.upcoming_section.add_theme_constant_override("separation", 10)
+	UI.set_spacing(host.upcoming_section, 10)
 	scroll_body.add_child(host.upcoming_section)
 
 	var seal_row  := HBoxContainer.new()
-	seal_row.add_theme_constant_override("separation", 10)
+	UI.set_spacing(seal_row, 10)
 	host.upcoming_section.add_child(seal_row)
 	seal_row.add_child(_hairline(host))
 
@@ -538,7 +537,7 @@ static func _build_left_directory(host: Control) -> void:
 	host.empty_box.name = "EmptyState"
 	host.empty_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	host.empty_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	host.empty_box.add_theme_constant_override("separation", 8)
+	UI.set_spacing(host.empty_box, 8)
 	var empty_label  := Label.new()
 	UI.set_copy(empty_label, GameText.codex_ui("codex_page_canvas.build_left_directory.empty_label_text"))
 	empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -562,13 +561,13 @@ static func _build_right_monograph(host: Control) -> void:
 	host.detail_drawer = VBoxContainer.new()
 	host.detail_drawer.name = "DetailDrawer"
 	host.detail_drawer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	host.detail_drawer.add_theme_constant_override("separation", 8)
+	UI.set_spacing(host.detail_drawer, 8)
 	host.detail_drawer.gui_input.connect(host._on_right_page_wheel)
 	host.right_page_host.add_child(host.detail_drawer)
 
 	# 1. 页眉隐藏（Codex 9.0 改由页底真实可拖拽宣纸折角 + 键盘翻页，保留隐藏节点供程序兼容）
 	var head_bar  := HBoxContainer.new()
-	head_bar.add_theme_constant_override("separation", 4)
+	UI.set_spacing(head_bar, 4)
 	head_bar.hide()
 	host.detail_drawer.add_child(head_bar)
 
@@ -588,8 +587,7 @@ static func _build_right_monograph(host: Control) -> void:
 	UI.set_copy(host.detail_prev_btn, "‹")
 	host.detail_prev_btn.custom_minimum_size = Vector2(24, 20)
 	host.detail_prev_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	Typography.apply(host.detail_prev_btn, &"heading")
-	host.detail_prev_btn.add_theme_font_size_override("font_size", 16)
+	Typography.apply(host.detail_prev_btn, &"heading", 16)
 	_apply_ink_tab_skin(host, host.detail_prev_btn, true)
 	host.detail_prev_btn.pressed.connect(func(): host._step_detail(-1))
 	head_bar.add_child(host.detail_prev_btn)
@@ -604,8 +602,7 @@ static func _build_right_monograph(host: Control) -> void:
 	UI.set_copy(host.detail_next_btn, "›")
 	host.detail_next_btn.custom_minimum_size = Vector2(24, 20)
 	host.detail_next_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	Typography.apply(host.detail_next_btn, &"heading")
-	host.detail_next_btn.add_theme_font_size_override("font_size", 16)
+	Typography.apply(host.detail_next_btn, &"heading", 16)
 	_apply_ink_tab_skin(host, host.detail_next_btn, true)
 	host.detail_next_btn.pressed.connect(func(): host._step_detail(1))
 	head_bar.add_child(host.detail_next_btn)
@@ -621,7 +618,7 @@ static func _build_right_monograph(host: Control) -> void:
 
 	var body  := VBoxContainer.new()
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 10)
+	UI.set_spacing(body, 10)
 	host.detail_scroll.add_child(body)
 
 	# 2a. 全幅木版画活态生态画窗（四隅手工宣纸裱角，点击直接演武或邻里互动，未录可擦拭拓片）
@@ -730,7 +727,7 @@ static func _build_right_monograph(host: Control) -> void:
 	host.action_bar = HBoxContainer.new()
 	host.action_bar.name = "ActionBar"
 	host.action_bar.alignment = BoxContainer.ALIGNMENT_CENTER
-	host.action_bar.add_theme_constant_override("separation", 6)
+	UI.set_spacing(host.action_bar, 6)
 	body.add_child(host.action_bar)
 
 	host.action_chips_box = HFlowContainer.new()
@@ -743,17 +740,17 @@ static func _build_right_monograph(host: Control) -> void:
 
 	# 2c. 题铭区：深墨正名 + 手刻方印 + 卷角木印跳转（零机械文本按钮）
 	var title_block  := VBoxContainer.new()
-	title_block.add_theme_constant_override("separation", 6)
+	UI.set_spacing(title_block, 6)
 	body.add_child(title_block)
 
 	var head_row  := HBoxContainer.new()
-	head_row.add_theme_constant_override("separation", 8)
+	UI.set_spacing(head_row, 8)
 	title_block.add_child(head_row)
 
 	host.detail_name = Label.new()
 	host.detail_name.name = "DetailName"
 	Typography.apply(host.detail_name, &"display")
-	host.detail_name.add_theme_color_override("font_color", Color("2c231b"))
+	UI.set_ink(host.detail_name, Color("2c231b"))
 	head_row.add_child(host.detail_name)
 
 	host.detail_hanko_seal = MarginSlip.HankoSeal.new()
@@ -799,22 +796,21 @@ static func _build_right_monograph(host: Control) -> void:
 	host.detail_divorce_btn.flat = true
 	host.detail_divorce_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	host.detail_divorce_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	UI.set_copy(host.detail_divorce_btn, "解缘")
-	Typography.apply(host.detail_divorce_btn, &"caption")
-	host.detail_divorce_btn.add_theme_font_size_override("font_size", 11)
-	host.detail_divorce_btn.add_theme_color_override("font_color", Color("8f5c4e"))
+	UI.set_copy(host.detail_divorce_btn, GameText.codex_ui("codex_v10.neighbor.divorce"))
+	Typography.apply(host.detail_divorce_btn, &"caption", 11)
+	UI.set_ink(host.detail_divorce_btn, Color("8f5c4e"))
 	host.detail_divorce_btn.add_theme_color_override("font_hover_color", Color("b83c2c"))
 	host.detail_divorce_btn.pressed.connect(func():
 		if host.active_volume != "neighbors" or host.active_detail_id.is_empty():
 			return
 		if host._divorce_armed_id != host.active_detail_id:
 			host._divorce_armed_id = host.active_detail_id
-			UI.set_copy(host.detail_divorce_btn, "确认解缘")
-			host.detail_divorce_btn.add_theme_color_override("font_color", Color("b83c2c"))
+			UI.set_copy(host.detail_divorce_btn, GameText.codex_ui("codex_v10.neighbor.divorce_confirm"))
+			UI.set_ink(host.detail_divorce_btn, Color("b83c2c"))
 			return
 		host._divorce_armed_id = ""
-		UI.set_copy(host.detail_divorce_btn, "解缘")
-		host.detail_divorce_btn.add_theme_color_override("font_color", Color("8f5c4e"))
+		UI.set_copy(host.detail_divorce_btn, GameText.codex_ui("codex_v10.neighbor.divorce"))
+		UI.set_ink(host.detail_divorce_btn, Color("8f5c4e"))
 		host.sound_requested.emit("paper")
 		host.neighbor_divorce_requested.emit(host.active_detail_id))
 	host.detail_divorce_btn.hide()
@@ -889,7 +885,7 @@ static func _build_right_monograph(host: Control) -> void:
 	host.detail_colophon_box = VBoxContainer.new()
 	host.detail_colophon_box.name = "MonographColophon"
 	host.detail_colophon_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	host.detail_colophon_box.add_theme_constant_override("separation", 6)
+	UI.set_spacing(host.detail_colophon_box, 6)
 	host.detail_colophon_box.hide()
 	slip_box.add_child(host.detail_colophon_box)
 

@@ -306,8 +306,7 @@ func _build_table() -> void:
 
 	_rack_count_lbl = Label.new()
 	_rack_count_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	Typography.apply(_rack_count_lbl, &"caption")
-	_rack_count_lbl.add_theme_font_size_override("font_size", 11)
+	Typography.apply(_rack_count_lbl, &"caption", 11)
 	_rack_count_lbl.add_theme_color_override("font_color", Color("d8c096"))
 	_rack_bar.add_child(_rack_count_lbl)
 
@@ -439,14 +438,12 @@ func _build_table() -> void:
 	fcol.add_child(top_r)
 
 	_slip_title = Label.new()
-	Typography.apply(_slip_title, &"heading")
-	_slip_title.add_theme_font_size_override("font_size", 14)
+	Typography.apply(_slip_title, &"heading", 14)
 	_slip_title.add_theme_color_override("font_color", Color("fbf0d6"))
 	top_r.add_child(_slip_title)
 
 	_slip_eff = Label.new()
-	Typography.apply(_slip_eff, &"caption")
-	_slip_eff.add_theme_font_size_override("font_size", 12)
+	Typography.apply(_slip_eff, &"caption", 12)
 	_slip_eff.add_theme_color_override("font_color", Color("9de899"))
 	top_r.add_child(_slip_eff)
 
@@ -458,8 +455,7 @@ func _build_table() -> void:
 
 	_reason_lbl = Label.new()
 	_reason_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Typography.apply(_reason_lbl, &"caption")
-	_reason_lbl.add_theme_font_size_override("font_size", 11)
+	Typography.apply(_reason_lbl, &"caption", 11)
 	_reason_lbl.add_theme_color_override("font_color", COST_SHORTAGE_COLOR)
 	_reason_lbl.visible = false
 	fcol.add_child(_reason_lbl)
@@ -505,8 +501,7 @@ func _build_table() -> void:
 	_crest_page_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_crest_page_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_crest_page_lbl.custom_minimum_size = Vector2(46, 24)
-	Typography.apply(_crest_page_lbl, &"caption")
-	_crest_page_lbl.add_theme_font_size_override("font_size", 11)
+	Typography.apply(_crest_page_lbl, &"caption", 11)
 	_crest_page_lbl.add_theme_color_override("font_color", Color("d8c096"))
 	_crest_header.add_child(_crest_page_lbl)
 
@@ -556,8 +551,7 @@ func _build_table() -> void:
 	_craft_preview_header.position = Vector2(68, 535)
 	_craft_preview_header.size = Vector2(984, 24)
 	_craft_preview_header.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	Typography.apply(_craft_preview_header, &"caption")
-	_craft_preview_header.add_theme_font_size_override("font_size", 11)
+	Typography.apply(_craft_preview_header, &"caption", 11)
 	_craft_preview_header.add_theme_color_override("font_color", Color("d8c096"))
 	_craft_preview_header.visible = false
 	add_child(_craft_preview_header)
@@ -636,8 +630,7 @@ func _build_roster_book_overlay() -> void:
 	_book_search.placeholder_text = GameText.forge_ui("forge_anvil.search_placeholder")
 	_book_search.custom_minimum_size = Vector2(186, 28)
 	_book_search.clear_button_enabled = true
-	Typography.apply(_book_search, &"caption")
-	_book_search.add_theme_font_size_override("font_size", 12)
+	Typography.apply(_book_search, &"caption", 12)
 	_book_search.add_theme_color_override("font_color", Color("fbf0d6"))
 	_book_search.add_theme_color_override("font_placeholder_color", Color("968068"))
 	var sbox := UI.flat_box({

@@ -188,10 +188,10 @@ class TokonomaAlcoveStage extends Control:
 				line_parts.append(String(s_txt))
 			if line_parts.is_empty():
 				UI.set_copy(curio_bonus_lbl, GameText.shop_bag_ui("bag_page.refresh_curio_display_bar.curio_bonus_lbl_text"))
-				curio_bonus_lbl.add_theme_color_override("font_color", Color("bda98b"))
+				UI.set_ink(curio_bonus_lbl, Color("bda98b"))
 			else:
 				UI.set_copy(curio_bonus_lbl, GameText.shop_bag_ui("bag_page.refresh_curio_display_bar.curio_bonus_lbl_text_2") + CopyFormat.join_meta(line_parts))
-				curio_bonus_lbl.add_theme_color_override("font_color", Color("e8ca82"))
+				UI.set_ink(curio_bonus_lbl, Color("e8ca82"))
 		queue_redraw()
 		return pairs
 
@@ -218,7 +218,7 @@ class TokonomaAlcoveStage extends Control:
 		curio_bonus_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		curio_bonus_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		Typography.apply(curio_bonus_lbl, &"caption", 11)
-		curio_bonus_lbl.add_theme_color_override("font_color", Color("e8ca82"))
+		UI.set_ink(curio_bonus_lbl, Color("e8ca82"))
 		add_child(curio_bonus_lbl)
 
 	func _ready() -> void:
@@ -598,7 +598,7 @@ class KeepsakeObiStage extends Control:
 		keepsake_bonus_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		keepsake_bonus_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		Typography.apply(keepsake_bonus_lbl, &"caption", 11)
-		keepsake_bonus_lbl.add_theme_color_override("font_color", Color("e8ca82"))
+		UI.set_ink(keepsake_bonus_lbl, Color("e8ca82"))
 		add_child(keepsake_bonus_lbl)
 
 	func _ready() -> void:
@@ -867,7 +867,7 @@ class DeskStillLifeStage extends Control:
 		status_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		status_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		Typography.apply(status_lbl, &"caption", 11)
-		status_lbl.add_theme_color_override("font_color", Color("dcc8a6"))
+		UI.set_ink(status_lbl, Color("dcc8a6"))
 		add_child(status_lbl)
 
 	func _hit_charm(pos: Vector2) -> String:

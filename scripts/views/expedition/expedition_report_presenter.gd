@@ -79,7 +79,7 @@ static func _build_settlement(host: Control) -> void:
 	host.settle_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	host.settle_panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	host.settle_panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	host.settle_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	UI.set_panel_style(host.settle_panel, StyleBoxEmpty.new())
 	margin.add_child(host.settle_panel)
 
 	host.settle_scroll_clip = Control.new()
@@ -98,7 +98,7 @@ static func _build_settlement(host: Control) -> void:
 	sheet_pad.content_margin_right = 30.0
 	sheet_pad.content_margin_top = 22.0
 	sheet_pad.content_margin_bottom = 20.0
-	host.settle_scroll_paper.add_theme_stylebox_override("panel", sheet_pad)
+	UI.set_panel_style(host.settle_scroll_paper, sheet_pad)
 	host.settle_scroll_paper.draw.connect(func():
 		var s: Vector2 = host.settle_scroll_paper.size
 		if s.x < 40.0 or s.y < 40.0:
@@ -139,13 +139,13 @@ static func _build_settlement(host: Control) -> void:
 
 	host.settle_columns = BoxContainer.new()
 	host.settle_columns.vertical = true
-	host.settle_columns.add_theme_constant_override("separation", 12)
+	UI.set_spacing(host.settle_columns, 12)
 	host.settle_scroll_paper.add_child(host.settle_columns)
 
 	# 1. 笺首单行秩序排版：左「明朝体题名 + 方朱印」 | 右「关卡 · 用时 · 解锁」
 	var header_line  := HBoxContainer.new()
 	header_line.alignment = BoxContainer.ALIGNMENT_BEGIN
-	header_line.add_theme_constant_override("separation", 8)
+	UI.set_spacing(header_line, 8)
 	host.settle_columns.add_child(header_line)
 
 	host.settle_seal = TriumphBanner.new()
@@ -159,7 +159,7 @@ static func _build_settlement(host: Control) -> void:
 	var meta_col  := HBoxContainer.new()
 	meta_col.alignment = BoxContainer.ALIGNMENT_END
 	meta_col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	meta_col.add_theme_constant_override("separation", 8)
+	UI.set_spacing(meta_col, 8)
 	header_line.add_child(meta_col)
 
 	host.settle_title = _paper_label(host, "", 12, UI.INK)
@@ -210,7 +210,7 @@ static func _build_settlement(host: Control) -> void:
 	dais_pad.content_margin_right = 12.0
 	dais_pad.content_margin_top = 4.0
 	dais_pad.content_margin_bottom = 2.0
-	dais_stage.add_theme_stylebox_override("panel", dais_pad)
+	UI.set_panel_style(dais_stage, dais_pad)
 	dais_stage.draw.connect(func():
 		var ds  := dais_stage.size
 		if ds.x < 60.0 or ds.y < 104.0:
@@ -243,7 +243,7 @@ static func _build_settlement(host: Control) -> void:
 
 	host.settle_stats_row = HBoxContainer.new()
 	host.settle_stats_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	host.settle_stats_row.add_theme_constant_override("separation", 12)
+	UI.set_spacing(host.settle_stats_row, 12)
 	host.settle_stats_row.visible = false
 	dais_stage.add_child(host.settle_stats_row)
 
@@ -255,7 +255,7 @@ static func _build_settlement(host: Control) -> void:
 	loot_pad.content_margin_right = 16.0
 	loot_pad.content_margin_top = 8.0
 	loot_pad.content_margin_bottom = 8.0
-	host.settle_loot_tray.add_theme_stylebox_override("panel", loot_pad)
+	UI.set_panel_style(host.settle_loot_tray, loot_pad)
 	host.settle_loot_tray.draw.connect(func():
 		var ls: Vector2 = host.settle_loot_tray.size
 		if ls.x < 40.0 or ls.y < 24.0:
@@ -302,7 +302,7 @@ static func _build_settlement(host: Control) -> void:
 	var foot_row  := HBoxContainer.new()
 	foot_row.alignment = BoxContainer.ALIGNMENT_BEGIN
 	foot_row.clip_contents = false
-	foot_row.add_theme_constant_override("separation", 10)
+	UI.set_spacing(foot_row, 10)
 	host.settle_columns.add_child(foot_row)
 
 	var codex_btn := ArtifactBtn.new()
@@ -329,7 +329,7 @@ static func _build_settlement(host: Control) -> void:
 	host.settle_actions.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	host.settle_actions.clip_contents = false
 	host.settle_actions.alignment = BoxContainer.ALIGNMENT_BEGIN
-	host.settle_actions.add_theme_constant_override("separation", 10)
+	UI.set_spacing(host.settle_actions, 10)
 	foot_row.add_child(host.settle_actions)
 
 	host.resized.connect(host._arrange_settlement)
@@ -803,7 +803,7 @@ static func _present_loot(host: Control, data: Dictionary) -> void:
 static func _paper_label(host: Control, text: String, font_size: int, color: Color) -> Label:
 	var label  = _label(host, text, font_size)
 	label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	label.add_theme_color_override("font_color", color)
+	UI.set_ink(label, color)
 	return label
 
 

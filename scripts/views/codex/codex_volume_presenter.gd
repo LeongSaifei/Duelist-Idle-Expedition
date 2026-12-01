@@ -229,9 +229,11 @@ static func _concise_place(host: Control, enc_meta: Dictionary) -> String:
 	var raw  := String(enc_meta.get("clue", "")).strip_edges()
 	if raw.is_empty():
 		return ""
-	raw = raw.replace("镇守", "").replace("（区域决斗）", "").replace("出没于", "").strip_edges()
+	for token in GameText.codex_ui("codex_v10.place.strip_tokens").split("|"):
+		raw = raw.replace(token, "")
+	raw = raw.strip_edges()
 	var segs  := CopyFormat.split_meta(raw)
-	if segs.size() == 2 and segs[1].begins_with("第"):
+	if segs.size() == 2 and segs[1].begins_with(GameText.codex_ui("codex_v10.place.stage_prefix")):
 		return "%s%s" % [segs[1].strip_edges(), segs[0].strip_edges()]
 	return raw
 

@@ -76,14 +76,14 @@ func _build_chrome() -> void:
 		"content_margin_top": 20.0,
 		"content_margin_bottom": 18.0,
 	}).duplicate() as StyleBoxFlat
-	_frame.add_theme_stylebox_override("panel", sheet_style)
+	UI.set_panel_style(_frame, sheet_style)
 	_frame.draw.connect(_draw_letter_surface)
 	_frame.resized.connect(func():
 		if is_instance_valid(_margin):
 			_margin.queue_redraw())
 
 	_root_col = $MarginContainer/PanelContainer/VBoxContainer
-	_root_col.add_theme_constant_override("separation", 12)
+	UI.set_spacing(_root_col, 12)
 
 	_title_label = _root_col.get_node("ModalTitle")
 	_scroll = _root_col.get_node("ModalScroll")
@@ -152,7 +152,7 @@ func _build_chrome() -> void:
 	# 1. Whisper-quiet draggable top row for standard text modals
 	_header_row = HBoxContainer.new()
 	_header_row.name = "HeaderRow"
-	_header_row.add_theme_constant_override("separation", 8)
+	UI.set_spacing(_header_row, 8)
 	_header_row.mouse_filter = Control.MOUSE_FILTER_STOP
 	_header_row.mouse_default_cursor_shape = Control.CURSOR_MOVE
 	_header_row.gui_input.connect(func(event: InputEvent):
@@ -165,7 +165,7 @@ func _build_chrome() -> void:
 	_title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_title_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_title_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_title_label.add_theme_color_override("font_color", INK)
+	UI.set_ink(_title_label, INK)
 
 	_close_btn = Button.new()
 	_close_btn.name = "CloseModalButton"
@@ -176,7 +176,7 @@ func _build_chrome() -> void:
 	_close_btn.focus_mode = Control.FOCUS_NONE
 	UI.set_copy(_close_btn, "×")
 	_close_btn.add_theme_font_size_override("font_size", 16)
-	_close_btn.add_theme_color_override("font_color", Color("9a8f7d"))
+	UI.set_ink(_close_btn, Color("9a8f7d"))
 	_close_btn.add_theme_color_override("font_hover_color", INK)
 	_close_btn.add_theme_color_override("font_pressed_color", INK)
 	_close_btn.pressed.connect(func(): close_requested.emit())
@@ -228,7 +228,7 @@ func _build_chrome() -> void:
 	_root_col.move_child(_footer_margin, 4)
 
 	_actions_row.reparent(_footer_margin, false)
-	_actions_row.add_theme_constant_override("separation", 10)
+	UI.set_spacing(_actions_row, 10)
 	_cancel_btn.icon = null
 	_ok_btn.icon = null
 	_cancel_btn.custom_minimum_size = Vector2(88, 34)
@@ -334,9 +334,8 @@ func _style_journey_pass_button(button: Button) -> void:
 		st.content_margin_bottom = 8.0
 		button.add_theme_stylebox_override(pair[0], st)
 	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	UI.Typography.apply(button, &"heading")
-	button.add_theme_font_size_override("font_size", 14)
-	button.add_theme_color_override("font_color", Color("fdf3dc"))
+	UI.Typography.apply(button, &"heading", 14)
+	UI.set_ink(button, Color("fdf3dc"))
 	button.add_theme_color_override("font_hover_color", Color("fff9ea"))
 	button.add_theme_color_override("font_focus_color", Color("fdf3dc"))
 	button.add_theme_color_override("font_pressed_color", Color("ebd6ad"))
@@ -363,8 +362,8 @@ func configure_presentation(title: String, body: String, receipt: bool, _has_can
 		_build_chrome()
 	_is_receipt = receipt
 
-	var danger := not receipt and (title.contains("重置") or title.contains("保存失败") or title.contains("退出"))
-	var caution := not receipt and (title.contains("恢复") or title.contains("导入"))
+	var danger := not receipt and Array(GameText.interface("confirmation_dialog.danger_keywords").split(",")).any(func(k: String) -> bool: return not k.is_empty() and title.contains(k))
+	var caution := not receipt and Array(GameText.interface("confirmation_dialog.caution_keywords").split(",")).any(func(k: String) -> bool: return not k.is_empty() and title.contains(k))
 	if receipt:
 		_brow_color = MOSS_GREEN
 	elif danger:
@@ -374,9 +373,8 @@ func configure_presentation(title: String, body: String, receipt: bool, _has_can
 	else:
 		_brow_color = CEDAR_LINE
 
-	_title_label.add_theme_color_override("font_color", SEAL_RED if danger else INK)
-	UI.Typography.apply(_title_label, &"heading")
-	_title_label.add_theme_font_size_override("font_size", 19)
+	UI.set_ink(_title_label, SEAL_RED if danger else INK)
+	UI.Typography.apply(_title_label, &"heading", 19)
 	if receipt:
 		_style_journey_pass_button(_ok_btn)
 	else:
@@ -424,7 +422,7 @@ func configure_presentation(title: String, body: String, receipt: bool, _has_can
 		_footer_margin.add_theme_constant_override("margin_right", 24)
 		_footer_margin.add_theme_constant_override("margin_top", 2)
 		_footer_margin.add_theme_constant_override("margin_bottom", 0)
-		_root_col.add_theme_constant_override("separation", 4)
+		UI.set_spacing(_root_col, 4)
 		_actions_row.alignment = BoxContainer.ALIGNMENT_CENTER
 		_ok_btn.custom_minimum_size = Vector2(174, 38)
 	else:
@@ -436,7 +434,7 @@ func configure_presentation(title: String, body: String, receipt: bool, _has_can
 		_footer_margin.add_theme_constant_override("margin_right", 0)
 		_footer_margin.add_theme_constant_override("margin_top", 0)
 		_footer_margin.add_theme_constant_override("margin_bottom", 0)
-		_root_col.add_theme_constant_override("separation", 12)
+		UI.set_spacing(_root_col, 12)
 		_actions_row.alignment = BoxContainer.ALIGNMENT_END
 		_ok_btn.custom_minimum_size = Vector2(96, 34)
 

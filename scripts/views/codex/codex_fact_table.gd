@@ -65,12 +65,12 @@ static func _cell(fact: Array) -> VBoxContainer:
 	var cell := VBoxContainer.new()
 	cell.name = "Fact_" + String(fact[0])
 	cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cell.add_theme_constant_override("separation", 4)
+	UI.set_spacing(cell, 4)
 	var key := Label.new()
 	key.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	Typography.apply(key, &"caption")
 	key.add_theme_constant_override("line_spacing", 4)
-	key.add_theme_color_override("font_color", Color("766956"))
+	UI.set_ink(key, Color("766956"))
 	UI.set_copy(key, String(fact[1]))
 	cell.add_child(key)
 	var value := String(fact[2])
@@ -84,7 +84,7 @@ static func _cell(fact: Array) -> VBoxContainer:
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		Typography.apply(label, &"body")
-		label.add_theme_color_override("font_color", FACT_INK)
+		UI.set_ink(label, FACT_INK)
 		UI.set_copy(label, value)
 		cell.add_child(label)
 	return cell
@@ -94,7 +94,7 @@ static func style_story(label: Label) -> void:
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	Typography.apply(label, &"body")
 	label.add_theme_constant_override("line_spacing", 7)
-	label.add_theme_color_override("font_color", STORY_INK)
+	UI.set_ink(label, STORY_INK)
 
 
 static func scroll_body(page: Control) -> VBoxContainer:
@@ -108,7 +108,7 @@ static func scroll_body(page: Control) -> VBoxContainer:
 	scroll.add_child(pad)
 	var content := VBoxContainer.new()
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	content.add_theme_constant_override("separation", 12)
+	UI.set_spacing(content, 12)
 	pad.add_child(content)
 	return content
 
@@ -126,17 +126,16 @@ static func create_colophon_link(
 	btn.name = node_name
 	UI.set_copy(btn, label_text)
 	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	Typography.apply(btn, &"caption")
-	btn.add_theme_font_size_override("font_size", 11)
+	Typography.apply(btn, &"caption", 11)
 	if apply_skin_fn.is_valid():
 		apply_skin_fn.call(btn, true)
-	btn.add_theme_color_override("font_color", accent)
+	UI.set_ink(btn, accent)
 	btn.add_theme_color_override("font_hover_color", UI.SEAL)
 	btn.pressed.connect(cb)
 	if icon_tex == null:
 		return btn
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 4)
+	UI.set_spacing(row, 4)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	var ic := TextureRect.new()
 	ic.texture = icon_tex
@@ -157,7 +156,7 @@ static func create_colophon_badge(
 	dimmed := false
 ) -> Control:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 4)
+	UI.set_spacing(row, 4)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	if icon_tex != null:
 		var ic := TextureRect.new()
@@ -171,8 +170,7 @@ static func create_colophon_badge(
 		row.add_child(ic)
 	var lbl := Label.new()
 	UI.set_copy(lbl, label_text)
-	Typography.apply(lbl, &"caption")
-	lbl.add_theme_font_size_override("font_size", 11)
-	lbl.add_theme_color_override("font_color", Color("988a75") if dimmed else Color("6f5b46"))
+	Typography.apply(lbl, &"caption", 11)
+	UI.set_ink(lbl, Color("988a75") if dimmed else Color("6f5b46"))
 	row.add_child(lbl)
 	return row

@@ -15,9 +15,9 @@ const MINERAL_INK := UI.Resources.EMPHASIS_INK
 
 @onready var duration: Label = $Summary/Duration
 @onready var status: Label = $Summary/Status
-@onready var gold: Label = $Rewards/Gold/Content/Amount
-@onready var wood: Label = $Rewards/Wood/Content/Amount
 @onready var rewards: GridContainer = $Rewards
+@onready var gold: Label = rewards.get_node("Gold/Content/Amount")
+@onready var wood: Label = rewards.get_node("Wood/Content/Amount")
 @onready var note: Label = $Note
 
 var vignette: Control
@@ -65,13 +65,13 @@ func _ready() -> void:
 	# Minimalist duration caption centered quietly above the hemp rope (no verbose whisper, no status badge!)
 	var summary_row: HBoxContainer = $Summary
 	summary_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	summary_row.add_theme_constant_override("separation", 0)
+	UI.set_spacing(summary_row, 0)
 
 	UI.Typography.apply(duration, &"heading")
 	duration.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	duration.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	duration.add_theme_font_size_override("font_size", 13)
-	duration.add_theme_color_override("font_color", Color("f5e9cf"))
+	UI.set_ink(duration, Color("f5e9cf"))
 	duration.add_theme_color_override("font_shadow_color", Color(0.05, 0.03, 0.01, 0.85))
 	duration.add_theme_constant_override("shadow_offset_x", 0)
 	duration.add_theme_constant_override("shadow_offset_y", 1)
@@ -81,9 +81,8 @@ func _ready() -> void:
 	status.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	UI.Typography.apply(note, &"caption")
-	note.add_theme_font_size_override("font_size", 11)
-	note.add_theme_color_override("font_color", Color("ebd9b5"))
+	UI.Typography.apply(note, &"caption", 11)
+	UI.set_ink(note, Color("ebd9b5"))
 	note.add_theme_color_override("font_shadow_color", Color(0.06, 0.04, 0.02, 0.76))
 	note.add_theme_constant_override("shadow_offset_x", 0)
 	note.add_theme_constant_override("shadow_offset_y", 1)
@@ -294,7 +293,7 @@ func present(reward: Dictionary) -> void:
 			amt_lbl.add_theme_font_size_override("font_size", 15)
 		else:
 			amt_lbl.add_theme_font_size_override("font_size", 17)
-		amt_lbl.add_theme_color_override("font_color", MINERAL_INK.get(key, UI.INK))
+		UI.set_ink(amt_lbl, MINERAL_INK.get(key, UI.INK))
 	if not has_rewards:
 		_last_animated_key = ""
 	_arrange_cards.call_deferred()
@@ -340,12 +339,12 @@ func _create_card(entry: Dictionary) -> PanelContainer:
 	var content := VBoxContainer.new()
 	content.name = "Content"
 	content.alignment = BoxContainer.ALIGNMENT_CENTER
-	content.add_theme_constant_override("separation", 0)
+	UI.set_spacing(content, 0)
 	card.add_child(content)
 	var caption := VBoxContainer.new()
 	caption.name = "Caption"
 	caption.alignment = BoxContainer.ALIGNMENT_CENTER
-	caption.add_theme_constant_override("separation", 0)
+	UI.set_spacing(caption, 0)
 	content.add_child(caption)
 	var icon := UI.icon_rect(str(entry.icon), 24)
 	icon.name = "Icon"
@@ -376,13 +375,13 @@ func _style_card(card: PanelContainer, key: String) -> void:
 	open_tray.content_margin_right = 6.0
 	open_tray.content_margin_top = 18.0
 	open_tray.content_margin_bottom = 7.0
-	card.add_theme_stylebox_override("panel", open_tray)
+	UI.set_panel_style(card, open_tray)
 	var content_node := card.get_node_or_null("Content") as VBoxContainer
 	if content_node != null:
-		content_node.add_theme_constant_override("separation", 3)
+		UI.set_spacing(content_node, 3)
 	var cap_node := card.get_node_or_null("Content/Caption") as VBoxContainer
 	if cap_node != null:
-		cap_node.add_theme_constant_override("separation", 0)
+		UI.set_spacing(cap_node, 0)
 	card.focus_mode = Control.FOCUS_NONE
 	card.mouse_default_cursor_shape = Control.CURSOR_ARROW
 	card.mouse_entered.connect(func():
@@ -402,7 +401,7 @@ func _style_card(card: PanelContainer, key: String) -> void:
 	var amt_lbl: Label = card.get_node("Content/Amount")
 	name_lbl.visible = false
 	amt_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	amt_lbl.add_theme_color_override("font_color", MINERAL_INK.get(key, UI.INK))
+	UI.set_ink(amt_lbl, MINERAL_INK.get(key, UI.INK))
 
 
 func _draw_hinoki_ema_shape(canvas: Control, r: Rect2, halo_col: Color, hovered: bool) -> void:

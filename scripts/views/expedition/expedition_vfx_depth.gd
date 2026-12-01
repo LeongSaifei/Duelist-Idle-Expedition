@@ -603,7 +603,7 @@ func draw_overlay_depth(host: Control, canvas: CanvasItem, cell: Vector2) -> voi
 		canvas.draw_rect(Rect2(bx, by + 1.0, 13.0, 13.0), Color("#1f1610", fade * 0.50))
 		canvas.draw_rect(Rect2(bx, by, 13.0, 13.0), Color(fill, fade * 0.95))
 		canvas.draw_rect(Rect2(bx + 1.0, by + 1.0, 11.0, 1.0), Color(rim, fade * 0.58))
-		host.VfxCanvas.UI.Typography.draw_text(canvas, bold_font, Vector2(bx + 2.0, by + 10.5), String(seal.get("glyph", "挡")), 9, Color("#fff7e2", fade))
+		host.VfxCanvas.UI.Typography.draw_text(canvas, bold_font, Vector2(bx + 2.0, by + 10.5), String(seal.get("glyph", GameText.interface("expedition_vfx.block_seal"))), 9, Color("#fff7e2", fade))
 
 
 ## Draws restrained additive optical bloom halos onto CombatBloom (child of CombatOverlay, BLEND_MODE_ADD).

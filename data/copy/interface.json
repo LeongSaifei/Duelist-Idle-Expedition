@@ -318,5 +318,14 @@
 	"expedition_supplies.slip_prepare": "预备",
 	"expedition_supplies.slip_cancel": "撤下",
 	"expedition_supplies.slip_festival_only": "仅节庆",
-	"modal.acknowledge": "知道了"
+	"modal.acknowledge": "知道了",
+	"expedition_vfx.block_seal": "挡",
+	"confirmation_dialog.danger_keywords": "重置,保存失败,退出",
+	"confirmation_dialog.caution_keywords": "恢复,导入",
+	"game_view.toast.positive_keywords": "成功,已保存,已导出,已导入,达成",
+	"game_view.toast.warn_keywords": "上限,不足,提示",
+	"game_view.notice.idle_prefixes": "点击[[term:SETTLEMENT_NAME]]设施进行管理|新[[term:GUILD_NAME]]已建立",
+	"game_view.notice.save_fail_keyword": "保存失败",
+	"typography.regex.inscription_suffix": "(铭) (I{1,3})(?![A-Za-z0-9])",
+	"typography.regex.duration_unit": "([0-9]) (秒钟|分钟|小时|秒|分|时|(?:min|[sh])\\b)"
 }

@@ -10,7 +10,6 @@ const Bindings=preload("res://scripts/views/shared/scene_bindings.gd")
 const BattleLayer=preload("res://scripts/views/expedition/expedition_battle_layer.gd")
 const HudSpecs = preload("res://scripts/views/expedition/expedition_hud_specs.gd")
 const TeamTabs=preload("res://scripts/views/expedition/expedition_team_tabs.gd")
-const Data=preload("res://scripts/models/game_data.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const UI=preload("res://scripts/views/shared/ui_theme.gd")
@@ -26,7 +25,6 @@ const MotionGuard := preload("res://scripts/views/shared/motion_guard.gd")
 const ExpeditionAmbientAudio = preload("res://scripts/views/expedition/expedition_ambient_audio.gd")
 const ArtifactBtn = preload("res://scripts/views/camp/camp_tea_artifact_btn.gd")
 const ExpArtifactBtn = preload("res://scripts/views/expedition/expedition_artifact_btn.gd")
-const CalendarModel = preload("res://scripts/models/camp_calendar_model.gd")
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const WALNUT_TEX = preload("res://assets/ui/textures/walnut_grain.png")
 const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")
@@ -503,7 +501,7 @@ func view_team_from_camp(index: int) -> void:
 		_show_team_view(index)
 
 func _set_selected_team(index: int, announce: bool) -> void:
-	var next_team := clampi(index, 0, Data.EXPEDITION_TEAMS - 1)
+	var next_team := clampi(index, 0, GameCatalogView.EXPEDITION_TEAMS - 1)
 	if next_team != selected_team:
 		if _departing:
 			_cancel_departure()
@@ -564,7 +562,7 @@ func _arrange() -> void:
 	party_grid.add_theme_constant_override("h_separation", 6)
 	for card in party_cards:
 		card.custom_minimum_size = portrait_size
-	preparation_row.add_theme_constant_override("separation", 16)
+	UI.set_spacing(preparation_row, 16)
 	map_view.custom_minimum_size.y = 160
 
 func set_map(texture: Texture2D,locations: Array,selected_id:="",team_index:=0) -> void:
@@ -734,7 +732,7 @@ func open_dual_roster(hint := "") -> void:
 	close_supply_slip()
 	close_formation()
 	sound_requested.emit("paper", -16.0)
-	for team in Data.EXPEDITION_TEAMS:
+	for team in GameCatalogView.EXPEDITION_TEAMS:
 		dual_roster.present_team_status(team, team_snaps.get(team, {}))
 	dual_roster.open(_projection, selected_team)
 	if not hint.is_empty():
@@ -979,7 +977,7 @@ func _render_view() -> void:
 	_sync_ambient_audio()
 func _build_maintenance() -> void:
 	maintenance_banner=PanelContainer.new();maintenance_banner.visible=false
-	maintenance_banner.add_theme_stylebox_override("panel",UI.ornament("fdf3e2","c9a25e",10))
+	UI.set_panel_style(maintenance_banner, UI.ornament("fdf3e2","c9a25e",10))
 	full_view.add_child(maintenance_banner);full_view.move_child(maintenance_banner,0)
 	var column:=VBoxContainer.new();maintenance_banner.add_child(column)
 	var title:=Label.new();UI.set_copy(title, GameText.battle_ui("expedition_page.build_maintenance.title_text"));title.add_theme_font_size_override("font_size",17);column.add_child(title)
@@ -1165,12 +1163,12 @@ func _build_climate_resonance_pill() -> void:
 	_climate_pill.offset_top = 12.0
 	_climate_pill.z_index = MAP_OVERLAY_Z
 	_climate_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_climate_pill.add_theme_stylebox_override("panel", UI.floating_slip(10.0, 10.0, 4.0))
+	UI.set_panel_style(_climate_pill, UI.floating_slip(10.0, 10.0, 4.0))
 	_climate_pill.visible = false
 	arena_host.add_child(_climate_pill)
 
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 6)
+	UI.set_spacing(row, 6)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_climate_pill.add_child(row)
 
@@ -1181,7 +1179,7 @@ func _build_climate_resonance_pill() -> void:
 	_climate_pill_label = Label.new()
 	_climate_pill_label.theme_type_variation = "CaptionLabel"
 	_climate_pill_label.add_theme_font_size_override("font_size", 11)
-	_climate_pill_label.add_theme_color_override("font_color", Color("3d3124"))
+	UI.set_ink(_climate_pill_label, Color("3d3124"))
 	_climate_pill_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(_climate_pill_label)
 
@@ -1210,13 +1208,14 @@ func _refresh_climate_resonance_pill() -> void:
 		"moon_phase_id": int(cond.get("moon_phase_id", 0)),
 		"blessing": cond.get("blessing", {}),
 	}
-	var bonus := CalendarModel.expedition_weather_bonus(ctx)
+	var bonus := GameCatalogView.expedition_weather_bonus(ctx)
 	if not bool(bonus.get("active", false)):
 		_climate_pill.visible = false
 		return
-	var wid := clampi(int(cond.get("weather", 0)), 0, CalendarModel.WEATHERS.size() - 1)
+	var weathers := GameCatalogView.calendar_weathers()
+	var wid := clampi(int(cond.get("weather", 0)), 0, weathers.size() - 1)
 	var bl: Dictionary = cond.get("blessing", {})
-	var btitle := String(bl.get("title", String(CalendarModel.WEATHERS[wid].name)))
+	var btitle := String(bl.get("title", String(weathers[wid].name)))
 	var parts: Array[String] = []
 	var gp := roundi(float(bonus.get("gold_pct", 0.0)) * 100.0)
 	var wp := roundi(float(bonus.get("wood_pct", 0.0)) * 100.0)

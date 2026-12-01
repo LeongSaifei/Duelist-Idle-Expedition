@@ -75,13 +75,13 @@ func _ready() -> void:
 	add_theme_constant_override("separation", 10)
 	var header := HBoxContainer.new()
 	header.name = "AchievementHeader"
-	header.add_theme_constant_override("separation", 12)
+	UI.set_spacing(header, 12)
 	add_child(header)
 
 	# Left sculpted shrine tally plaque (borderless warm carved wood tablet + miniature ema crest + recessed lacquer gauge).
 	var progress := HBoxContainer.new()
 	progress.name = "PublicProgress"
-	progress.add_theme_constant_override("separation", 10)
+	UI.set_spacing(progress, 10)
 	progress.custom_minimum_size = Vector2(0, 36)
 	progress.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	progress.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -168,7 +168,7 @@ func _ready() -> void:
 	var rack_vbox := VBoxContainer.new()
 	rack_vbox.name = "RackColumn"
 	rack_vbox.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	rack_vbox.add_theme_constant_override("separation", 0)
+	UI.set_spacing(rack_vbox, 0)
 	rack_stage.add_child(rack_vbox)
 
 	# Scrolling wooden Shrine Ema Rack (绘马挂架) synced directly to every row of plaques.
@@ -1070,24 +1070,24 @@ func render(data: Dictionary) -> void:
 		var status_font: Font = card.status.get_theme_font("font")
 		card.status.custom_minimum_size.x = maxf(32.0, ceilf(Typography.text_width(status_font, card.status.text, card.status.get_theme_font_size("font_size"))) + 2.0)
 		if keepsake:
-			card.status.add_theme_color_override("font_color", Color("667c5e"))
-			card.title.add_theme_color_override("font_color", UI.INK)
-			card.description.add_theme_color_override("font_color", Color("6b5d4c"))
+			UI.set_ink(card.status, Color("667c5e"))
+			UI.set_ink(card.title, UI.INK)
+			UI.set_ink(card.description, Color("6b5d4c"))
 			card.reward.add_theme_color_override("default_color", Color("6b7862"))
 		elif pending:
-			card.status.add_theme_color_override("font_color", Color("7a6d5c") if claim_blocked else UI.GREEN)
-			card.title.add_theme_color_override("font_color", UI.INK)
-			card.description.add_theme_color_override("font_color", Color("6d5e4b"))
+			UI.set_ink(card.status, Color("7a6d5c") if claim_blocked else UI.GREEN)
+			UI.set_ink(card.title, UI.INK)
+			UI.set_ink(card.description, Color("6d5e4b"))
 			card.reward.add_theme_color_override("default_color", Color("7a6d5c") if claim_blocked else Color("3f6e42"))
 		elif masked:
-			card.status.add_theme_color_override("font_color", Color("8a7c69"))
-			card.title.add_theme_color_override("font_color", Color("6a5d4c"))
-			card.description.add_theme_color_override("font_color", Color("867967"))
+			UI.set_ink(card.status, Color("8a7c69"))
+			UI.set_ink(card.title, Color("6a5d4c"))
+			UI.set_ink(card.description, Color("867967"))
 			card.reward.add_theme_color_override("default_color", UI.MUTED)
 		else:
-			card.status.add_theme_color_override("font_color", Color("7c6d59"))
-			card.title.add_theme_color_override("font_color", UI.INK)
-			card.description.add_theme_color_override("font_color", UI.MUTED)
+			UI.set_ink(card.status, Color("7c6d59"))
+			UI.set_ink(card.title, UI.INK)
+			UI.set_ink(card.description, UI.MUTED)
 			card.reward.add_theme_color_override("default_color", Color("736552"))
 
 		card.reward.set_value(str(row.reward_text))
@@ -1411,7 +1411,7 @@ func _build_card(row: Dictionary) -> void:
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
-	column.add_theme_constant_override("separation", 2)
+	UI.set_spacing(column, 2)
 	panel.body.add_child(column)
 	var title := _label(str(row.name), &"section")
 	var description := _label(str(row.desc), &"caption")
@@ -1421,15 +1421,15 @@ func _build_card(row: Dictionary) -> void:
 		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		line.add_theme_constant_override("line_spacing", 4)
 	column.add_child(title)
-	description.add_theme_color_override("font_color", UI.MUTED)
+	UI.set_ink(description, UI.MUTED)
 	column.add_child(description)
 	var footer := VBoxContainer.new()
 	footer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	footer.add_theme_constant_override("separation", 2)
+	UI.set_spacing(footer, 2)
 	column.add_child(footer)
 	var reward_row := HBoxContainer.new()
 	reward_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	reward_row.add_theme_constant_override("separation", 6)
+	UI.set_spacing(reward_row, 6)
 	footer.add_child(reward_row)
 	var reward := preload("res://scripts/views/shared/resource_text.gd").new()
 
@@ -1618,20 +1618,20 @@ func set_shrine_theme(enabled: bool) -> void:
 		return
 	if enabled:
 		overall_track.bg_color = Color("241a13")
-		progress_caption.add_theme_color_override("font_color", Color("d2c0a1"))
-		summary.add_theme_color_override("font_color", Color("fbf1db"))
+		UI.set_ink(progress_caption, Color("d2c0a1"))
+		UI.set_ink(summary, Color("fbf1db"))
 		if stage_label != null:
-			stage_label.add_theme_color_override("font_color", Color("cbb897"))
-		empty.add_theme_color_override("font_color", Color("e6d7b9"))
+			UI.set_ink(stage_label, Color("cbb897"))
+		UI.set_ink(empty, Color("e6d7b9"))
 		if scroll != null and scroll.has_method("set_grabber_tint"):
 			scroll.set_grabber_tint(Color("e5cfa1"), 0.50, 0.80)
 	else:
 		overall_track.bg_color = Color("d8cdb7")
-		progress_caption.add_theme_color_override("font_color", UI.MUTED)
-		summary.add_theme_color_override("font_color", UI.INK)
+		UI.set_ink(progress_caption, UI.MUTED)
+		UI.set_ink(summary, UI.INK)
 		if stage_label != null:
-			stage_label.add_theme_color_override("font_color", UI.MUTED)
-		empty.add_theme_color_override("font_color", UI.MUTED)
+			UI.set_ink(stage_label, UI.MUTED)
+		UI.set_ink(empty, UI.MUTED)
 		if scroll != null and scroll.has_method("set_grabber_tint"):
 			scroll.set_grabber_tint(Color("454039"), 0.48, 0.72)
 	if progress_box != null:

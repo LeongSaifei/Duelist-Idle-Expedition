@@ -34,7 +34,6 @@ const Glossary = preload("res://scripts/contracts/glossary.gd")
 const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const LevelBadge = preload("res://scripts/views/shared/level_badge.gd")
-const Data = preload("res://scripts/models/game_data.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
 const ProceduralBuildings = preload("res://scripts/views/camp/camp_buildings_procedural.gd")
 const MainHallStage = preload("res://scripts/views/camp/camp_main_hall_stage.gd")
@@ -59,21 +58,21 @@ const RECRUIT_DRAWER_W := 332.0
 @onready var hotspots: Control = $Stage/Hotspots
 @onready var overview: Control = $Overview
 @onready var veranda_dock: PanelContainer = $VerandaDock
-@onready var expand_tab: Button = $VerandaDock/Bar/DockActions/ExpandTab
-@onready var visitors_tab: Button = $VerandaDock/Bar/DockActions/VisitorsTab
-@onready var store_tab: Button = $VerandaDock/Bar/DockActions/StoreTab
+@onready var expand_tab: Button = veranda_dock.get_node("Bar/DockActions/ExpandTab")
+@onready var visitors_tab: Button = veranda_dock.get_node("Bar/DockActions/VisitorsTab")
+@onready var store_tab: Button = veranda_dock.get_node("Bar/DockActions/StoreTab")
 @onready var drawer: PanelContainer = $Drawer
-@onready var drawer_title: LevelBadge = $Drawer/Body/DrawerHeader/DrawerTitle
-@onready var drawer_close: Button = $Drawer/Body/DrawerHeader/DrawerClose
-@onready var expansion_scroll: ScrollContainer = $Drawer/Body/ExpansionScroll
-@onready var expansion: VBoxContainer = $Drawer/Body/ExpansionScroll/Expansion
-@onready var capacity_grid: GridContainer = $Drawer/Body/ExpansionScroll/Expansion/Capacity
-@onready var visitors_panel: VBoxContainer = $Drawer/Body/VisitorsPanel
-@onready var visitor_status: Label = $Drawer/Body/VisitorsPanel/TopBar/Status
-@onready var swap: Button = $Drawer/Body/VisitorsPanel/TopBar/Swap
-@onready var visitors: VBoxContainer = $Drawer/Body/VisitorsPanel/VisitorsScroll/Rows
-@onready var store_panel: VBoxContainer = $Drawer/Body/StorePanel
-@onready var store_scroll: ScrollContainer = $Drawer/Body/StorePanel/Scroll
+@onready var drawer_title: LevelBadge = drawer.get_node("Body/DrawerHeader/DrawerTitle")
+@onready var drawer_close: Button = drawer.get_node("Body/DrawerHeader/DrawerClose")
+@onready var expansion_scroll: ScrollContainer = drawer.get_node("Body/ExpansionScroll")
+@onready var expansion: VBoxContainer = expansion_scroll.get_node("Expansion")
+@onready var capacity_grid: GridContainer = expansion.get_node("Capacity")
+@onready var visitors_panel: VBoxContainer = drawer.get_node("Body/VisitorsPanel")
+@onready var visitor_status: Label = visitors_panel.get_node("TopBar/Status")
+@onready var swap: Button = visitors_panel.get_node("TopBar/Swap")
+@onready var visitors: VBoxContainer = visitors_panel.get_node("VisitorsScroll/Rows")
+@onready var store_panel: VBoxContainer = drawer.get_node("Body/StorePanel")
+@onready var store_scroll: ScrollContainer = store_panel.get_node("Scroll")
 var materials: Container
 
 signal room_changed
@@ -244,7 +243,7 @@ const WOOD_IVORY := Color("fbf1dc")
 const WOOD_WARM := Color("d6c19e")
 
 func _ready() -> void:
-	visitors.add_theme_constant_override("separation", 12)
+	UI.set_spacing(visitors, 12)
 	swap.pressed.connect(lobby_refresh_requested.emit)
 	# 1. Authentic Edge-to-Edge Wide-Plank Cedar Veranda (广缘实木檐廊) + Sculpted Bamboo Water-Clock (竹筒水漏)
 	var veranda_box := StyleBoxEmpty.new()
@@ -253,7 +252,7 @@ func _ready() -> void:
 	veranda_box.content_margin_top = 8.0
 	veranda_box.content_margin_bottom = 8.0
 	veranda_dock.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	veranda_dock.add_theme_stylebox_override("panel", veranda_box)
+	UI.set_panel_style(veranda_dock, veranda_box)
 	veranda_dock.draw.connect(_draw_veranda_deck)
 	veranda_dock.gui_input.connect(_on_veranda_dock_input)
 	$VerandaDock/Bar/DockActions.visible = false
@@ -268,7 +267,7 @@ func _ready() -> void:
 	veranda_hub_chips.name = "VerandaHubChips"
 	veranda_hub_chips.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	veranda_hub_chips.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	veranda_hub_chips.add_theme_constant_override("separation", 8)
+	UI.set_spacing(veranda_hub_chips, 8)
 	veranda_hub_chips.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	$VerandaDock/Bar.add_child(veranda_hub_chips)
 
@@ -383,7 +382,7 @@ func _ready() -> void:
 	result_toast.name = "UpgradeResultToast"
 	result_toast.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	result_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	result_toast.add_theme_stylebox_override("panel", UI.padded_ornament("3b291cf2", "966e46", 14.0, 5.0, "panel", false, "wood_plaque"))
+	UI.set_panel_style(result_toast, UI.padded_ornament("3b291cf2", "966e46", 14.0, 5.0, "panel", false, "wood_plaque"))
 	result_toast.hide()
 	art.add_child(result_toast)
 
@@ -391,7 +390,7 @@ func _ready() -> void:
 	result_label.name = "UpgradeResult"
 	result_label.theme_type_variation = "SectionLabel"
 	result_label.add_theme_font_size_override("font_size", 13)
-	result_label.add_theme_color_override("font_color", WOOD_IVORY)
+	UI.set_ink(result_label, WOOD_IVORY)
 	result_label.add_theme_color_override("font_shadow_color", ESTATE_SHADOW)
 	result_label.add_theme_constant_override("shadow_offset_y", 1)
 	result_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1125,7 +1124,7 @@ func _apply_room_state(next: String, prev: String, animate_main_hall: bool) -> v
 		var hbtn: Button = _hotspot_buttons[hkey]
 		var htag: Label = hbtn.get_node_or_null("Plaque")
 		if htag != null:
-			htag.add_theme_color_override("font_color", Color("f7ecd4"))
+			UI.set_ink(htag, Color("f7ecd4"))
 			htag.modulate.a = 0.94
 	if stage != null:
 		stage.mouse_default_cursor_shape = Control.CURSOR_ARROW
@@ -1300,7 +1299,7 @@ func _sync_dock_buttons() -> void:
 
 func _apply_courtyard_text_theme() -> void:
 	var title: Label = overview.get_node("Identity/CampTitle")
-	title.add_theme_color_override("font_color", SKY_IVORY)
+	UI.set_ink(title, SKY_IVORY)
 	title.add_theme_color_override("font_shadow_color", SKY_SHADOW)
 	title.add_theme_constant_override("shadow_offset_y", 1)
 	title.add_theme_constant_override("shadow_outline_size", 2)
@@ -1314,11 +1313,11 @@ func _apply_courtyard_text_theme() -> void:
 		UI.set_icon_surface(icon, &"dark_color")
 		row.get_node("Unit").add_theme_color_override("font_color", WOOD_WARM)
 		var amount: Label = row.get_node("Amount")
-		amount.add_theme_color_override("font_color", Color("fae7b4"))
+		UI.set_ink(amount, Color("fae7b4"))
 		amount.add_theme_color_override("font_shadow_color", SKY_SHADOW)
 		amount.add_theme_constant_override("shadow_offset_y", 1)
 	for label in [overview.get_node("CampIncome"), overview.get_node("CampTimer")]:
-		label.add_theme_color_override("font_color", WOOD_WARM)
+		UI.set_ink(label, WOOD_WARM)
 		label.add_theme_color_override("font_shadow_color", SKY_SHADOW)
 		label.add_theme_constant_override("shadow_offset_y", 1)
 
@@ -1666,7 +1665,7 @@ func _focusable(control: Control, ring_color := Color("d6b87b")) -> void:
 func _resource(symbol: String, value: String, caption: String, available: bool) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.custom_minimum_size.y = 22.0
-	row.add_theme_constant_override("separation", 5)
+	UI.set_spacing(row, 5)
 	var icon := UI.icon_rect(symbol, 18)
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(icon)
@@ -1679,13 +1678,13 @@ func _resource(symbol: String, value: String, caption: String, available: bool) 
 	amount_font.spacing_bottom = 0
 	label.add_theme_font_override("font", amount_font)
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_color_override("font_color", ESTATE_IVORY if available else ESTATE_ALERT)
+	UI.set_ink(label, ESTATE_IVORY if available else ESTATE_ALERT)
 	row.add_child(label)
 	if not caption.is_empty():
 		var text := Label.new()
 		text.theme_type_variation = "CaptionLabel"
 		UI.set_copy(text, caption)
-		text.add_theme_color_override("font_color", ESTATE_SAND)
+		UI.set_ink(text, ESTATE_SAND)
 		row.add_child(text)
 	return row
 

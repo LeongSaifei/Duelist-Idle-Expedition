@@ -124,6 +124,7 @@ def _handle_stop(payload: dict) -> int:
         ("git diff --check", ["git", "diff", "--check"]),
         ("engineering_standards", [sys.executable, "tools/check_engineering_standards.py"]),
         ("ratchet_monotonic", [sys.executable, "tools/check_ratchet_monotonic.py"]),
+        ("content_pipeline", [sys.executable, "tools/check_content_pipeline.py"]),
     ]
     for label, cmd in checks:
         proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)

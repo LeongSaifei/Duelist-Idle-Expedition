@@ -1,5 +1,6 @@
 extends ScrollContainer
 ## Keep the native scrolling range and input, but lay the handles over the content.
+const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const IDLE_SECONDS := 0.75
 const FADE_SECONDS := 0.25
 const HIT_WIDTH := 12
@@ -44,12 +45,9 @@ func _add_bar(bar: ScrollBar, source: ScrollBar, vertical: bool) -> void:
 	for state in [&"scroll", &"scroll_focus"]:
 		bar.add_theme_stylebox_override(state, track)
 	for state in [&"grabber", &"grabber_highlight", &"grabber_pressed"]:
-		var style := StyleBoxFlat.new()
-		style.bg_color = Color("454039")
-		style.bg_color.a = 0.48 if state == &"grabber" else 0.72
-		style.set_corner_radius_all(3)
-		style.set_content_margin_all(9)
-		bar.add_theme_stylebox_override(state, style)
+		var tint := Color("454039")
+		tint.a = 0.48 if state == &"grabber" else 0.72
+		bar.add_theme_stylebox_override(state, UI.make_box(tint, Color.TRANSPARENT, 3, 0, 9.0, 9.0))
 	source.value_changed.connect(func(_value: float): _reveal())
 	source.changed.connect(_sync_bars)
 	bar.gui_input.connect(_bar_input.bind(bar))
@@ -58,12 +56,9 @@ func _add_bar(bar: ScrollBar, source: ScrollBar, vertical: bool) -> void:
 func set_grabber_tint(color: Color, idle_alpha := 0.48, active_alpha := 0.72) -> void:
 	for bar in bars:
 		for state in [&"grabber", &"grabber_highlight", &"grabber_pressed"]:
-			var style := StyleBoxFlat.new()
-			style.bg_color = color
-			style.bg_color.a = idle_alpha if state == &"grabber" else active_alpha
-			style.set_corner_radius_all(3)
-			style.set_content_margin_all(9)
-			bar.add_theme_stylebox_override(state, style)
+			var tint := color
+			tint.a = idle_alpha if state == &"grabber" else active_alpha
+			bar.add_theme_stylebox_override(state, UI.make_box(tint, Color.TRANSPARENT, 3, 0, 9.0, 9.0))
 
 func _sync_bars() -> void:
 	var both := bars.size() == 2 and _overflows(bars[0]) and _overflows(bars[1])

@@ -13,7 +13,6 @@ const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
 const WindowMode = preload("res://scripts/views/shared/window_mode.gd")
 const CharacterLibrary = preload("res://scripts/views/shared/character_library.gd")
 ## 界面只读定义表里的"常量名"（比如刷新天赋的默认价），不自己去算数值。
-const Data = preload("res://scripts/models/game_data.gd")
 const CharacterBrowser = preload("res://scripts/views/shared/character_browser.gd")
 const SeasonalSlipToast = preload("res://scripts/views/shared/seasonal_slip_toast.gd")
 const AlmanacArt = preload("res://scripts/views/camp/almanac_art.gd")
@@ -38,7 +37,6 @@ var services: AppServices
 var _owns_services := false
 var surface_effects: Node
 var motion_feedback: Node
-const AudioItems := preload("res://scripts/models/bag_shop.gd")
 const AudioItemEffects := preload("res://scripts/contracts/item_effects.gd")
 
 const CampMusic := preload("res://scripts/views/shared/camp_music.gd")
@@ -459,15 +457,15 @@ func _bind_scene() -> void:
 		expedition.battle_layer.battle_notice.hide())
 	# Borderless handmade-washi semantic Toast slip (replaces legacy 1px bordered box!)
 	refs.toast.add_theme_stylebox_override("normal", UI.floating_slip(18.0, 16.0, 7.0))
-	refs.toast.add_theme_color_override("font_color", UI.INK)
+	UI.set_ink(refs.toast, UI.INK)
 	refs.toast.draw.connect(func():
 		var ts: Vector2 = refs.toast.size
 		if ts.x > 16.0 and ts.y > 8.0:
 			var msg := String(refs.toast.text)
 			var accent: Color = UI.SEAL
-			if msg.contains("成功") or msg.contains("已保存") or msg.contains("已导出") or msg.contains("已导入") or msg.contains("达成"):
+			if Array(GameText.interface("game_view.toast.positive_keywords").split(",")).any(func(k: String) -> bool: return not k.is_empty() and msg.contains(k)):
 				accent = UI.GREEN
-			elif msg.contains("上限") or msg.contains("不足") or msg.contains("提示"):
+			elif Array(GameText.interface("game_view.toast.warn_keywords").split(",")).any(func(k: String) -> bool: return not k.is_empty() and msg.contains(k)):
 				accent = UI.GOLD
 			refs.toast.draw_rect(Rect2(2.0, 0.0, ts.x - 4.0, 1.0), Color(1.0, 0.99, 0.96, 0.92))
 			refs.toast.draw_rect(Rect2(0.0, 3.0, 3.0, ts.y - 6.0), accent))
@@ -844,7 +842,7 @@ func play_action_success(action: String, payload: String) -> void:
 	elif action == "forge_apply_oil" and active_page in ["bag", "expedition"]:
 		cue = "oil_apply"
 	elif action == "bag_use":
-		var item := AudioItems.item_def(payload.get_slice("@", 0))
+		var item := GameCatalogView.bag_item_def(payload.get_slice("@", 0))
 		var effect := AudioItemEffects.spec(String(item.get("use_kind", "")))
 		match effect.get("handler", ""):
 			"weather": cue = "incense_chime"
@@ -1314,7 +1312,7 @@ func _open_expedition_party() -> void:
 
 
 func _select_roster_team(team: int) -> void:
-	roster_team = clampi(team, 0, Data.EXPEDITION_TEAMS - 1)
+	roster_team = clampi(team, 0, GameCatalogView.EXPEDITION_TEAMS - 1)
 	_refresh_roster()
 
 
@@ -1499,7 +1497,7 @@ func _open_neighbor_from_dock(npc_id: String) -> void:
 		return
 	var env: Dictionary = camp_dock.villagers.current_env_context() if is_instance_valid(camp_dock) and is_instance_valid(camp_dock.villagers) else {}
 	if is_instance_valid(camp_dock) and is_instance_valid(camp_dock.villagers):
-		var CampNpcs := preload("res://scripts/models/camp_npcs.gd")
+		var CampNpcs := preload("res://scripts/contracts/camp_npc_catalog_view.gd")
 		var greet := CampNpcs.contextual_line(npc_id, env, "greet", 0)
 		camp_dock.villagers.show_speech_bubble(npc_id, greet, false)
 	if not management_window.visible or active_page != "camp":
@@ -1530,7 +1528,7 @@ func show_npc_interaction_result(result: Dictionary) -> void:
 				camp_dock.villagers.show_speech_bubble(String(guests[0]), GameText.interface("game_view.show_npc_interaction_result"), true)
 			return
 		var npc_id := String(result.get("npc_id", ""))
-		var CampNpcs := preload("res://scripts/models/camp_npcs.gd")
+		var CampNpcs := preload("res://scripts/contracts/camp_npc_catalog_view.gd")
 		var line := CampNpcs.feedback_line(result, env)
 		camp_dock.villagers.show_speech_bubble(npc_id, line, verb in ["gift", "wish_gift", "favor", "moment"] or bool(result.get("leveled_up", false)) or bool(result.get("play_great", false)))
 
@@ -1754,7 +1752,7 @@ func tick_display(delta: float) -> void:
 		camp_dock.advance_game_clock(delta)
 
 static func _is_idle_onboarding_notice(text: String) -> bool:
-	return text.begins_with("点击营地设施进行管理") or text.begins_with("新旅团已建立")
+	return Array(GameText.interface("game_view.notice.idle_prefixes").split("|")).any(func(p: String) -> bool: return not p.is_empty() and text.begins_with(p))
 
 func show_message(value: String) -> void:
 	_services().notifications.notify(value, &"", "", 0)
@@ -1769,7 +1767,7 @@ func _present_toast_notice(value: String, _level: StringName = &"info") -> void:
 		expedition.battle_layer.battle_notice.hide()
 	if not (refs.has("toast") and is_instance_valid(refs.toast)):
 		return
-	if management_window != null and management_window.visible and value.contains("保存失败"):
+	if management_window != null and management_window.visible and value.contains(GameText.interface("game_view.notice.save_fail_keyword")):
 		refs.toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 		refs.toast.offset_left = -280.0
 		refs.toast.offset_right = 280.0

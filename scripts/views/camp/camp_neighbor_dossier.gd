@@ -21,7 +21,7 @@ signal close_requested
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
-const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+const CampNpcs = preload("res://scripts/contracts/camp_npc_catalog_view.gd")
 const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
 const Artifacts = preload("res://scripts/views/camp/camp_tea_artifacts.gd")
 const ArtifactBtn = preload("res://scripts/views/camp/camp_tea_artifact_btn.gd")
@@ -137,13 +137,13 @@ func _ready() -> void:
 	card_v.offset_top = 8
 	card_v.offset_right = -10
 	card_v.offset_bottom = -8
-	card_v.add_theme_constant_override("separation", 6)
+	UI.set_spacing(card_v, 6)
 	card_v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card_box.add_child(card_v)
 
 	# Calling card header: 1-char Hanko crest + Name + Role
 	var hdr := HBoxContainer.new()
-	hdr.add_theme_constant_override("separation", 8)
+	UI.set_spacing(hdr, 8)
 	hdr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card_v.add_child(hdr)
 
@@ -157,26 +157,25 @@ func _ready() -> void:
 
 	var title_col := VBoxContainer.new()
 	title_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title_col.add_theme_constant_override("separation", 0)
+	UI.set_spacing(title_col, 0)
 	title_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hdr.add_child(title_col)
 
 	_name_label = Label.new()
 	_name_label.name = "NeighborName"
 	Typography.apply(_name_label, &"heading")
-	_name_label.add_theme_color_override("font_color", INK)
+	UI.set_ink(_name_label, INK)
 	title_col.add_child(_name_label)
 
 	_sub_label = Label.new()
 	_sub_label.name = "NeighborRole"
-	Typography.apply(_sub_label, &"caption")
-	_sub_label.add_theme_font_size_override("font_size", 11)
-	_sub_label.add_theme_color_override("font_color", MUTED)
+	Typography.apply(_sub_label, &"caption", 11)
+	UI.set_ink(_sub_label, MUTED)
 	title_col.add_child(_sub_label)
 
 	# 5 Plum-Blossom Lacquer Bond Seals row
 	var seal_row := HBoxContainer.new()
-	seal_row.add_theme_constant_override("separation", 4)
+	UI.set_spacing(seal_row, 4)
 	seal_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card_v.add_child(seal_row)
 
@@ -204,14 +203,13 @@ func _ready() -> void:
 	_bond_rank_sub = Label.new()
 	_bond_rank_sub.name = "BondRankSub"
 	_bond_rank_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	Typography.apply(_bond_rank_sub, &"caption")
-	_bond_rank_sub.add_theme_font_size_override("font_size", 11)
-	_bond_rank_sub.add_theme_color_override("font_color", MUTED)
+	Typography.apply(_bond_rank_sub, &"caption", 11)
+	UI.set_ink(_bond_rank_sub, MUTED)
 	rank_col.add_child(_bond_rank_sub)
 
 	# Quiet bottom warmth stamp + keepsake quick-toggle + discreet 2-click peaceful divorce link (spouse only) on the washi calling card
 	var foot_row := HBoxContainer.new()
-	foot_row.add_theme_constant_override("separation", 4)
+	UI.set_spacing(foot_row, 4)
 	card_v.add_child(foot_row)
 
 	_footer_hint = Label.new()
@@ -219,9 +217,8 @@ func _ready() -> void:
 	_footer_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_footer_hint.clip_text = true
 	_footer_hint.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	Typography.apply(_footer_hint, &"caption")
-	_footer_hint.add_theme_font_size_override("font_size", 11)
-	_footer_hint.add_theme_color_override("font_color", Color("85725c"))
+	Typography.apply(_footer_hint, &"caption", 11)
+	UI.set_ink(_footer_hint, Color("85725c"))
 	foot_row.add_child(_footer_hint)
 
 	var make_foot_btn := func(b_name: String, col_idle: Color, col_hi: Color, col_down: Color) -> Button:
@@ -231,8 +228,7 @@ func _ready() -> void:
 		b.focus_mode = Control.FOCUS_NONE
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		b.size_flags_horizontal = Control.SIZE_SHRINK_END
-		Typography.apply(b, &"caption")
-		b.add_theme_font_size_override("font_size", 11)
+		Typography.apply(b, &"caption", 11)
 		for kv in [["font_color", col_idle], ["font_hover_color", col_hi], ["font_pressed_color", col_down]]:
 			b.add_theme_color_override(String(kv[0]), kv[1])
 		b.hide()
@@ -251,11 +247,11 @@ func _ready() -> void:
 		if not _divorce_armed:
 			_divorce_armed = true
 			UI.set_copy(_divorce_btn, GameText.npc_interactions("camp_neighbor_dossier.divorce.armed"))
-			_divorce_btn.add_theme_color_override("font_color", SEAL)
+			UI.set_ink(_divorce_btn, SEAL)
 			return
 		_divorce_armed = false
 		UI.set_copy(_divorce_btn, GameText.npc_interactions("camp_neighbor_dossier.divorce.idle"))
-		_divorce_btn.add_theme_color_override("font_color", Color("9c6a5a"))
+		UI.set_ink(_divorce_btn, Color("9c6a5a"))
 		interact_requested.emit(current_id, "divorce"))
 
 	# 2b. Miniature 3D Stab-Bound Codex Booklet resting right beside the Washi Calling Card (0-cost -> no slip!)
@@ -276,7 +272,7 @@ func _ready() -> void:
 	_artifact_tray.position = Vector2(342, 24)
 	_artifact_tray.size = Vector2(490, 114)
 	_artifact_tray.alignment = BoxContainer.ALIGNMENT_CENTER
-	_artifact_tray.add_theme_constant_override("separation", 8)
+	UI.set_spacing(_artifact_tray, 8)
 	add_child(_artifact_tray)
 
 	_festival_btn = _make_artifact_slot("FestivalAction", Vector2(76, 108))
@@ -524,7 +520,7 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 		_divorce_armed = false
 		if _divorce_btn != null:
 			UI.set_copy(_divorce_btn, GameText.npc_interactions("camp_neighbor_dossier.divorce.idle"))
-			_divorce_btn.add_theme_color_override("font_color", Color("9c6a5a"))
+			UI.set_ink(_divorce_btn, Color("9c6a5a"))
 	current_id = npc_id
 	_last_snapshot = full_snapshot
 	_last_env = env.duplicate()
@@ -563,7 +559,7 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 		if not sp_now:
 			_divorce_armed = false
 			UI.set_copy(_divorce_btn, GameText.npc_interactions("camp_neighbor_dossier.divorce.idle"))
-			_divorce_btn.add_theme_color_override("font_color", Color("9c6a5a"))
+			UI.set_ink(_divorce_btn, Color("9c6a5a"))
 
 	var sched := CampNpcs.current_schedule_for(npc_id, env, new_daylight)
 	var asleep := bool(sched.get("sleeping", false)) and not bool(info.get("woken_today", false))
@@ -803,12 +799,12 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 		_keepsake_toggle_btn.visible = ks_claimed and not ks_id.is_empty()
 		if _keepsake_toggle_btn.visible:
 			UI.set_copy(_keepsake_toggle_btn, GameText.npc_interactions("camp_neighbor_dossier.keepsake.equipped") if ks_equipped else GameText.npc_interactions("camp_neighbor_dossier.keepsake.equip"))
-			_keepsake_toggle_btn.add_theme_color_override("font_color", Color("a66b1e") if ks_equipped else Color("6e5a42"))
+			UI.set_ink(_keepsake_toggle_btn, Color("a66b1e") if ks_equipped else Color("6e5a42"))
 	_divorce_armed = false
 	if _divorce_btn != null:
 		_divorce_btn.visible = is_sp
 		UI.set_copy(_divorce_btn, GameText.npc_interactions("camp_neighbor_dossier.divorce.idle"))
-		_divorce_btn.add_theme_color_override("font_color", Color("9c6a5a"))
+		UI.set_ink(_divorce_btn, Color("9c6a5a"))
 
 	_layout_table_zones()
 	if is_instance_valid(_hover_overlay):

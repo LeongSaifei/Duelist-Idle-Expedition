@@ -175,7 +175,7 @@ func set_team_status(team: int, snapshot: Dictionary) -> void:
 	if caption.text != label:
 		UI.set_copy(caption, label)
 		entry.button.accessibility_name = "%s，%s" % [Glossary.team_name(team), label]
-		caption.add_theme_color_override("font_color", Color("ffae96") if kind == TeamStatus.Kind.FAILED else UI.SKY_INK)
+		UI.set_ink(caption, Color("ffae96") if kind == TeamStatus.Kind.FAILED else UI.SKY_INK)
 	pie.present(snapshot, show_pie)
 	if expedition_ribbon.visible and layout_changed:
 		arrange()
@@ -445,7 +445,7 @@ func update_material_row(key: String, compact_text: String, amount: int) -> void
 	row.button.accessibility_name = "%s，%s" % [Glossary.resource_name(key), compact_text]
 	var alpha := 1.0 if amount > 0 else 0.42
 	var ink_c := Color(UI.SKY_INK.r, UI.SKY_INK.g, UI.SKY_INK.b, alpha)
-	amt_l.add_theme_color_override("font_color", ink_c)
+	UI.set_ink(amt_l, ink_c)
 	ico.modulate = Color(1.0, 1.0, 1.0, alpha)
 
 
@@ -468,7 +468,7 @@ func set_master_muted(muted: bool) -> void:
 	_master_muted = muted
 	if is_instance_valid(system_mute_btn):
 		UI.set_copy(system_mute_btn, GameText.camp_ui("camp_topbar_ribbons.system_unmute") if muted else GameText.camp_ui("camp_topbar_ribbons.system_mute"))
-		system_mute_btn.add_theme_color_override("font_color", Color("ffae96") if muted else UI.SKY_INK)
+		UI.set_ink(system_mute_btn, Color("ffae96") if muted else UI.SKY_INK)
 		if is_instance_valid(system_ribbon) and system_ribbon.visible:
 			arrange()
 
@@ -493,13 +493,13 @@ func open_system() -> void:
 		return
 	var cur_page: String = String(_active_page_fn.call()) if _active_page_fn.is_valid() else ""
 	if is_instance_valid(system_mute_btn):
-		system_mute_btn.add_theme_color_override("font_color", Color("ffae96") if _master_muted else UI.SKY_INK)
+		UI.set_ink(system_mute_btn, Color("ffae96") if _master_muted else UI.SKY_INK)
 	if is_instance_valid(system_ambient_btn):
 		system_ambient_btn.self_modulate = Color("9cd9a8") if _ambient_only else Color.WHITE
 	if is_instance_valid(system_zen_btn):
 		system_zen_btn.self_modulate = Color("ffe7b5") if _zen_mode else Color.WHITE
 	if is_instance_valid(system_settings_btn):
-		system_settings_btn.add_theme_color_override("font_color", Color("ffe7b5") if cur_page == "settings" else UI.SKY_INK)
+		UI.set_ink(system_settings_btn, Color("ffe7b5") if cur_page == "settings" else UI.SKY_INK)
 	_open_exclusive(system_ribbon)
 
 

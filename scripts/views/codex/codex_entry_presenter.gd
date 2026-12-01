@@ -10,10 +10,8 @@ const Typography = preload("res://scripts/views/shared/typography.gd")
 const Library = preload("res://scripts/views/shared/character_library.gd")
 const CodexCard = preload("res://scripts/views/codex/codex_card.gd")
 const Habitat = preload("res://scripts/views/codex/codex_habitat.gd")
-const Codex = preload("res://scripts/models/codex.gd")
 const CodexContract = preload("res://scripts/contracts/codex_contract.gd")
-const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
-const Expedition = preload("res://scripts/models/expedition.gd")
+const CampNpcs = preload("res://scripts/contracts/camp_npc_catalog_view.gd")
 const GameCatalogView = preload("res://scripts/contracts/game_catalog_view.gd")
 static var STAT_LABELS := Specs.STAT_LABELS
 static var CLASS_NAMES := Specs.CLASS_NAMES
@@ -52,7 +50,7 @@ static func _refresh_detail(host: Control, preserve_stage := false) -> void:
 	var keep_stage  = preserve_stage and (detail_key == host._rendered_detail_key)
 	host._rendered_detail_key = detail_key
 	var profile: Dictionary = host.almanac.get(id, {})
-	var catalog  := Codex.encounter_catalog()
+	var catalog  := GameCatalogView.codex_encounter_catalog()
 	var is_monster  = host.active_volume == "monsters"
 	var enc_meta: Dictionary = catalog.get(id, {})
 	var is_boss  = is_monster and bool(enc_meta.get("boss", false))
@@ -125,7 +123,7 @@ static func _refresh_detail(host: Control, preserve_stage := false) -> void:
 			var specialization := String(progress.get("spec", ""))
 			if not specialization.is_empty():
 				var archetype := String(progress.get("archetype", member_id))
-				facts.append(["specialization", GameText.codex_ui("fact.specialization"), String(Codex.Data.spec_of(archetype, specialization).get("name", specialization))])
+				facts.append(["specialization", GameText.codex_ui("fact.specialization"), String(GameCatalogView.spec_of(archetype, specialization).get("name", specialization))])
 			if bool(progress.get("awakened", false)) or bool(progress.get("broken", false)):
 				facts.append(["growth", GameText.codex_ui("fact.growth"), GameText.codex_ui("codex_entry_presenter.refresh_colophon_for_entry_4" if progress.get("awakened", false) else "codex_entry_presenter.refresh_colophon_for_entry_5")])
 		elif state == "locked" and member.has("unlock_text"):
@@ -135,26 +133,26 @@ static func _refresh_detail(host: Control, preserve_stage := false) -> void:
 	if not masked:
 		if is_monster:
 			if not enc_meta.is_empty():
-				stats = Expedition.encounter_stats(int(enc_meta.first_stage), int(enc_meta.first_wave), enc_meta.first_enemy, 1.0)
+				stats = GameCatalogView.expedition_encounter_stats(int(enc_meta.first_stage), int(enc_meta.first_wave), enc_meta.first_enemy, 1.0)
 			else:
 				var archetype  := String(profile.get("reference_class", ""))
-				stats = Expedition.Config.classes().get(archetype, {})
+				stats = GameCatalogView.expedition_class_stats(archetype)
 		else:
 			if not member.is_empty():
 				var hstats: Dictionary = member.get("stats", {})
 				stats = {"hp": hstats.get("hp", 0), "damage": hstats.get("atk", 0),
 					"attack_interval": hstats.get("interval", 0), "range": hstats.get("range", 0)}
 			else:
-				var archetype := Codex.Data.archetype_for_visual(id)
+				var archetype := GameCatalogView.archetype_for_visual(id)
 				if not archetype.is_empty():
-					var base := Codex.Data.stats({"id": archetype, "archetype": archetype, "level": 1, "gear": 0})
+					var base := GameCatalogView.member_stats({"id": archetype, "archetype": archetype, "level": 1, "gear": 0})
 					stats = {"hp": base.get("hp", 0), "damage": base.get("atk", 0),
 						"attack_interval": base.get("interval", 0), "range": base.get("range", 0)}
 
-			var override := Expedition.StatMapper.expedition_class_override(id)
+			var override := GameCatalogView.expedition_class_override(id)
 			if not override.is_empty():
-				var archetype := Codex.Data.archetype_for_visual(id)
-				var definition := Expedition.StatMapper.expedition_definition(archetype, member.get("display_member", {}), id, member.get("forge_mods", {}))
+				var archetype := GameCatalogView.archetype_for_visual(id)
+				var definition := GameCatalogView.expedition_definition(archetype, member.get("display_member", {}), id, member.get("forge_mods", {}))
 				stats["range"] = definition.range
 
 	for key: String in ["hp", "damage", "attack_interval", "range"]:
@@ -227,7 +225,7 @@ static func _refresh_detail(host: Control, preserve_stage := false) -> void:
 	var story := String(profile.get("story", ""))
 	host.detail_story.visible = profile_open and not story.is_empty()
 	UI.set_copy(host.detail_story, story if host.detail_story.visible else "")
-	host.detail_story.add_theme_color_override("font_color", Color("3f3326"))
+	UI.set_ink(host.detail_story, Color("3f3326"))
 	_refresh_colophon_for_entry(host, is_monster, enc_meta)
 	if not keep_stage and host.detail_scroll != null:
 		host.detail_scroll.scroll_vertical = 0
@@ -277,8 +275,8 @@ static func _refresh_neighbor_detail(host: Control, id: String, preserve_stage :
 		host.detail_divorce_btn.visible = sp_now
 		if not sp_now or host._divorce_armed_id != id:
 			host._divorce_armed_id = ""
-			UI.set_copy(host.detail_divorce_btn, "解缘")
-			host.detail_divorce_btn.add_theme_color_override("font_color", Color("8f5c4e"))
+			UI.set_copy(host.detail_divorce_btn, GameText.codex_ui("codex_v10.neighbor.divorce"))
+			UI.set_ink(host.detail_divorce_btn, Color("8f5c4e"))
 
 	UI.set_copy(host.detail_name, GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail.host_detail_name_text") if masked else String(npc.get("name", "")))
 	var facts: Array = [["group", GameText.codex_ui("fact.category"), group_label]]
@@ -296,7 +294,7 @@ static func _refresh_neighbor_detail(host: Control, id: String, preserve_stage :
 			var st_stage := int(ninfo.get("story_stage", 0))
 			var st_title := String(ninfo.get("story_arc_title", String(CampNpcs.Stories.story_arc_of(id).get("arc_title", ""))))
 			var st_ep := String(ninfo.get("story_epilogue_title", ""))
-			var st_val := CopyFormat.meta(st_title, st_ep) if not st_ep.is_empty() else CopyFormat.meta(st_title, "已载 %d/%d 幕" % [st_stage, st_total])
+			var st_val := CopyFormat.meta(st_title, st_ep) if not st_ep.is_empty() else CopyFormat.meta(st_title, GameText.codex_ui("codex_v10.neighbor.story_progress_fmt") % [st_stage, st_total])
 			facts.append(["story_arc", GameText.codex_ui("fact.story_arc"), st_val])
 		var personality := String(npc.get("personality", ""))
 		if not personality.is_empty():
@@ -392,7 +390,7 @@ static func _refresh_neighbor_detail(host: Control, id: String, preserve_stage :
 			story = "%s\n%s" % [story, vow]
 	host.detail_story.visible = not story.is_empty()
 	UI.set_copy(host.detail_story, story)
-	host.detail_story.add_theme_color_override("font_color", Color("3f3326"))
+	UI.set_ink(host.detail_story, Color("3f3326"))
 	_refresh_neighbor_colophon(host, id, masked, ninfo)
 	if not keep_stage and host.detail_scroll != null:
 		host.detail_scroll.scroll_vertical = 0
@@ -484,7 +482,7 @@ static func _add_colophon_note(host: Control, text_val: String, accent := false)
 	UI.set_copy(lbl, text_val)
 	Typography.apply(lbl, &"section" if accent else &"caption")
 	lbl.add_theme_font_size_override("font_size", 11)
-	lbl.add_theme_color_override("font_color", UI.SEAL if accent else Color("7b6c58"))
+	UI.set_ink(lbl, UI.SEAL if accent else Color("7b6c58"))
 	host.detail_colophon_row.add_child(lbl)
 
 
@@ -502,21 +500,20 @@ static func _refresh_colophon_for_entry(host: Control, is_monster: bool, enc_met
 		var added  := 0
 		for st_raw in stages:
 			var st_idx  := int(st_raw)
-			var reg  := Expedition.region_of(st_idx)
+			var reg  := GameCatalogView.expedition_region_of(st_idx)
 			if shown_regions.has(reg) and stages.size() > 2:
 				continue
 			shown_regions.append(reg)
-			var st_id  := Expedition.stage_id_at(st_idx)
-			var reg_name  := String(Codex.Data.REGIONS[reg].name)
-			var st_name  := Expedition.stage_name_at(st_idx)
+			var st_id  := GameCatalogView.expedition_stage_id_at(st_idx)
+			var reg_name  := GameCatalogView.region_name(reg)
+			var st_name  := GameCatalogView.expedition_stage_name_at(st_idx)
 			var btn  := Button.new()
 			btn.name = "SightingStage_%d" % st_idx
 			UI.set_copy(btn, GameText.codex_ui("codex_entry_presenter.region_stage_fmt") % [CopyFormat.quote(reg_name), st_name])
 			btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			Typography.apply(btn, &"caption")
-			btn.add_theme_font_size_override("font_size", 11)
+			Typography.apply(btn, &"caption", 11)
 			host._apply_ink_tab_skin(btn, true)
-			btn.add_theme_color_override("font_color", Color("6f5b46"))
+			UI.set_ink(btn, Color("6f5b46"))
 			btn.add_theme_color_override("font_hover_color", UI.SEAL)
 			btn.pressed.connect(func():
 				host.sound_requested.emit(CodexContract.SOUND_WOOD)
@@ -530,7 +527,7 @@ static func _refresh_colophon_for_entry(host: Control, is_monster: bool, enc_met
 		if not shown_regions.is_empty():
 			var first_reg := shown_regions[0]
 			host.detail_colophon_row.add_child(Facts.create_colophon_link(
-				CopyFormat.meta(GameText.codex_ui("codex_v10.colophon.regions"), String(Codex.Data.REGIONS[first_reg].name)),
+				CopyFormat.meta(GameText.codex_ui("codex_v10.colophon.regions"), GameCatalogView.region_name(first_reg)),
 				"SightingRegion_%d" % first_reg,
 				host._apply_ink_tab_skin,
 				func():
@@ -642,7 +639,7 @@ static func _rebuild_action_chips(host: Control, id: String, masked: bool) -> vo
 			btn.queue_redraw()
 			host._hide_whisper())
 		btn.pressed.connect(func():
-			var is_boss  = host.active_volume == "monsters" and bool(Codex.encounter_catalog().get(host.active_detail_id, {}).get("boss", false))
+			var is_boss  = host.active_volume == "monsters" and bool(GameCatalogView.codex_encounter_catalog().get(host.active_detail_id, {}).get("boss", false))
 			var one_shot  = host._is_one_shot_demo(act)
 			var demo_cue: String = host._demo_sound_for_action(act, is_boss)
 			var defer_cue: bool = one_shot and host.stage_projectile.will_fire(host.active_detail_id, StringName(act))

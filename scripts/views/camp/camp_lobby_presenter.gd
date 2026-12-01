@@ -42,7 +42,7 @@ static func present(host: Control, presentation: Dictionary) -> void:
 		var empty := Label.new()
 		UI.set_copy(empty, GameText.camp_ui("camp_lobby_presenter.present.empty_text"))
 		empty.theme_type_variation = "CaptionLabel"
-		empty.add_theme_color_override("font_color", UI.MUTED)
+		UI.set_ink(empty, UI.MUTED)
 		host.visitors.add_child(empty)
 		return
 	var recruit_cost := int(presentation.get("recruit_cost", 0))
@@ -52,7 +52,7 @@ static func present(host: Control, presentation: Dictionary) -> void:
 		if changed_talents.has(str(entry.id)):
 			var talent: Label = card.get_node("Identity/Talents")
 			var original_text := talent.text
-			talent.add_theme_color_override("font_color", UI.GREEN)
+			UI.set_ink(talent, UI.GREEN)
 			talent.text += GameText.camp_ui("camp_lobby_presenter.present")
 			if host.lobby_motion != null:host.lobby_motion.pulse(talent)
 			var clear_highlight := Timer.new()
@@ -61,7 +61,7 @@ static func present(host: Control, presentation: Dictionary) -> void:
 			talent.add_child(clear_highlight)
 			clear_highlight.timeout.connect(func():
 				UI.set_copy(talent, original_text)
-				talent.add_theme_color_override("font_color", Color("665746"))
+				UI.set_ink(talent, Color("665746"))
 				clear_highlight.queue_free())
 			clear_highlight.start()
 	if host.active_drawer == "visitors" and host.recruit_drawer_open and not host.selected_candidate_id.is_empty():
@@ -80,7 +80,7 @@ static func _lobby_card(host: Control, presentation: Dictionary, entry: Dictiona
 	card.custom_minimum_size = Vector2(0, 76)
 	card.mouse_filter = Control.MOUSE_FILTER_STOP
 	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	card.add_theme_constant_override("separation", 10)
+	UI.set_spacing(card, 10)
 	card.gui_input.connect(func(event: InputEvent):
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 			host.select_candidate(candidate_id)
@@ -124,7 +124,7 @@ static func _lobby_card(host: Control, presentation: Dictionary, entry: Dictiona
 	text.name = "Identity"
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	text.add_theme_constant_override("separation", 2)
+	UI.set_spacing(text, 2)
 	card.add_child(text)
 	var title := Label.new()
 	var hero_name := String(hero.get("name", "?"))
@@ -132,7 +132,7 @@ static func _lobby_card(host: Control, presentation: Dictionary, entry: Dictiona
 	UI.set_copy(title, CopyFormat.meta(hero_name, hero_job) if not hero_job.is_empty() and hero_job != hero_name else hero_name)
 	title.mouse_filter = Control.MOUSE_FILTER_PASS
 	title.theme_type_variation = "SectionLabel"
-	title.add_theme_color_override("font_color", Color("34291f"))
+	UI.set_ink(title, Color("34291f"))
 	text.add_child(title)
 	var member_data: Dictionary = presentation.get("members", {}).get(str(entry.id), {})
 	var mat_name := str(member_data.get("material_name", ""))
@@ -140,7 +140,7 @@ static func _lobby_card(host: Control, presentation: Dictionary, entry: Dictiona
 		var yield_line := Label.new()
 		UI.set_copy(yield_line, GameText.camp_ui("camp_lobby_presenter.lobby_card.yield_line_text") % mat_name)
 		yield_line.theme_type_variation = "CaptionLabel"
-		yield_line.add_theme_color_override("font_color", Color("8a5222"))
+		UI.set_ink(yield_line, Color("8a5222"))
 		text.add_child(yield_line)
 	var tiers: Dictionary = entry.get("talent_tiers", {})
 	var talent := Label.new()
@@ -150,7 +150,7 @@ static func _lobby_card(host: Control, presentation: Dictionary, entry: Dictiona
 	talent.theme_type_variation = "CaptionLabel"
 	talent.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	talent.add_theme_constant_override("line_spacing", 4)
-	talent.add_theme_color_override("font_color", Color("665746"))
+	UI.set_ink(talent, Color("665746"))
 	var highlights: Array[String] = []
 	for key in ["hp","atk","spd"]:
 		if str(tiers.get(key, Glossary.TALENT_TIERS["plain"])) != Glossary.TALENT_TIERS["plain"]:
@@ -162,7 +162,7 @@ static func _lobby_card(host: Control, presentation: Dictionary, entry: Dictiona
 	availability.theme_type_variation = "CaptionLabel"
 	availability.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	availability.add_theme_constant_override("line_spacing", 4)
-	availability.add_theme_color_override("font_color", Color("b03f2c"))
+	UI.set_ink(availability, Color("b03f2c"))
 	text.add_child(availability)
 	var action := Button.new()
 	action.name = "Recruit"

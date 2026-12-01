@@ -59,6 +59,17 @@ func _ready() -> void:
 	Engine.max_fps = 60
 	var smoke := OS.get_cmdline_user_args().has("--smoke-test")
 	_smoke_mode = smoke
+	if not smoke and not release_smoke and DisplayServer.get_name() != "headless":
+		services.attach_engine_logger()
+		services.enable_session_logging("user://logs")
+		services.logger.auto_error_callback = func(_entry: Dictionary) -> void:
+			if services != null:
+				services.export_diagnostic_bundle("user://logs/last_error_bundle.json", {"source": "auto_error"})
+	services.logger.info(&"lifecycle", "app_ready", {
+		"smoke": smoke,
+		"release_smoke": release_smoke,
+		"display": DisplayServer.get_name(),
+	})
 	var save_path := "user://ui_smoke_%d.json" % Time.get_ticks_usec() if smoke else SaveStore.DEFAULT_PATH
 	var storage := SaveStore.new(save_path, services.logger)
 	var preferences := Preferences.new("user://ui_smoke_settings.cfg") if smoke else Preferences.new()
@@ -141,6 +152,8 @@ func _exit_tree() -> void:
 		controller.dispose()
 	AppServices.uninstall(self)
 	if services != null:
+		if services.logger != null:
+			services.logger.info(&"lifecycle", "app_exit")
 		services.dispose()
 		services = null
 	CacheRegistry.clear_all()

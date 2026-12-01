@@ -161,8 +161,8 @@ func _arrange() -> void:
 
 func apply_codex_skin() -> void:
 	status.add_theme_constant_override("outline_size",0)
-	caption.add_theme_color_override("font_color",Color("493f31"))
-	status.add_theme_color_override("font_color",Color("75644b"))
+	UI.set_ink(caption, Color("493f31"))
+	UI.set_ink(status, Color("75644b"))
 	for state in ["normal","hover","pressed","hover_pressed","disabled","focus"]:
 		add_theme_stylebox_override(state,StyleBoxEmpty.new())
 	var stock := UI.flat_box({
@@ -173,7 +173,7 @@ func apply_codex_skin() -> void:
 		"corner_radius_bottom_right": 2,
 		"anti_aliasing": true,
 	})
-	paper.add_theme_stylebox_override("panel",stock)
+	UI.set_panel_style(paper, stock)
 
 func _sync_state() -> void:
 	selection_mark.visible = button_pressed

@@ -169,9 +169,8 @@ class SmeltTable extends ForgeCloseupBase:
 		_doc_link.add_theme_stylebox_override("hover", dl_hov)
 		_doc_link.add_theme_stylebox_override("pressed", dl_hov)
 		_doc_link.add_theme_stylebox_override("focus", dl_hov)
-		Typography.apply(_doc_link, &"caption")
-		_doc_link.add_theme_font_size_override("font_size", 11)
-		_doc_link.add_theme_color_override("font_color", Color("f4d48e"))
+		Typography.apply(_doc_link, &"caption", 11)
+		UI.set_ink(_doc_link, Color("f4d48e"))
 		_doc_link.add_theme_color_override("font_hover_color", Color("fff4cf"))
 		_doc_link.pressed.connect(func(): doctrine_jump_requested.emit())
 		add_child(_doc_link)
@@ -201,7 +200,7 @@ class SmeltTable extends ForgeCloseupBase:
 		ruler_row.position = Vector2(400, 608)
 		ruler_row.size = Vector2(320, 46)
 		ruler_row.alignment = BoxContainer.ALIGNMENT_CENTER
-		ruler_row.add_theme_constant_override("separation", 6)
+		UI.set_spacing(ruler_row, 6)
 		add_child(ruler_row)
 
 		var options := GameCatalogView.forge_smelt_batch_options()
@@ -232,13 +231,13 @@ class SmeltTable extends ForgeCloseupBase:
 
 		var scol := VBoxContainer.new()
 		scol.alignment = BoxContainer.ALIGNMENT_CENTER
-		scol.add_theme_constant_override("separation", 5)
+		UI.set_spacing(scol, 5)
 		_focus_slip.add_child(scol)
 
 		_cost_row = HBoxContainer.new()
 		_cost_row.name = "SmeltCostRow"
 		_cost_row.alignment = BoxContainer.ALIGNMENT_CENTER
-		_cost_row.add_theme_constant_override("separation", 12)
+		UI.set_spacing(_cost_row, 12)
 		scol.add_child(_cost_row)
 
 		_output_lbl = ResourceText.new()
@@ -251,9 +250,8 @@ class SmeltTable extends ForgeCloseupBase:
 
 		_reason_lbl = Label.new()
 		_reason_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		Typography.apply(_reason_lbl, &"caption")
-		_reason_lbl.add_theme_font_size_override("font_size", 11)
-		_reason_lbl.add_theme_color_override("font_color", COST_SHORTAGE_COLOR)
+		Typography.apply(_reason_lbl, &"caption", 11)
+		UI.set_ink(_reason_lbl, COST_SHORTAGE_COLOR)
 		_reason_lbl.visible = false
 		scol.add_child(_reason_lbl)
 
@@ -594,7 +592,7 @@ class ScrollTable extends ForgeCloseupBase:
 		_scroll_rows_box.name = "ScrollMasterworkBands"
 		_scroll_rows_box.position = Vector2(142, 154)
 		_scroll_rows_box.size = Vector2(330, 380)
-		_scroll_rows_box.add_theme_constant_override("separation", 10)
+		UI.set_spacing(_scroll_rows_box, 10)
 		add_child(_scroll_rows_box)
 
 		# Right Fold (x=506..968, y=152..534): Interactive illustrated blueprint & 5-stage hanko seal track
@@ -617,20 +615,19 @@ class ScrollTable extends ForgeCloseupBase:
 		cost_wrap.position = Vector2(464, 622)
 		cost_wrap.size = Vector2(256, 36)
 		cost_wrap.alignment = BoxContainer.ALIGNMENT_CENTER
-		cost_wrap.add_theme_constant_override("separation", 2)
+		UI.set_spacing(cost_wrap, 2)
 		add_child(cost_wrap)
 
 		_cost_row = HBoxContainer.new()
 		_cost_row.name = "ScrollCostRow"
 		_cost_row.alignment = BoxContainer.ALIGNMENT_CENTER
-		_cost_row.add_theme_constant_override("separation", 14)
+		UI.set_spacing(_cost_row, 14)
 		cost_wrap.add_child(_cost_row)
 
 		_maxed_bar_lbl = Label.new()
 		_maxed_bar_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		Typography.apply(_maxed_bar_lbl, &"caption")
-		_maxed_bar_lbl.add_theme_font_size_override("font_size", 11)
-		_maxed_bar_lbl.add_theme_color_override("font_color", Color("2b1e14"))
+		Typography.apply(_maxed_bar_lbl, &"caption", 11)
+		UI.set_ink(_maxed_bar_lbl, Color("2b1e14"))
 		UI.set_copy(_maxed_bar_lbl, GameText.forge_ui("forge_page.fill_doctrines_scroll_2"))
 		_maxed_bar_lbl.visible = false
 		cost_wrap.add_child(_maxed_bar_lbl)
@@ -639,9 +636,8 @@ class ScrollTable extends ForgeCloseupBase:
 		_reason_lbl.position = Vector2(412, 662)
 		_reason_lbl.size = Vector2(360, 22)
 		_reason_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		Typography.apply(_reason_lbl, &"caption")
-		_reason_lbl.add_theme_font_size_override("font_size", 11)
-		_reason_lbl.add_theme_color_override("font_color", COST_SHORTAGE_COLOR)
+		Typography.apply(_reason_lbl, &"caption", 11)
+		UI.set_ink(_reason_lbl, COST_SHORTAGE_COLOR)
 		_reason_lbl.visible = false
 		add_child(_reason_lbl)
 
@@ -817,7 +813,7 @@ class ScrollTable extends ForgeCloseupBase:
 			var sc := Vector2(r.end.x - 18.0, r.end.y - 18.0)
 			btn.draw_circle(sc, 10.5, Color("a83223", 0.88))
 			if fc != null:
-				Typography.draw_text(btn, fc, Vector2(sc.x - 5.5, sc.y + 4.0), "极", 11, Color("faf0d8"))
+				Typography.draw_text(btn, fc, Vector2(sc.x - 5.5, sc.y + 4.0), GameText.forge_ui("forge_scroll.max_seal"), 11, Color("faf0d8"))
 
 	func _draw_blueprint_canvas() -> void:
 		ScrollBlueprint.draw_blueprint_fold(_blueprint_canvas, _selected_doc, _can_research, _clock, motion_enabled, _seal_target_hovered)
@@ -918,27 +914,25 @@ class CauldronTable extends ForgeCloseupBase:
 		add_child(slip)
 		var scol := VBoxContainer.new()
 		scol.alignment = BoxContainer.ALIGNMENT_CENTER
-		scol.add_theme_constant_override("separation", 5)
+		UI.set_spacing(scol, 5)
 		slip.add_child(scol)
 
 		_effect_lbl = Label.new()
 		_effect_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		Typography.apply(_effect_lbl, &"heading")
-		_effect_lbl.add_theme_font_size_override("font_size", 13)
-		_effect_lbl.add_theme_color_override("font_color", Color("faf0d8"))
+		Typography.apply(_effect_lbl, &"heading", 13)
+		UI.set_ink(_effect_lbl, Color("faf0d8"))
 		scol.add_child(_effect_lbl)
 
 		_cost_row = HBoxContainer.new()
 		_cost_row.name = "OilCostRow"
 		_cost_row.alignment = BoxContainer.ALIGNMENT_CENTER
-		_cost_row.add_theme_constant_override("separation", 12)
+		UI.set_spacing(_cost_row, 12)
 		scol.add_child(_cost_row)
 
 		_reason_lbl = Label.new()
 		_reason_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		Typography.apply(_reason_lbl, &"caption")
-		_reason_lbl.add_theme_font_size_override("font_size", 11)
-		_reason_lbl.add_theme_color_override("font_color", COST_SHORTAGE_COLOR)
+		Typography.apply(_reason_lbl, &"caption", 11)
+		UI.set_ink(_reason_lbl, COST_SHORTAGE_COLOR)
 		_reason_lbl.visible = false
 		scol.add_child(_reason_lbl)
 
@@ -1108,7 +1102,7 @@ class CauldronTable extends ForgeCloseupBase:
 		var fh := Typography.HEADING
 		if fh != null:
 			var is_unlocked := bool(_selected_oil.get("unlocked", true))
-			var is_full := int(_selected_oil.get("stock", 0)) >= int(_selected_oil.get("cap", ForgeWorkshop.OIL_STOCK_CAP))
+			var is_full := int(_selected_oil.get("stock", 0)) >= int(_selected_oil.get("cap", GameCatalogView.FORGE_OIL_STOCK_CAP))
 			var txt := CopyFormat.join_meta([GameText.forge_ui("forge_oil.firebox_brew"), "+1"]) if _can_brew else (GameText.forge_ui("forge_oil.firebox_locked") % int(_selected_oil.get("camp", 1)) if not is_unlocked else (GameText.forge_ui("forge_oil.firebox_full") if is_full else GameText.forge_ui("forge_oil.firebox_shortage")))
 			var tsz := Typography.text_size(fh, txt, 12)
 			var plate_w := maxf(tsz.x + 22.0, 108.0)

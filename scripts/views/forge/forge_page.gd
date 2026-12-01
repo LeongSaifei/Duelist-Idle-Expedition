@@ -25,7 +25,6 @@ signal sound_requested(kind: String)
 signal station_changed(station_key: String)
 
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const ForgeContract = preload("res://scripts/contracts/forge_contract.gd")
@@ -306,7 +305,7 @@ func _build_ui() -> void:
 	top_left_row.name = "TopLeftChrome"
 	top_left_row.position = Vector2(20, 8)
 	top_left_row.custom_minimum_size = Vector2(0, 32)
-	top_left_row.add_theme_constant_override("separation", 8)
+	UI.set_spacing(top_left_row, 8)
 	add_child(top_left_row)
 
 	back_to_camp_btn = Button.new()
@@ -340,7 +339,7 @@ func _build_ui() -> void:
 		"content_margin_top": 5.0,
 		"content_margin_bottom": 5.0,
 	})
-	nameplate.add_theme_stylebox_override("panel", np_box)
+	UI.set_panel_style(nameplate, np_box)
 	nameplate.draw.connect(func():
 		var s := nameplate.size
 		if s.x < 12.0:
@@ -351,9 +350,8 @@ func _build_ui() -> void:
 
 	nameplate_label = Label.new()
 	UI.set_copy(nameplate_label, Glossary.page_name("forge"))
-	Typography.apply(nameplate_label, &"heading")
-	nameplate_label.add_theme_font_size_override("font_size", 15)
-	nameplate_label.add_theme_color_override("font_color", Color("fbf0d6"))
+	Typography.apply(nameplate_label, &"heading", 15)
+	UI.set_ink(nameplate_label, Color("fbf0d6"))
 	nameplate.add_child(nameplate_label)
 
 	# 4. Top-Center Receding Icon-Only Hanging Eave Plaques (tucked into dark rafters when in close-up!)
@@ -371,7 +369,7 @@ func _build_ui() -> void:
 	var eave_row := HBoxContainer.new()
 	eave_row.set_anchors_preset(Control.PRESET_FULL_RECT)
 	eave_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	eave_row.add_theme_constant_override("separation", 12)
+	UI.set_spacing(eave_row, 12)
 	eave_bar.add_child(eave_row)
 
 	var station_icons := {"inscriptions": "inscription", "smelt": "smelt", "doctrines": "doctrine", "oils": "oil"}
@@ -414,27 +412,25 @@ func _build_ui() -> void:
 	top_right_bar.offset_top = 8.0
 	top_right_bar.offset_bottom = 40.0
 	top_right_bar.alignment = BoxContainer.ALIGNMENT_END
-	top_right_bar.add_theme_constant_override("separation", 12)
+	UI.set_spacing(top_right_bar, 12)
 	top_right_bar.visible = false
 	add_child(top_right_bar)
 
 	drawer_sub = Label.new()
 	drawer_sub.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	Typography.apply(drawer_sub, &"caption")
-	drawer_sub.add_theme_font_size_override("font_size", 11)
-	drawer_sub.add_theme_color_override("font_color", Color("d6b87c"))
+	Typography.apply(drawer_sub, &"caption", 11)
+	UI.set_ink(drawer_sub, Color("d6b87c"))
 	top_right_bar.add_child(drawer_sub)
 
 	var purse := HBoxContainer.new()
-	purse.add_theme_constant_override("separation", 5)
+	UI.set_spacing(purse, 5)
 	purse.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var p_ico := UI.icon_rect("coin", 16, &"dark")
 	purse.add_child(p_ico)
 	drawer_gold_lbl = Label.new()
 	UI.set_copy(drawer_gold_lbl, "0")
-	Typography.apply(drawer_gold_lbl, &"heading")
-	drawer_gold_lbl.add_theme_font_size_override("font_size", 13)
-	drawer_gold_lbl.add_theme_color_override("font_color", Color("f4d793"))
+	Typography.apply(drawer_gold_lbl, &"heading", 13)
+	UI.set_ink(drawer_gold_lbl, Color("f4d793"))
 	purse.add_child(drawer_gold_lbl)
 	top_right_bar.add_child(purse)
 
@@ -457,7 +453,7 @@ func _build_ui() -> void:
 		"content_margin_top": 5.0,
 		"content_margin_bottom": 5.0,
 	})
-	veranda_bar.add_theme_stylebox_override("panel", vb_style)
+	UI.set_panel_style(veranda_bar, vb_style)
 	veranda_bar.draw.connect(func():
 		var s := veranda_bar.size
 		if s.x < 16.0:
@@ -469,17 +465,16 @@ func _build_ui() -> void:
 	var mats_row := HBoxContainer.new()
 	mats_row.name = "MaterialTrough"
 	mats_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	mats_row.add_theme_constant_override("separation", 10)
+	UI.set_spacing(mats_row, 10)
 	veranda_bar.add_child(mats_row)
 
 	var g_wrap := HBoxContainer.new()
-	g_wrap.add_theme_constant_override("separation", 5)
+	UI.set_spacing(g_wrap, 5)
 	g_wrap.add_child(UI.icon_rect("coin", 16, &"dark"))
 	veranda_gold_lbl = Label.new()
 	UI.set_copy(veranda_gold_lbl, "0")
-	Typography.apply(veranda_gold_lbl, &"heading")
-	veranda_gold_lbl.add_theme_font_size_override("font_size", 13)
-	veranda_gold_lbl.add_theme_color_override("font_color", Color("f4d793"))
+	Typography.apply(veranda_gold_lbl, &"heading", 13)
+	UI.set_ink(veranda_gold_lbl, Color("f4d793"))
 	g_wrap.add_child(veranda_gold_lbl)
 	mats_row.add_child(g_wrap)
 
@@ -489,7 +484,7 @@ func _build_ui() -> void:
 	v_div.color = Color("d4b068", 0.26)
 	mats_row.add_child(v_div)
 
-	for mat_id: String in ForgeWorkshop.SMELT_MATERIALS:
+	for mat_id: String in GameCatalogView.FORGE_SMELT_MATERIALS:
 		var chip := Button.new()
 		chip.name = "Mat_" + mat_id
 		chip.focus_mode = Control.FOCUS_NONE
@@ -499,8 +494,7 @@ func _build_ui() -> void:
 		chip.custom_minimum_size = Vector2(94, 28)
 		UI.button_icon(chip, mat_id, 16, &"dark_color")
 		chip.add_theme_constant_override("h_separation", 6)
-		Typography.apply(chip, &"caption")
-		chip.add_theme_font_size_override("font_size", 12)
+		Typography.apply(chip, &"caption", 12)
 		var c_norm := UI.flat_box({
 			"bg_color": Color("261910a8"),
 			"corner_radius": 2,
@@ -513,7 +507,7 @@ func _build_ui() -> void:
 		chip.add_theme_stylebox_override("hover", c_hov)
 		chip.add_theme_stylebox_override("pressed", c_hov)
 		chip.add_theme_stylebox_override("focus", c_hov)
-		chip.add_theme_color_override("font_color", Color("f4e8d1"))
+		UI.set_ink(chip, Color("f4e8d1"))
 		chip.add_theme_color_override("font_hover_color", Color("fff6e0"))
 		UI.set_copy(chip, "%s 0" % GameCatalogView.material_name(mat_id))
 		var mid := mat_id
@@ -563,28 +557,26 @@ func _build_locked_overlay() -> void:
 	locked_overlay.offset_top = -84.0
 	locked_overlay.offset_bottom = 84.0
 	locked_overlay.visible = false
-	locked_overlay.add_theme_stylebox_override("panel", UI.padded_ornament("f3ebd7f6", "9c734b", 22.0, 18.0, "panel", false, "washi_inlay"))
+	UI.set_panel_style(locked_overlay, UI.padded_ornament("f3ebd7f6", "9c734b", 22.0, 18.0, "panel", false, "washi_inlay"))
 	locked_backdrop.add_child(locked_overlay)
 
 	var col := VBoxContainer.new()
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.add_theme_constant_override("separation", 10)
+	UI.set_spacing(col, 10)
 	locked_overlay.add_child(col)
 
 	locked_title_lbl = Label.new()
 	locked_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Typography.apply(locked_title_lbl, &"heading")
-	locked_title_lbl.add_theme_font_size_override("font_size", 16)
-	locked_title_lbl.add_theme_color_override("font_color", UI.INK)
+	Typography.apply(locked_title_lbl, &"heading", 16)
+	UI.set_ink(locked_title_lbl, UI.INK)
 	col.add_child(locked_title_lbl)
 
 	locked_desc_lbl = Label.new()
 	locked_desc_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	locked_desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	Typography.apply(locked_desc_lbl, &"body")
-	locked_desc_lbl.add_theme_font_size_override("font_size", 12)
+	Typography.apply(locked_desc_lbl, &"body", 12)
 	locked_desc_lbl.add_theme_constant_override("line_spacing", 5)
-	locked_desc_lbl.add_theme_color_override("font_color", UI.MUTED)
+	UI.set_ink(locked_desc_lbl, UI.MUTED)
 	col.add_child(locked_desc_lbl)
 
 	locked_expand_btn = Button.new()
@@ -619,7 +611,7 @@ func open_station(key: String, focus_member := "", target_mat := "") -> void:
 		return
 	_close_genzo_card()
 	var mat_target := target_mat if not target_mat.is_empty() else (focus_member if key == "smelt" else "")
-	if key == "smelt" and ForgeWorkshop.SMELT_MATERIALS.has(mat_target):
+	if key == "smelt" and GameCatalogView.FORGE_SMELT_MATERIALS.has(mat_target):
 		_smelt_to = mat_target
 		if _smelt_from == _smelt_to:
 			_smelt_from = "wood" if _smelt_to != "wood" else "iron"
@@ -791,7 +783,7 @@ func set_ambient_environment(dl: Vector3, env: Dictionary) -> void:
 
 
 func show_npc_result(result: Dictionary) -> void:
-	if String(result.get("npc_id", "")) != ForgeWorkshop.GENZO_NPC_ID:
+	if String(result.get("npc_id", "")) != GameCatalogView.FORGE_GENZO_NPC_ID:
 		return
 	var line := String(result.get("line", ""))
 	var delta := int(result.get("bond_delta", 0))
@@ -848,7 +840,7 @@ func _cycle_station_selection(step: int) -> bool:
 				_selected_recipe_id = String(recipes[posmod(cur + step, recipes.size())].id)
 				return true
 		"smelt":
-			var option_count := ForgeWorkshop.SMELT_BATCH_OPTIONS.size() + 1
+			var option_count := GameCatalogView.FORGE_SMELT_BATCH_OPTIONS.size() + 1
 			var next_index := clampi(_smelt_batch_index - step, 0, option_count - 1)
 			if next_index != _smelt_batch_index:
 				_smelt_batch_index = next_index
@@ -1018,10 +1010,10 @@ func _emit_forge(action: String, payload: String, fx_station: String, snd: Strin
 func _smelt_unit_ratio() -> Dictionary:
 	var ratios: Dictionary = _forge.get("smelt_ratios", {})
 	if _smelt_from == "wood":
-		return ratios.get("wood_to_spec", ForgeWorkshop.smelt_ratio("wood_to_spec"))
+		return ratios.get("wood_to_spec", GameCatalogView.forge_smelt_ratio("wood_to_spec"))
 	if _smelt_to == "wood":
-		return ratios.get("spec_to_wood", ForgeWorkshop.smelt_ratio("spec_to_wood"))
-	return ratios.get("spec_to_spec", ForgeWorkshop.smelt_ratio("spec_to_spec"))
+		return ratios.get("spec_to_wood", GameCatalogView.forge_smelt_ratio("spec_to_wood"))
+	return ratios.get("spec_to_spec", GameCatalogView.forge_smelt_ratio("spec_to_spec"))
 
 
 func _present_smelt_table() -> void:
@@ -1032,16 +1024,16 @@ func _present_smelt_table() -> void:
 	var have_to := int(mats.get(_smelt_to, 0))
 	var have_gold := int(_snapshot.get("gold", 0))
 	var discount := float(_forge.get("genzo", {}).get("discount", 0.0))
-	var options := ForgeWorkshop.SMELT_BATCH_OPTIONS
+	var options := GameCatalogView.FORGE_SMELT_BATCH_OPTIONS
 	var max_selected := _smelt_batch_index == options.size()
-	var batches := ForgeWorkshop.max_smelt_batches(ratio, discount, have_from, have_gold, have_to) if max_selected else int(options[_smelt_batch_index])
-	var quote := ForgeWorkshop.smelt_batch_quote(ratio, batches, discount)
+	var batches := GameCatalogView.forge_max_smelt_batches(ratio, discount, have_from, have_gold, have_to) if max_selected else int(options[_smelt_batch_index])
+	var quote := GameCatalogView.forge_smelt_batch_quote(ratio, batches, discount)
 	var in_amt := int(quote.input)
 	var out_amt := int(quote.output)
 	var gold_need := int(quote.gold)
-	var required := ForgeWorkshop.smelt_batch_quote(ratio, 1, discount) if batches == 0 else quote
-	var can_smelt := batches > 0 and have_from >= in_amt and have_gold >= gold_need and out_amt <= ForgeWorkshop.smelt_output_room(have_to)
-	var output_full := int(required.output) > ForgeWorkshop.smelt_output_room(have_to)
+	var required := GameCatalogView.forge_smelt_batch_quote(ratio, 1, discount) if batches == 0 else quote
+	var can_smelt := batches > 0 and have_from >= in_amt and have_gold >= gold_need and out_amt <= GameCatalogView.forge_smelt_output_room(have_to)
+	var output_full := int(required.output) > GameCatalogView.forge_smelt_output_room(have_to)
 	var reason := CopyCatalog.action_reason(&"forge.smelt_output_full") if output_full else ""
 
 	smelt_table.present_state({
@@ -1152,7 +1144,7 @@ func _present_anvil_table() -> void:
 			var tier_val := int(selected_item.tier)
 			var t_offer: Dictionary = selected_item.get("upgrade_action", {"ok": false, "reason": ""})
 			var roman := ["Ⅰ", "Ⅱ", "Ⅲ"]
-			if tier_val >= ForgeWorkshop.MAX_INSCRIPTION_TIER:
+			if tier_val >= GameCatalogView.FORGE_MAX_INSCRIPTION_TIER:
 				can_strike = false
 				strike_label = GameText.forge_ui("forge_page.fill_inscription_rack_mode_4")
 			else:
@@ -1184,7 +1176,7 @@ func _present_anvil_table() -> void:
 	anvil_table.present_state({
 		"craft_mode": _ins_tab == 1,
 		"rack": rack,
-		"rack_cap": int(_forge.get("rack_cap", ForgeWorkshop.MAX_INSCRIPTIONS)),
+		"rack_cap": int(_forge.get("rack_cap", GameCatalogView.FORGE_MAX_INSCRIPTIONS)),
 		"recipes": _forge.get("recipes", []),
 		"equip_targets": _forge.get("equip_targets", []),
 		"selected_uid": _selected_ins_uid,
@@ -1354,7 +1346,7 @@ func _open_genzo_card() -> void:
 	var anchor: Vector2 = stage.genzo_anchor_pos() if stage != null else Vector2(560.0, 420.0)
 	if stage != null:
 		stage.set_quick_menu_open(true)
-	quick_menu.open_near(anchor, _snapshot, ForgeWorkshop.GENZO_NPC_ID, "forge", _env, _daylight, _genzo_perk_badge())
+	quick_menu.open_near(anchor, _snapshot, GameCatalogView.FORGE_GENZO_NPC_ID, "forge", _env, _daylight, _genzo_perk_badge())
 
 
 func _close_genzo_card() -> void:

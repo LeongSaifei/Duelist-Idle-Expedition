@@ -1825,6 +1825,8 @@ class NeutralCalendar extends Data.Calendar:
 func _test_economy_camp_output() -> void:
 	var model := Model.new()
 	model.calendar = NeutralCalendar.new()
+	# Isolate base camp output from the default harvest decree (+10% camp_prod).
+	model.state.camp_hub.decree = "martial"
 	check(model.state.party.size() == 2, "economy: the calibration case is a two-person party")
 	model.ledger.set_test_mode(model, true)
 	var ticks := int(3600.0 / Data.CAMP_PERIOD)

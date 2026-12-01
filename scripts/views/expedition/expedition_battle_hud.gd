@@ -71,7 +71,7 @@ static func _build_hud(host: Control) -> void:
 	hud_empty.content_margin_right = 18.0
 	hud_empty.content_margin_top = 4.0
 	hud_empty.content_margin_bottom = 4.0
-	host.hud.add_theme_stylebox_override("panel", hud_empty)
+	UI.set_panel_style(host.hud, hud_empty)
 	host.hud.draw.connect(func():
 		var hs: Vector2 = host.hud.size
 		if hs.x < 10.0 or hs.y < 10.0:
@@ -113,7 +113,7 @@ static func _build_hud(host: Control) -> void:
 	var col := VBoxContainer.new()
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.add_theme_constant_override("separation", 3)
+	UI.set_spacing(col, 3)
 	col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	faces.add_child(col)
 	host.hud_status_face = col
@@ -136,7 +136,7 @@ static func _build_hud(host: Control) -> void:
 	title_cluster.set_meta("ui_text_icon_row", false)
 	title_cluster.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	title_cluster.alignment = BoxContainer.ALIGNMENT_CENTER
-	title_cluster.add_theme_constant_override("separation", 7)
+	UI.set_spacing(title_cluster, 7)
 	stage_center.add_child(title_cluster)
 
 	host.team_flag = UI.Icons.make_texture_rect(UIIcons.team_banner(0, TEAM_FLAG_SIZE), TEAM_FLAG_SIZE)
@@ -155,7 +155,7 @@ static func _build_hud(host: Control) -> void:
 	wave_right.name = "WaveRightWing"
 	wave_right.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	wave_right.alignment = BoxContainer.ALIGNMENT_END
-	wave_right.add_theme_constant_override("separation", 6)
+	UI.set_spacing(wave_right, 6)
 	wave_right.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
 	wave_right.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	wave_right.offset_left = -124.0
@@ -263,7 +263,7 @@ static func _build_hud(host: Control) -> void:
 	host.corner_left_row = HBoxContainer.new()
 	host.corner_left_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.corner_left_row.clip_contents = false
-	host.corner_left_row.add_theme_constant_override("separation", 6)
+	UI.set_spacing(host.corner_left_row, 6)
 	host.corner_left_row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	host.corner_left_dock.add_child(host.corner_left_row)
 
@@ -278,7 +278,7 @@ static func _build_hud(host: Control) -> void:
 	host.team_drawer_row.name = "TeamDrawerRow"
 	host.team_drawer_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.team_drawer_row.clip_contents = false
-	host.team_drawer_row.add_theme_constant_override("separation", 4)
+	UI.set_spacing(host.team_drawer_row, 4)
 	host.team_drawer_row.visible = false
 	host.corner_left_row.add_child(host.team_drawer_row)
 
@@ -313,7 +313,7 @@ static func _build_hud(host: Control) -> void:
 	host.corner_right_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.corner_right_row.clip_contents = false
 	host.corner_right_row.alignment = BoxContainer.ALIGNMENT_END
-	host.corner_right_row.add_theme_constant_override("separation", 6)
+	UI.set_spacing(host.corner_right_row, 6)
 	host.corner_right_row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	host.corner_right_dock.add_child(host.corner_right_row)
 
@@ -322,7 +322,7 @@ static func _build_hud(host: Control) -> void:
 	host.command_drawer_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.command_drawer_row.clip_contents = false
 	host.command_drawer_row.alignment = BoxContainer.ALIGNMENT_END
-	host.command_drawer_row.add_theme_constant_override("separation", 6)
+	UI.set_spacing(host.command_drawer_row, 6)
 	host.command_drawer_row.visible = false
 	host.corner_right_row.add_child(host.command_drawer_row)
 
@@ -407,7 +407,7 @@ static func _build_hud(host: Control) -> void:
 	host.ally_strip = HBoxContainer.new()
 	host.ally_strip.name = "AllySquadStrip"
 	host.ally_strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	host.ally_strip.add_theme_constant_override("separation", 8)
+	UI.set_spacing(host.ally_strip, 8)
 	host.ally_strip.visible = false
 	ally_dock.add_child(host.ally_strip)
 
@@ -485,7 +485,7 @@ static func _build_hud(host: Control) -> void:
 	rail_margin.content_margin_right = 18.0
 	rail_margin.content_margin_top = 0.0
 	rail_margin.content_margin_bottom = 4.0
-	host.deploy_bench_panel.add_theme_stylebox_override("panel", rail_margin)
+	UI.set_panel_style(host.deploy_bench_panel, rail_margin)
 	host.deploy_bench_panel.draw.connect(func():
 		var s: Vector2 = host.deploy_bench_panel.size
 		if s.x < 40.0 or s.y < 28.0:
@@ -514,7 +514,7 @@ static func _build_hud(host: Control) -> void:
 	host.deploy_bench_panel.add_child(bench_scroll)
 	var bench_shell  := HBoxContainer.new()
 	bench_shell.alignment = BoxContainer.ALIGNMENT_CENTER
-	bench_shell.add_theme_constant_override("separation", 8)
+	UI.set_spacing(bench_shell, 8)
 	bench_scroll.add_child(bench_shell)
 	# 布阵重置木旋钮自然嵌于深胡桃木漆案最左端
 	host.deploy_reset_button = _battle_artifact("DeployResetPeg", "wooden_reset_peg", "normal", GameText.battle_ui("expedition_battle_hud.build_hud.host_deploy_reset_button_text"), Vector2(26, 22))
@@ -536,7 +536,7 @@ static func _build_hud(host: Control) -> void:
 	bench_shell.add_child(host.deploy_budget_label)
 	host.deploy_bench_row = HBoxContainer.new()
 	host.deploy_bench_row.name = "DeployBenchRow"
-	host.deploy_bench_row.add_theme_constant_override("separation", 8)
+	UI.set_spacing(host.deploy_bench_row, 8)
 	bench_shell.add_child(host.deploy_bench_row)
 	host.deploy_bench_empty = host._paper_label(GameText.battle_ui("expedition_battle_hud.build_hud.host_deploy_bench_empty"), 11, Color("c8b798"))
 	host.deploy_bench_empty.size_flags_vertical = Control.SIZE_SHRINK_END
@@ -570,7 +570,7 @@ static func _build_hud(host: Control) -> void:
 	host.deploy_feedback_pill = PanelContainer.new()
 	host.deploy_feedback_pill.z_index = 4
 	host.deploy_feedback_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	host.deploy_feedback_pill.add_theme_stylebox_override("panel", _whisper_pill(host))
+	UI.set_panel_style(host.deploy_feedback_pill, _whisper_pill(host))
 	host.deploy_feedback_pill.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	host.deploy_feedback_pill.offset_left = -150
 	host.deploy_feedback_pill.offset_right = 150
@@ -783,7 +783,7 @@ static func _on_wave_arrived(host: Control) -> void:
 static func _hud_label(host: Control, text: String, font_size: int, color: Color) -> Label:
 	var label  = host._label(text, font_size)
 	label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	label.add_theme_color_override("font_color", color)
+	UI.set_ink(label, color)
 	label.add_theme_color_override("font_outline_color", HUD_INK)
 	label.add_theme_constant_override("outline_size", 3)
 	label.add_theme_color_override("font_shadow_color", Color("1f181295"))
@@ -875,7 +875,7 @@ static func _sync_playback_speed(host: Control, snapshot: Dictionary) -> void:
 		art.set_variant("2x" if fast else "1x")
 		art.whisper_text = txt
 	else:
-		host.speed_button.add_theme_color_override("font_color", _action_accent(host) if fast else host._hud_palette.ink)
+		UI.set_ink(host.speed_button, _action_accent(host) if fast else host._hud_palette.ink)
 	host._sync_gunbai_visual()
 
 
@@ -1011,7 +1011,7 @@ static func _update_hud(host: Control, snapshot: Dictionary, previous: Dictionar
 			clapper.whisper_text = pause_lbl
 			clapper.force_whisper = live and host._is_paused
 		else:
-			host.pause_button.add_theme_color_override("font_color", _action_accent(host) if host._is_paused else host._hud_palette.ink)
+			UI.set_ink(host.pause_button, _action_accent(host) if host._is_paused else host._hud_palette.ink)
 		if host.pause_redeploy_button != null:
 			host.pause_redeploy_button.visible = live and host._is_paused
 			if host.pause_redeploy_button is ArtifactBtn:
@@ -1123,7 +1123,7 @@ static func _update_status_caption(host: Control, snapshot: Dictionary, wave: in
 		if timeout_warn:
 			ink = _alert_ink(host)
 	if UI.copy_ink(host.wave_label) != ink:
-		host.wave_label.add_theme_color_override("font_color", ink)
+		UI.set_ink(host.wave_label, ink)
 
 
 static func _whisper_pill(_host: Control) -> StyleBoxFlat:
@@ -1189,9 +1189,9 @@ static func _apply_battle_palette(host: Control, map_data: Dictionary) -> void:
 	var dark_ui := bool(palette.dark)
 	var text_shadow := Color(0.05, 0.03, 0.02, 0.76) if dark_ui else Color(1.0, 0.97, 0.90, 0.90)
 	var text_halo := Color(0.06, 0.05, 0.04, 0.70) if dark_ui else Color(0.98, 0.95, 0.88, 0.78)
-	host.stage_label.add_theme_color_override("font_color", palette.ink)
-	host.wave_timeout_warning.add_theme_color_override("font_color", _alert_ink(host))
-	host.wave_title.add_theme_color_override("font_color", _action_accent(host))
+	UI.set_ink(host.stage_label, palette.ink)
+	UI.set_ink(host.wave_timeout_warning, _alert_ink(host))
+	UI.set_ink(host.wave_title, _action_accent(host))
 	for lbl in [host.stage_label, host.wave_label, host.wave_timeout_warning, host.wave_title]:
 		lbl.add_theme_color_override("font_shadow_color", text_shadow)
 		lbl.add_theme_color_override("font_outline_color", text_halo)
@@ -1225,7 +1225,7 @@ static func _set_battle_control_ink(host: Control, button: Button, emphasized :=
 		return
 	var ink: Color = _alert_ink(host) if emphasized else host._hud_palette.ink
 	var feedback := _alert_ink(host) if emphasized else _action_accent(host)
-	button.add_theme_color_override("font_color", ink)
+	UI.set_ink(button, ink)
 	button.add_theme_color_override("font_hover_color", feedback)
 	button.add_theme_color_override("font_hover_pressed_color", feedback)
 	button.add_theme_color_override("font_pressed_color", feedback)

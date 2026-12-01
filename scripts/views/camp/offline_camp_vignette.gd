@@ -133,12 +133,12 @@ func _build_cartouche() -> void:
 		"content_margin_top": 3.0,
 		"content_margin_bottom": 3.0,
 	})
-	_cartouche.add_theme_stylebox_override("panel", slip)
+	UI.set_panel_style(_cartouche, slip)
 	add_child(_cartouche)
 
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override("separation", 6)
+	UI.set_spacing(row, 6)
 	_cartouche.add_child(row)
 
 	# Carved vermilion square Hanko stamp ("归" / "丰")
@@ -149,9 +149,8 @@ func _build_cartouche() -> void:
 	_cartouche_stamp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_cartouche_stamp.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_cartouche_stamp.custom_minimum_size = Vector2(18, 18)
-	UI.Typography.apply(_cartouche_stamp, &"heading")
-	_cartouche_stamp.add_theme_font_size_override("font_size", 11)
-	_cartouche_stamp.add_theme_color_override("font_color", Color("fbf3e2"))
+	UI.Typography.apply(_cartouche_stamp, &"heading", 11)
+	UI.set_ink(_cartouche_stamp, Color("fbf3e2"))
 	var stamp_bg := UI.flat_box({
 		"bg_color": Color("a63626"),
 		"corner_radius_top_left": 1, "corner_radius_top_right": 1,
@@ -167,9 +166,8 @@ func _build_cartouche() -> void:
 	_cartouche_text = Label.new()
 	_cartouche_text.name = "CartoucheText"
 	_cartouche_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UI.Typography.apply(_cartouche_text, &"heading")
-	_cartouche_text.add_theme_font_size_override("font_size", 12)
-	_cartouche_text.add_theme_color_override("font_color", Color("33261b"))
+	UI.Typography.apply(_cartouche_text, &"heading", 12)
+	UI.set_ink(_cartouche_text, Color("33261b"))
 	row.add_child(_cartouche_text)
 	_refresh_cartouche_text()
 

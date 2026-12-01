@@ -17,7 +17,7 @@ var _in_battle := false
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	_row.add_theme_constant_override("separation", 4)
+	UI.set_spacing(_row, 4)
 	add_child(_row)
 	draw.connect(_draw_surface)
 	set_battle_style(false)
@@ -124,12 +124,12 @@ func _skin_button(button: Button) -> void:
 		"content_margin_top": 2, "content_margin_bottom": 2,
 	})
 	if _in_battle:
-		button.add_theme_color_override("font_color", Color("3b2e22"))
+		UI.set_ink(button, Color("3b2e22"))
 		for st in ["font_hover_color", "font_focus_color", "font_hover_pressed_color"]:
 			button.add_theme_color_override(st, Color("221810"))
 		button.add_theme_color_override("font_pressed_color", Color("9e3d2d"))
 	else:
-		button.add_theme_color_override("font_color", Color("5e4b36"))
+		UI.set_ink(button, Color("5e4b36"))
 		for st in ["font_hover_color", "font_focus_color", "font_hover_pressed_color"]:
 			button.add_theme_color_override(st, Color("291d13"))
 		button.add_theme_color_override("font_pressed_color", Color("9c3828"))

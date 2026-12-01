@@ -2,7 +2,7 @@ extends RefCounted
 ## Simulation stepping for CampVillagers (residents, commuters, pets, watchman, and ambient particles).
 
 const Calendar = preload("res://scripts/views/camp/camp_calendar.gd")
-const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+const CampNpcs = preload("res://scripts/contracts/camp_npc_catalog_view.gd")
 const WHITE = CampVillagersSpecs.WHITE
 const EMBER = CampVillagersSpecs.EMBER
 const GOLD = CampVillagersSpecs.GOLD

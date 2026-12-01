@@ -11,7 +11,6 @@ const Glossary = preload("res://scripts/contracts/glossary.gd")
 const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const LevelBadge = preload("res://scripts/views/shared/level_badge.gd")
-const Data = preload("res://scripts/models/game_data.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
 const ProceduralBuildings = preload("res://scripts/views/camp/camp_buildings_procedural.gd")
@@ -45,7 +44,7 @@ static func _upgrade_benefits(host: Control, snapshot: Dictionary) -> PackedStri
 	var parts := PackedStringArray()
 	if int(camp.get("next_level_cap", snapshot.level_cap)) > int(snapshot.level_cap):
 		parts.append(GameText.camp_ui("camp_management_presenter.upgrade_benefits") % [snapshot.level_cap, camp.next_level_cap])
-	for entry in [[GameText.camp_ui("camp_management_presenter.upgrade_benefits_2"), "party_limit", Data.party_cap(int(camp.level) + 1)], [GameText.camp_ui("camp_management_presenter.upgrade_benefits_3"), "roster_limit", Data.roster_cap(int(camp.level) + 1)], [GameText.camp_ui("camp_management_presenter.upgrade_benefits_4"), "job_limit", Data.job_cap(int(camp.level) + 1)]]:
+	for entry in [[GameText.camp_ui("camp_management_presenter.upgrade_benefits_2"), "party_limit", GameCatalogView.party_cap(int(camp.level) + 1)], [GameText.camp_ui("camp_management_presenter.upgrade_benefits_3"), "roster_limit", GameCatalogView.roster_cap(int(camp.level) + 1)], [GameText.camp_ui("camp_management_presenter.upgrade_benefits_4"), "job_limit", GameCatalogView.job_cap(int(camp.level) + 1)]]:
 		if int(entry[2]) > int(snapshot.get(entry[1], entry[2])):
 			parts.append("%s %d→%d" % [entry[0], snapshot[entry[1]], entry[2]])
 	for entry in [[GameText.camp_ui("almanac_chrome.blessing_text"), "gold_per_tick", "next_gold_per_tick"], [GameText.camp_ui("camp_recruit_dossier.present_candidate.mat_name"), "wood_per_tick", "next_wood_per_tick"]]:
@@ -101,7 +100,7 @@ static func _present_costs(host: Control, snapshot: Dictionary, capped: bool) ->
 			var label: Label = chip.get_child(1)
 			UI.set_copy(label, host._number(amount))
 			var gap := maxi(0, amount - stock)
-			label.add_theme_color_override("font_color", ESTATE_ALERT if gap > 0 else ESTATE_IVORY)
+			UI.set_ink(label, ESTATE_ALERT if gap > 0 else ESTATE_IVORY)
 			ResourceTooltip.set_shortages(chip, {key: gap})
 
 	var reason: RichTextLabel = host.expansion.get_node("CampReason")
@@ -119,9 +118,9 @@ static func _present_costs(host: Control, snapshot: Dictionary, capped: bool) ->
 static func _present_capacity(host: Control, snapshot: Dictionary, capped := false) -> void:
 	var camp_lvl := int(snapshot.camp.level)
 	var next_cap := int(snapshot.camp.get("next_level_cap", snapshot.level_cap))
-	var next_party := Data.party_cap(camp_lvl + 1)
-	var next_roster := Data.roster_cap(camp_lvl + 1)
-	var next_job := Data.job_cap(camp_lvl + 1)
+	var next_party := GameCatalogView.party_cap(camp_lvl + 1)
+	var next_roster := GameCatalogView.roster_cap(camp_lvl + 1)
+	var next_job := GameCatalogView.job_cap(camp_lvl + 1)
 	var rising := {
 		"Training": not capped and next_cap > int(snapshot.level_cap),
 		"Party": not capped and next_party > int(snapshot.party_limit),
@@ -241,7 +240,7 @@ static func present_materials(host: Control, snapshot: Dictionary) -> void:
 	for row in snapshot.get("material_rows", []):
 		by_id[str(row.id)] = row
 	var entries: Array = []
-	for spec in Data.MATERIALS:
+	for spec in GameCatalogView.materials():
 		var mid := String(spec.id)
 		if by_id.has(mid):
 			entries.append(by_id[mid].duplicate(true))
@@ -251,10 +250,10 @@ static func present_materials(host: Control, snapshot: Dictionary) -> void:
 				"name": String(spec.name),
 				"amount": int(snapshot.get(mid, 0)),
 				"income": 0,
-				"period": Data.CAMP_PERIOD * float(Data.MATERIAL_EVERY_N_CAMP_TICKS),
+				"period": GameCatalogView.CAMP_PERIOD * float(GameCatalogView.MATERIAL_EVERY_N_CAMP_TICKS),
 				"note": String(spec.get("note", CopyCatalog.CAMP["material_locked_short"])),
 			})
-	entries.append({"id": "metal", "name": UI.Resources.display_name("metals"), "amount": snapshot.get("metals", 0), "income": 0, "period": Data.METAL_PERIOD, "remaining": ceili(float(snapshot.get("metal_remaining", 0)) / 60.0), "cap": snapshot.get("metal_cap", 3)})
+	entries.append({"id": "metal", "name": UI.Resources.display_name("metals"), "amount": snapshot.get("metals", 0), "income": 0, "period": GameCatalogView.METAL_PERIOD, "remaining": ceili(float(snapshot.get("metal_remaining", 0)) / 60.0), "cap": snapshot.get("metal_cap", 3)})
 	var signature := JSON.stringify(entries)
 	if signature == host.material_signature:
 		return
@@ -281,7 +280,7 @@ static func present_materials(host: Control, snapshot: Dictionary) -> void:
 			rate.mouse_filter = Control.MOUSE_FILTER_PASS
 		_style_bay_plaque(host, tile, inactive)
 		if id == "metal" and amount_val >= int(entry.cap):
-			rate.add_theme_color_override("font_color", Color("9fd8f5"))
+			UI.set_ink(rate, Color("9fd8f5"))
 	for tile in host.materials.get_children():
 		if not ids.has(str(tile.name)):
 			host.materials.remove_child(tile)
@@ -296,7 +295,7 @@ static func _sync_storehouse_bay_hover(host: Control, focused: String) -> void:
 	if host.gold_plaque != null:
 		var g_hov := focused == "gold"
 		host.gold_plaque.set_meta("hovered", g_hov)
-		host.gold_plaque.add_theme_stylebox_override("panel", UI.padded_ornament("573e2af6" if g_hov else "463121f2", "b08354" if g_hov else "966e46", 9.0, 4.0, "panel", false, "wood_plaque"))
+		UI.set_panel_style(host.gold_plaque, UI.padded_ornament("573e2af6" if g_hov else "463121f2", "b08354" if g_hov else "966e46", 9.0, 4.0, "panel", false, "wood_plaque"))
 		host.gold_plaque.queue_redraw()
 	if host.materials == null:
 		return
@@ -309,15 +308,15 @@ static func _sync_storehouse_bay_hover(host: Control, focused: String) -> void:
 			var rate: Label = tile.get_node_or_null("Body/Rate")
 			if rate != null:
 				UI.set_copy(rate, GameText.camp_ui("camp_management_presenter.sync_storehouse_bay_hover.rate_text") if is_hov else "—")
-				rate.add_theme_color_override("font_color", Color("f2ca7e") if is_hov else Color("8a7c68"))
+				UI.set_ink(rate, Color("f2ca7e") if is_hov else Color("8a7c68"))
 			if is_hov:
-				tile.add_theme_stylebox_override("panel", UI.padded_ornament("3f2d1ee8", "8c6645", 9.0, 4.0, "panel", false, "wood_plaque"))
+				UI.set_panel_style(tile, UI.padded_ornament("3f2d1ee8", "8c6645", 9.0, 4.0, "panel", false, "wood_plaque"))
 				tile.get_node("Body/Heading/Name").add_theme_color_override("font_color", Color("e6d4b3"))
 			else:
-				tile.add_theme_stylebox_override("panel", UI.padded_ornament("2b2017b0", "523c2a", 9.0, 4.0, "panel", false, "wood_plaque"))
+				UI.set_panel_style(tile, UI.padded_ornament("2b2017b0", "523c2a", 9.0, 4.0, "panel", false, "wood_plaque"))
 				tile.get_node("Body/Heading/Name").add_theme_color_override("font_color", Color("a89882"))
 		else:
-			tile.add_theme_stylebox_override("panel", UI.padded_ornament("573e2af6" if is_hov else "463121f2", "b08354" if is_hov else "966e46", 9.0, 4.0, "panel", false, "wood_plaque"))
+			UI.set_panel_style(tile, UI.padded_ornament("573e2af6" if is_hov else "463121f2", "b08354" if is_hov else "966e46", 9.0, 4.0, "panel", false, "wood_plaque"))
 		tile.queue_redraw()
 
 
@@ -344,13 +343,13 @@ static func _create_bay_plaque(host: Control, id: String, title: String) -> Pane
 	body.name = "Body"
 	body.alignment = BoxContainer.ALIGNMENT_CENTER
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 2)
+	UI.set_spacing(body, 2)
 	tile.add_child(body)
 
 	# Keep exact Body/Heading/{Icon, Name, Amount} + Body/Rate hierarchy for resource contracts!
 	var heading := HBoxContainer.new()
 	heading.name = "Heading"
-	heading.add_theme_constant_override("separation", 6)
+	UI.set_spacing(heading, 6)
 	body.add_child(heading)
 
 	var icon := UI.icon_rect(id, 16, &"dark_color")
@@ -382,13 +381,13 @@ static func _create_bay_plaque(host: Control, id: String, title: String) -> Pane
 static func _style_bay_plaque(host: Control, tile: PanelContainer, dim_inactive: bool) -> void:
 	tile.set_meta("dim_inactive", dim_inactive)
 	if dim_inactive:
-		tile.add_theme_stylebox_override("panel", UI.padded_ornament("2b2017b0", "523c2a", 9.0, 4.0, "panel", false, "wood_plaque"))
+		UI.set_panel_style(tile, UI.padded_ornament("2b2017b0", "523c2a", 9.0, 4.0, "panel", false, "wood_plaque"))
 		tile.get_node("Body/Heading/Icon").modulate = Color(0.70, 0.65, 0.58, 0.70)
 		tile.get_node("Body/Heading/Name").add_theme_color_override("font_color", Color("a89882"))
 		tile.get_node("Body/Heading/Amount").add_theme_color_override("font_color", Color("968772"))
 		tile.get_node("Body/Rate").add_theme_color_override("font_color", Color("8a7c68"))
 	else:
-		tile.add_theme_stylebox_override("panel", UI.padded_ornament("463121f2", "966e46", 9.0, 4.0, "panel", false, "wood_plaque"))
+		UI.set_panel_style(tile, UI.padded_ornament("463121f2", "966e46", 9.0, 4.0, "panel", false, "wood_plaque"))
 		tile.get_node("Body/Heading/Icon").modulate = Color.WHITE
 		tile.get_node("Body/Heading/Name").add_theme_color_override("font_color", Color("e6d4b3"))
 		tile.get_node("Body/Heading/Amount").add_theme_color_override("font_color", Color("fae7b4"))
@@ -470,21 +469,21 @@ static func _refresh_ledger_popover(host: Control) -> void:
 
 static func _ledger_row(host: Control, icon_key: String, title: String, value: String) -> PanelContainer:
 	var slot := PanelContainer.new()
-	slot.add_theme_stylebox_override("panel", UI.padded_ornament("e7dbc3", "966e46", 9.0, 4.0, "panel", false, "bamboo_slot"))
+	UI.set_panel_style(slot, UI.padded_ornament("e7dbc3", "966e46", 9.0, 4.0, "panel", false, "bamboo_slot"))
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 6)
+	UI.set_spacing(row, 6)
 	slot.add_child(row)
 	row.add_child(UI.icon_rect(icon_key, 16))
 	var name_l := Label.new()
 	UI.set_copy(name_l, title)
 	name_l.theme_type_variation = "CaptionLabel"
-	name_l.add_theme_color_override("font_color", ESTATE_SAND)
+	UI.set_ink(name_l, ESTATE_SAND)
 	name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(name_l)
 	var val_l := Label.new()
 	UI.set_copy(val_l, value)
 	val_l.theme_type_variation = "SectionLabel"
-	val_l.add_theme_color_override("font_color", ESTATE_IVORY)
+	UI.set_ink(val_l, ESTATE_IVORY)
 	row.add_child(val_l)
 	return slot
 
@@ -604,7 +603,7 @@ static func refresh_veranda_hub_chips(host: Control, snapshot: Dictionary) -> vo
 		UI.set_copy(btn, String(sp.text))
 		btn.theme_type_variation = "CaptionLabel"
 		btn.add_theme_font_size_override("font_size", 11)
-		btn.add_theme_color_override("font_color", Color("f7ecd4"))
+		UI.set_ink(btn, Color("f7ecd4"))
 		btn.add_theme_color_override("font_hover_color", Color("fff7e0"))
 		var bhex := String(sp.border)
 		btn.add_theme_stylebox_override("normal", UI.padded_ornament("3b291ce6", bhex, 14.0, 3.0, "panel", false, "wood_plaque"))
@@ -715,7 +714,7 @@ static func refresh_teahouse_filter_bar(host: Control) -> void:
 		UI.set_copy(btn, String(sp.text))
 		btn.theme_type_variation = "CaptionLabel"
 		btn.add_theme_font_size_override("font_size", 11)
-		btn.add_theme_color_override("font_color", Color("fff4d8") if active else Color("d6c19e"))
+		UI.set_ink(btn, Color("fff4d8") if active else Color("d6c19e"))
 		btn.add_theme_color_override("font_hover_color", Color("fff8e6"))
 		btn.add_theme_stylebox_override("normal", UI.padded_ornament("523824f2" if active else "2e1f14d8", "d9ad52" if active else "78593c", 10.0, 3.0, "panel", false, "wood_plaque"))
 		btn.add_theme_stylebox_override("hover", UI.padded_ornament("5e4028f5", "e6c26e", 10.0, 3.0, "panel", false, "wood_plaque"))
@@ -769,15 +768,15 @@ static func refresh_hall_tier_bar(host: Control) -> void:
 		btn.theme_type_variation = "CaptionLabel"
 		btn.add_theme_font_size_override("font_size", 10)
 		if is_selected and is_bp:
-			btn.add_theme_color_override("font_color", Color("e6f4ff"))
+			UI.set_ink(btn, Color("e6f4ff"))
 			btn.add_theme_stylebox_override("normal", UI.padded_ornament("244163f2", "7eb6e6", 8.0, 2.0, "panel", false, "wood_plaque"))
 			btn.add_theme_stylebox_override("hover", UI.padded_ornament("2c4f78f5", "9fd0f5", 8.0, 2.0, "panel", false, "wood_plaque"))
 		elif is_selected:
-			btn.add_theme_color_override("font_color", Color("fff4d8"))
+			UI.set_ink(btn, Color("fff4d8"))
 			btn.add_theme_stylebox_override("normal", UI.padded_ornament("523824f2", "d9ad52", 8.0, 2.0, "panel", false, "wood_plaque"))
 			btn.add_theme_stylebox_override("hover", UI.padded_ornament("5e4028f5", "e6c26e", 8.0, 2.0, "panel", false, "wood_plaque"))
 		elif can_view:
-			btn.add_theme_color_override("font_color", Color("d8c7a8"))
+			UI.set_ink(btn, Color("d8c7a8"))
 			btn.add_theme_color_override("font_hover_color", Color("fff4d8"))
 			btn.add_theme_stylebox_override("normal", UI.padded_ornament("332318de", "7a5a3d", 8.0, 2.0, "panel", false, "wood_plaque"))
 			btn.add_theme_stylebox_override("hover", UI.padded_ornament("473121ee", "b88c55", 8.0, 2.0, "panel", false, "wood_plaque"))
