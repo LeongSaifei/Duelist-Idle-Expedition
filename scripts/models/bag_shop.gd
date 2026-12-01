@@ -57,7 +57,7 @@ const RARITY_COLORS := {
 	"epic": "a8422b",
 }
 
-const CATEGORY_ORDER := ["all", "materials", "supplies", "gifts", "curios", "keepsakes", "gear"]
+const CATEGORY_ORDER := ["all", "materials", "supplies", "gifts", "trinkets", "curios", "keepsakes", "gear"]
 static var CATEGORY_LABELS: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/interface.json").data["bag_shop.category_labels"])
 
 ## 材料回收单价基数（经 Data.price() 缩放，严禁出售秘银）
@@ -170,6 +170,14 @@ static func curio_defs() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for entry: Dictionary in ITEMS:
 		if String(entry.category) == "curios":
+			out.append(entry)
+	return out
+
+
+static func trinket_defs() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for entry: Dictionary in ITEMS:
+		if String(entry.category) == "trinkets":
 			out.append(entry)
 	return out
 
@@ -393,9 +401,11 @@ static func curio_display_bonuses(state: Dictionary, calendar_ctx: Dictionary = 
 		"shop_sell_bonus": GameText.interface("bag_shop.curio_display_bonuses.shop_sell_bonus"),
 		"curio_drop": GameText.interface("bag_shop.curio_display_bonuses.curio_drop"),
 		"sandglass_bonus": GameText.interface("bag_shop.curio_display_bonuses.sandglass_bonus"),
+		"metal_speed": GameText.interface("bag_shop.curio_display_bonuses.metal_speed"),
+		"expedition_loot": GameText.interface("bag_shop.curio_display_bonuses.expedition_loot"),
 	}
 	var summary: Array[String] = []
-	for lk in ["camp_prod", "mat_prod", "bond_gain", "shop_buy_disc", "shop_sell_bonus", "curio_drop", "sandglass_bonus"]:
+	for lk in ["camp_prod", "mat_prod", "bond_gain", "shop_buy_disc", "shop_sell_bonus", "curio_drop", "sandglass_bonus", "metal_speed", "expedition_loot"]:
 		var pct := int(round(float(bonuses.get(lk, 0.0)) * 100.0))
 		if pct > 0:
 			summary.append(GameText.interface("bag_shop.curio_display_bonuses") if lk == "bond_gain" else String(labels[lk]) % pct)
@@ -427,6 +437,7 @@ static func _trade_bonus_pct(state: Dictionary, key: String, per_level: float, c
 		Modifiers.entry(&"proprietor_bond", &"trade_pct", &"add", roundf(float(proprietor_bond_level(state)) * per_level * 100.0)),
 		Modifiers.entry(&"keepsakes", &"trade_pct", &"add", roundf(float(CampNpcs.Keepsakes.total_bonuses(state).get(key, 0.0)) * 100.0)),
 		Modifiers.entry(&"displayed_curios", &"trade_pct", &"add", roundf(float(curio_display_bonuses(state).bonuses.get(key, 0.0)) * 100.0)),
+		Modifiers.entry(&"spouse", &"trade_pct", &"add", roundf(float(CampNpcs.Romance.spouse_bonuses(state).get(key, 0.0)) * 100.0)),
 	]
 	return mini(cap, int(Modifiers.evaluate({}, rows).trade_pct))
 
@@ -845,6 +856,12 @@ static func snapshot_bag(model, forge_snap: Dictionary = {}) -> Dictionary:
 			"bond_gain": int(entry.get("bond_gain", 0)),
 			"artisan_bond_gain": int(entry.get("artisan_bond_gain", 0)),
 			"season_bond_gain": int(entry.get("season_bond_gain", 0)),
+			"giver_npc": String(entry.get("giver_npc", "")),
+			"giver_name": String(CampNpcs.npc_of(String(entry.get("giver_npc", ""))).get("name", "")) if not String(entry.get("giver_npc", "")).is_empty() else "",
+			"festival_id": String(entry.get("festival_id", "")),
+			"festival_name": CampNpcs.Festivals.festival_name(String(entry.get("festival_id", ""))) if not String(entry.get("festival_id", "")).is_empty() else "",
+			"fav_recipient": String(entry.get("fav_recipient", "")),
+			"osuzu_note": String(entry.get("osuzu_note", "")),
 		})
 
 	# 2b. Lv.5 Neighbor Keepsakes ("挚友信物" · strictly non-sellable, hybrid passive + max-3 equipped)
@@ -942,8 +959,8 @@ static func snapshot_bag(model, forge_snap: Dictionary = {}) -> Dictionary:
 			"apply_actions": oil.get("apply_actions", []),
 		})
 
-	# Counts per category & curio/keepsake collection progress
-	var counts := {"all": 0, "materials": 0, "supplies": 0, "gifts": 0, "curios": 0, "keepsakes": 0, "gear": 0}
+	# Counts per category & curio/keepsake/trinket collection progress
+	var counts := {"all": 0, "materials": 0, "supplies": 0, "gifts": 0, "trinkets": 0, "curios": 0, "keepsakes": 0, "gear": 0}
 	for s: Dictionary in slots_out:
 		if int(s.qty) > 0:
 			counts["all"] = int(counts["all"]) + 1
@@ -956,6 +973,11 @@ static func snapshot_bag(model, forge_snap: Dictionary = {}) -> Dictionary:
 	for cdef: Dictionary in curio_defs():
 		if disc_list.has(String(cdef.id)):
 			curio_disc += 1
+	var trinket_total := trinket_defs().size()
+	var trinket_disc := 0
+	for tdef: Dictionary in trinket_defs():
+		if disc_list.has(String(tdef.id)):
+			trinket_disc += 1
 
 	var disp_curio_entries: Array = []
 	for cid: String in curio_disp:
@@ -986,6 +1008,8 @@ static func snapshot_bag(model, forge_snap: Dictionary = {}) -> Dictionary:
 		},
 		"curio_discovered": curio_disc,
 		"curio_total": curio_total,
+		"trinket_discovered": trinket_disc,
+		"trinket_total": trinket_total,
 		"displayed_curios": curio_disp,
 		"displayed_curio_entries": disp_curio_entries,
 		"curio_max_displayed": MAX_DISPLAYED_CURIOS,
@@ -1107,11 +1131,13 @@ static func snapshot_shop(model, forge_snap: Dictionary = {}) -> Dictionary:
 			"action": quote,
 		})
 
-	# 3. Consignment Sellable Rows (curios first, then gifts/supplies, then materials, then unequipped inscriptions)
+	# 3. Consignment Sellable Rows (trinkets & curios first, then gifts/supplies, then materials, then unequipped inscriptions)
 	var sell_out: Array = []
 	var dup_curio_gold := 0
 	var dup_curio_count := 0
-	for cat_filter in ["curios", "gifts", "supplies"]:
+	var dup_trinket_gold := 0
+	var dup_trinket_count := 0
+	for cat_filter in ["trinkets", "curios", "gifts", "supplies"]:
 		for entry: Dictionary in ITEMS:
 			if String(entry.category) != cat_filter:
 				continue
@@ -1125,6 +1151,9 @@ static func snapshot_shop(model, forge_snap: Dictionary = {}) -> Dictionary:
 			if cat_filter == "curios" and qty > 1 and not is_item_locked(st, iid):
 				dup_curio_count += (qty - 1)
 				dup_curio_gold += (qty - 1) * unit_p
+			elif cat_filter == "trinkets" and qty > 1 and not is_item_locked(st, iid):
+				dup_trinket_count += (qty - 1)
+				dup_trinket_gold += (qty - 1) * unit_p
 			if max_sell <= 0:
 				continue
 			var short_sell := (GameText.interface("bag_shop.snapshot_shop.short_sell") % max_sell) if is_curio_displayed(st, iid) else String(entry.short)
@@ -1139,6 +1168,7 @@ static func snapshot_shop(model, forge_snap: Dictionary = {}) -> Dictionary:
 				"qty": max_sell,
 				"unit_price": unit_p,
 				"short": short_sell,
+				"osuzu_note": String(entry.get("osuzu_note", "")),
 			})
 	for mid: String in ["wood", "iron", "hide", "dust", "ash", "amber"]:
 		var amt: int = int(st.wood) if mid == "wood" else int(model.material_amount(mid))
@@ -1187,6 +1217,8 @@ static func snapshot_shop(model, forge_snap: Dictionary = {}) -> Dictionary:
 		"sell_rows": sell_out,
 		"dup_curio_count": dup_curio_count,
 		"dup_curio_gold": dup_curio_gold,
+		"dup_trinket_count": dup_trinket_count,
+		"dup_trinket_gold": dup_trinket_gold,
 		"restock": {
 			"cost": restock.gold_cost,
 			"used": restock.used,

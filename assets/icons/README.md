@@ -30,7 +30,7 @@
 | controls、system | 关闭、上一步、设置、保存 |
 | camp、combat、expedition | 营地操作、战斗属性、远征操作。地标按 landmarks/landmarks.json 的裁切区域取图 |
 | resources | `UIIcons.texture_at("resources/gold", 16)`。行囊使用第四个参数 `&"inventory"` |
-| items | 32 像素物品登记在同目录的 pack.json，坐标以格为单位。例如 `items/uji_tea_box` |
+| items | 32 像素常规物品登记在 `pack.json`（坐标以格为单位，如 `items/uji_tea_box`）；闲趣小物、节庆限定物品与同心红线结由同目录 `provider.json` + `trinket_icons.gd` 登记（如 `items/trinket_fest_new_year`、`items/red_string_knot`） |
 | keepsakes | `keepsakes/ks_…` 复用邻里信物的程序绘图 |
 | achievements | 徽章按 PNG 文件名取图，分类徽章通过 categories/manifest.json 指定运行图与原稿 |
 | almanac | 例如 `UIIcons.texture_at("almanac/terms:0", 48, &"light", &"current")` 取当前节气印章。气象用 almanac/weather_0 至 weather_21，可选 night。营地四季小图标用 almanac/season_0 至 season_3，与岁时印章分别登记 |
@@ -43,7 +43,7 @@
 
 任一用途目录可放置 `pack.json` 和 PNG 图集。多个包可放入各自的子目录。例如在 `combat/` 的包内登记 `{"atlas":"marks.png","tile":32,"cells":{"counter":[1,0]}}`，界面即可通过 `combat/counter` 取第二列第一格。生成器检查 ID 冲突和坐标越界。
 
-程序图标在对应用途的 `provider.json` 中指定同目录脚本。脚本通过 `has_icon(key)` 判断支持的 ID，通过 `icon_texture(key, surface, variant)` 提供纹理。系列通过 `series` 声明编号范围（prefix 和 count）或业务数据表（table 和 field），生成器从中枚举正式 ID。
+程序图标在对应用途的 `provider.json` 中指定同目录脚本。脚本通过 `has_icon(key)` 判断支持的 ID，通过 `icon_texture(key, surface, variant)` 提供纹理。系列通过 `series` 声明编号范围（`prefix` 和 `count`）、显式 ID 列表（`keys`）或业务数据表（`table`、`field` 与可选过滤条件 `where`），生成器从中枚举正式 ID。
 
 ## 界面与内容编辑器
 

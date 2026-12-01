@@ -8,6 +8,44 @@ const Typography = preload("res://scripts/views/shared/typography.gd")
 const WALNUT_TEX = preload("res://assets/ui/textures/walnut_grain.png")
 
 
+static func draw_hanging_ribbon(
+	canvas: Control,
+	b: Rect2,
+	sx: float,
+	ribbon_angle: float,
+	pull_px := 0.0
+) -> void:
+	if canvas == null or b.size.x < 120.0:
+		return
+	var rib_w := 13.0
+	var rib_h := 28.0 + clampf(pull_px, 0.0, 24.0)
+	var anchor := Vector2(sx, b.end.y + 2.0)
+	var cos_a := cos(ribbon_angle)
+	var sin_a := sin(ribbon_angle)
+	var rot := func(local: Vector2) -> Vector2:
+		return anchor + Vector2(local.x * cos_a - local.y * sin_a, local.x * sin_a + local.y * cos_a)
+	var hw := rib_w * 0.5
+	var rib_pts := PackedVector2Array([
+		rot.call(Vector2(-hw, 0.0)),
+		rot.call(Vector2(hw, 0.0)),
+		rot.call(Vector2(hw, rib_h)),
+		rot.call(Vector2(0.0, rib_h - 6.0)),
+		rot.call(Vector2(-hw, rib_h)),
+	])
+	var sh_off := Vector2(2.4, 2.4 + pull_px * 0.08)
+	var rib_sh := PackedVector2Array([
+		rib_pts[0] + sh_off,
+		rib_pts[1] + sh_off,
+		rib_pts[2] + sh_off,
+		rib_pts[3] + sh_off,
+		rib_pts[4] + sh_off,
+	])
+	canvas.draw_colored_polygon(rib_sh, Color(0.04, 0.02, 0.01, 0.36))
+	canvas.draw_colored_polygon(rib_pts, Color("963b2d"))
+	canvas.draw_line(rot.call(Vector2(-hw + 2.0, 0.0)), rot.call(Vector2(-hw + 2.0, rib_h - 3.0)), Color("dcb872", 0.42), 1.0)
+	canvas.draw_line(rot.call(Vector2(hw - 2.0, 0.0)), rot.call(Vector2(hw - 2.0, rib_h - 3.0)), Color("dcb872", 0.42), 1.0)
+
+
 static func draw_desk_and_book(
 	canvas: Control,
 	size: Vector2,
@@ -126,7 +164,8 @@ static func draw_book_overlay(
 	turn_progress: float,
 	turn_dir: int,
 	curl_prev_t: float,
-	curl_next_t: float
+	curl_next_t: float,
+	stamp_pulse := 0.0
 ) -> void:
 	if overlay == null or b.size.x < 120.0:
 		return
@@ -155,65 +194,70 @@ static func draw_book_overlay(
 		overlay.draw_line(Vector2(sx - 5.0, sy), Vector2(sx + 5.0, sy), Color(0.55, 0.45, 0.33, 0.24), 1.0)
 		overlay.draw_line(Vector2(sx - 4.0, sy + 1.0), Vector2(sx + 4.0, sy + 1.0), Color(1.0, 0.97, 0.90, 0.34), 1.0)
 
-	# ── 2. 右下淡朱落款小印「博物」 ──
+	# ── 2. 右下淡朱落款小印「博物」（点击案头朱泥印盒时朱色微润加深并绽出轻晕） ──
 	if show_chop:
+		var sp := clampf(stamp_pulse, 0.0, 1.0)
 		var chop := Rect2(b.end.x - 50.0, b.end.y - 44.0, 22.0, 22.0)
-		var ink := Color("9e4232", 0.20)
+		if sp > 0.02:
+			overlay.draw_rect(chop.grow(sp * 3.0), Color("9e4232", 0.14 * sp))
+		var ink := Color("9e4232", lerpf(0.22, 0.82, sp))
+		overlay.draw_rect(chop, Color("9e4232", 0.06 * sp))
 		overlay.draw_rect(chop, ink, false, 1.0)
 		var f := Typography.CAPTION
 		Typography.draw_text(overlay, f, chop.position + Vector2(6.0, 10.0), GameText.codex_ui("codex_book_chrome.draw_book_overlay"), 9, ink)
 		Typography.draw_text(overlay, f, chop.position + Vector2(6.0, 19.0), GameText.codex_ui("codex_book_chrome.draw_book_overlay_2"), 9, ink)
 
-	# ── 3. 方向性宣纸翻页掠影 ──
+	# ── 3. 方向性宣纸翻页曲面掠影（带纸拱受光高光沿与柔和后掠暗影） ──
 	if turn_progress > 0.005 and turn_progress < 0.995:
 		var env := sin(PI * turn_progress)
 		var rp_w := b.end.x - sx
 		var sweep_x := lerpf(b.end.x, sx, turn_progress) if turn_dir >= 0 else lerpf(sx, b.end.x, turn_progress)
-		var band_w := 56.0
+		var band_w := 68.0
 		var shadow_dir := 1.0 if turn_dir >= 0 else -1.0
-		for k in range(5):
-			var frac := float(k) / 5.0
-			var ox := sweep_x + shadow_dir * frac * band_w * 0.72
+		for k in range(6):
+			var frac := float(k) / 6.0
+			var ox := sweep_x + shadow_dir * frac * band_w * 0.74
 			var clamped_x := clampf(ox, sx, b.end.x - 2.0)
-			var w_seg := minf(band_w * 0.16, b.end.x - clamped_x)
+			var w_seg := minf(band_w * 0.15, b.end.x - clamped_x)
 			if w_seg > 0.5:
-				overlay.draw_rect(Rect2(clamped_x, b.position.y + 2.0, w_seg, b.size.y - 4.0), Color(0.18, 0.13, 0.08, env * (1.0 - frac) * 0.085))
-		var hi_x := clampf(sweep_x - 8.0, sx, b.end.x - 16.0)
-		overlay.draw_rect(Rect2(hi_x, b.position.y + 2.0, minf(16.0, rp_w), b.size.y - 4.0), Color(1.0, 0.99, 0.94, env * 0.24))
+				overlay.draw_rect(Rect2(clamped_x, b.position.y + 2.0, w_seg, b.size.y - 4.0), Color(0.16, 0.11, 0.06, env * (1.0 - frac) * (1.0 - frac) * 0.12))
+		var hi_x := clampf(sweep_x - 10.0, sx, b.end.x - 18.0)
+		overlay.draw_rect(Rect2(hi_x, b.position.y + 2.0, minf(18.0, rp_w), b.size.y - 4.0), Color(1.0, 0.985, 0.92, env * 0.30))
+		overlay.draw_rect(Rect2(clampf(sweep_x - 2.0, sx, b.end.x - 2.0), b.position.y + 2.0, 2.0, b.size.y - 4.0), Color(1.0, 0.99, 0.95, env * 0.45))
 
-	# ── 4. 可交互弹性宣纸翻页折角 ──
+	# ── 4. 可交互弹性宣纸翻页折角（支持悬停轻翘与拖拽深折卷页） ──
 	if show_curls:
-		var nt := clampf(curl_next_t, 0.0, 1.45)
-		var c_size := lerpf(16.0, 24.5, nt)
+		var nt := clampf(curl_next_t, 0.0, 3.2)
+		var c_size := lerpf(16.0, 25.0, minf(nt, 1.0)) + maxf(0.0, nt - 1.0) * 32.0
 		var br := b.end
 		overlay.draw_colored_polygon(PackedVector2Array([br, br - Vector2(c_size, 0.0), br - Vector2(0.0, c_size)]), Color("d4c6ab"))
 		overlay.draw_colored_polygon(PackedVector2Array([
-			br - Vector2(c_size + 3.0 + nt * 1.5, 0.0),
-			br - Vector2(0.0, c_size + 3.0 + nt * 1.5),
+			br - Vector2(c_size + 4.0 + nt * 3.0, 0.0),
+			br - Vector2(0.0, c_size + 4.0 + nt * 3.0),
 			br - Vector2(c_size * 0.96, c_size * 0.96),
-		]), Color(0.14, 0.10, 0.06, lerpf(0.085, 0.15, minf(1.0, nt))))
+		]), Color(0.14, 0.10, 0.06, lerpf(0.085, 0.22, clampf(nt * 0.65, 0.0, 1.0))))
 		overlay.draw_colored_polygon(PackedVector2Array([
 			br - Vector2(c_size, 0.0),
 			br - Vector2(0.0, c_size),
 			br - Vector2(c_size * 0.84, c_size * 0.84),
-		]), Color("f6eedc").lerp(Color("fcf7eb"), minf(1.0, nt)))
-		overlay.draw_line(br - Vector2(c_size, 0.0), br - Vector2(0.0, c_size), Color(0.24, 0.18, 0.12, lerpf(0.15, 0.25, minf(1.0, nt))), 1.0)
+		]), Color("f6eedc").lerp(Color("fdf8ec"), minf(1.0, nt)))
+		overlay.draw_line(br - Vector2(c_size, 0.0), br - Vector2(0.0, c_size), Color(0.24, 0.18, 0.12, lerpf(0.15, 0.28, minf(1.0, nt))), 1.0)
 
-		var pt := clampf(curl_prev_t, 0.0, 1.45)
-		var l_size := lerpf(14.0, 23.5, pt)
+		var pt := clampf(curl_prev_t, 0.0, 3.2)
+		var l_size := lerpf(14.0, 24.0, minf(pt, 1.0)) + maxf(0.0, pt - 1.0) * 32.0
 		var bl := Vector2(b.position.x, b.end.y)
 		overlay.draw_colored_polygon(PackedVector2Array([bl, bl + Vector2(l_size, 0.0), bl - Vector2(0.0, l_size)]), Color("d4c6ab"))
 		overlay.draw_colored_polygon(PackedVector2Array([
-			bl + Vector2(l_size + 3.0 + pt * 1.5, 0.0),
-			bl - Vector2(0.0, l_size + 3.0 + pt * 1.5),
+			bl + Vector2(l_size + 4.0 + pt * 3.0, 0.0),
+			bl - Vector2(0.0, l_size + 4.0 + pt * 3.0),
 			bl + Vector2(l_size * 0.96, -l_size * 0.96),
-		]), Color(0.14, 0.10, 0.06, lerpf(0.08, 0.15, minf(1.0, pt))))
+		]), Color(0.14, 0.10, 0.06, lerpf(0.08, 0.22, clampf(pt * 0.65, 0.0, 1.0))))
 		overlay.draw_colored_polygon(PackedVector2Array([
 			bl + Vector2(l_size, 0.0),
 			bl - Vector2(0.0, l_size),
 			bl + Vector2(l_size * 0.84, -l_size * 0.84),
-		]), Color("f6eedc").lerp(Color("fcf7eb"), minf(1.0, pt)))
-		overlay.draw_line(bl + Vector2(l_size, 0.0), bl - Vector2(0.0, l_size), Color(0.24, 0.18, 0.12, lerpf(0.14, 0.24, minf(1.0, pt))), 1.0)
+		]), Color("f6eedc").lerp(Color("fdf8ec"), minf(1.0, pt)))
+		overlay.draw_line(bl + Vector2(l_size, 0.0), bl - Vector2(0.0, l_size), Color(0.24, 0.18, 0.12, lerpf(0.14, 0.27, minf(1.0, pt))), 1.0)
 
 
 static func draw_stage_mount_corners(overlay: Control) -> void:

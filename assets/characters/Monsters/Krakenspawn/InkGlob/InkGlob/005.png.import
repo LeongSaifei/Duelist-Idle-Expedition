@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cx0a3sdje66qh"
+path="res://.godot/imported/005.png-9823db04dc35f50af880ef6167b42507.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Krakenspawn/InkGlob/InkGlob/005.png"
+dest_files=["res://.godot/imported/005.png-9823db04dc35f50af880ef6167b42507.res"]
+
+[params]
+
+process/fix_alpha_border=true

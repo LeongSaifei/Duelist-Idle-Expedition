@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://ddbl4a8ob38pm"
+path="res://.godot/imported/003.png-357e50bb624d3a78e9fc120a13c86f91.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Warlock/HexImpact/HexImpact/003.png"
+dest_files=["res://.godot/imported/003.png-357e50bb624d3a78e9fc120a13c86f91.res"]
+
+[params]
+
+process/fix_alpha_border=true

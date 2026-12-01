@@ -15,10 +15,37 @@ const POPUP_Y_STAGGER = Specs.POPUP_Y_STAGGER
 const MAX_POPUPS = Specs.MAX_POPUPS
 const SWING_ANGLES := {
 	"Humans/Knight/Bulwark": {&"attack1":.68,&"attack2":-.65,&"attack3":.98},
-	"Humans/Assassin/Assassin": {&"attack1":-.70,&"attack2":.86},
+	"Humans/Knight/Crusader": {&"attack1":-.54,&"attack2":.88},
+	"Humans/Knight/Paladin": {&"attack1":-.58,&"attack2":.92},
+	"Humans/Knight/Inquisitor": {&"attack":.84},
+	"Humans/Knight/Cavalry": {&"attack":.76},
 	"Humans/Knight/Commander": {&"attack1":-.52,&"attack2":0.0},
+	"Humans/Samurai/Blademaster": {&"attack1":-.48,&"attack2":.74},
+	"Humans/Samurai/SwordSaint": {&"attack1":-.62,&"attack2":0.0,&"attack3":.94},
+	"Humans/Samurai/Warlord": {&"attack1":.82,&"attack2":-.50,&"attack3":.96},
+	"Humans/Samurai/Kensei": {&"attack1":-.56,&"attack2":.86},
+	"Humans/Samurai/Berserker": {&"attack1":.88,&"attack2":-.58,&"attack3":.70},
+	"Humans/Samurai/Executioner": {&"attack1":.92,&"attack2":-.48,&"attack3":.66,&"attack4":1.04},
+	"Humans/Samurai/Spellblade": {&"attack1":-.64,&"attack2":.76},
+	"Humans/Samurai/Ronin": {&"attack1":0.0,&"attack2":-.62},
+	"Humans/Assassin/Assassin": {&"attack1":-.70,&"attack2":.86},
+	"Humans/Assassin/Duelist": {&"attack1":-.52,&"attack2":0.0},
+	"Humans/Assassin/Shinobi": {&"attack1":-.66},
+	"Humans/Assassin/Rogue": {&"attack3":.80},
 	"Humans/Assassin/ShadowBlade": {&"attack1":0.0,&"attack2":-.63},
+	"Humans/Assassin/Nightstalker": {&"attack1":-.72,&"attack2":.78},
+	"Humans/Assassin/PhantomThief": {&"attack":-.58},
+	"Humans/Monk/TigerClaw": {&"attack1":.64,&"attack2":-.58},
 	"Monsters/Undead/DreadKnight": {&"attack1":.79,&"attack2":.24},
+	"Monsters/Undead/BoneReaper": {&"attack1":-.64},
+	"Monsters/Undead/Abomination": {&"attack1":.86,&"attack2":-.46},
+	"Monsters/Undead/Banshee": {&"attack1":-.52,&"attack2":.62},
+	"Monsters/Undead/Wraith": {&"attack":-.56},
+	"Monsters/Swamp/MireFiend": {&"attack":.78},
+	"Monsters/Void/RiftStalker": {&"attack1":-.68},
+	"Monsters/Clockwork/SawbladeScamp": {&"attack":.42},
+	"Monsters/Abyssal/DrownedCaptain": {&"attack":-.52},
+	"Monsters/Inferno/BrimstoneDemon": {&"attack1":.84,&"attack2":-.54},
 	"Monsters/Inferno/PitLord": {&"attack":.72}
 }
 
@@ -77,9 +104,10 @@ static func _set_hitstop_pause(host: Control, paused: bool) -> void:
 	if host._hitstop_active == paused:
 		return
 	host._hitstop_active = paused
+	var resume_speed := 0.30 if (host._motion_enabled and host._finisher_slowmo > 0.0 and not host.snapshot.get("finished", false)) else 1.0
 	for sprite: AnimatedSprite2D in host._sprites.values():
 		if is_instance_valid(sprite):
-			sprite.speed_scale = 0.0 if paused or host.snapshot.get("paused", false) else 1.0
+			sprite.speed_scale = 0.0 if paused or host.snapshot.get("paused", false) else resume_speed
 
 
 const PARTICLE_GROUP_LIMIT := 24
@@ -160,7 +188,7 @@ static func react(host: Control, id: String, direction: Vector2, heavy: bool, ma
 	var previous: Dictionary = host._reactions.get(id, {})
 	if not heavy and previous.get("heavy", false) and previous.age < 0.08:
 		return
-	host._flash[id] = Specs.FLASH_LIFE * (0.82 if heavy else 0.43)
+	host._flash[id] = Specs.FLASH_LIFE * (0.90 if heavy else 0.52)
 	sprite.material.set_shader_parameter("impact_from", -direction)
 	if not host._motion_enabled:
 		return
@@ -274,7 +302,8 @@ static func _ingest_damage_popups(host: Control, value: Dictionary) -> void:
 					break
 			if merged:
 				continue
-		var world_pos: Vector2 = target_unit.get("position", item.get("position", Vector2.ZERO))
+		var raw_world: Vector2 = target_unit.get("position", item.get("position", Vector2.ZERO))
+		var world_pos: Vector2 = host._grounded_position(raw_world, raw_world)
 		var slot_idx  := int(active_on_target.get(target_id, 0))
 		active_on_target[target_id] = slot_idx + 1
 		var lane  := (serial + slot_idx) % POPUP_STAGGER.size()
@@ -306,7 +335,8 @@ static func _spawn_death_burst(host: Control, unit: Dictionary) -> void:
 	if not _particles_enabled(host):
 		return
 	var is_boss  := bool(unit.get("boss", false))
-	var pos: Vector2 = unit.get("position", Vector2.ZERO)
+	var raw_pos: Vector2 = unit.get("position", Vector2.ZERO)
+	var pos: Vector2 = host._grounded_position(raw_pos, raw_pos)
 	var id  = host._unit_key(unit)
 	_queue_particles(host, host._death_bursts, {
 		"world": pos,
@@ -373,6 +403,11 @@ static func projectile_pose(host: Control, projectile: Dictionary, position: Vec
 
 static func _draw_projectiles(host: Control, canvas: CanvasItem, cell: Vector2) -> void:
 	var origin: Vector2 = host._board_rect().position
+	var pscale := ProjectileArt.world_pixel_scale(cell.y)
+	for flash: Dictionary in host._combat_light.launch_flashes:
+		var center: Vector2 = (flash.world as Vector2) * cell
+		ProjectileArt.draw_launch(canvas, flash.art, center, flash.direction, cell.y,
+			float(flash.age), float(flash.duration), origin, host._motion_enabled, pscale)
 	for shot: Dictionary in host._combat_light.shots:
 		var art: Dictionary = shot.art
 		var head: Vector2 = shot.head
@@ -386,7 +421,8 @@ static func _draw_projectiles(host: Control, canvas: CanvasItem, cell: Vector2) 
 			var glow := clampf(cell.x * .30, 9.0, 24.0)
 			_draw_ground_patch(canvas, head, Vector2(glow, glow * .85),
 				Color(art.color, emission.y * (.32 if host._motion_enabled else .12)))
-		ProjectileArt.draw_flight(canvas, art, head, direction, cell.x, host._art_clock, origin, host._motion_enabled)
+		var anim_time := float(shot.get("flight_age", host._art_clock))
+		ProjectileArt.draw_flight(canvas, art, head, direction, cell.y, anim_time, origin, host._motion_enabled, pscale)
 
 
 static func _hit_key(host: Control, hit: Dictionary) -> Variant:
@@ -642,10 +678,11 @@ static func _draw_spell_ground(host: Control, cell: Vector2) -> void:
 		_draw_area_impact(host, center, maxf(reach, cell.x * .28), material, color, fade, host._motion_enabled, rotation)
 		if host._motion_enabled:
 			ProjectileArt.draw_breakup(host, art, center, Vector2.RIGHT, clampf(reach * .36, 4.0, 18.0), fade, true)
-		if host._motion_enabled and material in ["fire", "water", "ice", "toxin"] and art.has("impact"):
+		if art.has("impact"):
+			var pscale := ProjectileArt.world_pixel_scale(cell.y)
 			var extent := clampf(reach * .62, cell.x * .28, cell.x * .58)
-			ProjectileArt.draw_frame(host, art, "impact", center - Vector2(0, extent * .15), extent,
-				0.0, 1.0 - fade, host._shake_offset, fade)
+			ProjectileArt.draw_frame(host, art, "impact", center - Vector2(0, cell.y * 0.12), extent,
+				0.0, 1.0 - fade, host._shake_offset, fade, pscale)
 
 
 
@@ -669,15 +706,16 @@ static func _draw_hits(host: Control, canvas: CanvasItem, cell: Vector2) -> void
 		var effect: String = mark.get("melee_effect", "")
 		var tangent: Vector2 = mark.cut if material in ["blade", "claw"] else direction
 		var extent := clampf(cell.x * (0.25 if hit.get("heavy", false) else 0.16), 5.0, 20.0)
+		var pscale := ProjectileArt.world_pixel_scale(cell.y)
 		if host._motion_enabled and float(mark.get("contact_age", 1.0)) < .022 and art.get("style") in ["arrow", "bolt", "spear", "needle", "tracer"]:
-			ProjectileArt.draw_terminal(canvas, art, center, mark.get("approach", direction), cell.x,
-				host._art_clock, host._board_rect().position)
+			ProjectileArt.draw_terminal(canvas, art, center, mark.get("approach", direction), cell.y,
+				host._art_clock, host._board_rect().position, pscale)
 		if not host._motion_enabled or effect not in ["glint", "double", "chop", "spectral", "bash", "punch", "gust", "steam"]:
 			_draw_contact(canvas, center, tangent, material, color, ratio, extent, host._motion_enabled)
 		if host._motion_enabled and not effect.is_empty():
 			_draw_melee_accent(canvas, center, direction, tangent, effect, color, ratio, extent)
 		if not art.is_empty():
-			ProjectileArt.draw_impact(canvas, art, center, extent, ratio, host._motion_enabled, host._board_rect().position, direction)
+			ProjectileArt.draw_impact(canvas, art, center, extent, ratio, host._motion_enabled, host._board_rect().position, direction, pscale)
 
 
 

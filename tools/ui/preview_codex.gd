@@ -54,7 +54,25 @@ func _run() -> void:
 	game.codex_page.open_entry("monsters", "Monsters/Swamp/FungalGiant")
 	await _capture_window(game.management_window, "03-codex-monster-drawer-boss.png")
 
+	# Codex 9.0 Showcase 1: Pullable translucent washi margin slip slid open over right page
+	game.codex_page.detail_margin_slip.set_open(true, false)
+	await _capture_window(game.management_window, "15-codex-v9-margin-slip.png")
+	game.codex_page.detail_margin_slip.set_open(false, false)
+
+	# Codex 9.0 Showcase 2: Brass magnifying loupe picked up and inspecting the Boss at 4x NEAREST
+	game.codex_page.interactive_layer.set_loupe_active(true, false)
+	var stage_ctr: Vector2 = game.codex_page.stage_frame.get_global_rect().get_center() - game.codex_page.global_position
+	game.codex_page.interactive_layer.set_loupe_position(stage_ctr + Vector2(12.0, -8.0))
+	await _capture_window(game.management_window, "16-codex-v9-brass-loupe.png")
+	game.codex_page.interactive_layer.set_loupe_active(false, false)
+
+	# Codex 9.0 Showcase 3: Desk andon lantern toggled off (crisp shoji window daylight)
+	game.codex_page.interactive_layer.toggle_lantern(false)
+	await _capture_window(game.management_window, "17-codex-v9-window-daylight.png")
+	game.codex_page.interactive_layer.toggle_lantern(false)
+
 	game.codex_page.open_entry("monsters", "Monsters/Undead/Banshee")
+	game.codex_page.rubbing_overlay.trigger_rub_burst(Vector2(180.0, 110.0), false)
 	await _capture_window(game.management_window, "04-codex-monster-drawer-unseen.png")
 
 	game.codex_page.close_detail()

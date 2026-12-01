@@ -484,6 +484,51 @@
       ]
     }
   },
+  "wave_stage_005": {
+    "boards": [
+      "camp_road"
+    ],
+    "template": {
+      "desc": "首领决战只有一波，需要 3 名追随者。",
+      "scale": 1.18,
+      "duel": true,
+      "seconds": 45.0,
+      "waves": [
+        {
+          "enemies": [
+            {
+              "class_id": "tank",
+              "cell": [
+                8,
+                3
+              ],
+              "hp": 11.0,
+              "dmg": 0.72,
+              "boss": true
+            },
+            {
+              "class_id": "mage",
+              "cell": [
+                9,
+                2
+              ],
+              "hp": 3.6,
+              "dmg": 0.42
+            },
+            {
+              "class_id": "archer",
+              "cell": [
+                9,
+                5
+              ],
+              "hp": 3.6,
+              "dmg": 0.44
+            }
+          ]
+        }
+      ]
+    }
+  },
   "wave_stage_019": {
     "boards": [
       "layout_oxbow"
@@ -634,7 +679,7 @@
     ],
     "template": {
       "desc": "首领决战只有一波，需要 3 名追随者。",
-      "scale": 1.15,
+      "scale": 1.34,
       "duel": true,
       "seconds": 45.0,
       "waves": [
@@ -679,7 +724,7 @@
     ],
     "template": {
       "desc": "首领决战只有一波，需要 3 名追随者。",
-      "scale": 1.03,
+      "scale": 1.14,
       "duel": true,
       "seconds": 45.0,
       "waves": [
@@ -719,6 +764,51 @@
     }
   },
   "wave_stage_030": {
+    "boards": [
+      "camp_road"
+    ],
+    "template": {
+      "desc": "首领决战只有一波，需要 3 名追随者。",
+      "scale": 1.3,
+      "duel": true,
+      "seconds": 45.0,
+      "waves": [
+        {
+          "enemies": [
+            {
+              "class_id": "tank",
+              "cell": [
+                8,
+                3
+              ],
+              "hp": 11.0,
+              "dmg": 0.72,
+              "boss": true
+            },
+            {
+              "class_id": "mage",
+              "cell": [
+                9,
+                2
+              ],
+              "hp": 3.6,
+              "dmg": 0.42
+            },
+            {
+              "class_id": "archer",
+              "cell": [
+                9,
+                5
+              ],
+              "hp": 3.6,
+              "dmg": 0.44
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "wave_stage_035": {
     "boards": [
       "camp_road"
     ],

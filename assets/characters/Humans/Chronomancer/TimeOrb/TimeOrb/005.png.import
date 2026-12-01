@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b3kefyjmg8w0s"
+path="res://.godot/imported/005.png-2a7eeccc2fbad88e02980855e850a135.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Chronomancer/TimeOrb/TimeOrb/005.png"
+dest_files=["res://.godot/imported/005.png-2a7eeccc2fbad88e02980855e850a135.res"]
+
+[params]
+
+process/fix_alpha_border=true

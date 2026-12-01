@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://36mmla40lspk"
+path="res://.godot/imported/001.png-f4b685973f11b9e856929c0b7ed9a5aa.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/MadChemist/TossLaunch/TossLaunch/001.png"
+dest_files=["res://.godot/imported/001.png-f4b685973f11b9e856929c0b7ed9a5aa.res"]
+
+[params]
+
+process/fix_alpha_border=true

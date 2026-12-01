@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b8xi6huhynnmv"
+path="res://.godot/imported/002.png-385aabd55e270f4df450410b3544bc48.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Skirmisher/SpearImpact/SpearImpact/002.png"
+dest_files=["res://.godot/imported/002.png-385aabd55e270f4df450410b3544bc48.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -75,11 +75,13 @@ animations = [
 {"duration": 1, "texture": ExtResource("tex_28")},
 {"duration": 1, "texture": ExtResource("tex_29")}],
 "loop": true, "name": &"idle", "speed": 8.0},
-{"frames": [{"duration": 0.9, "texture": ExtResource("tex_30")},
-{"duration": 1.1, "texture": ExtResource("tex_31")},
-{"duration": 1.15, "texture": ExtResource("tex_32")},
-{"duration": 0.9, "texture": ExtResource("tex_33")},
-{"duration": 0.95, "texture": ExtResource("tex_34")},
-{"duration": 1, "texture": ExtResource("tex_35")}],
-"loop": false, "name": &"ink", "speed": 10.0}
+{"frames": [{"duration": 0.88, "texture": ExtResource("tex_30")},
+{"duration": 1.18, "texture": ExtResource("tex_31")},
+{"duration": 1.16, "texture": ExtResource("tex_32")},
+{"duration": 0.94, "texture": ExtResource("tex_33")},
+{"duration": 0.88, "texture": ExtResource("tex_34")},
+{"duration": 0.82, "texture": ExtResource("tex_35")}],
+"loop": false,
+"name": &"ink",
+"speed": 10.0}
 ]

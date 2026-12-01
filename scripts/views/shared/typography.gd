@@ -418,7 +418,8 @@ static func apply(control: Control, role: StringName, size_px := 0) -> void:
 	if control is RichTextLabel:
 		control.add_theme_font_override("normal_font", spec.font)
 		control.add_theme_font_size_override("normal_font_size", size)
-		control.add_theme_constant_override("line_separation", spec.line_spacing)
+		var line_sep: int = 0 if control.autowrap_mode == TextServer.AUTOWRAP_OFF else int(spec.line_spacing)
+		control.add_theme_constant_override("line_separation", line_sep)
 		return
 	control.add_theme_font_override("font", spec.font)
 	control.add_theme_font_size_override("font_size", size)

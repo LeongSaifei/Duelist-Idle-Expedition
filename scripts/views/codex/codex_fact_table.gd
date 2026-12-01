@@ -30,7 +30,7 @@ func set_facts(facts: Array, notes: Array = []) -> void:
 		var grid := GridContainer.new()
 		grid.name = "FactGrid"
 		grid.columns = mini(5, facts.size())
-		grid.add_theme_constant_override("h_separation", 16)
+		grid.add_theme_constant_override("h_separation", 8)
 		grid.add_theme_constant_override("v_separation", ROW_GAP)
 		grid.draw.connect(_draw_grid_rules.bind(grid))
 		grid.sort_children.connect(grid.queue_redraw)
@@ -101,8 +101,12 @@ static func scroll_body(page: Control) -> VBoxContainer:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	page.add_child(scroll)
+	var pad := MarginContainer.new()
+	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pad.add_theme_constant_override("margin_right", 24)
+	scroll.add_child(pad)
 	var content := VBoxContainer.new()
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content.add_theme_constant_override("separation", 12)
-	scroll.add_child(content)
+	pad.add_child(content)
 	return content

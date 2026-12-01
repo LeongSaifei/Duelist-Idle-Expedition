@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dxkkol1whgr5e"
+path="res://.godot/imported/003.png-28a2e4911223e13e0ce33e26cc689694.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/BogHag/SporeImpact/SporeImpact/003.png"
+dest_files=["res://.godot/imported/003.png-28a2e4911223e13e0ce33e26cc689694.res"]
+
+[params]
+
+process/fix_alpha_border=true

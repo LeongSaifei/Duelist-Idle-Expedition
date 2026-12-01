@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://r6eu70a7cf1s"
+path="res://.godot/imported/003.png-f87937165cf0d31e825d730a60c995e1.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Bomber/BombLaunch/BombLaunch/003.png"
+dest_files=["res://.godot/imported/003.png-f87937165cf0d31e825d730a60c995e1.res"]
+
+[params]
+
+process/fix_alpha_border=true

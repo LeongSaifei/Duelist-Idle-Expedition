@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bh3ynt0dofda"
+path="res://.godot/imported/002.png-a3bf8338367d3cc6270c6f85660d5b54.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Ballista/Arrow/Arrow_Move/002.png"
+dest_files=["res://.godot/imported/002.png-a3bf8338367d3cc6270c6f85660d5b54.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bifescot1ueov"
+path="res://.godot/imported/001.png-cc3f7b0ea84f91ee2211f6da293a0a10.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Lich/FrostLaunch/FrostLaunch/001.png"
+dest_files=["res://.godot/imported/001.png-cc3f7b0ea84f91ee2211f6da293a0a10.res"]
+
+[params]
+
+process/fix_alpha_border=true

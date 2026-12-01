@@ -381,7 +381,14 @@ static func snapshot(state: Dictionary, claim_reason: Callable = Callable()) -> 
 	var neighbors_out := {}
 	var neighbors_met := 0
 	var camp_lvl := int(state.get("camp", 1))
-	var bond_entries: Dictionary = CampNpcs.ensure_state(state).entries
+	var bonds_block := CampNpcs.ensure_state(state)
+	var bond_entries: Dictionary = bonds_block.entries
+	var ks_owned := CampNpcs.Keepsakes.owned_ids(state)
+	var cur_spouse_id := CampNpcs.Romance.spouse_id(state)
+	var spouse_sum := CampNpcs.Romance.spouse_bonus_summary(state) if not cur_spouse_id.is_empty() else ""
+	var inv_raw: Variant = state.get("inventory", {})
+	var inv_disc: Array = (inv_raw as Dictionary).get("discovered", []) if inv_raw is Dictionary and (inv_raw as Dictionary).get("discovered") is Array else []
+	var inv_items: Dictionary = (inv_raw as Dictionary).get("items", {}) if inv_raw is Dictionary and (inv_raw as Dictionary).get("items") is Dictionary else {}
 	for entry in CampNpcs.NPCS:
 		var id := String(entry.id)
 		var saved: Dictionary = codex.neighbors.get(id, {})
@@ -392,6 +399,13 @@ static func snapshot(state: Dictionary, claim_reason: Callable = Callable()) -> 
 		var met := recorded or bool(bond_row.get("met", false))
 		var pts := int(bond_row.get("bond", 0))
 		var lvl := CampNpcs.bond_level_for(pts)
+		var ks := CampNpcs.Keepsakes.keepsake_of_npc(id)
+		var ks_id := String(ks.get("id", ""))
+		var sig_id := CampNpcs.Trinkets.signature_id_for(id)
+		var sig_def := CampNpcs.Trinkets.signature_def_for(id)
+		var rom_ok := CampNpcs.Romance.is_romanceable(id)
+		var rom_val := clampi(int(bond_row.get("romance", 0)), 0, CampNpcs.Romance.MAX_ROMANCE) if rom_ok else 0
+		var is_sp := (cur_spouse_id == id)
 		neighbors_out[id] = {
 			"met": met,
 			"playable": true,
@@ -403,6 +417,15 @@ static func snapshot(state: Dictionary, claim_reason: Callable = Callable()) -> 
 			"talks": int(bond_row.get("talks", 0)),
 			"gifts": int(bond_row.get("gifts", 0)),
 			"stories": int(bond_row.get("stories", 0)),
+			"keepsake_name": String(ks.get("name", "")),
+			"keepsake_claimed": not ks_id.is_empty() and ks_owned.has(ks_id),
+			"signature_trinket_name": String(sig_def.get("name", "")),
+			"signature_trinket_owned": not sig_id.is_empty() and (inv_disc.has(sig_id) or int(inv_items.get(sig_id, 0)) > 0),
+			"romanceable": rom_ok,
+			"romance": rom_val,
+			"romance_title": CampNpcs.Romance.romance_title(rom_val, is_sp) if rom_ok else "",
+			"is_spouse": is_sp,
+			"spouse_bonus_summary": spouse_sum if is_sp else "",
 		}
 	var milestones := _milestone_rows(state, codex.claimed_milestones, {
 		"monsters_defeated": monsters_defeated, "humans_recruited": humans_recruited, "neighbors_met": neighbors_met,

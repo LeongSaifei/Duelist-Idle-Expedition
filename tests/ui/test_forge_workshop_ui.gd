@@ -144,14 +144,13 @@ func run(tree: SceneTree, check: Callable) -> void:
 	await tree.process_frame
 	check.call(ui.pages.forge.salvage_btn.text == "确认熔毁？",
 		"forge ui: salvage button arms 2-step confirmation before destroying inscription")
-	check.call(forge.salvage_btn.get_theme_stylebox("normal").kind == forge.primary_seal_btn.get_theme_stylebox("normal").kind
-		and forge.salvage_btn.get_theme_font_size("font_size") == forge.primary_seal_btn.get_theme_font_size("font_size")
-		and forge.salvage_btn.size.y == forge.primary_seal_btn.size.y,
-		"forge ui: salvage confirmation matches the refine seal")
+	check.call(ui.pages.forge.anvil_table.visible and ui.pages.forge.anvil_table.is_salvage_armed(),
+		"forge ui: anvil close-up hearth enters armed crimson salvage state")
 
 	forge._selected_recipe_id = "farshot"
-	var rack_grid: GridContainer = forge.body_host.get_child(0).get_child(0).get_child(0)
-	rack_grid.get_child(-1).pressed.emit()
+	var add_peg := forge.anvil_table.find_child("ForgeNewStampPeg", true, false) as Button
+	check.call(add_peg != null, "forge ui: anvil rack exposes trailing + forging stamp peg")
+	add_peg.pressed.emit()
 	var dust_needed := int(model.snapshot().forge.recipes.filter(func(recipe): return recipe.id == "farshot")[0].cost.mats.dust)
 	model.state.materials.dust = dust_needed - 1
 	model.changed.emit()
@@ -163,11 +162,8 @@ func run(tree: SceneTree, check: Callable) -> void:
 		and forge.inscription_costs.get_child(0).tooltip_text.is_empty()
 		and forge.inscription_costs.get_child(1).tooltip_text.is_empty(),
 		"forge ui: only the deficient inscription material shows a red amount and shortage tooltip")
-	var close_button := forge.drawer_box.find_child("CloseDrawer", true, false) as Button
-	check.call(close_button.get_parent() == forge.drawer_gold_lbl.get_parent().get_parent()
-		and close_button.get_index() == 1 and close_button.get_parent().get_child_count() == 2
-		and forge.body_host.get_child(0) is PanelContainer,
-		"forge ui: recipe tray follows the header and the balance sits next to close")
+	check.call(forge.back_to_camp_btn.text == "‹ 工坊" and forge.top_right_bar.visible and forge.eave_bar.visible,
+		"forge ui: close-up mode toggles top-left return pass, receding eave plaques and quiet purse")
 	model.state.materials.dust = dust_needed
 	model.changed.emit()
 	await tree.process_frame
@@ -175,7 +171,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(not forge.primary_seal_btn.disabled and not dust_price.text.contains("[color=")
 		and dust_price.tooltip_text.is_empty(), "forge ui: sufficient materials clear the shortage state")
 	check.call(forge.handle_escape() and forge._ins_tab == 0 and forge.is_drawer_open(),
-		"forge ui: Escape opens the existing rack")
+		"forge ui: Escape returns from craft patterns to the existing rack")
 
 	ui.pages.forge.forge_action_requested.emit("forge_equip_inscription", "%d@knight" % uid)
 	await tree.process_frame
@@ -214,7 +210,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(not ui.pages.forge.stage.motion_enabled and ui.pages.forge._drawer_tween == null and ui.pages.forge._folio_tween == null,
 		"forge ui: reduced motion disables forge stage animations and settles all active tweens")
 
-	await _check_folio_height(tree, forge, check)
+	await _check_closeup_tables(tree, forge, check)
 
 	# 8. 契约、音效路由与防双响回归验证
 	var snap_errors := ForgeContract.validate_snapshot(model.snapshot().forge)
@@ -234,42 +230,90 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(all_custom_audio, "forge audio: all forge buttons declare ui_custom_audio to prevent double-firing")
 	ui.ui_audio.clear_requested_log()
 	ui.pages.forge.stage.feedback_audio_requested.emit("hall_hover")
-	ui.pages.forge.sound_requested.emit("furnace_bellows")
-	ui.pages.forge.sound_requested.emit("oil_brew")
-	ui.pages.forge.sound_requested.emit("anvil_tink")
+	ui.pages.forge.sound_requested.emit("bellows_draw")
+	ui.pages.forge.sound_requested.emit("molten_pour")
+	ui.pages.forge.sound_requested.emit("quench_hiss")
+	ui.pages.forge.sound_requested.emit("cork_pop")
+	ui.pages.forge.sound_requested.emit("oil_pour")
 	check.call(
 		"hall_hover" in ui.ui_audio.recent_requested_kinds
-		and "furnace_bellows" in ui.ui_audio.recent_requested_kinds
-		and "oil_brew" in ui.ui_audio.recent_requested_kinds
-		and "anvil_tink" in ui.ui_audio.recent_requested_kinds,
-		"forge audio: bespoke smithy Foley routes cleanly through UiAudio.play_forge")
+		and "bellows_draw" in ui.ui_audio.recent_requested_kinds
+		and "molten_pour" in ui.ui_audio.recent_requested_kinds
+		and "quench_hiss" in ui.ui_audio.recent_requested_kinds
+		and "cork_pop" in ui.ui_audio.recent_requested_kinds
+		and "oil_pour" in ui.ui_audio.recent_requested_kinds,
+		"forge audio: bespoke smithy & tabletop Foley routes cleanly through UiAudio.play_forge")
 
 	ctrl.dispose()
 	ui.queue_free()
 	await tree.process_frame
 
-func _check_folio_height(tree: SceneTree, forge: Control, check: Callable) -> void:
-	forge.open_station("smelt")
-	for frame in 5:
+func _check_closeup_tables(tree: SceneTree, forge: Control, check: Callable) -> void:
+	# Verify all 4 dedicated physical craft tabletops switch cleanly, stay mutually exclusive, and sync ambient station.
+	var pairs := [
+		["smelt", forge.smelt_table],
+		["inscriptions", forge.anvil_table],
+		["doctrines", forge.scroll_table],
+		["oils", forge.cauldron_table],
+	]
+	for p in pairs:
+		var st_key: String = p[0]
+		var tbl: Control = p[1]
+		forge.open_station(st_key)
 		await tree.process_frame
-	var quote: String = forge.ledge_cost.source_text
-	var compact_height: float = forge.drawer_box.size.y
-	forge.ledge_cost.set_description((quote + "\n").repeat(4) + quote)
-	for frame in 5:
-		await tree.process_frame
-	check.call(forge.drawer_box.size.y > compact_height,
-		"forge ui: the folio grows when the price text occupies more lines")
-	forge.ledge_cost.set_description(quote)
-	for frame in 5:
-		await tree.process_frame
-	check.call(is_equal_approx(forge.drawer_box.size.y, compact_height),
-		"forge ui: the folio shrinks again after the price text changes")
-	forge.open_station("doctrines")
-	for frame in 5:
-		await tree.process_frame
+		check.call(tbl.visible and forge.closeup_host.visible, "forge close-up: activates dedicated tabletop for " + st_key)
+		for other in pairs:
+			if other[0] != st_key:
+				check.call(not (other[1] as Control).visible, "forge close-up: hides inactive tabletop %s while on %s" % [other[0], st_key])
 	forge.close_drawer()
-	forge.open_station("smelt")
-	for frame in 5:
-		await tree.process_frame
-	check.call(is_equal_approx(forge.drawer_box.size.y, compact_height),
-		"forge ui: reopening the smelter does not keep the previous station height")
+	await tree.process_frame
+	check.call(not forge.closeup_host.visible and forge.back_to_camp_btn.text == "‹ 庭院",
+		"forge close-up: closing zooms back to panoramic workshop and restores courtyard return pass")
+
+	# Verify 50-hero late-game crest rail paging + expandable Washi Roster Book filtering & Esc dismissal.
+	forge.open_station("inscriptions")
+	await tree.process_frame
+	var fake_targets: Array = []
+	var jobs := ["warden", "spear", "blade", "ranger", "shadow", "mystic"]
+	for i in range(50):
+		fake_targets.append({
+			"id": "hero_%02d" % i,
+			"name": "武士%02d" % (i + 1),
+			"job": jobs[i % jobs.size()],
+			"level": 10 + (i % 40),
+			"gear": 5,
+			"team": 0 if i < 5 else (1 if i < 10 else -1),
+			"locked": false,
+			"inscription_uid": 0,
+			"inscription_label": "",
+		})
+	var anvil: ForgeAnvilTable = forge.anvil_table
+	anvil.set_equip_targets_preview(fake_targets)
+	await tree.process_frame
+	var st0 := anvil.get_crest_rail_state()
+	check.call(int(st0.visible_count) == anvil.RAIL_PAGE_SIZE and String(st0.page_text) == "1 / 9",
+		"forge 50-hero: crest rail pages cleanly at 6 plaques/page across 50 heroes")
+	check.call(bool(st0.roster_book_visible),
+		"forge 50-hero: exposes Roster Book clasp when roster exceeds 6 heroes")
+	anvil.open_roster_book()
+	await tree.process_frame
+	check.call(anvil.is_roster_book_open() and int(anvil.get_crest_rail_state().book_grid_count) == 50,
+		"forge 50-hero: Washi Roster Book renders all 50 heroes in 5-column grid")
+	anvil.set_roster_book_filter("team0")
+	check.call(int(anvil.get_crest_rail_state().book_grid_count) == 5,
+		"forge 50-hero: squad filter narrows Roster Book to Team 1 (5 heroes)")
+	anvil.set_roster_book_filter("all", "", "武士48")
+	check.call(int(anvil.get_crest_rail_state().book_grid_count) == 1,
+		"forge 50-hero: live search pinpoints a single hero out of 50")
+	var search_input := anvil.find_child("RosterBookSearch", true, false) as LineEdit
+	if search_input != null:
+		search_input.grab_focus()
+		var q_ev := InputEventKey.new()
+		q_ev.keycode = KEY_Q
+		q_ev.pressed = true
+		check.call(not forge.handle_shortcut(q_ev, search_input.get_viewport()),
+			"forge 50-hero: typing Q/E inside Roster Book search never hijacks station switching")
+	check.call(forge.handle_escape() and not anvil.is_roster_book_open() and forge.is_drawer_open(),
+		"forge 50-hero: Escape closes Roster Book first while staying on Anvil close-up")
+	anvil.set_roster_book_filter("all")
+	forge.close_drawer()

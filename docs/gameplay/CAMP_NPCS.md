@@ -5,7 +5,7 @@
 营地 NPC 系统采用 **「桌面活态生态 × 全建筑漫游 × 36 位具名邻里情谊与信物」** 一体化架构，所有跨层常量、动作协议与快照校验统一收口于契约真相源 [`scripts/contracts/camp_npc_contract.gd`](../../scripts/contracts/camp_npc_contract.gd)：
 
 1. **桌面活态小人表现层（`scripts/views/camp/camp_villagers.gd`）**：在桌面营地条（`CampDock`）运行像素城镇生态，覆盖男女老少四类人群、16 种服饰与四季/天气/风力/气温/昼夜/节庆/天象行为响应，与 36 位具名邻里 1:1 映射，并支持无遮挡悬停微回应与点击寻人。
-2. **具名邻里与情谊玩法层（`scripts/models/camp_npcs.gd`、`camp_npc_roster_ext.gd`、`camp_npc_keepsakes.gd`）**：围绕 **36 位**有名有姓的营地邻里与村落宠物（5 档营地阶梯解锁 `Lv.1 [20] → Lv.6 [+4] → Lv.12 [+4] → Lv.21 [+4] → Lv.30 [+4]`），提供情谊等级（Lv.0–Lv.5）、每日茶兴（默认 6 盏，可借信物升至 8 盏）、14 项互动动作、16 对活态社交与双人茶话评理、四大派系 Lv.3 差异化常驻赋能、每日择一送行御守、**36 件 Lv.5 满级亲赠挚友信物**（收录常驻光环 + 最多 3 件随身佩带特技）、全 9 处建筑场所（含锻造坊与商铺专属驻场交互）零分身漫游与三进实景障子茶亭、双段迎新入场演出及图鉴 **「邻里卷」**（36 条完整收录）。
+2. **具名邻里、小物、情缘与节日玩法层（`scripts/models/camp_npcs.gd`、`camp_npc_roster_ext.gd`、`camp_npc_keepsakes.gd`、`camp_npc_trinkets.gd`、`camp_npc_romance.gd`、`camp_npc_festivals.gd`）**：围绕 **36 位**有名有姓的营地邻里与村落宠物（5 档营地阶梯解锁 `Lv.1 [20] → Lv.6 [+4] → Lv.12 [+4] → Lv.21 [+4] → Lv.30 [+4]`），提供情谊等级（Lv.0–Lv.5）、每日茶兴（默认 6 盏，可借信物升至 8 盏）、20 项互动动作（含全 36 人专属「结伴同游」与 12 大节庆 0 茶兴专属互动）、22 对活态社交与双人茶话评理（覆盖全 36 人）、四大派系 Lv.3 差异化常驻赋能、每日择一送行御守、**54 件闲趣小物与节庆限定物品**（36 签名 + 6 可陈设稀有珍品 + 12 节庆限定）、21 位适龄邻里情缘约会与和风祝言成婚、**36 件 Lv.5 满级亲赠挚友信物**（收录常驻光环 + 最多 3 件随身佩带特技）、全 9 处建筑场所（含锻造坊与商铺专属驻场交互）零分身漫游与三进实景障子茶亭、双段迎新入场演出及图鉴 **「邻里卷」**（36 条完整收录）。
 
 ---
 
@@ -39,15 +39,15 @@ flowchart LR
 
 | 层级 | 文件路径 | 职责 |
 | --- | --- | --- |
-| 契约 | `scripts/contracts/camp_npc_contract.gd` | 唯一契约真相源：动作 ID、14 动词、9 场所（含 `forge / shop`）、3 进茶亭、14 件实体器物枚举、payload 拼装器及 `validate_snapshot()` 校验器 |
-| 模型 | `scripts/models/camp_npcs.gd`、`scripts/models/camp_npc_roster_ext.gd` | 36 位具名 NPC 与宠物静态目录（精炼和风短句对白）、5 档阶梯解锁、四时辰作息与零跨场景分身调度、夜间安眠/叫醒、16 对社交关系与双人评理（覆盖 28 人）、4 派系 Lv.3 赋能、4 系送行御守、12 节庆与 17 天气/5 天象绘马、逐档迎新队列追踪 |
-| 模型 | `scripts/models/camp_npc_keepsakes.gd` | 36 件 Lv.5 挚友信物目录（ID / NPC 双索引 O(1) 查询）、领取/佩带查询、`total_bonuses(state)` 双层轻松挂机/生活品质加成汇总（带软上限）与 `active_bonus_summary(state)` 生效摘要格式化 |
+| 契约 | `scripts/contracts/camp_npc_contract.gd` | 唯一契约真相源：动作 ID、20 动词（含 `stroll / festival / date / marry / divorce / spouse_gift`）、9 场所（含 `forge / shop`）、3 进茶亭、19 件实体器物枚举、payload 拼装器及 `validate_snapshot()` 校验器 |
+| 模型 | `scripts/models/camp_npcs.gd`、`scripts/models/camp_npc_roster_ext.gd` | 36 位具名 NPC 与宠物静态目录（精炼和风短句对白与个性化按钮短称）、5 档阶梯解锁、四时辰作息与零跨场景分身调度、夜间安眠/叫醒、22 对社交关系与双人评理（覆盖全 36 人）、4 派系 Lv.3 赋能、4 系送行御守、12 节庆与 17 天气/5 天象绘马、统一行囊送礼排序（`owned_bag_gifts`）、逐档迎新队列追踪 |
+| 模型 | `scripts/models/camp_npc_keepsakes.gd`、`camp_npc_trinkets.gd`、`camp_npc_romance.gd`、`camp_npc_festivals.gd` | 36 件 Lv.5 挚友信物双层加成；54 件闲趣小物与节庆限定物品掉落/转赠/铃子点评（接入 `CacheRegistry`）；21 位适龄邻里心动约会、成婚祝言与三派伴侣双人羁绊；12 大节庆 0 茶兴专属互动（名称实时读自 `Glossary.OCCASIONS`）与全 36 位邻里「结伴同游」库 |
 | 模型 | `scripts/models/camp_npc_lines.gd` | 情谊三档问候 + 复聊轻逗（36 × 5 句）与营中大事派系贺词（4 × 4 句），全部 ≤16 字、零括号旁白 |
-| 互动执行 | `scripts/models/actions/npc_actions.gd`、`scripts/models/neighbor_interaction.gd` | 动作层校验 `npc_interact`，通过后分别处理围炉煮茶、双人评理或单人互动。单人互动在回写情谊与图鉴后通知界面刷新。 |
-| 模型 | `scripts/models/game_model.gd`、`scripts/models/bag_shop.gd` | 处理茶兴、资材和信物佩卸，将派系、御守与信物加成接入营产、强化、远征、沙漏与商铺 |
-| 模型/存档 | `scripts/models/codex.gd`、`scripts/models/achievements.gd`、`scripts/services/save_validation/neighbors.gd` | 图鉴「邻里卷」36 条收录与 5 档里程碑；4 项邻里成就；`npc_bonds`（含 `keepsakes`、`equipped_keepsakes`、`dilemmas_done`、`seen_pairs`、`charm_npc_id`、`welcomed_tiers`）白名单防篡改校验与旧档平滑迁移 |
-| 视图（像素画与器物） | `scripts/views/camp/camp_npc_sprites.gd`、`camp_npc_portrait.gd`、`camp_tea_artifacts.gd`、`camp_tea_artifact_btn.gd`、`camp_npc_keepsake_icons.gd` | 36 位 `28×36`（猫犬 `28×26`）四态立绘 + 12 节庆头饰；14 件非矩形物理器物与代价签绘制；36 枚 `32×32` 挚友信物像素图标（接入主工作区 `ItemIcons`） |
-| 视图（交互与演出） | `scripts/views/camp/camp_npc_quick_menu.gd`、`camp_npc_dilemma_tray.gd`、`camp_welcome_ceremony.gd` | 全建筑就地悬浮小茶托、双人茶话轻抉择暗胡桃木托盘、本阵升级首次归庭非阻塞迎新入场动画与「新邻入营帖」 |
+| 互动执行 | `scripts/models/actions/npc_actions.gd`、`scripts/models/neighbor_interaction.gd` | 动作层校验 `npc_interact`，通过后分别处理围炉煮茶（含节庆茶宴升级）、双人评理或单人互动（含同游、节庆、约会、成婚、解缘、伴侣手作）。单人互动在回写情谊、心动、小物与图鉴后通知界面刷新 |
+| 模型 | `scripts/models/game_model.gd`、`scripts/models/bag_shop.gd`、`scripts/models/bag_item_use.gd`、`scripts/models/shop_transactions.gd` | 处理茶兴、资材、信物佩卸、小物转赠与一键留一寄售（`shop_sell_trinkets_all`），将派系、御守、信物、床之间共鸣与伴侣羁绊接入营产、强化、远征、沙漏与商铺 |
+| 模型/存档 | `scripts/models/codex.gd`、`scripts/models/achievements.gd`、`scripts/services/save_validation/neighbors.gd` | 图鉴「邻里卷」36 条收录与 5 档里程碑；4 项邻里成就；`npc_bonds`（含 `keepsakes`、`equipped_keepsakes`、`dilemmas_done`、`seen_pairs`、`charm_npc_id`、`welcomed_tiers`、`spouse_id`、`married_day`、`divorce_day`、`festival_item_day` 及单人 `romance / date_day / spouse_gift_day / stroll_day / festival_day / festival_last / trinkets_given`）白名单防篡改校验与旧档平滑迁移 |
+| 视图（像素画与器物） | `scripts/views/camp/camp_npc_sprites.gd`、`camp_npc_portrait.gd`、`camp_tea_artifacts.gd`、`camp_tea_artifact_btn.gd`、`assets/icons/keepsakes/keepsake_icons.gd`、`assets/icons/items/trinket_icons.gd` | 36 位 `28×36`（猫犬 `28×26`）四态立绘 + 12 节庆头饰；19 件非矩形物理器物（含动态着色 `festival_lantern`、`stroll_parasol`、`romance_fan`、`red_knot`、`spouse_box`）与代价签绘制；36 枚挚友信物 + 55 枚小物/节庆物品/同心结 `32×32` 像素图标（均经 `assets/icons/*/provider.json` 正式登记） |
+| 视图（交互与演出） | `scripts/views/camp/camp_npc_quick_menu.gd`、`camp_npc_dilemma_tray.gd`、`camp_npc_date_tray.gd`、`camp_wedding_ceremony.gd`、`camp_welcome_ceremony.gd` | 全建筑就地悬浮小茶托（含节庆提灯与送礼小物）、双人茶话轻抉择托盘、三选一约会折帖、营地祝言成婚演出与本阵升级非阻塞迎新演出 |
 | 视图（三进茶亭与全场景） | `scripts/views/camp/camp_neighbors_art.gd`、`camp_neighbors_stage.gd`、`camp_neighbor_dossier.gd`、`camp_npc_panel.gd`、`camp_courtyard_neighbors.gd`、`camp_venue_neighbors.gd`、`camp_villagers.gd` | 三进专属 `560×350` 茶亭画卷 + 线性实景障子拉门（凹刻青铜引手、悬停微开与 0.25s 合拉转场）、底部素面漆木茶案器物台、全 6 处建筑实时漫游邻里与桌面小人映射 |
 | 视图（跨页联动） | `scripts/views/expedition/expedition_page.gd`、`codex_page.gd`、`bag_page.gd`（主工作区） | 远征页右上角随风微摆送行御守；图鉴邻里卷「邻里羁绊」与「挚友信物」状态；行囊「信物」专属分类与 3 格「随身佩带」暗胡桃木条 |
 | 美术与测试 | `assets/icons/achievements/npc_*.png`、`tests/ui/test_camp_npcs.gd` | 4 枚 96×96 邻里成就徽章；全链路模型、契约、UI、信物与存档防篡改自动化回归 |
@@ -112,36 +112,42 @@ flowchart LR
 | 等级 | 累计情谊 | 称号 | 解锁内容 |
 | --- | --- | --- | --- |
 | Lv.0 | 0 | 初见 | 首次互动即结识并收录进图鉴「邻里卷」；问候为「生疏」语气 |
-| Lv.1 | 20 | 初识 | 开放 **对酌（`toast`）** |
+| Lv.1 | 20 | 初识 | 开放 **结伴同游（`stroll`）** 与 **对酌（`toast`）** |
 | Lv.2 | 50 | 熟络 | 开放 **请教（`lesson`）**；问候切为「熟络」语气 |
-| Lv.3 | 100 | 知交 | 解锁深层 **知交手记**；计入 **四大派系常驻赋能**；开放每日择一 **送行御守（`charm`）**；双宠物达 Lv.3 解锁秘闻「猫狗双全」 |
-| Lv.4 | 180 | 莫逆 | 耗茶兴的 **场所互动 / 雅玩 / 对酌 / 请教 / 共赏回礼翻倍**（`GENEROUS_REWARD_MULT = 2`，不含心愿、托付与问候小礼）；问候切为「挚友」语气 |
+| Lv.3 | 100 | 知交 | 解锁深层 **知交手记**；计入 **四大派系常驻赋能**；开放每日择一 **送行御守（`charm`）**；21 位适龄邻里开放 **相约小叙（`date`）** 与心动培养；双宠物达 Lv.3 解锁秘闻「猫狗双全」 |
+| Lv.4 | 180 | 莫逆 | 耗茶兴的 **场所互动 / 雅玩 / 同游 / 对酌 / 请教 / 共赏及节庆回礼翻倍**（`GENEROUS_REWARD_MULT = 2`，不含心愿、托付与问候小礼）；适龄邻里心动满 100 且备妥「同心红线结」可 **结为伴侣（`marry`）**；问候切为「挚友」语气 |
 | Lv.5 | 300 | 挚友 | 解锁成就 **铁瓷**；开放该邻里专属 **0 代价桐木礼匣亲赠信物（`keepsake`）** |
 
-> 未达等级的对酌 / 请教器物在茶案与小茶托上**静默隐藏**（`curated_extra_verbs(..., bond_level)`），模型层 `availability()` 同样拒绝（`需「初识」后方可对酌` / `需「熟络」后方可请教`）。
+> 未达等级的同游 / 对酌 / 请教器物在茶案与小茶托上**静默隐藏**（`curated_extra_verbs(..., bond_level)`），模型层 `availability()` 同样拒绝。
 
-### 4.2 全部 14 项互动动作与 14 件非矩形物理器物
+### 4.2 全部 20 项互动动作与 19 件非矩形物理器物
 
-所有互动统一经 `GameModel.execute("npc_interact", payload)` 校验执行，以**营历日（`journey_day()`，现实 20 分钟 = 1 日）**与 **每日茶兴（默认 `6` 盏，信物加成最高 `8` 盏）**控制节律：
+所有互动统一经 `GameModel.execute("npc_interact", payload)` 校验执行（行囊直赠礼盒/转赠小物由视图层 `bag_gift:<item_id>` 转发至 `bag_use` `<item_id>@<npc_id>`），以**营历日（`journey_day()`，现实 20 分钟 = 1 日）**与 **每日茶兴（默认 `6` 盏，信物加成最高 `8` 盏）**控制节律：
 
 | 动作 `verb` | 物理器物（`CampTeaArtifacts`） | 情谊变化 | 代价与营历日限制 | 玩法效果与反馈 |
 | --- | --- | --- | --- | --- |
-| `greet`（兼容旧 `talk`） | `seal_hanko` → `teacup_poke` | +10 / 复聊 +0 | 首次耗 **1 茶兴**（每人每日 1 次）；复聊 **0 代价** | 每日全营前 3 次附小额回礼；计满后切为青瓷茶碗随时 0 代价轻逗 |
+| `festival:<occasion_id>` | `festival_lantern`（12 节动态配色） | +24（伴侣 +34） | **0 茶兴**，仅 12 节庆日显现，每人每日 1 次 | 茶案与小茶托双端置顶常驻；每日首庆或伴侣共庆**必得当令节日专属物品**（其余 35% 概率），附伴侣/孩童/僧侣/雅席分人群节庆对白；显现时自动折叠重复的 `occasion:` 绘马 |
+| `greet`（兼容旧 `talk`） | `seal_hanko` → `teacup_poke` | +10 / 复聊 +0 | 首次耗 **1 茶兴**（每人每日 1 次）；复聊 **0 代价** | 按人设展示专属短称；每日全营前 3 次附小额回礼；计满后切为青瓷茶碗随时 0 代价轻逗 |
 | `play` | `omikuji_box` | +12 ~ +16 | 耗 **1 茶兴**，每人每日 1 次 | 角色专属茶亭雅玩小戏，确定性吉签/绝技评价与回礼 |
 | `gift` | `furoshiki_bundle` | +20 / 心愿 +35 | **仅耗物资（0 茶兴）**，每人每日 1 次 | 每日随机 2 位高亮「今日心愿」（赤红锦缎 + 金熨斗折纸角），命中附心愿回礼 |
+| `stroll` | `stroll_parasol` | +18（适龄 Lv.3+ 心动 +6） | 需 **Lv.1**；耗 **1 茶兴**、**0 物资**，每人每日 1 次 | 全 36 位邻里专属结伴同游短称与景致台词，偶得资源并显著提升小物掉落率 |
 | `favor` | `favor_scroll` | +22 | **仅耗换物物资（0 茶兴）**，每日随机 2 位发布，每人每日 1 次 | 以富余金/木置换铁锭、星尘、兽皮、琥珀、灵灰等紧缺料 |
-| `toast` | `sake_cup` | +16 ~ +24 | 需 **Lv.1**；耗 **1 茶兴 + 金币 ×12~18**，每人每日 1 次 | 按身份差异化（对酌小饮 / 烹茶夜话 / 共饮甜茶 / 赏小零嘴）并附稀有回礼 |
+| `toast` | `sake_cup` | +16 ~ +24 | 需 **Lv.1**；耗 **1 茶兴 + 金币 ×12~18**，每人每日 1 次 | 按身份差异化（炙铁小酌 / 喂小鱼干 / 廊下花茶等）并附稀有回礼 |
 | `lesson` | `craft_lesson` | +15 ~ +25 | 需 **Lv.2**；耗 **1 茶兴 + 轻物资**，每人每日 1 次 | 请教淬火/木艺/辨草/道场/驯宠/古策，有几率顿悟暴击返还锻造料 |
 | `rumor` | `rumor_fan` | +8 | **仅耗金币 ×16（0 茶兴）**，全营每日上限 `3` 次（信物可至 `5` 次） | 揭示今日未完成心愿、小托付或下档扩建远客风声 |
 | `charm` | `omamori_charm` | +6 | 耗 **1 茶兴**；需 Lv.3+「知交」，**全营每日择一 1 次** | 赐予对应派系送行御守，当日悬于「远征」页右上角实时生效，领毕全营隐去 |
 | `keepsake` | `keepsake_box` | +0 | **0 代价**（无代价签）；需 Lv.5「挚友」，**每人限 1 次** | 亲赠该邻里专属 `32×32` 挚友信物收入行囊「信物」栏位，零弹窗静谧收匣 |
+| `date:<0\|1\|2>` | `romance_fan` | +4 ~ +12（心动 +3 ~ +22） | 需适龄且 **Lv.3+**；耗 **1 茶兴**，每人每日 1 次 | 打开 `CampNpcDateTray` 三选一情境折帖，按默契程度提升心动值 |
+| `marry` | `red_knot` | +30 | 需适龄 **Lv.4+**、心动 100、无现任伴侣、耗 **同心红线结 ×1** | 触发 `CampWeddingCeremony` 祝言成婚演出，激活三派伴侣双人羁绊 |
+| `spouse_gift` | `spouse_box` | +10 | **0 茶兴**；仅当前伴侣每日 1 次 | 领取伴侣专属暖心手作金木与每日密语 |
+| `divorce` | 详情/动作触发 | +0 | 仅当前伴侣可和平解除 | 重置伴侣槽并保留往日情谊，心动回落至 `45` |
 | `moment:<key>` | `ema_plaque` | +18 | 耗 **1 茶兴**；仅当实时节庆/天象/天气契合时显现，每人每日 1 次 | 触发 12 节庆 / 17 天气 / 5 天象专属手绘绘马与应景回礼 |
 | `venue:<venue_id>` | `seal_hanko` → `teacup_poke` | +14（庭院 +12）/ 复聊 +0 | 首次耗 **1 茶兴**（每人每日 1 次），复聊 **0 代价** | 在全 6 处实时建筑触发场所专属动作、台词与物资回礼 |
 | `wake` | `wake_bell` | **−5**（下限 0） | **0 茶兴**，仅深夜安眠时显现 | 叫醒安眠邻里并触发抱怨短句 |
-| `all@tea_party` | `brazier_kettle` | 全员 +6 | 耗 **2 茶兴 + 木材 ×10**（信物最低 −6 降至 ×4），全营每日 1 次 | 全廊所有已解锁邻里同步雀跃干盏，一次性群增情谊 |
+| `all@tea_party` | `brazier_kettle` | 全员 +6（节庆日 1.5×） | 耗 **2 茶兴 + 木材 ×10**（信物最低 −6 降至 ×4），全营每日 1 次 | 全廊已解锁邻里同步雀跃干盏；节庆日自动升格为「新年茶宴 / 花见茶宴 / …」并额外必得 1 件当令节日物品 |
 | `all@dilemma:<pair_id>:<a\|b>` | 桧木评理签（`CampNpcDilemmaTray`） | 支持方 +22 / 另方 −3 | 耗 **1 茶兴**；全营每日上限 `2` 次（信物可至 `3` 次） | 同场社交对之间浮现朱金「议」字木印；支持方赠厚礼并永久解锁图鉴「邻里羁绊」 |
 
-> 第 14 件常驻 0 代价器物 `codex_book`（线装《邻里卷》小册）在 `CampNeighborDossier` 与 `CampNpcQuickMenu` 中一键直达图鉴。
+> 第 19 件常驻 0 代价器物 `codex_book`（线装《邻里卷》小册）在 `CampNeighborDossier` 与 `CampNpcQuickMenu` 中一键直达图鉴；另当玩家行囊持有可赠礼盒/闲趣小物时，茶案与小茶托均复用 `CampNpcs.owned_bag_gifts()` 浮现「送礼小物」入口（按 `★佳节 > ★合拍 > 节庆 > 常规` 排序并保护已锁/独件陈设品）。
 
 ### 4.3 `execute("npc_interact", ...)` 返回协议
 
@@ -170,6 +176,16 @@ flowchart LR
 	"partner_delta": int,      # 仅 dilemma：另一方情谊变化（-3..0）
 	"partner_line": String,    # 仅 dilemma：另一方委屈短句
 	"guests": Array[String],   # 仅 tea_party：全体受惠邻里 ID
+	"festival_id": String,     # 仅节庆 tea_party：当令节庆 ID
+	"festival_item_id": String,# 仅节庆 tea_party：获赠节日物品 ID
+	"festival_item_name": String,
+	"romance_delta": int,      # 本次心动增减（仅适龄邻里）
+	"romance": int,            # 更新后心动值 0..100
+	"trinket_id": String,      # 顺手获赠的小物或节日物品 ID（无则为空）
+	"trinket_name": String,    # 获赠小物正式名
+	"trinket_is_new": bool,    # 是否首次收录该小物
+	"married_now": bool,       # 本次是否成婚（驱动 CampWeddingCeremony）
+	"divorced_now": bool,      # 本次是否和平解缘
 	"line_day": int,           # 择句用营历日
 	"line_index": int,         # 复聊轻逗轮换序号（累计 talks）
 	"news_kind": String,       # 当日首次问候命中的营中大事（expedition / duel / recruit / camp），否则为空
@@ -196,7 +212,7 @@ flowchart LR
 
 ## 5. 活态社交网、派系赋能与送行御守（NPC 2.0）
 
-- **16 对具名关系（`CampNpcRosterExt.SOCIAL_PAIRS`，覆盖 28 位邻里）**：源藏↔新太（师徒）、宗安↔康太（爷孙）、铃子↔蜜柑（主宠）、雷藏↔健司（同袍）、枫↔秋音（同门）、豆太↔康太（玩伴）、五郎↔春奈（同僚）、小麦↔铁造（巡夜）、萤↔铃子（茶友）、玄海↔枫（知音）、佐江↔千鹤（药师师徒）、彻↔新太（炉坊同门）、岩吉↔良太（拳缘）、与平↔雪乃（雪友）、虎之助↔景胜（同袍）、九郎↔加代（账友）。每对至少有一个时辰清醒同处一室（回归测试逐对校验）；同建筑清醒同场时静默互抛对白气泡（零弹窗），并可点击两人间朱金 **「议」** 字木印进入 `CampNpcDilemmaTray` 轻抉择。托盘用一句日常问话交代情境，两张签只写可选的做法；悬停显示茶兴消耗与对应选项的资材回礼，选定后揭晓两人的反应。
+- **22 对具名关系（`CampNpcRosterExt.SOCIAL_PAIRS`，完整覆盖全 36 位邻里）**：涵盖师徒、爷孙、主宠、同袍、同门、玩伴、茶友、知音、账友、雪友等 22 组日常羁绊。每对至少有一个时辰清醒同处一室（回归测试逐对校验）；同建筑清醒同场时静默互抛对白气泡（零弹窗），并可点击两人间朱金 **「议」** 字木印进入 `CampNpcDilemmaTray` 轻抉择。托盘用一句日常问话交代情境，两张签只写可选的做法；悬停显示茶兴消耗与对应选项的资材回礼，选定后揭晓两人的反应。
 - **个人天时共赏**：核心 14 人写在 `BASE_NPCS.moments`，扩建 22 人集中于 `CampNpcRosterExt.EXTRA_MOMENTS`（每人 2 条，按人设挑选彩虹 / 流萤 / 满月 / 赤月 / 流星 / 小雪 / 雨 / 雾 / 盛夏），统一经 `CampNpcs.personal_moments_of(id)` 读取。
 - **每日心愿公平轮转（`daily_wish_ids`）**：步长取与已解锁人数互质的值，确保每位邻里都会轮到「今日心愿」（60 营历日内每人 3–4 次）。
 - **四大派系 Lv.3「知交」常驻赋能（`CampNpcs.faction_blessings`）**：
@@ -219,7 +235,19 @@ flowchart LR
   - 位于 `CATEGORY_ORDER` 的「珍玩」之后（`全部 · 资材 · 补给 · 礼盒 · 珍玩 · 信物 · 装备`），全信物 `sellable: false`，绝不进入商铺寄售柜；
   - 切入「信物」时，左侧百宝匣顶部展开 3 格 **「随身佩带（X/3 · 已收 Y/36）」** 暗胡桃木条（点击即卸），下方同步展示实时 **生效总加成摘要**（`CampNpcKeepsakes.active_bonus_summary`，悬停见全项清单）；格子内已佩信物显示朱红 **`佩`** 角标，右侧展台竖印 **`信物`** 并于和纸折笺呈现亲赠挚友、精炼赠言、收录常驻、随身佩带、**「拜访挚友 ›」**（`neighbor_visit_requested` 直达本阵三进茶亭）与底部朱砂佩卸印；
   - 行囊风物礼盒赠礼（`bag_use("gift_npc")`）通过 `BagShop.is_artisan_npc(npc_id)` 覆盖全部 11 位 `工匠`、自动叠加信物 `bond_gain` 增速、封顶 `9999` 情谊并实时触发成就校验与 Lv.5 信物可领提示；
-  - 图鉴「邻里卷」详情同步显示 `挚友信物：已藏「XXX」` / `待领受` / `情谊满级亲赠`。
+  - 图鉴「邻里卷」详情同步显示常驻习性、专属小物、挚友信物、邻里关系与情缘状态。
+
+### 6.2 闲趣小物（54 件）、12 大节庆联动与情缘伴侣（NPC 4.0 / 5.0）
+
+- **54 件闲趣小物与节庆限定物品（`CampNpcTrinkets` + `assets/icons/items/trinket_icons.gd`）**：
+  - 包含 **36 件邻里专属签名小物**（每位邻里首次互动保底赠送）、**6 件可陈设稀有珍品**（激活「炉边雅趣」「星野拾趣」床之间共鸣）及 **12 件节庆限定物品**（其中新年门松、玉兔月见灯、圣夜红绒袜、祈福天灯 4 件可陈设床之间，集齐 2 件激活第 7 套共鸣「四时佳节」）。
+  - 所有 54 件小物及定情信物「同心红线结」均经 `assets/icons/items/provider.json` 正式登记入共享图标目录，支持行囊「小物」页签收纳、图鉴「物品卷」收录（标注 `节庆限定` / `转赠合拍` / `可陈设床之间`）、商铺寄售与 `shop_sell_trinkets_all` 一键寄售多余小物（每样自动留 1 件收藏并播铃子点评）。
+  - 转赠小物经 `bag_use`（`trinket`）结算：当令节庆转赠对应节日物品触发 `festival_match` 彩蛋，合拍对象触发 `fav` 专属反馈，所有面向玩家的反馈严格遵守情谊保密规则。
+- **12 大节庆联动（`CampNpcFestivals`）**：
+  - 全部 12 个节庆/营地盛事（名称实时读自 `Glossary.OCCASIONS`）均配有专属 0 茶兴互动按钮 `festival:<occasion_id>` 与动态配色 `festival_lantern`，在茶案与庭院小茶托双端置顶常驻；节庆日 `all@tea_party` 同步升格为节庆茶宴。
+- **21 位适龄邻里情缘与伴侣羁绊（`CampNpcRomance`）**：
+  - 严格限定成年适龄邻里（自动排除孩童、宠物、长者与僧侣）。Lv.3「知交」解锁每日三选一约会折帖（`CampNpcDateTray`）；Lv.4「莫逆」且心动满 100 时，于商铺购入「同心红线结」可触发 `CampWeddingCeremony` 祝言成婚。
+  - 按身份归入 **烟火同心（商旅居民）**、**淬火并肩（工匠武艺）**、**风雅长伴（风雅巫茶）** 三派双人羁绊，并解锁每日 0 茶兴「伴侣手作」与随时和平解除（保留情谊）。
 
 ---
 
@@ -273,6 +301,12 @@ flowchart LR
     "welcomed_tiers": [1],
     "keepsakes": ["ks_innkeeper_osuzu"],
     "equipped_keepsakes": ["ks_innkeeper_osuzu"],
+    "trinkets_received": 4,
+    "romance_dates": 2,
+    "spouse_id": "",
+    "married_day": 0,
+    "divorce_day": 0,
+    "festival_item_day": 1,
     "news_day": 5,
     "news_kind": "recruit",
     "entries": {
@@ -280,15 +314,17 @@ flowchart LR
         "met": true, "bond": 320, "talks": 6, "gifts": 4, "stories": 3,
         "greet_day": 5, "gift_day": 5, "moment_day": 0, "moment_tag": "",
         "play_day": 5, "favor_day": 0, "venue_day": 5, "venue_last": "residence",
-        "wake_day": 0, "toast_day": 0, "lesson_day": 0, "rumor_day": 0
+        "wake_day": 0, "toast_day": 0, "lesson_day": 0, "rumor_day": 0,
+        "romance": 60, "date_day": 5, "spouse_gift_day": 0, "trinkets_given": 2,
+        "stroll_day": 5, "festival_day": 1, "festival_last": "new_year"
       }
     }
   }
 }
 ```
 
-- **向后兼容迁移**：缺省 `npc_bonds` 自动补齐为 `CampNpcs.default_state()`；缺省 `welcomed_tiers` 按当前本阵等级安全回填；缺省 `keepsakes` / `equipped_keepsakes` / `dilemmas_done` / `seen_pairs` 默认补齐空数组；缺省 `news_day` / `news_kind` 补为 `0` / `""`。
-- **白名单防篡改**：拒绝未知 NPC ID、未知社交对 `pair_id`、未知信物 `ks_*` ID、未拥有却出现在 `equipped_keepsakes` 的信物、超过 3 槽的佩带列表、未知大事 `news_kind` 以及越界整型字段；校验不通过时判定损坏并自动回退 `.bak` 备份。
+- **向后兼容迁移**：缺省 `npc_bonds` 自动补齐为 `CampNpcs.default_state()`；缺省 `welcomed_tiers` 按当前本阵等级安全回填；缺省 `keepsakes` / `equipped_keepsakes` / `dilemmas_done` / `seen_pairs` 默认补齐空数组；缺省 `news_day` / `news_kind` / `spouse_id` / `festival_item_day` 及单人 `romance` / `stroll_day` / `festival_day` / `festival_last` 均平滑补默认零值。
+- **白名单防篡改**：拒绝未知 NPC ID、未知社交对 `pair_id`、未知信物 `ks_*` ID、未拥有却出现在 `equipped_keepsakes` 的信物、超过 3 槽的佩带列表、不可结缘或未知的 `spouse_id`、越界 `romance`（`0..100`）、未知 `festival_last`、未知大事 `news_kind` 以及越界整型字段；校验不通过时判定损坏并自动回退 `.bak` 备份。
 
 ---
 

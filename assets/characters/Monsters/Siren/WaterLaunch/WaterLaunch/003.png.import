@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bnw1x7klc5nmm"
+path="res://.godot/imported/003.png-5fab8906c5ab4b3768ee67a8fb61e1c5.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Siren/WaterLaunch/WaterLaunch/003.png"
+dest_files=["res://.godot/imported/003.png-5fab8906c5ab4b3768ee67a8fb61e1c5.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bfvne8jcfbvvb"
+path="res://.godot/imported/000.png-698d0779f6131a7e246b20693edae358.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Lich/FrostShard/FrostShard/000.png"
+dest_files=["res://.godot/imported/000.png-698d0779f6131a7e246b20693edae358.res"]
+
+[params]
+
+process/fix_alpha_border=true

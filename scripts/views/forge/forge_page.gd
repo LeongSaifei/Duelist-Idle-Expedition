@@ -1,18 +1,18 @@
 extends Control
-## 锻造坊主页面（1120 × 700 无顶栏全幅固定画布 · 504px 中幅克制差异化工位台）。
-## 极简减法与和风匠造体验：
-## - 全景零常驻黑底浮牌，左上「‹ 庭院」+ 静默杉木铭牌，底沿「金币 + 六系资材」点击直达熔炉
-## - 顶沿双麻绳悬檐四工位木额（熔炉 · 刀铭 · 研造 · 油膏），工位展开时与底栏互斥且居中对齐工位台
-## - 四大差异化精巧工位（零啰嗦说明文、零 OptionButton、全部操作一步直达）：
-##   1. 刀铭刃架：黑漆像素铭印刃架 + 末格「＋ 新铸」锻印（免顶栏切页）+ 成员名签一键佩卸
-##   2. 红砖熔炉：双坩埚炭火流道 + 左源右目一步直选（选同料自动对调）+ ×1/×3/×5/满炉竹筹
-##   3. 军械图卷案：上下木轴展开图卷 + 像素工坊徽记 + 行内「现效 → 下阶」直显
-##   4. 药油铜釜：厚杉木铜釜油瓶层板 + 双队军旗胜场圆珠（存瓶直涂 / 零瓶一键现熬涂抹）
+## 锻造坊主页面（1120 × 700 全幅沉浸和风铁匠铺：全景工坊 ⇄ 四座特写器物互动台面）。
+## 彻底告别机械交易面板与文字按钮堆砌：
+## - 全景态：100% 活态红砖火炉、铁砧与打铁的源藏；左上安静「‹ 庭院」+ 杉木铭牌「锻造坊」，底沿「金币 + 六种材料」点击直达熔炉特写
+## - 特写态：镜头平滑推近进入四大高精细像素器物台面，交互全部藏于实物本体：
+##   1. 材料熔炉：拖/点竹料篓入炉，拉动箱式木风箱鼓风成炉，炽热熔液沿青石槽注模冷却，嵌入黄铜滑尺切 1/10/100/1k/1m/max
+##   2. 刀铭铁砧：黑漆悬绳刀铭架 + 末格锻印，直接敲击铁砧上的红热胚件铭刻/精锻，拖铭上底部家纹牌系绳装备，拖入左炭口熔毁返料
+##   3. 工坊技艺：蓝轴宣纸秘传长卷，点选技艺并按压右下朱泥印盒落章升级
+##   4. 战备药油：四格杉木药架 + 实时变色沸腾红铜大釜，拖瓶倾斜倒油至双队军旗点亮胜场玉珠，点炭火门加薪熬新瓶
+## - 顶沿梁檐阴影退隐式暗藏 4 枚纯图标小木牌（悬停微亮、Q/E 切换），右键 / Esc / 左上「‹ 工坊」平滑拉远回归全景。
 
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
-const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const COST_SHORTAGE_COLOR := Color("ff8a77")
 const COST_TEXT_COLOR := Color("e8d6b7")
+
 signal forge_action_requested(action: String, payload: String)
 signal bag_item_use_requested(item_id: String)
 signal npc_interact_requested(npc_id: String, verb: String)
@@ -20,6 +20,7 @@ signal npc_codex_requested(npc_id: String)
 signal camp_expand_requested
 signal camp_requested
 signal sound_requested(kind: String)
+signal station_changed(station_key: String)
 
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Data = preload("res://scripts/models/game_data.gd")
@@ -33,21 +34,13 @@ const Typography = preload("res://scripts/views/shared/typography.gd")
 const CraftButtons = preload("res://scripts/views/camp/camp_craft_buttons.gd")
 const ForgeButtons = preload("res://scripts/views/forge/forge_craft_buttons.gd")
 const ForgeStage = preload("res://scripts/views/forge/forge_workshop_stage.gd")
-const InteriorArt = preload("res://scripts/views/forge/forge_interior_art.gd")
 const QuickMenu = preload("res://scripts/views/camp/camp_npc_quick_menu.gd")
 
 const WALNUT_TEX: Texture2D = preload("res://assets/ui/textures/walnut_grain.png")
 const WASHI_TEX: Texture2D = preload("res://assets/ui/textures/washi_paper.png")
 
-const DRAWER_W := 504.0
 const STATION_ORDER := ["smelt", "inscriptions", "doctrines", "oils"]
 static var STATION_META: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/forge_ui.json").data["forge_page.station_meta"])
-const DOCTRINE_ICONS := {
-	"tempering": "forge",
-	"smelting": "smelt",
-	"engraving": "inscription",
-	"provisions": "oil",
-}
 
 var stage: Control
 var back_to_camp_btn: Button
@@ -55,24 +48,34 @@ var nameplate: PanelContainer
 var nameplate_label: Label
 var eave_bar: Control
 var eave_buttons := {}
+var top_right_bar: HBoxContainer
+var drawer_sub: Label
+var drawer_gold_lbl: Label
 var veranda_bar: PanelContainer
 var veranda_gold_lbl: Label
 var mat_chips := {}
 
-var drawer_box: PanelContainer
-var drawer: PanelContainer
-var drawer_title: Label
-var drawer_sub: Label
-var drawer_gold_lbl: Label
-var body_host: VBoxContainer
-var washi_sheet: PanelContainer
-var washi_body: VBoxContainer
-var action_ledge: PanelContainer
+# Full-bleed close-up craft tabletop host (keeps legacy aliases drawer/drawer_box/body_host clean!)
+var closeup_host: Control
+var drawer_box: Control
+var drawer: Control
+var body_host: Control
 var ledge_cost: ResourceText
 var inscription_costs: HBoxContainer
 var primary_seal_btn: Button
 var salvage_btn: Button
 var stamp_fx: ShopCraftChrome.HankoStampFx
+
+# Persistent bespoke close-up tables (unified ForgeCloseupBase contract, zero flicker on refresh!)
+var smelt_table: ForgeCloseupTables.SmeltTable
+var anvil_table: ForgeAnvilTable
+var scroll_table: ForgeCloseupTables.ScrollTable
+var cauldron_table: ForgeCloseupTables.CauldronTable
+var _tables: Array[ForgeCloseupBase] = []
+var locked_overlay: PanelContainer
+var locked_title_lbl: Label
+var locked_desc_lbl: Label
+var locked_expand_btn: Button
 
 var quick_menu: QuickMenu
 
@@ -82,13 +85,13 @@ var _snapshot := {}
 var _forge := {}
 var _daylight := Vector3(0.15, 0.0, 0.85)
 var _env := {"season": 0, "weather": 0, "day_bucket": 1, "festival": "", "minute": 600.0}
-var _drawer_t := 0.0
+var _zoom_t := 0.0
+var _zoom_station := ""
 var _drawer_tween: Tween
 var _folio_tween: Tween
-var _nudge_tween: Tween
 
-# Tactile workbench selection state
-var _ins_tab := 0 # 0 = 刃架 (rack with inline +新铸), 1 = 新铸图谱 (6-recipe forge picker)
+# Tactile craft selection state
+var _ins_tab := 0 # 0 = owned hanging rack, 1 = 6-pattern forge rack
 var _selected_ins_uid := -1
 var _selected_recipe_id := "ironwall"
 var _salvage_armed_uid := -1
@@ -102,6 +105,10 @@ var _selected_doctrine_id := "tempering"
 var _selected_oil_id := "whetstone"
 
 var _primary_callback: Callable = Callable()
+var _fallback_cost_row: HBoxContainer
+var _fallback_ledge_cost: ResourceText
+var _fallback_primary_btn: Button
+var _fallback_salvage_btn: Button
 
 
 func _ready() -> void:
@@ -109,7 +116,6 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_build_ui()
 	set_process(false)
-	resized.connect(_sync_drawer_geometry)
 
 
 func _process(delta: float) -> void:
@@ -127,7 +133,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _build_ui() -> void:
-	# 1. Full-bleed high-craft pixel smithy stage
+	clip_contents = true
+	# 1. Full-bleed panoramic pixel smithy stage
 	stage = ForgeStage.new()
 	stage.name = "ForgeStage"
 	stage.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -145,23 +152,164 @@ func _build_ui() -> void:
 	stage.feedback_audio_requested.connect(func(kind: String): sound_requested.emit(kind))
 	add_child(stage)
 
-	# 2. Top-left Return Pass ("‹ 庭院") + Quiet Cedar Nameplate ("锻造坊")
+	# 2. Full-bleed Close-Up Craft Tabletop Layer (1120 × 700 — replaces right-side form box!)
+	closeup_host = Control.new()
+	closeup_host.name = "StationCloseupHost"
+	closeup_host.set_anchors_preset(Control.PRESET_FULL_RECT)
+	closeup_host.visible = false
+	closeup_host.mouse_filter = Control.MOUSE_FILTER_STOP
+	closeup_host.gui_input.connect(_on_folio_gui_input)
+	add_child(closeup_host)
+	drawer = closeup_host
+	drawer_box = closeup_host
+	body_host = closeup_host
+
+	# Instantiate all 4 bespoke close-up physical craft tabletops
+	smelt_table = ForgeCloseupTables.SmeltTable.new()
+	smelt_table.name = "SmeltCloseupTable"
+	smelt_table.visible = false
+	smelt_table.sound_requested.connect(func(k: String): sound_requested.emit(k))
+	smelt_table.source_selected.connect(func(mid: String):
+		if mid == _smelt_to:
+			_smelt_to = _smelt_from
+		_smelt_from = mid
+		_rebuild_folio())
+	smelt_table.target_selected.connect(func(mid: String):
+		if mid == _smelt_from:
+			_smelt_from = _smelt_to
+		_smelt_to = mid
+		_rebuild_folio())
+	smelt_table.pair_selected.connect(func(from_id: String, to_id: String):
+		if from_id != to_id:
+			_smelt_from = from_id
+			_smelt_to = to_id
+			_rebuild_folio())
+	smelt_table.swap_requested.connect(func():
+		var tmp := _smelt_from
+		_smelt_from = _smelt_to
+		_smelt_to = tmp
+		_rebuild_folio())
+	smelt_table.batch_selected.connect(func(idx: int):
+		_smelt_batch_index = idx
+		_rebuild_folio())
+	smelt_table.smelt_triggered.connect(_trigger_primary_action)
+	smelt_table.doctrine_jump_requested.connect(func(): open_station("doctrines"))
+	smelt_table.gui_input.connect(_on_folio_gui_input)
+	closeup_host.add_child(smelt_table)
+
+	anvil_table = ForgeAnvilTable.new()
+	anvil_table.name = "AnvilCloseupTable"
+	anvil_table.visible = false
+	anvil_table.sound_requested.connect(func(k: String): sound_requested.emit(k))
+	anvil_table.inscription_selected.connect(func(uid: int):
+		_selected_ins_uid = uid
+		_salvage_armed_uid = -1
+		_rebuild_folio())
+	anvil_table.recipe_selected.connect(func(rid: String):
+		_selected_recipe_id = rid
+		_rebuild_folio())
+	anvil_table.craft_mode_toggled.connect(func(cm: bool):
+		_ins_tab = 1 if cm else 0
+		_salvage_armed_uid = -1
+		_rebuild_folio()
+		_pulse_folio_sheet())
+	anvil_table.anvil_struck.connect(_trigger_primary_action)
+	anvil_table.equip_toggled.connect(func(uid: int, tid: String):
+		if tid.is_empty():
+			_emit_forge("forge_unequip_inscription", str(uid), "inscriptions", "anvil_tink")
+		else:
+			_emit_forge("forge_equip_inscription", "%d@%s" % [uid, tid], "inscriptions", "blade_ring", GameText.forge_ui("forge_page.fill_inscription_rack_mode_3")))
+	anvil_table.salvage_pressed.connect(_on_salvage_pressed)
+	anvil_table.temper_sand_requested.connect(func():
+		sound_requested.emit("blade_ring")
+		if stamp_fx != null:
+			stamp_fx.trigger(GameText.forge_ui("forge_page.append_temper_sand_strip"))
+		bag_item_use_requested.emit("temper_sand"))
+	anvil_table.gui_input.connect(_on_folio_gui_input)
+	closeup_host.add_child(anvil_table)
+
+	scroll_table = ForgeCloseupTables.ScrollTable.new()
+	scroll_table.name = "ScrollCloseupTable"
+	scroll_table.visible = false
+	scroll_table.sound_requested.connect(func(k: String): sound_requested.emit(k))
+	scroll_table.doctrine_selected.connect(func(did: String):
+		_selected_doctrine_id = did
+		_rebuild_folio())
+	scroll_table.research_triggered.connect(_trigger_primary_action)
+	scroll_table.gui_input.connect(_on_folio_gui_input)
+	closeup_host.add_child(scroll_table)
+
+	cauldron_table = ForgeCloseupTables.CauldronTable.new()
+	cauldron_table.name = "CauldronCloseupTable"
+	cauldron_table.visible = false
+	cauldron_table.sound_requested.connect(func(k: String): sound_requested.emit(k))
+	cauldron_table.oil_selected.connect(func(oid: String):
+		_selected_oil_id = oid
+		_rebuild_folio())
+	cauldron_table.brew_triggered.connect(_trigger_primary_action)
+	cauldron_table.apply_team_triggered.connect(func(team_idx: int, brew_direct: bool):
+		cauldron_table.fire_pour_fx(team_idx)
+		if brew_direct:
+			_emit_forge("forge_brew_and_apply_oil", "%s@%d" % [_selected_oil_id, team_idx], "oils", "oil_brew", GameText.forge_ui("forge_page.fill_oils_cauldron"))
+		else:
+			_emit_forge("forge_apply_oil", "%s@%d" % [_selected_oil_id, team_idx], "oils", "oil_pour", GameText.forge_ui("forge_page.fill_oils_cauldron")))
+	cauldron_table.gui_input.connect(_on_folio_gui_input)
+	closeup_host.add_child(cauldron_table)
+	_tables = [smelt_table, anvil_table, scroll_table, cauldron_table]
+
+	# Quiet Locked-Station Washi Notice centered over dimmed close-up (Camp Lv locked)
+	_build_locked_overlay()
+
+	# Hidden fallback references (for locked view / panoramic idle state)
+	_fallback_cost_row = HBoxContainer.new()
+	_fallback_cost_row.visible = false
+	closeup_host.add_child(_fallback_cost_row)
+	_fallback_ledge_cost = ResourceText.new()
+	_fallback_ledge_cost.visible = false
+	closeup_host.add_child(_fallback_ledge_cost)
+	_fallback_primary_btn = Button.new()
+	_fallback_primary_btn.visible = false
+	_fallback_primary_btn.set_meta("ui_custom_audio", true)
+	closeup_host.add_child(_fallback_primary_btn)
+	_fallback_salvage_btn = Button.new()
+	_fallback_salvage_btn.visible = false
+	_fallback_salvage_btn.set_meta("ui_custom_audio", true)
+	closeup_host.add_child(_fallback_salvage_btn)
+
+	inscription_costs = _fallback_cost_row
+	ledge_cost = _fallback_ledge_cost
+	primary_seal_btn = _fallback_primary_btn
+	salvage_btn = _fallback_salvage_btn
+
+	# Subtle Vermilion Hanko Stamp FX overlay
+	stamp_fx = ShopCraftChrome.HankoStampFx.new()
+	stamp_fx.set_anchors_preset(Control.PRESET_FULL_RECT)
+	stamp_fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	closeup_host.add_child(stamp_fx)
+
+	# 3. Top-left Quiet Return Pass ("‹ 庭院" in panorama, "‹ 工坊" in close-up!) + Cedar Nameplate
 	var top_left_row := HBoxContainer.new()
 	top_left_row.name = "TopLeftChrome"
-	top_left_row.position = Vector2(20, 14)
+	top_left_row.position = Vector2(20, 8)
+	top_left_row.custom_minimum_size = Vector2(0, 32)
 	top_left_row.add_theme_constant_override("separation", 8)
 	add_child(top_left_row)
 
 	back_to_camp_btn = Button.new()
 	back_to_camp_btn.name = "BackToCampButton"
 	UI.set_copy(back_to_camp_btn, GameText.forge_ui("forge_page.build_ui.back_to_camp_btn_text"))
+	back_to_camp_btn.custom_minimum_size = Vector2(0, 30)
+	back_to_camp_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	back_to_camp_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	back_to_camp_btn.focus_mode = Control.FOCUS_NONE
 	back_to_camp_btn.set_meta("ui_custom_audio", true)
 	CraftButtons.style_return_pass(back_to_camp_btn)
 	back_to_camp_btn.pressed.connect(func():
-		sound_requested.emit("wood")
-		camp_requested.emit())
+		if not active_station.is_empty():
+			close_drawer()
+		else:
+			sound_requested.emit("wood")
+			camp_requested.emit())
 	top_left_row.add_child(back_to_camp_btn)
 
 	nameplate = PanelContainer.new()
@@ -169,8 +317,7 @@ func _build_ui() -> void:
 	nameplate.mouse_filter = Control.MOUSE_FILTER_PASS
 	var np_box := UI.flat_box({
 		"bg_color": Color("362418ea"),
-		"corner_radius_top_left": 2, "corner_radius_top_right": 2,
-		"corner_radius_bottom_left": 2, "corner_radius_bottom_right": 2,
+		"corner_radius": 2,
 		"shadow_size": 6,
 		"shadow_offset": Vector2(0, 2),
 		"shadow_color": Color(0.06, 0.04, 0.02, 0.36),
@@ -189,20 +336,20 @@ func _build_ui() -> void:
 	top_left_row.add_child(nameplate)
 
 	nameplate_label = Label.new()
-	UI.set_copy(nameplate_label, GameText.forge_ui("forge_page.build_ui.nameplate_label_text"))
+	UI.set_copy(nameplate_label, Glossary.page_name("forge"))
 	Typography.apply(nameplate_label, &"heading")
 	nameplate_label.add_theme_font_size_override("font_size", 15)
 	nameplate_label.add_theme_color_override("font_color", Color("fbf0d6"))
 	nameplate.add_child(nameplate_label)
 
-	# 3. Top Hanging Cedar Eave Plaques (Icon-Only) centered right above the 504px right workbench
+	# 4. Top-Center Receding Icon-Only Hanging Eave Plaques (tucked into dark rafters when in close-up!)
 	eave_bar = Control.new()
 	eave_bar.name = "StationEaveBar"
-	eave_bar.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	eave_bar.offset_left = -(DRAWER_W + 18.0)
-	eave_bar.offset_right = -18.0
-	eave_bar.offset_top = 12.0
-	eave_bar.offset_bottom = 48.0
+	eave_bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	eave_bar.offset_left = 340.0
+	eave_bar.offset_right = -340.0
+	eave_bar.offset_top = 6.0
+	eave_bar.offset_bottom = 42.0
 	eave_bar.visible = false
 	eave_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(eave_bar)
@@ -222,16 +369,20 @@ func _build_ui() -> void:
 		btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		btn.add_theme_constant_override("h_separation", 0)
 		btn.set_meta("ui_custom_audio", true)
-		btn.custom_minimum_size = Vector2(46, 34)
+		btn.custom_minimum_size = Vector2(44, 32)
 		CraftButtons.style_eave_tag(btn, false)
 		UI.button_icon(btn, String(station_icons.get(key, "forge")), 18, &"dark_color")
 		btn.draw.connect(func():
 			var bs := btn.size
-			btn.draw_line(Vector2(10.0, -12.0), Vector2(10.0, 3.0), Color("d4c09b", 0.78), 1.5)
-			btn.draw_line(Vector2(bs.x - 10.0, -12.0), Vector2(bs.x - 10.0, 3.0), Color("d4c09b", 0.78), 1.5)
-			btn.draw_circle(Vector2(10.0, 4.0), 1.6, Color("c49c54", 0.85))
-			btn.draw_circle(Vector2(bs.x - 10.0, 4.0), 1.6, Color("c49c54", 0.85)))
+			btn.draw_line(Vector2(10.0, -8.0), Vector2(10.0, 3.0), Color("d4c09b", 0.65), 1.4)
+			btn.draw_line(Vector2(bs.x - 10.0, -8.0), Vector2(bs.x - 10.0, 3.0), Color("d4c09b", 0.65), 1.4)
+			btn.draw_circle(Vector2(10.0, 4.0), 1.5, Color("c49c54", 0.78))
+			btn.draw_circle(Vector2(bs.x - 10.0, 4.0), 1.5, Color("c49c54", 0.78)))
 		var k: String = key
+		btn.mouse_entered.connect(func():
+			btn.modulate.a = 1.0)
+		btn.mouse_exited.connect(func():
+			btn.modulate.a = 1.0 if active_station == k else 0.72)
 		btn.pressed.connect(func():
 			if active_station == k:
 				close_drawer()
@@ -240,7 +391,40 @@ func _build_ui() -> void:
 		eave_row.add_child(btn)
 		eave_buttons[key] = btn
 
-	# 4. Slim Bottom Cedar Veranda Trough (Gold + 6 live materials — click any material to smelt!)
+	# 5. Top-Right Quiet Gold Balance & Genzo Discount (visible only inside close-up dark beam!)
+	top_right_bar = HBoxContainer.new()
+	top_right_bar.name = "CloseupTopRightPurse"
+	top_right_bar.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	top_right_bar.offset_left = -260.0
+	top_right_bar.offset_right = -20.0
+	top_right_bar.offset_top = 8.0
+	top_right_bar.offset_bottom = 40.0
+	top_right_bar.alignment = BoxContainer.ALIGNMENT_END
+	top_right_bar.add_theme_constant_override("separation", 12)
+	top_right_bar.visible = false
+	add_child(top_right_bar)
+
+	drawer_sub = Label.new()
+	drawer_sub.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	Typography.apply(drawer_sub, &"caption")
+	drawer_sub.add_theme_font_size_override("font_size", 11)
+	drawer_sub.add_theme_color_override("font_color", Color("d6b87c"))
+	top_right_bar.add_child(drawer_sub)
+
+	var purse := HBoxContainer.new()
+	purse.add_theme_constant_override("separation", 5)
+	purse.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var p_ico := UI.icon_rect("coin", 16, &"dark")
+	purse.add_child(p_ico)
+	drawer_gold_lbl = Label.new()
+	UI.set_copy(drawer_gold_lbl, "0")
+	Typography.apply(drawer_gold_lbl, &"heading")
+	drawer_gold_lbl.add_theme_font_size_override("font_size", 13)
+	drawer_gold_lbl.add_theme_color_override("font_color", Color("f4d793"))
+	purse.add_child(drawer_gold_lbl)
+	top_right_bar.add_child(purse)
+
+	# 6. Slim Bottom Cedar Veranda Trough (Panoramic mode only — click any material to enter Smelt close-up!)
 	veranda_bar = PanelContainer.new()
 	veranda_bar.name = "VerandaDock"
 	veranda_bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
@@ -250,8 +434,7 @@ func _build_ui() -> void:
 	veranda_bar.offset_bottom = -10.0
 	var vb_style := UI.flat_box({
 		"bg_color": Color("342317ee"),
-		"corner_radius_top_left": 3, "corner_radius_top_right": 3,
-		"corner_radius_bottom_left": 3, "corner_radius_bottom_right": 3,
+		"corner_radius": 3,
 		"shadow_size": 8,
 		"shadow_offset": Vector2(0, -2),
 		"shadow_color": Color(0.05, 0.03, 0.01, 0.36),
@@ -275,17 +458,9 @@ func _build_ui() -> void:
 	mats_row.add_theme_constant_override("separation", 10)
 	veranda_bar.add_child(mats_row)
 
-	# Quiet Gold Purse Tally on left of veranda trough
 	var g_wrap := HBoxContainer.new()
 	g_wrap.add_theme_constant_override("separation", 5)
-	var g_ico := TextureRect.new()
-	g_ico.texture = UIIcons.texture_at("coin", 16, &"dark")
-	g_ico.custom_minimum_size = Vector2(16, 16)
-	g_ico.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	g_ico.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	g_ico.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	g_ico.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	g_wrap.add_child(g_ico)
+	g_wrap.add_child(UI.icon_rect("coin", 16, &"dark"))
 	veranda_gold_lbl = Label.new()
 	UI.set_copy(veranda_gold_lbl, "0")
 	Typography.apply(veranda_gold_lbl, &"heading")
@@ -308,15 +483,13 @@ func _build_ui() -> void:
 		chip.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		chip.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		chip.custom_minimum_size = Vector2(94, 28)
-		chip.icon = UIIcons.texture_at(mat_id, 16, &"dark_color")
-		chip.expand_icon = true
-		chip.add_theme_constant_override("icon_max_width", 16)
-		chip.add_theme_constant_override("h_separation", Typography.inline_gap(12))
+		UI.button_icon(chip, mat_id, 16, &"dark_color")
+		chip.add_theme_constant_override("h_separation", 6)
 		Typography.apply(chip, &"caption")
+		chip.add_theme_font_size_override("font_size", 12)
 		var c_norm := UI.flat_box({
 			"bg_color": Color("261910a8"),
-			"corner_radius_top_left": 2, "corner_radius_top_right": 2,
-			"corner_radius_bottom_left": 2, "corner_radius_bottom_right": 2,
+			"corner_radius": 2,
 			"content_margin_left": 8.0,
 			"content_margin_right": 8.0,
 		})
@@ -334,182 +507,61 @@ func _build_ui() -> void:
 		mats_row.add_child(chip)
 		mat_chips[mat_id] = chip
 
-	# 5. Right 504px Adaptive Dark-Walnut Craft Workbench Container
-	drawer_box = PanelContainer.new()
-	drawer = drawer_box
-	drawer_box.name = "StationDrawer"
-	drawer_box.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	drawer_box.size = Vector2(DRAWER_W, 480.0)
-	drawer_box.visible = false
-	drawer_box.mouse_filter = Control.MOUSE_FILTER_STOP
-	drawer_box.add_theme_stylebox_override("panel", UI.padded_ornament("362418f8", "8c6645", 13.0, 11.0, "panel", false, "wood_drawer"))
-	drawer_box.draw.connect(func():
-		var s := drawer_box.size
-		if s.x > 16.0 and s.y > 16.0:
-			drawer_box.draw_texture_rect(WALNUT_TEX, Rect2(Vector2.ZERO, s), true, Color(1.0, 0.96, 0.90, 0.24))
-			drawer_box.draw_rect(Rect2(4, 0, s.x - 8, 1.5), Color("d6b272", 0.50))
-			for pt in [Vector2(8, 8), Vector2(s.x - 8, 8), Vector2(8, s.y - 8), Vector2(s.x - 8, s.y - 8)]:
-				drawer_box.draw_rect(Rect2(pt - Vector2(2, 2), Vector2(4, 4)), Color("c49c54", 0.70)))
-	drawer_box.gui_input.connect(_on_folio_gui_input)
-	# Rich text and nested containers can publish a new minimum after the folio rebuild.
-	drawer_box.minimum_size_changed.connect(_sync_drawer_geometry, CONNECT_DEFERRED)
-	add_child(drawer_box)
-
-	var d_col := VBoxContainer.new()
-	d_col.name = "FolioColumn"
-	d_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	d_col.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	d_col.add_theme_constant_override("separation", 8)
-	drawer_box.add_child(d_col)
-
-	# 5a. Direct Walnut Header (Single-line Title + Quiet Discount Tag + Live Gold + Quiet × Close)
-	var hdr := HBoxContainer.new()
-	hdr.add_theme_constant_override("separation", 8)
-	d_col.add_child(hdr)
-
-	var tcol := HBoxContainer.new()
-	tcol.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tcol.add_theme_constant_override("separation", 8)
-	hdr.add_child(tcol)
-
-	drawer_title = Label.new()
-	drawer_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	Typography.apply(drawer_title, &"heading")
-	drawer_title.add_theme_font_size_override("font_size", 16)
-	drawer_title.add_theme_color_override("font_color", Color("fbf1dc"))
-	tcol.add_child(drawer_title)
-
-	drawer_sub = Label.new()
-	drawer_sub.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	Typography.apply(drawer_sub, &"caption")
-	drawer_sub.add_theme_font_size_override("font_size", 11)
-	drawer_sub.add_theme_color_override("font_color", Color("d6b87c"))
-	tcol.add_child(drawer_sub)
-
-	var header_actions := HBoxContainer.new()
-	header_actions.add_theme_constant_override("separation", 2)
-	hdr.add_child(header_actions)
-
-	var purse := HBoxContainer.new()
-	purse.add_theme_constant_override("separation", 4)
-	var p_ico := TextureRect.new()
-	p_ico.texture = UIIcons.texture_at("coin", 14, &"dark")
-	p_ico.custom_minimum_size = Vector2(14, 14)
-	p_ico.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	p_ico.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	p_ico.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	p_ico.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	purse.add_child(p_ico)
-	drawer_gold_lbl = Label.new()
-	UI.set_copy(drawer_gold_lbl, "0")
-	Typography.apply(drawer_gold_lbl, &"heading")
-	drawer_gold_lbl.add_theme_font_size_override("font_size", 13)
-	drawer_gold_lbl.add_theme_color_override("font_color", Color("f4d793"))
-	drawer_gold_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	purse.add_child(drawer_gold_lbl)
-	header_actions.add_child(purse)
-
-	var close_btn := Button.new()
-	close_btn.name = "CloseDrawer"
-	UI.set_copy(close_btn, "×")
-	close_btn.custom_minimum_size = Vector2(26, 26)
-	close_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	close_btn.add_theme_font_size_override("font_size", 15)
-	close_btn.set_meta("ui_custom_audio", true)
-	CraftButtons.style_quiet_close(close_btn)
-	# The × glyph sits below the text row's optical center in the button font.
-	for state: StringName in [&"normal", &"hover", &"pressed"]:
-		var box := close_btn.get_theme_stylebox(state)
-		box.set_content_margin(SIDE_BOTTOM, box.get_margin(SIDE_TOP) + 2.0)
-	close_btn.add_theme_stylebox_override(&"hover_pressed", close_btn.get_theme_stylebox(&"pressed"))
-	close_btn.pressed.connect(close_drawer)
-	header_actions.add_child(close_btn)
-
-	# 5b. Station-Specific Physical Fixture Host (zero generic wrapper!)
-	body_host = VBoxContainer.new()
-	body_host.name = "BodyHost"
-	body_host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body_host.add_theme_constant_override("separation", 8)
-	d_col.add_child(body_host)
-
-	# Legacy references kept cleanly alive inside body_host when needed
-	washi_sheet = null
-	washi_body = body_host
-
-	# 5c. Bottom Walnut Action Ledge (cost readout + ONE centered cinnabar hanko seal + quiet salvage!)
-	action_ledge = PanelContainer.new()
-	action_ledge.name = "ActionLedge"
-	action_ledge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var al_empty := StyleBoxEmpty.new()
-	al_empty.content_margin_left = 4.0
-	al_empty.content_margin_right = 4.0
-	al_empty.content_margin_top = 4.0
-	al_empty.content_margin_bottom = 2.0
-	action_ledge.add_theme_stylebox_override("panel", al_empty)
-	d_col.add_child(action_ledge)
-
-	var ledge_col := VBoxContainer.new()
-	ledge_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ledge_col.add_theme_constant_override("separation", 6)
-	action_ledge.add_child(ledge_col)
-
-	inscription_costs = HBoxContainer.new()
-	inscription_costs.name = "InscriptionCosts"
-	inscription_costs.alignment = BoxContainer.ALIGNMENT_CENTER
-	inscription_costs.add_theme_constant_override("separation", 12)
-	ledge_col.add_child(inscription_costs)
-	inscription_costs.hide()
-
-	ledge_cost = ResourceText.description_label("", COST_TEXT_COLOR)
-	ledge_cost.name = "LedgeCost"
-	ledge_cost.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	ledge_cost.set_icon_surface(&"dark")
-	ledge_col.add_child(ledge_cost)
-
-	var seal_row := HBoxContainer.new()
-	seal_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	seal_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	seal_row.add_theme_constant_override("separation", 10)
-	ledge_col.add_child(seal_row)
-
-	primary_seal_btn = Button.new()
-	primary_seal_btn.name = "PrimarySeal"
-	ForgeButtons.style_forge_seal(primary_seal_btn, Vector2(188, 38))
-	primary_seal_btn.pressed.connect(func():
-		if _primary_callback.is_valid():
-			_primary_callback.call())
-	seal_row.add_child(primary_seal_btn)
-
-	salvage_btn = Button.new()
-	salvage_btn.name = "SalvageButton"
-	UI.set_copy(salvage_btn, Glossary.verb("salvage"))
-	salvage_btn.visible = false
-	ForgeButtons.style_salvage(salvage_btn, false)
-	salvage_btn.pressed.connect(_on_salvage_pressed)
-	seal_row.add_child(salvage_btn)
-
-	# Instant Vermilion Hanko Stamp FX overlay inside workbench
-	stamp_fx = ShopCraftChrome.HankoStampFx.new()
-	stamp_fx.set_anchors_preset(Control.PRESET_FULL_RECT)
-	drawer_box.add_child(stamp_fx)
-
-	# 6. Genzo Neighbor Contextual QuickMenu (reuses canonical CampNpcQuickMenu)
-	_build_genzo_menu()
-
-
-func _build_genzo_menu() -> void:
+	# 7. Genzo Unified Neighbor QuickMenu
 	quick_menu = QuickMenu.new()
-	quick_menu.name = "ForgeNpcQuickMenu"
+	quick_menu.name = "GenzoQuickMenu"
 	quick_menu.interact_requested.connect(func(nid: String, verb: String):
-		var g_snd := "furnace_bellows" if verb == "greet" or verb.begins_with("venue:") else ("seal" if verb == "gift" else "anvil_tink")
-		sound_requested.emit(g_snd)
 		npc_interact_requested.emit(nid, verb))
 	quick_menu.codex_jump_requested.connect(func(nid: String):
+		_close_genzo_card()
 		npc_codex_requested.emit(nid))
 	quick_menu.closed.connect(func():
 		if stage != null:
 			stage.set_quick_menu_open(false))
 	add_child(quick_menu)
+
+
+func _build_locked_overlay() -> void:
+	locked_overlay = PanelContainer.new()
+	locked_overlay.name = "LockedStationOverlay"
+	locked_overlay.set_anchors_preset(Control.PRESET_CENTER)
+	locked_overlay.offset_left = -210.0
+	locked_overlay.offset_right = 210.0
+	locked_overlay.offset_top = -84.0
+	locked_overlay.offset_bottom = 84.0
+	locked_overlay.visible = false
+	locked_overlay.add_theme_stylebox_override("panel", UI.padded_ornament("f3ebd7f6", "9c734b", 22.0, 18.0, "panel", false, "washi_inlay"))
+	closeup_host.add_child(locked_overlay)
+
+	var col := VBoxContainer.new()
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_theme_constant_override("separation", 10)
+	locked_overlay.add_child(col)
+
+	locked_title_lbl = Label.new()
+	locked_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Typography.apply(locked_title_lbl, &"heading")
+	locked_title_lbl.add_theme_font_size_override("font_size", 16)
+	locked_title_lbl.add_theme_color_override("font_color", UI.INK)
+	col.add_child(locked_title_lbl)
+
+	locked_desc_lbl = Label.new()
+	locked_desc_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	locked_desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	Typography.apply(locked_desc_lbl, &"body")
+	locked_desc_lbl.add_theme_font_size_override("font_size", 12)
+	locked_desc_lbl.add_theme_constant_override("line_spacing", 5)
+	locked_desc_lbl.add_theme_color_override("font_color", UI.MUTED)
+	col.add_child(locked_desc_lbl)
+
+	locked_expand_btn = Button.new()
+	locked_expand_btn.name = "LockedExpandButton"
+	UI.set_copy(locked_expand_btn, GameText.forge_ui("forge_page.fill_locked_folio"))
+	locked_expand_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	locked_expand_btn.custom_minimum_size = Vector2(156, 36)
+	ForgeButtons.style_forge_seal(locked_expand_btn)
+	locked_expand_btn.pressed.connect(func(): camp_expand_requested.emit())
+	col.add_child(locked_expand_btn)
 
 
 ## ── 公共接口（GameView 调用）───────────────────────────────────────────────────
@@ -551,16 +603,23 @@ func open_station(key: String, focus_member := "", target_mat := "") -> void:
 		else:
 			_ins_tab = 0
 	_salvage_armed_uid = -1
+	_reset_all_tables()
 	var switching_open := not active_station.is_empty() and active_station != key
 	active_station = key
+	_zoom_station = key
 	sound_requested.emit("paper")
 	_sync_eave_tags()
 	_rebuild_folio()
 	if switching_open:
 		_pulse_folio_sheet()
-	_set_drawer_open(true)
-	if stage != null:
-		stage.set_drawer_focus(key, DRAWER_W)
+	_set_closeup_open(true)
+	station_changed.emit(active_station)
+
+
+func _reset_all_tables() -> void:
+	for tbl in _tables:
+		if tbl != null:
+			tbl.reset_transient_state()
 
 
 func open_smelt_for(target_mat: String) -> void:
@@ -574,17 +633,19 @@ func open_inscriptions_for(member_id: String) -> void:
 func close_drawer() -> void:
 	if active_station.is_empty():
 		return
+	_reset_all_tables()
 	active_station = ""
 	_salvage_armed_uid = -1
 	sound_requested.emit("wood")
 	_sync_eave_tags()
-	_set_drawer_open(false)
-	if stage != null:
-		stage.set_drawer_focus("", DRAWER_W)
+	_set_closeup_open(false)
+	station_changed.emit("")
 
 
 func step_station(dir: int) -> bool:
 	if quick_menu != null and quick_menu.is_open:
+		return false
+	if anvil_table != null and anvil_table.is_roster_book_open():
 		return false
 	if active_station.is_empty():
 		open_station(STATION_ORDER[0] if dir >= 0 else STATION_ORDER[STATION_ORDER.size() - 1])
@@ -598,8 +659,12 @@ func step_station(dir: int) -> bool:
 
 
 func handle_escape() -> bool:
-	if quick_menu != null and quick_menu.handle_escape():
+	if quick_menu != null and quick_menu.is_open:
+		_close_genzo_card()
 		return true
+	for tbl in _tables:
+		if tbl != null and tbl.visible and tbl.handle_escape():
+			return true
 	if _salvage_armed_uid >= 0:
 		_salvage_armed_uid = -1
 		_rebuild_folio()
@@ -615,6 +680,18 @@ func handle_escape() -> bool:
 	return false
 
 
+func handle_confirm() -> bool:
+	if active_station.is_empty() or (quick_menu != null and quick_menu.is_open):
+		return false
+	if primary_seal_btn != null and primary_seal_btn.visible:
+		if not primary_seal_btn.disabled and _primary_callback.is_valid():
+			_primary_callback.call()
+		else:
+			sound_requested.emit("locked_thud")
+		return true
+	return false
+
+
 func is_drawer_open() -> bool:
 	return not active_station.is_empty()
 
@@ -623,61 +700,33 @@ func set_motion_enabled(enabled: bool) -> void:
 	motion_enabled = enabled
 	if stage != null:
 		stage.set_motion_enabled(enabled)
+	for tbl in [smelt_table, anvil_table, scroll_table, cauldron_table]:
+		if tbl != null:
+			tbl.motion_enabled = enabled
 	if stamp_fx != null:
 		stamp_fx.motion_enabled = enabled
 	if quick_menu != null:
 		quick_menu.set_motion_enabled(enabled)
 	if not enabled:
-		if _drawer_tween != null:
-			_drawer_tween.kill()
-			_drawer_tween = null
-		if _folio_tween != null:
-			_folio_tween.kill()
-			_folio_tween = null
-		if _nudge_tween != null:
-			_nudge_tween.kill()
-			_nudge_tween = null
-		_apply_drawer_t(1.0 if not active_station.is_empty() else 0.0)
-		if drawer_box != null:
-			drawer_box.visible = not active_station.is_empty()
-		if body_host != null:
-			body_host.modulate = Color.WHITE
-		if ledge_cost != null:
-			ledge_cost.modulate = Color.WHITE
-		if inscription_costs != null:
-			inscription_costs.modulate = Color.WHITE
+		_drawer_tween = _kill_tween(_drawer_tween)
+		_folio_tween = _kill_tween(_folio_tween)
+		_apply_zoom_t(1.0 if not active_station.is_empty() else 0.0)
+		if closeup_host != null:
+			closeup_host.visible = not active_station.is_empty()
+			closeup_host.modulate = Color.WHITE
 	if not active_station.is_empty():
 		_rebuild_folio()
 
 
-func _pulse_folio_sheet() -> void:
-	if not motion_enabled or body_host == null or not is_inside_tree():
-		return
-	if _folio_tween != null:
-		_folio_tween.kill()
-	body_host.modulate = Color(1.0, 1.0, 1.0, 0.72)
-	_folio_tween = TweenSlots.restart_tween(self, &"folio_tween").set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_folio_tween.tween_property(body_host, "modulate:a", 1.0, 0.11)
-	_folio_tween.finished.connect(func(): _folio_tween = null)
-
-
-func _nudge_blocked_ledge() -> void:
-	sound_requested.emit("locked_thud")
-	var feedback: Control = inscription_costs if inscription_costs != null and inscription_costs.visible else ledge_cost
-	if not motion_enabled or feedback == null or not feedback.visible or not is_inside_tree():
-		return
-	if _nudge_tween != null:
-		_nudge_tween.kill()
-	feedback.modulate = Color(1.18, 0.92, 0.86, 1.0)
-	_nudge_tween = TweenSlots.restart_tween(self, &"nudge_tween").set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_nudge_tween.tween_property(feedback, "modulate", Color.WHITE, 0.18)
-	_nudge_tween.finished.connect(func(): _nudge_tween = null)
-
-
 func set_environment(dl: Vector3, s_idx := -1, mp := -1.0) -> void:
 	_daylight = dl
+	if s_idx >= 0:
+		_env["season"] = s_idx
 	if stage != null:
 		stage.set_environment(dl, s_idx, mp)
+	for tbl in [smelt_table, anvil_table, scroll_table, cauldron_table]:
+		if tbl != null:
+			tbl.set_daylight(dl)
 
 
 func apply_environment_context(env: Dictionary) -> void:
@@ -687,50 +736,47 @@ func apply_environment_context(env: Dictionary) -> void:
 
 func set_npc_environment(dl: Vector3, env: Dictionary, s_idx := -1) -> void:
 	_daylight = dl
-	_env = env.duplicate()
+	_env = env.duplicate(true)
 	if s_idx >= 0 and stage != null:
 		stage.set_environment(dl, s_idx, -1.0)
+	for tbl in [smelt_table, anvil_table, scroll_table, cauldron_table]:
+		if tbl != null:
+			tbl.set_daylight(dl)
 	if quick_menu != null and quick_menu.is_open:
 		quick_menu.refresh_if_open(_snapshot, _env, _daylight, _genzo_perk_badge())
+
+
+func set_ambient_environment(dl: Vector3, env: Dictionary) -> void:
+	set_npc_environment(dl, env, int(env.get("season", -1)))
 
 
 func show_npc_result(result: Dictionary) -> void:
 	if String(result.get("npc_id", "")) != ForgeWorkshop.GENZO_NPC_ID:
 		return
-	var line := String(result.get("custom_line", result.get("line", "")))
-	if line.is_empty():
-		line = CampNpcs.feedback_line(result, _env)
+	var line := String(result.get("line", ""))
 	var delta := int(result.get("bond_delta", 0))
-	var rew := String(result.get("reward_text", ""))
-	var tag := String(result.get("play_tag", ""))
-	var pop := ""
-	if delta != 0:
-		pop = GameText.forge_ui("forge_page.show_npc_result.pop") if delta > 0 else GameText.forge_ui("forge_page.show_npc_result.pop_2")
-		if delta > 0:
-			if not rew.is_empty():
-				pop = CopyFormat.meta(pop, rew)
-			elif not tag.is_empty():
-				pop = CopyFormat.meta(tag, pop)
+	var pop := ("+%d" % delta) if delta > 0 else (str(delta) if delta < 0 else "")
+	var reward_lbl := String(result.get("reward_label", ""))
+	if not reward_lbl.is_empty():
+		pop = (pop + "  " + reward_lbl).strip_edges()
 	if stage != null:
 		stage.trigger_fx("genzo")
 		stage.show_genzo_bubble(line, delta > 0, pop, delta < 0)
-	if quick_menu != null and quick_menu.is_open:
-		quick_menu.refresh_if_open(_snapshot, _env, _daylight, _genzo_perk_badge())
 
 
-## ── 鼠标滚轮切换当前工位聚焦项 ──────────────────────────────────────────────────
+## ── 鼠标右键返回全景 & 滚轮步进当前焦点项 ──────────────────────────────────────────
 func _on_folio_gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_RIGHT:
 			close_drawer()
-			drawer_box.accept_event()
+			accept_event()
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_UP or mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			var step := -1 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else 1
 			if _cycle_station_selection(step):
 				sound_requested.emit("focus_tick")
 				_rebuild_folio()
-				drawer_box.accept_event()
+				accept_event()
 
 
 func _cycle_station_selection(step: int) -> bool:
@@ -760,7 +806,8 @@ func _cycle_station_selection(step: int) -> bool:
 				_selected_recipe_id = String(recipes[posmod(cur + step, recipes.size())].id)
 				return true
 		"smelt":
-			var next_index := clampi(_smelt_batch_index - step, 0, ForgeWorkshop.SMELT_BATCH_OPTIONS.size())
+			var option_count := ForgeWorkshop.SMELT_BATCH_OPTIONS.size() + 1
+			var next_index := clampi(_smelt_batch_index - step, 0, option_count - 1)
 			if next_index != _smelt_batch_index:
 				_smelt_batch_index = next_index
 				return true
@@ -790,116 +837,128 @@ func _cycle_station_selection(step: int) -> bool:
 	return false
 
 
-## ── 壳层刷新与自适应高度工位台 ───────────────────────────────────────────────────
+## ── 镜头推近动画与壳层刷新 ───────────────────────────────────────────────────────
 func _refresh_chrome() -> void:
 	var gold := int(_snapshot.get("gold", 0))
-	var gold_txt := ResourceText.compact_amount(gold)
+	var gold_txt := CopyFormat.amount_compact(gold)
 	if veranda_gold_lbl != null:
 		UI.set_copy(veranda_gold_lbl, gold_txt)
 	if drawer_gold_lbl != null:
 		UI.set_copy(drawer_gold_lbl, gold_txt)
+	var g: Dictionary = _forge.get("genzo", {})
+	var disc := int(g.get("discount_pct", 0))
+	if drawer_sub != null:
+		UI.set_copy(drawer_sub, (GameText.forge_ui("forge_page.rebuild_folio.drawer_sub_text") % disc) if disc > 0 else "")
+		drawer_sub.visible = disc > 0
 	var mats: Dictionary = _forge.get("materials", {})
 	for mat_id in mat_chips:
 		var chip: Button = mat_chips[mat_id]
 		var amt := int(mats.get(mat_id, 0))
-		UI.set_copy(chip, "%s %s" % [Data.material_name(mat_id), ResourceText.compact_amount(amt)])
+		UI.set_copy(chip, "%s %s" % [Data.material_name(mat_id), CopyFormat.amount_compact(amt)])
 	_sync_eave_tags()
 
 
 func _sync_eave_tags() -> void:
+	var in_closeup := not active_station.is_empty()
 	if eave_bar != null:
-		eave_bar.visible = not active_station.is_empty()
+		eave_bar.visible = in_closeup
+	if top_right_bar != null:
+		top_right_bar.visible = in_closeup
 	if veranda_bar != null:
-		veranda_bar.visible = active_station.is_empty()
+		veranda_bar.visible = not in_closeup
+	if back_to_camp_btn != null:
+		UI.set_copy(back_to_camp_btn, "‹ 工坊" if in_closeup else GameText.forge_ui("forge_page.build_ui.back_to_camp_btn_text"))
+	if nameplate_label != null:
+		if in_closeup:
+			var meta: Dictionary = STATION_META.get(active_station, {})
+			UI.set_copy(nameplate_label, String(meta.get("title", Glossary.page_name("forge"))))
+		else:
+			UI.set_copy(nameplate_label, Glossary.page_name("forge"))
 	for key in eave_buttons:
-		CraftButtons.style_eave_tag(eave_buttons[key], key == active_station)
-		(eave_buttons[key] as Control).queue_redraw()
+		var btn: Button = eave_buttons[key]
+		var act: bool = (key == active_station)
+		CraftButtons.style_eave_tag(btn, act)
+		btn.modulate.a = 1.0 if act else 0.72
+		btn.queue_redraw()
 
 
-func _set_drawer_open(open: bool) -> void:
-	if _drawer_tween != null:
-		_drawer_tween.kill()
-		_drawer_tween = null
+func _kill_tween(t: Tween) -> Tween:
+	if t != null and t.is_valid():
+		t.kill()
+	return null
+
+
+func _set_closeup_open(open: bool) -> void:
+	_drawer_tween = _kill_tween(_drawer_tween)
 	var target: float = 1.0 if open else 0.0
 	if open:
-		drawer_box.visible = true
+		closeup_host.visible = true
 	if motion_enabled and is_inside_tree():
-		_drawer_tween = TweenSlots.restart_tween(self, &"drawer_tween").set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		_drawer_tween.tween_method(_apply_drawer_t, _drawer_t, target, 0.22)
+		_drawer_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_drawer_tween.tween_method(_apply_zoom_t, _zoom_t, target, 0.24)
 		_drawer_tween.finished.connect(func():
 			_drawer_tween = null
-			_apply_drawer_t(target)
+			_apply_zoom_t(target)
 			if not open:
-				drawer_box.visible = false)
+				closeup_host.visible = false)
 	else:
-		_apply_drawer_t(target)
-		drawer_box.visible = open
+		_apply_zoom_t(target)
+		closeup_host.visible = open
 
 
-func _apply_drawer_t(t: float) -> void:
-	_drawer_t = clampf(t, 0.0, 1.0)
-	_position_drawer()
+func _apply_zoom_t(t: float) -> void:
+	_zoom_t = clampf(t, 0.0, 1.0)
+	if stage != null:
+		stage.set_zoom_focus(_zoom_station, _zoom_t)
+	if closeup_host != null:
+		closeup_host.modulate.a = smoothstep(0.15, 0.95, _zoom_t)
+		var sc := lerpf(0.95, 1.0, _zoom_t)
+		closeup_host.pivot_offset = closeup_host.size * 0.5
+		closeup_host.scale = Vector2(sc, sc)
 
 
-func _sync_drawer_geometry() -> void:
-	if drawer_box == null:
+func _pulse_folio_sheet() -> void:
+	if not motion_enabled or closeup_host == null or not is_inside_tree():
 		return
-	var vw := size.x if size.x > 100.0 else 1120.0
-	var vh := size.y if size.y > 100.0 else 700.0
-	var w := minf(DRAWER_W, vw - 480.0)
-	drawer_box.custom_minimum_size.x = w
-	var h := minf(ceilf(drawer_box.get_combined_minimum_size().y) + 4.0, vh - 72.0)
-	drawer_box.size = Vector2(w, h)
-	_position_drawer()
+	_folio_tween = _kill_tween(_folio_tween)
+	closeup_host.modulate.a = 0.78
+	_folio_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_folio_tween.tween_property(closeup_host, "modulate:a", 1.0, 0.14)
+	_folio_tween.finished.connect(func(): _folio_tween = null)
 
 
-func _position_drawer() -> void:
-	if drawer_box == null:
-		return
-	var vw := size.x if size.x > 100.0 else 1120.0
-	var vh := size.y if size.y > 100.0 else 700.0
-	var h := drawer_box.size.y
-	var x := roundf(lerpf(vw + 20.0, vw - drawer_box.size.x - 18.0, _drawer_t))
-	var y := roundf(clampf((vh - h) * 0.5 + 16.0, 56.0, maxf(56.0, vh - h - 16.0)))
-	drawer_box.position = Vector2(x, y)
-	drawer_box.modulate.a = clampf(_drawer_t * 1.25, 0.0, 1.0)
-
-
-func _clear_body() -> void:
-	for child in body_host.get_children():
-		body_host.remove_child(child)
-		child.queue_free()
-
-
+## ── 特写台面数据装配 ────────────────────────────────────────────────────────────
 func _rebuild_folio() -> void:
-	if body_host == null or active_station.is_empty():
+	if active_station.is_empty():
 		return
-	_clear_body()
 	_primary_callback = Callable()
-	salvage_btn.visible = false
-	action_ledge.visible = true
-	ledge_cost.visible = true
-	inscription_costs.hide()
-	primary_seal_btn.visible = true
-
-	var meta: Dictionary = STATION_META.get(active_station, {})
-	UI.set_copy(drawer_title, String(meta.get("title", GameText.forge_ui("forge_page.build_ui.nameplate_label_text"))))
-	var g: Dictionary = _forge.get("genzo", {})
-	var disc := int(g.get("discount_pct", 0))
-	UI.set_copy(drawer_sub, (GameText.forge_ui("forge_page.rebuild_folio.drawer_sub_text") % disc) if disc > 0 else "")
-	drawer_sub.visible = disc > 0
+	smelt_table.visible = false
+	anvil_table.visible = false
+	scroll_table.visible = false
+	cauldron_table.visible = false
+	locked_overlay.visible = false
+	inscription_costs = _fallback_cost_row
+	ledge_cost = _fallback_ledge_cost
+	primary_seal_btn = _fallback_primary_btn
+	salvage_btn = _fallback_salvage_btn
+	_fallback_primary_btn.visible = false
+	_fallback_salvage_btn.visible = false
+	_fallback_ledge_cost.visible = false
 
 	match active_station:
-		"inscriptions":
-			_fill_inscriptions_bench()
 		"smelt":
-			_fill_smelt_bench()
+			_present_smelt_table()
+		"inscriptions":
+			_present_anvil_table()
 		"doctrines":
-			_fill_doctrines_scroll()
+			_present_scroll_table()
 		"oils":
-			_fill_oils_cauldron()
+			_present_cauldron_table()
 
-	call_deferred("_sync_drawer_geometry")
+
+func _trigger_primary_action() -> void:
+	if _primary_callback.is_valid():
+		_primary_callback.call()
 
 
 func _emit_forge(action: String, payload: String, fx_station: String, snd: String, stamp_glyph := "") -> void:
@@ -911,401 +970,6 @@ func _emit_forge(action: String, payload: String, fx_station: String, snd: Strin
 	forge_action_requested.emit(action, payload)
 
 
-func _configure_primary_seal(label: String, enabled: bool, cost_text: String, reason: String, cb: Callable) -> void:
-	UI.set_copy(primary_seal_btn, label)
-	primary_seal_btn.disabled = not enabled
-	_primary_callback = cb if enabled else Callable()
-	var blocked := not enabled and not reason.is_empty()
-	var details := cost_text
-	if blocked:
-		details = reason if details.is_empty() else CopyFormat.meta(details, reason)
-	details = ResourceText.mark_amounts(details)
-	ledge_cost.add_theme_color_override("default_color", Color("f2cb8c") if blocked else COST_TEXT_COLOR)
-	ledge_cost.set_description(details)
-	ledge_cost.visible = not details.is_empty()
-
-
-func _configure_inscription_seal(label: String, quote: Dictionary, offer: Dictionary, cb: Callable) -> void:
-	var blocked_reason := String(offer.get("reason", "")) if not String(offer.get("code", "")).is_empty() else ""
-	_configure_primary_seal(label, bool(offer.get("ok", false)), "", blocked_reason, cb)
-	var costs: Dictionary = {"gold": quote.get("gold", 0)}
-	costs.merge(quote.get("mats", {}))
-	var stock: Dictionary = _forge.get("materials", {}).duplicate()
-	stock["gold"] = int(_snapshot.get("gold", 0))
-	_show_ledge_costs(costs, stock)
-
-
-func _show_ledge_costs(costs: Dictionary, stock: Dictionary, amount_first := false) -> void:
-	for child in inscription_costs.get_children():
-		inscription_costs.remove_child(child)
-		child.queue_free()
-	for id in costs:
-		if int(costs[id]) <= 0:
-			continue
-		var cost := ResourceText.new()
-		cost.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		cost.autowrap_mode = TextServer.AUTOWRAP_OFF
-		cost.set_icon_surface(&"dark")
-		cost.add_theme_color_override("default_color", COST_TEXT_COLOR)
-		inscription_costs.add_child(cost)
-		cost.add_theme_font_size_override("normal_font_size", 11)
-		cost.set_costs({id: costs[id]}, stock, COST_SHORTAGE_COLOR, amount_first)
-	inscription_costs.visible = inscription_costs.get_child_count() > 0
-
-
-func _make_washi_box(pad_x := 12.0, pad_y := 10.0) -> PanelContainer:
-	var p := PanelContainer.new()
-	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	p.add_theme_stylebox_override("panel", UI.padded_ornament("f3ebd7", "c9b693", pad_x, pad_y, "panel", false, "washi_inlay"))
-	p.draw.connect(func():
-		var s := p.size
-		if s.x > 16.0 and s.y > 16.0:
-			p.draw_texture_rect(WASHI_TEX, Rect2(Vector2.ZERO, s), true, Color(1.0, 0.98, 0.94, 0.22)))
-	return p
-
-
-## ── 1. 刀铭刃架（黑漆像素铭印刃架 + 末格「＋ 新铸」一体流，零顶栏双页签）─────────
-func _fill_inscriptions_bench() -> void:
-	var unlocks: Dictionary = _forge.get("unlocks", {})
-	if not bool(unlocks.get("inscriptions", false)):
-		_fill_locked_folio(GameText.forge_ui("forge_page.fill_inscriptions_bench") % int(unlocks.get("inscriptions_camp", 2)), CopyCatalog.FORGE["locked_inscriptions"])
-		return
-
-	var rack: Array = _forge.get("rack", [])
-	if rack.is_empty():
-		_ins_tab = 1
-
-	if _ins_tab == 1:
-		_fill_inscription_craft_mode()
-	else:
-		_fill_inscription_rack_mode(rack)
-
-
-func _fill_inscription_rack_mode(rack: Array) -> void:
-	var selected_item: Dictionary = {}
-	for item in rack:
-		if int(item.uid) == _selected_ins_uid:
-			selected_item = item
-			break
-	if selected_item.is_empty():
-		selected_item = rack[0]
-		_selected_ins_uid = int(selected_item.uid)
-
-	# Dark-Lacquer Physical Rack Tray holding 4-column Pixel Medallion Tiles + trailing "+ 新铸" Anvil Tile
-	var rack_tray := PanelContainer.new()
-	var rsb := UI.flat_box({
-		"bg_color": Color("1f150f"),
-		"shadow_color": Color(0.04, 0.02, 0.01, 0.42),
-		"shadow_size": 5,
-		"shadow_offset": Vector2(0, 2),
-		"content_margin_left": 10,
-		"content_margin_right": 10,
-		"content_margin_top": 10,
-		"content_margin_bottom": 10,
-	})
-	rack_tray.add_theme_stylebox_override("panel", rsb)
-	body_host.add_child(rack_tray)
-
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(0, 108 if rack.size() < 4 else 196)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	rack_tray.add_child(scroll)
-
-	var grid := GridContainer.new()
-	grid.columns = 4
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 8)
-	scroll.add_child(grid)
-
-	for item in rack:
-		var uid := int(item.uid)
-		var is_sel: bool = (uid == _selected_ins_uid)
-		var is_eq: bool = not String(item.get("owner", "")).is_empty()
-		var tile := ForgeCraftChrome.InscriptionRackTile.new()
-		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tile.title_text = String(item.name)
-		tile.icon_tex = UIIcons.item_at(ForgeCraftChrome.inscription_icon_id(String(item.get("kind", "ironwall"))), 38)
-		tile.accent = Color(String(item.get("accent", "a83928")))
-		tile.tier = int(item.tier)
-		tile.equipped = is_eq
-		tile.is_selected = is_sel
-		tile.motion_enabled = motion_enabled
-		tile.pressed.connect(func():
-			_selected_ins_uid = uid
-			_salvage_armed_uid = -1
-			sound_requested.emit("anvil_tink")
-			_rebuild_folio())
-		grid.add_child(tile)
-
-	# Trailing "+ 新铸" Anvil Forge Tile right at the end of the rack!
-	var add_tile := ForgeCraftChrome.NewForgeAnvilTile.new()
-	add_tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	add_tile.disabled = rack.size() >= int(_forge.get("rack_cap", ForgeWorkshop.MAX_INSCRIPTIONS))
-	add_tile.motion_enabled = motion_enabled
-	add_tile.pressed.connect(func():
-		_ins_tab = 1
-		_salvage_armed_uid = -1
-		sound_requested.emit("paper")
-		_rebuild_folio()
-		_pulse_folio_sheet())
-	grid.add_child(add_tile)
-
-	# Compact Washi Specimen Appraisal & 1-Click Hero Name-Slips (ZERO verbose instructional text!)
-	var slip := _make_washi_box(12.0, 10.0)
-	body_host.add_child(slip)
-	var scol := VBoxContainer.new()
-	scol.add_theme_constant_override("separation", 8)
-	slip.add_child(scol)
-
-	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 10)
-	scol.add_child(top)
-
-	var ico := TextureRect.new()
-	ico.texture = UIIcons.item_at(ForgeCraftChrome.inscription_icon_id(String(selected_item.get("kind", "ironwall"))), 36)
-	ico.custom_minimum_size = Vector2(36, 36)
-	ico.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	ico.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	ico.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	ico.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	top.add_child(ico)
-
-	var tv := VBoxContainer.new()
-	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tv.add_theme_constant_override("separation", 2)
-	top.add_child(tv)
-
-	var name_row := HBoxContainer.new()
-	name_row.add_theme_constant_override("separation", 8)
-	tv.add_child(name_row)
-
-	var d_name := Label.new()
-	UI.set_copy(d_name, String(selected_item.label))
-	d_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	Typography.apply(d_name, &"heading")
-	d_name.add_theme_font_size_override("font_size", 14)
-	d_name.add_theme_color_override("font_color", UI.INK)
-	name_row.add_child(d_name)
-
-	var tier_val := int(selected_item.tier)
-	var rivets := Control.new()
-	rivets.custom_minimum_size = Vector2(30, 12)
-	rivets.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	rivets.draw.connect(func(): ForgeButtons.draw_brass_rivets(rivets, Vector2(0, 3), tier_val, ForgeWorkshop.MAX_INSCRIPTION_TIER, 6.0, 4.0))
-	name_row.add_child(rivets)
-
-	var eff := Label.new()
-	UI.set_copy(eff, String(selected_item.effect_text))
-	Typography.apply(eff, &"body")
-	eff.add_theme_font_size_override("font_size", 12)
-	eff.add_theme_color_override("font_color", UI.GREEN)
-	tv.add_child(eff)
-
-	scol.add_child(_hairline_rule())
-
-	# Clean 1-Click Hero Equip Row ("佩刃" label + clickable hero name slips)
-	var eq_row := HBoxContainer.new()
-	eq_row.add_theme_constant_override("separation", 8)
-	scol.add_child(eq_row)
-
-	var eq_tag := Label.new()
-	UI.set_copy(eq_tag, GameText.forge_ui("forge_page.fill_inscription_rack_mode.eq_tag_text"))
-	eq_tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	Typography.apply(eq_tag, &"caption")
-	eq_tag.add_theme_font_size_override("font_size", 11)
-	eq_tag.add_theme_color_override("font_color", UI.MUTED)
-	eq_row.add_child(eq_tag)
-
-	var flow := HFlowContainer.new()
-	flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	flow.add_theme_constant_override("h_separation", 6)
-	flow.add_theme_constant_override("v_separation", 5)
-	var owner_id := String(selected_item.get("owner", ""))
-	var cur_uid := int(selected_item.uid)
-	var owner_locked := bool(selected_item.get("owner_locked", false))
-	for t in _forge.get("equip_targets", []):
-		var tid := String(t.id)
-		var is_mine: bool = (tid == owner_id)
-		var t_locked: bool = bool(t.locked) or (owner_locked and not is_mine)
-		var h_slip := Button.new()
-		UI.set_copy(h_slip, String(t.name))
-		ForgeButtons.style_hero_slip(h_slip, is_mine, t_locked)
-		h_slip.pressed.connect(func():
-			if is_mine:
-				_emit_forge("forge_unequip_inscription", str(cur_uid), "inscriptions", "anvil_tink")
-			else:
-				_emit_forge("forge_equip_inscription", "%d@%s" % [cur_uid, tid], "inscriptions", "blade_ring", GameText.forge_ui("forge_page.fill_inscription_rack_mode_3")))
-		flow.add_child(h_slip)
-	eq_row.add_child(flow)
-	_append_temper_sand_strip(scol, tier_val < ForgeWorkshop.MAX_INSCRIPTION_TIER)
-
-	# Bottom Walnut Action Ledge: Upgrade Seal + Quiet 2-step Salvage
-	var t_offer: Dictionary = selected_item.get("upgrade_action", {"ok": false, "reason": ""})
-	var next_tier := tier_val + 1
-	var roman := ["Ⅰ", "Ⅱ", "Ⅲ"]
-	if tier_val >= ForgeWorkshop.MAX_INSCRIPTION_TIER:
-		_configure_primary_seal(GameText.forge_ui("forge_page.fill_inscription_rack_mode_4"), false, "", "", Callable())
-	else:
-		var lbl := CopyFormat.meta(Glossary.verb("refine"), roman[clampi(next_tier - 1, 0, 2)])
-		_configure_inscription_seal(lbl, selected_item.get("next_cost", {}), t_offer, func():
-			_emit_forge("forge_upgrade_inscription", str(cur_uid), "inscriptions", "forge_anvil", GameText.forge_ui("forge_page.fill_inscription_rack_mode_5")))
-
-	var s_offer: Dictionary = selected_item.salvage_action
-	salvage_btn.visible = true
-	salvage_btn.disabled = not bool(s_offer.ok)
-	var armed: bool = (_salvage_armed_uid == cur_uid and bool(s_offer.ok))
-	UI.set_copy(salvage_btn, GameText.forge_ui("forge_page.fill_inscription_rack_mode.salvage_btn_text") if armed else Glossary.verb("salvage"))
-	ForgeButtons.style_salvage(salvage_btn, armed)
-
-
-func _fill_inscription_craft_mode() -> void:
-	var recipes: Array = _forge.get("recipes", [])
-	var selected_rec: Dictionary = {}
-	for r in recipes:
-		if String(r.id) == _selected_recipe_id:
-			selected_rec = r
-			break
-	if selected_rec.is_empty() and not recipes.is_empty():
-		selected_rec = recipes[0]
-		_selected_recipe_id = String(selected_rec.id)
-
-	# 3×2 Dark-Lacquer Pixel Medallion Recipe Catalog
-	var tray := PanelContainer.new()
-	var tsb := UI.flat_box({
-		"bg_color": Color("1f150f"),
-		"content_margin_left": 10,
-		"content_margin_right": 10,
-		"content_margin_top": 10,
-		"content_margin_bottom": 10,
-	})
-	tray.add_theme_stylebox_override("panel", tsb)
-	body_host.add_child(tray)
-
-	var grid := GridContainer.new()
-	grid.columns = 3
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 8)
-	tray.add_child(grid)
-
-	for rec in recipes:
-		var rid := String(rec.id)
-		var tile := ForgeCraftChrome.InscriptionRackTile.new()
-		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tile.title_text = String(rec.name)
-		tile.icon_tex = UIIcons.item_at(ForgeCraftChrome.inscription_icon_id(rid), 38)
-		tile.accent = Color(String(rec.get("accent", "a83928")))
-		tile.tier = 0
-		tile.is_selected = (rid == _selected_recipe_id)
-		tile.motion_enabled = motion_enabled
-		tile.pressed.connect(func():
-			_selected_recipe_id = rid
-			sound_requested.emit("anvil_tink")
-			_rebuild_folio())
-		grid.add_child(tile)
-
-	if selected_rec.is_empty():
-		return
-
-	# Crisp Washi Recipe Spec Bar (concise — zero tutorial filler!)
-	var slip := _make_washi_box(12.0, 9.0)
-	body_host.add_child(slip)
-	var sh := HBoxContainer.new()
-	sh.add_theme_constant_override("separation", 10)
-	slip.add_child(sh)
-
-	var ico := TextureRect.new()
-	ico.texture = UIIcons.item_at(ForgeCraftChrome.inscription_icon_id(String(selected_rec.id)), 36)
-	ico.custom_minimum_size = Vector2(36, 36)
-	ico.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	ico.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	ico.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	ico.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	sh.add_child(ico)
-
-	var tv := VBoxContainer.new()
-	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tv.add_theme_constant_override("separation", 2)
-	sh.add_child(tv)
-
-	var r_hdr := Label.new()
-	UI.set_copy(r_hdr, String(selected_rec.name))
-	Typography.apply(r_hdr, &"heading")
-	r_hdr.add_theme_font_size_override("font_size", 14)
-	r_hdr.add_theme_color_override("font_color", UI.INK)
-	tv.add_child(r_hdr)
-
-	var r_eff := Label.new()
-	UI.set_copy(r_eff, String(selected_rec.effect_text))
-	Typography.apply(r_eff, &"body")
-	r_eff.add_theme_font_size_override("font_size", 12)
-	r_eff.add_theme_color_override("font_color", UI.GREEN)
-	tv.add_child(r_eff)
-	_append_temper_sand_strip(tv, true)
-
-	var offer: Dictionary = selected_rec.action
-	var rid := String(selected_rec.id)
-	_configure_inscription_seal(Glossary.verb("inscribe"), selected_rec.cost, offer, func():
-		_ins_tab = 0
-		_emit_forge("forge_craft_inscription", rid, "inscriptions", "forge_anvil", GameText.forge_ui("forge_page.fill_inscription_craft_mode")))
-
-
-func _append_temper_sand_strip(host: VBoxContainer, can_apply: bool) -> void:
-	if host == null or not can_apply:
-		return
-	var bag_d: Dictionary = _snapshot.get("bag", {})
-	var temper_ready := int((bag_d.get("charms", {}) as Dictionary).get("temper_ready", 0))
-	var sand_qty := 0
-	for s_raw in bag_d.get("slots", []):
-		if s_raw is Dictionary and String(s_raw.get("kind", "")) == "item" and String(s_raw.get("id", "")) == "temper_sand":
-			sand_qty = int(s_raw.get("qty", 0))
-			break
-	if temper_ready <= 0 and sand_qty <= 0:
-		return
-	var row := HBoxContainer.new()
-	row.name = "TemperSandStrip"
-	row.add_theme_constant_override("separation", 8)
-	var active := temper_ready > 0
-	var copy_key := "forge_page.append_temper_sand_strip.lbl_text" if active else "forge_page.append_temper_sand_strip.lbl_text_2"
-	var copy := GameText.forge_ui(copy_key, true) % (temper_ready if active else sand_qty)
-	var lbl := ResourceText.description_label(copy, UI.SEAL if active else UI.MUTED)
-	lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(lbl)
-	if sand_qty > 0 and temper_ready < 3:
-		var btn := Button.new()
-		btn.name = "SprinkleTemperSandButton"
-		UI.set_copy(btn, GameText.forge_ui("forge_page.append_temper_sand_strip.btn_text") if active else GameText.forge_ui("forge_page.append_temper_sand_strip.btn_text_2"))
-		btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		btn.focus_mode = Control.FOCUS_NONE
-		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		ForgeButtons.style_hero_slip(btn, false, false)
-		btn.pressed.connect(func():
-			sound_requested.emit("blade_ring")
-			if stamp_fx != null:
-				stamp_fx.trigger(GameText.forge_ui("forge_page.append_temper_sand_strip"))
-			bag_item_use_requested.emit("temper_sand"))
-		row.add_child(btn)
-	host.add_child(row)
-
-
-func _on_salvage_pressed() -> void:
-	if _selected_ins_uid < 0:
-		return
-	if _salvage_armed_uid == _selected_ins_uid:
-		var uid := _selected_ins_uid
-		_salvage_armed_uid = -1
-		_salvage_timer = 0.0
-		_emit_forge("forge_salvage_inscription", str(uid), "smelt", "hearth_crackle", GameText.forge_ui("forge_page.on_salvage_pressed"))
-	else:
-		_salvage_armed_uid = _selected_ins_uid
-		_salvage_timer = 2.6
-		set_process(true)
-		sound_requested.emit("wood")
-		_rebuild_folio()
-
-
-## ── 2. 红砖熔炉（双坩埚、左右选料、六档炉次）─────────
 func _smelt_unit_ratio() -> Dictionary:
 	var ratios: Dictionary = _forge.get("smelt_ratios", {})
 	if _smelt_from == "wood":
@@ -1315,7 +979,8 @@ func _smelt_unit_ratio() -> Dictionary:
 	return ratios.get("spec_to_spec", ForgeWorkshop.smelt_ratio("spec_to_spec"))
 
 
-func _fill_smelt_bench() -> void:
+func _present_smelt_table() -> void:
+	smelt_table.visible = true
 	var ratio := _smelt_unit_ratio()
 	var mats: Dictionary = _forge.get("materials", {})
 	var have_from := int(mats.get(_smelt_from, 0))
@@ -1329,140 +994,187 @@ func _fill_smelt_bench() -> void:
 	var in_amt := int(quote.input)
 	var out_amt := int(quote.output)
 	var gold_need := int(quote.gold)
-
-	# 2a. Glowing Molten Ember Crucible Bridge (Left Source -> Fire Flow + Swap -> Right Target)
-	var bridge := ForgeCraftChrome.SmeltFlowBridge.new()
-	bridge.from_name = Data.material_name(_smelt_from)
-	bridge.from_tex = UIIcons.item_at(_smelt_from, 32)
-	bridge.from_amt = in_amt
-	bridge.from_stock = have_from
-	bridge.to_name = Data.material_name(_smelt_to)
-	bridge.to_tex = UIIcons.item_at(_smelt_to, 32)
-	bridge.to_amt = out_amt
-	bridge.to_stock = have_to
-	bridge.motion_enabled = motion_enabled
-	bridge.swap_btn.pressed.connect(func():
-		var tmp := _smelt_from
-		_smelt_from = _smelt_to
-		_smelt_to = tmp
-		sound_requested.emit("wood")
-		_rebuild_folio())
-	body_host.add_child(bridge)
-
-	# 2b. Side-by-Side 1-Click Direct Material Matrix (Source Left | Target Right — auto-swaps on same!)
-	var washi := _make_washi_box(11.0, 9.0)
-	body_host.add_child(washi)
-	var wcol := VBoxContainer.new()
-	wcol.add_theme_constant_override("separation", 8)
-	washi.add_child(wcol)
-
-	var cols := HBoxContainer.new()
-	cols.add_theme_constant_override("separation", 10)
-	wcol.add_child(cols)
-
-	cols.add_child(_build_smelt_picker_col(GameText.forge_ui("forge_page.fill_smelt_bench"), true, mats, Color("c44a32")))
-
-	var vsep := ColorRect.new()
-	vsep.custom_minimum_size = Vector2(1, 0)
-	vsep.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	vsep.color = Color(0.56, 0.45, 0.31, 0.24)
-	cols.add_child(vsep)
-
-	cols.add_child(_build_smelt_picker_col(GameText.forge_ui("forge_page.fill_smelt_bench_2"), false, mats, Color("466b43")))
-
-	wcol.add_child(_hairline_rule())
-
-	# 2c. Six equally sized batch choices and a link to the refining doctrine.
-	var notch_row := HBoxContainer.new()
-	notch_row.add_theme_constant_override("separation", 6)
-	wcol.add_child(notch_row)
-
-	for index in range(options.size() + 1):
-		var is_max := index == options.size()
-		var nb := Button.new()
-		nb.name = "SmeltBatchMax" if is_max else "SmeltBatch%d" % options[index]
-		UI.set_copy(nb, GameText.forge_ui("forge_page.fill_smelt_bench.max") if is_max else CopyFormat.amount_compact(int(options[index])).to_lower())
-		nb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		ForgeButtons.style_bamboo_notch(nb, _smelt_batch_index == index)
-		nb.pressed.connect(func():
-			_smelt_batch_index = index
-			sound_requested.emit("focus_tick")
-			_rebuild_folio())
-		notch_row.add_child(nb)
-
-	var lv := int(_forge.get("smelt_level", 0))
-	var doc_link := Button.new()
-	UI.set_copy(doc_link, GameText.forge_ui("forge_page.fill_smelt_bench.doc_link_text") % lv)
-	doc_link.theme_type_variation = "CaptionQuietButton"
-	doc_link.focus_mode = Control.FOCUS_NONE
-	doc_link.set_meta("ui_custom_audio", true)
-	doc_link.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	doc_link.add_theme_color_override("font_color", UI.SEAL)
-	doc_link.pressed.connect(func(): open_station("doctrines"))
-	notch_row.add_child(doc_link)
-
-	# Bottom Walnut Action Ledge
 	var required := ForgeWorkshop.smelt_batch_quote(ratio, 1, discount) if batches == 0 else quote
 	var can_smelt := batches > 0 and have_from >= in_amt and have_gold >= gold_need and out_amt <= ForgeWorkshop.smelt_output_room(have_to)
 	var output_full := int(required.output) > ForgeWorkshop.smelt_output_room(have_to)
 	var reason := CopyCatalog.action_reason(&"forge.smelt_output_full") if output_full else ""
-	var output := GameText.forge_ui("forge_page.fill_smelt_bench.output", true) % [CopyFormat.amount_exact(out_amt), CopyFormat.resource_icon(_smelt_to)]
-	_configure_primary_seal(CopyFormat.meta(Glossary.verb("smelt"), "+%s %s" % [CopyFormat.amount_exact(out_amt), Data.material_name(_smelt_to)]), can_smelt, output, reason, func():
-		_emit_forge("forge_smelt", "%s@%s@%d" % [_smelt_from, _smelt_to, batches], "smelt", "focus_tick", GameText.forge_ui("forge_page.fill_smelt_bench_5")))
-	_show_ledge_costs({_smelt_from: int(required.input), "gold": int(required.gold)}, {_smelt_from: have_from, "gold": have_gold}, true)
+
+	smelt_table.present_state({
+		"from_mat": _smelt_from,
+		"to_mat": _to_mat_safe(),
+		"in_amt": in_amt,
+		"out_amt": out_amt,
+		"have_from": have_from,
+		"have_to": have_to,
+		"have_gold": have_gold,
+		"req_in": int(required.input),
+		"req_gold": int(required.gold),
+		"can_smelt": can_smelt,
+		"batch_index": _smelt_batch_index,
+		"smelt_level": int(_forge.get("smelt_level", 0)),
+		"materials": mats,
+		"reason": reason,
+	})
+	inscription_costs = smelt_table.get_cost_row()
+	ledge_cost = smelt_table.get_output_label()
+	primary_seal_btn = smelt_table.get_primary_control()
+	_primary_callback = func():
+		if not can_smelt:
+			sound_requested.emit("locked_thud")
+			return
+		smelt_table.fire_smelt_fx()
+		_emit_forge("forge_smelt", "%s@%s@%d" % [_smelt_from, _smelt_to, batches], "smelt", "focus_tick", GameText.forge_ui("forge_page.fill_smelt_bench_5"))
 
 
-func _build_smelt_picker_col(heading: String, is_source: bool, mats: Dictionary, accent: Color) -> VBoxContainer:
-	var col := VBoxContainer.new()
-	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	col.add_theme_constant_override("separation", 5)
+func _to_mat_safe() -> String:
+	return _smelt_to
 
-	var lbl := Label.new()
-	UI.set_copy(lbl, heading)
-	Typography.apply(lbl, &"caption")
-	lbl.add_theme_font_size_override("font_size", 11)
-	lbl.add_theme_color_override("font_color", accent)
-	col.add_child(lbl)
 
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 5)
-	grid.add_theme_constant_override("v_separation", 5)
-	col.add_child(grid)
+func _present_anvil_table() -> void:
+	var unlocks: Dictionary = _forge.get("unlocks", {})
+	if not bool(unlocks.get("inscriptions", false)):
+		anvil_table.visible = true
+		anvil_table.modulate = Color(0.55, 0.50, 0.46, 1.0)
+		_show_locked_overlay(GameText.forge_ui("forge_page.fill_inscriptions_bench") % int(unlocks.get("inscriptions_camp", 2)), CopyCatalog.FORGE["locked_inscriptions"])
+		return
+	anvil_table.modulate = Color.WHITE
+	anvil_table.visible = true
 
-	for mat_id: String in ForgeWorkshop.SMELT_MATERIALS:
-		var amt := int(mats.get(mat_id, 0))
-		var is_sel: bool = (_smelt_from == mat_id) if is_source else (_smelt_to == mat_id)
-		var cell := Button.new()
-		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		cell.custom_minimum_size = Vector2(0, 32)
-		cell.icon = UIIcons.texture_at(mat_id, 14)
-		cell.expand_icon = true
-		cell.add_theme_constant_override("icon_max_width", 14)
-		UI.set_copy(cell, "%s %s" % [Data.material_name(mat_id), ResourceText.compact_amount(amt)])
-		ForgeButtons.style_material_cell(cell, is_sel, accent)
-		var mid := mat_id
-		cell.pressed.connect(func():
-			if is_source:
-				if mid == _smelt_to:
-					_smelt_to = _smelt_from
-				_smelt_from = mid
+	var rack: Array = _forge.get("rack", [])
+	if rack.is_empty():
+		_ins_tab = 1
+
+	var selected_item: Dictionary = {}
+	var selected_rec: Dictionary = {}
+	var costs: Dictionary = {}
+	var stock: Dictionary = _forge.get("materials", {}).duplicate()
+	stock["gold"] = int(_snapshot.get("gold", 0))
+	var can_strike := false
+	var can_salvage := false
+	var salvage_armed := false
+	var strike_label := ""
+	var reason := ""
+	var can_sand := false
+
+	if _ins_tab == 1:
+		var recipes: Array = _forge.get("recipes", [])
+		for r in recipes:
+			if String(r.id) == _selected_recipe_id:
+				selected_rec = r
+				break
+		if selected_rec.is_empty() and not recipes.is_empty():
+			selected_rec = recipes[0]
+			_selected_recipe_id = String(selected_rec.id)
+		if not selected_rec.is_empty():
+			var offer: Dictionary = selected_rec.action
+			var rid := String(selected_rec.id)
+			can_strike = bool(offer.get("ok", false))
+			strike_label = Glossary.verb("inscribe")
+			costs = {"gold": selected_rec.cost.get("gold", 0)}
+			costs.merge(selected_rec.cost.get("mats", {}))
+			reason = String(offer.get("reason", "")) if not String(offer.get("code", "")).is_empty() else ""
+			can_sand = true
+			_primary_callback = func():
+				if not can_strike:
+					sound_requested.emit("locked_thud")
+					return
+				_ins_tab = 0
+				anvil_table.fire_hammer_fx()
+				_emit_forge("forge_craft_inscription", rid, "inscriptions", "forge_anvil", GameText.forge_ui("forge_page.fill_inscription_craft_mode"))
+	else:
+		for item in rack:
+			if int(item.uid) == _selected_ins_uid:
+				selected_item = item
+				break
+		if selected_item.is_empty() and not rack.is_empty():
+			selected_item = rack[0]
+			_selected_ins_uid = int(selected_item.uid)
+		if not selected_item.is_empty():
+			var cur_uid := int(selected_item.uid)
+			var tier_val := int(selected_item.tier)
+			var t_offer: Dictionary = selected_item.get("upgrade_action", {"ok": false, "reason": ""})
+			var roman := ["Ⅰ", "Ⅱ", "Ⅲ"]
+			if tier_val >= ForgeWorkshop.MAX_INSCRIPTION_TIER:
+				can_strike = false
+				strike_label = GameText.forge_ui("forge_page.fill_inscription_rack_mode_4")
 			else:
-				if mid == _smelt_from:
-					_smelt_from = _smelt_to
-				_smelt_to = mid
-			sound_requested.emit("wood")
-			_rebuild_folio())
-		grid.add_child(cell)
-	return col
+				can_strike = bool(t_offer.get("ok", false))
+				strike_label = CopyFormat.meta(Glossary.verb("refine"), roman[clampi(tier_val, 0, 2)])
+				var next_c: Dictionary = selected_item.get("next_cost", {})
+				costs = {"gold": next_c.get("gold", 0)}
+				costs.merge(next_c.get("mats", {}))
+				reason = String(t_offer.get("reason", "")) if not String(t_offer.get("code", "")).is_empty() else ""
+				can_sand = true
+				_primary_callback = func():
+					if not can_strike:
+						sound_requested.emit("locked_thud")
+						return
+					anvil_table.fire_hammer_fx()
+					_emit_forge("forge_upgrade_inscription", str(cur_uid), "inscriptions", "forge_anvil", GameText.forge_ui("forge_page.fill_inscription_rack_mode_5"))
+			var s_offer: Dictionary = selected_item.salvage_action
+			can_salvage = bool(s_offer.ok)
+			salvage_armed = (_salvage_armed_uid == cur_uid and can_salvage)
+
+	var bag_d: Dictionary = _snapshot.get("bag", {})
+	var temper_ready := int((bag_d.get("charms", {}) as Dictionary).get("temper_ready", 0))
+	var sand_qty := 0
+	for s_raw in bag_d.get("slots", []):
+		if s_raw is Dictionary and String(s_raw.get("kind", "")) == "item" and String(s_raw.get("id", "")) == "temper_sand":
+			sand_qty = int(s_raw.get("qty", 0))
+			break
+
+	anvil_table.present_state({
+		"craft_mode": _ins_tab == 1,
+		"rack": rack,
+		"rack_cap": int(_forge.get("rack_cap", ForgeWorkshop.MAX_INSCRIPTIONS)),
+		"recipes": _forge.get("recipes", []),
+		"equip_targets": _forge.get("equip_targets", []),
+		"selected_uid": _selected_ins_uid,
+		"selected_recipe_id": _selected_recipe_id,
+		"selected_item": selected_item,
+		"selected_recipe": selected_rec,
+		"can_strike": can_strike,
+		"can_salvage": can_salvage,
+		"salvage_armed": salvage_armed,
+		"strike_label": strike_label,
+		"costs": costs,
+		"stock": stock,
+		"reason": reason,
+		"temper_ready": temper_ready,
+		"sand_qty": sand_qty,
+		"can_sand": can_sand,
+	})
+	inscription_costs = anvil_table.get_cost_row()
+	primary_seal_btn = anvil_table.get_primary_control()
+	salvage_btn = anvil_table.get_salvage_control()
 
 
-## ── 3. 军械图卷案（木轴展开图卷 + 像素工坊徽记 + 行内「现效 → 下阶」直显）─────────
-func _fill_doctrines_scroll() -> void:
+func _on_salvage_pressed() -> void:
+	if _selected_ins_uid < 0:
+		return
+	if _salvage_armed_uid == _selected_ins_uid:
+		var uid := _selected_ins_uid
+		_salvage_armed_uid = -1
+		_salvage_timer = 0.0
+		anvil_table.fire_salvage_fx()
+		_emit_forge("forge_salvage_inscription", str(uid), "smelt", "hearth_crackle", GameText.forge_ui("forge_page.on_salvage_pressed"))
+	else:
+		_salvage_armed_uid = _selected_ins_uid
+		_salvage_timer = 2.6
+		set_process(true)
+		sound_requested.emit("wood")
+		_rebuild_folio()
+
+
+func _present_scroll_table() -> void:
 	var unlocks: Dictionary = _forge.get("unlocks", {})
 	if not bool(unlocks.get("doctrines", false)):
-		_fill_locked_folio(GameText.forge_ui("forge_page.fill_doctrines_scroll") % int(unlocks.get("doctrines_camp", 3)), CopyCatalog.FORGE["locked_doctrines"])
+		scroll_table.visible = true
+		scroll_table.modulate = Color(0.55, 0.50, 0.46, 1.0)
+		_show_locked_overlay(GameText.forge_ui("forge_page.fill_doctrines_scroll") % int(unlocks.get("doctrines_camp", 3)), CopyCatalog.FORGE["locked_doctrines"])
 		return
+	scroll_table.modulate = Color.WHITE
+	scroll_table.visible = true
 
 	var docs: Array = _forge.get("doctrines", [])
 	var selected_doc: Dictionary = {}
@@ -1474,117 +1186,46 @@ func _fill_doctrines_scroll() -> void:
 		selected_doc = docs[0]
 		_selected_doctrine_id = String(selected_doc.id)
 
-	var scroll_wrap := VBoxContainer.new()
-	scroll_wrap.add_theme_constant_override("separation", 0)
-	body_host.add_child(scroll_wrap)
+	var costs: Dictionary = {}
+	var stock: Dictionary = _forge.get("materials", {}).duplicate()
+	stock["gold"] = int(_snapshot.get("gold", 0))
+	var can_research := false
+	var stamp_label := GameText.forge_ui("forge_page.fill_doctrines_scroll_2")
+	var reason := ""
 
-	scroll_wrap.add_child(ForgeCraftChrome.DoctrineScrollRoller.new(true))
+	if not selected_doc.is_empty():
+		var s_lv := int(selected_doc.level)
+		var s_max := int(selected_doc.max_level)
+		if s_lv < s_max:
+			var offer: Dictionary = selected_doc.action
+			var did := String(selected_doc.id)
+			can_research = bool(offer.ok)
+			stamp_label = "%s %s" % [Glossary.verb("research"), CopyFormat.level(s_lv + 1)]
+			costs = {"gold": selected_doc.cost.get("gold", 0)}
+			costs.merge(selected_doc.cost.get("mats", {}))
+			reason = String(offer.get("reason", "")) if not String(offer.get("code", "")).is_empty() else ""
+			_primary_callback = func():
+				if not can_research:
+					sound_requested.emit("locked_thud")
+					return
+				scroll_table.fire_stamp_fx()
+				_emit_forge("forge_research", did, "doctrines", "recruit_seal", "研")
 
-	var washi := _make_washi_box(12.0, 10.0)
-	scroll_wrap.add_child(washi)
-
-	var list_col := VBoxContainer.new()
-	list_col.add_theme_constant_override("separation", 7)
-	washi.add_child(list_col)
-
-	for doc in docs:
-		var did := String(doc.id)
-		var is_sel: bool = (did == _selected_doctrine_id)
-		var lv := int(doc.level)
-		var max_lv := int(doc.max_level)
-
-		var btn := Button.new()
-		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.custom_minimum_size = Vector2(0, 62 if (is_sel and lv < max_lv) else 50)
-		ForgeButtons.style_doctrine_slip(btn, is_sel)
-		btn.pressed.connect(func():
-			_selected_doctrine_id = did
-			sound_requested.emit("ink_brush")
-			_rebuild_folio())
-
-		var row := HBoxContainer.new()
-		row.set_anchors_preset(Control.PRESET_FULL_RECT)
-		row.offset_left = 10.0
-		row.offset_right = -10.0
-		row.offset_top = 6.0
-		row.offset_bottom = -6.0
-		row.add_theme_constant_override("separation", 10)
-		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		btn.add_child(row)
-
-		var emb := TextureRect.new()
-		emb.texture = UIIcons.texture_at(String(DOCTRINE_ICONS.get(did, "forge")), 22, &"light_color")
-		emb.custom_minimum_size = Vector2(22, 22)
-		emb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		emb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		emb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		emb.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		emb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_child(emb)
-
-		var box := VBoxContainer.new()
-		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		box.add_theme_constant_override("separation", 2)
-		row.add_child(box)
-
-		var top := HBoxContainer.new()
-		top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		box.add_child(top)
-
-		var nm := Label.new()
-		UI.set_copy(nm, String(doc.name))
-		nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		Typography.apply(nm, &"heading")
-		nm.add_theme_font_size_override("font_size", 13)
-		nm.add_theme_color_override("font_color", UI.INK)
-		top.add_child(nm)
-		var level_badge := preload("res://scripts/views/shared/level_badge.gd").new()
-		level_badge.set_level(lv)
-		level_badge.set_number_size(13)
-		level_badge.set_ink(UI.INK)
-		top.add_child(level_badge)
-		var spacer := Control.new()
-		spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		top.add_child(spacer)
-
-		var rivets := Control.new()
-		rivets.custom_minimum_size = Vector2(46, 12)
-		rivets.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		rivets.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		rivets.draw.connect(func(): ForgeButtons.draw_brass_rivets(rivets, Vector2(0, 3), lv, max_lv, 6.0, 4.0))
-		top.add_child(rivets)
-
-		var sum := ResourceText.description_label(String(doc.summary), UI.MUTED if not is_sel else Color("544332"))
-		box.add_child(sum)
-
-		# Inline next-level delta directly inside the selected scroll (zero separate preview paragraph!)
-		if is_sel and lv < max_lv:
-			var delta_l := ResourceText.description_label(CopyFormat.arrow_step("", String(doc.next_summary)).strip_edges(), UI.GREEN)
-			box.add_child(delta_l)
-
-		list_col.add_child(btn)
-
-	scroll_wrap.add_child(ForgeCraftChrome.DoctrineScrollRoller.new(false))
-
-	if selected_doc.is_empty():
-		return
-
-	var s_lv := int(selected_doc.level)
-	var s_max := int(selected_doc.max_level)
-	if s_lv < s_max:
-		var offer: Dictionary = selected_doc.action
-		var did := String(selected_doc.id)
-		_configure_primary_seal(CopyFormat.meta(Glossary.verb("research"), CopyFormat.level(s_lv + 1)), bool(offer.ok), _cost_with_discount(selected_doc.cost), String(offer.reason), func():
-			_emit_forge("forge_research", did, "doctrines", "recruit_seal", GameText.forge_ui("forge_page.fill_inscription_rack_mode_5")))
-	else:
-		_configure_primary_seal(GameText.forge_ui("forge_page.fill_doctrines_scroll_2"), false, "", "", Callable())
+	scroll_table.present_state({
+		"docs": docs,
+		"selected_id": _selected_doctrine_id,
+		"can_research": can_research,
+		"stamp_label": stamp_label,
+		"costs": costs,
+		"stock": stock,
+		"reason": reason,
+	})
+	inscription_costs = scroll_table.get_cost_row()
+	primary_seal_btn = scroll_table.get_primary_control()
 
 
-## ── 4. 药油铜釜（厚杉木铜釜油瓶层板 + 双队军旗胜场圆珠 + 零瓶一键现熬涂抹）─────────
-func _fill_oils_cauldron() -> void:
+func _present_cauldron_table() -> void:
+	cauldron_table.visible = true
 	var oils: Array = _forge.get("oils", [])
 	var selected_oil: Dictionary = {}
 	for o in oils:
@@ -1595,139 +1236,45 @@ func _fill_oils_cauldron() -> void:
 		selected_oil = oils[0]
 		_selected_oil_id = String(selected_oil.id)
 
-	# 4a. Physical Beveled Cedar Apothecary Shelf with Copper Cauldron Under-Glow
-	var shelf_bay := ForgeCraftChrome.OilShelfBay.new()
-	body_host.add_child(shelf_bay)
+	var costs: Dictionary = {}
+	var stock: Dictionary = _forge.get("materials", {}).duplicate()
+	stock["gold"] = int(_snapshot.get("gold", 0))
+	var can_brew := false
+	var reason := ""
+	if not selected_oil.is_empty():
+		var brew_offer: Dictionary = selected_oil.brew_action
+		var oid := String(selected_oil.id)
+		can_brew = bool(brew_offer.ok)
+		costs = {"gold": selected_oil.cost.get("gold", 0)}
+		costs.merge(selected_oil.cost.get("mats", {}))
+		reason = String(brew_offer.get("reason", "")) if not String(brew_offer.get("code", "")).is_empty() else ""
+		_primary_callback = func():
+			if not can_brew:
+				sound_requested.emit("locked_thud")
+				return
+			cauldron_table.fire_brew_fx()
+			_emit_forge("forge_brew_oil", oid, "oils", "oil_brew", GameText.forge_ui("forge_page.fill_oils_cauldron_2"))
 
-	for i in oils.size():
-		var oil: Dictionary = oils[i]
-		var oid := String(oil.id)
-		var tile := ForgeCraftChrome.OilShelfBottleTile.new()
-		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tile.oil_name = String(oil.name)
-		tile.bottle_tex = InteriorArt.oil_bottle_texture(i)
-		tile.stock = int(oil.stock)
-		tile.accent = Color(String(oil.get("accent", "c44a32")))
-		tile.is_selected = (oid == _selected_oil_id)
-		tile.motion_enabled = motion_enabled
-		tile.pressed.connect(func():
-			_selected_oil_id = oid
-			sound_requested.emit("focus_tick")
-			_rebuild_folio())
-		shelf_bay.bottles_box.add_child(tile)
-
-	if selected_oil.is_empty():
-		return
-
-	# 4b. Concise Effect Header + Dual War-Banner One-Click Apply (or 1-Click Brew & Apply!)
-	var washi := _make_washi_box(12.0, 10.0)
-	body_host.add_child(washi)
-	var wcol := VBoxContainer.new()
-	wcol.add_theme_constant_override("separation", 8)
-	washi.add_child(wcol)
-
-	var hdr := HBoxContainer.new()
-	hdr.add_theme_constant_override("separation", 8)
-	wcol.add_child(hdr)
-
-	var o_hdr := Label.new()
-	UI.set_copy(o_hdr, String(selected_oil.name))
-	o_hdr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	Typography.apply(o_hdr, &"heading")
-	o_hdr.add_theme_font_size_override("font_size", 14)
-	o_hdr.add_theme_color_override("font_color", UI.INK)
-	hdr.add_child(o_hdr)
-
-	var o_eff := Label.new()
-	UI.set_copy(o_eff, GameText.forge_ui("forge_page.fill_oils_cauldron.o_eff_text") % [String(selected_oil.effect_text), int(selected_oil.charges)])
-	Typography.apply(o_eff, &"caption")
-	o_eff.add_theme_color_override("font_color", UI.GREEN)
-	hdr.add_child(o_eff)
-
-	wcol.add_child(_hairline_rule())
-
-	var team_row := HBoxContainer.new()
-	team_row.add_theme_constant_override("separation", 10)
-	wcol.add_child(team_row)
-
-	var team_oils: Array = _forge.get("team_oils", [])
-	var apply_offers: Array = selected_oil.get("apply_actions", [])
-	var brew_offer: Dictionary = selected_oil.brew_action
-	var stock_n := int(selected_oil.stock)
-	var oid := String(selected_oil.id)
-	var max_chg := int(selected_oil.charges)
-
-	for t in Data.EXPEDITION_TEAMS:
-		var to: Dictionary = team_oils[t] if t < team_oils.size() else {}
-		var a_offer: Dictionary = apply_offers[t] if t < apply_offers.size() else {"ok": false, "reason": ""}
-		var active_name := String(to.get("name", ""))
-		var charges := int(to.get("charges", 0))
-		var has_oil := not active_name.is_empty() and charges > 0
-		var locked := bool(to.get("locked", false))
-		var can_direct_apply := bool(a_offer.ok)
-		var can_brew_apply := (not can_direct_apply) and stock_n <= 0 and (not locked) and bool(brew_offer.ok)
-
-		var tbtn := ForgeCraftChrome.WarBannerOilTile.new()
-		tbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tbtn.team_idx = t
-		tbtn.team_label = String(to.get("label", GameText.forge_ui("forge_workshop.snapshot") if t == 0 else GameText.forge_ui("forge_workshop.snapshot_2")))
-		tbtn.banner_tex = UIIcons.team_banner(t, 26)
-		tbtn.active_oil_name = active_name
-		tbtn.charges = charges
-		tbtn.max_pips = max_chg
-		tbtn.is_locked = locked
-		tbtn.is_brew_direct = can_brew_apply
-		tbtn.motion_enabled = motion_enabled
-		tbtn.disabled = (not can_direct_apply) and (not can_brew_apply)
-
-		if has_oil:
-			tbtn.action_sub = CopyFormat.meta(active_name.left(2), charges)
-		elif can_direct_apply:
-			tbtn.action_sub = GameText.forge_ui("forge_page.fill_oils_cauldron.tbtn_action_sub")
-		elif can_brew_apply:
-			tbtn.action_sub = GameText.forge_ui("forge_page.fill_oils_cauldron.tbtn_action_sub_2")
-		else:
-			tbtn.action_sub = GameText.forge_ui("forge_page.fill_oils_cauldron.tbtn_action_sub_3") if locked else GameText.forge_ui("forge_page.fill_oils_cauldron.tbtn_action_sub_4")
-
-		var tidx := t
-		var direct_mode := can_brew_apply
-		tbtn.pressed.connect(func():
-			if direct_mode:
-				_emit_forge("forge_brew_and_apply_oil", "%s@%d" % [oid, tidx], "oils", "oil_brew", GameText.forge_ui("forge_page.fill_oils_cauldron"))
-			else:
-				_emit_forge("forge_apply_oil", "%s@%d" % [oid, tidx], "oils", "oil_brew", GameText.forge_ui("forge_page.fill_oils_cauldron")))
-		team_row.add_child(tbtn)
-
-	# Bottom Walnut Action Ledge: Pure Stockpile Craft Seal
-	_configure_primary_seal(CopyFormat.meta(Glossary.verb("brew"), "+1"), bool(brew_offer.ok), _cost_with_discount(selected_oil.cost), String(brew_offer.reason), func():
-		_emit_forge("forge_brew_oil", oid, "oils", "oil_brew", GameText.forge_ui("forge_page.fill_oils_cauldron_2")))
+	cauldron_table.present_state({
+		"oils": oils,
+		"team_oils": _forge.get("team_oils", []),
+		"selected_id": _selected_oil_id,
+		"selected_oil": selected_oil,
+		"can_brew": can_brew,
+		"costs": costs,
+		"stock": stock,
+		"reason": reason,
+	})
+	inscription_costs = cauldron_table.get_cost_row()
+	primary_seal_btn = cauldron_table.get_primary_control()
 
 
-## ── 未解锁引导折帖 ─────────────────────────────────────────────────────────────
-func _fill_locked_folio(heading: String, detail: String) -> void:
-	var washi := _make_washi_box(12.0, 11.0)
-	body_host.add_child(washi)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 6)
-	washi.add_child(col)
-
-	var h := Label.new()
-	UI.set_copy(h, heading)
-	Typography.apply(h, &"heading")
-	h.add_theme_font_size_override("font_size", 14)
-	h.add_theme_color_override("font_color", UI.INK)
-	col.add_child(h)
-
-	var d := Label.new()
-	UI.set_copy(d, detail)
-	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	Typography.apply(d, &"body")
-	d.add_theme_font_size_override("font_size", 12)
-	d.add_theme_color_override("font_color", UI.MUTED)
-	col.add_child(d)
-
-	_configure_primary_seal(GameText.forge_ui("forge_page.fill_locked_folio"), true, "", "", func():
-		camp_expand_requested.emit())
+func _show_locked_overlay(heading: String, detail: String) -> void:
+	UI.set_copy(locked_title_lbl, heading)
+	UI.set_copy(locked_desc_lbl, detail)
+	locked_overlay.visible = true
+	primary_seal_btn = locked_expand_btn
+	_primary_callback = func(): camp_expand_requested.emit()
 
 
 ## ── 源藏漆木小茶托（复用 CampNpcQuickMenu）───────────────────────────────────
@@ -1756,32 +1303,6 @@ func _close_genzo_card() -> void:
 		stage.set_quick_menu_open(false)
 
 
-## ── 通用分隔与耗材格式 ─────────────────────────────────────────────────────────
-func _hairline_rule() -> ColorRect:
-	var line := ColorRect.new()
-	line.custom_minimum_size = Vector2(0, 1)
-	line.color = Color(0.56, 0.45, 0.31, 0.24)
-	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return line
-
-
-func _cost_with_discount(cost: Dictionary) -> String:
-	return _cost_summary(cost)
-
-
-static func _cost_summary(cost: Dictionary) -> String:
-	var parts: Array[String] = []
-	var g := int(cost.get("gold", 0))
-	if g > 0:
-		parts.append(GameText.forge_ui("forge_page.fill_smelt_bench.fee_txt", true) % g)
-	var mats: Dictionary = cost.get("mats", {})
-	for mk in mats:
-		var amt := int(mats[mk])
-		if amt > 0:
-			parts.append("%s %d" % [CopyFormat.resource_icon(String(mk)), amt])
-	return CopyFormat.join_meta(parts)
-
-
 func snapshot_domains() -> Array[String]:
 	return ["common", "forge", "bag", "neighbors"]
 
@@ -1792,6 +1313,10 @@ func present_snapshot(snapshot: Dictionary, _context: Dictionary) -> void:
 
 func handle_shortcut(event: InputEventKey, viewport: Viewport) -> bool:
 	var focus_owner := viewport.gui_get_focus_owner()
+	if focus_owner is LineEdit or focus_owner is TextEdit:
+		return false
+	if anvil_table != null and anvil_table.is_roster_book_open():
+		return false
 	var kc := event.keycode
 	var step := InputActions.tab_step(event)
 	if step != 0:
@@ -1801,11 +1326,5 @@ func handle_shortcut(event: InputEventKey, viewport: Viewport) -> bool:
 		open_station(String(order[next_idx]))
 		return true
 	if kc in [KEY_ENTER, KEY_KP_ENTER] and not (focus_owner is BaseButton):
-		if not active_station.is_empty() and not (quick_menu != null and quick_menu.is_open):
-			if primary_seal_btn != null and primary_seal_btn.visible:
-				if not primary_seal_btn.disabled and _primary_callback.is_valid():
-					_primary_callback.call()
-				else:
-					_nudge_blocked_ledge()
-				return true
+		return handle_confirm()
 	return false

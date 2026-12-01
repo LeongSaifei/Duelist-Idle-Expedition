@@ -1,6 +1,16 @@
 extends RefCounted
-## Optional map annotation. This describes existing walkable cells for presentation.
-## The movement system reads terrain regardless of the presence of crossings.
+## Optional map crossing contract shared by core navigation and presentation.
+## Entries with kind=="bridge" narrow the walkable corridor inside each bridge
+## cell to [BRIDGE_CORRIDOR_MIN, BRIDGE_CORRIDOR_MAX] along the cross-bridge
+## axis so simulated trajectories stay on the painted bridge deck, while
+## map.visual remains strictly presentation-only.
+
+# Shared walkable cross-axis band inside a bridge cell [0, 1].
+# Matches painted plank/stone deck surfaces across fieldwork and marsh_ferry
+# themes (excluding top railings and bottom drop-skirts) while keeping the
+# deployment center (0.5) strictly clear.
+const BRIDGE_CORRIDOR_MIN := 0.28
+const BRIDGE_CORRIDOR_MAX := 0.64
 
 static func _integer(value: Variant) -> bool:
 	return (value is int or value is float) and is_finite(float(value)) and float(value)==floor(float(value))
@@ -71,3 +81,46 @@ static func legacy_axis(map: Dictionary, cell: Vector2i) -> Vector2i:
 		if _terrain(map,cell-across)!="." or _terrain(map,cell+across)!=".":continue
 		if _open_arm(map,cell,flow,across) and _open_arm(map,cell,-flow,across):return across
 	return Vector2i.ZERO
+
+
+## Returns obstacle rectangles for explicit map.crossings bridges that narrow
+## each bridge span to [BRIDGE_CORRIDOR_MIN, BRIDGE_CORRIDOR_MAX] across its
+## width and seal seams against adjacent '#' water walls without blocking any
+## walkable land cells.
+static func bridge_guardrail_rects(map: Dictionary) -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	if not map.has("crossings"):
+		return rects
+	var errors: Array[String] = []
+	var entries := decode(map, errors)
+	if not errors.is_empty():
+		return rects
+	for entry in entries:
+		if entry.kind != "bridge":
+			continue
+		var cells: Array[Vector2i] = entry.cells
+		if cells.is_empty():
+			continue
+		var first: Vector2i = cells[0]
+		var span := float(cells.size())
+		if entry.horizontal:
+			var y := float(first.y)
+			rects.append(Rect2(float(first.x), y, span, BRIDGE_CORRIDOR_MIN))
+			rects.append(Rect2(float(first.x), y + BRIDGE_CORRIDOR_MAX, span, 1.0 - BRIDGE_CORRIDOR_MAX))
+			# Seal the horizontal seam where each bridge cell touches '#' water above or below
+			# by overlapping the already-blocked water cell (uses existing cell grid lines).
+			for cell in cells:
+				if _terrain(map, cell + Vector2i.UP) == "#":
+					rects.append(Rect2(float(cell.x), float(cell.y) - 1.0, 1.0, 1.0 + BRIDGE_CORRIDOR_MIN))
+				if _terrain(map, cell + Vector2i.DOWN) == "#":
+					rects.append(Rect2(float(cell.x), float(cell.y) + BRIDGE_CORRIDOR_MAX, 1.0, 2.0 - BRIDGE_CORRIDOR_MAX))
+		else:
+			var x := float(first.x)
+			rects.append(Rect2(x, float(first.y), BRIDGE_CORRIDOR_MIN, span))
+			rects.append(Rect2(x + BRIDGE_CORRIDOR_MAX, float(first.y), 1.0 - BRIDGE_CORRIDOR_MAX, span))
+			for cell in cells:
+				if _terrain(map, cell + Vector2i.LEFT) == "#":
+					rects.append(Rect2(float(cell.x) - 1.0, float(cell.y), 1.0 + BRIDGE_CORRIDOR_MIN, 1.0))
+				if _terrain(map, cell + Vector2i.RIGHT) == "#":
+					rects.append(Rect2(float(cell.x) + BRIDGE_CORRIDOR_MAX, float(cell.y), 2.0 - BRIDGE_CORRIDOR_MAX, 1.0))
+	return rects

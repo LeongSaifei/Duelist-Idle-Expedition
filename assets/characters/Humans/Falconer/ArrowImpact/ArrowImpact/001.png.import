@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://ce2ypkdjew8t0"
+path="res://.godot/imported/001.png-89be24adac58febc8cde830755a393a4.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Falconer/ArrowImpact/ArrowImpact/001.png"
+dest_files=["res://.godot/imported/001.png-89be24adac58febc8cde830755a393a4.res"]
+
+[params]
+
+process/fix_alpha_border=true

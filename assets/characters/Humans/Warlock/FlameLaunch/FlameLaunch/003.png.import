@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://i5of5uycsplj"
+path="res://.godot/imported/003.png-526bc094769ea5734ee30eff9f62d368.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Warlock/FlameLaunch/FlameLaunch/003.png"
+dest_files=["res://.godot/imported/003.png-526bc094769ea5734ee30eff9f62d368.res"]
+
+[params]
+
+process/fix_alpha_border=true

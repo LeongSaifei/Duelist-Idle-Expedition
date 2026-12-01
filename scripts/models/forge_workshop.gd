@@ -25,7 +25,7 @@ const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
 
 const Catalog = preload("res://scripts/models/gameplay_catalog.gd")
 
-const MAX_INSCRIPTIONS := 36
+const MAX_INSCRIPTIONS := 50
 const MAX_INSCRIPTION_TIER := Catalog.INSCRIPTION_TIER_COUNT
 const MAX_DOCTRINE_LEVEL := Catalog.DOCTRINE_LEVEL_COUNT
 const OIL_STOCK_CAP := 10
@@ -149,7 +149,9 @@ static func genzo_bond_level(state: Dictionary) -> int:
 
 
 static func genzo_discount(state: Dictionary) -> float:
-	return clampf(float(genzo_bond_level(state)) * float(_modifiers.genzo_discount_per_level), 0.0, float(_modifiers.genzo_discount_cap))
+	var base := float(genzo_bond_level(state)) * float(_modifiers.genzo_discount_per_level)
+	var spouse := float(CampNpcs.Romance.spouse_bonuses(state).get("forge_discount", 0.0))
+	return clampf(base + spouse, 0.0, float(_modifiers.genzo_discount_cap) + spouse)
 
 
 static func discounted_gold(state: Dictionary, base_gold: int) -> int:
@@ -499,6 +501,16 @@ static func combat_modifier_entries(state: Dictionary, member_id: String, archet
 		var kind := String(oil.get("id", ""))
 		if not kind.is_empty():
 			_append_combat_effects(rows, StringName("oil/" + kind), oil_def(kind).effect, provisions_power_mult(state))
+	var spouse := CampNpcs.Romance.spouse_bonuses(state)
+	if not spouse.is_empty():
+		if float(spouse.get("combat_atk", 0.0)) > 0.0:
+			rows.append(Modifiers.entry(&"spouse", &"atk_pct", &"add", float(spouse.combat_atk)))
+		if float(spouse.get("combat_def", 0.0)) > 0.0:
+			rows.append(Modifiers.entry(&"spouse", &"def_pct", &"add", float(spouse.combat_def)))
+		if float(spouse.get("combat_hp", 0.0)) > 0.0:
+			rows.append(Modifiers.entry(&"spouse", &"hp_pct", &"add", float(spouse.combat_hp)))
+		if float(spouse.get("combat_spd", 0.0)) > 0.0:
+			rows.append(Modifiers.entry(&"spouse", &"spd_pct", &"add", float(spouse.combat_spd)))
 	return rows
 
 
@@ -682,7 +694,11 @@ static func snapshot(model: RefCounted) -> Dictionary:
 		stock_map[mat_id] = amt
 		stock_list.append({"id": mat_id, "name": Data.material_name(mat_id), "amount": amt})
 
-	# 6. 可操作成员清单（刀铭装配下拉/选项用）
+	# 6. 可操作成员清单（刀铭装配点将槽 / 50人名册用）
+	var team_of := {}
+	for t_idx in Data.EXPEDITION_TEAMS:
+		for pid in model.party_of(t_idx):
+			team_of[String(pid)] = t_idx
 	var equip_targets: Array = []
 	for member in state.roster:
 		var mid := String(member.id)
@@ -695,6 +711,7 @@ static func snapshot(model: RefCounted) -> Dictionary:
 			"archetype": String(h.get("archetype", "")),
 			"level": int(member.level),
 			"gear": int(member.gear),
+			"team": int(team_of.get(mid, -1)),
 			"locked": model.member_expedition_locked(mid),
 			"inscription_uid": int(cur_inscr.get("uid", 0)),
 			"inscription_label": String(cur_inscr.get("label", "")),

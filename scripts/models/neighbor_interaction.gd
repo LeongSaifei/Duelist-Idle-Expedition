@@ -33,7 +33,10 @@ static func apply(model: RefCounted, npc_id: String, raw_verb: String) -> Dictio
 static func _tea_party(model: RefCounted, block: Dictionary, cur_day: int, bond_mult: float) -> Dictionary:
 	var state: Dictionary = model.state
 	var wood_cost := CampNpcs.tea_party_wood_cost(state)
-	var bond_gain := int(round(float(CampNpcs.TEA_PARTY_BOND) * bond_mult))
+	var occ_id := String(model._camp_hub_context().get("occasion_id", ""))
+	var is_fest := CampNpcs.Festivals.is_known_festival(occ_id)
+	var fest_mult := 1.5 if is_fest else 1.0
+	var bond_gain := int(round(float(CampNpcs.TEA_PARTY_BOND) * bond_mult * fest_mult))
 	model._spend_tea_spirit(CampNpcs.TEA_PARTY_SPIRIT_COST)
 	state.wood = maxi(0, int(state.wood) - wood_cost)
 	model._ledger("out", "npc", 0, wood_cost, GameText.npc_interactions("neighbor_interaction.tea_party"))
@@ -55,8 +58,19 @@ static func _tea_party(model: RefCounted, block: Dictionary, cur_day: int, bond_
 		guests.append(guest_id)
 		if CampNpcs.bond_level_for(int(guest_row.bond)) > previous_level:
 			leveled_guests.append(guest_id)
+	var fest_item_id := ""
+	var fest_item_name := ""
+	if is_fest:
+		var cand_id := CampNpcs.Festivals.festival_item_id(occ_id)
+		if not cand_id.is_empty() and BagShop.add_item(state, cand_id, 1) > 0:
+			fest_item_id = cand_id
+			fest_item_name = String(BagShop.item_def(cand_id).get("name", cand_id))
+			block["trinkets_received"] = int(block.get("trinkets_received", 0)) + 1
 	model._check_achievements()
 	model.notify_changed()
+	var rtxt := GameText.npc_interactions("neighbor_interaction.tea_party.reward_text") % guests.size()
+	if not fest_item_name.is_empty():
+		rtxt = CopyFormat.meta(rtxt, "获赠%s" % CopyFormat.quote(fest_item_name))
 	return {
 		"ok": true,
 		"npc_id": "all",
@@ -66,7 +80,10 @@ static func _tea_party(model: RefCounted, block: Dictionary, cur_day: int, bond_
 		"guests": guests,
 		"leveled_guests": leveled_guests,
 		"leveled_up": not leveled_guests.is_empty(),
-		"reward_text": GameText.npc_interactions("neighbor_interaction.tea_party.reward_text") % guests.size(),
+		"festival_id": occ_id if is_fest else "",
+		"festival_item_id": fest_item_id,
+		"festival_item_name": fest_item_name,
+		"reward_text": rtxt,
 	}
 
 
@@ -150,6 +167,12 @@ class Visit:
 	var custom_line := ""
 	var news_kind := ""
 	var reward_parts: Array[String] = []
+	var romance_delta := 0
+	var trinket_id := ""
+	var trinket_name := ""
+	var trinket_is_new := false
+	var married_now := false
+	var divorced_now := false
 
 
 	func _init(live_state: Dictionary, bonds: Dictionary, neighbor: Dictionary, day: int) -> void:
@@ -192,6 +215,23 @@ class Visit:
 				_wake()
 			"venue":
 				_venue(model, moment_tag)
+			"date":
+				if not _date(model, moment_tag):
+					return {"ok": false}
+			"marry":
+				if not _marry(model):
+					return {"ok": false}
+			"divorce":
+				if not _divorce(model):
+					return {"ok": false}
+			"spouse_gift":
+				if not _spouse_gift(model):
+					return {"ok": false}
+			"festival":
+				if not _festival(model, moment_tag):
+					return {"ok": false}
+			"stroll":
+				_stroll(model)
 			_:
 				_greet(model)
 		return _finish(model, verb, moment_tag, bond_mult, prev_met)
@@ -235,6 +275,8 @@ class Visit:
 		row["gift_day"] = cur_day
 		if wish_hit:
 			reward_parts = model._grant_resource_bundle(npc.get("wish_reward", {}), GameText.npc_interactions("neighbor_interaction.gift.reward_parts") % String(npc.name))
+		if CampNpcs.Romance.is_romanceable(npc_id) and prev_level >= CampNpcs.Romance.UNLOCK_BOND_LEVEL:
+			romance_delta += 5 if wish_hit else 3
 
 
 	func _play(model: RefCounted) -> void:
@@ -262,6 +304,8 @@ class Visit:
 		row["moment_day"] = cur_day
 		row["moment_tag"] = moment_tag.substr(0, 32)
 		reward_parts = model._grant_resource_bundle(CampNpcs.scale_reward(CampNpcs.moment_reward_for(npc_id, moment_tag), CampNpcs.reward_mult_for("moment", prev_level)), GameText.npc_interactions("neighbor_interaction.moment.reward_parts") % String(npc.name))
+		if CampNpcs.Romance.is_romanceable(npc_id) and prev_level >= CampNpcs.Romance.UNLOCK_BOND_LEVEL:
+			romance_delta += 5
 
 
 	func _toast(model: RefCounted) -> void:
@@ -349,11 +393,143 @@ class Visit:
 		reward_parts = model._grant_resource_bundle(reward, "%s %s" % [ledger_label, String(npc.name)])
 
 
+	func _date(model: RefCounted, choice_raw: String) -> bool:
+		var choice_idx := int(choice_raw) if choice_raw.is_valid_int() else 0
+		var outcome := CampNpcs.Romance.resolve_date_choice(npc_id, choice_idx)
+		if not bool(outcome.get("ok", false)):
+			return false
+		model._spend_tea_spirit(1)
+		row["date_day"] = cur_day
+		row["stories"] = int(row.get("stories", 0)) + 1
+		block["romance_dates"] = int(block.get("romance_dates", 0)) + 1
+		bond_delta = int(outcome.get("bond_gain", 8))
+		romance_delta += int(outcome.get("romance_gain", 12))
+		play_great = String(outcome.get("grade", "")) == "best"
+		play_tag = String(outcome.get("tag", "相约小叙"))
+		custom_line = String(outcome.get("line", ""))
+		return true
+
+
+	func _marry(model: RefCounted) -> bool:
+		var gate := CampNpcs.Romance.can_marry(state, npc_id)
+		if not bool(gate.ok):
+			return false
+		if not BagShop.remove_item(state, CampNpcs.Romance.MARRY_ITEM_ID, 1):
+			return false
+		block["spouse_id"] = npc_id
+		block["married_day"] = cur_day
+		row["stories"] = int(row.get("stories", 0)) + 1
+		bond_delta = 30
+		play_great = true
+		play_tag = "红线结缘"
+		custom_line = CampNpcs.Romance.wedding_vow_for(npc_id)
+		married_now = true
+		var bsum := CampNpcs.Romance.spouse_bonus_summary(state)
+		reward_parts.clear()
+		reward_parts.append("伴侣羁绊“%s”" % bsum if not bsum.is_empty() else "结为营地伴侣")
+		model.notify_message("与%s举行营地祝言，正式结为伴侣！" % String(npc.name))
+		return true
+
+
+	func _divorce(model: RefCounted) -> bool:
+		if not CampNpcs.Romance.is_spouse(state, npc_id):
+			return false
+		block["spouse_id"] = ""
+		block["divorce_day"] = cur_day
+		row["romance"] = mini(int(row.get("romance", 0)), CampNpcs.Romance.DIVORCE_ROMANCE_RESET)
+		play_tag = "和平解缘"
+		custom_line = "红线收好，往后仍是营地里最要好的旧友。"
+		divorced_now = true
+		model.notify_message("已与%s和平解除伴侣关系，往日情谊依旧保留。" % String(npc.name))
+		return true
+
+
+	func _spouse_gift(model: RefCounted) -> bool:
+		var gate := CampNpcs.Romance.can_claim_spouse_gift(state, npc_id, cur_day)
+		if not bool(gate.ok):
+			return false
+		row["spouse_gift_day"] = cur_day
+		row["stories"] = int(row.get("stories", 0)) + 1
+		bond_delta = 10
+		play_great = true
+		play_tag = "伴侣手作"
+		custom_line = CampNpcs.Romance.spouse_whisper(npc_id, cur_day)
+		var gold_bonus := 30 + maxi(1, int(state.camp)) * 8
+		reward_parts = model._grant_resource_bundle({"gold": gold_bonus, "wood": 15}, "伴侣暖心手作 %s" % String(npc.name))
+		return true
+
+
+	func _festival(model: RefCounted, raw_occ: String) -> bool:
+		var occ_id := raw_occ if not raw_occ.is_empty() else String(model._camp_hub_context().get("occasion_id", ""))
+		var spec := CampNpcs.Festivals.festival_spec(occ_id)
+		if spec.is_empty():
+			return false
+		var is_sp := CampNpcs.Romance.is_spouse(state, npc_id)
+		row["festival_day"] = cur_day
+		row["festival_last"] = occ_id
+		row["stories"] = int(row.get("stories", 0)) + 1
+		bond_delta = CampNpcs.Festivals.FESTIVAL_BOND_BASE + (CampNpcs.Festivals.FESTIVAL_SPOUSE_BONUS if is_sp else 0)
+		if CampNpcs.Romance.is_romanceable(npc_id) and prev_level >= CampNpcs.Romance.UNLOCK_BOND_LEVEL:
+			romance_delta += CampNpcs.Festivals.FESTIVAL_ROMANCE_GAIN
+		play_great = true
+		play_tag = String(spec.get("verb", "共庆佳节"))
+		custom_line = CampNpcs.Festivals.festival_line_for(npc_id, occ_id, is_sp)
+		var rew := CampNpcs.scale_reward(spec.get("reward", {}), CampNpcs.reward_mult_for("festival", prev_level))
+		reward_parts = model._grant_resource_bundle(rew, "%s共庆 %s" % [String(spec.get("name", "佳节")), String(npc.name)])
+		var fitem_id := String(spec.get("item_id", ""))
+		if not fitem_id.is_empty():
+			var first_today := int(block.get("festival_item_day", 0)) != cur_day
+			var roll_hit := posmod(absi(npc_id.hash() * 37 + occ_id.hash() * 13 + cur_day * 29), 100) < CampNpcs.Festivals.FESTIVAL_EXTRA_DROP_PCT
+			if first_today or is_sp or roll_hit:
+				var inv := BagShop.ensure_inventory(state)
+				var was_known := (inv.discovered as Array).has(fitem_id)
+				if BagShop.add_item(state, fitem_id, 1) > 0:
+					block["festival_item_day"] = cur_day
+					trinket_id = fitem_id
+					trinket_name = String(BagShop.item_def(fitem_id).get("name", fitem_id))
+					trinket_is_new = not was_known
+					row["trinkets_given"] = int(row.get("trinkets_given", 0)) + 1
+					block["trinkets_received"] = int(block.get("trinkets_received", 0)) + 1
+					reward_parts.append("节日礼“%s”" % trinket_name)
+		return true
+
+
+	func _stroll(model: RefCounted) -> void:
+		model._spend_tea_spirit(1)
+		var spec := CampNpcs.Festivals.stroll_spec_of(npc_id)
+		row["stroll_day"] = cur_day
+		row["stories"] = int(row.get("stories", 0)) + 1
+		bond_delta = CampNpcs.Festivals.STROLL_BOND_BASE
+		if CampNpcs.Romance.is_romanceable(npc_id) and prev_level >= CampNpcs.Romance.UNLOCK_BOND_LEVEL:
+			romance_delta += CampNpcs.Festivals.STROLL_ROMANCE_GAIN
+		play_great = true
+		play_tag = String(spec.get("tag", "结伴同游"))
+		custom_line = String(spec.get("line", ""))
+		var rew := CampNpcs.scale_reward(spec.get("reward", {}), CampNpcs.reward_mult_for("stroll", prev_level))
+		reward_parts = model._grant_resource_bundle(rew, "结伴同游 %s" % String(npc.name))
+
+
 	func _finish(model: RefCounted, verb: String, moment_tag: String, bond_mult: float, prev_met: bool) -> Dictionary:
 		if bond_delta > 0 and bond_mult > 1.001:
 			bond_delta = int(round(float(bond_delta) * bond_mult))
 		row["met"] = true
 		row["bond"] = clampi(prev_bond + bond_delta, 0, 9999)
+		if romance_delta != 0 and CampNpcs.Romance.is_romanceable(npc_id):
+			row["romance"] = clampi(int(row.get("romance", 0)) + romance_delta, 0, CampNpcs.Romance.MAX_ROMANCE)
+		# 每次有效互动检定邻里顺手塞来的“闲趣小物”（不覆盖已触发的节庆专属礼）
+		if not already_counted and trinket_id.is_empty() and verb != "festival":
+			var prior_n := int(row.get("talks", 0)) + int(row.get("stories", 0)) + int(row.get("gifts", 0))
+			var rolled_tid := CampNpcs.Trinkets.roll_interaction_drop(state, npc_id, verb, cur_day, prev_level, prior_n)
+			if not rolled_tid.is_empty():
+				var inv := BagShop.ensure_inventory(state)
+				var was_known := (inv.discovered as Array).has(rolled_tid)
+				if BagShop.add_item(state, rolled_tid, 1) > 0:
+					trinket_id = rolled_tid
+					trinket_name = String(BagShop.item_def(rolled_tid).get("name", rolled_tid))
+					trinket_is_new = not was_known
+					row["trinkets_given"] = int(row.get("trinkets_given", 0)) + 1
+					block["trinkets_received"] = int(block.get("trinkets_received", 0)) + 1
+					reward_parts.append("小物%s" % CopyFormat.quote(trinket_name))
 		block.entries[npc_id] = row
 		Codex.record_neighbor_met(state, npc_id)
 		var next_level := CampNpcs.bond_level_for(int(row.bond))
@@ -383,6 +559,13 @@ class Visit:
 			"bond_level": next_level,
 			"bond_title": CampNpcs.bond_title(next_level),
 			"leveled_up": next_level > prev_level,
+			"romance_delta": romance_delta,
+			"romance": int(row.get("romance", 0)),
+			"trinket_id": trinket_id,
+			"trinket_name": trinket_name,
+			"trinket_is_new": trinket_is_new,
+			"married_now": married_now,
+			"divorced_now": divorced_now,
 			"reward_text": "、".join(reward_parts),
 			"line_day": cur_day,
 			"line_index": int(row.get("talks", 0)),

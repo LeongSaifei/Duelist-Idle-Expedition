@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://c2vk0lilaqxqu"
+path="res://.godot/imported/002.png-c9d5816c9d6581c255f89245a67c32f5.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Necromancer/SoulLaunch/SoulLaunch/002.png"
+dest_files=["res://.godot/imported/002.png-c9d5816c9d6581c255f89245a67c32f5.res"]
+
+[params]
+
+process/fix_alpha_border=true

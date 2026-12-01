@@ -74,6 +74,14 @@ const SOUND_BLADE_HIT := "blade_hit"
 const SOUND_HEAVY_HIT := "heavy_hit"
 const SOUND_ARROW_HIT := "arrow_hit"
 const SOUND_FIREBALL_BOOM := "fireball_boom"
+const SOUND_LANTERN_FLICK := "lantern_flick"
+const SOUND_LOUPE_PICK := "loupe_pick"
+const SOUND_LOUPE_PUT := "loupe_put"
+const SOUND_PAGE_DRAG := "page_drag"
+const SOUND_RIBBON_PULL := "ribbon_pull"
+const SOUND_RUBBING_DUST := "rubbing_dust"
+const SOUND_SLIP_SLIDE := "slip_slide"
+const SOUND_SEAL_DIP := "seal_dip"
 
 const VALID_SOUNDS := [
 	SOUND_BOOK_OPEN,
@@ -89,6 +97,14 @@ const VALID_SOUNDS := [
 	SOUND_HEAVY_HIT,
 	SOUND_ARROW_HIT,
 	SOUND_FIREBALL_BOOM,
+	SOUND_LANTERN_FLICK,
+	SOUND_LOUPE_PICK,
+	SOUND_LOUPE_PUT,
+	SOUND_PAGE_DRAG,
+	SOUND_RIBBON_PULL,
+	SOUND_RUBBING_DUST,
+	SOUND_SLIP_SLIDE,
+	SOUND_SEAL_DIP,
 	"unit_down",
 ]
 
@@ -141,6 +157,32 @@ const NEIGHBOR_ROW_KEYS := [
 	"gifts",
 	"stories",
 ]
+
+## Canonical Codex 9.0 spread interface implemented uniformly by Items, Regions & Almanac spreads.
+const SPREAD_METHODS := [
+	"bind_whisper",
+	"layout_pages",
+	"set_daylight",
+	"set_motion_enabled",
+	"step_entry",
+	"pulse_active",
+	"focus_featured",
+	"tuck_margin_slip",
+	"play_hanko_stamp",
+	"loupe_inspect",
+	"get_right_page",
+]
+
+
+static func validate_spread_interface(spread: Object) -> Array[String]:
+	var missing: Array[String] = []
+	if spread == null:
+		missing.append("spread is null")
+		return missing
+	for method_name: String in SPREAD_METHODS:
+		if not spread.has_method(method_name):
+			missing.append("missing spread method: " + method_name)
+	return missing
 
 
 static func is_valid_volume(volume: String) -> bool:

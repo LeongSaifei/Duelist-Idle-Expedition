@@ -11,7 +11,7 @@ const CodexContract = preload("res://scripts/contracts/codex_contract.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 
-const CATEGORY_ORDER := ["all", "materials", "supplies", "gifts", "curios", "gear"]
+const CATEGORY_ORDER := ["all", "materials", "supplies", "gifts", "trinkets", "curios", "gear"]
 static var CATEGORY_LABELS: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/codex_ui.json").data["codex_item_catalog.category_labels"])
 static var SEASON_NAMES: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/codex_ui.json").data["codex_item_catalog.season_names"])
 
@@ -196,6 +196,21 @@ static func resolve_entries(presentation: Dictionary) -> Array[Dictionary]:
 				if not dtxt.is_empty():
 					live_desc = dtxt
 			discovered = discovered_map.has(cid)
+			if String(spec.get("category", "")) == "trinkets":
+				var meta_parts: Array[String] = []
+				var fest_id := String(spec.get("festival_id", ""))
+				if not fest_id.is_empty():
+					var fn := preload("res://scripts/models/camp_npc_festivals.gd").festival_name(fest_id)
+					if not fn.is_empty():
+						meta_parts.append("节庆限定：%s" % fn)
+				var fav_id := String(spec.get("fav_recipient", ""))
+				if not fav_id.is_empty():
+					var fav_name := String(GameplayCatalog.neighbor(fav_id).get("name", ""))
+					if not fav_name.is_empty():
+						meta_parts.append("转赠合拍：%s" % fav_name)
+				if bool(spec.get("displayable", false)):
+					meta_parts.append("可陈设床之间")
+				extra_meta = CopyFormat.join_meta(meta_parts)
 		elif kind == "inscription":
 			var fkind := String(spec.get("forge_kind", ""))
 			qty = int(ins_counts.get(fkind, 0))

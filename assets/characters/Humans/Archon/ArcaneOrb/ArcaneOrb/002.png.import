@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cb3yanffewfur"
+path="res://.godot/imported/002.png-4ac4b48a5d8c5bbcf8fda83840374697.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Archon/ArcaneOrb/ArcaneOrb/002.png"
+dest_files=["res://.godot/imported/002.png-4ac4b48a5d8c5bbcf8fda83840374697.res"]
+
+[params]
+
+process/fix_alpha_border=true

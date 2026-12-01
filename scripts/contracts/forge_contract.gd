@@ -53,6 +53,11 @@ const SOUND_OIL_BREW := "oil_brew"
 const SOUND_INK_BRUSH := "ink_brush"
 const SOUND_LEVEL_UP := "level_up"
 const SOUND_RECRUIT_SEAL := "recruit_seal"
+const SOUND_BELLOWS_DRAW := "bellows_draw"
+const SOUND_MOLTEN_POUR := "molten_pour"
+const SOUND_QUENCH_HISS := "quench_hiss"
+const SOUND_CORK_POP := "cork_pop"
+const SOUND_OIL_POUR := "oil_pour"
 const VALID_SOUNDS := [
 	SOUND_HALL_HOVER,
 	SOUND_FOCUS_TICK,
@@ -69,6 +74,11 @@ const VALID_SOUNDS := [
 	SOUND_INK_BRUSH,
 	SOUND_LEVEL_UP,
 	SOUND_RECRUIT_SEAL,
+	SOUND_BELLOWS_DRAW,
+	SOUND_MOLTEN_POUR,
+	SOUND_QUENCH_HISS,
+	SOUND_CORK_POP,
+	SOUND_OIL_POUR,
 ]
 
 ## Required top-level keys returned by ForgeWorkshop.snapshot(model).

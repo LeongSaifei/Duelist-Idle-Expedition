@@ -28,6 +28,12 @@ const VERB_VENUE := "venue"
 const VERB_WAKE := "wake"
 const VERB_TEA_PARTY := "tea_party"
 const VERB_DILEMMA := "dilemma"
+const VERB_DATE := "date"
+const VERB_MARRY := "marry"
+const VERB_DIVORCE := "divorce"
+const VERB_SPOUSE_GIFT := "spouse_gift"
+const VERB_FESTIVAL := "festival"
+const VERB_STROLL := "stroll"
 const VALID_VERBS := [
 	VERB_GREET,
 	VERB_PLAY,
@@ -43,6 +49,12 @@ const VALID_VERBS := [
 	VERB_WAKE,
 	VERB_TEA_PARTY,
 	VERB_DILEMMA,
+	VERB_DATE,
+	VERB_MARRY,
+	VERB_DIVORCE,
+	VERB_SPOUSE_GIFT,
+	VERB_FESTIVAL,
+	VERB_STROLL,
 ]
 
 ## 9 interactive camp venues (6 live strolling buildings + 3-wing panoramic veranda + forge & shop stations).
@@ -78,6 +90,11 @@ const VALID_ARTIFACTS := [
 	"rumor_fan",
 	"omamori_charm",
 	"keepsake_box",
+	"romance_fan",
+	"red_knot",
+	"spouse_box",
+	"festival_lantern",
+	"stroll_parasol",
 ]
 
 ## Roster scale, faction groups, unlock camp tiers & keepsake limits.

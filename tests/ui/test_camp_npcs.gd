@@ -930,7 +930,7 @@ func _test_ui_and_codex_flow(tree: SceneTree, check: Callable) -> void:
 
 	var Ext := preload("res://scripts/models/camp_npc_roster_ext.gd")
 	var slot_minutes := [480.0, 780.0, 1140.0, 1290.0]
-	var pairs_ok := Ext.SOCIAL_PAIRS.size() == 16
+	var pairs_ok := Ext.SOCIAL_PAIRS.size() == 22
 	var pair_people := {}
 	for pair in Ext.SOCIAL_PAIRS:
 		pair_people[String(pair.a)] = true
@@ -946,8 +946,8 @@ func _test_ui_and_codex_flow(tree: SceneTree, check: Callable) -> void:
 						met_once = true
 		if not met_once:
 			pairs_ok = false
-	check.call(pairs_ok and pair_people.size() >= 28,
-		"npc 3.1: 16 social pairs (28 neighbors) each share a room awake in at least one time slot")
+	check.call(pairs_ok and pair_people.size() == 36,
+		"npc 3.1: 22 social pairs (all 36 neighbors) each share a room awake in at least one time slot")
 
 	var emoji_free := true
 	for vpath in ["res://scripts/views/camp/camp_neighbor_dossier.gd", "res://scripts/views/camp/camp_venue_neighbors.gd", "res://scripts/views/camp/camp_courtyard_neighbors.gd", "res://scripts/views/camp/camp_npc_quick_menu.gd"]:
@@ -955,6 +955,319 @@ func _test_ui_and_codex_flow(tree: SceneTree, check: Callable) -> void:
 		if src.contains("🌙"):
 			emoji_free = false
 	check.call(emoji_free, "npc 3.1: NPC views use font-safe text (no emoji glyphs missing from Noto/Crimson/Plex)")
+
+	# ── NPC 4.0: Personalized verbs, 42 Trinkets, Regift, Batch Sell, Romance/Date/Marriage/Divorce ──
+	var Catalog := preload("res://scripts/models/gameplay_catalog.gd")
+	var BagShop := preload("res://scripts/models/bag_shop.gd")
+	var ForgeWorkshop := preload("res://scripts/models/forge_workshop.gd")
+	var ItemIcons := preload("res://scripts/views/shared/item_icons.gd")
+	check.call(Catalog.validation_errors().is_empty() and CampNpcs.Trinkets.total_count() == 54 and CampNpcs.Trinkets.festival_item_count() == 12,
+		"npc 4.0: GameplayCatalog passes with zero errors and registers all 42 neighbor trinkets + 12 festival items")
+
+	var all_trinket_icons := ItemIcons.has_icon("red_string_knot") and ItemIcons.texture("red_string_knot") != null
+	for tdef: Dictionary in BagShop.trinket_defs():
+		var tid := String(tdef.id)
+		if not ItemIcons.has_icon(tid) or ItemIcons.texture(tid) == null or UIIcons.item_at(tid, 32) == null:
+			all_trinket_icons = false
+			break
+	check.call(all_trinket_icons, "npc 4.0: all 42 trinkets and red_string_knot render valid 32x32 NEAREST icons")
+
+	# Personalized action captions reflect each NPC's identity rather than generic placeholders
+	var p_model := Model.new()
+	p_model.state.camp = 30
+	var p_snap := p_model.snapshot()
+	var osu_greet := String(CampNpcs.action_plain_ui("innkeeper_osuzu", "greet", p_snap).caption)
+	var gen_greet := String(CampNpcs.action_plain_ui("blacksmith_genzo", "greet", p_snap).caption)
+	var gen_toast := String(CampNpcs.action_plain_ui("blacksmith_genzo", "toast", p_snap).caption)
+	var cat_toast := String(CampNpcs.action_plain_ui("pet_mikan", "toast", p_snap).caption)
+	var osu_play := String(CampNpcs.action_plain_ui("innkeeper_osuzu", "play", p_snap).caption)
+	check.call(osu_greet == "斟茶问好" and gen_greet == "拉风箱" and gen_toast == "炙铁小酌" and cat_toast == "喂小鱼干" and osu_play == "猜新茶香",
+		"npc 4.0: interaction buttons surface personalized per-NPC captions instead of generic labels")
+
+	# First-time guaranteed signature trinket drop + cross-NPC regift + batch sell keeping 1 copy
+	var tr_res := p_model.execute("npc_interact", "innkeeper_osuzu@play")
+	var sig_osuzu := CampNpcs.Trinkets.signature_id_for("innkeeper_osuzu")
+	check.call(bool(tr_res.ok) and String(tr_res.get("trinket_id", "")) == sig_osuzu and BagShop.item_qty(p_model.state, sig_osuzu) == 1,
+		"npc 4.0: first play interaction guarantees the neighbor's signature trinket into the bag")
+
+	BagShop.add_item(p_model.state, sig_osuzu, 3)
+	var fav_gift := p_model.execute("bag_use", "%s@pet_mikan" % sig_osuzu)
+	var self_gift := p_model.execute("bag_use", "%s@innkeeper_osuzu" % sig_osuzu)
+	check.call(bool(fav_gift.ok) and String(fav_gift.get("relation", "")) == "favorite" and int(fav_gift.get("bond_gain", 0)) >= 28
+		and bool(self_gift.ok) and String(self_gift.get("relation", "")) == "self" and BagShop.item_qty(p_model.state, sig_osuzu) == 2,
+		"npc 4.0: regifting trinkets triggers distinct favorite/self cross-NPC reactions and bond rewards")
+
+	BagShop.add_item(p_model.state, "trinket_rare_windbell", 2)
+	BagShop.add_item(p_model.state, "trinket_rare_miniforge", 1)
+	p_model.execute("bag_toggle_lock", "trinket_rare_windbell")
+	var sell_t := p_model.execute("shop_sell_trinkets_all", "")
+	check.call(bool(sell_t.ok) and BagShop.item_qty(p_model.state, sig_osuzu) == 1 and BagShop.item_qty(p_model.state, "trinket_rare_windbell") == 2,
+		"npc 4.0: shop_sell_trinkets_all sells excess duplicates, keeps 1 collectible copy, and respects locks")
+
+	var disp_r1 := p_model.execute("bag_display_curio", "trinket_rare_windbell")
+	var disp_r2 := p_model.execute("bag_display_curio", "trinket_rare_miniforge")
+	var r_sets: Array = BagShop.curio_display_bonuses(p_model.state).active_sets
+	var has_hearth_set := false
+	for aset: Dictionary in r_sets:
+		if String(aset.id) == "hearth_trinkets":
+			has_hearth_set = true
+	check.call(bool(disp_r1.ok) and bool(disp_r2.ok) and has_hearth_set,
+		"npc 4.0: rare displayable trinkets mount on Tokonoma and activate hearth_trinkets resonance")
+
+	# Romance eligibility, 3-choice date scenario, marriage with red_string_knot, spouse bonuses & peaceful divorce
+	var r_model := Model.new()
+	r_model.state.camp = 30
+	var rb := CampNpcs.ensure_state(r_model.state)
+	rb.entries["blacksmith_genzo"] = {"met": true, "bond": 190, "romance": 80}
+	rb.entries["child_komame"] = {"met": true, "bond": 300}
+	rb.entries["pet_mikan"] = {"met": true, "bond": 300}
+	rb.entries["monk_genkai"] = {"met": true, "bond": 300}
+	check.call(CampNpcs.Romance.is_romanceable("blacksmith_genzo")
+		and not CampNpcs.Romance.is_romanceable("child_komame")
+		and not CampNpcs.Romance.is_romanceable("pet_mikan")
+		and not CampNpcs.Romance.is_romanceable("monk_genkai")
+		and not bool(r_model.execute("npc_interact", "child_komame@date:0").ok),
+		"npc 4.0: romance strictly allows eligible adults and rejects children, pets, elders, and monks")
+
+	var gen_sc := CampNpcs.Romance.date_scenario_for("blacksmith_genzo")
+	var best_idx := int(gen_sc.best)
+	var date_res := r_model.execute("npc_interact", "blacksmith_genzo@date:%d" % best_idx)
+	var date_dup := r_model.execute("npc_interact", "blacksmith_genzo@date:%d" % best_idx)
+	check.call(bool(date_res.ok) and int(date_res.get("romance_delta", 0)) == 22
+		and CampNpcs.Romance.romance_value(r_model.state, "blacksmith_genzo") == 100
+		and not bool(date_dup.ok),
+		"npc 4.0: best date choice grants +22 romance to 100 cap and enforces once-per-day date limit")
+
+	var marry_no_knot := r_model.execute("npc_interact", "blacksmith_genzo@marry")
+	BagShop.add_item(r_model.state, "red_string_knot", 1)
+	var atk_before := float(ForgeWorkshop.combat_mods_for(r_model.state, "knight", "knight", 0).get("atk_pct", 0.0))
+	var marry_ok := r_model.execute("npc_interact", "blacksmith_genzo@marry")
+	var atk_after := float(ForgeWorkshop.combat_mods_for(r_model.state, "knight", "knight", 0).get("atk_pct", 0.0))
+	var sg_ok := r_model.execute("npc_interact", "blacksmith_genzo@spouse_gift")
+	var sg_dup := r_model.execute("npc_interact", "blacksmith_genzo@spouse_gift")
+	check.call(not bool(marry_no_knot.ok) and bool(marry_ok.ok) and bool(marry_ok.get("married_now", false))
+		and CampNpcs.Romance.is_spouse(r_model.state, "blacksmith_genzo")
+		and BagShop.item_qty(r_model.state, "red_string_knot") == 0
+		and atk_after > atk_before + 0.05 and bool(sg_ok.ok) and not bool(sg_dup.ok),
+		"npc 4.0: marriage consumes red_string_knot, activates craft spouse synergy & daily spouse gift")
+
+	# SaveStore persistence & tamper guard for romance/spouse fields
+	var r_saved: Dictionary = NeighborSave.validate_bonds(r_model.state.npc_bonds, 30)
+	var r_bad_spouse: Dictionary = r_model.state.npc_bonds.duplicate(true)
+	r_bad_spouse["spouse_id"] = "child_komame"
+	var r_bad_rom: Dictionary = r_model.state.npc_bonds.duplicate(true)
+	r_bad_rom.entries["blacksmith_genzo"]["romance"] = 999
+	check.call(String(r_saved.get("spouse_id", "")) == "blacksmith_genzo"
+		and int(r_saved.entries["blacksmith_genzo"].get("romance", 0)) == 100
+		and NeighborSave.validate_bonds(r_bad_spouse, 30).is_empty()
+		and NeighborSave.validate_bonds(r_bad_rom, 30).is_empty(),
+		"npc 4.0: SaveStore persists spouse/romance state and rejects ineligible spouse_id or out-of-range romance")
+
+	# Peaceful divorce preserves bond, resets romance to 45, and frees single-spouse slot
+	var bond_pre_div := int(CampNpcs.entry_row(r_model.state, "blacksmith_genzo").bond)
+	var div_ok := r_model.execute("npc_interact", "blacksmith_genzo@divorce")
+	check.call(bool(div_ok.ok) and CampNpcs.Romance.spouse_id(r_model.state).is_empty()
+		and int(CampNpcs.entry_row(r_model.state, "blacksmith_genzo").bond) == bond_pre_div
+		and CampNpcs.Romance.romance_value(r_model.state, "blacksmith_genzo") == CampNpcs.Romance.DIVORCE_ROMANCE_RESET,
+		"npc 4.0: peaceful divorce clears spouse_id, preserves bond level, and resets romance to 45")
+
+	# DateTray & WeddingCeremony UI flow + Esc dismissal
+	var npanel4 = game.pages.camp.neighbors_panel
+	npanel4.date_tray.open_for("innkeeper_osuzu")
+	var dt_open: bool = npanel4.date_tray.is_open and npanel4.date_tray.handle_escape() and not npanel4.date_tray.is_open
+	npanel4.wedding_ceremony.begin_wedding("innkeeper_osuzu", "烟火同心")
+	var wc_open: bool = npanel4.wedding_ceremony.is_active and npanel4.wedding_ceremony.handle_escape() and not npanel4.wedding_ceremony.is_active
+	check.call(dt_open and wc_open,
+		"npc 4.0 ui: CampNpcDateTray and CampWeddingCeremony open cleanly and dismiss on Escape")
+
+	# ── NPC 4.1: Full 36-NPC Copy, Dialogue, Social Web, Romance & Codex Completeness Audit ──
+	var all_routine_venues_bespoke := true
+	var gift_names_seen := {}
+	var gifts_unique := true
+	var copy_clean41 := true
+	for n_entry in CampNpcs.NPCS:
+		var nid := String(n_entry.id)
+		var gname := String(n_entry.get("gift_name", ""))
+		if gname.is_empty() or gift_names_seen.has(gname):
+			gifts_unique = false
+		gift_names_seen[gname] = nid
+		var va: Dictionary = n_entry.get("venue_acts", {})
+		var rt: Dictionary = n_entry.get("routine", {})
+		for slot_k in rt:
+			var vname := String((rt[slot_k] as Dictionary).get("venue", ""))
+			if not vname.is_empty() and vname != "veranda" and not va.has(vname):
+				all_routine_venues_bespoke = false
+		if String(n_entry.get("habit", "")).contains("九点"):
+			copy_clean41 = false
+	if String(CampNpcs.npc_of("festival_child_maru").get("clue", "")).contains("他"):
+		copy_clean41 = false
+	check.call(all_routine_venues_bespoke and gifts_unique and copy_clean41,
+		"npc 4.1 copy: all 36 NPCs have bespoke routine venue_acts, unique gift names, and clean era/pronoun copy")
+
+	var social_covered := {}
+	for sp_row in CampNpcs.Ext.SOCIAL_PAIRS:
+		social_covered[String(sp_row.a)] = true
+		social_covered[String(sp_row.b)] = true
+	var fav_covered := {}
+	var src_named_ok := true
+	for tdef2: Dictionary in BagShop.trinket_defs():
+		var fav_id := String(tdef2.get("fav_recipient", ""))
+		var giv_id := String(tdef2.get("giver_npc", ""))
+		if not fav_id.is_empty():
+			fav_covered[fav_id] = true
+		if not giv_id.is_empty():
+			var g_npc_name := String(CampNpcs.npc_of(giv_id).get("name", ""))
+			if not String(tdef2.get("codex_source", "")).contains(g_npc_name):
+				src_named_ok = false
+	check.call(social_covered.size() == 36 and fav_covered.size() == 36 and src_named_ok,
+		"npc 4.1 web: all 36 NPCs participate in social_pairs, have a favorite trinket, and named trinket codex_source")
+
+	var all_21_bespoke_romance := true
+	for rom_id: String in CampNpcs.Romance.ROMANCE_ARCHETYPES:
+		if not CampNpcs.Romance.DATE_SCENARIOS.has(rom_id) \
+				or not CampNpcs.Romance.WEDDING_VOWS.has(rom_id) \
+				or not CampNpcs.Romance.SPOUSE_WHISPERS_BY_ID.has(rom_id):
+			all_21_bespoke_romance = false
+			break
+		if String(CampNpcs.Romance.DATE_SCENARIOS[rom_id].get("prompt", "")).contains("对方"):
+			all_21_bespoke_romance = false
+			break
+	check.call(all_21_bespoke_romance and CampNpcs.Romance.ROMANCE_ARCHETYPES.size() == 21,
+		"npc 4.1 romance: all 21 romanceable adults have bespoke date scenarios, wedding vows, and spouse whispers")
+
+	var cat_wake := CampNpcs.sleep_grumble_line("pet_mikan")
+	var dog_wake := CampNpcs.sleep_grumble_line("pet_kohaku")
+	var cat_self := String(CampNpcs.Trinkets.evaluate_regift(p_model.state, "trinket_shiny_copper_cap", "pet_mikan").get("line", ""))
+	var monk_reg := String(CampNpcs.Trinkets.evaluate_regift(p_model.state, "trinket_chipped_cat_bowl", "monk_genkai").get("line", ""))
+	var toru_toast := String(CampNpcs.action_plain_ui("bellows_boy_toru", "toast", p_snap).caption)
+	check.call(cat_wake.contains("喵") and dog_wake.contains("汪")
+		and cat_self.contains("喵") and not cat_self.contains("前阵子")
+		and monk_reg.contains("贫僧") and not monk_reg.contains("老夫")
+		and toru_toast == "围炉甜茶",
+		"npc 4.1 persona: pets, monks, and apprentices stay strictly in-character across wake, regift, and toast")
+
+	# Regression test: switching CampNeighborDossier from a romanceable Lv.3+ adult to a child hides date/marry/spouse buttons
+	var d_model := Model.new()
+	d_model.state.camp = 30
+	var db := CampNpcs.ensure_state(d_model.state)
+	db.entries["innkeeper_osuzu"] = {"met": true, "bond": 190, "romance": 60}
+	db.entries["child_komame"] = {"met": true, "bond": 190}
+	var d_snap := d_model.snapshot()
+	var dossier4 = npanel4.dossier
+	dossier4.present_neighbor(d_snap, "innkeeper_osuzu", {"phase": "day"})
+	var showed_date_adult: bool = dossier4._date_btn.visible
+	dossier4.present_neighbor(d_snap, "child_komame", {"phase": "day"})
+	var hid_romance_child: bool = (not dossier4._date_btn.visible) and (not dossier4._marry_btn.visible) and (not dossier4._spouse_gift_btn.visible)
+	check.call(showed_date_adult and hid_romance_child,
+		"npc 4.1 ui: CampNeighborDossier cleanly hides romance/marry/spouse buttons when switching to ineligible neighbors")
+
+	# Neighbor Codex & Item Codex surface habit, trinket, keepsake, relations, romance, and regift hints
+	var codex_p = game.pages.codex
+	codex_p.render(d_snap)
+	await tree.process_frame
+	codex_p.open_entry("neighbors", "innkeeper_osuzu")
+	await tree.process_frame
+	var f_habit = codex_p.detail_stats_block.find_child("Fact_habit", true, false)
+	var f_trinket = codex_p.detail_stats_block.find_child("Fact_trinket", true, false)
+	var f_keepsake = codex_p.detail_stats_block.find_child("Fact_keepsake", true, false)
+	var f_relations = codex_p.detail_stats_block.find_child("Fact_relations", true, false)
+	var f_romance = codex_p.detail_stats_block.find_child("Fact_romance", true, false)
+	var ItemCatalog := preload("res://scripts/models/codex_item_catalog.gd")
+	var bowl_meta := ""
+	for ient: Dictionary in ItemCatalog.resolve_entries(d_snap):
+		if String(ient.id) == "trinket_chipped_cat_bowl":
+			bowl_meta = String(ient.get("extra_meta", ""))
+			break
+	check.call(f_habit != null and f_trinket != null and f_keepsake != null and f_relations != null and f_romance != null
+		and bowl_meta.contains("蜜柑"),
+		"npc 4.1 codex: Neighbor Codex renders habit/trinket/keepsake/relations/romance and Item Codex renders trinket regift match")
+
+	# ── NPC 5.0: 12-Festival Exclusive Interactions & Items, 36-NPC Stroll, Festive Tea Party & UI ──
+	var Artifacts5 := preload("res://scripts/views/camp/camp_tea_artifacts.gd")
+	var all_12_fest_ok := CampNpcs.Festivals.FESTIVAL_SPECS.size() == 12
+	for occ_k: String in CampNpcs.Festivals.FESTIVAL_SPECS:
+		var fid := CampNpcs.Festivals.festival_item_id(occ_k)
+		var fdef := BagShop.item_def(fid)
+		if fid.is_empty() or fdef.is_empty() or not ItemIcons.has_icon(fid) or UIIcons.item_at(fid, 32) == null:
+			all_12_fest_ok = false
+			break
+		var fspec_t := CampNpcs.Festivals.festival_spec(occ_k)
+		var ltex: ImageTexture = Artifacts5.get_texture("festival_lantern", "%s|%s" % [String(fspec_t.accent), String(fspec_t.trim)])
+		if ltex == null:
+			all_12_fest_ok = false
+			break
+	var all_36_stroll_ok := CampNpcs.Festivals.STROLL_SPECS.size() == 36 and Artifacts5.get_texture("stroll_parasol", "normal") != null
+	check.call(all_12_fest_ok and all_36_stroll_ok,
+		"npc 5.0 catalog: all 12 festivals have exclusive items/32x32 icons/lanterns and all 36 NPCs have bespoke strolls")
+
+	# Festival interaction: 0 tea spirit cost, guaranteed festival item on first celebration, blocks duplicate same-day
+	var f_model := Model.new()
+	f_model.state.camp = 30
+	f_model.state.wood = 200
+	var tea_before_fest := CampNpcs.tea_spirit_remaining(f_model.state, f_model.journey_day())
+	var f_res := f_model.execute("npc_interact", "innkeeper_osuzu@festival:new_year")
+	var f_dup := f_model.execute("npc_interact", "innkeeper_osuzu@festival:new_year")
+	var tea_after_fest := CampNpcs.tea_spirit_remaining(f_model.state, f_model.journey_day())
+	check.call(bool(f_res.ok) and not bool(f_dup.ok) and tea_after_fest == tea_before_fest
+		and String(f_res.get("trinket_id", "")) == "trinket_fest_new_year"
+		and BagShop.item_qty(f_model.state, "trinket_fest_new_year") == 1,
+		"npc 5.0 festival: celebration costs 0 tea spirit, guarantees festival item once per day, and blocks duplicate same-day")
+
+	# Festival item regift bonus + Tokonoma festival_four_seasons resonance set
+	var f_gift := f_model.execute("bag_use", "trinket_fest_new_year@innkeeper_osuzu")
+	BagShop.add_item(f_model.state, "trinket_fest_new_year", 1)
+	BagShop.add_item(f_model.state, "trinket_fest_mid_autumn", 1)
+	var fd1 := f_model.execute("bag_display_curio", "trinket_fest_new_year")
+	var fd2 := f_model.execute("bag_display_curio", "trinket_fest_mid_autumn")
+	var f_sets: Array = BagShop.curio_display_bonuses(f_model.state).active_sets
+	var has_fest_set := false
+	for aset2: Dictionary in f_sets:
+		if String(aset2.id) == "festival_four_seasons":
+			has_fest_set = true
+	check.call(bool(f_gift.ok) and String(f_gift.get("relation", "")) == "festival_match" and int(f_gift.get("bond_gain", 0)) >= 42
+		and bool(fd1.ok) and bool(fd2.ok) and has_fest_set,
+		"npc 5.0 festival items: matching regift grants +42 festival_match bond and displayable items activate festival_four_seasons")
+
+	# Stroll interaction: Lv.1 unlock, spends 1 tea spirit, grants +18 bond & blocks same-day repeat
+	var st_res := f_model.execute("npc_interact", "innkeeper_osuzu@stroll")
+	var st_dup := f_model.execute("npc_interact", "innkeeper_osuzu@stroll")
+	check.call(bool(st_res.ok) and not bool(st_dup.ok) and int(st_res.get("bond_delta", 0)) >= 18
+		and String(st_res.get("play_tag", "")) == "满载欢喜",
+		"npc 5.0 stroll: Lv.1 neighbor stroll grants bespoke scenic line, +18 bond, and enforces daily limit")
+
+	# Festive Tea Party upgrade: 1.5x bond + guaranteed festival item + festival-specific caption
+	var tp_ui := CampNpcs.action_plain_ui("all", "tea_party", f_model.snapshot(), "veranda", {"occasion": "hanami"})
+	var tp_res := f_model.execute("npc_interact", "all@tea_party")
+	check.call(bool(tp_res.ok) and int(tp_res.get("bond_delta", 0)) >= int(round(float(CampNpcs.TEA_PARTY_BOND) * 1.5))
+		and String(tp_res.get("festival_item_id", "")) == "trinket_fest_new_year"
+		and String(tp_ui.get("caption", "")) == "花见茶宴",
+		"npc 5.0 festive tea party: grants 1.5x bond, matching festival item, and festival-specific caption")
+
+	# SaveStore persistence & tamper guard for stroll_day / festival_day / festival_last / festival_item_day
+	var f_saved := NeighborSave.validate_bonds(f_model.state.npc_bonds, 30)
+	var f_bad: Dictionary = f_model.state.npc_bonds.duplicate(true)
+	f_bad.entries["innkeeper_osuzu"]["festival_last"] = "bogus_holiday"
+	check.call(String(f_saved.entries["innkeeper_osuzu"].get("festival_last", "")) == "new_year"
+		and int(f_saved.entries["innkeeper_osuzu"].get("stroll_day", 0)) == f_model.journey_day()
+		and NeighborSave.validate_bonds(f_bad, 30).is_empty(),
+		"npc 5.0 save: SaveStore persists stroll/festival fields and rejects unknown festival_last")
+
+	# UI check: Tea Table & Quick Menu show dedicated _festival_btn on festival days, hide on normal days, and show _bag_gift_btn on Tea Table
+	var f_snap := f_model.snapshot()
+	var unified_gifts := CampNpcs.owned_bag_gifts(f_snap, "blacksmith_genzo", {"phase": "day", "occasion": "new_year"})
+	dossier4.present_neighbor(f_snap, "blacksmith_genzo", {"phase": "day", "occasion": "hanami"})
+	var fest_shown_table: bool = dossier4._festival_btn.visible and dossier4._bag_gift_btn.visible
+	dossier4.present_neighbor(f_snap, "blacksmith_genzo", {"phase": "day", "occasion": ""})
+	var fest_hidden_normal: bool = not dossier4._festival_btn.visible
+	var qm5 = game.pages.camp.courtyard_neighbors.quick_menu
+	qm5.open_near(Vector2(420, 320), f_snap, "blacksmith_genzo", "courtyard", {"phase": "day", "occasion": "mid_autumn"})
+	var fest_shown_qm: bool = qm5._festival_btn.visible
+	qm5.close_menu()
+	check.call(fest_shown_table and fest_hidden_normal and fest_shown_qm
+		and not unified_gifts.is_empty() and String(unified_gifts[0].get("gift_tag", "")) == "★佳节"
+		and UIIcons.has_any("items/red_string_knot") and UIIcons.has_any("items/trinket_fest_new_year")
+		and not String(f_gift.get("note", "")).contains("+") and not String(tp_ui.get("detail", "")).contains("1.5"),
+		"npc 5.0 ui & compliance: Tea Table/Quick Menu festival buttons, unified owned_bag_gifts, registered item providers, and bond secrecy")
 
 	game.queue_free()
 	await tree.process_frame
