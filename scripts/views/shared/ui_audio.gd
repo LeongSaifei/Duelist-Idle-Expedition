@@ -91,6 +91,9 @@ const KIND_COOLDOWN_MS := {
 	"banner_flutter": 65,
 	"blade_hover": 95,
 	"blade_unsheathe": 160,
+	"scroll_unfurl": 90,
+	"loot_clink": 120,
+	"plaque_tap": 55,
 }
 const CLAIM_PITCHES := [1.0, 1.06, 1.122, 1.189, 1.26]
 const GROWTH_PITCHES := [1.0, 1.045, 1.095, 1.15, 1.21, 1.275, 1.345]
@@ -259,6 +262,7 @@ const KNOWN_KINDS := [
 	"unit_down", "wave_drum", "victory_stamp", "defeat_drum",
 	"taiko_war_drum", "hanko_stamp", "flask_cork", "clapper_pause",
 	"gong_warn", "gong_retreat", "hourglass_flip", "banner_flutter",
+	"blade_hover", "blade_unsheathe", "scroll_unfurl", "loot_clink", "plaque_tap",
 ]
 var enabled := true
 var _is_headless := false

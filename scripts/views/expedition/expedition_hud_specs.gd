@@ -60,3 +60,88 @@ static func battle_palette(map_data: Dictionary) -> Dictionary:
 		"bottom_shade": Color(paper.darkened(0.52), 0.34 if dark else 0.22),
 		"shadow": Color(tone.darkened(0.82), 0.42 if dark else 0.20),
 	}
+
+
+## 统一和风拟物绘制原语：供舆图章牌、军情卷轴、兵符名札与双轴捷报绘卷共用，保持木纹、鎏金、朱穗与铆钉色阶单源一致。
+
+static func draw_chamfer_wood_panel(canvas: CanvasItem, rect: Rect2, fill_col: Color, dark_wood: bool,
+		chamfer: float = 3.0, rivets: bool = true, bevel_col: Color = Color.TRANSPARENT) -> void:
+	var x := rect.position.x
+	var y := rect.position.y
+	var w := rect.size.x
+	var h := rect.size.y
+	if w < 12.0 or h < 12.0:
+		return
+	var c := minf(chamfer, minf(w * 0.25, h * 0.25))
+	var poly := PackedVector2Array([
+		Vector2(x + c, y), Vector2(x + w - c, y),
+		Vector2(x + w, y + c), Vector2(x + w, y + h - c),
+		Vector2(x + w - c, y + h), Vector2(x + c, y + h),
+		Vector2(x, y + h - c), Vector2(x, y + c),
+	])
+	canvas.draw_colored_polygon(poly, fill_col)
+	var grain_rect := Rect2(x + 2.0, y + 2.0, w - 4.0, h - 5.0)
+	if dark_wood:
+		canvas.draw_texture_rect(WALNUT_TEX, grain_rect, true, Color(0.88, 0.74, 0.58, 0.28))
+	else:
+		canvas.draw_texture_rect(BAMBOO_TEX, grain_rect, true, Color(0.92, 0.84, 0.68, 0.52))
+	var hi_col := bevel_col if bevel_col.a > 0.01 else (Color("cfa65e", 0.36) if dark_wood else Color(1.0, 0.97, 0.88, 0.52))
+	canvas.draw_rect(Rect2(x + 1.0, y + c + 1.0, 1.5, h - (c + 1.0) * 2.0), hi_col)
+	canvas.draw_rect(Rect2(x + w - 2.0, y + c + 1.0, 2.0, h - (c + 1.0) * 2.0), Color(0.06, 0.03, 0.01, 0.48) if dark_wood else Color("7a5b38", 0.40))
+	canvas.draw_rect(Rect2(x + 2.0, y + h - 3.5, w - 4.0, 3.5), Color(0.06, 0.03, 0.01, 0.68) if dark_wood else Color("7a5b38", 0.62))
+	if rivets:
+		var rv_col := Color("d2a85f", 0.80) if dark_wood else Color("8a6a41", 0.70)
+		for pt in [
+			Vector2(x + 4.0, y + 5.0), Vector2(x + w - 6.0, y + 5.0),
+			Vector2(x + 4.0, y + h - 7.0), Vector2(x + w - 6.0, y + h - 7.0),
+		]:
+			canvas.draw_rect(Rect2(pt, Vector2(2.0, 2.0)), rv_col)
+
+
+static func draw_wood_roller_v(canvas: CanvasItem, x: float, y: float, h: float, width: float = 14.0, shadow_side: float = 1.0) -> void:
+	if h < 16.0:
+		return
+	var sh_x := x + width if shadow_side > 0.0 else x - 4.0
+	canvas.draw_rect(Rect2(sh_x, y + 8.0, 4.0, h - 12.0), Color(0.08, 0.05, 0.02, 0.24))
+	canvas.draw_rect(Rect2(x, y, width, h), Color("463120"))
+	canvas.draw_texture_rect(WALNUT_TEX, Rect2(x, y, width, h), true, Color(0.95, 0.84, 0.68, 0.34))
+	canvas.draw_rect(Rect2(x + 2.0, y, maxf(2.0, width * 0.28), h), Color("886443", 0.72))
+	canvas.draw_rect(Rect2(x + 3.0, y, 1.5, h), Color("c49c69", 0.68))
+	canvas.draw_rect(Rect2(x + width - 4.0, y, 4.0, h), Color("24170e", 0.76))
+	var cap_h := 8.0 if width >= 12.0 else 5.0
+	for cap_y in [y - cap_h + 1.0, y + h - 1.0]:
+		canvas.draw_rect(Rect2(x - 1.0, cap_y, width + 2.0, cap_h), Color("382618"))
+		canvas.draw_rect(Rect2(x, cap_y + 1.0, width, cap_h - 2.0), Color("c9a057"))
+		canvas.draw_rect(Rect2(x + 2.0, cap_y + 1.0, maxf(2.0, width * 0.35), cap_h - 2.0), Color("f4d996"))
+		canvas.draw_rect(Rect2(x + 1.0, cap_y + 2.0, width - 2.0, 1.5), Color("fff4cb", 0.78))
+
+
+static func draw_wood_roller_h(canvas: CanvasItem, x: float, y: float, w: float, height: float = 6.0, cap_w: float = 6.0, bamboo: bool = false) -> void:
+	if w < 16.0:
+		return
+	var rod := Rect2(x, y, w, height)
+	canvas.draw_rect(Rect2(rod.position + Vector2(1.0, 2.0), rod.size), Color(0.08, 0.05, 0.02, 0.26))
+	canvas.draw_rect(rod, Color("493322"))
+	canvas.draw_texture_rect(BAMBOO_TEX if bamboo else WALNUT_TEX, rod, true, Color(0.95, 0.86, 0.70, 0.36))
+	canvas.draw_rect(Rect2(x + cap_w, y + 1.0, w - cap_w * 2.0, maxf(1.5, height * 0.28)), Color("946f48", 0.72))
+	canvas.draw_rect(Rect2(x + cap_w, y + height - 1.5, w - cap_w * 2.0, 1.5), Color("24170e", 0.68))
+	for cx in [x, x + w - cap_w]:
+		canvas.draw_rect(Rect2(cx, y - 0.5, cap_w, height + 1.0), Color("3c2818"))
+		canvas.draw_rect(Rect2(cx + 1.0, y + 0.5, cap_w - 2.0, height - 1.0), Color("c9a057"))
+		canvas.draw_rect(Rect2(cx + 1.0, y + 1.5, cap_w - 2.0, 1.5), Color("f7df9d"))
+
+
+static func draw_silk_tassel(canvas: CanvasItem, anchor: Vector2, cord_h: float = 6.0, fringe_h: float = 9.0) -> void:
+	var tx := anchor.x
+	var ty := anchor.y
+	canvas.draw_rect(Rect2(tx, ty, 2.0, cord_h), Color("9e3022"))
+	canvas.draw_rect(Rect2(tx - 1.0, ty + cord_h - 1.0, 4.0, 3.0), Color("d6a44e"))
+	canvas.draw_rect(Rect2(tx - 1.5, ty + cord_h + 2.0, 5.0, fringe_h), Color("b03828", 0.94))
+	canvas.draw_rect(Rect2(tx - 0.5, ty + cord_h + 3.0, 2.0, maxf(2.0, fringe_h - 3.0)), Color("df654c", 0.76))
+
+
+static func draw_wax_seal(canvas: CanvasItem, center: Vector2, radius: float = 5.0) -> void:
+	canvas.draw_circle(center + Vector2(0.0, 1.0), radius + 0.5, Color(0.14, 0.05, 0.03, 0.22))
+	canvas.draw_circle(center, radius, Color("a93627", 0.88))
+	canvas.draw_circle(center, radius * 0.68, Color("c44b38", 0.85))
+	canvas.draw_rect(Rect2(center.x - 1.0, center.y - 1.0, 2.0, 2.0), Color("f2d59a", 0.78))

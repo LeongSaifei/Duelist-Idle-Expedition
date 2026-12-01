@@ -169,17 +169,13 @@ func run() -> void:
 	page.focus_team(0)
 	await frame(5)
 	var bench_row: HBoxContainer = page.battle_layer.deploy_bench_row
-	check(page.battle_layer.deploy_dock.visible and bench_row.get_child_count() == 1 and String(bench_row.get_child(0).get("hero_id")) == "cleric", "in-stage pure bench displays only undeployed reserve heroes")
-	var knight_cell: Vector2i = deploy_prov._deploy_cells.get("knight", Vector2i(1, 2))
-	var rep := deploy_prov.deploy_bench_hero("cleric", knight_cell)
+	var bench_ids: Array[String] = []
+	for c in bench_row.get_children():
+		bench_ids.append(String(c.get("hero_id")))
+	check(page.battle_layer.deploy_dock.visible and bench_ids == ["knight", "ranger"], "in-stage bench displays ONLY current-team members (no unassigned or other-team heroes)")
+	var rec_res := deploy_prov.recall_deployed_hero("knight")
 	await frame(3)
-	check(bool(rep.ok) and starter.state.party == ["cleric", "ranger"] and bench_row.get_child_count() == 1 and String(bench_row.get_child(0).get("hero_id")) == "knight", "dropping a bench hero onto an occupied red cell replaces atomically and returns the replaced hero to bench")
-	var costly := starter.member_by_id("knight")
-	var original_talent: Dictionary = costly.talent
-	costly.talent = {"hp": 2.0, "atk": 2.0, "spd": 2.0}
-	check(not starter.execute("party_slot", "knight@1").ok and starter.state.party == ["cleric", "ranger"], "an over-budget replacement preserves both original slots")
-	costly.talent = original_talent
-	starter.state.camp = 4
+	check(bool(rec_res.ok) and starter.state.party == ["knight", "ranger"] and not deploy_prov._deploy_cells.has("knight"), "recalling a deployed hero stages them on the bench while preserving team membership")
 	var empty_cell := Vector2i(0, 0)
 	for candidate in Expedition.deployable_cells(Expedition.map_of(0)).all:
 		if not deploy_prov._deploy_cells.values().has(candidate):
@@ -187,10 +183,8 @@ func run() -> void:
 			break
 	var add_res := deploy_prov.deploy_bench_hero("knight", empty_cell)
 	await frame(3)
-	check(bool(add_res.ok) and starter.state.party == ["cleric", "ranger", "knight"] and not deploy_prov.run.active() and page.battle_layer.deploy_bench_empty.visible, "dropping on an empty red cell deploys immediately without starting combat and collapses the bench when full")
-	var rec_res := deploy_prov.recall_deployed_hero("knight")
-	await frame(3)
-	check(bool(rec_res.ok) and not starter.state.party.has("knight") and bench_row.get_child_count() == 1, "recalling a deployed hero returns them smoothly to the pure bench")
+	check(bool(add_res.ok) and deploy_prov._deploy_cells.get("knight") == empty_cell and not deploy_prov.run.active(), "dropping a staged current-team hero onto an empty red cell redeploys them without starting combat")
+	check(not deploy_prov.deploy_bench_hero("cleric", empty_cell).ok, "non-team heroes are rejected by the current-team deployment bench")
 	deploy_prov.cancel_deployment()
 	await frame(3)
 	check(page.chapter_bar.visible and not page.chapter_label.text.is_empty(), "chapter plaque displays live region name and clear progress")

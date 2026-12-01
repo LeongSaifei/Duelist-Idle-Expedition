@@ -230,6 +230,8 @@ class SquadPlinth extends Control:
 	var dmg := 0
 	var display_dmg := 0
 	var taken := 0
+	var peak_dmg := 1.0
+	var peak_taken := 1.0
 	var fallen := -1
 	var is_mvp := false
 	var is_tank := false
@@ -239,16 +241,18 @@ class SquadPlinth extends Control:
 	var _mvp_clock := 0.0
 	var _motion_on := true
 
-	func _init(library: Library, entry: Dictionary, mvp: bool, motion_enabled: bool, tank: bool = false, shared_scale: float = 0.85) -> void:
+	func _init(library: Library, entry: Dictionary, mvp: bool, motion_enabled: bool, tank: bool = false, shared_scale: float = 0.85, max_dmg: float = 1.0, max_taken: float = 1.0) -> void:
 		hero_name = str(entry.get("name", ""))
 		dmg = roundi(float(entry.get("damage_dealt", 0.0)))
 		display_dmg = dmg
 		taken = roundi(float(entry.get("damage_taken", 0.0)))
+		peak_dmg = maxf(1.0, max_dmg)
+		peak_taken = maxf(1.0, max_taken)
 		fallen = int(entry.get("fallen_wave", -1))
 		is_mvp = mvp
 		is_tank = tank and not mvp
 		_motion_on = motion_enabled
-		custom_minimum_size = Vector2(128, 152)
+		custom_minimum_size = Vector2(128, 168)
 		size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 		var visual := str(entry.get("visual", ""))
@@ -343,28 +347,40 @@ class SquadPlinth extends Control:
 	func _draw() -> void:
 		var cx := roundf(size.x * 0.5)
 		var base_y := 95.0
-		# 和风极致克制：MVP 仅保留头顶一枚 5×5 像素素金菱星，彻底去除发亮圆光与旋转粒子
+		# MVP 殊勋：头顶一枚精雕朱金梅星徽，清晰优雅不张扬
 		if is_mvp:
-			var sy_star := 6.0
-			draw_rect(Rect2(cx - 1.0, sy_star - 2.0, 2.0, 5.0), Color("c48f38"))
-			draw_rect(Rect2(cx - 2.0, sy_star - 1.0, 5.0, 2.0), Color("c48f38"))
-			draw_rect(Rect2(cx - 1.0, sy_star - 1.0, 2.0, 2.0), Color("f7e4b0"))
+			var sy_star := 8.0
+			draw_rect(Rect2(cx - 4.0, sy_star - 1.0, 8.0, 2.0), Color("c48f38"))
+			draw_rect(Rect2(cx - 1.0, sy_star - 4.0, 2.0, 8.0), Color("c48f38"))
+			draw_rect(Rect2(cx - 3.0, sy_star - 3.0, 6.0, 6.0), Color("b8442f"))
+			draw_rect(Rect2(cx - 2.0, sy_star - 2.0, 4.0, 4.0), Color("e2b45a"))
+			draw_rect(Rect2(cx - 1.0, sy_star - 1.0, 2.0, 2.0), Color("fff3cf"))
 		if actor == null:
 			draw_rect(Rect2(cx - 14.0, 50.0, 28.0, 38.0), Color("d9c8a6") if fallen < 0 else Color("cfc4b2"))
 			draw_rect(Rect2(cx - 12.0, 52.0, 24.0, 2.0), Color("a83b2b") if is_mvp else Color("7b5e3f"))
 			var initial := hero_name.left(1) if not hero_name.is_empty() else GameText.battle_ui("expedition_report_canvas.draw.initial")
 			var iw := UI.Typography.text_width(UI.Typography.HEADING, initial, 13)
 			UI.Typography.draw_text(self, UI.Typography.HEADING, Vector2(roundf(cx - iw * 0.5), 74.0), initial, 13, UI.INK)
-		# 落在床之间桧木地台上的柔和脚底影
-		draw_rect(Rect2(cx - 18.0, base_y - 1.0, 36.0, 3.0), Color(0.24, 0.16, 0.08, 0.24 if fallen < 0 else 0.14))
-		# 姓名与极简双行战报（输出 + 承伤）清爽排于木阶下方和纸区，保留最大留白
+		# 落在暖灯桧木地台上的柔和脚底影
+		draw_rect(Rect2(cx - 19.0, base_y - 1.0, 38.0, 3.5), Color(0.20, 0.12, 0.05, 0.30 if fallen < 0 else 0.16))
+		# 姓名 + 双行战报 + 极简朱金/墨青功勋比例细条
 		var name_w := UI.Typography.text_width(UI.Typography.HEADING, hero_name, 12)
 		UI.Typography.draw_text(self, UI.Typography.HEADING, Vector2(roundf(cx - name_w * 0.5), base_y + 20.0), hero_name, 12, UI.INK if fallen < 0 else Color("736858"))
 		var dmg_txt := (GameText.battle_ui("expedition_report_canvas.draw.dmg_txt") % display_dmg) if fallen < 0 else (GameText.battle_ui("expedition_report_canvas.draw.dmg_txt_2") % [fallen, display_dmg])
 		var dmg_col := UI.SEAL if fallen > 0 else (Color("8c5e24") if is_mvp else UI.INK)
-		var dmg_w := UI.Typography.text_width(UI.Typography.CAPTION, dmg_txt, 10)
-		UI.Typography.draw_text(self, UI.Typography.CAPTION, Vector2(roundf(cx - dmg_w * 0.5), base_y + 34.0), dmg_txt, 10, dmg_col)
+		var dmg_w := UI.Typography.text_width(UI.Typography.CAPTION, dmg_txt, 11)
+		UI.Typography.draw_text(self, UI.Typography.CAPTION, Vector2(roundf(cx - dmg_w * 0.5), base_y + 36.0), dmg_txt, 11, dmg_col)
+		var bar_w := 70.0
+		var bx := roundf(cx - bar_w * 0.5)
+		var dmg_ratio := clampf(float(display_dmg) / peak_dmg, 0.0, 1.0)
+		draw_rect(Rect2(bx, base_y + 41.0, bar_w, 2.5), Color("cbbba0", 0.45))
+		if dmg_ratio > 0.01:
+			draw_rect(Rect2(bx, base_y + 41.0, maxf(3.0, roundf(bar_w * dmg_ratio)), 2.5), Color("c48a34") if is_mvp else Color("a84936", 0.82))
 		var taken_txt := GameText.battle_ui("expedition_report_canvas.draw.taken_txt") % taken
-		var taken_col := Color("5a6a70") if is_tank else UI.MUTED
-		var taken_w := UI.Typography.text_width(UI.Typography.CAPTION, taken_txt, 10)
-		UI.Typography.draw_text(self, UI.Typography.CAPTION, Vector2(roundf(cx - taken_w * 0.5), base_y + 47.0), taken_txt, 10, taken_col)
+		var taken_col := Color("4f6670") if is_tank else UI.MUTED
+		var taken_w := UI.Typography.text_width(UI.Typography.CAPTION, taken_txt, 11)
+		UI.Typography.draw_text(self, UI.Typography.CAPTION, Vector2(roundf(cx - taken_w * 0.5), base_y + 56.0), taken_txt, 11, taken_col)
+		var taken_ratio := clampf(float(taken) / peak_taken, 0.0, 1.0)
+		draw_rect(Rect2(bx, base_y + 61.0, bar_w, 2.0), Color("cbbba0", 0.36))
+		if taken_ratio > 0.01:
+			draw_rect(Rect2(bx, base_y + 61.0, maxf(3.0, roundf(bar_w * taken_ratio)), 2.0), Color("587482", 0.80))

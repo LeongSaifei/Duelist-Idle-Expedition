@@ -20,10 +20,12 @@ const Glossary = preload("res://scripts/contracts/glossary.gd")
 const Library = preload("res://scripts/views/shared/character_library.gd")
 const UIMotion = preload("res://scripts/views/shared/ui_motion.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
+const HudSpecs = preload("res://scripts/views/expedition/expedition_hud_specs.gd")
 const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")
+const BAMBOO_TEX = preload("res://assets/ui/textures/bamboo_grain.png")
 
 const TEAM_COLORS: Array[Color] = [Color("b43726"), Color("2e5673")]
-const TEAM_TINTS: Array[Color] = [Color("efe6d2"), Color("e6ecec")]
+const TEAM_TINTS: Array[Color] = [Color("eae0c9"), Color("e2e8ec")]
 
 var _library: Library
 var _motion_enabled := true
@@ -100,16 +102,16 @@ class HeroTile extends PanelContainer:
 		mouse_default_cursor_shape = Control.CURSOR_ARROW if locked else Control.CURSOR_POINTING_HAND
 
 		var box := UI.flat_box({
-			"bg_color": Color("faf5e8") if not locked else Color("eee8db", 0.88),
+			"bg_color": Color("f0e4cc") if not locked else Color("e5decb", 0.88),
 			"corner_radius_top_left": 3, "corner_radius_top_right": 3,
 			"corner_radius_bottom_left": 3, "corner_radius_bottom_right": 3,
-			"shadow_size": 4,
+			"shadow_size": 5,
 			"shadow_offset": Vector2(0, 2),
-			"shadow_color": Color(0.14, 0.10, 0.06, 0.16),
+			"shadow_color": Color(0.14, 0.09, 0.04, 0.22),
 			"content_margin_left": 4,
 			"content_margin_right": 4,
 			"content_margin_top": 4,
-			"content_margin_bottom": 4,
+			"content_margin_bottom": 5,
 		})
 		add_theme_stylebox_override("panel", box)
 		draw.connect(_draw_tile_chrome)
@@ -127,7 +129,7 @@ class HeroTile extends PanelContainer:
 		var lv_lbl := preload("res://scripts/views/shared/level_badge.gd").new()
 		lv_lbl.set_level(int(entry.get("level", 1)))
 		lv_lbl.set_number_size(12)
-		lv_lbl.set_ink(UI.MUTED)
+		lv_lbl.set_ink(Color("5d4a35"))
 		top_row.add_child(lv_lbl)
 
 		var sp := Control.new()
@@ -138,20 +140,22 @@ class HeroTile extends PanelContainer:
 		var cost_lbl := Label.new()
 		cost_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		UI.Typography.apply(cost_lbl, &"caption")
-		cost_lbl.add_theme_font_size_override("font_size", 9)
-		cost_lbl.add_theme_color_override("font_color", Color("8f6328"))
+		cost_lbl.add_theme_font_size_override("font_size", 11)
+		cost_lbl.add_theme_color_override("font_color", Color("8a5d22"))
 		UI.set_copy(cost_lbl, GameText.battle_ui("expedition_dual_roster.init.cost_lbl_text") % int(entry.get("cost", 1)))
 		top_row.add_child(cost_lbl)
 
-		# 中间像素立绘龛（营内与备战席统一 54px 高与细腻倍率，比例饱满统一）
+		# 中间微凹桧木立绘龛（立体槽影 + 木质踏面 + 接地落影）
 		var stage := Control.new()
 		stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		stage.custom_minimum_size = Vector2(68, 54)
 		stage.draw.connect(func():
 			var s := stage.size
-			stage.draw_rect(Rect2(Vector2.ZERO, s), Color("f1e8d3", 0.85))
-			stage.draw_rect(Rect2(0.0, s.y * 0.68, s.x, s.y * 0.32), Color("e5d8bc", 0.65))
-			stage.draw_rect(Rect2(14.0, s.y - 5.0, s.x - 28.0, 2.5), Color(0.22, 0.16, 0.10, 0.22)))
+			stage.draw_rect(Rect2(Vector2.ZERO, s), Color("e3d4b4", 0.92))
+			stage.draw_rect(Rect2(0.0, s.y * 0.68, s.x, s.y * 0.32), Color("d5c199", 0.88))
+			stage.draw_rect(Rect2(0.0, 0.0, s.x, 1.5), Color(0.24, 0.16, 0.08, 0.22))
+			stage.draw_rect(Rect2(0.0, s.y - 1.0, s.x, 1.0), Color(1.0, 0.97, 0.88, 0.54))
+			stage.draw_rect(Rect2(14.0, s.y - 5.0, s.x - 28.0, 2.5), Color(0.20, 0.13, 0.06, 0.28)))
 		col.add_child(stage)
 
 		_actor = PixelActor.new()
@@ -167,13 +171,13 @@ class HeroTile extends PanelContainer:
 			_actor.modulate = Color(0.84, 0.80, 0.75, 0.88)
 		stage.add_child(_actor)
 
-		# 角色名 + 职业（无任何底部按钮，版面清朗如木刻将棋）
+		# 角色名 + 职业（严守中文 >= 11px 排版规范，突出人名弱化副标）
 		var name_lbl := Label.new()
 		name_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		name_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		UI.Typography.apply(name_lbl, &"heading")
-		name_lbl.add_theme_font_size_override("font_size", 11)
+		name_lbl.add_theme_font_size_override("font_size", 12)
 		name_lbl.add_theme_color_override("font_color", UI.INK)
 		UI.set_copy(name_lbl, String(entry.get("name", hero_id)))
 		col.add_child(name_lbl)
@@ -182,7 +186,7 @@ class HeroTile extends PanelContainer:
 		job_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		job_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		UI.Typography.apply(job_lbl, &"caption")
-		job_lbl.add_theme_font_size_override("font_size", 9)
+		job_lbl.add_theme_font_size_override("font_size", 11)
 		job_lbl.add_theme_color_override("font_color", UI.MUTED)
 		UI.set_copy(job_lbl, String(entry.get("job", "")))
 		col.add_child(job_lbl)
@@ -210,12 +214,15 @@ class HeroTile extends PanelContainer:
 		var s := size
 		if s.x < 10.0 or s.y < 10.0:
 			return
-		draw_texture_rect(WASHI_TEX, Rect2(Vector2.ZERO, s), true, Color(0.96, 0.92, 0.80, 0.36))
+		# 陈年桧木点将木牌肌理 + 顶部受光与底部 2.5px 立体木厚边
+		draw_texture_rect(BAMBOO_TEX, Rect2(Vector2.ZERO, s), true, Color(0.94, 0.87, 0.72, 0.42))
+		draw_rect(Rect2(1.0, 2.0, 1.0, s.y - 5.0), Color(1.0, 0.97, 0.90, 0.48))
+		draw_rect(Rect2(1.0, s.y - 2.5, s.x - 2.0, 2.5), Color("8c6c46", 0.55 if not locked else 0.30))
 		if team_index >= 0 and team_index < TEAM_COLORS.size():
-			var brow: Color = TEAM_COLORS[team_index]
-			draw_rect(Rect2(0.0, 0.0, s.x, 2.5), brow if not locked else brow.lerp(Color("8a8175"), 0.5))
+			var brow: Color = TEAM_COLORS[team_index].lerp(Color("6e5d4a"), 0.20)
+			draw_rect(Rect2(2.0, 0.0, s.x - 4.0, 2.0), brow if not locked else brow.lerp(Color("8a8175"), 0.5))
 		else:
-			draw_rect(Rect2(0.0, 0.0, s.x, 1.5), Color(1.0, 0.99, 0.94, 0.80))
+			draw_rect(Rect2(2.0, 0.0, s.x - 4.0, 1.5), Color("a8895c", 0.48))
 
 	func _draw_drop_overlay() -> void:
 		if not _drop_hovered or _drop_overlay == null:
@@ -228,10 +235,10 @@ class HeroTile extends PanelContainer:
 		if _can_accept_drop and team_index < 0:
 			return
 		var cue := GameText.battle_ui("expedition_dual_roster.draw_drop_overlay.cue") if _can_accept_drop else GameText.battle_ui("expedition_dual_roster.draw_drop_overlay.cue_2")
-		var cw := UI.Typography.text_width(UI.Typography.CAPTION, cue, 10)
-		var pill := Rect2(roundf((s.x - cw - 10.0) * 0.5), roundf(s.y * 0.36), cw + 10.0, 16.0)
-		_drop_overlay.draw_rect(pill, Color("261d15", 0.86))
-		UI.Typography.draw_text(_drop_overlay, UI.Typography.CAPTION, Vector2(pill.position.x + 5.0, pill.position.y + 12.0), cue, 10, Color("fff3d4"))
+		var cw := UI.Typography.text_width(UI.Typography.CAPTION, cue, 11)
+		var pill := Rect2(roundf((s.x - cw - 12.0) * 0.5), roundf(s.y * 0.35), cw + 12.0, 18.0)
+		_drop_overlay.draw_rect(pill, Color("261d15", 0.88))
+		UI.Typography.draw_text(_drop_overlay, UI.Typography.CAPTION, Vector2(pill.position.x + 6.0, pill.position.y + 13.0), cue, 11, Color("fff3d4"))
 
 	func _clear_drop() -> void:
 		if _drop_hovered:
@@ -304,7 +311,7 @@ class EmptySlotTile extends PanelContainer:
 		_eval_drop = eval_drop
 		custom_minimum_size = Vector2(78, 108)
 		mouse_filter = Control.MOUSE_FILTER_STOP
-		var box := UI.make_box(Color("e7dec9", 0.72) if unlocked else Color("ded6c3", 0.44), Color.TRANSPARENT, 3)
+		var box := UI.make_box(Color("e2d6bc", 0.78) if unlocked else Color("dad1be", 0.44), Color.TRANSPARENT, 3)
 		add_theme_stylebox_override("panel", box)
 		_overlay = Control.new()
 		_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -318,15 +325,18 @@ class EmptySlotTile extends PanelContainer:
 		var cx := roundf(s.x * 0.5)
 		var cy := roundf(s.y * 0.5)
 		var num: String = preload("res://scripts/views/expedition/expedition_page_specs.gd").SLOT_NUMERALS[slot_index] if slot_index < preload("res://scripts/views/expedition/expedition_page_specs.gd").SLOT_NUMERALS.size() else str(slot_index + 1)
+		# 微凹木槽内影与底沿受光
+		_overlay.draw_rect(Rect2(1.0, 0.0, s.x - 2.0, 2.0), Color(0.24, 0.16, 0.08, 0.18 if unlocked else 0.10))
+		_overlay.draw_rect(Rect2(1.0, s.y - 1.5, s.x - 2.0, 1.5), Color(1.0, 0.97, 0.90, 0.48 if unlocked else 0.24))
 		if unlocked:
-			_overlay.draw_rect(Rect2(8.0, 8.0, s.x - 16.0, 1.0), Color(0.36, 0.28, 0.18, 0.14))
-			_overlay.draw_rect(Rect2(8.0, s.y - 9.0, s.x - 16.0, 1.0), Color(0.36, 0.28, 0.18, 0.14))
+			_overlay.draw_rect(Rect2(10.0, 9.0, s.x - 20.0, 1.0), Color(0.38, 0.28, 0.16, 0.16))
+			_overlay.draw_rect(Rect2(10.0, s.y - 10.0, s.x - 20.0, 1.0), Color(0.38, 0.28, 0.16, 0.16))
 			var nw := UI.Typography.text_width(UI.Typography.DISPLAY, num, 17)
-			UI.Typography.draw_text(_overlay, UI.Typography.DISPLAY, Vector2(roundf(cx - nw * 0.5), cy + 6.0), num, 17, Color("9a886f", 0.50))
+			UI.Typography.draw_text(_overlay, UI.Typography.DISPLAY, Vector2(roundf(cx - nw * 0.5), cy + 6.0), num, 17, Color("8d7a60", 0.56))
 		else:
 			var lock_txt := GameText.battle_ui("expedition_dual_roster.draw_slot.lock_txt")
-			var lw := UI.Typography.text_width(UI.Typography.CAPTION, lock_txt, 10)
-			UI.Typography.draw_text(_overlay, UI.Typography.CAPTION, Vector2(roundf(cx - lw * 0.5), cy + 4.0), lock_txt, 10, Color("988c7b", 0.58))
+			var lw := UI.Typography.text_width(UI.Typography.CAPTION, lock_txt, 11)
+			UI.Typography.draw_text(_overlay, UI.Typography.CAPTION, Vector2(roundf(cx - lw * 0.5), cy + 4.0), lock_txt, 11, Color("988c7b", 0.58))
 		if _drop_hovered:
 			var col: Color = TEAM_COLORS[team_index] if _can_accept else Color("c45440")
 			_overlay.draw_rect(Rect2(Vector2.ZERO, s), Color(col.r, col.g, col.b, 0.20))
@@ -399,31 +409,37 @@ func _build() -> void:
 
 	scroll_panel = PanelContainer.new()
 	scroll_panel.name = "DualRosterScroll"
-	scroll_panel.custom_minimum_size = Vector2(920, 408)
+	scroll_panel.clip_contents = false
+	scroll_panel.custom_minimum_size = Vector2(928, 368)
 	scroll_panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	var sheet := UI.flat_box({
-		"bg_color": Color("f6f0e2"),
-		"corner_radius_top_left": 5, "corner_radius_top_right": 5,
-		"corner_radius_bottom_left": 5, "corner_radius_bottom_right": 5,
-		"shadow_size": 20,
-		"shadow_offset": Vector2(0, 8),
-		"shadow_color": Color(0.10, 0.07, 0.04, 0.28),
-		"content_margin_left": 20,
-		"content_margin_right": 20,
-		"content_margin_top": 15,
-		"content_margin_bottom": 15,
-	})
-	scroll_panel.add_theme_stylebox_override("panel", sheet)
+	var sheet_pad := StyleBoxEmpty.new()
+	sheet_pad.content_margin_left = 28.0
+	sheet_pad.content_margin_right = 28.0
+	sheet_pad.content_margin_top = 18.0
+	sheet_pad.content_margin_bottom = 18.0
+	scroll_panel.add_theme_stylebox_override("panel", sheet_pad)
 	scroll_panel.draw.connect(func():
 		var s := scroll_panel.size
 		if s.x < 40.0 or s.y < 40.0:
 			return
-		scroll_panel.draw_texture_rect(WASHI_TEX, Rect2(Vector2.ZERO, s), true, Color(0.96, 0.92, 0.80, 0.44))
-		var half := roundf(s.x * 0.5)
-		scroll_panel.draw_rect(Rect2(0.0, 0.0, half, 3.0), TEAM_COLORS[0])
-		scroll_panel.draw_rect(Rect2(half, 0.0, s.x - half, 3.0), TEAM_COLORS[1])
-		scroll_panel.draw_rect(Rect2(0.0, 3.0, s.x, 1.0), Color(1.0, 0.99, 0.95, 0.78))
-		scroll_panel.draw_rect(Rect2(0.0, s.y - 2.0, s.x, 2.0), Color(0.36, 0.27, 0.16, 0.14)))
+		# 双胡桃实木卷轴横展「点将绘卷」：柔和投影 + 泛黄手抄和纸 + 左右卷入木轴弧影 + 双金丝绫边 + 鎏金实木双轴与垂穗
+		scroll_panel.draw_rect(Rect2(6.0, 10.0, s.x - 12.0, s.y - 2.0), Color(0.08, 0.05, 0.02, 0.30))
+		scroll_panel.draw_rect(Rect2(2.0, 5.0, s.x - 4.0, s.y), Color(0.10, 0.07, 0.04, 0.18))
+		scroll_panel.draw_rect(Rect2(Vector2.ZERO, s), Color("f3ead5"))
+		scroll_panel.draw_texture_rect(WASHI_TEX, Rect2(Vector2.ZERO, s), true, Color(0.95, 0.89, 0.74, 0.48))
+		scroll_panel.draw_rect(Rect2(0.0, 0.0, 12.0, s.y), Color(0.26, 0.18, 0.10, 0.14))
+		scroll_panel.draw_rect(Rect2(0.0, 0.0, 5.0, s.y), Color(0.18, 0.12, 0.06, 0.16))
+		scroll_panel.draw_rect(Rect2(s.x - 12.0, 0.0, 12.0, s.y), Color(0.26, 0.18, 0.10, 0.14))
+		scroll_panel.draw_rect(Rect2(s.x - 5.0, 0.0, 5.0, s.y), Color(0.18, 0.12, 0.06, 0.16))
+		scroll_panel.draw_rect(Rect2(6.0, 0.0, s.x - 12.0, 5.0), Color("e7dac0"))
+		scroll_panel.draw_rect(Rect2(6.0, s.y - 5.0, s.x - 12.0, 5.0), Color("e2d3b5"))
+		scroll_panel.draw_rect(Rect2(8.0, 5.0, s.x - 16.0, 1.5), Color("5b442c", 0.72))
+		scroll_panel.draw_rect(Rect2(8.0, 8.0, s.x - 16.0, 1.0), Color("c69c52", 0.62))
+		scroll_panel.draw_rect(Rect2(8.0, s.y - 6.5, s.x - 16.0, 1.5), Color("5b442c", 0.72))
+		scroll_panel.draw_rect(Rect2(8.0, s.y - 9.0, s.x - 16.0, 1.0), Color("c69c52", 0.62))
+		HudSpecs.draw_wood_roller_v(scroll_panel, -11.0, -4.0, s.y + 8.0, 14.0, 1.0)
+		HudSpecs.draw_wood_roller_v(scroll_panel, s.x - 3.0, -4.0, s.y + 8.0, 14.0, -1.0)
+		HudSpecs.draw_silk_tassel(scroll_panel, Vector2(s.x + 3.0, s.y + 11.0), 8.0, 12.0))
 	center.add_child(scroll_panel)
 
 	var root_col := VBoxContainer.new()
@@ -457,13 +473,44 @@ func _build() -> void:
 	swap_button = Button.new()
 	swap_button.name = "DualRosterSwapButton"
 	UI.set_copy(swap_button, GameText.battle_ui("expedition_dual_roster.build.swap_button_text"))
-	swap_button.custom_minimum_size = Vector2(74, 26)
+	swap_button.custom_minimum_size = Vector2(82, 26)
 	swap_button.focus_mode = Control.FOCUS_NONE
 	swap_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	UI.style_cedar_slip_button(swap_button, 10.0, 4.0)
+	UI.Typography.apply(swap_button, &"caption")
 	swap_button.add_theme_font_size_override("font_size", 11)
+	for st in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
+		swap_button.add_theme_color_override(st, Color("f6ebd2"))
+	var sw_norm := UI.flat_box({
+		"bg_color": Color("35261b", 0.96),
+		"corner_radius_top_left": 3, "corner_radius_top_right": 3,
+		"corner_radius_bottom_left": 3, "corner_radius_bottom_right": 3,
+		"shadow_size": 3, "shadow_offset": Vector2(0, 1),
+		"shadow_color": Color(0.08, 0.05, 0.02, 0.24),
+		"content_margin_left": 12.0, "content_margin_right": 12.0,
+		"content_margin_top": 3.0, "content_margin_bottom": 4.0,
+	})
+	var sw_hov := UI.flat_box({
+		"bg_color": Color("473324", 0.98),
+		"corner_radius_top_left": 3, "corner_radius_top_right": 3,
+		"corner_radius_bottom_left": 3, "corner_radius_bottom_right": 3,
+		"shadow_size": 4, "shadow_offset": Vector2(0, 1),
+		"shadow_color": Color(0.08, 0.05, 0.02, 0.28),
+		"content_margin_left": 12.0, "content_margin_right": 12.0,
+		"content_margin_top": 3.0, "content_margin_bottom": 4.0,
+	})
+	swap_button.add_theme_stylebox_override("normal", sw_norm)
+	swap_button.add_theme_stylebox_override("hover", sw_hov)
+	swap_button.add_theme_stylebox_override("pressed", sw_hov)
+	swap_button.add_theme_stylebox_override("focus", sw_hov)
+	swap_button.add_theme_stylebox_override("disabled", UI.flat_box({
+		"bg_color": Color("8b7d6b", 0.42),
+		"corner_radius_top_left": 3, "corner_radius_top_right": 3,
+		"corner_radius_bottom_left": 3, "corner_radius_bottom_right": 3,
+		"content_margin_left": 12.0, "content_margin_right": 12.0,
+		"content_margin_top": 3.0, "content_margin_bottom": 4.0,
+	}))
 	swap_button.pressed.connect(func():
-		sound_requested.emit("wood", -15.0)
+		sound_requested.emit("plaque_tap", -15.0)
 		swap_teams_requested.emit())
 	head_row.add_child(swap_button)
 
@@ -508,9 +555,10 @@ func _build() -> void:
 			var cs := camp.size
 			if cs.x < 20.0 or cs.y < 20.0:
 				return
-			camp.draw_texture_rect(WASHI_TEX, Rect2(Vector2.ZERO, cs), true, Color(0.96, 0.92, 0.80, 0.30))
-			camp.draw_rect(Rect2(0.0, 0.0, cs.x, 3.0), TEAM_COLORS[team_i])
-			camp.draw_rect(Rect2(0.0, 3.0, cs.x, 1.5), Color(0.24, 0.18, 0.12, 0.07)))
+			camp.draw_texture_rect(WASHI_TEX, Rect2(Vector2.ZERO, cs), true, Color(0.95, 0.90, 0.78, 0.34))
+			camp.draw_rect(Rect2(0.0, 0.0, cs.x, 2.5), TEAM_COLORS[team_i])
+			camp.draw_rect(Rect2(0.0, 2.5, cs.x, 2.0), Color(0.20, 0.14, 0.08, 0.10))
+			camp.draw_rect(Rect2(0.0, cs.y - 2.0, cs.x, 2.0), Color("9a7c56", 0.36)))
 		camps_row.add_child(camp)
 		camp_panels.append(camp)
 
@@ -537,8 +585,9 @@ func _build() -> void:
 		banner.add_theme_stylebox_override("normal", normal)
 		for state in ["hover", "pressed", "hover_pressed"]:
 			banner.add_theme_stylebox_override(state, highlight)
-		banner.custom_minimum_size.y = 24.0
-		UI.button_icon(banner, "expedition/team_a" if t_idx == 0 else "expedition/team_b", 20, &"light")
+		banner.custom_minimum_size = Vector2(30.0, 26.0)
+		banner.icon = UIIcons.team_banner(t_idx, 22)
+		banner.add_theme_constant_override("icon_max_width", 22)
 		banner.add_theme_constant_override("h_separation", UI.Typography.inline_gap(14))
 		banner.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		banner.pressed.connect(func():
@@ -692,9 +741,10 @@ func open(projection: Dictionary, selected_team: int) -> void:
 		_open_tween.kill()
 		_open_tween = null
 	if _motion_enabled and is_inside_tree():
+		sound_requested.emit("scroll_unfurl", -17.0)
 		modulate.a = 0.0
 		_open_tween = TweenSlots.restart_tween(self, &"open_tween").set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		_open_tween.tween_property(self, "modulate:a", 1.0, 0.14)
+		_open_tween.tween_property(self, "modulate:a", 1.0, 0.16)
 	else:
 		modulate.a = 1.0
 
@@ -1122,10 +1172,10 @@ func _draw_camp_drag_guide(ov: Control, team_idx: int) -> void:
 		return
 	var tag := String(check.get("reason", ""))
 	if not tag.is_empty():
-		var tw := UI.Typography.text_width(UI.Typography.CAPTION, tag, 10)
-		var pr := Rect2(roundf((s.x - tw - 14.0) * 0.5), s.y - 22.0, tw + 14.0, 17.0)
-		ov.draw_rect(pr, Color("3b3128", 0.82))
-		UI.Typography.draw_text(ov, UI.Typography.CAPTION, Vector2(pr.position.x + 7.0, pr.position.y + 12.5), tag, 10, Color("fff6e0"))
+		var tw := UI.Typography.text_width(UI.Typography.CAPTION, tag, 11)
+		var pr := Rect2(roundf((s.x - tw - 14.0) * 0.5), s.y - 23.0, tw + 14.0, 18.0)
+		ov.draw_rect(pr, Color("3b3128", 0.84))
+		UI.Typography.draw_text(ov, UI.Typography.CAPTION, Vector2(pr.position.x + 7.0, pr.position.y + 13.0), tag, 11, Color("fff6e0"))
 
 
 func _draw_reserve_drag_guide() -> void:
@@ -1140,7 +1190,7 @@ func _draw_reserve_drag_guide() -> void:
 		return
 	var tag := String(check.get("reason", ""))
 	if not tag.is_empty():
-		var tw := UI.Typography.text_width(UI.Typography.CAPTION, tag, 10)
-		var pr := Rect2(roundf((s.x - tw - 14.0) * 0.5), s.y - 22.0, tw + 14.0, 17.0)
-		reserve_drop_overlay.draw_rect(pr, Color("3c3024", 0.85))
-		UI.Typography.draw_text(reserve_drop_overlay, UI.Typography.CAPTION, Vector2(pr.position.x + 7.0, pr.position.y + 12.5), tag, 10, Color("fff5dc"))
+		var tw := UI.Typography.text_width(UI.Typography.CAPTION, tag, 11)
+		var pr := Rect2(roundf((s.x - tw - 14.0) * 0.5), s.y - 23.0, tw + 14.0, 18.0)
+		reserve_drop_overlay.draw_rect(pr, Color("3c3024", 0.86))
+		UI.Typography.draw_text(reserve_drop_overlay, UI.Typography.CAPTION, Vector2(pr.position.x + 7.0, pr.position.y + 13.0), tag, 11, Color("fff5dc"))

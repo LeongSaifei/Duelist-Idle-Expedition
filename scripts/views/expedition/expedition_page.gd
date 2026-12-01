@@ -136,6 +136,7 @@ var _motion_enabled:=true
 var _departing:=false
 var _departure_token:=0
 var war_letter: PanelContainer
+var war_letter_rolled_btn: Button
 var war_letter_badge: Label
 var _war_letter_folded := false
 var _war_letter_last_id := ""
@@ -269,7 +270,7 @@ func _sync_chapter_trigger_size() -> void:
 
 func _toggle_chapter_popup() -> void:
 	chapter_popup.visible = not chapter_popup.visible
-	sound_requested.emit("paper", -17.0)
+	sound_requested.emit("plaque_tap" if chapter_popup.visible else "scroll_unfurl", -16.5)
 	if not chapter_popup.visible:
 		return
 	_rebuild_chapter_popup_items()
@@ -575,30 +576,38 @@ func _set_war_letter_folded(folded: bool, animate := true) -> void:
 	if war_letter == null:
 		return
 	TweenSlots.kill_tween(self, &"war_letter_fold")
+	var has_entry := not _locked_preview.is_empty() or not _selected_details.is_empty()
 	if folded:
 		if animate and _motion_enabled and war_letter.visible and is_inside_tree():
-			sound_requested.emit("paper", -19.0)
-			war_letter.pivot_offset = Vector2(war_letter.size.x * 0.5, 0.0)
+			sound_requested.emit("scroll_unfurl", -17.5)
+			war_letter.pivot_offset = Vector2(war_letter.size.x * 0.5, 4.0)
 			var tw := TweenSlots.restart_tween(self, &"war_letter_fold").set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-			tw.tween_property(war_letter, "modulate:a", 0.0, 0.14)
-			tw.tween_property(war_letter, "scale:y", 0.84, 0.14)
+			tw.tween_property(war_letter, "modulate:a", 0.0, 0.16)
+			tw.tween_property(war_letter, "scale:y", 0.16, 0.16)
 			tw.chain().tween_callback(func():
 				if is_instance_valid(war_letter) and _war_letter_folded:
 					war_letter.visible = false
-					war_letter.scale = Vector2.ONE)
+					war_letter.scale = Vector2.ONE
+					if is_instance_valid(war_letter_rolled_btn):
+						war_letter_rolled_btn.visible = has_entry)
 		else:
 			war_letter.visible = false
 			war_letter.modulate.a = 1.0
 			war_letter.scale = Vector2.ONE
+			if war_letter_rolled_btn != null:
+				war_letter_rolled_btn.visible = has_entry
 	else:
+		if war_letter_rolled_btn != null:
+			war_letter_rolled_btn.visible = false
 		war_letter.visible = true
 		if animate and _motion_enabled and is_inside_tree():
-			war_letter.pivot_offset = Vector2(war_letter.size.x * 0.5, 0.0)
+			sound_requested.emit("scroll_unfurl", -18.0)
+			war_letter.pivot_offset = Vector2(war_letter.size.x * 0.5, 4.0)
 			war_letter.modulate.a = 0.0
-			war_letter.scale = Vector2(1.0, 0.88)
+			war_letter.scale = Vector2(1.0, 0.24)
 			var tw := TweenSlots.restart_tween(self, &"war_letter_fold").set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-			tw.tween_property(war_letter, "modulate:a", 1.0, 0.16)
-			tw.tween_property(war_letter, "scale:y", 1.0, 0.16)
+			tw.tween_property(war_letter, "modulate:a", 1.0, 0.18)
+			tw.tween_property(war_letter, "scale:y", 1.0, 0.18)
 		else:
 			war_letter.modulate.a = 1.0
 			war_letter.scale = Vector2.ONE
@@ -617,6 +626,8 @@ func _show_stage() -> void:
 			_set_war_letter_folded(false, entry_id != _war_letter_last_id and not _war_letter_last_id.is_empty())
 		elif not should_show:
 			war_letter.visible = false
+			if war_letter_rolled_btn != null:
+				war_letter_rolled_btn.visible = not entry.is_empty() and _war_letter_folded
 	_war_letter_last_id = entry_id
 	if war_letter_badge != null:
 		if not previewing and bool(entry.get("duel", false)):
@@ -1067,9 +1078,9 @@ func _draw_charm_slip() -> void:
 	var title := CopyFormat.meta(String(_active_charm_data.get("npc_name", "")), String(_active_charm_data.get("title", GameText.battle_ui("expedition_page.draw_charm_slip.title"))))
 	var desc := String(_active_charm_data.get("summary", ""))
 	var w1 := UI.Typography.text_width(font, title, 11)
-	var w2 := UI.Typography.text_width(font, desc, 10)
+	var w2 := UI.Typography.text_width(font, desc, 11)
 	var bw := maxf(w1, w2) + 20.0
-	var bh := 38.0
+	var bh := 40.0
 	var bx := -bw - 6.0
 	var by := 12.0
 	var paper := Color("f7f0df")
@@ -1078,7 +1089,7 @@ func _draw_charm_slip() -> void:
 	_charm_slip.draw_rect(Rect2(bx, by + 2.0, bw, bh - 4.0), paper)
 	_charm_slip.draw_rect(Rect2(bx + 2.0, by, bw - 4.0, 2.0), Color("d9ad52"))
 	UI.Typography.draw_text(_charm_slip, font, Vector2(bx + 10.0, by + 16.0), title, 11, Color("34291f"))
-	UI.Typography.draw_text(_charm_slip, font, Vector2(bx + 10.0, by + 31.0), desc, 10, Color("73624e"))
+	UI.Typography.draw_text(_charm_slip, font, Vector2(bx + 10.0, by + 32.0), desc, 11, Color("73624e"))
 func _selected_team_locked() -> bool:
 	var teams: Array = _projection.get("teams", [])
 	return selected_team < teams.size() and bool(teams[selected_team].get("locked", false))

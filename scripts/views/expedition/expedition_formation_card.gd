@@ -132,17 +132,16 @@ class DeploymentCard extends Formation.Portrait:
 
 	func _apply_tally_surface() -> void:
 		var filled := not member_id.is_empty()
-		var box := StyleBoxFlat.new()
-		box.set_border_width_all(0)
-		box.set_corner_radius_all(3)
+		var opts := {
+			"bg_color": Color("faf4e5") if filled else Color("e3d7bd"),
+			"corner_radius_top_left": 3, "corner_radius_top_right": 3,
+			"corner_radius_bottom_left": 3, "corner_radius_bottom_right": 3,
+		}
 		if filled:
-			box.bg_color = Color("faf4e5")
-			box.shadow_size = 3
-			box.shadow_offset = Vector2(0, 2)
-			box.shadow_color = Color(0.16, 0.12, 0.07, 0.16)
-		else:
-			box.bg_color = Color("e3d7bd")
-		paper.add_theme_stylebox_override("panel", box)
+			opts["shadow_size"] = 3
+			opts["shadow_offset"] = Vector2(0, 2)
+			opts["shadow_color"] = Color(0.16, 0.12, 0.07, 0.16)
+		paper.add_theme_stylebox_override("panel", UI.flat_box(opts))
 		shadow.visible = filled
 		caption.add_theme_color_override("font_color", Color("8a7658"))
 

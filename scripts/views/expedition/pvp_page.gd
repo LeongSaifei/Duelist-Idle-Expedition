@@ -296,11 +296,11 @@ class WarriorPlinth extends Control:
 		var num: String = preload("res://scripts/views/expedition/expedition_page_specs.gd").SLOT_NUMERALS[slot_index] if slot_index < preload("res://scripts/views/expedition/expedition_page_specs.gd").SLOT_NUMERALS.size() else str(slot_index + 1)
 		var tag := CopyFormat.meta(num, CopyFormat.level(level))
 		var font := UI.Typography.CAPTION
-		var tw := UI.Typography.text_width(font, tag, 10)
+		var tw := UI.Typography.text_width(font, tag, 11)
 		var pill_w := roundf(tw + 12.0)
 		var pill_x := roundf(cx - pill_w * 0.5)
-		draw_rect(Rect2(pill_x, base_y + 12.0, pill_w, 15.0), Color("4f3a29", 0.94) if hovered else Color("3c2d21", 0.88))
-		UI.Typography.draw_text(self, font, Vector2(pill_x + 6.0, base_y + 23.0), tag, 10, Color("fff6df") if hovered else Color("f6ebd4"))
+		draw_rect(Rect2(pill_x, base_y + 12.0, pill_w, 17.0), Color("4f3a29", 0.94) if hovered else Color("3c2d21", 0.88))
+		UI.Typography.draw_text(self, font, Vector2(pill_x + 6.0, base_y + 24.0), tag, 11, Color("fff6df") if hovered else Color("f6ebd4"))
 
 
 func _ready() -> void:

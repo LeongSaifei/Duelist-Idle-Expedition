@@ -172,9 +172,9 @@ func run() -> void:
 	advancing.units.append({"id":"enemy","team":"blue","hp":15,"position":Vector2(7,5)})
 	layer.set_snapshot(advancing)
 	await frame()
-	var stage_cx: float = layer.stage_label.get_global_rect().get_center().x
+	var top_cluster: Rect2 = layer.team_flag.get_global_rect().merge(layer.stage_label.get_global_rect())
 	var hud_cx: float = layer.hud.get_global_rect().get_center().x
-	check(absf(stage_cx - hud_cx) <= 1.5, "stage title stays mathematically centered on the top HUD axis")
+	check(absf(top_cluster.get_center().x - hud_cx) <= 2.0, "stage title and team flag cluster stays centered on the top HUD axis")
 	check(layer.stage_label.text == "第四关" and layer.abort_button.text == "撤退", "battle HUD uses the campaign stage and labels the abort action")
 	check(battle._arrival_marks == [Vector2(7,5)] and battle._arrival_remaining > 0, "wave marks start at the incoming enemies' actual locations")
 	battle._process(.1)
@@ -290,11 +290,13 @@ func run() -> void:
 	check(live_layer.hud_status_face.visible and not live_layer.wave_title.visible
 		and live_layer.wave_label.text == "3/3 波" and live_layer.hud.get_global_rect() == stage_strip,
 		"the same panel restores current wave progress after the announcement")
-	var surface := &"dark" if live_layer._hud_palette.dark else &"light"
-	check(live_layer.team_flag.texture == UIIcons.text_texture("expedition/team_banner_0", live_layer.stage_label.get_theme_font_size("font_size"), surface)
-		and live_layer.team_flag.get_global_rect().end.x < live_layer.stage_label.global_position.x
-		and live_layer.stage_label.get_global_rect().end.x < live_layer.wave_label.global_position.x,
-		"the compact status caption reads team flag, stage title, then wave progress")
+	var flag_rect: Rect2 = live_layer.team_flag.get_global_rect()
+	var title_rect: Rect2 = live_layer.stage_label.get_global_rect()
+	check(live_layer.team_flag.texture == UIIcons.team_banner(0, 24)
+		and flag_rect.end.x < title_rect.position.x
+		and (title_rect.position.x - flag_rect.end.x) <= 14.0
+		and title_rect.end.x < live_layer.wave_label.global_position.x,
+		"the enlarged team flag sits tightly beside the stage title while wave progress stays on the right")
 	var resting := state.duplicate(true)
 	resting.team = 1
 	resting.waves = 4
@@ -303,7 +305,7 @@ func run() -> void:
 	game.expedition.set_battle(resting, 1)
 	game.expedition.focus_team(1)
 	await frame()
-	check(live_layer.team_flag.texture == UIIcons.text_texture("expedition/team_banner_1", live_layer.stage_label.get_theme_font_size("font_size"), surface)
+	check(live_layer.team_flag.texture == UIIcons.team_banner(1, 24)
 		and live_layer.wave_label.text == "下波 0.8 秒" and live_layer.hud.get_global_rect() == stage_strip,
 		"switching teams to an intermission replaces wave progress with its countdown in the same panel")
 	var ticking := resting.duplicate(true)
@@ -349,10 +351,10 @@ func run() -> void:
 	game.expedition.set_battle(deploy_state);await frame()
 	var drops: Array = []
 	live_layer.deployment_move_requested.connect(func(hid, cell): drops.append([hid, cell]))
-	var deploy_stage_cx: float = live_layer.stage_label.get_global_rect().get_center().x
+	var cluster_rect: Rect2 = live_layer.team_flag.get_global_rect().merge(live_layer.stage_label.get_global_rect())
 	var deploy_hud_cx: float = live_layer.hud.get_global_rect().get_center().x
-	check(absf(deploy_stage_cx - deploy_hud_cx) <= 1.5 and not live_layer.wave_label.visible,
-		"deployment phase keeps stage title mathematically centered with wave label hidden")
+	check(absf(cluster_rect.get_center().x - deploy_hud_cx) <= 2.0 and not live_layer.wave_label.visible,
+		"deployment phase keeps the unified team-flag + stage-title cluster centered with wave label hidden")
 	check(live_layer.deploy_dock.visible and live_layer.deploy_action_dock.visible and live_layer.hud_status_face.visible
 		and String(live_layer.abort_button.get("artifact_kind")) == "wakizashi_stand"
 		and live_layer.pause_button.disabled and live_layer.pause_button.text == "暂停"

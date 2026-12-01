@@ -136,6 +136,8 @@ func can_start(index: int, confirm_formation := false) -> Dictionary:
 		gate = can_deploy(index)
 	if gate.ok and model.party_of(team).is_empty():
 		return {"ok": false, "reason": GameText.battle_ui("expedition_page.request_start") % _team_label()}
+	if gate.ok and confirm_formation and _deployed_party_ids().is_empty():
+		return {"ok": false, "reason": GameText.battle_ui("expedition_page.request_start") % _team_label()}
 	return gate
 
 
@@ -341,22 +343,31 @@ func _dual_active() -> bool:
 	return false
 
 
+func _deployed_party_ids(placements: Dictionary = {}) -> Array:
+	var party := _party_ids()
+	var source := placements if not placements.is_empty() else _deploy_cells
+	if source.is_empty():
+		return []
+	var deployed: Array = []
+	for hid in party:
+		if source.has(hid):
+			deployed.append(hid)
+	return deployed
+
+
 func _bench_members() -> Array:
+	# 战前点将木案严格只列「当前队伍」成员（绝不显示乙队或未编队角色）。
 	var party := _party_ids()
 	var map_data := Expedition.map_of(stage_index)
 	var cells := Expedition.deployable_cells(map_data)
-	var occupied := {}
-	for slot in party.size():
-		var hero_id: String = party[slot]
-		if _deploy_cells.has(hero_id):
-			occupied[_deploy_cells[hero_id]] = slot
 	var slots: Dictionary = model.state.get("slots", {})
 	var bench: Array = []
-	for member in model.state.roster:
-		if not member is Dictionary:
+	for hid_val in party:
+		var hid := String(hid_val)
+		if hid.is_empty():
 			continue
-		var hid := String(member.get("id", ""))
-		if hid.is_empty() or party.has(hid):
+		var member: Dictionary = model.member_by_id(hid) if model != null else {}
+		if member.is_empty():
 			continue
 		var arch := Expedition.hero_archetype(hid, model.state.roster, slots)
 		var visual := Expedition.hero_visual_id(hid, arch, slots)
@@ -364,17 +375,14 @@ func _bench_members() -> Array:
 		var def := StatMapper.expedition_definition(arch, member, visual)
 		var hero_meta: Dictionary = model.hero_of(hid)
 		var ranged := Expedition.is_ranged_class(cid)
-		var can_add := bool(model.can_join(team, hid, -1).ok)
+		var is_deployed := _deploy_cells.has(hid)
 		var targets: Array[Vector2i] = []
 		var can_quick_deploy := false
 		for cell: Vector2i in cells.all:
 			if not ranged and cells.fixed.has(cell):
 				continue
-			if occupied.has(cell):
-				if bool(model.can_join(team, hid, occupied[cell]).ok):
-					targets.append(cell)
-			elif can_add:
-				targets.append(cell)
+			targets.append(cell)
+			if not is_deployed and not _deploy_cells.values().has(cell):
 				can_quick_deploy = true
 		bench.append({
 			"id": hid,
@@ -386,6 +394,7 @@ func _bench_members() -> Array:
 			"cost": Data.member_cost(member),
 			"range": float(def.get("range", 1.2)),
 			"can_fixed": ranged,
+			"deployed": is_deployed,
 			"deploy_targets": targets,
 			"can_quick_deploy": can_quick_deploy,
 		})
@@ -397,7 +406,8 @@ func _emit_deploy_snapshot() -> void:
 		return
 	var slots: Dictionary = model.state.get("slots", {})
 	var party := _party_ids()
-	var snap := Expedition.preview_deployment_snapshot(stage_index, party, model.state.roster, _deploy_cells, slots, {
+	var deployed_party := _deployed_party_ids()
+	var snap := Expedition.preview_deployment_snapshot(stage_index, deployed_party, model.state.roster, _deploy_cells, slots, {
 		"team": team,
 		"team_label": _team_label(),
 		"dual_active": _dual_active(),
@@ -437,12 +447,14 @@ func request_deploy() -> void:
 	_emit_preparation()
 
 
-## 从底部纯备战席拖入棋盘红区：空格直接上阵落位，队友格原地替换（旧人退回备战席）。
+## 从底部当前队点将木案拖入棋盘红区：仅允许当前队成员上阵或换位，不改动双队编队归属。
 func deploy_bench_hero(hero_id: String, cell: Vector2i) -> Dictionary:
 	if not _deploying or stage_index < 0:
 		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.deploy_bench_hero.reason")}
 	var party := _party_ids()
-	if party.has(hero_id):
+	if not party.has(hero_id):
+		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.move_deployment.reason")}
+	if _deploy_cells.has(hero_id):
 		return move_deployment(hero_id, cell)
 	var map_data := Expedition.map_of(stage_index)
 	var slots: Dictionary = model.state.get("slots", {})
@@ -456,70 +468,44 @@ func deploy_bench_hero(hero_id: String, cell: Vector2i) -> Dictionary:
 			occupant = String(other_id)
 			break
 	if not occupant.is_empty():
-		var occ_idx := party.find(occupant)
-		var join_check: Dictionary = model.can_join(team, hero_id, occ_idx)
-		if not bool(join_check.ok):
-			return join_check
-		model.begin_change_batch()
-		var res: Dictionary = model.execute("party_slot", "%s@%d@%d" % [hero_id, occ_idx, team])
-		if not bool(res.get("ok", false)):
-			model.end_change_batch()
-			return res
 		_deploy_cells.erase(occupant)
-		_deploy_cells[hero_id] = cell
-	else:
-		var join_check: Dictionary = model.can_join(team, hero_id, -1)
-		if not bool(join_check.ok):
-			return join_check
-		model.begin_change_batch()
-		if not model.toggle_party(hero_id, team):
-			model.end_change_batch()
-			return {"ok": false, "reason": GameText.battle_ui("expedition_provider.deploy_bench_hero.reason_2")}
-		_deploy_cells[hero_id] = cell
-	_combat_roster = roster_line()
+	_deploy_cells[hero_id] = cell
 	PartyRosterRules.set_formation_for_map(model, _current_map_id(), _deploy_cells)
-	model.end_change_batch()
-	_publish_deployment_party_change()
+	_emit_deploy_snapshot()
 	return {"ok": true, "reason": ""}
 
 
-## 场上角色拖出红区或右键下阵，退回底部纯备战席。
+## 场上角色拖出红区或右键暂撤回下方当前队木案（保留当前队编队归属，不踢出队伍）。
 func recall_deployed_hero(hero_id: String) -> Dictionary:
 	if not _deploying or stage_index < 0:
 		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.deploy_bench_hero.reason")}
 	var party := _party_ids()
-	if not party.has(hero_id):
+	if not party.has(hero_id) or not _deploy_cells.has(hero_id):
 		return {"ok": false, "reason": ""}
-	if team == 0 and party.size() <= 1:
+	if team == 0 and _deploy_cells.size() <= 1:
 		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.recall_deployed_hero.reason")}
-	model.begin_change_batch()
-	if not model.toggle_party(hero_id, team):
-		model.end_change_batch()
-		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.recall_deployed_hero.reason_2")}
 	_deploy_cells.erase(hero_id)
-	_combat_roster = roster_line()
 	PartyRosterRules.set_formation_for_map(model, _current_map_id(), _deploy_cells)
-	model.end_change_batch()
-	_publish_deployment_party_change()
+	_emit_deploy_snapshot()
 	return {"ok": true, "reason": ""}
 
 
-## 双击/点选备战席角色：自动寻找该职业最优空闲合法格上阵。
+## 点击/双击当前队木案中暂撤的成员：自动寻找该职业最优空闲合法格重新上阵。
 func quick_deploy_bench_hero(hero_id: String) -> Dictionary:
 	if not _deploying or stage_index < 0:
 		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.deploy_bench_hero.reason")}
-	var join_check: Dictionary = model.can_join(team, hero_id, -1)
-	if not bool(join_check.ok):
-		return join_check
+	var party := _party_ids()
+	if not party.has(hero_id):
+		return {"ok": false, "reason": GameText.battle_ui("expedition_provider.move_deployment.reason")}
+	if _deploy_cells.has(hero_id):
+		return {"ok": true, "reason": ""}
 	var map_data := Expedition.map_of(stage_index)
 	var slots: Dictionary = model.state.get("slots", {})
 	var cid := Expedition.hero_class_id(hero_id, model.state.roster, slots)
 	var taken := {}
 	for hid in _deploy_cells:
 		taken[_deploy_cells[hid]] = true
-	var probe_party := _party_ids()
-	probe_party.append(hero_id)
-	var defaults := Expedition.smart_default_placements(map_data, probe_party, model.state.roster, slots)
+	var defaults := Expedition.smart_default_placements(map_data, party, model.state.roster, slots)
 	var chosen: Vector2i = defaults.get(hero_id, Vector2i(-1, -1))
 	if chosen.x < 0 or taken.has(chosen) or not bool(Expedition.is_cell_deployable(map_data, chosen, cid).ok):
 		chosen = Vector2i(-1, -1)
@@ -624,7 +610,9 @@ func _team_combat_modifiers(party: Array) -> Dictionary:
 	return unit_mods
 
 func _start_with_placements(placements: Dictionary) -> void:
-	var party := _party_ids()
+	var party := _deployed_party_ids(placements)
+	if party.is_empty():
+		party = _party_ids()
 	var unit_mods := _team_combat_modifiers(party)
 	var slots: Dictionary = model.state.get("slots", {})
 	var errors := run.begin(stage_index, party, model.state.roster, _seed, placements, slots, unit_mods)

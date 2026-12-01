@@ -305,7 +305,7 @@ class AllyToken extends Button:
 		draw_rect(Rect2(off.x + 1.0, off.y + 6.0, 1.5, h - 10.0), Color(1.0, 0.96, 0.86, 0.48 if alive else 0.20))
 		draw_rect(Rect2(off.x + w - 2.0, off.y + 6.0, 2.0, h - 8.0), Color("7a5b38", 0.42 if alive else 0.24))
 		draw_rect(Rect2(off.x + 2.0, off.y + h - 3.5, w - 4.0, 3.5), Color("7a5b38", 0.64 if alive else 0.36))
-		var brow_col := Color("d19736") if following else (Color("a63626") if alive else Color("6e6457"))
+		var brow_col := Color("d6a03b") if following else (Color("943a2a") if alive else Color("6e6457"))
 		var brow := PackedVector2Array([
 			off + Vector2(w * 0.5, 0.0),
 			off + Vector2(w - 3.0, 4.0),
@@ -448,28 +448,27 @@ class UnitInspectCard extends PanelContainer:
 	var _hp_bar := Control.new()
 	var _hp_num := Label.new()
 	var _stat_values: Array[Label] = []
+	var _stat_icons: Array[TextureRect] = []
 	var _splash_label := Label.new()
+	var _alcove: Control
+	var _dark_surface := false
+	var _card_bg_col := Color("f4ede0", 0.94)
+	var _card_ink := UI.INK
+	var _card_muted := UI.MUTED
 
 	func _init(library: Library) -> void:
 		_library = library
 		name = "UnitInspectCard"
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		custom_minimum_size = Vector2(268, 106)
+		custom_minimum_size = Vector2(276, 102)
 		visible = false
 		modulate.a = 0.0
-		var box := UI.flat_box({
-			"bg_color": Color("f6f0e2", 0.95),
-			"corner_radius_top_left": 4, "corner_radius_top_right": 4,
-			"corner_radius_bottom_left": 4, "corner_radius_bottom_right": 4,
-			"shadow_size": 12,
-			"shadow_offset": Vector2(0, 3),
-			"shadow_color": Color(0.14, 0.10, 0.06, 0.24),
-			"content_margin_left": 10,
-			"content_margin_right": 12,
-			"content_margin_top": 10,
-			"content_margin_bottom": 9,
-		})
-		add_theme_stylebox_override("panel", box)
+		var tally_pad := StyleBoxEmpty.new()
+		tally_pad.content_margin_left = 12
+		tally_pad.content_margin_right = 13
+		tally_pad.content_margin_top = 11
+		tally_pad.content_margin_bottom = 11
+		add_theme_stylebox_override("panel", tally_pad)
 		draw.connect(_draw_card_bg)
 
 		var row := HBoxContainer.new()
@@ -477,22 +476,28 @@ class UnitInspectCard extends PanelContainer:
 		row.add_theme_constant_override("separation", 10)
 		add_child(row)
 
-		# 左侧内凹暖沙肖像龛
+		# 左侧内凹木雕肖像龛（与左下将棋命札同宗：微凹木槽 + 木质承台 + 柔和落影）
 		var alcove := Control.new()
+		_alcove = alcove
 		alcove.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		alcove.custom_minimum_size = Vector2(58, 76)
+		alcove.custom_minimum_size = Vector2(58, 72)
 		alcove.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		alcove.draw.connect(func():
 			var s := alcove.size
-			alcove.draw_rect(Rect2(Vector2.ZERO, s), Color("ede4cf"))
-			alcove.draw_rect(Rect2(0.0, s.y * 0.68, s.x, s.y * 0.32), Color("e2d4b5", 0.72))
-			alcove.draw_rect(Rect2(0.0, 0.0, s.x, 1.5), Color(0.24, 0.18, 0.12, 0.08))
-			alcove.draw_rect(Rect2(10.0, s.y - 8.0, s.x - 20.0, 3.0), Color(0.22, 0.16, 0.10, 0.22)))
+			var dark_tone := _dark_surface or _team != "red"
+			var base_c := Color("1c1510") if dark_tone else Color("cbb48a")
+			var floor_c := Color("2e2219", 0.88) if dark_tone else Color("bfa373", 0.85)
+			alcove.draw_rect(Rect2(Vector2.ZERO, s), base_c)
+			alcove.draw_rect(Rect2(0.0, s.y * 0.68, s.x, s.y * 0.32), floor_c)
+			alcove.draw_rect(Rect2(0.0, 0.0, s.x, 2.0), Color(0.08, 0.05, 0.02, 0.42 if dark_tone else 0.28))
+			alcove.draw_rect(Rect2(0.0, 0.0, 1.5, s.y), Color(0.08, 0.05, 0.02, 0.28 if dark_tone else 0.18))
+			alcove.draw_rect(Rect2(0.0, s.y - 1.0, s.x, 1.0), Color("cfa65e", 0.42) if dark_tone else Color(1.0, 0.96, 0.86, 0.54))
+			alcove.draw_rect(Rect2(10.0, s.y - 8.0, s.x - 20.0, 3.0), Color(0.05, 0.03, 0.01, 0.44 if dark_tone else 0.30)))
 		row.add_child(alcove)
 
 		_actor.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_actor.position = Vector2(2, 4)
-		_actor.size = Vector2(54, 68)
+		_actor.position = Vector2(2, 3)
+		_actor.size = Vector2(54, 65)
 		_actor.focus_idle_camera = true
 		_actor.preserve_relative_size = false
 		_actor.scale_step = 0.25
@@ -505,7 +510,7 @@ class UnitInspectCard extends PanelContainer:
 		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		col.add_theme_constant_override("separation", 4)
+		col.add_theme_constant_override("separation", 5)
 		row.add_child(col)
 
 		var head := HBoxContainer.new()
@@ -530,14 +535,14 @@ class UnitInspectCard extends PanelContainer:
 		_level_badge.hide()
 		head.add_child(_level_badge)
 
-		# 血条 + 等宽数值
+		# 竹节刻度血槽 + 等宽数值
 		var hp_row := HBoxContainer.new()
 		hp_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		hp_row.add_theme_constant_override("separation", 7)
 		col.add_child(hp_row)
 
 		_hp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_hp_bar.custom_minimum_size = Vector2(88, 12)
+		_hp_bar.custom_minimum_size = Vector2(92, 12)
 		_hp_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_hp_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		_hp_bar.draw.connect(_draw_hp_bar)
@@ -558,7 +563,10 @@ class UnitInspectCard extends PanelContainer:
 			var entry := HBoxContainer.new()
 			entry.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			entry.add_theme_constant_override("separation", UI.Typography.inline_gap(11))
-			entry.add_child(UI.icon_rect(symbol, 14))
+			var ic := UI.icon_rect(symbol, 14)
+			ic.set_meta("stat_symbol", symbol)
+			entry.add_child(ic)
+			_stat_icons.append(ic)
 			var value := Label.new()
 			_style_stat_value(value)
 			entry.add_child(value)
@@ -568,12 +576,38 @@ class UnitInspectCard extends PanelContainer:
 		UI.set_copy(_splash_label, GameText.battle_ui("expedition_hud_widgets.update_unit_4"))
 		stats.add_child(_splash_label)
 
+	func _sync_tally_ink() -> void:
+		var dark_tone := _dark_surface or _team != "red"
+		_card_ink = Color("f6ecd6") if dark_tone else Color("2b1e14")
+		_card_muted = Color("c9b698") if dark_tone else Color("634e38")
+		_name_label.add_theme_color_override("font_color", _card_ink)
+		_role_label.add_theme_color_override("font_color", _card_muted)
+		_level_badge.set_ink(_card_muted)
+		var stat_col := Color("eadcc2") if dark_tone else Color("3c2d1e")
+		for lbl in _stat_values:
+			lbl.add_theme_color_override("font_color", stat_col)
+		_splash_label.add_theme_color_override("font_color", stat_col)
+		var surf := &"dark" if dark_tone else &"light"
+		for ic in _stat_icons:
+			var sym := String(ic.get_meta("stat_symbol", ""))
+			if not sym.is_empty():
+				ic.texture = UIIcons.texture_at(sym, 14, surf)
+		if _alcove != null:
+			_alcove.queue_redraw()
+
+	func set_palette(palette: Dictionary) -> void:
+		var dark_ui := bool(palette.get("dark", false))
+		var bg_c: Color = Color(palette.get("bg", Color("f4ede0")))
+		_dark_surface = dark_ui or bg_c.get_luminance() < 0.35
+		_sync_tally_ink()
+		queue_redraw()
+
 	func _style_stat_value(label: Label) -> void:
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		UI.Typography.apply(label, &"caption")
 		label.add_theme_font_size_override("font_size", 11)
-		label.add_theme_color_override("font_color", Color("4a3d2f"))
+		label.add_theme_color_override("font_color", Color("3c2d1e"))
 
 	func _set_stat(index: int, value: String, caption: String) -> void:
 		var label := _stat_values[index]
@@ -584,36 +618,48 @@ class UnitInspectCard extends PanelContainer:
 
 	func _draw_card_bg() -> void:
 		var s := size
-		if s.x < 20.0 or s.y < 20.0:
+		if s.x < 24.0 or s.y < 24.0:
 			return
-		draw_texture_rect(WASHI_TEX, Rect2(Vector2.ZERO, s), true, Color(0.96, 0.92, 0.80, 0.42))
-		var brow := Color("c48f38") if _is_boss else (Color("a83b2b") if _team == "red" else Color("3e6c88"))
-		draw_rect(Rect2(0.0, 0.0, s.x, 3.0), brow)
-		draw_rect(Rect2(0.0, 3.0, s.x, 1.0), Color(1.0, 0.99, 0.95, 0.78))
-		draw_rect(Rect2(0.0, s.y - 2.0, s.x, 2.0), Color(0.36, 0.27, 0.16, 0.14))
+		var is_enemy := _team != "red"
+		var dark_tone := _dark_surface or is_enemy
+		# 1. 柔和接地投影
+		draw_rect(Rect2(3.0, 4.0, s.x - 2.0, s.y - 1.0), Color(0.05, 0.03, 0.01, 0.42 if dark_tone else 0.30))
+		# 2. 切角木牌主体 + 木纹 + 立面厚边 + 四角古铜铆钉（共用 Specs 原语）
+		var wood_col := Color("2b2022", 0.96) if is_enemy else (Color("2e221a", 0.96) if _dark_surface else Color("dfcaa3", 0.97))
+		Specs.draw_chamfer_wood_panel(self, Rect2(Vector2.ZERO, s), wood_col, dark_tone, 3.0, true)
+		# 3. 顶部漆眉（首领鎏金 / 我方朱漆 / 敌方暗绯）
+		var brow := Color("d6a03b") if _is_boss else (Color("a83b2b") if not is_enemy else Color("9e3228"))
+		draw_rect(Rect2(3.0, 0.0, s.x - 6.0, 2.5), brow)
+		draw_rect(Rect2(5.0, 2.5, s.x - 10.0, 1.0), Color("cfa65e", 0.44) if dark_tone else Color(1.0, 0.97, 0.88, 0.64))
 
 	func _draw_hp_bar() -> void:
 		var w := roundf(_hp_bar.size.x)
 		if w < 12.0:
 			return
-		var h := 6.0
+		var h := 7.0
 		var y := roundf((_hp_bar.size.y - h) * 0.5)
-		_hp_bar.draw_rect(Rect2(0.0, y, w, h), Color("2b231b", 0.84))
+		# 深胡桃凹槽血道
+		_hp_bar.draw_rect(Rect2(0.0, y, w, h), Color("1f1812", 0.88))
+		_hp_bar.draw_rect(Rect2(0.0, y + h, w, 1.0), Color(1.0, 0.96, 0.86, 0.24))
 		if not _alive:
 			return
 		var echo_w := roundf(w * _hp_echo)
 		var fill_w := clampf(roundf(w * _hp_ratio), 1.0, w)
 		if echo_w > fill_w:
-			_hp_bar.draw_rect(Rect2(fill_w, y, echo_w - fill_w, h), Color("ecdab2", 0.90))
+			_hp_bar.draw_rect(Rect2(fill_w, y + 1.0, echo_w - fill_w, h - 2.0), Color("ecdab2", 0.90))
 		var col: Color
 		if _is_boss:
-			col = Color("c9422e") if _hp_ratio <= 0.25 else Color("c48a34")
+			col = Color("c9422e") if _hp_ratio <= 0.25 else Color("d1983d")
 		elif _team == "red":
 			col = Color("c75442") if _hp_ratio <= 0.25 else (Color("d6a04a") if _hp_ratio <= 0.50 else Color("5ea676"))
 		else:
-			col = Color("4c7894")
-		_hp_bar.draw_rect(Rect2(0.0, y, fill_w, h), col)
-		_hp_bar.draw_rect(Rect2(0.0, y, fill_w, 1.0), col.lightened(0.24))
+			col = Color("c2493b")
+		_hp_bar.draw_rect(Rect2(0.0, y + 1.0, fill_w, h - 2.0), col)
+		_hp_bar.draw_rect(Rect2(0.0, y + 1.0, fill_w, 1.0), col.lightened(0.28))
+		# 极细竹节刻度（4 等分微雕竹节）
+		for seg in [1, 2, 3]:
+			var sx := roundf(w * float(seg) * 0.25)
+			_hp_bar.draw_rect(Rect2(sx, y, 1.0, h), Color(0.10, 0.06, 0.03, 0.45))
 
 	func update_unit(unit: Dictionary, display_name: String) -> void:
 		var next_vis := str(unit.get("visual", ""))
@@ -622,7 +668,8 @@ class UnitInspectCard extends PanelContainer:
 		var hp := maxf(0.0, float(unit.get("hp", 0.0)))
 		var max_hp := maxf(1.0, float(unit.get("max_hp", 1.0)))
 		var next_ratio := clampf(hp / max_hp, 0.0, 1.0)
-		var same_unit := (next_vis == _visual_id and next_team == _team and _name_label.text == display_name)
+		var team_changed := next_team != _team
+		var same_unit := (next_vis == _visual_id and not team_changed and _name_label.text == display_name)
 		if not same_unit or next_ratio > _hp_ratio:
 			_hp_echo = next_ratio
 		elif next_ratio < _hp_ratio:
@@ -631,6 +678,8 @@ class UnitInspectCard extends PanelContainer:
 		_alive = hp > 0.0
 		_team = next_team
 		_is_boss = next_boss
+		if team_changed:
+			_sync_tally_ink()
 		if next_vis != _visual_id and not next_vis.is_empty():
 			_visual_id = next_vis
 			_actor.set_visual(_library, next_vis)
@@ -654,7 +703,9 @@ class UnitInspectCard extends PanelContainer:
 		else:
 			UI.set_copy(_role_label, GameText.battle_ui("expedition_hud_widgets.update_unit.role_label_text_2") % class_cn)
 		UI.set_copy(_hp_num, CopyFormat.ratio(roundi(hp), roundi(max_hp)) if _alive else GameText.battle_ui("expedition_hud_widgets.draw_overlay.hp_txt"))
-		_hp_num.add_theme_color_override("font_color", UI.SEAL if (not _alive or (_team == "red" and _hp_ratio <= 0.25)) else UI.INK)
+		var dark_tone := _dark_surface or _team != "red"
+		var low_hp_col := Color("f0826c") if dark_tone else UI.SEAL
+		_hp_num.add_theme_color_override("font_color", low_hp_col if (not _alive or (_team == "red" and _hp_ratio <= 0.25)) else _card_ink)
 		var dmg := float(unit.get("damage", 0.0))
 		var rng := float(unit.get("range", 0.0))
 		var itv := float(unit.get("attack_interval", 0.0))
