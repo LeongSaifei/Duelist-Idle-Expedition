@@ -2217,6 +2217,453 @@ def bake_v4_strike(
 
 
 # ---------------------------------------------------------------------------
+# 6b. Option C v6 Engine: 8-10f Weight-Classed Budgets + Binary-Alpha Pixel Smear
+# ---------------------------------------------------------------------------
+
+V6_IVORY: tuple[int, int, int, int] = (242, 234, 206, 255)
+V6_INK: tuple[int, int, int, int] = (34, 28, 36, 255)
+
+V6_BUDGETS: dict[str, dict[str, Any]] = {
+    "agile": {
+        "n_frames": 8,
+        "smear_frame": 2,
+        "contact_frame": 3,
+        "fps": 13.0,
+        "durs": [0.76, 0.92, 0.65, 1.24, 0.86, 0.78, 0.72, 0.68],
+        "vfx_phase": [0, 1, 2, 2, 3, 3, 4, 5],
+        "t_curve": [0.0, 1.0, 1.78, 2.08, 2.85, 3.35, 4.15, 5.0],
+    },
+    "martial": {
+        "n_frames": 8,
+        "smear_frame": 2,
+        "contact_frame": 3,
+        "fps": 11.5,
+        "durs": [0.84, 1.08, 0.68, 1.26, 0.92, 0.84, 0.78, 0.74],
+        "vfx_phase": [0, 1, 2, 2, 3, 3, 4, 5],
+        "t_curve": [0.0, 1.0, 1.80, 2.10, 2.90, 3.40, 4.20, 5.0],
+    },
+    "precision": {
+        "n_frames": 8,
+        "smear_frame": 2,
+        "contact_frame": 3,
+        "fps": 11.5,
+        "durs": [0.82, 1.06, 0.66, 1.20, 0.88, 0.82, 0.78, 0.74],
+        "vfx_phase": [0, 1, 2, 2, 3, 3, 4, 5],
+        "t_curve": [0.0, 1.0, 1.82, 2.12, 2.90, 3.45, 4.20, 5.0],
+    },
+    "caster": {
+        "n_frames": 8,
+        "smear_frame": 3,
+        "contact_frame": 3,
+        "fps": 11.0,
+        "durs": [0.82, 0.96, 1.14, 1.22, 0.92, 0.86, 0.80, 0.76],
+        "vfx_phase": [0, 0, 1, 2, 3, 3, 4, 5],
+        "t_curve": [0.0, 0.55, 1.10, 2.05, 2.85, 3.45, 4.25, 5.0],
+    },
+    "titan": {
+        "n_frames": 10,
+        "smear_frame": 4,
+        "contact_frame": 5,
+        "fps": 10.5,
+        "durs": [0.92, 1.04, 1.18, 1.32, 0.68, 1.34, 1.02, 0.94, 0.86, 0.80],
+        "vfx_phase": [0, 0, 1, 1, 2, 2, 3, 3, 4, 5],
+        "t_curve": [0.0, 0.38, 0.78, 1.18, 1.82, 2.15, 2.90, 3.45, 4.25, 5.0],
+    },
+}
+
+
+def _v6_draw_crescent_smear(
+    vfx: np.ndarray,
+    cx: float,
+    cy: float,
+    rx: float,
+    ry: float,
+    a0_deg: float,
+    a1_deg: float,
+    thickness: float,
+    core: tuple[int, int, int, int],
+    mid: tuple[int, int, int, int],
+    dark: tuple[int, int, int, int],
+    is_contact: bool = False,
+) -> None:
+    """Draw a razor-sharp binary-alpha pixel smear arc with ivory leading edge and speed streaks."""
+    steps = max(24, int(round(max(rx, ry) * 2.2)))
+    for s in range(steps + 1):
+        u = s / float(steps)
+        ang = math.radians(a0_deg + (a1_deg - a0_deg) * u)
+        # Taper cleanly at tail (u->0), peak near leading tip (u~0.78..0.95)
+        taper = math.sin(math.pi * min(1.0, u ** 0.72))
+        w = max(1.0, thickness * (0.28 + 0.72 * taper))
+        nx, ny = math.cos(ang), math.sin(ang)
+        bx, by = cx + nx * rx, cy + ny * ry
+        # Draw inner-to-outer stepped thickness bands (strictly binary alpha 255)
+        half = int(round(w))
+        for k in range(-half, half + 1):
+            px = int(round(bx - nx * k))
+            py = int(round(by - ny * k))
+            if k <= -half + 1 and u > 0.30:
+                col = V6_IVORY if (u > 0.55 or is_contact) else core
+            elif k >= half and u < 0.85:
+                col = dark
+            else:
+                col = core if u > 0.62 else mid
+            put_px(vfx, px, py, col)
+    # 2 trailing pixel speed streaks behind the smear crescent (snappy comic/pixel motion feel)
+    if not is_contact:
+        for idx, frac in enumerate((0.28, 0.58)):
+            ang = math.radians(a0_deg + (a1_deg - a0_deg) * frac)
+            tang_x, tang_y = -math.sin(ang), math.cos(ang)
+            if a1_deg < a0_deg:
+                tang_x, tang_y = -tang_x, -tang_y
+            sx = cx + math.cos(ang) * (rx * (0.88 - idx * 0.12))
+            sy = cy + math.sin(ang) * (ry * (0.88 - idx * 0.12))
+            ln = max(4.0, rx * 0.36)
+            draw_line_1x(
+                vfx,
+                int(round(sx)),
+                int(round(sy)),
+                int(round(sx - tang_x * ln)),
+                int(round(sy - tang_y * ln)),
+                core if idx == 0 else mid,
+            )
+
+
+def draw_v6_motion_smear(
+    vfx: np.ndarray,
+    archetype: str,
+    actor_arr: np.ndarray,
+    accent_rgb: tuple[int, int, int],
+    foot_y: int = 101,
+    scale: float = 1.0,
+    origin_rel: tuple[float, float] | None = None,
+    is_contact: bool = False,
+) -> None:
+    """Draw strictly binary-alpha (0/255) pixel motion smear tailored to the weapon archetype."""
+    core, mid, dark = _v4_accent_triad(accent_rgb)
+    tx, ty, cx, cy, y_top = _v4_find_right_tip(actor_arr, origin_rel=origin_rel)
+    ys_a, xs_a = np.where(actor_arr[:, :, 3] > 127)
+    bw = float(xs_a.max() - xs_a.min() + 1) if len(xs_a) else 32.0
+    bh = float(ys_a.max() - ys_a.min() + 1) if len(ys_a) else max(24.0, float(foot_y) - y_top)
+    s = max(0.65, min(1.35, float(scale)))
+    lead = V6_IVORY if is_contact else core
+
+    if archetype in ("blade_overhead", "heavy_cleave"):
+        _v6_draw_crescent_smear(
+            vfx,
+            cx + 4.0 * s,
+            cy - 2.0 * s,
+            max(16.0, bw * 0.62) * s,
+            max(18.0, bh * 0.54) * s,
+            -112.0 if not is_contact else -68.0,
+            28.0 if not is_contact else 38.0,
+            2.6 * s if not is_contact else 1.8 * s,
+            core, mid, dark, is_contact=is_contact,
+        )
+    elif archetype in ("blade_uppercut", "rising_slash"):
+        _v6_draw_crescent_smear(
+            vfx,
+            cx + 5.0 * s,
+            cy + 2.0 * s,
+            max(16.0, bw * 0.60) * s,
+            max(18.0, bh * 0.52) * s,
+            64.0 if not is_contact else 24.0,
+            -82.0 if not is_contact else -92.0,
+            2.5 * s if not is_contact else 1.7 * s,
+            core, mid, dark, is_contact=is_contact,
+        )
+    elif archetype in ("blade_horizontal", "blade_combo", "whip_lash"):
+        _v6_draw_crescent_smear(
+            vfx,
+            cx + 6.0 * s,
+            ty + 1.0 * s,
+            max(19.0, bw * 0.72) * s,
+            max(9.0, bh * 0.24) * s,
+            -42.0 if not is_contact else -18.0,
+            34.0 if not is_contact else 42.0,
+            2.3 * s if not is_contact else 1.6 * s,
+            core, mid, dark, is_contact=is_contact,
+        )
+    elif archetype in ("spear_thrust", "fist_punch"):
+        reach = max(16.0, bw * 0.68) * s
+        y0 = ty
+        # Sharp stepped kinetic thrust streaks + ivory leading tip
+        draw_line_1x(vfx, int(round(tx - 6 * s)), int(round(y0)), int(round(tx + reach)), int(round(y0)), V6_IVORY)
+        draw_line_1x(vfx, int(round(tx - 4 * s)), int(round(y0 - 1)), int(round(tx + reach * 0.86)), int(round(y0 - 1)), core)
+        draw_line_1x(vfx, int(round(tx - 4 * s)), int(round(y0 + 1)), int(round(tx + reach * 0.86)), int(round(y0 + 1)), core)
+        if not is_contact:
+            draw_line_1x(vfx, int(round(tx - 9 * s)), int(round(y0 - 4 * s)), int(round(tx + reach * 0.58)), int(round(y0 - 2 * s)), mid)
+            draw_line_1x(vfx, int(round(tx - 9 * s)), int(round(y0 + 4 * s)), int(round(tx + reach * 0.58)), int(round(y0 + 2 * s)), mid)
+        else:
+            _v4_spark_cross(vfx, tx + reach * 0.92, y0, max(3, int(round(4.5 * s))), V6_IVORY, core)
+    elif archetype in ("heavy_slam", "magma_eruption", "pincer_crush"):
+        sx = tx + 4.0 * s
+        bot_y = float(foot_y) - 1.0
+        if not is_contact:
+            # Curved overhead-to-ground heavy slam wedge + ground shock ring (no rigid vertical pole)
+            _v6_draw_crescent_smear(
+                vfx,
+                cx + 4.0 * s,
+                cy + 2.0 * s,
+                max(17.0, bw * 0.56) * s,
+                max(18.0, bh * 0.50) * s,
+                -108.0,
+                42.0,
+                3.0 * s,
+                core, mid, dark, is_contact=False,
+            )
+            _v6_draw_crescent_smear(vfx, sx, bot_y - 2.0 * s, 16.0 * s, 5.0 * s, -170.0, -10.0, 1.8 * s, core, mid, dark, is_contact=False)
+        else:
+            # Earth-shaking twin ground shock wings at foot_y
+            for side in (-1.0, 1.0):
+                draw_line_1x(vfx, int(round(sx)), int(round(bot_y)), int(round(sx + side * 18.0 * s)), int(round(bot_y - 4.0 * s)), V6_IVORY)
+                draw_line_1x(vfx, int(round(sx)), int(round(bot_y - 1)), int(round(sx + side * 14.0 * s)), int(round(bot_y - 8.0 * s)), core)
+            _v4_spark_cross(vfx, sx, bot_y - 2.0, max(3, int(round(5.0 * s))), V6_IVORY, core)
+    elif archetype in ("claw_rake",):
+        span = max(14.0, bw * 0.54) * s
+        for idx, off in enumerate((-5.0 * s, 0.0, 5.0 * s)):
+            x0 = tx - 4.0 * s + idx * 2.0
+            y0 = ty - 9.0 * s + off
+            x1 = x0 + span
+            y1 = y0 + 13.0 * s
+            draw_line_1x(vfx, int(round(x0)), int(round(y0)), int(round(x1)), int(round(y1)), V6_IVORY if idx == 1 else core)
+            draw_line_1x(vfx, int(round(x0 - 1)), int(round(y0 + 1)), int(round(x1 - 1)), int(round(y1 + 1)), mid if idx == 1 else dark)
+    elif archetype in ("monster_bite", "bite", "triple_venom_bite"):
+        jx = tx + 6.0 * s
+        jy = ty
+        # Upper + lower snapping fang smear arcs
+        _v6_draw_crescent_smear(vfx, jx - 2.0 * s, jy - 5.0 * s, 12.0 * s, 7.0 * s, -110.0, 20.0, 1.8 * s, core, mid, dark, is_contact=is_contact)
+        _v6_draw_crescent_smear(vfx, jx - 2.0 * s, jy + 5.0 * s, 12.0 * s, 7.0 * s, 110.0, -20.0, 1.8 * s, core, mid, dark, is_contact=is_contact)
+        if is_contact:
+            _v4_spark_cross(vfx, jx + 8.0 * s, jy, max(3, int(round(4.0 * s))), V6_IVORY, core)
+    elif archetype in ("ranged_bow",):
+        reach = max(14.0, bw * 0.62) * s
+        # Crisp bowstring release flash + stepped ivory arrow velocity streak
+        draw_line_1x(vfx, int(round(tx)), int(round(ty)), int(round(tx + reach)), int(round(ty)), V6_IVORY)
+        draw_line_1x(vfx, int(round(tx + 2 * s)), int(round(ty - 1)), int(round(tx + reach * 0.78)), int(round(ty - 1)), core)
+        if not is_contact:
+            draw_line_1x(vfx, int(round(tx - 2 * s)), int(round(ty - 4 * s)), int(round(tx + 3 * s)), int(round(ty)), mid)
+            draw_line_1x(vfx, int(round(tx - 2 * s)), int(round(ty + 4 * s)), int(round(tx + 3 * s)), int(round(ty)), mid)
+        else:
+            _v4_spark_cross(vfx, tx + 2.0 * s, ty, max(3, int(round(4.0 * s))), V6_IVORY, core)
+    elif archetype in ("ranged_gun", "laser_aim", "laser_pulse"):
+        reach = max(16.0, bw * 0.68) * s
+        # Sharp stepped muzzle flash diamond + tracer line
+        _v4_spark_cross(vfx, tx + 2.0 * s, ty, max(4, int(round((5.5 if is_contact else 4.5) * s))), V6_IVORY, lead)
+        draw_line_1x(vfx, int(round(tx + 2 * s)), int(round(ty)), int(round(tx + reach)), int(round(ty)), V6_IVORY if is_contact else core)
+        draw_line_1x(vfx, int(round(tx + 3 * s)), int(round(ty - 1)), int(round(tx + reach * 0.72)), int(round(ty - 2 * s)), mid)
+        draw_line_1x(vfx, int(round(tx + 3 * s)), int(round(ty + 1)), int(round(tx + reach * 0.72)), int(round(ty + 2 * s)), mid)
+    elif archetype in ("saw_sparks",):
+        _v6_draw_crescent_smear(vfx, tx + 2.0 * s, ty, 12.0 * s, 11.0 * s, -85.0, 85.0, 2.0 * s, core, mid, dark, is_contact=is_contact)
+        _v4_spark_cross(vfx, tx + 10.0 * s, ty - 2.0 * s, max(3, int(round(4.0 * s))), V6_IVORY, core)
+    else:
+        # Caster / breath / ranged release kinetic flash + burst streaks
+        _v4_spark_cross(vfx, tx + 3.0 * s, ty, max(4, int(round(6.0 * s))), V6_IVORY, lead)
+        for ang_deg in (-36.0, -12.0, 12.0, 36.0):
+            rad = math.radians(ang_deg)
+            ln = (12.0 if not is_contact else 16.0) * s
+            draw_line_1x(
+                vfx,
+                int(round(tx + 2.0 * s)),
+                int(round(ty)),
+                int(round(tx + 2.0 * s + math.cos(rad) * ln)),
+                int(round(ty + math.sin(rad) * ln)),
+                V6_IVORY if abs(ang_deg) < 20.0 else core,
+            )
+
+
+def _v6_keyframes_for(archetype: str) -> list[tuple[float, dict[str, dict[str, float]]]]:
+    """Canonical 0..5 motion timeline keyframes (extended cleanly for uppercut/combo variants)."""
+    if archetype in ("ranged_gun", "laser_aim", "laser_pulse"):
+        return [
+            (0.0, {"rot": {"torso": -2, "head": 1, "arm_front": -2}}),
+            (1.0, {"rot": {"torso": -3, "head": 2, "arm_front": -3}, "dx": {"pelvis": 1}}),
+            (2.0, {"rot": {"torso": -10, "head": -3, "arm_front": -6, "arm_back": 8}, "dx": {"pelvis": -4}}),
+            (3.0, {"rot": {"torso": -7, "head": -2, "arm_front": -4}, "dx": {"pelvis": -3}}),
+            (4.0, {"rot": {"torso": -2, "head": 0, "arm_front": -1}, "dx": {"pelvis": -1}}),
+            (5.0, {"rot": {"torso": 0, "head": 0, "arm_front": 0}, "dx": {"pelvis": 0}}),
+        ]
+    if archetype == "ranged_bow":
+        return [
+            (0.0, {"rot": {"torso": -5, "head": 3, "arm_back": 22}, "dx": {"pelvis": -2}}),
+            (1.0, {"rot": {"torso": -9, "head": 5, "arm_back": 34}, "dx": {"pelvis": -3}}),
+            (2.0, {"rot": {"torso": 4, "head": -2, "arm_back": -16}, "dx": {"pelvis": 2}}),
+            (3.0, {"rot": {"torso": 2, "head": -1, "arm_back": -8}}),
+            (4.0, {"rot": {"torso": 0, "head": 0, "arm_back": -2}}),
+            (5.0, {"rot": {"torso": 0, "head": 0, "arm_back": 0}}),
+        ]
+    if archetype == "blade_uppercut":
+        return [
+            (0.0, {"rot": {"torso": 10, "head": -4, "arm_front": 36, "arm_back": -12, "cloth": 8}, "dx": {"pelvis": -2}, "dy": {"pelvis": 2}}),
+            (1.0, {"rot": {"torso": 16, "head": -6, "arm_front": 52, "arm_back": -18, "cloth": 14}, "dx": {"pelvis": -4}, "dy": {"pelvis": 3}}),
+            (2.0, {"rot": {"torso": -14, "head": 6, "arm_front": -46, "arm_back": 22, "cloth": -24}, "dx": {"pelvis": 6}, "dy": {"pelvis": -2}}),
+            (3.0, {"rot": {"torso": -18, "head": 8, "arm_front": -54, "arm_back": 26, "cloth": -28}, "dx": {"pelvis": 7}, "dy": {"pelvis": -2}}),
+            (4.0, {"rot": {"torso": -6, "head": 2, "arm_front": -18, "arm_back": 8, "cloth": -10}, "dx": {"pelvis": 2}}),
+            (5.0, {"rot": {"torso": 0, "head": 0, "arm_front": 0, "arm_back": 0, "cloth": 0}}),
+        ]
+    if archetype in ("ranged_throw", "throw"):
+        return [
+            (0.0, {"rot": {"torso": -10, "head": 5, "arm_front": -36, "arm_back": 14}, "dx": {"pelvis": -3}}),
+            (1.0, {"rot": {"torso": -16, "head": 8, "arm_front": -56, "arm_back": 22}, "dx": {"pelvis": -5}}),
+            (2.0, {"rot": {"torso": 16, "head": -7, "arm_front": 26, "arm_back": -18}, "dx": {"pelvis": 5}}),
+            (3.0, {"rot": {"torso": 12, "head": -5, "arm_front": 18, "arm_back": -14}, "dx": {"pelvis": 4}}),
+            (4.0, {"rot": {"torso": 4, "head": -2, "arm_front": 6, "arm_back": -5}, "dx": {"pelvis": 1}}),
+            (5.0, {"rot": {"torso": 0, "head": 0, "arm_front": 0, "arm_back": 0}}),
+        ]
+    if archetype == "spear_thrust":
+        return [
+            (0.0, {"rot": {"torso": -8, "head": 4, "arm_front": -10, "arm_back": 16}, "dx": {"pelvis": -4, "arm_front": -2}}),
+            (1.0, {"rot": {"torso": -13, "head": 6, "arm_front": -15, "arm_back": 25}, "dx": {"pelvis": -6, "arm_front": -3}}),
+            (2.0, {"rot": {"torso": 17, "head": -8, "arm_front": 4, "arm_back": -25}, "dx": {"pelvis": 9, "arm_front": 5}, "sx": {"arm_front": 1.15}}),
+            (3.0, {"rot": {"torso": 14, "head": -7, "arm_front": 3, "arm_back": -20}, "dx": {"pelvis": 6, "arm_front": 3}, "sx": {"arm_front": 1.08}}),
+            (4.0, {"rot": {"torso": 5, "head": -2, "arm_front": 1, "arm_back": -7}, "dx": {"pelvis": 2, "arm_front": 1}}),
+            (5.0, {"rot": {"torso": 0, "head": 0, "arm_front": 0, "arm_back": 0}}),
+        ]
+    if archetype in ("magic_orb", "cast", "breath_stream"):
+        return [
+            (0.0, {"rot": {"torso": -8, "head": -6, "arm_front": -16, "cloth": -8}, "dx": {"pelvis": -2}, "dy": {"pelvis": 1}}),
+            (1.0, {"rot": {"torso": -13, "head": -12, "arm_front": -28, "cloth": -14}, "dx": {"pelvis": -5}, "dy": {"pelvis": 2}}),
+            (2.0, {"rot": {"torso": 13, "head": 10, "arm_front": 10, "cloth": 18}, "dx": {"pelvis": 5}, "dy": {"pelvis": -1}}),
+            (3.0, {"rot": {"torso": 14, "head": 12, "arm_front": 12, "cloth": 20}, "dx": {"pelvis": 6}, "dy": {"pelvis": -1}}),
+            (4.0, {"rot": {"torso": 5, "head": 4, "arm_front": 4, "cloth": 6}, "dx": {"pelvis": 2}}),
+            (5.0, {"rot": {"torso": 0, "head": 0, "arm_front": 0, "cloth": 0}}),
+        ]
+    if archetype in ("monster_bite", "bite", "triple_venom_bite"):
+        return [
+            (0.0, {"rot": {"torso": -9, "head": -12, "leg_front": 8, "leg_back": -8, "cloth": 10}, "dx": {"pelvis": -4}, "dy": {"pelvis": 2}}),
+            (1.0, {"rot": {"torso": -14, "head": -20, "leg_front": 13, "leg_back": -13, "cloth": 18}, "dx": {"pelvis": -7}, "dy": {"pelvis": 3}}),
+            (2.0, {"rot": {"torso": 14, "head": 20, "leg_front": -15, "leg_back": 15, "cloth": -20}, "dx": {"pelvis": 10}, "dy": {"pelvis": -2}}),
+            (3.0, {"rot": {"torso": 11, "head": 15, "leg_front": -12, "leg_back": 12, "cloth": -14}, "dx": {"pelvis": 7}, "dy": {"pelvis": -1}}),
+            (4.0, {"rot": {"torso": 4, "head": 5, "leg_front": -4, "leg_back": 4, "cloth": -5}, "dx": {"pelvis": 3}}),
+            (5.0, {"rot": {"torso": 0, "head": 0, "leg_front": 0, "leg_back": 0, "cloth": 0}}),
+        ]
+    return [
+        (0.0, {"rot": {"torso": -12, "head": 5, "arm_front": -40, "arm_back": 16, "cloth": -10}, "dx": {"pelvis": -3}}),
+        (1.0, {"rot": {"torso": -19, "head": 8, "arm_front": -58, "arm_back": 24, "cloth": -18}, "dx": {"pelvis": -6}}),
+        (2.0, {"rot": {"torso": 19, "head": -9, "arm_front": 36, "arm_back": -24, "cloth": 28}, "dx": {"pelvis": 8}, "dy": {"pelvis": 1}}),
+        (3.0, {"rot": {"torso": 21, "head": -10, "arm_front": 42, "arm_back": -26, "cloth": 32}, "dx": {"pelvis": 9}, "dy": {"pelvis": 1}}),
+        (4.0, {"rot": {"torso": 8, "head": -4, "arm_front": 14, "arm_back": -8, "cloth": 10}, "dx": {"pelvis": 3}}),
+        (5.0, {"rot": {"torso": 0, "head": 0, "arm_front": 0, "arm_back": 0, "cloth": 0}}),
+    ]
+
+
+def bake_v6_strike(
+    rig: SkeletonRig,
+    archetype: str,
+    accent_rgb: tuple[int, int, int],
+    weight_class: str = "martial",
+    foot_y: int = 101,
+    scale: float = 1.0,
+    element: str = "arcane",
+    origin_rel: tuple[float, float] | None = None,
+) -> tuple[list[Image.Image], list[float], float, int]:
+    """Bake an Option C v6 8-10f skeletal strike with binary-alpha Motion Smear.
+
+    Returns (frames, durations, fps, contact_frame).
+    """
+    budget = V6_BUDGETS.get(weight_class, V6_BUDGETS["martial"])
+    n_frames = int(budget["n_frames"])
+    smear_idx = int(budget["smear_frame"])
+    contact_idx = int(budget["contact_frame"])
+    vfx_phases: list[int] = budget["vfx_phase"]
+    t_curve: list[float] = budget["t_curve"]
+    kf = _v6_keyframes_for(archetype)
+    v4_arch = "blade_horizontal" if archetype == "blade_uppercut" else archetype
+
+    frames: list[Image.Image] = []
+    for i in range(n_frames):
+        t = min(5.0, max(0.0, float(t_curve[i])))
+        arr, _ = rig.render(eval_keyframes(kf, t))
+        vfx = np.zeros_like(arr)
+        draw_v4_vfx(vfx, vfx_phases[i], v4_arch, arr, accent_rgb, foot_y=foot_y, scale=scale, element=element, origin_rel=origin_rel)
+        if i == smear_idx:
+            draw_v6_motion_smear(vfx, archetype, arr, accent_rgb, foot_y=foot_y, scale=scale, origin_rel=origin_rel, is_contact=False)
+        elif i == contact_idx:
+            draw_v6_motion_smear(vfx, archetype, arr, accent_rgb, foot_y=foot_y, scale=scale, origin_rel=origin_rel, is_contact=True)
+        alpha_over_hard(arr, vfx)
+        frames.append(Image.fromarray(arr, "RGBA"))
+    return frames, list(budget["durs"]), float(budget["fps"]), contact_idx
+
+
+def bake_v6_multipose_strike(
+    base_im: Image.Image,
+    archetype: str,
+    accent_rgb: tuple[int, int, int],
+    weight_class: str = "martial",
+    foot_y: int = 101,
+    scale: float = 1.0,
+    element: str = "arcane",
+    origin_rel: tuple[float, float] | None = None,
+    wind_im: Image.Image | None = None,
+    peak_im: Image.Image | None = None,
+) -> tuple[list[Image.Image], list[float], float, int]:
+    """Bake an Option C v6 8-10f strike for multipose/layered units preserving hand-drawn poses."""
+    import compose_action_1x
+
+    budget = V6_BUDGETS.get(weight_class, V6_BUDGETS["martial"])
+    n_frames = int(budget["n_frames"])
+    smear_idx = int(budget["smear_frame"])
+    contact_idx = int(budget["contact_frame"])
+    vfx_phases: list[int] = budget["vfx_phase"]
+    v4_arch = "blade_horizontal" if archetype == "blade_uppercut" else archetype
+
+    # Build weight-classed body motion offsets (anticipation -> smear lunge -> impact overshoot -> settle)
+    if n_frames == 10:
+        if archetype in ("heavy_slam", "magma_eruption", "pincer_crush"):
+            shifts = [(-1, 0), (-2, -1), (-4, -2), (-5, -3), (3, 0), (5, 1), (4, 1), (3, 0), (1, 0), (0, 0)]
+        elif archetype in ("ranged_gun", "laser_aim", "laser_pulse"):
+            shifts = [(0, 0), (1, 0), (1, 0), (2, 0), (-4, 0), (-5, 0), (-3, 0), (-2, 0), (-1, 0), (0, 0)]
+        elif archetype in ("magic_orb", "cast", "breath_stream"):
+            shifts = [(-1, 0), (-2, 0), (-3, -1), (-4, -1), (3, 0), (4, 0), (3, 0), (2, 0), (1, 0), (0, 0)]
+        elif archetype in ("monster_bite", "bite", "triple_venom_bite"):
+            shifts = [(-2, 0), (-4, 1), (-6, 2), (-7, 2), (6, -1), (9, -1), (6, 0), (4, 0), (2, 0), (0, 0)]
+        elif archetype == "blade_uppercut":
+            shifts = [(-1, 1), (-2, 1), (-3, 2), (-4, 2), (4, -1), (6, -2), (4, -1), (3, 0), (1, 0), (0, 0)]
+        else:
+            shifts = [(-1, 0), (-2, 0), (-4, 1), (-5, 1), (5, 0), (7, 0), (5, 0), (3, 0), (1, 0), (0, 0)]
+    else:
+        if archetype == "spear_thrust":
+            shifts = [(-2, 0), (-5, 0), (5, 0), (7, 0), (5, 0), (3, 0), (1, 0), (0, 0)]
+        elif archetype in ("ranged_gun", "laser_aim", "laser_pulse"):
+            shifts = [(0, 0), (1, 0), (-3, 0), (-4, 0), (-3, 0), (-2, 0), (-1, 0), (0, 0)]
+        elif archetype == "ranged_bow":
+            shifts = [(-1, 0), (-3, 0), (1, 0), (2, 0), (1, 0), (0, 0), (0, 0), (0, 0)]
+        elif archetype == "blade_uppercut":
+            shifts = [(-1, 1), (-3, 2), (4, -1), (5, -2), (4, -1), (2, 0), (1, 0), (0, 0)]
+        elif archetype in ("ranged_throw", "breath_stream", "magic_orb", "cast"):
+            shifts = [(-1, 0), (-2, 0), (-3, 0), (3, 0), (2, 0), (1, 0), (0, 0), (0, 0)]
+        elif archetype in ("monster_bite", "bite"):
+            shifts = [(-2, 1), (-5, 2), (6, -1), (8, -1), (5, 0), (3, 0), (1, 0), (0, 0)]
+        else:
+            shifts = [(-2, 0), (-4, 1), (4, 0), (6, 0), (4, 0), (2, 0), (1, 0), (0, 0)]
+
+    frames: list[Image.Image] = []
+    for i in range(n_frames):
+        dx, dy = shifts[i]
+        if peak_im is not None:
+            if i < smear_idx:
+                src_base = wind_im if wind_im is not None else base_im
+                src_im = compose_action_1x.shift_sprite(src_base, max(-3, dx // 2), dy)
+            elif i <= contact_idx + 1:
+                src_im = compose_action_1x.shift_sprite(peak_im, max(-2, min(4, dx // 2 + 1)), dy)
+            elif i == n_frames - 1:
+                src_im = base_im.copy()
+            else:
+                src_im = compose_action_1x.shift_sprite(base_im, max(0, dx // 2), 0)
+        else:
+            src_im = compose_action_1x.shift_sprite(base_im, dx, dy)
+        arr = np.asarray(src_im).copy()
+        vfx = np.zeros_like(arr)
+        draw_v4_vfx(vfx, vfx_phases[i], v4_arch, arr, accent_rgb, foot_y=foot_y, scale=scale, element=element, origin_rel=origin_rel)
+        if i == smear_idx:
+            draw_v6_motion_smear(vfx, archetype, arr, accent_rgb, foot_y=foot_y, scale=scale, origin_rel=origin_rel, is_contact=False)
+        elif i == contact_idx:
+            draw_v6_motion_smear(vfx, archetype, arr, accent_rgb, foot_y=foot_y, scale=scale, origin_rel=origin_rel, is_contact=True)
+        alpha_over_hard(arr, vfx)
+        frames.append(Image.fromarray(arr, "RGBA"))
+    return frames, list(budget["durs"]), float(budget["fps"]), contact_idx
+
+
+# ---------------------------------------------------------------------------
 # 7. Atomic Publisher Wrapper (1 Base Raw Image -> Full 1x Unit + Migrated VFX)
 # ---------------------------------------------------------------------------
 

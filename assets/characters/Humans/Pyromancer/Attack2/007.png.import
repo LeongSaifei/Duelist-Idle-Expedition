@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://idjr0dls6sx2"
+path="res://.godot/imported/007.png-b46866aa877c473fbe872fb0fc08cff4.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Pyromancer/Attack2/007.png"
+dest_files=["res://.godot/imported/007.png-b46866aa877c473fbe872fb0fc08cff4.res"]
+
+[params]
+
+process/fix_alpha_border=true

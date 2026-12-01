@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bd6di1syfyhld"
+path="res://.godot/imported/006.png-cc27e7332a7df5b5742c2288afc3c042.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/AstralDevourer/Attack/006.png"
+dest_files=["res://.godot/imported/006.png-cc27e7332a7df5b5742c2288afc3c042.res"]
+
+[params]
+
+process/fix_alpha_border=true

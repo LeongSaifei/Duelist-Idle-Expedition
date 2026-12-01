@@ -1,0 +1,4511 @@
+{
+  "version": 1,
+  "roles": {
+    "Humans/Alchemist/Bapper": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#95c28d",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "alchemy",
+        "color": "#97ca8c",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.32,
+        -0.52
+      ],
+      "v6": {
+        "weight_class": "precision",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Humans/Alchemist/MadChemist": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "drink_potion"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#95c28d",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "alchemy",
+        "color": "#97ca8c",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.32,
+        -0.52
+      ],
+      "v6": {
+        "weight_class": "precision",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Humans/Alchemist/PlagueDoctor": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "heal"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#c2b58e",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "alchemy",
+        "color": "#97ca8c",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.48,
+        -0.57
+      ],
+      "v6": {
+        "weight_class": "precision",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Humans/Alchemist/Pyromaniac": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "fire_wave"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#95c28d",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "alchemy",
+        "color": "#97ca8c",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.5,
+        -0.62
+      ],
+      "v6": {
+        "weight_class": "precision",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack": 3,
+          "fire_wave": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "fire_wave": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Humans/Alchemist/Toxicologist": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "toss"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#95c28d",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "alchemy",
+        "color": "#97ca8c",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.32,
+        -0.52
+      ],
+      "v6": {
+        "weight_class": "precision",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack": 3,
+          "toss": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "toss": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Humans/Assassin/Assassin": {
+      "archetype": "assassin_dash",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": true,
+        "on_swing": true,
+        "on_dash": true,
+        "heavy_only": false,
+        "tint": "#c3d6d4",
+        "count": 3
+      },
+      "locomotion": {
+        "lean": 1.22,
+        "brake_squash": 0.92,
+        "turn_snap": 1.18
+      },
+      "windup": {
+        "style": "ink",
+        "color": "#c3d6d4",
+        "tremor": 0.75
+      },
+      "weapon_socket": [
+        0.32,
+        -0.52
+      ]
+    },
+    "Humans/Assassin/Duelist": {
+      "archetype": "assassin_dash",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": true,
+        "on_swing": true,
+        "on_dash": true,
+        "heavy_only": false,
+        "tint": "#e2d9c3",
+        "count": 3
+      },
+      "locomotion": {
+        "lean": 1.22,
+        "brake_squash": 0.92,
+        "turn_snap": 1.18
+      },
+      "windup": {
+        "style": "ink",
+        "color": "#e2d9c3",
+        "tremor": 0.75
+      },
+      "weapon_socket": [
+        0.41,
+        -0.5
+      ],
+      "v6": {
+        "weight_class": "agile",
+        "attack_frames": 8,
+        "fps": 13.0,
+        "contacts": {
+          "attack1": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack1": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Humans/Assassin/Nightstalker": {
+      "archetype": "assassin_dash",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "shadowstep",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": true,
+        "on_swing": true,
+        "on_dash": true,
+        "heavy_only": false,
+        "tint": "#b2a2c8",
+        "count": 3
+      },
+      "locomotion": {
+        "lean": 1.22,
+        "brake_squash": 0.92,
+        "turn_snap": 1.18
+      },
+      "windup": {
+        "style": "ink",
+        "color": "#b2a2c8",
+        "tremor": 0.75
+      },
+      "weapon_socket": [
+        0.42,
+        -0.43
+      ],
+      "v6": {
+        "weight_class": "agile",
+        "attack_frames": 8,
+        "fps": 13.0,
+        "contacts": {
+          "attack1": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack1": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Humans/Assassin/PhantomThief": {
+      "archetype": "assassin_dash",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "vanish",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": true,
+        "on_swing": true,
+        "on_dash": true,
+        "heavy_only": false,
+        "tint": "#bbced6",
+        "count": 3
+      },
+      "locomotion": {
+        "lean": 1.22,
+        "brake_squash": 0.92,
+        "turn_snap": 1.18
+      },
+      "windup": {
+        "style": "ink",
+        "color": "#bbced6",
+        "tremor": 0.75
+      },
+      "weapon_socket": [
+        0.35,
+        -0.45
+      ],
+      "v6": {
+        "weight_class": "agile",
+        "attack_frames": 8,
+        "fps": 13.0,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Humans/Assassin/Poisoner": {
+      "archetype": "assassin_dash",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "roll",
+        "skill": "smoke"
+      },
+      "afterimage": {
+        "enabled": true,
+        "on_swing": true,
+        "on_dash": true,
+        "heavy_only": false,
+        "tint": "#7c8ea8",
+        "count": 3
+      },
+      "locomotion": {
+        "lean": 1.22,
+        "brake_squash": 0.92,
+        "turn_snap": 1.18
+      },
+      "windup": {
+        "style": "ink",
+        "color": "#7c8ea8",
+        "tremor": 0.75
+      },
+      "weapon_socket": [
+        0.32,
+        -0.52
+      ],
+      "v6": {
+        "weight_class": "agile",
+        "attack_frames": 8,
+        "fps": 13.0,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Humans/Assassin/Rogue": {
+      "archetype": "assassin_dash",
+      "clips": {
+        "hit": "",
+        "guard": "",
+        "dash": "slide",
+        "skill": "crouch"
+      },
+      "afterimage": {
+        "enabled": true,
+        "on_swing": true,
+        "on_dash": true,
+        "heavy_only": false,
+        "tint": "#c6b99a",
+        "count": 3
+      },
+      "locomotion": {
+        "lean": 1.22,
+        "brake_squash": 0.92,
+        "turn_snap": 1.18
+      },
+      "windup": {
+        "style": "ink",
+        "color": "#c6b99a",
+        "tremor": 0.75
+      },
+      "weapon_socket": [
+        0.32,
+        -0.52
+      ]
+    },
+    "Humans/Assassin/ShadowBlade": {
+      "archetype": "assassin_dash",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "slide",
+        "skill": "crouch"
+      },
+      "afterimage": {
+        "enabled": true,
+        "on_swing": true,
+        "on_dash": true,
+        "heavy_only": false,
+        "tint": "#afa2c5",
+        "count": 3
+      },
+      "locomotion": {
+        "lean": 1.22,
+        "brake_squash": 0.92,
+        "turn_snap": 1.18
+      },
+      "windup": {
+        "style": "ink",
+        "color": "#afa2c5",
+        "tremor": 0.75
+      },
+      "weapon_socket": [
+        0.39,
+        -0.47
+      ],
+      "v6": {
+        "weight_class": "agile",
+        "attack_frames": 8,
+        "fps": 13.0,
+        "contacts": {
+          "attack1": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack1": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Humans/Assassin/Shinobi": {
+      "archetype": "assassin_dash",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "shurikenthrow"
+      },
+      "afterimage": {
+        "enabled": true,
+        "on_swing": true,
+        "on_dash": true,
+        "heavy_only": false,
+        "tint": "#bbbddd",
+        "count": 3
+      },
+      "locomotion": {
+        "lean": 1.22,
+        "brake_squash": 0.92,
+        "turn_snap": 1.18
+      },
+      "windup": {
+        "style": "ink",
+        "color": "#bbbddd",
+        "tremor": 0.75
+      },
+      "weapon_socket": [
+        0.41,
+        -0.47
+      ],
+      "v6": {
+        "weight_class": "agile",
+        "attack_frames": 8,
+        "fps": 13.0,
+        "contacts": {
+          "attack1": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack1": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Humans/Knight/Banneret": {
+      "archetype": "tank_guard",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "flagplant"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#c8aaa0",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.78,
+        "brake_squash": 1.24,
+        "turn_snap": 0.85
+      },
+      "windup": {
+        "style": "gilt",
+        "color": "#e2cb91",
+        "tremor": 1.25
+      },
+      "weapon_socket": [
+        0.43,
+        -0.44
+      ],
+      "v6": {
+        "weight_class": "martial",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack1": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack1": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Humans/Knight/Bulwark": {
+      "archetype": "tank_guard",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#c8d1d6",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.78,
+        "brake_squash": 1.24,
+        "turn_snap": 0.85
+      },
+      "windup": {
+        "style": "gilt",
+        "color": "#e2cb91",
+        "tremor": 1.25
+      },
+      "weapon_socket": [
+        0.32,
+        -0.52
+      ]
+    },
+    "Humans/Knight/Cavalry": {
+      "archetype": "assassin_dash",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "dash",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": true,
+        "on_swing": true,
+        "on_dash": true,
+        "heavy_only": false,
+        "tint": "#d2bda0",
+        "count": 3
+      },
+      "locomotion": {
+        "lean": 1.22,
+        "brake_squash": 0.92,
+        "turn_snap": 1.18
+      },
+      "windup": {
+        "style": "gilt",
+        "color": "#d2bda0",
+        "tremor": 0.75
+      },
+      "weapon_socket": [
+        0.32,
+        -0.52
+      ]
+    },
+    "Humans/Knight/Commander": {
+      "archetype": "tank_guard",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#e6d2ad",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.78,
+        "brake_squash": 1.24,
+        "turn_snap": 0.85
+      },
+      "windup": {
+        "style": "gilt",
+        "color": "#e2cb91",
+        "tremor": 1.25
+      },
+      "weapon_socket": [
+        0.32,
+        -0.52
+      ]
+    },
+    "Humans/Knight/Crusader": {
+      "archetype": "tank_guard",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#e8cc8f",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.78,
+        "brake_squash": 1.24,
+        "turn_snap": 0.85
+      },
+      "windup": {
+        "style": "gilt",
+        "color": "#e2cb91",
+        "tremor": 1.25
+      },
+      "weapon_socket": [
+        0.37,
+        -0.5
+      ],
+      "v6": {
+        "weight_class": "martial",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack1": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack1": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Humans/Knight/Guardian": {
+      "archetype": "tank_guard",
+      "clips": {
+        "hit": "hit",
+        "guard": "block",
+        "dash": "",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#bdcdd8",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.78,
+        "brake_squash": 1.24,
+        "turn_snap": 0.85
+      },
+      "windup": {
+        "style": "gilt",
+        "color": "#e2cb91",
+        "tremor": 1.25
+      },
+      "weapon_socket": [
+        0.46,
+        -0.54
+      ],
+      "v6": {
+        "weight_class": "martial",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack1": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack1": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Humans/Knight/Inquisitor": {
+      "archetype": "tank_guard",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "silence_cast"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#d9c5ae",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.78,
+        "brake_squash": 1.24,
+        "turn_snap": 0.85
+      },
+      "windup": {
+        "style": "gilt",
+        "color": "#e2cb91",
+        "tremor": 1.25
+      },
+      "weapon_socket": [
+        0.44,
+        -0.6
+      ],
+      "v6": {
+        "weight_class": "martial",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Humans/Knight/Paladin": {
+      "archetype": "tank_guard",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#e6cc88",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.78,
+        "brake_squash": 1.24,
+        "turn_snap": 0.85
+      },
+      "windup": {
+        "style": "gilt",
+        "color": "#e2cb91",
+        "tremor": 1.25
+      },
+      "weapon_socket": [
+        0.42,
+        -0.62
+      ]
+    },
+    "Humans/Monk/DrunkenFist": {
+      "archetype": "blade_fast",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "drink"
+      },
+      "afterimage": {
+        "enabled": true,
+        "on_swing": true,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#d8b186",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 1.08,
+        "brake_squash": 1.02,
+        "turn_snap": 1.05
+      },
+      "windup": {
+        "style": "qi",
+        "color": "#d8b186",
+        "tremor": 0.9
+      },
+      "weapon_socket": [
+        0.41,
+        -0.56
+      ],
+      "v6": {
+        "weight_class": "martial",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack1": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack1": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Humans/Monk/IronFist": {
+      "archetype": "blade_fast",
+      "clips": {
+        "hit": "hit",
+        "guard": "parry",
+        "dash": "",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": true,
+        "on_swing": true,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#d4ab7c",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 1.08,
+        "brake_squash": 1.02,
+        "turn_snap": 1.05
+      },
+      "windup": {
+        "style": "qi",
+        "color": "#d4ab7c",
+        "tremor": 0.9
+      },
+      "weapon_socket": [
+        0.37,
+        -0.57
+      ],
+      "v6": {
+        "weight_class": "agile",
+        "attack_frames": 8,
+        "fps": 13.0,
+        "contacts": {
+          "attack1": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack1": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Humans/Monk/TigerClaw": {
+      "archetype": "assassin_dash",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "pounce",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": true,
+        "on_swing": true,
+        "on_dash": true,
+        "heavy_only": false,
+        "tint": "#e5bc91",
+        "count": 3
+      },
+      "locomotion": {
+        "lean": 1.22,
+        "brake_squash": 0.92,
+        "turn_snap": 1.18
+      },
+      "windup": {
+        "style": "qi",
+        "color": "#e5bc91",
+        "tremor": 0.75
+      },
+      "weapon_socket": [
+        0.48,
+        -0.43
+      ],
+      "v6": {
+        "weight_class": "agile",
+        "attack_frames": 8,
+        "fps": 13.0,
+        "contacts": {
+          "attack1": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack1": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Humans/Monk/WindDancer": {
+      "archetype": "assassin_dash",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "step_dash",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": true,
+        "on_swing": true,
+        "on_dash": true,
+        "heavy_only": false,
+        "tint": "#cfdcc0",
+        "count": 3
+      },
+      "locomotion": {
+        "lean": 1.22,
+        "brake_squash": 0.92,
+        "turn_snap": 1.18
+      },
+      "windup": {
+        "style": "qi",
+        "color": "#cfdcc0",
+        "tremor": 0.75
+      },
+      "weapon_socket": [
+        0.39,
+        -0.51
+      ],
+      "v6": {
+        "weight_class": "agile",
+        "attack_frames": 8,
+        "fps": 13.0,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Humans/Monk/ZenMaster": {
+      "archetype": "blade_fast",
+      "clips": {
+        "hit": "hit",
+        "guard": "shield",
+        "dash": "",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": true,
+        "on_swing": true,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#e0be86",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 1.08,
+        "brake_squash": 1.02,
+        "turn_snap": 1.05
+      },
+      "windup": {
+        "style": "qi",
+        "color": "#e0be86",
+        "tremor": 0.9
+      },
+      "weapon_socket": [
+        0.4,
+        -0.57
+      ],
+      "v6": {
+        "weight_class": "caster",
+        "attack_frames": 8,
+        "fps": 11.0,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            3,
+            3
+          ],
+          "attack2": [
+            3,
+            3
+          ]
+        }
+      }
+    },
+    "Humans/Ranger/Ballista": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#a4c09c",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "wind",
+        "color": "#b5cfa5",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.32,
+        -0.52
+      ],
+      "v6": {
+        "weight_class": "precision",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Humans/Ranger/Cannoneer": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#a4c09c",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "wind",
+        "color": "#b5cfa5",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.32,
+        -0.52
+      ],
+      "v6": {
+        "weight_class": "titan",
+        "attack_frames": 10,
+        "fps": 10.5,
+        "contacts": {
+          "attack": 5,
+          "attack2": 5
+        },
+        "smear_frames": {
+          "attack": [
+            4,
+            5
+          ],
+          "attack2": [
+            4,
+            5
+          ]
+        }
+      }
+    },
+    "Humans/Ranger/Falconer": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "attack_bow"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#a4c09c",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "wind",
+        "color": "#b5cfa5",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.32,
+        -0.52
+      ],
+      "v6": {
+        "weight_class": "precision",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack": 3,
+          "attack_bow": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack_bow": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Humans/Ranger/Marksman": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "arrow_move"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#a4c09c",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "wind",
+        "color": "#b5cfa5",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.32,
+        -0.52
+      ]
+    },
+    "Humans/Ranger/Sharpshooter": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#a4c09c",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "wind",
+        "color": "#b5cfa5",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.32,
+        -0.52
+      ],
+      "v6": {
+        "weight_class": "precision",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Humans/Ranger/Skirmisher": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "spear"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#a4c09c",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "wind",
+        "color": "#b5cfa5",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.32,
+        -0.52
+      ]
+    },
+    "Humans/Ranger/Trapper": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "trap_place"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#a4c09c",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "wind",
+        "color": "#b5cfa5",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.32,
+        -0.52
+      ],
+      "v6": {
+        "weight_class": "precision",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Humans/Ranger/Windrunner": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#a4c09c",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "wind",
+        "color": "#b5cfa5",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.32,
+        -0.52
+      ],
+      "v6": {
+        "weight_class": "agile",
+        "attack_frames": 8,
+        "fps": 13.0,
+        "contacts": {
+          "attack1": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack1": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Humans/Samurai/Berserker": {
+      "archetype": "blade_fast",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": true,
+        "on_swing": true,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#dca185",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 1.08,
+        "brake_squash": 1.02,
+        "turn_snap": 1.05
+      },
+      "windup": {
+        "style": "steel",
+        "color": "#dca185",
+        "tremor": 0.9
+      },
+      "weapon_socket": [
+        0.32,
+        -0.52
+      ]
+    },
+    "Humans/Samurai/Blademaster": {
+      "archetype": "blade_fast",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "hit_white_silhouette"
+      },
+      "afterimage": {
+        "enabled": true,
+        "on_swing": true,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#b5cfd5",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 1.08,
+        "brake_squash": 1.02,
+        "turn_snap": 1.05
+      },
+      "windup": {
+        "style": "steel",
+        "color": "#b5cfd5",
+        "tremor": 0.9
+      },
+      "weapon_socket": [
+        0.32,
+        -0.52
+      ]
+    },
+    "Humans/Samurai/Executioner": {
+      "archetype": "blade_fast",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "hit_white_silhouette"
+      },
+      "afterimage": {
+        "enabled": true,
+        "on_swing": true,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#d5b2a0",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 1.08,
+        "brake_squash": 1.02,
+        "turn_snap": 1.05
+      },
+      "windup": {
+        "style": "steel",
+        "color": "#d5b2a0",
+        "tremor": 0.9
+      },
+      "weapon_socket": [
+        0.32,
+        -0.52
+      ]
+    },
+    "Humans/Samurai/Kensei": {
+      "archetype": "blade_fast",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": true,
+        "on_swing": true,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#c9bfaa",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 1.08,
+        "brake_squash": 1.02,
+        "turn_snap": 1.05
+      },
+      "windup": {
+        "style": "steel",
+        "color": "#c9bfaa",
+        "tremor": 0.9
+      },
+      "weapon_socket": [
+        0.36,
+        -0.46
+      ],
+      "v6": {
+        "weight_class": "martial",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack1": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack1": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Humans/Samurai/Ronin": {
+      "archetype": "assassin_dash",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "dash",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": true,
+        "on_swing": true,
+        "on_dash": true,
+        "heavy_only": false,
+        "tint": "#cbcbbe",
+        "count": 3
+      },
+      "locomotion": {
+        "lean": 1.22,
+        "brake_squash": 0.92,
+        "turn_snap": 1.18
+      },
+      "windup": {
+        "style": "steel",
+        "color": "#cbcbbe",
+        "tremor": 0.75
+      },
+      "weapon_socket": [
+        0.43,
+        -0.46
+      ],
+      "v6": {
+        "weight_class": "agile",
+        "attack_frames": 8,
+        "fps": 13.0,
+        "contacts": {
+          "attack1": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack1": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Humans/Samurai/Spellblade": {
+      "archetype": "assassin_dash",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "dash",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": true,
+        "on_swing": true,
+        "on_dash": true,
+        "heavy_only": false,
+        "tint": "#a5bfdf",
+        "count": 3
+      },
+      "locomotion": {
+        "lean": 1.22,
+        "brake_squash": 0.92,
+        "turn_snap": 1.18
+      },
+      "windup": {
+        "style": "steel",
+        "color": "#a5bfdf",
+        "tremor": 0.75
+      },
+      "weapon_socket": [
+        0.46,
+        -0.56
+      ],
+      "v6": {
+        "weight_class": "martial",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack1": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack1": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Humans/Samurai/SwordSaint": {
+      "archetype": "blade_fast",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "going_down"
+      },
+      "afterimage": {
+        "enabled": true,
+        "on_swing": true,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#d2e1e3",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 1.08,
+        "brake_squash": 1.02,
+        "turn_snap": 1.05
+      },
+      "windup": {
+        "style": "steel",
+        "color": "#d2e1e3",
+        "tremor": 0.9
+      },
+      "weapon_socket": [
+        0.32,
+        -0.52
+      ]
+    },
+    "Humans/Samurai/Warlord": {
+      "archetype": "blade_fast",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "hit_white_silhouette"
+      },
+      "afterimage": {
+        "enabled": true,
+        "on_swing": true,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#cba280",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 1.08,
+        "brake_squash": 1.02,
+        "turn_snap": 1.05
+      },
+      "windup": {
+        "style": "steel",
+        "color": "#cba280",
+        "tremor": 0.9
+      },
+      "weapon_socket": [
+        0.32,
+        -0.52
+      ]
+    },
+    "Humans/Warlock/Archon": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#9c8ac9",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "arcane",
+        "color": "#a892d6",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.33,
+        -0.62
+      ],
+      "v6": {
+        "weight_class": "caster",
+        "attack_frames": 8,
+        "fps": 11.0,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            3,
+            3
+          ],
+          "attack2": [
+            3,
+            3
+          ]
+        }
+      }
+    },
+    "Humans/Warlock/Chronomancer": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "time_rewind"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#9c8ac9",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "arcane",
+        "color": "#a892d6",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.43,
+        -0.63
+      ],
+      "v6": {
+        "weight_class": "caster",
+        "attack_frames": 8,
+        "fps": 11.0,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            3,
+            3
+          ],
+          "attack2": [
+            3,
+            3
+          ]
+        }
+      }
+    },
+    "Humans/Warlock/Electromancer": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#9c8ac9",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "arcane",
+        "color": "#a892d6",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.44,
+        -0.67
+      ],
+      "v6": {
+        "weight_class": "caster",
+        "attack_frames": 8,
+        "fps": 11.0,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            3,
+            3
+          ],
+          "attack2": [
+            3,
+            3
+          ]
+        }
+      }
+    },
+    "Humans/Warlock/Evoker": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "orb_explode"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#9c8ac9",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "arcane",
+        "color": "#a892d6",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.28,
+        -0.96
+      ]
+    },
+    "Humans/Warlock/Necromancer": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#9c8ac9",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "arcane",
+        "color": "#a892d6",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.42,
+        -0.62
+      ]
+    },
+    "Humans/Warlock/Pyromancer": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#9c8ac9",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "arcane",
+        "color": "#a892d6",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.39,
+        -0.94
+      ],
+      "v6": {
+        "weight_class": "caster",
+        "attack_frames": 8,
+        "fps": 11.0,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            3,
+            3
+          ],
+          "attack2": [
+            3,
+            3
+          ]
+        }
+      }
+    },
+    "Humans/Warlock/Sorcerer": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#9c8ac9",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "arcane",
+        "color": "#a892d6",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.36,
+        -0.69
+      ]
+    },
+    "Humans/Warlock/Warlock": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#9c8ac9",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "arcane",
+        "color": "#a892d6",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.42,
+        -0.52
+      ]
+    },
+    "Monsters/Abyssal/AnglerCultist": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "flash_blind"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#6da8b5",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "tide",
+        "color": "#72b3bf",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.42,
+        -0.65
+      ],
+      "v6": {
+        "weight_class": "caster",
+        "attack_frames": 8,
+        "fps": 11.0,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            3,
+            3
+          ],
+          "attack2": [
+            3,
+            3
+          ]
+        }
+      }
+    },
+    "Monsters/Abyssal/BarnacleGolem": {
+      "archetype": "tank_guard",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#aba58b",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.78,
+        "brake_squash": 1.24,
+        "turn_snap": 0.85
+      },
+      "windup": {
+        "style": "tide",
+        "color": "#72b3bf",
+        "tremor": 1.25
+      },
+      "weapon_socket": [
+        0.38,
+        -0.44
+      ],
+      "v6": {
+        "weight_class": "titan",
+        "attack_frames": 10,
+        "fps": 10.5,
+        "contacts": {
+          "attack": 5,
+          "attack2": 5
+        },
+        "smear_frames": {
+          "attack": [
+            4,
+            5
+          ],
+          "attack2": [
+            4,
+            5
+          ]
+        }
+      }
+    },
+    "Monsters/Abyssal/CrabBrute": {
+      "archetype": "tank_guard",
+      "clips": {
+        "hit": "hit",
+        "guard": "shell_guard",
+        "dash": "",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#d4aa8a",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.78,
+        "brake_squash": 1.24,
+        "turn_snap": 0.85
+      },
+      "windup": {
+        "style": "tide",
+        "color": "#72b3bf",
+        "tremor": 1.25
+      },
+      "weapon_socket": [
+        0.48,
+        -0.51
+      ],
+      "v6": {
+        "weight_class": "titan",
+        "attack_frames": 10,
+        "fps": 10.5,
+        "contacts": {
+          "attack": 5,
+          "attack2": 5
+        },
+        "smear_frames": {
+          "attack": [
+            4,
+            5
+          ],
+          "attack2": [
+            4,
+            5
+          ]
+        }
+      }
+    },
+    "Monsters/Abyssal/DeepseaHunter": {
+      "archetype": "assassin_dash",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "waterdash",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": true,
+        "on_swing": true,
+        "on_dash": true,
+        "heavy_only": false,
+        "tint": "#a1c7c4",
+        "count": 3
+      },
+      "locomotion": {
+        "lean": 1.22,
+        "brake_squash": 0.92,
+        "turn_snap": 1.18
+      },
+      "windup": {
+        "style": "tide",
+        "color": "#a1c7c4",
+        "tremor": 0.75
+      },
+      "weapon_socket": [
+        0.48,
+        -0.51
+      ],
+      "v6": {
+        "weight_class": "martial",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack1": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack1": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Monsters/Abyssal/DrownedCaptain": {
+      "archetype": "blade_fast",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "ghost_anchor"
+      },
+      "afterimage": {
+        "enabled": true,
+        "on_swing": true,
+        "on_dash": false,
+        "heavy_only": true,
+        "tint": "#92bab2",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 1.08,
+        "brake_squash": 1.02,
+        "turn_snap": 1.05
+      },
+      "windup": {
+        "style": "tide",
+        "color": "#92bab2",
+        "tremor": 0.9
+      },
+      "weapon_socket": [
+        0.46,
+        -0.47
+      ],
+      "v6": {
+        "weight_class": "martial",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Monsters/Abyssal/Krakenspawn": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "ink"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#6da8b5",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "tide",
+        "color": "#72b3bf",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.32,
+        -0.52
+      ],
+      "v6": {
+        "weight_class": "caster",
+        "attack_frames": 8,
+        "fps": 11.0,
+        "contacts": {
+          "ink": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "ink": [
+            3,
+            3
+          ],
+          "attack2": [
+            3,
+            3
+          ]
+        }
+      }
+    },
+    "Monsters/Abyssal/Siren": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "charm_song"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#6da8b5",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "tide",
+        "color": "#72b3bf",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.32,
+        -0.52
+      ],
+      "v6": {
+        "weight_class": "caster",
+        "attack_frames": 8,
+        "fps": 11.0,
+        "contacts": {
+          "attack": 3,
+          "charm_song": 3
+        },
+        "smear_frames": {
+          "attack": [
+            3,
+            3
+          ],
+          "charm_song": [
+            3,
+            3
+          ]
+        }
+      }
+    },
+    "Monsters/Abyssal/TideCaller": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "wave"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#6da8b5",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "tide",
+        "color": "#72b3bf",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.32,
+        -0.52
+      ],
+      "v6": {
+        "weight_class": "caster",
+        "attack_frames": 8,
+        "fps": 11.0,
+        "contacts": {
+          "attack": 3,
+          "wave": 3
+        },
+        "smear_frames": {
+          "attack": [
+            3,
+            3
+          ],
+          "wave": [
+            3,
+            3
+          ]
+        }
+      }
+    },
+    "Monsters/Clockwork/ClockworkKing": {
+      "archetype": "tank_guard",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "overload"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#cfb176",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.78,
+        "brake_squash": 1.24,
+        "turn_snap": 0.85
+      },
+      "windup": {
+        "style": "spark",
+        "color": "#d9b773",
+        "tremor": 1.25
+      },
+      "weapon_socket": [
+        0.43,
+        -0.57
+      ],
+      "v6": {
+        "weight_class": "titan",
+        "attack_frames": 10,
+        "fps": 10.5,
+        "contacts": {
+          "attack": 5,
+          "attack2": 5
+        },
+        "smear_frames": {
+          "attack": [
+            4,
+            5
+          ],
+          "attack2": [
+            4,
+            5
+          ]
+        }
+      }
+    },
+    "Monsters/Clockwork/ClockworkSniper": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "laser_aim"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#cfb176",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "spark",
+        "color": "#d9b773",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.32,
+        -0.52
+      ],
+      "v6": {
+        "weight_class": "precision",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Monsters/Clockwork/FlameAutomaton": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "spew"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#e4a06c",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "spark",
+        "color": "#d9b773",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.4,
+        -0.52
+      ],
+      "v6": {
+        "weight_class": "titan",
+        "attack_frames": 10,
+        "fps": 10.5,
+        "contacts": {
+          "attack": 5,
+          "attack2": 5
+        },
+        "smear_frames": {
+          "attack": [
+            4,
+            5
+          ],
+          "attack2": [
+            4,
+            5
+          ]
+        }
+      }
+    },
+    "Monsters/Clockwork/GearProwler": {
+      "archetype": "assassin_dash",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "pounce",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": true,
+        "on_swing": true,
+        "on_dash": true,
+        "heavy_only": false,
+        "tint": "#d3a26c",
+        "count": 3
+      },
+      "locomotion": {
+        "lean": 1.22,
+        "brake_squash": 0.92,
+        "turn_snap": 1.18
+      },
+      "windup": {
+        "style": "spark",
+        "color": "#d3a26c",
+        "tremor": 0.75
+      },
+      "weapon_socket": [
+        0.48,
+        -0.49
+      ],
+      "v6": {
+        "weight_class": "agile",
+        "attack_frames": 8,
+        "fps": 13.0,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Monsters/Clockwork/SawbladeScamp": {
+      "archetype": "assassin_dash",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "charge",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": true,
+        "on_swing": true,
+        "on_dash": true,
+        "heavy_only": false,
+        "tint": "#c0cbd1",
+        "count": 3
+      },
+      "locomotion": {
+        "lean": 1.22,
+        "brake_squash": 0.92,
+        "turn_snap": 1.18
+      },
+      "windup": {
+        "style": "spark",
+        "color": "#c0cbd1",
+        "tremor": 0.75
+      },
+      "weapon_socket": [
+        0.48,
+        -0.43
+      ],
+      "v6": {
+        "weight_class": "agile",
+        "attack_frames": 8,
+        "fps": 13.0,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Monsters/Clockwork/ShieldDrone": {
+      "archetype": "tank_guard",
+      "clips": {
+        "hit": "hit",
+        "guard": "shield",
+        "dash": "",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#cfb176",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.78,
+        "brake_squash": 1.24,
+        "turn_snap": 0.85
+      },
+      "windup": {
+        "style": "spark",
+        "color": "#d9b773",
+        "tremor": 1.25
+      },
+      "weapon_socket": [
+        0.48,
+        -0.58
+      ],
+      "v6": {
+        "weight_class": "precision",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Monsters/Clockwork/SteamGoliath": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "steam_burst"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#b8bcb1",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "spark",
+        "color": "#d9b773",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.32,
+        -0.43
+      ],
+      "v6": {
+        "weight_class": "titan",
+        "attack_frames": 10,
+        "fps": 10.5,
+        "contacts": {
+          "attack": 5,
+          "attack2": 5
+        },
+        "smear_frames": {
+          "attack": [
+            4,
+            5
+          ],
+          "attack2": [
+            4,
+            5
+          ]
+        }
+      }
+    },
+    "Monsters/Clockwork/TeslaCore": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "overload_pulse"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#cfb176",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "spark",
+        "color": "#d9b773",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.46,
+        -0.59
+      ],
+      "v6": {
+        "weight_class": "precision",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack": 3,
+          "overload_pulse": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "overload_pulse": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Monsters/Inferno/BrimstoneDemon": {
+      "archetype": "blade_fast",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": true,
+        "on_swing": true,
+        "on_dash": false,
+        "heavy_only": true,
+        "tint": "#d5a084",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 1.08,
+        "brake_squash": 1.02,
+        "turn_snap": 1.05
+      },
+      "windup": {
+        "style": "ember",
+        "color": "#d5a084",
+        "tremor": 0.9
+      },
+      "weapon_socket": [
+        0.46,
+        -0.58
+      ],
+      "v6": {
+        "weight_class": "martial",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack1": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack1": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Monsters/Inferno/FireImp": {
+      "archetype": "assassin_dash",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "hop",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": true,
+        "on_swing": true,
+        "on_dash": true,
+        "heavy_only": false,
+        "tint": "#e08d52",
+        "count": 3
+      },
+      "locomotion": {
+        "lean": 1.22,
+        "brake_squash": 0.92,
+        "turn_snap": 1.18
+      },
+      "windup": {
+        "style": "ember",
+        "color": "#e08d52",
+        "tremor": 0.75
+      },
+      "weapon_socket": [
+        0.38,
+        -0.67
+      ],
+      "v6": {
+        "weight_class": "agile",
+        "attack_frames": 8,
+        "fps": 13.0,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Monsters/Inferno/FlameDancer": {
+      "archetype": "assassin_dash",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "whippull"
+      },
+      "afterimage": {
+        "enabled": true,
+        "on_swing": true,
+        "on_dash": true,
+        "heavy_only": false,
+        "tint": "#e08d52",
+        "count": 3
+      },
+      "locomotion": {
+        "lean": 1.22,
+        "brake_squash": 0.92,
+        "turn_snap": 1.18
+      },
+      "windup": {
+        "style": "ember",
+        "color": "#e08d52",
+        "tremor": 0.75
+      },
+      "weapon_socket": [
+        0.48,
+        -0.56
+      ],
+      "v6": {
+        "weight_class": "martial",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Monsters/Inferno/Hellhound": {
+      "archetype": "assassin_dash",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "flame_breath"
+      },
+      "afterimage": {
+        "enabled": true,
+        "on_swing": true,
+        "on_dash": true,
+        "heavy_only": false,
+        "tint": "#f19a66",
+        "count": 3
+      },
+      "locomotion": {
+        "lean": 1.22,
+        "brake_squash": 0.92,
+        "turn_snap": 1.18
+      },
+      "windup": {
+        "style": "ember",
+        "color": "#f19a66",
+        "tremor": 0.75
+      },
+      "weapon_socket": [
+        0.56,
+        -0.44
+      ],
+      "v6": {
+        "weight_class": "agile",
+        "attack_frames": 8,
+        "fps": 13.0,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Monsters/Inferno/MagmaColossus": {
+      "archetype": "tank_guard",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "eruption"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#e28a52",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.78,
+        "brake_squash": 1.24,
+        "turn_snap": 0.85
+      },
+      "windup": {
+        "style": "ember",
+        "color": "#e89254",
+        "tremor": 1.25
+      },
+      "weapon_socket": [
+        0.42,
+        -0.58
+      ],
+      "v6": {
+        "weight_class": "titan",
+        "attack_frames": 10,
+        "fps": 10.5,
+        "contacts": {
+          "attack": 5,
+          "attack2": 5
+        },
+        "smear_frames": {
+          "attack": [
+            4,
+            5
+          ],
+          "attack2": [
+            4,
+            5
+          ]
+        }
+      }
+    },
+    "Monsters/Inferno/PitLord": {
+      "archetype": "tank_guard",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "rain_of_fire"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#dfab82",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.78,
+        "brake_squash": 1.24,
+        "turn_snap": 0.85
+      },
+      "windup": {
+        "style": "ember",
+        "color": "#e89254",
+        "tremor": 1.25
+      },
+      "weapon_socket": [
+        0.46,
+        -0.62
+      ],
+      "v6": {
+        "weight_class": "titan",
+        "attack_frames": 10,
+        "fps": 10.5,
+        "contacts": {
+          "attack": 5,
+          "attack2": 5
+        },
+        "smear_frames": {
+          "attack": [
+            4,
+            5
+          ],
+          "attack2": [
+            4,
+            5
+          ]
+        }
+      }
+    },
+    "Monsters/Swamp/Basilisk": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#d0c19b",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "venom",
+        "color": "#95c27a",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.48,
+        -0.49
+      ],
+      "v6": {
+        "weight_class": "agile",
+        "attack_frames": 8,
+        "fps": 13.0,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Monsters/Swamp/BogHag": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "spore"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#8db87a",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "venom",
+        "color": "#95c27a",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.32,
+        -0.52
+      ],
+      "v6": {
+        "weight_class": "caster",
+        "attack_frames": 8,
+        "fps": 11.0,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            3,
+            3
+          ],
+          "attack2": [
+            3,
+            3
+          ]
+        }
+      }
+    },
+    "Monsters/Swamp/Bomber": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "",
+        "guard": "",
+        "dash": "",
+        "skill": "bomb"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#8db87a",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "venom",
+        "color": "#95c27a",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.32,
+        -0.52
+      ]
+    },
+    "Monsters/Swamp/Divider": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#a5a475",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "venom",
+        "color": "#95c27a",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.32,
+        -0.52
+      ]
+    },
+    "Monsters/Swamp/FungalGiant": {
+      "archetype": "tank_guard",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "spore_aura"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#b5a77d",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.78,
+        "brake_squash": 1.24,
+        "turn_snap": 0.85
+      },
+      "windup": {
+        "style": "venom",
+        "color": "#95c27a",
+        "tremor": 1.25
+      },
+      "weapon_socket": [
+        0.35,
+        -0.42
+      ],
+      "v6": {
+        "weight_class": "titan",
+        "attack_frames": 10,
+        "fps": 10.5,
+        "contacts": {
+          "attack": 5,
+          "attack2": 5
+        },
+        "smear_frames": {
+          "attack": [
+            4,
+            5
+          ],
+          "attack2": [
+            4,
+            5
+          ]
+        }
+      }
+    },
+    "Monsters/Swamp/Hydra": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "revive"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#9aa965",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "venom",
+        "color": "#95c27a",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.48,
+        -0.47
+      ],
+      "v6": {
+        "weight_class": "titan",
+        "attack_frames": 10,
+        "fps": 10.5,
+        "contacts": {
+          "attack": 5,
+          "attack2": 5
+        },
+        "smear_frames": {
+          "attack": [
+            4,
+            5
+          ],
+          "attack2": [
+            4,
+            5
+          ]
+        }
+      }
+    },
+    "Monsters/Swamp/Infiltrator": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#9eb487",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "venom",
+        "color": "#95c27a",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.32,
+        -0.52
+      ]
+    },
+    "Monsters/Swamp/MireFiend": {
+      "archetype": "blade_fast",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": true,
+        "on_swing": true,
+        "on_dash": false,
+        "heavy_only": true,
+        "tint": "#b6aa77",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 1.08,
+        "brake_squash": 1.02,
+        "turn_snap": 1.05
+      },
+      "windup": {
+        "style": "venom",
+        "color": "#b6aa77",
+        "tremor": 0.9
+      },
+      "weapon_socket": [
+        0.48,
+        -0.43
+      ],
+      "v6": {
+        "weight_class": "martial",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Monsters/Swamp/Shaman": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "",
+        "guard": "",
+        "dash": "",
+        "skill": "spore"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#8db87a",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "venom",
+        "color": "#95c27a",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.32,
+        -0.52
+      ]
+    },
+    "Monsters/Undead/Abomination": {
+      "archetype": "tank_guard",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#a4bc9a",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.78,
+        "brake_squash": 1.24,
+        "turn_snap": 0.85
+      },
+      "windup": {
+        "style": "frost",
+        "color": "#8bbad0",
+        "tremor": 1.25
+      },
+      "weapon_socket": [
+        0.4,
+        -0.51
+      ],
+      "v6": {
+        "weight_class": "titan",
+        "attack_frames": 10,
+        "fps": 10.5,
+        "contacts": {
+          "attack1": 5,
+          "attack2": 5
+        },
+        "smear_frames": {
+          "attack1": [
+            4,
+            5
+          ],
+          "attack2": [
+            4,
+            5
+          ]
+        }
+      }
+    },
+    "Monsters/Undead/Banshee": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#b8d9d3",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "frost",
+        "color": "#8bbad0",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.42,
+        -0.58
+      ],
+      "v6": {
+        "weight_class": "caster",
+        "attack_frames": 8,
+        "fps": 11.0,
+        "contacts": {
+          "attack1": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack1": [
+            3,
+            3
+          ],
+          "attack2": [
+            3,
+            3
+          ]
+        }
+      }
+    },
+    "Monsters/Undead/BladeCaller": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "",
+        "guard": "",
+        "dash": "",
+        "skill": "sword"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#8aa8b8",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "frost",
+        "color": "#8bbad0",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.32,
+        -0.52
+      ]
+    },
+    "Monsters/Undead/BoneReaper": {
+      "archetype": "blade_fast",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "spin"
+      },
+      "afterimage": {
+        "enabled": true,
+        "on_swing": true,
+        "on_dash": false,
+        "heavy_only": true,
+        "tint": "#d9d8bd",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 1.08,
+        "brake_squash": 1.02,
+        "turn_snap": 1.05
+      },
+      "windup": {
+        "style": "frost",
+        "color": "#d9d8bd",
+        "tremor": 0.9
+      },
+      "weapon_socket": [
+        0.45,
+        -0.47
+      ],
+      "v6": {
+        "weight_class": "martial",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack1": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack1": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Monsters/Undead/DreadKnight": {
+      "archetype": "blade_fast",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": true,
+        "on_swing": true,
+        "on_dash": false,
+        "heavy_only": true,
+        "tint": "#a7b6ce",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 1.08,
+        "brake_squash": 1.02,
+        "turn_snap": 1.05
+      },
+      "windup": {
+        "style": "frost",
+        "color": "#a7b6ce",
+        "tremor": 0.9
+      },
+      "weapon_socket": [
+        0.39,
+        -0.47
+      ],
+      "v6": {
+        "weight_class": "titan",
+        "attack_frames": 10,
+        "fps": 10.5,
+        "contacts": {
+          "attack1": 5,
+          "attack2": 5
+        },
+        "smear_frames": {
+          "attack1": [
+            4,
+            5
+          ],
+          "attack2": [
+            4,
+            5
+          ]
+        }
+      }
+    },
+    "Monsters/Undead/GraveDigger": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "tomb_place"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#b9ac8c",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "frost",
+        "color": "#8bbad0",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.37,
+        -0.47
+      ],
+      "v6": {
+        "weight_class": "martial",
+        "attack_frames": 8,
+        "fps": 11.5,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Monsters/Undead/Lich": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "frost_cast"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#8aa8b8",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "frost",
+        "color": "#8bbad0",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.48,
+        -0.82
+      ],
+      "v6": {
+        "weight_class": "caster",
+        "attack_frames": 8,
+        "fps": 11.0,
+        "contacts": {
+          "attack": 3,
+          "frost_cast": 3
+        },
+        "smear_frames": {
+          "attack": [
+            3,
+            3
+          ],
+          "frost_cast": [
+            3,
+            3
+          ]
+        }
+      }
+    },
+    "Monsters/Undead/Scout": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "fly_to_fall"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#bbc194",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "frost",
+        "color": "#8bbad0",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.32,
+        -0.52
+      ]
+    },
+    "Monsters/Undead/Wraith": {
+      "archetype": "assassin_dash",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "phase",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": true,
+        "on_swing": true,
+        "on_dash": true,
+        "heavy_only": false,
+        "tint": "#9bb8ce",
+        "count": 3
+      },
+      "locomotion": {
+        "lean": 1.22,
+        "brake_squash": 0.92,
+        "turn_snap": 1.18
+      },
+      "windup": {
+        "style": "frost",
+        "color": "#9bb8ce",
+        "tremor": 0.75
+      },
+      "weapon_socket": [
+        0.42,
+        -0.56
+      ],
+      "v6": {
+        "weight_class": "caster",
+        "attack_frames": 8,
+        "fps": 11.0,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            3,
+            3
+          ],
+          "attack2": [
+            3,
+            3
+          ]
+        }
+      }
+    },
+    "Monsters/Void/AbyssTentacle": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#82b7b8",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "void",
+        "color": "#a685d4",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.48,
+        -0.58
+      ],
+      "v6": {
+        "weight_class": "caster",
+        "attack_frames": 8,
+        "fps": 11.0,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            3,
+            3
+          ],
+          "attack2": [
+            3,
+            3
+          ]
+        }
+      }
+    },
+    "Monsters/Void/AstralDevourer": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#b7a1cf",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "void",
+        "color": "#a685d4",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.45,
+        -0.49
+      ],
+      "v6": {
+        "weight_class": "titan",
+        "attack_frames": 10,
+        "fps": 10.5,
+        "contacts": {
+          "attack": 5,
+          "attack2": 5
+        },
+        "smear_frames": {
+          "attack": [
+            4,
+            5
+          ],
+          "attack2": [
+            4,
+            5
+          ]
+        }
+      }
+    },
+    "Monsters/Void/Colossus": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "fireball_explode"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#df955d",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "void",
+        "color": "#a685d4",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.32,
+        -0.52
+      ]
+    },
+    "Monsters/Void/CosmicWeaver": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "gravity_net"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#9c7dc4",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "void",
+        "color": "#a685d4",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.48,
+        -0.42
+      ],
+      "v6": {
+        "weight_class": "caster",
+        "attack_frames": 8,
+        "fps": 11.0,
+        "contacts": {
+          "attack": 3,
+          "gravity_net": 3
+        },
+        "smear_frames": {
+          "attack": [
+            3,
+            3
+          ],
+          "gravity_net": [
+            3,
+            3
+          ]
+        }
+      }
+    },
+    "Monsters/Void/RiftColossus": {
+      "archetype": "tank_guard",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "rift_open"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#ab9abe",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.78,
+        "brake_squash": 1.24,
+        "turn_snap": 0.85
+      },
+      "windup": {
+        "style": "void",
+        "color": "#a685d4",
+        "tremor": 1.25
+      },
+      "weapon_socket": [
+        0.34,
+        -0.62
+      ],
+      "v6": {
+        "weight_class": "titan",
+        "attack_frames": 10,
+        "fps": 10.5,
+        "contacts": {
+          "attack": 5,
+          "attack2": 5
+        },
+        "smear_frames": {
+          "attack": [
+            4,
+            5
+          ],
+          "attack2": [
+            4,
+            5
+          ]
+        }
+      }
+    },
+    "Monsters/Void/RiftStalker": {
+      "archetype": "assassin_dash",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "roll",
+        "skill": ""
+      },
+      "afterimage": {
+        "enabled": true,
+        "on_swing": true,
+        "on_dash": true,
+        "heavy_only": false,
+        "tint": "#b7a1d0",
+        "count": 3
+      },
+      "locomotion": {
+        "lean": 1.22,
+        "brake_squash": 0.92,
+        "turn_snap": 1.18
+      },
+      "windup": {
+        "style": "void",
+        "color": "#b7a1d0",
+        "tremor": 0.75
+      },
+      "weapon_socket": [
+        0.42,
+        -0.44
+      ],
+      "v6": {
+        "weight_class": "agile",
+        "attack_frames": 8,
+        "fps": 13.0,
+        "contacts": {
+          "attack1": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack1": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Monsters/Void/Trickster": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "opening"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#b6a2c2",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "void",
+        "color": "#a685d4",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.32,
+        -0.52
+      ]
+    },
+    "Monsters/Void/VoidBehemoth": {
+      "archetype": "tank_guard",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "blackhole"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#9687af",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.78,
+        "brake_squash": 1.24,
+        "turn_snap": 0.85
+      },
+      "windup": {
+        "style": "void",
+        "color": "#a685d4",
+        "tremor": 1.25
+      },
+      "weapon_socket": [
+        0.36,
+        -0.58
+      ],
+      "v6": {
+        "weight_class": "titan",
+        "attack_frames": 10,
+        "fps": 10.5,
+        "contacts": {
+          "attack": 5,
+          "attack2": 5
+        },
+        "smear_frames": {
+          "attack": [
+            4,
+            5
+          ],
+          "attack2": [
+            4,
+            5
+          ]
+        }
+      }
+    },
+    "Monsters/Void/VoidLarva": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "hit",
+        "guard": "",
+        "dash": "",
+        "skill": "infest"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#a58ab7",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "void",
+        "color": "#a685d4",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.48,
+        -0.41
+      ],
+      "v6": {
+        "weight_class": "agile",
+        "attack_frames": 8,
+        "fps": 13.0,
+        "contacts": {
+          "attack": 3,
+          "attack2": 3
+        },
+        "smear_frames": {
+          "attack": [
+            2,
+            3
+          ],
+          "attack2": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    "Monsters/Void/VoidMage": {
+      "archetype": "caster_ranged",
+      "clips": {
+        "hit": "",
+        "guard": "",
+        "dash": "",
+        "skill": "poison"
+      },
+      "afterimage": {
+        "enabled": false,
+        "on_swing": false,
+        "on_dash": false,
+        "heavy_only": false,
+        "tint": "#9c7dc4",
+        "count": 2
+      },
+      "locomotion": {
+        "lean": 0.88,
+        "brake_squash": 0.88,
+        "turn_snap": 0.95
+      },
+      "windup": {
+        "style": "void",
+        "color": "#a685d4",
+        "tremor": 0.85
+      },
+      "weapon_socket": [
+        0.44,
+        -0.58
+      ]
+    }
+  }
+}

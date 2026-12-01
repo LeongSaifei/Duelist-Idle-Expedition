@@ -43,6 +43,10 @@ const KIND_COOLDOWN_MS := {
 	"blade_hit": 55,
 	"arrow_hit": 55,
 	"heavy_hit": 95,
+	"heavy_sub": 120,
+	"parry_clang": 85,
+	"guard_block": 85,
+	"shell_deflect": 85,
 	"fireball_boom": 130,
 	"unit_down": 110,
 	"wave_drum": 240,
@@ -285,7 +289,7 @@ const KNOWN_KINDS := [
 	"porcelain_tap", "silk_rustle", "sand_pour", "incense_ignite", "pouch_cinch", "lamp_wick",
 	"shop_pick", "shop_place", "shop_scale_tip", "shop_coin_cascade", "shop_bell_brush", "shop_wrap_cloth", "shop_shortage_knock",
 	"stair_up", "stair_down", "lantern_sway", "hearth_crackle", "blade_ring", "incense_chime",
-	"blade_hit", "heavy_hit", "arrow_hit", "fireball_boom",
+	"blade_hit", "heavy_hit", "heavy_sub", "parry_clang", "guard_block", "shell_deflect", "arrow_hit", "fireball_boom",
 	"unit_down", "wave_drum", "victory_stamp", "defeat_drum",
 	"taiko_war_drum", "hanko_stamp", "flask_cork", "clapper_pause",
 	"gong_warn", "gong_retreat", "hourglass_flip", "banner_flutter",
@@ -301,6 +305,8 @@ var _last_ordinary_release_by_side := {}
 var _battle_window: Array[int] = []
 var _background_window: Array[int] = []
 var _recent_impacts: Array[int] = []
+var _impact_combo := 0
+var _last_impact_ms := -10000
 var _mix_busy_until := 0
 var _claim_streak := 0
 var _last_claim_ms := -10000
@@ -395,6 +401,22 @@ static func _build_slip_slide() -> AudioStreamWAV:
 
 static func _build_seal_dip() -> AudioStreamWAV:
 	return UiAudioSynth._build_seal_dip()
+
+
+static func _build_parry_clang() -> AudioStreamWAV:
+	return BattleSfx._build_parry_clang()
+
+
+static func _build_guard_block() -> AudioStreamWAV:
+	return BattleSfx._build_guard_block()
+
+
+static func _build_shell_deflect() -> AudioStreamWAV:
+	return BattleSfx._build_shell_deflect()
+
+
+static func _build_heavy_sub() -> AudioStreamWAV:
+	return BattleSfx._build_heavy_sub()
 
 
 static func _side_sample(source: AudioStreamWAV, side: int) -> AudioStreamWAV:
@@ -570,9 +592,14 @@ func battle_mix_busy() -> bool:
 
 
 func _observe_impact(kind: String, now: int) -> void:
+	var custom_impact := kind.begins_with("actor:") and kind.get_slice(":", 2).begins_with("impact_")
+	if not custom_impact and kind not in LIGHT_IMPACTS and kind not in HEAVY_IMPACTS and kind not in SPECIAL_IMPACTS and kind != "fireball_boom":
+		return
 	var busy_until := BattleSfx.observe_impact(_recent_impacts, kind, now)
 	if busy_until > 0:
 		_mix_busy_until = busy_until
+	_impact_combo = mini(8, _impact_combo + 1) if (now - _last_impact_ms <= 2200) else 0
+	_last_impact_ms = now
 
 
 func _can_admit_battle(priority: int, now: int) -> bool:
@@ -677,6 +704,9 @@ func play(kind: String, volume_db := -16.0, bus := AudioService.BUS_UI, side := 
 		player.pitch_scale = randf_range(0.955, 1.045)
 	elif kind in ["shop_scale_tip", "shop_bell_brush", "lucky_bell"]:
 		player.pitch_scale = randf_range(0.985, 1.018)
+	elif sfx and (kind in LIGHT_IMPACTS or kind in SPECIAL_IMPACTS or kind in HEAVY_IMPACTS):
+		var tension := 1.0 + minf(0.055, float(_impact_combo) * 0.007)
+		player.pitch_scale = randf_range(0.975, 1.025) * (1.0 if kind == "heavy_sub" else tension)
 	else:
 		player.pitch_scale = randf_range(0.97, 1.03)
 	player.play()

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://hx6b3v6xjsch"
+path="res://.godot/imported/007.png-e02f59c522d572d9fffb366c453004c1.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Cannoneer/Attack2/007.png"
+dest_files=["res://.godot/imported/007.png-e02f59c522d572d9fffb366c453004c1.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -44,6 +44,9 @@ var visible_bounds := Rect2()
 @export var max_display_size := Vector2.ZERO
 ## Portraits share a category-wide ruler; compact cards may fit individually.
 @export var preserve_relative_size := true
+## Deterministic idle phase desync prevents multi-actor stages from breathing in robotic lockstep.
+@export var desync_idle := true
+@export var phase_salt := ""
 var _finished := false
 
 func _init() -> void:
@@ -79,6 +82,12 @@ func play_action(value: StringName) -> void:
 	visible_bounds = library.bounds(visual_id, action)
 	actor.stop()
 	actor.play(action)
+	if desync_idle and motion_enabled and action == &"idle" and actor.sprite_frames.get_animation_loop(action):
+		var count := actor.sprite_frames.get_frame_count(action)
+		if count > 1:
+			var key := visual_id if phase_salt.is_empty() else (visual_id + ":" + phase_salt)
+			var h: int = absi(key.hash())
+			actor.set_frame_and_progress(h % count, float((h / count) % 10) * 0.1)
 	arrange()
 	sync_playback()
 

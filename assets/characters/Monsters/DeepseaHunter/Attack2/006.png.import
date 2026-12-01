@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b3ms1u061rsdx"
+path="res://.godot/imported/006.png-49a64ce2d23f70fbc23dcf7b904c3449.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/DeepseaHunter/Attack2/006.png"
+dest_files=["res://.godot/imported/006.png-49a64ce2d23f70fbc23dcf7b904c3449.res"]
+
+[params]
+
+process/fix_alpha_border=true

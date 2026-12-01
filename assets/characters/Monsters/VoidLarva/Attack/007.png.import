@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bebit3iefxm3f"
+path="res://.godot/imported/007.png-5e28d4cc964ebb66e3c29e1d19527a6f.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/VoidLarva/Attack/007.png"
+dest_files=["res://.godot/imported/007.png-5e28d4cc964ebb66e3c29e1d19527a6f.res"]
+
+[params]
+
+process/fix_alpha_border=true

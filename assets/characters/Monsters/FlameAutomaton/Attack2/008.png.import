@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://c2twtojckheg4"
+path="res://.godot/imported/008.png-d66913ba68535624aff7a02d993501dd.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/FlameAutomaton/Attack2/008.png"
+dest_files=["res://.godot/imported/008.png-d66913ba68535624aff7a02d993501dd.res"]
+
+[params]
+
+process/fix_alpha_border=true

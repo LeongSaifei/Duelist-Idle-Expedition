@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://chcwahkjyu8uo"
+path="res://.godot/imported/006.png-3cc2ba5bc2342920879599a24a94e332.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/AbyssTentacle/Attack2/006.png"
+dest_files=["res://.godot/imported/006.png-3cc2ba5bc2342920879599a24a94e332.res"]
+
+[params]
+
+process/fix_alpha_border=true

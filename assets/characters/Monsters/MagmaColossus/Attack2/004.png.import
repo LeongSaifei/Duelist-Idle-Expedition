@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dydi2franl4km"
+path="res://.godot/imported/004.png-9c7792237777c9222a308632653f0c57.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/MagmaColossus/Attack2/004.png"
+dest_files=["res://.godot/imported/004.png-9c7792237777c9222a308632653f0c57.res"]
+
+[params]
+
+process/fix_alpha_border=true

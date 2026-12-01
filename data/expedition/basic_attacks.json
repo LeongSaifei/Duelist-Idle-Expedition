@@ -1,102 +1,394 @@
 {
-  "Humans/Knight/Bulwark": {"attack1": 2, "attack2": 2, "attack3": 3},
-  "Humans/Knight/Guardian": {"attack1": 2, "attack2": 2},
-  "Humans/Knight/Crusader": {"attack1": 2, "attack2": 2},
-  "Humans/Knight/Cavalry": {"attack": 4},
-  "Humans/Samurai/Blademaster": {"attack1": 4, "attack2": 4},
-  "Humans/Samurai/SwordSaint": {"attack1": 4, "attack2": 3, "attack3": 6},
-  "Humans/Monk/IronFist": {"attack1": 2, "attack2": 2},
-  "Humans/Monk/DrunkenFist": {"attack1": 2, "attack2": 2},
-  "Humans/Ranger/Marksman": {"attack": 2},
-  "Humans/Ranger/Sharpshooter": {"attack": 2},
-  "Humans/Ranger/Windrunner": {"attack1": 2, "attack2": 2},
-  "Humans/Ranger/Ballista": {"attack": 2},
-  "Humans/Ranger/Cannoneer": {"attack": 2},
-  "Humans/Ranger/Falconer": {"attack": 2, "attack_bow": 2},
-  "Humans/Ranger/Trapper": {"attack": 2},
-  "Humans/Ranger/Skirmisher": {"attack3": 2},
-  "Humans/Alchemist/Bapper": {"attack": 2},
-  "Humans/Knight/Paladin": {"attack1": 3, "attack2": 3},
-  "Humans/Knight/Inquisitor": {"attack": 2},
-  "Humans/Knight/Banneret": {"attack1": 2},
-  "Humans/Monk/ZenMaster": {"attack": 2},
-  "Humans/Warlock/Chronomancer": {"attack": 2},
-  "Humans/Warlock/Archon": {"attack": 2},
-  "Humans/Alchemist/PlagueDoctor": {"attack": 2},
-  "Humans/Alchemist/MadChemist": {"attack": 2},
-  "Humans/Warlock/Sorcerer": {"attack1": 4, "attack2": 5},
-  "Humans/Warlock/Pyromancer": {"attack": 2},
-  "Humans/Warlock/Warlock": {"attack": 1},
-  "Humans/Warlock/Evoker": {"attack": 8},
-  "Humans/Warlock/Necromancer": {"attack1": 3, "attack2": 4},
-  "Humans/Warlock/Electromancer": {"attack": 2},
-  "Humans/Alchemist/Pyromaniac": {"attack": 2, "fire_wave": 2},
-  "Humans/Alchemist/Toxicologist": {"attack": 2, "toss": 2},
-  "Humans/Assassin/Assassin": {"attack1": 2, "attack2": 2},
-  "Humans/Assassin/Duelist": {"attack1": 2, "attack2": 2},
-  "Humans/Assassin/Shinobi": {"attack1": 2},
-  "Humans/Assassin/Rogue": {"attack3": 2},
-  "Humans/Assassin/ShadowBlade": {"attack1": 2, "attack2": 2},
-  "Humans/Assassin/Nightstalker": {"attack1": 2, "attack2": 2},
-  "Humans/Assassin/PhantomThief": {"attack": 2},
-  "Humans/Assassin/Poisoner": {"attack": 2},
-  "Humans/Monk/WindDancer": {"attack": 2},
-  "Humans/Knight/Commander": {"attack1": 3, "attack2": 3},
-  "Humans/Samurai/Warlord": {"attack1": 2, "attack2": 2, "attack3": 2},
-  "Humans/Samurai/Kensei": {"attack1": 2, "attack2": 2},
-  "Humans/Samurai/Berserker": {"attack1": 4, "attack2": 2, "attack3": 4},
-  "Humans/Samurai/Executioner": {"attack1": 2, "attack2": 2, "attack3": 2, "attack4": 2},
-  "Humans/Samurai/Spellblade": {"attack1": 2, "attack2": 2},
-  "Humans/Samurai/Ronin": {"attack1": 2, "attack2": 2},
-  "Humans/Monk/TigerClaw": {"attack1": 2, "attack2": 2},
-  "Monsters/Swamp/Bomber": {"attack": 8},
-  "Monsters/Swamp/Divider": {"attack": 9},
-  "Monsters/Swamp/Infiltrator": {"attack": 7},
-  "Monsters/Swamp/Shaman": {"attack": 7},
-  "Monsters/Undead/BladeCaller": {"attack": 3},
-  "Monsters/Undead/Scout": {"attack": 8},
-  "Monsters/Void/VoidMage": {"attack": 3},
-  "Monsters/Void/Trickster": {"attack1": 13},
-  "Monsters/Void/Colossus": {"attack": 12},
-  "Monsters/Undead/Banshee": {"attack1": 2, "attack2": 2},
-  "Monsters/Undead/Abomination": {"attack1": 2, "attack2": 2},
-  "Monsters/Undead/DreadKnight": {"attack1": 2, "attack2": 2},
-  "Monsters/Void/RiftStalker": {"attack1": 2},
-  "Monsters/Void/AbyssTentacle": {"attack": 2},
-  "Monsters/Void/AstralDevourer": {"attack": 2},
-  "Monsters/Swamp/Basilisk": {"attack": 2},
-  "Monsters/Swamp/BogHag": {"attack": 2, "spore": 2},
-  "Monsters/Undead/Lich": {"attack": 2, "frost_cast": 2},
-  "Monsters/Undead/BoneReaper": {"attack1": 2},
-  "Monsters/Undead/GraveDigger": {"attack": 2},
-  "Monsters/Void/CosmicWeaver": {"attack": 2, "gravity_net": 2},
-  "Monsters/Void/VoidLarva": {"attack": 2},
-  "Monsters/Void/RiftColossus": {"attack": 2},
-  "Monsters/Swamp/Hydra": {"attack": 2},
-  "Monsters/Swamp/FungalGiant": {"attack": 2},
-  "Monsters/Clockwork/SteamGoliath": {"attack": 2},
-  "Monsters/Clockwork/ClockworkSniper": {"attack": 2},
-  "Monsters/Clockwork/TeslaCore": {"attack": 2, "overload_pulse": 2},
-  "Monsters/Clockwork/SawbladeScamp": {"attack": 2},
-  "Monsters/Abyssal/CrabBrute": {"attack": 2},
-  "Monsters/Abyssal/DrownedCaptain": {"attack": 2},
-  "Monsters/Abyssal/Siren": {"attack": 2, "charm_song": 2},
-  "Monsters/Abyssal/AnglerCultist": {"attack": 2},
-  "Monsters/Inferno/Hellhound": {"attack": 2},
-  "Monsters/Inferno/PitLord": {"attack": 2},
-  "Monsters/Swamp/MireFiend": {"attack": 2},
-  "Monsters/Undead/Wraith": {"attack": 2},
-  "Monsters/Void/VoidBehemoth": {"attack": 2},
-  "Monsters/Clockwork/GearProwler": {"attack": 2},
-  "Monsters/Clockwork/ClockworkKing": {"attack": 2},
-  "Monsters/Clockwork/FlameAutomaton": {"attack": 2},
-  "Monsters/Clockwork/ShieldDrone": {"attack": 2},
-  "Monsters/Abyssal/TideCaller": {"attack": 2, "wave": 2},
-  "Monsters/Abyssal/Krakenspawn": {"ink": 2},
-  "Monsters/Abyssal/DeepseaHunter": {"attack1": 2, "attack2": 2},
-  "Monsters/Abyssal/BarnacleGolem": {"attack": 2},
-  "Monsters/Inferno/FireImp": {"attack": 2},
-  "Monsters/Inferno/MagmaColossus": {"attack": 2},
-  "Monsters/Inferno/BrimstoneDemon": {"attack1": 2, "attack2": 2},
-  "Monsters/Inferno/FlameDancer": {"attack": 2}
+  "Humans/Knight/Bulwark": {
+    "attack1": 2,
+    "attack2": 2,
+    "attack3": 3
+  },
+  "Humans/Knight/Guardian": {
+    "attack1": 3,
+    "attack2": 3
+  },
+  "Humans/Knight/Crusader": {
+    "attack1": 3,
+    "attack2": 3
+  },
+  "Humans/Knight/Cavalry": {
+    "attack": 4
+  },
+  "Humans/Samurai/Blademaster": {
+    "attack1": 4,
+    "attack2": 4
+  },
+  "Humans/Samurai/SwordSaint": {
+    "attack1": 4,
+    "attack2": 3,
+    "attack3": 6
+  },
+  "Humans/Monk/IronFist": {
+    "attack1": 3,
+    "attack2": 3
+  },
+  "Humans/Monk/DrunkenFist": {
+    "attack1": 3,
+    "attack2": 3
+  },
+  "Humans/Ranger/Marksman": {
+    "attack": 2
+  },
+  "Humans/Ranger/Sharpshooter": {
+    "attack": 3,
+    "attack2": 3
+  },
+  "Humans/Ranger/Windrunner": {
+    "attack1": 3,
+    "attack2": 3
+  },
+  "Humans/Ranger/Ballista": {
+    "attack": 3,
+    "attack2": 3
+  },
+  "Humans/Ranger/Cannoneer": {
+    "attack": 5,
+    "attack2": 5
+  },
+  "Humans/Ranger/Falconer": {
+    "attack": 3,
+    "attack_bow": 3
+  },
+  "Humans/Ranger/Trapper": {
+    "attack": 3,
+    "attack2": 3
+  },
+  "Humans/Ranger/Skirmisher": {
+    "attack3": 2
+  },
+  "Humans/Alchemist/Bapper": {
+    "attack": 3,
+    "attack2": 3
+  },
+  "Humans/Knight/Paladin": {
+    "attack1": 3,
+    "attack2": 3
+  },
+  "Humans/Knight/Inquisitor": {
+    "attack": 3,
+    "attack2": 3
+  },
+  "Humans/Knight/Banneret": {
+    "attack1": 3,
+    "attack2": 3
+  },
+  "Humans/Monk/ZenMaster": {
+    "attack": 3,
+    "attack2": 3
+  },
+  "Humans/Warlock/Chronomancer": {
+    "attack": 3,
+    "attack2": 3
+  },
+  "Humans/Warlock/Archon": {
+    "attack": 3,
+    "attack2": 3
+  },
+  "Humans/Alchemist/PlagueDoctor": {
+    "attack": 3,
+    "attack2": 3
+  },
+  "Humans/Alchemist/MadChemist": {
+    "attack": 3,
+    "attack2": 3
+  },
+  "Humans/Warlock/Sorcerer": {
+    "attack1": 4,
+    "attack2": 5
+  },
+  "Humans/Warlock/Pyromancer": {
+    "attack": 3,
+    "attack2": 3
+  },
+  "Humans/Warlock/Warlock": {
+    "attack": 1
+  },
+  "Humans/Warlock/Evoker": {
+    "attack": 8
+  },
+  "Humans/Warlock/Necromancer": {
+    "attack1": 3,
+    "attack2": 4
+  },
+  "Humans/Warlock/Electromancer": {
+    "attack": 3,
+    "attack2": 3
+  },
+  "Humans/Alchemist/Pyromaniac": {
+    "attack": 3,
+    "fire_wave": 3
+  },
+  "Humans/Alchemist/Toxicologist": {
+    "attack": 3,
+    "toss": 3
+  },
+  "Humans/Assassin/Assassin": {
+    "attack1": 2,
+    "attack2": 2
+  },
+  "Humans/Assassin/Duelist": {
+    "attack1": 3,
+    "attack2": 3
+  },
+  "Humans/Assassin/Shinobi": {
+    "attack1": 3,
+    "attack2": 3
+  },
+  "Humans/Assassin/Rogue": {
+    "attack3": 2
+  },
+  "Humans/Assassin/ShadowBlade": {
+    "attack1": 3,
+    "attack2": 3
+  },
+  "Humans/Assassin/Nightstalker": {
+    "attack1": 3,
+    "attack2": 3
+  },
+  "Humans/Assassin/PhantomThief": {
+    "attack": 3,
+    "attack2": 3
+  },
+  "Humans/Assassin/Poisoner": {
+    "attack": 3,
+    "attack2": 3
+  },
+  "Humans/Monk/WindDancer": {
+    "attack": 3,
+    "attack2": 3
+  },
+  "Humans/Knight/Commander": {
+    "attack1": 3,
+    "attack2": 3
+  },
+  "Humans/Samurai/Warlord": {
+    "attack1": 2,
+    "attack2": 2,
+    "attack3": 2
+  },
+  "Humans/Samurai/Kensei": {
+    "attack1": 3,
+    "attack2": 3
+  },
+  "Humans/Samurai/Berserker": {
+    "attack1": 4,
+    "attack2": 2,
+    "attack3": 4
+  },
+  "Humans/Samurai/Executioner": {
+    "attack1": 2,
+    "attack2": 2,
+    "attack3": 2,
+    "attack4": 2
+  },
+  "Humans/Samurai/Spellblade": {
+    "attack1": 3,
+    "attack2": 3
+  },
+  "Humans/Samurai/Ronin": {
+    "attack1": 3,
+    "attack2": 3
+  },
+  "Humans/Monk/TigerClaw": {
+    "attack1": 3,
+    "attack2": 3
+  },
+  "Monsters/Swamp/Bomber": {
+    "attack": 8
+  },
+  "Monsters/Swamp/Divider": {
+    "attack": 9
+  },
+  "Monsters/Swamp/Infiltrator": {
+    "attack": 7
+  },
+  "Monsters/Swamp/Shaman": {
+    "attack": 7
+  },
+  "Monsters/Undead/BladeCaller": {
+    "attack": 3
+  },
+  "Monsters/Undead/Scout": {
+    "attack": 8
+  },
+  "Monsters/Void/VoidMage": {
+    "attack": 3
+  },
+  "Monsters/Void/Trickster": {
+    "attack1": 13
+  },
+  "Monsters/Void/Colossus": {
+    "attack": 12
+  },
+  "Monsters/Undead/Banshee": {
+    "attack1": 3,
+    "attack2": 3
+  },
+  "Monsters/Undead/Abomination": {
+    "attack1": 5,
+    "attack2": 5
+  },
+  "Monsters/Undead/DreadKnight": {
+    "attack1": 5,
+    "attack2": 5
+  },
+  "Monsters/Void/RiftStalker": {
+    "attack1": 3,
+    "attack2": 3
+  },
+  "Monsters/Void/AbyssTentacle": {
+    "attack": 3,
+    "attack2": 3
+  },
+  "Monsters/Void/AstralDevourer": {
+    "attack": 5,
+    "attack2": 5
+  },
+  "Monsters/Swamp/Basilisk": {
+    "attack": 3,
+    "attack2": 3
+  },
+  "Monsters/Swamp/BogHag": {
+    "attack": 3,
+    "attack2": 3,
+    "spore": 2
+  },
+  "Monsters/Undead/Lich": {
+    "attack": 3,
+    "frost_cast": 3
+  },
+  "Monsters/Undead/BoneReaper": {
+    "attack1": 3,
+    "attack2": 3
+  },
+  "Monsters/Undead/GraveDigger": {
+    "attack": 3,
+    "attack2": 3
+  },
+  "Monsters/Void/CosmicWeaver": {
+    "attack": 3,
+    "gravity_net": 3
+  },
+  "Monsters/Void/VoidLarva": {
+    "attack": 3,
+    "attack2": 3
+  },
+  "Monsters/Void/RiftColossus": {
+    "attack": 5,
+    "attack2": 5
+  },
+  "Monsters/Swamp/Hydra": {
+    "attack": 5,
+    "attack2": 5
+  },
+  "Monsters/Swamp/FungalGiant": {
+    "attack": 5,
+    "attack2": 5
+  },
+  "Monsters/Clockwork/SteamGoliath": {
+    "attack": 5,
+    "attack2": 5
+  },
+  "Monsters/Clockwork/ClockworkSniper": {
+    "attack": 3,
+    "attack2": 3
+  },
+  "Monsters/Clockwork/TeslaCore": {
+    "attack": 3,
+    "overload_pulse": 3
+  },
+  "Monsters/Clockwork/SawbladeScamp": {
+    "attack": 3,
+    "attack2": 3
+  },
+  "Monsters/Abyssal/CrabBrute": {
+    "attack": 5,
+    "attack2": 5
+  },
+  "Monsters/Abyssal/DrownedCaptain": {
+    "attack": 3,
+    "attack2": 3
+  },
+  "Monsters/Abyssal/Siren": {
+    "attack": 3,
+    "charm_song": 3
+  },
+  "Monsters/Abyssal/AnglerCultist": {
+    "attack": 3,
+    "attack2": 3
+  },
+  "Monsters/Inferno/Hellhound": {
+    "attack": 3,
+    "attack2": 3
+  },
+  "Monsters/Inferno/PitLord": {
+    "attack": 5,
+    "attack2": 5
+  },
+  "Monsters/Swamp/MireFiend": {
+    "attack": 3,
+    "attack2": 3
+  },
+  "Monsters/Undead/Wraith": {
+    "attack": 3,
+    "attack2": 3
+  },
+  "Monsters/Void/VoidBehemoth": {
+    "attack": 5,
+    "attack2": 5
+  },
+  "Monsters/Clockwork/GearProwler": {
+    "attack": 3,
+    "attack2": 3
+  },
+  "Monsters/Clockwork/ClockworkKing": {
+    "attack": 5,
+    "attack2": 5
+  },
+  "Monsters/Clockwork/FlameAutomaton": {
+    "attack": 5,
+    "attack2": 5
+  },
+  "Monsters/Clockwork/ShieldDrone": {
+    "attack": 3,
+    "attack2": 3
+  },
+  "Monsters/Abyssal/TideCaller": {
+    "attack": 3,
+    "wave": 3
+  },
+  "Monsters/Abyssal/Krakenspawn": {
+    "ink": 3,
+    "attack2": 3
+  },
+  "Monsters/Abyssal/DeepseaHunter": {
+    "attack1": 3,
+    "attack2": 3
+  },
+  "Monsters/Abyssal/BarnacleGolem": {
+    "attack": 5,
+    "attack2": 5
+  },
+  "Monsters/Inferno/FireImp": {
+    "attack": 3,
+    "attack2": 3
+  },
+  "Monsters/Inferno/MagmaColossus": {
+    "attack": 5,
+    "attack2": 5
+  },
+  "Monsters/Inferno/BrimstoneDemon": {
+    "attack1": 3,
+    "attack2": 3
+  },
+  "Monsters/Inferno/FlameDancer": {
+    "attack": 3,
+    "attack2": 3
+  }
 }

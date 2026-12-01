@@ -2,6 +2,7 @@ shader_type canvas_item;
 render_mode unshaded;
 
 uniform float hit_flash : hint_range(0.0, 1.0) = 0.0;
+uniform vec4 hit_flash_color : source_color = vec4(1.0, .94, .82, 1.0);
 uniform vec4 spell_color : source_color = vec4(1., .65, .32, 1.);
 uniform float ember_rim : hint_range(0.0, 1.0) = 0.0;
 uniform vec2 impact_from = vec2(0.0);
@@ -21,12 +22,17 @@ float light_edge(vec2 direction, vec2 low, vec2 high) {
 
 
 uniform vec3 reaction_pose = vec3(0.0);
+uniform vec3 motion_pose = vec3(0.0);
+uniform float turn_squeeze = 1.0;
 
 void vertex() {
+	VERTEX.x *= turn_squeeze;
 	float lever = max(0.0, -VERTEX.y);
 	float shoulder = clamp(VERTEX.x, -lever * .8, lever * .8);
-	VERTEX.xy += reaction_pose.xy * lever;
-	VERTEX.y += reaction_pose.z * lever - reaction_pose.x * shoulder * .38;
+	vec2 combined_xy = reaction_pose.xy + motion_pose.xy;
+	float combined_z = reaction_pose.z + motion_pose.z;
+	VERTEX.xy += combined_xy * lever;
+	VERTEX.y += combined_z * lever - combined_xy.x * shoulder * .38;
 }
 
 void fragment() {
@@ -94,5 +100,5 @@ void fragment() {
 	ink += min(reflected, vec3(.52)) * body;
 	// Preserve dark ink silhouette lines slightly during hit flash so strikes feel crisp, not washed out.
 	float flash_weight = hit_flash * (.16 + .76 * contact) * smoothstep(.03, .22, value + .12);
-	COLOR.rgb = mix(ink, vec3(1.0, .94, .82), flash_weight);
+	COLOR.rgb = mix(ink, hit_flash_color.rgb, flash_weight);
 }

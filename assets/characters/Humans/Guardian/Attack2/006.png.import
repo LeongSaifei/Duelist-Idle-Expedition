@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://57227rt0qjof"
+path="res://.godot/imported/006.png-e7e30d98078549eb10ad5c5c76df9d6e.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Guardian/Attack2/006.png"
+dest_files=["res://.godot/imported/006.png-e7e30d98078549eb10ad5c5c76df9d6e.res"]
+
+[params]
+
+process/fix_alpha_border=true

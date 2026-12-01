@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cc2sw66jas3vk"
+path="res://.godot/imported/002.png-1f20cb3d4446d9194d7cce629ed3a05b.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/MireFiend/Attack2/002.png"
+dest_files=["res://.godot/imported/002.png-1f20cb3d4446d9194d7cce629ed3a05b.res"]
+
+[params]
+
+process/fix_alpha_border=true

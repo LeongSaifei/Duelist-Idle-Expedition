@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://8ogjnrmr8cki"
+path="res://.godot/imported/005.png-5e731e86484f34338c75f88fd0db9f79.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/VoidBehemoth/Attack2/005.png"
+dest_files=["res://.godot/imported/005.png-5e731e86484f34338c75f88fd0db9f79.res"]
+
+[params]
+
+process/fix_alpha_border=true

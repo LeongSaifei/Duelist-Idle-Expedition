@@ -4,15 +4,15 @@ extends RefCounted
 const Foley := preload("res://scripts/views/shared/procedural_foley.gd")
 const SAMPLE_RATE := 22050
 const BATTLE_REPORT_CUES := ["timeout_warning", "mutual_stamp", "timeout_drum", "wipe_drum", "battle_start", "battle_pause", "battle_resume", "taiko_war_drum", "blade_unsheathe", "gong_retreat"]
-const SPECIAL_IMPACTS := ["bolt_impact", "ice_impact", "ember_impact"]
+const SPECIAL_IMPACTS := ["bolt_impact", "ice_impact", "ember_impact", "parry_clang", "guard_block", "shell_deflect"]
 const LIGHT_IMPACTS := ["blade_hit", "arrow_hit", "armor_hit"]
-const HEAVY_IMPACTS := ["heavy_hit", "boss_impact"]
+const HEAVY_IMPACTS := ["heavy_hit", "boss_impact", "heavy_sub"]
 const CRITICAL_CUES := ["battle_start", "boss_windup", "ally_down", "boss_down", "timeout_warning", "wave_drum"]
 const SETTLEMENT_CUES := ["victory_stamp", "mutual_stamp", "timeout_drum", "wipe_drum", "defeat_drum"]
 const EXTRA_EXPEDITION_BATTLE_CUES := [
 	"ground_puff", "boss_impact", "blade_sweep", "bow_release", "flame_cast",
 	"armor_hit", "boss_windup", "ally_down", "boss_down", "blade_hit", "arrow_hit",
-	"heavy_hit", "fireball_boom", "unit_down", "wave_drum", "victory_stamp", "defeat_drum",
+	"heavy_hit", "heavy_sub", "fireball_boom", "unit_down", "wave_drum", "victory_stamp", "defeat_drum",
 ]
 const CUE_WINDOW_MS := 240
 const BATTLE_CUE_LIMIT := 5
@@ -85,11 +85,25 @@ static func build_cue(kind: String) -> AudioStreamWAV:
 		"wave_drum": return _build_wave_drum()
 		"victory_stamp": return _build_victory_stamp()
 		"defeat_drum": return _build_defeat_drum()
+		"parry_clang": return _build_parry_clang()
+		"guard_block": return _build_guard_block()
+		"shell_deflect": return _build_shell_deflect()
+		"heavy_sub": return _build_heavy_sub()
 	return null
 
 
 static func _make_wav(samples: PackedFloat32Array) -> AudioStreamWAV:
 	return Foley.make_wav(samples)
+
+
+static func _smooth_edges(samples: PackedFloat32Array) -> PackedFloat32Array:
+	var n := samples.size()
+	var fade := mini(44, n / 4)
+	for i in fade:
+		var k := float(i) / float(maxi(1, fade))
+		samples[i] *= k
+		samples[n - 1 - i] *= k
+	return samples
 
 
 ## Campaign taiko drum beat for wave start (220ms).
@@ -137,6 +151,53 @@ static func _build_defeat_drum() -> AudioStreamWAV:
 
 
 ## De-click micro fade-in/out (2ms) so procedural PCM streams never pop on playback edges.
+
+
+## Crisp steel-on-steel parry deflect clang with bright Japanese blade overtones (195ms).
+static func _build_parry_clang() -> AudioStreamWAV:
+	var mix := PackedFloat32Array()
+	mix.resize(int(SAMPLE_RATE * 0.195))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4129
+	Foley.add_filtered_noise(mix, 0, 0.036, "hp", 3600.0, 1650.0, 1.4, 0.001, 110.0, 0.56, rng, 0.06)
+	Foley.add_sub_thump(mix, 0, 0.065, 290.0, 125.0, 0.34, 48.0)
+	Foley.add_modal_bank(mix, roundi(0.002 * Foley.RATE), 0.19, 1240.0, [1.0, 1.82, 2.94, 4.38], [0.54, 0.34, 0.22, 0.12], [18.0, 28.0, 44.0, 72.0], 0.58, -0.04)
+	return _make_wav(_smooth_edges(mix))
+
+
+## Solid iron-bound shield block thud with damped steel rim ring (170ms).
+static func _build_guard_block() -> AudioStreamWAV:
+	var mix := PackedFloat32Array()
+	mix.resize(int(SAMPLE_RATE * 0.170))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4231
+	Foley.add_sub_thump(mix, 0, 0.11, 185.0, 64.0, 0.68, 30.0)
+	Foley.add_filtered_noise(mix, 0, 0.045, "bp", 2200.0, 820.0, 1.3, 0.001, 88.0, 0.50, rng, 0.04)
+	Foley.add_modal_bank(mix, roundi(0.003 * Foley.RATE), 0.16, 690.0, [1.0, 1.56, 2.42, 3.68], [0.50, 0.30, 0.18, 0.10], [24.0, 38.0, 62.0, 96.0], 0.52, 0.04)
+	return _make_wav(_smooth_edges(mix))
+
+
+## Hard chitin / kinetic ward shield resonant bounce deflect (165ms).
+static func _build_shell_deflect() -> AudioStreamWAV:
+	var mix := PackedFloat32Array()
+	mix.resize(int(SAMPLE_RATE * 0.165))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4337
+	Foley.add_filtered_noise(mix, 0, 0.040, "hp", 3000.0, 1300.0, 1.5, 0.001, 95.0, 0.46, rng, 0.08)
+	Foley.add_modal_bank(mix, 0, 0.15, 980.0, [1.0, 2.18, 3.65], [0.52, 0.28, 0.14], [22.0, 40.0, 70.0], 0.54, -0.18)
+	Foley.add_sub_thump(mix, 0, 0.085, 225.0, 92.0, 0.44, 38.0)
+	return _make_wav(_smooth_edges(mix))
+
+
+## Clean low-end impact foundation layered under heavy/elemental strikes (155ms).
+static func _build_heavy_sub() -> AudioStreamWAV:
+	var mix := PackedFloat32Array()
+	mix.resize(int(SAMPLE_RATE * 0.155))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4441
+	Foley.add_sub_thump(mix, 0, 0.15, 142.0, 44.0, 0.72, 16.0)
+	Foley.add_filtered_noise(mix, 0, 0.055, "lp", 480.0, 160.0, 0.9, 0.002, 34.0, 0.36, rng)
+	return _make_wav(_smooth_edges(mix))
 
 
 ## Cache two subtle stereo positions on each source sample so eviction follows the mono sample.

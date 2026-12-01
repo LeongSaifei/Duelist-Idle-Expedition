@@ -11,6 +11,8 @@ const CombatLight := preload("res://scripts/views/expedition/expedition_combat_l
 const BattleAudio := preload("res://scripts/views/shared/ui_audio.gd")
 const VfxCanvas = preload("res://scripts/views/expedition/expedition_battle_vfx.gd")
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
+const ActorMotion = preload("res://scripts/views/expedition/expedition_actor_motion.gd")
+const ImpactPolish = preload("res://scripts/views/expedition/expedition_impact_polish.gd")
 const UnitCanvas = preload("res://scripts/views/expedition/expedition_unit_canvas.gd")
 const Grounding = preload("res://scripts/views/expedition/expedition_grounding.gd")
 const DeploymentPresenter = preload("res://scripts/views/expedition/expedition_deployment_presenter.gd")
@@ -142,6 +144,8 @@ func _sync_playback() -> void:
 	set_process(onscreen and not snapshot.is_empty() and not snapshot.get("paused", false))
 	if not onscreen:
 		_combat_light.clear()
+		_actor_motion.clear()
+		_impact_polish.clear()
 		_reactions.clear()
 		_recoil.clear()
 		_flash.clear()
@@ -176,6 +180,8 @@ func set_motion_enabled(value: bool) -> void:
 		_finisher_flash = 0.0
 		_recoil.clear()
 		_reactions.clear()
+		_actor_motion.on_motion_disabled(self)
+		_impact_polish.on_motion_disabled()
 		_hitstop_remaining = 0.0
 		_set_hitstop_pause(false)
 		_shake_amp = 0.0
@@ -604,6 +610,8 @@ var _recoil: Dictionary = {}
 var _reactions: Dictionary = {}
 var _combat_units: Dictionary = {}
 var _combat_light := CombatLight.new()
+var _actor_motion := ActorMotion.new()
+var _impact_polish := ImpactPolish.new()
 var _seen_combat_hits: Dictionary = {}
 
 var _step_cooldown: Dictionary = {}
@@ -708,6 +716,7 @@ func set_snapshot(value: Dictionary) -> void:
 		for actor in _sprites.values():
 			if actor is UnitCanvas.MovingSprite:
 				actor.previous_board_position = Vector2.INF
+				actor.reset_motion_timers()
 		_release_cues.clear()
 		_health_trails.clear()
 		_hit_marks.clear()
@@ -728,6 +737,8 @@ func set_snapshot(value: Dictionary) -> void:
 		_finisher_slowmo = 0.0
 		_recoil.clear()
 		_reactions.clear()
+		_actor_motion.clear()
+		_impact_polish.clear()
 		_hitstop_remaining = 0.0
 		_set_hitstop_pause(false)
 		_shake_amp = 0.0
@@ -866,7 +877,18 @@ func set_snapshot(value: Dictionary) -> void:
 						var radial: Vector2 = (unit.position - hit.position) * _cell_size()
 						var direction := radial.normalized() if radial.length_squared() > 0.01 else _hit_direction(hit)
 						var heavy: bool = recipient in hit.get("heavy_recipients", [])
+						var is_boss_src: bool = bool(_combat_units.get(hit.get("source_id", ""), {}).get("boss", false))
 						VfxCanvas.react(self, recipient, direction, heavy, art.get("contact", "blunt"))
+						var guard_clip := _actor_motion.on_hit(self, String(recipient), unit, heavy, direction)
+						var rec_foot: Vector2 = _grounded_position(unit.get("position", hit.position), unit.get("position", hit.position))
+						_impact_polish.register_hit(
+							self, String(recipient), rec_foot - Vector2(0.0, 0.32), rec_foot,
+							direction, direction, String(art.get("contact", "fire")),
+							art.get("pigment", Color("#edaa61")), heavy, is_boss_src, not guard_clip.is_empty(),
+							String(art.get("style", ""))
+						)
+						if not guard_clip.is_empty():
+							_play_guard_sound(guard_clip, unit.get("position", hit.position))
 						fresh_hits[recipient] = true
 				var previous: Dictionary = _spell_targets.get(recipient, {})
 				if life > float(previous.get("life", 0.0)):
@@ -914,14 +936,22 @@ func set_snapshot(value: Dictionary) -> void:
 						mark["contact"] = foot
 						VfxCanvas.spawn_ground_impact(self, foot, incoming, .25, false)
 					mark["approach"] = VfxCanvas.projectile_approach(self, hit, contact, incoming)
-				_play_impact(hit, _combat_units, damage_by_contact.get(_impact_contact(hit), {}), mark.get("art", {}), String(mark.get("melee_effect", "")))
-				VfxCanvas.react(self, target, incoming, bool(hit.get("heavy", false)), mark.material, cut)
+				var hit_heavy := bool(hit.get("heavy", false))
+				var is_boss_src := bool(_combat_units.get(hit.get("source_id", ""), {}).get("boss", false))
+				VfxCanvas.react(self, target, incoming, hit_heavy, mark.material, cut)
+				var guard_clip := _actor_motion.on_hit(self, target, _combat_units.get(target, {}), hit_heavy, incoming)
+				_play_impact(hit, _combat_units, damage_by_contact.get(_impact_contact(hit), {}), mark.get("art", {}), String(mark.get("melee_effect", "")), guard_clip)
 				var tint := VfxCanvas.contact_color(mark.material, Color("#d4e7e9") if cool else Color("#ffe6b5"))
+				var art: Dictionary = mark.get("art", {})
+				_impact_polish.register_hit(
+					self, target, contact, foot, incoming, cut,
+					String(mark.material), mark.get("pigment", art.get("pigment", tint)),
+					hit_heavy, is_boss_src, not guard_clip.is_empty(), String(art.get("style", ""))
+				)
 				if hkind == "melee":
 					_combat_light.melee_impact(key, hit, String(mark.get("melee_effect", "")), mark.get("pigment", tint), Vector2(contact.x, foot.y), maxf(0.0, foot.y - contact.y))
 				else:
 					_combat_light.impact(key, hit, mark.get("art", {}), Vector2(contact.x, foot.y), maxf(0.0, foot.y - contact.y))
-				var art: Dictionary = mark.get("art", {})
 				var scatter := cut if hkind == "melee" and mark.material in ["blade", "claw"] else incoming
 				VfxCanvas.spawn_impact(self, hit, contact, scatter,
 					mark.get("pigment", art.get("pigment", tint)), VfxCanvas.contact_shape(mark.material))
@@ -965,9 +995,21 @@ func _impact_contact(event: Dictionary) -> String:
 	return "%s/%s/%d" % [event.get("source_id", ""), event.get("target_id", ""), int(event.get("release_tick", -1))]
 
 
-func _play_impact(hit: Dictionary, units: Dictionary, damage: Dictionary, art: Dictionary, melee_effect := "") -> void:
+func _play_guard_sound(guard_clip: String, position: Vector2) -> void:
+	var cue := "guard_block"
+	if guard_clip == "parry":
+		cue = "parry_clang"
+	elif guard_clip in ["shell_guard", "shield"]:
+		cue = "shell_deflect"
+	_play_combat_sound(cue, -17.5, position)
+
+
+func _play_impact(hit: Dictionary, units: Dictionary, damage: Dictionary, art: Dictionary, melee_effect := "", guard_clip := "") -> void:
 	var target: Dictionary = units.get(hit.get("target_id", ""), {})
 	var source: Dictionary = units.get(hit.get("source_id", ""), {})
+	if not guard_clip.is_empty():
+		_play_guard_sound(guard_clip, target.get("position", hit.get("position", Vector2.INF)))
+		return
 	var melee: bool = hit.get("kind", "melee") == "melee"
 	var armored: bool = target.get("class_id") == "tank"
 	var ordinary := ("armor_hit" if armored else "blade_hit") if melee else "arrow_hit"
@@ -990,11 +1032,14 @@ func _play_impact(hit: Dictionary, units: Dictionary, damage: Dictionary, art: D
 	var db := -19.5 if melee else -20.5
 	var fraction := float(damage.get("amount", 0.0)) / maxf(1.0, float(target.get("max_hp", 100.0)))
 	var heavy := bool(hit.get("heavy", false)) or bool(damage.get("lethal", false)) or fraction >= (0.055 if target.get("boss", false) else 0.24)
+	var hit_pos: Vector2 = target.get("position", hit.get("position", Vector2.INF))
 	if heavy:
 		if cue == ordinary and cue in ["blade_hit", "armor_hit", "arrow_hit"]:
 			cue = "boss_impact" if source.get("boss", false) else "heavy_hit"
 		db = -15.0 if source.get("boss", false) else -16.5
-	_play_combat_sound(cue, db, target.get("position", hit.get("position", Vector2.INF)))
+		if cue not in ["heavy_hit", "boss_impact", "fireball_boom"]:
+			_play_combat_sound("heavy_sub", -20.5 if source.get("boss", false) else -22.0, hit_pos)
+	_play_combat_sound(cue, db, hit_pos)
 
 
 func _flush_combat_cues() -> void:
@@ -1171,7 +1216,9 @@ func _process(delta: float) -> void:
 		_hitstop_remaining = maxf(0.0, _hitstop_remaining - delta)
 		if _hitstop_remaining <= 0.0:
 			_set_hitstop_pause(false)
+			_impact_polish.clear_hitstop_jitter()
 		else:
+			_impact_polish.advance_hitstop_frame(delta)
 			_update_combat_camera(delta)
 			_update_impact_shake(delta)
 			_update_combat_lighting(delta)
@@ -1218,6 +1265,8 @@ func _process(delta: float) -> void:
 		reaction.age = float(reaction.age) + delta
 		if reaction.age >= reaction.duration:
 			_reactions.erase(id)
+	_actor_motion.advance(self, delta)
+	_impact_polish.advance(delta)
 	for trail in _health_trails.values():
 		trail.hit_time=maxf(0.0,float(trail.hit_time)-delta)
 		trail.hold=maxf(0.0,float(trail.hold)-delta)
@@ -1289,9 +1338,9 @@ func _process(delta: float) -> void:
 func _update_impact_shake(delta: float) -> void:
 	if _motion_enabled and not _panning and _shake_amp > 0.12:
 		_shake_amp = maxf(0.0, _shake_amp - delta * 18.0)
-		_shake_phase += delta * 54.0
-		var along := _shake_direction * sin(_shake_phase)
-		var across := _shake_direction.orthogonal() * sin(_shake_phase * .83) * .28
+		_shake_phase += delta * 56.0
+		var along := _shake_direction * (sin(_shake_phase) * 0.78 + sin(_shake_phase * 2.13) * 0.22)
+		var across := _shake_direction.orthogonal() * (sin(_shake_phase * .79 + 0.9) * .30)
 		_shake_offset = ((along + across) * _shake_amp).round()
 	else:
 		_shake_amp = 0.0
@@ -1343,6 +1392,8 @@ func clear() -> void:
 	_combat_depth = false
 	_foreground_plan = {}
 	_combat_units.clear()
+	_actor_motion.clear()
+	_impact_polish.clear()
 	_seen_combat_hits.clear()
 	snapshot = {}
 	_update_combat_lighting(0.0)
@@ -1580,9 +1631,13 @@ func _draw_wave_pause(cell: Vector2) -> void:
 func _apply_world_shake() -> void:
 	if _panning:
 		_shake_offset = Vector2.ZERO
+	var z := 1.0 + (_impact_polish.zoom_punch if (_motion_enabled and not _panning) else 0.0)
+	var zoom_shift := size * 0.5 * (1.0 - z)
+	var world_pos := _shake_offset + zoom_shift
 	for layer: Node2D in [_effects, _actors, _foreground, _overlay]:
 		if is_instance_valid(layer):
-			layer.position = _shake_offset
+			layer.scale = Vector2.ONE * z
+			layer.position = world_pos
 
 
 func _draw_combat_foreground(canvas: CanvasItem) -> void:
@@ -1618,9 +1673,12 @@ func _draw() -> void:
 	if not _settlement_actors_hidden:
 		_draw_arrivals(cell)
 		draw_set_transform(_shake_offset)
+		_impact_polish.draw_ground_scars(self, cell)
 		_draw_ground_impacts(cell)
 		_draw_step_dust(cell)
 		_draw_unit_shadows(cell)
+		_impact_polish.draw_midground_accents(self, cell)
+		_actor_motion.draw_ground_layer(self, cell)
 		draw_set_transform(_shake_offset)
 		_draw_unit_focus(cell)
 		_draw_hover_movement_path(cell)

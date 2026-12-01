@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dqrieah6mwo8d"
+path="res://.godot/imported/007.png-46cc29f67731589f6e4c88e7d1c48391.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Nightstalker/Attack1/007.png"
+dest_files=["res://.godot/imported/007.png-46cc29f67731589f6e4c88e7d1c48391.res"]
+
+[params]
+
+process/fix_alpha_border=true

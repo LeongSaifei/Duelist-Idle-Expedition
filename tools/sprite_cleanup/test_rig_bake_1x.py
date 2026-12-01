@@ -173,6 +173,45 @@ class TestRigBake1x(unittest.TestCase):
                 a = np.asarray(f)
                 self.assertTrue(np.all((a[:, :, 3] == 0) | (a[:, :, 3] == 255)))
 
+    def test_option_c_v6_smear_and_weight_classed_budgets(self):
+        base = _make_synthetic_warrior()
+        rig, _, _ = rb.auto_segment_humanoid(base, floating=False)
+        base_im = Image.fromarray(base, "RGBA")
+        cases = [
+            ("agile", "blade_horizontal", 8, 3, 13.0),
+            ("martial", "blade_overhead", 8, 3, 11.5),
+            ("martial", "blade_uppercut", 8, 3, 11.5),
+            ("martial", "spear_thrust", 8, 3, 11.5),
+            ("caster", "breath_stream", 8, 3, 11.0),
+            ("precision", "ranged_bow", 8, 3, 11.5),
+            ("precision", "ranged_gun", 8, 3, 11.5),
+            ("precision", "laser_pulse", 8, 3, 11.5),
+            ("agile", "saw_sparks", 8, 3, 13.0),
+            ("titan", "heavy_slam", 10, 5, 10.5),
+            ("titan", "monster_bite", 10, 5, 10.5),
+            ("agile", "claw_rake", 8, 3, 13.0),
+        ]
+        for wc, arch, exp_n, exp_cf, exp_fps in cases:
+            frames, durs, fps, cf = rb.bake_v6_strike(
+                rig, archetype=arch, accent_rgb=(216, 178, 108), weight_class=wc,
+            )
+            self.assertEqual(len(frames), exp_n)
+            self.assertEqual(len(durs), exp_n)
+            self.assertEqual(cf, exp_cf)
+            self.assertAlmostEqual(fps, exp_fps)
+            for f in frames:
+                a = np.asarray(f)
+                self.assertTrue(np.all((a[:, :, 3] == 0) | (a[:, :, 3] == 255)))
+            mp_frames, mp_durs, mp_fps, mp_cf = rb.bake_v6_multipose_strike(
+                base_im, archetype=arch, accent_rgb=(216, 178, 108), weight_class=wc,
+            )
+            self.assertEqual(len(mp_frames), exp_n)
+            self.assertEqual(mp_cf, exp_cf)
+            self.assertAlmostEqual(mp_fps, exp_fps)
+            for f in mp_frames:
+                a = np.asarray(f)
+                self.assertTrue(np.all((a[:, :, 3] == 0) | (a[:, :, 3] == 255)))
+
 
 if __name__ == "__main__":
     unittest.main()

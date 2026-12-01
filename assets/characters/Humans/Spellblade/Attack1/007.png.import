@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dbsqbjt1hqfte"
+path="res://.godot/imported/007.png-0bbe84ca968939c02e13a0631e5364c7.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Spellblade/Attack1/007.png"
+dest_files=["res://.godot/imported/007.png-0bbe84ca968939c02e13a0631e5364c7.res"]
+
+[params]
+
+process/fix_alpha_border=true
