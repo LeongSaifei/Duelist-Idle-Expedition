@@ -12,6 +12,7 @@ extends RefCounted
 ## - KeepsakeObiStage：旅人织锦角带与根付丝绦台（织锦角带 + 黄铜带留 + 三股真丝组纽与水引结 + 物理阻尼微摆挂件/空铜环）
 ## - DeskStillLifeStage：非珍玩/信物页的旅人案头静物小景（温茶碗升烟 + 应季折枝花瓶 + 生效符令微缩器物陈设）
 
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
@@ -142,6 +143,57 @@ class TokonomaAlcoveStage extends Control:
 		if lifted_id != item_id:
 			lifted_id = item_id
 			queue_redraw()
+
+	func populate_from_bag(bag: Dictionary, cur_sel: Dictionary, curio_sets: Array, env: Dictionary, drop_hi: bool) -> Array[Vector2i]:
+		var disp_entries: Array = bag.get("displayed_curio_entries", [])
+		var max_disp := int(bag.get("curio_max_displayed", 3))
+		max_slots = max_disp
+		count_text = GameText.shop_bag_ui("bag_page.refresh_curio_display_bar.curio_count_lbl_text") % [disp_entries.size(), max_disp, int(bag.get("curio_discovered", 0)), int(bag.get("curio_total", 10))]
+		var pairs: Array[Vector2i] = []
+		var id_to_idx := {}
+		var stage_entries: Array[Dictionary] = []
+		for i in disp_entries.size():
+			var ce: Dictionary = disp_entries[i]
+			var cid := String(ce.id)
+			id_to_idx[cid] = i
+			stage_entries.append({
+				"id": cid, "name": String(ce.name),
+				"icon_tex": UIIcons.texture_at(ItemIcons.id_for(cid), 48),
+				"in_season": bool(ce.get("in_season", false)),
+			})
+		var anames: Array[String] = []
+		for aset_raw in bag.get("curio_active_sets", []):
+			var aset: Dictionary = aset_raw
+			anames.append(String(aset.name))
+			var aset_id := String(aset.get("id", ""))
+			for sdef: Dictionary in curio_sets:
+				if String(sdef.id) == aset_id:
+					var present_indices: Array[int] = []
+					for mid in sdef.members:
+						if id_to_idx.has(String(mid)):
+							present_indices.append(int(id_to_idx[String(mid)]))
+					if present_indices.size() >= 2:
+						pairs.append(Vector2i(present_indices[0], present_indices[1]))
+		entries = stage_entries
+		resonance_pairs = pairs.duplicate()
+		active_set_names = anames
+		var sel_disp := (not cur_sel.is_empty()) and bool(cur_sel.get("can_display", false))
+		selected_curio_id = String(cur_sel.get("id", "")) if sel_disp else ""
+		can_place_selected = sel_disp and not bool(cur_sel.get("displayed", false)) and disp_entries.size() < max_disp
+		set_drop_highlight(drop_hi)
+		apply_desk_env(env)
+		if curio_bonus_lbl != null:
+			var line_parts: Array[String] = []
+			for s_txt in bag.get("curio_bonus_summary", []):
+				line_parts.append(String(s_txt))
+			if line_parts.is_empty():
+				UI.set_copy(curio_bonus_lbl, GameText.shop_bag_ui("bag_page.refresh_curio_display_bar.curio_bonus_lbl_text"))
+				curio_bonus_lbl.add_theme_color_override("font_color", Color("bda98b"))
+			else:
+				UI.set_copy(curio_bonus_lbl, GameText.shop_bag_ui("bag_page.refresh_curio_display_bar.curio_bonus_lbl_text_2") + CopyFormat.join_meta(line_parts))
+				curio_bonus_lbl.add_theme_color_override("font_color", Color("e8ca82"))
+		queue_redraw()
+		return pairs
 
 	func _sync_playback() -> void:
 		set_process(motion_enabled and MotionGuard.visible(self))

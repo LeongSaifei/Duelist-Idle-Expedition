@@ -1590,64 +1590,13 @@ func _curio_set_entries_for(curio_id: String) -> Array[Dictionary]:
 func _refresh_curio_display_bar() -> void:
 	if curio_display_bar == null:
 		return
-	var sel_disp := bool(_find_selected().get("can_display", false))
+	var cur_sel := _find_selected()
+	var sel_disp := bool(cur_sel.get("can_display", false))
 	var show_bar := (active_category == "curios") or (active_category == "trinkets" and sel_disp) or (_dragging and _is_drag_curio())
 	curio_display_bar.visible = show_bar
 	if not show_bar:
 		return
-	var disp_entries: Array = _bag.get("displayed_curio_entries", [])
-	var max_disp := int(_bag.get("curio_max_displayed", 3))
-	var c_disc := int(_bag.get("curio_discovered", 0))
-	var c_tot := int(_bag.get("curio_total", 10))
-	curio_display_bar.max_slots = max_disp
-	curio_display_bar.count_text = GameText.shop_bag_ui("bag_page.refresh_curio_display_bar.curio_count_lbl_text") % [disp_entries.size(), max_disp, c_disc, c_tot]
-	# Compute active curio-set pedestal pairs for golden resonance silk arcs!
-	_curio_resonance_pairs.clear()
-	var id_to_idx := {}
-	var stage_entries: Array[Dictionary] = []
-	for i in disp_entries.size():
-		var ce: Dictionary = disp_entries[i]
-		var cid := String(ce.id)
-		id_to_idx[cid] = i
-		stage_entries.append({
-			"id": cid,
-			"name": String(ce.name),
-			"icon_tex": UIIcons.texture_at(ItemIcons.id_for(cid), 48),
-			"in_season": bool(ce.get("in_season", false)),
-		})
-	for aset_raw in _bag.get("curio_active_sets", []):
-		var aset_id := String((aset_raw as Dictionary).get("id", ""))
-		for sdef: Dictionary in BagShop.CURIO_SETS:
-			if String(sdef.id) == aset_id:
-				var present_indices: Array[int] = []
-				for mid in sdef.members:
-					if id_to_idx.has(String(mid)):
-						present_indices.append(int(id_to_idx[String(mid)]))
-				if present_indices.size() >= 2:
-					_curio_resonance_pairs.append(Vector2i(present_indices[0], present_indices[1]))
-	curio_display_bar.entries = stage_entries
-	curio_display_bar.resonance_pairs = _curio_resonance_pairs.duplicate()
-	var active_set_names: Array[String] = []
-	for aset_raw in _bag.get("curio_active_sets", []):
-		active_set_names.append(String((aset_raw as Dictionary).name))
-	curio_display_bar.active_set_names = active_set_names
-	var cur_sel := _find_selected()
-	curio_display_bar.selected_curio_id = String(cur_sel.get("id", "")) if (not cur_sel.is_empty() and String(cur_sel.get("category", "")) == "curios") else ""
-	curio_display_bar.can_place_selected = (not cur_sel.is_empty()) and String(cur_sel.get("category", "")) == "curios" and not bool(cur_sel.get("displayed", false)) and disp_entries.size() < max_disp
-	curio_display_bar.set_drop_highlight(_dragging and _is_drag_curio())
-	curio_display_bar.apply_desk_env(_desk_env_dict())
-	if curio_bonus_lbl != null:
-		var summary: Array = _bag.get("curio_bonus_summary", [])
-		var line_parts: Array[String] = []
-		for s_txt in summary:
-			line_parts.append(String(s_txt))
-		if line_parts.is_empty():
-			UI.set_copy(curio_bonus_lbl, GameText.shop_bag_ui("bag_page.refresh_curio_display_bar.curio_bonus_lbl_text"))
-			curio_bonus_lbl.add_theme_color_override("font_color", Color("bda98b"))
-		else:
-			UI.set_copy(curio_bonus_lbl, GameText.shop_bag_ui("bag_page.refresh_curio_display_bar.curio_bonus_lbl_text_2") + CopyFormat.join_meta(line_parts))
-			curio_bonus_lbl.add_theme_color_override("font_color", Color("e8ca82"))
-	curio_display_bar.queue_redraw()
+	_curio_resonance_pairs = curio_display_bar.populate_from_bag(_bag, cur_sel, BagShop.CURIO_SETS, _desk_env_dict(), _dragging and _is_drag_curio())
 
 
 func _refresh_keepsake_equip_bar() -> void:
