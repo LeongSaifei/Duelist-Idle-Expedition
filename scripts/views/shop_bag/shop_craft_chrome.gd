@@ -55,6 +55,8 @@ static func fukusa_tint(rarity: String) -> Color:
 			return Color("365273") # Aizome indigo silk
 		"epic":
 			return Color("7d342b") # Urushi crimson silk
+		"legendary":
+			return Color("9e6e1f") # Imperial gold brocade silk
 		_:
 			return Color("665542") # Natural woven hemp
 
@@ -721,10 +723,10 @@ class PaulowniaCubbyCell extends MotionGuard.HoverButton:
 		draw_rect(Rect2(cushion_r.position + Vector2(0.0, 2.5), cushion_r.size), Color(0.04, 0.02, 0.01, 0.38))
 		draw_rect(cushion_r, Color(fuk.r, fuk.g, fuk.b, c_alpha))
 		draw_rect(Rect2(cushion_r.position.x + 2.0, cushion_r.position.y + 1.0, cushion_r.size.x - 4.0, 1.5), Color(1.0, 0.96, 0.85, 0.45 if is_selected else 0.25))
-		# Subtle gold brocade dust dots for epic items
-		if rarity == "epic":
+		# Subtle gold brocade dust dots for epic & legendary items
+		if rarity in ["epic", "legendary"]:
 			for gx in [cushion_r.position.x + 8.0, cushion_r.end.x - 10.0]:
-				draw_rect(Rect2(gx, cushion_r.position.y + 6.0, 2.0, 2.0), Color("f2d07e", 0.85))
+				draw_rect(Rect2(gx, cushion_r.position.y + 6.0, 2.0, 2.0), Color("ffe694" if rarity == "legendary" else "f2d07e", 0.92))
 
 		# 3. Grounded shadow + crisp 48x48 nearest pixel artifact icon (elevated gently when selected!)
 		var sel_lift := 3.0 if is_selected else 0.0

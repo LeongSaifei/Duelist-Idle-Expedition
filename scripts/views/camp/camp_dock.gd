@@ -22,6 +22,10 @@ signal storehouse_requested
 signal storehouse_focus_requested(mat_id: String)
 signal festival_ritual_jump_requested
 signal mute_toggle_requested
+signal ambient_only_toggle_requested
+signal zen_mode_toggle_requested
+signal forage_requested(action: String, payload: String)
+signal companion_action_requested(verb: String, npc_id: String)
 signal expedition_team_requested(team: int)
 signal dock_snap_requested
 signal npc_clicked(npc_id: String)
@@ -180,6 +184,14 @@ var _hub_event_ready := false
 var _expedition_progress := 0.0
 var _expedition_team_progress := [0.0, 0.0]
 var _master_muted := false
+var _ambient_only := false
+var zen_mode := false
+var _zen_top_reveal := false
+var _last_forage_seq := 0
+var _expedition_pulse_text := ""
+var _expedition_pulse_alpha := 0.0
+var forage_layer: Control
+var companion_badge: Control
 
 func set_facility_attentions(camp_upgrade: bool, neighbor_wish: bool, achievement_ready: bool, hub_event_ready := false) -> void:
 	var changed := camp_upgrade_ready != camp_upgrade or _neighbor_wish_ready != neighbor_wish or _achievement_claim_ready != achievement_ready or _hub_event_ready != hub_event_ready
@@ -227,11 +239,18 @@ func set_facility_whispers(whispers: Dictionary) -> void:
 
 
 func set_master_muted(muted: bool) -> void:
-	if _master_muted == muted:
-		return
+	if _master_muted == muted: return
 	_master_muted = muted
-	if is_instance_valid(_topbar_ribbons) and _topbar_ribbons.has_method("set_master_muted"):
-		_topbar_ribbons.set_master_muted(muted)
+	if is_instance_valid(_topbar_ribbons) and _topbar_ribbons.has_method("set_master_muted"): _topbar_ribbons.set_master_muted(muted)
+func set_ambient_only(active: bool) -> void:
+	_ambient_only = active; if is_instance_valid(_topbar_ribbons) and _topbar_ribbons.has_method("set_ambient_only"): _topbar_ribbons.set_ambient_only(active)
+func set_zen_mode(active: bool) -> void:
+	zen_mode = active; if is_instance_valid(_topbar_ribbons) and _topbar_ribbons.has_method("set_zen_mode"): _topbar_ribbons.set_zen_mode(active)
+	DockLayout.sync_zen_chrome(self)
+func present_forage(snap: Dictionary) -> void: DockLayout.present_forage(self, snap)
+func show_expedition_pulse(text: String) -> void: DockLayout.show_expedition_pulse(self, text)
+func set_companion_state(info: Dictionary) -> void: DockLayout.set_companion_state(self, info)
+func trigger_companion_whisper(kind: String, extra := "") -> void: DockLayout.trigger_companion_whisper(self, kind, extra)
 
 func _sync_facility_attentions_visuals() -> void:
 	if nav.has("camp") and nav.camp.has_method("set_attention"):
@@ -362,8 +381,8 @@ func _mount_sky_layers() -> void:
 		top_controls.append(_materials_popup)
 	if is_instance_valid(_system_popup):
 		top_controls.append(_system_popup)
-	if is_instance_valid(_topbar_ribbons):
-		top_controls.append(_topbar_ribbons.expedition_ribbon)
+	DockLayout.append_companion_top_controls(self, top_controls)
+	if is_instance_valid(_topbar_ribbons): top_controls.append(_topbar_ribbons.expedition_ribbon)
 	for ctrl in top_controls:
 		move_child(ctrl, get_child_count() - 1)
 	if not is_instance_valid(outer_rim_layer):
@@ -777,6 +796,7 @@ func _sync_daylight(explicit_game_seconds := -1.0, manual := false, saved: Dicti
 		UI.set_copy($Almanac/Summary/Forecast, weather_name)
 		$Almanac/Summary/Forecast.visible = false
 	daylight = daylight_at(phase, sun_sr, sun_ss)
+	if is_instance_valid(companion_badge): companion_badge.on_environment_tick(day, eff_weather, current_minute)
 	celestial = Calendar.celestial_at(day, season, current_minute)
 	celestial_vec = celestial.vector
 	var prev_fest := active_festival_id
@@ -799,6 +819,8 @@ func _sync_daylight(explicit_game_seconds := -1.0, manual := false, saved: Dicti
 	rare_weather_vec = phenomena.get("rare_vector", Vector4.ZERO)
 	if is_instance_valid(living_fx) and living_fx.has_method("sync_weather_ecology"):
 		living_fx.sync_weather_ecology(eff_weather, season, daylight, wind, temperature, weather.wetness, weather.snow_depth.x, weather.frost)
+	if is_instance_valid(forage_layer):
+		forage_layer.set_environment(daylight, season, eff_weather, current_minute, wind, weather.rates.x, weather.snow_depth.y)
 	climate_blessing = conditions.blessing
 	var occ_name := String(conditions.get("occasion_name", ""))
 	var moon_name: String = String(conditions.get("moon_name", GameText.camp_ui("camp_dock.sync_daylight.string")))
@@ -1183,51 +1205,35 @@ func _ensure_topbar_ribbons() -> void:
 	_topbar_ribbons.storehouse_requested.connect(func(): storehouse_requested.emit())
 	_topbar_ribbons.storehouse_focus_requested.connect(func(mat_id: String): storehouse_focus_requested.emit(mat_id))
 	_topbar_ribbons.mute_toggle_requested.connect(func(): mute_toggle_requested.emit())
+	_topbar_ribbons.ambient_only_toggle_requested.connect(func(): ambient_only_toggle_requested.emit())
+	_topbar_ribbons.zen_mode_toggle_requested.connect(func(): zen_mode_toggle_requested.emit())
 	_topbar_ribbons.set_master_muted(_master_muted)
+	_topbar_ribbons.set_ambient_only(_ambient_only)
+	_topbar_ribbons.set_zen_mode(zen_mode)
 	_topbar_ribbons.expedition_team_requested.connect(expedition_team_requested.emit)
 	_topbar_ribbons.utility_visibility_changed.connect(func(active: bool): _sync_utility_visibility(active))
 	_topbar_ribbons.chrome_dirty.connect(func():
-		if is_instance_valid(sky_chrome_layer):
-			sky_chrome_layer.queue_redraw())
+		if zen_mode: DockLayout.sync_zen_chrome(self)
+		elif is_instance_valid(sky_chrome_layer): sky_chrome_layer.queue_redraw())
 	_materials_popup = _topbar_ribbons.materials_ribbon
 	_materials_rows = _topbar_ribbons.materials_rows
 	_system_menu_btn = _topbar_ribbons.system_menu_btn
 	_system_popup = _topbar_ribbons.system_ribbon
-
+	DockLayout.mount_companion_badge(self)
 
 func _schedule_ribbon_close_check() -> void:
-	if is_instance_valid(_topbar_ribbons):
-		_topbar_ribbons.schedule_close_check()
-
-
-func close_ribbons() -> bool:
-	return is_instance_valid(_topbar_ribbons) and _topbar_ribbons.close_all()
-
-
-
+	if is_instance_valid(_topbar_ribbons): _topbar_ribbons.schedule_close_check()
+func close_ribbons() -> bool: return is_instance_valid(_topbar_ribbons) and _topbar_ribbons.close_all()
 func _arrange_ribbons() -> void:
-	if is_instance_valid(_topbar_ribbons):
-		_topbar_ribbons.arrange()
-
-
+	if is_instance_valid(_topbar_ribbons): _topbar_ribbons.arrange()
 func _open_materials_ribbon() -> void:
-	if is_instance_valid(_topbar_ribbons):
-		_topbar_ribbons.open_materials()
-
-
+	if is_instance_valid(_topbar_ribbons): _topbar_ribbons.open_materials()
 func _toggle_materials_popup() -> void:
-	if is_instance_valid(_topbar_ribbons):
-		_topbar_ribbons.toggle_materials()
-
-
+	if is_instance_valid(_topbar_ribbons): _topbar_ribbons.toggle_materials()
 func _open_system_ribbon() -> void:
-	if is_instance_valid(_topbar_ribbons):
-		_topbar_ribbons.open_system()
-
-
+	if is_instance_valid(_topbar_ribbons): _topbar_ribbons.open_system()
 func _toggle_system_popup() -> void:
-	if is_instance_valid(_topbar_ribbons):
-		_topbar_ribbons.toggle_system()
+	if is_instance_valid(_topbar_ribbons): _topbar_ribbons.toggle_system()
 
 func arrange() -> void:
 	if refs.is_empty() or size.x < 400 or size.y < 128:
@@ -1237,9 +1243,11 @@ func arrange() -> void:
 	_arrange_top_left()
 	_arrange_center_tabs()
 	_arrange_resources()
+	DockLayout.arrange_companion_badge(self)
 	_arrange_ribbons()
 	_arrange_headquarters()
 	_arrange_streetlamps()
+	if is_instance_valid(forage_layer): forage_layer.sync_layout(self)
 	_update_ground_lights()
 	var canopies := Vector3(
 		scenery.get_node("CherryTree01").get_global_rect().get_center().x,
@@ -1644,6 +1652,7 @@ func present_resources(snapshot: Dictionary) -> void:
 			if is_instance_valid(_topbar_ribbons):
 				_topbar_ribbons.update_material_row(key, label.text, amount)
 	_arrange_resources()
+	DockLayout.arrange_companion_badge(self)
 	_arrange_ribbons()
 	if is_instance_valid(sky_chrome_layer):
 		sky_chrome_layer.queue_redraw()
@@ -1709,6 +1718,7 @@ func _mount_tactile_fx() -> void:
 		move_child(layer, $Atmosphere.get_index())
 	tactile_fx = layer
 	living_fx = CampLivingFx.mount_on_dock(self, RAIL)
+	forage_layer = DockLayout.mount_forage_layer(self)
 
 
 func _mount_teru_bozu_hit() -> void:
@@ -1847,7 +1857,11 @@ func _gui_input(event: InputEvent) -> void:
 			villagers.set_hovered_npc(over_npc)
 		elif is_instance_valid(villagers):
 			villagers.set_hovered_npc("")
-		if over_res or not over_npc.is_empty():
+		var over_forage: bool = pos.y >= TOP and is_instance_valid(forage_layer) and forage_layer.update_hover(pos - forage_layer.position)
+		if zen_mode and (_zen_top_reveal != (pos.y < TOP + 6.0)):
+			_zen_top_reveal = pos.y < TOP + 6.0
+			DockLayout.sync_zen_chrome(self)
+		if over_res or not over_npc.is_empty() or over_forage:
 			mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		elif pos.y < TOP:
 			mouse_default_cursor_shape = Control.CURSOR_MOVE

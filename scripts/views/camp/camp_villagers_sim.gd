@@ -62,6 +62,21 @@ static func sync_npc_status_from_snapshot(host, snapshot: Dictionary) -> void:
 	set_npc_status_sets(host, wish_ids, favor_ids, close_ids, ungreet_ids, String(npcs_snap.get("spouse_id", "")))
 
 
+static func set_fishing_companion(host, active: bool, pond_pos: Vector2) -> bool:
+	host.fishing_companion_active = active and not String(host.spouse_npc_id).is_empty()
+	host.fishing_pond_pos = pond_pos
+	if host.fishing_companion_active:
+		for r in host.residents:
+			if CampNpcs.role_to_npc_id(String(r.get("role", ""))) == String(host.spouse_npc_id):
+				r["state"] = "spouse_fish"
+				if float(r.get("alpha", 0.0)) < 0.2:
+					r["alpha"] = 0.2
+				host.queue_redraw()
+				return true
+	host.queue_redraw()
+	return false
+
+
 static func step_hover_probe(host, dt: float) -> void:
 	for r in host.residents:
 		r["hover_react"] = maxf(0.0, float(r.get("hover_react", 0.0)) - dt)
@@ -103,11 +118,29 @@ static func step_residents(host, dt: float) -> void:
 		var door: Vector2 = host._facility_door(String(r.facility))
 		var arch := String(r.get("archetype", "man"))
 		var arch_mult := 0.72 if arch == "elder" else (1.18 if arch == "child" else 1.0)
-		if not allow and st != "inside":
+		if not allow and st != "inside" and st != "spouse_fish":
 			st = "hurry_home"
 			r.state = st
 			r.erase("visit_target")
-		if st == "inside":
+		if st == "spouse_fish":
+			var is_sp: bool = (not String(host.spouse_npc_id).is_empty()) and CampNpcs.role_to_npc_id(String(r.get("role", ""))) == String(host.spouse_npc_id)
+			if not host.fishing_companion_active or not is_sp or host.fishing_pond_pos.x <= 0.0:
+				r.state = "exit_to_work"
+			else:
+				var pond_spot := Vector2(maxf(12.0, host.fishing_pond_pos.x - 16.0), host.fishing_pond_pos.y)
+				var pos := Vector2(r.pos)
+				r.alpha = move_toward(float(r.alpha), 1.0, dt * 3.0)
+				if pos.distance_to(pond_spot) > 2.5:
+					r.facing = 1 if pond_spot.x >= pos.x else -1
+					pos.x = move_toward(pos.x, pond_spot.x, 34.0 * dt)
+					pos.y = move_toward(pos.y, pond_spot.y, 20.0 * dt)
+					r.pos = pos
+				else:
+					r.pos = pond_spot
+					r.facing = 1
+					if fmod(host.elapsed + float(r.phase), 4.2) < dt:
+						host._spawn_hover_sparkle(pos - Vector2(0.0, 14.0), "pet")
+		elif st == "inside":
 			r.alpha = 0.0
 			r.pos = door
 			if allow:

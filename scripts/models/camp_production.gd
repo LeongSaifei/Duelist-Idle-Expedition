@@ -6,6 +6,7 @@ const Data = preload("res://scripts/models/game_data.gd")
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
 const CampHub = preload("res://scripts/models/camp_hub.gd")
 const BagShop = preload("res://scripts/models/bag_shop.gd")
+const CampForage = preload("res://scripts/models/camp_forage.gd")
 const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
 const Achievements = preload("res://scripts/models/achievements.gd")
 
@@ -136,6 +137,7 @@ static func production_factors(state: Dictionary, climate: Dictionary, factions:
 		Modifiers.entry(&"displayed_curios", &"coins", &"add", float(curios.get("camp_prod", 0.0))),
 		Modifiers.entry(&"spouse", &"coins", &"add", float(spouse.get("camp_prod", 0.0))),
 		Modifiers.entry(&"camp_decree", &"coins", &"add", float(decree.get("camp_prod", 0.0))),
+		Modifiers.entry(&"released_kings", &"coins", &"add", CampForage.king_prod_bonus(state)),
 		Modifiers.entry(&"climate", &"material", &"mul", maxf(1.0, float(climate.get("material_mult", 1.0)))),
 		ForgeWorkshop.specialty_material_modifier(state),
 		Modifiers.entry(&"craft_bonds", &"specialty", &"add", float(factions.get("mat_bonus", 0.0))),

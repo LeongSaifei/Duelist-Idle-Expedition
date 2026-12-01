@@ -22,6 +22,15 @@ var afterglow := 0.0
 var lightning_flash := 0.0
 var motion_enabled := true
 var elapsed := 0.0
+var _tree_shakes := {"CherryTree01": 0.0, "MapleTree01": 0.0, "Ginkgo02": 0.0, "Bamboo01": 0.0}
+
+
+func pulse_tree(tree_name: String) -> void:
+	if not motion_enabled:
+		return
+	if _tree_shakes.has(tree_name):
+		_tree_shakes[tree_name] = 0.34
+		queue_redraw()
 
 
 func _ready() -> void:
@@ -97,7 +106,12 @@ func set_motion_enabled(enabled: bool) -> void:
 
 
 func _process(delta: float) -> void:
-	elapsed += minf(delta, 0.05)
+	var dt := minf(delta, 0.05)
+	elapsed += dt
+	for k in _tree_shakes:
+		var t: float = float(_tree_shakes[k])
+		if t > 0.0:
+			_tree_shakes[k] = maxf(0.0, t - dt)
 	queue_redraw()
 
 
@@ -448,15 +462,24 @@ func _draw_bamboo(rect: Rect2) -> void:
 	_draw_canopy_drips(gx + sw * 0.6, gy - 28.0, 18.0, 22.0, 4)
 
 
+func _tree_rect_with_shake(parent: Node, tree_name: String) -> Rect2:
+	var r: Rect2 = (parent.get_node(tree_name) as Control).get_rect()
+	var t: float = float(_tree_shakes.get(tree_name, 0.0))
+	if t > 0.001 and motion_enabled:
+		var dx := roundf(sin(t * 48.0) * (t / 0.34) * 2.5)
+		return Rect2(r.position + Vector2(dx, 0.0), r.size)
+	return r
+
+
 func _draw() -> void:
 	var parent := get_parent()
 	if parent == null:
 		return
 	if parent.has_node("CherryTree01"):
-		_draw_cherry((parent.get_node("CherryTree01") as Control).get_rect())
+		_draw_cherry(_tree_rect_with_shake(parent, "CherryTree01"))
 	if parent.has_node("MapleTree01"):
-		_draw_maple((parent.get_node("MapleTree01") as Control).get_rect())
+		_draw_maple(_tree_rect_with_shake(parent, "MapleTree01"))
 	if parent.has_node("Ginkgo02"):
-		_draw_ginkgo((parent.get_node("Ginkgo02") as Control).get_rect())
+		_draw_ginkgo(_tree_rect_with_shake(parent, "Ginkgo02"))
 	if parent.has_node("Bamboo01"):
-		_draw_bamboo((parent.get_node("Bamboo01") as Control).get_rect())
+		_draw_bamboo(_tree_rect_with_shake(parent, "Bamboo01"))

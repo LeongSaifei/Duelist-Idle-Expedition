@@ -236,6 +236,7 @@
 	"item_icons.rarity_label_2": "名品",
 	"item_icons.rarity_label_3": "秘珍",
 	"item_icons.rarity_label_4": "凡品",
+	"item_icons.rarity_label_legendary": "传世",
 	"macos_menu.ready": "[[term:PAGE_NAMES/settings]]…",
 	"macos_menu.ready_2": "[[term:GUILD_NAME]]",
 	"macos_menu.ready_3": "显示[[term:SETTLEMENT_NAME]]",

@@ -332,7 +332,9 @@ static func handle_dock_click(dock: Control, pos: Vector2, right_click: bool) ->
 			else:
 				dock.npc_quick_greet_requested.emit(r_npc)
 			return true
-		return dock.villagers.has_method("interact_commuter_at") and dock.villagers.interact_commuter_at(pos - dock.villagers.position, 24.0)
+		if dock.villagers.has_method("interact_commuter_at") and dock.villagers.interact_commuter_at(pos - dock.villagers.position, 24.0):
+			return true
+		return is_instance_valid(dock.forage_layer) and dock.forage_layer.handle_click(pos - dock.forage_layer.position, true, dock)
 	var hit_npc: String = dock.villagers.pick_npc_at(pos - dock.villagers.position)
 	if not hit_npc.is_empty():
 		var pet_pt := pet_villager(dock.villagers, hit_npc, true)
@@ -340,11 +342,16 @@ static func handle_dock_click(dock: Control, pos: Vector2, right_click: bool) ->
 			if is_instance_valid(dock.living_fx):
 				dock.living_fx.emit_pet_hearts(pet_pt + dock.villagers.position - dock.living_fx.position)
 			dock.scenery_audio_requested.emit("festival_kagura_bell")
-			dock.npc_quick_greet_requested.emit(hit_npc)
+			if hit_npc == "pet_mikan" and is_instance_valid(dock.forage_layer) and dock.forage_layer.has_fresh_fish():
+				dock.forage_layer.trigger_cat_fish_toss(pet_pt + dock.villagers.position - dock.forage_layer.position)
+			else:
+				dock.npc_quick_greet_requested.emit(hit_npc)
 		else:
 			dock.npc_clicked.emit(hit_npc)
 		return true
 	if dock.villagers.has_method("interact_commuter_at") and dock.villagers.interact_commuter_at(pos - dock.villagers.position):
+		return true
+	if is_instance_valid(dock.forage_layer) and dock.forage_layer.handle_click(pos - dock.forage_layer.position, right_click, dock):
 		return true
 	if is_instance_valid(dock.living_fx) and is_instance_valid(dock.building_fx):
 		var cue: String = dock.living_fx.try_interact_at(pos - dock.living_fx.position, {
@@ -359,6 +366,18 @@ static func handle_dock_click(dock: Control, pos: Vector2, right_click: bool) ->
 		})
 		if not cue.is_empty():
 			dock.scenery_audio_requested.emit(cue)
+			return true
+		# Module D: night sky star-wish during meteor shower, or spring/autumn ground leaf-pile sweep
+		if not right_click and float(dock.phenomena_vec.y) >= 0.18 and pos.y >= 34.0 and pos.y <= dock.size.y * 0.56:
+			dock.living_fx.emit_lamp_ignite(pos - dock.living_fx.position)
+			dock.scenery_audio_requested.emit("festival_kagura_bell")
+			dock.forage_requested.emit("forage_wish", "")
+			return true
+		var s_idx := int(dock.conditions.get("season", 0))
+		if not right_click and pos.y >= dock.size.y * 0.78 and (s_idx == 0 or s_idx == 2) and float(dock.weather.snow_depth.x) < 0.18:
+			dock.brush_scenery_at(pos, true)
+			dock.scenery_audio_requested.emit("wood")
+			dock.forage_requested.emit("forage_leaf", "")
 			return true
 	dock.brush_scenery_at(pos, true)
 	return false

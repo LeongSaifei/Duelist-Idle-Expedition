@@ -20,6 +20,7 @@ const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
 const CraftButtons = preload("res://scripts/views/camp/camp_craft_buttons.gd")
 const ForgeButtons = preload("res://scripts/views/forge/forge_craft_buttons.gd")
 const BagDeskChrome = preload("res://scripts/views/shop_bag/bag_desk_chrome.gd")
+const BagSlotControls = preload("res://scripts/views/shop_bag/bag_slot_controls.gd")
 const BagSceneDioramas = preload("res://scripts/views/shop_bag/bag_scene_dioramas.gd")
 
 const WALNUT_TEX: Texture2D = preload("res://assets/ui/textures/walnut_grain.png")
@@ -334,9 +335,10 @@ func _build_ui() -> void:
 	lock_item_btn.motion_enabled = motion_enabled
 	lock_item_btn.pressed.connect(func():
 		var cur_slot := _find_selected()
-		if not cur_slot.is_empty() and String(cur_slot.get("kind", "")) == "item":
+		var ckind := String(cur_slot.get("kind", ""))
+		if not cur_slot.is_empty() and ckind in ["item", "fish"]:
 			sound_requested.emit("brass_latch")
-			bag_action_requested.emit("bag_toggle_lock", String(cur_slot.id)))
+			bag_action_requested.emit("forage_toggle_lock_fish" if ckind == "fish" else "bag_toggle_lock", String(cur_slot.id)))
 	mat_wrap.add_child(lock_item_btn)
 
 	codex_jump_btn = BagDeskChrome.build_codex_jump_button(func():
@@ -1210,7 +1212,7 @@ func _rebuild_detail() -> void:
 	var kind := String(slot.get("kind", ""))
 	if codex_jump_btn != null:
 		codex_jump_btn.visible = kind in ["item", "material", "oil", "inscription"]
-	if lock_item_btn != null and kind == "item" and qty > 0:
+	if lock_item_btn != null and kind in ["item", "fish"] and qty > 0:
 		var is_lk := bool(slot.get("locked", false))
 		lock_item_btn.visible = true
 		lock_item_btn.is_locked = is_lk
@@ -1285,6 +1287,8 @@ func _rebuild_detail() -> void:
 		_build_inscription_controls(slot)
 	elif kind == "oil":
 		_build_oil_controls(slot)
+	elif kind == "fish":
+		_build_fish_controls(slot)
 
 	# Sync appraisal fukusa direct-activation & accurate hover whisper with final seal availability!
 	var can_direct := mat_interactive and _primary_cb.is_valid() and not primary_seal_btn.disabled
@@ -1725,13 +1729,7 @@ func _build_keepsake_controls(slot: Dictionary) -> void:
 
 
 func _build_material_controls(slot: Dictionary) -> void:
-	var mid := String(slot.id)
-	if mid == "metal":
-		_set_seal(GameText.shop_bag_ui("bag_page.build_material_controls"), false, Callable(), "cedar")
-	else:
-		_set_seal(GameText.shop_bag_ui("bag_page.desk.pass_forge"), true, func():
-			sound_requested.emit("paper")
-			forge_requested.emit("smelt"), "cedar")
+	BagSlotControls.build_material_controls(self, slot)
 
 
 func _build_inscription_controls(slot: Dictionary) -> void:
@@ -1839,10 +1837,12 @@ func _build_oil_controls(slot: Dictionary) -> void:
 		forge_requested.emit("oils"), "cedar")
 
 
+func _build_fish_controls(slot: Dictionary) -> void:
+	BagSlotControls.build_fish_controls(self, slot)
+
+
 func _quick_sell_quantity(slot: Dictionary) -> int:
-	if not bool(slot.get("sellable", false)) or int(slot.get("sell_unit", 0)) <= 0:
-		return 0
-	return mini(int(slot.qty), 5 if String(slot.kind) == "material" else 1)
+	return 0 if (not bool(slot.get("sellable", false)) or int(slot.get("sell_unit", 0)) <= 0) else mini(int(slot.qty), 5 if String(slot.kind) == "material" else 1)
 
 
 func _update_quick_sell(slot: Dictionary) -> void:
@@ -1896,6 +1896,8 @@ func _on_quick_sell_pressed() -> void:
 			bag_action_requested.emit("shop_sell_material", "%s@%d" % [String(slot.id), qty])
 		elif kind == "inscription":
 			bag_action_requested.emit("shop_sell_inscription", str(int(slot.uid)))
+		elif kind == "fish":
+			bag_action_requested.emit("forage_sell_fish", "%s@1" % String(slot.id))
 	else:
 		_sell_armed_key = skey
 		_sell_armed_qty = qty
@@ -1952,7 +1954,8 @@ func _on_clear_dups_pressed() -> void:
 		if quick_sell_btn != null:
 			quick_sell_btn.trigger_bounce()
 		stamp_fx.trigger(GameText.shop_bag_ui("shop_page.fill_sell_counter_7"))
-		bag_action_requested.emit("shop_sell_trinkets_all" if active_category == "trinkets" else "shop_sell_curios_all", "")
+		var bulk_act := "forage_sell_fish_all" if active_category == "fish" else ("shop_sell_trinkets_all" if active_category == "trinkets" else "shop_sell_curios_all")
+		bag_action_requested.emit(bulk_act, "")
 	else:
 		_clear_dups_armed_cat = active_category
 		_sell_armed_key = ""
@@ -1963,27 +1966,13 @@ func _on_clear_dups_pressed() -> void:
 
 
 func _set_seal(label: String, enabled: bool, cb: Callable, tone := "vermilion") -> void:
-	UI.set_copy(primary_seal_btn, label)
-	primary_seal_btn.seal_tone = tone
-	primary_seal_btn.disabled = not enabled
-	primary_seal_btn.queue_redraw()
-	_primary_cb = cb if enabled else Callable()
-
+	UI.set_copy(primary_seal_btn, label); primary_seal_btn.seal_tone = tone; primary_seal_btn.disabled = not enabled; primary_seal_btn.queue_redraw(); _primary_cb = cb if enabled else Callable()
 
 func _rule() -> ColorRect:
-	var r := ColorRect.new()
-	r.custom_minimum_size = Vector2(0, 1)
-	r.color = Color(0.56, 0.45, 0.31, 0.22)
-	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return r
+	var r := ColorRect.new(); r.custom_minimum_size = Vector2(0, 1); r.color = Color(0.56, 0.45, 0.31, 0.22); r.mouse_filter = Control.MOUSE_FILTER_IGNORE; return r
 
-
-func snapshot_domains() -> Array[String]:
-	return ["common", "roster", "bag", "neighbors"]
-
-
-func present_snapshot(snapshot: Dictionary, _context: Dictionary) -> void:
-	render(snapshot)
+func snapshot_domains() -> Array[String]: return ["common", "roster", "bag", "neighbors"]
+func present_snapshot(snapshot: Dictionary, _context: Dictionary) -> void: render(snapshot)
 
 
 func handle_shortcut(event: InputEventKey, viewport: Viewport) -> bool:

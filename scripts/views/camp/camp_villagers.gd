@@ -103,6 +103,8 @@ var birthday_npc_ids: Array[String] = []
 var story_npc_ids: Array[String] = []
 var spouse_npc_id := ""
 var spouse_id := ""
+var fishing_companion_active := false
+var fishing_pond_pos := Vector2.ZERO
 var _friend_bubble_cd: Dictionary = {}
 var _social_clock := 8.0
 var _rng := RandomNumberGenerator.new()
@@ -537,16 +539,10 @@ func set_wish_npcs(ids: Array) -> void:
 	queue_redraw()
 
 
-func set_npc_status_sets(wishes: Array, favors: Array, close_friends: Array, ungreeted: Array, new_spouse_id := "") -> void:
-	CampVillagersSim.set_npc_status_sets(self, wishes, favors, close_friends, ungreeted, new_spouse_id)
-
-
-func sync_npc_status_from_snapshot(snapshot: Dictionary) -> void:
-	CampVillagersSim.sync_npc_status_from_snapshot(self, snapshot)
-
-
-func set_npc_highlights(birthdays: Array, stories: Array, spouse: String) -> void:
-	CampVillagersSim.set_npc_highlights(self, birthdays, stories, spouse)
+func set_npc_status_sets(wishes: Array, favors: Array, close_friends: Array, ungreeted: Array, new_spouse_id := "") -> void: CampVillagersSim.set_npc_status_sets(self, wishes, favors, close_friends, ungreeted, new_spouse_id)
+func sync_npc_status_from_snapshot(snapshot: Dictionary) -> void: CampVillagersSim.sync_npc_status_from_snapshot(self, snapshot)
+func set_npc_highlights(birthdays: Array, stories: Array, spouse: String) -> void: CampVillagersSim.set_npc_highlights(self, birthdays, stories, spouse)
+func set_fishing_companion(active: bool, pond_pos: Vector2) -> bool: return CampVillagersSim.set_fishing_companion(self, active, pond_pos)
 
 
 func weather_key() -> String:
@@ -702,12 +698,13 @@ func trigger_hover_probe(local_pos: Vector2) -> int:
 		if float(r.get("hover_cd", 0.0)) > 0.0:
 			continue
 		var p := Vector2(r.get("pos", r.base_pos))
-		if p.distance_to(local_pos) <= radius:
-			r["hover_react"] = 0.95
-			r["hover_cd"] = 4.2
+		var nid := CampNpcs.role_to_npc_id(String(r.get("role", "")))
+		var is_spouse := (not spouse_npc_id.is_empty() and nid == spouse_npc_id) or (not spouse_id.is_empty() and nid == spouse_id)
+		var eff_radius := 30.0 if is_spouse else radius
+		if p.distance_to(local_pos) <= eff_radius:
+			r["hover_react"] = 1.15 if is_spouse else 0.95
+			r["hover_cd"] = 3.2 if is_spouse else 4.2
 			r["facing"] = 1 if local_pos.x >= p.x else -1
-			var nid := CampNpcs.role_to_npc_id(String(r.get("role", "")))
-			var is_spouse := not nid.is_empty() and nid == spouse_id
 			var is_close := is_spouse or (not nid.is_empty() and close_friend_ids.has(nid))
 			_spawn_hover_sparkle(p - Vector2(0.0, 11.0 if String(r.archetype) == "child" else 14.0), "pet" if is_close else String(r.archetype))
 			if is_close and (elapsed - float(_friend_bubble_cd.get(nid, -99.0))) >= (16.0 if is_spouse else 22.0):
@@ -1235,6 +1232,8 @@ func _resident_allowed_out(res: Dictionary, mode: String, phase: String, phenom:
 	if arch == "elder" and _is_blazing_hot() and String(res.get("action", "")) != "sit_tea":
 		return false
 	if phase in ["late_night", "curfew"]:
+		if not spouse_npc_id.is_empty() and not festival_id.is_empty() and CampNpcs.role_to_npc_id(String(res.get("role", ""))) == spouse_npc_id:
+			return true
 		return false
 	if phase == "dawn":
 		if minute < 330.0:
