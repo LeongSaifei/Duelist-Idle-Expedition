@@ -55,6 +55,7 @@ var art_rect:=Rect2()
 var interaction_held:=false
 var _rendered_id := ""
 var _rendered_size := 0
+var _lantern_light: PointLight2D
 func _get_minimum_size() -> Vector2:return Vector2.ZERO
 
 func _gui_input(event: InputEvent) -> void:
@@ -94,6 +95,10 @@ func _ready() -> void:
 	stamp_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	stamp_overlay.draw.connect(_draw_stamp_overlay)
 	add_child(stamp_overlay)
+	_lantern_light = LitSpriteFactory.create_lantern_light(Color("ffcf7a"), 0.0, 1.35)
+	_lantern_light.name = "LandmarkLanternLight"
+	_lantern_light.visible = false
+	add_child(_lantern_light)
 	for event in [mouse_entered,mouse_exited,focus_entered,focus_exited]:event.connect(refresh_art)
 	resized.connect(refresh_art)
 	visibility_changed.connect(_sync_feedback)
@@ -178,6 +183,12 @@ func refresh_art() -> void:
 	ink_material.set_shader_parameter("world_foot",Vector2(world_x,world_y))
 	ink_material.set_shader_parameter("world_x", world_x)
 	ink_material.set_shader_parameter("foliage", landmark_id() == "expedition_duel")
+	if is_instance_valid(_lantern_light):
+		var unlocked := bool(entry.get("unlocked", entry.get("available", not disabled)))
+		var glow := maxf(region_night * 0.42, (0.28 if selected else 0.0) + emphasis * 0.16) if unlocked else 0.0
+		_lantern_light.position = art_rect.get_center()
+		_lantern_light.visible = glow > 0.05
+		_lantern_light.energy = glow
 	_sync_feedback()
 	queue_redraw()
 	if stamp_overlay != null:

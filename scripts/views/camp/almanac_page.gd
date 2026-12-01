@@ -1213,15 +1213,12 @@ func set_motion_enabled(enabled: bool) -> void:
 	motion_enabled = enabled
 	if vista_window != null:
 		vista_window.set_motion(enabled)
-	if book_material != null:
-		book_material.set_shader_parameter("motion_enabled", float(enabled))
+	preload("res://scripts/views/shared/ui_motion.gd").set_global_motion(enabled)
 	if not enabled:
 		if page_flip != null:
 			page_flip.cancel()
 		_cancel_micro_tweens()
 	if sky != null:
-		sky.material.set_shader_parameter("motion_enabled", float(enabled))
-		sky.get_node("Air").material.set_shader_parameter("motion_enabled", float(enabled))
 		rain.set_motion_enabled(enabled)
 
 

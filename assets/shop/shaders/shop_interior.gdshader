@@ -4,10 +4,6 @@ shader_type canvas_item;
 // subtle dusk tinting, and drifting golden dust motes without breaking crisp pixel density.
 
 #include "res://assets/camp/shaders/interior_window.gdshaderinc"
-uniform float time_sec = 0.0;
-uniform float night_weight : hint_range(0.0, 1.0) = 0.0;
-uniform float dusk_weight : hint_range(0.0, 1.0) = 0.0;
-uniform float motion_enabled : hint_range(0.0, 1.0) = 1.0;
 uniform float tier_mid : hint_range(0.0, 1.0) = 0.0;
 
 float hash12(vec2 p) {
@@ -17,6 +13,8 @@ float hash12(vec2 p) {
 }
 
 void fragment() {
+	float night_weight = clamp(camp_daylight.x, 0.0, 1.0);
+	float dusk_weight = clamp(camp_daylight.y, 0.0, 1.0);
 	vec2 px = floor(UV * vec2(560.0, 350.0)) + vec2(0.5);
 	vec2 q_uv = px / vec2(560.0, 350.0);
 	vec4 base = texture(TEXTURE, UV);
@@ -27,7 +25,7 @@ void fragment() {
 	vec3 night_tint = mix(vec3(1.0), vec3(0.64, 0.70, 0.84), night_weight * 0.68);
 	col *= dusk_tint * night_tint;
 
-	float flicker = 1.0 + 0.035 * sin(time_sec * 3.1) * motion_enabled + 0.02 * sin(time_sec * 6.7) * motion_enabled;
+	float flicker = 1.0 + 0.035 * sin(ui_shader_time * 3.1) * ui_motion_enabled + 0.02 * sin(ui_shader_time * 6.7) * ui_motion_enabled;
 
 	// Right paper chochin lantern warm glow (374, 86)
 	vec2 l1 = vec2(374.0, 86.0);
@@ -59,12 +57,12 @@ void fragment() {
 	col += shaft_col * (beam1 + beam2 * 0.85) * s1 * (0.095 * sun_strength * camp_window_transmission());
 
 	// Subtle drifting golden dust motes inside the light shafts
-	if (motion_enabled > 0.5 && (beam1 + beam2) * s1 > 0.15) {
-		vec2 cell = floor((px + vec2(-time_sec * 4.0, time_sec * 2.5)) / 14.0);
-		vec2 local = fract((px + vec2(-time_sec * 4.0, time_sec * 2.5)) / 14.0);
+	if (ui_motion_enabled > 0.5 && (beam1 + beam2) * s1 > 0.15) {
+		vec2 cell = floor((px + vec2(-ui_shader_time * 4.0, ui_shader_time * 2.5)) / 14.0);
+		vec2 local = fract((px + vec2(-ui_shader_time * 4.0, ui_shader_time * 2.5)) / 14.0);
 		float h = hash12(cell);
 		if (h > 0.86 && length(local - vec2(0.5)) < 0.16) {
-			float pulse = 0.5 + 0.5 * sin(time_sec * 2.4 + h * 30.0);
+			float pulse = 0.5 + 0.5 * sin(ui_shader_time * 2.4 + h * 30.0);
 			col += vec3(1.0, 0.92, 0.72) * 0.22 * pulse * s1;
 		}
 	}
@@ -74,5 +72,5 @@ void fragment() {
 	float vig = 1.0 - clamp(dot(centered, centered) * 0.22, 0.0, 0.24);
 	col *= vig;
 
-	COLOR = interior_window(base, col, UV, vec4(46,70,302,50), motion_enabled);
+	COLOR = interior_window(base, col, UV, vec4(46,70,302,50), ui_motion_enabled);
 }

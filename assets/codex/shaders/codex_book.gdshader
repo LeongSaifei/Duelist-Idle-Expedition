@@ -2,9 +2,6 @@ shader_type canvas_item;
 render_mode unshaded;
 
 #include "res://assets/camp/shaders/camp_lighting.gdshaderinc"
-
-uniform float elapsed = 0.0;
-uniform float motion_enabled = 1.0;
 uniform float lantern_level = 0.72;
 uniform float spine_u = 0.486;
 uniform vec4 book_rect = vec4(0.050, 0.040, 0.866, 0.903);
@@ -28,7 +25,7 @@ void fragment() {
 	vec2 px = floor(UV * vec2(560.0, 350.0));
 	vec2 q_uv = (px + 0.5) / vec2(560.0, 350.0);
 
-	float t = elapsed * motion_enabled;
+	float t = ui_shader_time * ui_motion_enabled;
 	vec3 dl = vec3(
 		max(camp_daylight.x, page_daylight.x),
 		max(camp_daylight.y, page_daylight.y),

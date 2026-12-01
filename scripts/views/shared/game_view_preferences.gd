@@ -60,7 +60,7 @@ static func apply_preferences(view, values: Dictionary) -> void:
 	view.camp_dock.restore_environment(values)
 	var pinned: Variant = values.get("pinned", false)
 	var dock_pin: Variant = values.get("dock_pinned", true)
-	var motion: Variant = values.get("reduce_motion", false)
+	var motion: Variant = values.get("reduce_motion", preload("res://scripts/services/preferences_store.gd").os_prefers_reduced_motion())
 	var saved_fps: Variant = values.get("fps_cap", 60)
 	var saved_vol: Variant = values.get("master_volume", 100)
 	var saved_sfx: Variant = values.get("ui_sfx_enabled", true)

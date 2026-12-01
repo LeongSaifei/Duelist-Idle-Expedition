@@ -4,8 +4,8 @@ render_mode unshaded;
 // Real-time 560x350 pixel-quantized lighting & atmosphere shader for Forge close-up tabletops.
 // mode: 0 = Smelt furnace, 1 = Inscriptions anvil, 2 = Doctrines scroll desk, 3 = Oils copper cauldron.
 uniform int mode = 0;
-uniform float elapsed = 0.0;
-uniform float motion_enabled = 1.0;
+global uniform float ui_shader_time;
+global uniform float ui_motion_enabled;
 uniform float action_flare : hint_range(0.0, 1.0) = 0.0;
 uniform float heat_level : hint_range(0.0, 1.0) = 0.35;
 uniform float danger_flare : hint_range(0.0, 1.0) = 0.0;
@@ -23,15 +23,15 @@ float radial_pool(vec2 uv, vec2 center, vec2 radii) {
 void fragment() {
 	vec2 px = floor(UV * vec2(560.0, 350.0));
 	vec2 q_uv = (px + 0.5) / vec2(560.0, 350.0);
-	float t = elapsed * motion_enabled;
+	float t = ui_shader_time * ui_motion_enabled;
 
 	// Subtle quantized heat-shimmer rising above roaring furnace (mode 0) & copper cauldron (mode 3)
 	vec2 sample_uv = UV;
-	if (motion_enabled > 0.5 && mode == 0) {
+	if (ui_motion_enabled > 0.5 && mode == 0) {
 		float shim_mask = radial_pool(q_uv, vec2(0.500, 0.340), vec2(0.115, 0.145));
 		float wave_x = sin(q_uv.y * 78.0 - t * 11.5 + sin(q_uv.x * 24.0)) * (0.0014 + action_flare * 0.0018);
 		sample_uv.x += wave_x * shim_mask;
-	} else if (motion_enabled > 0.5 && mode == 3) {
+	} else if (ui_motion_enabled > 0.5 && mode == 3) {
 		float shim_mask = radial_pool(q_uv, vec2(0.500, 0.380), vec2(0.145, 0.120));
 		float wave_x = sin(q_uv.y * 64.0 - t * 7.8 + q_uv.x * 16.0) * (0.0011 + action_flare * 0.0015);
 		sample_uv.x += wave_x * shim_mask;
@@ -107,7 +107,7 @@ void fragment() {
 		mote = max(mote, hit * vis * step(0.10, q_uv.y) * step(q_uv.y, 0.88));
 	}
 	vec3 mote_col = (mode == 3) ? mix(vec3(1.0, 0.84, 0.50), oil_tint.rgb, 0.45) : vec3(1.0, 0.78, 0.42);
-	color += mote_col * mote * (0.22 + action_flare * 0.28) * motion_enabled;
+	color += mote_col * mote * (0.22 + action_flare * 0.28) * ui_motion_enabled;
 
 	// Subtle cinematic warm vignette grounding all four edges of the physical workbench
 	vec2 vig_d = (q_uv - vec2(0.5)) * vec2(1.05, 1.12);

@@ -280,8 +280,6 @@ func piece_rects() -> Array[Rect2]:
 func set_motion_enabled(enabled: bool) -> void:
 	motion_enabled = enabled
 	TextureMotion.apply(self, enabled)
-	for surface in building_materials:
-		surface.set_shader_parameter("motion_enabled", 1.0 if enabled else 0.0)
 	if not enabled:
 		if press_tween != null:
 			press_tween.kill()

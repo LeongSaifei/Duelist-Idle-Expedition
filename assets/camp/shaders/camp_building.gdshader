@@ -7,7 +7,6 @@ render_mode unshaded;
 uniform bool preserve_base_color = false;
 uniform float hover_amount : hint_range(0.0, 1.0) = 0.0;
 uniform float press_amount : hint_range(0.0, 1.0) = 0.0;
-uniform float motion_enabled = 1.0;
 varying vec4 vertex_tint;
 varying vec2 camp_position;
 void vertex() {
@@ -28,8 +27,8 @@ void fragment() {
 	vec2 scene_uv = camp_coordinates(camp_position);
 	float facing = 1.0 - smoothstep(0.1, 0.85, UV.y);
 	float art_height = abs(dFdy(camp_position.y)) / max(abs(dFdy(UV.y)), 0.000001);
-	vec4 weather = camp_roof_weather(color, UV, camp_position, art_height, TIME, motion_enabled);
-	color = camp_surface_light(weather.rgb, scene_uv, TIME * motion_enabled, facing);
+	vec4 weather = camp_roof_weather(color, UV, camp_position, art_height, TIME, ui_motion_enabled);
+	color = camp_surface_light(weather.rgb, scene_uv, TIME * ui_motion_enabled, facing);
 	// Dynamic directional silhouette rim highlight tracking true solar azimuth/elevation (and moonlight at night)!
 	float cel_x = mix(camp_celestial.x, camp_celestial.z, camp_daylight.x);
 	float cel_alt = mix(max(camp_celestial.y, 0.05), max(camp_celestial.w, 0.05), camp_daylight.x);
@@ -44,7 +43,7 @@ void fragment() {
 	color += g_spill * vec3(0.32, 0.24, 0.16) * (0.14 + tex.rgb);
 	float air_halo = 0.0;
 	if (use_procedural_light) {
-		vec4 lit_res = camp_apply_procedural_lights(color, tex.rgb, UV, TEXTURE_PIXEL_SIZE, tex.a, TIME, motion_enabled);
+		vec4 lit_res = camp_apply_procedural_lights(color, tex.rgb, UV, TEXTURE_PIXEL_SIZE, tex.a, TIME, ui_motion_enabled);
 		color = lit_res.rgb;
 		air_halo = lit_res.a;
 	}
@@ -55,7 +54,7 @@ void fragment() {
 	rim = max(rim, texture(TEXTURE, UV + vec2(0.0, offset.y)).a);
 	rim = max(rim, texture(TEXTURE, UV - vec2(0.0, offset.y)).a);
 	float outline = max(rim - tex.a, 0.0) * hover_amount;
-	float light = hover_amount * (0.13 + 0.025 * sin(TIME * motion_enabled * 1.4 + UV.y * 3.0));
+	float light = hover_amount * (0.13 + 0.025 * sin(TIME * ui_motion_enabled * 1.4 + UV.y * 3.0));
 	color += vec3(1.0, 0.74, 0.33) * (light + press_amount * 0.16);
 	color = mix(color, vec3(1.0, 0.83, 0.48), outline);
 	// Soft night-air halo extends gently outside the sprite silhouette without clipping!

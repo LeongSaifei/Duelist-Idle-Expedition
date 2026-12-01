@@ -111,8 +111,6 @@ func set_motion_enabled(enabled: bool) -> void:
 		_genzo_react_timer = 0.0
 		_burst_particles.clear()
 		_hover_alpha = 1.0 if not hovered_key.is_empty() else 0.0
-	if _shader_mat != null:
-		_shader_mat.set_shader_parameter("motion_enabled", 1.0 if enabled else 0.0)
 	_sync_backdrop_rect()
 	_sync_process()
 	if _overlay != null:
@@ -349,7 +347,6 @@ func _process(delta: float) -> void:
 		_sync_backdrop_rect()
 		dirty = true
 	if _shader_mat != null:
-		_shader_mat.set_shader_parameter("elapsed", _clock)
 		var f_norm := clampf(_fx_timer / 0.90, 0.0, 1.0)
 		_shader_mat.set_shader_parameter("furnace_flare", f_norm if _fx_station == "smelt" else 0.0)
 		_shader_mat.set_shader_parameter("anvil_flare", f_norm if _fx_station == "inscriptions" else 0.0)

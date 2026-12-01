@@ -3,7 +3,6 @@ render_mode unshaded;
 uniform bool ground_decoration = false;
 #include "res://assets/camp/shaders/camp_lighting.gdshaderinc"
 #include "res://assets/camp/shaders/camp_ground_light.gdshaderinc"
-uniform float motion_enabled = 1.0;
 uniform float canopy_bend_pixels = 2.0;
 uniform bool spring_blossoms = false;
 varying vec4 vertex_tint;
@@ -12,11 +11,11 @@ void vertex() {
 	vertex_tint = COLOR;
 	float phase = MODEL_MATRIX[3].x * 0.031;
 	float gust = 0.20 * sin(TIME * 1.9 + phase) + 0.12 * sin(TIME * 3.1 + phase * 1.7);
-	VERTEX.x += (1.0 - UV.y) * canopy_bend_pixels * camp_wind * (1.0 + motion_enabled * gust);
+	VERTEX.x += (1.0 - UV.y) * canopy_bend_pixels * camp_wind * (1.0 + ui_motion_enabled * gust);
 	camp_position = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
 }
 void fragment() {
-	float t = TIME * motion_enabled;
+	float t = TIME * ui_motion_enabled;
 	float weight = pow(1.0 - UV.y, 2.0);
 	vec4 tex = texture(TEXTURE, UV);
 	vec3 color = mix(tex.rgb, vec3(0.78, 0.77, 0.59), 0.055);

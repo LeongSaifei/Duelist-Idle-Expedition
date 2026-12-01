@@ -770,8 +770,6 @@ func _sync_shader_uniforms() -> void:
 	var tier := float(level_tier(camp_level, CAMP_UPGRADES))
 	_backdrop_material.set_shader_parameter("window_opening", Vector4(0, 0, 560, 230))
 	_backdrop_material.set_shader_parameter("tier", tier)
-	_backdrop_material.set_shader_parameter("motion_enabled", float(motion_enabled))
-	_backdrop_material.set_shader_parameter("elapsed", elapsed if motion_enabled else 0.0)
 	_backdrop_material.set_shader_parameter("focus_uv", _focus_uv)
 	_backdrop_material.set_shader_parameter("selection_strength", 0.55 if not selected_id.is_empty() else 0.0)
 	_backdrop_material.set_shader_parameter("hearth_flare", clampf(_kettle_flare * 0.65, 0.0, 1.0))

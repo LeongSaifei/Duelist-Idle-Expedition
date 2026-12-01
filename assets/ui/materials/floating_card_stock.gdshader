@@ -6,7 +6,7 @@ uniform vec2 extent = vec2(80.0, 120.0);
 uniform vec2 light_pointer = vec2(0.0);
 uniform float elevation : hint_range(0.0, 1.0) = 0.0;
 uniform float paper_strength : hint_range(0.0, 1.0) = 1.0;
-uniform float motion_enabled = 1.0;
+global uniform float ui_motion_enabled;
 uniform float shrine_daylight_strength : hint_range(0.0, 1.0) = 0.0;
 varying vec2 paper_position;
 varying vec4 vertex_tint;
@@ -29,7 +29,7 @@ void fragment() {
 	vec3 light = normalize(vec3(-0.5+light_pointer.x*0.3,-0.65+light_pointer.y*0.2,1.0));
 	float lambert = dot(normal,light);
 	float direction = (1.0-uv.x)*0.028 - uv.y*0.035;
-	float t = TIME*motion_enabled;
+	float t = TIME*ui_motion_enabled;
 	vec2 center = vec2(0.28,0.25)+light_pointer*0.16+vec2(sin(t*0.28)*0.015,0.0);
 	float soft_light = exp(-dot((uv-center)*vec2(1.0,0.7),(uv-center)*vec2(1.0,0.7))*5.0);
 	float sheen = soft_light*elevation*0.065;

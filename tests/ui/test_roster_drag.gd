@@ -158,7 +158,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 		consistent = consistent and is_equal_approx(normalized_scale,common_scale) and is_equal_approx(portrait.actor.position.y,common_baseline)
 	check.call(viewer.idle_only and portrait.preserve_relative_size and consistent, "roster: all resting figures share one scale and foot baseline, preserving their original size differences")
 	game.refs.roster_browser.set_motion_enabled(false)
-	check.call(game.refs.roster_browser.portrait_view.stage.light_material.get_shader_parameter("motion_enabled") == 0.0, "roster: reduced motion freezes the stage light without removing static depth")
+	check.call(preload("res://scripts/views/shared/ui_motion.gd").global_motion_enabled() == 0.0, "roster: reduced motion freezes the stage light without removing static depth")
 	check.call(fits,"roster: every residence portrait fits and action changes preserve its idle camera")
 	game._navigate("expedition")
 	check.call(game.expedition.party_cards.size() == model.party_cap(), "expedition: party formation remains intact independently of residence hall")

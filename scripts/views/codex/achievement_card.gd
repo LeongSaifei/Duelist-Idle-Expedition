@@ -682,7 +682,7 @@ func _reset_transient_motion() -> void:
 
 func set_motion_enabled(enabled: bool) -> void:
 	motion_enabled = enabled
-	stock.set_shader_parameter("motion_enabled", 1.0 if enabled else 0.0)
+	preload("res://scripts/views/shared/ui_motion.gd").set_global_motion(enabled)
 	if not enabled:
 		_reset_transient_motion()
 	_sync_hover()

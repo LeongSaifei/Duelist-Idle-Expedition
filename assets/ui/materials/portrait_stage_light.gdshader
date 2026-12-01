@@ -5,7 +5,6 @@ render_mode unshaded;
 #include "res://assets/camp/shaders/camp_lighting.gdshaderinc"
 #include "res://assets/camp/shaders/camp_sky_field.gdshaderinc"
 #include "res://assets/camp/shaders/camp_air_field.gdshaderinc"
-uniform float motion_enabled = 1.0;
 uniform float ground_ratio = 0.80;
 uniform vec2 extent = vec2(320.0);
 
@@ -18,7 +17,7 @@ float portrait_hash(vec2 p) {
 void fragment() {
 	float night = clamp(camp_daylight.x, 0.0, 1.0);
 	float twilight = clamp(camp_daylight.y, 0.0, 1.0);
-	float t = TIME * motion_enabled;
+	float t = TIME * ui_motion_enabled;
 
 	// Quantize into crisp 3px pixel-art texels so the dojo stage shares exact pixel density with the hero sprite!
 	vec2 tex_res = max(vec2(64.0, 64.0), floor(extent / 3.0));
@@ -85,8 +84,8 @@ void fragment() {
 			// Soft pixelated pine/bamboo branch shadow cast onto the shoji paper from the garden outside!
 			vec2 pane = vec2(su, sv);
 			vec2 pane_size = extent * vec2(shoji_r - shoji_l, baseboard_y - eaves_y);
-			vec3 sky = camp_sky_at(pane, pane_size, motion_enabled, false, px).rgb;
-			vec4 air = camp_air_at(pane, pane_size, motion_enabled, 1.0);
+			vec3 sky = camp_sky_at(pane, pane_size, ui_motion_enabled, false, px).rgb;
+			vec4 air = camp_air_at(pane, pane_size, ui_motion_enabled, 1.0);
 			color = mix(color, mix(sky, air.rgb, air.a), 0.26);
 			float sway = sin(t * 0.65 + su * 3.0) * camp_wind * 0.025;
 			float branch1 = smoothstep(0.06, 0.0, abs((sv - 0.32) - (su - 0.15) * 0.25 + sway)) * step(su, 0.52);

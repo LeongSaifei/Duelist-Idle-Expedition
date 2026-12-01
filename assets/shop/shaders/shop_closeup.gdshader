@@ -4,11 +4,9 @@ render_mode blend_add;
 // Additive blending preserves deep velvety mahogany, rich crimson damask, and royal indigo Aizome blacks
 // while adding glowing warm paper-lantern pools, beeswax candle flicker, slanted daytime shoji sunbeams,
 // pinpoint golden dust motes, and a delicate cursor-following brass/lacquer warm sheen.
-
-uniform float time_sec = 0.0;
-uniform float night_weight : hint_range(0.0, 1.0) = 0.25;
-uniform float dusk_weight : hint_range(0.0, 1.0) = 0.20;
-uniform float motion_enabled : hint_range(0.0, 1.0) = 1.0;
+global uniform vec3 camp_daylight;
+global uniform float ui_shader_time;
+global uniform float ui_motion_enabled;
 uniform vec2 cursor_uv = vec2(0.5, 0.5);
 uniform float cursor_active : hint_range(0.0, 1.0) = 0.0;
 uniform float intensity : hint_range(0.0, 1.0) = 1.0;
@@ -20,12 +18,14 @@ float hash12(vec2 p) {
 }
 
 void fragment() {
+	float night_weight = clamp(camp_daylight.x, 0.0, 1.0);
+	float dusk_weight = clamp(camp_daylight.y, 0.0, 1.0);
 	vec2 px = floor(UV * vec2(560.0, 350.0)) + vec2(0.5);
 
-	float flicker = 1.0 + motion_enabled * (
-		0.035 * sin(time_sec * 3.4)
-		+ 0.022 * sin(time_sec * 7.3 + 1.2)
-		+ 0.012 * cos(time_sec * 12.1)
+	float flicker = 1.0 + ui_motion_enabled * (
+		0.035 * sin(ui_shader_time * 3.4)
+		+ 0.022 * sin(ui_shader_time * 7.3 + 1.2)
+		+ 0.012 * cos(ui_shader_time * 12.1)
 	);
 
 	vec3 glow = vec3(0.0);
@@ -39,7 +39,7 @@ void fragment() {
 	// 2. Far-left foreground beeswax tabletop candle (28, 268 in 560x350) warming Suzuko & cedar counter
 	vec2 candle_pos = vec2(28.0, 268.0);
 	float d_candle = length((px - candle_pos) * vec2(0.88, 1.12));
-	float c_flicker = 1.0 + motion_enabled * (0.07 * sin(time_sec * 5.8 + 0.7) + 0.04 * sin(time_sec * 11.4));
+	float c_flicker = 1.0 + ui_motion_enabled * (0.07 * sin(ui_shader_time * 5.8 + 0.7) + 0.04 * sin(ui_shader_time * 11.4));
 	float candle_glow = exp(-d_candle * d_candle / 5200.0) * (0.12 + 0.16 * night_weight + 0.07 * dusk_weight) * c_flicker;
 	glow += vec3(1.0, 0.68, 0.26) * candle_glow;
 
@@ -54,13 +54,13 @@ void fragment() {
 	glow += shaft_col * (beam * 0.075 * sun_w);
 
 	// 4. Crisp jewel-like pinpoint golden dust motes (1 logical 560x350 px = 2x2 screen px!)
-	if (motion_enabled > 0.5) {
-		vec2 drift = px + vec2(-time_sec * 3.4, -time_sec * 1.9);
+	if (ui_motion_enabled > 0.5) {
+		vec2 drift = px + vec2(-ui_shader_time * 3.4, -ui_shader_time * 1.9);
 		vec2 cell = floor(drift / 22.0);
 		vec2 loc = fract(drift / 22.0);
 		float h = hash12(cell);
 		if (h > 0.88 && abs(loc.x - 0.5) < 0.032 && abs(loc.y - 0.5) < 0.032) {
-			float pulse = 0.25 + 0.75 * sin(time_sec * 2.5 + h * 42.0);
+			float pulse = 0.25 + 0.75 * sin(ui_shader_time * 2.5 + h * 42.0);
 			float vis = clamp(beam * sun_w * 1.6 + lamp_glow * 5.0 + candle_glow * 2.5, 0.0, 1.0);
 			glow += vec3(1.0, 0.90, 0.62) * (0.42 * pulse * vis);
 		}

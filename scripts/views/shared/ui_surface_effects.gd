@@ -32,7 +32,6 @@ func _bind(panel: PanelContainer) -> void:
 		return
 	var paper := ShaderMaterial.new()
 	paper.shader = PAPER
-	paper.set_shader_parameter("motion_enabled", 1.0 if enabled else 0.0)
 	panel.material = paper
 	panel.resized.connect(_resize.bind(weakref(panel)))
 	surfaces = surfaces.filter(func(reference: WeakRef): return is_instance_valid(reference.get_ref()))
@@ -46,7 +45,4 @@ func _resize(reference: WeakRef) -> void:
 
 func set_enabled(value: bool) -> void:
 	enabled = value
-	for reference in surfaces:
-		var panel = reference.get_ref()
-		if is_instance_valid(panel):
-			panel.material.set_shader_parameter("motion_enabled", 1.0 if enabled else 0.0)
+	preload("res://scripts/views/shared/ui_motion.gd").set_global_motion(enabled)

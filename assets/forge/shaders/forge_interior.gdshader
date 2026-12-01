@@ -3,8 +3,6 @@ render_mode unshaded;
 
 
 #include "res://assets/camp/shaders/interior_window.gdshaderinc"
-uniform float elapsed = 0.0;
-uniform float motion_enabled = 1.0;
 uniform float furnace_flare : hint_range(0.0, 1.0) = 0.0;
 uniform float anvil_flare : hint_range(0.0, 1.0) = 0.0;
 uniform float cauldron_flare : hint_range(0.0, 1.0) = 0.0;
@@ -21,7 +19,7 @@ void fragment() {
 	vec2 px = floor(UV * vec2(560.0, 350.0));
 	vec2 q_uv = (px + 0.5) / vec2(560.0, 350.0);
 
-	float t = elapsed * motion_enabled;
+	float t = ui_shader_time * ui_motion_enabled;
 	float night = clamp(camp_daylight.x, 0.0, 1.0);
 	float twilight = clamp(camp_daylight.y, 0.0, 1.0);
 	float rain = clamp(camp_precipitation.x, 0.0, 1.0);
@@ -87,7 +85,7 @@ void fragment() {
 		float vis = 0.45 + 0.55 * sin(t * 2.2 + fi * 1.9);
 		mote = max(mote, hit * vis * step(0.18, q_uv.y) * step(q_uv.y, 0.84));
 	}
-	color += mix(vec3(1.00, 0.84, 0.48), vec3(1.00, 0.60, 0.26), step(q_uv.x, 0.38)) * mote * 0.26 * motion_enabled;
+	color += mix(vec3(1.00, 0.84, 0.48), vec3(1.00, 0.60, 0.26), step(q_uv.x, 0.38)) * mote * 0.26 * ui_motion_enabled;
 
-	COLOR = interior_window(tex, color, UV, vec4(194,75,278,38), motion_enabled);
+	COLOR = interior_window(tex, color, UV, vec4(194,75,278,38), ui_motion_enabled);
 }

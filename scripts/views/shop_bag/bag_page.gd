@@ -570,13 +570,11 @@ func _motion_widgets() -> Array:
 func _push_shader_uniforms() -> void:
 	var env := _desk_env_dict()
 	if desk_mat != null:
-		desk_mat.set_shader_parameter("time_sec", _shader_time)
 		desk_mat.set_shader_parameter("dusk_weight", clampf(_daylight.y, 0.0, 1.0))
 		desk_mat.set_shader_parameter("night_weight", clampf(_daylight.z, 0.0, 1.0))
 		desk_mat.set_shader_parameter("rain_weight", clampf(_rain_rate, 0.0, 1.0))
 		desk_mat.set_shader_parameter("snow_weight", clampf(_snow_rate, 0.0, 1.0))
 		desk_mat.set_shader_parameter("season_idx", float(_season))
-		desk_mat.set_shader_parameter("motion_enabled", 1.0 if motion_enabled else 0.0)
 		desk_mat.set_shader_parameter("lamp_power", float(env.lamp_power))
 	for d in _desk_dioramas():
 		d.apply_desk_env(env)
@@ -768,8 +766,6 @@ func _animate_drawer_slide(dir: int) -> void:
 func _process(delta: float) -> void:
 	if motion_enabled and MotionGuard.visible(self):
 		_shader_time += delta
-		if desk_mat != null:
-			desk_mat.set_shader_parameter("time_sec", _shader_time)
 		if light_veil != null and _veil_clock.step(delta):
 			light_veil.queue_redraw()
 	if _sell_timer > 0.0:

@@ -141,7 +141,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(facility.press_amount == 0.0, "reducing motion immediately cancels an in-flight building flash")
 	facility.release_focus()
 	dock.set_motion_enabled(false)
-	check.call(dock.get_node("Atmosphere").material.get_shader_parameter("motion_enabled") == 0.0 and dock.scenery.get_node("Sky").material.get_shader_parameter("motion_enabled") == 0.0, "reduced motion freezes clouds, foliage and drifting particles")
+	check.call(preload("res://scripts/views/shared/ui_motion.gd").global_motion_enabled() == 0.0, "reduced motion freezes clouds, foliage and drifting particles")
 	check.call(dock.foreground_scenery.visible and dock.get_node("Atmosphere").mouse_filter == Control.MOUSE_FILTER_IGNORE, "foreground details remain visible while the atmosphere passes input through")
 	dock.set_motion_enabled(true)
 	facility.set_motion_enabled(true)

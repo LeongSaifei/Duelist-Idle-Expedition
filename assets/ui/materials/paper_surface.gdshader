@@ -4,7 +4,7 @@ render_mode unshaded;
 global uniform vec3 camp_daylight;
 global uniform vec2 camp_precipitation;
 uniform vec2 surface_size = vec2(1000.0, 600.0);
-uniform float motion_enabled : hint_range(0.0, 1.0) = 1.0;
+global uniform float ui_motion_enabled;
 uniform float grain_strength : hint_range(0.0, 0.2) = 0.012;
 varying vec2 paper_position;
 
@@ -24,7 +24,7 @@ void vertex() {
 void fragment() {
 	vec2 p = paper_position;
 	vec2 uv = p / max(surface_size, vec2(1.0));
-	float t = TIME * motion_enabled;
+	float t = TIME * ui_motion_enabled;
 	float night = clamp(camp_daylight.x, 0.0, 1.0);
 	float twilight = clamp(camp_daylight.y, 0.0, 1.0);
 	float is_dusk = smoothstep(-0.15, 0.15, camp_daylight.z);

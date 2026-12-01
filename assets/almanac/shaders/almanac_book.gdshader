@@ -12,7 +12,7 @@ global uniform vec3 camp_daylight;
 global uniform vec2 camp_precipitation;
 uniform vec2 surface_size = vec2(1100.0, 560.0);
 uniform float spine_x_norm : hint_range(0.15, 0.85) = 0.36;
-uniform float motion_enabled : hint_range(0.0, 1.0) = 1.0;
+global uniform float ui_motion_enabled;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -52,7 +52,7 @@ void fragment() {
 	float twilight = clamp(camp_daylight.y, 0.0, 1.0);
 	float rain = clamp(camp_precipitation.x, 0.0, 1.0);
 	float snow = clamp(camp_precipitation.y, 0.0, 1.0);
-	float t = TIME * motion_enabled;
+	float t = TIME * ui_motion_enabled;
 
 	// Outer book cover & inner washi spread bounds inside the full-canvas Cards rect.
 	vec2 cover_min = vec2(12.0, 10.0);

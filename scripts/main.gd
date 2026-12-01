@@ -91,6 +91,10 @@ func _ready() -> void:
 	if Data.EXPEDITION_ENABLED:
 		_setup_expedition_teams()
 	services.bus.action_executed.connect(_on_gameplay_action)
+	if not smoke and not release_smoke and DisplayServer.get_name() != "headless":
+		services.install_performance_monitors({
+			"audio_active_voices": func() -> int: return view.ui_audio.active_voice_count() if is_instance_valid(view) and view.ui_audio != null and view.ui_audio.has_method("active_voice_count") else 0,
+		})
 	var desktop_menu := MacOSMenu.new()
 	desktop_menu.name = "MacOSMenu"
 	desktop_menu.action_requested.connect(view.handle_desktop_action)

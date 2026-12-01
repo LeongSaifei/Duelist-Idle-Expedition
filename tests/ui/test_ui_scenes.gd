@@ -90,13 +90,13 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var lighting_nodes := [dock.get_node("Scenery/GrassGround"), dock.get_node("Scenery/Path"), dock.get_node("Scenery/Sky"), dock.get_node("Atmosphere"), inn]
 	var frozen := true
 	for node in lighting_nodes:
-		frozen = frozen and node.material.get_shader_parameter("motion_enabled") == 0.0
+		frozen = frozen and preload("res://scripts/views/shared/ui_motion.gd").global_motion_enabled() == 0.0
 	check.call(frozen, "reduced motion freezes cloud shadows, sunlight, ground and building lighting together")
 	texture_motion.apply(dock, true)
 	facility.set_motion_enabled(true)
 	var resumed := true
 	for node in lighting_nodes:
-		resumed = resumed and node.material.get_shader_parameter("motion_enabled") == 1.0
+		resumed = resumed and preload("res://scripts/views/shared/ui_motion.gd").global_motion_enabled() == 1.0
 	check.call(resumed and Vector2(inn.offset_left, inn.offset_top) == building_offset, "resuming unified light preserves the editor-authored building position")
 	dock.free()
 

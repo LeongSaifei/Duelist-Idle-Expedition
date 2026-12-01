@@ -563,10 +563,6 @@ func _sync_light_uniforms() -> void:
 		return
 	var vw := size.x if size.x > 100.0 else 1120.0
 	var vh := size.y if size.y > 100.0 else 700.0
-	_light_mat.set_shader_parameter("time_sec", _time)
-	_light_mat.set_shader_parameter("night_weight", clampf(daylight.x, 0.0, 1.0))
-	_light_mat.set_shader_parameter("dusk_weight", clampf(daylight.y, 0.0, 1.0))
-	_light_mat.set_shader_parameter("motion_enabled", 1.0 if motion_enabled else 0.0)
 	_light_mat.set_shader_parameter("cursor_uv", Vector2(clampf(_cursor_pos.x / vw, 0.0, 1.0), clampf(_cursor_pos.y / vh, 0.0, 1.0)))
 	_light_mat.set_shader_parameter("cursor_active", _cursor_active)
 	_light_mat.set_shader_parameter("intensity", clampf(_open_t, 0.0, 1.0))

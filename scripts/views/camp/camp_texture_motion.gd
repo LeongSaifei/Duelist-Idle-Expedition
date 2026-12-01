@@ -19,8 +19,4 @@ static func apply(root: Node, enabled: bool) -> void:
 	for node in root.find_children("*", "CanvasItem", true, false):
 		if node.get_meta("camp_fx_motion", false) and node.has_method("set_motion_enabled"):
 			node.set_motion_enabled(enabled)
-		if node.get_meta("camp_shader_motion", false) and node.material is ShaderMaterial:
-			if not node.has_meta("camp_private_material"):
-				node.material = node.material.duplicate()
-				node.set_meta("camp_private_material", true)
-			node.material.set_shader_parameter("motion_enabled", 1.0 if enabled else 0.0)
+	preload("res://scripts/views/shared/ui_motion.gd").set_global_motion(enabled)

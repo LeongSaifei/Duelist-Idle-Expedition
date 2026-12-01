@@ -332,8 +332,6 @@ func _sync_shader_uniforms() -> void:
 	if _backdrop_material == null:
 		return
 	_backdrop_material.set_shader_parameter("tier", float(ProceduralBuildings.stage_tier(camp_level)))
-	_backdrop_material.set_shader_parameter("elapsed", elapsed)
-	_backdrop_material.set_shader_parameter("motion_enabled", float(motion_enabled))
 	_backdrop_material.set_shader_parameter("focus_uv", _focus_uv)
 	_backdrop_material.set_shader_parameter("selection_strength", _focus_strength)
 	_backdrop_material.set_shader_parameter("door_flash", _door_flash)

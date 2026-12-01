@@ -732,13 +732,21 @@ static func _draw_hits(host: Control, canvas: CanvasItem, cell: Vector2) -> void
 
 
 static func _draw_combat_overlay(host: Control, canvas: CanvasItem) -> void:
-	if host.snapshot.is_empty():return
+	var batch: ParticleBatch2D = host._vfx_particle_batch if is_instance_valid(host._vfx_particle_batch) else null
+	if host.snapshot.is_empty():
+		if batch != null:
+			batch.clear_instances()
+		return
 	var cell =host._cell_size()
-	canvas.draw_set_transform(host._board_rect().position)
+	var board_pos: Vector2 = host._board_rect().position
+	if batch != null:
+		batch.position = board_pos
+		batch.begin()
+	canvas.draw_set_transform(board_pos)
 	if not host.snapshot.get("finished", false):
 		_draw_projectiles(host, canvas,cell)
 	_draw_hits(host, canvas,cell)
-	_draw_impact_particles(host, canvas, cell)
+	_draw_impact_particles(host, canvas, cell, batch)
 	host._vfx_depth.draw_overlay_depth(host, canvas, cell)
 	host._impact_polish.draw_overlay_impacts(host, canvas, cell)
 	host._actor_motion.draw_overlay_layer(host, canvas, cell)
@@ -771,7 +779,9 @@ static func _draw_combat_overlay(host: Control, canvas: CanvasItem) -> void:
 				canvas.draw_rect(Rect2(end,Vector2(4,4)),Color(pigment.darkened(.55),heat))
 				canvas.draw_rect(Rect2(end + Vector2(1,-1),Vector2(2,4)),Color(pigment,heat))
 				canvas.draw_rect(Rect2(end + Vector2(2,-2),Vector2(1,2)),Color(pigment.lightened(.55),heat))
-	_draw_death_bursts(host, canvas, cell)
+	_draw_death_bursts(host, canvas, cell, batch)
+	if batch != null:
+		batch.commit()
 	_draw_finisher_burst(host, canvas, cell)
 	_draw_damage_popups(host, canvas, cell)
 	if host.is_deploying():
@@ -852,7 +862,7 @@ static func _draw_step_dust(host: Control, cell: Vector2) -> void:
 			host.draw_rect(Rect2(point,shape),pigment)
 
 
-static func _draw_impact_particles(host: Control, canvas: CanvasItem, cell: Vector2) -> void:
+static func _draw_impact_particles(host: Control, canvas: CanvasItem, cell: Vector2, batch: ParticleBatch2D = null) -> void:
 	for burst: Dictionary in host._impact_particles:
 		var t := float(burst.age) / float(burst.duration)
 		var origin: Vector2 = burst.world * cell
@@ -871,10 +881,13 @@ static func _draw_impact_particles(host: Control, canvas: CanvasItem, cell: Vect
 				"cloud", "wisp":
 					canvas.draw_circle(point,pixel*(1.0+t),Color(pigment,pigment.a*.65))
 				_:
-					canvas.draw_rect(Rect2(point,Vector2.ONE*pixel),pigment)
+					if batch != null:
+						batch.push_quad(point + Vector2.ONE * (pixel * 0.5), Vector2.ONE * pixel, pigment)
+					else:
+						canvas.draw_rect(Rect2(point,Vector2.ONE*pixel),pigment)
 
 
-static func _draw_death_bursts(host: Control, canvas: CanvasItem, cell: Vector2) -> void:
+static func _draw_death_bursts(host: Control, canvas: CanvasItem, cell: Vector2, batch: ParticleBatch2D = null) -> void:
 	if not host._motion_enabled or host._death_bursts.is_empty():
 		return
 	var pixel  := maxf(2.0, roundf(cell.x / 24.0))
@@ -898,7 +911,10 @@ static func _draw_death_bursts(host: Control, canvas: CanvasItem, cell: Vector2)
 			var p  := origin + Vector2(vx * t, vy * t + 36.0 * t * t)
 			var col  := ember if i % 3 == 0 else (Color("2c221b", fade * 0.92) if i % 2 == 0 else Color("8b7964", fade * 0.85))
 			var sz  := pixel * (1.3 if is_boss and i % 3 == 0 else 1.0)
-			canvas.draw_rect(Rect2(p.round(), Vector2(sz, sz)), col)
+			if batch != null:
+				batch.push_quad(p.round() + Vector2(sz * 0.5, sz * 0.5), Vector2(sz, sz), col)
+			else:
+				canvas.draw_rect(Rect2(p.round(), Vector2(sz, sz)), col)
 
 
 static func _draw_finisher_burst(host: Control, canvas: CanvasItem, cell: Vector2) -> void:

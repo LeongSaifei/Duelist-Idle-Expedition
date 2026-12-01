@@ -61,9 +61,19 @@ func _init(value := "user://interface_settings.cfg") -> void:
 	path = value
 
 
+## Returns true when the OS requests reduced animation (non-headless only).
+static func os_prefers_reduced_motion() -> bool:
+	if DisplayServer.get_name() == "headless":
+		return false
+	return DisplayServer.accessibility_should_reduce_animation()
+
+
 ## Returns a copy of default scalar display/audio preference values.
 static func defaults() -> Dictionary:
-	return DEFAULTS.duplicate(true)
+	var out: Dictionary = DEFAULTS.duplicate(true)
+	if os_prefers_reduced_motion():
+		out["reduce_motion"] = true
+	return out
 
 
 ## Reads whitelisted keys from the `[display]` section; returns `{}` when missing or unreadable.

@@ -1196,8 +1196,6 @@ func _sync_backdrop_uniforms(room_r := Rect2()) -> void:
 	_backdrop_material.set_shader_parameter("floor_idx", float(clampi(current_floor, 0, 2)))
 	_backdrop_material.set_shader_parameter("tier", float(_tier()))
 	_backdrop_material.set_shader_parameter("has_up_stairs", 1.0 if current_floor < floors.size() - 1 else 0.0)
-	_backdrop_material.set_shader_parameter("elapsed", elapsed)
-	_backdrop_material.set_shader_parameter("motion_enabled", 1.0 if motion_enabled else 0.0)
 	_backdrop_material.set_shader_parameter("selection_strength", _selection_t)
 	_backdrop_material.set_shader_parameter("hibachi_flare", _hibachi_flare)
 	var focus_uv := Vector2(0.5, 0.70)
@@ -1334,7 +1332,6 @@ func _process(delta: float) -> void:
 	elif hover_changed or life_changed:
 		_sync_actor_lighting()
 	if _backdrop_material != null:
-		_backdrop_material.set_shader_parameter("elapsed", elapsed)
 		_backdrop_material.set_shader_parameter("hibachi_flare", _hibachi_flare)
 	_redraw_all()
 

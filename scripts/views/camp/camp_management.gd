@@ -1694,7 +1694,7 @@ func set_motion_enabled(enabled: bool) -> void:
 	for caption in [swap_caption, invite_caption, recruit_pref_caption, neighbor_attention_caption]:
 		if caption != null:
 			caption.motion_enabled = enabled
-	stage.get_node("WeatherAir").material.set_shader_parameter("motion_enabled", float(enabled))
+	preload("res://scripts/views/shared/ui_motion.gd").set_global_motion(enabled)
 	art.set_motion_enabled(enabled)
 	if main_hall_stage != null:
 		main_hall_stage.set_motion_enabled(enabled)

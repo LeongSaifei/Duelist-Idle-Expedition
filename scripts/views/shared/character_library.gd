@@ -8,6 +8,7 @@ static var ACTIONS: Dictionary = preload("res://scripts/contracts/glossary.gd").
 static var _catalogs: Dictionary = {}
 var entries: Dictionary = {}
 var _frames: Dictionary = {}
+var _pending_loads: Dictionary[String, String] = {}
 var _bounds: Dictionary = {}
 var _preview_extents: Dictionary = {}
 var _animation_extents: Dictionary = {}
@@ -42,11 +43,77 @@ func title(id: String) -> String:
 func group_title(id: String) -> String:
 	return GameCatalogView.character_group_title(id)
 
+func prewarm_async(ids: Array[String]) -> int:
+	var submitted := 0
+	for id: String in ids:
+		if _frames.has(id) or _pending_loads.has(id) or not entries.has(id):
+			continue
+		var path: String = str(entries[id].get("resource", ""))
+		if path.is_empty():
+			continue
+		var cached := ResourceLoader.get_cached_ref(path) as SpriteFrames
+		if cached != null:
+			_frames[id] = cached
+			continue
+		if ResourceLoader.exists(path) and ResourceLoader.load_threaded_request(path, "SpriteFrames") == OK:
+			_pending_loads[id] = path
+			submitted += 1
+	return submitted
+
+
+func poll_prewarm() -> int:
+	if _pending_loads.is_empty():
+		return 0
+	var completed := 0
+	var done_ids: Array[String] = []
+	for id: String in _pending_loads.keys():
+		var path: String = _pending_loads[id]
+		var status := ResourceLoader.load_threaded_get_status(path)
+		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			continue
+		done_ids.append(id)
+		if status == ResourceLoader.THREAD_LOAD_LOADED:
+			var res := ResourceLoader.load_threaded_get(path) as SpriteFrames
+			if res != null:
+				_frames[id] = res
+				completed += 1
+	for id: String in done_ids:
+		_pending_loads.erase(id)
+	return completed
+
+
+func prewarm_party_from_snapshot(snapshot: Dictionary, limit: int = 8) -> int:
+	if DisplayServer.get_name() == "headless":
+		return 0
+	var ids: Array[String] = []
+	var members: Dictionary = snapshot.get("members", {})
+	for pid in snapshot.get("party", []):
+		var vid := str(members.get(str(pid), {}).get("hero", {}).get("visual_id", ""))
+		if not vid.is_empty() and not ids.has(vid):
+			ids.append(vid)
+			if ids.size() >= limit:
+				break
+	return prewarm_async(ids)
+
+
+func pending_prewarm_count() -> int:
+	return _pending_loads.size()
+
+
 func frames(id: String) -> SpriteFrames:
 	if not entries.has(id):
 		return null
 	if not _frames.has(id):
-		_frames[id] = load(entries[id].resource) as SpriteFrames
+		var path: String = str(entries[id].resource)
+		if _pending_loads.has(id):
+			_pending_loads.erase(id)
+			var status := ResourceLoader.load_threaded_get_status(path)
+			if status == ResourceLoader.THREAD_LOAD_LOADED or status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				var threaded := ResourceLoader.load_threaded_get(path) as SpriteFrames
+				if threaded != null:
+					_frames[id] = threaded
+					return threaded
+		_frames[id] = load(path) as SpriteFrames
 	return _frames[id]
 
 func bounds(id: String, action: StringName) -> Rect2:

@@ -15,6 +15,8 @@ var notifications: NotificationService
 var logger: GameLogger
 var workers: WorkerService
 var _engine_logger_bridge: EngineLoggerBridge
+var _custom_monitors: Array[StringName] = []
+var _last_snapshot_ms: float = 0.0
 
 static var _test_scopes: Array[AppServices] = []
 
@@ -86,6 +88,13 @@ static func of(node: Node = null) -> AppServices:
 
 
 static func engine_metrics() -> Dictionary:
+	var raw_mem: Dictionary = OS.get_memory_info()
+	var os_mem := {
+		"physical_mb": snappedf(float(raw_mem.get("physical", 0)) / 1048576.0, 0.1),
+		"free_mb": snappedf(float(raw_mem.get("free", 0)) / 1048576.0, 0.1),
+		"available_mb": snappedf(float(raw_mem.get("available", 0)) / 1048576.0, 0.1),
+		"stack_mb": snappedf(float(raw_mem.get("stack", 0)) / 1048576.0, 0.01),
+	}
 	return {
 		"fps": Performance.get_monitor(Performance.TIME_FPS),
 		"process_ms": snappedf(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, 0.01),
@@ -94,10 +103,46 @@ static func engine_metrics() -> Dictionary:
 		"primitives": int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)),
 		"video_mem_mb": snappedf(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, 0.01),
 		"static_mem_mb": snappedf(float(OS.get_static_memory_usage()) / 1048576.0, 0.01),
+		"os_memory": os_mem,
 		"object_count": int(Performance.get_monitor(Performance.OBJECT_COUNT)),
 		"orphan_node_count": int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)),
 		"low_processor_mode": OS.low_processor_usage_mode,
 	}
+
+
+func record_snapshot_ms(ms: float) -> void:
+	_last_snapshot_ms = maxf(0.0, ms)
+
+
+func install_performance_monitors(providers: Dictionary = {}) -> int:
+	uninstall_performance_monitors()
+	var cache_reg := preload("res://scripts/services/cache_registry.gd")
+	var specs: Dictionary = {
+		&"expedition/snapshot_last_ms": providers.get("snapshot_ms", func() -> float: return _last_snapshot_ms),
+		&"expedition/battle_buffer_depth": providers.get("battle_buffer_depth", func() -> int: return 0),
+		&"expedition/cache_registries": func() -> int: return cache_reg.registered_count(),
+		&"expedition/audio_active_voices": providers.get("audio_active_voices", func() -> int: return 0),
+		&"expedition/recent_error_count": func() -> int: return logger.recent_errors(64).size() if logger != null else 0,
+	}
+	for monitor_id: StringName in specs.keys():
+		if Performance.has_custom_monitor(monitor_id):
+			Performance.remove_custom_monitor(monitor_id)
+		var cb: Callable = specs[monitor_id]
+		if cb.is_valid():
+			Performance.add_custom_monitor(monitor_id, cb)
+			_custom_monitors.append(monitor_id)
+	return _custom_monitors.size()
+
+
+func uninstall_performance_monitors() -> void:
+	for monitor_id: StringName in _custom_monitors:
+		if Performance.has_custom_monitor(monitor_id):
+			Performance.remove_custom_monitor(monitor_id)
+	_custom_monitors.clear()
+
+
+func custom_monitor_ids() -> Array[StringName]:
+	return _custom_monitors.duplicate()
 
 
 func export_diagnostic_bundle(path: String, extra: Dictionary = {}) -> Error:
@@ -121,6 +166,7 @@ func export_diagnostic_bundle(path: String, extra: Dictionary = {}) -> Error:
 
 
 func dispose() -> void:
+	uninstall_performance_monitors()
 	detach_engine_logger()
 	if workers != null:
 		workers.dispose()

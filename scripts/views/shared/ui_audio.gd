@@ -304,9 +304,10 @@ const KNOWN_KINDS := [
 ]
 var enabled := true
 var _is_headless := false
-var _players: Array[AudioStreamPlayer] = []
+var _ui_poly: PolyphonicSfxPlayer
+var _sfx_poly: PolyphonicSfxPlayer
+var _preview_player: AudioStreamPlayer
 var _streams: Dictionary = {}
-var _cursor := 0
 var _last_play_by_kind := {}
 var _last_ordinary_release_by_side := {}
 var _battle_window: Array[int] = []
@@ -331,11 +332,25 @@ func _ready() -> void:
 	if _is_headless:
 		return
 	AudioService.ensure_buses()
-	for i in 8:
-		var player := AudioStreamPlayer.new()
-		player.bus = AudioService.resolve_bus(AudioService.BUS_UI)
-		add_child(player)
-		_players.append(player)
+	_ui_poly = PolyphonicSfxPlayer.new(12, AudioService.BUS_UI)
+	_ui_poly.name = "UiPolyphonic"
+	add_child(_ui_poly)
+	_sfx_poly = PolyphonicSfxPlayer.new(16, AudioService.BUS_SFX)
+	_sfx_poly.name = "SfxPolyphonic"
+	add_child(_sfx_poly)
+	_preview_player = AudioStreamPlayer.new()
+	_preview_player.name = "MasterPreview"
+	_preview_player.bus = AudioService.resolve_bus(AudioService.BUS_MASTER)
+	add_child(_preview_player)
+
+
+func active_voice_count() -> int:
+	var count := 0
+	if _ui_poly != null:
+		count += _ui_poly.active_voice_count()
+	if _sfx_poly != null:
+		count += _sfx_poly.active_voice_count()
+	return count
 
 func _stream_for(kind: String) -> AudioStreamWAV:
 	var source := "paper" if kind == "page_flip" else kind
@@ -474,15 +489,13 @@ func clear_requested_log() -> void:
 	recent_requested_kinds.clear()
 
 func play_preview() -> void:
-	if _is_headless or _players.is_empty():
+	if _is_headless or _preview_player == null:
 		return
-	var player := _pick_player(2)
-	if not player: return
-	player.bus = AudioService.resolve_bus(AudioService.BUS_MASTER)
-	player.stream = _stream_for("chime")
-	player.volume_db = -10.0
-	player.pitch_scale = 1.0
-	player.play()
+	_preview_player.bus = AudioService.resolve_bus(AudioService.BUS_MASTER)
+	_preview_player.stream = _stream_for("chime")
+	_preview_player.volume_db = -10.0
+	_preview_player.pitch_scale = 1.0
+	_preview_player.play()
 
 func play_achievement(kind: String) -> void:
 	play(kind, float(ACHIEVEMENT_VOLUME_DB.get(kind, -17.0)))
@@ -581,25 +594,6 @@ func play_domain(domain: StringName, kind: String) -> bool:
 	return true
 
 
-func _pick_player(priority: int, protect_equal := false) -> AudioStreamPlayer:
-	var n := _players.size()
-	var fallback: AudioStreamPlayer
-	for offset in n:
-		var idx := (_cursor + offset) % n
-		if not _players[idx].playing:
-			_cursor = idx + 1
-			_players[idx].set_meta("priority", priority)
-			return _players[idx]
-		var rank := int(_players[idx].get_meta("priority", 0))
-		var replace_equal := rank == priority and not protect_equal and _players[idx].bus != AudioService.BUS_SFX
-		if (rank < priority or replace_equal) and (fallback == null or rank < int(fallback.get_meta("priority", 0))):
-			fallback = _players[idx]
-	if fallback != null:
-		fallback.set_meta("priority", priority)
-	_cursor += 1
-	return fallback
-
-
 static func battle_priority(kind: String) -> int:
 	return BattleSfx.priority(kind)
 
@@ -637,9 +631,10 @@ func play(kind: String, volume_db := -16.0, bus := AudioService.BUS_UI, side := 
 		return false
 	if not (actor_voice or kind in KNOWN_KINDS or (Foley.CONTACTS.has(kind) and kind not in Foley.AMBIENT_CONTACTS)):
 		return false
-	if not _is_headless and _players.is_empty():
-		return false
 	var sfx := bus == AudioService.BUS_SFX
+	var poly: PolyphonicSfxPlayer = _sfx_poly if sfx else _ui_poly
+	if not _is_headless and poly == null:
+		return false
 	var ordinary_release := _is_ordinary_release(kind)
 	var footstep := kind.begins_with("step_")
 	var priority := battle_priority(kind) if sfx else 1
@@ -670,11 +665,6 @@ func play(kind: String, volume_db := -16.0, bus := AudioService.BUS_UI, side := 
 	var last := int(_last_play_by_kind.get(cooldown_key, -1000))
 	if now - last < cooldown:
 		return false
-	var player: AudioStreamPlayer
-	if not _is_headless:
-		player = _pick_player(-1 if footstep else priority, sfx)
-		if player == null:
-			return false
 	if sfx:
 		_record_battle_admission(priority, now)
 		if kind in HEAVY_IMPACTS or kind == "finisher_zing" or kind == "boss_down":
@@ -698,40 +688,41 @@ func play(kind: String, volume_db := -16.0, bus := AudioService.BUS_UI, side := 
 		_last_hover_ms = now
 	if _is_headless:
 		return true
-	player.bus = target_bus
+	poly.bus = target_bus
+	var sample: AudioStream
 	if actor_voice:
 		if not _actor_samples.has(kind):
 			if _actor_samples.size() >= 64:
 				_actor_samples.erase(_actor_samples.keys()[0])
 			_actor_samples[kind] = CharacterFoley.render(kind.get_slice(":", 1), kind.get_slice(":", 2))
-		player.stream = _actor_samples[kind]
+		sample = _actor_samples[kind]
 	else:
-		player.stream = _stream_for(kind)
-	if side != 0 and player.stream is AudioStreamWAV:
-		player.stream = BattleSfx.side_sample(player.stream, side)
+		sample = _stream_for(kind)
+	if side != 0 and sample is AudioStreamWAV:
+		sample = BattleSfx.side_sample(sample, side)
 	if sfx:
 		volume_db -= 4.0 if priority < 2 else (2.5 if priority == 2 else 1.5)
 		if priority <= 1 and now < _impact_duck_until:
 			volume_db += BattleSfx.DUCK_DB
-	player.volume_db = volume_db
+	var pitch_scale := 1.0
 	if actor_voice:
-		player.pitch_scale = 1.0
+		pitch_scale = 1.0
 	elif kind in ["claim_celebrate", "claim_secret"]:
-		player.pitch_scale = float(CLAIM_PITCHES[_claim_streak])
+		pitch_scale = float(CLAIM_PITCHES[_claim_streak])
 	elif kind in ["level_up", "forge_anvil", "furnace_bellows", "oil_brew"]:
-		player.pitch_scale = float(GROWTH_PITCHES[_growth_streak])
+		pitch_scale = float(GROWTH_PITCHES[_growth_streak])
 	elif kind in ["ema_hover", "hall_hover", "focus_tick"]:
-		player.pitch_scale = float(HOVER_GLIDE_PITCHES[_hover_streak]) * randf_range(0.99, 1.01)
+		pitch_scale = float(HOVER_GLIDE_PITCHES[_hover_streak]) * randf_range(0.99, 1.01)
 	elif kind in ["milestone_chime", "recruit_seal", "stair_up", "stair_down", "incense_chime"]:
-		player.pitch_scale = 1.0
+		pitch_scale = 1.0
 	elif kind in ["shop_pick", "shop_place", "shop_coin_cascade", "shop_wrap_cloth", "shop_shortage_knock", "abacus_clack", "anvil_tink", "oil_pour", "cork_pop"]:
-		player.pitch_scale = randf_range(0.955, 1.045)
+		pitch_scale = randf_range(0.955, 1.045)
 	elif kind in ["shop_scale_tip", "shop_bell_brush", "lucky_bell"]:
-		player.pitch_scale = randf_range(0.985, 1.018)
+		pitch_scale = randf_range(0.985, 1.018)
 	elif sfx and (kind in LIGHT_IMPACTS or kind in SPECIAL_IMPACTS or kind in HEAVY_IMPACTS):
 		var tension := 1.0 + minf(0.055, float(_impact_combo) * 0.007)
-		player.pitch_scale = randf_range(0.975, 1.025) * (1.0 if kind == "heavy_sub" else tension)
+		pitch_scale = randf_range(0.975, 1.025) * (1.0 if kind == "heavy_sub" else tension)
 	else:
-		player.pitch_scale = randf_range(0.97, 1.03)
-	player.play()
+		pitch_scale = randf_range(0.97, 1.03)
+	poly.play_voice(sample, volume_db, pitch_scale)
 	return true

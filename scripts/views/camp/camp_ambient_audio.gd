@@ -21,15 +21,20 @@ var _drip_wait := 3.0
 var _point := AudioStreamPlayer.new()
 var _preview := AudioStreamPlayer.new()
 var _point_wait := 2.5
-var _point_bank := {}
 var _point_last := ""
 var _space := "dock"
 var _forge_station := ""
 var _window_open := true
 var _wind_chime := 0.0
 var _activity_remaining := 0.0
+const SYNC_BEDS: Array[String] = [
+	"wind", "howl", "ice_patter", "cricket", "cicada", "hearth", "roof", "kettle", "forge_fire",
+]
 var _rng := RandomNumberGenerator.new()
-var _players: Dictionary = {}
+var _rain_player: AudioStreamPlayer
+var _bed_player: AudioStreamPlayer
+var _bed_sync: AudioStreamSynchronized
+var _point_randomizers: Dictionary[String, AudioStreamRandomizer] = {}
 var _targets: Dictionary = {
 	"rain": 0.0,
 	"roof": 0.0, "kettle": 0.0, "forge_fire": 0.0,
@@ -79,15 +84,20 @@ func _ready() -> void:
 	for player in [_drip, _point, _preview]:
 		player.bus = target_bus
 		add_child(player)
-	for key: String in _targets.keys():
-		if key in ["bird", "festival"]:
-			continue
-		var p := AudioStreamPlayer.new()
-		p.name = key.capitalize() + "Bed"
-		p.bus = target_bus
-		p.volume_db = -80.0
-		add_child(p)
-		_players[key] = p
+	# Dedicated rain player preserves dynamic pitch scaling (drizzle/sleet/hail);
+	# the remaining 9 loop beds share a single Godot 4.3+ AudioStreamSynchronized mixer.
+	_rain_player = AudioStreamPlayer.new()
+	_rain_player.name = "RainBed"
+	_rain_player.bus = target_bus
+	_rain_player.volume_db = -80.0
+	add_child(_rain_player)
+	_bed_sync = AudioStreamSynchronized.new()
+	_bed_sync.stream_count = SYNC_BEDS.size()
+	_bed_player = AudioStreamPlayer.new()
+	_bed_player.name = "SynchronizedBeds"
+	_bed_player.bus = target_bus
+	_bed_player.stream = _bed_sync
+	add_child(_bed_player)
 	set_process(false)
 
 
@@ -415,9 +425,10 @@ func _stop_all() -> void:
 		player.stop()
 	for k: String in _levels.keys():
 		_levels[k] = 0.0
-		var p: AudioStreamPlayer = _players.get(k)
-		if p != null and p.playing:
-			p.stop()
+	if _rain_player != null and _rain_player.playing:
+		_rain_player.stop()
+	if _bed_player != null and _bed_player.playing:
+		_bed_player.stop()
 	set_process(false)
 
 
@@ -425,16 +436,21 @@ func _ensure_streams() -> void:
 	if _streams_ready:
 		return
 	_streams_ready = true
-	_players["rain"].stream = _make_rain_loop()
-	_players["wind"].stream = _make_wind_loop()
-	_players["howl"].stream = _make_howl_loop()
-	_players["ice_patter"].stream = _make_ice_patter_loop()
-	_players["cricket"].stream = _make_cricket_loop()
-	_players["cicada"].stream = _make_cicada_loop()
-	_players["hearth"].stream = _make_hearth_loop()
-	_players["roof"].stream = _make_rain_loop(true)
-	_players["kettle"].stream = _make_room_loop(false)
-	_players["forge_fire"].stream = _make_room_loop(true)
+	_rain_player.stream = _make_rain_loop()
+	var streams: Array[AudioStreamWAV] = [
+		_make_wind_loop(),
+		_make_howl_loop(),
+		_make_ice_patter_loop(),
+		_make_cricket_loop(),
+		_make_cicada_loop(),
+		_make_hearth_loop(),
+		_make_rain_loop(true),
+		_make_room_loop(false),
+		_make_room_loop(true),
+	]
+	for i in SYNC_BEDS.size():
+		_bed_sync.set_sync_stream(i, streams[i])
+		_bed_sync.set_sync_stream_volume(i, -60.0)
 
 
 func _process(delta: float) -> void:
@@ -455,11 +471,24 @@ func _process(delta: float) -> void:
 		return
 
 	_ensure_streams()
-	var rain_p: AudioStreamPlayer = _players["rain"]
-	if rain_p != null:
-		rain_p.pitch_scale = _rain_pitch
-	for k: String in _levels.keys():
-		_drive_layer(_players.get(k), float(_levels[k]), float(LAYER_PEAK_DB.get(k, -27.0)))
+	if _rain_player != null:
+		_rain_player.pitch_scale = _rain_pitch
+		_drive_layer(_rain_player, float(_levels["rain"]), float(LAYER_PEAK_DB.get("rain", -23.5)))
+	var any_sync_active := false
+	for i in SYNC_BEDS.size():
+		var bed_key: String = SYNC_BEDS[i]
+		var lv := float(_levels[bed_key])
+		if lv > 0.008:
+			any_sync_active = true
+			var peak_db := float(LAYER_PEAK_DB.get(bed_key, -27.0))
+			_bed_sync.set_sync_stream_volume(i, peak_db + linear_to_db(clampf(lv, 0.01, 1.0)))
+		else:
+			_bed_sync.set_sync_stream_volume(i, -60.0)
+	if any_sync_active:
+		if not _bed_player.playing:
+			_bed_player.play()
+	elif _bed_player.playing:
+		_bed_player.stop()
 
 	if audible and ornaments:
 		_schedule_points(delta)
@@ -504,16 +533,16 @@ func _schedule_points(delta: float) -> void:
 
 
 func _play_point(player: AudioStreamPlayer, kind: String, db: float) -> void:
-	if not _point_bank.has(kind):
-		_point_bank[kind] = []
+	if not _point_randomizers.has(kind):
+		var randomizer := AudioStreamRandomizer.new()
+		randomizer.playback_mode = AudioStreamRandomizer.PLAYBACK_RANDOM_NO_REPEATS
+		randomizer.random_pitch = 1.02
+		randomizer.random_volume_offset_db = 0.5
 		for index in 3:
 			var stream := _make_bird_call(index) if kind == "bird_call" else Foley.contacts(kind, index)
-			_point_bank[kind].append(stream)
-	var bank: Array = _point_bank[kind]
-	var next := _rng.randi_range(0, bank.size() - 1)
-	if player.stream == bank[next]:
-		next = (next + 1) % bank.size()
-	player.stream = bank[next]
+			randomizer.add_stream(index, stream, 1.0)
+		_point_randomizers[kind] = randomizer
+	player.stream = _point_randomizers[kind]
 	player.volume_db = db
 	player.play()
 

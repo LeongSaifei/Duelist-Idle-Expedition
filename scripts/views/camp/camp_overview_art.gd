@@ -14,6 +14,8 @@ const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const ProceduralBuildings = preload("res://scripts/views/camp/camp_buildings_procedural.gd")
 const Calendar = preload("res://scripts/views/camp/camp_calendar.gd")
 const LIGHT := preload("res://assets/camp/shaders/camp_overview.gdshader")
+const BakedLayer2DScript = preload("res://scripts/views/shared/baked_layer_2d.gd")
+const LitSpriteFactoryScript = preload("res://scripts/views/shared/lit_sprite_factory.gd")
 
 var level := 0
 var preview_level := 0 # > 0 shows a next-tier architecture blueprint in the Main Hall studio
@@ -60,6 +62,8 @@ var blueprint_ghost_house: TextureRect
 var storehouse_sprite: TextureRect
 var recruit_sprite: TextureRect
 var foreground_overlay: Control
+var _courtyard_stone_bake: BakedLayer2D
+var _stone_lantern_lights: Array[PointLight2D] = []
 var _door_open_amount := 0.0
 var _cart_phase := 0.15
 var _applied_store_key := ""
@@ -97,6 +101,21 @@ func _ready() -> void:
 	clip_contents = true
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	resized.connect(_arrange)
+
+	# GPU-baked static courtyard stepping stones (SubViewport UPDATE_ONCE, 120+ draw_rect -> 1 blit).
+	_courtyard_stone_bake = BakedLayer2DScript.new(_draw_baked_courtyard_stones)
+	_courtyard_stone_bake.name = "CourtyardStoneBake"
+	_courtyard_stone_bake.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_courtyard_stone_bake)
+	move_child(_courtyard_stone_bake, 0)
+
+	# Subtle native 2D PointLight2D glows for the two courtyard stone lanterns (雪見石灯笼) at dusk/night.
+	for i in 2:
+		var lamp: PointLight2D = LitSpriteFactoryScript.create_lantern_light(Color("ffd078"), 0.0, 1.8)
+		lamp.name = "StoneLanternLight%d" % i
+		lamp.visible = false
+		add_child(lamp)
+		_stone_lantern_lights.append(lamp)
 
 	# Dual-layer ghost silhouette behind Main Hall for comparing current tier vs next-tier blueprint!
 	blueprint_ghost_house = TextureRect.new()
@@ -571,8 +590,6 @@ func _process(delta: float) -> void:
 func _update_light() -> void:
 	for node in [$House, storehouse_sprite, recruit_sprite]:
 		if node != null and node.material is ShaderMaterial:
-			node.material.set_shader_parameter("motion_enabled", float(motion_enabled))
-			node.material.set_shader_parameter("elapsed", elapsed)
 			node.material.set_shader_parameter("upgrade_flash", upgrade_flash)
 
 
@@ -642,6 +659,62 @@ func _draw_hanging_lantern(ov: Control, anchor: Vector2, idx: int, lantern_lit: 
 		ov.draw_rect(Rect2(lp.x - 3.0, lp.y + 3.0, 6.0, 1.5), Color("a84030"))
 
 
+func _draw_baked_courtyard_stones(canvas: Control) -> void:
+	if solo_hall_mode or size.x < 40.0 or size.y < 40.0:
+		return
+	var fy := floor_y()
+	var cx := center_x()
+	var dark := clampf(daylight.x, 0.0, 1.0)
+	var stone_ao := Color(0.11, 0.08, 0.05, 0.40)
+	var stone_shade := Color("595349").darkened(dark * 0.42)
+	var stone_face := Color("827968").darkened(dark * 0.38)
+	var stone_hi := Color("ada38f").darkened(dark * 0.35)
+	var moss_c := Color("4e6b42").darkened(dark * 0.50) if season != 3 else Color("cbd8e0").darkened(dark * 0.45)
+	for i in 3:
+		var sw := floorf((40.0 + float(i) * 12.0) / 2.0) * 2.0
+		var sx := floorf((cx - sw * 0.5) / 2.0) * 2.0
+		var sy := fy + 5.0 + float(i) * 9.0
+		canvas.draw_rect(Rect2(sx + 2.0, sy + 5.0, sw - 2.0, 3.0), stone_ao)
+		canvas.draw_rect(Rect2(sx + 2.0, sy, sw - 4.0, 6.0), stone_shade)
+		canvas.draw_rect(Rect2(sx, sy + 2.0, sw, 4.0), stone_shade)
+		canvas.draw_rect(Rect2(sx + 2.0, sy, sw - 4.0, 4.0), stone_face)
+		canvas.draw_rect(Rect2(sx + 4.0, sy, sw - 10.0, 2.0), stone_hi)
+		if i == 1:
+			canvas.draw_rect(Rect2(sx - 2.0, sy + 3.0, 4.0, 2.0), moss_c)
+			canvas.draw_rect(Rect2(sx + sw - 2.0, sy + 3.0, 4.0, 2.0), moss_c)
+	var path_y := fy + 22.0
+	var start_x := (storehouse_sprite.position.x + storehouse_sprite.size.x * 0.36) if (storehouse_sprite != null and storehouse_sprite.visible) else 80.0
+	var end_x := (recruit_sprite.position.x + recruit_sprite.size.x * 0.58) if (recruit_sprite != null and recruit_sprite.visible) else (size.x - 80.0)
+	for landing_x in [start_x + 4.0, end_x - 24.0]:
+		var lx := floorf(landing_x / 2.0) * 2.0
+		var ly := fy + 10.0
+		canvas.draw_rect(Rect2(lx + 2.0, ly + 5.0, 30.0, 3.0), stone_ao)
+		canvas.draw_rect(Rect2(lx + 2.0, ly, 28.0, 6.0), stone_shade)
+		canvas.draw_rect(Rect2(lx, ly + 2.0, 32.0, 4.0), stone_shade)
+		canvas.draw_rect(Rect2(lx + 2.0, ly, 28.0, 4.0), stone_face)
+		canvas.draw_rect(Rect2(lx + 4.0, ly, 20.0, 2.0), stone_hi)
+	var sx := start_x
+	var idx := 0
+	var widths := [26.0, 18.0, 22.0, 28.0, 20.0]
+	while sx < end_x - 16.0:
+		var w: float = widths[idx % widths.size()]
+		var u := clampf((sx - start_x) / maxf(1.0, end_x - start_x), 0.0, 1.0)
+		var curve_y := roundf(sin(u * PI * 2.0) * 1.5 + (2.0 if idx % 3 == 1 else (-1.0 if idx % 5 == 0 else 0.0))) * 2.0
+		var sy := path_y + curve_y
+		var st_h := 6.0 if idx % 3 != 2 else 4.0
+		canvas.draw_rect(Rect2(sx + 2.0, sy + st_h - 1.0, w - 2.0, 3.0), stone_ao)
+		canvas.draw_rect(Rect2(sx + 2.0, sy, w - 4.0, st_h), stone_shade)
+		canvas.draw_rect(Rect2(sx, sy + 2.0, w, maxf(2.0, st_h - 2.0)), stone_shade)
+		canvas.draw_rect(Rect2(sx + 2.0, sy, w - 4.0, maxf(2.0, st_h - 2.0)), stone_face)
+		canvas.draw_rect(Rect2(sx + 4.0, sy, maxf(4.0, w - 10.0), 2.0), stone_hi)
+		if idx % 4 == 1:
+			canvas.draw_rect(Rect2(sx + w - 2.0, sy + st_h - 2.0, 4.0, 2.0), moss_c)
+		elif idx % 5 == 3:
+			canvas.draw_rect(Rect2(sx - 2.0, sy + st_h - 2.0, 4.0, 2.0), moss_c)
+		sx += w + (12.0 if idx % 2 == 0 else 10.0)
+		idx += 1
+
+
 func _draw() -> void:
 	if size.x < 40.0 or size.y < 40.0:
 		return
@@ -667,68 +740,44 @@ func _draw() -> void:
 		if recruit_sprite != null and recruit_sprite.visible:
 			_draw_pixel_shadow(recruit_sprite.position.x + recruit_sprite.size.x * 0.50, fy + 2.0, recruit_sprite.size.x * 0.44, 0.32)
 
-	# 2. Natural borderless pixel stepping flagstones (飛石 / 延段石) — soft earth recess AO + bevelled granite, zero black box frames!
-	var stone_ao := Color(0.11, 0.08, 0.05, 0.40)
-	var stone_shade := Color("595349").darkened(dark * 0.42)
-	var stone_face := Color("827968").darkened(dark * 0.38)
-	var stone_hi := Color("ada38f").darkened(dark * 0.35)
+	# 2. Natural borderless pixel stepping flagstones (飛石 / 延段石) baked once per layout/climate bucket via BakedLayer2D!
+	var stone_dark_bucket := roundi(dark * 20.0)
+	var stone_key := "%d|%d|%d|%.0f|%.0f|%.0f|%.0f" % [
+		1 if solo_hall_mode else 0,
+		stone_dark_bucket,
+		season,
+		cx,
+		fy,
+		storehouse_sprite.position.x if storehouse_sprite != null and storehouse_sprite.visible else -1.0,
+		recruit_sprite.position.x if recruit_sprite != null and recruit_sprite.visible else -1.0,
+	]
+	if is_instance_valid(_courtyard_stone_bake):
+		_courtyard_stone_bake.visible = not solo_hall_mode
+		if not solo_hall_mode:
+			_courtyard_stone_bake.sync_bake(Vector2i(maxi(2, roundi(size.x)), maxi(2, roundi(size.y))), stone_key)
+	elif not solo_hall_mode:
+		_draw_baked_courtyard_stones(self)
+
 	var moss_c := Color("4e6b42").darkened(dark * 0.50) if season != 3 else Color("cbd8e0").darkened(dark * 0.45)
 	if not solo_hall_mode:
-		# Main Hall entrance granite apron slabs (靴脱ぎ石) stepping gently onto the gravel
-		for i in 3:
-			var sw := floorf((40.0 + float(i) * 12.0) / 2.0) * 2.0
-			var sx := floorf((cx - sw * 0.5) / 2.0) * 2.0
-			var sy := fy + 5.0 + float(i) * 9.0
-			draw_rect(Rect2(sx + 2.0, sy + 5.0, sw - 2.0, 3.0), stone_ao)
-			draw_rect(Rect2(sx + 2.0, sy, sw - 4.0, 6.0), stone_shade)
-			draw_rect(Rect2(sx, sy + 2.0, sw, 4.0), stone_shade)
-			draw_rect(Rect2(sx + 2.0, sy, sw - 4.0, 4.0), stone_face)
-			draw_rect(Rect2(sx + 4.0, sy, sw - 10.0, 2.0), stone_hi)
-			if i == 1:
-				draw_rect(Rect2(sx - 2.0, sy + 3.0, 4.0, 2.0), moss_c)
-				draw_rect(Rect2(sx + sw - 2.0, sy + 3.0, 4.0, 2.0), moss_c)
-	if not solo_hall_mode:
-		# Organic curved garden stepping-stone trail linking Storehouse — Main Hall — Tea House
-		var path_y := fy + 22.0
-		var start_x := (storehouse_sprite.position.x + storehouse_sprite.size.x * 0.36) if storehouse_sprite.visible else 80.0
-		var end_x := (recruit_sprite.position.x + recruit_sprite.size.x * 0.58) if recruit_sprite.visible else (size.x - 80.0)
-		# Entrance landing flagstones in front of Storehouse & Tea House
-		for landing_x in [start_x + 4.0, end_x - 24.0]:
-			var lx := floorf(landing_x / 2.0) * 2.0
-			var ly := fy + 10.0
-			draw_rect(Rect2(lx + 2.0, ly + 5.0, 30.0, 3.0), stone_ao)
-			draw_rect(Rect2(lx + 2.0, ly, 28.0, 6.0), stone_shade)
-			draw_rect(Rect2(lx, ly + 2.0, 32.0, 4.0), stone_shade)
-			draw_rect(Rect2(lx + 2.0, ly, 28.0, 4.0), stone_face)
-			draw_rect(Rect2(lx + 4.0, ly, 20.0, 2.0), stone_hi)
-		var sx := start_x
-		var idx := 0
-		var widths := [26.0, 18.0, 22.0, 28.0, 20.0]
-		while sx < end_x - 16.0:
-			var w: float = widths[idx % widths.size()]
-			var u := clampf((sx - start_x) / maxf(1.0, end_x - start_x), 0.0, 1.0)
-			# Subtle organic wave + stepping irregularity (never a mechanical dashed line)
-			var curve_y := roundf(sin(u * PI * 2.0) * 1.5 + (2.0 if idx % 3 == 1 else (-1.0 if idx % 5 == 0 else 0.0))) * 2.0
-			var sy := path_y + curve_y
-			var st_h := 6.0 if idx % 3 != 2 else 4.0
-			draw_rect(Rect2(sx + 2.0, sy + st_h - 1.0, w - 2.0, 3.0), stone_ao)
-			draw_rect(Rect2(sx + 2.0, sy, w - 4.0, st_h), stone_shade)
-			draw_rect(Rect2(sx, sy + 2.0, w, maxf(2.0, st_h - 2.0)), stone_shade)
-			draw_rect(Rect2(sx + 2.0, sy, w - 4.0, maxf(2.0, st_h - 2.0)), stone_face)
-			draw_rect(Rect2(sx + 4.0, sy, maxf(4.0, w - 10.0), 2.0), stone_hi)
-			if idx % 4 == 1:
-				draw_rect(Rect2(sx + w - 2.0, sy + st_h - 2.0, 4.0, 2.0), moss_c)
-			elif idx % 5 == 3:
-				draw_rect(Rect2(sx - 2.0, sy + st_h - 2.0, 4.0, 2.0), moss_c)
-			sx += w + (12.0 if idx % 2 == 0 else 10.0)
-			idx += 1
-
 		# 2b. Courtyard Stone Lanterns (雪見石灯笼) & Mossy Stone Water Basin (蹲踞)
 		var left_lan_x := floorf(lerpf(storehouse_sprite.position.x + storehouse_sprite.size.x, house.position.x, 0.52) / 2.0) * 2.0
 		var right_lan_x := floorf(lerpf(house.position.x + house.size.x, recruit_sprite.position.x, 0.48) / 2.0) * 2.0
 		_draw_stone_lantern(Vector2(left_lan_x, fy + 6.0), lantern_lit, night_air, dark, moss_c, float(_lantern_pulse[0]))
 		_draw_stone_lantern(Vector2(right_lan_x, fy + 6.0), lantern_lit, night_air, dark, moss_c, float(_lantern_pulse[1]))
 		_draw_tsukubai_basin(Vector2(left_lan_x - 36.0, fy + 10.0), dark, moss_c)
+		var lamp_energy := lantern_lit * night_air * 0.36
+		var lamp_anchors := [Vector2(left_lan_x, fy - 14.0), Vector2(right_lan_x, fy - 14.0)]
+		for i in mini(_stone_lantern_lights.size(), lamp_anchors.size()):
+			var lamp := _stone_lantern_lights[i]
+			if is_instance_valid(lamp):
+				lamp.position = lamp_anchors[i]
+				lamp.visible = lamp_energy > 0.03
+				lamp.energy = lamp_energy
+	else:
+		for lamp in _stone_lantern_lights:
+			if is_instance_valid(lamp):
+				lamp.visible = false
 
 	# 3. Warm dusk/evening/late-night ground light pools cast onto courtyard gravel in front of ALL 3 buildings (courtyard only)!
 	if not solo_hall_mode and lantern_lit > 0.08 and night_air > 0.04:

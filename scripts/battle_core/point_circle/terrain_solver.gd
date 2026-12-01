@@ -22,7 +22,7 @@ static func _unit_token(t, unit: Dictionary) -> int:
 	var id := TerrainGraph._stable_id(unit)
 	if id.is_empty():
 		return 0
-	var existing = int(t._unit_tokens.get(id, 0))
+	var existing: int = int(t._unit_tokens.get(id, 0))
 	if existing > 0:
 		return existing
 	if t._unit_token_next >= UNIT_TOKEN_MAX:
@@ -34,7 +34,7 @@ static func _unit_token(t, unit: Dictionary) -> int:
 		t._query_stats["witness_token_resets"] = (
 			int(t._query_stats.get("witness_token_resets", 0)) + 1
 		)
-	var token = t._unit_token_next
+	var token: int = t._unit_token_next
 	t._unit_token_next += 1
 	t._unit_tokens[id] = token
 	t._unit_token_order.append(id)
@@ -171,7 +171,7 @@ static func _validated_witness(t, entry: Dictionary, unit: Dictionary, target: D
 	if not _endpoint_feasible(t, endpoint, anchor, center, half, reach, graph):
 		# The target moved: re-project the cached last corner onto the CURRENT
 		# attack goal instead of trusting the old endpoint.
-		var projected = TerrainGraph._nearest_goal_point(anchor, center, half, reach)
+		var projected: Vector2 = TerrainGraph._nearest_goal_point(anchor, center, half, reach)
 		if typeof(projected) == TYPE_VECTOR2:
 			endpoint = projected
 		else:
@@ -230,7 +230,7 @@ static func _store_witness(t, unit: Dictionary, target: Dictionary) -> void:
 
 
 static func _track_cap_prunes(t, guard: int, warm_cap: bool) -> void:
-	var delta = int(t._query_stats["cap_anchor_prunes"]) - guard
+	var delta: int = int(t._query_stats["cap_anchor_prunes"]) - guard
 	if delta <= 0:
 		return
 	if warm_cap:
@@ -311,7 +311,7 @@ static func _solve_attack(
 	# Exact fast path: the nearest goal-boundary point is a lower bound for any
 	# attack route.  If that straight segment is clear, it is globally optimal,
 	# so the analytic candidate machinery is not needed.
-	var direct_attack = TerrainGraph._nearest_goal_point(source, target_position, target_half, reach)
+	var direct_attack: Vector2 = TerrainGraph._nearest_goal_point(source, target_position, target_half, reach)
 	if typeof(direct_attack) == TYPE_VECTOR2:
 		var direct_point: Vector2 = direct_attack
 		if (
@@ -606,7 +606,7 @@ static func _nearest_terminal_from_anchor(
 		result["cost"] = anchor_distance
 		result["point"] = anchor
 		return result
-	var nearest = TerrainGraph._nearest_goal_point(anchor, target_position, target_half, attack_range)
+	var nearest: Vector2 = TerrainGraph._nearest_goal_point(anchor, target_position, target_half, attack_range)
 	if typeof(nearest) != TYPE_VECTOR2:
 		return result
 	var point: Vector2 = nearest
@@ -705,7 +705,7 @@ static func _global_goal(
 		return t._global_goals[slot]
 	if cacheable:
 		while t._global_goals.size() >= TARGET_CACHE_LIMIT and not t._goal_order.is_empty():
-			var evicted = int(t._goal_order.pop_front())
+			var evicted: int = int(t._goal_order.pop_front())
 			var stale = t._global_goals.get(evicted, null)
 			if typeof(stale) == TYPE_DICTIONARY:
 				var stale_goal: Dictionary = stale

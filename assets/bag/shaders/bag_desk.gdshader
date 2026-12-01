@@ -3,14 +3,13 @@ shader_type canvas_item;
 // Couples camp daylight (dawn/day/dusk/night), live weather (rain streaks / snow cool tint),
 // slanted shoji window mullion light shaft, flickering brass traveler's oil lamp glow,
 // and subtle drifting golden dust motes.
-
-uniform float time_sec = 0.0;
+global uniform float ui_shader_time;
 uniform float night_weight : hint_range(0.0, 1.0) = 0.0;
 uniform float dusk_weight : hint_range(0.0, 1.0) = 0.0;
 uniform float rain_weight : hint_range(0.0, 1.0) = 0.0;
 uniform float snow_weight : hint_range(0.0, 1.0) = 0.0;
 uniform float season_idx = 0.0;
-uniform float motion_enabled : hint_range(0.0, 1.0) = 1.0;
+global uniform float ui_motion_enabled;
 uniform float lamp_power : hint_range(0.3, 1.8) = 1.0;
 uniform vec2 lamp_uv = vec2(0.92, 0.09);
 
@@ -64,7 +63,7 @@ void fragment() {
 
 	// Rain streaks gliding softly across the shoji light shaft
 	if (rain_weight > 0.04 && beam > 0.05) {
-		float rt = time_sec * motion_enabled;
+		float rt = ui_shader_time * ui_motion_enabled;
 		float streak = sin((slant_x * 48.0 + q_uv.y * 14.0) - rt * 3.8);
 		float drop_dapple = smoothstep(0.45, 0.95, streak) * rain_weight;
 		beam *= (1.0 - drop_dapple * 0.24);
@@ -77,7 +76,7 @@ void fragment() {
 	col += shaft_col * beam * (0.12 * sun_strength + 0.045 * night_weight);
 
 	// 4. Warm brass traveler's oil lamp glow (right side hero pool + breathing flicker)
-	float flicker = 1.0 + (0.032 * sin(time_sec * 3.4) + 0.018 * sin(time_sec * 7.9)) * motion_enabled;
+	float flicker = 1.0 + (0.032 * sin(ui_shader_time * 3.4) + 0.018 * sin(ui_shader_time * 7.9)) * ui_motion_enabled;
 	vec2 d_lamp = (q_uv - lamp_uv) * vec2(1.42, 0.98);
 	float r2_lamp = dot(d_lamp, d_lamp);
 	float lamp_core = exp(-r2_lamp * 18.0) * 0.34 * lamp_power * flicker;
@@ -91,13 +90,13 @@ void fragment() {
 	col += vec3(1.0, 0.82, 0.52) * mat_glow;
 
 	// 5. Drifting golden dust motes in lamp pool & window shaft
-	if (motion_enabled > 0.5 && (beam > 0.14 || lamp_pool > 0.10)) {
-		vec2 drift = vec2(-time_sec * 3.2, time_sec * 1.8);
+	if (ui_motion_enabled > 0.5 && (beam > 0.14 || lamp_pool > 0.10)) {
+		vec2 drift = vec2(-ui_shader_time * 3.2, ui_shader_time * 1.8);
 		vec2 cell = floor((px + drift) / 18.0);
 		vec2 loc = fract((px + drift) / 18.0);
 		float h = hash12(cell);
 		if (h > 0.89 && length(loc - vec2(0.5)) < 0.14) {
-			float pulse = 0.5 + 0.5 * sin(time_sec * 2.1 + h * 40.0);
+			float pulse = 0.5 + 0.5 * sin(ui_shader_time * 2.1 + h * 40.0);
 			float vis = max(beam, lamp_pool * 1.4);
 			col += vec3(1.0, 0.92, 0.72) * 0.24 * pulse * vis;
 		}

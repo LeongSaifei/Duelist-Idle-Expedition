@@ -112,7 +112,6 @@ func _ready() -> void:
 	add_theme_constant_override("separation", 0)
 	_desk_mat = ShaderMaterial.new()
 	_desk_mat.shader = DESK_SHADER
-	_desk_mat.set_shader_parameter("motion_enabled", 1.0)
 	material = _desk_mat
 	_setup_ledger_chrome()
 	_setup_pages()
@@ -123,17 +122,7 @@ func _ready() -> void:
 
 
 func _sync_process() -> void:
-	MotionGuard.sync(self, _motion_enabled and not _display_reduced)
-
-
-func _process(delta: float) -> void:
-	if not visible or not is_visible_in_tree():
-		set_process(false)
-		return
-	if _motion_enabled and not _display_reduced:
-		_elapsed += delta
-		if _desk_mat != null:
-			_desk_mat.set_shader_parameter("elapsed", _elapsed)
+	set_process(false)
 
 
 func _draw() -> void:
@@ -175,8 +164,7 @@ func bind_feedback(audio: Node, motion: Node) -> void:
 
 func set_motion_enabled(enabled: bool) -> void:
 	_motion_enabled = enabled
-	if _desk_mat != null:
-		_desk_mat.set_shader_parameter("motion_enabled", 1.0 if enabled else 0.0)
+	preload("res://scripts/views/shared/ui_motion.gd").set_global_motion(enabled)
 	if is_instance_valid(folio_plate):
 		folio_plate.motion_enabled = enabled
 		if folio_plate.has_method("_sync_process"):

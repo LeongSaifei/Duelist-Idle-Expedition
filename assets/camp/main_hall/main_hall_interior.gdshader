@@ -5,8 +5,6 @@ render_mode unshaded;
 
 uniform vec4 window_opening = vec4(52.0, 56.0, 224.0, 94.0);
 uniform float tier = 0.0;
-uniform float elapsed = 0.0;
-uniform float motion_enabled = 1.0;
 uniform float blueprint_mode : hint_range(0.0, 1.0) = 0.0;
 uniform float upgrade_flash : hint_range(0.0, 1.0) = 0.0;
 uniform float lantern_flare : hint_range(0.0, 1.0) = 0.0;
@@ -27,7 +25,7 @@ void fragment() {
 	vec2 px = floor(UV * vec2(560.0, 350.0));
 	vec2 q_uv = (px + 0.5) / vec2(560.0, 350.0);
 
-	float t = elapsed * motion_enabled;
+	float t = ui_shader_time * ui_motion_enabled;
 	float night = clamp(camp_daylight.x, 0.0, 1.0);
 	float twilight = clamp(camp_daylight.y, 0.0, 1.0);
 	float rain = clamp(camp_precipitation.x, 0.0, 1.0);
@@ -89,5 +87,5 @@ void fragment() {
 		color = mix(color, color * vec3(0.84, 0.90, 0.98), blueprint_mode * 0.28);
 	}
 
-	COLOR = interior_window(tex, clamp(color, 0.0, 1.0), UV, window_opening, motion_enabled);
+	COLOR = interior_window(tex, clamp(color, 0.0, 1.0), UV, window_opening, ui_motion_enabled);
 }

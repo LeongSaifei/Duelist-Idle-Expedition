@@ -28,4 +28,4 @@ func _ready() -> void:
 	add_child(inset_shadow)
 
 func set_motion_enabled(enabled: bool) -> void:
-	light_material.set_shader_parameter("motion_enabled", 1.0 if enabled else 0.0)
+	preload("res://scripts/views/shared/ui_motion.gd").set_global_motion(enabled)

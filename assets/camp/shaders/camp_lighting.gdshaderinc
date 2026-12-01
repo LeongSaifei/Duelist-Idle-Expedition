@@ -34,6 +34,8 @@ global uniform vec4 camp_phenomena_ext;
 global uniform vec4 camp_microclimate;
 // Multi-year rare weather spectacle: x=rare_kind(1=日食,2=流星雨,3=钻石尘,4=花吹雪,5=赤霞雷暴), y=intensity, z=phase, w=accent.
 global uniform vec4 camp_rare_weather;
+global uniform float ui_motion_enabled;
+global uniform float ui_shader_time;
 
 float camp_lightning_flash() {
 	if (camp_storm.z <= 0.0 || camp_lightning.x < 0.0) {

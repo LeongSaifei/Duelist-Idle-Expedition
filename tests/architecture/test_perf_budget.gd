@@ -299,6 +299,49 @@ func _check_waves_2_to_4_capabilities() -> void:
 		and GameCatalogViewScript.materials().size() > 0,
 		"phase2: GameCatalogView read-only facade exposes regions, heroes, and materials")
 
+	# Phase 4A-4D: Global shader uniforms, native audio engines, threaded SpriteFrames, OS metrics & custom monitors
+	var ui_motion_cls: GDScript = load("res://scripts/views/shared/ui_motion.gd")
+	ui_motion_cls.set_global_motion(false)
+	var motion_off: float = ui_motion_cls.global_motion_enabled()
+	ui_motion_cls.set_global_motion(true)
+	var motion_on: float = ui_motion_cls.global_motion_enabled()
+	_check(motion_off == 0.0 and motion_on == 1.0,
+		"phase4A: global uniform ui_motion_enabled roundtrips cleanly through UIMotion & RenderingServer")
+
+	var ambient_cls: GDScript = load("res://scripts/views/camp/camp_ambient_audio.gd")
+	var ambient: Node = ambient_cls.new()
+	root.add_child(ambient)
+	_check(ambient.get_node_or_null("SynchronizedBeds") is AudioStreamPlayer
+		and (ambient.get_node("SynchronizedBeds") as AudioStreamPlayer).stream is AudioStreamSynchronized,
+		"phase4B: CampAmbientAudio consolidates loop beds into native AudioStreamSynchronized")
+	ambient.free()
+
+	var char_lib_cls: GDScript = load("res://scripts/views/shared/character_library.gd")
+	var char_lib: RefCounted = char_lib_cls.new(false)
+	var first_roles: Array = char_lib.roles("Humans")
+	var sample_ids: Array[String] = []
+	if not first_roles.is_empty():
+		sample_ids.append(str(first_roles[0].id))
+	var prewarm_count: int = char_lib.prewarm_async(sample_ids)
+	var sample_frames: SpriteFrames = char_lib.frames(sample_ids[0]) if not sample_ids.is_empty() else null
+	_check(sample_frames is SpriteFrames and prewarm_count >= 0,
+		"phase4C: CharacterLibrary supports threaded SpriteFrames prewarming and seamless harvest")
+
+	var metrics: Dictionary = AppServices.engine_metrics()
+	_check(metrics.has("os_memory") and metrics.os_memory is Dictionary and metrics.os_memory.has("physical_mb"),
+		"phase4D: AppServices.engine_metrics() includes OS.get_memory_info() snapshot")
+
+	var mon_svc := AppServices.new()
+	var reg_count := mon_svc.install_performance_monitors({
+		"audio_active_voices": func() -> int: return 3,
+	})
+	var has_mon := Performance.has_custom_monitor(&"expedition/audio_active_voices")
+	var mon_val := int(Performance.get_custom_monitor(&"expedition/audio_active_voices")) if has_mon else -1
+	mon_svc.dispose()
+	var cleaned_mon := not Performance.has_custom_monitor(&"expedition/audio_active_voices")
+	_check(reg_count == 5 and has_mon and mon_val == 3 and cleaned_mon,
+		"phase4D: AppServices registers 5 custom Performance monitors and cleans them up on dispose")
+
 
 func _check_cache_registry_roundtrip() -> void:
 	PresentationCaches.clear_all()

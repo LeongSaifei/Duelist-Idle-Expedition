@@ -324,7 +324,6 @@ func spawn_seal_bloom(center: Vector2, glyph: String, tint := Color("c43b28"), d
 
 func _sync_motion() -> void:
 	if _shader_mat != null:
-		_shader_mat.set_shader_parameter("motion_enabled", 1.0 if motion_enabled else 0.0)
 		if not motion_enabled:
 			_shader_mat.set_shader_parameter("pointer_active", 0.0)
 	if not motion_enabled:
@@ -398,7 +397,6 @@ func _process(delta: float) -> void:
 				alive_s.append(s)
 		_seals = alive_s
 	if _shader_mat != null:
-		_shader_mat.set_shader_parameter("elapsed", _clock)
 		_shader_mat.set_shader_parameter("action_flare", _action_flare)
 		_shader_mat.set_shader_parameter("heat_level", _heat_level)
 		_shader_mat.set_shader_parameter("danger_flare", _danger_flare)

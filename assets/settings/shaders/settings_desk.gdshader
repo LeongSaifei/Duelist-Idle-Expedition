@@ -3,9 +3,6 @@ render_mode unshaded;
 
 #include "res://assets/camp/shaders/camp_lighting.gdshaderinc"
 
-uniform float elapsed = 0.0;
-uniform float motion_enabled = 1.0;
-
 float hash2(vec2 p) {
 	vec3 n = fract(p.xyx * vec3(0.1031, 0.1030, 0.0973));
 	n += dot(n, n.yzx + 33.33);
@@ -23,7 +20,7 @@ void fragment() {
 	vec2 px = floor(UV * vec2(560.0, 350.0));
 	vec2 q_uv = (px + 0.5) / vec2(560.0, 350.0);
 
-	float t = elapsed * motion_enabled;
+	float t = ui_shader_time * ui_motion_enabled;
 	float night = clamp(camp_daylight.x, 0.0, 1.0);
 	float twilight = clamp(camp_daylight.y, 0.0, 1.0);
 	float is_dusk = smoothstep(-0.15, 0.15, camp_daylight.z);

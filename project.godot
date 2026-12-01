@@ -24,6 +24,11 @@ config/macos_native_icon="res://assets/icons/application/expedition-guild.icns"
 
 buses/default_bus_layout="res://assets/audio/default_bus_layout.tres"
 
+[debug]
+
+gdscript/warnings/unused_local_constant=1
+gdscript/warnings/shadowed_global_identifier=1
+
 [display]
 
 window/size/viewport_width=1280
@@ -133,4 +138,12 @@ camp_microclimate={
 camp_rare_weather={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
+}
+ui_motion_enabled={
+"type": "float",
+"value": 1.0
+}
+ui_shader_time={
+"type": "float",
+"value": 0.0
 }

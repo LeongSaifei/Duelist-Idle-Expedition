@@ -5,8 +5,6 @@ render_mode unshaded;
 #include "res://assets/camp/shaders/interior_window.gdshaderinc"
 uniform vec4 window_opening = vec4(168,68,220,84);
 uniform float tier = 0.0;
-uniform float elapsed = 0.0;
-uniform float motion_enabled = 1.0;
 uniform vec2 focus_uv = vec2(0.5, 0.72);
 uniform float selection_strength : hint_range(0.0, 1.0) = 0.0;
 uniform float refresh_veil : hint_range(0.0, 1.0) = 0.0;
@@ -28,7 +26,7 @@ void fragment() {
 	vec2 px = floor(UV * vec2(560.0, 350.0));
 	vec2 q_uv = (px + 0.5) / vec2(560.0, 350.0);
 
-	float t = elapsed * motion_enabled;
+	float t = ui_shader_time * ui_motion_enabled;
 	float night = clamp(camp_daylight.x, 0.0, 1.0);
 	float twilight = clamp(camp_daylight.y, 0.0, 1.0);
 	float rain = clamp(camp_precipitation.x, 0.0, 1.0);
@@ -112,5 +110,5 @@ void fragment() {
 		color = mix(color, vec3(0.96, 0.90, 0.76), refresh_veil * 0.34);
 	}
 
-	COLOR = interior_window(tex, clamp(color, 0.0, 1.0), UV, window_opening, motion_enabled);
+	COLOR = interior_window(tex, clamp(color, 0.0, 1.0), UV, window_opening, ui_motion_enabled);
 }

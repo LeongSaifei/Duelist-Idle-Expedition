@@ -2,7 +2,6 @@ shader_type canvas_item;
 render_mode unshaded;
 #include "res://assets/camp/shaders/camp_lighting.gdshaderinc"
 #include "res://assets/camp/shaders/camp_ground_light.gdshaderinc"
-uniform float motion_enabled = 1.0;
 uniform float grass = 0.0;
 uniform vec3 canopy_centers;
 varying vec2 camp_position;
@@ -77,7 +76,7 @@ void fragment() {
 	base += vec3(0.036, 0.032, 0.020) * center_worn - vec3(0.055, 0.046, 0.030) * cart_rut;
 	base -= vec3(0.07, 0.055, 0.02) * (1.0 - UV.y) * grass;
 	vec2 scene_uv = camp_coordinates(camp_position);
-	float t = TIME * motion_enabled;
+	float t = TIME * ui_motion_enabled;
 	// Seasonal meadow palette: fresh spring sage, summer moss, autumn dry gold, winter muted frost-straw (no bright green under snow!).
 	vec3 meadow = camp_climate.x < 0.5 ? vec3(0.88, 1.04, 0.79) :
 		(camp_climate.x < 1.5 ? vec3(0.76, 0.96, 0.69) :
@@ -162,7 +161,7 @@ void fragment() {
 		float light_luma = max(spill_rgb.r, 0.18 * (1.0 - camp_daylight.x) + 0.12 * camp_daylight.x);
 		base += mix(vec3(0.75, 0.86, 1.0), vec3(1.0, 0.90, 0.65), clamp(spill_rgb.r * 2.2, 0.0, 1.0)) * glint * light_luma * 0.75;
 	}
-	if (rain > 0.0 && motion_enabled > 0.0) {
+	if (rain > 0.0 && ui_motion_enabled > 0.0) {
 		float splash = rain_impact(camp_position, t, rain) * (0.33 + 0.58 * puddle) * (1.0 - 0.32 * grass);
 		vec3 splash_col = camp_ambient(vec3(0.87, 0.92, 0.95)) + spill_rgb * vec3(0.45, 0.32, 0.16);
 		base = mix(base, splash_col, splash);

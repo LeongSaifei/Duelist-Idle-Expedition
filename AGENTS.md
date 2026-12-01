@@ -34,7 +34,7 @@
 ## 4. 玩法架构与存档
 
 - **严格 MVC，玩家主动开战。** 视图只消费快照副本并发信号。玩家的管理动作由控制器经 `GameModel.execute()` 和 `ActionRegistry` 校验执行，新增动作归对应的 `scripts/models/actions/`。产出与战斗结算由业务域推进，持久化由控制器调度。启动、读档、切页、选关和调整编队不得自行开战。
-- **服务与页面有明确入口。** 禁止在 `project.godot` 新增 Autoload。跨系统用 `AppServices.of(self)`，测试用 `push_test_scope()` 与 `pop_test_scope()` 隔离。页面注册到 `PageRegistry` 并声明快照域、表现、环境与会话复位。全局快捷键和 `Esc` 注册到 `InputRouter`。分轨走 `AudioService.resolve_bus()`，音频使用项目内程序化实现，响应隐藏静默及设置中的节能策略，禁用外部音频文件。
+- **服务与页面有明确入口。** 禁止在 `project.godot` 新增 Autoload。跨系统用 `AppServices.of(self)`，测试用 `push_test_scope()` 与 `pop_test_scope()` 隔离。页面注册到 `PageRegistry` 并声明快照域、表现、环境与会话复位。全局快捷键和 `Esc` 注册到 `InputRouter`。分轨走 `AudioService.resolve_bus()`，响应隐藏静默及设置中的节能策略；允许引入音乐与音频资产（归入 `assets/audio/` 并受导出体积预算约束），也可保留项目内程序化拟音实现。
 - **隐藏视图主动停更。** 隐藏或开启「减少动态效果」时停掉相应非必要轮询和动效。绘制和高频路径避免重复分配资源或读静态 JSON。静态缓存提供 `clear_cache()` 并接入统一清理。复用格式、字体、图标、补间和样式入口，详见[工程性能规范](docs/development/engineering-standards.md)。
 - **兼容旧存档并隔离验证。** 现用 `SaveStore.CURRENT_VERSION = 16`，进度为 `user://expedition_v1.json`，偏好为独立文件 `user://interface_settings.cfg`。持久结构变更同步域校验、兼容迁移、存档样本与文档。游戏测试、工具验证、预览及截图一律用[隔离存档](docs/development/testing.md)，禁止读写玩家真实存档。
 

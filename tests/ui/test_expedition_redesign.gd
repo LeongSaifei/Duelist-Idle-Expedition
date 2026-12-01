@@ -102,7 +102,7 @@ func run() -> void:
 	check(page.reward_label.get_parent() == reward_host and page.reward_label.text.contains(str(int(reward.gold))), "resizing keeps the live reward in the same stage details")
 	page.set_motion_enabled(false)
 	var clock: float=page.map_view._clock;page.map_view._process(.3)
-	check(page.map_view._clock==clock and page.party_cards[0].art_material.get_shader_parameter("motion_enabled")==0.0,"reduced motion freezes map mist and card motion together")
+	check(page.map_view._clock==clock and preload("res://scripts/views/shared/ui_motion.gd").global_motion_enabled()==0.0,"reduced motion freezes map mist and card motion together")
 	page.set_motion_enabled(true)
 	var starts: Array=[];page.start_requested.connect(func():starts.append(true))
 	page.start_button.pressed.emit();page.start_button.pressed.emit()

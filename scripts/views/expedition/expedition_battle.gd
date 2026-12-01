@@ -138,6 +138,9 @@ func _ready() -> void:
 	_foreground = foreground
 	var overlay:=CombatOverlay.new();overlay.view=self;overlay.name="CombatOverlay"
 	add_child(overlay);_overlay=overlay
+	_vfx_particle_batch = ParticleBatch2D.new(384)
+	_vfx_particle_batch.name = "VfxParticleBatch"
+	_overlay.add_child(_vfx_particle_batch)
 	var bloom := CombatBloom.new()
 	bloom.view = self
 	bloom.name = "CombatBloom"
@@ -157,6 +160,8 @@ func _sync_playback() -> void:
 		_actor_motion.clear()
 		_impact_polish.clear()
 		_vfx_depth.clear()
+		if is_instance_valid(_vfx_particle_batch):
+			_vfx_particle_batch.clear_instances()
 		_reactions.clear()
 		_recoil.clear()
 		_flash.clear()
@@ -595,6 +600,7 @@ var _combat_depth := false
 var _foreground_plan: Dictionary = {}
 var _actors: Node2D
 var _overlay: Node2D
+var _vfx_particle_batch: ParticleBatch2D
 var _bloom: Node2D
 var _figure_bounds: Dictionary = {}
 var _sprite_targets: Dictionary = {}

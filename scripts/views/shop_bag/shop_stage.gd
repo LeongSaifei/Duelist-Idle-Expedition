@@ -280,10 +280,6 @@ func _refresh_art() -> void:
 func _update_shader_uniforms() -> void:
 	if _shader_mat == null:
 		return
-	_shader_mat.set_shader_parameter("time_sec", _time)
-	_shader_mat.set_shader_parameter("night_weight", clampf(daylight.x, 0.0, 1.0))
-	_shader_mat.set_shader_parameter("dusk_weight", clampf(daylight.y, 0.0, 1.0))
-	_shader_mat.set_shader_parameter("motion_enabled", 1.0 if motion_enabled else 0.0)
 	_shader_mat.set_shader_parameter("tier_mid", 1.0 if level_tier(camp_level, SHOP_UPGRADES) >= 1 else 0.0)
 
 

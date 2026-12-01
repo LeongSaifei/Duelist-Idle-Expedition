@@ -73,6 +73,7 @@ theme = ExtResource("theme")
 metadata/game_page = "camp"
 
 [node name="Stage" type="Control" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -128,6 +129,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="VerandaDock" type="PanelContainer" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
@@ -182,6 +184,7 @@ theme_override_constants/icon_max_width = 18
 text = "@copy"
 
 [node name="Overview" type="Control" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -304,6 +307,7 @@ metadata/game_ref = "camp_timer"
 text = "@copy"
 
 [node name="Drawer" type="PanelContainer" parent="."]
+unique_name_in_owner = true
 visible = false
 layout_mode = 1
 anchors_preset = 11

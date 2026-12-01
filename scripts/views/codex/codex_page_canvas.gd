@@ -229,7 +229,6 @@ static func _build_ui(host: Control) -> void:
 	host._desk_mat.shader = BOOK_DESK_SHADER
 	host._desk_mat.set_shader_parameter("lantern_level", host._lantern_level)
 	host._desk_mat.set_shader_parameter("spine_u", SPINE_RATIO)
-	host._desk_mat.set_shader_parameter("motion_enabled", 1.0 if host.motion_enabled else 0.0)
 	host.desk_backdrop.material = host._desk_mat
 	host.add_child(host.desk_backdrop)
 

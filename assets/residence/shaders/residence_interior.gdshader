@@ -6,8 +6,6 @@ render_mode unshaded;
 uniform float floor_idx = 0.0;
 uniform float tier = 0.0;
 uniform float has_up_stairs = 1.0;
-uniform float elapsed = 0.0;
-uniform float motion_enabled = 1.0;
 uniform vec2 focus_uv = vec2(0.5, 0.70);
 uniform float selection_strength : hint_range(0.0, 1.0) = 0.0;
 uniform float hibachi_flare : hint_range(0.0, 1.0) = 0.0;
@@ -29,7 +27,7 @@ void fragment() {
 	vec2 px = floor(UV * vec2(560.0, 350.0));
 	vec2 q_uv = (px + 0.5) / vec2(560.0, 350.0);
 
-	float t = elapsed * motion_enabled;
+	float t = ui_shader_time * ui_motion_enabled;
 	float night = clamp(camp_daylight.x, 0.0, 1.0);
 	float twilight = clamp(camp_daylight.y, 0.0, 1.0);
 	float rain = clamp(camp_precipitation.x, 0.0, 1.0);
@@ -161,5 +159,5 @@ void fragment() {
 		color += vec3(1.0, 0.90, 0.68) * focus_pool * 0.055 * selection_strength;
 	}
 
-	COLOR = interior_window(tex, clamp(color, vec3(0.0), vec3(1.0)), UV, (floor_idx < 0.5 ? vec4(192,68,132,94) : (floor_idx < 1.5 ? vec4(218,71,88,88) : vec4(176,64,180,68))), motion_enabled);
+	COLOR = interior_window(tex, clamp(color, vec3(0.0), vec3(1.0)), UV, (floor_idx < 0.5 ? vec4(192,68,132,94) : (floor_idx < 1.5 ? vec4(218,71,88,88) : vec4(176,64,180,68))), ui_motion_enabled);
 }

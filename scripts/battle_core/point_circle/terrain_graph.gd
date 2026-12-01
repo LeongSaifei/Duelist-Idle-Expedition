@@ -50,8 +50,8 @@ static func _build_graph(t, body_size: Vector2) -> Dictionary:
 		graph["prep_ms"] = float(Time.get_ticks_usec() - started) / 1000.0
 		return graph
 
-	var bounds_width = float(t._width) - 2.0 * half.x
-	var bounds_height = float(t._height) - 2.0 * half.y
+	var bounds_width: float = float(t._width) - 2.0 * half.x
+	var bounds_height: float = float(t._height) - 2.0 * half.y
 	if bounds_width < -EPS or bounds_height < -EPS:
 		graph["prep_ms"] = float(Time.get_ticks_usec() - started) / 1000.0
 		return graph
@@ -70,12 +70,12 @@ static func _build_graph(t, body_size: Vector2) -> Dictionary:
 	var clear_rects: Array[Rect2] = []
 	for wall in t._wall_rects:
 		var rect := Rect2(wall.position - half, wall.size + half * 2.0)
-		var clipped = rect.intersection(bounds)
+		var clipped: Rect2 = rect.intersection(bounds)
 		if clipped.size.x <= COORD_EPS or clipped.size.y <= COORD_EPS:
 			continue
 		inflated.append(rect)
 		contour_rects.append(clipped)
-		var shrunk = rect.grow(-EPS)
+		var shrunk: Rect2 = rect.grow(-EPS)
 		if shrunk.size.x > 0.0 and shrunk.size.y > 0.0:
 			clear_rects.append(shrunk)
 	graph["inflated_rects"] = inflated
@@ -105,10 +105,10 @@ static func _build_graph(t, body_size: Vector2) -> Dictionary:
 	for row_index in range(ny):
 		row_rects[row_index] = []
 	for rect in contour_rects:
-		var ix0 = _axis_index(xs, rect.position.x)
-		var ix1 = _axis_index(xs, rect.end.x)
-		var iy0 = _axis_index(ys, rect.position.y)
-		var iy1 = _axis_index(ys, rect.end.y)
+		var ix0: int = _axis_index(xs, rect.position.x)
+		var ix1: int = _axis_index(xs, rect.end.x)
+		var iy0: int = _axis_index(ys, rect.position.y)
+		var iy1: int = _axis_index(ys, rect.end.y)
 		if ix0 < 0 or ix1 < 0 or iy0 < 0 or iy1 < 0:
 			continue
 		if ix1 <= ix0 or iy1 <= iy0:
@@ -256,8 +256,8 @@ static func _build_graph(t, body_size: Vector2) -> Dictionary:
 	vertex_components.fill(-1)
 	for index in range(vertex_count):
 		var point: Vector2 = vertices[index]
-		var cell_x = _axis_index(xs, point.x)
-		var cell_y = _axis_index(ys, point.y)
+		var cell_x: int = _axis_index(xs, point.x)
+		var cell_y: int = _axis_index(ys, point.y)
 		vertex_components[index] = _component_near(components, blocked, nx, ny, cell_x, cell_y)
 
 	# Exact visibility edges between contour vertices.
@@ -412,7 +412,7 @@ static func _add_boundary_segment(
 
 
 static func _add_vertex(vertices: Array, vertex_index: Dictionary, point: Vector2) -> void:
-	var key = "%.6f,%.6f" % [point.x, point.y]
+	var key: String = "%.6f,%.6f" % [point.x, point.y]
 	if vertex_index.has(key):
 		return
 	vertex_index[key] = vertices.size()
@@ -460,7 +460,7 @@ static func _apsp_floyd(adjacency: Array, vertices: Array) -> Dictionary:
 		for neighbor in adjacency[source]:
 			var target := int(neighbor)
 			var target_point: Vector2 = vertices[target]
-			var weight = source_point.distance_to(target_point)
+			var weight: float = source_point.distance_to(target_point)
 			if weight < float(dist[source][target]):
 				dist[source][target] = weight
 				next[source][target] = target
@@ -515,7 +515,7 @@ static func _apsp_dijkstra(adjacency: Array, vertices: Array) -> Dictionary:
 			for neighbor in adjacency[current]:
 				var target := int(neighbor)
 				var target_point: Vector2 = vertices[target]
-				var alternative = best + current_point.distance_to(target_point)
+				var alternative: float = best + current_point.distance_to(target_point)
 				if alternative < float(source_dist[target]) - 1e-12:
 					source_dist[target] = alternative
 					previous[target] = current
@@ -765,7 +765,7 @@ static func _segment_clear_rects(a: Vector2, b: Vector2, rects: Array) -> bool:
 
 
 static func _segment_hits_rect_tolerance(a: Vector2, b: Vector2, rect: Rect2) -> bool:
-	var shrunk = rect.grow(-EPS)
+	var shrunk: Rect2 = rect.grow(-EPS)
 	if shrunk.size.x <= 0.0 or shrunk.size.y <= 0.0:
 		return false
 	if maxf(a.x, b.x) <= shrunk.position.x or minf(a.x, b.x) >= shrunk.end.x:

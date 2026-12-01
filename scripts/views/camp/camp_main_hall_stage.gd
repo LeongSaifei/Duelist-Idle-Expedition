@@ -383,8 +383,6 @@ func _sync_shader_uniforms() -> void:
 	if _backdrop_material == null:
 		return
 	_backdrop_material.set_shader_parameter("tier", float(ProceduralBuildings.stage_tier(camp_level)))
-	_backdrop_material.set_shader_parameter("elapsed", elapsed)
-	_backdrop_material.set_shader_parameter("motion_enabled", 1.0 if motion_enabled else 0.0)
 	_backdrop_material.set_shader_parameter("blueprint_mode", 1.0 if blueprint_active else 0.0)
 	_backdrop_material.set_shader_parameter("upgrade_flash", upgrade_flash)
 	_backdrop_material.set_shader_parameter("lantern_flare", _lantern_flare)

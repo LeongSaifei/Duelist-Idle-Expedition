@@ -134,7 +134,6 @@ var talent_attempt: Label:
 var talent_talisman_btn: Button:
 	get: return pages.roster.talent_talisman_btn
 
-
 const SHELL_DOMAINS := ["common", "calendar", "clock", "roster", "neighbors", "achievements", "economy"]
 const FloatingReminders = preload("res://scripts/contracts/floating_reminders.gd")
 const CampNpcOverlays = preload("res://scripts/views/camp/camp_npc_overlays.gd")
@@ -167,6 +166,7 @@ func render_model_snapshot(snapshot: Dictionary, domain_rev: Dictionary) -> void
 			var visual_id := str(hero.get("visual_id", ""))
 			if visual_id.begins_with("Humans/") and character_library.entries.has(visual_id):
 				visual_members[visual_id] = str(hero.id)
+		character_library.prewarm_party_from_snapshot(presentation)
 	if selected_visual.is_empty():
 		# Prefer the first owned hero instead of an unimplemented catalog placeholder.
 		for hero in presentation.catalog:

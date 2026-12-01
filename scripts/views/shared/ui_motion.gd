@@ -11,6 +11,7 @@ var _active_fps := ACTIVE_FPS
 var _concealed := false
 var _low_power_active := false
 var enabled := true
+var _shader_time := 0.0
 var audio: Node
 var host: Control
 var ui_open: Callable
@@ -259,18 +260,32 @@ func _sync_effect(button: BaseButton) -> void:
 var _background_silent := false
 const BACKGROUND_FPS := 15
 
+static func display_refresh_rate() -> float:
+	if DisplayServer.get_name() == "headless":
+		return 60.0
+	var rate := DisplayServer.screen_get_refresh_rate()
+	return rate if rate > 1.0 else 60.0
+
+
 func set_fps_cap(cap: int) -> void:
-	_active_fps = clampi(cap, IDLE_FPS, ACTIVE_FPS)
+	var refresh := display_refresh_rate()
+	var aligned := clampi(cap, IDLE_FPS, ACTIVE_FPS)
+	if aligned == ACTIVE_FPS and refresh >= 115.0:
+		# On 120Hz/144Hz+ panels, 60 FPS is a clean integer divisor with low idle power.
+		aligned = 60
+	_active_fps = aligned
 	_settle_framerate()
 
 func set_background_silent(silent: bool) -> void:
 	if _background_silent != silent:
 		_background_silent = silent
+		_sync_shader_clock_process()
 		_settle_framerate()
 
 func set_concealed(concealed: bool) -> void:
 	if _concealed != concealed:
 		_concealed = concealed
+		_sync_shader_clock_process()
 		_settle_framerate()
 
 func is_low_power_active() -> bool:
@@ -351,8 +366,40 @@ func _cleanup_fade(id: int) -> void:
 		control.self_modulate = state.base
 	fades.erase(id)
 
+static var _global_motion_enabled := 1.0
+
+
+static func set_global_motion(value: bool) -> void:
+	_global_motion_enabled = 1.0 if value else 0.0
+	RenderingServer.global_shader_parameter_set(&"ui_motion_enabled", _global_motion_enabled)
+
+
+static func global_motion_enabled() -> float:
+	var v: Variant = RenderingServer.global_shader_parameter_get(&"ui_motion_enabled")
+	return float(v) if (v is float or v is int) else _global_motion_enabled
+
+
+func _ready() -> void:
+	set_global_motion(enabled)
+	_sync_shader_clock_process()
+
+
+func _process(delta: float) -> void:
+	if not enabled or _concealed or _background_silent:
+		set_process(false)
+		return
+	_shader_time = fmod(_shader_time + delta, 86400.0)
+	RenderingServer.global_shader_parameter_set(&"ui_shader_time", _shader_time)
+
+
+func _sync_shader_clock_process() -> void:
+	set_process(enabled and not _concealed and not _background_silent)
+
+
 func set_enabled(value: bool) -> void:
 	enabled = value
+	set_global_motion(enabled)
+	_sync_shader_clock_process()
 	for entry in icon_players:
 		var player = entry.get_ref()
 		if is_instance_valid(player):
@@ -373,4 +420,5 @@ func set_enabled(value: bool) -> void:
 
 func _exit_tree() -> void:
 	set_enabled(false)
+	set_global_motion(true)
 	_apply_low_power(false)

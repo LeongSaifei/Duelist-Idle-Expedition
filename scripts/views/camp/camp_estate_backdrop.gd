@@ -68,7 +68,6 @@ func _setup_layer(layer: ColorRect, layer_name: String, shader: Shader) -> void:
 	layer.show_behind_parent = true
 	var mat := ShaderMaterial.new()
 	mat.shader = shader
-	mat.set_shader_parameter("motion_enabled", float(motion_enabled))
 	layer.material = mat
 	add_child(layer)
 
@@ -182,9 +181,7 @@ func is_celebrating() -> bool:
 
 func set_motion_enabled(enabled: bool) -> void:
 	motion_enabled = enabled
-	if sky != null:
-		sky.material.set_shader_parameter("motion_enabled", float(enabled))
-		ground.material.set_shader_parameter("motion_enabled", float(enabled))
+	preload("res://scripts/views/shared/ui_motion.gd").set_global_motion(enabled)
 	if not enabled:
 		elapsed = 0.0
 	_sync_process()

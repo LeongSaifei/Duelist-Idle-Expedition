@@ -234,8 +234,6 @@ func _process(delta: float) -> void:
 	var dt := minf(delta, 0.05)
 	if motion_enabled:
 		_desk_elapsed += dt
-		if _desk_mat != null:
-			_desk_mat.set_shader_parameter("elapsed", _desk_elapsed)
 		if absf(_ribbon_angle) >= 0.0008 or absf(_ribbon_vel) >= 0.002:
 			var accel := -76.0 * _ribbon_angle - 7.4 * _ribbon_vel
 			_ribbon_vel += accel * dt
@@ -1026,8 +1024,7 @@ func _on_resized() -> void:
 
 func set_motion_enabled(enabled: bool) -> void:
 	motion_enabled = enabled
-	if _desk_mat != null:
-		_desk_mat.set_shader_parameter("motion_enabled", 1.0 if enabled else 0.0)
+	preload("res://scripts/views/shared/ui_motion.gd").set_global_motion(enabled)
 	if interactive_layer != null:
 		interactive_layer.set_motion_enabled(enabled)
 	if detail_margin_slip != null:

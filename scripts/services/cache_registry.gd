@@ -7,6 +7,10 @@ static func register(cleanup: Callable) -> void:
 	_owners[cleanup.get_object_id()] = cleanup.get_method()
 
 
+static func registered_count() -> int:
+	return _owners.size()
+
+
 static func clear_all() -> void:
 	for id in _owners.keys():
 		var owner := instance_from_id(id)
