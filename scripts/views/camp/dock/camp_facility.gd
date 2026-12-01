@@ -1,9 +1,9 @@
 @tool
 extends Button
 ## Only interaction changes here. All art, captions and positions live in the scene.
-const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
-const Bindings = preload("res://scripts/views/shared/scene_bindings.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const TweenSlots = preload("res://scripts/views/shared/rendering/tween_slots.gd")
+const Bindings = preload("res://scripts/views/shared/widgets/scene_bindings.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const TextureMotion = preload("res://scripts/views/camp/atmosphere/camp_texture_motion.gd")
 const BUILDING_SHADER = preload("res://assets/camp/shaders/camp_building.gdshader")
 var building_materials: Array[ShaderMaterial] = []

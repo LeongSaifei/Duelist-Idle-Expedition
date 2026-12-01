@@ -1,6 +1,6 @@
 extends SceneTree
 ## Native paper gallery; compare small-size readability and the archived originals.
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const OUT = "res://.local/artifacts/icon-redesign"
 
 func _initialize() -> void:

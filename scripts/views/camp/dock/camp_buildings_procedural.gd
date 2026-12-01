@@ -6,7 +6,7 @@ extends RefCounted
 ## - Recruitment Tea Pavilion (招贤茶寮) with wooden signboard, veranda & warm eaves
 ## Shared by BOTH the full-screen CampPage courtyard AND the bottom desktop CampDock strip.
 
-const PixelPainter = preload("res://scripts/views/shared/pixel_painter.gd")
+const PixelPainter = preload("res://scripts/views/shared/rendering/pixel_painter.gd")
 const HQ_W := 160
 const HQ_H := 140
 const STORE_W := 96

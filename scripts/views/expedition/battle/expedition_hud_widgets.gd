@@ -4,13 +4,13 @@ const Glossary = preload("res://scripts/contracts/glossary.gd")
 ## Reusable battle HUD controls.
 
 
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 
 
-const Library = preload("res://scripts/views/shared/character_library.gd")
+const Library = preload("res://scripts/views/shared/characters/character_library.gd")
 
 
-const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
+const PixelActor = preload("res://scripts/views/shared/characters/pixel_actor.gd")
 
 
 const Specs = preload("res://scripts/views/expedition/battle/expedition_hud_specs.gd")
@@ -38,7 +38,7 @@ const TRACK_INK = Specs.TRACK_INK
 
 
 class TugOfWarBar extends Control:
-	const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
+	const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
 	var motion_enabled := true
 	## 顶栏智能双态条：普通波次为 6px 战势拉锯条（朱砂 vs 靛青）；首领现身时自然演变为 8px 鎏金朱砂首领镇压长血条（含 50%/25% 刻度与白影削血）。
 	var ally_share := 0.5
@@ -444,7 +444,7 @@ class UnitInspectCard extends PanelContainer:
 	var _actor := PixelActor.new()
 	var _name_label := Label.new()
 	var _role_label := Label.new()
-	var _level_badge := preload("res://scripts/views/shared/level_badge.gd").new()
+	var _level_badge := preload("res://scripts/views/shared/widgets/level_badge.gd").new()
 	var _hp_bar := Control.new()
 	var _hp_num := Label.new()
 	var _stat_values: Array[Label] = []

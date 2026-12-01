@@ -76,7 +76,7 @@
 
 ## 三、公共接口与数据契约
 
-### 1. `SettingsPage`（`scripts/views/shared/settings_page.gd`）
+### 1. `SettingsPage`（`scripts/views/settings/settings_page.gd`）
 
 **信号（View → `GameView`）**：
 
@@ -120,8 +120,8 @@
 
 ### 2. 渲染辅助组件（`SettingsDeskArt` / `SettingsFolioArt`）
 
-- **`SettingsDeskArt`**（`scripts/views/shared/settings_desk_art.gd`）：静态缓存 `get_texture() -> ImageTexture`（`560 × 350`），公开几何常量 `W`、`H`、`BOOK_L`、`BOOK_R`、`BOOK_T`、`BOOK_B`、`SPINE_X`，供布局与卷号坐标对齐。
-- **`SettingsFolioArt`**（`scripts/views/shared/settings_folio_art.gd`）：`set_section(idx)`、`sync_display(...)`、`sync_climate(...)`、`sync_archive(...)`、`sync_economy(...)`；绘制与鼠标命中共用插画区域，完成手势后发出 `triple_clicked`，由 `SettingsPage` 切换模式。
+- **`SettingsDeskArt`**（`scripts/views/settings/settings_desk_art.gd`）：静态缓存 `get_texture() -> ImageTexture`（`560 × 350`），公开几何常量 `W`、`H`、`BOOK_L`、`BOOK_R`、`BOOK_T`、`BOOK_B`、`SPINE_X`，供布局与卷号坐标对齐。
+- **`SettingsFolioArt`**（`scripts/views/settings/settings_folio_art.gd`）：`set_section(idx)`、`sync_display(...)`、`sync_climate(...)`、`sync_archive(...)`、`sync_economy(...)`；绘制与鼠标命中共用插画区域，完成手势后发出 `triple_clicked`，由 `SettingsPage` 切换模式。
 
 ### 3. 场景元数据契约（`scenes/ui/pages/settings_page.tscn`）
 
@@ -155,12 +155,12 @@
 
 | 文件 | 职责 |
 | --- | --- |
-| `scripts/views/shared/settings_desk_art.gd` | `560 × 350` 像素胡桃木案台、文房边景、精装手记、隅金具、叠页、书签带与篆文朱印绘制 |
+| `scripts/views/settings/settings_desk_art.gd` | `560 × 350` 像素胡桃木案台、文房边景、精装手记、隅金具、叠页、书签带与篆文朱印绘制 |
 | `assets/settings/shaders/settings_desk.gdshader` | 像素网格量化窗光、角落行灯暖晕、飘尘与昼夜/雨雪色温响应 |
-| `scripts/views/shared/settings_folio_art.gd` | 左页五卷 2× 像素实时器物预览（视窗比例、观象仪、封缄卷宗、案头捷径、大福算盘） |
+| `scripts/views/settings/settings_folio_art.gd` | 左页五卷 2× 像素实时器物预览（视窗比例、观象仪、封缄卷宗、案头捷径、大福算盘） |
 | `scenes/ui/pages/settings_page.tscn` | 五卷控件树、统一文案与对称键帽、`game_ref` / `game_action` 契约绑定 |
-| `scripts/views/shared/settings_page.gd` | 双页排版、织锦目签、苔松漆木推栓、黄铜启封扣、雕木下拉、光谱游标、大福账样式与公共接口 |
-| `scripts/views/shared/game_view.gd` | 全幅案台窗口适配、偏好/存档/经济联动、`Q / E` 翻卷与微音效/动效绑定 |
+| `scripts/views/settings/settings_page.gd` | 双页排版、织锦目签、苔松漆木推栓、黄铜启封扣、雕木下拉、光谱游标、大福账样式与公共接口 |
+| `scripts/views/shared/shell/game_view.gd` | 全幅案台窗口适配、偏好/存档/经济联动、`Q / E` 翻卷与微音效/动效绑定 |
 | `scripts/services/preferences_store.gd` | `user://interface_settings.cfg` 白名单读写与默认值定义 |
 | `scripts/services/save_store.gd` / `scripts/controllers/game_controller.gd` | 存档导出、校验导入、自动留档备份与回溯恢复 |
 | `scripts/services/save_schema.gd` | 导入或读档时调度旧档迁移和各域校验，设置页呈现控制器返回的结果 |

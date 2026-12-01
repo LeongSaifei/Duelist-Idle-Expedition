@@ -1,7 +1,7 @@
 extends SceneTree
 ## Godot --path . --script tools/ui/preview_samurai_theme.gd -- --smoke-test
 ## Uses the shell's isolated smoke-test storage; never loads player progress.
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 class PreviewShell extends "res://scripts/main.gd":
 	func _run_smoke() -> void:
 		pass

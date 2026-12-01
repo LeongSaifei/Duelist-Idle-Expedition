@@ -2,7 +2,7 @@ extends RefCounted
 ## 32×32 和风像素挚友信物图标生成器（TEXTURE_FILTER_NEAREST，按需缓存）。
 ## 覆盖全部 36 位满级邻里专属信物（14 种和风器物轮廓 × 角色专属矿彩/锦缎色板）。
 
-const PixelPainter = preload("res://scripts/views/shared/pixel_painter.gd")
+const PixelPainter = preload("res://scripts/views/shared/rendering/pixel_painter.gd")
 const Keepsakes = preload("res://scripts/models/neighbors/camp_npc_keepsakes.gd")
 
 const INK := Color("241811")
@@ -27,7 +27,7 @@ static func icon_texture(key: String, surface: StringName, _variant: StringName)
 	var base := texture(key)
 	if surface in [&"", &"light"]:
 		return base
-	return preload("res://scripts/views/shared/icon_surface.gd").get_icon("item::" + key, base, &"dark_color" if surface == &"dark" else surface)
+	return preload("res://scripts/views/shared/icons/icon_surface.gd").get_icon("item::" + key, base, &"dark_color" if surface == &"dark" else surface)
 
 static func texture(icon_id: String) -> ImageTexture:
 	if _cache.has(icon_id):
@@ -60,7 +60,7 @@ static func small_texture(icon_id: String, size: int, surface: StringName) -> Te
 	var base: Texture2D = _small_cache[key]
 	if base == null or surface in [&"", &"light"]:
 		return base
-	return preload("res://scripts/views/shared/icon_surface.gd").get_icon("item::" + icon_id, base, &"dark_color" if surface == &"dark" else surface)
+	return preload("res://scripts/views/shared/icons/icon_surface.gd").get_icon("item::" + icon_id, base, &"dark_color" if surface == &"dark" else surface)
 
 
 static func _render_small(shape: String, size: int, main: Color, trim: Color) -> Image:

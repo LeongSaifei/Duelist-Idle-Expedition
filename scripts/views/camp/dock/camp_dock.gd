@@ -2,9 +2,9 @@
 extends Control
 const DockLayout = preload("res://scripts/views/camp/dock/camp_dock_layout.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
-const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
-const Bindings = preload("res://scripts/views/shared/scene_bindings.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const TweenSlots = preload("res://scripts/views/shared/rendering/tween_slots.gd")
+const Bindings = preload("res://scripts/views/shared/widgets/scene_bindings.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 ## Scene strip composition. Seasonal background and facility textures are replaceable.
 const TOP := 32.0
@@ -16,7 +16,7 @@ const UTILITY_GAP := 4.0
 const UTILITY_PAD := 2.0
 const UTILITY_MARGIN_R := 10.0
 const RIBBON_Y := 26.0
-const RIBBON_HEIGHT := preload("res://scripts/views/shared/sky_hover_ribbon.gd").ACTION_HEIGHT
+const RIBBON_HEIGHT := preload("res://scripts/views/shared/widgets/sky_hover_ribbon.gd").ACTION_HEIGHT
 signal clock_updated(minute: int)
 signal storehouse_requested
 signal storehouse_focus_requested(mat_id: String)
@@ -42,7 +42,7 @@ const CampBuildingFx = preload("res://scripts/views/camp/dock/camp_building_fx.g
 const CampTactileFx = preload("res://scripts/views/camp/atmosphere/camp_tactile_fx.gd")
 const CampLivingFx = preload("res://scripts/views/camp/atmosphere/camp_living_fx.gd")
 const CampAmbientAudio = preload("res://scripts/views/camp/atmosphere/camp_ambient_audio.gd")
-const SkyRibbon = preload("res://scripts/views/shared/sky_hover_ribbon.gd")
+const SkyRibbon = preload("res://scripts/views/shared/widgets/sky_hover_ribbon.gd")
 const TeamStatus = preload("res://scripts/contracts/expedition_team_status.gd")
 const ExpeditionCaption = preload("res://scripts/views/camp/dock/camp_expedition_caption.gd")
 const TopbarRibbons = preload("res://scripts/views/camp/dock/camp_topbar_ribbons.gd")
@@ -104,7 +104,7 @@ var nav := {}
 var background_texture: Texture2D
 var daylight := Vector3.ZERO
 var scenery: Control
-const WeatherMotion = preload("res://scripts/views/shared/motion_guard.gd")
+const WeatherMotion = preload("res://scripts/views/shared/rendering/motion_guard.gd")
 var _weather_motion_enabled := true
 var _weather_sample_clock := 0.0
 const WEATHER_SAMPLE_INTERVAL := 1.0 / 15.0

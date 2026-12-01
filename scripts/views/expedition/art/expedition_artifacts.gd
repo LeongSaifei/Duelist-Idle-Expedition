@@ -4,7 +4,7 @@ extends RefCounted
 ## multi-step ceramic/wood/brass shading ramps, and a unified optical ground plane (y = 52 on 62px
 ## map artifacts) so all tabletop instruments align seamlessly with crisp, refined silhouettes.
 
-const PixelPainter = preload("res://scripts/views/shared/pixel_painter.gd")
+const PixelPainter = preload("res://scripts/views/shared/rendering/pixel_painter.gd")
 
 const UMBER_LINE := Color("2e2017")
 const WOOD_DK := Color("3e281a")

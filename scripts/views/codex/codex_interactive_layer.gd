@@ -6,9 +6,9 @@ extends Control
 ## 4. 书脊垂坠朱丝书签带（向下轻拉回弹直达本卷推荐条目）
 ## 5. CodexRubbingOverlay（未录石碑拓片按住轻拭浮现墨粉与淡淡手书线索，1.6s 后复归沉静）
 
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
-const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
+const TweenSlots = preload("res://scripts/views/shared/rendering/tween_slots.gd")
 const DeskArt = preload("res://scripts/views/codex/codex_desk_art.gd")
 
 signal lantern_toggled(lit: bool)

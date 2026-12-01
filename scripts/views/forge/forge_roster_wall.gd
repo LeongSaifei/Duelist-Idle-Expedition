@@ -3,13 +3,13 @@ extends RefCounted
 ## Samurai Armory Lacquered Wooden Nameplate Wall ("兵阁悬札名牌墙") renderer
 ## & lightweight 16-bit hero sprite portrait cache for ForgeAnvilTable.
 
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
-const UIIcons = preload("res://scripts/views/shared/ui_icons.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
+const UIIcons = preload("res://scripts/views/shared/icons/ui_icons.gd")
 const ShopCraftChrome = preload("res://scripts/views/shop_bag/shop_craft_chrome.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
-const CharacterLibrary = preload("res://scripts/views/shared/character_library.gd")
+const CharacterLibrary = preload("res://scripts/views/shared/characters/character_library.gd")
 const ForgeCloseupBase = preload("res://scripts/views/forge/forge_closeup_base.gd")
 
 const JOB_FALLBACK_VISUALS := {

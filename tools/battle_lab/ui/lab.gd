@@ -106,7 +106,7 @@ var _advance_us: Array[int] = []
 
 ## Override desktop idle window settings only for this standalone tool scene.
 func _enter_tree() -> void:
-	preload("res://scripts/views/shared/tool_window.gd").configure(self, Vector2i(1280, 820), Vector2i(1150, 740))
+	preload("res://scripts/views/shared/shell/tool_window.gd").configure(self, Vector2i(1280, 820), Vector2i(1150, 740))
 
 
 func _ready() -> void:

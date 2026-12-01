@@ -53,7 +53,7 @@
 ## 2. 桌宠待机省电与热路径规范
 
 - **隐藏即停 `_process`**：任何包含 `_process(delta)` 的页面或美术组件，必须在 `_ready()`、`NOTIFICATION_VISIBILITY_CHANGED` 与 `set_motion_enabled()` 中联动调用 `set_process(is_visible_in_tree() and motion_enabled ...)`，严禁隐藏节点仅靠 `if not is_visible_in_tree(): return` 每帧空转。
-- [MotionGuard](../../scripts/views/shared/motion_guard.gd) 统一监听页面和原生窗口的可见性。调用方提供动效启用状态和播放条件。棋盘环境、历书雨幕、营地落叶与灯笼等装饰按 15 FPS 更新绘制，输入响应与战斗模拟维持原有节奏。管理窗口和页面的可见性共同决定装饰是否运行。远征战势条仅在闪光、首领掉血过渡或低血量脉动时逐帧更新；凯旋背景随胜利演出启停。
+- [MotionGuard](../../scripts/views/shared/rendering/motion_guard.gd) 统一监听页面和原生窗口的可见性。调用方提供动效启用状态和播放条件。棋盘环境、历书雨幕、营地落叶与灯笼等装饰按 15 FPS 更新绘制，输入响应与战斗模拟维持原有节奏。管理窗口和页面的可见性共同决定装饰是否运行。远征战势条仅在闪光、首领掉血过渡或低血量脉动时逐帧更新；凯旋背景随胜利演出启停。
 - **禁止在 `_draw()` 或高频切换路径重复分配资源**：
   - 阴影/边框绘制须复用静态或实例缓存（见 `WindowShadow._elevation_cache`、`GameView._chrome_frames`）。
   - 静态只读 JSON 配置（如 `data/map_art/*`、`data/characters.json`、`assets/battle/map_themes/fieldwork.json`）须采用进程级静态缓存单次解析（见 `BoardArtRenderer._shared_assets`、`CharacterNames.profiles()`），禁止每次实例化重读磁盘。
@@ -75,8 +75,8 @@
 | 轻量圆角/面板样板 | `UI.make_box(bg, border, radius, border_w, pad_x, pad_y)` / `UI.flat_box(properties)` / `UI.floating_slip()` | 重复粘贴 8 行 `StyleBoxFlat.new()` 样板 |
 
 - `UI.make_box()` 和 `UI.flat_box()` 返回共享样式。同一组属性在缓存中复用同一资源。原地改色、改边距或改阴影时先复制资源。
-- [PixelPainter](../../scripts/views/shared/pixel_painter.gd) 提供像素覆盖、透明合成、纸面染色与批量扫描线。各画面选择与其素材一致的混合规则。
-- [InteriorStageBase](../../scripts/views/shared/interior_stage_base.gd) 提供背景着色器层、输入透明的叠层和昼夜、等级分档工具。每个舞台维护自己的构图、热区与交互。
+- [PixelPainter](../../scripts/views/shared/rendering/pixel_painter.gd) 提供像素覆盖、透明合成、纸面染色与批量扫描线。各画面选择与其素材一致的混合规则。
+- [InteriorStageBase](../../scripts/views/shared/rendering/interior_stage_base.gd) 提供背景着色器层、输入透明的叠层和昼夜、等级分档工具。每个舞台维护自己的构图、热区与交互。
 
 ---
 
@@ -114,20 +114,20 @@
   - `GameSnapshotBuilder`（`scripts/models/game_snapshot_builder.gd`）：严格只读、零副作用的快照投影（`snapshot()` 绝不修改 `model.state`，子模型投影统一走只读读取副本）；
     成员和候选名册在同一次槽位遍历中共用正式名、天赋与解锁结果，换批和招贤帖的资格校验只检查空余槽位。每次构建总快照时，只生成一次锻造坊快照，供行囊和商铺读取。两页单独请求快照时自行生成锻造坊数据。属性与费用计算复用无状态的成长曲线实例。成员成长预览在本次刷新内复用当前、修习后和强化后的精确属性，攻击间隔仍按展示精度取整后求差。战斗属性映射只复制当前职业模板，成员面板与战斗共用射程公式，战斗映射最后加受击半径。
   - `scripts/models/actions/*_actions.gd`：6 个域动作处理器经 `ActionRegistry` 注册。查询和执行各解析一次处理器，只有未匹配动作才返回调用方指定的结果。功绩解锁与读档重建直接收集达成的 ID，功绩阁展示按同一进度规则生成界面行。图鉴和功绩奖励由 `ArchiveActions` 统一入账，各自保留领奖标记、账簿渠道与每日产出规则。远征遇敌与击破按批次写入图鉴，重复击破累计次数。图鉴快照在构建条目时统计分卷和首领进度，一次读取邻里账册，并向当前动作注册表查询待领奖励的提示，领奖只校验目标分卷。营火扩建的预览与执行由 `CampActions` 校验，消耗与界面共用 `Data.camp_upgrade_cost()`。
-- **`GameView`（`scripts/views/shared/game_view.gd`）**：
-  - `GameModalController`（`scripts/views/shared/game_modal_controller.gd`）：模态弹窗呈现、焦点捕获/恢复与导入导出存档对话；
-  - `GameWindowShell`（`scripts/views/shared/game_window_shell.gd`）：桌宠/悬浮/收折窗口切换、鼠标穿透多边形、浮窗状态条与管理窗外框 Chrome 缓存；
-  - `GameViewSeasonalSlips`（`scripts/views/shared/game_view_seasonal_slips.gd`）与 `GameViewPreferences`（`scripts/views/shared/game_view_preferences.gd`）：岁时天象告知窗触发逻辑与设置偏好读写；
+- **`GameView`（`scripts/views/shared/shell/game_view.gd`）**：
+  - `GameModalController`（`scripts/views/shared/shell/game_modal_controller.gd`）：模态弹窗呈现、焦点捕获/恢复与导入导出存档对话；
+  - `GameWindowShell`（`scripts/views/shared/shell/game_window_shell.gd`）：桌宠/悬浮/收折窗口切换、鼠标穿透多边形、浮窗状态条与管理窗外框 Chrome 缓存；
+  - `GameViewSeasonalSlips`（`scripts/views/shared/shell/game_view_seasonal_slips.gd`）与 `GameViewPreferences`（`scripts/views/shared/shell/game_view_preferences.gd`）：岁时天象告知窗触发逻辑与设置偏好读写；
   - `RosterPagePresenter`（`scripts/views/residence/roster_page_presenter.gd`）：点将筛选排序、居所楼层分区、角色详情与装备强化面板刷新。
 - **底层引擎服务（`scripts/services/` 与 `scripts/contracts/`）**：
   - `WorkerService`（`scripts/services/worker_service.gd`）：托管 Godot 4 `WorkerThreadPool` 后台任务，负责主线程延迟回传与退出排空（如 `UIAudio.warm_common_cues_async()`、`CampMusic` 音频预烘焙与 `ExpeditionDepartureLoader.prewarm_terrain_async()` 棋盘导航预热）；
-  - `AudioService`（`scripts/services/audio_service.gd`）、`PolyphonicSfxPlayer`（`scripts/views/shared/polyphonic_sfx_player.gd`）与 `CampAmbientAudio`：统一管理 5 轨总线、原生 `AudioEffectLimiter / AudioEffectLowPassFilter / AudioEffectReverb` 实时 DSP；`UIAudio` 正式使用 `AudioStreamPolyphonic`（UI 12 复音 + SFX 16 复音）在 `AudioServer` C++ 层混音，`CampAmbientAudio` 使用 `AudioStreamSynchronized` 合批 9 轨环境底噪并用 `AudioStreamRandomizer` 承载点状环境拟音；支持在 `assets/audio/` 下引入外部音乐与音频资产（受导出体积预算约束）；
+  - `AudioService`（`scripts/services/audio_service.gd`）、`PolyphonicSfxPlayer`（`scripts/views/shared/audio/polyphonic_sfx_player.gd`）与 `CampAmbientAudio`：统一管理 5 轨总线、原生 `AudioEffectLimiter / AudioEffectLowPassFilter / AudioEffectReverb` 实时 DSP；`UIAudio` 正式使用 `AudioStreamPolyphonic`（UI 12 复音 + SFX 16 复音）在 `AudioServer` C++ 层混音，`CampAmbientAudio` 使用 `AudioStreamSynchronized` 合批 9 轨环境底噪并用 `AudioStreamRandomizer` 承载点状环境拟音；支持在 `assets/audio/` 下引入外部音乐与音频资产（受导出体积预算约束）；
   - `AppServices.engine_metrics()` 与 `Performance.add_custom_monitor()`：接入 Godot `Performance.get_monitor()`、`OS.get_memory_info()` 物理/可用内存快照与 5 条 `expedition/*` 原生自定义监控曲线（退出自动卸载，无泄漏）；`PreferencesStore.os_prefers_reduced_motion()` 首次启动尊重 `DisplayServer.accessibility_should_reduce_animation()`，`UIMotion` 对齐 `DisplayServer.screen_get_refresh_rate()`；
   - 全局着色器参数（`[shader_globals]`）：`ui_motion_enabled` 与 `ui_shader_time` 由 `UIMotion` 单点驱动 21 个界面/舞台着色器（静止内页如 `SettingsPage` 零 `_process()` 轮询），`shop_interior` / `shop_closeup` 直接消费 `camp_daylight`；
   - `GameCatalogView`、`CampNpcCatalogView` 与 `scripts/contracts/types/`（`BattleUnitSpec`、`EconomyDelta`）：视图只读契约门面与强类型 DTO，`StatMapper.to_unit_spec()` 与 `RewardPipeline.to_economy_delta()` / `grant_delta()` 分别贯通战斗与经济强类型边界；`scripts/views/` 已实现零直接 `preload("res://scripts/models/...")`、零深层 `$A/B/C/D+` 路径、零裸 `StyleBoxFlat.new()`、零裸 `create_tween()` 与零视图硬编码中文（`views_model_preload_max = 0`、`views_deep_node_path_max = 0`、`views_stylebox_flat_new_max = 0`、`views_bare_create_tween_max = 0`、`views_hardcoded_cjk_max = 0`），并统一通过 `UI.set_spacing()` / `UI.set_panel_style()` / `UI.set_ink()` 与 `Typography.apply(ctrl, role, size)` 收敛主题覆写；
-  - `ParticleBatch2D`（`scripts/views/shared/particle_batch_2d.gd`）、`BakedLayer2D`（`scripts/views/shared/baked_layer_2d.gd`）、`LitSpriteFactory`（`scripts/views/shared/lit_sprite_factory.gd`）、`CharacterLibrary.prewarm_async()` 与 `CanvasBatchUtils`：提供 Godot 4.7 `MultiMeshInstance2D` 2D 粒子合批（已接入营地环境粒子与远征战场火花/击倒碎屑）、`SubViewport UPDATE_ONCE` 静态层缓存（已接入营地山脊、庭院飞石与离线汇报天空层）、`CanvasTexture` 法线/灯笼 `PointLight2D` 工厂（已接入营地夜灯、庭院石灯笼与远征地图地标）及 `ResourceLoader.load_threaded_request()` 后台流式预热；4 张非像素远征手绘大底图/法线图启用 `VRAM Compressed`（像素精灵与图标严格保持 `Lossless + Nearest`）；
+  - `ParticleBatch2D`（`scripts/views/shared/rendering/particle_batch_2d.gd`）、`BakedLayer2D`（`scripts/views/shared/rendering/baked_layer_2d.gd`）、`LitSpriteFactory`（`scripts/views/shared/rendering/lit_sprite_factory.gd`）、`CharacterLibrary.prewarm_async()` 与 `CanvasBatchUtils`：提供 Godot 4.7 `MultiMeshInstance2D` 2D 粒子合批（已接入营地环境粒子与远征战场火花/击倒碎屑）、`SubViewport UPDATE_ONCE` 静态层缓存（已接入营地山脊、庭院飞石与离线汇报天空层）、`CanvasTexture` 法线/灯笼 `PointLight2D` 工厂（已接入营地夜灯、庭院石灯笼与远征地图地标）及 `ResourceLoader.load_threaded_request()` 后台流式预热；4 张非像素远征手绘大底图/法线图启用 `VRAM Compressed`（像素精灵与图标严格保持 `Lossless + Nearest`）；
   - `assets/ui/game_theme.tres`：声明共享 `Theme` Type Variations（`VermilionStampLabel`、`WashiCaptionMuted`、`InkSectionTitle`、`WashiInkBodyLabel`、`WashiGoldValueLabel`），新控件优先声明 `theme_type_variation` 而非零散 `add_theme_*_override`；
-  - `SettingsPage`（`scripts/views/shared/settings_page.gd`）：已拆分为页面主体、`SettingsPageChrome`（`settings_page_chrome.gd`，自定义 `StyleBox` 与接入 `CacheRegistry` 的像素图标缓存）与 `SettingsPageAlmanac`（`settings_page_almanac.gd`，开发者天象校准），消除深层 `$Main/Body/Pages/...` 节点路径；
+  - `SettingsPage`（`scripts/views/settings/settings_page.gd`）：已拆分为页面主体、`SettingsPageChrome`（`settings_page_chrome.gd`，自定义 `StyleBox` 与接入 `CacheRegistry` 的像素图标缓存）与 `SettingsPageAlmanac`（`settings_page_almanac.gd`，开发者天象校准），消除深层 `$Main/Body/Pages/...` 节点路径；
   - `InputActions` 与 `GameText`：统一键鼠与手柄（`InputEventJoypadButton`）语义动作，并为 `GameText` 接入 `TranslationServer` 多语言叠加回退桥接；运行时字库由 `tools/fonts/subset_runtime_fonts.py --apply-runtime` 子集化（保留全部 `uid://`），并由 `export/convert_text_resources_to_binary=true` 导出二进制资源。
 - **`CampVillagers`（`scripts/views/camp/courtyard/camp_villagers.gd`）**：
   - `CampVillagersSpecs`（`scripts/views/camp/courtyard/camp_villagers_specs.gd`）：调色板、常驻/过路小人人口规格表与节庆穿戴覆写；
@@ -140,8 +140,8 @@
   - `CampDockLayout`（`scripts/views/camp/dock/camp_dock_layout.gd`）与 `CampDockChrome`（`scripts/views/camp/dock/camp_dock_chrome.gd`）：桌面营地条建筑档位、顶栏装饰样式、街灯/地面光源与节庆徽章排布；
   - `BagDetailPresenter`（`scripts/views/shop_bag/bag_detail_presenter.gd`）：行囊右页详单、情境操作印章、挚友信物丝绦架与快捷寄售交互；
   - `CampCalendarPhenomena`（`scripts/models/camp/camp_calendar_phenomena.gd`）：无状态天文日月、日内微气候、天象奇观与时令祝福求值。
-- **`UIAudio`（`scripts/views/shared/ui_audio.gd`）与 `Terrain`（`scripts/battle_core/point_circle/terrain.gd`）**：
-  - `UiAudioSynth`（`scripts/views/shared/ui_audio_synth.gd`）与 `BattleSfx`（`scripts/views/expedition/battle/battle_sfx.gd`）：分离界面程序化波形合成与战斗打击/声道拟音；
+- **`UIAudio`（`scripts/views/shared/audio/ui_audio.gd`）与 `Terrain`（`scripts/battle_core/point_circle/terrain.gd`）**：
+  - `UiAudioSynth`（`scripts/views/shared/audio/ui_audio_synth.gd`）与 `BattleSfx`（`scripts/views/expedition/battle/battle_sfx.gd`）：分离界面程序化波形合成与战斗打击/声道拟音；
   - `TerrainGraph`（`scripts/battle_core/point_circle/terrain_graph.gd`）与 `TerrainSolver`（`scripts/battle_core/point_circle/terrain_solver.gd`）：分离棋盘几何可视图构建与路由求解。
 - **`CampManagement`（`scripts/views/camp/camp_management.gd`）**：
   - `CampManagementInteriors`（`scripts/views/camp/camp_management_interiors.gd`）：五厅室内结构、顶栏木牌导航、预览条与庭院热区构建；

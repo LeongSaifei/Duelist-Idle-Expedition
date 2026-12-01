@@ -5,9 +5,9 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Owns forecast widget construction, 24h diurnal scrubbing, row locking/hovering, Teru Teru Bozu prayer UI,
 ## festival countdown, and instant Ukiyo-e Vista time-of-day preview without mutating the live camp clock.
 
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const Calendar = preload("res://scripts/views/camp/atmosphere/camp_calendar.gd")
-const WeatherIcon = preload("res://scripts/views/shared/weather_badge.gd")
+const WeatherIcon = preload("res://scripts/views/shared/icons/weather_badge.gd")
 const AlmanacArt = preload("res://scripts/views/camp/almanac/almanac_art.gd")
 const AlmanacContract = preload("res://scripts/contracts/almanac_contract.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")

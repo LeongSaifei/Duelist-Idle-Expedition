@@ -2,7 +2,7 @@ extends SceneTree
 ## Render the generated collection without loading or changing a player save.
 const Data = preload("res://scripts/models/game_data.gd")
 const Contract = preload("res://scripts/contracts/achievement_contract.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const Badge = preload("res://scripts/views/codex/achievement_badge.gd")
 
 func _initialize() -> void:

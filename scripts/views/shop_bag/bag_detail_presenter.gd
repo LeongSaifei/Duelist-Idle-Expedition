@@ -6,9 +6,9 @@ extends RefCounted
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
-const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
+const ResourceText = preload("res://scripts/views/shared/widgets/resource_text.gd")
 const ForgeButtons = preload("res://scripts/views/forge/forge_craft_buttons.gd")
 const BagDeskChrome = preload("res://scripts/views/shop_bag/bag_desk_chrome.gd")
 

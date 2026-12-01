@@ -1,8 +1,8 @@
 extends RefCounted
-const Typography = preload("res://scripts/views/shared/typography.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
 const ThemeResource = preload("res://assets/ui/game_theme.tres")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 
 func run(tree: SceneTree, check: Callable) -> void:
 	var coverage := true

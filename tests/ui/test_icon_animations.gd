@@ -1,9 +1,9 @@
 extends RefCounted
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const Icons = preload("res://scripts/views/shared/ui_icons.gd")
-const IconSurface = preload("res://scripts/views/shared/icon_surface.gd")
-const Player = preload("res://scripts/views/shared/icon_animation_player.gd")
-const Motion = preload("res://scripts/views/shared/ui_motion.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const Icons = preload("res://scripts/views/shared/icons/ui_icons.gd")
+const IconSurface = preload("res://scripts/views/shared/icons/icon_surface.gd")
+const Player = preload("res://scripts/views/shared/icons/icon_animation_player.gd")
+const Motion = preload("res://scripts/views/shared/rendering/ui_motion.gd")
 const Dock = preload("res://scenes/camp/camp_dock.tscn")
 
 func run(tree: SceneTree, check: Callable) -> void:

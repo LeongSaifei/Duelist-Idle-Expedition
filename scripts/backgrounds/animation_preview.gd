@@ -1,7 +1,7 @@
 extends Node2D
 
 const Art = preload("res://scripts/views/camp/dock/camp_decoration_art.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
 var _assets: Array = []
 
 func _ready() -> void:

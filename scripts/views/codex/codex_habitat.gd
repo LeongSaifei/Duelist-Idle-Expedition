@@ -5,8 +5,8 @@ extends Control
 ##   与透视地面纹理，为魔物、人物、邻里三卷分别绘制「左页袖珍画片（112×94）」与「右页阔幅剧场（224×108 @ 2× NEAREST）」。
 ## - 中央 50% 舞台始终保持清净开阔，风物分列左右翼构图，与前景 2× 整数像素角色 1:1 像素密度融为一体。
 
-const InteriorStage = preload("res://scripts/views/shared/interior_stage_base.gd")
-const PixelPainter = preload("res://scripts/views/shared/pixel_painter.gd")
+const InteriorStage = preload("res://scripts/views/shared/rendering/interior_stage_base.gd")
+const PixelPainter = preload("res://scripts/views/shared/rendering/pixel_painter.gd")
 const STAGE_W := 224
 const STAGE_H := 108
 const CARD_W := 112

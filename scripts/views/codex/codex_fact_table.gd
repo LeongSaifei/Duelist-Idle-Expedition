@@ -1,10 +1,10 @@
 extends VBoxContainer
 
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 ## Detail facts use a five-column grid followed by full-width explanatory rows.
 
-const Typography = preload("res://scripts/views/shared/typography.gd")
-const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
+const ResourceText = preload("res://scripts/views/shared/widgets/resource_text.gd")
 
 const RULE_COLOR := Color(0.42, 0.34, 0.24, 0.19)
 const FACT_INK := Color("493c30")
@@ -98,7 +98,7 @@ static func style_story(label: Label) -> void:
 
 
 static func scroll_body(page: Control) -> VBoxContainer:
-	var scroll := preload("res://scripts/views/shared/overlay_scroll_container.gd").new()
+	var scroll := preload("res://scripts/views/shared/widgets/overlay_scroll_container.gd").new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	page.add_child(scroll)

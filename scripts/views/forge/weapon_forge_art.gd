@@ -3,7 +3,7 @@ extends Control
 ## Displays exact 2x nearest-neighbor 96x56 class weapons from weapons_atlas.png inside a
 ## dark cedar hearth niche, with 10 embossed forged brass rivets replacing flat progress bars.
 const Glossary = preload("res://scripts/contracts/glossary.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const Contract = preload("res://scripts/contracts/residence_contract.gd")
 const WEAPONS_ATLAS: Texture2D = preload("res://assets/forge/weapons_atlas.png")

@@ -4,8 +4,8 @@ extends Control
 ## 常驻对开「左目右鉴」（墨拓 / 淡彩 / 浮世绘泥金三阶工艺 + 高精 28×36 邻里精灵 + 平衡页底落款）
 ## + 岁时卷左右对开「御朱印折本」（委托 codex_book_chrome.gd 与 codex_almanac_spread.gd 协作渲染）。
 
-const CharacterFoley := preload("res://scripts/views/shared/character_foley.gd")
-const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
+const CharacterFoley := preload("res://scripts/views/shared/audio/character_foley.gd")
+const TweenSlots = preload("res://scripts/views/shared/rendering/tween_slots.gd")
 signal roster_inspect_requested(member_id: String)
 signal neighbor_visit_requested(npc_id: String)
 signal neighbor_divorce_requested(npc_id: String)
@@ -23,10 +23,10 @@ const Canvas = preload("res://scripts/views/codex/codex_page_canvas.gd")
 const EntryPresenter = preload("res://scripts/views/codex/codex_entry_presenter.gd")
 const VolumePresenter = preload("res://scripts/views/codex/codex_volume_presenter.gd")
 const Specs = preload("res://scripts/views/codex/codex_page_specs.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
-const OverlayScroll = preload("res://scripts/views/shared/overlay_scroll_container.gd")
-const Library = preload("res://scripts/views/shared/character_library.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
+const OverlayScroll = preload("res://scripts/views/shared/widgets/overlay_scroll_container.gd")
+const Library = preload("res://scripts/views/shared/characters/character_library.gd")
 const CodexCard = preload("res://scripts/views/codex/codex_card.gd")
 const Habitat = preload("res://scripts/views/codex/codex_habitat.gd")
 const BookChrome = preload("res://scripts/views/codex/codex_book_chrome.gd")
@@ -36,9 +36,9 @@ const InteractiveLayer = preload("res://scripts/views/codex/codex_interactive_la
 const AlmanacSpread = preload("res://scripts/views/codex/codex_almanac_spread.gd")
 const RegionsSpread = preload("res://scripts/views/codex/codex_regions_spread.gd")
 const ItemsSpread = preload("res://scripts/views/codex/codex_items_spread.gd")
-const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
+const PixelActor = preload("res://scripts/views/shared/characters/pixel_actor.gd")
 const ProjectileDemo = preload("res://scripts/views/codex/codex_projectile_demo.gd")
-const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
+const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
 const NpcPortrait = preload("res://scripts/views/camp/neighbors/camp_npc_portrait.gd")
 const CodexContract = preload("res://scripts/contracts/codex_contract.gd")
 const Calendar = preload("res://scripts/views/camp/atmosphere/camp_calendar.gd")
@@ -1024,7 +1024,7 @@ func _on_resized() -> void:
 
 func set_motion_enabled(enabled: bool) -> void:
 	motion_enabled = enabled
-	preload("res://scripts/views/shared/ui_motion.gd").set_global_motion(enabled)
+	preload("res://scripts/views/shared/rendering/ui_motion.gd").set_global_motion(enabled)
 	if interactive_layer != null:
 		interactive_layer.set_motion_enabled(enabled)
 	if detail_margin_slip != null:

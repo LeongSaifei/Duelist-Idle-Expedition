@@ -2,7 +2,7 @@ extends RefCounted
 ## Shoji-screen spatial room transitions and side-drawer slide choreography for CampPage.
 
 const CampContract = preload("res://scripts/contracts/camp_contract.gd")
-const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
+const TweenSlots = preload("res://scripts/views/shared/rendering/tween_slots.gd")
 
 
 static func open_room(host: Control, tab: String, instant := false) -> void:

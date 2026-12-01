@@ -1,17 +1,17 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/views/shared/scene_copy.gd" id="scene_copy"]
+[ext_resource type="Script" path="res://scripts/views/shared/widgets/scene_copy.gd" id="scene_copy"]
 [ext_resource type="JSON" path="res://data/copy/scenes/floating_status.json" id="copy_data"]
 
-[ext_resource type="Script" path="res://scripts/views/shared/resource_text.gd" id="resource_text"]
-[ext_resource type="Script" path="res://scripts/views/shared/floating_status.gd" id="1_vtilk"]
-[ext_resource type="Script" path="res://scripts/views/shared/season_icon.gd" id="season_icon"]
-[ext_resource type="Script" path="res://scripts/views/shared/weather_badge.gd" id="weather_icon"]
-[ext_resource type="Script" path="res://scripts/views/shared/expedition_progress_pie.gd" id="progress_pie"]
-[ext_resource type="Script" path="res://scripts/views/shared/level_badge.gd" id="level_badge"]
+[ext_resource type="Script" path="res://scripts/views/shared/widgets/resource_text.gd" id="resource_text"]
+[ext_resource type="Script" path="res://scripts/views/shared/shell/floating_status.gd" id="1_vtilk"]
+[ext_resource type="Script" path="res://scripts/views/shared/icons/season_icon.gd" id="season_icon"]
+[ext_resource type="Script" path="res://scripts/views/shared/icons/weather_badge.gd" id="weather_icon"]
+[ext_resource type="Script" path="res://scripts/views/shared/widgets/expedition_progress_pie.gd" id="progress_pie"]
+[ext_resource type="Script" path="res://scripts/views/shared/widgets/level_badge.gd" id="level_badge"]
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="shared_6"]
 [ext_resource type="Shader" path="res://assets/camp/shaders/camp_chrome.gdshader" id="chrome_shader"]
-[ext_resource type="Script" path="res://scripts/views/shared/registered_icon.gd" id="registered_icon"]
+[ext_resource type="Script" path="res://scripts/views/shared/icons/registered_icon.gd" id="registered_icon"]
 
 [sub_resource type="AtlasTexture" id="icon_move"]
 script = ExtResource("registered_icon")

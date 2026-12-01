@@ -1,5 +1,5 @@
 @tool
-extends "res://scripts/views/shared/interior_stage_base.gd"
+extends "res://scripts/views/shared/rendering/interior_stage_base.gd"
 const HallCanvas = preload("res://scripts/views/residence/residence_hall_canvas.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Immersive full-canvas Japanese Residence Interior Stage ("居所室内大厅"):
@@ -12,8 +12,8 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## - Clickable physical wooden Box-Staircase ("箱阶梯") + smooth vertical floor transitions
 ## - Dedicated Level-Up ("LV UP!") & Forge celebration VFX right on the standing character
 
-const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
-const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
+const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
+const TweenSlots = preload("res://scripts/views/shared/rendering/tween_slots.gd")
 signal character_clicked(visual_id: String)
 signal empty_clicked
 signal floor_changed(floor_index: int, floor_count: int)
@@ -21,12 +21,12 @@ signal prop_interacted(kind: String)
 signal feedback_audio_requested(kind: String)
 
 const Contract = preload("res://scripts/contracts/residence_contract.gd")
-const CharacterPreview = preload("res://scripts/views/shared/pixel_actor.gd")
+const CharacterPreview = preload("res://scripts/views/shared/characters/pixel_actor.gd")
 const InteriorArt = preload("res://scripts/views/residence/residence_interior_art.gd")
 const InteriorShader = preload("res://assets/residence/shaders/residence_interior.gdshader")
 const ActorLitShader = preload("res://assets/residence/shaders/residence_actor_lit.gdshader")
 const ActorShadowShader = preload("res://assets/residence/shaders/residence_actor_shadow.gdshader")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const PLAQUE_FONT: Font = UI.Typography.PLAQUE
 const ZABUTON_OWNED: Texture2D = preload("res://assets/residence/zabuton_owned.png")
 const ZABUTON_GUEST: Texture2D = preload("res://assets/ui/textures/zabuton_guest.png")

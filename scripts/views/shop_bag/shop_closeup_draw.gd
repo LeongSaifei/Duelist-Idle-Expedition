@@ -7,12 +7,12 @@ extends RefCounted
 ## - 行商彩旗木货车车厢 + 3 座独立木格展龛
 ## - 前景杉木老柜台 + 摇曳案头蜡烛 + 活态铃子与拨珠算盘 + 黑漆莳绘托盘 + 掀盖吸金锻铁钱箱
 
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
-const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
+const ResourceText = preload("res://scripts/views/shared/widgets/resource_text.gd")
 const CampNpcSprites = preload("res://scripts/views/camp/neighbors/camp_npc_sprites.gd")
-const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
+const HoverPlacement = preload("res://scripts/views/shared/widgets/hover_placement.gd")
 
 const TEX_COUNTER: Texture2D = preload("res://assets/shop/closeup/closeup_counter.png")
 const TEX_DAILY_STALL: Texture2D = preload("res://assets/shop/closeup/closeup_daily_stall.png")

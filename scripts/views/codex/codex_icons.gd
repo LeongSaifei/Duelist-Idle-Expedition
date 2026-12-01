@@ -2,7 +2,7 @@ extends RefCounted
 ## Codex 9.0 像素印章图标库（12×12 属性微标 + 16×16 筛选印章 + 16×16 卷角木印）。
 ## 纯程序化按色缓存 ImageTexture，全程 TEXTURE_FILTER_NEAREST，零外描边、零系统 Tooltip。
 
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 
 static var _tex_cache: Dictionary = {}
 

@@ -2,7 +2,7 @@ extends RefCounted
 ## Slot card for expedition formation.
 
 
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const Formation = preload("res://scripts/views/expedition/formation/expedition_formation.gd")
 
 

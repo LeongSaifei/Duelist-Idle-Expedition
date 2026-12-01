@@ -5,12 +5,12 @@ extends Control
 ## 单位用美术目录里的 SpriteFrames（和居所、图鉴同一套资源），
 ## 按 snapshot 里的 phase 切 idle / run / attack1 / death。
 
-const CharacterFoley := preload("res://scripts/views/shared/character_foley.gd")
-const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
+const CharacterFoley := preload("res://scripts/views/shared/audio/character_foley.gd")
+const TweenSlots = preload("res://scripts/views/shared/rendering/tween_slots.gd")
 const CombatLight := preload("res://scripts/views/expedition/battle/expedition_combat_light.gd")
-const BattleAudio := preload("res://scripts/views/shared/ui_audio.gd")
+const BattleAudio := preload("res://scripts/views/shared/audio/ui_audio.gd")
 const VfxCanvas = preload("res://scripts/views/expedition/battle/expedition_battle_vfx.gd")
-const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
+const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
 const ActorMotion = preload("res://scripts/views/expedition/battle/expedition_actor_motion.gd")
 const ImpactPolish = preload("res://scripts/views/expedition/battle/expedition_impact_polish.gd")
 const VfxDepth = preload("res://scripts/views/expedition/battle/expedition_vfx_depth.gd")
@@ -18,8 +18,8 @@ const UnitCanvas = preload("res://scripts/views/expedition/art/expedition_unit_c
 const Grounding = preload("res://scripts/views/expedition/world/expedition_grounding.gd")
 const DeploymentPresenter = preload("res://scripts/views/expedition/formation/expedition_deployment_presenter.gd")
 const Specs = preload("res://scripts/views/expedition/battle/expedition_battle_specs.gd")
-const Library = preload("res://scripts/views/shared/character_library.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const Library = preload("res://scripts/views/shared/characters/character_library.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const ArtRenderer = preload("res://scripts/battle_art/board_art_renderer.gd")
 const ArtLayout = preload("res://scripts/battle_art/board_art_layout.gd")
 const ArtConfig = preload("res://scripts/battle_art/board_art_config.gd")

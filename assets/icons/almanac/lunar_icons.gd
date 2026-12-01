@@ -2,7 +2,7 @@
 extends RefCounted
 
 const Calendar = preload("res://scripts/models/camp/camp_calendar_model.gd")
-const PixelPainter = preload("res://scripts/views/shared/pixel_painter.gd")
+const PixelPainter = preload("res://scripts/views/shared/rendering/pixel_painter.gd")
 
 static var _cache := {}
 

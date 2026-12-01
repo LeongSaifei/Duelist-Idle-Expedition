@@ -91,7 +91,7 @@
 
 `knight` 是职业原型，`Humans/Knight/Bulwark` 是重卫外观。前者关联成长、编队费用和专精，后者关联正式名、动画和人物资料。同一职业可从外观池中招到不同形象。
 
-1. **接入新外观**。按[素材规范](../ASSET_ORGANIZATION.md)准备 `Humans/<角色>` 对应的动画资源。可对照[重卫动画](../../assets/characters/Humans/Bulwark/sprite_frames.tres)。正式名在[角色表](../../data/characters.json)维护，运行 [角色表校验](../../tools/check_characters.py) 验证角色表。完整图集目录由 [generate_gallery_catalog.gd](../../tools/sprite_cleanup/generate_gallery_catalog.gd) 从现有动画生成。默认动画目录和完整展示目录的选择见 [CharacterLibrary](../../scripts/views/shared/character_library.gd)。
+1. **接入新外观**。按[素材规范](../ASSET_ORGANIZATION.md)准备 `Humans/<角色>` 对应的动画资源。可对照[重卫动画](../../assets/characters/Humans/Bulwark/sprite_frames.tres)。正式名在[角色表](../../data/characters.json)维护，运行 [角色表校验](../../tools/check_characters.py) 验证角色表。完整图集目录由 [generate_gallery_catalog.gd](../../tools/sprite_cleanup/generate_gallery_catalog.gd) 从现有动画生成。默认动画目录和完整展示目录的选择见 [CharacterLibrary](../../scripts/views/shared/characters/character_library.gd)。
 2. **加入招募**。在角色表中为新人物登记 `name`、`job`、`profile.skill_name` 和 `profile.story`。人物条目的图鉴资料使用招式名与故事。六个职业的招募名单由该字段生成。职业默认角色仍由 `heroes[].visual_id` 引用。
 3. **新增职业时**，另查 `heroes`、`specs`、`hero_cost` 及有前置条件时的 `unlocks`，同步词典职业、材料关系与战斗职业映射。由 [hero_class_id()](../../scripts/models/expedition/expedition.gd) 可追到战斗映射器。验收时分开确认能招到该形象，以及出战后使用了预期职业。
 

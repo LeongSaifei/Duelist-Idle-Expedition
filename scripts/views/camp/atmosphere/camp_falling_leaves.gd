@@ -1,6 +1,6 @@
 extends Node2D
 ## Ground cells follow the width of the camp, including across window resizes.
-const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
+const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
 const CELLS := 120
 const PILE_CAPACITY := 32
 const CELL_PIXELS := 10

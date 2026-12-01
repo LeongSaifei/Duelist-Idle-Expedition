@@ -8,7 +8,7 @@ const Model = preload("res://scripts/models/game_model.gd")
 const Controller = preload("res://scripts/controllers/game_controller.gd")
 const BagShop = preload("res://scripts/models/workshop/bag_shop.gd")
 const CampNpcs = preload("res://scripts/models/neighbors/camp_npcs.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 
 
 class MemorySaves extends RefCounted:
@@ -538,7 +538,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	await tree.process_frame
 	check.call(bag_p.active_category == "keepsakes" and bag_p.selected_key == "ks:ks_blacksmith_genzo",
 		"bag_shop ui: select_item_by_id supports ks_* keepsakes for Codex-to-Bag direct navigation")
-	var UiAudioScript = load("res://scripts/views/shared/ui_audio.gd")
+	var UiAudioScript = load("res://scripts/views/shared/audio/ui_audio.gd")
 	var new_cues_ok := true
 	for cue in ["porcelain_tap", "silk_rustle", "sand_pour", "incense_ignite", "pouch_cinch", "lamp_wick"]:
 		if not (UiAudioScript.KNOWN_KINDS as Array).has(cue) or not (UiAudioScript.SHOP_VOLUME_DB as Dictionary).has(cue):

@@ -5,7 +5,7 @@ extends PanelContainer
 ## 标签本身不碰 provider、不碰运行态。所以它天生不会"点一下把战斗重置了"。
 signal view_requested(index: int)
 
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const WALNUT_TEX = preload("res://assets/ui/textures/walnut_grain.png")
 const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")
 

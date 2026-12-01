@@ -13,7 +13,7 @@
     },
     {
       "id": "audio_system",
-      "paths": ["scripts/services/audio_service.gd", "scripts/views/shared/ui_audio*.gd", "scripts/views/shared/polyphonic_sfx_player.gd", "scripts/views/shared/camp_music.gd", "scripts/views/camp/atmosphere/camp_ambient_audio.gd", "assets/audio/**"],
+      "paths": ["scripts/services/audio_service.gd", "scripts/views/shared/ui_audio*.gd", "scripts/views/shared/audio/polyphonic_sfx_player.gd", "scripts/views/shared/audio/camp_music.gd", "scripts/views/camp/atmosphere/camp_ambient_audio.gd", "assets/audio/**"],
       "docs": ["docs/development/audio.md", "docs/UI/motion.md"]
     },
     {
@@ -33,7 +33,7 @@
     },
     {
       "id": "shader_globals_and_theme",
-      "paths": ["project.godot", "assets/ui/game_theme.tres", "assets/ui/materials/**", "scripts/views/shared/ui_theme.gd", "scripts/views/shared/ui_motion.gd", "scripts/views/shared/typography.gd"],
+      "paths": ["project.godot", "assets/ui/game_theme.tres", "assets/ui/materials/**", "scripts/views/shared/widgets/ui_theme.gd", "scripts/views/shared/rendering/ui_motion.gd", "scripts/views/shared/widgets/typography.gd"],
       "docs": ["docs/INTERFACES.md", "docs/UI/design-principles.md", "docs/UI/samurai-theme.md", "docs/UI/motion.md"]
     },
     {
@@ -43,7 +43,7 @@
     },
     {
       "id": "camp_weather_and_almanac",
-      "paths": ["scripts/models/camp_calendar*.gd", "scripts/views/camp/almanac_*.gd", "scripts/views/shared/seasonal_slip_toast.gd", "assets/almanac/**", "scenes/ui/pages/almanac_page.tscn"],
+      "paths": ["scripts/models/camp_calendar*.gd", "scripts/views/camp/almanac_*.gd", "scripts/views/shared/widgets/seasonal_slip_toast.gd", "assets/almanac/**", "scenes/ui/pages/almanac_page.tscn"],
       "docs": ["docs/gameplay/CAMP_WEATHER.md", "docs/UI/almanac.md", "docs/UI/weather-showcase.md"]
     },
     {

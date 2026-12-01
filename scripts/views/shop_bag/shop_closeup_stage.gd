@@ -7,15 +7,15 @@ extends Control
 ## - 行商车（caravan）：集市日彩旗木货车车厢 + 3 件大比例限量货
 ## 支持「实物拖拽 + 器物轻点」双轨交互、滚轮调份数、边缘相邻实景器物直切、巴掌大手抄和纸便签与铃子活态陪伴。
 
-const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
+const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
-const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
+const ResourceText = preload("res://scripts/views/shared/widgets/resource_text.gd")
 const CampNpcSprites = preload("res://scripts/views/camp/neighbors/camp_npc_sprites.gd")
 const ForgeButtons = preload("res://scripts/views/forge/forge_craft_buttons.gd")
-const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
+const HoverPlacement = preload("res://scripts/views/shared/widgets/hover_placement.gd")
 const ShopCloseupDraw = preload("res://scripts/views/shop_bag/shop_closeup_draw.gd")
 
 const WALNUT_TEX: Texture2D = preload("res://assets/ui/textures/walnut_grain.png")

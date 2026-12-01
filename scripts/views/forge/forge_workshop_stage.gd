@@ -1,5 +1,5 @@
 @tool
-extends "res://scripts/views/shared/interior_stage_base.gd"
+extends "res://scripts/views/shared/rendering/interior_stage_base.gd"
 ## Full-bleed interactive Japanese Forge Workshop interior stage ("锻造坊室内舞台").
 ## Composites offline 560x350 pixel art (ForgeInteriorArt) + live GPU pixel-quantized shader
 ## (forge_interior.gdshader) + authentic 28x36 CampNpcSprites Blacksmith Genzo + hover-only
@@ -10,11 +10,11 @@ signal genzo_clicked
 signal empty_clicked
 signal feedback_audio_requested(kind: String)
 
-const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
-const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
+const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
+const HoverPlacement = preload("res://scripts/views/shared/widgets/hover_placement.gd")
 const InteriorArt = preload("res://scripts/views/forge/forge_interior_art.gd")
 const NpcSprites = preload("res://scripts/views/camp/neighbors/camp_npc_sprites.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
 const FORGE_SHADER: Shader = preload("res://assets/forge/shaders/forge_interior.gdshader")
 
 ## Normalized hit rectangles on the 560x350 canvas

@@ -4,12 +4,12 @@ extends RefCounted
 ## Topbar chrome styling, sky-layer ordering, streetlamp/ground-light placement,
 ## and occasion badge mounting helpers extracted from CampDock.
 
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const Calendar = preload("res://scripts/views/camp/atmosphere/camp_calendar.gd")
 const AlmanacArt = preload("res://scripts/views/camp/almanac/almanac_art.gd")
 const ProceduralBuildings = preload("res://scripts/views/camp/dock/camp_buildings_procedural.gd")
 const DockLayout = preload("res://scripts/views/camp/dock/camp_dock_layout.gd")
-const SkyRibbon = preload("res://scripts/views/shared/sky_hover_ribbon.gd")
+const SkyRibbon = preload("res://scripts/views/shared/widgets/sky_hover_ribbon.gd")
 const TopbarRibbons = preload("res://scripts/views/camp/dock/camp_topbar_ribbons.gd")
 const ExpeditionCaption = preload("res://scripts/views/camp/dock/camp_expedition_caption.gd")
 

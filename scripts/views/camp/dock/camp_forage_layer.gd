@@ -8,7 +8,7 @@ extends Control
 ##   rhythm combo bursts, flying resource motes, and borderless smoky-ink floating captions.
 ## - Ginger cat fish-feeding arc & restrained hover whispers (zero native tooltip_text).
 
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const GameText = preload("res://scripts/contracts/game_text.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const ForageContract = preload("res://scripts/contracts/camp_forage_contract.gd")

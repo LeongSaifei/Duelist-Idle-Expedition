@@ -99,7 +99,7 @@ var _param_spins: Dictionary = {}
 
 
 func _enter_tree() -> void:
-	preload("res://scripts/views/shared/tool_window.gd").configure(self, Vector2i(1600, 900))
+	preload("res://scripts/views/shared/shell/tool_window.gd").configure(self, Vector2i(1600, 900))
 
 
 func _ready() -> void:

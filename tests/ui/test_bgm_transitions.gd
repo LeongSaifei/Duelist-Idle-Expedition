@@ -1,7 +1,7 @@
 extends SceneTree
 ## Native audio regression for the shared score transport. No game save is used.
 
-const Music := preload("res://scripts/views/shared/camp_music.gd")
+const Music := preload("res://scripts/views/shared/audio/camp_music.gd")
 const TIMEOUT_MS := 7000
 
 

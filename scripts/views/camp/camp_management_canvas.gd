@@ -4,7 +4,7 @@ extends RefCounted
 ## turned-walnut scroll rollers, bamboo water-clock, and scroll completion seal stamp.
 ## Stateless static renderer operating on host: Control (zero RefCounted back-references).
 
-const Typography = preload("res://scripts/views/shared/typography.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 
 

@@ -1,7 +1,7 @@
 extends RefCounted
 ## Shared pixel-aligned name and status label painter for Camp Courtyard actors and structures.
 
-const Typography = preload("res://scripts/views/shared/typography.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
 
 
 static func draw_name(ov: Control, foot: Vector2, label_txt: String, asleep := false) -> void:

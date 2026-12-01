@@ -7,19 +7,19 @@ const GameModel = preload("res://scripts/models/game_model.gd")
 const CampCalendar = preload("res://scripts/views/camp/atmosphere/camp_calendar.gd")
 const Terrain = preload("res://scripts/battle_core/point_circle/terrain.gd")
 const Expedition = preload("res://scripts/models/expedition/expedition.gd")
-const PresentationCaches = preload("res://scripts/views/shared/presentation_caches.gd")
+const PresentationCaches = preload("res://scripts/views/shared/rendering/presentation_caches.gd")
 const BattleUnitSpecScript = preload("res://scripts/contracts/types/battle_unit_spec.gd")
 const EconomyDeltaScript = preload("res://scripts/contracts/types/economy_delta.gd")
 const GameCatalogViewScript = preload("res://scripts/contracts/game_catalog_view.gd")
-const ParticleBatch2DScript = preload("res://scripts/views/shared/particle_batch_2d.gd")
-const CanvasBatchUtilsScript = preload("res://scripts/views/shared/canvas_batch_utils.gd")
-const BakedLayer2DScript = preload("res://scripts/views/shared/baked_layer_2d.gd")
-const PolyphonicSfxPlayerScript = preload("res://scripts/views/shared/polyphonic_sfx_player.gd")
-const LitSpriteFactoryScript = preload("res://scripts/views/shared/lit_sprite_factory.gd")
+const ParticleBatch2DScript = preload("res://scripts/views/shared/rendering/particle_batch_2d.gd")
+const CanvasBatchUtilsScript = preload("res://scripts/views/shared/rendering/canvas_batch_utils.gd")
+const BakedLayer2DScript = preload("res://scripts/views/shared/rendering/baked_layer_2d.gd")
+const PolyphonicSfxPlayerScript = preload("res://scripts/views/shared/audio/polyphonic_sfx_player.gd")
+const LitSpriteFactoryScript = preload("res://scripts/views/shared/rendering/lit_sprite_factory.gd")
 const ExpeditionDepartureLoaderScript = preload("res://scripts/views/expedition/formation/expedition_departure_loader.gd")
 const RewardPipelineScript = preload("res://scripts/models/reward_pipeline.gd")
 const StatMapperScript = preload("res://scripts/models/roster/stat_mapper.gd")
-const SettingsPageChromeScript = preload("res://scripts/views/shared/settings_page_chrome.gd")
+const SettingsPageChromeScript = preload("res://scripts/views/settings/settings_page_chrome.gd")
 
 const SNAPSHOT_COLD_BUDGET_MS := 600
 const SNAPSHOT_WARM_20X_BUDGET_MS := 100
@@ -300,7 +300,7 @@ func _check_waves_2_to_4_capabilities() -> void:
 		"phase2: GameCatalogView read-only facade exposes regions, heroes, and materials")
 
 	# Phase 4A-4D: Global shader uniforms, native audio engines, threaded SpriteFrames, OS metrics & custom monitors
-	var ui_motion_cls: GDScript = load("res://scripts/views/shared/ui_motion.gd")
+	var ui_motion_cls: GDScript = load("res://scripts/views/shared/rendering/ui_motion.gd")
 	ui_motion_cls.set_global_motion(false)
 	var motion_off: float = ui_motion_cls.global_motion_enabled()
 	ui_motion_cls.set_global_motion(true)
@@ -316,7 +316,7 @@ func _check_waves_2_to_4_capabilities() -> void:
 		"phase4B: CampAmbientAudio consolidates loop beds into native AudioStreamSynchronized")
 	ambient.free()
 
-	var char_lib_cls: GDScript = load("res://scripts/views/shared/character_library.gd")
+	var char_lib_cls: GDScript = load("res://scripts/views/shared/characters/character_library.gd")
 	var char_lib: RefCounted = char_lib_cls.new(false)
 	var first_roles: Array = char_lib.roles("Humans")
 	var sample_ids: Array[String] = []

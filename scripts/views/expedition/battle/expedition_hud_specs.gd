@@ -1,7 +1,7 @@
 extends RefCounted
 ## Material and typography constants shared by the battle HUD and report.
 
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const Art = preload("res://scripts/battle_art/board_art_config.gd")
 const WALNUT_TEX = preload("res://assets/ui/textures/walnut_grain.png")
 const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")

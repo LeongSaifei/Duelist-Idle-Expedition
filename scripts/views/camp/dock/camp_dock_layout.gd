@@ -1,8 +1,8 @@
 extends RefCounted
 ## Sky chrome drawing, outer rim rendering, and headquarters procedural facility placement helpers for CampDock.
 
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const TweenSlots = preload("res://scripts/views/shared/rendering/tween_slots.gd")
 const TAB_WIDTH := 96.0
 const ProceduralBuildings = preload("res://scripts/views/camp/dock/camp_buildings_procedural.gd")
 const ProceduralFacilities = preload("res://scripts/views/camp/dock/camp_facilities_procedural.gd")

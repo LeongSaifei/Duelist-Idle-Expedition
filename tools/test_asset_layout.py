@@ -96,7 +96,7 @@ class AssetLayoutTests(unittest.TestCase):
         scene = self.root / "scenes/example.tscn"
         scene.parent.mkdir()
         scene.write_text(
-            '[ext_resource type="Script" path="res://scripts/views/shared/registered_icon.gd" id="1"]\n'
+            '[ext_resource type="Script" path="res://scripts/views/shared/icons/registered_icon.gd" id="1"]\n'
             '[sub_resource type="AtlasTexture" id="badge"]\n'
             'script = ExtResource("1")\nsize_px = 15\nicon_id = "controls/back"\n'
         )
@@ -106,7 +106,7 @@ class AssetLayoutTests(unittest.TestCase):
         scene = self.root / "scenes/example.tscn"
         scene.parent.mkdir()
         scene.write_text(
-            '[ext_resource type="Script" path="res://scripts/views/shared/registered_icon.gd" id="1"]\n'
+            '[ext_resource type="Script" path="res://scripts/views/shared/icons/registered_icon.gd" id="1"]\n'
             '[sub_resource type="AtlasTexture" id="badge"]\n'
             'script = ExtResource("1")\nsize_px = 20\nicon_id = "controls/back"\n'
             '[node name="Marker" type="TextureRect"]\nlayout_mode = 0\n'

@@ -1,5 +1,5 @@
 @tool
-extends "res://scripts/views/shared/interior_stage_base.gd"
+extends "res://scripts/views/shared/rendering/interior_stage_base.gd"
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Full-bleed 1120x700 panoramic pixel-art Teahouse Veranda ("町街茶亭暖廊") stage for Camp Neighbors.
 ## - 560x350 pure-code procedural pixel veranda & seasonal garden (2x NEAREST) + real-time daylight shader
@@ -13,13 +13,13 @@ signal prop_interacted(prop_id: String)
 signal doorway_exit_requested
 signal wing_changed(wing_idx: int)
 
-const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
+const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
 const NeighborsArt = preload("res://scripts/views/camp/neighbors/camp_neighbors_art.gd")
 const TeahouseShader = preload("res://assets/camp/teahouse/recruit_teahouse.gdshader")
 const CampNpcs = preload("res://scripts/contracts/camp_npc_catalog_view.gd")
 const NpcPortrait = preload("res://scripts/views/camp/neighbors/camp_npc_portrait.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 
 const WOOD_DARK := Color("422c1d")
 const WOOD_DEEP := Color("2e1e14")

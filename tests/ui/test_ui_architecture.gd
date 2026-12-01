@@ -3,17 +3,17 @@ extends RefCounted
 ## UIIcons (single icon registry, dual-surface adapter & widget factory),
 ## UIResources (Glossary-backed presentation metadata), and UI sky/washi primitives.
 
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const UIIconsRef = preload("res://scripts/views/shared/ui_icons.gd")
-const UIResourcesRef = preload("res://scripts/views/shared/ui_resources.gd")
-const IconPlayer = preload("res://scripts/views/shared/icon_animation_player.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const UIIconsRef = preload("res://scripts/views/shared/icons/ui_icons.gd")
+const UIResourcesRef = preload("res://scripts/views/shared/widgets/ui_resources.gd")
+const IconPlayer = preload("res://scripts/views/shared/icons/icon_animation_player.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const AchievementContract = preload("res://scripts/contracts/achievement_contract.gd")
 const GameModel = preload("res://scripts/models/game_model.gd")
 const Expedition = preload("res://scripts/models/expedition/expedition.gd")
 const GameViewScene = preload("res://scenes/ui/game_view.tscn")
 const Dock = preload("res://scenes/camp/camp_dock.tscn")
-const SkyRibbon = preload("res://scripts/views/shared/sky_hover_ribbon.gd")
+const SkyRibbon = preload("res://scripts/views/shared/widgets/sky_hover_ribbon.gd")
 const CampTopbarRibbonsRef = preload("res://scripts/views/camp/dock/camp_topbar_ribbons.gd")
 const AlmanacPageRef = preload("res://scripts/views/camp/almanac/almanac_page.gd")
 const AlmanacChromeRef = preload("res://scripts/views/camp/almanac/almanac_chrome.gd")

@@ -1,6 +1,6 @@
 extends Node
 ## Shared courtyard, indoor and reading-room ambience.
-const Foley := preload("res://scripts/views/shared/procedural_foley.gd")
+const Foley := preload("res://scripts/views/shared/audio/procedural_foley.gd")
 const OUTDOOR := ["dock", "camp"]
 const READING := ["almanac", "codex", "settings", "achievements", "bag"]
 const ROOM_POINTS := {
@@ -497,7 +497,7 @@ func _process(delta: float) -> void:
 		if _drip_wait <= 0.0:
 			_drip_wait = _rng.randf_range(1.6, 4.8) if _weather_id in [2, 23] else _rng.randf_range(2.7, 8.4)
 			if _drip.stream == null:
-				_drip.stream = preload("res://scripts/views/shared/procedural_foley.gd").material("water", 1)
+				_drip.stream = preload("res://scripts/views/shared/audio/procedural_foley.gd").material("water", 1)
 			_drip.volume_db = -27.0 + linear_to_db(_levels.rain)
 			_drip.pitch_scale = _rng.randf_range(0.81, 1.16)
 			_drip.play()

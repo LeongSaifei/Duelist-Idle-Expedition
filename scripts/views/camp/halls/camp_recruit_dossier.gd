@@ -1,6 +1,6 @@
 extends PanelContainer
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
-const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd")
+const ResourceTooltip = preload("res://scripts/views/shared/widgets/resource_tooltip.gd")
 
 ## Zero-Duplication Lacquer Folding Dossier ("漆木折帖") for the Japanese Tea House ("招贤茶寮"):
 ## - Deletes duplicate hero portrait (the live standing candidate in the tea house IS the sole visual star)
@@ -8,7 +8,7 @@ const ResourceTooltip = preload("res://scripts/views/shared/resource_tooltip.gd"
 ## - Presents each talent once via tactile ink-scale gauge + single concise readout ("+5%" / "标准" / "-3%")
 ## - Bottom physical vermilion square-seal stamp action button with a separate gold price row
 
-const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
+const TweenSlots = preload("res://scripts/views/shared/rendering/tween_slots.gd")
 signal recruit_requested(hero_id: String)
 signal expansion_requested
 signal material_requested(resource_id: String)
@@ -17,8 +17,8 @@ signal close_requested
 
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const CatalogView = preload("res://scripts/contracts/game_catalog_view.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const UIMotion = preload("res://scripts/views/shared/ui_motion.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const UIMotion = preload("res://scripts/views/shared/rendering/ui_motion.gd")
 const CraftButtons = preload("res://scripts/views/camp/halls/camp_craft_buttons.gd")
 
 const INK := Color("34291f")

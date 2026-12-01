@@ -1,4 +1,4 @@
-extends "res://scripts/views/shared/interior_stage_base.gd"
+extends "res://scripts/views/shared/rendering/interior_stage_base.gd"
 ## Full-bleed 1120x700 skeuomorphic Japanese Council & Architect Hall ("本阵议事堂 · 营造案台"):
 ## - 560x350 offline 2x pixel-art interior with live Kumiko shoji daylight/weather window
 ## - Grand cedar architect's drafting table holding the live 5-tier procedural Main Hall scale model
@@ -9,13 +9,13 @@ signal blueprint_roll_clicked
 signal decree_requested(decree_id: String)
 signal sound_requested(kind: String)
 
-const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
+const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
 const MainHallShader = preload("res://assets/camp/main_hall/main_hall_interior.gdshader")
 const MainHallTex: Texture2D = preload("res://assets/camp/main_hall/main_hall_interior.png")
 const ProceduralBuildings = preload("res://scripts/views/camp/dock/camp_buildings_procedural.gd")
 const CatalogView = preload("res://scripts/contracts/game_catalog_view.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 
 const ART_W := 560.0
 const ART_H := 350.0

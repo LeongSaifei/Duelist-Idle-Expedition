@@ -1,6 +1,6 @@
 extends RefCounted
-const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
-const PixelPainter = preload("res://scripts/views/shared/pixel_painter.gd")
+const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
+const PixelPainter = preload("res://scripts/views/shared/rendering/pixel_painter.gd")
 ## 岁时卷时令景窗、静态印章与粒子舞台。
 ## 全部像素资产以整数倍近邻采样（TEXTURE_FILTER_NEAREST）绘制，风格与地志卷/器物卷一脉相承：
 ##   - 224×98 逻辑像素时令景窗（2× 展呈 448×196），依所选天象/锋面/节气/节庆自动切替天光、山影与物候氛围

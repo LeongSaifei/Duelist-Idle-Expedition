@@ -2,14 +2,14 @@ extends RefCounted
 ## Settlement paper, seals, backdrop and squad plinth.
 
 
-const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const TweenSlots = preload("res://scripts/views/shared/rendering/tween_slots.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 
 
-const Library = preload("res://scripts/views/shared/character_library.gd")
+const Library = preload("res://scripts/views/shared/characters/character_library.gd")
 
 
-const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
+const PixelActor = preload("res://scripts/views/shared/characters/pixel_actor.gd")
 
 
 
@@ -180,7 +180,7 @@ class TriumphBanner extends Control:
 
 
 class TriumphBackdrop extends Control:
-	const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
+	const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
 	## 素雅日本和风凯旋背景：仅轻柔飘落的像素淡绯樱瓣与微金箔（彻底去除武侠光柱与爆炸礼花）
 	var _clock := 0.0
 	var active := false

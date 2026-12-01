@@ -28,4 +28,4 @@ func _ready() -> void:
 	add_child(inset_shadow)
 
 func set_motion_enabled(enabled: bool) -> void:
-	preload("res://scripts/views/shared/ui_motion.gd").set_global_motion(enabled)
+	preload("res://scripts/views/shared/rendering/ui_motion.gd").set_global_motion(enabled)

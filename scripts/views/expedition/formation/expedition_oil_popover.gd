@@ -5,15 +5,15 @@ extends PanelContainer
 ## - 竖排 4 款专属像素药瓶行（32×32 像素药瓶 + 药名 + 一句增益 + 库存/生效余场）；
 ## - 右上可直达锻造坊药油工位，点空白或 Esc 收起。
 
-const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
+const TweenSlots = preload("res://scripts/views/shared/rendering/tween_slots.gd")
 signal oil_apply_requested(oil_id: String, team: int)
 signal forge_requested(station_key: String)
 signal sound_requested(kind: String, volume_db: float)
 signal closed
 
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
-const ItemIcons = preload("res://scripts/views/shared/item_icons.gd")
+const ItemIcons = preload("res://scripts/views/shared/icons/item_icons.gd")
 const HudSpecs = preload("res://scripts/views/expedition/battle/expedition_hud_specs.gd")
 const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")
 const WALNUT_TEX = preload("res://assets/ui/textures/walnut_grain.png")

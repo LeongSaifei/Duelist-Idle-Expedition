@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/views/shared/scene_copy.gd" id="scene_copy"]
+[ext_resource type="Script" path="res://scripts/views/shared/widgets/scene_copy.gd" id="scene_copy"]
 [ext_resource type="JSON" path="res://data/copy/scenes/almanac_page.json" id="copy_data"]
 
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="theme"]

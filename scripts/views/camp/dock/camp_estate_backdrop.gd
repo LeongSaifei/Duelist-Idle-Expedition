@@ -2,11 +2,11 @@ extends Control
 
 ## Full-bleed close-up 16-bit pixel-art samurai estate courtyard enclosure.
 ## Clean ukiyo-e pixel sky + pine grove canopy + tiled Japanese plastered compound wall (瓦塀) + raked courtyard ground.
-const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
+const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
 const FestivalDecor = preload("res://scripts/views/camp/atmosphere/camp_festival_decor.gd")
 const LivingFx = preload("res://scripts/views/camp/atmosphere/camp_living_fx.gd")
-const BakedLayer2DScript = preload("res://scripts/views/shared/baked_layer_2d.gd")
-const LitSpriteFactoryScript = preload("res://scripts/views/shared/lit_sprite_factory.gd")
+const BakedLayer2DScript = preload("res://scripts/views/shared/rendering/baked_layer_2d.gd")
+const LitSpriteFactoryScript = preload("res://scripts/views/shared/rendering/lit_sprite_factory.gd")
 
 var sky: ColorRect
 var ground: ColorRect
@@ -181,7 +181,7 @@ func is_celebrating() -> bool:
 
 func set_motion_enabled(enabled: bool) -> void:
 	motion_enabled = enabled
-	preload("res://scripts/views/shared/ui_motion.gd").set_global_motion(enabled)
+	preload("res://scripts/views/shared/rendering/ui_motion.gd").set_global_motion(enabled)
 	if not enabled:
 		elapsed = 0.0
 	_sync_process()

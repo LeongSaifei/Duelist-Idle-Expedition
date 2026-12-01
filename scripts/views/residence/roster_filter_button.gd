@@ -1,7 +1,7 @@
 extends Button
 ## Two states, retaining the controller's stable 0=all / 1=owned contract.
 
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 
 signal item_selected(index: int)
 

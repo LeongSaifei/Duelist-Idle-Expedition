@@ -1,15 +1,15 @@
 extends PanelContainer
 ## 轻浮单层和纸编队盘：与图鉴同源的像素栖境角色卡 + 极简费用微筹刻度。
 ## 自然物理拖拽逻辑：拖入下方槽位即入阵/替换，下方席位拖出至空白处自动离阵；同时保留点选/双击/右键快捷操作。
-const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const TweenSlots = preload("res://scripts/views/shared/rendering/tween_slots.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
-const Library = preload("res://scripts/views/shared/character_library.gd")
-const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
+const Library = preload("res://scripts/views/shared/characters/character_library.gd")
+const PixelActor = preload("res://scripts/views/shared/characters/pixel_actor.gd")
 const Habitat = preload("res://scripts/views/codex/codex_habitat.gd")
 const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")
 
-class Portrait extends "res://scripts/views/shared/character_card.gd":
+class Portrait extends "res://scripts/views/shared/characters/character_card.gd":
 	static var _shared_library: Library
 	var name_strip_height := 0.0
 	var habitat_rect := TextureRect.new()

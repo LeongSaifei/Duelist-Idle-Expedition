@@ -13,9 +13,9 @@ extends RefCounted
 ## - DeskStillLifeStage：非珍玩/信物页的旅人案头静物小景（温茶碗升烟 + 应季折枝花瓶 + 生效符令微缩器物陈设）
 
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
-const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
+const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
 const ShopCraftChrome = preload("res://scripts/views/shop_bag/shop_craft_chrome.gd")
 
 const WALNUT_TEX: Texture2D = preload("res://assets/ui/textures/walnut_grain.png")

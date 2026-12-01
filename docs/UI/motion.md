@@ -29,7 +29,7 @@
 
 现有 UI 与环境拟音由代码按需合成 PCM 缓冲（后续也可按需引入 `assets/audio/` 下的音乐资产），统一受 **设置 → 显示偏好** 的 **主音量（`0%–100%`，点击古铜铃一键静音/恢复，松手轻鸣试音）** 与 **微音效 / 环境声** 独立开关控制。
 
-### 1. 分页专用音频路由器（`scripts/views/shared/ui_audio.gd`）
+### 1. 分页专用音频路由器（`scripts/views/shared/audio/ui_audio.gd`）
 
 禁止业务页面绕过 `UiAudio` 自行创建 `AudioStreamPlayer` 或硬编码散落音量；所有页面通过各自信号接入 `GameView` 并调用专用路由器：
 
@@ -70,7 +70,7 @@
 
 ## 四、实现入口与验证
 
-核心脚本：`scripts/views/shared/ui_motion.gd`、`ui_button_feedback.gd`、`ui_audio.gd`、`camp_ambient_audio.gd`、`scripts/contracts/{achievement,almanac,codex,forge}_contract.gd`。
+核心脚本：`scripts/views/shared/rendering/ui_motion.gd`、`ui_button_feedback.gd`、`ui_audio.gd`、`camp_ambient_audio.gd`、`scripts/contracts/{achievement,almanac,codex,forge}_contract.gd`。
 
 ```sh
 Godot --headless --path . --script tests/test_runner.gd

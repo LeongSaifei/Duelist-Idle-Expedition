@@ -11,7 +11,7 @@ const BagShop = preload("res://scripts/models/workshop/bag_shop.gd")
 const CampNpcs = preload("res://scripts/models/neighbors/camp_npcs.gd")
 const SaveStore = preload("res://scripts/services/save_store.gd")
 const ItemEffects = preload("res://scripts/contracts/item_effects.gd")
-const ItemIcons = preload("res://scripts/views/shared/item_icons.gd")
+const ItemIcons = preload("res://scripts/views/shared/icons/item_icons.gd")
 
 
 func run(check: Callable) -> void:

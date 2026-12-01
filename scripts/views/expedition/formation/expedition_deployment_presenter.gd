@@ -2,7 +2,7 @@ extends RefCounted
 ## Handles battle-board input, deployment targets and tactical overlays.
 
 
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const ArtRenderer = preload("res://scripts/battle_art/board_art_renderer.gd")
 const ArtLayout = preload("res://scripts/battle_art/board_art_layout.gd")
 const ArtConfig = preload("res://scripts/battle_art/board_art_config.gd")

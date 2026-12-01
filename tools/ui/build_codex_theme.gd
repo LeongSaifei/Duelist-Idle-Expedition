@@ -1,10 +1,10 @@
 extends SceneTree
 ## Rebuild the single-source-of-truth unified samurai Design System theme (game_theme.tres).
 ## All 5 button tiers, borderless shoji CheckButton, recessed LineEdit, HSlider, OptionButton, ScrollBar, and ProgressBar live here.
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 
 func box(bg: String, border: String, padding := 6, kind := "panel", sunken := false, selected := false, variant := "") -> StyleBox:
-	var style := preload("res://scripts/views/shared/samurai_style_box.gd").new()
+	var style := preload("res://scripts/views/shared/rendering/samurai_style_box.gd").new()
 	style.kind = kind
 	style.bg_color = Color(bg)
 	style.border_color = Color(border)

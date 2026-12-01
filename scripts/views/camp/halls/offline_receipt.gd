@@ -4,10 +4,10 @@ extends VBoxContainer
 ## Floats a quiet travelogue & keeper whisper strip plus catenary hemp-rope hanging hinoki wood plaques
 ## directly over the hearth-lit dark-walnut veranda of the full-bleed living Edo campfire courtyard.
 
-const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
+const TweenSlots = preload("res://scripts/views/shared/rendering/tween_slots.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
-const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const ResourceText = preload("res://scripts/views/shared/widgets/resource_text.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const CampVignette = preload("res://scripts/views/camp/halls/offline_camp_vignette.gd")
 const ORDER := UI.Resources.ORDER
 const MINERAL_HALO := UI.Resources.HALO_COLORS

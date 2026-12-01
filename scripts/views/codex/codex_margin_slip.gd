@@ -5,11 +5,11 @@ extends Control
 ## 2) HankoSeal（内部类）：手刻朱砂/青苔/赭金/素石方印，替代机械状态胶囊。
 ## 3) IconSummaryBar（内部类）：单行像素图标 + 等宽数字摘要，彻底取代默认阅读面的灰线报表。
 
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
-const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
+const TweenSlots = preload("res://scripts/views/shared/rendering/tween_slots.gd")
 const CodexIcons = preload("res://scripts/views/codex/codex_icons.gd")
-const OverlayScroll = preload("res://scripts/views/shared/overlay_scroll_container.gd")
+const OverlayScroll = preload("res://scripts/views/shared/widgets/overlay_scroll_container.gd")
 
 signal slip_toggled(is_open: bool)
 signal sound_requested(kind: String)

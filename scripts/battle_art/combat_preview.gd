@@ -4,7 +4,7 @@ const Layer=preload("res://scripts/views/expedition/battle/expedition_battle_lay
 const Expedition=preload("res://scripts/models/expedition/expedition.gd")
 const Data=preload("res://scripts/models/game_data.gd")
 const Library=preload("res://scripts/battle_art/board_art_library.gd")
-const UI=preload("res://scripts/views/shared/ui_theme.gd")
+const UI=preload("res://scripts/views/shared/widgets/ui_theme.gd")
 var battle: Control
 var layer: Control
 var simulation=Expedition.new()

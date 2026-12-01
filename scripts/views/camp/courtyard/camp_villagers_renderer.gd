@@ -1,7 +1,7 @@
 class_name CampVillagersRenderer
 extends RefCounted
 
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const GameText = preload("res://scripts/contracts/game_text.gd")
 ## Procedural pixel-art CanvasItem renderer for CampVillagers (residents, commuters, pets, watchman, effects, speech bubbles).
 ## Stateless static renderer operating on host: Control (zero RefCounted back-references).

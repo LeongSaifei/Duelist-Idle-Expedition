@@ -70,7 +70,7 @@
 ### 2. 书房微物理与程序化拟音
 
 - 所有过渡控制在 `0.14s–0.24s`；朱丝书签带以阻尼弹簧在 `±3.5°` 内微摆并静止自动 `set_process(false)`；开启「减少动态效果」时立即停掉所有 Tween、`_process()` 轮询与着色器摇曳。
-- 书斋音效当前由 `scripts/views/shared/ui_audio.gd` 以 `22.05kHz` PCM 程序化合成并经 `CodexPage.sound_requested` → `UiAudio.play_codex(kind)` 送入 `UI` 总线（**鼠标悬停全程静音**）：覆盖 `book_open`、`volume_turn`、`page_flip`、`page_drag`、`ink_brush`、`seal`、`seal_dip`、`ema_blind_tap`、`chime`、`lantern_flick`、`loupe_pick` / `loupe_put`、`ribbon_pull`、`rubbing_dust`、`slip_slide`、`unit_down` 及复用战场的 `actor:<visual_id>:<action>`（接入详见 [游戏音频](../development/audio.md)）。
+- 书斋音效当前由 `scripts/views/shared/audio/ui_audio.gd` 以 `22.05kHz` PCM 程序化合成并经 `CodexPage.sound_requested` → `UiAudio.play_codex(kind)` 送入 `UI` 总线（**鼠标悬停全程静音**）：覆盖 `book_open`、`volume_turn`、`page_flip`、`page_drag`、`ink_brush`、`seal`、`seal_dip`、`ema_blind_tap`、`chime`、`lantern_flick`、`loupe_pick` / `loupe_put`、`ribbon_pull`、`rubbing_dust`、`slip_slide`、`unit_down` 及复用战场的 `actor:<visual_id>:<action>`（接入详见 [游戏音频](../development/audio.md)）。
 
 ---
 

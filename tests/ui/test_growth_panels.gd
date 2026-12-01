@@ -111,7 +111,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(not costs.visible and game.refs.camp_upgrade.disabled and page.expansion.get_node("NextLevel").text == "当前上限已满", "camp overview: the region ceiling replaces costs with the actual progression gate")
 	page.set_motion_enabled(false)
 	var art = page.art
-	check.call(not art.is_processing() and art.elapsed == 0 and preload("res://scripts/views/shared/ui_motion.gd").global_motion_enabled() == 0.0 and not page.storehouse_stage.is_processing(), "camp overview: reduced motion freezes building light, smoke, wind and storehouse transport")
+	check.call(not art.is_processing() and art.elapsed == 0 and preload("res://scripts/views/shared/rendering/ui_motion.gd").global_motion_enabled() == 0.0 and not page.storehouse_stage.is_processing(), "camp overview: reduced motion freezes building light, smoke, wind and storehouse transport")
 	var matching_windows := true
 	var matching_textures := true
 	var tiers := {}
@@ -274,7 +274,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(rain.size == game.refs.management_surface.size and rain.mouse_filter == Control.MOUSE_FILTER_IGNORE and rain.visible, "rain covers book spread without intercepting clicks")
 	check.call(rain.cards.has(book.dates[29]) and rain.cards.has(book.season_tabs[3]) and rain.cards.has(book.get_node("Body/Cards/Details/VistaFrame")), "rain lands on actual date, tab and vista frame controls")
 	book.set_motion_enabled(false)
-	check.call(preload("res://scripts/views/shared/ui_motion.gd").global_motion_enabled() == 0.0 and not book.rain.is_processing() and not book.page_flip.active and not book.vista_window.is_processing(), "reduced motion freezes sky precipitation, card splashes, vista animation, and page-flip overlays")
+	check.call(preload("res://scripts/views/shared/rendering/ui_motion.gd").global_motion_enabled() == 0.0 and not book.rain.is_processing() and not book.page_flip.active and not book.vista_window.is_processing(), "reduced motion freezes sky precipitation, card splashes, vista animation, and page-flip overlays")
 	book.set_motion_enabled(true)
 	book.get_node("Body/Cards/Month/Content/Nav/Next").pressed.emit()
 	check.call(book.get_node("Body/Cards/Month/Content/Nav/Title").text == "第 2 年" and game.camp_dock.conditions.date == "1-4-30", "year stepper advances cleanly by one year without touching camp clock")
@@ -613,9 +613,9 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var lv_fest: Dictionary = amb.target_levels()
 	check.call(float(lv_spr.bird) > 0.5 and float(lv_sum.cicada) > 0.5 and float(lv_win.hearth) > 0.4 and float(lv_fest.festival) > 0.5, "procedural CampAmbientAudio drives spring birds, summer cicada/chime, winter hearth, and festive night beds cleanly")
 	# 3b) All 12 calendar occasions have bespoke ambient soundscapes, BGM routing, ceremonial SFX cues, and celebration bursts
-	var FoleyLib := preload("res://scripts/views/shared/procedural_foley.gd")
-	var ScoresLib := preload("res://scripts/views/shared/music_scores.gd")
-	var UIAudioLib := preload("res://scripts/views/shared/ui_audio.gd")
+	var FoleyLib := preload("res://scripts/views/shared/audio/procedural_foley.gd")
+	var ScoresLib := preload("res://scripts/views/shared/audio/music_scores.gd")
+	var UIAudioLib := preload("res://scripts/views/shared/audio/ui_audio.gd")
 	var all_occ_audio_ok := true
 	for occ_id: String in ["new_year", "hanami", "tanabata", "summer_matsuri", "mid_autumn", "halloween", "christmas", "new_years_eve", "caravan_market", "lantern_night", "bonfire_feast", "starlight_watch"]:
 		var is_ev: bool = occ_id in ["caravan_market", "lantern_night", "bonfire_feast", "starlight_watch"]

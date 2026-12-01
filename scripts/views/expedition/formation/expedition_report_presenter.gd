@@ -3,10 +3,10 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Presents the battle report, actions and settlement animation.
 
 
-const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const TweenSlots = preload("res://scripts/views/shared/rendering/tween_slots.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const ArtifactBtn = preload("res://scripts/views/expedition/art/expedition_artifact_btn.gd")
-const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
+const PixelActor = preload("res://scripts/views/shared/characters/pixel_actor.gd")
 const Specs = preload("res://scripts/views/expedition/battle/expedition_hud_specs.gd")
 const WASHI_TEX = Specs.WASHI_TEX
 const WALNUT_TEX = Specs.WALNUT_TEX
@@ -285,7 +285,7 @@ static func _build_settlement(host: Control) -> void:
 	host.settle_loot_name.visible = false
 	loot_column.add_child(host.settle_loot_name)
 
-	host.settle_bonus_lbl = preload("res://scripts/views/shared/resource_text.gd").description_label("", Color("ebd095"))
+	host.settle_bonus_lbl = preload("res://scripts/views/shared/widgets/resource_text.gd").description_label("", Color("ebd095"))
 	host.settle_bonus_lbl.hide()
 	host.settle_bonus_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	loot_column.add_child(host.settle_bonus_lbl)

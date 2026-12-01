@@ -3,9 +3,9 @@ extends Control
 ## 10 幅一域一景原生整数像素木版画（左页 120×52 横幅贴画 / 右页 224×112 2× NEAREST 阔幅画窗），
 ## 支持三阶工艺（未至古籍水墨舆图拓影 / 已抵淡彩名所初稿 / 踏破全彩泥金霞纹）与地域活态微粒。
 
-const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
-const InteriorStage = preload("res://scripts/views/shared/interior_stage_base.gd")
-const PixelPainter = preload("res://scripts/views/shared/pixel_painter.gd")
+const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
+const InteriorStage = preload("res://scripts/views/shared/rendering/interior_stage_base.gd")
+const PixelPainter = preload("res://scripts/views/shared/rendering/pixel_painter.gd")
 const STAGE_W := 224
 const STAGE_H := 112
 const CARD_W := 120

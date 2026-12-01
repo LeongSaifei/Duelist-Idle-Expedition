@@ -5,7 +5,7 @@ extends Control
 ## gentle breathing, reaction flourishes, and clean silhouettes for unmet Codex entries.
 ## Shared by 「町街茶亭暖廊」, 「本阵庭院漫步邻里」 and 「图鉴 · 邻里卷」.
 
-const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
+const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
 const CampNpcs = preload("res://scripts/contracts/camp_npc_catalog_view.gd")
 const NpcSprites = preload("res://scripts/views/camp/neighbors/camp_npc_sprites.gd")
 

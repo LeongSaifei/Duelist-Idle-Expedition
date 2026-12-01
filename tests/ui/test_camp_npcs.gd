@@ -16,7 +16,7 @@ const Keepsakes = preload("res://scripts/models/neighbors/camp_npc_keepsakes.gd"
 const KeepsakeIcons = preload("res://assets/icons/keepsakes/keepsake_icons.gd")
 const NpcSprites = preload("res://scripts/views/camp/neighbors/camp_npc_sprites.gd")
 const TeaArtifacts = preload("res://scripts/views/camp/neighbors/camp_tea_artifacts.gd")
-const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
+const HoverPlacement = preload("res://scripts/views/shared/widgets/hover_placement.gd")
 const Codex = preload("res://scripts/models/codex/codex.gd")
 const NeighborSave = preload("res://scripts/services/save_validation/neighbors.gd")
 const SaveStore = preload("res://scripts/services/save_store.gd")
@@ -960,7 +960,7 @@ func _test_ui_and_codex_flow(tree: SceneTree, check: Callable) -> void:
 	var Catalog := preload("res://scripts/models/gameplay_catalog.gd")
 	var BagShop := preload("res://scripts/models/workshop/bag_shop.gd")
 	var ForgeWorkshop := preload("res://scripts/models/workshop/forge_workshop.gd")
-	var ItemIcons := preload("res://scripts/views/shared/item_icons.gd")
+	var ItemIcons := preload("res://scripts/views/shared/icons/item_icons.gd")
 	check.call(Catalog.validation_errors().is_empty() and CampNpcs.Trinkets.total_count() == 54 and CampNpcs.Trinkets.festival_item_count() == 12,
 		"npc 4.0: GameplayCatalog passes with zero errors and registers all 42 neighbor trinkets + 12 festival items")
 

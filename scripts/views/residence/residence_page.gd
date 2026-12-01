@@ -4,9 +4,9 @@ extends VBoxContainer
 const ResidenceHallStage = preload("res://scripts/views/residence/residence_hall_stage.gd")
 const Contract = preload("res://scripts/contracts/residence_contract.gd")
 const VenueNeighbors = preload("res://scripts/views/camp/neighbors/camp_venue_neighbors.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 
-const Bindings = preload("res://scripts/views/shared/scene_bindings.gd")
+const Bindings = preload("res://scripts/views/shared/widgets/scene_bindings.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const LOCKED_TINT := Color(0.60, 0.65, 0.72)
 

@@ -5,10 +5,10 @@ extends RefCounted
 ## daylight exterior vistas (open vault archway courtyard & 3 barred ventilation windows),
 ## rendered at exact 2x TEXTURE_FILTER_NEAREST on 1120x700.
 
-const InteriorStage = preload("res://scripts/views/shared/interior_stage_base.gd")
+const InteriorStage = preload("res://scripts/views/shared/rendering/interior_stage_base.gd")
 const DUSK_TINT := Vector4(1.06, 0.90, 0.78, 0.38)
 const NIGHT_TINT := Vector4(0.56, 0.62, 0.78, 0.60)
-const PixelPainter = preload("res://scripts/views/shared/pixel_painter.gd")
+const PixelPainter = preload("res://scripts/views/shared/rendering/pixel_painter.gd")
 const W := 560
 const H := 350
 const FLOOR_Y := 274

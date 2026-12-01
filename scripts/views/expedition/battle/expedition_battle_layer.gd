@@ -8,7 +8,7 @@ extends Control
 ## 4) 活体像素队员在木台依次挥刃致意，MVP 头顶垂落金穗「殊勋」签并呈现输出数字滚数；
 ## 5) 战利品木盘随落印轻弹浮现。
 
-const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
+const TweenSlots = preload("res://scripts/views/shared/rendering/tween_slots.gd")
 signal abort_requested
 signal pause_toggled
 signal speed_requested(speed: float)
@@ -32,12 +32,12 @@ signal redeploy_requested
 
 const ReportPresenter = preload("res://scripts/views/expedition/formation/expedition_report_presenter.gd")
 const Hud = preload("res://scripts/views/expedition/battle/expedition_battle_hud.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const ArtifactBtn = preload("res://scripts/views/expedition/art/expedition_artifact_btn.gd")
 const DeployBenchCard = preload("res://scripts/views/expedition/formation/expedition_deploy_bench_card.gd")
 const Battle = preload("res://scripts/views/expedition/battle/expedition_battle.gd")
-const Library = preload("res://scripts/views/shared/character_library.gd")
-const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
+const Library = preload("res://scripts/views/shared/characters/character_library.gd")
+const PixelActor = preload("res://scripts/views/shared/characters/pixel_actor.gd")
 const Habitat = preload("res://scripts/views/codex/codex_habitat.gd")
 const Specs = preload("res://scripts/views/expedition/battle/expedition_hud_specs.gd")
 const WALNUT_TEX = Specs.WALNUT_TEX

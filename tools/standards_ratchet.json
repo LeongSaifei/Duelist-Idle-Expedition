@@ -12,22 +12,20 @@
     "scripts/views/codex/codex_page.gd": 1815,
     "scripts/views/expedition/battle/expedition_battle.gd": 1770,
     "scripts/views/residence/residence_hall_stage.gd": 1714,
-    "scripts/views/shared/game_view.gd": 1899,
+    "scripts/views/shared/shell/game_view.gd": 1899,
     "scripts/views/shop_bag/bag_desk_chrome.gd": 1961,
     "scripts/views/shop_bag/shop_closeup_stage.gd": 1691
   },
   "core_hubs_max_lines": {
     "scripts/models/game_model.gd": 610,
     "scripts/models/camp/camp_calendar_model.gd": 1309,
-    "scripts/views/shared/game_view.gd": 1899,
+    "scripts/views/shared/shell/game_view.gd": 1899,
     "scripts/views/camp/courtyard/camp_villagers.gd": 1555,
     "scripts/views/camp/camp_management.gd": 1855,
     "scripts/views/camp/dock/camp_dock.gd": 1435,
     "scripts/views/shop_bag/bag_page.gd": 1352
   },
-  "code_dir_max_files": {
-    "scripts/views/shared": 73
-  },
+  "code_dir_max_files": {},
   "views_stylebox_flat_new_max": 0,
   "views_bare_create_tween_max": 0,
   "views_model_preload_max": 0,

@@ -4,7 +4,7 @@ extends Control
 ## Shows married Spouse (crimson-gold red-knot rim + gift-ready gold dot) or highest-bond confidant (Lv.3+).
 ## Silent at rest; triggers restrained smoky-ink highlight whispers on rare fish, victory, weather shift, or late night.
 
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const NpcSprites = preload("res://scripts/views/camp/neighbors/camp_npc_sprites.gd")
 const GameText = preload("res://scripts/contracts/game_text.gd")
 

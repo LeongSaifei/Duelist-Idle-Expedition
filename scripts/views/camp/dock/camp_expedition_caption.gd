@@ -1,9 +1,9 @@
 extends Control
 ## Keeps the expedition button's hit area and accessible caption while animating its glyphs.
 
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
-const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
+const TweenSlots = preload("res://scripts/views/shared/rendering/tween_slots.gd")
 
 var _button: Button
 var _letters: Array[Label] = []

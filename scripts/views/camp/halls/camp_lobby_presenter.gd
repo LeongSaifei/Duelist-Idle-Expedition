@@ -3,7 +3,7 @@ extends RefCounted
 
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 
 static func present(host: Control, presentation: Dictionary) -> void:
 	if host.visitors == null or presentation.is_empty():
@@ -108,7 +108,7 @@ static func _lobby_card(host: Control, presentation: Dictionary, entry: Dictiona
 	inspect.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	inspect.pressed.connect(host.inspect_requested.emit.bind(candidate_id))
 	card.add_child(inspect)
-	var actor := preload("res://scripts/views/shared/pixel_actor.gd").new()
+	var actor := preload("res://scripts/views/shared/characters/pixel_actor.gd").new()
 	actor.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	actor.ground_ratio = 0.92
 	actor.preserve_relative_size = true

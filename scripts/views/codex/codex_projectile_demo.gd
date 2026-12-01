@@ -5,8 +5,8 @@ signal launch_sound(cue: String)
 signal hit_sound(cue: String)
 
 const Art := preload("res://scripts/battle_art/projectile_art.gd")
-const PixelActor := preload("res://scripts/views/shared/pixel_actor.gd")
-const Library := preload("res://scripts/views/shared/character_library.gd")
+const PixelActor := preload("res://scripts/views/shared/characters/pixel_actor.gd")
+const Library := preload("res://scripts/views/shared/characters/character_library.gd")
 const LAUNCH_SECONDS := 0.22
 const FLIGHT_SECONDS := 0.29
 const IMPACT_SECONDS := 0.28

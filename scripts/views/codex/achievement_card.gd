@@ -1,8 +1,8 @@
 extends Control
 ## A fixed focus/hover target with an independently lifted pentagonal hinoki Ema plaque.
-const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
+const TweenSlots = preload("res://scripts/views/shared/rendering/tween_slots.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
 const Contract = preload("res://scripts/contracts/achievement_contract.gd")
 const EMA_ROOF_DROP := 5.5
 const BODY_INSETS := Vector2(24, 18)
@@ -682,7 +682,7 @@ func _reset_transient_motion() -> void:
 
 func set_motion_enabled(enabled: bool) -> void:
 	motion_enabled = enabled
-	preload("res://scripts/views/shared/ui_motion.gd").set_global_motion(enabled)
+	preload("res://scripts/views/shared/rendering/ui_motion.gd").set_global_motion(enabled)
 	if not enabled:
 		_reset_transient_motion()
 	_sync_hover()

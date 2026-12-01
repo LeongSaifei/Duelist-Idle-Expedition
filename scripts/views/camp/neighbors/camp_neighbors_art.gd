@@ -4,10 +4,10 @@ extends RefCounted
 ## Rendered at exact 2x TEXTURE_FILTER_NEAREST on 1120x700 with seasonal garden vista,
 ## cedar veranda floorboards, shoji doors, hearth tea mat, stone lantern, and tier evolution.
 
-const InteriorStage = preload("res://scripts/views/shared/interior_stage_base.gd")
+const InteriorStage = preload("res://scripts/views/shared/rendering/interior_stage_base.gd")
 const DUSK_TINT := Vector4(1.08, 0.88, 0.76, 0.42)
 const NIGHT_TINT := Vector4(0.50, 0.56, 0.74, 0.62)
-const PixelPainter = preload("res://scripts/views/shared/pixel_painter.gd")
+const PixelPainter = preload("res://scripts/views/shared/rendering/pixel_painter.gd")
 const W := 560
 const H := 350
 

@@ -245,14 +245,14 @@ def check_hard_red_lines() -> list[str]:
     raw_draw_re = re.compile(r"\b(?:draw_string|get_string_size)\s*\(")
     raw_copy_re = re.compile(r"\b(\w+)\.text\s*=(?!=)")
     editable_inputs = {
-        "scripts/views/shared/settings_page.gd": {"date_input"},
-        "scripts/views/shared/game_view.gd": {"search"},
+        "scripts/views/settings/settings_page.gd": {"date_input"},
+        "scripts/views/shared/shell/game_view.gd": {"search"},
         "scripts/views/residence/residence_page.gd": {"search"},
         "scripts/views/codex/enemy_gallery.gd": {"search"},
     }
     for gd in _iter_gd_files("scripts"):
         rel = gd.relative_to(ROOT).as_posix()
-        if rel == "scripts/views/shared/typography.gd":
+        if rel == "scripts/views/shared/widgets/typography.gd":
             continue
         text = gd.read_text(encoding="utf-8")
         for idx, line in enumerate(text.splitlines(), 1):
@@ -262,7 +262,7 @@ def check_hard_red_lines() -> list[str]:
                 errors.append(f"{rel}:{idx}: direct font load forbidden (use Typography.*): {line.strip()}")
             if rel.startswith("scripts/views/") and raw_draw_re.search(line):
                 errors.append(f"{rel}:{idx}: measure and draw player text with Typography.*")
-            if rel.startswith("scripts/views/") and rel != "scripts/views/shared/level_copy.gd":
+            if rel.startswith("scripts/views/") and rel != "scripts/views/shared/widgets/level_copy.gd":
                 for assignment in raw_copy_re.finditer(line):
                     if assignment.group(1) not in editable_inputs.get(rel, set()):
                         errors.append(f"{rel}:{idx}: set visible text with UI.set_copy()")
@@ -286,14 +286,14 @@ def check_hard_red_lines() -> list[str]:
             errors.append("scripts/models/game_model.gd must dispatch via ActionRegistry, not `match action:`")
 
     # 7. Canonical Escape routing: game_view.gd must not regress to raw KEY_ESCAPE checks
-    gv_path = ROOT / "scripts/views/shared/game_view.gd"
+    gv_path = ROOT / "scripts/views/shared/shell/game_view.gd"
     if gv_path.exists():
         gv_text = gv_path.read_text(encoding="utf-8")
         for idx, line in enumerate(gv_text.splitlines(), 1):
             if line.lstrip().startswith("#"):
                 continue
             if "KEY_ESCAPE" in line:
-                errors.append(f"scripts/views/shared/game_view.gd:{idx}: raw KEY_ESCAPE forbidden (use InputActions/InputRouter)")
+                errors.append(f"scripts/views/shared/shell/game_view.gd:{idx}: raw KEY_ESCAPE forbidden (use InputActions/InputRouter)")
 
     # 8. Snapshot read-only purity guard
     purity_checks = [
@@ -338,7 +338,7 @@ def check_hard_red_lines() -> list[str]:
     clear_cache_re = re.compile(r"^\s*static\s+func\s+clear_caches?\s*\(", re.M)
     for gd in _iter_gd_files("scripts/views"):
         rel = gd.relative_to(ROOT).as_posix()
-        if rel == "scripts/views/shared/presentation_caches.gd":
+        if rel == "scripts/views/shared/rendering/presentation_caches.gd":
             continue
         text = gd.read_text(encoding="utf-8")
         if clear_cache_re.search(text) and "CacheRegistry" not in text and "cache_registry.gd" not in text:
@@ -583,11 +583,11 @@ def measure_ratchet_metrics() -> dict:
                 stripped = line.lstrip()
                 if stripped.startswith("#"):
                     continue
-                if "StyleBoxFlat.new()" in line and rel != "scripts/views/shared/ui_theme.gd":
+                if "StyleBoxFlat.new()" in line and rel != "scripts/views/shared/widgets/ui_theme.gd":
                     stylebox_flat_count += 1
                 if "create_tween()" in line and rel not in (
-                    "scripts/views/shared/ui_motion.gd",
-                    "scripts/views/shared/tween_slots.gd",
+                    "scripts/views/shared/rendering/ui_motion.gd",
+                    "scripts/views/shared/rendering/tween_slots.gd",
                 ):
                     bare_tween_count += 1
                 if model_preload_re.search(line):
@@ -603,7 +603,7 @@ def measure_ratchet_metrics() -> dict:
     for rel in (
         "scripts/models/game_model.gd",
         "scripts/models/camp/camp_calendar_model.gd",
-        "scripts/views/shared/game_view.gd",
+        "scripts/views/shared/shell/game_view.gd",
         "scripts/views/camp/courtyard/camp_villagers.gd",
         "scripts/views/camp/camp_management.gd",
         "scripts/views/camp/dock/camp_dock.gd",

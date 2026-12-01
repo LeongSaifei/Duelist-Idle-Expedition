@@ -5,9 +5,9 @@ extends Control
 signal dismissed
 signal sound_requested(kind: String)
 
-const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
+const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const CampNpcs = preload("res://scripts/contracts/camp_npc_catalog_view.gd")
 const NpcPortrait = preload("res://scripts/views/camp/neighbors/camp_npc_portrait.gd")

@@ -4,7 +4,7 @@ extends SceneTree
 ## runtime UI fonts (body & heading profiles) cover every CJK/full-width/symbol glyph
 ## without falling back to missing-box glyphs.
 
-const Typography = preload("res://scripts/views/shared/typography.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
 
 
 func _initialize() -> void:

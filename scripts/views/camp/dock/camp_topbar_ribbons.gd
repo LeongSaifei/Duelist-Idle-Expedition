@@ -3,13 +3,13 @@ extends Node
 ## Coordinator for CampDock's mutually-exclusive 2nd-row hover-unfurl sky ribbons
 ## (MaterialsRibbon, ExpeditionRibbon, SystemRibbon), diagonal hover-bridge grace timer, and sky canopy animation.
 
-const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const TweenSlots = preload("res://scripts/views/shared/rendering/tween_slots.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const TeamStatus = preload("res://scripts/contracts/expedition_team_status.gd")
-const UIIcons = preload("res://scripts/views/shared/ui_icons.gd")
-const ExpeditionProgressPie = preload("res://scripts/views/shared/expedition_progress_pie.gd")
-const Ribbon = preload("res://scripts/views/shared/sky_hover_ribbon.gd")
+const UIIcons = preload("res://scripts/views/shared/icons/ui_icons.gd")
+const ExpeditionProgressPie = preload("res://scripts/views/shared/widgets/expedition_progress_pie.gd")
+const Ribbon = preload("res://scripts/views/shared/widgets/sky_hover_ribbon.gd")
 
 signal canopy_changed(value: float)
 signal storehouse_requested

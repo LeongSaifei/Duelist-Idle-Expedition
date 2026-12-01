@@ -12,7 +12,7 @@ signal temper_sand_requested
 
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
-const UIIcons = preload("res://scripts/views/shared/ui_icons.gd")
+const UIIcons = preload("res://scripts/views/shared/icons/ui_icons.gd")
 const ShopCraftChrome = preload("res://scripts/views/shop_bag/shop_craft_chrome.gd")
 const RosterWall = preload("res://scripts/views/forge/forge_roster_wall.gd")
 

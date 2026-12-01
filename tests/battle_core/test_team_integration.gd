@@ -2,7 +2,7 @@ extends SceneTree
 
 const Config = preload("res://scripts/battle_core/point_circle/config.gd")
 const Sim = preload("res://scripts/battle_core/point_circle/sim.gd")
-const ToolWindow = preload("res://scripts/views/shared/tool_window.gd")
+const ToolWindow = preload("res://scripts/views/shared/shell/tool_window.gd")
 var failures := 0
 var checks := 0
 

@@ -1,7 +1,7 @@
 extends RefCounted
-const Library = preload("res://scripts/views/shared/character_library.gd")
-const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
-const Card = preload("res://scripts/views/shared/character_card.gd")
+const Library = preload("res://scripts/views/shared/characters/character_library.gd")
+const PixelActor = preload("res://scripts/views/shared/characters/pixel_actor.gd")
+const Card = preload("res://scripts/views/shared/characters/character_card.gd")
 
 func run(tree: SceneTree, check: Callable) -> void:
 	var library := Library.new()

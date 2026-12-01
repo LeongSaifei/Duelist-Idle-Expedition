@@ -9,7 +9,7 @@ const Achievements = preload("res://scripts/models/achievements.gd")
 const Expedition = preload("res://scripts/models/expedition/expedition.gd")
 const Provider = preload("res://scripts/models/expedition/expedition_provider.gd")
 const ExpeditionController = preload("res://scripts/controllers/expedition_controller.gd")
-const UiAudio = preload("res://scripts/views/shared/ui_audio.gd")
+const UiAudio = preload("res://scripts/views/shared/audio/ui_audio.gd")
 const Game = preload("res://scenes/ui/game_view.tscn")
 
 func run(tree: SceneTree, check: Callable) -> void:
@@ -525,7 +525,7 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 
 	# 器物卷（物品图鉴）全套断言：41 件物品、32x32 图标、持有/曾得/未拥三阶、品类与拥有态筛选、跨页定位与防抖
 	var ItemCatalog = load("res://scripts/models/codex/codex_item_catalog.gd")
-	var ItemIcons = load("res://scripts/views/shared/item_icons.gd")
+	var ItemIcons = load("res://scripts/views/shared/icons/item_icons.gd")
 	var all_item_icons_ok: bool = (ItemCatalog.total_count() == preload("res://scripts/models/workshop/bag_shop.gd").ITEMS.size() + 17)
 	for item_spec in ItemCatalog.CATALOG:
 		var itex: Texture2D = ItemIcons.texture(String(item_spec.icon_id))
@@ -907,7 +907,7 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 		"codex v10: all %d CodexItemCatalog rows satisfy CodexContract.ITEM_ROW_KEYS schema" % item_entries.size())
 
 	var CampNpcsCls := preload("res://scripts/models/neighbors/camp_npcs.gd")
-	var UIIconsCls := preload("res://scripts/views/shared/ui_icons.gd")
+	var UIIconsCls := preload("res://scripts/views/shared/icons/ui_icons.gd")
 	var all_colophon_icons_ok := true
 	for npc_row: Dictionary in CampNpcsCls.NPCS:
 		var nid := String(npc_row.id)

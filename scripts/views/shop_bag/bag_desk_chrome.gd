@@ -14,11 +14,11 @@ extends RefCounted
 
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
-const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const UIMotion = preload("res://scripts/views/shared/ui_motion.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
-const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
+const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const UIMotion = preload("res://scripts/views/shared/rendering/ui_motion.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
+const ResourceText = preload("res://scripts/views/shared/widgets/resource_text.gd")
 const ForgeButtons = preload("res://scripts/views/forge/forge_craft_buttons.gd")
 const ShopCraftChrome = preload("res://scripts/views/shop_bag/shop_craft_chrome.gd")
 

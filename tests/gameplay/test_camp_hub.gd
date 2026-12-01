@@ -328,7 +328,7 @@ func _test_camp_hub_ui(tree: SceneTree, check: Callable) -> void:
 		"CampHub UI: courtyard buildings use their plaques without tooltip overlays")
 
 	# Regression: CampContract sounds & CampNpcContract venues parity
-	var UiAudioScript = preload("res://scripts/views/shared/ui_audio.gd")
+	var UiAudioScript = preload("res://scripts/views/shared/audio/ui_audio.gd")
 	var CampNpcContractScript = preload("res://scripts/contracts/camp_npc_contract.gd")
 	var CampNpcsScript = preload("res://scripts/models/neighbors/camp_npcs.gd")
 	var all_camp_sounds_ok := true

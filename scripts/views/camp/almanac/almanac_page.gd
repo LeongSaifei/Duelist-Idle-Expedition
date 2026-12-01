@@ -1,10 +1,10 @@
 extends ScrollContainer
 ## Bound-almanac calendar page: monthly grid, 7-day forecast, 24h climate curve, and chronicle overlay.
-const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
+const ResourceText = preload("res://scripts/views/shared/widgets/resource_text.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 
 
-const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
+const TweenSlots = preload("res://scripts/views/shared/rendering/tween_slots.gd")
 signal page_turned(kind: String)
 signal codex_chronicle_requested(sub_filter: String)
 signal camp_jump_requested(target: String)
@@ -14,10 +14,10 @@ signal weather_prayer_toggled(mode: String)
 const AlmanacContract = preload("res://scripts/contracts/almanac_contract.gd")
 const CardRain = preload("res://scripts/views/camp/almanac/almanac_rain.gd")
 const Calendar = preload("res://scripts/views/camp/atmosphere/camp_calendar.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
-const WeatherIcon = preload("res://scripts/views/shared/weather_badge.gd")
-const SeasonIcon = preload("res://scripts/views/shared/season_icon.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
+const WeatherIcon = preload("res://scripts/views/shared/icons/weather_badge.gd")
+const SeasonIcon = preload("res://scripts/views/shared/icons/season_icon.gd")
 const AlmanacArt = preload("res://scripts/views/camp/almanac/almanac_art.gd")
 const CampNpcStories = preload("res://scripts/contracts/camp_npc_catalog_view.gd")
 const AlmanacChrome = preload("res://scripts/views/camp/almanac/almanac_chrome.gd")
@@ -1214,7 +1214,7 @@ func set_motion_enabled(enabled: bool) -> void:
 	motion_enabled = enabled
 	if vista_window != null:
 		vista_window.set_motion(enabled)
-	preload("res://scripts/views/shared/ui_motion.gd").set_global_motion(enabled)
+	preload("res://scripts/views/shared/rendering/ui_motion.gd").set_global_motion(enabled)
 	if not enabled:
 		if page_flip != null:
 			page_flip.cancel()

@@ -17,7 +17,7 @@
 
 ## 接入组件
 
-`scripts/views/shared/resource_text.gd` 是资源专用 RichTextLabel。调用 `set_amounts({"gold":35,"iron":105},"费用 ")` 或 `set_value("还差金币 20 / 铁锭 5")`，组件将资源名称映射为真实纹理，数量仍使用共享中文字体。不能用 emoji、Unicode 钱币符号代替素材，也不重新计算游戏费用。
+`scripts/views/shared/widgets/resource_text.gd` 是资源专用 RichTextLabel。调用 `set_amounts({"gold":35,"iron":105},"费用 ")` 或 `set_value("还差金币 20 / 铁锭 5")`，组件将资源名称映射为真实纹理，数量仍使用共享中文字体。不能用 emoji、Unicode 钱币符号代替素材，也不重新计算游戏费用。
 
 费用和奖励模板使用 `[[icon:gold]]` 等资材 ID，动态资材通过 `CopyFormat.resource_icon()` 填入。通用图标用用途 ID 和替代文字，例如 `[[icon:controls/search|查找]]`，可由 `CopyFormat.inline_icon()` 拼装。正文通过 `UI.set_copy()` 传给 `RichTextLabel`，资材行也可调用 `ResourceText.set_description()`。读取模板时保留图标标记，例如 `GameText.forge_ui(key, true)`。
 
@@ -27,7 +27,7 @@
 
 离线结算使用 `scenes/ui/components/offline_receipt.tscn`（`scripts/views/camp/halls/offline_receipt.gd`），顶部内嵌全幅 16-bit 活态江户篝火明信片「归营围炉」（`scripts/views/camp/halls/offline_camp_vignette.gd`）：实时映射营地季节、昼夜/积雪、5 档本阵剪影、出阵队员围炉待机、收获货车/热茶壶与浮世绘「题签」，支持点击拨火飞星、点击队员触发致意动作与拖动窗口；画布按收获项数自适应尺寸，金币、木材与各类材料各自占一张内凹亚麻和纸资源卡，金额使用千位分隔，离营时长与入账印签独立显示。无收益时显示空状态；查看或关闭记录绝不触发发奖。保留键盘确认、`Esc` 与焦点恢复；打开普通确认框时恢复自适应信笺尺寸。
 
-弹窗外壳由 `scripts/views/shared/confirmation_dialog.gd`（「手抄和纸信笺」）统一绘制：采用无外描边的暖米和纸肌理、多层柔和 AO 投影、顶沿 `2.5px` 语义色眉（入账苔绿 / 危险朱红 / 恢复金褐 / 默认杉木）与长文底部柔和淡出，外缘透明。
+弹窗外壳由 `scripts/views/shared/widgets/confirmation_dialog.gd`（「手抄和纸信笺」）统一绘制：采用无外描边的暖米和纸肌理、多层柔和 AO 投影、顶沿 `2.5px` 语义色眉（入账苔绿 / 危险朱红 / 恢复金褐 / 默认杉木）与长文底部柔和淡出，外缘透明。
 
 ## 维护与验证
 

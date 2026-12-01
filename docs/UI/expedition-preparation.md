@@ -55,7 +55,7 @@
 | 长路线与地标按钮 | `scripts/views/expedition/world/expedition_map.gd`、`expedition_route_marker.gd` |
 | 分层世界与光照 | `scripts/views/expedition/world/expedition_world.gd`、`expedition_biomes.gd`、`expedition_terrain.gd`、`expedition_horizon.gd`、`expedition_light_rig.gd`、`expedition_ground_aprons.gd`、`expedition_leaves.gd`、`expedition_scenery.gd` |
 | 绘卷 Shader | `assets/expedition/shaders/expedition_{landscape,mist,landmark,shadow,camp_ground,panorama}.gdshader`、`expedition_lighting.gdshaderinc` |
-| 玩法与绑定 | `scripts/models/expedition/expedition_provider.gd`、`expedition.gd`、`game_model.gd`、`scripts/views/shared/game_view.gd` |
+| 玩法与绑定 | `scripts/models/expedition/expedition_provider.gd`、`expedition.gd`、`game_model.gd`、`scripts/views/shared/shell/game_view.gd` |
 
 ## 素材重建与验证
 

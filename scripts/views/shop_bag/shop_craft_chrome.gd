@@ -11,10 +11,10 @@ extends RefCounted
 ## - PaulowniaCubbyCell：行囊凹刻桐木多宝格 + 锦缎袱纱座垫 + 木刻计数角牌
 ## - ArtifactShowcaseStage：行囊黑漆绒垫器物展台 + 暖光束 + 竖排品级印
 
-const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
-const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
+const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
+const ResourceText = preload("res://scripts/views/shared/widgets/resource_text.gd")
 
 const WALNUT_TEX: Texture2D = preload("res://assets/ui/textures/walnut_grain.png")
 const BAMBOO_TEX: Texture2D = preload("res://assets/ui/textures/bamboo_grain.png")

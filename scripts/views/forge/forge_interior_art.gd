@@ -5,7 +5,7 @@ extends RefCounted
 ## with offline-crafted pixel art (smithy_base.png + camp-tier upgrade overlays), rendered at exact
 ## 2x TEXTURE_FILTER_NEAREST on the fixed 1120x700 canvas.
 
-const InteriorStage = preload("res://scripts/views/shared/interior_stage_base.gd")
+const InteriorStage = preload("res://scripts/views/shared/rendering/interior_stage_base.gd")
 const W := 560
 const H := 350
 const Calendar := preload("res://scripts/views/camp/atmosphere/camp_calendar.gd")

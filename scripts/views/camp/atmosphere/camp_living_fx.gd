@@ -3,9 +3,9 @@ extends Control
 ## sparks, and 4-tier camp growth/achievement ornaments shared with CampEstateBackdrop.
 ## Idles at 0% CPU (set_process(false)) when no particles are alive and honors motion_enabled.
 
-const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
-const UIAudio = preload("res://scripts/views/shared/ui_audio.gd")
-const ParticleBatch2DScript = preload("res://scripts/views/shared/particle_batch_2d.gd")
+const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
+const UIAudio = preload("res://scripts/views/shared/audio/ui_audio.gd")
+const ParticleBatch2DScript = preload("res://scripts/views/shared/rendering/particle_batch_2d.gd")
 
 const INK := Color("1f1713")
 const GOLD := Color("d9af57")

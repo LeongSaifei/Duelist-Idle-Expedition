@@ -4,8 +4,8 @@ extends RefCounted
 ## Restrained subtraction discipline: one craft signifier per control, zero outer wireframe borders,
 ## stepped pixel wood/washi/cinnabar materiality, cast AO shadows, and top directional highlights.
 
-const Typography = preload("res://scripts/views/shared/typography.gd")
-const UI_THEME_PATH := "res://scripts/views/shared/ui_theme.gd"
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
+const UI_THEME_PATH := "res://scripts/views/shared/widgets/ui_theme.gd"
 
 
 static func _set_dark_icon_surface(btn: Button) -> void:

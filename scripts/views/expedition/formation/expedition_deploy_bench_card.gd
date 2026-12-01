@@ -1,8 +1,8 @@
 extends Button
 ## Deployment bench portrait and drag payload.
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const Library = preload("res://scripts/views/shared/character_library.gd")
-const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const Library = preload("res://scripts/views/shared/characters/character_library.gd")
+const PixelActor = preload("res://scripts/views/shared/characters/pixel_actor.gd")
 const HOVER_OUTLINE = preload("res://assets/expedition/shaders/deploy_bench_outline.gdshader")
 
 ## 关卡内底部当前队点将单牌（仅列当前队伍成员：在阵暖光可点选定位/拖移换位，暂撤微沉可点按或拖回上阵）。

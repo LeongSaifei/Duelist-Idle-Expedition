@@ -4,11 +4,11 @@ extends PanelContainer
 ## - 与药油签同源的竹木卷轴杆、暖米和纸纤维、队色丝绳结与火漆小印；
 ## - 竖排 2 件行军物资（救伤药包 / 花见食盒），显示可用余量与预备/撤下钮。
 
-const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const UIIcons = preload("res://scripts/views/shared/ui_icons.gd")
+const TweenSlots = preload("res://scripts/views/shared/rendering/tween_slots.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const UIIcons = preload("res://scripts/views/shared/icons/ui_icons.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
-const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
+const HoverPlacement = preload("res://scripts/views/shared/widgets/hover_placement.gd")
 const HudSpecs = preload("res://scripts/views/expedition/battle/expedition_hud_specs.gd")
 const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")
 const WALNUT_TEX = preload("res://assets/ui/textures/walnut_grain.png")

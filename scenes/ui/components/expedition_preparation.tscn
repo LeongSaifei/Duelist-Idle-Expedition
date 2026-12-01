@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/views/shared/scene_copy.gd" id="scene_copy"]
+[ext_resource type="Script" path="res://scripts/views/shared/widgets/scene_copy.gd" id="scene_copy"]
 [ext_resource type="JSON" path="res://data/copy/scenes/expedition_preparation.json" id="copy_data"]
 
-[ext_resource type="Script" path="res://scripts/views/shared/resource_text.gd" id="resource_text"]
+[ext_resource type="Script" path="res://scripts/views/shared/widgets/resource_text.gd" id="resource_text"]
 
 [ext_resource type="Script" path="res://scripts/views/expedition/expedition_page.gd" id="1_amm4t"]
 [ext_resource type="Script" path="res://scripts/views/expedition/world/expedition_map.gd" id="2_pxfms"]

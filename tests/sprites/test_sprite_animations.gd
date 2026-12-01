@@ -54,7 +54,7 @@ func _run() -> void:
 		["Humans/Ranger/Marksman", "arrow_static", 1],
 		["Humans/Ranger/Marksman", "arrow_move", 2],
 	]:
-		var resource := preload("res://scripts/views/shared/character_library.gd").new(true).frames(sample[0])
+		var resource := preload("res://scripts/views/shared/characters/character_library.gd").new(true).frames(sample[0])
 		check(resource.get_frame_count(sample[1]) == sample[2], "Rectangular sheet: " + sample[0] + "/" + sample[1])
 	var actor := load("res://assets/characters/Humans/Assassin/animated_sprite.tscn").instantiate() as AnimatedSprite2D
 	root.add_child(actor)

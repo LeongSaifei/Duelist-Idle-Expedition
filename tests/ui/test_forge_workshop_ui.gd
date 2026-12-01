@@ -5,8 +5,8 @@ const GameScene = preload("res://scenes/ui/game_view.tscn")
 const Model = preload("res://scripts/models/game_model.gd")
 const Controller = preload("res://scripts/controllers/game_controller.gd")
 const ForgeContract = preload("res://scripts/contracts/forge_contract.gd")
-const UiAudio = preload("res://scripts/views/shared/ui_audio.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
+const UiAudio = preload("res://scripts/views/shared/audio/ui_audio.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
 const ForgeRosterWall = preload("res://scripts/views/forge/forge_roster_wall.gd")
 
 

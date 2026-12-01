@@ -5,7 +5,7 @@ extends Control
 ## - 保留零视觉负担顺手捷径：双击备战角色快速入当前队、右键营内角色退回备战、卷首轻巧「甲 ↔ 乙」整队互换；
 ## - 严格遵循无外描边暖米和纸视觉与 MVC 只读快照规范。
 
-const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
+const TweenSlots = preload("res://scripts/views/shared/rendering/tween_slots.gd")
 signal assign_requested(hero_id: String, target_team: int, target_slot: int)
 signal swap_teams_requested
 signal team_focus_requested(team: int)
@@ -14,11 +14,11 @@ signal sound_requested(kind: String, volume_db: float)
 
 const TeamStatus = preload("res://scripts/contracts/expedition_team_status.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
-const Library = preload("res://scripts/views/shared/character_library.gd")
-const UIMotion = preload("res://scripts/views/shared/ui_motion.gd")
-const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
+const Library = preload("res://scripts/views/shared/characters/character_library.gd")
+const UIMotion = preload("res://scripts/views/shared/rendering/ui_motion.gd")
+const PixelActor = preload("res://scripts/views/shared/characters/pixel_actor.gd")
 const HudSpecs = preload("res://scripts/views/expedition/battle/expedition_hud_specs.gd")
 const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")
 const BAMBOO_TEX = preload("res://assets/ui/textures/bamboo_grain.png")
@@ -125,7 +125,7 @@ class HeroTile extends PanelContainer:
 		top_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		col.add_child(top_row)
 
-		var lv_lbl := preload("res://scripts/views/shared/level_badge.gd").new()
+		var lv_lbl := preload("res://scripts/views/shared/widgets/level_badge.gd").new()
 		lv_lbl.set_level(int(entry.get("level", 1)))
 		lv_lbl.set_number_size(12)
 		lv_lbl.set_ink(Color("5d4a35"))

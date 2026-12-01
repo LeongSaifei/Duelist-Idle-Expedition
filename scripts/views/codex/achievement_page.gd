@@ -1,10 +1,10 @@
 extends VBoxContainer
 ## Shrine Ema Rack collection: hanging hinoki plaques on a wooden temple rack + sculpted tally progress bar.
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
-const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
-const OverlayScroll = preload("res://scripts/views/shared/overlay_scroll_container.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
+const TweenSlots = preload("res://scripts/views/shared/rendering/tween_slots.gd")
+const OverlayScroll = preload("res://scripts/views/shared/widgets/overlay_scroll_container.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
 const Badge = preload("res://scripts/views/codex/achievement_badge.gd")
 const Card = preload("res://scripts/views/codex/achievement_card.gd")
 const Contract = preload("res://scripts/contracts/achievement_contract.gd")
@@ -1431,7 +1431,7 @@ func _build_card(row: Dictionary) -> void:
 	reward_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UI.set_spacing(reward_row, 6)
 	footer.add_child(reward_row)
-	var reward := preload("res://scripts/views/shared/resource_text.gd").new()
+	var reward := preload("res://scripts/views/shared/widgets/resource_text.gd").new()
 
 	reward.autowrap_mode = TextServer.AUTOWRAP_OFF
 	reward.max_lines_visible = 1

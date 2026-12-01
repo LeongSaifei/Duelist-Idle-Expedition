@@ -1,5 +1,5 @@
 extends RefCounted
-const Motion = preload("res://scripts/views/shared/ui_motion.gd")
+const Motion = preload("res://scripts/views/shared/rendering/ui_motion.gd")
 
 func run(tree: SceneTree, check: Callable) -> void:
 	var previous_fps := Engine.max_fps
@@ -97,25 +97,25 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var caption := Label.new()
 	caption.text = "清晰的文字"
 	panel.add_child(caption)
-	var surfaces := preload("res://scripts/views/shared/ui_surface_effects.gd").new()
+	var surfaces := preload("res://scripts/views/shared/rendering/ui_surface_effects.gd").new()
 	panel.add_child(surfaces)
 	surfaces.configure(panel)
 	check.call(panel.material is ShaderMaterial and caption.material == null and not caption.use_parent_material, "paper shading leaves child typography on its original material")
 	panel.size = Vector2(620, 360)
 	check.call(panel.material.get_shader_parameter("surface_size") == panel.size, "paper grain follows resized panel dimensions")
 	surfaces.set_enabled(false)
-	check.call(preload("res://scripts/views/shared/ui_motion.gd").global_motion_enabled() == 0.0, "reduce motion stops shader light and dust while retaining static paper grain")
+	check.call(preload("res://scripts/views/shared/rendering/ui_motion.gd").global_motion_enabled() == 0.0, "reduce motion stops shader light and dust while retaining static paper grain")
 	var extra := PanelContainer.new()
 	panel.add_child(extra)
 	await tree.process_frame
-	check.call(extra.material is ShaderMaterial and preload("res://scripts/views/shared/ui_motion.gd").global_motion_enabled() == 0.0, "new panels inherit the current reduced-motion preference")
+	check.call(extra.material is ShaderMaterial and preload("res://scripts/views/shared/rendering/ui_motion.gd").global_motion_enabled() == 0.0, "new panels inherit the current reduced-motion preference")
 	surfaces.set_enabled(true)
-	check.call(preload("res://scripts/views/shared/ui_motion.gd").global_motion_enabled() == 1.0, "reenabling motion updates all existing surface materials")
+	check.call(preload("res://scripts/views/shared/rendering/ui_motion.gd").global_motion_enabled() == 1.0, "reenabling motion updates all existing surface materials")
 	panel.free()
 	var card_host := Control.new()
 	tree.root.add_child(card_host)
-	var card := preload("res://scripts/views/shared/character_card.gd").new()
-	var neighbor := preload("res://scripts/views/shared/character_card.gd").new()
+	var card := preload("res://scripts/views/shared/characters/character_card.gd").new()
+	var neighbor := preload("res://scripts/views/shared/characters/character_card.gd").new()
 	card_host.add_child(card)
 	card_host.add_child(neighbor)
 	card.size = Vector2(100,150)
@@ -138,7 +138,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(not card.has_meta("ui_motion_effect"), "floating card: generic border glow cannot cover its independent surface")
 	card.pointer = Vector2(0.7,0.3)
 	card.set_motion_enabled(false)
-	check.call(card.surface.rotation == 0.0 and card.pointer == Vector2.ZERO and not card.is_processing() and preload("res://scripts/views/shared/ui_motion.gd").global_motion_enabled() == 0.0, "floating card: reduced motion immediately stops pointer tilt and shader motion")
+	check.call(card.surface.rotation == 0.0 and card.pointer == Vector2.ZERO and not card.is_processing() and preload("res://scripts/views/shared/rendering/ui_motion.gd").global_motion_enabled() == 0.0, "floating card: reduced motion immediately stops pointer tilt and shader motion")
 	check.call(is_equal_approx(card.elevation,0.6) and card.selection_mark.visible and card.surface.mouse_filter == Control.MOUSE_FILTER_IGNORE and card.shadow.mouse_filter == Control.MOUSE_FILTER_IGNORE, "floating card: quiet depth and a stable selection marker pass input through")
 	card.disabled = true
 	card._sync_state()

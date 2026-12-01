@@ -1,7 +1,7 @@
 extends Node2D
 ## Independent shader layers behind the host's units, hit markers and UI drawing.
 signal actor_light_changed(ambient: Vector3, frost: float, key: Vector3, elevation: float)
-const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
+const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
 const Art=preload("res://scripts/battle_art/board_art_config.gd")
 const ArtFlow=preload("res://scripts/battle_art/board_art_rivers.gd")
 const Life=preload("res://scripts/battle_art/board_art_life.gd")

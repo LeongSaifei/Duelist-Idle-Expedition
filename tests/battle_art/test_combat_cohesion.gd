@@ -4,7 +4,7 @@ extends SceneTree
 ## continuous bridge footsteps, and BGM busy-mix observation.
 
 const Battle := preload("res://scripts/views/expedition/battle/expedition_battle.gd")
-const UiAudio := preload("res://scripts/views/shared/ui_audio.gd")
+const UiAudio := preload("res://scripts/views/shared/audio/ui_audio.gd")
 const ArtLibrary := preload("res://scripts/battle_art/board_art_library.gd")
 
 var checks := 0
@@ -134,7 +134,7 @@ func _run() -> void:
 	var audio := UiAudio.new()
 	root.add_child(audio)
 	await process_frame
-	var foley_cue := preload("res://scripts/views/shared/character_foley.gd").cue("Humans/Warlock/Pyromancer", "impact_fire")
+	var foley_cue := preload("res://scripts/views/shared/audio/character_foley.gd").cue("Humans/Warlock/Pyromancer", "impact_fire")
 	for s in [-1, 0, 1, -1]:
 		audio.play(foley_cue, -18.0, AudioService.BUS_SFX, s)
 	check(not foley_cue.is_empty() and audio.battle_mix_busy(),

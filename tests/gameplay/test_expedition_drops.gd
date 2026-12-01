@@ -6,7 +6,7 @@ const DropData = preload("res://data/expedition/drops.json")
 const Expedition = preload("res://scripts/models/expedition/expedition.gd")
 const BagShop = preload("res://scripts/models/workshop/bag_shop.gd")
 const Model = preload("res://scripts/models/game_model.gd")
-const ItemIcons = preload("res://scripts/views/shared/item_icons.gd")
+const ItemIcons = preload("res://scripts/views/shared/icons/item_icons.gd")
 const CodexItemCatalog = preload("res://scripts/models/codex/codex_item_catalog.gd")
 
 

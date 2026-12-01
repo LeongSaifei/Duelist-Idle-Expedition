@@ -1,6 +1,6 @@
 extends SceneTree
 ## Shared typography regression. No model or player save is loaded.
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const Typography = UI.Typography
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const FONT_SIZE := 14

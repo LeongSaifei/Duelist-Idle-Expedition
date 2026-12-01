@@ -2,12 +2,12 @@ extends RefCounted
 ## 商铺室内 560×350 像素画卷合成器：
 ## 在离线像素底图（含透明木格高窗）后方动态合成昼夜四季天幕与明月，并按营火等级叠加进阶陈设层。
 
-const Painter = preload("res://scripts/views/shared/pixel_painter.gd")
+const Painter = preload("res://scripts/views/shared/rendering/pixel_painter.gd")
 const TEX_BASE: Texture2D = preload("res://assets/shop/yorozuya_base.png")
 const TEX_MID: Texture2D = preload("res://assets/shop/yorozuya_tier_mid.png")
 const TEX_HIGH: Texture2D = preload("res://assets/shop/yorozuya_tier_high.png")
 
-const InteriorStage = preload("res://scripts/views/shared/interior_stage_base.gd")
+const InteriorStage = preload("res://scripts/views/shared/rendering/interior_stage_base.gd")
 const W := 560
 const H := 350
 

@@ -14,11 +14,11 @@ extends Control
 ## - Restrained cursor-proximity micro-responses (zero click blocking; mouse_filter = IGNORE)
 ##   plus full weather/wind/temperature/day-night/special-phenomena adaptation.
 
-const InteriorStage = preload("res://scripts/views/shared/interior_stage_base.gd")
+const InteriorStage = preload("res://scripts/views/shared/rendering/interior_stage_base.gd")
 const Calendar = preload("res://scripts/views/camp/atmosphere/camp_calendar.gd")
 const CampNpcs = preload("res://scripts/contracts/camp_npc_catalog_view.gd")
 const CampVillagersSim = preload("res://scripts/views/camp/courtyard/camp_villagers_sim.gd")
-const ParticleBatch2DScript = preload("res://scripts/views/shared/particle_batch_2d.gd")
+const ParticleBatch2DScript = preload("res://scripts/views/shared/rendering/particle_batch_2d.gd")
 
 const INK = CampVillagersSpecs.INK
 const SKIN = CampVillagersSpecs.SKIN

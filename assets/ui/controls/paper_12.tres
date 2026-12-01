@@ -1,6 +1,6 @@
 [gd_resource type="StyleBox" format=3]
 
-[ext_resource type="Script" path="res://scripts/views/shared/samurai_style_box.gd" id="1_cvceh"]
+[ext_resource type="Script" path="res://scripts/views/shared/rendering/samurai_style_box.gd" id="1_cvceh"]
 
 [resource]
 resource_local_to_scene = false

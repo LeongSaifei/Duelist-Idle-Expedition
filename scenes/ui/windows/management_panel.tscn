@@ -2,7 +2,7 @@
 
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="theme"]
 [ext_resource type="StyleBox" path="res://assets/ui/controls/frame.tres" id="frame"]
-[ext_resource type="Script" path="res://scripts/views/shared/input_surface.gd" id="input"]
+[ext_resource type="Script" path="res://scripts/views/shared/widgets/input_surface.gd" id="input"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pages/expedition_page.tscn" id="expedition"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pages/residence_page.tscn" id="roster"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pages/camp_page.tscn" id="camp"]

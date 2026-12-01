@@ -8,7 +8,7 @@ extends SceneTree
 const Battle := preload("res://scripts/views/expedition/battle/expedition_battle.gd")
 const ImpactPolish := preload("res://scripts/views/expedition/battle/expedition_impact_polish.gd")
 const Examples := preload("res://scripts/battle_art/board_art_examples.gd")
-const UiAudio := preload("res://scripts/views/shared/ui_audio.gd")
+const UiAudio := preload("res://scripts/views/shared/audio/ui_audio.gd")
 
 var checks := 0
 var failures := 0

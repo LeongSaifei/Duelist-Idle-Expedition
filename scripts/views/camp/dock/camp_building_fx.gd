@@ -6,7 +6,7 @@ extends Control
 ## - Renders soft layered warm night-air halos around roadside streetlamps & doorway lanterns
 ## - Drifting summer-night pixel fireflies in calm, dry summer evenings/nights
 
-const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
+const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
 const Calendar = preload("res://scripts/views/camp/atmosphere/camp_calendar.gd")
 const FestivalDecor = preload("res://scripts/views/camp/atmosphere/camp_festival_decor.gd")
 const LivingFx = preload("res://scripts/views/camp/atmosphere/camp_living_fx.gd")

@@ -4,7 +4,7 @@ const CourtyardLabels = preload("res://scripts/views/camp/courtyard/camp_courtya
 signal sound_requested(kind: String)
 signal hero_inspect_requested(hero_id: String)
 
-const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
+const PixelActor = preload("res://scripts/views/shared/characters/pixel_actor.gd")
 const SPOTS := [
 	{"nx": 0.305, "ny_off": 14.0, "flip": false},
 	{"nx": 0.695, "ny_off": 16.0, "flip": true},

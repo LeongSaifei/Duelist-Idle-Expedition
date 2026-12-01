@@ -1,17 +1,17 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/views/shared/level_badge.gd" id="level_badge"]
+[ext_resource type="Script" path="res://scripts/views/shared/widgets/level_badge.gd" id="level_badge"]
 
-[ext_resource type="Script" path="res://scripts/views/shared/scene_copy.gd" id="scene_copy"]
+[ext_resource type="Script" path="res://scripts/views/shared/widgets/scene_copy.gd" id="scene_copy"]
 [ext_resource type="JSON" path="res://data/copy/scenes/camp_page.json" id="copy_data"]
 
-[ext_resource type="Script" path="res://scripts/views/shared/overlay_scroll_container.gd" id="overlay_scroll"]
-[ext_resource type="Script" path="res://scripts/views/shared/resource_text.gd" id="resource_text"]
+[ext_resource type="Script" path="res://scripts/views/shared/widgets/overlay_scroll_container.gd" id="overlay_scroll"]
+[ext_resource type="Script" path="res://scripts/views/shared/widgets/resource_text.gd" id="resource_text"]
 [ext_resource type="Script" path="res://scripts/views/camp/camp_management.gd" id="page"]
 [ext_resource type="Script" path="res://scripts/views/camp/atmosphere/camp_overview_art.gd" id="art"]
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="theme"]
 
-[ext_resource type="Script" path="res://scripts/views/shared/registered_icon.gd" id="registered_icon"]
+[ext_resource type="Script" path="res://scripts/views/shared/icons/registered_icon.gd" id="registered_icon"]
 
 [ext_resource type="Shader" path="res://assets/camp/shaders/camp_air.gdshader" id="air_shader"]
 

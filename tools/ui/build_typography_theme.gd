@@ -1,6 +1,6 @@
 extends SceneTree
 ## Reapply semantic font roles while preserving the theme's colors and styles.
-const Typography = preload("res://scripts/views/shared/typography.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
 const THEME_PATH := "res://assets/ui/game_theme.tres"
 
 func _initialize() -> void:

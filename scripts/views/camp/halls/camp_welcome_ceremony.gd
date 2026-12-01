@@ -1,6 +1,6 @@
 @tool
 extends Control
-const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
+const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
 ## Non-blocking Courtyard Entrance Ceremony ("新邻入营帖") triggered the first time the player
 ## returns to 本阵 Courtyard after upgrading camp to Lv.6 / Lv.12 / Lv.21 / Lv.30.
 ## - Newly unlocked 28x36 2x-NEAREST NPCs march smoothly in from the left stone path into a warm arc
@@ -14,7 +14,7 @@ const Glossary = preload("res://scripts/contracts/glossary.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const CampNpcs = preload("res://scripts/contracts/camp_npc_catalog_view.gd")
 const NpcPortrait = preload("res://scripts/views/camp/neighbors/camp_npc_portrait.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
 const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")
 
 const WOOD_DEEP := Color("2b1c12f4")

@@ -1,15 +1,15 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/views/shared/scene_copy.gd" id="scene_copy"]
+[ext_resource type="Script" path="res://scripts/views/shared/widgets/scene_copy.gd" id="scene_copy"]
 [ext_resource type="JSON" path="res://data/copy/scenes/settings_page.json" id="copy_data"]
 
-[ext_resource type="Script" path="res://scripts/views/shared/overlay_scroll_container.gd" id="overlay_scroll"]
-[ext_resource type="Script" path="res://scripts/views/shared/settings_page.gd" id="script"]
-[ext_resource type="Script" path="res://scripts/views/shared/settings_folio_art.gd" id="folio_art"]
+[ext_resource type="Script" path="res://scripts/views/shared/widgets/overlay_scroll_container.gd" id="overlay_scroll"]
+[ext_resource type="Script" path="res://scripts/views/settings/settings_page.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/views/settings/settings_folio_art.gd" id="folio_art"]
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="theme"]
-[ext_resource type="Script" path="res://scripts/views/shared/weather_badge.gd" id="weather_icon"]
+[ext_resource type="Script" path="res://scripts/views/shared/icons/weather_badge.gd" id="weather_icon"]
 
-[ext_resource type="Script" path="res://scripts/views/shared/registered_icon.gd" id="registered_icon"]
+[ext_resource type="Script" path="res://scripts/views/shared/icons/registered_icon.gd" id="registered_icon"]
 
 [sub_resource type="AtlasTexture" id="icon_restore"]
 script = ExtResource("registered_icon")

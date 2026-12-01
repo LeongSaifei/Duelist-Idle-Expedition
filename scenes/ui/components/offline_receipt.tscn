@@ -1,12 +1,12 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/views/shared/scene_copy.gd" id="scene_copy"]
+[ext_resource type="Script" path="res://scripts/views/shared/widgets/scene_copy.gd" id="scene_copy"]
 [ext_resource type="JSON" path="res://data/copy/scenes/offline_receipt.json" id="copy_data"]
 
 [ext_resource type="Script" path="res://scripts/views/camp/halls/offline_receipt.gd" id="receipt"]
 [ext_resource type="StyleBox" path="res://assets/ui/controls/paper_12.tres" id="paper"]
 
-[ext_resource type="Script" path="res://scripts/views/shared/registered_icon.gd" id="registered_icon"]
+[ext_resource type="Script" path="res://scripts/views/shared/icons/registered_icon.gd" id="registered_icon"]
 
 [sub_resource type="AtlasTexture" id="icon_coin"]
 script = ExtResource("registered_icon")

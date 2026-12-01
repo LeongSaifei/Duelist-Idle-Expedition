@@ -9,11 +9,11 @@ extends Button
 ## `btn.text` / `btn.icon` remain 100% intact for accessibility & regression tests while `_draw()`
 ## renders the sculpted physical object cleanly.
 
-const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
+const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
 const Artifacts = preload("res://scripts/views/expedition/art/expedition_artifacts.gd")
-const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const HoverPlacement = preload("res://scripts/views/shared/widgets/hover_placement.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 
 signal hover_entered_audio(kind: String)
 

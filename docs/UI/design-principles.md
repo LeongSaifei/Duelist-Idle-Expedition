@@ -29,7 +29,7 @@
 - **禁止显性外描边**：严禁给面板、抽屉、卡片、托槽、木牌、输入框或按钮画 `1–2 px` 外轮廓线框（包括像素墨框、双线内框、四角铆钉框及粗顶条）。唯一例外是无障碍键盘导航焦点环（`focus`）；桌面窗口外缘由 `WindowShadow` 提供两层柔和投影。
 - **抬起材质（面板 / 卡片 / 按钮 / 木牌）**：通过多层落地 AO 投影 + 方向漫射渐变 + 和纸纤维或木纹肌理 + 顶边 `1 px` 受光高光 + 底边厚度暗部呈现物理厚度。
 - **内凹托槽（库房格 / 搜索框 / 进度槽 / 按下态）**：通过明度沉降 + 顶部内凹暗影 + 底边微弱反光区隔。
-- 公共材质由 `scripts/views/shared/samurai_style_box.gd` 绘制；新建 `StyleBoxFlat` 一律满足 `border_width = 0`（仅允许 `1 px` 顶/底高光或激活下划线）。
+- 公共材质由 `scripts/views/shared/rendering/samurai_style_box.gd` 绘制；新建 `StyleBoxFlat` 一律满足 `border_width = 0`（仅允许 `1 px` 顶/底高光或激活下划线）。
 
 ### 3. 暖色调与深浅承载面对比度红线
 
@@ -104,7 +104,7 @@
 
 ### 1. 默认主题与按钮角色
 
-全局主题由 `assets/ui/game_theme.tres` 与 `scripts/views/shared/ui_theme.gd` 提供。子界面可按题材定制器物造型，但须保持操作主次、禁用态、键盘焦点与克制的拟物按压反馈（禁白闪、禁波纹）：
+全局主题由 `assets/ui/game_theme.tres` 与 `scripts/views/shared/widgets/ui_theme.gd` 提供。子界面可按题材定制器物造型，但须保持操作主次、禁用态、键盘焦点与克制的拟物按压反馈（禁白闪、禁波纹）：
 
 | 角色 | 主题类型 | 默认外观 |
 | --- | --- | --- |

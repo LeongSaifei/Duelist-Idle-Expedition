@@ -1,12 +1,12 @@
 extends RefCounted
 
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Projects volume entries into directory cards, counts and navigation.
 
 
-const Typography = preload("res://scripts/views/shared/typography.gd")
-const Library = preload("res://scripts/views/shared/character_library.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
+const Library = preload("res://scripts/views/shared/characters/character_library.gd")
 const CodexCard = preload("res://scripts/views/codex/codex_card.gd")
 const CodexIcons = preload("res://scripts/views/codex/codex_icons.gd")
 const CodexContract = preload("res://scripts/contracts/codex_contract.gd")

@@ -1,9 +1,9 @@
 extends Control
 
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 ## A pannable, virtualized route. Providers own all stages, gates and rewards.
-const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
-const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
+const TweenSlots = preload("res://scripts/views/shared/rendering/tween_slots.gd")
+const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
 const Scenery = preload("res://scripts/views/expedition/world/expedition_scenery.gd")
 const Marker=preload("res://scripts/views/expedition/world/expedition_route_marker.gd")
 const LANDSCAPE=preload("res://assets/expedition/shaders/expedition_landscape.gdshader")

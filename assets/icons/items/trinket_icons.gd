@@ -2,7 +2,7 @@ extends RefCounted
 ## 32×32 和风像素闲趣小物、节日限定物品与定情信物图标提供器（TEXTURE_FILTER_NEAREST，按需缓存）。
 ## 覆盖全部 42 件邻里闲趣小物、12 件节日专属物品与「同心红线结」（共 55 枚），经 assets/icons/items/provider.json 统一登记。
 
-const PixelPainter = preload("res://scripts/views/shared/pixel_painter.gd")
+const PixelPainter = preload("res://scripts/views/shared/rendering/pixel_painter.gd")
 const BagShop = preload("res://scripts/models/workshop/bag_shop.gd")
 
 const INK := Color("241811")
@@ -35,7 +35,7 @@ static func icon_texture(key: String, surface: StringName, _variant: StringName)
 	var base := texture(key)
 	if base == null or surface in [&"", &"light"]:
 		return base
-	return preload("res://scripts/views/shared/icon_surface.gd").get_icon("item::" + key, base, &"dark_color" if surface == &"dark" else surface)
+	return preload("res://scripts/views/shared/icons/icon_surface.gd").get_icon("item::" + key, base, &"dark_color" if surface == &"dark" else surface)
 
 
 static func texture(item_id: String) -> ImageTexture:

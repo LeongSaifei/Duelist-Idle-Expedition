@@ -3,7 +3,7 @@ extends Control
 const Map=preload("res://scripts/views/expedition/world/expedition_map.gd")
 const Art=preload("res://scripts/views/expedition/art/expedition_art_catalog.gd")
 const Biomes=preload("res://scripts/views/expedition/world/expedition_biomes.gd")
-const UI=preload("res://scripts/views/shared/ui_theme.gd")
+const UI=preload("res://scripts/views/shared/widgets/ui_theme.gd")
 var map_view: Control
 var regions: OptionButton
 var caption: Label

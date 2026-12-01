@@ -2,7 +2,7 @@ extends SceneTree
 ## Native receipt: all resources, intro lifecycle, keyboard and already-credited state.
 const Game=preload("res://scenes/ui/game_view.tscn")
 const Model=preload("res://scripts/models/game_model.gd")
-const UI=preload("res://scripts/views/shared/ui_theme.gd")
+const UI=preload("res://scripts/views/shared/widgets/ui_theme.gd")
 var checks:=0
 var failures:=0
 var native:=DisplayServer.get_name()!="headless"

@@ -13,7 +13,7 @@ const InputHelper = preload("res://scripts/views/camp/camp_management_input.gd")
 ## - Unified top-left "庭院" return pass + top-right 5-room carved wooden icon charms ("库房 · 主殿 · 招贤 · 邻里 · 商铺")
 ## - Nested Esc / Right-Click handling & spatial shoji-screen transition animations respecting reduced motion
 
-const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
+const TweenSlots = preload("res://scripts/views/shared/rendering/tween_slots.gd")
 signal recruit_requested(hero_id: String)
 signal inspect_requested(hero_id: String)
 signal npc_interact_requested(npc_id: String, verb: String)
@@ -31,10 +31,10 @@ signal sound_requested(kind: String)
 
 const CampContract = preload("res://scripts/contracts/camp_contract.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
-const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const LevelBadge = preload("res://scripts/views/shared/level_badge.gd")
-const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
+const ResourceText = preload("res://scripts/views/shared/widgets/resource_text.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const LevelBadge = preload("res://scripts/views/shared/widgets/level_badge.gd")
+const PixelActor = preload("res://scripts/views/shared/characters/pixel_actor.gd")
 const ProceduralBuildings = preload("res://scripts/views/camp/dock/camp_buildings_procedural.gd")
 const MainHallStage = preload("res://scripts/views/camp/halls/camp_main_hall_stage.gd")
 const StorehouseStage = preload("res://scripts/views/camp/halls/camp_storehouse_stage.gd")
@@ -1694,7 +1694,7 @@ func set_motion_enabled(enabled: bool) -> void:
 	for caption in [swap_caption, invite_caption, recruit_pref_caption, neighbor_attention_caption]:
 		if caption != null:
 			caption.motion_enabled = enabled
-	preload("res://scripts/views/shared/ui_motion.gd").set_global_motion(enabled)
+	preload("res://scripts/views/shared/rendering/ui_motion.gd").set_global_motion(enabled)
 	art.set_motion_enabled(enabled)
 	if main_hall_stage != null:
 		main_hall_stage.set_motion_enabled(enabled)

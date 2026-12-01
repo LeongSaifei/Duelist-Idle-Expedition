@@ -141,7 +141,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(facility.press_amount == 0.0, "reducing motion immediately cancels an in-flight building flash")
 	facility.release_focus()
 	dock.set_motion_enabled(false)
-	check.call(preload("res://scripts/views/shared/ui_motion.gd").global_motion_enabled() == 0.0, "reduced motion freezes clouds, foliage and drifting particles")
+	check.call(preload("res://scripts/views/shared/rendering/ui_motion.gd").global_motion_enabled() == 0.0, "reduced motion freezes clouds, foliage and drifting particles")
 	check.call(dock.foreground_scenery.visible and dock.get_node("Atmosphere").mouse_filter == Control.MOUSE_FILTER_IGNORE, "foreground details remain visible while the atmosphere passes input through")
 	dock.set_motion_enabled(true)
 	facility.set_motion_enabled(true)
@@ -157,7 +157,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 			var icon: TextureRect = dock.refs[entry.key + "_icon"]
 			if not label.visible:continue
 			check.call(label.vertical_alignment == VERTICAL_ALIGNMENT_CENTER and is_equal_approx(label.position.y + label.size.y / 2, icon.position.y + icon.size.y / 2), "resource value and icon share their vertical centre: " + entry.key)
-	var motion := preload("res://scripts/views/shared/ui_motion.gd").new()
+	var motion := preload("res://scripts/views/shared/rendering/ui_motion.gd").new()
 	dock.add_child(motion)
 	motion.configure(dock, func(): return false)
 	for tab in [dock.nav.codex, dock.nav.expedition]:

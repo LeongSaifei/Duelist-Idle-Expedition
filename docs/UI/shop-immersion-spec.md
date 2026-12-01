@@ -103,7 +103,7 @@
 - **全景舞台**：`scripts/views/shop_bag/shop_stage.gd`（560×350 室内画卷、镜头推近插值、昼夜窗景与全景热点）。
 - **特写交互物理层**：`scripts/views/shop_bag/shop_closeup_stage.gd`（输入路由、双轨拖拽、弹簧物理、便签状态与着色器参数同步）。
 - **特写纯绘制层**：`scripts/views/shop_bag/shop_closeup_draw.gd`（无状态静态绘制，保持单脚本远低于 2000 行工程红线）。
-- **程序化拟物音效**：`scripts/views/shared/ui_audio.gd`（`shop_pick`、`shop_place`、`shop_scale_tip`、`shop_coin_cascade`、`shop_bell_brush`、`shop_wrap_cloth`、`shop_shortage_knock` 共 7 组多层物理共振合成器 + 防重复微音高抖动）。
+- **程序化拟物音效**：`scripts/views/shared/audio/ui_audio.gd`（`shop_pick`、`shop_place`、`shop_scale_tip`、`shop_coin_cascade`、`shop_bell_brush`、`shop_wrap_cloth`、`shop_shortage_knock` 共 7 组多层物理共振合成器 + 防重复微音高抖动）。
 - **交易定价与结算单源**：商品、珍玩与货架数值维护于 [bag_shop.json](../../data/bag_shop.json)，购入与招货共用 `BagShop.purchase_quote()` 报价规则并由 `ShopTransactions` 校验结算（查询零副作用，成交时按当下营历日核价写盘）；掌柜铃子情谊每级提供购价 `-3%` / 寄售 `+3%`（常规购价折扣封顶 `24%`、寄售加成封顶 `28%`，严禁套利且严禁出售秘银）。
 
 ### 2. 公开接口表（外部调用方与测试唯一依赖入口）

@@ -5,8 +5,8 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SHORTAGE_API = "scripts/views/shared/resource_tooltip.gd"
-SHORTAGE_LABEL = "scripts/views/shared/resource_text.gd"
+SHORTAGE_API = "scripts/views/shared/widgets/resource_tooltip.gd"
+SHORTAGE_LABEL = "scripts/views/shared/widgets/resource_text.gd"
 APPROVED_SLIPS = {
     "scripts/views/camp/neighbors/camp_neighbor_dossier.gd",
     "scripts/views/camp/neighbors/camp_npc_dilemma_tray.gd",

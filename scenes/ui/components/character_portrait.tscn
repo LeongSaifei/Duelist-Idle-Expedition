@@ -1,10 +1,10 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/views/shared/scene_copy.gd" id="scene_copy"]
+[ext_resource type="Script" path="res://scripts/views/shared/widgets/scene_copy.gd" id="scene_copy"]
 [ext_resource type="JSON" path="res://data/copy/scenes/character_portrait.json" id="copy_data"]
 
-[ext_resource type="Script" path="res://scripts/views/shared/character_portrait.gd" id="script"]
-[ext_resource type="Script" path="res://scripts/views/shared/pixel_actor.gd" id="actor"]
+[ext_resource type="Script" path="res://scripts/views/shared/characters/character_portrait.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/views/shared/characters/pixel_actor.gd" id="actor"]
 [ext_resource type="Script" path="res://scripts/views/codex/codex_stage.gd" id="art"]
 [ext_resource type="StyleBox" path="res://assets/ui/journal/paper.tres" id="paper"]
 [ext_resource type="StyleBox" path="res://assets/ui/journal/stage.tres" id="stage"]
@@ -13,7 +13,7 @@
 
 
 
-[ext_resource type="Script" path="res://scripts/views/shared/registered_icon.gd" id="registered_icon"]
+[ext_resource type="Script" path="res://scripts/views/shared/icons/registered_icon.gd" id="registered_icon"]
 
 [sub_resource type="AtlasTexture" id="icon_samurai_restore"]
 script = ExtResource("registered_icon")

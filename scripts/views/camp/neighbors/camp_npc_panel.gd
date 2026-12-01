@@ -4,7 +4,7 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Composes the 1120x700 panoramic pixel veranda stage (CampNeighborsStage) with the restrained
 ## slide-out dark-walnut 茶札 dossier (CampNeighborDossier). Zero CRM lists, zero walls of text.
 
-const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
+const TweenSlots = preload("res://scripts/views/shared/rendering/tween_slots.gd")
 signal interact_requested(npc_id: String, verb: String)
 signal keepsake_toggle_requested(keepsake_id: String)
 signal codex_jump_requested(npc_id: String)
@@ -15,11 +15,11 @@ const NeighborDossier = preload("res://scripts/views/camp/neighbors/camp_neighbo
 const DateTray = preload("res://scripts/views/camp/neighbors/camp_npc_date_tray.gd")
 const WeddingCeremony = preload("res://scripts/views/camp/neighbors/camp_wedding_ceremony.gd")
 const CampNpcs = preload("res://scripts/contracts/camp_npc_catalog_view.gd")
-const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
+const HoverPlacement = preload("res://scripts/views/shared/widgets/hover_placement.gd")
 const Artifacts = preload("res://scripts/views/camp/neighbors/camp_tea_artifacts.gd")
 const ArtifactBtn = preload("res://scripts/views/camp/neighbors/camp_tea_artifact_btn.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 
 const TABLE_W := 864.0
 const TABLE_H := 156.0

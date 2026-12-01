@@ -10,7 +10,7 @@ extends Control
 ## - 顶沿梁檐阴影退隐式暗藏 4 枚纯图标小木牌（悬停微亮、Q/E 切换），右键 / Esc / 左上「‹ 工坊」平滑拉远回归全景。
 
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
-const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
+const TweenSlots = preload("res://scripts/views/shared/rendering/tween_slots.gd")
 const COST_SHORTAGE_COLOR := Color("ff8a77")
 const COST_TEXT_COLOR := Color("e8d6b7")
 
@@ -24,12 +24,12 @@ signal camp_requested
 signal sound_requested(kind: String)
 signal station_changed(station_key: String)
 
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const ForgeContract = preload("res://scripts/contracts/forge_contract.gd")
-const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
+const ResourceText = preload("res://scripts/views/shared/widgets/resource_text.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
 const CraftButtons = preload("res://scripts/views/camp/halls/camp_craft_buttons.gd")
 const ForgeButtons = preload("res://scripts/views/forge/forge_craft_buttons.gd")
 const ForgeStage = preload("res://scripts/views/forge/forge_workshop_stage.gd")

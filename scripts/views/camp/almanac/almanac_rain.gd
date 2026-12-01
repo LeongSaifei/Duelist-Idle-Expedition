@@ -1,6 +1,6 @@
 extends Control
 ## Near-field rain. Each streak ends exactly where its splash begins, on a live UI edge.
-const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
+const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
 const Calendar = preload("res://scripts/views/camp/atmosphere/camp_calendar.gd")
 const FAN := [-1.0, 0.13, 0.90]
 var cards: Array[Control] = []

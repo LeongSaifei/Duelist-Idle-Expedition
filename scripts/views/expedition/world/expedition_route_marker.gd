@@ -1,8 +1,8 @@
 extends Button
 ## A landmark is the button. Its footprint never moves with hover or animation.
-const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
+const TweenSlots = preload("res://scripts/views/shared/rendering/tween_slots.gd")
 const INK=preload("res://assets/expedition/shaders/expedition_landmark.gdshader")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const KINDS=["outpost","pass","supply","camp","duel"]
 const METADATA := "res://assets/icons/expedition/landmarks/landmarks.json"
 const CELL_SIZE := 192.0

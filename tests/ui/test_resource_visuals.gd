@@ -1,7 +1,7 @@
 extends RefCounted
 ## Coverage and scale contracts for resource imagery in the real UI scene.
-const UI=preload("res://scripts/views/shared/ui_theme.gd")
-const ResourceText=preload("res://scripts/views/shared/resource_text.gd")
+const UI=preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const ResourceText=preload("res://scripts/views/shared/widgets/resource_text.gd")
 const Game=preload("res://scenes/ui/game_view.tscn")
 const Model=preload("res://scripts/models/game_model.gd")
 const Dock=preload("res://scripts/views/camp/dock/camp_dock.gd")

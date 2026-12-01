@@ -1,7 +1,7 @@
 @tool
 extends RefCounted
 ## Transparent pixel art generated in the same coordinate space as the camp props.
-const Paint = preload("res://scripts/views/shared/pixel_painter.gd")
+const Paint = preload("res://scripts/views/shared/rendering/pixel_painter.gd")
 static var LABELS := {
 	"grass": GameText.camp_ui("camp_decoration_art.label.grass"),
 	"flowers": GameText.camp_ui("camp_decoration_art.label.flowers"),

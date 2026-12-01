@@ -1,4 +1,4 @@
-extends "res://scripts/views/shared/interior_stage_base.gd"
+extends "res://scripts/views/shared/rendering/interior_stage_base.gd"
 ## Full-bleed 1120x700 skeuomorphic Japanese Kura Storehouse ("土藏库房") stage:
 ## - 560x350 pure-code procedural pixel Kura interior (2x nearest-neighbor) with real-time daylight/weather shader
 ## - 8 physical storage bays (gold coffer + 6 material racks + mithril celestial pedestal) with dynamic stacked props
@@ -12,12 +12,12 @@ signal doorway_exit_requested
 signal bay_hovered(resource_id: String)
 signal cart_interacted
 
-const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
+const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
 const InteriorArt = preload("res://scripts/views/camp/halls/storehouse_interior_art.gd")
 const InteriorShader = preload("res://assets/camp/storehouse/storehouse_interior.gdshader")
 const ProceduralBuildings = preload("res://scripts/views/camp/dock/camp_buildings_procedural.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const GOODS_ATLAS: Texture2D = preload("res://assets/camp/storehouse/storehouse_goods_atlas.png")
 const HANDCART_TEX: Texture2D = preload("res://assets/camp/storehouse/storehouse_handcart.png")
 

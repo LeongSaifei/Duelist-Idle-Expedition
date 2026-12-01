@@ -5,10 +5,10 @@ extends RefCounted
 ## over live seasonal & daylight exterior vistas (courtyard garden, Mt. Fuji Marumado, attic sky),
 ## rendered at exact 2x TEXTURE_FILTER_NEAREST on 1120x700.
 
-const InteriorStage = preload("res://scripts/views/shared/interior_stage_base.gd")
+const InteriorStage = preload("res://scripts/views/shared/rendering/interior_stage_base.gd")
 const DUSK_TINT := Vector4(1.06, 0.90, 0.78, 0.42)
 const NIGHT_TINT := Vector4(0.52, 0.58, 0.76, 0.65)
-const PixelPainter = preload("res://scripts/views/shared/pixel_painter.gd")
+const PixelPainter = preload("res://scripts/views/shared/rendering/pixel_painter.gd")
 const W := 560
 const H := 350
 const Calendar := preload("res://scripts/views/camp/atmosphere/camp_calendar.gd")

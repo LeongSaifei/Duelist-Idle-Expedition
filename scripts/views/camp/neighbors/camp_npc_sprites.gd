@@ -6,7 +6,7 @@ extends RefCounted
 ## the 560x350 Teahouse Veranda & 本阵 Courtyard pixel density 1:1 with shaded hair, blinking eyes,
 ## layered kimono folds/obi, bespoke held craft props, and animated frames (idle_0/idle_1/blink/react).
 
-const PixelPainter = preload("res://scripts/views/shared/pixel_painter.gd")
+const PixelPainter = preload("res://scripts/views/shared/rendering/pixel_painter.gd")
 const CampNpcs = preload("res://scripts/contracts/camp_npc_catalog_view.gd")
 
 const HUMAN_W := 28

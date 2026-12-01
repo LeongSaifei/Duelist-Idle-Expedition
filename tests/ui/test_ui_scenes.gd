@@ -1,6 +1,6 @@
 extends RefCounted
 ## Guard the editor contract: fixed controls exist before _ready and keep edits.
-const Bindings = preload("res://scripts/views/shared/scene_bindings.gd")
+const Bindings = preload("res://scripts/views/shared/widgets/scene_bindings.gd")
 const Floating = preload("res://scenes/ui/windows/floating_status.tscn")
 const Dock = preload("res://scenes/camp/camp_dock.tscn")
 const Game = preload("res://scenes/ui/game_view.tscn")
@@ -90,13 +90,13 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var lighting_nodes := [dock.get_node("Scenery/GrassGround"), dock.get_node("Scenery/Path"), dock.get_node("Scenery/Sky"), dock.get_node("Atmosphere"), inn]
 	var frozen := true
 	for node in lighting_nodes:
-		frozen = frozen and preload("res://scripts/views/shared/ui_motion.gd").global_motion_enabled() == 0.0
+		frozen = frozen and preload("res://scripts/views/shared/rendering/ui_motion.gd").global_motion_enabled() == 0.0
 	check.call(frozen, "reduced motion freezes cloud shadows, sunlight, ground and building lighting together")
 	texture_motion.apply(dock, true)
 	facility.set_motion_enabled(true)
 	var resumed := true
 	for node in lighting_nodes:
-		resumed = resumed and preload("res://scripts/views/shared/ui_motion.gd").global_motion_enabled() == 1.0
+		resumed = resumed and preload("res://scripts/views/shared/rendering/ui_motion.gd").global_motion_enabled() == 1.0
 	check.call(resumed and Vector2(inn.offset_left, inn.offset_top) == building_offset, "resuming unified light preserves the editor-authored building position")
 	dock.free()
 

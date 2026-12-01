@@ -3,7 +3,7 @@ extends RefCounted
 ## Roster grid filtering/sorting, Residence Hall partitioning, hero detail sheet, and gear growth presenter.
 ## Stateless collaborator operating on ResidencePage (zero RefCounted back-references).
 
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")

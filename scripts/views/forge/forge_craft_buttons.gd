@@ -4,7 +4,7 @@ extends RefCounted
 ## Zero outer wireframes: stepped 2px wood/washi/iron/cinnabar materiality, cast AO shadows,
 ## embossed brass rivets, and top directional highlights matching CampCraftButtons & Residence Hall.
 
-const Typography = preload("res://scripts/views/shared/typography.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
 
 
 class ForgeBox extends StyleBox:

@@ -2,10 +2,10 @@ extends Button
 ## 《图鉴》左页贴裱标本片（Codex 4.0）：
 ## 三阶纸本工艺（墨拓未识 / 炭笔淡彩初遇 / 浮世绘泥金已录），零显性外描边，
 ## 以手工宣纸裱角、个体变奏木版画栖境与克制朱泥方印营造古籍贴画触感。
-const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
+const TweenSlots = preload("res://scripts/views/shared/rendering/tween_slots.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const PixelActor = preload("res://scripts/views/shared/characters/pixel_actor.gd")
 const CampNpcs = preload("res://scripts/contracts/camp_npc_catalog_view.gd")
 const NpcPortrait = preload("res://scripts/views/camp/neighbors/camp_npc_portrait.gd")
 const Habitat = preload("res://scripts/views/codex/codex_habitat.gd")

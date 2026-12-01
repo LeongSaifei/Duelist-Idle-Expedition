@@ -1,7 +1,7 @@
 extends RefCounted
 ## Battle SFX cue classification, priority mix admission, stereo panning, and procedural war-drum/stamp synthesis.
 
-const Foley := preload("res://scripts/views/shared/procedural_foley.gd")
+const Foley := preload("res://scripts/views/shared/audio/procedural_foley.gd")
 const SAMPLE_RATE := 22050
 const BATTLE_REPORT_CUES := ["timeout_warning", "mutual_stamp", "timeout_drum", "wipe_drum", "battle_start", "battle_pause", "battle_resume", "taiko_war_drum", "blade_unsheathe", "gong_retreat"]
 const SPECIAL_IMPACTS := ["bolt_impact", "ice_impact", "ember_impact", "parry_clang", "guard_block", "shell_deflect"]

@@ -20,17 +20,17 @@ signal region_codex_requested(region_idx: int)
 signal sound_requested(kind: String)
 signal page_flipped(dir: int)
 
-const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
-const OverlayScroll = preload("res://scripts/views/shared/overlay_scroll_container.gd")
+const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
+const OverlayScroll = preload("res://scripts/views/shared/widgets/overlay_scroll_container.gd")
 const CodexContract = preload("res://scripts/contracts/codex_contract.gd")
 const BookChrome = preload("res://scripts/views/codex/codex_book_chrome.gd")
 const CodexIcons = preload("res://scripts/views/codex/codex_icons.gd")
 const MarginSlip = preload("res://scripts/views/codex/codex_margin_slip.gd")
 const InteractiveLayer = preload("res://scripts/views/codex/codex_interactive_layer.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
-const ItemIcons = preload("res://scripts/views/shared/item_icons.gd")
+const ItemIcons = preload("res://scripts/views/shared/icons/item_icons.gd")
 
 const WHEEL_COOLDOWN_MS := 220
 const OWN_FILTERS := ["all", "owned", "unowned"]

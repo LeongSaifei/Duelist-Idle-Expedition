@@ -11,9 +11,9 @@ signal monster_inspect_requested(visual_id: String)
 signal sound_requested(kind: String)
 signal page_flipped(dir: int)
 
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
 const CodexContract = preload("res://scripts/contracts/codex_contract.gd")
 const CodexCard = preload("res://scripts/views/codex/codex_card.gd")
 const BookChrome = preload("res://scripts/views/codex/codex_book_chrome.gd")
@@ -21,7 +21,7 @@ const CodexIcons = preload("res://scripts/views/codex/codex_icons.gd")
 const MarginSlip = preload("res://scripts/views/codex/codex_margin_slip.gd")
 const InteractiveLayer = preload("res://scripts/views/codex/codex_interactive_layer.gd")
 const RegionArt = preload("res://scripts/views/codex/codex_region_art.gd")
-const Library = preload("res://scripts/views/shared/character_library.gd")
+const Library = preload("res://scripts/views/shared/characters/character_library.gd")
 
 const WHEEL_COOLDOWN_MS := 220
 

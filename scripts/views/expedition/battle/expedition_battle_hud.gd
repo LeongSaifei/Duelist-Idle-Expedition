@@ -4,8 +4,8 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Builds and updates the battle HUD, unit card and deployment bench.
 
 
-const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const TweenSlots = preload("res://scripts/views/shared/rendering/tween_slots.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const ArtifactBtn = preload("res://scripts/views/expedition/art/expedition_artifact_btn.gd")
 const DeployBenchCard = preload("res://scripts/views/expedition/formation/expedition_deploy_bench_card.gd")
 const Specs = preload("res://scripts/views/expedition/battle/expedition_hud_specs.gd")

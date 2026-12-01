@@ -5,8 +5,8 @@ const Battle := preload("res://scripts/views/expedition/battle/expedition_battle
 const Examples := preload("res://scripts/battle_art/board_art_examples.gd")
 const MotionContract := preload("res://scripts/contracts/character_motion_contract.gd")
 const ActorMotion := preload("res://scripts/views/expedition/battle/expedition_actor_motion.gd")
-const Library := preload("res://scripts/views/shared/character_library.gd")
-const PixelActor := preload("res://scripts/views/shared/pixel_actor.gd")
+const Library := preload("res://scripts/views/shared/characters/character_library.gd")
+const PixelActor := preload("res://scripts/views/shared/characters/pixel_actor.gd")
 const Expedition := preload("res://scripts/models/expedition/expedition.gd")
 
 var checks := 0

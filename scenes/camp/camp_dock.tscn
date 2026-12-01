@@ -1,13 +1,13 @@
 [gd_scene format=3 uid="uid://ctxe7v2e7076v"]
 
-[ext_resource type="Script" path="res://scripts/views/shared/scene_copy.gd" id="scene_copy"]
+[ext_resource type="Script" path="res://scripts/views/shared/widgets/scene_copy.gd" id="scene_copy"]
 [ext_resource type="JSON" path="res://data/copy/scenes/camp_dock.json" id="copy_data"]
 
 [ext_resource type="Script" path="res://scripts/views/camp/atmosphere/camp_thunder.gd" id="thunder_sound"]
 [ext_resource type="Script" uid="uid://bwi60agbic765" path="res://scripts/views/camp/dock/camp_dock.gd" id="1_hy3a6"]
-[ext_resource type="Script" path="res://scripts/views/shared/level_badge.gd" id="level_badge"]
-[ext_resource type="Script" path="res://scripts/views/shared/season_icon.gd" id="season_icon"]
-[ext_resource type="Script" path="res://scripts/views/shared/weather_badge.gd" id="weather_icon"]
+[ext_resource type="Script" path="res://scripts/views/shared/widgets/level_badge.gd" id="level_badge"]
+[ext_resource type="Script" path="res://scripts/views/shared/icons/season_icon.gd" id="season_icon"]
+[ext_resource type="Script" path="res://scripts/views/shared/icons/weather_badge.gd" id="weather_icon"]
 [ext_resource type="Script" path="res://scripts/views/camp/dock/camp_frame_shadow.gd" id="frame_shadow"]
 [ext_resource type="PackedScene" uid="uid://du3llfgiq1xm8" path="res://scenes/camp/camp_scenery.tscn" id="2_6syqt"]
 [ext_resource type="Script" uid="uid://bw7ke6816d03i" path="res://scripts/views/camp/dock/camp_facility.gd" id="24_0buih"]
@@ -20,7 +20,7 @@
 [ext_resource type="Shader" path="res://assets/camp/shaders/camp_building.gdshader" id="decoration_shader"]
 [ext_resource type="Shader" path="res://assets/camp/shaders/camp_backdrop.gdshader" id="backdrop_shader"]
 
-[ext_resource type="Script" path="res://scripts/views/shared/registered_icon.gd" id="registered_icon"]
+[ext_resource type="Script" path="res://scripts/views/shared/icons/registered_icon.gd" id="registered_icon"]
 
 [sub_resource type="AtlasTexture" id="icon_plaque_achievements"]
 script = ExtResource("registered_icon")

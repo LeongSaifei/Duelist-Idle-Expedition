@@ -1,12 +1,12 @@
 extends Control
 ## Composition root: choose implementations and connect the MVC objects.
-const MacOSMenu = preload("res://scripts/views/shared/macos_menu.gd")
+const MacOSMenu = preload("res://scripts/views/shared/shell/macos_menu.gd")
 const Model = preload("res://scripts/models/game_model.gd")
 const GameplayCatalog = preload("res://scripts/models/gameplay_catalog.gd")
 const SaveStore = preload("res://scripts/services/save_store.gd")
 const Preferences = preload("res://scripts/services/preferences_store.gd")
 const CacheRegistry = preload("res://scripts/services/cache_registry.gd")
-const GameView = preload("res://scripts/views/shared/game_view.gd")
+const GameView = preload("res://scripts/views/shared/shell/game_view.gd")
 const GameController = preload("res://scripts/controllers/game_controller.gd")
 const ExpeditionController = preload("res://scripts/controllers/expedition_controller.gd")
 const ExpeditionProvider = preload("res://scripts/models/expedition/expedition_provider.gd")

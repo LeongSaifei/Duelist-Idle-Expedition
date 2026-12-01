@@ -15,10 +15,10 @@ extends Control
 
 signal sound_requested(kind: String)
 
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
-const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
-const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
+const ResourceText = preload("res://scripts/views/shared/widgets/resource_text.gd")
+const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
 const InteriorArt = preload("res://scripts/views/forge/forge_interior_art.gd")
 const CLOSEUP_SHADER: Shader = preload("res://assets/forge/shaders/forge_closeup.gdshader")
 

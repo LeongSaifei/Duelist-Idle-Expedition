@@ -1,14 +1,14 @@
-extends "res://scripts/views/shared/character_browser.gd"
+extends "res://scripts/views/shared/characters/character_browser.gd"
 ## Interactive roster specialization. Shared components own presentation;
 ## GameView/GameController own recruitment, growth, equipment and party commands.
 
-const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
+const TweenSlots = preload("res://scripts/views/shared/rendering/tween_slots.gd")
 const COST_SHORTAGE_COLOR := Color("ff8a77")
 
 var compact_search_row: HBoxContainer
 var upper_display: VBoxContainer
 var info_rail: VBoxContainer
-@onready var level_badge := preload("res://scripts/views/shared/level_badge.gd").new()
+@onready var level_badge := preload("res://scripts/views/shared/widgets/level_badge.gd").new()
 var level_pill: PanelContainer
 var sizing_info := false
 var stat_rows: Array[HBoxContainer] = []
@@ -39,9 +39,9 @@ var compact_stack: VBoxContainer
 var identity_header: HBoxContainer
 var growth_stats: GridContainer
 var equipment_stats: GridContainer
-const OverlayScroll = preload("res://scripts/views/shared/overlay_scroll_container.gd")
+const OverlayScroll = preload("res://scripts/views/shared/widgets/overlay_scroll_container.gd")
 const WeaponForgeArt = preload("res://scripts/views/forge/weapon_forge_art.gd")
-const ResourceText=preload("res://scripts/views/shared/resource_text.gd")
+const ResourceText=preload("res://scripts/views/shared/widgets/resource_text.gd")
 var balance: ResourceText
 var growth_data: Dictionary={}
 var gold_stock:=0

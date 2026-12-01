@@ -3,7 +3,7 @@ extends RefCounted
 
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const Contract = preload("res://scripts/contracts/residence_contract.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const PLAQUE_FONT: Font = UI.Typography.PLAQUE
 const ZABUTON_OWNED: Texture2D = preload("res://assets/residence/zabuton_owned.png")
 const ZABUTON_GUEST: Texture2D = preload("res://assets/ui/textures/zabuton_guest.png")

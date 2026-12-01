@@ -7,9 +7,9 @@ extends Button
 
 signal hover_detail_changed(btn: Button, active: bool)
 
-const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
+const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
 const Artifacts = preload("res://scripts/views/camp/neighbors/camp_tea_artifacts.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
 
 const IVORY := Color("fbf1dc")
 const WARM_SUB := Color("d8c3a2")

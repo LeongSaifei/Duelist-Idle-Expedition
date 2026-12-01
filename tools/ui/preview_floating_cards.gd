@@ -1,9 +1,9 @@
 extends SceneTree
 ## Shader-only native card material demo; no player progress is loaded.
 ## Godot --path . --script tools/ui/preview_floating_cards.gd -- --smoke-test
-const Card = preload("res://scripts/views/shared/character_card.gd")
-const Library = preload("res://scripts/views/shared/character_library.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const Card = preload("res://scripts/views/shared/characters/character_card.gd")
+const Library = preload("res://scripts/views/shared/characters/character_library.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 var previous_mouse := Vector2i.ZERO
 func _initialize() -> void:
 	if not OS.get_cmdline_user_args().has("--smoke-test"):

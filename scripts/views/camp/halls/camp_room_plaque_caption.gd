@@ -1,7 +1,7 @@
-extends "res://scripts/views/shared/resource_text.gd"
+extends "res://scripts/views/shared/widgets/resource_text.gd"
 ## In-place caption for room plaques that reveal a cost or stock on hover.
 
-const Motion = preload("res://scripts/views/shared/ui_motion.gd")
+const Motion = preload("res://scripts/views/shared/rendering/ui_motion.gd")
 
 var motion_enabled := true:
 	set(value):

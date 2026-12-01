@@ -140,7 +140,7 @@ flowchart LR
 - **日内天气演变、微生态与顺天时互动**（`camp_calendar_model.gd`、`almanac_forecast_view.gd`、`camp_living_fx.gd`、`expedition_page.gd`）：
   - `intraday_weather_arc()` 为典型变天日提供确定性三段式日内天气演变（22s 平滑过渡，历书温度曲线标注转折节点并支持拖动实时预览变景），七日预报页脚同步提示未来 7 日罕见天象窗口；
   - `CampLivingFx` 新增低飞雨燕/彩蝶/红蜻蜓微生态与敲檐落雪、点水涟漪、拂风生花桌面微互动；邻里 `weather_moments` 与远征出征天时浮签完整覆盖全部 28 种天气与新增天象。
-- **`WindowMode.sync_showcase()`**（`scripts/views/shared/window_mode.gd`）：独立更新告知窗位置与缩放，绝不打断玩家手动拖拽的管理窗或营地条位置。
+- **`WindowMode.sync_showcase()`**（`scripts/views/shared/shell/window_mode.gd`）：独立更新告知窗位置与缩放，绝不打断玩家手动拖拽的管理窗或营地条位置。
 
 ---
 

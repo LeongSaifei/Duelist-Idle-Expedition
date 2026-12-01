@@ -1,5 +1,5 @@
 @tool
-extends "res://scripts/views/shared/interior_stage_base.gd"
+extends "res://scripts/views/shared/rendering/interior_stage_base.gd"
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Full-bleed 1120x700 Japanese Tea House ("招贤茶寮") Candidate Stage:
 ## - 560x350 pure-code procedural pixel Tea House interior (2x nearest-neighbor) + real-time daylight shader
@@ -15,14 +15,14 @@ signal empty_clicked
 signal prop_interacted(kind: String)
 signal doorway_exit_requested
 
-const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
-const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
+const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
+const PixelActor = preload("res://scripts/views/shared/characters/pixel_actor.gd")
 const TeahouseArt = preload("res://scripts/views/camp/halls/recruit_teahouse_art.gd")
 const TeahouseShader = preload("res://assets/camp/teahouse/recruit_teahouse.gdshader")
 const ActorLightShader = preload("res://assets/camp/teahouse/teahouse_actor_light.gdshader")
 const ProceduralBuildings = preload("res://scripts/views/camp/dock/camp_buildings_procedural.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const ZABUTON_GUEST: Texture2D = preload("res://assets/ui/textures/zabuton_guest.png")
 
 const MAX_SLOTS := 10

@@ -18,11 +18,11 @@ signal codex_jump_requested(npc_id: String)
 signal cycle_requested(direction: int)
 signal close_requested
 
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const CampNpcs = preload("res://scripts/contracts/camp_npc_catalog_view.gd")
-const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
+const HoverPlacement = preload("res://scripts/views/shared/widgets/hover_placement.gd")
 const Artifacts = preload("res://scripts/views/camp/neighbors/camp_tea_artifacts.gd")
 const ArtifactBtn = preload("res://scripts/views/camp/neighbors/camp_tea_artifact_btn.gd")
 
@@ -39,7 +39,7 @@ const BAMBOO_HI := Color("a8cc93")
 
 static var CREST_GLYPHS: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/npc_interactions.json").data["camp_neighbor_dossier.crest_glyphs"])
 
-const LevelBadge = preload("res://scripts/views/shared/level_badge.gd")
+const LevelBadge = preload("res://scripts/views/shared/widgets/level_badge.gd")
 
 var current_id := ""
 var motion_enabled := true

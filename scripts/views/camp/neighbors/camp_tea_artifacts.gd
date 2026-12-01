@@ -1,8 +1,8 @@
 @tool
 extends RefCounted
-const Typography = preload("res://scripts/views/shared/typography.gd")
-const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
-const PixelPainter = preload("res://scripts/views/shared/pixel_painter.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
+const HoverPlacement = preload("res://scripts/views/shared/widgets/hover_placement.gd")
+const PixelPainter = preload("res://scripts/views/shared/rendering/pixel_painter.gd")
 ## High-craft 2x NEAREST non-rectangular physical Japanese Tea-House artifact sprite library.
 ## Every interactive control on the Lacquer Tea Table & Veranda is a bespoke free-shaped object
 ## (zero rectangular button chrome!):

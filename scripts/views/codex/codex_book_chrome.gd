@@ -3,8 +3,8 @@ extends RefCounted
 ## 集中承接胡桃木书案、5 层 AO 阴影、布面硬壳书衣、宣纸切口叠厚、昼夜灯晕纸面、
 ## 阻尼弹簧朱丝书签带、中缝曲面书脊折影、方向性翻页掠影与弹性翻页折角绘制。
 
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
 const WALNUT_TEX = preload("res://assets/ui/textures/walnut_grain.png")
 
 

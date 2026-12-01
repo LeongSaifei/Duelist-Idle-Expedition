@@ -19,4 +19,4 @@ static func apply(root: Node, enabled: bool) -> void:
 	for node in root.find_children("*", "CanvasItem", true, false):
 		if node.get_meta("camp_fx_motion", false) and node.has_method("set_motion_enabled"):
 			node.set_motion_enabled(enabled)
-	preload("res://scripts/views/shared/ui_motion.gd").set_global_motion(enabled)
+	preload("res://scripts/views/shared/rendering/ui_motion.gd").set_global_motion(enabled)

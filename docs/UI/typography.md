@@ -46,7 +46,7 @@
 
 ## Godot 接入
 
-公共主题 `assets/ui/game_theme.tres` 默认 Body 14。固定场景使用语义变体，动态文字使用 `scripts/views/shared/typography.gd`，不直接依赖本机字体。
+公共主题 `assets/ui/game_theme.tres` 默认 Body 14。固定场景使用语义变体，动态文字使用 `scripts/views/shared/widgets/typography.gd`，不直接依赖本机字体。
 
 | 控件 | 变体 |
 | --- | --- |
@@ -55,7 +55,7 @@
 | 小型控件 | CaptionButton / CaptionQuietButton / CaptionOption |
 
 ```gdscript
-const Typography = preload("res://scripts/views/shared/typography.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
 Typography.apply(title, &"heading")
 Typography.apply(description, &"body")
 Typography.apply(counter, &"caption")

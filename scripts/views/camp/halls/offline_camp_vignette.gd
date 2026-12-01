@@ -9,11 +9,11 @@ extends Control
 signal drag_requested
 signal stoke_requested
 
-const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
-const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
+const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
+const PixelActor = preload("res://scripts/views/shared/characters/pixel_actor.gd")
 const NpcPortrait = preload("res://scripts/views/camp/neighbors/camp_npc_portrait.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const BakedLayer2DScript = preload("res://scripts/views/shared/baked_layer_2d.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const BakedLayer2DScript = preload("res://scripts/views/shared/rendering/baked_layer_2d.gd")
 
 const REACTION_PREFERRED := [
 	"attack1", "attack", "cast", "block", "parry", "heal", "drink", "flagplant", "toss",

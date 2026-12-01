@@ -80,7 +80,7 @@
 
 ### 3. 全量程序化拟音清单（13 套）
 
-均定义于 `scripts/views/shared/procedural_foley.gd` 并在 `scripts/views/shared/ui_audio.gd`（`KNOWN_KINDS` + `COOLDOWN_MS`）完成注册与防刷节流：
+均定义于 `scripts/views/shared/audio/procedural_foley.gd` 并在 `scripts/views/shared/audio/ui_audio.gd`（`KNOWN_KINDS` + `COOLDOWN_MS`）完成注册与防刷节流：
 `taiko_war_drum`、`hanko_stamp`、`flask_cork`、`clapper_pause`、`gong_warn`、`gong_retreat`、`hourglass_flip`、`banner_flutter`、`blade_hover`、`blade_unsheathe`、`scroll_unfurl`（卷轴展收）、`loot_clink`（战利品落盘）、`plaque_tap`（木牌/点将轻叩）。
 
 ---

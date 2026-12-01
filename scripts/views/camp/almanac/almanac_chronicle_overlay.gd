@@ -3,9 +3,9 @@ extends PanelContainer
 ## Standalone Goshuin stamp collection overlay ("岁时图鉴") mounted over the Almanac right folio.
 ## Displays Phenomena & Occasions stamp grids plus the 24 Solar Terms seasonal bead track.
 
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const Calendar = preload("res://scripts/views/camp/atmosphere/camp_calendar.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
 const AlmanacArt = preload("res://scripts/views/camp/almanac/almanac_art.gd")
 const AlmanacContract = preload("res://scripts/contracts/almanac_contract.gd")
 const Chrome = preload("res://scripts/views/camp/almanac/almanac_chrome.gd")

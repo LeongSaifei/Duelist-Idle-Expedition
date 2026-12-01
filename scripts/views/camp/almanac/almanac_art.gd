@@ -1,15 +1,15 @@
 extends RefCounted
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 static var SHICHEN_BRANCHES: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/almanac_ui.json").data["almanac_art.shichen_branches"])
-const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
-const PixelPainter = preload("res://scripts/views/shared/pixel_painter.gd")
+const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
+const PixelPainter = preload("res://scripts/views/shared/rendering/pixel_painter.gd")
 ## Procedural pixel-art & material textures for the skeuomorphic Almanac (历书).
 ## All pixel illustrations render at integer scale with TEXTURE_FILTER_NEAREST so they
 ## harmonize with the camp veranda courtyard and avoid crude flat vector clip-art.
 
 
 const Calendar = preload("res://scripts/views/camp/atmosphere/camp_calendar.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
 const SEASON_VIGNETTE_CACHE := {}
 static var _cache: Dictionary = {}
 

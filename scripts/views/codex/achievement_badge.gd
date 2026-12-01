@@ -1,7 +1,7 @@
 extends Control
 ## High-density samurai pixel artwork fills its display slot with crisp NEAREST sampling; source art stays untouched.
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
 const Contract = preload("res://scripts/contracts/achievement_contract.gd")
 const DESIGNS := {
 	"first_party": ["party", 1, "91aaa5"], "full_roster": ["party", 3, "c5aa76"],

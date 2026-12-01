@@ -8,7 +8,7 @@ extends RefCounted
 ## 4. 功绩阁 (Achievements) — Tall slender VERMILION & GOLD Pagoda with COPPER-GREEN / GOLD roofs + iconic RED TORII gate
 ## 5. 道场 (Pvp)       — Wide open-air SAND-RING Martial Arena, raised fighting stage, GIANT TAIKO WAR DRUM & crimson pennants
 
-const PixelPainter = preload("res://scripts/views/shared/pixel_painter.gd")
+const PixelPainter = preload("res://scripts/views/shared/rendering/pixel_painter.gd")
 const Base = preload("res://scripts/views/camp/dock/camp_buildings_procedural.gd")
 
 static var _cache := {}

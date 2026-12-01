@@ -21,7 +21,7 @@
 | `scenes/ui/pages/almanac_page.tscn` | 独立历书与月历/每日账本页面（第 7 页） |
 | `scenes/ui/pages/expedition_page.tscn` | 远征沙盘绘卷与出征准备 |
 | `scenes/ui/components/expedition_preparation.tscn` | 地图、关卡/队伍选择、出发按钮 |
-| `scenes/ui/windows/confirmation_dialog.tscn` | 手抄和纸无框确认弹窗（`scripts/views/shared/confirmation_dialog.gd`） |
+| `scenes/ui/windows/confirmation_dialog.tscn` | 手抄和纸无框确认弹窗（`scripts/views/shared/widgets/confirmation_dialog.gd`） |
 | `scenes/ui/components/offline_receipt.tscn` | 离线收益「归营围炉」活态明信片、资源卡、时长与入账状态 |
 
 目录总览与预览 / 调试工具入口见 [场景导航](../../scenes/README.md)。
@@ -69,7 +69,7 @@
 
 ## 武者名录与图鉴的共用组件
 
-两页继承 `scenes/ui/components/character_browser.tscn`，脚本分别继承 `CharacterBrowser`（`scripts/views/shared/character_browser.gd`）。布局、播放和响应式规则集中维护，不要在页面中另建同类控件。
+两页继承 `scenes/ui/components/character_browser.tscn`，脚本分别继承 `CharacterBrowser`（`scripts/views/shared/characters/character_browser.gd`）。布局、播放和响应式规则集中维护，不要在页面中另建同类控件。
 
 | 共用场景 | 职责与扩展点 |
 | --- | --- |

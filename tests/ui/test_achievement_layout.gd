@@ -1,7 +1,7 @@
 extends RefCounted
 const Book = preload("res://scripts/views/codex/achievement_page.gd")
 const Contract = preload("res://scripts/contracts/achievement_contract.gd")
-const UiAudio = preload("res://scripts/views/shared/ui_audio.gd")
+const UiAudio = preload("res://scripts/views/shared/audio/ui_audio.gd")
 const Model = preload("res://scripts/models/game_model.gd")
 const Data = preload("res://scripts/models/game_data.gd")
 func run(tree: SceneTree, check: Callable) -> void:
@@ -92,7 +92,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	await tree.create_timer(0.22).timeout
 	check.call(card.panel.has_focus() and card.panel.elevation == 0 and not card.panel.is_processing(), "achievements: leaving a focused card lowers the paper and stops hover processing")
 	book.set_motion_enabled(false)
-	check.call(not card.panel.is_processing() and card.panel.pointer==Vector2.ZERO and preload("res://scripts/views/shared/ui_motion.gd").global_motion_enabled()==0.0 and not card.badge.is_processing(), "achievements: reduced motion stops pointer light and badges together")
+	check.call(not card.panel.is_processing() and card.panel.pointer==Vector2.ZERO and preload("res://scripts/views/shared/rendering/ui_motion.gd").global_motion_enabled()==0.0 and not card.badge.is_processing(), "achievements: reduced motion stops pointer light and badges together")
 	book.size = Vector2(1320, 660)
 	await tree.process_frame
 	await tree.process_frame

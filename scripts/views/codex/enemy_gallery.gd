@@ -1,10 +1,10 @@
-extends "res://scripts/views/shared/character_browser.gd"
+extends "res://scripts/views/shared/characters/character_browser.gd"
 
 const Facts = preload("res://scripts/views/codex/codex_fact_table.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Read-only character codex. New artwork never assigns combat rules or roster jobs.
-const Bindings = preload("res://scripts/views/shared/scene_bindings.gd")
-const Library = preload("res://scripts/views/shared/character_library.gd")
+const Bindings = preload("res://scripts/views/shared/widgets/scene_bindings.gd")
+const Library = preload("res://scripts/views/shared/characters/character_library.gd")
 var library := Library.new(true)
 var story: Label
 var detail_facts: Facts

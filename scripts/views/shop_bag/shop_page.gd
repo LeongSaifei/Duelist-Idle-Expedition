@@ -5,9 +5,9 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## - 推近态：废除右侧 696px 深木表单与顶部文字切换条，直接推入实景特写案台，支持实物拖拽、器物轻点、
 ##   滚轮调份数、挂铜钱招财福铃补货、屏幕左右相邻实景器物直切与巴掌大手抄和纸便签。
 
-const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
+const TweenSlots = preload("res://scripts/views/shared/rendering/tween_slots.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
 const CraftButtons = preload("res://scripts/views/camp/halls/camp_craft_buttons.gd")
 const ShopStage = preload("res://scripts/views/shop_bag/shop_stage.gd")
 const ShopCloseupStage = preload("res://scripts/views/shop_bag/shop_closeup_stage.gd")

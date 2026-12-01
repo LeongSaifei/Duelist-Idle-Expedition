@@ -6,10 +6,10 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 
 const Specs = preload("res://scripts/views/expedition/expedition_page_specs.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
-const UI=preload("res://scripts/views/shared/ui_theme.gd")
-const UIIcons = preload("res://scripts/views/shared/ui_icons.gd")
+const UI=preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const UIIcons = preload("res://scripts/views/shared/icons/ui_icons.gd")
 const ArtifactBtn = preload("res://scripts/views/expedition/art/expedition_artifact_btn.gd")
-const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
+const HoverPlacement = preload("res://scripts/views/shared/widgets/hover_placement.gd")
 const PILL_BUTTON_SIZE := Vector2(54, 62)
 const PILL_ICON_SIZE := 24
 const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")

@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/views/shared/overlay_scroll_container.gd" id="overlay_scroll"]
-[ext_resource type="Script" path="res://scripts/views/shared/character_journal.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/views/shared/widgets/overlay_scroll_container.gd" id="overlay_scroll"]
+[ext_resource type="Script" path="res://scripts/views/shared/characters/character_journal.gd" id="script"]
 [ext_resource type="StyleBox" path="res://assets/ui/journal/paper.tres" id="paper"]
 
 [node name="CharacterJournal" type="PanelContainer"]

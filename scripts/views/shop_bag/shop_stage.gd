@@ -1,14 +1,14 @@
-extends "res://scripts/views/shared/interior_stage_base.gd"
+extends "res://scripts/views/shared/rendering/interior_stage_base.gd"
 ## 商铺全幅活态室内舞台（560×350 离线像素画卷 + GPU 量化灯火着色器 + 实机铃子像素角色）。
 ## 全景零常驻黑底浮牌，悬停器物/掌柜仅浮出单行杉木名札；展开右侧货帖时平滑平移并无缝延展墙面与石板地。
 
-const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
-const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
-const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const MotionGuard = preload("res://scripts/views/shared/rendering/motion_guard.gd")
+const HoverPlacement = preload("res://scripts/views/shared/widgets/hover_placement.gd")
+const TweenSlots = preload("res://scripts/views/shared/rendering/tween_slots.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 const ShopArt = preload("res://scripts/views/shop_bag/shop_interior_art.gd")
 const CampNpcSprites = preload("res://scripts/views/camp/neighbors/camp_npc_sprites.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 
 const SHOP_SHADER: Shader = preload("res://assets/shop/shaders/shop_interior.gdshader")

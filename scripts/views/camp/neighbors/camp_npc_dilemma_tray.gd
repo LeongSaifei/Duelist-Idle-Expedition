@@ -9,10 +9,10 @@ signal choice_selected(pair_id: String, side: String)
 signal closed
 
 const CampNpcs = preload("res://scripts/contracts/camp_npc_catalog_view.gd")
-const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
+const HoverPlacement = preload("res://scripts/views/shared/widgets/hover_placement.gd")
 const Artifacts = preload("res://scripts/views/camp/neighbors/camp_tea_artifacts.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 
 const INK := Color("34291f")
 const IVORY := Color("fbf1dc")

@@ -1,17 +1,17 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/views/shared/scene_copy.gd" id="scene_copy"]
+[ext_resource type="Script" path="res://scripts/views/shared/widgets/scene_copy.gd" id="scene_copy"]
 [ext_resource type="JSON" path="res://data/copy/scenes/game_view.json" id="copy_data"]
 
-[ext_resource type="Script" path="res://scripts/views/shared/game_view.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/views/shared/shell/game_view.gd" id="1"]
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/camp/camp_dock.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/ui/windows/floating_status.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/ui/windows/management_panel.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://scenes/ui/windows/confirmation_dialog.tscn" id="6"]
-[ext_resource type="Script" path="res://scripts/views/shared/window_shadow.gd" id="8"]
+[ext_resource type="Script" path="res://scripts/views/shared/shell/window_shadow.gd" id="8"]
 
-[ext_resource type="Script" path="res://scripts/views/shared/registered_icon.gd" id="registered_icon"]
+[ext_resource type="Script" path="res://scripts/views/shared/icons/registered_icon.gd" id="registered_icon"]
 
 [sub_resource type="AtlasTexture" id="icon_7"]
 script = ExtResource("registered_icon")

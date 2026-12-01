@@ -2,7 +2,7 @@ extends SceneTree
 ## Actual Godot input against an isolated view/model. Never reads player saves.
 const Game=preload("res://scenes/ui/game_view.tscn")
 const Model=preload("res://scripts/models/game_model.gd")
-const UI=preload("res://scripts/views/shared/ui_theme.gd")
+const UI=preload("res://scripts/views/shared/widgets/ui_theme.gd")
 var checks:=0
 var failures:=0
 var native:=DisplayServer.get_name()!="headless"
@@ -426,7 +426,7 @@ func run() -> void:
  await click(page.nav_buttons[1])
  page.set_developer_mode(true);await frame()
  check(not game.refs.precipitation.is_visible_in_tree(),"extra weather rows fold cleanly when developer climate editor opens")
- var seal_top_y: float = page.size.y * float(preload("res://scripts/views/shared/settings_desk_art.gd").BOOK_B - 46) / float(preload("res://scripts/views/shared/settings_desk_art.gd").H)
+ var seal_top_y: float = page.size.y * float(preload("res://scripts/views/settings/settings_desk_art.gd").BOOK_B - 46) / float(preload("res://scripts/views/settings/settings_desk_art.gd").H)
  check(page.editor.get_global_rect().end.y <= page.get_global_rect().position.y + seal_top_y + 6.0,"developer Almanac editor clears the bottom-right folio seal")
  await click(page.nav_buttons[3])
  var prev_bind := InputActions.export_overrides()

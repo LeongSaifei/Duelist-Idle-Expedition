@@ -1,5 +1,5 @@
 extends RefCounted
-const Library = preload("res://scripts/views/shared/character_library.gd")
+const Library = preload("res://scripts/views/shared/characters/character_library.gd")
 const ROOT := "res://assets/characters/"
 const SPRITES := "res://assets/characters/"
 const MANIFEST := ROOT + "asset_manifest.json"

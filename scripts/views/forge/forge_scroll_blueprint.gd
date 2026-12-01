@@ -3,9 +3,9 @@ extends RefCounted
 ## Illustrated Edo forge-master blueprint renderer & 5-stage carved hanko seal track
 ## for the right-hand fold of ScrollTable (工坊技艺 · 百炼秘传器谱).
 
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const Typography = preload("res://scripts/views/shared/typography.gd")
-const UIIcons = preload("res://scripts/views/shared/ui_icons.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
+const Typography = preload("res://scripts/views/shared/widgets/typography.gd")
+const UIIcons = preload("res://scripts/views/shared/icons/ui_icons.gd")
 const ShopCraftChrome = preload("res://scripts/views/shop_bag/shop_craft_chrome.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const InteriorArt = preload("res://scripts/views/forge/forge_interior_art.gd")

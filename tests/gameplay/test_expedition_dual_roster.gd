@@ -7,8 +7,8 @@ const Provider = preload("res://scripts/models/expedition/expedition_provider.gd
 const Controller = preload("res://scripts/controllers/expedition_controller.gd")
 const Expedition = preload("res://scripts/models/expedition/expedition.gd")
 const SaveStore = preload("res://scripts/services/save_store.gd")
-const UIIcons = preload("res://scripts/views/shared/ui_icons.gd")
-const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const UIIcons = preload("res://scripts/views/shared/icons/ui_icons.gd")
+const UI = preload("res://scripts/views/shared/widgets/ui_theme.gd")
 
 var checks := 0
 var failures := 0
