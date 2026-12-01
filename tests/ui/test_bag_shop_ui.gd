@@ -253,6 +253,104 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(BagShop.is_item_locked(model.state, "brocade_tea_jar") and ui.pages.bag.lock_item_btn.text == "已锁",
 		"bag_shop ui: lock button toggles item lock cleanly")
 
+	# 6a-ext. 俯视旅人案几沉浸交互校验：GPU 光影联动、翻角折笺、旅灯三档彩蛋、拖拽陈设与减动效
+	var bag_p = ui.pages.bag
+	bag_p.apply_environment_context({
+		"daylight": Vector3(0.0, 0.25, 0.85),
+		"season": 2,
+		"rain_rate": 0.6,
+		"snow_rate": 0.0,
+		"weather_category": "rain",
+		"weather_label": "小雨",
+	})
+	check.call(bag_p.desk_mat != null and float(bag_p.desk_mat.get_shader_parameter("night_weight")) > 0.8
+		and float(bag_p.desk_mat.get_shader_parameter("rain_weight")) > 0.5,
+		"bag_shop ui: BagPage desk lighting shader tracks live camp night & rain atmosphere")
+	var lv0: int = bag_p.lamp_prop.lamp_level
+	bag_p.lamp_prop.pressed.emit()
+	check.call(bag_p.lamp_prop.lamp_level == (lv0 + 1) % 3,
+		"bag_shop ui: tapping traveler oil lamp cycles wick brightness cleanly")
+	check.call(bag_p.flip_slip != null and not bag_p.flip_slip.is_back and bag_p.flip_slip.has_back_content,
+		"bag_shop ui: appraisal slip starts on concise front face with flip-corner provenance available")
+	bag_p.set_motion_enabled(false)
+	bag_p.flip_slip.toggle_flip()
+	check.call(bag_p.flip_slip.is_back and bag_p.washi_back.get_child_count() >= 2,
+		"bag_shop ui: flipping washi slip reveals provenance & appraisal rows on back face")
+	check.call(bag_p.handle_escape() and not bag_p.flip_slip.is_back,
+		"bag_shop ui: Escape turns flipped washi slip cleanly back to front face")
+	# Physical drag-to-Tokonoma check (dragging celadon_censer onto curio_display_bar displays it)
+	bag_p.select_item_by_id("celadon_censer", "curios")
+	await tree.process_frame
+	var censer_slot: Dictionary = bag_p._find_selected()
+	bag_p._begin_drag(censer_slot, Vector2(200, 200))
+	var rack_drop: Vector2 = bag_p._to_local(bag_p.curio_display_bar.get_global_rect().get_center())
+	bag_p._finish_drag(rack_drop)
+	await tree.process_frame
+	check.call(BagShop.is_curio_displayed(model.state, "celadon_censer"),
+		"bag_shop ui: dragging a curio onto the miniature Tokonoma alcove displays it directly")
+	# Physical Tokonoma diorama: seasonal scroll sync + two-step click (focus -> second click removes)
+	bag_p.apply_environment_context({"season": 2, "daylight": Vector3(0.0, 0.3, 0.6), "rain_rate": 0.4})
+	check.call(bag_p.curio_display_bar.season == 2 and bag_p.curio_display_bar.entries.size() >= 2,
+		"bag_shop ui: Tokonoma diorama syncs live season & renders placed curio pedestals")
+	bag_p.select_item_by_id("brocade_tea_jar", "curios")
+	await tree.process_frame
+	bag_p.curio_display_bar.curio_focused.emit("celadon_censer")
+	await tree.process_frame
+	check.call(bag_p.selected_key == "item:celadon_censer" and BagShop.is_curio_displayed(model.state, "celadon_censer"),
+		"bag_shop ui: first tap on Tokonoma curio focuses it on fukusa without removing")
+	bag_p.curio_display_bar.curio_remove_requested.emit("celadon_censer")
+	await tree.process_frame
+	check.call(not BagShop.is_curio_displayed(model.state, "celadon_censer"),
+		"bag_shop ui: second tap or drag-off removes focused curio from Tokonoma")
+	# Physical Keepsake Obi diorama: reduced motion freezes pendulum sway cleanly
+	bag_p._select_category("keepsakes")
+	await tree.process_frame
+	bag_p.set_motion_enabled(true)
+	bag_p.keepsake_equip_bar.impulse_slot(0, 2.0)
+	bag_p.set_motion_enabled(false)
+	check.call(not bag_p.keepsake_equip_bar.motion_enabled and absf(float(bag_p.keepsake_equip_bar._angles[0])) < 0.001,
+		"bag_shop ui: reduced motion freezes Keepsake Obi cord pendulum sway cleanly")
+	bag_p._select_category("curios")
+	bag_p.set_motion_enabled(true)
+	# Unified interface, FlipCornerButton accessibility, accurate hover whisper, mid-drag tick resilience & reset_session
+	check.call(bag_p.flip_slip.flip_corner_btn != null and bag_p.flip_slip.flip_corner_btn.visible and bag_p.flip_slip.flip_corner_btn.focus_mode == Control.FOCUS_ALL,
+		"bag_shop ui: FlipCornerButton sits unobstructed above ScrollContainer with keyboard focus")
+	bag_p.select_item_by_id("brocade_tea_jar", "curios")
+	await tree.process_frame
+	check.call(bag_p.appraisal_mat.hover_action_hint == bag_p.primary_seal_btn.text and bag_p.appraisal_mat.hover_action_hint != "轻放启封",
+		"bag_shop ui: AppraisalMatProp hover whisper matches exact curio primary seal action")
+	# Mid-drag background camp tick preserves lifted state cleanly
+	var drag_slot: Dictionary = bag_p._find_selected()
+	bag_p._begin_drag(drag_slot, Vector2(260, 260))
+	bag_p.present(model.snapshot())
+	var lifted_found := false
+	for c in bag_p.grid_container.get_children():
+		if bool(c.get("is_lifted")):
+			lifted_found = true
+	check.call(lifted_found and bag_p._dragging,
+		"bag_shop ui: background snapshot refresh mid-drag preserves lifted cubby state")
+	bag_p._cancel_drag()
+	# Drag-out from Tokonoma alcove lifts ghost & removes when released outside alcove
+	bag_p._begin_diorama_drag_out("curio", "brocade_tea_jar", UIIcons.texture_at(ItemIcons.id_for("brocade_tea_jar"), 48), bag_p.curio_display_bar.get_global_rect().get_center())
+	check.call(bag_p.drag_ghost.active and bag_p.curio_display_bar.lifted_id == "brocade_tea_jar",
+		"bag_shop ui: dragging curio off Tokonoma shows BagDragGhost and dims pedestal")
+	bag_p._finish_diorama_drag_out(Vector2(100, 300))
+	await tree.process_frame
+	check.call(not BagShop.is_curio_displayed(model.state, "brocade_tea_jar") and not bag_p.drag_ghost.active,
+		"bag_shop ui: dropping dragged-out curio outside Tokonoma removes it cleanly")
+	# Re-display brocade_tea_jar and verify reset_session() cleans transient bag state
+	bag_p.flip_slip.toggle_flip()
+	bag_p.reset_session()
+	check.call(bag_p.active_category == "all" and not bag_p.flip_slip.is_back and bag_p._sell_armed_key.is_empty(),
+		"bag_shop ui: reset_session clears flipped slip, category & transient state cleanly")
+	bag_p.finish_session_reset(model.snapshot())
+	var UiAudioScript = load("res://scripts/views/shared/ui_audio.gd")
+	var new_cues_ok := true
+	for cue in ["porcelain_tap", "silk_rustle", "sand_pour", "incense_ignite", "pouch_cinch", "lamp_wick"]:
+		if not (UiAudioScript.KNOWN_KINDS as Array).has(cue) or not (UiAudioScript.SHOP_VOLUME_DB as Dictionary).has(cue):
+			new_cues_ok = false
+	check.call(new_cues_ok, "bag_shop ui: all 6 new material/ritual procedural foley cues are registered cleanly")
+
 	# 6b. 远征符令挂札
 	ui._navigate("expedition")
 	check.call(ui.expedition.charm_prep_button != null and ui.expedition.charm_prep_button.visible,

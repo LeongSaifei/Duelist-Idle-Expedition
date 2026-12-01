@@ -11,7 +11,8 @@
 | [设计理念与视觉规范](design-principles.md) | 全局界面规则、子界面规范的适用范围、按钮角色与像素图标 |
 | [本阵设计与接口](camp-headquarters.md) | 活态庭院、五厅拟物室内（库房/主殿/招贤/茶亭/商铺）、器物按钮谱系、交互契约与模块接口 |
 | [锻造坊](forge-workshop.md) | 全幅和风铁匠锻造坊舞台、刀铭刃架、六系熔炉、工坊技艺、战备药油与源藏联动 |
-| [行囊与商铺](bag-and-shop.md) | 和风漆木桐箱百宝匣、560×350 商铺室内舞台、46 枚 32×32 像素物品图标（含 8 件四时风物）与铃子商铺体系 |
+| [行囊与商铺](bag-and-shop.md) | 俯视旅人案几行囊、560×350 商铺室内舞台、46 枚 32×32 像素物品图标（含 8 件四时风物）与铃子商铺体系 |
+| [行囊排版与设计规范](bag-immersion.md) | 俯视旅人案几 1120×700 网格预算、三大微缩实景舞台（床之间壁龛 / 织锦角带丝绦 / 案头静物）、字号与光影红线、统一接口契约 |
 | [场景编辑](scene-editing.md) | 场景入口、固定与动态节点、布局适配、替换素材 |
 | [居所设计与接口](roster-preparation.md) | 多楼层町家大厅、396px 单层胡桃木卷宗、书法木匾、天赋刻度条、统一 `Lv N` 规范与模块接口 |
 | [远征整备](expedition-preparation.md) | 行军绘卷、50 关长路线、关卡简报、编队与资源加载 |
@@ -36,7 +37,7 @@
 | 卡片颗粒、光照与柔和投影 | `scripts/views/shared/character_card.gd`、`assets/ui/materials/floating_card_*.gdshader` |
 | 居所多楼层室内大厅、契约与 2.5D 光影 | `scripts/contracts/residence_contract.gd`、`scripts/views/residence/residence_hall_stage.gd`、`residence_interior_art.gd`、`weapon_forge_art.gd`、`assets/residence/shaders/{residence_interior,residence_actor_lit,residence_actor_shadow}.gdshader` |
 | 锻造坊室内舞台、契约与四工位折帖 | `scripts/contracts/forge_contract.gd`、`scripts/models/forge_workshop.gd`、`scripts/views/forge/forge_{page,workshop_stage,interior_art,craft_buttons}.gd`、`assets/forge/shaders/forge_interior.gdshader`、`scenes/ui/pages/forge_page.tscn` |
-| 行囊、商铺与 46 枚像素物品图集 | `scripts/models/bag_shop.gd`、`scripts/views/shared/item_icons.gd`、`scripts/views/shop_bag/bag_page.gd`、`scripts/views/shop_bag/shop_{page,stage,interior_art}.gd`、`assets/shop/shaders/shop_interior.gdshader`、`assets/shop/`、`scenes/ui/pages/{bag,shop}_page.tscn` |
+| 行囊、商铺与 46 枚像素物品图集 | `scripts/models/bag_shop.gd`、`scripts/views/shared/item_icons.gd`、`scripts/views/shop_bag/bag_{page,desk_chrome,scene_dioramas}.gd`、`assets/bag/shaders/bag_desk.gdshader`、`scripts/views/shop_bag/shop_{page,stage,interior_art}.gd`、`assets/shop/shaders/shop_interior.gdshader`、`assets/shop/`、`scenes/ui/pages/{bag,shop}_page.tscn` |
 | 本阵庭院、专属器物按钮与五厅室内 | `scripts/views/camp/camp_management.gd`、`camp_craft_buttons.gd`、`camp_estate_backdrop.gd`、`camp_overview_art.gd`、`camp_storehouse_stage.gd`、`recruit_teahouse_stage.gd`、`camp_recruit_dossier.gd`、`camp_npc_panel.gd`、`camp_neighbor_dossier.gd`、`assets/camp/shaders/{camp_backdrop,camp_overview,storehouse_interior,recruit_teahouse,teahouse_actor_light}.gdshader` |
 | 角色展示台、远山与水岸 | `scripts/views/codex/codex_stage.gd`、`assets/ui/materials/portrait_stage_light.gdshader` |
 | 独立历书与案台设置 | `scripts/contracts/almanac_contract.gd`、`scripts/views/camp/almanac_*.gd`、`settings_desk_art.gd`、`settings_folio_art.gd`、`assets/almanac/shaders/almanac_book.gdshader`、`assets/settings/shaders/settings_desk.gdshader` |
