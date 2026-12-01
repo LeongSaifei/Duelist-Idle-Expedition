@@ -52,6 +52,8 @@ static func _apply_tint(host: Control) -> void:
 		if sprite.material is ShaderMaterial:
 			var flash  := clampf(float(host._flash.get(id, 0.0)) / FLASH_LIFE, 0.0, 1.0)
 			sprite.material.set_shader_parameter("hit_flash", flash if host._motion_enabled else flash * .35)
+			if flash > 0.0:
+				sprite.material.set_shader_parameter("hit_flash_color", host._impact_polish.flash_color_for(id))
 			var heat  = host._spell_remaining(host._spell_targets[id]) if host._spell_targets.has(id) else 0.0
 			if heat > 0.0:
 				var spell: Dictionary = host._spell_targets[id]
@@ -82,6 +84,18 @@ static func _apply_tint(host: Control) -> void:
 				sprite.set_meta("reaction_pose", pose)
 				sprite.material.set_shader_parameter("reaction_pose", pose)
 			host._actor_motion.apply_shader_motion(host, sprite, id, host._combat_units.get(id, {}))
+			var jitter: Vector2 = host._impact_polish.jitter_offset_for(host, id)
+			if not jitter.is_zero_approx():
+				var base_off: Vector2 = sprite.get_meta("base_offset", sprite.offset)
+				var inv_sc := Vector2(1.0 / maxf(0.01, absf(sprite.scale.x)), 1.0 / maxf(0.01, absf(sprite.scale.y)))
+				sprite.offset = base_off + jitter * inv_sc
+				sprite.set_meta("jitter_active", true)
+			elif sprite.get_meta("jitter_active", false):
+				sprite.remove_meta("jitter_active")
+				var base_off: Vector2 = sprite.get_meta("base_offset", sprite.offset)
+				var rec: Vector2 = host._recoil.get(id, Vector2.ZERO)
+				var inv_sc := Vector2(1.0 / maxf(0.01, absf(sprite.scale.x)), 1.0 / maxf(0.01, absf(sprite.scale.y)))
+				sprite.offset = base_off + (rec * inv_sc if host._motion_enabled and not rec.is_zero_approx() else Vector2.ZERO)
 			if not host._motion_enabled and not is_zero_approx(sprite.rotation):
 				sprite.rotation = 0.0
 
@@ -106,6 +120,7 @@ static func _sync_sprites(host: Control) -> void:
 			sprite.queue_free();sprite=null
 			for cache in [host._sprites,host._actions,host._tints,host._finished,host._combo,host._swing_seen,host._flash,host._fade,host._was_dead,host._attack_hold,host._figures,host._sprite_targets,host._board_targets,host._display_board_positions,host._health_trails]:cache.erase(id)
 			host._actor_motion.erase_unit(id)
+			host._impact_polish.erase_unit(id)
 		if sprite == null:
 			sprite = _make_sprite(host, unit)
 			if sprite == null:
@@ -134,6 +149,7 @@ static func _sync_sprites(host: Control) -> void:
 		host._attack_hold.erase(id)
 		host._figures.erase(id);host._sprite_targets.erase(id);host._board_targets.erase(id);host._display_board_positions.erase(id);host._health_trails.erase(id)
 		host._actor_motion.erase_unit(id)
+		host._impact_polish.erase_unit(id)
 
 
 static func _make_sprite(host: Control, unit: Dictionary) -> AnimatedSprite2D:
@@ -287,6 +303,7 @@ static func _play(host: Control, sprite: AnimatedSprite2D, id: String, unit: Dic
 			host._spawn_death_burst(unit)
 		host._was_dead[id] = true
 		host._actor_motion.erase_unit(id)
+		host._impact_polish.erase_unit(id)
 		_play_once(host, sprite, id, _first_animation(host, sprite, [&"death", &"fall", &"idle"]))
 		# 少数怪物（比如虚空法师）只有 attack/idle 两套动作，没有死亡帧。
 		# 让它原地淡出，总比死了还站着像活人强。

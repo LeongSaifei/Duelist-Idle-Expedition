@@ -369,6 +369,9 @@ static func _spawn_death_burst(host: Control, unit: Dictionary) -> void:
 			host._finisher_flash = 0.12 if is_boss else 0.07
 			if not host.snapshot.get("finished", false):
 				host._finisher_slowmo = 0.14
+			host._impact_polish.register_death(host, unit, pos, true)
+			return
+	host._impact_polish.register_death(host, unit, pos, false)
 
 
 static func projectile_pose(host: Control, projectile: Dictionary, position: Vector2, art: Dictionary, cell: Vector2, socket: Vector2) -> Dictionary:
@@ -730,6 +733,7 @@ static func _draw_combat_overlay(host: Control, canvas: CanvasItem) -> void:
 		_draw_projectiles(host, canvas,cell)
 	_draw_hits(host, canvas,cell)
 	_draw_impact_particles(host, canvas, cell)
+	host._impact_polish.draw_overlay_impacts(host, canvas, cell)
 	host._actor_motion.draw_overlay_layer(host, canvas, cell)
 	var placed: Array=[]
 	var units_with_bars: Array=[]

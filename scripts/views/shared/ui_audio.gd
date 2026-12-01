@@ -9,9 +9,9 @@ const ForgeFoley := preload("res://scripts/views/shared/forge_foley.gd")
 var _variant_index := {}
 const SAMPLE_RATE := 22050
 const BATTLE_REPORT_CUES := ["timeout_warning", "mutual_stamp", "timeout_drum", "wipe_drum", "battle_start", "battle_pause", "battle_resume", "taiko_war_drum", "blade_unsheathe", "gong_retreat"]
-const SPECIAL_IMPACTS := ["bolt_impact", "ice_impact", "ember_impact"]
+const SPECIAL_IMPACTS := ["bolt_impact", "ice_impact", "ember_impact", "parry_clang", "guard_block", "shell_deflect"]
 const LIGHT_IMPACTS := ["blade_hit", "arrow_hit", "armor_hit"]
-const HEAVY_IMPACTS := ["heavy_hit", "boss_impact"]
+const HEAVY_IMPACTS := ["heavy_hit", "boss_impact", "heavy_sub"]
 const CRITICAL_CUES := ["battle_start", "boss_windup", "ally_down", "boss_down", "timeout_warning", "wave_drum"]
 const SETTLEMENT_CUES := ["victory_stamp", "mutual_stamp", "timeout_drum", "wipe_drum", "defeat_drum"]
 const CUE_WINDOW_MS := 240
@@ -41,6 +41,10 @@ const KIND_COOLDOWN_MS := {
 	"blade_hit": 55,
 	"arrow_hit": 55,
 	"heavy_hit": 95,
+	"heavy_sub": 120,
+	"parry_clang": 85,
+	"guard_block": 85,
+	"shell_deflect": 85,
 	"fireball_boom": 130,
 	"unit_down": 110,
 	"wave_drum": 240,
@@ -266,7 +270,7 @@ const KNOWN_KINDS := [
 	"porcelain_tap", "silk_rustle", "sand_pour", "incense_ignite", "pouch_cinch", "lamp_wick",
 	"shop_pick", "shop_place", "shop_scale_tip", "shop_coin_cascade", "shop_bell_brush", "shop_wrap_cloth", "shop_shortage_knock",
 	"stair_up", "stair_down", "lantern_sway", "hearth_crackle", "blade_ring", "incense_chime",
-	"blade_hit", "heavy_hit", "arrow_hit", "fireball_boom",
+	"blade_hit", "heavy_hit", "heavy_sub", "parry_clang", "guard_block", "shell_deflect", "arrow_hit", "fireball_boom",
 	"unit_down", "wave_drum", "victory_stamp", "defeat_drum",
 	"taiko_war_drum", "hanko_stamp", "flask_cork", "clapper_pause",
 	"gong_warn", "gong_retreat", "hourglass_flip", "banner_flutter",
@@ -281,6 +285,8 @@ var _last_ordinary_release_by_side := {}
 var _battle_window: Array[int] = []
 var _background_window: Array[int] = []
 var _recent_impacts: Array[int] = []
+var _impact_combo := 0
+var _last_impact_ms := -10000
 var _mix_busy_until := 0
 var _claim_streak := 0
 var _last_claim_ms := -10000
@@ -382,6 +388,10 @@ static func _build_cue(kind: String) -> AudioStreamWAV:
 		"shop_bell_brush": return _build_shop_bell_brush()
 		"shop_wrap_cloth": return _build_shop_wrap_cloth()
 		"shop_shortage_knock": return _build_shop_shortage_knock()
+		"parry_clang": return _build_parry_clang()
+		"guard_block": return _build_guard_block()
+		"shell_deflect": return _build_shell_deflect()
+		"heavy_sub": return _build_heavy_sub()
 	return null
 
 func set_enabled(value: bool) -> void:
@@ -446,7 +456,7 @@ func play_forge(kind: String) -> void:
 
 
 func play_expedition(kind: String, volume_db: float, side := 0) -> bool:
-	var battle := kind in BATTLE_REPORT_CUES or kind in SPECIAL_IMPACTS or kind.begins_with("step_") or kind.begins_with("actor:") or kind in ["ground_puff", "boss_impact", "blade_sweep", "bow_release", "flame_cast", "armor_hit", "boss_windup", "ally_down", "boss_down", "blade_hit", "arrow_hit", "heavy_hit", "fireball_boom", "unit_down", "wave_drum", "victory_stamp", "defeat_drum"]
+	var battle := kind in BATTLE_REPORT_CUES or kind in SPECIAL_IMPACTS or kind.begins_with("step_") or kind.begins_with("actor:") or kind in ["ground_puff", "boss_impact", "blade_sweep", "bow_release", "flame_cast", "armor_hit", "boss_windup", "ally_down", "boss_down", "blade_hit", "arrow_hit", "heavy_hit", "heavy_sub", "fireball_boom", "unit_down", "wave_drum", "victory_stamp", "defeat_drum"]
 	return play(kind, volume_db, AudioService.BUS_SFX if battle else AudioService.BUS_UI, side)
 
 func play_domain(domain: StringName, kind: String) -> bool:
@@ -534,6 +544,8 @@ func _observe_impact(kind: String, now: int) -> void:
 		_recent_impacts.append(now)
 	if _recent_impacts.size() >= 4:
 		_mix_busy_until = now + 850
+	_impact_combo = mini(8, _impact_combo + 1) if (now - _last_impact_ms <= 2200) else 0
+	_last_impact_ms = now
 
 
 func _can_admit_battle(priority: int, now: int) -> bool:
@@ -646,6 +658,9 @@ func play(kind: String, volume_db := -16.0, bus := AudioService.BUS_UI, side := 
 		player.pitch_scale = randf_range(0.955, 1.045)
 	elif kind in ["shop_scale_tip", "shop_bell_brush", "lucky_bell"]:
 		player.pitch_scale = randf_range(0.985, 1.018)
+	elif sfx and (kind in LIGHT_IMPACTS or kind in SPECIAL_IMPACTS or kind in HEAVY_IMPACTS):
+		var tension := 1.0 + minf(0.055, float(_impact_combo) * 0.007)
+		player.pitch_scale = randf_range(0.975, 1.025) * (1.0 if kind == "heavy_sub" else tension)
 	else:
 		player.pitch_scale = randf_range(0.97, 1.03)
 	player.play()
@@ -1896,6 +1911,53 @@ static func _build_seal_dip() -> AudioStreamWAV:
 			stamp = (sin(TAU * freq * ts) * 0.72 + sin(TAU * 465.0 * ts) * exp(-ts * 140.0) * 0.24 + lp * exp(-ts * 420.0) * 0.22) * exp(-ts * 68.0) * minf(1.0, ts * 2000.0) * 0.48
 		buf[i] = clampf(clink + stamp, -1.0, 1.0)
 	return _make_wav(_smooth_edges(buf))
+
+## Crisp steel-on-steel parry deflect clang with bright Japanese blade overtones (195ms).
+static func _build_parry_clang() -> AudioStreamWAV:
+	var mix := PackedFloat32Array()
+	mix.resize(int(SAMPLE_RATE * 0.195))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4129
+	Foley.add_filtered_noise(mix, 0, 0.036, "hp", 3600.0, 1650.0, 1.4, 0.001, 110.0, 0.56, rng, 0.06)
+	Foley.add_sub_thump(mix, 0, 0.065, 290.0, 125.0, 0.34, 48.0)
+	Foley.add_modal_bank(mix, roundi(0.002 * Foley.RATE), 0.19, 1240.0, [1.0, 1.82, 2.94, 4.38], [0.54, 0.34, 0.22, 0.12], [18.0, 28.0, 44.0, 72.0], 0.58, -0.04)
+	return _make_wav(_smooth_edges(mix))
+
+
+## Solid iron-bound shield block thud with damped steel rim ring (170ms).
+static func _build_guard_block() -> AudioStreamWAV:
+	var mix := PackedFloat32Array()
+	mix.resize(int(SAMPLE_RATE * 0.170))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4231
+	Foley.add_sub_thump(mix, 0, 0.11, 185.0, 64.0, 0.68, 30.0)
+	Foley.add_filtered_noise(mix, 0, 0.045, "bp", 2200.0, 820.0, 1.3, 0.001, 88.0, 0.50, rng, 0.04)
+	Foley.add_modal_bank(mix, roundi(0.003 * Foley.RATE), 0.16, 690.0, [1.0, 1.56, 2.42, 3.68], [0.50, 0.30, 0.18, 0.10], [24.0, 38.0, 62.0, 96.0], 0.52, 0.04)
+	return _make_wav(_smooth_edges(mix))
+
+
+## Hard chitin / kinetic ward shield resonant bounce deflect (165ms).
+static func _build_shell_deflect() -> AudioStreamWAV:
+	var mix := PackedFloat32Array()
+	mix.resize(int(SAMPLE_RATE * 0.165))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4337
+	Foley.add_filtered_noise(mix, 0, 0.040, "hp", 3000.0, 1300.0, 1.5, 0.001, 95.0, 0.46, rng, 0.08)
+	Foley.add_modal_bank(mix, 0, 0.15, 980.0, [1.0, 2.18, 3.65], [0.52, 0.28, 0.14], [22.0, 40.0, 70.0], 0.54, -0.18)
+	Foley.add_sub_thump(mix, 0, 0.085, 225.0, 92.0, 0.44, 38.0)
+	return _make_wav(_smooth_edges(mix))
+
+
+## Clean low-end impact foundation layered under heavy/elemental strikes (155ms).
+static func _build_heavy_sub() -> AudioStreamWAV:
+	var mix := PackedFloat32Array()
+	mix.resize(int(SAMPLE_RATE * 0.155))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4441
+	Foley.add_sub_thump(mix, 0, 0.15, 142.0, 44.0, 0.72, 16.0)
+	Foley.add_filtered_noise(mix, 0, 0.055, "lp", 480.0, 160.0, 0.9, 0.002, 34.0, 0.36, rng)
+	return _make_wav(_smooth_edges(mix))
+
 
 ## Cache two subtle stereo positions on each source sample so eviction follows the mono sample.
 static func _side_sample(source: AudioStreamWAV, side: int) -> AudioStreamWAV:

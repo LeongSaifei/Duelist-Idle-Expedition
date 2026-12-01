@@ -2,6 +2,7 @@ shader_type canvas_item;
 render_mode unshaded;
 
 uniform float hit_flash : hint_range(0.0, 1.0) = 0.0;
+uniform vec4 hit_flash_color : source_color = vec4(1.0, .94, .82, 1.0);
 uniform vec4 spell_color : source_color = vec4(1., .65, .32, 1.);
 uniform float ember_rim : hint_range(0.0, 1.0) = 0.0;
 uniform vec2 impact_from = vec2(0.0);
@@ -99,5 +100,5 @@ void fragment() {
 	ink += min(reflected, vec3(.52)) * body;
 	// Preserve dark ink silhouette lines slightly during hit flash so strikes feel crisp, not washed out.
 	float flash_weight = hit_flash * (.16 + .76 * contact) * smoothstep(.03, .22, value + .12);
-	COLOR.rgb = mix(ink, vec3(1.0, .94, .82), flash_weight);
+	COLOR.rgb = mix(ink, hit_flash_color.rgb, flash_weight);
 }

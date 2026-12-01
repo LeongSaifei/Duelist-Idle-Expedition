@@ -114,18 +114,19 @@ func advance(host: Control, delta: float) -> void:
 
 ## Triggered on a fresh non-lethal hit against target `id`.
 ## Priority invariant: never interrupts dying, windup, or an active attack swing.
-func on_hit(host: Control, id: String, unit: Dictionary, heavy: bool, incoming: Vector2) -> void:
+## Returns the guard clip name ("block"/"parry"/"shield"/"shell_guard") if a guard triggered, else "".
+func on_hit(host: Control, id: String, unit: Dictionary, heavy: bool, incoming: Vector2) -> String:
 	if not host._motion_enabled:
-		return
+		return ""
 	if unit.is_empty() or float(unit.get("hp", 0.0)) <= 0.0 or String(unit.get("phase", "")) == "dead":
-		return
+		return ""
 	if host._was_dead.has(id) or host._attack_hold.has(id) or unit.has("windup_progress"):
-		return
+		return ""
 	if stagger_cooldown.has(id) or stagger_hold.has(id):
-		return
+		return ""
 	var sprite: AnimatedSprite2D = host._sprites.get(id)
 	if sprite == null or sprite.sprite_frames == null:
-		return
+		return ""
 	var visual := String(sprite.get_meta("visual", unit.get("visual", "")))
 	var frames := sprite.sprite_frames
 	var guard := MotionContract.guard_clip(visual, frames)
@@ -149,7 +150,7 @@ func on_hit(host: Control, id: String, unit: Dictionary, heavy: bool, incoming: 
 		host._actions[id] = guard
 		host._finished.erase(id)
 		sprite.play(guard)
-		return
+		return String(guard)
 	if hit != &"":
 		dash_hold.erase(id)
 		stagger_hold[id] = {"clip": hit, "remaining": HIT_HOLD_HEAVY if heavy else HIT_HOLD_LIGHT, "kind": "hit"}
@@ -157,6 +158,7 @@ func on_hit(host: Control, id: String, unit: Dictionary, heavy: bool, incoming: 
 		host._actions[id] = hit
 		host._finished.erase(id)
 		sprite.play(hit)
+	return ""
 
 
 ## Triggered on an attack release swing. Handles afterimage bursts and forged gear glints.
