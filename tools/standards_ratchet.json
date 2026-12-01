@@ -1,21 +1,14 @@
 {
-  "max_large_script_count": 8,
+  "max_large_script_count": 1,
   "large_scripts_max_lines": {
-    "scripts/battle_core/point_circle/terrain.gd": 3220,
-    "scripts/views/camp/almanac_art.gd": 2596,
-    "scripts/views/camp/almanac_page.gd": 2427,
-    "scripts/views/camp/camp_dock.gd": 2265,
-    "scripts/views/camp/camp_management.gd": 2045,
-    "scripts/views/camp/camp_villagers.gd": 2112,
-    "scripts/views/shared/game_view.gd": 2700,
-    "scripts/views/residence/residence_hall_stage.gd": 2728
+    "scripts/views/shared/game_view.gd": 2293
   },
   "core_hubs_max_lines": {
-    "scripts/models/game_model.gd": 639,
-    "scripts/views/shared/game_view.gd": 2700,
-    "scripts/views/camp/camp_villagers.gd": 2112,
-    "scripts/views/camp/camp_management.gd": 2045
+    "scripts/models/game_model.gd": 610,
+    "scripts/views/shared/game_view.gd": 2293,
+    "scripts/views/camp/camp_villagers.gd": 1522,
+    "scripts/views/camp/camp_management.gd": 1972
   },
-  "views_stylebox_flat_new_max": 120,
-  "views_bare_create_tween_max": 99
+  "views_stylebox_flat_new_max": 14,
+  "views_bare_create_tween_max": 2
 }

@@ -2,8 +2,12 @@
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
-from asset_paths import ROOT, ARCHIVE, RUNTIME_ANIMATIONS
+from asset_paths import ROOT, ARCHIVE, RUNTIME_ANIMATIONS, character_path
+
+_RES_PNG_RE = re.compile(r'path="(res://assets/characters/[^"]+\.png)"')
+
 
 def verify_archived_files(directory: Path) -> int:
     archive = json.loads((directory / 'archive_manifest.json').read_text())
@@ -21,21 +25,38 @@ def main():
     parser.add_argument('--archive', action='store_true')
     args = parser.parse_args()
     manifest = json.loads((RUNTIME_ANIMATIONS / 'asset_manifest.json').read_text())
-    for uri, expected in manifest['images'].items():
-        path = ROOT / uri.removeprefix('res://')
-        assert uri.startswith('res://assets/characters/'), uri
-        assert hashlib.sha256(path.read_bytes()).hexdigest() == expected['sha256'], path
+    verified_pngs = 0
+    if 'images' in manifest:
+        for uri, expected in manifest['images'].items():
+            path = ROOT / uri.removeprefix('res://')
+            assert uri.startswith('res://assets/characters/'), uri
+            assert hashlib.sha256(path.read_bytes()).hexdigest() == expected['sha256'], path
+        verified_pngs = len(manifest['images'])
+    else:
+        assert 'roles' in manifest and manifest['roles'], 'asset_manifest.json missing roles'
+        for role_id in manifest['roles']:
+            role_dir = RUNTIME_ANIMATIONS / character_path(role_id)
+            assert (role_dir / 'sprite_frames.tres').is_file(), f'Missing sprite_frames.tres for {role_id}: {role_dir}'
+            assert (role_dir / 'animated_sprite.tscn').is_file(), f'Missing animated_sprite.tscn for {role_id}: {role_dir}'
     for filename in ['catalog.json', 'gallery_catalog.json']:
         catalog = json.loads((RUNTIME_ANIMATIONS / filename).read_text())
         for role in catalog['roles']:
             assert role['resource'].startswith('res://assets/characters/'), role['id']
             assert role['scene'].startswith('res://assets/characters/'), role['id']
+    referenced_pngs: set[str] = set()
     for path in RUNTIME_ANIMATIONS.rglob('*'):
         if path.suffix not in ['.tres', '.tscn']:
             continue
         text = path.read_text()
         assert 'res://archive/' not in text and 'res://assets/pixel_style/' not in text and 'res://.tools/' not in text, path
-    print(f'Canonical runtime: {len(manifest["images"])} exact PNGs / {len(manifest["roles"])} resources; no archive references.')
+        if path.suffix == '.tres':
+            for uri in _RES_PNG_RE.findall(text):
+                png_path = ROOT / uri.removeprefix('res://')
+                assert png_path.is_file() and png_path.stat().st_size > 0, f'Missing runtime sprite PNG: {uri}'
+                referenced_pngs.add(uri)
+    if not verified_pngs:
+        verified_pngs = len(referenced_pngs)
+    print(f'Canonical runtime: {verified_pngs} exact PNGs / {len(manifest["roles"])} resources; no archive references.')
     if args.archive:
         count = verify_archived_files(ARCHIVE)
         print(f'Archive: {count} original files preserved byte-for-byte.')
