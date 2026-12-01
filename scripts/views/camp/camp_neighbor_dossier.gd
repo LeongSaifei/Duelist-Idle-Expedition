@@ -83,6 +83,10 @@ var _keepsake_btn: ArtifactBtn
 var _date_btn: ArtifactBtn
 var _marry_btn: ArtifactBtn
 var _spouse_gift_btn: ArtifactBtn
+var _birthday_btn: ArtifactBtn
+var _story_btn: ArtifactBtn
+var _divorce_btn: Button
+var _divorce_armed := false
 var _codex_btn: ArtifactBtn
 var _hover_overlay: Control
 
@@ -202,15 +206,45 @@ func _ready() -> void:
 	_bond_rank_sub.add_theme_color_override("font_color", MUTED)
 	rank_col.add_child(_bond_rank_sub)
 
-	# Quiet bottom warmth stamp on the washi calling card
+	# Quiet bottom warmth stamp + conditional spouse two-step divorce micro-button on the washi calling card
+	var footer_row := HBoxContainer.new()
+	footer_row.add_theme_constant_override("separation", 4)
+	footer_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card_v.add_child(footer_row)
+
 	_footer_hint = Label.new()
 	_footer_hint.name = "FooterHint"
+	_footer_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_footer_hint.clip_text = true
 	_footer_hint.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	Typography.apply(_footer_hint, &"caption")
 	_footer_hint.add_theme_font_size_override("font_size", 10)
 	_footer_hint.add_theme_color_override("font_color", Color("85725c"))
-	card_v.add_child(_footer_hint)
+	footer_row.add_child(_footer_hint)
+
+	_divorce_btn = Button.new()
+	_divorce_btn.name = "DivorceAction"
+	_divorce_btn.flat = true
+	_divorce_btn.visible = false
+	_divorce_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	UI.set_copy(_divorce_btn, "解缘")
+	Typography.apply(_divorce_btn, &"caption")
+	_divorce_btn.add_theme_font_size_override("font_size", 10)
+	_divorce_btn.add_theme_color_override("font_color", Color("9c6a5c"))
+	_divorce_btn.add_theme_color_override("font_hover_color", SEAL)
+	_divorce_btn.pressed.connect(func():
+		if current_id.is_empty():
+			return
+		if not _divorce_armed:
+			_divorce_armed = true
+			UI.set_copy(_divorce_btn, "确认解缘")
+			_divorce_btn.add_theme_color_override("font_color", SEAL)
+			return
+		_divorce_armed = false
+		UI.set_copy(_divorce_btn, "解缘")
+		_divorce_btn.add_theme_color_override("font_color", Color("9c6a5c"))
+		interact_requested.emit(current_id, "divorce"))
+	footer_row.add_child(_divorce_btn)
 
 	# 2b. Miniature 3D Stab-Bound Codex Booklet resting right beside the Washi Calling Card (0-cost -> no slip!)
 	_codex_btn = ArtifactBtn.new()
@@ -361,6 +395,22 @@ func _ready() -> void:
 	_spouse_gift_btn.hide()
 	_artifact_tray.add_child(_spouse_gift_btn)
 
+	_birthday_btn = _make_artifact_slot("BirthdayAction", Vector2(78, 108))
+	_birthday_btn.pressed.connect(func():
+		if not current_id.is_empty():
+			_birthday_btn.trigger_pulse()
+			interact_requested.emit(current_id, "birthday"))
+	_birthday_btn.hide()
+	_artifact_tray.add_child(_birthday_btn)
+
+	_story_btn = _make_artifact_slot("StoryAction", Vector2(78, 108))
+	_story_btn.pressed.connect(func():
+		if not current_id.is_empty():
+			_story_btn.trigger_pulse()
+			interact_requested.emit(current_id, "story_open"))
+	_story_btn.hide()
+	_artifact_tray.add_child(_story_btn)
+
 	# 4. Tea-Spirit 6 celadon beads hover hotspot inlaid along the top-right walnut rim (no redundant × close pin!)
 	_beads_hit = Control.new()
 	_beads_hit.name = "TeaSpiritBeads"
@@ -399,7 +449,7 @@ func _make_artifact_slot(node_name: String, min_sz: Vector2) -> ArtifactBtn:
 
 
 func _all_tray_buttons() -> Array[ArtifactBtn]:
-	return [_festival_btn, _greet_btn, _play_btn, _gift_btn, _bag_gift_btn, _stroll_btn, _favor_btn, _moment_btn, _toast_btn, _lesson_btn, _rumor_btn, _charm_btn, _keepsake_btn, _date_btn, _marry_btn, _spouse_gift_btn]
+	return [_birthday_btn, _festival_btn, _story_btn, _greet_btn, _play_btn, _gift_btn, _bag_gift_btn, _stroll_btn, _favor_btn, _moment_btn, _toast_btn, _lesson_btn, _rumor_btn, _charm_btn, _keepsake_btn, _date_btn, _marry_btn, _spouse_gift_btn]
 
 
 func _layout_table_zones() -> void:
@@ -458,6 +508,11 @@ func _costs_affordable(costs: Array) -> bool:
 
 
 func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_daylight := Vector3.ZERO) -> void:
+	if current_id != npc_id:
+		_divorce_armed = false
+		if _divorce_btn != null:
+			UI.set_copy(_divorce_btn, "解缘")
+			_divorce_btn.add_theme_color_override("font_color", Color("9c6a5c"))
 	current_id = npc_id
 	_last_snapshot = full_snapshot
 	_last_env = env.duplicate()
@@ -486,10 +541,17 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 	_bond_rank_sub.hide()
 	_seals_canvas.queue_redraw()
 
-	# Hide optional extra slots before curating (including festival/stroll/bag_gift/romance/marriage/spouse buttons!)
-	for b in [_festival_btn, _bag_gift_btn, _stroll_btn, _favor_btn, _moment_btn, _toast_btn, _lesson_btn, _rumor_btn, _charm_btn, _keepsake_btn, _date_btn, _marry_btn, _spouse_gift_btn]:
+	# Hide optional extra slots before curating (including birthday/story/festival/stroll/bag_gift/romance/marriage/spouse buttons!)
+	for b in [_birthday_btn, _story_btn, _festival_btn, _bag_gift_btn, _stroll_btn, _favor_btn, _moment_btn, _toast_btn, _lesson_btn, _rumor_btn, _charm_btn, _keepsake_btn, _date_btn, _marry_btn, _spouse_gift_btn]:
 		b.hide()
 	_festival_occ = ""
+	if _divorce_btn != null:
+		var sp_now := bool(info.get("is_spouse", false))
+		_divorce_btn.visible = sp_now
+		if not sp_now:
+			_divorce_armed = false
+			UI.set_copy(_divorce_btn, "解缘")
+			_divorce_btn.add_theme_color_override("font_color", Color("9c6a5c"))
 
 	var sched := CampNpcs.current_schedule_for(npc_id, env, new_daylight)
 	var asleep := bool(sched.get("sleeping", false)) and not bool(info.get("woken_today", false))
@@ -544,6 +606,21 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 				"furoshiki_bundle", String(gift_ui.caption), "", GOLD_HI if wish_pending else WARM_SUB, String(gift_ui.detail),
 				"wish" if wish_pending else "normal", UIIcons.texture_at(wish_icon_key, 18), gift_costs, "", gift_ui.get("reward_amounts", {})
 			)
+
+		# 0a. Birthday Celebration Artifact (0 Tea Spirit, guaranteed signature trinket on NPC's camp-calendar birthday!)
+		if bool(info.get("is_birthday_today", false)):
+			var bdone := bool(info.get("birthday_done_today", false))
+			var bui := CampNpcs.action_plain_ui(npc_id, "birthday", full_snapshot, "veranda", env)
+			_birthday_btn.show()
+			_birthday_btn.disabled = bdone
+			_birthday_btn.configure_artifact("birthday_mochi", String(bui.caption), "", MUTED if bdone else Color("ffb4c4"), String(bui.detail), "disabled" if bdone else "normal", null, [], "", bui.get("reward_amounts", {}))
+
+		# 0b. 3-Act Personal Story Arc Artifact (0 Tea Spirit, opens Dual-Fold Washi Story Folio!)
+		if bool(info.get("story_available", false)):
+			var sui := CampNpcs.action_plain_ui(npc_id, "story", full_snapshot, "veranda", env)
+			_story_btn.show()
+			_story_btn.disabled = false
+			_story_btn.configure_artifact("story_scroll", String(sui.caption), "", GOLD_HI, String(sui.detail), "normal", null, [])
 
 		# 0. Dedicated Festival-Exclusive Interaction Button (ALWAYS visible during any of the 12 festivals, 0 Tea Spirit!)
 		_festival_occ = CampNpcs.active_festival_id(env, full_snapshot)

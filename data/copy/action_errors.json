@@ -112,5 +112,9 @@
 	"npc.festival_inactive": "今日暂无进行中的节庆活动",
 	"npc.festival_used": "今天已与这位邻里共庆节庆",
 	"npc.stroll_bond": "[[term:BOND_LABEL]]达到“[[term:BOND_TITLES/1]]”后可邀约同游",
-	"npc.stroll_used": "今天已与这位邻里结伴同游过"
+	"npc.stroll_used": "今天已与这位邻里结伴同游过",
+	"npc.birthday_inactive": "今日并非这位邻里的营历生辰日",
+	"npc.birthday_used": "今天已向这位邻里道过生辰贺喜",
+	"npc.story_unavailable": "当前尚未解锁新的羁绊小传章节",
+	"npc.story_choice_invalid": "请选择有效的倾听回应"
 }

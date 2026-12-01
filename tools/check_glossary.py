@@ -93,7 +93,7 @@ def scan_scenes(retired: dict[str, str]) -> list[str]:
 def scan_data(retired: dict[str, str]) -> list[str]:
     violations: list[str] = []
     data_root = ROOT / "data"
-    names = ("characters.json", "camp_npcs.json", "occasions.json", "bag_shop.json", "game_balance.json", "forge_workshop.json", "expedition/campaign.json")
+    names = ("characters.json", "camp_npcs.json", "camp_npc_stories.json", "occasions.json", "bag_shop.json", "game_balance.json", "forge_workshop.json", "expedition/campaign.json")
     from copy_terms import DESCRIPTION_FIELDS, resolve, supports_copy
 
     terms = read_terms(ROOT)

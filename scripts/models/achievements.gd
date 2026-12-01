@@ -213,6 +213,7 @@ static var _tests := {
 	"solstice_battle": _test_solstice_battle,
 	"spell_battle": _test_spell_battle,
 	"npc_pet_whisperer": _test_npc_pet_whisperer,
+	"npc_married": _test_npc_married,
 }
 
 
@@ -582,6 +583,11 @@ static var _counts := {
 	"forge_oil_wins": _count_forge_oil_wins,
 	"npc_tea_parties": _count_npc_tea_parties,
 	"npc_favors_done": _count_npc_favors_done,
+	"npc_trinkets": _count_npc_trinkets,
+	"npc_festivals_celebrated": _count_npc_festivals_celebrated,
+	"npc_strolls": _count_npc_strolls,
+	"npc_story_arcs": _count_npc_story_arcs,
+	"npc_dilemmas_seen": _count_npc_dilemmas_seen,
 	"any_level": _count_any_level,
 	"any_gear": _count_any_gear,
 	"all_level": _count_all_level,
@@ -683,6 +689,34 @@ static func _count_npc_tea_parties(state: Dictionary, _ctx: Dictionary) -> int:
 
 static func _count_npc_favors_done(state: Dictionary, _ctx: Dictionary) -> int:
 	return CampNpcs.favors_completed_count(state)
+
+
+static func _count_npc_trinkets(state: Dictionary, _ctx: Dictionary) -> int:
+	return CampNpcs.Trinkets.discovered_count(state)
+
+
+static func _count_npc_festivals_celebrated(state: Dictionary, _ctx: Dictionary) -> int:
+	return CampNpcs.festivals_celebrated_count(state)
+
+
+static func _count_npc_strolls(state: Dictionary, _ctx: Dictionary) -> int:
+	return CampNpcs.strolled_npc_count(state)
+
+
+static func _count_npc_story_arcs(state: Dictionary, _ctx: Dictionary) -> int:
+	return CampNpcs.story_arcs_completed_count(state)
+
+
+static func _count_npc_dilemmas_seen(state: Dictionary, _ctx: Dictionary) -> int:
+	var raw: Variant = state.get("npc_bonds", null)
+	if not (raw is Dictionary):
+		return 0
+	var arr: Variant = (raw as Dictionary).get("seen_pairs", null)
+	return (arr as Array).size() if arr is Array else 0
+
+
+static func _test_npc_married(state: Dictionary, _ctx: Dictionary) -> bool:
+	return not CampNpcs.Romance.spouse_id(state).is_empty()
 
 
 static func _count_any_level(state: Dictionary, _ctx: Dictionary) -> int:

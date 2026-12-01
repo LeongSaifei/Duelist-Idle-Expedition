@@ -197,6 +197,21 @@ static func availability(model: RefCounted, action: String, raw_id: String) -> D
 						code = &"npc.stroll_used"
 					elif tea_rem < 1:
 						code = &"npc.tea_exhausted"
+				elif verb == "birthday":
+					var row := CampNpcs.entry_row(state, id)
+					if not CampNpcs.Stories.is_birthday(id, cur_day):
+						code = &"npc.birthday_inactive"
+					elif int(row.get("birthday_day", 0)) == cur_day:
+						code = &"npc.birthday_used"
+				elif verb == "story":
+					var row := CampNpcs.entry_row(state, id)
+					var lvl := CampNpcs.bond_level_for(int(row.get("bond", 0)))
+					if not CampNpcs.Stories.can_advance_story(state, id, lvl):
+						code = &"npc.story_unavailable"
+					elif raw_verb.contains(":"):
+						var cstr := raw_verb.get_slice(":", 1)
+						if not cstr.is_valid_int() or int(cstr) < 0 or int(cstr) > 2:
+							code = &"npc.story_choice_invalid"
 				else:
 					code = &"npc.interaction_unsupported"
 		"npc_welcome_ack":

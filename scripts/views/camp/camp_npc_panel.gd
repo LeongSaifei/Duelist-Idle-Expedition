@@ -105,11 +105,6 @@ func _ready() -> void:
 	dossier.name = "NeighborDossier"
 	dossier.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dossier.interact_requested.connect(func(npc_id: String, verb: String):
-		if verb == "date_open":
-			if date_tray != null:
-				sound_requested.emit("paper")
-				date_tray.open_for(npc_id)
-			return
 		interact_requested.emit(npc_id, verb))
 	dossier.codex_jump_requested.connect(func(npc_id: String):
 		sound_requested.emit("wood")
@@ -280,10 +275,6 @@ func apply_interaction_feedback(result: Dictionary) -> void:
 		sound_requested.emit("tea_served")
 		return
 	var npc_id := String(result.get("npc_id", selected_npc_id))
-	if bool(result.get("married_now", false)) and wedding_ceremony != null:
-		var bsum := String(_snapshot.get("camp_npcs", {}).get("spouse_bonus_summary", ""))
-		wedding_ceremony.begin_wedding(npc_id, bsum)
-		sound_requested.emit("chime")
 	var delta := int(result.get("bond_delta", 0))
 	var leveled := bool(result.get("leveled_up", false))
 	var wish_hit := bool(result.get("wish_hit", false))

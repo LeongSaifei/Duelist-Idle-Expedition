@@ -34,6 +34,8 @@ const VERB_DIVORCE := "divorce"
 const VERB_SPOUSE_GIFT := "spouse_gift"
 const VERB_FESTIVAL := "festival"
 const VERB_STROLL := "stroll"
+const VERB_BIRTHDAY := "birthday"
+const VERB_STORY := "story"
 const VALID_VERBS := [
 	VERB_GREET,
 	VERB_PLAY,
@@ -55,6 +57,8 @@ const VALID_VERBS := [
 	VERB_SPOUSE_GIFT,
 	VERB_FESTIVAL,
 	VERB_STROLL,
+	VERB_BIRTHDAY,
+	VERB_STORY,
 ]
 
 ## 9 interactive camp venues (6 live strolling buildings + 3-wing panoramic veranda + forge & shop stations).
@@ -95,6 +99,8 @@ const VALID_ARTIFACTS := [
 	"spouse_box",
 	"festival_lantern",
 	"stroll_parasol",
+	"birthday_mochi",
+	"story_scroll",
 ]
 
 ## Roster scale, faction groups, unlock camp tiers & keepsake limits.
@@ -137,6 +143,12 @@ const SNAPSHOT_KEYS := [
 	"total",
 	"max_bond_level",
 	"total_interactions",
+	"spouse_id",
+	"spouse_name",
+	"spouse_bonus_summary",
+	"birthday_ids",
+	"trinket_discovered",
+	"trinket_total",
 ]
 
 ## Required per-NPC keys inside `snapshot().camp_npcs.items[i]` / `by_id[npc_id]`.
@@ -165,6 +177,16 @@ const NPC_ROW_KEYS := [
 	"played_today",
 	"favor_done_today",
 	"venue_done_today",
+	"romanceable",
+	"romance",
+	"is_spouse",
+	"stroll_done_today",
+	"festival_done_today",
+	"is_birthday_today",
+	"birthday_done_today",
+	"story_stage",
+	"story_total",
+	"story_available",
 ]
 
 ## Required keys of `snapshot().camp_npcs.keepsake_bonuses`.
@@ -202,6 +224,18 @@ static func format_moment_verb(moment_key: String) -> String:
 
 static func format_dilemma_verb(pair_id: String, side: String) -> String:
 	return "%s:%s:%s" % [VERB_DILEMMA, pair_id, side]
+
+
+static func format_festival_verb(occasion_id: String) -> String:
+	return "%s:%s" % [VERB_FESTIVAL, occasion_id]
+
+
+static func format_date_verb(choice_idx: int) -> String:
+	return "%s:%d" % [VERB_DATE, choice_idx]
+
+
+static func format_story_verb(choice_idx: int) -> String:
+	return "%s:%d" % [VERB_STORY, choice_idx]
 
 
 static func is_valid_action(action: String) -> bool:

@@ -409,6 +409,14 @@
       64
     ]
   },
+  "achievements/npc_festival_spirit": {
+    "owner": "achievements/npc_festival_spirit.png",
+    "image": "achievements/npc_festival_spirit.png",
+    "sizes": [
+      50,
+      64
+    ]
+  },
   "achievements/npc_first_greet": {
     "owner": "achievements/npc_first_greet.png",
     "image": "achievements/npc_first_greet.png",
@@ -425,9 +433,49 @@
       64
     ]
   },
+  "achievements/npc_peacemaker": {
+    "owner": "achievements/npc_peacemaker.png",
+    "image": "achievements/npc_peacemaker.png",
+    "sizes": [
+      50,
+      64
+    ]
+  },
   "achievements/npc_pet_whisperer": {
     "owner": "achievements/npc_pet_whisperer.png",
     "image": "achievements/npc_pet_whisperer.png",
+    "sizes": [
+      50,
+      64
+    ]
+  },
+  "achievements/npc_red_thread": {
+    "owner": "achievements/npc_red_thread.png",
+    "image": "achievements/npc_red_thread.png",
+    "sizes": [
+      50,
+      64
+    ]
+  },
+  "achievements/npc_story_keeper": {
+    "owner": "achievements/npc_story_keeper.png",
+    "image": "achievements/npc_story_keeper.png",
+    "sizes": [
+      50,
+      64
+    ]
+  },
+  "achievements/npc_stroll_buddy": {
+    "owner": "achievements/npc_stroll_buddy.png",
+    "image": "achievements/npc_stroll_buddy.png",
+    "sizes": [
+      50,
+      64
+    ]
+  },
+  "achievements/npc_trinket_collector": {
+    "owner": "achievements/npc_trinket_collector.png",
+    "image": "achievements/npc_trinket_collector.png",
     "sizes": [
       50,
       64

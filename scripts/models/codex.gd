@@ -381,8 +381,8 @@ static func snapshot(state: Dictionary, claim_reason: Callable = Callable()) -> 
 	var neighbors_out := {}
 	var neighbors_met := 0
 	var camp_lvl := int(state.get("camp", 1))
-	var bonds_block := CampNpcs.ensure_state(state)
-	var bond_entries: Dictionary = bonds_block.entries
+	var raw_bonds: Variant = state.get("npc_bonds", null)
+	var bond_entries: Dictionary = (raw_bonds as Dictionary).get("entries", {}) if raw_bonds is Dictionary and (raw_bonds as Dictionary).get("entries") is Dictionary else {}
 	var ks_owned := CampNpcs.Keepsakes.owned_ids(state)
 	var cur_spouse_id := CampNpcs.Romance.spouse_id(state)
 	var spouse_sum := CampNpcs.Romance.spouse_bonus_summary(state) if not cur_spouse_id.is_empty() else ""
@@ -426,6 +426,12 @@ static func snapshot(state: Dictionary, claim_reason: Callable = Callable()) -> 
 			"romance_title": CampNpcs.Romance.romance_title(rom_val, is_sp) if rom_ok else "",
 			"is_spouse": is_sp,
 			"spouse_bonus_summary": spouse_sum if is_sp else "",
+			"birthday_label": CampNpcs.Stories.birthday_label(id),
+			"story_stage": CampNpcs.Stories.current_story_stage(state, id),
+			"story_total": CampNpcs.Stories.story_act_count(id),
+			"story_arc_title": String(CampNpcs.Stories.story_arc_of(id).get("arc_title", "")),
+			"story_epilogue_title": CampNpcs.Stories.epilogue_title_of(state, id),
+			"story_chronicles": CampNpcs.Stories.unlocked_chronicles(state, id),
 		}
 	var milestones := _milestone_rows(state, codex.claimed_milestones, {
 		"monsters_defeated": monsters_defeated, "humans_recruited": humans_recruited, "neighbors_met": neighbors_met,

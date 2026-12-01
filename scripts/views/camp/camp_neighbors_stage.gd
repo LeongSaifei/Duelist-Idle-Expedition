@@ -822,7 +822,30 @@ func _draw_front_overlay() -> void:
 
 		# Daily Wish & Favor whispers ONLY when the Lacquer Tea Table is closed (zero red unmet dots or yellow + clutter!)
 		if not drawer_open and not _has_bubble_for(id):
-			if bool(info.get("wish_pending", false)):
+			var occ_now := CampNpcs.active_festival_id(env_context)
+			if bool(info.get("is_birthday_today", false)) and not bool(info.get("birthday_done_today", false)):
+				var mx := roundf(foot.x + 14.0)
+				var my := roundf(head_y - 4.0 + bob * 0.6)
+				ov.draw_circle(Vector2(mx, my), 4.5, Color("f58fa4", 0.94))
+				ov.draw_circle(Vector2(mx, my), 1.8, Color("fae294"))
+			elif bool(info.get("is_spouse", false)):
+				var sx := roundf(foot.x + 14.0)
+				var sy := roundf(head_y - 4.0 + bob * 0.5)
+				ov.draw_circle(Vector2(sx - 2.0, sy), 2.6, Color("c9382e", 0.94))
+				ov.draw_circle(Vector2(sx + 2.0, sy), 2.6, Color("c9382e", 0.94))
+				ov.draw_circle(Vector2(sx, sy), 1.5, Color("fae294"))
+			elif not occ_now.is_empty() and not bool(info.get("festival_done_today", false)):
+				var lx := roundf(foot.x + 14.0)
+				var ly := roundf(head_y - 4.0 + bob * 0.6)
+				ov.draw_circle(Vector2(lx, ly), 5.0, Color("f5ba58", 0.25))
+				ov.draw_rect(Rect2(lx - 2.5, ly - 3.5, 5.0, 7.0), Color("d94e34", 0.94))
+				ov.draw_rect(Rect2(lx - 1.0, ly - 1.5, 2.0, 3.0), Color("fff0b8"))
+			elif bool(info.get("story_available", false)):
+				var rx := roundf(foot.x + 14.0)
+				var ry := roundf(head_y - 4.0 + bob * 0.5)
+				ov.draw_rect(Rect2(rx - 3.0, ry - 2.5, 6.0, 5.0), Color("e8c468", 0.92))
+				ov.draw_rect(Rect2(rx - 1.0, ry - 1.0, 2.0, 2.0), Color("b83c2c"))
+			elif bool(info.get("wish_pending", false)):
 				var bw := 22.0
 				var bh := 20.0
 				var bx := roundf(foot.x + 12.0)

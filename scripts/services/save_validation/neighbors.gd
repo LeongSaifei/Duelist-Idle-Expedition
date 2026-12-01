@@ -69,6 +69,10 @@ static func validate_bonds(source: Variant, camp_lvl := 1) -> Dictionary:
 			return {}
 		if not Format.whole(row.get("stroll_day", 0), 0, 10000000) or not Format.whole(row.get("festival_day", 0), 0, 10000000):
 			return {}
+		if not Format.whole(row.get("birthday_day", 0), 0, 10000000):
+			return {}
+		if not Format.whole(row.get("story_stage", 0), 0, maxi(0, CampNpcs.Stories.story_act_count(String(key)))):
+			return {}
 		var flast: Variant = row.get("festival_last", "")
 		if not flast is String or String(flast).length() > 24 or (not String(flast).is_empty() and not CampNpcs.Festivals.is_known_festival(String(flast))):
 			return {}
@@ -104,6 +108,8 @@ static func validate_bonds(source: Variant, camp_lvl := 1) -> Dictionary:
 			"stroll_day": int(row.get("stroll_day", 0)),
 			"festival_day": int(row.get("festival_day", 0)),
 			"festival_last": String(flast),
+			"birthday_day": int(row.get("birthday_day", 0)),
+			"story_stage": int(row.get("story_stage", 0)),
 		}
 	if not Format.whole(source.get("tea_party_day", 0), 0, 10000000) or not Format.whole(source.get("tea_parties", 0), 0, 1000000) or not Format.whole(source.get("favors_done", 0), 0, 1000000) or not Format.whole(source.get("venue_visits", 0), 0, 1000000):
 		return {}
@@ -184,6 +190,24 @@ static func validate_bonds(source: Variant, camp_lvl := 1) -> Dictionary:
 		return {}
 	if not Format.whole(source.get("festival_item_day", 0), 0, 10000000):
 		return {}
+	var fcel_clean: Array = []
+	var fcel_raw: Variant = source.get("festivals_celebrated", [])
+	if not fcel_raw is Array or (fcel_raw as Array).size() > 32:
+		return {}
+	for fid in fcel_raw:
+		if not fid is String or not CampNpcs.Festivals.is_known_festival(String(fid)):
+			return {}
+		if not fcel_clean.has(String(fid)):
+			fcel_clean.append(String(fid))
+	var st_clean: Array = []
+	var st_raw: Variant = source.get("strolled_npcs", [])
+	if not st_raw is Array or (st_raw as Array).size() > 64:
+		return {}
+	for sid in st_raw:
+		if not sid is String or not CampNpcs.is_known(String(sid)):
+			return {}
+		if not st_clean.has(String(sid)):
+			st_clean.append(String(sid))
 	return {
 		"entries": entries,
 		"daily_tokens_day": int(source.get("daily_tokens_day", 1)),
@@ -212,4 +236,6 @@ static func validate_bonds(source: Variant, camp_lvl := 1) -> Dictionary:
 		"romance_dates": int(source.get("romance_dates", 0)),
 		"trinkets_received": int(source.get("trinkets_received", 0)),
 		"festival_item_day": int(source.get("festival_item_day", 0)),
+		"festivals_celebrated": fcel_clean,
+		"strolled_npcs": st_clean,
 	}

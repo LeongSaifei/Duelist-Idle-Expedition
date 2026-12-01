@@ -135,7 +135,7 @@
 | 1 | `defeated` | `ExpeditionController` 转发队伍战斗快照变化，按 `TeamStatus.kind()` 统计战败队伍 |
 | 2 | `achievements` | `achievements.pending_count`，由 `Achievements.build_snapshot()` 投影未领取奖励 |
 | 3 | `expansion` | `camp.action.available`，由 `GameModel.availability("camp")` 按扩建条件计算 |
-| 4 | `neighbors` | `camp_npcs.has_attention`，由 `CampNpcs.snapshot()` 汇总可拜访、心愿、委托等邻里状态 |
+| 4 | `neighbors` | `camp_npcs.has_attention`，由 `CampNpcs.snapshot()` 汇总可拜访、生辰、伴侣手作、佳节、心愿、委托与小传状态，按「生辰 > 伴侣手作 > 佳节待庆 > 邻里待访」动态呈现文案 |
 | 5 | `metals` | `metals` 与 `metal_cap`，由营地生产及库存动作维护，快照提供现量与上限 |
 | 6 | `caravan` | `camp_hub.caravan_active` 与 `caravan_offers[].bought`，由 `CampHub.snapshot()` 提供行商营业和购买状态 |
 | 7 | `bag` | `bag.unseen_count`，由 `BagShop.snapshot_bag()` 汇总新物，查看后由行囊动作更新 |
@@ -212,11 +212,11 @@
 
 ## 营地邻里与挚友信物契约与接口
 
-营地邻里系统的动作名、20 项互动动词、9 处场所（含商铺与锻造坊）、三进茶亭、19 件非矩形实体器物与 `snapshot().camp_npcs` 快照结构校验统一收口于 `scripts/contracts/camp_npc_contract.gd`（唯一契约真相源）；完整 36 位邻里名录、作息矩阵、22 对社交抉择、54 件小物/节庆物品、21 位适龄情缘、36 件满级信物与存档规范见 [营地邻里、活态小人与挚友信物](gameplay/CAMP_NPCS.md)，行囊「小物/信物」联动见 [行囊与商铺](UI/bag-and-shop.md)。
+营地邻里系统的动作名、22 项互动动词、9 处场所（含商铺与锻造坊）、三进茶亭、21 件非矩形实体器物与 `snapshot().camp_npcs` 快照结构校验统一收口于 `scripts/contracts/camp_npc_contract.gd`（唯一契约真相源）；完整 36 位邻里名录、作息矩阵、22 对社交抉择、54 件小物/节庆物品、21 位适龄情缘、36 人营历生辰、12×3 个人羁绊小传、36 件满级信物与存档规范见 [营地邻里、活态小人与挚友信物](gameplay/CAMP_NPCS.md)，行囊「小物/信物」联动见 [行囊与商铺](UI/bag-and-shop.md)。
 
 | 模块 | 接口 / 信号 | 方向与约定 |
 | --- | --- | --- |
-| `CampNpcContract` (`scripts/contracts/camp_npc_contract.gd`) | `VALID_ACTIONS`、`VALID_VERBS`（20 动词）、`VALID_VENUES`、`VERANDA_WING_NAMES`、`VALID_ARTIFACTS`（19 器物）、`TOTAL_NPCS := 36`、`MAX_EQUIPPED_KEEPSAKES := 3`、`format_interact_id / format_venue_verb / format_moment_verb / format_dilemma_verb`、`validate_snapshot(snap)` | 统一定义 `npc_interact / npc_welcome_ack / bag_equip_keepsake` 协议、9 处互动场所（含 `shop` 与 `forge`）与 `snapshot().camp_npcs` 计数、茶兴守恒及信物佩带不变量校验 |
+| `CampNpcContract` (`scripts/contracts/camp_npc_contract.gd`) | `VALID_ACTIONS`、`VALID_VERBS`（22 动词，含 `birthday / story`）、`VALID_VENUES`、`VERANDA_WING_NAMES`、`VALID_ARTIFACTS`（21 器物，含 `birthday_mochi / story_scroll`）、`TOTAL_NPCS := 36`、`MAX_EQUIPPED_KEEPSAKES := 3`、`format_interact_id / format_venue_verb / format_moment_verb / format_dilemma_verb / format_festival_verb / format_date_verb / format_story_verb`、`validate_snapshot(snap)` | 统一定义 `npc_interact / npc_welcome_ack / bag_equip_keepsake` 协议、9 处互动场所（含 `shop` 与 `forge`）与 `snapshot().camp_npcs` 全量 4.0–6.0 计数、茶兴守恒及信物佩带不变量校验 |
 | `CampNpcs` (`scripts/models/camp_npcs.gd` + `camp_npc_roster_ext.gd`) | `NPCS`、`npc_of(id)`、`is_known(id)`、`is_unlocked(id, camp)`、`bond_level_for(pts)`、`current_schedule_for(id, env, dl)`、`venue_cast(venue_id, camp, env, dl)`、`action_cost_items(id, verb, snap)`、`action_plain_ui(id, verb, snap, venue_id, env)`、`active_festival_id(env, snap)`、`owned_bag_gifts(snap, npc_id, env)`、`faction_blessings(state)`、`active_charm(state, day)`、`active_dilemmas_in_venue(...)`、`pending_welcome_tier(state, camp)`、`tea_spirit_max / remaining`、`is_verb_unlocked(verb, lvl)`、`reward_mult_for(verb, lvl)`、`record_news(state, kind, day)` / `news_today(state, day)`、`contextual_line(id, env, verb, idx, lvl, day, news)` / `feedback_line(result, env)`、`snapshot(state, camp, day, env)` | 纯数据模型（零 `scripts/views/` 依赖，NPC 与信物均 O(1) 索引）；驱动 36 位具名邻里零分身调度、茶兴节律、情谊分级解锁（Lv 1 同游/对酌 / Lv 2 请教 / Lv 3 心动约会 / Lv 4 成婚与回礼翻倍）、三档语气对白与营中大事贺词、22 对社交抉择、茶案/小茶托统一送礼排序（保护已锁与独件陈设）、4 派系常驻赋能与每日送行御守 |
 | `CampNpcKeepsakes` (`scripts/models/camp_npc_keepsakes.gd`) | `KEEPSAKES`（36 件）、`keepsake_of_npc(npc_id)`、`keepsake_of_id(ks_id)`、`is_known`、`owned_ids`、`equipped_ids`、`is_owned`、`is_npc_claimed`、`is_equipped`、`can_claim_for(state, npc_id, lvl)`、`total_bonuses(state)`、`active_bonus_summary(state)` | 纯数据模型；管理 Lv 5 满级 0 代价信物领取判定、3 槽佩带上限、收录常驻 + 随身佩带双层轻松挂机加成（接入 `GameModel` 与 `BagShop`，带零套利软上限）与实时生效总加成摘要 |
 | `CampNpcTrinkets` (`scripts/models/camp_npc_trinkets.gd`) / `CampNpcRomance` (`camp_npc_romance.gd`) / `CampNpcFestivals` (`camp_npc_festivals.gd`) | `Trinkets.item_def / is_trinket_id / is_festival_item / festival_item_for / roll_interaction_drop / evaluate_regift / clear_cache`；`Romance.is_romanceable / can_date / resolve_date_choice / can_marry / spouse_bonuses / spouse_bonus_summary`；`Festivals.is_known_festival / festival_spec / festival_name / festival_item_id / festival_party_caption / festival_line_for / stroll_spec_of` | 纯数据规则模块（零循环依赖）；分别承载 54 件小物/节庆物品的掉落转赠（接入 `CacheRegistry`）、21 位适龄邻里情缘约会与三派伴侣双人羁绊、12 大节庆实时名称（读自 `Glossary.OCCASIONS`）与全 36 位邻里「结伴同游」库 |

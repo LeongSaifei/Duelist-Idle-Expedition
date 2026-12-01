@@ -173,6 +173,9 @@ class Visit:
 	var trinket_is_new := false
 	var married_now := false
 	var divorced_now := false
+	var birthday_hit := false
+	var story_finale := false
+	var story_epilogue_title := ""
 
 
 	func _init(live_state: Dictionary, bonds: Dictionary, neighbor: Dictionary, day: int) -> void:
@@ -232,6 +235,12 @@ class Visit:
 					return {"ok": false}
 			"stroll":
 				_stroll(model)
+			"birthday":
+				if not _birthday(model):
+					return {"ok": false}
+			"story":
+				if not _story(model, moment_tag):
+					return {"ok": false}
 			_:
 				_greet(model)
 		return _finish(model, verb, moment_tag, bond_mult, prev_met)
@@ -270,13 +279,18 @@ class Visit:
 	func _gift(model: RefCounted) -> void:
 		wish_hit = CampNpcs.has_daily_wish(npc_id, cur_day, int(state.camp))
 		bond_delta = CampNpcs.WISH_GIFT_BOND if wish_hit else CampNpcs.GIFT_BOND
+		var is_bday := CampNpcs.Stories.is_birthday(npc_id, cur_day)
+		if is_bday:
+			bond_delta += 15
+			birthday_hit = true
+			custom_line = CampNpcs.Stories.birthday_gift_line(npc_id)
 		model._spend_resource_bundle(npc.get("gift_cost", {}), GameText.npc_interactions("neighbor_interaction.gift") % String(npc.name))
 		row["gifts"] = int(row.get("gifts", 0)) + 1
 		row["gift_day"] = cur_day
 		if wish_hit:
 			reward_parts = model._grant_resource_bundle(npc.get("wish_reward", {}), GameText.npc_interactions("neighbor_interaction.gift.reward_parts") % String(npc.name))
 		if CampNpcs.Romance.is_romanceable(npc_id) and prev_level >= CampNpcs.Romance.UNLOCK_BOND_LEVEL:
-			romance_delta += 5 if wish_hit else 3
+			romance_delta += (5 if wish_hit else 3) + (5 if is_bday else 0)
 
 
 	func _play(model: RefCounted) -> void:
@@ -377,6 +391,10 @@ class Visit:
 			bond_delta = CampNpcs.GREET_BOND
 			row["greet_day"] = cur_day
 			news_kind = CampNpcs.news_today(state, cur_day)
+			if news_kind.is_empty():
+				var lm := CampNpcs.Stories.living_memory_line(state, npc_id, cur_day)
+				if not lm.is_empty():
+					custom_line = lm
 			if int(block.get("daily_tokens_used", 0)) < CampNpcs.DAILY_TOKEN_CAP:
 				block["daily_tokens_used"] = int(block.get("daily_tokens_used", 0)) + 1
 				reward_parts = model._grant_resource_bundle(npc.get("token_reward", {}), GameText.npc_interactions("neighbor_interaction.greet.reward_parts") % String(npc.name))
@@ -418,6 +436,7 @@ class Visit:
 			return false
 		block["spouse_id"] = npc_id
 		block["married_day"] = cur_day
+		CampNpcs.record_news(state, "wedding", cur_day)
 		row["stories"] = int(row.get("stories", 0)) + 1
 		bond_delta = 30
 		play_great = true
@@ -468,6 +487,10 @@ class Visit:
 		row["festival_day"] = cur_day
 		row["festival_last"] = occ_id
 		row["stories"] = int(row.get("stories", 0)) + 1
+		var fcel: Array = block.get("festivals_celebrated", [])
+		if not fcel.has(occ_id):
+			fcel.append(occ_id)
+		block["festivals_celebrated"] = fcel
 		bond_delta = CampNpcs.Festivals.FESTIVAL_BOND_BASE + (CampNpcs.Festivals.FESTIVAL_SPOUSE_BONUS if is_sp else 0)
 		if CampNpcs.Romance.is_romanceable(npc_id) and prev_level >= CampNpcs.Romance.UNLOCK_BOND_LEVEL:
 			romance_delta += CampNpcs.Festivals.FESTIVAL_ROMANCE_GAIN
@@ -499,6 +522,10 @@ class Visit:
 		var spec := CampNpcs.Festivals.stroll_spec_of(npc_id)
 		row["stroll_day"] = cur_day
 		row["stories"] = int(row.get("stories", 0)) + 1
+		var st_list: Array = block.get("strolled_npcs", [])
+		if not st_list.has(npc_id):
+			st_list.append(npc_id)
+		block["strolled_npcs"] = st_list
 		bond_delta = CampNpcs.Festivals.STROLL_BOND_BASE
 		if CampNpcs.Romance.is_romanceable(npc_id) and prev_level >= CampNpcs.Romance.UNLOCK_BOND_LEVEL:
 			romance_delta += CampNpcs.Festivals.STROLL_ROMANCE_GAIN
@@ -507,6 +534,63 @@ class Visit:
 		custom_line = String(spec.get("line", ""))
 		var rew := CampNpcs.scale_reward(spec.get("reward", {}), CampNpcs.reward_mult_for("stroll", prev_level))
 		reward_parts = model._grant_resource_bundle(rew, "结伴同游 %s" % String(npc.name))
+
+
+	func _birthday(model: RefCounted) -> bool:
+		if not CampNpcs.Stories.is_birthday(npc_id, cur_day):
+			return false
+		if int(row.get("birthday_day", 0)) == cur_day:
+			return false
+		row["birthday_day"] = cur_day
+		row["stories"] = int(row.get("stories", 0)) + 1
+		bond_delta = CampNpcs.Stories.BIRTHDAY_BOND_BASE
+		if CampNpcs.Romance.is_romanceable(npc_id) and prev_level >= CampNpcs.Romance.UNLOCK_BOND_LEVEL:
+			romance_delta += CampNpcs.Stories.BIRTHDAY_ROMANCE_GAIN
+		birthday_hit = true
+		play_great = true
+		play_tag = "生辰贺喜"
+		custom_line = CampNpcs.Stories.birthday_wish_line(npc_id)
+		reward_parts = model._grant_resource_bundle({"gold": 48}, "生辰贺喜 %s" % String(npc.name))
+		var sig_id := CampNpcs.Trinkets.signature_id_for(npc_id)
+		if not sig_id.is_empty():
+			var inv := BagShop.ensure_inventory(state)
+			var was_known := (inv.discovered as Array).has(sig_id)
+			if BagShop.add_item(state, sig_id, 1) > 0:
+				trinket_id = sig_id
+				trinket_name = String(BagShop.item_def(sig_id).get("name", sig_id))
+				trinket_is_new = not was_known
+				row["trinkets_given"] = int(row.get("trinkets_given", 0)) + 1
+				block["trinkets_received"] = int(block.get("trinkets_received", 0)) + 1
+				reward_parts.append("生辰回礼%s" % CopyFormat.quote(trinket_name))
+		return true
+
+
+	func _story(model: RefCounted, choice_raw: String) -> bool:
+		var act := CampNpcs.Stories.next_story_act(state, npc_id, prev_level)
+		if act.is_empty():
+			return false
+		var stage := int(act.get("stage", 0))
+		var choice_idx := int(choice_raw) if choice_raw.is_valid_int() else 0
+		var outcome := CampNpcs.Stories.resolve_story_choice(npc_id, stage, choice_idx)
+		if not bool(outcome.get("ok", false)):
+			return false
+		row["story_stage"] = int(outcome.get("next_stage", stage + 1))
+		row["stories"] = int(row.get("stories", 0)) + 1
+		bond_delta = int(outcome.get("bond_gain", CampNpcs.Stories.STORY_BOND_BASE))
+		if CampNpcs.Romance.is_romanceable(npc_id) and prev_level >= CampNpcs.Romance.UNLOCK_BOND_LEVEL:
+			romance_delta += int(outcome.get("romance_gain", CampNpcs.Stories.STORY_ROMANCE_GAIN))
+		play_great = true
+		play_tag = String(outcome.get("act_title", "羁绊小传"))
+		custom_line = String(outcome.get("line", ""))
+		var s_rew: Dictionary = outcome.get("reward", {})
+		if not s_rew.is_empty():
+			reward_parts = model._grant_resource_bundle(s_rew, "羁绊小传 %s" % String(npc.name))
+		story_finale = bool(outcome.get("is_finale", false))
+		story_epilogue_title = String(outcome.get("epilogue_title", ""))
+		if story_finale and not story_epilogue_title.is_empty():
+			reward_parts.append("终章称号%s" % CopyFormat.quote(story_epilogue_title))
+			model.notify_message("与%s携手走完%s，获得终章称号%s！" % [String(npc.name), CopyFormat.quote(String(outcome.get("arc_title", "小传"))), CopyFormat.quote(story_epilogue_title)])
+		return true
 
 
 	func _finish(model: RefCounted, verb: String, moment_tag: String, bond_mult: float, prev_met: bool) -> Dictionary:
@@ -566,6 +650,10 @@ class Visit:
 			"trinket_is_new": trinket_is_new,
 			"married_now": married_now,
 			"divorced_now": divorced_now,
+			"birthday_hit": birthday_hit,
+			"story_stage": int(row.get("story_stage", 0)),
+			"story_finale": story_finale,
+			"story_epilogue_title": story_epilogue_title,
 			"reward_text": "、".join(reward_parts),
 			"line_day": cur_day,
 			"line_index": int(row.get("talks", 0)),

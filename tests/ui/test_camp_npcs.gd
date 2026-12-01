@@ -1269,5 +1269,134 @@ func _test_ui_and_codex_flow(tree: SceneTree, check: Callable) -> void:
 		and not String(f_gift.get("note", "")).contains("+") and not String(tp_ui.get("detail", "")).contains("1.5"),
 		"npc 5.0 ui & compliance: Tea Table/Quick Menu festival buttons, unified owned_bag_gifts, registered item providers, and bond secrecy")
 
+	# ── NPC 6.0 Regression Suite (Birthdays, 12x3 Story Arcs, Living Memory, Wedding News, Reminders, 6 Achievements, UI 2.0) ──
+	const Reminders6 = preload("res://scripts/contracts/floating_reminders.gd")
+	var bday_seen_days := {}
+	var bday_seasons := [0, 0, 0, 0]
+	var fixed_fests := ["0-1", "0-15", "1-7", "1-22", "2-15", "2-28", "3-25", "3-30"]
+	var bdays_ok := CampNpcs.Stories.BIRTHDAYS.size() == 36
+	for entry6: Dictionary in CampNpcs.NPCS:
+		var nid6 := String(entry6.id)
+		var bd := CampNpcs.Stories.birthday_of(nid6)
+		if bd.is_empty():
+			bdays_ok = false
+			continue
+		var s6 := int(bd.get("season", -1))
+		var d6 := int(bd.get("day", -1))
+		var key6 := "%d-%d" % [s6, d6]
+		if s6 < 0 or s6 > 3 or d6 < 1 or d6 > 30 or bday_seen_days.has(key6) or fixed_fests.has(key6):
+			bdays_ok = false
+		bday_seen_days[key6] = nid6
+		if s6 >= 0 and s6 <= 3:
+			bday_seasons[s6] += 1
+	var arcs_ok := CampNpcs.Stories.STORY_ARCS.size() == 12
+	for aid6 in CampNpcs.Stories.STORY_ARCS:
+		if CampNpcs.Stories.story_act_count(String(aid6)) != 3:
+			arcs_ok = false
+	check.call(bdays_ok and bday_seasons == [9, 9, 9, 9] and arcs_ok,
+		"npc 6.0 catalog: 36 unique festival-free birthdays (9/season) and 12x3 personal story arcs load cleanly")
+
+	# Birthday interaction & gift bonus on NPC's exact birthday
+	var m6 := Model.new()
+	m6.state.camp = 30
+	m6.state.gold = 9999
+	m6.state.wood = 9999
+	var genzo_bd := CampNpcs.Stories.birthday_of("blacksmith_genzo")
+	var genzo_day := int(genzo_bd.season) * 30 + int(genzo_bd.day)
+	m6.state.game_seconds = float(genzo_day - 1) * 1200.0 + 300.0
+	var bday_snap := m6.snapshot()
+	var contract_errs6 := CampNpcContract.validate_snapshot(bday_snap.camp_npcs)
+	var bday_tea_before := CampNpcs.tea_spirit_remaining(m6.state, m6.journey_day())
+	var bday_res := m6.execute("npc_interact", "blacksmith_genzo@birthday")
+	var bday_dup := m6.execute("npc_interact", "blacksmith_genzo@birthday")
+	var non_bday := m6.execute("npc_interact", "innkeeper_osuzu@birthday")
+	check.call(contract_errs6.is_empty() and bool(bday_res.ok) and not bool(bday_dup.ok) and not bool(non_bday.ok)
+		and CampNpcs.tea_spirit_remaining(m6.state, m6.journey_day()) == bday_tea_before
+		and not String(bday_res.get("trinket_id", "")).is_empty() and int(bday_res.get("bond_delta", 0)) >= 30,
+		"npc 6.0 birthday: 0 Tea Spirit, guaranteed signature trinket, once/day limit, and upgraded CampNpcContract passes")
+
+	# 3-Act Personal Story Arc progression -> permanent chronicles & epilogue_title
+	var m6_row := CampNpcs.entry_row(m6.state, "blacksmith_genzo")
+	m6_row["bond"] = 350
+	CampNpcs.ensure_state(m6.state).entries["blacksmith_genzo"] = m6_row
+	var st1 := m6.execute("npc_interact", "blacksmith_genzo@story:0")
+	var st2 := m6.execute("npc_interact", "blacksmith_genzo@story:1")
+	var st3 := m6.execute("npc_interact", "blacksmith_genzo@story:2")
+	var st4 := m6.execute("npc_interact", "blacksmith_genzo@story:0")
+	var st_chrons := CampNpcs.Stories.unlocked_chronicles(m6.state, "blacksmith_genzo")
+	var st_ep := CampNpcs.Stories.epilogue_title_of(m6.state, "blacksmith_genzo")
+	check.call(bool(st1.ok) and bool(st2.ok) and bool(st3.ok) and not bool(st4.ok)
+		and bool(st3.get("story_finale", false)) and st_chrons.size() == 3 and not st_ep.is_empty(),
+		"npc 6.0 story arcs: 3-act progression unlocks chronicles, epilogue title, and blocks post-finale replay")
+
+	# Wedding news & cross-system Living Memory
+	var ks_g := CampNpcs.Keepsakes.keepsake_of_npc("blacksmith_genzo")
+	m6.state.npc_bonds.keepsakes = [String(ks_g.id)]
+	m6.state.npc_bonds.equipped_keepsakes = [String(ks_g.id)]
+	var lm_hit := false
+	for lday in range(1, 10):
+		if not CampNpcs.Stories.living_memory_line(m6.state, "blacksmith_genzo", lday).is_empty():
+			lm_hit = true
+			break
+	var rom_row6 := CampNpcs.entry_row(m6.state, "innkeeper_osuzu")
+	rom_row6["bond"] = 350
+	rom_row6["romance"] = 100
+	CampNpcs.ensure_state(m6.state).entries["innkeeper_osuzu"] = rom_row6
+	BagShop.add_item(m6.state, "red_string_knot", 1)
+	var wed6 := m6.execute("npc_interact", "innkeeper_osuzu@marry")
+	var wed_news := CampNpcs.news_today(m6.state, m6.journey_day())
+	var wed_line := CampNpcs.Lines.news_line("wedding", "resident")
+	check.call(lm_hit and bool(wed6.ok) and wed_news == "wedding" and not wed_line.is_empty() and wed_line.length() <= 16
+		and m6.state.achievements.has("npc_red_thread"),
+		"npc 6.0 living memory & wedding news: keepsake awareness, full-camp wedding news, and secret npc_red_thread unlock")
+
+	# FloatingReminders contextual priority (birthday -> spouse -> festival -> default)
+	var rem_bday := Reminders6.collect(bday_snap, 0)
+	var rem_spouse := Reminders6.collect(m6.snapshot(), 0)
+	check.call(String(rem_bday.get("neighbors", "")).contains("生辰") and String(rem_spouse.get("neighbors", "")).contains("伴侣"),
+		"npc 6.0 reminders: FloatingReminders surfaces birthday & spouse gift alerts under stable neighbors key")
+
+	# SaveStore persistence & tamper checks for birthday_day / story_stage / festivals_celebrated / strolled_npcs
+	var s6_ok := NeighborSave.validate_bonds(m6.state.npc_bonds, 30)
+	var s6_bad: Dictionary = m6.state.npc_bonds.duplicate(true)
+	s6_bad.entries["blacksmith_genzo"]["story_stage"] = 99
+	var s6_bad2: Dictionary = m6.state.npc_bonds.duplicate(true)
+	s6_bad2["festivals_celebrated"] = ["fake_festival"]
+	check.call(int(s6_ok.entries["blacksmith_genzo"].get("story_stage", 0)) == 3
+		and int(s6_ok.entries["blacksmith_genzo"].get("birthday_day", 0)) == genzo_day
+		and NeighborSave.validate_bonds(s6_bad, 30).is_empty()
+		and NeighborSave.validate_bonds(s6_bad2, 30).is_empty(),
+		"npc 6.0 save: SaveStore persists birthday_day/story_stage/festivals_celebrated and rejects tampered values")
+
+	# UI 2.0 checks: DateTray Story mode, WeddingCeremony ToriiBackdrop, Dossier 2-step Divorce & Birthday/Story, QuickMenu Romance/Story, Codex Chronicles
+	const DateTray6 = preload("res://scripts/views/camp/camp_npc_date_tray.gd")
+	const WeddingCeremony6 = preload("res://scripts/views/camp/camp_wedding_ceremony.gd")
+	var snap6 := m6.snapshot()
+	var dt6 := DateTray6.new()
+	tree.root.add_child(dt6)
+	var act_ui := CampNpcs.Stories.next_story_act_for_stage("innkeeper_osuzu", 0, 5)
+	dt6.open_story_for("innkeeper_osuzu", act_ui)
+	var dt6_ok := dt6.is_open and dt6.mode == "story" and dt6.handle_escape() and not dt6.is_open
+	dt6.free()
+	var wc6 := WeddingCeremony6.new()
+	tree.root.add_child(wc6)
+	wc6.begin_wedding("innkeeper_osuzu", "伴侣测试加成")
+	var wc6_ok := wc6.is_active and wc6.get_node_or_null("ToriiBackdrop") != null and wc6.handle_escape()
+	wc6.free()
+	dossier4.present_neighbor(snap6, "innkeeper_osuzu", {"phase": "day"})
+	var div_btn_ok: bool = dossier4._divorce_btn.visible and dossier4._story_btn.visible
+	dossier4._divorce_btn.emit_signal("pressed")
+	var div_armed_ok: bool = dossier4._divorce_armed and dossier4._divorce_btn.text == "确认解缘"
+	qm5.open_near(Vector2(420, 320), snap6, "innkeeper_osuzu", "courtyard", {"phase": "day"})
+	var qm6_ok: bool = qm5._spouse_gift_btn.visible and qm5._story_btn.visible
+	qm5.close_menu()
+	var codex6: Dictionary = snap6.codex.neighbors["blacksmith_genzo"]
+	check.call(dt6_ok and wc6_ok and div_btn_ok and div_armed_ok and qm6_ok
+		and not String(codex6.get("birthday_label", "")).is_empty()
+		and (codex6.get("story_chronicles", []) as Array).size() == 3
+		and TeaArtifacts.get_texture("birthday_mochi", "normal").get_width() == 44
+		and TeaArtifacts.get_texture("story_scroll", "normal").get_width() == 44,
+		"npc 6.0 ui 2.0: DateTray story folio, Torii wedding ceremony, 2-step divorce, QuickMenu romance/story, Codex chronicles, and artifacts")
+
 	game.queue_free()
 	await tree.process_frame
