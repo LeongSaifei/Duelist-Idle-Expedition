@@ -54,6 +54,7 @@ const SUPPORTED_KINDS: Array[String] = [
 	"team_banner_stand",
 	"tiger_tally",
 	"ceramic_oil_flask",
+	"supply_satchel",
 	"war_hanko_seal",
 	"wakizashi_stand",
 	"map_scroll_corner",
@@ -98,6 +99,8 @@ static func get_texture(kind: String, variant := "normal") -> ImageTexture:
 			img = _draw_tiger_tally(variant)
 		"ceramic_oil_flask":
 			img = _draw_ceramic_oil_flask(variant)
+		"supply_satchel":
+			img = _draw_supply_satchel(variant)
 		"war_hanko_seal":
 			img = _draw_war_hanko_seal(variant)
 		"wakizashi_stand":
@@ -662,6 +665,60 @@ static func _draw_ceramic_oil_flask(variant: String) -> Image:
 		# Subtle potter's wheel ridges on unglazed stoneware
 		PixelPainter.blend_rect(img, 15, 36, 22, 1, Color(g_dk.r, g_dk.g, g_dk.b, 0.35))
 		PixelPainter.blend_rect(img, 16, 40, 20, 1, Color(g_hi.r, g_hi.g, g_hi.b, 0.32))
+
+	_soft_outline(img, UMBER_LINE, 0.85)
+	return img
+
+
+## 3b. 和风行军布囊 (52×62 native 1x, ground plane y = 52)
+static func _draw_supply_satchel(variant: String) -> Image:
+	var active := variant.contains("active")
+	var hovered := variant.contains("hover")
+	var img := _blank(52, 62)
+
+	var cloth_dk := Color("27394c") if active else Color("4a4033")
+	var cloth_mid := Color("3b556e") if active else Color("685b49")
+	var cloth_hi := Color("597a96") if active else Color("877761")
+	var leather_dk := Color("3f2818")
+	var leather_mid := Color("634128")
+	var leather_hi := Color("845a3a")
+	if hovered:
+		cloth_mid = cloth_mid.lightened(0.08)
+		cloth_hi = cloth_hi.lightened(0.10)
+
+	# Leather reinforced bottom base resting cleanly at y = 52
+	_shaded_ellipse(img, 26.0, 49.0, 14.0, 4.0, leather_dk, leather_mid, leather_hi)
+	# Plump woven hemp/indigo travel pouch body (y = 24..50)
+	_shaded_ellipse(img, 26.0, 39.0, 15.2, 12.0, cloth_dk, cloth_mid, cloth_hi)
+	# Lower stitched leather cup around pouch base
+	_shaded_ellipse(img, 26.0, 46.5, 13.8, 5.2, leather_dk, leather_mid, leather_hi)
+	PixelPainter.blend_rect(img, 14, 43, 24, 1, GOLD if active else CEDAR_HI)
+	# Gathered drawstring pouch neck & ruffled mouth (y = 14..26)
+	var lift := -1 if hovered else 0
+	PixelPainter.blend_rect(img, 18, 17 + lift, 16, 10, cloth_mid)
+	PixelPainter.blend_rect(img, 19, 17 + lift, 6, 9, cloth_hi)
+	PixelPainter.blend_rect(img, 30, 18 + lift, 4, 9, cloth_dk)
+	# Gathered fan folds at mouth rim
+	_shaded_ellipse(img, 26.0, 16.0 + lift, 9.0, 3.6, cloth_dk, cloth_mid, cloth_hi)
+	PixelPainter.blend_rect(img, 21, 14 + lift, 2, 5, cloth_dk)
+	PixelPainter.blend_rect(img, 26, 13 + lift, 2, 6, cloth_dk)
+	PixelPainter.blend_rect(img, 30, 14 + lift, 2, 5, cloth_dk)
+	# Subtle gold-vermilion seal ribbon tucked into pouch mouth when active
+	if active:
+		PixelPainter.blend_rect(img, 24, 11 + lift, 4, 4, SEAL)
+		PixelPainter.blend_rect(img, 25, 10 + lift, 2, 2, GOLD_HI)
+	# Drawstring cord & hanging brass bead toggle
+	var cord_col := SEAL if active else CEDAR
+	var cord_hi := SEAL_HI if active else CEDAR_HI
+	PixelPainter.blend_rect(img, 17, 24, 18, 2, cord_col)
+	PixelPainter.blend_rect(img, 18, 24, 11, 1, cord_hi)
+	_line(img, 26.0, 26.0, 29.0, 34.0, cord_col, 1.8)
+	_shaded_ellipse(img, 29.0, 34.5, 2.4, 2.4, GOLD_DK if active else CEDAR_DK, GOLD_HI if active else CEDAR_HI, WASHI_HI)
+	# Front woven crest / wax seal tag on pouch belly
+	_rrect(img, 19, 31, 11, 9, WASHI if active else CEDAR_HI, 1)
+	PixelPainter.blend_rect(img, 20, 31, 9, 1, WASHI_HI)
+	PixelPainter.blend_rect(img, 21, 34, 7, 1, SEAL if active else leather_dk)
+	PixelPainter.blend_rect(img, 22, 37, 5, 1, cloth_dk)
 
 	_soft_outline(img, UMBER_LINE, 0.85)
 	return img

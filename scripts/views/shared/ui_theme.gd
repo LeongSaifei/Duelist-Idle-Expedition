@@ -489,6 +489,30 @@ static func style_walnut_peg_close(btn: Button) -> void:
 	btn.add_theme_color_override("font_pressed_color", Color("d4b47c"))
 
 
+static func set_spacing(container: Control, separation: int, v_separation := -1) -> void:
+	if container is HFlowContainer or container is VFlowContainer or container is GridContainer:
+		container.add_theme_constant_override(&"h_separation", separation)
+		container.add_theme_constant_override(&"v_separation", v_separation if v_separation >= 0 else separation)
+	else:
+		container.add_theme_constant_override(&"separation", separation)
+
+
+static func set_margins(container: MarginContainer, left := 0, top := 0, right := 0, bottom := 0) -> void:
+	var keys := [&"margin_left", &"margin_top", &"margin_right", &"margin_bottom"]
+	var vals := [left, top, right, bottom]
+	for i in 4:
+		if vals[i] > 0:
+			container.add_theme_constant_override(keys[i], vals[i])
+
+
+static func set_panel_style(panel: Control, style: StyleBox) -> void:
+	panel.add_theme_stylebox_override(&"panel", style)
+
+
+static func set_ink(control: Control, color: Color) -> void:
+	control.add_theme_color_override(&"font_color", color)
+
+
 static func _static_init() -> void:
 	preload("res://scripts/services/cache_registry.gd").register(clear_cache)
 

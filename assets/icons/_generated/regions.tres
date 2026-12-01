@@ -1,7 +1,9 @@
 [gd_resource type="Resource" format=3]
 
 [ext_resource type="Texture2D" path="res://assets/icons/expedition/landmarks/expedition_landmarks.png" id="1"]
-[ext_resource type="Texture2D" path="res://assets/icons/items/item_icons_atlas.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/icons/items/expedition_supplies/supplies_atlas.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/icons/items/item_icons_atlas.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/icons/items/spoils/spoils_atlas.png" id="4"]
 
 [sub_resource type="AtlasTexture" id="region_0"]
 atlas = ExtResource("1")
@@ -254,282 +256,1197 @@ region = Rect2(384, 0, 192, 192)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="region_50"]
-atlas = ExtResource("2")
+atlas = ExtResource("3")
 region = Rect2(192, 0, 32, 32)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="region_51"]
-atlas = ExtResource("2")
+atlas = ExtResource("3")
 region = Rect2(96, 128, 32, 32)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="region_52"]
-atlas = ExtResource("2")
+atlas = ExtResource("3")
 region = Rect2(128, 128, 32, 32)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="region_53"]
-atlas = ExtResource("2")
+atlas = ExtResource("3")
 region = Rect2(96, 32, 32, 32)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="region_54"]
-atlas = ExtResource("2")
+atlas = ExtResource("3")
 region = Rect2(160, 0, 32, 32)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="region_55"]
-atlas = ExtResource("2")
+atlas = ExtResource("3")
 region = Rect2(160, 192, 32, 32)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="region_56"]
-atlas = ExtResource("2")
+atlas = ExtResource("3")
 region = Rect2(64, 128, 32, 32)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="region_57"]
-atlas = ExtResource("2")
+atlas = ExtResource("3")
 region = Rect2(96, 64, 32, 32)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="region_58"]
-atlas = ExtResource("2")
+atlas = ExtResource("3")
 region = Rect2(0, 128, 32, 32)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="region_59"]
-atlas = ExtResource("2")
+atlas = ExtResource("3")
 region = Rect2(0, 0, 32, 32)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="region_60"]
-atlas = ExtResource("2")
+atlas = ExtResource("3")
 region = Rect2(128, 0, 32, 32)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="region_61"]
 atlas = ExtResource("2")
-region = Rect2(96, 160, 32, 32)
+region = Rect2(32, 0, 32, 32)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="region_62"]
 atlas = ExtResource("2")
-region = Rect2(64, 32, 32, 32)
+region = Rect2(32, 32, 32, 32)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="region_63"]
 atlas = ExtResource("2")
-region = Rect2(224, 192, 32, 32)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="region_64"]
-atlas = ExtResource("2")
-region = Rect2(64, 160, 32, 32)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="region_65"]
-atlas = ExtResource("2")
-region = Rect2(32, 192, 32, 32)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="region_66"]
-atlas = ExtResource("2")
-region = Rect2(160, 128, 32, 32)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="region_67"]
-atlas = ExtResource("2")
-region = Rect2(96, 0, 32, 32)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="region_68"]
-atlas = ExtResource("2")
-region = Rect2(128, 96, 32, 32)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="region_69"]
-atlas = ExtResource("2")
-region = Rect2(96, 96, 32, 32)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="region_70"]
-atlas = ExtResource("2")
-region = Rect2(64, 96, 32, 32)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="region_71"]
-atlas = ExtResource("2")
-region = Rect2(32, 96, 32, 32)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="region_72"]
-atlas = ExtResource("2")
-region = Rect2(0, 96, 32, 32)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="region_73"]
-atlas = ExtResource("2")
-region = Rect2(128, 96, 32, 32)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="region_74"]
-atlas = ExtResource("2")
-region = Rect2(160, 96, 32, 32)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="region_75"]
-atlas = ExtResource("2")
-region = Rect2(160, 96, 32, 32)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="region_76"]
-atlas = ExtResource("2")
-region = Rect2(64, 0, 32, 32)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="region_77"]
-atlas = ExtResource("2")
-region = Rect2(32, 128, 32, 32)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="region_78"]
-atlas = ExtResource("2")
-region = Rect2(160, 160, 32, 32)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="region_79"]
-atlas = ExtResource("2")
-region = Rect2(224, 0, 32, 32)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="region_80"]
-atlas = ExtResource("2")
-region = Rect2(160, 64, 32, 32)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="region_81"]
-atlas = ExtResource("2")
-region = Rect2(224, 64, 32, 32)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="region_82"]
-atlas = ExtResource("2")
-region = Rect2(128, 64, 32, 32)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="region_83"]
-atlas = ExtResource("2")
-region = Rect2(192, 64, 32, 32)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="region_84"]
-atlas = ExtResource("2")
-region = Rect2(128, 160, 32, 32)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="region_85"]
-atlas = ExtResource("2")
-region = Rect2(128, 192, 32, 32)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="region_86"]
-atlas = ExtResource("2")
-region = Rect2(0, 192, 32, 32)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="region_87"]
-atlas = ExtResource("2")
-region = Rect2(192, 192, 32, 32)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="region_88"]
-atlas = ExtResource("2")
-region = Rect2(192, 96, 32, 32)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="region_89"]
-atlas = ExtResource("2")
-region = Rect2(128, 32, 32, 32)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="region_90"]
-atlas = ExtResource("2")
-region = Rect2(32, 160, 32, 32)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="region_91"]
-atlas = ExtResource("2")
-region = Rect2(0, 160, 32, 32)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="region_92"]
-atlas = ExtResource("2")
-region = Rect2(32, 32, 32, 32)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="region_93"]
-atlas = ExtResource("2")
-region = Rect2(224, 160, 32, 32)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="region_94"]
-atlas = ExtResource("2")
-region = Rect2(64, 192, 32, 32)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="region_95"]
-atlas = ExtResource("2")
-region = Rect2(160, 32, 32, 32)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="region_96"]
-atlas = ExtResource("2")
-region = Rect2(192, 32, 32, 32)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="region_97"]
-atlas = ExtResource("2")
 region = Rect2(0, 32, 32, 32)
 filter_clip = true
 
+[sub_resource type="AtlasTexture" id="region_64"]
+atlas = ExtResource("3")
+region = Rect2(96, 160, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_65"]
+atlas = ExtResource("3")
+region = Rect2(64, 32, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_66"]
+atlas = ExtResource("3")
+region = Rect2(224, 192, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_67"]
+atlas = ExtResource("3")
+region = Rect2(64, 160, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_68"]
+atlas = ExtResource("3")
+region = Rect2(32, 192, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_69"]
+atlas = ExtResource("3")
+region = Rect2(160, 128, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_70"]
+atlas = ExtResource("3")
+region = Rect2(96, 0, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_71"]
+atlas = ExtResource("3")
+region = Rect2(128, 96, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_72"]
+atlas = ExtResource("3")
+region = Rect2(96, 96, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_73"]
+atlas = ExtResource("3")
+region = Rect2(64, 96, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_74"]
+atlas = ExtResource("3")
+region = Rect2(32, 96, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_75"]
+atlas = ExtResource("3")
+region = Rect2(0, 96, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_76"]
+atlas = ExtResource("3")
+region = Rect2(128, 96, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_77"]
+atlas = ExtResource("3")
+region = Rect2(160, 96, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_78"]
+atlas = ExtResource("3")
+region = Rect2(160, 96, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_79"]
+atlas = ExtResource("3")
+region = Rect2(64, 0, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_80"]
+atlas = ExtResource("3")
+region = Rect2(32, 128, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_81"]
+atlas = ExtResource("3")
+region = Rect2(160, 160, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_82"]
+atlas = ExtResource("3")
+region = Rect2(224, 0, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_83"]
+atlas = ExtResource("3")
+region = Rect2(160, 64, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_84"]
+atlas = ExtResource("3")
+region = Rect2(224, 64, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_85"]
+atlas = ExtResource("3")
+region = Rect2(128, 64, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_86"]
+atlas = ExtResource("3")
+region = Rect2(192, 64, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_87"]
+atlas = ExtResource("3")
+region = Rect2(128, 160, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_88"]
+atlas = ExtResource("3")
+region = Rect2(128, 192, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_89"]
+atlas = ExtResource("3")
+region = Rect2(0, 192, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_90"]
+atlas = ExtResource("3")
+region = Rect2(192, 192, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_91"]
+atlas = ExtResource("3")
+region = Rect2(192, 96, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_92"]
+atlas = ExtResource("4")
+region = Rect2(128, 480, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_93"]
+atlas = ExtResource("4")
+region = Rect2(96, 480, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_94"]
+atlas = ExtResource("4")
+region = Rect2(160, 480, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_95"]
+atlas = ExtResource("4")
+region = Rect2(128, 544, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_96"]
+atlas = ExtResource("4")
+region = Rect2(160, 544, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_97"]
+atlas = ExtResource("4")
+region = Rect2(192, 544, 32, 32)
+filter_clip = true
+
 [sub_resource type="AtlasTexture" id="region_98"]
-atlas = ExtResource("2")
-region = Rect2(0, 64, 32, 32)
+atlas = ExtResource("4")
+region = Rect2(160, 512, 32, 32)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="region_99"]
-atlas = ExtResource("2")
-region = Rect2(32, 64, 32, 32)
+atlas = ExtResource("4")
+region = Rect2(192, 512, 32, 32)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="region_100"]
-atlas = ExtResource("2")
-region = Rect2(224, 96, 32, 32)
+atlas = ExtResource("4")
+region = Rect2(224, 512, 32, 32)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="region_101"]
-atlas = ExtResource("2")
-region = Rect2(224, 32, 32, 32)
+atlas = ExtResource("4")
+region = Rect2(224, 544, 32, 32)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="region_102"]
-atlas = ExtResource("2")
-region = Rect2(64, 64, 32, 32)
+atlas = ExtResource("4")
+region = Rect2(256, 544, 32, 32)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="region_103"]
-atlas = ExtResource("2")
-region = Rect2(96, 192, 32, 32)
+atlas = ExtResource("4")
+region = Rect2(288, 544, 32, 32)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="region_104"]
-atlas = ExtResource("2")
-region = Rect2(32, 0, 32, 32)
+atlas = ExtResource("4")
+region = Rect2(0, 544, 32, 32)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="region_105"]
-atlas = ExtResource("2")
+atlas = ExtResource("4")
+region = Rect2(256, 512, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_106"]
+atlas = ExtResource("4")
+region = Rect2(288, 512, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_107"]
+atlas = ExtResource("4")
+region = Rect2(96, 512, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_108"]
+atlas = ExtResource("4")
+region = Rect2(128, 512, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_109"]
+atlas = ExtResource("4")
+region = Rect2(64, 512, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_110"]
+atlas = ExtResource("4")
+region = Rect2(288, 480, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_111"]
+atlas = ExtResource("4")
+region = Rect2(0, 512, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_112"]
+atlas = ExtResource("4")
+region = Rect2(32, 512, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_113"]
+atlas = ExtResource("4")
+region = Rect2(256, 480, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_114"]
+atlas = ExtResource("4")
+region = Rect2(192, 480, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_115"]
+atlas = ExtResource("4")
+region = Rect2(224, 480, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_116"]
+atlas = ExtResource("4")
+region = Rect2(64, 544, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_117"]
+atlas = ExtResource("4")
+region = Rect2(32, 544, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_118"]
+atlas = ExtResource("4")
+region = Rect2(96, 544, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_119"]
+atlas = ExtResource("4")
+region = Rect2(64, 480, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_120"]
+atlas = ExtResource("4")
+region = Rect2(0, 480, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_121"]
+atlas = ExtResource("4")
+region = Rect2(32, 480, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_122"]
+atlas = ExtResource("4")
+region = Rect2(192, 352, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_123"]
+atlas = ExtResource("4")
+region = Rect2(0, 448, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_124"]
+atlas = ExtResource("4")
+region = Rect2(0, 352, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_125"]
+atlas = ExtResource("4")
+region = Rect2(32, 416, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_126"]
+atlas = ExtResource("4")
+region = Rect2(32, 224, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_127"]
+atlas = ExtResource("4")
+region = Rect2(192, 256, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_128"]
+atlas = ExtResource("4")
+region = Rect2(0, 64, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_129"]
+atlas = ExtResource("4")
+region = Rect2(160, 0, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_130"]
+atlas = ExtResource("4")
+region = Rect2(192, 448, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_131"]
+atlas = ExtResource("4")
+region = Rect2(160, 288, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_132"]
+atlas = ExtResource("4")
+region = Rect2(224, 128, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_133"]
+atlas = ExtResource("4")
+region = Rect2(32, 32, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_134"]
+atlas = ExtResource("4")
+region = Rect2(192, 160, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_135"]
+atlas = ExtResource("4")
+region = Rect2(256, 384, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_136"]
+atlas = ExtResource("4")
+region = Rect2(224, 32, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_137"]
+atlas = ExtResource("4")
+region = Rect2(96, 448, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_138"]
+atlas = ExtResource("4")
+region = Rect2(32, 320, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_139"]
+atlas = ExtResource("4")
+region = Rect2(64, 384, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_140"]
+atlas = ExtResource("4")
+region = Rect2(0, 160, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_141"]
+atlas = ExtResource("4")
+region = Rect2(160, 384, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_142"]
+atlas = ExtResource("4")
+region = Rect2(32, 128, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_143"]
+atlas = ExtResource("4")
+region = Rect2(160, 192, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_144"]
+atlas = ExtResource("4")
+region = Rect2(224, 320, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_145"]
+atlas = ExtResource("4")
+region = Rect2(96, 352, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_146"]
+atlas = ExtResource("4")
+region = Rect2(64, 192, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_147"]
+atlas = ExtResource("4")
+region = Rect2(64, 0, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_148"]
+atlas = ExtResource("4")
+region = Rect2(224, 416, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_149"]
+atlas = ExtResource("4")
+region = Rect2(64, 288, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_150"]
+atlas = ExtResource("4")
+region = Rect2(224, 224, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_151"]
+atlas = ExtResource("4")
+region = Rect2(64, 96, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_152"]
+atlas = ExtResource("4")
+region = Rect2(96, 64, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_153"]
+atlas = ExtResource("4")
+region = Rect2(96, 160, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_154"]
+atlas = ExtResource("4")
+region = Rect2(160, 96, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_155"]
+atlas = ExtResource("4")
+region = Rect2(192, 64, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_156"]
+atlas = ExtResource("4")
+region = Rect2(256, 96, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_157"]
+atlas = ExtResource("4")
+region = Rect2(256, 192, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_158"]
+atlas = ExtResource("4")
+region = Rect2(0, 256, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_159"]
+atlas = ExtResource("4")
+region = Rect2(256, 0, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_160"]
+atlas = ExtResource("4")
+region = Rect2(96, 256, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_161"]
+atlas = ExtResource("4")
+region = Rect2(256, 288, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_162"]
+atlas = ExtResource("3")
+region = Rect2(128, 32, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_163"]
+atlas = ExtResource("4")
+region = Rect2(96, 416, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_164"]
+atlas = ExtResource("4")
+region = Rect2(96, 224, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_165"]
+atlas = ExtResource("4")
+region = Rect2(96, 128, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_166"]
+atlas = ExtResource("4")
+region = Rect2(256, 352, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_167"]
+atlas = ExtResource("4")
+region = Rect2(256, 160, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_168"]
+atlas = ExtResource("4")
+region = Rect2(96, 32, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_169"]
+atlas = ExtResource("4")
+region = Rect2(96, 320, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_170"]
+atlas = ExtResource("4")
+region = Rect2(256, 256, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_171"]
+atlas = ExtResource("4")
+region = Rect2(256, 64, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_172"]
+atlas = ExtResource("4")
+region = Rect2(256, 448, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_173"]
+atlas = ExtResource("3")
+region = Rect2(32, 160, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_174"]
+atlas = ExtResource("3")
+region = Rect2(0, 160, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_175"]
+atlas = ExtResource("3")
+region = Rect2(32, 32, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_176"]
+atlas = ExtResource("3")
+region = Rect2(224, 160, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_177"]
+atlas = ExtResource("4")
+region = Rect2(64, 320, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_178"]
+atlas = ExtResource("4")
+region = Rect2(224, 64, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_179"]
+atlas = ExtResource("4")
+region = Rect2(64, 224, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_180"]
+atlas = ExtResource("4")
+region = Rect2(224, 256, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_181"]
+atlas = ExtResource("4")
+region = Rect2(224, 352, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_182"]
+atlas = ExtResource("4")
+region = Rect2(64, 32, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_183"]
+atlas = ExtResource("4")
+region = Rect2(224, 160, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_184"]
+atlas = ExtResource("4")
+region = Rect2(64, 416, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_185"]
+atlas = ExtResource("4")
+region = Rect2(224, 448, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_186"]
+atlas = ExtResource("4")
+region = Rect2(64, 128, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_187"]
+atlas = ExtResource("4")
+region = Rect2(128, 352, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_188"]
+atlas = ExtResource("4")
+region = Rect2(256, 416, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_189"]
+atlas = ExtResource("4")
+region = Rect2(256, 320, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_190"]
+atlas = ExtResource("4")
+region = Rect2(288, 384, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_191"]
+atlas = ExtResource("4")
+region = Rect2(288, 192, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_192"]
+atlas = ExtResource("4")
+region = Rect2(128, 256, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_193"]
+atlas = ExtResource("4")
+region = Rect2(256, 32, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_194"]
+atlas = ExtResource("4")
+region = Rect2(96, 0, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_195"]
+atlas = ExtResource("4")
+region = Rect2(128, 448, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_196"]
+atlas = ExtResource("4")
+region = Rect2(96, 288, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_197"]
+atlas = ExtResource("4")
+region = Rect2(160, 128, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_198"]
+atlas = ExtResource("4")
+region = Rect2(288, 0, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_199"]
+atlas = ExtResource("4")
+region = Rect2(128, 160, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_200"]
+atlas = ExtResource("4")
+region = Rect2(192, 384, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_201"]
+atlas = ExtResource("4")
+region = Rect2(160, 32, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_202"]
+atlas = ExtResource("4")
+region = Rect2(32, 448, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_203"]
+atlas = ExtResource("4")
+region = Rect2(288, 288, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_204"]
+atlas = ExtResource("4")
+region = Rect2(0, 384, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_205"]
+atlas = ExtResource("4")
+region = Rect2(256, 128, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_206"]
+atlas = ExtResource("4")
+region = Rect2(96, 384, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_207"]
+atlas = ExtResource("4")
+region = Rect2(288, 96, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_208"]
+atlas = ExtResource("4")
+region = Rect2(96, 192, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_209"]
+atlas = ExtResource("4")
+region = Rect2(160, 320, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_210"]
+atlas = ExtResource("4")
+region = Rect2(32, 352, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_211"]
+atlas = ExtResource("4")
+region = Rect2(0, 192, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_212"]
+atlas = ExtResource("4")
+region = Rect2(0, 0, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_213"]
+atlas = ExtResource("4")
+region = Rect2(160, 416, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_214"]
+atlas = ExtResource("4")
+region = Rect2(0, 288, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_215"]
+atlas = ExtResource("4")
+region = Rect2(160, 224, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_216"]
+atlas = ExtResource("4")
+region = Rect2(0, 96, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_217"]
+atlas = ExtResource("4")
+region = Rect2(32, 64, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_218"]
+atlas = ExtResource("4")
+region = Rect2(32, 160, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_219"]
+atlas = ExtResource("4")
+region = Rect2(96, 96, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_220"]
+atlas = ExtResource("4")
+region = Rect2(128, 64, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_221"]
+atlas = ExtResource("4")
+region = Rect2(192, 96, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_222"]
+atlas = ExtResource("4")
+region = Rect2(192, 192, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_223"]
+atlas = ExtResource("4")
+region = Rect2(256, 224, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_224"]
+atlas = ExtResource("4")
+region = Rect2(192, 0, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_225"]
+atlas = ExtResource("4")
+region = Rect2(32, 256, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_226"]
+atlas = ExtResource("4")
+region = Rect2(192, 288, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_227"]
+atlas = ExtResource("3")
+region = Rect2(64, 192, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_228"]
+atlas = ExtResource("3")
+region = Rect2(160, 32, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_229"]
+atlas = ExtResource("3")
+region = Rect2(192, 32, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_230"]
+atlas = ExtResource("3")
+region = Rect2(0, 32, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_231"]
+atlas = ExtResource("4")
+region = Rect2(160, 352, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_232"]
+atlas = ExtResource("4")
+region = Rect2(288, 416, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_233"]
+atlas = ExtResource("4")
+region = Rect2(288, 320, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_234"]
+atlas = ExtResource("4")
+region = Rect2(0, 416, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_235"]
+atlas = ExtResource("4")
+region = Rect2(0, 224, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_236"]
+atlas = ExtResource("4")
+region = Rect2(160, 256, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_237"]
+atlas = ExtResource("4")
+region = Rect2(288, 32, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_238"]
+atlas = ExtResource("4")
+region = Rect2(128, 0, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_239"]
+atlas = ExtResource("4")
+region = Rect2(160, 448, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_240"]
+atlas = ExtResource("4")
+region = Rect2(128, 288, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_241"]
+atlas = ExtResource("4")
+region = Rect2(192, 128, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_242"]
+atlas = ExtResource("4")
+region = Rect2(0, 32, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_243"]
+atlas = ExtResource("4")
+region = Rect2(160, 160, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_244"]
+atlas = ExtResource("4")
+region = Rect2(224, 384, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_245"]
+atlas = ExtResource("4")
+region = Rect2(192, 32, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_246"]
+atlas = ExtResource("4")
+region = Rect2(64, 448, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_247"]
+atlas = ExtResource("4")
+region = Rect2(0, 320, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_248"]
+atlas = ExtResource("4")
+region = Rect2(32, 384, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_249"]
+atlas = ExtResource("4")
+region = Rect2(288, 128, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_250"]
+atlas = ExtResource("4")
+region = Rect2(128, 384, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_251"]
+atlas = ExtResource("4")
+region = Rect2(0, 128, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_252"]
+atlas = ExtResource("4")
+region = Rect2(128, 192, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_253"]
+atlas = ExtResource("4")
+region = Rect2(192, 320, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_254"]
+atlas = ExtResource("4")
+region = Rect2(64, 352, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_255"]
+atlas = ExtResource("4")
+region = Rect2(32, 192, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_256"]
+atlas = ExtResource("4")
+region = Rect2(32, 0, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_257"]
+atlas = ExtResource("4")
+region = Rect2(192, 416, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_258"]
+atlas = ExtResource("4")
+region = Rect2(32, 288, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_259"]
+atlas = ExtResource("4")
+region = Rect2(192, 224, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_260"]
+atlas = ExtResource("4")
+region = Rect2(32, 96, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_261"]
+atlas = ExtResource("4")
+region = Rect2(64, 64, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_262"]
+atlas = ExtResource("4")
+region = Rect2(64, 160, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_263"]
+atlas = ExtResource("4")
+region = Rect2(128, 96, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_264"]
+atlas = ExtResource("4")
+region = Rect2(160, 64, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_265"]
+atlas = ExtResource("4")
+region = Rect2(224, 96, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_266"]
+atlas = ExtResource("4")
+region = Rect2(224, 192, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_267"]
+atlas = ExtResource("4")
+region = Rect2(288, 224, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_268"]
+atlas = ExtResource("4")
+region = Rect2(224, 0, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_269"]
+atlas = ExtResource("4")
+region = Rect2(64, 256, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_270"]
+atlas = ExtResource("4")
+region = Rect2(224, 288, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_271"]
+atlas = ExtResource("4")
+region = Rect2(128, 320, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_272"]
+atlas = ExtResource("4")
+region = Rect2(288, 64, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_273"]
+atlas = ExtResource("4")
+region = Rect2(128, 224, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_274"]
+atlas = ExtResource("4")
+region = Rect2(288, 256, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_275"]
+atlas = ExtResource("4")
+region = Rect2(288, 352, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_276"]
+atlas = ExtResource("4")
+region = Rect2(128, 32, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_277"]
+atlas = ExtResource("4")
+region = Rect2(288, 160, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_278"]
+atlas = ExtResource("4")
+region = Rect2(128, 416, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_279"]
+atlas = ExtResource("4")
+region = Rect2(288, 448, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_280"]
+atlas = ExtResource("4")
+region = Rect2(128, 128, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_281"]
+atlas = ExtResource("3")
+region = Rect2(0, 64, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_282"]
+atlas = ExtResource("3")
+region = Rect2(32, 64, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_283"]
+atlas = ExtResource("3")
+region = Rect2(224, 96, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_284"]
+atlas = ExtResource("3")
+region = Rect2(224, 32, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_285"]
+atlas = ExtResource("3")
+region = Rect2(64, 64, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_286"]
+atlas = ExtResource("3")
+region = Rect2(96, 192, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_287"]
+atlas = ExtResource("3")
+region = Rect2(32, 0, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="region_288"]
+atlas = ExtResource("3")
 region = Rect2(192, 160, 32, 32)
 filter_clip = true
 
@@ -596,49 +1513,232 @@ metadata/textures = {
 "items/celadon_censer": SubResource("region_58"),
 "items/coin": SubResource("region_59"),
 "items/dust": SubResource("region_60"),
-"items/firefly_lantern": SubResource("region_61"),
-"items/fortune_omamori": SubResource("region_62"),
-"items/frost_jade_mirror": SubResource("region_63"),
-"items/furin_chime": SubResource("region_64"),
-"items/ginger_broth": SubResource("region_65"),
-"items/gold_leaf_fan": SubResource("region_66"),
-"items/hide": SubResource("region_67"),
-"items/ins_breaker": SubResource("region_68"),
-"items/ins_ember": SubResource("region_69"),
-"items/ins_farshot": SubResource("region_70"),
-"items/ins_gale": SubResource("region_71"),
-"items/ins_ironwall": SubResource("region_72"),
-"items/ins_poise": SubResource("region_73"),
-"items/ins_vow": SubResource("region_74"),
-"items/ins_ward": SubResource("region_75"),
-"items/iron": SubResource("region_76"),
-"items/makie_inro": SubResource("region_77"),
-"items/maple_comb": SubResource("region_78"),
-"items/metal": SubResource("region_79"),
-"items/oil_ironwax": SubResource("region_80"),
-"items/oil_vermilion": SubResource("region_81"),
-"items/oil_whetstone": SubResource("region_82"),
-"items/oil_windbalm": SubResource("region_83"),
-"items/osmanthus_sake": SubResource("region_84"),
-"items/rain_bronze_bell": SubResource("region_85"),
-"items/rain_oil_umbrella": SubResource("region_86"),
-"items/rainbow_glass_pendant": SubResource("region_87"),
-"items/recruit_invite": SubResource("region_88"),
-"items/reroll_talisman": SubResource("region_89"),
-"items/sakura_branch_fan": SubResource("region_90"),
-"items/sakura_mochi": SubResource("region_91"),
-"items/sandglass": SubResource("region_92"),
-"items/snow_crystal_jade": SubResource("region_93"),
-"items/stargaze_lantern": SubResource("region_94"),
-"items/swift_edict": SubResource("region_95"),
-"items/temper_sand": SubResource("region_96"),
-"items/timber_bundle": SubResource("region_97"),
-"items/uji_tea_box": SubResource("region_98"),
-"items/wagashi_box": SubResource("region_99"),
-"items/war_drum_order": SubResource("region_100"),
-"items/weather_incense": SubResource("region_101"),
-"items/whetstone_gift": SubResource("region_102"),
-"items/wind_chime_talisman": SubResource("region_103"),
-"items/wood": SubResource("region_104"),
-"items/yuzu_brazier_pack": SubResource("region_105"),
+"items/expedition_supplies/field_medkit": SubResource("region_61"),
+"items/expedition_supplies/hanami_bento": SubResource("region_62"),
+"items/expedition_supplies/merchant_order_tag": SubResource("region_63"),
+"items/firefly_lantern": SubResource("region_64"),
+"items/fortune_omamori": SubResource("region_65"),
+"items/frost_jade_mirror": SubResource("region_66"),
+"items/furin_chime": SubResource("region_67"),
+"items/ginger_broth": SubResource("region_68"),
+"items/gold_leaf_fan": SubResource("region_69"),
+"items/hide": SubResource("region_70"),
+"items/ins_breaker": SubResource("region_71"),
+"items/ins_ember": SubResource("region_72"),
+"items/ins_farshot": SubResource("region_73"),
+"items/ins_gale": SubResource("region_74"),
+"items/ins_ironwall": SubResource("region_75"),
+"items/ins_poise": SubResource("region_76"),
+"items/ins_vow": SubResource("region_77"),
+"items/ins_ward": SubResource("region_78"),
+"items/iron": SubResource("region_79"),
+"items/makie_inro": SubResource("region_80"),
+"items/maple_comb": SubResource("region_81"),
+"items/metal": SubResource("region_82"),
+"items/oil_ironwax": SubResource("region_83"),
+"items/oil_vermilion": SubResource("region_84"),
+"items/oil_whetstone": SubResource("region_85"),
+"items/oil_windbalm": SubResource("region_86"),
+"items/osmanthus_sake": SubResource("region_87"),
+"items/rain_bronze_bell": SubResource("region_88"),
+"items/rain_oil_umbrella": SubResource("region_89"),
+"items/rainbow_glass_pendant": SubResource("region_90"),
+"items/recruit_invite": SubResource("region_91"),
+"items/regional_amber_bee_wax": SubResource("region_92"),
+"items/regional_amber_husk": SubResource("region_93"),
+"items/regional_amber_sun_disc": SubResource("region_94"),
+"items/regional_basalt_cinder": SubResource("region_95"),
+"items/regional_basalt_heat_rivet": SubResource("region_96"),
+"items/regional_basalt_lava_seal": SubResource("region_97"),
+"items/regional_crystal_cutting_dust": SubResource("region_98"),
+"items/regional_crystal_resonance_wire": SubResource("region_99"),
+"items/regional_crystal_star_prism": SubResource("region_100"),
+"items/regional_fort_arrowhead": SubResource("region_101"),
+"items/regional_fort_signal_tab": SubResource("region_102"),
+"items/regional_fort_standard_fragment": SubResource("region_103"),
+"items/regional_frost_ice_compass": SubResource("region_104"),
+"items/regional_frost_pine_needle": SubResource("region_105"),
+"items/regional_frost_warming_salve": SubResource("region_106"),
+"items/regional_fungal_culture_wax": SubResource("region_107"),
+"items/regional_fungal_moon_spore": SubResource("region_108"),
+"items/regional_fungal_spore_print": SubResource("region_109"),
+"items/regional_reed_fiber": SubResource("region_110"),
+"items/regional_reed_fish_glue": SubResource("region_111"),
+"items/regional_reed_tide_token": SubResource("region_112"),
+"items/regional_ruin_astrolabe": SubResource("region_113"),
+"items/regional_ruin_letter_tile": SubResource("region_114"),
+"items/regional_ruin_survey_wax": SubResource("region_115"),
+"items/regional_snow_climbing_clasp": SubResource("region_116"),
+"items/regional_snow_iron_filing": SubResource("region_117"),
+"items/regional_snow_summit_badge": SubResource("region_118"),
+"items/regional_wind_bird_dial": SubResource("region_119"),
+"items/regional_wind_pressed_fern": SubResource("region_120"),
+"items/regional_wind_resin": SubResource("region_121"),
+"items/relic_abomination_rivet_heart": SubResource("region_122"),
+"items/relic_abyss_original_fluid": SubResource("region_123"),
+"items/relic_angler_snow_oil": SubResource("region_124"),
+"items/relic_automaton_constant_core": SubResource("region_125"),
+"items/relic_barnacle_heart_shell": SubResource("region_126"),
+"items/relic_behemoth_focus_lens": SubResource("region_127"),
+"items/relic_bomber_unlit_tinder": SubResource("region_128"),
+"items/relic_bone_silent_call": SubResource("region_129"),
+"items/relic_brimstone_sealed_flame": SubResource("region_130"),
+"items/relic_caller_blade_bell": SubResource("region_131"),
+"items/relic_captain_tide_compass": SubResource("region_132"),
+"items/relic_colossus_echo_core": SubResource("region_133"),
+"items/relic_crab_tide_pearl": SubResource("region_134"),
+"items/relic_dancer_fire_ribbon": SubResource("region_135"),
+"items/relic_divider_sprout": SubResource("region_136"),
+"items/relic_drone_mirror_heart": SubResource("region_137"),
+"items/relic_gravedigger_nameless_soil": SubResource("region_138"),
+"items/relic_hellhound_ember_saliva": SubResource("region_139"),
+"items/relic_hunter_tide_bone": SubResource("region_140"),
+"items/relic_imp_fire_bottle": SubResource("region_141"),
+"items/relic_king_stop_edict": SubResource("region_142"),
+"items/relic_kraken_glow_ink": SubResource("region_143"),
+"items/relic_larva_unburst_sac": SubResource("region_144"),
+"items/relic_lich_cold_heart": SubResource("region_145"),
+"items/relic_mire_hidden_nail": SubResource("region_146"),
+"items/relic_mire_mist_lantern": SubResource("region_147"),
+"items/relic_prowler_wind_spring": SubResource("region_148"),
+"items/relic_reaper_spin_blade": SubResource("region_149"),
+"items/relic_rift_compound_eye": SubResource("region_150"),
+"items/relic_saw_eccentric_axle": SubResource("region_151"),
+"items/relic_shaman_hundred_knot": SubResource("region_152"),
+"items/relic_siren_echo_fork": SubResource("region_153"),
+"items/relic_sniper_silent_sight": SubResource("region_154"),
+"items/relic_steam_heart_valve": SubResource("region_155"),
+"items/relic_tesla_charge_bottle": SubResource("region_156"),
+"items/relic_tide_calling_bell": SubResource("region_157"),
+"items/relic_trickster_face_film": SubResource("region_158"),
+"items/relic_void_prism_ink": SubResource("region_159"),
+"items/relic_weaver_star_bottle": SubResource("region_160"),
+"items/relic_wraith_guide_lantern": SubResource("region_161"),
+"items/reroll_talisman": SubResource("region_162"),
+"items/rumor_eruption_forecast": SubResource("region_163"),
+"items/rumor_free_tea_menu": SubResource("region_164"),
+"items/rumor_headless_notes": SubResource("region_165"),
+"items/rumor_helmet_heat_log": SubResource("region_166"),
+"items/rumor_hydra_menu": SubResource("region_167"),
+"items/rumor_mushroom_basket": SubResource("region_168"),
+"items/rumor_no_exit_playlist": SubResource("region_169"),
+"items/rumor_returned_spell": SubResource("region_170"),
+"items/rumor_staring_wager": SubResource("region_171"),
+"items/rumor_valley_map_edict": SubResource("region_172"),
+"items/sakura_branch_fan": SubResource("region_173"),
+"items/sakura_mochi": SubResource("region_174"),
+"items/sandglass": SubResource("region_175"),
+"items/snow_crystal_jade": SubResource("region_176"),
+"items/souvenir_banshee_tuning_fork": SubResource("region_177"),
+"items/souvenir_basilisk_scale": SubResource("region_178"),
+"items/souvenir_bog_spoon": SubResource("region_179"),
+"items/souvenir_devourer_bento": SubResource("region_180"),
+"items/souvenir_dread_visage": SubResource("region_181"),
+"items/souvenir_fungal_hat": SubResource("region_182"),
+"items/souvenir_hydra_tooth_crown": SubResource("region_183"),
+"items/souvenir_magma_core": SubResource("region_184"),
+"items/souvenir_pit_meteor_knocker": SubResource("region_185"),
+"items/souvenir_rift_fist_slab": SubResource("region_186"),
+"items/spoil_abomination_pot_patch": SubResource("region_187"),
+"items/spoil_abyss_suction_cup": SubResource("region_188"),
+"items/spoil_angler_cold_lantern": SubResource("region_189"),
+"items/spoil_automaton_furnace_door": SubResource("region_190"),
+"items/spoil_barnacle_armor": SubResource("region_191"),
+"items/spoil_behemoth_eye": SubResource("region_192"),
+"items/spoil_bomber_fuse": SubResource("region_193"),
+"items/spoil_bone_reed": SubResource("region_194"),
+"items/spoil_brimstone_black_horn": SubResource("region_195"),
+"items/spoil_caller_rust_blades": SubResource("region_196"),
+"items/spoil_captain_anchor_clasp": SubResource("region_197"),
+"items/spoil_colossus_amethyst": SubResource("region_198"),
+"items/spoil_crab_red_chela": SubResource("region_199"),
+"items/spoil_dancer_whip_tip": SubResource("region_200"),
+"items/spoil_divider_core": SubResource("region_201"),
+"items/spoil_drone_prism_lens": SubResource("region_202"),
+"items/spoil_gravedigger_blank_stele": SubResource("region_203"),
+"items/spoil_hellhound_charred_fang": SubResource("region_204"),
+"items/spoil_hunter_bone_trident": SubResource("region_205"),
+"items/spoil_imp_comet_tail": SubResource("region_206"),
+"items/spoil_king_clock_pendulum": SubResource("region_207"),
+"items/spoil_kraken_ink_sac": SubResource("region_208"),
+"items/spoil_larva_acid_husk": SubResource("region_209"),
+"items/spoil_lich_ice_crown": SubResource("region_210"),
+"items/spoil_mire_bootprint": SubResource("region_211"),
+"items/spoil_mire_gill": SubResource("region_212"),
+"items/spoil_prowler_spring_tail": SubResource("region_213"),
+"items/spoil_reaper_arm_joint": SubResource("region_214"),
+"items/spoil_rift_sickle": SubResource("region_215"),
+"items/spoil_sawblade_tooth": SubResource("region_216"),
+"items/spoil_shaman_hex_root": SubResource("region_217"),
+"items/spoil_siren_cracked_shell": SubResource("region_218"),
+"items/spoil_sniper_winding_key": SubResource("region_219"),
+"items/spoil_steam_relief_valve": SubResource("region_220"),
+"items/spoil_tesla_insulator": SubResource("region_221"),
+"items/spoil_tide_coral_branch": SubResource("region_222"),
+"items/spoil_trickster_grin_mask": SubResource("region_223"),
+"items/spoil_void_ink_pearl": SubResource("region_224"),
+"items/spoil_weaver_star_thread": SubResource("region_225"),
+"items/spoil_wraith_door_key": SubResource("region_226"),
+"items/stargaze_lantern": SubResource("region_227"),
+"items/swift_edict": SubResource("region_228"),
+"items/temper_sand": SubResource("region_229"),
+"items/timber_bundle": SubResource("region_230"),
+"items/trace_abomination_suture": SubResource("region_231"),
+"items/trace_abyss_barbed_membrane": SubResource("region_232"),
+"items/trace_angler_fin_bone": SubResource("region_233"),
+"items/trace_automaton_heat_pad": SubResource("region_234"),
+"items/trace_barnacle_moss_coat": SubResource("region_235"),
+"items/trace_behemoth_lash": SubResource("region_236"),
+"items/trace_bomber_saltpeter_cloth": SubResource("region_237"),
+"items/trace_bone_whistle_chip": SubResource("region_238"),
+"items/trace_brimstone_scorch_stone": SubResource("region_239"),
+"items/trace_caller_blade_cloth": SubResource("region_240"),
+"items/trace_captain_rope_knot": SubResource("region_241"),
+"items/trace_colossus_ridge": SubResource("region_242"),
+"items/trace_crab_soft_shell": SubResource("region_243"),
+"items/trace_dancer_ankle_bell": SubResource("region_244"),
+"items/trace_divider_fingerprint": SubResource("region_245"),
+"items/trace_drone_wing_powder": SubResource("region_246"),
+"items/trace_gravedigger_coffin_nail": SubResource("region_247"),
+"items/trace_hellhound_ash_claw": SubResource("region_248"),
+"items/trace_hunter_barb": SubResource("region_249"),
+"items/trace_imp_charcoal_horn": SubResource("region_250"),
+"items/trace_king_broken_cogcrown": SubResource("region_251"),
+"items/trace_kraken_wrist_knot": SubResource("region_252"),
+"items/trace_larva_acid_grit": SubResource("region_253"),
+"items/trace_lich_frozen_hex": SubResource("region_254"),
+"items/trace_mire_bubble": SubResource("region_255"),
+"items/trace_mire_mudprint": SubResource("region_256"),
+"items/trace_prowler_claw_gear": SubResource("region_257"),
+"items/trace_reaper_whetcloth": SubResource("region_258"),
+"items/trace_rift_blade_sheath": SubResource("region_259"),
+"items/trace_sawdust_pouch": SubResource("region_260"),
+"items/trace_shaman_remedy_froth": SubResource("region_261"),
+"items/trace_siren_foam_pearl": SubResource("region_262"),
+"items/trace_sniper_calibration": SubResource("region_263"),
+"items/trace_steam_rivets": SubResource("region_264"),
+"items/trace_tesla_copper_whisker": SubResource("region_265"),
+"items/trace_tide_foam_conch": SubResource("region_266"),
+"items/trace_trickster_ticket": SubResource("region_267"),
+"items/trace_void_star_grit": SubResource("region_268"),
+"items/trace_weaver_net_clasp": SubResource("region_269"),
+"items/trace_wraith_cold_ash": SubResource("region_270"),
+"items/treasure_banshee_silence_cord": SubResource("region_271"),
+"items/treasure_basilisk_unblinking": SubResource("region_272"),
+"items/treasure_bog_soup_culture": SubResource("region_273"),
+"items/treasure_devourer_star_core": SubResource("region_274"),
+"items/treasure_dread_night_rein": SubResource("region_275"),
+"items/treasure_fungal_ancestor": SubResource("region_276"),
+"items/treasure_hydra_united_venom": SubResource("region_277"),
+"items/treasure_magma_first_flame": SubResource("region_278"),
+"items/treasure_pit_abyss_seal": SubResource("region_279"),
+"items/treasure_rift_ancient_knuckle": SubResource("region_280"),
+"items/uji_tea_box": SubResource("region_281"),
+"items/wagashi_box": SubResource("region_282"),
+"items/war_drum_order": SubResource("region_283"),
+"items/weather_incense": SubResource("region_284"),
+"items/whetstone_gift": SubResource("region_285"),
+"items/wind_chime_talisman": SubResource("region_286"),
+"items/wood": SubResource("region_287"),
+"items/yuzu_brazier_pack": SubResource("region_288"),
 }

@@ -94,6 +94,8 @@ var _bosses: Dictionary = {}
 ## 只读界面展示用单位属性缓存（攻 / 攻速 / 移速 / 范围 / 名字与职业），零侵入战斗内核。
 var _unit_meta: Dictionary = {}
 var _events: Array = []
+var _revives: Array = []
+var _supply_options: Dictionary = {}
 ## 最近的命中反馈（谁被谁打到了）。内核的 hit 事件是一次性的，
 ## 界面需要它停留几百毫秒才看得见，所以这里带一个会衰减的寿命。
 ## 不做"伤害数字"是刻意的：挂机游戏里数字会糊满屏幕，闪一下 + 火花足够读懂。
@@ -616,7 +618,7 @@ static func preview_deployment_snapshot(stage_index: int, party: Array, roster: 
 	return snap
 
 
-func begin(stage_index: int, party: Array, roster: Array, random_seed := 0, custom_placements: Dictionary = {}, slots: Dictionary = {}, unit_mods: Dictionary = {}) -> Array[String]:
+func begin(stage_index: int, party: Array, roster: Array, random_seed := 0, custom_placements: Dictionary = {}, slots: Dictionary = {}, unit_mods: Dictionary = {}, supply_options: Dictionary = {}) -> Array[String]:
 	var errors: Array[String] = []
 	if stage_index < 0 or stage_index >= total_stages():
 		errors.append(GameText.battle_ui("expedition_provider.stage_gate.reason"))
@@ -645,6 +647,8 @@ func begin(stage_index: int, party: Array, roster: Array, random_seed := 0, cust
 	_result = ""
 	_mutual = false
 	_events.clear()
+	_revives.clear()
+	_supply_options = supply_options.duplicate(true)
 	_visuals.clear()
 	_bosses.clear()
 	_unit_meta.clear()
@@ -851,9 +855,10 @@ func _start_wave(index: int, random_seed: int) -> Array[String]:
 	sim.sync_attack_poses = true
 	sim.impact_bosses = _bosses.duplicate()
 	sim.include_audio_release_ticks = true
-	var started: Array[String] = sim.start(_stage_map.duplicate(true), placements, definitions,
-		{"random_seed": random_seed, "max_units": ExpeditionCatalog.MAX_UNITS,
-			"timeout": wave_limit(_stage) * BATTLE_TEMPO})
+	var options := {"random_seed": random_seed, "max_units": ExpeditionCatalog.MAX_UNITS,
+		"timeout": wave_limit(_stage) * BATTLE_TEMPO}
+	options.merge(_supply_options, true)
+	var started: Array[String] = sim.start(_stage_map.duplicate(true), placements, definitions, options)
 	if started.is_empty():
 		_sim = sim
 	return started
@@ -900,6 +905,13 @@ func _drain() -> void:
 					var dead_visual := String(_visuals.get(victim, ""))
 					if not dead_visual.is_empty():
 						_codex_defeated.append(dead_visual)
+		elif kind == "revive":
+			var revived: Dictionary = event.duplicate(true)
+			revived["wave"] = _wave
+			_revives.append(revived)
+			_events.append(revived)
+			# 一次救援同时关闭后续波次的救援参数；实际库存在 Provider 消耗。
+			_supply_options = {}
 		elif kind == "attack":
 			# 出手了。记一个递增的号，界面据此整段播放攻击动作。
 			_swing_count += 1
@@ -931,6 +943,12 @@ func _drain() -> void:
 				hit["duration"] = SPELL_HIT_LIFE
 				hit.life = SPELL_HIT_LIFE
 			_hits.append(hit)
+
+
+func drain_revives() -> Array:
+	var out := _revives.duplicate(true)
+	_revives.clear()
+	return out
 
 
 func attack_serial() -> int:

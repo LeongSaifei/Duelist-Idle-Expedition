@@ -116,6 +116,11 @@ var _target_bound_stats: Dictionary = {"selections": 0, "prefetches": 0, "enemy_
 var _route_cache: Dictionary = {}
 var _point_route_cache: Dictionary = {}
 
+## 可选的整波红方救援。未显式开启时，既有战斗事件与数值逐帧不变。
+var _rescue_red := false
+var _rescue_fraction := 0.30
+var _rescue_used := false
+
 ## 方案2 帧内索敌阶段（stage）：只读几何快照，数组下标与 _units 一一对应。
 ## 生命周期严格限制在 _update_targets_and_movement：_begin_stage() 之后、提交任何
 ## position 之前必须 _close_stage()；start() 与地形 reset 也会清理。
@@ -244,6 +249,11 @@ func start(map: Dictionary, placements: Array, definitions: Dictionary = {}, opt
 	_retarget_ticks = int(parsed["retarget_ticks"])
 	_random_seed = int(parsed["random_seed"])
 	_target_epsilon = float(parsed["target_epsilon"])
+	_rescue_red = bool(parsed["rescue_red"])
+	_rescue_fraction = float(parsed["rescue_fraction"])
+	_rescue_used = false
+	_route_cache.clear()
+	_point_route_cache.clear()
 	_rng.seed = _random_seed
 	_units = built_units
 	_units_by_id = by_id
@@ -837,6 +847,20 @@ func _apply_damage(pending_damage: Array, tick: int) -> void:
 			continue
 		if bool(unit["dead"]):
 			continue
+		if _rescue_red and not _rescue_used and String(unit["team"]) == TEAM_RED:
+			_rescue_used = true
+			unit["hp"] = maxf(1.0, float(unit["max_hp"]) * _rescue_fraction)
+			unit["dead"] = false
+			unit["phase"] = "idle"
+			unit["target_id"] = ""
+			_route_cache.erase(String(unit["id"]))
+			_point_route_cache.erase(String(unit["id"]))
+			_emit(tick, "revive", {
+				"unit_id": String(unit["id"]), "team": TEAM_RED,
+				"class_id": String(unit["class_id"]), "position": unit["position"],
+				"hp": float(unit["hp"]), "fraction": _rescue_fraction,
+			})
+			continue
 		unit["dead"] = true
 		unit["phase"] = "dead"
 		unit["target_id"] = ""
@@ -1311,6 +1335,21 @@ func _parse_options(options: Dictionary, errors: Array[String]) -> Dictionary:
 	var retarget_interval := float(defaults["retarget_interval"])
 	var random_seed := int(defaults["random_seed"])
 	var target_epsilon := float(defaults["target_epsilon"])
+	var rescue_red := false
+	var rescue_fraction := 0.30
+	if options.has("rescue_red"):
+		if typeof(options["rescue_red"]) != TYPE_BOOL:
+			errors.append(GameText.battle_ui("battle_sim.parse_options_9"))
+		else:
+			rescue_red = bool(options["rescue_red"])
+	if options.has("rescue_fraction"):
+		var raw = options["rescue_fraction"]
+		if typeof(raw) != TYPE_INT and typeof(raw) != TYPE_FLOAT:
+			errors.append(GameText.battle_ui("battle_sim.parse_options_10"))
+		elif not is_finite(float(raw)) or float(raw) <= 0.0 or float(raw) > 1.0:
+			errors.append(GameText.battle_ui("battle_sim.parse_options_10"))
+		else:
+			rescue_fraction = float(raw)
 	if options.has("random_seed"):
 		if typeof(options["random_seed"]) != TYPE_INT:
 			errors.append(GameText.battle_ui("battle_sim.parse_options"))
@@ -1360,6 +1399,8 @@ func _parse_options(options: Dictionary, errors: Array[String]) -> Dictionary:
 		"max_units": max_units,
 		"timeout": timeout,
 		"retarget_interval": retarget_interval,
+		"rescue_red": rescue_red,
+		"rescue_fraction": rescue_fraction,
 		"deadline_tick": maxi(1, int(roundf(timeout / STEP))),
 		"retarget_ticks": maxi(1, _ticks_for_seconds(retarget_interval))
 	}

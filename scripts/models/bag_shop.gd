@@ -1,7 +1,7 @@
 extends RefCounted
 ## 行囊（背包）与商铺（商铺）纯数据与规则模型（无场景树依赖）。
-## 1. 统一收纳全仓资产：8 种资材、锻造坊实体刀铭、4 款战备药油，以及 3 大类 28 款实体物品
-##    （消耗补给 / 邻里礼盒 / 风雅珍玩）。
+## 1. 统一收纳全仓资产：8 种资材、锻造坊实体刀铭、4 款战备药油，以及 4 大类 212 款实体物品
+##    （消耗补给 / 邻里礼盒 / 风雅珍玩 / 远征战利品）。
 ## 2. 商铺：固定常备货架 + 按营历日（journey_day）轮换的 4 格特惠摊（支持手摇招来新货）+ 寄售柜。
 ## 3. 复用万屋女将·铃子（innkeeper_osuzu）情谊等级：每级购入 −3%（最高 −15%）、售出 +3%（最高 +15%）。
 ## 4. 严守经济边界：绝不售卖或回收秘银；全部商品购价严格高于最高加成售价（零套利）。
@@ -17,6 +17,7 @@ const Glossary = preload("res://scripts/contracts/glossary.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
 const CalendarModel = preload("res://scripts/models/camp_calendar_model.gd")
+const Supplies = preload("res://scripts/models/expedition_supplies.gd")
 
 static var SEASON_NAMES: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/interface.json").data["bag_shop.season_names"])
 
@@ -57,7 +58,7 @@ const RARITY_COLORS := {
 	"epic": "a8422b",
 }
 
-const CATEGORY_ORDER := ["all", "materials", "supplies", "gifts", "trinkets", "curios", "keepsakes", "gear"]
+const CATEGORY_ORDER := ["all", "materials", "supplies", "gifts", "trinkets", "curios", "spoils", "keepsakes", "gear"]
 static var CATEGORY_LABELS: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/interface.json").data["bag_shop.category_labels"])
 
 ## 材料回收单价基数（经 Data.price() 缩放，严禁出售秘银）
@@ -78,7 +79,7 @@ static func is_artisan_npc(npc_id: String) -> bool:
 		return true
 	return String(CampNpcs.npc_of(npc_id).get("group", "")) == "artisan"
 
-## 16 款行囊与商铺专属实体物品（全部满足 sell_base <= 0.48 * buy_base，零套利）
+## 212 款实体物品（全部满足 sell_base <= 0.48 * buy_base，零套利）
 static var ITEMS: Array:
 	get:
 		return Catalog.table("bag_shop", "items", Catalog.EMPTY_ARRAY)
@@ -101,6 +102,7 @@ static func default_inventory() -> Dictionary:
 			"used_total": 0,
 			"curios_found": 0,
 		},
+		"expedition_prep": Supplies.default_preparations(),
 	}
 
 
@@ -109,6 +111,7 @@ static func default_shop() -> Dictionary:
 		"day": 0,
 		"restock_count": 0,
 		"offers": [],
+		"order": {},
 		"stats": {
 			"bought_total": 0,
 			"sold_total": 0,
@@ -141,6 +144,7 @@ static func ensure_inventory(state: Dictionary) -> Dictionary:
 	charms["temper_ready"] = clampi(int(charms.get("temper_ready", 0)), 0, MAX_TEMPER_STACK)
 	if not inv.get("stats") is Dictionary:
 		inv["stats"] = {"used_total": 0, "curios_found": 0}
+	Supplies.ensure_state(state)
 	return inv
 
 
@@ -152,6 +156,8 @@ static func ensure_shop(state: Dictionary) -> Dictionary:
 		sh["offers"] = []
 	if not sh.get("stats") is Dictionary:
 		sh["stats"] = {"bought_total": 0, "sold_total": 0, "gold_spent": 0, "gold_earned": 0}
+	if not sh.get("order") is Dictionary:
+		sh["order"] = {}
 	return sh
 
 
@@ -309,7 +315,7 @@ static func can_sell_item_qty(state: Dictionary, item_id: String, qty := 1) -> D
 		return {"ok": false, "reason": CopyCatalog.FEEDBACK["sell_missing"], "max_qty": 0}
 	if is_item_locked(state, item_id):
 		return {"ok": false, "reason": CopyCatalog.FEEDBACK["sell_locked"], "max_qty": 0}
-	var reserve := 1 if is_curio_displayed(state, item_id) else 0
+	var reserve := (1 if is_curio_displayed(state, item_id) else 0) + Supplies.reserved_qty(state, item_id)
 	var max_q := maxi(0, have - reserve)
 	if max_q < maxi(1, qty):
 		return {"ok": false, "reason": GameText.interface("bag_shop.can_sell_item_qty.reason_2"), "max_qty": max_q}
@@ -539,6 +545,8 @@ static func _roll_daily_offers(state: Dictionary, day_n: int, restock_n: int, ca
 	var seed_val := int(state.get("seed", 0))
 	var camp := maxi(1, int(state.get("camp", 1)))
 	var offers: Array = []
+	# 深副本预览只消费副本；命令校验通过后的实际生成才会扣货签。
+	var order_category := Supplies.consume_order(state)
 
 	# Slot 0: Discounted Material Pack (wood or one of 5 class materials; NEVER metal)
 	var m_idx := _hash_pick(seed_val, day_n, restock_n, 0, DAILY_MAT_PACKS.size())
@@ -555,52 +563,61 @@ static func _roll_daily_offers(state: Dictionary, day_n: int, restock_n: int, ca
 		"bought": 0,
 	})
 
-	# Slot 1: Discounted Supply Item (filtered by camp level; current-season & current-weather supplies boosted ×2)
+	# 预订时中间两席使用同一物品类别；普通货架仍保留补给与礼盒／药油的差异（当季与共振气象权重 ×2）。
 	var cur_season := int(CalendarModel.date_dict(day_n).season)
 	var day_ctx: Dictionary = calendar_ctx if (not calendar_ctx.is_empty() and int(calendar_ctx.get("day", -1)) == day_n) else CalendarModel.daily_conditions_light(day_n)
 	var supply_pool: Array[Dictionary] = []
+	var gift_pool: Array[Dictionary] = []
 	for entry: Dictionary in ITEMS:
 		var es := int(entry.get("season", -1))
 		var wb := String(entry.get("weather_bonus", ""))
-		if String(entry.category) == "supplies" and camp >= int(entry.camp) and (es < 0 or es == cur_season):
+		if camp < int(entry.camp) or (es >= 0 and es != cur_season):
+			continue
+		if String(entry.category) == "supplies":
 			supply_pool.append(entry)
 			if es == cur_season or (not wb.is_empty() and CalendarModel.weather_resonance_matched(day_ctx, wb)):
 				supply_pool.append(entry)
-	var s_def: Dictionary = supply_pool[_hash_pick(seed_val, day_n, restock_n, 1, supply_pool.size())]
+		elif String(entry.category) == "gifts":
+			gift_pool.append(entry)
+			if es == cur_season or (not wb.is_empty() and CalendarModel.weather_resonance_matched(day_ctx, wb)):
+				gift_pool.append(entry)
+	var slot1_pool := gift_pool if order_category == "gifts" else supply_pool
+	var s_def: Dictionary = slot1_pool[_hash_pick(seed_val, day_n, restock_n, 1, slot1_pool.size())]
+	var s_discount := int(_rules.gift_oil_discount) if order_category == "gifts" else int(_rules.supply_discount)
 	offers.append({
 		"slot": 1,
 		"kind": "item",
 		"target_id": String(s_def.id),
 		"qty": 1,
 		"base_price": int(s_def.buy_base),
-		"discount_pct": int(_rules.supply_discount),
+		"discount_pct": s_discount,
 		"stock": int(_rules.supply_stock),
 		"bought": 0,
 	})
 
-	# Slot 2: Discounted Neighbor Gift OR Unlocked Battle Oil (current-season & weather-matched gifts boosted ×2)
+	# Slot 2: 预订时复用对应物品池（保留当季与气象权重），否则为邻里礼盒或已解锁战油。
 	var slot2_pool: Array[Dictionary] = []
-	for entry: Dictionary in ITEMS:
-		var es := int(entry.get("season", -1))
-		var wb := String(entry.get("weather_bonus", ""))
-		if String(entry.category) == "gifts" and camp >= int(entry.camp) and (es < 0 or es == cur_season):
-			var g_row := {"kind": "item", "id": String(entry.id), "base_price": int(entry.buy_base)}
-			slot2_pool.append(g_row)
-			if es == cur_season or (not wb.is_empty() and CalendarModel.weather_resonance_matched(day_ctx, wb)):
-				slot2_pool.append(g_row)
-	for oil: Dictionary in ForgeWorkshop.OILS:
-		var req_camp := int(oil.get("camp", 1))
-		if camp >= req_camp:
-			slot2_pool.append({"kind": "oil", "id": String(oil.id), "base_price": int(_rules.oil_base_price)})
+	if not order_category.is_empty():
+		var ordered_pool := gift_pool if order_category == "gifts" else supply_pool
+		for entry: Dictionary in ordered_pool:
+			slot2_pool.append({"kind": "item", "id": String(entry.id), "base_price": int(entry.buy_base)})
+	else:
+		for entry: Dictionary in gift_pool:
+			slot2_pool.append({"kind": "item", "id": String(entry.id), "base_price": int(entry.buy_base)})
+		for oil: Dictionary in ForgeWorkshop.OILS:
+			var req_camp := int(oil.get("camp", 1))
+			if camp >= req_camp:
+				slot2_pool.append({"kind": "oil", "id": String(oil.id), "base_price": int(_rules.oil_base_price)})
 	var p2: Dictionary = slot2_pool[_hash_pick(seed_val, day_n, restock_n, 2, slot2_pool.size())]
+	var p2_supply := order_category == "supplies"
 	offers.append({
 		"slot": 2,
 		"kind": String(p2.kind),
 		"target_id": String(p2.id),
 		"qty": 1,
 		"base_price": int(p2.base_price),
-		"discount_pct": int(_rules.gift_oil_discount),
-		"stock": int(_rules.gift_oil_stock),
+		"discount_pct": int(_rules.supply_discount) if p2_supply else int(_rules.gift_oil_discount),
+		"stock": int(_rules.supply_stock) if p2_supply else int(_rules.gift_oil_stock),
 		"bought": 0,
 	})
 
@@ -799,7 +816,7 @@ static func snapshot_bag(model, forge_snap: Dictionary = {}) -> Dictionary:
 	var in_season_disp: Array = curio_bon.in_season_ids
 	var locked_list: Array = inv.locked_items
 	var unseen_list: Array = inv.unseen
-	var unseen_by_cat := {"all": 0, "materials": 0, "supplies": 0, "gifts": 0, "curios": 0, "keepsakes": 0, "gear": 0}
+	var unseen_by_cat := {"all": 0, "materials": 0, "supplies": 0, "gifts": 0, "curios": 0, "spoils": 0, "keepsakes": 0, "gear": 0}
 	for entry: Dictionary in ITEMS:
 		var iid := String(entry.id)
 		var qty := maxi(0, int(owned_map.get(iid, 0)))
@@ -827,7 +844,7 @@ static func snapshot_bag(model, forge_snap: Dictionary = {}) -> Dictionary:
 			"key": "item:" + iid,
 			"kind": "item",
 			"id": iid,
-			"icon_id": iid,
+			"icon_id": String(entry.get("icon_id", iid)),
 			"name": String(entry.name),
 			"category": String(entry.category),
 			"rarity": String(entry.rarity),
@@ -862,6 +879,7 @@ static func snapshot_bag(model, forge_snap: Dictionary = {}) -> Dictionary:
 			"festival_name": CampNpcs.Festivals.festival_name(String(entry.get("festival_id", ""))) if not String(entry.get("festival_id", "")).is_empty() else "",
 			"fav_recipient": String(entry.get("fav_recipient", "")),
 			"osuzu_note": String(entry.get("osuzu_note", "")),
+			"codex_source": String(entry.get("codex_source", "")),
 		})
 
 	# 2b. Lv.5 Neighbor Keepsakes ("挚友信物" · strictly non-sellable, hybrid passive + max-3 equipped)
@@ -959,8 +977,8 @@ static func snapshot_bag(model, forge_snap: Dictionary = {}) -> Dictionary:
 			"apply_actions": oil.get("apply_actions", []),
 		})
 
-	# Counts per category & curio/keepsake/trinket collection progress
-	var counts := {"all": 0, "materials": 0, "supplies": 0, "gifts": 0, "trinkets": 0, "curios": 0, "keepsakes": 0, "gear": 0}
+	# Counts per category & curio/keepsake/trinket/spoil collection progress
+	var counts := {"all": 0, "materials": 0, "supplies": 0, "gifts": 0, "trinkets": 0, "curios": 0, "spoils": 0, "keepsakes": 0, "gear": 0}
 	for s: Dictionary in slots_out:
 		if int(s.qty) > 0:
 			counts["all"] = int(counts["all"]) + 1
@@ -1117,7 +1135,7 @@ static func snapshot_shop(model, forge_snap: Dictionary = {}) -> Dictionary:
 		var desc_txt := item_description(entry, camp)
 		staples_out.append({
 			"id": iid,
-			"icon_id": iid,
+			"icon_id": String(entry.get("icon_id", iid)),
 			"name": String(entry.name),
 			"category": String(entry.category),
 			"rarity": String(entry.rarity),
@@ -1131,13 +1149,13 @@ static func snapshot_shop(model, forge_snap: Dictionary = {}) -> Dictionary:
 			"action": quote,
 		})
 
-	# 3. Consignment Sellable Rows (trinkets & curios first, then gifts/supplies, then materials, then unequipped inscriptions)
+	# 3. Consignment Sellable Rows (trinkets, curios & spoils first, then gifts/supplies, then materials, then unequipped inscriptions)
 	var sell_out: Array = []
 	var dup_curio_gold := 0
 	var dup_curio_count := 0
 	var dup_trinket_gold := 0
 	var dup_trinket_count := 0
-	for cat_filter in ["trinkets", "curios", "gifts", "supplies"]:
+	for cat_filter in ["trinkets", "curios", "spoils", "gifts", "supplies"]:
 		for entry: Dictionary in ITEMS:
 			if String(entry.category) != cat_filter:
 				continue
@@ -1161,7 +1179,7 @@ static func snapshot_shop(model, forge_snap: Dictionary = {}) -> Dictionary:
 				"key": "item:" + iid,
 				"kind": "item",
 				"id": iid,
-				"icon_id": iid,
+				"icon_id": String(entry.get("icon_id", iid)),
 				"name": String(entry.name),
 				"category": cat_filter,
 				"rarity": String(entry.rarity),
@@ -1228,6 +1246,8 @@ static func snapshot_shop(model, forge_snap: Dictionary = {}) -> Dictionary:
 		},
 		"proprietor": _proprietor_snapshot(st),
 		"stats": (sh.get("stats", {}) as Dictionary).duplicate(true),
+		"order": Supplies.order_for(model.state),
+		"order_owned": Supplies._qty(model.state, Supplies.ORDER),
 	}
 
 

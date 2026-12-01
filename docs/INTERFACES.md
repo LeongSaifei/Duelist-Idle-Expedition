@@ -41,6 +41,10 @@
 | `scripts/controllers/` | 接收界面请求、调用模块、刷新结果；不计算伤害或费用 |
 | `scripts/services/` | 存档和显示设置；新增持久字段由对应模块与存档成员共同接入 |
 
+远征战利品由 `scripts/models/expedition_drops.gd` 提供 `entries_for_stage(stage_index, first_clear)`、`roll(state, stage_index, first_clear)`、`validate()` 与 `clear_cache()`。`roll()` 只返回潜在来源和 `{物品 ID: 数量}`，不修改存档；`ExpeditionRewards.grant()` 负责合并现有奖励并通过 `Rewards.credit()` 实际入账，结算快照读取 `drop_items / drop_count / drop_text`。逐敌配置和示例见[远征战利品与功能物品](gameplay/EXPEDITION_DROPS.md)。
+
+三种功能物品共用 `BagItemUse` 的 `supply` 处理器和 `scripts/models/expedition_supplies.gd`。`bag_use` 的 `id@option` 分别为 `药包／食盒ID@队伍索引:稳定关卡ID[:cancel]`、`merchant_order_tag@supplies|gifts|cancel`。预备不扣库存，实际 `revive`、真实货架生成和 `ExpeditionFeast.settle()` 才是消耗点。`ExpeditionProvider.preparation().supplies` 给行装浮签提供只读状态，成功的 `bag_use` 经主场景调用 `ExpeditionProvider.refresh_preparation()` 刷新两队快照；`camp_hub.last_feast / feast_seq` 与 `settlement.feast` 给庭院和战报提供共宴记录。完整边界见[功能物品现行规则](gameplay/EXPEDITION_DROPS.md#8-三种功能物品现行规则)。
+
 玩法契约（方法参数以基类为准）：
 
 | 方法／信号 | 约定 |

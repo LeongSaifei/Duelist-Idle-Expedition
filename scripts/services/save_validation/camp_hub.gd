@@ -44,10 +44,41 @@ static func _camp_hub_block(source: Variant) -> Dictionary:
 	var dec_raw: Variant = source.get("decree", CampHub.DEFAULT_DECREE)
 	if not dec_raw is String or not CampHub.is_valid_decree(String(dec_raw)):
 		return {}
+	if not Format.whole(source.get("feast_seq", 0), 0, 1000000000):
+		return {}
+	var raw_feast: Variant = source.get("last_feast", {})
+	if not raw_feast is Dictionary:
+		return {}
+	var feast := {}
+	if not (raw_feast as Dictionary).is_empty():
+		var day: Variant = raw_feast.get("day", 0)
+		var occasion_id: Variant = raw_feast.get("occasion_id", "")
+		var occasion_name: Variant = raw_feast.get("occasion_name", "")
+		var team: Variant = raw_feast.get("team", -1)
+		var participants: Variant = raw_feast.get("participants", [])
+		if not Format.whole(day, 1, 10000000) or not occasion_id is String or not CampHub.RITUAL_DEFS.has(String(occasion_id)):
+			return {}
+		if not occasion_name is String or not Format.whole(team, 0, 1) or not participants is Array or (participants as Array).size() > 4:
+			return {}
+		var people: Array = []
+		for raw in participants:
+			if not raw is Dictionary:
+				return {}
+			var person := {}
+			for key in ["id", "name", "title", "line"]:
+				var value: Variant = raw.get(key, "")
+				if not value is String:
+					return {}
+				person[key] = String(value)
+			people.append(person)
+		feast = {"day": int(day), "occasion_id": occasion_id, "occasion_name": occasion_name,
+			"team": int(team), "participants": people}
 	return {
 		"caravan_day": int(source.get("caravan_day", 0)),
 		"caravan_bought": bought,
 		"ritual_day": int(source.get("ritual_day", 0)),
 		"ritual_id": rid,
 		"decree": String(dec_raw),
+		"feast_seq": int(source.get("feast_seq", 0)),
+		"last_feast": feast,
 	}

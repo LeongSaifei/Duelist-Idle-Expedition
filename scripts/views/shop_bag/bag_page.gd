@@ -170,7 +170,7 @@ func _build_ui() -> void:
 	var cat_row := HBoxContainer.new()
 	cat_row.name = "CategoryBar"
 	cat_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cat_row.add_theme_constant_override("separation", 4)
+	UI.set_spacing(cat_row, 3)
 	for cat_id: String in BagShop.CATEGORY_ORDER:
 		var btn := BagDeskChrome.ChestDrawerTab.new()
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1548,6 +1548,51 @@ func _build_item_controls(slot: Dictionary) -> void:
 					ritual_fx.play_ritual("curio", _to_local(appraisal_mat.artifact_center_global()))
 					stamp_fx.trigger(GameText.shop_bag_ui("bag_page.build_item_controls_28"))
 					bag_action_requested.emit("bag_display_curio", iid))
+
+	elif use_kind in ["prepare_medkit", "prepare_feast"]:
+		var hint := Label.new()
+		hint.theme_type_variation = &"WashiCaptionMuted"
+		UI.set_copy(hint, GameText.interface("expedition_supplies.bag_supply_hint"))
+		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		Typography.apply(hint, &"caption", 12)
+		washi_body.add_child(hint)
+		_set_context_pass(GameText.shop_bag_ui("bag_page.desk.pass_shop_sell"), func():
+			shop_bell_btn.ring()
+			sound_requested.emit("lucky_bell")
+			shop_requested.emit("sell"))
+		_set_seal(GameText.interface("expedition_supplies.bag_go_expedition"), true, func():
+			sound_requested.emit("wood")
+			expedition_requested.emit(), "cedar")
+
+	elif use_kind == "order_shop_stock":
+		var hint := Label.new()
+		hint.theme_type_variation = &"WashiCaptionMuted"
+		UI.set_copy(hint, GameText.interface("expedition_supplies.bag_order_hint"))
+		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		Typography.apply(hint, &"caption", 12)
+		washi_body.add_child(hint)
+		_set_context_pass(GameText.shop_bag_ui("bag_page.desk.pass_shop_sell"), func():
+			shop_bell_btn.ring()
+			sound_requested.emit("lucky_bell")
+			shop_requested.emit("sell"))
+		_set_seal(GameText.interface("expedition_supplies.bag_go_shop"), true, func():
+			shop_bell_btn.ring()
+			sound_requested.emit("lucky_bell")
+			shop_requested.emit("daily"), "gold")
+
+	elif String(slot.get("category", "")) == "spoils":
+		var src_str := String(slot.get("codex_source", "")).strip_edges()
+		if not src_str.is_empty():
+			var src_lbl := Label.new()
+			src_lbl.theme_type_variation = &"WashiCaptionMuted"
+			UI.set_copy(src_lbl, CopyFormat.meta(GameText.shop_bag_ui("bag_page.append_provenance_rows_8"), src_str))
+			src_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			Typography.apply(src_lbl, &"caption", 12)
+			washi_body.add_child(src_lbl)
+		_set_seal(GameText.shop_bag_ui("bag_page.desk.pass_shop_sell"), true, func():
+			shop_bell_btn.ring()
+			sound_requested.emit("lucky_bell")
+			shop_requested.emit("sell"), "gold")
 
 	else:
 		# Curio Tokonoma Display Toggle + Quiet Shop Consignment Pass

@@ -86,6 +86,7 @@ var selected_candidate_id := ""
 var recruit_drawer_open := false
 var ledger_open := false
 var _seen_spoils_seq := 0
+var _seen_feast_seq := 0
 var _focused_smelt_mat := ""
 var material_signature := ""
 var cost_signature := ""
@@ -998,16 +999,7 @@ func show_notice(text: String) -> void:
 
 
 func _maybe_trigger_storehouse_spoils() -> void:
-	if active_drawer != "store" or storehouse_stage == null:
-		return
-	var hub: Dictionary = _full_snapshot.get("camp_hub", {})
-	var seq := int(hub.get("last_spoils_seq", 0))
-	if seq > _seen_spoils_seq:
-		_seen_spoils_seq = seq
-		var spoils: Dictionary = hub.get("last_spoils", {})
-		if not spoils.is_empty():
-			storehouse_stage.trigger_expedition_spoils(spoils)
-			sound_requested.emit("chime")
+	CampManagementPresenter.maybe_trigger_storehouse_spoils(self)
 
 
 func set_recruit_drawer_open(open: bool, animate := true) -> void:
@@ -1575,6 +1567,7 @@ func present(snapshot: Dictionary) -> void:
 			neighbor_attention_btn.visible = active_drawer == "neighbors" and not neighbors_panel.attention_neighbor_ids().is_empty()
 	if courtyard_neighbors != null:
 		courtyard_neighbors.present(snapshot)
+		CampManagementPresenter.maybe_trigger_feast(self)
 	if storehouse_neighbors != null:
 		storehouse_neighbors.present(snapshot)
 	if teahouse_neighbors != null:
@@ -1809,6 +1802,7 @@ func is_store_bay_slip_open() -> bool:
 
 func reset_session() -> void:
 	_seen_spoils_seq = 0
+	_seen_feast_seq = 0
 	_recruit_pref = ""
 	_sync_recruit_pref_button()
 	_acked_welcome_tiers.clear()

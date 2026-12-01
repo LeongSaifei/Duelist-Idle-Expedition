@@ -269,6 +269,45 @@ static func _draw_daily_stall(h: Control, c: Control) -> void:
 			_draw_tiny_price_tag(h, c, Vector2(ic.x, ped_r.end.y + 24.0), int(slot.price), sel or hov, int(slot.remaining), int(slot.stock))
 
 	_draw_hanging_lucky_bell(h, c)
+	_draw_merchant_order_tag(h, c)
+
+
+static func _draw_merchant_order_tag(h: Control, c: Control) -> void:
+	var order: Dictionary = h._shop.get("order", {})
+	var owned := int(h._shop.get("order_owned", 0))
+	if owned <= 0 and order.is_empty():
+		return
+	var r: Rect2 = h._order_tag_rect
+	var current := String(order.get("category", ""))
+	var active := not current.is_empty()
+	var hov: bool = String(h._hover_zone) == "order_tag" or h.is_order_popover_open()
+	var lift := -3.0 if hov else 0.0
+	var tr := Rect2(r.position.x + 8.0, r.position.y + 8.0 + lift, r.size.x - 16.0, r.size.y - 14.0)
+	if hov or active:
+		ShopCraftChrome.draw_soft_glow(c, tr.get_center(), 46.0, Color(1.0, 0.84, 0.46, 0.34 if active else 0.22))
+	# Drop shadow + carved cedar merchant tally block (木札货签)
+	c.draw_rect(Rect2(tr.position + Vector2(2.0, 4.0), tr.size), Color(0.04, 0.02, 0.01, 0.44))
+	c.draw_rect(tr, Color("5a3b24") if active else (Color("4b321f") if hov else Color("3c2618")))
+	c.draw_rect(Rect2(tr.position.x, tr.position.y, tr.size.x, 3.0), Color("d95238") if active else Color("cfa65a", 0.78))
+	c.draw_rect(Rect2(tr.position.x, tr.end.y - 2.0, tr.size.x, 2.0), Color("23150c"))
+	# Crimson suspension cord & brass eyelet at top center
+	var pin := Vector2(tr.get_center().x, tr.position.y + 6.0)
+	c.draw_line(Vector2(pin.x, tr.position.y - 5.0), pin, Color("b43c2a"), 2.0, true)
+	c.draw_circle(pin, 2.4, Color("e6c274"))
+	# Crisp 24px pixel icon of merchant_order_tag
+	var itex := UIIcons.item_at("merchant_order_tag", 24, &"dark")
+	if itex != null:
+		c.draw_texture_rect(itex, Rect2(tr.get_center().x - 12.0, tr.position.y + 12.0, 24.0, 24.0), false)
+	# Crisp bottom caption
+	var cf := Typography.CAPTION
+	if cf != null:
+		var lbl := GameText.interface("expedition_supplies.order_chip_supplies") if current == "supplies" else (GameText.interface("expedition_supplies.order_chip_gifts") if current == "gifts" else GameText.interface("expedition_supplies.order_chip_none"))
+		var tw := Typography.text_width(cf, lbl, 11)
+		Typography.draw_text(c, cf, Vector2(tr.get_center().x - tw * 0.5, tr.end.y - 6.0), lbl, 11, Color("fae09c") if active else Color("efe0c2"))
+		if owned > 0:
+			var qt := "×%d" % owned
+			var qw := Typography.text_width(cf, qt, 11)
+			Typography.draw_text(c, cf, Vector2(tr.end.x - qw - 4.0, tr.position.y + 15.0), qt, 11, Color("e6cb94"))
 
 
 static func _draw_hanging_lucky_bell(h: Control, c: Control) -> void:

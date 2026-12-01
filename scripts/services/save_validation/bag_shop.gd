@@ -3,6 +3,8 @@ extends RefCounted
 const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
 const BagShop = preload("res://scripts/models/bag_shop.gd")
 const Format = preload("res://scripts/services/save_format.gd")
+const Supplies = preload("res://scripts/models/expedition_supplies.gd")
+const Expedition = preload("res://scripts/models/expedition.gd")
 
 
 static func register(registry: Dictionary) -> void:
@@ -100,6 +102,26 @@ static func _inventory_block(source: Variant) -> Dictionary:
 		return {}
 	if not Format.whole(raw_stats.get("curios_found", 0), 0, 1000000000):
 		return {}
+	var raw_prep: Variant = source.get("expedition_prep", Supplies.default_preparations())
+	if not raw_prep is Array or (raw_prep as Array).size() > 2:
+		return {}
+	var expedition_prep := Supplies.default_preparations()
+	for i in (raw_prep as Array).size():
+		var row: Variant = raw_prep[i]
+		if not row is Dictionary:
+			return {}
+		var stage: Variant = row.get("stage", "")
+		var medkit: Variant = row.get("medkit", false)
+		var bento: Variant = row.get("bento", "")
+		if row.has("scout") and not row.get("scout") is bool:
+			return {}
+		if not stage is String or not medkit is bool or not bento is String:
+			return {}
+		if not String(stage).is_empty() and Expedition.index_of_id(String(stage)) < 0:
+			return {}
+		if String(stage).is_empty() and (bool(medkit) or not String(bento).is_empty()):
+			return {}
+		expedition_prep[i] = {"stage": stage, "medkit": medkit, "bento": bento}
 	return {
 		"items": items,
 		"discovered": discovered,
@@ -116,6 +138,7 @@ static func _inventory_block(source: Variant) -> Dictionary:
 			"used_total": int(raw_stats.get("used_total", 0)),
 			"curios_found": int(raw_stats.get("curios_found", 0)),
 		},
+		"expedition_prep": expedition_prep,
 	}
 
 
@@ -178,10 +201,20 @@ static func _shop_block(source: Variant) -> Dictionary:
 	for sk in ["bought_total", "sold_total", "gold_spent", "gold_earned"]:
 		if not Format.whole(raw_stats.get(sk, 0), 0, 1000000000000):
 			return {}
+	var raw_order: Variant = source.get("order", {})
+	if not raw_order is Dictionary or (raw_order as Dictionary).size() > 1:
+		return {}
+	var order := {}
+	if not (raw_order as Dictionary).is_empty():
+		var category: Variant = raw_order.get("category", "")
+		if not category is String or not Supplies.ORDER_CATEGORIES.has(String(category)):
+			return {}
+		order = {"category": category}
 	return {
 		"day": int(source.get("day", 0)),
 		"restock_count": int(source.get("restock_count", 0)),
 		"offers": offers,
+		"order": order,
 		"stats": {
 			"bought_total": int(raw_stats.get("bought_total", 0)),
 			"sold_total": int(raw_stats.get("sold_total", 0)),

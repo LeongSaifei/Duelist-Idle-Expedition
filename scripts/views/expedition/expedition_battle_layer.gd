@@ -131,6 +131,7 @@ var settle_no_loot: Label
 var settle_unlock: Label
 var settle_loot_tray: PanelContainer
 var settle_loot_row: HBoxContainer
+var settle_loot_row_extra: HBoxContainer
 var settle_bonus_lbl: RichTextLabel
 var settle_loot_name: Label
 var _settle_dais_stage: PanelContainer

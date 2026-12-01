@@ -7,6 +7,8 @@ const Data = preload("res://scripts/models/game_data.gd")
 const BagShop = preload("res://scripts/models/bag_shop.gd")
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
 const Codex = preload("res://scripts/models/codex.gd")
+const Expedition = preload("res://scripts/models/expedition.gd")
+const ExpeditionDrops = preload("res://scripts/models/expedition_drops.gd")
 
 
 ## 营地战斗发放关卡基础奖励，秘银只在首通时入账。
@@ -58,6 +60,11 @@ static func grant(state: Dictionary, ledger: EconomyLedger, day: int, region: in
 	drop_bonuses["curio_drop"] = float(drop_bonuses.get("curio_drop", 0.0)) + float(spouse.get("curio_drop", 0.0))
 	var curio_id := BagShop.roll_expedition_curio(state, region, stage, edict_used, -1, drop_bonuses, calendar_ctx)
 	var curio_known := (inv.discovered as Array).has(curio_id)
+	# 所有随机规则共用结算前的胜场序号；入账后再推进，自动连战才会换种子。
+	var drops := ExpeditionDrops.roll(state, Expedition.stage_index(region, stage), first_duel)
+	var reward_items: Dictionary = (drops.items as Dictionary).duplicate()
+	if not curio_id.is_empty():
+		reward_items[curio_id] = int(reward_items.get(curio_id, 0)) + 1
 	var keepsake_pct := float(keepsakes.get("expedition_loot", 0.0)) + float(disp_bon.get("expedition_loot", 0.0)) + float(spouse.get("expedition_loot", 0.0))
 	var clim_bonus := Data.Calendar.expedition_weather_bonus(calendar_ctx)
 	var clim_gold_pct := float(clim_bonus.gold_pct)
@@ -91,10 +98,10 @@ static func grant(state: Dictionary, ledger: EconomyLedger, day: int, region: in
 		extra_daily[bonus_mat] = BagShop.EDICT_EXTRA_MATS
 	if not scavenged_mat.is_empty():
 		materials[scavenged_mat] = int(materials.get(scavenged_mat, 0)) + maxi(1, bonus_mat_n)
-	# The daily log has always counted edict finds separately from companion finds.
+	# 珍玩和战利品只发一次，receipt.items 是堆叠上限后的实际到账真相。
 	var receipt := Rewards.credit(state, ledger, {
 		"gold": final_gold, "wood": final_wood, "metals": metals, "materials": materials,
-		"items": {} if curio_id.is_empty() else {curio_id: 1},
+		"items": reward_items,
 	}, "expedition", {"day": day, "record_empty": true, "record_materials": false,
 		"extra_daily": extra_daily, "note": GameText.battle_ui("expedition_rewards.grant.note") % [region + 1, stage]})
 	var received_metals: int = receipt.metals
@@ -104,9 +111,21 @@ static func grant(state: Dictionary, ledger: EconomyLedger, day: int, region: in
 		curio.is_new = not curio_known
 		curio.name = String(BagShop.item_def(curio_id).get("name", curio_id))
 		inv.stats["curios_found"] = int(inv.stats.get("curios_found", 0)) + 1
+	var drop_items := {}
+	var drop_names: Array[String] = []
+	var drop_count := 0
+	for item_id: String in drops.items:
+		var amount := int(receipt.items.get(item_id, 0))
+		if amount <= 0:
+			continue
+		drop_items[item_id] = amount
+		drop_count += amount
+		drop_names.append("%s ×%d" % [String(BagShop.item_def(item_id).get("name", item_id)), amount])
+	var drop_text := "、".join(drop_names)
 	if mutual:
 		state["mutual_wins"] = int(state.get("mutual_wins", 0)) + 1
 	Codex.sync_from_progress(state)
+	state.wins = int(state.get("wins", 0)) + 1
 	var credited := {
 		"gold": final_gold,
 		"wood": final_wood,
@@ -121,6 +140,9 @@ static func grant(state: Dictionary, ledger: EconomyLedger, day: int, region: in
 		"bonus_mat": bonus_mat,
 		"fortune_used": fortune_used,
 		"edict_used": edict_used,
+		"drop_items": drop_items,
+		"drop_count": drop_count,
+		"drop_text": drop_text,
 	}
 	var spoils := {
 		"gold": maxi(0, gold),
@@ -131,6 +153,9 @@ static func grant(state: Dictionary, ledger: EconomyLedger, day: int, region: in
 		"curio_id": curio.id,
 		"curio_name": curio.name,
 		"curio_is_new": curio.is_new,
+		"drop_items": drop_items.duplicate(),
+		"drop_count": drop_count,
+		"drop_text": drop_text,
 	}
 	return {"credited": credited, "message": _loot_message(credited, mutual, maxi(1, bonus_mat_n)), "spoils": spoils}
 
@@ -149,4 +174,6 @@ static func _loot_message(credited: Dictionary, mutual: bool, scavenged_count: i
 		parts.append(GameText.battle_ui("expedition_rewards.loot_message_6") % [BagShop.EDICT_EXTRA_MATS, Data.material_name(credited.bonus_mat)])
 	if not credited.curio_name.is_empty():
 		parts.append(GameText.battle_ui("expedition_rewards.loot_message_7") % credited.curio_name)
+	if not String(credited.get("drop_text", "")).is_empty():
+		parts.append(GameText.battle_ui("expedition_rewards.loot_message_10") % String(credited.drop_text))
 	return (GameText.battle_ui("expedition_rewards.loot_message_8") if mutual else GameText.battle_ui("expedition_rewards.loot_message_9")) + "  ".join(parts)

@@ -7,10 +7,11 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const Specs = preload("res://scripts/views/expedition/expedition_page_specs.gd")
 const Data=preload("res://scripts/models/game_data.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
-const BagShop = preload("res://scripts/models/bag_shop.gd")
+const GameCatalogView = preload("res://scripts/contracts/game_catalog_view.gd")
 const UI=preload("res://scripts/views/shared/ui_theme.gd")
 const UIIcons = preload("res://scripts/views/shared/ui_icons.gd")
 const ArtifactBtn = preload("res://scripts/views/expedition/expedition_artifact_btn.gd")
+const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
 const PILL_BUTTON_SIZE := Vector2(54, 62)
 const PILL_ICON_SIZE := 24
 const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")
@@ -111,9 +112,95 @@ static func _build_team_picker(host: Control) -> void:
 	host.charm_prep_popup.id_pressed.connect(host._on_charm_menu_selected)
 	host.add_child(host.charm_prep_popup)
 
+	host._supply_sep = ColorRect.new()
+	host._supply_sep.custom_minimum_size = Vector2(0, 0)
+	host._supply_sep.visible = false
+	host._supply_sep.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	host.team_picker.add_child(host._supply_sep)
+	var supply_caption := GameText.interface("expedition_supplies.button")
+	var supply_pack := _make_artifact_slot("TeamSupplyButton", "supply_satchel", "normal", supply_caption, supply_caption, UIIcons.item_at("field_medkit", PILL_ICON_SIZE))
+	host.supply_prep_button = supply_pack.button
+	host.supply_prep_button.custom_minimum_size = Vector2(52, 62)
+	host._supply_pill_icon = supply_pack.icon
+	host._supply_pill_label = supply_pack.label
+	host.supply_prep_button.visible = false
+	host.supply_prep_button.pressed.connect(host._open_supply_menu)
+	host.team_picker.add_child(host.supply_prep_button)
+
 	_on_team_card_pressed(host, 0)
 	host._team_picker_initialized = true
 	host._apply_region_ui_theme(0, true)
+
+
+static func _supplies_for_selected_team(host: Control) -> Dictionary:
+	var prep: Dictionary = host.team_prep.get(host.selected_team, {})
+	var supplies: Variant = prep.get("supplies", {})
+	return supplies if supplies is Dictionary else {}
+
+
+static func close_supply_slip(host: Control) -> void:
+	if host.supply_slip != null and host.supply_slip.visible:
+		host.supply_slip.close()
+
+
+static func _open_supply_menu(host: Control) -> void:
+	if host.supply_slip == null or host.supply_prep_button == null:
+		return
+	if host.supply_slip.visible:
+		close_supply_slip(host)
+		host.sound_requested.emit("paper", -18.0)
+		return
+	var supplies := _supplies_for_selected_team(host)
+	var stage_id := String(supplies.get("stage_id", ""))
+	if stage_id.is_empty():
+		return
+	host.close_dual_roster()
+	close_oil_slip(host)
+	host.close_formation()
+	if host.chapter_popup != null and host.chapter_popup.visible:
+		host.chapter_popup.hide()
+	if host.supply_prep_button is ArtifactBtn:
+		(host.supply_prep_button as ArtifactBtn).trigger_impact(Color("d99842"))
+	host.sound_requested.emit("paper", -16.0)
+	var locked: bool = not host.provider_available or host._departing or host._selected_team_locked()
+	host.supply_slip.open_above(host.supply_prep_button, supplies, host.selected_team, locked)
+
+
+static func _on_supply_menu_selected(_host: Control, _id: int) -> void:
+	pass
+
+
+static func _refresh_team_supply_button(host: Control) -> void:
+	if host.supply_prep_button == null or host._supply_sep == null:
+		return
+	var supplies := _supplies_for_selected_team(host)
+	var owned: Dictionary = supplies.get("owned", {})
+	var owned_total := int(owned.get("field_medkit", 0)) + int(owned.get("hanami_bento", 0))
+	var active_count := int(bool(supplies.get("medkit", false))) + int(bool(supplies.get("bento", false)))
+	var show_button := not String(supplies.get("stage_id", "")).is_empty() and (owned_total > 0 or active_count > 0)
+	host.supply_prep_button.visible = show_button
+	host._supply_sep.visible = false
+	var locked: bool = not host.provider_available or host._departing or host._selected_team_locked()
+	host.supply_prep_button.disabled = locked
+	if not show_button:
+		close_supply_slip(host)
+		return
+	var t: Dictionary = host._active_ui_theme()
+	var dark := bool(t.get("dark", false))
+	var surf: StringName = &"dark" if dark else &"light"
+	var icon_id := "field_medkit" if bool(supplies.get("medkit", false)) else "hanami_bento" if bool(supplies.get("bento", false)) else "field_medkit"
+	host._supply_pill_icon.texture = UIIcons.item_at(icon_id, PILL_ICON_SIZE, surf)
+	UI.set_copy(host._supply_pill_label, GameText.interface("expedition_supplies.button_active") % active_count if active_count > 0 else GameText.interface("expedition_supplies.button"))
+	UI.set_ink(host._supply_pill_label, Color("f4cc72") if dark else UI.SEAL if active_count > 0 else Color(t.ink))
+	host.supply_prep_button.accessibility_name = host._supply_pill_label.text
+	if host.supply_prep_button is ArtifactBtn:
+		var ab := host.supply_prep_button as ArtifactBtn
+		ab.set_variant("active" if active_count > 0 else "normal")
+		ab.whisper_text = host._supply_pill_label.text
+		ab.set_ambient(dark, Color(t.accent))
+		ab.set_pips(active_count, 2 if active_count > 0 else 0, Color("f0cc74") if dark else UI.SEAL)
+	if host.supply_slip != null and host.supply_slip.visible:
+		host.supply_slip.refresh(supplies, host.selected_team, locked)
 
 
 static func _make_artifact_slot(node_name: String, kind: String, variant: String, whisper: String, caption: String, icon_tex: Texture2D) -> Dictionary:
@@ -152,6 +239,7 @@ static func _toggle_oil_slip(host: Control) -> void:
 		close_oil_slip(host)
 		return
 	host.close_dual_roster()
+	close_supply_slip(host)
 	host.close_formation()
 	if host.chapter_popup != null and host.chapter_popup.visible:
 		host.chapter_popup.hide()
@@ -240,7 +328,7 @@ static func _open_charm_menu(host: Control) -> void:
 		var status_s  := (GameText.battle_ui("expedition_formation_presenter.open_charm_menu.status_s") % [active_w, qty]) if active_w > 0 else (GameText.battle_ui("expedition_formation_presenter.open_charm_menu.status_s_2") % qty)
 		host.charm_prep_popup.add_item(UI.Typography.native_item_copy(CopyFormat.meta("%s（%s）" % [String(d.name), status_s], String(d.desc))), i)
 		host.charm_prep_popup.set_item_metadata(i, iid)
-		host.charm_prep_popup.set_item_disabled(i, qty <= 0 or active_w >= BagShop.MAX_CHARM_WINS)
+		host.charm_prep_popup.set_item_disabled(i, qty <= 0 or active_w >= GameCatalogView.max_charm_wins())
 	host.charm_prep_popup.add_separator()
 	host.charm_prep_popup.add_item(GameText.battle_ui("expedition_formation_presenter.open_charm_menu"), 99)
 	host.charm_prep_popup.set_item_metadata(host.charm_prep_popup.item_count - 1, "__shop__")
@@ -430,6 +518,7 @@ static func present_party(host: Control, projection: Dictionary) -> void:
 		host.dual_roster.present(projection, host.selected_team)
 	_refresh_team_oil_button(host)
 	_refresh_team_charm_button(host)
+	_refresh_team_supply_button(host)
 	var npcs_snap: Dictionary = projection.get("camp_npcs", {}) if projection.get("camp_npcs") is Dictionary else {}
 	host._refresh_active_charm(npcs_snap.get("active_charm", {}), npcs_snap)
 	# 编队网格显示的是**选中那一队**的成员，不是"全部出战成员"。

@@ -36,6 +36,8 @@ static func default_state() -> Dictionary:
 		"ritual_day": 0,
 		"ritual_id": "",
 		"decree": DEFAULT_DECREE,
+		"feast_seq": 0,
+		"last_feast": {},
 	}
 
 
@@ -54,6 +56,10 @@ static func ensure_state(state: Dictionary) -> Dictionary:
 	var dec := String(block.get("decree", DEFAULT_DECREE))
 	if not DECREE_ORDER.has(dec):
 		block["decree"] = DEFAULT_DECREE
+	if not block.get("feast_seq") is int:
+		block["feast_seq"] = 0
+	if not (block.get("last_feast") is Dictionary):
+		block["last_feast"] = {}
 	return block
 
 
@@ -409,6 +415,8 @@ static func snapshot(model: RefCounted, override_ctx: Dictionary = {}, last_spoi
 	var r_claimed := ritual_claimed_today(state, day_num, oc_id) if r_active else false
 	var r_action: Dictionary = model.availability("camp_festival_ritual", oc_id) if r_active else {"ok": false, "reason": "", "cost": 0, "gold_cost": 0}
 	var dec_id := active_decree(state)
+	var raw_hub: Variant = state.get("camp_hub", {})
+	var hub: Dictionary = raw_hub if raw_hub is Dictionary else {}
 	return {
 		"day": day_num,
 		"decree_id": dec_id,
@@ -436,4 +444,6 @@ static func snapshot(model: RefCounted, override_ctx: Dictionary = {}, last_spoi
 		"idle_heroes": idle_courtyard_heroes(model, day_num),
 		"last_spoils_seq": last_spoils_seq,
 		"last_spoils": last_spoils.duplicate(true) if last_spoils is Dictionary else {},
+		"last_feast_seq": int(hub.get("feast_seq", 0)),
+		"last_feast": (hub.get("last_feast", {}) as Dictionary).duplicate(true),
 	}

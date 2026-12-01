@@ -11,6 +11,8 @@ const _CampHub = preload("res://scripts/models/camp_hub.gd")
 const _Expedition = preload("res://scripts/models/expedition.gd")
 const _Occasions = preload("res://scripts/models/occasion_catalog.gd")
 const _GameplayCatalog = preload("res://scripts/models/gameplay_catalog.gd")
+const _ExpeditionDrops = preload("res://scripts/models/expedition_drops.gd")
+const _BagShop = preload("res://scripts/models/bag_shop.gd")
 
 const CHARACTER_CATEGORIES := _CharacterNames.CATEGORIES
 
@@ -93,3 +95,25 @@ static func camp_decree_short(decree_id: String) -> String:
 
 static func camp_decree_specs(active_id: String) -> Array:
 	return _CampHub.decree_specs(active_id)
+
+
+static func expedition_drop_sources(item_id: String) -> Array:
+	return _ExpeditionDrops.sources_for_item(item_id)
+
+
+static func expedition_monster_drops(visual: String) -> Array:
+	return _ExpeditionDrops.drops_for_monster(visual)
+
+
+static func bag_item_def(item_id: String) -> Dictionary:
+	return _BagShop.item_def(item_id)
+
+
+static func max_charm_wins() -> int:
+	return _BagShop.MAX_CHARM_WINS
+
+
+static func region_name(region_index: int) -> String:
+	if region_index < 0 or region_index >= _GameData.REGIONS.size():
+		return ""
+	return String(_GameData.REGIONS[region_index].name)

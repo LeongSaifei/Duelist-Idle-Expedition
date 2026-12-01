@@ -273,6 +273,13 @@ static func _build_settlement(host: Control) -> void:
 	host.settle_loot_row.add_theme_constant_override("separation", UI.Typography.field_gap(12))
 	loot_column.add_child(host.settle_loot_row)
 
+	host.settle_loot_row_extra = HBoxContainer.new()
+	host.settle_loot_row_extra.name = "LootRowExtra"
+	host.settle_loot_row_extra.alignment = BoxContainer.ALIGNMENT_CENTER
+	UI.set_spacing(host.settle_loot_row_extra, UI.Typography.field_gap(12))
+	host.settle_loot_row_extra.visible = false
+	loot_column.add_child(host.settle_loot_row_extra)
+
 	host.settle_loot_name = _paper_label(host, "", 12, Color("f2e4c4"))
 	host.settle_loot_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	host.settle_loot_name.visible = false
@@ -636,6 +643,8 @@ static func _show_settlement(host: Control, data: Dictionary) -> void:
 		var oil_u: Dictionary = data.get("oil_used", {}) if data.get("oil_used") is Dictionary else {}
 		if bool(oil_u.get("drum_protected", false)):
 			b_tags.append(GameText.battle_ui("expedition_report_presenter.show_settlement_4"))
+		if int(data.get("drop_count", 0)) > 0:
+			b_tags.append(GameText.battle_ui("expedition_report_presenter.show_settlement_6") % int(data.drop_count))
 		if host.settle_bonus_lbl != null:
 			host.settle_bonus_lbl.visible = not b_tags.is_empty()
 			host.settle_bonus_lbl.set_description(CopyFormat.join_meta(b_tags))
@@ -743,14 +752,28 @@ static func _present_loot(host: Control, data: Dictionary) -> void:
 	for child in row.get_children():
 		row.remove_child(child)
 		child.queue_free()
+	var extra_row: HBoxContainer = host.settle_loot_row_extra
+	if extra_row != null:
+		for child in extra_row.get_children():
+			extra_row.remove_child(child)
+			child.queue_free()
+		extra_row.visible = false
 	UI.set_copy(host.settle_loot_name, "")
-	for id: String in rewards:
+	var reward_ids: Array = rewards.keys()
+	var first_row_cap := 10
+	if reward_ids.size() > 10:
+		first_row_cap = int(ceil(float(reward_ids.size()) * 0.5))
+	for idx in reward_ids.size():
+		var id: String = String(reward_ids[idx])
+		var target_row: HBoxContainer = row if (idx < first_row_cap or extra_row == null) else extra_row
+		if target_row == extra_row:
+			extra_row.visible = true
 		var is_item := items.has(id)
 		var caption := UI.Glossary.item_name(id) if is_item else UI.Glossary.resource_name(id)
 		var tile := VBoxContainer.new()
 		tile.name = id
 		tile.add_theme_constant_override("separation", UI.Typography.inline_gap(12))
-		row.add_child(tile)
+		target_row.add_child(tile)
 		var icon := Button.new()
 		icon.name = "Icon"
 		icon.custom_minimum_size = Vector2(38, 32)

@@ -103,6 +103,8 @@ const HUB_SNAPSHOT_KEYS := [
 	"idle_heroes",
 	"last_spoils_seq",
 	"last_spoils",
+	"last_feast_seq",
+	"last_feast",
 ]
 
 const CARAVAN_OFFER_KEYS := [
