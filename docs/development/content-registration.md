@@ -9,6 +9,8 @@
 | 行囊／商铺物品 | [bag_shop.json](../../data/bag_shop.json) 的 `items` | 物品 `id`，使用行为另用 `use_kind` |
 | 可招募角色 | [角色表](../../data/characters.json)、[game_balance.json](../../data/game_balance.json) | 外观 `visual_id`，职业原型 `heroes[].id` |
 | 远征魔物 | [角色表](../../data/characters.json)登记资料，[战役配置](../../data/expedition/campaign.json)的区域阵容与[波次库](../../data/expedition/waves.json)安排出场 | 战斗 `class_id` → 区域外观 ID |
+| 远征战利品 | [掉落配置](../../data/expedition/drops.json)关联视觉 ID 与[物品记录](../../data/bag_shop.json)，数值和外观表见[专题](../gameplay/EXPEDITION_DROPS.md) | 魔物视觉 ID → 物品 `id` / `icon_id` |
+| 远征功能物品 | 物品记录、`item_effects.json` 的 `supply` 效果与[预备规则](../../scripts/models/expedition_supplies.gd)；现行接口见[专题](../gameplay/EXPEDITION_DROPS.md#7-四种功能物品现行规则) | 物品 `id`、队伍索引、稳定关卡 ID、商铺类别、节庆 ID |
 | 正式远征关卡 | [逐关文件](../../data/expedition/stages/) | 全局关卡 `stage_NNN`、布局 ID |
 | 战场美术／远征舆图地标 | [关卡外观字段](../../data/expedition/stages/stage_011.json)／[地标编译器](../../tools/icons/build_expedition_landmarks.py) | 关卡 ID → 主题 ID／地标键 |
 | 营地邻里、信物、锻件 | [camp_npcs.json](../../data/camp_npcs.json)、[forge_workshop.json](../../data/forge_workshop.json) | NPC ID、信物 ID、锻件种类 ID |
@@ -97,6 +99,7 @@
 - **加一款魔物形象**：按角色素材流程接入 `Monsters/<魔物>` 的动画和正式名，再在目标区域的 `region_enemy_visuals` 绑定已有战斗职业。全局默认映射在 `enemy_visuals`。改变区域映射会影响该区域使用此职业的普通敌人。[外观选择](../../scripts/models/expedition.gd)
 - **加敌人或换首领**：改变出场数量、位置或强度，编辑波次库中对应模板的 `waves[].enemies[]`。首领需由波次标记 `boss`，并由对应区域的 `boss_visuals` 选择形象。若确需新增战斗职业，还要扩展战斗内核支持的 `class_id` 和行为。[波次与出场校验](../../scripts/models/expedition_catalog.gd)
 - **补图鉴**：按外观 ID 编辑招式、图鉴故事和需要的补充短文。魔物卷从波次推导名单与出没地点。素材库能预览、实际战斗能遇到、图鉴显示资料是三个独立的检查点。
+- **配战利品**：普通魔物在 [drops.json](../../data/expedition/drops.json) 的 `normal_enemies` 以视觉 ID 登记 `exclusive`、`trace`、`relic` 三件独立掉落；首领在 `bosses` 登记 `souvenir`、`rumor`、`treasure`。运行时按每个敌方出场序号分别判定，不按视觉 ID 去重；普通遗留数量为 10–20，普通与首领秘藏概率均为 1%。区域共享物品在 `regional.regions` 按区域登记材料、精细物件、区域珍藏，权重为 7500／2000／500，每场胜利只有一次 20% 入池判定，整关有效概率为 15%／4%／1%，最多入账一件且不随敌人数量叠加。物品定义、外观与价格仍在 `bag_shop.json`，图标按物品自己的 `icon_id` 读取。新增后用 `ExpeditionDrops.validate()` 和 `tests/gameplay/test_expedition_drops.gd` 核对三层覆盖、区域过滤、独立多掉、概率数量、实际入账、寄售和物品卷；完整表见[远征战利品与功能物品](../gameplay/EXPEDITION_DROPS.md)。
 
 ## 6. 正式远征关卡 · 第十一关
 

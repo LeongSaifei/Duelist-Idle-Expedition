@@ -4609,6 +4609,126 @@
       96
     ]
   },
+  "items/expedition_supplies/field_medkit": {
+    "owner": "items/expedition_supplies/pack.json",
+    "image": "items/expedition_supplies/supplies_atlas.png",
+    "region": [
+      32,
+      0,
+      32,
+      32
+    ],
+    "sheet": [
+      64,
+      64
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/expedition_supplies/hanami_bento": {
+    "owner": "items/expedition_supplies/pack.json",
+    "image": "items/expedition_supplies/supplies_atlas.png",
+    "region": [
+      32,
+      32,
+      32,
+      32
+    ],
+    "sheet": [
+      64,
+      64
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/expedition_supplies/merchant_order_tag": {
+    "owner": "items/expedition_supplies/pack.json",
+    "image": "items/expedition_supplies/supplies_atlas.png",
+    "region": [
+      0,
+      32,
+      32,
+      32
+    ],
+    "sheet": [
+      64,
+      64
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/expedition_supplies/wind_reading_feather": {
+    "owner": "items/expedition_supplies/pack.json",
+    "image": "items/expedition_supplies/supplies_atlas.png",
+    "region": [
+      0,
+      0,
+      32,
+      32
+    ],
+    "sheet": [
+      64,
+      64
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
   "items/firefly_lantern": {
     "owner": "items/pack.json",
     "image": "items/item_icons_atlas.png",
@@ -5470,6 +5590,2106 @@
       96
     ]
   },
+  "items/regional_amber_bee_wax": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      128,
+      480,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/regional_amber_husk": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      96,
+      480,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/regional_amber_sun_disc": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      160,
+      480,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/regional_basalt_cinder": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      128,
+      544,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/regional_basalt_heat_rivet": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      160,
+      544,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/regional_basalt_lava_seal": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      192,
+      544,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/regional_crystal_cutting_dust": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      160,
+      512,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/regional_crystal_resonance_wire": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      192,
+      512,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/regional_crystal_star_prism": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      224,
+      512,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/regional_fort_arrowhead": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      224,
+      544,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/regional_fort_signal_tab": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      256,
+      544,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/regional_fort_standard_fragment": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      288,
+      544,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/regional_frost_ice_compass": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      0,
+      544,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/regional_frost_pine_needle": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      256,
+      512,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/regional_frost_warming_salve": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      288,
+      512,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/regional_fungal_culture_wax": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      96,
+      512,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/regional_fungal_moon_spore": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      128,
+      512,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/regional_fungal_spore_print": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      64,
+      512,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/regional_reed_fiber": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      288,
+      480,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/regional_reed_fish_glue": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      0,
+      512,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/regional_reed_tide_token": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      32,
+      512,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/regional_ruin_astrolabe": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      256,
+      480,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/regional_ruin_letter_tile": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      192,
+      480,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/regional_ruin_survey_wax": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      224,
+      480,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/regional_snow_climbing_clasp": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      64,
+      544,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/regional_snow_iron_filing": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      32,
+      544,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/regional_snow_summit_badge": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      96,
+      544,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/regional_wind_bird_dial": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      64,
+      480,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/regional_wind_pressed_fern": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      0,
+      480,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/regional_wind_resin": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      32,
+      480,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_abomination_rivet_heart": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      192,
+      352,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_abyss_original_fluid": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      0,
+      448,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_angler_snow_oil": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      0,
+      352,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_automaton_constant_core": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      32,
+      416,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_barnacle_heart_shell": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      32,
+      224,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_behemoth_focus_lens": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      192,
+      256,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_bomber_unlit_tinder": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      0,
+      64,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_bone_silent_call": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      160,
+      0,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_brimstone_sealed_flame": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      192,
+      448,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_caller_blade_bell": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      160,
+      288,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_captain_tide_compass": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      224,
+      128,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_colossus_echo_core": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      32,
+      32,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_crab_tide_pearl": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      192,
+      160,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_dancer_fire_ribbon": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      256,
+      384,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_divider_sprout": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      224,
+      32,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_drone_mirror_heart": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      96,
+      448,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_gravedigger_nameless_soil": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      32,
+      320,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_hellhound_ember_saliva": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      64,
+      384,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_hunter_tide_bone": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      0,
+      160,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_imp_fire_bottle": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      160,
+      384,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_king_stop_edict": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      32,
+      128,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_kraken_glow_ink": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      160,
+      192,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_larva_unburst_sac": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      224,
+      320,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_lich_cold_heart": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      96,
+      352,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_mire_hidden_nail": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      64,
+      192,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_mire_mist_lantern": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      64,
+      0,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_prowler_wind_spring": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      224,
+      416,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_reaper_spin_blade": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      64,
+      288,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_rift_compound_eye": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      224,
+      224,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_saw_eccentric_axle": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      64,
+      96,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_shaman_hundred_knot": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      96,
+      64,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_siren_echo_fork": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      96,
+      160,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_sniper_silent_sight": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      160,
+      96,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_steam_heart_valve": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      192,
+      64,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_tesla_charge_bottle": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      256,
+      96,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_tide_calling_bell": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      256,
+      192,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_trickster_face_film": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      0,
+      256,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_void_prism_ink": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      256,
+      0,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_weaver_star_bottle": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      96,
+      256,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/relic_wraith_guide_lantern": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      256,
+      288,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
   "items/reroll_talisman": {
     "owner": "items/pack.json",
     "image": "items/item_icons_atlas.png",
@@ -5482,6 +7702,306 @@
     "sheet": [
       256,
       224
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/rumor_eruption_forecast": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      96,
+      416,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/rumor_free_tea_menu": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      96,
+      224,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/rumor_headless_notes": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      96,
+      128,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/rumor_helmet_heat_log": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      256,
+      352,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/rumor_hydra_menu": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      256,
+      160,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/rumor_mushroom_basket": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      96,
+      32,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/rumor_no_exit_playlist": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      96,
+      320,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/rumor_returned_spell": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      256,
+      256,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/rumor_staring_wager": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      256,
+      64,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/rumor_valley_map_edict": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      256,
+      448,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
     ],
     "sizes": [
       18,
@@ -5620,6 +8140,1506 @@
       96
     ]
   },
+  "items/souvenir_banshee_tuning_fork": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      64,
+      320,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/souvenir_basilisk_scale": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      224,
+      64,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/souvenir_bog_spoon": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      64,
+      224,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/souvenir_devourer_bento": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      224,
+      256,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/souvenir_dread_visage": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      224,
+      352,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/souvenir_fungal_hat": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      64,
+      32,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/souvenir_hydra_tooth_crown": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      224,
+      160,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/souvenir_magma_core": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      64,
+      416,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/souvenir_pit_meteor_knocker": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      224,
+      448,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/souvenir_rift_fist_slab": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      64,
+      128,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_abomination_pot_patch": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      128,
+      352,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_abyss_suction_cup": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      256,
+      416,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_angler_cold_lantern": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      256,
+      320,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_automaton_furnace_door": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      288,
+      384,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_barnacle_armor": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      288,
+      192,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_behemoth_eye": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      128,
+      256,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_bomber_fuse": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      256,
+      32,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_bone_reed": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      96,
+      0,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_brimstone_black_horn": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      128,
+      448,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_caller_rust_blades": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      96,
+      288,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_captain_anchor_clasp": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      160,
+      128,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_colossus_amethyst": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      288,
+      0,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_crab_red_chela": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      128,
+      160,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_dancer_whip_tip": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      192,
+      384,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_divider_core": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      160,
+      32,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_drone_prism_lens": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      32,
+      448,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_gravedigger_blank_stele": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      288,
+      288,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_hellhound_charred_fang": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      0,
+      384,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_hunter_bone_trident": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      256,
+      128,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_imp_comet_tail": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      96,
+      384,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_king_clock_pendulum": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      288,
+      96,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_kraken_ink_sac": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      96,
+      192,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_larva_acid_husk": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      160,
+      320,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_lich_ice_crown": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      32,
+      352,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_mire_bootprint": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      0,
+      192,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_mire_gill": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      0,
+      0,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_prowler_spring_tail": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      160,
+      416,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_reaper_arm_joint": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      0,
+      288,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_rift_sickle": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      160,
+      224,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_sawblade_tooth": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      0,
+      96,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_shaman_hex_root": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      32,
+      64,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_siren_cracked_shell": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      32,
+      160,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_sniper_winding_key": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      96,
+      96,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_steam_relief_valve": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      128,
+      64,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_tesla_insulator": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      192,
+      96,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_tide_coral_branch": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      192,
+      192,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_trickster_grin_mask": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      256,
+      224,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_void_ink_pearl": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      192,
+      0,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_weaver_star_thread": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      32,
+      256,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/spoil_wraith_door_key": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      192,
+      288,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
   "items/stargaze_lantern": {
     "owner": "items/pack.json",
     "image": "items/item_icons_atlas.png",
@@ -5722,6 +9742,1506 @@
     "sheet": [
       256,
       224
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_abomination_suture": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      160,
+      352,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_abyss_barbed_membrane": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      288,
+      416,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_angler_fin_bone": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      288,
+      320,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_automaton_heat_pad": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      0,
+      416,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_barnacle_moss_coat": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      0,
+      224,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_behemoth_lash": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      160,
+      256,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_bomber_saltpeter_cloth": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      288,
+      32,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_bone_whistle_chip": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      128,
+      0,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_brimstone_scorch_stone": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      160,
+      448,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_caller_blade_cloth": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      128,
+      288,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_captain_rope_knot": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      192,
+      128,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_colossus_ridge": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      0,
+      32,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_crab_soft_shell": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      160,
+      160,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_dancer_ankle_bell": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      224,
+      384,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_divider_fingerprint": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      192,
+      32,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_drone_wing_powder": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      64,
+      448,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_gravedigger_coffin_nail": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      0,
+      320,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_hellhound_ash_claw": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      32,
+      384,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_hunter_barb": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      288,
+      128,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_imp_charcoal_horn": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      128,
+      384,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_king_broken_cogcrown": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      0,
+      128,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_kraken_wrist_knot": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      128,
+      192,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_larva_acid_grit": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      192,
+      320,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_lich_frozen_hex": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      64,
+      352,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_mire_bubble": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      32,
+      192,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_mire_mudprint": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      32,
+      0,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_prowler_claw_gear": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      192,
+      416,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_reaper_whetcloth": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      32,
+      288,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_rift_blade_sheath": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      192,
+      224,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_sawdust_pouch": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      32,
+      96,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_shaman_remedy_froth": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      64,
+      64,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_siren_foam_pearl": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      64,
+      160,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_sniper_calibration": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      128,
+      96,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_steam_rivets": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      160,
+      64,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_tesla_copper_whisker": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      224,
+      96,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_tide_foam_conch": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      224,
+      192,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_trickster_ticket": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      288,
+      224,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_void_star_grit": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      224,
+      0,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_weaver_net_clasp": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      64,
+      256,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trace_wraith_cold_ash": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      224,
+      288,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/treasure_banshee_silence_cord": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      128,
+      320,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/treasure_basilisk_unblinking": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      288,
+      64,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/treasure_bog_soup_culture": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      128,
+      224,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/treasure_devourer_star_core": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      288,
+      256,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/treasure_dread_night_rein": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      288,
+      352,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/treasure_fungal_ancestor": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      128,
+      32,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/treasure_hydra_united_venom": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      288,
+      160,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/treasure_magma_first_flame": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      128,
+      416,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/treasure_pit_abyss_seal": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      288,
+      448,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/treasure_rift_ancient_knuckle": {
+    "owner": "items/spoils/pack.json",
+    "image": "items/spoils/spoils_atlas.png",
+    "region": [
+      128,
+      128,
+      32,
+      32
+    ],
+    "sheet": [
+      320,
+      576
     ],
     "sizes": [
       18,

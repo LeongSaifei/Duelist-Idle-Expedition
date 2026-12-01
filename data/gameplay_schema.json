@@ -375,6 +375,15 @@
         "displayable?": "bool",
         "festival_id?": "string",
         "romance_gain?": "int",
+        "art?": {
+          "shape": "string",
+          "base?": "string",
+          "variant?": "int",
+          "material": "string",
+          "main": "string",
+          "accent": "string",
+          "note": "string"
+        },
         "effect_args?": {
           "*": "int"
         }

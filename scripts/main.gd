@@ -79,6 +79,7 @@ func _ready() -> void:
 	# 战斗模型也由下面的 _process 按帧推进。开关见 GameData.EXPEDITION_ENABLED。
 	if Data.EXPEDITION_ENABLED:
 		_setup_expedition_teams()
+	services.bus.action_executed.connect(_on_gameplay_action)
 	var desktop_menu := MacOSMenu.new()
 	desktop_menu.name = "MacOSMenu"
 	desktop_menu.action_requested.connect(view.handle_desktop_action)
@@ -105,6 +106,14 @@ func _setup_expedition_teams() -> void:
 
 func bind_expedition() -> void:
 	expedition_controller.bind_providers(expedition_providers)
+
+
+func _on_gameplay_action(action: String, _id: String, _domain: StringName, result: Dictionary) -> void:
+	if action != "bag_use" or not bool(result.get("ok", false)):
+		return
+	for provider in expedition_providers:
+		provider.refresh_preparation()
+
 
 func _process(delta: float) -> void:
 	controller.tick(delta)

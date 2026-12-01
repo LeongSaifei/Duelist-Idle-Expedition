@@ -1,0 +1,1465 @@
+{
+  "schema_version": 4,
+  "roll_scope": "stage_victory_each_spawn",
+  "normal_enemies": {
+    "Monsters/Swamp/Infiltrator": {
+      "exclusive": {
+        "item_id": "spoil_mire_gill",
+        "chance_bp": 1600,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "trace": {
+        "item_id": "trace_mire_mudprint",
+        "chance_bp": 1200,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_mire_mist_lantern",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Undead/Scout": {
+      "exclusive": {
+        "item_id": "spoil_bone_reed",
+        "chance_bp": 1500,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "trace": {
+        "item_id": "trace_bone_whistle_chip",
+        "chance_bp": 1100,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_bone_silent_call",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Void/VoidMage": {
+      "exclusive": {
+        "item_id": "spoil_void_ink_pearl",
+        "chance_bp": 1400,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "trace": {
+        "item_id": "trace_void_star_grit",
+        "chance_bp": 1000,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_void_prism_ink",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Void/Colossus": {
+      "exclusive": {
+        "item_id": "spoil_colossus_amethyst",
+        "chance_bp": 1800,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "trace": {
+        "item_id": "trace_colossus_ridge",
+        "chance_bp": 1400,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_colossus_echo_core",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Swamp/Divider": {
+      "exclusive": {
+        "item_id": "spoil_divider_core",
+        "chance_bp": 1600,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "trace": {
+        "item_id": "trace_divider_fingerprint",
+        "chance_bp": 1200,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_divider_sprout",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Swamp/Bomber": {
+      "exclusive": {
+        "item_id": "spoil_bomber_fuse",
+        "chance_bp": 1500,
+        "qty_min": 1,
+        "qty_max": 2
+      },
+      "trace": {
+        "item_id": "trace_bomber_saltpeter_cloth",
+        "chance_bp": 1100,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_bomber_unlit_tinder",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Swamp/Shaman": {
+      "exclusive": {
+        "item_id": "spoil_shaman_hex_root",
+        "chance_bp": 1400,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "trace": {
+        "item_id": "trace_shaman_remedy_froth",
+        "chance_bp": 1000,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_shaman_hundred_knot",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Clockwork/SteamGoliath": {
+      "exclusive": {
+        "item_id": "spoil_steam_relief_valve",
+        "chance_bp": 1800,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "trace": {
+        "item_id": "trace_steam_rivets",
+        "chance_bp": 1400,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_steam_heart_valve",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Clockwork/SawbladeScamp": {
+      "exclusive": {
+        "item_id": "spoil_sawblade_tooth",
+        "chance_bp": 1600,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "trace": {
+        "item_id": "trace_sawdust_pouch",
+        "chance_bp": 1200,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_saw_eccentric_axle",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Clockwork/ClockworkSniper": {
+      "exclusive": {
+        "item_id": "spoil_sniper_winding_key",
+        "chance_bp": 1500,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "trace": {
+        "item_id": "trace_sniper_calibration",
+        "chance_bp": 1100,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_sniper_silent_sight",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Clockwork/TeslaCore": {
+      "exclusive": {
+        "item_id": "spoil_tesla_insulator",
+        "chance_bp": 1400,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "trace": {
+        "item_id": "trace_tesla_copper_whisker",
+        "chance_bp": 1000,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_tesla_charge_bottle",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Clockwork/ClockworkKing": {
+      "exclusive": {
+        "item_id": "spoil_king_clock_pendulum",
+        "chance_bp": 1800,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "trace": {
+        "item_id": "trace_king_broken_cogcrown",
+        "chance_bp": 1400,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_king_stop_edict",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Abyssal/DrownedCaptain": {
+      "exclusive": {
+        "item_id": "spoil_captain_anchor_clasp",
+        "chance_bp": 1600,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "trace": {
+        "item_id": "trace_captain_rope_knot",
+        "chance_bp": 1200,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_captain_tide_compass",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Abyssal/DeepseaHunter": {
+      "exclusive": {
+        "item_id": "spoil_hunter_bone_trident",
+        "chance_bp": 1500,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "trace": {
+        "item_id": "trace_hunter_barb",
+        "chance_bp": 1100,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_hunter_tide_bone",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Abyssal/Siren": {
+      "exclusive": {
+        "item_id": "spoil_siren_cracked_shell",
+        "chance_bp": 1400,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "trace": {
+        "item_id": "trace_siren_foam_pearl",
+        "chance_bp": 1000,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_siren_echo_fork",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Abyssal/CrabBrute": {
+      "exclusive": {
+        "item_id": "spoil_crab_red_chela",
+        "chance_bp": 1800,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "trace": {
+        "item_id": "trace_crab_soft_shell",
+        "chance_bp": 1400,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_crab_tide_pearl",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Swamp/MireFiend": {
+      "exclusive": {
+        "item_id": "spoil_mire_bootprint",
+        "chance_bp": 1600,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "trace": {
+        "item_id": "trace_mire_bubble",
+        "chance_bp": 1200,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_mire_hidden_nail",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Abyssal/Krakenspawn": {
+      "exclusive": {
+        "item_id": "spoil_kraken_ink_sac",
+        "chance_bp": 1500,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "trace": {
+        "item_id": "trace_kraken_wrist_knot",
+        "chance_bp": 1100,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_kraken_glow_ink",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Abyssal/TideCaller": {
+      "exclusive": {
+        "item_id": "spoil_tide_coral_branch",
+        "chance_bp": 1400,
+        "qty_min": 1,
+        "qty_max": 2
+      },
+      "trace": {
+        "item_id": "trace_tide_foam_conch",
+        "chance_bp": 1000,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_tide_calling_bell",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Abyssal/BarnacleGolem": {
+      "exclusive": {
+        "item_id": "spoil_barnacle_armor",
+        "chance_bp": 1800,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "trace": {
+        "item_id": "trace_barnacle_moss_coat",
+        "chance_bp": 1400,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_barnacle_heart_shell",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Void/RiftStalker": {
+      "exclusive": {
+        "item_id": "spoil_rift_sickle",
+        "chance_bp": 1600,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "trace": {
+        "item_id": "trace_rift_blade_sheath",
+        "chance_bp": 1200,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_rift_compound_eye",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Void/Trickster": {
+      "exclusive": {
+        "item_id": "spoil_trickster_grin_mask",
+        "chance_bp": 1500,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "trace": {
+        "item_id": "trace_trickster_ticket",
+        "chance_bp": 1100,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_trickster_face_film",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Void/CosmicWeaver": {
+      "exclusive": {
+        "item_id": "spoil_weaver_star_thread",
+        "chance_bp": 1400,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "trace": {
+        "item_id": "trace_weaver_net_clasp",
+        "chance_bp": 1000,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_weaver_star_bottle",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Void/VoidBehemoth": {
+      "exclusive": {
+        "item_id": "spoil_behemoth_eye",
+        "chance_bp": 1800,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "trace": {
+        "item_id": "trace_behemoth_lash",
+        "chance_bp": 1400,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_behemoth_focus_lens",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Undead/BoneReaper": {
+      "exclusive": {
+        "item_id": "spoil_reaper_arm_joint",
+        "chance_bp": 1600,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "trace": {
+        "item_id": "trace_reaper_whetcloth",
+        "chance_bp": 1200,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_reaper_spin_blade",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Undead/BladeCaller": {
+      "exclusive": {
+        "item_id": "spoil_caller_rust_blades",
+        "chance_bp": 1500,
+        "qty_min": 1,
+        "qty_max": 2
+      },
+      "trace": {
+        "item_id": "trace_caller_blade_cloth",
+        "chance_bp": 1100,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_caller_blade_bell",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Undead/Wraith": {
+      "exclusive": {
+        "item_id": "spoil_wraith_door_key",
+        "chance_bp": 1400,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "trace": {
+        "item_id": "trace_wraith_cold_ash",
+        "chance_bp": 1000,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_wraith_guide_lantern",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Undead/GraveDigger": {
+      "exclusive": {
+        "item_id": "spoil_gravedigger_blank_stele",
+        "chance_bp": 1800,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "trace": {
+        "item_id": "trace_gravedigger_coffin_nail",
+        "chance_bp": 1400,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_gravedigger_nameless_soil",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Void/VoidLarva": {
+      "exclusive": {
+        "item_id": "spoil_larva_acid_husk",
+        "chance_bp": 1600,
+        "qty_min": 1,
+        "qty_max": 2
+      },
+      "trace": {
+        "item_id": "trace_larva_acid_grit",
+        "chance_bp": 1200,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_larva_unburst_sac",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Abyssal/AnglerCultist": {
+      "exclusive": {
+        "item_id": "spoil_angler_cold_lantern",
+        "chance_bp": 1500,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "trace": {
+        "item_id": "trace_angler_fin_bone",
+        "chance_bp": 1100,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_angler_snow_oil",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Undead/Lich": {
+      "exclusive": {
+        "item_id": "spoil_lich_ice_crown",
+        "chance_bp": 1400,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "trace": {
+        "item_id": "trace_lich_frozen_hex",
+        "chance_bp": 1000,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_lich_cold_heart",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Undead/Abomination": {
+      "exclusive": {
+        "item_id": "spoil_abomination_pot_patch",
+        "chance_bp": 1800,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "trace": {
+        "item_id": "trace_abomination_suture",
+        "chance_bp": 1400,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_abomination_rivet_heart",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Inferno/Hellhound": {
+      "exclusive": {
+        "item_id": "spoil_hellhound_charred_fang",
+        "chance_bp": 1600,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "trace": {
+        "item_id": "trace_hellhound_ash_claw",
+        "chance_bp": 1200,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_hellhound_ember_saliva",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Inferno/FireImp": {
+      "exclusive": {
+        "item_id": "spoil_imp_comet_tail",
+        "chance_bp": 1500,
+        "qty_min": 1,
+        "qty_max": 2
+      },
+      "trace": {
+        "item_id": "trace_imp_charcoal_horn",
+        "chance_bp": 1100,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_imp_fire_bottle",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Inferno/FlameDancer": {
+      "exclusive": {
+        "item_id": "spoil_dancer_whip_tip",
+        "chance_bp": 1400,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "trace": {
+        "item_id": "trace_dancer_ankle_bell",
+        "chance_bp": 1000,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_dancer_fire_ribbon",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Clockwork/FlameAutomaton": {
+      "exclusive": {
+        "item_id": "spoil_automaton_furnace_door",
+        "chance_bp": 1800,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "trace": {
+        "item_id": "trace_automaton_heat_pad",
+        "chance_bp": 1400,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_automaton_constant_core",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Clockwork/GearProwler": {
+      "exclusive": {
+        "item_id": "spoil_prowler_spring_tail",
+        "chance_bp": 1600,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "trace": {
+        "item_id": "trace_prowler_claw_gear",
+        "chance_bp": 1200,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_prowler_wind_spring",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Void/AbyssTentacle": {
+      "exclusive": {
+        "item_id": "spoil_abyss_suction_cup",
+        "chance_bp": 1500,
+        "qty_min": 1,
+        "qty_max": 2
+      },
+      "trace": {
+        "item_id": "trace_abyss_barbed_membrane",
+        "chance_bp": 1100,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_abyss_original_fluid",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Clockwork/ShieldDrone": {
+      "exclusive": {
+        "item_id": "spoil_drone_prism_lens",
+        "chance_bp": 1400,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "trace": {
+        "item_id": "trace_drone_wing_powder",
+        "chance_bp": 1000,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_drone_mirror_heart",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Inferno/BrimstoneDemon": {
+      "exclusive": {
+        "item_id": "spoil_brimstone_black_horn",
+        "chance_bp": 1800,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "trace": {
+        "item_id": "trace_brimstone_scorch_stone",
+        "chance_bp": 1400,
+        "qty_min": 10,
+        "qty_max": 20
+      },
+      "relic": {
+        "item_id": "relic_brimstone_sealed_flame",
+        "chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    }
+  },
+  "bosses": {
+    "Monsters/Swamp/FungalGiant": {
+      "souvenir": {
+        "item_id": "souvenir_fungal_hat",
+        "first_clear_chance_bp": 10000,
+        "repeat_chance_bp": 1200,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "rumor": {
+        "item_id": "rumor_mushroom_basket",
+        "first_clear_chance_bp": 10000,
+        "repeat_chance_bp": 800,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "treasure": {
+        "item_id": "treasure_fungal_ancestor",
+        "first_clear_chance_bp": 100,
+        "repeat_chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Swamp/Basilisk": {
+      "souvenir": {
+        "item_id": "souvenir_basilisk_scale",
+        "first_clear_chance_bp": 10000,
+        "repeat_chance_bp": 1200,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "rumor": {
+        "item_id": "rumor_staring_wager",
+        "first_clear_chance_bp": 10000,
+        "repeat_chance_bp": 800,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "treasure": {
+        "item_id": "treasure_basilisk_unblinking",
+        "first_clear_chance_bp": 100,
+        "repeat_chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Void/RiftColossus": {
+      "souvenir": {
+        "item_id": "souvenir_rift_fist_slab",
+        "first_clear_chance_bp": 10000,
+        "repeat_chance_bp": 1200,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "rumor": {
+        "item_id": "rumor_headless_notes",
+        "first_clear_chance_bp": 10000,
+        "repeat_chance_bp": 800,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "treasure": {
+        "item_id": "treasure_rift_ancient_knuckle",
+        "first_clear_chance_bp": 100,
+        "repeat_chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Swamp/Hydra": {
+      "souvenir": {
+        "item_id": "souvenir_hydra_tooth_crown",
+        "first_clear_chance_bp": 10000,
+        "repeat_chance_bp": 1200,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "rumor": {
+        "item_id": "rumor_hydra_menu",
+        "first_clear_chance_bp": 10000,
+        "repeat_chance_bp": 800,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "treasure": {
+        "item_id": "treasure_hydra_united_venom",
+        "first_clear_chance_bp": 100,
+        "repeat_chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Swamp/BogHag": {
+      "souvenir": {
+        "item_id": "souvenir_bog_spoon",
+        "first_clear_chance_bp": 10000,
+        "repeat_chance_bp": 1200,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "rumor": {
+        "item_id": "rumor_free_tea_menu",
+        "first_clear_chance_bp": 10000,
+        "repeat_chance_bp": 800,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "treasure": {
+        "item_id": "treasure_bog_soup_culture",
+        "first_clear_chance_bp": 100,
+        "repeat_chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Void/AstralDevourer": {
+      "souvenir": {
+        "item_id": "souvenir_devourer_bento",
+        "first_clear_chance_bp": 10000,
+        "repeat_chance_bp": 1200,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "rumor": {
+        "item_id": "rumor_returned_spell",
+        "first_clear_chance_bp": 10000,
+        "repeat_chance_bp": 800,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "treasure": {
+        "item_id": "treasure_devourer_star_core",
+        "first_clear_chance_bp": 100,
+        "repeat_chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Undead/Banshee": {
+      "souvenir": {
+        "item_id": "souvenir_banshee_tuning_fork",
+        "first_clear_chance_bp": 10000,
+        "repeat_chance_bp": 1200,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "rumor": {
+        "item_id": "rumor_no_exit_playlist",
+        "first_clear_chance_bp": 10000,
+        "repeat_chance_bp": 800,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "treasure": {
+        "item_id": "treasure_banshee_silence_cord",
+        "first_clear_chance_bp": 100,
+        "repeat_chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Undead/DreadKnight": {
+      "souvenir": {
+        "item_id": "souvenir_dread_visage",
+        "first_clear_chance_bp": 10000,
+        "repeat_chance_bp": 1200,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "rumor": {
+        "item_id": "rumor_helmet_heat_log",
+        "first_clear_chance_bp": 10000,
+        "repeat_chance_bp": 800,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "treasure": {
+        "item_id": "treasure_dread_night_rein",
+        "first_clear_chance_bp": 100,
+        "repeat_chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Inferno/MagmaColossus": {
+      "souvenir": {
+        "item_id": "souvenir_magma_core",
+        "first_clear_chance_bp": 10000,
+        "repeat_chance_bp": 1200,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "rumor": {
+        "item_id": "rumor_eruption_forecast",
+        "first_clear_chance_bp": 10000,
+        "repeat_chance_bp": 800,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "treasure": {
+        "item_id": "treasure_magma_first_flame",
+        "first_clear_chance_bp": 100,
+        "repeat_chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    },
+    "Monsters/Inferno/PitLord": {
+      "souvenir": {
+        "item_id": "souvenir_pit_meteor_knocker",
+        "first_clear_chance_bp": 10000,
+        "repeat_chance_bp": 1200,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "rumor": {
+        "item_id": "rumor_valley_map_edict",
+        "first_clear_chance_bp": 10000,
+        "repeat_chance_bp": 800,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      "treasure": {
+        "item_id": "treasure_pit_abyss_seal",
+        "first_clear_chance_bp": 100,
+        "repeat_chance_bp": 100,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    }
+  },
+  "regional": {
+    "any_drop_chance_bp": 2000,
+    "regions": [
+      {
+        "region": 0,
+        "entries": [
+          {
+            "item_id": "regional_wind_pressed_fern",
+            "tier": "material",
+            "weight": 7500,
+            "qty_min": 2,
+            "qty_max": 5
+          },
+          {
+            "item_id": "regional_wind_resin",
+            "tier": "craft",
+            "weight": 2000,
+            "qty_min": 1,
+            "qty_max": 2
+          },
+          {
+            "item_id": "regional_wind_bird_dial",
+            "tier": "keepsake",
+            "weight": 500,
+            "qty_min": 1,
+            "qty_max": 1
+          }
+        ]
+      },
+      {
+        "region": 1,
+        "entries": [
+          {
+            "item_id": "regional_amber_husk",
+            "tier": "material",
+            "weight": 7500,
+            "qty_min": 2,
+            "qty_max": 5
+          },
+          {
+            "item_id": "regional_amber_bee_wax",
+            "tier": "craft",
+            "weight": 2000,
+            "qty_min": 1,
+            "qty_max": 2
+          },
+          {
+            "item_id": "regional_amber_sun_disc",
+            "tier": "keepsake",
+            "weight": 500,
+            "qty_min": 1,
+            "qty_max": 1
+          }
+        ]
+      },
+      {
+        "region": 2,
+        "entries": [
+          {
+            "item_id": "regional_ruin_letter_tile",
+            "tier": "material",
+            "weight": 7500,
+            "qty_min": 2,
+            "qty_max": 5
+          },
+          {
+            "item_id": "regional_ruin_survey_wax",
+            "tier": "craft",
+            "weight": 2000,
+            "qty_min": 1,
+            "qty_max": 2
+          },
+          {
+            "item_id": "regional_ruin_astrolabe",
+            "tier": "keepsake",
+            "weight": 500,
+            "qty_min": 1,
+            "qty_max": 1
+          }
+        ]
+      },
+      {
+        "region": 3,
+        "entries": [
+          {
+            "item_id": "regional_reed_fiber",
+            "tier": "material",
+            "weight": 7500,
+            "qty_min": 2,
+            "qty_max": 5
+          },
+          {
+            "item_id": "regional_reed_fish_glue",
+            "tier": "craft",
+            "weight": 2000,
+            "qty_min": 1,
+            "qty_max": 2
+          },
+          {
+            "item_id": "regional_reed_tide_token",
+            "tier": "keepsake",
+            "weight": 500,
+            "qty_min": 1,
+            "qty_max": 1
+          }
+        ]
+      },
+      {
+        "region": 4,
+        "entries": [
+          {
+            "item_id": "regional_fungal_spore_print",
+            "tier": "material",
+            "weight": 7500,
+            "qty_min": 2,
+            "qty_max": 5
+          },
+          {
+            "item_id": "regional_fungal_culture_wax",
+            "tier": "craft",
+            "weight": 2000,
+            "qty_min": 1,
+            "qty_max": 2
+          },
+          {
+            "item_id": "regional_fungal_moon_spore",
+            "tier": "keepsake",
+            "weight": 500,
+            "qty_min": 1,
+            "qty_max": 1
+          }
+        ]
+      },
+      {
+        "region": 5,
+        "entries": [
+          {
+            "item_id": "regional_crystal_cutting_dust",
+            "tier": "material",
+            "weight": 7500,
+            "qty_min": 2,
+            "qty_max": 5
+          },
+          {
+            "item_id": "regional_crystal_resonance_wire",
+            "tier": "craft",
+            "weight": 2000,
+            "qty_min": 1,
+            "qty_max": 2
+          },
+          {
+            "item_id": "regional_crystal_star_prism",
+            "tier": "keepsake",
+            "weight": 500,
+            "qty_min": 1,
+            "qty_max": 1
+          }
+        ]
+      },
+      {
+        "region": 6,
+        "entries": [
+          {
+            "item_id": "regional_frost_pine_needle",
+            "tier": "material",
+            "weight": 7500,
+            "qty_min": 2,
+            "qty_max": 5
+          },
+          {
+            "item_id": "regional_frost_warming_salve",
+            "tier": "craft",
+            "weight": 2000,
+            "qty_min": 1,
+            "qty_max": 2
+          },
+          {
+            "item_id": "regional_frost_ice_compass",
+            "tier": "keepsake",
+            "weight": 500,
+            "qty_min": 1,
+            "qty_max": 1
+          }
+        ]
+      },
+      {
+        "region": 7,
+        "entries": [
+          {
+            "item_id": "regional_snow_iron_filing",
+            "tier": "material",
+            "weight": 7500,
+            "qty_min": 2,
+            "qty_max": 5
+          },
+          {
+            "item_id": "regional_snow_climbing_clasp",
+            "tier": "craft",
+            "weight": 2000,
+            "qty_min": 1,
+            "qty_max": 2
+          },
+          {
+            "item_id": "regional_snow_summit_badge",
+            "tier": "keepsake",
+            "weight": 500,
+            "qty_min": 1,
+            "qty_max": 1
+          }
+        ]
+      },
+      {
+        "region": 8,
+        "entries": [
+          {
+            "item_id": "regional_basalt_cinder",
+            "tier": "material",
+            "weight": 7500,
+            "qty_min": 2,
+            "qty_max": 5
+          },
+          {
+            "item_id": "regional_basalt_heat_rivet",
+            "tier": "craft",
+            "weight": 2000,
+            "qty_min": 1,
+            "qty_max": 2
+          },
+          {
+            "item_id": "regional_basalt_lava_seal",
+            "tier": "keepsake",
+            "weight": 500,
+            "qty_min": 1,
+            "qty_max": 1
+          }
+        ]
+      },
+      {
+        "region": 9,
+        "entries": [
+          {
+            "item_id": "regional_fort_arrowhead",
+            "tier": "material",
+            "weight": 7500,
+            "qty_min": 2,
+            "qty_max": 5
+          },
+          {
+            "item_id": "regional_fort_signal_tab",
+            "tier": "craft",
+            "weight": 2000,
+            "qty_min": 1,
+            "qty_max": 2
+          },
+          {
+            "item_id": "regional_fort_standard_fragment",
+            "tier": "keepsake",
+            "weight": 500,
+            "qty_min": 1,
+            "qty_max": 1
+          }
+        ]
+      }
+    ]
+  },
+  "common": {
+    "any_drop_chance_bp": 1800,
+    "entries": [
+      {
+        "item_id": "weather_incense",
+        "weight": 20,
+        "min_region": 0,
+        "camp": 1,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      {
+        "item_id": "timber_bundle",
+        "weight": 18,
+        "min_region": 0,
+        "camp": 1,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      {
+        "item_id": "uji_tea_box",
+        "weight": 12,
+        "min_region": 0,
+        "camp": 1,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      {
+        "item_id": "wagashi_box",
+        "weight": 10,
+        "min_region": 0,
+        "camp": 1,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      {
+        "item_id": "fortune_omamori",
+        "weight": 8,
+        "min_region": 0,
+        "camp": 1,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      {
+        "item_id": "artisan_crate",
+        "weight": 8,
+        "min_region": 1,
+        "camp": 2,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      {
+        "item_id": "temper_sand",
+        "weight": 7,
+        "min_region": 1,
+        "camp": 2,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      {
+        "item_id": "sandglass",
+        "weight": 6,
+        "min_region": 1,
+        "camp": 1,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    ]
+  },
+  "boss_usables": {
+    "any_drop_chance_bp": 3500,
+    "entries": [
+      {
+        "item_id": "swift_edict",
+        "weight": 18,
+        "min_region": 2,
+        "camp": 3,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      {
+        "item_id": "war_drum_order",
+        "weight": 18,
+        "min_region": 1,
+        "camp": 2,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      {
+        "item_id": "recruit_invite",
+        "weight": 16,
+        "min_region": 0,
+        "camp": 1,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      {
+        "item_id": "sandglass",
+        "weight": 16,
+        "min_region": 0,
+        "camp": 1,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      {
+        "item_id": "artisan_crate",
+        "weight": 14,
+        "min_region": 1,
+        "camp": 2,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      {
+        "item_id": "fortune_omamori",
+        "weight": 10,
+        "min_region": 0,
+        "camp": 1,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      {
+        "item_id": "temper_sand",
+        "weight": 8,
+        "min_region": 1,
+        "camp": 2,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      {
+        "item_id": "wind_reading_feather",
+        "weight": 12,
+        "min_region": 0,
+        "camp": 1,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      {
+        "item_id": "field_medkit",
+        "weight": 12,
+        "min_region": 1,
+        "camp": 2,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      {
+        "item_id": "merchant_order_tag",
+        "weight": 12,
+        "min_region": 0,
+        "camp": 1,
+        "qty_min": 1,
+        "qty_max": 1
+      },
+      {
+        "item_id": "hanami_bento",
+        "weight": 12,
+        "min_region": 0,
+        "camp": 1,
+        "qty_min": 1,
+        "qty_max": 1
+      }
+    ]
+  }
+}

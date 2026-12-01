@@ -701,7 +701,7 @@ static func starting_state(seed_value := 0) -> Dictionary:
 			"team_oils": [{"id": "", "charges": 0}, {"id": "", "charges": 0}],
 			"stats": {"smelts": 0, "inscriptions_forged": 0, "oils_brewed": 0, "oil_wins": 0},
 		},
-		"camp_hub": {"caravan_day": 0, "caravan_bought": [], "ritual_day": 0, "ritual_id": ""},
+		"camp_hub": {"caravan_day": 0, "caravan_bought": [], "ritual_day": 0, "ritual_id": "", "feast_seq": 0, "last_feast": {}},
 		"inventory": {
 			"items": {},
 			"discovered": [],
@@ -710,11 +710,13 @@ static func starting_state(seed_value := 0) -> Dictionary:
 			"unseen": [],
 			"charms": {"fortune_wins": 0, "edict_wins": 0, "drum_wins": 0, "temper_ready": 0},
 			"stats": {"used_total": 0, "curios_found": 0},
+			"expedition_prep": [{"stage": "", "scout": false, "medkit": false, "bento": ""}, {"stage": "", "scout": false, "medkit": false, "bento": ""}],
 		},
 		"shop": {
 			"day": 0,
 			"restock_count": 0,
 			"offers": [],
+			"order": {},
 			"stats": {"bought_total": 0, "sold_total": 0, "gold_spent": 0, "gold_earned": 0},
 		},
 		"last_seen": now}

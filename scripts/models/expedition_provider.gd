@@ -16,6 +16,8 @@ const StatMapper = preload("res://scripts/models/stat_mapper.gd")
 const Names = preload("res://scripts/models/character_names.gd")
 const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
+const Supplies = preload("res://scripts/models/expedition_supplies.gd")
+const Feast = preload("res://scripts/models/expedition_feast.gd")
 
 ## 结算面板停留多久再自动继续。这是挂机循环的节拍，不要按"够不够读战报"来调 ——
 ## 想读战报的玩家会点面板上的按钮，不想读的玩家被卡住才是真问题。
@@ -146,10 +148,11 @@ func is_available() -> bool:
 
 
 func preparation() -> Dictionary:
-	var team := _team_text()
+	var team_text := _team_text()
+	var supplies := Supplies.preparation_snapshot(model, team, Expedition.stage_id_at(stage_index) if stage_index >= 0 else "")
 	if stage_index < 0:
-		return {"stage": GameText.battle_ui("expedition_module.preparation.stage"), "team": team, "valid": false,
-			"reason": GameText.battle_ui("expedition_provider.preparation.reason")}
+		return {"stage": GameText.battle_ui("expedition_module.preparation.stage"), "team": team_text, "valid": false,
+			"reason": GameText.battle_ui("expedition_provider.preparation.reason"), "supplies": supplies}
 	var cleared: bool = model.expedition_cleared(Expedition.stage_id_at(stage_index))
 	var payout: Dictionary = Expedition.reward_for(stage_index, not cleared)
 	var region := Expedition.region_of(stage_index)
@@ -169,12 +172,12 @@ func preparation() -> Dictionary:
 		var blocked := String(gate.reason)
 		if team_phase() == TeamPhase.IDLE and not _result_text.is_empty() and _result_text != blocked and not _result_text.contains(blocked) and not blocked.contains(_result_text):
 			blocked = _result_text + "  " + blocked
-		return {"stage": stage_text, "team": team, "valid": false, "reason": blocked}
+		return {"stage": stage_text, "team": team_text, "valid": false, "reason": blocked, "supplies": supplies}
 	if _result_text.is_empty():
-		return {"stage": stage_text, "team": team, "valid": true,
-			"reason": GameText.battle_ui("expedition_provider.preparation.reason_2")}
-	return {"stage": stage_text, "team": team, "valid": true,
-		"reason": _result_text}
+		return {"stage": stage_text, "team": team_text, "valid": true,
+			"reason": GameText.battle_ui("expedition_provider.preparation.reason_2"), "supplies": supplies}
+	return {"stage": stage_text, "team": team_text, "valid": true,
+		"reason": _result_text, "supplies": supplies}
 
 
 ## 一关能不能打。两套门，对应两种关卡：
@@ -306,6 +309,8 @@ func request_stage(id: String) -> void:
 		_emit_map()
 		_emit_preparation()
 		return
+	if stage_index != index:
+		Supplies.bind_stage(model.state, team, Expedition.stage_id_at(index))
 	stage_index = index
 	_result_text = ""
 	_emit_map()
@@ -615,7 +620,9 @@ func _start_with_placements(placements: Dictionary) -> void:
 		party = _party_ids()
 	var unit_mods := _team_combat_modifiers(party)
 	var slots: Dictionary = model.state.get("slots", {})
-	var errors := run.begin(stage_index, party, model.state.roster, _seed, placements, slots, unit_mods)
+	var stage_id := Expedition.stage_id_at(stage_index)
+	var supply_options := Supplies.medkit_options(model.state, team, stage_id)
+	var errors := run.begin(stage_index, party, model.state.roster, _seed, placements, slots, unit_mods, supply_options)
 	_seed += 1
 	if not errors.is_empty():
 		if _logger != null:
@@ -627,6 +634,8 @@ func _start_with_placements(placements: Dictionary) -> void:
 		_result_text = String(errors[0])
 		_emit_preparation()
 		return
+	if Supplies.consume_scout(model.state, team, stage_id):
+		model.notify_changed()
 	if _logger != null:
 		_logger.info(&"expedition", "Battle started", {
 			"team": team + 1, "stage_id": Expedition.stage_id_at(stage_index), "seed": _seed - 1,
@@ -704,6 +713,11 @@ func tick(delta: float) -> void:
 		return
 	var scaled := delta * clampf(playback_speed, 1.0, 2.0)
 	run.tick(scaled)
+	var revives := run.drain_revives()
+	var rescue := Supplies.consume_medkit(model.state, team, Expedition.stage_id_at(stage_index), revives)
+	if not rescue.is_empty():
+		model.notify_message(GameText.battle_ui("expedition_provider.medkit_used"))
+		model.notify_changed()
 	if run.finished():
 		_settle(_decorate_snapshot(run.snapshot()))
 		return
@@ -835,6 +849,7 @@ func settle_next() -> void:
 	if next < 0 or next >= Expedition.total_stages() or not bool(_stage_gate(next).get("ok", false)):
 		return_to_map()
 		return
+	Supplies.bind_stage(model.state, team, Expedition.stage_id_at(next))
 	stage_index = next
 	_result_text = ""
 	_emit_map()
@@ -876,12 +891,14 @@ func _settle(snap: Dictionary) -> void:
 	var followers_before := int(model.followers())
 	var unlock_notice := ""
 	var oil_used := {}
+	var feast_used := {}
 	if won:
 		var credited: Dictionary = model.grant_expedition_reward(int(payout.gold), int(payout.wood),
 			int(payout.metals), region, stage, mutual)
 		payout.merge(credited, true)
 		if model.has_method("consume_team_oil"):
 			oil_used = model.consume_team_oil(team)
+		feast_used = Feast.settle(model, team, stage_id)
 		if int(model.state.unlocked) > unlocked_before and int(model.state.unlocked) < Data.REGIONS.size():
 			unlock_notice = GameText.battle_ui("expedition_provider.settle.unlock_notice") % String(Data.REGIONS[int(model.state.unlocked)].name)
 		elif int(model.followers()) > followers_before:
@@ -960,9 +977,13 @@ func _settle(snap: Dictionary) -> void:
 		"next_label": Expedition.stage_name_at(next_index) if has_next else "",
 		"codex_new": codex_updates,
 		"oil_used": oil_used,
+		"feast": feast_used,
 		"curio_id": String(payout.get("curio_id", "")),
 		"curio_name": String(payout.get("curio_name", "")),
 		"curio_is_new": bool(payout.get("curio_is_new", false)),
+		"drop_items": (payout.get("drop_items", {}) as Dictionary).duplicate(),
+		"drop_count": int(payout.get("drop_count", 0)),
+		"drop_text": String(payout.get("drop_text", "")),
 		"bonus_mat": String(payout.get("bonus_mat", "")),
 		"fortune_used": bool(payout.get("fortune_used", false)),
 		"edict_used": bool(payout.get("edict_used", false)),
@@ -1046,6 +1067,11 @@ func _team_label() -> String:
 func _emit_map() -> void:
 	var data := map_presentation()
 	map_changed.emit(data.texture, data.locations, str(data.selected_id))
+
+
+## 行囊等外部域完成操作后，重发同源的预备快照，视图无需知道物品规则。
+func refresh_preparation() -> void:
+	_emit_preparation()
 
 
 func _emit_preparation() -> void:

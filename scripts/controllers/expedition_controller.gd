@@ -86,13 +86,17 @@ func _refresh_each() -> void:
 		_on_availability(provider.is_available(), i)
 		if provider.is_available():
 			var data: Dictionary = provider.preparation()
-			page.set_preparation(str(data.stage), str(data.team), bool(data.valid), str(data.reason), i)
+			page.set_preparation(str(data.stage), str(data.team), bool(data.valid), str(data.reason), i, data.get("supplies", {}))
 			var map_data: Dictionary = provider.map_presentation()
 			page.set_map(map_data.get("texture"), map_data.get("locations", []), str(map_data.get("selected_id", "")), i)
 
 
 func _on_preparation(stage_text: String, team_text: String, valid: bool, reason: String, team_index: int) -> void:
-	page.set_preparation(stage_text, team_text, valid, reason, team_index)
+	var provider := provider_at(team_index)
+	var supplies: Dictionary = {}
+	if provider != null:
+		supplies = provider.preparation().get("supplies", {})
+	page.set_preparation(stage_text, team_text, valid, reason, team_index, supplies)
 
 
 func _on_availability(available: bool, team_index: int) -> void:
@@ -122,7 +126,7 @@ func _sync_peer_maps(source: int, refresh_maps: bool) -> void:
 			var data: Dictionary = peer.map_presentation()
 			page.set_map(data.get("texture"), data.get("locations", []), str(data.get("selected_id", "")), i)
 		var prep := peer.preparation()
-		page.set_preparation(str(prep.stage), str(prep.team), bool(prep.valid), str(prep.reason), i)
+		page.set_preparation(str(prep.stage), str(prep.team), bool(prep.valid), str(prep.reason), i, prep.get("supplies", {}))
 
 
 func _on_battle(snapshot: Dictionary, team_index: int) -> void:
@@ -271,7 +275,7 @@ func _on_team_selected(_team_index: int) -> void:
 	if provider == null:
 		return
 	var data: Dictionary = provider.preparation()
-	page.set_preparation(str(data.stage), str(data.team), bool(data.valid), str(data.reason), int(page.selected_team))
+	page.set_preparation(str(data.stage), str(data.team), bool(data.valid), str(data.reason), int(page.selected_team), data.get("supplies", {}))
 
 
 func reset_session() -> void:

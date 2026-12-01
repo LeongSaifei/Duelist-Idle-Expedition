@@ -1,7 +1,7 @@
 class_name ItemIcons
 extends RefCounted
 ## 全站 32×32 和风像素物品图标解析器（TEXTURE_FILTER_NEAREST）。
-## 统一走 assets/icons/_generated/index.gd（46 枚物品图集切片 + 55 枚程序绘制小物/节日物品/同心结 + 36 枚挚友信物）。
+## 统一走 assets/icons/_generated/index.gd（46 枚常规物品 + 4 枚远征补给 + 180 枚远征战利品 + 55 枚程序绘制小物/节日物品/同心结 + 36 枚挚友信物）。
 
 const Index = preload("res://assets/icons/_generated/index.gd")
 const KeepsakeIcons = Index.PROVIDERS.keepsakes

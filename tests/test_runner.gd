@@ -37,6 +37,8 @@ const LobbyTests = preload("res://tests/gameplay/test_lobby.gd")
 const ForgeWorkshopTests = preload("res://tests/gameplay/test_forge_workshop.gd")
 const ForgeWorkshopUiTests = preload("res://tests/ui/test_forge_workshop_ui.gd")
 const BagShopTests = preload("res://tests/gameplay/test_bag_shop.gd")
+const ExpeditionDropsTests = preload("res://tests/gameplay/test_expedition_drops.gd")
+const ExpeditionSuppliesTests = preload("res://tests/gameplay/test_expedition_supplies.gd")
 const BagShopUiTests = preload("res://tests/ui/test_bag_shop_ui.gd")
 var failures := 0
 var checks := 0
@@ -109,6 +111,8 @@ func _run() -> void:
 	ForgeWorkshopTests.new().run(self, check)
 	await ForgeWorkshopUiTests.new().run(self, check)
 	BagShopTests.new().run(check)
+	ExpeditionDropsTests.new().run(check)
+	ExpeditionSuppliesTests.new().run(check)
 	await BagShopUiTests.new().run(self, check)
 	await CampDockTests.new().run(self, check)
 	await MotionTests.new().run(self, check)
