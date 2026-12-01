@@ -588,6 +588,7 @@ func run() -> void:
  page.forge_smelt_requested.connect(func(mid: String): smelt_seen[0]=mid)
  page.store_focus_bar.get_node("Row/SmeltBtn").pressed.emit();await process_frame
  check(smelt_seen[0]=="iron","clicking 去熔炉 inside StoreFocusBar emits forge_smelt_requested with the focused material")
+ game._navigate("camp");await settle()
  page.open_drawer("visitors",true);await settle()
  check(page.teahouse_filter_bar!=null and page.teahouse_filter_bar.visible and page.teahouse_filter_bar.get_child_count()==3,"Tea House exposes 3-state top-beam filter slips (全部 / 新产 / 缺编)")
  var first_v_id:=String(page.teahouse_stage.candidates[0].id)
@@ -614,6 +615,8 @@ func run() -> void:
  check(stages_ok,"all 4 dedicated Camp interior stages implement unified CampContract.INTERIOR_STAGE_METHODS lifecycle protocol")
  check(page.has_main_hall_interior() and page.main_hall_stage != null,"CampPage mounts dedicated 2x pixel-art Main Hall interior stage")
  open_slot_model.state.camp = 3
+ open_slot_model.notify_changed()
+ page.open_main_hall_blueprint(false)
  game.render(open_slot_model.snapshot());page.open_drawer("expansion",true);await settle()
  check(page.main_hall_stage.visible and page.main_hall_stage.milestone_text().contains("Lv 6"),"Main Hall interior displays dynamic upcoming milestone tag for Lv 6 unlock")
  page.open_main_hall_blueprint(true);await process_frame
@@ -651,6 +654,7 @@ func run() -> void:
  open_slot_model.state.npc_bonds["spouse_id"] = "innkeeper_osuzu"
  open_slot_model.state.npc_bonds["keepsakes"] = [osuzu_ks_id] if not osuzu_ks_id.is_empty() else []
  open_slot_model.state.npc_bonds["equipped_keepsakes"] = []
+ open_slot_model.notify_changed()
  game.render(open_slot_model.snapshot());await settle()
  check(game.camp_dock.villagers.spouse_id == "innkeeper_osuzu","Desktop CampDock villagers receives live spouse_id from snapshot")
  page.open_drawer("store",true);await settle()

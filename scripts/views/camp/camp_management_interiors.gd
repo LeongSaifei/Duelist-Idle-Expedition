@@ -250,9 +250,9 @@ static func _build_storehouse_interior(host: Control) -> void:
 	host.storehouse_neighbors = VenueNeighbors.new()
 	host.storehouse_neighbors.name = "StorehouseNeighbors"
 	host.storehouse_neighbors.configure_venue("storehouse", [
-		{"x_min": 0.21, "x_max": 0.39, "y": 0.818, "speed": 17.0, "phase": 0.5},
-		{"x_min": 0.45, "x_max": 0.65, "y": 0.824, "speed": 20.0, "phase": 1.9},
-		{"x_min": 0.70, "x_max": 0.88, "y": 0.818, "speed": 16.0, "phase": 3.1},
+		{"x_min": 0.21, "x_max": 0.39, "y": 0.762, "speed": 17.0, "phase": 0.5},
+		{"x_min": 0.45, "x_max": 0.65, "y": 0.768, "speed": 20.0, "phase": 1.9},
+		{"x_min": 0.70, "x_max": 0.88, "y": 0.762, "speed": 16.0, "phase": 3.1},
 	], false, 2.0)
 	host.storehouse_neighbors.npc_interact_requested.connect(func(npc_id: String, verb: String):
 		host.sound_requested.emit("wood")
