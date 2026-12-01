@@ -1,6 +1,5 @@
 extends "res://scripts/views/shared/character_browser.gd"
 
-const CharacterRecords = preload("res://scripts/models/character_names.gd")
 const Facts = preload("res://scripts/views/codex/codex_fact_table.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Read-only character codex. New artwork never assigns combat rules or roster jobs.
@@ -11,7 +10,7 @@ var story: Label
 var detail_facts: Facts
 var entry_number: Label
 var signature_play: Button
-var almanac: Dictionary = CharacterRecords.profiles()
+var almanac: Dictionary = GameCatalogView.character_profiles()
 var selected := ""
 var enemy_details: Dictionary = {}
 var human_tab: Button
@@ -58,11 +57,11 @@ func set_category(value: String) -> void:
 	filter.set_item_metadata(0, "")
 	var groups: Array = []
 	for role in library.roles(category):
-		var group: String = CharacterRecords.group_id(role.id)
+		var group: String = GameCatalogView.character_group_id(role.id)
 		if not groups.has(group):
 			groups.append(group)
 	for group in groups:
-		filter.add_item(CharacterRecords.group_label(group))
+		filter.add_item(GameCatalogView.character_group_label(group))
 		filter.set_item_metadata(filter.item_count - 1, group)
 	filter.select(0)
 	selected = str(_last_selection.get(category, ""))
@@ -75,7 +74,7 @@ func _filter(index: int) -> void:
 	var group := str(filter.get_item_metadata(index)) if index >= 0 else ""
 	for id in cards:
 		var card = cards[id]
-		var matches: bool = id.begins_with(category + "/") and (group.is_empty() or CharacterRecords.group_id(id) == group)
+		var matches: bool = id.begins_with(category + "/") and (group.is_empty() or GameCatalogView.character_group_id(id) == group)
 		matches = matches and (query.is_empty() or (library.title(id) + " " + str(id) + " " + library.group_title(id)).to_lower().contains(query))
 		card.visible = matches
 		if matches:

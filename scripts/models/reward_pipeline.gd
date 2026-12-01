@@ -6,6 +6,36 @@ const BagShop = preload("res://scripts/models/bag_shop.gd")
 const Forge = preload("res://scripts/models/forge_workshop.gd")
 const CampResources = preload("res://scripts/models/camp_resources.gd")
 const DailyLog = preload("res://scripts/models/daily_production_log.gd")
+const EconomyDeltaScript = preload("res://scripts/contracts/types/economy_delta.gd")
+
+
+static func to_economy_delta(receipt: Dictionary) -> RefCounted:
+	var delta := EconomyDeltaScript.from_dict({
+		"gold": int(receipt.get("gold", 0)),
+		"wood": int(receipt.get("wood", 0)),
+		"metals": int(receipt.get("metals", 0)),
+	}, StringName(String(receipt.get("source", "reward"))))
+	var mats: Variant = receipt.get("materials", {})
+	if mats is Dictionary:
+		for mat_id in mats:
+			delta.add(StringName(String(mat_id)), int(mats[mat_id]))
+	return delta
+
+
+static func grant_delta(model: RefCounted, delta: RefCounted, accounting := {}) -> Dictionary:
+	if delta == null or not ("amounts" in delta):
+		return {}
+	var bundle := {"gold": 0, "wood": 0, "metals": 0, "materials": {}}
+	for k: StringName in delta.amounts:
+		var key := String(k)
+		var amount := int(delta.amounts[k])
+		if amount <= 0:
+			continue
+		if key in ["gold", "wood", "metals"]:
+			bundle[key] = int(bundle[key]) + amount
+		else:
+			bundle["materials"][key] = int(bundle["materials"].get(key, 0)) + amount
+	return grant(model, bundle, String(delta.channel), accounting)
 
 
 static func grant(model: RefCounted, bundle: Dictionary, source_tag: String, accounting := {}) -> Dictionary:

@@ -103,7 +103,8 @@ var _scores_ready := {}
 var _sample_bank := {}
 var _audible := false
 var _loading := ""
-var _worker := Thread.new()
+var _worker_task_id := -1
+var _worker_result := {}
 var _route_moving := Callable()
 var _lanes: Array[Playback] = []
 var _active: Playback
@@ -218,10 +219,13 @@ func _request_playback(at_beat := false) -> void:
 
 
 func _prepare_score(id: String) -> void:
-	if _loading.is_empty() and not _scores_ready.has(id):
+	if _loading.is_empty() and _worker_task_id < 0 and not _scores_ready.has(id):
 		_loading = id
-		if _worker.start(_prepare.bind(id, _sample_bank.duplicate(true))) != OK:
-			_loading = ""
+		_worker_result = {}
+		var seed_bank := _sample_bank.duplicate(true)
+		_worker_task_id = WorkerThreadPool.add_task(func() -> void:
+			_worker_result = _prepare(id, seed_bank)
+		, false, "camp_music_prepare_" + id)
 
 
 func _transition_to(id: String) -> void:
@@ -336,9 +340,16 @@ static func _cache_tone(notes: Dictionary, voice: StringName, note: int, length:
 		notes[key] = _tone(voice, note, length * seconds)
 
 func _preparation_done() -> void:
-	if not _worker.is_started():
+	if _worker_task_id < 0:
 		return
-	var bank: Dictionary = _worker.wait_to_finish()
+	var tid := _worker_task_id
+	_worker_task_id = -1
+	WorkerThreadPool.wait_for_task_completion(tid)
+	var bank: Dictionary = _worker_result
+	_worker_result = {}
+	if bank.is_empty():
+		_loading = ""
+		return
 	_scores_ready[_loading] = bank.notes
 	_sample_bank = bank.samples
 	for lane in _lanes:
@@ -347,8 +358,11 @@ func _preparation_done() -> void:
 	_request_playback()
 
 func _exit_tree() -> void:
-	if _worker.is_started():
-		_worker.wait_to_finish()
+	if _worker_task_id >= 0:
+		var tid := _worker_task_id
+		_worker_task_id = -1
+		WorkerThreadPool.wait_for_task_completion(tid)
+		_worker_result = {}
 
 static func _note_length(melody: Array, beat: int) -> int:
 	var length := 1

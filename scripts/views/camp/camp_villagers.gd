@@ -18,6 +18,7 @@ const InteriorStage = preload("res://scripts/views/shared/interior_stage_base.gd
 const Calendar = preload("res://scripts/views/camp/camp_calendar.gd")
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
 const CampVillagersSim = preload("res://scripts/views/camp/camp_villagers_sim.gd")
+const ParticleBatch2DScript = preload("res://scripts/views/shared/particle_batch_2d.gd")
 
 const INK = CampVillagersSpecs.INK
 const SKIN = CampVillagersSpecs.SKIN
@@ -106,12 +107,22 @@ var _last_time_phase := "day"
 var _last_phenomenon := ""
 var _env_initialized := false
 var _last_mouse_pos := Vector2(-9999.0, -9999.0)
+var _bg_particle_batch: MultiMeshInstance2D
+var _fg_particle_batch: MultiMeshInstance2D
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_bg_particle_batch = ParticleBatch2DScript.new(128)
+	_bg_particle_batch.name = "BgParticleBatch"
+	_bg_particle_batch.z_index = -1
+	add_child(_bg_particle_batch)
+	_fg_particle_batch = ParticleBatch2DScript.new(192)
+	_fg_particle_batch.name = "FgParticleBatch"
+	_fg_particle_batch.z_index = 1
+	add_child(_fg_particle_batch)
 	_rng.seed = 202604
 	set_process(not Engine.is_editor_hint() and motion_enabled)
 

@@ -1,5 +1,4 @@
 extends Button
-const CharacterRecords = preload("res://scripts/models/character_names.gd")
 ## 《图鉴》左页贴裱标本片（Codex 4.0）：
 ## 三阶纸本工艺（墨拓未识 / 炭笔淡彩初遇 / 浮世绘泥金已录），零显性外描边，
 ## 以手工宣纸裱角、个体变奏木版画栖境与克制朱泥方印营造古籍贴画触感。
@@ -184,7 +183,7 @@ func configure(library: RefCounted, id: String, volume: String, title_text: Stri
 	is_boss_entry = is_boss
 	plate_index = maxi(1, serial_num)
 	var is_neighbor := volume == "neighbors"
-	var group := CharacterRecords.group_id(id) if not is_neighbor else Habitat.neighbor_habitat_key(String(CampNpcs.npc_of(id).get("group", "resident")))
+	var group := GameCatalogView.character_group_id(id) if not is_neighbor else Habitat.neighbor_habitat_key(String(CampNpcs.npc_of(id).get("group", "resident")))
 	var is_upcoming := state == "upcoming"
 	var masked := state == "unseen" or (is_neighbor and is_upcoming)
 	var is_human := volume == "humans" or is_neighbor

@@ -20,8 +20,8 @@ ALLOWED_RUNTIME_RAW_FONTS = {
 }
 
 # Explicit byte budgets (ratchet-style ceilings to prevent accidental asset bloat).
-MAX_INCLUDED_ASSETS_MB = 95.0
-MAX_INCLUDED_FONTS_MB = 56.0
+MAX_INCLUDED_ASSETS_MB = 48.0
+MAX_INCLUDED_FONTS_MB = 15.0
 MAX_DATA_MB = 5.0
 
 REQUIRED_EXCLUDED_PATTERNS = (

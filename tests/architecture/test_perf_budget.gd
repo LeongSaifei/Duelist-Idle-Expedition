@@ -13,6 +13,11 @@ const EconomyDeltaScript = preload("res://scripts/contracts/types/economy_delta.
 const GameCatalogViewScript = preload("res://scripts/contracts/game_catalog_view.gd")
 const ParticleBatch2DScript = preload("res://scripts/views/shared/particle_batch_2d.gd")
 const CanvasBatchUtilsScript = preload("res://scripts/views/shared/canvas_batch_utils.gd")
+const BakedLayer2DScript = preload("res://scripts/views/shared/baked_layer_2d.gd")
+const PolyphonicSfxPlayerScript = preload("res://scripts/views/shared/polyphonic_sfx_player.gd")
+const LitSpriteFactoryScript = preload("res://scripts/views/shared/lit_sprite_factory.gd")
+const ExpeditionDepartureLoaderScript = preload("res://scripts/views/expedition/expedition_departure_loader.gd")
+const RewardPipelineScript = preload("res://scripts/models/reward_pipeline.gd")
 
 const SNAPSHOT_COLD_BUDGET_MS := 600
 const SNAPSHOT_WARM_20X_BUDGET_MS := 100
@@ -45,6 +50,7 @@ func _run() -> void:
 	_check_stage_a_contracts_and_dtos()
 	_check_stage_b_engine_services()
 	_check_stage_c_rendering_input_i18n()
+	_check_waves_2_to_4_capabilities()
 	_check_cache_registry_roundtrip()
 	print("PERF_BUDGET_TIMINGS ", JSON.stringify(_timings))
 	print("PERF_BUDGET_COMPLETE checks=%d failures=%d" % [_checks, _failures])
@@ -225,6 +231,54 @@ func _check_stage_c_rendering_input_i18n() -> void:
 	GameText.set_locale("")
 	_check(not zh_val.is_empty() and en_fallback == zh_val,
 		"stageC: GameText locale bridge falls back cleanly to default Chinese when overlay absent")
+
+
+func _check_waves_2_to_4_capabilities() -> void:
+	# Wave 2: BakedLayer2D static SubViewport cache-hit behavior
+	var baked: TextureRect = BakedLayer2DScript.new()
+	var first_bake: bool = baked.sync_bake(Vector2i(128, 64), "spring:day")
+	var second_bake: bool = baked.sync_bake(Vector2i(128, 64), "spring:day")
+	var third_bake: bool = baked.sync_bake(Vector2i(128, 64), "winter:night")
+	_check(first_bake and not second_bake and third_bake and baked.bake_count() == 2,
+		"wave2: BakedLayer2D rebakes only on size/key change (bake_count=%d)" % baked.bake_count())
+	baked.free()
+
+	# Wave 3: PolyphonicSfxPlayer + LitSpriteFactory + async terrain prewarm
+	var poly: AudioStreamPlayer = PolyphonicSfxPlayerScript.new(16, AudioService.BUS_UI)
+	_check(poly.max_voices() == 16 and poly.stream is AudioStreamPolyphonic,
+		"wave3: PolyphonicSfxPlayer allocates native AudioStreamPolyphonic with 16 voices")
+	poly.free()
+
+	var ct: CanvasTexture = LitSpriteFactoryScript.make_normal_mapped_texture(null, null, 0.3)
+	var light: PointLight2D = LitSpriteFactoryScript.create_lantern_light()
+	_check(ct is CanvasTexture and light is PointLight2D and light.texture is GradientTexture2D,
+		"wave3: LitSpriteFactory builds normal-mapped CanvasTexture and radial PointLight2D")
+	light.free()
+
+	var svc := AppServices.new()
+	var tid: int = ExpeditionDepartureLoaderScript.prewarm_terrain_async(svc.workers, Expedition.map_of(0))
+	var warmed: Variant = svc.workers.wait(tid)
+	_check(warmed is Terrain and svc.workers.pending_count() == 0,
+		"wave3: ExpeditionDepartureLoader.prewarm_terrain_async builds Terrain off main thread")
+	svc.dispose()
+
+	# Wave 4: RewardPipeline EconomyDelta bridge + Theme Type Variations
+	var delta: RefCounted = RewardPipelineScript.to_economy_delta({
+		"source": "perf_test",
+		"gold": 50,
+		"wood": 12,
+		"metals": 2,
+		"materials": {"hide": 4},
+	})
+	_check(delta.amount_of(&"gold") == 50 and delta.amount_of(&"wood") == 12 and delta.amount_of(&"hide") == 4,
+		"wave4: RewardPipeline.to_economy_delta maps reward receipts into typed EconomyDelta")
+
+	var theme: Theme = load("res://assets/ui/game_theme.tres")
+	_check(theme != null
+		and theme.has_color("font_color", "VermilionStampLabel")
+		and theme.has_color("font_color", "WashiCaptionMuted")
+		and theme.has_color("font_color", "InkSectionTitle"),
+		"wave4: game_theme.tres registers VermilionStampLabel, WashiCaptionMuted, InkSectionTitle Type Variations")
 
 
 func _check_cache_registry_roundtrip() -> void:

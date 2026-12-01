@@ -1,14 +1,15 @@
 extends Control
 
-const Occasions = preload("res://scripts/models/occasion_catalog.gd")
 ## Full-bleed close-up 16-bit pixel-art samurai estate courtyard enclosure.
 ## Clean ukiyo-e pixel sky + pine grove canopy + tiled Japanese plastered compound wall (瓦塀) + raked courtyard ground.
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const FestivalDecor = preload("res://scripts/views/camp/camp_festival_decor.gd")
 const LivingFx = preload("res://scripts/views/camp/camp_living_fx.gd")
+const BakedLayer2DScript = preload("res://scripts/views/shared/baked_layer_2d.gd")
 
 var sky: ColorRect
 var ground: ColorRect
+var _horizon_bake: TextureRect
 
 var daylight := Vector3.ZERO
 var season := 0
@@ -44,6 +45,11 @@ func _ready() -> void:
 	ground = ColorRect.new()
 	_setup_layer(sky, "CourtyardSky", preload("res://assets/camp/shaders/camp_sky.gdshader"))
 	_setup_layer(ground, "CourtyardGround", preload("res://assets/camp/shaders/camp_ground.gdshader"))
+	_horizon_bake = BakedLayer2DScript.new(_draw_baked_horizon)
+	_horizon_bake.name = "BakedHorizon"
+	_horizon_bake.show_behind_parent = true
+	_horizon_bake.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_horizon_bake)
 	ground.color = Color("62533f")
 	resized.connect(_layout_scenery)
 	_layout_scenery()
@@ -124,8 +130,8 @@ func set_horizon(value: float) -> void:
 
 
 func set_occasion(new_fest: String, new_ev: String, new_term_decor: String) -> void:
-	new_fest = Occasions.art_id(new_fest)
-	new_ev = Occasions.art_id(new_ev)
+	new_fest = GameCatalogView.occasion_art_id(new_fest)
+	new_ev = GameCatalogView.occasion_art_id(new_ev)
 	if festival_id == new_fest and event_id == new_ev and term_decor == new_term_decor:
 		return
 	festival_id = new_fest
@@ -145,7 +151,7 @@ func trigger_celebration_burst(occ_id := "", duration := 4.5) -> void:
 	var occ := occ_id if not occ_id.is_empty() else (festival_id if not festival_id.is_empty() else event_id)
 	if occ.is_empty():
 		return
-	_celebration_occ = Occasions.art_id(occ)
+	_celebration_occ = GameCatalogView.occasion_art_id(occ)
 	_celebration_duration = maxf(0.5, duration)
 	_celebration_elapsed = 0.001
 	queue_redraw()
@@ -178,7 +184,7 @@ func _process(delta: float) -> void:
 			_celebration_occ = ""
 	queue_redraw()
 
-func _draw_canopy_silhouettes(s: Vector2, wall_top_y: float, p: float, col_back: Color, col_front: Color) -> void:
+func _draw_canopy_silhouettes(canvas: CanvasItem, s: Vector2, wall_top_y: float, p: float, col_back: Color, col_front: Color) -> void:
 	# Quiet dark Japanese cedar/pine grove silhouettes rising just behind the compound wall (close-range scale).
 	var x := 0.0
 	var idx := 0
@@ -186,12 +192,36 @@ func _draw_canopy_silhouettes(s: Vector2, wall_top_y: float, p: float, col_back:
 		var u := x / maxf(s.x, 1.0)
 		var back_h := floorf((22.0 + sin(u * TAU * 4.5 + 0.6) * 10.0 + cos(u * TAU * 11.0) * 6.0) / p) * p
 		if back_h > 0.0:
-			draw_rect(Rect2(x, wall_top_y - back_h, p, back_h + 6.0), col_back)
+			canvas.draw_rect(Rect2(x, wall_top_y - back_h, p, back_h + 6.0), col_back)
 		var front_h := floorf((12.0 + sin(u * TAU * 7.2 + 2.1) * 7.0 + sin(float(idx) * 1.3) * 4.0) / p) * p
 		if front_h > 0.0:
-			draw_rect(Rect2(x, wall_top_y - front_h, p, front_h + 6.0), col_front)
+			canvas.draw_rect(Rect2(x, wall_top_y - front_h, p, front_h + 6.0), col_front)
 		x += p
 		idx += 1
+
+
+func _draw_baked_horizon(canvas: Control) -> void:
+	var s := canvas.size
+	if s.x < 40.0 or s.y < 40.0:
+		return
+	var p := 4.0
+	var dark := clampf(daylight.x, 0.0, 1.0)
+	var dusk := clampf(daylight.y, 0.0, 1.0)
+	var h_y := floorf(clampf(horizon_y, minf(120.0, s.y * 0.42), s.y * 0.80) / p) * p
+	var sky_bot := _tint_env(Color("b4bea6"), dark, dusk)
+	var ridge_far := sky_bot.lerp(Color("4b6166").lerp(Color("243045"), dark * 0.82), 0.42)
+	var rx_m := 0.0
+	while rx_m < s.x:
+		var u := rx_m / maxf(s.x, 1.0)
+		var mh := floorf((44.0 + sin(u * TAU * 1.6 + 0.4) * 20.0 + cos(u * TAU * 3.8 + 1.1) * 10.0) / p) * p
+		if mh > 0.0:
+			canvas.draw_rect(Rect2(rx_m, h_y - 56.0 - mh, p, mh + 6.0), ridge_far)
+		rx_m += p
+	var grove_back_day: Color = [Color("3a5343"), Color("2f4b3b"), Color("594433"), Color("3c4b55")][season]
+	var grove_front_day: Color = [Color("2d4235"), Color("233b2e"), Color("463427"), Color("2f3b43")][season]
+	var grove_back: Color = grove_back_day.lerp(Color("3c2c2c"), dusk * 0.55).lerp(Color("222e3d"), dark * 0.80)
+	var grove_front: Color = grove_front_day.lerp(Color("2f2122"), dusk * 0.55).lerp(Color("1b2532"), dark * 0.82)
+	_draw_canopy_silhouettes(canvas, s, h_y - 56.0, p, grove_back, grove_front)
 
 func _tint_env(col: Color, dark: float, dusk: float) -> Color:
 	var out := col.lerp(col * Color(1.08, 0.82, 0.68), dusk * 0.66)
@@ -404,20 +434,12 @@ func _draw() -> void:
 	var sun_x_n := clampf(celestial.x, 0.08, 0.92)
 	var sky_bot := _tint_env(Color("b4bea6"), dark, dusk)
 
-	# 3. Three-layer misty distant mountain ridge + close-range cedar grove behind the tiled compound wall (瓦塀).
-	var ridge_far := sky_bot.lerp(Color("4b6166").lerp(Color("243045"), dark * 0.82), 0.42)
-	var rx_m := 0.0
-	while rx_m < s.x:
-		var u := rx_m / maxf(s.x, 1.0)
-		var mh := floorf((44.0 + sin(u * TAU * 1.6 + 0.4) * 20.0 + cos(u * TAU * 3.8 + 1.1) * 10.0) / p) * p
-		if mh > 0.0:
-			draw_rect(Rect2(rx_m, h_y - 56.0 - mh, p, mh + 6.0), ridge_far)
-		rx_m += p
-	var grove_back_day: Color = [Color("3a5343"), Color("2f4b3b"), Color("594433"), Color("3c4b55")][season]
-	var grove_front_day: Color = [Color("2d4235"), Color("233b2e"), Color("463427"), Color("2f3b43")][season]
-	var grove_back: Color = grove_back_day.lerp(Color("3c2c2c"), dusk * 0.55).lerp(Color("222e3d"), dark * 0.80)
-	var grove_front: Color = grove_front_day.lerp(Color("2f2122"), dusk * 0.55).lerp(Color("1b2532"), dark * 0.82)
-	_draw_canopy_silhouettes(s, h_y - 56.0, p, grove_back, grove_front)
+	# 3. Distant mountain ridge + cedar grove baked once per climate/size bucket via BakedLayer2D (SubViewport UPDATE_ONCE).
+	if is_instance_valid(_horizon_bake):
+		var bake_key := "%d:%d:%d:%d" % [int(h_y), season, int(roundf(dark * 24.0)), int(roundf(dusk * 24.0))]
+		_horizon_bake.sync_bake(Vector2i(int(ceilf(s.x)), int(ceilf(s.y))), bake_key)
+	else:
+		_draw_baked_horizon(self)
 	_draw_courtyard_trees(s, h_y, dark, dusk)
 	var active_occ := (festival_id if not festival_id.is_empty() else event_id) if decor_enabled else ""
 	var night_air := clampf(dark * 0.85 + dusk * 0.45, 0.0, 1.0)

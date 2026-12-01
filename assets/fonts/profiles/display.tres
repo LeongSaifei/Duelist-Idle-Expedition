@@ -1,11 +1,11 @@
 [gd_resource type="FontVariation" format=3 uid="uid://cc6lar2bmedyu"]
 
 [ext_resource type="FontFile" path="res://assets/fonts/runtime/crimson_pro.res" id="1_28qew"]
-[ext_resource type="FontVariation" path="res://assets/fonts/runtime/title_cjk.tres" id="2_28qew"]
+[ext_resource type="FontVariation" path="res://assets/fonts/runtime/title_cjk.tres" id="2_hnhj8"]
 
 [resource]
 resource_name = "UI Display / Crimson Pro + ZhuZi A Old Mincho D"
-fallbacks = Array[Font]([ExtResource("2_28qew")])
+fallbacks = Array[Font]([ExtResource("2_hnhj8")])
 base_font = ExtResource("1_28qew")
 variation_opentype = {
 2003265652: 580.0

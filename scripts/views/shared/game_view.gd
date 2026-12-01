@@ -1959,46 +1959,26 @@ func _handle_input(event: InputEvent, viewport: Viewport) -> void:
 		viewport.set_input_as_handled()
 
 func _request_quit() -> void:
-	if modal != null and modal.visible:
-		dialog_window.grab_focus()
-		return
+	if modal != null and modal.visible: dialog_window.grab_focus(); return
 	quit_requested.emit()
 
-## 数字缩写：只换单位，不编造精度（统一委托 CopyFormat.amount_short_exact）。
-func _number(value: int) -> String:
-	return CopyFormat.amount_short_exact(value)
-
-func has_active_dialog() -> bool:
-	return modal != null and modal.visible
-
-func focus_dialog() -> void:
-	dialog_window.grab_focus()
-
+func _number(value: int) -> String: return CopyFormat.amount_short_exact(value)
+func has_active_dialog() -> bool: return modal != null and modal.visible
+func focus_dialog() -> void: dialog_window.grab_focus()
 
 ## Shared by native menus and the status indicator; use the normal save/dialog flow.
 func handle_desktop_action(action: String) -> void:
-	if has_active_dialog():
-		focus_dialog()
-		return
+	if has_active_dialog(): focus_dialog(); return
 	match action:
 		"show":
-			_set_concealed(false)
-			_set_compact(false)
-			_return_to_camp()
-			get_window().mode = Window.MODE_WINDOWED
-			get_window().grab_focus()
-		"roster", "expedition", "settings", "achievements", "codex":
-			_navigate(action)
-		"save":
-			save_requested.emit()
-		"quit":
-			_request_quit()
-		"compact":
-			_set_compact(not window_mode.compact)
-		"hide":
-			_set_concealed(true)
-		"reset_windows":
-			window_mode.reset_layout()
+			_set_concealed(false); _set_compact(false); _return_to_camp()
+			get_window().mode = Window.MODE_WINDOWED; get_window().grab_focus()
+		"roster", "expedition", "settings", "achievements", "codex": _navigate(action)
+		"save": save_requested.emit()
+		"quit": _request_quit()
+		"compact": _set_compact(not window_mode.compact)
+		"hide": _set_concealed(true)
+		"reset_windows": window_mode.reset_layout()
 		"about":
 			_set_concealed(false)
 			show_modal(GameText.interface("game_view.handle_desktop_action"), GameText.interface("game_view.handle_desktop_action_2") % ProjectSettings.get_setting("application/config/version", "0.1"))

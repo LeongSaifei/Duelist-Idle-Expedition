@@ -145,7 +145,12 @@ func _check_sources(font: Font, seen: Dictionary, check: Callable) -> void:
 		var exists := not source.is_empty() and FileAccess.file_exists(source)
 		check.call(exists, "runtime font source exists: %s -> %s" % [font.resource_path, source])
 		if exists:
-			check.call(font.data == FileAccess.get_file_as_bytes(source), "runtime font preserves source TTF bytes: %s -> %s" % [font.resource_path, source])
+			var source_bytes := FileAccess.get_file_as_bytes(source)
+			if bool(font.get_meta("subsetted", false)):
+				check.call(font.data.size() > 1024 and font.data.size() < source_bytes.size() and font.has_char("营".unicode_at(0)),
+					"subsetted runtime font shrinks source TTF and retains game CJK glyphs: %s -> %s" % [font.resource_path, source])
+			else:
+				check.call(font.data == source_bytes, "runtime font preserves source TTF bytes: %s -> %s" % [font.resource_path, source])
 	elif font is FontVariation:
 		_check_sources(font.base_font, seen, check)
 	for fallback in font.fallbacks:

@@ -28,7 +28,6 @@ const CodexIcons = preload("res://scripts/views/codex/codex_icons.gd")
 const MarginSlip = preload("res://scripts/views/codex/codex_margin_slip.gd")
 const InteractiveLayer = preload("res://scripts/views/codex/codex_interactive_layer.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
-const GameplayCatalog = preload("res://scripts/models/gameplay_catalog.gd")
 const CampNpcFestivals = preload("res://scripts/models/camp_npc_festivals.gd")
 const ItemCatalog = preload("res://scripts/models/codex_item_catalog.gd")
 const ItemIcons = preload("res://scripts/views/shared/item_icons.gd")
@@ -1084,7 +1083,7 @@ func _refresh_item_colophon(ent: Dictionary) -> void:
 	var has_links := false
 	var giver_id := String(ent.get("giver_npc", ""))
 	if not giver_id.is_empty():
-		var gname := String(GameplayCatalog.neighbor(giver_id).get("name", ""))
+		var gname := String(GameCatalogView.neighbor_record(giver_id).get("name", ""))
 		if not gname.is_empty():
 			colophon_row.add_child(Facts.create_colophon_link(
 				CopyFormat.meta(GameText.codex_ui("codex_v10.colophon.giver"), gname),
@@ -1097,7 +1096,7 @@ func _refresh_item_colophon(ent: Dictionary) -> void:
 			has_links = true
 	var fav_id := String(ent.get("fav_recipient", ""))
 	if not fav_id.is_empty() and fav_id != giver_id:
-		var fname := String(GameplayCatalog.neighbor(fav_id).get("name", ""))
+		var fname := String(GameCatalogView.neighbor_record(fav_id).get("name", ""))
 		if not fname.is_empty():
 			colophon_row.add_child(Facts.create_colophon_link(
 				CopyFormat.meta(GameText.codex_ui("codex_v10.colophon.fav"), fname),

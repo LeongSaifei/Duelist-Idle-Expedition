@@ -148,8 +148,26 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dry-run", action="store_true", help="Only harvest repo glyph coverage and print summary.")
     parser.add_argument("--subset-to", type=Path, help="Output directory for subsetted TTF fonts and report.")
+    parser.add_argument("--apply-runtime", action="store_true", help="Subset fonts and rebuild assets/fonts/runtime/*.res via Godot.")
+    parser.add_argument("--godot", default="/Applications/Godot.app/Contents/MacOS/Godot", help="Path to Godot binary for --apply-runtime.")
     parser.add_argument("--no-gb2312", action="store_true", help="Exclude GB2312 Tier-1 safety padding.")
     args = parser.parse_args()
+
+    if args.apply_runtime:
+        out_dir = (args.subset_to or (ROOT / ".local/artifacts/font_subsets")).resolve()
+        report = run_subset(out_dir, ROOT, include_gb2312=not args.no_gb2312)
+        godot = shutil.which("godot") or args.godot
+        for script in ("res://tools/fonts/build_readable_ui.gd", "res://tools/fonts/build_plaque_font.gd"):
+            subprocess.run(
+                [godot, "--headless", "--path", str(ROOT), "--script", script, "--", f"--subset-dir={out_dir}"],
+                check=True,
+            )
+        rt_bytes = sum(p.stat().st_size for p in (ROOT / "assets/fonts/runtime").glob("*.res"))
+        print(
+            f"FONT RUNTIME APPLIED: subsets={report['total_after_mb']:.2f} MB, "
+            f"assets/fonts/runtime/*.res={rt_bytes / 1048576.0:.2f} MB ({report['total_subset_chars']} glyphs)"
+        )
+        return 0
 
     if args.subset_to:
         report = run_subset(args.subset_to.resolve(), ROOT, include_gb2312=not args.no_gb2312)

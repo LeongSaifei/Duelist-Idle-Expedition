@@ -1,12 +1,15 @@
 extends SceneTree
 ## Build bundled fonts and regenerate the six UI roles with their existing UIDs.
 
-func _save_runtime(source: String, target: String) -> void:
+func _save_runtime(source: String, target: String, canonical_source: String = "") -> void:
 	var font := FontFile.new()
 	font.data = FileAccess.get_file_as_bytes(source)
 	font.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
 	font.hinting = TextServer.HINTING_LIGHT
-	font.set_meta("source_file", source)
+	var tracked_source := canonical_source if not canonical_source.is_empty() else source
+	font.set_meta("source_file", tracked_source)
+	if source != tracked_source:
+		font.set_meta("subsetted", true)
 	var previous := ResourceLoader.get_resource_uid(target) if FileAccess.file_exists(target) else ResourceUID.INVALID_ID
 	assert(ResourceSaver.save(font, target, ResourceSaver.FLAG_COMPRESS) == OK)
 	if previous != ResourceUID.INVALID_ID:
@@ -29,21 +32,37 @@ func _save_cjk_fallback(runtime_path: String, target: String, weight: float, lab
 	if previous != ResourceUID.INVALID_ID:
 		ResourceSaver.set_uid(target, previous)
 
+func _subset_override(key: String, default_source: String) -> String:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--subset-dir="):
+			var base_dir := arg.substr("--subset-dir=".length())
+			for ext in [".ttf", ".otf"]:
+				var candidate := base_dir.path_join(key + ext)
+				if FileAccess.file_exists(candidate):
+					return candidate
+	return default_source
+
+
 func _initialize() -> void:
 	var sans_cjk := "res://assets/fonts/runtime/noto_sans_sc.res"
 	var serif_cjk := "res://assets/fonts/runtime/noto_serif_sc.res"
 	var sans_num := "res://assets/fonts/runtime/ibm_plex_sans.res"
 	var serif_num := "res://assets/fonts/runtime/crimson_pro.res"
 
-	_save_runtime("res://archive/sources/fonts/noto/NotoSansSC-VF.ttf", sans_cjk)
-	_save_runtime("res://archive/sources/fonts/noto/NotoSerifSC-VF.ttf", serif_cjk)
+	var noto_sans_src := "res://archive/sources/fonts/noto/NotoSansSC-VF.ttf"
+	var noto_serif_src := "res://archive/sources/fonts/noto/NotoSerifSC-VF.ttf"
+	var wenkai_src := "res://assets/fonts/wenkai/LXGWWenKai-Regular.ttf"
+	var mincho_src := "res://assets/fonts/mincho/FZFWZhuZiAOldMinchoD.TTF"
+
+	_save_runtime(_subset_override("noto_sans_sc", noto_sans_src), sans_cjk, noto_sans_src)
+	_save_runtime(_subset_override("noto_serif_sc", noto_serif_src), serif_cjk, noto_serif_src)
 	_save_runtime("res://assets/fonts/numerals/IBMPlexSans-VF.ttf", sans_num)
 	_save_runtime("res://assets/fonts/numerals/CrimsonPro-VF.ttf", serif_num)
 
 	_save_cjk_fallback(serif_cjk, "res://assets/fonts/runtime/noto_serif_sc_550.tres", 550.0, "CJK Fallback / Noto Serif SC 550", -2)
 	_save_cjk_fallback(sans_cjk, "res://assets/fonts/runtime/noto_sans_sc_450.tres", 450.0, "CJK Fallback / Noto Sans SC 450")
-	_save_runtime("res://assets/fonts/wenkai/LXGWWenKai-Regular.ttf", "res://assets/fonts/runtime/lxgw_wenkai.res")
-	_save_runtime("res://assets/fonts/mincho/FZFWZhuZiAOldMinchoD.TTF", "res://assets/fonts/runtime/zhuzi_a_old_mincho_d.res")
+	_save_runtime(_subset_override("lxgw_wenkai", wenkai_src), "res://assets/fonts/runtime/lxgw_wenkai.res", wenkai_src)
+	_save_runtime(_subset_override("zhuzi_a_old_mincho_d", mincho_src), "res://assets/fonts/runtime/zhuzi_a_old_mincho_d.res", mincho_src)
 	var serif_cjk_var: Font = load("res://assets/fonts/runtime/title_cjk.tres")
 	var sans_cjk_var: Font = load("res://assets/fonts/runtime/body_cjk.tres")
 
