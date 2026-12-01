@@ -17,6 +17,7 @@ const CraftButtons = preload("res://scripts/views/camp/camp_craft_buttons.gd")
 const ForgeButtons = preload("res://scripts/views/forge/forge_craft_buttons.gd")
 const ShopStage = preload("res://scripts/views/shop_bag/shop_stage.gd")
 const QuickMenu = preload("res://scripts/views/camp/camp_npc_quick_menu.gd")
+const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
 
 const WALNUT_TEX: Texture2D = preload("res://assets/ui/textures/walnut_grain.png")
 
@@ -66,6 +67,7 @@ var body_host: VBoxContainer
 var ledge_cost: ResourceText
 var primary_seal_btn: Button
 var secondary_slot: HBoxContainer
+var order_popup: PopupMenu
 var stamp_fx: ShopCraftChrome.HankoStampFx
 
 # Proprietor Contextual QuickMenu ("铃子 · 商铺掌柜", unified with CampNpcQuickMenu)
@@ -270,6 +272,10 @@ func _build_ui() -> void:
 	secondary_slot = HBoxContainer.new()
 	secondary_slot.add_theme_constant_override("separation", 6)
 	seal_row.add_child(secondary_slot)
+	order_popup = PopupMenu.new()
+	order_popup.name = "MerchantOrderMenu"
+	order_popup.id_pressed.connect(_on_order_menu_selected)
+	add_child(order_popup)
 
 	# Instant Vermilion Hanko Stamp Overlay inside Workstation
 	stamp_fx = ShopCraftChrome.HankoStampFx.new()
@@ -661,6 +667,18 @@ func _fill_daily_stall() -> void:
 		stage.trigger_fx("daily", true)
 		shop_action_requested.emit("shop_buy_daily", str(slot_i)), true)
 
+	var order: Dictionary = _shop.get("order", {})
+	var order_owned := int(_shop.get("order_owned", 0))
+	if order_owned > 0 or not order.is_empty():
+		var order_btn := Button.new()
+		order_btn.name = "MerchantOrderButton"
+		order_btn.custom_minimum_size = Vector2(82, 38)
+		UI.style_cedar_slip_button(order_btn, 9, 5)
+		UI.set_copy(order_btn, GameText.interface("expedition_supplies.order_button_active") if not order.is_empty() else GameText.interface("expedition_supplies.order_button"))
+		UI.button_icon(order_btn, ItemIcons.id_for("merchant_order_tag"), 18)
+		order_btn.pressed.connect(func(): _open_order_menu(order_btn))
+		secondary_slot.add_child(order_btn)
+
 	# Bespoke Brass Suzu Bell Button ("招来新货")
 	var restock: Dictionary = _shop.get("restock", {})
 	var bell_btn := ShopCraftChrome.LuckyBellButton.new()
@@ -674,6 +692,45 @@ func _fill_daily_stall() -> void:
 		stage.trigger_fx("daily", false)
 		shop_action_requested.emit("shop_restock", ""))
 	secondary_slot.add_child(bell_btn)
+
+
+func _open_order_menu(anchor: Button) -> void:
+	if order_popup == null:
+		return
+	var order: Dictionary = _shop.get("order", {})
+	var current := String(order.get("category", ""))
+	var owned := int(_shop.get("order_owned", 0))
+	order_popup.clear()
+	for i in 2:
+		var category := "supplies" if i == 0 else "gifts"
+		var key := "expedition_supplies.order_menu_" + category
+		order_popup.add_item(GameText.interface(key) % owned, i)
+		order_popup.set_item_disabled(i, owned <= 0 or current == category)
+	if not order.is_empty():
+		order_popup.add_separator()
+		order_popup.add_item(GameText.interface("expedition_supplies.order_menu_cancel"), 2)
+	order_popup.add_separator()
+	order_popup.add_item(GameText.interface("expedition_supplies.order_menu_note"), 3)
+	order_popup.set_item_disabled(order_popup.item_count - 1, true)
+	order_popup.reset_size()
+	var screen_anchor: Rect2 = anchor.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, anchor.size)
+	var bounds := get_viewport().get_visible_rect()
+	if not order_popup.is_embedded():
+		var viewport_to_screen := get_screen_transform() * get_global_transform_with_canvas().affine_inverse()
+		screen_anchor = viewport_to_screen * screen_anchor
+		var window := get_window()
+		bounds = Rect2(Vector2(window.position), Vector2(window.size))
+	var popup_position := HoverPlacement.place(screen_anchor, Vector2(order_popup.size), bounds.grow(-HoverPlacement.MARGIN), 4.0)
+	order_popup.position = Vector2i(popup_position)
+	order_popup.popup()
+
+
+func _on_order_menu_selected(id: int) -> void:
+	if id < 0 or id > 2:
+		return
+	var target := "cancel" if id == 2 else "supplies" if id == 0 else "gifts"
+	sound_requested.emit("seal")
+	shop_action_requested.emit("bag_use", "merchant_order_tag@" + target)
 
 
 ## ── 2. 常备百货架：双层厚杉木实木多宝格（行军补给六品 + 邻里风物四品）──────────────

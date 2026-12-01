@@ -60,7 +60,7 @@ static var FEEDBACK: Dictionary = Glossary.resolve_copy_data(FEEDBACK_SOURCE.dat
 static func feedback_for_rich_text(key: String) -> String:
 	return Glossary.resolve_copy(FEEDBACK_SOURCE.data[key], true)
 
-## ── 7. 资材与 28 款物品统一通俗说明（BagShop 与 CodexItemCatalog 唯一共享）──
+## ── 7. 资材与 92 款物品统一通俗说明（BagShop 与 CodexItemCatalog 唯一共享）──
 static var MATERIAL_DESCS: Dictionary = Glossary.resolve_copy_data(preload("res://data/copy/material_descs.json").data)
 
 static var _item_desc_source: Dictionary = _item_descriptions()

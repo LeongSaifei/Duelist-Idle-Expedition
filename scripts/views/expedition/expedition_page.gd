@@ -88,6 +88,11 @@ var _charm_pill_icon: TextureRect
 var _charm_pill_label: Label
 var charm_prep_popup: PopupMenu
 var _charm_sep: ColorRect
+var supply_prep_button: Button
+var _supply_pill_icon: TextureRect
+var _supply_pill_label: Label
+var supply_prep_popup: PopupMenu
+var _supply_sep: ColorRect
 var start_button: Button
 var stage_summary: Label
 var team_summary: Label
@@ -412,6 +417,18 @@ func _on_charm_menu_selected(id: int) -> void:
 
 func _refresh_team_charm_button() -> void:
 	FormationPresenter._refresh_team_charm_button(self)
+
+
+func _open_supply_menu() -> void:
+	FormationPresenter._open_supply_menu(self)
+
+
+func _on_supply_menu_selected(id: int) -> void:
+	FormationPresenter._on_supply_menu_selected(self, id)
+
+
+func _refresh_team_supply_button() -> void:
+	FormationPresenter._refresh_team_supply_button(self)
 
 
 func _refresh_team_icons() -> void:
@@ -863,10 +880,11 @@ func set_provider_available(value: bool, _team_index := 0) -> void:
 		map_view.visible=not battle_running
 	map_view.set_available(value);_refresh_chapter_bar();_refresh_tabs();_refresh_maintenance_layout();_refresh_buttons()
 
-func set_preparation(stage_text: String,team_text: String,valid: bool,reason: String,team_index:=0) -> void:
-	team_prep[team_index]={"stage":stage_text,"team":team_text,"valid":valid,"reason":reason}
+func set_preparation(stage_text: String,team_text: String,valid: bool,reason: String,team_index:=0,supplies: Dictionary={}) -> void:
+	team_prep[team_index]={"stage":stage_text,"team":team_text,"valid":valid,"reason":reason,"supplies":supplies.duplicate(true)}
 	# 摘要只显示选中的那一队；另一队的更新先存着，切过去时立刻是对的。
 	if team_index != selected_team: return
+	_refresh_team_supply_button()
 	_render_preparation()
 
 func _render_preparation() -> void:

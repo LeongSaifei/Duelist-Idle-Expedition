@@ -126,5 +126,33 @@
     "variables": [],
     "target": "none",
     "authorable": false
+  },
+  "scout_expedition": {
+    "handler": "supply",
+    "label": "预备测风羽",
+    "variables": [],
+    "target": "none",
+    "authorable": false
+  },
+  "prepare_medkit": {
+    "handler": "supply",
+    "label": "预备救伤药包",
+    "variables": [],
+    "target": "none",
+    "authorable": false
+  },
+  "order_shop_stock": {
+    "handler": "supply",
+    "label": "预订特惠货架",
+    "variables": [],
+    "target": "none",
+    "authorable": false
+  },
+  "prepare_feast": {
+    "handler": "supply",
+    "label": "预备节庆共宴",
+    "variables": [],
+    "target": "none",
+    "authorable": false
   }
 }

@@ -1,7 +1,7 @@
 class_name ItemIcons
 extends RefCounted
 ## 全站 32×32 和风像素物品图标图集缓存（TEXTURE_FILTER_NEAREST）。
-## 覆盖 8 种资材、10 款消耗补给、4 款常备礼盒、4 款战备药油、6 款实体刀铭、6 款常备珍玩与 8 款四时风物（共 46 枚）。
+## 覆盖资材、补给、礼盒、药油、刀铭、珍玩、四时风物与 180 件远征战利品。
 
 const Index = preload("res://assets/icons/_generated/index.gd")
 const KeepsakeIcons = Index.PROVIDERS.keepsakes

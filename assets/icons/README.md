@@ -29,6 +29,8 @@
 | camp、combat、expedition | 营地操作、战斗属性、远征操作。地标按 landmarks/landmarks.json 的裁切区域取图 |
 | resources | `UIIcons.texture_at("resources/gold", 16)`。行囊使用第四个参数 `&"inventory"` |
 | items | 32 像素物品登记在同目录的 pack.json，坐标以格为单位。例如 `items/uji_tea_box` |
+| items/spoils | 180 件远征战利品的 32 像素精修图集，由 `tools/icons/generate_spoil_icons.py`、`spoil_icon_refinement.py` 与 `regional_spoil_icons.py` 生成 10 × 18 图集；按器物轮廓、专属纹样和材质区分，物品记录用 `icon_id` 绑定正式切片 ID |
+| items/expedition_supplies | 测风羽、救伤药包、行商货签、花见食盒的 32 像素程序草稿，由 `tools/icons/generate_expedition_supply_icons.py` 生成 2 × 2 图集 |
 | keepsakes | `keepsakes/ks_…` 复用邻里信物的程序绘图 |
 | achievements | 徽章按 PNG 文件名取图，分类徽章通过 categories/manifest.json 指定运行图与原稿 |
 | almanac | 例如 `UIIcons.texture_at("almanac/terms:0", 48, &"light", &"current")` 取当前节气印章。气象用 almanac/weather_0 至 weather_16，可选 night。营地四季小图标用 almanac/season_0 至 season_3，与岁时印章分别登记 |

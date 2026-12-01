@@ -10,6 +10,7 @@ const Glossary = preload("res://scripts/contracts/glossary.gd")
 const BagShop = preload("res://scripts/models/bag_shop.gd")
 const UI=preload("res://scripts/views/shared/ui_theme.gd")
 const UIIcons = preload("res://scripts/views/shared/ui_icons.gd")
+const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
 const PILL_BUTTON_SIZE := Vector2(56, 46)
 const PILL_ICON_SIZE := 24
 const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")
@@ -134,9 +135,126 @@ static func _build_team_picker(host: Control) -> void:
 	host.charm_prep_popup.id_pressed.connect(host._on_charm_menu_selected)
 	host.add_child(host.charm_prep_popup)
 
+	host._supply_sep = ColorRect.new()
+	host._supply_sep.custom_minimum_size = Vector2(1, 26)
+	host._supply_sep.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	host._supply_sep.color = Color("bcae92", 0.55)
+	host._supply_sep.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	host._supply_sep.visible = false
+	host.team_picker.add_child(host._supply_sep)
+	var supply_pack = _make_pill_icon_button("TeamSupplyButton", GameText.interface("expedition_supplies.button"), UIIcons.item_at("wind_reading_feather", PILL_ICON_SIZE))
+	host.supply_prep_button = supply_pack.button
+	host._supply_pill_icon = supply_pack.icon
+	host._supply_pill_label = supply_pack.label
+	host.supply_prep_button.visible = false
+	host.supply_prep_button.pressed.connect(host._open_supply_menu)
+	host.team_picker.add_child(host.supply_prep_button)
+	host.supply_prep_popup = PopupMenu.new()
+	host.supply_prep_popup.name = "TeamSupplyMenu"
+	host.supply_prep_popup.id_pressed.connect(host._on_supply_menu_selected)
+	host.add_child(host.supply_prep_popup)
+
 	_on_team_card_pressed(host, 0)
 	host._team_picker_initialized = true
 	host._apply_region_ui_theme(0, true)
+
+
+static func _supplies_for_selected_team(host: Control) -> Dictionary:
+	var prep: Dictionary = host.team_prep.get(host.selected_team, {})
+	var supplies: Variant = prep.get("supplies", {})
+	return supplies if supplies is Dictionary else {}
+
+
+static func _open_supply_menu(host: Control) -> void:
+	if host.supply_prep_popup == null or host.supply_prep_button == null:
+		return
+	var supplies := _supplies_for_selected_team(host)
+	var stage_id := String(supplies.get("stage_id", ""))
+	if stage_id.is_empty():
+		return
+	host.close_dual_roster()
+	close_oil_slip(host)
+	host.sound_requested.emit("paper", -17.0)
+	host.supply_prep_popup.clear()
+	var defs := [
+		{"id": "wind_reading_feather", "field": "scout"},
+		{"id": "field_medkit", "field": "medkit"},
+		{"id": "hanami_bento", "field": "bento"},
+	]
+	var owned: Dictionary = supplies.get("owned", {})
+	for i in defs.size():
+		var item_id := String(defs[i].id)
+		var active := bool(supplies.get(String(defs[i].field), false))
+		var qty := int(owned.get(item_id, 0))
+		var caption := GameText.interface("expedition_supplies.menu_cancel") % String(Glossary.ITEMS.get(item_id, item_id)) if active else GameText.interface("expedition_supplies.menu_prepare") % [String(Glossary.ITEMS.get(item_id, item_id)), qty]
+		host.supply_prep_popup.add_item(caption, i)
+		var target := "%d:%s%s" % [host.selected_team, stage_id, ":cancel" if active else ""]
+		host.supply_prep_popup.set_item_metadata(i, "%s@%s" % [item_id, target])
+		var festival_blocked := item_id == "hanami_bento" and not active and not bool(supplies.get("festival", false))
+		host.supply_prep_popup.set_item_disabled(i, (not active and qty <= 0) or festival_blocked)
+	if bool(supplies.get("scout", false)):
+		host.supply_prep_popup.add_separator()
+		var entry_id := 20
+		for wave_raw in supplies.get("scout_waves", []):
+			var wave: Dictionary = wave_raw
+			host.supply_prep_popup.add_item(GameText.interface("expedition_supplies.scout_wave") % int(wave.get("wave", 0)), entry_id)
+			host.supply_prep_popup.set_item_disabled(host.supply_prep_popup.item_count - 1, true)
+			entry_id += 1
+			for enemy_raw in wave.get("enemies", []):
+				var enemy: Dictionary = enemy_raw
+				var cells: Array[String] = []
+				for cell in enemy.get("cells", []):
+					cells.append("(%d,%d)" % [int(cell.x), int(cell.y)])
+				var text := GameText.interface("expedition_supplies.scout_enemy") % [String(enemy.get("name", "")), int(enemy.get("quantity", 0)), "、".join(cells)]
+				host.supply_prep_popup.add_item(text, entry_id)
+				host.supply_prep_popup.set_item_disabled(host.supply_prep_popup.item_count - 1, true)
+				entry_id += 1
+	host.supply_prep_popup.reset_size()
+	var anchor: Rect2 = host.supply_prep_button.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, host.supply_prep_button.size)
+	var bounds := host.get_viewport().get_visible_rect()
+	if not host.supply_prep_popup.is_embedded():
+		var viewport_to_screen := host.get_screen_transform() * host.get_global_transform_with_canvas().affine_inverse()
+		anchor = viewport_to_screen * anchor
+		var window := host.get_window()
+		bounds = Rect2(Vector2(window.position), Vector2(window.size))
+	var popup_position := HoverPlacement.place(anchor, Vector2(host.supply_prep_popup.size), bounds.grow(-HoverPlacement.MARGIN), 4.0)
+	host.supply_prep_popup.position = Vector2i(popup_position)
+	host.supply_prep_popup.popup()
+
+
+static func _on_supply_menu_selected(host: Control, id: int) -> void:
+	if host.supply_prep_popup == null or id >= 20:
+		return
+	var index: int = host.supply_prep_popup.get_item_index(id)
+	if index < 0:
+		return
+	var target := String(host.supply_prep_popup.get_item_metadata(index))
+	if not target.is_empty():
+		host.sound_requested.emit("seal", -14.0)
+		host.bag_item_use_requested.emit(target)
+
+
+static func _refresh_team_supply_button(host: Control) -> void:
+	if host.supply_prep_button == null or host._supply_sep == null:
+		return
+	var supplies := _supplies_for_selected_team(host)
+	var owned: Dictionary = supplies.get("owned", {})
+	var owned_total := int(owned.get("wind_reading_feather", 0)) + int(owned.get("field_medkit", 0)) + int(owned.get("hanami_bento", 0))
+	var active_count := int(bool(supplies.get("scout", false))) + int(bool(supplies.get("medkit", false))) + int(bool(supplies.get("bento", false)))
+	var show_button := not String(supplies.get("stage_id", "")).is_empty() and (owned_total > 0 or active_count > 0)
+	host.supply_prep_button.visible = show_button
+	host._supply_sep.visible = show_button
+	host.supply_prep_button.disabled = not host.provider_available or host._departing or host._selected_team_locked()
+	if not show_button:
+		return
+	var t: Dictionary = host._active_ui_theme()
+	var dark := bool(t.get("dark", false))
+	var surf: StringName = &"dark" if dark else &"light"
+	var icon_id := "field_medkit" if bool(supplies.get("medkit", false)) else "hanami_bento" if bool(supplies.get("bento", false)) else "wind_reading_feather"
+	host._supply_pill_icon.texture = UIIcons.item_at(icon_id, PILL_ICON_SIZE, surf)
+	host._supply_pill_label.text = GameText.interface("expedition_supplies.button_active") % active_count if active_count > 0 else GameText.interface("expedition_supplies.button")
+	host._supply_pill_label.add_theme_color_override("font_color", Color("f4cc72") if dark else UI.SEAL if active_count > 0 else Color(t.ink))
+	host.supply_prep_button.accessibility_name = host._supply_pill_label.text
 
 
 static func _make_pill_icon_button(node_name: String, caption: String, icon_tex: Texture2D) -> Dictionary:
@@ -431,6 +549,7 @@ static func present_party(host: Control, projection: Dictionary) -> void:
 		host.dual_roster.present(projection, host.selected_team)
 	_refresh_team_oil_button(host)
 	_refresh_team_charm_button(host)
+	_refresh_team_supply_button(host)
 	host._refresh_active_charm(projection.get("camp_npcs", {}).get("active_charm", {}))
 	# 编队网格显示的是**选中那一队**的成员，不是"全部出战成员"。
 	var teams: Array = projection.get("teams", [])

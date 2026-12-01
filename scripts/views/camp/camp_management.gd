@@ -81,6 +81,7 @@ var ledger_open := false
 var _caravan_active := false
 var _caravan_offers_left := 0
 var _seen_spoils_seq := 0
+var _seen_feast_seq := 0
 var _focused_smelt_mat := ""
 var material_signature := ""
 var cost_signature := ""
@@ -983,6 +984,27 @@ func _maybe_trigger_storehouse_spoils() -> void:
 			sound_requested.emit("chime")
 
 
+func _maybe_trigger_feast() -> void:
+	if not active_drawer.is_empty() or not is_visible_in_tree():
+		return
+	var hub: Dictionary = _full_snapshot.get("camp_hub", {})
+	var seq := int(hub.get("last_feast_seq", 0))
+	if seq <= _seen_feast_seq:
+		return
+	_seen_feast_seq = seq
+	var feast: Dictionary = hub.get("last_feast", {})
+	if feast.is_empty():
+		return
+	if art != null:
+		art.trigger_ritual_celebration(String(feast.get("occasion_id", "")))
+	show_notice(GameText.interface("expedition_supplies.feast_notice") % String(feast.get("occasion_name", "")))
+	if courtyard_neighbors != null:
+		for person_raw in feast.get("participants", []):
+			var person: Dictionary = person_raw
+			courtyard_neighbors.show_bubble(String(person.get("id", "")), String(person.get("line", "")), false)
+	sound_requested.emit("chime")
+
+
 func set_recruit_drawer_open(open: bool, animate := true) -> void:
 	var next_open := open and active_drawer == "visitors" and not selected_candidate_id.is_empty()
 	recruit_drawer_open = next_open
@@ -1653,6 +1675,7 @@ func present(snapshot: Dictionary) -> void:
 		neighbors_panel.present(snapshot)
 	if courtyard_neighbors != null:
 		courtyard_neighbors.present(snapshot)
+		_maybe_trigger_feast()
 	if storehouse_neighbors != null:
 		storehouse_neighbors.present(snapshot)
 	if teahouse_neighbors != null:
@@ -1947,6 +1970,7 @@ func _draw_scroll_seal_stamp() -> void:
 
 func reset_session() -> void:
 	_seen_spoils_seq = 0
+	_seen_feast_seq = 0
 	if is_instance_valid(storehouse_stage):
 		storehouse_stage.reset_session()
 

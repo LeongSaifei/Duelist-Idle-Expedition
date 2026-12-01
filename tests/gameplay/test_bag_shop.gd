@@ -1,6 +1,6 @@
 extends RefCounted
 ## 行囊与商铺纯模型回归测试：
-## 16 款物品目录、零套利边界、秘银不可买卖、日替刷新与招货上限、全消耗品/礼盒/珍玩/寄售、远征掉落与御守、v12→v13 存档迁移与白名单拒脏。
+## 全部物品目录、零套利边界、秘银不可买卖、日替刷新与招货上限、全消耗品/礼盒/珍玩/战利品/寄售、远征掉落与御守、v12→v13 存档迁移与白名单拒脏。
 
 const Model = preload("res://scripts/models/game_model.gd")
 const Data = preload("res://scripts/models/game_data.gd")
@@ -35,7 +35,7 @@ func run(check: Callable) -> void:
 		var pack_sell := BagShop.material_sell_price(m_arb.state, mat_id) * int(pack.qty)
 		if pack_buy <= pack_sell:
 			no_arb = false
-	check.call(no_arb, "bag_shop: zero buy->sell arbitrage across all 16 items and 6 material packs at max discount")
+	check.call(no_arb, "bag_shop: zero buy->sell arbitrage across every registered item and 6 material packs at max discount")
 
 	# 2. 秘银神圣稀缺：不可寄售，且日替特惠永不出现秘银
 	check.call(not BagShop.MATERIAL_SELL_BASE.has("metal"), "bag_shop: Mithril is excluded from shop sell table")
@@ -206,7 +206,7 @@ func run(check: Callable) -> void:
 	check.call(BagShop.is_artisan_npc("forge_hand_shinta") and bool(art_res.ok) and shinta_b1 == shinta_b0 + 48,
 		"bag_shop: extended 工匠 NPC (forge_hand_shinta) receives +48 artisan bond bonus from whetstone_gift")
 
-	# 9. 全 28 款物品与最高叠加折扣（24% 购 / 28% 售）零套利守卫
+	# 9. 全部物品与最高叠加折扣（24% 购 / 28% 售）零套利守卫
 	var m_max := Model.new()
 	m_max.state.camp = 12
 	m_max.state.npc_bonds["entries"][BagShop.PROPRIETOR_NPC_ID] = {"met": true, "bond": 360}
@@ -223,7 +223,7 @@ func run(check: Callable) -> void:
 		if BagShop.item_buy_price(m_max.state, iid, 25) <= BagShop.item_sell_price(m_max.state, iid):
 			no_arb_max = false
 	check.call(not BagShop.ITEMS.is_empty() and no_arb_max,
-		"bag_shop: zero buy->sell arbitrage across all 28 items even with Osuzu Lv.5 + max curio display bonuses")
+		"bag_shop: zero buy->sell arbitrage across every registered item even with maximum trade bonuses")
 
 	# 10. 「床之间」珍玩陈设（最多 3 件 + 4 组共鸣 + 当令翻倍 + 最后 1 件禁售保护）
 	var m_cur := Model.new()

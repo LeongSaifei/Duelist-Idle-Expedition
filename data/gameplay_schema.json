@@ -363,6 +363,15 @@
         "codex_source": "string",
         "codex_order": "int",
         "icon_id?": "string",
+        "art?": {
+          "shape": "string",
+          "base?": "string",
+          "variant?": "int",
+          "material": "string",
+          "main": "string",
+          "accent": "string",
+          "note": "string"
+        },
         "effect_args?": {
           "*": "int"
         }

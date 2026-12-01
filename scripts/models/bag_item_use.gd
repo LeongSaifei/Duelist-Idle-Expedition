@@ -9,6 +9,7 @@ const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const Recruitment = preload("res://scripts/models/recruitment.gd")
 const Data = preload("res://scripts/models/game_data.gd")
 const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
+const Supplies = preload("res://scripts/models/expedition_supplies.gd")
 
 
 static var CHARGE_EFFECTS := {
@@ -59,6 +60,7 @@ static var _handlers := {
 	"recruit": {"run": _run_recruit, "gate": _gate_recruit},
 	"charge": {"run": _run_charge, "gate": _gate_charge},
 	"display": {"gate": _gate_display},
+	"supply": {"run": _run_supply, "gate": _gate_supply},
 }
 
 
@@ -117,6 +119,14 @@ static func _run_charge(model: RefCounted, entry: Dictionary, _target: String) -
 	return _add_charges(model.state, String(entry.id), CHARGE_EFFECTS[entry.use_kind])
 
 
+static func _gate_supply(model: RefCounted, entry: Dictionary, target: String) -> Dictionary:
+	return Supplies.gate(model, String(entry.id), target)
+
+
+static func _run_supply(model: RefCounted, entry: Dictionary, target: String) -> Dictionary:
+	return Supplies.apply(model, String(entry.id), target)
+
+
 static func _handler(entry: Dictionary) -> Dictionary:
 	var effect := ItemEffects.spec(String(entry.get("use_kind", "")))
 	return _handlers.get(effect.get("handler", ""), {})
@@ -127,7 +137,7 @@ static func availability(model: RefCounted, item_id: String, target: String) -> 
 	var outcome: Dictionary
 	if entry.is_empty():
 		outcome = {"code": &"bag_shop.item_missing"}
-	elif BagShop.item_qty(model.state, item_id) <= 0:
+	elif BagShop.item_qty(model.state, item_id) <= 0 and not (ItemEffects.spec(String(entry.get("use_kind", ""))).get("handler", "") == "supply" and (target == "cancel" or target.ends_with(":cancel"))):
 		outcome = {"reason": CopyCatalog.FEEDBACK["item_missing"]}
 	else:
 		var handler := _handler(entry)

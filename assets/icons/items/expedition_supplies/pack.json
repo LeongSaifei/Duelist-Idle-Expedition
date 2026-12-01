@@ -1,0 +1,22 @@
+{
+  "atlas": "supplies_atlas.png",
+  "tile": 32,
+  "cells": {
+    "expedition_supplies/wind_reading_feather": [
+      0,
+      0
+    ],
+    "expedition_supplies/field_medkit": [
+      1,
+      0
+    ],
+    "expedition_supplies/merchant_order_tag": [
+      0,
+      1
+    ],
+    "expedition_supplies/hanami_bento": [
+      1,
+      1
+    ]
+  }
+}

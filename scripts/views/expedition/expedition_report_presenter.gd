@@ -605,6 +605,8 @@ static func _show_settlement(host: Control, data: Dictionary) -> void:
 		var oil_u: Dictionary = data.get("oil_used", {}) if data.get("oil_used") is Dictionary else {}
 		if bool(oil_u.get("drum_protected", false)):
 			b_tags.append(GameText.battle_ui("expedition_report_presenter.show_settlement_4"))
+		if int(data.get("drop_count", 0)) > 0:
+			b_tags.append(GameText.battle_ui("expedition_report_presenter.show_settlement_6") % int(data.drop_count))
 		if host.settle_bonus_lbl != null:
 			host.settle_bonus_lbl.visible = not b_tags.is_empty()
 			host.settle_bonus_lbl.set_description(CopyFormat.join_meta(b_tags))

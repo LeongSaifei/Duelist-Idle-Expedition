@@ -11,7 +11,7 @@ const CodexContract = preload("res://scripts/contracts/codex_contract.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 
-const CATEGORY_ORDER := ["all", "materials", "supplies", "gifts", "curios", "gear"]
+const CATEGORY_ORDER := ["all", "materials", "supplies", "gifts", "curios", "spoils", "gear"]
 static var CATEGORY_LABELS: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/codex_ui.json").data["codex_item_catalog.category_labels"])
 static var SEASON_NAMES: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/codex_ui.json").data["codex_item_catalog.season_names"])
 
@@ -87,7 +87,7 @@ static var CATALOG: Array:
 			_catalog.append_array(_materials)
 			for item: Dictionary in items:
 				var entry := item.duplicate()
-				entry.merge({"kind": "item", "icon_id": item.id, "jump": item.codex_jump,
+				entry.merge({"kind": "item", "icon_id": String(item.get("icon_id", item.id)), "jump": item.codex_jump,
 					"source": item.codex_source, "short": item.codex_short}, true)
 				_catalog.append(entry)
 			_catalog.append_array(_gear_entries())
@@ -163,7 +163,7 @@ static func resolve_entries(presentation: Dictionary) -> Array[Dictionary]:
 		var mid := String(md.get("id", ""))
 		base_mats[mid] = maxi(int(base_mats.get(mid, 0)), int(md.get("amount", 0)))
 
-	# 2. Project all 41 catalog entries into unified read-only Codex rows
+	# 2. Project every catalog entry into unified read-only Codex rows
 	var out: Array[Dictionary] = []
 	for i in CATALOG.size():
 		var spec: Dictionary = CATALOG[i]
