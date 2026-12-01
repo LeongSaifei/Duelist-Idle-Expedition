@@ -24,6 +24,7 @@ var _point_wait := 2.5
 var _point_bank := {}
 var _point_last := ""
 var _space := "dock"
+var _forge_station := ""
 var _window_open := true
 var _wind_chime := 0.0
 var _activity_remaining := 0.0
@@ -98,12 +99,21 @@ func set_space(space: String, window_open: bool) -> void:
 		_drip.stop()
 		_point_wait = _rng.randf_range(2.8, 6.0)
 		_activity_remaining = 0.0
+		if space != "forge":
+			_forge_station = ""
 	_space = space
 	_window_open = window_open
 	if not window_open:
 		_stop_all()
 	else:
 		_sync_process()
+
+
+func set_forge_station(station: String) -> void:
+	if _forge_station == station:
+		return
+	_forge_station = station
+	_sync_process()
 
 
 func set_ornaments(value: bool) -> void:
@@ -129,6 +139,21 @@ func _space_level(key: String) -> float:
 		return float(_targets.get(key, 0.0))
 	if key == "roof":
 		return float(_targets.rain) * (0.24 if _space in READING else 0.62)
+	if _space == "forge":
+		if key == "forge_fire":
+			var base := 0.55
+			match _forge_station:
+				"smelt":
+					base = 0.88
+				"inscriptions":
+					base = 0.64
+				"doctrines":
+					base = 0.26
+				"oils":
+					base = 0.44
+			return minf(1.0, base + 0.30 * clampf(_activity_remaining / 9.0, 0.0, 1.0))
+		if key == "kettle" and _forge_station == "oils":
+			return 0.42 + 0.25 * clampf(_activity_remaining / 9.0, 0.0, 1.0)
 	if key == ROOM_LEVELS.get(_space, ""):
 		return 0.55 + 0.3 * clampf(_activity_remaining / 9.0, 0.0, 1.0)
 	if key in ["wind", "hearth"]:
