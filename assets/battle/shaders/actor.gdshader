@@ -21,12 +21,17 @@ float light_edge(vec2 direction, vec2 low, vec2 high) {
 
 
 uniform vec3 reaction_pose = vec3(0.0);
+uniform vec3 motion_pose = vec3(0.0);
+uniform float turn_squeeze = 1.0;
 
 void vertex() {
+	VERTEX.x *= turn_squeeze;
 	float lever = max(0.0, -VERTEX.y);
 	float shoulder = clamp(VERTEX.x, -lever * .8, lever * .8);
-	VERTEX.xy += reaction_pose.xy * lever;
-	VERTEX.y += reaction_pose.z * lever - reaction_pose.x * shoulder * .38;
+	vec2 combined_xy = reaction_pose.xy + motion_pose.xy;
+	float combined_z = reaction_pose.z + motion_pose.z;
+	VERTEX.xy += combined_xy * lever;
+	VERTEX.y += combined_z * lever - combined_xy.x * shoulder * .38;
 }
 
 void fragment() {

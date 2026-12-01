@@ -727,6 +727,7 @@ static func _draw_combat_overlay(host: Control, canvas: CanvasItem) -> void:
 		_draw_projectiles(host, canvas,cell)
 	_draw_hits(host, canvas,cell)
 	_draw_impact_particles(host, canvas, cell)
+	host._actor_motion.draw_overlay_layer(host, canvas, cell)
 	var placed: Array=[]
 	var units_with_bars: Array=[]
 	for unit in host.snapshot.get("units",[]):

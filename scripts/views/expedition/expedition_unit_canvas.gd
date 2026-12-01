@@ -81,6 +81,7 @@ static func _apply_tint(host: Control) -> void:
 			if pose != sprite.get_meta("reaction_pose", Vector3.ZERO):
 				sprite.set_meta("reaction_pose", pose)
 				sprite.material.set_shader_parameter("reaction_pose", pose)
+			host._actor_motion.apply_shader_motion(host, sprite, id, host._combat_units.get(id, {}))
 			if not host._motion_enabled and not is_zero_approx(sprite.rotation):
 				sprite.rotation = 0.0
 
@@ -104,6 +105,7 @@ static func _sync_sprites(host: Control) -> void:
 		if sprite!=null and String(sprite.get_meta("visual",""))!=String(unit.get("visual","")):
 			sprite.queue_free();sprite=null
 			for cache in [host._sprites,host._actions,host._tints,host._finished,host._combo,host._swing_seen,host._flash,host._fade,host._was_dead,host._attack_hold,host._figures,host._sprite_targets,host._board_targets,host._display_board_positions,host._health_trails]:cache.erase(id)
+			host._actor_motion.erase_unit(id)
 		if sprite == null:
 			sprite = _make_sprite(host, unit)
 			if sprite == null:
@@ -131,6 +133,7 @@ static func _sync_sprites(host: Control) -> void:
 		host._was_dead.erase(id)
 		host._attack_hold.erase(id)
 		host._figures.erase(id);host._sprite_targets.erase(id);host._board_targets.erase(id);host._display_board_positions.erase(id);host._health_trails.erase(id)
+		host._actor_motion.erase_unit(id)
 
 
 static func _make_sprite(host: Control, unit: Dictionary) -> AnimatedSprite2D:
@@ -283,6 +286,7 @@ static func _play(host: Control, sprite: AnimatedSprite2D, id: String, unit: Dic
 		if just_fell:
 			host._spawn_death_burst(unit)
 		host._was_dead[id] = true
+		host._actor_motion.erase_unit(id)
 		_play_once(host, sprite, id, _first_animation(host, sprite, [&"death", &"fall", &"idle"]))
 		# 少数怪物（比如虚空法师）只有 attack/idle 两套动作，没有死亡帧。
 		# 让它原地淡出，总比死了还站着像活人强。
@@ -310,6 +314,8 @@ static func _play(host: Control, sprite: AnimatedSprite2D, id: String, unit: Dic
 		if frames.has_animation(action):
 			# Sample the committed windup using authored frame weights. The release snapshot
 			# starts playback at the same contact frame used by damage or projectile spawn.
+			host._actor_motion.stagger_hold.erase(id)
+			host._actor_motion.dash_hold.erase(id)
 			sprite.set_meta("preparing_attack", true)
 			host._attack_hold.erase(id)
 			host._actions[id] = action
@@ -340,10 +346,15 @@ static func _play(host: Control, sprite: AnimatedSprite2D, id: String, unit: Dic
 			sprite.material.set_shader_parameter("ordinary_swing", 1.0 if swing_anim in ATTACK_CANDIDATES and not unit.get("boss", false) else 0.0)
 		sprite.play(swing_anim)
 		sprite.set_frame_and_progress(contact, 0.0)
+		host._actor_motion.on_swing(host, id, sprite, unit, swing_anim)
 		return
 	# 这一刀还没演完就别切走：美术的攻击动作最长 1.6 秒（虚空巨像），
 	# 内核的出手节奏不可能等它，但观感上必须让动作走完，否则永远是残影。
 	if float(host._attack_hold.get(id, 0.0)) > 0.0:
+		return
+	var override_clip: StringName = host._actor_motion.resolve_override_clip(host, sprite, id, unit)
+	if override_clip != &"":
+		_play_once(host, sprite, id, override_clip)
 		return
 	var wanted  := &"idle"
 	if phase == "moving" and not host.snapshot.get("finished", false):
@@ -373,6 +384,7 @@ static func _play(host: Control, sprite: AnimatedSprite2D, id: String, unit: Dic
 	else:
 		wanted = _first_animation(host, sprite, [&"idle", &"run", &"walk"])
 	_play_once(host, sprite, id, wanted)
+	host._actor_motion.apply_idle_desync(host, sprite, id, wanted)
 
 
 ## 这个动作播完要多久。0 帧或帧率标成 0 的资源直接兜到最小占位时间。

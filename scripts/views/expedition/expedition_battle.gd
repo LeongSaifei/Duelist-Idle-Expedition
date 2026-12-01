@@ -11,6 +11,7 @@ const CombatLight := preload("res://scripts/views/expedition/expedition_combat_l
 const BattleAudio := preload("res://scripts/views/shared/ui_audio.gd")
 const VfxCanvas = preload("res://scripts/views/expedition/expedition_battle_vfx.gd")
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
+const ActorMotion = preload("res://scripts/views/expedition/expedition_actor_motion.gd")
 const UnitCanvas = preload("res://scripts/views/expedition/expedition_unit_canvas.gd")
 const Grounding = preload("res://scripts/views/expedition/expedition_grounding.gd")
 const DeploymentPresenter = preload("res://scripts/views/expedition/expedition_deployment_presenter.gd")
@@ -142,6 +143,7 @@ func _sync_playback() -> void:
 	set_process(onscreen and not snapshot.is_empty() and not snapshot.get("paused", false))
 	if not onscreen:
 		_combat_light.clear()
+		_actor_motion.clear()
 		_reactions.clear()
 		_recoil.clear()
 		_flash.clear()
@@ -176,6 +178,7 @@ func set_motion_enabled(value: bool) -> void:
 		_finisher_flash = 0.0
 		_recoil.clear()
 		_reactions.clear()
+		_actor_motion.on_motion_disabled(self)
 		_hitstop_remaining = 0.0
 		_set_hitstop_pause(false)
 		_shake_amp = 0.0
@@ -604,6 +607,7 @@ var _recoil: Dictionary = {}
 var _reactions: Dictionary = {}
 var _combat_units: Dictionary = {}
 var _combat_light := CombatLight.new()
+var _actor_motion := ActorMotion.new()
 var _seen_combat_hits: Dictionary = {}
 
 var _step_cooldown: Dictionary = {}
@@ -708,6 +712,7 @@ func set_snapshot(value: Dictionary) -> void:
 		for actor in _sprites.values():
 			if actor is UnitCanvas.MovingSprite:
 				actor.previous_board_position = Vector2.INF
+				actor.reset_motion_timers()
 		_release_cues.clear()
 		_health_trails.clear()
 		_hit_marks.clear()
@@ -728,6 +733,7 @@ func set_snapshot(value: Dictionary) -> void:
 		_finisher_slowmo = 0.0
 		_recoil.clear()
 		_reactions.clear()
+		_actor_motion.clear()
 		_hitstop_remaining = 0.0
 		_set_hitstop_pause(false)
 		_shake_amp = 0.0
@@ -867,6 +873,7 @@ func set_snapshot(value: Dictionary) -> void:
 						var direction := radial.normalized() if radial.length_squared() > 0.01 else _hit_direction(hit)
 						var heavy: bool = recipient in hit.get("heavy_recipients", [])
 						VfxCanvas.react(self, recipient, direction, heavy, art.get("contact", "blunt"))
+						_actor_motion.on_hit(self, String(recipient), unit, heavy, direction)
 						fresh_hits[recipient] = true
 				var previous: Dictionary = _spell_targets.get(recipient, {})
 				if life > float(previous.get("life", 0.0)):
@@ -916,6 +923,7 @@ func set_snapshot(value: Dictionary) -> void:
 					mark["approach"] = VfxCanvas.projectile_approach(self, hit, contact, incoming)
 				_play_impact(hit, _combat_units, damage_by_contact.get(_impact_contact(hit), {}), mark.get("art", {}), String(mark.get("melee_effect", "")))
 				VfxCanvas.react(self, target, incoming, bool(hit.get("heavy", false)), mark.material, cut)
+				_actor_motion.on_hit(self, target, _combat_units.get(target, {}), bool(hit.get("heavy", false)), incoming)
 				var tint := VfxCanvas.contact_color(mark.material, Color("#d4e7e9") if cool else Color("#ffe6b5"))
 				if hkind == "melee":
 					_combat_light.melee_impact(key, hit, String(mark.get("melee_effect", "")), mark.get("pigment", tint), Vector2(contact.x, foot.y), maxf(0.0, foot.y - contact.y))
@@ -1218,6 +1226,7 @@ func _process(delta: float) -> void:
 		reaction.age = float(reaction.age) + delta
 		if reaction.age >= reaction.duration:
 			_reactions.erase(id)
+	_actor_motion.advance(self, delta)
 	for trail in _health_trails.values():
 		trail.hit_time=maxf(0.0,float(trail.hit_time)-delta)
 		trail.hold=maxf(0.0,float(trail.hold)-delta)
@@ -1343,6 +1352,7 @@ func clear() -> void:
 	_combat_depth = false
 	_foreground_plan = {}
 	_combat_units.clear()
+	_actor_motion.clear()
 	_seen_combat_hits.clear()
 	snapshot = {}
 	_update_combat_lighting(0.0)
@@ -1621,6 +1631,7 @@ func _draw() -> void:
 		_draw_ground_impacts(cell)
 		_draw_step_dust(cell)
 		_draw_unit_shadows(cell)
+		_actor_motion.draw_ground_layer(self, cell)
 		draw_set_transform(_shake_offset)
 		_draw_unit_focus(cell)
 		_draw_hover_movement_path(cell)
