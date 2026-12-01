@@ -80,6 +80,8 @@ static func _apply_env_to(target: Object, env: Dictionary) -> void:
 		target.snow_rate = float(env.snow_rate)
 	if env.has("lamp_power"):
 		target.lamp_power = float(env.lamp_power)
+	if env.has("occasion_id") and "occasion_id" in target:
+		target.occasion_id = String(env.occasion_id)
 	if target is CanvasItem:
 		(target as CanvasItem).queue_redraw()
 
@@ -97,6 +99,7 @@ class TokonomaAlcoveStage extends Control:
 	var rain_rate := 0.0
 	var snow_rate := 0.0
 	var lamp_power := 1.0
+	var occasion_id := ""
 	var drop_highlight := false
 	var lifted_id := ""
 	var motion_enabled := true:
@@ -334,7 +337,7 @@ class TokonomaAlcoveStage extends Control:
 		draw_rect(Rect2(0.0, h - 24.0, w, 24.0), Color("1b110b"))
 		draw_rect(Rect2(8.0, h - 24.0, w - 16.0, 1.0), Color("c49c54", 0.42))
 
-		# 8. Top carved cedar Otoshigake beam (落挂梁) with title & count (>= 11px floor)
+		# 8. Top carved cedar Otoshigake beam (落挂梁) with title, active set seal & count (>= 11px floor)
 		draw_rect(Rect2(0.0, 0.0, w, 22.0), Color("291a10"))
 		draw_rect(Rect2(4.0, 0.0, w - 8.0, 2.0), Color("f2cf78", 0.92 if drop_highlight else 0.54))
 		draw_rect(Rect2(0.0, 21.0, w, 1.5), Color("120a05", 0.85))
@@ -367,6 +370,18 @@ class TokonomaAlcoveStage extends Control:
 				]), Color("f5d27a", 0.94))
 				Typography.draw_text(self, fc, Vector2(bx + 13.0, 14.5), sname, 11, Color("fbe4a2"))
 				bx += pw + 6.0
+
+		# 8b. Miniature glowing festival paper lantern on right beam corner during active camp occasions
+		if not occasion_id.is_empty():
+			var l_sway := sin(_t * 1.9) * 1.4 if motion_enabled else 0.0
+			var l_top := Vector2(w - 30.0, 22.0)
+			var l_mid := l_top + Vector2(l_sway, 16.0)
+			draw_line(l_top, l_mid - Vector2(0.0, 7.0), Color("cfa056", 0.80), 1.2)
+			ShopCraftChrome.draw_soft_glow(self, l_mid, 20.0, Color(1.0, 0.72, 0.34, 0.28))
+			draw_rect(Rect2(l_mid.x - 5.5, l_mid.y - 6.5, 11.0, 13.0), Color("c4422c", 0.94))
+			draw_rect(Rect2(l_mid.x - 3.5, l_mid.y - 4.5, 7.0, 9.0), Color("f6c878", 0.78))
+			draw_rect(Rect2(l_mid.x - 4.5, l_mid.y - 7.5, 9.0, 2.0), Color("28180e"))
+			draw_rect(Rect2(l_mid.x - 4.5, l_mid.y + 5.5, 9.0, 2.0), Color("28180e"))
 
 		# 9. Active Curio Set Golden Silk Resonance Arcs (雅赏套组空中金韵弧线)
 		if not resonance_pairs.is_empty():
@@ -460,6 +475,7 @@ class KeepsakeObiStage extends Control:
 	var rain_rate := 0.0
 	var snow_rate := 0.0
 	var lamp_power := 1.0
+	var occasion_id := ""
 	var drop_highlight := false
 	var lifted_id := ""
 	var motion_enabled := true:
@@ -740,11 +756,14 @@ class KeepsakeObiStage extends Control:
 
 ## ── 3. 旅人案头静物小景（非珍玩/信物页：温茶碗升烟 + 四季折枝花 + 生效符令微缩器物）──
 class DeskStillLifeStage extends Control:
+	signal charm_clicked(item_id: String)
+
 	var season := 0
 	var daylight := Vector3(0.05, 0.08, 0.16)
 	var rain_rate := 0.0
 	var snow_rate := 0.0
 	var lamp_power := 1.0
+	var occasion_id := ""
 	var drop_highlight := false
 	var lifted_id := ""
 	var motion_enabled := true:
@@ -759,6 +778,7 @@ class DeskStillLifeStage extends Control:
 	var quiet_text := ""
 	var charms: Dictionary = {} # {fortune_wins, edict_wins, drum_wins, temper_ready}
 	var status_lbl: Label
+	var _charm_hits: Array[Dictionary] = []
 
 	func apply_desk_env(env: Dictionary) -> void:
 		BagSceneDioramas._apply_env_to(self, env)
@@ -781,7 +801,7 @@ class DeskStillLifeStage extends Control:
 		visible = true
 		custom_minimum_size = Vector2(0, 82)
 		size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		mouse_filter = Control.MOUSE_FILTER_STOP
 		clip_contents = true
 
 		status_lbl = Label.new()
@@ -797,6 +817,24 @@ class DeskStillLifeStage extends Control:
 		Typography.apply(status_lbl, &"caption", 11)
 		status_lbl.add_theme_color_override("font_color", Color("dcc8a6"))
 		add_child(status_lbl)
+
+	func _hit_charm(pos: Vector2) -> String:
+		for ch: Dictionary in _charm_hits:
+			if (ch.rect as Rect2).has_point(pos):
+				return String(ch.id)
+		return ""
+
+	func _gui_input(event: InputEvent) -> void:
+		if event is InputEventMouseMotion:
+			var cid := _hit_charm((event as InputEventMouseMotion).position)
+			mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if not cid.is_empty() else Control.CURSOR_ARROW
+		elif event is InputEventMouseButton:
+			var mb := event as InputEventMouseButton
+			if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
+				var cid := _hit_charm(mb.position)
+				if not cid.is_empty():
+					charm_clicked.emit(cid)
+					accept_event()
 
 	func set_status_copy(text: String) -> void:
 		UI.set_copy(status_lbl, text if not text.is_empty() else quiet_text)
@@ -849,16 +887,17 @@ class DeskStillLifeStage extends Control:
 			var skirt := PackedVector2Array([dc + Vector2(-3.0, 3.0), dc + Vector2(3.0, 3.0), dc + Vector2(5.5, 12.0), dc + Vector2(-5.5, 12.0)])
 			draw_colored_polygon(skirt, Color("eae2d0"))
 
-		# 3. Physical Miniature Charm Props for Active Buffs (>= 11px counter floor)
+		# 3. Physical Miniature Charm Props for Active Buffs (>= 11px counter floor, clickable to focus supply!)
+		_charm_hits.clear()
 		var props: Array[Dictionary] = []
 		if int(charms.get("fortune_wins", 0)) > 0:
-			props.append({"col": Color("b83a2c"), "accent": Color("f0cb72"), "n": int(charms.get("fortune_wins", 0)), "shape": "omamori"})
+			props.append({"id": "fortune_omamori", "col": Color("b83a2c"), "accent": Color("f0cb72"), "n": int(charms.get("fortune_wins", 0)), "shape": "omamori"})
 		if int(charms.get("edict_wins", 0)) > 0:
-			props.append({"col": Color("8d5c2a"), "accent": Color("f6df98"), "n": int(charms.get("edict_wins", 0)), "shape": "scroll"})
+			props.append({"id": "swift_edict", "col": Color("8d5c2a"), "accent": Color("f6df98"), "n": int(charms.get("edict_wins", 0)), "shape": "scroll"})
 		if int(charms.get("drum_wins", 0)) > 0:
-			props.append({"col": Color("9a2e24"), "accent": Color("f4e6c8"), "n": int(charms.get("drum_wins", 0)), "shape": "drum"})
+			props.append({"id": "war_drum_order", "col": Color("9a2e24"), "accent": Color("f4e6c8"), "n": int(charms.get("drum_wins", 0)), "shape": "drum"})
 		if int(charms.get("temper_ready", 0)) > 0:
-			props.append({"col": Color("476a6e"), "accent": Color("f0cb78"), "n": int(charms.get("temper_ready", 0)), "shape": "bowl"})
+			props.append({"id": "temper_sand", "col": Color("476a6e"), "accent": Color("f0cb78"), "n": int(charms.get("temper_ready", 0)), "shape": "bowl"})
 
 		var fc: Font = Typography.CAPTION
 		var px := 108.0 if rain_rate > 0.2 else 94.0
@@ -866,6 +905,7 @@ class DeskStillLifeStage extends Control:
 			if px + 34.0 > w - 10.0:
 				break
 			var pc := Vector2(px + 10.0, 27.0)
+			_charm_hits.append({"rect": Rect2(px - 2.0, 12.0, 38.0, 30.0), "id": String(p.id)})
 			match String(p.shape):
 				"omamori":
 					draw_rect(Rect2(pc.x - 6.0, pc.y - 9.0, 12.0, 17.0), p.col)

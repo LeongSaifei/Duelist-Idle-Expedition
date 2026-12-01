@@ -1344,8 +1344,19 @@ func _dispatch_npc_interact(npc_id: String, verb: String) -> void:
 
 func _open_bag_item(item_id: String) -> void:
 	_navigate("bag")
-	if pages.has("bag") and pages.bag.has_method("select_item_by_id"):
+	if pages.has("bag") and pages.bag.has_method("select_item_by_id") and not item_id.is_empty():
 		pages.bag.select_item_by_id(item_id)
+
+
+func show_bag_use_result(result: Dictionary) -> void:
+	if bool(result.get("married_now", false)):
+		_navigate("camp")
+		show_npc_interaction_result(result)
+		return
+	if pages.has("bag") and pages.bag.has_method("show_action_reply"):
+		var line := String(result.get("reaction_line", ""))
+		if not line.is_empty():
+			pages.bag.show_action_reply(String(result.get("npc_id", "")), line, String(result.get("relation", "")))
 
 
 func _display_camp_time(minute: int) -> void:

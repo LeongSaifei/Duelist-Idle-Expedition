@@ -339,9 +339,9 @@ static func _regift_trinket(model: RefCounted, def: Dictionary, target: String) 
 			warmth_tag = "佳节同庆"
 		"festival_regular":
 			warmth_tag = "应景雅意"
-		"fav":
+		"favorite":
 			warmth_tag = "正合心意"
-		"return":
+		"self":
 			warmth_tag = "物归原主"
 	var extras: Array[String] = [warmth_tag]
 	if is_bday:

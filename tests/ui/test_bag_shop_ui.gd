@@ -467,6 +467,77 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(bag_p.active_category == "all" and not bag_p.flip_slip.is_back and bag_p._sell_armed_key.is_empty(),
 		"bag_shop ui: reset_session clears flipped slip, category & transient state cleanly")
 	bag_p.finish_session_reset(model.snapshot())
+
+	# 6a-v2.5. 闲趣小物双轨陈设、床之间自适应收展、3 组小物套组、铃子眉批、同心红线结筛选、理匣与清重校验
+	BagShop.add_item(model.state, "trinket_crooked_iron_pony", 3, false)
+	BagShop.add_item(model.state, "trinket_rare_windbell", 2, false)
+	BagShop.add_item(model.state, "trinket_rare_miniforge", 1, false)
+	BagShop.add_item(model.state, "red_string_knot", 1, false)
+	model.changed.emit()
+	await tree.process_frame
+	bag_p.select_item_by_id("trinket_crooked_iron_pony")
+	await tree.process_frame
+	check.call(bag_p.active_category == "trinkets" and not bag_p.curio_display_bar.visible and bag_p.ambient_strip.visible,
+		"bag_shop ui: regular non-displayable trinket auto-collapses Tokonoma to DeskStillLife")
+	var tr_back_txt := ""
+	for lbl in bag_p.washi_back.find_children("*", "Label", true, false):
+		tr_back_txt += "\n" + (lbl as Label).text
+	check.call(tr_back_txt.contains("铃子眉批") and tr_back_txt.contains("边角料"),
+		"bag_shop ui: trinket back-face renders Osuzu margin quote cleanly")
+	# Regifting triggers RegiftReplySlip and Esc dismisses it
+	bag_p.primary_seal_btn.pressed.emit()
+	await tree.process_frame
+	check.call(bag_p.reply_slip != null and bag_p.reply_slip.visible,
+		"bag_shop ui: regifting a trinket surfaces handwritten RegiftReplySlip reaction")
+	check.call(bag_p.handle_escape() and not bag_p.reply_slip.visible,
+		"bag_shop ui: Escape dismisses visible RegiftReplySlip cleanly")
+	# Displayable rare trinket expands Tokonoma, exposes click-accessible display pass, marks set partner & focuses accurately
+	bag_p.select_item_by_id("trinket_rare_windbell")
+	await tree.process_frame
+	check.call(bag_p.curio_display_bar.visible and bag_p.context_pass_btn.visible,
+		"bag_shop ui: displayable rare trinket expands Tokonoma and exposes click-accessible display pass")
+	var rare_partner_ok := false
+	for c in bag_p.grid_container.get_children():
+		if String(c.get("item_name")) == "百工微缩炉" and bool(c.get("is_set_partner")):
+			rare_partner_ok = true
+	check.call(rare_partner_ok,
+		"bag_shop ui: selecting rare displayable trinket marks its trinket curio-set partner cubby")
+	bag_p.context_pass_btn.pressed.emit()
+	await tree.process_frame
+	check.call(BagShop.is_curio_displayed(model.state, "trinket_rare_windbell"),
+		"bag_shop ui: clicking display pass displays rare trinket in Tokonoma without needing drag")
+	bag_p.curio_display_bar.curio_focused.emit("trinket_rare_windbell")
+	await tree.process_frame
+	check.call(bag_p.active_category == "trinkets" and bag_p.selected_key == "item:trinket_rare_windbell",
+		"bag_shop ui: clicking a displayed rare trinket on Tokonoma focuses it inside trinkets tab")
+	# Duplicate trinket clear-all two-step confirmation
+	check.call(bag_p.clear_dups_btn != null and bag_p.clear_dups_btn.visible,
+		"bag_shop ui: clear_dups_btn appears on trinkets tab when unlocked duplicates exist")
+	bag_p.clear_dups_btn.pressed.emit()
+	check.call(bag_p._clear_dups_armed_cat == "trinkets",
+		"bag_shop ui: first click on clear_dups_btn arms two-step confirmation")
+	bag_p.clear_dups_btn.pressed.emit()
+	await tree.process_frame
+	check.call(BagShop.item_qty(model.state, "trinket_crooked_iron_pony") == 1 and BagShop.item_qty(model.state, "trinket_rare_windbell") == 1,
+		"bag_shop ui: second click on clear_dups_btn sells excess trinkets while keeping 1 copy each")
+	# Red string knot filters ineligible neighbors & shows proposal seal
+	bag_p.select_item_by_id("red_string_knot")
+	await tree.process_frame
+	check.call(bag_p.primary_seal_btn.disabled and bag_p.primary_seal_btn.text == "系红线定情",
+		"bag_shop ui: red_string_knot disables proposal seal with accurate label when no neighbor is ready")
+	# Chest sort toggle cycles cleanly
+	bag_p._cycle_sort_mode()
+	check.call(bag_p.sort_mode == 1, "bag_shop ui: chest sort chip cycles sort mode cleanly")
+	bag_p.sort_mode = 0
+	# Codex -> Bag keepsake jump resolves ks_* accurately
+	var nb_ref := CampNpcs.ensure_state(model.state)
+	nb_ref.entries["blacksmith_genzo"] = {"met": true, "bond": 300}
+	model.execute("npc_interact", "blacksmith_genzo@keepsake")
+	await tree.process_frame
+	bag_p.select_item_by_id("ks_blacksmith_genzo")
+	await tree.process_frame
+	check.call(bag_p.active_category == "keepsakes" and bag_p.selected_key == "ks:ks_blacksmith_genzo",
+		"bag_shop ui: select_item_by_id supports ks_* keepsakes for Codex-to-Bag direct navigation")
 	var UiAudioScript = load("res://scripts/views/shared/ui_audio.gd")
 	var new_cues_ok := true
 	for cue in ["porcelain_tap", "silk_rustle", "sand_pour", "incense_ignite", "pouch_cinch", "lamp_wick"]:

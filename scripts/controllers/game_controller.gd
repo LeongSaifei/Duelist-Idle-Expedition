@@ -167,9 +167,12 @@ func perform(action: String, id: String) -> Dictionary:
 			services.bus.emit_npc_feedback(result)
 		if is_instance_valid(view) and view.has_method("show_npc_interaction_result"):
 			view.show_npc_interaction_result(result)
-	if result.ok and action == "bag_use" and result.has("prayer_mode") and is_instance_valid(view) and is_instance_valid(view.camp_dock):
-		if view.camp_dock.has_method("set_weather_prayer"):
-			view.camp_dock.set_weather_prayer(String(result.prayer_mode))
+	if result.ok and action == "bag_use":
+		if is_instance_valid(view) and view.has_method("show_bag_use_result"):
+			view.show_bag_use_result(result)
+		if result.has("prayer_mode") and is_instance_valid(view) and is_instance_valid(view.camp_dock):
+			if view.camp_dock.has_method("set_weather_prayer"):
+				view.camp_dock.set_weather_prayer(String(result.prayer_mode))
 	return result
 
 func tick(delta: float) -> void:
