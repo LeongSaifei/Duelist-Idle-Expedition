@@ -60,7 +60,7 @@ python3 tools/run_qa.py --full --native
 ## 自动生成的门禁清单
 
 <!-- GENERATED:BEGIN:qa_gates -->
-> 以下清单由 `python3 tools/sync_docs_generated.py` 直接读取 `tools/run_qa.py` 生成（当前共 **16** 项静态门禁、**8** 项默认运行时门禁、**15** 项 `--full` 扩展运行时门禁）。
+> 以下清单由 `python3 tools/sync_docs_generated.py` 直接读取 `tools/run_qa.py` 生成（当前共 **20** 项静态门禁、**9** 项默认运行时门禁、**24** 项 `--full` 扩展运行时门禁）。
 
 | 门禁 ID | 执行阶段 | 超时上限 |
 | --- | --- | --- |
@@ -72,14 +72,19 @@ python3 tools/run_qa.py --full --native
 | `docs_health_tests` | 静态（`--static` / 默认） | `180s` |
 | `engineering_standards` | 静态（`--static` / 默认） | `180s` |
 | `ratchet_monotonic` | 静态（`--static` / 默认） | `180s` |
+| `data_json_format` | 静态（`--static` / 默认） | `180s` |
+| `test_wiring` | 静态（`--static` / 默认） | `180s` |
 | `export_budget` | 静态（`--static` / 默认） | `180s` |
 | `content_pipeline` | 静态（`--static` / 默认） | `180s` |
 | `p2_gate_tests` | 静态（`--static` / 默认） | `180s` |
+| `content_editor_tests` | 静态（`--static` / 默认） | `180s` |
 | `tooltip_policy` | 静态（`--static` / 默认） | `180s` |
 | `icon_registration_tests` | 静态（`--static` / 默认） | `180s` |
 | `glossary_tests` | 静态（`--static` / 默认） | `180s` |
-| `sprite_archive_tests` | 静态（`--static` / 默认） | `180s` |
+| `sprite_cleanup_tests` | 静态（`--static` / 默认） | `180s` |
+| `sprite_forge_tests` | 静态（`--static` / 默认） | `180s` |
 | `sprite_archive` | 静态（`--static` / 默认） | `180s` |
+| `test_compile_all` | 核心运行（默认） | `180s` |
 | `mixed_copy_layout` | 核心运行（默认） | `180s` |
 | `test_font_coverage` | 核心运行（默认） | `180s` |
 | `test_core_services` | 核心运行（默认） | `180s` |
@@ -96,12 +101,21 @@ python3 tools/run_qa.py --full --native
 | `test_projectile_art` | 全量运行（`--full`） | `180s` |
 | `test_battle_locomotion` | 全量运行（`--full`） | `180s` |
 | `test_board_island` | 全量运行（`--full`） | `180s` |
+| `test_arena_drag` | 全量运行（`--full`） | `180s` |
+| `test_battle_camera` | 全量运行（`--full`） | `180s` |
+| `test_board_art` | 全量运行（`--full`） | `180s` |
+| `test_board_effects` | 全量运行（`--full`） | `180s` |
+| `test_bridge_footing` | 全量运行（`--full`） | `180s` |
+| `test_combat_cohesion` | 全量运行（`--full`） | `180s` |
+| `test_hover_movement_path` | 全量运行（`--full`） | `180s` |
+| `test_map_themes` | 全量运行（`--full`） | `180s` |
 | `camp_roof_masks` | 全量运行（`--full`） | `180s` |
 | `test_background_assets` | 全量运行（`--full`） | `180s` |
 | `test_background_animations` | 全量运行（`--full`） | `180s` |
 | `character_gallery` | 全量运行（`--full`） | `180s` |
+| `test_human_movement` | 全量运行（`--full`） | `180s` |
+| `test_sprite_animations` | 全量运行（`--full`） | `180s` |
 | `test_runner` | 全量运行（`--full`） | `600s` |
-| `content_editor_tests` | 全量运行（`--full`） | `180s` |
 | `battle_integration` | 全量运行（`--full`） | `600s` |
 <!-- GENERATED:END:qa_gates -->
 

@@ -1,4 +1,4 @@
-# Protect governance constitutions, automated QA gates, ratchets, hooks, and CI workflows.
+# Protect governance constitutions, automated QA gates, ratchets, hooks, core project config, and CI workflows.
 # Any PR modifying these files requires maintainer review so gates cannot be silently weakened.
 
 /AGENTS.md @LeongSaifei
@@ -11,8 +11,18 @@
 /.agents/skills/verify-and-deliver/ @LeongSaifei
 /.githooks/ @LeongSaifei
 /.github/ @LeongSaifei
+/.editorconfig @LeongSaifei
+/.gitattributes @LeongSaifei
+/project.godot @LeongSaifei
+/export_presets.cfg @LeongSaifei
+/docs/doc_map.json @LeongSaifei
+/data/terms.json @LeongSaifei
+/data/gameplay_schema.json @LeongSaifei
 /tools/run_qa.py @LeongSaifei
 /tools/check_*.py @LeongSaifei
+/tools/sync_docs_generated.py @LeongSaifei
+/tools/format_data_json.py @LeongSaifei
+/tools/worktree_sync.py @LeongSaifei
 /tools/standards_ratchet.json @LeongSaifei
 /tools/install_hooks.py @LeongSaifei
 /tools/test_*.py @LeongSaifei

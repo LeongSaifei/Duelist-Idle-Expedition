@@ -56,6 +56,7 @@ func _run() -> void:
 	_test_expedition_catalog()
 	_test_modifier_and_reward_pipeline()
 	_test_historical_save_fixtures()
+	_test_corrupt_and_boundary_saves()
 	_test_save_write_protection()
 	_test_daily_production_retention()
 	_test_production_clock_lifetime()
@@ -1108,6 +1109,43 @@ func _test_historical_save_fixtures() -> void:
 		for suffix in ["", ".bak", ".tmp", ".damaged"]:
 			if FileAccess.file_exists(path + suffix):
 				DirAccess.remove_absolute(path + suffix)
+
+
+func _test_corrupt_and_boundary_saves() -> void:
+	var prefix := "user://corrupt-save-%d" % Time.get_ticks_usec()
+	# 1) Truncated JSON and non-dictionary JSON fail closed without crashing
+	for tag_and_bytes in [
+		["truncated", '{"version":16,"gold":500'.to_utf8_buffer()],
+		["array_root", "[1,2,3]".to_utf8_buffer()],
+		["empty", PackedByteArray()],
+	]:
+		var tag: String = tag_and_bytes[0]
+		var payload: PackedByteArray = tag_and_bytes[1]
+		var path := "%s-%s.json" % [prefix, tag]
+		var f := FileAccess.open(path, FileAccess.WRITE)
+		if f != null:
+			f.store_buffer(payload)
+			f.close()
+		var store := SaveStore.new(path)
+		var restored := store.read()
+		check(restored.is_empty(), "corrupt save (%s) fails closed to empty state without crashing" % tag)
+		for suffix in ["", ".bak", ".tmp", ".damaged"]:
+			if FileAccess.file_exists(path + suffix):
+				DirAccess.remove_absolute(path + suffix)
+	# 2) Negative balances and unknown item IDs are rejected by SaveStore.validate()
+	var base := Model.new().export_state()
+	var neg_gold := base.duplicate(true)
+	neg_gold.gold = -999
+	check(SaveStore.validate(neg_gold).is_empty(), "boundary save rejects negative gold balance")
+	var neg_wood := base.duplicate(true)
+	neg_wood.wood = -10
+	check(SaveStore.validate(neg_wood).is_empty(), "boundary save rejects negative wood balance")
+	var bad_ver := base.duplicate(true)
+	bad_ver.version = "not_a_number"
+	check(SaveStore.validate(bad_ver).is_empty(), "boundary save rejects non-numeric schema version")
+	var bad_item := base.duplicate(true)
+	bad_item.inventory.items = {"totally_unknown_item_id_xyz": 3}
+	check(SaveStore.validate(bad_item).is_empty(), "boundary save rejects unknown inventory item IDs")
 
 
 func _test_save_write_protection() -> void:

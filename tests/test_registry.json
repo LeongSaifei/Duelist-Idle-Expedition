@@ -1,0 +1,23 @@
+{
+  "description": "Explicit registry for non-headless tests (native display/audio) and manual benchmarks so tools/check_test_wiring.py guarantees zero unwired orphan tests.",
+  "native": [
+    "tests/battle_art/test_battle_ui_interactions.gd",
+    "tests/battle_art/test_combat_presentation.gd",
+    "tests/ui/test_bgm_transitions.gd",
+    "tests/ui/test_expedition_landmarks.gd",
+    "tests/ui/test_expedition_redesign.gd",
+    "tests/ui/test_expedition_scroll.gd",
+    "tests/ui/test_headquarters_colors.gd",
+    "tests/ui/test_headquarters_layout.gd",
+    "tests/ui/test_label_tooltips.gd",
+    "tests/ui/test_macos_desktop.gd",
+    "tests/ui/test_resource_hover.gd",
+    "tests/ui/test_ui_polish.gd",
+    "tests/ui/test_ui_refinement.gd"
+  ],
+  "manual_bench": [
+    "tests/battle_core/bench_buffered_core.gd",
+    "tests/ui/benchmark_startup.gd",
+    "tests/ui/ui_smoke.gd"
+  ]
+}

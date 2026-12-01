@@ -10,7 +10,40 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 
 BOND_LEAK_RE = re.compile(r"(?:情谊|好感)(?:值|度)?\s*[+＋\-－]\s*\d+|(?:情谊值|好感度|好感值)\s*[:：]?\s*\d+")
+LEGACY_LEVEL_COPY_RE = re.compile(r"\bLv\.\s*\d")
 VALID_TOKEN_PREFIXES = ("term:", "icon:", "level:")
+
+
+def _reject_dup_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    out: dict[str, object] = {}
+    for k, v in pairs:
+        if k in out:
+            raise ValueError(f"duplicate JSON key {k!r}")
+        out[k] = v
+    return out
+
+
+def _load_json_strict(path: Path) -> object:
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_reject_dup_keys)
+
+
+def _check_brace_placeholders(text: str) -> list[str]:
+    """Ensure named format placeholders {name} have balanced braces."""
+    errs: list[str] = []
+    depth = 0
+    for idx, ch in enumerate(text):
+        if ch == "{":
+            depth += 1
+            if depth > 1:
+                errs.append(f"nested '{{' at offset {idx}")
+        elif ch == "}":
+            if depth == 0:
+                errs.append(f"unmatched '}}' at offset {idx}")
+            else:
+                depth -= 1
+    if depth > 0:
+        errs.append("unclosed '{' placeholder")
+    return errs
 
 
 def _iter_strings(obj, path: str = ""):
@@ -129,16 +162,24 @@ def validate_repo(root: Path = ROOT) -> tuple[list[str], dict[str, int]]:
             if BOND_LEAK_RE.search(text):
                 errors.append(f"{rel}:{key_path} exposes raw bond value/delta: {text!r}")
 
-    # 2. Validate markup token balance across ALL data/copy/**/*.json
+    # 2. Validate markup tokens, duplicate keys, legacy Lv.N, and brace balance across ALL data/copy/**/*.json
     copy_files = sorted((data / "copy").rglob("*.json"))
     copy_string_count = 0
     for cf in copy_files:
         rel = cf.relative_to(root).as_posix()
-        payload = json.loads(cf.read_text(encoding="utf-8"))
+        try:
+            payload = _load_json_strict(cf)
+        except ValueError as exc:
+            errors.append(f"{rel}: {exc}")
+            continue
         for key_path, text in _iter_strings(payload):
             copy_string_count += 1
             for terr in check_markup_tokens(text):
                 errors.append(f"{rel}:{key_path}: {terr}")
+            for berr in _check_brace_placeholders(text):
+                errors.append(f"{rel}:{key_path}: {berr}")
+            if LEGACY_LEVEL_COPY_RE.search(text):
+                errors.append(f"{rel}:{key_path}: legacy dot-level notation 'Lv.N' forbidden (use [[level:N]] or Lv N)")
 
     # 3. Validate expedition stages cross-references against layouts.json & waves.json
     layouts = json.loads((data / "expedition" / "layouts.json").read_text(encoding="utf-8"))
@@ -282,6 +323,76 @@ def validate_repo(root: Path = ROOT) -> tuple[list[str], dict[str, int]]:
                 for eidx, entry in enumerate(pool.get("entries", [])):
                     _check_drop_entry(entry, f"{pool_name}.entries[{eidx}]")
 
+    # 6. Validate data/bag_shop.json items[].use_kind against data/item_effects.json
+    item_effects_path = data / "item_effects.json"
+    effects_count = 0
+    if item_effects_path.is_file():
+        item_effects = _load_json_strict(item_effects_path)
+        if isinstance(item_effects, dict):
+            effects_count = len(item_effects)
+            for ek, espec in item_effects.items():
+                if not isinstance(espec, dict) or not str(espec.get("handler", "")).strip():
+                    errors.append(f"item_effects.json:{ek} missing non-empty 'handler'")
+            items_iter = items_raw.values() if isinstance(items_raw, dict) else items_raw
+            for row in items_iter:
+                if not isinstance(row, dict):
+                    continue
+                uk = str(row.get("use_kind", "")).strip()
+                if uk and uk not in item_effects:
+                    errors.append(f"bag_shop.json:item '{row.get('id', '?')}' references unknown use_kind '{uk}' (not in item_effects.json)")
+
+    # 7. Validate data/game_balance.json achievements[].kind against data/progress_metrics.json
+    metrics_path = data / "progress_metrics.json"
+    balance_path = data / "game_balance.json"
+    achievements_count = 0
+    if metrics_path.is_file() and balance_path.is_file():
+        metrics = _load_json_strict(metrics_path)
+        balance = _load_json_strict(balance_path)
+        if isinstance(metrics, dict) and isinstance(balance, dict):
+            metric_ids = set(metrics.keys())
+            seen_ach_ids: set[str] = set()
+            for idx, ach in enumerate(balance.get("achievements", [])):
+                if not isinstance(ach, dict):
+                    continue
+                achievements_count += 1
+                aid = str(ach.get("id", "")).strip()
+                if not aid:
+                    errors.append(f"game_balance.json:achievements[{idx}] missing id")
+                elif aid in seen_ach_ids:
+                    errors.append(f"game_balance.json:achievements duplicate id '{aid}'")
+                seen_ach_ids.add(aid)
+                kind = str(ach.get("kind", "")).strip()
+                test_flag = str(ach.get("test", "")).strip()
+                if not kind and not test_flag:
+                    errors.append(f"game_balance.json:achievements.{aid} must define either 'kind' or 'test'")
+                elif kind and kind not in metric_ids:
+                    errors.append(f"game_balance.json:achievements.{aid} unknown kind '{kind}' (not in progress_metrics.json)")
+                goal = ach.get("goal")
+                if not isinstance(goal, (int, float)) or goal <= 0:
+                    errors.append(f"game_balance.json:achievements.{aid} goal must be > 0 (got {goal!r})")
+
+    # 8. Validate data/expedition/campaign.json enemy/boss visuals against data/characters.json
+    campaign_path = data / "expedition" / "campaign.json"
+    chars_path = data / "characters.json"
+    if campaign_path.is_file() and chars_path.is_file():
+        chars_raw2 = _load_json_strict(chars_path)
+        char_ids2 = set(chars_raw2.keys()) if isinstance(chars_raw2, dict) else {
+            row["id"] for row in chars_raw2 if isinstance(row, dict) and "id" in row
+        }
+        campaign = _load_json_strict(campaign_path)
+        if isinstance(campaign, dict):
+            for role, cid in (campaign.get("enemy_visuals") or {}).items():
+                if isinstance(cid, str) and cid not in char_ids2:
+                    errors.append(f"campaign.json:enemy_visuals.{role} '{cid}' not found in data/characters.json")
+            for bidx, cid in enumerate(campaign.get("boss_visuals") or []):
+                if isinstance(cid, str) and cid not in char_ids2:
+                    errors.append(f"campaign.json:boss_visuals[{bidx}] '{cid}' not found in data/characters.json")
+            for ridx, rmap in enumerate(campaign.get("region_enemy_visuals") or []):
+                if isinstance(rmap, dict):
+                    for role, cid in rmap.items():
+                        if isinstance(cid, str) and cid not in char_ids2:
+                            errors.append(f"campaign.json:region_enemy_visuals[{ridx}].{role} '{cid}' not found in data/characters.json")
+
     stats = {
         "npcs": len(npc_ids),
         "occasions": len(occasion_ids),
@@ -290,6 +401,8 @@ def validate_repo(root: Path = ROOT) -> tuple[list[str], dict[str, int]]:
         "stages": len(stage_files),
         "forage_entries": forage_count,
         "drop_enemies": drop_enemy_count,
+        "item_effects": effects_count,
+        "achievements": achievements_count,
     }
     return errors, stats
 
@@ -307,7 +420,8 @@ def main() -> int:
         f"CONTENT PIPELINE OK: {stats['npcs']} NPCs, {stats['occasions']} occasions, "
         f"{stats['copy_files']} copy tables ({stats['copy_strings']} strings), "
         f"{stats['stages']} stages, {stats['forage_entries']} forage entries, "
-        f"{stats['drop_enemies']} drop tables verified."
+        f"{stats['drop_enemies']} drop tables, {stats['item_effects']} item effects, "
+        f"{stats['achievements']} achievements verified."
     )
     return 0
 

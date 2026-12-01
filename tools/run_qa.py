@@ -5,6 +5,8 @@ from __future__ import annotations
 import argparse
 from contextlib import ExitStack
 from dataclasses import dataclass
+from datetime import datetime, timezone
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -18,6 +20,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 GODOT_VERSION = "4.7.2"
+PROFILE_RANK = {"static": 1, "changed": 2, "custom": 2, "default": 3, "full": 4, "native": 5}
 ENGINE_ERROR = re.compile(
     r"^\s*(?:(?:USER |SCRIPT |SHADER )?ERROR:|FAIL:|UI_SMOKE_TIMEOUT:)"
     r"|UID duplicate|were leaked at exit|was leaked at exit|resources? still in use at exit"
@@ -123,13 +126,17 @@ def _static_gates() -> list[Gate]:
         Gate("docs_health_tests", _unittest("tools", "test_docs_health.py")),
         Gate("engineering_standards", [py, "tools/check_engineering_standards.py"]),
         Gate("ratchet_monotonic", [py, "tools/check_ratchet_monotonic.py"]),
+        Gate("data_json_format", [py, "tools/format_data_json.py", "--check"]),
+        Gate("test_wiring", [py, "tools/check_test_wiring.py"]),
         Gate("export_budget", [py, "tools/check_export_budget.py"]),
         Gate("content_pipeline", [py, "tools/check_content_pipeline.py"]),
         Gate("p2_gate_tests", _unittest("tools", "test_p2_gates.py")),
+        Gate("content_editor_tests", _unittest("tools/content_editor")),
         Gate("tooltip_policy", [py, "tools/check_tooltip_policy.py"]),
         Gate("icon_registration_tests", _unittest("tools", "test_asset_layout.py")),
         Gate("glossary_tests", _unittest("tools", "test_glossary_markdown.py")),
-        Gate("sprite_archive_tests", _unittest("tools/sprite_cleanup", "test_archive.py")),
+        Gate("sprite_cleanup_tests", _unittest("tools/sprite_cleanup", "test_*.py")),
+        Gate("sprite_forge_tests", _unittest(".agents/skills/sprite-forge/scripts", "test_*.py")),
         Gate("sprite_archive", [py, "tools/sprite_cleanup/verify_current.py", "--archive"]),
     ]
 
@@ -140,6 +147,7 @@ def _unittest(folder: str, pattern: str = "test_*.py") -> list[str]:
 
 def _runtime_gates(base: list[str], engine: str, full: bool, output: Path) -> list[Gate]:
     suites = (
+        ("test_compile_all", "architecture/test_compile_all", r"COMPILE_ALL_COMPLETE checks=[1-9]\d* failures=0 .+$"),
         ("mixed_copy_layout", "ui/test_mixed_copy_layout", f"MIXED_COPY_LAYOUT: {CHECKS}$"),
         ("test_font_coverage", "ui/test_font_coverage", rf"FONT_COVERAGE: {CHECKS} \(.+\)$"),
         ("test_core_services", "architecture/test_core_services", r"CORE_SERVICES_TEST_COMPLETE checks=[1-9]\d* failures=0$"),
@@ -158,10 +166,20 @@ def _runtime_gates(base: list[str], engine: str, full: bool, output: Path) -> li
         ("test_projectile_art", "battle_art/test_projectile_art", r"PROJECTILE_ART_RESULT .* failures=0$"),
         ("test_battle_locomotion", "battle_art/test_battle_locomotion", f"RESULT: {CHECKS}$"),
         ("test_board_island", "battle_art/test_board_island", f"RESULT: {CHECKS}$"),
+        ("test_arena_drag", "battle_art/test_arena_drag", f"RESULT: {CHECKS}$"),
+        ("test_battle_camera", "battle_art/test_battle_camera", f"RESULT: {CHECKS}$"),
+        ("test_board_art", "battle_art/test_board_art", f"RESULT: {CHECKS}$"),
+        ("test_board_effects", "battle_art/test_board_effects", f"RESULT: {CHECKS}$"),
+        ("test_bridge_footing", "battle_art/test_bridge_footing", r"BRIDGE_FOOTING_TEST_COMPLETE checks=[1-9]\d* failures=0$"),
+        ("test_combat_cohesion", "battle_art/test_combat_cohesion", r"COMBAT_COHESION_TEST_COMPLETE checks=[1-9]\d* failures=0$"),
+        ("test_hover_movement_path", "battle_art/test_hover_movement_path", f"RESULT: {CHECKS}$"),
+        ("test_map_themes", "battle_art/test_map_themes", f"RESULT: {CHECKS}$"),
         ("camp_roof_masks", "backgrounds/test_camp_roof_masks", r"CAMP_ROOF_MASKS_COMPLETE levels=[1-9]\d*$"),
         ("test_background_assets", "backgrounds/test_background_assets", r"BACKGROUND_ASSET_TEST_COMPLETE distinct_props=[1-9]\d*$"),
         ("test_background_animations", "backgrounds/test_background_animations", r"BACKGROUND_ANIMATION_TEST_COMPLETE .* motion=true$"),
         ("character_gallery", "sprites/test_gallery", f"GALLERY: {CHECKS}$"),
+        ("test_human_movement", "sprites/test_human_movement", f"HUMAN AND MONSTER MOVEMENT: {CHECKS}$"),
+        ("test_sprite_animations", "sprites/test_sprite_animations", r"SPRITE_TEST_COMPLETE .* failures=0$"),
         ("test_runner", "test_runner", f"RESULT: {CHECKS}$"),
     )
     gates = [Gate(name, base + ["--script", f"res://tests/{script}.gd"], True, f"^{marker}",
@@ -169,7 +187,6 @@ def _runtime_gates(base: list[str], engine: str, full: bool, output: Path) -> li
              for name, script, marker in suites + (extended if full else ())]
     if full:
         gates.extend([
-            Gate("content_editor_tests", _unittest("tools/content_editor")),
             Gate("battle_integration", [sys.executable, "tools/check_battle_integration.py", "--godot", engine,
                  "--qa-snapshot", "--output-dir", str(output / "battle-integration")], completion=r"^BATTLE_INTEGRATION: [1-9]\d* suites, 0 failures$", timeout=600),
         ])
@@ -199,14 +216,104 @@ def _desktop_gates(base: list[str], audit_dir: Path | None) -> list[Gate]:
     return gates
 
 
-def _write_receipt(results: list[dict], output: Path, environment: dict, failed: list[str]) -> Path:
+def compute_receipt_digest(environment: dict, results: list[dict]) -> str:
+    """Compute tamper-evident SHA-256 over revision, dirty flag, profile, and gate outcomes."""
+    canonical = {
+        "revision": environment.get("revision", ""),
+        "dirty": bool(environment.get("dirty", False)),
+        "profile": environment.get("profile", "default"),
+        "gates": [
+            {
+                "name": str(row.get("name", "")),
+                "status": str(row.get("status", "")),
+                "exit_code": row.get("exit_code"),
+            }
+            for row in results
+        ],
+    }
+    blob = json.dumps(canonical, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(blob).hexdigest()
+
+
+def resolve_changed_runtime_gates(changed_files: list[str], root: Path = ROOT) -> list[str]:
+    """Map changed repository paths to impacted runtime QA gates using tests/test_map.json."""
+    map_path = root / "tests" / "test_map.json"
+    if not map_path.is_file():
+        return []
+    payload = json.loads(map_path.read_text(encoding="utf-8"))
+    selected: list[str] = []
+    seen: set[str] = set()
+    for path in changed_files:
+        for rule in payload.get("rules", []):
+            prefixes = rule.get("prefixes", [])
+            if any(path == pref or path.startswith(pref) for pref in prefixes):
+                for gate_name in rule.get("gates", []):
+                    if gate_name not in seen:
+                        seen.add(gate_name)
+                        selected.append(gate_name)
+                break
+    return selected
+
+
+def _git_changed_paths(base_ref: str | None = None) -> list[str]:
+    paths: set[str] = set()
+    if base_ref:
+        proc = subprocess.run(["git", "diff", "--name-only", f"{base_ref}...HEAD"], cwd=ROOT, capture_output=True, text=True)
+        if proc.returncode == 0:
+            paths.update(l.strip() for l in proc.stdout.splitlines() if l.strip())
+    status = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True)
+    if status.returncode == 0:
+        for line in status.stdout.splitlines():
+            if len(line) >= 4:
+                p = line[3:].strip()
+                if " -> " in p:
+                    p = p.split(" -> ", 1)[1].strip()
+                if p:
+                    paths.add(p)
+    return sorted(paths)
+
+
+def verify_receipt_file(target: Path, *, require_clean: bool = False, min_profile: str | None = None,
+                        expected_revision: str | None = None) -> list[str]:
+    """Validate summary.json tamper-evident digest, pass status, cleanliness, and profile floor."""
+    summary_path = target / "summary.json" if target.is_dir() else target
+    if not summary_path.is_file():
+        return [f"Missing summary.json at {summary_path}"]
+    try:
+        data = json.loads(summary_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        return [f"Invalid JSON in {summary_path}: {exc}"]
+    env = data.get("environment", {})
+    gates = data.get("gates", [])
+    errors: list[str] = []
+    recorded_digest = str(data.get("integrity_sha256", ""))
+    expected_digest = compute_receipt_digest(env, gates)
+    if not recorded_digest or recorded_digest != expected_digest:
+        errors.append(f"Integrity SHA-256 mismatch (recorded={recorded_digest[:12] or 'missing'}, expected={expected_digest[:12]})")
+    failed = [row.get("name", "?") for row in gates if row.get("status") != "pass"]
+    if failed:
+        errors.append(f"Receipt contains failed gate(s): {', '.join(failed)}")
+    if require_clean and env.get("dirty"):
+        errors.append("Receipt was generated from a dirty working tree (--require-clean)")
+    if expected_revision and env.get("revision") != expected_revision:
+        errors.append(f"Receipt revision {str(env.get('revision', ''))[:12]} != current HEAD {expected_revision[:12]}")
+    if min_profile:
+        got_prof = str(env.get("profile", "default"))
+        if PROFILE_RANK.get(got_prof, 0) < PROFILE_RANK.get(min_profile, 0):
+            errors.append(f"Receipt profile '{got_prof}' is below required minimum '{min_profile}'")
+    return errors
+
+
+def _write_receipt(results: list[dict], output: Path, environment: dict, failed: list[str], digest: str) -> Path:
     observed = len([row for row in results if row["status"] == "pass"])
     status = "FAILED" if failed else "PASSED"
     lines = [
         f"# QA Delivery Receipt ({status}: {observed}/{len(results)})",
         "",
+        f"- **Profile**: `{environment.get('profile', 'default')}`",
         f"- **Branch**: `{environment.get('branch', 'unknown')}`",
         f"- **Commit**: `{environment.get('revision', 'unknown')[:12]}` ({'dirty' if environment.get('dirty') else 'clean'})",
+        f"- **Timestamp (UTC)**: `{environment.get('timestamp_utc', '')}`",
         f"- **Platform / Python**: `{environment.get('platform', '')}` / `{environment.get('python', '')}`",
     ]
     if environment.get("godot"):
@@ -220,8 +327,11 @@ def _write_receipt(results: list[dict], output: Path, environment: dict, failed:
             f"`deep_path={ratchet.get('views_deep_node_path_max')}`, "
             f"`StyleBoxFlat={ratchet.get('views_stylebox_flat_new_max')}`, "
             f"`tween={ratchet.get('views_bare_create_tween_max')}`, "
+            f"`hardcoded_cjk={ratchet.get('views_hardcoded_cjk_max')}`, "
+            f"`untyped_params={ratchet.get('scripts_untyped_params_max')}`, "
             f"`theme_override={ratchet.get('views_theme_override_max')}`"
         )
+    lines.append(f"- **Integrity SHA-256**: `{digest}`")
     lines.extend(["", "| Gate | Status | Time | Summary |", "| --- | --- | ---: | --- |"])
     for row in results:
         summary = str(row.get("summary", "")).replace("|", "\\|")
@@ -233,9 +343,13 @@ def _write_receipt(results: list[dict], output: Path, environment: dict, failed:
 
 def _result_summary(results: list[dict], output: Path, environment: dict) -> int:
     failed = [row["name"] for row in results if row["status"] == "fail"]
-    (output / "summary.json").write_text(json.dumps({"environment": environment, "gates": results},
-                                                    indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    receipt_path = _write_receipt(results, output, environment, failed)
+    digest = compute_receipt_digest(environment, results)
+    (output / "summary.json").write_text(
+        json.dumps({"environment": environment, "integrity_sha256": digest, "gates": results},
+                   indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    receipt_path = _write_receipt(results, output, environment, failed, digest)
     startup = [row for row in results if row["name"].startswith("native_startup_") and row["status"] == "pass"]
     if len(startup) == 3:
         samples = [json.loads(row["summary"].split("STARTUP_TIMINGS ", 1)[1]) for row in startup]
@@ -254,15 +368,33 @@ def main() -> int:
     scope = parser.add_mutually_exclusive_group()
     scope.add_argument("--static", action="store_true", help="Run only repository checks.")
     scope.add_argument("--runtime-only", action="store_true", help="Run Godot checks without the static checks.")
+    scope.add_argument("--changed", action="store_true", help="Run all static gates plus impacted runtime gates via tests/test_map.json.")
+    parser.add_argument("--base", help="Optional git base ref combined with --changed.")
     parser.add_argument("--full", action="store_true", help="Run the complete suite from a cold import.")
     parser.add_argument("--native", action="store_true", help="Also run native mouse, keyboard and startup checks.")
     parser.add_argument("--gate", action="append", help="Run a named gate and its import prerequisite. Repeat to add more.")
     parser.add_argument("--output-dir", type=Path, help="Directory for raw logs, screenshots and summary.json.")
     parser.add_argument("--icon-size-audit-dir", type=Path, help="Write icon captures and the combined CSV here when the icon reporter is installed.")
+    parser.add_argument("--verify-receipt", type=Path, help="Verify integrity, cleanliness, and profile of an existing QA summary.json or run dir.")
+    parser.add_argument("--require-clean", action="store_true", help="Used with --verify-receipt: fail if receipt was run on a dirty working tree.")
+    parser.add_argument("--min-profile", choices=tuple(PROFILE_RANK.keys()), help="Used with --verify-receipt: enforce minimum QA profile.")
     args = parser.parse_args()
+
+    if args.verify_receipt:
+        head_rev = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+        errs = verify_receipt_file(args.verify_receipt, require_clean=args.require_clean,
+                                   min_profile=args.min_profile, expected_revision=head_rev)
+        if errs:
+            print("RECEIPT VERIFICATION FAILED:", file=sys.stderr)
+            for err in errs:
+                print(f"  - {err}", file=sys.stderr)
+            return 1
+        print(f"RECEIPT VERIFICATION OK: {args.verify_receipt} matches HEAD {head_rev[:12]}.")
+        return 0
+
     audit = args.icon_size_audit_dir
-    if (args.static and (args.full or args.native)) or (audit and not args.native):
-        parser.error("static, full and native flags are incompatible in that combination")
+    if ((args.static or args.changed) and (args.full or args.native)) or (audit and not args.native):
+        parser.error("static/changed, full and native flags are incompatible in that combination")
     if audit:
         if not (ROOT / "tools/icons/report_icon_sizes.py").is_file():
             parser.error("the icon size reporter is not installed in this checkout")
@@ -275,8 +407,21 @@ def main() -> int:
     env = dict(os.environ)
     branch = subprocess.check_output(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=ROOT, text=True).strip()
     dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True).strip())
+    if args.native:
+        profile = "native"
+    elif args.full:
+        profile = "full"
+    elif args.static:
+        profile = "static"
+    elif args.changed:
+        profile = "changed"
+    elif args.gate:
+        profile = "custom"
+    else:
+        profile = "default"
     context = {"platform": sys.platform, "python": sys.version.split()[0],
-               "branch": branch, "dirty": dirty,
+               "branch": branch, "dirty": dirty, "profile": profile,
+               "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                "revision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()}
     results: list[dict] = []
 
@@ -298,10 +443,21 @@ def main() -> int:
         print(f"[{row['status'].upper()}] tracked_artifacts", flush=True)
     static_names = {gate.name for gate in static} | {"tracked_artifacts"}
     requested = set(args.gate or [])
-    for gate in static:
-        if (not requested and not args.runtime_only) or gate.name in requested:
+    if args.changed:
+        changed_paths = _git_changed_paths(args.base)
+        impacted_runtime = resolve_changed_runtime_gates(changed_paths, ROOT)
+        context["changed_files_count"] = len(changed_paths)
+        print(f"[qa-changed] {len(changed_paths)} changed path(s) -> impacted runtime gates: {impacted_runtime or 'none (static only)'}", flush=True)
+        for gate in static:
             run(gate)
-    if args.static or requested and requested <= static_names:
+        if not impacted_runtime:
+            return _result_summary(results, output, context)
+        requested = set(impacted_runtime)
+    else:
+        for gate in static:
+            if (not requested and not args.runtime_only) or gate.name in requested:
+                run(gate)
+    if args.static or (not args.changed and requested and requested <= static_names):
         if requested - static_names:
             parser.error(f"unknown static gate: {', '.join(sorted(requested - static_names))}")
         return _result_summary(results, output, context)

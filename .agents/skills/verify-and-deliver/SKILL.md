@@ -36,19 +36,27 @@ python3 tools/check_docs_health.py --changed
 - **If you added new Chinese copy** and `test_font_coverage` flags missing glyphs: run `python3 tools/fonts/subset_runtime_fonts.py --apply-runtime`.
 
 ## 3. Runtime & Regression Verification
-- Daily changes:
+- Inner-loop fast incremental check (all static + only impacted runtime gates via `tests/test_map.json`):
+  ```bash
+  python3 tools/run_qa.py --changed
+  ```
+- Daily full default suite:
   ```bash
   python3 tools/run_qa.py
   ```
 - Before merging into `codex/*` or `main`, or after touching core gameplay/UI/saves:
   ```bash
-  python3 tools/run_qa.py --gate test_runner
+  python3 tools/run_qa.py --full
   ```
-  (or `python3 tools/run_qa.py --full` for full cold-import + extended suites).
+  (and use `python3 tools/worktree_sync.py --audit-merge <target>` before merging across worktrees).
 
-## 4. Machine-Signed Delivery Receipt
-Every `tools/run_qa.py` run writes a structured `receipt.md` and `summary.json` under `.local/artifacts/qa/run-*/`.
+## 4. Receipt 2.0 Machine-Signed Delivery Receipt
+Every `tools/run_qa.py` run writes a structured `receipt.md` and `summary.json` (with `Profile` and `Integrity SHA-256`) under `.local/artifacts/qa/run-*/`.
+Verify any receipt before delivery:
+```bash
+python3 tools/run_qa.py --verify-receipt .local/artifacts/qa/run-<id> --min-profile default
+```
 In your final delivery message or PR description:
-1. Report the exact commit SHA (`git rev-parse --short HEAD`) and branch name.
+1. Report the exact commit SHA (`git rev-parse --short HEAD`), branch name, and receipt `Profile` / `Integrity SHA-256`.
 2. Quote the actual passed gates from `receipt.md` (never cite stale logs from earlier commits).
 3. Explicitly list any remaining risks, skipped manual checks, or follow-up items.

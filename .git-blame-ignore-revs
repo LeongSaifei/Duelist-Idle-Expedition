@@ -1,0 +1,5 @@
+# Pure formatting / mechanical normalization commits ignored by `git blame`.
+# Configure locally with: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Wave G2: normalize data/**/*.json to canonical 2-space LF JSON (.editorconfig)
+5556cd3bd652789d9e401ce305b90320e87646cf

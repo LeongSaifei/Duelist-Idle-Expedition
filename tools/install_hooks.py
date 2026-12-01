@@ -29,7 +29,16 @@ def main() -> int:
         print(f"ERROR: git config core.hooksPath failed: {proc.stderr.strip()}")
         return proc.returncode
     active = subprocess.check_output(["git", "config", "--get", "core.hooksPath"], cwd=ROOT, text=True).strip()
-    print(f"GIT HOOKS INSTALLED: core.hooksPath={active} (shared across main repo & all worktrees)")
+    blame_note = ""
+    if (ROOT / ".git-blame-ignore-revs").is_file():
+        subprocess.run(
+            ["git", "config", "blame.ignoreRevsFile", ".git-blame-ignore-revs"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        blame_note = "; blame.ignoreRevsFile=.git-blame-ignore-revs"
+    print(f"GIT HOOKS INSTALLED: core.hooksPath={active} (shared across main repo & all worktrees{blame_note})")
     return 0
 
 

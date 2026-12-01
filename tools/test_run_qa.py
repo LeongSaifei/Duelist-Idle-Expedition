@@ -1,10 +1,19 @@
 """Regression coverage for QA cases that previously reported a false success."""
+import json
 import sys
 import tempfile
 from pathlib import Path
 import unittest
 
-from run_qa import CHECKS, Gate, _judge, _run_gate
+from run_qa import (
+    CHECKS,
+    Gate,
+    _judge,
+    _run_gate,
+    compute_receipt_digest,
+    resolve_changed_runtime_gates,
+    verify_receipt_file,
+)
 
 
 class GateResultTests(unittest.TestCase):
@@ -34,3 +43,22 @@ class GateResultTests(unittest.TestCase):
             result = _run_gate(gate, path, None, path)
             self.assertEqual(result["status"], "fail")
             self.assertIn("asset missing", (path / result["log"]).read_text())
+
+    def test_receipt_2_0_integrity_and_tamper_detection(self):
+        env = {"revision": "abc123456789", "dirty": False, "profile": "default"}
+        gates = [{"name": "docs_health", "status": "pass", "exit_code": 0}]
+        digest = compute_receipt_digest(env, gates)
+        with tempfile.TemporaryDirectory() as tmp:
+            summary = Path(tmp) / "summary.json"
+            summary.write_text(json.dumps({"environment": env, "integrity_sha256": digest, "gates": gates}), encoding="utf-8")
+            self.assertEqual(verify_receipt_file(summary, require_clean=True, min_profile="default", expected_revision="abc123456789"), [])
+            # Profile too low fails
+            self.assertTrue(verify_receipt_file(summary, min_profile="full"))
+            # Tampered gate status fails
+            tampered = {"environment": env, "integrity_sha256": digest, "gates": [{"name": "docs_health", "status": "fail", "exit_code": 1}]}
+            summary.write_text(json.dumps(tampered), encoding="utf-8")
+            self.assertTrue(verify_receipt_file(summary))
+
+    def test_changed_path_mapping(self):
+        self.assertIn("test_font_coverage", resolve_changed_runtime_gates(["data/copy/interface.json"]))
+        self.assertEqual(resolve_changed_runtime_gates(["docs/README.md"]), [])

@@ -124,9 +124,15 @@ def _handle_stop(payload: dict) -> int:
         ("git diff --check", ["git", "diff", "--check"]),
         ("engineering_standards", [sys.executable, "tools/check_engineering_standards.py"]),
         ("ratchet_monotonic", [sys.executable, "tools/check_ratchet_monotonic.py"]),
+        ("data_json_format", [sys.executable, "tools/format_data_json.py", "--check"]),
         ("content_pipeline", [sys.executable, "tools/check_content_pipeline.py"]),
+        ("characters", [sys.executable, "tools/check_characters.py"]),
+        ("tooltip_policy", [sys.executable, "tools/check_tooltip_policy.py"]),
+        ("glossary", [sys.executable, "tools/check_glossary.py", "--docs"]),
         ("docs_health", [sys.executable, "tools/check_docs_health.py", "--check-generated"]),
     ]
+    if any(f.startswith("assets/") for f in changed):
+        checks.append(("asset_layout", [sys.executable, "tools/check_asset_layout.py"]))
     for label, cmd in checks:
         proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
         if proc.returncode != 0:

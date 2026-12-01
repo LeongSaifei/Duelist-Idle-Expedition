@@ -362,7 +362,7 @@ class ContentEditing(unittest.TestCase):
                 if "图鉴正文" in row["value"]:
                     key = f"occasions:{row['key']}" if module == "occasions" else row["key"]
                     entries[key] = row
-        self.assertEqual(len(entries), 53)
+        self.assertEqual(len(entries), 60)
         story_key = "codex_almanac_catalog.entry_stories"
         for key in ("phenomena:rainbow", "spells:plum_rain", "terms:0", "occasions:new_year"):
             row = entries[key]

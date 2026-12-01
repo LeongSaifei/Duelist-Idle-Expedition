@@ -27,12 +27,13 @@ jobs:
           python-version: '3.12'
       - name: Run static QA gates
         run: python3 tools/run_qa.py --static --output-dir .local/artifacts/qa/static
-      - name: Enforce PR monotonic ratchet and new-view zero-debt
+      - name: Enforce PR monotonic ratchet, new-view zero-debt, and docs impact
         if: github.event_name == 'pull_request'
         run: |
           BASE_REF="origin/${{ github.base_ref }}"
           python3 tools/check_ratchet_monotonic.py --base "$BASE_REF"
           python3 tools/check_engineering_standards.py --base "$BASE_REF"
+          python3 tools/check_docs_health.py --base "$BASE_REF"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

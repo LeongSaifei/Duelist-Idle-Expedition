@@ -199,14 +199,17 @@ def check_docs(root: Path = ROOT, check_generated: bool = False) -> tuple[list[s
     return errors, stats
 
 
-def _git_changed_files(staged_only: bool) -> list[str]:
-    cmd = ["git", "diff", "--cached", "--name-only"] if staged_only else ["git", "status", "--porcelain"]
+def _git_changed_files(staged_only: bool, base_ref: str | None = None) -> list[str]:
+    if base_ref:
+        cmd = ["git", "diff", "--name-only", f"{base_ref}...HEAD"]
+    else:
+        cmd = ["git", "diff", "--cached", "--name-only"] if staged_only else ["git", "status", "--porcelain"]
     proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
     if proc.returncode != 0:
         return []
     files: list[str] = []
     for line in proc.stdout.splitlines():
-        if staged_only:
+        if staged_only or base_ref:
             p = line.strip()
         else:
             p = line[3:].strip()
@@ -222,10 +225,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--check-generated", action="store_true", help="Also verify auto-generated doc blocks are up to date.")
     parser.add_argument("--changed", action="store_true", help="Print docs impacted by working-tree changes.")
     parser.add_argument("--staged", action="store_true", help="Print docs impacted by staged git changes.")
+    parser.add_argument("--base", help="Print docs impacted by git diff <base>...HEAD (used in PR CI).")
     args = parser.parse_args(argv)
 
-    if args.changed or args.staged:
-        changed = _git_changed_files(staged_only=args.staged)
+    if args.changed or args.staged or args.base:
+        changed = _git_changed_files(staged_only=args.staged, base_ref=args.base)
         impacted = compute_impacted_docs(changed)
         changed_set = set(changed)
         if impacted:

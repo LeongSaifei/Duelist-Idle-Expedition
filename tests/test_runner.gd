@@ -40,6 +40,7 @@ const BagShopTests = preload("res://tests/gameplay/test_bag_shop.gd")
 const ExpeditionDropsTests = preload("res://tests/gameplay/test_expedition_drops.gd")
 const ExpeditionSuppliesTests = preload("res://tests/gameplay/test_expedition_supplies.gd")
 const BagShopUiTests = preload("res://tests/ui/test_bag_shop_ui.gd")
+const CampForageTests = preload("res://tests/models/test_camp_forage.gd")
 var failures := 0
 var checks := 0
 
@@ -62,66 +63,96 @@ func advance(model: RefCounted, seconds: float) -> void:
 	for i in range(int(seconds * 20)):
 		model.tick(0.05)
 
+func _selected_suites() -> PackedStringArray:
+	var out := PackedStringArray()
+	for arg in OS.get_cmdline_user_args():
+		var text := String(arg)
+		if text.begins_with("--suite="):
+			for part in text.substr("--suite=".length()).split(",", false):
+				var clean := part.strip_edges().to_lower()
+				if not clean.is_empty():
+					out.append(clean)
+	return out
+
+
+func _want_suite(selected: PackedStringArray, group: String) -> bool:
+	return selected.is_empty() or selected.has(group)
+
+
 func _run() -> void:
-	_test_window_layout()
-	_test_idle_start()
-	_test_economy()
-	_test_economy_test_mode()
-	_test_economy_pollution()
-	_test_economy_camp_output()
-	_test_combat()
-	_test_party()
-	_test_offline()
-	_test_growth()
-	_test_economy_balance()
-	_test_walls()
-	_test_prices()
-	_test_unlocks()
-	_test_slots_repair()
-	_test_materials()
-	_test_talent()
-	_test_art_binding()
-	_test_achievements()
-	_test_migration()
-	_test_expedition()
-	_test_expedition_ladder()
-	_test_battle_sync()
-	_test_battle_feedback()
-	_test_battle_animation()
-	_test_expedition_payout()
-	_test_expedition_abort()
-	_test_expedition_auto_continue()
-	_test_expedition_two_teams()
-	_test_expedition_deployment()
-	_test_saves()
-	_test_glossary_and_copy()
-	Framework.new().run(self, check)
-	await PreviewTests.new().run(self, check)
-	await SceneTests.new().run(self, check)
-	await LobbyTests.new().run(self, check)
-	await GrowthPanels.new().run(self, check)
-	await ResourceVisualTests.new().run(self,check)
-	await RosterDragTests.new().run(self, check)
-	await PartyEditingTests.new().run(self, check)
-	await OverlayScrollTests.new().run(self, check)
-	await AchievementLayoutTests.new().run(self, check)
-	await CodexTests.new().run(self, check)
-	await CampNpcTests.new().run(self, check)
-	await CampHubTests.new().run(self, check)
-	ForgeWorkshopTests.new().run(self, check)
-	await ForgeWorkshopUiTests.new().run(self, check)
-	BagShopTests.new().run(check)
-	ExpeditionDropsTests.new().run(check)
-	ExpeditionSuppliesTests.new().run(check)
-	await BagShopUiTests.new().run(self, check)
-	await CampDockTests.new().run(self, check)
-	await MotionTests.new().run(self, check)
-	AchievementArtTests.new().run(self, check)
-	await IconTests.new().run(self, check)
-	await UIArchitectureTests.new().run(self, check)
-	TypographyTests.new().run(self, check)
-	ActiveStyleTests.new().run(self, check)
-	HDAssetTests.new().run(self, check)
+	var selected := _selected_suites()
+	if _want_suite(selected, "layout"):
+		_test_window_layout()
+	if _want_suite(selected, "economy"):
+		_test_idle_start()
+		_test_economy()
+		_test_economy_test_mode()
+		_test_economy_pollution()
+		_test_economy_camp_output()
+		_test_combat()
+		_test_party()
+		_test_offline()
+		_test_growth()
+		_test_economy_balance()
+		_test_walls()
+		_test_prices()
+		_test_unlocks()
+		_test_slots_repair()
+		_test_materials()
+		_test_talent()
+		_test_art_binding()
+		_test_achievements()
+	if _want_suite(selected, "saves"):
+		_test_migration()
+		_test_saves()
+	if _want_suite(selected, "expedition"):
+		_test_expedition()
+		_test_expedition_ladder()
+		_test_battle_sync()
+		_test_battle_feedback()
+		_test_battle_animation()
+		_test_expedition_payout()
+		_test_expedition_abort()
+		_test_expedition_auto_continue()
+		_test_expedition_two_teams()
+		_test_expedition_deployment()
+		ExpeditionDropsTests.new().run(check)
+		ExpeditionSuppliesTests.new().run(check)
+	if _want_suite(selected, "copy"):
+		_test_glossary_and_copy()
+		TypographyTests.new().run(self, check)
+	if _want_suite(selected, "forage"):
+		CampForageTests.new().run(self, check)
+	if _want_suite(selected, "ui"):
+		Framework.new().run(self, check)
+		await PreviewTests.new().run(self, check)
+		await SceneTests.new().run(self, check)
+		await LobbyTests.new().run(self, check)
+		await GrowthPanels.new().run(self, check)
+		await ResourceVisualTests.new().run(self, check)
+		await RosterDragTests.new().run(self, check)
+		await PartyEditingTests.new().run(self, check)
+		await OverlayScrollTests.new().run(self, check)
+		await AchievementLayoutTests.new().run(self, check)
+		await MotionTests.new().run(self, check)
+		AchievementArtTests.new().run(self, check)
+		await IconTests.new().run(self, check)
+		await UIArchitectureTests.new().run(self, check)
+	if _want_suite(selected, "codex"):
+		await CodexTests.new().run(self, check)
+	if _want_suite(selected, "camp"):
+		await CampNpcTests.new().run(self, check)
+		await CampHubTests.new().run(self, check)
+		await CampDockTests.new().run(self, check)
+	if _want_suite(selected, "forge"):
+		ForgeWorkshopTests.new().run(self, check)
+		await ForgeWorkshopUiTests.new().run(self, check)
+	if _want_suite(selected, "shop"):
+		BagShopTests.new().run(check)
+		await BagShopUiTests.new().run(self, check)
+	if _want_suite(selected, "sprites"):
+		ActiveStyleTests.new().run(self, check)
+		HDAssetTests.new().run(self, check)
 	# 单测同样会在 user:// 里建临时存档；跑完自己收拾，别让它们越攒越多。
 	for file in DirAccess.get_files_at("user://"):
 		var name := String(file)

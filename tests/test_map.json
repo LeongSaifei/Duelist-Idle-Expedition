@@ -1,0 +1,61 @@
+{
+  "description": "Path prefix -> runtime QA gates mapping used by `python3 tools/run_qa.py --changed`.",
+  "rules": [
+    {
+      "prefixes": ["project.godot", "scripts/services/", "scripts/contracts/", "scripts/main.gd"],
+      "gates": ["test_compile_all", "test_core_services", "test_perf_budget"]
+    },
+    {
+      "prefixes": ["scripts/models/"],
+      "gates": ["test_compile_all", "test_core_services", "test_expedition_dual_roster"]
+    },
+    {
+      "prefixes": ["scripts/controllers/"],
+      "gates": ["test_compile_all", "test_core_services", "test_camp_management_ui"]
+    },
+    {
+      "prefixes": ["scripts/views/camp/", "scripts/views/residence/"],
+      "gates": ["test_compile_all", "test_camp_management_ui", "test_offline_receipt", "test_font_coverage"]
+    },
+    {
+      "prefixes": ["scripts/views/shared/settings", "scripts/views/shared/window_layout", "scripts/views/shared/floating_status"],
+      "gates": ["test_compile_all", "test_settings_redesign", "test_font_coverage"]
+    },
+    {
+      "prefixes": ["scripts/views/"],
+      "gates": ["test_compile_all", "mixed_copy_layout", "test_font_coverage", "test_perf_budget"]
+    },
+    {
+      "prefixes": ["scripts/battle_core/", "scripts/battle_art/"],
+      "gates": ["test_compile_all", "test_expedition_dual_roster", "test_battle_effects", "test_combat_camera_tracking"]
+    },
+    {
+      "prefixes": ["scenes/"],
+      "gates": ["test_compile_all", "test_camp_management_ui", "test_settings_redesign"]
+    },
+    {
+      "prefixes": ["data/copy/", "data/terms.json"],
+      "gates": ["mixed_copy_layout", "test_font_coverage"]
+    },
+    {
+      "prefixes": ["data/expedition/"],
+      "gates": ["test_expedition_dual_roster", "test_core_services"]
+    },
+    {
+      "prefixes": ["data/"],
+      "gates": ["test_font_coverage", "test_core_services"]
+    },
+    {
+      "prefixes": ["assets/fonts/"],
+      "gates": ["test_font_coverage", "mixed_copy_layout"]
+    },
+    {
+      "prefixes": ["assets/characters/"],
+      "gates": ["character_gallery", "test_sprite_animations"]
+    },
+    {
+      "prefixes": ["assets/backgrounds/"],
+      "gates": ["test_background_assets", "test_background_animations", "camp_roof_masks"]
+    }
+  ]
+}

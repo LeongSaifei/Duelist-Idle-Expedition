@@ -722,6 +722,23 @@ func run() -> void:
  off_r.present({"seconds": 7200, "gold": 120, "wood": 40, "metals": 0, "materials": []})
  await process_frame
  check(off_r.spouse_id() == "innkeeper_osuzu" and off_r.vignette._spouse_portrait.visible and off_r.note.visible and off_r.note.text.contains("伴侣 铃子 守营"),"Offline Receipt displays welcoming spouse beside campfire and single-line bonus summary footer")
+ # 1120x700 logical-canvas geometry invariants for active management page and interactive buttons
+ page.open_drawer("main_hall", true); await settle()
+ var page_rect: Rect2 = page.get_global_rect()
+ var canvas_bounds := page_rect.grow(2.0)
+ check(is_equal_approx(page_rect.size.x, 1120.0) and is_equal_approx(page_rect.size.y, 700.0),
+  "1120x700 geometry invariant: camp management root matches fixed 1120x700 logical canvas (%s)" % [page_rect])
+ var bad_buttons: Array[String] = []
+ var stack: Array[Node] = [page]
+ while not stack.is_empty():
+  var cur: Node = stack.pop_back()
+  for ch in cur.get_children():
+   stack.append(ch)
+  if cur is BaseButton and (cur as Control).is_visible_in_tree():
+   var br: Rect2 = (cur as Control).get_global_rect()
+   if br.size.x <= 0.0 or br.size.y <= 0.0 or not canvas_bounds.encloses(br):
+    bad_buttons.append("%s:%s" % [cur.name, br])
+ check(bad_buttons.is_empty(), "1120x700 geometry invariant: all visible main-hall interactive buttons fit cleanly inside canvas (%s)" % [bad_buttons])
  game.free();await process_frame
  print("CAMP_MANAGEMENT_UI: %d checks, %d failures (%s)"%[checks,failures,"native" if native else "headless"])
  quit(1 if failures else 0)

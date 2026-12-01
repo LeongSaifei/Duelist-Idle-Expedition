@@ -53,11 +53,13 @@ python3 tools/content_editor/server.py
 3. **术语与代码驱动文档同步**：
    - 修改公共术语（[data/terms.json](data/terms.json)）或实体正式名后，运行 `python3 tools/check_glossary.py --write-docs` 更新 [术语词典](docs/GLOSSARY.md)；
    - 修改 QA 门禁、服务/契约注释、`shader_globals`、邻里或掉落数据后，运行 `python3 tools/sync_docs_generated.py` 刷新自动生成区块，写作规范见 [文档编写与自动化维护指南](docs/development/documentation-guide.md)。
-4. **一键验收（全程隔离存档，不读写玩家真实进度）**：
+4. **一键验收与协同（全程隔离存档，不读写玩家真实进度）**：
    ```sh
-   python3 tools/run_qa.py --static          # 快速静态门禁（含工程红线、棘轮、术语、文档健康、内容管线、导出预算）
-   python3 tools/run_qa.py                   # 日常开发全套门禁 + 生成 HEAD 验收回执 receipt.md
+   python3 tools/run_qa.py --static          # 快速静态门禁（工程红线、棘轮、JSON 格式、测试接线、术语、文档健康、内容管线、编辑器单测）
+   python3 tools/run_qa.py --changed         # 智能增量验收（全静态 + 受影响运行时测试）
+   python3 tools/run_qa.py                   # 日常开发默认全套门禁 + 生成防篡改 Receipt 2.0
    python3 tools/run_qa.py --full            # 合并/发版前冷导入 + 全量扩展回归
+   python3 tools/worktree_sync.py --status   # 多 worktree 状态与双分支合并语义预检
    python3 tools/check_docs_health.py --changed  # 查看本次改动影响的权威文档清单
    git diff --check
    ```
