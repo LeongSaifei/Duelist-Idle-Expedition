@@ -2,13 +2,13 @@ extends RefCounted
 ## 锻造坊核心玩法、战斗映射、双队油膏消耗、源藏折扣、成就与 SaveStore v12 迁移测试。
 
 const Data = preload("res://scripts/models/game_data.gd")
-const CampResources = preload("res://scripts/models/camp_resources.gd")
+const CampResources = preload("res://scripts/models/camp/camp_resources.gd")
 const Model = preload("res://scripts/models/game_model.gd")
-const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
-const StatMapper = preload("res://scripts/models/stat_mapper.gd")
+const ForgeWorkshop = preload("res://scripts/models/workshop/forge_workshop.gd")
+const StatMapper = preload("res://scripts/models/roster/stat_mapper.gd")
 const SaveStore = preload("res://scripts/services/save_store.gd")
-const Provider = preload("res://scripts/models/expedition_provider.gd")
-const Expedition = preload("res://scripts/models/expedition.gd")
+const Provider = preload("res://scripts/models/expedition/expedition_provider.gd")
+const Expedition = preload("res://scripts/models/expedition/expedition.gd")
 
 
 func run(_tree: SceneTree, check: Callable) -> void:

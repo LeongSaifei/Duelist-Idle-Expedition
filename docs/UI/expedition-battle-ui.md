@@ -164,7 +164,7 @@ Typography.draw_text(canvas, font, baseline, value, font_size, col)
 
 | 脚本 | 职责 | 公共接口 / 信号 / 缓存契约 |
 | --- | --- | --- |
-| `scripts/models/expedition_provider.gd` | 远征队列与当前队布阵权威状态 | `_bench_members()`（仅返回当前队成员）、`deploy_bench_hero(hid, cell)`、`recall_deployed_hero(hid)`（暂撤保留队籍）、`quick_deploy_bench_hero(hid)`、`confirm_deployment()`、`reset_deployment()` |
+| `scripts/models/expedition/expedition_provider.gd` | 远征队列与当前队布阵权威状态 | `_bench_members()`（仅返回当前队成员）、`deploy_bench_hero(hid, cell)`、`recall_deployed_hero(hid)`（暂撤保留队籍）、`quick_deploy_bench_hero(hid)`、`confirm_deployment()`、`reset_deployment()` |
 | `scripts/views/expedition/battle/expedition_hud_specs.gd` | 战场配色与共享拟物绘制原语 | `battle_palette(map_data)`、`draw_chamfer_wood_panel(...)`、`draw_wood_roller_v(...)`、`draw_wood_roller_h(...)`、`draw_silk_tassel(...)`、`draw_wax_seal(...)` |
 | `scripts/views/expedition/art/expedition_artifacts.gd` | 14 种 1× 原生器物纹理生成器 | `get_texture(kind, variant)`、`has_kind(kind)`、`list_kinds()`、`clear_cache()`（已接入 `CacheRegistry`） |
 | `scripts/views/expedition/art/expedition_artifact_btn.gd` | 非矩形拟物交互按钮基类 | `configure(...)`、`set_variant()`、`set_ambient()`、`set_pips()`、`set_armed()`、`set_fighting()`、`set_motion_enabled()`、`trigger_impact()`、`trigger_flip()`、`draw_centered_copy()`；信号 `hover_entered_audio(kind)` |

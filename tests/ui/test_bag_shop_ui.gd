@@ -6,8 +6,8 @@ extends RefCounted
 const GameScene = preload("res://scenes/ui/game_view.tscn")
 const Model = preload("res://scripts/models/game_model.gd")
 const Controller = preload("res://scripts/controllers/game_controller.gd")
-const BagShop = preload("res://scripts/models/bag_shop.gd")
-const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+const BagShop = preload("res://scripts/models/workshop/bag_shop.gd")
+const CampNpcs = preload("res://scripts/models/neighbors/camp_npcs.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 
 

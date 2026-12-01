@@ -2,7 +2,7 @@ extends SceneTree
 ## Capture the actual management window, with an isolated seeded expedition.
 const Game=preload("res://scenes/ui/game_view.tscn")
 const Model=preload("res://scripts/models/game_model.gd")
-const Expedition=preload("res://scripts/models/expedition.gd")
+const Expedition=preload("res://scripts/models/expedition/expedition.gd")
 const OUT="res://.local/artifacts/arena-ui/"
 func _initialize() -> void:run.call_deferred()
 func settle(n: int=4) -> void:

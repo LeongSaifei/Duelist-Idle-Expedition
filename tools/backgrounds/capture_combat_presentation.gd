@@ -1,6 +1,6 @@
 extends SceneTree
 const Battle=preload("res://scripts/views/expedition/battle/expedition_battle.gd")
-const Expedition=preload("res://scripts/models/expedition.gd")
+const Expedition=preload("res://scripts/models/expedition/expedition.gd")
 const Data=preload("res://scripts/models/game_data.gd")
 const OUT="res://.local/artifacts/combat-polish/"
 func _initialize() -> void:run.call_deferred()

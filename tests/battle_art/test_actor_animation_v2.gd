@@ -7,7 +7,7 @@ const MotionContract := preload("res://scripts/contracts/character_motion_contra
 const ActorMotion := preload("res://scripts/views/expedition/battle/expedition_actor_motion.gd")
 const Library := preload("res://scripts/views/shared/character_library.gd")
 const PixelActor := preload("res://scripts/views/shared/pixel_actor.gd")
-const Expedition := preload("res://scripts/models/expedition.gd")
+const Expedition := preload("res://scripts/models/expedition/expedition.gd")
 
 var checks := 0
 var failures := 0

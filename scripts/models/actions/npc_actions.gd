@@ -2,11 +2,11 @@ class_name NpcActions
 extends RefCounted
 ## Domain ActionRegistry handlers for camp neighbors & seasonal courtyard ritual actions.
 
-const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
-const CampOccasions = preload("res://scripts/models/camp_occasion_transactions.gd")
+const CampNpcs = preload("res://scripts/models/neighbors/camp_npcs.gd")
+const CampOccasions = preload("res://scripts/models/camp/camp_occasion_transactions.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 
-const NeighborInteraction = preload("res://scripts/models/neighbor_interaction.gd")
+const NeighborInteraction = preload("res://scripts/models/neighbors/neighbor_interaction.gd")
 
 const DOMAIN := &"npc"
 const ACTIONS: Array[String] = [

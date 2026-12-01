@@ -1,0 +1,775 @@
+extends RefCounted
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
+## 锻造坊纯数据与规则模型（无场景树依赖）。
+## 负责四大工坊玩法的配方、渐进解锁、源藏情谊折扣、战斗属性汇总与视图快照投影：
+## 1. 刀铭铭刻（工坊实体锻件库：跨职业混合料铸造、自由拆装、Ⅰ→Ⅲ 阶精锻、熔毁返料）
+## 2. 熔炉转料（六系材料全互通，确定性整比汇率，严禁转出秘银）
+## 3. 军械研造（4 条全团技艺 Lv.0→5 + 铁匠源藏情谊金币折扣）
+## 4. 战备油膏（4 款油膏入库，双队独立涂抹，按远征胜场计次、失败/撤退不扣）
+
+const Modifiers = preload("res://scripts/models/modifier_pipeline.gd")
+const COMBAT_BASE := {
+	"tempering_bonus": 0.0, "hp_mult": 1.0, "atk_mult": 1.0,
+	"interval_mult": 1.0, "armor": 0.0, "range_add": 0.0,
+	"move_speed_add": 0.0, "backswing_sub": 0.0, "aoe_radius_add": 0.0,
+}
+const EFFECT_STATS := {
+	"hp_pct": [&"hp_mult", &"pct"], "atk_pct": [&"atk_mult", &"pct"],
+	"armor": [&"armor", &"add"], "move_speed_add": [&"move_speed_add", &"add"],
+	"range_add": [&"range_add", &"add"],
+}
+
+const Data = preload("res://scripts/models/game_data.gd")
+const CampResources = preload("res://scripts/models/camp/camp_resources.gd")
+const CampNpcs = preload("res://scripts/models/neighbors/camp_npcs.gd")
+
+const Catalog = preload("res://scripts/models/gameplay_catalog.gd")
+
+const MAX_INSCRIPTIONS := 50
+const MAX_INSCRIPTION_TIER := Catalog.INSCRIPTION_TIER_COUNT
+const MAX_DOCTRINE_LEVEL := Catalog.DOCTRINE_LEVEL_COUNT
+const OIL_STOCK_CAP := 10
+const MAX_TEAM_OIL_CHARGES := Catalog.TEAM_OIL_CHARGE_LIMIT
+const GENZO_NPC_ID := "blacksmith_genzo"
+const TIER_NUMERALS := ["", "Ⅰ", "Ⅱ", "Ⅲ"]
+
+static var _config: Dictionary = Catalog.tables("forge_workshop")
+static var _smelting: Dictionary = _config.get("smelting", Catalog.EMPTY_DICTIONARY)
+static var _modifiers: Dictionary = _config.get("modifiers", Catalog.EMPTY_DICTIONARY)
+static var UNLOCK_CAMP: Dictionary = _config.get("unlock_camp", Catalog.EMPTY_DICTIONARY)
+static var SMELT_MATERIALS: Array = _smelting.get("materials", Catalog.EMPTY_ARRAY)
+static var SMELT_BATCH_OPTIONS: Array = _smelting.get("batch_options", Catalog.EMPTY_ARRAY)
+static var SMELT_BASE_GOLD: int = _smelting.get("base_gold", 0)
+static var INSCRIPTIONS: Array = _config.get("inscriptions", Catalog.EMPTY_ARRAY)
+static var INSCRIPTION_TIER_COSTS: Array = _config.get("inscription_tier_costs", Catalog.EMPTY_ARRAY)
+static var DOCTRINES: Array = _config.get("doctrines", Catalog.EMPTY_ARRAY)
+static var DOCTRINE_LEVEL_COSTS: Array = _config.get("doctrine_level_costs", Catalog.EMPTY_ARRAY)
+static var OILS: Array = _config.get("oils", Catalog.EMPTY_ARRAY)
+
+
+static func default_state() -> Dictionary:
+	var team_oils: Array = []
+	for _i in Data.EXPEDITION_TEAMS:
+		team_oils.append({"id": "", "charges": 0})
+	return {
+		"next_uid": 1,
+		"inscriptions": [],
+		"doctrines": {"tempering": 0, "smelting": 0, "engraving": 0, "provisions": 0},
+		"oils": {"whetstone": 0, "ironwax": 0, "windbalm": 0, "vermilion": 0},
+		"team_oils": team_oils,
+		"stats": {"smelts": 0, "inscriptions_forged": 0, "oils_brewed": 0, "oil_wins": 0},
+	}
+
+
+static func ensure_state(state: Dictionary) -> Dictionary:
+	if not state.get("forge") is Dictionary:
+		state["forge"] = default_state()
+	var block: Dictionary = state["forge"]
+	if not block.get("next_uid") is int or int(block.get("next_uid", 0)) < 1:
+		block["next_uid"] = 1
+	if not block.get("inscriptions") is Array:
+		block["inscriptions"] = []
+	if not block.get("doctrines") is Dictionary:
+		block["doctrines"] = {"tempering": 0, "smelting": 0, "engraving": 0, "provisions": 0}
+	for entry in DOCTRINES:
+		var did := String(entry.id)
+		if not block.doctrines.has(did):
+			block.doctrines[did] = 0
+	if not block.get("oils") is Dictionary:
+		block["oils"] = {"whetstone": 0, "ironwax": 0, "windbalm": 0, "vermilion": 0}
+	for entry in OILS:
+		var oid := String(entry.id)
+		if not block.oils.has(oid):
+			block.oils[oid] = 0
+	if not block.get("team_oils") is Array:
+		block["team_oils"] = []
+	var toils: Array = block["team_oils"]
+	while toils.size() < Data.EXPEDITION_TEAMS:
+		toils.append({"id": "", "charges": 0})
+	if not block.get("stats") is Dictionary:
+		block["stats"] = {"smelts": 0, "inscriptions_forged": 0, "oils_brewed": 0, "oil_wins": 0}
+	for sk in ["smelts", "inscriptions_forged", "oils_brewed", "oil_wins"]:
+		if not block.stats.has(sk):
+			block.stats[sk] = 0
+	return block
+
+
+static func inscription_def(kind: String) -> Dictionary:
+	for entry in INSCRIPTIONS:
+		if String(entry.id) == kind:
+			return entry
+	return {}
+
+
+static func is_known_inscription(kind: String) -> bool:
+	return not inscription_def(kind).is_empty()
+
+
+static func doctrine_def(id: String) -> Dictionary:
+	for entry in DOCTRINES:
+		if String(entry.id) == id:
+			return entry
+	return {}
+
+
+static func is_known_doctrine(id: String) -> bool:
+	return not doctrine_def(id).is_empty()
+
+
+static func oil_def(id: String) -> Dictionary:
+	for entry in OILS:
+		if String(entry.id) == id:
+			return entry
+	return {}
+
+
+static func is_known_oil(id: String) -> bool:
+	return not oil_def(id).is_empty()
+
+
+static func is_smelt_material(mat_id: String) -> bool:
+	return SMELT_MATERIALS.has(mat_id)
+
+
+static func doctrine_level(state: Dictionary, doctrine_id: String) -> int:
+	var block := ensure_state(state)
+	return clampi(int(block.doctrines.get(doctrine_id, 0)), 0, MAX_DOCTRINE_LEVEL)
+
+
+static func doctrine_total(state: Dictionary) -> int:
+	var total := 0
+	for entry in DOCTRINES:
+		total += doctrine_level(state, String(entry.id))
+	return total
+
+
+static func genzo_bond_level(state: Dictionary) -> int:
+	var row := CampNpcs.entry_row(state, GENZO_NPC_ID)
+	return CampNpcs.bond_level_for(int(row.get("bond", 0)))
+
+
+static func genzo_discount(state: Dictionary) -> float:
+	var base := float(genzo_bond_level(state)) * float(_modifiers.genzo_discount_per_level)
+	var spouse := float(CampNpcs.Romance.spouse_bonuses(state).get("forge_discount", 0.0))
+	return clampf(base + spouse, 0.0, float(_modifiers.genzo_discount_cap) + spouse)
+
+
+static func discounted_gold(state: Dictionary, base_gold: int) -> int:
+	return _price_with_discount(base_gold, genzo_discount(state))
+
+
+static func _price_with_discount(base_gold: int, discount: float) -> int:
+	if base_gold <= 0:
+		return 0
+	return maxi(1, Data.price(roundi(float(base_gold) * (1.0 - discount))))
+
+
+static func tempering_gear_bonus(state: Dictionary) -> float:
+	return float(doctrine_level(state, "tempering")) * Data.TEMPERING_GEAR_BONUS_PER_LEVEL
+
+
+static func tempering_gold_discount(state: Dictionary) -> float:
+	return float(doctrine_level(state, "tempering")) * Data.TEMPERING_GOLD_DISCOUNT_PER_LEVEL
+
+
+static func gear_gold_cost_for(state: Dictionary, member: Dictionary) -> int:
+	var base := Data.forge_gold_cost(member)
+	var disc := tempering_gold_discount(state)
+	if disc <= 0.0:
+		return base
+	return maxi(1, Data.price(int(round(float(base) * (1.0 - disc)))))
+
+
+static func specialty_material_mult(state: Dictionary) -> float:
+	return Modifiers.evaluate({"material": 1.0}, [specialty_material_modifier(state)]).material
+
+
+static func specialty_material_modifier(state: Dictionary) -> Dictionary:
+	return Modifiers.entry(&"smelting", &"material", &"pct",
+		float(doctrine_level(state, "smelting")) * Data.SMELTING_MATERIAL_BONUS_PER_LEVEL)
+
+
+static func engraving_power_mult(state: Dictionary) -> float:
+	return 1.0 + float(doctrine_level(state, "engraving")) * float(_modifiers.engraving_power_per_level)
+
+
+static func salvage_rate(state: Dictionary) -> float:
+	return _salvage_rate_at_level(doctrine_level(state, "engraving"))
+
+
+static func _salvage_rate_at_level(level: int) -> float:
+	var base := float(_modifiers.salvage_base_rate)
+	return clampf(base + level * float(_modifiers.salvage_per_engraving_level), base, float(_modifiers.salvage_cap))
+
+
+static func provisions_power_mult(state: Dictionary) -> float:
+	return 1.0 + float(doctrine_level(state, "provisions")) * float(_modifiers.provisions_power_per_level)
+
+
+static func oil_charges_per_bottle(state: Dictionary) -> int:
+	return int(_modifiers.oil_charges_by_level[doctrine_level(state, "provisions")])
+
+
+static func _smelting_tier(level: int) -> int:
+	var ratios: Array = _smelting.ratios
+	for index in range(ratios.size() - 1, 0, -1):
+		if level >= int(ratios[index].min_level):
+			return index
+	return 0
+
+
+static func smelt_ratio(kind: String, level := 0) -> Dictionary:
+	return _smelting.ratios[_smelting_tier(level)][kind]
+
+
+## ── 熔炉转料汇率（确定性整比）─────────────────────────────────────────────────
+static func smelt_quote(state: Dictionary, from_mat: String, to_mat: String, batches := 1) -> Dictionary:
+	if not is_smelt_material(from_mat) or not is_smelt_material(to_mat) or from_mat == to_mat:
+		return {"ok": false}
+	if batches < 1 or batches > CampResources.MAX_SAVED_BALANCE:
+		return {"ok": false}
+	var kind := "wood_to_spec" if from_mat == "wood" else ("spec_to_wood" if to_mat == "wood" else "spec_to_spec")
+	var ratio := smelt_ratio(kind, doctrine_level(state, "smelting"))
+	var quote := smelt_batch_quote(ratio, batches, genzo_discount(state))
+	quote.merge({
+		"ok": true,
+		"from": from_mat,
+		"to": to_mat,
+		"batches": batches,
+		"unit_in": int(ratio.unit_in),
+		"unit_out": int(ratio.unit_out),
+		"ratio_text": "%d %s → %d %s" % [ratio.unit_in, Data.material_name(from_mat), ratio.unit_out, Data.material_name(to_mat)],
+	})
+	quote["fits_output"] = int(quote.output) <= smelt_output_room(CampResources.material_amount(state, to_mat))
+	return quote
+
+
+static func smelt_batch_quote(ratio: Dictionary, batches: int, discount: float) -> Dictionary:
+	return {
+		"input": int(ratio.unit_in) * batches,
+		"output": int(ratio.unit_out) * batches,
+		"gold": _price_with_discount(SMELT_BASE_GOLD * batches, discount),
+	}
+
+
+static func smelt_output_room(stock: int) -> int:
+	return maxi(0, CampResources.MAX_SAVED_BALANCE - stock)
+
+
+static func max_smelt_batches(ratio: Dictionary, discount: float, source: int, gold: int, target: int) -> int:
+	var lower := 0
+	var upper := mini(CampResources.MAX_SAVED_BALANCE,
+		mini(maxi(0, source) / int(ratio.unit_in), smelt_output_room(target) / int(ratio.unit_out)))
+	# The total is discounted and rounded once. Searching it preserves the exact executable quote.
+	while lower < upper:
+		var mid := lower + (upper - lower + 1) / 2
+		if _price_with_discount(SMELT_BASE_GOLD * mid, discount) <= gold:
+			lower = mid
+		else:
+			upper = mid - 1
+	return lower
+
+
+## ── 刀铭费用、查询、熔毁返料与战斗效果 ─────────────────────────────────────────
+static func inscription_cost(state: Dictionary, kind: String, target_tier: int) -> Dictionary:
+	var def := inscription_def(kind)
+	if def.is_empty() or target_tier < 1 or target_tier > MAX_INSCRIPTION_TIER:
+		return {}
+	var spec: Dictionary = INSCRIPTION_TIER_COSTS[target_tier - 1]
+	var mats: Array = def.mats
+	var inv_raw: Variant = state.get("inventory", {})
+	var charms_raw: Variant = inv_raw.get("charms", {}) if inv_raw is Dictionary else {}
+	var tempered := charms_raw is Dictionary and int(charms_raw.get("temper_ready", 0)) > 0
+	var multiplier := float(_modifiers.tempered_material_multiplier) if tempered else 1.0
+	var ma := ceili(float(spec.mat_a) * multiplier)
+	var mb := ceili(float(spec.mat_b) * multiplier)
+	return {
+		"gold": discounted_gold(state, int(spec.gold)),
+		"camp": int(spec.camp),
+		"tempered": tempered,
+		"mats": {
+			String(mats[0]): ma,
+			String(mats[1]): mb,
+		},
+	}
+
+
+static func inscription_salvage_yield(state: Dictionary, item: Dictionary) -> Dictionary:
+	var def := inscription_def(String(item.get("kind", "")))
+	if def.is_empty():
+		return {}
+	var tier := clampi(int(item.get("tier", 1)), 1, MAX_INSCRIPTION_TIER)
+	var rate := salvage_rate(state)
+	var total_a := 0
+	var total_b := 0
+	for t in range(tier):
+		var spec: Dictionary = INSCRIPTION_TIER_COSTS[t]
+		total_a += int(spec.mat_a)
+		total_b += int(spec.mat_b)
+	var mats: Array = def.mats
+	return {
+		String(mats[0]): maxi(1, int(floor(float(total_a) * rate))),
+		String(mats[1]): maxi(1, int(floor(float(total_b) * rate))),
+	}
+
+
+static func restore_inscription_owners(state: Dictionary) -> void:
+	var inscriptions: Array = ensure_state(state).inscriptions
+	if inscriptions.is_empty():
+		return
+	var members := {}
+	for member in state.roster:
+		members[member.id] = true
+	for entry in inscriptions:
+		var owner := String(entry.get("owner", ""))
+		if not owner.is_empty() and not members.has(owner):
+			entry["owner"] = ""
+
+
+static func inscription_by_uid(state: Dictionary, uid: int) -> Dictionary:
+	var block := ensure_state(state)
+	for entry in block.inscriptions:
+		if int(entry.get("uid", 0)) == uid:
+			return entry
+	return {}
+
+
+static func inscription_of_member(state: Dictionary, member_id: String) -> Dictionary:
+	if member_id.is_empty():
+		return {}
+	var block := ensure_state(state)
+	for entry in block.inscriptions:
+		if String(entry.get("owner", "")) == member_id:
+			return entry
+	return {}
+
+
+static func equipped_inscription_count(state: Dictionary) -> int:
+	var block := ensure_state(state)
+	var count := 0
+	for entry in block.inscriptions:
+		if not String(entry.get("owner", "")).is_empty():
+			count += 1
+	return count
+
+
+static func inscription_label(item: Dictionary) -> String:
+	var def := inscription_def(String(item.get("kind", "")))
+	if def.is_empty():
+		return ""
+	return CopyFormat.inscription_name(String(def.name), int(item.get("tier", 1)))
+
+
+static func inscription_effect_text(state: Dictionary, kind: String, tier: int, archetype := "") -> String:
+	var def := inscription_def(kind)
+	if def.is_empty():
+		return ""
+	var rows := []
+	var t := clampi(tier, 1, MAX_INSCRIPTION_TIER)
+	_append_inscription_effects(rows, kind, def.tiers[t - 1], engraving_power_mult(state), "mage" if archetype.is_empty() else archetype)
+	return _combat_effect_text(rows, false)
+
+
+## ── 工坊技艺费用与效果文案 ─────────────────────────────────────────────────────
+static func doctrine_cost(state: Dictionary, doctrine_id: String, current_level: int) -> Dictionary:
+	var def := doctrine_def(doctrine_id)
+	if def.is_empty() or current_level < 0 or current_level >= MAX_DOCTRINE_LEVEL:
+		return {}
+	var spec: Dictionary = DOCTRINE_LEVEL_COSTS[current_level]
+	var mats: Array = def.mats
+	return {
+		"gold": discounted_gold(state, int(spec.gold)),
+		"camp": int(spec.camp),
+		"mats": {
+			String(mats[0]): int(spec.mat_a),
+			String(mats[1]): int(spec.mat_b),
+		},
+	}
+
+
+static func doctrine_summary_text(doctrine_id: String, level: int, keep_icons := false) -> String:
+	match doctrine_id:
+		"tempering":
+			return GameText.forge_ui("forge_workshop.doctrine_summary_text", keep_icons) % [roundi(level * Data.TEMPERING_GEAR_BONUS_PER_LEVEL * 100.0), roundi(level * Data.TEMPERING_GOLD_DISCOUNT_PER_LEVEL * 100.0)]
+		"smelting":
+			var tier_tag: String = [GameText.forge_ui("forge_workshop.doctrine_summary_text.string"), GameText.forge_ui("forge_workshop.doctrine_summary_text.string_2"), GameText.forge_ui("forge_workshop.doctrine_summary_text.string_3")][_smelting_tier(level)]
+			return GameText.forge_ui("forge_workshop.doctrine_summary_text_2") % [tier_tag, roundi(level * Data.SMELTING_MATERIAL_BONUS_PER_LEVEL * 100.0)]
+		"engraving":
+			return GameText.forge_ui("forge_workshop.doctrine_summary_text_3") % [roundi(level * float(_modifiers.engraving_power_per_level) * 100.0), roundi(_salvage_rate_at_level(level) * 100.0)]
+		"provisions":
+			var charges: int = _modifiers.oil_charges_by_level[clampi(level, 0, MAX_DOCTRINE_LEVEL)]
+			return GameText.forge_ui("forge_workshop.doctrine_summary_text_4") % [roundi(level * float(_modifiers.provisions_power_per_level) * 100.0), charges]
+	return ""
+
+
+## ── 战备油膏费用、状态与文案 ───────────────────────────────────────────────────
+static func oil_cost(state: Dictionary, oil_id: String) -> Dictionary:
+	var def := oil_def(oil_id)
+	if def.is_empty():
+		return {}
+	return {
+		"gold": discounted_gold(state, int(def.gold)),
+		"camp": int(def.camp),
+		"mats": (def.mats as Dictionary).duplicate(true),
+	}
+
+
+static func oil_effect_text(state: Dictionary, oil_id: String) -> String:
+	var def := oil_def(oil_id)
+	if def.is_empty():
+		return ""
+	var rows := []
+	_append_combat_effects(rows, StringName("oil/" + oil_id), def.effect, provisions_power_mult(state))
+	return _combat_effect_text(rows, true)
+
+
+static func _combat_effect_text(rows: Array, oil: bool) -> String:
+	var values := Modifiers.evaluate({}, rows)
+	var parts: Array[String] = []
+	var order := ["atk_mult", "hp_mult"] if oil else ["hp_mult", "atk_mult"]
+	order.append_array(["armor", "interval_mult", "move_speed_add", "range_add", "aoe_radius_add", "backswing_sub"])
+	for stat in order:
+		if not values.has(stat):
+			continue
+		var value := float(values[stat])
+		match stat:
+			"hp_mult":
+				parts.append(GameText.forge_ui("forge_workshop.combat_effect_text") % _effect_percent(value - 1.0))
+			"atk_mult":
+				parts.append(GameText.forge_ui("forge_workshop.combat_effect_text_2") % _effect_percent(value - 1.0))
+			"interval_mult":
+				parts.append(GameText.forge_ui("forge_workshop.combat_effect_text_3") % _effect_percent(1.0 - value))
+			"armor":
+				parts.append(GameText.forge_ui("forge_workshop.combat_effect_text_4") % snappedf(value, 0.1))
+			"move_speed_add":
+				parts.append(GameText.forge_ui("forge_workshop.combat_effect_text_5") % snappedf(value, 0.01))
+			"range_add":
+				parts.append((GameText.forge_ui("forge_workshop.combat_effect_text_6") % snappedf(value, 0.02)) if oil else (GameText.forge_ui("forge_workshop.combat_effect_text_7") % snappedf(value, 0.1)))
+			"aoe_radius_add":
+				parts.append(GameText.forge_ui("forge_workshop.combat_effect_text_8") % snappedf(value, 0.01))
+			"backswing_sub":
+				parts.append(GameText.forge_ui("forge_workshop.combat_effect_text_9") % snappedf(value, 0.01))
+	return CopyFormat.join_meta(parts)
+
+
+static func _effect_percent(rate: float) -> int:
+	return roundi(snappedf(rate * 100.0, 0.000001))
+
+
+static func team_oil_state(state: Dictionary, team: int) -> Dictionary:
+	var entry := _active_oil(state, team)
+	if entry.is_empty():
+		return {"id": "", "charges": 0, "name": "", "effect_text": ""}
+	var oid := String(entry.id)
+	return {"id": oid, "charges": int(entry.charges), "name": String(oil_def(oid).name),
+		"effect_text": oil_effect_text(state, oid)}
+
+
+static func _active_oil(state: Dictionary, team: int) -> Dictionary:
+	var block := ensure_state(state)
+	var idx := clampi(team, 0, Data.EXPEDITION_TEAMS - 1)
+	if idx >= block.team_oils.size() or not block.team_oils[idx] is Dictionary:
+		return {}
+	var entry: Dictionary = block.team_oils[idx]
+	var oid := String(entry.get("id", ""))
+	if int(entry.get("charges", 0)) <= 0 or oil_def(oid).is_empty():
+		return {}
+	return entry
+
+
+## ── 战斗属性汇总（零侵入战斗内核，输出给 Data.stats_precise & StatMapper）──────
+static func combat_mods_for(state: Dictionary, member_id: String, archetype: String, team := -1) -> Dictionary:
+	return combat_profile(state, member_id, archetype, team).totals
+
+
+static func combat_profile(state: Dictionary, member_id: String, archetype: String, team := -1) -> Dictionary:
+	var entries := combat_modifier_entries(state, member_id, archetype, team)
+	return {"totals": Modifiers.evaluate(COMBAT_BASE, entries), "entries": entries}
+
+
+static func combat_modifier_entries(state: Dictionary, member_id: String, archetype: String, team := -1) -> Array:
+	var rows := [Modifiers.entry(&"tempering", &"tempering_bonus", &"add", tempering_gear_bonus(state))]
+	var item := inscription_of_member(state, member_id)
+	if not item.is_empty():
+		var kind := String(item.get("kind", ""))
+		var def := inscription_def(kind)
+		if not def.is_empty():
+			var tier := clampi(int(item.get("tier", 1)), 1, MAX_INSCRIPTION_TIER)
+			_append_inscription_effects(rows, kind, def.tiers[tier - 1], engraving_power_mult(state), archetype)
+	if team >= 0:
+		var oil := _active_oil(state, team)
+		var kind := String(oil.get("id", ""))
+		if not kind.is_empty():
+			_append_combat_effects(rows, StringName("oil/" + kind), oil_def(kind).effect, provisions_power_mult(state))
+	var spouse := CampNpcs.Romance.spouse_bonuses(state)
+	if not spouse.is_empty():
+		if float(spouse.get("combat_atk", 0.0)) > 0.0:
+			rows.append(Modifiers.entry(&"spouse", &"atk_pct", &"add", float(spouse.combat_atk)))
+		if float(spouse.get("combat_def", 0.0)) > 0.0:
+			rows.append(Modifiers.entry(&"spouse", &"def_pct", &"add", float(spouse.combat_def)))
+		if float(spouse.get("combat_hp", 0.0)) > 0.0:
+			rows.append(Modifiers.entry(&"spouse", &"hp_pct", &"add", float(spouse.combat_hp)))
+		if float(spouse.get("combat_spd", 0.0)) > 0.0:
+			rows.append(Modifiers.entry(&"spouse", &"spd_pct", &"add", float(spouse.combat_spd)))
+	var hub_block: Variant = state.get("camp_hub", {})
+	if hub_block is Dictionary and String((hub_block as Dictionary).get("decree", "harvest")) == "martial":
+		rows.append(Modifiers.entry(&"camp_decree", &"atk_pct", &"add", 0.04))
+		rows.append(Modifiers.entry(&"camp_decree", &"def_pct", &"add", 0.04))
+	return rows
+
+
+static func _append_inscription_effects(rows: Array, kind: String, effect: Dictionary,
+		power: float, archetype: String) -> void:
+	var source := StringName("inscription/" + kind)
+	_append_combat_effects(rows, source, effect, power)
+	if effect.has("backswing_sub"):
+		rows.append(Modifiers.entry(source, &"backswing_sub", &"add", float(effect.backswing_sub) * power))
+	if effect.has("aoe_radius_add"):
+		if archetype in ["mage", "cleric"]:
+			rows.append(Modifiers.entry(source, &"aoe_radius_add", &"add", float(effect.aoe_radius_add) * power))
+		elif effect.has("no_aoe_atk_pct"):
+			rows.append(Modifiers.entry(source, &"atk_mult", &"pct", float(effect.no_aoe_atk_pct) * power))
+
+
+static func _append_combat_effects(rows: Array, source: StringName, effect: Dictionary, power: float) -> void:
+	for key in EFFECT_STATS:
+		if effect.has(key):
+			var rule: Array = EFFECT_STATS[key]
+			rows.append(Modifiers.entry(source, rule[0], rule[1], float(effect[key]) * power))
+	if effect.has("interval_red"):
+		rows.append(Modifiers.entry(source, &"interval_mult", &"mul", maxf(0.65, 1.0 - float(effect.interval_red) * power)))
+
+
+static func member_inscription_snapshot(state: Dictionary, member_id: String, archetype: String) -> Dictionary:
+	var item := inscription_of_member(state, member_id)
+	if item.is_empty():
+		return {}
+	var kind := String(item.get("kind", ""))
+	var tier := clampi(int(item.get("tier", 1)), 1, MAX_INSCRIPTION_TIER)
+	var def := inscription_def(kind)
+	return {
+		"uid": int(item.get("uid", 0)),
+		"kind": kind,
+		"name": String(def.get("name", kind)),
+		"label": inscription_label(item),
+		"tier": tier,
+		"accent": String(def.get("accent", "a87c4f")),
+		"effect_text": inscription_effect_text(state, kind, tier, archetype),
+	}
+
+
+## ── 完整锻造坊视图快照投影（纯只读副本）────────────────────────────────────────
+static func _read_block(state: Dictionary) -> Dictionary:
+	var raw: Variant = state.get("forge", null)
+	var probe := {"forge": (raw as Dictionary).duplicate(true) if raw is Dictionary else default_state()}
+	return ensure_state(probe)
+
+
+static func snapshot(model: RefCounted) -> Dictionary:
+	var state: Dictionary = model.state
+	var block := _read_block(state)
+	var camp := int(state.get("camp", 1))
+	var bond_lv := genzo_bond_level(state)
+	var discount := genzo_discount(state)
+	var disc_pct := int(round(discount * 100.0))
+
+	# 1. 刃架已铸实体刀铭列表
+	var rack: Array = []
+	var equipped_by_owner := {}
+	for raw in block.inscriptions:
+		var uid := int(raw.get("uid", 0))
+		var kind := String(raw.get("kind", ""))
+		var tier := clampi(int(raw.get("tier", 1)), 1, MAX_INSCRIPTION_TIER)
+		var owner := String(raw.get("owner", ""))
+		var def := inscription_def(kind)
+		var owner_name := ""
+		var owner_arch := ""
+		var owner_locked := false
+		if not owner.is_empty():
+			var h: Dictionary = model.hero_of(owner)
+			owner_name = String(h.get("name", owner))
+			owner_arch = String(h.get("archetype", ""))
+			owner_locked = model.member_expedition_locked(owner)
+		var upgrade_offer: Dictionary = model.availability("forge_upgrade_inscription", str(uid))
+		var salvage_offer: Dictionary = model.availability("forge_salvage_inscription", str(uid))
+		var next_cost := inscription_cost(state, kind, tier + 1) if tier < MAX_INSCRIPTION_TIER else {}
+		var row := {
+			"uid": uid,
+			"kind": kind,
+			"name": String(def.get("name", kind)),
+			"label": inscription_label(raw),
+			"subtitle": String(def.get("subtitle", "")),
+			"accent": String(def.get("accent", "a87c4f")),
+			"tier": tier,
+			"max_tier": MAX_INSCRIPTION_TIER,
+			"owner": owner,
+			"owner_name": owner_name,
+			"owner_locked": owner_locked,
+			"effect_text": inscription_effect_text(state, kind, tier, owner_arch),
+			"next_effect_text": inscription_effect_text(state, kind, tier + 1, owner_arch) if tier < MAX_INSCRIPTION_TIER else "",
+			"next_cost": next_cost,
+			"upgrade_action": upgrade_offer,
+			"salvage_yield": inscription_salvage_yield(state, raw),
+			"salvage_action": salvage_offer,
+		}
+		rack.append(row)
+		# 归属重复时，沿用刃架中最先出现的一枚。
+		if not owner.is_empty() and not equipped_by_owner.has(owner):
+			equipped_by_owner[owner] = row
+
+	# 2. 刀铭铸造图谱（含一至三阶成长预览与刃架已有数量）
+	var owned_by_kind := {}
+	for raw_owned in block.inscriptions:
+		if raw_owned is Dictionary:
+			var ok := String(raw_owned.get("kind", ""))
+			owned_by_kind[ok] = int(owned_by_kind.get(ok, 0)) + 1
+	var recipes: Array = []
+	for def in INSCRIPTIONS:
+		var kind := String(def.id)
+		var cost := inscription_cost(state, kind, 1)
+		var offer: Dictionary = model.availability("forge_craft_inscription", kind)
+		var tier_effects: Array[String] = []
+		for ti in range(1, MAX_INSCRIPTION_TIER + 1):
+			tier_effects.append(inscription_effect_text(state, kind, ti))
+		recipes.append({
+			"id": kind,
+			"name": String(def.name),
+			"subtitle": String(def.subtitle),
+			"accent": String(def.accent),
+			"desc": String(def.desc),
+			"effect_text": tier_effects[0],
+			"tier_effects": tier_effects,
+			"owned_count": int(owned_by_kind.get(kind, 0)),
+			"cost": cost,
+			"action": offer,
+		})
+
+	# 3. 军械研造列表
+	var doctrines: Array = []
+	for def in DOCTRINES:
+		var did := String(def.id)
+		var lv := doctrine_level(state, did)
+		var cost := doctrine_cost(state, did, lv) if lv < MAX_DOCTRINE_LEVEL else {}
+		var offer: Dictionary = model.availability("forge_research", did)
+		doctrines.append({
+			"id": did,
+			"name": String(def.name),
+			"subtitle": String(def.subtitle),
+			"desc": String(def.desc),
+			"level": lv,
+			"max_level": MAX_DOCTRINE_LEVEL,
+			"summary": doctrine_summary_text(did, lv, true),
+			"next_summary": doctrine_summary_text(did, lv + 1, true) if lv < MAX_DOCTRINE_LEVEL else "",
+			"cost": cost,
+			"action": offer,
+		})
+
+	# 4. 战备油膏库存与双队状态
+	var oils: Array = []
+	var charges_per := oil_charges_per_bottle(state)
+	for def in OILS:
+		var oid := String(def.id)
+		var stock := int(block.oils.get(oid, 0))
+		var cost := oil_cost(state, oid)
+		var brew_offer: Dictionary = model.availability("forge_brew_oil", oid)
+		var apply_offers: Array = []
+		for t in Data.EXPEDITION_TEAMS:
+			apply_offers.append(model.availability("forge_apply_oil", "%s@%d" % [oid, t]))
+		oils.append({
+			"id": oid,
+			"name": String(def.name),
+			"subtitle": String(def.subtitle),
+			"accent": String(def.accent),
+			"desc": String(def.desc),
+			"camp": int(def.camp),
+			"unlocked": camp >= int(def.camp),
+			"stock": stock,
+			"cap": OIL_STOCK_CAP,
+			"charges": charges_per,
+			"effect_text": oil_effect_text(state, oid),
+			"cost": cost,
+			"brew_action": brew_offer,
+			"apply_actions": apply_offers,
+		})
+
+	var team_oils: Array = []
+	for t in Data.EXPEDITION_TEAMS:
+		var entry := team_oil_state(state, t)
+		entry["team"] = t
+		entry["label"] = GameText.forge_ui("forge_workshop.snapshot") if t == 0 else GameText.forge_ui("forge_workshop.snapshot_2")
+		entry["locked"] = model.expedition_party_locked(t)
+		team_oils.append(entry)
+
+	# 5. 六系材料库存速览（熔炉与檐廊条共用）
+	var stock_map := {}
+	var stock_list: Array = []
+	for mat_id in SMELT_MATERIALS:
+		var amt: int = model.material_amount(mat_id)
+		stock_map[mat_id] = amt
+		stock_list.append({"id": mat_id, "name": Data.material_name(mat_id), "amount": amt})
+
+	# 6. 可操作成员清单（刀铭装配点将槽 / 50人名册用）
+	var team_of := {}
+	for t_idx in Data.EXPEDITION_TEAMS:
+		for pid in model.party_of(t_idx):
+			team_of[String(pid)] = t_idx
+	var equip_targets: Array = []
+	for member in state.roster:
+		var mid := String(member.id)
+		var h: Dictionary = model.hero_of(mid)
+		var cur_inscr: Dictionary = equipped_by_owner.get(mid, {})
+		equip_targets.append({
+			"id": mid,
+			"name": String(h.get("name", mid)),
+			"job": String(h.get("job", "")),
+			"archetype": String(h.get("archetype", "")),
+			"visual_id": String(h.get("visual_id", "")),
+			"level": int(member.level),
+			"gear": int(member.gear),
+			"team": int(team_of.get(mid, -1)),
+			"locked": model.member_expedition_locked(mid),
+			"inscription_uid": int(cur_inscr.get("uid", 0)),
+			"inscription_kind": String(cur_inscr.get("kind", "")),
+			"inscription_label": String(cur_inscr.get("label", "")),
+		})
+
+	return {
+		"camp": camp,
+		"unlocks": {
+			"smelt": camp >= int(UNLOCK_CAMP.smelt),
+			"inscriptions": camp >= int(UNLOCK_CAMP.inscriptions),
+			"doctrines": camp >= int(UNLOCK_CAMP.doctrines),
+			"oils": camp >= int(UNLOCK_CAMP.oils_basic),
+			"tier2": camp >= int(UNLOCK_CAMP.tier2),
+			"tier3": camp >= int(UNLOCK_CAMP.tier3),
+			"inscriptions_camp": int(UNLOCK_CAMP.inscriptions),
+			"doctrines_camp": int(UNLOCK_CAMP.doctrines),
+		},
+		"genzo": {
+			"id": GENZO_NPC_ID,
+			"bond_level": bond_lv,
+			"bond_title": CampNpcs.bond_title(bond_lv),
+			"discount_pct": disc_pct,
+			"discount": discount,
+		},
+		"smelt_level": doctrine_level(state, "smelting"),
+		"smelt_gold": discounted_gold(state, SMELT_BASE_GOLD),
+		"smelt_ratios": {
+			"spec_to_spec": smelt_quote(state, "iron", "hide", 1),
+			"wood_to_spec": smelt_quote(state, "wood", "iron", 1),
+			"spec_to_wood": smelt_quote(state, "iron", "wood", 1),
+		},
+		"rack": rack,
+		"rack_cap": MAX_INSCRIPTIONS,
+		"recipes": recipes,
+		"doctrines": doctrines,
+		"doctrine_total": doctrine_total(state),
+		"oils": oils,
+		"team_oils": team_oils,
+		"oil_charges": charges_per,
+		"materials": stock_map,
+		"material_list": stock_list,
+		"equip_targets": equip_targets,
+		"quench_weather": bool(Data.Calendar.context_of(model).get("quench_weather", false)),
+		"stats": (block.stats as Dictionary).duplicate(true),
+	}

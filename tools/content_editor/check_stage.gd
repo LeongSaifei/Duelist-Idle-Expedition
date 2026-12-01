@@ -1,7 +1,7 @@
 extends SceneTree
 ## Validate a temporary draft with the same placement and art rules as a live expedition.
-const ExpeditionCatalog = preload("res://scripts/models/expedition_catalog.gd")
-const StageFiles = preload("res://scripts/models/expedition_stage_files.gd")
+const ExpeditionCatalog = preload("res://scripts/models/expedition/expedition_catalog.gd")
+const StageFiles = preload("res://scripts/models/expedition/expedition_stage_files.gd")
 const Art = preload("res://scripts/battle_art/board_art_config.gd")
 const Library = preload("res://scripts/battle_art/board_art_library.gd")
 const Board = preload("res://tools/battle_lab/ui/board.gd")

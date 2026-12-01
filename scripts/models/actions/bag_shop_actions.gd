@@ -2,12 +2,12 @@ class_name BagShopActions
 extends RefCounted
 ## Domain ActionRegistry handlers for Bag inventory, Yorozuya Shop, and Caravan trading actions.
 
-const BagArrangement = preload("res://scripts/models/bag_arrangement.gd")
-const BagItemUse = preload("res://scripts/models/bag_item_use.gd")
-const BagShop = preload("res://scripts/models/bag_shop.gd")
-const CampOccasions = preload("res://scripts/models/camp_occasion_transactions.gd")
-const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
-const ShopTransactions = preload("res://scripts/models/shop_transactions.gd")
+const BagArrangement = preload("res://scripts/models/workshop/bag_arrangement.gd")
+const BagItemUse = preload("res://scripts/models/workshop/bag_item_use.gd")
+const BagShop = preload("res://scripts/models/workshop/bag_shop.gd")
+const CampOccasions = preload("res://scripts/models/camp/camp_occasion_transactions.gd")
+const ForgeWorkshop = preload("res://scripts/models/workshop/forge_workshop.gd")
+const ShopTransactions = preload("res://scripts/models/workshop/shop_transactions.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 
 

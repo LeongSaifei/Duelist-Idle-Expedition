@@ -1,10 +1,10 @@
 extends RefCounted
 ## Inventory, displayed curios, consumables and shop offers.
-const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
-const BagShop = preload("res://scripts/models/bag_shop.gd")
+const ForgeWorkshop = preload("res://scripts/models/workshop/forge_workshop.gd")
+const BagShop = preload("res://scripts/models/workshop/bag_shop.gd")
 const Format = preload("res://scripts/services/save_format.gd")
-const Supplies = preload("res://scripts/models/expedition_supplies.gd")
-const Expedition = preload("res://scripts/models/expedition.gd")
+const Supplies = preload("res://scripts/models/expedition/expedition_supplies.gd")
+const Expedition = preload("res://scripts/models/expedition/expedition.gd")
 
 
 static func register(registry: Dictionary) -> void:

@@ -1,8 +1,8 @@
 extends RefCounted
 ## Versions 11–14 to v15, including formations, workshop, camp hub and shop.
-const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
-const CampHub = preload("res://scripts/models/camp_hub.gd")
-const BagShop = preload("res://scripts/models/bag_shop.gd")
+const ForgeWorkshop = preload("res://scripts/models/workshop/forge_workshop.gd")
+const CampHub = preload("res://scripts/models/camp/camp_hub.gd")
+const BagShop = preload("res://scripts/models/workshop/bag_shop.gd")
 
 
 static func apply(migrated: Dictionary) -> Dictionary:

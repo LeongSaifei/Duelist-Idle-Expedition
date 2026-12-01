@@ -297,12 +297,12 @@ def check_hard_red_lines() -> list[str]:
 
     # 8. Snapshot read-only purity guard
     purity_checks = [
-        ("scripts/models/camp_npcs.gd", "static func snapshot(", "ensure_state(state)"),
-        ("scripts/models/camp_hub.gd", "static func snapshot(", "ensure_state(state)"),
-        ("scripts/models/forge_workshop.gd", "static func snapshot(", "ensure_state(state)"),
-        ("scripts/models/bag_shop.gd", "static func snapshot_bag(", "ensure_inventory(st)"),
-        ("scripts/models/bag_shop.gd", "static func snapshot_shop(", "ensure_shop(st)"),
-        ("scripts/models/bag_shop.gd", "static func snapshot_shop(", "ensure_daily_offers(st"),
+        ("scripts/models/neighbors/camp_npcs.gd", "static func snapshot(", "ensure_state(state)"),
+        ("scripts/models/camp/camp_hub.gd", "static func snapshot(", "ensure_state(state)"),
+        ("scripts/models/workshop/forge_workshop.gd", "static func snapshot(", "ensure_state(state)"),
+        ("scripts/models/workshop/bag_shop.gd", "static func snapshot_bag(", "ensure_inventory(st)"),
+        ("scripts/models/workshop/bag_shop.gd", "static func snapshot_shop(", "ensure_shop(st)"),
+        ("scripts/models/workshop/bag_shop.gd", "static func snapshot_shop(", "ensure_daily_offers(st"),
     ]
     for rel, fn_sig, forbidden in purity_checks:
         p = ROOT / rel
@@ -602,7 +602,7 @@ def measure_ratchet_metrics() -> dict:
     tracked_hubs = {}
     for rel in (
         "scripts/models/game_model.gd",
-        "scripts/models/camp_calendar_model.gd",
+        "scripts/models/camp/camp_calendar_model.gd",
         "scripts/views/shared/game_view.gd",
         "scripts/views/camp/courtyard/camp_villagers.gd",
         "scripts/views/camp/camp_management.gd",

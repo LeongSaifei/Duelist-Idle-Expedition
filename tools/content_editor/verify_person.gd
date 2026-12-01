@@ -1,10 +1,10 @@
 extends SceneTree
 ## Resolve a saved entry through the same catalogs used by the game.
-const Names = preload("res://scripts/models/character_names.gd")
+const Names = preload("res://scripts/models/roster/character_names.gd")
 const Data = preload("res://scripts/models/game_data.gd")
-const Expedition = preload("res://scripts/models/expedition.gd")
-const Codex = preload("res://scripts/models/codex.gd")
-const Neighbors = preload("res://scripts/models/camp_npcs.gd")
+const Expedition = preload("res://scripts/models/expedition/expedition.gd")
+const Codex = preload("res://scripts/models/codex/codex.gd")
+const Neighbors = preload("res://scripts/models/neighbors/camp_npcs.gd")
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()

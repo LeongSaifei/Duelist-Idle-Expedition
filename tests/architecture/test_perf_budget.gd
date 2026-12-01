@@ -6,7 +6,7 @@ extends SceneTree
 const GameModel = preload("res://scripts/models/game_model.gd")
 const CampCalendar = preload("res://scripts/views/camp/atmosphere/camp_calendar.gd")
 const Terrain = preload("res://scripts/battle_core/point_circle/terrain.gd")
-const Expedition = preload("res://scripts/models/expedition.gd")
+const Expedition = preload("res://scripts/models/expedition/expedition.gd")
 const PresentationCaches = preload("res://scripts/views/shared/presentation_caches.gd")
 const BattleUnitSpecScript = preload("res://scripts/contracts/types/battle_unit_spec.gd")
 const EconomyDeltaScript = preload("res://scripts/contracts/types/economy_delta.gd")
@@ -18,7 +18,7 @@ const PolyphonicSfxPlayerScript = preload("res://scripts/views/shared/polyphonic
 const LitSpriteFactoryScript = preload("res://scripts/views/shared/lit_sprite_factory.gd")
 const ExpeditionDepartureLoaderScript = preload("res://scripts/views/expedition/formation/expedition_departure_loader.gd")
 const RewardPipelineScript = preload("res://scripts/models/reward_pipeline.gd")
-const StatMapperScript = preload("res://scripts/models/stat_mapper.gd")
+const StatMapperScript = preload("res://scripts/models/roster/stat_mapper.gd")
 const SettingsPageChromeScript = preload("res://scripts/views/shared/settings_page_chrome.gd")
 
 const SNAPSHOT_COLD_BUDGET_MS := 600

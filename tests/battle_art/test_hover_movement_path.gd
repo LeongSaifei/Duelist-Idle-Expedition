@@ -2,7 +2,7 @@ extends SceneTree
 ## 自动化回归测试：验证战前布阵态与战斗进行时，悬停我方与敌方单位均能算出真实绕障移动路径（含固定高台与射程内判定）。
 
 const Battle = preload("res://scripts/views/expedition/battle/expedition_battle.gd")
-const Expedition = preload("res://scripts/models/expedition.gd")
+const Expedition = preload("res://scripts/models/expedition/expedition.gd")
 
 var _checks := 0
 var _failures := 0

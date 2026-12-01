@@ -2,7 +2,7 @@ extends RefCounted
 ## Data-only definitions: extend these tables to add classes and regions.
 
 const Modifiers = preload("res://scripts/models/modifier_pipeline.gd")
-const ExpeditionCatalog = preload("res://scripts/models/expedition_catalog.gd")
+const ExpeditionCatalog = preload("res://scripts/models/expedition/expedition_catalog.gd")
 const SaveFormat = preload("res://scripts/services/save_format.gd")
 const Catalog = preload("res://scripts/models/gameplay_catalog.gd")
 
@@ -31,13 +31,13 @@ static var TEMPERING_GOLD_DISCOUNT_PER_LEVEL: float = _growth_values.get("temper
 static var FORGE_BONUS_DISCOUNT_CAP: float = _growth_values.get("forge_bonus_discount_cap", 0.0)
 
 ## 成长曲线通过策略对象提供，换曲线不需要改模型与界面。
-const Calendar = preload("res://scripts/models/camp_calendar_model.gd")
-const Growth = preload("res://scripts/models/growth_curve.gd")
+const Calendar = preload("res://scripts/models/camp/camp_calendar_model.gd")
+const Growth = preload("res://scripts/models/roster/growth_curve.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const CURVE_KIND := Growth.KIND_EXPONENTIAL
 
 ## 角色身份由角色表提供，职业模板维护成长和战斗参数。
-const Names = preload("res://scripts/models/character_names.gd")
+const Names = preload("res://scripts/models/roster/character_names.gd")
 static var HEROES: Array:
 	get:
 		return Catalog.table("game_balance", "heroes", Catalog.EMPTY_ARRAY)

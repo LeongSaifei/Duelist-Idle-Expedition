@@ -1,9 +1,9 @@
 extends SceneTree
 const Game=preload("res://scenes/ui/game_view.tscn")
 const Model=preload("res://scripts/models/game_model.gd")
-const Provider=preload("res://scripts/models/expedition_provider.gd")
+const Provider=preload("res://scripts/models/expedition/expedition_provider.gd")
 const Controller=preload("res://scripts/controllers/expedition_controller.gd")
-const Expedition=preload("res://scripts/models/expedition.gd")
+const Expedition=preload("res://scripts/models/expedition/expedition.gd")
 var checks:=0
 var failures:=0
 func check(value: bool,message: String) -> void:

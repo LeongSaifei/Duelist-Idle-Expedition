@@ -91,7 +91,7 @@ def tables(root, terms, read_text=None):
         ("`-1`（未编入）", "—", f"**{terms['RESERVE_LABEL']}** / **{terms['RESERVE_SEAT']}**", "—"),
     ])
 
-    thresholds = gd_literals(source("scripts/models/camp_npcs.gd"))["BOND_THRESHOLDS"]
+    thresholds = gd_literals(source("scripts/models/neighbors/camp_npcs.gd"))["BOND_THRESHOLDS"]
     titles = runtime["buckets"]["BOND_TITLES"]
     if len(titles) != len(thresholds):
         raise ValueError("情谊称号与等级门槛数量不一致")

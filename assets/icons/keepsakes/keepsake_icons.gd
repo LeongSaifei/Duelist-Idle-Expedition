@@ -3,7 +3,7 @@ extends RefCounted
 ## 覆盖全部 36 位满级邻里专属信物（14 种和风器物轮廓 × 角色专属矿彩/锦缎色板）。
 
 const PixelPainter = preload("res://scripts/views/shared/pixel_painter.gd")
-const Keepsakes = preload("res://scripts/models/camp_npc_keepsakes.gd")
+const Keepsakes = preload("res://scripts/models/neighbors/camp_npc_keepsakes.gd")
 
 const INK := Color("241811")
 const WOOD_DK := Color("472f1e")

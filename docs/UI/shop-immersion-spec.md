@@ -98,7 +98,7 @@
 
 ### 1. 模块职责划分（严格 MVC）
 
-- **业务规则与只读快照**：`scripts/models/bag_shop.gd`、`scripts/models/shop_transactions.gd`（报价、库存与成交均在模型层完成，视图只消费只读快照并发信号）。
+- **业务规则与只读快照**：`scripts/models/workshop/bag_shop.gd`、`scripts/models/workshop/shop_transactions.gd`（报价、库存与成交均在模型层完成，视图只消费只读快照并发信号）。
 - **页面编排壳**：`scripts/views/shop_bag/shop_page.gd`（对接 `CampPage` 与 `GameView`，统筹全景舞台、特写案台与铃子小茶托）。
 - **全景舞台**：`scripts/views/shop_bag/shop_stage.gd`（560×350 室内画卷、镜头推近插值、昼夜窗景与全景热点）。
 - **特写交互物理层**：`scripts/views/shop_bag/shop_closeup_stage.gd`（输入路由、双轨拖拽、弹簧物理、便签状态与着色器参数同步）。

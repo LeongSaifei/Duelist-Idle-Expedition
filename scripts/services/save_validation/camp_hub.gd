@@ -1,6 +1,6 @@
 extends RefCounted
 ## Caravan purchases and seasonal camp rituals.
-const CampHub = preload("res://scripts/models/camp_hub.gd")
+const CampHub = preload("res://scripts/models/camp/camp_hub.gd")
 const Format = preload("res://scripts/services/save_format.gd")
 
 

@@ -2,9 +2,9 @@ extends SceneTree
 ## Native pointer coverage for the actual preparation flow, without a save file.
 const Game=preload("res://scenes/ui/game_view.tscn")
 const Model=preload("res://scripts/models/game_model.gd")
-const Provider=preload("res://scripts/models/expedition_provider.gd")
+const Provider=preload("res://scripts/models/expedition/expedition_provider.gd")
 const Controller=preload("res://scripts/controllers/expedition_controller.gd")
-const Expedition=preload("res://scripts/models/expedition.gd")
+const Expedition=preload("res://scripts/models/expedition/expedition.gd")
 var checks:=0
 var failures:=0
 var input_name:="keyboard" if DisplayServer.get_name()=="headless" else "native_mouse"

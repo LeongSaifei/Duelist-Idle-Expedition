@@ -6,7 +6,7 @@
 营地 NPC 系统采用 **「桌面活态生态 × 全建筑漫游 × 36 位具名邻里情谊与信物」** 一体化架构，所有跨层常量、动作协议与快照校验统一收口于契约真相源 [`scripts/contracts/camp_npc_contract.gd`](../../scripts/contracts/camp_npc_contract.gd)：
 
 1. **桌面活态小人表现层（`scripts/views/camp/courtyard/camp_villagers.gd`）**：在桌面营地条（`CampDock`）运行像素城镇生态，覆盖男女老少四类人群、16 种服饰与四季/天气/风力/气温/昼夜/节庆/天象行为响应，与 36 位具名邻里 1:1 映射，并支持无遮挡悬停微回应与点击寻人。
-2. **具名邻里、小物、情缘与节日玩法层（`scripts/models/camp_npcs.gd`、`camp_npc_roster_ext.gd`、`camp_npc_keepsakes.gd`、`camp_npc_trinkets.gd`、`camp_npc_romance.gd`、`camp_npc_festivals.gd`）**：围绕 **36 位**有名有姓的营地邻里与村落宠物（5 档营地阶梯解锁 `Lv.1 [20] → Lv.6 [+4] → Lv.12 [+4] → Lv.21 [+4] → Lv.30 [+4]`），提供情谊等级（Lv 0–Lv 5）、每日茶兴（默认 6 盏，可借信物升至 8 盏）、20 项互动动作（含全 36 人专属「结伴同游」与 12 大节庆 0 茶兴专属互动）、22 对活态社交与双人茶话评理（覆盖全 36 人）、四大派系 Lv 3 差异化常驻赋能、每日择一送行御守、**54 件闲趣小物与节庆限定物品**（36 签名 + 6 可陈设稀有珍品 + 12 节庆限定）、21 位适龄邻里情缘约会与和风祝言成婚、**36 件 Lv 5 满级亲赠挚友信物**（收录常驻光环 + 最多 3 件随身佩带特技）、全 9 处建筑场所（含锻造坊与商铺专属驻场交互）零分身漫游与三进实景障子茶亭、双段迎新入场演出及图鉴 **「邻里卷」**（36 条完整收录）。
+2. **具名邻里、小物、情缘与节日玩法层（`scripts/models/neighbors/camp_npcs.gd`、`camp_npc_roster_ext.gd`、`camp_npc_keepsakes.gd`、`camp_npc_trinkets.gd`、`camp_npc_romance.gd`、`camp_npc_festivals.gd`）**：围绕 **36 位**有名有姓的营地邻里与村落宠物（5 档营地阶梯解锁 `Lv.1 [20] → Lv.6 [+4] → Lv.12 [+4] → Lv.21 [+4] → Lv.30 [+4]`），提供情谊等级（Lv 0–Lv 5）、每日茶兴（默认 6 盏，可借信物升至 8 盏）、20 项互动动作（含全 36 人专属「结伴同游」与 12 大节庆 0 茶兴专属互动）、22 对活态社交与双人茶话评理（覆盖全 36 人）、四大派系 Lv 3 差异化常驻赋能、每日择一送行御守、**54 件闲趣小物与节庆限定物品**（36 签名 + 6 可陈设稀有珍品 + 12 节庆限定）、21 位适龄邻里情缘约会与和风祝言成婚、**36 件 Lv 5 满级亲赠挚友信物**（收录常驻光环 + 最多 3 件随身佩带特技）、全 9 处建筑场所（含锻造坊与商铺专属驻场交互）零分身漫游与三进实景障子茶亭、双段迎新入场演出及图鉴 **「邻里卷」**（36 条完整收录）。
 
 ---
 
@@ -41,12 +41,12 @@ flowchart LR
 | 层级 | 文件路径 | 职责 |
 | --- | --- | --- |
 | 契约 | `scripts/contracts/camp_npc_contract.gd` | 唯一契约真相源：动作 ID、20 动词（含 `stroll / festival / date / marry / divorce / spouse_gift`）、9 场所（含 `forge / shop`）、3 进茶亭、19 件实体器物枚举、payload 拼装器及 `validate_snapshot()` 校验器 |
-| 模型 | `scripts/models/camp_npcs.gd`、`scripts/models/camp_npc_roster_ext.gd` | 36 位具名 NPC 与宠物静态目录（精炼和风短句对白与个性化按钮短称）、5 档阶梯解锁、四时辰作息与零跨场景分身调度、夜间安眠/叫醒、22 对社交关系与双人评理（覆盖全 36 人）、4 派系 Lv 3 赋能、4 系送行御守、12 节庆与 17 天气/5 天象绘马、统一行囊送礼排序（`owned_bag_gifts`）、逐档迎新队列追踪 |
-| 模型 | `scripts/models/camp_npc_keepsakes.gd`、`camp_npc_trinkets.gd`、`camp_npc_romance.gd`、`camp_npc_festivals.gd` | 36 件 Lv 5 挚友信物双层加成；54 件闲趣小物与节庆限定物品掉落/转赠/铃子点评（接入 `CacheRegistry`）；21 位适龄邻里心动约会、成婚祝言与三派伴侣双人羁绊；12 大节庆 0 茶兴专属互动（名称实时读自 `Glossary.OCCASIONS`）与全 36 位邻里「结伴同游」库 |
-| 模型 | `scripts/models/camp_npc_lines.gd` | 情谊三档问候 + 复聊轻逗（36 × 5 句）与营中大事派系贺词（4 × 4 句），全部 ≤16 字、零括号旁白 |
-| 互动执行 | `scripts/models/actions/npc_actions.gd`、`scripts/models/neighbor_interaction.gd` | 动作层校验 `npc_interact`，通过后分别处理围炉煮茶（含节庆茶宴升级）、双人评理或单人互动（含同游、节庆、约会、成婚、解缘、伴侣手作）。单人互动在回写情谊、心动、小物与图鉴后通知界面刷新 |
-| 模型 | `scripts/models/game_model.gd`、`scripts/models/bag_shop.gd`、`scripts/models/bag_item_use.gd`、`scripts/models/shop_transactions.gd` | 处理茶兴、资材、信物佩卸、小物转赠与一键留一寄售（`shop_sell_trinkets_all`），将派系、御守、信物、床之间共鸣与伴侣羁绊接入营产、强化、远征、沙漏与商铺 |
-| 模型/存档 | `scripts/models/codex.gd`、`scripts/models/achievements.gd`、`scripts/services/save_validation/neighbors.gd` | 图鉴「邻里卷」36 条收录与 5 档里程碑；4 项邻里成就；`npc_bonds`（含 `keepsakes`、`equipped_keepsakes`、`dilemmas_done`、`seen_pairs`、`charm_npc_id`、`welcomed_tiers`、`spouse_id`、`married_day`、`divorce_day`、`festival_item_day` 及单人 `romance / date_day / spouse_gift_day / stroll_day / festival_day / festival_last / trinkets_given`）白名单防篡改校验与旧档平滑迁移 |
+| 模型 | `scripts/models/neighbors/camp_npcs.gd`、`scripts/models/neighbors/camp_npc_roster_ext.gd` | 36 位具名 NPC 与宠物静态目录（精炼和风短句对白与个性化按钮短称）、5 档阶梯解锁、四时辰作息与零跨场景分身调度、夜间安眠/叫醒、22 对社交关系与双人评理（覆盖全 36 人）、4 派系 Lv 3 赋能、4 系送行御守、12 节庆与 17 天气/5 天象绘马、统一行囊送礼排序（`owned_bag_gifts`）、逐档迎新队列追踪 |
+| 模型 | `scripts/models/neighbors/camp_npc_keepsakes.gd`、`camp_npc_trinkets.gd`、`camp_npc_romance.gd`、`camp_npc_festivals.gd` | 36 件 Lv 5 挚友信物双层加成；54 件闲趣小物与节庆限定物品掉落/转赠/铃子点评（接入 `CacheRegistry`）；21 位适龄邻里心动约会、成婚祝言与三派伴侣双人羁绊；12 大节庆 0 茶兴专属互动（名称实时读自 `Glossary.OCCASIONS`）与全 36 位邻里「结伴同游」库 |
+| 模型 | `scripts/models/neighbors/camp_npc_lines.gd` | 情谊三档问候 + 复聊轻逗（36 × 5 句）与营中大事派系贺词（4 × 4 句），全部 ≤16 字、零括号旁白 |
+| 互动执行 | `scripts/models/actions/npc_actions.gd`、`scripts/models/neighbors/neighbor_interaction.gd` | 动作层校验 `npc_interact`，通过后分别处理围炉煮茶（含节庆茶宴升级）、双人评理或单人互动（含同游、节庆、约会、成婚、解缘、伴侣手作）。单人互动在回写情谊、心动、小物与图鉴后通知界面刷新 |
+| 模型 | `scripts/models/game_model.gd`、`scripts/models/workshop/bag_shop.gd`、`scripts/models/workshop/bag_item_use.gd`、`scripts/models/workshop/shop_transactions.gd` | 处理茶兴、资材、信物佩卸、小物转赠与一键留一寄售（`shop_sell_trinkets_all`），将派系、御守、信物、床之间共鸣与伴侣羁绊接入营产、强化、远征、沙漏与商铺 |
+| 模型/存档 | `scripts/models/codex/codex.gd`、`scripts/models/achievements.gd`、`scripts/services/save_validation/neighbors.gd` | 图鉴「邻里卷」36 条收录与 5 档里程碑；4 项邻里成就；`npc_bonds`（含 `keepsakes`、`equipped_keepsakes`、`dilemmas_done`、`seen_pairs`、`charm_npc_id`、`welcomed_tiers`、`spouse_id`、`married_day`、`divorce_day`、`festival_item_day` 及单人 `romance / date_day / spouse_gift_day / stroll_day / festival_day / festival_last / trinkets_given`）白名单防篡改校验与旧档平滑迁移 |
 | 视图（像素画与器物） | `scripts/views/camp/neighbors/camp_npc_sprites.gd`、`camp_npc_portrait.gd`、`camp_tea_artifacts.gd`、`camp_tea_artifact_btn.gd`、`assets/icons/keepsakes/keepsake_icons.gd`、`assets/icons/items/trinket_icons.gd` | 36 位 `28×36`（猫犬 `28×26`）四态立绘 + 12 节庆头饰；19 件非矩形物理器物（含动态着色 `festival_lantern`、`stroll_parasol`、`romance_fan`、`red_knot`、`spouse_box`）与代价签绘制；36 枚挚友信物 + 55 枚小物/节庆物品/同心结 `32×32` 像素图标（均经 `assets/icons/*/provider.json` 正式登记） |
 | 视图（交互与演出） | `scripts/views/camp/neighbors/camp_npc_quick_menu.gd`、`camp_npc_dilemma_tray.gd`、`camp_npc_date_tray.gd`、`camp_wedding_ceremony.gd`、`camp_welcome_ceremony.gd` | 全建筑就地悬浮小茶托（含节庆提灯与送礼小物）、双人茶话轻抉择托盘、三选一约会折帖、营地祝言成婚演出与本阵升级非阻塞迎新演出 |
 | 视图（三进茶亭与全场景） | `scripts/views/camp/neighbors/camp_neighbors_art.gd`、`camp_neighbors_stage.gd`、`camp_neighbor_dossier.gd`、`camp_npc_panel.gd`、`camp_courtyard_neighbors.gd`、`camp_venue_neighbors.gd`、`camp_villagers.gd` | 三进专属 `560×350` 茶亭画卷 + 线性实景障子拉门（凹刻青铜引手、悬停微开与 0.25s 合拉转场）、底部素面漆木茶案器物台、全 6 处建筑实时漫游邻里与桌面小人映射 |
@@ -258,7 +258,7 @@ flowchart LR
 
 ### 6.3 营历生辰日、12 位核心邻里三幕小传与活人记忆（NPC 6.0）
 
-- **数据外置与模块拆分**：36 位邻里生辰日、12 位核心邻里三幕个人小传、活人记忆、21 套约会/祝言/伴侣密语、12 大节庆与 36 处同游文案统一外置至 `data/camp_npc_stories.json`（接入 `GameplayCatalog`、`gameplay_schema.json` 与 `check_glossary.py`）；按钮动作目录拆分至 `scripts/models/camp_npc_ui_catalog.gd`，生辰/小传/记忆引擎收口于 `scripts/models/camp_npc_stories.gd`。
+- **数据外置与模块拆分**：36 位邻里生辰日、12 位核心邻里三幕个人小传、活人记忆、21 套约会/祝言/伴侣密语、12 大节庆与 36 处同游文案统一外置至 `data/camp_npc_stories.json`（接入 `GameplayCatalog`、`gameplay_schema.json` 与 `check_glossary.py`）；按钮动作目录拆分至 `scripts/models/neighbors/camp_npc_ui_catalog.gd`，生辰/小传/记忆引擎收口于 `scripts/models/neighbors/camp_npc_stories.gd`。
 - **36 位邻里营历生辰日（四季各 9 位，严避 8 大固定节假日）**：
   - 接入黄历页（`AlmanacPage` 日格樱瓣微标与选中日生辰摘录）、悬浮提醒（`FloatingReminders` 优先提示 `今日 <名> 生辰`）与全场所场景微标；当日享 0 茶兴 `birthday` 专属贺喜（必得专属签名小物与贺金）及赠礼额外暖意。
 - **12 位核心邻里三幕个人羁绊小传**：

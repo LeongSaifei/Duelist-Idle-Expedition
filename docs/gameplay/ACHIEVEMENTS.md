@@ -14,7 +14,7 @@
 
 ## 判定口径
 
-每次状态刷新全量重算（`Achievements.evaluate()` / `Achievements.build_snapshot()`），不做易漏接的事件订阅；展示进度截断至 `min(progress, goal)`。天气、节假日与特殊事件计数通过纯模型层 `scripts/models/camp_calendar_model.gd` 做确定性缓存与单次遍历复用，零 `scripts/views/` 依赖。
+每次状态刷新全量重算（`Achievements.evaluate()` / `Achievements.build_snapshot()`），不做易漏接的事件订阅；展示进度截断至 `min(progress, goal)`。天气、节假日与特殊事件计数通过纯模型层 `scripts/models/camp/camp_calendar_model.gd` 做确定性缓存与单次遍历复用，零 `scripts/views/` 依赖。
 
 | `kind` | 口径 | 代表成就 |
 | --- | --- | --- |

@@ -3,7 +3,7 @@ extends RefCounted
 ## 覆盖全部 42 件邻里闲趣小物、12 件节日专属物品与「同心红线结」（共 55 枚），经 assets/icons/items/provider.json 统一登记。
 
 const PixelPainter = preload("res://scripts/views/shared/pixel_painter.gd")
-const BagShop = preload("res://scripts/models/bag_shop.gd")
+const BagShop = preload("res://scripts/models/workshop/bag_shop.gd")
 
 const INK := Color("241811")
 const WOOD_DK := Color("472f1e")

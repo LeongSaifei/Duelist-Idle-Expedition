@@ -1,7 +1,7 @@
 extends SceneTree
 ## Extract the current stamp art or pack editable PNGs into the atlas and its resource table.
 
-const Catalog = preload("res://scripts/models/codex_almanac_catalog.gd")
+const Catalog = preload("res://scripts/models/codex/codex_almanac_catalog.gd")
 
 const ATLAS_PATH := "res://assets/icons/almanac/stamps.png"
 const TABLE_PATH := "res://assets/icons/almanac/stamps.tres"

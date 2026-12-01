@@ -18,7 +18,7 @@
   },
   "core_hubs_max_lines": {
     "scripts/models/game_model.gd": 610,
-    "scripts/models/camp_calendar_model.gd": 1309,
+    "scripts/models/camp/camp_calendar_model.gd": 1309,
     "scripts/views/shared/game_view.gd": 1899,
     "scripts/views/camp/courtyard/camp_villagers.gd": 1555,
     "scripts/views/camp/camp_management.gd": 1855,
@@ -26,7 +26,6 @@
     "scripts/views/shop_bag/bag_page.gd": 1352
   },
   "code_dir_max_files": {
-    "scripts/models": 57,
     "scripts/views/shared": 73
   },
   "views_stylebox_flat_new_max": 0,

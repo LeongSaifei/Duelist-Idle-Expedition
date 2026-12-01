@@ -8,7 +8,7 @@ func _initialize() -> void:
 		for role in JSON.parse_string(FileAccess.get_file_as_string(ROOT + "gallery_catalog.json")).roles:
 			_existing[str(role.id)] = role
 	var roles: Array = []
-	for id: String in preload("res://scripts/models/character_names.gd").records:
+	for id: String in preload("res://scripts/models/roster/character_names.gd").records:
 		_scan(ROOT + id.get_slice("/", 0) + "/" + id.get_file(), roles, id)
 	roles.sort_custom(func(a, b): return a.id < b.id)
 	var character_count := 0
@@ -62,7 +62,7 @@ func _scan(path: String, roles: Array, id: String) -> void:
 		for key in ["logical_body_height", "logical_canvas", "logical_pivot"]:
 			if _existing.get(id, {}).has(key):
 				role[key] = _existing[id][key]
-		if not preload("res://scripts/models/character_names.gd").records.has(id):
+		if not preload("res://scripts/models/roster/character_names.gd").records.has(id):
 			role["parent_id"] = id.get_base_dir()
 		for action in frames.get_animation_names():
 			if frames.get_frame_count(action) == 0:

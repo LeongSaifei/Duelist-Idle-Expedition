@@ -1,7 +1,7 @@
 @tool
 extends RefCounted
 
-const Calendar = preload("res://scripts/models/camp_calendar_model.gd")
+const Calendar = preload("res://scripts/models/camp/camp_calendar_model.gd")
 const PixelPainter = preload("res://scripts/views/shared/pixel_painter.gd")
 
 static var _cache := {}

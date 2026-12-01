@@ -1,7 +1,7 @@
 extends RefCounted
 ## Workshop items, owners, doctrines, oils and statistics.
 const Data = preload("res://scripts/models/game_data.gd")
-const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
+const ForgeWorkshop = preload("res://scripts/models/workshop/forge_workshop.gd")
 const Format = preload("res://scripts/services/save_format.gd")
 
 

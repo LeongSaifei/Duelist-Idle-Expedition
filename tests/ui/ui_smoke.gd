@@ -1,7 +1,7 @@
 extends RefCounted
 ## Real scene/input checks using isolated saves. No player progress is loaded.
 const Data = preload("res://scripts/models/game_data.gd")
-const Expedition = preload("res://scripts/models/expedition.gd")
+const Expedition = preload("res://scripts/models/expedition/expedition.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 var app: Control
 var ui: Control

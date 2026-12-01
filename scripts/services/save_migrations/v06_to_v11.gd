@@ -1,9 +1,9 @@
 extends RefCounted
 ## Versions 6–10 to v11, including the parallel roster, clock and codex.
-const CampTime = preload("res://scripts/models/camp_time.gd")
+const CampTime = preload("res://scripts/models/camp/camp_time.gd")
 const Data = preload("res://scripts/models/game_data.gd")
-const Codex = preload("res://scripts/models/codex.gd")
-const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+const Codex = preload("res://scripts/models/codex/codex.gd")
+const CampNpcs = preload("res://scripts/models/neighbors/camp_npcs.gd")
 const Format = preload("res://scripts/services/save_format.gd")
 
 

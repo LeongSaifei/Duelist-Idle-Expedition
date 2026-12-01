@@ -3,9 +3,9 @@ extends SceneTree
 const Catalog = preload("res://scripts/models/gameplay_catalog.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const Achievements = preload("res://scripts/models/achievements.gd")
-const Codex = preload("res://scripts/models/codex.gd")
-const Items = preload("res://scripts/models/codex_item_catalog.gd")
-const Almanac = preload("res://scripts/models/codex_almanac_catalog.gd")
+const Codex = preload("res://scripts/models/codex/codex.gd")
+const Items = preload("res://scripts/models/codex/codex_item_catalog.gd")
+const Almanac = preload("res://scripts/models/codex/codex_almanac_catalog.gd")
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()

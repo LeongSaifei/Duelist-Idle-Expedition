@@ -2,10 +2,10 @@ class_name CampNpcCatalogView
 extends RefCounted
 ## Read-only contract facade for view scripts needing neighbor/NPC catalog metadata,
 ## schedules, bond titles, story helpers, and gift/action previews without importing
-## mutable model modules (scripts/models/camp_npcs.gd or camp_npc_stories.gd) directly.
+## mutable model modules (scripts/models/neighbors/camp_npcs.gd or camp_npc_stories.gd) directly.
 
-const _CampNpcs = preload("res://scripts/models/camp_npcs.gd")
-const _CampNpcStories = preload("res://scripts/models/camp_npc_stories.gd")
+const _CampNpcs = preload("res://scripts/models/neighbors/camp_npcs.gd")
+const _CampNpcStories = preload("res://scripts/models/neighbors/camp_npc_stories.gd")
 
 static var NPCS: Array = _CampNpcs.NPCS
 const UNLOCK_TIERS := _CampNpcs.UNLOCK_TIERS

@@ -2,9 +2,9 @@ extends RefCounted
 ## Unit tests for CampForage pure model, EconomyLedger forage channel, and SaveValidation tamper checks.
 
 const Model = preload("res://scripts/models/game_model.gd")
-const CampForage = preload("res://scripts/models/camp_forage.gd")
-const BagShop = preload("res://scripts/models/bag_shop.gd")
-const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+const CampForage = preload("res://scripts/models/camp/camp_forage.gd")
+const BagShop = preload("res://scripts/models/workshop/bag_shop.gd")
+const CampNpcs = preload("res://scripts/models/neighbors/camp_npcs.gd")
 const ForageValidator = preload("res://scripts/services/save_validation/camp_forage.gd")
 
 

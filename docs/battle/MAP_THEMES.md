@@ -151,7 +151,7 @@
 
 ### 布局从文件到战场
 
-正式远征由已载入的关卡记录取得 `board` 和 `art`。布局库经 `Config.normalize_map` 校验尺寸、格子编码与通路。`Expedition.map_of` 复制源布局，再应用本关的美术配置。共用布局的关卡可独立选择方案和光照。 [正式远征入口](../../scripts/models/expedition.gd) · [内核地图读取](../../scripts/battle_core/point_circle/config.gd)
+正式远征由已载入的关卡记录取得 `board` 和 `art`。布局库经 `Config.normalize_map` 校验尺寸、格子编码与通路。`Expedition.map_of` 复制源布局，再应用本关的美术配置。共用布局的关卡可独立选择方案和光照。 [正式远征入口](../../scripts/models/expedition/expedition.gd) · [内核地图读取](../../scripts/battle_core/point_circle/config.gd)
 
 | 布局字段 | 读取方式 | 对战场的影响 |
 | --- | --- | --- |

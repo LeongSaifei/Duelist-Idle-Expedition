@@ -1,6 +1,6 @@
 extends RefCounted
 ## Neighbor bonds, interactions and keepsake state.
-const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+const CampNpcs = preload("res://scripts/models/neighbors/camp_npcs.gd")
 const Format = preload("res://scripts/services/save_format.gd")
 
 

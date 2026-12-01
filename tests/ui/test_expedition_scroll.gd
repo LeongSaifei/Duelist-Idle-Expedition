@@ -3,8 +3,8 @@ extends SceneTree
 const Map=preload("res://scripts/views/expedition/world/expedition_map.gd")
 const UI=preload("res://scripts/views/shared/ui_theme.gd")
 const Model=preload("res://scripts/models/game_model.gd")
-const Provider=preload("res://scripts/models/expedition_provider.gd")
-const Expedition=preload("res://scripts/models/expedition.gd")
+const Provider=preload("res://scripts/models/expedition/expedition_provider.gd")
+const Expedition=preload("res://scripts/models/expedition/expedition.gd")
 var checks:=0
 var failures:=0
 var native:=DisplayServer.get_name()!="headless"

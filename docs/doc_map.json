@@ -38,7 +38,7 @@
     },
     {
       "id": "camp_management_and_dock",
-      "paths": ["scripts/views/camp/camp_management*.gd", "scripts/views/camp/camp_dock*.gd", "scripts/views/camp/camp_overview*.gd", "scripts/views/camp/camp_estate*.gd", "scripts/models/camp_hub.gd", "scenes/ui/pages/camp_page.tscn", "scenes/camp/**"],
+      "paths": ["scripts/views/camp/camp_management*.gd", "scripts/views/camp/camp_dock*.gd", "scripts/views/camp/camp_overview*.gd", "scripts/views/camp/camp_estate*.gd", "scripts/models/camp/camp_hub.gd", "scenes/ui/pages/camp_page.tscn", "scenes/camp/**"],
       "docs": ["docs/UI/camp-headquarters.md"]
     },
     {
@@ -68,7 +68,7 @@
     },
     {
       "id": "residence_and_roster",
-      "paths": ["scripts/views/residence/**", "scripts/contracts/residence_contract.gd", "scripts/models/party_roster_rules.gd", "scripts/models/member_growth.gd", "scripts/models/recruitment.gd", "scenes/ui/pages/residence_page.tscn", "scenes/ui/pages/roster_page.tscn"],
+      "paths": ["scripts/views/residence/**", "scripts/contracts/residence_contract.gd", "scripts/models/roster/party_roster_rules.gd", "scripts/models/roster/member_growth.gd", "scripts/models/roster/recruitment.gd", "scenes/ui/pages/residence_page.tscn", "scenes/ui/pages/roster_page.tscn"],
       "docs": ["docs/UI/roster-preparation.md", "docs/gameplay/GROWTH_RULES.md"]
     },
     {

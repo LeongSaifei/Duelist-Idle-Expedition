@@ -2,8 +2,8 @@ extends SceneTree
 
 const Battle := preload("res://scripts/views/expedition/battle/expedition_battle.gd")
 const Examples := preload("res://scripts/battle_art/board_art_examples.gd")
-const Expedition := preload("res://scripts/models/expedition.gd")
-const Names := preload("res://scripts/models/character_names.gd")
+const Expedition := preload("res://scripts/models/expedition/expedition.gd")
+const Names := preload("res://scripts/models/roster/character_names.gd")
 const Art := preload("res://scripts/battle_art/projectile_art.gd")
 
 var failures := 0

@@ -4,8 +4,8 @@ extends RefCounted
 
 const Model = preload("res://scripts/models/game_model.gd")
 const Data = preload("res://scripts/models/game_data.gd")
-const BagShop = preload("res://scripts/models/bag_shop.gd")
-const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+const BagShop = preload("res://scripts/models/workshop/bag_shop.gd")
+const CampNpcs = preload("res://scripts/models/neighbors/camp_npcs.gd")
 const SaveStore = preload("res://scripts/services/save_store.gd")
 
 
@@ -269,7 +269,7 @@ func run(check: Callable) -> void:
 	m_new.state.wood = 200
 	for mk: String in ["iron", "hide", "dust", "ash", "amber"]:
 		m_new.state.materials[mk] = 100
-	var ForgeW = preload("res://scripts/models/forge_workshop.gd")
+	var ForgeW = preload("res://scripts/models/workshop/forge_workshop.gd")
 	var base_ins_cost := ForgeW.inscription_cost(m_new.state, "ironwall", 1)
 	BagShop.add_item(m_new.state, "temper_sand", 4)
 	check.call(bool(m_new.execute("bag_use", "temper_sand").ok) and int(m_new.state.inventory.charms.temper_ready) == 1,
@@ -433,7 +433,7 @@ func _test_trinket_regift_tags(check: Callable) -> void:
 
 func _test_weather_items_and_linkages(check: Callable) -> void:
 	var FloatingReminders = preload("res://scripts/contracts/floating_reminders.gd")
-	var ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
+	var ForgeWorkshop = preload("res://scripts/models/workshop/forge_workshop.gd")
 	# 1. Weather prayer sync & gameplay_at cache invalidation
 	var m := Model.new()
 	m.state.camp = 10

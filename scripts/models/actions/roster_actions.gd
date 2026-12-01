@@ -4,8 +4,8 @@ extends RefCounted
 
 const Data = preload("res://scripts/models/game_data.gd")
 
-const Recruitment = preload("res://scripts/models/recruitment.gd")
-const MemberGrowth = preload("res://scripts/models/member_growth.gd")
+const Recruitment = preload("res://scripts/models/roster/recruitment.gd")
+const MemberGrowth = preload("res://scripts/models/roster/member_growth.gd")
 
 const DOMAIN := &"roster"
 const ACTIONS: Array[String] = [

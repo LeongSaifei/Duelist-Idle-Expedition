@@ -1,7 +1,7 @@
 extends RefCounted
 ## 营地战斗单位与行动顺序。每步先结算友方行动，再由存活的敌人还击。
 const Data = preload("res://scripts/models/game_data.gd")
-const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+const CampNpcs = preload("res://scripts/models/neighbors/camp_npcs.gd")
 
 enum Outcome { ONGOING, WON, LOST }
 

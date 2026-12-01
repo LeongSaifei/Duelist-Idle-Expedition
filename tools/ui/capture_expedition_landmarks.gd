@@ -2,9 +2,9 @@ extends SceneTree
 ## Native shader frames and live map UI; isolated in-memory progress, no save I/O.
 const Game=preload("res://scenes/ui/game_view.tscn")
 const Model=preload("res://scripts/models/game_model.gd")
-const Provider=preload("res://scripts/models/expedition_provider.gd")
+const Provider=preload("res://scripts/models/expedition/expedition_provider.gd")
 const Controller=preload("res://scripts/controllers/expedition_controller.gd")
-const Expedition=preload("res://scripts/models/expedition.gd")
+const Expedition=preload("res://scripts/models/expedition/expedition.gd")
 const OUT="res://.local/artifacts/expedition-landmarks/"
 func _initialize() -> void:run.call_deferred()
 func settle(count: int=5) -> void:

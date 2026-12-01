@@ -1,7 +1,7 @@
 extends RefCounted
 ## Codex entries and milestone claims.
-const Codex = preload("res://scripts/models/codex.gd")
-const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+const Codex = preload("res://scripts/models/codex/codex.gd")
+const CampNpcs = preload("res://scripts/models/neighbors/camp_npcs.gd")
 const Format = preload("res://scripts/services/save_format.gd")
 
 

@@ -1,7 +1,7 @@
 extends RefCounted
 ## Camp dates, elapsed time and daily production history.
-const DailyProductionLog = preload("res://scripts/models/daily_production_log.gd")
-const CampTime = preload("res://scripts/models/camp_time.gd")
+const DailyProductionLog = preload("res://scripts/models/camp/daily_production_log.gd")
+const CampTime = preload("res://scripts/models/camp/camp_time.gd")
 const Data = preload("res://scripts/models/game_data.gd")
 const Format = preload("res://scripts/services/save_format.gd")
 

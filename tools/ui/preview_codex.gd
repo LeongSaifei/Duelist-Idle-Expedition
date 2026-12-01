@@ -2,9 +2,9 @@ extends SceneTree
 ## 图鉴 3.0「博物标本木匣 × 贴裱图版」原生 1120×700 实窗截图巡检脚本（隔离内存模型，绝不读写玩家存档）。
 const Game = preload("res://scenes/ui/game_view.tscn")
 const Model = preload("res://scripts/models/game_model.gd")
-const Provider = preload("res://scripts/models/expedition_provider.gd")
+const Provider = preload("res://scripts/models/expedition/expedition_provider.gd")
 const Controller = preload("res://scripts/controllers/expedition_controller.gd")
-const Expedition = preload("res://scripts/models/expedition.gd")
+const Expedition = preload("res://scripts/models/expedition/expedition.gd")
 
 const OUT_DIR := "res://.local/artifacts/codex-preview"
 

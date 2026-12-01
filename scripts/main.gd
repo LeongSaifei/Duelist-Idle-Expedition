@@ -9,7 +9,7 @@ const CacheRegistry = preload("res://scripts/services/cache_registry.gd")
 const GameView = preload("res://scripts/views/shared/game_view.gd")
 const GameController = preload("res://scripts/controllers/game_controller.gd")
 const ExpeditionController = preload("res://scripts/controllers/expedition_controller.gd")
-const ExpeditionProvider = preload("res://scripts/models/expedition_provider.gd")
+const ExpeditionProvider = preload("res://scripts/models/expedition/expedition_provider.gd")
 const Data = preload("res://scripts/models/game_data.gd")
 @onready var view: GameView = $GameView
 var services: AppServices

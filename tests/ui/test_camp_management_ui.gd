@@ -51,7 +51,7 @@ func run() -> void:
  DirAccess.make_dir_recursive_absolute(captures)
  var game:=Game.instantiate();root.add_child(game)
  var model:=Model.new()
- preload("res://scripts/models/bag_shop.gd").add_item(model.state, "recruit_invite", 2)
+ preload("res://scripts/models/workshop/bag_shop.gd").add_item(model.state, "recruit_invite", 2)
  model.state.gold=10000;model.recruit("rogue")
  model.state.gold=45;model.state.wood=4600;model.state.materials.iron=0
  var intents: Array=[]
@@ -650,7 +650,7 @@ func run() -> void:
  open_slot_model.state.gold = 10
  open_slot_model.state.wood = 5
  open_slot_model.state.metals = 2
- var osuzu_ks_id := String(preload("res://scripts/models/camp_npcs.gd").Keepsakes.keepsake_of_npc("innkeeper_osuzu").get("id", ""))
+ var osuzu_ks_id := String(preload("res://scripts/models/neighbors/camp_npcs.gd").Keepsakes.keepsake_of_npc("innkeeper_osuzu").get("id", ""))
  open_slot_model.state.npc_bonds["spouse_id"] = "innkeeper_osuzu"
  open_slot_model.state.npc_bonds["keepsakes"] = [osuzu_ks_id] if not osuzu_ks_id.is_empty() else []
  open_slot_model.state.npc_bonds["equipped_keepsakes"] = []
@@ -694,7 +694,7 @@ func run() -> void:
  var cand_id2 := String(page.teahouse_stage.candidates[0].id)
  page.select_candidate(cand_id2, false);await process_frame
  var cand_vid := String(open_slot_model.hero_of(cand_id2).get("visual_id", ""))
- var expected_skill := String(preload("res://scripts/models/character_names.gd").profiles().get(cand_vid, {}).get("skill_name", ""))
+ var expected_skill := String(preload("res://scripts/models/roster/character_names.gd").profiles().get(cand_vid, {}).get("skill_name", ""))
  check(expected_skill.is_empty() or page.recruit_dossier._role_label.text.contains(expected_skill),"Recruit dossier displays hero signature skill name inline in subtitle")
  page.open_drawer("neighbors",true);await settle()
  var att_list: Array[String] = page.neighbors_panel.attention_neighbor_ids()

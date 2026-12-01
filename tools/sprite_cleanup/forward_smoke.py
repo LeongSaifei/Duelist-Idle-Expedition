@@ -130,7 +130,7 @@ for relative,expected in before_rebuild.items():
  assert hashlib.sha256((root/relative).read_bytes()).hexdigest()==expected
 (root/'project.godot').write_text('config_version=5\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n')
 script=root/'scripts/views/shared/character_library.gd';script.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(real/'scripts/views/shared/character_library.gd',script)
-for rel in ('scripts/models/character_names.gd', 'scripts/contracts/glossary.gd', 'scripts/contracts/copy_spacing.gd', 'data/characters.json'):
+for rel in ('scripts/models/roster/character_names.gd', 'scripts/contracts/glossary.gd', 'scripts/contracts/copy_spacing.gd', 'data/characters.json'):
  target=root/rel;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(real/rel,target)
 shutil.copytree(real/'data/copy',root/'data/copy')
 (root/'probe.gd').write_text('''extends SceneTree

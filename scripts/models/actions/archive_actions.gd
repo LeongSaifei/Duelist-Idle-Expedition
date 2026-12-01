@@ -5,7 +5,7 @@ extends RefCounted
 const Rewards = preload("res://scripts/models/reward_pipeline.gd")
 const Data = preload("res://scripts/models/game_data.gd")
 const Achievements = preload("res://scripts/models/achievements.gd")
-const Codex = preload("res://scripts/models/codex.gd")
+const Codex = preload("res://scripts/models/codex/codex.gd")
 
 const DOMAIN := &"archive"
 const ACTIONS: Array[String] = [

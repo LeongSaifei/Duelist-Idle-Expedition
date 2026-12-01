@@ -1,13 +1,13 @@
 extends RefCounted
 ## 远征战利品配置、确定性、实际入账与物品流转回归。
 
-const Drops = preload("res://scripts/models/expedition_drops.gd")
+const Drops = preload("res://scripts/models/expedition/expedition_drops.gd")
 const DropData = preload("res://data/expedition/drops.json")
-const Expedition = preload("res://scripts/models/expedition.gd")
-const BagShop = preload("res://scripts/models/bag_shop.gd")
+const Expedition = preload("res://scripts/models/expedition/expedition.gd")
+const BagShop = preload("res://scripts/models/workshop/bag_shop.gd")
 const Model = preload("res://scripts/models/game_model.gd")
 const ItemIcons = preload("res://scripts/views/shared/item_icons.gd")
-const CodexItemCatalog = preload("res://scripts/models/codex_item_catalog.gd")
+const CodexItemCatalog = preload("res://scripts/models/codex/codex_item_catalog.gd")
 
 
 func run(check: Callable) -> void:
@@ -303,7 +303,7 @@ func _test_settlement(check: Callable) -> void:
 
 	var provider_model := Model.new()
 	provider_model.state.seed = 7321
-	var provider := preload("res://scripts/models/expedition_provider.gd").new(provider_model)
+	var provider := preload("res://scripts/models/expedition/expedition_provider.gd").new(provider_model)
 	provider.stage_index = Expedition.stage_index(0, 5)
 	var reports: Array = []
 	provider.battle_changed.connect(func(value): reports.append(value))

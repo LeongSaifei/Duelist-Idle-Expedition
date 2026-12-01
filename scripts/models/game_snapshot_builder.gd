@@ -3,13 +3,13 @@ extends RefCounted
 ## Pure read-only UI snapshot projection built from GameModel.
 ## Never mutates model.state; always returns a detached deep copy.
 
-const Recruitment = preload("res://scripts/models/recruitment.gd")
+const Recruitment = preload("res://scripts/models/roster/recruitment.gd")
 const Data = preload("res://scripts/models/game_data.gd")
-const StatMapper = preload("res://scripts/models/stat_mapper.gd")
-const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
-const CampHub = preload("res://scripts/models/camp_hub.gd")
-const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
-const BagShop = preload("res://scripts/models/bag_shop.gd")
+const StatMapper = preload("res://scripts/models/roster/stat_mapper.gd")
+const CampNpcs = preload("res://scripts/models/neighbors/camp_npcs.gd")
+const CampHub = preload("res://scripts/models/camp/camp_hub.gd")
+const ForgeWorkshop = preload("res://scripts/models/workshop/forge_workshop.gd")
+const BagShop = preload("res://scripts/models/workshop/bag_shop.gd")
 const Cache = preload("res://scripts/models/game_snapshot_cache.gd")
 
 

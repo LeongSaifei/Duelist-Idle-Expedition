@@ -122,7 +122,7 @@ flowchart LR
     Card --> Vista
 ```
 
-- **`CampCalendarModel` 玩法气候单源入口**（`scripts/models/camp_calendar_model.gd`）：
+- **`CampCalendarModel` 玩法气候单源入口**（`scripts/models/camp/camp_calendar_model.gd`）：
   - `context_of(model)`：统一安全读取 `model.camp_calendar_context`，消除跨模块重复判断。
   - `weather_category_for(weather_idx)` / `is_quench_weather(ctx)` / `weather_resonance_matched(ctx, resonance)`：统一祈材线香、锻造淬火与 8 件观天风物的天气判定（覆盖 28 种天气，含雾凇/酷暑/冻雨/暴风雪/烟雨/霰雪/雷雪/暑闷淬火与寒夜极光共鸣）。
   - `expedition_weather_bonus(ctx)`：统一远征「天时战利」纯正向金币/木材倍率（覆盖雨雪风霜、雾凇、晴风、酷暑、冻雨、浮尘、暴风雪、烟雨、霰雪、晴岚、雷雪、暑闷、夜战、锋面、祈福、满月、赤月与极光，常规晴昼日保持基础结算）。

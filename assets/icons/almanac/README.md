@@ -23,7 +23,7 @@ Godot --headless --path . --script tools/icons/build_almanac_stamps.gd -- \
 | 节气 | `terms/0/unseen.png`、`terms/0/collected.png`、`terms/0/current.png`。节气索引从 `0` 开始，按营历排序。 |
 | 营地时令通知 | `slip_spells/plum_rain/collected.png`、`season/0.png`。季节编号 `0–3` 依次为春、夏、秋、冬。 |
 
-每个条目需要 `unseen` 和 `collected` 两个印面，节气还需 `current`。季候天气另需两份同 ID 的 `slip_spells` 印面。新增条目先在 [岁时卷目录](../../../scripts/models/codex_almanac_catalog.gd) 登记，再添加对应 PNG。工具会按目录校验尺寸和检查缺失状态，并将像素相同的印面合并为同一格。
+每个条目需要 `unseen` 和 `collected` 两个印面，节气还需 `current`。季候天气另需两份同 ID 的 `slip_spells` 印面。新增条目先在 [岁时卷目录](../../../scripts/models/codex/codex_almanac_catalog.gd) 登记，再添加对应 PNG。工具会按目录校验尺寸和检查缺失状态，并将像素相同的印面合并为同一格。
 
 ```sh
 Godot --headless --path . --script tools/icons/build_almanac_stamps.gd -- \

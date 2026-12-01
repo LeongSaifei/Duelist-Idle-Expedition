@@ -79,7 +79,7 @@
 | 层级 | 核心脚本 | 职责与契约 |
 | --- | --- | --- |
 | 跨层契约 | `scripts/contracts/codex_contract.gd` | 锁定 `VALID_VOLUMES`、`VALID_STATES`、`VALID_SOUNDS`、`COLLECTION_FILTERS`、`VALID_JUMPS`、`validate_snapshot()` 与 **13 项专属分卷统一方法契约** `SPREAD_METHODS`（`validate_spread_interface()` 强检） |
-| 数据与存档 | `scripts/models/codex.gd`、`codex_item_catalog.gd`、`codex_almanac_catalog.gd`、`scripts/services/save_validation/codex.gd` | 三级解锁推导与只读快照；随 `SaveStore` 迁移自动回填，旧档未读标记加载时丢弃；岁时记录存于 `PreferencesStore`（`climate_chronicle`） |
+| 数据与存档 | `scripts/models/codex/codex.gd`、`codex_item_catalog.gd`、`codex_almanac_catalog.gd`、`scripts/services/save_validation/codex.gd` | 三级解锁推导与只读快照；随 `SaveStore` 迁移自动回填，旧档未读标记加载时丢弃；岁时记录存于 `PreferencesStore`（`climate_chronicle`） |
 | 主控与呈现 | `codex_page.gd`、`codex_volume_presenter.gd`、`codex_entry_presenter.gd`、`codex_page_canvas.gd`、`codex_page_specs.gd` | 六卷统一调度（`_active_spread()` / `_all_spreads()`，严禁逐卷 `if/elif`）、跨页直达（`open_codex_entry` / `open_codex_almanac`）与书册几何 |
 | 专属分卷与共享组件 | `codex_items_spread.gd`、`codex_regions_spread.gd`、`codex_almanac_spread.gd`、`codex_card.gd`、`codex_habitat.gd`、`codex_desk_art.gd`、`codex_icons.gd`、`codex_fact_table.gd`、`codex_interactive_layer.gd`、`codex_margin_slip.gd` | 所有静态大纹理缓存均已接入 `CacheRegistry.register(clear_cache)`；自定义按钮统一使用 `UI.focus_ring()` 并标 `ui_custom_feedback` |
 

@@ -2,10 +2,10 @@ extends RefCounted
 ## Credits a bundle once. The receipt is the source of truth for feedback and
 ## accounting. Transactions keep ownership of eligibility, payment and flavor.
 const Data = preload("res://scripts/models/game_data.gd")
-const BagShop = preload("res://scripts/models/bag_shop.gd")
-const Forge = preload("res://scripts/models/forge_workshop.gd")
-const CampResources = preload("res://scripts/models/camp_resources.gd")
-const DailyLog = preload("res://scripts/models/daily_production_log.gd")
+const BagShop = preload("res://scripts/models/workshop/bag_shop.gd")
+const Forge = preload("res://scripts/models/workshop/forge_workshop.gd")
+const CampResources = preload("res://scripts/models/camp/camp_resources.gd")
+const DailyLog = preload("res://scripts/models/camp/daily_production_log.gd")
 const EconomyDeltaScript = preload("res://scripts/contracts/types/economy_delta.gd")
 
 

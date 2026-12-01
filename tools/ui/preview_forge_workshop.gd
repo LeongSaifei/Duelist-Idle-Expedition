@@ -4,7 +4,7 @@ extends SceneTree
 
 const MainScene = preload("res://scenes/main.tscn")
 const Data = preload("res://scripts/models/game_data.gd")
-const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
+const ForgeWorkshop = preload("res://scripts/models/workshop/forge_workshop.gd")
 
 class PreviewShell extends "res://scripts/main.gd":
 	func _run_smoke() -> void:

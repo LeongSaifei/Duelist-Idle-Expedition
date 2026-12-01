@@ -97,7 +97,7 @@ func _run() -> void:
 	check(not Documents.validate_document(broken).is_empty(),"unknown lighting profile is rejected")
 	check(not fx.sync(document.map,rect,"logic"),"logic view bypasses artistic shaders")
 	DirAccess.remove_absolute(path)
-	var marsh := preload("res://scripts/models/expedition.gd").map_of(19)
+	var marsh := preload("res://scripts/models/expedition/expedition.gd").map_of(19)
 	fx.sync(marsh, rect, "art")
 	check(bool(fx.materials.ground.get_shader_parameter("surface_blend_ready")) and fx.materials.ground.get_shader_parameter("ground_atlas") is Texture2D, "campaign marsh binds the ferry deck atlas")
 	board.queue_free();other.queue_free();await process_frame

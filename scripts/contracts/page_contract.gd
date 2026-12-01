@@ -2,7 +2,7 @@ class_name PageContract
 extends RefCounted
 ## Standard cross-page environment value object and optional lifecycle adapter contract.
 ## Carries live environment values to pages without passing the dock node.
-const CalendarModel = preload("res://scripts/models/camp_calendar_model.gd")
+const CalendarModel = preload("res://scripts/models/camp/camp_calendar_model.gd")
 
 const ENVIRONMENT_KEYS: Array[String] = [
 	"daylight",

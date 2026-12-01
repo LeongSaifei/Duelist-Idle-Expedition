@@ -80,7 +80,7 @@ flowchart LR
 1. **契约层**（`scripts/contracts/almanac_contract.gd`）
    - 常量：`VIEW_CALENDAR / VIEW_FORECAST`、`PRAYER_NONE / PRAYER_SUNNY / PRAYER_RAINY`、`SYNOPTIC_SPELLS_COUNT = 5`、`CHRONICLE_KEYS`（四桶：`phenomena / spells / terms / occasions`）、8 类拟音事件 `VALID_SOUNDS`、营历几何常量（`DAYS_PER_SEASON = 30`、`DAYS_PER_YEAR = 120`、`FORECAST_DAYS = 7`、`WEATHER_COUNT = 17`、`SOLAR_TERMS_COUNT = 24`、`FESTIVAL_COUNT = 8`、`SPECIAL_EVENT_COUNT = 4`）。
    - 校验：`is_valid_view_mode`、`is_valid_prayer_mode`、`is_valid_sound`、`is_valid_occasion_kind`、`normalize_chronicle`、`validate_chronicle`、`validate_blessing`（强守 `>= 1.0`）、`validate_conditions`。
-2. **模型层**（`scripts/models/camp_calendar_model.gd`，视图薄继承 `camp_calendar.gd`）
+2. **模型层**（`scripts/models/camp/camp_calendar_model.gd`，视图薄继承 `camp_calendar.gd`）
    - 零 `scripts/views/` 依赖，供成就与图鉴纯模型直接复用。
    - 核心方法：`date_dict`、`format_date`、`solar_term_at`、`moon_phase_at`、`celestial_at`、`phenomena_at`、`camp_festival_at`、`camp_special_event_at`、`real_world_festival_for_date`、`synoptic_spell_at`、`set_weather_prayer`、`clear_expired_prayer`、`weather_prayer_state`、`restore_weather_prayer`、`climate_blessing_at`、`conditions`、`daily_temperature_bounds`、`hourly_temperature_curve`、`shichen_at`、`feels_like_at`。
 3. **视图层**（`scripts/views/camp/almanac/almanac_page.gd` + `almanac_art.gd`）

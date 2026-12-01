@@ -1,8 +1,8 @@
 extends SceneTree
 ## Read current project data and exercise the item using a caller-owned temporary save.
 const Model = preload("res://scripts/models/game_model.gd")
-const Bag = preload("res://scripts/models/bag_shop.gd")
-const Book = preload("res://scripts/models/codex_item_catalog.gd")
+const Bag = preload("res://scripts/models/workshop/bag_shop.gd")
+const Book = preload("res://scripts/models/codex/codex_item_catalog.gd")
 const Store = preload("res://scripts/services/save_store.gd")
 const Catalog = preload("res://scripts/models/gameplay_catalog.gd")
 

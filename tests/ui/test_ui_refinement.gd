@@ -2,10 +2,10 @@ extends SceneTree
 ## Narrow-window access, real input and cross-surface progression; isolated model.
 const Game=preload("res://scenes/ui/game_view.tscn")
 const Model=preload("res://scripts/models/game_model.gd")
-const Provider=preload("res://scripts/models/expedition_provider.gd")
+const Provider=preload("res://scripts/models/expedition/expedition_provider.gd")
 const Controller=preload("res://scripts/controllers/expedition_controller.gd")
 const Data=preload("res://scripts/models/game_data.gd")
-const Expedition=preload("res://scripts/models/expedition.gd")
+const Expedition=preload("res://scripts/models/expedition/expedition.gd")
 var checks:=0
 var failures:=0
 func _initialize() -> void:run.call_deferred()

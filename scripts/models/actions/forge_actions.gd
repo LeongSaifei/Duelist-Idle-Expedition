@@ -2,7 +2,7 @@ class_name ForgeActions
 extends RefCounted
 ## Domain ActionRegistry handlers for Forge Workshop actions (smelting, inscriptions, doctrines, oils).
 
-const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
+const ForgeWorkshop = preload("res://scripts/models/workshop/forge_workshop.gd")
 
 const DOMAIN := &"forge"
 const ACTIONS: Array[String] = [

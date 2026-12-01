@@ -4,12 +4,12 @@ extends RefCounted
 const Metrics = preload("res://data/progress_metrics.json")
 const Data = preload("res://scripts/models/game_data.gd")
 const Contract = preload("res://scripts/contracts/achievement_contract.gd")
-const Expedition = preload("res://scripts/models/expedition.gd")
-const Codex = preload("res://scripts/models/codex.gd")
-const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
-const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
-const BagShop = preload("res://scripts/models/bag_shop.gd")
-const CampCalendar = preload("res://scripts/models/camp_calendar_model.gd")
+const Expedition = preload("res://scripts/models/expedition/expedition.gd")
+const Codex = preload("res://scripts/models/codex/codex.gd")
+const CampNpcs = preload("res://scripts/models/neighbors/camp_npcs.gd")
+const ForgeWorkshop = preload("res://scripts/models/workshop/forge_workshop.gd")
+const BagShop = preload("res://scripts/models/workshop/bag_shop.gd")
+const CampCalendar = preload("res://scripts/models/camp/camp_calendar_model.gd")
 const SEVERE_WEATHERS := [5, 6, 8, 9, 11, 20, 22, 26]
 const BOSS_FACTIONS := ["Swamp", "Void", "Undead", "Inferno"]
 ## Pure deterministic caches keyed by scan_days.
@@ -331,7 +331,7 @@ static func _test_codex_factions(state: Dictionary, ctx: Dictionary) -> bool:
 		var beat := cleared_set.has(Data.stage_id(region, Data.DUEL_STAGE)) or bool(codex_monsters.get(boss_id, {}).get("defeated", false))
 		if not beat:
 			continue
-		var faction := preload("res://scripts/models/character_names.gd").group_id(boss_id)
+		var faction := preload("res://scripts/models/roster/character_names.gd").group_id(boss_id)
 		if BOSS_FACTIONS.has(faction):
 			factions[faction] = true
 	return factions.size() >= BOSS_FACTIONS.size()

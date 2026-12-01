@@ -10,14 +10,14 @@ extends RefCounted
 const Data = preload("res://scripts/models/game_data.gd")
 const LegacyCampModel = preload("res://tests/fixtures/legacy_camp_battle/model.gd")
 const Model = preload("res://scripts/models/game_model.gd")
-const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+const CampNpcs = preload("res://scripts/models/neighbors/camp_npcs.gd")
 const CampNpcContract = preload("res://scripts/contracts/camp_npc_contract.gd")
-const Keepsakes = preload("res://scripts/models/camp_npc_keepsakes.gd")
+const Keepsakes = preload("res://scripts/models/neighbors/camp_npc_keepsakes.gd")
 const KeepsakeIcons = preload("res://assets/icons/keepsakes/keepsake_icons.gd")
 const NpcSprites = preload("res://scripts/views/camp/neighbors/camp_npc_sprites.gd")
 const TeaArtifacts = preload("res://scripts/views/camp/neighbors/camp_tea_artifacts.gd")
 const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
-const Codex = preload("res://scripts/models/codex.gd")
+const Codex = preload("res://scripts/models/codex/codex.gd")
 const NeighborSave = preload("res://scripts/services/save_validation/neighbors.gd")
 const SaveStore = preload("res://scripts/services/save_store.gd")
 const GameViewScene = preload("res://scenes/ui/game_view.tscn")
@@ -811,7 +811,7 @@ func _test_ui_and_codex_flow(tree: SceneTree, check: Callable) -> void:
 	qm_test.queue_free()
 
 	# ── NPC 3.0: bond-tier dialogue, camp news, bond-gated verbs & Lv.4 generous rewards ──
-	var Lines := preload("res://scripts/models/camp_npc_lines.gd")
+	var Lines := preload("res://scripts/models/neighbors/camp_npc_lines.gd")
 	var lines_ok := not CampNpcs.NPCS.is_empty()
 	for entry in CampNpcs.NPCS:
 		var row_l: Array = entry.get("bond_lines", [])
@@ -928,7 +928,7 @@ func _test_ui_and_codex_flow(tree: SceneTree, check: Callable) -> void:
 	check.call(moments_ok and String(snow_m.get("label", "")) == "初雪清径",
 		"npc 3.1: all 36 neighbors own personal sky/weather moments (expanded residents included)")
 
-	var Ext := preload("res://scripts/models/camp_npc_roster_ext.gd")
+	var Ext := preload("res://scripts/models/neighbors/camp_npc_roster_ext.gd")
 	var slot_minutes := [480.0, 780.0, 1140.0, 1290.0]
 	var pairs_ok := Ext.SOCIAL_PAIRS.size() == 22
 	var pair_people := {}
@@ -958,8 +958,8 @@ func _test_ui_and_codex_flow(tree: SceneTree, check: Callable) -> void:
 
 	# ── NPC 4.0: Personalized verbs, 42 Trinkets, Regift, Batch Sell, Romance/Date/Marriage/Divorce ──
 	var Catalog := preload("res://scripts/models/gameplay_catalog.gd")
-	var BagShop := preload("res://scripts/models/bag_shop.gd")
-	var ForgeWorkshop := preload("res://scripts/models/forge_workshop.gd")
+	var BagShop := preload("res://scripts/models/workshop/bag_shop.gd")
+	var ForgeWorkshop := preload("res://scripts/models/workshop/forge_workshop.gd")
 	var ItemIcons := preload("res://scripts/views/shared/item_icons.gd")
 	check.call(Catalog.validation_errors().is_empty() and CampNpcs.Trinkets.total_count() == 54 and CampNpcs.Trinkets.festival_item_count() == 12,
 		"npc 4.0: GameplayCatalog passes with zero errors and registers all 42 neighbor trinkets + 12 festival items")
@@ -1172,7 +1172,7 @@ func _test_ui_and_codex_flow(tree: SceneTree, check: Callable) -> void:
 	var f_keepsake = codex_p.detail_stats_block.find_child("Fact_keepsake", true, false)
 	var f_relations = codex_p.detail_stats_block.find_child("Fact_relations", true, false)
 	var f_romance = codex_p.detail_stats_block.find_child("Fact_romance", true, false)
-	var ItemCatalog := preload("res://scripts/models/codex_item_catalog.gd")
+	var ItemCatalog := preload("res://scripts/models/codex/codex_item_catalog.gd")
 	var bowl_meta := ""
 	for ient: Dictionary in ItemCatalog.resolve_entries(d_snap):
 		if String(ient.id) == "trinket_chipped_cat_bowl":

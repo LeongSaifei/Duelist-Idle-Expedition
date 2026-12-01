@@ -32,7 +32,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 
 
 func _canonical_names(check: Callable) -> void:
-	var names = preload("res://scripts/models/character_names.gd")
+	var names = preload("res://scripts/models/roster/character_names.gd")
 	var library = preload("res://scripts/views/shared/character_library.gd").new(true)
 	var complete := true
 	var count := 0

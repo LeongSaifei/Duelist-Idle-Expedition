@@ -3,7 +3,7 @@ extends SceneTree
 ## Captures 9 real screenshots into .local/artifacts/bag-shop/ without touching player saves.
 
 const MainScene = preload("res://scenes/main.tscn")
-const BagShop = preload("res://scripts/models/bag_shop.gd")
+const BagShop = preload("res://scripts/models/workshop/bag_shop.gd")
 
 class PreviewShell extends "res://scripts/main.gd":
 	func _run_smoke() -> void:

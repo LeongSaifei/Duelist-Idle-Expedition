@@ -3,7 +3,7 @@ const Config=preload("res://scripts/battle_core/point_circle/config.gd")
 const Art=preload("res://scripts/battle_art/board_art_config.gd")
 
 static func expedition_map(id: String) -> Dictionary:
-	var map_data: Dictionary=preload("res://scripts/models/expedition.gd").MAPS[id].duplicate(true)
+	var map_data: Dictionary=preload("res://scripts/models/expedition/expedition.gd").MAPS[id].duplicate(true)
 	map_data.visual=Art.defaults()
 	return {"format":Config.FORMAT,"map":map_data,"classes":Config.classes(),"placements":[],"options":Config.default_options()}
 

@@ -40,7 +40,7 @@ func _run() -> void:
 		var actual_plan:=Layout.build(actual.map)
 		check(not actual_plan.wet.has(Vector2i(4,2)) and not actual_plan.wet.has(Vector2i(4,5)),"actual passage gaps remain land: "+id)
 		var raw: Dictionary=actual.map.duplicate(true);raw.erase("visual")
-		check(raw==preload("res://scripts/models/expedition.gd").MAPS[id],"loading actual map never edits expedition definitions")
+		check(raw==preload("res://scripts/models/expedition/expedition.gd").MAPS[id],"loading actual map never edits expedition definitions")
 	var original:=Examples.document(10,8,"segments")
 	var battle=preload("res://scripts/views/expedition/battle/expedition_battle.gd").new()
 	root.add_child(battle);battle.size=Vector2(1200,700)

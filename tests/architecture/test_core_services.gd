@@ -4,14 +4,14 @@ extends SceneTree
 ## InputActions + InputRouter Esc stack, PageContract + PageRegistry, and ActionRegistry.
 
 const SaveStore = preload("res://scripts/services/save_store.gd")
-const Forge = preload("res://scripts/models/forge_workshop.gd")
-const Expedition = preload("res://scripts/models/expedition.gd")
-const ExpeditionProvider = preload("res://scripts/models/expedition_provider.gd")
-const StatMapper = preload("res://scripts/models/stat_mapper.gd")
+const Forge = preload("res://scripts/models/workshop/forge_workshop.gd")
+const Expedition = preload("res://scripts/models/expedition/expedition.gd")
+const ExpeditionProvider = preload("res://scripts/models/expedition/expedition_provider.gd")
+const StatMapper = preload("res://scripts/models/roster/stat_mapper.gd")
 const Modifiers = preload("res://scripts/models/modifier_pipeline.gd")
 const Rewards = preload("res://scripts/models/reward_pipeline.gd")
 const GameplayCatalog = preload("res://scripts/models/gameplay_catalog.gd")
-const ExpeditionCatalog = preload("res://scripts/models/expedition_catalog.gd")
+const ExpeditionCatalog = preload("res://scripts/models/expedition/expedition_catalog.gd")
 const Model = preload("res://scripts/models/game_model.gd")
 const Framework = preload("res://tests/test_framework.gd")
 const Controller = preload("res://scripts/controllers/game_controller.gd")
@@ -598,7 +598,7 @@ func _test_action_registry_and_model_compat() -> void:
 
 func _test_expedition_catalog() -> void:
 	var errors := GameplayCatalog.validation_errors()
-	errors.append_array(preload("res://scripts/models/bag_item_use.gd").validate_registry())
+	errors.append_array(preload("res://scripts/models/workshop/bag_item_use.gd").validate_registry())
 	errors.append_array(preload("res://scripts/models/achievements.gd").validate_registry())
 	check(errors.is_empty(), "authored expedition catalogs pass startup validation: " + str(errors))
 	if not errors.is_empty():
@@ -685,7 +685,7 @@ func _test_production_clock_lifetime() -> void:
 
 func _test_warm_runtime_paths() -> void:
 	var model := Model.new()
-	const Npcs = preload("res://scripts/models/camp_npcs.gd")
+	const Npcs = preload("res://scripts/models/neighbors/camp_npcs.gd")
 	var elder: Dictionary = Npcs.NPCS.filter(func(npc): return npc.group == "elder")[0]
 	model.tick(1.0)
 	var baseline := float(model.state.metal_clock)

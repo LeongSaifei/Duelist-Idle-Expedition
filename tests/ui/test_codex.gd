@@ -3,11 +3,11 @@ extends RefCounted
 const Data = preload("res://scripts/models/game_data.gd")
 const Model = preload("res://scripts/models/game_model.gd")
 const SaveStore = preload("res://scripts/services/save_store.gd")
-const Codex = preload("res://scripts/models/codex.gd")
+const Codex = preload("res://scripts/models/codex/codex.gd")
 const CodexContract = preload("res://scripts/contracts/codex_contract.gd")
 const Achievements = preload("res://scripts/models/achievements.gd")
-const Expedition = preload("res://scripts/models/expedition.gd")
-const Provider = preload("res://scripts/models/expedition_provider.gd")
+const Expedition = preload("res://scripts/models/expedition/expedition.gd")
+const Provider = preload("res://scripts/models/expedition/expedition_provider.gd")
 const ExpeditionController = preload("res://scripts/controllers/expedition_controller.gd")
 const UiAudio = preload("res://scripts/views/shared/ui_audio.gd")
 const Game = preload("res://scenes/ui/game_view.tscn")
@@ -39,7 +39,7 @@ func _test_audio_synthesis(check: Callable) -> void:
 		if wav == null or wav.data.is_empty():
 			all_valid = false
 	check.call(all_valid, "codex audio: all 12 procedural study-room Foley WAVs synthesize cleanly")
-	var roster: Dictionary = preload("res://scripts/models/character_names.gd").profiles()
+	var roster: Dictionary = preload("res://scripts/models/roster/character_names.gd").profiles()
 	for id in roster:
 		check.call(CodexContract.is_valid_sound(UiAudio.CharacterFoley.cue(id, "attack")), "codex: playable attack voice for " + id)
 	var first := UiAudio.CharacterFoley.render("Humans/Ranger/Windrunner", "attack1")
@@ -133,7 +133,7 @@ func _test_model_and_migration(check: Callable) -> void:
 	check.call(SaveStore.validate(corrupt).is_empty(),
 		"codex: SaveStore rejects unknown milestone ids in codex state")
 
-	var almanac: Dictionary = preload("res://scripts/models/character_names.gd").profiles()
+	var almanac: Dictionary = preload("res://scripts/models/roster/character_names.gd").profiles()
 	var has_internal := false
 	for entry in almanac.values():
 		for value in entry.values():
@@ -324,7 +324,7 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 	check.call(page.stage_npc_portrait.pixel_scale == 2.0 and page.cards["pet_mikan"].npc_portrait.pixel_scale == 2.0
 		and page.stage_npc_portrait._react_timer > 0.0 and not _fact(page.detail_stats_block, "bond").is_empty(),
 		"codex ui: neighbor volume renders crisp 28x36 sprites at unified 2x world scale, stage tap triggers react pose, and facts show current bond tier")
-	var pet := preload("res://scripts/models/camp_npcs.gd").npc_of("pet_mikan")
+	var pet := preload("res://scripts/models/neighbors/camp_npcs.gd").npc_of("pet_mikan")
 	check.call(_fact(page.detail_stats_block, "personality") == String(pet.personality)
 		and page.detail_story.text == String(pet.bio) and not page.detail_story.text.contains(String(pet.bond_note)),
 		"codex ui: meeting a neighbor reveals personality and biography but keeps the friendship note locked")
@@ -413,7 +413,7 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 	page.set_motion_enabled(true)
 
 	# 岁时卷（纯净五目左目右鉴：16 天象 · 5 稀世 · 8 锋面 · 24 节气 4×6 · 12 节庆 = 65 枚）
-	var AlmanacCatalog = load("res://scripts/models/codex_almanac_catalog.gd")
+	var AlmanacCatalog = load("res://scripts/models/codex/codex_almanac_catalog.gd")
 	var AlmanacArtHelper = load("res://scripts/views/codex/codex_almanac_art.gd")
 	var entries: Array[Dictionary] = AlmanacCatalog.resolve_entries({})
 	var all_stamps_ok := entries.size() == 65
@@ -524,9 +524,9 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 		"codex ui: pressing Q steps backward cleanly across all 6 volumes")
 
 	# 器物卷（物品图鉴）全套断言：41 件物品、32x32 图标、持有/曾得/未拥三阶、品类与拥有态筛选、跨页定位与防抖
-	var ItemCatalog = load("res://scripts/models/codex_item_catalog.gd")
+	var ItemCatalog = load("res://scripts/models/codex/codex_item_catalog.gd")
 	var ItemIcons = load("res://scripts/views/shared/item_icons.gd")
-	var all_item_icons_ok: bool = (ItemCatalog.total_count() == preload("res://scripts/models/bag_shop.gd").ITEMS.size() + 17)
+	var all_item_icons_ok: bool = (ItemCatalog.total_count() == preload("res://scripts/models/workshop/bag_shop.gd").ITEMS.size() + 17)
 	for item_spec in ItemCatalog.CATALOG:
 		var itex: Texture2D = ItemIcons.texture(String(item_spec.icon_id))
 		if itex == null or itex.get_size() != Vector2(32, 32):
@@ -568,7 +568,7 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 	check.call(owned_only_count > 0 and unowned_only_count > 0 and owned_only_count + unowned_only_count == ItemCatalog.total_count(),
 		"codex items: ownership filter cleanly partitions all 45 items into owned/collected and unowned subsets")
 	page.items_spread.category_buttons["curios"].pressed.emit()
-	var expected_curios: int = preload("res://scripts/models/bag_shop.gd").ITEMS.filter(func(it): return String((it as Dictionary).get("category", "")) == "curios").size()
+	var expected_curios: int = preload("res://scripts/models/workshop/bag_shop.gd").ITEMS.filter(func(it): return String((it as Dictionary).get("category", "")) == "curios").size()
 	check.call(page.items_spread._visible_entries.size() == expected_curios and expected_curios >= 14,
 		"codex items: category filter focuses cleanly on all %d curios" % expected_curios)
 	page.items_spread.category_buttons["all"].pressed.emit()
@@ -906,7 +906,7 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 	check.call(item_schema_ok,
 		"codex v10: all %d CodexItemCatalog rows satisfy CodexContract.ITEM_ROW_KEYS schema" % item_entries.size())
 
-	var CampNpcsCls := preload("res://scripts/models/camp_npcs.gd")
+	var CampNpcsCls := preload("res://scripts/models/neighbors/camp_npcs.gd")
 	var UIIconsCls := preload("res://scripts/views/shared/ui_icons.gd")
 	var all_colophon_icons_ok := true
 	for npc_row: Dictionary in CampNpcsCls.NPCS:

@@ -261,10 +261,10 @@
 - 新增或替换魔物时，先用视觉 ID 更新 `drops.json`，再补三档物品记录和图标。新增区域拾遗时在 `regional.regions` 补三档记录。`ExpeditionDrops.validate()` 会拦截缺少任一层级、未知视觉或区域、重复物品、非法概率数量、无效门槛和未接入掉落的战利品。
 ## 7. 运行接口与结算接入
 
-模块：`scripts/models/expedition_drops.gd`。接口不修改传入的存档；实际入账统一由 `Rewards.credit()` 处理。
+模块：`scripts/models/expedition/expedition_drops.gd`。接口不修改传入的存档；实际入账统一由 `Rewards.credit()` 处理。
 
 ```gdscript
-const ExpeditionDrops = preload("res://scripts/models/expedition_drops.gd")
+const ExpeditionDrops = preload("res://scripts/models/expedition/expedition_drops.gd")
 
 # 潜在条目：用于调试、内容校验或后续战前展示，不表示本次必得。
 var entries: Array[Dictionary] = ExpeditionDrops.entries_for_stage(stage_index, first_clear)
@@ -295,11 +295,11 @@ ExpeditionDrops.clear_cache()
 
 ### 模型与界面接口
 
-`scripts/models/expedition_supplies.gd` 提供 `gate()` / `apply()` 给 `bag_use`，以及 `preparation_snapshot()`、`medkit_options()`、`consume_medkit()`、`consume_bento()`、`order_for()` / `consume_order()`、`reserved_qty()` 和 `available_qty()`。预备存在 `inventory.expedition_prep` 的两队记录中；货签订单存在 `shop.order.category`。主场景在成功的 `bag_use` 后调用两队的 `ExpeditionProvider.refresh_preparation()`，让行装浮签立即读取最新预备状态；浮签不直接修改模型。
+`scripts/models/expedition/expedition_supplies.gd` 提供 `gate()` / `apply()` 给 `bag_use`，以及 `preparation_snapshot()`、`medkit_options()`、`consume_medkit()`、`consume_bento()`、`order_for()` / `consume_order()`、`reserved_qty()` 和 `available_qty()`。预备存在 `inventory.expedition_prep` 的两队记录中；货签订单存在 `shop.order.category`。主场景在成功的 `bag_use` 后调用两队的 `ExpeditionProvider.refresh_preparation()`，让行装浮签立即读取最新预备状态；浮签不直接修改模型。
 
 救援参数通过 `Expedition.begin(..., supply_options)` 进入战斗内核；内核发出 `revive` 后 Provider 才扣库存，并立即关闭后续波次的救援参数。
 
-花见共宴由 `scripts/models/expedition_feast.gd` 在胜利结算中核对当前节庆与每日记录，写入 `camp_hub.last_feast` 和 `feast_seq`。参与者只取当前庭院在场邻里和现有节庆对白，不执行 `dialogue.reward`，不改变情谊。庭院可见且没有室内抽屉时复用现有庆典、气泡和提示；结算笺的 `settlement.feast` 携带同一份记录。
+花见共宴由 `scripts/models/expedition/expedition_feast.gd` 在胜利结算中核对当前节庆与每日记录，写入 `camp_hub.last_feast` 和 `feast_seq`。参与者只取当前庭院在场邻里和现有节庆对白，不执行 `dialogue.reward`，不改变情谊。庭院可见且没有室内抽屉时复用现有庆典、气泡和提示；结算笺的 `settlement.feast` 携带同一份记录。
 
 三枚 `items/expedition_supplies/<物品ID>` 图标登记于 `assets/icons/items/expedition_supplies/pack.json`；180 件战利品均已完成 16×16 像素网格双倍精修图集，回归入口为 `tests/gameplay/test_expedition_supplies.gd`。
 

@@ -1,7 +1,7 @@
 extends RefCounted
 ## Camp level, resource balances and production clock.
 const Data = preload("res://scripts/models/game_data.gd")
-const CampResources = preload("res://scripts/models/camp_resources.gd")
+const CampResources = preload("res://scripts/models/camp/camp_resources.gd")
 const Format = preload("res://scripts/services/save_format.gd")
 
 

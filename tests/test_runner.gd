@@ -3,12 +3,12 @@ const Data = preload("res://scripts/models/game_data.gd")
 const LegacyCampModel = preload("res://tests/fixtures/legacy_camp_battle/model.gd")
 const Model = preload("res://scripts/models/game_model.gd")
 const SaveStore = preload("res://scripts/services/save_store.gd")
-const StatMapper = preload("res://scripts/models/stat_mapper.gd")
+const StatMapper = preload("res://scripts/models/roster/stat_mapper.gd")
 const Achievements = preload("res://scripts/models/achievements.gd")
-const Expedition = preload("res://scripts/models/expedition.gd")
+const Expedition = preload("res://scripts/models/expedition/expedition.gd")
 const Sim = preload("res://scripts/battle_core/point_circle/sim.gd")
 const BattleConfig = preload("res://scripts/battle_core/point_circle/config.gd")
-const Provider = preload("res://scripts/models/expedition_provider.gd")
+const Provider = preload("res://scripts/models/expedition/expedition_provider.gd")
 const WindowLayout = preload("res://scripts/views/shared/window_layout.gd")
 const Framework = preload("res://tests/test_framework.gd")
 const AchievementArtTests = preload("res://tests/ui/test_achievement_art.gd")
@@ -170,9 +170,9 @@ func _run() -> void:
 func _test_glossary_and_copy() -> void:
 	const Glossary = preload("res://scripts/contracts/glossary.gd")
 	const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
-	const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+	const CampNpcs = preload("res://scripts/models/neighbors/camp_npcs.gd")
 	const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
-	const _Names = preload("res://scripts/models/character_names.gd")
+	const _Names = preload("res://scripts/models/roster/character_names.gd")
 
 	check(CopyFormat.quote("他说：“来喝茶。”") == "“他说：‘来喝茶。’”",
 		"copy: nested dialogue uses Chinese double and single quotation marks")
@@ -263,10 +263,10 @@ func _test_glossary_and_copy() -> void:
 		check(mname == Glossary.resource_name(String(mat.get("id", ""))) and not Glossary.RETIRED_TERMS.has(mname),
 			"glossary: Data.MATERIALS entry %s uses canonical name" % String(mat.get("id", "")))
 	# Cross-table single-source-of-truth checks for items, forge, codex items, keepsakes and 36 NPCs.
-	const BagShop = preload("res://scripts/models/bag_shop.gd")
-	const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
-	const CodexItemCatalog = preload("res://scripts/models/codex_item_catalog.gd")
-	const Keepsakes = preload("res://scripts/models/camp_npc_keepsakes.gd")
+	const BagShop = preload("res://scripts/models/workshop/bag_shop.gd")
+	const ForgeWorkshop = preload("res://scripts/models/workshop/forge_workshop.gd")
+	const CodexItemCatalog = preload("res://scripts/models/codex/codex_item_catalog.gd")
+	const Keepsakes = preload("res://scripts/models/neighbors/camp_npc_keepsakes.gd")
 	for item in BagShop.ITEMS:
 		var iid := String(item.id)
 		check(String(item.name) == Glossary.item_name(iid), "glossary: BagShop item %s matches Glossary.ITEMS" % iid)
@@ -1479,7 +1479,7 @@ func _test_achievements() -> void:
 	var ach_src := FileAccess.get_file_as_string("res://scripts/models/achievements.gd")
 	check(not ach_src.contains("res://scripts/views/"),
 		"achievement architecture: scripts/models/achievements.gd has zero dependency on scripts/views/")
-	var CalModel := preload("res://scripts/models/camp_calendar_model.gd")
+	var CalModel := preload("res://scripts/models/camp/camp_calendar_model.gd")
 	var CalView := preload("res://scripts/views/camp/atmosphere/camp_calendar.gd")
 	check(CalModel.new().conditions(15, false) == CalView.new().conditions(15, false),
 		"achievement architecture: CampCalendar view re-export matches CampCalendarModel identically")

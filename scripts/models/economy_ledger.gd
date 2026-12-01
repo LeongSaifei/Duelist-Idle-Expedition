@@ -4,7 +4,7 @@ extends RefCounted
 ## Owned by GameModel as a pure-data collaborator (receives model/state by argument to prevent ref cycles).
 
 const Data = preload("res://scripts/models/game_data.gd")
-const Codex = preload("res://scripts/models/codex.gd")
+const Codex = preload("res://scripts/models/codex/codex.gd")
 
 const TEST_STOCK := 999999999
 const TEST_MATERIAL_STOCK := 9999

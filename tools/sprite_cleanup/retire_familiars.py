@@ -49,7 +49,7 @@ def retire(apply=False):
     ARCHIVE.mkdir(parents=True)
     snapshots = [runtime/name for name in ['catalog.json','gallery_catalog.json','asset_manifest.json']]
     snapshots.append(ROOT/'data'/'characters.json')
-    snapshots += [ROOT/'docs/animation/sprite/sprite_list.xlsx', ROOT/'scripts/models/character_names.gd']
+    snapshots += [ROOT/'docs/animation/sprite/sprite_list.xlsx', ROOT/'scripts/models/roster/character_names.gd']
     for source in snapshots:
         dest = ARCHIVE/'metadata'/source.relative_to(ROOT)
         dest.parent.mkdir(parents=True, exist_ok=True)

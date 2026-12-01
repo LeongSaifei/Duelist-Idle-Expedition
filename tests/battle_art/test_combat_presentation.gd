@@ -240,7 +240,7 @@ func _check_impact_protocol() -> void:
 
 func _check_spell_impacts(battle: Battle, art_map: Dictionary) -> void:
 	var sim := preload("res://scripts/battle_core/point_circle/sim.gd").new()
-	var expedition := preload("res://scripts/models/expedition.gd").new()
+	var expedition := preload("res://scripts/models/expedition/expedition.gd").new()
 	sim.include_impact_directions=true
 	sim.include_audio_release_ticks = true
 	var layout := {"id":"blasts","name":"blasts","width":8,"height":1,

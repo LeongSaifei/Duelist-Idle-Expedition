@@ -43,7 +43,7 @@
 - `game_balance.json` 的 `economy` 集中维护扩建分段、产出周期、招募报价与刷新、成员修习和强化曲线。Schema 的 `$number` 节点声明数值类型和取值范围。价格取整、结算顺序、存档字段与结构性容量仍由代码维护。
 - 邻里的个人档案、作息、对白和互动规则随同一记录维护，通用对白沿用共享模板。启动时核对 NPC、信物 ID、配色、加成与回礼键。人物正式名和招募职业池来自[角色表](../../data/characters.json)，旧档随机名仅用于兼容。商铺的 `rules` 维护价差、每日货架折扣与库存，库存上限与存档校验一致。
 - [锻造坊配置](../../data/forge_workshop.json)包含熔炉材料与三档汇率、刀铭及分阶配方、研造费用、药油配方与胜场额度。刀铭、技艺与药油的名称和说明随锻造记录维护。启动时核对 ID、材料引用、档位数量与顺序。
-- [战役配置](../../data/expedition/campaign.json)维护地域、关位默认规则、魔物席位、时限和奖励曲线。[正式关卡](../../data/expedition/stages/)逐关引用棋盘、波次、主题和地标。[布局库](../../data/expedition/layouts.json)维护棋盘几何与部署，[波次库](../../data/expedition/waves.json)维护敌阵与适配棋盘。游戏和编辑器共用[关卡解析](../../scripts/models/expedition_stage_files.gd)及战斗部署校验。
+- [战役配置](../../data/expedition/campaign.json)维护地域、关位默认规则、魔物席位、时限和奖励曲线。[正式关卡](../../data/expedition/stages/)逐关引用棋盘、波次、主题和地标。[布局库](../../data/expedition/layouts.json)维护棋盘几何与部署，[波次库](../../data/expedition/waves.json)维护敌阵与适配棋盘。游戏和编辑器共用[关卡解析](../../scripts/models/expedition/expedition_stage_files.gd)及战斗部署校验。
 - [物品效果](../../data/item_effects.json)与[进度指标](../../data/progress_metrics.json)声明编辑器可选的行为。添加运行时提供者时，以行为定义验证参数与文案变量。显示、结算、保存和验证共用运行规则。
 - [ModifierPipeline](../../scripts/models/modifier_pipeline.gd) 按声明顺序应用来源、属性、操作和数值。加成明细、远征部署和开战使用同一套刀铭及药油条目。在线营地产出、远征收入、招募、强化和交易折扣保留各自的叠加组与取整规则。离线产出继续沿用离线倍率，只共用原本适用的技艺条目。
 - [RewardPipeline](../../scripts/models/reward_pipeline.gd) 从奖励包生成实际入账回执，由各来源指定账簿渠道及营历记账口径。首通、领取去重、包内随机掉落及其反馈仍由业务规则决定。
@@ -94,23 +94,23 @@
 
 - **`GameModel`（`scripts/models/game_model.gd`）**：
   - `EconomyLedger`（`scripts/models/economy_ledger.gd`）：经济测试开关、资产快照回滚、CSV 记账与脏档清洗；
-  - `ForgeOperations`（`scripts/models/forge_operations.gd`）负责锻造坊的扣料、刀铭装配、技艺研究及药油胜场结算；报价和效果计算归 `ForgeWorkshop`。
-  - `ShopTransactions`（`scripts/models/shop_transactions.gd`）处理商铺购货、招货和寄售。价格沿用 `BagShop` 的计算结果，四种寄售共用金币入账、销量统计、账簿与界面通知。
-  - `BagItemUse`（`scripts/models/bag_item_use.gd`）按效果处理行囊物品。玩家操作仍经 `GameModel.execute()` 进入，物品使用成功后统一累计实际用量、发送提示并刷新界面。
+  - `ForgeOperations`（`scripts/models/workshop/forge_operations.gd`）负责锻造坊的扣料、刀铭装配、技艺研究及药油胜场结算；报价和效果计算归 `ForgeWorkshop`。
+  - `ShopTransactions`（`scripts/models/workshop/shop_transactions.gd`）处理商铺购货、招货和寄售。价格沿用 `BagShop` 的计算结果，四种寄售共用金币入账、销量统计、账簿与界面通知。
+  - `BagItemUse`（`scripts/models/workshop/bag_item_use.gd`）按效果处理行囊物品。玩家操作仍经 `GameModel.execute()` 进入，物品使用成功后统一累计实际用量、发送提示并刷新界面。
   - `camp_occasion_transactions.gd` 负责行商购买和节庆祈福。动作预览与执行共用资格校验，实际结算复用资材入账逻辑，货品和节礼仍由 `CampHub` 生成。
   - 邻里每日茶兴、传闻、两难选择与茶会木材费用由 `camp_npc_daily_limits.gd` 计算。邻里快照复用本次汇总的信物加成，各次互动按当时的状态扣除茶兴。
   - `GameModel.tick()` 推进营地产出。正式战斗由远征 provider 推进，早期营地战斗仅由 [专项回归夹具](../../tests/fixtures/legacy_camp_battle/model.gd) 启动。
-  - `CampTime`（`scripts/models/camp_time.gd`）统一建营日期和累计时长的校验、旧档时长推算与模型恢复。文件白名单由存档的营历校验模块维护。
+  - `CampTime`（`scripts/models/camp/camp_time.gd`）统一建营日期和累计时长的校验、旧档时长推算与模型恢复。文件白名单由存档的营历校验模块维护。
   - `ForgeWorkshop` 负责读档时解除已离队成员的刀铭归属。锻造坊按刃架顺序生成成员装备清单，同一快照只建立一次归属索引。
-  - `CampResources`（`scripts/models/camp_resources.gd`）处理资材数量、锻造坊付款和邻里收支。资源缺口按配方顺序显示，金币与木材按业务渠道进入账簿。
-  - `RegionProgression`（`scripts/models/region_progression.gd`）统一记录区域胜场、首通和区域解锁。远征地图、读档与营地开战共用决斗准入规则，仅营地战斗胜利后按自动推进设置移动当前关卡。
-  - `ExpeditionRewards`（`scripts/models/expedition_rewards.gd`）结算营地战斗与远征胜场。服务接收进度、账簿和营历日，按两条路径共用的秘银上限入账。远征回执由模型发布。战报使用实际入账数量，库房沿用基础金币、木材和实际收到的秘银。
-  - `Recruitment`（`scripts/models/recruitment.gd`）负责候选名册、天赋测定和招募。招募预览与入队结算共用报价、名额和职业上限判定。基础聘金与时令折后价由 `Data.recruit_cost()` 统一计算，招贤帖和账本共用折扣标注门槛。天赋测定和招贤馆换批共用免费冷却、报价与扣费规则。候选刷新与天赋洗练符共用同一套天赋种子规则。普通换批与招募道具共用空闲槽位重掷流程，道具单独应用首位候选人的天赋保底。
-  - `MemberGrowth`（`scripts/models/member_growth.gd`）负责成员修习、强化、突破、觉醒与专精。动作预览和结算共用条件与费用，强化按本次报价扣除金币和职业资材。
-  - `CampProduction`（`scripts/models/camp_production.gd`）负责在线营地产出、秘银计时和离线补发。两种结算共用职业资材发放逻辑。秘银在线与离线共用计时余数，离线按有效时长推进，仓满清零停表。实时计时与余数由模型实例持有，结算器只使用传入的参数。离线收益上限与独立的战斗速度按各自路径处理。
-  - `DailyProductionLog`（`scripts/models/daily_production_log.gd`）统一在线记账和离线跨日分摊，与存档校验共用产出字段清单。正常记账保留最近 365 条，读档沿用最多接收 400 条的兼容范围。
-  - `BagArrangement`（`scripts/models/bag_arrangement.gd`）统一行囊珍玩陈设、信物佩带与珍藏锁定的预览和执行规则。
-  - `PartyRosterRules`（`scripts/models/party_roster_rules.gd`）：编队容量/费用预算、读档时按原顺序恢复两队、入队、退队、指定出征位、跨队调遣和整队互换的预览与执行、按地形持久化阵型；
+  - `CampResources`（`scripts/models/camp/camp_resources.gd`）处理资材数量、锻造坊付款和邻里收支。资源缺口按配方顺序显示，金币与木材按业务渠道进入账簿。
+  - `RegionProgression`（`scripts/models/expedition/region_progression.gd`）统一记录区域胜场、首通和区域解锁。远征地图、读档与营地开战共用决斗准入规则，仅营地战斗胜利后按自动推进设置移动当前关卡。
+  - `ExpeditionRewards`（`scripts/models/expedition/expedition_rewards.gd`）结算营地战斗与远征胜场。服务接收进度、账簿和营历日，按两条路径共用的秘银上限入账。远征回执由模型发布。战报使用实际入账数量，库房沿用基础金币、木材和实际收到的秘银。
+  - `Recruitment`（`scripts/models/roster/recruitment.gd`）负责候选名册、天赋测定和招募。招募预览与入队结算共用报价、名额和职业上限判定。基础聘金与时令折后价由 `Data.recruit_cost()` 统一计算，招贤帖和账本共用折扣标注门槛。天赋测定和招贤馆换批共用免费冷却、报价与扣费规则。候选刷新与天赋洗练符共用同一套天赋种子规则。普通换批与招募道具共用空闲槽位重掷流程，道具单独应用首位候选人的天赋保底。
+  - `MemberGrowth`（`scripts/models/roster/member_growth.gd`）负责成员修习、强化、突破、觉醒与专精。动作预览和结算共用条件与费用，强化按本次报价扣除金币和职业资材。
+  - `CampProduction`（`scripts/models/camp/camp_production.gd`）负责在线营地产出、秘银计时和离线补发。两种结算共用职业资材发放逻辑。秘银在线与离线共用计时余数，离线按有效时长推进，仓满清零停表。实时计时与余数由模型实例持有，结算器只使用传入的参数。离线收益上限与独立的战斗速度按各自路径处理。
+  - `DailyProductionLog`（`scripts/models/camp/daily_production_log.gd`）统一在线记账和离线跨日分摊，与存档校验共用产出字段清单。正常记账保留最近 365 条，读档沿用最多接收 400 条的兼容范围。
+  - `BagArrangement`（`scripts/models/workshop/bag_arrangement.gd`）统一行囊珍玩陈设、信物佩带与珍藏锁定的预览和执行规则。
+  - `PartyRosterRules`（`scripts/models/roster/party_roster_rules.gd`）：编队容量/费用预算、读档时按原顺序恢复两队、入队、退队、指定出征位、跨队调遣和整队互换的预览与执行、按地形持久化阵型；
   - `GameSnapshotBuilder`（`scripts/models/game_snapshot_builder.gd`）：严格只读、零副作用的快照投影（`snapshot()` 绝不修改 `model.state`，子模型投影统一走只读读取副本）；
     成员和候选名册在同一次槽位遍历中共用正式名、天赋与解锁结果，换批和招贤帖的资格校验只检查空余槽位。每次构建总快照时，只生成一次锻造坊快照，供行囊和商铺读取。两页单独请求快照时自行生成锻造坊数据。属性与费用计算复用无状态的成长曲线实例。成员成长预览在本次刷新内复用当前、修习后和强化后的精确属性，攻击间隔仍按展示精度取整后求差。战斗属性映射只复制当前职业模板，成员面板与战斗共用射程公式，战斗映射最后加受击半径。
   - `scripts/models/actions/*_actions.gd`：6 个域动作处理器经 `ActionRegistry` 注册。查询和执行各解析一次处理器，只有未匹配动作才返回调用方指定的结果。功绩解锁与读档重建直接收集达成的 ID，功绩阁展示按同一进度规则生成界面行。图鉴和功绩奖励由 `ArchiveActions` 统一入账，各自保留领奖标记、账簿渠道与每日产出规则。远征遇敌与击破按批次写入图鉴，重复击破累计次数。图鉴快照在构建条目时统计分卷和首领进度，一次读取邻里账册，并向当前动作注册表查询待领奖励的提示，领奖只校验目标分卷。营火扩建的预览与执行由 `CampActions` 校验，消耗与界面共用 `Data.camp_upgrade_cost()`。
@@ -135,11 +135,11 @@
   - `CampVillagersRenderer`（`scripts/views/camp/courtyard/camp_villagers_renderer.gd`）：纯像素 CanvasItem 绘制层（小人、宠物、巡夜人、粒子、和纸气泡）。
 - **`AlmanacPage`（`scripts/views/camp/almanac/almanac_page.gd`）**：
   - `AlmanacDaySheet`（`scripts/views/camp/almanac/almanac_day_sheet.gd`）：左页日签构建与刷新、月历格线与日格装饰、观景角标绘制。
-- **`ResidenceHallStage`（`scripts/views/residence/residence_hall_stage.gd`）、`CampDock`（`scripts/views/camp/dock/camp_dock.gd`）、`BagPage`（`scripts/views/shop_bag/bag_page.gd`）与 `CampCalendarModel`（`scripts/models/camp_calendar_model.gd`）**：
+- **`ResidenceHallStage`（`scripts/views/residence/residence_hall_stage.gd`）、`CampDock`（`scripts/views/camp/dock/camp_dock.gd`）、`BagPage`（`scripts/views/shop_bag/bag_page.gd`）与 `CampCalendarModel`（`scripts/models/camp/camp_calendar_model.gd`）**：
   - `ResidenceHallCanvas`（`scripts/views/residence/residence_hall_canvas.gd`）：居所地面标识、角色投影、名牌与匾额自绘；
   - `CampDockLayout`（`scripts/views/camp/dock/camp_dock_layout.gd`）与 `CampDockChrome`（`scripts/views/camp/dock/camp_dock_chrome.gd`）：桌面营地条建筑档位、顶栏装饰样式、街灯/地面光源与节庆徽章排布；
   - `BagDetailPresenter`（`scripts/views/shop_bag/bag_detail_presenter.gd`）：行囊右页详单、情境操作印章、挚友信物丝绦架与快捷寄售交互；
-  - `CampCalendarPhenomena`（`scripts/models/camp_calendar_phenomena.gd`）：无状态天文日月、日内微气候、天象奇观与时令祝福求值。
+  - `CampCalendarPhenomena`（`scripts/models/camp/camp_calendar_phenomena.gd`）：无状态天文日月、日内微气候、天象奇观与时令祝福求值。
 - **`UIAudio`（`scripts/views/shared/ui_audio.gd`）与 `Terrain`（`scripts/battle_core/point_circle/terrain.gd`）**：
   - `UiAudioSynth`（`scripts/views/shared/ui_audio_synth.gd`）与 `BattleSfx`（`scripts/views/expedition/battle/battle_sfx.gd`）：分离界面程序化波形合成与战斗打击/声道拟音；
   - `TerrainGraph`（`scripts/battle_core/point_circle/terrain_graph.gd`）与 `TerrainSolver`（`scripts/battle_core/point_circle/terrain_solver.gd`）：分离棋盘几何可视图构建与路由求解。

@@ -4,7 +4,7 @@ const Model = preload("res://tests/test_framework.gd").CalendarFixtureModel
 const Data = preload("res://scripts/models/game_data.gd")
 const SaveStore = preload("res://scripts/services/save_store.gd")
 const CampContract = preload("res://scripts/contracts/camp_contract.gd")
-const CampHub = preload("res://scripts/models/camp_hub.gd")
+const CampHub = preload("res://scripts/models/camp/camp_hub.gd")
 const CampPageScene = preload("res://scenes/ui/pages/camp_page.tscn")
 
 
@@ -164,9 +164,9 @@ func _test_occasion_previews(check: Callable) -> void:
 
 	# Camp 2.0: Hearth Decree (炉火施策) rules, modifiers, recruit discount & old-save compatibility
 	var SaveSchemaScript = preload("res://scripts/services/save_schema.gd")
-	var CampProdScript = preload("res://scripts/models/camp_production.gd")
-	var ForgeScript = preload("res://scripts/models/forge_workshop.gd")
-	var RecruitScript = preload("res://scripts/models/recruitment.gd")
+	var CampProdScript = preload("res://scripts/models/camp/camp_production.gd")
+	var ForgeScript = preload("res://scripts/models/workshop/forge_workshop.gd")
+	var RecruitScript = preload("res://scripts/models/roster/recruitment.gd")
 	check.call(CampHub.active_decree(model.state) == "harvest", "CampHub: Hearth Decree defaults to 'harvest'")
 	check.call(not model.availability(CampContract.ACTION_DECREE, "bogus").ok, "CampHub: invalid Hearth Decree ID is rejected")
 	var prod_harvest: Dictionary = CampProdScript.production_factors(model.state, {}, {}, {}, {})
@@ -330,7 +330,7 @@ func _test_camp_hub_ui(tree: SceneTree, check: Callable) -> void:
 	# Regression: CampContract sounds & CampNpcContract venues parity
 	var UiAudioScript = preload("res://scripts/views/shared/ui_audio.gd")
 	var CampNpcContractScript = preload("res://scripts/contracts/camp_npc_contract.gd")
-	var CampNpcsScript = preload("res://scripts/models/camp_npcs.gd")
+	var CampNpcsScript = preload("res://scripts/models/neighbors/camp_npcs.gd")
 	var all_camp_sounds_ok := true
 	for snd: String in CampContract.VALID_SOUNDS:
 		if not UiAudioScript.CAMP_VOLUME_DB.has(snd):
