@@ -10,7 +10,7 @@ const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
 const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
 const BagShop = preload("res://scripts/models/bag_shop.gd")
 const CampCalendar = preload("res://scripts/models/camp_calendar_model.gd")
-const SEVERE_WEATHERS := [5, 6, 8, 9, 11]
+const SEVERE_WEATHERS := [5, 6, 8, 9, 11, 20]
 const BOSS_FACTIONS := ["Swamp", "Void", "Undead", "Inferno"]
 ## Pure deterministic caches keyed by scan_days.
 static var _weather_count_cache := {}

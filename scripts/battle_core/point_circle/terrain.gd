@@ -219,6 +219,7 @@ const Geometry := preload("res://scripts/battle_core/point_circle/geometry.gd")
 const HurtGeometry := preload("res://scripts/battle_core/point_circle/hurt_geometry.gd")
 const VisibilityRegion := preload("res://scripts/battle_core/point_circle/precompute_v2/visibility_region.gd")
 const WallMerge := preload("res://scripts/battle_core/point_circle/precompute_v2/wall_merge.gd")
+const MapCrossings := preload("res://scripts/contracts/map_crossings.gd")
 
 const EPS := 1e-5
 ## The ONLY navigation profile.  body_size is display/hurt data, never clearance.
@@ -357,11 +358,16 @@ func configure(map: Dictionary) -> void:
 		for x in range(mini(line.length(), _width)):
 			if line[x] == "#":
 				_wall_cells.append(Vector2i(x, y))
-	_has_walls = not _wall_cells.is_empty()
 	# Overlapping cover seals INTERNAL seams without changing the blocked cell
 	# union. Use the same rectangles for public clearance, graph construction,
 	# point broadphase and source/terminal visibility cache proofs.
 	_wall_rects = WallMerge.collision_cover(_terrain, _width, _height)
+	# Explicit map.crossings bridges narrow their walkable deck corridor so
+	# simulated paths stay on the painted planks rather than grazing railings.
+	var bridge_rails := MapCrossings.bridge_guardrail_rects(map)
+	if not bridge_rails.is_empty():
+		_wall_rects.append_array(bridge_rails)
+	_has_walls = not _wall_rects.is_empty()
 	# Extend edge-touching walls OUTWARD only.  Strict-interior collision tests
 	# otherwise mistake the shared wall/map face for a legal zero-width path.
 	# Keep the un-clipped rectangles for all clearance tests and cache builds;

@@ -31,6 +31,7 @@ var storm := Vector3.ZERO
 var phenomena := Vector4.ZERO
 var frost := 0.0
 var weather_id := 0
+var temperature := 15.0
 var sunrise_min := -1.0
 var sunset_min := -1.0
 var festival_id := ""
@@ -150,7 +151,7 @@ func set_forge_anchor(anchor: Vector2) -> void:
 	queue_redraw()
 
 
-func set_environment(new_daylight: Vector3, new_wind: float, new_season: int, new_minute: float, new_rain := 0.0, new_storm := Vector3.ZERO, new_phenomena := Vector4(-1, -1, -1, -1), new_frost := 0.0, new_weather_id := 0, new_sunrise := -1.0, new_sunset := -1.0) -> void:
+func set_environment(new_daylight: Vector3, new_wind: float, new_season: int, new_minute: float, new_rain := 0.0, new_storm := Vector3.ZERO, new_phenomena := Vector4(-1, -1, -1, -1), new_frost := 0.0, new_weather_id := 0, new_sunrise := -1.0, new_sunset := -1.0, new_temp := 15.0) -> void:
 	daylight = new_daylight
 	wind = new_wind
 	season = clampi(new_season, 0, 3)
@@ -163,6 +164,7 @@ func set_environment(new_daylight: Vector3, new_wind: float, new_season: int, ne
 	weather_id = new_weather_id
 	sunrise_min = new_sunrise
 	sunset_min = new_sunset
+	temperature = new_temp
 	queue_redraw()
 
 
@@ -359,8 +361,25 @@ func _draw() -> void:
 			var flick := 0.93 + 0.07 * sin(t * 3.6 + float(i) * 2.3)
 			_draw_soft_halo(streetlamp_anchors[i], 20.0, Color(1.0, 0.80, 0.38), lamp_val * night_air * flick * 0.92)
 
-	# 2b. Subtle rising 1px forge hearth sparks drifting upward from the smithy furnace
+	# 2b. Subtle rising 1px forge hearth sparks + wind-bent chimney smoke plume (crisper pale steam in freezing cold!)
 	var hearth_on := float(sched.forge_hearth)
+	if forge_anchor.x > 0.0 and hearth_on > 0.35 and rain_rate < 1.5:
+		var cold_steam := clampf((6.0 - temperature) / 10.0, 0.0, 1.0)
+		var smoke_alpha_base := (0.20 + 0.16 * cold_steam) * (1.0 - clampf(rain_rate * 0.45, 0.0, 0.65))
+		var smoke_col := Color(0.84, 0.86, 0.88).lerp(Color(0.95, 0.98, 1.0), cold_steam * 0.72)
+		if night_air > 0.15:
+			smoke_col = smoke_col.lerp(Color(0.46, 0.52, 0.62), night_air * 0.55)
+		var puff_n := 5 if cold_steam > 0.35 else 4
+		for pi in range(puff_n):
+			var cyc := fposmod((t if motion_enabled else 0.45) * 0.22 + float(pi) / float(puff_n), 1.0)
+			var drift_x := wind * cyc * cyc * 34.0 + sin(cyc * 5.2 + float(pi) * 1.6) * 2.2
+			var px := roundf(forge_anchor.x + drift_x - 1.0)
+			var py := roundf(forge_anchor.y - 8.0 - cyc * (18.0 + cold_steam * 6.0))
+			var pa := sin(cyc * PI) * smoke_alpha_base
+			var pw := 3.0 if cyc < 0.45 else 4.0
+			var ph := 2.0 if cyc < 0.55 else 3.0
+			if pa > 0.03:
+				draw_rect(Rect2(px, py, pw, ph), Color(smoke_col.r, smoke_col.g, smoke_col.b, pa))
 	if forge_anchor.x > 0.0 and hearth_on > 0.35 and rain_rate < 1.2:
 		var spark_vis := smoothstep(0.35, 0.85, hearth_on) * (0.65 + 0.35 * night_air)
 		for i in range(4):

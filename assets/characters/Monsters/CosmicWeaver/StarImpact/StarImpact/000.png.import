@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bqh5rof4b7erc"
+path="res://.godot/imported/000.png-f6b513ffe3825fa880403a19e8c3b6d2.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/CosmicWeaver/StarImpact/StarImpact/000.png"
+dest_files=["res://.godot/imported/000.png-f6b513ffe3825fa880403a19e8c3b6d2.res"]
+
+[params]
+
+process/fix_alpha_border=true

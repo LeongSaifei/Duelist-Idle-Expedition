@@ -287,5 +287,10 @@
 	"camp_calendar_model.weathers.name_14": "浓雾",
 	"camp_calendar_model.weathers.name_15": "寒霜",
 	"camp_calendar_model.weathers.name_16": "太阳雨",
-	"camp_calendar_model.weathers.name_17": "雨夹雪"
+	"camp_calendar_model.weathers.name_17": "雨夹雪",
+	"camp_calendar_model.weathers.name_18": "雾凇",
+	"camp_calendar_model.weathers.name_19": "晴风",
+	"camp_calendar_model.weathers.name_20": "酷暑",
+	"camp_calendar_model.weathers.name_21": "冻雨",
+	"camp_calendar_model.weathers.name_22": "浮尘"
 }

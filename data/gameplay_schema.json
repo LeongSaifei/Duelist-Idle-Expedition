@@ -358,11 +358,23 @@
         "min_region?": "int",
         "season?": "int",
         "season_bond_gain?": "int",
+        "weather_bonus?": "string",
+        "weather_bond_gain?": "int",
+        "weather_resonance?": "string",
         "codex_jump": "string",
         "codex_short": "string",
         "codex_source": "string",
         "codex_order": "int",
         "icon_id?": "string",
+        "giver_npc?": "string",
+        "fav_recipient?": "string",
+        "shape?": "string",
+        "pal_main?": "string",
+        "pal_trim?": "string",
+        "osuzu_note?": "string",
+        "displayable?": "bool",
+        "festival_id?": "string",
+        "romance_gain?": "int",
         "effect_args?": {
           "*": "int"
         }
@@ -388,7 +400,8 @@
         "val": "float",
         "label": "string",
         "theme": "string",
-        "season?": "int"
+        "season?": "int",
+        "weather_resonance?": "string"
       }
     },
     "material_sell_base": {

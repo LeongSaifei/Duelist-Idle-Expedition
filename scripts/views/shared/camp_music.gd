@@ -27,6 +27,8 @@ class Playback extends Node:
 	var phrase := BattlePhrase.ENGAGE
 	var played_pickup := false
 	var climax_pending := false
+	var battle_bars := 0
+	var battle_cycle := 0
 	var score := {}
 	var notes := {}
 	var timer := Timer.new()
@@ -76,6 +78,8 @@ class Playback extends Node:
 		phrase = BattlePhrase.ENGAGE
 		played_pickup = false
 		climax_pending = false
+		battle_bars = 0
+		battle_cycle = 0
 		score = {}
 		notes = {}
 
@@ -289,14 +293,22 @@ func _prepare(id: String, samples: Dictionary) -> Dictionary:
 		if not samples[voice].has(spec):
 			samples[voice][spec] = Ensemble._sample(voice, spec.x, spec.y)
 	if id == "battle":
+		# Pre-synthesize every orchestral register across normal, peril, boss, cycle-1 and climax states.
+		var warm_states := [
+			{"intensity": 0.35, "cycle": 0, "peril": false, "advantage": false},
+			{"intensity": 0.85, "cycle": 1, "peril": true, "advantage": false},
+			{"intensity": 0.90, "cycle": 1, "peril": false, "advantage": true},
+		]
 		for bar in score.piano.size():
 			for beat in score.piano[bar].size():
-				Ensemble.arrange_battle(score, bar, beat, false, 0.0, collect)
+				for st in warm_states:
+					Ensemble.arrange_battle(score, bar, beat, false, 0.0, collect, bar == BOSS_BAR and beat == 0, false, st)
 			Ensemble.battle_rest_tones(score, bar, collect)
 		for bar in score.climax.piano.size():
 			for beat in score.climax.piano[bar].size():
-				Ensemble.arrange_battle(score.climax, bar, beat, false, 0.0, collect, false, true)
-		for voice in [&"gong", &"rim"]:
+				for cyc in [0, 1]:
+					Ensemble.arrange_battle(score.climax, bar, beat, false, 0.0, collect, false, true, {"intensity": 1.0, "cycle": cyc})
+		for voice in [&"gong", &"cymbal", &"rim", &"shaker", &"taiko", &"tsuzumi"]:
 			collect.call(voice, 60, 0.5, 0.0)
 		_preparation_done.call_deferred()
 		return {"samples": samples, "notes": notes}
@@ -408,21 +420,40 @@ func _play_battle_beat(lane: Playback) -> void:
 	var climax := lane.phrase == BattlePhrase.CLIMAX
 	var score: Dictionary = lane.score.climax if climax else lane.score
 	if climax:
-		lane.step %= beats * score.piano.size()
+		if lane.step >= beats * score.piano.size():
+			lane.step %= beats * score.piano.size()
+			lane.battle_cycle += 1
 	elif lane.phrase == BattlePhrase.BOSS and lane.step >= beats * score.piano.size():
 		lane.step = BOSS_BAR * beats
+		lane.battle_cycle += 1
 	elif lane.phrase == BattlePhrase.ENGAGE:
-		lane.step %= BOSS_BAR * beats
+		if lane.step >= BOSS_BAR * beats:
+			lane.step %= BOSS_BAR * beats
+			lane.battle_cycle += 1
 	else:
 		lane.step %= beats * score.piano.size()
 	var beat := lane.step % beats
 	var bar := lane.step / beats
+	if beat == 0 and lane.phrase != BattlePhrase.REST and not entry:
+		lane.battle_bars += 1
 	if lane.phrase == BattlePhrase.REST:
 		_play_rest(lane, beat, bar, previous_phrase != BattlePhrase.REST)
 	else:
 		var busy: bool = battle_mix_probe.is_valid() and battle_mix_probe.call()
+		var default_intensity := 1.0 if climax else (0.78 if lane.phrase == BattlePhrase.BOSS else clampf(0.32 + float(lane.battle_bars) * 0.06, 0.32, 0.85))
+		var intensity := float(_battle_cue.get("intensity", default_intensity))
+		var breathe := lane.battle_cycle >= 2 and (bar % 4) < 2 and not climax and lane.phrase != BattlePhrase.BOSS and not bool(_battle_cue.get("peril", false))
+		var battle_state := {
+			"intensity": intensity,
+			"peril": bool(_battle_cue.get("peril", false)),
+			"advantage": bool(_battle_cue.get("advantage", false)),
+			"cycle": lane.battle_cycle,
+			"breathe": breathe,
+			"region": int(_battle_cue.get("region", -1)),
+			"final_wave": bool(_battle_cue.get("final_wave", false)),
+		}
 		Ensemble.arrange_battle(score, bar, beat, restrained or busy, 0.0, lane.ensemble.play_note,
-			entry and lane.phrase == BattlePhrase.BOSS, climax)
+			entry and lane.phrase == BattlePhrase.BOSS, climax, battle_state)
 	lane.step += 1
 
 
@@ -444,10 +475,13 @@ func _sync_battle_phrase(lane: Playback, beats: int) -> bool:
 		lane.played_pickup = false
 		lane.phrase = BattlePhrase.BOSS if boss else BattlePhrase.ENGAGE
 		lane.climax_pending = false
+		lane.battle_bars = 0
+		lane.battle_cycle = 0
 	lane.climax_pending = lane.climax_pending or _battle_cue.get("climax", false)
 	if not entry and lane.climax_pending and lane.phrase != BattlePhrase.CLIMAX and lane.step % (beats / 2) == 0:
 		lane.phrase = BattlePhrase.CLIMAX
 		lane.step = 0
+		lane.battle_cycle = 0
 	return entry
 
 
@@ -457,7 +491,8 @@ func _play_rest(lane: Playback, beat: int, bar: int, entered: bool) -> void:
 	if not lane.played_pickup and float(_battle_cue.get("rest_left", 5.0)) <= 0.64:
 		lane.played_pickup = true
 		if not restrained:
-			lane.ensemble.play_note(&"rim", 60, 0.5, -24.0)
+			lane.ensemble.play_note(&"rim", 60, 0.5, -23.0)
+			lane.ensemble.play_note(&"tsuzumi", 60, 0.5, -24.5)
 
 
 static func _tone(voice: StringName, note: int, gate: float) -> AudioStreamWAV:

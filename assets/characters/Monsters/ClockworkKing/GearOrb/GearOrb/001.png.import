@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b36avbuee3n5g"
+path="res://.godot/imported/001.png-0f572b9f54f8bf79c61dc5e1660a78b9.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/ClockworkKing/GearOrb/GearOrb/001.png"
+dest_files=["res://.godot/imported/001.png-0f572b9f54f8bf79c61dc5e1660a78b9.res"]
+
+[params]
+
+process/fix_alpha_border=true

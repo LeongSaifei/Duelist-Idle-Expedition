@@ -26,7 +26,23 @@ func set_motion_enabled(enabled: bool) -> void:
 		if has_node(child_name):
 			get_node(child_name).set_motion_enabled(enabled)
 
-func set_environment(daylight: Vector3, season: int, overcast: float, snow_depth: float, wind: float) -> void:
-	for child_name in ["PixelVista", "PixelTrees"]:
-		if has_node(child_name):
-			get_node(child_name).set_environment(daylight, season, overcast, snow_depth, wind)
+func set_environment(
+	daylight: Vector3,
+	season: int,
+	overcast: float,
+	snow_depth: float,
+	wind: float,
+	season_progress := 0.5,
+	wetness := 0.0,
+	frost := 0.0,
+	rime := 0.0,
+	rain_rate := 0.0,
+	blood_moon := 0.0,
+	afterglow := 0.0,
+	lightning := 0.0,
+	dust_haze := 0.0
+) -> void:
+	if has_node("PixelVista"):
+		get_node("PixelVista").set_environment(daylight, season, overcast, snow_depth, wind, afterglow, dust_haze, rime)
+	if has_node("PixelTrees"):
+		get_node("PixelTrees").set_environment(daylight, season, overcast, snow_depth, wind, season_progress, wetness, frost, rime, rain_rate, blood_moon, afterglow, lightning)

@@ -1,6 +1,6 @@
 # 图鉴设计规范与接口
 
-[界面文档](README.md) · [成员对接接口清单](../INTERFACES.md) · [设计理念与视觉规范](design-principles.md) · [角色图录数据](character-codex.md) · [文档首页](../README.md)
+[界面文档](README.md) · [图鉴排版与设计规范](codex-layout-and-design-spec.md) · [成员对接接口清单](../INTERFACES.md) · [设计理念与视觉规范](design-principles.md) · [角色图录数据](character-codex.md) · [文档首页](../README.md)
 
 ---
 
@@ -16,11 +16,21 @@
 
 ## 二、拟物器物与视觉规范
 
-### 1. 案上摊开的和装线装《图鉴》（`scripts/views/codex/codex_page.gd`）
+### 1. 案上摊开的和装线装《图鉴》与全像素书斋案台（Codex 9.0「书斋博物志」）
 
-- **书案与装帧**：全幅深胡桃木书案底面（叠加木纹与昼夜色温穿透），中央摊开厚实和装线装古籍，含 5 层落地 AO 阴影、布面硬壳书衣与古金压角、左右及底缘多层宣纸切口叠厚、中缝曲面折影与四道蚕丝装订线痕，以及自书脊下缘垂落的深朱燕尾丝带书签。
-- **右缘织锦露耳书签**：`魔物 / 人物 / 邻里 / 器物 / 地志 / 岁时` 六卷移出顶栏，化作探出书页右缘的竖排织锦书签（支持 `Q / E` 循环切卷）。激活卷以暖宣纸与右页连体伸出并落朱砂织边，非激活卷沉降为雅致和风布色（茶褐 / 靛灰 / 苔褐 / 琥珀漆褐 / 松青 / 栗褐）。
-- **直达与关闭**。图鉴各卷可从其他页面直接定位条目。图鉴没有返回来源页的按钮或历史栈，`Esc` 交给管理窗口收合。
+- **2× 像素书斋案台与曲面宣纸光影**（`scripts/views/codex/codex_desk_art.gd`、`assets/codex/shaders/codex_book.gdshader`）：
+  - 以 `560×350` 2× `TEXTURE_FILTER_NEAREST` 离线平铺烘焙胡桃木书案木纹、左上角**木格和纸行灯**、左下角**黄铜放大镜垫托**、右下角**青瓷朱泥印盒与黄杨木方印**，中央摊开厚实靛青布面硬壳线装古籍（黄铜包角 + 5 层落地 AO + 手工宣纸侧切叠厚 + 和纸纤维颗粒）。
+  - `codex_book.gdshader` 将昼夜天光/雨雪色温穿透、障子斜射日光、左上行灯暖烛摇曳光池、8 枚像素级缓漂尘埃、中缝曲面纸拱折影与页角拖拽卷页阴影全部量化至 `560×350` 像素网格。
+- **六大沉浸式隐式交互**（`scripts/views/codex/codex_interactive_layer.gd`、`scripts/views/codex/codex_icons.gd`、`scripts/views/codex/codex_margin_slip.gd`）：
+  1. **直接点击画幅演武 + 极简无字墨点**：移除画窗下方冗长文字按钮条，左键点击画窗直接循环演武（触发弹道与角色拟音）、右键转身；画幅底沿仅留数枚无字 `12×12` 墨点（悬停以淡墨低语提示招式名）。
+  2. **可拨动案头和式行灯**：点击左上角木格行灯切换 `暖夜烛光 ⇄ 窗边日光`，动态驱动像素烛火、着色器 `lantern_level` 暖光池与 `lantern_flick` 拟音。
+  3. **可拾起黄铜放大镜（4× NEAREST 近赏）**：点击左下角黄铜放大镜将其拾起，跟随指针在 `104px` 圆形黄铜镜框内以 `4× NEAREST` 细赏当前六卷画窗中的像素标本（未录拓片在镜内浮现淡淡金墨线索）；右键、点击原垫托或首次按 `Esc` 轻放回案台（`loupe_pick` / `loupe_put`）。
+  4. **可拖拽翻页折角 + 可轻拉朱丝书签带**：移除页眉机械 `‹ ›` 箭头；按住左右页底折角向内拖拽可实时卷曲书页并投射曲面阴影（`page_drag` + `page_flip`）；向下轻拉书脊底端垂坠的朱丝书签带松手回弹（`ribbon_pull`），直达当前卷的当令/首领/珍品推荐条目。
+  5. **未录石碑拓片轻拭浮尘**（`CodexRubbingOverlay`）：对未录/未至/未得条目的画窗按住左键轻拭，散出像素墨粉微粒（`rubbing_dust`），短暂拨开拓片暗影并浮现淡淡手书线索，1.6 秒后复归沉静。
+  6. **16×16 像素印章筛选 + 卷角 28×28 木印跳转 + 可拉出半透宣纸考据夹签（`CodexMarginSlip`）**：左页分类/系谱/拥有态筛选统一收束为 `16×16` 像素印章；右页默认阅读面彻底移除五列灰线数据表，仅留「大画幅 + 正名 + 手刻方印（`HankoSeal`）+ 单行像素图标摘要（`IconSummaryBar`）+ 留白诗意手记 + 卷角木印直达」，详细 `CodexFactTable` 与出没/栖息名录收纳于右缘仅露 `20px` 折耳的半透明宣纸夹签内（点击/拉出平滑滑出，翻页或 `Esc` 自动收合，配 `slip_slide` 拟音）。
+- **零系统 Tooltip 的淡墨悬停低语**：严格禁止原生 `tooltip_text`；所有案头小物、像素印章、木印与墨点均在悬停时呈现物理微浮与 `0.14s` 淡入的 1–2 字淡墨提示（`CodexInteractiveLayer.show_whisper`），移开即消。
+- **右缘织锦露耳书签**：`魔物 / 人物 / 邻里 / 器物 / 地志 / 岁时` 六卷探出书页右缘（支持 `Q / E` 循环切卷），激活卷以暖宣纸与右页连体伸出并落朱砂织边。
+- **直达与 Esc 优先级**：图鉴各卷可从其他页面直接定位条目。按 `Esc` 时按优先级依次收起：**放回黄铜放大镜 → 合上已展开的考据夹签 → 交由管理窗口关闭**。
 
 ### 2. 常驻对开「左目右鉴」（魔物 / 人物 / 邻里三卷）
 
@@ -42,13 +52,13 @@
   - **页底直达链接**。魔物的出没关显示地域与关名，无箭头，点击只定位远征关卡。普通说明与计数归入表格。
   - **静默增量刷新纪律**：后台营地资源 Tick 或状态刷新触发 `render()` 时，若当前条目与解锁态未变，严格保留右页角色朝向（`flip_h`）、进行中的演武动作与滚动位；岁时卷与地志卷均以内容签名防抖跳过无变更全量重建，切卷或隐藏页面时立即暂停后台栖境与画窗 `_process()`。
 
-### 3. 器物卷专属装帧：全仓 45 件物品「百物器用图录」（`scripts/models/codex_item_catalog.gd`、`scripts/views/codex/codex_items_spread.gd`）
+### 3. 器物卷专属装帧：全仓 108 件物品「百物器用图录」（`scripts/models/codex_item_catalog.gd`、`scripts/views/codex/codex_items_spread.gd`）
 
-- **实时对接物品系统（零存档结构变更）**：完整收录全仓 **45 件物品**（7 种资材 + 12 款消耗补给 + 6 款邻里礼盒 + 10 款风雅与四时珍玩 + 6 款刀铭 + 4 款战备药油），共用 `ItemIcons`（`assets/icons/items/item_icons_atlas.png`）`32×32 NEAREST` 像素图标，实时读取 `presentation.bag`（含 `slots` 与 `discovered`）、`presentation.forge` 与基础资材字段自动推导三阶状态：
+- **实时对接物品系统（零存档结构变更）**：完整收录全仓 **108 件物品**（7 种资材 + 15 款消耗补给 + 8 款邻里礼盒与定情信物 + 54 款闲趣小物与节庆限定物品 + 14 款风雅/四时/观天珍玩 + 6 款刀铭 + 4 款战备药油），共用 `UIIcons` / `ItemIcons`（`assets/icons/items/pack.json` 静态图集 + `assets/icons/items/provider.json` 程序绘制提供器）`32×32 NEAREST` 像素图标，实时读取 `presentation.bag`（含 `slots` 与 `discovered`）、`presentation.forge` 与基础资材字段自动推导三阶状态：
   - **已拥有（`owned`）**：当前行囊 / 仓库 / 刃架持有 `qty > 0`，全彩 `2×` 图标 + 品质矿彩点 + 数量标（`×N`）；
   - **曾拥有（`discovered`）**：曾获得但当前已使用或出售（`qty == 0` 且在 `inventory.discovered` 中），温润淡彩 + 右上「曾」字轻印；
   - **未拥有（`unowned`）**：尚未获得，古宣盲压四隅角痕 + 柔和棕褐墨拓剪影，保留清晰名称与来源线索方便定向收集。
-- **双维筛选与床之间花台大展**：左页支持 `全部 / 资材 / 补给 / 礼盒 / 珍玩 / 装备` 六品类筛签 + `全部 / 已拥有 / 未拥有` 三态拥有筛选；右页以原生 `224×98` @ `2× NEAREST` 和风床之间障子与黑胡桃木雕花台承托 `96×96`（`3× NEAREST`）器物主图，资料表包括类别、品阶、数量、估值、状态、效果与来源。
+- **双维筛选与床之间花台大展**：左页支持 `全部 / 资材 / 补给 / 礼盒 / 小物 / 珍玩 / 装备` 七品类筛签 + `全部 / 已拥有 / 未拥有` 三态拥有筛选；右页以原生 `224×98` @ `2× NEAREST` 和风床之间障子与黑胡桃木雕花台承托 `96×96`（`3× NEAREST`）器物主图，资料表包括类别、品阶、数量、估值、状态、效果与来源（小物条目附注 `节庆限定`、`转赠合拍` 与 `可陈设床之间` 信息）。
 - **物品使用入口**。器物卷根据持有状态与来源提供行囊、商铺、锻造坊或远征的直达操作。
 
 ### 4. 地志卷专属装帧：十大远征地区「名所图会」（`scripts/views/codex/codex_regions_spread.gd`、`scripts/views/codex/codex_region_art.gd`）
@@ -133,6 +143,7 @@
 | `STATE_*` / `VALID_STATES` | `"unseen" / "seen" / "defeated" / "locked" / "unrecruited" / "recruited" / "upcoming" / "unvisited" / "visited" / "cleared" / "unowned" / "discovered" / "owned"` | 条目、器物与地域展示态枚举 |
 | `SOUND_*` / `VALID_SOUNDS` | 固定图鉴音效键（见上节音效矩阵） | `CodexPage.sound_requested` 固定事件清单；动态招式键另由 `is_valid_sound()` 校验 |
 | `validate_snapshot(snapshot)` | 静态纯函数 | 校验 `snapshot().codex` 顶层键、分卷行键、计数一致性，通过返回空数组 |
+| `SPREAD_METHODS` / `validate_spread_interface(spread)` | 11 项统一分卷方法契约与静态校验器 | 约束器物/地志/岁时专属对开分卷的统一接口（`bind_whisper` / `layout_pages` / `set_daylight` / `set_motion_enabled` / `step_entry` / `pulse_active` / `focus_featured` / `tuck_margin_slip` / `play_hanko_stamp` / `loupe_inspect` / `get_right_page`），详见 [图鉴排版与设计规范](codex-layout-and-design-spec.md) |
 
 ### 3. 数据模型与存档契约（`Codex` / `GameModel` / `SaveStore`）
 

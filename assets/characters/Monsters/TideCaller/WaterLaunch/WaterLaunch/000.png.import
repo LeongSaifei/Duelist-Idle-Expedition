@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://do1csuv7s3wqj"
+path="res://.godot/imported/000.png-aadfc09d14a40eefb63647abbab87034.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/TideCaller/WaterLaunch/WaterLaunch/000.png"
+dest_files=["res://.godot/imported/000.png-aadfc09d14a40eefb63647abbab87034.res"]
+
+[params]
+
+process/fix_alpha_border=true

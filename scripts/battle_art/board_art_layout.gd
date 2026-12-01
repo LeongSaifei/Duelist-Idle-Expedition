@@ -351,3 +351,112 @@ static func build(map_data: Dictionary) -> Dictionary:
 	for prop in result.props:
 		if prop.id=="props/stone_lantern":result.lights.push_front(prop.at-Vector2(0,.64))
 	return result
+
+
+## Builds per-cell bridge deck footing bands and adjacent bridgehead approach
+## funnels matching the actual painted bridge deck pixels for each render mode
+## (fieldwork stone/wood, marsh ferry arched wood/stone, or legacy fallback).
+static func bridge_footing(plan: Dictionary, map_data: Dictionary = {}) -> Dictionary:
+	var bridge_cells: Dictionary = {}
+	var approaches: Dictionary = {}
+	var bridges: Array = plan.get("bridges", [])
+	if bridges.is_empty():
+		return {"cells": bridge_cells, "approaches": approaches}
+	var wet: Dictionary = plan.get("wet", {})
+	var ferry_data: Dictionary = plan.get("ferry", {})
+	var is_ferry := not ferry_data.is_empty()
+	var is_field := not str(plan.get("field_theme", "")).is_empty()
+	var core_bridge_cells: Dictionary = {}
+	if map_data.has("crossings"):
+		var errors: Array[String] = []
+		for entry in Crossings.decode(map_data, errors):
+			if entry.kind == "bridge":
+				for c: Vector2i in entry.cells:
+					core_bridge_cells[c] = true
+	var width := int(map_data.get("width", 0))
+	var height := int(map_data.get("height", 0))
+	var bounds := Rect2i(0, 0, width, height)
+
+	for bridge: Dictionary in bridges:
+		var cells: Array = bridge.get("cells", [])
+		if cells.is_empty():
+			continue
+		var horizontal := bool(bridge.get("horizontal", true))
+		var style := str(bridge.get("style", ""))
+		var uses_wood := bridge_uses_wood(style, is_ferry)
+		var deck_min := Crossings.BRIDGE_CORRIDOR_MIN
+		var deck_max := Crossings.BRIDGE_CORRIDOR_MAX
+		var arch_x := 0.0
+		var arch_y := 0.0
+		if is_ferry:
+			if uses_wood:
+				if horizontal:
+					deck_min = 0.30
+					deck_max = 0.64
+					arch_y = -2.0 / 48.0
+				else:
+					deck_min = 0.44
+					deck_max = 0.56
+					arch_x = 2.0 / 48.0
+			else:
+				if horizontal:
+					deck_min = 0.30
+					deck_max = 0.66
+				else:
+					deck_min = 0.44
+					deck_max = 0.56
+		elif is_field:
+			if horizontal:
+				deck_min = 0.31
+				deck_max = 0.62 if uses_wood else 0.60
+			else:
+				# Vertical bridges are crossed along Y while sprite stance spans X;
+				# keep the pivot tightly centered on the painted vertical deck [0.25..0.68]
+				# so both left and right boots stay planted on the planks.
+				deck_min = 0.40
+				deck_max = 0.52
+		var first: Vector2i = cells.front()
+		var last: Vector2i = cells.back()
+		var start_along := float(first.x if horizontal else first.y)
+		var span := float(cells.size())
+		var core_corridor := core_bridge_cells.has(first)
+		for c: Vector2i in cells:
+			bridge_cells[c] = {
+				"horizontal": horizontal,
+				"start_along": start_along,
+				"span": span,
+				"deck_min": deck_min,
+				"deck_max": deck_max,
+				"arch_x": arch_x,
+				"arch_y": arch_y,
+				"core_corridor": core_corridor,
+			}
+
+	for bridge: Dictionary in bridges:
+		var cells: Array = bridge.get("cells", [])
+		if cells.is_empty():
+			continue
+		var horizontal := bool(bridge.get("horizontal", true))
+		var axis := Vector2i.RIGHT if horizontal else Vector2i.DOWN
+		var first: Vector2i = cells.front()
+		var last: Vector2i = cells.back()
+		var sample: Dictionary = bridge_cells[first]
+		for end_spec in [[first - axis, axis], [last + axis, -axis]]:
+			var land: Vector2i = end_spec[0]
+			var dir: Vector2i = end_spec[1]
+			if bounds.has_area() and not bounds.has_point(land):
+				continue
+			if wet.has(land) or bridge_cells.has(land):
+				continue
+			if not map_data.is_empty() and Art.terrain(map_data, land) != ".":
+				continue
+			if not approaches.has(land):
+				approaches[land] = []
+			approaches[land].append({
+				"dir": dir,
+				"horizontal": horizontal,
+				"deck_min": sample.deck_min,
+				"deck_max": sample.deck_max,
+				"core_corridor": sample.core_corridor,
+			})
+	return {"cells": bridge_cells, "approaches": approaches}

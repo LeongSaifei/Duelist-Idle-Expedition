@@ -51,7 +51,7 @@ var countdown_label: Label
 var footer_label: Label
 
 var selected_row := -1
-var locked_row := 0
+var locked_row := -1 # -1 = Live Today on Left Folio; 0..FORECAST_DAYS-1 = future day row (+1..+7)
 var hover_row := -1
 var next_festival_day_num := -1
 var countdown_hovered := false
@@ -134,7 +134,7 @@ func mount(details: VBoxContainer, colophon_idx: int, month_panel: PanelContaine
 	curve_hint_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	curve_hint_label.hide()
 	curve_hint_label.theme_type_variation = "CaptionLabel"
-	curve_hint_label.add_theme_font_size_override("font_size", 10)
+	curve_hint_label.add_theme_font_size_override("font_size", 11)
 	curve_hint_label.add_theme_color_override("font_color", Chrome.FORECAST_INK)
 	curve_head_row.add_child(curve_hint_label)
 
@@ -214,12 +214,12 @@ func mount(details: VBoxContainer, colophon_idx: int, month_panel: PanelContaine
 	UI.set_copy(teru_bozu_btn, GameText.camp_ui("almanac_forecast_view.mount.teru_bozu_btn_text"))
 	teru_bozu_btn.icon = UIIcons.teru_bozu("", 14)
 	teru_bozu_btn.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	teru_bozu_btn.add_theme_constant_override("h_separation", UI.Typography.inline_gap(teru_bozu_btn.get_theme_font_size("font_size")))
 	teru_bozu_btn.add_theme_constant_override("icon_max_width", 14)
 	teru_bozu_btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	teru_bozu_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	teru_bozu_btn.custom_minimum_size = Vector2(88, 30)
 	Chrome.apply_craft_button(teru_bozu_btn, "wood_step", 8, 10, Chrome.INK_DARK, Chrome.VERMILION, Chrome.INK_DARK, Chrome.INK_FAINT)
+	teru_bozu_btn.add_theme_constant_override("h_separation", 6)
 	teru_bozu_btn.pressed.connect(_on_teru_bozu_pressed)
 	fc_nav.add_child(teru_bozu_btn)
 
@@ -228,7 +228,7 @@ func mount(details: VBoxContainer, colophon_idx: int, month_panel: PanelContaine
 	back_btn.set_meta("ui_custom_audio", true)
 	UI.set_copy(back_btn, GameText.camp_ui("almanac_forecast_view.mount.back_btn_text"))
 	back_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	back_btn.custom_minimum_size = Vector2(96, 30)
+	back_btn.custom_minimum_size = Vector2(76, 30)
 	Chrome.style_return_plaque(back_btn)
 	back_btn.pressed.connect(func(): back_requested.emit())
 	fc_nav.add_child(back_btn)
@@ -245,10 +245,10 @@ func mount(details: VBoxContainer, colophon_idx: int, month_panel: PanelContaine
 	rows_box.add_theme_constant_override("separation", 0)
 	week_box.add_child(rows_box)
 
-	for i in FORECAST_DAYS + 1:
+	for i in FORECAST_DAYS:
 		var row := Chrome.ForecastDayRow.new()
 		row.row_index = i
-		row.day_locked.connect(lock_row)
+		row.day_locked.connect(_on_row_clicked)
 		row.day_double_clicked.connect(func(dn: int): jump_to_day_requested.emit(dn))
 		row.row_hovered.connect(_on_row_hovered)
 		row.right_clicked.connect(func(): quick_back_requested.emit())
@@ -349,16 +349,22 @@ func _on_teru_bozu_pressed() -> void:
 	weather_prayer_toggled.emit(next)
 
 
+func active_day_offset() -> int:
+	if hover_row >= 0 and hover_row < FORECAST_DAYS:
+		return hover_row + 1
+	if locked_row >= 0 and locked_row < FORECAST_DAYS:
+		return locked_row + 1
+	return 0
+
+
 func active_row_idx() -> int:
-	if hover_row >= 0 and hover_row <= FORECAST_DAYS:
-		return hover_row
-	return clampi(locked_row, 0, FORECAST_DAYS)
+	return active_day_offset()
 
 
 func is_preview_active(view_mode: String) -> bool:
 	if view_mode != "forecast":
 		return false
-	if active_row_idx() > 0:
+	if active_day_offset() > 0:
 		return true
 	return thermal_curve != null and (thermal_curve.scrub_active or thermal_curve.pinned)
 
@@ -372,7 +378,7 @@ func sync_row_locks() -> void:
 
 
 func reset_for_calendar() -> void:
-	locked_row = 0
+	locked_row = -1
 	hover_row = -1
 	set_selected_row(-1)
 	sync_row_locks()
@@ -381,8 +387,15 @@ func reset_for_calendar() -> void:
 	_was_curve_pinned = false
 
 
+func _on_row_clicked(row_idx: int) -> void:
+	if row_idx == locked_row:
+		lock_row(-1, true)
+	else:
+		lock_row(row_idx, true)
+
+
 func lock_row(row_idx: int, play_audio := true) -> void:
-	var target := clampi(row_idx, 0, FORECAST_DAYS)
+	var target := -1 if row_idx < 0 else clampi(row_idx, 0, FORECAST_DAYS - 1)
 	var changed := target != locked_row
 	locked_row = target
 	hover_row = -1
@@ -395,8 +408,8 @@ func lock_row(row_idx: int, play_audio := true) -> void:
 		_was_curve_pinned = false
 		thermal_curve.clear_scrub()
 	if play_audio and changed:
-		sound_requested.emit(AlmanacContract.SOUND_FOCUS_TICK)
-		_preview_selected_weather(target)
+		sound_requested.emit(AlmanacContract.SOUND_FOCUS_TICK if target >= 0 else AlmanacContract.SOUND_INK_BRUSH)
+		_preview_selected_weather(target + 1 if target >= 0 else 0)
 	refresh_left_folio()
 
 
@@ -404,7 +417,7 @@ func _on_row_hovered(row_idx: int, entering: bool) -> void:
 	var ctx := _ctx()
 	if String(ctx.get("view_mode", "calendar")) != "forecast":
 		return
-	var next_hov := clampi(row_idx, 0, FORECAST_DAYS) if entering else -1
+	var next_hov := clampi(row_idx, 0, FORECAST_DAYS - 1) if entering else -1
 	if not entering and hover_row != row_idx:
 		return
 	if hover_row == next_hov:
@@ -426,8 +439,7 @@ func set_selected_row(idx: int, play_audio := false) -> void:
 	var next_idx := clampi(idx, -1, rows.size() - 1)
 	var changed := next_idx != selected_row
 	selected_row = next_idx
-	if next_idx >= 0:
-		locked_row = next_idx
+	locked_row = next_idx
 	for i in rows.size():
 		var is_sel := i == selected_row
 		var is_lk := i == locked_row
@@ -437,9 +449,9 @@ func set_selected_row(idx: int, play_audio := false) -> void:
 			rows[i].queue_redraw()
 	if play_audio and changed and selected_row >= 0:
 		sound_requested.emit(AlmanacContract.SOUND_FOCUS_TICK)
-		_preview_selected_weather(selected_row)
+		_preview_selected_weather(selected_row + 1)
 	var ctx := _ctx()
-	if String(ctx.get("view_mode", "calendar")) == "forecast" and next_idx >= 0:
+	if String(ctx.get("view_mode", "calendar")) == "forecast":
 		if thermal_curve != null and thermal_curve.pinned:
 			_was_curve_pinned = false
 			thermal_curve.clear_scrub()
@@ -619,26 +631,17 @@ func apply_moment() -> void:
 		if not previewing:
 			restore_live_vista_requested.emit()
 		else:
-			var w_spec: Dictionary = Calendar.WEATHERS[w_idx]
-			var rates: Vector2 = Calendar.default_rates(w_idx)
-			var storm_v: Vector3 = w_spec.get("storm", Vector3.ZERO) if w_spec.get("storm") is Vector3 else Vector3.ZERO
-			var sky_v: Vector3 = w_spec.get("sky", Vector3.ZERO) if w_spec.get("sky") is Vector3 else Vector3.ZERO
-			var sh_rate := float(intra.get("shower_strength", 0.0)) if w_idx == 1 else 0.0
-			var p_rain := maxf(rates.x, sh_rate * 0.55)
-			var p_snow := rates.y
-			var p_hail := float(storm_v.y)
-			var p_mist := clampf(float(sky_v.z) + float(intra.get("mist_boost", 0.0)), 0.0, 2.0)
-			var p_frost := maxf(float(w_spec.get("frost", 0.0)), float(intra.get("frost_now", 0.0)))
+			var atmo := Calendar.vista_atmosphere(w_idx, intra)
 			vista_window.set_state(
 				s_idx,
 				w_idx,
 				dl,
-				p_mist,
+				float(atmo.mist),
 				wind,
-				p_rain,
-				p_snow,
-				p_hail,
-				p_frost,
+				float(atmo.rain),
+				float(atmo.snow),
+				float(atmo.hail),
+				float(atmo.frost),
 				dn,
 				pm,
 				cel,
@@ -688,10 +691,10 @@ func refresh_all() -> void:
 	var week_min := 999.0
 	var week_max := -999.0
 	var seen_phenoms := {}
-	for off in range(FORECAST_DAYS + 1):
+	for off in range(1, FORECAST_DAYS + 1):
 		var dn := today_day_num + off
-		var is_td := off == 0
-		var cond: Dictionary = today if is_td else calendar.conditions(dn, false)
+		var is_td := false
+		var cond: Dictionary = calendar.conditions(dn, false)
 		var d := Calendar.date_dict(dn)
 		var s_idx := int(cond.season)
 		var wid := int(cond.weather)

@@ -56,19 +56,52 @@ vec4 camp_air_at(vec2 uv, vec2 field_size, float motion, float layer_opacity) {
 	if (camp_storm.y > 0.0) {
 		ice = 0.85 * precipitation(p + vec2(17.0, 9.0), t, camp_storm.y * 1.5, false, true);
 	}
-	// Sparkling hoarfrost diamond-dust ice motes drifting gently in freezing clear air!
+	// Sparkling hoarfrost / rime diamond-dust ice motes drifting gently in freezing clear air!
 	float frost_glint = 0.0;
-	if (camp_frost > 0.05) {
+	float frost_air = max(camp_frost, camp_microclimate.w);
+	if (frost_air > 0.05) {
 		vec2 f_cell = floor((p + vec2(sin(t * 0.5 + p.y * 0.04) * 4.0, -t * 4.5)) / vec2(16.0, 14.0));
 		float f_seed = camp_hash(f_cell + vec2(91.0, 17.0));
 		float twk = 0.5 + 0.5 * sin(t * (2.6 + f_seed * 3.0) + f_seed * 19.0);
 		vec2 f_delta = fract((p + vec2(sin(t * 0.5 + p.y * 0.04) * 4.0, -t * 4.5)) / vec2(16.0, 14.0)) - vec2(0.5);
-		frost_glint = step(0.86, f_seed) * (1.0 - smoothstep(0.06, 0.14, length(f_delta))) * twk * clamp(camp_frost, 0.0, 1.0) * 0.65;
+		frost_glint = step(0.84, f_seed) * (1.0 - smoothstep(0.06, 0.14, length(f_delta))) * twk * clamp(frost_air, 0.0, 1.0) * 0.72;
+	}
+	// Warm drifting sandy dust motes & ochre haze during 浮尘!
+	float dust_motes = 0.0;
+	float dust_haze = clamp(camp_microclimate.z, 0.0, 1.0);
+	if (dust_haze > 0.04) {
+		vec2 d_p = p - vec2(camp_wind * t * 28.0, t * 2.5);
+		vec2 d_cell = floor(d_p / vec2(18.0, 12.0));
+		float d_seed = camp_hash(d_cell + vec2(43.0, 71.0));
+		vec2 d_delta = fract(d_p / vec2(18.0, 12.0)) - vec2(0.5);
+		dust_motes = step(0.76, d_seed) * (1.0 - smoothstep(0.08, 0.22, length(d_delta))) * dust_haze * 0.42;
+		mist += dust_haze * (0.12 + 0.18 * smoothstep(0.25, 0.95, uv.y)) * (0.72 + 0.28 * camp_noise(scene_uv * vec2(5.5, 2.2) - vec2(camp_wind * t * 0.06, 0.0)));
+	}
+	// Post-rain sunlit evaporation mist wisps gently lifting from wet ground after rain clears!
+	float steam = 0.0;
+	if (camp_wetness > 0.20 && camp_precipitation.x < 0.16 && camp_daylight.x < 0.46 && camp_climate.y < 0.65) {
+		float evap = smoothstep(0.20, 0.58, camp_wetness) * (1.0 - smoothstep(0.22, 0.46, camp_daylight.x)) * (1.0 - camp_climate.y * 0.8);
+		float s_band = smoothstep(0.56, 0.96, uv.y) * (1.0 - smoothstep(0.95, 1.0, uv.y));
+		float wisp = camp_noise(scene_uv * vec2(10.0, 4.0) + vec2(-camp_wind * t * 0.03, t * 0.05));
+		steam = evap * s_band * smoothstep(0.42, 0.78, wisp) * 0.22;
+	}
+	// Subtle summer heat-haze golden shimmer near the ground in 酷暑!
+	float shimmer = 0.0;
+	if (camp_microclimate.y > 0.15 && camp_daylight.x < 0.42) {
+		float h_band = smoothstep(0.58, 0.96, uv.y);
+		float wave = 0.5 + 0.5 * sin(p.y * 0.55 - t * 4.2 + sin(p.x * 0.18 + t * 1.4) * 2.0);
+		shimmer = clamp(camp_microclimate.y, 0.0, 1.0) * h_band * wave * 0.085;
 	}
 	vec3 mist_color = mix(vec3(0.84, 0.86, 0.84), vec3(0.32, 0.38, 0.45), camp_daylight.x);
+	if (dust_haze > 0.04) {
+		vec3 dust_col = mix(vec3(0.85, 0.74, 0.54), vec3(0.36, 0.30, 0.24), camp_daylight.x);
+		mist_color = mix(mist_color, dust_col, dust_haze * 0.82);
+	}
 	float sunshower_mix = (1.0 - camp_daylight.x) * (1.0 - smoothstep(0.30, 0.65, camp_climate.y)) * smoothstep(0.02, 0.25, camp_precipitation.x);
 	vec3 rain_col = mix(vec3(0.65, 0.76, 0.83), vec3(0.98, 0.90, 0.68), sunshower_mix * 0.75);
-	vec3 water_color = rain_col * drops + vec3(0.91, 0.93, 0.92) * flakes + vec3(0.86, 0.96, 1.0) * frost_glint;
-	float coverage = alpha + mist + drops + flakes + ice + frost_glint;
+	// Freezing rain (冻雨) streaks gleam with crisp icy pale-cyan clarity!
+	rain_col = mix(rain_col, vec3(0.84, 0.94, 1.0), clamp(camp_microclimate.w, 0.0, 1.0) * 0.78);
+	vec3 water_color = rain_col * drops + vec3(0.91, 0.93, 0.92) * flakes + vec3(0.86, 0.96, 1.0) * frost_glint + vec3(0.88, 0.76, 0.52) * dust_motes + vec3(0.94, 0.95, 0.93) * steam + vec3(1.0, 0.92, 0.72) * shimmer;
+	float coverage = alpha + mist + drops + flakes + ice + frost_glint + dust_motes + steam + shimmer;
 	return vec4((light_color * alpha + mist_color * mist + water_color + vec3(0.78, 0.91, 0.99) * ice) / max(coverage, 0.0001), min(coverage, 0.88) * layer_opacity);
 }

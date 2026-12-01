@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://beswfnsniudte"
+path="res://.godot/imported/000.png-8e9751661405b7b9ddfa91afe576e274.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/PitLord/MeteorLaunch/MeteorLaunch/000.png"
+dest_files=["res://.godot/imported/000.png-8e9751661405b7b9ddfa91afe576e274.res"]
+
+[params]
+
+process/fix_alpha_border=true

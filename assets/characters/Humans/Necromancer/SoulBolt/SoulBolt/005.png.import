@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://6virsm3ehyy2"
+path="res://.godot/imported/005.png-6bb75440c57690992d8c5ef36be03150.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Necromancer/SoulBolt/SoulBolt/005.png"
+dest_files=["res://.godot/imported/005.png-6bb75440c57690992d8c5ef36be03150.res"]
+
+[params]
+
+process/fix_alpha_border=true

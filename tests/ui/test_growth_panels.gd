@@ -250,7 +250,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 		and book._day_log(2) == roundtrip.daily_logs["2"], "selecting yesterday shows the saved production for the previous journey day")
 	check.call(book.page_flip.active and book.page_flip.mode == "day_flip", "clicking another day triggers the day-leaf page-flip animation")
 	book.set_view_mode("forecast", false)
-	check.call(book.forecast_rows[0].data.day_num == 120 and book.forecast_view.week_title.text.begins_with("天气预览"), "weather preview uses the developer date and labels it explicitly")
+	check.call(book._forecast_day() == 120 and book.forecast_rows[0].data.day_num == 121 and book.forecast_view.week_title.text.begins_with("天气预览"), "weather preview uses the developer date and labels it explicitly")
 	book.set_view_mode("calendar", false)
 	game.camp_dock.set_calendar_date({"year": 2, "season": 0, "day": 2})
 	check.call(book.selected_day_num == 2 and book.sheet_resource_grid.visible
@@ -277,19 +277,20 @@ func run(tree: SceneTree, check: Callable) -> void:
 	check.call(book.sky.get_node("Air").material.get_shader_parameter("motion_enabled") == 0.0 and not book.rain.is_processing() and not book.page_flip.active and not book.vista_window.is_processing(), "reduced motion freezes sky precipitation, card splashes, vista animation, and page-flip overlays")
 	book.set_motion_enabled(true)
 	book.get_node("Body/Cards/Month/Content/Nav/Next").pressed.emit()
-	check.call(book.get_node("Body/Cards/Month/Content/Nav/Title").text == "第 2 年 春季" and game.camp_dock.conditions.date == "1-4-30", "browsing seasons leaves the camp clock untouched")
-	check.call(book.page_flip.active and book.page_flip.mode == "month_next", "browsing to next season triggers the book page-turn animation")
-	# Year 2 Spring Day 1..7 (indices 0..6) are +1..+7 forecast; Day 8 (index 7) is > +7 and veiled!
+	check.call(book.get_node("Body/Cards/Month/Content/Nav/Title").text == "第 2 年" and game.camp_dock.conditions.date == "1-4-30", "year stepper advances cleanly by one year without touching camp clock")
+	check.call(book.page_flip.active and book.page_flip.mode == "month_next", "browsing to next year triggers the book page-turn animation")
+	# Switch to Year 2 Spring via the spring tab: Day 1..7 (indices 0..6) are +1..+7 forecast; Day 8 (index 7) is > +7 and veiled!
+	book._on_season_tab_input(season_click, 0)
 	check.call(book.weather_icons[0].visible and book.weather_icons[6].visible and not book.weather_icons[7].visible, "calendar predicts weather strictly for the next 7 days and veils distant dates beyond +7")
 	check.call(book.season_tabs[0].modulate.a == 1.0 and book.season_tabs[3].modulate.a < 1.0 and book.vista_season == 3, "browsing Year 2 Spring highlights spring while the live Winter vista stays in winter")
 	game.camp_dock.calendar.weather_override = previous_weather
 	game.camp_dock.refresh_environment()
 	book.get_node("Body/Cards/Month/Content/Nav/Today").pressed.emit()
-	check.call(book.get_node("Body/Cards/Month/Content/Nav/Title").text == "第 1 年 冬季" and book.selected_day_num == game.camp_dock.conditions.day, "today returns to the current camp season and re-selects today")
+	check.call(book.get_node("Body/Cards/Month/Content/Nav/Title").text == "第 1 年" and book.season_tabs[3].modulate.a == 1.0 and book.selected_day_num == game.camp_dock.conditions.day, "today returns to the current camp year/season and re-selects today")
 	book._step_selected_day(1)
-	check.call(book.selected_day_num == 121 and book.get_node("Body/Cards/Month/Content/Nav/Title").text == "第 2 年 春季", "keyboard arrow stepping crosses season boundaries cleanly")
+	check.call(book.selected_day_num == 121 and book.get_node("Body/Cards/Month/Content/Nav/Title").text == "第 2 年" and book.season_tabs[0].modulate.a == 1.0, "keyboard arrow stepping crosses season boundaries cleanly")
 	book._on_bookmark_input(season_click)
-	check.call(book.selected_day_num == 120 and book.get_node("Body/Cards/Month/Content/Nav/Title").text == "第 1 年 冬季", "clicking the crimson silk bookmark returns immediately to today")
+	check.call(book.selected_day_num == 120 and book.get_node("Body/Cards/Month/Content/Nav/Title").text == "第 1 年" and book.season_tabs[3].modulate.a == 1.0, "clicking the crimson silk bookmark returns immediately to today")
 	# Lunar phase system verification (30-day synodic cycle aligned with seasons + global sync to 本阵/居所/历书/桌面条)
 	var Cal := preload("res://scripts/views/camp/camp_calendar.gd")
 	var m1 := Cal.moon_phase_at(1)
@@ -347,8 +348,11 @@ func run(tree: SceneTree, check: Callable) -> void:
 		var b_v4 := Cal.climate_blessing_at(10, 2, w_i)
 		if String(b_v4.title).is_empty() or float(b_v4.gold_mult) < 1.0 or float(b_v4.wood_mult) < 1.0 or float(b_v4.metal_mult) < 1.0 or float(b_v4.material_mult) < 1.0:
 			v4_all_positive = false
-	check.call(Cal.WEATHERS.size() >= 17 and String(Cal.WEATHERS[13].name) == "浓雾" and String(Cal.WEATHERS[14].name) == "寒霜" and String(Cal.WEATHERS[15].name) == "太阳雨" and String(Cal.WEATHERS[16].name) == "雨夹雪", "weather catalog appends 浓雾, 寒霜, 太阳雨, and 雨夹雪 cleanly at indices 13..16")
-	check.call(sleet_rates.x > 0.5 and sleet_rates.y > 0.5 and float(sunshower_ph.rainbow) > 0.7 and v4_all_positive, "new weathers deliver mixed rain+snow sleet, sunshower rainbow, and pure-positive blessings")
+	check.call(Cal.WEATHERS.size() >= 22 and String(Cal.WEATHERS[13].name) == "浓雾" and String(Cal.WEATHERS[14].name) == "寒霜" and String(Cal.WEATHERS[15].name) == "太阳雨" and String(Cal.WEATHERS[16].name) == "雨夹雪" and String(Cal.WEATHERS[17].name) == "雾凇" and String(Cal.WEATHERS[18].name) == "晴风" and String(Cal.WEATHERS[19].name) == "酷暑" and String(Cal.WEATHERS[20].name) == "冻雨" and String(Cal.WEATHERS[21].name) == "浮尘", "weather catalog appends 浓雾..雨夹雪 and 雾凇/晴风/酷暑/冻雨/浮尘 cleanly at indices 13..21")
+	check.call(sleet_rates.x > 0.5 and sleet_rates.y > 0.5 and float(sunshower_ph.rainbow) > 0.7 and float(sunshower_ph.double_rainbow) > 0.45 and v4_all_positive, "new weathers deliver mixed rain+snow sleet, sunshower double-rainbow, and pure-positive blessings")
+	var aurora_ph := Cal.phenomena_at(111, 3, 0, 23.0 * 60.0, 0.08, -6.0, 0.92)
+	var afterglow_ph := Cal.phenomena_at(44, 1, 15, 19.0 * 60.0, 0.12, 24.0, 0.48)
+	check.call(Cal.is_aurora_day(111) and float(aurora_ph.aurora) > 0.6 and aurora_ph.active_ids.has("aurora") and float(afterglow_ph.afterglow) > 0.45 and Cal.season_progress_at(1, 0.0) < 0.05 and Cal.season_progress_at(30, 1400.0) > 0.96, "extended sky phenomena (aurora, afterglow, double rainbow) and continuous intra-season phenology evaluate deterministically")
 	var sun_am := Cal.celestial_at(47, 1, 7 * 60 + 30)
 	var sun_summer_noon := Cal.celestial_at(47, 1, 12 * 60)
 	var sun_pm := Cal.celestial_at(47, 1, 16 * 60 + 30)
@@ -487,7 +491,8 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var back_style: StyleBox = book.forecast_back_btn.get_theme_stylebox("normal")
 	var today_style: StyleBox = nav_today.get_theme_stylebox("normal")
 	check.call(cloud_wm != null and cloud_wm.get_size() == Vector2(16, 8) and is_instance_of(fc_style, Art.AlmanacCraftButtonBox) and is_instance_of(back_style, Art.AlmanacCraftButtonBox) and is_instance_of(today_style, Art.AlmanacCraftButtonBox) and not String(book.cell_meta[0].get("temp_text", "")).is_empty(), "calendar cells carry daily temperature composition, distant cloud watermark, and skeuomorphic craft buttons")
-	check.call(nav_today.get_index() < nav_prev.get_index() and nav_next.get_index() == nav_prev.get_index() + 1 and book.season_summary_label.get_parent() == book.get_node("Body/Cards/Month/Content/Footer"), "top nav anchors Prev/Next side-by-side after Today with zero jump and balances seasonal summary in the bottom-left footer")
+	var nav_title: Label = book.get_node("Body/Cards/Month/Content/Nav/Title")
+	check.call(nav_prev.get_index() == 0 and nav_title.get_index() == 1 and nav_next.get_index() == 2 and nav_today.get_index() > nav_next.get_index() and book.season_summary_label.get_parent() == book.get_node("Body/Cards/Month/Content/Footer") and not book.vista_corner_scrim.visible, "top nav groups year stepper [‹ 第N年 ›] on the left, keeps Vista painting unobstructed, and balances seasonal summary in the bottom-left footer")
 	# Smart season-flip sync & right-click quick back
 	book.show_today()
 	var orig_today: int = book.today_day_num
@@ -508,7 +513,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var today_cell_idx: int = posmod(orig_today - 1, Cal.DAYS_PER_SEASON)
 	book._on_day_input(dbl_today, today_cell_idx)
 	await tree.process_frame
-	check.call(book.view_mode == "forecast" and book.forecast_selected_row == 0 and book.forecast_today_box.visible and book.forecast_week_box.visible and book.forecast_thermal_curve.temp_curve.size() == 25 and book.forecast_rows.size() == 8 and not book.forecast_countdown_label.text.is_empty(), "double-clicking today opens full-spread forecast focusing row 0 with 25-point 24h curve, 8 rows, and festival countdown")
+	check.call(book.view_mode == "forecast" and book.forecast_selected_row == -1 and book.forecast_locked_row == -1 and book.forecast_today_box.visible and book.forecast_week_box.visible and book.forecast_thermal_curve.temp_curve.size() == 25 and book.forecast_rows.size() == 7 and not book.forecast_countdown_label.text.is_empty(), "double-clicking today opens full-spread forecast focusing Live Today on the left with 25-point 24h curve, 7 future rows on the right, and festival countdown")
 	check.call(not book.get_v_scroll_bar().visible and book.get_global_rect().encloses(book.colophon_label.get_global_rect()) and book.get_global_rect().encloses(book.forecast_countdown_label.get_global_rect()), "1120x700 full-spread forecast view fits completely without scrollbars or clipping")
 	book.forecast_thermal_curve.set_scrub_minute(870.0)
 	check.call(book.forecast_thermal_curve.scrub_active and is_finite(book.forecast_thermal_curve.sample_temp_at_minute(870.0)), "24h thermal curve supports tactile hover scrubbing to read any hour's temperature")
@@ -518,9 +523,9 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var key_enter := InputEventKey.new()
 	key_enter.keycode = KEY_ENTER
 	key_enter.pressed = true
-	check.call(book.handle_shortcut(key_down) and book.forecast_selected_row == 1, "Down arrow advances keyboard focus across forecast rows")
-	var row1_day: int = int(book.forecast_rows[1].data.get("day_num", -1))
-	check.call(book.handle_shortcut(key_enter) and book.view_mode == "calendar" and book.selected_day_num == row1_day and not book.forecast_thermal_curve.scrub_active, "Enter in forecast jumps back to that exact calendar day and clears curve scrub")
+	check.call(book.handle_shortcut(key_down) and book.forecast_selected_row == 0, "Down arrow advances keyboard focus onto Tomorrow (row 0) across the 7 future forecast rows")
+	var row0_day: int = int(book.forecast_rows[0].data.get("day_num", -1))
+	check.call(book.handle_shortcut(key_enter) and book.view_mode == "calendar" and book.selected_day_num == row0_day and not book.forecast_thermal_curve.scrub_active, "Enter in forecast jumps back to that exact calendar day and clears curve scrub")
 	var key_f := InputEventKey.new()
 	key_f.keycode = KEY_F
 	key_f.pressed = true
@@ -543,18 +548,18 @@ func run(tree: SceneTree, check: Callable) -> void:
 	await tree.process_frame
 	book.set_view_mode("forecast", false)
 	await tree.process_frame
-	book._lock_forecast_row(5, false) # Lock Summer Day 15 (Blood Moon & Fireflies) onto Left Folio
+	book._lock_forecast_row(4, false) # Row 4 = +5 days = Summer Day 15 (Blood Moon & Fireflies) onto Left Folio
 	await tree.process_frame
 	book.forecast_thermal_curve.pin_minute(21.5 * 60.0) # Pin at 21:30 night
 	await tree.process_frame
-	check.call(book.forecast_locked_row == 5 and book.forecast_thermal_curve.pinned and not book.vista_scrub_badge.visible
+	check.call(book.forecast_locked_row == 4 and book.forecast_thermal_curve.pinned and not book.vista_scrub_badge.visible
 		and book.forecast_curve_head_label.text.contains("已固定")
 		and book.vista_window.daylight.x > 0.75 and float(book.vista_window.phenomena.get("blood_moon", 0.0)) > 0.25
 		and is_equal_approx(game.camp_dock.game_seconds, clock_before_scrub),
 		"locking a future forecast row and pinning 24h curve updates Vista Window sky/phenomena and curve header live without covering the painting or touching camp clock")
-	check.call(book.handle_escape() and not book.forecast_thermal_curve.pinned and book.view_mode == "forecast" and book.forecast_locked_row == 5,
+	check.call(book.handle_escape() and not book.forecast_thermal_curve.pinned and book.view_mode == "forecast" and book.forecast_locked_row == 4,
 		"first Esc in pinned forecast unpins the 24h curve while keeping the locked day in view")
-	check.call(book.handle_escape() and book.forecast_locked_row == 0 and book.view_mode == "forecast",
+	check.call(book.handle_escape() and book.forecast_locked_row == -1 and book.view_mode == "forecast",
 		"second Esc returns locked future forecast row cleanly to live Today")
 	check.call(book.handle_escape() and book.view_mode == "calendar" and not book.vista_scrub_badge.visible,
 		"third Esc returns from live Today forecast back to the calendar spread")
@@ -657,14 +662,19 @@ func run(tree: SceneTree, check: Callable) -> void:
 	game.camp_dock.calendar.weather_override = -1
 	game.camp_dock.refresh_environment()
 	await tree.process_frame
-	game.show_seasonal_slip("花见 樱下雅集", "春樱盛放满蹊 金币 +10% 招贤微折", Art.occasion_stamp_texture("hanami", true, 26), Color("c96c82"), 4.6)
-	check.call(game.seasonal_slip_mgmt != null and game.seasonal_slip_mgmt.is_showing() and game.seasonal_slip_mgmt.current_title().contains("花见"), "SeasonalSlipToast literary slip presents cleanly with stamp and poetic copy inside visible window")
+	game.show_seasonal_slip("花见", "春樱盛放满蹊，营地飘满花瓣", Art.occasion_stamp_texture("hanami", true, 26), Color("c96c82"), 5.5, {
+		"category": "营地节庆",
+		"blessing": "金币 +10% 招贤微折",
+		"fx_theme": "blossom",
+		"scene_state": {"season": 0, "weather": 0, "day_num": 15, "minute": 630.0, "festival_id": "hanami"},
+	})
+	check.call(game.seasonal_showcase_window != null and game.seasonal_showcase_window.visible and (DisplayServer.get_name() == "headless" or game.seasonal_showcase_window.unfocusable) and game.seasonal_slip_dock == null and game.seasonal_slip_mgmt != null and game.seasonal_slip_mgmt.is_showing() and game.seasonal_slip_mgmt.current_title().contains("花见") and game.seasonal_slip_mgmt.vista_window().festival_id == "hanami", "Seasonal showcase presents inside an independent centered unfocusable Window with live animated Ukiyo-e Vista and zero camp dock overlap")
 	var slip_rclick := InputEventMouseButton.new()
 	slip_rclick.button_index = MOUSE_BUTTON_RIGHT
 	slip_rclick.pressed = true
 	game.seasonal_slip_mgmt.set_motion_enabled(false)
 	game.seasonal_slip_mgmt._gui_input(slip_rclick)
-	check.call(not game.seasonal_slip_mgmt.is_showing(), "right-clicking the literary slip dismisses it cleanly and honors reduced motion")
+	check.call(not game.seasonal_slip_mgmt.is_showing() and not game.seasonal_showcase_window.visible, "right-clicking the seasonal showcase dismisses it cleanly, hides the independent window, and honors reduced motion")
 	game.seasonal_slip_mgmt.set_motion_enabled(true)
 	check.call(Art.solar_term_stamp_texture(0, 26).get_size() == Vector2(26, 26) and Art.solar_term_stamp_texture(3, 22).get_size() == Vector2(22, 22), "AlmanacArt loads fitted management and compact seasonal woodblock stamps")
 	# Weather 2.0 regressions: 5 multi-day synoptic spells, Teru Teru Bozu tomorrow prayer & 100%-silent CampTactileFx
@@ -692,9 +702,9 @@ func run(tree: SceneTree, check: Callable) -> void:
 	var nat_tom_w: int = int(game.camp_dock.calendar.conditions(cur_d + 1, false).weather)
 	book.set_view_mode("forecast", false)
 	await tree.process_frame
-	check.call(book.teru_bozu_btn != null and book.teru_bozu_btn.text == "晴天娃娃" and String(book.forecast_rows[1].data.get("spell_id", "")) == "plum_rain", "Forecast spread displays tomorrow's Plum Rain synoptic spell ribbon and resting Teru Teru Bozu control")
-	var term_marks: Array = book.forecast_rows[1].data.date_marks
-	var next_day_marks: Array = book.forecast_rows[2].data.date_marks
+	check.call(book.teru_bozu_btn != null and book.teru_bozu_btn.text == "晴天娃娃" and String(book.forecast_rows[0].data.get("spell_id", "")) == "plum_rain", "Forecast spread displays tomorrow's Plum Rain synoptic spell ribbon in row 0 and resting Teru Teru Bozu control")
+	var term_marks: Array = book.forecast_rows[0].data.date_marks
+	var next_day_marks: Array = book.forecast_rows[1].data.date_marks
 	check.call(term_marks.any(func(mark): return mark.id == "solar_08" and mark.color == book.SEASON_INKS[1])
 		and not next_day_marks.any(func(mark): return mark.id == "solar_08"),
 		"forecast marks a solar term with its seasonal icon and color only on the first day")

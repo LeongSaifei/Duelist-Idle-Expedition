@@ -230,31 +230,37 @@ static func _draw_floor2_vista(img: Image, db: int, season: int) -> void:
 				var snow_edge := ridge_y + 8.5 + sin(float(dx) * 0.75) * 2.2
 				if float(dy) <= snow_edge and absf(float(dx)) < 14.0:
 					col = Color("f4f8fc") if db == 0 else (Color("fce2cf") if db == 1 else Color("98acc9"))
+				col.a = 245.0 / 255.0
 			# Misty dark pine foothills at bottom of window
 			var pine_y := 30.0 - sin(float(dx) * 0.14 + 0.8) * 3.5
 			if float(dy) >= pine_y:
 				col = InteriorStage.shade_environment(PINE_DARK, db, DUSK_TINT, NIGHT_TINT)
-			# Crisp crescent moon at night
-			if db == 2:
-				var md2 := (dx - 16) * (dx - 16) + (dy + 18) * (dy + 18)
-				var mcut := (dx - 20) * (dx - 20) + (dy + 20) * (dy + 20)
-				if md2 <= 32 and mcut > 20:
-					col = Color("fff5cceb")
+				col.a = 245.0 / 255.0
 			PixelPainter.pixel(img, cx + dx, cy + dy, col)
-	# Organic overhanging seasonal branch curving across upper-left window edge
+	# Organic overhanging seasonal branch curving across upper-left window edge (strictly inside circular cutout)
 	var b_leaf := InteriorStage.shade_environment(SAKURA_HI if season == 0 else (MAPLE_HI if season == 2 else (SNOW_HI if season == 3 else PINE_HI)), db, DUSK_TINT, NIGHT_TINT)
 	var b_leaf_m := InteriorStage.shade_environment(SAKURA_MID if season == 0 else (MAPLE_MID if season == 2 else PINE_MID), db, DUSK_TINT, NIGHT_TINT)
 	var b_wood := InteriorStage.shade_environment(BEAM_DARK, db, DUSK_TINT, NIGHT_TINT)
+	b_leaf.a = 245.0 / 255.0
+	b_leaf_m.a = 245.0 / 255.0
+	b_wood.a = 245.0 / 255.0
 	for step in range(22):
 		var bx := cx - 42 + step
 		var by := cy - 18 - int(sin(float(step) * 0.16) * 5.0)
-		PixelPainter.rect(img, bx, by, 2, 2, b_wood)
-	for cl in [Vector3i(cx - 32, cy - 23, 7), Vector3i(cx - 22, cy - 26, 6), Vector3i(cx - 28, cy - 16, 5)]:
+		for oy_b in 2:
+			for ox_b in 2:
+				var px := bx + ox_b
+				var py := by + oy_b
+				if (px - cx) * (px - cx) + (py - cy) * (py - cy) <= r * r:
+					PixelPainter.pixel(img, px, py, b_wood)
+	for cl: Vector3i in [Vector3i(cx - 32, cy - 23, 7), Vector3i(cx - 22, cy - 26, 6), Vector3i(cx - 28, cy - 16, 5)]:
 		for dy in range(-cl.z, cl.z + 1):
 			for dx in range(-cl.z, cl.z + 1):
 				if dx * dx + dy * dy <= cl.z * cl.z:
-					PixelPainter.pixel(img, cl.x + dx, cl.y + dy, b_leaf if dy < 0 else b_leaf_m)
-	InteriorStage.mark_window(img, Rect2i(cx - r, cy - r, r * 2 + 1, r * 2 + 1))
+					var px: int = cl.x + dx
+					var py: int = cl.y + dy
+					if (px - cx) * (px - cx) + (py - cy) * (py - cy) <= r * r:
+						PixelPainter.pixel(img, px, py, b_leaf if dy < 0 else b_leaf_m)
 
 
 static func _draw_floor3_vista(img: Image, db: int, moon_phase := 0.5) -> void:

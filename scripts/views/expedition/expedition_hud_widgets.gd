@@ -52,7 +52,7 @@ class TugOfWarBar extends Control:
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		custom_minimum_size = Vector2(340, 10)
+		custom_minimum_size = Vector2(280, 10)
 		MotionGuard.bind(self, _sync_motion)
 
 	func _sync_motion() -> void:
@@ -154,85 +154,90 @@ class TugOfWarBar extends Control:
 			if fill_w > 2.0 and spark_heat > 0.05:
 				draw_rect(Rect2(fill_w - 1.0, y - 1.0, 2.0, h + 2.0), Color("fff3cc", spark_heat * 0.92))
 			return
-		var h := 6.0
-		var y := 2.0
-		# 浅砂麻布内凹底轨（轻盈融入浅和纸顶栏，告别黑条）
-		draw_rect(Rect2(0.0, y, w, h), Color("dcd0b4", 0.92))
-		draw_rect(Rect2(0.0, y, w, 1.0), Color("9a8668", 0.36))
+		var h := 5.0
+		var y := 2.5
+		# 鎏金竹节战势丝线（柔墨底影 + 暗木底轨 + 朱砂/靛青双向拉锯 + 古铜竹节扣 + 金锋交汇珠）
+		draw_rect(Rect2(-2.0, y + 1.0, w + 4.0, h + 2.0), Color(0.08, 0.05, 0.02, 0.36))
+		draw_rect(Rect2(0.0, y, w, h), Color("2b2119", 0.78))
 		var split := roundf(w * ally_share)
 		if split > 0.0:
-			draw_rect(Rect2(0.0, y, split, h), Color("ba4634"))
-			draw_rect(Rect2(0.0, y, split, 2.0), Color("dc6e58"))
+			draw_rect(Rect2(0.0, y, split, h), Color("b8402e"))
+			draw_rect(Rect2(0.0, y, split, 1.5), Color("e2745c"))
 		if split < w:
-			var enemy_base := Color("9a743b") if is_duel else Color("4c748c")
-			var enemy_top := Color("d6b267") if is_duel else Color("729cb4")
+			var enemy_base := Color("9c7338") if is_duel else Color("436b84")
+			var enemy_top := Color("deb76a") if is_duel else Color("6e9ab6")
 			draw_rect(Rect2(split, y, w - split, h), enemy_base)
-			draw_rect(Rect2(split, y, w - split, 2.0), enemy_top)
-		# 左右小雕铜端扣
-		draw_rect(Rect2(0.0, y - 0.5, 2.0, h + 1.0), Color("9e7a42"))
-		draw_rect(Rect2(w - 2.0, y - 0.5, 2.0, h + 1.0), Color("9e7a42"))
+			draw_rect(Rect2(split, y, w - split, 1.5), enemy_top)
+		# 细微竹节暗刻刻度
+		for frac in [0.25, 0.50, 0.75]:
+			var nx := roundf(w * frac)
+			draw_rect(Rect2(nx, y, 1.0, h), Color(0.10, 0.06, 0.03, 0.36))
+		# 左右鎏金竹节端扣
+		draw_rect(Rect2(-2.0, y - 1.0, 3.0, h + 2.0), Color("593f1f"))
+		draw_rect(Rect2(-1.0, y - 0.5, 2.0, h + 1.0), Color("ebcb82"))
+		draw_rect(Rect2(w - 1.0, y - 1.0, 3.0, h + 2.0), Color("593f1f"))
+		draw_rect(Rect2(w - 1.0, y - 0.5, 2.0, h + 1.0), Color("ebcb82"))
 		if ally_share > 0.01 and ally_share < 0.99:
-			var glow := 2.0 + roundf(spark_heat * 2.0)
-			draw_rect(Rect2(split - glow * 0.5, y - 1.0, glow, h + 2.0), Color("f5cc74", 0.85 + spark_heat * 0.15))
-			draw_rect(Rect2(split - 1.0, y, 2.0, h), Color("fff9e3"))
+			var glow := 3.0 + roundf(spark_heat * 2.5)
+			draw_rect(Rect2(split - glow * 0.5, y - 1.5, glow, h + 3.0), Color("f5cc74", 0.88 + spark_heat * 0.12))
+			draw_rect(Rect2(split - 1.0, y - 0.5, 2.0, h + 1.0), Color("fff9e3"))
 
 
 class AllyToken extends Button:
-	## 左下我方队伍命牌（清爽实战版）：64×74 暖和纸浮牌 + 像素立绘 + 短名 + 血条与数值 + 受击瞬红闪 + 阵亡淡化 + 点击跟镜定格。
+	## 左下我方立式桧木将棋命札（64×76）：实木纹理与漆眉顶帽 + 受击水平微震与朱红闪 + 阵亡木色暗沉微倾 + 跟镜暖金提灯底光。
 	signal hovered_changed(unit_id: String, entered: bool)
 	signal focus_requested(unit_id: String)
+	signal damaged(unit_id: String)
 	var unit_id := ""
 	var visual_id := ""
 	var ratio := 1.0
 	var echo := 1.0
 	var _hold := 0.0
 	var _hit_flash := 0.0
+	var _tremor_t := 0.0
+	var _motion_on := true
 	var alive := true
 	var following := false
 	var _display_name := ""
 	var _hp_val := 0
 	var _max_hp_val := 1
 	var _actor := PixelActor.new()
+	var _stage := Control.new()
 	var _overlay := Control.new()
 
 	func _init(library: Library, uid: String, vis: String) -> void:
 		unit_id = uid
 		visual_id = vis
-		custom_minimum_size = Vector2(64, 74)
+		custom_minimum_size = Vector2(64, 76)
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		focus_mode = Control.FOCUS_NONE
-		var norm := UI.flat_box({
-			"bg_color": Color("f6efe0", 0.94),
-			"corner_radius_top_left": 3, "corner_radius_top_right": 3,
-			"corner_radius_bottom_left": 3, "corner_radius_bottom_right": 3,
-			"shadow_size": 6,
-			"shadow_offset": Vector2(0, 2),
-			"shadow_color": Color(0.14, 0.10, 0.06, 0.22),
-		})
-		var hov := norm.duplicate() as StyleBoxFlat
-		hov.bg_color = Color("fcf7eb", 0.98)
-		hov.shadow_size = 8
-		for st in ["normal", "disabled"]:
-			add_theme_stylebox_override(st, norm)
-		for st in ["hover", "pressed", "hover_pressed", "focus"]:
-			add_theme_stylebox_override(st, hov)
+		clip_contents = false
+		set_meta("ui_custom_feedback", true)
+		var empty := StyleBoxEmpty.new()
+		for st in ["normal", "disabled", "hover", "pressed", "hover_pressed", "focus"]:
+			add_theme_stylebox_override(st, empty)
+		draw.connect(_draw_shogi_tablet)
 
-		# 高对比净和纸衬底 + 柔和脚底投影，避免杂乱背景吞没小尺寸像素角色轮廓
-		var stage := Control.new()
-		stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		stage.position = Vector2(4, 3)
-		stage.size = Vector2(56, 39)
-		stage.draw.connect(func():
-			var st_s := stage.size
-			stage.draw_rect(Rect2(Vector2.ZERO, st_s), Color("f2ead6"))
-			stage.draw_rect(Rect2(0.0, st_s.y * 0.64, st_s.x, st_s.y * 0.36), Color("e5d8bd", 0.72))
-			stage.draw_rect(Rect2(0.0, 0.0, st_s.x, 1.0), Color(1.0, 0.99, 0.94, 0.84))
-			stage.draw_rect(Rect2(13.0, st_s.y - 6.0, st_s.x - 26.0, 3.0), Color(0.24, 0.18, 0.12, 0.22)))
-		add_child(stage)
+		# 内嵌暖旧桧木雕槽肖像龛（微凹暗边 + 温润纸色背托 + 底部落地影，彻底去除发白塑料感）
+		_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_stage.position = Vector2(5, 6)
+		_stage.size = Vector2(54, 36)
+		_stage.draw.connect(func():
+			var st_s := _stage.size
+			var alcove_col := Color("eadcc0") if alive else Color("cfc7b7")
+			var floor_col := Color("d5be95", 0.82) if alive else Color("beb5a4", 0.72)
+			_stage.draw_rect(Rect2(Vector2.ZERO, st_s), alcove_col)
+			_stage.draw_rect(Rect2(0.0, st_s.y * 0.64, st_s.x, st_s.y * 0.36), floor_col)
+			# 内凹木槽上沿暗影与下沿受光
+			_stage.draw_rect(Rect2(0.0, 0.0, st_s.x, 1.5), Color(0.24, 0.15, 0.08, 0.32))
+			_stage.draw_rect(Rect2(0.0, 0.0, 1.0, st_s.y), Color(0.24, 0.15, 0.08, 0.18))
+			_stage.draw_rect(Rect2(0.0, st_s.y - 1.0, st_s.x, 1.0), Color(1.0, 0.96, 0.86, 0.48))
+			_stage.draw_rect(Rect2(12.0, st_s.y - 6.0, st_s.x - 24.0, 3.0), Color(0.18, 0.11, 0.05, 0.32 if alive else 0.14)))
+		add_child(_stage)
 
 		_actor.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_actor.position = Vector2(5, 1)
-		_actor.size = Vector2(54, 41)
+		_actor.position = Vector2(5, 3)
+		_actor.size = Vector2(54, 40)
 		_actor.focus_idle_camera = true
 		_actor.preserve_relative_size = false
 		_actor.scale_step = 0.25
@@ -249,22 +254,78 @@ class AllyToken extends Button:
 		mouse_entered.connect(func():
 			modulate.a = 1.0 if alive else 0.80
 			hovered_changed.emit(unit_id, true)
+			queue_redraw()
 			_overlay.queue_redraw())
 		mouse_exited.connect(func():
-			modulate.a = 0.92 if alive else 0.68
+			modulate.a = 0.94 if alive else 0.70
 			hovered_changed.emit(unit_id, false)
+			queue_redraw()
 			_overlay.queue_redraw())
 		pressed.connect(func(): focus_requested.emit(unit_id))
-		modulate.a = 0.92
+		modulate.a = 0.94
 		set_process(false)
 
+	func _draw_shogi_tablet() -> void:
+		var w := size.x
+		var h := size.y
+		var jitter_x := (sin(_tremor_t * 58.0) * 3.0 * (_tremor_t / 0.24)) if (_tremor_t > 0.0 and _motion_on) else 0.0
+		var lift_y := -2.0 if (is_hovered() and alive) else 0.0
+		var tilt := -0.045 if not alive else 0.0
+		if absf(tilt) > 0.001 or absf(jitter_x) > 0.01 or absf(lift_y) > 0.01:
+			draw_set_transform(Vector2(w * 0.5 + jitter_x, h * 0.8 + lift_y), tilt, Vector2.ONE)
+			var off := Vector2(-w * 0.5, -h * 0.8)
+			_draw_tablet_body(off, w, h)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		else:
+			_draw_tablet_body(Vector2.ZERO, w, h)
+
+	func _draw_tablet_body(off: Vector2, w: float, h: float) -> void:
+		# 柔和接地投影与跟镜暖金提灯底光
+		if following and alive:
+			draw_rect(Rect2(off.x - 3.0, off.y + h - 7.0, w + 6.0, 10.0), Color("f2b84b", 0.38))
+			draw_rect(Rect2(off.x + 2.0, off.y + h - 3.0, w - 4.0, 5.0), Color("ffe6a0", 0.48))
+		draw_rect(Rect2(off.x + 2.0, off.y + h - 1.0, w - 4.0, 5.0), Color(0.06, 0.03, 0.01, 0.38))
+
+		# 五角精雕陈年桧木将棋命札（温润古木色 + 立体切角厚度 + BAMBOO_TEX 细木纹 + 漆色顶眉）
+		var crown := PackedVector2Array([
+			off + Vector2(w * 0.5, 0.0),
+			off + Vector2(w - 2.0, 4.0),
+			off + Vector2(w, h - 2.0),
+			off + Vector2(w - 2.0, h),
+			off + Vector2(2.0, h),
+			off + Vector2(0.0, h - 2.0),
+			off + Vector2(2.0, 4.0),
+		])
+		var wood_base := Color("dfcaa3", 0.97) if alive else Color("bfb6a5", 0.88)
+		if is_hovered() and alive:
+			wood_base = Color("ebd8b3", 0.99)
+		draw_colored_polygon(crown, wood_base)
+		draw_texture_rect(BAMBOO_TEX, Rect2(off + Vector2(2.0, 4.0), Vector2(w - 4.0, h - 7.0)), true, Color(0.92, 0.84, 0.68, 0.54 if alive else 0.28))
+		# 左侧受光切角 + 右侧与底部深胡桃木立面厚边
+		draw_rect(Rect2(off.x + 1.0, off.y + 6.0, 1.5, h - 10.0), Color(1.0, 0.96, 0.86, 0.48 if alive else 0.20))
+		draw_rect(Rect2(off.x + w - 2.0, off.y + 6.0, 2.0, h - 8.0), Color("7a5b38", 0.42 if alive else 0.24))
+		draw_rect(Rect2(off.x + 2.0, off.y + h - 3.5, w - 4.0, 3.5), Color("7a5b38", 0.64 if alive else 0.36))
+		var brow_col := Color("d19736") if following else (Color("a63626") if alive else Color("6e6457"))
+		var brow := PackedVector2Array([
+			off + Vector2(w * 0.5, 0.0),
+			off + Vector2(w - 3.0, 4.0),
+			off + Vector2(w - 3.0, 6.0),
+			off + Vector2(3.0, 6.0),
+			off + Vector2(3.0, 4.0),
+		])
+		draw_colored_polygon(brow, brow_col)
+		draw_rect(Rect2(off.x + 6.0, off.y + 6.0, w - 12.0, 1.0), Color(1.0, 0.96, 0.86, 0.58))
+
 	func update_unit(hp: float, max_hp: float, display_name: String, motion: bool) -> void:
+		_motion_on = motion
 		var next_ratio := clampf(hp / maxf(1.0, max_hp), 0.0, 1.0)
 		var next_alive := hp > 0.0
 		if next_ratio < ratio - 0.001:
 			_hold = 0.18
 			if motion:
 				_hit_flash = 0.28
+				_tremor_t = 0.24
+			damaged.emit(unit_id)
 			set_process(true)
 		elif next_ratio > ratio:
 			echo = next_ratio
@@ -276,43 +337,72 @@ class AllyToken extends Button:
 		_max_hp_val = maxi(1, roundi(max_hp))
 		var dim := Color.WHITE if alive else Color(0.54, 0.50, 0.46, 0.62)
 		_actor.modulate = dim
-		modulate.a = (1.0 if (is_hovered() or following) else 0.92) if alive else 0.68
+		modulate.a = (1.0 if (is_hovered() or following) else 0.94) if alive else 0.70
+		queue_redraw()
+		_stage.queue_redraw()
 		_overlay.queue_redraw()
+
+	func set_motion_enabled(enabled: bool) -> void:
+		_motion_on = enabled
+		if not enabled:
+			_hit_flash = 0.0
+			_tremor_t = 0.0
+			_hold = 0.0
+			echo = ratio
+			_stage.position.x = 5.0
+			_actor.position.x = 5.0
+			set_process(false)
+			queue_redraw()
+			_overlay.queue_redraw()
 
 	func set_following(active: bool) -> void:
 		if following == active:
 			return
 		following = active
-		modulate.a = (1.0 if (is_hovered() or following) else 0.92) if alive else 0.68
+		modulate.a = (1.0 if (is_hovered() or following) else 0.94) if alive else 0.70
+		queue_redraw()
 		_overlay.queue_redraw()
-
 
 	func _process(delta: float) -> void:
 		var dirty := false
 		if _hit_flash > 0.0:
 			_hit_flash = maxf(0.0, _hit_flash - delta)
 			dirty = true
+		if _tremor_t > 0.0:
+			_tremor_t = maxf(0.0, _tremor_t - delta)
+			var jx := (sin(_tremor_t * 58.0) * 2.5 * (_tremor_t / 0.24)) if _motion_on else 0.0
+			_stage.position.x = 5.0 + jx
+			_actor.position.x = 5.0 + jx
+			dirty = true
+		elif _stage.position.x != 5.0:
+			_stage.position.x = 5.0
+			_actor.position.x = 5.0
 		if _hold > 0.0:
 			_hold = maxf(0.0, _hold - delta)
 		elif echo > ratio:
 			echo = move_toward(echo, ratio, delta * 0.75)
 			dirty = true
 		if dirty:
+			queue_redraw()
 			_overlay.queue_redraw()
-		if _hit_flash <= 0.0 and echo <= ratio + 0.001:
+		if _hit_flash <= 0.0 and _tremor_t <= 0.0 and echo <= ratio + 0.001:
+			_stage.position.x = 5.0
+			_actor.position.x = 5.0
 			set_process(false)
 
 	func _draw_overlay() -> void:
 		var w := size.x
-		# 角色短名（居中于立绘下方）
+		# 角色短名（11px 遵循中文最小字号规范，按字形度量光学居中于肖像下方桧木面）
 		var name_font := UI.Typography.CAPTION
 		var shown_name := _display_name.left(4) if _display_name.length() > 4 else _display_name
-		var nw := UI.Typography.text_width(name_font, shown_name, 10)
-		var name_col := UI.INK if alive else Color("7b7063")
-		UI.Typography.draw_text(_overlay, name_font, Vector2(roundf((w - nw) * 0.5), 52.5), shown_name, 10, name_col)
+		var nsz := UI.Typography.text_size(name_font, shown_name, 11)
+		var nasc := name_font.get_ascent(11)
+		var ndesc := name_font.get_descent(11)
+		var name_col := UI.INK if alive else Color("756a5d")
+		UI.Typography.draw_text(_overlay, name_font, Vector2(roundf((w - nsz.x) * 0.5), roundf(49.5 + (nasc - ndesc) * 0.5)), shown_name, 11, name_col)
 
 		# 5px 血条（含淡金削血残影）
-		var bar := Rect2(4.0, 56.0, w - 8.0, 5.0)
+		var bar := Rect2(5.0, 56.5, w - 10.0, 5.0)
 		_overlay.draw_rect(bar, Color("2a221b", 0.86))
 		if alive:
 			var echo_w := roundf(bar.size.x * echo)
@@ -325,22 +415,20 @@ class AllyToken extends Button:
 		else:
 			_overlay.draw_rect(Rect2(bar.position, Vector2(bar.size.x, 1.0)), Color("6a5e52", 0.65))
 
-		# 血量数字（底行等宽清晰读数）
+		# 血量数字（10px 等宽数字 / 阵亡中文 11px，严守字号下限规范）
 		var hp_txt := ("%d/%d" % [_hp_val, _max_hp_val]) if alive else GameText.battle_ui("expedition_hud_widgets.draw_overlay.hp_txt")
+		var hp_size := 10 if alive else 11
 		var hp_col := (Color("a83b2b") if ratio <= 0.25 else UI.MUTED) if alive else UI.SEAL
-		var hw := UI.Typography.text_width(name_font, hp_txt, 9)
-		UI.Typography.draw_text(_overlay, name_font, Vector2(roundf((w - hw) * 0.5), 71.0), hp_txt, 9, hp_col)
+		var hsz := UI.Typography.text_size(name_font, hp_txt, hp_size)
+		var hasc := name_font.get_ascent(hp_size)
+		var hdesc := name_font.get_descent(hp_size)
+		UI.Typography.draw_text(_overlay, name_font, Vector2(roundf((w - hsz.x) * 0.5), roundf(68.0 + (hasc - hdesc) * 0.5)), hp_txt, hp_size, hp_col)
 
-		# 受击瞬红闪反馈
+		# 受击瞬红墨闪
 		if _hit_flash > 0.0:
 			var a := clampf(_hit_flash / 0.28, 0.0, 1.0)
-			_overlay.draw_rect(Rect2(Vector2.ZERO, size), Color("c9422e", a * 0.24))
-			_overlay.draw_rect(Rect2(2.0, 0.0, w - 4.0, 2.5), Color("e65a42", a * 0.94))
-			_overlay.draw_rect(Rect2(2.0, size.y - 2.5, w - 4.0, 2.5), Color("e65a42", a * 0.88))
-		elif following:
-			_overlay.draw_rect(Rect2(4.0, 0.0, w - 8.0, 2.5), Color("c48f38", 0.96))
-		elif is_hovered():
-			_overlay.draw_rect(Rect2(6.0, 0.0, w - 12.0, 2.0), Color("d6a44e", 0.90))
+			_overlay.draw_rect(Rect2(2.0, 4.0, w - 4.0, size.y - 6.0), Color("c9422e", a * 0.28))
+			_overlay.draw_rect(Rect2(4.0, size.y - 3.0, w - 8.0, 2.5), Color("e65a42", a * 0.92))
 
 
 class UnitInspectCard extends PanelContainer:
@@ -433,7 +521,7 @@ class UnitInspectCard extends PanelContainer:
 
 		_role_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		UI.Typography.apply(_role_label, &"caption")
-		_role_label.add_theme_font_size_override("font_size", 10)
+		_role_label.add_theme_font_size_override("font_size", 11)
 		_role_label.add_theme_color_override("font_color", UI.MUTED)
 		_role_label.size_flags_vertical = Control.SIZE_SHRINK_END
 		head.add_child(_role_label)
@@ -457,7 +545,7 @@ class UnitInspectCard extends PanelContainer:
 
 		_hp_num.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		UI.Typography.apply(_hp_num, &"caption")
-		_hp_num.add_theme_font_size_override("font_size", 10)
+		_hp_num.add_theme_font_size_override("font_size", 11)
 		_hp_num.add_theme_color_override("font_color", UI.INK)
 		hp_row.add_child(_hp_num)
 

@@ -287,14 +287,14 @@ func _test_map_crossings() -> void:
 				check(plan.road_banks.size()==wet_sides,"a raised road only gets wet sides adjacent to water")
 			var decks: Array=plan.bridges.map(func(b):return [b.horizontal,b.cells])
 			check(plan.wet==blocked and plan.visual_wet==expected_water and decks==expected_decks and plan.causeways==expected_roads and plan.stations==expected_stations,"exact terrain, deck spans, roads and fixed cells: %s / %s"%[id,theme])
-		var bare:=source.duplicate(true)
-		bare.erase("crossings")
+		# Visual art metadata must never alter simulation; explicit map.crossings
+		# bridges are part of navigation geometry and therefore stay on both maps.
 		var plain_sim:=Sim.new()
 		var dressed_sim:=Sim.new()
 		var y:=6 if id=="bend" else 4
 		var fighters: Array=[{"id":"fixed","team":"red","class_id":"archer","position":Vector2(2.5,y+.5)},
 			{"id":"enemy","team":"blue","class_id":"warrior","position":Vector2(source.width-1.5,1.5)}]
-		check(plain_sim.start(bare,fighters).is_empty() and dressed_sim.start(Library.with_appearance(source,Library.preset("art_reed_marsh")),fighters).is_empty(),"both simulation inputs are legal: "+id)
+		check(plain_sim.start(source,fighters).is_empty() and dressed_sim.start(Library.with_appearance(source,Library.preset("art_reed_marsh")),fighters).is_empty(),"both simulation inputs are legal: "+id)
 		for step in 90:
 			plain_sim.step()
 			dressed_sim.step()

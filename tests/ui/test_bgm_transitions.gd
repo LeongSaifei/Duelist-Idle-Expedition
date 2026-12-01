@@ -91,12 +91,13 @@ func run() -> void:
 	assert(await until(func(): return music._active != null and not music._mixing), "battle score must start")
 	var battle := music._active
 	assert(is_equal_approx(battle.output_gain(), 0.5), "battle score must leave headroom for impacts")
-	for voice in [&"piano", &"organ", &"cello", &"floor_tom", &"field_snare"]:
+	for voice in [&"piano", &"organ", &"cello", &"floor_tom", &"field_snare", &"shamisen", &"spiccato", &"shakuhachi", &"shaker", &"cymbal", &"gong"]:
 		assert(battle.ensemble.samples.has(voice), "the arrangement prepares %s before battle" % voice)
 	var voices: Array[StringName] = []
 	var collect := func(voice: StringName, _note: int, _gate: float, _db: float): voices.append(voice)
 	Music.Ensemble.arrange_battle(battle.score, 0, 4, false, 0.0, collect)
-	assert(&"piano" in voices and &"tsuzumi" in voices and &"bowed" in voices, "open beats carry melody, hand drum and response")
+	assert(&"piano" in voices and &"tsuzumi" in voices and &"bowed" in voices and &"shamisen" in voices,
+		"open beats carry melody, hand drum, shamisen ostinato and response")
 	voices.clear()
 	Music.Ensemble.arrange_battle(battle.score, 0, 4, true, 0.0, collect)
 	assert(voices == [&"piano", &"cello"], "dense combat retains the motif and bass while thinning the accompaniment")
@@ -106,6 +107,23 @@ func run() -> void:
 	voices.clear()
 	Music.Ensemble.arrange_battle(battle.score.climax, 0, 0, true, 0.0, collect, false, true)
 	assert(&"piano" in voices and &"horn" in voices and &"taiko" in voices, "the climax remains recognizable during dense hits")
+	# Adaptive layering & duration-elastic orchestration checks
+	assert(battle.score.climax.piano.size() >= 8, "climax suite spans at least 8 bars to avoid short-loop fatigue")
+	voices.clear()
+	Music.Ensemble.arrange_battle(battle.score, 0, 1, false, 0.0, collect, false, false, {"intensity": 0.12, "peril": false})
+	assert(&"spiccato" not in voices and &"shaker" not in voices, "low-intensity opening keeps orchestration lean before escalating")
+	voices.clear()
+	Music.Ensemble.arrange_battle(battle.score, 4, 4, false, 0.0, collect, false, false, {"intensity": 0.78, "peril": true})
+	assert(&"shamisen" in voices and &"spiccato" in voices and &"shakuhachi" in voices,
+		"high-tension peril state layers shamisen, spiccato and urgent shakuhachi")
+	voices.clear()
+	Music.Ensemble.arrange_battle(battle.score.climax, 0, 0, false, 0.0, collect, false, true, {"intensity": 1.0, "cycle": 1})
+	assert(&"horn" in voices and &"bowed" in voices and &"cymbal" in voices and &"shamisen" in voices,
+		"climax peak doubles horn with bowed strings, cymbal accent and shamisen motor")
+	voices.clear()
+	Music.Ensemble.arrange_battle(battle.score, 0, 4, false, 0.0, collect, false, false, {"intensity": 0.65, "cycle": 2, "breathe": true})
+	assert(&"shamisen" not in voices and &"shakuhachi" in voices,
+		"extended fights open a brief breathing window led by shakuhachi before surging back")
 	music.set_context(true, false, true, false, "dock", Callable(), true)
 	var paused_step := battle.step
 	await create_timer(0.5).timeout

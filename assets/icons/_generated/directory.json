@@ -2238,7 +2238,82 @@
       64
     ]
   },
+  "almanac/weather_17": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
+    ]
+  },
+  "almanac/weather_18": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
+    ]
+  },
+  "almanac/weather_19": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
+    ]
+  },
   "almanac/weather_2": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
+    ]
+  },
+  "almanac/weather_20": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
+    ]
+  },
+  "almanac/weather_21": {
     "owner": "almanac/provider.json",
     "provider": "almanac",
     "variants": [
@@ -4077,7 +4152,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4107,7 +4182,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4137,7 +4212,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4167,7 +4242,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4197,7 +4272,37 @@
     ],
     "sheet": [
       256,
-      192
+      224
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/blood_moon_obsidian": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      160,
+      192,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      224
     ],
     "sizes": [
       18,
@@ -4227,7 +4332,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4257,7 +4362,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4287,7 +4392,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4317,7 +4422,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4347,7 +4452,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4377,7 +4482,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4407,7 +4512,37 @@
     ],
     "sheet": [
       256,
-      192
+      224
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/frost_jade_mirror": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      224,
+      192,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      224
     ],
     "sizes": [
       18,
@@ -4437,7 +4572,37 @@
     ],
     "sheet": [
       256,
-      192
+      224
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/ginger_broth": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      32,
+      192,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      224
     ],
     "sizes": [
       18,
@@ -4467,7 +4632,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4497,7 +4662,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4527,7 +4692,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4557,7 +4722,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4587,7 +4752,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4617,7 +4782,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4647,7 +4812,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4677,7 +4842,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4707,7 +4872,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4737,7 +4902,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4767,7 +4932,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4797,7 +4962,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4827,7 +4992,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4857,7 +5022,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4887,7 +5052,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4917,7 +5082,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4947,7 +5112,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -4977,7 +5142,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -5007,7 +5172,97 @@
     ],
     "sheet": [
       256,
-      192
+      224
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/rain_bronze_bell": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      128,
+      192,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      224
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/rain_oil_umbrella": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      0,
+      192,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      224
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/rainbow_glass_pendant": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      192,
+      192,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      224
     ],
     "sizes": [
       18,
@@ -5037,8 +5292,29 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/red_string_knot": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
     "sizes": [
       18,
       20,
@@ -5067,7 +5343,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -5097,7 +5373,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -5127,7 +5403,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -5157,7 +5433,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -5187,7 +5463,37 @@
     ],
     "sheet": [
       256,
-      192
+      224
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/stargaze_lantern": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      64,
+      192,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      224
     ],
     "sizes": [
       18,
@@ -5217,7 +5523,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -5247,7 +5553,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -5277,8 +5583,1142 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_bamboo_water_cup": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_brass_abacus_bead": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_broken_tea_cake": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_cedar_bark_whistle": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_charred_wick_clip": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_chipped_cat_bowl": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_cracked_drum_peg": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_cracked_stone_seal": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_crimson_leaf_brooch": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_crooked_iron_pony": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_crooked_paper_crane": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_doodle_hero_card": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_dried_ginkgo_sachet": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_fest_bonfire_feast": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_fest_caravan_market": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_fest_christmas": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_fest_halloween": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_fest_hanami": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_fest_lantern_night": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_fest_mid_autumn": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_fest_new_year": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_fest_new_years_eve": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_fest_starlight_watch": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_fest_summer_matsuri": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_fest_tanabata": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_frayed_wrist_wrap": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_gilded_banner_cord": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_glass_snow_marble": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_goldfish_paper_mask": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_indigo_patch_cloth": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_lacquer_stick_charm": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_lopsided_pinwheel": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_mini_brass_weight": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_mint_candy_tin": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_muddy_lucky_twig": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_paper_lantern_tassel": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_pressed_sakura_slip": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_rare_kaleido": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_rare_koicarp": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_rare_miniforge": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_rare_moonorb": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_rare_starjar": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_rare_windbell": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_shiny_copper_cap": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_smooth_river_pebble": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_sooty_charcoal_doll": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_sparkly_slag_rock": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_split_clapper": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_star_painted_shell": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_tiny_wood_plane": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_wisteria_incense_chip": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_wood_patrol_tag": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_wooden_toy_top": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/trinket_worn_tea_scoop": {
+    "owner": "items/provider.json",
+    "provider": "items",
+    "variants": [],
     "sizes": [
       18,
       20,
@@ -5307,7 +6747,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -5337,7 +6777,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -5367,7 +6807,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -5397,7 +6837,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -5427,7 +6867,37 @@
     ],
     "sheet": [
       256,
-      192
+      224
+    ],
+    "sizes": [
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      36,
+      38,
+      48,
+      50,
+      56,
+      68,
+      96
+    ]
+  },
+  "items/wind_chime_talisman": {
+    "owner": "items/pack.json",
+    "image": "items/item_icons_atlas.png",
+    "region": [
+      96,
+      192,
+      32,
+      32
+    ],
+    "sheet": [
+      256,
+      224
     ],
     "sizes": [
       18,
@@ -5457,7 +6927,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,
@@ -5487,7 +6957,7 @@
     ],
     "sheet": [
       256,
-      192
+      224
     ],
     "sizes": [
       18,

@@ -530,6 +530,10 @@ func weather_key() -> String:
 			return "sunshower"
 		16:
 			return "sleet"
+		17:
+			return "hoarfrost"
+		20:
+			return "sleet"
 	return ""
 
 

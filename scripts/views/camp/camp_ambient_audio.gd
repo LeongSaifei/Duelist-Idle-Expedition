@@ -24,6 +24,7 @@ var _point_wait := 2.5
 var _point_bank := {}
 var _point_last := ""
 var _space := "dock"
+var _forge_station := ""
 var _window_open := true
 var _wind_chime := 0.0
 var _activity_remaining := 0.0
@@ -100,12 +101,21 @@ func set_space(space: String, window_open: bool) -> void:
 		_drip.stop()
 		_point_wait = _rng.randf_range(2.8, 6.0)
 		_activity_remaining = 0.0
+		if space != "forge":
+			_forge_station = ""
 	_space = space
 	_window_open = window_open
 	if not window_open:
 		_stop_all()
 	else:
 		_sync_process()
+
+
+func set_forge_station(station: String) -> void:
+	if _forge_station == station:
+		return
+	_forge_station = station
+	_sync_process()
 
 
 func set_ornaments(value: bool) -> void:
@@ -146,6 +156,21 @@ func _space_level(key: String) -> float:
 		return float(_targets.get(key, 0.0))
 	if key == "roof":
 		return float(_targets.rain) * (0.24 if _space in READING else 0.62)
+	if _space == "forge":
+		if key == "forge_fire":
+			var base := 0.55
+			match _forge_station:
+				"smelt":
+					base = 0.88
+				"inscriptions":
+					base = 0.64
+				"doctrines":
+					base = 0.26
+				"oils":
+					base = 0.44
+			return minf(1.0, base + 0.30 * clampf(_activity_remaining / 9.0, 0.0, 1.0))
+		if key == "kettle" and _forge_station == "oils":
+			return 0.42 + 0.25 * clampf(_activity_remaining / 9.0, 0.0, 1.0)
 	if key == ROOM_LEVELS.get(_space, ""):
 		return 0.55 + 0.3 * clampf(_activity_remaining / 9.0, 0.0, 1.0)
 	if key in ["wind", "hearth"]:
@@ -200,10 +225,12 @@ func set_conditions(
 	var bird_scale := 1.0 if season == 0 else 0.68
 	_targets["bird"] = clampf((1.0 - smoothstep(0.15, 0.36, dark)) * (1.0 - wind_abs * 1.1) * bird_scale, 0.0, 1.0) if bird_ok else 0.0
 
-	# Warm summer daytime cicada shimmer (plus subtle glass wind-chime when breezing under summer decor)
-	var cicada_ok := season == 1 and dark < 0.38 and eff_rain < 0.08 and wind_abs < 0.60 and temp >= 21.0
-	var chime_boost := 0.24 if (term_decor == "wind_chime" and wind_abs >= 0.12 and wind_abs <= 0.62 and eff_rain < 0.20) else 0.0
-	var cicada_lv := (1.0 - smoothstep(0.18, 0.38, dark)) * clampf((temp - 19.0) / 10.0, 0.25, 1.0) if cicada_ok else 0.0
+	# Warm summer daytime cicada shimmer (peaking in 酷暑 heatwaves + subtle glass wind-chime under summer decor)
+	var cicada_ok := season == 1 and dark < 0.38 and eff_rain < 0.08 and wind_abs < 0.62 and temp >= 21.0
+	var chime_boost := 0.26 if (term_decor == "wind_chime" and wind_abs >= 0.12 and wind_abs <= 0.78 and eff_rain < 0.20) else 0.0
+	var cicada_lv := (1.0 - smoothstep(0.18, 0.38, dark)) * clampf((temp - 19.0) / 9.0, 0.25, 1.0) if cicada_ok else 0.0
+	if temp >= 30.0 and cicada_ok:
+		cicada_lv = clampf(cicada_lv * 1.22, 0.0, 1.0)
 	_targets["cicada"] = clampf(cicada_lv, 0.0, 1.0)
 	_wind_chime = chime_boost
 

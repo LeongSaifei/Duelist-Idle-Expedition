@@ -7,6 +7,8 @@ const MAP_SIZE := Vector2i(1120, 700)
 const DIALOG_SIZE := Vector2i(560, 440)
 const FLOATING_SIZE := Vector2i(360, 176)
 const FLOATING_SHADOW := Vector4i(14, 10, 14, 18) # left, top, right, bottom transparent shadow gutter
+const SHOWCASE_SIZE := Vector2i(388, 316)
+const SHOWCASE_SHADOW := Vector4i(24, 16, 24, 28) # left, top, right, bottom transparent shadow gutter
 const CONCEALED_SIZE := Vector2i(40, 40)
 
 static func management_canvas_size() -> Vector2i:
@@ -14,6 +16,9 @@ static func management_canvas_size() -> Vector2i:
 
 static func floating_canvas_size() -> Vector2i:
 	return FLOATING_SIZE + Vector2i(FLOATING_SHADOW.x + FLOATING_SHADOW.z, FLOATING_SHADOW.y + FLOATING_SHADOW.w)
+
+static func showcase_canvas_size() -> Vector2i:
+	return SHOWCASE_SIZE + Vector2i(SHOWCASE_SHADOW.x + SHOWCASE_SHADOW.z, SHOWCASE_SHADOW.y + SHOWCASE_SHADOW.w)
 
 static func plan(usable: Rect2i, requested_scale: float, reserve_dock := true, dock_fraction := 1.0) -> Dictionary:
 	var scale := maxf(clampf(requested_scale, 0.75, 3.0), 0.1)
@@ -35,6 +40,13 @@ static func plan(usable: Rect2i, requested_scale: float, reserve_dock := true, d
 	var dialog_size := Vector2i(mini(roundi(DIALOG_SIZE.x * scale), usable.size.x - margin * 2), mini(roundi(DIALOG_SIZE.y * scale), usable.size.y - margin * 2))
 	var floating_canvas := floating_canvas_size()
 	var floating_size := Vector2i(mini(roundi(floating_canvas.x * scale), usable.size.x - margin * 2), mini(roundi(floating_canvas.y * scale), usable.size.y - margin * 2))
+	var showcase_canvas := showcase_canvas_size()
+	var showcase_scale := maxf(0.1, minf(scale, minf(float(bounds.size.x) / showcase_canvas.x, float(bounds.size.y) / showcase_canvas.y)))
+	var showcase_size := Vector2i(roundi(showcase_canvas.x * showcase_scale), roundi(showcase_canvas.y * showcase_scale))
+	var showcase_origin := Vector2i(
+		usable.position.x + (usable.size.x - showcase_size.x) / 2,
+		maxi(usable.position.y + margin, usable.position.y + (usable.size.y - showcase_size.y) / 2 - roundi(usable.size.y * 0.03))
+	)
 	return {
 		"scale": scale,
 		"dock": dock,
@@ -48,6 +60,9 @@ static func plan(usable: Rect2i, requested_scale: float, reserve_dock := true, d
 		"dialog": Rect2i(usable.position + (usable.size - dialog_size) / 2, dialog_size),
 		"floating": Rect2i(usable.end - floating_size - Vector2i(margin, margin), floating_size),
 		"floating_canvas": floating_canvas,
+		"showcase": Rect2i(clamp_position(showcase_origin, showcase_size, bounds), showcase_size),
+		"showcase_canvas": showcase_canvas,
+		"showcase_scale": showcase_scale,
 		"concealed": Rect2i(dock.position + Vector2i(0, dock.size.y - roundi(CONCEALED_SIZE.y * scale)), Vector2i(CONCEALED_SIZE * scale)),
 	}
 

@@ -43,15 +43,20 @@ func _init(library: Library, entry: Dictionary, motion: bool) -> void:
 	_stage.draw.connect(func():
 		var s := _stage.size
 		var cx := s.x * 0.5
-		# 极克制柔和日影分离（无发光光晕感，仅令暗衣角色在溪水上保持清晰剪影）
-		var halo_tex := _get_halo_texture("bench_halo_blocked" if blocked else "bench_halo", Color("f7f0de"), 0.14 if blocked else 0.20, 0.22)
-		_stage.draw_texture_rect(halo_tex, Rect2(cx - 28.0, 10.0, 56.0, 52.0), false)
+		# 微凹暗胡桃木嵌槽与柔和晨光衬托（在深木漆案上让角色剪影立体呼吸）
+		var niche_rect := Rect2(5.0, 56.0, s.x - 10.0, 22.0)
+		_stage.draw_rect(niche_rect, Color(0.10, 0.06, 0.03, 0.42 if not blocked else 0.24))
+		_stage.draw_rect(Rect2(niche_rect.position.x + 2.0, niche_rect.position.y, niche_rect.size.x - 4.0, 1.0), Color("8f6e49", 0.35 if not blocked else 0.16))
 		if is_hovered() and not blocked:
-			var hov_tex := _get_halo_texture("bench_hover", Color("f8df9c"), 0.36, 0.30)
+			var hov_tex := _get_halo_texture("bench_hover", Color("f8df9c"), 0.42, 0.28)
 			_stage.draw_texture_rect(hov_tex, Rect2(cx - 32.0, 8.0, 64.0, 56.0), false)
-		# 落在桧木长栏台面上的柔和脚底墨影
-		var sh_w := 30.0
-		_stage.draw_rect(Rect2((s.x - sh_w) * 0.5, 57.0, sh_w, 3.0), Color(0.20, 0.14, 0.08, 0.30 if not blocked else 0.18)))
+			_stage.draw_rect(Rect2(niche_rect.position.x + 4.0, niche_rect.position.y, niche_rect.size.x - 8.0, 1.5), Color("f2cb72", 0.72))
+		else:
+			var halo_tex := _get_halo_texture("bench_halo_blocked" if blocked else "bench_halo", Color("f7f0de"), 0.12 if blocked else 0.18, 0.22)
+			_stage.draw_texture_rect(halo_tex, Rect2(cx - 28.0, 10.0, 56.0, 52.0), false)
+		# 落在漆案台面上的柔和脚底墨影
+		var sh_w := 32.0
+		_stage.draw_rect(Rect2((s.x - sh_w) * 0.5, 57.0, sh_w, 3.0), Color(0.05, 0.03, 0.01, 0.48 if not blocked else 0.26)))
 	add_child(_stage)
 
 	# 清晰大像素立绘（直接站在长栏之上，无白底方框遮挡实景）
@@ -84,7 +89,10 @@ func _init(library: Library, entry: Dictionary, motion: bool) -> void:
 	_name_tag.size = Vector2(64, 18)
 	UI.Typography.apply(_name_tag, &"caption")
 	_name_tag.add_theme_font_size_override("font_size", 11)
-	_name_tag.add_theme_color_override("font_color", Color("706e68") if blocked else UI.INK)
+	_name_tag.add_theme_color_override("font_color", Color("9a9082") if blocked else Color("f4e8cf"))
+	_name_tag.add_theme_color_override("font_shadow_color", Color(0.06, 0.03, 0.01, 0.72))
+	_name_tag.add_theme_constant_override("shadow_offset_x", 0)
+	_name_tag.add_theme_constant_override("shadow_offset_y", 1)
 	add_child(_name_tag)
 
 	if not blocked:

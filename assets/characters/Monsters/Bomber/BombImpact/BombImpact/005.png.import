@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dna7mt17pbrw8"
+path="res://.godot/imported/005.png-2ddf569150a9f435b6e3001c14250d56.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Bomber/BombImpact/BombImpact/005.png"
+dest_files=["res://.godot/imported/005.png-2ddf569150a9f435b6e3001c14250d56.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -408,7 +408,12 @@ def build(root=ROOT, include_sizes=True):
             for series in config["series"]:
                 if "table" in series:
                     rows = read(root.parent.parent / series["table"])[series["field"]]
+                    where = series.get("where", {})
+                    if where:
+                        rows = [row for row in rows if all(row.get(k) == v for k, v in where.items())]
                     keys = [row["id"] for row in rows]
+                elif "keys" in series:
+                    keys = list(series["keys"])
                 else:
                     keys = [series["prefix"] + str(i) for i in range(series["count"])]
                 variants = series.get("variants", [])

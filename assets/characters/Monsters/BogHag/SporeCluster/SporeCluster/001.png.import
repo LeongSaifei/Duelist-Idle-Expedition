@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://3vlma5r32h3f"
+path="res://.godot/imported/001.png-79a15790bebe97ca22581e553ea4fb59.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/BogHag/SporeCluster/SporeCluster/001.png"
+dest_files=["res://.godot/imported/001.png-79a15790bebe97ca22581e553ea4fb59.res"]
+
+[params]
+
+process/fix_alpha_border=true

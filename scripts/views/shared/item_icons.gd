@@ -1,10 +1,11 @@
 class_name ItemIcons
 extends RefCounted
-## 全站 32×32 和风像素物品图标图集缓存（TEXTURE_FILTER_NEAREST）。
-## 覆盖 8 种资材、10 款消耗补给、4 款常备礼盒、4 款战备药油、6 款实体刀铭、6 款常备珍玩与 8 款四时风物（共 46 枚）。
+## 全站 32×32 和风像素物品图标解析器（TEXTURE_FILTER_NEAREST）。
+## 统一走 assets/icons/_generated/index.gd（46 枚物品图集切片 + 55 枚程序绘制小物/节日物品/同心结 + 36 枚挚友信物）。
 
 const Index = preload("res://assets/icons/_generated/index.gd")
 const KeepsakeIcons = Index.PROVIDERS.keepsakes
+const ItemProvider = Index.PROVIDERS.items
 const ATLAS_TEX: Texture2D = Index.ITEM_ATLAS
 const TILE := Index.ITEM_TILE
 const SLOTS := Index.ITEM_SLOTS
@@ -27,6 +28,10 @@ static func texture(icon_id: String) -> Texture2D:
 	var id := id_for(icon_id)
 	if id.begins_with("keepsakes/"):
 		return KeepsakeIcons.texture(id.trim_prefix("keepsakes/"))
+	if Index.PROVIDER_IDS.get(id, "") == "items":
+		var ptex: Texture2D = ItemProvider.texture(id.trim_prefix("items/"))
+		if ptex != null:
+			return ptex
 	if Index.QUALIFIED_SYMBOLS.has(id):
 		return Index.SYMBOLS[Index.QUALIFIED_SYMBOLS[id]]
 	return Index.PACK_TEXTURES.get(id, Index.REGIONS.get(id, Index.REGIONS["items/coin"]))

@@ -113,6 +113,12 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+func get_loupe_texture() -> Texture2D:
+	if npc_id.is_empty():
+		return null
+	return NpcSprites.get_texture(npc_id, _current_pose(), masked)
+
+
 func _current_pose() -> String:
 	if masked:
 		return "idle_0"

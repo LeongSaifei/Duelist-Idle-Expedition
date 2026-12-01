@@ -50,18 +50,22 @@ class Clock:
 	func update_modifiers(state: Dictionary, climate: Dictionary, day: int) -> void:
 		var bonds: Dictionary = state.get("npc_bonds", {})
 		var inputs := [bonds.get("entries"), bonds.get("keepsakes"), bonds.get("equipped_keepsakes"),
-			bonds.get("charm_day"), bonds.get("charm_npc_id"), climate.get("metal_mult", 1.0), day]
+			bonds.get("charm_day"), bonds.get("charm_npc_id"), bonds.get("spouse_id"), climate.get("metal_mult", 1.0), day]
 		if inputs == production_inputs:
 			return
 		factions = CampNpcs.faction_blessings(state)
 		charm = CampNpcs.active_charm(state, day)
 		keepsakes = CampNpcs.Keepsakes.total_bonuses(state)
+		var spouse := CampNpcs.Romance.spouse_bonuses(state)
+		var curios_m: Dictionary = BagShop.curio_display_bonuses(state).bonuses
 		production_inputs = inputs.duplicate(true)
 		var factors := Modifiers.evaluate({"metal": 1.0, "warmth": 1.0}, [
 			Modifiers.entry(&"climate", &"metal", &"mul", maxf(1.0, float(climate.get("metal_mult", 1.0)))),
 			Modifiers.entry(&"elder_bonds", &"warmth", &"add", float(factions.get("metal_bonus", 0.0))),
 			Modifiers.entry(&"sendoff_charm", &"warmth", &"add", float(charm.get("metal_speed_bonus", 0.0))),
 			Modifiers.entry(&"keepsakes", &"warmth", &"add", float(keepsakes.get("metal_speed", 0.0))),
+			Modifiers.entry(&"displayed_curios", &"warmth", &"add", float(curios_m.get("metal_speed", 0.0))),
+			Modifiers.entry(&"spouse", &"warmth", &"add", float(spouse.get("metal_speed", 0.0))),
 		])
 		metal_multiplier = float(factors.metal) * float(factors.warmth)
 
@@ -73,15 +77,16 @@ static func advance_online(state: Dictionary, clock: Clock, calendar: Data.Calen
 		var seconds := float(state.game_seconds)
 		var phase := fposmod(seconds + calendar.clock_offset_seconds, Data.Calendar.CYCLE)
 		var step := minf(elapsed, Data.Calendar.CYCLE - phase)
-		var blessing: Dictionary = calendar.gameplay_at(seconds).get("blessing", {})
-		var metal_elapsed := advance_camp(state, clock, blessing, ledger, changed, step)
+		var cal_ctx := calendar.gameplay_at(seconds)
+		var blessing: Dictionary = cal_ctx.get("blessing", {})
+		var metal_elapsed := advance_camp(state, clock, blessing, ledger, changed, step, cal_ctx)
 		advance_metals(state, ledger, message, changed, metal_elapsed)
 		elapsed -= step
 
 
 ## Returns elapsed mithril time, including the modifiers at the start of this tick.
 static func advance_camp(state: Dictionary, clock: Clock, climate_blessing: Dictionary,
-		ledger: EconomyLedger, changed: Signal, delta: float) -> float:
+		ledger: EconomyLedger, changed: Signal, delta: float, calendar_ctx: Dictionary = {}) -> float:
 	var previous_seconds := float(state.get("game_seconds", Data.STARTING_DAY_SECONDS))
 	var current_seconds := previous_seconds + delta
 	state["game_seconds"] = current_seconds
@@ -95,7 +100,7 @@ static func advance_camp(state: Dictionary, clock: Clock, climate_blessing: Dict
 		if int(state.metals) < Data.METAL_CAP:
 			metal_mult = clock.metal_multiplier
 	if periods > 0:
-		var factors := production_factors(state, climate_blessing, clock.factions, clock.charm, clock.keepsakes)
+		var factors := production_factors(state, climate_blessing, clock.factions, clock.charm, clock.keepsakes, calendar_ctx)
 		var base_gold := periods * Data.camp_gold(int(state.camp))
 		var base_wood := periods * Data.camp_wood(int(state.camp))
 		clock.gold_bonus += float(base_gold) * (float(factors.gold) - 1.0)
@@ -119,18 +124,21 @@ static func advance_camp(state: Dictionary, clock: Clock, climate_blessing: Dict
 
 
 static func production_factors(state: Dictionary, climate: Dictionary, factions: Dictionary, charm: Dictionary,
-		keepsakes: Dictionary) -> Dictionary:
-	var curios: Dictionary = BagShop.curio_display_bonuses(state).bonuses
+		keepsakes: Dictionary, calendar_ctx: Dictionary = {}) -> Dictionary:
+	var curios: Dictionary = BagShop.curio_display_bonuses(state, calendar_ctx).bonuses
+	var spouse := CampNpcs.Romance.spouse_bonuses(state)
 	var factors := Modifiers.evaluate({"coins": 1.0, "specialty": 1.0, "material": 1.0}, [
 		Modifiers.entry(&"neighbor_bonds", &"coins", &"add", CampNpcs.bond_blessing_bonus(state, factions)),
 		Modifiers.entry(&"sendoff_charm", &"coins", &"add", float(charm.get("camp_prod_bonus", 0.0))),
 		Modifiers.entry(&"keepsakes", &"coins", &"add", float(keepsakes.get("camp_prod", 0.0))),
 		Modifiers.entry(&"displayed_curios", &"coins", &"add", float(curios.get("camp_prod", 0.0))),
+		Modifiers.entry(&"spouse", &"coins", &"add", float(spouse.get("camp_prod", 0.0))),
 		Modifiers.entry(&"climate", &"material", &"mul", maxf(1.0, float(climate.get("material_mult", 1.0)))),
 		ForgeWorkshop.specialty_material_modifier(state),
 		Modifiers.entry(&"craft_bonds", &"specialty", &"add", float(factions.get("mat_bonus", 0.0))),
 		Modifiers.entry(&"keepsakes", &"specialty", &"add", float(keepsakes.get("mat_prod", 0.0))),
 		Modifiers.entry(&"displayed_curios", &"specialty", &"add", float(curios.get("mat_prod", 0.0))),
+		Modifiers.entry(&"spouse", &"specialty", &"add", float(spouse.get("mat_prod", 0.0))),
 	])
 	return {
 		"gold": maxf(1.0, float(climate.get("gold_mult", 1.0))) * float(factors.coins),

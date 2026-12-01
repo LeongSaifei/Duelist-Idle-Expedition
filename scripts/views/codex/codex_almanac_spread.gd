@@ -14,6 +14,9 @@ signal page_flipped(dir: int)
 signal spread_flipped(dir: int)
 
 const BookChrome = preload("res://scripts/views/codex/codex_book_chrome.gd")
+const CodexIcons = preload("res://scripts/views/codex/codex_icons.gd")
+const MarginSlip = preload("res://scripts/views/codex/codex_margin_slip.gd")
+const InteractiveLayer = preload("res://scripts/views/codex/codex_interactive_layer.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
@@ -26,6 +29,7 @@ const SEASON_TINTS := [Color("f5e5e7"), Color("e3efe7"), Color("f5e9db"), Color(
 const WHEEL_COOLDOWN_MS := 220
 
 var left_page: VBoxContainer
+var right_host: Control
 var right_page: VBoxContainer
 var tally_label: Label
 var category_bar: HBoxContainer
@@ -44,9 +48,15 @@ var events_grid: GridContainer
 
 # 右页考据画页控件
 var stage: AlmanacArtHelper.AlmanacShowcaseStage
+var rubbing_overlay: Control
 var name_label: Label
+var hanko_seal: Control
+var summary_bar: Control
+var margin_slip: MarginSlip
 var lore_label: Label
 var page_counter_label: Label
+var whisper_show: Callable = Callable()
+var whisper_hide: Callable = Callable()
 
 # 兼容只读属性（供外部脚本查询状态）
 var climate_chronicle := {"phenomena": [], "spells": [], "terms": [], "occasions": []}
@@ -132,12 +142,13 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	for cid: String in AlmanacCatalog.CATEGORY_ORDER:
 		var btn := Button.new()
 		btn.name = "AlmanacCat_" + cid
-		UI.set_copy(btn, String(AlmanacCatalog.CATEGORY_LABELS[cid]))
-		btn.toggle_mode = true
-		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		Typography.apply(btn, &"section")
-		btn.add_theme_font_size_override("font_size", 13)
-		apply_ink_tab_skin.call(btn, false, true)
+		CodexIcons.configure_seal_filter_button(
+			btn,
+			cid,
+			String(AlmanacCatalog.CATEGORY_LABELS[cid]),
+			whisper_show,
+			whisper_hide
+		)
 		var cap_cid := cid
 		btn.pressed.connect(func():
 			if active_category != cap_cid:
@@ -227,17 +238,36 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	events_grid.add_theme_constant_override("v_separation", 8)
 	occasions_box.add_child(events_grid)
 
+	right_host = Control.new()
+	right_host.name = "AlmanacRightHost"
+	right_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(right_host)
+
 	right_page = VBoxContainer.new()
 	right_page.name = "AlmanacRightPage"
+	right_page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	right_page.add_theme_constant_override("separation", 10)
 	right_page.gui_input.connect(_on_right_wheel)
-	add_child(right_page)
+	right_host.add_child(right_page)
 
 	stage = AlmanacArtHelper.AlmanacShowcaseStage.new()
-	stage.custom_minimum_size = Vector2(0, 196)
+	stage.custom_minimum_size = Vector2(0, 214)
 	stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	stage.stage_clicked.connect(pulse_active_entry)
 	right_page.add_child(stage)
+
+	rubbing_overlay = InteractiveLayer.CodexRubbingOverlay.new()
+	rubbing_overlay.motion_enabled = motion_enabled
+	rubbing_overlay.sound_requested.connect(func(kind: String): sound_requested.emit(kind))
+	stage.add_child(rubbing_overlay)
+
+	var title_block := VBoxContainer.new()
+	title_block.add_theme_constant_override("separation", 6)
+	right_page.add_child(title_block)
+
+	var head_row := HBoxContainer.new()
+	head_row.add_theme_constant_override("separation", 8)
+	title_block.add_child(head_row)
 
 	name_label = Label.new()
 	name_label.name = "AlmanacEntryName"
@@ -245,53 +275,154 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	Typography.apply(name_label, &"display")
 	name_label.add_theme_font_size_override("font_size", 22)
 	name_label.add_theme_color_override("font_color", UI.INK)
-	right_page.add_child(name_label)
-	right_page.add_child(hairline_fn.call())
+	head_row.add_child(name_label)
+
+	hanko_seal = MarginSlip.HankoSeal.new()
+	hanko_seal.name = "AlmanacHankoSeal"
+	head_row.add_child(hanko_seal)
+
+	summary_bar = MarginSlip.IconSummaryBar.new()
+	summary_bar.name = "AlmanacSummaryBar"
+	summary_bar.whisper_show = whisper_show
+	summary_bar.whisper_hide = whisper_hide
+	title_block.add_child(summary_bar)
+
 	var details := Facts.scroll_body(right_page)
-	detail_facts = Facts.new()
-	details.add_child(detail_facts)
 	lore_label = Label.new()
 	lore_label.name = "LoreText"
 	Facts.style_story(lore_label)
 	details.add_child(lore_label)
 
-	right_page.add_child(hairline_fn.call(Color(0.42, 0.33, 0.22, 0.16)))
-
-	var right_foot := HBoxContainer.new()
-	right_foot.custom_minimum_size = Vector2(0, 22)
-	right_foot.add_theme_constant_override("separation", 8)
-	right_page.add_child(right_foot)
-
+	# 保留隐藏计数器节点供兼容，主页面洁净无机械页码栏
 	page_counter_label = Label.new()
 	page_counter_label.name = "AlmanacPageCounter"
 	UI.set_copy(page_counter_label, "01 / 12")
-	Typography.apply(page_counter_label, &"caption")
-	page_counter_label.add_theme_font_size_override("font_size", 11)
-	page_counter_label.add_theme_color_override("font_color", UI.MUTED)
-	right_foot.add_child(page_counter_label)
+	page_counter_label.hide()
+	right_page.add_child(page_counter_label)
 
-	var rf_sp := Control.new()
-	rf_sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rf_sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	right_foot.add_child(rf_sp)
+	# 可拉出半透明宣纸考据夹签（承载 detail_facts）
+	margin_slip = MarginSlip.new()
+	margin_slip.name = "AlmanacMarginSlip"
+	margin_slip.set_motion_enabled(motion_enabled)
+	margin_slip.whisper_show = whisper_show
+	margin_slip.whisper_hide = whisper_hide
+	margin_slip.sound_requested.connect(func(kind: String): sound_requested.emit(kind))
+	right_host.add_child(margin_slip)
 
-	var curl_pad := Control.new()
-	curl_pad.custom_minimum_size = Vector2(14, 0)
-	curl_pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	right_foot.add_child(curl_pad)
+	var slip_box := margin_slip.get_content_box()
+	var slip_head := Label.new()
+	UI.set_copy(slip_head, GameText.codex_ui("codex_v9.slip.almanac"))
+	Typography.apply(slip_head, &"section")
+	slip_head.add_theme_font_size_override("font_size", 12)
+	slip_head.add_theme_color_override("font_color", UI.SEAL)
+	slip_box.add_child(slip_head)
+	slip_box.add_child(hairline_fn.call(Color(0.42, 0.34, 0.24, 0.18)))
+	detail_facts = Facts.new()
+	slip_box.add_child(detail_facts)
+
+
+func bind_whisper(show_fn: Callable, hide_fn: Callable) -> void:
+	whisper_show = show_fn
+	whisper_hide = hide_fn
+	if margin_slip != null:
+		margin_slip.whisper_show = show_fn
+		margin_slip.whisper_hide = hide_fn
+	if summary_bar != null:
+		summary_bar.whisper_show = show_fn
+		summary_bar.whisper_hide = hide_fn
 
 
 func layout_pages(lp: Rect2, rp: Rect2) -> void:
 	if left_page != null:
 		left_page.position = lp.position
 		left_page.size = lp.size
-	if right_page != null:
-		right_page.position = rp.position
-		right_page.size = rp.size
+	if right_host != null:
+		right_host.position = rp.position
+		right_host.size = rp.size
+
+
+func get_right_page() -> Control:
+	return right_page
+
+
+func play_hanko_stamp(animated := true) -> void:
+	if hanko_seal != null:
+		hanko_seal.play_stamp_in(animated)
+
+
+func tuck_margin_slip(emit_audio := false) -> bool:
+	if margin_slip != null and margin_slip.is_open:
+		margin_slip.set_open(false, emit_audio)
+		return true
+	return false
+
+
+func close_margin_slip_if_open() -> bool:
+	return tuck_margin_slip(true)
+
+
+func focus_featured() -> void:
+	# Jump directly to the currently active live solar term / phenomenon / spell / occasion!
+	for ent in _entries:
+		if bool(ent.get("active", false)) and String(ent.key) != active_entry_key:
+			select_entry(String(ent.key), true)
+			return
+	for ent in _entries:
+		if bool(ent.get("collected", false)) and String(ent.key) != active_entry_key:
+			select_entry(String(ent.key), true)
+			return
+
+
+func focus_featured_entry() -> void:
+	focus_featured()
+
+
+func loupe_inspect(global_pos: Vector2) -> Dictionary:
+	if stage != null:
+		var sr := stage.get_global_rect()
+		if sr.has_point(global_pos):
+			var ent := _active_entry()
+			if not ent.is_empty():
+				var lit := bool(ent.get("collected", false)) or bool(ent.get("active", false))
+				var st_tex := AlmanacArtHelper.entry_stamp_texture(ent, 72)
+				return {
+					"texture": st_tex,
+					"region": Rect2(Vector2.ZERO, st_tex.get_size()) if st_tex != null else Rect2(),
+					"stage_rect": Rect2(sr.position - global_position, sr.size),
+					"zoom": 2.2,
+					"modulate": Color.WHITE if lit else Color(0.75, 0.68, 0.56, 0.72),
+					"clue": String(ent.get("trigger_text", "")) if not lit else "",
+					"bg_color": Color("ebe2cf"),
+				}
+	for ent in _cat_entries:
+		var k := String(ent.key)
+		if not _tile_buttons.has(k):
+			continue
+		var btn: Control = _tile_buttons[k]
+		if not is_instance_valid(btn) or not btn.visible:
+			continue
+		var br := btn.get_global_rect()
+		if br.has_point(global_pos):
+			var lit := bool(ent.get("collected", false)) or bool(ent.get("active", false))
+			var st_tex := AlmanacArtHelper.entry_stamp_texture(ent, 72)
+			return {
+				"texture": st_tex,
+				"region": Rect2(Vector2.ZERO, st_tex.get_size()) if st_tex != null else Rect2(),
+				"stage_rect": Rect2(br.position - global_position, br.size),
+				"zoom": 1.8,
+				"modulate": Color.WHITE if lit else Color(0.75, 0.68, 0.56, 0.72),
+				"clue": String(ent.get("trigger_text", "")) if not lit else "",
+				"bg_color": Color("f3ead7"),
+			}
+	return {}
 
 
 func set_motion_enabled(enabled: bool) -> void:
 	motion_enabled = enabled
+	if margin_slip != null:
+		margin_slip.set_motion_enabled(enabled)
+	if rubbing_overlay != null:
+		rubbing_overlay.motion_enabled = enabled
 	if stage != null:
 		stage.set_motion(enabled and is_visible_in_tree())
 
@@ -338,6 +469,7 @@ func select_category(cat_id: String, emit_cue := true) -> void:
 	var next_idx := AlmanacCatalog.CATEGORY_ORDER.find(target)
 	active_category = target
 	active_entry_key = ""
+	tuck_margin_slip()
 	if emit_cue:
 		sound_requested.emit(CodexContract.SOUND_INK_BRUSH)
 	refresh(true)
@@ -362,6 +494,7 @@ func select_entry(entry_key: String, emit_cue := true, dir := 1) -> void:
 	var changed_item := (active_entry_key != entry_key)
 	active_category = target_cat
 	active_entry_key = entry_key
+	tuck_margin_slip()
 	if changed_cat:
 		refresh(true)
 	else:
@@ -386,7 +519,7 @@ func step_entry(delta: int) -> void:
 	select_entry(String(_cat_entries[next_idx].key), true, 1 if delta >= 0 else -1)
 
 
-func pulse_active_entry() -> void:
+func pulse_active() -> void:
 	var ent := _active_entry()
 	if ent.is_empty():
 		return
@@ -398,6 +531,10 @@ func pulse_active_entry() -> void:
 		sound_requested.emit(CodexContract.SOUND_CHIME)
 	else:
 		sound_requested.emit(CodexContract.SOUND_BLIND_TAP)
+
+
+func pulse_active_entry() -> void:
+	pulse_active()
 
 
 func _active_entry() -> Dictionary:
@@ -840,8 +977,27 @@ func _refresh_detail() -> void:
 		elif not lore.is_empty():
 			notes.append(["description", GameText.codex_ui("fact.description"), lore])
 	detail_facts.set_facts(facts, notes)
+	if hanko_seal != null:
+		var seal_tone := "gold" if is_active else ("seal" if lit else "muted")
+		hanko_seal.set_seal(GameText.codex_ui(status_key), seal_tone)
+	if summary_bar != null:
+		var a_items: Array = []
+		var f1 := String(ent.fact_1_val).strip_edges()
+		var f2 := String(ent.fact_2_val).strip_edges()
+		if not f1.is_empty():
+			a_items.append({"icon": "season", "value": f1, "whisper": String(ent.fact_1_key), "accent": SEASON_COLORS[clampi(s_idx, 0, 3)]})
+		if not f2.is_empty():
+			a_items.append({"icon": "duration", "value": f2, "whisper": String(ent.fact_2_key), "accent": Color("7a6953")})
+		if lit:
+			var btitle := String(ent.get("blessing_title", "")).strip_edges()
+			if not btitle.is_empty():
+				a_items.append({"icon": "rarity", "value": btitle, "whisper": GameText.codex_ui("codex_v9.whisper.blessing"), "accent": Color("9e4232")})
+		summary_bar.set_items(a_items)
+	if rubbing_overlay != null:
+		rubbing_overlay.configure(not lit, String(ent.get("trigger_text", "")))
 	lore_label.visible = lit and not story.is_empty()
 	UI.set_copy(lore_label, story if lore_label.visible else "")
+	lore_label.add_theme_color_override("font_color", Color("3f3326"))
 
 	var cur_idx := 1
 	for i in _cat_entries.size():

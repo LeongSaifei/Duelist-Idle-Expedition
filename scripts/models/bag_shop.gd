@@ -57,7 +57,7 @@ const RARITY_COLORS := {
 	"epic": "a8422b",
 }
 
-const CATEGORY_ORDER := ["all", "materials", "supplies", "gifts", "curios", "keepsakes", "gear"]
+const CATEGORY_ORDER := ["all", "materials", "supplies", "gifts", "trinkets", "curios", "keepsakes", "gear"]
 static var CATEGORY_LABELS: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/interface.json").data["bag_shop.category_labels"])
 
 ## 材料回收单价基数（经 Data.price() 缩放，严禁出售秘银）
@@ -170,6 +170,14 @@ static func curio_defs() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for entry: Dictionary in ITEMS:
 		if String(entry.category) == "curios":
+			out.append(entry)
+	return out
+
+
+static func trinket_defs() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for entry: Dictionary in ITEMS:
+		if String(entry.category) == "trinkets":
 			out.append(entry)
 	return out
 
@@ -308,9 +316,37 @@ static func can_sell_item_qty(state: Dictionary, item_id: String, qty := 1) -> D
 	return {"ok": true, "reason": "", "max_qty": max_q}
 
 
-static func curio_display_bonuses(state: Dictionary) -> Dictionary:
+static func weather_pray_yield(camp: int, weather_tag: String, tier := 1) -> Dictionary:
+	var lv_bonus := clampi(maxi(1, camp) - 1, 0, 24)
+	var tag := weather_tag.strip_edges().to_lower()
+	var mat_each := 2 + int(lv_bonus / 6)
+	var gold := 14 + lv_bonus * 4
+	var wood := 0
+	var mats := {}
+	var kind := "sunny"
+	if tag in ["rain", "storm", "drizzle", "typhoon", "shower", "plum_rain"]:
+		kind = "rain"
+		mats = {"iron": mat_each, "ash": mat_each}
+	elif tag in ["snow", "fog", "frost", "blizzard", "sleet", "cold_snap", "mist"]:
+		kind = "snow"
+		gold = 16 + lv_bonus * 4
+		mats = {"dust": mat_each, "amber": mat_each}
+	else:
+		kind = "sunny"
+		wood = 16 + lv_bonus * 4
+		mats = {"hide": mat_each}
+	if tier >= 2:
+		gold = int(round(float(gold) * 1.6))
+		wood = int(round(float(wood) * 1.6))
+		for mk in mats:
+			mats[mk] = int(mats[mk]) + 1
+	return {"kind": kind, "gold": gold, "wood": wood, "mats": mats}
+
+
+static func curio_display_bonuses(state: Dictionary, calendar_ctx: Dictionary = {}) -> Dictionary:
 	var disp := displayed_curio_ids(state)
 	var cur_season := current_season_for_state(state)
+	var resolved_ctx := calendar_ctx
 	var bonuses := {
 		"bond_gain": 0.0,
 		"shop_sell_bonus": 0.0,
@@ -328,9 +364,17 @@ static func curio_display_bonuses(state: Dictionary) -> Dictionary:
 		var k := String(fx.key)
 		var v := float(fx.val)
 		var s := int(fx.get("season", -1))
+		var res := String(fx.get("weather_resonance", ""))
 		if s >= 0 and s == cur_season:
 			v *= 2.0
 			in_season_ids.append(cid)
+		elif not res.is_empty():
+			if resolved_ctx.is_empty():
+				var cal := CalendarModel.new()
+				resolved_ctx = cal.gameplay_at(float(state.get("game_seconds", 0.0)))
+			if CalendarModel.weather_resonance_matched(resolved_ctx, res):
+				v *= 2.0
+				in_season_ids.append(cid)
 		bonuses[k] = float(bonuses.get(k, 0.0)) + v
 
 	var active_sets: Array[Dictionary] = []
@@ -357,9 +401,11 @@ static func curio_display_bonuses(state: Dictionary) -> Dictionary:
 		"shop_sell_bonus": GameText.interface("bag_shop.curio_display_bonuses.shop_sell_bonus"),
 		"curio_drop": GameText.interface("bag_shop.curio_display_bonuses.curio_drop"),
 		"sandglass_bonus": GameText.interface("bag_shop.curio_display_bonuses.sandglass_bonus"),
+		"metal_speed": GameText.interface("bag_shop.curio_display_bonuses.metal_speed"),
+		"expedition_loot": GameText.interface("bag_shop.curio_display_bonuses.expedition_loot"),
 	}
 	var summary: Array[String] = []
-	for lk in ["camp_prod", "mat_prod", "bond_gain", "shop_buy_disc", "shop_sell_bonus", "curio_drop", "sandglass_bonus"]:
+	for lk in ["camp_prod", "mat_prod", "bond_gain", "shop_buy_disc", "shop_sell_bonus", "curio_drop", "sandglass_bonus", "metal_speed", "expedition_loot"]:
 		var pct := int(round(float(bonuses.get(lk, 0.0)) * 100.0))
 		if pct > 0:
 			summary.append(GameText.interface("bag_shop.curio_display_bonuses") if lk == "bond_gain" else String(labels[lk]) % pct)
@@ -391,6 +437,7 @@ static func _trade_bonus_pct(state: Dictionary, key: String, per_level: float, c
 		Modifiers.entry(&"proprietor_bond", &"trade_pct", &"add", roundf(float(proprietor_bond_level(state)) * per_level * 100.0)),
 		Modifiers.entry(&"keepsakes", &"trade_pct", &"add", roundf(float(CampNpcs.Keepsakes.total_bonuses(state).get(key, 0.0)) * 100.0)),
 		Modifiers.entry(&"displayed_curios", &"trade_pct", &"add", roundf(float(curio_display_bonuses(state).bonuses.get(key, 0.0)) * 100.0)),
+		Modifiers.entry(&"spouse", &"trade_pct", &"add", roundf(float(CampNpcs.Romance.spouse_bonuses(state).get(key, 0.0)) * 100.0)),
 	]
 	return mini(cap, int(Modifiers.evaluate({}, rows).trade_pct))
 
@@ -459,17 +506,17 @@ static func effect_amount(entry: Dictionary, camp: int) -> int:
 
 
 ## ── 营历日替特惠摊（确定性 4 格，绝不含秘银）─────────────────────────────────────
-static func ensure_daily_offers(state: Dictionary, current_day: int) -> Array:
+static func ensure_daily_offers(state: Dictionary, current_day: int, calendar_ctx: Dictionary = {}) -> Array:
 	var sh := ensure_shop(state)
 	var day_n := maxi(1, current_day)
 	if int(sh.get("day", 0)) != day_n or (sh.get("offers", []) as Array).size() != DAILY_OFFER_COUNT:
 		sh["day"] = day_n
 		sh["restock_count"] = 0
-		sh["offers"] = _roll_daily_offers(state, day_n, 0)
+		sh["offers"] = _roll_daily_offers(state, day_n, 0, calendar_ctx)
 	return sh["offers"]
 
 
-static func reroll_daily_offers(state: Dictionary, current_day: int) -> Array:
+static func reroll_daily_offers(state: Dictionary, current_day: int, calendar_ctx: Dictionary = {}) -> Array:
 	var sh := ensure_shop(state)
 	var day_n := maxi(1, current_day)
 	if int(sh.get("day", 0)) != day_n:
@@ -477,7 +524,7 @@ static func reroll_daily_offers(state: Dictionary, current_day: int) -> Array:
 		sh["restock_count"] = 0
 	else:
 		sh["restock_count"] = mini(MAX_DAILY_RESTOCKS, int(sh.get("restock_count", 0)) + 1)
-	sh["offers"] = _roll_daily_offers(state, day_n, int(sh.restock_count))
+	sh["offers"] = _roll_daily_offers(state, day_n, int(sh.restock_count), calendar_ctx)
 	return sh["offers"]
 
 
@@ -488,7 +535,7 @@ static func _hash_pick(seed_val: int, day_n: int, restock_n: int, slot_i: int, m
 	return h % modulo
 
 
-static func _roll_daily_offers(state: Dictionary, day_n: int, restock_n: int) -> Array:
+static func _roll_daily_offers(state: Dictionary, day_n: int, restock_n: int, calendar_ctx: Dictionary = {}) -> Array:
 	var seed_val := int(state.get("seed", 0))
 	var camp := maxi(1, int(state.get("camp", 1)))
 	var offers: Array = []
@@ -508,14 +555,16 @@ static func _roll_daily_offers(state: Dictionary, day_n: int, restock_n: int) ->
 		"bought": 0,
 	})
 
-	# Slot 1: Discounted Supply Item (filtered by camp level; current-season supplies boosted ×2)
+	# Slot 1: Discounted Supply Item (filtered by camp level; current-season & current-weather supplies boosted ×2)
 	var cur_season := int(CalendarModel.date_dict(day_n).season)
+	var day_ctx: Dictionary = calendar_ctx if (not calendar_ctx.is_empty() and int(calendar_ctx.get("day", -1)) == day_n) else CalendarModel.daily_conditions_light(day_n)
 	var supply_pool: Array[Dictionary] = []
 	for entry: Dictionary in ITEMS:
 		var es := int(entry.get("season", -1))
+		var wb := String(entry.get("weather_bonus", ""))
 		if String(entry.category) == "supplies" and camp >= int(entry.camp) and (es < 0 or es == cur_season):
 			supply_pool.append(entry)
-			if es == cur_season:
+			if es == cur_season or (not wb.is_empty() and CalendarModel.weather_resonance_matched(day_ctx, wb)):
 				supply_pool.append(entry)
 	var s_def: Dictionary = supply_pool[_hash_pick(seed_val, day_n, restock_n, 1, supply_pool.size())]
 	offers.append({
@@ -529,14 +578,15 @@ static func _roll_daily_offers(state: Dictionary, day_n: int, restock_n: int) ->
 		"bought": 0,
 	})
 
-	# Slot 2: Discounted Neighbor Gift OR Unlocked Battle Oil (current-season gifts boosted ×2)
+	# Slot 2: Discounted Neighbor Gift OR Unlocked Battle Oil (current-season & weather-matched gifts boosted ×2)
 	var slot2_pool: Array[Dictionary] = []
 	for entry: Dictionary in ITEMS:
 		var es := int(entry.get("season", -1))
+		var wb := String(entry.get("weather_bonus", ""))
 		if String(entry.category) == "gifts" and camp >= int(entry.camp) and (es < 0 or es == cur_season):
 			var g_row := {"kind": "item", "id": String(entry.id), "base_price": int(entry.buy_base)}
 			slot2_pool.append(g_row)
-			if es == cur_season:
+			if es == cur_season or (not wb.is_empty() and CalendarModel.weather_resonance_matched(day_ctx, wb)):
 				slot2_pool.append(g_row)
 	for oil: Dictionary in ForgeWorkshop.OILS:
 		var req_camp := int(oil.get("camp", 1))
@@ -554,13 +604,14 @@ static func _roll_daily_offers(state: Dictionary, day_n: int, restock_n: int) ->
 		"bought": 0,
 	})
 
-	# Slot 3: Curio Collector Find (current-season curios featured ×2 alongside general curios)
+	# Slot 3: Curio Collector Find (current-season & weather-resonant curios featured ×2 alongside general curios)
 	var curio_pool: Array[Dictionary] = []
 	for entry: Dictionary in ITEMS:
 		var es := int(entry.get("season", -1))
+		var wr := String(entry.get("weather_resonance", ""))
 		if String(entry.category) == "curios" and camp >= int(entry.camp) and (es < 0 or es == cur_season):
 			curio_pool.append(entry)
-			if es == cur_season:
+			if es == cur_season or (not wr.is_empty() and CalendarModel.weather_resonance_matched(day_ctx, wr)):
 				curio_pool.append(entry)
 	var c_def: Dictionary = curio_pool[_hash_pick(seed_val, day_n, restock_n, 3, curio_pool.size())]
 	var c_disc := int(_rules.curio_discount[_hash_pick(seed_val, day_n, restock_n, 13, 2)])
@@ -577,8 +628,8 @@ static func _roll_daily_offers(state: Dictionary, day_n: int, restock_n: int) ->
 	return offers
 
 
-## ── 远征风雅珍玩掉落（纯确定性，无 SL 漂移；当令四季珍玩随季节轮换掉落）─────────────
-static func roll_expedition_curio(state: Dictionary, region: int, stage: int, edict_active: bool, season_override := -1, keepsake_bonuses := {}) -> String:
+## ── 远征风雅珍玩掉落（纯确定性，无 SL 漂移；当令四季与当候天气珍玩随气候加权掉落）─────────────
+static func roll_expedition_curio(state: Dictionary, region: int, stage: int, edict_active: bool, season_override := -1, keepsake_bonuses := {}, calendar_ctx: Dictionary = {}) -> String:
 	var wins := int(state.get("wins", 0))
 	var seed_val := int(state.get("seed", 0))
 	var boss: bool = (stage == Data.DUEL_STAGE)
@@ -588,7 +639,7 @@ static func roll_expedition_curio(state: Dictionary, region: int, stage: int, ed
 	if keepsake_bonuses.is_empty():
 		keepsake_bonuses = CampNpcs.Keepsakes.total_bonuses(state)
 	var ks_curio := float(keepsake_bonuses.get("curio_drop", 0.0))
-	var disp_curio := float((curio_display_bonuses(state).bonuses as Dictionary).get("curio_drop", 0.0))
+	var disp_curio := float((curio_display_bonuses(state, calendar_ctx).bonuses as Dictionary).get("curio_drop", 0.0))
 	var curio_bonus := ks_curio + disp_curio
 	if curio_bonus > 0.001:
 		chance = mini(95, int(round(float(chance) * (1.0 + curio_bonus))))
@@ -597,20 +648,26 @@ static func roll_expedition_curio(state: Dictionary, region: int, stage: int, ed
 		return ""
 	var cur_season := season_override if season_override >= 0 else current_season_for_state(state)
 	var pool: Array[Dictionary] = []
+	var weights: Array[int] = []
 	var total_w := 0
 	for entry: Dictionary in ITEMS:
 		var es := int(entry.get("season", -1))
 		if String(entry.category) == "curios" and region >= int(entry.get("min_region", 0)) and (es < 0 or es == cur_season):
+			var w := int(entry.get("drop_weight", 10))
+			var wr := String(entry.get("weather_resonance", ""))
+			if not wr.is_empty() and not calendar_ctx.is_empty() and CalendarModel.weather_resonance_matched(calendar_ctx, wr):
+				w *= 2
 			pool.append(entry)
-			total_w += int(entry.get("drop_weight", 10))
+			weights.append(w)
+			total_w += w
 	if pool.is_empty() or total_w <= 0:
 		return ""
 	var pick := absi((seed_val * 7919) ^ ((wins + 3) * 4099) ^ (region * 257) ^ (stage * 53)) % total_w
 	var acc := 0
-	for entry: Dictionary in pool:
-		acc += int(entry.get("drop_weight", 10))
+	for i in pool.size():
+		acc += weights[i]
 		if pick < acc:
-			return String(entry.id)
+			return String(pool[i].id)
 	return String(pool[0].id)
 
 
@@ -629,15 +686,15 @@ static func _read_inventory(state: Dictionary) -> Dictionary:
 	return ensure_inventory(probe)
 
 
-static func _shop_for_day(state: Dictionary, day: int) -> Dictionary:
+static func _shop_for_day(state: Dictionary, day: int, calendar_ctx: Dictionary = {}) -> Dictionary:
 	var read := state.duplicate(true)
-	ensure_daily_offers(read, day)
+	ensure_daily_offers(read, day, calendar_ctx)
 	return read
 
 
 ## Normalize the day's shelf on a detached state. A rejected command never rolls the live shelf.
-static func purchase_quote(state: Dictionary, day: int, action: String, id := "", qty := 1) -> Dictionary:
-	var read := _shop_for_day(state, day)
+static func purchase_quote(state: Dictionary, day: int, action: String, id := "", qty := 1, calendar_ctx: Dictionary = {}) -> Dictionary:
+	var read := _shop_for_day(state, day, calendar_ctx)
 	return _purchase_quote(read, read.shop.offers, action, id, qty)
 
 
@@ -737,7 +794,8 @@ static func snapshot_bag(model, forge_snap: Dictionary = {}) -> Dictionary:
 	var cur_season_bag := current_season_for_state(st)
 	var owned_map: Dictionary = inv.items
 	var curio_disp := displayed_curio_ids(st)
-	var curio_bon := curio_display_bonuses(st)
+	var cal_ctx := CalendarModel.context_of(model)
+	var curio_bon := curio_display_bonuses(st, cal_ctx)
 	var in_season_disp: Array = curio_bon.in_season_ids
 	var locked_list: Array = inv.locked_items
 	var unseen_list: Array = inv.unseen
@@ -798,6 +856,12 @@ static func snapshot_bag(model, forge_snap: Dictionary = {}) -> Dictionary:
 			"bond_gain": int(entry.get("bond_gain", 0)),
 			"artisan_bond_gain": int(entry.get("artisan_bond_gain", 0)),
 			"season_bond_gain": int(entry.get("season_bond_gain", 0)),
+			"giver_npc": String(entry.get("giver_npc", "")),
+			"giver_name": String(CampNpcs.npc_of(String(entry.get("giver_npc", ""))).get("name", "")) if not String(entry.get("giver_npc", "")).is_empty() else "",
+			"festival_id": String(entry.get("festival_id", "")),
+			"festival_name": CampNpcs.Festivals.festival_name(String(entry.get("festival_id", ""))) if not String(entry.get("festival_id", "")).is_empty() else "",
+			"fav_recipient": String(entry.get("fav_recipient", "")),
+			"osuzu_note": String(entry.get("osuzu_note", "")),
 		})
 
 	# 2b. Lv.5 Neighbor Keepsakes ("挚友信物" · strictly non-sellable, hybrid passive + max-3 equipped)
@@ -895,8 +959,8 @@ static func snapshot_bag(model, forge_snap: Dictionary = {}) -> Dictionary:
 			"apply_actions": oil.get("apply_actions", []),
 		})
 
-	# Counts per category & curio/keepsake collection progress
-	var counts := {"all": 0, "materials": 0, "supplies": 0, "gifts": 0, "curios": 0, "keepsakes": 0, "gear": 0}
+	# Counts per category & curio/keepsake/trinket collection progress
+	var counts := {"all": 0, "materials": 0, "supplies": 0, "gifts": 0, "trinkets": 0, "curios": 0, "keepsakes": 0, "gear": 0}
 	for s: Dictionary in slots_out:
 		if int(s.qty) > 0:
 			counts["all"] = int(counts["all"]) + 1
@@ -909,6 +973,11 @@ static func snapshot_bag(model, forge_snap: Dictionary = {}) -> Dictionary:
 	for cdef: Dictionary in curio_defs():
 		if disc_list.has(String(cdef.id)):
 			curio_disc += 1
+	var trinket_total := trinket_defs().size()
+	var trinket_disc := 0
+	for tdef: Dictionary in trinket_defs():
+		if disc_list.has(String(tdef.id)):
+			trinket_disc += 1
 
 	var disp_curio_entries: Array = []
 	for cid: String in curio_disp:
@@ -939,6 +1008,8 @@ static func snapshot_bag(model, forge_snap: Dictionary = {}) -> Dictionary:
 		},
 		"curio_discovered": curio_disc,
 		"curio_total": curio_total,
+		"trinket_discovered": trinket_disc,
+		"trinket_total": trinket_total,
 		"displayed_curios": curio_disp,
 		"displayed_curio_entries": disp_curio_entries,
 		"curio_max_displayed": MAX_DISPLAYED_CURIOS,
@@ -965,7 +1036,7 @@ static func snapshot_bag(model, forge_snap: Dictionary = {}) -> Dictionary:
 
 static func snapshot_shop(model, forge_snap: Dictionary = {}) -> Dictionary:
 	var day_n: int = model.journey_day()
-	var st := _shop_for_day(model.state, day_n)
+	var st := _shop_for_day(model.state, day_n, CalendarModel.context_of(model))
 	var camp := maxi(1, int(st.get("camp", 1)))
 	var raw_offers: Array = st.shop.offers
 	var sh: Dictionary = st.shop
@@ -1060,11 +1131,13 @@ static func snapshot_shop(model, forge_snap: Dictionary = {}) -> Dictionary:
 			"action": quote,
 		})
 
-	# 3. Consignment Sellable Rows (curios first, then gifts/supplies, then materials, then unequipped inscriptions)
+	# 3. Consignment Sellable Rows (trinkets & curios first, then gifts/supplies, then materials, then unequipped inscriptions)
 	var sell_out: Array = []
 	var dup_curio_gold := 0
 	var dup_curio_count := 0
-	for cat_filter in ["curios", "gifts", "supplies"]:
+	var dup_trinket_gold := 0
+	var dup_trinket_count := 0
+	for cat_filter in ["trinkets", "curios", "gifts", "supplies"]:
 		for entry: Dictionary in ITEMS:
 			if String(entry.category) != cat_filter:
 				continue
@@ -1078,6 +1151,9 @@ static func snapshot_shop(model, forge_snap: Dictionary = {}) -> Dictionary:
 			if cat_filter == "curios" and qty > 1 and not is_item_locked(st, iid):
 				dup_curio_count += (qty - 1)
 				dup_curio_gold += (qty - 1) * unit_p
+			elif cat_filter == "trinkets" and qty > 1 and not is_item_locked(st, iid):
+				dup_trinket_count += (qty - 1)
+				dup_trinket_gold += (qty - 1) * unit_p
 			if max_sell <= 0:
 				continue
 			var short_sell := (GameText.interface("bag_shop.snapshot_shop.short_sell") % max_sell) if is_curio_displayed(st, iid) else String(entry.short)
@@ -1092,6 +1168,7 @@ static func snapshot_shop(model, forge_snap: Dictionary = {}) -> Dictionary:
 				"qty": max_sell,
 				"unit_price": unit_p,
 				"short": short_sell,
+				"osuzu_note": String(entry.get("osuzu_note", "")),
 			})
 	for mid: String in ["wood", "iron", "hide", "dust", "ash", "amber"]:
 		var amt: int = int(st.wood) if mid == "wood" else int(model.material_amount(mid))
@@ -1140,6 +1217,8 @@ static func snapshot_shop(model, forge_snap: Dictionary = {}) -> Dictionary:
 		"sell_rows": sell_out,
 		"dup_curio_count": dup_curio_count,
 		"dup_curio_gold": dup_curio_gold,
+		"dup_trinket_count": dup_trinket_count,
+		"dup_trinket_gold": dup_trinket_gold,
 		"restock": {
 			"cost": restock.gold_cost,
 			"used": restock.used,

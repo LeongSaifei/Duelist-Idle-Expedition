@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b2ok4xqt7qsg6"
+path="res://.godot/imported/001.png-6abe2ee4d6fda1bb91b9ee31497f9257.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/BladeCaller/BladeLaunch/BladeLaunch/001.png"
+dest_files=["res://.godot/imported/001.png-6abe2ee4d6fda1bb91b9ee31497f9257.res"]
+
+[params]
+
+process/fix_alpha_border=true

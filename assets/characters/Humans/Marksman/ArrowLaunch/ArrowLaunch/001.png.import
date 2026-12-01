@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bsdvoot4g1gr6"
+path="res://.godot/imported/001.png-407893eb8732d64be29bda039a71be50.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Marksman/ArrowLaunch/ArrowLaunch/001.png"
+dest_files=["res://.godot/imported/001.png-407893eb8732d64be29bda039a71be50.res"]
+
+[params]
+
+process/fix_alpha_border=true

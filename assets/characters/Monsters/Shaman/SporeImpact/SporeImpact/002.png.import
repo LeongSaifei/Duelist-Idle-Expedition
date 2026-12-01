@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://c0dtwc5bdr1hc"
+path="res://.godot/imported/002.png-ef65ca89093578ce68a08d7a4f0b6548.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Shaman/SporeImpact/SporeImpact/002.png"
+dest_files=["res://.godot/imported/002.png-ef65ca89093578ce68a08d7a4f0b6548.res"]
+
+[params]
+
+process/fix_alpha_border=true

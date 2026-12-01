@@ -85,6 +85,27 @@
     "target": "batch",
     "authorable": false
   },
+  "weather_hearth": {
+    "handler": "weather_hearth",
+    "label": "饮用暖身补给",
+    "variables": [],
+    "target": "none",
+    "authorable": false
+  },
+  "weather_stargaze": {
+    "handler": "weather_stargaze",
+    "label": "夜观天象凝辉",
+    "variables": [],
+    "target": "none",
+    "authorable": false
+  },
+  "weather_talisman": {
+    "handler": "weather_talisman",
+    "label": "应候祈福收材",
+    "variables": [],
+    "target": "none",
+    "authorable": false
+  },
   "recruit_lobby": {
     "handler": "recruit",
     "label": "更换来访者",
@@ -97,6 +118,20 @@
     "label": "陈设珍玩",
     "variables": [],
     "target": "none",
+    "authorable": false
+  },
+  "trinket": {
+    "handler": "trinket",
+    "label": "转赠邻里",
+    "variables": [],
+    "target": "neighbor",
+    "authorable": false
+  },
+  "propose_npc": {
+    "handler": "propose",
+    "label": "系红线定情",
+    "variables": [],
+    "target": "neighbor",
     "authorable": false
   },
   "charm_fortune": {

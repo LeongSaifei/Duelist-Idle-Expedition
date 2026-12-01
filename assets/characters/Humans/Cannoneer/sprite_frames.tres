@@ -34,13 +34,15 @@
 [resource]
 metadata/pixel_density = 1.0
 animations = [
-{"frames": [{"duration": 0.85, "texture": ExtResource("tex_0")},
-{"duration": 1.15, "texture": ExtResource("tex_1")},
-{"duration": 1, "texture": ExtResource("tex_2")},
-{"duration": 1, "texture": ExtResource("tex_3")},
-{"duration": 0.95, "texture": ExtResource("tex_4")},
-{"duration": 0.9, "texture": ExtResource("tex_5")}],
-"loop": false, "name": &"attack", "speed": 10.0},
+{"frames": [{"duration": 1.04, "texture": ExtResource("tex_0")},
+{"duration": 1.34, "texture": ExtResource("tex_1")},
+{"duration": 1.28, "texture": ExtResource("tex_2")},
+{"duration": 1.02, "texture": ExtResource("tex_3")},
+{"duration": 0.94, "texture": ExtResource("tex_4")},
+{"duration": 0.88, "texture": ExtResource("tex_5")}],
+"loop": false,
+"name": &"attack",
+"speed": 8.8},
 {"frames": [{"duration": 0.9, "texture": ExtResource("tex_6")},
 {"duration": 1, "texture": ExtResource("tex_7")},
 {"duration": 1, "texture": ExtResource("tex_8")},

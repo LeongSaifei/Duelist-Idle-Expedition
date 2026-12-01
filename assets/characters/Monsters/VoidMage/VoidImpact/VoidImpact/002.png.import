@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://xo1kkmqi1fdx"
+path="res://.godot/imported/002.png-f80cf3a7827609de3ef2786ddea954af.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/VoidMage/VoidImpact/VoidImpact/002.png"
+dest_files=["res://.godot/imported/002.png-f80cf3a7827609de3ef2786ddea954af.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dtqp0rhkc4grj"
+path="res://.godot/imported/002.png-d0353f8dcf96333791bbf353387b5f53.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Evoker/OrbLaunch/OrbLaunch/002.png"
+dest_files=["res://.godot/imported/002.png-d0353f8dcf96333791bbf353387b5f53.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -98,6 +98,13 @@ func run(tree: SceneTree, check: Callable) -> void:
 		rich_font, CopyFormat.meta("12.5K", "按Esc返回"), 14)
 	check.call(absf(rich.get_content_width() - rich_width) <= 1.0,
 		"rich icons and text use the same measured boundary widths")
+	var single_line_rt := RichTextLabel.new()
+	single_line_rt.autowrap_mode = TextServer.AUTOWRAP_OFF
+	host.add_child(single_line_rt)
+	Typography.apply(single_line_rt, &"heading", 13)
+	check.call(single_line_rt.get_theme_constant("line_separation") == 0,
+		"single-line rich text clears trailing line_separation for optical vertical centering")
+	single_line_rt.free()
 	var wrap := TextParagraph.new()
 	wrap.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_TRIM_START_EDGE_SPACES | TextServer.BREAK_TRIM_END_EDGE_SPACES
 	wrap.width = Typography.text_width(rich_font, "Alpha12", 14) + Typography.field_gap(14)

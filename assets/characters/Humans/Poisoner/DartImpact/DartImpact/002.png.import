@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://crc8abpjpc2am"
+path="res://.godot/imported/002.png-75a3a6c2564e722d5a87771662a7b1a2.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Poisoner/DartImpact/DartImpact/002.png"
+dest_files=["res://.godot/imported/002.png-75a3a6c2564e722d5a87771662a7b1a2.res"]
+
+[params]
+
+process/fix_alpha_border=true

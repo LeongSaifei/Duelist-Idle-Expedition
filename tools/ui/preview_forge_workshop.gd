@@ -69,12 +69,12 @@ func _run() -> void:
 	m.execute("forge_apply_oil", "whetstone@0")
 
 	var ui = app.view
+	ui._navigate("forge")
 	ui.pages.forge.set_motion_enabled(false)
 	ui.render(m.snapshot())
 	await _settle()
 
 	# 1. Pure panoramic daylight smithy (Camp Lv.8 with sacred Shimenawa + real Genzo sprite)
-	ui._navigate("forge")
 	ui.pages.forge.set_environment(Vector3(0.05, 0.08, 0.2), 0, 0.5)
 	ui.management_window.grab_focus()
 	await create_timer(0.35).timeout
@@ -128,6 +128,32 @@ func _run() -> void:
 	ui._navigate("expedition")
 	await _settle()
 	await _snap(ui.management_window, folder + "09_expedition_oil_pill.png")
+
+	# 10. 50-Hero Late-Game Inscription Point-Roster Folio ("悬纸点将簿")
+	ui._navigate("forge")
+	ui.pages.forge.open_station("inscriptions")
+	ui.pages.forge._ins_tab = 0
+	ui.pages.forge._rebuild_folio()
+	var demo_targets: Array = []
+	var jobs := ["knight", "ranger", "cleric", "mage", "rogue", "warden"]
+	var titles := ["重卫", "弓侍", "祈师", "术师", "暗忍", "统帅"]
+	for i in range(50):
+		demo_targets.append({
+			"id": "demo_%02d" % i,
+			"name": "%s%02d" % [titles[i % 6], i + 1],
+			"job": jobs[i % jobs.size()],
+			"level": 12 + (i % 38),
+			"gear": 6,
+			"team": 0 if i < 5 else (1 if i < 10 else -1),
+			"locked": i == 7,
+			"inscription_uid": 1 if i == 0 else 0,
+			"inscription_label": "铁壁铭Ⅰ" if i == 0 else ("穿云铭Ⅰ" if i == 3 else ""),
+		})
+	ui.pages.forge.anvil_table.set_equip_targets_preview(demo_targets)
+	ui.pages.forge.anvil_table.open_roster_book()
+	await _settle()
+	await _snap(ui.management_window, folder + "10_forge_inscriptions_50heroes_book.png")
+	ui.pages.forge.anvil_table.close_roster_book()
 
 	DirAccess.remove_absolute("user://preview_forge_workshop_isolated.json")
 	DirAccess.remove_absolute("user://preview_forge_workshop_prefs.cfg")

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b3c6x1kbuwpmk"
+path="res://.godot/imported/002.png-adc0976f24f1335c464812e7d1df96fa.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Sorcerer/ArcaneOrb/ArcaneOrb/002.png"
+dest_files=["res://.godot/imported/002.png-adc0976f24f1335c464812e7d1df96fa.res"]
+
+[params]
+
+process/fix_alpha_border=true

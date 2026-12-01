@@ -93,6 +93,8 @@ func prepare_role(visual: String) -> void:
 			variants[StringName(key)] = prepare_art(visual, record.actions[key])
 		_roles[visual] = variants
 
+const LAUNCH_DURATION := 0.22
+
 func prepare_art(visual: String, config: Dictionary) -> Dictionary:
 	var style: String = config.style
 	var recipe: Array = STYLES[style]
@@ -101,26 +103,47 @@ func prepare_art(visual: String, config: Dictionary) -> Dictionary:
 		sound = "arrow_hit"
 	if style in ["shell", "bomb", "meteor", "blast"]:
 		sound = "fireball_boom"
+	var default_rotate := style in ["arrow", "bolt", "spear", "talon", "blade", "anchor", "fire_lash", "needle", "lightning", "tracer", "frost", "flame", "meteor"]
+	var default_spin := 14.0 if style == "shuriken" else (7.5 if style in ["bomb", "poison", "gear_orb"] else 0.0)
+	var default_launch_rotate := style in ["arrow", "bolt", "spear", "shell", "tracer", "needle", "fire_lash", "lightning", "flame", "meteor"]
 	var art := {"style":style, "shape":recipe[0], "color":recipe[1], "sound":sound,
 		"contact":config.get("contact", "metal"), "emission":config.get("emission", ""),
 		"trail":config.get("trail", ""), "accent":float(config.get("accent", 1.0)),
 		"pigment":Color(config.get("pigment", recipe[1])),
-		"burns":style in ["shell", "bomb", "flame", "meteor", "fire_lash"]}
-	for phase in ["flight", "impact"]:
+		"burns":style in ["shell", "bomb", "flame", "meteor", "fire_lash"],
+		"muzzle":config.get("muzzle", []),
+		"rotate":bool(config.get("rotate", default_rotate)),
+		"spin":float(config.get("spin", default_spin)),
+		"upright_flip":bool(config.get("upright_flip", true)),
+		"launch_rotate":bool(config.get("launch_rotate", default_launch_rotate)),
+		"scale_bias":float(config.get("scale_bias", 1.0))}
+	for phase in ["launch", "flight", "impact"]:
 		if not config.has(phase):
 			continue
 		var ref := String(config[phase])
-		var id := visual + "/" + ref.get_slice(":", 0)
-		var frames: SpriteFrames = _library.frames(id)
-		if not frames:
+		if ref.is_empty():
 			continue
-		var action := StringName(ref.get_slice(":", 1)) if ":" in ref else StringName(_library.default_action(id))
-		if frames.has_animation(action):
-			art[phase] = {"frames":frames, "action":action, "bounds":_library.bounds(id, action)}
+		var id := visual
+		var action := &""
+		if ref.begins_with(":"):
+			action = StringName(ref.substr(1))
+		else:
+			id = visual + "/" + ref.get_slice(":", 0)
+			action = StringName(ref.get_slice(":", 1)) if ":" in ref else StringName(_library.default_action(id))
+		var frames: SpriteFrames = _library.frames(id)
+		if not frames or not frames.has_animation(action):
+			continue
+		var density := maxf(0.5, float(_library.pixel_density(id)))
+		art[phase] = {"frames":frames, "action":action, "bounds":_library.bounds(id, action), "density":density}
 	return art
 
+
+static func world_pixel_scale(cell_height: float) -> float:
+	return (cell_height * Specs.FIGURE_CELLS) / Specs.AUTHORED_BODY_RULER
+
+
 ## Canvas coordinates are local to the board for airborne/body effects, absolute for ground effects.
-static func draw_frame(canvas: CanvasItem, art: Dictionary, phase: String, center: Vector2, extent: float, angle: float, time: float, origin: Vector2, alpha := 1.0) -> bool:
+static func draw_frame(canvas: CanvasItem, art: Dictionary, phase: String, center: Vector2, extent: float, angle: float, time: float, origin: Vector2, alpha := 1.0, pixel_scale := 0.0, flip_x := false, flip_y := false) -> bool:
 	if not art.has(phase):
 		return false
 	var clip: Dictionary = art[phase]
@@ -129,33 +152,84 @@ static func draw_frame(canvas: CanvasItem, art: Dictionary, phase: String, cente
 		return false
 	var frames: SpriteFrames = clip.frames
 	var count := frames.get_frame_count(clip.action)
-	var index := mini(int(time * count), count-1) if phase == "impact" else int(time * frames.get_animation_speed(clip.action)) % count
+	if count <= 0:
+		return false
+	var index := mini(int(clampf(time, 0.0, 0.9999) * count), count - 1) if phase in ["impact", "launch"] else int(maxf(0.0, time) * maxf(1.0, frames.get_animation_speed(clip.action))) % count
 	var texture := frames.get_frame_texture(clip.action, index)
-	var scale := extent / maxf(bounds.size.x, bounds.size.y)
-	canvas.draw_set_transform(origin + center, angle, Vector2.ONE * scale)
-	canvas.draw_texture(texture, -bounds.get_center(), Color(1,1,1,alpha))
+	if texture == null:
+		return false
+	var scale := 1.0
+	if pixel_scale > 0.0:
+		scale = clampf((pixel_scale / maxf(0.5, float(clip.get("density", 1.0)))) * float(art.get("scale_bias", 1.0)), 0.5, 4.5)
+	else:
+		scale = extent / maxf(bounds.size.x, bounds.size.y)
+	var sx := -scale if flip_x else scale
+	var sy := -scale if flip_y else scale
+	canvas.draw_set_transform((origin + center).round(), angle, Vector2(sx, sy))
+	canvas.draw_texture(texture, -bounds.get_center(), Color(1, 1, 1, alpha))
 	canvas.draw_set_transform(origin)
 	return true
 
-static func draw_flight(canvas: CanvasItem, art: Dictionary, center: Vector2, dir: Vector2, cell: float, time: float, origin: Vector2, motion := true) -> void:
-	var r := clampf(cell * .09, 3.0, 8.0)
+
+static func draw_launch(canvas: CanvasItem, art: Dictionary, center: Vector2, dir: Vector2, cell: float, age: float, duration: float, origin: Vector2, motion := true, pixel_scale := 0.0) -> void:
+	if art.is_empty():
+		return
+	var t := clampf(age / maxf(0.01, duration), 0.0, 1.0)
+	var fade := 1.0 - smoothstep(0.28, 1.0, t)
+	if fade <= 0.01:
+		return
+	var unit_dir := dir.normalized() if not dir.is_zero_approx() else Vector2.RIGHT
+	var pscale := pixel_scale if pixel_scale > 0.0 else world_pixel_scale(cell)
+	var use_rot := bool(art.get("launch_rotate", true))
+	var rot := unit_dir.angle() if use_rot else 0.0
+	var flip_x := not use_rot and unit_dir.x < 0.0
+	var flip_y := use_rot and unit_dir.x < 0.0
+	if draw_frame(canvas, art, "launch", center, 0.0, rot, t, origin, fade, pscale, flip_x, flip_y):
+		return
+	var pigment: Color = art.get("pigment", art.get("color", Color("#f2d29b")))
+	var bright := Color(pigment.lightened(0.45), fade * 0.9)
+	var side := unit_dir.orthogonal()
+	var span := pscale * lerpf(4.0, 10.0, smoothstep(0.0, 0.55, t))
 	if motion:
-		_draw_trail(canvas, art, center, dir, r, time)
-	if draw_frame(canvas, art, "flight", center, r * 3.6, dir.angle(), time, origin):
+		for sign_v: float in [-1.0, 1.0]:
+			var ray: Vector2 = (unit_dir * 0.78 + side * sign_v * 0.62).normalized()
+			canvas.draw_line((center + ray * span * 0.25).round(), (center + ray * span).round(), bright, maxf(1.0, pscale * 0.85))
+	canvas.draw_rect(Rect2((center - Vector2.ONE * pscale).round(), Vector2.ONE * pscale * 2.0), Color("#fff4dc", fade * 0.85))
+
+
+static func draw_flight(canvas: CanvasItem, art: Dictionary, center: Vector2, dir: Vector2, cell: float, time: float, origin: Vector2, motion := true, pixel_scale := 0.0) -> void:
+	var r := clampf(cell * .09, 3.0, 8.0)
+	var pscale := pixel_scale if pixel_scale > 0.0 else world_pixel_scale(cell)
+	var unit_dir := dir.normalized() if not dir.is_zero_approx() else Vector2.RIGHT
+	if motion:
+		_draw_trail(canvas, art, center, unit_dir, r, time)
+	var spin := float(art.get("spin", 0.0))
+	var do_rotate := bool(art.get("rotate", true))
+	var angle := 0.0
+	var flip_x := false
+	var flip_y := false
+	if spin != 0.0:
+		angle = time * spin * (-1.0 if unit_dir.x < 0.0 else 1.0)
+	elif do_rotate:
+		angle = unit_dir.angle()
+		flip_y = unit_dir.x < 0.0 and bool(art.get("upright_flip", true))
+	else:
+		flip_x = unit_dir.x < 0.0
+	if draw_frame(canvas, art, "flight", center, r * 3.6, angle, time, origin, 1.0, pscale, flip_x, flip_y):
 		return
 	var c: Color = art.color
-	var side := dir.orthogonal()
-	var tip := center + dir * r
-	var tail := center - dir * r
+	var side := unit_dir.orthogonal()
+	var tip := center + unit_dir * r
+	var tail := center - unit_dir * r
 	match art.shape:
 		"arrow", "spear", "bolt":
-			canvas.draw_line(tail-dir*r, tip, c.darkened(.4), maxf(1.4,r*.40))
-			canvas.draw_colored_polygon(PackedVector2Array([tip+dir*r*.5,center+side*r*.45,center-side*r*.45]),c)
+			canvas.draw_line(tail-unit_dir*r, tip, c.darkened(.4), maxf(1.4,r*.40))
+			canvas.draw_colored_polygon(PackedVector2Array([tip+unit_dir*r*.5,center+side*r*.45,center-side*r*.45]),c)
 			if art.shape == "arrow":
 				for sign_x in [-1,1]:
-					canvas.draw_line(tail,tail-dir*r+side*r*.4*sign_x,c,1.5)
+					canvas.draw_line(tail,tail-unit_dir*r+side*r*.4*sign_x,c,1.5)
 		"tracer":
-			canvas.draw_line(tail-dir*r*.7, center, c.darkened(.4), 1.5)
+			canvas.draw_line(tail-unit_dir*r*.7, center, c.darkened(.4), 1.5)
 			canvas.draw_line(center,tip,c.lightened(.35),maxf(2.0,r*.55))
 		"trap":
 			# The jaws are folded for the toss. The authored jaws snap at ground contact.
@@ -164,13 +238,13 @@ static func draw_flight(canvas: CanvasItem, art: Dictionary, center: Vector2, di
 			canvas.draw_circle(tail, r * .32, c.lightened(.3))
 		"star":
 			canvas.draw_colored_polygon(PackedVector2Array([tip,center+side*r*.35,center+side*r,
-				center-dir*r*.35,tail,center-side*r*.35,center-side*r,center+dir*r*.35]), c)
+				center-unit_dir*r*.35,tail,center-side*r*.35,center-side*r,center+unit_dir*r*.35]), c)
 			canvas.draw_circle(center,r*.28,c.lightened(.65))
 		"blade", "shard":
-			canvas.draw_colored_polygon(PackedVector2Array([tip+dir*r,center+side*r*.7,tail,center-side*r*.35]),c)
+			canvas.draw_colored_polygon(PackedVector2Array([tip+unit_dir*r,center+side*r*.7,tail,center-side*r*.35]),c)
 			canvas.draw_line(tail,tip,c.lightened(.45),1.4)
 		"lash", "arc":
-			canvas.draw_polyline(PackedVector2Array([tail-dir*r,tail+side*r*.65,center-side*r*.4,tip]),c,maxf(1.5,r*.42))
+			canvas.draw_polyline(PackedVector2Array([tail-unit_dir*r,tail+side*r*.65,center-side*r*.4,tip]),c,maxf(1.5,r*.42))
 		"clock", "ring":
 			canvas.draw_arc(center,r,0,TAU,12,c,2.0)
 			if art.shape == "clock":
@@ -179,22 +253,24 @@ static func draw_flight(canvas: CanvasItem, art: Dictionary, center: Vector2, di
 				canvas.draw_arc(tail,r*.7,0,TAU,12,c.lightened(.25),1.0)
 		"bomb":
 			canvas.draw_circle(center,r,c.darkened(.55))
-			canvas.draw_line(center-side*r,center-side*r*1.6+dir*r*.5,c,2.0)
+			canvas.draw_line(center-side*r,center-side*r*1.6+unit_dir*r*.5,c,2.0)
 		"cloud":
-			for offset in [side*r*.45,-side*r*.4,-dir*r*.7]:
+			for offset in [side*r*.45,-side*r*.4,-unit_dir*r*.7]:
 				canvas.draw_circle(center+offset,r*.62,c)
 		_:
-			canvas.draw_colored_polygon(PackedVector2Array([tail-dir*r,center+side*r*.65,tip,center-side*r*.65]),c.darkened(.2))
+			canvas.draw_colored_polygon(PackedVector2Array([tail-unit_dir*r,center+side*r*.65,tip,center-side*r*.65]),c.darkened(.2))
 			canvas.draw_circle(center,r*.62,c.lightened(.25))
 
-static func draw_terminal(canvas: CanvasItem, art: Dictionary, point: Vector2, dir: Vector2, cell: float, time: float, origin: Vector2) -> void:
-	var radius := clampf(cell * .09, 3.0, 8.0)
-	var nose := 1.0 if art.shape == "tracer" else 1.5
+static func draw_terminal(canvas: CanvasItem, art: Dictionary, point: Vector2, dir: Vector2, cell: float, time: float, origin: Vector2, pixel_scale := 0.0) -> void:
+	var pscale := pixel_scale if pixel_scale > 0.0 else world_pixel_scale(cell)
+	var offset := clampf(cell * .09, 3.0, 8.0) * (1.0 if art.shape == "tracer" else 1.5)
 	if art.has("flight"):
-		var extent: Vector2 = art.flight.bounds.size
+		var clip: Dictionary = art.flight
+		var extent: Vector2 = clip.bounds.size
 		if extent.x > 0.0:
-			nose = 1.8 * extent.x / maxf(extent.x, extent.y)
-	draw_flight(canvas, art, point - dir * radius * nose, dir, cell, time, origin, false)
+			var scale := clampf((pscale / maxf(0.5, float(clip.get("density", 1.0)))) * float(art.get("scale_bias", 1.0)), 0.5, 4.5)
+			offset = extent.x * 0.42 * scale
+	draw_flight(canvas, art, point - dir * offset, dir, cell, time, origin, false, pscale)
 
 static func _draw_trail(canvas: CanvasItem, art: Dictionary, head: Vector2, dir: Vector2, radius: float, time: float) -> void:
 	var pigment: Color = art.get("pigment", art.color)
@@ -287,11 +363,14 @@ static func draw_breakup(canvas: CanvasItem, art: Dictionary, center: Vector2, d
 				var bed := point + ray.orthogonal() * span * .16
 				canvas.draw_line(bed, bed - ray * span * .44, Color(pigment, fade * .73), 1.5)
 
-static func draw_impact(canvas: CanvasItem, art: Dictionary, center: Vector2, reach: float, fade: float, motion: bool, origin: Vector2, direction := Vector2.RIGHT) -> void:
+static func draw_impact(canvas: CanvasItem, art: Dictionary, center: Vector2, reach: float, fade: float, motion: bool, origin: Vector2, direction := Vector2.RIGHT, pixel_scale := 0.0) -> void:
 	var age := 1.0 - fade
 	var c := Color(art.color, fade)
+	var pscale := pixel_scale if pixel_scale > 0.0 else world_pixel_scale(maxf(32.0, reach * 3.0))
 	if motion:
 		draw_breakup(canvas, art, center, direction, reach, fade)
-		if draw_frame(canvas, art, "impact", center, minf(82.0,reach*1.45), 0.0, age, origin, fade):
-			return
-	canvas.draw_rect(Rect2(center.round() - Vector2.ONE, Vector2(3, 2)), c.lightened(.25))
+	var flip_x: bool = direction.x < 0.0 and String(art.get("style", "")) in ["arrow", "bolt", "spear", "needle", "tracer", "water", "fire_lash"]
+	if draw_frame(canvas, art, "impact", center, minf(82.0, reach * 1.45), 0.0, age, origin, fade, pscale, flip_x, false):
+		return
+	var px := maxf(1.5, pscale)
+	canvas.draw_rect(Rect2((center - Vector2(px, px)).round(), Vector2(px * 2.0, px * 2.0)), c.lightened(.35))

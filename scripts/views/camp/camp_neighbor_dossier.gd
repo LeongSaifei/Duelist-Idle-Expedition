@@ -19,6 +19,7 @@ signal close_requested
 
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
 const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
 const Artifacts = preload("res://scripts/views/camp/camp_tea_artifacts.gd")
@@ -45,6 +46,9 @@ var _crest_char := GameText.npc_interactions("camp_neighbor_dossier.crest_char")
 var _bond_level := 0
 var _bond_frac := 0.0
 var _moment_key := ""
+var _festival_occ := ""
+var _last_snapshot: Dictionary = {}
+var _last_env: Dictionary = {}
 var _tea_rem := CampNpcs.TEA_SPIRIT_MAX
 var _tea_max := CampNpcs.TEA_SPIRIT_MAX
 var _beads_rect := Rect2()
@@ -62,9 +66,13 @@ var _footer_hint: Label
 var _beads_hit: Control
 
 var _artifact_tray: HBoxContainer
+var _festival_btn: ArtifactBtn
 var _greet_btn: ArtifactBtn
 var _play_btn: ArtifactBtn
 var _gift_btn: ArtifactBtn
+var _bag_gift_btn: ArtifactBtn
+var _bag_gift_popup: PopupMenu
+var _stroll_btn: ArtifactBtn
 var _favor_btn: ArtifactBtn
 var _moment_btn: ArtifactBtn
 var _toast_btn: ArtifactBtn
@@ -72,6 +80,9 @@ var _lesson_btn: ArtifactBtn
 var _rumor_btn: ArtifactBtn
 var _charm_btn: ArtifactBtn
 var _keepsake_btn: ArtifactBtn
+var _date_btn: ArtifactBtn
+var _marry_btn: ArtifactBtn
+var _spouse_gift_btn: ArtifactBtn
 var _codex_btn: ArtifactBtn
 var _hover_overlay: Control
 
@@ -194,6 +205,8 @@ func _ready() -> void:
 	# Quiet bottom warmth stamp on the washi calling card
 	_footer_hint = Label.new()
 	_footer_hint.name = "FooterHint"
+	_footer_hint.clip_text = true
+	_footer_hint.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	Typography.apply(_footer_hint, &"caption")
 	_footer_hint.add_theme_font_size_override("font_size", 10)
 	_footer_hint.add_theme_color_override("font_color", Color("85725c"))
@@ -220,6 +233,14 @@ func _ready() -> void:
 	_artifact_tray.add_theme_constant_override("separation", 8)
 	add_child(_artifact_tray)
 
+	_festival_btn = _make_artifact_slot("FestivalAction", Vector2(76, 108))
+	_festival_btn.pressed.connect(func():
+		if not current_id.is_empty() and not _festival_occ.is_empty():
+			_festival_btn.trigger_pulse()
+			interact_requested.emit(current_id, "festival:" + _festival_occ))
+	_festival_btn.hide()
+	_artifact_tray.add_child(_festival_btn)
+
 	_greet_btn = _make_artifact_slot("GreetAction", Vector2(78, 108))
 	_greet_btn.pressed.connect(func():
 		if not current_id.is_empty():
@@ -241,6 +262,24 @@ func _ready() -> void:
 			_gift_btn.trigger_pulse()
 			interact_requested.emit(current_id, "gift"))
 	_artifact_tray.add_child(_gift_btn)
+
+	_bag_gift_btn = _make_artifact_slot("BagGiftAction", Vector2(74, 108))
+	_bag_gift_btn.pressed.connect(_open_bag_gift_menu)
+	_bag_gift_btn.hide()
+	_artifact_tray.add_child(_bag_gift_btn)
+
+	_bag_gift_popup = PopupMenu.new()
+	_bag_gift_popup.name = "TeaTableBagGiftMenu"
+	_bag_gift_popup.id_pressed.connect(_on_bag_gift_selected)
+	add_child(_bag_gift_popup)
+
+	_stroll_btn = _make_artifact_slot("StrollAction", Vector2(74, 108))
+	_stroll_btn.pressed.connect(func():
+		if not current_id.is_empty():
+			_stroll_btn.trigger_pulse()
+			interact_requested.emit(current_id, "stroll"))
+	_stroll_btn.hide()
+	_artifact_tray.add_child(_stroll_btn)
 
 	_favor_btn = _make_artifact_slot("FavorAction", Vector2(76, 108))
 	_favor_btn.pressed.connect(func():
@@ -298,6 +337,30 @@ func _ready() -> void:
 	_keepsake_btn.hide()
 	_artifact_tray.add_child(_keepsake_btn)
 
+	_date_btn = _make_artifact_slot("DateAction", Vector2(78, 108))
+	_date_btn.pressed.connect(func():
+		if not current_id.is_empty():
+			_date_btn.trigger_pulse()
+			interact_requested.emit(current_id, "date_open"))
+	_date_btn.hide()
+	_artifact_tray.add_child(_date_btn)
+
+	_marry_btn = _make_artifact_slot("MarryAction", Vector2(82, 108))
+	_marry_btn.pressed.connect(func():
+		if not current_id.is_empty():
+			_marry_btn.trigger_pulse()
+			interact_requested.emit(current_id, "marry"))
+	_marry_btn.hide()
+	_artifact_tray.add_child(_marry_btn)
+
+	_spouse_gift_btn = _make_artifact_slot("SpouseGiftAction", Vector2(82, 108))
+	_spouse_gift_btn.pressed.connect(func():
+		if not current_id.is_empty():
+			_spouse_gift_btn.trigger_pulse()
+			interact_requested.emit(current_id, "spouse_gift"))
+	_spouse_gift_btn.hide()
+	_artifact_tray.add_child(_spouse_gift_btn)
+
 	# 4. Tea-Spirit 6 celadon beads hover hotspot inlaid along the top-right walnut rim (no redundant × close pin!)
 	_beads_hit = Control.new()
 	_beads_hit.name = "TeaSpiritBeads"
@@ -336,7 +399,7 @@ func _make_artifact_slot(node_name: String, min_sz: Vector2) -> ArtifactBtn:
 
 
 func _all_tray_buttons() -> Array[ArtifactBtn]:
-	return [_greet_btn, _play_btn, _gift_btn, _favor_btn, _moment_btn, _toast_btn, _lesson_btn, _rumor_btn, _charm_btn, _keepsake_btn]
+	return [_festival_btn, _greet_btn, _play_btn, _gift_btn, _bag_gift_btn, _stroll_btn, _favor_btn, _moment_btn, _toast_btn, _lesson_btn, _rumor_btn, _charm_btn, _keepsake_btn, _date_btn, _marry_btn, _spouse_gift_btn]
 
 
 func _layout_table_zones() -> void:
@@ -347,10 +410,17 @@ func _layout_table_zones() -> void:
 		for b in _all_tray_buttons():
 			if b != null and b.visible:
 				vis_count += 1
-		var sep := 24 if vis_count <= 3 else (14 if vis_count == 4 else (8 if vis_count == 5 else 4))
+		var sep := 22 if vis_count <= 3 else (12 if vis_count == 4 else (7 if vis_count == 5 else (4 if vis_count == 6 else 2)))
+		var avail_w := maxf(220.0, size.x - 366.0)
+		var slot_w := clampf(floorf((avail_w - float(maxi(0, vis_count - 1)) * float(sep)) / float(maxi(1, vis_count))), 52.0, 80.0)
+		var pscale := 1.75 if vis_count <= 6 else (1.55 if vis_count == 7 else 1.40)
+		for b in _all_tray_buttons():
+			if b != null:
+				b.custom_minimum_size = Vector2(slot_w, 108.0)
+				b.pixel_scale = pscale
 		_artifact_tray.add_theme_constant_override("separation", sep)
 		_artifact_tray.position = Vector2(342.0, 28.0)
-		_artifact_tray.size = Vector2(maxf(200.0, size.x - 366.0), 110.0)
+		_artifact_tray.size = Vector2(avail_w, 110.0)
 	if is_instance_valid(_table_bg):
 		_table_bg.queue_redraw()
 
@@ -389,6 +459,8 @@ func _costs_affordable(costs: Array) -> bool:
 
 func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_daylight := Vector3.ZERO) -> void:
 	current_id = npc_id
+	_last_snapshot = full_snapshot
+	_last_env = env.duplicate()
 	var data: Dictionary = full_snapshot.get("camp_npcs", {})
 	var by_id: Dictionary = data.get("by_id", {})
 	var info: Dictionary = by_id.get(npc_id, {})
@@ -414,9 +486,10 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 	_bond_rank_sub.hide()
 	_seals_canvas.queue_redraw()
 
-	# Hide optional extra slots before curating
-	for b in [_favor_btn, _moment_btn, _toast_btn, _lesson_btn, _rumor_btn, _charm_btn, _keepsake_btn]:
+	# Hide optional extra slots before curating (including festival/stroll/bag_gift/romance/marriage/spouse buttons!)
+	for b in [_festival_btn, _bag_gift_btn, _stroll_btn, _favor_btn, _moment_btn, _toast_btn, _lesson_btn, _rumor_btn, _charm_btn, _keepsake_btn, _date_btn, _marry_btn, _spouse_gift_btn]:
 		b.hide()
+	_festival_occ = ""
 
 	var sched := CampNpcs.current_schedule_for(npc_id, env, new_daylight)
 	var asleep := bool(sched.get("sleeping", false)) and not bool(info.get("woken_today", false))
@@ -472,13 +545,43 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 				"wish" if wish_pending else "normal", UIIcons.texture_at(wish_icon_key, 18), gift_costs, "", gift_ui.get("reward_amounts", {})
 			)
 
-		# 4. Curated 2 Extra Verbs on the Lacquer Tea Table (reserving slots for keepsake_box & omamori_charm!)
+		# 0. Dedicated Festival-Exclusive Interaction Button (ALWAYS visible during any of the 12 festivals, 0 Tea Spirit!)
+		_festival_occ = CampNpcs.active_festival_id(env, full_snapshot)
+		if not _festival_occ.is_empty():
+			var fspec_occ := CampNpcs.Festivals.festival_spec(_festival_occ)
+			var f_done := bool(info.get("festival_done_today", false))
+			var fui_occ := CampNpcs.action_plain_ui(npc_id, "festival", full_snapshot, "veranda", env)
+			var fpal := "%s|%s" % [String(fspec_occ.get("accent", "d94e34")), String(fspec_occ.get("trim", "fae088"))]
+			_festival_btn.show()
+			if f_done:
+				_festival_btn.disabled = true
+				_festival_btn.configure_artifact("festival_lantern", String(fui_occ.caption), "", MUTED, String(fui_occ.detail), "disabled", null, [])
+			else:
+				_festival_btn.disabled = false
+				_festival_btn.configure_artifact("festival_lantern", String(fui_occ.caption), "", GOLD_HI, String(fui_occ.detail), fpal, null, [], "", fui_occ.get("reward_amounts", {}))
+
+		# 3b. Bag Gift / Trinket / Festival Gift Shortcut directly on Tea Table!
+		var owned_gifts := _owned_bag_gifts()
+		if not owned_gifts.is_empty():
+			_bag_gift_btn.show()
+			_bag_gift_btn.disabled = false
+			var best_ico: Texture2D = UIIcons.item_at(String((owned_gifts[0] as Dictionary).get("icon_id", "uji_tea_box")), 18)
+			var bgui := CampNpcs.action_plain_ui(npc_id, "bag_gift", full_snapshot, "veranda", env)
+			_bag_gift_btn.configure_artifact("furoshiki_bundle", String(bgui.caption), "", GOLD_HI, String(bgui.detail), "wish", best_ico, [])
+
+		# 4. Curated Extra Verbs on the Lacquer Tea Table (richer daily options without displacing festival / keepsake / romance!)
 		var can_claim_keepsake := bool(info.get("keepsake_claimable", false))
-		var can_offer_charm := _bond_level >= CampNpcs.CHARM_BOND_LEVEL and not bool(data.get("charm_claimed_today", false))
-		var reserved := (1 if can_claim_keepsake else 0) + (1 if can_offer_charm else 0)
-		var max_ex := maxi(0, 2 - reserved)
+		var is_spouse_now := bool(info.get("is_spouse", false))
+		var can_marry_now := bool(info.get("can_marry", false))
+		var rom_unlocked := bool(info.get("romance_unlocked", false))
+		var can_offer_charm := (not can_marry_now) and _bond_level >= CampNpcs.CHARM_BOND_LEVEL and not bool(data.get("charm_claimed_today", false))
+		var reserved := (1 if can_claim_keepsake else 0) + (1 if can_offer_charm else 0) + (1 if (can_marry_now or is_spouse_now or rom_unlocked) else 0)
+		var max_ex := 1 if (not _festival_occ.is_empty() and reserved >= 2) else maxi(1, 3 - reserved)
 		var has_favor := bool(info.get("has_favor", false))
 		var moment := CampNpcs.active_moment_for(npc_id, env)
+		# Avoid duplicating an occasion moment when the dedicated Festival Lantern button is already active!
+		if not _festival_occ.is_empty() and String(moment.get("key", "")).begins_with("occasion:"):
+			moment = {}
 		var has_moment := not moment.is_empty()
 		_moment_key = String(moment.get("key", "")) if has_moment else ""
 		var extras: Array[String] = []
@@ -491,6 +594,29 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 			var kui := CampNpcs.action_plain_ui(npc_id, "keepsake", full_snapshot, "veranda", env)
 			_keepsake_btn.configure_artifact("keepsake_box", String(kui.caption), "", GOLD_HI, String(kui.detail), "normal", null, [], String(kui.get("reward", "")))
 
+		if can_marry_now:
+			_marry_btn.show()
+			_marry_btn.disabled = false
+			var mry_ui := CampNpcs.action_plain_ui(npc_id, "marry", full_snapshot, "veranda", env)
+			_marry_btn.configure_artifact("red_knot", String(mry_ui.caption), "", SEAL_HI, String(mry_ui.detail), "normal", null, [])
+		elif is_spouse_now:
+			var sg_ready := bool(info.get("spouse_gift_ready", false))
+			var sg_ui := CampNpcs.action_plain_ui(npc_id, "spouse_gift", full_snapshot, "veranda", env)
+			_spouse_gift_btn.show()
+			_spouse_gift_btn.disabled = not sg_ready
+			_spouse_gift_btn.configure_artifact("spouse_box", String(sg_ui.caption), "", GOLD_HI if sg_ready else MUTED, String(sg_ui.detail), "normal" if sg_ready else "disabled", null, [])
+		elif rom_unlocked:
+			var d_done := bool(info.get("date_done_today", false))
+			var d_costs := CampNpcs.action_cost_items(npc_id, "date", full_snapshot)
+			var dui := CampNpcs.action_plain_ui(npc_id, "date", full_snapshot, "veranda", env)
+			_date_btn.show()
+			if d_done:
+				_date_btn.disabled = true
+				_date_btn.configure_artifact("romance_fan", String(dui.caption), "", MUTED, String(dui.detail), "disabled", null, [])
+			else:
+				_date_btn.disabled = not _costs_affordable(d_costs)
+				_date_btn.configure_artifact("romance_fan", String(dui.caption), "", Color("f598a4"), String(dui.detail), "normal", null, d_costs)
+
 		if can_offer_charm:
 			var cspec := CampNpcs.charm_spec_of(npc_id)
 			var ccosts := CampNpcs.action_cost_items(npc_id, "charm", full_snapshot)
@@ -502,6 +628,17 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 
 		for ev_name in extras:
 			match ev_name:
+				"stroll":
+					_stroll_btn.show()
+					var st_done := bool(info.get("stroll_done_today", false))
+					var st_costs := CampNpcs.action_cost_items(npc_id, "stroll", full_snapshot)
+					var st_ui := CampNpcs.action_plain_ui(npc_id, "stroll", full_snapshot, "veranda", env)
+					if st_done:
+						_stroll_btn.disabled = true
+						_stroll_btn.configure_artifact("stroll_parasol", String(st_ui.caption), "", MUTED, String(st_ui.detail), "disabled", null, [])
+					else:
+						_stroll_btn.disabled = not _costs_affordable(st_costs)
+						_stroll_btn.configure_artifact("stroll_parasol", String(st_ui.caption), "", BAMBOO_HI, String(st_ui.detail), "normal", null, st_costs, "", st_ui.get("reward_amounts", {}))
 				"favor":
 					_favor_btn.show()
 					var favor_done := bool(info.get("favor_done_today", false))
@@ -559,14 +696,56 @@ func present_neighbor(full_snapshot: Dictionary, npc_id: String, env := {}, new_
 						_rumor_btn.disabled = not _costs_affordable(rcosts)
 						_rumor_btn.configure_artifact("rumor_fan", String(rui.caption), "", GOLD_HI, String(rui.detail), "normal", null, rcosts)
 
-	# Quiet single-line whereabouts stamp on the calling card (no verbose multi-line tooltip essay!)
+	# Quiet single-line whereabouts + romance/spouse stamp on the calling card (fits cleanly inside 216px)
 	var v_lbl := String(sched.get("venue_label", CampNpcs.venue_label("veranda")))
 	var v_act := String(sched.get("activity", GameText.npc_interactions("camp_npcs.current_schedule_for.activity")))
-	UI.set_copy(_footer_hint, (GameText.npc_interactions("camp_neighbor_dossier.present_neighbor.footer_hint_text") % v_lbl) if asleep else (GameText.npc_interactions("camp_neighbor_dossier.present_neighbor.footer_hint_text_2") % [v_lbl, v_act]))
+	var footer_text := (GameText.npc_interactions("camp_neighbor_dossier.present_neighbor.footer_hint_text") % v_lbl) if asleep else (GameText.npc_interactions("camp_neighbor_dossier.present_neighbor.footer_hint_text_2") % [v_lbl, v_act])
+	if bool(info.get("is_spouse", false)):
+		footer_text = CopyFormat.meta("★伴侣", footer_text)
+	elif bool(info.get("romance_unlocked", false)):
+		footer_text = CopyFormat.join_meta(["心动 %d" % int(info.get("romance", 0)), String(info.get("romance_title", "微澜")), v_lbl])
+	UI.set_copy(_footer_hint, footer_text)
 
 	_layout_table_zones()
 	if is_instance_valid(_hover_overlay):
 		_hover_overlay.queue_redraw()
+
+
+func _owned_bag_gifts() -> Array[Dictionary]:
+	return CampNpcs.owned_bag_gifts(_last_snapshot, current_id, _last_env)
+
+
+func _open_bag_gift_menu() -> void:
+	if _bag_gift_popup == null or _bag_gift_btn == null or current_id.is_empty():
+		return
+	var gifts := _owned_bag_gifts()
+	if gifts.is_empty():
+		return
+	_bag_gift_popup.clear()
+	for i in gifts.size():
+		var g: Dictionary = gifts[i]
+		var gid := String(g.id)
+		_bag_gift_popup.add_icon_item(
+			UIIcons.item_at(String(g.get("icon_id", gid)), 24),
+			Typography.native_item_copy(String(g.get("menu_label", String(g.name)))),
+			i
+		)
+		_bag_gift_popup.set_item_metadata(i, gid)
+	var r := _bag_gift_btn.get_global_rect()
+	_bag_gift_popup.position = Vector2i(int(r.position.x), int(r.position.y - maxi(72, mini(10, gifts.size()) * 28 + 16)))
+	_bag_gift_popup.popup()
+
+
+func _on_bag_gift_selected(id: int) -> void:
+	if _bag_gift_popup == null or current_id.is_empty():
+		return
+	var idx := _bag_gift_popup.get_item_index(id)
+	if idx < 0:
+		return
+	var gid := String(_bag_gift_popup.get_item_metadata(idx))
+	if not gid.is_empty():
+		_bag_gift_btn.trigger_pulse()
+		interact_requested.emit(current_id, "bag_gift:" + gid)
 
 
 func _can_afford(snap: Dictionary, cost: Dictionary) -> bool:

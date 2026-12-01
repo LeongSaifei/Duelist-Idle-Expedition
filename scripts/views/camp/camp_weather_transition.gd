@@ -100,6 +100,9 @@ func _advance_surfaces(second: int) -> void:
 		wetness -= minf(wetness, minf(total - rain_goal, heat / (DRY_SECONDS - 8.0)))
 	wetness = minf(1.0 - ice, wetness + melted.dot(Vector2(0.12, 0.56)))
 	var frozen := minf(wetness, cold / 180.0) - minf(ice, heat / 35.0)
+	if target == 20:
+		# Freezing rain (冻雨) rapidly glazes wet surfaces into translucent ice even near 0 °C.
+		frozen = maxf(frozen, minf(wetness, 1.0 / 32.0))
 	ice += frozen
 	wetness -= frozen
 	var frost_goal := _frost_goal(t)
@@ -135,6 +138,10 @@ func settle(weather: int, amounts := Vector2(-1, -1), now := -1.0) -> void:
 			crust = 1.0 if snow_depth.y > 0.0 else 0.0
 			if frost <= 0.0 and target_rates == Vector2.ZERO:
 				frost = clampf((1.0 - temp) / 4.5, 0.0, 0.55)
+		elif target == 20:
+			ice = maxf(ice, wetness * 0.72)
+			wetness = maxf(0.0, wetness - ice)
+			crust = maxf(crust, 0.85)
 	active = false
 
 func change_to(weather: int, now: float, amounts := Vector2(-1, -1)) -> void:

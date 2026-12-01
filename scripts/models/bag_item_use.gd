@@ -7,8 +7,11 @@ const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
 const Codex = preload("res://scripts/models/codex.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const Recruitment = preload("res://scripts/models/recruitment.gd")
+const Rewards = preload("res://scripts/models/reward_pipeline.gd")
 const Data = preload("res://scripts/models/game_data.gd")
 const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
+const NeighborInteraction = preload("res://scripts/models/neighbor_interaction.gd")
+const Glossary = preload("res://scripts/contracts/glossary.gd")
 
 
 static var CHARGE_EFFECTS := {
@@ -56,9 +59,14 @@ static var _handlers := {
 	"gift": {"run": _gift_npc, "gate": _gate_gift},
 	"hearth": {"run": _seasonal_hearth},
 	"weather": {"run": _run_weather},
+	"weather_hearth": {"run": _weather_hearth},
+	"weather_stargaze": {"run": _weather_stargaze},
+	"weather_talisman": {"run": _weather_talisman},
 	"recruit": {"run": _run_recruit, "gate": _gate_recruit},
 	"charge": {"run": _run_charge, "gate": _gate_charge},
 	"display": {"gate": _gate_display},
+	"trinket": {"run": _regift_trinket, "gate": _gate_gift},
+	"propose": {"run": _propose_npc, "gate": _gate_propose},
 }
 
 
@@ -98,6 +106,16 @@ static func _gate_gift(model: RefCounted, _entry: Dictionary, target: String) ->
 		return {"code": &"bag_shop.neighbor_required"}
 	if not CampNpcs.is_unlocked(target, int(model.state.camp)):
 		return {"code": &"bag_shop.neighbor_level", "args": [int(npc.unlock_camp)]}
+	return {}
+
+
+static func _gate_propose(model: RefCounted, _entry: Dictionary, target: String) -> Dictionary:
+	var base := _gate_gift(model, _entry, target)
+	if not base.is_empty():
+		return base
+	var gate := CampNpcs.Romance.can_marry(model.state, target)
+	if not bool(gate.ok):
+		return {"code": gate.get("code", &"npc.marry_romance")}
 	return {}
 
 
@@ -194,7 +212,8 @@ static func _camp_harvest(model: RefCounted, def: Dictionary, _target: String) -
 	var periods := int(floor(seconds / Data.CAMP_PERIOD))
 	var camp := maxi(1, int(state.camp))
 	var keepsake_bonuses := CampNpcs.Keepsakes.total_bonuses(state)
-	var curio_bonuses: Dictionary = BagShop.curio_display_bonuses(state).bonuses
+	var cal_ctx := BagShop.CalendarModel.context_of(model)
+	var curio_bonuses: Dictionary = BagShop.curio_display_bonuses(state, cal_ctx).bonuses
 	var harvest_multiplier := 1.0 + float(keepsake_bonuses.get("sandglass_bonus", 0.0)) + float(curio_bonuses.get("sandglass_bonus", 0.0))
 	var blessing := (CampNpcs.bond_blessing_mult(state) + float(keepsake_bonuses.get("camp_prod", 0.0)) + float(curio_bonuses.get("camp_prod", 0.0))) * harvest_multiplier
 	var gold_gain := int(round(float(periods * Data.camp_gold(camp)) * blessing))
@@ -255,24 +274,94 @@ static func _gift_npc(model: RefCounted, def: Dictionary, target: String) -> Dic
 	row["met"] = true
 	var gain := int(def.get("bond_gain", 30))
 	var in_season_gift := false
+	var in_weather_gift := false
+	var w_bonus_key := String(def.get("weather_bonus", ""))
+	var cal_ctx := BagShop.CalendarModel.context_of(model)
 	if int(def.get("artisan_bond_gain", 0)) > 0 and BagShop.is_artisan_npc(target):
 		gain = int(def.artisan_bond_gain)
+	elif not w_bonus_key.is_empty() and int(def.get("weather_bond_gain", 0)) > 0 and BagShop.CalendarModel.weather_resonance_matched(cal_ctx, w_bonus_key):
+		gain = int(def.weather_bond_gain)
+		in_weather_gift = true
 	elif int(def.get("season", -1)) >= 0 and int(def.get("season", -1)) == BagShop.current_season_for_state(state) and int(def.get("season_bond_gain", 0)) > 0:
 		gain = int(def.season_bond_gain)
 		in_season_gift = true
-	var b_mult := 1.0 + float(CampNpcs.Keepsakes.total_bonuses(state).get("bond_gain", 0.0)) + float((BagShop.curio_display_bonuses(state).bonuses as Dictionary).get("bond_gain", 0.0))
+	var b_mult := 1.0 + float(CampNpcs.Keepsakes.total_bonuses(state).get("bond_gain", 0.0)) + float((BagShop.curio_display_bonuses(state, cal_ctx).bonuses as Dictionary).get("bond_gain", 0.0))
 	if b_mult > 1.001:
 		gain = int(round(float(gain) * b_mult))
 	var before_lv := CampNpcs.bond_level_for(int(row.get("bond", 0)))
 	row["bond"] = mini(9999, int(row.get("bond", 0)) + gain)
 	row["gifts"] = int(row.get("gifts", 0)) + 1
+	if CampNpcs.Romance.is_romanceable(target) and before_lv >= CampNpcs.Romance.UNLOCK_BOND_LEVEL:
+		var rom_add := 7 if in_season_gift else 4
+		row["romance"] = clampi(int(row.get("romance", 0)) + rom_add, 0, CampNpcs.Romance.MAX_ROMANCE)
 	CampNpcs.ensure_state(state).entries[target] = row
 	var after_lv := CampNpcs.bond_level_for(int(row.bond))
 	Codex.sync_from_progress(state)
 	var ks_hint: String = CopyCatalog.FEEDBACK["gift_can_claim_keepsake"] if (after_lv >= CampNpcs.Keepsakes.REQUIRED_BOND_LEVEL and CampNpcs.Keepsakes.can_claim_for(state, target, after_lv)) else ""
-	var lv_note := (GameText.interface("bag_item_use.gift_npc.lv_note") % [after_lv, CampNpcs.bond_title(after_lv), ks_hint]) if after_lv > before_lv else (GameText.interface("bag_item_use.gift_npc.lv_note_2") if in_season_gift else "")
+	var extra_note := GameText.interface("bag_item_use.gift_npc.weather_rain") if in_weather_gift else (GameText.interface("bag_item_use.gift_npc.lv_note_2") if in_season_gift else "")
+	var lv_note := (GameText.interface("bag_item_use.gift_npc.lv_note") % [after_lv, CampNpcs.bond_title(after_lv), ks_hint]) if after_lv > before_lv else extra_note
 	var note: String = CopyCatalog.FEEDBACK["gift_sent_fmt"] % [String(def.name), String(npc.name), lv_note]
 	return {"ok": true, "note": note}
+
+
+static func _regift_trinket(model: RefCounted, def: Dictionary, target: String) -> Dictionary:
+	var state: Dictionary = model.state
+	var item_id := String(def.id)
+	var active_occ := String(model._camp_hub_context().get("occasion_id", ""))
+	var eval := CampNpcs.Trinkets.evaluate_regift(state, item_id, target, active_occ)
+	if not bool(eval.get("ok", false)):
+		return {"ok": false}
+	BagShop.remove_item(state, item_id, 1)
+	var row := CampNpcs.entry_row(state, target)
+	var before_lv := CampNpcs.bond_level_for(int(row.get("bond", 0)))
+	var b_mult := 1.0 + float(CampNpcs.Keepsakes.total_bonuses(state).get("bond_gain", 0.0)) + float((BagShop.curio_display_bonuses(state).bonuses as Dictionary).get("bond_gain", 0.0))
+	var gain := int(round(float(int(eval.bond_gain)) * b_mult))
+	var rom_gain := int(eval.get("romance_gain", 0))
+	row["met"] = true
+	row["bond"] = mini(9999, int(row.get("bond", 0)) + gain)
+	row["gifts"] = int(row.get("gifts", 0)) + 1
+	if rom_gain > 0 and CampNpcs.Romance.is_romanceable(target):
+		row["romance"] = clampi(int(row.get("romance", 0)) + rom_gain, 0, CampNpcs.Romance.MAX_ROMANCE)
+	CampNpcs.ensure_state(state).entries[target] = row
+	Codex.sync_from_progress(state)
+	var npc := CampNpcs.npc_of(target)
+	var after_lv := CampNpcs.bond_level_for(int(row.bond))
+	var rel := String(eval.relation)
+	var warmth_tag := "礼轻情重"
+	match rel:
+		"festival_match":
+			warmth_tag = "佳节同庆"
+		"festival_regular":
+			warmth_tag = "应景雅意"
+		"fav":
+			warmth_tag = "正合心意"
+		"return":
+			warmth_tag = "物归原主"
+	var extras: Array[String] = [warmth_tag]
+	if rom_gain > 0:
+		extras.append("心生欢喜")
+	if after_lv > before_lv:
+		extras.append("升至%s" % CopyFormat.quote(CampNpcs.bond_title(after_lv)))
+	var note := "将%s转赠予%s（%s）：%s" % [CopyFormat.quote(String(def.name)), String(npc.get("name", target)), CopyFormat.join_meta(extras), String(eval.line)]
+	return {
+		"ok": true,
+		"note": note,
+		"npc_id": target,
+		"relation": rel,
+		"reaction_line": String(eval.line),
+		"bond_gain": gain,
+		"romance_gain": rom_gain,
+	}
+
+
+static func _propose_npc(model: RefCounted, _def: Dictionary, target: String) -> Dictionary:
+	var res := NeighborInteraction.apply(model, target, "marry")
+	if not bool(res.get("ok", false)):
+		return {"ok": false}
+	var npc := CampNpcs.npc_of(target)
+	var knot_name := String(Glossary.ITEMS.get("red_string_knot", "同心红线结"))
+	res["note"] = "向%s献上%s，举办营地祝言结为伴侣！" % [String(npc.get("name", target)), CopyFormat.quote(knot_name)]
+	return res
 
 
 static func _seasonal_hearth(model: RefCounted, def: Dictionary, _target: String) -> Dictionary:
@@ -298,9 +387,31 @@ static func _seasonal_hearth(model: RefCounted, def: Dictionary, _target: String
 	return {"ok": true, "note": note}
 
 
+static func _grant_weather_yield(model: RefCounted, weather_tag: String, tier: int, batch: int, ledger_note: String) -> Dictionary:
+	var state: Dictionary = model.state
+	var spec := BagShop.weather_pray_yield(maxi(1, int(state.camp)), weather_tag, tier)
+	var g_add := int(spec.gold) * batch
+	var w_add := int(spec.wood) * batch
+	var w_label := GameText.interface("bag_item_use.weather_pray.w_label_2") if String(spec.kind) == "rain" else (GameText.interface("bag_item_use.weather_pray.w_label_3") if String(spec.kind) == "snow" else GameText.interface("bag_item_use.weather_pray.w_label_4"))
+	state.gold = int(state.gold) + g_add
+	if w_add > 0:
+		state.wood = int(state.wood) + w_add
+	var grant_parts: Array[String] = [GameText.interface("bag_item_use.weather_pray") % g_add]
+	if w_add > 0:
+		grant_parts.append(GameText.interface("bag_item_use.weather_pray_2") % w_add)
+	var mats: Dictionary = spec.mats
+	for mk in mats:
+		var ma := int(mats[mk]) * batch
+		model._add_material(String(mk), ma)
+		grant_parts.append("%s +%d" % [Data.material_name(String(mk)), ma])
+	model._ledger("in", "camp", g_add, w_add, ledger_note % w_label if ledger_note.contains("%s") else ledger_note)
+	return {"w_label": w_label, "grant_text": CopyFormat.join_meta(grant_parts)}
+
+
 static func _weather_pray(model: RefCounted, item_id: String, target: String) -> Dictionary:
 	var state: Dictionary = model.state
-	var weather_tag := "sunny"
+	var cal_ctx := BagShop.CalendarModel.context_of(model)
+	var weather_tag := String(cal_ctx.get("weather_category", "sunny"))
 	var batch := 1
 	var have_w := BagShop.item_qty(state, item_id)
 	if target.is_valid_int():
@@ -312,33 +423,83 @@ static func _weather_pray(model: RefCounted, item_id: String, target: String) ->
 	elif not target.is_empty():
 		weather_tag = target.strip_edges().to_lower()
 	BagShop.remove_item(state, item_id, batch)
-	var g_add := 0
-	var w_add := 0
-	var mat_grants := {}
-	var w_label := GameText.interface("bag_item_use.weather_pray.w_label")
-	if weather_tag in ["rain", "storm", "drizzle", "typhoon", "shower", "plum_rain"]:
-		w_label = GameText.interface("bag_item_use.weather_pray.w_label_2")
-		g_add = 14 * batch
-		mat_grants = {"iron": 2 * batch, "ash": 2 * batch}
-	elif weather_tag in ["snow", "fog", "frost", "blizzard", "sleet", "cold_snap", "mist"]:
-		w_label = GameText.interface("bag_item_use.weather_pray.w_label_3")
-		g_add = 16 * batch
-		mat_grants = {"dust": 2 * batch, "amber": 2 * batch}
-	else:
-		w_label = GameText.interface("bag_item_use.weather_pray.w_label_4")
-		g_add = 14 * batch
-		w_add = 16 * batch
-		mat_grants = {"hide": 2 * batch}
-	state.gold = int(state.gold) + g_add
-	if w_add > 0:
-		state.wood = int(state.wood) + w_add
-	var grant_parts: Array[String] = [GameText.interface("bag_item_use.weather_pray") % g_add]
-	if w_add > 0:
-		grant_parts.append(GameText.interface("bag_item_use.weather_pray_2") % w_add)
-	for mk in mat_grants:
-		var ma := int(mat_grants[mk])
-		model._add_material(String(mk), ma)
-		grant_parts.append("%s +%d" % [Data.material_name(String(mk)), ma])
-	model._ledger("in", "camp", g_add, w_add, GameText.interface("bag_item_use.weather_pray_3") % [batch, w_label])
-	var note := GameText.interface("bag_item_use.weather_pray.note") % [batch, w_label, CopyFormat.join_meta(grant_parts)]
+	var granted := _grant_weather_yield(model, weather_tag, 1, batch, GameText.interface("bag_item_use.weather_pray_3") % [batch, "%s"])
+	var w_label := String(granted.w_label)
+	var note := GameText.interface("bag_item_use.weather_pray.note") % [batch, w_label, String(granted.grant_text)]
 	return {"ok": true, "used": batch, "note": note, "weather_label": w_label}
+
+
+static func _weather_hearth(model: RefCounted, def: Dictionary, _target: String) -> Dictionary:
+	var state: Dictionary = model.state
+	BagShop.remove_item(state, String(def.id), 1)
+	var cal_ctx := BagShop.CalendarModel.context_of(model)
+	var boosted := BagShop.CalendarModel.weather_resonance_matched(cal_ctx, String(def.get("weather_bonus", "snow_frost")))
+	var periods := int(floor(900.0 / Data.CAMP_PERIOD))
+	var camp := maxi(1, int(state.camp))
+	var keepsake_bonuses := CampNpcs.Keepsakes.total_bonuses(state)
+	var curio_bonuses: Dictionary = BagShop.curio_display_bonuses(state, cal_ctx).bonuses
+	var harvest_mult := (1.0 + float(keepsake_bonuses.get("sandglass_bonus", 0.0)) + float(curio_bonuses.get("sandglass_bonus", 0.0))) * (1.40 if boosted else 1.0)
+	var blessing := (CampNpcs.bond_blessing_mult(state) + float(keepsake_bonuses.get("camp_prod", 0.0)) + float(curio_bonuses.get("camp_prod", 0.0))) * harvest_mult
+	var gold_gain := int(round(float(periods * Data.camp_gold(camp)) * blessing))
+	var wood_gain := int(round(float(periods * Data.camp_wood(camp)) * blessing))
+	state.gold = int(state.gold) + gold_gain
+	state.wood = int(state.wood) + wood_gain
+	model._ledger("in", "camp", gold_gain, wood_gain, GameText.interface("bag_item_use.weather_hearth.ledger"))
+	var charms: Dictionary = state.inventory.charms
+	var d_before := int(charms.get("drum_wins", 0))
+	charms["drum_wins"] = mini(BagShop.MAX_CHARM_WINS, d_before + 2)
+	var d_added := int(charms.drum_wins) - d_before
+	var drum_note := (GameText.interface("bag_item_use.weather_hearth.drum_note") % d_added) if d_added > 0 else ""
+	var boost_tag := GameText.interface("bag_item_use.weather_hearth.boost_tag") if boosted else ""
+	var note := GameText.interface("bag_item_use.weather_hearth.note") % [String(def.name), boost_tag, gold_gain, wood_gain, drum_note]
+	return {"ok": true, "note": note, "boosted": boosted}
+
+
+static func _weather_stargaze(model: RefCounted, def: Dictionary, _target: String) -> Dictionary:
+	var state: Dictionary = model.state
+	BagShop.remove_item(state, String(def.id), 1)
+	var cal_ctx := BagShop.CalendarModel.context_of(model)
+	var boosted := BagShop.CalendarModel.weather_resonance_matched(cal_ctx, String(def.get("weather_bonus", "night_celestial")))
+	var pct := 70 if boosted else 35
+	var cap := Data.METAL_CAP
+	var metal_text := GameText.interface("bag_item_use.weather_stargaze.metal_full")
+	var gained := 0
+	if int(state.get("metals", 0)) < cap:
+		var add_clock := float(Data.METAL_PERIOD) * (float(pct) / 100.0)
+		var next_clock := float(state.get("metal_clock", 0.0)) + add_clock
+		var space := maxi(0, cap - int(state.get("metals", 0)))
+		gained = mini(space, floori(next_clock / float(Data.METAL_PERIOD)))
+		state.metal_clock = 0.0 if gained >= space else (next_clock - float(gained) * float(Data.METAL_PERIOD))
+		if gained > 0:
+			Rewards.credit(state, model.ledger, {"metals": gained}, "metal_clock", {"day": model.journey_day()})
+			model._check_achievements()
+			metal_text = GameText.interface("bag_item_use.weather_stargaze.metal_done") % [pct, gained]
+		else:
+			metal_text = GameText.interface("bag_item_use.weather_stargaze.metal_prog") % pct
+	var charms: Dictionary = state.inventory.charms
+	var e_before := int(charms.get("edict_wins", 0))
+	var e_gain := 2 if boosted else 1
+	charms["edict_wins"] = mini(BagShop.MAX_CHARM_WINS, e_before + e_gain)
+	var e_added := int(charms.edict_wins) - e_before
+	var edict_note := (GameText.interface("bag_item_use.weather_stargaze.edict_note") % e_added) if e_added > 0 else ""
+	var boost_tag := GameText.interface("bag_item_use.weather_stargaze.boost_tag") if boosted else ""
+	var note := GameText.interface("bag_item_use.weather_stargaze.note") % [String(def.name), boost_tag, metal_text, edict_note]
+	return {"ok": true, "note": note, "boosted": boosted, "metals_gained": gained}
+
+
+static func _weather_talisman(model: RefCounted, def: Dictionary, _target: String) -> Dictionary:
+	var state: Dictionary = model.state
+	BagShop.remove_item(state, String(def.id), 1)
+	var cal_ctx := BagShop.CalendarModel.context_of(model)
+	var weather_tag := String(cal_ctx.get("weather_category", "sunny"))
+	var granted := _grant_weather_yield(model, weather_tag, 2, 1, GameText.interface("bag_item_use.weather_talisman.ledger"))
+	var w_label := String(granted.w_label)
+	var next_mode := "sunny"
+	if "calendar" in model and model.calendar != null:
+		var today_day := int(cal_ctx.get("day", model.journey_day()))
+		model.calendar.clear_expired_prayer(today_day)
+		next_mode = "rainy" if String(model.calendar.prayer_mode) == "sunny" else "sunny"
+		model.calendar.set_weather_prayer(next_mode, today_day)
+	var pray_label := GameText.interface("bag_item_use.weather_talisman.pray_rainy" if next_mode == "rainy" else "bag_item_use.weather_talisman.pray_sunny")
+	var note := GameText.interface("bag_item_use.weather_talisman.note") % [String(def.name), w_label, String(granted.grant_text), pray_label]
+	return {"ok": true, "note": note, "prayer_mode": next_mode}

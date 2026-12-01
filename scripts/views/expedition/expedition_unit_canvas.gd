@@ -72,9 +72,17 @@ static func _apply_tint(host: Control) -> void:
 				displacement = reaction.lean * float(reaction.force) * envelope
 				compression = float(reaction.squash) * (1.0 - smoothstep(.08, .58, t))
 			var pose := Vector3(displacement.x, displacement.y, compression)
+			if host._motion_enabled and host._was_dead.has(id) and sprite.has_meta("sparse_fall_dir"):
+				var fall_progress := smoothstep(0.0, 1.0, 1.0 - tint.a)
+				var fall_dir := float(sprite.get_meta("sparse_fall_dir", 1.0))
+				pose.x += fall_dir * 0.34 * fall_progress
+				pose.y += 0.10 * fall_progress
+				pose.z += 0.24 * fall_progress
 			if pose != sprite.get_meta("reaction_pose", Vector3.ZERO):
 				sprite.set_meta("reaction_pose", pose)
 				sprite.material.set_shader_parameter("reaction_pose", pose)
+			if not host._motion_enabled and not is_zero_approx(sprite.rotation):
+				sprite.rotation = 0.0
 
 
 static func _sync_sprites(host: Control) -> void:
@@ -95,7 +103,7 @@ static func _sync_sprites(host: Control) -> void:
 		var sprite: AnimatedSprite2D = host._sprites.get(id)
 		if sprite!=null and String(sprite.get_meta("visual",""))!=String(unit.get("visual","")):
 			sprite.queue_free();sprite=null
-			for cache in [host._sprites,host._actions,host._tints,host._finished,host._combo,host._swing_seen,host._flash,host._fade,host._was_dead,host._attack_hold,host._figures,host._sprite_targets,host._health_trails]:cache.erase(id)
+			for cache in [host._sprites,host._actions,host._tints,host._finished,host._combo,host._swing_seen,host._flash,host._fade,host._was_dead,host._attack_hold,host._figures,host._sprite_targets,host._board_targets,host._display_board_positions,host._health_trails]:cache.erase(id)
 		if sprite == null:
 			sprite = _make_sprite(host, unit)
 			if sprite == null:
@@ -122,7 +130,7 @@ static func _sync_sprites(host: Control) -> void:
 		host._fade.erase(id)
 		host._was_dead.erase(id)
 		host._attack_hold.erase(id)
-		host._figures.erase(id);host._sprite_targets.erase(id);host._health_trails.erase(id)
+		host._figures.erase(id);host._sprite_targets.erase(id);host._board_targets.erase(id);host._display_board_positions.erase(id);host._health_trails.erase(id)
 
 
 static func _make_sprite(host: Control, unit: Dictionary) -> AnimatedSprite2D:
@@ -161,9 +169,12 @@ static func _place(host: Control, sprite: AnimatedSprite2D, unit: Dictionary, ce
 	var first_pose  = not host._sprite_targets.has(id)
 	if id == host._dragging_unit_id:
 		sprite.position = host._drag_screen_pos - Vector2(0.0, 8.0)
+		host._display_board_positions[id] = position
 	elif first_pose or resized or sprite.position.distance_to(target)>cell.y*2.0:
 		sprite.position=target
+		host._display_board_positions[id] = position
 	host._sprite_targets[id]=target
+	host._board_targets[id] = position
 	sprite.set_meta("cell_size",cell.y)
 	var visual :=String(unit.get("visual",""))
 	var frames :=sprite.sprite_frames
@@ -208,17 +219,26 @@ static func _place(host: Control, sprite: AnimatedSprite2D, unit: Dictionary, ce
 	# Mirroring the anchor as well as the texture avoids horizontal foot sliding.
 	if sprite.flip_h:anchor.x=canvas_size.x-anchor.x
 	var base_off  := canvas_size * 0.5 - anchor
-	sprite.set_meta("base_offset", base_off)
+	var stride_bob := Vector2.ZERO
+	var stride_tilt := 0.0
+	if host._motion_enabled and actor != null and actor.sparse_move and not host._was_dead.has(id) and float(host._attack_hold.get(id, 0.0)) <= 0.0:
+		var sp := actor.sparse_stride_pose()
+		stride_bob = Vector2(0.0, sp.x)
+		stride_tilt = sp.y
+	sprite.rotation = stride_tilt
+	var inv_scale := Vector2(1.0 / maxf(0.01, absf(sprite.scale.x)), 1.0 / maxf(0.01, absf(sprite.scale.y)))
+	var grounded_base_off := base_off + stride_bob * inv_scale
+	sprite.set_meta("base_offset", grounded_base_off)
 	var rec: Vector2 = host._recoil.get(id, Vector2.ZERO)
 	if host._motion_enabled and not rec.is_zero_approx():
-		var inv_scale  := Vector2(1.0 / maxf(0.01, absf(sprite.scale.x)), 1.0 / maxf(0.01, absf(sprite.scale.y)))
-		sprite.offset = base_off + rec * inv_scale
+		sprite.offset = grounded_base_off + rec * inv_scale
 	else:
-		sprite.offset = base_off
+		sprite.offset = grounded_base_off
 	sprite.z_index=0
 	if float(unit.get("hp",1.0))>0.0 and host._was_dead.has(id):
 		host._was_dead.erase(id);host._fade.erase(id);host._combo.erase(id);host._attack_hold.erase(id)
 		if sprite.has_meta("corpse_hold"): sprite.remove_meta("corpse_hold")
+		if sprite.has_meta("sparse_fall_dir"): sprite.remove_meta("sparse_fall_dir")
 
 
 static func unit_height(host: Control, id: String) -> float:
@@ -271,6 +291,13 @@ static func _play(host: Control, sprite: AnimatedSprite2D, id: String, unit: Dic
 			if has_landing_pose:
 				sprite.set_meta("corpse_hold", _animation_span(sprite, sprite.animation, 0) + 1.4)
 			else:
+				var fall_dir := 1.0 if sprite.flip_h else -1.0
+				var react_state: Dictionary = host._reactions.get(id, {})
+				if not react_state.is_empty():
+					var rx := float(Vector2(react_state.get("direction", Vector2.ZERO)).x)
+					if absf(rx) > 0.1:
+						fall_dir = signf(rx)
+				sprite.set_meta("sparse_fall_dir", fall_dir)
 				host._fade[id] = 1.0
 		return
 	var visual: String = sprite.get_meta("visual", "")
@@ -324,9 +351,13 @@ static func _play(host: Control, sprite: AnimatedSprite2D, id: String, unit: Dic
 		wanted = actor.movement_animation() if actor else _first_animation(host, sprite, MovingSprite.MOVE_ACTIONS)
 		var vertical_step := actor != null and actor.ground_human and actor.vertical_sign != 0
 		var monster_stride := actor != null and actor.ground_monster
-		var dust := actor.landed and wanted != &"idle" if vertical_step or monster_stride else (actor != null and actor.moved)
-		if dust and wanted not in [&"float", &"fly", &"hover", &"idle"]:
+		var dust := actor.landed and wanted != &"idle" if vertical_step or monster_stride else (actor != null and actor.landed if (actor != null and actor.sparse_move) else (actor != null and actor.moved))
+		if dust and wanted not in [&"float", &"fly", &"hover"] and (wanted != &"idle" or (actor != null and actor.sparse_move)):
 			host.VfxCanvas.spawn_step(host, id, sprite.position, actor.travel_direction)
+			if host.snapshot.get("phase", "combat") == "combat" and not host.snapshot.get("paused", false):
+				var cell_sz: Vector2 = host._cell_size()
+				if cell_sz.x > 0.0 and cell_sz.y > 0.0:
+					host._play_ground_step((sprite.position - host._board_rect().position) / cell_sz)
 		if monster_stride:
 			host._actions[id] = wanted
 			host._finished.erase(id)
@@ -460,7 +491,8 @@ static func _first_animation(host: Control, sprite: AnimatedSprite2D, candidates
 static func _unit_center(host: Control, unit: Dictionary, cell: Vector2) -> Vector2:
 	var id =_unit_key(host, unit)
 	if host._sprites.has(id):return (host._sprites[id] as AnimatedSprite2D).position-host._board_rect().position
-	return (unit.get("position",Vector2.ZERO) as Vector2)*cell
+	var raw: Vector2 = unit.get("position", Vector2.ZERO)
+	return host._grounded_position(raw, raw) * cell
 
 
 static func _draw_unit_shadows(host: Control, cell: Vector2) -> void:

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b41j6t8bkqnaa"
+path="res://.godot/imported/001.png-d2c45cdce7a2cde89a50e4a20d489242.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Shaman/SporeLaunch/SporeLaunch/001.png"
+dest_files=["res://.godot/imported/001.png-d2c45cdce7a2cde89a50e4a20d489242.res"]
+
+[params]
+
+process/fix_alpha_border=true
