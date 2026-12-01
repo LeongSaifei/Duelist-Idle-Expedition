@@ -457,21 +457,30 @@ def build_closeup_doctrines() -> Image.Image:
         fill_rect(px, 0, sy, W, 2, (16, 10, 6, 125))
         fill_rect(px, 0, sy + 2, W, 1, (140, 96, 58, 45))
 
-    # Top-left brass oil desk lamp base casting warm study light (x=18..62, y=28..64)
-    fill_rect(px, 24, 42, 24, 16, GOLD_DK)
-    fill_rect(px, 26, 44, 20, 12, GOLD)
-    fill_rect(px, 30, 34, 12, 10, WASHI)
-    fill_rect(px, 33, 36, 6, 6, hx("ffe79e"))
+    # Top-left sculpted bronze oil dish lamp clear of the blue scroll roller cap (x=8..32, y=34..66)
+    fill_rect(px, 12, 54, 18, 8, (10, 6, 3, 120))
+    fill_rect(px, 10, 48, 22, 10, GOLD_DK)
+    fill_rect(px, 12, 50, 18, 6, GOLD)
+    fill_rect(px, 14, 50, 14, 2, GOLD_HI)
+    # Tapered warm wick flame (pixel-sculpted teardrop, no harsh yellow square!)
+    fill_rect(px, 19, 44, 4, 5, hx("e87a24"))
+    fill_rect(px, 20, 40, 2, 7, hx("ffd97d"))
+    fill_rect(px, 20, 42, 2, 3, hx("fff6d6"))
 
     # Center Wide Unrolled Craft Scroll (x=42..518, y=50..292)
     soft_ao(px, 46, 54, 468, 238, 145)
-    # Brocade silk border backing (indigo-gold Edo mount)
+    # Brocade silk border backing (indigo-gold Edo mount with woven diamond motif)
     fill_rect(px, 48, 54, 464, 234, INDIGO_DK)
     fill_rect(px, 50, 56, 460, 230, INDIGO)
-    fill_rect(px, 52, 58, 456, 2, GOLD)
-    fill_rect(px, 52, 282, 456, 2, GOLD_DK)
+    for bx in range(54, 506, 8):
+        for by in (57, 281):
+            px[bx, by] = GOLD_DK
+            px[bx + 2, by + 1] = GOLD
+            px[bx + 4, by] = GOLD_DK
+    fill_rect(px, 52, 60, 456, 1, GOLD)
+    fill_rect(px, 52, 280, 456, 1, GOLD_DK)
 
-    # Warm handmade washi paper sheet inside scroll (x=58..502, y=62..280) with subtle kozo paper fibers
+    # Warm handmade washi paper sheet inside scroll (x=58..502, y=62..280) with subtle kozo fibers & lamp warmth
     for yy in range(62, 280):
         for xx in range(58, 502):
             f = h2(xx // 2, yy // 2, 211)
@@ -482,6 +491,14 @@ def build_closeup_doctrines() -> Image.Image:
                 c = lerp_c(c, hx("fbf5e6"), 0.35)
             elif fiber < 0.06:
                 c = lerp_c(c, WASHI_SH, 0.25)
+            # Subtle warm oil-lamp glow bathing the top-left corner of the scroll
+            ld = math.sqrt(((xx - 56) / 145.0) ** 2 + ((yy - 60) / 110.0) ** 2)
+            if ld < 1.0:
+                c = lerp_c(c, hx("fff0c8"), (1.0 - ld) * 0.22)
+            # Subtle center folio fold crease at x=246 (2x x=492)
+            cd = abs(xx - 246)
+            if cd < 5:
+                c = lerp_c(c, WASHI_SH, (1.0 - cd / 5.0) * 0.28)
             if edge < 7:
                 c = lerp_c(c, WASHI_SH, (7 - edge) / 7.0 * 0.52)
             px[xx, yy] = c
@@ -494,6 +511,17 @@ def build_closeup_doctrines() -> Image.Image:
     fill_rect(px, 68, 269, 424, 1, (186, 141, 60, 68))
     fill_rect(px, 68, 72, 1, 198, (186, 141, 60, 68))
     fill_rect(px, 491, 72, 1, 198, (186, 141, 60, 68))
+    # Traditional Edo folded-manual center spine ("中缝鱼尾" at x=246)
+    fill_rect(px, 245, 72, 1, 198, (168, 50, 35, 85))
+    fill_rect(px, 247, 72, 1, 198, (186, 141, 60, 70))
+    for fy in (86, 252):
+        fill_rect(px, 243, fy, 7, 3, (168, 50, 35, 145))
+        fill_rect(px, 244, fy + 3, 5, 2, (168, 50, 35, 120))
+        fill_rect(px, 245, fy + 5, 3, 1, (168, 50, 35, 95))
+    # Corner ornamental brass-vermilion fretwork dots inside scroll frame
+    for cx, cy in ((71, 75), (487, 75), (71, 265), (487, 265)):
+        fill_rect(px, cx, cy, 3, 3, (168, 50, 35, 120))
+        px[cx + 1, cy + 1] = GOLD_HI
 
     # Left & Right Turned Cedar + Indigo-Cap Scroll Rollers (x=34..54 & x=506..526, y=42..300)
     for rx in (36, 506):
@@ -527,19 +555,30 @@ def build_closeup_doctrines() -> Image.Image:
     draw_rivet(px, 244, 320, brass=True)
     draw_rivet(px, 348, 320, brass=True)
 
-    # Bottom-Right Open Round Vermilion Seal Paste Box ("朱泥印盒", x=456..518, y=296..340)
-    for yy in range(296, 340):
-        for xx in range(458, 514):
-            dx = (xx - 486) / 26.0
-            dy = (yy - 318) / 18.0
+    # Bottom-Right Open Round Porcelain Vermilion Inkbox ("朱泥印盒", x=394..434, y=300..336) beside Seal Rest
+    for yy in range(300, 336):
+        for xx in range(394, 434):
+            dx = (xx - 414) / 18.0
+            dy = (yy - 318) / 15.0
             d = dx * dx + dy * dy
             if d <= 1.0:
                 if d > 0.72:
                     px[xx, yy] = hx("f0ece4") if dy < 0 else hx("b8b1a4")
-                elif d > 0.62:
+                elif d > 0.60:
                     px[xx, yy] = INDIGO
                 else:
                     px[xx, yy] = lerp_c(SEAL, SEAL_HI, max(0.0, 0.5 - dy * 0.5))
+
+    # Dedicated Carved Dark-Walnut Hanko Seal Rest ("印台", x=446..522, y=296..340) for the rectangular seal button
+    soft_ao(px, 446, 298, 76, 42, 130)
+    wood_plank_rect(px, 446, 296, 76, 42, WALNUT_DK, DARK_WOOD, WALNUT, seed=247, horiz=True)
+    fill_rect(px, 450, 300, 68, 34, hx("1c120b"))
+    fill_rect(px, 450, 300, 68, 2, (8, 5, 3, 185))
+    fill_rect(px, 450, 332, 68, 2, (186, 141, 60, 75))
+    draw_rivet(px, 450, 300, brass=True)
+    draw_rivet(px, 518, 300, brass=True)
+    draw_rivet(px, 450, 334, brass=True)
+    draw_rivet(px, 518, 334, brass=True)
 
     draw_vignette_frame(px)
     return img

@@ -44,7 +44,8 @@ static func build(model: RefCounted, cache: Cache, domains: Array = DOMAINS) -> 
 		var inventory: Variant = state.get("inventory")
 		var charms: Variant = inventory.get("charms") if inventory is Dictionary else null
 		var tempered := charms is Dictionary and int(charms.get("temper_ready", 0)) > 0
-		forge = cache.read("forge", _inputs(state, FORGE, [actions, locks, tempered]),
+		var quench_weather := bool(Data.Calendar.context_of(model).get("quench_weather", false))
+		forge = cache.read("forge", _inputs(state, FORGE, [actions, locks, tempered, quench_weather]),
 			func() -> Dictionary: return {"forge": ForgeWorkshop.snapshot(model)})
 	var snapshot := {}
 	if "common" in domains:

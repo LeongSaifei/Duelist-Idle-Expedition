@@ -12,8 +12,6 @@ const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
 const UIIcons = preload("res://scripts/views/shared/ui_icons.gd")
-const MapChrome = preload("res://scripts/views/expedition/expedition_map_chrome.gd")
-const ForgeButtons = preload("res://scripts/views/forge/forge_craft_buttons.gd")
 const InteriorArt = preload("res://scripts/views/forge/forge_interior_art.gd")
 const ShopCraftChrome = preload("res://scripts/views/shop_bag/shop_craft_chrome.gd")
 
@@ -37,10 +35,13 @@ class SmeltTable extends ForgeCloseupBase:
 	var _can_smelt := false
 	var _batch_index := 0
 	var _smelt_level := 0
+	var _ratio_in := 3
+	var _ratio_out := 1
 	var _materials := {}
 
 	var _baskets := {}
 	var _molds := {}
+	var _hover_t := {}
 	var _batch_buttons: Array[Button] = []
 	var _bellows_btn: Button
 	var _swap_btn: Button
@@ -57,6 +58,8 @@ class SmeltTable extends ForgeCloseupBase:
 	var _dragging_mat := ""
 	var _drag_origin := Vector2.ZERO
 	var _drag_pos := Vector2.ZERO
+	var _drag_prev_x := 0.0
+	var _drag_tilt := 0.0
 	var _drag_active := false
 
 	# Compatibility field read by regression tests (`forge.body_host.get_child(0).to_amt`)
@@ -81,6 +84,7 @@ class SmeltTable extends ForgeCloseupBase:
 		_bellows_holding = false
 		_dragging_mat = ""
 		_drag_active = false
+		_drag_tilt = 0.0
 		_heat_level = 0.35
 		if _fx_layer != null:
 			_fx_layer.queue_redraw()
@@ -103,9 +107,7 @@ class SmeltTable extends ForgeCloseupBase:
 			var mid := mat_id
 			btn.draw.connect(func(): _draw_basket_cell(btn, mid, true))
 			btn.gui_input.connect(func(ev: InputEvent): _on_basket_gui_input(ev, mid, btn))
-			btn.mouse_entered.connect(func():
-				sound_requested.emit("hall_hover")
-				btn.queue_redraw())
+			btn.mouse_entered.connect(func(): btn.queue_redraw())
 			btn.mouse_exited.connect(func(): btn.queue_redraw())
 			add_child(btn)
 			_baskets[mat_id] = btn
@@ -129,9 +131,7 @@ class SmeltTable extends ForgeCloseupBase:
 			btn.pressed.connect(func():
 				sound_requested.emit("anvil_tink")
 				target_selected.emit(mid))
-			btn.mouse_entered.connect(func():
-				sound_requested.emit("hall_hover")
-				btn.queue_redraw())
+			btn.mouse_entered.connect(func(): btn.queue_redraw())
 			btn.mouse_exited.connect(func(): btn.queue_redraw())
 			add_child(btn)
 			_molds[mat_id] = btn
@@ -148,16 +148,31 @@ class SmeltTable extends ForgeCloseupBase:
 			swap_requested.emit())
 		add_child(_swap_btn)
 
-		# Quiet engraved refining-level jump aligned flush right on furnace brick lintel
+		# Quiet engraved refining-level jump with dark soot-wood inset badge on furnace brick lintel
 		_doc_link = Button.new()
 		_doc_link.name = "SmeltRefineLink"
-		_doc_link.position = Vector2(598, 90)
+		_doc_link.position = Vector2(598, 88)
 		_doc_link.size = Vector2(114, 24)
-		_doc_link.alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_doc_link.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		prep_hit_button(_doc_link)
+		_doc_link.flat = false
+		var dl_norm := UI.flat_box({
+			"bg_color": Color("1e130cd8"),
+			"corner_radius": 2,
+			"content_margin_left": 8.0,
+			"content_margin_right": 8.0,
+			"content_margin_top": 2.0,
+			"content_margin_bottom": 2.0,
+		})
+		var dl_hov := dl_norm.duplicate()
+		dl_hov.bg_color = Color("3a2517ee")
+		_doc_link.add_theme_stylebox_override("normal", dl_norm)
+		_doc_link.add_theme_stylebox_override("hover", dl_hov)
+		_doc_link.add_theme_stylebox_override("pressed", dl_hov)
+		_doc_link.add_theme_stylebox_override("focus", dl_hov)
 		Typography.apply(_doc_link, &"caption")
 		_doc_link.add_theme_font_size_override("font_size", 11)
-		_doc_link.add_theme_color_override("font_color", Color("f2d08b"))
+		_doc_link.add_theme_color_override("font_color", Color("f4d48e"))
 		_doc_link.add_theme_color_override("font_hover_color", Color("fff4cf"))
 		_doc_link.pressed.connect(func(): doctrine_jump_requested.emit())
 		add_child(_doc_link)
@@ -253,6 +268,8 @@ class SmeltTable extends ForgeCloseupBase:
 		_can_smelt = bool(data.can_smelt)
 		_batch_index = int(data.batch_index)
 		_smelt_level = int(data.smelt_level)
+		_ratio_in = maxi(1, int(data.get("unit_in", 3)))
+		_ratio_out = maxi(1, int(data.get("unit_out", 1)))
 		_materials = data.materials
 
 		UI.set_copy(_doc_link, GameText.forge_ui("forge_page.fill_smelt_bench.doc_link_text") % _smelt_level)
@@ -284,7 +301,11 @@ class SmeltTable extends ForgeCloseupBase:
 		spawn_ring(Vector2(560, 300), 96.0, Color("ffbe4f", 0.85), 0.42)
 		if _molds.has(_to_mat):
 			var mb: Control = _molds[_to_mat]
-			spawn_ring(mb.position + mb.size * 0.5, 58.0, Color("9de899", 0.90), 0.48)
+			var mc := mb.position + mb.size * 0.5
+			spawn_ring(mc, 58.0, Color("9de899", 0.90), 0.48)
+			if _to_amt > 0:
+				spawn_callout(mc + Vector2(0, -18), "+%s" % CopyFormat.amount_compact(_to_amt), Color("b8f5ad"))
+			spawn_seal_bloom(Vector2(560, 498), GameText.forge_ui("forge_page.fill_smelt_bench_5"), Color("c44428"))
 		spawn_burst(Vector2(560, 290), 22, [Color("fff4c2"), Color("ffbe4f"), Color("eb6a24")], 140.0, 70.0, 220.0)
 		spawn_burst(Vector2(920, 600), 12, [Color("e6f0f5", 0.72), Color("bfd4e0", 0.52)], -65.0, 24.0, 72.0, -PI * 0.85, -PI * 0.15, 7.0)
 		sound_requested.emit("furnace_bellows")
@@ -305,6 +326,8 @@ class SmeltTable extends ForgeCloseupBase:
 				_dragging_mat = mid
 				_drag_origin = btn.position + mb.position
 				_drag_pos = _drag_origin
+				_drag_prev_x = _drag_origin.x
+				_drag_tilt = 0.0
 				_drag_active = false
 			else:
 				if _drag_active and _dragging_mat == mid:
@@ -314,12 +337,17 @@ class SmeltTable extends ForgeCloseupBase:
 					source_selected.emit(mid)
 				_dragging_mat = ""
 				_drag_active = false
+				_drag_tilt = 0.0
 				_heat_level = 0.35
 				if _fx_layer != null:
 					_fx_layer.queue_redraw()
 		elif ev is InputEventMouseMotion and _dragging_mat == mid:
 			var cur := btn.position + (ev as InputEventMouseMotion).position
+			var dx := cur.x - _drag_prev_x
+			_drag_prev_x = cur.x
 			_drag_pos = cur
+			if motion_enabled:
+				_drag_tilt = clampf(lerpf(_drag_tilt, clampf(dx * 0.022, -0.26, 0.26), 0.35), -0.26, 0.26)
 			if cur.distance_to(_drag_origin) > 10.0:
 				_drag_active = true
 				var in_hearth := Rect2(430, 170, 260, 250).has_point(cur)
@@ -356,7 +384,8 @@ class SmeltTable extends ForgeCloseupBase:
 			return
 		_bellows_holding = true
 		sound_requested.emit("bellows_draw")
-		set_process(true)
+		if motion_enabled:
+			set_process(true)
 
 	func _on_bellows_up() -> void:
 		_bellows_holding = false
@@ -377,6 +406,16 @@ class SmeltTable extends ForgeCloseupBase:
 			_bellows_btn.queue_redraw()
 		if _pour_t > 0.0:
 			_pour_t = maxf(0.0, _pour_t - dt * 1.45)
+		if absf(_drag_tilt) > 0.004:
+			_drag_tilt = move_toward(_drag_tilt, 0.0, dt * 2.2)
+		for mid in _baskets:
+			var b: Button = _baskets[mid]
+			if step_hover_map(_hover_t, "src_" + String(mid), _from_mat == mid or b.is_hovered(), dt):
+				b.queue_redraw()
+		for mid in _molds:
+			var m: Button = _molds[mid]
+			if step_hover_map(_hover_t, "dst_" + String(mid), _to_mat == mid or m.is_hovered(), dt):
+				m.queue_redraw()
 
 	func _draw_basket_cell(btn: Button, mid: String, is_source: bool) -> void:
 		var w := btn.size.x
@@ -384,15 +423,18 @@ class SmeltTable extends ForgeCloseupBase:
 		var selected := (_from_mat == mid) if is_source else (_to_mat == mid)
 		var hov := btn.is_hovered()
 		var drag_over := (not is_source) and _drag_active and _dragging_mat != mid and Rect2(btn.position, btn.size).has_point(_drag_pos)
+		var hkey := ("src_" if is_source else "dst_") + mid
+		var ht := 1.0 if (selected or drag_over) else float(_hover_t.get(hkey, 1.0 if hov else 0.0))
 		var accent := Color("e86a30") if is_source else Color("7ac278")
-		if selected or hov or drag_over:
-			ShopCraftChrome.draw_soft_glow(btn, Vector2(w * 0.5, h * 0.44), 56.0, Color(accent.r, accent.g, accent.b, 0.42 if (selected or drag_over) else 0.16))
+		if ht > 0.02:
+			var glow_a := lerpf(0.0, 0.42 if (selected or drag_over) else 0.18, ht)
+			ShopCraftChrome.draw_soft_glow(btn, Vector2(w * 0.5, h * 0.44), 56.0, Color(accent.r, accent.g, accent.b, glow_a))
 		if selected or drag_over:
 			btn.draw_rect(Rect2(10.0, 10.0, w - 20.0, 3.0), accent)
-		var tex: Texture2D = UIIcons.item_at(mid, 32)
+		var tex: Texture2D = UIIcons.item_at(mid, 38)
 		if tex != null:
-			var lift := 3.0 if (selected or hov or drag_over) else 0.0
-			btn.draw_texture_rect(tex, Rect2(roundf((w - 40.0) * 0.5), roundf(18.0 - lift), 40.0, 40.0), false)
+			var lift := 3.5 * ht
+			btn.draw_texture_rect(tex, Rect2(roundf((w - 38.0) * 0.5), roundf(19.0 - lift), 38.0, 38.0), false)
 		var amt := int(_materials.get(mid, 0))
 		var fc := Typography.CAPTION
 		if fc != null:
@@ -436,9 +478,9 @@ class SmeltTable extends ForgeCloseupBase:
 		_bellows_btn.draw_rect(Rect2(hx + 3.0, rod_y - 12.0, 3.0, 36.0), grip_col.lightened(0.28))
 		var fh := Typography.HEADING
 		if fh != null:
-			var label := Glossary.verb("smelt") if _can_smelt else CopyFormat.amount_compact(_to_amt)
+			var label := Glossary.verb("smelt")
 			var lsz := Typography.text_size(fh, label, 15)
-			var col := Color("fff0cc") if (_can_smelt and (_bellows_btn.is_hovered() or _bellows_holding)) else (Color("e8d2a8", 0.88) if _can_smelt else Color("9e8970", 0.60))
+			var col := Color("fff0cc") if (_can_smelt and (_bellows_btn.is_hovered() or _bellows_holding)) else (Color("e8d2a8", 0.88) if _can_smelt else Color("9e8970", 0.56))
 			Typography.draw_text(_bellows_btn, fh, Vector2(roundf(138.0 - lsz.x * 0.5), 78.0), label, 15, col)
 
 	func _draw_brass_peg(btn: Button, active: bool) -> void:
@@ -455,7 +497,8 @@ class SmeltTable extends ForgeCloseupBase:
 			btn.draw_rect(Rect2(4.0, 4.0, w - 8.0, 1.5), Color("c49a52", 0.55 if hov else 0.28))
 		var fc := Typography.CAPTION
 		if fc != null:
-			var t := btn.text
+			# Uppercase display prevents Typography's duration regex from splitting "1m" into "1 m"
+			var t := btn.text.to_upper()
 			var tsz := Typography.text_size(fc, t, 11)
 			var col := Color("24160c") if active else (Color("fff3cf") if hov else Color("e8d2a6"))
 			Typography.draw_text(btn, fc, Vector2(roundf((w - tsz.x) * 0.5), roundf(h * 0.5 + 3.5)), t, 11, col)
@@ -468,24 +511,40 @@ class SmeltTable extends ForgeCloseupBase:
 			canvas.draw_rect(Rect2(656.0, 328.0, flow_w, 4.0), Color(1.0, 0.94, 0.68, 0.95 * alpha))
 		var ft: Texture2D = UIIcons.item_at(_from_mat, 24)
 		var tt: Texture2D = UIIcons.item_at(_to_mat, 24)
+		var bob := sin(_clock * 3.2) * 1.8 if motion_enabled else 0.0
 		if ft != null:
-			canvas.draw_texture_rect(ft, Rect2(494.0, 276.0, 24.0, 24.0), false, Color(1.0, 0.92, 0.80, 0.88))
+			ShopCraftChrome.draw_soft_glow(canvas, Vector2(506.0, 288.0 + bob), 22.0, Color(1.0, 0.54, 0.18, 0.34))
+			canvas.draw_texture_rect(ft, Rect2(494.0, roundf(276.0 + bob), 24.0, 24.0), false, Color(1.0, 0.94, 0.84, 0.94))
 		if tt != null:
-			canvas.draw_texture_rect(tt, Rect2(598.0, 276.0, 24.0, 24.0), false, Color(1.0, 0.95, 0.84, 0.88))
+			ShopCraftChrome.draw_soft_glow(canvas, Vector2(610.0, 288.0 - bob), 22.0, Color(0.68, 0.95, 0.62, 0.30))
+			canvas.draw_texture_rect(tt, Rect2(598.0, roundf(276.0 - bob), 24.0, 24.0), false, Color(1.0, 0.96, 0.88, 0.94))
+		# Quiet exchange-ratio tag inlaid cleanly in the right quenching water basin
+		var fc := Typography.CAPTION
+		if fc != null:
+			var rt := CopyFormat.join_meta([GameText.forge_ui("forge_smelt.base_ratio_label"), GameText.forge_ui("forge_smelt.ratio_pair") % [_ratio_in, _ratio_out]])
+			var rsz := Typography.text_size(fc, rt, 11)
+			var pw := roundf(rsz.x + 28.0)
+			var px := roundf(920.0 - pw * 0.5)
+			canvas.draw_rect(Rect2(px, 602.0, pw, 24.0), Color(0.08, 0.13, 0.17, 0.90))
+			canvas.draw_rect(Rect2(px + 2.0, 602.0, pw - 4.0, 1.5), Color("7eb6d4", 0.42))
+			Typography.draw_text(canvas, fc, Vector2(roundf(920.0 - rsz.x * 0.5), 618.0), rt, 11, Color("d4eaf5", 0.94))
 		if _drag_active and not _dragging_mat.is_empty():
 			if Rect2(430, 170, 260, 250).has_point(_drag_pos):
 				ShopCraftChrome.draw_soft_glow(canvas, Vector2(560, 300), 110.0, Color(1.0, 0.65, 0.24, 0.34))
-			var dtex: Texture2D = UIIcons.item_at(_dragging_mat, 32)
+			var dtex: Texture2D = UIIcons.item_at(_dragging_mat, 38)
 			if dtex != null:
 				ShopCraftChrome.draw_soft_glow(canvas, _drag_pos, 32.0, Color(1.0, 0.62, 0.22, 0.38))
-				canvas.draw_texture_rect(dtex, Rect2(_drag_pos - Vector2(20, 20), Vector2(40, 40)), false)
+				canvas.draw_set_transform(_drag_pos, _drag_tilt, Vector2.ONE)
+				canvas.draw_texture_rect(dtex, Rect2(-19.0, -19.0, 38.0, 38.0), false)
+				canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-## ── 3. 工坊技艺案台特写（蓝轴宣纸秘传长卷 + 黄铜镇纸耗材 + 右下朱泥印盒实体落印）────
+## ── 3. 工坊技艺案台特写（双折百炼秘传器谱：左四门工艺签 + 右水墨朱砂器图与五重朱印拓章）────
 class ScrollTable extends ForgeCloseupBase:
 	signal doctrine_selected(doctrine_id: String)
 	signal research_triggered
 
+	const ScrollBlueprint = preload("res://scripts/views/forge/forge_scroll_blueprint.gd")
 	const DOCTRINE_ICONS := {
 		"tempering": "forge",
 		"smelting": "smelt",
@@ -495,12 +554,17 @@ class ScrollTable extends ForgeCloseupBase:
 
 	var _docs: Array = []
 	var _selected_id := "tempering"
+	var _selected_doc := {}
 	var _can_research := false
 	var _is_maxed := false
 	var _stamp_label := ""
 	var _stamp_press_t := 0.0
+	var _hover_t := {}
+	var _seal_target_hovered := false
 
 	var _scroll_rows_box: VBoxContainer
+	var _blueprint_canvas: Control
+	var _row_btns := {}
 	var _stamp_btn: Button
 	var _cost_row: HBoxContainer
 	var _reason_lbl: Label
@@ -516,13 +580,38 @@ class ScrollTable extends ForgeCloseupBase:
 	func get_cost_row() -> HBoxContainer:
 		return _cost_row
 
+	func reset_transient_state() -> void:
+		_stamp_press_t = 0.0
+		_seal_target_hovered = false
+		if _blueprint_canvas != null:
+			_blueprint_canvas.mouse_default_cursor_shape = Control.CURSOR_ARROW
+			_blueprint_canvas.queue_redraw()
+		if _stamp_btn != null:
+			_stamp_btn.queue_redraw()
+
 	func _build_table() -> void:
+		# Left Fold (x=140..472, y=154..534): 4 sculpted woodblock craft slips
 		_scroll_rows_box = VBoxContainer.new()
 		_scroll_rows_box.name = "ScrollMasterworkBands"
-		_scroll_rows_box.position = Vector2(154, 156)
-		_scroll_rows_box.size = Vector2(812, 372)
-		_scroll_rows_box.add_theme_constant_override("separation", 8)
+		_scroll_rows_box.position = Vector2(142, 154)
+		_scroll_rows_box.size = Vector2(330, 380)
+		_scroll_rows_box.add_theme_constant_override("separation", 10)
 		add_child(_scroll_rows_box)
+
+		# Right Fold (x=506..968, y=152..534): Interactive illustrated blueprint & 5-stage hanko seal track
+		_blueprint_canvas = Control.new()
+		_blueprint_canvas.name = "ScrollBlueprintFold"
+		_blueprint_canvas.position = Vector2(506, 152)
+		_blueprint_canvas.size = Vector2(462, 384)
+		_blueprint_canvas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_blueprint_canvas.draw.connect(_draw_blueprint_canvas)
+		_blueprint_canvas.gui_input.connect(_on_blueprint_input)
+		_blueprint_canvas.mouse_exited.connect(func():
+			if _seal_target_hovered:
+				_seal_target_hovered = false
+				_blueprint_canvas.mouse_default_cursor_shape = Control.CURSOR_ARROW
+				_blueprint_canvas.queue_redraw())
+		add_child(_blueprint_canvas)
 
 		# Cost icons centered pixel-perfectly on the cast-bronze paperweight bar (x=464..720, y=624..656)
 		var cost_wrap := VBoxContainer.new()
@@ -548,18 +637,20 @@ class ScrollTable extends ForgeCloseupBase:
 		cost_wrap.add_child(_maxed_bar_lbl)
 
 		_reason_lbl = Label.new()
+		_reason_lbl.position = Vector2(412, 662)
+		_reason_lbl.size = Vector2(360, 22)
 		_reason_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		Typography.apply(_reason_lbl, &"caption")
 		_reason_lbl.add_theme_font_size_override("font_size", 11)
 		_reason_lbl.add_theme_color_override("font_color", COST_SHORTAGE_COLOR)
 		_reason_lbl.visible = false
-		cost_wrap.add_child(_reason_lbl)
+		add_child(_reason_lbl)
 
-		# Bottom-Right Open Porcelain Vermilion Seal Box & Boxwood Stamp (x=886..1056, y=584..686)
+		# Bottom-Right Carved Walnut Seal Rest & 3D Boxwood Hanko Stamp (x=892..1044, y=596..680)
 		_stamp_btn = Button.new()
 		_stamp_btn.name = "ScrollHankoStamp"
-		_stamp_btn.position = Vector2(886, 584)
-		_stamp_btn.size = Vector2(170, 102)
+		_stamp_btn.position = Vector2(892, 596)
+		_stamp_btn.size = Vector2(152, 84)
 		prep_hit_button(_stamp_btn)
 		_stamp_btn.draw.connect(_draw_stamp_box)
 		_stamp_btn.pressed.connect(func():
@@ -571,11 +662,39 @@ class ScrollTable extends ForgeCloseupBase:
 		_stamp_btn.mouse_exited.connect(func(): _stamp_btn.queue_redraw())
 		add_child(_stamp_btn)
 
+	func _on_blueprint_input(ev: InputEvent) -> void:
+		if _selected_doc.is_empty():
+			return
+		var lv := int(_selected_doc.get("level", 0))
+		var max_lv := int(_selected_doc.get("max_level", 5))
+		var hit_r := ScrollBlueprint.next_seal_rect(lv, max_lv)
+		if ev is InputEventMouseMotion:
+			var over := hit_r.has_area() and hit_r.has_point((ev as InputEventMouseMotion).position)
+			if over != _seal_target_hovered:
+				_seal_target_hovered = over
+				_blueprint_canvas.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if (over and _can_research) else Control.CURSOR_ARROW
+				_blueprint_canvas.queue_redraw()
+		elif ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+			if hit_r.has_area() and hit_r.has_point((ev as InputEventMouseButton).position):
+				if _can_research:
+					research_triggered.emit()
+				else:
+					sound_requested.emit("locked_thud")
+				accept_event()
+
 	func fire_stamp_fx() -> void:
 		_stamp_press_t = 1.0 if motion_enabled else 0.0
 		trigger_impact(2.5, 1.0)
-		spawn_ring(Vector2(971, 635), 68.0, Color("d94a36", 0.90), 0.42)
-		spawn_burst(Vector2(968, 634), 16, [Color("f5d27a"), Color("d94a36"), Color("fff2c4")], -48.0, 28.0, 95.0)
+		spawn_ring(Vector2(968, 634), 68.0, Color("d94a36", 0.90), 0.42)
+		spawn_burst(Vector2(968, 630), 16, [Color("f5d27a"), Color("d94a36"), Color("fff2c4")], -48.0, 28.0, 95.0)
+		if _blueprint_canvas != null and not _selected_doc.is_empty():
+			var lv := int(_selected_doc.get("level", 0))
+			var stage_idx := clampi(lv, 0, ScrollBlueprint.STAGE_CHARS.size() - 1)
+			var seal_pos := _blueprint_canvas.position + ScrollBlueprint.seal_center(stage_idx)
+			var ch: String = ScrollBlueprint.STAGE_CHARS[stage_idx]
+			spawn_seal_bloom(seal_pos, ch, Color("b83624"))
+			spawn_ring(seal_pos, 52.0, Color("f0c468", 0.90), 0.44)
+			spawn_burst(seal_pos, 18, [Color("d94a36"), Color("f5d27a"), Color("fff0c8")], -44.0, 32.0, 110.0)
 		sound_requested.emit("recruit_seal")
 
 	func present_state(data: Dictionary) -> void:
@@ -584,7 +703,15 @@ class ScrollTable extends ForgeCloseupBase:
 		_can_research = bool(data.can_research)
 		_stamp_label = String(data.stamp_label)
 		_is_maxed = (data.costs as Dictionary).is_empty()
+		_selected_doc = {}
+		for d in _docs:
+			if String(d.id) == _selected_id:
+				_selected_doc = d
+				break
+		if _selected_doc.is_empty() and not _docs.is_empty():
+			_selected_doc = _docs[0]
 
+		_row_btns.clear()
 		for child in _scroll_rows_box.get_children():
 			_scroll_rows_box.remove_child(child)
 			child.queue_free()
@@ -597,20 +724,23 @@ class ScrollTable extends ForgeCloseupBase:
 			var btn := Button.new()
 			btn.name = "ScrollDoc_" + did
 			btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			btn.custom_minimum_size = Vector2(0, 96 if (is_sel and lv < max_lv) else 80)
+			btn.custom_minimum_size = Vector2(0, 86)
 			prep_hit_button(btn)
 			var nm := String(doc.name)
 			var sum_t := String(doc.summary)
-			var next_t := String(doc.next_summary)
 			var icon_k: String = String(DOCTRINE_ICONS.get(did, "forge"))
-			btn.draw.connect(func(): _draw_scroll_band(btn, icon_k, nm, lv, max_lv, sum_t, next_t, is_sel))
+			btn.draw.connect(func(): _draw_scroll_band(btn, did, icon_k, nm, lv, max_lv, sum_t, is_sel))
 			btn.pressed.connect(func():
-				if is_sel and _can_research:
-					research_triggered.emit()
+				if is_sel:
+					if _can_research:
+						research_triggered.emit()
+					else:
+						sound_requested.emit("locked_thud")
 				else:
 					sound_requested.emit("ink_brush")
 					doctrine_selected.emit(did))
 			_scroll_rows_box.add_child(btn)
+			_row_btns[did] = btn
 
 		fill_cost_row(_cost_row, data.costs, data.stock, false, false)
 		_maxed_bar_lbl.visible = _is_maxed
@@ -619,59 +749,82 @@ class ScrollTable extends ForgeCloseupBase:
 		_reason_lbl.visible = not reason.is_empty() and not _is_maxed
 		_stamp_btn.disabled = not _can_research
 		_stamp_btn.queue_redraw()
+		if _blueprint_canvas != null:
+			_blueprint_canvas.queue_redraw()
 
 	func _tick_table(dt: float) -> void:
 		if _stamp_press_t > 0.0:
 			_stamp_press_t = maxf(0.0, _stamp_press_t - dt * 3.8)
 			_stamp_btn.queue_redraw()
+		for did in _row_btns:
+			var b: Button = _row_btns[did]
+			if is_instance_valid(b) and step_hover_map(_hover_t, String(did), String(did) == _selected_id or b.is_hovered(), dt):
+				b.queue_redraw()
+		if motion_enabled and _blueprint_canvas != null:
+			_blueprint_canvas.queue_redraw()
+			_stamp_btn.queue_redraw()
 
-	func _draw_scroll_band(btn: Button, icon_k: String, nm: String, lv: int, max_lv: int, sum_t: String, next_t: String, is_sel: bool) -> void:
+	func _draw_scroll_band(btn: Button, did: String, icon_k: String, nm: String, lv: int, max_lv: int, sum_t: String, is_sel: bool) -> void:
 		var w := btn.size.x
 		var h := btn.size.y
 		var hov := btn.is_hovered()
+		var ht := 1.0 if is_sel else float(_hover_t.get(did, 1.0 if hov else 0.0))
+		var accent: Color = ScrollBlueprint.DOCTRINE_ACCENTS.get(did, Color("a83223"))
+		var shift_x := 4.0 * ht
+		var r := Rect2(2.0 + shift_x, 3.0, w - 12.0 - shift_x, h - 6.0)
 		if is_sel:
-			btn.draw_rect(Rect2(0.0, 2.0, w, h - 4.0), Color("f7efdd", 0.88))
-			btn.draw_rect(Rect2(0.0, 8.0, 4.0, h - 16.0), Color("a83223"))
-		elif hov:
-			btn.draw_rect(Rect2(0.0, 2.0, w, h - 4.0), Color("e8dac0", 0.45))
-		btn.draw_rect(Rect2(14.0, h - 1.5, w - 28.0, 1.0), Color(0.42, 0.30, 0.20, 0.18))
+			btn.draw_rect(Rect2(r.position + Vector2(0, 3), r.size), Color(0.24, 0.14, 0.08, 0.14))
+			btn.draw_rect(r, Color("fbf4e4", 0.96))
+			btn.draw_rect(Rect2(r.position.x, r.position.y, 4.5, r.size.y), accent)
+			btn.draw_rect(Rect2(r.position.x + 4.5, r.position.y, r.size.x - 4.5, 1.5), Color(accent.r, accent.g, accent.b, 0.45))
+			# Swallowtail silk bookmark arrow pointing into the right blueprint fold!
+			var tip_y := r.get_center().y
+			var arrow_pts := PackedVector2Array([
+				Vector2(r.end.x, tip_y - 9.0),
+				Vector2(r.end.x + 9.0, tip_y),
+				Vector2(r.end.x, tip_y + 9.0),
+			])
+			btn.draw_colored_polygon(arrow_pts, accent)
+		else:
+			btn.draw_rect(r, Color("eee2c9", lerpf(0.50, 0.85, ht)))
+			btn.draw_rect(Rect2(r.position.x, r.end.y - 1.5, r.size.x, 1.0), Color(0.42, 0.30, 0.20, 0.22))
+
+		# Left carved ink medallion holding the doctrine pixel icon
+		var mc := Vector2(r.position.x + 30.0, r.get_center().y)
+		if is_sel:
+			ShopCraftChrome.draw_soft_glow(btn, mc, 24.0, Color(accent.r, accent.g, accent.b, 0.24))
+		btn.draw_circle(mc, 19.0, Color("f6eedc") if is_sel else Color("e4d5b7"))
+		btn.draw_arc(mc, 19.0, 0.0, TAU, 22, accent if is_sel else Color("8a7052", 0.45), 1.6, true)
 		var ico: Texture2D = UIIcons.texture_at(icon_k, 24, &"light_color")
 		if ico != null:
-			btn.draw_texture_rect(ico, Rect2(22.0, roundf((h - 24.0) * 0.5), 24.0, 24.0), false)
+			btn.draw_texture_rect(ico, Rect2(roundf(mc.x - 12.0), roundf(mc.y - 12.0), 24.0, 24.0), false)
+
 		var fh := Typography.HEADING
 		var fc := Typography.CAPTION
+		var tx := r.position.x + 58.0
 		if fh != null:
-			var name_w := Typography.draw_text(btn, fh, Vector2(68.0, 30.0), nm, 16, UI.INK)
-			Typography.draw_level(btn, Vector2(68.0 + name_w + float(Typography.field_gap(16)), 30.0), lv, 15, UI.INK)
-		ForgeButtons.draw_brass_rivets(btn, Vector2(w - 92.0, 20.0), lv, max_lv, 12.0, 7.0)
+			var name_w := Typography.draw_text(btn, fh, Vector2(tx, r.position.y + 27.0), nm, 15, UI.INK)
+			Typography.draw_level(btn, Vector2(tx + name_w + float(Typography.field_gap(15)), r.position.y + 27.0), lv, 14, accent if is_sel else Color("6e563f"))
+		# Compact 5-seal mini pips at top-right of slip
+		for si in range(max_lv):
+			var px := r.end.x - 56.0 + float(si) * 9.5
+			var py := r.position.y + 18.0
+			var filled := si < lv
+			btn.draw_rect(Rect2(px, py, 6.5, 6.5), Color("b83422") if filled else Color(0.45, 0.35, 0.25, 0.22))
 		if fc != null:
-			Typography.draw_text(btn, fc, Vector2(68.0, 54.0), sum_t, 12, Color("5c4a38"))
-			if is_sel and lv < max_lv and not next_t.is_empty():
-				Typography.draw_text(btn, fc, Vector2(68.0, 76.0), "→ " + next_t, 12, UI.GREEN)
+			var sum_disp := clamp_text_width(fc, sum_t, 11, r.size.x - 68.0)
+			Typography.draw_text(btn, fc, Vector2(tx, r.position.y + 52.0), sum_disp, 11, Color("5c4a38"))
 		if lv >= max_lv:
-			var sc := Vector2(w - 134.0, h * 0.5)
-			btn.draw_circle(sc, 14.0, Color("a83223", 0.82))
+			var sc := Vector2(r.end.x - 18.0, r.end.y - 18.0)
+			btn.draw_circle(sc, 10.5, Color("a83223", 0.88))
 			if fc != null:
-				Typography.draw_text(btn, fc, Vector2(sc.x - 6.0, sc.y + 4.5), "满", 11, Color("faf0d8"))
+				Typography.draw_text(btn, fc, Vector2(sc.x - 5.5, sc.y + 4.0), "极", 11, Color("faf0d8"))
+
+	func _draw_blueprint_canvas() -> void:
+		ScrollBlueprint.draw_blueprint_fold(_blueprint_canvas, _selected_doc, _can_research, _clock, motion_enabled, _seal_target_hovered)
 
 	func _draw_stamp_box() -> void:
-		var w := _stamp_btn.size.x
-		var h := _stamp_btn.size.y
-		var hov := _stamp_btn.is_hovered()
-		var press_dy := sin(_stamp_press_t * PI) * 8.0 if _stamp_press_t > 0.0 else (-2.0 if (hov and _can_research) else 0.0)
-		if hov and _can_research:
-			ShopCraftChrome.draw_soft_glow(_stamp_btn, Vector2(w * 0.5, h * 0.5), 54.0, Color(0.95, 0.36, 0.22, 0.34))
-		var r := Rect2(24.0, 26.0 + press_dy, w - 48.0, 48.0)
-		_stamp_btn.draw_rect(Rect2(r.position + Vector2(0, 4), r.size), Color(0.05, 0.02, 0.01, 0.45))
-		var bg := Color("a83223") if _can_research else Color("4a382c")
-		if hov and _can_research:
-			bg = Color("c4422f")
-		_stamp_btn.draw_rect(r, bg)
-		_stamp_btn.draw_rect(Rect2(r.position.x + 2, r.position.y, r.size.x - 4, 2), Color(1.0, 0.85, 0.65, 0.32))
-		var fh := Typography.HEADING
-		if fh != null:
-			var lsz := Typography.text_size(fh, _stamp_label, 14)
-			Typography.draw_text(_stamp_btn, fh, Vector2(roundf(r.get_center().x - lsz.x * 0.5), r.get_center().y + 5.0), _stamp_label, 14, Color("fff3d4") if _can_research else Color("9e8d7b"))
+		ScrollBlueprint.draw_wooden_hanko(_stamp_btn, _stamp_label, _can_research, _stamp_press_t, _clock, motion_enabled)
 
 
 ## ── 4. 战备药油铜釜特写台（杉木药架 + 实时变色沸腾铜釜 + 火门铁牌 + 拖瓶倾倒军旗）──
@@ -693,10 +846,13 @@ class CauldronTable extends ForgeCloseupBase:
 	var _reason_lbl: Label
 
 	var _bubbles: Array[Dictionary] = []
+	var _hover_t := {}
 	var _dragging_oil_idx := -1
 	var _dragging_oil_id := ""
 	var _drag_origin := Vector2.ZERO
 	var _drag_pos := Vector2.ZERO
+	var _drag_prev_x := 0.0
+	var _drag_tilt := 0.0
 	var _drag_active := false
 	var _pour_banner_idx := -1
 	var _pour_anim_t := 0.0
@@ -723,6 +879,8 @@ class CauldronTable extends ForgeCloseupBase:
 		_dragging_oil_idx = -1
 		_dragging_oil_id = ""
 		_drag_active = false
+		_drag_tilt = 0.0
+		_pour_anim_t = 0.0
 		if _fx_layer != null:
 			_fx_layer.queue_redraw()
 
@@ -756,8 +914,8 @@ class CauldronTable extends ForgeCloseupBase:
 		add_child(_firebox_btn)
 
 		var slip := make_focus_slip_panel(true)
-		slip.position = Vector2(738, 268)
-		slip.custom_minimum_size = Vector2(304, 72)
+		slip.position = Vector2(764, 282)
+		slip.custom_minimum_size = Vector2(292, 74)
 		add_child(slip)
 		var scol := VBoxContainer.new()
 		scol.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -804,6 +962,7 @@ class CauldronTable extends ForgeCloseupBase:
 		trigger_impact(3.0, 1.0)
 		spawn_ring(Vector2(560, 332), 108.0, _oil_tint.lightened(0.40), 0.48)
 		spawn_burst(Vector2(560, 332), 22, [_oil_tint.lightened(0.32), Color("fff0c2"), _oil_tint], -90.0, 35.0, 115.0, -PI * 0.88, -PI * 0.12, 6.0)
+		spawn_callout(Vector2(560, 294), "+1", _oil_tint.lightened(0.55))
 		sound_requested.emit("oil_brew")
 
 	func fire_pour_fx(team_idx: int) -> void:
@@ -813,6 +972,7 @@ class CauldronTable extends ForgeCloseupBase:
 		var bx := 326.0 if team_idx == 0 else 794.0
 		spawn_ring(Vector2(bx, 602), 84.0, _oil_tint.lightened(0.38), 0.44)
 		spawn_burst(Vector2(bx, 588), 20, [_oil_tint.lightened(0.35), _oil_tint, Color("fff3cc")], 160.0, 45.0, 130.0)
+		spawn_seal_bloom(Vector2(bx + 110.0, 602.0), GameText.forge_ui("forge_page.fill_oils_cauldron"), _oil_tint)
 		sound_requested.emit("oil_pour")
 
 	func present_state(data: Dictionary) -> void:
@@ -823,7 +983,7 @@ class CauldronTable extends ForgeCloseupBase:
 		_can_brew = bool(data.can_brew)
 		if not _selected_oil.is_empty():
 			_oil_tint = Color(String(_selected_oil.get("accent", "c25036")))
-			UI.set_copy(_effect_lbl, CopyFormat.join_meta([String(_selected_oil.name), String(_selected_oil.effect_text), "%d 胜" % int(_selected_oil.charges)]))
+			UI.set_copy(_effect_lbl, CopyFormat.join_meta([String(_selected_oil.name), String(_selected_oil.effect_text), GameText.forge_ui("forge_oil.wins_badge") % int(_selected_oil.charges)]))
 		fill_cost_row(_cost_row, data.costs, data.stock, true, false)
 		var reason := String(data.reason)
 		UI.set_copy(_reason_lbl, reason)
@@ -861,6 +1021,8 @@ class CauldronTable extends ForgeCloseupBase:
 				_dragging_oil_id = oid
 				_drag_origin = btn.position + mb.position
 				_drag_pos = _drag_origin
+				_drag_prev_x = _drag_origin.x
+				_drag_tilt = 0.0
 				_drag_active = false
 				if _selected_id != oid:
 					sound_requested.emit("cork_pop")
@@ -876,11 +1038,16 @@ class CauldronTable extends ForgeCloseupBase:
 				_dragging_oil_idx = -1
 				_dragging_oil_id = ""
 				_drag_active = false
+				_drag_tilt = 0.0
 				if _fx_layer != null:
 					_fx_layer.queue_redraw()
 		elif ev is InputEventMouseMotion and _dragging_oil_id == oid:
 			var cur := btn.position + (ev as InputEventMouseMotion).position
+			var dx := cur.x - _drag_prev_x
+			_drag_prev_x = cur.x
 			_drag_pos = cur
+			if motion_enabled:
+				_drag_tilt = clampf(lerpf(_drag_tilt, clampf(dx * 0.018, -0.24, 0.24), 0.35), -0.24, 0.24)
 			if cur.distance_to(_drag_origin) > 12.0:
 				_drag_active = true
 				for b in _banner_btns:
@@ -890,7 +1057,17 @@ class CauldronTable extends ForgeCloseupBase:
 
 	func _tick_table(dt: float) -> void:
 		if _pour_anim_t > 0.0:
-			_pour_anim_t = maxf(0.0, _pour_anim_t - dt * 2.2)
+			_pour_anim_t = maxf(0.0, _pour_anim_t - dt * 1.9)
+			if _pour_banner_idx >= 0 and _pour_banner_idx < _banner_btns.size():
+				_banner_btns[_pour_banner_idx].queue_redraw()
+		if absf(_drag_tilt) > 0.004:
+			_drag_tilt = move_toward(_drag_tilt, 0.0, dt * 2.2)
+		for idx in _bottle_btns:
+			var i := int(idx)
+			var b: Button = _bottle_btns[idx]
+			var is_sel: bool = i < _oils.size() and String(_oils[i].id) == _selected_id
+			if step_hover_map(_hover_t, i, is_sel or b.is_hovered(), dt):
+				b.queue_redraw()
 
 	func _draw_bottle_cubby(btn: Button, idx: int) -> void:
 		if idx >= _oils.size():
@@ -899,13 +1076,14 @@ class CauldronTable extends ForgeCloseupBase:
 		var oid := String(oil.id)
 		var is_sel := (oid == _selected_id)
 		var hov := btn.is_hovered()
+		var ht := 1.0 if is_sel else float(_hover_t.get(idx, 1.0 if hov else 0.0))
 		var stock := int(oil.stock)
 		var acc := Color(String(oil.get("accent", "c25036")))
 		var w := btn.size.x
 		var shelf_y := 152.0
-		var lift := 5.0 if (is_sel or hov) else 0.0
-		if is_sel or hov:
-			ShopCraftChrome.draw_soft_glow(btn, Vector2(w * 0.5, 92.0), 62.0, Color(acc.r, acc.g, acc.b, 0.42 if is_sel else 0.22))
+		var lift := 5.5 * ht
+		if ht > 0.02:
+			ShopCraftChrome.draw_soft_glow(btn, Vector2(w * 0.5, 92.0), 62.0, Color(acc.r, acc.g, acc.b, lerpf(0.0, 0.42 if is_sel else 0.22, ht)))
 		btn.draw_rect(Rect2(w * 0.5 - 26.0, shelf_y - 4.0, 52.0, 6.0), Color(0.05, 0.02, 0.01, 0.48))
 		var btex: Texture2D = InteriorArt.oil_bottle_texture(idx)
 		if btex != null:
@@ -918,7 +1096,7 @@ class CauldronTable extends ForgeCloseupBase:
 			btn.draw_rect(Rect2(tag_r.position.x, tag_r.position.y, tag_r.size.x, 3.0), acc)
 		var fc := Typography.CAPTION
 		if fc != null:
-			var label := "%s  %s" % [String(oil.name).left(2), ("×%d" % stock) if stock > 0 else "—"]
+			var label := CopyFormat.join_meta([String(oil.name).left(2), ("×%d" % stock) if stock > 0 else "—"])
 			var lsz := Typography.text_size(fc, label, 11)
 			Typography.draw_text(btn, fc, Vector2(roundf(tag_r.get_center().x - lsz.x * 0.5), tag_r.position.y + 19.0), label, 11, UI.INK)
 
@@ -930,7 +1108,9 @@ class CauldronTable extends ForgeCloseupBase:
 			ShopCraftChrome.draw_soft_glow(_firebox_btn, Vector2(w * 0.5, h * 0.5), 56.0, Color(1.0, 0.56, 0.20, 0.36))
 		var fh := Typography.HEADING
 		if fh != null:
-			var txt := CopyFormat.join_meta(["添火熬制", "+1"]) if _can_brew else "资材不足"
+			var is_unlocked := bool(_selected_oil.get("unlocked", true))
+			var is_full := int(_selected_oil.get("stock", 0)) >= int(_selected_oil.get("cap", ForgeWorkshop.OIL_STOCK_CAP))
+			var txt := CopyFormat.join_meta([GameText.forge_ui("forge_oil.firebox_brew"), "+1"]) if _can_brew else (GameText.forge_ui("forge_oil.firebox_locked") % int(_selected_oil.get("camp", 1)) if not is_unlocked else (GameText.forge_ui("forge_oil.firebox_full") if is_full else GameText.forge_ui("forge_oil.firebox_shortage")))
 			var tsz := Typography.text_size(fh, txt, 12)
 			var plate_w := maxf(tsz.x + 22.0, 108.0)
 			var pr := Rect2(roundf((w - plate_w) * 0.5), h - 24.0, plate_w, 22.0)
@@ -963,29 +1143,46 @@ class CauldronTable extends ForgeCloseupBase:
 		btn.draw_rect(Rect2(6.0, 8.0, 6.0, h - 14.0), acc if not locked else Color("8a7c6c"))
 		if has_oil or drag_over:
 			ShopCraftChrome.draw_soft_glow(btn, Vector2(w * 0.5, h * 0.5), 110.0, Color(_oil_tint.r, _oil_tint.g, _oil_tint.b, 0.24 if drag_over else 0.12))
-		var btex: Texture2D = MapChrome.team_banner_texture(team_idx, true)
+		# Silk-oil sheen wave sweeping across the banner cloth upon pouring!
+		if _pour_banner_idx == team_idx and _pour_anim_t > 0.01:
+			var prog := 1.0 - _pour_anim_t
+			var wave_x := lerpf(16.0, w - 36.0, prog)
+			var wave_a := sin(prog * PI) * 0.42
+			btn.draw_rect(Rect2(wave_x - 28.0, 8.0, 56.0, h - 14.0), Color(_oil_tint.lightened(0.45).r, _oil_tint.lightened(0.45).g, _oil_tint.lightened(0.45).b, wave_a))
+			btn.draw_rect(Rect2(wave_x - 8.0, 8.0, 16.0, h - 14.0), Color(1.0, 0.96, 0.86, wave_a * 0.85))
+		var btex: Texture2D = UIIcons.texture_at("expedition/team_banner_%d" % team_idx, 32, &"light", &"default" if not locked else &"inactive")
 		if btex != null:
-			btn.draw_texture_rect(btex, Rect2(26.0, roundf((h - 40.0) * 0.5), 40.0, 40.0), false)
+			btn.draw_texture_rect(btex, Rect2(28.0, roundf((h - 32.0) * 0.5), 32.0, 32.0), false)
 		var fh := Typography.HEADING
 		var fc := Typography.CAPTION
 		if fh != null:
 			var base_name := String(to.get("label", Glossary.team_name(team_idx)))
-			var tlbl := CopyFormat.join_meta([base_name, "远征中"]) if locked else base_name
-			Typography.draw_text(btn, fh, Vector2(82.0, 46.0), tlbl, 16, UI.INK if not locked else UI.MUTED)
+			var tlbl := CopyFormat.join_meta([base_name, GameText.forge_ui("forge_wall.on_expedition")]) if locked else base_name
+			Typography.draw_text(btn, fh, Vector2(76.0, 46.0), tlbl, 16, UI.INK if not locked else UI.MUTED)
 		if fc != null:
+			var sel_short := String(_selected_oil.get("name", "")).left(2)
+			var cur_oid := String(to.get("id", ""))
 			var sub := ""
-			if has_oil:
-				sub = CopyFormat.join_meta([active_name.left(2), "余 %d 胜" % charges])
-			elif drag_over:
-				sub = "松手倾倒涂抹"
+			var scol := UI.MUTED
+			if drag_over:
+				sub = (GameText.forge_ui("forge_oil.banner_drop_swap") % sel_short) if (has_oil and cur_oid != _selected_id) else GameText.forge_ui("forge_oil.banner_drop_apply")
+				scol = UI.SEAL
+			elif hov and has_oil and interactive and cur_oid != _selected_id:
+				sub = CopyFormat.join_meta([active_name.left(2), GameText.forge_ui("forge_oil.banner_hover_swap") % sel_short])
+				scol = UI.SEAL
+			elif has_oil:
+				sub = CopyFormat.join_meta([active_name.left(2), GameText.forge_ui("forge_oil.wins_left") % charges])
+				scol = UI.GREEN
 			elif can_apply:
-				sub = "涂抹药油"
+				sub = GameText.forge_ui("forge_oil.banner_apply")
+				scol = UI.INK
 			elif brew_direct:
-				sub = "现煮并涂抹"
+				sub = GameText.forge_ui("forge_oil.banner_brew_apply")
+				scol = UI.SEAL
 			else:
-				sub = "远征中" if locked else "材料不足"
-			var scol := UI.GREEN if has_oil else (UI.SEAL if (brew_direct or drag_over) else UI.MUTED)
-			Typography.draw_text(btn, fc, Vector2(82.0, 74.0), sub, 12, scol)
+				sub = GameText.forge_ui("forge_wall.on_expedition") if locked else GameText.forge_ui("forge_oil.banner_shortage")
+				scol = UI.MUTED
+			Typography.draw_text(btn, fc, Vector2(76.0, 74.0), sub, 12, scol)
 		var max_pips := clampi(maxi(int(_selected_oil.get("charges", 3)), charges), 3, 5)
 		var start_x := w - 28.0 - float(max_pips - 1) * 18.0
 		var cy := h * 0.5
@@ -1026,8 +1223,8 @@ class CauldronTable extends ForgeCloseupBase:
 		if _drag_active and _dragging_oil_idx >= 0:
 			var btex: Texture2D = InteriorArt.oil_bottle_texture(_dragging_oil_idx)
 			if btex != null:
-				canvas.draw_set_transform(_drag_pos, -0.72, Vector2.ONE)
-				canvas.draw_texture_rect(btex, Rect2(-26.0, -39.0, 52.0, 78.0), false)
+				canvas.draw_set_transform(_drag_pos, -0.72 + _drag_tilt, Vector2.ONE)
+				canvas.draw_texture_rect(btex, Rect2(-32.0, -48.0, 64.0, 96.0), false)
 				canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 				for b in _banner_btns:
 					if Rect2(b.position, b.size).has_point(_drag_pos):

@@ -365,11 +365,12 @@ static func _build_forge_anvil() -> AudioStreamWAV:
 			+ sin(TAU * 2390.0 * t) * exp(-t * 19.0) * 0.26
 			+ sin(TAU * 6430.0 * t) * exp(-t * 42.0) * 0.12
 		) * ring_env * 0.42
-		var quench := 0.0
-		if t >= 0.042 and t <= 0.210:
-			var u := (t - 0.042) / 0.168
-			quench = hiss_bp * sin(PI * u) * exp(-u * 1.15) * 0.22
-		buf[i] = clampf(hammer + anvil + quench, -1.0, 1.0)
+		# Crisp white-hot forging spark snap (12..58ms) — leaves clean headroom for delayed quench_hiss
+		var spark := 0.0
+		if t >= 0.012 and t <= 0.058:
+			var u := (t - 0.012) / 0.046
+			spark = hiss_bp * sin(PI * u) * exp(-u * 1.45) * 0.20
+		buf[i] = clampf(hammer + anvil + spark, -1.0, 1.0)
 	return _make_wav(_smooth_edges(buf))
 
 
@@ -674,7 +675,7 @@ static func _build_furnace_bellows() -> AudioStreamWAV:
 			var te := t - 0.055
 			ember = sin(TAU * 1580.0 * te) * exp(-te * 190.0) * minf(1.0, te * 1800.0) * 0.22
 		buf[i] = clampf(air + hearth + ember, -1.0, 1.0)
-	return _make_wav(buf)
+	return _make_wav(_smooth_edges(buf))
 
 
 ## Ceramic oil flask clink + gentle simmering herb-oil pour (180ms).
@@ -710,7 +711,7 @@ static func _build_oil_brew() -> AudioStreamWAV:
 			b2 = sin(TAU * f2 * t2) * exp(-t2 * 30.0) * minf(1.0, t2 * 650.0) * 0.26
 		var shimmer := bp * sin(PI * clampf((t - 0.020) / 0.145, 0.0, 1.0)) * 0.16 if t >= 0.020 else 0.0
 		buf[i] = clampf(clink + b1 + b2 + shimmer, -1.0, 1.0)
-	return _make_wav(buf)
+	return _make_wav(_smooth_edges(buf))
 
 
 ## Light cold-iron hammer tap on anvil horn for medallion & tool selection (64ms).
@@ -730,7 +731,7 @@ static func _build_anvil_tink() -> AudioStreamWAV:
 			+ sin(TAU * 4320.0 * t) * exp(-t * 72.0) * 0.18
 		) * exp(-t * 46.0) * minf(1.0, t * 2400.0) * 0.34
 		buf[i] = clampf(tink + hit, -1.0, 1.0)
-	return _make_wav(buf)
+	return _make_wav(_smooth_edges(buf))
 
 
 ## Crisp wooden soroban (Japanese abacus) bead double clack for tally/price selection (48ms).

@@ -724,7 +724,7 @@ func play(kind: String, volume_db := -16.0, bus := AudioService.BUS_UI, side := 
 		player.pitch_scale = float(HOVER_GLIDE_PITCHES[_hover_streak]) * randf_range(0.99, 1.01)
 	elif kind in ["milestone_chime", "recruit_seal", "stair_up", "stair_down", "incense_chime"]:
 		player.pitch_scale = 1.0
-	elif kind in ["shop_pick", "shop_place", "shop_coin_cascade", "shop_wrap_cloth", "shop_shortage_knock", "abacus_clack"]:
+	elif kind in ["shop_pick", "shop_place", "shop_coin_cascade", "shop_wrap_cloth", "shop_shortage_knock", "abacus_clack", "anvil_tink", "oil_pour", "cork_pop"]:
 		player.pitch_scale = randf_range(0.955, 1.045)
 	elif kind in ["shop_scale_tip", "shop_bell_brush", "lucky_bell"]:
 		player.pitch_scale = randf_range(0.985, 1.018)

@@ -37,6 +37,7 @@ static var STATION_HOVER_LABEL := {
 var camp_level := 1
 var unlocks := {"smelt": true, "inscriptions": false, "doctrines": false, "oils": true}
 var rack_count := 0
+var quench_weather := false
 var genzo_bond_level := 0
 var genzo_discount_pct := 0
 var active_station := ""
@@ -126,9 +127,6 @@ func set_environment(dl: Vector3, s_idx := -1, mp := -1.0) -> void:
 	if mp >= 0.0:
 		moon_phase = mp
 	_refresh_backdrop_texture()
-	if _shader_mat != null:
-		_shader_mat.set_shader_parameter("night_amt", clampf(daylight.x, 0.0, 1.0))
-		_shader_mat.set_shader_parameter("twilight_amt", clampf(daylight.y, 0.0, 1.0))
 	if _overlay != null:
 		_overlay.queue_redraw()
 
@@ -180,6 +178,7 @@ func apply_snapshot(forge_snap: Dictionary) -> void:
 	camp_level = maxi(1, int(forge_snap.get("camp", 1)))
 	unlocks = forge_snap.get("unlocks", unlocks)
 	rack_count = (forge_snap.get("rack", []) as Array).size()
+	quench_weather = bool(forge_snap.get("quench_weather", false))
 	var g: Dictionary = forge_snap.get("genzo", {})
 	genzo_bond_level = int(g.get("bond_level", 0))
 	genzo_discount_pct = int(g.get("discount_pct", 0))
@@ -598,6 +597,16 @@ func _draw_particles(sr: Rect2, px: float, py: float) -> void:
 		var sx := cauld_x + sin(_clock * 1.7 + float(j) * 2.2) * 5.0 * px + float(j - 1) * 6.0 * px
 		var sy := cauld_y - t * 24.0 * py
 		_overlay.draw_rect(Rect2(floorf(sx), floorf(sy), 6.0 * px, 2.5 * py), Color("f7ecd2", sin(t * PI) * steam_a))
+
+	# Cool cerulean quenching vapor above the wooden water barrel when Quench Weather ("淬火天时") is active
+	if quench_weather:
+		var qx := sr.position.x + 318.0 * px
+		var qy := sr.position.y + 222.0 * py
+		for j in 3:
+			var t := fposmod(_clock * 0.55 + float(j) * 0.33, 1.0)
+			var sx := qx + sin(_clock * 2.1 + float(j) * 1.9) * 4.5 * px + float(j - 1) * 5.0 * px
+			var sy := qy - t * 22.0 * py
+			_overlay.draw_rect(Rect2(floorf(sx), floorf(sy), 5.0 * px, 2.5 * py), Color("a8d8f0", sin(t * PI) * 0.36))
 
 	# Station-specific celebratory craft burst particles (anvil sparks / furnace embers / doctrine motes / oil vapor)
 	for bp in _burst_particles:

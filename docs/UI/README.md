@@ -10,7 +10,7 @@
 | --- | --- |
 | [设计理念与排版规范](design-principles.md) | 全站统一视觉哲学、画布共轴对齐、文字基线与字号下限、深浅对比度、像素图标、50 人大数据量交互、Tooltip 白名单与验收门禁 |
 | [本阵设计与接口](camp-headquarters.md) | 活态庭院、五厅拟物室内（库房/主殿/招贤/茶亭/商铺）、器物按钮谱系、交互契约与模块接口 |
-| [锻造坊](forge-workshop.md) | 全景工坊 ⇄ 四座近景器物互动台面、50 枚刀铭刃架与 50 人点将簿、六系熔炉、工坊技艺、战备药油与源藏联动 |
+| [锻造坊](forge-workshop.md) | 全景工坊 ⇄ 四座近景器物互动台面、50 枚刀铭刃架与 50 人兵阁悬札名牌墙、双折百炼秘传器谱、1:1 像素图标与文案单源规范 |
 | [行囊与商铺](bag-and-shop.md) | 俯视旅人案几行囊、560×350 商铺室内与实景特写案台、54 枚 32×32 像素物品图标（含 8 件四时风物与 8 件观天风物）与铃子商铺体系 |
 | [行囊排版与设计规范](bag-immersion.md) | 俯视旅人案几 1120×700 网格预算、三大微缩实景舞台（床之间壁龛 / 织锦角带丝绦 / 案头静物）、字号与光影红线、统一接口契约 |
 | [商铺设计、排版与接口规范](shop-immersion-spec.md) | 商铺特写案台双轨字族排版、16 张 2× 像素材质谱系、纯加法 GPU 烛火光影、弹簧微物理与模块统一接口契约 |
@@ -40,7 +40,7 @@
 | 公共纸面与昼夜穿透材质 | `scripts/views/shared/ui_surface_effects.gd`、`assets/ui/materials/paper_surface.gdshader` |
 | 卡片颗粒、光照与柔和投影 | `scripts/views/shared/character_card.gd`、`assets/ui/materials/floating_card_*.gdshader` |
 | 居所多楼层室内大厅、契约与 2.5D 光影 | `scripts/contracts/residence_contract.gd`、`scripts/views/residence/residence_hall_stage.gd`、`residence_interior_art.gd`、`weapon_forge_art.gd`、`assets/residence/shaders/{residence_interior,residence_actor_lit,residence_actor_shadow}.gdshader` |
-| 锻造坊室内舞台、契约与四座近景器物台面 | `scripts/contracts/forge_contract.gd`、`scripts/models/forge_workshop.gd`、`scripts/views/forge/forge_{page,workshop_stage,interior_art,craft_buttons,closeup_base,anvil_table,closeup_tables}.gd`、`assets/forge/shaders/forge_{interior,closeup}.gdshader`、`scenes/ui/pages/forge_page.tscn` |
+| 锻造坊室内舞台、契约与四座近景器物台面 | `scripts/contracts/forge_contract.gd`、`scripts/models/forge_workshop.gd`、`scripts/views/forge/forge_{page,workshop_stage,interior_art,craft_buttons,closeup_base,anvil_table,closeup_tables,scroll_blueprint,roster_wall}.gd`、`assets/forge/shaders/forge_{interior,closeup}.gdshader`、`scenes/ui/pages/forge_page.tscn` |
 | 行囊、商铺与 54 枚像素物品图集 | `scripts/models/bag_shop.gd`、`scripts/views/shared/item_icons.gd`、`scripts/views/shop_bag/bag_{page,desk_chrome,scene_dioramas}.gd`、`assets/bag/shaders/bag_desk.gdshader`、`scripts/views/shop_bag/shop_{page,stage,interior_art,closeup_stage,closeup_draw}.gd`、`assets/shop/shaders/shop_{interior,closeup}.gdshader`、`assets/shop/closeup/`、`scenes/ui/pages/{bag,shop}_page.tscn` |
 | 本阵庭院、专属器物按钮与五厅室内 | `scripts/views/camp/camp_management.gd`、`camp_management_input.gd`、`camp_room_transitions.gd`、`camp_craft_buttons.gd`、`camp_estate_backdrop.gd`、`camp_overview_art.gd`、`camp_main_hall_stage.gd`、`camp_storehouse_stage.gd`、`recruit_teahouse_stage.gd`、`camp_recruit_dossier.gd`、`camp_npc_panel.gd`、`camp_neighbor_dossier.gd`、`assets/camp/shaders/{camp_backdrop,camp_overview}.gdshader`、`assets/camp/main_hall/main_hall_interior.gdshader`、`assets/camp/storehouse/storehouse_interior.gdshader`、`assets/camp/teahouse/{recruit_teahouse,teahouse_actor_light}.gdshader` |
 | 角色展示台、远山与水岸 | `scripts/views/codex/codex_stage.gd`、`assets/ui/materials/portrait_stage_light.gdshader` |
