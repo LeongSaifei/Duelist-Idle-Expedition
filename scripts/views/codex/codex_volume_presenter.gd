@@ -9,6 +9,7 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const Library = preload("res://scripts/views/shared/character_library.gd")
 const CodexCard = preload("res://scripts/views/codex/codex_card.gd")
+const CodexIcons = preload("res://scripts/views/codex/codex_icons.gd")
 const AlmanacCatalog = preload("res://scripts/models/codex_almanac_catalog.gd")
 const ItemCatalog = preload("res://scripts/models/codex_item_catalog.gd")
 const Codex = preload("res://scripts/models/codex.gd")
@@ -87,15 +88,26 @@ static func _rebuild_lineage_bar(host: Control) -> void:
 	_sync_lineage_pressed(host)
 
 
+static func _seal_icon_for_group(group: String) -> String:
+	match group:
+		"": return "all"
+		"resident": return "camp"
+		"artisan": return "craft"
+		"elder": return "guest"
+		"pet": return "pets"
+		_: return group
+
+
 static func _add_lineage_button(host: Control, group: String, title: String) -> void:
 	var btn  := Button.new()
 	btn.name = "Lineage_" + ("All" if group.is_empty() else group)
-	UI.set_copy(btn, title)
-	btn.toggle_mode = true
-	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	Typography.apply(btn, &"section")
-	btn.add_theme_font_size_override("font_size", 12)
-	host._apply_ink_tab_skin(btn, true, true)
+	CodexIcons.configure_seal_filter_button(
+		btn,
+		_seal_icon_for_group(group),
+		title,
+		host._show_whisper,
+		host._hide_whisper
+	)
 	btn.pressed.connect(func():
 		host.sound_requested.emit("ink_brush")
 		host.active_lineage = group

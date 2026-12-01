@@ -24,6 +24,7 @@
 | [营地天气与四季](../gameplay/CAMP_WEATHER.md) | 营地日历、月历窗口、17 种天气、24 节气、风与气温、地表积水冰雪及历书预览 |
 | [功绩阁](achievements.md) | 暖杉木绘马挂架、五态桧木绘马牌、62 枚像素徽章管线、键盘导航与微音效（规则见 [成就系统](../gameplay/ACHIEVEMENTS.md)） |
 | [图鉴设计与接口](codex-system-design.md) | 对开和装《图鉴》六卷（魔物/人物/邻里/器物 45 件/地志/岁时 53 条）、实景像素栖境、书房微物理音效与完整接口契约 |
+| [图鉴排版与设计规范](codex-layout-and-design-spec.md) | Codex 9.0「书斋博物志」画布几何、材质光影、≥11px 排版红线、右缘考据夹签、六大拟物交互、12 套拟音与统一分卷接口规范 |
 | [角色图鉴](character-codex.md) | 图录数据、名称表、展示文案与共用组件维护说明 |
 | [默认主题与共享样式](samurai-theme.md) | 基础控件默认外观、共享函数与材质参考 |
 | [字体规范](typography.md) | Crimson Pro / IBM Plex Sans 数字拉丁双轨 + 方正筑紫明朝 / 霞鹜文楷 回退、等宽字号与渲染 |
@@ -48,7 +49,7 @@
 | 营地景物、四季天气与动态 | `scripts/models/camp_calendar_model.gd`、`scripts/views/camp/camp_scenery.gd`、`camp_calendar.gd`、`camp_weather_transition.gd`、`camp_falling_leaves.gd`、`camp_thunder.gd`、`camp_ambient_audio.gd`、`camp_texture_motion.gd`、`assets/camp/shaders/camp_*.gdshader` |
 | 远征舆图与战斗拟物器物层 | `scripts/views/expedition/expedition_{artifacts,artifact_btn,battle_layer,battle_hud,hud_widgets,deploy_bench_card,report_presenter}.gd` |
 | 案头演武对阵沙盘（PvP） | `scripts/views/expedition/pvp_page.gd`、`scenes/ui/pages/pvp_page.tscn` |
-| 图鉴对开博物帖、栖境与契约 | `scripts/contracts/codex_contract.gd`、`scripts/models/codex.gd`、`scripts/views/codex/codex_{page,book_chrome,almanac_spread,card,habitat}.gd` |
+| 图鉴对开博物帖、栖境与契约 | `scripts/contracts/codex_contract.gd`、`scripts/models/codex.gd`、`scripts/views/codex/codex_{page,page_canvas,book_chrome,desk_art,icons,margin_slip,interactive_layer,items_spread,regions_spread,almanac_spread,card,habitat}.gd`、`assets/codex/shaders/{codex_book,codex_figure_depth}.gdshader` |
 | 手抄和纸弹窗与离线「归营围炉」明信片 | `scripts/views/shared/confirmation_dialog.gd`、`scripts/views/camp/offline_receipt.gd`、`scripts/views/camp/offline_camp_vignette.gd` |
 | 公共按钮反馈、微音效与减少动态 | `scripts/views/shared/ui_motion.gd`、`scripts/views/shared/ui_button_feedback.gd`、`scripts/views/shared/ui_audio.gd` |
 

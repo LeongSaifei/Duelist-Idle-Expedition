@@ -21,6 +21,9 @@ const Typography = preload("res://scripts/views/shared/typography.gd")
 const OverlayScroll = preload("res://scripts/views/shared/overlay_scroll_container.gd")
 const CodexContract = preload("res://scripts/contracts/codex_contract.gd")
 const BookChrome = preload("res://scripts/views/codex/codex_book_chrome.gd")
+const CodexIcons = preload("res://scripts/views/codex/codex_icons.gd")
+const MarginSlip = preload("res://scripts/views/codex/codex_margin_slip.gd")
+const InteractiveLayer = preload("res://scripts/views/codex/codex_interactive_layer.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 const ItemCatalog = preload("res://scripts/models/codex_item_catalog.gd")
 const ItemIcons = preload("res://scripts/views/shared/item_icons.gd")
@@ -34,6 +37,7 @@ const STAGE_H := 98
 static var _stage_bg_cache := {}
 
 var left_page: VBoxContainer
+var right_host: Control
 var right_page: VBoxContainer
 var tally_label: Label
 var category_bar: HBoxContainer
@@ -49,9 +53,16 @@ var next_btn: Button
 var stage_frame: Control
 var stage_bg_rect: TextureRect
 var stage_icon_canvas: Control
+var rubbing_overlay: Control
 var stage_mount_overlay: Control
 var name_label: Label
+var hanko_seal: Control
+var summary_bar: Control
+var story_label: Label
+var margin_slip: MarginSlip
 var jump_btn: Button
+var whisper_show: Callable = Callable()
+var whisper_hide: Callable = Callable()
 
 var active_category := "all"
 var ownership_filter := "all" # "all" / "owned" / "unowned"
@@ -159,12 +170,13 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	for cid: String in ItemCatalog.CATEGORY_ORDER:
 		var btn := Button.new()
 		btn.name = "ItemCat_" + cid
-		UI.set_copy(btn, String(ItemCatalog.CATEGORY_LABELS[cid]))
-		btn.toggle_mode = true
-		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		Typography.apply(btn, &"section")
-		btn.add_theme_font_size_override("font_size", 12)
-		apply_ink_tab_skin.call(btn, true, true)
+		CodexIcons.configure_seal_filter_button(
+			btn,
+			cid,
+			String(ItemCatalog.CATEGORY_LABELS[cid]),
+			whisper_show,
+			whisper_hide
+		)
 		var cap_cid := cid
 		btn.pressed.connect(func():
 			if active_category != cap_cid:
@@ -177,12 +189,14 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 
 	ownership_btn = Button.new()
 	ownership_btn.name = "ItemsOwnershipFilter"
-	UI.set_copy(ownership_btn, GameText.codex_ui("codex_items_spread.build.ownership_btn_text"))
-	ownership_btn.toggle_mode = true
-	ownership_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	Typography.apply(ownership_btn, &"caption")
-	ownership_btn.add_theme_font_size_override("font_size", 11)
-	apply_ink_tab_skin.call(ownership_btn, true, true)
+	CodexIcons.configure_seal_filter_button(
+		ownership_btn,
+		"all",
+		String(OWN_FILTER_LABELS.get("all", GameText.codex_ui("achievement_page.ready"))),
+		whisper_show,
+		whisper_hide,
+		Color("4c6b53")
+	)
 	ownership_btn.pressed.connect(_cycle_ownership_filter)
 	filter_row.add_child(ownership_btn)
 
@@ -247,15 +261,22 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	empty_box.hide()
 	scroll_col.add_child(empty_box)
 
-	# ── 右页：床之间漆木花台大展 + 题铭 + 三栏事实 + 考据正文 + 来源落款 ──
+	# ── 右页：床之间漆木花台大展 + 题铭方印 + 图标摘要 + 手记正文 + 可拉出宣纸考据夹签 ──
+	right_host = Control.new()
+	right_host.name = "ItemsRightHost"
+	right_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(right_host)
+
 	right_page = VBoxContainer.new()
 	right_page.name = "ItemsRightPage"
+	right_page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	right_page.add_theme_constant_override("separation", 10)
 	right_page.gui_input.connect(_on_right_wheel)
-	add_child(right_page)
+	right_host.add_child(right_page)
 
 	var head_bar := HBoxContainer.new()
 	head_bar.add_theme_constant_override("separation", 4)
+	head_bar.hide()
 	right_page.add_child(head_bar)
 
 	var hsp := Control.new()
@@ -327,6 +348,11 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	stage_icon_canvas.draw.connect(_draw_stage_item)
 	stage_frame.add_child(stage_icon_canvas)
 
+	rubbing_overlay = InteractiveLayer.CodexRubbingOverlay.new()
+	rubbing_overlay.motion_enabled = motion_enabled
+	rubbing_overlay.sound_requested.connect(func(kind: String): sound_requested.emit(kind))
+	stage_frame.add_child(rubbing_overlay)
+
 	stage_mount_overlay = Control.new()
 	stage_mount_overlay.name = "ItemStageMountCorners"
 	stage_mount_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -337,13 +363,13 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 			stage_mount_overlay.draw_rect(Rect2(14.0, 0.0, stage_mount_overlay.size.x - 28.0, 1.5), Color(1.0, 0.97, 0.88, 0.42)))
 	stage_frame.add_child(stage_mount_overlay)
 
-	# 题铭区：大号器名 + 持有/曾得/未拥方印 + 直达行囊/商铺/锻造坊按钮
+	# 题铭区：大号器名 + 手刻方印 + 卷角木印直达行囊/商铺/锻坊/远征
 	var title_block := VBoxContainer.new()
-	title_block.add_theme_constant_override("separation", 4)
+	title_block.add_theme_constant_override("separation", 6)
 	right_page.add_child(title_block)
 
 	var head_row := HBoxContainer.new()
-	head_row.add_theme_constant_override("separation", 10)
+	head_row.add_theme_constant_override("separation", 8)
 	title_block.add_child(head_row)
 
 	name_label = Label.new()
@@ -352,6 +378,9 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	name_label.add_theme_color_override("font_color", Color("2c231b"))
 	head_row.add_child(name_label)
 
+	hanko_seal = MarginSlip.HankoSeal.new()
+	hanko_seal.name = "ItemHankoSeal"
+	head_row.add_child(hanko_seal)
 
 	var nsp := Control.new()
 	nsp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -360,31 +389,144 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 
 	jump_btn = Button.new()
 	jump_btn.name = "ItemSystemJump"
-	UI.set_copy(jump_btn, GameText.codex_ui("codex_items_spread.build.jump_btn_text"))
 	jump_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	jump_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	Typography.apply(jump_btn, &"caption")
-	apply_ink_tab_skin.call(jump_btn, true)
-	jump_btn.add_theme_color_override("font_color", Color("736350"))
-	jump_btn.add_theme_color_override("font_hover_color", UI.SEAL)
+	CodexIcons.configure_wooden_stamp_button(
+		jump_btn, "bag",
+		GameText.codex_ui("codex_items_spread.build.jump_btn_text"),
+		whisper_show, whisper_hide)
 	jump_btn.pressed.connect(_trigger_system_jump)
 	head_row.add_child(jump_btn)
 
-	right_page.add_child(hairline_fn.call(Color(0.42, 0.34, 0.24, 0.15)))
+	summary_bar = MarginSlip.IconSummaryBar.new()
+	summary_bar.name = "ItemSummaryBar"
+	summary_bar.whisper_show = whisper_show
+	summary_bar.whisper_hide = whisper_hide
+	title_block.add_child(summary_bar)
+
 	var details := Facts.scroll_body(right_page)
+	story_label = Label.new()
+	story_label.name = "ItemStoryText"
+	Facts.style_story(story_label)
+	details.add_child(story_label)
+
+	# 可拉出半透明宣纸考据夹签（承载 detail_facts）
+	margin_slip = MarginSlip.new()
+	margin_slip.name = "ItemsMarginSlip"
+	margin_slip.set_motion_enabled(motion_enabled)
+	margin_slip.whisper_show = whisper_show
+	margin_slip.whisper_hide = whisper_hide
+	margin_slip.sound_requested.connect(func(kind: String): sound_requested.emit(kind))
+	right_host.add_child(margin_slip)
+
+	var slip_box := margin_slip.get_content_box()
+	var slip_head := Label.new()
+	UI.set_copy(slip_head, GameText.codex_ui("codex_v9.slip.items"))
+	Typography.apply(slip_head, &"section")
+	slip_head.add_theme_font_size_override("font_size", 12)
+	slip_head.add_theme_color_override("font_color", UI.SEAL)
+	slip_box.add_child(slip_head)
+	slip_box.add_child(hairline_fn.call(Color(0.42, 0.34, 0.24, 0.18)))
 	detail_facts = Facts.new()
-	details.add_child(detail_facts)
+	slip_box.add_child(detail_facts)
 
 	_sync_filter_buttons()
+
+
+func bind_whisper(show_fn: Callable, hide_fn: Callable) -> void:
+	whisper_show = show_fn
+	whisper_hide = hide_fn
+	if margin_slip != null:
+		margin_slip.whisper_show = show_fn
+		margin_slip.whisper_hide = hide_fn
+	if summary_bar != null:
+		summary_bar.whisper_show = show_fn
+		summary_bar.whisper_hide = hide_fn
 
 
 func layout_pages(lp: Rect2, rp: Rect2) -> void:
 	if left_page != null:
 		left_page.position = lp.position
 		left_page.size = lp.size
-	if right_page != null:
-		right_page.position = rp.position
-		right_page.size = rp.size
+	if right_host != null:
+		right_host.position = rp.position
+		right_host.size = rp.size
+
+
+func get_right_page() -> Control:
+	return right_page
+
+
+func play_hanko_stamp(animated := true) -> void:
+	if hanko_seal != null:
+		hanko_seal.play_stamp_in(animated)
+
+
+func tuck_margin_slip(emit_audio := false) -> bool:
+	if margin_slip != null and margin_slip.is_open:
+		margin_slip.set_open(false, emit_audio)
+		return true
+	return false
+
+
+func close_margin_slip_if_open() -> bool:
+	return tuck_margin_slip(true)
+
+
+func focus_featured() -> void:
+	for rarity_pref in ["epic", "rare", "uncommon"]:
+		for e: Dictionary in _entries:
+			if String(e.id) != active_item_id and bool(e.collected) and String(e.get("rarity", "")) == rarity_pref:
+				focus_item(String(e.id), true)
+				return
+	for e: Dictionary in _entries:
+		if String(e.id) != active_item_id and bool(e.collected):
+			focus_item(String(e.id), true)
+			return
+
+
+func focus_featured_item() -> void:
+	focus_featured()
+
+
+func loupe_inspect(global_pos: Vector2) -> Dictionary:
+	if stage_frame != null:
+		var sr := stage_frame.get_global_rect()
+		if sr.has_point(global_pos):
+			var ent := _active_entry()
+			if not ent.is_empty():
+				var tex := UIIcons.item_at(String(ent.icon_id), 96)
+				var unowned := String(ent.state) == CodexContract.STATE_UNOWNED
+				return {
+					"texture": tex,
+					"region": Rect2(Vector2.ZERO, tex.get_size()) if tex != null else Rect2(),
+					"stage_rect": Rect2(sr.position - global_position, sr.size),
+					"zoom": 1.85,
+					"modulate": Color(0.24, 0.19, 0.14, 0.56) if unowned else Color.WHITE,
+					"clue": String(ent.source) if unowned else "",
+					"bg_color": Color("ebe2cf"),
+				}
+	# Also magnify any hovered left-page item tile!
+	for ent: Dictionary in _visible_entries:
+		var iid := String(ent.id)
+		if not _tile_buttons.has(iid):
+			continue
+		var btn: Control = _tile_buttons[iid]
+		if not is_instance_valid(btn) or not btn.visible:
+			continue
+		var br := btn.get_global_rect()
+		if br.has_point(global_pos):
+			var tex := UIIcons.item_at(String(ent.icon_id), 96)
+			var unowned := String(ent.state) == CodexContract.STATE_UNOWNED
+			return {
+				"texture": tex,
+				"region": Rect2(Vector2.ZERO, tex.get_size()) if tex != null else Rect2(),
+				"stage_rect": Rect2(br.position - global_position, br.size),
+				"zoom": 1.45,
+				"modulate": Color(0.24, 0.19, 0.14, 0.56) if unowned else Color.WHITE,
+				"clue": String(ent.source) if unowned else "",
+				"bg_color": Color("f3ead7"),
+			}
+	return {}
 
 
 func set_available_jumps(jumps: Dictionary) -> void:
@@ -401,6 +543,10 @@ func set_daylight(value: Vector3) -> void:
 
 func set_motion_enabled(enabled: bool) -> void:
 	motion_enabled = enabled
+	if margin_slip != null:
+		margin_slip.set_motion_enabled(enabled)
+	if rubbing_overlay != null:
+		rubbing_overlay.motion_enabled = enabled
 	if not enabled:
 		_shimmer = 0.0
 	_sync_process()
@@ -462,6 +608,7 @@ func select_item(item_id: String, animated := true) -> void:
 	var next_idx := _visible_index_of(item_id)
 	var dir := -1 if (prev_idx >= 0 and next_idx >= 0 and next_idx < prev_idx) else 1
 	active_item_id = item_id
+	tuck_margin_slip()
 	_shimmer = 0.0
 	_last_render_sig = _compute_sig()
 	_sync_selected_tiles()
@@ -475,7 +622,7 @@ func select_item(item_id: String, animated := true) -> void:
 		page_flipped.emit(dir)
 
 
-func step_item(delta: int) -> void:
+func step_entry(delta: int) -> void:
 	if _visible_entries.size() <= 1:
 		return
 	var idx := _visible_index_of(active_item_id)
@@ -485,7 +632,11 @@ func step_item(delta: int) -> void:
 	select_item(String(next_ent.id), true)
 
 
-func pulse_active_item() -> void:
+func step_item(delta: int) -> void:
+	step_entry(delta)
+
+
+func pulse_active() -> void:
 	var ent := _active_entry()
 	if ent.is_empty():
 		return
@@ -498,6 +649,10 @@ func pulse_active_item() -> void:
 		sound_requested.emit(CodexContract.SOUND_CHIME if String(ent.get("rarity", "")) in ["rare", "epic"] else CodexContract.SOUND_INK_BRUSH)
 		if stage_icon_canvas != null:
 			stage_icon_canvas.queue_redraw()
+
+
+func pulse_active_item() -> void:
+	pulse_active()
 
 
 func _cycle_ownership_filter() -> void:
@@ -514,7 +669,8 @@ func _sync_filter_buttons() -> void:
 		btn.set_pressed_no_signal(String(cid) == active_category)
 		btn.queue_redraw()
 	if ownership_btn != null:
-		UI.set_copy(ownership_btn, "%s ▾" % String(OWN_FILTER_LABELS.get(ownership_filter, GameText.codex_ui("achievement_page.ready"))))
+		ownership_btn.set_meta("seal_icon_id", ownership_filter)
+		ownership_btn.set_meta("seal_whisper", String(OWN_FILTER_LABELS.get(ownership_filter, GameText.codex_ui("achievement_page.ready"))))
 		ownership_btn.set_pressed_no_signal(ownership_filter != "all")
 		ownership_btn.queue_redraw()
 
@@ -756,19 +912,21 @@ func _refresh_detail() -> void:
 	UI.set_copy(name_label, String(ent.name))
 	name_label.add_theme_color_override("font_color", Color("6b5e4c") if unowned else Color("2c231b"))
 
-	# 情境直达按钮（持有优先行囊，未拥有直达获取处；按当前宿主支持页面动态显隐）
+	# 情境卷角木印（持有优先行囊，未拥有直达获取处；按当前宿主支持页面动态显隐）
 	var target_jump := _resolve_jump_target(ent)
 	jump_btn.visible = not target_jump.is_empty()
 	if jump_btn.visible:
+		jump_btn.set_meta("stamp_icon_id", target_jump)
 		match target_jump:
 			"bag":
-				UI.set_copy(jump_btn, GameText.codex_ui("codex_items_spread.build.jump_btn_text"))
+				jump_btn.set_meta("stamp_whisper", GameText.codex_ui("codex_items_spread.build.jump_btn_text"))
 			"shop":
-				UI.set_copy(jump_btn, GameText.codex_ui("codex_items_spread.refresh_detail.jump_btn_text"))
+				jump_btn.set_meta("stamp_whisper", GameText.codex_ui("codex_items_spread.refresh_detail.jump_btn_text"))
 			"forge":
-				UI.set_copy(jump_btn, GameText.codex_ui("codex_items_spread.refresh_detail.jump_btn_text_2"))
+				jump_btn.set_meta("stamp_whisper", GameText.codex_ui("codex_items_spread.refresh_detail.jump_btn_text_2"))
 			"expedition":
-				UI.set_copy(jump_btn, GameText.codex_ui("codex_regions_spread.build.expedition_btn_text"))
+				jump_btn.set_meta("stamp_whisper", GameText.codex_ui("codex_regions_spread.build.expedition_btn_text"))
+		jump_btn.queue_redraw()
 
 	var status := GameText.codex_ui("codex_items_spread.refresh_detail" if st == CodexContract.STATE_OWNED else ("codex_items_spread.create_item_tile" if st == CodexContract.STATE_DISCOVERED else "codex_items_spread.create_item_tile_2"))
 	var sell_u := int(ent.get("sell_unit", 0))
@@ -795,6 +953,36 @@ func _refresh_detail() -> void:
 		["source", GameText.codex_ui("fact.source"), String(ent.source)],
 	]
 	detail_facts.set_facts(facts, notes)
+	if hanko_seal != null:
+		var seal_tone := "seal" if st == CodexContract.STATE_OWNED else ("moss" if st == CodexContract.STATE_DISCOVERED else "muted")
+		hanko_seal.set_seal(status, seal_tone)
+	if summary_bar != null:
+		var rarity_col: Color = ItemCatalog.RARITY_COLORS.get(rarity, Color("7d6b56"))
+		var clean_price := price.strip_edges()
+		if sell_u > 0:
+			clean_price = GameText.codex_ui("codex_v9.price.sell", true) % sell_u
+		elif buy_b > 0:
+			clean_price = GameText.codex_ui("codex_v9.price.buy", true) % buy_b
+		var s_items: Array = [
+			{"icon": "rarity", "value": rar_name, "whisper": GameText.codex_ui("codex_v9.whisper.rarity"), "accent": rarity_col},
+			{"icon": "qty", "value": "×%d" % qty, "whisper": GameText.codex_ui("codex_v9.whisper.qty"), "accent": Color("4c6b53") if qty > 0 else Color("8a7c68")},
+			{"icon": "coin", "value": clean_price, "whisper": GameText.codex_ui("codex_v9.whisper.price"), "accent": Color("9a722d")},
+		]
+		var stag := String(ent.get("season_tag", ""))
+		if not stag.is_empty():
+			s_items.append({"icon": "season", "value": stag, "whisper": GameText.codex_ui("codex_v9.whisper.season"), "accent": Color("a64253")})
+		summary_bar.set_items(s_items)
+	if rubbing_overlay != null:
+		rubbing_overlay.configure(unowned, String(ent.source))
+	if story_label != null:
+		var main_body := desc.strip_edges()
+		if main_body.is_empty():
+			main_body = String(ent.short).strip_edges()
+		if main_body.is_empty():
+			main_body = String(ent.source).strip_edges()
+		UI.set_copy(story_label, main_body)
+		story_label.visible = not main_body.is_empty()
+		story_label.add_theme_color_override("font_color", Color("7a6c59") if unowned else Color("3f3326"))
 
 
 func _resolve_jump_target(ent: Dictionary) -> String:
