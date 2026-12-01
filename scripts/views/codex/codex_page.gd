@@ -34,18 +34,13 @@ const DeskArt = preload("res://scripts/views/codex/codex_desk_art.gd")
 const MarginSlip = preload("res://scripts/views/codex/codex_margin_slip.gd")
 const InteractiveLayer = preload("res://scripts/views/codex/codex_interactive_layer.gd")
 const AlmanacSpread = preload("res://scripts/views/codex/codex_almanac_spread.gd")
-const AlmanacCatalog = preload("res://scripts/models/codex_almanac_catalog.gd")
 const RegionsSpread = preload("res://scripts/views/codex/codex_regions_spread.gd")
 const ItemsSpread = preload("res://scripts/views/codex/codex_items_spread.gd")
-const ItemCatalog = preload("res://scripts/models/codex_item_catalog.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
 const ProjectileDemo = preload("res://scripts/views/codex/codex_projectile_demo.gd")
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const NpcPortrait = preload("res://scripts/views/camp/camp_npc_portrait.gd")
-const Codex = preload("res://scripts/models/codex.gd")
 const CodexContract = preload("res://scripts/contracts/codex_contract.gd")
-const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
-const Expedition = preload("res://scripts/models/expedition.gd")
 const Calendar = preload("res://scripts/views/camp/camp_calendar.gd")
 const FIGURE_DEPTH_SHADER = preload("res://assets/codex/shaders/codex_figure_depth.gdshader")
 
@@ -430,27 +425,27 @@ func is_volume_mastered(vid: String) -> bool:
 		CodexContract.VOLUME_ITEMS:
 			if items_spread != null and not items_spread._entries.is_empty():
 				return items_spread.is_full_mastery()
-			var ic := ItemCatalog.summary_counts(ItemCatalog.resolve_entries(presentation))
+			var ic := GameCatalogView.codex_item_summary_counts(GameCatalogView.codex_item_entries(presentation))
 			return int(ic.total) > 0 and int(ic.collected) >= int(ic.total)
 		CodexContract.VOLUME_REGIONS:
 			if regions_spread != null and not regions_spread.codex_data.is_empty():
 				return regions_spread.is_full_mastery()
 			var cleared_map := {}
 			for item in codex_data.get("cleared_stages", []):
-				cleared_map[Codex.Data.canonical_stage_id(String(item))] = true
-			var r_n := Codex.Data.REGIONS.size()
+				cleared_map[GameCatalogView.canonical_stage_id(String(item))] = true
+			var r_n := GameCatalogView.regions().size()
 			if r_n <= 0:
 				return false
 			for ri in r_n:
-				var boss_st := ri * Codex.Data.STAGES_PER_REGION + (Codex.Data.STAGES_PER_REGION - 1)
-				if not cleared_map.has(Expedition.stage_id_at(boss_st)):
+				var boss_st := ri * GameCatalogView.STAGES_PER_REGION + (GameCatalogView.STAGES_PER_REGION - 1)
+				if not cleared_map.has(GameCatalogView.expedition_stage_id_at(boss_st)):
 					return false
 			return true
 		CodexContract.VOLUME_ALMANAC:
 			if almanac_spread != null and not almanac_spread._entries.is_empty():
 				return almanac_spread.is_full_mastery()
 			var live_ctx: Dictionary = almanac_spread.live_context if almanac_spread != null else {}
-			var ac := AlmanacCatalog.summary_counts(AlmanacCatalog.resolve_entries(climate_chronicle, live_ctx))
+			var ac := GameCatalogView.codex_almanac_summary_counts(GameCatalogView.codex_almanac_entries(climate_chronicle, live_ctx))
 			return int(ac.total) > 0 and int(ac.collected) >= int(ac.total)
 	return false
 
@@ -624,7 +619,7 @@ func _draw_neighbor_bond_beads() -> void:
 		neighbor_bond_bar.draw_circle(Vector2(cx, y_mid), 4.0 if (reached and tier == 5) else (3.4 if reached else 2.5), col, true, -1, true)
 		if reached:
 			neighbor_bond_bar.draw_circle(Vector2(cx - 1.0, y_mid - 1.0), 1.0, Color(1.0, 0.96, 0.88, 0.62), true, -1, true)
-		var lbl := CampNpcs.bond_title(tier)
+		var lbl := GameCatalogView.neighbor_bond_title(tier)
 		var tw := Typography.text_width(font, lbl, 11)
 		var tx := clampf(cx - tw * 0.5, 0.0, s.x - tw)
 		Typography.draw_text(neighbor_bond_bar, font, Vector2(tx, 26.0), lbl, 11, Color("4b3c2d") if reached else Color("a1937d"))
@@ -670,7 +665,7 @@ func _jump_to_featured_entry() -> void:
 	var order := _current_order()
 	if order.is_empty():
 		return
-	var catalog := Codex.encounter_catalog()
+	var catalog := GameCatalogView.codex_encounter_catalog()
 	var pick := ""
 	# Prefer a collected Boss (monsters), highest-bond neighbor, or recruited hero different from current.
 	for id in order:
@@ -813,7 +808,7 @@ func _inspect_under_loupe(local_pos: Vector2) -> Dictionary:
 						"stage_rect": local_cr,
 						"zoom": 3.0,
 						"modulate": nport.modulate,
-						"clue": CampNpcs.npc_of(String(cid)).get("facility_label", "") if cstate != "recruited" else "",
+						"clue": GameCatalogView.neighbor_profile(String(cid)).get("facility_label", "") if cstate != "recruited" else "",
 						"bg_color": Color("f3ead7"),
 					}
 		elif library.entries.has(String(cid)):
@@ -830,7 +825,7 @@ func _inspect_under_loupe(local_pos: Vector2) -> Dictionary:
 						"stage_rect": local_cr,
 						"zoom": 3.0,
 						"modulate": pa.modulate,
-						"clue": _concise_place(Codex.encounter_catalog().get(String(cid), {})) if cstate == "unseen" else "",
+						"clue": _concise_place(GameCatalogView.codex_encounter_catalog().get(String(cid), {})) if cstate == "unseen" else "",
 						"bg_color": Color("f3ead7"),
 					}
 	return {}
@@ -1153,16 +1148,16 @@ func set_current_climate(conditions: Dictionary, active_phenomena: Array = []) -
 func open_almanac_chronicle(sub_filter := "") -> void:
 	_select_volume(CodexContract.VOLUME_ALMANAC, false)
 	if almanac_spread != null:
-		var target_cat := AlmanacCatalog.CAT_PHENOMENA
+		var target_cat := GameCatalogView.ALMANAC_CAT_PHENOMENA
 		match sub_filter:
 			"spells", "seasonal":
-				target_cat = AlmanacCatalog.CAT_SPELLS
+				target_cat = GameCatalogView.ALMANAC_CAT_SPELLS
 			"terms":
-				target_cat = AlmanacCatalog.CAT_TERMS
+				target_cat = GameCatalogView.ALMANAC_CAT_TERMS
 			"occasions":
-				target_cat = AlmanacCatalog.CAT_OCCASIONS
+				target_cat = GameCatalogView.ALMANAC_CAT_OCCASIONS
 			"phenomena":
-				target_cat = AlmanacCatalog.CAT_PHENOMENA
+				target_cat = GameCatalogView.ALMANAC_CAT_PHENOMENA
 		if not sub_filter.is_empty():
 			active_lineage = target_cat
 			almanac_spread.select_category(target_cat, false)
@@ -1269,13 +1264,13 @@ func open_entry(volume: String, visual_id: String, turn_dir := 0) -> void:
 
 
 func _open_entry_internal(volume: String, visual_id: String, turn_dir := 0, clear_back := true) -> void:
-	var target_vol := volume if volume in ["monsters", "humans", "neighbors"] else ("neighbors" if CampNpcs.is_known(visual_id) else "monsters")
+	var target_vol := volume if volume in ["monsters", "humans", "neighbors"] else ("neighbors" if GameCatalogView.is_known_neighbor(visual_id) else "monsters")
 	if not _volume_initialized or active_volume != target_vol:
 		_select_volume(target_vol, true, clear_back)
 	elif clear_back:
 		_clear_back_entry()
 	if target_vol == "neighbors":
-		if not CampNpcs.is_known(visual_id):
+		if not GameCatalogView.is_known_neighbor(visual_id):
 			return
 	elif not library.entries.has(visual_id):
 		return
@@ -1705,7 +1700,7 @@ func _trigger_stage_demo() -> void:
 	if next_act == _active_action and _stage_cycle_actions.size() > 1:
 		next_act = _stage_cycle_actions[_stage_cycle_cursor % _stage_cycle_actions.size()]
 		_stage_cycle_cursor += 1
-	var is_boss := active_volume == CodexContract.VOLUME_MONSTERS and bool(Codex.encounter_catalog().get(active_detail_id, {}).get("boss", false))
+	var is_boss := active_volume == CodexContract.VOLUME_MONSTERS and bool(GameCatalogView.codex_encounter_catalog().get(active_detail_id, {}).get("boss", false))
 	var one_shot := _is_one_shot_demo(next_act)
 	var demo_cue := _demo_sound_for_action(next_act, is_boss)
 	var defer_cue := one_shot and stage_projectile.will_fire(active_detail_id, StringName(next_act))

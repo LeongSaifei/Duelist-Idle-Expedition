@@ -174,7 +174,7 @@
 	"codex_almanac_spread.build_term_compact_tile": "当前",
 	"codex_almanac_spread.build_spell_plaque.sched_text": "%s 持续 %d 天",
 	"codex_items_spread.build.title_text": "器物卷",
-	"codex_items_spread.build.ownership_btn_text": "全部 ▾",
+	"codex_items_spread.build.ownership_btn_text": "全部 ▼",
 	"codex_items_spread.build.empty_lbl_text": "无匹配物品",
 	"codex_items_spread.build.empty_reset_text": "显示全部",
 	"codex_items_spread.build.jump_btn_text": "[[term:PAGE_NAMES/bag]] →",

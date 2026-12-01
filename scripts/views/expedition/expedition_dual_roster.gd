@@ -15,7 +15,6 @@ signal sound_requested(kind: String, volume_db: float)
 const TeamStatus = preload("res://scripts/contracts/expedition_team_status.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const Data = preload("res://scripts/models/game_data.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const Library = preload("res://scripts/views/shared/character_library.gd")
 const UIMotion = preload("res://scripts/views/shared/ui_motion.gd")
@@ -533,7 +532,7 @@ func _build() -> void:
 	camp_lock_overlays.clear()
 	camp_drop_overlays.clear()
 	var banner_group := ButtonGroup.new()
-	for t_idx in Data.EXPEDITION_TEAMS:
+	for t_idx in GameCatalogView.EXPEDITION_TEAMS:
 		var camp := CampDropZone.new()
 		camp.name = "DualCamp_%d" % t_idx
 		camp.target_team = t_idx
@@ -733,7 +732,7 @@ func set_motion_enabled(enabled: bool) -> void:
 
 
 func open(projection: Dictionary, selected_team: int) -> void:
-	_selected_team = clampi(selected_team, 0, Data.EXPEDITION_TEAMS - 1)
+	_selected_team = clampi(selected_team, 0, GameCatalogView.EXPEDITION_TEAMS - 1)
 	_render_sig = ""
 	present(projection, _selected_team)
 	visible = true
@@ -780,7 +779,7 @@ func show_feedback(text: String) -> void:
 
 func present(projection: Dictionary, selected_team: int) -> void:
 	_projection = projection
-	_selected_team = clampi(selected_team, 0, Data.EXPEDITION_TEAMS - 1)
+	_selected_team = clampi(selected_team, 0, GameCatalogView.EXPEDITION_TEAMS - 1)
 	if projection.is_empty():
 		return
 	var teams: Array = projection.get("teams", [])
@@ -803,7 +802,7 @@ func present(projection: Dictionary, selected_team: int) -> void:
 	var team_ids: Array = [[], []]
 	var team_locked: Array[bool] = [false, false]
 	var team_costs: Array[int] = [0, 0]
-	for t in Data.EXPEDITION_TEAMS:
+	for t in GameCatalogView.EXPEDITION_TEAMS:
 		if t < teams.size() and teams[t] is Dictionary:
 			var row: Dictionary = teams[t]
 			team_ids[t] = (row.get("ids", []) as Array).duplicate()
@@ -816,7 +815,7 @@ func present(projection: Dictionary, selected_team: int) -> void:
 	var swap_ok := (not team_locked[0]) and (not team_locked[1]) and (not (team_ids[1] as Array).is_empty())
 	swap_button.disabled = not swap_ok
 	var in_any_team := {}
-	for t in Data.EXPEDITION_TEAMS:
+	for t in GameCatalogView.EXPEDITION_TEAMS:
 		var ids: Array = team_ids[t]
 		var total_power := 0
 		for raw_id in ids:
@@ -834,7 +833,7 @@ func present(projection: Dictionary, selected_team: int) -> void:
 		for child in srow.get_children():
 			srow.remove_child(child)
 			child.queue_free()
-		for slot_i in Data.PARTY_LIMIT:
+		for slot_i in GameCatalogView.PARTY_LIMIT:
 			if slot_i < ids.size():
 				var hid := String(ids[slot_i])
 				var entry := _member_entry(hid)
@@ -1091,13 +1090,13 @@ func _eval_local_assign(hero_id: String, target_team: int, target_slot := -1) ->
 	var team_ids: Array = [[], []]
 	var team_locked: Array[bool] = [false, false]
 	var team_costs: Array[int] = [0, 0]
-	for t in Data.EXPEDITION_TEAMS:
+	for t in GameCatalogView.EXPEDITION_TEAMS:
 		if t < teams.size() and teams[t] is Dictionary:
 			team_ids[t] = (teams[t].get("ids", []) as Array).duplicate()
 			team_locked[t] = bool(teams[t].get("locked", false))
 			team_costs[t] = int(teams[t].get("cost", 0))
 	var src_team := -1
-	for t in Data.EXPEDITION_TEAMS:
+	for t in GameCatalogView.EXPEDITION_TEAMS:
 		if (team_ids[t] as Array).has(hero_id):
 			src_team = t
 			break
@@ -1109,7 +1108,7 @@ func _eval_local_assign(hero_id: String, target_team: int, target_slot := -1) ->
 		if src_team == 0 and (team_ids[0] as Array).size() <= 1:
 			return {"ok": false, "reason": GameText.battle_ui("expedition_dual_roster.eval_local_assign.reason_3") % Glossary.team_name(0)}
 		return {"ok": true, "reason": ""}
-	if target_team < 0 or target_team >= Data.EXPEDITION_TEAMS:
+	if target_team < 0 or target_team >= GameCatalogView.EXPEDITION_TEAMS:
 		return {"ok": false, "reason": GameText.battle_ui("expedition_dual_roster.eval_local_assign.reason_4")}
 	if target_slot >= cap:
 		return {"ok": false, "reason": GameText.battle_ui("expedition_dual_roster.eval_local_assign.reason_5")}

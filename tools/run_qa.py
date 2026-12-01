@@ -120,6 +120,7 @@ def _static_gates() -> list[Gate]:
         Gate("character_names", [py, "tools/check_characters.py"]),
         Gate("glossary", [py, "tools/check_glossary.py", "--docs"]),
         Gate("engineering_standards", [py, "tools/check_engineering_standards.py"]),
+        Gate("ratchet_monotonic", [py, "tools/check_ratchet_monotonic.py"]),
         Gate("export_budget", [py, "tools/check_export_budget.py"]),
         Gate("content_pipeline", [py, "tools/check_content_pipeline.py"]),
         Gate("p2_gate_tests", _unittest("tools", "test_p2_gates.py")),
@@ -138,6 +139,7 @@ def _unittest(folder: str, pattern: str = "test_*.py") -> list[str]:
 def _runtime_gates(base: list[str], engine: str, full: bool, output: Path) -> list[Gate]:
     suites = (
         ("mixed_copy_layout", "ui/test_mixed_copy_layout", f"MIXED_COPY_LAYOUT: {CHECKS}$"),
+        ("test_font_coverage", "ui/test_font_coverage", rf"FONT_COVERAGE: {CHECKS} \(.+\)$"),
         ("test_core_services", "architecture/test_core_services", r"CORE_SERVICES_TEST_COMPLETE checks=[1-9]\d* failures=0$"),
         ("test_perf_budget", "architecture/test_perf_budget", r"PERF_BUDGET_COMPLETE checks=[1-9]\d* failures=0$"),
         ("test_expedition_dual_roster", "gameplay/test_expedition_dual_roster", f"RESULT: {CHECKS}$"),
@@ -195,10 +197,43 @@ def _desktop_gates(base: list[str], audit_dir: Path | None) -> list[Gate]:
     return gates
 
 
+def _write_receipt(results: list[dict], output: Path, environment: dict, failed: list[str]) -> Path:
+    observed = len([row for row in results if row["status"] == "pass"])
+    status = "FAILED" if failed else "PASSED"
+    lines = [
+        f"# QA Delivery Receipt ({status}: {observed}/{len(results)})",
+        "",
+        f"- **Branch**: `{environment.get('branch', 'unknown')}`",
+        f"- **Commit**: `{environment.get('revision', 'unknown')[:12]}` ({'dirty' if environment.get('dirty') else 'clean'})",
+        f"- **Platform / Python**: `{environment.get('platform', '')}` / `{environment.get('python', '')}`",
+    ]
+    if environment.get("godot"):
+        lines.append(f"- **Godot**: `{environment['godot']}`")
+    ratchet_path = ROOT / "tools" / "standards_ratchet.json"
+    if ratchet_path.is_file():
+        ratchet = json.loads(ratchet_path.read_text(encoding="utf-8"))
+        lines.append(
+            f"- **Ratchet**: `>2000L={ratchet.get('max_large_script_count')}`, "
+            f"`model_preload={ratchet.get('views_model_preload_max')}`, "
+            f"`deep_path={ratchet.get('views_deep_node_path_max')}`, "
+            f"`StyleBoxFlat={ratchet.get('views_stylebox_flat_new_max')}`, "
+            f"`tween={ratchet.get('views_bare_create_tween_max')}`, "
+            f"`theme_override={ratchet.get('views_theme_override_max')}`"
+        )
+    lines.extend(["", "| Gate | Status | Time | Summary |", "| --- | --- | ---: | --- |"])
+    for row in results:
+        summary = str(row.get("summary", "")).replace("|", "\\|")
+        lines.append(f"| `{row['name']}` | **{row['status'].upper()}** | {row.get('seconds', 0):.1f}s | {summary} |")
+    receipt_path = output / "receipt.md"
+    receipt_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return receipt_path
+
+
 def _result_summary(results: list[dict], output: Path, environment: dict) -> int:
     failed = [row["name"] for row in results if row["status"] == "fail"]
     (output / "summary.json").write_text(json.dumps({"environment": environment, "gates": results},
                                                     indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    receipt_path = _write_receipt(results, output, environment, failed)
     startup = [row for row in results if row["name"].startswith("native_startup_") and row["status"] == "pass"]
     if len(startup) == 3:
         samples = [json.loads(row["summary"].split("STARTUP_TIMINGS ", 1)[1]) for row in startup]
@@ -206,6 +241,7 @@ def _result_summary(results: list[dict], output: Path, environment: dict) -> int
                                               for key in samples[0]))
     observed = len([row for row in results if row["status"] == "pass"])
     print(f"QA {'FAILED' if failed else 'PASSED'}: {observed}/{len(results)} passed. Logs: {output}", flush=True)
+    print(f"Receipt: {receipt_path}", flush=True)
     if failed:
         print("Failed: " + ", ".join(failed), flush=True)
     return int(bool(failed))
@@ -235,7 +271,10 @@ def main() -> int:
     if not args.output_dir:
         output = Path(tempfile.mkdtemp(prefix="run-", dir=output))
     env = dict(os.environ)
+    branch = subprocess.check_output(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=ROOT, text=True).strip()
+    dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True).strip())
     context = {"platform": sys.platform, "python": sys.version.split()[0],
+               "branch": branch, "dirty": dirty,
                "revision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()}
     results: list[dict] = []
 

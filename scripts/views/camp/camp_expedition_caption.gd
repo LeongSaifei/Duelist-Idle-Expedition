@@ -3,6 +3,7 @@ extends Control
 
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
+const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 
 var _button: Button
 var _letters: Array[Label] = []
@@ -68,13 +69,13 @@ func _sync_bounce() -> void:
 	if _bounce != null:
 		if animate:
 			return
-		_bounce.kill()
+		TweenSlots.kill_tween(self, &"bounce")
 		_bounce = null
 	for letter in _letters:
 		letter.position.y = 0.0
 	if not animate or _letters.is_empty():
 		return
-	_bounce = create_tween().set_loops().set_parallel(true)
+	_bounce = TweenSlots.restart_tween(self, &"bounce").set_loops().set_parallel(true)
 	for i in _letters.size():
 		var letter := _letters[i]
 		var delay := float(i) * 0.12

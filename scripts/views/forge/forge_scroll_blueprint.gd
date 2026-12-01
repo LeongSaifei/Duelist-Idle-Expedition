@@ -8,7 +8,6 @@ const Typography = preload("res://scripts/views/shared/typography.gd")
 const UIIcons = preload("res://scripts/views/shared/ui_icons.gd")
 const ShopCraftChrome = preload("res://scripts/views/shop_bag/shop_craft_chrome.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
-const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
 const InteriorArt = preload("res://scripts/views/forge/forge_interior_art.gd")
 const WeaponForgeArt = preload("res://scripts/views/forge/weapon_forge_art.gd")
 const ForgeCloseupBase = preload("res://scripts/views/forge/forge_closeup_base.gd")
@@ -238,7 +237,7 @@ static func _draw_smelting_diagram(canvas: Control, bp: Rect2, lv: int, _max_lv:
 	canvas.draw_circle(c, 16.0, Color("c84b1e"))
 	canvas.draw_circle(c, 9.0 + float(lv) * 0.8, Color("ffd97d"))
 	# 6 canonical material icons from ForgeWorkshop.SMELT_MATERIALS feeding into the crucible
-	var mats: Array = ForgeWorkshop.SMELT_MATERIALS
+	var mats: Array = GameCatalogView.forge_smelt_materials()
 	for i in range(mats.size()):
 		var ang := -PI * 0.5 + float(i) * (TAU / 6.0) + t * 0.12
 		var pos := c + Vector2(cos(ang) * 124.0, sin(ang) * 52.0)

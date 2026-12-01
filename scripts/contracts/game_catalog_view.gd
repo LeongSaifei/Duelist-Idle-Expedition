@@ -1,24 +1,86 @@
 class_name GameCatalogView
 extends RefCounted
 ## Read-only contract facade for view scripts that need static catalog metadata
-## (job caps, character titles/groups, neighbor static profiles, occasion art IDs, stage summaries)
-## without importing mutable model modules directly.
+## (job caps, economy constants, character titles/groups, neighbor profiles,
+## shop/forge/codex/expedition read-only metadata) without importing mutable model modules directly.
 
 const _GameData = preload("res://scripts/models/game_data.gd")
 const _CharacterNames = preload("res://scripts/models/character_names.gd")
 const _CampNpcs = preload("res://scripts/models/camp_npcs.gd")
 const _CampHub = preload("res://scripts/models/camp_hub.gd")
+const _CampNpcFestivals = preload("res://scripts/models/camp_npc_festivals.gd")
+const _CampNpcTrinkets = preload("res://scripts/models/camp_npc_trinkets.gd")
 const _Expedition = preload("res://scripts/models/expedition.gd")
+const _ExpeditionDrops = preload("res://scripts/models/expedition_drops.gd")
 const _Occasions = preload("res://scripts/models/occasion_catalog.gd")
 const _GameplayCatalog = preload("res://scripts/models/gameplay_catalog.gd")
-const _ExpeditionDrops = preload("res://scripts/models/expedition_drops.gd")
 const _BagShop = preload("res://scripts/models/bag_shop.gd")
+const _ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
+const _Codex = preload("res://scripts/models/codex.gd")
+const _CodexItems = preload("res://scripts/models/codex_item_catalog.gd")
+const _CodexAlmanac = preload("res://scripts/models/codex_almanac_catalog.gd")
 
 const CHARACTER_CATEGORIES := _CharacterNames.CATEGORIES
+const PARTY_LIMIT: int = _GameData.PARTY_LIMIT
+const EXPEDITION_TEAMS: int = _GameData.EXPEDITION_TEAMS
+const MAX_GEAR: int = _GameData.MAX_GEAR
+const STAGES_PER_REGION: int = _GameData.STAGES_PER_REGION
+const SHOP_PROPRIETOR_NPC_ID: String = _BagShop.PROPRIETOR_NPC_ID
+const MAX_CHARM_WINS: int = _BagShop.MAX_CHARM_WINS
+const FORGE_GENZO_NPC_ID: String = _ForgeWorkshop.GENZO_NPC_ID
+const NPC_GROUPS := _CampNpcs.GROUPS
+const ALMANAC_CAT_PHENOMENA: String = _CodexAlmanac.CAT_PHENOMENA
+const ALMANAC_CAT_RARE: String = _CodexAlmanac.CAT_RARE
+const ALMANAC_CAT_SPELLS: String = _CodexAlmanac.CAT_SPELLS
+const ALMANAC_CAT_TERMS: String = _CodexAlmanac.CAT_TERMS
+const ALMANAC_CAT_OCCASIONS: String = _CodexAlmanac.CAT_OCCASIONS
+const ALMANAC_CATEGORY_ORDER := _CodexAlmanac.CATEGORY_ORDER
+const ITEM_CATEGORY_ORDER := _CodexItems.CATEGORY_ORDER
+const ITEM_RARITY_COLORS := _CodexItems.RARITY_COLORS
 
 
 static func job_cap(camp_level: int) -> int:
 	return _GameData.job_cap(camp_level)
+
+
+static func materials() -> Array:
+	return _GameData.MATERIALS
+
+
+static func material_name(mat_id: String) -> String:
+	return _GameData.material_name(mat_id)
+
+
+static func achievement_stages() -> Array:
+	return _GameData.ACHIEVEMENT_STAGES
+
+
+static func metal_period() -> int:
+	return _GameData.METAL_PERIOD
+
+
+static func offline_cap_seconds() -> int:
+	return _GameData.OFFLINE_CAP_SECONDS
+
+
+static func lobby_refresh_cost() -> int:
+	return _GameData.LOBBY_REFRESH_COST
+
+
+static func member_stats(member: Dictionary, forge_mods := {}) -> Dictionary:
+	return _GameData.stats(member, forge_mods)
+
+
+static func regions() -> Array:
+	return _GameData.REGIONS
+
+
+static func heroes() -> Array:
+	return _GameData.HEROES
+
+
+static func canonical_stage_id(stage_id: String) -> String:
+	return _GameData.canonical_stage_id(stage_id)
 
 
 static func character_title(character_id: String) -> String:
@@ -41,6 +103,10 @@ static func character_profiles() -> Dictionary:
 	return _CharacterNames.profiles()
 
 
+static func neighbor_list() -> Array:
+	return _CampNpcs.NPCS
+
+
 static func neighbor_profile(npc_id: String) -> Dictionary:
 	return _CampNpcs.npc_of(npc_id)
 
@@ -53,12 +119,64 @@ static func neighbor_ids() -> Array[String]:
 	return _CampNpcs.all_ids()
 
 
+static func is_known_neighbor(npc_id: String) -> bool:
+	return _CampNpcs.is_known(npc_id)
+
+
+static func is_neighbor_unlocked(npc_id: String, camp_level: int) -> bool:
+	return _CampNpcs.is_unlocked(npc_id, camp_level)
+
+
+static func neighbor_bond_title(level: int) -> String:
+	return _CampNpcs.bond_title(level)
+
+
+static func neighbor_group_label(group_id: String) -> String:
+	return _CampNpcs.group_label(group_id)
+
+
+static func neighbor_feedback_line(result: Dictionary, env := {}) -> String:
+	return _CampNpcs.feedback_line(result, env)
+
+
 static func role_to_npc_id(role_name: String) -> String:
 	return _CampNpcs.role_to_npc_id(role_name)
 
 
+static func festival_name(occasion_id: String) -> String:
+	return _CampNpcFestivals.festival_name(occasion_id)
+
+
+static func trinket_item_def(item_id: String) -> Dictionary:
+	return _CampNpcTrinkets.item_def(item_id)
+
+
+static func festival_trinket_for(occasion_id: String) -> String:
+	return _CampNpcTrinkets.festival_item_for(occasion_id)
+
+
 static func occasion_art_id(occasion_id: String) -> String:
 	return _Occasions.art_id(occasion_id)
+
+
+static func shop_curio_sets() -> Array:
+	return _BagShop.CURIO_SETS
+
+
+static func shop_item_def(item_id: String) -> Dictionary:
+	return _BagShop.item_def(item_id)
+
+
+static func weather_pray_yield(camp_level: int, weather_tag: String, tier := 1) -> Dictionary:
+	return _BagShop.weather_pray_yield(camp_level, weather_tag, tier)
+
+
+static func forge_smelt_materials() -> Array:
+	return _ForgeWorkshop.SMELT_MATERIALS
+
+
+static func forge_smelt_batch_options() -> Array:
+	return _ForgeWorkshop.SMELT_BATCH_OPTIONS
 
 
 static func freeze(value: Variant) -> void:
@@ -117,3 +235,59 @@ static func region_name(region_index: int) -> String:
 	if region_index < 0 or region_index >= _GameData.REGIONS.size():
 		return ""
 	return String(_GameData.REGIONS[region_index].name)
+
+
+static func expedition_stage_id_at(index: int) -> String:
+	return _Expedition.stage_id_at(index)
+
+
+static func expedition_stage_name_at(index: int) -> String:
+	return _Expedition.stage_name_at(index)
+
+
+static func codex_encounter_catalog() -> Dictionary:
+	return _Codex.encounter_catalog()
+
+
+static func codex_playable_human_ids() -> Array[String]:
+	return _Codex.playable_human_ids()
+
+
+static func codex_playable_monster_ids() -> Array[String]:
+	return _Codex.playable_monster_ids()
+
+
+static func codex_stage_monster_entries(stage_index: int) -> Array:
+	return _Codex.stage_monster_entries(stage_index)
+
+
+static func codex_item_category_labels() -> Dictionary:
+	return _CodexItems.CATEGORY_LABELS
+
+
+static func codex_item_rarity_labels() -> Dictionary:
+	return _CodexItems.RARITY_LABELS
+
+
+static func codex_item_entries(presentation: Dictionary) -> Array[Dictionary]:
+	return _CodexItems.resolve_entries(presentation)
+
+
+static func codex_item_summary_counts(entries: Array[Dictionary]) -> Dictionary:
+	return _CodexItems.summary_counts(entries)
+
+
+static func codex_almanac_category_labels() -> Dictionary:
+	return _CodexAlmanac.CATEGORY_LABELS
+
+
+static func codex_almanac_season_short() -> Array:
+	return _CodexAlmanac.SEASON_SHORT
+
+
+static func codex_almanac_entries(chronicle: Dictionary, live_context := {}) -> Array[Dictionary]:
+	return _CodexAlmanac.resolve_entries(chronicle, live_context)
+
+
+static func codex_almanac_summary_counts(entries: Array[Dictionary]) -> Dictionary:
+	return _CodexAlmanac.summary_counts(entries)

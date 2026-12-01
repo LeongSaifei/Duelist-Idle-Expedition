@@ -20,10 +20,19 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python3 tools/run_qa.py --static --output-dir .local/artifacts/qa/static
+      - name: Run static QA gates
+        run: python3 tools/run_qa.py --static --output-dir .local/artifacts/qa/static
+      - name: Enforce PR monotonic ratchet and new-view zero-debt
+        if: github.event_name == 'pull_request'
+        run: |
+          BASE_REF="origin/${{ github.base_ref }}"
+          python3 tools/check_ratchet_monotonic.py --base "$BASE_REF"
+          python3 tools/check_engineering_standards.py --base "$BASE_REF"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

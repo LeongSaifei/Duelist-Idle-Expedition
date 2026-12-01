@@ -5,9 +5,7 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 
 
 const Specs = preload("res://scripts/views/expedition/expedition_page_specs.gd")
-const Data=preload("res://scripts/models/game_data.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
-const GameCatalogView = preload("res://scripts/contracts/game_catalog_view.gd")
 const UI=preload("res://scripts/views/shared/ui_theme.gd")
 const UIIcons = preload("res://scripts/views/shared/ui_icons.gd")
 const ArtifactBtn = preload("res://scripts/views/expedition/expedition_artifact_btn.gd")
@@ -40,7 +38,7 @@ static func _build_team_picker(host: Control) -> void:
 	host._team_icon_rects.clear()
 	host._team_overlay_nodes.clear()
 	host._team_captions.clear()
-	for i in Data.EXPEDITION_TEAMS:
+	for i in GameCatalogView.EXPEDITION_TEAMS:
 		var idle := TeamStatus.label({})
 		var pack := _make_artifact_slot("TeamFlag%d" % i, "team_banner_stand", "%d|idle" % i, Glossary.team_name(i), idle, UIIcons.team_banner(i, PILL_ICON_SIZE))
 		var button: ArtifactBtn = pack.button

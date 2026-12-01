@@ -171,19 +171,18 @@ func refresh(chronicle: Dictionary, tab: String) -> void:
 		cell_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cell_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		cell_panel.mouse_filter = Control.MOUSE_FILTER_PASS
-		var tst := StyleBoxFlat.new()
-		tst.bg_color = Color("f6eedc") if got else Color(0.87, 0.82, 0.73, 0.34)
-		tst.set_corner_radius_all(3)
-		tst.set_border_width_all(0)
+		var props := {
+			"bg_color": Color("f6eedc") if got else Color(0.87, 0.82, 0.73, 0.34),
+			"corner_radius_top_left": 3, "corner_radius_top_right": 3,
+			"corner_radius_bottom_left": 3, "corner_radius_bottom_right": 3,
+			"content_margin_left": 6.0, "content_margin_right": 6.0,
+			"content_margin_top": 8.0, "content_margin_bottom": 6.0,
+		}
 		if got:
-			tst.shadow_color = Color(0.16, 0.11, 0.06, 0.10)
-			tst.shadow_size = 3
-			tst.shadow_offset = Vector2(0, 1)
-		tst.content_margin_left = 6
-		tst.content_margin_right = 6
-		tst.content_margin_top = 8
-		tst.content_margin_bottom = 6
-		cell_panel.add_theme_stylebox_override("panel", tst)
+			props["shadow_color"] = Color(0.16, 0.11, 0.06, 0.10)
+			props["shadow_size"] = 3
+			props["shadow_offset"] = Vector2(0, 1)
+		cell_panel.add_theme_stylebox_override("panel", UI.flat_box(props))
 		var vb := VBoxContainer.new()
 		vb.alignment = BoxContainer.ALIGNMENT_CENTER
 		vb.add_theme_constant_override("separation", 5)

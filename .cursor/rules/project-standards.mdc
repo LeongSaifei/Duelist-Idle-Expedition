@@ -1,0 +1,17 @@
+---
+description: Core development standards, machine-enforced red lines, and QA acceptance workflow for Duelist-Idle-Expedition.
+alwaysApply: true
+---
+
+# Expedition Guild Cursor Rules
+
+Always follow [AGENTS.md](../../AGENTS.md) as the single source of truth.
+
+## Hard Rules (Enforced by `.githooks/` and CI)
+- **Zero Autoloads**: never add `[autoload]` entries in `project.godot`; use `AppServices.of(self)`.
+- **No Gate Tampering**: never weaken `tools/check_*.py` or raise limits in `tools/standards_ratchet.json`.
+- **UID Pairing**: every new `scripts/**/*.gd` must have a matching `.gd.uid` generated via `Godot --headless --path . --import`.
+- **View/Model Boundary**: new view scripts under `scripts/views/` must route read-only catalog queries through `GameCatalogView` / `scripts/contracts/`, use `UI.make_box()` / `UI.flat_box()`, `TweenSlots.restart_tween()`, `game_theme.tres` Type Variations, and `UI.set_copy()`.
+- **No Raw Threads**: use `WorkerService` (`WorkerThreadPool`) instead of `Thread.new()`.
+- **Font Coverage**: if new Chinese copy is added to `data/**/*.json`, run `python3 tools/fonts/subset_runtime_fonts.py --apply-runtime` if `test_font_coverage` reports missing glyphs.
+- **Verification**: run `python3 tools/run_qa.py` before delivery and include its generated `receipt.md` summary.

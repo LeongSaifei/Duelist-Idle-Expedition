@@ -1,0 +1,51 @@
+---
+name: verify-and-deliver
+description: Standardized pre-commit, QA verification, and delivery-receipt protocol for any AI agent or developer finishing a task in Duelist-Idle-Expedition.
+---
+
+# Verify and Deliver Protocol
+
+Run this checklist **before** claiming a task is complete, opening a PR, or merging into an integration branch.
+
+## 1. Sync & Hygiene Pre-Check
+1. Inspect workspace and branch state:
+   ```bash
+   git status --short --branch
+   git diff --check
+   ```
+2. Ensure local git hooks are active (shared across all worktrees):
+   ```bash
+   python3 tools/install_hooks.py
+   ```
+3. If you added or moved any `.gd`, `.tscn`, `.tres`, or asset file, run headless Godot import so `.gd.uid` / `.import` files and global script class caches stay fresh:
+   ```bash
+   /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
+   ```
+
+## 2. Static & Monotonic Ratchet Gates
+Run the fast static verification suite:
+```bash
+python3 tools/run_qa.py --static
+python3 tools/check_ratchet_monotonic.py
+```
+- **If a ratchet check fails**: fix your regression! **Never** raise baselines in `tools/standards_ratchet.json`.
+- **If you reduced debt**: tighten the baseline cleanly via `python3 tools/check_engineering_standards.py --update-ratchet`.
+- **If you added new Chinese copy** and `test_font_coverage` flags missing glyphs: run `python3 tools/fonts/subset_runtime_fonts.py --apply-runtime`.
+
+## 3. Runtime & Regression Verification
+- Daily changes:
+  ```bash
+  python3 tools/run_qa.py
+  ```
+- Before merging into `codex/*` or `main`, or after touching core gameplay/UI/saves:
+  ```bash
+  python3 tools/run_qa.py --gate test_runner
+  ```
+  (or `python3 tools/run_qa.py --full` for full cold-import + extended suites).
+
+## 4. Machine-Signed Delivery Receipt
+Every `tools/run_qa.py` run writes a structured `receipt.md` and `summary.json` under `.local/artifacts/qa/run-*/`.
+In your final delivery message or PR description:
+1. Report the exact commit SHA (`git rev-parse --short HEAD`) and branch name.
+2. Quote the actual passed gates from `receipt.md` (never cite stale logs from earlier commits).
+3. Explicitly list any remaining risks, skipped manual checks, or follow-up items.

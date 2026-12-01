@@ -45,7 +45,6 @@ const ResourceText=preload("res://scripts/views/shared/resource_text.gd")
 var balance: ResourceText
 var growth_data: Dictionary={}
 var gold_stock:=0
-const Data=preload("res://scripts/models/game_data.gd")
 const CopyFormat=preload("res://scripts/contracts/copy_format.gd")
 const Contract=preload("res://scripts/contracts/residence_contract.gd")
 signal camp_expand_requested
@@ -715,12 +714,11 @@ func _build_growth_tabs() -> void:
 		tile.add_child(row)
 		row.add_child(UI.icon_rect(spec[2], 16))
 		var cap := Label.new()
-		UI.set_copy(cap, spec[1]); cap.theme_type_variation = "CaptionLabel"
-		cap.add_theme_color_override("font_color", Color("665644"))
+		UI.set_copy(cap, spec[1]); cap.theme_type_variation = &"WashiCaptionMuted"
 		cap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(cap)
 		var val := Label.new()
-		val.theme_type_variation = "SectionLabel"; val.add_theme_color_override("font_color", Color("2c2117"))
+		val.theme_type_variation = &"InkSectionTitle"
 		row.add_child(val)
 		var d_lbl := _equipment_gain_label()
 		d_lbl.visible = false
@@ -735,8 +733,8 @@ func _build_growth_tabs() -> void:
 	e_col.add_child(equipment_stats)
 
 	var context := Label.new()
-	context.name = "Context"; context.theme_type_variation = "CaptionLabel"
-	context.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; context.add_theme_color_override("font_color", UI.MUTED)
+	context.name = "Context"; context.theme_type_variation = &"WashiCaptionMuted"
+	context.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	context.mouse_filter = Control.MOUSE_FILTER_PASS
 	e_col.add_child(context)
 	e_col.minimum_size_changed.connect(func(): call_deferred("_sync_adaptive_drawer_box"))
@@ -890,15 +888,7 @@ static func _equipment_gain_label() -> Label:
 
 
 func _bamboo_slot_style() -> StyleBox:
-	return UI.flat_box({
-		"bg_color": Color("ece2cd"),
-		"corner_radius_top_left": 3, "corner_radius_top_right": 3,
-		"corner_radius_bottom_left": 3, "corner_radius_bottom_right": 3,
-		"content_margin_left": 8.0,
-		"content_margin_right": 8.0,
-		"content_margin_top": 4.0,
-		"content_margin_bottom": 4.0,
-	})
+	return UI.make_box(Color("ece2cd"), Color.TRANSPARENT, 3, 0, 8, 4)
 
 func _ledger_table_style() -> StyleBox:
 	return UI.padded_ornament("eae0c8", "9c734b", 8.0, 8.0, "panel", false, "estate_cubby")
@@ -1117,7 +1107,7 @@ func present_growth(data: Dictionary, gold: int, camp_at_max := false) -> void:
 		e_ctx.custom_minimum_size.y = 0.0
 	if is_instance_valid(weapon_forge) and owned:
 		var m_gear := int(data.get("member", {}).get("gear", 0))
-		var m_cap := int(data.get("gear_cap", Data.MAX_GEAR))
+		var m_cap := int(data.get("gear_cap", GameCatalogView.MAX_GEAR))
 		weapon_forge.present(current_selection, str(data.get("hero", {}).get("job", "")), m_gear, m_cap, mat_name)
 	if is_instance_valid(inscription_bar):
 		inscription_bar.visible = owned
@@ -1144,7 +1134,7 @@ func _present_inline_stat_deltas(data: Dictionary) -> void:
 	if owned and not capped and not data.get("display_member", {}).is_empty():
 		var nxt: Dictionary = data.display_member.duplicate(true)
 		nxt["level"] = int(nxt.get("level", 1)) + 1
-		next_stats = Data.stats(nxt, forge_mods)
+		next_stats = GameCatalogView.member_stats(nxt, forge_mods)
 	for key in ["hp", "atk", "def", "interval"]:
 		var lbl: Label = stat_delta_labels.get(key)
 		if lbl == null:
@@ -1171,7 +1161,7 @@ func _present_equip_tiles(data: Dictionary) -> void:
 	if not capped and not data.get("display_member", {}).is_empty():
 		var nxt: Dictionary = data.display_member.duplicate(true)
 		nxt["gear"] = int(nxt.get("gear", 0)) + 1
-		next_stats = Data.stats(nxt, forge_mods)
+		next_stats = GameCatalogView.member_stats(nxt, forge_mods)
 	for key in ["hp", "atk", "def", "interval"]:
 		var bundle: Dictionary = equip_tile_rows.get(key, {})
 		if bundle.is_empty():
@@ -1202,7 +1192,7 @@ func _present_stat_grid(grid: GridContainer,data: Dictionary,delta_key: String) 
 	if not next_member.is_empty() and not capped:
 		var field: String="level" if delta_key=="level_growth" else "gear"
 		next_member[field]=int(next_member.get(field,0))+1
-		next_stats=Data.stats(next_member, forge_mods)
+		next_stats=GameCatalogView.member_stats(next_member, forge_mods)
 	var values: Array = [GameText.residence_ui("roster_page.present_stat_grid.array"), GameText.residence_ui("roster_page.present_stat_grid.array_2"), GameText.residence_ui("roster_page.present_stat_grid.array_3") if delta_key=="gear_growth" else GameText.residence_ui("roster_page.present_stat_grid")]
 	var changes: Array[bool] = []
 	for stat in [["hp",GameText.residence_ui("roster_page.build_growth_tabs_3")],["atk",GameText.residence_ui("roster_page.build_growth_tabs_4")],["def",GameText.residence_ui("roster_page.build_growth_tabs_5")],["interval",GameText.residence_ui("roster_page.style_journal.text")]]:

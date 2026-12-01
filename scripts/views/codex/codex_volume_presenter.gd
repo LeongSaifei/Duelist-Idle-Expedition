@@ -9,20 +9,15 @@ const Typography = preload("res://scripts/views/shared/typography.gd")
 const Library = preload("res://scripts/views/shared/character_library.gd")
 const CodexCard = preload("res://scripts/views/codex/codex_card.gd")
 const CodexIcons = preload("res://scripts/views/codex/codex_icons.gd")
-const AlmanacCatalog = preload("res://scripts/models/codex_almanac_catalog.gd")
-const ItemCatalog = preload("res://scripts/models/codex_item_catalog.gd")
-const Codex = preload("res://scripts/models/codex.gd")
 const CodexContract = preload("res://scripts/contracts/codex_contract.gd")
-const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
-const Expedition = preload("res://scripts/models/expedition.gd")
 
 
 static func _load_catalogs(host: Control) -> void:
 	host.almanac = GameCatalogView.character_profiles()
-	for hero in Codex.Data.HEROES:
+	for hero in GameCatalogView.heroes():
 		host.visual_members[String(hero.visual_id)] = String(hero.id)
 
-	var m_play  := Codex.playable_monster_ids()
+	var m_play  := GameCatalogView.codex_playable_monster_ids()
 	var m_up: Array[String] = []
 	for role in host.library.roles("Monsters"):
 		var id  := String(role.id)
@@ -33,7 +28,7 @@ static func _load_catalogs(host: Control) -> void:
 	host.upcoming_order["monsters"] = m_up
 	host.volume_order["monsters"] = m_play + m_up
 
-	var h_play  := Codex.playable_human_ids()
+	var h_play  := GameCatalogView.codex_playable_human_ids()
 	var h_up: Array[String] = []
 	for role in host.library.roles("Humans"):
 		var id  := String(role.id)
@@ -44,7 +39,7 @@ static func _load_catalogs(host: Control) -> void:
 	host.upcoming_order["humans"] = h_up
 	host.volume_order["humans"] = h_play + h_up
 
-	var n_play  := CampNpcs.all_ids()
+	var n_play  := GameCatalogView.neighbor_ids()
 	host.playable_order["neighbors"] = n_play.duplicate()
 	host.upcoming_order["neighbors"] = []
 	host.volume_order["neighbors"] = n_play.duplicate()
@@ -74,8 +69,8 @@ static func _rebuild_lineage_bar(host: Control) -> void:
 	host.lineage_buttons.clear()
 	_add_lineage_button(host, "", GameText.codex_ui("achievement_page.ready"))
 	if host.active_volume == "neighbors":
-		for g in CampNpcs.GROUPS:
-			_add_lineage_button(host, String(g), CampNpcs.group_label(String(g)))
+		for g in GameCatalogView.NPC_GROUPS:
+			_add_lineage_button(host, String(g), GameCatalogView.neighbor_group_label(String(g)))
 		_sync_lineage_pressed(host)
 		return
 	var groups  = _available_lineages(host, host.active_volume, host.rumors_expanded)
@@ -154,7 +149,7 @@ static func _refresh_header(host: Control) -> void:
 	var total  := 1
 	if host.active_volume == CodexContract.VOLUME_ALMANAC:
 		var live_ctx: Dictionary = host.almanac_spread.live_context if host.almanac_spread != null else {}
-		var alm_counts  := AlmanacCatalog.summary_counts(AlmanacCatalog.resolve_entries(host.climate_chronicle, live_ctx))
+		var alm_counts  := GameCatalogView.codex_almanac_summary_counts(GameCatalogView.codex_almanac_entries(host.climate_chronicle, live_ctx))
 		cur = int(alm_counts.collected)
 		total = maxi(1, int(alm_counts.total))
 		if host.tally_label != null:
@@ -163,24 +158,24 @@ static func _refresh_header(host: Control) -> void:
 		var r_done  := 0
 		var cleared_map  := {}
 		for item in host.codex_data.get("cleared_stages", []):
-			cleared_map[Codex.Data.canonical_stage_id(String(item))] = true
-		for ri in Codex.Data.REGIONS.size():
-			var boss_stage  := ri * Codex.Data.STAGES_PER_REGION + (Codex.Data.STAGES_PER_REGION - 1)
-			if cleared_map.has(Expedition.stage_id_at(boss_stage)):
+			cleared_map[GameCatalogView.canonical_stage_id(String(item))] = true
+		for ri in GameCatalogView.regions().size():
+			var boss_stage  := ri * GameCatalogView.STAGES_PER_REGION + (GameCatalogView.STAGES_PER_REGION - 1)
+			if cleared_map.has(GameCatalogView.expedition_stage_id_at(boss_stage)):
 				r_done += 1
 		if host.tally_label != null:
-			UI.set_copy(host.tally_label, "%d / %d" % [r_done, Codex.Data.REGIONS.size()])
+			UI.set_copy(host.tally_label, "%d / %d" % [r_done, GameCatalogView.regions().size()])
 	elif host.active_volume == CodexContract.VOLUME_ITEMS:
-		var item_counts  := ItemCatalog.summary_counts(ItemCatalog.resolve_entries(host.presentation))
+		var item_counts  := GameCatalogView.codex_item_summary_counts(GameCatalogView.codex_item_entries(host.presentation))
 		if host.tally_label != null:
 			UI.set_copy(host.tally_label, "%d / %d" % [int(item_counts.collected), int(item_counts.total)])
 	else:
 		var m_done  := int(host.codex_data.get("monsters_defeated", 0))
-		var m_total  := int(host.codex_data.get("monsters_total", Codex.playable_monster_ids().size()))
+		var m_total  := int(host.codex_data.get("monsters_total", GameCatalogView.codex_playable_monster_ids().size()))
 		var h_done  := int(host.codex_data.get("humans_recruited", 0))
-		var h_total  := int(host.codex_data.get("humans_total", Codex.playable_human_ids().size()))
+		var h_total  := int(host.codex_data.get("humans_total", GameCatalogView.codex_playable_human_ids().size()))
 		var n_done  := int(host.codex_data.get("neighbors_met", 0))
-		var n_total  := int(host.codex_data.get("neighbors_total", CampNpcs.NPCS.size()))
+		var n_total  := int(host.codex_data.get("neighbors_total", GameCatalogView.neighbor_list().size()))
 		cur = m_done if host.active_volume == "monsters" else (n_done if host.active_volume == "neighbors" else h_done)
 		total = m_total if host.active_volume == "monsters" else (n_total if host.active_volume == "neighbors" else h_total)
 		if host.tally_label != null:
@@ -192,13 +187,13 @@ static func _entry_state(host: Control, volume: String, id: String) -> String:
 		if bool(ninfo.get("met", false)):
 			return "recruited"
 		var camp_lvl  := int(host.presentation.get("camp", {}).get("level", 1))
-		if not CampNpcs.is_unlocked(id, camp_lvl):
+		if not GameCatalogView.is_neighbor_unlocked(id, camp_lvl):
 			return "upcoming"
 		return "unseen"
 	if volume == "monsters":
 		var info: Dictionary = host.codex_data.get("monsters", {}).get(id, {})
 		if info.is_empty():
-			if Codex.encounter_catalog().has(id):
+			if GameCatalogView.codex_encounter_catalog().has(id):
 				return "unseen"
 			return "upcoming"
 		if bool(info.get("defeated", false)):
@@ -242,17 +237,17 @@ static func _concise_place(host: Control, enc_meta: Dictionary) -> String:
 
 
 static func _refresh_cards(host: Control) -> void:
-	var catalog  := Codex.encounter_catalog()
+	var catalog  := GameCatalogView.codex_encounter_catalog()
 	for id in host.cards:
 		var card: Button = host.cards[id]
 		var state  = _entry_state(host, host.active_volume, id)
 		var serial  = _plate_serial_of(host, host.active_volume, id)
 		if host.active_volume == "neighbors":
-			var npc  := CampNpcs.npc_of(id)
+			var npc  := GameCatalogView.neighbor_profile(id)
 			var ninfo: Dictionary = host.codex_data.get("neighbors", {}).get(id, {})
 			var met  = state == "recruited"
 			var blv  := int(ninfo.get("bond_level", 0))
-			var btag := GameText.codex_ui("codex_v10.romance.spouse") if (met and bool(ninfo.get("is_spouse", false))) else (CampNpcs.bond_title(blv) if met and blv >= 3 else "")
+			var btag := GameText.codex_ui("codex_v10.romance.spouse") if (met and bool(ninfo.get("is_spouse", false))) else (GameCatalogView.neighbor_bond_title(blv) if met and blv >= 3 else "")
 			card.configure(host.library, id, host.active_volume, String(npc.get("name", "")), state, false, serial, btag)
 			card.set_selected(host.is_detail_open() and host.active_detail_id == id)
 			continue
@@ -275,7 +270,7 @@ static func _matches_entry(host: Control, id: String) -> bool:
 	if host.active_lineage.is_empty():
 		return true
 	if host.active_volume == CodexContract.VOLUME_NEIGHBORS:
-		return String(CampNpcs.npc_of(id).get("group", "")) == host.active_lineage
+		return String(GameCatalogView.neighbor_profile(id).get("group", "")) == host.active_lineage
 	return GameCatalogView.character_group_id(id) == host.active_lineage
 
 
@@ -309,7 +304,7 @@ static func _apply_filters(host: Control, reset_scroll: bool) -> void:
 	host.upcoming_grid.visible = show_upcoming_cards and upcoming_matched > 0
 	if host.upcoming_toggle_btn != null:
 		var prefix  := GameText.codex_ui("codex_volume_presenter.apply_filters.prefix") if host.active_volume == CodexContract.VOLUME_MONSTERS else GameText.codex_ui("codex_volume_presenter.apply_filters")
-		UI.set_copy(host.upcoming_toggle_btn, CopyFormat.meta(prefix, "%d %s" % [upcoming_matched, "▴" if host.upcoming_grid.visible else "▾"]))
+		UI.set_copy(host.upcoming_toggle_btn, CopyFormat.meta(prefix, "%d %s" % [upcoming_matched, "▲" if host.upcoming_grid.visible else "▼"]))
 
 	var total_visible  := playable_visible + (upcoming_matched if host.upcoming_grid.visible else 0)
 	host.empty_box.visible = total_visible == 0

@@ -8,7 +8,6 @@ const Typography = preload("res://scripts/views/shared/typography.gd")
 const Badge = preload("res://scripts/views/codex/achievement_badge.gd")
 const Card = preload("res://scripts/views/codex/achievement_card.gd")
 const Contract = preload("res://scripts/contracts/achievement_contract.gd")
-const Data = preload("res://scripts/models/game_data.gd")
 const VenueNeighbors = preload("res://scripts/views/camp/camp_venue_neighbors.gd")
 const CATEGORY_ICON_SIZE := 24
 const MAX_GRID_COLUMNS := 5
@@ -44,7 +43,7 @@ var selected_stage := 0
 var shrine_theme := false
 var overall_track: StyleBoxFlat
 var overall_fill: StyleBoxFlat
-var _tray_style := StyleBoxFlat.new()
+var _tray_style: StyleBoxFlat = UI.make_box(Color("ece1cb"), Color.TRANSPARENT, 6).duplicate() as StyleBoxFlat
 
 var _vfx_overlay: Control
 var shrine_neighbors: VenueNeighbors
@@ -113,12 +112,8 @@ func _ready() -> void:
 	overall.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	overall.show_percentage = false
 	overall.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	overall_track = StyleBoxFlat.new()
-	overall_track.bg_color = Color("261b13")
-	overall_track.set_corner_radius_all(4)
-	overall_track.set_border_width_all(0)
-	overall_fill = StyleBoxFlat.new()
-	overall_fill.bg_color = Color(0.0, 0.0, 0.0, 0.0)
+	overall_track = UI.make_box(Color("261b13"), Color.TRANSPARENT, 4).duplicate() as StyleBoxFlat
+	overall_fill = UI.make_box(Color(0.0, 0.0, 0.0, 0.0), Color.TRANSPARENT, 0)
 	overall.add_theme_stylebox_override("background", overall_track)
 	overall.add_theme_stylebox_override("fill", overall_fill)
 	overall.draw.connect(_draw_overall_bar)
@@ -155,7 +150,7 @@ func _ready() -> void:
 	tabs.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header.add_child(tabs)
 	_add_stage(0, GameText.codex_ui("achievement_page.ready"))
-	for stage in Data.ACHIEVEMENT_STAGES:
+	for stage in GameCatalogView.achievement_stages():
 		_add_stage(int(stage.id), str(stage.name))
 	tabs.custom_minimum_size.x = 8 * maxi(0, tabs.get_child_count() - 1)
 	for button in tabs.get_children():
@@ -782,22 +777,23 @@ func _draw_veranda_floor() -> void:
 
 ## Shrine wooden-tag (木札) category style: warm inlaid hinoki wood at rest, deep vermilion lacquer when active.
 func _category_style(active: bool, hover: bool = false) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("8d3626") if active else Color("f3e8d0") if hover else Color("e5d8bc")
-	style.set_border_width_all(0)
+	var props := {
+		"bg_color": Color("8d3626") if active else (Color("f3e8d0") if hover else Color("e5d8bc")),
+		"corner_radius_top_left": 3, "corner_radius_top_right": 3,
+		"corner_radius_bottom_left": 3, "corner_radius_bottom_right": 3,
+		"shadow_size": 3 if active else 2,
+		"shadow_offset": Vector2(0, 1),
+		"shadow_color": Color(0.06, 0.04, 0.02, 0.34 if active else 0.24),
+		"content_margin_left": 5.0, "content_margin_top": 5.0,
+		"content_margin_right": 5.0, "content_margin_bottom": 5.0,
+	}
 	if active:
-		style.border_width_bottom = 3
-		style.border_color = Color("5a1e14")
+		props["border_width_bottom"] = 3
+		props["border_color"] = Color("5a1e14")
 	else:
-		style.border_width_top = 1
-		style.border_color = Color(1.0, 0.96, 0.86, 0.52)
-	style.shadow_size = 3 if active else 2
-	style.shadow_offset = Vector2(0, 1)
-	style.shadow_color = Color(0.06, 0.04, 0.02, 0.34 if active else 0.24)
-	style.set_corner_radius_all(3)
-	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
-		style.set_content_margin(side, 5)
-	return style
+		props["border_width_top"] = 1
+		props["border_color"] = Color(1.0, 0.96, 0.86, 0.52)
+	return UI.flat_box(props)
 
 
 func _category_icon_for(id: int, active: bool) -> Texture2D:
@@ -1476,8 +1472,7 @@ func _build_card(row: Dictionary) -> void:
 	bar.show_percentage = false
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var track := UI.make_box(Color("ddd4c2"), Color.TRANSPARENT, 1)
-	var fill := StyleBoxFlat.new()
-	fill.set_corner_radius_all(1)
+	var fill := UI.make_box(Color("c4924a"), Color.TRANSPARENT, 1).duplicate() as StyleBoxFlat
 	bar.add_theme_stylebox_override("background", track)
 	bar.add_theme_stylebox_override("fill", fill)
 	footer.add_child(bar)

@@ -14,7 +14,6 @@ signal page_flipped(dir: int)
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
-const Codex = preload("res://scripts/models/codex.gd")
 const CodexContract = preload("res://scripts/contracts/codex_contract.gd")
 const CodexCard = preload("res://scripts/views/codex/codex_card.gd")
 const BookChrome = preload("res://scripts/views/codex/codex_book_chrome.gd")
@@ -22,7 +21,6 @@ const CodexIcons = preload("res://scripts/views/codex/codex_icons.gd")
 const MarginSlip = preload("res://scripts/views/codex/codex_margin_slip.gd")
 const InteractiveLayer = preload("res://scripts/views/codex/codex_interactive_layer.gd")
 const RegionArt = preload("res://scripts/views/codex/codex_region_art.gd")
-const Expedition = preload("res://scripts/models/expedition.gd")
 const Library = preload("res://scripts/views/shared/character_library.gd")
 
 const WHEEL_COOLDOWN_MS := 220
@@ -127,7 +125,7 @@ func build(lib: Library, apply_ink_tab_skin: Callable, focus_ring_fn: Callable, 
 	plates_grid.add_theme_constant_override("v_separation", 8)
 	left_page.add_child(plates_grid)
 
-	for i in Codex.Data.REGIONS.size():
+	for i in GameCatalogView.regions().size():
 		var plate := _create_region_plate(i)
 		plates_grid.add_child(plate)
 		plate_buttons.append(plate)
@@ -438,7 +436,7 @@ func current_entry_id() -> String:
 
 
 func is_full_mastery() -> bool:
-	var n := Codex.Data.REGIONS.size()
+	var n := GameCatalogView.regions().size()
 	if n <= 0:
 		return false
 	for i in n:
@@ -465,11 +463,11 @@ func close_margin_slip_if_open() -> bool:
 
 func focus_featured() -> void:
 	# Jump to current frontier visited region, else highest cleared region.
-	for i in range(Codex.Data.REGIONS.size() - 1, -1, -1):
+	for i in range(GameCatalogView.regions().size() - 1, -1, -1):
 		if i != active_region and _region_state(i) == CodexContract.STATE_VISITED:
 			select_region(i, true)
 			return
-	for i in range(Codex.Data.REGIONS.size() - 1, -1, -1):
+	for i in range(GameCatalogView.regions().size() - 1, -1, -1):
 		if i != active_region and _region_state(i) == CodexContract.STATE_CLEARED:
 			select_region(i, true)
 			return
@@ -509,7 +507,7 @@ func loupe_inspect(global_pos: Vector2) -> Dictionary:
 				"stage_rect": Rect2(br.position - global_position, br.size),
 				"zoom": 2.4,
 				"modulate": Color.WHITE,
-				"clue": String(Codex.Data.REGIONS[i].name) if st != CodexContract.STATE_UNVISITED else GameText.codex_ui("codex_v9.whisper.unvisited_region"),
+				"clue": String(GameCatalogView.regions()[i].name) if st != CodexContract.STATE_UNVISITED else GameText.codex_ui("codex_v9.whisper.unvisited_region"),
 				"bg_color": Color("f3ead7"),
 			}
 	return {}
@@ -568,7 +566,7 @@ func pulse_active_region() -> void:
 
 
 func select_region(idx: int, animated := true) -> void:
-	var target := clampi(idx, 0, Codex.Data.REGIONS.size() - 1)
+	var target := clampi(idx, 0, GameCatalogView.regions().size() - 1)
 	var dir := 1 if target >= active_region else -1
 	active_region = target
 	tuck_margin_slip()
@@ -582,7 +580,7 @@ func select_region(idx: int, animated := true) -> void:
 
 
 func step_entry(delta: int) -> void:
-	var n := Codex.Data.REGIONS.size()
+	var n := GameCatalogView.regions().size()
 	var next_idx := posmod(active_region + delta, n)
 	var dir := 1 if delta >= 0 else -1
 	active_region = next_idx
@@ -604,19 +602,19 @@ func _cleared_set() -> Dictionary:
 	var raw_p: Variant = presentation.get("cleared", [])
 	if raw_p is Array:
 		for item in raw_p:
-			out[Codex.Data.canonical_stage_id(String(item))] = true
+			out[GameCatalogView.canonical_stage_id(String(item))] = true
 	var raw_c: Variant = codex_data.get("cleared_stages", [])
 	if raw_c is Array:
 		for item in raw_c:
-			out[Codex.Data.canonical_stage_id(String(item))] = true
+			out[GameCatalogView.canonical_stage_id(String(item))] = true
 	return out
 
 
 func _region_cleared_count(idx: int) -> int:
 	var cleared := _cleared_set()
 	var count := 0
-	for s in Codex.Data.STAGES_PER_REGION:
-		var st_id := Expedition.stage_id_at(idx * Codex.Data.STAGES_PER_REGION + s)
+	for s in GameCatalogView.STAGES_PER_REGION:
+		var st_id := GameCatalogView.expedition_stage_id_at(idx * GameCatalogView.STAGES_PER_REGION + s)
 		if cleared.has(st_id):
 			count += 1
 	return count
@@ -624,8 +622,8 @@ func _region_cleared_count(idx: int) -> int:
 
 func _region_boss_cleared(idx: int) -> bool:
 	var cleared := _cleared_set()
-	var boss_stage := idx * Codex.Data.STAGES_PER_REGION + (Codex.Data.STAGES_PER_REGION - 1)
-	return cleared.has(Expedition.stage_id_at(boss_stage))
+	var boss_stage := idx * GameCatalogView.STAGES_PER_REGION + (GameCatalogView.STAGES_PER_REGION - 1)
+	return cleared.has(GameCatalogView.expedition_stage_id_at(boss_stage))
 
 
 func _region_state(idx: int) -> String:
@@ -638,11 +636,11 @@ func _region_state(idx: int) -> String:
 
 func _refresh_all() -> void:
 	var cleared_regions := 0
-	for i in Codex.Data.REGIONS.size():
+	for i in GameCatalogView.regions().size():
 		if _region_state(i) == CodexContract.STATE_CLEARED:
 			cleared_regions += 1
 	if tally_label != null:
-		UI.set_copy(tally_label, "%d / %d" % [cleared_regions, Codex.Data.REGIONS.size()])
+		UI.set_copy(tally_label, "%d / %d" % [cleared_regions, GameCatalogView.regions().size()])
 	_refresh_plates()
 	_refresh_detail()
 
@@ -652,7 +650,7 @@ func _refresh_plates() -> void:
 		var btn := plate_buttons[i]
 		var st := _region_state(i)
 		var is_sel := (i == active_region)
-		var reg: Dictionary = Codex.Data.REGIONS[i]
+		var reg: Dictionary = GameCatalogView.regions()[i]
 		var visited := st != CodexContract.STATE_UNVISITED
 		var paper := Color("fcf6e8") if is_sel else (Color("f8f1e0") if visited else Color("eae1ce"))
 		var hover := Color("fdf8ec") if visited else Color("efe7d5")
@@ -684,7 +682,7 @@ func _refresh_plates() -> void:
 func _refresh_detail() -> void:
 	var idx := active_region
 	var st := _region_state(idx)
-	var reg: Dictionary = Codex.Data.REGIONS[idx]
+	var reg: Dictionary = GameCatalogView.regions()[idx]
 	var lore: Dictionary = RegionArt.REGION_LORE[idx]
 	var cc := _region_cleared_count(idx)
 	var unvisited := (st == CodexContract.STATE_UNVISITED)
@@ -710,7 +708,7 @@ func _refresh_detail() -> void:
 	var notes: Array = []
 	if unvisited:
 		var prev_known := idx > 0 and _region_state(idx - 1) != CodexContract.STATE_UNVISITED
-		var clue := GameText.codex_ui("codex_regions_spread.refresh_detail.sealed_label_text") % String(Codex.Data.REGIONS[idx - 1].name) if prev_known else GameText.codex_ui("codex_regions_spread.refresh_detail.sealed_label_text_2")
+		var clue := GameText.codex_ui("codex_regions_spread.refresh_detail.sealed_label_text") % String(GameCatalogView.regions()[idx - 1].name) if prev_known else GameText.codex_ui("codex_regions_spread.refresh_detail.sealed_label_text_2")
 		notes.append(["clue", GameText.codex_ui("fact.conditions"), clue])
 	detail_facts.set_facts(facts, notes)
 	if hanko_seal != null:
@@ -753,9 +751,9 @@ func _refresh_ecology(idx: int, unvisited: bool) -> void:
 	var seen_ids: Array[String] = []
 	var regulars: Array[String] = []
 	var bosses: Array[String] = []
-	for s in Codex.Data.STAGES_PER_REGION:
-		var st_idx := idx * Codex.Data.STAGES_PER_REGION + s
-		for ent in Codex.stage_monster_entries(st_idx):
+	for s in GameCatalogView.STAGES_PER_REGION:
+		var st_idx := idx * GameCatalogView.STAGES_PER_REGION + s
+		for ent in GameCatalogView.codex_stage_monster_entries(st_idx):
 			var vid := String(ent.get("visual", ""))
 			if vid.is_empty() or seen_ids.has(vid):
 				continue
@@ -802,8 +800,8 @@ func _draw_stage_beads() -> void:
 	var step := minf(84.0, (s.x - 24.0) / 5.0)
 	var start_x := 14.0
 	for k in 5:
-		var st_idx := active_region * Codex.Data.STAGES_PER_REGION + k
-		var st_id := Expedition.stage_id_at(st_idx)
+		var st_idx := active_region * GameCatalogView.STAGES_PER_REGION + k
+		var st_id := GameCatalogView.expedition_stage_id_at(st_idx)
 		var is_done := cleared.has(st_id)
 		var is_boss := (k == 4)
 		var is_hov := (_hover_stage_idx == k)
@@ -842,7 +840,7 @@ func _on_stage_beads_input(event: InputEvent) -> void:
 		var mb := event as InputEventMouseButton
 		for i in _stage_bead_rects.size():
 			if _stage_bead_rects[i].has_point(mb.position):
-				var st_id := Expedition.stage_id_at(active_region * Codex.Data.STAGES_PER_REGION + i)
+				var st_id := GameCatalogView.expedition_stage_id_at(active_region * GameCatalogView.STAGES_PER_REGION + i)
 				sound_requested.emit(CodexContract.SOUND_WOOD)
 				expedition_stage_requested.emit(st_id)
 				return
@@ -850,14 +848,14 @@ func _on_stage_beads_input(event: InputEvent) -> void:
 
 func _jump_to_region_expedition() -> void:
 	var cleared := _cleared_set()
-	var target_stage := active_region * Codex.Data.STAGES_PER_REGION
-	for s in Codex.Data.STAGES_PER_REGION:
-		var idx := active_region * Codex.Data.STAGES_PER_REGION + s
-		if not cleared.has(Expedition.stage_id_at(idx)):
+	var target_stage := active_region * GameCatalogView.STAGES_PER_REGION
+	for s in GameCatalogView.STAGES_PER_REGION:
+		var idx := active_region * GameCatalogView.STAGES_PER_REGION + s
+		if not cleared.has(GameCatalogView.expedition_stage_id_at(idx)):
 			target_stage = idx
 			break
 	sound_requested.emit(CodexContract.SOUND_WOOD)
-	expedition_stage_requested.emit(Expedition.stage_id_at(target_stage))
+	expedition_stage_requested.emit(GameCatalogView.expedition_stage_id_at(target_stage))
 
 
 func _on_right_wheel(event: InputEvent) -> void:

@@ -13,7 +13,6 @@ signal feedback_audio_requested(kind: String)
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
 const InteriorArt = preload("res://scripts/views/forge/forge_interior_art.gd")
-const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
 const NpcSprites = preload("res://scripts/views/camp/camp_npc_sprites.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const FORGE_SHADER: Shader = preload("res://assets/forge/shaders/forge_interior.gdshader")
@@ -550,7 +549,7 @@ func _draw_genzo_sprite(sr: Rect2, px: float, py: float) -> void:
 			pose = "blink"
 		elif int(floor(_clock * 1.45)) % 2 == 1:
 			pose = "idle_1"
-	var tex := NpcSprites.get_texture(ForgeWorkshop.GENZO_NPC_ID, pose, false)
+	var tex := NpcSprites.get_texture(GameCatalogView.FORGE_GENZO_NPC_ID, pose, false)
 	if tex == null:
 		return
 	# Exact 1:1 560x350 pixel-grid placement right beside anvil & quenching barrel (x=274..302, y=200..272)

@@ -15,6 +15,7 @@ extends RefCounted
 const CharacterNames = preload("res://scripts/models/character_names.gd")
 const Data = preload("res://scripts/models/game_data.gd")
 const BATTLE_CONFIG = preload("res://scripts/battle_core/point_circle/config.gd")
+const BattleUnitSpecScript = preload("res://scripts/contracts/types/battle_unit_spec.gd")
 
 const CLASS_OF := {
 	"knight": "tank",
@@ -99,3 +100,23 @@ static func apply_attack_shape(result: Dictionary, class_id: String) -> void:
 static func power(hero_id: String, member: Dictionary, combat_mods := {}) -> int:
 	var definition_row := definition(hero_id, member, combat_mods)
 	return int(round(float(definition_row.damage) * float(definition_row.hp) / maxf(0.01, float(definition_row.attack_interval))))
+
+
+## Builds a validated, strongly-typed BattleUnitSpec DTO for a hero member entering battle.
+static func to_unit_spec(hero_id: String, member: Dictionary, visual := "", side := 0, combat_mods := {}) -> RefCounted:
+	var def := expedition_definition(hero_id, member, visual, combat_mods)
+	return BattleUnitSpecScript.from_dict({
+		"id": String(member.get("id", hero_id)),
+		"side": side,
+		"job": battle_class(hero_id, visual),
+		"visual_id": visual if not visual.is_empty() else String(member.get("visual_id", "")),
+		"level": int(member.get("level", 1)),
+		"max_hp": float(def.get("hp", 100.0)),
+		"attack": float(def.get("damage", 10.0)),
+		"attack_interval": float(def.get("attack_interval", 1.0)),
+		"move_speed": float(def.get("move_speed", 1.0)),
+		"attack_range": float(def.get("range", 1.0)),
+		"hurt_radius": HURT_RADIUS,
+		"splash_radius": float(def.get("aoe_radius", 0.0)),
+		"projectile_speed": float(def.get("projectile_speed", 0.0)),
+	})

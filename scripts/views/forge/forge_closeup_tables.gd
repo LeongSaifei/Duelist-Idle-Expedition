@@ -4,8 +4,6 @@ extends RefCounted
 ## 刀铭铁砧与 50 人悬纸点将簿拆分于 ForgeAnvilTable（forge_anvil_table.gd），
 ## 四座台面统一继承 ForgeCloseupBase（forge_closeup_base.gd），共享公开接口与实时光影管线。
 
-const Data = preload("res://scripts/models/game_data.gd")
-const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
 const Glossary = preload("res://scripts/contracts/glossary.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
@@ -96,8 +94,9 @@ class SmeltTable extends ForgeCloseupBase:
 			Vector2(44, 280), Vector2(204, 280),
 			Vector2(44, 408), Vector2(204, 408),
 		]
-		for i in ForgeWorkshop.SMELT_MATERIALS.size():
-			var mat_id: String = ForgeWorkshop.SMELT_MATERIALS[i]
+		var smelt_mats := GameCatalogView.forge_smelt_materials()
+		for i in smelt_mats.size():
+			var mat_id: String = smelt_mats[i]
 			var pos: Vector2 = basket_coords[i]
 			var btn := Button.new()
 			btn.name = "SmeltSrc_" + mat_id
@@ -118,8 +117,8 @@ class SmeltTable extends ForgeCloseupBase:
 			Vector2(768, 280), Vector2(928, 280),
 			Vector2(768, 408), Vector2(928, 408),
 		]
-		for i in ForgeWorkshop.SMELT_MATERIALS.size():
-			var mat_id: String = ForgeWorkshop.SMELT_MATERIALS[i]
+		for i in smelt_mats.size():
+			var mat_id: String = smelt_mats[i]
 			var pos: Vector2 = mold_coords[i]
 			var btn := Button.new()
 			btn.name = "SmeltDst_" + mat_id
@@ -205,7 +204,7 @@ class SmeltTable extends ForgeCloseupBase:
 		ruler_row.add_theme_constant_override("separation", 6)
 		add_child(ruler_row)
 
-		var options := ForgeWorkshop.SMELT_BATCH_OPTIONS
+		var options := GameCatalogView.forge_smelt_batch_options()
 		for index in range(options.size() + 1):
 			var is_max := index == options.size()
 			var nb := Button.new()
@@ -944,7 +943,7 @@ class CauldronTable extends ForgeCloseupBase:
 		scol.add_child(_reason_lbl)
 
 		var banner_xs := [108.0, 576.0]
-		for t in Data.EXPEDITION_TEAMS:
+		for t in GameCatalogView.EXPEDITION_TEAMS:
 			var b := Button.new()
 			b.name = "WarBanner_%d" % t
 			b.position = Vector2(banner_xs[t], 544.0)

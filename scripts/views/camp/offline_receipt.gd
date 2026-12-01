@@ -5,7 +5,6 @@ extends VBoxContainer
 ## directly over the hearth-lit dark-walnut veranda of the full-bleed living Edo campfire courtyard.
 
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
-const Data = preload("res://scripts/models/game_data.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const ResourceText = preload("res://scripts/views/shared/resource_text.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
@@ -254,12 +253,13 @@ func present(reward: Dictionary) -> void:
 	status.visible = false
 
 	# Restrained single-line footer: active camp bonuses (spouse / keepsakes / festival / decree) and/or 8h cap notice.
-	var capped := has_rewards and seconds >= Data.OFFLINE_CAP_SECONDS
+	var cap_sec := GameCatalogView.offline_cap_seconds()
+	var capped := has_rewards and seconds >= cap_sec
 	var footer_parts: Array[String] = []
 	if has_rewards and not _bonus_tags.is_empty():
 		footer_parts.append_array(_bonus_tags)
 	if capped:
-		footer_parts.append(GameText.camp_ui("offline_receipt.present.note_text") % CopyFormat.duration_words(Data.OFFLINE_CAP_SECONDS))
+		footer_parts.append(GameText.camp_ui("offline_receipt.present.note_text") % CopyFormat.duration_words(cap_sec))
 	UI.set_copy(note, CopyFormat.join_meta(footer_parts) if not footer_parts.is_empty() else "")
 	note.visible = not footer_parts.is_empty()
 	UI.set_copy($Empty/Message, GameText.camp_ui("offline_receipt.present.message_text"))
