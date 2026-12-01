@@ -17,7 +17,7 @@
 | Heading | Crimson Pro (580) | 方正FW筑紫A老明朝简D | 18 | 5 | 分区标题、营地等级、收获数字 |
 | Display | Crimson Pro (580) | 方正FW筑紫A老明朝简D | 24 | 3 | 角色名、弹窗标题、卷首大数字 |
 
-六个语义角色保持原有资源路径与 UID。标题组合用 `runtime/title_cjk.tres`，正文组用 `runtime/body_cjk.tres`。原有 Noto Serif SC 和 Noto Sans SC 继续补齐缺失字符。
+六个语义角色保持原有资源路径与 UID。标题组合用 `runtime/title_cjk.tres`，正文组用 `runtime/body_cjk.tres`。原有 Noto Serif SC 和 Noto Sans SC 继续补齐缺失字符。标题组中文回退（`title_cjk.tres` 与 `noto_serif_sc_550.tres`）统一设置 `spacing_bottom = -2`，抵消老明朝字库偏大的基线下方降部留白，保证按钮与页签内的中文垂直视觉居中；单行不换行（`AUTOWRAP_OFF`）的 `RichTextLabel` / `ResourceText` 由 `Typography.apply()` 自动将 `line_separation` 归零，避免末行附加行距造成内容上偏。带底沿投影的拟物印章按钮须将投影高度计入 `content_margin_bottom`，带内联图标的按钮统一使用 `UI.set_copy()` 而非额外叠放子节点。
 
 横排图文使用有效字号作为统一像素尺寸。按钮与场景的注册图标从控件字号取值，自定义横排可调用 `UI.Typography.fit_label_icon(icon, label)`。段落由 `UI.set_copy()` 将图标、文字和等级数字排在同一行，优先读取对应字号的像素稿。缺档规则和文案格式见[图标尺寸与混排](resource-icons.md)。
 

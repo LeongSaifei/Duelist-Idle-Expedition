@@ -672,6 +672,7 @@ class PaulowniaCubbyCell extends MotionGuard.HoverButton:
 	var is_locked := false
 	var is_unseen := false
 	var is_selected := false
+	var is_lifted := false
 
 	func _init() -> void:
 		custom_minimum_size = Vector2(96, 102)
@@ -686,12 +687,23 @@ class PaulowniaCubbyCell extends MotionGuard.HoverButton:
 		var lift := _hover_t * 2.5 if motion_enabled else (1.5 if is_selected else 0.0)
 		var rar_col := ItemIcons.rarity_color(rarity)
 
-		# 1. Recessed Paulownia wooden cubby hole with top-left interior cast shadow
+		# 1. Recessed Paulownia wooden cubby hole with warm-lit amber velvet & gold corner inlays when selected
 		if is_selected:
-			draw_rect(Rect2(0.0, 2.0, w, h - 2.0), Color(0.05, 0.03, 0.01, 0.45))
-			draw_rect(Rect2(0.0, 0.0, w, h - 2.0), Color("f4ead5"))
-			UI.draw_washi_grain(self, Rect2(0.0, 0.0, w, h - 2.0), 0.22, Color(1.0, 0.98, 0.92))
-			draw_rect(Rect2(0.0, 0.0, w, 3.0), rar_col)
+			draw_rect(Rect2(0.0, 0.0, w, h), Color("402c1c"))
+			draw_texture_rect(WALNUT_TEX, Rect2(0.0, 0.0, w, h), true, Color(0.92, 0.72, 0.48, 0.22))
+			ShopCraftChrome.draw_soft_glow(self, Vector2(w * 0.5, 38.0), w * 0.62, Color(1.0, 0.84, 0.44, 0.28))
+			draw_rect(Rect2(0.0, 0.0, w, 2.5), Color("ecc570", 0.90))
+			draw_rect(Rect2(0.0, 2.5, w, 1.5), Color(rar_col.r, rar_col.g, rar_col.b, 0.80))
+			draw_rect(Rect2(0.0, h - 1.5, w, 1.5), Color("d6ad60", 0.50))
+			# Delicate gold-inlaid corner ticks (金丝嵌角，融于箱木而非惨白方块)
+			var gc := Color("f2cf7c", 0.85)
+			for tk in [
+				Rect2(3.0, 5.0, 7.0, 1.4), Rect2(3.0, 5.0, 1.4, 7.0),
+				Rect2(w - 10.0, 5.0, 7.0, 1.4), Rect2(w - 4.4, 5.0, 1.4, 7.0),
+				Rect2(3.0, h - 4.4, 7.0, 1.4), Rect2(3.0, h - 10.0, 1.4, 7.0),
+				Rect2(w - 10.0, h - 4.4, 7.0, 1.4), Rect2(w - 4.4, h - 10.0, 1.4, 7.0),
+			]:
+				draw_rect(tk, gc)
 		else:
 			var cavity := Color("2a1d14").lerp(Color("38271b"), _hover_t * 0.65)
 			draw_rect(Rect2(0.0, 0.0, w, h), cavity)
@@ -704,22 +716,24 @@ class PaulowniaCubbyCell extends MotionGuard.HoverButton:
 		# 2. Woven Silk Fukusa Cushion (锦缎袱纱托垫) tinted subtly by item rarity
 		var cushion_r := Rect2(14.0, 48.0, w - 28.0, 18.0)
 		var fuk := ShopCraftChrome.fukusa_tint(rarity)
-		var c_alpha := 0.32 if is_selected else 0.72
-		draw_rect(Rect2(cushion_r.position + Vector2(0.0, 2.0), cushion_r.size), Color(0.06, 0.03, 0.02, 0.28))
+		var c_alpha := 0.90 if is_selected else 0.72
+		draw_rect(Rect2(cushion_r.position + Vector2(0.0, 2.5), cushion_r.size), Color(0.04, 0.02, 0.01, 0.38))
 		draw_rect(cushion_r, Color(fuk.r, fuk.g, fuk.b, c_alpha))
-		draw_rect(Rect2(cushion_r.position.x + 2.0, cushion_r.position.y + 1.0, cushion_r.size.x - 4.0, 1.5), Color(1.0, 0.96, 0.85, 0.25 if not is_selected else 0.45))
+		draw_rect(Rect2(cushion_r.position.x + 2.0, cushion_r.position.y + 1.0, cushion_r.size.x - 4.0, 1.5), Color(1.0, 0.96, 0.85, 0.45 if is_selected else 0.25))
 		# Subtle gold brocade dust dots for epic items
 		if rarity == "epic":
 			for gx in [cushion_r.position.x + 8.0, cushion_r.end.x - 10.0]:
 				draw_rect(Rect2(gx, cushion_r.position.y + 6.0, 2.0, 2.0), Color("f2d07e", 0.85))
 
-		# 3. Grounded shadow + crisp 48x48 nearest pixel artifact icon
-		var sh_w := lerpf(34.0, 26.0, _hover_t)
-		draw_rect(Rect2(w * 0.5 - sh_w * 0.5, 58.0, sh_w, 4.0), Color(0.06, 0.03, 0.02, 0.42))
+		# 3. Grounded shadow + crisp 48x48 nearest pixel artifact icon (elevated gently when selected!)
+		var sel_lift := 3.0 if is_selected else 0.0
+		var sh_w := lerpf(34.0, 24.0, maxf(_hover_t, 0.7 if is_selected else 0.0))
+		draw_rect(Rect2(w * 0.5 - sh_w * 0.5, 59.0, sh_w, 4.0), Color(0.04, 0.02, 0.01, 0.52 if is_selected else 0.42))
 		if icon_tex != null:
 			var ico_sz := 48.0
-			var pos := Vector2(roundf((w - ico_sz) * 0.5), roundf(14.0 - lift))
-			var tint := Color(1, 1, 1, 0.45 if qty <= 0 else 1.0)
+			var pos := Vector2(roundf((w - ico_sz) * 0.5), roundf(14.0 - lift - sel_lift))
+			var alpha := 0.24 if is_lifted else (0.45 if qty <= 0 else 1.0)
+			var tint := Color(1, 1, 1, alpha)
 			draw_texture_rect(icon_tex, Rect2(pos, Vector2(ico_sz, ico_sz)), false, tint)
 
 		# 4. Top-right Carved Wood Tally ("×N") or Circular "佩"/"陈" Seal + optional top-left price/lock/unseen badges
@@ -728,18 +742,17 @@ class PaulowniaCubbyCell extends MotionGuard.HoverButton:
 		if not price_badge.is_empty() and fc != null:
 			var psz := Typography.text_size(fc, price_badge, 10)
 			var pr := Rect2(left_x, 5.0, psz.x + 25.0, 16.0)
-			draw_rect(pr, Color("e6d4b0") if is_selected else Color(0.14, 0.09, 0.06, 0.86))
-			var surface := &"light" if is_selected else &"dark"
-			ShopCraftChrome.draw_gold_amount(self, Vector2(pr.get_center().x, pr.position.y + 12.0), fc, price_badge, 10, UI.SEAL if is_selected else Color("f0c878"), surface)
+			draw_rect(pr, Color(0.18, 0.11, 0.06, 0.92) if is_selected else Color(0.14, 0.09, 0.06, 0.86))
+			ShopCraftChrome.draw_gold_amount(self, Vector2(pr.get_center().x, pr.position.y + 12.0), fc, price_badge, 10, Color("fae098") if is_selected else Color("f0c878"), &"dark")
 			left_x = pr.end.x + 4.0
 		if is_locked:
 			# Crisp procedural antique-brass padlock pin (zero wireframe clutter)
 			var lx := left_x + 2.0
 			var ly := 6.0
-			var lc := Color("8b5e22") if is_selected else Color("e0b868")
+			var lc := Color("f5cf78") if is_selected else Color("e0b868")
 			draw_arc(Vector2(lx + 4.0, ly + 3.5), 2.6, PI, TAU, 8, lc, 1.4, false)
 			draw_rect(Rect2(lx + 1.0, ly + 3.5, 6.0, 5.5), lc)
-			draw_rect(Rect2(lx + 3.2, ly + 5.2, 1.6, 2.2), Color("f4ead5") if is_selected else Color("2a1d14"))
+			draw_rect(Rect2(lx + 3.2, ly + 5.2, 1.6, 2.2), Color("2a1d14"))
 			left_x += 12.0
 		if is_unseen:
 			# Crisp newly-acquired vermilion-gold dot
@@ -759,12 +772,12 @@ class PaulowniaCubbyCell extends MotionGuard.HoverButton:
 			var qsz := Typography.text_size(fc, q_txt, 10)
 			var pill_w := maxf(22.0, qsz.x + 10.0)
 			var pill_r := Rect2(w - pill_w - 5.0, 5.0, pill_w, 16.0)
-			draw_rect(pill_r, Color("d9c8a6") if is_selected else Color(0.14, 0.09, 0.06, 0.85))
-			Typography.draw_text(self, fc, Vector2(pill_r.get_center().x - qsz.x * 0.5, pill_r.position.y + 12.0), q_txt, 10, UI.INK if is_selected else Color("edd7ab"))
+			draw_rect(pill_r, Color("5a3d22", 0.92) if is_selected else Color(0.14, 0.09, 0.06, 0.85))
+			Typography.draw_text(self, fc, Vector2(pill_r.get_center().x - qsz.x * 0.5, pill_r.position.y + 12.0), q_txt, 10, Color("fff0c4") if is_selected else Color("edd7ab"))
 
 		# 5. Centered Item Short Name along lower wood rail
 		if fc != null:
-			Typography.draw_centered_caption(self, Vector2(w * 0.5, h - 10.0), w - 12.0, fc, item_name, 11, UI.INK if is_selected else Color("ede0c7"))
+			Typography.draw_centered_caption(self, Vector2(w * 0.5, h - 10.0), w - 12.0, fc, item_name, 11, Color("fff2d4") if is_selected else Color("ede0c7"))
 
 
 ## ── 9. 行囊：黑漆绒垫器物展台（消除右侧鉴赏区空白的核心视觉主角）──────────────

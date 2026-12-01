@@ -129,17 +129,16 @@ func _run() -> void:
 	page.present_party(model.snapshot())
 	await _frames(4)
 
-	# 图上字下底栏校验
-	check(page._roster_pill_icon != null and page._roster_pill_icon.texture != null and page._roster_pill_label.text == "编队", "ui: roster pill button displays pixel icon above '编队' caption")
-	check(page._oil_pill_icon != null and page._oil_pill_icon.texture != null and page._oil_pill_label.text == "药油", "ui: oil pill button displays pixel icon above '药油' caption")
-	check(is_equal_approx(page.roster_pill_button.custom_minimum_size.y, 46.0) and is_equal_approx(page.oil_button.custom_minimum_size.y, 46.0), "ui: pill buttons match 46px war-order button height")
+	# 独立拟物案台器物校验（双队风动军旗座 · 雕刻虎符 · 釉彩陶瓷药瓶 · 木柄朱泥方印，无机械底盒与冗余文字）
+	check(page.team_picker_pill.get_theme_stylebox("panel") is StyleBoxEmpty, "ui: team picker pill dismantles rectangular toolbar chrome into transparent artifact tray")
+	check(page._roster_pill_icon != null and page._roster_pill_icon.texture != null and page._roster_pill_label.text == "编队", "ui: tiger tally artifact preserves roster semantic caption and icon metadata")
+	check(page._oil_pill_icon != null and page._oil_pill_icon.texture != null and page._oil_pill_label.text == "药油", "ui: ceramic oil flask preserves oil semantic caption and icon metadata")
+	check(is_equal_approx(page.roster_pill_button.custom_minimum_size.y, 62.0) and is_equal_approx(page.oil_button.custom_minimum_size.y, 62.0) and is_equal_approx(page.start_button.custom_minimum_size.y, 62.0), "ui: independent war-table artifacts align cleanly at 62px tabletop height")
 
 	var pill_buttons: Array[Button] = [page.team_cards[0], page.team_cards[1], page.roster_pill_button, page.oil_button]
-	var pill_icons: Array[TextureRect] = [page._team_icon_rects[0], page._team_icon_rects[1], page._roster_pill_icon, page._oil_pill_icon]
-	var pill_captions: Array[Label] = [page._team_captions[0], page._team_captions[1], page._roster_pill_label, page._oil_pill_label]
 	for i in pill_buttons.size():
-		check(pill_buttons[i].size == Vector2(56, 46) and pill_icons[i].size == Vector2(24, 24)
-			and pill_captions[i].get_theme_font_size("font_size") == 10, "ui: all map pills use a fixed button size and shared icon and caption sizes")
+		check(is_equal_approx(pill_buttons[i].size.y, 62.0) and pill_buttons[i].get("artifact_kind") != null, "ui: map control %d renders as sculpted non-rectangular pixel artifact" % i)
+	check(String(page.start_button.get("artifact_kind")) == "war_hanko_seal" and not String(page.start_button.get("seal_glyph")).is_empty(), "ui: departure action renders as carved biome-colored war hanko seal")
 
 	# 极简拖拽点将卷校验（无完成键、卡片零按钮）
 	page.roster_pill_button.pressed.emit()
@@ -230,8 +229,16 @@ func _run() -> void:
 		"ui: idle team captions follow the map palette even without a new battle snapshot")
 	check(page._oil_pill_icon.texture == UIIcons.item_at("oil_whetstone", 24, &"dark") and page._oil_pill_icon.texture.get_meta("icon_surface", &"") == &"dark_color",
 		"ui: active oil uses the shared colored dark-surface item icon")
-	check(pill_buttons.all(func(button: Button): return button.size == Vector2(56, 46)), "ui: oil activation and dark palette preserve pill widths")
+	check(String(page.oil_button.get("artifact_variant")) == "whetstone" and int(page.oil_button.get("pip_count")) > 0 and pill_buttons.all(func(button: Button): return is_equal_approx(button.size.y, 62.0)), "ui: oil activation tints ceramic flask glaze with charge pips and preserves tabletop alignment")
 	page._apply_region_ui_theme(0, true)
+
+	# 点击地图空白折收右上素笺密函，重选地标再次展开
+	page.map_view.blank_clicked.emit()
+	await create_timer(0.18).timeout
+	check(not page.war_letter.visible, "ui: clicking blank map space folds WarLetter away to let the scroll breathe")
+	page.map_view.location_requested.emit(Expedition.stage_id_at(0))
+	await _frames(2)
+	check(page.war_letter.visible, "ui: selecting a landmark smoothly unfolds WarLetter again")
 
 	# 再次打开药油浮笺后 Esc 收起
 	page.oil_button.pressed.emit()

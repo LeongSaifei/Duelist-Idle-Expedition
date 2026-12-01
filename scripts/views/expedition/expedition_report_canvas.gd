@@ -114,7 +114,16 @@ class TriumphBanner extends Control:
 
 	func trigger_burst() -> void:
 		_burst_age = 0.0
+		if _motion:
+			set_process(true)
 		queue_redraw()
+
+	func _process(delta: float) -> void:
+		if _burst_age < 1.0:
+			_burst_age = minf(1.0, _burst_age + delta * 2.6)
+			queue_redraw()
+		else:
+			set_process(false)
 
 	func _draw() -> void:
 		var is_win := mood == "victory"
@@ -124,31 +133,49 @@ class TriumphBanner extends Control:
 		var tw := UI.Typography.text_width(font, headline, fsize)
 
 		# 1. 日本和风明朝体题名（「首 捷」/「凯 旋」/「惨 胜」/「败 北」）
+		var h_asc := font.get_ascent(fsize)
+		var h_desc := font.get_descent(fsize)
+		var title_cy := 17.0
+		var title_base_y := roundf(title_cy + (h_asc - h_desc) * 0.5)
 		var td := clampf(title_drop, 0.0, 1.0)
 		if td > 0.01:
 			var ink := UI.INK if (is_win or is_mutual) else Color("4a433b")
 			var col := Color(ink.r, ink.g, ink.b, td)
 			var y_off := lerpf(4.0, 0.0, td)
-			UI.Typography.draw_text(self, font, Vector2(0.0, roundf(25.0 + y_off)), headline, fsize, col)
+			UI.Typography.draw_text(self, font, Vector2(0.0, roundf(title_base_y + y_off)), headline, fsize, col)
 
-		# 2. 题名右侧一枚 20×20 传统日本和风御朱印（落纸盖印微缩弹，零夸张火星）
+		# 2. 题名右侧一枚 22×22 传统日本和风御朱印（与明朝题名光学中线严格齐平 + 字形精确居中）
 		var cs := clampf(chop_stamp, 0.0, 1.0)
 		if cs > 0.01:
-			var chop_cx := roundf(tw + 19.0)
-			var chop_cy := 17.0
-			var c_scale := lerpf(1.52, 1.0, cs)
+			var chop_cx := roundf(tw + 20.0)
+			var chop_cy := title_cy
+			var c_scale := lerpf(1.78, 1.0, cs)
 			var c_alpha := clampf(cs * 1.45, 0.0, 1.0)
-			var chop_col := Color("a83b2b", 0.92 * c_alpha) if is_win else (Color("966434", 0.88 * c_alpha) if is_mutual else Color("7c7266", 0.84 * c_alpha))
-			draw_set_transform(Vector2(chop_cx, chop_cy), -0.04, Vector2.ONE * c_scale)
+			var chop_col := Color("a83b2b", 0.94 * c_alpha) if is_win else (Color("966434", 0.90 * c_alpha) if is_mutual else Color("7c7266", 0.86 * c_alpha))
+			# 朱泥落章飞墨微粒与墨晕扩散环
+			if _burst_age < 0.99:
+				var ba := 1.0 - _burst_age
+				var halo_r := lerpf(10.0, 24.0, _burst_age)
+				draw_arc(Vector2(chop_cx, chop_cy), halo_r, 0.0, TAU, 20, Color(chop_col.r, chop_col.g, chop_col.b, ba * 0.42), 1.5)
+				for idx in 8:
+					var ang := float(idx) * (TAU / 8.0) + 0.35
+					var dist := lerpf(11.0, 22.0 + float(idx % 3) * 4.0, _burst_age)
+					var dot_p := Vector2(chop_cx + cos(ang) * dist, chop_cy + sin(ang) * dist)
+					var dot_s := 2.5 if idx % 2 == 0 else 1.8
+					draw_rect(Rect2(dot_p.x - dot_s * 0.5, dot_p.y - dot_s * 0.5, dot_s, dot_s), Color(chop_col.r, chop_col.g, chop_col.b, ba * 0.72))
+			draw_set_transform(Vector2(chop_cx, chop_cy), -0.05, Vector2.ONE * c_scale)
 			# 像素倒角朱印外体 + 细白留边（传统木刻落款章）
-			draw_rect(Rect2(-9.0, -10.0, 18.0, 20.0), chop_col)
-			draw_rect(Rect2(-10.0, -9.0, 20.0, 18.0), chop_col)
-			draw_rect(Rect2(-8.0, -8.0, 16.0, 1.0), Color("f6f0e2", 0.34 * c_alpha))
-			draw_rect(Rect2(-8.0, 7.0, 16.0, 1.0), Color("f6f0e2", 0.34 * c_alpha))
-			draw_rect(Rect2(-8.0, -8.0, 1.0, 16.0), Color("f6f0e2", 0.34 * c_alpha))
-			draw_rect(Rect2(7.0, -8.0, 1.0, 16.0), Color("f6f0e2", 0.34 * c_alpha))
-			var gw := UI.Typography.text_width(UI.Typography.HEADING, glyph, 11)
-			UI.Typography.draw_text(self, UI.Typography.HEADING, Vector2(roundf(-gw * 0.5), 4.0), glyph, 11, Color("faf4e6", c_alpha))
+			draw_rect(Rect2(-10.0, -11.0, 20.0, 22.0), chop_col)
+			draw_rect(Rect2(-11.0, -10.0, 22.0, 20.0), chop_col)
+			draw_rect(Rect2(-9.0, -9.0, 18.0, 1.0), Color("f6f0e2", 0.36 * c_alpha))
+			draw_rect(Rect2(-9.0, 8.0, 18.0, 1.0), Color("f6f0e2", 0.36 * c_alpha))
+			draw_rect(Rect2(-9.0, -9.0, 1.0, 18.0), Color("f6f0e2", 0.36 * c_alpha))
+			draw_rect(Rect2(8.0, -9.0, 1.0, 18.0), Color("f6f0e2", 0.36 * c_alpha))
+			var g_font := UI.Typography.HEADING
+			var gsz := UI.Typography.text_size(g_font, glyph, 12)
+			var g_asc := g_font.get_ascent(12)
+			var g_desc := g_font.get_descent(12)
+			UI.Typography.draw_text(self, g_font, Vector2(roundf(-gsz.x * 0.5), roundf((g_asc - g_desc) * 0.5)), glyph, 12, Color("faf4e6", c_alpha))
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

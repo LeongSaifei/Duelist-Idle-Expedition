@@ -26,6 +26,9 @@ const Library = preload("res://scripts/views/shared/character_library.gd")
 const CodexCard = preload("res://scripts/views/codex/codex_card.gd")
 const Habitat = preload("res://scripts/views/codex/codex_habitat.gd")
 const BookChrome = preload("res://scripts/views/codex/codex_book_chrome.gd")
+const DeskArt = preload("res://scripts/views/codex/codex_desk_art.gd")
+const MarginSlip = preload("res://scripts/views/codex/codex_margin_slip.gd")
+const InteractiveLayer = preload("res://scripts/views/codex/codex_interactive_layer.gd")
 const AlmanacSpread = preload("res://scripts/views/codex/codex_almanac_spread.gd")
 const AlmanacCatalog = preload("res://scripts/models/codex_almanac_catalog.gd")
 const RegionsSpread = preload("res://scripts/views/codex/codex_regions_spread.gd")
@@ -104,9 +107,27 @@ var _tab_tweens: Dictionary = {}
 var _last_wheel_flip_ms := -1000
 
 # 书册物理容器与外露书签
+var desk_backdrop: TextureRect
+var _desk_mat: ShaderMaterial
+var ribbon_layer: Control
+var interactive_layer: InteractiveLayer
 var book_overlay: Control
 var tabs_rail: Control
 var volume_buttons: Dictionary = {}
+
+# Codex 9.0 案头光影与拖拽卷页状态
+var lantern_lit := true
+var _lantern_level := 0.72
+var _desk_elapsed := 0.0
+var _stamp_pulse := 0.0
+var _stage_ripple_t := 0.0
+var _stage_ripple_col := Color("6e563c")
+var _neighbor_bond_lvl := 0
+var _drag_curl_dir := 0
+var _drag_curl_start := Vector2.ZERO
+var _drag_curl_t := 0.0
+var _drag_curl_consumed := false
+var _last_drag_sound_ms := -1000
 
 # 常驻双页区域
 var spread_host: Control
@@ -144,6 +165,12 @@ var action_bar: HBoxContainer
 var action_chips_box: HFlowContainer
 var action_chips: Dictionary = {}
 var detail_name: Label
+var detail_hanko_seal: Control
+var detail_summary_bar: Control
+var neighbor_bond_bar: Control
+var detail_margin_slip: MarginSlip
+var rubbing_overlay: Control
+var stage_ripple_layer: Control
 var detail_roster_btn: Button
 var detail_visit_btn: Button
 var detail_stats_block: VBoxContainer
@@ -188,25 +215,37 @@ func _ready() -> void:
 	visibility_changed.connect(_on_visibility_changed)
 	get_window().visibility_changed.connect(_sync_stage_motion)
 	resized.connect(_on_resized)
-	set_process(false)
+	set_process(is_visible_in_tree() and motion_enabled)
 	queue_redraw()
 
 func _process(delta: float) -> void:
-	if not motion_enabled or not is_visible_in_tree():
-		_ribbon_angle = 0.0
-		_ribbon_vel = 0.0
-		set_process(false)
-		queue_redraw()
+	if not is_visible_in_tree():
 		return
 	var dt := minf(delta, 0.05)
-	var accel := -76.0 * _ribbon_angle - 7.4 * _ribbon_vel
-	_ribbon_vel += accel * dt
-	_ribbon_angle = clampf(_ribbon_angle + _ribbon_vel * dt, -0.062, 0.062)
-	queue_redraw()
-	if absf(_ribbon_angle) < 0.0008 and absf(_ribbon_vel) < 0.002:
-		_ribbon_angle = 0.0
-		_ribbon_vel = 0.0
-		set_process(false)
+	if motion_enabled:
+		_desk_elapsed += dt
+		if _desk_mat != null:
+			_desk_mat.set_shader_parameter("elapsed", _desk_elapsed)
+		if absf(_ribbon_angle) >= 0.0008 or absf(_ribbon_vel) >= 0.002:
+			var accel := -76.0 * _ribbon_angle - 7.4 * _ribbon_vel
+			_ribbon_vel += accel * dt
+			_ribbon_angle = clampf(_ribbon_angle + _ribbon_vel * dt, -0.062, 0.062)
+			if ribbon_layer != null:
+				ribbon_layer.queue_redraw()
+		elif _ribbon_angle != 0.0 or _ribbon_vel != 0.0:
+			_ribbon_angle = 0.0
+			_ribbon_vel = 0.0
+			if ribbon_layer != null:
+				ribbon_layer.queue_redraw()
+		if interactive_layer != null and interactive_layer.ribbon_pull_px > 0.05:
+			if ribbon_layer != null:
+				ribbon_layer.queue_redraw()
+	else:
+		if _ribbon_angle != 0.0 or _ribbon_vel != 0.0:
+			_ribbon_angle = 0.0
+			_ribbon_vel = 0.0
+			if ribbon_layer != null:
+				ribbon_layer.queue_redraw()
 
 func _nudge_ribbon(impulse: float) -> void:
 	if not motion_enabled or not is_visible_in_tree():
@@ -240,7 +279,335 @@ func _left_page_rect() -> Rect2:
 
 
 func _draw() -> void:
-	BookChrome.draw_desk_and_book(self, size, _book_rect(), _spine_x(), daylight, _ribbon_angle)
+	# 书斋案台与精装书本体由 2× 像素 TextureRect + codex_book.gdshader 呈现
+	if desk_backdrop == null:
+		BookChrome.draw_desk_and_book(self, size, _book_rect(), _spine_x(), daylight, _ribbon_angle)
+
+
+func _draw_hanging_ribbon() -> void:
+	var pull := interactive_layer.ribbon_pull_px if interactive_layer != null else 0.0
+	BookChrome.draw_hanging_ribbon(ribbon_layer, _book_rect(), _spine_x(), _ribbon_angle, pull)
+
+
+func _show_whisper(global_pos: Vector2, text: String) -> void:
+	if interactive_layer != null:
+		interactive_layer.show_whisper(global_pos, text)
+
+
+func _hide_whisper() -> void:
+	if interactive_layer != null:
+		interactive_layer.hide_whisper()
+
+
+func _on_lantern_toggled(lit: bool) -> void:
+	lantern_lit = lit
+	var target := 0.72 if lantern_lit else 0.0
+	if not motion_enabled or not is_visible_in_tree():
+		_lantern_level = target
+		if _desk_mat != null:
+			_desk_mat.set_shader_parameter("lantern_level", _lantern_level)
+		return
+	var tw := TweenSlots.restart_tween(self, &"lantern_tween").set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_method(func(v: float):
+		_lantern_level = v
+		if _desk_mat != null:
+			_desk_mat.set_shader_parameter("lantern_level", _lantern_level),
+		_lantern_level, target, 0.28)
+
+
+func _on_loupe_toggled(_active: bool) -> void:
+	queue_redraw()
+
+
+func _on_ribbon_pulled() -> void:
+	_nudge_ribbon(0.55)
+	_jump_to_featured_entry()
+
+
+func _active_spread() -> Control:
+	match active_volume:
+		CodexContract.VOLUME_ALMANAC:
+			return almanac_spread
+		CodexContract.VOLUME_REGIONS:
+			return regions_spread
+		CodexContract.VOLUME_ITEMS:
+			return items_spread
+	return null
+
+
+func _all_spreads() -> Array[Control]:
+	var out: Array[Control] = []
+	for sp: Control in [almanac_spread, regions_spread, items_spread]:
+		if sp != null:
+			out.append(sp)
+	return out
+
+
+func _on_seal_box_pressed() -> void:
+	# Stamp connoisseur cinnabar bloom onto bottom-right '博物' chop + active volume's HankoSeal!
+	if motion_enabled and is_visible_in_tree():
+		_stamp_pulse = 1.0
+		var tw := TweenSlots.restart_tween(self, &"seal_chop_pulse").set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.tween_method(func(v: float):
+			_stamp_pulse = v
+			if book_overlay != null:
+				book_overlay.queue_redraw(), 1.0, 0.0, 0.48)
+	else:
+		_stamp_pulse = 0.0
+	var spread := _active_spread()
+	if spread != null:
+		spread.play_hanko_stamp(motion_enabled)
+	elif detail_hanko_seal != null:
+		detail_hanko_seal.play_stamp_in(motion_enabled)
+
+
+func _trigger_stage_ripple(accent := Color("6e563c")) -> void:
+	if stage_ripple_layer == null:
+		return
+	_stage_ripple_col = accent
+	if not motion_enabled or not is_visible_in_tree():
+		_stage_ripple_t = 0.0
+		stage_ripple_layer.queue_redraw()
+		return
+	_stage_ripple_t = 0.01
+	var tw := TweenSlots.restart_tween(stage_ripple_layer, &"stage_ripple").set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_method(func(v: float):
+		_stage_ripple_t = v
+		if stage_ripple_layer != null:
+			stage_ripple_layer.queue_redraw(), 0.01, 1.0, 0.42)
+
+
+func _draw_stage_ink_ripple() -> void:
+	if stage_ripple_layer == null or _stage_ripple_t <= 0.01 or _stage_ripple_t >= 0.99:
+		return
+	var s := stage_ripple_layer.size
+	if s.x < 32.0 or s.y < 32.0:
+		return
+	var cx := roundf(s.x * 0.5)
+	var fy := roundf(s.y * 0.88)
+	var a := sin(PI * _stage_ripple_t) * 0.56
+	var rx := lerpf(16.0, 68.0, _stage_ripple_t)
+	var ry := lerpf(4.0, 14.0, _stage_ripple_t)
+	var pts := PackedVector2Array()
+	for i in range(25):
+		var ang := float(i) * TAU / 24.0
+		pts.append(Vector2(cx + cos(ang) * rx, fy + sin(ang) * ry))
+	stage_ripple_layer.draw_polyline(pts, Color(_stage_ripple_col.r, _stage_ripple_col.g, _stage_ripple_col.b, a), 1.6, true)
+	if _stage_ripple_t > 0.16:
+		var t2 := clampf((_stage_ripple_t - 0.16) / 0.84, 0.0, 1.0)
+		var pts2 := PackedVector2Array()
+		for i in range(25):
+			var ang := float(i) * TAU / 24.0
+			pts2.append(Vector2(cx + cos(ang) * lerpf(10.0, 48.0, t2), fy + sin(ang) * lerpf(2.5, 10.0, t2)))
+		stage_ripple_layer.draw_polyline(pts2, Color(_stage_ripple_col.r, _stage_ripple_col.g, _stage_ripple_col.b, sin(PI * t2) * 0.34), 1.0, true)
+
+
+func _draw_neighbor_bond_beads() -> void:
+	if neighbor_bond_bar == null or not neighbor_bond_bar.visible:
+		return
+	var s := neighbor_bond_bar.size
+	if s.x < 80.0:
+		return
+	var y_mid := 10.0
+	var start_x := 12.0
+	var step := minf(74.0, (s.x - 24.0) / 5.0)
+	var font := Typography.CAPTION
+	for k in range(5):
+		var tier := k + 1
+		var reached := _neighbor_bond_lvl >= tier
+		var cx := start_x + float(k) * step
+		if k < 4:
+			var lcol := Color("9e4232", 0.44) if _neighbor_bond_lvl > tier else Color(0.55, 0.48, 0.38, 0.24)
+			neighbor_bond_bar.draw_line(Vector2(cx + 6.0, y_mid), Vector2(start_x + float(k + 1) * step - 6.0, y_mid), lcol, 1.2)
+		var col := (Color("c4923e") if tier == 5 else UI.SEAL) if reached else Color(0.58, 0.51, 0.42, 0.34)
+		neighbor_bond_bar.draw_circle(Vector2(cx, y_mid), 4.0 if (reached and tier == 5) else (3.4 if reached else 2.5), col, true, -1, true)
+		if reached:
+			neighbor_bond_bar.draw_circle(Vector2(cx - 1.0, y_mid - 1.0), 1.0, Color(1.0, 0.96, 0.88, 0.62), true, -1, true)
+		var lbl := CampNpcs.bond_title(tier)
+		var tw := Typography.text_width(font, lbl, 11)
+		var tx := clampf(cx - tw * 0.5, 0.0, s.x - tw)
+		Typography.draw_text(neighbor_bond_bar, font, Vector2(tx, 26.0), lbl, 11, Color("4b3c2d") if reached else Color("a1937d"))
+
+
+func _jump_to_featured_entry() -> void:
+	var spread := _active_spread()
+	if spread != null:
+		spread.focus_featured()
+		return
+	var order := _current_order()
+	if order.is_empty():
+		return
+	var catalog := Codex.encounter_catalog()
+	var pick := ""
+	# Prefer a collected Boss (monsters), highest-bond neighbor, or recruited hero different from current.
+	for id in order:
+		var sid := String(id)
+		if sid == active_detail_id:
+			continue
+		var st := _entry_state(active_volume, sid)
+		if active_volume == CodexContract.VOLUME_MONSTERS and bool(catalog.get(sid, {}).get("boss", false)) and st in ["defeated", "seen"]:
+			pick = sid
+			break
+		if active_volume == CodexContract.VOLUME_NEIGHBORS and st == "recruited":
+			var blv := int(codex_data.get("neighbors", {}).get(sid, {}).get("bond_level", 0))
+			if blv >= 3:
+				pick = sid
+				break
+		if active_volume == CodexContract.VOLUME_HUMANS and st == "recruited":
+			pick = sid
+			break
+	if pick.is_empty():
+		for id in order:
+			var sid := String(id)
+			if sid != active_detail_id and _entry_state(active_volume, sid) in ["defeated", "recruited", "seen"]:
+				pick = sid
+				break
+	if pick.is_empty():
+		pick = String(order[0])
+	open_entry(active_volume, pick, 1)
+
+
+func _on_curl_gui_input(event: InputEvent, is_next: bool) -> void:
+	var dir := 1 if is_next else -1
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			if mb.pressed:
+				_drag_curl_dir = dir
+				_drag_curl_start = mb.global_position
+				_drag_curl_t = 0.0
+				_drag_curl_consumed = false
+			elif _drag_curl_dir == dir:
+				var dragged := _drag_curl_t
+				_drag_curl_dir = 0
+				_drag_curl_t = 0.0
+				if _desk_mat != null:
+					_desk_mat.set_shader_parameter("curl_drag", 0.0)
+				if dragged >= 0.34:
+					_drag_curl_consumed = true
+					_kick_curl(is_next)
+					_step_detail(dir)
+				else:
+					_animate_curl(is_next, 1.0 if (is_next and _curl_next_hover) or (not is_next and _curl_prev_hover) else 0.0)
+	elif event is InputEventMouseMotion and _drag_curl_dir == dir:
+		var mm := event as InputEventMouseMotion
+		var delta_x := (_drag_curl_start.x - mm.global_position.x) if is_next else (mm.global_position.x - _drag_curl_start.x)
+		var delta_y := _drag_curl_start.y - mm.global_position.y
+		var dist := maxf(0.0, delta_x * 0.8 + delta_y * 0.45)
+		_drag_curl_t = clampf(dist / 130.0, 0.0, 1.0)
+		var curl_val := 1.0 + _drag_curl_t * 2.1
+		if is_next:
+			_curl_next_t = curl_val
+		else:
+			_curl_prev_t = curl_val
+		if _desk_mat != null:
+			_desk_mat.set_shader_parameter("curl_drag", _drag_curl_t * float(dir))
+		if _drag_curl_t > 0.12:
+			var now := Time.get_ticks_msec()
+			if now - _last_drag_sound_ms >= 180:
+				_last_drag_sound_ms = now
+				sound_requested.emit(CodexContract.SOUND_PAGE_DRAG)
+		if book_overlay != null:
+			book_overlay.queue_redraw()
+
+
+func _inspect_under_loupe(local_pos: Vector2) -> Dictionary:
+	var gpos := global_position + local_pos
+	var spread := _active_spread()
+	if spread != null:
+		return spread.loupe_inspect(gpos)
+	if stage_frame != null and not active_detail_id.is_empty():
+		var sr := stage_frame.get_global_rect()
+		if sr.has_point(gpos):
+			var local_sr := Rect2(sr.position - global_position, sr.size)
+			var state := _entry_state(active_volume, active_detail_id)
+			var is_neighbor := active_volume == CodexContract.VOLUME_NEIGHBORS
+			var masked := (state != "recruited") if is_neighbor else (state == "unseen")
+			var clue := ""
+			if masked and rubbing_overlay != null:
+				clue = String(rubbing_overlay.clue_text)
+			if is_neighbor and stage_npc_portrait != null and stage_npc_portrait.has_method("get_loupe_texture"):
+				var ntex: Texture2D = stage_npc_portrait.get_loupe_texture()
+				if ntex != null:
+					return {
+						"texture": ntex,
+						"region": Rect2(Vector2.ZERO, ntex.get_size()),
+						"stage_rect": local_sr,
+						"zoom": 3.5,
+						"flip_h": stage_npc_portrait.flip_h,
+						"modulate": stage_npc_portrait.modulate,
+						"clue": clue,
+						"bg_color": Color("ece2cd"),
+					}
+			if stage_actor != null and stage_actor.actor != null and stage_actor.actor.sprite_frames != null:
+				var sf: SpriteFrames = stage_actor.actor.sprite_frames
+				var anim: StringName = stage_actor.actor.animation
+				if sf.has_animation(anim):
+					var frame_idx := clampi(stage_actor.actor.frame, 0, maxi(0, sf.get_frame_count(anim) - 1))
+					var tex := sf.get_frame_texture(anim, frame_idx)
+					if tex != null:
+						var b := library.bounds(active_detail_id, String(anim))
+						var reg := b if b.has_area() else Rect2(Vector2.ZERO, tex.get_size())
+						return {
+							"texture": tex,
+							"region": reg,
+							"stage_rect": local_sr,
+							"zoom": 4.0,
+							"flip_h": stage_actor.actor.flip_h,
+							"modulate": stage_actor.modulate,
+							"clue": clue,
+							"bg_color": Color("ebe2cf"),
+						}
+			return {"clue": clue, "stage_rect": local_sr}
+	# Also inspect any hovered left-page specimen card!
+	for cid in cards:
+		var card: Control = cards[cid]
+		if not is_instance_valid(card) or not card.visible:
+			continue
+		var cr := card.get_global_rect()
+		if not cr.has_point(gpos):
+			continue
+		var local_cr := Rect2(cr.position - global_position, cr.size)
+		var cstate := _entry_state(active_volume, String(cid))
+		if active_volume == CodexContract.VOLUME_NEIGHBORS:
+			var nport: Control = card.get("npc_portrait")
+			if nport != null and nport.has_method("get_loupe_texture"):
+				var ntex: Texture2D = nport.get_loupe_texture()
+				if ntex != null:
+					return {
+						"texture": ntex,
+						"region": Rect2(Vector2.ZERO, ntex.get_size()),
+						"stage_rect": local_cr,
+						"zoom": 3.0,
+						"modulate": nport.modulate,
+						"clue": CampNpcs.npc_of(String(cid)).get("facility_label", "") if cstate != "recruited" else "",
+						"bg_color": Color("f3ead7"),
+					}
+		elif library.entries.has(String(cid)):
+			var def_act := String(library.default_action(String(cid)))
+			var pa: Control = card.get("actor")
+			if pa != null and pa.actor != null and pa.actor.sprite_frames != null and pa.actor.sprite_frames.has_animation(StringName(def_act)):
+				var tex: Texture2D = pa.actor.sprite_frames.get_frame_texture(StringName(def_act), 0)
+				if tex != null:
+					var b := library.bounds(String(cid), def_act)
+					var reg := b if b.has_area() else Rect2(Vector2.ZERO, tex.get_size())
+					return {
+						"texture": tex,
+						"region": reg,
+						"stage_rect": local_cr,
+						"zoom": 3.0,
+						"modulate": pa.modulate,
+						"clue": _concise_place(Codex.encounter_catalog().get(String(cid), {})) if cstate == "unseen" else "",
+						"bg_color": Color("f3ead7"),
+					}
+	return {}
+
+
+func _tuck_all_margin_slips() -> void:
+	if detail_margin_slip != null and detail_margin_slip.is_open:
+		detail_margin_slip.set_open(false, false)
+	for spread: Control in _all_spreads():
+		spread.tuck_margin_slip(false)
 
 
 func _draw_book_overlay() -> void:
@@ -251,7 +618,7 @@ func _load_catalogs() -> void:
 	VolumePresenter._load_catalogs(self)
 
 
-func _focus_ring(radius := 2) -> StyleBoxFlat:
+func _focus_ring(radius := 2) -> StyleBox:
 	return Canvas._focus_ring(self, radius)
 
 
@@ -375,12 +742,13 @@ func _draw_stage_mount_corners() -> void:
 
 
 func _build_almanac_goshuincho() -> void:
-	# 岁时卷专属：委托独立组件 CodexAlmanacSpread 构建左目右鉴「纯净四目观天岁时图录」（Codex 8.0）
+	# 岁时卷专属：委托独立组件 CodexAlmanacSpread 构建左目右鉴「纯净四目观天岁时图录」（Codex 9.0）
 	almanac_spread = AlmanacSpread.new()
 	spread_host.add_child(almanac_spread)
+	almanac_spread.bind_whisper(_show_whisper, _hide_whisper)
 	almanac_spread.build(_apply_ink_tab_skin, _focus_ring, _hairline)
 	almanac_spread.sound_requested.connect(func(kind: String): sound_requested.emit(kind))
-	almanac_spread.page_flipped.connect(_on_almanac_spread_flipped)
+	almanac_spread.page_flipped.connect(_on_spread_page_flipped.bind(almanac_spread))
 	almanac_view = almanac_spread
 	almanac_left_page = almanac_spread.left_page
 	almanac_right_page = almanac_spread.right_page
@@ -391,24 +759,26 @@ func _build_regions_spread() -> void:
 	# 地志卷专属：委托独立组件 CodexRegionsSpread 构建十大远征地域名所图会
 	regions_spread = RegionsSpread.new()
 	spread_host.add_child(regions_spread)
+	regions_spread.bind_whisper(_show_whisper, _hide_whisper)
 	regions_spread.build(library, _apply_ink_tab_skin, _focus_ring, _hairline)
 	regions_spread.expedition_stage_requested.connect(func(stage_id: String): expedition_stage_requested.emit(stage_id))
 	regions_spread.monster_inspect_requested.connect(func(vid: String): open_entry(CodexContract.VOLUME_MONSTERS, vid))
 	regions_spread.sound_requested.connect(func(kind: String): sound_requested.emit(kind))
-	regions_spread.page_flipped.connect(_on_regions_page_flipped)
+	regions_spread.page_flipped.connect(_on_spread_page_flipped.bind(regions_spread))
 
 
 func _build_items_spread() -> void:
 	# 器物卷专属：委托独立组件 CodexItemsSpread 构建百物器用图录
 	items_spread = ItemsSpread.new()
 	spread_host.add_child(items_spread)
+	items_spread.bind_whisper(_show_whisper, _hide_whisper)
 	items_spread.build(_apply_ink_tab_skin, _focus_ring, _hairline)
 	items_spread.bag_requested.connect(func(item_id: String): bag_requested.emit(item_id))
 	items_spread.shop_requested.connect(func(tab: String): shop_requested.emit(tab))
 	items_spread.forge_requested.connect(func(station: String): forge_requested.emit(station))
 	items_spread.expedition_requested.connect(func(): expedition_requested.emit())
 	items_spread.sound_requested.connect(func(kind: String): sound_requested.emit(kind))
-	items_spread.page_flipped.connect(_on_items_page_flipped)
+	items_spread.page_flipped.connect(_on_spread_page_flipped.bind(items_spread))
 
 
 func _layout_book(animated := false) -> void:
@@ -421,12 +791,17 @@ func _on_resized() -> void:
 
 func set_motion_enabled(enabled: bool) -> void:
 	motion_enabled = enabled
-	if almanac_spread != null:
-		almanac_spread.set_motion_enabled(enabled)
-	if regions_spread != null:
-		regions_spread.set_motion_enabled(enabled)
-	if items_spread != null:
-		items_spread.set_motion_enabled(enabled)
+	if _desk_mat != null:
+		_desk_mat.set_shader_parameter("motion_enabled", 1.0 if enabled else 0.0)
+	if interactive_layer != null:
+		interactive_layer.set_motion_enabled(enabled)
+	if detail_margin_slip != null:
+		detail_margin_slip.set_motion_enabled(enabled)
+	if rubbing_overlay != null:
+		rubbing_overlay.motion_enabled = enabled
+	set_process(is_visible_in_tree() and enabled)
+	for spread: Control in _all_spreads():
+		spread.set_motion_enabled(enabled and is_visible_in_tree() and spread == _active_spread())
 	if not enabled:
 		for tw in [_page_tween, _turn_tween, _curl_prev_tween, _curl_next_tween, _brush_tween, _spread_tween]:
 			if tw != null:
@@ -489,14 +864,12 @@ func set_environment(value: Vector3) -> void:
 	if daylight.distance_squared_to(value) <= 0.0004:
 		return
 	daylight = value
+	if _desk_mat != null:
+		_desk_mat.set_shader_parameter("page_daylight", daylight)
 	if habitat_stage != null:
 		habitat_stage.set_daylight(daylight)
-	if almanac_spread != null:
-		almanac_spread.set_daylight(daylight)
-	if regions_spread != null:
-		regions_spread.set_daylight(daylight)
-	if items_spread != null:
-		items_spread.set_daylight(daylight)
+	for spread: Control in _all_spreads():
+		spread.set_daylight(daylight)
 	queue_redraw()
 
 
@@ -589,6 +962,15 @@ func is_detail_open() -> bool:
 
 
 func handle_escape() -> bool:
+	if interactive_layer != null and interactive_layer.loupe_active:
+		interactive_layer.set_loupe_active(false, true)
+		return true
+	if detail_margin_slip != null and detail_margin_slip.is_open:
+		detail_margin_slip.set_open(false, true)
+		return true
+	for spread: Control in _all_spreads():
+		if spread.tuck_margin_slip(true):
+			return true
 	return false
 
 
@@ -606,42 +988,20 @@ func handle_shortcut(event: InputEventKey, viewport: Viewport) -> bool:
 		sound_requested.emit(CodexContract.SOUND_VOLUME_TURN)
 		_select_volume(VOLUME_CYCLE[posmod(cur_idx + step, VOLUME_CYCLE.size())], true)
 		return true
-	if active_volume == CodexContract.VOLUME_ALMANAC and almanac_spread != null:
+	var spread := _active_spread()
+	if spread != null:
 		match event.keycode:
 			KEY_LEFT, KEY_A:
-				almanac_spread.step_entry(-1)
+				spread.step_entry(-1)
 				return true
 			KEY_RIGHT, KEY_D:
-				almanac_spread.step_entry(1)
+				spread.step_entry(1)
 				return true
 			KEY_SPACE:
 				if not (focus_owner is BaseButton):
-					almanac_spread.pulse_active_entry()
+					spread.pulse_active()
 					return true
-	if active_volume == CodexContract.VOLUME_REGIONS and regions_spread != null:
-		match event.keycode:
-			KEY_LEFT, KEY_A:
-				regions_spread.step_region(-1)
-				return true
-			KEY_RIGHT, KEY_D:
-				regions_spread.step_region(1)
-				return true
-			KEY_SPACE:
-				if not (focus_owner is BaseButton):
-					regions_spread.pulse_active_region()
-					return true
-	if active_volume == CodexContract.VOLUME_ITEMS and items_spread != null:
-		match event.keycode:
-			KEY_LEFT, KEY_A:
-				items_spread.step_item(-1)
-				return true
-			KEY_RIGHT, KEY_D:
-				items_spread.step_item(1)
-				return true
-			KEY_SPACE:
-				if not (focus_owner is BaseButton):
-					items_spread.pulse_active_item()
-					return true
+		return false
 	if is_detail_open():
 		match event.keycode:
 			KEY_LEFT, KEY_A:
@@ -693,7 +1053,11 @@ func open_entry(volume: String, visual_id: String, turn_dir := 0) -> void:
 	_scroll_to_active_card()
 
 	if changed:
+		if detail_margin_slip != null and detail_margin_slip.is_open:
+			detail_margin_slip.set_open(false, false)
 		_animate_page_turn(resolved_dir)
+		if detail_hanko_seal != null and detail_hanko_seal.visible:
+			detail_hanko_seal.play_stamp_in(motion_enabled)
 	if book_overlay != null:
 		book_overlay.queue_redraw()
 	if is_blind:
@@ -761,13 +1125,11 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_visibility_changed() -> void:
 	if is_visible_in_tree() and not _volume_initialized:
 		_select_volume(active_volume)
+	set_process(is_visible_in_tree() and motion_enabled)
 	_sync_stage_motion()
-	if almanac_spread != null:
-		almanac_spread.set_motion_enabled(motion_enabled and is_visible_in_tree() and active_volume == CodexContract.VOLUME_ALMANAC)
-	if regions_spread != null:
-		regions_spread.set_motion_enabled(motion_enabled and is_visible_in_tree() and active_volume == CodexContract.VOLUME_REGIONS)
-	if items_spread != null:
-		items_spread.set_motion_enabled(motion_enabled and is_visible_in_tree() and active_volume == CodexContract.VOLUME_ITEMS)
+	var active_sp := _active_spread()
+	for spread: Control in _all_spreads():
+		spread.set_motion_enabled(motion_enabled and is_visible_in_tree() and spread == active_sp)
 	for card in cards.values():
 		card._sync_state()
 	if is_visible_in_tree():
@@ -812,6 +1174,8 @@ func _on_right_page_wheel(event: InputEvent) -> void:
 
 func _select_volume(volume: String, animated := false) -> void:
 	_volume_initialized = true
+	_tuck_all_margin_slips()
+	_hide_whisper()
 	active_volume = volume
 	active_lineage = ""
 	rumors_expanded = false
@@ -844,46 +1208,28 @@ func _select_volume(volume: String, animated := false) -> void:
 
 	_layout_book(animated)
 	_rendered_detail_key = ""
+	var active_sp := _active_spread()
+	for spread: Control in _all_spreads():
+		if spread == active_sp:
+			spread.set_daylight(daylight)
+			spread.set_motion_enabled(motion_enabled and is_visible_in_tree())
+		else:
+			spread.set_motion_enabled(false)
 	if is_alm:
 		_sync_stage_motion()
-		if regions_spread != null:
-			regions_spread.set_motion_enabled(false)
-		if items_spread != null:
-			items_spread.set_motion_enabled(false)
-		if almanac_spread != null:
-			almanac_spread.set_daylight(daylight)
-			almanac_spread.set_motion_enabled(motion_enabled and is_visible_in_tree())
 		_refresh_header()
 		_refresh_almanac_view(true)
 	elif is_reg:
 		_sync_stage_motion()
-		if almanac_spread != null:
-			almanac_spread.set_motion_enabled(false)
-		if items_spread != null:
-			items_spread.set_motion_enabled(false)
 		_refresh_header()
 		if regions_spread != null:
-			regions_spread.set_daylight(daylight)
-			regions_spread.set_motion_enabled(motion_enabled and is_visible_in_tree())
 			regions_spread.render(presentation, codex_data)
 	elif is_itm:
 		_sync_stage_motion()
-		if almanac_spread != null:
-			almanac_spread.set_motion_enabled(false)
-		if regions_spread != null:
-			regions_spread.set_motion_enabled(false)
 		_refresh_header()
 		if items_spread != null:
-			items_spread.set_daylight(daylight)
-			items_spread.set_motion_enabled(motion_enabled and is_visible_in_tree())
 			items_spread.render(presentation, true)
 	else:
-		if almanac_spread != null:
-			almanac_spread.set_motion_enabled(false)
-		if regions_spread != null:
-			regions_spread.set_motion_enabled(false)
-		if items_spread != null:
-			items_spread.set_motion_enabled(false)
 		_rebuild_lineage_bar()
 		_rebuild_cards()
 		_refresh_header()
@@ -980,14 +1326,9 @@ func _refresh_page_counter() -> void:
 
 
 func _step_detail(delta: int) -> void:
-	if active_volume == CodexContract.VOLUME_ALMANAC and almanac_spread != null:
-		almanac_spread.step_entry(delta)
-		return
-	if active_volume == CodexContract.VOLUME_REGIONS and regions_spread != null:
-		regions_spread.step_region(delta)
-		return
-	if active_volume == CodexContract.VOLUME_ITEMS and items_spread != null:
-		items_spread.step_item(delta)
+	var spread := _active_spread()
+	if spread != null:
+		spread.step_entry(delta)
 		return
 	var order := _current_order()
 	if order.size() <= 1:
@@ -1085,6 +1426,7 @@ func _trigger_stage_demo() -> void:
 		if stage_npc_portrait != null and stage_npc_portrait.has_method("trigger_reaction"):
 			stage_npc_portrait.trigger_reaction(blv >= 3)
 		habitat_stage.pulse_signature()
+		_trigger_stage_ripple(Color("c99844") if blv >= 3 else Color("8c6f52"))
 		sound_requested.emit(CodexContract.SOUND_CHIME if blv >= 3 else CodexContract.SOUND_INK_BRUSH)
 		return
 	if _entry_state(active_volume, active_detail_id) == "unseen":
@@ -1103,6 +1445,7 @@ func _trigger_stage_demo() -> void:
 	if not defer_cue:
 		sound_requested.emit(demo_cue)
 	habitat_stage.pulse_signature()
+	_trigger_stage_ripple(Color("c99844") if is_boss else Color("5c4834"))
 	_play_stage_action(next_act, one_shot, false, demo_cue if defer_cue else "")
 	if action_chips.has(next_act):
 		_animate_brush_stroke(action_chips[next_act])
@@ -1177,71 +1520,24 @@ func _draw_stage_ground_shadow() -> void:
 	Canvas._draw_stage_ground_shadow(self)
 
 
-# ── 岁时卷专属：「左右对开御朱印折本」（委托 CodexAlmanacSpread） ──
+# ── 专属对开分卷（器物 / 地志 / 岁时）统一翻页动效回调 ──
 
-func _on_almanac_spread_flipped(dir: int) -> void:
+func _on_spread_page_flipped(dir: int, spread: Control) -> void:
 	_turn_dir = 1 if dir >= 0 else -1
 	if _turn_tween != null:
 		_turn_tween.kill()
+	var rp: Control = spread.get_right_page() if spread != null else null
 	if not motion_enabled or not is_visible_in_tree():
 		_turn_progress = 1.0
-		if almanac_spread != null and almanac_spread.right_page != null:
-			almanac_spread.right_page.modulate.a = 1.0
+		if rp != null:
+			rp.modulate.a = 1.0
 		if book_overlay != null:
 			book_overlay.queue_redraw()
 		return
-	if almanac_spread != null and almanac_spread.right_page != null:
-		almanac_spread.right_page.modulate.a = 0.34
-		var tw := TweenSlots.restart_tween(almanac_spread.right_page, &"turn_fade").set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		tw.tween_property(almanac_spread.right_page, "modulate:a", 1.0, 0.16)
-	_turn_progress = 0.0
-	_turn_tween = TweenSlots.restart_tween(self, &"turn_tween").set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_turn_tween.tween_method(func(v: float):
-		_turn_progress = v
-		if book_overlay != null:
-			book_overlay.queue_redraw(), 0.0, 1.0, 0.21)
-	_nudge_ribbon(-0.26 if _turn_dir >= 0 else 0.26)
-
-
-func _on_regions_page_flipped(dir: int) -> void:
-	_turn_dir = 1 if dir >= 0 else -1
-	if _turn_tween != null:
-		_turn_tween.kill()
-	if not motion_enabled or not is_visible_in_tree():
-		_turn_progress = 1.0
-		if regions_spread != null and regions_spread.right_page != null:
-			regions_spread.right_page.modulate.a = 1.0
-		if book_overlay != null:
-			book_overlay.queue_redraw()
-		return
-	if regions_spread != null and regions_spread.right_page != null:
-		regions_spread.right_page.modulate.a = 0.34
-		var tw := TweenSlots.restart_tween(regions_spread.right_page, &"turn_fade").set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		tw.tween_property(regions_spread.right_page, "modulate:a", 1.0, 0.16)
-	_turn_progress = 0.0
-	_turn_tween = TweenSlots.restart_tween(self, &"turn_tween").set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_turn_tween.tween_method(func(v: float):
-		_turn_progress = v
-		if book_overlay != null:
-			book_overlay.queue_redraw(), 0.0, 1.0, 0.21)
-	_nudge_ribbon(-0.26 if _turn_dir >= 0 else 0.26)
-
-
-func _on_items_page_flipped(dir: int) -> void:
-	_turn_dir = 1 if dir >= 0 else -1
-	if _turn_tween != null:
-		_turn_tween.kill()
-	if not motion_enabled or not is_visible_in_tree():
-		_turn_progress = 1.0
-		if items_spread != null and items_spread.right_page != null:
-			items_spread.right_page.modulate.a = 1.0
-		if book_overlay != null:
-			book_overlay.queue_redraw()
-		return
-	if items_spread != null and items_spread.right_page != null:
-		items_spread.right_page.modulate.a = 0.34
-		var tw := TweenSlots.restart_tween(items_spread.right_page, &"turn_fade").set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		tw.tween_property(items_spread.right_page, "modulate:a", 1.0, 0.16)
+	if rp != null:
+		rp.modulate.a = 0.34
+		var tw := TweenSlots.restart_tween(rp, &"turn_fade").set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.tween_property(rp, "modulate:a", 1.0, 0.16)
 	_turn_progress = 0.0
 	_turn_tween = TweenSlots.restart_tween(self, &"turn_tween").set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_turn_tween.tween_method(func(v: float):

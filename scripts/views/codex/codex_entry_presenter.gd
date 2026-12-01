@@ -39,6 +39,8 @@ static func _refresh_detail(host: Control, preserve_stage := false) -> void:
 	host.stage_actor.show()
 	if host.detail_visit_btn != null:
 		host.detail_visit_btn.hide()
+	if host.neighbor_bond_bar != null:
+		host.neighbor_bond_bar.hide()
 	var id  = host.active_detail_id
 	var state  = host._entry_state(host.active_volume, id)
 	var masked  = state == "unseen"
@@ -167,9 +169,61 @@ static func _refresh_detail(host: Control, preserve_stage := false) -> void:
 			clue_key += "_3"
 		notes.append(["lore", GameText.codex_ui("fact.conditions"), GameText.codex_ui(clue_key)])
 	host.detail_stats_block.set_facts(facts, notes)
+	# Codex 9.0：主阅读面呈现手刻方印 + 单行像素微标摘要 + 未录拓片擦拭层 + 雅致诗意手记
+	if host.detail_hanko_seal != null:
+		if is_monster:
+			if is_boss and state == "defeated":
+				host.detail_hanko_seal.set_seal(CopyFormat.meta(GameText.codex_ui("codex_v9.seal.boss"), GameText.codex_ui("codex_v9.seal.defeated")), "gold")
+			elif state == "defeated":
+				host.detail_hanko_seal.set_seal(GameText.codex_ui("codex_v9.seal.defeated"), "seal")
+			elif state == "seen":
+				host.detail_hanko_seal.set_seal(GameText.codex_ui("codex_v9.seal.seen"), "moss")
+			elif state == "upcoming":
+				host.detail_hanko_seal.set_seal(GameText.codex_ui("codex_v9.seal.rumor"), "muted")
+			else:
+				host.detail_hanko_seal.set_seal(GameText.codex_ui("codex_v9.seal.unseen"), "muted")
+		else:
+			match state:
+				"recruited":
+					host.detail_hanko_seal.set_seal(GameText.codex_ui("codex_v9.seal.in_party" if not member.is_empty() else "codex_v9.seal.recorded"), "seal")
+				"unrecruited":
+					host.detail_hanko_seal.set_seal(GameText.codex_ui("codex_v9.seal.recruitable"), "moss")
+				"locked":
+					host.detail_hanko_seal.set_seal(GameText.codex_ui("codex_v9.seal.locked"), "muted")
+				_:
+					host.detail_hanko_seal.set_seal(GameText.codex_ui("codex_v9.seal.rumor"), "muted")
+	if host.detail_summary_bar != null:
+		var summary_items: Array = []
+		if not masked:
+			if stats.has("hp"):
+				summary_items.append({"icon": "hp", "value": String.num(snappedf(float(stats["hp"]), 0.01)).trim_suffix(".0"), "whisper": String(STAT_LABELS.get("hp", "")), "accent": Color("9e4232")})
+			if stats.has("damage"):
+				summary_items.append({"icon": "damage", "value": String.num(snappedf(float(stats["damage"]), 0.01)).trim_suffix(".0"), "whisper": String(STAT_LABELS.get("damage", "")), "accent": Color("7d4c2c")})
+			if stats.has("attack_interval"):
+				summary_items.append({"icon": "attack_interval", "value": String.num(snappedf(float(stats["attack_interval"]), 0.01)).trim_suffix(".0") + "s", "whisper": String(STAT_LABELS.get("attack_interval", "")), "accent": Color("645948")})
+			if stats.has("range"):
+				summary_items.append({"icon": "range", "value": String.num(snappedf(float(stats["range"]), 0.01)).trim_suffix(".0"), "whisper": String(STAT_LABELS.get("range", "")), "accent": Color("4a635d")})
+			if is_monster:
+				var kcount := int(host.codex_data.get("monsters", {}).get(id, {}).get("kills", 0))
+				summary_items.append({"icon": "kills", "value": str(kcount), "whisper": GameText.codex_ui("fact.kills"), "accent": Color("8f4938")})
+			else:
+				var mprog: Dictionary = member.get("member", {})
+				if state == "recruited" and not mprog.is_empty():
+					summary_items.append({"icon": "level", "value": CopyFormat.level(int(mprog.get("level", 1))), "whisper": GameText.codex_ui("fact.level"), "accent": Color("9a722d")})
+		else:
+			var clue_line: String = String(host._concise_place(enc_meta))
+			if not clue_line.is_empty():
+				summary_items.append({"icon": "region", "value": clue_line, "whisper": GameText.codex_ui("codex_v9.whisper.clue"), "accent": Color("7a6953")})
+		host.detail_summary_bar.set_items(summary_items)
+	if host.rubbing_overlay != null:
+		var rub_clue: String = String(host._concise_place(enc_meta))
+		if rub_clue.is_empty() and not notes.is_empty():
+			rub_clue = String(notes[0][2])
+		host.rubbing_overlay.configure(masked, rub_clue)
 	var story := String(profile.get("story", ""))
 	host.detail_story.visible = profile_open and not story.is_empty()
 	UI.set_copy(host.detail_story, story if host.detail_story.visible else "")
+	host.detail_story.add_theme_color_override("font_color", Color("3f3326"))
 	_refresh_colophon_for_entry(host, is_monster, enc_meta)
 	if not keep_stage and host.detail_scroll != null:
 		host.detail_scroll.scroll_vertical = 0
@@ -236,11 +290,41 @@ static func _refresh_neighbor_detail(host: Control, id: String, preserve_stage :
 		if unlocked:
 			facts.append(["home", GameText.codex_ui("codex_entry_presenter.refresh_neighbor_detail_2"), String(npc.get("facility_label", ""))])
 	host.detail_stats_block.set_facts(facts, notes)
+	if host.detail_hanko_seal != null:
+		if not masked:
+			host.detail_hanko_seal.set_seal(btitle if blv >= 3 else GameText.codex_ui("codex_v9.seal.met"), "gold" if blv >= 3 else "seal")
+		elif unlocked:
+			host.detail_hanko_seal.set_seal(GameText.codex_ui("codex_v9.seal.unmet"), "moss")
+		else:
+			host.detail_hanko_seal.set_seal(GameText.codex_ui("codex_v9.seal.unarrived"), "muted")
+	if host.detail_summary_bar != null:
+		var n_items: Array = []
+		if not masked:
+			n_items.append({"icon": "bond", "value": CopyFormat.meta(CopyFormat.level(blv), btitle), "whisper": GameText.codex_ui("codex_v9.whisper.bond"), "accent": Color("9e4232") if blv >= 3 else Color("7a6953")})
+			var fac := String(npc.get("facility_label", ""))
+			if not fac.is_empty():
+				n_items.append({"icon": "region", "value": fac, "whisper": GameText.codex_ui("codex_v9.whisper.home"), "accent": Color("4c6b53")})
+			var gname := String(npc.get("gift_name", ""))
+			if not gname.is_empty():
+				n_items.append({"icon": "rarity", "value": gname, "whisper": GameText.codex_ui("codex_v9.whisper.gift"), "accent": Color("9a722d")})
+		elif unlocked:
+			var fac2 := String(npc.get("facility_label", ""))
+			if not fac2.is_empty():
+				n_items.append({"icon": "region", "value": fac2, "whisper": GameText.codex_ui("codex_v9.whisper.home"), "accent": Color("7a6953")})
+		host.detail_summary_bar.set_items(n_items)
+	if host.neighbor_bond_bar != null:
+		host._neighbor_bond_lvl = blv
+		host.neighbor_bond_bar.visible = not masked
+		host.neighbor_bond_bar.queue_redraw()
+	if host.rubbing_overlay != null:
+		var n_clue := String(notes[0][2]) if not notes.is_empty() else ""
+		host.rubbing_overlay.configure(masked, n_clue)
 	var story := String(npc.get("bio", "")) if not masked else ""
 	if not masked and blv >= 3:
 		story = "%s\n%s" % [story, npc.get("bond_note", "")]
 	host.detail_story.visible = not story.is_empty()
 	UI.set_copy(host.detail_story, story)
+	host.detail_story.add_theme_color_override("font_color", Color("3f3326"))
 	_clear_colophon(host)
 	host.detail_colophon_box.hide()
 	if not keep_stage and host.detail_scroll != null:
@@ -348,14 +432,38 @@ static func _rebuild_action_chips(host: Control, id: String, masked: bool) -> vo
 		var btn  := Button.new()
 		btn.name = "ActionChip_" + act
 		var base_label  := String(Library.ACTIONS.get(act, act))
-		UI.set_copy(btn, base_label)
+		UI.set_copy(btn, "")
+		btn.flat = true
 		btn.toggle_mode = true
+		btn.set_meta("ui_custom_feedback", true)
+		btn.custom_minimum_size = Vector2(14, 14)
 		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		Typography.apply(btn, &"section")
-		btn.add_theme_font_size_override("font_size", 12)
-		host._apply_ink_tab_skin(btn, true, true)
-		if is_sig:
-			btn.add_theme_color_override("font_color", UI.SEAL)
+		btn.set_meta("action_whisper", base_label)
+		btn.set_meta("action_is_sig", is_sig)
+		btn.set_meta("action_hovered", false)
+		for st in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+			btn.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+		btn.add_theme_stylebox_override("focus", UI.focus_ring())
+		btn.draw.connect(func():
+			var c := btn.size * 0.5
+			var pressed := btn.button_pressed
+			var hovered := bool(btn.get_meta("action_hovered", false))
+			var sig := bool(btn.get_meta("action_is_sig", false))
+			if pressed:
+				var col := UI.SEAL if sig else Color("5c3f28")
+				btn.draw_circle(c, 4.2, col)
+				btn.draw_arc(c, 5.8, 0.0, TAU, 16, Color(col.r, col.g, col.b, 0.42), 1.0, true)
+			else:
+				var col := Color("9e4232", 0.65) if (sig and hovered) else (Color("5a4937", 0.72) if hovered else (Color("9e4232", 0.36) if sig else Color("8a7962", 0.44)))
+				btn.draw_circle(c, 3.0 if hovered else 2.5, col))
+		btn.mouse_entered.connect(func():
+			btn.set_meta("action_hovered", true)
+			btn.queue_redraw()
+			host._show_whisper(btn.get_global_rect().get_center() + Vector2(0, -16), base_label))
+		btn.mouse_exited.connect(func():
+			btn.set_meta("action_hovered", false)
+			btn.queue_redraw()
+			host._hide_whisper())
 		btn.pressed.connect(func():
 			var is_boss  = host.active_volume == "monsters" and bool(Codex.encounter_catalog().get(host.active_detail_id, {}).get("boss", false))
 			var one_shot  = host._is_one_shot_demo(act)

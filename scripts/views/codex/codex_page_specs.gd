@@ -15,10 +15,10 @@ static var VOLUME_TABS := [
 	{"id": CodexContract.VOLUME_ALMANAC, "label": GameText.codex_ui("codex_page_specs.volume_tabs.label_6"), "title": GameText.codex_ui("codex_page_specs.volume_tabs.title_6"), "tip": GameText.codex_ui("codex_page_specs.volume_tabs.tip_6"), "bg": Color("72493d")},
 ]
 
-const BOOK_LEFT := 38.0
-const BOOK_TOP := 24.0
-const BOOK_RIGHT_MARGIN := 92.0
-const BOOK_BOTTOM_MARGIN := 38.0
+const BOOK_LEFT := 56.0
+const BOOK_TOP := 28.0
+const BOOK_RIGHT_MARGIN := 94.0
+const BOOK_BOTTOM_MARGIN := 40.0
 const SPINE_RATIO := 0.486
 const PAGE_PAD_OUTER := 22.0
 const PAGE_PAD_GUTTER := 24.0
