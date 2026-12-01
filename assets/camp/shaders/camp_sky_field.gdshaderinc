@@ -69,6 +69,8 @@ vec4 camp_sky_at(vec2 uv, vec2 field_size, float motion, bool framed, vec2 scree
 	vec2 sky_pixel = floor(uv * field_size);
 	// Stepped pixel daytime Sun disc & warm corona moving along true astronomical (sun_x, sun_alt).
 	float dust_haze = clamp(camp_microclimate.z, 0.0, 1.0);
+	float warm_mist = clamp(-camp_microclimate.z, 0.0, 1.0);
+	float sultry = clamp(-camp_microclimate.y, 0.0, 1.0);
 	float sun_disc_vis = sun_above * (1.0 - smoothstep(0.52, 0.82, camp_daylight.x)) * (1.0 - clamp(camp_climate.y * 0.85, 0.0, 0.92)) * (1.0 - clamp((camp_climate.w - 0.6) * 0.7, 0.0, 0.85));
 	if (sun_disc_vis > 0.01) {
 		vec2 sun_center = floor(sun_uv * field_size);
@@ -205,6 +207,19 @@ vec4 camp_sky_at(vec2 uv, vec2 field_size, float motion, bool framed, vec2 scree
 		vec3 dust_sky = mix(dust_day, dust_night, camp_daylight.x);
 		sky = mix(sky, dust_sky, dust_haze * (0.34 + 0.24 * smoothstep(0.25, 1.0, uv.y)));
 	}
+	// Luminous golden-peach ukiyo-e sunlit valley mist (晴岚 / 春霞) bathing the lower horizon!
+	if (warm_mist > 0.02) {
+		vec3 wm_day = mix(vec3(0.95, 0.85, 0.76), vec3(1.0, 0.92, 0.82), smoothstep(0.35, 1.0, uv.y));
+		vec3 wm_night = vec3(0.24, 0.26, 0.34);
+		vec3 wm_col = mix(wm_day, wm_night, camp_daylight.x);
+		sky = mix(sky, wm_col, warm_mist * smoothstep(0.24, 1.0, uv.y) * 0.44);
+	}
+	// Brooding copper-slate pre-storm low cloud deck (暑闷) with heavy humid suspense!
+	if (sultry > 0.02) {
+		vec3 sul_day = mix(vec3(0.42, 0.40, 0.44), vec3(0.66, 0.56, 0.48), smoothstep(0.20, 1.0, uv.y));
+		vec3 sul_night = vec3(0.14, 0.13, 0.17);
+		sky = mix(sky, mix(sul_day, sul_night, camp_daylight.x), sultry * 0.42);
+	}
 	float severity = max(max(camp_storm.x, camp_storm.z), max(camp_precipitation.x - 1.0, 0.0) * 0.42);
 	sky *= 1.0 - severity * (0.18 + 0.17 * (1.0 - uv.y));
 	if (camp_storm.z > 0.0 && camp_lightning.x >= 0.0) {
@@ -219,7 +234,10 @@ vec4 camp_sky_at(vec2 uv, vec2 field_size, float motion, bool framed, vec2 scree
 		float fork = (1.0 - smoothstep(0.4, 1.4, abs(p.x - branch_x))) * step(0.0, branch_y) * (1.0 - smoothstep(18.0, 31.0, branch_y));
 		float bolt = max(1.0 - smoothstep(0.6, 1.9, trunk), fork) * (1.0 - smoothstep(60.0, 88.0, p.y));
 		float glow = exp(-abs(p.x) * 0.012) * (1.0 - uv.y);
-		sky += vec3(0.66, 0.70, 0.82) * (bolt + 0.29 * glow) * mix(0.24, pulse, motion) * camp_storm.z;
+		// Thundersnow (雷雪) glows crisp ice-violet-blue; sultry heat-lightning (暑闷) glows soft warm horizon sheet!
+		vec3 bolt_col = camp_precipitation.y > 0.4 ? vec3(0.62, 0.76, 1.0) : (sultry > 0.3 ? vec3(0.92, 0.78, 0.64) : vec3(0.66, 0.70, 0.82));
+		float bolt_vis = sultry > 0.3 ? (0.38 * glow) : (bolt + 0.29 * glow);
+		sky += bolt_col * bolt_vis * mix(0.24, pulse, motion) * camp_storm.z;
 	}
 	if (framed) {
 		// Preserve the camp's muted ukiyo-e palette with gentle ink-wash depth and subtle framing.

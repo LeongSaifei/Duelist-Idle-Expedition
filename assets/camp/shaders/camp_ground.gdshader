@@ -168,7 +168,8 @@ void fragment() {
 		base = mix(base, splash_col, splash);
 	}
 	if (camp_storm.y > 0.0) {
-		base = mix(base, camp_ambient(vec3(0.84, 0.93, 0.99)), hail_on_ground(camp_position, t) * camp_storm.y);
+		vec3 pellet_tint = camp_precipitation.y > 0.2 ? vec3(0.96, 0.98, 1.0) : vec3(0.84, 0.93, 0.99);
+		base = mix(base, camp_ambient(pellet_tint), hail_on_ground(camp_position, t) * camp_storm.y);
 	}
 	COLOR = vec4(base, COLOR.a);
 }

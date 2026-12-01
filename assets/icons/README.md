@@ -33,7 +33,7 @@
 | items | 32 像素常规物品登记在 `pack.json`（坐标以格为单位，如 `items/uji_tea_box`）；闲趣小物、节庆限定物品与同心红线结由同目录 `provider.json` + `trinket_icons.gd` 登记（如 `items/trinket_fest_new_year`、`items/red_string_knot`） |
 | keepsakes | `keepsakes/ks_…` 复用邻里信物的程序绘图 |
 | achievements | 徽章按 PNG 文件名取图，分类徽章通过 categories/manifest.json 指定运行图与原稿 |
-| almanac | 例如 `UIIcons.texture_at("almanac/terms:0", 48, &"light", &"current")` 取当前节气印章。气象用 almanac/weather_0 至 weather_21，可选 night。营地四季小图标用 almanac/season_0 至 season_3，与岁时印章分别登记 |
+| almanac | 例如 `UIIcons.texture_at("almanac/terms:0", 48, &"light", &"current")` 取当前节气印章。气象用 almanac/weather_0 至 weather_27，可选 night。营地四季小图标用 almanac/season_0 至 season_3，与岁时印章分别登记 |
 | application | 应用和菜单栏图标，多平台导出文件同包维护 |
 
 `_generated/` 存放运行索引、动画库及工具查询清单。游戏通过 Godot 资源引用加载，页面不扫描文件系统。界面装饰、面板材质和字体按各自的资产规范维护。

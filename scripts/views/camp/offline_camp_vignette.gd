@@ -411,27 +411,27 @@ func _tier() -> int:
 
 
 func _is_rainy() -> bool:
-	return weather_id in [2, 5, 6, 7, 9, 15, 16, 20]
+	return weather_id in [2, 5, 6, 7, 9, 15, 16, 20, 23]
 
 
 func _is_snowy() -> bool:
-	return weather_id in [4, 11, 16]
+	return weather_id in [4, 11, 16, 22, 24, 26]
 
 
 func _is_foggy() -> bool:
-	return weather_id in [3, 13, 17, 21]
+	return weather_id in [3, 13, 17, 21, 23, 25]
 
 
 func _is_hail() -> bool:
-	return weather_id == 8
+	return weather_id in [8, 24]
 
 
 func _is_stormy() -> bool:
-	return weather_id in [5, 6, 9, 10]
+	return weather_id in [5, 6, 9, 10, 22, 26, 27]
 
 
 func _is_frosty() -> bool:
-	return weather_id in [14, 17, 20]
+	return weather_id in [14, 17, 20, 22]
 
 
 func _is_sunshower() -> bool:

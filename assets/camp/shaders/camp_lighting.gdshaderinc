@@ -66,8 +66,17 @@ vec3 camp_ambient(vec3 color) {
 	if (camp_phenomena_ext.w > 0.02 && camp_daylight.x > 0.35) {
 		ambient += vec3(0.010, 0.032, 0.026) * clamp(camp_phenomena_ext.w, 0.0, 1.0) * camp_daylight.x;
 	}
-	if (camp_microclimate.z > 0.02) {
-		ambient = mix(ambient, ambient * vec3(1.08, 0.96, 0.80) + vec3(0.028, 0.020, 0.008) * (1.0 - camp_daylight.x * 0.65), clamp(camp_microclimate.z, 0.0, 1.0) * 0.44);
+	float dust_v = max(camp_microclimate.z, 0.0);
+	float warm_mist_v = max(-camp_microclimate.z, 0.0);
+	float sultry_v = max(-camp_microclimate.y, 0.0);
+	if (dust_v > 0.02) {
+		ambient = mix(ambient, ambient * vec3(1.08, 0.96, 0.80) + vec3(0.028, 0.020, 0.008) * (1.0 - camp_daylight.x * 0.65), clamp(dust_v, 0.0, 1.0) * 0.44);
+	}
+	if (warm_mist_v > 0.02) {
+		ambient = mix(ambient, ambient * vec3(1.07, 0.99, 0.94) + vec3(0.030, 0.020, 0.014) * (1.0 - camp_daylight.x * 0.70), clamp(warm_mist_v, 0.0, 1.0) * 0.36);
+	}
+	if (sultry_v > 0.02) {
+		ambient = mix(ambient, ambient * vec3(0.94, 0.87, 0.80) + vec3(0.018, 0.012, 0.006), clamp(sultry_v, 0.0, 1.0) * 0.42);
 	}
 	float chill_glaze = max(clamp(camp_frost, 0.0, 1.0) * 0.40, clamp(camp_microclimate.w, 0.0, 1.0) * 0.48);
 	if (chill_glaze > 0.01) {

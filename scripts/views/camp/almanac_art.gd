@@ -449,8 +449,8 @@ class AlmanacVistaWindow extends Control:
 		var cloud := clampf(float(Calendar.WEATHERS[clampi(weather, 0, Calendar.WEATHERS.size() - 1)].sky.x), 0.0, 1.0)
 		var storm := clampf(float(Calendar.WEATHERS[clampi(weather, 0, Calendar.WEATHERS.size() - 1)].storm.x), 0.0, 1.0)
 		var ms := clampf(mist * 0.55, 0.0, 1.0)
-		var has_snow := season == 3 or snow_rate > 0.25
-		var has_frost := frost_level > 0.35 or weather in [14, 17, 20]
+		var has_snow := season == 3 or snow_rate > 0.25 or weather in [22, 24, 26]
+		var has_frost := frost_level > 0.35 or weather in [14, 17, 20, 22, 26]
 		var rainbow := float(phenomena.get("rainbow", 0.0))
 		var double_rb := float(phenomena.get("double_rainbow", 0.0))
 		var blood_moon := float(phenomena.get("blood_moon", 0.0))
@@ -458,6 +458,8 @@ class AlmanacVistaWindow extends Control:
 		var halo := float(phenomena.get("halo", 0.0))
 		var aurora := float(phenomena.get("aurora", 0.0))
 		var dust_haze := 1.0 if weather == 21 else float(phenomena.get("dust_haze", 0.0))
+		var warm_mist := 1.0 if weather == 25 else float(phenomena.get("warm_mist", 0.0))
+		var sultry := 1.0 if weather == 27 else float(phenomena.get("sultry", 0.0))
 		var heat_haze := 1.0 if (weather == 19 and dk < 0.48) else float(phenomena.get("heat_haze", 0.0))
 		var horizon_y := 64
 
@@ -491,6 +493,16 @@ class AlmanacVistaWindow extends Control:
 			sky_top = sky_top.lerp(dust_top, dust_haze * 0.48)
 			sky_mid = sky_mid.lerp(dust_top.lerp(dust_hor, 0.5), dust_haze * 0.52)
 			sky_hor = sky_hor.lerp(dust_hor, dust_haze * 0.62)
+		if warm_mist > 0.08:
+			var wm_hor := Color("fce4cf").lerp(Color("34394c"), dk * 0.85)
+			sky_mid = sky_mid.lerp(Color("f2d6c4").lerp(Color("293044"), dk * 0.85), warm_mist * 0.32)
+			sky_hor = sky_hor.lerp(wm_hor, warm_mist * 0.58)
+		if sultry > 0.08:
+			var sul_top := Color("5e5962").lerp(Color("1c1b24"), dk * 0.85)
+			var sul_hor := Color("a88e7a").lerp(Color("2d2629"), dk * 0.85)
+			sky_top = sky_top.lerp(sul_top, sultry * 0.55)
+			sky_mid = sky_mid.lerp(sul_top.lerp(sul_hor, 0.5), sultry * 0.48)
+			sky_hor = sky_hor.lerp(sul_hor, sultry * 0.50)
 
 		# The paper grain repeats every two columns. Paint one strip and blit it.
 		var sky_strip := Image.create_empty(2, horizon_y + 2, false, Image.FORMAT_RGBA8)

@@ -69,6 +69,7 @@ vec4 camp_air_at(vec2 uv, vec2 field_size, float motion, float layer_opacity) {
 	// Warm drifting sandy dust motes & ochre haze during 浮尘!
 	float dust_motes = 0.0;
 	float dust_haze = clamp(camp_microclimate.z, 0.0, 1.0);
+	float warm_mist = clamp(-camp_microclimate.z, 0.0, 1.0);
 	if (dust_haze > 0.04) {
 		vec2 d_p = p - vec2(camp_wind * t * 28.0, t * 2.5);
 		vec2 d_cell = floor(d_p / vec2(18.0, 12.0));
@@ -76,6 +77,12 @@ vec4 camp_air_at(vec2 uv, vec2 field_size, float motion, float layer_opacity) {
 		vec2 d_delta = fract(d_p / vec2(18.0, 12.0)) - vec2(0.5);
 		dust_motes = step(0.76, d_seed) * (1.0 - smoothstep(0.08, 0.22, length(d_delta))) * dust_haze * 0.42;
 		mist += dust_haze * (0.12 + 0.18 * smoothstep(0.25, 0.95, uv.y)) * (0.72 + 0.28 * camp_noise(scene_uv * vec2(5.5, 2.2) - vec2(camp_wind * t * 0.06, 0.0)));
+	}
+	// Blizzard wind-whipped snow-drift veil (暴风雪) when heavy snow meets strong gale!
+	if (camp_precipitation.y > 1.8 && abs(camp_wind) > 0.55) {
+		float bliz = smoothstep(1.8, 2.5, camp_precipitation.y) * smoothstep(0.55, 0.85, abs(camp_wind));
+		float drift_wisp = camp_noise(scene_uv * vec2(8.5, 3.2) - vec2(camp_wind * t * 0.16, t * 0.04));
+		mist += bliz * (0.16 + 0.22 * smoothstep(0.28, 0.96, uv.y)) * (0.6 + 0.4 * drift_wisp);
 	}
 	// Post-rain sunlit evaporation mist wisps gently lifting from wet ground after rain clears!
 	float steam = 0.0;
@@ -97,11 +104,17 @@ vec4 camp_air_at(vec2 uv, vec2 field_size, float motion, float layer_opacity) {
 		vec3 dust_col = mix(vec3(0.85, 0.74, 0.54), vec3(0.36, 0.30, 0.24), camp_daylight.x);
 		mist_color = mix(mist_color, dust_col, dust_haze * 0.82);
 	}
+	if (warm_mist > 0.04) {
+		vec3 wm_col = mix(vec3(0.98, 0.89, 0.80), vec3(0.34, 0.36, 0.46), camp_daylight.x);
+		mist_color = mix(mist_color, wm_col, warm_mist * 0.85);
+	}
 	float sunshower_mix = (1.0 - camp_daylight.x) * (1.0 - smoothstep(0.30, 0.65, camp_climate.y)) * smoothstep(0.02, 0.25, camp_precipitation.x);
 	vec3 rain_col = mix(vec3(0.65, 0.76, 0.83), vec3(0.98, 0.90, 0.68), sunshower_mix * 0.75);
 	// Freezing rain (冻雨) streaks gleam with crisp icy pale-cyan clarity!
 	rain_col = mix(rain_col, vec3(0.84, 0.94, 1.0), clamp(camp_microclimate.w, 0.0, 1.0) * 0.78);
+	// Graupel (霰雪) pellets are pearl-white when paired with snow, vs cool cyan ice for summer hail!
+	vec3 pellet_col = camp_precipitation.y > 0.2 ? vec3(0.96, 0.98, 1.0) : vec3(0.78, 0.91, 0.99);
 	vec3 water_color = rain_col * drops + vec3(0.91, 0.93, 0.92) * flakes + vec3(0.86, 0.96, 1.0) * frost_glint + vec3(0.88, 0.76, 0.52) * dust_motes + vec3(0.94, 0.95, 0.93) * steam + vec3(1.0, 0.92, 0.72) * shimmer;
 	float coverage = alpha + mist + drops + flakes + ice + frost_glint + dust_motes + steam + shimmer;
-	return vec4((light_color * alpha + mist_color * mist + water_color + vec3(0.78, 0.91, 0.99) * ice) / max(coverage, 0.0001), min(coverage, 0.88) * layer_opacity);
+	return vec4((light_color * alpha + mist_color * mist + water_color + pellet_col * ice) / max(coverage, 0.0001), min(coverage, 0.88) * layer_opacity);
 }
