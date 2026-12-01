@@ -2,8 +2,7 @@ extends RefCounted
 ## Art catalog only. Gameplay modules bind members with hero.visual_id.
 const CATALOG := "res://assets/characters/catalog.json"
 const GALLERY_CATALOG := "res://assets/characters/gallery_catalog.json"
-const Names = preload("res://scripts/models/character_names.gd")
-const CATEGORIES := Names.CATEGORIES
+const CATEGORIES := GameCatalogView.CHARACTER_CATEGORIES
 
 static var ACTIONS: Dictionary = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/interface.json").data["character_library.actions"])
 static var _catalogs: Dictionary = {}
@@ -20,7 +19,7 @@ func _init(include_generated := false) -> void:
 		for role in catalog.data.roles:
 			if CATEGORIES.has(str(role.id).get_slice("/", 0)):
 				by_id[str(role.id)] = role
-		preload("res://scripts/models/gameplay_catalog.gd").freeze(by_id)
+		GameCatalogView.freeze(by_id)
 		_catalogs[include_generated] = by_id
 	entries = _catalogs[include_generated]
 
@@ -38,10 +37,10 @@ func roles(category: String) -> Array:
 	return result
 
 func title(id: String) -> String:
-	return Names.title(id)
+	return GameCatalogView.character_title(id)
 
 func group_title(id: String) -> String:
-	return Names.group_title(id)
+	return GameCatalogView.character_group_title(id)
 
 func frames(id: String) -> SpriteFrames:
 	if not entries.has(id):

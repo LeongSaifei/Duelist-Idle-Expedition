@@ -39,26 +39,39 @@ func run(tree: SceneTree, check: Callable) -> void:
 	await tree.process_frame
 	check.call(game.active_page == "expedition" and page.viewing_team == 1 and b._deploying and model.party_of(1).is_empty(),
 		"party: empty second team enters in-stage deployment directly without map formation drawer")
+	# New bench contract: in-stage bench strictly lists only current team's members (never Team 1 or unassigned heroes).
 	var bench_row: HBoxContainer = page.battle_layer.deploy_bench_row
-	var ranger_card: Button = null
+	var has_team1_member := false
 	for card in bench_row.get_children():
 		if card.get("hero_id") == "ranger":
-			ranger_card = card
+			has_team1_member = true
 			break
-	check.call(ranger_card != null and ranger_card.disabled
-		and ranger_card._name_tag.text == model.hero_of("ranger").name,
-		"party: a member held by the first team keeps their name on the disabled in-stage bench card")
-	page.deployment_bench_drop_requested.emit("cleric", Vector2i(1, 2))
-	check.call(model.party_of(1) == ["cleric"] and model.party_of(0) == ["knight", "ranger"],
-		"party: dropping from the in-stage bench deploys only into team two")
-	await tree.process_frame
-	page.deployment_recall_requested.emit("cleric")
-	check.call(model.party_of(1).is_empty(), "party: the last member of team two can be recalled to bench")
-	page.deployment_bench_quick_requested.emit("cleric")
-	check.call(model.party_of(1) == ["cleric"], "party: quick bench deploy fills team two")
+	check.call(not has_team1_member and bench_row.get_child_count() == 0,
+		"party: empty second team in-stage bench excludes Team 1 and unassigned heroes")
 	page.deployment_cancel_requested.emit()
 	check.call(page.selected_team == 1 and b.stage_index == 1 and page.viewing_team == -1,
 		"party: cancelling deployment keeps the same team and selected destination on the map")
+
+	# Assign cleric to Team 2 via roster action, then verify in-stage bench lists cleric and allows recall/redeploy.
+	check.call(model.execute("party_assign", "cleric@1@-1").ok and model.party_of(1) == ["cleric"] and model.party_of(0) == ["knight", "ranger"],
+		"party: assigning cleric into team two keeps team one intact")
+	page.team_cards[1].pressed.emit()
+	page.start_requested.emit()
+	await tree.process_frame
+	var cleric_card: Button = null
+	for card in page.battle_layer.deploy_bench_row.get_children():
+		if card.get("hero_id") == "cleric":
+			cleric_card = card
+			break
+	check.call(cleric_card != null and cleric_card._name_tag.text == model.hero_of("cleric").name,
+		"party: assigned team two member appears on in-stage bench card with correct name")
+	page.deployment_recall_requested.emit("cleric")
+	check.call(not b._deploy_cells.has("cleric") and model.party_of(1) == ["cleric"],
+		"party: recalling a member from the board keeps them on team two's in-stage bench")
+	page.deployment_bench_quick_requested.emit("cleric")
+	check.call(b._deploy_cells.has("cleric") and model.party_of(1) == ["cleric"],
+		"party: quick bench deploy places team two's recalled member back onto the board")
+	page.deployment_cancel_requested.emit()
 
 	page.team_cards[0].pressed.emit()
 	a.request_stage(Expedition.stage_id_at(0))

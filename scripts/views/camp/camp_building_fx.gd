@@ -1,7 +1,6 @@
 @tool
 extends Control
 
-const Occasions = preload("res://scripts/models/occasion_catalog.gd")
 ## Lightweight dynamic building & night-atmosphere overlay for CampDock:
 ## - Restores HQ's wind-swaying hanging lanterns, fluttering clan banners & entrance noren
 ## - Renders soft layered warm night-air halos around roadside streetlamps & doorway lanterns
@@ -213,7 +212,7 @@ func trigger_celebration_burst(occ_id: String, duration := 4.5) -> void:
 	var occ := occ_id if not occ_id.is_empty() else active_occasion()
 	if occ.is_empty():
 		return
-	_celebration_occ = Occasions.art_id(occ)
+	_celebration_occ = GameCatalogView.occasion_art_id(occ)
 	_celebration_duration = maxf(0.5, duration)
 	_celebration_elapsed = 0.001
 	queue_redraw()
@@ -577,7 +576,7 @@ func _draw_occasion_decor(t: float, night_air: float, plaque_lamp: float) -> voi
 		return
 	if not occ.is_empty():
 		var ctx := {
-			"occ": Occasions.art_id(occ),
+			"occ": GameCatalogView.occasion_art_id(occ),
 			"size": size,
 			"t": t,
 			"motion": motion_enabled,

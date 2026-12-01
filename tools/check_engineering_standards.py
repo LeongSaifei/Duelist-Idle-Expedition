@@ -152,8 +152,10 @@ def measure_ratchet_metrics() -> dict:
     bare_tween_count = 0
     view_model_preload_count = 0
     view_deep_node_path_count = 0
+    view_theme_override_count = 0
     model_preload_re = re.compile(r'preload\(\s*["\']res://scripts/models/')
     deep_path_re = re.compile(r'\$[A-Za-z0-9_]+(?:/[A-Za-z0-9_]+){3,}')
+    theme_override_re = re.compile(r'add_theme_[a-z_]+_override\(')
 
     for gd in _iter_gd_files("scripts"):
         rel = gd.relative_to(ROOT).as_posix()
@@ -173,6 +175,7 @@ def measure_ratchet_metrics() -> dict:
                 if model_preload_re.search(line):
                     view_model_preload_count += 1
                 view_deep_node_path_count += len(deep_path_re.findall(line))
+                view_theme_override_count += len(theme_override_re.findall(line))
 
     # Also track the 4 core refactored hubs explicitly even after they drop below 2,000 lines
     tracked_hubs = {}
@@ -194,6 +197,7 @@ def measure_ratchet_metrics() -> dict:
         "views_bare_create_tween_max": bare_tween_count,
         "views_model_preload_max": view_model_preload_count,
         "views_deep_node_path_max": view_deep_node_path_count,
+        "views_theme_override_max": view_theme_override_count,
     }
 
 
@@ -239,6 +243,12 @@ def check_ratchet(current: dict, baseline: dict) -> list[str]:
         errors.append(
             f"Deep $A/B/C/D+ node paths in scripts/views/ grew: {current['views_deep_node_path_max']} > "
             f"baseline {baseline['views_deep_node_path_max']} (prefer %UniqueName or @export)"
+        )
+
+    if "views_theme_override_max" in baseline and current["views_theme_override_max"] > baseline["views_theme_override_max"]:
+        errors.append(
+            f"Manual add_theme_*_override() in scripts/views/ grew: {current['views_theme_override_max']} > "
+            f"baseline {baseline['views_theme_override_max']} (prefer game_theme.tres Type Variations)"
         )
 
     return errors

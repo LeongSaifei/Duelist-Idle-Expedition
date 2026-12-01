@@ -2,8 +2,22 @@ extends RefCounted
 ## Warms the map and sprite resources needed by one departure request.
 
 const Specs = preload("res://scripts/views/expedition/expedition_page_specs.gd")
+const Terrain = preload("res://scripts/battle_core/point_circle/terrain.gd")
 
 enum Status { CANCELLED, REQUEST_FAILED, LOAD_FAILED, READY }
+
+
+## Pre-builds a point-circle Terrain navigation graph off the main thread via WorkerService.
+static func prewarm_terrain_async(workers: WorkerService, map_data: Dictionary, on_ready: Callable = Callable()) -> int:
+	if workers == null or map_data.is_empty():
+		return -1
+	var copy := map_data.duplicate(true)
+	return workers.submit(func() -> Terrain:
+		var terrain := Terrain.new()
+		terrain.configure(copy)
+		terrain.prepare_navigation([Vector2(18.0, 18.0)])
+		return terrain
+	, on_ready, "expedition_terrain_prewarm")
 
 class Result:
 	var status := Status.CANCELLED

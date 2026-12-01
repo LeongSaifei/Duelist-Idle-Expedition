@@ -81,7 +81,11 @@ static func draw_all(host: Control) -> void:
 	var phenom: String = host.active_phenomenon()
 	var is_evening_or_night: bool = phase in ["evening", "curfew", "late_night"] or host.daylight.x >= 0.45
 
-	# 1. Ambient smoke & steam behind rooflines
+	# 1. Ambient smoke & steam behind rooflines (GPU-batched via ParticleBatch2D when mounted)
+	var bg_batch: MultiMeshInstance2D = host.get("_bg_particle_batch")
+	var use_bg_batch := is_instance_valid(bg_batch)
+	if use_bg_batch:
+		bg_batch.begin()
 	for p in host.particles:
 		var kind := String(p.kind)
 		if kind != "smoke" and kind != "hq_smoke" and kind != "steam":
@@ -92,7 +96,13 @@ static func draw_all(host: Control) -> void:
 		var r := float(p.size) + frac * 2.5
 		var base_c := Color("4f4b4a") if kind == "smoke" else (Color("dedcd6") if kind == "hq_smoke" else Color("f2f6f5"))
 		var c := _env_tint(host, base_c, a)
-		host.draw_rect(Rect2(roundf(Vector2(p.pos).x - r * 0.5), roundf(Vector2(p.pos).y - r * 0.5), roundf(r), roundf(r)), c)
+		var rr := roundf(r)
+		if use_bg_batch:
+			bg_batch.push_quad(Vector2(roundf(Vector2(p.pos).x), roundf(Vector2(p.pos).y)), Vector2(rr, rr), c)
+		else:
+			host.draw_rect(Rect2(roundf(Vector2(p.pos).x - r * 0.5), roundf(Vector2(p.pos).y - r * 0.5), rr, rr), c)
+	if use_bg_batch:
+		bg_batch.commit()
 
 	# 1b. Winter mini snowman beside HQ when deep snow accumulates
 	if host.season == 3 and host.snow_depth > 0.24 and host.anchors.has("camp"):
@@ -123,6 +133,10 @@ static func draw_all(host: Control) -> void:
 		_draw_watchman(host, mode)
 
 	# 5. Foreground effects: sparks, clashes, snow puffs, leaves, puddle splashes, breath, fireflies & sparkles
+	var fg_batch: MultiMeshInstance2D = host.get("_fg_particle_batch")
+	var use_fg_batch := is_instance_valid(fg_batch)
+	if use_fg_batch:
+		fg_batch.begin()
 	for p in host.particles:
 		var kind := String(p.kind)
 		if kind == "smoke" or kind == "hq_smoke" or kind == "steam":
@@ -133,23 +147,37 @@ static func draw_all(host: Control) -> void:
 			var pulse := 0.45 + 0.55 * sin(host.elapsed * 6.0 + float(p.get("phase", 0.0)))
 			var fa := sin(PI * frac) * pulse
 			host.draw_circle(pos, 3.5, Color(0.84, 0.96, 0.45, fa * 0.22))
-			host.draw_rect(Rect2(roundf(pos.x), roundf(pos.y), 1.5, 1.5), Color(0.95, 1.0, 0.65, fa * 0.92))
+			if use_fg_batch:
+				fg_batch.push_quad(Vector2(roundf(pos.x) + 0.75, roundf(pos.y) + 0.75), Vector2(1.5, 1.5), Color(0.95, 1.0, 0.65, fa * 0.92))
+			else:
+				host.draw_rect(Rect2(roundf(pos.x), roundf(pos.y), 1.5, 1.5), Color(0.95, 1.0, 0.65, fa * 0.92))
 			continue
 		if kind == "breath_puff":
-			host.draw_rect(Rect2(roundf(pos.x), roundf(pos.y), 2.0, 2.0), Color(0.92, 0.95, 0.98, (1.0 - frac) * 0.52))
+			var bc := Color(0.92, 0.95, 0.98, (1.0 - frac) * 0.52)
+			if use_fg_batch: fg_batch.push_quad(Vector2(roundf(pos.x) + 1.0, roundf(pos.y) + 1.0), Vector2(2.0, 2.0), bc)
+			else: host.draw_rect(Rect2(roundf(pos.x), roundf(pos.y), 2.0, 2.0), bc)
 			continue
 		if kind == "splash":
-			host.draw_rect(Rect2(roundf(pos.x), roundf(pos.y), 1.5, 1.5), Color(0.74, 0.88, 0.95, (1.0 - frac) * 0.78))
+			var sc := Color(0.74, 0.88, 0.95, (1.0 - frac) * 0.78)
+			if use_fg_batch: fg_batch.push_quad(Vector2(roundf(pos.x) + 0.75, roundf(pos.y) + 0.75), Vector2(1.5, 1.5), sc)
+			else: host.draw_rect(Rect2(roundf(pos.x), roundf(pos.y), 1.5, 1.5), sc)
 			continue
 		if kind == "wonder_sparkle":
 			var wc: Color = p.get("col", GOLD)
 			wc.a = sin(PI * frac) * 0.90
-			host.draw_rect(Rect2(roundf(pos.x), roundf(pos.y), 2.0, 2.0), wc)
-			host.draw_rect(Rect2(roundf(pos.x) - 1.0, roundf(pos.y) + 1.0, 4.0, 1.0), Color(wc.r, wc.g, wc.b, wc.a * 0.45))
+			if use_fg_batch:
+				fg_batch.push_quad(Vector2(roundf(pos.x) + 1.0, roundf(pos.y) + 1.0), Vector2(2.0, 2.0), wc)
+				fg_batch.push_quad(Vector2(roundf(pos.x) + 1.0, roundf(pos.y) + 1.5), Vector2(4.0, 1.0), Color(wc.r, wc.g, wc.b, wc.a * 0.45))
+			else:
+				host.draw_rect(Rect2(roundf(pos.x), roundf(pos.y), 2.0, 2.0), wc)
+				host.draw_rect(Rect2(roundf(pos.x) - 1.0, roundf(pos.y) + 1.0, 4.0, 1.0), Color(wc.r, wc.g, wc.b, wc.a * 0.45))
 			continue
 		var c := GOLD.lerp(EMBER, frac) if kind == "spark" else (SNOW_WHITE if kind == "snow_puff" else (Color("d96b27").lerp(OCHRE, frac) if kind == "autumn_leaf" else WHITE))
 		c.a = 1.0 - frac
-		host.draw_rect(Rect2(roundf(pos.x), roundf(pos.y), 2.0, 2.0), c)
+		if use_fg_batch: fg_batch.push_quad(Vector2(roundf(pos.x) + 1.0, roundf(pos.y) + 1.0), Vector2(2.0, 2.0), c)
+		else: host.draw_rect(Rect2(roundf(pos.x), roundf(pos.y), 2.0, 2.0), c)
+	if use_fg_batch:
+		fg_batch.commit()
 
 	# 6. Restrained borderless washi speech bubbles & hover nameplates above named NPCs
 	var font := ThemeDB.fallback_font

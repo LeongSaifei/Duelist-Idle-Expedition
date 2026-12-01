@@ -1,7 +1,6 @@
 extends RefCounted
 
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
-const CharacterRecords = preload("res://scripts/models/character_names.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 ## Projects volume entries into directory cards, counts and navigation.
 
@@ -19,7 +18,7 @@ const Expedition = preload("res://scripts/models/expedition.gd")
 
 
 static func _load_catalogs(host: Control) -> void:
-	host.almanac = CharacterRecords.profiles()
+	host.almanac = GameCatalogView.character_profiles()
 	for hero in Codex.Data.HEROES:
 		host.visual_members[String(hero.visual_id)] = String(hero.id)
 
@@ -54,12 +53,12 @@ static func _load_catalogs(host: Control) -> void:
 static func _available_lineages(host: Control, volume: String, include_upcoming: bool) -> Array[String]:
 	var out: Array[String] = []
 	for id in host.playable_order.get(volume, []):
-		var g  := CharacterRecords.group_id(String(id))
+		var g  := GameCatalogView.character_group_id(String(id))
 		if not g.is_empty() and not out.has(g):
 			out.append(g)
 	if include_upcoming:
 		for id in host.upcoming_order.get(volume, []):
-			var g  := CharacterRecords.group_id(String(id))
+			var g  := GameCatalogView.character_group_id(String(id))
 			if not g.is_empty() and not out.has(g):
 				out.append(g)
 	return out
@@ -83,7 +82,7 @@ static func _rebuild_lineage_bar(host: Control) -> void:
 	if not host.active_lineage.is_empty() and not groups.has(host.active_lineage):
 		host.active_lineage = ""
 	for group in groups:
-		var title  := CharacterRecords.group_label(group)
+		var title  := GameCatalogView.character_group_label(group)
 		_add_lineage_button(host, group, title)
 	_sync_lineage_pressed(host)
 
@@ -277,7 +276,7 @@ static func _matches_entry(host: Control, id: String) -> bool:
 		return true
 	if host.active_volume == CodexContract.VOLUME_NEIGHBORS:
 		return String(CampNpcs.npc_of(id).get("group", "")) == host.active_lineage
-	return CharacterRecords.group_id(id) == host.active_lineage
+	return GameCatalogView.character_group_id(id) == host.active_lineage
 
 
 static func _apply_filters(host: Control, reset_scroll: bool) -> void:

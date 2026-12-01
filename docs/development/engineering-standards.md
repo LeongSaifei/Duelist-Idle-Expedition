@@ -119,12 +119,13 @@
   - `GameViewSeasonalSlips`（`scripts/views/shared/game_view_seasonal_slips.gd`）与 `GameViewPreferences`（`scripts/views/shared/game_view_preferences.gd`）：岁时天象告知窗触发逻辑与设置偏好读写；
   - `RosterPagePresenter`（`scripts/views/residence/roster_page_presenter.gd`）：点将筛选排序、居所楼层分区、角色详情与装备强化面板刷新。
 - **底层引擎服务（`scripts/services/` 与 `scripts/contracts/`）**：
-  - `WorkerService`（`scripts/services/worker_service.gd`）：托管 Godot 4 `WorkerThreadPool` 后台任务，负责主线程延迟回传与退出排空（如 `UIAudio.warm_common_cues_async()`）；
-  - `AudioService`（`scripts/services/audio_service.gd`）：统一管理 5 轨总线及原生 `AudioEffectLimiter / AudioEffectLowPassFilter / AudioEffectReverb` 实时 DSP；
+  - `WorkerService`（`scripts/services/worker_service.gd`）：托管 Godot 4 `WorkerThreadPool` 后台任务，负责主线程延迟回传与退出排空（如 `UIAudio.warm_common_cues_async()`、`CampMusic` 音频预烘焙与 `ExpeditionDepartureLoader.prewarm_terrain_async()` 棋盘导航预热）；
+  - `AudioService`（`scripts/services/audio_service.gd`）与 `PolyphonicSfxPlayer`（`scripts/views/shared/polyphonic_sfx_player.gd`）：统一管理 5 轨总线、原生 `AudioEffectLimiter / AudioEffectLowPassFilter / AudioEffectReverb` 实时 DSP 与 `AudioStreamPolyphonic` 单节点多声道 SFX 回放；
   - `AppServices.engine_metrics()`：接入 Godot `Performance.get_monitor()` 与静态内存指标并输出至诊断包；
-  - `GameCatalogView` 与 `scripts/contracts/types/`（`BattleUnitSpec`、`EconomyDelta`）：视图只读契约门面与强类型 DTO，`check_engineering_standards.py` 以 `views_model_preload_max` 与 `views_deep_node_path_max` 棘轮防止越层直连与脆路径回潮；
-  - `ParticleBatch2D`（`scripts/views/shared/particle_batch_2d.gd`）与 `CanvasBatchUtils`（`scripts/views/shared/canvas_batch_utils.gd`）：提供 Godot 4.7 `MultiMeshInstance2D` 2D 粒子合批、`CanvasGroup` 叠层淡入与 `SubViewport` `UPDATE_ONCE` 静态纹理缓存；
-  - `InputActions` 与 `GameText`：统一键鼠与手柄（`InputEventJoypadButton`）语义动作，并为 `GameText` 接入 `TranslationServer` 多语言叠加回退桥接；发布期可通过 `tools/fonts/subset_runtime_fonts.py` 做字库子集化，并由 `export/convert_text_resources_to_binary=true` 导出二进制资源。
+  - `GameCatalogView` 与 `scripts/contracts/types/`（`BattleUnitSpec`、`EconomyDelta`）：视图只读契约门面与强类型 DTO，`RewardPipeline` 提供 `to_economy_delta()` / `grant_delta()` 桥接；`check_engineering_standards.py` 以 `views_model_preload_max`、`views_deep_node_path_max` 与 `views_theme_override_max` 棘轮防止越层直连、脆路径与散落主题覆写回潮；
+  - `ParticleBatch2D`（`scripts/views/shared/particle_batch_2d.gd`）、`BakedLayer2D`（`scripts/views/shared/baked_layer_2d.gd`）、`LitSpriteFactory`（`scripts/views/shared/lit_sprite_factory.gd`）与 `CanvasBatchUtils`（`scripts/views/shared/canvas_batch_utils.gd`）：提供 Godot 4.7 `MultiMeshInstance2D` 2D 粒子合批（已接入营地环境粒子）、`SubViewport UPDATE_ONCE` 静态远景纹理缓存（已接入营地山脊与林冠）、`CanvasTexture` 法线/灯笼 `PointLight2D` 工厂及 `CanvasGroup` 叠层淡入；
+  - `assets/ui/game_theme.tres`：声明共享 `Theme` Type Variations（`VermilionStampLabel`、`WashiCaptionMuted`、`InkSectionTitle`），新控件优先声明 `theme_type_variation` 而非零散 `add_theme_*_override`；
+  - `InputActions` 与 `GameText`：统一键鼠与手柄（`InputEventJoypadButton`）语义动作，并为 `GameText` 接入 `TranslationServer` 多语言叠加回退桥接；运行时字库由 `tools/fonts/subset_runtime_fonts.py --apply-runtime` 子集化（保留全部 `uid://`），并由 `export/convert_text_resources_to_binary=true` 导出二进制资源。
 - **`CampVillagers`（`scripts/views/camp/camp_villagers.gd`）**：
   - `CampVillagersSpecs`（`scripts/views/camp/camp_villagers_specs.gd`）：调色板、常驻/过路小人人口规格表与节庆穿戴覆写；
   - `CampVillagersSim`（`scripts/views/camp/camp_villagers_sim.gd`）：常驻居民、过路行人、宠物、巡夜人与环境粒子的帧步进模拟；

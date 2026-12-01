@@ -1897,54 +1897,29 @@ func _arrange() -> void:
 	CampManagementPresenter.arrange(self)
 
 
-func _draw_veranda_deck() -> void:
-	CampManagementCanvas.draw_veranda_deck(self)
-
-
-func _draw_main_hall_scroll_rollers() -> void:
-	CampManagementCanvas.draw_main_hall_scroll_rollers(self)
-
-
-func _draw_veranda_water_clock() -> void:
-	CampManagementCanvas.draw_veranda_water_clock(self)
-
-
-func _draw_scroll_seal_stamp() -> void:
-	CampManagementCanvas.draw_scroll_seal_stamp(self)
-
+func _draw_veranda_deck() -> void: CampManagementCanvas.draw_veranda_deck(self)
+func _draw_main_hall_scroll_rollers() -> void: CampManagementCanvas.draw_main_hall_scroll_rollers(self)
+func _draw_veranda_water_clock() -> void: CampManagementCanvas.draw_veranda_water_clock(self)
+func _draw_scroll_seal_stamp() -> void: CampManagementCanvas.draw_scroll_seal_stamp(self)
 
 func reset_session() -> void:
 	_seen_spoils_seq = 0
-	if is_instance_valid(storehouse_stage):
-		storehouse_stage.reset_session()
+	if is_instance_valid(storehouse_stage): storehouse_stage.reset_session()
 
-
-func finish_session_reset(_snapshot: Dictionary) -> void:
-	open_drawer("")
-
-
-func snapshot_domains() -> Array[String]:
-	return ["common", "roster", "materials", "bag", "shop", "neighbors", "hub", "metal_clock"]
-
+func finish_session_reset(_snapshot: Dictionary) -> void: open_drawer("")
+func snapshot_domains() -> Array[String]: return ["common", "roster", "materials", "bag", "shop", "neighbors", "hub", "metal_clock"]
 
 func present_snapshot(snapshot: Dictionary, context: Dictionary) -> void:
 	LobbyPresenter.present(self, snapshot)
 	present_materials(snapshot)
-	var button: Button = expansion.get_node("CampUpgrade")
-	var reason: RichTextLabel = expansion.get_node("CampReason")
 	var action: Dictionary = snapshot.camp.action
-	button.disabled = not action.ok
-	UI.set_copy(reason, str(action.reason))
+	(expansion.get_node("CampUpgrade") as Button).disabled = not action.ok
+	UI.set_copy(expansion.get_node("CampReason") as RichTextLabel, str(action.reason))
 	set_offline_reward(context.get("offline_reward", {}))
 	present(snapshot)
 	update_progress(context.get("camp_progress", {}))
 
-
 func apply_environment_context(env: Dictionary) -> void:
-	set_environment(env.daylight, int(env.season), float(env.sky_z), float(env.wind),
-		float(env.minute), int(env.weather), float(env.rain_rate), float(env.snow_rate),
-		float(env.snow_depth), float(env.wetness), env.storm, float(env.moon_phase),
-		env.phenomena_vec, env.celestial_vec, float(env.frost))
-	if not env.npc_env.is_empty():
-		set_npc_env_context(env.daylight, env.npc_env, int(env.season))
+	set_environment(env.daylight, int(env.season), float(env.sky_z), float(env.wind), float(env.minute), int(env.weather), float(env.rain_rate), float(env.snow_rate), float(env.snow_depth), float(env.wetness), env.storm, float(env.moon_phase), env.phenomena_vec, env.celestial_vec, float(env.frost))
+	if not env.npc_env.is_empty(): set_npc_env_context(env.daylight, env.npc_env, int(env.season))
 	set_occasion(String(env.festival_id), String(env.event_id), String(env.term_decor))

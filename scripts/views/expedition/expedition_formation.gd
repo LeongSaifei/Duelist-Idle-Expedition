@@ -1,5 +1,4 @@
 extends PanelContainer
-const CharacterRecords = preload("res://scripts/models/character_names.gd")
 ## 轻浮单层和纸编队盘：与图鉴同源的像素栖境角色卡 + 极简费用微筹刻度。
 ## 自然物理拖拽逻辑：拖入下方槽位即入阵/替换，下方席位拖出至空白处自动离阵；同时保留点选/双击/右键快捷操作。
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
@@ -39,7 +38,7 @@ class Portrait extends "res://scripts/views/shared/character_card.gd":
 			return false
 		if _shared_library == null:
 			_shared_library = Library.new(true)
-		var group := CharacterRecords.group_id(id)
+		var group := GameCatalogView.character_group_id(id)
 		var is_human := not id.begins_with("Monsters/")
 		habitat_rect.texture = Habitat.card_texture(group, is_human, false, false)
 		habitat_rect.show()
