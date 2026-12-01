@@ -57,7 +57,7 @@ func publish(host: Control, projectiles: Array) -> void:
 				if sprite_board.distance_squared_to(launch_pos) <= 0.65:
 					launch_pos = sprite_board
 			track = {"start": launch_pos, "target": target, "release_index": release_idx,
-				"age": 0.0, "flight_age": 0.0, "art": art, "socket": socket}
+				"age": 0.0, "flight_age": 0.0, "art": art, "socket": socket, "history": []}
 			if not art.is_empty():
 				var dest: Vector2 = projectile.get("destination", target)
 				var aim := (dest - launch_pos) * cell
@@ -155,6 +155,15 @@ func update(host: Control, delta: float) -> void:
 		pose.art = art
 		pose.id = projectile.get("id", "")
 		pose.flight_age = track.flight_age
+		pose["ground_world"] = position
+		var hist: Array = track.get("history", [])
+		var head_world := Vector2(pose.head.x / maxf(1.0, cell.x), pose.head.y / maxf(1.0, cell.y))
+		if hist.is_empty() or (hist.back() as Vector2).distance_squared_to(head_world) >= 0.0036:
+			hist.append(head_world)
+			while hist.size() > 6:
+				hist.remove_at(0)
+			track["history"] = hist
+		pose["history"] = hist
 		shots.append(pose)
 		var emission := profile(art)
 		_add(Vector2(pose.head.x / cell.x, position.y), pose.height, emission.x, art.get("color", Color.WHITE),

@@ -43,13 +43,34 @@ static func _apply_tint(host: Control) -> void:
 	for id in host._sprites:
 		var sprite: AnimatedSprite2D=host._sprites[id]
 		var tint: Color=host._tints.get(id,Color.WHITE)
-		tint.a=clampf(float(host._fade.get(id,1.0)),0.0,1.0)
+		var fade_val := clampf(float(host._fade.get(id, 1.0)), 0.0, 1.0)
+		var use_dissolve: bool = bool(host._motion_enabled) and host._fade.has(id) and sprite.material is ShaderMaterial
+		tint.a = fade_val
 		if host._motion_enabled and host._fall_occluders.has(id):
 			var duration: float = host._fall_occluders[id]
 			var soften  := smoothstep(0., .10, host._final_age) * (1. - smoothstep(duration, duration + .32, host._final_age))
 			tint.a *= 1.0 - .62 * soften
 		sprite.modulate=tint
 		if sprite.material is ShaderMaterial:
+			var unit_data: Dictionary = host._combat_units.get(id, {})
+			var is_boss_u := bool(unit_data.get("boss", false))
+			if use_dissolve:
+				var dprog := 1.0 - fade_val
+				sprite.material.set_shader_parameter("dissolve", dprog)
+				sprite.material.set_shader_parameter("dissolve_edge_color", Color("#f2c268") if is_boss_u else Color("#cf5a32"))
+				var foot_w := (sprite.position - origin) / Vector2(maxf(1.0, cell.x), maxf(1.0, cell.y))
+				if host._vfx_depth.emit_dissolve_motes(host, id, foot_w, is_boss_u, dprog):
+					host._play_combat_sound("dissolve_ash", -18.5, foot_w)
+			else:
+				sprite.material.set_shader_parameter("dissolve", 0.0)
+			var low_hp := 0.0
+			if not host._was_dead.has(id) and not unit_data.is_empty():
+				var hp_u := float(unit_data.get("hp", 1.0))
+				var max_hp_u := maxf(1.0, float(unit_data.get("max_hp", 1.0)))
+				if hp_u > 0.0 and (hp_u / max_hp_u) <= 0.22:
+					low_hp = (0.36 + 0.44 * (0.5 + 0.5 * sin(host._art_clock * 13.8))) if host._motion_enabled else 0.30
+			sprite.material.set_shader_parameter("low_hp_pulse", low_hp)
+			sprite.material.set_shader_parameter("status_tint", host._vfx_depth.status_tint_for(id) if host._motion_enabled else Color(0.0, 0.0, 0.0, 0.0))
 			var flash  := clampf(float(host._flash.get(id, 0.0)) / FLASH_LIFE, 0.0, 1.0)
 			sprite.material.set_shader_parameter("hit_flash", flash if host._motion_enabled else flash * .35)
 			if flash > 0.0:
@@ -121,6 +142,7 @@ static func _sync_sprites(host: Control) -> void:
 			for cache in [host._sprites,host._actions,host._tints,host._finished,host._combo,host._swing_seen,host._flash,host._fade,host._was_dead,host._attack_hold,host._figures,host._sprite_targets,host._board_targets,host._display_board_positions,host._health_trails]:cache.erase(id)
 			host._actor_motion.erase_unit(id)
 			host._impact_polish.erase_unit(id)
+			host._vfx_depth.erase_unit(id)
 		if sprite == null:
 			sprite = _make_sprite(host, unit)
 			if sprite == null:
@@ -150,6 +172,8 @@ static func _sync_sprites(host: Control) -> void:
 		host._figures.erase(id);host._sprite_targets.erase(id);host._board_targets.erase(id);host._display_board_positions.erase(id);host._health_trails.erase(id)
 		host._actor_motion.erase_unit(id)
 		host._impact_polish.erase_unit(id)
+		host._vfx_depth.status_residuals.erase(id)
+		host._vfx_depth.danger_glint_fired.erase(id)
 
 
 static func _make_sprite(host: Control, unit: Dictionary) -> AnimatedSprite2D:
@@ -304,6 +328,8 @@ static func _play(host: Control, sprite: AnimatedSprite2D, id: String, unit: Dic
 		host._was_dead[id] = true
 		host._actor_motion.erase_unit(id)
 		host._impact_polish.erase_unit(id)
+		host._vfx_depth.status_residuals.erase(id)
+		host._vfx_depth.danger_glint_fired.erase(id)
 		_play_once(host, sprite, id, _first_animation(host, sprite, [&"death", &"fall", &"idle"]))
 		# 少数怪物（比如虚空法师）只有 attack/idle 两套动作，没有死亡帧。
 		# 让它原地淡出，总比死了还站着像活人强。

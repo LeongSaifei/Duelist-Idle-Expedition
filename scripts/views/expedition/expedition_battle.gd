@@ -13,6 +13,7 @@ const VfxCanvas = preload("res://scripts/views/expedition/expedition_battle_vfx.
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const ActorMotion = preload("res://scripts/views/expedition/expedition_actor_motion.gd")
 const ImpactPolish = preload("res://scripts/views/expedition/expedition_impact_polish.gd")
+const VfxDepth = preload("res://scripts/views/expedition/expedition_vfx_depth.gd")
 const UnitCanvas = preload("res://scripts/views/expedition/expedition_unit_canvas.gd")
 const Grounding = preload("res://scripts/views/expedition/expedition_grounding.gd")
 const DeploymentPresenter = preload("res://scripts/views/expedition/expedition_deployment_presenter.gd")
@@ -137,6 +138,15 @@ func _ready() -> void:
 	_foreground = foreground
 	var overlay:=CombatOverlay.new();overlay.view=self;overlay.name="CombatOverlay"
 	add_child(overlay);_overlay=overlay
+	var bloom := CombatBloom.new()
+	bloom.view = self
+	bloom.name = "CombatBloom"
+	var bloom_mat := CanvasItemMaterial.new()
+	bloom_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	bloom_mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	bloom.material = bloom_mat
+	_overlay.add_child(bloom)
+	_bloom = bloom
 	MotionGuard.bind(self, _sync_playback)
 
 func _sync_playback() -> void:
@@ -146,6 +156,7 @@ func _sync_playback() -> void:
 		_combat_light.clear()
 		_actor_motion.clear()
 		_impact_polish.clear()
+		_vfx_depth.clear()
 		_reactions.clear()
 		_recoil.clear()
 		_flash.clear()
@@ -182,6 +193,7 @@ func set_motion_enabled(value: bool) -> void:
 		_reactions.clear()
 		_actor_motion.on_motion_disabled(self)
 		_impact_polish.on_motion_disabled()
+		_vfx_depth.on_motion_disabled()
 		_hitstop_remaining = 0.0
 		_set_hitstop_pause(false)
 		_shake_amp = 0.0
@@ -564,6 +576,12 @@ class CombatOverlay:
 	func _draw() -> void:
 		view._draw_combat_overlay(self)
 
+class CombatBloom:
+	extends Node2D
+	var view: Control
+	func _draw() -> void:
+		view._draw_combat_bloom(self)
+
 class CombatForeground:
 	extends Node2D
 	var view: Control
@@ -577,6 +595,7 @@ var _combat_depth := false
 var _foreground_plan: Dictionary = {}
 var _actors: Node2D
 var _overlay: Node2D
+var _bloom: Node2D
 var _figure_bounds: Dictionary = {}
 var _sprite_targets: Dictionary = {}
 var _sprite_board_rect := Rect2()
@@ -612,6 +631,7 @@ var _combat_units: Dictionary = {}
 var _combat_light := CombatLight.new()
 var _actor_motion := ActorMotion.new()
 var _impact_polish := ImpactPolish.new()
+var _vfx_depth := VfxDepth.new()
 var _seen_combat_hits: Dictionary = {}
 
 var _step_cooldown: Dictionary = {}
@@ -739,6 +759,7 @@ func set_snapshot(value: Dictionary) -> void:
 		_reactions.clear()
 		_actor_motion.clear()
 		_impact_polish.clear()
+		_vfx_depth.clear()
 		_hitstop_remaining = 0.0
 		_set_hitstop_pause(false)
 		_shake_amp = 0.0
@@ -866,6 +887,8 @@ func set_snapshot(value: Dictionary) -> void:
 				var burns: bool = art.get("burns", true)
 				if heavy or burns or art.get("contact") == "water":
 					VfxCanvas.spawn_ground_impact(self, hit.position, direction, float(hit.get("aoe_radius", .5)) * .55, burns)
+				if _impact_surfaces.get(Vector2i((hit.position as Vector2).floor()), "dust") in ["water", "wet"]:
+					_vfx_depth.spawn_water_ripple(hit.position, maxf(0.55, float(hit.get("aoe_radius", .6)) * 0.72), true)
 			var duration := float(hit.get("duration", 0.50))
 			var previous_age := float(previous_mark.get("age", 0.0 if fresh else duration))
 			observed[key] = {"life":life, "fireball":true, "art":art,
@@ -886,6 +909,11 @@ func set_snapshot(value: Dictionary) -> void:
 							direction, direction, String(art.get("contact", "fire")),
 							art.get("pigment", Color("#edaa61")), heavy, is_boss_src, not guard_clip.is_empty(),
 							String(art.get("style", ""))
+						)
+						_vfx_depth.register_hit(
+							self, String(recipient), rec_foot, direction,
+							String(art.get("contact", "fire")), art.get("pigment", Color("#edaa61")),
+							heavy, is_boss_src, guard_clip
 						)
 						if not guard_clip.is_empty():
 							_play_guard_sound(guard_clip, unit.get("position", hit.position))
@@ -943,11 +971,17 @@ func set_snapshot(value: Dictionary) -> void:
 				_play_impact(hit, _combat_units, damage_by_contact.get(_impact_contact(hit), {}), mark.get("art", {}), String(mark.get("melee_effect", "")), guard_clip)
 				var tint := VfxCanvas.contact_color(mark.material, Color("#d4e7e9") if cool else Color("#ffe6b5"))
 				var art: Dictionary = mark.get("art", {})
+				var hit_pigment: Color = mark.get("pigment", art.get("pigment", tint))
 				_impact_polish.register_hit(
 					self, target, contact, foot, incoming, cut,
-					String(mark.material), mark.get("pigment", art.get("pigment", tint)),
+					String(mark.material), hit_pigment,
 					hit_heavy, is_boss_src, not guard_clip.is_empty(), String(art.get("style", ""))
 				)
+				if hkind == "melee" and guard_clip.is_empty():
+					var src_id := String(hit.get("source_id", ""))
+					var combo_n := int(hit.get("release_index", int(_combo.get(src_id, 1))))
+					_vfx_depth.spawn_slash_ribbon(self, contact, incoming, cut, String(mark.material), hit_pigment, hit_heavy, is_boss_src, combo_n)
+				_vfx_depth.register_hit(self, target, foot, incoming, String(mark.material), hit_pigment, hit_heavy, is_boss_src, guard_clip)
 				if hkind == "melee":
 					_combat_light.melee_impact(key, hit, String(mark.get("melee_effect", "")), mark.get("pigment", tint), Vector2(contact.x, foot.y), maxf(0.0, foot.y - contact.y))
 				else:
@@ -984,6 +1018,9 @@ func set_snapshot(value: Dictionary) -> void:
 		trail.current=ratio;live_trails[id]=trail
 	_health_trails=live_trails
 	_ingest_damage_popups(value)
+	if audible:
+		for glint_pos: Vector2 in _vfx_depth.poll_danger_glints(self):
+			_play_combat_sound("danger_glint", -17.5, glint_pos)
 	_flush_combat_cues()
 	_apply_tint()
 	queue_redraw()
@@ -1072,8 +1109,12 @@ func _sound_side(position: Vector2) -> int:
 	var visual_pos := _grounded_position(position, position)
 	var screen_x := _board_rect().position.x + visual_pos.x * _cell_size().x
 	var relative := screen_x / size.x
+	if relative < 0.24:
+		return -2
 	if relative < 0.42:
 		return -1
+	if relative > 0.76:
+		return 2
 	return 1 if relative > 0.58 else 0
 
 
@@ -1267,6 +1308,7 @@ func _process(delta: float) -> void:
 			_reactions.erase(id)
 	_actor_motion.advance(self, delta)
 	_impact_polish.advance(delta)
+	_vfx_depth.advance(delta)
 	for trail in _health_trails.values():
 		trail.hit_time=maxf(0.0,float(trail.hit_time)-delta)
 		trail.hold=maxf(0.0,float(trail.hold)-delta)
@@ -1394,6 +1436,7 @@ func clear() -> void:
 	_combat_units.clear()
 	_actor_motion.clear()
 	_impact_polish.clear()
+	_vfx_depth.clear()
 	_seen_combat_hits.clear()
 	snapshot = {}
 	_update_combat_lighting(0.0)
@@ -1577,6 +1620,17 @@ func _draw_spell_ground(cell: Vector2) -> void:
 
 func _draw_combat_overlay(canvas: CanvasItem) -> void:
 	VfxCanvas._draw_combat_overlay(self, canvas)
+	if is_instance_valid(_bloom):
+		_bloom.queue_redraw()
+
+
+func _draw_combat_bloom(canvas: CanvasItem) -> void:
+	if snapshot.is_empty() or _settlement_actors_hidden:
+		return
+	var cell := _cell_size()
+	canvas.draw_set_transform(_board_rect().position)
+	_vfx_depth.draw_bloom_layer(self, canvas, cell)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
 ## 布阵态射程圈、朝向虚线与拖出下阵轻签（支持场上拖拽与底部纯备战席拖入）。
@@ -1674,6 +1728,7 @@ func _draw() -> void:
 		_draw_arrivals(cell)
 		draw_set_transform(_shake_offset)
 		_impact_polish.draw_ground_scars(self, cell)
+		_vfx_depth.draw_ground_depth(self, cell)
 		_draw_ground_impacts(cell)
 		_draw_step_dust(cell)
 		_draw_unit_shadows(cell)
