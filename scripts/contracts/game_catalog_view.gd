@@ -30,5 +30,9 @@ static func neighbor_ids() -> Array[String]:
 	return _CampNpcs.all_ids()
 
 
+static func role_to_npc_id(role_name: String) -> String:
+	return _CampNpcs.role_to_npc_id(role_name)
+
+
 static func total_expedition_stages() -> int:
 	return _Expedition.total_stages()

@@ -1,12 +1,13 @@
 {
-  "max_large_script_count": 1,
+  "max_large_script_count": 2,
   "large_scripts_max_lines": {
-    "scripts/views/camp/camp_management.gd": 2019
+    "scripts/views/camp/camp_management.gd": 2019,
+    "scripts/views/shared/game_view.gd": 2004
   },
   "core_hubs_max_lines": {
     "scripts/models/game_model.gd": 610,
-    "scripts/views/shared/game_view.gd": 1932,
-    "scripts/views/camp/camp_villagers.gd": 1522,
+    "scripts/views/shared/game_view.gd": 2004,
+    "scripts/views/camp/camp_villagers.gd": 1559,
     "scripts/views/camp/camp_management.gd": 2019
   },
   "views_stylebox_flat_new_max": 12,

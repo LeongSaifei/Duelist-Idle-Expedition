@@ -82,6 +82,12 @@ def main() -> int:
         print("EXPORT BUDGET FAILED: export_presets.cfg not found", file=sys.stderr)
         return 1
 
+    proj_path = ROOT / "project.godot"
+    if proj_path.is_file():
+        proj_txt = proj_path.read_text(encoding="utf-8")
+        if "export/convert_text_resources_to_binary=true" not in proj_txt:
+            errors.append("project.godot should set export/convert_text_resources_to_binary=true for binary release export.")
+
     presets = _parse_presets(EXPORT_PRESETS.read_text(encoding="utf-8"))
     if len(presets) < 2:
         errors.append(f"Expected at least 2 export presets (Windows/macOS), found {len(presets)}.")

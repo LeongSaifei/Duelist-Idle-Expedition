@@ -11,6 +11,8 @@ const PresentationCaches = preload("res://scripts/views/shared/presentation_cach
 const BattleUnitSpecScript = preload("res://scripts/contracts/types/battle_unit_spec.gd")
 const EconomyDeltaScript = preload("res://scripts/contracts/types/economy_delta.gd")
 const GameCatalogViewScript = preload("res://scripts/contracts/game_catalog_view.gd")
+const ParticleBatch2DScript = preload("res://scripts/views/shared/particle_batch_2d.gd")
+const CanvasBatchUtilsScript = preload("res://scripts/views/shared/canvas_batch_utils.gd")
 
 const SNAPSHOT_COLD_BUDGET_MS := 600
 const SNAPSHOT_WARM_20X_BUDGET_MS := 100
@@ -42,6 +44,7 @@ func _run() -> void:
 	_bench_calendar_year()
 	_check_stage_a_contracts_and_dtos()
 	_check_stage_b_engine_services()
+	_check_stage_c_rendering_input_i18n()
 	_check_cache_registry_roundtrip()
 	print("PERF_BUDGET_TIMINGS ", JSON.stringify(_timings))
 	print("PERF_BUDGET_COMPLETE checks=%d failures=%d" % [_checks, _failures])
@@ -178,6 +181,50 @@ func _check_stage_b_engine_services() -> void:
 	_check(int(metrics.get("orphan_node_count", -1)) == 0,
 		"stageB: zero orphan nodes in SceneTree (got %d)" % int(metrics.get("orphan_node_count", -1)))
 	svc.dispose()
+
+
+func _check_stage_c_rendering_input_i18n() -> void:
+	# MultiMeshInstance2D GPU batching check
+	var batch: MultiMeshInstance2D = ParticleBatch2DScript.new(256)
+	batch.begin()
+	for i in 200:
+		batch.push_quad(Vector2(float(i), 12.0), Vector2(2.0, 2.0), Color(1.0, 0.85, 0.4, 0.9))
+	batch.commit()
+	_check(batch.active_count() == 200 and batch.multimesh.visible_instance_count == 200,
+		"stageC: ParticleBatch2D batches 200 quads into 1 MultiMeshInstance2D draw call")
+	batch.clear_instances()
+	_check(batch.active_count() == 0 and batch.multimesh.visible_instance_count == 0,
+		"stageC: ParticleBatch2D clears visible instances cleanly")
+	batch.free()
+
+	# CanvasGroup + SubViewport UPDATE_ONCE primitives
+	var grp: CanvasGroup = CanvasBatchUtilsScript.wrap_canvas_group(null, 8.0)
+	var vp: SubViewport = CanvasBatchUtilsScript.create_static_viewport(Vector2i(128, 64))
+	_check(grp.fit_margin == 8.0 and vp.render_target_update_mode == SubViewport.UPDATE_ONCE,
+		"stageC: CanvasBatchUtils creates CanvasGroup and UPDATE_ONCE SubViewport cleanly")
+	grp.free()
+	vp.free()
+
+	# InputActions gamepad + rebind roundtrip
+	InputActions.ensure_registered()
+	var joy_back := InputEventJoypadButton.new()
+	joy_back.button_index = JOY_BUTTON_B
+	joy_back.pressed = true
+	_check(InputActions.matches(joy_back, InputActions.NAV_BACK),
+		"stageC: InputActions matches canonical gamepad JOY_BUTTON_B -> nav_back")
+	InputActions.rebind(InputActions.TOGGLE_MUTE, [KEY_F9])
+	var overrides := InputActions.export_overrides()
+	_check(overrides.has("toggle_mute") and InputActions.display_label(InputActions.TOGGLE_MUTE) == "F9",
+		"stageC: InputActions rebind/export_overrides roundtrips cleanly")
+	InputActions.reset_to_defaults()
+
+	# GameText -> TranslationServer locale bridge & fallback
+	var zh_val := GameText.settings_ui("settings_page.diagnostic_export.button")
+	GameText.set_locale("en_US")
+	var en_fallback := GameText.settings_ui("settings_page.diagnostic_export.button")
+	GameText.set_locale("")
+	_check(not zh_val.is_empty() and en_fallback == zh_val,
+		"stageC: GameText locale bridge falls back cleanly to default Chinese when overlay absent")
 
 
 func _check_cache_registry_roundtrip() -> void:

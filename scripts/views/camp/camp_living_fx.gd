@@ -5,6 +5,7 @@ extends Control
 
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const UIAudio = preload("res://scripts/views/shared/ui_audio.gd")
+const ParticleBatch2DScript = preload("res://scripts/views/shared/particle_batch_2d.gd")
 
 const INK := Color("1f1713")
 const GOLD := Color("d9af57")
@@ -29,6 +30,7 @@ var _eco_wetness := 0.0
 var _eco_snow := 0.0
 var _eco_frost := 0.0
 var _eco_clock := 0.0
+var _particle_batch: MultiMeshInstance2D
 var _redraw_clock := MotionGuard.RedrawClock.new(1.0 / 30.0)
 var _rng := RandomNumberGenerator.new()
 
@@ -37,6 +39,9 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_particle_batch = ParticleBatch2DScript.new(MAX_PARTICLES * 4)
+	_particle_batch.name = "ParticleBatch"
+	add_child(_particle_batch)
 	_rng.randomize()
 	set_process(false)
 
@@ -50,6 +55,8 @@ func set_motion_enabled(enabled: bool) -> void:
 		_meteors.clear()
 		_ripples.clear()
 		_critters.clear()
+		if is_instance_valid(_particle_batch):
+			_particle_batch.clear_instances()
 		set_process(false)
 		queue_redraw()
 
@@ -304,10 +311,9 @@ static func cheer_villagers(villagers: Control, kind := "victory") -> void:
 static func pet_villager(villagers: Control, npc_id: String, animate := true) -> Vector2:
 	if not is_instance_valid(villagers):
 		return Vector2.ZERO
-	var CampNpcsCls := preload("res://scripts/models/camp_npcs.gd")
 	for p in villagers.pets:
 		var rk := "pet_cat" if String(p.get("kind", "cat")) == "cat" else "pet_dog"
-		if CampNpcsCls.role_to_npc_id(rk) == npc_id and String(p.get("state", "inside")) != "inside":
+		if GameCatalogView.role_to_npc_id(rk) == npc_id and String(p.get("state", "inside")) != "inside":
 			if animate:
 				p["hover_react"] = 1.5
 				villagers.queue_redraw()
@@ -685,6 +691,9 @@ func _draw() -> void:
 			draw_circle(head, 4.5, Color(col.r, col.g, col.b, a * 0.35))
 			draw_rect(Rect2(roundf(head.x - 1.0), roundf(head.y - 1.0), 2.2, 2.2), Color(1.0, 0.99, 0.92, a))
 
+	var use_batch := is_instance_valid(_particle_batch)
+	if use_batch:
+		_particle_batch.begin()
 	for p: Dictionary in _particles:
 		var pos: Vector2 = p.pos
 		if pos.y < SKY_SAFE_TOP:
@@ -696,15 +705,26 @@ func _draw() -> void:
 		if bool(p.get("heart", false)):
 			var hx := roundf(pos.x)
 			var hy := roundf(pos.y)
-			draw_rect(Rect2(hx - 2.0, hy - 1.0, 2.0, 2.0), c)
-			draw_rect(Rect2(hx + 1.0, hy - 1.0, 2.0, 2.0), c)
-			draw_rect(Rect2(hx - 1.0, hy, 3.0, 2.0), c)
-			draw_rect(Rect2(hx, hy + 2.0, 1.0, 1.0), c)
+			if use_batch:
+				_particle_batch.push_quad(Vector2(hx - 1.0, hy), Vector2(2.0, 2.0), c)
+				_particle_batch.push_quad(Vector2(hx + 2.0, hy), Vector2(2.0, 2.0), c)
+				_particle_batch.push_quad(Vector2(hx + 0.5, hy + 1.0), Vector2(3.0, 2.0), c)
+				_particle_batch.push_quad(Vector2(hx + 0.5, hy + 2.5), Vector2(1.0, 1.0), c)
+			else:
+				draw_rect(Rect2(hx - 2.0, hy - 1.0, 2.0, 2.0), c)
+				draw_rect(Rect2(hx + 1.0, hy - 1.0, 2.0, 2.0), c)
+				draw_rect(Rect2(hx - 1.0, hy, 3.0, 2.0), c)
+				draw_rect(Rect2(hx, hy + 2.0, 1.0, 1.0), c)
 			continue
 		var sz := float(p.size)
 		if bool(p.get("glow", false)):
 			draw_circle(pos, sz * 2.2, Color(col.r, col.g, col.b, a * 0.24))
-		draw_rect(Rect2(roundf(pos.x), roundf(pos.y), sz, sz), c)
+		if use_batch:
+			_particle_batch.push_quad(Vector2(roundf(pos.x) + sz * 0.5, roundf(pos.y) + sz * 0.5), Vector2(sz, sz), c)
+		else:
+			draw_rect(Rect2(roundf(pos.x), roundf(pos.y), sz, sz), c)
+	if use_batch:
+		_particle_batch.commit()
 
 	for rip: Dictionary in _ripples:
 		var u := clampf(float(rip.life) / maxf(0.01, float(rip.max_life)), 0.0, 1.0)
