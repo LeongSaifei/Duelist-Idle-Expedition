@@ -192,21 +192,76 @@ static func refresh_lobby(model: RefCounted, preference := "") -> bool:
 	return true
 
 
-static func _preferred_archetype(state: Dictionary, preference: String) -> String:
+static func _preferred_archetypes(state: Dictionary, preference: String) -> Array[String]:
+	var out: Array[String] = []
 	if preference.is_empty():
-		return ""
+		return out
 	var camp := int(state.camp)
 	if preference == "need_mat":
 		var lines := Data.material_lines(state.roster, camp)
+		var zero_archs: Array[String] = []
+		var lowest_count := 999
+		var lowest_archs: Array[String] = []
 		for hero_row in Data.HEROES:
 			var arch := String(hero_row.id)
 			var mat := Data.material_of(arch)
-			if mat != "wood" and int(lines.get(mat, 0)) <= 0 and bool(Data.unlock_state(arch, state.roster, camp).ok):
-				return arch
-		return ""
+			if mat == "wood" or not bool(Data.unlock_state(arch, state.roster, camp).ok):
+				continue
+			var cnt := int(lines.get(mat, 0))
+			if cnt <= 0:
+				zero_archs.append(arch)
+			elif cnt < lowest_count:
+				lowest_count = cnt
+				lowest_archs = [arch]
+			elif cnt == lowest_count:
+				lowest_archs.append(arch)
+		return zero_archs if not zero_archs.is_empty() else lowest_archs
 	if not Data.hero(preference).is_empty() and bool(Data.unlock_state(preference, state.roster, camp).ok):
-		return preference
-	return ""
+		out.append(preference)
+	return out
+
+
+static func _apply_preference_bias(open_archetypes: Array, pref_archs: Array[String], locked_visuals: Array) -> void:
+	if pref_archs.is_empty() or open_archetypes.is_empty():
+		return
+	var free_cap := {}
+	for arch in pref_archs:
+		var pool: Array = Data.CHARACTERS_BY_JOB.get(arch, [])
+		var free_n := 0
+		for v in pool:
+			if not locked_visuals.has(String(v)):
+				free_n += 1
+		free_cap[arch] = free_n
+	var cur_count := {}
+	var matched_slots := 0
+	for raw_a in open_archetypes:
+		var a := String(raw_a)
+		cur_count[a] = int(cur_count.get(a, 0)) + 1
+		if pref_archs.has(a):
+			matched_slots += 1
+	var target_total := mini(open_archetypes.size(), maxi(2, mini(3, ceili(float(open_archetypes.size()) * 0.45))))
+	if pref_archs.size() > target_total:
+		target_total = mini(open_archetypes.size(), pref_archs.size())
+	var pick_idx := 0
+	for i in open_archetypes.size():
+		if matched_slots >= target_total:
+			break
+		var cur_a := String(open_archetypes[i])
+		if pref_archs.has(cur_a):
+			continue
+		var chosen := ""
+		for step in pref_archs.size():
+			var cand := pref_archs[(pick_idx + step) % pref_archs.size()]
+			if int(cur_count.get(cand, 0)) < int(free_cap.get(cand, 0)):
+				chosen = cand
+				pick_idx = (pick_idx + step + 1) % pref_archs.size()
+				break
+		if chosen.is_empty():
+			break
+		cur_count[cur_a] = maxi(0, int(cur_count.get(cur_a, 0)) - 1)
+		open_archetypes[i] = chosen
+		cur_count[chosen] = int(cur_count.get(chosen, 0)) + 1
+		matched_slots += 1
 
 
 static func roll_batch(model: RefCounted, invitation := "", preference := "") -> Dictionary:
@@ -228,9 +283,7 @@ static func roll_batch(model: RefCounted, invitation := "", preference := "") ->
 			locked_visuals.append(Data.visual_of_slot(slots, sid))
 	if open_slots.is_empty():
 		return {"ok": false, "reason": GameText.interface("recruitment.roll_batch.reason")}
-	var bias_arch := _preferred_archetype(state, preference)
-	if not bias_arch.is_empty() and not open_archetypes.has(bias_arch):
-		open_archetypes[0] = bias_arch
+	_apply_preference_bias(open_archetypes, _preferred_archetypes(state, preference), locked_visuals)
 	var featured := not invitation.is_empty()
 	if featured:
 		BagShop.remove_item(state, invitation, 1)

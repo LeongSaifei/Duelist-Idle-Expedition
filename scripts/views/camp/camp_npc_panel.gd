@@ -253,9 +253,13 @@ func attention_neighbor_ids() -> Array[String]:
 		var has_favor := bool(info.get("favor_available", false)) and not bool(info.get("favor_done_today", false))
 		var has_ks := bool(info.get("keepsake_claimable", false))
 		var has_spouse_gift := bool(info.get("spouse_gift_ready", false))
+		var has_marry := bool(info.get("can_marry", false))
+		var has_bday := bool(info.get("is_birthday_today", false)) and not bool(info.get("birthday_done_today", false))
+		var has_story := bool(info.get("story_available", false))
+		var has_unmet := not bool(info.get("met", true))
 		var has_fest := not occ_live.is_empty() and not bool(info.get("festival_done_today", false))
 		var has_moment := bool(info.get("moment_pending", false))
-		if has_wish or has_favor or has_ks or has_spouse_gift or has_fest or has_moment:
+		if has_wish or has_favor or has_ks or has_spouse_gift or has_marry or has_bday or has_story or has_unmet or has_fest or has_moment:
 			out.append(id)
 	return out
 

@@ -660,7 +660,7 @@ static func _build_room_top_bar(host: Control) -> void:
 	left_rail.add_child(host.invite_tea_btn)
 	host.invite_caption = _attach_room_plaque_caption(host.invite_tea_btn, host.motion_enabled)
 
-	host.recruit_pref_btn = _create_room_plaque(host, "RecruitPrefButton", "camp/classes",
+	host.recruit_pref_btn = _create_room_plaque(host, "RecruitPrefButton", "camp/room_pref",
 		GameText.camp_ui("camp_management_interiors.recruit_pref.any"),
 		GameText.camp_ui("camp_management_interiors.recruit_pref.access"))
 	host.recruit_pref_btn.hide()
@@ -668,8 +668,9 @@ static func _build_room_top_bar(host: Control) -> void:
 		host.sound_requested.emit("wood")
 		host.cycle_recruit_preference())
 	left_rail.add_child(host.recruit_pref_btn)
+	host.recruit_pref_caption = _attach_room_plaque_caption(host.recruit_pref_btn, host.motion_enabled)
 
-	host.neighbor_attention_btn = _create_room_plaque(host, "NeighborAttentionButton", "camp/bond",
+	host.neighbor_attention_btn = _create_room_plaque(host, "NeighborAttentionButton", "camp/room_visit",
 		GameText.camp_ui("camp_management_interiors.neighbor_attention.label"),
 		GameText.camp_ui("camp_management_interiors.neighbor_attention.access"))
 	host.neighbor_attention_btn.hide()
@@ -677,6 +678,7 @@ static func _build_room_top_bar(host: Control) -> void:
 		if host.neighbors_panel != null:
 			host.neighbors_panel.jump_next_attention())
 	left_rail.add_child(host.neighbor_attention_btn)
+	host.neighbor_attention_caption = _attach_room_plaque_caption(host.neighbor_attention_btn, host.motion_enabled)
 
 	var left_spacer := Control.new()
 	left_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL

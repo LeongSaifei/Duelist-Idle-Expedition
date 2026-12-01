@@ -1,13 +1,13 @@
 {
   "almanac-stamps-14.png": "3b178ff3625974da3137b93f7f9a0feb3cc5b697accca579fcce0eb8f2d40f16",
   "atlases": {
-    "12": "260f4c7fd96054d003395289ed25f52e5645f4c5a95f4a06f1c8477b272692e4",
-    "14": "2d99639b5ed3b8f3d99b8a39b3ca4de888b65f4e25d4e7fcd1754a8dd5bfbcef",
-    "16": "9f7fea2b5a1d64379f31ed0b6c40f76f5c957edfee1157bd007a134393480aeb",
-    "18": "e8a79225a86754f2fe01161c04b9a83e877d789d87dbce0722f073c393386a46",
-    "20": "1f9a98ead3c8fcb0ad55c6dcbb0ea5ee5d736fbb27280211796fb04198b41321",
-    "22": "985f967fbed9116667cf31db9f7831bb1e5db55eb25dd11286ebd71c019f666a",
-    "24": "51e8e254606aade4b4ef5f6d698e789472c5db2e4b5916421e79435f3ab069af"
+    "12": "39f0daff311a847d5ff804fd6074d9d7285b4e95929b5c415c4b9674899bbe22",
+    "14": "d9b231078335fe924b2713dea353787e78c123d31a15b880147a7cca2b3dc4ac",
+    "16": "26c673ea3a7f00341be05a2c59b557eff548f64b2af54151e8ac2bb9eab36451",
+    "18": "05e270c88f79ece45cec7bb6c8610eb0e1d652522b6d2a26650b8fdb92cda048",
+    "20": "3e53f755ee56082e7e2b65537e5a067a121958919944603872a46d432c270cb3",
+    "22": "793c861a8ddcf798790abcd206a07746faa62f89114fc89d5483d5356249aec3",
+    "24": "498ae9b81bcbf372dabd9db4a1fb100cd974a0b0f98d4cd4bfcc1b895bbaada7"
   },
   "display": {
     "achievement-categories": {
@@ -732,7 +732,7 @@
         24
       ]
     },
-    "camp__room_recruit": {
+    "camp__room_pref": {
       "frames": 0,
       "row": 15,
       "sizes": [
@@ -745,7 +745,7 @@
         24
       ]
     },
-    "camp__room_refresh": {
+    "camp__room_recruit": {
       "frames": 0,
       "row": 16,
       "sizes": [
@@ -758,7 +758,7 @@
         24
       ]
     },
-    "camp__room_shop": {
+    "camp__room_refresh": {
       "frames": 0,
       "row": 17,
       "sizes": [
@@ -771,7 +771,7 @@
         24
       ]
     },
-    "camp__room_store": {
+    "camp__room_shop": {
       "frames": 0,
       "row": 18,
       "sizes": [
@@ -784,7 +784,7 @@
         24
       ]
     },
-    "camp__room_tea": {
+    "camp__room_store": {
       "frames": 0,
       "row": 19,
       "sizes": [
@@ -797,8 +797,8 @@
         24
       ]
     },
-    "classes": {
-      "frames": 16,
+    "camp__room_tea": {
+      "frames": 0,
       "row": 20,
       "sizes": [
         12,
@@ -810,8 +810,8 @@
         24
       ]
     },
-    "close": {
-      "frames": 16,
+    "camp__room_visit": {
+      "frames": 0,
       "row": 21,
       "sizes": [
         12,
@@ -823,7 +823,7 @@
         24
       ]
     },
-    "coin": {
+    "classes": {
       "frames": 16,
       "row": 22,
       "sizes": [
@@ -836,8 +836,8 @@
         24
       ]
     },
-    "combat__range": {
-      "frames": 0,
+    "close": {
+      "frames": 16,
       "row": 23,
       "sizes": [
         12,
@@ -849,7 +849,7 @@
         24
       ]
     },
-    "compact": {
+    "coin": {
       "frames": 16,
       "row": 24,
       "sizes": [
@@ -862,8 +862,8 @@
         24
       ]
     },
-    "confirm": {
-      "frames": 16,
+    "combat__range": {
+      "frames": 0,
       "row": 25,
       "sizes": [
         12,
@@ -875,7 +875,7 @@
         24
       ]
     },
-    "defense": {
+    "compact": {
       "frames": 16,
       "row": 26,
       "sizes": [
@@ -888,7 +888,7 @@
         24
       ]
     },
-    "display": {
+    "confirm": {
       "frames": 16,
       "row": 27,
       "sizes": [
@@ -901,7 +901,7 @@
         24
       ]
     },
-    "doctrine": {
+    "defense": {
       "frames": 16,
       "row": 28,
       "sizes": [
@@ -914,7 +914,7 @@
         24
       ]
     },
-    "dust": {
+    "display": {
       "frames": 16,
       "row": 29,
       "sizes": [
@@ -927,7 +927,7 @@
         24
       ]
     },
-    "ema": {
+    "doctrine": {
       "frames": 16,
       "row": 30,
       "sizes": [
@@ -940,7 +940,7 @@
         24
       ]
     },
-    "exit": {
+    "dust": {
       "frames": 16,
       "row": 31,
       "sizes": [
@@ -953,7 +953,7 @@
         24
       ]
     },
-    "expand": {
+    "ema": {
       "frames": 16,
       "row": 32,
       "sizes": [
@@ -966,9 +966,35 @@
         24
       ]
     },
+    "exit": {
+      "frames": 16,
+      "row": 33,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
+    "expand": {
+      "frames": 16,
+      "row": 34,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ]
+    },
     "expedition__team_a": {
       "frames": 0,
-      "row": 33,
+      "row": 35,
       "sizes": [
         12,
         14,
@@ -981,7 +1007,7 @@
     },
     "expedition__team_b": {
       "frames": 0,
-      "row": 34,
+      "row": 36,
       "sizes": [
         12,
         14,
@@ -994,7 +1020,7 @@
     },
     "export": {
       "frames": 16,
-      "row": 35,
+      "row": 37,
       "sizes": [
         12,
         14,
@@ -1007,7 +1033,7 @@
     },
     "eye": {
       "frames": 16,
-      "row": 36,
+      "row": 38,
       "sizes": [
         12,
         14,
@@ -1020,7 +1046,7 @@
     },
     "fast_forward": {
       "frames": 16,
-      "row": 37,
+      "row": 39,
       "sizes": [
         12,
         14,
@@ -1033,7 +1059,7 @@
     },
     "folder": {
       "frames": 16,
-      "row": 38,
+      "row": 40,
       "sizes": [
         12,
         14,
@@ -1046,7 +1072,7 @@
     },
     "forge": {
       "frames": 16,
-      "row": 39,
+      "row": 41,
       "sizes": [
         12,
         14,
@@ -1059,7 +1085,7 @@
     },
     "gift": {
       "frames": 16,
-      "row": 40,
+      "row": 42,
       "sizes": [
         12,
         14,
@@ -1072,7 +1098,7 @@
     },
     "health": {
       "frames": 16,
-      "row": 41,
+      "row": 43,
       "sizes": [
         12,
         14,
@@ -1085,7 +1111,7 @@
     },
     "help": {
       "frames": 16,
-      "row": 42,
+      "row": 44,
       "sizes": [
         12,
         14,
@@ -1098,7 +1124,7 @@
     },
     "hide": {
       "frames": 16,
-      "row": 43,
+      "row": 45,
       "sizes": [
         12,
         14,
@@ -1111,7 +1137,7 @@
     },
     "history": {
       "frames": 16,
-      "row": 44,
+      "row": 46,
       "sizes": [
         12,
         14,
@@ -1124,7 +1150,7 @@
     },
     "home": {
       "frames": 16,
-      "row": 45,
+      "row": 47,
       "sizes": [
         12,
         14,
@@ -1137,7 +1163,7 @@
     },
     "import": {
       "frames": 16,
-      "row": 46,
+      "row": 48,
       "sizes": [
         12,
         14,
@@ -1150,7 +1176,7 @@
     },
     "inscription": {
       "frames": 16,
-      "row": 47,
+      "row": 49,
       "sizes": [
         12,
         14,
@@ -1163,7 +1189,7 @@
     },
     "iron": {
       "frames": 16,
-      "row": 48,
+      "row": 50,
       "sizes": [
         12,
         14,
@@ -1176,7 +1202,7 @@
     },
     "join": {
       "frames": 16,
-      "row": 49,
+      "row": 51,
       "sizes": [
         12,
         14,
@@ -1189,7 +1215,7 @@
     },
     "lock": {
       "frames": 16,
-      "row": 50,
+      "row": 52,
       "sizes": [
         12,
         14,
@@ -1202,7 +1228,7 @@
     },
     "map": {
       "frames": 16,
-      "row": 51,
+      "row": 53,
       "sizes": [
         12,
         14,
@@ -1215,7 +1241,7 @@
     },
     "member": {
       "frames": 16,
-      "row": 52,
+      "row": 54,
       "sizes": [
         12,
         14,
@@ -1228,7 +1254,7 @@
     },
     "metal": {
       "frames": 16,
-      "row": 53,
+      "row": 55,
       "sizes": [
         12,
         14,
@@ -1241,7 +1267,7 @@
     },
     "monster": {
       "frames": 16,
-      "row": 54,
+      "row": 56,
       "sizes": [
         12,
         14,
@@ -1254,7 +1280,7 @@
     },
     "motion": {
       "frames": 16,
-      "row": 55,
+      "row": 57,
       "sizes": [
         12,
         14,
@@ -1267,7 +1293,7 @@
     },
     "move": {
       "frames": 16,
-      "row": 56,
+      "row": 58,
       "sizes": [
         12,
         14,
@@ -1280,7 +1306,7 @@
     },
     "mute": {
       "frames": 16,
-      "row": 57,
+      "row": 59,
       "sizes": [
         12,
         14,
@@ -1293,7 +1319,7 @@
     },
     "next": {
       "frames": 16,
-      "row": 58,
+      "row": 60,
       "sizes": [
         12,
         14,
@@ -1306,7 +1332,7 @@
     },
     "oil": {
       "frames": 16,
-      "row": 59,
+      "row": 61,
       "sizes": [
         12,
         14,
@@ -1319,7 +1345,7 @@
     },
     "party": {
       "frames": 16,
-      "row": 60,
+      "row": 62,
       "sizes": [
         12,
         14,
@@ -1332,7 +1358,7 @@
     },
     "pause": {
       "frames": 16,
-      "row": 61,
+      "row": 63,
       "sizes": [
         12,
         14,
@@ -1345,7 +1371,7 @@
     },
     "pin": {
       "frames": 16,
-      "row": 62,
+      "row": 64,
       "sizes": [
         12,
         14,
@@ -1358,7 +1384,7 @@
     },
     "play": {
       "frames": 16,
-      "row": 63,
+      "row": 65,
       "sizes": [
         12,
         14,
@@ -1371,7 +1397,7 @@
     },
     "previous": {
       "frames": 16,
-      "row": 64,
+      "row": 66,
       "sizes": [
         12,
         14,
@@ -1384,7 +1410,7 @@
     },
     "pvp": {
       "frames": 16,
-      "row": 65,
+      "row": 67,
       "sizes": [
         12,
         14,
@@ -1397,7 +1423,7 @@
     },
     "recruit": {
       "frames": 16,
-      "row": 66,
+      "row": 68,
       "sizes": [
         12,
         14,
@@ -1410,7 +1436,7 @@
     },
     "refresh": {
       "frames": 16,
-      "row": 67,
+      "row": 69,
       "sizes": [
         12,
         14,
@@ -1423,7 +1449,7 @@
     },
     "replay": {
       "frames": 16,
-      "row": 68,
+      "row": 70,
       "sizes": [
         12,
         14,
@@ -1436,7 +1462,7 @@
     },
     "reset": {
       "frames": 16,
-      "row": 69,
+      "row": 71,
       "sizes": [
         12,
         14,
@@ -1449,7 +1475,7 @@
     },
     "restore": {
       "frames": 16,
-      "row": 70,
+      "row": 72,
       "sizes": [
         12,
         14,
@@ -1462,7 +1488,7 @@
     },
     "retreat": {
       "frames": 16,
-      "row": 71,
+      "row": 73,
       "sizes": [
         12,
         14,
@@ -1475,7 +1501,7 @@
     },
     "retry": {
       "frames": 16,
-      "row": 72,
+      "row": 74,
       "sizes": [
         12,
         14,
@@ -1488,7 +1514,7 @@
     },
     "reward": {
       "frames": 16,
-      "row": 73,
+      "row": 75,
       "sizes": [
         12,
         14,
@@ -1501,7 +1527,7 @@
     },
     "room": {
       "frames": 16,
-      "row": 74,
+      "row": 76,
       "sizes": [
         12,
         14,
@@ -1514,7 +1540,7 @@
     },
     "save": {
       "frames": 16,
-      "row": 75,
+      "row": 77,
       "sizes": [
         12,
         14,
@@ -1527,7 +1553,7 @@
     },
     "search": {
       "frames": 16,
-      "row": 76,
+      "row": 78,
       "sizes": [
         12,
         14,
@@ -1540,7 +1566,7 @@
     },
     "settings": {
       "frames": 16,
-      "row": 77,
+      "row": 79,
       "sizes": [
         12,
         14,
@@ -1553,7 +1579,7 @@
     },
     "shop": {
       "frames": 16,
-      "row": 78,
+      "row": 80,
       "sizes": [
         12,
         14,
@@ -1566,7 +1592,7 @@
     },
     "skill": {
       "frames": 16,
-      "row": 79,
+      "row": 81,
       "sizes": [
         12,
         14,
@@ -1579,7 +1605,7 @@
     },
     "smelt": {
       "frames": 16,
-      "row": 80,
+      "row": 82,
       "sizes": [
         12,
         14,
@@ -1592,7 +1618,7 @@
     },
     "speed": {
       "frames": 16,
-      "row": 81,
+      "row": 83,
       "sizes": [
         12,
         14,
@@ -1605,7 +1631,7 @@
     },
     "start": {
       "frames": 16,
-      "row": 82,
+      "row": 84,
       "sizes": [
         12,
         14,
@@ -1618,7 +1644,7 @@
     },
     "tea": {
       "frames": 16,
-      "row": 83,
+      "row": 85,
       "sizes": [
         12,
         14,
@@ -1631,7 +1657,7 @@
     },
     "tools": {
       "frames": 16,
-      "row": 84,
+      "row": 86,
       "sizes": [
         12,
         14,
@@ -1644,7 +1670,7 @@
     },
     "training": {
       "frames": 16,
-      "row": 85,
+      "row": 87,
       "sizes": [
         12,
         14,
@@ -1657,7 +1683,7 @@
     },
     "upgrade": {
       "frames": 16,
-      "row": 86,
+      "row": 88,
       "sizes": [
         12,
         14,
@@ -1670,7 +1696,7 @@
     },
     "weapon": {
       "frames": 16,
-      "row": 87,
+      "row": 89,
       "sizes": [
         12,
         14,
@@ -1683,7 +1709,7 @@
     },
     "wood": {
       "frames": 16,
-      "row": 88,
+      "row": 90,
       "sizes": [
         12,
         14,
@@ -1874,6 +1900,7 @@
     "camp/room_ledger/icon.png": "b73fcb2fafee5ae2fbd366ac1ca8cd03e859c883b7fea5f2c9d5019cca8e7135",
     "camp/room_ledger/sizes/12.png": "729935a8c92dcbd461fc5122220db248fcc8760e32c94b48d11a7d49e306d0c5",
     "camp/room_ledger/sizes/14.png": "0dd0dc7a75486a50f1e144140561351b1d9487fe6895963e83125d685d7d7d75",
+    "camp/room_pref/icon.png": "c085e2a6c6a5fa22de19dba06d6885c3e74c33f24ac235d835e0be52aa8a98dc",
     "camp/room_recruit/icon.png": "16408a27f35bddb0c1f8fbb29d5adc1653df56261899e160c0643b86db86746f",
     "camp/room_recruit/sizes/12.png": "d4906f902e6383ff13370bb41363e79f8649daf40c752d35dbbcc0cd6ba34dbf",
     "camp/room_recruit/sizes/14.png": "5583e572226976b7d2234af372ce86732dbabae5919de483c037d4b84e7db8a3",
@@ -1886,6 +1913,7 @@
     "camp/room_shop/icon.png": "359ca9bcfb34f167dbaabde6c7167678be6765ade7426d0973751eeb5f7e04c3",
     "camp/room_store/icon.png": "956b7d428085fd00f306ffcf2d048fbeb0dd8aa90d0458cc2dae7815e0e708cc",
     "camp/room_tea/icon.png": "c0322fbdb2079ab86a4b9fc08116e1235ed239ffc6a43905a43065c85739000c",
+    "camp/room_visit/icon.png": "47bfa1ff40fc675b0bad209ef7232004044bedf6c2191da73828d217c8faf376",
     "camp/shop/hover.png": "59a6d32f3065dcb42837118a9828f81d2d7528fb284b67751564d9e5371d15dc",
     "camp/shop/icon.json": "fb18f3e26564172bff3bb55f1a6a947f4abc5343d15bb415f9945f42c6fde5c9",
     "camp/shop/icon.svg": "268a4f2bc1710ce5a4086f919564fc2324dcb6d776051ec54cc84a35e19e8726",
