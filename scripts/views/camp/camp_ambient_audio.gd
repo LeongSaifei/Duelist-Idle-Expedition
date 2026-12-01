@@ -254,24 +254,29 @@ func set_conditions(
 		ice_lv = 0.32
 	_targets["ice_patter"] = ice_lv
 
-	# Calm dry summer & autumn night crickets
-	var night_calm := (season == 1 or season == 2) and dark >= 0.48 and eff_rain < 0.06 and wind_abs < 0.50
+	# Calm dry summer & autumn night crickets (hushed in eerie Solar Eclipse stillness)
+	var eclipse_hush := weather_id == 28
+	var night_calm := (season == 1 or season == 2) and dark >= 0.48 and eff_rain < 0.06 and wind_abs < 0.50 and not eclipse_hush
 	var cricket_scale := 1.0 if season == 1 else 0.72
 	_targets["cricket"] = clampf(smoothstep(0.48, 0.78, dark) * (1.0 - wind_abs * 1.4) * cricket_scale, 0.0, 1.0) if night_calm else 0.0
 
-	# Sparse calm spring & crisp autumn morning/daytime birdsong (lifted in 晴岚 warm valley mist)
-	var bird_ok := (season == 0 or season == 2 or weather_id == 25) and dark < 0.36 and eff_rain < 0.06 and snow_rate < 0.05 and wind_abs < 0.48
+	# Sparse calm spring & crisp autumn morning/daytime birdsong (lifted in 晴岚; hushed in 日食)
+	var bird_ok := (season == 0 or season == 2 or weather_id == 25) and dark < 0.36 and eff_rain < 0.06 and snow_rate < 0.05 and wind_abs < 0.48 and not eclipse_hush
 	var bird_scale := 1.15 if weather_id == 25 else (1.0 if season == 0 else 0.68)
 	_targets["bird"] = clampf((1.0 - smoothstep(0.15, 0.36, dark)) * (1.0 - wind_abs * 1.1) * bird_scale, 0.0, 1.0) if bird_ok else 0.0
 
-	# Warm summer daytime cicada shimmer (peaking in 酷暑 heatwaves + subtle glass wind-chime under summer decor)
-	var cicada_ok := season == 1 and dark < 0.38 and eff_rain < 0.08 and wind_abs < 0.62 and temp >= 21.0
+	# Warm summer daytime cicada shimmer (hushed during Solar Eclipse; chimes lifted during Diamond Dust / Sakura Gale)
+	var cicada_ok := season == 1 and dark < 0.38 and eff_rain < 0.08 and wind_abs < 0.62 and temp >= 21.0 and not eclipse_hush
 	var chime_boost := 0.26 if (term_decor == "wind_chime" and wind_abs >= 0.12 and wind_abs <= 0.78 and eff_rain < 0.20) else 0.0
+	if weather_id in [30, 31]:
+		chime_boost = maxf(chime_boost, 0.44)
 	var cicada_lv := (1.0 - smoothstep(0.18, 0.38, dark)) * clampf((temp - 19.0) / 9.0, 0.25, 1.0) if cicada_ok else 0.0
 	if temp >= 30.0 and cicada_ok:
 		cicada_lv = clampf(cicada_lv * 1.22, 0.0, 1.0)
 	_targets["cicada"] = clampf(cicada_lv, 0.0, 1.0)
 	_wind_chime = chime_boost
+	if weather_id == 32:
+		_targets["howl"] = maxf(float(_targets.get("howl", 0.0)), 0.72)
 
 	# Cozy winter/snow night or active brazier / bonfire / New Year's Eve / Christmas / Lantern Night hearth crackle
 	var hearth_lv := 0.0
@@ -359,6 +364,17 @@ func set_conditions(
 			if eff_rain < 0.50:
 				fest_lv = 0.60 if dark >= 0.38 else 0.30
 				_festival_points.assign(["festival_star_chime"])
+	# Multi-year rare weather signature acoustic point accents (procedural chimes, zero external audio)
+	if occ.is_empty():
+		if weather_id == 29 and dark >= 0.35:
+			fest_lv = maxf(fest_lv, 0.66)
+			_festival_points.assign(["festival_star_chime"])
+		elif weather_id == 31:
+			fest_lv = maxf(fest_lv, 0.52)
+			_festival_points.assign(["festival_kagura_bell", "wind_chime"])
+		elif weather_id == 30:
+			fest_lv = maxf(fest_lv, 0.44)
+			_festival_points.assign(["festival_star_chime", "wind_chime"])
 	_targets["festival"] = clampf(fest_lv, 0.0, 1.0)
 
 	_sync_process()

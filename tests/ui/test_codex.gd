@@ -412,11 +412,11 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 	page.show()
 	page.set_motion_enabled(true)
 
-	# 岁时卷（纯净四目左目右鉴：16 天象 · 8 锋面 · 24 节气 4×6 · 12 节庆 = 60 枚）
+	# 岁时卷（纯净五目左目右鉴：16 天象 · 5 稀世 · 8 锋面 · 24 节气 4×6 · 12 节庆 = 65 枚）
 	var AlmanacCatalog = load("res://scripts/models/codex_almanac_catalog.gd")
 	var AlmanacArtHelper = load("res://scripts/views/codex/codex_almanac_art.gd")
 	var entries: Array[Dictionary] = AlmanacCatalog.resolve_entries({})
-	var all_stamps_ok := entries.size() == 60
+	var all_stamps_ok := entries.size() == 65
 	for entry in entries:
 		for collected in [false, true]:
 			entry.collected = collected
@@ -427,7 +427,7 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 			var current_stamp: Texture2D = AlmanacArtHelper.entry_stamp_texture(entry)
 			all_stamps_ok = all_stamps_ok and current_stamp != null and current_stamp.get_size() == Vector2(48, 48)
 	check.call(all_stamps_ok and AlmanacArtHelper.showcase_backdrop_texture("rainbow", 0, true).get_size() == Vector2(224, 98),
-		"codex art: all 60 entries resolve the 48px stamp grid, including current solar terms")
+		"codex art: all 65 entries resolve the 48px stamp grid, including rare weathers and current solar terms")
 	var mock_chronicle := {
 		"phenomena": ["rainbow", "full_moon"],
 		"spells": ["sakura_blizzard"],
@@ -440,13 +440,19 @@ func _test_ui_and_links(tree: SceneTree, check: Callable) -> void:
 	page.open_almanac_chronicle("")
 	await tree.process_frame
 	check.call(page.active_volume == CodexContract.VOLUME_ALMANAC and page.almanac_spread.visible
-		and page.almanac_spread.category_buttons.size() == 4
+		and page.almanac_spread.category_buttons.size() == 5
 		and String(page.almanac_spread.category_buttons["spells"].get_meta("seal_whisper", "")) == "季候天气"
 		and page.almanac_spread.category_active_dots.is_empty()
 		and page.almanac_spread.find_child("JumpCurrentTerm", true, false) == null
 		and page.almanac_spread.phenomena_grid.get_child_count() == 16
-		and page.almanac_spread.tally_label.text == "7 / 60",
-		"codex almanac 9.0: opens cleanly in restrained 4-seal layout with 季候天气 whisper, pure 7 / 60 tally, and no redundant red dots")
+		and page.almanac_spread.tally_label.text == "7 / 65",
+		"codex almanac 9.0: opens cleanly in restrained 5-seal layout with 季候天气 whisper, pure 7 / 65 tally, and no redundant red dots")
+	page.almanac_spread.select_category("rare", false)
+	await tree.process_frame
+	check.call(page.almanac_spread.rare_list.visible and page.almanac_spread.rare_list.get_child_count() == 5,
+		"codex almanac: Rare category displays all 5 multi-year rare weather plaques cleanly")
+	page.almanac_spread.select_category("phenomena", false)
+	await tree.process_frame
 	check.call(_fact(page.almanac_spread.detail_facts, "status") == "当前"
 		and not _fact(page.almanac_spread.detail_facts, "blessing").is_empty()
 		and _fact(page.almanac_spread.detail_facts, "description").is_empty()

@@ -41,8 +41,9 @@ var category_active_dots: Dictionary = {}
 var cat_tally_label: Label
 var gallery_host: VBoxContainer
 
-# 四目容器（亦便于自动化测试直接核验结构）
+# 五目容器（亦便于自动化测试直接核验结构）
 var phenomena_grid: GridContainer
+var rare_list: VBoxContainer
 var spells_list: VBoxContainer
 var terms_rows_box: VBoxContainer
 var occasions_box: VBoxContainer
@@ -179,7 +180,7 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	gallery_host.add_theme_constant_override("separation", 6)
 	left_page.add_child(gallery_host)
 
-	# 四个专属零滚动印谱容器
+	# 五个专属零滚动印谱容器
 	phenomena_grid = GridContainer.new()
 	phenomena_grid.name = "PhenomenaGrid"
 	phenomena_grid.columns = 4
@@ -188,6 +189,14 @@ func build(apply_ink_tab_skin: Callable, focus_ring_fn: Callable, hairline_fn: C
 	phenomena_grid.add_theme_constant_override("h_separation", 8)
 	phenomena_grid.add_theme_constant_override("v_separation", 8)
 	gallery_host.add_child(phenomena_grid)
+
+	rare_list = VBoxContainer.new()
+	rare_list.name = "RareWeatherList"
+	rare_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rare_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rare_list.add_theme_constant_override("separation", 8)
+	rare_list.hide()
+	gallery_host.add_child(rare_list)
 
 	spells_list = VBoxContainer.new()
 	spells_list.name = "SpellsList"
@@ -699,11 +708,13 @@ func _clear_container(box: Control) -> void:
 func _rebuild_left_gallery() -> void:
 	_tile_buttons.clear()
 	phenomena_grid.visible = active_category == AlmanacCatalog.CAT_PHENOMENA
+	rare_list.visible = active_category == AlmanacCatalog.CAT_RARE
 	spells_list.visible = active_category == AlmanacCatalog.CAT_SPELLS
 	terms_rows_box.visible = active_category == AlmanacCatalog.CAT_TERMS
 	occasions_box.visible = active_category == AlmanacCatalog.CAT_OCCASIONS
 
 	_clear_container(phenomena_grid)
+	_clear_container(rare_list)
 	_clear_container(spells_list)
 	_clear_container(terms_rows_box)
 	_clear_container(festivals_grid)
@@ -715,6 +726,11 @@ func _rebuild_left_gallery() -> void:
 				var tile := _build_square_stamp_tile(ent, 48, 86)
 				phenomena_grid.add_child(tile)
 				_tile_buttons[String(ent.key)] = tile
+		AlmanacCatalog.CAT_RARE:
+			for ent in _cat_entries:
+				var plaque := _build_rare_plaque(ent)
+				rare_list.add_child(plaque)
+				_tile_buttons[String(ent.key)] = plaque
 		AlmanacCatalog.CAT_SPELLS:
 			for ent in _cat_entries:
 				var plaque := _build_spell_plaque(ent)
@@ -906,6 +922,85 @@ func _build_term_compact_tile(ent: Dictionary) -> Button:
 	return tile
 
 
+func _build_rare_plaque(ent: Dictionary) -> Button:
+	var ekey := String(ent.key)
+	var lit := bool(ent.get("collected", false)) or bool(ent.get("active", false))
+	var is_active := bool(ent.get("active", false))
+	var accent := Color(String(ent.get("accent_hex", "c89438")))
+
+	var tile := Button.new()
+	tile.name = "RarePlaque_" + String(ent.id)
+	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tile.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tile.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_apply_plate_style(tile, lit, is_active, ekey == active_entry_key)
+	tile.draw.connect(_draw_plate_overlay.bind(tile, ekey, lit, is_active, accent))
+	tile.pressed.connect(func():
+		if active_entry_key == ekey:
+			pulse_active_entry()
+		else:
+			select_entry(ekey, true))
+
+	var hb := HBoxContainer.new()
+	hb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hb.offset_left = 12
+	hb.offset_right = -12
+	hb.alignment = BoxContainer.ALIGNMENT_CENTER
+	hb.add_theme_constant_override("separation", 12)
+	hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tile.add_child(hb)
+
+	var stamp := TextureRect.new()
+	stamp.texture = AlmanacArtHelper.entry_stamp_texture(ent, 48)
+	stamp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	stamp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	stamp.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	stamp.custom_minimum_size = Vector2(48, 48)
+	stamp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stamp.modulate = Color.WHITE if lit else Color(0.86, 0.78, 0.66, 0.62)
+	hb.add_child(stamp)
+
+	var mid := VBoxContainer.new()
+	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mid.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	mid.add_theme_constant_override("separation", 3)
+	mid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hb.add_child(mid)
+
+	var top_r := HBoxContainer.new()
+	top_r.add_theme_constant_override("separation", 8)
+	top_r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mid.add_child(top_r)
+
+	var nm := Label.new()
+	UI.set_copy(nm, String(ent.name))
+	Typography.apply(nm, &"heading" if lit else &"section")
+	nm.add_theme_font_size_override("font_size", 15)
+	nm.add_theme_color_override("font_color", UI.SEAL if is_active else (accent if lit else Color("7e705c")))
+	nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_r.add_child(nm)
+
+	var cadence := Label.new()
+	UI.set_copy(cadence, CopyFormat.meta(String(ent.fact_1_val), String(ent.fact_2_val)))
+	cadence.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	Typography.apply(cadence, &"caption")
+	cadence.add_theme_font_size_override("font_size", 11)
+	cadence.add_theme_color_override("font_color", Color("8a7c68"))
+	cadence.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_r.add_child(cadence)
+
+	var hint_lbl := Label.new()
+	UI.set_copy(hint_lbl, String(ent.lore))
+	hint_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	Typography.apply(hint_lbl, &"caption")
+	hint_lbl.add_theme_font_size_override("font_size", 11)
+	hint_lbl.add_theme_color_override("font_color", Color("665848") if lit else Color("9a8c78"))
+	hint_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mid.add_child(hint_lbl)
+	return tile
+
+
 func _build_spell_plaque(ent: Dictionary) -> Button:
 	var ekey := String(ent.key)
 	var lit := bool(ent.get("collected", false)) or bool(ent.get("active", false))
@@ -1050,7 +1145,7 @@ func _refresh_detail() -> void:
 		var seal_tone := "gold" if is_active else ("seal" if lit else "muted")
 		hanko_seal.set_seal(GameText.codex_ui(status_key), seal_tone)
 	if showcase_btn != null:
-		showcase_btn.visible = lit and category in [AlmanacCatalog.CAT_PHENOMENA, AlmanacCatalog.CAT_SPELLS, AlmanacCatalog.CAT_OCCASIONS]
+		showcase_btn.visible = lit and category in [AlmanacCatalog.CAT_PHENOMENA, AlmanacCatalog.CAT_RARE, AlmanacCatalog.CAT_SPELLS, AlmanacCatalog.CAT_OCCASIONS]
 	if summary_bar != null:
 		var a_items: Array = []
 		var f1 := String(ent.fact_1_val).strip_edges()

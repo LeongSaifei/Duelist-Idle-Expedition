@@ -942,9 +942,9 @@ func _sync_audio_context() -> void:
 		active_occ = camp_dock.active_festival_id if not camp_dock.active_festival_id.is_empty() else camp_dock.active_event_id
 		var w_idx := int(camp_dock.conditions.get("weather", 0))
 		var p_ids: Array = camp_dock.phenomena.get("active_ids", [])
-		if p_ids.has("aurora") or p_ids.has("blood_moon") or p_ids.has("double_rainbow") or p_ids.has("meteors"):
+		if w_idx in [28, 29, 30, 31] or p_ids.has("aurora") or p_ids.has("blood_moon") or p_ids.has("double_rainbow") or p_ids.has("meteors"):
 			weather_mood = "celestial"
-		elif w_idx in [5, 7, 8, 9, 10, 11, 20, 22, 26]:
+		elif w_idx in [5, 7, 8, 9, 10, 11, 20, 22, 26, 32]:
 			weather_mood = "storm"
 		elif w_idx in [4, 6, 14, 16, 17, 24]:
 			weather_mood = "snow_still"
@@ -1159,6 +1159,19 @@ func _replay_codex_almanac_showcase(entry: Dictionary) -> void:
 			"category": GameText.interface("seasonal_slip_toast.category.phenomenon"),
 			"blessing": bl_short,
 			"fx_theme": p_fx,
+			"scene_state": scene_st,
+		})
+	elif cat == "rare":
+		var r_col := Color(String(entry.get("accent_hex", "c89438")))
+		var r_w := int(entry.get("weather_id", 28))
+		var r_min := 22.5 * 60.0 if eid == "meteor_storm" else (13.0 * 60.0 if eid == "solar_eclipse" else (17.2 * 60.0 if eid == "crimson_tempest" else 11.0 * 60.0))
+		var r_fx := "meteors" if eid == "meteor_storm" else ("blossom" if eid == "sakura_gale" else ("snow" if eid == "diamond_dust" else ("rainbow" if eid == "crimson_tempest" else "blood_moon")))
+		var scene_st := _build_showcase_scene_state(day_num, s_idx, r_w, r_min, "", "", "", eid)
+		var stamp_tex := AlmanacArt.rare_stamp_texture(eid, true, stamp_size)
+		show_seasonal_slip(title, subtitle, stamp_tex, r_col, 6.5, {
+			"category": GameText.almanac_ui("codex_almanac_catalog.category_titles_5"),
+			"blessing": bl_short,
+			"fx_theme": r_fx,
 			"scene_state": scene_st,
 		})
 	elif cat == "spells":

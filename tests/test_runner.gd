@@ -1453,7 +1453,7 @@ func _test_achievements() -> void:
 	cache_state.game_seconds = float(CalModel.CYCLE * 359.5)
 	var first_w: int = int(Achievements.evaluate(cache_state).filter(func(r): return String(r.id) == "weather_6")[0].progress)
 	var second_w: int = int(Achievements.evaluate(cache_state).filter(func(r): return String(r.id) == "weather_6")[0].progress)
-	check(first_w == 6 and second_w == 6 and Achievements._weather_count_cache.has(360) and int(Achievements._weather_count_cache[360]) == CalModel.WEATHERS.size(),
+	check(first_w == 6 and second_w == 6 and Achievements._weather_count_cache.has(360) and int(Achievements._weather_count_cache[360]) == CalModel.REGULAR_WEATHER_COUNT,
 		"achievement performance: deterministic weather count cache matches full calendar scan")
 
 	# 秘闻照常发奖，且只发一次。

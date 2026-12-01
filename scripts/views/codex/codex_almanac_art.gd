@@ -56,7 +56,7 @@ static func showcase_backdrop_texture(mood: String, season_idx: int, lit: bool) 
 		return _cache[key]
 
 	var img := Image.create(STAGE_W, STAGE_H, false, Image.FORMAT_RGBA8)
-	var is_night := mood in ["fireflies", "meteors", "blood_moon", "full_moon", "aurora", "tanabata", "summer_matsuri", "mid_autumn", "halloween", "new_years_eve", "lantern_night", "starlight_watch"]
+	var is_night := mood in ["fireflies", "meteors", "meteor_storm", "solar_eclipse", "blood_moon", "full_moon", "aurora", "tanabata", "summer_matsuri", "mid_autumn", "halloween", "new_years_eve", "lantern_night", "starlight_watch"]
 
 	var sky_top := Color("ece4d0")
 	var sky_mid := Color("e4dac2")
@@ -76,6 +76,18 @@ static func showcase_backdrop_texture(mood: String, season_idx: int, lit: bool) 
 				sky_hor = Color("5c3335")
 				hill_far = Color("3a2228")
 				hill_near = Color("26171d")
+			elif mood == "solar_eclipse":
+				sky_top = Color("0d162b")
+				sky_mid = Color("1f2944")
+				sky_hor = Color("5a3b38")
+				hill_far = Color("212a3d")
+				hill_near = Color("151b28")
+			elif mood == "meteor_storm":
+				sky_top = Color("0f1b33")
+				sky_mid = Color("1b2f52")
+				sky_hor = Color("2c4468")
+				hill_far = Color("1e2c42")
+				hill_near = Color("131d2e")
 			elif mood == "halloween":
 				sky_top = Color("1f192d")
 				sky_mid = Color("352745")
@@ -125,9 +137,22 @@ static func showcase_backdrop_texture(mood: String, season_idx: int, lit: bool) 
 				sky_top = Color("8aa8b0")
 				sky_mid = Color("d8cfc0")
 				sky_hor = Color("f6d9b8")
-			elif mood in ["sakura_blizzard", "hanami"]:
-				sky_mid = Color("e6cfd4")
-				sky_hor = Color("f8e9e2")
+			elif mood in ["sakura_blizzard", "sakura_gale", "hanami"]:
+				sky_top = Color("c98da2") if mood == "sakura_gale" else sky_top
+				sky_mid = Color("f0c6d4") if mood == "sakura_gale" else Color("e6cfd4")
+				sky_hor = Color("fde8e8") if mood == "sakura_gale" else Color("f8e9e2")
+			elif mood == "diamond_dust":
+				sky_top = Color("6b92b8")
+				sky_mid = Color("b6d4e8")
+				sky_hor = Color("eef7fc")
+				hill_far = Color("7b96ad")
+				hill_near = Color("d8e8f2")
+			elif mood == "crimson_tempest":
+				sky_top = Color("3a192a")
+				sky_mid = Color("7c2838")
+				sky_hor = Color("ba484c")
+				hill_far = Color("3f1e2c")
+				hill_near = Color("26121c")
 			elif mood in ["bonfire_feast", "autumn_chill"]:
 				sky_hor = Color("ecc9a0")
 			elif mood in ["frost", "winter_blizzard", "snow", "christmas", "rime_freeze"]:
@@ -202,14 +227,44 @@ static func showcase_backdrop_texture(mood: String, season_idx: int, lit: bool) 
 				var hx2 := roundi(180.0 + cos(ang) * 19.5)
 				var hy2 := roundi(26.0 + sin(ang) * 19.5)
 				PixelPainter.blend_pixel(img, hx2, hy2, Color(0.76, 0.88, 0.98, 0.28))
-		elif mood == "meteors":
-			for m_spec in [[42, 16, 14], [164, 14, 18], [148, 28, 10]]:
+		elif mood == "meteors" or mood == "meteor_storm":
+			var streams := [[42, 16, 14], [164, 14, 18], [148, 28, 10]] if mood == "meteors" else [
+				[22, 18, 22], [58, 12, 26], [96, 20, 20], [146, 12, 28], [182, 22, 22], [126, 32, 18], [40, 34, 16]
+			]
+			for m_spec in streams:
 				var mx := int(m_spec[0])
 				var my := int(m_spec[1])
 				var ml := int(m_spec[2])
 				for k in ml:
 					var a := 1.0 - float(k) / float(ml)
-					PixelPainter.blend_pixel(img, mx + k, my - k / 2, Color(1.0, 0.96, 0.82, a * 0.88))
+					var mc := Color(1.0, 0.92, 0.68, a * 0.92) if (mx % 2 == 0) else Color(0.86, 0.95, 1.0, a * 0.88)
+					PixelPainter.blend_pixel(img, mx + k, my - k / 2, mc)
+		elif mood == "solar_eclipse":
+			PixelPainter.blend_disc(img, 182.0, 26.0, 18.0, Color(1.0, 0.78, 0.36, 0.22))
+			PixelPainter.blend_disc(img, 182.0, 26.0, 11.2, Color(1.0, 0.86, 0.48, 0.88))
+			PixelPainter.blend_disc(img, 182.0, 26.0, 8.8, Color("0b1020"))
+			PixelPainter.blend_disc(img, 189.0, 19.5, 2.2, Color("fffbe0"))
+		elif mood == "diamond_dust":
+			for dy in range(4, 62):
+				var pf := 1.0 - absf(float(dy) - 28.0) / 34.0
+				for dx in range(-3, 4):
+					var xf := 1.0 - absf(float(dx)) / 4.0
+					PixelPainter.blend_pixel(img, 182 + dx, dy, Color(1.0, 0.98, 0.90, clampf(pf * xf * 0.62, 0.0, 0.65)))
+			PixelPainter.blend_disc(img, 182.0, 28.0, 5.5, Color("fffef2"))
+			PixelPainter.blend_disc(img, 162.0, 28.0, 3.2, Color(0.92, 0.96, 1.0, 0.65))
+			PixelPainter.blend_disc(img, 202.0, 28.0, 3.2, Color(0.92, 0.96, 1.0, 0.65))
+			for i in 44:
+				var sx := int(PixelPainter.hash_sample(i, 19, 773) * float(STAGE_W - 8)) + 4
+				var sy := int(PixelPainter.hash_sample(i, 37, 773) * 66.0) + 4
+				PixelPainter.blend_pixel(img, sx, sy, Color(0.96, 0.99, 1.0, 0.82))
+		elif mood == "crimson_tempest":
+			var bx := 176
+			for step_i in 40:
+				var by := 6 + step_i
+				bx += (1 if (step_i % 5 == 0) else (-1 if (step_i % 7 == 0) else 0))
+				PixelPainter.blend_pixel(img, bx, by, Color("ffd6e4"))
+				PixelPainter.blend_pixel(img, bx + 1, by, Color(1.0, 0.45, 0.60, 0.75))
+				PixelPainter.blend_pixel(img, bx - 1, by, Color(1.0, 0.45, 0.60, 0.45))
 		elif not is_night:
 			# 柔和云霞霞带（霞雲）
 			var cloud_c := Color(0.99, 0.97, 0.92, 0.32)

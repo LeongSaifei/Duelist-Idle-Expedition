@@ -122,6 +122,11 @@ static func draw_diorama(
 	var is_sun_mist := weather == 25
 	var is_thundersnow := weather == 26
 	var is_sultry := weather == 27
+	var is_solar_eclipse := weather == 28
+	var is_meteor_storm := weather == 29
+	var is_diamond_dust := weather == 30
+	var is_sakura_gale := weather == 31
+	var is_crimson_tempest := weather == 32
 	var is_dust := weather == 21
 	var is_heatwave := weather == 19
 	var is_freezing_rain := weather == 20
@@ -148,6 +153,18 @@ static func draw_diorama(
 	elif is_blizzard or is_thundersnow:
 		top_c = top_c.lerp(Color("3e4d60"), 0.52)
 		bot_c = bot_c.lerp(Color("8e9eaa"), 0.44)
+	elif is_solar_eclipse and dark < 0.65:
+		top_c = Color("0d162c")
+		bot_c = Color("5c3d38")
+	elif is_diamond_dust:
+		top_c = top_c.lerp(Color("6892b8"), 0.45)
+		bot_c = bot_c.lerp(Color("eaf6fc"), 0.65)
+	elif is_sakura_gale:
+		top_c = top_c.lerp(Color("cf8aa0"), 0.52)
+		bot_c = bot_c.lerp(Color("fde6ea"), 0.62)
+	elif is_crimson_tempest:
+		top_c = Color("341626")
+		bot_c = Color("a23842")
 	top_c = top_c.lerp(Color("3f4162"), dusk * 0.85).lerp(Color("151f37"), dark * 0.94)
 	bot_c = bot_c.lerp(Color("df8b50"), dusk * 0.86).lerp(Color("2c4160"), dark * 0.88)
 	# Dynamic phenomena sky washes (afterglow, blood moon, aurora)
@@ -233,24 +250,52 @@ static func draw_diorama(
 			var twinkle := 0.48 + 0.52 * sin(anim_t * 2.1 + st.z)
 			var sx := x0 + floorf((w * st.x) / 2.0) * 2.0
 			canvas.draw_rect(Rect2(sx, y0 + st.y, 2.0, 2.0), Color(0.97, 0.96, 0.88, sa * twinkle))
-		if phen.y > 0.15:
-			var mp := fposmod(anim_t * 0.42, 1.0)
-			if mp < 0.28:
-				var m_t := mp / 0.28
-				var mx0 := x0 + w * 0.78 - m_t * 44.0
-				var my0 := y0 + 6.0 + m_t * 16.0
-				canvas.draw_line(Vector2(mx0, my0), Vector2(mx0 + 10.0, my0 - 4.0), Color(1.0, 0.97, 0.86, (1.0 - m_t) * 0.88), 1.5)
+		if phen.y > 0.15 or is_meteor_storm:
+			var m_count := 4 if is_meteor_storm else 1
+			for mi in m_count:
+				var mp := fposmod(anim_t * (0.42 + float(mi) * 0.11) + float(mi) * 0.27, 1.0)
+				if mp < 0.34:
+					var m_t := mp / 0.34
+					var mx0 := x0 + w * (0.86 - float(mi) * 0.14) - m_t * 48.0
+					var my0 := y0 + 4.0 + float(mi % 3) * 6.0 + m_t * 18.0
+					var mcol := Color(1.0, 0.90, 0.62, (1.0 - m_t) * 0.92) if (mi % 2 == 0) else Color(0.86, 0.95, 1.0, (1.0 - m_t) * 0.88)
+					canvas.draw_line(Vector2(mx0, my0), Vector2(mx0 + 12.0, my0 - 5.0), mcol, 1.5)
 	else:
 		var sx := x0 + floorf((w * 0.44) / 2.0) * 2.0
 		var sy := y0 + 13.0 + dusk * 6.0
 		var sun_c := Color(1.0, 0.96, 0.84).lerp(Color(1.0, 0.72, 0.40), dusk)
 		var sun_a := maxf(0.0, 1.0 - overcast * 0.92)
-		if sun_a > 0.05:
+		if is_solar_eclipse:
+			# Midday Solar Eclipse: black moon disc ringed with golden corona & daytime stars!
+			canvas.draw_circle(Vector2(sx + 2.0, sy + 2.0), 11.0, Color(1.0, 0.80, 0.38, 0.22))
+			canvas.draw_circle(Vector2(sx + 2.0, sy + 2.0), 6.2, Color(1.0, 0.86, 0.48, 0.92))
+			canvas.draw_circle(Vector2(sx + 2.0, sy + 2.0), 4.6, Color("0b1020"))
+			canvas.draw_rect(Rect2(sx + 5.0, sy - 2.0, 2.0, 2.0), Color("fffbe2"))
+			for ec_st in [Vector2(0.26, 7.0), Vector2(0.62, 10.0), Vector2(0.76, 6.0)]:
+				canvas.draw_rect(Rect2(x0 + w * ec_st.x, y0 + ec_st.y, 2.0, 2.0), Color(0.95, 0.96, 1.0, 0.78))
+		elif sun_a > 0.05:
+			if is_diamond_dust:
+				# Towering vertical solar sun-pillar & twin parhelia sundogs
+				canvas.draw_rect(Rect2(sx + 1.0, y0 + 2.0, 2.0, h * 0.62), Color(0.96, 0.99, 1.0, 0.42))
+				canvas.draw_rect(Rect2(sx - 12.0, sy + 1.0, 2.0, 2.0), Color(0.94, 0.98, 1.0, 0.70))
+				canvas.draw_rect(Rect2(sx + 14.0, sy + 1.0, 2.0, 2.0), Color(0.94, 0.98, 1.0, 0.70))
 			canvas.draw_circle(Vector2(sx + 2.0, sy + 2.0), 12.0, Color(sun_c.r, sun_c.g, sun_c.b, 0.12 * sun_a))
 			canvas.draw_circle(Vector2(sx + 2.0, sy + 2.0), 6.5, Color(sun_c.r, sun_c.g, sun_c.b, 0.24 * sun_a))
 			canvas.draw_rect(Rect2(sx, sy, 4.0, 4.0), Color(sun_c.r, sun_c.g, sun_c.b, 0.90 * sun_a))
 			if phen_ext.y > 0.15:
 				canvas.draw_arc(Vector2(sx + 2.0, sy + 2.0), 11.0, 0.0, TAU, 16, Color(1.0, 0.95, 0.82, 0.26 * clampf(phen_ext.y, 0.0, 1.0)), 1.0)
+	if is_sakura_gale:
+		for pi in 14:
+			var px := x0 + fposmod(float(pi) * 29.0 + anim_t * (28.0 + float(pi % 3) * 8.0), w)
+			var py := y0 + fposmod(float(pi) * 11.0 + anim_t * (14.0 + float(pi % 2) * 6.0), h - 6.0)
+			var pc := Color("ffd2e0") if (pi % 2 == 0) else Color("eb7e9c")
+			canvas.draw_rect(Rect2(floorf(px / 2.0) * 2.0, floorf(py / 2.0) * 2.0, 2.0, 2.0), pc)
+	elif is_diamond_dust:
+		for di in 12:
+			var dx := x0 + fposmod(float(di) * 31.0 + sin(anim_t + float(di)) * 4.0, w - 4.0) + 2.0
+			var dy := y0 + fposmod(float(di) * 9.0 + anim_t * 3.0, h - 10.0) + 2.0
+			var tw := 0.35 + 0.65 * pow(0.5 + 0.5 * sin(anim_t * 4.5 + float(di) * 2.1), 2.0)
+			canvas.draw_rect(Rect2(floorf(dx / 2.0) * 2.0, floorf(dy / 2.0) * 2.0, 2.0, 2.0), Color(0.95, 0.99, 1.0, tw * 0.88))
 
 	# Slow drifting ukiyo-e cloud wisps
 	var cloud_col := bot_c.lerp(Color("f7f0e2"), 0.48).darkened(dark * 0.58)

@@ -161,6 +161,21 @@ static var WEATHERS := [
 	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_26"), "sky": Vector3(0.20,0,0.72), "storm": Vector3.ZERO, "odds": Vector4i(7,0,7,0), "regime": 0, "warmth_amp": 1.4, "cool_offset": 0.2, "warm_mist": 1.0},
 	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_27"), "sky": Vector3(1.0,-2.1,0.62), "storm": Vector3(0.52,0,0.88), "odds": Vector4i(0,0,0,4), "regime": 3, "warmth_amp": -1.9, "cool_offset": -3.8, "frost": 0.75, "rime": 0.40},
 	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_28"), "sky": Vector3(0.88,0,0.36), "storm": Vector3(0.46,0,0.28), "odds": Vector4i(0,7,2,0), "regime": 1, "warmth_amp": 1.8, "cool_offset": 2.2, "sultry": 1.0, "wind_cap": 0.10},
+	# 多年跨度稀世奇观天气（ID 28..32，odds=0 不稀释四季常规权重，由 rare_weather_at 跨年精准排程）
+	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_29"), "sky": Vector3(0.08,0,0.04), "storm": Vector3.ZERO, "odds": Vector4i(0,0,0,0), "regime": 0, "warmth_amp": -1.2, "cool_offset": -3.5, "rare_kind": 1},
+	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_30"), "sky": Vector3(0.04,0,0.0), "storm": Vector3.ZERO, "odds": Vector4i(0,0,0,0), "regime": 0, "warmth_amp": 0.9, "cool_offset": -0.8, "rare_kind": 2},
+	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_31"), "sky": Vector3(0.08,0,0.22), "storm": Vector3.ZERO, "odds": Vector4i(0,0,0,0), "regime": 0, "warmth_amp": 0.3, "cool_offset": -5.5, "frost": 1.0, "rime": 0.85, "rare_kind": 3},
+	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_32"), "sky": Vector3(0.18,0,0.26), "storm": Vector3.ZERO, "odds": Vector4i(0,0,0,0), "regime": 0, "warmth_amp": 1.4, "cool_offset": 0.6, "wind_floor": 0.62, "warm_mist": 0.55, "rare_kind": 4},
+	{"name": GameText.almanac_ui("camp_calendar_model.weathers.name_33"), "sky": Vector3(1.0,2.55,0.52), "storm": Vector3(0.86,0,1.0), "odds": Vector4i(0,0,0,0), "regime": 3, "warmth_amp": -1.6, "cool_offset": -2.2, "wind_floor": 0.72, "rare_kind": 5},
+]
+const REGULAR_WEATHER_COUNT := 28
+const RARE_WEATHER_IDS := [28, 29, 30, 31, 32]
+const RARE_WEATHER_SPECS := [
+	{"id": 28, "key": "solar_eclipse", "rare_kind": 1, "every_years": 3, "first_year": 3, "season": 1, "day": 1, "color": "c89438"},
+	{"id": 29, "key": "meteor_storm", "rare_kind": 2, "every_years": 2, "first_year": 2, "season": 2, "day": 1, "color": "5279b8"},
+	{"id": 30, "key": "diamond_dust", "rare_kind": 3, "every_years": 3, "first_year": 3, "season": 3, "day": 27, "color": "7db2d4"},
+	{"id": 31, "key": "sakura_gale", "rare_kind": 4, "every_years": 4, "first_year": 4, "season": 0, "day": 16, "color": "d46c86"},
+	{"id": 32, "key": "crimson_tempest", "rare_kind": 5, "every_years": 5, "first_year": 5, "season": 1, "day": 29, "color": "b83a44"},
 ]
 # Seasonal midpoint lows near 04:00 and highs near 16:00, in degrees Celsius.
 const TEMPERATURE_RANGE := [Vector2(3, 19), Vector2(18, 32), Vector2(-2, 16), Vector2(-10, 6)]
@@ -197,10 +212,122 @@ static func context_of(model: Variant) -> Dictionary:
 	return {}
 
 
+static func is_rare_weather(weather_idx: int) -> bool:
+	return weather_idx in RARE_WEATHER_IDS
+
+
+static func rare_weather_spec(weather_idx: int) -> Dictionary:
+	for sp: Dictionary in RARE_WEATHER_SPECS:
+		if int(sp.id) == weather_idx:
+			var out := sp.duplicate(true)
+			out["name"] = String(WEATHERS[weather_idx].name)
+			return out
+	return {}
+
+
+static func rare_weather_by_key(key: String) -> Dictionary:
+	for sp: Dictionary in RARE_WEATHER_SPECS:
+		if String(sp.key) == key:
+			var wid := int(sp.id)
+			var out := sp.duplicate(true)
+			out["name"] = String(WEATHERS[wid].name)
+			return out
+	return {}
+
+
+## 多年跨度稀世奇观天气确定性排程（第 1 年零触发，第 2～5 年起按 2～5 年周期落位，与所有节庆/锋面/特殊事件/常规极光 0 冲突）。
+static func rare_weather_at(day_num: int, season_override_idx := -1) -> int:
+	var safe_day := maxi(1, day_num)
+	var d := date_dict(safe_day)
+	var year := int(d.year)
+	var s := clampi(season_override_idx, 0, SEASONS_PER_YEAR - 1) if season_override_idx >= 0 else int(d.season)
+	var dom := int(d.day)
+	for sp: Dictionary in RARE_WEATHER_SPECS:
+		var first_y := int(sp.first_year)
+		var every_y := int(sp.every_years)
+		if year >= first_y and (year - first_y) % every_y == 0 and s == int(sp.season) and dom == int(sp.day):
+			return int(sp.id)
+	return -1
+
+
+static func rare_weather_vector_at(weather_idx: int, minute: float, _sun: Dictionary, dark: float) -> Vector4:
+	var w := clampi(weather_idx, 0, WEATHERS.size() - 1)
+	var rk := float(WEATHERS[w].get("rare_kind", 0))
+	if rk <= 0.0:
+		return Vector4.ZERO
+	var m := fposmod(minute, 1440.0)
+	match int(rk):
+		1:
+			# 日食：白昼 09:30–16:30 渐入渐出，11:30–14:30 食甚（中心 13:00）
+			var dist := absf(m - 780.0)
+			var partial := 1.0 - smoothstep(130.0, 230.0, dist)
+			var totality := 1.0 - smoothstep(45.0, 125.0, dist)
+			var day_mask := 1.0 - smoothstep(0.55, 0.80, dark)
+			var intensity := clampf(partial * day_mask, 0.0, 1.0)
+			var phase := clampf(totality * day_mask, 0.0, 1.0)
+			var baily := clampf(sin(clampf(partial - totality * 0.45, 0.0, 1.0) * PI), 0.0, 1.0)
+			return Vector4(1.0, intensity, phase, baily)
+		2:
+			# 流星雨：暮色至深夜高密度星瀑，晴昼保留清朗天宇
+			var night_pow := clampf(smoothstep(0.28, 0.66, dark), 0.0, 1.0)
+			return Vector4(2.0, night_pow, night_pow, 0.85 * night_pow)
+		3:
+			# 钻石尘：全日极寒悬浮细冰晶，白昼高光日柱 + 夜间清冷月柱
+			var sun_pillar := clampf(1.0 - dark * 0.72, 0.22, 1.0)
+			return Vector4(3.0, 1.0, sun_pillar, 0.92)
+		4:
+			# 花吹雪：全日盛春绯云旋樱花瀑，白昼最明媚、夜间柔光飘瓣
+			var bloom_glow := clampf(1.0 - dark * 0.42, 0.48, 1.0)
+			return Vector4(4.0, 1.0, bloom_glow, 0.95)
+		5:
+			# 赤霞雷暴：全天赤紫超级雷云，16:30–18:30 暮间开隙必挂双虹
+			var break_win := smoothstep(970.0, 1020.0, m) * (1.0 - smoothstep(1090.0, 1140.0, m))
+			return Vector4(5.0, 1.0, break_win, 1.0 - break_win * 0.45)
+	return Vector4.ZERO
+
+
+static func next_rare_weather_after(day_num: int, max_days := 720) -> Dictionary:
+	var start := maxi(1, day_num)
+	for offset in range(0, maxi(1, max_days) + 1):
+		var d_n := start + offset
+		var rw := rare_weather_at(d_n)
+		if rw >= 0:
+			var sp := rare_weather_spec(rw)
+			var dd := date_dict(d_n)
+			sp["day_num"] = d_n
+			sp["days_away"] = offset
+			sp["year"] = int(dd.year)
+			sp["season_name"] = String(SEASONS[int(dd.season)])
+			sp["date"] = format_short_date(d_n)
+			return sp
+	return {}
+
+
+static func rare_weathers_in_year(year_num: int) -> Array[Dictionary]:
+	var y := maxi(1, year_num)
+	var out: Array[Dictionary] = []
+	for sp: Dictionary in RARE_WEATHER_SPECS:
+		var first_y := int(sp.first_year)
+		var every_y := int(sp.every_years)
+		if y >= first_y and (y - first_y) % every_y == 0:
+			var wid := int(sp.id)
+			var s_idx := int(sp.season)
+			var dom := int(sp.day)
+			var d_n := (y - 1) * DAYS_PER_YEAR + s_idx * DAYS_PER_SEASON + dom
+			var item := rare_weather_spec(wid)
+			item["day_num"] = d_n
+			item["year"] = y
+			item["season_name"] = String(SEASONS[s_idx])
+			item["date"] = format_short_date(d_n)
+			out.append(item)
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.day_num) < int(b.day_num))
+	return out
+
+
 static func weather_category_for(weather_idx: int) -> String:
-	if weather_idx in [2, 5, 6, 7, 9, 15, 23]:
+	if weather_idx in [2, 5, 6, 7, 9, 15, 23, 32]:
 		return "rain"
-	if weather_idx in [3, 4, 8, 11, 13, 14, 16, 17, 20, 22, 24, 26]:
+	if weather_idx in [3, 4, 8, 11, 13, 14, 16, 17, 20, 22, 24, 26, 30]:
 		return "snow"
 	return "sunny"
 
@@ -209,7 +336,7 @@ static func is_quench_weather(ctx: Dictionary) -> bool:
 	if ctx.is_empty():
 		return false
 	var w := int(ctx.get("weather", 0))
-	if w in [2, 3, 4, 5, 6, 7, 8, 9, 11, 14, 15, 16, 17, 19, 20, 22, 23, 24, 26, 27]:
+	if w in [2, 3, 4, 5, 6, 7, 8, 9, 11, 14, 15, 16, 17, 19, 20, 22, 23, 24, 26, 27, 28, 30, 32]:
 		return true
 	var intra: Dictionary = ctx.get("intraday", {}) if ctx.get("intraday") is Dictionary else {}
 	if w == 1 and float(intra.get("shower_strength", 0.0)) >= 0.20:
@@ -233,25 +360,25 @@ static func weather_resonance_matched(ctx: Dictionary, resonance: String) -> boo
 	var intra: Dictionary = ctx.get("intraday", {}) if ctx.get("intraday") is Dictionary else (phen.get("intraday", {}) if phen is Dictionary and phen.get("intraday") is Dictionary else {})
 	match resonance:
 		"rain":
-			return w in [2, 5, 6, 7, 9, 15, 20, 23] or (w == 1 and float(intra.get("shower_strength", 0.0)) >= 0.20) or (sp == "plum_rain" and w != 0)
+			return w in [2, 5, 6, 7, 9, 15, 20, 23, 32] or (w == 1 and float(intra.get("shower_strength", 0.0)) >= 0.20) or (sp == "plum_rain" and w != 0)
 		"night_celestial":
 			var day_n := maxi(1, int(ctx.get("day", 1)))
-			return bool(ctx.get("is_night", false)) or int(ctx.get("moon_phase_id", 0)) == 4 or is_blood_moon_day(day_n) or is_aurora_day(day_n) or w == 26 or active_ids.has("meteors") or active_ids.has("blood_moon") or active_ids.has("fireflies") or active_ids.has("aurora")
+			return bool(ctx.get("is_night", false)) or int(ctx.get("moon_phase_id", 0)) == 4 or is_blood_moon_day(day_n) or is_aurora_day(day_n) or w in [26, 28, 29] or active_ids.has("meteors") or active_ids.has("blood_moon") or active_ids.has("fireflies") or active_ids.has("aurora") or active_ids.has("solar_eclipse") or active_ids.has("meteor_storm")
 		"sunny_rainbow":
-			return w in [0, 15, 18, 19, 25] or active_ids.has("rainbow") or active_ids.has("sunshower")
+			return w in [0, 15, 18, 19, 25, 31] or active_ids.has("rainbow") or active_ids.has("sunshower") or active_ids.has("sakura_gale")
 		"snow_frost":
-			return w in [3, 4, 8, 11, 13, 14, 16, 17, 20, 22, 24, 26] or float(intra.get("frost_now", 0.0)) >= 0.35 or (sp == "cold_snap" and w != 0)
+			return w in [3, 4, 8, 11, 13, 14, 16, 17, 20, 22, 24, 26, 30] or float(intra.get("frost_now", 0.0)) >= 0.35 or (sp == "cold_snap" and w != 0)
 	return false
 
 
-## 远征天时战利（纯正向）：雨/雪/风霜/夜战/锋面季候/祈晴祈雨/满月与赤月给予额外金币与木材加成；常规晴昼保持 0。
+## 远征天时战利（纯正向）：雨/雪/风霜/夜战/锋面季候/祈晴祈雨/满月与赤月/多年稀世天气给予额外金币与木材加成；常规晴昼保持 0。
 static func expedition_weather_bonus(ctx: Dictionary) -> Dictionary:
 	if ctx.is_empty():
 		return {"active": false, "gold_pct": 0.0, "wood_pct": 0.0}
 	var w_idx := int(ctx.get("weather", 0))
 	var day_n := maxi(1, int(ctx.get("day", 1)))
 	var has_weather_bonus := (
-		w_idx in [2, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27]
+		w_idx in [2, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]
 		or bool(ctx.get("is_night", false))
 		or not String(ctx.get("spell_id", "")).is_empty()
 		or bool(ctx.get("prayer_active", false))
@@ -262,10 +389,11 @@ static func expedition_weather_bonus(ctx: Dictionary) -> Dictionary:
 	if not has_weather_bonus:
 		return {"active": false, "gold_pct": 0.0, "wood_pct": 0.0}
 	var clim_bl: Dictionary = ctx.get("blessing", {})
-	var g_pct := clampf(float(clim_bl.get("gold_mult", 1.0)) - 1.0, 0.0, 0.25) * 0.6
-	var w_pct := clampf(float(clim_bl.get("wood_mult", 1.0)) - 1.0, 0.0, 0.25) * 0.6
+	var cap := 0.35 if is_rare_weather(w_idx) else 0.25
+	var g_pct := clampf(float(clim_bl.get("gold_mult", 1.0)) - 1.0, 0.0, cap) * 0.6
+	var w_pct := clampf(float(clim_bl.get("wood_mult", 1.0)) - 1.0, 0.0, cap) * 0.6
 	if g_pct < 0.001 and w_pct < 0.001:
-		g_pct = 0.06
+		g_pct = 0.12 if is_rare_weather(w_idx) else 0.06
 	return {"active": true, "gold_pct": g_pct, "wood_pct": w_pct}
 
 
@@ -277,6 +405,7 @@ static func vista_atmosphere(weather_idx: int, intraday: Dictionary = {}) -> Dic
 	var storm_v: Vector3 = w_spec.get("storm", Vector3.ZERO) if w_spec.get("storm") is Vector3 else Vector3.ZERO
 	var sky_v: Vector3 = w_spec.get("sky", Vector3.ZERO) if w_spec.get("sky") is Vector3 else Vector3.ZERO
 	var sh_rate := float(intraday.get("shower_strength", 0.0)) if w == 1 else 0.0
+	var r_spec := rare_weather_spec(w)
 	return {
 		"rain": maxf(rates.x, sh_rate * 0.55),
 		"snow": rates.y,
@@ -290,6 +419,8 @@ static func vista_atmosphere(weather_idx: int, intraday: Dictionary = {}) -> Dic
 		"rime_glaze": float(w_spec.get("rime", 0.0)),
 		"wind_floor": float(w_spec.get("wind_floor", 0.0)),
 		"wind_cap": float(w_spec.get("wind_cap", 1.0)),
+		"rare_kind": int(w_spec.get("rare_kind", 0)),
+		"rare_key": String(r_spec.get("key", "")),
 	}
 
 
@@ -973,8 +1104,15 @@ static func phenomena_at(day_num: int, season: int, weather: int, minute: float,
 			elif float(moon.illumination) >= 0.35 and dark >= 0.52:
 				halo = clampf(0.82 * smoothstep(0.52, 0.80, dark) * smoothstep(0.32, 0.65, float(moon.illumination)), 0.0, 1.0)
 
-	# 7. 双虹（霓）：强彩虹外侧浮现反色淡彩副虹（静默奇观）
+	# 7. 双虹（霓）：强彩虹外侧浮现反色淡彩副虹（静默奇观）；赤霞雷暴暮间开隙必挂巨幅双虹
+	if w == 29 and dark >= 0.35:
+		meteors = maxf(meteors, clampf(smoothstep(0.35, 0.65, dark), 0.0, 1.0))
+	if w == 32 and m >= 985.0 and m <= 1125.0:
+		var break_r := smoothstep(985.0, 1020.0, m) * (1.0 - smoothstep(1090.0, 1125.0, m))
+		rainbow = maxf(rainbow, break_r)
 	var double_rainbow := clampf(smoothstep(0.48, 0.90, rainbow) * 0.88, 0.0, 1.0)
+	if w == 32 and m >= 985.0 and m <= 1125.0:
+		double_rainbow = maxf(double_rainbow, rainbow)
 
 	# 8. 寒夜极光：隆冬极罕见澄澈寒夜，天际青绿紫微光流帘（接入居中立绘）
 	var aurora := 0.0
@@ -982,6 +1120,10 @@ static func phenomena_at(day_num: int, season: int, weather: int, minute: float,
 		aurora = clampf(smoothstep(0.48, 0.80, dark), 0.0, 1.0)
 
 	var w_spec: Dictionary = WEATHERS[w]
+	var rare_spec := rare_weather_spec(w)
+	var rare_key := String(rare_spec.get("key", ""))
+	var rare_kind := int(w_spec.get("rare_kind", 0))
+	var rare_vec := rare_weather_vector_at(w, m, sun, dark)
 	var s_prog := season_progress_at(safe_day, m)
 	var heat_haze := clampf(
 		float(w_spec.get("heat_haze", 0.0)) * (1.0 - smoothstep(0.28, 0.58, dark))
@@ -997,6 +1139,8 @@ static func phenomena_at(day_num: int, season: int, weather: int, minute: float,
 	var micro_z := -warm_mist if warm_mist > 0.01 else dust_haze
 
 	var active_ids: Array[String] = []
+	if not rare_key.is_empty():
+		active_ids.append(rare_key)
 	if rainbow >= 0.18:
 		active_ids.append("rainbow")
 	if fireflies >= 0.20:
@@ -1017,13 +1161,13 @@ static func phenomena_at(day_num: int, season: int, weather: int, minute: float,
 		active_ids.append("full_moon")
 	if w in [4, 11, 22, 24, 26]:
 		active_ids.append("first_snow")
-	if w in [5, 10, 26]:
+	if w in [5, 10, 26, 32]:
 		active_ids.append("thunderstorm")
 	if w in [3, 23, 25] or float(intra.mist_boost) >= 0.18:
 		active_ids.append("morning_mist")
 	if w == 13:
 		active_ids.append("dense_fog")
-	if w in [14, 17] or float(intra.frost_now) >= 0.45:
+	if w in [14, 17, 30] or float(intra.frost_now) >= 0.45:
 		active_ids.append("hoarfrost")
 	if w == 15:
 		active_ids.append("sunshower")
@@ -1032,7 +1176,17 @@ static func phenomena_at(day_num: int, season: int, weather: int, minute: float,
 
 	# 简短天象提示（供历书展示当日最值得期待的天象）
 	var highlight_tag := ""
-	if is_blood_moon_day(safe_day) and (w in [0, 1, 3, 14, 17, 18, 19, 25]):
+	if w == 28:
+		highlight_tag = GameText.camp_ui("camp_calendar_model.phenomena_at.highlight_tag_21")
+	elif w == 29:
+		highlight_tag = GameText.camp_ui("camp_calendar_model.phenomena_at.highlight_tag_22")
+	elif w == 30:
+		highlight_tag = GameText.camp_ui("camp_calendar_model.phenomena_at.highlight_tag_23")
+	elif w == 31:
+		highlight_tag = GameText.camp_ui("camp_calendar_model.phenomena_at.highlight_tag_24")
+	elif w == 32:
+		highlight_tag = GameText.camp_ui("camp_calendar_model.phenomena_at.highlight_tag_25")
+	elif is_blood_moon_day(safe_day) and (w in [0, 1, 3, 14, 17, 18, 19, 25]):
 		highlight_tag = GameText.camp_ui("camp_calendar_model.phenomena_at.highlight_tag")
 	elif s == 3 and is_aurora_day(safe_day) and (w in [0, 14, 17, 18]):
 		highlight_tag = GameText.camp_ui("camp_calendar_model.phenomena_at.highlight_tag_9")
@@ -1095,6 +1249,9 @@ static func phenomena_at(day_num: int, season: int, weather: int, minute: float,
 		"vector": Vector4(rainbow, meteors, blood_moon, fireflies),
 		"ext_vector": Vector4(afterglow, halo, double_rainbow, aurora),
 		"microclimate_vector": Vector4(s_prog, micro_y, micro_z, rime_glaze),
+		"rare_vector": rare_vec,
+		"rare_kind": rare_kind,
+		"rare_key": rare_key,
 		"active_ids": active_ids,
 		"highlight_tag": highlight_tag,
 		"intraday": intra,
@@ -1273,6 +1430,8 @@ static func camp_special_event_at(day_num: int, season_override_idx := -1, weath
 	var s := clampi(season_override_idx, 0, SEASONS_PER_YEAR - 1) if season_override_idx >= 0 else int(d.season)
 	if not camp_festival_at(safe_day, s).is_empty():
 		return {}
+	if rare_weather_at(safe_day, s) >= 0 or is_rare_weather(weather):
+		return {}
 	var block := (safe_day - 1) / DAYS_PER_SEASON
 	var dom := int(d.day)
 	# Two deterministic non-festival windows per 30-day season: early (days 5..12) and late (days 18..26).
@@ -1329,7 +1488,43 @@ static func climate_blessing_at(day_num: int, season: int, weather: int, _minute
 		"gold_mult": 1.0, "wood_mult": 1.0, "metal_mult": 1.0, "material_mult": 1.0,
 		"recruit_discount": 0.0,
 	}
-	if is_blood_moon_day(safe_day) and (w in [0, 1, 3, 14, 17, 18, 19, 25]):
+	if w == 28:
+		base = {
+			"id": "solar_eclipse_blessing",
+			"title": GameText.camp_ui("camp_calendar_model.climate_blessing_at.title_25"),
+			"short": GameText.camp_ui("camp_calendar_model.climate_blessing_at.short_25"),
+			"gold_mult": 1.20, "wood_mult": 1.0, "metal_mult": 1.40, "material_mult": 1.25,
+		}
+	elif w == 29:
+		base = {
+			"id": "meteor_storm_blessing",
+			"title": GameText.camp_ui("camp_calendar_model.climate_blessing_at.title_26"),
+			"short": GameText.camp_ui("camp_calendar_model.climate_blessing_at.short_26"),
+			"gold_mult": 1.25, "wood_mult": 1.25, "metal_mult": 1.25, "material_mult": 1.25,
+		}
+	elif w == 30:
+		base = {
+			"id": "diamond_dust_blessing",
+			"title": GameText.camp_ui("camp_calendar_model.climate_blessing_at.title_27"),
+			"short": GameText.camp_ui("camp_calendar_model.climate_blessing_at.short_27"),
+			"gold_mult": 1.0, "wood_mult": 1.0, "metal_mult": 1.35, "material_mult": 1.30,
+		}
+	elif w == 31:
+		base = {
+			"id": "sakura_gale_blessing",
+			"title": GameText.camp_ui("camp_calendar_model.climate_blessing_at.title_28"),
+			"short": GameText.camp_ui("camp_calendar_model.climate_blessing_at.short_28"),
+			"gold_mult": 1.35, "wood_mult": 1.30, "metal_mult": 1.0, "material_mult": 1.0,
+			"recruit_discount": 0.15,
+		}
+	elif w == 32:
+		base = {
+			"id": "crimson_tempest_blessing",
+			"title": GameText.camp_ui("camp_calendar_model.climate_blessing_at.title_29"),
+			"short": GameText.camp_ui("camp_calendar_model.climate_blessing_at.short_29"),
+			"gold_mult": 1.0, "wood_mult": 1.0, "metal_mult": 1.50, "material_mult": 1.35,
+		}
+	elif is_blood_moon_day(safe_day) and (w in [0, 1, 3, 14, 17, 18, 19, 25]):
 		base = {
 			"id": "blood_moon_blessing",
 			"title": GameText.camp_ui("camp_calendar_model.climate_blessing_at.title"),
@@ -1692,6 +1887,8 @@ func restore_weather_prayer(raw: Variant) -> void:
 
 
 func prayer_applied_weather(day_num: int, natural_weather: int, season: int) -> int:
+	if is_rare_weather(natural_weather):
+		return natural_weather
 	if prayer_mode.is_empty() or day_num != prayer_target_day:
 		return natural_weather
 	if prayer_mode == "sunny":
@@ -1727,6 +1924,11 @@ static func _season_weather_block(block_idx: int, season: int, depth := 0) -> Pa
 	rng.seed = hash(Vector3i(block_idx, season, 9277))
 	for i in DAYS_PER_SEASON:
 		var day_num := block_idx * DAYS_PER_SEASON + i + 1
+		var rare_w := rare_weather_at(day_num, season)
+		if rare_w >= 0:
+			seq[i] = rare_w
+			prev_weather = rare_w
+			continue
 		var spell := synoptic_spell_at(day_num, season)
 		if not spell.is_empty():
 			seq[i] = int(spell.spell_weather)
@@ -1803,6 +2005,7 @@ func conditions(day: int, apply_overrides := true, effective_origin: Variant = n
 	var occ_id := String(fest.get("id", ev.get("id", "")))
 	var occ_name := String(fest.get("name", ev.get("name", "")))
 	var occ_kind := "festival" if not fest.is_empty() else ("event" if not ev.is_empty() else "")
+	var rare_sp := rare_weather_spec(weather)
 	return {
 		"day": safe_day,
 		"blessing": climate_blessing_at(safe_day, season, weather, 720.0, str(fest.get("id", "")), str(ev.get("id", ""))),
@@ -1815,6 +2018,9 @@ func conditions(day: int, apply_overrides := true, effective_origin: Variant = n
 		"season": season,
 		"weather": weather,
 		"weather_name": String(WEATHERS[weather].name),
+		"is_rare_weather": not rare_sp.is_empty(),
+		"rare_weather_key": String(rare_sp.get("key", "")),
+		"rare_weather_every_years": int(rare_sp.get("every_years", 0)),
 		"solar_term": int(term.index),
 		"solar_term_name": String(term.name),
 		"solar_term_day": int(term.term_day),
@@ -1924,7 +2130,7 @@ static func night_schedule_vec4(minute: float, building_stagger := 0.5, sunrise_
 static func is_severe_weather(weather_id: int, rain_rate: float, snow_rate: float, storm: Vector3, wind_strength: float) -> bool:
 	if absf(wind_strength) >= 0.75:
 		return true
-	if weather_id in [5, 6, 8, 9, 11, 20, 22, 26]:
+	if weather_id in [5, 6, 8, 9, 11, 20, 22, 26, 32]:
 		return true
 	if rain_rate >= 1.85 or snow_rate >= 1.65:
 		return true

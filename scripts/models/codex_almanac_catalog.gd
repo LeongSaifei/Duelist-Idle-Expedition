@@ -11,19 +11,22 @@ const Calendar = preload("res://scripts/views/camp/camp_calendar.gd")
 const CodexContract = preload("res://scripts/contracts/codex_contract.gd")
 
 const CAT_PHENOMENA := "phenomena"
+const CAT_RARE := "rare"
 const CAT_SPELLS := "spells"
 const CAT_TERMS := "terms"
 const CAT_OCCASIONS := "occasions"
 
-const CATEGORY_ORDER := [CAT_PHENOMENA, CAT_SPELLS, CAT_TERMS, CAT_OCCASIONS]
+const CATEGORY_ORDER := [CAT_PHENOMENA, CAT_RARE, CAT_SPELLS, CAT_TERMS, CAT_OCCASIONS]
 static var CATEGORY_LABELS := {
 	CAT_PHENOMENA: GameText.almanac_ui("codex_almanac_catalog.category_labels"),
+	CAT_RARE: GameText.almanac_ui("codex_almanac_catalog.category_labels_5"),
 	CAT_SPELLS: GameText.almanac_ui("codex_almanac_catalog.category_labels_2"),
 	CAT_TERMS: GameText.almanac_ui("codex_almanac_catalog.category_labels_3"),
 	CAT_OCCASIONS: GameText.almanac_ui("codex_almanac_catalog.category_labels_4"),
 }
 static var CATEGORY_TITLES := {
 	CAT_PHENOMENA: GameText.almanac_ui("codex_almanac_catalog.category_titles"),
+	CAT_RARE: GameText.almanac_ui("codex_almanac_catalog.category_titles_5"),
 	CAT_SPELLS: GameText.almanac_ui("codex_almanac_catalog.category_titles_2"),
 	CAT_TERMS: GameText.almanac_ui("codex_almanac_catalog.category_titles_3"),
 	CAT_OCCASIONS: GameText.almanac_ui("codex_almanac_catalog.category_titles_4"),
@@ -130,6 +133,36 @@ static var PHENOMENA_META := {
 		"trigger": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.aurora.trigger"),
 		"blessing_title": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.aurora.blessing_title"), "blessing_short": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.aurora.blessing_short"),
 		"mood": "aurora",
+	},
+	"solar_eclipse": {
+		"season_idx": 1, "season_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.solar_eclipse.season_text"), "window_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.solar_eclipse.window_text"),
+		"trigger": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.solar_eclipse.trigger"),
+		"blessing_title": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.solar_eclipse.blessing_title"), "blessing_short": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.solar_eclipse.blessing_short"),
+		"mood": "solar_eclipse", "rare": true, "weather_id": 28, "every_years": 3, "accent_hex": "c89438",
+	},
+	"meteor_storm": {
+		"season_idx": 2, "season_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.meteor_storm.season_text"), "window_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.meteor_storm.window_text"),
+		"trigger": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.meteor_storm.trigger"),
+		"blessing_title": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.meteor_storm.blessing_title"), "blessing_short": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.meteor_storm.blessing_short"),
+		"mood": "meteor_storm", "rare": true, "weather_id": 29, "every_years": 2, "accent_hex": "5279b8",
+	},
+	"diamond_dust": {
+		"season_idx": 3, "season_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.diamond_dust.season_text"), "window_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.diamond_dust.window_text"),
+		"trigger": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.diamond_dust.trigger"),
+		"blessing_title": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.diamond_dust.blessing_title"), "blessing_short": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.diamond_dust.blessing_short"),
+		"mood": "diamond_dust", "rare": true, "weather_id": 30, "every_years": 3, "accent_hex": "7db2d4",
+	},
+	"sakura_gale": {
+		"season_idx": 0, "season_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.sakura_gale.season_text"), "window_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.sakura_gale.window_text"),
+		"trigger": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.sakura_gale.trigger"),
+		"blessing_title": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.sakura_gale.blessing_title"), "blessing_short": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.sakura_gale.blessing_short"),
+		"mood": "sakura_gale", "rare": true, "weather_id": 31, "every_years": 4, "accent_hex": "d46c86",
+	},
+	"crimson_tempest": {
+		"season_idx": 1, "season_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.crimson_tempest.season_text"), "window_text": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.crimson_tempest.window_text"),
+		"trigger": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.crimson_tempest.trigger"),
+		"blessing_title": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.crimson_tempest.blessing_title"), "blessing_short": GameText.almanac_ui("codex_almanac_catalog.phenomena_meta.crimson_tempest.blessing_short"),
+		"mood": "crimson_tempest", "rare": true, "weather_id": 32, "every_years": 5, "accent_hex": "b83a44",
 	},
 }
 
@@ -241,19 +274,32 @@ static func resolve_entries(chronicle: Dictionary, live_context := {}) -> Array[
 
 	var out: Array[Dictionary] = []
 
-	# 1. 天象奇观 (12)
+	# 1. 天象奇观 (16) + 多年稀世奇观 (5)
+	var ph_idx := 0
+	var rare_idx := 0
 	for i in Calendar.PHENOMENA_CATALOG.size():
 		var spec: Dictionary = Calendar.PHENOMENA_CATALOG[i]
 		var pid := String(spec.id)
 		var meta: Dictionary = PHENOMENA_META.get(pid, {})
+		var is_rare := bool(meta.get("rare", false))
+		var cat := CAT_RARE if is_rare else CAT_PHENOMENA
+		var idx_in_cat := rare_idx if is_rare else ph_idx
+		if is_rare:
+			rare_idx += 1
+		else:
+			ph_idx += 1
 		var is_active := active_ph.has(pid)
 		var is_collected := seen_ph.has(pid) or is_active
 		var state := "active" if is_active else ("collected" if is_collected else "unseen")
 		out.append({
-			"key": "phenomena:" + pid,
+			"key": ("%s:%s" % [cat, pid]),
 			"id": pid,
-			"category": CAT_PHENOMENA,
-			"index": i,
+			"category": cat,
+			"index": idx_in_cat,
+			"is_rare": is_rare,
+			"weather_id": int(meta.get("weather_id", -1)),
+			"every_years": int(meta.get("every_years", 0)),
+			"accent_hex": String(meta.get("accent_hex", "9e4232")),
 			"name": String(spec.name),
 			"season_idx": int(meta.get("season_idx", 0)),
 			"mood": String(meta.get("mood", pid)),

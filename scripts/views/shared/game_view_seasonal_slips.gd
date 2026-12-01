@@ -145,6 +145,33 @@ static func check_seasonal_arrival_slips(view) -> void:
 		view._last_slip_day = day_num
 		view._seen_phenom_slips.clear()
 
+	# Priority 0.5: Multi-Year Rare Weather Spectacle natural arrival
+	if view.camp_dock.Calendar.is_rare_weather(w_idx):
+		var r_spec: Dictionary = view.camp_dock.Calendar.rare_weather_spec(w_idx)
+		var r_key := String(r_spec.get("key", ""))
+		if not r_key.is_empty():
+			var dedup_r := "%d:rare:%s" % [day_num, r_key]
+			if not view._seen_phenom_slips.has(dedup_r):
+				view._seen_phenom_slips[dedup_r] = true
+				var r_name := String(r_spec.get("name", ""))
+				var r_hint := ""
+				for spec: Dictionary in view.camp_dock.Calendar.PHENOMENA_CATALOG:
+					if String(spec.id) == r_key:
+						r_hint = String(spec.hint)
+						break
+				var r_col := Color(String(r_spec.get("color", "c89438")))
+				var r_min := 22.5 * 60.0 if r_key == "meteor_storm" else (13.0 * 60.0 if r_key == "solar_eclipse" else (17.2 * 60.0 if r_key == "crimson_tempest" else 11.0 * 60.0))
+				var r_fx := "meteors" if r_key == "meteor_storm" else ("blossom" if r_key == "sakura_gale" else ("snow" if r_key == "diamond_dust" else ("rainbow" if r_key == "crimson_tempest" else "blood_moon")))
+				var bl_short = String(view.camp_dock.climate_blessing.get("short", ""))
+				var scene_st := build_showcase_scene_state(view, day_num, s_idx, w_idx, r_min, "", "", term_decor, r_key)
+				view.show_seasonal_slip(r_name, r_hint, AlmanacArt.rare_stamp_texture(r_key, true, stamp_size), r_col, 6.5, {
+					"category": GameText.almanac_ui("codex_almanac_catalog.category_titles_5"),
+					"blessing": bl_short,
+					"fx_theme": r_fx,
+					"scene_state": scene_st,
+				})
+				return
+
 	# Priority 1: Festival / Special Event natural arrival
 	if not occ_id.is_empty() and occ_id != view._last_slip_occ:
 		view._last_slip_occ = occ_id

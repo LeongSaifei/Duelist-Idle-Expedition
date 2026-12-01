@@ -32,7 +32,7 @@ static func has_icon(key: String) -> bool:
 	if key in ["season_0", "season_1", "season_2", "season_3"]:
 		return true
 	var number := key.trim_prefix("weather_")
-	return key.begins_with("weather_") and number.is_valid_int() and int(number) in range(28)
+	return key.begins_with("weather_") and number.is_valid_int() and int(number) in range(33)
 
 static func icon_texture(key: String, surface: StringName, variant: StringName) -> Texture2D:
 	if key == "teru_bozu_0" or key.begins_with("moon_phase_"):
@@ -233,6 +233,91 @@ func _paint(u: float, o: Vector2) -> void:
 			_px(9, 14, 4, 1, GOLD_HI, u, o)
 			_px(7, 12, 2, 2, GOLD_HI, u, o)
 			_px(8, 13, 1, 2, amber, u, o)
+		28:
+			# Solar Eclipse (日食): black eclipsed disc ringed in blazing golden corona + diamond-ring bead
+			var ec_core := Color("1a2034")
+			_px(7, 1, 2, 2, GOLD_HI, u, o)
+			_px(7, 13, 2, 2, GOLD, u, o)
+			_px(1, 7, 2, 2, GOLD, u, o)
+			_px(13, 7, 2, 2, GOLD_HI, u, o)
+			_px(5, 3, 6, 10, GOLD, u, o)
+			_px(3, 5, 10, 6, GOLD, u, o)
+			_px(4, 4, 8, 8, GOLD_HI, u, o)
+			_px(5, 5, 6, 6, ec_core, u, o, true)
+			_px(6, 4, 4, 8, ec_core, u, o, true)
+			_px(4, 6, 8, 4, ec_core, u, o, true)
+			# Diamond-ring Baily bead on upper right
+			_px(10, 4, 2, 2, Color("fff8dc"), u, o, true)
+		29:
+			# Meteor Storm (流星雨): three diagonal cascading golden & ice-white shooting stars
+			var m_gold := GOLD_HI
+			var m_ice := ICE_HI
+			# Primary bright golden meteor
+			_px(2, 2, 3, 1, GOLD, u, o)
+			_px(4, 3, 3, 1, m_gold, u, o)
+			_px(6, 4, 3, 1, m_gold, u, o)
+			_px(8, 5, 3, 2, Color("fff8dc"), u, o, true)
+			# Secondary silver-blue meteor
+			_px(1, 8, 2, 1, ICE, u, o)
+			_px(3, 9, 3, 1, m_ice, u, o)
+			_px(5, 10, 2, 2, Color("f6fbff"), u, o, true)
+			# Tertiary upper-right meteor
+			_px(8, 1, 2, 1, GOLD, u, o)
+			_px(10, 2, 2, 1, m_gold, u, o)
+			_px(12, 3, 2, 2, Color("fff8dc"), u, o, true)
+			# Sparkling star accent
+			_px(11, 10, 1, 3, m_gold, u, o)
+			_px(10, 11, 3, 1, m_gold, u, o)
+		30:
+			# Diamond Dust (钻石尘): luminous vertical solar sun-pillar + twin prism sundogs + sparkling ice stars
+			_px(7, 1, 2, 14, ICE, u, o)
+			_px(7, 2, 2, 12, ICE_HI, u, o)
+			_px(6, 6, 4, 4, GOLD, u, o)
+			_px(7, 7, 2, 2, Color("fffdf2"), u, o, true)
+			# Twin parhelia sundogs
+			_px(2, 7, 2, 2, GOLD_HI, u, o)
+			_px(12, 7, 2, 2, GOLD_HI, u, o)
+			# Floating diamond-crystal twinkles
+			_px(3, 3, 1, 1, ICE_HI, u, o)
+			_px(12, 3, 1, 1, ICE_HI, u, o)
+			_px(3, 12, 1, 1, ICE_HI, u, o)
+			_px(12, 12, 1, 1, ICE_HI, u, o)
+		31:
+			# Sakura Gale (花吹雪): curling rosy-pink blossom gust + swirling cherry petals
+			var sak := Color("e47896")
+			var sak_hi := Color("ffd6e2")
+			var sak_d := Color("a84360")
+			# Sweeping rosy breeze ribbons
+			_px(2, 6, 9, 2, sak_d, u, o)
+			_px(3, 6, 8, 1, sak_hi, u, o)
+			_px(10, 4, 3, 3, sak_d, u, o)
+			_px(11, 5, 1, 1, sak_hi, u, o)
+			_px(3, 10, 10, 2, sak_d, u, o)
+			_px(4, 10, 9, 1, sak, u, o)
+			# Dancing sakura petals
+			for pt in [[3, 2], [8, 2], [13, 8], [2, 13], [8, 13]]:
+				_px(pt[0], pt[1], 2, 2, sak, u, o)
+				_px(pt[0], pt[1], 1, 1, sak_hi, u, o)
+		32:
+			# Crimson Tempest (赤霞雷暴): deep crimson-violet supercell cloud + blazing crimson-gold bolt + slant rain
+			var crim_d := Color("592234")
+			var crim := Color("9e3448")
+			var crim_hi := Color("d6687a")
+			var bolt_hi := Color("ff9eb5")
+			_px(5, 1, 5, 1, INK, u, o)
+			_px(3, 2, 9, 1, INK, u, o)
+			_px(2, 3, 12, 5, INK, u, o)
+			_px(3, 8, 10, 1, INK, u, o)
+			_px(5, 2, 5, 1, crim_hi, u, o)
+			_px(4, 3, 8, 2, crim, u, o)
+			_px(3, 4, 10, 4, crim_d, u, o)
+			_px(4, 3, 6, 2, crim_hi, u, o)
+			# Slant crimson rain + forked vivid bolt
+			_px(4, 10, 1, 3, crim_hi, u, o)
+			_px(3, 13, 1, 2, crim, u, o)
+			_px(9, 9, 3, 2, bolt_hi, u, o)
+			_px(8, 11, 4, 2, GOLD_HI, u, o)
+			_px(10, 13, 2, 2, bolt_hi, u, o)
 		_:
 			var dark_cloud := not (weather in [2, 4, 23])
 			_cloud(2, 1, dark_cloud, u, o)

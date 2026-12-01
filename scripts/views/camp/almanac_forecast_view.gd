@@ -786,21 +786,34 @@ func refresh_all() -> void:
 	for i in mini(rows.size(), row_entries.size()):
 		rows[i].set_row_data(row_entries[i], week_min, week_max)
 
-	# 3. Upcoming Major Festival Countdown + 7-Day Rare Sky Phenomenon Window
+	# 3. Upcoming Major Festival Countdown + 7-Day Rare Weather / Celestial Phenomenon Window
 	var sky_win_txt := ""
-	for look_sky in range(0, FORECAST_DAYS + 1):
-		var sdn := today_day_num + look_sky
-		var scond: Dictionary = state if look_sky == 0 else calendar.conditions(sdn, false)
-		var sw := int(scond.get("weather", 0))
-		var ss := int(scond.get("season", 0))
-		if Calendar.is_blood_moon_day(sdn) and (sw in [0, 1, 3, 14, 17, 18, 19, 25]):
-			var bm_name := GameText.camp_ui("camp_calendar_model.phenomena_at.highlight_tag")
-			sky_win_txt = (GameText.camp_ui("almanac_forecast_view.refresh_all.sky_window_today") % bm_name) if look_sky == 0 else (GameText.camp_ui("almanac_forecast_view.refresh_all.sky_window_soon") % [look_sky, bm_name])
-			break
-		if ss == 3 and Calendar.is_aurora_day(sdn) and (sw in [0, 14, 17, 18]):
-			var au_name := GameText.camp_ui("camp_calendar_model.phenomena_at.highlight_tag_9")
-			sky_win_txt = (GameText.camp_ui("almanac_forecast_view.refresh_all.sky_window_today") % au_name) if look_sky == 0 else (GameText.camp_ui("almanac_forecast_view.refresh_all.sky_window_soon") % [look_sky, au_name])
-			break
+	var rare_soon := Calendar.next_rare_weather_after(today_day_num, FORECAST_DAYS)
+	if not rare_soon.is_empty():
+		var r_off := int(rare_soon.days_away)
+		var r_name := String(rare_soon.name)
+		sky_win_txt = (GameText.camp_ui("almanac_forecast_view.refresh_all.rare_window_today") % r_name) if r_off == 0 else (GameText.camp_ui("almanac_forecast_view.refresh_all.rare_window_soon") % [r_off, r_name])
+	if sky_win_txt.is_empty():
+		for look_sky in range(0, FORECAST_DAYS + 1):
+			var sdn := today_day_num + look_sky
+			var scond: Dictionary = state if look_sky == 0 else calendar.conditions(sdn, false)
+			var sw := int(scond.get("weather", 0))
+			var ss := int(scond.get("season", 0))
+			if Calendar.is_blood_moon_day(sdn) and (sw in [0, 1, 3, 14, 17, 18, 19, 25]):
+				var bm_name := GameText.camp_ui("camp_calendar_model.phenomena_at.highlight_tag")
+				sky_win_txt = (GameText.camp_ui("almanac_forecast_view.refresh_all.sky_window_today") % bm_name) if look_sky == 0 else (GameText.camp_ui("almanac_forecast_view.refresh_all.sky_window_soon") % [look_sky, bm_name])
+				break
+			if ss == 3 and Calendar.is_aurora_day(sdn) and (sw in [0, 14, 17, 18]):
+				var au_name := GameText.camp_ui("camp_calendar_model.phenomena_at.highlight_tag_9")
+				sky_win_txt = (GameText.camp_ui("almanac_forecast_view.refresh_all.sky_window_today") % au_name) if look_sky == 0 else (GameText.camp_ui("almanac_forecast_view.refresh_all.sky_window_soon") % [look_sky, au_name])
+				break
+	if sky_win_txt.is_empty():
+		# 进入含稀世奇观的年份时，若年内尚有未至奇观，给予克制诗意的“本年天兆”提示
+		var cur_year := int(Calendar.date_dict(today_day_num).year)
+		for yr_rare: Dictionary in Calendar.rare_weathers_in_year(cur_year):
+			if int(yr_rare.day_num) > today_day_num:
+				sky_win_txt = GameText.camp_ui("almanac_forecast_view.refresh_all.rare_year_omen") % [String(yr_rare.season_name), String(yr_rare.name)]
+				break
 	var next_fest_id := ""
 	var next_fest_name := ""
 	var next_fest_days := -1

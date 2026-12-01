@@ -10,7 +10,20 @@ vec4 interior_window(vec4 art, vec3 lit, vec2 uv, vec4 opening, float motion) {
 	indirect += vec3(0.045, 0.012, 0.010) * clamp(camp_phenomena.z, 0.0, 1.0) * camp_daylight.x;
 	indirect += vec3(0.032, 0.014, 0.008) * clamp(camp_phenomena_ext.x, 0.0, 1.0) * (1.0 - camp_daylight.x * 0.5);
 	indirect += vec3(0.008, 0.026, 0.022) * clamp(camp_phenomena_ext.w, 0.0, 1.0) * camp_daylight.x;
-	indirect += vec3(0.15, 0.17, 0.22) * camp_lightning_flash() * motion;
+	if (camp_rare_weather.x > 0.5 && camp_rare_weather.y > 0.05) {
+		float ri = clamp(camp_rare_weather.y, 0.0, 1.0);
+		if (camp_rare_weather.x < 1.5) {
+			indirect = mix(indirect, indirect * vec3(0.56, 0.64, 0.86) + vec3(0.018, 0.014, 0.010), clamp(camp_rare_weather.z * 0.75 + ri * 0.20, 0.0, 0.80));
+		} else if (camp_rare_weather.x < 3.5 && camp_rare_weather.x > 2.5) {
+			indirect += vec3(0.018, 0.024, 0.032) * ri;
+		} else if (camp_rare_weather.x < 4.5 && camp_rare_weather.x > 3.5) {
+			indirect += vec3(0.028, 0.012, 0.018) * ri * (1.0 - camp_daylight.x * 0.6);
+		} else if (camp_rare_weather.x > 4.5) {
+			indirect += vec3(0.034, 0.008, 0.016) * ri;
+		}
+	}
+	bool crim_flash = abs(camp_rare_weather.x - 5.0) < 0.25 && camp_rare_weather.y > 0.1;
+	indirect += (crim_flash ? vec3(0.24, 0.10, 0.14) : vec3(0.15, 0.17, 0.22)) * camp_lightning_flash() * motion;
 	if (art.a > 0.98 || art.a < 0.90) {
 		return vec4(indirect, art.a);
 	}

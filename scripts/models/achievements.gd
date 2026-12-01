@@ -338,7 +338,7 @@ static func _test_codex_factions(state: Dictionary, ctx: Dictionary) -> bool:
 
 
 static func _test_all_weathers(state: Dictionary, ctx: Dictionary) -> bool:
-	return _experienced_weather_count(state, ctx) >= CampCalendar.WEATHERS.size()
+	return _experienced_weather_count(state, ctx) >= CampCalendar.REGULAR_WEATHER_COUNT
 
 
 static func _test_holiday_winter_battle(state: Dictionary, ctx: Dictionary) -> bool:
@@ -413,8 +413,10 @@ static func _experienced_weather_count(state: Dictionary, ctx: Dictionary = {}) 
 	var cal := _shared_calendar(ctx)
 	var seen := {}
 	for day_num in range(1, scan_days + 1):
-		seen[int(cal.conditions(day_num, false).weather)] = true
-		if seen.size() >= CampCalendar.WEATHERS.size():
+		var w := int(cal.conditions(day_num, false).weather)
+		if not CampCalendar.is_rare_weather(w):
+			seen[w] = true
+		if seen.size() >= CampCalendar.REGULAR_WEATHER_COUNT:
 			break
 	var count := seen.size()
 	_weather_count_cache[scan_days] = count
