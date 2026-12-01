@@ -119,6 +119,7 @@ def _static_gates() -> list[Gate]:
     py = sys.executable
     return [
         Gate("qa_contract_tests", _unittest("tools", "test_run_qa.py")),
+        Gate("move_gdscript_tests", _unittest("tools", "test_move_gdscript.py")),
         Gate("asset_layout", [py, "tools/check_asset_layout.py"]),
         Gate("character_names", [py, "tools/check_characters.py"]),
         Gate("glossary", [py, "tools/check_glossary.py", "--docs"]),

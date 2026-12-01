@@ -50,6 +50,7 @@
 ## 6. 素材、脚本与仓库清洁
 
 - 角色动画与特效归 `assets/characters/{Humans,Monsters}/<角色>/`，通用图标交付 12/14/16/18/20/22/24 px 七档并运行 `python3 tools/icons/build_icon_index.py --rebuild-sizes`；场景用 `RegisteredIcon`，脚本用 `UIIcons.texture_at()`。像素精灵与图标保持 `Lossless + Nearest`，仅非像素大背景允许 `VRAM Compressed`。
+- **目录组织规范与原子搬迁。** `scripts/` 单目录逻辑源码不超过 **24 份**（舒适区 ≤ 15，不含配对 `.uid`）、目录深度不超过 **4 层**，按业务子域/功能切片分组，禁建 `utils/`、`helpers/`、`misc/`、`common/` 等垃圾桶目录，域入口保留在顶层；同构批量数据/资产目录（`data/expedition/stages/`、`data/copy/**`、`assets/**`、`tests/fixtures/**`）豁免。移动脚本统一使用 `python3 tools/move_gdscript.py` 原子同移 `.gd` + `.gd.uid` 并重写全仓静态引用，再跑 `Godot --headless --path . --import` 与 `test_compile_all`。
 - 新增或移动 `.gd` / 素材必须保留或经 Godot 无头导入生成配对的 `.gd.uid` / `.import`，保持 100% 顶部 `##` 契约注释覆盖。归档前确认零引用，连同导入元数据按原路径归档并更新 [归档索引](archive/README.md)；受 SHA-256 保护的历史归档严禁改动。
 - 保持 `docs/`、`archive/`、`outputs/`、`artifacts/` 的 `.gdignore`。严禁提交缓存、临时配置、截图或构建产物（统一归 `.godot/`、`.tools/`、`.local/`）。
 

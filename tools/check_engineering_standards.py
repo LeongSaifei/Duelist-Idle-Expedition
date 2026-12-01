@@ -44,6 +44,9 @@ CONTRACTS_MODEL_FACADE_WHITELIST = {
     "scripts/contracts/page_contract.gd",
 }
 NEW_VIEW_MAX_LINES = 1200
+CODE_DIR_MAX_FILES_TARGET = 24
+SCRIPTS_MAX_DEPTH = 4
+FORBIDDEN_DIR_NAMES = {"utils", "helpers", "misc", "common"}
 CJK_CHAR_RE = re.compile(r"[\u4e00-\u9fff]")
 
 
@@ -486,6 +489,22 @@ def check_hard_red_lines() -> list[str]:
                     f"scripts/services/save_store.gd defines CURRENT_VERSION={cur_ver} without fixture {fixture.relative_to(ROOT).as_posix()}"
                 )
 
+    # 18. Directory organization standard: scripts/ depth <= 4 and no trash-can directories
+    scripts_root = ROOT / "scripts"
+    if scripts_root.is_dir():
+        for d in sorted(scripts_root.rglob("*")):
+            if not d.is_dir():
+                continue
+            rel_parts = d.relative_to(scripts_root).parts
+            if len(rel_parts) > SCRIPTS_MAX_DEPTH:
+                errors.append(
+                    f"scripts/{'/'.join(rel_parts)}: exceeds max directory depth {SCRIPTS_MAX_DEPTH}"
+                )
+            if d.name in FORBIDDEN_DIR_NAMES:
+                errors.append(
+                    f"scripts/{'/'.join(rel_parts)}: forbidden generic directory name '{d.name}' (group by feature/domain instead)"
+                )
+
     return errors
 
 
@@ -594,11 +613,20 @@ def measure_ratchet_metrics() -> dict:
         if p.exists():
             tracked_hubs[rel] = len(p.read_text(encoding="utf-8").splitlines())
 
+    # Track overcrowded code directories under scripts/ (> CODE_DIR_MAX_FILES_TARGET logical .gd files)
+    dir_counts: dict[str, int] = defaultdict(int)
+    for gd in _iter_gd_files("scripts"):
+        dir_counts[gd.parent.relative_to(ROOT).as_posix()] += 1
+    overcrowded_dirs = {
+        d: n for d, n in sorted(dir_counts.items()) if n > CODE_DIR_MAX_FILES_TARGET
+    }
+
     return {
         "max_large_script_count": len(large_scripts),
         "large_scripts_max_lines": dict(sorted(large_scripts.items())),
         "large_scripts_1500_max_lines": dict(sorted(large_scripts_1500.items())),
         "core_hubs_max_lines": tracked_hubs,
+        "code_dir_max_files": overcrowded_dirs,
         "views_stylebox_flat_new_max": stylebox_flat_count,
         "views_bare_create_tween_max": bare_tween_count,
         "views_model_preload_max": view_model_preload_count,
@@ -686,6 +714,18 @@ def check_ratchet(current: dict, baseline: dict) -> list[str]:
             elif count > base_1500[rel]:
                 errors.append(f">1500L script grew past cap: {rel} ({count}L > baseline {base_1500[rel]}L)")
 
+    if "code_dir_max_files" in baseline:
+        base_dirs: dict[str, int] = baseline.get("code_dir_max_files", {})
+        for rel, count in current.get("code_dir_max_files", {}).items():
+            if rel not in base_dirs:
+                errors.append(
+                    f"Code directory exceeds {CODE_DIR_MAX_FILES_TARGET} scripts: {rel}/ ({count} files; split by feature subpackage)"
+                )
+            elif count > base_dirs[rel]:
+                errors.append(
+                    f"Overcrowded directory grew: {rel}/ ({count} > baseline {base_dirs[rel]} files)"
+                )
+
     return errors
 
 
@@ -745,12 +785,13 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     print(
-        "ENGINEERING STANDARDS OK: 17 hard red lines passed; ratchet metrics "
+        "ENGINEERING STANDARDS OK: 18 hard red lines passed; ratchet metrics "
         f"(>2000L={current['max_large_script_count']}, "
         f"StyleBoxFlat={current['views_stylebox_flat_new_max']}, "
         f"tween={current['views_bare_create_tween_max']}, "
         f"hardcoded_cjk={current['views_hardcoded_cjk_max']}, "
-        f"untyped_params={current['scripts_untyped_params_max']}) within baseline."
+        f"untyped_params={current['scripts_untyped_params_max']}, "
+        f"crowded_dirs={len(current['code_dir_max_files'])}) within baseline."
     )
     return 0
 

@@ -90,6 +90,14 @@
 
 `.godot/`、`.tools/`、`.local/` 是本地产物，不提交。图片、Godot 动画和制作记录的完整规则见 [素材整理规范](../ASSET_ORGANIZATION.md)。
 
+## 目录组织规范（防拥挤红线）
+
+1. **单目录源码上限**：`scripts/` 下单个目录最多存放 **24 份** 逻辑 `.gd` 文件（推荐舒适区 `≤ 15` 份，不含配对 `.gd.uid`）；由 `tools/check_engineering_standards.py` 红线 #18 与 `code_dir_max_files` 棘轮自动守卫。
+2. **目录深度与反碎片化**：`scripts/` 最多 **4 层**深度（`scripts/<layer>/<domain>/<subfeature>/<file>.gd`）；禁止建立 1–2 个文件的空壳子目录（新建子目录至少承载 3 份以上高内聚文件）。
+3. **按功能切片分组，禁建垃圾桶目录**：优先按业务子域分组（如 `views/camp/almanac/`、`views/shared/audio/`、`models/neighbors/`），域主入口保留在顶层；严禁在 `scripts/` 下建 `utils/`、`helpers/`、`misc/`、`common/`。
+4. **原子迁移流程**：重排目录或移动脚本统一走 `python3 tools/move_gdscript.py`（自动 `git mv` 同移 `.gd` + `.gd.uid` 并重写全仓静态引用），严禁丢弃 `.uid`。
+5. **同构批量目录豁免**：`data/expedition/stages/`、`data/copy/**`、`tests/fixtures/**`、`assets/**`、`archive/**` 不适用 24 文件上限。
+
 ## 服务层与契约层目录（自动生成）
 
 <!-- GENERATED:BEGIN:service_catalog -->

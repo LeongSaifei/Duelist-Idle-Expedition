@@ -60,11 +60,12 @@ python3 tools/run_qa.py --full --native
 ## 自动生成的门禁清单
 
 <!-- GENERATED:BEGIN:qa_gates -->
-> 以下清单由 `python3 tools/sync_docs_generated.py` 直接读取 `tools/run_qa.py` 生成（当前共 **20** 项静态门禁、**9** 项默认运行时门禁、**24** 项 `--full` 扩展运行时门禁）。
+> 以下清单由 `python3 tools/sync_docs_generated.py` 直接读取 `tools/run_qa.py` 生成（当前共 **21** 项静态门禁、**9** 项默认运行时门禁、**24** 项 `--full` 扩展运行时门禁）。
 
 | 门禁 ID | 执行阶段 | 超时上限 |
 | --- | --- | --- |
 | `qa_contract_tests` | 静态（`--static` / 默认） | `180s` |
+| `move_gdscript_tests` | 静态（`--static` / 默认） | `180s` |
 | `asset_layout` | 静态（`--static` / 默认） | `180s` |
 | `character_names` | 静态（`--static` / 默认） | `180s` |
 | `glossary` | 静态（`--static` / 默认） | `180s` |

@@ -25,6 +25,12 @@
     "scripts/views/camp/camp_dock.gd": 1435,
     "scripts/views/shop_bag/bag_page.gd": 1352
   },
+  "code_dir_max_files": {
+    "scripts/models": 57,
+    "scripts/views/camp": 75,
+    "scripts/views/expedition": 48,
+    "scripts/views/shared": 73
+  },
   "views_stylebox_flat_new_max": 0,
   "views_bare_create_tween_max": 0,
   "views_model_preload_max": 0,

@@ -59,20 +59,41 @@ def compare_ratchets(base: dict, candidate: dict) -> list[str]:
 
     base_hubs: dict = base.get("core_hubs_max_lines", {})
     cand_hubs: dict = candidate.get("core_hubs_max_lines", {})
+    cand_hubs_by_name = {Path(k).name: (k, v) for k, v in cand_hubs.items()}
     for rel, base_limit in base_hubs.items():
-        if rel not in cand_hubs:
+        if rel in cand_hubs:
+            if int(cand_hubs[rel]) > int(base_limit):
+                errors.append(f"Core hub cap increased: {rel} {base_limit}L -> {cand_hubs[rel]}L")
+        elif Path(rel).name in cand_hubs_by_name:
+            new_rel, new_limit = cand_hubs_by_name[Path(rel).name]
+            if int(new_limit) > int(base_limit):
+                errors.append(f"Moved core hub cap increased: {rel} -> {new_rel} {base_limit}L -> {new_limit}L")
+        else:
             errors.append(f"Tracked core hub removed from ratchet: {rel}")
-        elif int(cand_hubs[rel]) > int(base_limit):
-            errors.append(f"Core hub cap increased: {rel} {base_limit}L -> {cand_hubs[rel]}L")
 
     base_1500: dict = base.get("large_scripts_1500_max_lines", {})
     cand_1500: dict = candidate.get("large_scripts_1500_max_lines", {})
     if base_1500:
+        base_1500_by_name = {Path(k).name: (k, v) for k, v in base_1500.items()}
         for rel, limit in cand_1500.items():
-            if rel not in base_1500:
+            if rel in base_1500:
+                if int(limit) > int(base_1500[rel]):
+                    errors.append(f">1500L script cap increased: {rel} {base_1500[rel]}L -> {limit}L")
+            elif Path(rel).name in base_1500_by_name:
+                old_rel, old_limit = base_1500_by_name[Path(rel).name]
+                if int(limit) > int(old_limit):
+                    errors.append(f"Moved >1500L script cap increased: {old_rel} -> {rel} {old_limit}L -> {limit}L")
+            else:
                 errors.append(f"New >1500L script added to ratchet: {rel} ({limit}L)")
-            elif int(limit) > int(base_1500[rel]):
-                errors.append(f">1500L script cap increased: {rel} {base_1500[rel]}L -> {limit}L")
+
+    base_dirs: dict = base.get("code_dir_max_files", {})
+    cand_dirs: dict = candidate.get("code_dir_max_files", {})
+    if base_dirs:
+        for rel, limit in cand_dirs.items():
+            if rel not in base_dirs:
+                errors.append(f"New overcrowded directory (>24 files) added to ratchet: {rel} ({limit} files)")
+            elif int(limit) > int(base_dirs[rel]):
+                errors.append(f"Overcrowded directory cap increased: {rel} {base_dirs[rel]} -> {limit}")
 
     return errors
 
