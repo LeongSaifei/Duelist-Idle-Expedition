@@ -50,9 +50,17 @@ func _ready() -> void:
 func apply_role(value: StringName) -> void:
 	role = value
 	UI.Typography.apply(self, value, _font_size_px)
+	_sync_line_separation()
 	if not has_theme_color_override("default_color"):
 		add_theme_color_override("default_color", get_theme_color("font_color", "Label"))
 	_sync_font()
+
+
+func _sync_line_separation() -> void:
+	var spec: Dictionary = UI.Typography.ROLES.get(role, {})
+	var target: int = 0 if autowrap_mode == TextServer.AUTOWRAP_OFF else int(spec.get("line_spacing", 0))
+	if get_theme_constant("line_separation") != target:
+		add_theme_constant_override("line_separation", target)
 
 
 func _sync_font() -> void:
@@ -97,6 +105,7 @@ func set_description(value: String) -> void:
 
 
 func _render() -> void:
+	_sync_line_separation()
 	clear()
 	_rendered_size = get_theme_font_size("normal_font_size")
 	if _parts.is_empty():
