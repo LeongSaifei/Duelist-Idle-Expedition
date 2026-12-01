@@ -14,6 +14,7 @@ signal cycle_requested(direction: int)
 signal closed
 
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const HoverPlacement = preload("res://scripts/views/shared/hover_placement.gd")
 const Artifacts = preload("res://scripts/views/camp/camp_tea_artifacts.gd")
 const ArtifactBtn = preload("res://scripts/views/camp/camp_tea_artifact_btn.gd")
@@ -433,7 +434,8 @@ func _populate() -> void:
 	_tea_max = int(npcs_data.get("tea_spirit_max", CampNpcs.TEA_SPIRIT_MAX))
 	_tea_rem = int(npcs_data.get("tea_spirit_remaining", _tea_max))
 
-	UI.set_copy(_name_lbl, String(entry.name))
+	var is_sp := bool(info.get("is_spouse", false))
+	UI.set_copy(_name_lbl, CopyFormat.meta(String(entry.name), GameText.npc_interactions("camp_npc_quick_menu.spouse_badge")) if is_sp else String(entry.name))
 
 	for b in [_birthday_btn, _festival_btn, _story_btn, _venue_btn, _play_btn, _gift_btn, _bag_gift_btn, _stroll_btn, _favor_btn, _moment_btn, _toast_btn, _lesson_btn, _rumor_btn, _charm_btn, _keepsake_btn, _date_btn, _marry_btn, _spouse_gift_btn, _wake_btn]:
 		b.hide()
@@ -525,7 +527,7 @@ func _populate() -> void:
 			var bgui := CampNpcs.action_plain_ui(current_npc_id, "bag_gift", _snapshot, current_venue_id, _env)
 			_bag_gift_btn.configure_artifact("furoshiki_bundle", String(bgui.caption), "", GOLD_HI, String(bgui.detail), "wish", best_ico, [])
 
-		# 4. Curated 1 Extra Verb on QuickMenu (Lv.5 keepsake_box takes priority at 0 cost!)
+		# 4. Curated 1 Extra Verb on QuickMenu (Lv.5 keepsake_box & spouse/romance actions take priority at 0 cost!)
 		var can_claim_keepsake := bool(info.get("keepsake_claimable", false))
 		var has_romance_slot := bool(info.get("can_marry", false)) or bool(info.get("is_spouse", false)) or bool(info.get("romance_unlocked", false))
 		var can_offer_charm := (not can_claim_keepsake) and (not has_romance_slot) and _bond_level >= CampNpcs.CHARM_BOND_LEVEL and not bool(npcs_data.get("charm_claimed_today", false))

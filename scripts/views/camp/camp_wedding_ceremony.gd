@@ -3,20 +3,23 @@ extends Control
 ## 献上「同心红线结」结为伴侣时触发：手绘像素鸟居与暖灯画幕、伴侣实时立绘、飘落樱瓣金箔与朱红誓言卷轴。
 
 signal dismissed
+signal sound_requested(kind: String)
 
+const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const Typography = preload("res://scripts/views/shared/typography.gd")
 const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const CampNpcs = preload("res://scripts/models/camp_npcs.gd")
 const NpcPortrait = preload("res://scripts/views/camp/camp_npc_portrait.gd")
-const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 
 var is_active := false
 var motion_enabled := true
+var _petals: Array[Dictionary] = []
 
 var _backdrop: _ToriiBackdrop
 var _card: PanelContainer
 var _portrait: Control
+var _knot_ornament: Control
 var _heading_lbl: Label
 var _vow_lbl: Label
 var _bonus_lbl: Label
@@ -25,20 +28,11 @@ var _bonus_lbl: Label
 class _ToriiBackdrop extends Control:
 	var motion_enabled := true
 	var _t := 0.0
-	var _petals: Array[Dictionary] = []
+	var petals: Array[Dictionary] = []
 
 	func _ready() -> void:
 		MotionGuard.bind(self, _sync, false)
 		mouse_filter = Control.MOUSE_FILTER_STOP
-		for i in 18:
-			_petals.append({
-				"x": fmod(float(i * 73 + 19), 100.0) / 100.0,
-				"y": fmod(float(i * 41 + 7), 100.0) / 100.0,
-				"spd": 0.045 + float(i % 5) * 0.012,
-				"drift": 0.018 + float(i % 4) * 0.006,
-				"gold": (i % 3 == 0),
-				"phase": float(i) * 0.7,
-			})
 
 	func _sync() -> void:
 		MotionGuard.sync(self, motion_enabled and visible)
@@ -50,7 +44,7 @@ class _ToriiBackdrop extends Control:
 
 	func _process(delta: float) -> void:
 		_t += minf(delta, 0.05)
-		for p in _petals:
+		for p in petals:
 			p["y"] = fmod(float(p["y"]) + float(p["spd"]) * delta, 1.0)
 		queue_redraw()
 
@@ -104,7 +98,7 @@ class _ToriiBackdrop extends Control:
 		draw_circle(Vector2(cx, top_y + 62.0), 6.0, gold)
 
 		# Drifting sakura petals & celebratory gold foil flakes
-		for p in _petals:
+		for p in petals:
 			var px := (float(p["x"]) + sin(_t * 1.4 + float(p["phase"])) * float(p["drift"])) * size.x
 			var py := float(p["y"]) * size.y
 			var col := Color("f7dc8e", 0.80) if bool(p["gold"]) else Color("f7b5c4", 0.78)
@@ -118,6 +112,7 @@ func _ready() -> void:
 
 	_backdrop = _ToriiBackdrop.new()
 	_backdrop.name = "ToriiBackdrop"
+	_backdrop.petals = _petals
 	_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_backdrop.gui_input.connect(func(ev: InputEvent):
 		if ev is InputEventMouseButton and ev.pressed:
@@ -142,7 +137,9 @@ func _ready() -> void:
 
 	var badge := Label.new()
 	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	UI.set_copy(badge, CopyFormat.meta("营地祝言", "红线定情"))
+	UI.set_copy(badge, CopyFormat.meta(
+		GameText.npc_interactions("camp_wedding.badge.left"),
+		GameText.npc_interactions("camp_wedding.badge.right")))
 	Typography.apply(badge, &"caption")
 	badge.add_theme_font_size_override("font_size", 11)
 	badge.add_theme_color_override("font_color", Color("f7dc8e"))
@@ -154,14 +151,17 @@ func _ready() -> void:
 	col.add_child(center_row)
 
 	var portrait_frame := PanelContainer.new()
+	portrait_frame.name = "WeddingSpousePortraitBox"
 	portrait_frame.custom_minimum_size = Vector2(96, 108)
 	portrait_frame.add_theme_stylebox_override("panel", UI.padded_ornament("f7f0de", "e0b562", 5.0, 5.0, "panel", false, "washi_inlay"))
 	center_row.add_child(portrait_frame)
 
 	_portrait = NpcPortrait.new()
+	_portrait.name = "WeddingSpousePortrait"
 	_portrait.custom_minimum_size = Vector2(84, 96)
 	_portrait.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_portrait.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_portrait.set_motion_enabled(motion_enabled)
 	portrait_frame.add_child(_portrait)
 
 	var text_col := VBoxContainer.new()
@@ -170,11 +170,25 @@ func _ready() -> void:
 	text_col.add_theme_constant_override("separation", 8)
 	center_row.add_child(text_col)
 
+	var head_row := HBoxContainer.new()
+	head_row.alignment = BoxContainer.ALIGNMENT_BEGIN
+	head_row.add_theme_constant_override("separation", 8)
+	text_col.add_child(head_row)
+
+	_knot_ornament = Control.new()
+	_knot_ornament.name = "MizuhikiKnotCrest"
+	_knot_ornament.custom_minimum_size = Vector2(36.0, 32.0)
+	_knot_ornament.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_knot_ornament.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_knot_ornament.draw.connect(_draw_mizuhiki_knot)
+	head_row.add_child(_knot_ornament)
+
 	_heading_lbl = Label.new()
+	_heading_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	Typography.apply(_heading_lbl, &"heading")
 	_heading_lbl.add_theme_font_size_override("font_size", 19)
 	_heading_lbl.add_theme_color_override("font_color", Color("fff6e0"))
-	text_col.add_child(_heading_lbl)
+	head_row.add_child(_heading_lbl)
 
 	var inlay := PanelContainer.new()
 	inlay.add_theme_stylebox_override("panel", UI.padded_ornament("f7f0de", "d9ad52", 12.0, 9.0, "panel", false, "washi_inlay"))
@@ -201,7 +215,7 @@ func _ready() -> void:
 	ok_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	ok_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	ok_btn.set_meta("ui_custom_audio", true)
-	UI.set_copy(ok_btn, "铭记此约")
+	UI.set_copy(ok_btn, GameText.npc_interactions("camp_wedding.confirm"))
 	Typography.apply(ok_btn, &"heading")
 	ok_btn.add_theme_font_size_override("font_size", 13)
 	ok_btn.add_theme_color_override("font_color", Color("fff5de"))
@@ -213,6 +227,10 @@ func _ready() -> void:
 
 func set_motion_enabled(enabled: bool) -> void:
 	motion_enabled = enabled
+	if not enabled:
+		_petals.clear()
+	elif is_active and _petals.is_empty():
+		_seed_petals()
 	if _backdrop != null:
 		_backdrop.set_active_motion(enabled and is_active)
 	if _portrait != null:
@@ -221,17 +239,22 @@ func set_motion_enabled(enabled: bool) -> void:
 
 func begin_wedding(npc_id: String, bonus_summary := "") -> void:
 	var npc := CampNpcs.npc_of(npc_id)
-	UI.set_copy(_heading_lbl, "与 %s 结为营地伴侣" % String(npc.get("name", npc_id)))
+	UI.set_copy(_heading_lbl, GameText.npc_interactions("camp_wedding.heading") % String(npc.get("name", npc_id)))
 	UI.set_copy(_vow_lbl, CampNpcs.Romance.wedding_vow_for(npc_id))
-	UI.set_copy(_bonus_lbl, bonus_summary if not bonus_summary.is_empty() else "每日可在茶亭免费领取伴侣暖心手作")
+	UI.set_copy(_bonus_lbl, bonus_summary if not bonus_summary.is_empty() else GameText.npc_interactions("camp_wedding.default_bonus"))
 	if _portrait != null:
 		_portrait.configure(npc_id, false, 2.3)
 		_portrait.set_motion_enabled(motion_enabled)
 		_portrait.trigger_reaction(true)
 	is_active = true
 	visible = true
+	if motion_enabled:
+		_seed_petals()
+	else:
+		_petals.clear()
 	if _backdrop != null:
 		_backdrop.set_active_motion(motion_enabled)
+	sound_requested.emit("ritual_bells")
 
 
 func dismiss() -> void:
@@ -239,6 +262,7 @@ func dismiss() -> void:
 		return
 	is_active = false
 	visible = false
+	_petals.clear()
 	if _backdrop != null:
 		_backdrop.set_active_motion(false)
 	dismissed.emit()
@@ -249,3 +273,28 @@ func handle_escape() -> bool:
 		dismiss()
 		return true
 	return false
+
+
+func _seed_petals() -> void:
+	_petals.clear()
+	for i in 18:
+		_petals.append({
+			"x": fmod(float(i * 73 + 19), 100.0) / 100.0,
+			"y": fmod(float(i * 41 + 7), 100.0) / 100.0,
+			"spd": 0.045 + float(i % 5) * 0.012,
+			"drift": 0.018 + float(i % 4) * 0.006,
+			"gold": (i % 3 == 0),
+			"phase": float(i) * 0.7,
+		})
+
+
+func _draw_mizuhiki_knot() -> void:
+	var c := _knot_ornament
+	var mid := c.size * 0.5
+	c.draw_circle(mid, 14.0, Color(0.96, 0.80, 0.40, 0.16))
+	c.draw_arc(mid + Vector2(-5.0, -2.0), 7.0, 0.0, TAU, 16, Color("d44032"), 2.0)
+	c.draw_arc(mid + Vector2(5.0, -2.0), 7.0, 0.0, TAU, 16, Color("e6b85c"), 2.0)
+	c.draw_rect(Rect2(mid.x - 3.0, mid.y + 2.0, 6.0, 4.0), Color("c43628"))
+	c.draw_rect(Rect2(mid.x - 2.0, mid.y + 3.0, 4.0, 1.5), Color("f7dc8e"))
+	c.draw_rect(Rect2(mid.x - 4.0, mid.y + 6.0, 2.0, 8.0), Color("d44032"))
+	c.draw_rect(Rect2(mid.x + 2.0, mid.y + 6.0, 2.0, 8.0), Color("e6b85c"))

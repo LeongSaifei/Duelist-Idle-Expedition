@@ -339,9 +339,9 @@ static func _regift_trinket(model: RefCounted, def: Dictionary, target: String) 
 			warmth_tag = "佳节同庆"
 		"festival_regular":
 			warmth_tag = "应景雅意"
-		"favorite":
+		"favorite", "fav":
 			warmth_tag = "正合心意"
-		"self":
+		"self", "return":
 			warmth_tag = "物归原主"
 	var extras: Array[String] = [warmth_tag]
 	if is_bday:
@@ -353,12 +353,18 @@ static func _regift_trinket(model: RefCounted, def: Dictionary, target: String) 
 	var note := "将%s转赠予%s（%s）：%s" % [CopyFormat.quote(String(def.name)), String(npc.get("name", target)), CopyFormat.join_meta(extras), String(eval.line)]
 	return {
 		"ok": true,
+		"verb": "gift",
 		"note": note,
 		"npc_id": target,
 		"relation": rel,
+		"line": String(eval.line),
 		"reaction_line": String(eval.line),
+		"bond_delta": gain,
 		"bond_gain": gain,
 		"romance_gain": rom_gain,
+		"leveled_up": after_lv > before_lv,
+		"wish_hit": rel in ["favorite", "fav", "self", "return", "festival_match"],
+		"play_tag": warmth_tag,
 	}
 
 

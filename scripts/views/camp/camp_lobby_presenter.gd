@@ -19,6 +19,8 @@ static func present(host: Control, presentation: Dictionary) -> void:
 		var detail := GameText.camp_ui("camp_lobby_presenter.present.swap_free") if free else (
 			GameText.camp_ui("camp_lobby_presenter.present.host_swap_text_2", true) % CopyFormat.amount_short_exact(cost))
 		host.swap_caption.set_detail(detail)
+	if host.visitors_panel != null and not host.visitors_panel.visible:
+		return
 	var signature := JSON.stringify(rows)
 	if signature == host.lobby_signature:
 		# Candidate identity can stay unchanged while money or capacity changes.

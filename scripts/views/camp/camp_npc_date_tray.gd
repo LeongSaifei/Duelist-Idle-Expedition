@@ -5,6 +5,7 @@ extends Control
 
 signal choice_selected(npc_id: String, choice_idx: int)
 signal story_choice_selected(npc_id: String, choice_idx: int)
+signal sound_requested(kind: String)
 signal closed
 
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
@@ -147,6 +148,7 @@ func _ready() -> void:
 
 	_prompt_lbl = Label.new()
 	_prompt_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_prompt_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	Typography.apply(_prompt_lbl, &"body")
 	_prompt_lbl.add_theme_font_size_override("font_size", 13)
 	_prompt_lbl.add_theme_color_override("font_color", UI.INK)
@@ -170,10 +172,11 @@ func open_for(npc_id: String) -> void:
 	current_npc_id = npc_id
 	var npc := CampNpcs.npc_of(npc_id)
 	var sc := CampNpcs.Romance.date_scenario_for(npc_id)
+	var default_title := GameText.npc_interactions("camp_npc_date_tray.default_title")
 	_populate_folio(
 		npc,
-		"相约小叙",
-		CopyFormat.meta(String(npc.get("name", npc_id)), String(sc.get("title", "相约小叙"))),
+		default_title,
+		CopyFormat.meta(String(npc.get("name", npc_id)), String(sc.get("title", default_title))),
 		"静坐片刻，选一句最贴近心意的话回应",
 		String(sc.get("prompt", "")),
 		sc.get("choices", [])
@@ -210,6 +213,7 @@ func _populate_folio(npc: Dictionary, seal_text: String, title_text: String, sub
 	if _portrait != null:
 		_portrait.configure(current_npc_id, false, 2.5)
 		_portrait.set_motion_enabled(motion_enabled)
+		_portrait.trigger_reaction(mode == "date")
 
 	for c in _choices_box.get_children():
 		c.queue_free()
@@ -238,6 +242,7 @@ func _populate_folio(npc: Dictionary, seal_text: String, title_text: String, sub
 		btn.pressed.connect(func():
 			var nid := current_npc_id
 			var cur_mode := mode
+			sound_requested.emit("paper")
 			close_tray()
 			if cur_mode == "story":
 				story_choice_selected.emit(nid, pick)

@@ -11,6 +11,7 @@ signal stoke_requested
 
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
+const NpcPortrait = preload("res://scripts/views/camp/camp_npc_portrait.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 
 const REACTION_PREFERRED := [
@@ -36,6 +37,9 @@ var _actors_host: Control
 var _actor_nodes: Array[Control] = []
 var _actor_hops: Array[float] = [0.0, 0.0, 0.0]
 var _actor_rects: Array[Rect2] = [Rect2(), Rect2(), Rect2()]
+var _spouse_id := ""
+var _spouse_portrait: Control
+var _spouse_rect := Rect2()
 var _fg_layer: Control
 var _cartouche: PanelContainer
 var _cartouche_stamp: Label
@@ -78,6 +82,13 @@ func _ready() -> void:
 		preview.actor.animation_finished.connect(_on_actor_anim_finished.bind(preview))
 		_actors_host.add_child(preview)
 		_actor_nodes.append(preview)
+
+	_spouse_portrait = NpcPortrait.new()
+	_spouse_portrait.name = "CampfireSpouse"
+	_spouse_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_spouse_portrait.visible = false
+	_spouse_portrait.set_motion_enabled(motion_enabled)
+	_actors_host.add_child(_spouse_portrait)
 
 	_fg_layer = Control.new()
 	_fg_layer.name = "AtmosphereForeground"
@@ -207,6 +218,21 @@ func set_party_context(library: RefCounted, visuals: Array[String], new_day := 1
 	_redraw_all()
 
 
+func set_spouse_context(new_spouse_id: String) -> void:
+	_spouse_id = new_spouse_id
+	if is_instance_valid(_spouse_portrait):
+		if _spouse_id.is_empty():
+			_spouse_portrait.visible = false
+		else:
+			_spouse_portrait.configure(_spouse_id, false, 1.15)
+			_spouse_portrait.set_facing(-1)
+			_spouse_portrait.set_motion_enabled(motion_enabled)
+			_spouse_portrait.visible = true
+	_layout_party()
+	_update_actor_lighting()
+	_redraw_all()
+
+
 func set_loot_state(rewards_present: bool, rare_present := false, count := 0, bountiful := false) -> void:
 	has_rewards = rewards_present
 	has_rare_loot = rare_present
@@ -229,6 +255,8 @@ func set_motion_enabled(enabled: bool) -> void:
 	for node in _actor_nodes:
 		if is_instance_valid(node):
 			node.set_motion_enabled(enabled)
+	if is_instance_valid(_spouse_portrait):
+		_spouse_portrait.set_motion_enabled(enabled)
 	_sync_process()
 	_redraw_all()
 
@@ -253,6 +281,12 @@ func handle_courtyard_input(event: InputEvent, offset := Vector2.ZERO) -> bool:
 		# Click the camp Shiba Inu pet -> playful hop & heart sparkle!
 		if _pet_pos != Vector2.ZERO and pos.distance_to(_pet_pos + Vector2(0, -8)) <= 22.0:
 			_pet_camp_dog()
+			return true
+		# Click spouse welcoming by the Main Hall threshold -> loving heart reaction!
+		if not _spouse_id.is_empty() and _spouse_rect.has_point(pos):
+			if is_instance_valid(_spouse_portrait):
+				_spouse_portrait.trigger_reaction(true)
+			stoke_requested.emit()
 			return true
 		# Click a party hero -> friendly hop / action greeting!
 		for i in _party_visuals.size():
@@ -347,6 +381,17 @@ func _layout_party() -> void:
 		node.actor.flip_h = bool(slot.flip)
 		node.arrange()
 		_actor_rects[i] = Rect2(fx - 18.0, fy - 42.0, 36.0, 44.0)
+	if is_instance_valid(_spouse_portrait):
+		if _spouse_id.is_empty():
+			_spouse_rect = Rect2()
+		else:
+			var sx := floorf((s.x * 0.645) / p) * p
+			var sy := floorf((ground_y + 16.0) / p) * p
+			var sw := 42.0
+			var sh := 50.0
+			_spouse_portrait.size = Vector2(sw, sh)
+			_spouse_portrait.position = Vector2(sx - sw * 0.5, sy - sh + 4.0)
+			_spouse_rect = Rect2(sx - 18.0, sy - 44.0, 36.0, 46.0)
 
 
 func _update_actor_lighting() -> void:
@@ -360,6 +405,10 @@ func _update_actor_lighting() -> void:
 		var base := Color.WHITE.lerp(Color(1.07, 0.91, 0.78), dusk * 0.42)
 		base = base.lerp(Color(0.78, 0.82, 0.93).lerp(Color(1.06, 0.89, 0.68), near_fire * 0.62), dark * 0.70)
 		node.modulate = base
+	if is_instance_valid(_spouse_portrait):
+		var sp_base := Color.WHITE.lerp(Color(1.06, 0.92, 0.80), dusk * 0.42)
+		sp_base = sp_base.lerp(Color(0.84, 0.86, 0.94).lerp(Color(1.06, 0.90, 0.72), 0.72), dark * 0.64)
+		_spouse_portrait.modulate = sp_base
 
 
 func _process(delta: float) -> void:

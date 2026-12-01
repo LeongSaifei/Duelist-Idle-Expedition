@@ -176,15 +176,17 @@ var _achievement_claim_ready := false
 var _bag_unseen := false
 var _ritual_ready := false
 var _caravan_ready := false
+var _hub_event_ready := false
 var _expedition_progress := 0.0
 var _expedition_team_progress := [0.0, 0.0]
 var _master_muted := false
 
-func set_facility_attentions(camp_upgrade: bool, neighbor_wish: bool, achievement_ready: bool) -> void:
-	var changed := camp_upgrade_ready != camp_upgrade or _neighbor_wish_ready != neighbor_wish or _achievement_claim_ready != achievement_ready
+func set_facility_attentions(camp_upgrade: bool, neighbor_wish: bool, achievement_ready: bool, hub_event_ready := false) -> void:
+	var changed := camp_upgrade_ready != camp_upgrade or _neighbor_wish_ready != neighbor_wish or _achievement_claim_ready != achievement_ready or _hub_event_ready != hub_event_ready
 	camp_upgrade_ready = camp_upgrade
 	_neighbor_wish_ready = neighbor_wish
 	_achievement_claim_ready = achievement_ready
+	_hub_event_ready = hub_event_ready
 	if changed:
 		_sync_facility_attentions_visuals()
 		queue_redraw()
@@ -235,7 +237,7 @@ func _sync_facility_attentions_visuals() -> void:
 	if nav.has("camp") and nav.camp.has_method("set_attention"):
 		if camp_upgrade_ready:
 			nav.camp.set_attention(true, Color("e66248"))
-		elif _neighbor_wish_ready:
+		elif _neighbor_wish_ready or _hub_event_ready:
 			nav.camp.set_attention(true, Color("e8b95a"))
 		else:
 			nav.camp.set_attention(false)
@@ -1615,9 +1617,8 @@ func resource_amounts(snapshot: Dictionary) -> Dictionary:
 	return amounts
 
 func present_resources(snapshot: Dictionary) -> void:
-	if is_instance_valid(villagers) and villagers.has_method("set_wish_npcs"):
-		var wish_ids: Array = snapshot.get("camp_npcs", {}).get("wish_ids", [])
-		villagers.set_wish_npcs(wish_ids)
+	if is_instance_valid(villagers) and villagers.has_method("sync_npc_status_from_snapshot"):
+		villagers.sync_npc_status_from_snapshot(snapshot)
 	var amounts := resource_amounts(snapshot)
 	_materials_stocked_count = 0
 	_materials_mithril_full = false

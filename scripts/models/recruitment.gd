@@ -71,7 +71,12 @@ static func free_refresh_ready(state: Dictionary, now := 0) -> bool:
 
 
 static func refresh_price(model: RefCounted, normal_price: int, now := 0) -> int:
-	return 0 if model.talent_free_ready(now) else normal_price
+	if model.talent_free_ready(now):
+		return 0
+	var hub_b: Variant = model.state.get("camp_hub", {})
+	if hub_b is Dictionary and String((hub_b as Dictionary).get("decree", "harvest")) == "talent":
+		return maxi(1, int(round(float(normal_price) * 0.75)))
+	return normal_price
 
 
 static func _pay_refresh(state: Dictionary, price: int, now: int) -> void:
@@ -173,13 +178,13 @@ static func _hire(model: RefCounted, id: String, hero: Dictionary, cost: int) ->
 	model.notify_changed()
 
 
-static func refresh_lobby(model: RefCounted) -> bool:
+static func refresh_lobby(model: RefCounted, preference := "") -> bool:
 	var state: Dictionary = model.state
 	var now := int(Time.get_unix_time_from_system())
 	var price := refresh_price(model, Data.LOBBY_REFRESH_COST, now)
 	if price > 0 and int(state.gold) < price:
 		return false
-	if not roll_batch(model).ok:
+	if not roll_batch(model, "", preference).ok:
 		return false
 	_pay_refresh(state, price, now)
 	model.notify_message(CopyCatalog.FEEDBACK["lobby_refreshed_fmt"] % (int(state["lobby_rolled"]) + 1))
@@ -187,7 +192,24 @@ static func refresh_lobby(model: RefCounted) -> bool:
 	return true
 
 
-static func roll_batch(model: RefCounted, invitation := "") -> Dictionary:
+static func _preferred_archetype(state: Dictionary, preference: String) -> String:
+	if preference.is_empty():
+		return ""
+	var camp := int(state.camp)
+	if preference == "need_mat":
+		var lines := Data.material_lines(state.roster, camp)
+		for hero_row in Data.HEROES:
+			var arch := String(hero_row.id)
+			var mat := Data.material_of(arch)
+			if mat != "wood" and int(lines.get(mat, 0)) <= 0 and bool(Data.unlock_state(arch, state.roster, camp).ok):
+				return arch
+		return ""
+	if not Data.hero(preference).is_empty() and bool(Data.unlock_state(preference, state.roster, camp).ok):
+		return preference
+	return ""
+
+
+static func roll_batch(model: RefCounted, invitation := "", preference := "") -> Dictionary:
 	var state: Dictionary = model.state
 	var slots: Dictionary = state.get("slots", {})
 	var taken: Array = []
@@ -206,6 +228,9 @@ static func roll_batch(model: RefCounted, invitation := "") -> Dictionary:
 			locked_visuals.append(Data.visual_of_slot(slots, sid))
 	if open_slots.is_empty():
 		return {"ok": false, "reason": GameText.interface("recruitment.roll_batch.reason")}
+	var bias_arch := _preferred_archetype(state, preference)
+	if not bias_arch.is_empty() and not open_archetypes.has(bias_arch):
+		open_archetypes[0] = bias_arch
 	var featured := not invitation.is_empty()
 	if featured:
 		BagShop.remove_item(state, invitation, 1)

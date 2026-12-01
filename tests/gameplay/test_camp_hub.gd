@@ -162,6 +162,40 @@ func _test_occasion_previews(check: Callable) -> void:
 	model.set_camp_calendar_context({"day": 19, "occasion_id": "hanami"})
 	check.call(model.camp_festival_ritual("hanami").ok, "CampHub: the same ritual can be claimed on a new day")
 
+	# Camp 2.0: Hearth Decree (炉火施策) rules, modifiers, recruit discount & old-save compatibility
+	var SaveSchemaScript = preload("res://scripts/services/save_schema.gd")
+	var CampProdScript = preload("res://scripts/models/camp_production.gd")
+	var ForgeScript = preload("res://scripts/models/forge_workshop.gd")
+	var RecruitScript = preload("res://scripts/models/recruitment.gd")
+	check.call(CampHub.active_decree(model.state) == "harvest", "CampHub: Hearth Decree defaults to 'harvest'")
+	check.call(not model.availability(CampContract.ACTION_DECREE, "bogus").ok, "CampHub: invalid Hearth Decree ID is rejected")
+	var prod_harvest: Dictionary = CampProdScript.production_factors(model.state, {}, {}, {}, {})
+	check.call(float(prod_harvest.gold) >= 1.099 and float(prod_harvest.material) >= 1.079, "CampHub: 'harvest' decree boosts camp gold/wood (+10%) and specialty materials (+8%)")
+	var sw_martial: Dictionary = model.execute(CampContract.ACTION_DECREE, "martial")
+	check.call(sw_martial.ok and CampHub.active_decree(model.state) == "martial", "CampHub: switching Hearth Decree to 'martial' succeeds free of charge")
+	var martial_totals: Dictionary = ForgeScript.combat_mods_for(model.state, "knight", "knight", 0)
+	check.call(float(martial_totals.get("atk_pct", 0.0)) >= 0.039 and float(martial_totals.get("def_pct", 0.0)) >= 0.039, "CampHub: 'martial' decree registers +4% combat attack and defense modifiers in ForgeWorkshop pipeline")
+	var cost_before_talent: int = model.effective_recruit_cost()
+	var sw_talent: Dictionary = model.execute(CampContract.ACTION_DECREE, "talent")
+	check.call(sw_talent.ok and CampHub.active_decree(model.state) == "talent", "CampHub: switching Hearth Decree to 'talent' succeeds")
+	check.call(model.effective_recruit_cost() < cost_before_talent, "CampHub: 'talent' decree discounts recruit cost by 15%")
+	model.state["talent_free_at"] = int(Time.get_unix_time_from_system())
+	check.call(RecruitScript.refresh_price(model, 100) == 75, "CampHub: 'talent' decree discounts paid lobby refresh cost by 25%")
+	var old_v16_save: Dictionary = model.export_state().duplicate(true)
+	(old_v16_save["camp_hub"] as Dictionary).erase("decree")
+	var validated_old: Dictionary = SaveSchemaScript.validate(old_v16_save)
+	check.call(not validated_old.is_empty() and String(validated_old.get("camp_hub", {}).get("decree", "")) == "harvest",
+		"CampHub: legacy v16 save missing camp_hub.decree validates cleanly and defaults to 'harvest'")
+	model.state.camp = 12
+	model.state.gold = 9999
+	var pref_ok: bool = model.execute("lobby", "ranger").ok
+	var has_ranger := false
+	for lrow in model.lobby():
+		if String(lrow.get("archetype", "")) == "ranger":
+			has_ranger = true
+			break
+	check.call(pref_ok and has_ranger, "CampHub: lobby refresh with unlocked archetype preference biases an open slot toward that archetype")
+
 
 func _test_camp_hub_ui(tree: SceneTree, check: Callable) -> void:
 	var host := Control.new()

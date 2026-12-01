@@ -914,8 +914,7 @@ func _build_term_compact_tile(ent: Dictionary) -> Button:
 	var title := Label.new()
 	UI.set_copy(title, String(ent.name))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Typography.apply(title, &"section" if lit else &"caption")
-	title.add_theme_font_size_override("font_size", 11)
+	Typography.apply(title, &"section" if lit else &"caption", 11)
 	title.add_theme_color_override("font_color", UI.SEAL if is_active else (season_col if lit else Color("8f806a")))
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_child(title)
@@ -923,92 +922,22 @@ func _build_term_compact_tile(ent: Dictionary) -> Button:
 
 
 func _build_rare_plaque(ent: Dictionary) -> Button:
-	var ekey := String(ent.key)
-	var lit := bool(ent.get("collected", false)) or bool(ent.get("active", false))
-	var is_active := bool(ent.get("active", false))
-	var accent := Color(String(ent.get("accent_hex", "c89438")))
-
-	var tile := Button.new()
-	tile.name = "RarePlaque_" + String(ent.id)
-	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tile.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	tile.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	_apply_plate_style(tile, lit, is_active, ekey == active_entry_key)
-	tile.draw.connect(_draw_plate_overlay.bind(tile, ekey, lit, is_active, accent))
-	tile.pressed.connect(func():
-		if active_entry_key == ekey:
-			pulse_active_entry()
-		else:
-			select_entry(ekey, true))
-
-	var hb := HBoxContainer.new()
-	hb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	hb.offset_left = 12
-	hb.offset_right = -12
-	hb.alignment = BoxContainer.ALIGNMENT_CENTER
-	hb.add_theme_constant_override("separation", 12)
-	hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tile.add_child(hb)
-
-	var stamp := TextureRect.new()
-	stamp.texture = AlmanacArtHelper.entry_stamp_texture(ent, 48)
-	stamp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	stamp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	stamp.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	stamp.custom_minimum_size = Vector2(48, 48)
-	stamp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stamp.modulate = Color.WHITE if lit else Color(0.86, 0.78, 0.66, 0.62)
-	hb.add_child(stamp)
-
-	var mid := VBoxContainer.new()
-	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	mid.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	mid.add_theme_constant_override("separation", 3)
-	mid.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hb.add_child(mid)
-
-	var top_r := HBoxContainer.new()
-	top_r.add_theme_constant_override("separation", 8)
-	top_r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	mid.add_child(top_r)
-
-	var nm := Label.new()
-	UI.set_copy(nm, String(ent.name))
-	Typography.apply(nm, &"heading" if lit else &"section")
-	nm.add_theme_font_size_override("font_size", 15)
-	nm.add_theme_color_override("font_color", UI.SEAL if is_active else (accent if lit else Color("7e705c")))
-	nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	top_r.add_child(nm)
-
-	var cadence := Label.new()
-	UI.set_copy(cadence, CopyFormat.meta(String(ent.fact_1_val), String(ent.fact_2_val)))
-	cadence.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	Typography.apply(cadence, &"caption")
-	cadence.add_theme_font_size_override("font_size", 11)
-	cadence.add_theme_color_override("font_color", Color("8a7c68"))
-	cadence.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	top_r.add_child(cadence)
-
-	var hint_lbl := Label.new()
-	UI.set_copy(hint_lbl, String(ent.lore))
-	hint_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	Typography.apply(hint_lbl, &"caption")
-	hint_lbl.add_theme_font_size_override("font_size", 11)
-	hint_lbl.add_theme_color_override("font_color", Color("665848") if lit else Color("9a8c78"))
-	hint_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	mid.add_child(hint_lbl)
-	return tile
+	return _build_wide_plaque(ent, true)
 
 
 func _build_spell_plaque(ent: Dictionary) -> Button:
+	return _build_wide_plaque(ent, false)
+
+
+func _build_wide_plaque(ent: Dictionary, is_rare: bool) -> Button:
 	var ekey := String(ent.key)
 	var lit := bool(ent.get("collected", false)) or bool(ent.get("active", false))
 	var is_active := bool(ent.get("active", false))
-	var accent := Color(String(ent.get("accent_hex", "5c7a8a")))
+	var accent := Color(String(ent.get("accent_hex", "c89438" if is_rare else "5c7a8a")))
+	var stamp_px := 48 if is_rare else 24
 
 	var tile := Button.new()
-	tile.name = "SpellPlaque_" + String(ent.id)
+	tile.name = ("RarePlaque_" if is_rare else "SpellPlaque_") + String(ent.id)
 	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tile.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tile.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -1030,11 +959,11 @@ func _build_spell_plaque(ent: Dictionary) -> Button:
 	tile.add_child(hb)
 
 	var stamp := TextureRect.new()
-	stamp.texture = AlmanacArtHelper.entry_stamp_texture(ent, 24)
+	stamp.texture = AlmanacArtHelper.entry_stamp_texture(ent, stamp_px)
 	stamp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	stamp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	stamp.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	stamp.custom_minimum_size = Vector2(24, 24)
+	stamp.custom_minimum_size = Vector2(stamp_px, stamp_px)
 	stamp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stamp.modulate = Color.WHITE if lit else Color(0.86, 0.78, 0.66, 0.62)
@@ -1054,30 +983,29 @@ func _build_spell_plaque(ent: Dictionary) -> Button:
 
 	var nm := Label.new()
 	UI.set_copy(nm, String(ent.name))
-	Typography.apply(nm, &"heading" if lit else &"section")
-	nm.add_theme_font_size_override("font_size", 15)
+	Typography.apply(nm, &"heading" if lit else &"section", 15)
 	nm.add_theme_color_override("font_color", UI.SEAL if is_active else (accent if lit else Color("7e705c")))
 	nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top_r.add_child(nm)
 
-	var sched := Label.new()
-	UI.set_copy(sched, GameText.codex_ui("codex_almanac_spread.build_spell_plaque.sched_text") % [String(ent.fact_2_val), int(ent.get("duration", 3))])
-	sched.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	Typography.apply(sched, &"caption")
-	sched.add_theme_font_size_override("font_size", 11)
-	sched.add_theme_color_override("font_color", Color("8a7c68"))
-	sched.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	top_r.add_child(sched)
+	var meta_lbl := Label.new()
+	var meta_text := CopyFormat.meta(String(ent.fact_1_val), String(ent.fact_2_val)) if is_rare else (
+		GameText.codex_ui("codex_almanac_spread.build_spell_plaque.sched_text") % [String(ent.fact_2_val), int(ent.get("duration", 3))])
+	UI.set_copy(meta_lbl, meta_text)
+	meta_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	Typography.apply(meta_lbl, &"caption", 11)
+	meta_lbl.add_theme_color_override("font_color", Color("8a7c68"))
+	meta_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_r.add_child(meta_lbl)
 
-	var phases_arr: Array = ent.get("phases", [])
-	var phase_lbl := Label.new()
-	UI.set_copy(phase_lbl, " → ".join(PackedStringArray(phases_arr)))
-	phase_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	Typography.apply(phase_lbl, &"caption")
-	phase_lbl.add_theme_font_size_override("font_size", 11)
-	phase_lbl.add_theme_color_override("font_color", Color("665848") if lit else Color("9a8c78"))
-	phase_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	mid.add_child(phase_lbl)
+	var sub_lbl := Label.new()
+	var sub_text := String(ent.lore) if is_rare else " → ".join(PackedStringArray(ent.get("phases", [])))
+	UI.set_copy(sub_lbl, sub_text)
+	sub_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	Typography.apply(sub_lbl, &"caption", 11)
+	sub_lbl.add_theme_color_override("font_color", Color("665848") if lit else Color("9a8c78"))
+	sub_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mid.add_child(sub_lbl)
 	return tile
 
 

@@ -162,7 +162,8 @@ func perform(action: String, id: String) -> Dictionary:
 		refresh()
 	if result.ok and is_instance_valid(view) and view.has_method("play_action_success"):
 		view.play_action_success(action, id)
-	if result.ok and action == "npc_interact":
+	var has_npc_feedback := action == "npc_interact" or (action == "bag_use" and not String(result.get("npc_id", "")).is_empty())
+	if result.ok and has_npc_feedback:
 		if services != null and services.bus != null:
 			services.bus.emit_npc_feedback(result)
 		if is_instance_valid(view) and view.has_method("show_npc_interaction_result"):

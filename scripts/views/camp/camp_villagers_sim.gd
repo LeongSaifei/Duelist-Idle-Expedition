@@ -20,7 +20,46 @@ static func set_npc_highlights(host, birthdays: Array, stories: Array, spouse: S
 	for v in stories:
 		host.story_npc_ids.append(String(v))
 	host.spouse_npc_id = spouse
+	host.spouse_id = spouse
 	host.queue_redraw()
+
+
+static func set_npc_status_sets(host, wishes: Array, favors: Array, close_friends: Array, ungreeted: Array, new_spouse_id := "") -> void:
+	host.wish_npc_ids.clear()
+	for v in wishes:
+		host.wish_npc_ids.append(String(v))
+	host.favor_npc_ids.clear()
+	for v in favors:
+		host.favor_npc_ids.append(String(v))
+	host.close_friend_ids.clear()
+	for v in close_friends:
+		host.close_friend_ids.append(String(v))
+	host.ungreeted_npc_ids.clear()
+	for v in ungreeted:
+		host.ungreeted_npc_ids.append(String(v))
+	host.spouse_id = new_spouse_id
+	host.spouse_npc_id = new_spouse_id
+	host.queue_redraw()
+
+
+static func sync_npc_status_from_snapshot(host, snapshot: Dictionary) -> void:
+	var npcs_snap: Dictionary = snapshot.get("camp_npcs", {}) if snapshot.get("camp_npcs") is Dictionary else {}
+	var wish_ids: Array = npcs_snap.get("wish_ids", [])
+	var favor_ids: Array = []
+	var close_ids: Array = []
+	var ungreet_ids: Array = []
+	var by_id: Dictionary = npcs_snap.get("by_id", {}) if npcs_snap.get("by_id") is Dictionary else {}
+	for nid in by_id:
+		var info: Dictionary = by_id[nid]
+		if not bool(info.get("unlocked", false)):
+			continue
+		if bool(info.get("favor_available", false)) and not bool(info.get("favor_done_today", false)):
+			favor_ids.append(String(nid))
+		if int(info.get("level", 0)) >= 3:
+			close_ids.append(String(nid))
+		if not bool(info.get("greeted_today", false)):
+			ungreet_ids.append(String(nid))
+	set_npc_status_sets(host, wish_ids, favor_ids, close_ids, ungreet_ids, String(npcs_snap.get("spouse_id", "")))
 
 
 static func step_hover_probe(host, dt: float) -> void:

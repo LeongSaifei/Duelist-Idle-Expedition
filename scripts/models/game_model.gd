@@ -82,7 +82,7 @@ func archetype_of(id: String) -> String:
 
 
 func recruit_discount_rate() -> float:
-	return Data.recruit_discount_rate(climate_blessing)
+	return minf(0.50, Data.recruit_discount_rate(climate_blessing) + float(CampHub.decree_bonuses(state).get("recruit_discount", 0.0)))
 
 
 func sync_weather_prayer(mode: String, target_day: int) -> void:
@@ -416,8 +416,8 @@ func refresh_talent(id: String) -> bool:
 ## 只换还没入队的人——已经招募的人职业和天赋都定型了，否则"天赋跟随角色"
 ## 就变成"天赋跟随大厅"，玩家可以靠反复刷大厅把一个人洗成绝世。
 ## 一次刷新换整批（而不是一个个刷），所以价格按一次算，复用的是每日免费那套额度。
-func refresh_lobby() -> bool:
-	return Recruitment.refresh_lobby(self)
+func refresh_lobby(preference := "") -> bool:
+	return Recruitment.refresh_lobby(self, preference)
 
 
 ## 每次刷大厅都要掷出真正不同的一批：拿时间戳 + 已刷次数当种子，

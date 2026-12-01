@@ -78,6 +78,8 @@ var _hovered_prop := ""
 var _ritual_fx_timer := 0.0
 var _ritual_particles: Array[Dictionary] = []
 var ambient_lantern_hints := {"expansion": false, "neighbors": false}
+var _last_spoils_seq := -1
+var _spoils_cart_boost := 0.0
 
 
 func set_ambient_lantern_hints(hints: Dictionary) -> void:
@@ -491,6 +493,12 @@ func set_hub_state(hub: Dictionary) -> void:
 	ritual_id = r_id
 	ritual_title = r_title
 	ritual_verb = r_verb
+	var seq := int(hub.get("last_spoils_seq", 0))
+	if _last_spoils_seq >= 0 and seq > _last_spoils_seq:
+		_spoils_cart_boost = 1.0 if motion_enabled else 0.0
+		_cart_phase = 0.08
+		changed = true
+	_last_spoils_seq = seq
 	if changed:
 		_request_redraw()
 
@@ -511,6 +519,7 @@ func set_motion_enabled(enabled: bool) -> void:
 		_lantern_pulse = [0.0, 0.0]
 		_basin_ripple = 0.0
 		_ritual_fx_timer = 0.0
+		_spoils_cart_boost = 0.0
 		_ritual_particles.clear()
 		for k in _hover_weights:
 			_hover_weights[k] = 1.0 if hovered_zone == k else 0.0
@@ -541,7 +550,9 @@ func _process(delta: float) -> void:
 			_ritual_particles.remove_at(i)
 	var target_door := 1.0 if (hovered_zone == "expansion" or solo_hall_mode) else 0.0
 	_door_open_amount = move_toward(_door_open_amount, target_door, delta * 5.0)
-	_cart_phase = fposmod(_cart_phase + delta * 0.095, 1.0)
+	_spoils_cart_boost = maxf(0.0, _spoils_cart_boost - delta * 0.14)
+	var cart_speed := 0.165 if _spoils_cart_boost > 0.01 else 0.095
+	_cart_phase = fposmod(_cart_phase + delta * cart_speed, 1.0)
 	var hover_moved := false
 	for k in _hover_weights:
 		var tgt := 1.0 if hovered_zone == k else 0.0
@@ -662,7 +673,7 @@ func _draw() -> void:
 	var stone_face := Color("827968").darkened(dark * 0.38)
 	var stone_hi := Color("ada38f").darkened(dark * 0.35)
 	var moss_c := Color("4e6b42").darkened(dark * 0.50) if season != 3 else Color("cbd8e0").darkened(dark * 0.45)
-	if not (solo_hall_mode and blueprint_active):
+	if not solo_hall_mode:
 		# Main Hall entrance granite apron slabs (靴脱ぎ石) stepping gently onto the gravel
 		for i in 3:
 			var sw := floorf((40.0 + float(i) * 12.0) / 2.0) * 2.0
@@ -719,8 +730,8 @@ func _draw() -> void:
 		_draw_stone_lantern(Vector2(right_lan_x, fy + 6.0), lantern_lit, night_air, dark, moss_c, float(_lantern_pulse[1]))
 		_draw_tsukubai_basin(Vector2(left_lan_x - 36.0, fy + 10.0), dark, moss_c)
 
-	# 3. Warm dusk/evening/late-night ground light pools cast onto courtyard gravel in front of ALL 3 buildings!
-	if lantern_lit > 0.08 and night_air > 0.04 and not (solo_hall_mode and blueprint_active):
+	# 3. Warm dusk/evening/late-night ground light pools cast onto courtyard gravel in front of ALL 3 buildings (courtyard only)!
+	if not solo_hall_mode and lantern_lit > 0.08 and night_air > 0.04:
 		var hq_scale := lerpf(0.62, 1.0, window_lit)
 		var hq_strength := lantern_lit * night_air * lerpf(0.68, 1.15, window_lit)
 		_draw_ground_light_pool(Vector2(cx, fy + 16.0), 118.0 * hq_scale, 22.0 * hq_scale, hq_strength)
@@ -940,8 +951,8 @@ func _draw_foreground_overlay() -> void:
 		ov.draw_rect(Rect2(bx1 - 14.0, fy + 3.0, 14.0, 2.0), bc)
 		ov.draw_rect(Rect2(bx1 - 2.0, fy - 9.0, 2.0, 12.0), bc)
 
-	# 6. Foreground courtyard rain/snow streaks falling in front of the buildings
-	if rain_rate > 0.05:
+	# 6. Foreground courtyard rain/snow streaks falling in front of the buildings (outdoor courtyard only)
+	if not solo_hall_mode and rain_rate > 0.05:
 		var drops := clampi(int(14.0 + rain_rate * 18.0), 12, 56)
 		var rain_col := Color(0.78, 0.87, 0.95, clampf(0.22 + rain_rate * 0.12, 0.22, 0.50))
 		var slant := wind * 14.0
@@ -951,7 +962,7 @@ func _draw_foreground_overlay() -> void:
 			var x0 := fposmod(rx * size.x + ry * slant * 8.0, size.x)
 			var y0 := ry * size.y
 			ov.draw_line(Vector2(x0, y0), Vector2(x0 + slant * 0.35, y0 + 11.0 + rain_rate * 3.0), rain_col, 1.5)
-	if snow_rate > 0.05:
+	if not solo_hall_mode and snow_rate > 0.05:
 		var flakes := clampi(int(16.0 + snow_rate * 20.0), 14, 62)
 		var flake_col := Color(0.96, 0.98, 1.0, clampf(0.55 + snow_rate * 0.16, 0.55, 0.90))
 		for i in flakes:
@@ -986,6 +997,11 @@ func _draw_courtyard_cart(canvas: Control, track_y: float, start_x: float, end_x
 	canvas.draw_rect(Rect2(cx - 9.0, track_y - 7.0 + bob, 16.0, 6.0), Color(0.49, 0.35, 0.22, fade))
 	canvas.draw_rect(Rect2(cx - 7.0, track_y - 11.0 + bob, 7.0, 4.0), Color(0.88, 0.68, 0.26, fade))
 	canvas.draw_rect(Rect2(cx + 1.0, track_y - 10.0 + bob, 6.0, 3.0), Color(0.75, 0.56, 0.35, fade))
+	if _spoils_cart_boost > 0.01:
+		var glow := clampf(_spoils_cart_boost, 0.0, 1.0) * fade
+		canvas.draw_rect(Rect2(cx - 8.0, track_y - 14.0 + bob, 6.0, 3.0), Color(0.98, 0.84, 0.38, glow))
+		canvas.draw_rect(Rect2(cx - 1.0, track_y - 13.0 + bob, 5.0, 3.0), Color(0.82, 0.32, 0.24, glow))
+		_draw_soft_halo(canvas, Vector2(cx - 2.0, track_y - 10.0 + bob), 18.0, Color(1.0, 0.84, 0.38), glow * 0.55)
 	canvas.draw_rect(Rect2(cx - 8.0, track_y - 2.0, 5.0, 5.0), ink)
 	canvas.draw_rect(Rect2(cx + 1.0, track_y - 2.0, 5.0, 5.0), ink)
 	canvas.draw_rect(Rect2(cx + 10.0, track_y - 12.0, 6.0, 12.0), Color(0.24, 0.32, 0.42, fade))

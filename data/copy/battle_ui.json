@@ -423,5 +423,7 @@
 	"expedition_artifacts.seal_redeploy": "整",
 	"expedition_vfx_depth.seal_guard": "挡",
 	"expedition_vfx_depth.seal_parry": "反",
-	"expedition_vfx_depth.seal_shell": "御"
+	"expedition_vfx_depth.seal_shell": "御",
+	"expedition_page.spouse_charm.subtitle": "同心护行",
+	"expedition_page.spouse_charm.extra": "★ %s相伴：%s"
 }

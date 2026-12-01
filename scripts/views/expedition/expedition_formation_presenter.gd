@@ -430,7 +430,8 @@ static func present_party(host: Control, projection: Dictionary) -> void:
 		host.dual_roster.present(projection, host.selected_team)
 	_refresh_team_oil_button(host)
 	_refresh_team_charm_button(host)
-	host._refresh_active_charm(projection.get("camp_npcs", {}).get("active_charm", {}))
+	var npcs_snap: Dictionary = projection.get("camp_npcs", {}) if projection.get("camp_npcs") is Dictionary else {}
+	host._refresh_active_charm(npcs_snap.get("active_charm", {}), npcs_snap)
 	# 编队网格显示的是**选中那一队**的成员，不是"全部出战成员"。
 	var teams: Array = projection.get("teams", [])
 	var row: Dictionary = teams[host.selected_team] if host.selected_team < teams.size() else {}

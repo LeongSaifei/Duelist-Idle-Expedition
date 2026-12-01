@@ -145,10 +145,13 @@ const SNAPSHOT_KEYS := [
 	"total_interactions",
 	"spouse_id",
 	"spouse_name",
+	"spouse_bonuses",
 	"spouse_bonus_summary",
 	"birthday_ids",
 	"trinket_discovered",
 	"trinket_total",
+	"trinkets_discovered",
+	"trinkets_total",
 ]
 
 ## Required per-NPC keys inside `snapshot().camp_npcs.items[i]` / `by_id[npc_id]`.
@@ -178,8 +181,13 @@ const NPC_ROW_KEYS := [
 	"favor_done_today",
 	"venue_done_today",
 	"romanceable",
+	"romance_unlocked",
 	"romance",
+	"romance_title",
 	"is_spouse",
+	"can_marry",
+	"date_done_today",
+	"spouse_gift_ready",
 	"stroll_done_today",
 	"festival_done_today",
 	"is_birthday_today",

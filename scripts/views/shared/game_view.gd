@@ -388,30 +388,7 @@ func _bind_scene() -> void:
 	refs = Bindings.collect(self, "game_ref")
 	pages = Bindings.collect(self, "game_page")
 	camp_dock = $CampDock
-	pages.camp.lobby_refresh_requested.connect(func(): action_requested.emit("lobby", ""))
-	pages.camp.recruit_requested.connect(func(id: String): action_requested.emit("recruit", id))
-	pages.camp.inspect_requested.connect(_inspect_lobby_candidate)
-	if pages.camp.has_signal("npc_interact_requested"):
-		pages.camp.npc_interact_requested.connect(_dispatch_npc_interact)
-	if pages.camp.has_signal("bag_item_use_requested"):
-		pages.camp.bag_item_use_requested.connect(func(item_id: String):
-			action_requested.emit("bag_use", item_id))
-	if pages.camp.has_signal("npc_codex_requested"):
-		pages.camp.npc_codex_requested.connect(func(npc_id: String):
-			open_codex_entry("neighbors", npc_id))
-	if pages.camp.has_signal("npc_welcome_acknowledged"):
-		pages.camp.npc_welcome_acknowledged.connect(func(tier: int):
-			action_requested.emit("npc_welcome_ack", str(tier)))
-	if pages.camp.has_signal("festival_ritual_requested"):
-		pages.camp.festival_ritual_requested.connect(func(occasion_id: String):
-			action_requested.emit("camp_festival_ritual", occasion_id))
-	if pages.camp.has_signal("forge_smelt_requested"):
-		pages.camp.forge_smelt_requested.connect(func(mat_id: String):
-			_open_forge_station("smelt", "", mat_id))
-	if pages.camp.has_signal("frontier_expedition_requested"):
-		pages.camp.frontier_expedition_requested.connect(func(region_idx: int):
-			if expedition != null and expedition.map_view != null and expedition.map_view.has_method("scroll_to_region"):
-				expedition.map_view.scroll_to_region.call_deferred(region_idx, true))
+	PagePresenter.bind_camp_signals(self)
 	if pages.has("roster") and pages.roster.has_signal("floor_audio_requested"):
 		pages.roster.floor_audio_requested.connect(func(kind: String):
 			if ui_audio != null:
@@ -845,20 +822,27 @@ func play_action_success(action: String, payload: String) -> void:
 				pages.camp.trigger_festival_celebration(occ_id)
 			if is_instance_valid(music) and music.has_method("duck_for_cue"):
 				music.duck_for_cue(-4.0, 0.55)
+			if is_instance_valid(camp_dock.ambient_audio):
+				camp_dock.ambient_audio.add_room_activity()
 		"expand":
 			cue = "festival_kagura_bell"
 			if is_instance_valid(camp_dock) and camp_dock.has_method("trigger_milestone_celebration"):
 				camp_dock.trigger_milestone_celebration("upgrade")
 			if pages.has("camp") and is_instance_valid(pages.camp) and pages.camp.has_method("trigger_festival_celebration"):
 				pages.camp.trigger_festival_celebration("new_year")
+			if is_instance_valid(camp_dock.ambient_audio):
+				camp_dock.ambient_audio.add_room_activity()
+		"camp_upgrade", "recruit":
+			if is_instance_valid(camp_dock.ambient_audio):
+				camp_dock.ambient_audio.add_room_activity()
 		"forge_smelt": cue = "furnace_bellows"
 		"npc_interact":
 			var verb := payload.get_slice("@", 1)
-			if verb == "tea_party" and is_instance_valid(camp_dock.ambient_audio):
+			if verb in ["tea_party", "marry", "festival"] and is_instance_valid(camp_dock.ambient_audio):
 				camp_dock.ambient_audio.add_room_activity()
-			elif verb == "festival":
+			if verb == "festival":
 				cue = "festival_kagura_bell"
-	if action.begins_with("forge_") and is_instance_valid(camp_dock.ambient_audio):
+	if (action.begins_with("forge_") or action.begins_with("shop_")) and is_instance_valid(camp_dock.ambient_audio):
 		camp_dock.ambient_audio.add_room_activity()
 	if action.begins_with("shop_buy_") or action == "camp_caravan_buy":
 		cue = "purchase_receipt"

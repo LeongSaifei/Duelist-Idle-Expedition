@@ -127,7 +127,6 @@
 	"camp_npcs.schedule_summary_for.labels_2": "昼",
 	"camp_npcs.schedule_summary_for.labels_3": "暮",
 	"camp_npcs.schedule_summary_for.labels_4": "夜",
-
 	"camp_npcs.short_cost_label.ash": "灰",
 	"camp_npcs.short_cost_label.dust": "尘",
 	"camp_npcs.short_cost_label.gold": "金",
@@ -141,7 +140,6 @@
 	"camp_npcs.snapshot_5": "打招呼",
 	"camp_npcs.venue_interaction_spec": "亲近闲叙",
 	"camp_npcs.venue_interaction_spec_2": "互动",
-
 	"gift.offer.detail": "送出“{gift}”",
 	"gift.wish.detail": "今天的心愿是“{gift}”",
 	"neighbor_interaction.charm.play_tag": "送行御守",
@@ -165,5 +163,19 @@
 	"rumor.remaining.detail": "打听心愿或托付，今日还可问 {remaining} 次",
 	"hover.reward_good": "通常回礼",
 	"hover.reward_great": "上佳回礼",
-	"camp_neighbors_stage.top_beam.tea_label": "茶兴"
+	"camp_neighbors_stage.top_beam.tea_label": "茶兴",
+	"camp_courtyard_neighbors.festival_cheer": "同庆%s！",
+	"camp_courtyard_neighbors.festival_cheer_default": "好兆头，满院添喜！",
+	"camp_neighbor_dossier.divorce.idle": "解缘",
+	"camp_neighbor_dossier.divorce.armed": "再点解缘",
+	"camp_neighbor_dossier.romance.default_title": "微澜",
+	"camp_npc_quick_menu.spouse_badge": "★伴侣",
+	"camp_wedding.badge.left": "[[term:SETTLEMENT_NAME]]祝言",
+	"camp_wedding.badge.right": "红线定情",
+	"camp_wedding.confirm": "铭记此约",
+	"camp_wedding.heading": "与 %s 结为[[term:SETTLEMENT_NAME]]伴侣",
+	"camp_wedding.default_bonus": "每日可在[[term:CAMP_HALLS/neighbors]]免费领取伴侣暖心手作",
+	"camp_npc_date_tray.default_title": "相约小叙",
+	"camp_neighbor_dossier.keepsake.equip": "佩带信物",
+	"camp_neighbor_dossier.keepsake.equipped": "已佩带"
 }

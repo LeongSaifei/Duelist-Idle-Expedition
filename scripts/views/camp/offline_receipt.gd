@@ -37,6 +37,8 @@ var intro_playing := false
 var _intro: Tween
 var _receipt_key := ""
 var _last_animated_key := ""
+var _spouse_id := ""
+var _bonus_tags: Array[String] = []
 
 
 func _ready() -> void:
@@ -82,7 +84,7 @@ func _ready() -> void:
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	UI.Typography.apply(note, &"caption")
 	note.add_theme_font_size_override("font_size", 11)
-	note.add_theme_color_override("font_color", Color("d8c39d"))
+	note.add_theme_color_override("font_color", Color("ebd9b5"))
 	note.add_theme_color_override("font_shadow_color", Color(0.06, 0.04, 0.02, 0.76))
 	note.add_theme_constant_override("shadow_offset_x", 0)
 	note.add_theme_constant_override("shadow_offset_y", 1)
@@ -190,22 +192,43 @@ func set_party_context(library: RefCounted, visuals: Array[String], journey_day 
 		vignette.set_party_context(library, visuals, journey_day)
 
 
+func set_reunion_context(new_spouse_id: String, tags: Array) -> void:
+	_spouse_id = new_spouse_id
+	_bonus_tags.clear()
+	for t in tags:
+		var s := str(t).strip_edges()
+		if not s.is_empty():
+			_bonus_tags.append(s)
+	if is_instance_valid(vignette) and vignette.has_method("set_spouse_context"):
+		vignette.set_spouse_context(_spouse_id)
+
+
+func spouse_id() -> String:
+	return _spouse_id
+
+
+func bonus_tags() -> Array[String]:
+	return _bonus_tags.duplicate()
+
+
 func scene_crown_height() -> float:
+	var note_pad := 16.0 if (note != null and note.visible) else 0.0
 	if entries.is_empty():
-		return 196.0
+		return 196.0 - note_pad
 	if entries.size() <= 2:
-		return 202.0
-	return 160.0
+		return 202.0 - note_pad
+	return 160.0 - note_pad
 
 
 func preferred_canvas_size() -> Vector2i:
+	var extra_h := 24 if (note != null and note.visible) else 0
 	if entries.is_empty():
-		return Vector2i(536, 404)
+		return Vector2i(536, 404 + extra_h)
 	if entries.size() <= 2:
-		return Vector2i(536, 416)
+		return Vector2i(536, 416 + extra_h)
 	if entries.size() <= 4:
-		return Vector2i(556, 466)
-	return Vector2i(584, 482)
+		return Vector2i(556, 466 + extra_h)
+	return Vector2i(584, 482 + extra_h)
 
 
 func present(reward: Dictionary) -> void:
@@ -230,10 +253,15 @@ func present(reward: Dictionary) -> void:
 	UI.set_copy(status, GameText.camp_ui("offline_receipt.present.status_text") if has_rewards else GameText.camp_ui("offline_receipt.present.status_text_2"))
 	status.visible = false
 
-	# Restrained note: stay silent unless the 8-hour settlement cap was reached.
+	# Restrained single-line footer: active camp bonuses (spouse / keepsakes / festival / decree) and/or 8h cap notice.
 	var capped := has_rewards and seconds >= Data.OFFLINE_CAP_SECONDS
-	UI.set_copy(note, GameText.camp_ui("offline_receipt.present.note_text") % CopyFormat.duration_words(Data.OFFLINE_CAP_SECONDS) if capped else "")
-	note.visible = capped
+	var footer_parts: Array[String] = []
+	if has_rewards and not _bonus_tags.is_empty():
+		footer_parts.append_array(_bonus_tags)
+	if capped:
+		footer_parts.append(GameText.camp_ui("offline_receipt.present.note_text") % CopyFormat.duration_words(Data.OFFLINE_CAP_SECONDS))
+	UI.set_copy(note, CopyFormat.join_meta(footer_parts) if not footer_parts.is_empty() else "")
+	note.visible = not footer_parts.is_empty()
 	UI.set_copy($Empty/Message, GameText.camp_ui("offline_receipt.present.message_text"))
 
 	if is_instance_valid(vignette):

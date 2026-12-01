@@ -173,6 +173,8 @@ var _charm_pendant: ArtifactBtn
 var _charm_slip: Control
 var _charm_hovered := false
 var _active_charm_data: Dictionary = {}
+var _active_spouse_name := ""
+var _active_spouse_summary := ""
 var _library:=Library.new(true)
 
 func _ready() -> void:
@@ -1054,17 +1056,20 @@ func _build_active_charm_badge() -> void:
 	_charm_holder.add_child(_charm_slip)
 
 
-func _refresh_active_charm(charm: Dictionary) -> void:
+func _refresh_active_charm(charm: Dictionary, npcs_snap: Dictionary = {}) -> void:
 	_active_charm_data = charm if charm is Dictionary else {}
+	_active_spouse_name = String(npcs_snap.get("spouse_name", ""))
+	_active_spouse_summary = String(npcs_snap.get("spouse_bonus_summary", ""))
 	if _charm_holder == null or _charm_pendant == null:
 		return
-	var active := bool(_active_charm_data.get("active", false))
-	_charm_holder.visible = active
-	if not active:
+	var charm_active := bool(_active_charm_data.get("active", false))
+	var spouse_active := not _active_spouse_name.is_empty() and not _active_spouse_summary.is_empty()
+	_charm_holder.visible = charm_active or spouse_active
+	if not _charm_holder.visible:
 		return
 	var pal := "%s|%s" % [
-		String(_active_charm_data.get("palette_main", "b53e2e")),
-		String(_active_charm_data.get("palette_trim", "f4d47c")),
+		String(_active_charm_data.get("palette_main", "b53e2e")) if charm_active else "b63b2e",
+		String(_active_charm_data.get("palette_trim", "f4d47c")) if charm_active else "f4d47c",
 	]
 	_charm_pendant.configure_artifact("omamori_charm", "", "", Color("f7dc8e"), "", pal, null, [])
 	_charm_pendant.set_motion_enabled(_motion_enabled)
@@ -1073,26 +1078,32 @@ func _refresh_active_charm(charm: Dictionary) -> void:
 
 
 func _draw_charm_slip() -> void:
-	if not _charm_hovered or not bool(_active_charm_data.get("active", false)):
+	var charm_active := bool(_active_charm_data.get("active", false))
+	var spouse_active := not _active_spouse_name.is_empty() and not _active_spouse_summary.is_empty()
+	if not _charm_hovered or (not charm_active and not spouse_active):
 		return
 	var font := UI.Typography.CAPTION
 	if font == null:
 		return
-	var title := CopyFormat.meta(String(_active_charm_data.get("npc_name", "")), String(_active_charm_data.get("title", GameText.battle_ui("expedition_page.draw_charm_slip.title"))))
-	var desc := String(_active_charm_data.get("summary", ""))
+	var title := CopyFormat.meta(String(_active_charm_data.get("npc_name", "")), String(_active_charm_data.get("title", GameText.battle_ui("expedition_page.draw_charm_slip.title")))) if charm_active else CopyFormat.meta("★ " + _active_spouse_name, GameText.battle_ui("expedition_page.spouse_charm.subtitle"))
+	var desc := String(_active_charm_data.get("summary", "")) if charm_active else _active_spouse_summary
+	var extra := (GameText.battle_ui("expedition_page.spouse_charm.extra") % [_active_spouse_name, _active_spouse_summary]) if (charm_active and spouse_active) else ""
 	var w1 := UI.Typography.text_width(font, title, 11)
 	var w2 := UI.Typography.text_width(font, desc, 11)
-	var bw := maxf(w1, w2) + 20.0
-	var bh := 40.0
+	var w3 := UI.Typography.text_width(font, extra, 11) if not extra.is_empty() else 0.0
+	var bw := maxf(maxf(w1, w2), w3) + 20.0
+	var bh := 56.0 if not extra.is_empty() else 40.0
 	var bx := -bw - 6.0
 	var by := 12.0
 	var paper := Color("f7f0df")
 	_charm_slip.draw_rect(Rect2(bx + 2.0, by + 3.0, bw - 2.0, bh), Color(0.06, 0.03, 0.01, 0.30))
 	_charm_slip.draw_rect(Rect2(bx + 2.0, by, bw - 4.0, bh), paper)
 	_charm_slip.draw_rect(Rect2(bx, by + 2.0, bw, bh - 4.0), paper)
-	_charm_slip.draw_rect(Rect2(bx + 2.0, by, bw - 4.0, 2.0), Color("d9ad52"))
+	_charm_slip.draw_rect(Rect2(bx + 2.0, by, bw - 4.0, 2.0), Color("c44736") if (spouse_active and not charm_active) else Color("d9ad52"))
 	UI.Typography.draw_text(_charm_slip, font, Vector2(bx + 10.0, by + 16.0), title, 11, Color("34291f"))
 	UI.Typography.draw_text(_charm_slip, font, Vector2(bx + 10.0, by + 32.0), desc, 11, Color("73624e"))
+	if not extra.is_empty():
+		UI.Typography.draw_text(_charm_slip, font, Vector2(bx + 10.0, by + 48.0), extra, 11, Color("9a3b2e"))
 
 
 var _climate_pill: PanelContainer
@@ -1173,6 +1184,7 @@ func _refresh_climate_resonance_pill() -> void:
 		_climate_pill_icon.texture = UIIcons.texture_at("almanac/weather_%d" % wid, 14, &"light", &"night" if daylight.x >= 0.5 else &"default")
 	UI.set_copy(_climate_pill_label, CopyFormat.meta(btitle, CopyFormat.join_meta(parts)))
 	_climate_pill.visible = not parts.is_empty()
+
 
 
 func _selected_team_locked() -> bool:

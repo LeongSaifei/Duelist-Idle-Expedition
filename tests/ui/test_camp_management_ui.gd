@@ -363,7 +363,7 @@ func run() -> void:
  var chalk_colors := {}
  var plaque_icons := {}
  for plaque: Button in plaque_buttons:
-  check(String(plaque.get_meta("camp_button_kind",""))=="eave_tag" and plaque.icon!=null and not plaque.text.is_empty() and plaque.vertical_icon_alignment==VERTICAL_ALIGNMENT_TOP and plaque.alignment==HORIZONTAL_ALIGNMENT_CENTER,"camp navigation uses the shared icon-over-text wooden plaque for "+String(plaque.name))
+  check(String(plaque.get_meta("camp_button_kind",""))=="room_charm" and plaque.icon!=null and not plaque.text.is_empty() and not plaque.accessibility_name.is_empty() and plaque.vertical_icon_alignment==VERTICAL_ALIGNMENT_TOP and plaque.alignment==HORIZONTAL_ALIGNMENT_CENTER,"camp navigation uses the shared icon-over-text wooden plaque with accessibility label for "+String(plaque.name))
   if plaque.icon!=null:
    var symbol := UIIcons.symbol_of(plaque.icon)
    if not symbol.is_empty() and plaque.icon.get_size() == Vector2(20, 20):
@@ -381,7 +381,7 @@ func run() -> void:
     chalk_visible = true
     chalk_neutral = chalk_neutral and is_equal_approx(pixel.r, pixel.g) and is_equal_approx(pixel.g, pixel.b)
  check(chalk_visible and chalk_neutral,"recruitment plaque uses actual monochrome chalk pixels")
- check(String(page.room_switch_buttons["expansion"].get_meta("camp_button_kind",""))=="eave_tag" and String(page.preview_next_btn.get_meta("camp_button_kind",""))=="blueprint_scroll","room switcher uses hanging cedar eave tags and blueprint toggle uses miniature indigo scroll tag")
+ check(String(page.room_switch_buttons["expansion"].get_meta("camp_button_kind",""))=="room_charm" and String(page.preview_next_btn.get_meta("camp_button_kind",""))=="blueprint_scroll","room switcher uses hanging cedar room charms and blueprint toggle uses miniature indigo scroll tag")
  check(String(page.recruit_dossier._recruit_btn.get_meta("camp_button_kind","")) in ["teahouse_seal","wood_redirect"]  ,"Tea House dossier action uses centered Mizuhiki cinnabar seal or chamfered cedar redirect tally")
  # 10) Leaving Main Hall clears shared notices
  page.set_motion_enabled(false)
@@ -604,6 +604,110 @@ func run() -> void:
  check(page.hall_tier_bar!=null and page.hall_tier_bar.visible and page.hall_tier_bar.get_child_count()==5,"Main Hall displays the 5-tier architectural evolution milestone scale")
  page.hall_tier_bar.get_node("HallTier_3").pressed.emit();await settle()
  check(page.art.blueprint_active and int(page.art.preview_level)==21,"clicking next unlocked milestone tier previews that exact tier blueprint")
+ # 18) Camp Evolution Phases 0-3 regression guards: Main Hall 2x interior + milestone tag, Storehouse bay slip + empty_clicked + neighbor clearance, Recruit dossier subtitle, set_occasion env merge, unified interior stage contract
+ var camp_contract = preload("res://scripts/contracts/camp_contract.gd")
+ var stages_ok := true
+ for st_node in [page.main_hall_stage, page.storehouse_stage, page.teahouse_stage, page.neighbors_panel]:
+  for m_name in camp_contract.INTERIOR_STAGE_METHODS:
+   if st_node == null or not st_node.has_method(String(m_name)):
+    stages_ok = false
+ check(stages_ok,"all 4 dedicated Camp interior stages implement unified CampContract.INTERIOR_STAGE_METHODS lifecycle protocol")
+ check(page.has_main_hall_interior() and page.main_hall_stage != null,"CampPage mounts dedicated 2x pixel-art Main Hall interior stage")
+ open_slot_model.state.camp = 3
+ game.render(open_slot_model.snapshot());page.open_drawer("expansion",true);await settle()
+ check(page.main_hall_stage.visible and page.main_hall_stage.milestone_text().contains("Lv 6"),"Main Hall interior displays dynamic upcoming milestone tag for Lv 6 unlock")
+ page.open_main_hall_blueprint(true);await process_frame
+ check(page.is_main_hall_blueprint_active() and page.main_hall_stage.is_blueprint_active(),"Main Hall interior shader syncs blueprint_active state via public API")
+ page.open_main_hall_blueprint(false);await process_frame
+ page.open_drawer("store",true);await settle()
+ page._on_shelf_selected("wood");await process_frame
+ check(page.is_store_bay_slip_open() and page._store_slip_smelt_btn.visible and page._store_slip_sell_btn.visible,"clicking stocked material bay reveals compact diegetic 去熔炉/去寄售 action slip")
+ page.storehouse_stage.empty_clicked.emit();await process_frame
+ check(not page.is_store_bay_slip_open(),"clicking empty cedar floor in Storehouse dismisses bay action slip")
+ page._on_shelf_selected("wood");await process_frame
+ check(page.handle_escape() and not page.is_store_bay_slip_open() and page.active_room() == "store","first Esc inside Storehouse closes bay action slip before exiting room")
+ var cart_r: Rect2 = page.storehouse_stage.handcart_rect()
+ var sh_lanes_clear := true
+ for lane in page.storehouse_neighbors.lanes:
+  if float(lane.y) * page.storehouse_view.size.y >= cart_r.position.y + 8.0:
+   sh_lanes_clear = false
+ check(sh_lanes_clear,"Storehouse strolling neighbor lanes stay cleanly above foreground handcart rail")
+ page.open_drawer("visitors",true);await settle()
+ var first_cand_id := String(page.teahouse_stage.candidates[0].id)
+ page.select_candidate(first_cand_id, false);await process_frame
+ check(page.recruit_dossier._role_label.text != page.recruit_dossier._name_label.text and (page.recruit_dossier._role_label.text.contains("已招") or page.recruit_dossier._role_label.text.contains("未收录")),"Recruit dossier subtitle shows combat positioning and same-job roster count without repeating hero name")
+ page.set_environment(Vector3(0.0, 0.0, 1.0), 1, 0.0, 0.0, 720.0, 3, 0.6, 0.0)
+ page.set_occasion("summer_tanabata", "", "")
+ check(String(page.neighbors_panel.env_context.get("occasion","")) == "summer_tanabata" and String(page.neighbors_panel.env_context.get("weather_mode","")) == "rain","set_occasion merges festival key without wiping weather_mode context")
+ check(camp_contract.is_valid_sound("water") and camp_contract.step_room("shop", 1) == "store","CampContract registers water Foley cue and unified circular room stepping")
+ page.reset_session()
+ check(not page.is_store_bay_slip_open() and not page.main_hall_stage.is_blueprint_active(),"CampPage.reset_session clears all sub-stage transient states cleanly")
+ # 19) Camp 2.0 full regression: Main Hall props & Hearth Decree rack, Storehouse shortage & mithril forge slip, Recruit skill & preference, Tea Veranda attention jump & keepsake toggle, Date/Wedding upgrades, Offline spouse reunion & Dock spouse sync
+ open_slot_model.state.camp = 5
+ open_slot_model.state.gold = 10
+ open_slot_model.state.wood = 5
+ open_slot_model.state.metals = 2
+ var osuzu_ks_id := String(preload("res://scripts/models/camp_npcs.gd").Keepsakes.keepsake_of_npc("innkeeper_osuzu").get("id", ""))
+ open_slot_model.state.npc_bonds["spouse_id"] = "innkeeper_osuzu"
+ open_slot_model.state.npc_bonds["keepsakes"] = [osuzu_ks_id] if not osuzu_ks_id.is_empty() else []
+ open_slot_model.state.npc_bonds["equipped_keepsakes"] = []
+ game.render(open_slot_model.snapshot());await settle()
+ check(game.camp_dock.villagers.spouse_id == "innkeeper_osuzu","Desktop CampDock villagers receives live spouse_id from snapshot")
+ page.open_drawer("store",true);await settle()
+ check(page.storehouse_stage.is_bay_shortage("gold") and page.storehouse_stage.is_bay_shortage("wood"),"Storehouse marks upgrade-shortage bays cleanly when camp expansion needs more gold/wood")
+ page._on_shelf_selected("metal");await process_frame
+ check(page.is_store_bay_slip_open() and page._store_slip_forge_btn.visible and not page._store_slip_smelt_btn.visible,"clicking stocked Mithril bay shows dedicated 去锻造坊 › slip without smelt/sell clutter")
+ page.open_drawer("expansion",true);await settle()
+ var bp_roll_c: Vector2 = page.main_hall_stage.prop_rect("blueprint_roll").get_center()
+ check(page.main_hall_stage.handle_click(bp_roll_c) and page.is_main_hall_blueprint_active(),"clicking under-table rolled blueprint tubes toggles Main Hall blueprint preview")
+ page.open_main_hall_blueprint(false);await process_frame
+ var dec_c: Vector2 = page.main_hall_stage.prop_rect("decree").get_center()
+ check(page.main_hall_stage.handle_click(dec_c) and page.main_hall_stage.is_decree_rack_open(),"clicking hanging wooden Decree plaque opens inline 3-slip Hearth Decree rack")
+ check(page.handle_escape() and not page.main_hall_stage.is_decree_rack_open() and page.active_room() == "expansion","first Esc in Main Hall closes Hearth Decree rack before exiting room")
+ var emitted_decree := [""]
+ var dec_conn := func(d_id: String): emitted_decree[0] = d_id
+ page.camp_decree_requested.connect(dec_conn)
+ page.main_hall_stage.handle_click(dec_c)
+ var martial_slip_c: Vector2 = page.main_hall_stage.decree_slip_rect(1).get_center()
+ page.main_hall_stage.handle_click(martial_slip_c)
+ page.camp_decree_requested.disconnect(dec_conn)
+ check(emitted_decree[0] == "martial" and not page.main_hall_stage.is_decree_rack_open(),"clicking a Hearth Decree slip emits camp_decree_requested and closes rack")
+ game.render(open_slot_model.snapshot());await settle()
+ page.open_drawer("visitors",true);await settle()
+ check(page.recruit_pref_btn != null and page.recruit_pref_btn.visible,"Tea House shows compact recruit preference cycle charm")
+ page.cycle_recruit_preference()
+ check(page.recruit_preference() == "need_mat","cycling Tea House recruit preference advances cleanly to need_mat")
+ var cand_id2 := String(page.teahouse_stage.candidates[0].id)
+ page.select_candidate(cand_id2, false);await process_frame
+ var cand_vid := String(open_slot_model.hero_of(cand_id2).get("visual_id", ""))
+ var expected_skill := String(preload("res://scripts/models/character_names.gd").profiles().get(cand_vid, {}).get("skill_name", ""))
+ check(expected_skill.is_empty() or page.recruit_dossier._role_label.text.contains(expected_skill),"Recruit dossier displays hero signature skill name inline in subtitle")
+ page.open_drawer("neighbors",true);await settle()
+ var att_list: Array[String] = page.neighbors_panel.attention_neighbor_ids()
+ if not att_list.is_empty():
+  check(page.neighbor_attention_btn != null and page.neighbor_attention_btn.visible,"Tea Veranda shows 寻访 quick-jump charm when unlocked neighbors have attention")
+  check(page.neighbors_panel.jump_next_attention() and page.neighbors_panel.dossier_open,"clicking 寻访 jumps straight to an attention neighbor and opens dossier")
+ page.neighbors_panel.select_npc("innkeeper_osuzu", false);await process_frame
+ check(page.neighbors_panel.dossier._keepsake_toggle_btn.visible,"Neighbor dossier exposes direct keepsake equip/unequip button once Lv.5 keepsake is owned")
+ var got_ks := [""]
+ var ks_conn := func(k_id: String): got_ks[0] = k_id
+ page.keepsake_toggle_requested.connect(ks_conn)
+ page.neighbors_panel.dossier._keepsake_toggle_btn.pressed.emit()
+ page.keepsake_toggle_requested.disconnect(ks_conn)
+ check(got_ks[0] == osuzu_ks_id and not osuzu_ks_id.is_empty(),"clicking neighbor dossier keepsake button emits keepsake_toggle_requested with exact keepsake ID")
+ page.neighbors_panel.date_tray.open_for("innkeeper_osuzu");await process_frame
+ check(page.neighbors_panel.date_tray.is_open and page.neighbors_panel.date_tray._portrait.npc_id == "innkeeper_osuzu","upgraded Date Tray mounts live NEAREST neighbor portrait beside prompt")
+ page.neighbors_panel.date_tray.close_tray()
+ page.neighbors_panel.wedding_ceremony.begin_wedding("innkeeper_osuzu", "营地产出 +12%");await process_frame
+ check(page.neighbors_panel.wedding_ceremony.is_active and page.neighbors_panel.wedding_ceremony._portrait.npc_id == "innkeeper_osuzu","upgraded Wedding Ceremony mounts spouse portrait and Mizuhiki crest")
+ page.neighbors_panel.wedding_ceremony.set_motion_enabled(false)
+ check(page.neighbors_panel.wedding_ceremony._petals.is_empty(),"Wedding Ceremony clears animated petals cleanly when reduced motion is enabled")
+ page.neighbors_panel.wedding_ceremony.dismiss()
+ var off_r: Control = game.refs.offline_receipt
+ off_r.set_reunion_context("innkeeper_osuzu", ["伴侣 铃子 守营", "施策 兴农积粟"])
+ off_r.present({"seconds": 7200, "gold": 120, "wood": 40, "metals": 0, "materials": []})
+ await process_frame
+ check(off_r.spouse_id() == "innkeeper_osuzu" and off_r.vignette._spouse_portrait.visible and off_r.note.visible and off_r.note.text.contains("伴侣 铃子 守营"),"Offline Receipt displays welcoming spouse beside campfire and single-line bonus summary footer")
  game.free();await process_frame
  print("CAMP_MANAGEMENT_UI: %d checks, %d failures (%s)"%[checks,failures,"native" if native else "headless"])
  quit(1 if failures else 0)

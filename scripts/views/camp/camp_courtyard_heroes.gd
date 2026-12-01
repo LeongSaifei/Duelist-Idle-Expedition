@@ -1,6 +1,7 @@
 extends Control
 const CourtyardLabels = preload("res://scripts/views/camp/camp_courtyard_labels.gd")
 signal sound_requested(kind: String)
+signal hero_inspect_requested(hero_id: String)
 
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
 const SPOTS := [
@@ -18,6 +19,15 @@ var _hit_rects: Dictionary = {} # member_id -> Rect2
 var _hovered_id := ""
 var _selected_id := ""
 var _speech := ""
+var _env_weather := "clear"
+var _env_occasion := ""
+var _has_recent_spoils := false
+
+
+func set_context(env: Dictionary, occasion_name := "", has_spoils := false) -> void:
+	_env_weather = String(env.get("weather_mode", "clear"))
+	_env_occasion = occasion_name.strip_edges()
+	_has_recent_spoils = has_spoils
 
 
 func _ready() -> void:
@@ -34,7 +44,7 @@ func _ready() -> void:
 		a.keep_idle_scale = true
 		a.ground_ratio = 0.88
 		a.scale_step = 0.25
-		a.zoom_ratio = 1.0
+		a.zoom_ratio = 1.25
 		a.visible = false
 		a.actor.animation_finished.connect(_on_actor_anim_done.bind(a))
 		add_child(a)
@@ -94,8 +104,8 @@ func _layout() -> void:
 	_hit_rects.clear()
 	if size.x < 40.0 or size.y < 40.0:
 		return
-	var box_w := 92.0
-	var box_h := 112.0
+	var box_w := 108.0
+	var box_h := 124.0
 	for i in range(mini(_entries.size(), SPOTS.size())):
 		var a := _actors[i]
 		if not a.visible:
@@ -105,10 +115,10 @@ func _layout() -> void:
 		var fy := roundf(floor_y_px + float(sp.ny_off))
 		a.position = Vector2(roundf(fx - box_w * 0.5), roundf(fy - box_h * a.ground_ratio))
 		a.size = Vector2(box_w, box_h)
-		a.max_display_size = Vector2(82.0, 96.0)
+		a.max_display_size = Vector2(96.0, 112.0)
 		a.arrange()
 		var mid := String(_entries[i].get("id", ""))
-		_hit_rects[mid] = Rect2(fx - 26.0, fy - 76.0, 52.0, 78.0)
+		_hit_rects[mid] = Rect2(fx - 28.0, fy - 82.0, 56.0, 84.0)
 	queue_redraw()
 
 
@@ -151,10 +161,14 @@ func handle_motion(pos: Vector2) -> bool:
 	return not hit.is_empty()
 
 
-func handle_click(pos: Vector2) -> bool:
+func handle_click(pos: Vector2, double_click := false) -> bool:
 	var hit := hit_test(pos)
 	if hit.is_empty():
 		return false
+	if double_click:
+		dismiss_bubble()
+		hero_inspect_requested.emit(hit)
+		return true
 	return interact(hit)
 
 
@@ -178,10 +192,22 @@ func interact(member_id: String) -> bool:
 			break
 	if entry.is_empty():
 		return false
-	_speech = GREETINGS[absi(member_id.hash()) % GREETINGS.size()]
+	_speech = _pick_greeting(member_id)
 	sound_requested.emit("wood")
 	queue_redraw()
 	return true
+
+
+func _pick_greeting(member_id: String) -> String:
+	if not _env_occasion.is_empty():
+		return GameText.camp_ui("camp_courtyard_heroes.greet.occasion") % _env_occasion
+	if _has_recent_spoils:
+		return GameText.camp_ui("camp_courtyard_heroes.greet.spoils")
+	if _env_weather in ["rain", "moderate_rain", "severe", "lightning"]:
+		return GameText.camp_ui("camp_courtyard_heroes.greet.rain")
+	if _env_weather == "light_snow":
+		return GameText.camp_ui("camp_courtyard_heroes.greet.snow")
+	return GREETINGS[absi(member_id.hash()) % GREETINGS.size()]
 
 
 func dismiss_bubble() -> bool:

@@ -7,6 +7,7 @@ extends RefCounted
 const _GameData = preload("res://scripts/models/game_data.gd")
 const _CharacterNames = preload("res://scripts/models/character_names.gd")
 const _CampNpcs = preload("res://scripts/models/camp_npcs.gd")
+const _CampHub = preload("res://scripts/models/camp_hub.gd")
 const _Expedition = preload("res://scripts/models/expedition.gd")
 const _Occasions = preload("res://scripts/models/occasion_catalog.gd")
 const _GameplayCatalog = preload("res://scripts/models/gameplay_catalog.gd")
@@ -64,3 +65,31 @@ static func freeze(value: Variant) -> void:
 
 static func total_expedition_stages() -> int:
 	return _Expedition.total_stages()
+
+
+static func residence_next_floor_camp(camp_level: int) -> int:
+	return _GameData.residence_next_floor_camp(camp_level)
+
+
+static func residence_unlocked_floors(camp_level: int) -> int:
+	return _GameData.residence_unlocked_floors(camp_level)
+
+
+static func neighbor_unlock_tiers() -> Array:
+	return _CampNpcs.UNLOCK_TIERS
+
+
+static func neighbor_tier_unlocked_count(camp_level: int) -> int:
+	return _CampNpcs.tier_unlocked_npcs(camp_level).size()
+
+
+static func camp_decree_default() -> String:
+	return _CampHub.DEFAULT_DECREE
+
+
+static func camp_decree_short(decree_id: String) -> String:
+	return _CampHub.decree_short(decree_id)
+
+
+static func camp_decree_specs(active_id: String) -> Array:
+	return _CampHub.decree_specs(active_id)

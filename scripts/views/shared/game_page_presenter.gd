@@ -58,11 +58,14 @@ static func refresh_status(view: Control) -> void:
 			if bool(failed_flag):
 				defeated_teams += 1
 	var hints := FloatingReminders.dock_signals(snapshot, defeated_teams)
+	var hub: Dictionary = snapshot.get("camp_hub", {}) if snapshot.get("camp_hub") is Dictionary else {}
+	var hub_event_ready := bool(hub.get("caravan_active", false)) or (bool(hub.get("ritual_active", false)) and not bool(hub.get("ritual_claimed", false)))
 	if is_instance_valid(view.camp_dock):
 		if view.camp_dock.has_method("set_dock_status_hints"):
+			hints["hub_event_ready"] = hub_event_ready
 			view.camp_dock.set_dock_status_hints(hints)
 		elif view.camp_dock.has_method("set_facility_attentions"):
-			view.camp_dock.set_facility_attentions(bool(hints.upgrade_ready), bool(hints.neighbor_ready), bool(hints.achievement_ready))
+			view.camp_dock.set_facility_attentions(bool(hints.upgrade_ready), bool(hints.neighbor_ready), bool(hints.achievement_ready), hub_event_ready)
 		if view.camp_dock.has_method("set_facility_whispers"):
 			view.camp_dock.set_facility_whispers(_facility_whispers(snapshot, hints, view.camp_dock))
 	view._refresh_floating_reminders()
@@ -109,3 +112,42 @@ static func _facility_whispers(snapshot: Dictionary, hints: Dictionary, dock: Co
 		"achievements": ach_whisper,
 		"pvp": (GameText.camp_ui("camp_dock.whisper.pvp_wins") % wins) if wins > 0 else GameText.camp_ui("camp_dock.whisper.pvp_idle"),
 	}
+
+
+static func bind_camp_signals(view) -> void:
+	var camp = view.pages.camp
+	camp.lobby_refresh_requested.connect(func():
+		var pref: String = camp.recruit_preference() if camp.has_method("recruit_preference") else ""
+		view.action_requested.emit("lobby", pref))
+	camp.recruit_requested.connect(func(id: String): view.action_requested.emit("recruit", id))
+	camp.inspect_requested.connect(view._inspect_lobby_candidate)
+	if camp.has_signal("npc_interact_requested"):
+		camp.npc_interact_requested.connect(view._dispatch_npc_interact)
+	if camp.has_signal("bag_item_use_requested"):
+		camp.bag_item_use_requested.connect(func(item_id: String): view.action_requested.emit("bag_use", item_id))
+	if camp.has_signal("npc_codex_requested"):
+		camp.npc_codex_requested.connect(func(npc_id: String): view.open_codex_entry("neighbors", npc_id))
+	if camp.has_signal("keepsake_toggle_requested"):
+		camp.keepsake_toggle_requested.connect(func(ks_id: String): view.action_requested.emit("bag_equip_keepsake", ks_id))
+	if camp.has_signal("npc_welcome_acknowledged"):
+		camp.npc_welcome_acknowledged.connect(func(tier: int): view.action_requested.emit("npc_welcome_ack", str(tier)))
+	if camp.has_signal("festival_ritual_requested"):
+		camp.festival_ritual_requested.connect(func(occasion_id: String): view.action_requested.emit("camp_festival_ritual", occasion_id))
+	if camp.has_signal("camp_decree_requested"):
+		camp.camp_decree_requested.connect(func(decree_id: String): view.action_requested.emit("camp_decree", decree_id))
+	if camp.has_signal("forge_smelt_requested"):
+		camp.forge_smelt_requested.connect(func(mat_id: String):
+			if mat_id == "metal":
+				view._open_forge_station("inscriptions")
+			else:
+				view._open_forge_station("smelt", "", mat_id))
+	if camp.has_signal("frontier_expedition_requested"):
+		camp.frontier_expedition_requested.connect(func(region_idx := -1):
+			if region_idx >= 0 and view.expedition != null and view.expedition.map_view != null and view.expedition.map_view.has_method("scroll_to_region"):
+				view.expedition.map_view.scroll_to_region.call_deferred(region_idx, true)
+			elif view.expedition != null and view.expedition.has_method("_jump_to_frontier"):
+				view.expedition._jump_to_frontier.call_deferred())
+	if camp.has_signal("bag_requested"):
+		camp.bag_requested.connect(func(): view._navigate("bag"))
+	if camp.has_signal("almanac_requested"):
+		camp.almanac_requested.connect(func(): view._navigate("almanac"))

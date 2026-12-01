@@ -62,14 +62,15 @@ static func grant(state: Dictionary, ledger: EconomyLedger, day: int, region: in
 	var clim_bonus := Data.Calendar.expedition_weather_bonus(calendar_ctx)
 	var clim_gold_pct := float(clim_bonus.gold_pct)
 	var clim_wood_pct := float(clim_bonus.wood_pct)
+	var decree_loot := 0.10 if String((state.get("camp_hub", {}) if state.get("camp_hub") is Dictionary else {}).get("decree", "harvest")) == "martial" else 0.0
 	var factors := Modifiers.evaluate({"gold": 1.0, "wood": 1.0}, [
 		Modifiers.entry(&"elder_bonds", &"gold", &"pct", float(factions.get("expedition_gold_bonus", 0.0))),
 		Modifiers.entry(&"sendoff_charm", &"gold", &"mul", float(charm.get("expedition_gold_mult", 1.0))),
 		Modifiers.entry(&"sendoff_charm", &"wood", &"mul", float(charm.get("expedition_wood_mult", 1.0))),
 		Modifiers.entry(&"fortune_charm", &"gold", &"mul", fortune_mult),
 		Modifiers.entry(&"fortune_charm", &"wood", &"mul", fortune_mult),
-		Modifiers.entry(&"keepsakes", &"gold", &"pct", keepsake_pct),
-		Modifiers.entry(&"keepsakes", &"wood", &"pct", keepsake_pct),
+		Modifiers.entry(&"keepsakes", &"gold", &"pct", keepsake_pct + decree_loot),
+		Modifiers.entry(&"keepsakes", &"wood", &"pct", keepsake_pct + decree_loot),
 		Modifiers.entry(&"climate_blessing", &"gold", &"pct", clim_gold_pct),
 		Modifiers.entry(&"climate_blessing", &"wood", &"pct", clim_wood_pct),
 	])

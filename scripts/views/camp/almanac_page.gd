@@ -6,6 +6,7 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 signal page_turned(kind: String)
 signal codex_chronicle_requested(sub_filter: String)
+signal camp_jump_requested(target: String)
 signal weather_preview_requested(rates: Vector2, wind: float)
 signal weather_prayer_toggled(mode: String)
 
@@ -120,6 +121,8 @@ var sheet_moon_label: Label
 var sheet_weather_sub: Label
 var sheet_blessing_panel: PanelContainer
 var sheet_blessing_label: Label
+var sheet_camp_link: Button
+var _sheet_camp_target := ""
 var sheet_ledger_summary: Label
 var sheet_resource_grid: GridContainer
 var sheet_empty_box: VBoxContainer

@@ -701,7 +701,7 @@ static func starting_state(seed_value := 0) -> Dictionary:
 			"team_oils": [{"id": "", "charges": 0}, {"id": "", "charges": 0}],
 			"stats": {"smelts": 0, "inscriptions_forged": 0, "oils_brewed": 0, "oil_wins": 0},
 		},
-		"camp_hub": {"caravan_day": 0, "caravan_bought": [], "ritual_day": 0, "ritual_id": ""},
+		"camp_hub": {"caravan_day": 0, "caravan_bought": [], "ritual_day": 0, "ritual_id": "", "decree": "harvest"},
 		"inventory": {
 			"items": {},
 			"discovered": [],

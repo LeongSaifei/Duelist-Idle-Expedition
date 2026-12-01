@@ -17,6 +17,13 @@ const BagShop = preload("res://scripts/models/bag_shop.gd")
 
 const SPECIALTY_MATS := ["iron", "hide", "dust", "ash", "amber"]
 const CARAVAN_SLOTS := ["supply", "barter", "curio"]
+const DECREE_ORDER := ["harvest", "martial", "talent"]
+const DEFAULT_DECREE := "harvest"
+const DECREE_BONUSES := {
+	"harvest": {"camp_prod": 0.10, "mat_prod": 0.08},
+	"martial": {"expedition_loot": 0.10, "combat_atk": 0.04, "combat_def": 0.04},
+	"talent": {"recruit_discount": 0.15, "lobby_refresh_discount": 0.25},
+}
 
 ## Festive / Special-event courtyard rituals (all 8 festivals + 3 non-caravan special events).
 static var RITUAL_DEFS: Dictionary = Occasions.by_field("ritual")
@@ -28,6 +35,7 @@ static func default_state() -> Dictionary:
 		"caravan_bought": [],
 		"ritual_day": 0,
 		"ritual_id": "",
+		"decree": DEFAULT_DECREE,
 	}
 
 
@@ -43,7 +51,79 @@ static func ensure_state(state: Dictionary) -> Dictionary:
 		block["ritual_day"] = 0
 	if not (block.get("ritual_id") is String):
 		block["ritual_id"] = ""
+	var dec := String(block.get("decree", DEFAULT_DECREE))
+	if not DECREE_ORDER.has(dec):
+		block["decree"] = DEFAULT_DECREE
 	return block
+
+
+static func is_valid_decree(decree_id: String) -> bool:
+	return DECREE_ORDER.has(decree_id)
+
+
+static func active_decree(state: Dictionary) -> String:
+	var block := _read_block(state)
+	var dec := String(block.get("decree", DEFAULT_DECREE))
+	return dec if DECREE_ORDER.has(dec) else DEFAULT_DECREE
+
+
+static func decree_bonuses(state: Dictionary) -> Dictionary:
+	return DECREE_BONUSES.get(active_decree(state), {})
+
+
+static func decree_name(decree_id: String) -> String:
+	match decree_id:
+		"martial":
+			return GameText.camp_ui("camp_hub.decree.martial.name")
+		"talent":
+			return GameText.camp_ui("camp_hub.decree.talent.name")
+		_:
+			return GameText.camp_ui("camp_hub.decree.harvest.name")
+
+
+static func decree_short(decree_id: String) -> String:
+	match decree_id:
+		"martial":
+			return GameText.camp_ui("camp_hub.decree.martial.short")
+		"talent":
+			return GameText.camp_ui("camp_hub.decree.talent.short")
+		_:
+			return GameText.camp_ui("camp_hub.decree.harvest.short")
+
+
+static func decree_summary(decree_id: String) -> String:
+	match decree_id:
+		"martial":
+			return GameText.camp_ui("camp_hub.decree.martial.summary")
+		"talent":
+			return GameText.camp_ui("camp_hub.decree.talent.summary")
+		_:
+			return GameText.camp_ui("camp_hub.decree.harvest.summary")
+
+
+static func decree_specs(current_id: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for id: String in DECREE_ORDER:
+		out.append({
+			"id": id,
+			"name": decree_name(id),
+			"short": decree_short(id),
+			"summary": decree_summary(id),
+			"active": id == current_id,
+		})
+	return out
+
+
+static func set_decree(model: RefCounted, decree_id: String) -> Dictionary:
+	if not is_valid_decree(decree_id):
+		return {"ok": false, "code": &"action.state_changed", "args": [], "cost": 0, "gold_cost": 0}
+	var block := ensure_state(model.state)
+	if String(block.get("decree", DEFAULT_DECREE)) == decree_id:
+		return {"ok": true, "code": &"", "args": [], "cost": 0, "gold_cost": 0, "changed": false}
+	block["decree"] = decree_id
+	model.notify_message(GameText.camp_ui("camp_hub.decree.notice") % [decree_name(decree_id), decree_summary(decree_id)])
+	model.notify_changed()
+	return {"ok": true, "code": &"", "args": [], "cost": 0, "gold_cost": 0, "changed": true}
 
 
 static func _day_hash(day_num: int, seed_val: int, salt: int) -> int:
@@ -114,12 +194,20 @@ static func days_until_next_caravan(day_num: int, active_now := false) -> int:
 	return 30
 
 
+static func _read_block(state: Dictionary) -> Dictionary:
+	var raw: Variant = state.get("camp_hub", {})
+	return raw if raw is Dictionary else {}
+
+
 static func _bought_ids_for_day(state: Dictionary, day_num: int) -> Array[String]:
-	var block := ensure_state(state)
+	var block := _read_block(state)
 	var out: Array[String] = []
 	if int(block.get("caravan_day", 0)) != day_num:
 		return out
-	for raw_id in block.get("caravan_bought", []):
+	var bought_raw: Variant = block.get("caravan_bought", [])
+	if not (bought_raw is Array):
+		return out
+	for raw_id in bought_raw:
 		var s := String(raw_id)
 		if not s.is_empty() and not out.has(s):
 			out.append(s)
@@ -267,7 +355,7 @@ static func ritual_spec(occasion_id: String, camp_level: int) -> Dictionary:
 
 
 static func ritual_claimed_today(state: Dictionary, day_num: int, occasion_id: String) -> bool:
-	var block := ensure_state(state)
+	var block := _read_block(state)
 	return int(block.get("ritual_day", 0)) == day_num and String(block.get("ritual_id", "")) == occasion_id and not occasion_id.is_empty()
 
 
@@ -320,8 +408,14 @@ static func snapshot(model: RefCounted, override_ctx: Dictionary = {}, last_spoi
 	var r_active := not r_spec.is_empty()
 	var r_claimed := ritual_claimed_today(state, day_num, oc_id) if r_active else false
 	var r_action: Dictionary = model.availability("camp_festival_ritual", oc_id) if r_active else {"ok": false, "reason": "", "cost": 0, "gold_cost": 0}
+	var dec_id := active_decree(state)
 	return {
 		"day": day_num,
+		"decree_id": dec_id,
+		"decree_name": decree_name(dec_id),
+		"decree_short": decree_short(dec_id),
+		"decree_summary": decree_summary(dec_id),
+		"decrees": decree_specs(dec_id),
 		"occasion_id": oc_id,
 		"occasion_name": oc_name,
 		"occasion_kind": oc_kind,

@@ -6,6 +6,7 @@ const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 
 const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 signal interact_requested(npc_id: String, verb: String)
+signal keepsake_toggle_requested(keepsake_id: String)
 signal codex_jump_requested(npc_id: String)
 signal sound_requested(kind: String)
 
@@ -109,6 +110,9 @@ func _ready() -> void:
 	dossier.codex_jump_requested.connect(func(npc_id: String):
 		sound_requested.emit("wood")
 		codex_jump_requested.emit(npc_id))
+	dossier.keepsake_toggle_requested.connect(func(ks_id: String):
+		sound_requested.emit("seal")
+		keepsake_toggle_requested.emit(ks_id))
 	dossier.close_requested.connect(func():
 		sound_requested.emit("paper")
 		set_dossier_open(false, true))
@@ -117,12 +121,16 @@ func _ready() -> void:
 
 	date_tray = DateTray.new()
 	date_tray.name = "NeighborDateTray"
+	date_tray.sound_requested.connect(func(kind: String):
+		sound_requested.emit(kind))
 	date_tray.choice_selected.connect(func(npc_id: String, idx: int):
 		interact_requested.emit(npc_id, "date:%d" % idx))
 	add_child(date_tray)
 
 	wedding_ceremony = WeddingCeremony.new()
 	wedding_ceremony.name = "NeighborWeddingCeremony"
+	wedding_ceremony.sound_requested.connect(func(kind: String):
+		sound_requested.emit(kind))
 	add_child(wedding_ceremony)
 
 	resized.connect(func(): _apply_dossier_progress(_dossier_t))
@@ -136,6 +144,10 @@ func set_motion_enabled(enabled: bool) -> void:
 		dossier.set_motion_enabled(enabled)
 	if tea_party_btn != null:
 		tea_party_btn.set_motion_enabled(enabled)
+	if date_tray != null:
+		date_tray.set_motion_enabled(enabled)
+	if wedding_ceremony != null:
+		wedding_ceremony.set_motion_enabled(enabled)
 	if not enabled and _dossier_tween != null:
 		_dossier_tween.kill()
 		_dossier_tween = null
@@ -215,6 +227,9 @@ func select_npc(npc_id: String, animate := true) -> void:
 		return
 	selected_npc_id = npc_id
 	if stage != null:
+		var tw := stage.wing_of(npc_id)
+		if tw != stage.current_wing:
+			stage.set_wing(tw, false)
 		stage.set_selected_neighbor(npc_id)
 		var npcs_blk: Dictionary = _snapshot.get("camp_npcs", {})
 		var sel_info: Dictionary = (npcs_blk.get("by_id", {}) as Dictionary).get(npc_id, {})
@@ -223,6 +238,37 @@ func select_npc(npc_id: String, animate := true) -> void:
 	if dossier != null and not _snapshot.is_empty():
 		dossier.present_neighbor(_snapshot, npc_id, env_context, daylight)
 	set_dossier_open(true, animate)
+
+
+func attention_neighbor_ids() -> Array[String]:
+	var out: Array[String] = []
+	var npcs_blk: Dictionary = _snapshot.get("camp_npcs", {}) if _snapshot.get("camp_npcs") is Dictionary else {}
+	var by_id: Dictionary = npcs_blk.get("by_id", {}) if npcs_blk.get("by_id") is Dictionary else {}
+	var occ_live := CampNpcs.active_festival_id(env_context, _snapshot)
+	for id in CampNpcs.all_ids():
+		var info: Dictionary = by_id.get(id, {})
+		if info.is_empty() or not bool(info.get("unlocked", false)):
+			continue
+		var has_wish := bool(info.get("has_wish", false)) and not bool(info.get("wish_done_today", false))
+		var has_favor := bool(info.get("favor_available", false)) and not bool(info.get("favor_done_today", false))
+		var has_ks := bool(info.get("keepsake_claimable", false))
+		var has_spouse_gift := bool(info.get("spouse_gift_ready", false))
+		var has_fest := not occ_live.is_empty() and not bool(info.get("festival_done_today", false))
+		var has_moment := bool(info.get("moment_pending", false))
+		if has_wish or has_favor or has_ks or has_spouse_gift or has_fest or has_moment:
+			out.append(id)
+	return out
+
+
+func jump_next_attention() -> bool:
+	var list := attention_neighbor_ids()
+	if list.is_empty():
+		return false
+	var idx := list.find(selected_npc_id)
+	var next_id := list[0] if idx < 0 else list[(idx + 1) % list.size()]
+	sound_requested.emit("wood")
+	select_npc(next_id, true)
+	return true
 
 
 func set_dossier_open(open: bool, animate := true) -> void:
@@ -251,6 +297,20 @@ func set_dossier_open(open: bool, animate := true) -> void:
 			dossier_slot.visible = next_open
 
 
+func clear_hover_state() -> void:
+	if stage != null and stage.has_method("clear_hover_state"):
+		stage.clear_hover_state()
+
+
+func reset_session() -> void:
+	set_dossier_open(false, false)
+	if date_tray != null and date_tray.has_method("handle_escape"):
+		date_tray.handle_escape()
+	if wedding_ceremony != null and wedding_ceremony.has_method("handle_escape"):
+		wedding_ceremony.handle_escape()
+	clear_hover_state()
+
+
 func handle_escape() -> bool:
 	if wedding_ceremony != null and wedding_ceremony.handle_escape():
 		sound_requested.emit("paper")
@@ -272,6 +332,11 @@ func apply_interaction_feedback(result: Dictionary) -> void:
 		var guests: Array = result.get("guests", [])
 		if stage != null:
 			stage.play_tea_party_celebration(guests)
+			var fest_item := String(result.get("festival_item_name", ""))
+			var party_reward := String(result.get("reward_text", ""))
+			var party_banner := fest_item if party_reward.is_empty() else (CopyFormat.meta(fest_item, party_reward) if not fest_item.is_empty() else party_reward)
+			if not guests.is_empty() and not party_banner.is_empty():
+				stage.play_interaction_vfx(String(guests[0]), "tea_pour", 0, true, party_banner)
 		sound_requested.emit("tea_served")
 		return
 	var npc_id := String(result.get("npc_id", selected_npc_id))

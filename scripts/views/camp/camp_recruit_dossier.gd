@@ -16,6 +16,7 @@ signal cycle_requested(direction: int)
 signal close_requested
 
 const Glossary = preload("res://scripts/contracts/glossary.gd")
+const CatalogView = preload("res://scripts/contracts/game_catalog_view.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const UIMotion = preload("res://scripts/views/shared/ui_motion.gd")
 const CraftButtons = preload("res://scripts/views/camp/camp_craft_buttons.gd")
@@ -316,10 +317,26 @@ func present_candidate(snapshot: Dictionary, hero_id: String) -> void:
 	var recruit_cmd: Dictionary = data.get("actions", {}).get("recruit", {})
 
 	var h_name := String(hero.get("name", "?"))
-	var h_job := Glossary.job_name(String(hero.get("archetype", hero_id)))
+	var h_arch := String(hero.get("archetype", hero_id))
+	var h_job := Glossary.job_name(h_arch)
+	var same_job_owned := 0
+	for mid in members:
+		var m_row: Dictionary = members[mid]
+		if bool(m_row.get("owned", false)) and String(m_row.get("hero", {}).get("archetype", mid)) == h_arch:
+			same_job_owned += 1
+	var rng_val := int(hero.get("range", stats.get("range", 1)))
+	var role_pos := GameText.camp_ui("camp_recruit_dossier.role.ranged") if rng_val >= 3 else (GameText.camp_ui("camp_recruit_dossier.role.mid") if rng_val == 2 else GameText.camp_ui("camp_recruit_dossier.role.melee"))
+	var role_head := h_job if h_job != h_name else role_pos
+	var own_tag := (GameText.camp_ui("camp_recruit_dossier.owned.count") % same_job_owned) if same_job_owned > 0 else GameText.camp_ui("camp_recruit_dossier.owned.none")
+	var vid := String(hero.get("visual_id", ""))
+	var prof: Dictionary = CatalogView.character_profiles().get(vid, {}) if not vid.is_empty() else {}
+	var skill_name := String(prof.get("skill_name", ""))
 	UI.set_copy(_name_label, h_name)
-	UI.set_copy(_role_label, h_job)
-	_role_label.visible = not h_job.is_empty() and h_job != h_name
+	if not skill_name.is_empty():
+		UI.set_copy(_role_label, CopyFormat.join_meta([role_head, skill_name, own_tag]))
+	else:
+		UI.set_copy(_role_label, CopyFormat.meta(role_head, own_tag))
+	_role_label.visible = true
 
 	var mat_id := String(data.get("material", "wood"))
 	var mat_name := String(data.get("material_name", GameText.camp_ui("camp_recruit_dossier.present_candidate.mat_name")))

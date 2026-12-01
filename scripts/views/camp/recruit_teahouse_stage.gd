@@ -348,6 +348,24 @@ func clear_hover_state() -> void:
 		_redraw_all()
 
 
+func reset_session() -> void:
+	selected_id = ""
+	hovered_id = ""
+	_hovered_prop = ""
+	drawer_open = false
+	drawer_width = 0.0
+	_selection_t = 0.0
+	_seal_pulse = 0.0
+	_refresh_veil = 0.0
+	_noren_impulse = 0.0
+	_hearth_flare = 0.0
+	_celebrations.clear()
+	_particles.clear()
+	_steam_bursts.clear()
+	_sync_shader_uniforms()
+	_redraw_all()
+
+
 func has_active_celebration() -> bool:
 	return not _celebrations.is_empty()
 
@@ -441,8 +459,10 @@ func _layout_candidates() -> void:
 	var two_rows := count > 4
 	var back_count := count / 2 if two_rows else 0
 	var front_count := count - back_count
-	var back_y := floorf(size.y * 0.600)
-	var front_y := floorf(size.y * (0.800 if two_rows else 0.740))
+	var back_y := floorf(size.y * 0.618)
+	var front_y := floorf(size.y * (0.810 if two_rows else 0.740))
+	var back_right_limit := minf(right_limit, size.x * 0.755) if panoramic else right_limit
+	var back_span_w := maxf(140.0, back_right_limit - left_limit)
 
 	# Base hero cell matches Residence Hall (168x204 at 1120x700) so front row renders at crisp 2.0x room scale!
 	var cell_w := clampf(size.x * 0.15, 118.0, 168.0)
@@ -459,9 +479,10 @@ func _layout_candidates() -> void:
 
 		var frac := 0.5 if row_total <= 1 else (float(row_idx) / float(row_total - 1))
 		var margin := 0.14 if (row_total == 2) else (0.04 if (row_total == 3) else 0.0)
-		var cx := left_limit + lerpf(margin, 1.0 - margin, frac) * span_w
+		var row_span := back_span_w if is_back else span_w
+		var cx := left_limit + lerpf(margin, 1.0 - margin, frac) * row_span
 		if is_back and row_total == front_count and row_total > 1:
-			cx = minf(right_limit, cx + minf(22.0, span_w * 0.04))
+			cx = minf(back_right_limit, cx + minf(16.0, row_span * 0.03))
 		cx = floorf(cx / 2.0) * 2.0
 		var fy := back_y if is_back else front_y
 
@@ -634,16 +655,16 @@ func _trigger_prop_easter_egg(prop: String) -> void:
 				"life": _rng.randf_range(0.75, 1.15),
 				"size": 6.0 if i % 2 == 0 else 4.0,
 			})
-		prop_interacted.emit("paper")
+		prop_interacted.emit("hearth_crackle")
 	elif prop == "noren":
 		_noren_impulse = 1.0
 		prop_interacted.emit("paper")
 	elif prop == "lantern_0":
 		_lantern_sway[0] = 1.0
-		prop_interacted.emit("wood")
+		prop_interacted.emit("lantern_sway")
 	elif prop == "lantern_1":
 		_lantern_sway[1] = 1.0
-		prop_interacted.emit("wood")
+		prop_interacted.emit("lantern_sway")
 	_sync_shader_uniforms()
 	_redraw_all()
 
