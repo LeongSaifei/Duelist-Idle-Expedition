@@ -7,16 +7,19 @@ const BATTLE_REPORT_CUES := ["timeout_warning", "mutual_stamp", "timeout_drum", 
 const SPECIAL_IMPACTS := ["bolt_impact", "ice_impact", "ember_impact", "parry_clang", "guard_block", "shell_deflect"]
 const LIGHT_IMPACTS := ["blade_hit", "arrow_hit", "armor_hit"]
 const HEAVY_IMPACTS := ["heavy_hit", "boss_impact", "heavy_sub"]
-const CRITICAL_CUES := ["battle_start", "boss_windup", "ally_down", "boss_down", "timeout_warning", "wave_drum"]
+const CRITICAL_CUES := ["battle_start", "boss_windup", "danger_glint", "finisher_zing", "ally_down", "boss_down", "timeout_warning", "wave_drum"]
 const SETTLEMENT_CUES := ["victory_stamp", "mutual_stamp", "timeout_drum", "wipe_drum", "defeat_drum"]
 const EXTRA_EXPEDITION_BATTLE_CUES := [
 	"ground_puff", "boss_impact", "blade_sweep", "bow_release", "flame_cast",
-	"armor_hit", "boss_windup", "ally_down", "boss_down", "blade_hit", "arrow_hit",
+	"armor_hit", "boss_windup", "danger_glint", "finisher_zing", "dissolve_ash",
+	"ally_down", "boss_down", "blade_hit", "arrow_hit",
 	"heavy_hit", "heavy_sub", "fireball_boom", "unit_down", "wave_drum", "victory_stamp", "defeat_drum",
 ]
 const CUE_WINDOW_MS := 240
 const BATTLE_CUE_LIMIT := 5
 const BACKGROUND_CUE_LIMIT := 2
+const DUCK_WINDOW_MS := 180
+const DUCK_DB := -3.5
 
 
 static func is_battle_cue(kind: String) -> bool:
@@ -89,6 +92,9 @@ static func build_cue(kind: String) -> AudioStreamWAV:
 		"guard_block": return _build_guard_block()
 		"shell_deflect": return _build_shell_deflect()
 		"heavy_sub": return _build_heavy_sub()
+		"finisher_zing": return _build_finisher_zing()
+		"danger_glint": return _build_danger_glint()
+		"dissolve_ash": return _build_dissolve_ash()
 	return null
 
 
@@ -200,18 +206,66 @@ static func _build_heavy_sub() -> AudioStreamWAV:
 	return _make_wav(_smooth_edges(mix))
 
 
-## Cache two subtle stereo positions on each source sample so eviction follows the mono sample.
+## Crisp high-register Japanese katana finisher ring aligned to 1-frame kill-slash gleam (240ms).
+static func _build_finisher_zing() -> AudioStreamWAV:
+	var mix := PackedFloat32Array()
+	mix.resize(int(SAMPLE_RATE * 0.240))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4519
+	Foley.add_filtered_noise(mix, 0, 0.048, "hp", 4200.0, 2200.0, 1.5, 0.001, 78.0, 0.44, rng, 0.04)
+	Foley.add_modal_bank(mix, roundi(0.002 * Foley.RATE), 0.23, 1840.0, [1.0, 1.46, 2.24, 3.18], [0.46, 0.34, 0.22, 0.12], [11.5, 16.0, 24.0, 38.0], 0.56, 0.03)
+	Foley.add_sub_thump(mix, 0, 0.095, 165.0, 56.0, 0.36, 26.0)
+	return _make_wav(_smooth_edges(mix))
+
+
+## Sharp gold-steel boss windup telegraph chime (145ms).
+static func _build_danger_glint() -> AudioStreamWAV:
+	var mix := PackedFloat32Array()
+	mix.resize(int(SAMPLE_RATE * 0.145))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4621
+	Foley.add_filtered_noise(mix, 0, 0.030, "bp", 2400.0, 4400.0, 1.8, 0.002, 90.0, 0.34, rng)
+	Foley.add_modal_bank(mix, roundi(0.004 * Foley.RATE), 0.138, 1760.0, [1.0, 1.67, 2.52], [0.48, 0.30, 0.16], [19.0, 28.0, 44.0], 0.50, -0.10)
+	return _make_wav(_smooth_edges(mix))
+
+
+## Soft drifting ink-ash dissolve breeze with faint ember crackle for fallen bosses (260ms).
+static func _build_dissolve_ash() -> AudioStreamWAV:
+	var mix := PackedFloat32Array()
+	mix.resize(int(SAMPLE_RATE * 0.260))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4729
+	Foley.add_filtered_noise(mix, 0, 0.25, "bp", 920.0, 320.0, 0.85, 0.018, 11.5, 0.42, rng, 0.16)
+	Foley.add_filtered_noise(mix, roundi(0.015 * Foley.RATE), 0.18, "hp", 2800.0, 1600.0, 1.2, 0.010, 18.0, 0.22, rng, 0.24)
+	return _make_wav(_smooth_edges(mix))
+
+
+## Cache 5-step smooth stereo pan positions (-2, -1, 0, +1, +2) on each source sample.
 static func side_sample(source: AudioStreamWAV, side: int) -> AudioStreamWAV:
-	if source.stereo or source.format != AudioStreamWAV.FORMAT_16_BITS:
+	var clamped := clampi(side, -2, 2)
+	if clamped == 0 or source.stereo or source.format != AudioStreamWAV.FORMAT_16_BITS:
 		return source
-	var key := &"pan_left" if side < 0 else &"pan_right"
+	var key := &"pan_l2" if clamped == -2 else (&"pan_l1" if clamped == -1 else (&"pan_r1" if clamped == 1 else &"pan_r2"))
 	if source.has_meta(key):
 		return source.get_meta(key)
 	var mono := source.data
 	var stereo := PackedByteArray()
 	stereo.resize(mono.size() * 2)
-	var left_gain := 1.0 if side < 0 else 0.64
-	var right_gain := 0.64 if side < 0 else 1.0
+	var left_gain := 1.0
+	var right_gain := 1.0
+	match clamped:
+		-2:
+			left_gain = 1.0
+			right_gain = 0.46
+		-1:
+			left_gain = 1.0
+			right_gain = 0.72
+		1:
+			left_gain = 0.72
+			right_gain = 1.0
+		2:
+			left_gain = 0.46
+			right_gain = 1.0
 	for i in range(0, mono.size(), 2):
 		var sample := mono.decode_s16(i)
 		stereo.encode_s16(i * 2, roundi(sample * left_gain))

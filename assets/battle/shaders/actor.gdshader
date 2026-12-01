@@ -24,6 +24,16 @@ float light_edge(vec2 direction, vec2 low, vec2 high) {
 uniform vec3 reaction_pose = vec3(0.0);
 uniform vec3 motion_pose = vec3(0.0);
 uniform float turn_squeeze = 1.0;
+uniform float dissolve : hint_range(0.0, 1.0) = 0.0;
+uniform vec4 dissolve_edge_color : source_color = vec4(0.95, 0.56, 0.24, 1.0);
+uniform float low_hp_pulse : hint_range(0.0, 1.0) = 0.0;
+uniform vec4 status_tint : source_color = vec4(0.0, 0.0, 0.0, 0.0);
+
+float pixel_hash(vec2 p) {
+	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+	p3 += dot(p3, p3.yzx + 33.33);
+	return fract((p3.x + p3.y) * p3.z);
+}
 
 void vertex() {
 	VERTEX.x *= turn_squeeze;
@@ -98,7 +108,35 @@ void fragment() {
 	vec3 reflected = combat_color_0 * (.28 + .85 * light_edge(combat_directions.xy, low, high))
 		+ combat_color_1 * (.28 + .85 * light_edge(combat_directions.zw, low, high));
 	ink += min(reflected, vec3(.52)) * body;
+	// Subtle elemental residual rim & critical low-HP dark-cinnabar breath on outer silhouette.
+	float outer_rim = clamp(max(max(1. - west, 1. - east.a), max(1. - north, 1. - south.a)), 0.0, 1.0);
+	if (status_tint.a > 0.001) {
+		ink = mix(ink, status_tint.rgb, status_tint.a * (0.22 + 0.68 * outer_rim) * body);
+	}
+	if (low_hp_pulse > 0.001) {
+		ink = mix(ink, vec3(0.76, 0.20, 0.16), low_hp_pulse * (0.14 + 0.54 * outer_rim) * body);
+	}
 	// Preserve dark ink silhouette lines slightly during hit flash so strikes feel crisp, not washed out.
 	float flash_weight = hit_flash * (.16 + .76 * contact) * smoothstep(.03, .22, value + .12);
-	COLOR.rgb = mix(ink, hit_flash_color.rgb, flash_weight);
+	vec3 final_rgb = mix(ink, hit_flash_color.rgb, flash_weight);
+	float final_a = COLOR.a;
+	// Japanese ink-ash pixel dissolve: erodes at native pixel density from silhouette edges inward with warm ember rim.
+	if (dissolve > 0.001) {
+		float tex_a = texture(TEXTURE, UV).a;
+		vec2 pix_cell = floor(UV / max(step_uv, vec2(0.0001)));
+		float grain = pixel_hash(pix_cell);
+		float edge_bias = outer_rim * 0.28 + (1.0 - UV.y) * 0.14;
+		float threshold = clamp(grain * 0.72 + (1.0 - edge_bias) * 0.28, 0.02, 0.99);
+		float d_cut = dissolve * 1.12;
+		if (d_cut > threshold || dissolve >= 0.99) {
+			final_a = 0.0;
+		} else {
+			float band = smoothstep(threshold - 0.16, threshold, d_cut);
+			float hot = smoothstep(threshold - 0.07, threshold, d_cut);
+			vec3 char_ink = mix(final_rgb * 0.35, dissolve_edge_color.rgb, band);
+			final_rgb = mix(char_ink, vec3(1.0, 0.94, 0.76), hot * 0.65);
+			final_a = tex_a * smoothstep(1.0, 0.84, dissolve);
+		}
+	}
+	COLOR = vec4(final_rgb, final_a);
 }

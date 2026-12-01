@@ -47,6 +47,9 @@ const KIND_COOLDOWN_MS := {
 	"parry_clang": 85,
 	"guard_block": 85,
 	"shell_deflect": 85,
+	"finisher_zing": 180,
+	"danger_glint": 280,
+	"dissolve_ash": 240,
 	"fireball_boom": 130,
 	"unit_down": 110,
 	"wave_drum": 240,
@@ -289,7 +292,7 @@ const KNOWN_KINDS := [
 	"porcelain_tap", "silk_rustle", "sand_pour", "incense_ignite", "pouch_cinch", "lamp_wick",
 	"shop_pick", "shop_place", "shop_scale_tip", "shop_coin_cascade", "shop_bell_brush", "shop_wrap_cloth", "shop_shortage_knock",
 	"stair_up", "stair_down", "lantern_sway", "hearth_crackle", "blade_ring", "incense_chime",
-	"blade_hit", "heavy_hit", "heavy_sub", "parry_clang", "guard_block", "shell_deflect", "arrow_hit", "fireball_boom",
+	"blade_hit", "heavy_hit", "heavy_sub", "parry_clang", "guard_block", "shell_deflect", "finisher_zing", "danger_glint", "dissolve_ash", "arrow_hit", "fireball_boom",
 	"unit_down", "wave_drum", "victory_stamp", "defeat_drum",
 	"taiko_war_drum", "hanko_stamp", "flask_cork", "clapper_pause",
 	"gong_warn", "gong_retreat", "hourglass_flip", "banner_flutter",
@@ -307,6 +310,7 @@ var _background_window: Array[int] = []
 var _recent_impacts: Array[int] = []
 var _impact_combo := 0
 var _last_impact_ms := -10000
+var _impact_duck_until := 0
 var _mix_busy_until := 0
 var _claim_streak := 0
 var _last_claim_ms := -10000
@@ -417,6 +421,18 @@ static func _build_shell_deflect() -> AudioStreamWAV:
 
 static func _build_heavy_sub() -> AudioStreamWAV:
 	return BattleSfx._build_heavy_sub()
+
+
+static func _build_finisher_zing() -> AudioStreamWAV:
+	return BattleSfx._build_finisher_zing()
+
+
+static func _build_danger_glint() -> AudioStreamWAV:
+	return BattleSfx._build_danger_glint()
+
+
+static func _build_dissolve_ash() -> AudioStreamWAV:
+	return BattleSfx._build_dissolve_ash()
 
 
 static func _side_sample(source: AudioStreamWAV, side: int) -> AudioStreamWAV:
@@ -657,6 +673,8 @@ func play(kind: String, volume_db := -16.0, bus := AudioService.BUS_UI, side := 
 			return false
 	if sfx:
 		_record_battle_admission(priority, now)
+		if kind in HEAVY_IMPACTS or kind == "finisher_zing" or kind == "boss_down":
+			_impact_duck_until = maxi(_impact_duck_until, now + BattleSfx.DUCK_WINDOW_MS)
 	_last_play_by_kind[cooldown_key] = now
 	if ordinary_release and bus == AudioService.BUS_SFX:
 		_last_ordinary_release_by_side[side] = now
@@ -689,6 +707,8 @@ func play(kind: String, volume_db := -16.0, bus := AudioService.BUS_UI, side := 
 		player.stream = BattleSfx.side_sample(player.stream, side)
 	if sfx:
 		volume_db -= 4.0 if priority < 2 else (2.5 if priority == 2 else 1.5)
+		if priority <= 1 and now < _impact_duck_until:
+			volume_db += BattleSfx.DUCK_DB
 	player.volume_db = volume_db
 	if actor_voice:
 		player.pitch_scale = 1.0

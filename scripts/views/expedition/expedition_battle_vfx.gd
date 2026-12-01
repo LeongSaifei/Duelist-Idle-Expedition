@@ -317,6 +317,10 @@ static func _ingest_damage_popups(host: Control, value: Dictionary) -> void:
 				if absf(float(existing.get("drift_x", 0.0)) - drift_x) < 28.0 and absf(float(existing.get("drift_y", 0.0)) - drift_y) < 16.0:
 					drift_y -= 17.0
 					drift_x += 16.0 if drift_x >= 0.0 else -16.0
+		var mat_tag := ""
+		var hit_rec: Variant = host._vfx_depth.status_residuals.get(target_id, null)
+		if hit_rec is Dictionary:
+			mat_tag = String((hit_rec as Dictionary).get("kind", ""))
 		host._popups.append({
 			"target_id": target_id,
 			"world": world_pos,
@@ -324,6 +328,7 @@ static func _ingest_damage_popups(host: Control, value: Dictionary) -> void:
 			"heavy": heavy,
 			"lethal": lethal,
 			"kind": kind,
+			"material": mat_tag,
 			"ally_hit": ally_hit,
 			"age": -.036 if heavy else -.022,
 			"duration": 0.72 if lethal else (0.56 if heavy else 0.42),
@@ -370,6 +375,7 @@ static func _spawn_death_burst(host: Control, unit: Dictionary) -> void:
 			if not host.snapshot.get("finished", false):
 				host._finisher_slowmo = 0.14
 			host._impact_polish.register_death(host, unit, pos, true)
+			host._play_combat_sound("finisher_zing", -16.0 if is_boss else -17.5, pos)
 			return
 	host._impact_polish.register_death(host, unit, pos, false)
 
@@ -733,6 +739,7 @@ static func _draw_combat_overlay(host: Control, canvas: CanvasItem) -> void:
 		_draw_projectiles(host, canvas,cell)
 	_draw_hits(host, canvas,cell)
 	_draw_impact_particles(host, canvas, cell)
+	host._vfx_depth.draw_overlay_depth(host, canvas, cell)
 	host._impact_polish.draw_overlay_impacts(host, canvas, cell)
 	host._actor_motion.draw_overlay_layer(host, canvas, cell)
 	var placed: Array=[]
@@ -955,6 +962,7 @@ static func _draw_damage_popups(host: Control, canvas: CanvasItem, cell: Vector2
 			"heavy": heavy,
 			"lethal": lethal,
 			"ally_hit": ally_hit,
+			"material": String(p.get("material", "")),
 			"t": t,
 			"alpha": alpha,
 			"priority": priority,
@@ -999,10 +1007,13 @@ static func _draw_damage_popups(host: Control, canvas: CanvasItem, cell: Vector2
 		var alpha: float = item.alpha
 		var vis_a  := alpha if (heavy or lethal) else alpha * 0.88
 		var fill: Color
+		var elem_col: Color = host._vfx_depth.popup_element_color(String(item.get("material", "")))
 		if ally_hit:
 			fill = Color("ff9d82", vis_a) if heavy else Color("f3947a", vis_a)
 		elif lethal:
 			fill = Color("fff0a8", vis_a)
+		elif elem_col.a > 0.0:
+			fill = Color(elem_col.lightened(0.12) if heavy else elem_col, vis_a)
 		elif heavy:
 			fill = Color("ffe484", vis_a)
 		else:
