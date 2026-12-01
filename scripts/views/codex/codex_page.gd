@@ -1097,14 +1097,18 @@ func _trigger_stage_demo() -> void:
 		next_act = _stage_cycle_actions[_stage_cycle_cursor % _stage_cycle_actions.size()]
 		_stage_cycle_cursor += 1
 	var is_boss := active_volume == CodexContract.VOLUME_MONSTERS and bool(Codex.encounter_catalog().get(active_detail_id, {}).get("boss", false))
-	sound_requested.emit(_demo_sound_for_action(next_act, is_boss))
+	var one_shot := _is_one_shot_demo(next_act)
+	var demo_cue := _demo_sound_for_action(next_act, is_boss)
+	var defer_cue := one_shot and stage_projectile.will_fire(active_detail_id, StringName(next_act))
+	if not defer_cue:
+		sound_requested.emit(demo_cue)
 	habitat_stage.pulse_signature()
-	_play_stage_action(next_act, _is_one_shot_demo(next_act))
+	_play_stage_action(next_act, one_shot, false, demo_cue if defer_cue else "")
 	if action_chips.has(next_act):
 		_animate_brush_stroke(action_chips[next_act])
 
 
-func _play_stage_action(action_name: String, one_shot := false, keep_projectile := false) -> void:
+func _play_stage_action(action_name: String, one_shot := false, keep_projectile := false, launch_cue := "") -> void:
 	if active_detail_id.is_empty() or _entry_state(active_volume, active_detail_id) == "unseen":
 		return
 	_active_action = action_name
@@ -1115,7 +1119,7 @@ func _play_stage_action(action_name: String, one_shot := false, keep_projectile 
 	stage_actor.set_visual(library, active_detail_id)
 	stage_actor.play_action(StringName(action_name))
 	if one_shot:
-		stage_projectile.play(active_detail_id, StringName(action_name))
+		stage_projectile.play(active_detail_id, StringName(action_name), launch_cue)
 	for key in action_chips:
 		action_chips[key].set_pressed_no_signal(key == action_name)
 		action_chips[key].queue_redraw()

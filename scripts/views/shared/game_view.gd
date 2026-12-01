@@ -794,6 +794,8 @@ func _play_expedition_audio(kind: String, volume: float, side := 0) -> void:
 		return
 	match kind:
 		"battle_start", "boss_windup": music.duck_for_cue(-3.0, 0.22)
+		"ally_down": music.duck_for_cue(-2.5, 0.22)
+		"boss_down": music.duck_for_cue(-4.5, 0.36)
 		"victory_stamp", "mutual_stamp", "timeout_drum", "wipe_drum", "defeat_drum":
 			music.duck_for_cue(-6.0, 0.46)
 

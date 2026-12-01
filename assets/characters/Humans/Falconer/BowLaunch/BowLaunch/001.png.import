@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b1y1c6iqyeinr"
+path="res://.godot/imported/001.png-b17bfc026542af38a2307493391e80b5.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Falconer/BowLaunch/BowLaunch/001.png"
+dest_files=["res://.godot/imported/001.png-b17bfc026542af38a2307493391e80b5.res"]
+
+[params]
+
+process/fix_alpha_border=true

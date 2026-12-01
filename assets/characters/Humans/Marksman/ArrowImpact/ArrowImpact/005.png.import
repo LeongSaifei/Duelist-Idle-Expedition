@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://c7afv18adllby"
+path="res://.godot/imported/005.png-9f0408c7cc56801a3b32ca373e99d47b.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Marksman/ArrowImpact/ArrowImpact/005.png"
+dest_files=["res://.godot/imported/005.png-9f0408c7cc56801a3b32ca373e99d47b.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://cxhs225ntcfok"
+path="res://.godot/imported/004.png-a597df95cafc463563dfe5cdd6792c42.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/BladeCaller/BladeImpact/BladeImpact/004.png"
+dest_files=["res://.godot/imported/004.png-a597df95cafc463563dfe5cdd6792c42.res"]
+
+[params]
+
+process/fix_alpha_border=true

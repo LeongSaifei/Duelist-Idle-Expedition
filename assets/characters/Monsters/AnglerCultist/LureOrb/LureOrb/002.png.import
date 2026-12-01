@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://d3axwj8m10aqh"
+path="res://.godot/imported/002.png-5b1fc9af72d83cfb8243d98a90215c9d.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/AnglerCultist/LureOrb/LureOrb/002.png"
+dest_files=["res://.godot/imported/002.png-5b1fc9af72d83cfb8243d98a90215c9d.res"]
+
+[params]
+
+process/fix_alpha_border=true

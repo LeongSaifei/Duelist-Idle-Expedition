@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dupb21mouiqh4"
+path="res://.godot/imported/001.png-9d48c65d60a4e2924f444cc7cf98652d.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Pyromaniac/FlameJet/FlameJet/001.png"
+dest_files=["res://.godot/imported/001.png-9d48c65d60a4e2924f444cc7cf98652d.res"]
+
+[params]
+
+process/fix_alpha_border=true

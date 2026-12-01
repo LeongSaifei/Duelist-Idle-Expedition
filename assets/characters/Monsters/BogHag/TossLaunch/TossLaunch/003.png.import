@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://ce8fmuo33vp2o"
+path="res://.godot/imported/003.png-d7dc2e1010870b379097cec3f39d17b6.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/BogHag/TossLaunch/TossLaunch/003.png"
+dest_files=["res://.godot/imported/003.png-d7dc2e1010870b379097cec3f39d17b6.res"]
+
+[params]
+
+process/fix_alpha_border=true

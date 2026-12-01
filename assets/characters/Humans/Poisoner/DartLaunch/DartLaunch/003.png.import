@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://4i5nor0r6ngm"
+path="res://.godot/imported/003.png-7b5f2deea4e200b673aac937d7803d39.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Poisoner/DartLaunch/DartLaunch/003.png"
+dest_files=["res://.godot/imported/003.png-7b5f2deea4e200b673aac937d7803d39.res"]
+
+[params]
+
+process/fix_alpha_border=true

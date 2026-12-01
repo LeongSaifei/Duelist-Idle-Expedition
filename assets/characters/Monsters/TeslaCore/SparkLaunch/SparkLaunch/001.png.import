@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://orv382hm1q7f"
+path="res://.godot/imported/001.png-e891ebfe124e4e85ffc1fff673f19b7e.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/TeslaCore/SparkLaunch/SparkLaunch/001.png"
+dest_files=["res://.godot/imported/001.png-e891ebfe124e4e85ffc1fff673f19b7e.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dehx071tt058p"
+path="res://.godot/imported/002.png-c843a54f88d8639bbe0dbe0700076e2d.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Chronomancer/TimeLaunch/TimeLaunch/002.png"
+dest_files=["res://.godot/imported/002.png-c843a54f88d8639bbe0dbe0700076e2d.res"]
+
+[params]
+
+process/fix_alpha_border=true

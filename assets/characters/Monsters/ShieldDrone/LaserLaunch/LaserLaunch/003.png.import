@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bkyjifikjxug8"
+path="res://.godot/imported/003.png-368a19dd63afefceeeb0357a5637bfbe.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/ShieldDrone/LaserLaunch/LaserLaunch/003.png"
+dest_files=["res://.godot/imported/003.png-368a19dd63afefceeeb0357a5637bfbe.res"]
+
+[params]
+
+process/fix_alpha_border=true

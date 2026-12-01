@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b54s1kpbfmdys"
+path="res://.godot/imported/003.png-d784cc517ebd979aa65c3d56c03bdca2.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Sorcerer/ArcaneLaunch/ArcaneLaunch/003.png"
+dest_files=["res://.godot/imported/003.png-d784cc517ebd979aa65c3d56c03bdca2.res"]
+
+[params]
+
+process/fix_alpha_border=true
