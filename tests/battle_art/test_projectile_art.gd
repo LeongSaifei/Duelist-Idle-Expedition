@@ -205,7 +205,7 @@ func inspect_role(id: String, kind: String) -> void:
 		check(art.style == spec.style and art == battle._hit_marks[index].art, id + " matching flight and impact")
 		check(art.trail == spec.trail and art.pigment == Color(spec.pigment) and is_equal_approx(art.accent, spec.accent),
 			id + " resolves the release-specific trail and breakup")
-		for phase in ["flight","impact"]:
+		for phase in ["launch", "flight", "impact"]:
 			if spec.has(phase):
 				check(art.has(phase) and art[phase].bounds.has_area(), id + " visible " + phase + " " + spec[phase])
 		check(heard.count(art.sound) == 1, id + " impact cue")

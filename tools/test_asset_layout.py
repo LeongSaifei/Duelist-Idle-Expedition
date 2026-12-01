@@ -21,6 +21,7 @@ class AssetLayoutTests(unittest.TestCase):
 
         (self.root/"data").mkdir()
         shutil.copyfile(Path(__file__).resolve().parents[1]/"data/camp_npcs.json",self.root/"data/camp_npcs.json")
+        shutil.copyfile(Path(__file__).resolve().parents[1]/"data/bag_shop.json",self.root/"data/bag_shop.json")
 
         self.stamp_archive = self.root / ALMANAC_STAMP_ARCHIVE
         hashes = {}

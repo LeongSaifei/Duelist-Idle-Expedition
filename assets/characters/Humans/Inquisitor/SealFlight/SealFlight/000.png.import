@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://w1frgurtrr54"
+path="res://.godot/imported/000.png-3eeb084f990e458cb01c4399c80fe020.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Inquisitor/SealFlight/SealFlight/000.png"
+dest_files=["res://.godot/imported/000.png-3eeb084f990e458cb01c4399c80fe020.res"]
+
+[params]
+
+process/fix_alpha_border=true

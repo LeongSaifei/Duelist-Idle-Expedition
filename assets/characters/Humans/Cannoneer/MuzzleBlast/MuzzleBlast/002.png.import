@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b1cs7jxf33uwm"
+path="res://.godot/imported/002.png-a7a560c22d7f1fa96c1de2665cd88737.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Cannoneer/MuzzleBlast/MuzzleBlast/002.png"
+dest_files=["res://.godot/imported/002.png-a7a560c22d7f1fa96c1de2665cd88737.res"]
+
+[params]
+
+process/fix_alpha_border=true

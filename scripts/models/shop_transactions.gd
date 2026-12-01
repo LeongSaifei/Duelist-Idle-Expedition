@@ -5,6 +5,8 @@ const BagShop = preload("res://scripts/models/bag_shop.gd")
 const Data = preload("res://scripts/models/game_data.gd")
 const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
+const Glossary = preload("res://scripts/contracts/glossary.gd")
 
 
 static func buy_daily(model: RefCounted, slot_idx: int) -> bool:
@@ -82,9 +84,12 @@ static func sell_item(model: RefCounted, item_id: String, qty := 1) -> bool:
 		return false
 	var payout := BagShop.item_sell_price(state, item_id) * count
 	BagShop.remove_item(state, item_id, count)
+	var osuzu_note := String(def.get("osuzu_note", ""))
+	var fb: String = CopyCatalog.FEEDBACK["sell_item_fmt"] % [String(def.name), count, payout]
+	if not osuzu_note.is_empty():
+		fb = "%s（铃子：%s）" % [fb, CopyFormat.quote(osuzu_note)]
 	return _settle_sale(model, count, payout,
-		GameText.interface("shop_transactions.sell_item") % [String(def.name), count],
-		CopyCatalog.FEEDBACK["sell_item_fmt"] % [String(def.name), count, payout])
+		GameText.interface("shop_transactions.sell_item") % [String(def.name), count], fb)
 
 
 static func sell_material(model: RefCounted, mat_id: String, qty := 1) -> bool:
@@ -142,6 +147,32 @@ static func sell_curios_all(model: RefCounted) -> bool:
 	return _settle_sale(model, total_sold, total_gold,
 		CopyCatalog.FEEDBACK["sell_batch_short_fmt"] % total_sold,
 		CopyCatalog.FEEDBACK["shop_batch_sold_fmt"] % [total_sold, total_gold])
+
+
+static func sell_trinkets_all(model: RefCounted) -> bool:
+	var state: Dictionary = model.state
+	var total_sold := 0
+	var total_gold := 0
+	var sample_note := ""
+	for entry: Dictionary in BagShop.trinket_defs():
+		var item_id := String(entry.id)
+		if BagShop.is_item_locked(state, item_id):
+			continue
+		var have := BagShop.item_qty(state, item_id)
+		if have > 1:
+			var excess := have - 1
+			var payout := BagShop.item_sell_price(state, item_id) * excess
+			BagShop.remove_item(state, item_id, excess)
+			total_sold += excess
+			total_gold += payout
+			if sample_note.is_empty():
+				sample_note = String(entry.get("osuzu_note", ""))
+	if total_sold <= 0:
+		return false
+	var fb := "一键寄售 %d 件多余小物（各保留 1 件收藏），入账 %d %s。" % [total_sold, total_gold, String(Glossary.RESOURCES.get("gold", "金币"))]
+	if not sample_note.is_empty():
+		fb += "铃子：%s" % CopyFormat.quote(sample_note)
+	return _settle_sale(model, total_sold, total_gold, "批量寄售 %d 件多余小物" % total_sold, fb)
 
 
 static func _record_purchase(model: RefCounted, count: int, total: int, note: String) -> void:

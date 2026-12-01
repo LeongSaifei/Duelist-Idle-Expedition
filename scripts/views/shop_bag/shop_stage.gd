@@ -37,6 +37,12 @@ var moon_phase := 0.5
 var _time := 0.0
 var _pan_x := 0.0
 var _pan_target := 0.0
+var _pan_y := 0.0
+var _pan_y_target := 0.0
+var _cam_zoom := 1.0
+var _cam_zoom_target := 1.0
+var _focus_dim := 0.0
+var _focus_dim_target := 0.0
 var _pan_tween: Tween
 var _hover_key := ""
 var _active_station := ""
@@ -44,6 +50,7 @@ var _fx_flash := 0.0
 var _fx_pos := Vector2(280, 195)
 var _fx_col := Color("f6dc8b")
 var _osuzu_react_timer := 0.0
+var _osuzu_mood := ""
 var _caravan_active := false
 var _quick_menu_open := false
 var _bubble: Dictionary = {} # {text, heart, life, max_life}
@@ -172,27 +179,78 @@ func current_bubble_text() -> String:
 	return String(_bubble.get("text", ""))
 
 
-func set_drawer_focus(station_key: String, drawer_w: float) -> void:
+func set_drawer_focus(station_key: String, _drawer_w := 0.0) -> void:
 	_active_station = station_key
 	_set_hover_key("")
-	var target := 0.0
+	var vw := size.x if size.x > 100.0 else 1120.0
+	var vh := size.y if size.y > 100.0 else 700.0
+	var next_zoom := 1.0
+	var next_pan_x := 0.0
+	var next_pan_y := 0.0
+	var next_dim := 0.0
 	if not station_key.is_empty():
-		var vw := size.x if size.x > 100.0 else 1120.0
-		# Always frame Proprietor Osuzu (base x=266 -> 0.475*vw) and live clerestory window
-		# harmoniously in the open left bay beside the wide physical merchant workstation!
-		var left_bay_center := clampf((vw - drawer_w - 22.0) * 0.56, 172.0, 340.0)
-		var osuzu_x := (266.0 / BASE_W) * vw
-		var station_nudge := 28.0 if station_key == "daily" else (-14.0 if station_key == "staples" else 0.0)
-		target = clampf(left_bay_center - osuzu_x + station_nudge, -340.0, 96.0)
-	_pan_target = target
+		next_dim = 1.0
+		var focus_base := Vector2(280.0, 185.0)
+		match station_key:
+			"daily":
+				next_zoom = 1.34
+				focus_base = Vector2(128.0, 178.0)
+			"staples":
+				next_zoom = 1.34
+				focus_base = Vector2(436.0, 168.0)
+			"sell":
+				next_zoom = 1.36
+				focus_base = Vector2(276.0, 194.0)
+			"caravan":
+				next_zoom = 1.30
+				focus_base = Vector2(158.0, 242.0)
+			_:
+				next_zoom = 1.30
+		var sx := vw / BASE_W
+		var sy := vh / BASE_H
+		next_pan_x = clampf(vw * 0.5 - focus_base.x * sx * next_zoom, vw * (1.0 - next_zoom) - 18.0, 18.0)
+		next_pan_y = clampf(vh * 0.46 - focus_base.y * sy * next_zoom, vh * (1.0 - next_zoom) - 12.0, 12.0)
+	_cam_zoom_target = next_zoom
+	_pan_target = next_pan_x
+	_pan_y_target = next_pan_y
+	_focus_dim_target = next_dim
 	if _pan_tween != null:
 		_pan_tween.kill()
 		_pan_tween = null
 	if motion_enabled and is_inside_tree():
+		var start_z := _cam_zoom
+		var start_x := _pan_x
+		var start_y := _pan_y
+		var start_d := _focus_dim
 		_pan_tween = TweenSlots.restart_tween(self, &"pan_tween").set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		_pan_tween.tween_method(_set_pan_x, _pan_x, _pan_target, 0.24)
+		_pan_tween.tween_method(func(t: float):
+			_cam_zoom = lerpf(start_z, _cam_zoom_target, t)
+			_pan_x = lerpf(start_x, _pan_target, t)
+			_pan_y = lerpf(start_y, _pan_y_target, t)
+			_focus_dim = lerpf(start_d, _focus_dim_target, t)
+			_layout_backdrop()
+			if _overlay != null:
+				_overlay.queue_redraw()
+			queue_redraw(), 0.0, 1.0, 0.26)
 	else:
-		_set_pan_x(_pan_target)
+		_cam_zoom = _cam_zoom_target
+		_pan_x = _pan_target
+		_pan_y = _pan_y_target
+		_focus_dim = _focus_dim_target
+		_layout_backdrop()
+		if _overlay != null:
+			_overlay.queue_redraw()
+		queue_redraw()
+
+
+func trigger_osuzu_mood(mood: String, bubble_text := "", is_heart := false) -> void:
+	_osuzu_mood = mood
+	_osuzu_react_timer = (1.15 if mood in ["happy", "bell"] else 0.72) if motion_enabled else 0.0
+	if not bubble_text.is_empty():
+		_bubble = {"text": bubble_text, "heart": is_heart, "life": 0.0, "max_life": 3.4}
+	_sync_stage_motion()
+	if _overlay != null:
+		_overlay.queue_redraw()
 
 
 func _set_pan_x(val: float) -> void:
@@ -208,8 +266,8 @@ func _layout_backdrop() -> void:
 		return
 	var vw := size.x if size.x > 100.0 else 1120.0
 	var vh := size.y if size.y > 100.0 else 700.0
-	_backdrop.position = Vector2(roundf(_pan_x), 0.0)
-	_backdrop.size = Vector2(vw, vh)
+	_backdrop.position = Vector2(roundf(_pan_x), roundf(_pan_y))
+	_backdrop.size = Vector2(roundf(vw * _cam_zoom), roundf(vh * _cam_zoom))
 	_sync_hover_slip()
 
 
@@ -282,11 +340,11 @@ func _draw() -> void:
 func _to_screen_rect(base_r: Rect2) -> Rect2:
 	var vw := size.x if size.x > 100.0 else 1120.0
 	var vh := size.y if size.y > 100.0 else 700.0
-	var sx := vw / BASE_W
-	var sy := vh / BASE_H
+	var sx := (vw / BASE_W) * _cam_zoom
+	var sy := (vh / BASE_H) * _cam_zoom
 	return Rect2(
 		_pan_x + base_r.position.x * sx,
-		base_r.position.y * sy,
+		_pan_y + base_r.position.y * sy,
 		base_r.size.x * sx,
 		base_r.size.y * sy
 	)
@@ -295,10 +353,10 @@ func _to_screen_rect(base_r: Rect2) -> Rect2:
 func _draw_overlay() -> void:
 	var vw := size.x if size.x > 100.0 else 1120.0
 	var vh := size.y if size.y > 100.0 else 700.0
-	var sx := vw / BASE_W
-	var sy := vh / BASE_H
+	var sx := (vw / BASE_W) * _cam_zoom
+	var sy := (vh / BASE_H) * _cam_zoom
 
-	# Draw live crisp 3x NEAREST Innkeeper Osuzu ("铃子 · 商铺掌柜") standing cleanly behind the abacus counter
+	# Draw live crisp NEAREST Innkeeper Osuzu ("铃子 · 商铺掌柜") standing cleanly behind the abacus counter
 	var pose := "idle_0"
 	if _osuzu_react_timer > 0.01:
 		pose = "react"
@@ -310,9 +368,8 @@ func _draw_overlay() -> void:
 			pose = "idle_1"
 	var tex: Texture2D = CampNpcSprites.get_texture("innkeeper_osuzu", pose)
 	var osuzu_cx := roundf(_pan_x + 266.0 * sx)
-	var osuzu_top := roundf(164.0 * sy)
+	var osuzu_top := roundf(_pan_y + 164.0 * sy)
 	if tex != null:
-		# Exact integer pixel scale (3x at 1120x700 -> 84x108) with snapped integer coordinates for razor-sharp edges
 		var px_scale := maxf(2.0, roundf(minf(sx, sy) * 1.5))
 		var sprite_w := float(tex.get_width()) * px_scale
 		var sprite_h := float(tex.get_height()) * px_scale
@@ -322,32 +379,37 @@ func _draw_overlay() -> void:
 		if _hover_key == "proprietor":
 			tint = Color(minf(1.12, tint.r * 1.08), minf(1.10, tint.g * 1.06), minf(1.06, tint.b * 1.02), 1.0)
 		_overlay.draw_texture_rect(tex, Rect2(pos, Vector2(sprite_w, sprite_h)), false, tint)
-		# Crisp counter rim foreground mask so Osuzu stands organically behind the cedar desk (hiding lower skirt & feet)
 		var counter_dark := clampf(daylight.x, 0.0, 1.0) * 0.5
-		var rim_r := Rect2(roundf(_pan_x + 194.0 * sx), roundf(206.0 * sy), roundf(172.0 * sx), roundf(12.0 * sy))
+		var rim_r := Rect2(roundf(_pan_x + 194.0 * sx), roundf(_pan_y + 206.0 * sy), roundf(172.0 * sx), roundf(12.0 * sy))
 		_overlay.draw_rect(rim_r, Color("6d4c33").lerp(Color("413227"), counter_dark))
 		_overlay.draw_rect(Rect2(rim_r.position.x, rim_r.position.y, rim_r.size.x, 2.0), Color("c9b99c", 0.55))
-		# Lower cedar apron panel mask cleanly occluding Osuzu's feet below the counter top
-		var front_r := Rect2(roundf(_pan_x + 198.0 * sx), roundf(218.0 * sy), roundf(164.0 * sx), roundf(14.0 * sy))
+		var front_r := Rect2(roundf(_pan_x + 198.0 * sx), roundf(_pan_y + 218.0 * sy), roundf(164.0 * sx), roundf(14.0 * sy))
 		_overlay.draw_rect(front_r, Color("5a3e29").lerp(Color("34271e"), counter_dark))
 
 	if _caravan_active:
 		_draw_merchant_cart(pose if pose != "react" else "idle_0")
 
-	# Smooth stepped warm-dimmed backdrop fade behind the wide right workstation (zero hard vertical seam!)
-	if not _active_station.is_empty():
-		var fade_x0 := vw * 0.28
-		var fade_x1 := vw * 0.39
-		var steps := 8
-		var sw := (fade_x1 - fade_x0) / float(steps)
-		for i in steps:
-			var a := 0.24 * (float(i + 1) / float(steps))
-			_overlay.draw_rect(Rect2(fade_x0 + float(i) * sw, 0.0, sw + 1.0, vh), Color(0.08, 0.05, 0.03, a))
-		_overlay.draw_rect(Rect2(fade_x1, 0.0, vw - fade_x1, vh), Color(0.08, 0.05, 0.03, 0.24))
+	# Warm candlelit depth-of-field backdrop veil when zoomed into a real physical closeup tabletop
+	if _focus_dim > 0.01:
+		var night_w := clampf(daylight.x, 0.0, 1.0)
+		var veil_c := Color(0.14, 0.09, 0.05, 0.34 * _focus_dim).lerp(Color(0.06, 0.07, 0.11, 0.62 * _focus_dim), night_w)
+		_overlay.draw_rect(Rect2(0.0, 0.0, vw, vh), veil_c)
+		# Soft warm lantern spotlight glow blooming over the close-up tabletop
+		var flicker := (1.0 + 0.03 * sin(_time * 2.8) + 0.02 * sin(_time * 6.1)) if motion_enabled else 1.0
+		var glow_col := Color(1.0, 0.78, 0.42, (0.14 + 0.08 * night_w) * _focus_dim * flicker)
+		ShopCraftChrome.draw_soft_glow(_overlay, Vector2(vw * 0.50, vh * 0.36), vw * 0.42, glow_col)
+		# Gentle drifting golden lantern motes when motion is enabled
+		if motion_enabled:
+			for mi in range(12):
+				var seed_f := float(mi) * 1.73
+				var mx := fposmod(seed_f * 137.0 + _time * (6.0 + float(mi % 3) * 3.0), vw)
+				var my := fposmod(seed_f * 91.0 - _time * (4.0 + float(mi % 4) * 2.0), vh * 0.78) + 40.0
+				var pulse := (0.35 + 0.65 * (0.5 + 0.5 * sin(_time * 1.8 + seed_f * 4.0))) * _focus_dim
+				_overlay.draw_rect(Rect2(floorf(mx), floorf(my), 2.0, 2.0), Color(1.0, 0.90, 0.66, 0.36 * pulse))
 
 	# Gentle coin/purchase sparkle burst
 	if _fx_flash > 0.01:
-		var center := Vector2(_pan_x + _fx_pos.x * sx, _fx_pos.y * sy)
+		var center := Vector2(_pan_x + _fx_pos.x * sx, _pan_y + _fx_pos.y * sy)
 		var r := (1.0 - _fx_flash) * 44.0 + 8.0
 		for i in range(6):
 			var ang := float(i) * TAU / 6.0 + (1.0 - _fx_flash) * 0.8

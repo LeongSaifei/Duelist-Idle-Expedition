@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://c3mbrc0gam006"
+path="res://.godot/imported/001.png-b29f5d35637a3009a6f38eca2d67c067.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Bapper/BombLaunch/BombLaunch/001.png"
+dest_files=["res://.godot/imported/001.png-b29f5d35637a3009a6f38eca2d67c067.res"]
+
+[params]
+
+process/fix_alpha_border=true

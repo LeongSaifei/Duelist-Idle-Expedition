@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bm5jqkuyvrgmf"
+path="res://.godot/imported/002.png-3014a446029f61a3d347d1e9b1eb23ef.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Ballista/BoltImpact/BoltImpact/002.png"
+dest_files=["res://.godot/imported/002.png-3014a446029f61a3d347d1e9b1eb23ef.res"]
+
+[params]
+
+process/fix_alpha_border=true

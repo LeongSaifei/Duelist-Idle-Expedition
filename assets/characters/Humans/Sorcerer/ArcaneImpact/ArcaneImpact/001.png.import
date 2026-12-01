@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dii428kodhorx"
+path="res://.godot/imported/001.png-0f93ce92e450363afe1ecda7f4dea31b.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Sorcerer/ArcaneImpact/ArcaneImpact/001.png"
+dest_files=["res://.godot/imported/001.png-0f93ce92e450363afe1ecda7f4dea31b.res"]
+
+[params]
+
+process/fix_alpha_border=true

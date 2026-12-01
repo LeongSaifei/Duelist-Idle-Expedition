@@ -721,7 +721,7 @@ func _material_sound_for(slot: Dictionary) -> String:
 
 
 func _is_drag_curio() -> bool:
-	return String(_drag_slot.get("category", "")) == "curios" and String(_drag_slot.get("kind", "")) == "item"
+	return String(_drag_slot.get("kind", "")) == "item" and (String(_drag_slot.get("category", "")) == "curios" or BagShop.is_curio_id(String(_drag_slot.get("id", ""))))
 
 
 func _begin_drag(slot: Dictionary, local_pos: Vector2) -> void:
@@ -805,8 +805,8 @@ func _finish_drag(local_pos: Vector2) -> void:
 		_on_quick_sell_pressed()
 		return
 
-	# 2. Curio dropped onto Miniature Tokonoma Alcove -> display in Tokonoma!
-	if kind == "item" and String(slot.get("category", "")) == "curios" and curio_display_bar != null and curio_display_bar.visible and curio_display_bar.get_global_rect().has_point(gp):
+	# 2. Curio or displayable trinket dropped onto Miniature Tokonoma Alcove -> display in Tokonoma!
+	if kind == "item" and (String(slot.get("category", "")) == "curios" or BagShop.is_curio_id(iid)) and curio_display_bar != null and curio_display_bar.visible and curio_display_bar.get_global_rect().has_point(gp):
 		if not bool(slot.get("displayed", false)):
 			var disp_ids: Array = _bag.get("displayed_curios", [])
 			var max_disp := int(_bag.get("curio_max_displayed", 3))
@@ -1224,7 +1224,7 @@ func _front_status_line(slot: Dictionary) -> String:
 	if use_kind == "recruit_lobby":
 		var open_n := (_snapshot.get("lobby", []) as Array).size()
 		return (GameText.shop_bag_ui("bag_page.append_provenance_rows_27") % open_n) if open_n > 0 else GameText.shop_bag_ui("bag_page.append_provenance_rows_28")
-	if cat == "curios":
+	if cat == "curios" or cat == "trinkets":
 		var dfx := String(slot.get("display_effect_text", ""))
 		if not dfx.is_empty():
 			var d_state := GameText.shop_bag_ui("bag_page.append_provenance_rows.d_state") if bool(slot.get("displayed", false)) else GameText.shop_bag_ui("bag_page.append_provenance_rows.d_state_2")
@@ -1268,6 +1268,15 @@ func _append_provenance_rows(slot: Dictionary) -> void:
 		source_txt = GameText.shop_bag_ui("bag_page.append_provenance_rows.source_txt_4")
 	elif cat == "curios":
 		source_txt = GameText.shop_bag_ui("bag_page.append_provenance_rows.source_txt_5")
+	elif cat == "trinkets":
+		var fname := String(slot.get("festival_name", ""))
+		var gname := String(slot.get("giver_name", ""))
+		if not fname.is_empty():
+			source_txt = "%s节庆限定" % fname
+		elif not gname.is_empty():
+			source_txt = "%s日常赠予" % gname
+		else:
+			source_txt = "邻里互动惊喜偶得"
 	elif cat == "gifts":
 		source_txt = CopyCatalog.BAG["gift_source_label"]
 
@@ -1287,9 +1296,11 @@ func _append_provenance_rows(slot: Dictionary) -> void:
 	_add_ledger_kv(washi_back, GameText.shop_bag_ui("bag_page.append_provenance_rows_8"), source_txt)
 	_add_ledger_kv(washi_back, GameText.shop_bag_ui("bag_page.append_provenance_rows_5"), val_txt)
 
-	if cat == "curios":
+	if cat == "curios" or cat == "trinkets":
 		BagDeskChrome.append_curio_set_back_blocks(washi_back, _curio_set_entries_for(String(slot.get("id", ""))), GameText.shop_bag_ui("bag_page.append_provenance_rows_30"), GameText.shop_bag_ui("bag_page.curio_set.effect_prefix"))
-		if int(slot.get("season", -1)) >= 0:
+		if cat == "trinkets":
+			_add_ledger_kv(washi_back, CopyCatalog.BAG["collection_progress_label"], "闲趣小物已藏 %d/%d" % [int(_bag.get("trinket_discovered", 0)), int(_bag.get("trinket_total", 54))])
+		elif int(slot.get("season", -1)) >= 0:
 			_add_ledger_kv(washi_back, GameText.shop_bag_ui("bag_page.append_provenance_rows_31"), GameText.shop_bag_ui("bag_page.append_provenance_rows_32") % [int(_bag.get("seasonal_discovered", 0)), int(_bag.get("seasonal_total", 8))])
 		else:
 			_add_ledger_kv(washi_back, CopyCatalog.BAG["collection_progress_label"], GameText.shop_bag_ui("bag_page.append_provenance_rows_33") % [int(_bag.get("curio_discovered", 0)), int(_bag.get("curio_total", 10))])
@@ -1574,7 +1585,7 @@ func _curio_set_entries_for(curio_id: String) -> Array[Dictionary]:
 func _refresh_curio_display_bar() -> void:
 	if curio_display_bar == null:
 		return
-	var show_bar := (active_category == "curios") or (_dragging and _is_drag_curio())
+	var show_bar := (active_category == "curios" or active_category == "trinkets") or (_dragging and _is_drag_curio())
 	curio_display_bar.visible = show_bar
 	if not show_bar:
 		return

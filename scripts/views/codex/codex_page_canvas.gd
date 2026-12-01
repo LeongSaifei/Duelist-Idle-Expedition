@@ -15,7 +15,12 @@ const BookChrome = preload("res://scripts/views/codex/codex_book_chrome.gd")
 const PixelActor = preload("res://scripts/views/shared/pixel_actor.gd")
 const NpcPortrait = preload("res://scripts/views/camp/camp_npc_portrait.gd")
 const CodexContract = preload("res://scripts/contracts/codex_contract.gd")
+const DeskArt = preload("res://scripts/views/codex/codex_desk_art.gd")
+const CodexIcons = preload("res://scripts/views/codex/codex_icons.gd")
+const MarginSlip = preload("res://scripts/views/codex/codex_margin_slip.gd")
+const InteractiveLayer = preload("res://scripts/views/codex/codex_interactive_layer.gd")
 const FIGURE_DEPTH_SHADER = preload("res://assets/codex/shaders/codex_figure_depth.gdshader")
+const BOOK_DESK_SHADER = preload("res://assets/codex/shaders/codex_book.gdshader")
 static var VOLUME_TABS := Specs.VOLUME_TABS
 const BOOK_LEFT = Specs.BOOK_LEFT
 const BOOK_TOP = Specs.BOOK_TOP
@@ -70,16 +75,11 @@ static func _draw_book_overlay(host: Control) -> void:
 	var show_curls  = (host.active_volume == CodexContract.VOLUME_ALMANAC) or (host.active_volume == CodexContract.VOLUME_REGIONS) or (host.active_volume == CodexContract.VOLUME_ITEMS) or (show_chop and host._current_order().size() > 1)
 	BookChrome.draw_book_overlay(
 		host.book_overlay, _book_rect(host), _spine_x(host),
-		show_chop, show_curls, host._turn_progress, host._turn_dir, host._curl_prev_t, host._curl_next_t)
+		show_chop, show_curls, host._turn_progress, host._turn_dir, host._curl_prev_t, host._curl_next_t, host._stamp_pulse)
 
 
-static func _focus_ring(host: Control, radius := 2) -> StyleBoxFlat:
-	var f  := StyleBoxFlat.new()
-	f.bg_color = Color.TRANSPARENT
-	f.border_color = UI.SEAL
-	f.set_border_width_all(2)
-	f.set_corner_radius_all(radius)
-	return f
+static func _focus_ring(_host: Control, _radius := 2) -> StyleBox:
+	return UI.focus_ring()
 
 
 static func _hairline(host: Control, color := Color(0.42, 0.34, 0.24, 0.16)) -> ColorRect:
@@ -197,6 +197,31 @@ static func _apply_bookmark_tab_skin(host: Control, btn: Button, base_bg: Color)
 
 
 static func _build_ui(host: Control) -> void:
+	# ── 0. 全像素书斋案台 + 精装手绘书本体底画（560×350 2× NEAREST + 曲面宣纸烛光着色器） ──
+	host.desk_backdrop = TextureRect.new()
+	host.desk_backdrop.name = "CodexDeskBackdrop"
+	host.desk_backdrop.texture = DeskArt.get_base_texture()
+	host.desk_backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	host.desk_backdrop.stretch_mode = TextureRect.STRETCH_SCALE
+	host.desk_backdrop.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	host.desk_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	host.desk_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	host._desk_mat = ShaderMaterial.new()
+	host._desk_mat.shader = BOOK_DESK_SHADER
+	host._desk_mat.set_shader_parameter("lantern_level", host._lantern_level)
+	host._desk_mat.set_shader_parameter("spine_u", SPINE_RATIO)
+	host._desk_mat.set_shader_parameter("motion_enabled", 1.0 if host.motion_enabled else 0.0)
+	host.desk_backdrop.material = host._desk_mat
+	host.add_child(host.desk_backdrop)
+
+	# 动态垂坠朱丝书签带绘制层（位于案台之上、书页内容之下，支持轻拉伸缩与阻尼摇摆）
+	host.ribbon_layer = Control.new()
+	host.ribbon_layer.name = "HangingRibbonLayer"
+	host.ribbon_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	host.ribbon_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	host.ribbon_layer.draw.connect(host._draw_hanging_ribbon)
+	host.add_child(host.ribbon_layer)
+
 	# ── 1. 右缘织锦露耳书签栏（彻底替代顶栏浏览器标签！） ──
 	host.tabs_rail = Control.new()
 	host.tabs_rail.name = "BookmarkTabsRail"
@@ -256,40 +281,65 @@ static func _build_ui(host: Control) -> void:
 	host.book_overlay.draw.connect(host._draw_book_overlay)
 	host.add_child(host.book_overlay)
 
-	# ── 4. 左右页底翻页折角隐形点击热区 ──
+	# ── 4. 左右页底可拖拽卷曲翻页折角热区 ──
 	host.curl_prev_btn = Button.new()
 	host.curl_prev_btn.name = "PrevPageCurl"
 	host.curl_prev_btn.flat = true
+	host.curl_prev_btn.set_meta("ui_custom_feedback", true)
 	host.curl_prev_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	for st in ["normal", "hover", "pressed", "focus"]:
 		host.curl_prev_btn.add_theme_stylebox_override(st, StyleBoxEmpty.new())
 	host.curl_prev_btn.mouse_entered.connect(func():
 		host._curl_prev_hover = true
-		host._animate_curl(false, 1.0))
+		host._animate_curl(false, 1.0)
+		host._show_whisper(host.curl_prev_btn.get_global_rect().get_center() + Vector2(18, -22), GameText.codex_ui("codex_v9.whisper.prev_page")))
 	host.curl_prev_btn.mouse_exited.connect(func():
 		host._curl_prev_hover = false
-		host._animate_curl(false, 0.0))
+		if host._drag_curl_dir != -1:
+			host._animate_curl(false, 0.0)
+		host._hide_whisper())
+	host.curl_prev_btn.gui_input.connect(host._on_curl_gui_input.bind(false))
 	host.curl_prev_btn.pressed.connect(func():
-		host._kick_curl(false)
-		host._step_detail(-1))
+		if not host._drag_curl_consumed:
+			host._kick_curl(false)
+			host._step_detail(-1)
+		host._drag_curl_consumed = false)
 	host.add_child(host.curl_prev_btn)
 
 	host.curl_next_btn = Button.new()
 	host.curl_next_btn.name = "NextPageCurl"
 	host.curl_next_btn.flat = true
+	host.curl_next_btn.set_meta("ui_custom_feedback", true)
 	host.curl_next_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	for st in ["normal", "hover", "pressed", "focus"]:
 		host.curl_next_btn.add_theme_stylebox_override(st, StyleBoxEmpty.new())
 	host.curl_next_btn.mouse_entered.connect(func():
 		host._curl_next_hover = true
-		host._animate_curl(true, 1.0))
+		host._animate_curl(true, 1.0)
+		host._show_whisper(host.curl_next_btn.get_global_rect().get_center() + Vector2(-18, -22), GameText.codex_ui("codex_v9.whisper.next_page")))
 	host.curl_next_btn.mouse_exited.connect(func():
 		host._curl_next_hover = false
-		host._animate_curl(true, 0.0))
+		if host._drag_curl_dir != 1:
+			host._animate_curl(true, 0.0)
+		host._hide_whisper())
+	host.curl_next_btn.gui_input.connect(host._on_curl_gui_input.bind(true))
 	host.curl_next_btn.pressed.connect(func():
-		host._kick_curl(true)
-		host._step_detail(1))
+		if not host._drag_curl_consumed:
+			host._kick_curl(true)
+			host._step_detail(1)
+		host._drag_curl_consumed = false)
 	host.add_child(host.curl_next_btn)
+
+	# ── 5. 案头拟物交互总层（行灯烛火、黄铜放大镜、朱丝书签带拉动与淡墨悬停低语） ──
+	host.interactive_layer = InteractiveLayer.new()
+	host.interactive_layer.set_motion_enabled(host.motion_enabled)
+	host.interactive_layer.loupe_inspect_fn = host._inspect_under_loupe
+	host.interactive_layer.lantern_toggled.connect(host._on_lantern_toggled)
+	host.interactive_layer.loupe_toggled.connect(host._on_loupe_toggled)
+	host.interactive_layer.ribbon_pulled.connect(host._on_ribbon_pulled)
+	host.interactive_layer.seal_box_pressed.connect(host._on_seal_box_pressed)
+	host.interactive_layer.sound_requested.connect(func(kind: String): host.sound_requested.emit(kind))
+	host.add_child(host.interactive_layer)
 
 
 static func _draw_bookmark_craft(host: Control, btn: Button, vid: String) -> void:
@@ -457,9 +507,10 @@ static func _build_right_monograph(host: Control) -> void:
 	host.detail_drawer.gui_input.connect(host._on_right_page_wheel)
 	host.right_page_host.add_child(host.detail_drawer)
 
-	# 1. 页眉极简：去除重复卷名与页码文字，仅留一对清雅左右翻页箭头
+	# 1. 页眉隐藏（Codex 9.0 改由页底真实可拖拽宣纸折角 + 键盘翻页，保留隐藏节点供程序兼容）
 	var head_bar  := HBoxContainer.new()
 	head_bar.add_theme_constant_override("separation", 4)
+	head_bar.hide()
 	host.detail_drawer.add_child(head_bar)
 
 	# 保留节点供内部兼容，常态隐藏消除与左页/书签的文字重复
@@ -514,10 +565,10 @@ static func _build_right_monograph(host: Control) -> void:
 	body.add_theme_constant_override("separation", 10)
 	host.detail_scroll.add_child(body)
 
-	# 2a. 全幅木版画活态生态画窗（四隅手工宣纸裱角，点击直接演武或邻里互动）
+	# 2a. 全幅木版画活态生态画窗（四隅手工宣纸裱角，点击直接演武或邻里互动，未录可擦拭拓片）
 	host.stage_frame = Control.new()
 	host.stage_frame.name = "StageFrame"
-	host.stage_frame.custom_minimum_size = Vector2(0, 214)
+	host.stage_frame.custom_minimum_size = Vector2(0, 232)
 	host.stage_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	host.stage_frame.clip_contents = true
 	host.stage_frame.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -554,6 +605,14 @@ static func _build_right_monograph(host: Control) -> void:
 	host.stage_shadow_layer.draw.connect(host._draw_stage_ground_shadow)
 	host.stage_frame.add_child(host.stage_shadow_layer)
 
+	# 演武脚下水墨 / 暖金涟漪层（点击画幅演武或邻里互动时自足底扩散）
+	host.stage_ripple_layer = Control.new()
+	host.stage_ripple_layer.name = "StageInkRipple"
+	host.stage_ripple_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	host.stage_ripple_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	host.stage_ripple_layer.draw.connect(host._draw_stage_ink_ripple)
+	host.stage_frame.add_child(host.stage_ripple_layer)
+
 	host._stage_depth_mat = ShaderMaterial.new()
 	host._stage_depth_mat.shader = FIGURE_DEPTH_SHADER
 	host._stage_depth_mat.set_shader_parameter("strength", 1.0)
@@ -578,6 +637,7 @@ static func _build_right_monograph(host: Control) -> void:
 	host.stage_projectile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.stage_projectile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	host.stage_projectile.bind_figure(host.stage_actor, host.library)
+	host.stage_projectile.launch_sound.connect(func(cue: String): host.sound_requested.emit(cue))
 	host.stage_projectile.hit_sound.connect(func(cue: String): host.sound_requested.emit(cue))
 	host.stage_frame.add_child(host.stage_projectile)
 
@@ -593,6 +653,12 @@ static func _build_right_monograph(host: Control) -> void:
 		if host.stage_shadow_layer != null:
 			host.stage_shadow_layer.queue_redraw())
 
+	# 未录拓片擦拭粉尘层（长按轻拭未录剪影散出墨粉并浮现微弱手书线索）
+	host.rubbing_overlay = InteractiveLayer.CodexRubbingOverlay.new()
+	host.rubbing_overlay.motion_enabled = host.motion_enabled
+	host.rubbing_overlay.sound_requested.connect(func(kind: String): host.sound_requested.emit(kind))
+	host.stage_frame.add_child(host.rubbing_overlay)
+
 	# 宣纸手工裱角（画窗四隅极克制的三角形和纸裱贴，真实古籍插画册触感）
 	host.stage_mount_overlay = Control.new()
 	host.stage_mount_overlay.name = "StageMountCorners"
@@ -601,26 +667,28 @@ static func _build_right_monograph(host: Control) -> void:
 	host.stage_mount_overlay.draw.connect(host._draw_stage_mount_corners)
 	host.stage_frame.add_child(host.stage_mount_overlay)
 
-	# 2b. 紧贴画幅底沿的极轻「朱墨手书演武条」（隐藏冗余暂停/倍速播放器按钮，仅保留克制演武动作）
+	# 2b. 紧贴画幅底沿的极简无字「演武墨点」（Codex 9.0：彻底隐藏冗长文字按钮，悬停淡墨提示招式）
 	host.action_bar = HBoxContainer.new()
 	host.action_bar.name = "ActionBar"
+	host.action_bar.alignment = BoxContainer.ALIGNMENT_CENTER
 	host.action_bar.add_theme_constant_override("separation", 6)
 	body.add_child(host.action_bar)
 
 	host.action_chips_box = HFlowContainer.new()
 	host.action_chips_box.name = "ActionChips"
+	host.action_chips_box.alignment = FlowContainer.ALIGNMENT_CENTER
 	host.action_chips_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	host.action_chips_box.add_theme_constant_override("h_separation", 6)
-	host.action_chips_box.add_theme_constant_override("v_separation", 3)
+	host.action_chips_box.add_theme_constant_override("h_separation", 8)
+	host.action_chips_box.add_theme_constant_override("v_separation", 2)
 	host.action_bar.add_child(host.action_chips_box)
 
-	# 2c. 题铭区：严格双色三层京都画册排版（深墨正名 + 手刻方印 + 静默副题，取消右侧红字乒乓冲突）
+	# 2c. 题铭区：深墨正名 + 手刻方印 + 卷角木印跳转（零机械文本按钮）
 	var title_block  := VBoxContainer.new()
-	title_block.add_theme_constant_override("separation", 4)
+	title_block.add_theme_constant_override("separation", 6)
 	body.add_child(title_block)
 
 	var head_row  := HBoxContainer.new()
-	head_row.add_theme_constant_override("separation", 10)
+	head_row.add_theme_constant_override("separation", 8)
 	title_block.add_child(head_row)
 
 	host.detail_name = Label.new()
@@ -629,6 +697,9 @@ static func _build_right_monograph(host: Control) -> void:
 	host.detail_name.add_theme_color_override("font_color", Color("2c231b"))
 	head_row.add_child(host.detail_name)
 
+	host.detail_hanko_seal = MarginSlip.HankoSeal.new()
+	host.detail_hanko_seal.name = "DetailHankoSeal"
+	head_row.add_child(host.detail_hanko_seal)
 
 	var name_sp  := Control.new()
 	name_sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -637,13 +708,11 @@ static func _build_right_monograph(host: Control) -> void:
 
 	host.detail_roster_btn = Button.new()
 	host.detail_roster_btn.name = "InspectInRoster"
-	UI.set_copy(host.detail_roster_btn, GameText.codex_ui("codex_page_canvas.build_right_monograph.host_detail_roster_btn_text"))
 	host.detail_roster_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	host.detail_roster_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	Typography.apply(host.detail_roster_btn, &"caption")
-	_apply_ink_tab_skin(host, host.detail_roster_btn, true)
-	host.detail_roster_btn.add_theme_color_override("font_color", Color("736350"))
-	host.detail_roster_btn.add_theme_color_override("font_hover_color", UI.SEAL)
+	CodexIcons.configure_wooden_stamp_button(
+		host.detail_roster_btn, "roster",
+		GameText.codex_ui("codex_page_canvas.build_right_monograph.host_detail_roster_btn_text"),
+		host._show_whisper, host._hide_whisper)
 	host.detail_roster_btn.pressed.connect(func():
 		var member_id  := String(host.visual_members.get(host.active_detail_id, ""))
 		if not member_id.is_empty():
@@ -654,13 +723,11 @@ static func _build_right_monograph(host: Control) -> void:
 
 	host.detail_visit_btn = Button.new()
 	host.detail_visit_btn.name = "VisitNeighborButton"
-	UI.set_copy(host.detail_visit_btn, GameText.codex_ui("codex_page_canvas.build_right_monograph.host_detail_visit_btn_text"))
 	host.detail_visit_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	host.detail_visit_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	Typography.apply(host.detail_visit_btn, &"caption")
-	_apply_ink_tab_skin(host, host.detail_visit_btn, true)
-	host.detail_visit_btn.add_theme_color_override("font_color", Color("736350"))
-	host.detail_visit_btn.add_theme_color_override("font_hover_color", UI.SEAL)
+	CodexIcons.configure_wooden_stamp_button(
+		host.detail_visit_btn, "neighbors",
+		GameText.codex_ui("codex_page_canvas.build_right_monograph.host_detail_visit_btn_text"),
+		host._show_whisper, host._hide_whisper)
 	host.detail_visit_btn.pressed.connect(func():
 		if host.active_volume == "neighbors" and not host.active_detail_id.is_empty():
 			host.sound_requested.emit("wood")
@@ -668,37 +735,71 @@ static func _build_right_monograph(host: Control) -> void:
 	host.detail_visit_btn.hide()
 	head_row.add_child(host.detail_visit_btn)
 
-	host.detail_stats_block = Facts.new()
-	host.detail_stats_block.name = "StatsBlock"
-	body.add_child(_hairline(host, Color(0.42, 0.34, 0.24, 0.15)))
-	body.add_child(host.detail_stats_block)
+	# 2d. 单行像素图标摘要（彻底取代默认阅读面上的五列灰线数据表格）
+	host.detail_summary_bar = MarginSlip.IconSummaryBar.new()
+	host.detail_summary_bar.name = "DetailSummaryBar"
+	host.detail_summary_bar.whisper_show = host._show_whisper
+	host.detail_summary_bar.whisper_hide = host._hide_whisper
+	title_block.add_child(host.detail_summary_bar)
+
+	# 邻里五阶情谊丝珠轨（仅邻里卷已结识条目显现，与地志卷五关珠轨同构）
+	host.neighbor_bond_bar = Control.new()
+	host.neighbor_bond_bar.name = "NeighborBondBeads"
+	host.neighbor_bond_bar.custom_minimum_size = Vector2(0, 30)
+	host.neighbor_bond_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	host.neighbor_bond_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	host.neighbor_bond_bar.draw.connect(host._draw_neighbor_bond_beads)
+	host.neighbor_bond_bar.hide()
+	title_block.add_child(host.neighbor_bond_bar)
+
+	# 2e. 博物诗意手记（右侧预留 24px 留白，彻底避开右缘半露考据折耳）
+	var story_pad := MarginContainer.new()
+	story_pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	story_pad.add_theme_constant_override("margin_right", 24)
+	body.add_child(story_pad)
 
 	host.detail_story = Label.new()
 	host.detail_story.name = "StoryText"
 	Facts.style_story(host.detail_story)
-	body.add_child(host.detail_story)
+	story_pad.add_child(host.detail_story)
 
-	# 3. 页底克制「考据落款栏」（锚定于右页底端：魔物出没关直达签）
+	# 3. 可拉出半透明宣纸考据夹签（承载详录 CodexFactTable 与魔物出没关直达签）
+	host.detail_margin_slip = MarginSlip.new()
+	host.detail_margin_slip.name = "DetailMarginSlip"
+	host.detail_margin_slip.set_motion_enabled(host.motion_enabled)
+	host.detail_margin_slip.whisper_show = host._show_whisper
+	host.detail_margin_slip.whisper_hide = host._hide_whisper
+	host.detail_margin_slip.sound_requested.connect(func(kind: String): host.sound_requested.emit(kind))
+	host.right_page_host.add_child(host.detail_margin_slip)
+
+	var slip_box: VBoxContainer = host.detail_margin_slip.get_content_box()
+	var slip_head := Label.new()
+	UI.set_copy(slip_head, GameText.codex_ui("codex_v9.slip.codex"))
+	Typography.apply(slip_head, &"section")
+	slip_head.add_theme_font_size_override("font_size", 12)
+	slip_head.add_theme_color_override("font_color", UI.SEAL)
+	slip_box.add_child(slip_head)
+	slip_box.add_child(_hairline(host, Color(0.42, 0.34, 0.24, 0.18)))
+
+	host.detail_stats_block = Facts.new()
+	host.detail_stats_block.name = "StatsBlock"
+	slip_box.add_child(host.detail_stats_block)
+
 	host.detail_colophon_box = VBoxContainer.new()
 	host.detail_colophon_box.name = "MonographColophon"
 	host.detail_colophon_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	host.detail_colophon_box.add_theme_constant_override("separation", 6)
 	host.detail_colophon_box.hide()
-	host.detail_drawer.add_child(host.detail_colophon_box)
+	slip_box.add_child(host.detail_colophon_box)
 
 	host.detail_colophon_box.add_child(_hairline(host, Color(0.42, 0.34, 0.24, 0.16)))
-
-	var colophon_pad  := MarginContainer.new()
-	colophon_pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	colophon_pad.add_theme_constant_override("margin_right", 34)
-	host.detail_colophon_box.add_child(colophon_pad)
 
 	host.detail_colophon_row = HFlowContainer.new()
 	host.detail_colophon_row.name = "ColophonRow"
 	host.detail_colophon_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	host.detail_colophon_row.add_theme_constant_override("h_separation", 12)
+	host.detail_colophon_row.add_theme_constant_override("h_separation", 8)
 	host.detail_colophon_row.add_theme_constant_override("v_separation", 4)
-	colophon_pad.add_child(host.detail_colophon_row)
+	host.detail_colophon_box.add_child(host.detail_colophon_row)
 
 
 
@@ -723,12 +824,8 @@ static func _layout_book(host: Control, animated := false) -> void:
 	host.right_page_host.position = rp.position
 	host.right_page_host.size = rp.size
 
-	if host.almanac_spread != null:
-		host.almanac_spread.layout_pages(lp, rp)
-	if host.regions_spread != null:
-		host.regions_spread.layout_pages(lp, rp)
-	if host.items_spread != null:
-		host.items_spread.layout_pages(lp, rp)
+	for spread: Control in host._all_spreads():
+		spread.layout_pages(lp, rp)
 
 	# 右缘六枚竖排织锦露耳书签（支持切卷时 0.18s 顺滑弹性伸缩）
 	var tab_y  = b.position.y + 28.0
@@ -758,13 +855,25 @@ static func _layout_book(host: Control, animated := false) -> void:
 			btn.position = Vector2(x_pos, y_pos)
 			btn.size = Vector2(w_val, tab_h)
 
-	# 左右底角翻页折角点击热区
+	# 左右底角可拖拽翻页折角点击热区
 	if host.curl_prev_btn != null:
-		host.curl_prev_btn.position = Vector2(b.position.x, b.end.y - 30.0)
-		host.curl_prev_btn.size = Vector2(30.0, 30.0)
+		host.curl_prev_btn.position = Vector2(b.position.x, b.end.y - 44.0)
+		host.curl_prev_btn.size = Vector2(44.0, 44.0)
 	if host.curl_next_btn != null:
-		host.curl_next_btn.position = Vector2(b.end.x - 30.0, b.end.y - 30.0)
-		host.curl_next_btn.size = Vector2(30.0, 30.0)
+		host.curl_next_btn.position = Vector2(b.end.x - 44.0, b.end.y - 44.0)
+		host.curl_next_btn.size = Vector2(44.0, 44.0)
+
+	if host.interactive_layer != null:
+		host.interactive_layer.layout_props(b, _spine_x(host))
+	if host._desk_mat != null and host.size.x > 10.0 and host.size.y > 10.0:
+		host._desk_mat.set_shader_parameter("book_rect", Vector4(
+			b.position.x / host.size.x,
+			b.position.y / host.size.y,
+			b.size.x / host.size.x,
+			b.size.y / host.size.y
+		))
+	if host.ribbon_layer != null:
+		host.ribbon_layer.queue_redraw()
 
 	host._update_grid_columns()
 	if host.book_overlay != null:

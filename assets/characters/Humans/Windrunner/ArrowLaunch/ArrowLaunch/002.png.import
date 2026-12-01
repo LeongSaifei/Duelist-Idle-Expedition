@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dy6pls3bow0"
+path="res://.godot/imported/002.png-020da50d6b4ed40170501e8919ebc37c.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Windrunner/ArrowLaunch/ArrowLaunch/002.png"
+dest_files=["res://.godot/imported/002.png-020da50d6b4ed40170501e8919ebc37c.res"]
+
+[params]
+
+process/fix_alpha_border=true

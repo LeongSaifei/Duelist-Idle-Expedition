@@ -80,7 +80,7 @@ func run() -> void:
 	var before_state:=state.duplicate(true)
 	layer.set_snapshot(state);await frame()
 	check(not layer.controls_bar.visible, "battle commands are hidden before hovering the stage area")
-	check(layer.reset_cam_button.visible and layer.reset_cam_button.disabled, "reset keeps its slot at the default camera framing")
+	check(not layer.reset_cam_button.visible and layer.reset_cam_button.disabled, "reset camera peg stays hidden at default camera framing to keep top-right clean")
 	var battle=layer.battle_view
 	battle.set_process(false)
 	var rect: Rect2=battle._board_rect()
@@ -154,20 +154,27 @@ func run() -> void:
 	check(battle.view_zoom>battle.HOME_ZOOM,"incoming combat snapshots preserve the player's camera")
 	check(state==before_state,"camera and HUD never mutate a combat snapshot")
 	await frame()
-	motion(layer.hud.get_global_rect().get_center())
+	check(layer.hud.size.y < 90 and layer.hud_status_face.visible and not layer.controls_bar.visible
+		and layer.map_button.is_visible_in_tree() and layer.gunbai_button.is_visible_in_tree()
+		and not layer.command_drawer_row.visible and not layer.team_drawer_row.visible,
+		"live combat at rest surfaces only top-left map scroll and top-right gunbai fan")
+	layer.toggle_command_drawer()
 	await frame()
-	var controls: Array[Button] = [layer.map_button, layer.command_team_buttons[0], layer.command_team_buttons[1],
-		layer.reset_cam_button, layer.speed_button, layer.pause_button, layer.abort_button]
-	check(layer.hud.size.y < 90 and not layer.reset_cam_button.disabled and controls.all(func(control: Button) -> bool:
-		return (control.is_visible_in_tree() and control.size == Vector2(60, 42)
-			and control.icon != null and control.icon_alignment == HORIZONTAL_ALIGNMENT_CENTER
-			and control.vertical_icon_alignment == VERTICAL_ALIGNMENT_TOP)
-	), "battle HUD shows seven equal buttons with icons above their captions")
+	var corner_artifacts: Array[Button] = [layer.map_button, layer.gunbai_button, layer.reset_cam_button, layer.speed_button, layer.pause_button, layer.abort_button]
+	var corners_ok := corner_artifacts.all(func(control: Button) -> bool: return control.is_visible_in_tree() and control.get("artifact_kind") != null)
+	check(not layer.reset_cam_button.disabled and layer.reset_cam_button.visible and layer.command_drawer_row.visible and corners_ok,
+		"opening gunbai command fan glides out offset camera reset peg and combat instruments cleanly")
+	layer.toggle_command_drawer()
+	await frame()
 	var advancing := state.duplicate(true)
 	advancing.stage_name = "第四关"
 	advancing.wave = 1
 	advancing.units.append({"id":"enemy","team":"blue","hp":15,"position":Vector2(7,5)})
 	layer.set_snapshot(advancing)
+	await frame()
+	var stage_cx: float = layer.stage_label.get_global_rect().get_center().x
+	var hud_cx: float = layer.hud.get_global_rect().get_center().x
+	check(absf(stage_cx - hud_cx) <= 1.5, "stage title stays mathematically centered on the top HUD axis")
 	check(layer.stage_label.text == "第四关" and layer.abort_button.text == "撤退", "battle HUD uses the campaign stage and labels the abort action")
 	check(battle._arrival_marks == [Vector2(7,5)] and battle._arrival_remaining > 0, "wave marks start at the incoming enemies' actual locations")
 	battle._process(.1)
@@ -222,18 +229,38 @@ func run() -> void:
 	game.management_window.push_input(menu_motion, true)
 	await create_timer(0.18).timeout
 	var map_strip := live_layer.map_button.get_global_rect()
-	var controls_strip := live_layer.controls_bar.get_global_rect()
-	check(controls_strip.encloses(map_strip) and map_strip.position.x < live_layer.reset_cam_button.global_position.x
-		and stage_strip.encloses(controls_strip) and live_layer.hud.get_global_rect() == stage_strip
-		and live_layer.controls_bar.visible and not live_layer.hud_status_face.visible,
-		"commands replace status inside the same fixed battle panel")
+	check(live_layer.corner_left_dock.visible and live_layer.corner_right_dock.visible
+		and live_layer.map_button.is_visible_in_tree() and live_layer.gunbai_button.is_visible_in_tree()
+		and not live_layer.command_drawer_row.visible
+		and map_strip.position.x < live_layer.hud.global_position.x
+		and live_layer.hud.get_global_rect() == stage_strip
+		and live_layer.hud_status_face.visible and not live_layer.controls_bar.visible,
+		"top center remains pure status bar while corner artifacts collapse to 2 resting edge pieces")
+	live_layer._set_command_drawer_open(true, true)
+	await frame()
 	var retreat_rect := live_layer.abort_button.get_global_rect()
 	live_layer._on_abort_pressed()
 	await frame()
 	check(live_layer.abort_button.text == "确认撤退" and live_layer.abort_button.get_global_rect() == retreat_rect
-		and live_layer.abort_button.size == Vector2(60, 42),
-		"retreat confirmation fits without shifting the other controls after window UI effects bind")
+		and live_layer.command_drawer_row.visible
+		and String(live_layer.abort_button.get("whisper_text")) == "确认" and bool(live_layer.abort_button.get("force_whisper")),
+		"arming bronze retreat gong surfaces 2-char confirmation whisper without shifting other corner artifacts")
 	live_layer.disarm_retreat_if_armed()
+	live_layer._set_command_drawer_open(false, true)
+	await frame()
+	# Verify dimmed shogi squad strip wakes immediately to 100% alpha when an ally takes damage.
+	live_layer.ally_strip.modulate.a = 0.55
+	var hit_state := state.duplicate(true)
+	hit_state.units[0].hp = 55
+	game.expedition.set_battle(hit_state)
+	await frame()
+	check(is_equal_approx(live_layer.ally_strip.modulate.a, 1.0),
+		"ally damage immediately wakes dimmed shogi squad tokens to full opacity")
+	live_layer.set_motion_enabled(false)
+	var first_tok = live_layer._ally_tokens.values()[0]
+	check(not first_tok._motion_on and not first_tok.is_processing(),
+		"reducing motion propagates cleanly to active shogi squad tokens")
+	live_layer.set_motion_enabled(true)
 	check(live_layer.command_team_buttons[0].text == "当前" and live_layer.command_team_buttons[1].text == "闲置"
 		and live_layer.command_team_buttons[1].disabled,
 		"combat team flags identify the current team and disable the idle team")
@@ -244,10 +271,10 @@ func run() -> void:
 	check(not live_layer.controls_bar.visible and not live_layer.hud_status_face.visible
 		and live_layer.wave_title.visible and live_layer.wave_title.text == "第 2 波"
 		and live_layer.hud.get_global_rect() == stage_strip,
-		"the wave announcement takes priority over hovered commands inside the same fixed panel")
+		"the wave announcement takes priority inside the top center status panel")
 	await create_timer(0.7).timeout
-	check(live_layer.controls_bar.visible and not live_layer.wave_title.visible,
-		"commands return when the pointer stays inside through the wave announcement")
+	check(live_layer.hud_status_face.visible and not live_layer.wave_title.visible,
+		"status face restores cleanly after the wave announcement")
 	var final_wave := next_wave.duplicate(true)
 	final_wave.wave = 2
 	game.expedition.set_battle(final_wave)
@@ -322,12 +349,18 @@ func run() -> void:
 	game.expedition.set_battle(deploy_state);await frame()
 	var drops: Array = []
 	live_layer.deployment_move_requested.connect(func(hid, cell): drops.append([hid, cell]))
-	check(live_layer.deploy_dock.visible and live_layer.controls_bar.visible and not live_layer.hud_status_face.visible
+	var deploy_stage_cx: float = live_layer.stage_label.get_global_rect().get_center().x
+	var deploy_hud_cx: float = live_layer.hud.get_global_rect().get_center().x
+	check(absf(deploy_stage_cx - deploy_hud_cx) <= 1.5 and not live_layer.wave_label.visible,
+		"deployment phase keeps stage title mathematically centered with wave label hidden")
+	check(live_layer.deploy_dock.visible and live_layer.deploy_action_dock.visible and live_layer.hud_status_face.visible
+		and String(live_layer.abort_button.get("artifact_kind")) == "wakizashi_stand"
 		and live_layer.pause_button.disabled and live_layer.pause_button.text == "暂停"
 		and live_layer.abort_button.text == "开战" and not live_layer.abort_button.disabled
 		and live_layer.reset_cam_button.text == "重置" and not live_layer.reset_cam_button.disabled
+		and live_layer.deploy_reset_button != null and live_layer.deploy_reset_button.visible
 		and not game.expedition.team_tabs.visible and live_layer.hud.get_global_rect() == stage_strip,
-		"deployment keeps the shared command menu visible with Start and Reset, without duplicate navigation")
+		"deployment morphs start into bottom-right Wakizashi blade stand with dark-walnut bench reset peg and borderless top header")
 	var reset_requests: Array = []
 	live_layer.deployment_reset_requested.connect(func(): reset_requests.append(true))
 	live_layer.reset_cam_button.pressed.emit()

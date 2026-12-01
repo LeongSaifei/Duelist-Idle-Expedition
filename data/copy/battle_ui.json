@@ -409,5 +409,16 @@
 	"sim.validate_placements": "%s 的中心超出地图范围",
 	"sim.validate_placements_2": "%s 的中心位于不可通行区域",
 	"sim.validate_placements_3": "%s 的固定点只允许法师或射手",
-	"expedition_formation.present.member_summary": "%s [[level:%d]]%s\n%s"
+	"expedition_formation.present.member_summary": "%s [[level:%d]]%s\n%s",
+	"expedition_artifacts.gunbai_open": "军令",
+	"expedition_artifacts.gunbai_close": "收起",
+	"expedition_artifacts.blade_deploy": "出阵",
+	"expedition_artifacts.gong_confirm": "确认",
+	"expedition_artifacts.codex": "[[term:PAGE_NAMES/codex]]",
+	"expedition_artifacts.seal_march": "征",
+	"expedition_artifacts.seal_battle": "战",
+	"expedition_artifacts.seal_locked": "锁",
+	"expedition_artifacts.seal_next": "进",
+	"expedition_artifacts.seal_retry": "再",
+	"expedition_artifacts.seal_redeploy": "整"
 }

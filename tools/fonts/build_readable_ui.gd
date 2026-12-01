@@ -12,7 +12,7 @@ func _save_runtime(source: String, target: String) -> void:
 	if previous != ResourceUID.INVALID_ID:
 		ResourceSaver.set_uid(target, previous)
 
-func _save_cjk_fallback(runtime_path: String, target: String, weight: float, label: String) -> void:
+func _save_cjk_fallback(runtime_path: String, target: String, weight: float, label: String, spacing_bottom := 0) -> void:
 	var ts := TextServerManager.get_primary_interface()
 	var weight_tag := ts.name_to_tag("wght")
 	var tnum_tag := ts.name_to_tag("tnum")
@@ -22,6 +22,8 @@ func _save_cjk_fallback(runtime_path: String, target: String, weight: float, lab
 	variation.base_font = base
 	variation.variation_opentype = {weight_tag: weight}
 	variation.opentype_features = {tnum_tag: 1}
+	if spacing_bottom != 0:
+		variation.spacing_bottom = spacing_bottom
 	var previous := ResourceLoader.get_resource_uid(target) if FileAccess.file_exists(target) else ResourceUID.INVALID_ID
 	assert(ResourceSaver.save(variation, target) == OK)
 	if previous != ResourceUID.INVALID_ID:
@@ -38,7 +40,7 @@ func _initialize() -> void:
 	_save_runtime("res://assets/fonts/numerals/IBMPlexSans-VF.ttf", sans_num)
 	_save_runtime("res://assets/fonts/numerals/CrimsonPro-VF.ttf", serif_num)
 
-	_save_cjk_fallback(serif_cjk, "res://assets/fonts/runtime/noto_serif_sc_550.tres", 550.0, "CJK Fallback / Noto Serif SC 550")
+	_save_cjk_fallback(serif_cjk, "res://assets/fonts/runtime/noto_serif_sc_550.tres", 550.0, "CJK Fallback / Noto Serif SC 550", -2)
 	_save_cjk_fallback(sans_cjk, "res://assets/fonts/runtime/noto_sans_sc_450.tres", 450.0, "CJK Fallback / Noto Sans SC 450")
 	_save_runtime("res://assets/fonts/wenkai/LXGWWenKai-Regular.ttf", "res://assets/fonts/runtime/lxgw_wenkai.res")
 	_save_runtime("res://assets/fonts/mincho/FZFWZhuZiAOldMinchoD.TTF", "res://assets/fonts/runtime/zhuzi_a_old_mincho_d.res")

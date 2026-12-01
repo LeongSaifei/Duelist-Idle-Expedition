@@ -25,6 +25,8 @@ const CodexCard = preload("res://scripts/views/codex/codex_card.gd")
 const MotionGuard := preload("res://scripts/views/shared/motion_guard.gd")
 const ExpeditionAmbientAudio = preload("res://scripts/views/expedition/expedition_ambient_audio.gd")
 const ArtifactBtn = preload("res://scripts/views/camp/camp_tea_artifact_btn.gd")
+const ExpArtifactBtn = preload("res://scripts/views/expedition/expedition_artifact_btn.gd")
+const TweenSlots = preload("res://scripts/views/shared/tween_slots.gd")
 const WALNUT_TEX = preload("res://assets/ui/textures/walnut_grain.png")
 const WASHI_TEX = preload("res://assets/ui/textures/washi_paper.png")
 static var SLOT_ROLES := Specs.SLOT_ROLES
@@ -135,6 +137,8 @@ var _departing:=false
 var _departure_token:=0
 var war_letter: PanelContainer
 var war_letter_badge: Label
+var _war_letter_folded := false
+var _war_letter_last_id := ""
 var chapter_bar: PanelContainer
 var chapter_label: Label
 var chapter_button: Button
@@ -174,9 +178,12 @@ func _ready() -> void:
 	for key in nodes:set(key,nodes[key])
 	map_view.location_requested.connect(func(id):
 		_locked_preview = {}
-		stage_location_requested.emit(id))
+		_war_letter_folded = false
+		stage_location_requested.emit(id)
+		_show_stage())
 	map_view.quick_launch_requested.connect(func(id):
 		_locked_preview = {}
+		_war_letter_folded = false
 		if str(_selected_details.get("id", "")) != id:
 			stage_location_requested.emit(id)
 		_request_start())
@@ -187,7 +194,9 @@ func _ready() -> void:
 		if chapter_popup != null and chapter_popup.visible:
 			chapter_popup.hide()
 		close_oil_slip()
-		close_formation())
+		close_formation()
+		if war_letter != null and war_letter.visible and not _war_letter_folded:
+			_set_war_letter_folded(true, true))
 	team_button.pressed.connect(_toggle_formation)
 	start_button.pressed.connect(_request_start)
 	compact_view.get_node("Button").pressed.connect(func():expand_requested.emit())
@@ -332,6 +341,7 @@ func _refresh_chapter_bar() -> void:
 func _preview_locked_stage(entry: Dictionary) -> void:
 	if _departing:
 		_cancel_departure()
+	_war_letter_folded = false
 	_locked_preview = entry.duplicate(true)
 	_show_stage()
 	_refresh_buttons()
@@ -560,12 +570,54 @@ func present_codex(data: Dictionary) -> void:
 func _refresh_enemy_strip(entry: Dictionary) -> void:
 	MapCanvas._refresh_enemy_strip(self, entry)
 
+func _set_war_letter_folded(folded: bool, animate := true) -> void:
+	_war_letter_folded = folded
+	if war_letter == null:
+		return
+	TweenSlots.kill_tween(self, &"war_letter_fold")
+	if folded:
+		if animate and _motion_enabled and war_letter.visible and is_inside_tree():
+			sound_requested.emit("paper", -19.0)
+			war_letter.pivot_offset = Vector2(war_letter.size.x * 0.5, 0.0)
+			var tw := TweenSlots.restart_tween(self, &"war_letter_fold").set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+			tw.tween_property(war_letter, "modulate:a", 0.0, 0.14)
+			tw.tween_property(war_letter, "scale:y", 0.84, 0.14)
+			tw.chain().tween_callback(func():
+				if is_instance_valid(war_letter) and _war_letter_folded:
+					war_letter.visible = false
+					war_letter.scale = Vector2.ONE)
+		else:
+			war_letter.visible = false
+			war_letter.modulate.a = 1.0
+			war_letter.scale = Vector2.ONE
+	else:
+		war_letter.visible = true
+		if animate and _motion_enabled and is_inside_tree():
+			war_letter.pivot_offset = Vector2(war_letter.size.x * 0.5, 0.0)
+			war_letter.modulate.a = 0.0
+			war_letter.scale = Vector2(1.0, 0.88)
+			var tw := TweenSlots.restart_tween(self, &"war_letter_fold").set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			tw.tween_property(war_letter, "modulate:a", 1.0, 0.16)
+			tw.tween_property(war_letter, "scale:y", 1.0, 0.16)
+		else:
+			war_letter.modulate.a = 1.0
+			war_letter.scale = Vector2.ONE
+
+
 func _show_stage() -> void:
 	map_view.set_outline_selection(str(_locked_preview.get("id", map_view.selected_id)))
 	var previewing := not _locked_preview.is_empty()
 	var entry := _locked_preview if previewing else _selected_details
+	var entry_id := str(entry.get("id", ""))
+	if entry_id != _war_letter_last_id:
+		_war_letter_folded = false
+	var should_show := not entry.is_empty() and not _war_letter_folded
 	if war_letter != null:
-		war_letter.visible = not entry.is_empty()
+		if should_show and (not war_letter.visible or entry_id != _war_letter_last_id):
+			_set_war_letter_folded(false, entry_id != _war_letter_last_id and not _war_letter_last_id.is_empty())
+		elif not should_show:
+			war_letter.visible = false
+	_war_letter_last_id = entry_id
 	if war_letter_badge != null:
 		if not previewing and bool(entry.get("duel", false)):
 			UI.set_copy(war_letter_badge, GameText.battle_ui("expedition_page.show_stage.war_letter_badge_text"))
@@ -770,17 +822,21 @@ func battle_music_context() -> Dictionary:
 	if not has_audible_battle():
 		return {}
 	var wave := int(viewed.get("wave", 0))
+	var wave_total := maxi(1, int(viewed.get("wave_count", viewed.get("total_waves", 1))))
 	var boss := false
 	var boss_low := false
 	var ally_hp := 0.0
 	var ally_max_hp := 0.0
 	var enemy_hp := 0.0
 	var enemy_max_hp := 0.0
+	var engaged_units := 0
 	for unit in viewed.get("units", []):
 		if not unit is Dictionary:
 			continue
 		var hp := maxf(0.0, float(unit.get("hp", 0.0)))
 		var max_hp := maxf(1.0, float(unit.get("max_hp", hp)))
+		if hp > 0.0:
+			engaged_units += 1
 		match unit.get("team"):
 			"red":
 				ally_hp += hp
@@ -795,13 +851,30 @@ func battle_music_context() -> Dictionary:
 	var duration := float(viewed.get("wave_seconds", 0.0)) / speed
 	var elapsed := float(viewed.get("wave_elapsed", 0.0)) / speed
 	var clock_close := duration > 0.0 and duration - elapsed <= clampf(duration * 0.25, 4.5, 7.0)
-	var enemies_close := enemy_hp > 0.0 and enemy_hp <= enemy_max_hp * 0.34
-	var allies_close := ally_hp > 0.0 and ally_hp <= ally_max_hp * 0.22
+	var ally_ratio := ally_hp / maxf(1.0, ally_max_hp) if ally_max_hp > 0.0 else 1.0
+	var enemy_ratio := enemy_hp / maxf(1.0, enemy_max_hp) if enemy_max_hp > 0.0 else 1.0
+	var enemies_close := enemy_hp > 0.0 and enemy_ratio <= 0.34
+	var allies_close := ally_hp > 0.0 and ally_ratio <= 0.22
 	var health_close := elapsed >= 2.0 and (boss_low or enemies_close or allies_close)
-	return {"key": "%d/%s/%d/%d" % [viewing_team, viewed.get("stage_id", ""), viewed.get("encounter_id", 0), wave],
+	var peril := ally_hp > 0.0 and ally_ratio <= 0.42
+	var advantage := enemy_hp > 0.0 and enemy_ratio <= 0.48 and ally_ratio >= 0.55
+	var wave_prog := clampf(float(wave) / float(maxi(1, wave_total - 1)), 0.0, 1.0) if wave_total > 1 else 0.0
+	var time_ramp := clampf(elapsed / maxf(14.0, duration * 0.72 if duration > 0.0 else 24.0), 0.0, 0.36)
+	var hp_drama := clampf((1.0 - minf(ally_ratio, enemy_ratio)) * 0.42, 0.0, 0.38)
+	var clash_boost := clampf(float(engaged_units) * 0.02, 0.0, 0.14)
+	var intensity := clampf(0.24 + wave_prog * 0.22 + (0.26 if boss else 0.0) + time_ramp + hp_drama + clash_boost, 0.0, 1.0)
+	if clock_close or health_close:
+		intensity = 1.0
+	return {
+		"key": "%d/%s/%d/%d" % [viewing_team, viewed.get("stage_id", ""), viewed.get("encounter_id", 0), wave],
 		"wave": wave, "boss": boss, "rest": bool(viewed.get("wave_pause", false)),
 		"rest_left": float(viewed.get("wave_pause_remaining", 0.0)),
-		"climax": clock_close or health_close}
+		"climax": clock_close or health_close,
+		"intensity": intensity, "peril": peril, "advantage": advantage,
+		"elapsed": elapsed, "duration": duration,
+		"final_wave": wave + 1 >= wave_total,
+		"region": int(viewed.get("region", _chapter_region_idx)),
+	}
 
 
 func is_team_fighting(team_index: int) -> bool:
@@ -924,6 +997,12 @@ func set_motion_enabled(value: bool) -> void:
 					child.set_motion_enabled(value)
 	if is_instance_valid(battle_layer):battle_layer.set_motion_enabled(value)
 	if is_instance_valid(_charm_pendant):_charm_pendant.set_motion_enabled(value)
+	for art_node in [start_button, roster_pill_button, oil_button, charm_prep_button]:
+		if art_node is ExpArtifactBtn:
+			(art_node as ExpArtifactBtn).set_motion_enabled(value)
+	for tb in team_cards:
+		if tb is ExpArtifactBtn:
+			(tb as ExpArtifactBtn).set_motion_enabled(value)
 
 
 func _build_active_charm_badge() -> void:
@@ -1061,6 +1140,9 @@ func _request_start() -> void:
 		open_dual_roster(GameText.battle_ui("expedition_page.request_start") % Glossary.team_name(selected_team))
 		return
 	if not selection_valid:return
+	if start_button is ExpArtifactBtn:
+		(start_button as ExpArtifactBtn).trigger_impact(Color("e25c46"))
+	sound_requested.emit("hanko_stamp", -14.5)
 	# Providers without detailed art projections retain their synchronous request contract.
 	if _selected_details.is_empty() or not _selected_details.has("enemy_visuals"):
 		selection_valid=false;_refresh_buttons();start_requested.emit();return

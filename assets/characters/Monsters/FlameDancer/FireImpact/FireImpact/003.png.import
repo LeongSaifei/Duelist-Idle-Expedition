@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://kmgyb3edofn0"
+path="res://.godot/imported/003.png-c3f55e59b15bf2344bb7c3979f3401f0.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/FlameDancer/FireImpact/FireImpact/003.png"
+dest_files=["res://.godot/imported/003.png-c3f55e59b15bf2344bb7c3979f3401f0.res"]
+
+[params]
+
+process/fix_alpha_border=true

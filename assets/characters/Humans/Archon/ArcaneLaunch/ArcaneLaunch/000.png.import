@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://j5sh4yi8ai5f"
+path="res://.godot/imported/000.png-52a4973d5553d1a94ac3bc1c7562e732.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Archon/ArcaneLaunch/ArcaneLaunch/000.png"
+dest_files=["res://.godot/imported/000.png-52a4973d5553d1a94ac3bc1c7562e732.res"]
+
+[params]
+
+process/fix_alpha_border=true

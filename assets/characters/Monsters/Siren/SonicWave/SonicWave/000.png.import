@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://xn8vckdy487l"
+path="res://.godot/imported/000.png-cb7b1606e2c827c39764b99dd44b2d27.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/Siren/SonicWave/SonicWave/000.png"
+dest_files=["res://.godot/imported/000.png-cb7b1606e2c827c39764b99dd44b2d27.res"]
+
+[params]
+
+process/fix_alpha_border=true

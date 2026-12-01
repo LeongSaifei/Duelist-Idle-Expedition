@@ -7,6 +7,7 @@ const BagItemUse = preload("res://scripts/models/bag_item_use.gd")
 const BagShop = preload("res://scripts/models/bag_shop.gd")
 const CampOccasions = preload("res://scripts/models/camp_occasion_transactions.gd")
 const ForgeWorkshop = preload("res://scripts/models/forge_workshop.gd")
+const ShopTransactions = preload("res://scripts/models/shop_transactions.gd")
 const CopyCatalog = preload("res://scripts/contracts/copy_catalog.gd")
 
 
@@ -25,6 +26,7 @@ const ACTIONS: Array[String] = [
 	"shop_sell_material",
 	"shop_sell_inscription",
 	"shop_sell_curios_all",
+	"shop_sell_trinkets_all",
 ]
 
 
@@ -83,6 +85,15 @@ static func availability(model: RefCounted, action: String, raw_id: String) -> D
 					break
 			if not has_dup:
 				code = &"bag_shop.no_spare_curios"
+		"shop_sell_trinkets_all":
+			var has_tdup := false
+			for entry: Dictionary in BagShop.trinket_defs():
+				var tid := String(entry.id)
+				if not BagShop.is_item_locked(state, tid) and BagShop.item_qty(state, tid) > 1:
+					has_tdup = true
+					break
+			if not has_tdup:
+				code = &"bag_shop.no_spare_trinkets"
 	return {"ok": reason.is_empty() and code == &"", "reason": reason, "code": code, "args": args, "cost": 0, "gold_cost": 0}
 
 
@@ -131,6 +142,8 @@ static func execute(model: RefCounted, action: String, raw_id: String) -> Dictio
 			result.ok = model.shop_sell_inscription(int(id))
 		"shop_sell_curios_all":
 			result.ok = model.shop_sell_curios_all()
+		"shop_sell_trinkets_all":
+			result.ok = ShopTransactions.sell_trinkets_all(model)
 	if not result.ok:
 		result["code"] = &"action.state_changed"
 		result["args"] = []

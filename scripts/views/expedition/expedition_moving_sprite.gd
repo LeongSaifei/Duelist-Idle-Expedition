@@ -10,6 +10,7 @@ const EXIT_VERTICAL := 0.45
 var move_action: StringName
 var ground_human := false
 var ground_monster := false
+var sparse_move := false
 var stride_distance := 0.0
 var step_frames: Array = []
 var previous_board_position := Vector2.INF
@@ -30,6 +31,7 @@ func configure(visual: String) -> void:
 			break
 	ground_human = visual.begins_with("Humans/") and move_action in [&"run", &"walk", &"runfast", &"run_fast"] and sprite_frames.has_animation(&"idle")
 	ground_monster = visual.begins_with("Monsters/") and move_action in GROUND_GAITS and sprite_frames.get_frame_count(move_action) > 1
+	sparse_move = move_action == &"idle"
 	step_frames = Specs.SHORT_STEPS.get(visual, [])
 
 func track(board_position: Vector2, cell: Vector2, moving: bool, reset: bool) -> void:
@@ -47,7 +49,7 @@ func track(board_position: Vector2, cell: Vector2, moving: bool, reset: bool) ->
 	var screen := travel * cell
 	var direction_before := travel_direction
 	travel_direction = screen.normalized()
-	if ground_monster:
+	if ground_monster or sparse_move:
 		if direction_before.dot(travel_direction) < -0.5:
 			stride_distance = 0.0
 		var previous_stride := floori(stride_distance * 2.0)
@@ -100,6 +102,15 @@ func place_step(action: StringName) -> void:
 		animation = action
 	pause()
 	set_frame_and_progress(slot if walking else int(step_frames[slot]), 0.0)
+
+
+func sparse_stride_pose() -> Vector2:
+	if not sparse_move or stride_distance <= 0.0:
+		return Vector2.ZERO
+	var phase := stride_distance * PI * 2.0
+	var bob_px := -absf(sin(phase)) * 2.6
+	var tilt_rad := sin(phase) * 0.042 * (-1.0 if flip_h else 1.0)
+	return Vector2(bob_px, tilt_rad)
 
 
 func place_monster_stride() -> void:

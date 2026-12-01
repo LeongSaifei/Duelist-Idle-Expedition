@@ -64,6 +64,7 @@ func _gui_input(event: InputEvent) -> void:
 			accept_event()
 func _ready() -> void:
 	set_meta("ui_custom_feedback",true)
+	set_meta(&"ui_hide_native_copy", true)
 	toggle_mode=true
 	# Native Button text is retained for accessibility and keyboard semantics;
 	# the floating caption owns layout, so hidden text must not widen the art.

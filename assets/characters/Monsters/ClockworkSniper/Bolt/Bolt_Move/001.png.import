@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://dmsmy1q2s7xfw"
+path="res://.godot/imported/001.png-ea6957294c867086c34532b3b94904e4.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/ClockworkSniper/Bolt/Bolt_Move/001.png"
+dest_files=["res://.godot/imported/001.png-ea6957294c867086c34532b3b94904e4.res"]
+
+[params]
+
+process/fix_alpha_border=true

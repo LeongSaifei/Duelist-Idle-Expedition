@@ -4,7 +4,15 @@
     "contact": "shaft",
     "trail": "fletch",
     "accent": 1.0,
-    "pigment": "#c9ae83"
+    "pigment": "#c9ae83",
+    "launch": "ArrowLaunch",
+    "flight": ":arrow_move",
+    "impact": "ArrowImpact",
+    "muzzle": [
+      0.56,
+      -0.55
+    ],
+    "rotate": true
   },
   "Humans/Ranger/Sharpshooter": {
     "style": "arrow",
@@ -13,7 +21,13 @@
     "contact": "shaft",
     "trail": "tracer",
     "accent": 1.4,
-    "pigment": "#c8dadd"
+    "pigment": "#c8dadd",
+    "launch": "AimVFX",
+    "muzzle": [
+      0.56,
+      -0.6
+    ],
+    "rotate": true
   },
   "Humans/Ranger/Windrunner": {
     "style": "arrow",
@@ -21,7 +35,14 @@
     "contact": "shaft",
     "trail": "wake",
     "accent": 1.25,
-    "pigment": "#b4d5b9"
+    "pigment": "#b4d5b9",
+    "launch": "ArrowLaunch",
+    "impact": "ArrowImpact",
+    "muzzle": [
+      0.48,
+      -0.66
+    ],
+    "rotate": true
   },
   "Humans/Ranger/Ballista": {
     "style": "bolt",
@@ -29,7 +50,14 @@
     "contact": "shaft",
     "trail": "splinter",
     "accent": 1.45,
-    "pigment": "#c4ad89"
+    "pigment": "#c4ad89",
+    "launch": "BoltLaunch",
+    "impact": "BoltImpact",
+    "muzzle": [
+      0.58,
+      -0.66
+    ],
+    "rotate": true
   },
   "Humans/Ranger/Cannoneer": {
     "style": "shell",
@@ -39,7 +67,14 @@
     "emission": "burst",
     "trail": "powder",
     "accent": 1.6,
-    "pigment": "#d5a177"
+    "pigment": "#d5a177",
+    "launch": "MuzzleBlast",
+    "muzzle": [
+      0.56,
+      -0.65
+    ],
+    "rotate": false,
+    "spin": 6.0
   },
   "Humans/Ranger/Falconer": {
     "style": "talon",
@@ -52,13 +87,26 @@
         "contact": "shaft",
         "trail": "fletch",
         "accent": 0.8,
-        "pigment": "#e7d5a8"
+        "pigment": "#e7d5a8",
+        "launch": "BowLaunch",
+        "impact": "ArrowImpact",
+        "muzzle": [
+          0.5,
+          -0.64
+        ],
+        "rotate": true
       }
     },
     "contact": "claw",
     "trail": "feather",
     "accent": 1.0,
-    "pigment": "#bc9e72"
+    "pigment": "#bc9e72",
+    "launch": "FalconLaunch",
+    "muzzle": [
+      0.46,
+      -0.78
+    ],
+    "rotate": true
   },
   "Humans/Ranger/Trapper": {
     "style": "trap",
@@ -66,14 +114,30 @@
     "contact": "metal",
     "trail": "iron",
     "accent": 0.7,
-    "pigment": "#b6a287"
+    "pigment": "#b6a287",
+    "launch": "TrapLaunch",
+    "flight": "TrapFlight",
+    "muzzle": [
+      0.5,
+      -0.64
+    ],
+    "rotate": false,
+    "spin": 9.0
   },
   "Humans/Ranger/Skirmisher": {
     "style": "spear",
     "contact": "shaft",
     "trail": "splinter",
     "accent": 1.05,
-    "pigment": "#d4cbb3"
+    "pigment": "#d4cbb3",
+    "launch": "SpearLaunch",
+    "flight": ":spear_move",
+    "impact": "SpearImpact",
+    "muzzle": [
+      0.54,
+      -0.6
+    ],
+    "rotate": true
   },
   "Humans/Alchemist/Bapper": {
     "style": "bomb",
@@ -83,7 +147,13 @@
     "emission": "burst",
     "trail": "fuse",
     "accent": 1.05,
-    "pigment": "#e7b852"
+    "pigment": "#e7b852",
+    "launch": "BombLaunch",
+    "muzzle": [
+      0.38,
+      -0.64
+    ],
+    "spin": 8.0
   },
   "Humans/Monk/ZenMaster": {
     "style": "gold",
@@ -91,7 +161,15 @@
     "emission": "arcane",
     "trail": "glyph",
     "accent": 0.74,
-    "pigment": "#dec481"
+    "pigment": "#dec481",
+    "launch": "GoldLaunch",
+    "flight": "GoldOrb",
+    "impact": "GoldImpact",
+    "muzzle": [
+      0.4,
+      -0.52
+    ],
+    "rotate": false
   },
   "Humans/Warlock/Chronomancer": {
     "style": "time",
@@ -100,7 +178,14 @@
     "emission": "arcane",
     "trail": "echo",
     "accent": 1.1,
-    "pigment": "#9bc9b2"
+    "pigment": "#9bc9b2",
+    "launch": "TimeLaunch",
+    "flight": "TimeOrb",
+    "muzzle": [
+      0.5,
+      -0.68
+    ],
+    "rotate": false
   },
   "Humans/Warlock/Archon": {
     "style": "arcane",
@@ -109,7 +194,14 @@
     "emission": "arcane",
     "trail": "glyph",
     "accent": 1.08,
-    "pigment": "#aca1e5"
+    "pigment": "#aca1e5",
+    "launch": "ArcaneLaunch",
+    "flight": "ArcaneOrb",
+    "muzzle": [
+      0.52,
+      -0.66
+    ],
+    "rotate": false
   },
   "Humans/Alchemist/MadChemist": {
     "style": "poison",
@@ -118,7 +210,14 @@
     "contact": "toxin",
     "trail": "glass",
     "accent": 1.0,
-    "pigment": "#b6cb7e"
+    "pigment": "#b6cb7e",
+    "launch": "TossLaunch",
+    "muzzle": [
+      0.38,
+      -0.72
+    ],
+    "rotate": false,
+    "spin": 0.0
   },
   "Humans/Warlock/Sorcerer": {
     "style": "arcane",
@@ -126,7 +225,15 @@
     "emission": "arcane",
     "trail": "glyph",
     "accent": 0.92,
-    "pigment": "#c394e2"
+    "pigment": "#c394e2",
+    "launch": "ArcaneLaunch",
+    "flight": "ArcaneOrb",
+    "impact": "ArcaneImpact",
+    "muzzle": [
+      0.82,
+      -0.58
+    ],
+    "rotate": true
   },
   "Humans/Warlock/Pyromancer": {
     "style": "meteor",
@@ -136,7 +243,13 @@
     "emission": "fire",
     "trail": "cinder",
     "accent": 1.55,
-    "pigment": "#f39f64"
+    "pigment": "#f39f64",
+    "launch": "FireLaunch",
+    "muzzle": [
+      0.46,
+      -0.6
+    ],
+    "rotate": true
   },
   "Humans/Warlock/Warlock": {
     "style": "flame",
@@ -144,7 +257,15 @@
     "emission": "fire",
     "trail": "wisp",
     "accent": 1.1,
-    "pigment": "#d9a2c3"
+    "pigment": "#d9a2c3",
+    "launch": "FlameLaunch",
+    "flight": "HexFlame",
+    "impact": "HexImpact",
+    "muzzle": [
+      0.76,
+      -0.52
+    ],
+    "rotate": true
   },
   "Humans/Warlock/Evoker": {
     "style": "blast",
@@ -152,14 +273,30 @@
     "emission": "arcane",
     "trail": "glyph",
     "accent": 1.32,
-    "pigment": "#eec093"
+    "pigment": "#eec093",
+    "launch": "OrbLaunch",
+    "flight": ":orb_move",
+    "impact": ":orb_explode",
+    "muzzle": [
+      0.56,
+      -0.6
+    ],
+    "rotate": false
   },
   "Humans/Warlock/Necromancer": {
     "style": "ghost",
     "contact": "arcane",
     "trail": "wisp",
     "accent": 0.94,
-    "pigment": "#96bcb7"
+    "pigment": "#96bcb7",
+    "launch": "SoulLaunch",
+    "flight": "SoulBolt",
+    "impact": "SoulImpact",
+    "muzzle": [
+      0.78,
+      -0.52
+    ],
+    "rotate": true
   },
   "Humans/Warlock/Electromancer": {
     "style": "lightning",
@@ -168,7 +305,14 @@
     "emission": "electric",
     "trail": "fork",
     "accent": 1.25,
-    "pigment": "#c0e9f0"
+    "pigment": "#c0e9f0",
+    "launch": "SparkLaunch",
+    "flight": "SparkBolt",
+    "muzzle": [
+      0.44,
+      -0.7
+    ],
+    "rotate": true
   },
   "Humans/Alchemist/Pyromaniac": {
     "style": "flame",
@@ -182,14 +326,27 @@
         "emission": "fire",
         "trail": "wake",
         "accent": 1.27,
-        "pigment": "#f5a458"
+        "pigment": "#f5a458",
+        "launch": "FlameLaunch",
+        "muzzle": [
+          0.56,
+          -0.64
+        ],
+        "rotate": true
       }
     },
     "contact": "fire",
     "emission": "fire",
     "trail": "cinder",
     "accent": 0.96,
-    "pigment": "#f6b04e"
+    "pigment": "#f6b04e",
+    "launch": "FlameLaunch",
+    "flight": "FlameJet",
+    "muzzle": [
+      0.56,
+      -0.64
+    ],
+    "rotate": true
   },
   "Humans/Alchemist/Toxicologist": {
     "style": "poison",
@@ -202,13 +359,28 @@
         "contact": "toxin",
         "trail": "vapor",
         "accent": 1.05,
-        "pigment": "#96b46d"
+        "pigment": "#96b46d",
+        "launch": "TossLaunch",
+        "flight": "GasCanister",
+        "muzzle": [
+          0.48,
+          -0.76
+        ],
+        "rotate": false,
+        "spin": 0.0
       }
     },
     "contact": "toxin",
     "trail": "glass",
     "accent": 0.9,
-    "pigment": "#9fd683"
+    "pigment": "#9fd683",
+    "launch": "TossLaunch",
+    "muzzle": [
+      0.48,
+      -0.76
+    ],
+    "rotate": false,
+    "spin": 8.0
   },
   "Monsters/Void/VoidMage": {
     "style": "void",
@@ -216,7 +388,15 @@
     "emission": "arcane",
     "trail": "wisp",
     "accent": 1.25,
-    "pigment": "#a38dd9"
+    "pigment": "#a38dd9",
+    "launch": "VoidLaunch",
+    "flight": ":poison",
+    "impact": "VoidImpact",
+    "muzzle": [
+      0.46,
+      -0.6
+    ],
+    "rotate": false
   },
   "Monsters/Swamp/Bomber": {
     "style": "bomb",
@@ -224,21 +404,45 @@
     "emission": "burst",
     "trail": "fuse",
     "accent": 0.8,
-    "pigment": "#d39659"
+    "pigment": "#d39659",
+    "launch": "BombLaunch",
+    "flight": ":bomb",
+    "impact": "BombImpact",
+    "muzzle": [
+      0.44,
+      -0.62
+    ],
+    "spin": 7.5
   },
   "Monsters/Swamp/Shaman": {
     "style": "spore",
     "contact": "toxin",
     "trail": "vapor",
     "accent": 0.96,
-    "pigment": "#c5bc76"
+    "pigment": "#c5bc76",
+    "launch": "SporeLaunch",
+    "flight": ":spore",
+    "impact": "SporeImpact",
+    "muzzle": [
+      0.48,
+      -0.64
+    ],
+    "rotate": false
   },
   "Monsters/Clockwork/ClockworkSniper": {
     "style": "tracer",
     "contact": "metal",
     "trail": "tracer",
     "accent": 1.55,
-    "pigment": "#f6cd82"
+    "pigment": "#f6cd82",
+    "launch": "MuzzleFlash",
+    "flight": "Bolt",
+    "impact": "BoltImpact",
+    "muzzle": [
+      0.64,
+      -0.64
+    ],
+    "rotate": true
   },
   "Monsters/Clockwork/TeslaCore": {
     "style": "lightning",
@@ -253,14 +457,26 @@
         "emission": "electric",
         "trail": "fork",
         "accent": 1.5,
-        "pigment": "#9cf2e2"
+        "pigment": "#9cf2e2",
+        "launch": "SparkLaunch",
+        "muzzle": [
+          0.54,
+          -0.54
+        ],
+        "rotate": false
       }
     },
     "contact": "electric",
     "emission": "electric",
     "trail": "fork",
     "accent": 1.0,
-    "pigment": "#86d3ee"
+    "pigment": "#86d3ee",
+    "launch": "SparkLaunch",
+    "muzzle": [
+      0.54,
+      -0.54
+    ],
+    "rotate": true
   },
   "Monsters/Abyssal/Siren": {
     "style": "water",
@@ -273,13 +489,26 @@
         "contact": "blunt",
         "trail": "wake",
         "accent": 1.3,
-        "pigment": "#cbb7e5"
+        "pigment": "#cbb7e5",
+        "launch": "WaterLaunch",
+        "flight": "SonicWave",
+        "muzzle": [
+          0.44,
+          -0.56
+        ],
+        "rotate": true
       }
     },
     "contact": "water",
     "trail": "spray",
     "accent": 0.9,
-    "pigment": "#93d9d1"
+    "pigment": "#93d9d1",
+    "launch": "WaterLaunch",
+    "muzzle": [
+      0.44,
+      -0.54
+    ],
+    "rotate": true
   },
   "Monsters/Abyssal/Krakenspawn": {
     "style": "ink",
@@ -287,7 +516,14 @@
     "contact": "water",
     "trail": "vapor",
     "accent": 1.28,
-    "pigment": "#a28da9"
+    "pigment": "#a28da9",
+    "launch": "InkLaunch",
+    "flight": "InkGlob",
+    "muzzle": [
+      0.62,
+      -0.4
+    ],
+    "rotate": true
   },
   "Monsters/Abyssal/TideCaller": {
     "style": "water",
@@ -300,13 +536,26 @@
         "contact": "water",
         "trail": "spray",
         "accent": 1.55,
-        "pigment": "#aeddd8"
+        "pigment": "#aeddd8",
+        "launch": "WaterLaunch",
+        "muzzle": [
+          0.44,
+          -0.62
+        ],
+        "rotate": false
       }
     },
     "contact": "water",
     "trail": "spray",
     "accent": 1.05,
-    "pigment": "#77b9d2"
+    "pigment": "#77b9d2",
+    "launch": "WaterLaunch",
+    "flight": "WaterLance",
+    "muzzle": [
+      0.44,
+      -0.62
+    ],
+    "rotate": true
   },
   "Monsters/Void/CosmicWeaver": {
     "style": "void",
@@ -320,21 +569,44 @@
         "emission": "arcane",
         "trail": "echo",
         "accent": 1.36,
-        "pigment": "#c296eb"
+        "pigment": "#c296eb",
+        "launch": "VoidLaunch",
+        "muzzle": [
+          0.56,
+          -0.38
+        ],
+        "rotate": false,
+        "spin": 7.0
       }
     },
     "contact": "arcane",
     "emission": "arcane",
     "trail": "glyph",
     "accent": 0.97,
-    "pigment": "#ba94ea"
+    "pigment": "#ba94ea",
+    "launch": "VoidLaunch",
+    "impact": "StarImpact",
+    "muzzle": [
+      0.56,
+      -0.38
+    ],
+    "rotate": false,
+    "spin": 7.0
   },
   "Monsters/Undead/BladeCaller": {
     "style": "blade",
     "contact": "blade",
     "trail": "iron",
     "accent": 1.05,
-    "pigment": "#bfd6df"
+    "pigment": "#bfd6df",
+    "launch": "BladeLaunch",
+    "flight": ":sword",
+    "impact": "BladeImpact",
+    "muzzle": [
+      0.52,
+      -0.62
+    ],
+    "rotate": true
   },
   "Monsters/Abyssal/AnglerCultist": {
     "style": "lure",
@@ -343,7 +615,14 @@
     "emission": "arcane",
     "trail": "glyph",
     "accent": 0.85,
-    "pigment": "#c6de8d"
+    "pigment": "#c6de8d",
+    "launch": "LureLaunch",
+    "flight": "LureOrb",
+    "muzzle": [
+      0.52,
+      -0.72
+    ],
+    "rotate": true
   },
   "Monsters/Undead/Lich": {
     "style": "frost",
@@ -351,7 +630,14 @@
     "contact": "ice",
     "trail": "crystal",
     "accent": 1.04,
-    "pigment": "#a7def5"
+    "pigment": "#a7def5",
+    "launch": "FrostLaunch",
+    "flight": "FrostShard",
+    "muzzle": [
+      0.5,
+      -0.82
+    ],
+    "rotate": true
   },
   "Monsters/Inferno/FireImp": {
     "style": "flame",
@@ -361,7 +647,13 @@
     "emission": "fire",
     "trail": "cinder",
     "accent": 0.76,
-    "pigment": "#ffbd69"
+    "pigment": "#ffbd69",
+    "launch": "FireLaunch",
+    "muzzle": [
+      0.64,
+      -0.48
+    ],
+    "rotate": true
   },
   "Monsters/Inferno/FlameDancer": {
     "style": "fire_lash",
@@ -370,7 +662,14 @@
     "emission": "fire",
     "trail": "wake",
     "accent": 1.08,
-    "pigment": "#ec8154"
+    "pigment": "#ec8154",
+    "launch": "FireLaunch",
+    "impact": "FireImpact",
+    "muzzle": [
+      0.52,
+      -0.56
+    ],
+    "rotate": true
   },
   "Monsters/Clockwork/ShieldDrone": {
     "style": "lightning",
@@ -379,7 +678,14 @@
     "emission": "electric",
     "trail": "tracer",
     "accent": 1.0,
-    "pigment": "#7acfe2"
+    "pigment": "#7acfe2",
+    "launch": "LaserLaunch",
+    "impact": "LaserImpact",
+    "muzzle": [
+      0.54,
+      -0.58
+    ],
+    "rotate": true
   },
   "Humans/Assassin/Poisoner": {
     "style": "needle",
@@ -387,7 +693,14 @@
     "contact": "shaft",
     "trail": "glass",
     "accent": 0.63,
-    "pigment": "#9ad4a3"
+    "pigment": "#9ad4a3",
+    "launch": "DartLaunch",
+    "impact": "DartImpact",
+    "muzzle": [
+      0.48,
+      -0.76
+    ],
+    "rotate": true
   },
   "Monsters/Swamp/BogHag": {
     "style": "poison",
@@ -399,13 +712,28 @@
         "contact": "toxin",
         "trail": "vapor",
         "accent": 1.1,
-        "pigment": "#a2ac6b"
+        "pigment": "#a2ac6b",
+        "launch": "TossLaunch",
+        "flight": "SporeCluster",
+        "impact": "SporeImpact",
+        "muzzle": [
+          0.56,
+          -0.62
+        ],
+        "rotate": false
       }
     },
     "contact": "toxin",
     "trail": "glass",
     "accent": 1.17,
-    "pigment": "#a3ad73"
+    "pigment": "#a3ad73",
+    "launch": "TossLaunch",
+    "muzzle": [
+      0.56,
+      -0.62
+    ],
+    "rotate": false,
+    "spin": 7.5
   },
   "Monsters/Clockwork/ClockworkKing": {
     "style": "gear_orb",
@@ -414,6 +742,14 @@
     "emission": "arcane",
     "trail": "iron",
     "accent": 1.25,
-    "pigment": "#e6ad62"
+    "pigment": "#e6ad62",
+    "launch": "GearLaunch",
+    "flight": "GearOrb",
+    "muzzle": [
+      0.46,
+      -0.68
+    ],
+    "rotate": false,
+    "spin": 0.0
   }
 }

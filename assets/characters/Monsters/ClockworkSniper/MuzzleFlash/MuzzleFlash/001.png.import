@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://tabruwysjwts"
+path="res://.godot/imported/001.png-64df3d5d766f91ff2f64ce19093bb089.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/ClockworkSniper/MuzzleFlash/MuzzleFlash/001.png"
+dest_files=["res://.godot/imported/001.png-64df3d5d766f91ff2f64ce19093bb089.res"]
+
+[params]
+
+process/fix_alpha_border=true

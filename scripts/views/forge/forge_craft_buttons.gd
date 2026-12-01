@@ -216,7 +216,7 @@ class ForgeBox extends StyleBox:
 			_stepped(ci, r, Color(0.96, 0.88, 0.76, 0.12), 2.0)
 
 
-static func _make(kind: String, st: String, pad_x: float, pad_y: float, active := false, accent := Color("a83928"), equipped := false) -> ForgeBox:
+static func _make(kind: String, st: String, pad_x: float, pad_y: float, active := false, accent := Color("a83928"), equipped := false, pad_b := -1.0) -> ForgeBox:
 	var b := ForgeBox.new()
 	b.kind = kind
 	b.state = st
@@ -226,27 +226,27 @@ static func _make(kind: String, st: String, pad_x: float, pad_y: float, active :
 	b.content_margin_left = pad_x
 	b.content_margin_right = pad_x
 	b.content_margin_top = pad_y
-	b.content_margin_bottom = pad_y
+	b.content_margin_bottom = pad_y if pad_b < 0.0 else pad_b
 	return b
 
 
-static func _apply(btn: Button, kind: String, pad_x: float, pad_y: float, active := false, accent := Color("a83928"), equipped := false) -> void:
+static func _apply(btn: Button, kind: String, pad_x: float, pad_y: float, active := false, accent := Color("a83928"), equipped := false, pad_b := -1.0) -> void:
 	btn.focus_mode = Control.FOCUS_NONE
 	btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn.set_meta("ui_custom_audio", true)
-	btn.add_theme_stylebox_override("normal", _make(kind, "normal", pad_x, pad_y, active, accent, equipped))
-	btn.add_theme_stylebox_override("hover", _make(kind, "hover", pad_x, pad_y, active, accent, equipped))
-	btn.add_theme_stylebox_override("pressed", _make(kind, "pressed", pad_x, pad_y, active, accent, equipped))
-	btn.add_theme_stylebox_override("hover_pressed", _make(kind, "hover", pad_x, pad_y, active, accent, equipped))
-	btn.add_theme_stylebox_override("focus", _make(kind, "hover", pad_x, pad_y, active, accent, equipped))
-	btn.add_theme_stylebox_override("disabled", _make(kind, "disabled", pad_x, pad_y, active, accent, equipped))
+	btn.add_theme_stylebox_override("normal", _make(kind, "normal", pad_x, pad_y, active, accent, equipped, pad_b))
+	btn.add_theme_stylebox_override("hover", _make(kind, "hover", pad_x, pad_y, active, accent, equipped, pad_b))
+	btn.add_theme_stylebox_override("pressed", _make(kind, "pressed", pad_x, pad_y, active, accent, equipped, pad_b))
+	btn.add_theme_stylebox_override("hover_pressed", _make(kind, "hover", pad_x, pad_y, active, accent, equipped, pad_b))
+	btn.add_theme_stylebox_override("focus", _make(kind, "hover", pad_x, pad_y, active, accent, equipped, pad_b))
+	btn.add_theme_stylebox_override("disabled", _make(kind, "disabled", pad_x, pad_y, active, accent, equipped, pad_b))
 
 
 static func style_forge_seal(btn: Button, minimum_size := Vector2(168, 40)) -> void:
 	Typography.apply(btn, &"heading")
 	btn.add_theme_font_size_override("font_size", 15)
-	_apply(btn, "forge_seal", 22.0, 8.0)
+	_apply(btn, "forge_seal", 22.0, 7.0, false, Color("a83928"), false, 9.0)
 	btn.add_theme_color_override("font_color", Color("fdf3df"))
 	btn.add_theme_color_override("font_hover_color", Color("fff9ec"))
 	btn.add_theme_color_override("font_pressed_color", Color("f2dfc0"))

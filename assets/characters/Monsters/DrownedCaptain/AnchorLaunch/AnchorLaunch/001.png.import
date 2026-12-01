@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bauco7qi3kh5l"
+path="res://.godot/imported/001.png-822f07b1ca31d91f7a46ba663aa695b5.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/DrownedCaptain/AnchorLaunch/AnchorLaunch/001.png"
+dest_files=["res://.godot/imported/001.png-822f07b1ca31d91f7a46ba663aa695b5.res"]
+
+[params]
+
+process/fix_alpha_border=true

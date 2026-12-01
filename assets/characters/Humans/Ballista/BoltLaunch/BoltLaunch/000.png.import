@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://b61dug8qj6u2j"
+path="res://.godot/imported/000.png-684d8fafba33385c74ae155478773957.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Ballista/BoltLaunch/BoltLaunch/000.png"
+dest_files=["res://.godot/imported/000.png-684d8fafba33385c74ae155478773957.res"]
+
+[params]
+
+process/fix_alpha_border=true

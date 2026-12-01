@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://ndk4ygwu28ja"
+path="res://.godot/imported/002.png-856db49092f6cb3721e72f9e8d5280fe.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Windrunner/ArrowImpact/ArrowImpact/002.png"
+dest_files=["res://.godot/imported/002.png-856db49092f6cb3721e72f9e8d5280fe.res"]
+
+[params]
+
+process/fix_alpha_border=true

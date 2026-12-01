@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://we2xhpcrct0n"
+path="res://.godot/imported/003.png-2d8fef19903fdc995819be0720d5b1f7.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Warlock/HexFlame/HexFlame/003.png"
+dest_files=["res://.godot/imported/003.png-2d8fef19903fdc995819be0720d5b1f7.res"]
+
+[params]
+
+process/fix_alpha_border=true

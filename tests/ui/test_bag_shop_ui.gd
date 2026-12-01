@@ -34,6 +34,32 @@ func _count_option_buttons(node: Node) -> int:
 	return n
 
 
+func _count_scroll_containers(node: Node) -> int:
+	var n := 1 if node is ScrollContainer else 0
+	for child in node.get_children():
+		n += _count_scroll_containers(child)
+	return n
+
+
+func _simulate_drag(target: Control, from_pos: Vector2, to_pos: Vector2) -> void:
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = from_pos
+	target._gui_input(press)
+	var mid := InputEventMouseMotion.new()
+	mid.position = from_pos.lerp(to_pos, 0.5)
+	target._gui_input(mid)
+	var move := InputEventMouseMotion.new()
+	move.position = to_pos
+	target._gui_input(move)
+	var rel := InputEventMouseButton.new()
+	rel.button_index = MOUSE_BUTTON_LEFT
+	rel.pressed = false
+	rel.position = to_pos
+	target._gui_input(rel)
+
+
 func run(tree: SceneTree, check: Callable) -> void:
 	# 1. 全套图标完整性校验（通用 bag/shop SVG + 42 枚 32×32 像素物品图集，含 8 件四时风物）
 	check.call(UI.icon("bag") != null and UI.icon("shop") != null, "bag_shop ui: universal bag and shop SVG icons resolve")
@@ -99,13 +125,15 @@ func run(tree: SceneTree, check: Callable) -> void:
 		"bag_shop ui: quick-sell confirmation shows one item without a quote icon")
 	check.call(ui.pages.bag.handle_escape(), "bag_shop ui: Escape disarms quick-sell confirmation first")
 
-	# 4. 商铺页面测试：统一本阵第5子厅嵌入、全景/吊签互斥、三工位切换、铃子浮卡与减动效
+	# 4. 商铺页面测试：统一本阵第5子厅嵌入、实景特写案台、双轨拖拽、挂铃换货、边缘直切、铃子浮卡与减动效
 	ui._navigate("shop")
 	await tree.process_frame
 	check.call(ui.active_page == "camp" and ui.pages.camp.active_drawer == "shop" and ui.pages.shop.visible, "bag_shop ui: navigates to ShopPage as unified 5th Camp sub-room")
 	check.call(not ui.pages.shop.is_drawer_open(), "bag_shop ui: ShopPage enters panoramic interior by default")
-	check.call(ui.pages.shop.get_node_or_null("VerandaDock") == null and not ui.pages.shop.eave_bar.visible,
-		"bag_shop ui: ordinary panoramic shop has no bottom bar or station plaques")
+	check.call(ui.pages.shop.get_node_or_null("VerandaDock") == null
+		and ui.pages.shop.get_node_or_null("StationEaveBar") == null
+		and ui.pages.shop.get_node_or_null("MerchantFolio") == null,
+		"bag_shop ui: panoramic shop removes legacy bottom bar, top station tab bar and right folio box")
 
 	var shop_stage = ui.pages.shop.stage
 	for st_key: String in ["daily", "staples", "sell"]:
@@ -124,90 +152,165 @@ func run(tree: SceneTree, check: Callable) -> void:
 	shop_stage.mouse_exited.emit()
 	check.call(not shop_stage._hover_slip.visible, "bag_shop ui: leaving the shop stage hides the hover slip")
 
+	var shop_page = ui.pages.shop
+	var closeup = shop_page.closeup_stage
 	for st_key: String in ["daily", "staples", "sell"]:
-		ui.pages.shop.open_station(st_key)
+		shop_page.open_station(st_key)
 		await tree.process_frame
-		check.call(ui.pages.shop.active_station == st_key and ui.pages.shop.drawer.visible,
-			"bag_shop ui: opens merchant folio for " + st_key)
-		check.call(ui.pages.shop.eave_bar.visible and ui.pages.shop.get_node_or_null("VerandaDock") == null,
-			"bag_shop ui: active shop station shows top plaques without a bottom bar for " + st_key)
-		check.call(_count_option_buttons(ui.pages.shop) == 0,
+		check.call(shop_page.active_station == st_key and shop_page.drawer.visible and closeup.visible,
+			"bag_shop ui: opens physical close-up tabletop for " + st_key)
+		check.call(shop_page.get_node_or_null("StationEaveBar") == null and _count_scroll_containers(shop_page) == 0,
+			"bag_shop ui: zero top text tabs and zero ScrollContainer in ShopPage " + st_key)
+		check.call(_count_option_buttons(shop_page) == 0,
 			"bag_shop ui: zero OptionButton controls in ShopPage " + st_key)
 
-	var shop_page = ui.pages.shop
+	# 4a. 常备百货三层满墙陈列（零滚动条）+ 容积上限说明 + 份数调整
 	BagShop.add_item(model.state, "timber_bundle", BagShop.MAX_STACK - 1)
 	shop_page.present(model.snapshot())
-	shop_page._sel_staple_id = "timber_bundle"
-	shop_page._staple_qty = 5
 	shop_page.open_station("staples")
-	var offer_description := shop_page.body_host.find_child("OfferDescription", true, false) as RichTextLabel
+	closeup.select_staple("timber_bundle")
+	closeup.adjust_quantity(1)
+	await tree.process_frame
+	check.call(closeup.item_slot_rects().size() >= 14 and not closeup.has_scrollbar(),
+		"bag_shop ui: staples 3-tier cedar shelves display all 14 goods at once without scrollbar")
+	var offer_description: RichTextLabel = closeup.offer_description_label()
 	check.call(offer_description != null
 		and str(offer_description.get("source_text")).contains("[[icon:wood]]")
 		and offer_description.get_parsed_text().contains(str(BagShop.wood_bundle_amount(int(model.state.camp)))),
 		"bag_shop ui: timber bundle renders the wood icon and the current camp's exact payout")
 	var bulk_quote := model.availability("shop_buy_staple", "timber_bundle@5")
 	check.call(not bulk_quote.ok and not String(bulk_quote.reason).is_empty()
-		and shop_page.primary_seal_btn.disabled
-		and shop_page.ledge_cost.source_text.contains(String(bulk_quote.reason))
-		and shop_page.seal_caption.source_text.ends_with("[[icon:gold]] %d" % int(bulk_quote.gold_cost)),
-		"bag_shop ui: a bulk purchase above capacity explains the block and keeps its price icon")
+		and closeup.primary_seal_button().disabled
+		and closeup.note_reason_label().source_text.contains(String(bulk_quote.reason))
+		and closeup.primary_seal_source_text().ends_with("[[icon:gold]] %d" % int(bulk_quote.gold_cost))
+		and closeup.primary_seal_button().has_meta(&"_level_copy"),
+		"bag_shop ui: a bulk purchase above capacity explains the block and renders its price icon natively via LevelCopy")
+	check.call(closeup.adjust_quantity(-1), "bag_shop ui: stepping quantity down updates staple count")
 	await tree.process_frame
-	await tree.process_frame
-	var scroll: ScrollContainer = shop_page._staples_scroll
-	scroll.scroll_vertical = int(scroll.get_v_scroll_bar().max_value)
-	var shelf_offset := scroll.scroll_vertical
-	shop_page._staple_qty = 1
-	shop_page._rebuild_folio()
-	await tree.process_frame
-	await tree.process_frame
-	check.call(shelf_offset > 0 and shop_page._staples_scroll.scroll_vertical == shelf_offset,
-		"bag_shop ui: rebuilding a selected shelf offer preserves the scroll position")
-	check.call(not shop_page.primary_seal_btn.disabled and not shop_page.ledge_cost.visible
-		and shop_page.seal_caption.source_text.ends_with("[[icon:gold]] %d" % int(model.availability("shop_buy_staple", "timber_bundle@1").gold_cost)),
+	check.call(not closeup.primary_seal_button().disabled and not closeup.note_reason_label().visible
+		and closeup.primary_seal_source_text().ends_with("[[icon:gold]] %d" % int(model.availability("shop_buy_staple", "timber_bundle@1").gold_cost)),
 		"bag_shop ui: reducing the order to fit the remaining space enables checkout")
 	BagShop.remove_item(model.state, "timber_bundle", BagShop.MAX_STACK - 1)
 
-	check.call(ui.pages.shop.handle_escape() and not ui.pages.shop.is_drawer_open(),
-		"bag_shop ui: Escape closes active merchant folio")
+	# 4b. 日替特惠摊：暖帘五字字形统一校验 + 实物拖入黑漆托盘成交 + 挂 5 铜钱招财福铃换货 + 边缘相邻器物直切
+	var plaque_font: FontFile = load("res://assets/fonts/runtime/plaque_calligraphy.res")
+	var noren_glyphs_ok := true
+	for g_raw in ShopCraftChrome.NorenValance.GLYPHS:
+		var gs := String(g_raw)
+		if gs.is_empty() or not plaque_font.has_char(gs.unicode_at(0)):
+			noren_glyphs_ok = false
+	check.call(noren_glyphs_ok and ShopCraftChrome.NorenValance.GLYPHS.size() == 5,
+		"bag_shop ui: all 5 Noren glyphs exist natively in plaque_calligraphy without fallback font mismatch")
+
+	shop_page.open_station("daily")
+	await tree.process_frame
+	check.call(shop_page.get_active_station() == "daily" and shop_page.is_station_open()
+		and closeup.get_active_station() == "daily" and not closeup.get_selected_key().is_empty(),
+		"bag_shop ui: unified public station & selection query APIs report active close-up state")
+	var gold_before_buy := int(model.state.gold)
+	var daily_rects: Array[Rect2] = closeup.item_slot_rects()
+	check.call(daily_rects.size() >= 1, "bag_shop ui: daily close-up mounts physical item pedestals")
+	if not daily_rects.is_empty():
+		_simulate_drag(closeup, daily_rects[0].get_center(), closeup.tray_drop_rect().get_center())
+		await tree.process_frame
+	check.call(int(model.state.gold) < gold_before_buy,
+		"bag_shop ui: dragging a daily offer onto the lacquer tray completes purchase")
+	var restock_used_before := int(model.snapshot().shop.restock.used)
+	check.call(closeup.trigger_bell_restock(), "bag_shop ui: pulling hanging 5-coin brass lucky bell triggers restock")
+	await tree.process_frame
+	check.call(int(model.snapshot().shop.restock.used) == restock_used_before + 1,
+		"bag_shop ui: hanging lucky bell restock increments daily restock usage")
+
+	# Edge-peek station switching (right edge prop -> next station)
+	var peeks: Dictionary = closeup.peek_rects()
+	var right_peek: Dictionary = peeks.get("right", {})
+	var expected_next := String(right_peek.get("station", ""))
+	if not expected_next.is_empty():
+		var peek_click := InputEventMouseButton.new()
+		peek_click.button_index = MOUSE_BUTTON_LEFT
+		peek_click.pressed = true
+		peek_click.position = (right_peek.rect as Rect2).get_center()
+		closeup._gui_input(peek_click)
+		var peek_up := InputEventMouseButton.new()
+		peek_up.button_index = MOUSE_BUTTON_LEFT
+		peek_up.pressed = false
+		peek_up.position = peek_click.position
+		closeup._gui_input(peek_up)
+		await tree.process_frame
+	check.call(shop_page.get_active_station() == expected_next,
+		"bag_shop ui: clicking edge-peeking adjacent prop switches stations seamlessly")
+
+	# 4c. 寄售柜台：拖物上黄铜天平左盘称重估价，再点右盘金堆成交 + 空寄售列表安全复位
+	shop_page.open_station("sell")
+	await tree.process_frame
+	var gold_before_sell := int(model.state.gold)
+	var sell_rects: Array[Rect2] = closeup.item_slot_rects()
+	if sell_rects.size() >= 2:
+		_simulate_drag(closeup, sell_rects[1].get_center(), closeup.scale_left_pan_rect().get_center())
+		await tree.process_frame
+	var sell_click := InputEventMouseButton.new()
+	sell_click.button_index = MOUSE_BUTTON_LEFT
+	sell_click.pressed = true
+	sell_click.position = closeup.scale_right_pan_rect().get_center()
+	closeup._gui_input(sell_click)
+	var sell_up := InputEventMouseButton.new()
+	sell_up.button_index = MOUSE_BUTTON_LEFT
+	sell_up.pressed = false
+	sell_up.position = sell_click.position
+	closeup._gui_input(sell_up)
+	await tree.process_frame
+	check.call(int(model.state.gold) > gold_before_sell,
+		"bag_shop ui: dragging onto the brass scale and tapping the gold pan completes sale")
+	var empty_sell_snap: Dictionary = model.snapshot()
+	empty_sell_snap["shop"]["sell_rows"] = []
+	shop_page.present(empty_sell_snap)
+	await tree.process_frame
+	check.call(closeup.get_selected_key().is_empty() and closeup.primary_seal_button().disabled,
+		"bag_shop ui: empty sell_rows clears selection and disables checkout cleanly")
+	shop_page.present(model.snapshot())
+	await tree.process_frame
+
+	check.call(shop_page.handle_escape() and not shop_page.is_drawer_open(),
+		"bag_shop ui: Escape closes active close-up tabletop")
 
 	var market_snapshot: Dictionary = model.snapshot()
 	market_snapshot["camp_hub"]["caravan_active"] = true
-	ui.pages.shop.present(market_snapshot)
-	var caravan_button: Button = ui.pages.shop.eave_buttons["caravan"]
+	shop_page.present(market_snapshot)
 	var cart: Rect2 = shop_stage._to_screen_rect(shop_stage.CART_RECT)
 	var merchant_point := cart.position + cart.size * Vector2(0.17, 0.55)
 	var cargo_point := cart.position + cart.size * Vector2(0.72, 0.63)
-	check.call(not caravan_button.is_visible_in_tree() and shop_stage._hit_test(merchant_point) == "caravan"
+	check.call(shop_page.has_caravan_station() and shop_stage._hit_test(merchant_point) == "caravan"
 		and shop_stage._hit_test(cargo_point) == "caravan", "bag_shop ui: both merchant and cart open the market stall")
 	var cart_click := InputEventMouseButton.new()
 	cart_click.position = cargo_point
 	cart_click.button_index = MOUSE_BUTTON_LEFT
 	cart_click.pressed = true
 	shop_stage._gui_input(cart_click)
-	check.call(ui.pages.shop.active_station == "caravan" and caravan_button.is_visible_in_tree(),
-		"bag_shop ui: cart opens caravan folio with its station switcher")
-	ui.pages.shop.present(model.snapshot())
-	check.call(not ui.pages.shop.eave_bar.visible and not ui.pages.shop.is_drawer_open()
+	check.call(shop_page.active_station == "caravan" and closeup.visible,
+		"bag_shop ui: cart opens caravan close-up wagon bed")
+	shop_page.present(model.snapshot())
+	check.call(not shop_page.is_drawer_open() and not closeup.visible
 		and shop_stage._hit_test(shop_stage._to_screen_rect(shop_stage.CART_RECT).get_center()).is_empty(),
-		"bag_shop ui: ending market day closes the folio and removes the cart hotspot")
+		"bag_shop ui: ending market day closes the close-up stage and removes the cart hotspot")
 
-	ui.pages.shop._open_osuzu_card()
+	shop_page._open_osuzu_card()
 	await tree.process_frame
-	check.call(ui.pages.shop.quick_menu.is_open and ui.pages.shop.quick_menu.current_npc_id == "innkeeper_osuzu" and ui.pages.shop.quick_menu.current_venue_id == "shop",
+	check.call(shop_page.quick_menu.is_open and shop_page.quick_menu.current_npc_id == "innkeeper_osuzu" and shop_page.quick_menu.current_venue_id == "shop",
 		"bag_shop ui: Osuzu opens unified CampNpcQuickMenu for shop venue")
-	check.call(not ui.pages.shop.quick_menu.perk_badge_text.is_empty(),
+	check.call(not shop_page.quick_menu.perk_badge_text.is_empty(),
 		"bag_shop ui: Osuzu QuickMenu displays shop perk badge")
-	check.call(ui.pages.shop.stage.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST and ui.pages.shop.stage._overlay.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST,
+	check.call(shop_page.stage.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST and shop_page.stage._overlay.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST,
 		"bag_shop ui: ShopStage & overlay use crisp TEXTURE_FILTER_NEAREST")
-	ui.pages.shop.quick_menu.interact_requested.emit("innkeeper_osuzu", "venue:shop")
+	shop_page.quick_menu.interact_requested.emit("innkeeper_osuzu", "venue:shop")
 	await tree.process_frame
-	check.call(not ui.pages.shop.stage.current_bubble_text().is_empty(),
+	check.call(not shop_page.stage.current_bubble_text().is_empty(),
 		"bag_shop ui: Osuzu shop interaction renders overhead speech bubble")
-	check.call(ui.pages.shop.handle_escape() and not ui.pages.shop.quick_menu.is_open,
+	check.call(shop_page.handle_escape() and not shop_page.quick_menu.is_open,
 		"bag_shop ui: Escape closes Osuzu QuickMenu cleanly")
 
-	ui.pages.shop.set_motion_enabled(false)
-	check.call(not ui.pages.shop.stage.motion_enabled, "bag_shop ui: reduced motion disables shop stage animation")
+	shop_page.set_motion_enabled(false)
+	check.call(not shop_page.stage.motion_enabled and not closeup.motion_enabled,
+		"bag_shop ui: reduced motion disables both shop stage and close-up tabletop animation")
 
 	# 5. 行囊「信物」分页：生效总加成摘要 + 拜访挚友直达本阵暖廊
 	var nb_k := CampNpcs.ensure_state(model.state)

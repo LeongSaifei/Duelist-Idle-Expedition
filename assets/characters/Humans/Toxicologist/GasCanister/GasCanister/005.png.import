@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://chsbchev6d5dk"
+path="res://.godot/imported/005.png-0dea9066e2217d89c01b2330855c5db4.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Toxicologist/GasCanister/GasCanister/005.png"
+dest_files=["res://.godot/imported/005.png-0dea9066e2217d89c01b2330855c5db4.res"]
+
+[params]
+
+process/fix_alpha_border=true

@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bqamiiypsytip"
+path="res://.godot/imported/000.png-0923ff0305139af57df774e328ecdfea.res"
+
+[deps]
+
+source_file="res://assets/characters/Humans/Inquisitor/SealLaunch/SealLaunch/000.png"
+dest_files=["res://.godot/imported/000.png-0923ff0305139af57df774e328ecdfea.res"]
+
+[params]
+
+process/fix_alpha_border=true

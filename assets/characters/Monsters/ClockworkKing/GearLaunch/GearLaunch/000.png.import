@@ -1,0 +1,15 @@
+[remap]
+
+importer="expedition.trimmed_pose"
+type="AtlasTexture"
+uid="uid://bq3oyf2bf6uok"
+path="res://.godot/imported/000.png-4232069513611a25d2bd5cbadf632651.res"
+
+[deps]
+
+source_file="res://assets/characters/Monsters/ClockworkKing/GearLaunch/GearLaunch/000.png"
+dest_files=["res://.godot/imported/000.png-4232069513611a25d2bd5cbadf632651.res"]
+
+[params]
+
+process/fix_alpha_border=true

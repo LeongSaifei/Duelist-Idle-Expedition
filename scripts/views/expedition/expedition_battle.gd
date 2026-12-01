@@ -12,6 +12,7 @@ const BattleAudio := preload("res://scripts/views/shared/ui_audio.gd")
 const VfxCanvas = preload("res://scripts/views/expedition/expedition_battle_vfx.gd")
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const UnitCanvas = preload("res://scripts/views/expedition/expedition_unit_canvas.gd")
+const Grounding = preload("res://scripts/views/expedition/expedition_grounding.gd")
 const DeploymentPresenter = preload("res://scripts/views/expedition/expedition_deployment_presenter.gd")
 const Specs = preload("res://scripts/views/expedition/expedition_battle_specs.gd")
 const Library = preload("res://scripts/views/shared/character_library.gd")
@@ -72,6 +73,9 @@ var _base_layout_key := Vector2.ZERO
 var _base_layout_map: Dictionary = {}
 var _base_layout_rect := Rect2()
 var _water_cells: Dictionary = {}
+var _grounding_plan: Dictionary = {}
+var _board_targets: Dictionary = {}
+var _display_board_positions: Dictionary = {}
 var _lit_area := Rect2()
 ## 战前布阵拖拽态（仅 phase == "deploy" 生效，交战态绝不干扰镜头）。
 var _dragging_unit_id := ""
@@ -705,7 +709,6 @@ func set_snapshot(value: Dictionary) -> void:
 			if actor is UnitCanvas.MovingSprite:
 				actor.previous_board_position = Vector2.INF
 		_release_cues.clear()
-		_index_step_surfaces(map_data, int(value.get("region", -1)))
 		_health_trails.clear()
 		_hit_marks.clear()
 		_combat_light.clear()
@@ -717,7 +720,9 @@ func set_snapshot(value: Dictionary) -> void:
 		var has_board := int(map_data.get("width", 0)) > 0 and int(map_data.get("height", 0)) > 0
 		var plan: Dictionary = _art.plan(map_data) if has_board else {}
 		_impact_surfaces = VfxCanvas.impact_surfaces(plan) if has_board else {}
-		_water_cells = plan.get("visual_wet", {})
+		_water_cells = plan.get("wet", {})
+		_grounding_plan = ArtLayout.bridge_footing(plan, map_data) if has_board else {}
+		_index_step_surfaces(map_data, int(value.get("region", -1)), plan)
 		_step_dust.clear()
 		_finisher_rings.clear()
 		_finisher_slowmo = 0.0
@@ -846,7 +851,7 @@ func set_snapshot(value: Dictionary) -> void:
 				VfxCanvas.spawn_impact(self, hit, hit.get("position", Vector2.ZERO), Vector2.ZERO, art.get("pigment", Color("#edaa61")), art.get("shape", "wisp"))
 				var cue := _landing_cue(hit, art.get("sound", "fireball_boom"))
 				var empty_ground: bool = hit.has("recipients") and hit.recipients.is_empty()
-				_play_combat_sound("ground_puff" if empty_ground else cue, -28.0 if empty_ground else -18.0, hit.position)
+				_play_combat_sound("ground_puff" if empty_ground else cue, -27.5 if empty_ground else -16.5, hit.position)
 				var burns: bool = art.get("burns", true)
 				if heavy or burns or art.get("contact") == "water":
 					VfxCanvas.spawn_ground_impact(self, hit.position, direction, float(hit.get("aoe_radius", .5)) * .55, burns)
@@ -880,7 +885,8 @@ func set_snapshot(value: Dictionary) -> void:
 				action = _projectile_art.attack(source_visual, int(hit.release_index))
 			var cut := VfxCanvas._swing_tangent(self, source, incoming, action)
 			var cell := _cell_size()
-			var foot: Vector2 = hit.get("position", Vector2.ZERO)
+			var raw_foot: Vector2 = hit.get("position", Vector2.ZERO)
+			var foot: Vector2 = _grounded_position(raw_foot, raw_foot)
 			var contact := VfxCanvas._body_contact(self, target, foot * cell, incoming, cell) / cell
 			mark={"incoming":incoming,"cut":cut,"cool":cool,"contact":contact}
 			var fresh := _consume_combat_hit(hit, key) and effects_active
@@ -908,10 +914,13 @@ func set_snapshot(value: Dictionary) -> void:
 						mark["contact"] = foot
 						VfxCanvas.spawn_ground_impact(self, foot, incoming, .25, false)
 					mark["approach"] = VfxCanvas.projectile_approach(self, hit, contact, incoming)
-				_play_impact(hit, _combat_units, damage_by_contact.get(_impact_contact(hit), {}), mark.get("art", {}))
+				_play_impact(hit, _combat_units, damage_by_contact.get(_impact_contact(hit), {}), mark.get("art", {}), String(mark.get("melee_effect", "")))
 				VfxCanvas.react(self, target, incoming, bool(hit.get("heavy", false)), mark.material, cut)
-				_combat_light.impact(key, hit, mark.get("art", {}), Vector2(contact.x, foot.y), maxf(0.0, foot.y - contact.y))
 				var tint := VfxCanvas.contact_color(mark.material, Color("#d4e7e9") if cool else Color("#ffe6b5"))
+				if hkind == "melee":
+					_combat_light.melee_impact(key, hit, String(mark.get("melee_effect", "")), mark.get("pigment", tint), Vector2(contact.x, foot.y), maxf(0.0, foot.y - contact.y))
+				else:
+					_combat_light.impact(key, hit, mark.get("art", {}), Vector2(contact.x, foot.y), maxf(0.0, foot.y - contact.y))
 				var art: Dictionary = mark.get("art", {})
 				var scatter := cut if hkind == "melee" and mark.material in ["blade", "claw"] else incoming
 				VfxCanvas.spawn_impact(self, hit, contact, scatter,
@@ -956,20 +965,35 @@ func _impact_contact(event: Dictionary) -> String:
 	return "%s/%s/%d" % [event.get("source_id", ""), event.get("target_id", ""), int(event.get("release_tick", -1))]
 
 
-func _play_impact(hit: Dictionary, units: Dictionary, damage: Dictionary, art: Dictionary) -> void:
+func _play_impact(hit: Dictionary, units: Dictionary, damage: Dictionary, art: Dictionary, melee_effect := "") -> void:
 	var target: Dictionary = units.get(hit.get("target_id", ""), {})
 	var source: Dictionary = units.get(hit.get("source_id", ""), {})
 	var melee: bool = hit.get("kind", "melee") == "melee"
 	var armored: bool = target.get("class_id") == "tank"
 	var ordinary := ("armor_hit" if armored else "blade_hit") if melee else "arrow_hit"
+	if melee and not melee_effect.is_empty():
+		var src_visual := String(hit.get("source_visual", source.get("visual", "")))
+		match melee_effect:
+			"ember": ordinary = "ember_impact"
+			"venom": ordinary = CharacterFoley.cue(src_visual, "impact_acid")
+			"spectral": ordinary = CharacterFoley.cue(src_visual, "impact_ghost")
+			"splash": ordinary = CharacterFoley.cue(src_visual, "impact_water")
+			"steam": ordinary = CharacterFoley.cue(src_visual, "impact_steam")
+			"gust": ordinary = CharacterFoley.cue(src_visual, "impact_air")
+			"punch": ordinary = CharacterFoley.cue(src_visual, "impact_drum")
+			"bash": ordinary = CharacterFoley.cue(src_visual, "impact_stone")
+			"pinch": ordinary = CharacterFoley.cue(src_visual, "impact_shell")
+			"rake", "pounce": ordinary = CharacterFoley.cue(src_visual, "impact_bone")
+		if ordinary.is_empty():
+			ordinary = "armor_hit" if armored else "blade_hit"
 	var cue := _landing_cue(hit, art.get("sound", ordinary))
-	var db := -23.0 if melee else -24.0
+	var db := -19.5 if melee else -20.5
 	var fraction := float(damage.get("amount", 0.0)) / maxf(1.0, float(target.get("max_hp", 100.0)))
 	var heavy := bool(hit.get("heavy", false)) or bool(damage.get("lethal", false)) or fraction >= (0.055 if target.get("boss", false) else 0.24)
 	if heavy:
-		if cue == ordinary:
+		if cue == ordinary and cue in ["blade_hit", "armor_hit", "arrow_hit"]:
 			cue = "boss_impact" if source.get("boss", false) else "heavy_hit"
-		db = -17.5 if source.get("boss", false) else -19.0
+		db = -15.0 if source.get("boss", false) else -16.5
 	_play_combat_sound(cue, db, target.get("position", hit.get("position", Vector2.INF)))
 
 
@@ -1000,7 +1024,8 @@ func _combat_audio_visible() -> bool:
 func _sound_side(position: Vector2) -> int:
 	if not position.is_finite() or size.x <= 0.0:
 		return 0
-	var screen_x := _board_rect().position.x + position.x * _cell_size().x
+	var visual_pos := _grounded_position(position, position)
+	var screen_x := _board_rect().position.x + visual_pos.x * _cell_size().x
 	var relative := screen_x / size.x
 	if relative < 0.42:
 		return -1
@@ -1033,19 +1058,20 @@ func _play_unit_transition(unit: Dictionary, prior: Dictionary, state: Dictionar
 	_record_landing(_unit_key(unit), release_tick, visual, action)
 	var kind := CharacterFoley.cue(String(unit.get("visual", "")), "attack" if action == "idle" or action.is_empty() else action)
 	if not kind.is_empty():
-		if boss and unit.get("class_id") in ["warrior", "tank"]:
-			_play_combat_sound("boss_windup", -19.0, position)
-		_play_combat_sound(kind, -22.0 if action in ["attack", "attack1", "idle", ""] else -19.0, position)
+		var release_db := -24.0 if action in ["attack", "attack1", "idle", ""] else -21.0
+		if boss:
+			release_db += 1.5
+		_play_combat_sound(kind, release_db, position)
 		return
 	match unit.get("class_id"):
-		"archer": _play_combat_sound("bow_release", -19.0, position)
-		"mage": _play_combat_sound("flame_cast", -20.0, position)
+		"archer": _play_combat_sound("bow_release", -22.5, position)
+		"mage": _play_combat_sound("flame_cast", -22.5, position)
 		"tank", "warrior":
 			if boss:
 				# Melee releases immediately. Accent contact instead of anticipating it.
-				_play_combat_sound("boss_windup", -19.0, position)
+				_play_combat_sound("boss_windup", -19.5, position)
 			else:
-				_play_combat_sound("blade_sweep", -23.0, position)
+				_play_combat_sound("blade_sweep", -24.5, position)
 
 
 func _record_landing(source: String, tick: int, visual: String, action: String) -> void:
@@ -1062,7 +1088,7 @@ func _landing_cue(hit: Dictionary, fallback: String) -> String:
 	return _release_cues.get("%s:%d" % [source, int(hit.get("release_tick", -1))], fallback)
 
 
-func _index_step_surfaces(map_data: Dictionary, region: int) -> void:
+func _index_step_surfaces(map_data: Dictionary, region: int, plan: Dictionary = {}) -> void:
 	var art := ArtConfig.settings(map_data)
 	_step_audio_surface = "step_soil"
 	if art.ground_cover == "frost" or region == 7:
@@ -1070,6 +1096,16 @@ func _index_step_surfaces(map_data: Dictionary, region: int) -> void:
 	elif art.dressing == "marsh" or region == 3:
 		_step_audio_surface = "step_water"
 	_bridge_surfaces.clear()
+	var ferry_data: Dictionary = plan.get("ferry", {})
+	var is_ferry := not ferry_data.is_empty()
+	var plan_bridges: Array = plan.get("bridges", [])
+	if not plan_bridges.is_empty():
+		for bridge: Dictionary in plan_bridges:
+			var uses_wood := ArtLayout.bridge_uses_wood(str(bridge.get("style", "")), is_ferry)
+			var cue := "step_bridge_wood" if uses_wood else "step_stone"
+			for cell: Vector2i in bridge.get("cells", []):
+				_bridge_surfaces[cell] = cue
+		return
 	for bridge in art.bridges:
 		var cue := "step_stone" if bridge.style == "stone" else "step_bridge_wood"
 		for cell in ArtConfig.bridge_cells(bridge):
@@ -1083,7 +1119,7 @@ func _grounded_movement(animation: StringName) -> bool:
 func _play_ground_step(position: Vector2) -> void:
 	if position.is_finite():
 		var cell := Vector2i(position.floor())
-		_play_combat_sound(_bridge_surfaces.get(cell, _step_audio_surface), -28.0, position)
+		_play_combat_sound(_bridge_surfaces.get(cell, _step_audio_surface), -27.5, position)
 
 
 func _add_shake(strength: float) -> void:
@@ -1108,34 +1144,7 @@ func _spawn_death_burst(unit: Dictionary) -> void:
 
 
 func _grounded_position(point: Vector2, fallback: Vector2) -> Vector2:
-	if _water_cells.is_empty():
-		return point
-	var cell := Vector2i(point.floor())
-	if _water_cells.has(cell):
-		# Interpolation can cut across a wet corner between two legal poses.
-		if point != fallback:
-			return fallback
-		# A point on a tile boundary can round into the adjacent water cell.
-		var nearest := point
-		var best := INF
-		for neighbor: Vector2i in [cell + Vector2i.LEFT, cell + Vector2i.RIGHT, cell + Vector2i.UP, cell + Vector2i.DOWN]:
-			if not Rect2i(0, 0, _cols, _rows).has_point(neighbor) or _water_cells.has(neighbor):
-				continue
-			var corner := Vector2(neighbor)
-			var candidate := point.clamp(corner + Vector2.ONE * 0.20, corner + Vector2.ONE * 0.80)
-			var distance := point.distance_squared_to(candidate)
-			if distance < best:
-				nearest = candidate
-				best = distance
-		return nearest
-	var top_left := Vector2(cell)
-	var min_point := top_left + Vector2(
-		0.20 if _water_cells.has(cell + Vector2i.LEFT) else 0.0,
-		0.20 if _water_cells.has(cell + Vector2i.UP) else 0.0)
-	var max_point := top_left + Vector2(
-		0.80 if _water_cells.has(cell + Vector2i.RIGHT) else 1.0,
-		0.80 if _water_cells.has(cell + Vector2i.DOWN) else 1.0)
-	return point.clamp(min_point, max_point)
+	return Grounding.resolve(point, fallback, _cols, _rows, _water_cells, _grounding_plan)
 
 func _process(delta: float) -> void:
 	if snapshot.get("paused", false):
@@ -1173,12 +1182,22 @@ func _process(delta: float) -> void:
 	# Smooth snapshot cadence in the view only. Large teleports and resize snap in _place.
 	var board_origin := _board_rect().position
 	var cell := _cell_size()
+	var alpha := 1.0 - exp(-delta * 24.0)
 	for id in _sprite_targets:
 		if not _sprites.has(id) or id == _dragging_unit_id:continue
 		var sprite: AnimatedSprite2D=_sprites[id]
 		var target: Vector2 = _sprite_targets[id]
-		var next := sprite.position.lerp(target, 1.0 - exp(-delta * 24.0))
-		sprite.position = board_origin + _grounded_position((next - board_origin) / cell, (target - board_origin) / cell) * cell
+		if _board_targets.has(id):
+			# Interpolate in theoretical board space and project ONCE onto the
+			# bridge/shore deck so repeated frames never double-compress positions.
+			var target_board: Vector2 = _board_targets[id]
+			var current_board: Vector2 = _display_board_positions.get(id, target_board)
+			var next_board := current_board.lerp(target_board, alpha)
+			_display_board_positions[id] = next_board
+			sprite.position = board_origin + _grounded_position(next_board, target_board) * cell
+		else:
+			var next := sprite.position.lerp(target, alpha)
+			sprite.position = board_origin + _grounded_position((next - board_origin) / cell, (target - board_origin) / cell) * cell
 		var rec: Vector2 = _recoil.get(id, Vector2.ZERO)
 		var base_off: Vector2 = sprite.get_meta("base_offset", sprite.offset)
 		if not rec.is_zero_approx() and _motion_enabled:
@@ -1317,6 +1336,9 @@ func clear() -> void:
 	_base_layout_key = Vector2.ZERO
 	_base_layout_map = {}
 	_water_cells = {}
+	_grounding_plan = {}
+	_board_targets.clear()
+	_display_board_positions.clear()
 	_lit_area = Rect2()
 	_combat_depth = false
 	_foreground_plan = {}
