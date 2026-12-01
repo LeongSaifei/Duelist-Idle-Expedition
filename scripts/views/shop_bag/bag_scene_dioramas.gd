@@ -119,6 +119,7 @@ class TokonomaAlcoveStage extends Control:
 	var selected_curio_id := ""
 	var can_place_selected := false
 	var resonance_pairs: Array[Vector2i] = []
+	var active_set_names: Array[String] = []
 
 	var _hover_slot := -1
 	var _hover_t := [0.0, 0.0, 0.0]
@@ -339,11 +340,33 @@ class TokonomaAlcoveStage extends Control:
 		draw_rect(Rect2(0.0, 21.0, w, 1.5), Color("120a05", 0.85))
 		var fh: Font = Typography.HEADING
 		var fc: Font = Typography.CAPTION
+		var title_end_x := 12.0
 		if fh != null and not title_text.is_empty():
 			Typography.draw_text(self, fh, Vector2(12.0, 15.5), title_text, 12, Color("f6e8cc"))
+			title_end_x = 12.0 + Typography.text_width(fh, title_text, 12)
+		var count_left_x := w - 12.0
 		if fc != null and not count_text.is_empty():
 			var cw := Typography.text_width(fc, count_text, 11)
-			Typography.draw_text(self, fc, Vector2(w - cw - 12.0, 15.0), count_text, 11, Color("c8b28e"))
+			count_left_x = w - cw - 12.0
+			Typography.draw_text(self, fc, Vector2(count_left_x, 15.0), count_text, 11, Color("c8b28e"))
+		if fc != null and not active_set_names.is_empty():
+			var bx := title_end_x + 10.0
+			for sname: String in active_set_names:
+				var sw := Typography.text_width(fc, sname, 11)
+				var pw := sw + 18.0
+				if bx + pw > count_left_x - 10.0:
+					break
+				var pr := Rect2(bx, 3.0, pw, 16.0)
+				draw_rect(Rect2(pr.position + Vector2(0.0, 1.0), pr.size), Color(0.05, 0.02, 0.01, 0.46))
+				draw_rect(pr, Color("462e14", 0.94))
+				draw_rect(Rect2(pr.position.x + 1.0, pr.position.y, pr.size.x - 2.0, 1.0), Color("f2cf78", 0.72))
+				var dc := Vector2(bx + 7.0, 11.0)
+				draw_colored_polygon(PackedVector2Array([
+					dc + Vector2(0.0, -2.6), dc + Vector2(2.6, 0.0),
+					dc + Vector2(0.0, 2.6), dc + Vector2(-2.6, 0.0),
+				]), Color("f5d27a", 0.94))
+				Typography.draw_text(self, fc, Vector2(bx + 13.0, 14.5), sname, 11, Color("fbe4a2"))
+				bx += pw + 6.0
 
 		# 9. Active Curio Set Golden Silk Resonance Arcs (雅赏套组空中金韵弧线)
 		if not resonance_pairs.is_empty():

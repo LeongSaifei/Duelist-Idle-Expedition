@@ -12,6 +12,7 @@ extends RefCounted
 ## - BagDragGhost：物理拿起随鼠浮影（带高落差投影与微倾阻尼）
 ## - BagRitualFx：全屏轻量仪式粒子与光晕层（沙漏流砂、线香青烟、拆箱木屑、床之间金丝、入囊弧线）
 
+const CopyFormat = preload("res://scripts/contracts/copy_format.gd")
 const MotionGuard = preload("res://scripts/views/shared/motion_guard.gd")
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
 const UIMotion = preload("res://scripts/views/shared/ui_motion.gd")
@@ -54,6 +55,84 @@ static func material_sound_for(slot: Dictionary) -> String:
 	if iid == "hide":
 		return "silk_rustle"
 	return "wood"
+
+
+static func make_curio_tag(text: String, bg: Color, fg: Color, pad_x := 6.0) -> Control:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", UI.make_box(bg, Color.TRANSPARENT, 3, 0, pad_x, 1.0))
+	var l := Label.new()
+	UI.set_copy(l, text)
+	Typography.apply(l, &"caption", 11)
+	l.add_theme_color_override("font_color", fg)
+	p.add_child(l)
+	return p
+
+
+static func append_curio_set_front_strip(target: VBoxContainer, sets: Array[Dictionary], front_label: String) -> void:
+	for entry: Dictionary in sets:
+		var hb := HBoxContainer.new()
+		hb.add_theme_constant_override("separation", 6)
+		hb.alignment = BoxContainer.ALIGNMENT_BEGIN
+		var kl := Label.new()
+		UI.set_copy(kl, front_label)
+		Typography.apply(kl, &"caption", 11)
+		kl.add_theme_color_override("font_color", UI.MUTED)
+		hb.add_child(kl)
+		var active := bool(entry.active)
+		var nl := Label.new()
+		UI.set_copy(nl, String(entry.name))
+		Typography.apply(nl, &"caption", 11)
+		nl.add_theme_color_override("font_color", Color("6e4315") if active else UI.INK)
+		hb.add_child(nl)
+		hb.add_child(make_curio_tag(String(entry.state), Color("e6cfa0") if active else Color("e0d5c2"), Color("5e380d") if active else UI.MUTED, 5.0))
+		target.add_child(hb)
+
+
+static func append_curio_set_back_blocks(target: VBoxContainer, sets: Array[Dictionary], row_label: String, effect_prefix: String) -> void:
+	if sets.is_empty():
+		return
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	var kl := Label.new()
+	UI.set_copy(kl, row_label)
+	kl.custom_minimum_size = Vector2(62, 0)
+	kl.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	Typography.apply(kl, &"caption", 11)
+	kl.add_theme_color_override("font_color", UI.MUTED)
+	row.add_child(kl)
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation", 4)
+	for entry: Dictionary in sets:
+		var active := bool(entry.active)
+		var hdr := HBoxContainer.new()
+		hdr.add_theme_constant_override("separation", 6)
+		var nl := Label.new()
+		UI.set_copy(nl, String(entry.name))
+		Typography.apply(nl, &"body", 12)
+		nl.add_theme_color_override("font_color", Color("6e4315") if active else UI.INK)
+		hdr.add_child(nl)
+		hdr.add_child(make_curio_tag(String(entry.state), Color("e6cfa0") if active else Color("e0d5c2"), Color("5e380d") if active else UI.MUTED, 5.0))
+		col.add_child(hdr)
+		var flow := HFlowContainer.new()
+		flow.add_theme_constant_override("h_separation", 5)
+		flow.add_theme_constant_override("v_separation", 3)
+		for m: Dictionary in entry.members:
+			var disp := bool(m.displayed)
+			var owned := bool(m.owned)
+			var bg := Color("ead8b3", 0.90) if disp else (Color("e3d8c4", 0.65) if owned else Color(0.0, 0.0, 0.0, 0.0))
+			var fg := Color("6e4315") if disp else (UI.INK if owned else Color(UI.MUTED.r, UI.MUTED.g, UI.MUTED.b, 0.78))
+			flow.add_child(make_curio_tag(String(m.name), bg, fg, 5.0 if (disp or owned) else 2.0))
+		col.add_child(flow)
+		var eff := Label.new()
+		UI.set_copy(eff, CopyFormat.meta(effect_prefix, String(entry.text)))
+		eff.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		eff.add_theme_constant_override("line_spacing", 4)
+		Typography.apply(eff, &"caption", 11)
+		eff.add_theme_color_override("font_color", Color("7a4c1d") if active else UI.MUTED)
+		col.add_child(eff)
+	row.add_child(col)
+	target.add_child(row)
 
 
 static func style_parchment_pass(btn: Button) -> void:

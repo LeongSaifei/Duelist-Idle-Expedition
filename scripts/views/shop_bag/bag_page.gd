@@ -1014,6 +1014,7 @@ func _rebuild_grid() -> void:
 			UI.set_copy(empty_lbl, CopyCatalog.BAG["empty_generic"])
 			empty_go.visible = true
 
+	var partner_ids := _selected_curio_partner_ids()
 	for s: Dictionary in _filtered_slots:
 		var skey := String(s.key)
 		var cell := ShopCraftChrome.PaulowniaCubbyCell.new()
@@ -1027,6 +1028,7 @@ func _rebuild_grid() -> void:
 		cell.is_unseen = bool(s.get("unseen", false))
 		cell.is_selected = (skey == selected_key)
 		cell.is_lifted = _dragging and (skey == String(_drag_slot.get("key", "")))
+		cell.is_set_partner = (String(s.get("category", "")) == "curios") and partner_ids.has(String(s.get("id", "")))
 		cell.motion_enabled = motion_enabled
 		var slot_copy := s
 		var was_unseen := bool(s.get("unseen", false))
@@ -1152,6 +1154,8 @@ func _rebuild_detail() -> void:
 			Typography.apply(sl, &"caption", 11)
 			sl.add_theme_color_override("font_color", Color("7a4c1d"))
 			washi_body.add_child(sl)
+	if String(slot.get("category", "")) == "curios":
+		BagDeskChrome.append_curio_set_front_strip(washi_body, _curio_set_entries_for(item_id), GameText.shop_bag_ui("bag_page.curio_set.front_label"))
 
 	# ── Back Face of Flip-Corner Washi Slip (provenance, appraisal value, sets, collection) ──
 	_append_provenance_rows(slot)
@@ -1293,9 +1297,7 @@ func _append_provenance_rows(slot: Dictionary) -> void:
 	_add_ledger_kv(washi_back, GameText.shop_bag_ui("bag_page.append_provenance_rows_5"), val_txt)
 
 	if cat == "curios" or cat == "trinkets":
-		var set_names := _curio_set_hints_for(String(slot.get("id", "")))
-		if not set_names.is_empty():
-			_add_ledger_kv(washi_back, GameText.shop_bag_ui("bag_page.append_provenance_rows_30"), set_names)
+		BagDeskChrome.append_curio_set_back_blocks(washi_back, _curio_set_entries_for(String(slot.get("id", ""))), GameText.shop_bag_ui("bag_page.append_provenance_rows_30"), GameText.shop_bag_ui("bag_page.curio_set.effect_prefix"))
 		if cat == "trinkets":
 			_add_ledger_kv(washi_back, CopyCatalog.BAG["collection_progress_label"], "闲趣小物已藏 %d/%d" % [int(_bag.get("trinket_discovered", 0)), int(_bag.get("trinket_total", 54))])
 		elif int(slot.get("season", -1)) >= 0:
@@ -1571,21 +1573,51 @@ func _weather_pray_preview() -> Dictionary:
 	}
 
 
-func _curio_set_hints_for(curio_id: String) -> String:
+func _selected_curio_partner_ids() -> Dictionary:
+	var out := {}
+	var sel := _find_selected()
+	if sel.is_empty() or String(sel.get("category", "")) != "curios":
+		return out
+	var sid := String(sel.get("id", ""))
+	for sdef: Dictionary in BagShop.CURIO_SETS:
+		var members: Array = sdef.members
+		if members.has(sid):
+			for mid in members:
+				var ms := String(mid)
+				if ms != sid:
+					out[ms] = true
+	return out
+
+
+func _curio_set_entries_for(curio_id: String) -> Array[Dictionary]:
 	var disp_ids: Array = _bag.get("displayed_curios", [])
-	var parts: Array[String] = []
+	var owned_ids := {}
+	for s_raw in _bag.get("slots", []):
+		var sd: Dictionary = s_raw
+		if String(sd.get("category", "")) == "curios" and int(sd.get("qty", 0)) > 0:
+			owned_ids[String(sd.get("id", ""))] = true
+	var out: Array[Dictionary] = []
 	for sdef: Dictionary in BagShop.CURIO_SETS:
 		var members: Array = sdef.members
 		if not members.has(curio_id):
 			continue
 		var matched := 0
+		var m_rows: Array[Dictionary] = []
 		for mid in members:
-			if disp_ids.has(String(mid)):
+			var ms := String(mid)
+			var is_disp := disp_ids.has(ms)
+			if is_disp:
 				matched += 1
+			var idef := BagShop.item_def(ms)
+			m_rows.append({"id": ms, "name": String(idef.get("name", ms)), "displayed": is_disp, "owned": owned_ids.has(ms)})
 		var req := int(sdef.min_count)
-		var state_s := GameText.shop_bag_ui("bag_page.curio_set_hints_for.state_s") if matched >= req else ("%d/%d" % [matched, req])
-		parts.append("【%s】%s（%s）" % [String(sdef.name), String(sdef.text), state_s])
-	return CopyFormat.join_meta(parts)
+		out.append({
+			"id": String(sdef.id), "name": String(sdef.name), "text": String(sdef.text),
+			"matched": matched, "required": req, "active": matched >= req,
+			"state": GameText.shop_bag_ui("bag_page.curio_set_hints_for.state_s") if matched >= req else ("%d/%d" % [matched, req]),
+			"members": m_rows,
+		})
+	return out
 
 
 func _refresh_curio_display_bar() -> void:
@@ -1627,17 +1659,18 @@ func _refresh_curio_display_bar() -> void:
 					_curio_resonance_pairs.append(Vector2i(present_indices[0], present_indices[1]))
 	curio_display_bar.entries = stage_entries
 	curio_display_bar.resonance_pairs = _curio_resonance_pairs.duplicate()
+	var active_set_names: Array[String] = []
+	for aset_raw in _bag.get("curio_active_sets", []):
+		active_set_names.append(String((aset_raw as Dictionary).name))
+	curio_display_bar.active_set_names = active_set_names
 	var cur_sel := _find_selected()
 	curio_display_bar.selected_curio_id = String(cur_sel.get("id", "")) if (not cur_sel.is_empty() and String(cur_sel.get("category", "")) == "curios") else ""
 	curio_display_bar.can_place_selected = (not cur_sel.is_empty()) and String(cur_sel.get("category", "")) == "curios" and not bool(cur_sel.get("displayed", false)) and disp_entries.size() < max_disp
 	curio_display_bar.set_drop_highlight(_dragging and _is_drag_curio())
 	curio_display_bar.apply_desk_env(_desk_env_dict())
 	if curio_bonus_lbl != null:
-		var active_sets: Array = _bag.get("curio_active_sets", [])
 		var summary: Array = _bag.get("curio_bonus_summary", [])
 		var line_parts: Array[String] = []
-		for aset_raw in active_sets:
-			line_parts.append("【%s】" % String((aset_raw as Dictionary).name))
 		for s_txt in summary:
 			line_parts.append(String(s_txt))
 		if line_parts.is_empty():
