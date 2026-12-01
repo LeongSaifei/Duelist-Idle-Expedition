@@ -15,13 +15,26 @@ static func draw_name(ov: Control, foot: Vector2, label_txt: String, asleep := f
 	Typography.draw_text(ov, font, Vector2(pr.position.x + 8.0, pr.position.y + 13.0), label_txt, 11, Color("f7ecd4"))
 
 
-static func draw_speech(ov: Control, foot: Vector2, txt: String, height: float, fade := 1.0, heart := false) -> void:
+static func draw_speech(ov: Control, foot: Vector2, txt: String, height: float, fade := 1.0, heart := false, avoid_rects: Array[Rect2] = []) -> void:
 	var font := Typography.CAPTION
 	var tw := Typography.text_width(font, txt, 11)
 	var bw := tw + 22.0
 	var bh := 24.0
 	var bx := clampf(floorf(foot.x - bw * 0.5), 14.0, maxf(14.0, ov.size.x - bw - 14.0))
 	var by := clampf(floorf(foot.y - height), 44.0, ov.size.y - bh - 16.0)
+	var bubble_r := Rect2(bx, by, bw, bh)
+	for ar in avoid_rects:
+		var padded := ar.grow(4.0)
+		if bubble_r.intersects(padded):
+			var above_y := floorf(padded.position.y - bh - 4.0)
+			if above_y >= 44.0:
+				by = above_y
+				bubble_r = Rect2(bx, by, bw, bh)
+			else:
+				var right_x := floorf(padded.end.x + 6.0)
+				if right_x + bw <= ov.size.x - 14.0:
+					bx = right_x
+					bubble_r = Rect2(bx, by, bw, bh)
 	var paper_c := Color(0.96, 0.93, 0.85, 0.97 * fade)
 	ov.draw_rect(Rect2(bx + 2.0, by + 3.0, bw - 2.0, bh), Color(0.08, 0.05, 0.03, 0.24 * fade))
 	ov.draw_rect(Rect2(bx + 2.0, by, bw - 4.0, bh), paper_c)

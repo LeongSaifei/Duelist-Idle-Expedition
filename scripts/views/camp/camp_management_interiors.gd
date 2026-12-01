@@ -198,6 +198,8 @@ static func _build_main_hall_wood_drawer(host: Control) -> void:
 	expedition_btn.set_meta("ui_custom_feedback", true)
 	CraftButtons.style_expedition_edict(expedition_btn)
 	UI.button_icon(expedition_btn, "map", 16)
+	expedition_btn.pressed.connect(func():
+		host.frontier_expedition_requested.emit(host._frontier_region_index))
 	for tile in host.capacity_grid.get_children():
 		var ic: CanvasItem = tile.get_node_or_null("Body/Icon")
 		if ic != null:
@@ -248,9 +250,9 @@ static func _build_storehouse_interior(host: Control) -> void:
 	host.storehouse_neighbors = VenueNeighbors.new()
 	host.storehouse_neighbors.name = "StorehouseNeighbors"
 	host.storehouse_neighbors.configure_venue("storehouse", [
-		{"x_min": 0.14, "x_max": 0.34, "y": 0.946, "speed": 18.0, "phase": 0.5},
-		{"x_min": 0.42, "x_max": 0.64, "y": 0.952, "speed": 22.0, "phase": 1.9},
-		{"x_min": 0.70, "x_max": 0.88, "y": 0.944, "speed": 17.0, "phase": 3.1},
+		{"x_min": 0.14, "x_max": 0.34, "y": 0.966, "speed": 18.0, "phase": 0.5},
+		{"x_min": 0.42, "x_max": 0.64, "y": 0.972, "speed": 22.0, "phase": 1.9},
+		{"x_min": 0.70, "x_max": 0.88, "y": 0.964, "speed": 17.0, "phase": 3.1},
 	], false, 2.0)
 	host.storehouse_neighbors.npc_interact_requested.connect(func(npc_id: String, verb: String):
 		host.sound_requested.emit("wood")
@@ -554,10 +556,84 @@ static func _build_room_top_bar(host: Control) -> void:
 	left_rail.add_child(host.invite_tea_btn)
 	host.invite_caption = _attach_room_plaque_caption(host.invite_tea_btn, host.motion_enabled)
 
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	host.room_top_bar.add_child(spacer)
+	var left_spacer := Control.new()
+	left_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	host.room_top_bar.add_child(left_spacer)
+
+	# Centered Storehouse material focus & smelter shortcut strip (visible only when a raw material bay is clicked in Storehouse)
+	host.store_focus_bar = PanelContainer.new()
+	host.store_focus_bar.name = "StoreFocusBar"
+	host.store_focus_bar.visible = false
+	host.store_focus_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	host.store_focus_bar.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	host.store_focus_bar.add_theme_stylebox_override("panel", UI.padded_ornament("3b291cf0", "966e46", 10.0, 4.0, "panel", false, "wood_plaque"))
+	var sf_row := HBoxContainer.new()
+	sf_row.name = "Row"
+	sf_row.add_theme_constant_override("separation", 8)
+	host.store_focus_bar.add_child(sf_row)
+	var sf_icon := UI.icon_rect("iron", 16, &"dark_color")
+	sf_icon.name = "Icon"
+	sf_row.add_child(sf_icon)
+	var sf_info := Label.new()
+	sf_info.name = "Info"
+	sf_info.theme_type_variation = "CaptionLabel"
+	sf_info.add_theme_font_size_override("font_size", 11)
+	sf_info.add_theme_color_override("font_color", WOOD_IVORY)
+	sf_row.add_child(sf_info)
+	var sf_sources := Label.new()
+	sf_sources.name = "Sources"
+	sf_sources.theme_type_variation = "CaptionLabel"
+	sf_sources.add_theme_font_size_override("font_size", 11)
+	sf_sources.add_theme_color_override("font_color", Color("d6c19e"))
+	sf_row.add_child(sf_sources)
+	var sf_smelt := Button.new()
+	sf_smelt.name = "SmeltBtn"
+	UI.set_copy(sf_smelt, GameText.camp_ui("camp_storehouse.focus_bar.smelt_cta"))
+	sf_smelt.focus_mode = Control.FOCUS_NONE
+	sf_smelt.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	sf_smelt.set_meta("ui_custom_audio", true)
+	sf_smelt.theme_type_variation = "CaptionLabel"
+	sf_smelt.add_theme_font_size_override("font_size", 11)
+	sf_smelt.add_theme_color_override("font_color", Color("fae294"))
+	sf_smelt.add_theme_color_override("font_hover_color", Color("fff7e0"))
+	sf_smelt.add_theme_stylebox_override("normal", UI.padded_ornament("5c3a21e8", "c99448", 8.0, 2.0, "panel", false, "wood_plaque"))
+	sf_smelt.add_theme_stylebox_override("hover", UI.padded_ornament("754b2af5", "f0c869", 8.0, 2.0, "panel", false, "wood_plaque"))
+	sf_smelt.add_theme_stylebox_override("pressed", UI.padded_ornament("422917f5", "b08354", 8.0, 2.0, "panel", false, "wood_plaque"))
+	sf_smelt.pressed.connect(func():
+		host.sound_requested.emit("wood")
+		var mat_id := String(host._focused_smelt_mat)
+		if not mat_id.is_empty():
+			host.forge_smelt_requested.emit(mat_id))
+	sf_row.add_child(sf_smelt)
+	var sf_close := Button.new()
+	sf_close.name = "CloseBtn"
+	UI.set_copy(sf_close, "×")
+	sf_close.flat = true
+	sf_close.focus_mode = Control.FOCUS_NONE
+	sf_close.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	sf_close.set_meta("ui_custom_audio", true)
+	sf_close.add_theme_color_override("font_color", Color("c4b293"))
+	sf_close.add_theme_color_override("font_hover_color", WOOD_IVORY)
+	sf_close.pressed.connect(func():
+		host.sound_requested.emit("paper")
+		host._focused_smelt_mat = ""
+		CampManagementPresenter.refresh_store_focus_bar(host, ""))
+	sf_row.add_child(sf_close)
+	host.room_top_bar.add_child(host.store_focus_bar)
+
+	# Centered Teahouse candidate filter strip (All / New Material / Missing Job)
+	host.teahouse_filter_bar = HBoxContainer.new()
+	host.teahouse_filter_bar.name = "TeahouseFilterBar"
+	host.teahouse_filter_bar.visible = false
+	host.teahouse_filter_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	host.teahouse_filter_bar.add_theme_constant_override("separation", 6)
+	host.room_top_bar.add_child(host.teahouse_filter_bar)
+
+	var right_spacer := Control.new()
+	right_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	host.room_top_bar.add_child(right_spacer)
 
 	host.room_switcher = _add_room_rail(host.room_top_bar, "RoomSwitcher")
 	for spec in [
@@ -627,6 +703,11 @@ static func _build_preview_bar(host: Control) -> void:
 		var next_bp: Variant = host.art != null and not bool(host.art.blueprint_active)
 		host._set_hall_preview(next_bp))
 	host.preview_bar.add_child(host.preview_next_btn)
+	host.hall_tier_bar = HBoxContainer.new()
+	host.hall_tier_bar.name = "HallTierBar"
+	host.hall_tier_bar.add_theme_constant_override("separation", 5)
+	host.hall_tier_bar.visible = false
+	host.add_child(host.hall_tier_bar)
 	host._sync_preview_pills()
 
 

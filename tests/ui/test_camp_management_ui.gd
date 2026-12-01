@@ -575,6 +575,35 @@ func run() -> void:
    if lr2.intersects(tr2):
     open_clear=false
  check(open_clear,"Tea House drawer-open foot labels clear both low tea tables and the right lacquer dossier")
+ # 17) Camp UI Overhaul checks (Modules A~F): Storehouse focus bar & hourly ledger, Teahouse filter & dossier dedup, Tea Veranda top-beam wing tabs & Tea Spirit, Veranda hub chips & avoid_rects, Main Hall 5-tier milestone bar
+ var ov_model:=Model.new()
+ ov_model.state.camp=14;ov_model.state.unlocked=2;ov_model.state.gold=12000;ov_model.state.wood=4000;ov_model.state.materials.iron=240;ov_model.state.metals=3
+ game.render(ov_model.snapshot());page.open_drawer("",true);await settle()
+ check(page.courtyard_neighbors!=null and page.courtyard_neighbors.bubble_avoid_rects.size()>=5,"Courtyard neighbors register all visible building plaques in bubble_avoid_rects")
+ check(page.veranda_hub_chips!=null and page.veranda_hub_chips.get_child_count()>=1,"Courtyard veranda mounts compact clickable hub status chips when actionable events exist")
+ page.open_drawer("store",true);await settle()
+ page._on_shelf_selected("iron");await settle()
+ check(page.store_focus_bar!=null and page.store_focus_bar.visible and String(page.store_focus_bar.get_node("Row/Info").text).contains("铁锭"),"clicking a stocked material bay opens top-beam StoreFocusBar with stock, hourly rate & smelter CTA")
+ var smelt_seen:=[""]
+ page.forge_smelt_requested.connect(func(mid: String): smelt_seen[0]=mid)
+ page.store_focus_bar.get_node("Row/SmeltBtn").pressed.emit();await process_frame
+ check(smelt_seen[0]=="iron","clicking 去熔炉 inside StoreFocusBar emits forge_smelt_requested with the focused material")
+ page.open_drawer("visitors",true);await settle()
+ check(page.teahouse_filter_bar!=null and page.teahouse_filter_bar.visible and page.teahouse_filter_bar.get_child_count()==3,"Tea House exposes 3-state top-beam filter slips (全部 / 新产 / 缺编)")
+ var first_v_id:=String(page.teahouse_stage.candidates[0].id)
+ page.select_candidate(first_v_id,false);await settle()
+ var same_name_job: bool=page.recruit_dossier._name_label.text==page.recruit_dossier._role_label.text
+ check((not same_name_job) or (not page.recruit_dossier._role_label.visible),"Tea House dossier hides duplicate role subtitle when hero name matches job title")
+ page.open_drawer("neighbors",true);await settle()
+ var nstage=page.neighbors_panel.stage
+ check(nstage.wing_tab_rect(0).has_area() and nstage.wing_tab_rect(1).has_area() and nstage.wing_tab_rect(2).has_area(),"Tea Veranda exposes 3 clickable top-beam wing navigation tabs")
+ var tab1_click:=InputEventMouseButton.new();tab1_click.button_index=MOUSE_BUTTON_LEFT;tab1_click.pressed=true;tab1_click.position=nstage.wing_tab_rect(1).get_center()
+ nstage._gui_input(tab1_click);await settle()
+ check(int(nstage.current_wing)==1,"clicking 2nd top-beam wing tab switches Tea Veranda directly to 花庭别苑")
+ page.open_drawer("expansion",true);await settle()
+ check(page.hall_tier_bar!=null and page.hall_tier_bar.visible and page.hall_tier_bar.get_child_count()==5,"Main Hall displays the 5-tier architectural evolution milestone scale")
+ page.hall_tier_bar.get_node("HallTier_3").pressed.emit();await settle()
+ check(page.art.blueprint_active and int(page.art.preview_level)==21,"clicking next unlocked milestone tier previews that exact tier blueprint")
  game.free();await process_frame
  print("CAMP_MANAGEMENT_UI: %d checks, %d failures (%s)"%[checks,failures,"native" if native else "headless"])
  quit(1 if failures else 0)
