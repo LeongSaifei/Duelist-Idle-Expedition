@@ -1,9 +1,9 @@
 {
-	"wood": "扩建[[term:CAMPFIRE_NAME]]、[[term:VERBS/enhance]][[term:EQUIPMENT_NAME]]与[[term:FORGE_STATIONS/smelt]][[term:VERBS/smelt]]；多余可在[[term:PAGE_NAMES/shop]]出售。",
-	"iron": "[[term:JOBS/knight]]专属，用于[[term:VERBS/enhance]]、扩建[[term:CAMPFIRE_NAME]]与[[term:VERBS/inscribe]][[term:FORGE_STATIONS/inscriptions]]。",
-	"hide": "[[term:JOBS/rogue]]专属材料，用于[[term:JOBS/rogue]][[term:VERBS/enhance]]和调配[[term:OILS/windbalm]]。",
-	"dust": "[[term:JOBS/mage]]专属材料，用于[[term:VERBS/enhance]][[term:JOBS/mage]][[term:EQUIPMENT_NAME]]、[[term:VERBS/inscribe]][[term:INSCRIPTIONS/farshot]]和[[term:INSCRIPTIONS/ember]]。",
-	"ash": "[[term:JOBS/cleric]]专属材料，用于[[term:JOBS/cleric]][[term:VERBS/enhance]]、[[term:VERBS/inscribe]][[term:INSCRIPTIONS/poise]]或[[term:INSCRIPTIONS/vow]]和[[term:VERBS/brew]][[term:OILS/vermilion]]。",
-	"amber": "[[term:JOBS/warden]]专属材料，用于[[term:JOBS/warden]][[term:VERBS/enhance]]、[[term:VERBS/inscribe]][[term:INSCRIPTIONS/ironwall]]或[[term:INSCRIPTIONS/vow]]和[[term:VERBS/brew]][[term:OILS/ironwax]]。",
-	"metal": "稀有材料，由星台每 %s自动凝结或首通区域决斗获得，用于[[term:VERBS/breakthrough]]、重选[[term:VERBS/spec]]和[[term:VERBS/awaken]]，不能买卖。"
+  "wood": "扩建[[term:CAMPFIRE_NAME]]、[[term:VERBS/enhance]][[term:EQUIPMENT_NAME]]与[[term:FORGE_STATIONS/smelt]][[term:VERBS/smelt]]；多余可在[[term:PAGE_NAMES/shop]]出售。",
+  "iron": "[[term:JOBS/knight]]专属，用于[[term:VERBS/enhance]]、扩建[[term:CAMPFIRE_NAME]]与[[term:VERBS/inscribe]][[term:FORGE_STATIONS/inscriptions]]。",
+  "hide": "[[term:JOBS/rogue]]专属材料，用于[[term:JOBS/rogue]][[term:VERBS/enhance]]和调配[[term:OILS/windbalm]]。",
+  "dust": "[[term:JOBS/mage]]专属材料，用于[[term:VERBS/enhance]][[term:JOBS/mage]][[term:EQUIPMENT_NAME]]、[[term:VERBS/inscribe]][[term:INSCRIPTIONS/farshot]]和[[term:INSCRIPTIONS/ember]]。",
+  "ash": "[[term:JOBS/cleric]]专属材料，用于[[term:JOBS/cleric]][[term:VERBS/enhance]]、[[term:VERBS/inscribe]][[term:INSCRIPTIONS/poise]]或[[term:INSCRIPTIONS/vow]]和[[term:VERBS/brew]][[term:OILS/vermilion]]。",
+  "amber": "[[term:JOBS/warden]]专属材料，用于[[term:JOBS/warden]][[term:VERBS/enhance]]、[[term:VERBS/inscribe]][[term:INSCRIPTIONS/ironwall]]或[[term:INSCRIPTIONS/vow]]和[[term:VERBS/brew]][[term:OILS/ironwax]]。",
+  "metal": "稀有材料，由星台每 %s自动凝结或首通区域决斗获得，用于[[term:VERBS/breakthrough]]、重选[[term:VERBS/spec]]和[[term:VERBS/awaken]]，不能买卖。"
 }

@@ -1,11 +1,11 @@
 {
-	"Root/ContentMargin/Body/Status/Header/Heading": {
-		"text": "[[term:SETTLEMENT_NAME]]休整"
-	},
-	"Root/ContentMargin/Body/Timing/Readout/ProgressLabel": {
-		"text": "16秒"
-	},
-	"Root/ContentMargin/Body/Balances/StockLabel": {
-		"text": "库存"
-	}
+  "Root/ContentMargin/Body/Status/Header/Heading": {
+    "text": "[[term:SETTLEMENT_NAME]]休整"
+  },
+  "Root/ContentMargin/Body/Timing/Readout/ProgressLabel": {
+    "text": "16秒"
+  },
+  "Root/ContentMargin/Body/Balances/StockLabel": {
+    "text": "库存"
+  }
 }

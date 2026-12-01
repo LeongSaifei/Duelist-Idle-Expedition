@@ -1,147 +1,171 @@
 {
-	"schema_version": 1,
-	"id": "stage_demo_002",
-	"name": "第二关",
-	"description": "策略样例②：双向支援。玩家只能在棋盘正中四列部署，敌兵同时从最左与最右两侧等量出现，必须同时守住两条接触线；两侧压力对称，布阵偏一侧会让另一侧直接压进中线。地图 12x7，max_units=4，超时 75 秒，最后一波在 32.6 秒登场。",
-	"map": {
-		"width": 12,
-		"height": 7,
-		"deployment": [
-			"000011110000",
-			"000011110000",
-			"000011110000",
-			"000011110000",
-			"000011110000",
-			"000011110000",
-			"000011110000"
-		]
-	},
-	"rules": {
-		"max_units": 4,
-		"timeout": 75,
-		"revives": 1,
-		"revive_delay": 4,
-		"default_seed": 20261019
-	},
-	"enemy_templates": {
-		"raider": {
-			"class_id": "warrior",
-			"stats": {
-				"hp": 50,
-				"damage": 7,
-				"attack_interval": 1.5,
-				"range": 0.15,
-				"windup": 0,
-				"backswing": 0.15,
-				"move_speed": 1.4,
-				"radius": 0.3,
-				"projectile_speed": 0,
-				"aoe_radius": 0
-			}
-		},
-		"skirmisher": {
-			"class_id": "archer",
-			"stats": {
-				"hp": 40,
-				"damage": 8,
-				"attack_interval": 1.5,
-				"range": 3.0,
-				"windup": 0.2,
-				"backswing": 0.15,
-				"move_speed": 1.2,
-				"radius": 0.3,
-				"projectile_speed": 6.0,
-				"aoe_radius": 0
-			}
-		},
-		"brute": {
-			"class_id": "warrior",
-			"stats": {
-				"hp": 120,
-				"damage": 12,
-				"attack_interval": 1.8,
-				"range": 0.15,
-				"windup": 0,
-				"backswing": 0.2,
-				"move_speed": 1.0,
-				"radius": 0.4,
-				"projectile_speed": 0,
-				"aoe_radius": 0
-			}
-		}
-	},
-	"spawns": [
-		{
-			"id": "west_raiders",
-			"time": 1.0,
-			"template_id": "raider",
-			"cell": [0, 2],
-			"count": 3,
-			"interval": 0.8,
-			"wave": "west_1"
-		},
-		{
-			"id": "east_raiders",
-			"time": 1.0,
-			"template_id": "raider",
-			"cell": [11, 2],
-			"count": 3,
-			"interval": 0.8,
-			"wave": "east_1"
-		},
-		{
-			"id": "west_skirmishers",
-			"time": 10.0,
-			"template_id": "skirmisher",
-			"cell": [0, 0],
-			"count": 2,
-			"interval": 1.2,
-			"wave": "west_2"
-		},
-		{
-			"id": "east_skirmishers",
-			"time": 10.0,
-			"template_id": "skirmisher",
-			"cell": [11, 0],
-			"count": 2,
-			"interval": 1.2,
-			"wave": "east_2"
-		},
-		{
-			"id": "west_brutes",
-			"time": 20.0,
-			"template_id": "brute",
-			"cell": [0, 6],
-			"count": 2,
-			"interval": 1.5,
-			"wave": "west_3"
-		},
-		{
-			"id": "east_brutes",
-			"time": 20.0,
-			"template_id": "brute",
-			"cell": [11, 6],
-			"count": 2,
-			"interval": 1.5,
-			"wave": "east_3"
-		},
-		{
-			"id": "west_final",
-			"time": 32.0,
-			"template_id": "raider",
-			"cell": [0, 4],
-			"count": 2,
-			"interval": 0.6,
-			"wave": "west_4"
-		},
-		{
-			"id": "east_final",
-			"time": 32.0,
-			"template_id": "raider",
-			"cell": [11, 4],
-			"count": 2,
-			"interval": 0.6,
-			"wave": "east_4"
-		}
-	]
+  "schema_version": 1,
+  "id": "stage_demo_002",
+  "name": "第二关",
+  "description": "策略样例②：双向支援。玩家只能在棋盘正中四列部署，敌兵同时从最左与最右两侧等量出现，必须同时守住两条接触线；两侧压力对称，布阵偏一侧会让另一侧直接压进中线。地图 12x7，max_units=4，超时 75 秒，最后一波在 32.6 秒登场。",
+  "map": {
+    "width": 12,
+    "height": 7,
+    "deployment": [
+      "000011110000",
+      "000011110000",
+      "000011110000",
+      "000011110000",
+      "000011110000",
+      "000011110000",
+      "000011110000"
+    ]
+  },
+  "rules": {
+    "max_units": 4,
+    "timeout": 75,
+    "revives": 1,
+    "revive_delay": 4,
+    "default_seed": 20261019
+  },
+  "enemy_templates": {
+    "raider": {
+      "class_id": "warrior",
+      "stats": {
+        "hp": 50,
+        "damage": 7,
+        "attack_interval": 1.5,
+        "range": 0.15,
+        "windup": 0,
+        "backswing": 0.15,
+        "move_speed": 1.4,
+        "radius": 0.3,
+        "projectile_speed": 0,
+        "aoe_radius": 0
+      }
+    },
+    "skirmisher": {
+      "class_id": "archer",
+      "stats": {
+        "hp": 40,
+        "damage": 8,
+        "attack_interval": 1.5,
+        "range": 3.0,
+        "windup": 0.2,
+        "backswing": 0.15,
+        "move_speed": 1.2,
+        "radius": 0.3,
+        "projectile_speed": 6.0,
+        "aoe_radius": 0
+      }
+    },
+    "brute": {
+      "class_id": "warrior",
+      "stats": {
+        "hp": 120,
+        "damage": 12,
+        "attack_interval": 1.8,
+        "range": 0.15,
+        "windup": 0,
+        "backswing": 0.2,
+        "move_speed": 1.0,
+        "radius": 0.4,
+        "projectile_speed": 0,
+        "aoe_radius": 0
+      }
+    }
+  },
+  "spawns": [
+    {
+      "id": "west_raiders",
+      "time": 1.0,
+      "template_id": "raider",
+      "cell": [
+        0,
+        2
+      ],
+      "count": 3,
+      "interval": 0.8,
+      "wave": "west_1"
+    },
+    {
+      "id": "east_raiders",
+      "time": 1.0,
+      "template_id": "raider",
+      "cell": [
+        11,
+        2
+      ],
+      "count": 3,
+      "interval": 0.8,
+      "wave": "east_1"
+    },
+    {
+      "id": "west_skirmishers",
+      "time": 10.0,
+      "template_id": "skirmisher",
+      "cell": [
+        0,
+        0
+      ],
+      "count": 2,
+      "interval": 1.2,
+      "wave": "west_2"
+    },
+    {
+      "id": "east_skirmishers",
+      "time": 10.0,
+      "template_id": "skirmisher",
+      "cell": [
+        11,
+        0
+      ],
+      "count": 2,
+      "interval": 1.2,
+      "wave": "east_2"
+    },
+    {
+      "id": "west_brutes",
+      "time": 20.0,
+      "template_id": "brute",
+      "cell": [
+        0,
+        6
+      ],
+      "count": 2,
+      "interval": 1.5,
+      "wave": "west_3"
+    },
+    {
+      "id": "east_brutes",
+      "time": 20.0,
+      "template_id": "brute",
+      "cell": [
+        11,
+        6
+      ],
+      "count": 2,
+      "interval": 1.5,
+      "wave": "east_3"
+    },
+    {
+      "id": "west_final",
+      "time": 32.0,
+      "template_id": "raider",
+      "cell": [
+        0,
+        4
+      ],
+      "count": 2,
+      "interval": 0.6,
+      "wave": "west_4"
+    },
+    {
+      "id": "east_final",
+      "time": 32.0,
+      "template_id": "raider",
+      "cell": [
+        11,
+        4
+      ],
+      "count": 2,
+      "interval": 0.6,
+      "wave": "east_4"
+    }
+  ]
 }

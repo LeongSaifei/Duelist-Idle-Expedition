@@ -1,31 +1,31 @@
 {
-	"shop_page.station_meta": {
-		"daily": {
-			"tab": "[[term:SHOP_STATIONS/daily]]",
-			"title": "每日[[term:SHOP_STATIONS/daily]]",
-			"sub": "每日换新 折价补货"
-		},
-		"staples": {
-			"tab": "[[term:SHOP_STATIONS/staples]]",
-			"title": "常备[[term:SHOP_STATIONS/staples]]",
-			"sub": "补给与邻里礼盒"
-		},
-		"sell": {
-			"tab": "[[term:SHOP_STATIONS/sell]]",
-			"title": "物品[[term:SHOP_STATIONS/sell]]",
-			"sub": "珍玩与多余物资换金"
-		},
-		"caravan": {
-			"tab": "[[term:SHOP_STATIONS/caravan]]",
-			"title": "[[term:SHOP_STATIONS/caravan]][[term:SHOP_STATIONS/daily]]",
-			"sub": "今日限量 3 笔"
-		}
-	},
-	"shop_craft_chrome.glyphs": [
-		"商",
-		"铺",
-		"每",
-		"日",
-		"惠"
-	]
+  "shop_page.station_meta": {
+    "daily": {
+      "tab": "[[term:SHOP_STATIONS/daily]]",
+      "title": "每日[[term:SHOP_STATIONS/daily]]",
+      "sub": "每日换新 折价补货"
+    },
+    "staples": {
+      "tab": "[[term:SHOP_STATIONS/staples]]",
+      "title": "常备[[term:SHOP_STATIONS/staples]]",
+      "sub": "补给与邻里礼盒"
+    },
+    "sell": {
+      "tab": "[[term:SHOP_STATIONS/sell]]",
+      "title": "物品[[term:SHOP_STATIONS/sell]]",
+      "sub": "珍玩与多余物资换金"
+    },
+    "caravan": {
+      "tab": "[[term:SHOP_STATIONS/caravan]]",
+      "title": "[[term:SHOP_STATIONS/caravan]][[term:SHOP_STATIONS/daily]]",
+      "sub": "今日限量 3 笔"
+    }
+  },
+  "shop_craft_chrome.glyphs": [
+    "商",
+    "铺",
+    "每",
+    "日",
+    "惠"
+  ]
 }

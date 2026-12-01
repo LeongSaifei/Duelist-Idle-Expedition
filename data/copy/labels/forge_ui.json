@@ -1,24 +1,24 @@
 {
-	"forge_page.station_meta": {
-		"smelt": {
-			"tag": "[[term:FORGE_STATIONS/smelt]]",
-			"title": "材料[[term:FORGE_STATIONS/smelt]]",
-			"sub": "可在六种材料间[[term:VERBS/smelt]]"
-		},
-		"inscriptions": {
-			"tag": "[[term:FORGE_STATIONS/inscriptions]]",
-			"title": "[[term:FORGE_STATIONS/inscriptions]]",
-			"sub": "[[term:VERBS/inscribe]]、装备与[[term:VERBS/refine]]"
-		},
-		"doctrines": {
-			"tag": "[[term:FORGE_STATIONS/doctrines]]",
-			"title": "工坊[[term:FORGE_STATIONS/doctrines]]",
-			"sub": "全队永久加成"
-		},
-		"oils": {
-			"tag": "[[term:FORGE_STATIONS/oils]]",
-			"title": "战备[[term:FORGE_STATIONS/oils]]",
-			"sub": "[[term:VERBS/deploy]]增益 胜场计次"
-		}
-	}
+  "forge_page.station_meta": {
+    "smelt": {
+      "tag": "[[term:FORGE_STATIONS/smelt]]",
+      "title": "材料[[term:FORGE_STATIONS/smelt]]",
+      "sub": "可在六种材料间[[term:VERBS/smelt]]"
+    },
+    "inscriptions": {
+      "tag": "[[term:FORGE_STATIONS/inscriptions]]",
+      "title": "[[term:FORGE_STATIONS/inscriptions]]",
+      "sub": "[[term:VERBS/inscribe]]、装备与[[term:VERBS/refine]]"
+    },
+    "doctrines": {
+      "tag": "[[term:FORGE_STATIONS/doctrines]]",
+      "title": "工坊[[term:FORGE_STATIONS/doctrines]]",
+      "sub": "全队永久加成"
+    },
+    "oils": {
+      "tag": "[[term:FORGE_STATIONS/oils]]",
+      "title": "战备[[term:FORGE_STATIONS/oils]]",
+      "sub": "[[term:VERBS/deploy]]增益 胜场计次"
+    }
+  }
 }

@@ -1,6 +1,6 @@
 {
-	"calendar_preview_title": "天气预览 %s",
-	"teru_sunny_tip": "晴天娃娃 明日祈晴（点击切祈雨）",
-	"teru_rainy_tip": "晴天娃娃 明日祈雨（点击收起）",
-	"teru_idle_tip": "晴天娃娃 点击祈晴（免费）"
+  "calendar_preview_title": "天气预览 %s",
+  "teru_sunny_tip": "晴天娃娃 明日祈晴（点击切祈雨）",
+  "teru_rainy_tip": "晴天娃娃 明日祈雨（点击收起）",
+  "teru_idle_tip": "晴天娃娃 点击祈晴（免费）"
 }

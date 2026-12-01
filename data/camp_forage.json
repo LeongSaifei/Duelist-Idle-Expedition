@@ -1,483 +1,690 @@
 {
-	"daily_limits": {
-		"chop_bountiful": 12,
-		"fish_bountiful": 12,
-		"leaf_bountiful": 6,
-		"chop_cooldown_ms": 420,
-		"combo_every": 4
-	},
-	"wood_finds": [
-		{
-			"id": "sakura_twig",
-			"name": "落樱细枝",
-			"seasons": [0],
-			"trees": ["cherry"],
-			"rarity": "uncommon",
-			"color": "f7c4d2",
-			"note": "春风摇落的淡粉樱枝，带着微甜花气"
-		},
-		{
-			"id": "spring_shoot",
-			"name": "嫩春竹笋",
-			"seasons": [0, 1],
-			"trees": ["bamboo"],
-			"rarity": "uncommon",
-			"color": "9bc97b",
-			"note": "雨后竹林探头的嫩笋，清脆回甘"
-		},
-		{
-			"id": "green_plum",
-			"name": "青涩梅果",
-			"seasons": [1],
-			"trees": ["cherry", "maple"],
-			"rarity": "uncommon",
-			"color": "7fb568",
-			"note": "夏日枝头藏着的青梅，泡茶最宜解暑"
-		},
-		{
-			"id": "ginkgo_nut",
-			"name": "金秋银杏",
-			"seasons": [2],
-			"trees": ["ginkgo", "maple"],
-			"rarity": "uncommon",
-			"color": "e8bf54",
-			"note": "金叶间坠落的圆润白果，烤来满院飘香"
-		},
-		{
-			"id": "frost_pinecone",
-			"name": "霜雪松果",
-			"seasons": [3],
-			"trees": ["maple", "ginkgo", "cherry"],
-			"rarity": "rare",
-			"color": "b8d4e8",
-			"note": "冬日枝桠凝着薄霜的松果，丢进炉火噼啪作响"
-		}
-	],
-	"fish_pool": [
-		{
-			"id": "crucian_carp",
-			"name": "溪鲫",
-			"rarity": "common",
-			"shape": "carp",
-			"weight": 26,
-			"gold_mult": 1.0,
-			"weather": [],
-			"time": [],
-			"seasons": [0, 1, 2, 3],
-			"likes": "merchant",
-			"color": "b8c4c8",
-			"accent": "e0eaed",
-			"note": "石潭里最常见的小鲫鱼，银鳞映着天光"
-		},
-		{
-			"id": "river_shrimp",
-			"name": "青壳溪虾",
-			"rarity": "common",
-			"shape": "shrimp",
-			"weight": 22,
-			"gold_mult": 0.9,
-			"weather": [],
-			"time": ["day", "dusk"],
-			"seasons": [0, 1, 2],
-			"likes": "merchant",
-			"color": "84b8a6",
-			"accent": "c4e6d8",
-			"note": "爱躲在青石缝里的透明小虾，蹦跶得欢"
-		},
-		{
-			"id": "sweetfish",
-			"name": "清溪香鱼",
-			"rarity": "common",
-			"shape": "carp",
-			"weight": 20,
-			"gold_mult": 1.15,
-			"weather": ["clear"],
-			"time": ["day"],
-			"seasons": [1, 2],
-			"likes": "merchant",
-			"color": "a6c998",
-			"accent": "e3f0c8",
-			"note": "清澈流水才有的香鱼，橘猫闻见会立刻跑来"
-		},
-		{
-			"id": "medaka",
-			"name": "稻田青鳉",
-			"rarity": "common",
-			"shape": "carp",
-			"weight": 20,
-			"gold_mult": 0.95,
-			"weather": ["clear"],
-			"time": ["day"],
-			"seasons": [0, 1],
-			"likes": "grace",
-			"color": "d9b46c",
-			"accent": "f7e2a4",
-			"note": "一寸来长的金背小青鳉，日光下像游动的光点"
-		},
-		{
-			"id": "white_minnow",
-			"name": "银线白条",
-			"rarity": "common",
-			"shape": "long",
-			"weight": 22,
-			"gold_mult": 0.85,
-			"weather": [],
-			"time": ["day", "dusk"],
-			"seasons": [0, 1, 2, 3],
-			"likes": "craft",
-			"color": "c9d5db",
-			"accent": "eef5f8",
-			"note": "喜欢成群贴着水面掠过的细长银色小鱼"
-		},
-		{
-			"id": "stone_goby",
-			"name": "青石小斑",
-			"rarity": "common",
-			"shape": "carp",
-			"weight": 19,
-			"gold_mult": 1.05,
-			"weather": [],
-			"time": [],
-			"seasons": [0, 1, 2, 3],
-			"likes": "craft",
-			"color": "8c8675",
-			"accent": "c2ba9f",
-			"note": "趴在石阶苔藓间打盹的圆肚小鱼，性子极稳"
-		},
-		{
-			"id": "shallow_clam",
-			"name": "浅滩河蚬",
-			"rarity": "common",
-			"shape": "shell",
-			"weight": 18,
-			"gold_mult": 0.95,
-			"weather": ["clear", "rain"],
-			"time": [],
-			"seasons": [0, 1, 2, 3],
-			"likes": "merchant",
-			"color": "9e8c72",
-			"accent": "d6c6a8",
-			"note": "藏在溪底细沙里的小河蚬，煮一碗味噌汤鲜掉眉毛"
-		},
-		{
-			"id": "loach",
-			"name": "润雨泥鳅",
-			"rarity": "uncommon",
-			"shape": "long",
-			"weight": 15,
-			"gold_mult": 1.45,
-			"weather": ["rain", "fog"],
-			"time": [],
-			"seasons": [0, 1, 2],
-			"likes": "craft",
-			"color": "8c7a62",
-			"accent": "c7b293",
-			"note": "雨前雨后最活跃，滑溜溜地钻出石泥"
-		},
-		{
-			"id": "cherry_trout",
-			"name": "落樱小鳟",
-			"rarity": "uncommon",
-			"shape": "carp",
-			"weight": 16,
-			"gold_mult": 1.6,
-			"weather": [],
-			"time": ["day", "dusk"],
-			"seasons": [0],
-			"likes": "grace",
-			"color": "e89cb0",
-			"accent": "fce1e8",
-			"note": "春日花见时节顺水游来的粉腹小鳟鱼"
-		},
-		{
-			"id": "autumn_dace",
-			"name": "枫影雅罗",
-			"rarity": "uncommon",
-			"shape": "carp",
-			"weight": 16,
-			"gold_mult": 1.6,
-			"weather": [],
-			"time": ["day", "dusk"],
-			"seasons": [2],
-			"likes": "grace",
-			"color": "d97b42",
-			"accent": "f5ba7f",
-			"note": "红叶映水时才会咬钩的橘鳍溪鱼"
-		},
-		{
-			"id": "mist_catfish",
-			"name": "雾泽小鲶",
-			"rarity": "uncommon",
-			"shape": "long",
-			"weight": 14,
-			"gold_mult": 1.7,
-			"weather": ["fog", "rain"],
-			"time": ["dusk", "night"],
-			"seasons": [0, 1, 2, 3],
-			"likes": "craft",
-			"color": "6f7d8c",
-			"accent": "a6b5c4",
-			"note": "雾气沉水时晃动长须游到岸边的憨厚小鲶"
-		},
-		{
-			"id": "winter_smelt",
-			"name": "冰下公鱼",
-			"rarity": "uncommon",
-			"shape": "long",
-			"weight": 18,
-			"gold_mult": 1.65,
-			"weather": ["snow", "clear"],
-			"time": [],
-			"seasons": [3],
-			"likes": "merchant",
-			"color": "cce3f2",
-			"accent": "f2f9ff",
-			"note": "凿开薄冰方能钓起的半透明银色小鱼"
-		},
-		{
-			"id": "rain_frog",
-			"name": "翠雨蛙",
-			"rarity": "uncommon",
-			"shape": "frog",
-			"weight": 13,
-			"gold_mult": 1.5,
-			"weather": ["rain", "storm"],
-			"time": [],
-			"seasons": [0, 1],
-			"likes": "grace",
-			"color": "6eb569",
-			"accent": "b7e6a3",
-			"note": "挂在钓线末端呱了一声跳回荷石的绿蛙，留下一枚润石"
-		},
-		{
-			"id": "breeze_killifish",
-			"name": "晴风花鳉",
-			"rarity": "uncommon",
-			"shape": "carp",
-			"weight": 15,
-			"gold_mult": 1.55,
-			"weather": ["clear"],
-			"time": ["day"],
-			"seasons": [0, 1],
-			"likes": "grace",
-			"color": "ebae73",
-			"accent": "fff0c4",
-			"note": "尾鳍像折扇般轻盈展开的观赏花鳉，颇受茶客喜爱"
-		},
-		{
-			"id": "frost_crab",
-			"name": "秋霜溪蟹",
-			"rarity": "uncommon",
-			"shape": "shrimp",
-			"weight": 14,
-			"gold_mult": 1.8,
-			"weather": [],
-			"time": ["dusk", "night"],
-			"seasons": [2, 3],
-			"likes": "merchant",
-			"color": "b55d41",
-			"accent": "e8a27c",
-			"note": "霜降后蟹膏正肥的小溪蟹，夹着钓饵不肯松爪"
-		},
-		{
-			"id": "kohaku_koi",
-			"name": "红白锦鲤",
-			"rarity": "rare",
-			"shape": "koi",
-			"weight": 9,
-			"gold_mult": 2.6,
-			"weather": ["rain", "clear"],
-			"time": ["day", "dusk"],
-			"seasons": [0, 1, 2],
-			"likes": "merchant",
-			"color": "e8523e",
-			"accent": "faf5eb",
-			"note": "绯红缀雪的庭院锦鲤，跃出水面时带起一圈吉兆金波"
-		},
-		{
-			"id": "silver_moonfish",
-			"name": "银月鱼",
-			"rarity": "rare",
-			"shape": "koi",
-			"weight": 10,
-			"gold_mult": 2.7,
-			"weather": ["clear", "fog"],
-			"time": ["night"],
-			"seasons": [0, 1, 2, 3],
-			"likes": "grace",
-			"color": "b8dcf5",
-			"accent": "f0f8ff",
-			"note": "唯有入夜后映着月色上钩的银白游鱼"
-		},
-		{
-			"id": "lantern_guppy",
-			"name": "琉璃灯鱼",
-			"rarity": "rare",
-			"shape": "carp",
-			"weight": 9,
-			"gold_mult": 2.8,
-			"weather": [],
-			"time": ["night"],
-			"seasons": [1, 2],
-			"likes": "grace",
-			"color": "f5c764",
-			"accent": "fff6ba",
-			"note": "腹间泛着萤火般微光的夜溪小鱼，宛如浮灯"
-		},
-		{
-			"id": "snow_carp",
-			"name": "寒梅雪鲤",
-			"rarity": "rare",
-			"shape": "koi",
-			"weight": 10,
-			"gold_mult": 2.9,
-			"weather": ["snow"],
-			"time": [],
-			"seasons": [3],
-			"likes": "grace",
-			"color": "f2eef5",
-			"accent": "d94e5a",
-			"note": "雪落潭面时现身的素白锦鲤，眉心一点梅红"
-		},
-		{
-			"id": "bamboo_emerald_koi",
-			"name": "竹影翠鲤",
-			"rarity": "rare",
-			"shape": "koi",
-			"weight": 9,
-			"gold_mult": 2.75,
-			"weather": ["clear", "rain"],
-			"time": ["day"],
-			"seasons": [0, 1],
-			"likes": "craft",
-			"color": "5ca37a",
-			"accent": "c4f0d2",
-			"note": "鳞片泛着新篁青翠色泽的稀罕溪鲤，游动无声"
-		},
-		{
-			"id": "thunder_eel",
-			"name": "雷鸣金鳗",
-			"rarity": "rare",
-			"shape": "long",
-			"weight": 8,
-			"gold_mult": 3.1,
-			"weather": ["storm", "rain"],
-			"time": ["dusk", "night"],
-			"seasons": [1, 2],
-			"likes": "craft",
-			"color": "d4a13b",
-			"accent": "fff099",
-			"note": "雷雨云压低时方才现身的金纹大鳗，力道惊人"
-		},
-		{
-			"id": "starlight_shell",
-			"name": "星屑夜贝",
-			"rarity": "epic",
-			"shape": "shell",
-			"weight": 5,
-			"gold_mult": 4.4,
-			"weather": ["clear", "storm"],
-			"time": ["night"],
-			"seasons": [0, 1, 2, 3],
-			"likes": "grace",
-			"color": "9ec4f8",
-			"accent": "e8f2ff",
-			"note": "星光澄澈之夜才偶得的珠光溪贝，内藏温润微辉"
-		},
-		{
-			"id": "driftwood_coffer",
-			"name": "河漂旧木匣",
-			"rarity": "epic",
-			"shape": "coffer",
-			"weight": 6,
-			"gold_mult": 4.0,
-			"is_coffer": true,
-			"weather": ["rain", "storm", "snow"],
-			"time": [],
-			"seasons": [0, 1, 2, 3],
-			"likes": "craft",
-			"color": "c4945a",
-			"accent": "f0d090",
-			"note": "顺流漂来的漆木小匣，可在行囊中撬开换取随机锻造专料"
-		},
-		{
-			"id": "rainbow_trout_epic",
-			"name": "虹霓雨鳟",
-			"rarity": "epic",
-			"shape": "koi",
-			"weight": 5,
-			"gold_mult": 4.8,
-			"weather": ["rain", "clear"],
-			"time": ["day", "dusk"],
-			"seasons": [0, 1, 2],
-			"likes": "merchant",
-			"color": "d980a8",
-			"accent": "91e0d8",
-			"note": "雨歇见虹时鳞片折射七彩微光的珍稀大鳟"
-		},
-		{
-			"id": "king_sakura_koi",
-			"name": "花见樱龙鲤",
-			"rarity": "legendary",
-			"shape": "king",
-			"weight": 2.4,
-			"gold_mult": 8.0,
-			"is_king": true,
-			"weather": [],
-			"time": [],
-			"seasons": [0],
-			"likes": "grace",
-			"color": "f28da8",
-			"accent": "ffe79e",
-			"note": "春日溪湾传说鱼王，放流回潭可常驻锦鲤泳姿并带来吉兆光环"
-		},
-		{
-			"id": "king_thunder_dragonfish",
-			"name": "雷瀑金龙鱼",
-			"rarity": "legendary",
-			"shape": "king",
-			"weight": 2.4,
-			"gold_mult": 8.5,
-			"is_king": true,
-			"weather": [],
-			"time": [],
-			"seasons": [1],
-			"likes": "craft",
-			"color": "e8a838",
-			"accent": "fff2ad",
-			"note": "盛夏雷溪传说鱼王，鳞如熔金，放流回潭可永驻瑞光"
-		},
-		{
-			"id": "king_maple_brocade",
-			"name": "红叶玉衡锦鲤",
-			"rarity": "legendary",
-			"shape": "king",
-			"weight": 2.4,
-			"gold_mult": 8.5,
-			"is_king": true,
-			"weather": [],
-			"time": [],
-			"seasons": [2],
-			"likes": "merchant",
-			"color": "d6452e",
-			"accent": "ffd875",
-			"note": "金秋丹枫传说鱼王，放流回潭可为全营添一份丰收吉运"
-		},
-		{
-			"id": "king_frost_bream",
-			"name": "朔雪冰晶鲷",
-			"rarity": "legendary",
-			"shape": "king",
-			"weight": 2.4,
-			"gold_mult": 9.0,
-			"is_king": true,
-			"weather": [],
-			"time": [],
-			"seasons": [3],
-			"likes": "grace",
-			"color": "8cc9f0",
-			"accent": "f5fcff",
-			"note": "冬雪冰窟传说鱼王，通体澄澈如琉璃，放流回潭可凝瑞护营"
-		}
-	]
+  "daily_limits": {
+    "chop_bountiful": 12,
+    "fish_bountiful": 12,
+    "leaf_bountiful": 6,
+    "chop_cooldown_ms": 420,
+    "combo_every": 4
+  },
+  "wood_finds": [
+    {
+      "id": "sakura_twig",
+      "name": "落樱细枝",
+      "seasons": [
+        0
+      ],
+      "trees": [
+        "cherry"
+      ],
+      "rarity": "uncommon",
+      "color": "f7c4d2",
+      "note": "春风摇落的淡粉樱枝，带着微甜花气"
+    },
+    {
+      "id": "spring_shoot",
+      "name": "嫩春竹笋",
+      "seasons": [
+        0,
+        1
+      ],
+      "trees": [
+        "bamboo"
+      ],
+      "rarity": "uncommon",
+      "color": "9bc97b",
+      "note": "雨后竹林探头的嫩笋，清脆回甘"
+    },
+    {
+      "id": "green_plum",
+      "name": "青涩梅果",
+      "seasons": [
+        1
+      ],
+      "trees": [
+        "cherry",
+        "maple"
+      ],
+      "rarity": "uncommon",
+      "color": "7fb568",
+      "note": "夏日枝头藏着的青梅，泡茶最宜解暑"
+    },
+    {
+      "id": "ginkgo_nut",
+      "name": "金秋银杏",
+      "seasons": [
+        2
+      ],
+      "trees": [
+        "ginkgo",
+        "maple"
+      ],
+      "rarity": "uncommon",
+      "color": "e8bf54",
+      "note": "金叶间坠落的圆润白果，烤来满院飘香"
+    },
+    {
+      "id": "frost_pinecone",
+      "name": "霜雪松果",
+      "seasons": [
+        3
+      ],
+      "trees": [
+        "maple",
+        "ginkgo",
+        "cherry"
+      ],
+      "rarity": "rare",
+      "color": "b8d4e8",
+      "note": "冬日枝桠凝着薄霜的松果，丢进炉火噼啪作响"
+    }
+  ],
+  "fish_pool": [
+    {
+      "id": "crucian_carp",
+      "name": "溪鲫",
+      "rarity": "common",
+      "shape": "carp",
+      "weight": 26,
+      "gold_mult": 1.0,
+      "weather": [],
+      "time": [],
+      "seasons": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "likes": "merchant",
+      "color": "b8c4c8",
+      "accent": "e0eaed",
+      "note": "石潭里最常见的小鲫鱼，银鳞映着天光"
+    },
+    {
+      "id": "river_shrimp",
+      "name": "青壳溪虾",
+      "rarity": "common",
+      "shape": "shrimp",
+      "weight": 22,
+      "gold_mult": 0.9,
+      "weather": [],
+      "time": [
+        "day",
+        "dusk"
+      ],
+      "seasons": [
+        0,
+        1,
+        2
+      ],
+      "likes": "merchant",
+      "color": "84b8a6",
+      "accent": "c4e6d8",
+      "note": "爱躲在青石缝里的透明小虾，蹦跶得欢"
+    },
+    {
+      "id": "sweetfish",
+      "name": "清溪香鱼",
+      "rarity": "common",
+      "shape": "carp",
+      "weight": 20,
+      "gold_mult": 1.15,
+      "weather": [
+        "clear"
+      ],
+      "time": [
+        "day"
+      ],
+      "seasons": [
+        1,
+        2
+      ],
+      "likes": "merchant",
+      "color": "a6c998",
+      "accent": "e3f0c8",
+      "note": "清澈流水才有的香鱼，橘猫闻见会立刻跑来"
+    },
+    {
+      "id": "medaka",
+      "name": "稻田青鳉",
+      "rarity": "common",
+      "shape": "carp",
+      "weight": 20,
+      "gold_mult": 0.95,
+      "weather": [
+        "clear"
+      ],
+      "time": [
+        "day"
+      ],
+      "seasons": [
+        0,
+        1
+      ],
+      "likes": "grace",
+      "color": "d9b46c",
+      "accent": "f7e2a4",
+      "note": "一寸来长的金背小青鳉，日光下像游动的光点"
+    },
+    {
+      "id": "white_minnow",
+      "name": "银线白条",
+      "rarity": "common",
+      "shape": "long",
+      "weight": 22,
+      "gold_mult": 0.85,
+      "weather": [],
+      "time": [
+        "day",
+        "dusk"
+      ],
+      "seasons": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "likes": "craft",
+      "color": "c9d5db",
+      "accent": "eef5f8",
+      "note": "喜欢成群贴着水面掠过的细长银色小鱼"
+    },
+    {
+      "id": "stone_goby",
+      "name": "青石小斑",
+      "rarity": "common",
+      "shape": "carp",
+      "weight": 19,
+      "gold_mult": 1.05,
+      "weather": [],
+      "time": [],
+      "seasons": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "likes": "craft",
+      "color": "8c8675",
+      "accent": "c2ba9f",
+      "note": "趴在石阶苔藓间打盹的圆肚小鱼，性子极稳"
+    },
+    {
+      "id": "shallow_clam",
+      "name": "浅滩河蚬",
+      "rarity": "common",
+      "shape": "shell",
+      "weight": 18,
+      "gold_mult": 0.95,
+      "weather": [
+        "clear",
+        "rain"
+      ],
+      "time": [],
+      "seasons": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "likes": "merchant",
+      "color": "9e8c72",
+      "accent": "d6c6a8",
+      "note": "藏在溪底细沙里的小河蚬，煮一碗味噌汤鲜掉眉毛"
+    },
+    {
+      "id": "loach",
+      "name": "润雨泥鳅",
+      "rarity": "uncommon",
+      "shape": "long",
+      "weight": 15,
+      "gold_mult": 1.45,
+      "weather": [
+        "rain",
+        "fog"
+      ],
+      "time": [],
+      "seasons": [
+        0,
+        1,
+        2
+      ],
+      "likes": "craft",
+      "color": "8c7a62",
+      "accent": "c7b293",
+      "note": "雨前雨后最活跃，滑溜溜地钻出石泥"
+    },
+    {
+      "id": "cherry_trout",
+      "name": "落樱小鳟",
+      "rarity": "uncommon",
+      "shape": "carp",
+      "weight": 16,
+      "gold_mult": 1.6,
+      "weather": [],
+      "time": [
+        "day",
+        "dusk"
+      ],
+      "seasons": [
+        0
+      ],
+      "likes": "grace",
+      "color": "e89cb0",
+      "accent": "fce1e8",
+      "note": "春日花见时节顺水游来的粉腹小鳟鱼"
+    },
+    {
+      "id": "autumn_dace",
+      "name": "枫影雅罗",
+      "rarity": "uncommon",
+      "shape": "carp",
+      "weight": 16,
+      "gold_mult": 1.6,
+      "weather": [],
+      "time": [
+        "day",
+        "dusk"
+      ],
+      "seasons": [
+        2
+      ],
+      "likes": "grace",
+      "color": "d97b42",
+      "accent": "f5ba7f",
+      "note": "红叶映水时才会咬钩的橘鳍溪鱼"
+    },
+    {
+      "id": "mist_catfish",
+      "name": "雾泽小鲶",
+      "rarity": "uncommon",
+      "shape": "long",
+      "weight": 14,
+      "gold_mult": 1.7,
+      "weather": [
+        "fog",
+        "rain"
+      ],
+      "time": [
+        "dusk",
+        "night"
+      ],
+      "seasons": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "likes": "craft",
+      "color": "6f7d8c",
+      "accent": "a6b5c4",
+      "note": "雾气沉水时晃动长须游到岸边的憨厚小鲶"
+    },
+    {
+      "id": "winter_smelt",
+      "name": "冰下公鱼",
+      "rarity": "uncommon",
+      "shape": "long",
+      "weight": 18,
+      "gold_mult": 1.65,
+      "weather": [
+        "snow",
+        "clear"
+      ],
+      "time": [],
+      "seasons": [
+        3
+      ],
+      "likes": "merchant",
+      "color": "cce3f2",
+      "accent": "f2f9ff",
+      "note": "凿开薄冰方能钓起的半透明银色小鱼"
+    },
+    {
+      "id": "rain_frog",
+      "name": "翠雨蛙",
+      "rarity": "uncommon",
+      "shape": "frog",
+      "weight": 13,
+      "gold_mult": 1.5,
+      "weather": [
+        "rain",
+        "storm"
+      ],
+      "time": [],
+      "seasons": [
+        0,
+        1
+      ],
+      "likes": "grace",
+      "color": "6eb569",
+      "accent": "b7e6a3",
+      "note": "挂在钓线末端呱了一声跳回荷石的绿蛙，留下一枚润石"
+    },
+    {
+      "id": "breeze_killifish",
+      "name": "晴风花鳉",
+      "rarity": "uncommon",
+      "shape": "carp",
+      "weight": 15,
+      "gold_mult": 1.55,
+      "weather": [
+        "clear"
+      ],
+      "time": [
+        "day"
+      ],
+      "seasons": [
+        0,
+        1
+      ],
+      "likes": "grace",
+      "color": "ebae73",
+      "accent": "fff0c4",
+      "note": "尾鳍像折扇般轻盈展开的观赏花鳉，颇受茶客喜爱"
+    },
+    {
+      "id": "frost_crab",
+      "name": "秋霜溪蟹",
+      "rarity": "uncommon",
+      "shape": "shrimp",
+      "weight": 14,
+      "gold_mult": 1.8,
+      "weather": [],
+      "time": [
+        "dusk",
+        "night"
+      ],
+      "seasons": [
+        2,
+        3
+      ],
+      "likes": "merchant",
+      "color": "b55d41",
+      "accent": "e8a27c",
+      "note": "霜降后蟹膏正肥的小溪蟹，夹着钓饵不肯松爪"
+    },
+    {
+      "id": "kohaku_koi",
+      "name": "红白锦鲤",
+      "rarity": "rare",
+      "shape": "koi",
+      "weight": 9,
+      "gold_mult": 2.6,
+      "weather": [
+        "rain",
+        "clear"
+      ],
+      "time": [
+        "day",
+        "dusk"
+      ],
+      "seasons": [
+        0,
+        1,
+        2
+      ],
+      "likes": "merchant",
+      "color": "e8523e",
+      "accent": "faf5eb",
+      "note": "绯红缀雪的庭院锦鲤，跃出水面时带起一圈吉兆金波"
+    },
+    {
+      "id": "silver_moonfish",
+      "name": "银月鱼",
+      "rarity": "rare",
+      "shape": "koi",
+      "weight": 10,
+      "gold_mult": 2.7,
+      "weather": [
+        "clear",
+        "fog"
+      ],
+      "time": [
+        "night"
+      ],
+      "seasons": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "likes": "grace",
+      "color": "b8dcf5",
+      "accent": "f0f8ff",
+      "note": "唯有入夜后映着月色上钩的银白游鱼"
+    },
+    {
+      "id": "lantern_guppy",
+      "name": "琉璃灯鱼",
+      "rarity": "rare",
+      "shape": "carp",
+      "weight": 9,
+      "gold_mult": 2.8,
+      "weather": [],
+      "time": [
+        "night"
+      ],
+      "seasons": [
+        1,
+        2
+      ],
+      "likes": "grace",
+      "color": "f5c764",
+      "accent": "fff6ba",
+      "note": "腹间泛着萤火般微光的夜溪小鱼，宛如浮灯"
+    },
+    {
+      "id": "snow_carp",
+      "name": "寒梅雪鲤",
+      "rarity": "rare",
+      "shape": "koi",
+      "weight": 10,
+      "gold_mult": 2.9,
+      "weather": [
+        "snow"
+      ],
+      "time": [],
+      "seasons": [
+        3
+      ],
+      "likes": "grace",
+      "color": "f2eef5",
+      "accent": "d94e5a",
+      "note": "雪落潭面时现身的素白锦鲤，眉心一点梅红"
+    },
+    {
+      "id": "bamboo_emerald_koi",
+      "name": "竹影翠鲤",
+      "rarity": "rare",
+      "shape": "koi",
+      "weight": 9,
+      "gold_mult": 2.75,
+      "weather": [
+        "clear",
+        "rain"
+      ],
+      "time": [
+        "day"
+      ],
+      "seasons": [
+        0,
+        1
+      ],
+      "likes": "craft",
+      "color": "5ca37a",
+      "accent": "c4f0d2",
+      "note": "鳞片泛着新篁青翠色泽的稀罕溪鲤，游动无声"
+    },
+    {
+      "id": "thunder_eel",
+      "name": "雷鸣金鳗",
+      "rarity": "rare",
+      "shape": "long",
+      "weight": 8,
+      "gold_mult": 3.1,
+      "weather": [
+        "storm",
+        "rain"
+      ],
+      "time": [
+        "dusk",
+        "night"
+      ],
+      "seasons": [
+        1,
+        2
+      ],
+      "likes": "craft",
+      "color": "d4a13b",
+      "accent": "fff099",
+      "note": "雷雨云压低时方才现身的金纹大鳗，力道惊人"
+    },
+    {
+      "id": "starlight_shell",
+      "name": "星屑夜贝",
+      "rarity": "epic",
+      "shape": "shell",
+      "weight": 5,
+      "gold_mult": 4.4,
+      "weather": [
+        "clear",
+        "storm"
+      ],
+      "time": [
+        "night"
+      ],
+      "seasons": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "likes": "grace",
+      "color": "9ec4f8",
+      "accent": "e8f2ff",
+      "note": "星光澄澈之夜才偶得的珠光溪贝，内藏温润微辉"
+    },
+    {
+      "id": "driftwood_coffer",
+      "name": "河漂旧木匣",
+      "rarity": "epic",
+      "shape": "coffer",
+      "weight": 6,
+      "gold_mult": 4.0,
+      "is_coffer": true,
+      "weather": [
+        "rain",
+        "storm",
+        "snow"
+      ],
+      "time": [],
+      "seasons": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "likes": "craft",
+      "color": "c4945a",
+      "accent": "f0d090",
+      "note": "顺流漂来的漆木小匣，可在行囊中撬开换取随机锻造专料"
+    },
+    {
+      "id": "rainbow_trout_epic",
+      "name": "虹霓雨鳟",
+      "rarity": "epic",
+      "shape": "koi",
+      "weight": 5,
+      "gold_mult": 4.8,
+      "weather": [
+        "rain",
+        "clear"
+      ],
+      "time": [
+        "day",
+        "dusk"
+      ],
+      "seasons": [
+        0,
+        1,
+        2
+      ],
+      "likes": "merchant",
+      "color": "d980a8",
+      "accent": "91e0d8",
+      "note": "雨歇见虹时鳞片折射七彩微光的珍稀大鳟"
+    },
+    {
+      "id": "king_sakura_koi",
+      "name": "花见樱龙鲤",
+      "rarity": "legendary",
+      "shape": "king",
+      "weight": 2.4,
+      "gold_mult": 8.0,
+      "is_king": true,
+      "weather": [],
+      "time": [],
+      "seasons": [
+        0
+      ],
+      "likes": "grace",
+      "color": "f28da8",
+      "accent": "ffe79e",
+      "note": "春日溪湾传说鱼王，放流回潭可常驻锦鲤泳姿并带来吉兆光环"
+    },
+    {
+      "id": "king_thunder_dragonfish",
+      "name": "雷瀑金龙鱼",
+      "rarity": "legendary",
+      "shape": "king",
+      "weight": 2.4,
+      "gold_mult": 8.5,
+      "is_king": true,
+      "weather": [],
+      "time": [],
+      "seasons": [
+        1
+      ],
+      "likes": "craft",
+      "color": "e8a838",
+      "accent": "fff2ad",
+      "note": "盛夏雷溪传说鱼王，鳞如熔金，放流回潭可永驻瑞光"
+    },
+    {
+      "id": "king_maple_brocade",
+      "name": "红叶玉衡锦鲤",
+      "rarity": "legendary",
+      "shape": "king",
+      "weight": 2.4,
+      "gold_mult": 8.5,
+      "is_king": true,
+      "weather": [],
+      "time": [],
+      "seasons": [
+        2
+      ],
+      "likes": "merchant",
+      "color": "d6452e",
+      "accent": "ffd875",
+      "note": "金秋丹枫传说鱼王，放流回潭可为全营添一份丰收吉运"
+    },
+    {
+      "id": "king_frost_bream",
+      "name": "朔雪冰晶鲷",
+      "rarity": "legendary",
+      "shape": "king",
+      "weight": 2.4,
+      "gold_mult": 9.0,
+      "is_king": true,
+      "weather": [],
+      "time": [],
+      "seasons": [
+        3
+      ],
+      "likes": "grace",
+      "color": "8cc9f0",
+      "accent": "f5fcff",
+      "note": "冬雪冰窟传说鱼王，通体澄澈如琉璃，放流回潭可凝瑞护营"
+    }
+  ]
 }

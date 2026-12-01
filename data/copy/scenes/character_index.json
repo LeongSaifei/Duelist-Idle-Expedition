@@ -1,11 +1,11 @@
 {
-	"Content/Heading/Title": {
-		"text": "卷目 / [[term:GUILD_NAME]]异闻录"
-	},
-	"Content/Search": {
-		"placeholder_text": "搜索名称 / 分类"
-	},
-	"Content/Scroll/Cards/Empty": {
-		"text": "没有符合条件的角色。"
-	}
+  "Content/Heading/Title": {
+    "text": "卷目 / [[term:GUILD_NAME]]异闻录"
+  },
+  "Content/Search": {
+    "placeholder_text": "搜索名称 / 分类"
+  },
+  "Content/Scroll/Cards/Empty": {
+    "text": "没有符合条件的角色。"
+  }
 }

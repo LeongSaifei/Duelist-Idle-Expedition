@@ -1,12 +1,12 @@
 {
-	"team_current": "当前",
-	"formation_locked_tip": "队伍正在战斗，战斗结束或[[term:VERBS/retreat]]后可调整阵容。",
-	"oil_active_tip_fmt": "%s已涂“%s”（%s），余 %d 场胜利。\n可更换[[term:FORGE_STATIONS/oils]]，也可去[[term:PAGE_NAMES/forge]][[term:VERBS/brew]]。",
-	"oil_empty_tip": "[[term:VERBS/apply_oil]][[term:FORGE_STATIONS/oils]]。获胜才扣次数。",
-	"cancel_deploy_tip": "取消布阵（Esc）",
-	"background_battle_tip": "返回舆图，战斗继续",
-	"stage_locked_hint": "关卡尚未解锁。查看关卡的解锁条件。",
-	"enter_battle_tip": "进入所选关卡（Enter）",
-	"load_failed_hint": "关卡加载失败。返回舆图后重试。",
-	"slot_drag_tip_fmt": "第 %d 位 拖动换位，拖出下阵"
+  "team_current": "当前",
+  "formation_locked_tip": "队伍正在战斗，战斗结束或[[term:VERBS/retreat]]后可调整阵容。",
+  "oil_active_tip_fmt": "%s已涂“%s”（%s），余 %d 场胜利。\n可更换[[term:FORGE_STATIONS/oils]]，也可去[[term:PAGE_NAMES/forge]][[term:VERBS/brew]]。",
+  "oil_empty_tip": "[[term:VERBS/apply_oil]][[term:FORGE_STATIONS/oils]]。获胜才扣次数。",
+  "cancel_deploy_tip": "取消布阵（Esc）",
+  "background_battle_tip": "返回舆图，战斗继续",
+  "stage_locked_hint": "关卡尚未解锁。查看关卡的解锁条件。",
+  "enter_battle_tip": "进入所选关卡（Enter）",
+  "load_failed_hint": "关卡加载失败。返回舆图后重试。",
+  "slot_drag_tip_fmt": "第 %d 位 拖动换位，拖出下阵"
 }

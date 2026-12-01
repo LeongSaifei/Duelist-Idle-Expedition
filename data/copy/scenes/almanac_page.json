@@ -1,13 +1,13 @@
 {
-	"Body/Cards/Month/Content/Nav/Prev": {
-		"text": "‹",
-		"accessibility_name": "上一季"
-	},
-	"Body/Cards/Month/Content/Nav/Today": {
-		"text": "回今日"
-	},
-	"Body/Cards/Month/Content/Nav/Next": {
-		"text": "›",
-		"accessibility_name": "下一季"
-	}
+  "Body/Cards/Month/Content/Nav/Prev": {
+    "text": "‹",
+    "accessibility_name": "上一季"
+  },
+  "Body/Cards/Month/Content/Nav/Today": {
+    "text": "回今日"
+  },
+  "Body/Cards/Month/Content/Nav/Next": {
+    "text": "›",
+    "accessibility_name": "下一季"
+  }
 }

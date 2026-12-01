@@ -1,4 +1,24 @@
 * text=auto eol=lf
+*.gd text eol=lf diff=python
+*.gdshader text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.py text eol=lf diff=python
+*.tscn text eol=lf
+*.tres text eol=lf
+*.uid text eol=lf
+*.cfg text eol=lf
+*.godot text eol=lf
+*.svg text eol=lf
 *.png binary
+*.webp binary
+*.jpg binary
+*.ttf binary
+*.otf binary
+*.ogg binary
+*.wav binary
+*.icns binary
+*.ico binary
 *.exe binary
 *.pck binary
+*.dmg binary

@@ -1,44 +1,44 @@
 {
-	"Home": {
-		"text": "[[term:SETTLEMENT_NAME]]"
-	},
-	"Bag": {
-		"text": "[[term:PAGE_NAMES/bag]]"
-	},
-	"Codex": {
-		"text": "[[term:PAGE_NAMES/codex]]"
-	},
-	"Expedition": {
-		"text": "[[term:PAGE_NAMES/expedition]]"
-	},
-	"CampShortcut": {
-		"accessibility_name": "查看[[term:CAMPFIRE_NAME]]等级，打开[[term:PAGE_NAMES/camp]]"
-	},
-	"CampBadge/Caption": {
-		"text": "[[term:SETTLEMENT_NAME]]"
-	},
-	"Almanac": {
-		"accessibility_name": "[[term:PAGE_NAMES/almanac]]"
-	},
-	"Gold": {
-		"text": "160"
-	},
-	"Wood": {
-		"text": "25"
-	},
-	"Roster/Plaque/Content/Caption": {
-		"text": "[[term:PAGE_NAMES/roster]]"
-	},
-	"Forge/Plaque/Content/Caption": {
-		"text": "[[term:PAGE_NAMES/forge]]"
-	},
-	"Camp/Plaque/Content/Caption": {
-		"text": "[[term:PAGE_NAMES/camp]]"
-	},
-	"Achievements/Plaque/Content/Caption": {
-		"text": "[[term:PAGE_NAMES/achievements]]"
-	},
-	"Pvp/Plaque/Content/Caption": {
-		"text": "[[term:PAGE_NAMES/pvp]]"
-	}
+  "Home": {
+    "text": "[[term:SETTLEMENT_NAME]]"
+  },
+  "Bag": {
+    "text": "[[term:PAGE_NAMES/bag]]"
+  },
+  "Codex": {
+    "text": "[[term:PAGE_NAMES/codex]]"
+  },
+  "Expedition": {
+    "text": "[[term:PAGE_NAMES/expedition]]"
+  },
+  "CampShortcut": {
+    "accessibility_name": "查看[[term:CAMPFIRE_NAME]]等级，打开[[term:PAGE_NAMES/camp]]"
+  },
+  "CampBadge/Caption": {
+    "text": "[[term:SETTLEMENT_NAME]]"
+  },
+  "Almanac": {
+    "accessibility_name": "[[term:PAGE_NAMES/almanac]]"
+  },
+  "Gold": {
+    "text": "160"
+  },
+  "Wood": {
+    "text": "25"
+  },
+  "Roster/Plaque/Content/Caption": {
+    "text": "[[term:PAGE_NAMES/roster]]"
+  },
+  "Forge/Plaque/Content/Caption": {
+    "text": "[[term:PAGE_NAMES/forge]]"
+  },
+  "Camp/Plaque/Content/Caption": {
+    "text": "[[term:PAGE_NAMES/camp]]"
+  },
+  "Achievements/Plaque/Content/Caption": {
+    "text": "[[term:PAGE_NAMES/achievements]]"
+  },
+  "Pvp/Plaque/Content/Caption": {
+    "text": "[[term:PAGE_NAMES/pvp]]"
+  }
 }

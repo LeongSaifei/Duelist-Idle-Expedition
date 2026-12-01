@@ -1,29 +1,29 @@
 {
-	"Welcome/Message": {
-		"text": "欢迎归来，[[term:SETTLEMENT_NAME]]已备好收获"
-	},
-	"Summary/Duration": {
-		"text": "离线 3 小时 3 分"
-	},
-	"Summary/Status": {
-		"text": "已自动入账"
-	},
-	"Rewards/Gold/Content/Caption/Name": {
-		"text": "[[term:RESOURCES/gold]]"
-	},
-	"Rewards/Gold/Content/Amount": {
-		"text": "+0"
-	},
-	"Rewards/Wood/Content/Caption/Name": {
-		"text": "[[term:RESOURCES/wood]]"
-	},
-	"Rewards/Wood/Content/Amount": {
-		"text": "+0"
-	},
-	"Empty/Message": {
-		"text": "[[term:CAMPFIRE_NAME]]未熄，静候收获"
-	},
-	"Note": {
-		"text": "已达 8 小时结算上限"
-	}
+  "Welcome/Message": {
+    "text": "欢迎归来，[[term:SETTLEMENT_NAME]]已备好收获"
+  },
+  "Summary/Duration": {
+    "text": "离线 3 小时 3 分"
+  },
+  "Summary/Status": {
+    "text": "已自动入账"
+  },
+  "Rewards/Gold/Content/Caption/Name": {
+    "text": "[[term:RESOURCES/gold]]"
+  },
+  "Rewards/Gold/Content/Amount": {
+    "text": "+0"
+  },
+  "Rewards/Wood/Content/Caption/Name": {
+    "text": "[[term:RESOURCES/wood]]"
+  },
+  "Rewards/Wood/Content/Amount": {
+    "text": "+0"
+  },
+  "Empty/Message": {
+    "text": "[[term:CAMPFIRE_NAME]]未熄，静候收获"
+  },
+  "Note": {
+    "text": "已达 8 小时结算上限"
+  }
 }

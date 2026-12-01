@@ -1,7 +1,7 @@
 {
-	"Content/Navigation/Speed": {
-		"popup/item_0/text": "0.5×",
-		"popup/item_1/text": "1×",
-		"popup/item_2/text": "2×"
-	}
+  "Content/Navigation/Speed": {
+    "popup/item_0/text": "0.5×",
+    "popup/item_1/text": "1×",
+    "popup/item_2/text": "2×"
+  }
 }

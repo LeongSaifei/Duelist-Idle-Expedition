@@ -1,47 +1,47 @@
 {
-	"Details/Journal/Body/Scroll/Content/Seal": {
-		"text": "武者档案"
-	},
-	"Details/Journal/Body/Scroll/Content/Heading": {
-		"text": "战场资质"
-	},
-	"Details/Journal/Body/Scroll/Content/HpRow/Caption": {
-		"text": "[[term:STATS/hp]]"
-	},
-	"Details/Journal/Body/Scroll/Content/HpRow/Value": {
-		"text": "—"
-	},
-	"Details/Journal/Body/Scroll/Content/AtkRow/Caption": {
-		"text": "[[term:STATS/atk]]"
-	},
-	"Details/Journal/Body/Scroll/Content/AtkRow/Value": {
-		"text": "—"
-	},
-	"Details/Journal/Body/Scroll/Content/DefRow/Caption": {
-		"text": "[[term:STATS/def]]"
-	},
-	"Details/Journal/Body/Scroll/Content/DefRow/Value": {
-		"text": "—"
-	},
-	"Details/Journal/Body/Scroll/Content/IntervalRow/Caption": {
-		"text": "间隔"
-	},
-	"Details/Journal/Body/Scroll/Content/IntervalRow/Value": {
-		"text": "—"
-	},
-	"Details/Journal/Body/Scroll/Content/Training/Title": {
-		"text": "[[term:VERBS/train]]"
-	},
-	"Details/Journal/Body/Scroll/Content/Training/Action": {
-		"text": "[[term:VERBS/recruit]]武者"
-	},
-	"Details/Journal/Body/Scroll/Content/Equipment/Title": {
-		"text": "[[term:EQUIPMENT_NAME]]"
-	},
-	"Details/Journal/Body/Scroll/Content/Equipment/Action": {
-		"text": "[[term:VERBS/enhance]][[term:EQUIPMENT_NAME]]"
-	},
-	".": {
-		"index_caption": "武者名录"
-	}
+  "Details/Journal/Body/Scroll/Content/Seal": {
+    "text": "武者档案"
+  },
+  "Details/Journal/Body/Scroll/Content/Heading": {
+    "text": "战场资质"
+  },
+  "Details/Journal/Body/Scroll/Content/HpRow/Caption": {
+    "text": "[[term:STATS/hp]]"
+  },
+  "Details/Journal/Body/Scroll/Content/HpRow/Value": {
+    "text": "—"
+  },
+  "Details/Journal/Body/Scroll/Content/AtkRow/Caption": {
+    "text": "[[term:STATS/atk]]"
+  },
+  "Details/Journal/Body/Scroll/Content/AtkRow/Value": {
+    "text": "—"
+  },
+  "Details/Journal/Body/Scroll/Content/DefRow/Caption": {
+    "text": "[[term:STATS/def]]"
+  },
+  "Details/Journal/Body/Scroll/Content/DefRow/Value": {
+    "text": "—"
+  },
+  "Details/Journal/Body/Scroll/Content/IntervalRow/Caption": {
+    "text": "间隔"
+  },
+  "Details/Journal/Body/Scroll/Content/IntervalRow/Value": {
+    "text": "—"
+  },
+  "Details/Journal/Body/Scroll/Content/Training/Title": {
+    "text": "[[term:VERBS/train]]"
+  },
+  "Details/Journal/Body/Scroll/Content/Training/Action": {
+    "text": "[[term:VERBS/recruit]]武者"
+  },
+  "Details/Journal/Body/Scroll/Content/Equipment/Title": {
+    "text": "[[term:EQUIPMENT_NAME]]"
+  },
+  "Details/Journal/Body/Scroll/Content/Equipment/Action": {
+    "text": "[[term:VERBS/enhance]][[term:EQUIPMENT_NAME]]"
+  },
+  ".": {
+    "index_caption": "武者名录"
+  }
 }

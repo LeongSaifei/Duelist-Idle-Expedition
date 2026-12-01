@@ -1,26 +1,38 @@
 {
-	"schema_version": 1,
-	"level_id": "stage_demo_003",
-	"placements": [
-		{
-			"id": "p1_tank",
-			"class_id": "tank",
-			"cell": [0, 4]
-		},
-		{
-			"id": "p2_archer",
-			"class_id": "archer",
-			"cell": [1, 4]
-		},
-		{
-			"id": "p3_mage",
-			"class_id": "mage",
-			"cell": [0, 5]
-		},
-		{
-			"id": "p4_warrior",
-			"class_id": "warrior",
-			"cell": [0, 6]
-		}
-	]
+  "schema_version": 1,
+  "level_id": "stage_demo_003",
+  "placements": [
+    {
+      "id": "p1_tank",
+      "class_id": "tank",
+      "cell": [
+        0,
+        4
+      ]
+    },
+    {
+      "id": "p2_archer",
+      "class_id": "archer",
+      "cell": [
+        1,
+        4
+      ]
+    },
+    {
+      "id": "p3_mage",
+      "class_id": "mage",
+      "cell": [
+        0,
+        5
+      ]
+    },
+    {
+      "id": "p4_warrior",
+      "class_id": "warrior",
+      "cell": [
+        0,
+        6
+      ]
+    }
+  ]
 }

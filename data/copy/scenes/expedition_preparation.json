@@ -1,29 +1,29 @@
 {
-	"FullView/ArenaHost/Dashboard/MapView/EmptyState": {
-		"text": "尚无可前往的征途"
-	},
-	"FullView/ArenaHost/Dashboard/Footer/PreparationRow/StageDetails/Destination/StageName": {
-		"text": "选择关卡"
-	},
-	"FullView/ArenaHost/Dashboard/Footer/PreparationRow/Party/PartyHeading/TeamButton": {
-		"text": "编队"
-	},
-	"FullView/ArenaHost/Dashboard/Footer/PreparationRow/Party/PartyEmpty": {
-		"text": "尚无成员"
-	},
-	"FullView/ArenaHost/Dashboard/Footer/PreparationRow/StartButton": {
-		"text": "启程"
-	},
-	"FullView/StageSummary": {
-		"text": "尚未选择关卡"
-	},
-	"FullView/TeamSummary": {
-		"text": "尚未选择队伍"
-	},
-	"CompactView/Label": {
-		"text": "[[term:PAGE_NAMES/expedition]]尚未开始"
-	},
-	"CompactView/Button": {
-		"text": "展开绘卷"
-	}
+  "FullView/ArenaHost/Dashboard/MapView/EmptyState": {
+    "text": "尚无可前往的征途"
+  },
+  "FullView/ArenaHost/Dashboard/Footer/PreparationRow/StageDetails/Destination/StageName": {
+    "text": "选择关卡"
+  },
+  "FullView/ArenaHost/Dashboard/Footer/PreparationRow/Party/PartyHeading/TeamButton": {
+    "text": "编队"
+  },
+  "FullView/ArenaHost/Dashboard/Footer/PreparationRow/Party/PartyEmpty": {
+    "text": "尚无成员"
+  },
+  "FullView/ArenaHost/Dashboard/Footer/PreparationRow/StartButton": {
+    "text": "启程"
+  },
+  "FullView/StageSummary": {
+    "text": "尚未选择关卡"
+  },
+  "FullView/TeamSummary": {
+    "text": "尚未选择队伍"
+  },
+  "CompactView/Label": {
+    "text": "[[term:PAGE_NAMES/expedition]]尚未开始"
+  },
+  "CompactView/Button": {
+    "text": "展开绘卷"
+  }
 }
