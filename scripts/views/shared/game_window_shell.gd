@@ -40,9 +40,10 @@ static func sync_dock_mode(view: Control) -> void:
 			blocker.offset_top = 0.0
 			blocker.offset_right = 0.0
 			blocker.offset_bottom = 0.0
-	view.refs.restore_dock.visible = view.window_mode.concealed
+	view.refs.restore_dock.visible = view.window_mode.concealed and not view.window_mode.is_hidden_to_tray()
 	view._refresh_floating_reminders()
 	view._sync_audio_context()
+	view._apply_fps_cap()
 	view.call_deferred("_sync_window_shape")
 
 
@@ -75,6 +76,9 @@ static func sync_window_shape(view: Control) -> void:
 		var mpad: Vector4i = view.window_mode.Layout.MANAGEMENT_SHADOW
 		var mrect := Rect2(Vector2(mpad.x, mpad.y), Vector2(view.window_mode.Layout.MANAGEMENT_SIZE))
 		view.management_window.mouse_passthrough_polygon = rect_window_polygon(view.management_window, mrect)
+	if view.window_mode.is_hidden_to_tray():
+		view.get_window().mouse_passthrough_polygon = PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
+		return
 	if view.window_mode.concealed:
 		view.get_window().mouse_passthrough_polygon = PackedVector2Array()
 		return
@@ -114,6 +118,9 @@ static func update_floating(view: Control) -> void:
 			"daylight": dock.daylight, "season": dock.conditions.get("season", 0),
 			"weather": dock.conditions.get("weather", 0), "snow_depth": dock.weather.snow_depth.y,
 			"camp_level": camp.get("level", 1),
+			"term_name": String(dock.conditions.get("solar_term_name", "")),
+			"festival_id": String(dock.active_festival_id),
+			"event_id": String(dock.active_event_id),
 		})
 	view.floating_status.set_camp_status(
 		GameText.interface("game_window_shell.update_floating") % [ResourceText.compact_amount(int(view.presentation.gold)), ResourceText.compact_amount(int(view.presentation.wood))],
@@ -121,6 +128,8 @@ static func update_floating(view: Control) -> void:
 		GameText.interface("game_window_shell.update_floating_2") % ceili(maxf(0.0, float(view.camp_progress.remaining))),
 		GameText.interface("game_window_shell.update_floating_3") % [camp.gold_per_tick, camp.wood_per_tick]
 	)
+	if view.floating_status.has_method("set_metals_status"):
+		view.floating_status.set_metals_status(int(view.presentation.get("metals", 0)), int(view.presentation.get("metal_cap", 3)))
 
 
 static func get_chrome_frame(cache: Dictionary, key: String, map_open: bool, shrine_open: bool, settings_open: bool, camp_open: bool, almanac_open: bool) -> StyleBox:

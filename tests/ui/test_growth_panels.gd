@@ -607,6 +607,42 @@ func run(tree: SceneTree, check: Callable) -> void:
 	amb.set_conditions(0.0, 0.12, 1, 0.80, 0.0, 0.0, "summer_matsuri", "", "", 25.0)
 	var lv_fest: Dictionary = amb.target_levels()
 	check.call(float(lv_spr.bird) > 0.5 and float(lv_sum.cicada) > 0.5 and float(lv_win.hearth) > 0.4 and float(lv_fest.festival) > 0.5, "procedural CampAmbientAudio drives spring birds, summer cicada/chime, winter hearth, and festive night beds cleanly")
+	# 3b) All 12 calendar occasions have bespoke ambient soundscapes, BGM routing, ceremonial SFX cues, and celebration bursts
+	var FoleyLib := preload("res://scripts/views/shared/procedural_foley.gd")
+	var ScoresLib := preload("res://scripts/views/shared/music_scores.gd")
+	var UIAudioLib := preload("res://scripts/views/shared/ui_audio.gd")
+	var all_occ_audio_ok := true
+	for occ_id: String in ["new_year", "hanami", "tanabata", "summer_matsuri", "mid_autumn", "halloween", "christmas", "new_years_eve", "caravan_market", "lantern_night", "bonfire_feast", "starlight_watch"]:
+		var is_ev: bool = occ_id in ["caravan_market", "lantern_night", "bonfire_feast", "starlight_watch"]
+		var sample_dark: float = 0.15 if occ_id in ["new_year", "hanami", "caravan_market"] else 0.78
+		amb.set_conditions(0.0, 0.14, 1, sample_dark, 0.0, 0.0, "" if is_ev else occ_id, occ_id if is_ev else "", "", 18.0)
+		var track_name: String = ScoresLib.occasion_track(occ_id)
+		var ritual_cue: String = UIAudioLib.ritual_cue_for(occ_id)
+		var wav := FoleyLib.contacts(ritual_cue, 0)
+		if float(amb.target_levels().festival) <= 0.25 or amb._festival_points.is_empty() or not ScoresLib.TRACKS.has(track_name) or wav == null or wav.data.is_empty():
+			all_occ_audio_ok = false
+	check.call(all_occ_audio_ok, "all 12 calendar festivals & special events map to valid festival BGM scores, ambient point banks, and synthesized ceremonial SFX")
+	game.camp_dock.set_occasion_override("summer_matsuri", "")
+	game.camp_dock.trigger_festival_celebration("summer_matsuri")
+	check.call(game.camp_dock.building_fx.is_celebrating(), "triggering a festival ritual activates the camp-wide celebration burst")
+	# 3c) Living camp FX: 4-tier growth ornaments, dusk West->East lamp stagger, desk-toy interactions, courtyard celebration sync & reduced motion
+	var LivingFxCls := preload("res://scripts/views/camp/camp_living_fx.gd")
+	check.call(LivingFxCls.growth_tier(1, 0) == 0 and LivingFxCls.growth_tier(5, 0) == 1 and LivingFxCls.growth_tier(1, 8) == 2 and LivingFxCls.growth_tier(16, 0) == 3 and LivingFxCls.growth_tier(22, 0) == 4 and LivingFxCls.growth_tier(1, 24) == 4, "4-tier camp growth/achievement ornament thresholds resolve deterministically")
+	game.camp_dock.set_growth_progress(22, 24)
+	game.pages.camp.set_growth_progress(22, 24)
+	check.call(game.camp_dock.building_fx.growth_tier == 4 and game.pages.camp.backdrop.growth_tier == 4, "4-tier growth ornaments synchronize across both desktop CampDock and Camp Management Courtyard")
+	game.pages.camp.trigger_festival_celebration("summer_matsuri")
+	check.call(game.pages.camp.backdrop.is_celebrating(), "Camp Management Courtyard synchronizes festival celebration bursts cleanly")
+	var dusk_lamps := LivingFxCls.sync_streetlamp_stagger(game.camp_dock.streetlamps, PackedFloat32Array(), 1102.0, 360.0, 1110.0, Cal)
+	var lit_arr: PackedFloat32Array = dusk_lamps.lit
+	check.call(lit_arr.size() >= 2 and lit_arr[0] >= lit_arr[lit_arr.size() - 1], "dusk streetlamps stagger smoothly West-to-East")
+	var lfx = game.camp_dock.living_fx
+	var toy_ctx := {"lamps": [Vector2(100, 120)], "forge_anchor": Vector2(260, 125), "facilities": {"camp": {"rect": Rect2(400, 60, 120, 90)}}, "occ": "summer_matsuri"}
+	check.call(lfx.try_interact_at(Vector2(102, 120), toy_ctx) == "stone_lantern" and lfx.try_interact_at(Vector2(262, 124), toy_ctx) == "hearth_crackle" and lfx.try_interact_at(Vector2(620, 56), toy_ctx) == "festival_firework_crackle" and lfx.try_interact_at(Vector2(450, 90), toy_ctx) == "", "desk-toy interactions respond to streetlamps, forge hearth, and open festival sky without hijacking facility rects")
+	lfx.set_motion_enabled(false)
+	check.call(lfx.active_count() == 0 and not lfx.is_processing(), "reduced motion clears and halts CampLivingFx cleanly")
+	lfx.set_motion_enabled(true)
+	game.camp_dock.set_occasion_override("", "")
 	# 4) CampDock top-left Almanac plaque festival mini-badge, Residence window rain sync & SeasonalSlipToast literary slip
 	game.camp_dock.set_occasion_override("hanami", "")
 	await tree.process_frame

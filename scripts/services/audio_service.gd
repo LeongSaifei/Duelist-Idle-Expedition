@@ -45,6 +45,7 @@ var _muted: Dictionary = {
 }
 var _duck_db: Dictionary = {}
 var _window_silent := false
+var _compact_quiet := false
 var _ui_sfx_enabled := true
 var _ambient_enabled := true
 var _thunder_enabled := true
@@ -147,6 +148,13 @@ func set_window_silent(value: bool) -> void:
 		_window_silent = value
 		_apply_bus_state(BUS_MASTER)
 
+
+func set_compact_quiet(value: bool) -> void:
+	if _compact_quiet != value:
+		_compact_quiet = value
+		for bus_name in [BUS_BGM, BUS_AMBIENT, BUS_SFX]:
+			_apply_bus_state(bus_name)
+
 func set_bus_volume(bus_name: StringName, percent: int) -> void:
 	var clamped := clampi(percent, 0, 100)
 	_volumes[bus_name] = clamped
@@ -226,7 +234,8 @@ func _apply_bus_state(bus_name: StringName) -> void:
 	if idx < 0:
 		return
 	var percent := get_bus_volume(bus_name)
-	var muted := is_bus_muted(bus_name) or percent <= 0 or (bus_name == BUS_MASTER and _window_silent)
+	var compact_muted := _compact_quiet and (bus_name == BUS_BGM or bus_name == BUS_AMBIENT or bus_name == BUS_SFX)
+	var muted := is_bus_muted(bus_name) or percent <= 0 or (bus_name == BUS_MASTER and _window_silent) or compact_muted
 	AudioServer.set_bus_mute(idx, muted)
 	if not muted:
 		var base_db := linear_to_db(float(percent) / 100.0)

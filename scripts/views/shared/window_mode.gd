@@ -15,6 +15,8 @@ var concealed := false
 var indicator: StatusIndicator
 var _tray_hidden := false
 var _concealed_borderless := false
+var _conceal_return_compact := false
+var _concealed_at_msec := 0
 var dock_anchored := true
 var dock_positions := {}
 var ui_scale := 0.0 # 0 is the full-width camp; other values uniformly reduce it.
@@ -92,6 +94,8 @@ func _plan(screen: int, reserve_dock := true) -> Dictionary:
 	return Layout.plan(_usable(screen), _scale(screen), reserve_dock, ui_scale if ui_scale > 0 else 1.0)
 
 func tick(delta: float) -> void:
+	if is_hidden_to_tray():
+		return
 	poll_clock += delta
 	if poll_clock >= 0.5:
 		poll_clock = 0.0
@@ -227,38 +231,48 @@ func _mode_key() -> String:
 func set_concealed(enabled: bool) -> void:
 	if concealed == enabled:
 		return
-	dock_positions[_mode_key()] = dock.position
-	var old_bottom_left := dock.position + Vector2i(0, dock.size.y)
-	concealed = enabled
-	if not concealed:
-		_apply_conceal(false)
+	if enabled:
+		dock_positions[_mode_key()] = dock.position
+		_conceal_return_compact = compact
+		_concealed_at_msec = Time.get_ticks_msec()
+		var old_bottom_left := dock.position + Vector2i(0, dock.size.y)
+		concealed = true
+		dock.title = GameText.interface("window_mode.set_concealed.dock_title")
+		_apply_conceal(true)
+		if not _tray_hidden:
+			var fallback_key := _mode_key()
+			var fallback_screen := _screen_at_position(dock_positions[fallback_key]) if dock_positions.has(fallback_key) else _screen(dock)
+			signatures.erase(dock)
+			refresh(false, -1, fallback_screen)
+			_restore_resident_position(fallback_screen, old_bottom_left - Vector2i(0, dock.size.y))
+		preferences_changed.emit()
+		return
+	concealed = false
+	compact = _conceal_return_compact
+	_apply_conceal(false)
 	var key := _mode_key()
 	var screen := _screen_at_position(dock_positions[key]) if dock_positions.has(key) else _screen(dock)
 	signatures.erase(dock)
 	refresh(false, -1, screen)
-	_restore_resident_position(screen, old_bottom_left - Vector2i(0, dock.size.y))
-	dock.title = GameText.interface("window_mode.set_concealed.dock_title") if concealed else (GameText.interface("window_mode.set_compact.dock_title") if compact else GameText.interface("window_mode.configure.dock_title"))
-	if concealed:
-		_apply_conceal(true)
+	_restore_resident_position(screen, dock.position)
+	dock.title = GameText.interface("window_mode.set_compact.dock_title") if compact else GameText.interface("window_mode.configure.dock_title")
 	preferences_changed.emit()
 
 
-## 隐藏 = **窗口真的消失**，不是缩成 40×40 挂在屏幕边上。
+## 隐藏 = **窗口真的消失**，不留标题栏，也不在屏幕上挂着 40×40 的小方块。
 ##
-## 旧做法（缩成一只 40 像素的小眼睛停在原地）的毛病是"藏了但没藏干净"：
-## 屏幕上永远留着一个小方块，而且它就在营地下沿，视觉上还是一坨界面。
-##
-## 现在改成：**最小化**窗口 + 系统托盘图标（StatusIndicator）。
-## 菜单提供恢复和退出；macOS 菜单栏图标在营地显示时也常驻。
-##
-## 为什么是"最小化"而不是 `hide()`：营地就是主窗口（root viewport），
-## Godot 对主窗口直接报 "Can't change visibility of main window." —— `hide()` 是空操作。
-## 最小化才是主窗口唯一能"真的从桌面上消失"的手段，任务栏图标还在，
-## 加上托盘图标就有了两条回来的路。
-## 托盘建不出来的环境（headless、个别 Linux 桌面）**不最小化**，
-## 继续用 refresh() 里那个 40×40 的常驻条——宁可小，也不能出现"叫不回来"。
+## - macOS：borderless + transparent + unfocusable + 非置顶的 1×1 空透明视口（所有子节点隐藏 + 零面积鼠标穿透），
+##   彻底避免触发 macOS 原生白色标题栏与红黄绿灯，也不在 Dock 留下最小化缩略图；
+##   通过右上角菜单栏常驻图标或点击 Dock 图标（NOTIFICATION_APPLICATION_FOCUS_IN）一键唤醒并回到隐藏前形态。
+## - Windows / Linux：最小化窗口 + 系统托盘图标（StatusIndicator）。
+## - 无托盘环境（headless、部分 Linux 桌面）：保留 40×40 的常驻恢复钮作为兜底，确保永远叫得回来。
 func is_hidden_to_tray() -> bool:
 	return concealed and _tray_hidden
+
+
+func should_wake_on_app_focus() -> bool:
+	return is_hidden_to_tray() and (Time.get_ticks_msec() - _concealed_at_msec) > 300
+
 
 func _apply_conceal(enabled: bool) -> void:
 	if DisplayServer.get_name() == "headless":
@@ -267,35 +281,37 @@ func _apply_conceal(enabled: bool) -> void:
 		if not DisplayServer.has_feature(DisplayServer.FEATURE_STATUS_INDICATOR) or _ensure_indicator() == null:
 			return
 		indicator.visible = true
-		if OS.get_name() == "macOS" and not _tray_hidden:
-			# macOS ignores minimization of a borderless window. Restore its native
-			# frame while minimized, then put the camp frame back when revealing it.
-			_concealed_borderless = dock.borderless
-			dock.borderless = false
 		_tray_hidden = true
 		if OS.get_name() == "macOS":
-			_finish_minimize.call_deferred()
+			# Keep borderless + transparent so macOS never paints a white native titlebar.
+			# Match content_scale_size to the 2x2 transparent parking size so the canvas transform stays invertible (no det == 0).
+			dock.borderless = true
+			dock.always_on_top = false
+			dock.unfocusable = true
+			dock.mouse_passthrough_polygon = PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
+			applying = true
+			dock.min_size = Vector2i.ZERO
+			dock.max_size = Vector2i.ZERO
+			dock.content_scale_size = Vector2i(2, 2)
+			dock.size = Vector2i(2, 2)
+			applying = false
 		else:
 			dock.mode = Window.MODE_MINIMIZED
 	else:
 		if _tray_hidden:
 			_tray_hidden = false
-			# 先回普通模式再刷新几何：最小化状态下的 size 是(0,0)，
-			# 直接 refresh 会把营地的尺寸算成 0。
-			dock.mode = Window.MODE_WINDOWED
 			if OS.get_name() == "macOS":
-				dock.borderless = _concealed_borderless
+				dock.borderless = true
+				dock.unfocusable = false
+				dock.always_on_top = dock_pinned
+				dock.mode = Window.MODE_WINDOWED
+			else:
+				# 先回普通模式再刷新几何：最小化状态下的 size 是(0,0)，
+				# 直接 refresh 会把营地的尺寸算成 0。
+				dock.mode = Window.MODE_WINDOWED
 			dock.grab_focus()
 		if indicator != null:
 			indicator.visible = _persistent_indicator()
-
-
-func _finish_minimize() -> void:
-	# Cocoa applies style changes asynchronously. Minimize after the native frame
-	# update, without letting a rapid tray restore minimize the window again.
-	await dock.get_tree().process_frame
-	if is_instance_valid(dock) and concealed and _tray_hidden:
-		dock.mode = Window.MODE_MINIMIZED
 
 
 ## macOS 常驻菜单栏；其他平台仅在营地隐藏时显示托盘。
@@ -341,12 +357,14 @@ func _on_tray_menu(id: int) -> void:
 
 func export_dock_preferences() -> Dictionary:
 	var positions := dock_positions.duplicate()
-	positions[_mode_key()] = dock.position
+	if not is_hidden_to_tray():
+		positions[_mode_key()] = dock.position
 	return {"compact": compact, "concealed": concealed, "anchored": dock_anchored, "positions": positions}
 
 func restore_dock_preferences(data: Dictionary) -> void:
 	compact = data.get("compact", false) == true
 	concealed = data.get("concealed", false) == true
+	_conceal_return_compact = compact
 	if not concealed:
 		_apply_conceal(false)
 	dock_anchored = data.get("anchored", true) == true
@@ -356,16 +374,17 @@ func restore_dock_preferences(data: Dictionary) -> void:
 		for key in ["camp", "floating", "concealed"]:
 			if positions.get(key) is Vector2i:
 				dock_positions[key] = positions[key]
+	dock.title = GameText.interface("window_mode.set_concealed.dock_title") if concealed else (GameText.interface("window_mode.set_compact.dock_title") if compact else GameText.interface("window_mode.configure.dock_title"))
+	if concealed:
+		_concealed_at_msec = Time.get_ticks_msec()
+		_apply_conceal(true)
+		if _tray_hidden:
+			return
 	var key := _mode_key()
 	var screen := _screen_at_position(dock_positions[key]) if dock_positions.has(key) else _screen(dock)
 	signatures.erase(dock)
 	refresh(false, -1, screen)
 	_restore_resident_position(screen, dock.position)
-	dock.title = GameText.interface("window_mode.set_concealed.dock_title") if concealed else (GameText.interface("window_mode.set_compact.dock_title") if compact else GameText.interface("window_mode.configure.dock_title"))
-	# 上次退出时是"藏起来"的状态：这次也得照样藏起来，并且必须把托盘图标挂上，
-	# 否则启动就是一个看不见、也没有入口的进程。
-	if concealed:
-		_apply_conceal(true)
 
 func _restore_resident_position(screen: int, fallback: Vector2i) -> void:
 	var key := _mode_key()

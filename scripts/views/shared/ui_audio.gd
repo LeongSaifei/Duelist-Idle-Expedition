@@ -58,6 +58,16 @@ const KIND_COOLDOWN_MS := {
 	"lucky_bell": 95,
 	"chest_latch": 70,
 	"ritual_bells": 350,
+	"festival_taiko_far": 280,
+	"festival_kagura_bell": 240,
+	"festival_sleigh_bell": 240,
+	"festival_night_owl": 320,
+	"festival_lantern_whoosh": 280,
+	"festival_market_chime": 220,
+	"festival_star_chime": 260,
+	"festival_firework_crackle": 320,
+	"festival_new_year_bell": 420,
+	"wind_chime": 260,
 	"cart_roll": 155,
 	"stone_lantern": 85,
 }
@@ -115,6 +125,10 @@ const CAMP_VOLUME_DB := {
 	"coin_spill": -17.5, "ingot_clink": -17.0, "hide_fold": -14.5,
 	"powder_shift": -15.0, "amber_tap": -16.0, "cart_roll": -15.5,
 	"stone_lantern": -17.0, "ritual_bells": -17.5,
+	"festival_taiko_far": -15.5, "festival_kagura_bell": -16.5, "festival_sleigh_bell": -16.5,
+	"festival_night_owl": -17.0, "festival_lantern_whoosh": -16.0, "festival_market_chime": -16.5,
+	"festival_star_chime": -17.0, "festival_firework_crackle": -15.0, "festival_new_year_bell": -14.5,
+	"wind_chime": -19.5,
 	"ema_hover": -25.0,
 	"hall_hover": -25.5,
 	"focus_tick": -22.0,
@@ -313,6 +327,30 @@ func play_codex(kind: String) -> void:
 
 func play_camp(kind: String) -> void:
 	play(kind, float(CAMP_VOLUME_DB.get(kind, -16.5)))
+
+
+static func ritual_cue_for(occasion_id: String) -> String:
+	match occasion_id:
+		"new_year", "new_years_eve":
+			return "festival_new_year_bell"
+		"summer_matsuri":
+			return "festival_firework_crackle"
+		"hanami":
+			return "festival_kagura_bell"
+		"tanabata", "mid_autumn", "starlight_watch":
+			return "festival_star_chime"
+		"halloween":
+			return "festival_night_owl"
+		"christmas":
+			return "festival_sleigh_bell"
+		"lantern_night":
+			return "festival_lantern_whoosh"
+		"bonfire_feast":
+			return "festival_taiko_far"
+		"caravan_market":
+			return "festival_market_chime"
+		_:
+			return "ritual_bells"
 
 func play_shop(kind: String) -> void:
 	play(kind, float(SHOP_VOLUME_DB.get(kind, -16.5)))

@@ -892,7 +892,11 @@ func _test_floating() -> void:
 	await click(ui.nav.roster)
 	await click(ui.refs.compact_dock)
 	check(ui.window_mode.compact and ui.floating_status.visible and not ui.refs.dock.visible and not ui.management_window.visible, "collapse leaves only the floating status window")
-	check(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"Master")), "the floating status window is silent")
+	check(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"BGM"))
+		and AudioServer.is_bus_mute(AudioServer.get_bus_index(&"Ambient"))
+		and AudioServer.is_bus_mute(AudioServer.get_bus_index(&"SFX"))
+		and not AudioServer.is_bus_mute(AudioServer.get_bus_index(&"Master")),
+		"the floating status window silences BGM/Ambient/SFX while keeping delicate UI interaction Foley available")
 	check(ui.floating_status.team_a_pie.custom_minimum_size.x == ui.floating_status.team_a_caption.get_theme_font_size("font_size"),
 		"the floating battle progress marker follows the status font size")
 	check(window.get_window_id() == root_id and window.content_scale_size == ui.WindowMode.Layout.floating_canvas_size() and ui.floating_status.size == Vector2(ui.WindowMode.Layout.FLOATING_SIZE), "floating mode shrinks the native root surface to the floating card and its shadow gutter")
@@ -1053,9 +1057,14 @@ func _test_concealed() -> void:
 	await key(KEY_ESCAPE)
 	await click(ui.refs.hide_dock)
 	check(ui.window_mode.concealed and not ui.refs.dock.visible and not ui.management_window.visible, "eye hides the scene")
-	# 隐藏后窗口**真的不在屏幕上了**：不是缩成 40×40 的小方块，而是 hide() + 托盘图标。
-	await _wait_minimized(window)
-	check(window.mode == Window.MODE_MINIMIZED, "hidden mode takes the native window off the desktop instead of shrinking it")
+	# 隐藏后窗口**真的不在屏幕上了**：macOS 保持无边框 1x1 空透明穿透视口 + 菜单栏常驻图标，其他平台最小化到托盘。
+	if OS.get_name() == "macOS":
+		check(ui.window_mode.is_hidden_to_tray() and window.borderless and not ui.refs.restore_dock.visible and window.size.x <= 4 and window.size.y <= 4,
+			"macOS hidden mode silently parks a tiny borderless transparent window without a native titlebar")
+	else:
+		await _wait_minimized(window)
+		check(window.mode == Window.MODE_MINIMIZED, "hidden mode takes the native window off the desktop instead of shrinking it")
+	check(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"Master")), "hidden silent background mode mutes Master completely")
 	check(ui.window_mode.indicator != null and ui.window_mode.indicator.visible, "a tray indicator stays behind for recovery")
 	var before: int = app.controller.model.state.gold
 	app.controller.model.camp_clock = 0.0
@@ -1074,8 +1083,12 @@ func _test_concealed() -> void:
 	ui.window_mode.restore_dock_preferences(preferences)
 	ui._sync_dock_mode()
 	await frame()
-	await _wait_minimized(window)
-	check(ui.window_mode.concealed and window.mode == Window.MODE_MINIMIZED, "a saved hidden mode boots straight into the tray")
+	if OS.get_name() == "macOS":
+		check(ui.window_mode.concealed and ui.window_mode.is_hidden_to_tray() and window.borderless and not ui.refs.restore_dock.visible and window.size.x <= 4 and window.size.y <= 4,
+			"a saved hidden mode boots straight into silent macOS background mode")
+	else:
+		await _wait_minimized(window)
+		check(ui.window_mode.concealed and window.mode == Window.MODE_MINIMIZED, "a saved hidden mode boots straight into the tray")
 	ui.window_mode.indicator.pressed.emit()
 	await frame()
 	check_layout("scene strip")

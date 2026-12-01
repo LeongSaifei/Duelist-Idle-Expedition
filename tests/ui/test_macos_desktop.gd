@@ -43,11 +43,29 @@ func _run() -> void:
 	ui.handle_desktop_action("hide")
 	await process_frame
 	check(ui.window_mode.concealed, "desktop menu hides the camp")
+	if OS.get_name() == "macOS" and DisplayServer.get_name() != "headless":
+		var win: Window = ui.get_window()
+		check(ui.window_mode.is_hidden_to_tray() and win.borderless and not ui.refs.restore_dock.visible and win.size.x <= 4 and win.size.y <= 4,
+			"macOS silent hide keeps borderless transparent tiny window with no native titlebar or eye pill (actual=%s)" % [win.size])
+	check(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"Master")), "silent background hide mutes Master audio bus")
 	ui.window_mode._on_tray_menu(0)
 	await process_frame
-	check(not ui.window_mode.concealed, "status menu restores camp")
+	check(not ui.window_mode.concealed and not ui.window_mode.compact, "status menu restores camp when hidden from full camp")
 	if OS.get_name() == "macOS" and DisplayServer.get_name() != "headless":
 		check(ui.window_mode.indicator.visible, "menu bar icon stays after restoring")
+	# Hide from compact floating window -> waking via tray remembers compact mode, while "show" forces full camp.
+	ui.handle_desktop_action("compact")
+	await process_frame
+	check(ui.window_mode.compact and ui.floating_status.visible, "menu enters compact floating companion")
+	ui.handle_desktop_action("hide")
+	await process_frame
+	check(ui.window_mode.concealed and not ui.floating_status.visible, "hiding from compact floating window conceals silently")
+	ui.window_mode._on_tray_menu(0)
+	await process_frame
+	check(not ui.window_mode.concealed and ui.window_mode.compact and ui.floating_status.visible, "waking from silent hide restores the pre-hide compact floating window")
+	ui.handle_desktop_action("show")
+	await process_frame
+	check(not ui.window_mode.compact and not ui.window_mode.concealed and ui.refs.dock.visible, "explicit show camp restores full camp even after waking into compact")
 	ui.window_mode._on_tray_menu(4)
 	await process_frame
 	check(FileAccess.file_exists(app.controller.saves.path), "status menu explicitly saves progress")

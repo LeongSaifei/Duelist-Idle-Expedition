@@ -32,6 +32,10 @@ signal climate_reset_requested
 signal defaults_reset_requested
 ## Emitted when the user selects a frame-rate cap (`60` or `30`).
 signal fps_chosen(fps: int)
+## Emitted when the user selects a daylight cadence (`cycle`, `realtime`, `day`, `night`).
+signal daylight_mode_chosen(mode: String)
+
+const DAYLIGHT_MODES := ["cycle", "realtime", "day", "night"]
 
 static var SECTIONS: Array = preload("res://scripts/contracts/glossary.gd").resolve_copy_data(preload("res://data/copy/labels/interface.json").data["settings_page.sections"])
 
@@ -87,6 +91,9 @@ var _display_dock_pinned := true
 var _display_reduced := false
 var _bell_tex: Texture2D
 var _bell_muted_tex: Texture2D
+var _music_tex: Texture2D
+var _music_muted_tex: Texture2D
+var _camp_toys_card: PanelContainer
 var _flip_tween: Tween
 var _vernier_last_bucket := {}
 var _dragging_sliders := {}
@@ -416,6 +423,18 @@ func show_volume(percent: int) -> void:
 	mute_btn.icon = _bell_muted_tex if vol <= 0 else _bell_tex
 
 
+## Refreshes the BGM volume percentage label and antique music-note mute icon.
+func show_bgm_volume(percent: int) -> void:
+	var vol := clampi(percent, 0, 100)
+	var row: HBoxContainer = $Main/Body/Pages/Display/Content/MusicRow
+	var amount: Label = row.get_node("Amount")
+	UI.set_copy(amount, GameText.settings_ui("settings_page.show_volume.amount_text") if vol <= 0 else "%d%%" % vol)
+	amount.add_theme_color_override("font_color", UI.SEAL if vol <= 0 else NOTE_INK)
+	var mute_btn: Button = row.get_node_or_null("MuteButton")
+	if mute_btn != null:
+		mute_btn.icon = _music_muted_tex if vol <= 0 else _music_tex
+
+
 ## Refreshes the `60 | 30 节能` segmented FPS control without emitting `fps_chosen`.
 func show_fps(fps: int) -> void:
 	var is_30 := fps <= 30
@@ -423,6 +442,23 @@ func show_fps(fps: int) -> void:
 	var b30: Button = $Main/Body/Pages/Display/Content/Scale/FpsChoices/Fps30
 	b60.set_pressed_no_signal(not is_30)
 	b30.set_pressed_no_signal(is_30)
+
+
+## Refreshes the daylight cadence selector and Almanac badge label without emitting `daylight_mode_chosen`.
+func show_daylight_mode(mode: String) -> void:
+	var idx := DAYLIGHT_MODES.find(mode)
+	if idx < 0: idx = 0
+	var opt: OptionButton = almanac.get_node_or_null("DaylightRow/Options")
+	if opt != null: opt.select(idx)
+	var cadence: Label = almanac.get_node_or_null("Summary/WeatherBadge/Box/Cadence")
+	if cadence != null:
+		var labels := [
+			GameText.settings_ui("settings_page.daylight.cycle"),
+			GameText.settings_ui("settings_page.daylight.realtime"),
+			GameText.settings_ui("settings_page.daylight.day"),
+			GameText.settings_ui("settings_page.daylight.night"),
+		]
+		UI.set_copy(cadence, String(labels[idx]))
 
 
 ## Updates the left summary text inside the unified ArchiveStrip (`旅团档案`).
@@ -525,6 +561,7 @@ func _setup_pages() -> void:
 	var section_headings := [
 		$Main/Body/Pages/Display/Content/VisualHeading,
 		$Main/Body/Pages/Display/Content/AudioHeading,
+		$Main/Body/Pages/Almanac/Content/ClimateHeading,
 		$Main/Body/Pages/Progress/Content/ArchiveCards/BackupCard/Body/BackupHeading,
 		$Main/Body/Pages/Progress/Content/ArchiveCards/NewCard/Body/NewHeading,
 		$Main/Body/Pages/Controls/Content/NavCard/Body/Heading,
@@ -552,9 +589,15 @@ func _setup_pages() -> void:
 		$Main/Body/Pages/Display/Content/Scale/FpsLabel,
 		$Main/Body/Pages/Display/Content/Pinned/Copy/Note,
 		$Main/Body/Pages/Display/Content/Motion/Copy/Note,
+		$Main/Body/Pages/Display/Content/Companion/Copy/Note,
 		$Main/Body/Pages/Display/Content/VolumeRow/Amount,
+		$Main/Body/Pages/Display/Content/MusicRow/Amount,
 		$Main/Body/Pages/Display/Content/UiSfxRow/Copy/Note,
+		$Main/Body/Pages/Almanac/Content/DaylightRow/Copy/Note,
 		$Main/Body/Pages/Almanac/Content/ThunderRow/Copy/Note,
+		$Main/Body/Pages/Almanac/Content/PrecipitationRow/Copy/Note,
+		$Main/Body/Pages/Almanac/Content/LeavesRow/Copy/Note,
+		$Main/Body/Pages/Almanac/Content/FestivalDecorRow/Copy/Note,
 		$Main/Body/Pages/Progress/Content/ArchiveStrip/Row/SettingsSave,
 		$Main/Body/Pages/Progress/Content/ArchiveCards/BackupCard/Body/RestoreHint,
 		$Main/Body/Pages/Progress/Content/ArchiveCards/NewCard/Body/NewNote,
@@ -571,13 +614,19 @@ func _setup_pages() -> void:
 	for row in [
 		$Main/Body/Pages/Display/Content/Scale,
 		$Main/Body/Pages/Display/Content/Pinned,
+		$Main/Body/Pages/Display/Content/Motion,
 		$Main/Body/Pages/Display/Content/VolumeRow,
+		$Main/Body/Pages/Display/Content/MusicRow,
+		almanac.get_node("DaylightRow"),
+		almanac.get_node("ThunderRow"),
+		almanac.get_node("PrecipitationRow"),
+		almanac.get_node("LeavesRow"),
 	]:
 		_attach_washi_row_rule(row)
 	for tail_row in [
-		$Main/Body/Pages/Display/Content/Motion,
+		$Main/Body/Pages/Display/Content/Companion,
 		$Main/Body/Pages/Display/Content/UiSfxRow,
-		almanac.get_node("ThunderRow"),
+		almanac.get_node("FestivalDecorRow"),
 	]:
 		_attach_row_hover_wash(tail_row)
 
@@ -587,12 +636,20 @@ func _setup_pages() -> void:
 	# Canonical pixel antique bronze bell mute button + channel wave icon + brass vernier volume gauge.
 	_bell_tex = UIIcons.texture_at("audio", 18)
 	_bell_muted_tex = UIIcons.texture_at("mute", 18)
+	_music_tex = _make_music_note_icon(false)
+	_music_muted_tex = _make_music_note_icon(true)
 	var mute_btn: Button = $Main/Body/Pages/Display/Content/VolumeRow/MuteButton
 	mute_btn.icon = _bell_tex
 	mute_btn.expand_icon = true
 	mute_btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	mute_btn.add_theme_constant_override("icon_max_width", 18)
 	_style_bell_mute_button(mute_btn)
+	var bgm_mute_btn: Button = $Main/Body/Pages/Display/Content/MusicRow/MuteButton
+	bgm_mute_btn.icon = _music_tex
+	bgm_mute_btn.expand_icon = true
+	bgm_mute_btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	bgm_mute_btn.add_theme_constant_override("icon_max_width", 18)
+	_style_bell_mute_button(bgm_mute_btn)
 	$Main/Body/Pages/Display/Content/UiSfxRow/Icon.texture = _make_channel_icon()
 	var vol_track := GaugeTrackStyle.new()
 	vol_track.mode = "volume"
@@ -667,6 +724,9 @@ func _setup_pages() -> void:
 		if blessing_lbl.visible and blessing_lbl.size.y > 8.0:
 			blessing_lbl.draw_rect(Rect2(2.0, floorf((blessing_lbl.size.y - 4.0) * 0.5), 4.0, 4.0), Color("c49640")))
 	almanac.get_node("ThunderRow/Icon").weather = 5
+	almanac.get_node("PrecipitationRow/Icon").weather = 16
+	almanac.get_node("LeavesRow/Icon").texture = _make_leaf_icon()
+	almanac.get_node("FestivalDecorRow/Icon").texture = _make_lantern_icon()
 
 	# Developer Almanac calibration recessed parchment tray.
 	var ed_head: Label = editor.get_node("EditorHeader/Heading")
@@ -742,6 +802,7 @@ func _setup_pages() -> void:
 	for ctrl_row in controls_content.find_children("*", "HBoxContainer", true, false):
 		if ctrl_row.name != "ActionCards":
 			_attach_row_hover_wash(ctrl_row)
+	_mount_camp_toys_footer(controls_content)
 
 	# Developer page: merchant Daifukucho (大福帳) ruled ledger StyleBox drawn BEHIND crisp ink text!
 	var summary_lbl: Label = $Main/Body/Pages/Developer/Content/EconomySummary
@@ -757,6 +818,7 @@ func _setup_pages() -> void:
 	# Carved wooden/ivory plaque OptionButtons.
 	for opt in [
 		$Main/Body/Pages/Display/Content/Scale/UiScale,
+		almanac.get_node("DaylightRow/Options"),
 		season_options,
 		weather_options,
 		direction_options,
@@ -850,52 +912,6 @@ func _attach_washi_row_rule(row: Control) -> void:
 func _setup_fps_segment() -> void:
 	for button in $Main/Body/Pages/Display/Content/Scale/FpsChoices.get_children():
 		_style_carved_selector(button, 10.0)
-
-
-func _refresh_fps_segment() -> void:
-	var active_box := UI.flat_box({
-		"bg_color": Color("fbf5e6"),
-		"corner_radius_top_left": 3, "corner_radius_top_right": 3,
-		"corner_radius_bottom_left": 3, "corner_radius_bottom_right": 3,
-		"shadow_color": Color(0.16, 0.11, 0.06, 0.14),
-		"shadow_size": 2,
-		"shadow_offset": Vector2(0, 1),
-		"content_margin_left": 8.0,
-		"content_margin_right": 8.0,
-		"content_margin_top": 3.0,
-		"content_margin_bottom": 3.0,
-	})
-	var idle_box := StyleBoxEmpty.new()
-	idle_box.content_margin_left = 8.0
-	idle_box.content_margin_right = 8.0
-	idle_box.content_margin_top = 3.0
-	idle_box.content_margin_bottom = 3.0
-	var hov_box := UI.flat_box({
-		"bg_color": Color(0.58, 0.42, 0.24, 0.08),
-		"corner_radius_top_left": 3, "corner_radius_top_right": 3,
-		"corner_radius_bottom_left": 3, "corner_radius_bottom_right": 3,
-		"content_margin_left": 8.0,
-		"content_margin_right": 8.0,
-		"content_margin_top": 3.0,
-		"content_margin_bottom": 3.0,
-	})
-	var focus_box := UI.ornament("00000000", "9e4232", 3, "focus")
-	for btn in [
-		$Main/Body/Pages/Display/Content/Scale/FpsChoices/Fps60,
-		$Main/Body/Pages/Display/Content/Scale/FpsChoices/Fps30,
-	]:
-		var on: bool = btn.button_pressed
-		btn.add_theme_stylebox_override("normal", active_box if on else idle_box)
-		btn.add_theme_stylebox_override("hover", active_box if on else hov_box)
-		btn.add_theme_stylebox_override("pressed", active_box)
-		btn.add_theme_stylebox_override("hover_pressed", active_box)
-		btn.add_theme_stylebox_override("focus", focus_box)
-		var col := UI.INK if on else NOTE_INK
-		btn.add_theme_color_override("font_color", col)
-		btn.add_theme_color_override("font_hover_color", UI.INK)
-		btn.add_theme_color_override("font_focus_color", col)
-		btn.add_theme_color_override("font_pressed_color", UI.INK)
-		btn.add_theme_color_override("font_hover_pressed_color", UI.INK)
 
 
 func _style_bell_mute_button(button: Button) -> void:
@@ -998,18 +1014,18 @@ static func _make_channel_icon() -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 
-static func _make_bell_icon(muted := false) -> ImageTexture:
-	# 10x10 antique bronze shrine bell pixel icon scaled 2x -> 20x20 (with vermilion slash when muted).
+static func _make_music_note_icon(muted := false) -> ImageTexture:
+	# 10x10 antique bronze beamed eighth-note glyph scaled 2x -> 20x20 (with vermilion slash when muted).
 	var pattern := [
-		"....##....",
-		"...#HH#...",
-		"..#HBB#...",
-		"..#HBBB#..",
-		"..#BBBB#..",
-		".#BBBBB#..",
-		".#DDDDDD#.",
-		"##########",
-		"....##....",
+		"..........",
+		"....#####.",
+		"....#BBB#.",
+		"....#...#.",
+		"....#...#.",
+		"..###..###",
+		".#HB#.#HB#",
+		".#BD#.#BD#",
+		"..##...##.",
 		"..........",
 	]
 	var img := Image.create(20, 20, false, Image.FORMAT_RGBA8)
@@ -1224,12 +1240,18 @@ func _connect_controls() -> void:
 			_update_local_previews())
 
 	_bind_vernier_slider_audio($Main/Body/Pages/Display/Content/VolumeRow/Slider, "volume", 5.0)
+	_bind_vernier_slider_audio($Main/Body/Pages/Display/Content/MusicRow/Slider, "bgm_volume", 5.0)
 	_bind_vernier_slider_audio(editor.get_node("CampTime/Slider"), "camp_time", 30.0)
+	_sync_controls_keycaps()
 
 	$Main/Body/Pages/Display/Content/Scale/UiScale.item_selected.connect(func(index):
 		var scales := [1.0, 0.85, 0.70, 0.50]
 		_display_scale = scales[clampi(index, 0, scales.size() - 1)]
 		_update_local_previews())
+	almanac.get_node("DaylightRow/Options").item_selected.connect(func(index: int):
+		var mode: String = DAYLIGHT_MODES[clampi(index, 0, DAYLIGHT_MODES.size() - 1)]
+		show_daylight_mode(mode)
+		daylight_mode_chosen.emit(mode))
 
 	resized.connect(_arrange)
 	visibility_changed.connect(_arrange)
@@ -1319,10 +1341,15 @@ func _switches() -> Array[CheckButton]:
 		$Main/Body/Pages/Display/Content/Pinned/DockPinned,
 		$Main/Body/Pages/Display/Content/Pinned/Value,
 		$Main/Body/Pages/Display/Content/Motion/Value,
+		$Main/Body/Pages/Display/Content/Companion/Bubbles,
+		$Main/Body/Pages/Display/Content/Companion/StartCompact,
 		$Main/Body/Pages/Display/Content/UiSfxRow/Value,
 		$Main/Body/Pages/Display/Content/UiSfxRow/AmbientAudio,
 		$Main/Body/Pages/Display/Content/UiSfxRow/Battle,
 		thunder_switch,
+		almanac.get_node("PrecipitationRow/Value"),
+		almanac.get_node("LeavesRow/Value"),
+		almanac.get_node("FestivalDecorRow/Value"),
 	]
 
 
@@ -1360,6 +1387,10 @@ func _change_developer_mode(enabled: bool) -> void:
 func set_developer_mode(enabled: bool) -> void:
 	advanced_open = enabled
 	editor.visible = enabled
+	for n_name in ["ClimateGap", "ClimateHeading", "DaylightRow", "PrecipitationRow", "LeavesRow", "FestivalDecorRow"]:
+		var node := almanac.get_node_or_null(n_name)
+		if node != null:
+			node.visible = not enabled
 	editor.get_node("Error").hide()
 	if not enabled and selected_section == 4:
 		select_section(0, true)
@@ -1452,7 +1483,7 @@ func _mount_occasion_preview_selector() -> void:
 		return
 	var row := HBoxContainer.new()
 	row.name = "OccasionRow"
-	row.add_theme_constant_override("separation", 10)
+	row.add_theme_constant_override("separation", 8)
 	var row_pad := MarginContainer.new()
 	row_pad.name = "OccasionPad"
 	row_pad.add_theme_constant_override("margin_left", 14)
@@ -1463,7 +1494,7 @@ func _mount_occasion_preview_selector() -> void:
 
 	var lbl := Label.new()
 	UI.set_copy(lbl, GameText.settings_ui("settings_page.mount_occasion_preview_selector.lbl_text"))
-	lbl.custom_minimum_size = Vector2(46, 0)
+	lbl.custom_minimum_size = Vector2(40, 28)
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	lbl.theme_type_variation = "BodyLabel"
 	lbl.add_theme_color_override("font_color", UI.INK)
@@ -1471,7 +1502,7 @@ func _mount_occasion_preview_selector() -> void:
 
 	occasion_options = OptionButton.new()
 	occasion_options.name = "Options"
-	occasion_options.custom_minimum_size = Vector2(204, 0)
+	occasion_options.custom_minimum_size = Vector2(204, 28)
 	occasion_options.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	occasion_options.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	occasion_options.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -1622,6 +1653,8 @@ func select_section(index: int, silent := false) -> void:
 		nav_buttons[i].set_pressed_no_signal(i == index)
 	if is_instance_valid(folio_plate):
 		folio_plate.set_section(index)
+	if index == 3:
+		_sync_controls_keycaps()
 	_arrange()
 	if changed and not silent:
 		_play_sound("volume_turn")
@@ -1657,6 +1690,8 @@ func sync_switches() -> void:
 		$Main/Body/Pages/Display/Content/Pinned/Value: GameText.settings_ui("settings_page.sync_switches_2"),
 		$Main/Body/Pages/Display/Content/UiSfxRow/Value: GameText.settings_ui("settings_page.sync_switches_3"),
 		$Main/Body/Pages/Display/Content/UiSfxRow/AmbientAudio: GameText.settings_ui("settings_page.sync_switches_4"),
+		$Main/Body/Pages/Display/Content/Companion/Bubbles: GameText.settings_ui("settings_page.sync_switches_bubbles"),
+		$Main/Body/Pages/Display/Content/Companion/StartCompact: GameText.settings_ui("settings_page.sync_switches_start_compact"),
 	}
 	for button in _switches():
 		UI.Typography.apply(button, &"caption")
@@ -1790,3 +1825,148 @@ func handle_shortcut(event: InputEventKey, _viewport: Viewport) -> bool:
 			step_section(1)
 			return true
 	return false
+
+
+static func _make_leaf_icon() -> ImageTexture:
+	# 12x12 autumn maple leaf & drifting spring petal pixel icon scaled 2x -> 24x24.
+	var pattern := [
+		"............",
+		".....##.....",
+		"....#HH#....",
+		"..##HBBH##..",
+		".#HBBBBBBH#.",
+		"..#BBDDDB#..",
+		"...#BDDD#...",
+		"....##S#..PP",
+		".....#S#.PPP",
+		".....#S#..P.",
+		"......#.....",
+		"............",
+	]
+	var img := Image.create(24, 24, false, Image.FORMAT_RGBA8)
+	var palette := {
+		"#": Color("4b3120"), "H": Color("df7b4d"), "B": Color("c25534"),
+		"D": Color("8e3824"), "S": Color("6a482c"), "P": Color("e29aa8"),
+	}
+	for y in 12:
+		var row: String = pattern[y]
+		for x in 12:
+			var ch := row[x]
+			if not palette.has(ch):
+				continue
+			var col: Color = palette[ch]
+			for dy in 2:
+				for dx in 2:
+					img.set_pixel(x * 2 + dx, y * 2 + dy, col)
+	return ImageTexture.create_from_image(img)
+
+
+static func _make_lantern_icon() -> ImageTexture:
+	# 12x12 warm paper festival chochin lantern pixel icon scaled 2x -> 24x24.
+	var pattern := [
+		".....##.....",
+		"....#KK#....",
+		"...#HHHH#...",
+		"..#HGGGGH#..",
+		"..#GLLLLG#..",
+		"..#GRRRRG#..",
+		"..#GLLLLG#..",
+		"..#HGGGGH#..",
+		"...#DDDD#...",
+		"....#KK#....",
+		".....TT.....",
+		".....T......",
+	]
+	var img := Image.create(24, 24, false, Image.FORMAT_RGBA8)
+	var palette := {
+		"#": Color("472d1d"), "K": Color("2f2018"), "H": Color("df6d4d"),
+		"G": Color("c84b36"), "L": Color("f6ce74"), "R": Color("b33a2a"),
+		"D": Color("8f2e22"), "T": Color("c99844"),
+	}
+	for y in 12:
+		var row: String = pattern[y]
+		for x in 12:
+			var ch := row[x]
+			if not palette.has(ch):
+				continue
+			var col: Color = palette[ch]
+			for dy in 2:
+				for dx in 2:
+					img.set_pixel(x * 2 + dx, y * 2 + dy, col)
+	return ImageTexture.create_from_image(img)
+
+
+func _mount_camp_toys_footer(controls_content: VBoxContainer) -> void:
+	if _camp_toys_card != null or controls_content == null:
+		return
+	var panel := PanelContainer.new()
+	panel.name = "CampToysNote"
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_theme_stylebox_override("panel", UI.flat_box({
+		"bg_color": Color("f4ecda"),
+		"corner_radius_top_left": 3, "corner_radius_top_right": 3,
+		"corner_radius_bottom_left": 3, "corner_radius_bottom_right": 3,
+		"content_margin_left": 12.0, "content_margin_right": 12.0,
+		"content_margin_top": 7.0, "content_margin_bottom": 7.0,
+	}))
+	panel.draw.connect(func():
+		var r := Rect2(Vector2.ZERO, panel.size)
+		if r.size.x > 24.0 and r.size.y > 12.0:
+			panel.draw_rect(Rect2(0.0, 5.0, 2.0, r.size.y - 10.0), Color(0.56, 0.44, 0.30, 0.42)))
+	var hbox := HBoxContainer.new()
+	hbox.add_theme_constant_override("separation", 10)
+	panel.add_child(hbox)
+	var tag := Label.new()
+	tag.theme_type_variation = "CaptionLabel"
+	tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.set_copy(tag, GameText.settings_ui("settings_page.controls.camp_toys_heading"))
+	tag.add_theme_color_override("font_color", UI.INK)
+	hbox.add_child(tag)
+	var note := Label.new()
+	note.name = "Note"
+	note.theme_type_variation = "CaptionLabel"
+	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.set_copy(note, GameText.settings_ui("settings_page.controls.camp_toys_note"))
+	note.add_theme_color_override("font_color", NOTE_INK)
+	hbox.add_child(note)
+	controls_content.add_child(panel)
+	_camp_toys_card = panel
+
+
+## Syncs Volume 4 keycap labels live from InputActions so rebound keys stay accurate.
+func _sync_controls_keycaps() -> void:
+	var ctrl: Node = get_node_or_null("Main/Body/Pages/Controls/Content")
+	if ctrl == null:
+		return
+	var grid_map := [
+		["NavCard/Body/Grid/0/Key", &"nav_page_1"],
+		["NavCard/Body/Grid/1/Key", &"nav_page_2"],
+		["NavCard/Body/Grid/2/Key", &"nav_page_3"],
+		["NavCard/Body/Grid/3/Key", &"nav_page_4"],
+		["NavCard/Body/Grid/4/Key", &"nav_page_5"],
+		["NavCard/Body/Grid/5/Key", &"nav_page_6"],
+		["NavCard/Body/Grid/6/Key", &"nav_page_7"],
+		["NavCard/Body/Grid/7/Key", &"nav_page_8"],
+		["NavCard/Body/Grid/8/Key", &"nav_page_9"],
+		["NavCard/Body/Grid/9/Key", &"nav_shop"],
+		["NavCard/Body/Grid/10/Key", &"nav_bag"],
+		["NavCard/Body/Grid/11/Key", &"toggle_mute"],
+		["ActionCards/CameraCard/Body/4/Key", &"battle_pause"],
+		["ActionCards/WindowCard/Body/0/Key", &"nav_back"],
+	]
+	for pair in grid_map:
+		var lbl := ctrl.get_node_or_null(String(pair[0])) as Label
+		if lbl != null:
+			var txt := InputActions.display_label(pair[1])
+			if not txt.is_empty():
+				UI.set_copy(lbl, txt)
+	var tab_lbl := ctrl.get_node_or_null("ActionCards/CameraCard/Body/0/Key") as Label
+	if tab_lbl != null:
+		var prev_k := InputActions.display_label(InputActions.NAV_TAB_PREV)
+		var next_k := InputActions.display_label(InputActions.NAV_TAB_NEXT)
+		if not prev_k.is_empty() and not next_k.is_empty():
+			UI.set_copy(tab_lbl, "%s / %s" % [prev_k, next_k])

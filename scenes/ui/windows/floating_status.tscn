@@ -11,25 +11,24 @@
 [ext_resource type="Script" path="res://scripts/views/shared/level_badge.gd" id="level_badge"]
 [ext_resource type="Theme" path="res://assets/ui/game_theme.tres" id="shared_6"]
 [ext_resource type="Shader" path="res://assets/camp/shaders/camp_chrome.gdshader" id="chrome_shader"]
-
 [ext_resource type="Script" path="res://scripts/views/shared/registered_icon.gd" id="registered_icon"]
 
-[sub_resource type="AtlasTexture" id="icon_shared_10"]
+[sub_resource type="AtlasTexture" id="icon_move"]
 script = ExtResource("registered_icon")
 size_px = 14
 icon_id = "system/move"
 
-[sub_resource type="AtlasTexture" id="icon_shared_eye"]
+[sub_resource type="AtlasTexture" id="icon_eye"]
 script = ExtResource("registered_icon")
 size_px = 14
 icon_id = "system/eye"
 
-[sub_resource type="AtlasTexture" id="icon_shared_11"]
+[sub_resource type="AtlasTexture" id="icon_expand"]
 script = ExtResource("registered_icon")
 size_px = 14
-icon_id = "system/settings"
+icon_id = "camp/expand"
 
-[sub_resource type="AtlasTexture" id="icon_shared_12"]
+[sub_resource type="AtlasTexture" id="icon_exit"]
 script = ExtResource("registered_icon")
 size_px = 14
 icon_id = "system/exit"
@@ -44,33 +43,58 @@ script = ExtResource("registered_icon")
 size_px = 16
 icon_id = "expedition/team_b"
 
+[sub_resource type="AtlasTexture" id="icon_charm_expedition"]
+script = ExtResource("registered_icon")
+size_px = 16
+icon_id = "expedition/map"
+
+[sub_resource type="AtlasTexture" id="icon_charm_roster"]
+script = ExtResource("registered_icon")
+size_px = 16
+icon_id = "camp/member"
+
+[sub_resource type="AtlasTexture" id="icon_charm_camp"]
+script = ExtResource("registered_icon")
+size_px = 16
+icon_id = "camp/camp"
+
+[sub_resource type="AtlasTexture" id="icon_charm_forge"]
+script = ExtResource("registered_icon")
+size_px = 16
+icon_id = "camp/forge"
+
+[sub_resource type="AtlasTexture" id="icon_charm_bag"]
+script = ExtResource("registered_icon")
+size_px = 16
+icon_id = "camp/bag"
+
+[sub_resource type="AtlasTexture" id="icon_charm_shop"]
+script = ExtResource("registered_icon")
+size_px = 16
+icon_id = "camp/shop"
+
+[sub_resource type="AtlasTexture" id="icon_charm_achievements"]
+script = ExtResource("registered_icon")
+size_px = 16
+icon_id = "camp/ema"
+
+[sub_resource type="AtlasTexture" id="icon_charm_codex"]
+script = ExtResource("registered_icon")
+size_px = 16
+icon_id = "controls/book"
+
+[sub_resource type="AtlasTexture" id="icon_charm_pvp"]
+script = ExtResource("registered_icon")
+size_px = 16
+icon_id = "combat/pvp"
+
+[sub_resource type="AtlasTexture" id="icon_charm_settings"]
+script = ExtResource("registered_icon")
+size_px = 16
+icon_id = "system/settings"
+
 [sub_resource type="ShaderMaterial" id="chrome_material"]
 shader = ExtResource("chrome_shader")
-
-[sub_resource type="StyleBoxFlat" id="card_surface"]
-bg_color = Color(0.964706, 0.941176, 0.886275, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-
-[sub_resource type="StyleBoxFlat" id="track"]
-bg_color = Color(0.878, 0.839, 0.753, 1)
-border_width_top = 1
-border_color = Color(0.24, 0.17, 0.1, 0.14)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_left = 2
-corner_radius_bottom_right = 2
-
-[sub_resource type="StyleBoxFlat" id="fill"]
-bg_color = Color(0.322, 0.427, 0.29, 1)
-border_width_top = 1
-border_color = Color(0.56, 0.69, 0.51, 0.65)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_left = 2
-corner_radius_bottom_right = 2
 
 [sub_resource type="StyleBoxEmpty" id="empty_box"]
 
@@ -83,7 +107,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_default_cursor_shape = 13
 theme = ExtResource("shared_6")
-theme_override_styles/panel = SubResource("card_surface")
+theme_override_styles/panel = SubResource("empty_box")
 script = ExtResource("1_vtilk")
 
 [node name="Root" type="VBoxContainer" parent="."]
@@ -91,13 +115,14 @@ layout_mode = 2
 theme_override_constants/separation = 0
 
 [node name="Banner" type="MarginContainer" parent="Root"]
-custom_minimum_size = Vector2(0, 36)
+custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 8
 theme_override_constants/margin_top = 6
 theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 6
+theme_override_constants/margin_bottom = 4
+metadata/floating_ref = "banner"
 
 [node name="BannerRow" type="HBoxContainer" parent="Root/Banner"]
 layout_mode = 2
@@ -105,9 +130,9 @@ mouse_filter = 2
 theme_override_constants/separation = 5
 
 [node name="CampButton" type="Button" parent="Root/Banner/BannerRow"]
-custom_minimum_size = Vector2(58, 22)
+custom_minimum_size = Vector2(56, 22)
 layout_mode = 2
-size_flags_vertical = 4
+size_flags_vertical = 0
 mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("empty_box")
 theme_override_styles/pressed = SubResource("empty_box")
@@ -130,7 +155,7 @@ metadata/floating_ref = "level_label"
 [node name="AlmanacButton" type="Button" parent="Root/Banner/BannerRow"]
 custom_minimum_size = Vector2(46, 22)
 layout_mode = 2
-size_flags_vertical = 4
+size_flags_vertical = 0
 mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("empty_box")
 theme_override_styles/pressed = SubResource("empty_box")
@@ -167,6 +192,17 @@ texture_filter = 1
 script = ExtResource("weather_icon")
 metadata/floating_ref = "weather_icon"
 
+[node name="TermLabel" type="Label" parent="Root/Banner/BannerRow/AlmanacButton/WeatherRow"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"CaptionLabel"
+theme_override_colors/font_color = Color(0.96, 0.92, 0.82, 0.94)
+theme_override_font_sizes/font_size = 10
+vertical_alignment = 1
+metadata/floating_ref = "term_label"
+
 [node name="BannerSpacer" type="Control" parent="Root/Banner/BannerRow"]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -174,7 +210,7 @@ mouse_filter = 2
 
 [node name="UtilityStrip" type="PanelContainer" parent="Root/Banner/BannerRow"]
 layout_mode = 2
-size_flags_vertical = 4
+size_flags_vertical = 0
 theme_override_styles/panel = SubResource("empty_box")
 metadata/floating_ref = "utility_strip"
 
@@ -185,49 +221,49 @@ theme_override_constants/separation = 2
 [node name="DragHandle" type="Button" parent="Root/Banner/BannerRow/UtilityStrip/UtilityRow" unique_id=900523948]
 visible = false
 texture_filter = 1
-custom_minimum_size = Vector2(22, 22)
+custom_minimum_size = Vector2(20, 20)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 13
 theme_type_variation = &"QuietButton"
 theme_override_constants/icon_max_width = 14
-icon = SubResource("icon_shared_10")
+icon = SubResource("icon_move")
 icon_alignment = 1
 expand_icon = true
 metadata/floating_ref = "drag_handle"
 
 [node name="HideButton" type="Button" parent="Root/Banner/BannerRow/UtilityStrip/UtilityRow"]
 texture_filter = 1
-custom_minimum_size = Vector2(22, 22)
+custom_minimum_size = Vector2(20, 20)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_type_variation = &"QuietButton"
 theme_override_constants/icon_max_width = 14
-icon = SubResource("icon_shared_eye")
+icon = SubResource("icon_eye")
 icon_alignment = 1
 expand_icon = true
 metadata/floating_ref = "hide_button"
 
-[node name="SettingsButton" type="Button" parent="Root/Banner/BannerRow/UtilityStrip/UtilityRow" unique_id=1178123821]
+[node name="ExpandButton" type="Button" parent="Root/Banner/BannerRow/UtilityStrip/UtilityRow" unique_id=1225862165]
 texture_filter = 1
-custom_minimum_size = Vector2(22, 22)
+custom_minimum_size = Vector2(20, 20)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_type_variation = &"QuietButton"
 theme_override_constants/icon_max_width = 14
-icon = SubResource("icon_shared_11")
+icon = SubResource("icon_expand")
 icon_alignment = 1
 expand_icon = true
-metadata/floating_ref = "settings_button"
+metadata/floating_ref = "expand_button"
 
 [node name="QuitButton" type="Button" parent="Root/Banner/BannerRow/UtilityStrip/UtilityRow" unique_id=1902137727]
 texture_filter = 1
-custom_minimum_size = Vector2(22, 22)
+custom_minimum_size = Vector2(20, 20)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_type_variation = &"QuietButton"
 theme_override_constants/icon_max_width = 14
-icon = SubResource("icon_shared_12")
+icon = SubResource("icon_exit")
 icon_alignment = 1
 expand_icon = true
 metadata/floating_ref = "quit_button"
@@ -236,10 +272,10 @@ metadata/floating_ref = "quit_button"
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
-theme_override_constants/margin_left = 14
-theme_override_constants/margin_top = 6
-theme_override_constants/margin_right = 14
-theme_override_constants/margin_bottom = 6
+theme_override_constants/margin_left = 13
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 13
+theme_override_constants/margin_bottom = 3
 
 [node name="Body" type="VBoxContainer" parent="Root/ContentMargin" unique_id=1118785278]
 layout_mode = 2
@@ -250,19 +286,20 @@ theme_override_constants/separation = 2
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
-theme_override_constants/separation = 1
+theme_override_constants/separation = 2
 
 [node name="Header" type="HBoxContainer" parent="Root/ContentMargin/Body/Status" unique_id=486157410]
+custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 14
-custom_minimum_size = Vector2(0, 22)
 
 [node name="Heading" type="Label" parent="Root/ContentMargin/Body/Status/Header" unique_id=1119130257]
 layout_mode = 2
 size_flags_horizontal = 3
+mouse_filter = 1
 theme_type_variation = &"HeadingLabel"
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 15
 text_overrun_behavior = 3
 metadata/floating_ref = "heading"
 text = "@copy"
@@ -270,12 +307,13 @@ text = "@copy"
 [node name="TeamA" type="HBoxContainer" parent="Root/ContentMargin/Body/Status/Header"]
 visible = false
 layout_mode = 2
-mouse_filter = 2
+mouse_filter = 0
+mouse_default_cursor_shape = 2
 theme_override_constants/separation = 5
 
 [node name="Flag" type="TextureRect" parent="Root/ContentMargin/Body/Status/Header/TeamA"]
 texture_filter = 1
-custom_minimum_size = Vector2(17, 17)
+custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -287,25 +325,27 @@ stretch_mode = 5
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HeadingLabel"
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 15
 vertical_alignment = 1
 metadata/floating_ref = "team_a_caption"
 
 [node name="BattleProgress" type="Control" parent="Root/ContentMargin/Body/Status/Header/TeamA"]
 visible = false
 layout_mode = 2
+mouse_filter = 2
 script = ExtResource("progress_pie")
 metadata/floating_ref = "team_a_pie"
 
 [node name="TeamB" type="HBoxContainer" parent="Root/ContentMargin/Body/Status/Header"]
 visible = false
 layout_mode = 2
-mouse_filter = 2
+mouse_filter = 0
+mouse_default_cursor_shape = 2
 theme_override_constants/separation = 5
 
 [node name="Flag" type="TextureRect" parent="Root/ContentMargin/Body/Status/Header/TeamB"]
 texture_filter = 1
-custom_minimum_size = Vector2(17, 17)
+custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -317,13 +357,14 @@ stretch_mode = 5
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HeadingLabel"
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 15
 vertical_alignment = 1
 metadata/floating_ref = "team_b_caption"
 
 [node name="BattleProgress" type="Control" parent="Root/ContentMargin/Body/Status/Header/TeamB"]
 visible = false
 layout_mode = 2
+mouse_filter = 2
 script = ExtResource("progress_pie")
 metadata/floating_ref = "team_b_pie"
 
@@ -341,7 +382,7 @@ metadata/floating_ref = "reminder_label"
 [node name="Timing" type="VBoxContainer" parent="Root/ContentMargin/Body"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 2
 
 [node name="Readout" type="HBoxContainer" parent="Root/ContentMargin/Body/Timing" unique_id=493165123]
 layout_mode = 2
@@ -367,26 +408,28 @@ script = ExtResource("resource_text")
 metadata/floating_ref = "yield_amounts"
 
 [node name="Progress" type="ProgressBar" parent="Root/ContentMargin/Body/Timing" unique_id=1098192570]
-custom_minimum_size = Vector2(0, 4)
+custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
 mouse_filter = 2
-theme_override_styles/background = SubResource("track")
-theme_override_styles/fill = SubResource("fill")
+theme_override_styles/background = SubResource("empty_box")
+theme_override_styles/fill = SubResource("empty_box")
 show_percentage = false
 metadata/floating_ref = "progress"
 
-[node name="Footer" type="HBoxContainer" parent="Root/ContentMargin/Body" unique_id=779166367]
+[node name="Balances" type="HBoxContainer" parent="Root/ContentMargin/Body" unique_id=779166367]
+custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
+mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="StockLabel" type="Label" parent="Root/ContentMargin/Body/Footer"]
+[node name="StockLabel" type="Label" parent="Root/ContentMargin/Body/Balances"]
 visible = false
 layout_mode = 2
 theme_type_variation = &"CaptionLabel"
 theme_override_colors/font_color = Color(0.451, 0.408, 0.345, 1)
 text = "@copy"
 
-[node name="Resources" type="RichTextLabel" parent="Root/ContentMargin/Body/Footer" unique_id=1598994768]
+[node name="Resources" type="RichTextLabel" parent="Root/ContentMargin/Body/Balances" unique_id=1598994768]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
@@ -394,23 +437,210 @@ vertical_alignment = 1
 script = ExtResource("resource_text")
 metadata/floating_ref = "resources"
 
-[node name="ExpeditionButton" type="Button" parent="Root/ContentMargin/Body/Footer" unique_id=937511542]
-custom_minimum_size = Vector2(52, 26)
+[node name="Metals" type="RichTextLabel" parent="Root/ContentMargin/Body/Balances"]
 layout_mode = 2
-size_flags_vertical = 4
+size_flags_horizontal = 0
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 12
-metadata/floating_ref = "expedition_button"
-text = "@copy"
+horizontal_alignment = 2
+vertical_alignment = 1
+script = ExtResource("resource_text")
+metadata/floating_ref = "metals_readout"
 
-[node name="ExpandButton" type="Button" parent="Root/ContentMargin/Body/Footer" unique_id=1225862165]
-custom_minimum_size = Vector2(54, 26)
+[node name="CraftTray" type="MarginContainer" parent="Root"]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/margin_left = 11
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 11
+theme_override_constants/margin_bottom = 2
+metadata/floating_ref = "craft_tray"
+
+[node name="CraftRow" type="HBoxContainer" parent="Root/CraftTray"]
+layout_mode = 2
+alignment = 1
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="ExpeditionButton" type="Button" parent="Root/CraftTray/CraftRow" unique_id=937511542]
+texture_filter = 1
+custom_minimum_size = Vector2(28, 22)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 12
-metadata/floating_ref = "expand_button"
-text = "@copy"
+theme_override_styles/normal = SubResource("empty_box")
+theme_override_styles/pressed = SubResource("empty_box")
+theme_override_styles/hover = SubResource("empty_box")
+theme_override_styles/disabled = SubResource("empty_box")
+theme_override_styles/focus = SubResource("empty_box")
+theme_override_constants/icon_max_width = 16
+icon = SubResource("icon_charm_expedition")
+icon_alignment = 1
+flat = true
+metadata/floating_ref = "expedition_button"
+metadata/page_key = "expedition"
+
+[node name="RosterButton" type="Button" parent="Root/CraftTray/CraftRow"]
+texture_filter = 1
+custom_minimum_size = Vector2(28, 22)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("empty_box")
+theme_override_styles/pressed = SubResource("empty_box")
+theme_override_styles/hover = SubResource("empty_box")
+theme_override_styles/disabled = SubResource("empty_box")
+theme_override_styles/focus = SubResource("empty_box")
+theme_override_constants/icon_max_width = 16
+icon = SubResource("icon_charm_roster")
+icon_alignment = 1
+flat = true
+metadata/floating_ref = "roster_button"
+metadata/page_key = "roster"
+
+[node name="CampNavButton" type="Button" parent="Root/CraftTray/CraftRow"]
+texture_filter = 1
+custom_minimum_size = Vector2(28, 22)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("empty_box")
+theme_override_styles/pressed = SubResource("empty_box")
+theme_override_styles/hover = SubResource("empty_box")
+theme_override_styles/disabled = SubResource("empty_box")
+theme_override_styles/focus = SubResource("empty_box")
+theme_override_constants/icon_max_width = 16
+icon = SubResource("icon_charm_camp")
+icon_alignment = 1
+flat = true
+metadata/floating_ref = "camp_nav_button"
+metadata/page_key = "camp"
+
+[node name="ForgeButton" type="Button" parent="Root/CraftTray/CraftRow"]
+texture_filter = 1
+custom_minimum_size = Vector2(28, 22)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("empty_box")
+theme_override_styles/pressed = SubResource("empty_box")
+theme_override_styles/hover = SubResource("empty_box")
+theme_override_styles/disabled = SubResource("empty_box")
+theme_override_styles/focus = SubResource("empty_box")
+theme_override_constants/icon_max_width = 16
+icon = SubResource("icon_charm_forge")
+icon_alignment = 1
+flat = true
+metadata/floating_ref = "forge_button"
+metadata/page_key = "forge"
+
+[node name="BagButton" type="Button" parent="Root/CraftTray/CraftRow"]
+texture_filter = 1
+custom_minimum_size = Vector2(28, 22)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("empty_box")
+theme_override_styles/pressed = SubResource("empty_box")
+theme_override_styles/hover = SubResource("empty_box")
+theme_override_styles/disabled = SubResource("empty_box")
+theme_override_styles/focus = SubResource("empty_box")
+theme_override_constants/icon_max_width = 16
+icon = SubResource("icon_charm_bag")
+icon_alignment = 1
+flat = true
+metadata/floating_ref = "bag_button"
+metadata/page_key = "bag"
+
+[node name="ShopButton" type="Button" parent="Root/CraftTray/CraftRow"]
+texture_filter = 1
+custom_minimum_size = Vector2(28, 22)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("empty_box")
+theme_override_styles/pressed = SubResource("empty_box")
+theme_override_styles/hover = SubResource("empty_box")
+theme_override_styles/disabled = SubResource("empty_box")
+theme_override_styles/focus = SubResource("empty_box")
+theme_override_constants/icon_max_width = 16
+icon = SubResource("icon_charm_shop")
+icon_alignment = 1
+flat = true
+metadata/floating_ref = "shop_button"
+metadata/page_key = "shop"
+
+[node name="AchievementsButton" type="Button" parent="Root/CraftTray/CraftRow"]
+texture_filter = 1
+custom_minimum_size = Vector2(28, 22)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("empty_box")
+theme_override_styles/pressed = SubResource("empty_box")
+theme_override_styles/hover = SubResource("empty_box")
+theme_override_styles/disabled = SubResource("empty_box")
+theme_override_styles/focus = SubResource("empty_box")
+theme_override_constants/icon_max_width = 16
+icon = SubResource("icon_charm_achievements")
+icon_alignment = 1
+flat = true
+metadata/floating_ref = "achievements_button"
+metadata/page_key = "achievements"
+
+[node name="CodexButton" type="Button" parent="Root/CraftTray/CraftRow"]
+texture_filter = 1
+custom_minimum_size = Vector2(28, 22)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("empty_box")
+theme_override_styles/pressed = SubResource("empty_box")
+theme_override_styles/hover = SubResource("empty_box")
+theme_override_styles/disabled = SubResource("empty_box")
+theme_override_styles/focus = SubResource("empty_box")
+theme_override_constants/icon_max_width = 16
+icon = SubResource("icon_charm_codex")
+icon_alignment = 1
+flat = true
+metadata/floating_ref = "codex_button"
+metadata/page_key = "codex"
+
+[node name="PvpButton" type="Button" parent="Root/CraftTray/CraftRow"]
+texture_filter = 1
+custom_minimum_size = Vector2(28, 22)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("empty_box")
+theme_override_styles/pressed = SubResource("empty_box")
+theme_override_styles/hover = SubResource("empty_box")
+theme_override_styles/disabled = SubResource("empty_box")
+theme_override_styles/focus = SubResource("empty_box")
+theme_override_constants/icon_max_width = 16
+icon = SubResource("icon_charm_pvp")
+icon_alignment = 1
+flat = true
+metadata/floating_ref = "pvp_button"
+metadata/page_key = "pvp"
+
+[node name="SettingsButton" type="Button" parent="Root/CraftTray/CraftRow" unique_id=1178123821]
+texture_filter = 1
+custom_minimum_size = Vector2(28, 22)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("empty_box")
+theme_override_styles/pressed = SubResource("empty_box")
+theme_override_styles/hover = SubResource("empty_box")
+theme_override_styles/disabled = SubResource("empty_box")
+theme_override_styles/focus = SubResource("empty_box")
+theme_override_constants/icon_max_width = 16
+icon = SubResource("icon_charm_settings")
+icon_alignment = 1
+flat = true
+metadata/floating_ref = "settings_button"
+metadata/page_key = "settings"
 
 [node name="SceneCopy" type="Node" parent="."]
 script = ExtResource("scene_copy")

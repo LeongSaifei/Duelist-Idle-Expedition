@@ -61,6 +61,20 @@
 	"Main/Body/Pages/Display/Content/Motion/Copy/Note": {
 		"text": "停用飘叶、雨雪与界面动效"
 	},
+	"Main/Body/Pages/Display/Content/Companion/Copy/Title": {
+		"text": "桌面陪伴"
+	},
+	"Main/Body/Pages/Display/Content/Companion/Copy/Note": {
+		"text": "控制邻里对话气泡与默认启动形态"
+	},
+	"Main/Body/Pages/Display/Content/Companion/Bubbles": {
+		"text": "邻里气泡",
+		"accessibility_name": "邻里对话气泡"
+	},
+	"Main/Body/Pages/Display/Content/Companion/StartCompact": {
+		"text": "启动为小窗",
+		"accessibility_name": "启动时收为小悬浮窗"
+	},
 	"Main/Body/Pages/Display/Content/AudioHeading": {
 		"text": "声音"
 	},
@@ -103,7 +117,7 @@
 		"text": "收为小悬浮窗"
 	},
 	"Main/Body/Pages/Display/Content/Actions/HideToTrayButton": {
-		"text": "隐藏到托盘"
+		"text": "后台静默隐藏"
 	},
 	"Main/Body/Pages/Almanac/Content/SummaryHeader/SummaryHeading": {
 		"text": "今日日期与天气"
@@ -114,11 +128,54 @@
 	"Main/Body/Pages/Almanac/Content/Summary/WeatherBadge/Box/Cadence": {
 		"text": "20 分/日"
 	},
+	"Main/Body/Pages/Almanac/Content/ClimateHeading": {
+		"text": "气候表现"
+	},
+	"Main/Body/Pages/Almanac/Content/DaylightRow/Copy/Title": {
+		"text": "昼夜节律"
+	},
+	"Main/Body/Pages/Almanac/Content/DaylightRow/Copy/Note": {
+		"text": "切换[[term:SETTLEMENT_NAME]]日夜流转或同步现实时间"
+	},
+	"Main/Body/Pages/Almanac/Content/DaylightRow/Options": {
+		"popup/item_0/text": "20 分/日",
+		"popup/item_1/text": "跟随现实",
+		"popup/item_2/text": "常昼",
+		"popup/item_3/text": "常夜",
+		"accessibility_name": "昼夜节律"
+	},
 	"Main/Body/Pages/Almanac/Content/ThunderRow/Copy/Title": {
 		"text": "雷声与闪电"
 	},
 	"Main/Body/Pages/Almanac/Content/ThunderRow/Copy/Note": {
 		"text": "雷雨天伴随电光与远雷"
+	},
+	"Main/Body/Pages/Almanac/Content/PrecipitationRow/Copy/Title": {
+		"text": "雨雪与积雪"
+	},
+	"Main/Body/Pages/Almanac/Content/PrecipitationRow/Copy/Note": {
+		"text": "显示雨丝、飘雪、檐滴与地面积雪"
+	},
+	"Main/Body/Pages/Almanac/Content/PrecipitationRow/Value": {
+		"accessibility_name": "雨雪与积雪"
+	},
+	"Main/Body/Pages/Almanac/Content/LeavesRow/Copy/Title": {
+		"text": "落叶与飘瓣"
+	},
+	"Main/Body/Pages/Almanac/Content/LeavesRow/Copy/Note": {
+		"text": "显示四季飘叶、春樱花瓣与地面落叶"
+	},
+	"Main/Body/Pages/Almanac/Content/LeavesRow/Value": {
+		"accessibility_name": "落叶与飘瓣"
+	},
+	"Main/Body/Pages/Almanac/Content/FestivalDecorRow/Copy/Title": {
+		"text": "岁时节庆装饰"
+	},
+	"Main/Body/Pages/Almanac/Content/FestivalDecorRow/Copy/Note": {
+		"text": "节日期间显示灯笼、彩饰与烟花氛围"
+	},
+	"Main/Body/Pages/Almanac/Content/FestivalDecorRow/Value": {
+		"accessibility_name": "岁时节庆装饰"
 	},
 	"Main/Body/Pages/Almanac/Content/Editor/EditorHeader/Heading": {
 		"text": "天象校准"
@@ -293,6 +350,30 @@
 	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/7/Action": {
 		"text": "[[term:PAGE_NAMES/codex]]"
 	},
+	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/8/Key": {
+		"text": "9"
+	},
+	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/8/Action": {
+		"text": "[[term:PAGE_NAMES/forge]]"
+	},
+	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/9/Key": {
+		"text": "0"
+	},
+	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/9/Action": {
+		"text": "[[term:PAGE_NAMES/shop]]"
+	},
+	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/10/Key": {
+		"text": "B"
+	},
+	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/10/Action": {
+		"text": "[[term:PAGE_NAMES/bag]]"
+	},
+	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/11/Key": {
+		"text": "M"
+	},
+	"Main/Body/Pages/Controls/Content/NavCard/Body/Grid/11/Action": {
+		"text": "一键静音"
+	},
 	"Main/Body/Pages/Controls/Content/ActionCards/CameraCard/Body/Heading": {
 		"text": "页内与镜头"
 	},
@@ -320,6 +401,12 @@
 	"Main/Body/Pages/Controls/Content/ActionCards/CameraCard/Body/3/Action": {
 		"text": "聚焦交战区"
 	},
+	"Main/Body/Pages/Controls/Content/ActionCards/CameraCard/Body/4/Key": {
+		"text": "Space"
+	},
+	"Main/Body/Pages/Controls/Content/ActionCards/CameraCard/Body/4/Action": {
+		"text": "暂停战斗"
+	},
 	"Main/Body/Pages/Controls/Content/ActionCards/WindowCard/Body/Heading": {
 		"text": "鼠标与窗口"
 	},
@@ -340,6 +427,9 @@
 	},
 	"Main/Body/Pages/Controls/Content/ActionCards/WindowCard/Body/3/Action": {
 		"text": "切换小悬浮窗"
+	},
+	"Main/Body/Pages/Controls/Content/ActionCards/WindowCard/Body/4/Action": {
+		"text": "后台静默隐藏"
 	},
 	"Main/Body/Pages/Developer/Content/TestHeading": {
 		"text": "经济模拟"
@@ -382,6 +472,9 @@
 	},
 	"Main/Body/Pages/Almanac/Content/Editor/Temperature/Slider": {
 		"accessibility_name": "气温"
+	},
+	"Main/Body/Pages/Display/Content/MusicRow/MuteButton": {
+		"accessibility_name": "静音背景音乐"
 	},
 	"Main/Body/Pages/Display/Content/MusicRow/Title": {
 		"text": "背景音乐"

@@ -157,6 +157,23 @@ func run() -> void:
 	await create_timer(0.45).timeout
 	assert(region.step == region_step, "the outgoing location score leaves tails without adding notes under the entrance")
 
+	# Festival & seasonal-occasion BGM routing on desktop camp ("dock") vs indoor courtyard ("camp")
+	music.set_context(true, false, false, false, "dock", Callable(), false, {}, "summer_matsuri")
+	assert(music.track_id == "festival_festive", "summer matsuri routes dock BGM to festival_festive")
+	assert(await until(func(): return not music._mixing and music._active != null and music._active.id == "festival_festive"), "festival_festive score loads and crossfades cleanly")
+	music.set_context(true, true, false, false, "dock", Callable(), false, {}, "christmas")
+	assert(music.track_id == "festival_winter", "christmas routes dock BGM to festival_winter")
+	music.set_context(true, true, false, false, "dock", Callable(), false, {}, "halloween")
+	assert(music.track_id == "festival_spooky", "halloween routes dock BGM to festival_spooky")
+	music.set_context(true, true, false, false, "dock", Callable(), false, {}, "mid_autumn")
+	assert(music.track_id == "festival_starlight", "mid_autumn routes dock BGM to festival_starlight")
+	music.set_context(true, false, false, false, "dock", Callable(), false, {}, "hanami")
+	assert(music.track_id == "festival_blossom", "hanami routes dock BGM to festival_blossom")
+	music.set_context(true, false, false, false, "camp", Callable(), false, {}, "hanami")
+	assert(music.track_id == "camp", "camp courtyard keeps its own calm theme while weaving subtle festival bell ornaments")
+	music.set_context(true, false, false, false, "dock", Callable(), false, {}, "")
+	assert(music.track_id == "dock", "clearing active occasion restores the everyday dock BGM")
+
 	music.free()
 	print("BGM_TRANSITIONS_COMPLETE failures=0")
 	quit()

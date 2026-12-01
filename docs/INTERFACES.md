@@ -120,9 +120,19 @@
 - 先连接信号，再开放入口。点击开始后按钮立即禁用；需要重试时由 PvE 再次调用 `set_preparation(...)`。
 - 启动、读档、切页、修改成员不启动战斗。`game_model.gd` 的 `begin_battle()` 是旧原型入口，当前界面未调用。
 
-## PvE：小悬浮窗队伍状态
+## PvE：小悬浮窗队伍状态与全入口契约
 
-入口为 `shell.floating_status`，实现位于 `scripts/views/shared/floating_status.gd`。远征控制器转接每队的 `team_status_changed(team, snapshot)`，小悬浮窗调用 `set_expedition_team_status(team, snapshot)` 更新抬头。两队均闲置时显示「营地休整」。营地产出倒计时、进度和余额由 `set_camp_status()` 独立更新。
+入口为 `shell.floating_status`，实现位于 `scripts/views/shared/floating_status.gd`（无状态像素微景与竹筒水漏绘制拆分于 `scripts/views/shared/floating_diorama_art.gd`）。远征控制器转接每队的 `team_status_changed(team, snapshot)`，小悬浮窗调用 `set_expedition_team_status(team, snapshot)` 更新抬头；两队均闲置时显示「营地休整」。营地产出倒计时、竹筒水漏进度、金币/木材与秘银上限分别由 `set_camp_status()`、`set_metals_status(metals, metal_cap)` 更新，动画循环经 `PageRegistry` 的 `motion_method = &"set_motion_enabled"` 接入「减少动态效果」与可见性门控。
+
+新增交互信号（View → `GameView`）：`page_requested(page_key)`（底部黑檀木屉 10 枚像素徽章直达对应面板）、`team_requested(team_idx)`（点击甲/乙队状态直达远征并聚焦该队）、`reminder_requested(reminder_id)`（点击高优先级待办直达对应面板/房间）、`sound_requested(kind)`（经 `BUS_UI` 轻柔播放拟物交互微音效，受 `ui_sfx_enabled` 与后台静默约束）。
+
+`WindowMode` 新增 `_conceal_return_compact` 与 `should_wake_on_app_focus()`：macOS 后台静默隐藏保持 `borderless = true`、`transparent = true`、`unfocusable = true` 与 `2 × 2` 零面积鼠标穿透，彻底消除原生标题栏残影，并在菜单栏或 Dock 唤回时恢复隐藏前形态（完整营地或小悬浮窗）。
+
+### 营地节日氛围、节庆 BGM 与环境音效契约
+
+- `MusicScores.occasion_track(occasion_id)`（`scripts/views/shared/music_scores.gd`）：将 12 项节日与岁时事件映射至 5 首和风节庆原声乐章（`festival_festive` / `festival_blossom` / `festival_starlight` / `festival_spooky` / `festival_winter`）；`CampMusic.set_context(..., active_occasion)` 在桌面营地（`dock`）自动平滑切入对应节庆乐章，本阵庭院（`camp`）保留独立曲目并在节庆日于乐句落拍轻缀神乐铃余韵。
+- `CampAmbientAudio`（`scripts/views/camp/camp_ambient_audio.gd`）与 `ProceduralFoley`（`scripts/views/shared/procedural_foley.gd`）：覆盖全部 12 项节日与岁时事件的专属环境点声库（`festival_*` 共 9 组程序化合成变体）与 `trigger_festival_burst(occasion_id)` 热闹度脉冲；`UIAudio.ritual_cue_for(occasion_id)` 按节日路由专属祈福仪式音效。
+- `CampDock` 新增 `occasion_changed(festival_id, event_id)`、`scenery_audio_requested(kind)`（风铃轻掠反馈）与 `trigger_festival_celebration(occ_id)`；`CampFestivalDecor` 新增全 12 节日的 `draw_atmosphere_wash()` 大气染韵/地面光池倒影与 `draw_celebration_burst()` 4.5 秒祈福庆典演出；小悬浮窗通过 `GameWindowShell.update_floating()` 同步映射活跃节日微景。
 
 ### 小悬浮窗待办接口
 
@@ -154,6 +164,7 @@
 | 角色像素动画 | `CharacterLibrary` 读取 `assets/characters/gallery_catalog.json`，图片在 `assets/characters/` |
 | 插画封面 | `assets/ui/cards/humans/` 与 `assets/ui/cards/monsters/`；角色对应关系与来源见各自 manifest |
 | 材质与交互 | `scripts/views/camp/camp_*.gd`、`assets/camp/shaders/`；保留场景 Metadata 与固定点击区域 |
+| 活态演出与案头互动 | `CampLivingFx`（`scripts/views/camp/camp_living_fx.gd`）统一承接桌面营地产出微粒、扩建/凯旋全村欢呼庆典、案头微互动（左键抚宠就地回应、点石灯/铁炉拨火、节庆点击天空放烟花/天灯/花雪）、黄昏 5 盏路灯自西向东点亮与 4 档营地成长景致；`CampDock.set_growth_progress(level, unlocked)` 与 `CampDock.trigger_milestone_celebration(kind)` 负责驱动 |
 
 新增或移动素材前阅读 [素材整理规范](ASSET_ORGANIZATION.md)。运行图片和 Godot 动画定义分目录，建筑保持透明，图标动画不作用于建筑主体。
 
@@ -205,7 +216,7 @@
 | --- | --- | --- |
 | `CampContract` (`scripts/contracts/camp_contract.gd`) & `CampHub` (`scripts/models/camp_hub.gd`) | 契约与模型 | 定义本阵五厅枚举（`store / expansion / visitors / neighbors / shop`）、行商特惠（`camp_caravan_buy`，整合至商铺第 4 工位，每日确定性 3 笔限购 `supply / barter / curio`）、11 项岁时庭院礼仪（`camp_festival_ritual`，每日首点领奖、复点重放庆典）、闲暇串门队员、远征战利品序号与 `validate_hub_snapshot()` 契约校验 |
 | `pages.camp.present(snapshot)` / `present_materials(snapshot)` / `present_courtyard_visitors(rows)` / `update_progress(progress)` / `set_offline_reward(reward)` | 视图协调 → 本阵 | 单向刷新庭院、主殿自适应卷轴、库房 8 货格、来访者与闲暇队员站位、竹筒水漏进度、商铺与离线账簿（天幕零多余浮钮，只读快照，不改模型不写盘） |
-| `pages.camp.set_environment(...)` / `set_npc_env_context(dl, env, season)` / `set_occasion(fest, ev, term_decor)` / `set_motion_enabled(enabled)` | 视图协调 → 本阵 | 同步昼夜、四季天气、NPC 节气上下文、节庆装饰与减少动态开关至庭院天幕、五间子厅（含嵌入商铺）与闲暇队员 |
+| `pages.camp.set_environment(...)` / `set_npc_env_context(dl, env, season)` / `set_occasion(fest, ev, term_decor)` / `set_growth_progress(level, unlocked)` / `trigger_festival_celebration(occasion_id)` / `set_motion_enabled(enabled)` | 视图协调 → 本阵 | 同步昼夜、四季天气、NPC 节气上下文、节庆天幕色罩与 4.5 秒庭院庆典演出、4 档成长景致（石灯/朱红锦幡/檐饰）与减少动态开关至庭院天幕、邻里、五间子厅（含嵌入商铺）与闲暇队员 |
 | `pages.camp.open_drawer(tab, instant)` / `toggle_drawer(tab)` / `open_neighbor(npc_id, instant)` / `open_shop_station(station, instant)` / `bind_shop_panel(panel)` / `handle_escape()` | 视图协调 ↔ 本阵 | 在庭院（`""`）与五厅（`"store" / "expansion" / "visitors" / "neighbors" / "shop"`）间以统一障子门与五枚图标挂札顶栏（`庭院` + `库房·主殿·招贤·邻里·商铺`）流转；`Q / E` 五厅轮切、`←/→` 或 `A/D` 切厅内工位/来客/邻里，`Esc` 与右键按「转场 → 庭院浮层/子抽屉/账簿/折帖/铃子小茶托 → 庭院」逐层返回 |
 | `pages.camp.apply_npc_feedback(result)` / `step_teahouse_candidate(dir)` / `neighbors_panel.step_neighbor(dir)` | 视图协调 / 输入 → 子厅 | 播放邻里互动气泡/特效与键盘左右轮切来客或邻里 |
 | `pages.camp.recruit_requested(hero_id)` / `npc_interact_requested(npc_id, verb)` / `npc_codex_requested(npc_id)` / `festival_ritual_requested(occasion_id)` / `forge_smelt_requested(mat_id)` / `sound_requested(kind)` | 本阵 → 视图协调 | 提交招募、邻里互动、节庆祈福、库房账簿直达熔炉与程序化微音效请求（行商兑换统一经 `ShopPage.shop_action_requested("camp_caravan_buy", ...)`） |

@@ -71,6 +71,9 @@ const SURFACES := {
 const AMBIENT_CONTACTS := [
 	"room_creak", "tea_cup", "room_bellows", "wind_chime", "distant_bell",
 	"distant_firework", "weather_rain", "weather_wind",
+	"festival_taiko_far", "festival_kagura_bell", "festival_sleigh_bell",
+	"festival_night_owl", "festival_lantern_whoosh", "festival_market_chime",
+	"festival_star_chime", "festival_firework_crackle", "festival_new_year_bell",
 ]
 ## Successive contacts in seconds, with independent strength and tuning.
 const CONTACTS := {
@@ -125,6 +128,15 @@ const CONTACTS := {
 	"cart_roll": [[0, "wheel", 0.49, 0.9], [0.059, "cloth", 0.36, 1.3], [0.107, "wheel", 0.40, 1.18], [0.164, "wheel", 0.23, 0.81]],
 	"stone_lantern": [[0, "stone", 0.46, 0.87], [0.035, "ember", 0.21, 1.1]],
 	"ritual_bells": [[0, "bell", 0.37, 1.0], [0.061, "bell", 0.24, 1.5], [0.145, "bell", 0.23, 1.25]],
+	"festival_taiko_far": [[0, "drum", 0.46, 0.72], [0.165, "drum", 0.34, 0.84], [0.248, "wheel", 0.16, 1.42]],
+	"festival_kagura_bell": [[0, "bell", 0.32, 1.52], [0.052, "bell", 0.26, 1.88], [0.118, "bell", 0.22, 2.24]],
+	"festival_sleigh_bell": [[0, "bell", 0.26, 2.15], [0.044, "coin", 0.20, 1.62], [0.095, "bell", 0.24, 2.42], [0.148, "coin", 0.18, 1.80]],
+	"festival_night_owl": [[0, "air", 0.26, 0.56], [0.055, "bronze", 0.30, 0.78], [0.195, "bronze", 0.22, 0.66]],
+	"festival_lantern_whoosh": [[0, "flame", 0.34, 0.72], [0.065, "air", 0.32, 0.68], [0.145, "bell", 0.18, 1.68]],
+	"festival_market_chime": [[0, "coin", 0.30, 1.18], [0.062, "wheel", 0.28, 0.96], [0.135, "bell", 0.22, 1.44]],
+	"festival_star_chime": [[0, "bell", 0.28, 1.68], [0.088, "bronze", 0.22, 1.32], [0.182, "bell", 0.24, 2.02]],
+	"festival_firework_crackle": [[0, "air", 0.24, 1.45], [0.075, "body", 0.54, 0.64], [0.125, "ember", 0.36, 0.88], [0.198, "grain", 0.28, 1.24], [0.265, "ember", 0.22, 1.05]],
+	"festival_new_year_bell": [[0, "bronze", 0.58, 0.48], [0.045, "bronze", 0.36, 0.50], [0.165, "bell", 0.20, 0.72]],
 	"oil_apply": [[0, "ceramic", 0.30, 1.06], [0.051, "cloth", 0.5, 0.83], [0.113, "cloth", 0.40, 1.12]],
 	"piece_set": [[0, "cloth", 0.31, 1.18], [0.047, "wheel", 0.54, 1.65]],
 	"heavy_hit": [[0, "iron", 0.48, 1.37], [0.009, "body", 0.65, 1.09], [0.044, "iron", 0.20, 0.91]],

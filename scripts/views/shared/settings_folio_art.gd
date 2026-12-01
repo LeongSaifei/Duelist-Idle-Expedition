@@ -658,7 +658,13 @@ func _draw() -> void:
 	if _dirty or _tex == null:
 		_rebuild_texture()
 	# Quiet 4-character woodblock vignette label directly in muted ink (zero redundant status text!).
-	var titles := ["", GameText.settings_ui("settings_folio_art.draw.titles"), GameText.settings_ui("settings_folio_art.draw.titles_2"), GameText.settings_ui("settings_folio_art.draw.titles_3"), GameText.settings_ui("settings_folio_art.draw.titles_4")]
+	var titles := [
+		GameText.settings_ui("settings_folio_art.draw.titles_display"),
+		GameText.settings_ui("settings_folio_art.draw.titles"),
+		GameText.settings_ui("settings_folio_art.draw.titles_2"),
+		GameText.settings_ui("settings_folio_art.draw.titles_3"),
+		GameText.settings_ui("settings_folio_art.draw.titles_4"),
+	]
 	if _font != null and section >= 0 and section < titles.size() and not titles[section].is_empty():
 		var title: String = titles[section]
 		var sz := UI.Typography.text_size(_font, title, 11)

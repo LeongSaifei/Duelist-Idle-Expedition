@@ -108,6 +108,9 @@ var backup_info := {}
 var fps_cap := 60
 var master_volume := 100
 var _last_nonzero_volume := 100
+var _last_nonzero_bgm := 100
+var start_compact_enabled := false
+var villager_bubbles_enabled := true
 var _last_chime_ms := 0
 var ui_sfx_enabled := true
 var _dragging_volume := false
@@ -312,7 +315,7 @@ func _register_core_services() -> void:
 	if is_instance_valid(expedition):
 		svc.pages.register("expedition", expedition)
 	if is_instance_valid(floating_status):
-		svc.pages.register("floating_status", floating_status, {"is_page": false, "motion_method": &""})
+		svc.pages.register("floating_status", floating_status, {"is_page": false, "motion_method": &"set_motion_enabled"})
 	if is_instance_valid(seasonal_slip_mgmt):
 		svc.pages.register("seasonal_slip_mgmt", seasonal_slip_mgmt, {"is_page": false})
 	if is_instance_valid(seasonal_slip_dock):
@@ -454,6 +457,14 @@ func _bind_scene() -> void:
 	floating_status.expedition_requested.connect(_toggle_navigate.bind("expedition"))
 	floating_status.settings_requested.connect(_toggle_navigate.bind("settings"))
 	floating_status.quit_requested.connect(_request_quit)
+	if floating_status.has_signal("page_requested"):
+		floating_status.page_requested.connect(_toggle_navigate)
+	if floating_status.has_signal("team_requested"):
+		floating_status.team_requested.connect(_open_expedition_team_from_dock)
+	if floating_status.has_signal("reminder_requested"):
+		floating_status.reminder_requested.connect(_open_floating_reminder)
+	if floating_status.has_signal("sound_requested"):
+		floating_status.sound_requested.connect(_play_floating_sound)
 	management_window.visibility_changed.connect(_sync_portrait_playback)
 	management_window.close_requested.connect(_close_management)
 	refs.management_surface.input_received.connect(_handle_input)
@@ -501,12 +512,22 @@ func _bind_scene() -> void:
 			_save_settings()
 			if pages.has("almanac") and is_instance_valid(pages.almanac) and not camp_dock.conditions.is_empty():
 				_display_conditions(camp_dock.conditions))
+	if camp_dock.has_signal("occasion_changed"):
+		camp_dock.occasion_changed.connect(func(_fest: String, _ev: String):
+			_sync_audio_context()
+			if window_mode.compact and not presentation.is_empty():
+				_update_floating())
+	if camp_dock.has_signal("scenery_audio_requested"):
+		camp_dock.scenery_audio_requested.connect(func(kind: String):
+			if is_instance_valid(ui_audio) and ui_sfx_enabled and not window_mode.concealed:
+				ui_audio.play_camp(kind))
 	_make_dock_drag_handle(refs.dock_drag)
 	camp_dock.gui_input.connect(func(event):
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and not event.double_click and event.position.y < camp_dock.TOP and (modal == null or not modal.visible):
 			if not camp_dock.is_resource_strip_point(event.position):
 				window_mode.drag(get_window()))
 	expedition.team_status_changed.connect(camp_dock.set_expedition_team_status)
+	expedition.team_status_changed.connect(_on_expedition_team_status_celebration)
 	expedition.region_changed.connect(_sync_audio_context)
 	pages.camp.room_changed.connect(_sync_audio_context)
 	expedition.settlement_state_changed.connect(func(_waiting: bool): _sync_audio_context())
@@ -637,6 +658,34 @@ func _bind_settings_controls() -> void:
 	refs.thunder.toggled.connect(func(enabled: bool):
 		camp_dock.set_thunder_enabled(enabled)
 		_save_settings())
+	if refs.has("precipitation"):
+		refs.precipitation.toggled.connect(func(enabled: bool):
+			camp_dock.set_precipitation_enabled(enabled)
+			_save_settings())
+	if refs.has("seasonal_particles"):
+		refs.seasonal_particles.toggled.connect(func(enabled: bool):
+			camp_dock.set_seasonal_particles_enabled(enabled)
+			_save_settings())
+	if refs.has("festival_decor"):
+		refs.festival_decor.toggled.connect(func(enabled: bool):
+			camp_dock.set_festival_decor_enabled(enabled)
+			if pages.has("camp") and pages.camp.has_method("set_festival_decor_enabled"):
+				pages.camp.set_festival_decor_enabled(enabled)
+			_save_settings())
+	if pages.settings.has_signal("daylight_mode_chosen"):
+		pages.settings.daylight_mode_chosen.connect(func(mode: String):
+			camp_dock.set_daylight_mode(mode)
+			pages.settings.show_daylight_mode(camp_dock.daylight_mode)
+			_save_settings())
+	if refs.has("villager_bubbles"):
+		refs.villager_bubbles.toggled.connect(func(enabled: bool):
+			villager_bubbles_enabled = enabled
+			camp_dock.set_villager_bubbles_enabled(enabled)
+			_save_settings())
+	if refs.has("start_compact"):
+		refs.start_compact.toggled.connect(func(enabled: bool):
+			start_compact_enabled = enabled
+			_save_settings())
 	if refs.has("ambient_audio"):
 		refs.ambient_audio.toggled.connect(func(enabled: bool):
 			_apply_ambient_audio(enabled)
@@ -678,11 +727,16 @@ func _bind_settings_controls() -> void:
 	refs.battle_audio.toggled.connect(func(on: bool):
 		_services().audio.set_bus_muted(AudioService.BUS_SFX, not on)
 		_save_settings())
+	if refs.has("bgm_mute"):
+		refs.bgm_mute.pressed.connect(_toggle_bgm_mute)
 	var music_slider: HSlider = refs.bgm_volume
 	music_slider.drag_started.connect(func(): _dragging_bgm = true)
 	music_slider.value_changed.connect(func(level: float):
-		_services().audio.set_bus_volume(AudioService.BUS_BGM, roundi(level))
-		UI.set_copy(refs.bgm_volume_label, "%d%%" % roundi(level))
+		var bgm := clampi(roundi(level), 0, 100)
+		if bgm > 0:
+			_last_nonzero_bgm = bgm
+		_services().audio.set_bus_volume(AudioService.BUS_BGM, bgm)
+		pages.settings.show_bgm_volume(bgm)
 		_sync_audio_context()
 		if not _dragging_bgm: _save_settings())
 	music_slider.drag_ended.connect(func(changed: bool):
@@ -745,6 +799,7 @@ func _reset_climate_auto() -> void:
 func _apply_fps_cap() -> void:
 	if is_instance_valid(motion_feedback):
 		motion_feedback.set_fps_cap(fps_cap)
+		motion_feedback.set_background_silent(window_mode != null and window_mode.concealed)
 
 
 func _apply_ambient_audio(value: bool) -> void:
@@ -752,14 +807,44 @@ func _apply_ambient_audio(value: bool) -> void:
 	camp_dock.set_ambient_audio_enabled(value)
 	expedition.set_ambient_audio_enabled(value)
 
+var _team_won_flags: Array[bool] = [false, false]
+
+func _on_expedition_team_status_celebration(team: int, snapshot: Dictionary) -> void:
+	if team < 0 or team >= _team_won_flags.size():
+		return
+	var won := bool(snapshot.get("settlement", {}).get("won", false))
+	if won and not _team_won_flags[team]:
+		_team_won_flags[team] = true
+		if is_instance_valid(camp_dock) and camp_dock.has_method("trigger_milestone_celebration"):
+			camp_dock.trigger_milestone_celebration("victory")
+	elif not won:
+		_team_won_flags[team] = false
+
 func play_action_success(action: String, payload: String) -> void:
 	var cue := ""
 	match action:
-		"camp_festival_ritual": cue = "ritual_bells"
+		"camp_festival_ritual":
+			var occ_id: String = payload if not payload.is_empty() else (String(camp_dock.active_festival_id) if not String(camp_dock.active_festival_id).is_empty() else String(camp_dock.active_event_id))
+			cue = ui_audio.ritual_cue_for(occ_id) if is_instance_valid(ui_audio) and ui_audio.has_method("ritual_cue_for") else "ritual_bells"
+			if is_instance_valid(camp_dock) and camp_dock.has_method("trigger_festival_celebration"):
+				camp_dock.trigger_festival_celebration(occ_id)
+			if pages.has("camp") and is_instance_valid(pages.camp) and pages.camp.has_method("trigger_festival_celebration"):
+				pages.camp.trigger_festival_celebration(occ_id)
+			if is_instance_valid(music) and music.has_method("duck_for_cue"):
+				music.duck_for_cue(-4.0, 0.55)
+		"expand":
+			cue = "festival_kagura_bell"
+			if is_instance_valid(camp_dock) and camp_dock.has_method("trigger_milestone_celebration"):
+				camp_dock.trigger_milestone_celebration("upgrade")
+			if pages.has("camp") and is_instance_valid(pages.camp) and pages.camp.has_method("trigger_festival_celebration"):
+				pages.camp.trigger_festival_celebration("new_year")
 		"forge_smelt": cue = "furnace_bellows"
 		"npc_interact":
-			if payload.get_slice("@", 1) == "tea_party" and is_instance_valid(camp_dock.ambient_audio):
+			var verb := payload.get_slice("@", 1)
+			if verb == "tea_party" and is_instance_valid(camp_dock.ambient_audio):
 				camp_dock.ambient_audio.add_room_activity()
+			elif verb == "festival":
+				cue = "festival_kagura_bell"
 	if action == "forge_smelt" and is_instance_valid(camp_dock.ambient_audio):
 		camp_dock.ambient_audio.add_room_activity()
 	if action.begins_with("shop_buy_") or action == "camp_caravan_buy":
@@ -802,16 +887,20 @@ func _sync_audio_context() -> void:
 	if not is_inside_tree() or not is_instance_valid(music) or not music.is_node_ready():
 		return
 	var dock_window := get_window()
-	var visible_window := not window_mode.compact and not window_mode.concealed and dock_window.visible and dock_window.mode != Window.MODE_MINIMIZED
 	var management_open := management_window.visible and management_window.mode != Window.MODE_MINIMIZED
-	visible_window = visible_window or management_open or (dialog_window.visible and dialog_window.mode != Window.MODE_MINIMIZED)
+	var dialog_open := dialog_window.visible and dialog_window.mode != Window.MODE_MINIMIZED
+	var full_camp_visible := not window_mode.compact and not window_mode.concealed and dock_window.visible and dock_window.mode != Window.MODE_MINIMIZED
+	var compact_visible := window_mode.compact and not window_mode.concealed and dock_window.visible and dock_window.mode != Window.MODE_MINIMIZED
+	var visible_window := full_camp_visible or management_open or dialog_open
 	var audio := _services().audio
 	# The headless backend has no native window, but still exposes user bus settings to tests.
 	var headless := DisplayServer.get_name() == "headless"
-	var hidden := (window_mode.concealed or window_mode.compact) if headless else not visible_window
-	audio.set_window_silent(hidden)
+	var concealed_silent := window_mode.concealed if headless else not (visible_window or compact_visible)
+	var compact_only := window_mode.compact and not window_mode.concealed and not management_open and not dialog_open
+	audio.set_window_silent(concealed_silent)
+	audio.set_compact_quiet(compact_only)
 	if is_instance_valid(expedition):
-		expedition.set_audio_window_visible(not hidden and (management_open or headless))
+		expedition.set_audio_window_visible(not concealed_silent and not compact_only and (management_open or headless))
 	var battle := false
 	if active_page == "expedition" and (management_open or headless):
 		battle = expedition.has_audible_battle()
@@ -828,14 +917,19 @@ func _sync_audio_context() -> void:
 		camp_dock.ambient_audio.set_space(space, visible_window and master_volume > 0)
 	var route_moving := Callable(expedition, &"is_music_route_moving") if location.begins_with("region_") and not battle else Callable()
 	var battle_cue: Dictionary = expedition.battle_music_context() if active_page == "expedition" and (management_open or headless) else {}
+	var active_occ := ""
+	if is_instance_valid(camp_dock):
+		active_occ = camp_dock.active_festival_id if not camp_dock.active_festival_id.is_empty() else camp_dock.active_event_id
 	music.set_context(audible, camp_dock.daylight.x >= 0.5, battle, refs.motion.button_pressed,
-		location, route_moving, battle and expedition.is_viewed_battle_paused(), battle_cue)
+		location, route_moving, battle and expedition.is_viewed_battle_paused(), battle_cue, active_occ)
 
 func _show_audio_channels() -> void:
 	var audio := _services().audio
 	var bgm := audio.get_bus_volume(AudioService.BUS_BGM)
+	if bgm > 0:
+		_last_nonzero_bgm = bgm
 	refs.bgm_volume.set_value_no_signal(bgm)
-	UI.set_copy(refs.bgm_volume_label, "%d%%" % bgm)
+	pages.settings.show_bgm_volume(bgm)
 	refs.battle_audio.set_pressed_no_signal(not audio.is_bus_muted(AudioService.BUS_SFX))
 	pages.settings.sync_switches()
 	_sync_audio_context()
@@ -870,10 +964,27 @@ func _toggle_master_mute() -> void:
 		_play_volume_chime()
 
 
+func _toggle_bgm_mute() -> void:
+	var audio := _services().audio
+	var cur := audio.get_bus_volume(AudioService.BUS_BGM)
+	var next_vol := 0 if cur > 0 else clampi(_last_nonzero_bgm, 10, 100)
+	if cur > 0:
+		_last_nonzero_bgm = cur
+	audio.set_bus_volume(AudioService.BUS_BGM, next_vol)
+	if refs.has("bgm_volume"):
+		refs.bgm_volume.set_value_no_signal(float(next_vol))
+	pages.settings.show_bgm_volume(next_vol)
+	_sync_audio_context()
+	_save_settings()
+	if next_vol > 0:
+		_play_volume_chime()
+
+
 func _reset_default_preferences() -> void:
 	fps_cap = 60
 	master_volume = 100
 	_last_nonzero_volume = 100
+	_last_nonzero_bgm = 100
 	ui_sfx_enabled = true
 	if refs.has("ui_scale"):
 		refs.ui_scale.select(0)
@@ -888,6 +999,22 @@ func _reset_default_preferences() -> void:
 	if refs.has("ambient_audio"):
 		refs.ambient_audio.set_pressed_no_signal(true)
 	refs.thunder.set_pressed_no_signal(true)
+	for weather_ref in ["precipitation", "seasonal_particles", "festival_decor", "villager_bubbles"]:
+		if refs.has(weather_ref):
+			refs[weather_ref].set_pressed_no_signal(true)
+	start_compact_enabled = false
+	villager_bubbles_enabled = true
+	if refs.has("start_compact"):
+		refs.start_compact.set_pressed_no_signal(false)
+	camp_dock.set_daylight_mode("cycle")
+	pages.settings.show_daylight_mode("cycle")
+	camp_dock.set_villager_bubbles_enabled(true)
+	camp_dock.set_thunder_enabled(true)
+	camp_dock.set_precipitation_enabled(true)
+	camp_dock.set_seasonal_particles_enabled(true)
+	camp_dock.set_festival_decor_enabled(true)
+	if pages.has("camp") and pages.camp.has_method("set_festival_decor_enabled"):
+		pages.camp.set_festival_decor_enabled(true)
 	pages.settings.sync_switches()
 	pages.settings.show_volume(100)
 	pages.settings.show_fps(60)
@@ -1392,6 +1519,50 @@ func _open_expedition_team_from_dock(team: int) -> void:
 	expedition.view_team_from_camp(team)
 	_navigate("expedition")
 
+
+func _open_floating_reminder(reminder_id: String) -> void:
+	if modal != null and modal.visible:
+		return
+	match reminder_id:
+		"defeated":
+			_open_expedition_team_from_dock(floating_status.first_failed_team())
+		"achievements":
+			_navigate("achievements")
+		"expansion":
+			var entering := not management_window.visible or active_page != "camp"
+			_navigate("camp")
+			if pages.has("camp") and pages.camp.has_method("open_drawer"):
+				pages.camp.open_drawer("expansion", entering)
+		"neighbors":
+			var entering := not management_window.visible or active_page != "camp"
+			_navigate("camp")
+			if pages.has("camp") and pages.camp.has_method("open_drawer"):
+				pages.camp.open_drawer("neighbors", entering)
+		"metals":
+			_open_storehouse_from_dock()
+		"caravan":
+			_navigate("shop")
+		"bag":
+			_navigate("bag")
+		_:
+			_navigate("camp")
+
+
+func _play_floating_sound(kind: String) -> void:
+	if not is_instance_valid(ui_audio) or not ui_sfx_enabled or window_mode.concealed:
+		return
+	match kind:
+		"shoji_slide":
+			ui_audio.play("shoji_slide", -20.0)
+		"ema_hover":
+			ui_audio.play("ema_hover", -23.0)
+		"drawer_peek":
+			ui_audio.play("page_flip", -25.0)
+		"paper":
+			ui_audio.play("paper", -21.0)
+		_:
+			ui_audio.play("wood", -21.0)
+
 func _open_storehouse_from_dock() -> void:
 	if modal.visible:
 		return
@@ -1746,6 +1917,30 @@ func apply_preferences(values: Dictionary) -> void:
 	var thunder: Variant = values.get("thunder_enabled", true)
 	refs.thunder.set_pressed_no_signal(thunder if thunder is bool else true)
 	camp_dock.set_thunder_enabled(refs.thunder.button_pressed)
+	var precip: Variant = values.get("precipitation_enabled", true)
+	var precip_on: bool = precip if precip is bool else true
+	if refs.has("precipitation"): refs.precipitation.set_pressed_no_signal(precip_on)
+	camp_dock.set_precipitation_enabled(precip_on)
+	var leaves: Variant = values.get("seasonal_particles_enabled", true)
+	var leaves_on: bool = leaves if leaves is bool else true
+	if refs.has("seasonal_particles"): refs.seasonal_particles.set_pressed_no_signal(leaves_on)
+	camp_dock.set_seasonal_particles_enabled(leaves_on)
+	var fdecor: Variant = values.get("festival_decor_enabled", true)
+	var fdecor_on: bool = fdecor if fdecor is bool else true
+	if refs.has("festival_decor"): refs.festival_decor.set_pressed_no_signal(fdecor_on)
+	camp_dock.set_festival_decor_enabled(fdecor_on)
+	if pages.has("camp") and pages.camp.has_method("set_festival_decor_enabled"):
+		pages.camp.set_festival_decor_enabled(fdecor_on)
+	var dl_mode := String(values.get("daylight_mode", "cycle"))
+	camp_dock.set_daylight_mode(dl_mode)
+	pages.settings.show_daylight_mode(camp_dock.daylight_mode)
+	var bubbles_pref: Variant = values.get("villager_bubbles_enabled", true)
+	villager_bubbles_enabled = bubbles_pref if bubbles_pref is bool else true
+	if refs.has("villager_bubbles"): refs.villager_bubbles.set_pressed_no_signal(villager_bubbles_enabled)
+	camp_dock.set_villager_bubbles_enabled(villager_bubbles_enabled)
+	var sc_pref: Variant = values.get("start_compact", false)
+	start_compact_enabled = sc_pref if sc_pref is bool else false
+	if refs.has("start_compact"): refs.start_compact.set_pressed_no_signal(start_compact_enabled)
 	var ambient_audio_pref: Variant = values.get("ambient_audio_enabled", true)
 	var amb_on: bool = ambient_audio_pref if ambient_audio_pref is bool else true
 	if refs.has("ambient_audio"):
@@ -1832,7 +2027,13 @@ func get_preferences() -> Dictionary:
 	return {
 		"pinned": refs.pinned.button_pressed,
 		"dock_pinned": refs.dock_pinned.button_pressed if refs.has("dock_pinned") else true,
+		"start_compact": start_compact_enabled,
+		"villager_bubbles_enabled": villager_bubbles_enabled,
+		"daylight_mode": camp_dock.daylight_mode,
 		"thunder_enabled": refs.thunder.button_pressed,
+		"precipitation_enabled": refs.precipitation.button_pressed if refs.has("precipitation") else camp_dock.precipitation_enabled,
+		"seasonal_particles_enabled": refs.seasonal_particles.button_pressed if refs.has("seasonal_particles") else camp_dock.seasonal_particles_enabled,
+		"festival_decor_enabled": refs.festival_decor.button_pressed if refs.has("festival_decor") else camp_dock.festival_decor_enabled,
 		"ambient_audio_enabled": amb_enabled,
 		"reduce_motion": refs.motion.button_pressed,
 		"dock_scale": window_mode.ui_scale,

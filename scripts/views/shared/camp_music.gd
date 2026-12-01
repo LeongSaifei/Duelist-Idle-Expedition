@@ -92,6 +92,7 @@ var step: int:
 var night := false
 var fighting := false
 var restrained := false
+var occasion_id := ""
 var _positions := {}
 var _scores_ready := {}
 var _sample_bank := {}
@@ -121,11 +122,16 @@ func _ready() -> void:
 		lane.timer.timeout.connect(_advance.bind(lane))
 
 
-func set_context(audible: bool, dark: bool, battle: bool, reduced: bool, location := "dock", route_moving := Callable(), battle_paused := false, battle_cue := {}) -> void:
+func set_context(audible: bool, dark: bool, battle: bool, reduced: bool, location := "dock", route_moving := Callable(), battle_paused := false, battle_cue := {}, active_occasion := "") -> void:
 	night = dark
 	fighting = battle
 	restrained = reduced
+	occasion_id = active_occasion
 	var next := "battle" if battle else location
+	if next == "dock" and not active_occasion.is_empty():
+		var fest_track := Scores.occasion_track(active_occasion)
+		if not fest_track.is_empty():
+			next = fest_track
 	if not Scores.TRACKS.has(next):
 		next = ""
 	if next != track_id:
@@ -303,8 +309,8 @@ func _prepare(id: String, samples: Dictionary) -> Dictionary:
 			if note > 0:
 				var length := _note_length(melody, beat)
 				_cache_tone(notes, score.voice, note, length, pulse_seconds)
-				if id == "dock" and note >= 67:
-					_cache_tone(notes, score.voice, note-12, length, pulse_seconds)
+				if (id == "dock" or id.begins_with("festival_")) and note >= 67:
+					_cache_tone(notes, score.voice, note - 12, length, pulse_seconds)
 			if score.bass[beat] >= 0:
 				_cache_tone(notes, &"bass", score.roots[phrase] + score.bass[beat], 1, pulse_seconds)
 	_preparation_done.call_deferred()
@@ -368,12 +374,12 @@ func _play_beat(lane: Playback) -> void:
 	var bar: int = FORM[section_bar]
 	var melody: Array = score.bars[bar]
 	var note := int(melody[beat])
-	if night and lane.id == "dock":
-		if beat % 2 == 1:
+	if night and (lane.id == "dock" or lane.id.begins_with("festival_")):
+		if lane.id == "dock" and beat % 2 == 1:
 			note = 0
-		elif note >= 67:
+		elif note >= 67 and lane.id != "festival_starlight" and lane.id != "festival_winter":
 			note -= 12
-	var gain := -3.0 if night else 0.0
+	var gain := -2.4 if (night and lane.id.begins_with("festival_")) else (-3.0 if night else 0.0)
 	if note > 0 and (section_bar < 8 or section_bar >= 12 or beat == 0):
 		var length := _note_length(melody, beat)
 		var key := "%s/%d/%d" % [score.voice, note, length]
@@ -382,7 +388,13 @@ func _play_beat(lane: Playback) -> void:
 	if interval >= 0:
 		var key := "bass/%d/1" % (int(score.roots[bar]) + interval)
 		Ensemble.play_voice(lane.bass[lane.voice], lane.notes[key], -22.0 + gain, lane.output_gain())
-	Ensemble.arrange(score, section_bar, bar, beat, restrained or night, gain, lane.ensemble.play_note)
+	# Keep festive percussion & shimmer gently alive at night on festival scores unless reduced-motion is on!
+	var quiet_arr := restrained or (night and not lane.id.begins_with("festival_"))
+	Ensemble.arrange(score, section_bar, bar, beat, quiet_arr, gain, lane.ensemble.play_note)
+	# Subtle Kagura bell sparkle at phrase boundaries inside the camp courtyard on active festival days
+	if lane.id == "camp" and not occasion_id.is_empty() and not restrained and beat == 0 and section_bar % 4 == 0:
+		if lane.ensemble.samples.has(&"suzu"):
+			lane.ensemble.play_note(&"suzu", 60, 0.5, -24.5 + gain)
 	lane.voice = (lane.voice + 1) % lane.lead.size()
 	lane.step += 1
 

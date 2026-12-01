@@ -362,6 +362,15 @@ func active_npc_ids() -> Array[String]:
 	return out
 
 
+func trigger_cheer() -> void:
+	for a in actors:
+		var p: NpcPortrait = a.portrait
+		if is_instance_valid(p):
+			p.trigger_reaction(true)
+	if is_instance_valid(_overlay):
+		_overlay.queue_redraw()
+
+
 func actor_rects() -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	for a in actors:

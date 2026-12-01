@@ -134,20 +134,21 @@ static func _sample(voice: StringName, note: int, length: int) -> AudioStreamWAV
 		var v := 0.0
 		match voice:
 			&"koto":
-				v = (sin(p) + 0.47*sin(1.004*p) + 0.50*sin(2.002*p)*exp(-7*t) + 0.31*sin(3*p)*exp(-11*t)) * exp(-4*t)
+				var shimmer := 0.22 * sin(2.006 * p) * exp(-5.5 * t)
+				v = (sin(p) + 0.45*sin(1.0035*p) + 0.46*sin(2.002*p)*exp(-7*t) + shimmer + 0.26*sin(3*p)*exp(-11*t)) * exp(-3.6*t)
 			&"biwa":
 				var snap := p + 0.9*(1-exp(-36*t))
 				v = (sin(snap) + 0.48*sin(2*snap) + 0.43*sin(4*snap)*exp(-8*t) + breath*exp(-24*t)) * exp(-6*t)
 			&"harp":
-				v = (sin(p) + 0.38*sin(2*p)*exp(-3*t) + 0.18*sin(3*p)) * exp(-3.4*t)
+				v = (sin(p) + 0.36*sin(2*p)*exp(-2.8*t) + 0.16*sin(3*p)*exp(-5.0*t) + 0.08*sin(4*p)*exp(-9.0*t)) * exp(-3.0*t)
 			&"bamboo":
-				var flute := p + 0.12*sin(30*t) + 0.35*exp(-25*t)
-				v = sin(flute) + 0.19*sin(2*flute) + 0.21*breath
+				var flute := p + 0.11*sin(28*t) + 0.32*exp(-24*t)
+				v = sin(flute) + 0.20*sin(2*flute) + 0.06*sin(3*flute) + 0.18*breath
 			&"sho":
-				v = 0.62*sin(p) + 0.42*sin(1.004*p) + 0.29*sin(3*p) + 0.12*sin(5*p)
+				v = 0.62*sin(p) + 0.42*sin(1.003*p) + 0.27*sin(3*p) + 0.11*sin(5*p)
 			&"bowed":
-				var bow := p + 0.20*sin(32*t)
-				v = sin(bow) + 0.45*sin(2*bow) + 0.28*sin(3*bow) + 0.12*sin(5*bow) + 0.08*breath
+				var bow := p + 0.18*sin(30*t)
+				v = sin(bow) + 0.44*sin(2*bow) + 0.26*sin(3*bow) + 0.11*sin(5*bow) + 0.07*breath
 			&"horn":
 				v = sin(p) + 0.55*sin(2*p) + 0.22*sin(3*p) + 0.12*sin(4*p)
 			&"piano":
@@ -174,24 +175,31 @@ static func _sample(voice: StringName, note: int, length: int) -> AudioStreamWAV
 			&"gong":
 				v = (sin(TAU*320*t) + 0.55*sin(TAU*477*t) + 0.21*sin(TAU*858*t))*exp(-4.6*t)
 			&"suzu":
-				v = (sin(TAU*1811*t) + 0.57*sin(TAU*2407*t) + 0.33*sin(TAU*3219*t))*(0.75 + 0.25*sin(71*t))*exp(-8*t)
+				# Bright layered Kagura / winter sleigh bell shimmer with gentle jingle modulation
+				v = (0.82*sin(TAU*1820*t) + 0.54*sin(TAU*2440*t) + 0.34*sin(TAU*3260*t) + 0.18*sin(TAU*4410*t))*(0.72 + 0.28*sin(58*t))*exp(-7.2*t)
 		var attack := minf(t * (9.0 if sustained else 600.0), 1.0)
-		var tail := 0.23 if sustained else (0.15 if voice == &"piano" else 0.04)
+		var tail := 0.23 if sustained else (0.15 if voice == &"piano" else 0.05)
 		var release := clampf((seconds-t) / tail, 0.0, 1.0)
 		dry[i] = v * attack * release * 0.42
 	var pcm := PackedByteArray()
 	var delay_l := 397
 	var delay_r := 683
-	pcm.resize((dry.size() + delay_r) * 4)
+	var delay_l2 := 1129
+	var delay_r2 := 1481
+	pcm.resize((dry.size() + delay_r2) * 4)
 	var pan := float(PANS.get(voice, 0.0))
-	for i in dry.size() + delay_r:
+	for i in dry.size() + delay_r2:
 		var direct := dry[i] if i < dry.size() else 0.0
 		var left := direct * sqrt(0.5 - pan * 0.5)
 		var right := direct * sqrt(0.5 + pan * 0.5)
 		if i >= delay_l and i - delay_l < dry.size():
-			left += dry[i-delay_l] * 0.09
-		if i >= delay_r:
-			right += dry[i-delay_r] * 0.11
+			left += dry[i - delay_l] * 0.10
+		if i >= delay_r and i - delay_r < dry.size():
+			right += dry[i - delay_r] * 0.12
+		if i >= delay_l2 and i - delay_l2 < dry.size():
+			left += dry[i - delay_l2] * 0.055
+		if i >= delay_r2 and i - delay_r2 < dry.size():
+			right += dry[i - delay_r2] * 0.05
 		pcm.encode_s16(i*4, roundi(clampf(left, -1, 1) * 32767))
 		pcm.encode_s16(i*4+2, roundi(clampf(right, -1, 1) * 32767))
 	var wav := AudioStreamWAV.new()
