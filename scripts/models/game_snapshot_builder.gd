@@ -233,6 +233,7 @@ static func _build_common(model: RefCounted, camp: int) -> Dictionary:
 	var state: Dictionary = model.state
 	return {
 		"gold": int(state.gold), "wood": int(state.wood), "metals": int(state.metals),
+		"pvp_wins": int(state.get("wins", 0)),
 		"party_cost": model.party_cost(), "party_budget": model.party_budget(),
 		"camp_cap": model.camp_cap(), "camp_at_cap": model.camp_at_cap(),
 		"camp_at_maximum": model.camp_at_maximum(),

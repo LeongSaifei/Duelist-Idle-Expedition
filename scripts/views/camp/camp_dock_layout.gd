@@ -20,9 +20,9 @@ static func _draw_sky_chrome(host) -> void:
 
 	# 0. Seamless atmospheric sky canopy fade — smoothly deepens from 1 row (36px) to 2 rows (72px) on hover with zero split boxes!
 	var exp_f = host._canopy_expand
-	var veil_top = Color(0.04, 0.055, 0.085, lerpf(lerpf(0.46, 0.24, dark), lerpf(0.56, 0.34, dark), exp_f))
-	var veil_mid = Color(0.04, 0.055, 0.085, lerpf(lerpf(0.20, 0.10, dark), lerpf(0.46, 0.28, dark), exp_f))
-	var veil_row2 = Color(0.04, 0.055, 0.085, lerpf(0.0, lerpf(0.28, 0.16, dark), exp_f))
+	var veil_top = Color(0.04, 0.055, 0.085, lerpf(lerpf(0.46, 0.24, dark), lerpf(0.60, 0.38, dark), exp_f))
+	var veil_mid = Color(0.04, 0.055, 0.085, lerpf(lerpf(0.20, 0.10, dark), lerpf(0.56, 0.36, dark), exp_f))
+	var veil_row2 = Color(0.04, 0.055, 0.085, lerpf(0.0, lerpf(0.40, 0.24, dark), exp_f))
 	var veil_clear := Color(0.04, 0.055, 0.085, 0.0)
 	var y_mid = lerpf(20.0, 28.0, exp_f)
 	var y_row2 = lerpf(36.0, 56.0, exp_f)
@@ -60,13 +60,20 @@ static func _draw_sky_chrome(host) -> void:
 	var alm_hov := alm_btn.is_hovered() or (alm_btn.has_focus() and kb_focus)
 	var alm_act = host.active_page == "almanac"
 	host._draw_sky_slip(target, host._almanac_plaque_rect, alm_hov, alm_btn.button_pressed, alm_act, Color(0.07, 0.065, 0.06), false)
+	if host._ritual_ready and is_instance_valid(host._occasion_pill) and host._occasion_pill.visible:
+		var op_pos: Vector2 = host._occasion_pill.global_position - host.global_position
+		var op_sz: Vector2 = host._occasion_pill.size
+		var rdot := Vector2(op_pos.x + op_sz.x - 1.5, op_pos.y + 1.5)
+		target.draw_circle(rdot, 3.4, Color(0.98, 0.78, 0.36, 0.34))
+		target.draw_circle(rdot, 1.9, Color("f5cf6e"))
 	if host._camp_plaque_rect.has_area() and host._almanac_plaque_rect.has_area():
 		var sep_x = (host._camp_plaque_rect.end.x + host._almanac_plaque_rect.position.x) * 0.5
 		_draw_sky_hairline(host, target, sep_x)
 
 	# 2. Upper-Center Pure Frameless Sky-Ink Navigation: 行囊 | 图鉴 | 远征
 	var top_tabs: Array[Button] = []
-	if host.nav.has("bag") and is_instance_valid(host.nav.bag):
+	var has_bag_tab: bool = host.nav.has("bag") and is_instance_valid(host.nav.bag)
+	if has_bag_tab:
 		top_tabs.append(host.nav.bag)
 	top_tabs.append(host.nav.codex)
 	top_tabs.append(host.nav.expedition)
@@ -83,15 +90,24 @@ static func _draw_sky_chrome(host) -> void:
 		if selected or hovered:
 			var bg := Color(0.07, 0.065, 0.06, 0.40 if selected else 0.34)
 			target.draw_style_box(host._make_sky_slip_box(bg, Color(1.0, 0.96, 0.88, 0.22), 4), seg_rect)
-		if i == exp_idx:
-			if host.expedition_failed:
-				var pip = Vector2(seg_rect.end.x - 5.5, seg_rect.position.y + 5.0)
-				target.draw_circle(pip, 3.6, Color(0.92, 0.42, 0.28, 0.34))
-				target.draw_circle(pip, 2.0, Color("e5704a"))
-		elif selected:
+		if has_bag_tab and i == 0 and host._bag_unseen:
+			var bpip = Vector2(seg_rect.end.x - 5.5, seg_rect.position.y + 5.0)
+			target.draw_circle(bpip, 3.2, Color(0.95, 0.72, 0.32, 0.32))
+			target.draw_circle(bpip, 1.9, Color("f0b95a"))
+		if i == exp_idx and host.expedition_failed:
+			var pip = Vector2(seg_rect.end.x - 5.5, seg_rect.position.y + 5.0)
+			target.draw_circle(pip, 3.6, Color(0.92, 0.42, 0.28, 0.34))
+			target.draw_circle(pip, 2.0, Color("e5704a"))
+		if selected:
 			target.draw_rect(Rect2(seg_rect.position.x + 8.0, seg_rect.end.y - 2.0, seg_rect.size.x - 16.0, 2.0), Color("e86d4c"))
 		elif hovered:
 			target.draw_rect(Rect2(seg_rect.position.x + 10.0, seg_rect.end.y - 1.5, seg_rect.size.x - 20.0, 1.5), Color(0.96, 0.84, 0.60, 0.62))
+		elif i == exp_idx and host.expedition_active and host._expedition_progress > 0.0 and not host.expedition_failed:
+			var ebar_x: float = seg_rect.position.x + 8.0
+			var ebar_w: float = seg_rect.size.x - 16.0
+			var ebar_y: float = seg_rect.end.y - 1.5
+			target.draw_rect(Rect2(ebar_x, ebar_y, ebar_w, 1.5), Color(1.0, 0.96, 0.88, 0.16))
+			target.draw_rect(Rect2(ebar_x, ebar_y, maxf(2.0, roundf(ebar_w * clampf(float(host._expedition_progress), 0.0, 1.0))), 1.5), Color("8cc07c"))
 	# Consistent whisper 1x10px vertical hairlines dividing the 3 center navigation items
 	for sep_i in range(1, top_tabs.size()):
 		var sep_x = roundf(rail_left + seg_w * float(sep_i))
@@ -102,6 +118,10 @@ static func _draw_sky_chrome(host) -> void:
 	var div_c := Color(0.96, 0.92, 0.84, 0.26)
 	for div_rect in host.resource_dividers:
 		target.draw_rect(div_rect, div_c)
+	if host._materials_mithril_full and host._resource_strip_rect.has_area():
+		var mpip = Vector2(host._resource_strip_rect.end.x - 2.0, host._resource_strip_rect.position.y + 4.0)
+		target.draw_circle(mpip, 3.4, Color(0.56, 0.84, 0.98, 0.34))
+		target.draw_circle(mpip, 1.9, Color("9fd8f5"))
 
 	# Hairline separating Gold/Wood from the 2-glyph system strip
 	if host._utility_strip_rect.has_area():

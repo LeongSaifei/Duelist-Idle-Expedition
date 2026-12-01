@@ -13,6 +13,8 @@ const Ribbon = preload("res://scripts/views/shared/sky_hover_ribbon.gd")
 
 signal canopy_changed(value: float)
 signal storehouse_requested
+signal storehouse_focus_requested(mat_id: String)
+signal mute_toggle_requested
 signal expedition_team_requested(team: int)
 signal utility_visibility_changed(active: bool)
 signal chrome_dirty
@@ -23,10 +25,12 @@ var system_ribbon: SkyHoverRibbon
 var expedition_ribbon: SkyHoverRibbon
 var _team_rows: Array[Dictionary] = []
 var system_menu_btn: Button
+var system_mute_btn: Button
 var system_settings_btn: Button
 var system_save_row: Button
 var materials_rows: Dictionary = {}
 var canopy_expand := 0.0
+var _master_muted := false
 
 var _close_timer: Timer
 var _ribbon_tween: Tween
@@ -114,7 +118,7 @@ func _build_materials_ribbon(resources: Array[Dictionary], base_keys: Dictionary
 		content.add_child(amount)
 		var button := Ribbon.make_action_button("", false, func():
 			close_all()
-			storehouse_requested.emit(), cancel_close_check, schedule_close_check, content)
+			storehouse_focus_requested.emit(key), cancel_close_check, schedule_close_check, content)
 		button.name = key.capitalize() + "Item"
 		materials_ribbon.add_action(button)
 		materials_rows[key] = {"button": button, "icon": ico, "amount": amount}
@@ -193,6 +197,13 @@ func _build_system_ribbon() -> void:
 	host.add_child(system_menu_btn)
 
 	system_ribbon = _create_ribbon("SystemRibbon")
+
+	system_mute_btn = Ribbon.make_action_button(GameText.camp_ui("camp_topbar_ribbons.system_mute"), false, func():
+		close_all()
+		mute_toggle_requested.emit(),
+		cancel_close_check, schedule_close_check)
+	system_mute_btn.name = "MuteToggle"
+	system_ribbon.add_action(system_mute_btn)
 
 	system_settings_btn = Ribbon.make_action_button(GameText.camp_ui("camp_topbar_ribbons.build_system_ribbon.system_settings_btn"), false, func():
 		close_all()
@@ -352,10 +363,21 @@ func toggle_materials() -> void:
 	open_materials()
 
 
+func set_master_muted(muted: bool) -> void:
+	_master_muted = muted
+	if is_instance_valid(system_mute_btn):
+		UI.set_copy(system_mute_btn, GameText.camp_ui("camp_topbar_ribbons.system_unmute") if muted else GameText.camp_ui("camp_topbar_ribbons.system_mute"))
+		system_mute_btn.add_theme_color_override("font_color", Color("ffae96") if muted else UI.SKY_INK)
+		if is_instance_valid(system_ribbon) and system_ribbon.visible:
+			arrange()
+
+
 func open_system() -> void:
 	if not is_instance_valid(system_ribbon) or not is_instance_valid(system_menu_btn):
 		return
 	var cur_page: String = String(_active_page_fn.call()) if _active_page_fn.is_valid() else ""
+	if is_instance_valid(system_mute_btn):
+		system_mute_btn.add_theme_color_override("font_color", Color("ffae96") if _master_muted else UI.SKY_INK)
 	if is_instance_valid(system_settings_btn):
 		system_settings_btn.add_theme_color_override("font_color", Color("ffe7b5") if cur_page == "settings" else UI.SKY_INK)
 	_open_exclusive(system_ribbon)

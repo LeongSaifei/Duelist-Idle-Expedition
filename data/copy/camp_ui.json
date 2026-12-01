@@ -420,5 +420,18 @@
 	"camp_hall.tier_bar.tier_2": "二阶",
 	"camp_hall.tier_bar.tier_3": "三阶",
 	"camp_hall.tier_bar.tier_4": "四阶",
-	"camp_hall.tier_bar.tier_5": "五阶"
+	"camp_hall.tier_bar.tier_5": "五阶",
+	"camp_topbar_ribbons.system_mute": "静音",
+	"camp_topbar_ribbons.system_unmute": "聆音",
+	"camp_dock.whisper.roster": "队员 %d/%d",
+	"camp_dock.whisper.forge_enhance": "可[[term:VERBS/enhance]] %d 件",
+	"camp_dock.whisper.forge_idle": "炉火正旺",
+	"camp_dock.whisper.camp_upgrade": "可扩建至 [[level:%d]]",
+	"camp_dock.whisper.camp_yield": "+%s [[term:RESOURCES/gold]]/时",
+	"camp_dock.whisper.achievements_claim": "%d 项功绩待领",
+	"camp_dock.whisper.achievements_count": "已达成 %d/%d",
+	"camp_dock.whisper.pvp_wins": "道场 %d 胜",
+	"camp_dock.whisper.pvp_idle": "道场待战",
+	"camp_villagers.tag.birthday": "%s 生辰",
+	"camp_villagers.tag.story": "%s 小传"
 }

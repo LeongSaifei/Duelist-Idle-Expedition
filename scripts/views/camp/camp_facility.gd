@@ -36,6 +36,7 @@ var hover_only_plaque := false:
 		_apply_plaque_lighting()
 var attention_active := false
 var attention_color := Color("e66248")
+var hover_whisper := ""
 var env_darkness := 0.0
 var env_twilight := 0.0
 var env_overcast := 0.0
@@ -44,6 +45,7 @@ var env_plaque_lamp := 0.0
 var env_hearth_lit := 1.0
 var plaque_node: Panel
 var plaque_glow_layer: Control
+var whisper_layer: Control
 var normal_style: StyleBox
 var plaque_base_top := -19.0
 var plaque_base_bottom := -1.0
@@ -93,6 +95,13 @@ func _ready() -> void:
 		plaque_node.add_child(plaque_glow_layer)
 		plaque_node.move_child(plaque_glow_layer, 0)
 		_fit_plaque_width()
+	whisper_layer = Control.new()
+	whisper_layer.name = "HoverWhisperLayer"
+	whisper_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	whisper_layer.z_index = 2
+	whisper_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	whisper_layer.draw.connect(_draw_hover_whisper)
+	add_child(whisper_layer)
 	for event in [mouse_entered, mouse_exited, focus_entered, focus_exited]:
 		event.connect(_update_highlight)
 	toggled.connect(func(_pressed): _update_highlight())
@@ -105,6 +114,15 @@ func set_attention(active: bool, col := Color("e66248")) -> void:
 	attention_color = col
 	if is_instance_valid(plaque_glow_layer):
 		plaque_glow_layer.queue_redraw()
+
+
+func set_hover_whisper(text: String) -> void:
+	var cleaned := text.strip_edges()
+	if hover_whisper == cleaned:
+		return
+	hover_whisper = cleaned
+	if is_instance_valid(whisper_layer):
+		whisper_layer.queue_redraw()
 
 func _fit_plaque_width() -> void:
 	if plaque_node == null:
@@ -157,12 +175,12 @@ func _apply_plaque_lighting() -> void:
 	var hover_lift := roundf(-1.5 * focus_blend) if not disabled else 0.0
 	plaque_node.offset_top = plaque_base_top + hover_lift
 	plaque_node.offset_bottom = plaque_base_bottom + hover_lift
-	# Restrained low-presence roadside slip at rest; blooms cleanly on hover or open window.
-	var rest := Color(0.95, 0.93, 0.89, 0.64)
-	rest = rest.lerp(Color(0.94, 0.88, 0.79, 0.68), env_twilight * 0.45)
-	rest = rest.lerp(Color(0.89, 0.89, 0.87, 0.64), env_overcast * 0.35)
-	var night_warm := Color(0.78, 0.70, 0.58, 0.68)
-	var night_dim := Color(0.62, 0.60, 0.58, 0.60)
+	# Readable roadside wooden slip at rest (clearer daytime legibility over sand road); blooms cleanly on hover.
+	var rest := Color(0.96, 0.94, 0.90, 0.82)
+	rest = rest.lerp(Color(0.95, 0.89, 0.80, 0.84), env_twilight * 0.45)
+	rest = rest.lerp(Color(0.90, 0.90, 0.88, 0.82), env_overcast * 0.35)
+	var night_warm := Color(0.84, 0.76, 0.64, 0.82)
+	var night_dim := Color(0.68, 0.66, 0.64, 0.72)
 	var night_col := night_dim.lerp(night_warm, clampf(env_plaque_lamp, 0.0, 1.0))
 	rest = rest.lerp(night_col, env_darkness)
 	if disabled:
@@ -173,6 +191,32 @@ func _apply_plaque_lighting() -> void:
 	plaque_node.modulate = target_mod
 	if is_instance_valid(plaque_glow_layer):
 		plaque_glow_layer.queue_redraw()
+	if is_instance_valid(whisper_layer):
+		whisper_layer.queue_redraw()
+
+func _draw_hover_whisper() -> void:
+	if not is_instance_valid(whisper_layer) or plaque_node == null:
+		return
+	if disabled or hover_amount <= 0.08 or hover_whisper.is_empty():
+		return
+	var font := ThemeDB.fallback_font
+	if font == null:
+		return
+	var fade := clampf((hover_amount - 0.08) / 0.72, 0.0, 1.0)
+	var font_sz := 11
+	var tw := ceilf(UI.Typography.text_width(font, hover_whisper, font_sz))
+	var bw := tw + 14.0
+	var bh := 17.0
+	var pr := plaque_node.get_rect()
+	var bx := clampf(roundf(pr.get_center().x - bw * 0.5), 2.0, maxf(2.0, size.x - bw - 2.0))
+	var by := maxf(4.0, roundf(pr.position.y - bh - 4.0 - fade * 1.5))
+	whisper_layer.draw_rect(Rect2(bx + 1.0, by + 1.5, bw, bh), Color(0.05, 0.04, 0.03, 0.24 * fade))
+	whisper_layer.draw_rect(Rect2(bx, by, bw, bh), Color(0.10, 0.085, 0.07, 0.82 * fade))
+	whisper_layer.draw_rect(Rect2(bx + 1.0, by, bw - 2.0, 1.0), Color(0.97, 0.93, 0.84, 0.20 * fade))
+	whisper_layer.draw_rect(Rect2(bx, by + 2.0, 2.0, bh - 4.0), Color(0.86, 0.67, 0.36, 0.85 * fade))
+	var ascent := font.get_ascent(font_sz)
+	var text_y := by + roundf((bh - font.get_height(font_sz)) * 0.5 + ascent)
+	UI.Typography.draw_text(whisper_layer, font, Vector2(bx + 7.5, text_y), hover_whisper, font_sz, Color(UI.SKY_INK.r, UI.SKY_INK.g, UI.SKY_INK.b, fade))
 
 func _draw_plaque_inner_glow() -> void:
 	if not is_instance_valid(plaque_glow_layer):
@@ -182,8 +226,8 @@ func _draw_plaque_inner_glow() -> void:
 		return
 	var focus_blend := clampf(maxf(hover_amount, 1.0 if window_active else 0.0), 0.0, 1.0)
 	var day_vis := 1.0 - env_darkness * 0.65
-	plaque_glow_layer.draw_rect(Rect2(2.0, 1.0, sz.x - 4.0, 1.0), Color(1.0, 0.98, 0.92, (0.28 + focus_blend * 0.32) * day_vis))
-	plaque_glow_layer.draw_rect(Rect2(2.0, sz.y - 2.0, sz.x - 4.0, 1.5), Color(0.28, 0.20, 0.12, 0.14))
+	plaque_glow_layer.draw_rect(Rect2(2.0, 1.0, sz.x - 4.0, 1.0), Color(1.0, 0.98, 0.92, (0.30 + focus_blend * 0.32) * day_vis))
+	plaque_glow_layer.draw_rect(Rect2(2.0, sz.y - 2.0, sz.x - 4.0, 1.5), Color(0.22, 0.15, 0.09, 0.24))
 	# Crisp vermilion bookmark accent along left edge when corresponding window is open or hovered.
 	if window_active:
 		plaque_glow_layer.draw_rect(Rect2(1.0, 3.0, 2.5, sz.y - 6.0), Color("9e4232"))

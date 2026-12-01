@@ -699,9 +699,22 @@ func step_teahouse_candidate(dir: int) -> bool:
 
 
 func _jump_to_storehouse_bay(res_id: String) -> void:
-	_pending_store_focus = res_id
+	open_store_focus(res_id, false)
+
+
+func open_store_focus(res_id: String, instant := false) -> void:
+	var norm := "metal" if res_id == "metals" else res_id
+	_pending_store_focus = norm
 	sound_requested.emit("wood")
-	open_drawer("store")
+	if _effective_room() == "store" and not transition_active:
+		_pending_store_focus = ""
+		if storehouse_stage != null:
+			storehouse_stage.set_focused_resource(norm)
+			storehouse_stage.jostle_bay(norm)
+		_focused_smelt_mat = norm if norm in ["wood", "iron", "hide", "dust", "ash", "amber"] else ""
+		CampManagementPresenter.refresh_store_focus_bar(self, _focused_smelt_mat)
+		return
+	open_drawer("store", instant)
 
 
 func _set_hall_preview(show_blueprint: bool) -> void:
@@ -1881,89 +1894,7 @@ func set_motion_enabled(enabled: bool) -> void:
 
 
 func _arrange() -> void:
-	if not is_node_ready() or _arranging:
-		return
-	_arranging = true
-
-	# Fixed 1120x700 management window layout (zero compact/narrow window branches!)
-	# Edge-to-edge Weathered Cedar Wooden Veranda (縁側) flush along the bottom edge of Courtyard
-	veranda_dock.offset_left = 0.0
-	veranda_dock.offset_right = 0.0
-	veranda_dock.offset_top = -62.0
-	veranda_dock.offset_bottom = 0.0
-
-	# Courtyard Overview HUD cleanly balanced between sky top-left and cedar veranda bottom
-	overview.get_node("Identity").offset_left = 22.0
-	overview.get_node("Identity").offset_top = 18.0
-	overview.get_node("Income").offset_left = 24.0
-	overview.get_node("Income").offset_top = -46.0
-	overview.get_node("Income").offset_bottom = -16.0
-	overview.get_node("CampProgress").offset_left = 24.0
-	overview.get_node("CampProgress").offset_top = -18.0
-	overview.get_node("CampProgress").offset_bottom = -12.0
-	overview.get_node("CampTimer").anchor_left = 1.0
-	overview.get_node("CampTimer").anchor_right = 1.0
-	overview.get_node("CampTimer").offset_left = -416.0
-	overview.get_node("CampTimer").offset_right = -268.0
-	overview.get_node("CampTimer").offset_top = -41.0
-	overview.get_node("CampTimer").offset_bottom = -21.0
-	overview.get_node("CampTimer").horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-
-	# Main Hall right protruding wooden-roller washi scroll (snug content-hugging height with balanced top/bottom margins!)
-	var reason_lbl: RichTextLabel = expansion.get_node_or_null("CampReason")
-	if reason_lbl != null and reason_lbl.visible and reason_lbl.get_parsed_text().strip_edges().is_empty():
-		reason_lbl.visible = false
-	var avail_h := maxf(240.0, size.y - 64.0) if size.y > 100.0 else 636.0
-	var hdr_h := 48.0
-	if _scroll_hdr_col != null:
-		hdr_h = 0.0
-		var h_vis := 0
-		var h_sep := float(_scroll_hdr_col.get_theme_constant("separation"))
-		for ch in _scroll_hdr_col.get_children():
-			if ch is Control and (ch as Control).visible:
-				hdr_h += (ch as Control).get_combined_minimum_size().y
-				h_vis += 1
-		if h_vis > 1:
-			hdr_h += h_sep * float(h_vis - 1)
-		hdr_h = maxf(hdr_h, _scroll_hdr_col.get_combined_minimum_size().y)
-	var exp_h := 0.0
-	if expansion != null:
-		var vis_children := 0
-		var sep := float(expansion.get_theme_constant("separation"))
-		for ch in expansion.get_children():
-			if ch is Control and (ch as Control).visible:
-				var ch_h: float = (ch as Control).get_combined_minimum_size().y
-				if ch is HFlowContainer:
-					var flow_rows := maxi(1, ceili(float(ch.get_child_count()) / 4.0))
-					var row_h := maxf(18.0, ch.get_combined_minimum_size().y / float(flow_rows))
-					ch_h = float(flow_rows) * row_h + float(maxi(0, flow_rows - 1)) * 6.0 if ch.get_child_count() > 0 else 0.0
-				exp_h += ch_h
-				vis_children += 1
-		if vis_children > 1:
-			exp_h += sep * float(vis_children - 1)
-		exp_h = maxf(exp_h, 160.0)
-	else:
-		exp_h = 210.0
-	var content_h := ceilf(30.0 + hdr_h + 8.0 + exp_h + 35.0)
-	var main_h := clampf(content_h, 240.0, avail_h)
-	var main_top := floorf(52.0 + (avail_h - main_h) * 0.5)
-	drawer.anchor_left = 1.0
-	drawer.anchor_right = 1.0
-	drawer.anchor_top = 0.0
-	drawer.anchor_bottom = 0.0
-	drawer.offset_left = -MAIN_HALL_DRAWER_W - 14.0
-	drawer.offset_right = -14.0
-	drawer.offset_top = main_top
-	drawer.offset_bottom = main_top + main_h
-
-	if active_drawer == "expansion":
-		art.center_shift_x = -MAIN_HALL_DRAWER_W * 0.50
-
-	_apply_recruit_drawer_progress(_recruit_drawer_t)
-	_sync_backdrop_horizon()
-	_layout_stage_objects()
-	_layout_storehouse_overlays()
-	_arranging = false
+	CampManagementPresenter.arrange(self)
 
 
 func _draw_veranda_deck() -> void:
