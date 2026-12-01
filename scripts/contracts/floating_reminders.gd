@@ -45,9 +45,59 @@ static func _neighbor_reminder(snapshot: Dictionary) -> String:
 		var srow: Dictionary = by_id.get(spouse_id, {})
 		if bool(srow.get("spouse_gift_ready", false)):
 			return GameText.interface(COPY_PREFIX + "npc_spouse")
+	for nid in by_id:
+		var nrow: Dictionary = by_id[nid]
+		if bool(nrow.get("unlocked", false)) and bool(nrow.get("story_available", false)):
+			return GameText.interface(COPY_PREFIX + "npc_story")
+	for nid in by_id:
+		var krow: Dictionary = by_id[nid]
+		if bool(krow.get("unlocked", false)) and bool(krow.get("keepsake_claimable", false)):
+			return GameText.interface(COPY_PREFIX + "npc_keepsake")
 	var occ_id := String((snapshot.get("camp_hub", {}) as Dictionary).get("occasion_id", ""))
 	if not occ_id.is_empty():
 		for item in npcs.get("items", []):
 			if item is Dictionary and bool(item.get("unlocked", false)) and not bool(item.get("festival_done_today", false)):
 				return GameText.interface(COPY_PREFIX + "npc_festival")
 	return GameText.interface(COPY_PREFIX + "neighbors")
+
+
+static func dock_signals(snapshot: Dictionary, defeated_teams := 0) -> Dictionary:
+	var npcs: Dictionary = snapshot.get("camp_npcs", {})
+	var by_id: Dictionary = npcs.get("by_id", {})
+	var hub: Dictionary = snapshot.get("camp_hub", {})
+	var bday_ids: Array[String] = []
+	var story_ids: Array[String] = []
+	var keepsake_ready := false
+	for nid in by_id:
+		var info: Dictionary = by_id[nid]
+		if not bool(info.get("unlocked", false)):
+			continue
+		if bool(info.get("is_birthday_today", false)) and not bool(info.get("birthday_done_today", false)):
+			bday_ids.append(String(nid))
+		if bool(info.get("story_available", false)):
+			story_ids.append(String(nid))
+		if bool(info.get("keepsake_claimable", false)):
+			keepsake_ready = true
+	var spouse_id := String(npcs.get("spouse_id", ""))
+	var spouse_gift := (not spouse_id.is_empty()) and bool((by_id.get(spouse_id, {}) as Dictionary).get("spouse_gift_ready", false))
+	var wish_ready := not Array(npcs.get("wish_ids", [])).is_empty()
+	var ritual_ready := bool(hub.get("ritual_active", false)) and not bool(hub.get("ritual_claimed", false))
+	var caravan_ready := false
+	if bool(hub.get("caravan_active", false)):
+		for offer in hub.get("caravan_offers", []):
+			if offer is Dictionary and not bool(offer.get("bought", false)):
+				caravan_ready = true
+				break
+	return {
+		"upgrade_ready": bool(snapshot.get("camp", {}).get("action", {}).get("available", false)),
+		"neighbor_ready": wish_ready or (not bday_ids.is_empty()) or (not story_ids.is_empty()) or keepsake_ready or spouse_gift or bool(npcs.get("has_attention", false)),
+		"birthday_ids": bday_ids,
+		"story_ids": story_ids,
+		"spouse_id": spouse_id,
+		"achievement_ready": int(snapshot.get("achievements", {}).get("pending_count", 0)) > 0,
+		"ritual_ready": ritual_ready,
+		"caravan_ready": caravan_ready,
+		"mithril_full": int(snapshot.get("metals", 0)) >= maxi(1, int(snapshot.get("metal_cap", 3))),
+		"bag_unseen": int(snapshot.get("bag", {}).get("unseen_count", 0)) > 0,
+		"defeated_teams": defeated_teams,
+	}

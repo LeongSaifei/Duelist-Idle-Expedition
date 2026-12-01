@@ -868,3 +868,49 @@ func _test_topbar_redesign_and_popovers(dock: Control, check: Callable) -> void:
 	dock.set_occasion_override("", "")
 	dock.size = Vector2(1280, 160)
 	dock.arrange()
+
+	# 6. Main UI Overhaul contracts: unified reminders, resting cues, material focus jump, 1-click mute, hover whispers, NPC 6.0 highlights
+	var focus_hits: Array[String] = []
+	dock.storehouse_focus_requested.connect(func(mat_id: String): focus_hits.append(mat_id))
+	var iron_btn: Button = dock._materials_rows.iron.button
+	dock._open_materials_ribbon()
+	iron_btn.pressed.emit()
+	check.call(focus_hits == ["iron"] and not dock._materials_popup.visible, "topbar: clicking a material in MaterialsRibbon closes ribbon and emits storehouse_focus_requested(mat_id)")
+
+	var mute_toggles := [0]
+	dock.mute_toggle_requested.connect(func(): mute_toggles[0] += 1)
+	dock._open_system_ribbon()
+	check.call(is_instance_valid(ribbons.system_mute_btn) and ribbons.system_mute_btn.visible, "topbar: SystemRibbon exposes one-click master mute toggle")
+	var initial_mute_label: String = ribbons.system_mute_btn.text
+	ribbons.system_mute_btn.pressed.emit()
+	dock.set_master_muted(true)
+	check.call(mute_toggles[0] == 1 and ribbons.system_mute_btn.text != initial_mute_label, "topbar: clicking SystemRibbon mute emits mute_toggle_requested and updates caption when muted")
+	dock.set_master_muted(false)
+
+	var ritual_jumps := [0]
+	dock.festival_ritual_jump_requested.connect(func(): ritual_jumps[0] += 1)
+	dock.set_occasion_override("new_year", "")
+	dock.set_dock_status_hints({
+		"upgrade_ready": false,
+		"neighbor_ready": true,
+		"achievement_ready": true,
+		"bag_unseen": true,
+		"ritual_ready": true,
+		"mithril_full": true,
+		"birthday_ids": ["tea_lady_oishi"],
+		"story_ids": ["smith_genzo"],
+		"spouse_id": "tea_lady_oishi",
+	})
+	check.call(dock._bag_unseen and dock._ritual_ready and dock._materials_mithril_full, "topbar: set_dock_status_hints syncs bag_unseen, ritual_ready, and mithril_full resting cues")
+	check.call(dock._occasion_pill.mouse_filter == Control.MOUSE_FILTER_STOP, "topbar: active festival pill becomes clickable when ritual_ready")
+	check.call(dock.villagers.birthday_npc_ids == ["tea_lady_oishi"] and dock.villagers.story_npc_ids == ["smith_genzo"] and dock.villagers.spouse_npc_id == "tea_lady_oishi", "villagers: set_dock_status_hints forwards NPC 6.0 birthday/story/spouse highlights")
+	dock.set_expedition_team_status(0, {"stage_name": "第五关", "progress": 0.65})
+	check.call(is_equal_approx(dock._expedition_progress, 0.65), "topbar: active expedition updates resting progress hairline fraction")
+	dock.set_expedition_team_status(0, {})
+
+	dock.set_facility_whispers({"roster": "队员 3/6", "forge": "可强化 2 件", "camp": "+240 金币/时", "achievements": "2 项功绩待领", "pvp": "道场 5 胜"})
+	for fkey in ["roster", "forge", "camp", "achievements", "pvp"]:
+		var fbtn: Control = dock.nav[fkey]
+		check.call(not String(fbtn.hover_whisper).is_empty() and fbtn.tooltip_text.is_empty(), "facility: %s shows custom hover_whisper without native tooltip_text" % fkey)
+	dock.set_occasion_override("", "")
+	dock.set_dock_status_hints({"upgrade_ready": false, "neighbor_ready": false, "achievement_ready": false, "bag_unseen": false, "ritual_ready": false, "mithril_full": false, "birthday_ids": [], "story_ids": [], "spouse_id": ""})

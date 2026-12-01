@@ -771,3 +771,80 @@ static func refresh_hall_tier_bar(host: Control) -> void:
 			host._layout_stage_objects())
 		host.hall_tier_bar.add_child(btn)
 	host._layout_stage_objects.call_deferred()
+
+
+static func arrange(host: Control) -> void:
+	if not host.is_node_ready() or host._arranging:
+		return
+	host._arranging = true
+	host.veranda_dock.offset_left = 0.0
+	host.veranda_dock.offset_right = 0.0
+	host.veranda_dock.offset_top = -62.0
+	host.veranda_dock.offset_bottom = 0.0
+	host.overview.get_node("Identity").offset_left = 22.0
+	host.overview.get_node("Identity").offset_top = 18.0
+	host.overview.get_node("Income").offset_left = 24.0
+	host.overview.get_node("Income").offset_top = -46.0
+	host.overview.get_node("Income").offset_bottom = -16.0
+	host.overview.get_node("CampProgress").offset_left = 24.0
+	host.overview.get_node("CampProgress").offset_top = -18.0
+	host.overview.get_node("CampProgress").offset_bottom = -12.0
+	host.overview.get_node("CampTimer").anchor_left = 1.0
+	host.overview.get_node("CampTimer").anchor_right = 1.0
+	host.overview.get_node("CampTimer").offset_left = -416.0
+	host.overview.get_node("CampTimer").offset_right = -268.0
+	host.overview.get_node("CampTimer").offset_top = -41.0
+	host.overview.get_node("CampTimer").offset_bottom = -21.0
+	host.overview.get_node("CampTimer").horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var reason_lbl: RichTextLabel = host.expansion.get_node_or_null("CampReason")
+	if reason_lbl != null and reason_lbl.visible and reason_lbl.get_parsed_text().strip_edges().is_empty():
+		reason_lbl.visible = false
+	var avail_h := maxf(240.0, host.size.y - 64.0) if host.size.y > 100.0 else 636.0
+	var hdr_h := 48.0
+	if host._scroll_hdr_col != null:
+		hdr_h = 0.0
+		var h_vis := 0
+		var h_sep := float(host._scroll_hdr_col.get_theme_constant("separation"))
+		for ch in host._scroll_hdr_col.get_children():
+			if ch is Control and (ch as Control).visible:
+				hdr_h += (ch as Control).get_combined_minimum_size().y
+				h_vis += 1
+		if h_vis > 1:
+			hdr_h += h_sep * float(h_vis - 1)
+		hdr_h = maxf(hdr_h, host._scroll_hdr_col.get_combined_minimum_size().y)
+	var exp_h := 0.0
+	if host.expansion != null:
+		var vis_children := 0
+		var sep := float(host.expansion.get_theme_constant("separation"))
+		for ch in host.expansion.get_children():
+			if ch is Control and (ch as Control).visible:
+				var ch_h: float = (ch as Control).get_combined_minimum_size().y
+				if ch is HFlowContainer:
+					var flow_rows := maxi(1, ceili(float(ch.get_child_count()) / 4.0))
+					var row_h := maxf(18.0, ch.get_combined_minimum_size().y / float(flow_rows))
+					ch_h = float(flow_rows) * row_h + float(maxi(0, flow_rows - 1)) * 6.0 if ch.get_child_count() > 0 else 0.0
+				exp_h += ch_h
+				vis_children += 1
+		if vis_children > 1:
+			exp_h += sep * float(vis_children - 1)
+		exp_h = maxf(exp_h, 160.0)
+	else:
+		exp_h = 210.0
+	var content_h := ceilf(30.0 + hdr_h + 8.0 + exp_h + 35.0)
+	var main_h := clampf(content_h, 240.0, avail_h)
+	var main_top := floorf(52.0 + (avail_h - main_h) * 0.5)
+	host.drawer.anchor_left = 1.0
+	host.drawer.anchor_right = 1.0
+	host.drawer.anchor_top = 0.0
+	host.drawer.anchor_bottom = 0.0
+	host.drawer.offset_left = -host.MAIN_HALL_DRAWER_W - 14.0
+	host.drawer.offset_right = -14.0
+	host.drawer.offset_top = main_top
+	host.drawer.offset_bottom = main_top + main_h
+	if host.active_drawer == "expansion":
+		host.art.center_shift_x = -host.MAIN_HALL_DRAWER_W * 0.50
+	host._apply_recruit_drawer_progress(host._recruit_drawer_t)
+	host._sync_backdrop_horizon()
+	host._layout_stage_objects()
+	host._layout_storehouse_overlays()
+	host._arranging = false

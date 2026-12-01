@@ -504,6 +504,12 @@ func _bind_scene() -> void:
 		nav[key].pressed.connect(_toggle_navigate.bind(key))
 	if camp_dock.has_signal("storehouse_requested"):
 		camp_dock.storehouse_requested.connect(_open_storehouse_from_dock)
+	if camp_dock.has_signal("storehouse_focus_requested"):
+		camp_dock.storehouse_focus_requested.connect(PagePresenter.open_storehouse_focus_from_dock.bind(self))
+	if camp_dock.has_signal("festival_ritual_jump_requested"):
+		camp_dock.festival_ritual_jump_requested.connect(PagePresenter.open_festival_ritual_from_dock.bind(self))
+	if camp_dock.has_signal("mute_toggle_requested"):
+		camp_dock.mute_toggle_requested.connect(_toggle_master_mute)
 	camp_dock.expedition_team_requested.connect(_open_expedition_team_from_dock)
 	if camp_dock.has_signal("npc_clicked"):
 		camp_dock.npc_clicked.connect(_open_neighbor_from_dock)
@@ -948,6 +954,8 @@ func _show_audio_channels() -> void:
 
 func _apply_master_volume() -> void:
 	_services().audio.set_bus_volume(AudioService.BUS_MASTER, master_volume)
+	if is_instance_valid(camp_dock) and camp_dock.has_method("set_master_muted"):
+		camp_dock.set_master_muted(master_volume <= 0)
 	_sync_audio_context()
 
 
@@ -1517,13 +1525,7 @@ func _update_floating() -> void:
 func _refresh_floating_reminders() -> void:
 	if not floating_status.visible or presentation.is_empty():
 		return
-	var snapshot := presentation
-	if _project_domains.is_valid() and not _domain_rev.is_empty():
-		var extra := FloatingReminders.SNAPSHOT_DOMAINS.filter(func(domain): return domain not in SHELL_DOMAINS)
-		if not extra.is_empty():
-			var projection: Dictionary = _project_domains.call(extra)
-			snapshot = presentation.merged(projection.snapshot, true)
-	floating_status.present_reminders(snapshot)
+	floating_status.present_reminders(PagePresenter.reminder_snapshot(self))
 
 func _filter_roster(index: int) -> void:
 	roster_filter = clampi(index, 0, 2)

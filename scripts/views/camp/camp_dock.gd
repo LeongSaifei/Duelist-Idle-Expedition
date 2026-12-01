@@ -19,6 +19,9 @@ const RIBBON_Y := 26.0
 const RIBBON_HEIGHT := preload("res://scripts/views/shared/sky_hover_ribbon.gd").ACTION_HEIGHT
 signal clock_updated(minute: int)
 signal storehouse_requested
+signal storehouse_focus_requested(mat_id: String)
+signal festival_ritual_jump_requested
+signal mute_toggle_requested
 signal expedition_team_requested(team: int)
 signal dock_snap_requested
 signal npc_clicked(npc_id: String)
@@ -167,6 +170,12 @@ func set_camp_upgrade_ready(ready: bool) -> void:
 
 var _neighbor_wish_ready := false
 var _achievement_claim_ready := false
+var _bag_unseen := false
+var _ritual_ready := false
+var _caravan_ready := false
+var _expedition_progress := 0.0
+var _expedition_team_progress := [0.0, 0.0]
+var _master_muted := false
 
 func set_facility_attentions(camp_upgrade: bool, neighbor_wish: bool, achievement_ready: bool) -> void:
 	var changed := camp_upgrade_ready != camp_upgrade or _neighbor_wish_ready != neighbor_wish or _achievement_claim_ready != achievement_ready
@@ -176,6 +185,48 @@ func set_facility_attentions(camp_upgrade: bool, neighbor_wish: bool, achievemen
 	if changed:
 		_sync_facility_attentions_visuals()
 		queue_redraw()
+
+
+func set_dock_status_hints(hints: Dictionary) -> void:
+	var upg := bool(hints.get("upgrade_ready", camp_upgrade_ready))
+	var nb := bool(hints.get("neighbor_ready", _neighbor_wish_ready)) or bool(hints.get("ritual_ready", false)) or bool(hints.get("caravan_ready", false))
+	var ach := bool(hints.get("achievement_ready", _achievement_claim_ready))
+	set_facility_attentions(upg, nb, ach)
+	var next_bag := bool(hints.get("bag_unseen", false))
+	var next_rit := bool(hints.get("ritual_ready", false))
+	var next_car := bool(hints.get("caravan_ready", false))
+	var next_mit := bool(hints.get("mithril_full", _materials_mithril_full))
+	var dirty := next_bag != _bag_unseen or next_rit != _ritual_ready or next_car != _caravan_ready or next_mit != _materials_mithril_full
+	_bag_unseen = next_bag
+	_ritual_ready = next_rit
+	_caravan_ready = next_car
+	_materials_mithril_full = next_mit
+	if is_instance_valid(_occasion_pill):
+		_occasion_pill.mouse_filter = Control.MOUSE_FILTER_STOP if _ritual_ready else Control.MOUSE_FILTER_IGNORE
+		SkyRibbon.set_cursor_safe(_occasion_pill, Control.CURSOR_POINTING_HAND if _ritual_ready else Control.CURSOR_ARROW)
+	if dirty and is_instance_valid(sky_chrome_layer):
+		sky_chrome_layer.queue_redraw()
+	if is_instance_valid(villagers) and villagers.has_method("set_npc_highlights"):
+		villagers.set_npc_highlights(
+			hints.get("birthday_ids", []),
+			hints.get("story_ids", []),
+			String(hints.get("spouse_id", ""))
+		)
+
+
+func set_facility_whispers(whispers: Dictionary) -> void:
+	for key in ["roster", "forge", "camp", "achievements", "pvp"]:
+		var btn: Variant = nav.get(key)
+		if is_instance_valid(btn) and btn.has_method("set_hover_whisper"):
+			btn.set_hover_whisper(String(whispers.get(key, "")))
+
+
+func set_master_muted(muted: bool) -> void:
+	if _master_muted == muted:
+		return
+	_master_muted = muted
+	if is_instance_valid(_topbar_ribbons) and _topbar_ribbons.has_method("set_master_muted"):
+		_topbar_ribbons.set_master_muted(muted)
 
 func _sync_facility_attentions_visuals() -> void:
 	if nav.has("camp") and nav.camp.has_method("set_attention"):
@@ -834,18 +885,21 @@ func _ensure_occasion_badge() -> void:
 	_occasion_pill = PanelContainer.new()
 	_occasion_pill.name = "OccasionPill"
 	_occasion_pill.visible = false
-	_occasion_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_occasion_pill.mouse_filter = Control.MOUSE_FILTER_STOP if _ritual_ready else Control.MOUSE_FILTER_IGNORE
 	_occasion_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_occasion_pill_style = StyleBoxFlat.new()
-	_occasion_pill_style.bg_color = Color(0.66, 0.24, 0.18, 0.24)
+	_occasion_pill_style = UI.sky_slip(Color(0.66, 0.24, 0.18, 0.24), Color.TRANSPARENT, 4)
 	_occasion_pill_style.set_border_width_all(0)
-	_occasion_pill_style.set_corner_radius_all(4)
 	_occasion_pill_style.corner_detail = 4
 	_occasion_pill_style.content_margin_left = 5.0
 	_occasion_pill_style.content_margin_right = 6.0
 	_occasion_pill_style.content_margin_top = 1.0
 	_occasion_pill_style.content_margin_bottom = 1.0
 	_occasion_pill.add_theme_stylebox_override("panel", _occasion_pill_style)
+	_occasion_pill.gui_input.connect(func(event: InputEvent):
+		if _ritual_ready and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+			close_ribbons()
+			festival_ritual_jump_requested.emit()
+			_occasion_pill.accept_event())
 	summary_row.add_child(_occasion_pill)
 
 	var pill_row := HBoxContainer.new()
@@ -951,16 +1005,27 @@ func set_expedition_team_status(team: int, snapshot: Dictionary) -> void:
 	if team < 0 or team >= _expedition_team_fighting.size():
 		return
 	_topbar_ribbons.set_team_status(team, snapshot)
+	var kind := TeamStatus.kind(snapshot)
 	_expedition_team_fighting[team] = TeamStatus.is_fighting(snapshot)
-	_expedition_team_failed[team] = TeamStatus.kind(snapshot) == TeamStatus.Kind.FAILED
+	_expedition_team_failed[team] = kind == TeamStatus.Kind.FAILED
+	var frac := clampf(float(snapshot.get("progress", 1.0 if snapshot.has("settlement") else 0.0)), 0.0, 1.0) if kind == TeamStatus.Kind.STAGE else 0.0
+	_expedition_team_progress[team] = frac
+	var next_prog := maxf(float(_expedition_team_progress[0]), float(_expedition_team_progress[1]))
+	var prog_changed := not is_equal_approx(next_prog, _expedition_progress)
+	_expedition_progress = next_prog
 	var active := _expedition_team_fighting.has(true)
 	var failed := _expedition_team_failed.has(true)
+	var chrome_dirty := prog_changed
 	if active != expedition_active:
 		expedition_active = active
 		_expedition_caption.set_playing(active and _weather_motion_enabled)
+		chrome_dirty = true
 	if failed != expedition_failed:
 		expedition_failed = failed
+		chrome_dirty = true
 		queue_redraw()
+	if chrome_dirty and is_instance_valid(sky_chrome_layer):
+		sky_chrome_layer.queue_redraw()
 
 
 func _set_thermal_clock(season: int, effective_seconds := game_seconds + clock_offset_seconds, wall_now := Time.get_unix_time_from_system(), day_num := -1, forecast_id := -1, wind_val := 0.0) -> void:
@@ -1085,6 +1150,9 @@ func _ensure_topbar_ribbons() -> void:
 		if is_instance_valid(sky_chrome_layer):
 			sky_chrome_layer.queue_redraw())
 	_topbar_ribbons.storehouse_requested.connect(func(): storehouse_requested.emit())
+	_topbar_ribbons.storehouse_focus_requested.connect(func(mat_id: String): storehouse_focus_requested.emit(mat_id))
+	_topbar_ribbons.mute_toggle_requested.connect(func(): mute_toggle_requested.emit())
+	_topbar_ribbons.set_master_muted(_master_muted)
 	_topbar_ribbons.expedition_team_requested.connect(expedition_team_requested.emit)
 	_topbar_ribbons.utility_visibility_changed.connect(func(active: bool): _sync_utility_visibility(active))
 	_topbar_ribbons.chrome_dirty.connect(func():
@@ -1546,6 +1614,8 @@ func present_resources(snapshot: Dictionary) -> void:
 				_topbar_ribbons.update_material_row(key, label.text, amount)
 	_arrange_resources()
 	_arrange_ribbons()
+	if is_instance_valid(sky_chrome_layer):
+		sky_chrome_layer.queue_redraw()
 	queue_redraw()
 
 ## 库存概览允许省略低位；向下取整，避免显示超过实际持有量。

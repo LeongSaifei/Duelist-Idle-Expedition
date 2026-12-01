@@ -2,6 +2,7 @@ class_name CampVillagersRenderer
 extends RefCounted
 
 const UI = preload("res://scripts/views/shared/ui_theme.gd")
+const GameText = preload("res://scripts/contracts/game_text.gd")
 ## Procedural pixel-art CanvasItem renderer for CampVillagers (residents, commuters, pets, watchman, effects, speech bubbles).
 ## Stateless static renderer operating on host: Control (zero RefCounted back-references).
 
@@ -177,11 +178,23 @@ static func draw_all(host: Control) -> void:
 		var hentry := CampNpcs.npc_of(host.hovered_npc_id)
 		if not hentry.is_empty():
 			var hname := String(hentry.get("name", ""))
+			var hbday: bool = host.birthday_npc_ids.has(host.hovered_npc_id)
+			var hstory: bool = host.story_npc_ids.has(host.hovered_npc_id)
+			var hspouse: bool = (not String(host.spouse_npc_id).is_empty()) and String(host.spouse_npc_id) == host.hovered_npc_id
+			if hbday:
+				hname = GameText.camp_ui("camp_villagers.tag.birthday") % hname
+			elif hstory:
+				hname = GameText.camp_ui("camp_villagers.tag.story") % hname
 			var hwish: bool = host.wish_npc_ids.has(host.hovered_npc_id)
 			var hfavor: bool = host.favor_npc_ids.has(host.hovered_npc_id)
 			var hungreet: bool = host.ungreeted_npc_ids.has(host.hovered_npc_id)
-			var has_dot: bool = hwish or hfavor or hungreet
-			var dot_col := Color("d99b38") if hwish else (Color("365273") if hfavor else Color("b83c2c"))
+			var has_dot: bool = hbday or hstory or hspouse or hwish or hfavor or hungreet
+			var dot_col := (
+				Color("e67896") if hbday
+				else (Color("c43b31") if hspouse
+				else (Color("d99b38") if (hstory or hwish)
+				else (Color("365273") if hfavor else Color("b83c2c"))))
+			)
 			var anchor: Vector2 = host._npc_anchor_pos(host.hovered_npc_id)
 			var tw := UI.Typography.text_width(font, hname, 10)
 			var bw := tw + (16.0 if has_dot else 12.0)
@@ -498,6 +511,8 @@ static func _draw_resident(host: Control, res: Dictionary, is_night: bool, mode:
 		stride, tool, arm_swing, alpha,
 		false, 0, has_parasol, int(res.get("parasol_style", 0)), hunched, pose
 	)
+	var res_nid := CampNpcs.role_to_npc_id(String(res.get("role", "")))
+	_draw_npc_micro_ornament(host, res_nid, foot, arch, alpha)
 
 
 static func _draw_commuter(host: Control, c: Dictionary, is_night: bool, mode: String, phase: String, phenom: String) -> void:
@@ -635,6 +650,32 @@ static func _draw_watchman(host: Control, mode: String) -> void:
 		foot, int(host.watchman.facing), "man", CHARCOAL, GOLD, "kasa", garment, stride, "watch_lantern",
 		clap, alpha, false, 0, false, 0, st == "hurry_home", pose
 	)
+	_draw_npc_micro_ornament(host, "watchman_tetsuzo", foot, "man", alpha)
+
+
+static func _draw_npc_micro_ornament(host: Control, nid: String, foot: Vector2, arch: String, alpha: float) -> void:
+	if nid.is_empty() or alpha < 0.5:
+		return
+	var is_bday: bool = host.birthday_npc_ids.has(nid)
+	var is_story: bool = host.story_npc_ids.has(nid)
+	var is_spouse: bool = (not String(host.spouse_npc_id).is_empty()) and String(host.spouse_npc_id) == nid
+	if not is_bday and not is_story and not is_spouse:
+		return
+	var bob := sin(host.elapsed * 3.0 + foot.x * 0.07) * 0.55
+	var center := Vector2(roundf(foot.x), roundf(foot.y - (13.0 if arch == "child" else 16.5) + bob))
+	if is_bday:
+		host.draw_circle(center, 3.0, Color(0.96, 0.66, 0.75, 0.28 * alpha))
+		host.draw_rect(Rect2(center.x - 1.5, center.y - 0.5, 3.0, 1.0), Color(0.96, 0.68, 0.78, 0.95 * alpha))
+		host.draw_rect(Rect2(center.x - 0.5, center.y - 1.5, 1.0, 3.0), Color(0.96, 0.68, 0.78, 0.95 * alpha))
+		host.draw_rect(Rect2(center.x - 0.5, center.y - 0.5, 1.0, 1.0), Color(0.98, 0.86, 0.44, alpha))
+	elif is_story:
+		host.draw_circle(center, 2.8, Color(0.95, 0.80, 0.42, 0.26 * alpha))
+		host.draw_rect(Rect2(center.x - 1.5, center.y - 0.5, 3.0, 1.0), Color(0.96, 0.82, 0.45, 0.95 * alpha))
+		host.draw_rect(Rect2(center.x - 0.5, center.y - 1.5, 1.0, 3.0), Color(0.96, 0.82, 0.45, 0.95 * alpha))
+	elif is_spouse:
+		host.draw_circle(center, 2.6, Color(0.78, 0.24, 0.20, 0.24 * alpha))
+		host.draw_rect(Rect2(center.x - 1.0, center.y - 1.0, 2.0, 2.0), Color(0.80, 0.24, 0.20, 0.92 * alpha))
+		host.draw_rect(Rect2(center.x - 0.5, center.y - 0.5, 1.0, 1.0), Color(0.96, 0.84, 0.50, 0.95 * alpha))
 
 
 static func _draw_villager(host: Control,

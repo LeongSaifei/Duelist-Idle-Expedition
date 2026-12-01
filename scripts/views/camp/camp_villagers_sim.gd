@@ -12,6 +12,17 @@ const SKY_TUNIC = CampVillagersSpecs.SKY_TUNIC
 const RAINBOW_SPARK_COLORS = CampVillagersSpecs.RAINBOW_SPARK_COLORS
 
 
+static func set_npc_highlights(host, birthdays: Array, stories: Array, spouse: String) -> void:
+	host.birthday_npc_ids.clear()
+	for v in birthdays:
+		host.birthday_npc_ids.append(String(v))
+	host.story_npc_ids.clear()
+	for v in stories:
+		host.story_npc_ids.append(String(v))
+	host.spouse_npc_id = spouse
+	host.queue_redraw()
+
+
 static func step_hover_probe(host, dt: float) -> void:
 	for r in host.residents:
 		r["hover_react"] = maxf(0.0, float(r.get("hover_react", 0.0)) - dt)

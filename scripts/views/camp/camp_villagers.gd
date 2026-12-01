@@ -97,6 +97,9 @@ var wish_npc_ids: Array[String] = []
 var favor_npc_ids: Array[String] = []
 var close_friend_ids: Array[String] = []
 var ungreeted_npc_ids: Array[String] = []
+var birthday_npc_ids: Array[String] = []
+var story_npc_ids: Array[String] = []
+var spouse_npc_id := ""
 var _friend_bubble_cd: Dictionary = {}
 var _social_clock := 8.0
 var _rng := RandomNumberGenerator.new()
@@ -513,6 +516,8 @@ func set_npc_status_sets(wishes: Array, favors: Array, close_friends: Array, ung
 	for v in ungreeted:
 		ungreeted_npc_ids.append(String(v))
 	queue_redraw()
+func set_npc_highlights(birthdays: Array, stories: Array, spouse: String) -> void:
+	CampVillagersSim.set_npc_highlights(self, birthdays, stories, spouse)
 
 
 func weather_key() -> String:
@@ -1486,37 +1491,12 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-func _step_hover_probe(dt: float) -> void:
-	CampVillagersSim.step_hover_probe(self, dt)
-
-
-func _step_residents(dt: float) -> void:
-	CampVillagersSim.step_residents(self, dt)
-
-
-func _try_start_social_visit() -> void:
-	CampVillagersSim.try_start_social_visit(self)
-
-
-func _step_commuters(dt: float) -> void:
-	CampVillagersSim.step_commuters(self, dt)
-
-
-func _step_pets(dt: float) -> void:
-	CampVillagersSim.step_pets(self, dt)
-
-
-func _step_watchman(dt: float) -> void:
-	CampVillagersSim.step_watchman(self, dt)
-
-
-func _is_resident_working(role_name: String) -> bool:
-	return CampVillagersSim.is_resident_working(self, role_name)
-
-
-func _step_particles(dt: float) -> void:
-	CampVillagersSim.step_particles(self, dt)
-
-
-func _draw() -> void:
-	CampVillagersRenderer.draw_all(self)
+func _step_hover_probe(dt: float) -> void: CampVillagersSim.step_hover_probe(self, dt)
+func _step_residents(dt: float) -> void: CampVillagersSim.step_residents(self, dt)
+func _try_start_social_visit() -> void: CampVillagersSim.try_start_social_visit(self)
+func _step_commuters(dt: float) -> void: CampVillagersSim.step_commuters(self, dt)
+func _step_pets(dt: float) -> void: CampVillagersSim.step_pets(self, dt)
+func _step_watchman(dt: float) -> void: CampVillagersSim.step_watchman(self, dt)
+func _is_resident_working(role_name: String) -> bool: return CampVillagersSim.is_resident_working(self, role_name)
+func _step_particles(dt: float) -> void: CampVillagersSim.step_particles(self, dt)
+func _draw() -> void: CampVillagersRenderer.draw_all(self)
