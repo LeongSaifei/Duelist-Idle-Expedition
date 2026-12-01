@@ -553,12 +553,10 @@ func _style_journal() -> void:
 		skill_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		skill_card.add_theme_stylebox_override("panel", _bamboo_slot_style())
 		var skill_row := HBoxContainer.new()
-		skill_row.add_theme_constant_override("separation", 8)
 		skill_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var skill_cap := Label.new()
 		skill_cap.name = "SkillCaption"
 		skill_cap.theme_type_variation = "CaptionLabel"
-		skill_cap.add_theme_color_override("font_color", Color("665644"))
 		skill_cap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		UI.set_copy(skill_cap, GameText.residence_ui("roster_page.style_journal.skill_caption"))
 		skill_row.add_child(skill_cap)
@@ -567,7 +565,6 @@ func _style_journal() -> void:
 		content.move_child(skill_card, move_idx)
 		move_lbl.reparent(skill_row, false)
 		move_lbl.theme_type_variation = "BodyLabel"
-		move_lbl.add_theme_color_override("font_color", Color("2c2117"))
 		move_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		skill_card.visible = move_lbl.visible
 		move_lbl.visibility_changed.connect(func():
