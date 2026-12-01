@@ -80,7 +80,7 @@
 
 1. **单源注册与多尺寸索引**：
    - 物品图标统一登记于 `assets/icons/items/item_icons_atlas.png`（`256 × 224`，`32 × 32` 网格共 **54 枚**，含第 6 行新增的 8 枚「观天风物」图标）与 [pack.json](../../assets/icons/items/pack.json)，变更后运行 `python3 tools/icons/build_icon_index.py --rebuild-sizes` 生成全套多尺寸图集与索引。
-   - 历书与告知卡印章统一经 `UIIcons.texture_at()` 代理：`14 × 14` 日历/预报小徽（`AlmanacArt.calendar_icon_texture`）、`26 × 26` 告知卡印章（`SeasonalSlipToast.stamp_size()`）、`10 / 12 / 13 px` 月相、`12 / 14 px` 晴天娃娃（`UIIcons.moon_phase` / `UIIcons.teru_bozu`）以及 `almanac/weather_0` 至 `almanac/weather_27` 共 **28 种** 天气像素图标（含雾凇、晴风、酷暑、冻雨、浮尘、暴风雪、烟雨、霰雪、晴岚、雷雪、暑闷）。
+   - 历书与告知卡印章统一经 `UIIcons.texture_at()` 代理：`14 × 14` 日历/预报小徽（`AlmanacArt.calendar_icon_texture`）、`26 × 26` 告知卡印章（`SeasonalSlipToast.stamp_size()`）、`10 / 12 / 13 px` 月相、`12 / 14 px` 晴天娃娃（`UIIcons.moon_phase` / `UIIcons.teru_bozu`）以及 `almanac/weather_0` 至 `almanac/weather_32` 共 **33 种** 天气像素图标（含 28 种常驻四季天气与 5 种多年跨度稀世奇观天气：日食、流星雨、钻石尘、花吹雪、赤霞雷暴）。
 2. **近邻采样与按钮图文间距**：
    - 全站像素图标、画窗与印章严格启用 `TEXTURE_FILTER_NEAREST` 并按整数倍或已登记精确尺寸绘制。
    - 按钮内图标宽度 `<= 16 px` 时水平图文间距统一为 **`6 px`**（如天气预报顶栏 `晴天娃娃` 按钮）；`>= 18 px` 时为 `8 px`。

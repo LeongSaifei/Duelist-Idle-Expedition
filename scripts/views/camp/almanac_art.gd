@@ -503,6 +503,23 @@ class AlmanacVistaWindow extends Control:
 			sky_top = sky_top.lerp(sul_top, sultry * 0.55)
 			sky_mid = sky_mid.lerp(sul_top.lerp(sul_hor, 0.5), sultry * 0.48)
 			sky_hor = sky_hor.lerp(sul_hor, sultry * 0.50)
+		var is_eclipse := weather == 28 and dk < 0.65
+		if is_eclipse:
+			sky_top = Color("0c152b")
+			sky_mid = Color("1d2742")
+			sky_hor = Color("5a3b38")
+		elif weather == 30:
+			sky_top = sky_top.lerp(Color("6690b8"), 0.42)
+			sky_mid = sky_mid.lerp(Color("b8d6eb"), 0.45)
+			sky_hor = sky_hor.lerp(Color("eef8fc"), 0.58)
+		elif weather == 31:
+			sky_top = sky_top.lerp(Color("cf8aa2"), 0.48)
+			sky_mid = sky_mid.lerp(Color("f0c6d4"), 0.52)
+			sky_hor = sky_hor.lerp(Color("fdeae9"), 0.60)
+		elif weather == 32:
+			sky_top = Color("341626").lerp(Color("180b16"), dk * 0.6)
+			sky_mid = Color("7c2838").lerp(Color("341220"), dk * 0.6)
+			sky_hor = Color("ba484c").lerp(Color("4c1c28"), dk * 0.6)
 
 		# The paper grain repeats every two columns. Paint one strip and blit it.
 		var sky_strip := Image.create_empty(2, horizon_y + 2, false, Image.FORMAT_RGBA8)
@@ -518,8 +535,10 @@ class AlmanacVistaWindow extends Control:
 
 		# 2. Night Starfield (clear / lightly clouded sky)
 		var star_vis := clampf(smoothstep(0.38, 0.78, dk) * (1.0 - cloud * 0.78) * (1.0 - ms * 0.65), 0.0, 1.0)
-		if event_id == "starlight_watch":
-			star_vis = maxf(star_vis, smoothstep(0.25, 0.60, dk) * 0.95)
+		if event_id == "starlight_watch" or weather == 29:
+			star_vis = maxf(star_vis, smoothstep(0.25, 0.60, dk) * 0.98)
+		if is_eclipse:
+			star_vis = maxf(star_vis, 0.82)
 		if star_vis > 0.05:
 			for i in 38:
 				var sx := int(PixelPainter.hash_sample(i, 11, 901) * float(LW - 8)) + 4
@@ -544,18 +563,48 @@ class AlmanacVistaWindow extends Control:
 		if weather == 15:
 			sun_vis = maxf(sun_vis, smoothstep(-0.02, 0.12, sun_alt) * 0.82) # Sunshower golden sun
 		if sun_vis > 0.06:
-			var sun_col := Color("fff5d1").lerp(Color("f59852"), ds * 0.85 + (1.0 - clampf(sun_alt * 2.2, 0.0, 1.0)) * 0.45)
-			PixelPainter.blend_disc(img, sun_px, sun_py, 11.5, Color(sun_col.r, sun_col.g, sun_col.b, 0.14 * sun_vis))
-			PixelPainter.blend_disc(img, sun_px, sun_py, 7.2, Color(sun_col.r, sun_col.g, sun_col.b, 0.28 * sun_vis))
-			PixelPainter.blend_disc(img, sun_px, sun_py, 4.3, Color(sun_col.r, sun_col.g, sun_col.b, 0.96 * sun_vis))
-			PixelPainter.blend_disc(img, sun_px - 0.5, sun_py - 0.5, 2.3, Color(1.0, 0.99, 0.93, 0.92 * sun_vis))
-			if halo > 0.12 and dk < 0.45:
-				for a_i in 72:
-					var ang := float(a_i) * TAU / 72.0
-					var hx := roundi(sun_px + cos(ang) * 14.5)
-					var hy := roundi(sun_py + sin(ang) * 14.5)
-					if hy >= 2 and hy < horizon_y - 2:
-						PixelPainter.blend_pixel(img, hx, hy, Color(0.98, 0.92, 0.80, 0.28 * halo * sun_vis))
+			if is_eclipse:
+				PixelPainter.blend_disc(img, sun_px, sun_py, 12.5, Color(1.0, 0.78, 0.36, 0.24 * sun_vis))
+				PixelPainter.blend_disc(img, sun_px, sun_py, 6.8, Color(1.0, 0.86, 0.48, 0.92 * sun_vis))
+				PixelPainter.blend_disc(img, sun_px, sun_py, 5.2, Color("0b1020"))
+				PixelPainter.blend_disc(img, sun_px + 4.0, sun_py - 3.6, 1.6, Color("fffbe0"))
+			else:
+				if weather == 30:
+					for dy in range(4, horizon_y - 2):
+						var pf := 1.0 - absf(float(dy) - sun_py) / 42.0
+						for dx in range(-2, 3):
+							var xf := 1.0 - absf(float(dx)) / 3.0
+							PixelPainter.blend_pixel(img, roundi(sun_px) + dx, dy, Color(0.98, 0.99, 1.0, clampf(pf * xf * 0.56, 0.0, 0.60)))
+					PixelPainter.blend_disc(img, sun_px - 16.0, sun_py, 2.4, Color(0.92, 0.97, 1.0, 0.68))
+					PixelPainter.blend_disc(img, sun_px + 16.0, sun_py, 2.4, Color(0.92, 0.97, 1.0, 0.68))
+				var sun_col := Color("fff5d1").lerp(Color("f59852"), ds * 0.85 + (1.0 - clampf(sun_alt * 2.2, 0.0, 1.0)) * 0.45)
+				PixelPainter.blend_disc(img, sun_px, sun_py, 11.5, Color(sun_col.r, sun_col.g, sun_col.b, 0.14 * sun_vis))
+				PixelPainter.blend_disc(img, sun_px, sun_py, 7.2, Color(sun_col.r, sun_col.g, sun_col.b, 0.28 * sun_vis))
+				PixelPainter.blend_disc(img, sun_px, sun_py, 4.3, Color(sun_col.r, sun_col.g, sun_col.b, 0.96 * sun_vis))
+				PixelPainter.blend_disc(img, sun_px - 0.5, sun_py - 0.5, 2.3, Color(1.0, 0.99, 0.93, 0.92 * sun_vis))
+				if halo > 0.12 and dk < 0.45:
+					for a_i in 72:
+						var ang := float(a_i) * TAU / 72.0
+						var hx := roundi(sun_px + cos(ang) * 14.5)
+						var hy := roundi(sun_py + sin(ang) * 14.5)
+						if hy >= 2 and hy < horizon_y - 2:
+							PixelPainter.blend_pixel(img, hx, hy, Color(0.98, 0.92, 0.80, 0.28 * halo * sun_vis))
+		if weather == 29 and dk >= 0.35:
+			for ms_spec in [[26, 12, 18], [72, 8, 22], [118, 14, 18], [166, 10, 24], [202, 18, 16]]:
+				var mx := int(ms_spec[0])
+				var my := int(ms_spec[1])
+				var ml := int(ms_spec[2])
+				for k in ml:
+					var ma := 1.0 - float(k) / float(ml)
+					var mcol := Color(1.0, 0.90, 0.64, ma * 0.92) if (mx % 2 == 0) else Color(0.86, 0.95, 1.0, ma * 0.88)
+					PixelPainter.blend_pixel(img, mx + k, my - k / 2, mcol)
+		elif weather == 32:
+			var bx := roundi(float(LW) * 0.72)
+			for step_i in 36:
+				var by := 4 + step_i
+				bx += (1 if (step_i % 5 == 0) else (-1 if (step_i % 7 == 0) else 0))
+				PixelPainter.blend_pixel(img, bx, by, Color("ffd6e4"))
+				PixelPainter.blend_pixel(img, bx + 1, by, Color(1.0, 0.48, 0.62, 0.72))
 
 		var moon_x_norm := clampf(float(celestial.get("moon_x", 0.65)), 0.08, 0.92)
 		var moon_alt := float(celestial.get("moon_alt", 0.3))
@@ -1397,6 +1446,10 @@ static func mini_seal_icon_texture() -> ImageTexture:
 
 static func phenomenon_stamp_texture(phenom_id: String, collected: bool, size_px := 48) -> Texture2D:
 	return UIIcons.texture_at("almanac/phenomena:" + phenom_id, size_px, &"light", &"collected" if collected else &"unseen")
+
+
+static func rare_stamp_texture(rare_id: String, collected: bool, size_px := 48) -> Texture2D:
+	return UIIcons.texture_at("almanac/rare:" + rare_id, size_px, &"light", &"collected" if collected else &"unseen")
 
 
 static func occasion_stamp_texture(occ_id: String, collected: bool, size_px := 48) -> Texture2D:

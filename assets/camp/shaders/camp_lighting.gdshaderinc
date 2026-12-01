@@ -32,6 +32,8 @@ global uniform float camp_frost;
 global uniform vec4 camp_phenomena_ext;
 // Fine microclimate: x=season_progress(0..1), y=heat_haze(酷暑/入道云), z=dust_haze(浮尘), w=rime_glaze(雾凇/冻雨).
 global uniform vec4 camp_microclimate;
+// Multi-year rare weather spectacle: x=rare_kind(1=日食,2=流星雨,3=钻石尘,4=花吹雪,5=赤霞雷暴), y=intensity, z=phase, w=accent.
+global uniform vec4 camp_rare_weather;
 
 float camp_lightning_flash() {
 	if (camp_storm.z <= 0.0 || camp_lightning.x < 0.0) {
@@ -82,15 +84,42 @@ vec3 camp_ambient(vec3 color) {
 	if (chill_glaze > 0.01) {
 		ambient = mix(ambient, ambient * vec3(0.94, 0.99, 1.07) + vec3(0.014, 0.020, 0.030) * (1.0 - camp_daylight.x * 0.55), chill_glaze);
 	}
+	// Multi-year rare weather unified scene tint (affects buildings, ground, trees & indoor bounce).
+	float rk = camp_rare_weather.x;
+	float ri = clamp(camp_rare_weather.y, 0.0, 1.0);
+	if (rk > 0.5 && ri > 0.01) {
+		if (rk < 1.5) {
+			// 日食：白昼骤暗为幽蓝暮色并带微弱灼金日冕边缘光
+			float ec = clamp(camp_rare_weather.z * 0.78 + ri * 0.22, 0.0, 0.92);
+			vec3 ec_col = color * vec3(0.24, 0.31, 0.50) + vec3(0.026, 0.020, 0.014) * (0.5 + 0.5 * camp_rare_weather.w);
+			ambient = mix(ambient, ec_col, ec * (1.0 - camp_daylight.x * 0.85));
+		} else if (rk < 2.5) {
+			// 流星雨：清澈银靛星雨辉光
+			ambient += vec3(0.014, 0.022, 0.044) * ri;
+		} else if (rk < 3.5) {
+			// 钻石尘：极寒澄空银白冰晶折射清辉
+			ambient = mix(ambient, ambient * vec3(0.96, 1.03, 1.12) + vec3(0.028, 0.034, 0.044) * camp_rare_weather.z, ri * 0.42);
+		} else if (rk < 4.5) {
+			// 花吹雪：满庭绯粉樱光暖晕
+			ambient = mix(ambient, ambient * vec3(1.09, 0.94, 0.98) + vec3(0.034, 0.016, 0.022) * camp_rare_weather.z, ri * 0.42);
+		} else {
+			// 赤霞雷暴：赤紫超雷云浓烈压境光感
+			ambient = mix(ambient, ambient * vec3(1.06, 0.70, 0.78) + vec3(0.036, 0.008, 0.016), ri * 0.48);
+		}
+	}
 	float flash = camp_lightning_flash();
 	if (flash > 0.001) {
-		ambient += color * vec3(0.58, 0.68, 0.88) * flash + vec3(0.06, 0.09, 0.15) * flash;
+		bool crimson_bolt = abs(camp_rare_weather.x - 5.0) < 0.25 && camp_rare_weather.y > 0.1;
+		vec3 flash_mul = crimson_bolt ? vec3(0.95, 0.42, 0.56) : vec3(0.58, 0.68, 0.88);
+		vec3 flash_add = crimson_bolt ? vec3(0.12, 0.04, 0.08) : vec3(0.06, 0.09, 0.15);
+		ambient += color * flash_mul * flash + flash_add * flash;
 	}
 	return ambient;
 }
 
 float camp_lamps() {
-	return smoothstep(0.34, 0.83, camp_daylight.x);
+	float ec_lamp = (abs(camp_rare_weather.x - 1.0) < 0.25) ? clamp(camp_rare_weather.z * 0.95 + camp_rare_weather.y * 0.35, 0.0, 1.0) : 0.0;
+	return max(smoothstep(0.34, 0.83, camp_daylight.x), ec_lamp);
 }
 
 vec3 camp_lamplight(vec3 color, float mask) {

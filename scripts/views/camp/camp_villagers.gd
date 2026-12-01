@@ -581,6 +581,16 @@ func weather_key() -> String:
 			return "thundersnow"
 		27:
 			return "sultry"
+		28:
+			return "solar_eclipse"
+		29:
+			return "meteor_storm"
+		30:
+			return "diamond_dust"
+		31:
+			return "sakura_gale"
+		32:
+			return "crimson_tempest"
 	return ""
 
 

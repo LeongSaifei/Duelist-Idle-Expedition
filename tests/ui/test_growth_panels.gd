@@ -568,7 +568,7 @@ func run(tree: SceneTree, check: Callable) -> void:
 	book.codex_chronicle_requested.emit("")
 	await tree.process_frame
 	var codex = game.codex_page
-	check.call(game.active_page == "codex" and codex.active_volume == "almanac" and codex.almanac_view.visible and codex.almanac_phenomena_grid.get_child_count() == Cal.PHENOMENA_CATALOG.size() and codex.almanac_spread.category_buttons.size() == 4, "clicking the Almanac chronicle jumps into Codex 岁时卷 displaying 4 pure climate categories")
+	check.call(game.active_page == "codex" and codex.active_volume == "almanac" and codex.almanac_view.visible and codex.almanac_phenomena_grid.get_child_count() == 16 and codex.almanac_spread.category_buttons.size() == 5, "clicking the Almanac chronicle jumps into Codex 岁时卷 displaying 5 pure climate categories")
 	codex.open_almanac_chronicle("terms")
 	await tree.process_frame
 	check.call(codex.almanac_spread.terms_rows_box.visible and codex.almanac_spread.terms_rows_box.get_child_count() == 4 and codex.almanac_spread._tile_buttons.size() == 24, "Codex 岁时卷 二十四节气 sub-tab renders all 24 solar terms across 4 seasonal rows with phenology and customs")

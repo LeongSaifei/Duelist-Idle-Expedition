@@ -76,6 +76,7 @@ var conditions := {}
 var phenomena := {}
 var phenomena_vec := Vector4.ZERO
 var phenomena_ext := Vector4.ZERO
+var rare_weather_vec := Vector4.ZERO
 var _intraday_weather := -1
 var celestial := {}
 var celestial_vec := Vector4(0.5, 0.72, 0.25, -0.5)
@@ -652,7 +653,7 @@ func _update_weather(now: float) -> void:
 		scenery.get_node("FallingLeaves").set_surface(weather.wetness + weather.ice, weather.snow_depth.y)
 		var cur_w := int(conditions.get("weather", 0))
 		if $Thunder.has_method("set_mode"):
-			$Thunder.set_mode("winter_muffled" if cur_w == 26 else ("distant_heat" if cur_w == 27 else "sharp"))
+			$Thunder.set_mode("crimson_epic" if cur_w == 32 else ("winter_muffled" if cur_w == 26 else ("distant_heat" if cur_w == 27 else "sharp")))
 		var thunder_str := maxf(weather.storm.z, 0.28 if cur_w == 27 else 0.0) if thunder_enabled else 0.0
 		$Thunder.set_strength(thunder_str)
 	RenderingServer.global_shader_parameter_set(&"camp_precipitation", weather.rates if precipitation_enabled else Vector2.ZERO)
@@ -793,6 +794,7 @@ func _sync_daylight(explicit_game_seconds := -1.0, manual := false, saved: Dicti
 		phenomena_vec.x = maxf(phenomena_vec.x, wet_rb)
 		phenomena_ext_vec.z = maxf(phenomena_ext_vec.z, smoothstep(0.50, 0.92, phenomena_vec.x) * 0.85)
 	phenomena_ext = phenomena_ext_vec
+	rare_weather_vec = phenomena.get("rare_vector", Vector4.ZERO)
 	if is_instance_valid(living_fx) and living_fx.has_method("sync_weather_ecology"):
 		living_fx.sync_weather_ecology(eff_weather, season, daylight, wind, temperature, weather.wetness, weather.snow_depth.x, weather.frost)
 	climate_blessing = conditions.blessing
@@ -809,6 +811,7 @@ func _sync_daylight(explicit_game_seconds := -1.0, manual := false, saved: Dicti
 	RenderingServer.global_shader_parameter_set(&"camp_phenomena", phenomena_vec)
 	RenderingServer.global_shader_parameter_set(&"camp_phenomena_ext", phenomena_ext_vec)
 	RenderingServer.global_shader_parameter_set(&"camp_microclimate", micro_vec)
+	RenderingServer.global_shader_parameter_set(&"camp_rare_weather", rare_weather_vec)
 	RenderingServer.global_shader_parameter_set(&"camp_celestial", celestial_vec)
 	var intra_dict: Dictionary = phenomena.get("intraday", {})
 	var eff_frost := maxf(weather.frost, float(intra_dict.get("frost_now", 0.0)) * 0.65)
@@ -817,7 +820,13 @@ func _sync_daylight(explicit_game_seconds := -1.0, manual := false, saved: Dicti
 	if intra_mist > 0.01 and calendar.weather_override < 0:
 		RenderingServer.global_shader_parameter_set(&"camp_climate", Vector4(conditions.season, weather.sky.x, weather.sky.y, clampf(weather.sky.z + intra_mist, 0.0, 2.0)))
 	_sync_ambient_conditions()
-	RenderingServer.global_shader_parameter_set(&"camp_night_schedule", Calendar.night_schedule_vec4(current_minute, 0.5, sun_sr, sun_ss))
+	var n_sched: Vector4 = Calendar.night_schedule_vec4(current_minute, 0.5, sun_sr, sun_ss)
+	if absf(rare_weather_vec.x - 1.0) < 0.25 and rare_weather_vec.y > 0.15:
+		var ec_lamp := clampf(rare_weather_vec.z * 0.95 + rare_weather_vec.y * 0.35, 0.0, 1.0)
+		n_sched.x = maxf(n_sched.x, ec_lamp * 0.90)
+		n_sched.y = maxf(n_sched.y, ec_lamp)
+		n_sched.z = maxf(n_sched.z, ec_lamp)
+	RenderingServer.global_shader_parameter_set(&"camp_night_schedule", n_sched)
 	if dock_visible:
 		_sync_facility_lighting()
 	if env_dirty:
@@ -1477,7 +1486,8 @@ func _update_ground_lights() -> void:
 	var lights := PackedVector4Array()
 	var colors := PackedVector4Array()
 	var sched_global := Calendar.night_schedule(current_minute, 0.5)
-	var night_env := smoothstep(0.30, 0.78, daylight.x)
+	var ec_lamp := clampf(rare_weather_vec.z * 0.95 + rare_weather_vec.y * 0.35, 0.0, 1.0) if (absf(rare_weather_vec.x - 1.0) < 0.25 and rare_weather_vec.y > 0.15) else 0.0
+	var night_env := maxf(smoothstep(0.30, 0.78, daylight.x), ec_lamp)
 	for source in ground_light_sources:
 		if not source.visible or not source.get_rect().has_area():
 			continue
@@ -1491,13 +1501,13 @@ func _update_ground_lights() -> void:
 		var live := 0.0
 		if is_lamp:
 			rgb = Vector3(1.0, 0.78, 0.36)
-			live = float(sched_global.street_lamp) * night_env
+			live = maxf(float(sched_global.street_lamp), ec_lamp) * night_env
 			radius = maxf(radius, 58.0)
 		else:
 			var fkey := _source_facility_key(source)
 			var s := Calendar.night_schedule(current_minute, float(FACILITY_STAGGER.get(fkey, 0.5)))
-			var w_lit := float(s.window_lit)
-			var p_lit := float(s.plaque_lamp)
+			var w_lit := maxf(float(s.window_lit), ec_lamp * 0.90)
+			var p_lit := maxf(float(s.plaque_lamp), ec_lamp)
 			var h_lit := float(s.forge_hearth)
 			if fkey == "forge":
 				# Forge hearth warms the ground intensely in evening, shrinking to tiny dim red glow at late night!

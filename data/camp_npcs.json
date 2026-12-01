@@ -5278,6 +5278,51 @@
         "gold": 16,
         "iron": 1
       }
+    },
+    "solar_eclipse": {
+      "label": "共观天狗食日",
+      "ema_variant": "blood_moon",
+      "line": "大白天太阳竟嵌出金边，街灯都亮起来了，三年才能见一回！",
+      "reward": {
+        "gold": 36,
+        "iron": 2
+      }
+    },
+    "meteor_storm": {
+      "label": "并肩许愿星雨",
+      "ema_variant": "meteors",
+      "line": "满天流星像瀑布似地往下落，快趁着这阵星雨多许几个愿！",
+      "reward": {
+        "gold": 34,
+        "dust": 2
+      }
+    },
+    "diamond_dust": {
+      "label": "仰望细冰日柱",
+      "ema_variant": "light_snow",
+      "line": "冷得连空气都凝成了亮晶晶的细碎冰钻，日光直冲天际真神气！",
+      "reward": {
+        "gold": 32,
+        "amber": 2
+      }
+    },
+    "sakura_gale": {
+      "label": "漫庭接花吹雪",
+      "ema_variant": "rainbow",
+      "line": "四年才逢这么一场铺天盖地的花吹雪，茶碗里都飘满樱瓣啦！",
+      "reward": {
+        "gold": 38,
+        "wood": 28
+      }
+    },
+    "crimson_tempest": {
+      "label": "檐下观赤霄雷",
+      "ema_variant": "rain",
+      "line": "五年难遇的绯红大雷暴，铁匠说借这股雷势淬出的锋刃最亮！",
+      "reward": {
+        "gold": 42,
+        "iron": 2
+      }
     }
   },
   "wake_grumbles": {

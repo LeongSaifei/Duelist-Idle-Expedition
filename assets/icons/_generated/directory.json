@@ -1368,6 +1368,81 @@
       72
     ]
   },
+  "almanac/rare:crimson_tempest": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      24,
+      26,
+      48,
+      72
+    ]
+  },
+  "almanac/rare:diamond_dust": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      24,
+      26,
+      48,
+      72
+    ]
+  },
+  "almanac/rare:meteor_storm": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      24,
+      26,
+      48,
+      72
+    ]
+  },
+  "almanac/rare:sakura_gale": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      24,
+      26,
+      48,
+      72
+    ]
+  },
+  "almanac/rare:solar_eclipse": {
+    "owner": "almanac/stamps.tres",
+    "variants": [
+      "unseen",
+      "collected"
+    ],
+    "sizes": [
+      14,
+      22,
+      24,
+      26,
+      48,
+      72
+    ]
+  },
   "almanac/season:0": {
     "owner": "almanac/stamps.tres",
     "variants": [
@@ -2616,7 +2691,82 @@
       64
     ]
   },
+  "almanac/weather_28": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
+    ]
+  },
+  "almanac/weather_29": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
+    ]
+  },
   "almanac/weather_3": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
+    ]
+  },
+  "almanac/weather_30": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
+    ]
+  },
+  "almanac/weather_31": {
+    "owner": "almanac/provider.json",
+    "provider": "almanac",
+    "variants": [
+      "night"
+    ],
+    "sizes": [
+      12,
+      14,
+      16,
+      32,
+      48,
+      64
+    ]
+  },
+  "almanac/weather_32": {
     "owner": "almanac/provider.json",
     "provider": "almanac",
     "variants": [

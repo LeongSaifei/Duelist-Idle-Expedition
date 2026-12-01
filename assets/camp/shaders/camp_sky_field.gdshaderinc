@@ -71,6 +71,22 @@ vec4 camp_sky_at(vec2 uv, vec2 field_size, float motion, bool framed, vec2 scree
 	float dust_haze = clamp(camp_microclimate.z, 0.0, 1.0);
 	float warm_mist = clamp(-camp_microclimate.z, 0.0, 1.0);
 	float sultry = clamp(-camp_microclimate.y, 0.0, 1.0);
+	float rare_kind = camp_rare_weather.x;
+	float rare_int = clamp(camp_rare_weather.y, 0.0, 1.0);
+	float rare_phase = clamp(camp_rare_weather.z, 0.0, 1.0);
+	float rare_acc = clamp(camp_rare_weather.w, 0.0, 1.0);
+	float eclipse_tot = (abs(rare_kind - 1.0) < 0.25) ? clamp(rare_phase * 0.88 + rare_int * 0.22, 0.0, 1.0) * (1.0 - camp_daylight.x * 0.85) : 0.0;
+	if (eclipse_tot > 0.01) {
+		// 360-degree eclipsed twilight sky: deep obsidian-indigo zenith with glowing copper-gold horizon band!
+		vec3 ec_sky = mix(vec3(0.038, 0.062, 0.148), vec3(0.30, 0.21, 0.22), smoothstep(0.28, 1.0, uv.y));
+		sky = mix(sky, ec_sky, eclipse_tot * 0.90);
+	}
+	if (abs(rare_kind - 4.0) < 0.25 && rare_int > 0.01) {
+		// 花吹雪：盛春绯樱粉桃天幕与远山樱云
+		vec3 sak_day = mix(vec3(0.92, 0.72, 0.80), vec3(1.0, 0.89, 0.87), smoothstep(0.0, 0.95, uv.y));
+		vec3 sak_night = mix(vec3(0.18, 0.14, 0.24), vec3(0.34, 0.22, 0.29), uv.y);
+		sky = mix(sky, mix(sak_day, sak_night, camp_daylight.x) + (cloud - 0.5) * 0.09, rare_int * 0.54);
+	}
 	float sun_disc_vis = sun_above * (1.0 - smoothstep(0.52, 0.82, camp_daylight.x)) * (1.0 - clamp(camp_climate.y * 0.85, 0.0, 0.92)) * (1.0 - clamp((camp_climate.w - 0.6) * 0.7, 0.0, 0.85));
 	if (sun_disc_vis > 0.01) {
 		vec2 sun_center = floor(sun_uv * field_size);
@@ -80,7 +96,29 @@ vec4 camp_sky_at(vec2 uv, vec2 field_size, float motion, bool framed, vec2 scree
 		float s_disc = 1.0 - smoothstep(sun_r - 0.8, sun_r + 0.4, s_dist);
 		float s_corona = exp(-dot(sun_d, sun_d) / (framed ? 290.0 : 190.0));
 		vec3 s_col = mix(vec3(1.0, 0.96, 0.82), vec3(1.0, 0.72, 0.40), max(low_sun * 0.75, dust_haze * 0.70));
-		sky += (s_col * s_corona * (0.28 + dust_haze * 0.14) + s_col * s_disc * (0.72 - dust_haze * 0.28)) * sun_disc_vis;
+		if (eclipse_tot > 0.05) {
+			// 日食黑日与灼金脉动日冕 + 贝利珠钻戒光点
+			float ang = atan(sun_d.y, sun_d.x);
+			float streamers = 0.68 + 0.32 * sin(ang * 4.0 + t * 0.35) * cos(ang * 2.0 - t * 0.2);
+			float ec_r = sun_r * 1.15;
+			float black_disc = 1.0 - smoothstep(ec_r - 0.9, ec_r + 0.35, s_dist);
+			float inner_ring = exp(-pow((s_dist - ec_r * 1.06) / 1.45, 2.0));
+			float outer_cor = exp(-max(s_dist - ec_r, 0.0) / (framed ? 11.0 : 8.5)) * streamers;
+			vec2 bead_d = sun_d - vec2(ec_r * 0.74, -ec_r * 0.66);
+			float bead = exp(-dot(bead_d, bead_d) / 5.5) * (0.45 + 0.55 * rare_acc);
+			sky += (vec3(1.0, 0.82, 0.42) * inner_ring * 1.15 + vec3(0.96, 0.72, 0.42) * outer_cor * 0.52 + vec3(1.0, 0.98, 0.88) * bead * 1.15) * eclipse_tot * sun_disc_vis;
+			sky = mix(sky, vec3(0.025, 0.032, 0.068), black_disc * eclipse_tot * sun_disc_vis);
+		} else {
+			sky += (s_col * s_corona * (0.28 + dust_haze * 0.14) + s_col * s_disc * (0.72 - dust_haze * 0.28)) * sun_disc_vis;
+		}
+		// 钻石尘：极寒澄空笔直耀眼的金银日柱（Sun Pillar）与双侧幻日（Sundogs）
+		if (abs(rare_kind - 3.0) < 0.25 && rare_int > 0.05) {
+			float pillar = exp(-pow(sun_d.x / (framed ? 3.8 : 3.0), 2.0)) * exp(-abs(sun_d.y) / (framed ? 52.0 : 38.0));
+			float dog_off = framed ? 24.0 : 18.0;
+			float dog_l = exp(-dot((sun_d + vec2(dog_off, 0.0)) * vec2(0.75, 1.3), (sun_d + vec2(dog_off, 0.0)) * vec2(0.75, 1.3)) / 18.0);
+			float dog_r = exp(-dot((sun_d - vec2(dog_off, 0.0)) * vec2(0.75, 1.3), (sun_d - vec2(dog_off, 0.0)) * vec2(0.75, 1.3)) / 18.0);
+			sky += (vec3(0.96, 0.96, 1.0) * pillar * 0.62 + vec3(0.86, 0.94, 1.0) * (dog_l + dog_r) * 0.48) * rare_int * sun_disc_vis;
+		}
 		// Atmospheric 22-degree ice-crystal Solar Halo (日晕 / 风圈) foreshadowing next-day rain or snow!
 		float solar_halo = clamp(camp_phenomena_ext.y, 0.0, 1.0) * (1.0 - smoothstep(0.30, 0.55, camp_daylight.x));
 		if (solar_halo > 0.02) {
@@ -119,6 +157,10 @@ vec4 camp_sky_at(vec2 uv, vec2 field_size, float motion, bool framed, vec2 scree
 		moon_above * (halo_col * halo + moon_lit_col * lit_mask + moon_dark_col * moon_disc)
 		+ vec3(0.53, 0.56, 0.60) * stars * star_boost * (1.0 - cloud * 0.75)
 	);
+	// 日食白昼现星！
+	if (eclipse_tot > 0.15) {
+		sky += vec3(0.72, 0.78, 0.92) * stars * eclipse_tot * (1.0 - night_vis) * 1.15;
+	}
 	// Atmospheric Lunar Halo (月晕 / 风圈) around bright moon before next-day rain or snow!
 	float lunar_halo = clamp(camp_phenomena_ext.y, 0.0, 1.0) * night_vis * moon_above * smoothstep(0.30, 0.65, moon_lum);
 	if (lunar_halo > 0.02) {
@@ -162,6 +204,31 @@ vec4 camp_sky_at(vec2 uv, vec2 field_size, float motion, bool framed, vec2 scree
 		float trail = step(0.0, along) * (1.0 - smoothstep(0.0, 26.0, along)) * (1.0 - smoothstep(0.5, 1.7, perp));
 		sky += vec3(0.92, 0.95, 1.0) * trail * m_gate * meteor_strength * 0.85;
 	}
+	// 两年一遇稀世奇观「流星雨」：6 道交错金银星瀑倾泻天幕！
+	if (abs(rare_kind - 2.0) < 0.25 && rare_int > 0.04) {
+		float ms_vis = rare_int * max(night_vis, smoothstep(0.26, 0.64, camp_daylight.x));
+		vec2 ms_dir = normalize(vec2(1.0, 0.42));
+		for (int mi = 0; mi < 6; mi++) {
+			float mf = float(mi);
+			float rate = 0.26 + mf * 0.045;
+			float cyc = motion > 0.5 ? fract(t * rate + mf * 0.19) : fract(0.22 + mf * 0.16);
+			float idx = motion > 0.5 ? floor(t * rate + mf * 0.19) : (mf + 3.0);
+			float gate = smoothstep(0.03, 0.14, cyc) * (1.0 - smoothstep(0.52, 0.78, cyc));
+			vec2 org = vec2(
+				(0.05 + 0.82 * hash(vec2(idx + mf * 13.0, 5.7))) * field_size.x,
+				(0.04 + 0.34 * hash(vec2(idx + mf * 17.0, 9.1))) * field_size.y
+			);
+			vec2 head = org + ms_dir * (cyc * (framed ? 96.0 : 126.0));
+			vec2 rel = sky_pixel - head;
+			float along = dot(rel, -ms_dir);
+			float perp = abs(dot(rel, vec2(-ms_dir.y, ms_dir.x)));
+			float len_t = (mi % 2 == 0) ? 38.0 : 24.0;
+			float tr = step(0.0, along) * (1.0 - smoothstep(0.0, len_t, along)) * (1.0 - smoothstep(0.45, 1.85, perp));
+			float spark = exp(-dot(rel, rel) / 4.2);
+			vec3 mcol = (mi % 2 == 0) ? vec3(1.0, 0.90, 0.64) : vec3(0.84, 0.94, 1.0);
+			sky += (mcol * tr * 0.95 + vec3(1.0, 0.98, 0.90) * spark * 0.85) * gate * ms_vis;
+		}
+	}
 	// Soft ukiyo-e pastel post-shower rainbow arc arching across the open sky.
 	float rainbow_strength = clamp(camp_phenomena.x, 0.0, 1.0) * (1.0 - smoothstep(0.35, 0.65, camp_daylight.x));
 	if (rainbow_strength > 0.02) {
@@ -200,6 +267,12 @@ vec4 camp_sky_at(vec2 uv, vec2 field_size, float motion, bool framed, vec2 scree
 	vec3 overcast = mix(vec3(0.58, 0.65, 0.69), vec3(0.79, 0.81, 0.79), uv.y);
 	overcast = mix(overcast, vec3(0.12, 0.16, 0.23) + uv.y * 0.12, camp_daylight.x);
 	sky = mix(sky, overcast + (cloud - 0.5) * 0.24, camp_climate.y);
+	// 五年一遇「赤霞雷暴」：翻涌绯红与紫绛超级雷云
+	if (abs(rare_kind - 5.0) < 0.25 && rare_int > 0.04) {
+		vec3 crim_day = mix(vec3(0.24, 0.10, 0.18), vec3(0.74, 0.24, 0.26), smoothstep(0.22, 0.88, cloud * 0.75 + uv.y * 0.45));
+		vec3 crim_night = mix(vec3(0.11, 0.05, 0.12), vec3(0.36, 0.12, 0.16), smoothstep(0.20, 0.90, cloud * 0.70 + uv.y * 0.45));
+		sky = mix(sky, mix(crim_day, crim_night, camp_daylight.x), rare_int * (0.78 - rare_phase * 0.35));
+	}
 	// Warm sandy-ochre atmospheric dust veil (浮尘) visually distinct from cool grey fog!
 	if (dust_haze > 0.02) {
 		vec3 dust_day = mix(vec3(0.78, 0.69, 0.52), vec3(0.88, 0.77, 0.58), smoothstep(0.15, 0.95, uv.y));
@@ -234,10 +307,11 @@ vec4 camp_sky_at(vec2 uv, vec2 field_size, float motion, bool framed, vec2 scree
 		float fork = (1.0 - smoothstep(0.4, 1.4, abs(p.x - branch_x))) * step(0.0, branch_y) * (1.0 - smoothstep(18.0, 31.0, branch_y));
 		float bolt = max(1.0 - smoothstep(0.6, 1.9, trunk), fork) * (1.0 - smoothstep(60.0, 88.0, p.y));
 		float glow = exp(-abs(p.x) * 0.012) * (1.0 - uv.y);
-		// Thundersnow (雷雪) glows crisp ice-violet-blue; sultry heat-lightning (暑闷) glows soft warm horizon sheet!
-		vec3 bolt_col = camp_precipitation.y > 0.4 ? vec3(0.62, 0.76, 1.0) : (sultry > 0.3 ? vec3(0.92, 0.78, 0.64) : vec3(0.66, 0.70, 0.82));
+		// Thundersnow (雷雪) glows crisp ice-violet-blue; Crimson Tempest (赤霞雷暴) cracks vivid scarlet-magenta; sultry heat-lightning glows warm horizon sheet!
+		bool crimson_storm = abs(rare_kind - 5.0) < 0.25 && rare_int > 0.1;
+		vec3 bolt_col = crimson_storm ? vec3(1.0, 0.52, 0.68) : (camp_precipitation.y > 0.4 ? vec3(0.62, 0.76, 1.0) : (sultry > 0.3 ? vec3(0.92, 0.78, 0.64) : vec3(0.66, 0.70, 0.82)));
 		float bolt_vis = sultry > 0.3 ? (0.38 * glow) : (bolt + 0.29 * glow);
-		sky += bolt_col * bolt_vis * mix(0.24, pulse, motion) * camp_storm.z;
+		sky += bolt_col * bolt_vis * mix(0.24, pulse, motion) * camp_storm.z * (crimson_storm ? 1.38 : 1.0);
 	}
 	if (framed) {
 		// Preserve the camp's muted ukiyo-e palette with gentle ink-wash depth and subtle framing.
