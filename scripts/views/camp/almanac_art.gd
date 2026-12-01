@@ -423,11 +423,14 @@ class AlmanacVistaWindow extends Control:
 		var moon_pq := posmod(roundi(fposmod(moon_phase, 1.0) * 30.0), 30)
 		var rb_q := clampi(roundi(float(phenomena.get("rainbow", 0.0)) * 4.0), 0, 4)
 		var bm_q := clampi(roundi(float(phenomena.get("blood_moon", 0.0)) * 4.0), 0, 4)
+		var ag_q := clampi(roundi(float(phenomena.get("afterglow", 0.0)) * 3.0), 0, 3)
+		var hl_q := clampi(roundi(float(phenomena.get("halo", 0.0)) * 3.0), 0, 3)
+		var au_q := clampi(roundi(float(phenomena.get("aurora", 0.0)) * 3.0), 0, 3)
 		var fr_q := clampi(roundi(frost_level * 3.0), 0, 3)
 		var sn_q := 1 if (season == 3 or snow_rate > 0.2) else 0
 		var cl_q := clampi(roundi(float(Calendar.WEATHERS[clampi(weather, 0, Calendar.WEATHERS.size() - 1)].sky.x) * 4.0), 0, 4)
-		var sig := "%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%s|%s|%s" % [
-			season, dark_q, dusk_q, mist_q, cl_q, sun_xq, sun_aq, moon_xq, moon_aq, moon_pq, rb_q, bm_q, fr_q, sn_q, festival_id, event_id, term_decor
+		var sig := "%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%s|%s|%s" % [
+			season, weather, dark_q, dusk_q, mist_q, cl_q, sun_xq, sun_aq, moon_xq, moon_aq, moon_pq, rb_q, bm_q, ag_q, hl_q, au_q, fr_q, sn_q, festival_id, event_id, term_decor
 		]
 		if sig != _backdrop_sig:
 			_backdrop_sig = sig
@@ -447,9 +450,15 @@ class AlmanacVistaWindow extends Control:
 		var storm := clampf(float(Calendar.WEATHERS[clampi(weather, 0, Calendar.WEATHERS.size() - 1)].storm.x), 0.0, 1.0)
 		var ms := clampf(mist * 0.55, 0.0, 1.0)
 		var has_snow := season == 3 or snow_rate > 0.25
-		var has_frost := frost_level > 0.35 or weather == 14
+		var has_frost := frost_level > 0.35 or weather in [14, 17, 20]
 		var rainbow := float(phenomena.get("rainbow", 0.0))
+		var double_rb := float(phenomena.get("double_rainbow", 0.0))
 		var blood_moon := float(phenomena.get("blood_moon", 0.0))
+		var afterglow := float(phenomena.get("afterglow", 0.0))
+		var halo := float(phenomena.get("halo", 0.0))
+		var aurora := float(phenomena.get("aurora", 0.0))
+		var dust_haze := 1.0 if weather == 21 else float(phenomena.get("dust_haze", 0.0))
+		var heat_haze := 1.0 if (weather == 19 and dk < 0.48) else float(phenomena.get("heat_haze", 0.0))
 		var horizon_y := 64
 
 		# 1. Ukiyo-e Bokashi Sky Gradient (crisp mineral blues, persimmon twilight, aizome indigo night)
@@ -467,11 +476,21 @@ class AlmanacVistaWindow extends Control:
 		var sky_mid := day_mid.lerp(dusk_mid, ds * 0.80).lerp(night_mid, dk * 0.90)
 		var sky_hor := day_hor.lerp(dusk_hor, ds * 0.84).lerp(night_hor, dk * 0.86)
 
-		# Overcast & storm cloud softening (never harsh pure grey)
+		# Overcast, afterglow & dust haze softening (never harsh pure grey)
 		var overcast_tint := Color("9aa6ad").lerp(Color("26303d"), dk * 0.85)
 		sky_top = sky_top.lerp(overcast_tint.darkened(storm * 0.32), cloud * 0.55)
 		sky_mid = sky_mid.lerp(overcast_tint.darkened(storm * 0.24), cloud * 0.50)
 		sky_hor = sky_hor.lerp(overcast_tint.lightened(0.08 * (1.0 - dk)), cloud * 0.42 + ms * 0.35)
+		if afterglow > 0.08:
+			sky_top = sky_top.lerp(Color("663042"), afterglow * 0.34)
+			sky_mid = sky_mid.lerp(Color("cf5946"), afterglow * 0.46)
+			sky_hor = sky_hor.lerp(Color("f5ab5a"), afterglow * 0.52)
+		if dust_haze > 0.08:
+			var dust_top := Color("c4ae82").lerp(Color("2e2720"), dk * 0.85)
+			var dust_hor := Color("e2c996").lerp(Color("45392c"), dk * 0.85)
+			sky_top = sky_top.lerp(dust_top, dust_haze * 0.48)
+			sky_mid = sky_mid.lerp(dust_top.lerp(dust_hor, 0.5), dust_haze * 0.52)
+			sky_hor = sky_hor.lerp(dust_hor, dust_haze * 0.62)
 
 		# The paper grain repeats every two columns. Paint one strip and blit it.
 		var sky_strip := Image.create_empty(2, horizon_y + 2, false, Image.FORMAT_RGBA8)
@@ -518,6 +537,13 @@ class AlmanacVistaWindow extends Control:
 			PixelPainter.blend_disc(img, sun_px, sun_py, 7.2, Color(sun_col.r, sun_col.g, sun_col.b, 0.28 * sun_vis))
 			PixelPainter.blend_disc(img, sun_px, sun_py, 4.3, Color(sun_col.r, sun_col.g, sun_col.b, 0.96 * sun_vis))
 			PixelPainter.blend_disc(img, sun_px - 0.5, sun_py - 0.5, 2.3, Color(1.0, 0.99, 0.93, 0.92 * sun_vis))
+			if halo > 0.12 and dk < 0.45:
+				for a_i in 72:
+					var ang := float(a_i) * TAU / 72.0
+					var hx := roundi(sun_px + cos(ang) * 14.5)
+					var hy := roundi(sun_py + sin(ang) * 14.5)
+					if hy >= 2 and hy < horizon_y - 2:
+						PixelPainter.blend_pixel(img, hx, hy, Color(0.98, 0.92, 0.80, 0.28 * halo * sun_vis))
 
 		var moon_x_norm := clampf(float(celestial.get("moon_x", 0.65)), 0.08, 0.92)
 		var moon_alt := float(celestial.get("moon_alt", 0.3))
@@ -559,8 +585,40 @@ class AlmanacVistaWindow extends Control:
 						PixelPainter.blend_pixel(img, x, y, mc)
 					elif dk > 0.35:
 						PixelPainter.blend_pixel(img, x, y, earthshine)
+			if halo > 0.12 and dk >= 0.45:
+				for a_i in 72:
+					var ang := float(a_i) * TAU / 72.0
+					var hx := roundi(moon_px + cos(ang) * 14.5)
+					var hy := roundi(moon_py + sin(ang) * 14.5)
+					if hy >= 2 and hy < horizon_y - 2:
+						PixelPainter.blend_pixel(img, hx, hy, Color(0.76, 0.88, 0.98, 0.32 * halo * moon_vis))
 
-		# 4. Delicate Ukiyo-e Post-Shower Rainbow Arc (if active)
+		# 3b. Ultra-Rare Winter Night Aurora Curtain (寒夜极光)
+		if aurora > 0.12 and dk >= 0.38:
+			var au_a := clampf(aurora * smoothstep(0.38, 0.72, dk), 0.0, 1.0)
+			for x in range(8, LW - 8):
+				var u := float(x) / float(LW)
+				var ridge := 18.0 + sin(u * 8.5 + 0.6) * 6.0 + sin(u * 17.0) * 2.5
+				var col_s := 0.55 + 0.45 * sin(u * 28.0 + 1.2)
+				for dy in range(-10, 16):
+					var py := roundi(ridge) + dy
+					if py < 2 or py >= horizon_y - 6:
+						continue
+					var v := clampf(float(dy + 10) / 26.0, 0.0, 1.0)
+					var env := sin(v * PI) * col_s
+					var ac := Color("5e4ec2").lerp(Color("34d69c"), smoothstep(0.10, 0.65, v))
+					ac.a = clampf(env * au_a * 0.36, 0.0, 0.42)
+					PixelPainter.blend_pixel(img, x, py, ac)
+
+		# 3c. Towering Summer Cumulonimbus Anvil (盛夏入道云) in 酷暑
+		if heat_haze > 0.20 and dk < 0.48:
+			var col_hi := Color("fffaf0")
+			var col_sh := Color("cfdbe4")
+			for puff in [[132, 46, 13], [142, 37, 11], [136, 26, 12], [145, 22, 9], [126, 33, 9]]:
+				PixelPainter.blend_disc(img, float(puff[0]), float(puff[1]) + 2.0, float(puff[2]), Color(col_sh.r, col_sh.g, col_sh.b, 0.68 * heat_haze))
+				PixelPainter.blend_disc(img, float(puff[0]) - 1.0, float(puff[1]), float(puff[2]) * 0.88, Color(col_hi.r, col_hi.g, col_hi.b, 0.82 * heat_haze))
+
+		# 4. Delicate Ukiyo-e Post-Shower Rainbow Arc + Secondary Outer Rainbow (双虹)
 		if rainbow > 0.12:
 			var rb_cols := [Color("e26658"), Color("e8a654"), Color("e8d66b"), Color("6fb57d"), Color("6297c7")]
 			var rcx := 98.0
@@ -575,6 +633,17 @@ class AlmanacVistaWindow extends Control:
 					var ry := roundi(rcy - sin(ang) * rad * 0.88)
 					if ry >= 4 and ry < horizon_y:
 						PixelPainter.blend_pixel(img, rx, ry, rc)
+			if double_rb > 0.12:
+				for band in rb_cols.size():
+					var rad := 56.0 + float(band) * 1.3
+					var rc: Color = rb_cols[rb_cols.size() - 1 - band]
+					rc.a = clampf(double_rb * rainbow * 0.22, 0.0, 0.26)
+					for a_i in range(22, 158):
+						var ang := deg_to_rad(float(a_i))
+						var rx := roundi(rcx - cos(ang) * rad)
+						var ry := roundi(rcy - sin(ang) * rad * 0.88)
+						if ry >= 3 and ry < horizon_y:
+							PixelPainter.blend_pixel(img, rx, ry, rc)
 
 		# 5. Soft Layered Ukiyo-e Cloud Ribbons
 		var cloud_col := Color("f7f1e3").lerp(Color("e8b08a"), ds * 0.65).lerp(Color("32425c"), dk * 0.82)

@@ -57,12 +57,13 @@ vec4 camp_roof_weather(vec3 albedo, vec2 uv, vec2 p, float art_height, float t, 
 		snow = mix(snow, snow * vec3(0.83, 0.94, 1.05) + step(0.94, grain) * 0.14, camp_ice.y);
 		albedo = mix(albedo, snow, mask.r * cover * smoothstep(0.0, 0.24, depth) * (0.68 + 0.28 * depth));
 	}
-	// Crystalline silver-blue hoarfrost rime along roof tiles & eaves during 寒霜 / freezing clear nights!
-	if (camp_frost > 0.02 && mask.r > 0.5) {
+	// Crystalline silver-blue hoarfrost / rime glaze along roof tiles & eaves during 寒霜 / 雾凇 / 冻雨!
+	float roof_frost = max(camp_frost, camp_microclimate.w);
+	if (roof_frost > 0.02 && mask.r > 0.5) {
 		float f_grain = camp_hash(floor(p * 0.9));
-		float f_rim = smoothstep(-5.5, -0.3, edge) * 0.72 + step(0.76, f_grain) * 0.35;
-		vec3 rime = vec3(0.84, 0.93, 0.98) + step(0.95, f_grain) * 0.14;
-		albedo = mix(albedo, rime, clamp(f_rim, 0.0, 1.0) * clamp(camp_frost, 0.0, 1.0) * 0.58);
+		float f_rim = smoothstep(-5.5, -0.3, edge) * (0.72 + 0.22 * clamp(camp_microclimate.w, 0.0, 1.0)) + step(0.74, f_grain) * 0.38;
+		vec3 rime = vec3(0.84, 0.94, 0.99) + step(0.94, f_grain) * 0.16;
+		albedo = mix(albedo, rime, clamp(f_rim, 0.0, 1.0) * clamp(roof_frost, 0.0, 1.0) * (0.58 + 0.16 * clamp(camp_microclimate.w, 0.0, 1.0)));
 	}
 	float runoff = 0.0;
 	// Wet roof darkening & sky sheen (persists while wet even after rain pauses).
@@ -100,15 +101,16 @@ vec4 camp_roof_weather(vec3 albedo, vec2 uv, vec2 p, float art_height, float t, 
 		runoff = max(runoff, eave_drop(x, edge, phase, 0.72) * flow);
 	}
 	runoff *= (1.0 - step(0.998, mask.g)) * 0.79 * motion;
-	// Crisp pixel-art winter icicles hanging from procedural roof eaves in frost/snow.
-	if (use_procedural_roof && mask.b > 0.5 && camp_climate.x > 2.5 && (camp_snow_depth.x > 0.14 || camp_ice.y > 0.12)) {
+	// Crisp pixel-art winter icicles hanging from procedural roof eaves in frost/snow/rime/freezing rain.
+	if (use_procedural_roof && mask.b > 0.5 && ((camp_climate.x > 2.5 && (camp_snow_depth.x > 0.14 || camp_ice.y > 0.12)) || camp_microclimate.w > 0.35)) {
 		float ic_slot = floor(p.x / 4.0);
 		float ic_seed = camp_hash(vec2(ic_slot, 131.0));
-		float ic_len = (1.4 + ic_seed * 2.6) * clamp(max(camp_snow_depth.x, camp_ice.y), 0.25, 1.0);
+		float ic_strength = max(max(camp_snow_depth.x, camp_ice.y), camp_microclimate.w * 0.95);
+		float ic_len = (1.4 + ic_seed * 2.8) * clamp(ic_strength, 0.25, 1.0);
 		float local_x = abs(mod(p.x, 4.0) - 2.0);
 		float taper = 1.0 - clamp(edge / max(ic_len, 0.5), 0.0, 1.0);
 		float icicle = step(0.42, ic_seed) * step(0.05, edge) * step(edge, ic_len) * step(local_x, 0.85 * taper + 0.15);
-		runoff = max(runoff, icicle * 0.82);
+		runoff = max(runoff, icicle * 0.86);
 	}
 	return vec4(albedo, runoff);
 }

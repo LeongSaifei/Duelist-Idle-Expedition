@@ -27,6 +27,16 @@ vec4 camp_sky_at(vec2 uv, vec2 field_size, float motion, bool framed, vec2 scree
 		cloud = mix(cloud, cloud_bank(cloud_uv, sign(camp_wind) * t * 7.0), abs(camp_wind));
 	}
 	sky = mix(sky, vec3(1.0, 0.97, 0.88), smoothstep(0.48, 0.76, cloud) * 0.64);
+	// Towering summer cumulonimbus anvil clouds (入道云) on scorching 酷暑 / Dog Days afternoons!
+	float heat_haze = clamp(camp_microclimate.y, 0.0, 1.0) * (1.0 - smoothstep(0.32, 0.62, camp_daylight.x));
+	if (heat_haze > 0.04) {
+		vec2 anvil_p = vec2((uv.x - 0.74) * 3.4, (uv.y - 0.56) * 2.1);
+		float tower = exp(-pow(anvil_p.x * 1.45, 2.0)) * smoothstep(0.95, 0.18, uv.y) * smoothstep(0.06, 0.34, uv.y);
+		float puffs = noise(vec2(uv.x * 14.0 - t * 0.008, uv.y * 10.0)) * 0.55 + noise(vec2(uv.x * 26.0, uv.y * 18.0)) * 0.45;
+		float cumulonimbus = smoothstep(0.30, 0.66, tower * (0.65 + 0.55 * puffs));
+		vec3 anvil_col = mix(vec3(0.82, 0.86, 0.90), vec3(1.0, 0.98, 0.93), smoothstep(0.75, 0.20, uv.y));
+		sky = mix(sky, anvil_col, cumulonimbus * heat_haze * 0.76);
+	}
 	float sun_alt = camp_celestial.y;
 	vec2 sun_uv = vec2(clamp(camp_celestial.x, 0.05, 0.95), clamp(0.86 - max(sun_alt, -0.10) * 0.74, 0.08, 0.94));
 	float low_sun = 1.0 - smoothstep(0.06, 0.56, max(sun_alt, 0.0));
@@ -48,8 +58,17 @@ vec4 camp_sky_at(vec2 uv, vec2 field_size, float motion, bool framed, vec2 scree
 	vec2 sun_offset = (uv - vec2(sun_uv.x, 0.62)) * vec2(2.8, 1.15);
 	sunset += vec3(0.28, 0.14, 0.045) * exp(-dot(sun_offset, sun_offset) * 6.0);
 	sky = mix(sky, sunset + (cloud - 0.5) * 0.085, camp_daylight.y * 0.86);
+	// Fiery dawn/dusk afterglow clouds (火烧云 / 朝霞晚霞) igniting cloud undersides in crimson-gold!
+	float afterglow = clamp(camp_phenomena_ext.x, 0.0, 1.0);
+	if (afterglow > 0.02) {
+		float blaze_band = smoothstep(0.08, 0.62, uv.y) * (1.0 - smoothstep(0.82, 1.0, uv.y));
+		float cloud_fire = smoothstep(0.34, 0.74, cloud) * (0.55 + 0.45 * blaze_band);
+		vec3 blaze_col = mix(vec3(0.86, 0.30, 0.24), vec3(1.0, 0.68, 0.32), smoothstep(0.18, 0.78, uv.y));
+		sky = mix(sky, blaze_col, clamp(cloud_fire * afterglow * 0.62 + blaze_band * afterglow * 0.24, 0.0, 0.78));
+	}
 	vec2 sky_pixel = floor(uv * field_size);
 	// Stepped pixel daytime Sun disc & warm corona moving along true astronomical (sun_x, sun_alt).
+	float dust_haze = clamp(camp_microclimate.z, 0.0, 1.0);
 	float sun_disc_vis = sun_above * (1.0 - smoothstep(0.52, 0.82, camp_daylight.x)) * (1.0 - clamp(camp_climate.y * 0.85, 0.0, 0.92)) * (1.0 - clamp((camp_climate.w - 0.6) * 0.7, 0.0, 0.85));
 	if (sun_disc_vis > 0.01) {
 		vec2 sun_center = floor(sun_uv * field_size);
@@ -58,8 +77,16 @@ vec4 camp_sky_at(vec2 uv, vec2 field_size, float motion, bool framed, vec2 scree
 		float s_dist = length(sun_d);
 		float s_disc = 1.0 - smoothstep(sun_r - 0.8, sun_r + 0.4, s_dist);
 		float s_corona = exp(-dot(sun_d, sun_d) / (framed ? 290.0 : 190.0));
-		vec3 s_col = mix(vec3(1.0, 0.96, 0.82), vec3(1.0, 0.72, 0.40), low_sun * 0.75);
-		sky += (s_col * s_corona * 0.28 + s_col * s_disc * 0.72) * sun_disc_vis;
+		vec3 s_col = mix(vec3(1.0, 0.96, 0.82), vec3(1.0, 0.72, 0.40), max(low_sun * 0.75, dust_haze * 0.70));
+		sky += (s_col * s_corona * (0.28 + dust_haze * 0.14) + s_col * s_disc * (0.72 - dust_haze * 0.28)) * sun_disc_vis;
+		// Atmospheric 22-degree ice-crystal Solar Halo (日晕 / 风圈) foreshadowing next-day rain or snow!
+		float solar_halo = clamp(camp_phenomena_ext.y, 0.0, 1.0) * (1.0 - smoothstep(0.30, 0.55, camp_daylight.x));
+		if (solar_halo > 0.02) {
+			float hr = framed ? 24.0 : 18.0;
+			float ring = exp(-pow((s_dist - hr) / 2.2, 2.0));
+			vec3 ring_col = mix(vec3(1.0, 0.86, 0.68), vec3(0.76, 0.90, 1.0), smoothstep(hr - 2.0, hr + 2.0, s_dist));
+			sky += ring_col * ring * solar_halo * sun_disc_vis * 0.34;
+		}
 	}
 	// Strict astronomical lunar position (moon_x, moon_alt) with translucent daytime pale moon!
 	float moon_alt = camp_celestial.w;
@@ -90,6 +117,26 @@ vec4 camp_sky_at(vec2 uv, vec2 field_size, float motion, bool framed, vec2 scree
 		moon_above * (halo_col * halo + moon_lit_col * lit_mask + moon_dark_col * moon_disc)
 		+ vec3(0.53, 0.56, 0.60) * stars * star_boost * (1.0 - cloud * 0.75)
 	);
+	// Atmospheric Lunar Halo (月晕 / 风圈) around bright moon before next-day rain or snow!
+	float lunar_halo = clamp(camp_phenomena_ext.y, 0.0, 1.0) * night_vis * moon_above * smoothstep(0.30, 0.65, moon_lum);
+	if (lunar_halo > 0.02) {
+		float mhr = framed ? 26.0 : 19.0;
+		float mring = exp(-pow((moon_dist - mhr) / 2.2, 2.0));
+		vec3 mring_col = mix(vec3(0.84, 0.88, 0.96), vec3(0.68, 0.84, 0.98), smoothstep(mhr - 2.0, mhr + 2.0, moon_dist));
+		sky += mring_col * mring * lunar_halo * 0.36;
+	}
+	// Ultra-rare deep-winter emerald-violet Aurora curtain (寒夜极光) undulating across upper night sky!
+	float aurora_str = clamp(camp_phenomena_ext.w, 0.0, 1.0) * night_vis * (1.0 - clamp(camp_climate.y * 0.85, 0.0, 0.92));
+	if (aurora_str > 0.02) {
+		float wave_a = sin(uv.x * 7.2 + t * 0.24) * 0.08 + sin(uv.x * 15.5 - t * 0.36) * 0.035;
+		float wave_b = sin(uv.x * 5.0 - t * 0.18 + 2.1) * 0.07;
+		float curtain_a = exp(-pow((uv.y - (0.30 + wave_a)) / 0.15, 2.0)) * (0.55 + 0.45 * sin(uv.x * 26.0 + t * 0.55));
+		float curtain_b = exp(-pow((uv.y - (0.20 + wave_b)) / 0.12, 2.0)) * (0.50 + 0.50 * sin(uv.x * 19.0 - t * 0.42 + 1.4));
+		float v_fade = smoothstep(0.02, 0.16, uv.y) * (1.0 - smoothstep(0.48, 0.78, uv.y));
+		vec3 aur_col_a = mix(vec3(0.22, 0.90, 0.64), vec3(0.32, 0.72, 0.92), smoothstep(0.16, 0.44, uv.y));
+		vec3 aur_col_b = mix(vec3(0.48, 0.38, 0.86), vec3(0.24, 0.86, 0.68), smoothstep(0.08, 0.32, uv.y));
+		sky += (aur_col_a * curtain_a * 0.42 + aur_col_b * curtain_b * 0.28) * v_fade * aurora_str;
+	}
 	// Clear-sky translucent daytime pale moon when quarter/gibbous moon rides above the daytime horizon!
 	float day_moon_vis = (1.0 - night_vis) * smoothstep(0.06, 0.24, moon_alt) * smoothstep(0.14, 0.42, moon_lum)
 		* (1.0 - clamp(camp_climate.y * 0.85, 0.0, 1.0)) * (1.0 - clamp(camp_climate.w * 0.55, 0.0, 0.95));
@@ -131,10 +178,33 @@ vec4 camp_sky_at(vec2 uv, vec2 field_size, float motion, bool framed, vec2 scree
 				mix(vec3(0.46, 0.72, 0.90), vec3(0.68, 0.54, 0.86), (band - 0.75) / 0.25)));
 			sky = mix(sky, spec, arch_fade * rainbow_strength * 0.34);
 		}
+		// Secondary reversed-spectrum outer rainbow (双虹 / 霓) on strong sunshowers & clearings!
+		float double_rb = clamp(camp_phenomena_ext.z, 0.0, 1.0) * rainbow_strength;
+		if (double_rb > 0.04) {
+			float rb2_r = rb_r + rb_w * 1.45;
+			float rb2_w = rb_w * 1.15;
+			float band2 = (d_rb - (rb2_r - rb2_w * 0.5)) / max(rb2_w, 1.0);
+			if (band2 >= 0.0 && band2 <= 1.0 && sky_pixel.y < rb_center.y - 4.0) {
+				float inv_b = 1.0 - band2;
+				float arch2 = smoothstep(0.0, 0.22, band2) * (1.0 - smoothstep(0.78, 1.0, band2));
+				vec3 spec2 = inv_b < 0.25 ? mix(vec3(0.92, 0.45, 0.40), vec3(0.95, 0.74, 0.42), inv_b / 0.25) :
+					(inv_b < 0.50 ? mix(vec3(0.95, 0.74, 0.42), vec3(0.58, 0.84, 0.56), (inv_b - 0.25) / 0.25) :
+					(inv_b < 0.75 ? mix(vec3(0.58, 0.84, 0.56), vec3(0.46, 0.72, 0.90), (inv_b - 0.50) / 0.25) :
+					mix(vec3(0.46, 0.72, 0.90), vec3(0.68, 0.54, 0.86), (inv_b - 0.75) / 0.25)));
+				sky = mix(sky, spec2, arch2 * double_rb * 0.19);
+			}
+		}
 	}
 	vec3 overcast = mix(vec3(0.58, 0.65, 0.69), vec3(0.79, 0.81, 0.79), uv.y);
 	overcast = mix(overcast, vec3(0.12, 0.16, 0.23) + uv.y * 0.12, camp_daylight.x);
 	sky = mix(sky, overcast + (cloud - 0.5) * 0.24, camp_climate.y);
+	// Warm sandy-ochre atmospheric dust veil (浮尘) visually distinct from cool grey fog!
+	if (dust_haze > 0.02) {
+		vec3 dust_day = mix(vec3(0.78, 0.69, 0.52), vec3(0.88, 0.77, 0.58), smoothstep(0.15, 0.95, uv.y));
+		vec3 dust_night = mix(vec3(0.19, 0.17, 0.16), vec3(0.28, 0.24, 0.20), uv.y);
+		vec3 dust_sky = mix(dust_day, dust_night, camp_daylight.x);
+		sky = mix(sky, dust_sky, dust_haze * (0.34 + 0.24 * smoothstep(0.25, 1.0, uv.y)));
+	}
 	float severity = max(max(camp_storm.x, camp_storm.z), max(camp_precipitation.x - 1.0, 0.0) * 0.42);
 	sky *= 1.0 - severity * (0.18 + 0.17 * (1.0 - uv.y));
 	if (camp_storm.z > 0.0 && camp_lightning.x >= 0.0) {

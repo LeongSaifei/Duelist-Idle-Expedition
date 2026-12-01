@@ -9,6 +9,9 @@ var season := 0
 var overcast := 0.0
 var snow_depth := 0.0
 var wind := 0.0
+var afterglow := 0.0
+var dust_haze := 0.0
+var rime := 0.0
 var motion_enabled := true
 
 
@@ -18,16 +21,22 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
-func set_environment(new_daylight: Vector3, new_season: int, new_overcast: float, new_snow_depth: float, new_wind: float) -> void:
+func set_environment(new_daylight: Vector3, new_season: int, new_overcast: float, new_snow_depth: float, new_wind: float, new_afterglow := 0.0, new_dust_haze := 0.0, new_rime := 0.0) -> void:
 	var s := clampi(new_season, 0, 3)
 	var ov := clampf(new_overcast, 0.0, 1.0)
 	var sn := clampf(new_snow_depth, 0.0, 1.0)
-	if not daylight.is_equal_approx(new_daylight) or season != s or not is_equal_approx(overcast, ov) or not is_equal_approx(snow_depth, sn) or not is_equal_approx(wind, new_wind):
+	var ag := clampf(new_afterglow, 0.0, 1.0)
+	var dh := clampf(new_dust_haze, 0.0, 1.0)
+	var rm := clampf(new_rime, 0.0, 1.0)
+	if not daylight.is_equal_approx(new_daylight) or season != s or not is_equal_approx(overcast, ov) or not is_equal_approx(snow_depth, sn) or not is_equal_approx(wind, new_wind) or not is_equal_approx(afterglow, ag) or not is_equal_approx(dust_haze, dh) or not is_equal_approx(rime, rm):
 		daylight = new_daylight
 		season = s
 		overcast = ov
 		snow_depth = sn
 		wind = new_wind
+		afterglow = ag
+		dust_haze = dh
+		rime = rm
 		queue_redraw()
 
 
@@ -43,9 +52,15 @@ func _env_tint(col: Color, depth_fade := 0.0) -> Color:
 	# Overcast desaturates and cools distant silhouettes softly
 	var grey := Color(out.get_luminance(), out.get_luminance(), out.get_luminance())
 	out = out.lerp(grey * Color(0.84, 0.89, 0.94), overcast * 0.55)
-	# Warm sunset haze (enhanced on distant peaks!)
+	# Warm sunset haze & fiery afterglow (enhanced on distant Mt. Fuji!)
 	var sunset_tint := Color(1.06, 0.78, 0.62) if depth_fade > 0.4 else Color(1.04, 0.82, 0.68)
 	out = out.lerp(out * sunset_tint + Color(0.08, 0.03, 0.01) * depth_fade, dusk * 0.75)
+	if afterglow > 0.02:
+		out = out.lerp(out * Color(1.18, 0.78, 0.66) + Color(0.11, 0.035, 0.022) * (0.4 + 0.6 * depth_fade), afterglow * 0.46)
+	if dust_haze > 0.02:
+		out = out.lerp(Color("cbb185"), dust_haze * (0.28 + 0.32 * depth_fade))
+	if rime > 0.05:
+		out = out.lerp(Color("d6e8f2"), rime * 0.24 * (0.3 + 0.7 * depth_fade))
 	# Moonlit night shift
 	var night_col := out * Color(0.28, 0.38, 0.57) + Color(0.02, 0.04, 0.08) * (0.4 + depth_fade * 0.6)
 	out = out.lerp(night_col, dark)

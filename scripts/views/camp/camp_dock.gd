@@ -651,7 +651,8 @@ func _sync_daylight(explicit_game_seconds := -1.0, manual := false, saved: Dicti
 	else:
 		weather.intraday_rain = 0.0
 		weather.intraday_cloud = 0.0
-	_update_wind(calendar.wind_at(day, minute))
+	var raw_wind := calendar.wind_at(day, minute)
+	_update_wind(raw_wind if calendar.overrides.has("wind") else Calendar.effective_wind_for_weather(raw_wind, int(conditions.weather)))
 	var desired_thermal_offset := effective_seconds - wall_now - DAY_CYCLE_SECONDS * 0.5
 	if weather.held_minute != preview_minute or not is_equal_approx(weather.clock_offset, desired_thermal_offset):
 		weather.sample(wall_now)
@@ -681,10 +682,13 @@ func _sync_daylight(explicit_game_seconds := -1.0, manual := false, saved: Dicti
 	active_term_decor = String(conditions.get("solar_term_decor", ""))
 	phenomena = Calendar.phenomena_at(day, season, int(conditions.weather), current_minute, wind, temperature, daylight.x)
 	phenomena_vec = phenomena.vector
-	# Also surface a natural post-rain rainbow whenever rain clears in daytime while ground stays damp.
+	var phenomena_ext_vec: Vector4 = phenomena.get("ext_vector", Vector4.ZERO)
+	var micro_vec: Vector4 = phenomena.get("microclimate_vector", Vector4(Calendar.season_progress_at(day, current_minute), 0.0, 0.0, 0.0))
+	# Also surface a natural post-rain rainbow (+ faint secondary rainbow) whenever rain clears in daytime while ground stays damp.
 	if int(conditions.weather) in [0, 1] and weather.wetness >= 0.14 and weather.rates.x <= 0.35 and weather.target_rates.x < 0.12 and daylight.x < 0.58:
 		var wet_rb := clampf(smoothstep(0.14, 0.45, weather.wetness) * (1.0 - smoothstep(0.32, 0.58, daylight.x)), 0.0, 1.0)
 		phenomena_vec.x = maxf(phenomena_vec.x, wet_rb)
+		phenomena_ext_vec.z = maxf(phenomena_ext_vec.z, smoothstep(0.50, 0.92, phenomena_vec.x) * 0.85)
 	climate_blessing = conditions.blessing
 	var occ_name := String(conditions.get("occasion_name", ""))
 	var moon_name: String = String(conditions.get("moon_name", GameText.camp_ui("camp_dock.sync_daylight.string")))
@@ -697,6 +701,8 @@ func _sync_daylight(explicit_game_seconds := -1.0, manual := false, saved: Dicti
 	RenderingServer.global_shader_parameter_set(&"camp_daylight", daylight)
 	RenderingServer.global_shader_parameter_set(&"camp_moon", Vector2(float(conditions.get("moon_phase", 0.5)), float(conditions.get("moon_illumination", 1.0))))
 	RenderingServer.global_shader_parameter_set(&"camp_phenomena", phenomena_vec)
+	RenderingServer.global_shader_parameter_set(&"camp_phenomena_ext", phenomena_ext_vec)
+	RenderingServer.global_shader_parameter_set(&"camp_microclimate", micro_vec)
 	RenderingServer.global_shader_parameter_set(&"camp_celestial", celestial_vec)
 	var intra_dict: Dictionary = phenomena.get("intraday", {})
 	var eff_frost := maxf(weather.frost, float(intra_dict.get("frost_now", 0.0)) * 0.65)
@@ -715,8 +721,26 @@ func _sync_daylight(explicit_game_seconds := -1.0, manual := false, saved: Dicti
 		queue_redraw()
 
 func _sync_villagers_env(snap := false) -> void:
+	var eff_frost := maxf(weather.frost, float((phenomena.get("intraday", {}) as Dictionary).get("frost_now", 0.0)) * 0.65)
+	var s_prog := float(phenomena.get("season_progress", Calendar.season_progress_at(int(conditions.get("day", 1)), current_minute)))
+	var rime_val := float(phenomena.get("rime_glaze", 0.0))
+	var afterglow_val := float(phenomena.get("afterglow", 0.0))
+	var dust_val := float(phenomena.get("dust_haze", 0.0))
+	var flash_val := 0.0
+	if has_node("Thunder") and weather.storm.z > 0.0:
+		var thunder_node := $Thunder
+		if thunder_node != null and float(thunder_node.strength) > 0.0:
+			var lt_age := float(thunder_node.age)
+			flash_val = clampf(smoothstep(0.0, 0.06, lt_age) * (1.0 - smoothstep(0.08, 0.42, lt_age)) * weather.storm.z, 0.0, 1.0)
 	if is_instance_valid(scenery) and scenery.has_method("set_environment"):
-		scenery.set_environment(daylight, int(conditions.get("season", 0)), weather.sky.x, weather.snow_depth.y, wind)
+		scenery.set_environment(
+			daylight, int(conditions.get("season", 0)), weather.sky.x, weather.snow_depth.y, wind,
+			s_prog, weather.wetness, eff_frost, rime_val, weather.rates.x, phenomena_vec.z, afterglow_val, flash_val, dust_val
+		)
+	if is_instance_valid(scenery) and scenery.has_node("FallingLeaves"):
+		var fl := scenery.get_node("FallingLeaves")
+		if fl.has_method("set_weather_detail"):
+			fl.set_weather_detail(weather.rates.x, weather.storm.y, int(conditions.get("weather", 0)), s_prog)
 	if is_instance_valid(villagers):
 		if villagers.has_method("set_occasion"):
 			villagers.set_occasion(active_festival_id, active_event_id, active_term_decor)
@@ -743,12 +767,12 @@ func _sync_villagers_env(snap := false) -> void:
 	if is_instance_valid(building_fx):
 		if building_fx.has_method("set_occasion"):
 			building_fx.set_occasion(active_festival_id, active_event_id, active_term_decor)
-		var eff_frost := maxf(weather.frost, float((phenomena.get("intraday", {}) as Dictionary).get("frost_now", 0.0)) * 0.65)
 		building_fx.set_environment(
 			daylight, wind, int(conditions.get("season", 0)), current_minute,
 			weather.rates.x, weather.storm, phenomena_vec,
 			eff_frost, int(conditions.get("weather", 0)),
-			float(conditions.get("sunrise", -1.0)), float(conditions.get("sunset", -1.0))
+			float(conditions.get("sunrise", -1.0)), float(conditions.get("sunset", -1.0)),
+			temperature
 		)
 
 

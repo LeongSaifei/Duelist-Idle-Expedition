@@ -2,6 +2,7 @@ class_name PageContract
 extends RefCounted
 ## Standard cross-page environment value object and optional lifecycle adapter contract.
 ## Carries live environment values to pages without passing the dock node.
+const CalendarModel = preload("res://scripts/models/camp_calendar_model.gd")
 
 const ENVIRONMENT_KEYS: Array[String] = [
 	"daylight",
@@ -121,7 +122,13 @@ static func make_page_environment(camp_dock: Control, clock_text: String, chroni
 
 
 static func weather_category(conditions: Dictionary, rates: Vector2) -> String:
+	if rates.x > 0.05:
+		return "rain"
+	if rates.y > 0.05:
+		return "snow"
 	var raw: Variant = conditions.get("weather", conditions.get("weather_id", "sunny"))
+	if raw is int:
+		return CalendarModel.weather_category_for(int(raw))
 	var id := str(raw.get("id", raw.get("kind", "sunny")) if raw is Dictionary else raw).to_lower()
 	for tag in ["rain", "storm", "drizzle", "typhoon", "shower"]:
 		if id.contains(tag):
@@ -129,10 +136,6 @@ static func weather_category(conditions: Dictionary, rates: Vector2) -> String:
 	for tag in ["snow", "fog", "frost", "mist", "sleet", "cold"]:
 		if id.contains(tag):
 			return "snow"
-	if rates.x > 0.05:
-		return "rain"
-	if rates.y > 0.05:
-		return "snow"
 	return "sunny"
 
 

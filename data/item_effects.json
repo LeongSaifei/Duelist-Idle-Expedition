@@ -85,6 +85,27 @@
     "target": "batch",
     "authorable": false
   },
+  "weather_hearth": {
+    "handler": "weather_hearth",
+    "label": "饮用暖身补给",
+    "variables": [],
+    "target": "none",
+    "authorable": false
+  },
+  "weather_stargaze": {
+    "handler": "weather_stargaze",
+    "label": "夜观天象凝辉",
+    "variables": [],
+    "target": "none",
+    "authorable": false
+  },
+  "weather_talisman": {
+    "handler": "weather_talisman",
+    "label": "应候祈福收材",
+    "variables": [],
+    "target": "none",
+    "authorable": false
+  },
   "recruit_lobby": {
     "handler": "recruit",
     "label": "更换来访者",

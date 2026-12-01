@@ -21,6 +21,7 @@ var ui_scale := 0.0 # 0 is the full-width camp; other values uniformly reduce it
 var dock: Window
 var management: Window
 var dialog: Window
+var showcase: Window
 var dialog_canvas := Layout.DIALOG_SIZE
 var management_screen := 0
 var management_layout := "panel"
@@ -33,10 +34,11 @@ var applying := false
 var screen_metrics: Callable # Optional provider for simulated display tests.
 var drag_handler: Callable # Optional native drag adapter for input-routing tests.
 
-func configure(dock_window: Window, management_window: Window, dialog_window: Window) -> void:
+func configure(dock_window: Window, management_window: Window, dialog_window: Window, showcase_window: Window = null) -> void:
 	dock = dock_window
 	management = management_window
 	dialog = dialog_window
+	showcase = showcase_window
 	dock.gui_embed_subwindows = false
 	dock.title = GameText.interface("window_mode.configure.dock_title")
 	management.title = GameText.interface("window_mode.configure.management_title")
@@ -47,7 +49,17 @@ func configure(dock_window: Window, management_window: Window, dialog_window: Wi
 	dock.transparent_bg = true
 	# The boot window starts tiny and unfocusable; restore input with the real UI.
 	dock.unfocusable = false
-	for window in [dock, management, dialog]:
+	var managed_windows: Array[Window] = [dock, management, dialog]
+	if showcase != null:
+		showcase.title = GameText.interface("window_mode.configure.showcase_title")
+		showcase.gui_embed_subwindows = true
+		showcase.transparent = true
+		showcase.transparent_bg = true
+		showcase.unresizable = true
+		showcase.always_on_top = true
+		showcase.unfocusable = true
+		managed_windows.append(showcase)
+	for window in managed_windows:
 		window.borderless = true
 		window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 		window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
@@ -127,6 +139,16 @@ func refresh(reset := false, target_screen := -1, resident_screen := -1) -> void
 	dialog_rect.position += (dialog_rect.size - compact_size) / 2
 	dialog_rect.size = compact_size
 	_update_window(dialog, dialog_rect, _usable(dialog_screen), dialog_plan.scale, reset, dialog_screen)
+	sync_showcase(dock_screen)
+
+
+func sync_showcase(dock_screen := -1) -> void:
+	if showcase == null or dock == null or management == null:
+		return
+	var resolved_dock := dock_screen if dock_screen >= 0 else _screen(dock)
+	var showcase_screen := management_screen if management.visible else resolved_dock
+	var showcase_plan := _plan(showcase_screen, showcase_screen == resolved_dock and dock_anchored and not compact and not concealed)
+	_update_window(showcase, showcase_plan.showcase, showcase_plan.management_bounds, showcase_plan.showcase_scale, true, showcase_screen, showcase_plan.showcase_canvas)
 
 func _update_window(window: Window, desired: Rect2i, bounds: Rect2i, scale: float, reset: bool, screen: int, canvas_size := Vector2i.ZERO) -> void:
 	var signature := [bounds, scale, screen, desired.size, canvas_size]
@@ -264,6 +286,8 @@ func _apply_conceal(enabled: bool) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	if enabled:
+		if showcase != null:
+			showcase.visible = false
 		if not DisplayServer.has_feature(DisplayServer.FEATURE_STATUS_INDICATOR) or _ensure_indicator() == null:
 			return
 		indicator.visible = true

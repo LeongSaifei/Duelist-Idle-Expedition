@@ -28,6 +28,10 @@ global uniform vec4 camp_phenomena;
 global uniform vec4 camp_celestial;
 // Surface & airborne crystalline hoarfrost intensity (0..1).
 global uniform float camp_frost;
+// Extended dynamic sky phenomena: x=afterglow(火烧云), y=halo(日/月晕), z=double_rainbow(双虹), w=aurora(寒夜极光).
+global uniform vec4 camp_phenomena_ext;
+// Fine microclimate: x=season_progress(0..1), y=heat_haze(酷暑/入道云), z=dust_haze(浮尘), w=rime_glaze(雾凇/冻雨).
+global uniform vec4 camp_microclimate;
 
 float camp_lightning_flash() {
 	if (camp_storm.z <= 0.0 || camp_lightning.x < 0.0) {
@@ -56,8 +60,18 @@ vec3 camp_ambient(vec3 color) {
 	ambient *= mix(vec3(1.0), vec3(0.75, 0.81, 0.89), camp_climate.y * (1.0 - 0.55 * camp_daylight.x));
 	ambient *= 1.0 - 0.14 * max(camp_storm.x, camp_storm.z);
 	ambient *= mix(vec3(1.0), vec3(1.10, 0.84, 0.73), camp_daylight.y);
-	if (camp_frost > 0.01) {
-		ambient = mix(ambient, ambient * vec3(0.95, 0.99, 1.06) + vec3(0.012, 0.018, 0.026) * (1.0 - camp_daylight.x * 0.55), clamp(camp_frost, 0.0, 1.0) * 0.40);
+	if (camp_phenomena_ext.x > 0.02) {
+		ambient = mix(ambient, ambient * vec3(1.14, 0.84, 0.72) + vec3(0.032, 0.012, 0.008), clamp(camp_phenomena_ext.x, 0.0, 1.0) * 0.36);
+	}
+	if (camp_phenomena_ext.w > 0.02 && camp_daylight.x > 0.35) {
+		ambient += vec3(0.010, 0.032, 0.026) * clamp(camp_phenomena_ext.w, 0.0, 1.0) * camp_daylight.x;
+	}
+	if (camp_microclimate.z > 0.02) {
+		ambient = mix(ambient, ambient * vec3(1.08, 0.96, 0.80) + vec3(0.028, 0.020, 0.008) * (1.0 - camp_daylight.x * 0.65), clamp(camp_microclimate.z, 0.0, 1.0) * 0.44);
+	}
+	float chill_glaze = max(clamp(camp_frost, 0.0, 1.0) * 0.40, clamp(camp_microclimate.w, 0.0, 1.0) * 0.48);
+	if (chill_glaze > 0.01) {
+		ambient = mix(ambient, ambient * vec3(0.94, 0.99, 1.07) + vec3(0.014, 0.020, 0.030) * (1.0 - camp_daylight.x * 0.55), chill_glaze);
 	}
 	float flash = camp_lightning_flash();
 	if (flash > 0.001) {
@@ -117,6 +131,8 @@ vec3 camp_surface_light(vec3 color, vec2 p, float t, float facing) {
 vec3 camp_decoration_weather(vec3 color, vec2 uv) {
 	color *= mix(vec3(1.0), vec3(0.72, 0.79, 0.82), camp_wetness);
 	float exposure = 1.0 - smoothstep(0.1, 0.85, uv.y);
+	float ice_coat = max(camp_microclimate.w, camp_frost * 0.65);
+	color = mix(color, vec3(0.84, 0.94, 0.99), exposure * ice_coat * 0.55);
 	return mix(color, vec3(0.88, 0.92, 0.92), exposure * camp_snow_depth.y);
 }
 

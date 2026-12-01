@@ -39,8 +39,21 @@ static func craft_inscription(model: RefCounted, kind: String) -> bool:
 	var entry := {"uid": uid, "kind": kind, "tier": 1, "owner": ""}
 	(block.inscriptions as Array).append(entry)
 	block.stats["inscriptions_forged"] = int(block.stats.get("inscriptions_forged", 0)) + 1
+	var cal_ctx := Data.Calendar.context_of(model)
+	var quench_mat := ""
+	if bool(cal_ctx.get("quench_weather", false)):
+		var cost_mats: Dictionary = cost.get("mats", {})
+		for mk in cost_mats:
+			if int(cost_mats[mk]) >= 1:
+				quench_mat = String(mk)
+				break
+	if not quench_mat.is_empty():
+		model._add_material(quench_mat, 1)
 	model._check_achievements()
-	model.notify_message(GameText.forge_ui("forge_operations.craft_inscription") % ForgeWorkshop.inscription_label(entry))
+	if not quench_mat.is_empty():
+		model.notify_message(GameText.forge_ui("forge_operations.craft_inscription_quench") % [ForgeWorkshop.inscription_label(entry), Data.material_name(quench_mat)])
+	else:
+		model.notify_message(GameText.forge_ui("forge_operations.craft_inscription") % ForgeWorkshop.inscription_label(entry))
 	model.notify_changed()
 	return true
 

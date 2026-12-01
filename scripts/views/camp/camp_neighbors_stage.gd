@@ -715,7 +715,7 @@ func _refresh_backdrop_art() -> void:
 func _sync_shader_uniforms() -> void:
 	if _backdrop_material == null:
 		return
-	_backdrop_material.set_shader_parameter("window_opening", Vector4(70, 45, 420, 165))
+	_backdrop_material.set_shader_parameter("window_opening", Vector4(0, 0, 560, 230))
 	_backdrop_material.set_shader_parameter("motion_enabled", float(motion_enabled))
 	_backdrop_material.set_shader_parameter("time_sec", elapsed if motion_enabled else 0.0)
 	_backdrop_material.set_shader_parameter("focus_uv", _focus_uv)
@@ -1068,10 +1068,7 @@ func _draw_veranda_occasion_decor(ov: Control) -> void:
 						var ang := TAU * float(ray) / 10.0
 						ov.draw_rect(Rect2(roundf(cx + cos(ang) * rad), roundf(cy + sin(ang) * rad), 3.0, 3.0), Color(fc.r, fc.g, fc.b, fade))
 		"mid_autumn":
-			# Luminous golden moon halo in garden sky + hanging gold palace lanterns with crimson tassels + osmanthus petals
-			var mp := Vector2(size.x * 0.56, size.y * 0.28)
-			ov.draw_circle(mp, 42.0, Color(1.0, 0.88, 0.48, 0.14 + 0.20 * dark))
-			ov.draw_circle(mp, 14.0, Color(1.0, 0.96, 0.78, 0.65 + 0.30 * dark))
+			# Hanging gold palace lanterns with crimson tassels + drifting osmanthus petals (true moon renders via interior_window sky)
 			for li in range(5):
 				var lx := lerpf(x0 + 36.0, x1 - 36.0, float(li) / 4.0)
 				ov.draw_circle(Vector2(lx + 5.0, eave_y + 14.0), 15.0, Color(1.0, 0.82, 0.40, 0.18 + 0.28 * dark))
@@ -1141,16 +1138,11 @@ func _draw_veranda_occasion_decor(ov: Control) -> void:
 				var ey := lerpf(size.y * 0.48, eave_y + 14.0, cyc)
 				ov.draw_rect(Rect2(roundf(ex), roundf(ey), 3.0, 3.0), Color(1.0, 0.74, 0.28, (1.0 - cyc) * 0.88))
 		"starlight_watch":
-			# Twinkling starlight & shooting star visible through the garden window + blue star lanterns!
+			# Hanging blue star lanterns along the veranda beam (live stars & meteors render behind the eaves via interior_window)
 			for li in range(5):
 				var lx := lerpf(x0 + 34.0, x1 - 34.0, float(li) / 4.0)
 				ov.draw_circle(Vector2(lx + 4.0, eave_y + 14.0), 14.0, Color(0.56, 0.84, 1.0, 0.20 + 0.26 * dark))
 				ov.draw_rect(Rect2(lx, eave_y + 6.0, 8.0, 10.0), Color("88ccff"))
-			for si in range(16):
-				var sx := lerpf(x0 + 24.0, x1 - 24.0, fposmod(float(si) * 0.29, 1.0))
-				var sy := lerpf(eave_y + 18.0, size.y * 0.38, fposmod(float(si) * 0.37, 1.0))
-				var twk := 0.5 + 0.5 * sin(t * 2.6 + float(si) * 1.9)
-				ov.draw_rect(Rect2(roundf(sx), roundf(sy), 2.5, 2.5), Color(0.92, 0.97, 1.0, twk * (0.55 + 0.40 * dark)))
 
 
 func _has_bubble_for(npc_id: String) -> bool:
