@@ -420,5 +420,8 @@
 	"expedition_artifacts.seal_locked": "锁",
 	"expedition_artifacts.seal_next": "进",
 	"expedition_artifacts.seal_retry": "再",
-	"expedition_artifacts.seal_redeploy": "整"
+	"expedition_artifacts.seal_redeploy": "整",
+	"expedition_vfx_depth.seal_guard": "挡",
+	"expedition_vfx_depth.seal_parry": "反",
+	"expedition_vfx_depth.seal_shell": "御"
 }

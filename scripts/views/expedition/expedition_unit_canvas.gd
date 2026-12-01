@@ -280,6 +280,12 @@ static func _place(host: Control, sprite: AnimatedSprite2D, unit: Dictionary, ce
 	sprite.z_index=0
 	if float(unit.get("hp",1.0))>0.0 and host._was_dead.has(id):
 		host._was_dead.erase(id);host._fade.erase(id);host._combo.erase(id);host._attack_hold.erase(id)
+		host._impact_polish.erase_unit(id)
+		host._vfx_depth.erase_unit(id)
+		if sprite.material is ShaderMaterial:
+			sprite.material.set_shader_parameter("dissolve", 0.0)
+			sprite.material.set_shader_parameter("low_hp_pulse", 0.0)
+			sprite.material.set_shader_parameter("status_tint", Color(0.0, 0.0, 0.0, 0.0))
 		if sprite.has_meta("corpse_hold"): sprite.remove_meta("corpse_hold")
 		if sprite.has_meta("sparse_fall_dir"): sprite.remove_meta("sparse_fall_dir")
 
@@ -551,7 +557,8 @@ static func _unit_center(host: Control, unit: Dictionary, cell: Vector2) -> Vect
 
 
 static func _draw_unit_shadows(host: Control, cell: Vector2) -> void:
-	var origin =host._board_rect().position
+	var origin: Vector2 = host._board_rect().position
+	var world_xform: Transform2D = host.world_draw_transform()
 	for unit in host.snapshot.get("units",[]):
 		if not unit is Dictionary:continue
 		var id =_unit_key(host, unit)
@@ -560,8 +567,7 @@ static func _draw_unit_shadows(host: Control, cell: Vector2) -> void:
 			continue
 		if float(unit.get("hp",1.0))<=0.0:opacity*=.45
 		var sprite: AnimatedSprite2D = host._sprites.get(id)
-		var foot =sprite.position if sprite!=null else origin+(unit.get("position",Vector2.ZERO) as Vector2)*cell
-		foot += host._shake_offset
+		var foot: Vector2 = sprite.position if sprite!=null else origin+(unit.get("position",Vector2.ZERO) as Vector2)*cell
 		var radius :=cell.x*.24
 		var contact :=1.0
 		if sprite != null:
@@ -577,19 +583,20 @@ static func _draw_unit_shadows(host: Control, cell: Vector2) -> void:
 				var cast :=clampf(.31/sqrt(host._light_elevation),.24,.50)
 				var projection :=Transform2D(Vector2.RIGHT,Vector2(-cast,-cast*.51),foot)
 				var pose :=Transform2D(sprite.rotation,sprite.scale,0.,Vector2.ZERO)
-				host.draw_set_transform_matrix(projection*pose)
+				host.draw_set_transform_matrix(world_xform * projection * pose)
 				var extent :=frame.get_size()
 				var facing :=Vector2(-1 if sprite.flip_h else 1,1)
 				var frame_rect :=Rect2(sprite.offset-extent*.5,extent*facing)
 				host.draw_texture_rect(frame,frame_rect,false,Color(.085,.10,.13,minf(.31,host._actor_key.length()*.87)*opacity))
 		# The soft outer shadow responds to nearby light, while the contact stays planted.
-		var shade_shift: Vector2 = host._combat_light.shadow_shift((foot - host._shake_offset - origin) / cell) * cell
+		var shade_shift: Vector2 = host._combat_light.shadow_shift((foot - origin) / cell) * cell
 		for i in 3:
 			var spread :=1.-float(i)*.26
-			host.draw_set_transform(foot + Vector2(radius*.10,cell.y*.022) + (shade_shift if i == 0 else Vector2.ZERO),0.,Vector2(radius*spread,maxf(1.,radius*.29)*spread))
+			var local := Transform2D(0.0, Vector2(radius*spread, maxf(1., radius*.29)*spread), 0.0, foot + Vector2(radius*.10, cell.y*.022) + (shade_shift if i == 0 else Vector2.ZERO))
+			host.draw_set_transform_matrix(world_xform * local)
 			host.draw_circle(Vector2.ZERO,1.,Color(.09,.105,.12,(.065+i*.090)*opacity*contact))
 
-	host.draw_set_transform_matrix(Transform2D.IDENTITY)
+	host.draw_set_transform_matrix(world_xform)
 
 
 static func _draw_unit_focus(host: Control, cell: Vector2) -> void:

@@ -148,6 +148,9 @@ def _runtime_gates(base: list[str], engine: str, full: bool, output: Path) -> li
     extended = (
         ("test_combat_camera_tracking", "battle_art/test_combat_camera_tracking", r"COMBAT_CAMERA_TRACKING_RESULT failures=0$"),
         ("test_battle_effects", "battle_art/test_battle_effects", r"BATTLE_EFFECTS_RESULT failures=0$"),
+        ("test_actor_animation_v2", "battle_art/test_actor_animation_v2", f"ANIMATION_V2_RESULT: {CHECKS}$"),
+        ("test_impact_vfx_polish", "battle_art/test_impact_vfx_polish", f"IMPACT_VFX_POLISH_RESULT: {CHECKS}$"),
+        ("test_combat_vfx_3_0", "battle_art/test_combat_vfx_3_0", f"COMBAT_VFX_3_0_RESULT: {CHECKS}$"),
         ("test_projectile_art", "battle_art/test_projectile_art", r"PROJECTILE_ART_RESULT .* failures=0$"),
         ("test_battle_locomotion", "battle_art/test_battle_locomotion", f"RESULT: {CHECKS}$"),
         ("test_board_island", "battle_art/test_board_island", f"RESULT: {CHECKS}$"),

@@ -71,7 +71,7 @@ func clear() -> void:
 	_combo_timer = 0.0
 
 
-func on_motion_disabled() -> void:
+func on_motion_disabled(_host: Control = null) -> void:
 	impact_bursts.clear()
 	debris.clear()
 	shockwaves.clear()
@@ -458,10 +458,13 @@ func draw_ground_scars(host: Control, cell: Vector2) -> void:
 func draw_midground_accents(host: Control, cell: Vector2) -> void:
 	if not host._motion_enabled:
 		return
+	var world_xform: Transform2D = host.world_draw_transform()
 	var dim := current_backdrop_dim()
 	if dim > 0.01:
+		host.draw_set_transform_matrix(Transform2D.IDENTITY)
 		host.draw_rect(Rect2(Vector2.ZERO, host.size), Color("#17110e", dim))
 	if shockwaves.is_empty():
+		host.draw_set_transform_matrix(world_xform)
 		return
 	var origin: Vector2 = host._board_rect().position
 	for wave: Dictionary in shockwaves:
@@ -471,16 +474,16 @@ func draw_midground_accents(host: Control, cell: Vector2) -> void:
 		var fade := 1.0 - smoothstep(0.25, 1.0, t)
 		if fade <= 0.01:
 			continue
-		var center: Vector2 = origin + (wave.get("world", Vector2.ZERO) as Vector2) * cell + host._shake_offset
+		var center: Vector2 = origin + (wave.get("world", Vector2.ZERO) as Vector2) * cell
 		var rad := float(wave.get("max_radius", 0.95)) * cell.x * (0.18 + 0.82 * ease_t)
 		var col: Color = wave.get("color", Color("#f0d494"))
 		var finisher := bool(wave.get("finisher", false))
-		host.draw_set_transform(center, 0.0, Vector2(1.0, 0.40))
+		host.draw_set_transform_matrix(world_xform * Transform2D(0.0, Vector2(1.0, 0.40), 0.0, center))
 		host.draw_arc(Vector2.ZERO, rad, 0.0, TAU, 24, Color("#241b14", fade * 0.65), 4.2 if finisher else 3.2, true)
 		host.draw_arc(Vector2.ZERO, rad, 0.0, TAU, 24, Color(col, fade * 0.88), 2.2 if finisher else 1.5, true)
 		if finisher and t < 0.65:
 			host.draw_arc(Vector2.ZERO, rad * 0.72, 0.0, TAU, 20, Color("#fff5dc", fade * 0.72), 1.3, true)
-	host.draw_set_transform_matrix(Transform2D.IDENTITY)
+	host.draw_set_transform_matrix(world_xform)
 
 
 ## Draws 3-beat pixel impact starbursts, bouncing debris, and 1-frame kill-slash gleam on CombatOverlay (board-local coords).
