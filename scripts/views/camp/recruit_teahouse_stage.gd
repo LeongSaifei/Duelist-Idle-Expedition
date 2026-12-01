@@ -196,19 +196,40 @@ func present_candidates(snapshot: Dictionary, current_selected: String) -> void:
 	_entry_map.clear()
 	var lobby: Array = snapshot.get("lobby", [])
 	var members: Dictionary = snapshot.get("members", {})
+	var mat_income := {}
+	for mrow in snapshot.get("material_rows", []):
+		mat_income[String(mrow.get("id", ""))] = int(mrow.get("income", 0))
+	var owned_jobs := {}
+	for mid in members:
+		var md: Dictionary = members[mid]
+		if bool(md.get("owned", false)):
+			var o_arch := String(md.get("hero", {}).get("archetype", ""))
+			if not o_arch.is_empty():
+				owned_jobs[o_arch] = true
 	for row in lobby:
 		var cid := String(row.get("id", ""))
 		if cid.is_empty():
 			continue
 		var hero: Dictionary = row.get("hero", {})
 		var member_data: Dictionary = members.get(cid, {})
+		var mat_id := String(member_data.get("material", "wood"))
+		var arch := String(hero.get("archetype", cid))
+		var talent: Dictionary = member_data.get("talent", {})
+		var t_sum := 0.0
+		for tv in talent.values():
+			if tv is float or tv is int:
+				t_sum += float(tv) - 1.0
 		var entry := {
 			"id": cid,
 			"name": String(hero.get("name", "?")),
 			"job": String(hero.get("job", "")),
+			"archetype": arch,
 			"visual_id": String(hero.get("visual_id", "")),
-			"material": String(member_data.get("material", "wood")),
+			"material": mat_id,
 			"material_name": String(member_data.get("material_name", GameText.camp_ui("camp_recruit_dossier.present_candidate.mat_name"))),
+			"is_new_mat": mat_id != "wood" and int(mat_income.get(mat_id, 0)) <= 0,
+			"is_new_job": not arch.is_empty() and not owned_jobs.has(arch),
+			"good_talent": t_sum >= 0.05,
 		}
 		candidates.append(entry)
 		_entry_map[cid] = entry
@@ -221,6 +242,47 @@ func present_candidates(snapshot: Dictionary, current_selected: String) -> void:
 	_update_focus_uv()
 	_sync_shader_uniforms()
 	_redraw_all()
+
+
+var filter_mode := "all"
+
+
+func set_filter_mode(mode: String) -> void:
+	var next := mode if mode in ["all", "new_mat", "new_job"] else "all"
+	if next == filter_mode:
+		return
+	filter_mode = next
+	_sync_actor_lighting()
+	_redraw_all()
+
+
+func matches_filter(entry: Dictionary) -> bool:
+	if filter_mode == "new_mat":
+		return bool(entry.get("is_new_mat", false))
+	if filter_mode == "new_job":
+		return bool(entry.get("is_new_job", false))
+	return true
+
+
+func filtered_candidates() -> Array:
+	if filter_mode == "all":
+		return candidates
+	var out: Array = []
+	for entry in candidates:
+		if matches_filter(entry):
+			out.append(entry)
+	return out
+
+
+func filter_counts() -> Dictionary:
+	var nm := 0
+	var nj := 0
+	for entry in candidates:
+		if bool(entry.get("is_new_mat", false)):
+			nm += 1
+		if bool(entry.get("is_new_job", false)):
+			nj += 1
+	return {"all": candidates.size(), "new_mat": nm, "new_job": nj}
 
 
 func candidate_hit_rect(hero_id: String) -> Rect2:
@@ -326,6 +388,8 @@ func _sync_actor_lighting() -> void:
 		var is_sel := not cid.is_empty() and cid == selected_id
 		var is_hov := not cid.is_empty() and cid == hovered_id
 		var is_back := bool(_is_back_map.get(cid, false))
+		var matched := cid.is_empty() or not _entry_map.has(cid) or matches_filter(_entry_map[cid])
+		node.modulate.a = 1.0 if (matched or is_sel) else 0.34
 		mat.set_shader_parameter("selected_boost", _seal_pulse if is_sel else 0.0)
 		mat.set_shader_parameter("hover_boost", 1.0 if is_hov else 0.0)
 		mat.set_shader_parameter("depth_dim", 0.55 if is_back else 0.0)
@@ -788,6 +852,8 @@ func _draw_foreground_overlay() -> void:
 				continue
 			var is_sel := cid == selected_id
 			var is_hov := cid == hovered_id
+			var matched := matches_filter(entry)
+			var dim_a := 1.0 if (matched or is_sel) else 0.36
 			var label_text := String(entry.name)
 			var tw := Typography.text_width(name_font, label_text, 13)
 			var icon_sz := 14.0
@@ -800,7 +866,7 @@ func _draw_foreground_overlay() -> void:
 
 			# Whisper-soft feathered elliptical washi/night mist directly behind text to calm woven tatami noise (zero hard border/box)
 			var mist_rgb := Color("1a1512") if is_night else Color("f8f2e2")
-			var mist_boost := 1.18 if (is_sel or is_hov) else 1.0
+			var mist_boost := (1.18 if (is_sel or is_hov) else 1.0) * dim_a
 			_draw_ellipse(ov, center, total_w * 0.5 + 11.0, 11.5, Color(mist_rgb.r, mist_rgb.g, mist_rgb.b, 0.24 * mist_boost), 24)
 			_draw_ellipse(ov, center, total_w * 0.5 + 6.0, 9.0, Color(mist_rgb.r, mist_rgb.g, mist_rgb.b, 0.44 * mist_boost), 24)
 			_draw_ellipse(ov, center, total_w * 0.5 + 2.0, 6.8, Color(mist_rgb.r, mist_rgb.g, mist_rgb.b, 0.56 * mist_boost), 24)
@@ -808,26 +874,39 @@ func _draw_foreground_overlay() -> void:
 			# Crisp 14x14 material pixel icon
 			var mat_tex := UIIcons.texture_at(String(entry.material), 14, icon_surface)
 			if mat_tex != null:
-				ov.draw_texture_rect(mat_tex, Rect2(x0, y0 + 2.0, icon_sz, icon_sz), false)
+				ov.draw_texture_rect(mat_tex, Rect2(x0, y0 + 2.0, icon_sz, icon_sz), false, Color(1.0, 1.0, 1.0, dim_a))
 
 			var text_pos := Vector2(x0 + icon_sz + gap, y0 + 13.5)
 			var text_col: Color
 			var halo_col: Color
 			if is_night:
 				text_col = Color("ffe08c") if is_sel else (Color("fff8e6") if is_hov else Color("f5ebd6"))
-				halo_col = Color(0.04, 0.02, 0.01, 0.88)
+				halo_col = Color(0.04, 0.02, 0.01, 0.88 * dim_a)
 			else:
 				text_col = Color("962413") if is_sel else (Color("170e07") if is_hov else Color("23160c"))
-				halo_col = Color(0.99, 0.96, 0.88, 0.86)
+				halo_col = Color(0.99, 0.96, 0.88, 0.86 * dim_a)
+			text_col.a *= dim_a
 
 			# Crisp 4-direction subtle contrast halo so every stroke pops sharply against the tatami
 			for off in [Vector2(0.0, 1.0), Vector2(0.0, -1.0), Vector2(1.0, 0.0), Vector2(-1.0, 0.0)]:
 				Typography.draw_text(ov, name_font, text_pos + off, label_text, 13, halo_col)
 			Typography.draw_text(ov, name_font, text_pos, label_text, 13, text_col)
 
+			# Miniature vermilion hanko seal ("新") beside candidates unlocking an unproduced material!
+			if bool(entry.get("is_new_mat", false)):
+				var sx_n := floorf(x0 + total_w + 4.0)
+				var sy_n := floorf(y0 + 2.0)
+				ov.draw_rect(Rect2(sx_n, sy_n, 13.0, 13.0), Color(0.68, 0.22, 0.16, 0.92 * dim_a))
+				ov.draw_rect(Rect2(sx_n + 1.0, sy_n + 1.0, 11.0, 1.0), Color(0.98, 0.86, 0.62, 0.45 * dim_a))
+				var stamp_font: Font = Typography.CAPTION if Typography.CAPTION != null else name_font
+				Typography.draw_text(ov, stamp_font, Vector2(sx_n + 2.0, sy_n + 10.5), GameText.camp_ui("recruit_teahouse.badge.new_short"), 9, Color(0.99, 0.95, 0.86, dim_a))
+
 			if is_sel:
 				var line_col := Color("f5be6b", 0.92) if is_night else Color("a83220", 0.90)
 				ov.draw_rect(Rect2(x0 + icon_sz + gap, y0 + 16.5, tw, 1.5), line_col)
+			elif bool(entry.get("good_talent", false)):
+				var gold_line := Color("e6c26e", 0.72 * dim_a) if is_night else Color("b5822c", 0.68 * dim_a)
+				ov.draw_rect(Rect2(x0 + icon_sz + gap, y0 + 16.5, tw, 1.2), gold_line)
 
 	# 3. Recruitment Celebration Vermilion Seal Stamp & Golden Sparkles
 	for pt in _particles:

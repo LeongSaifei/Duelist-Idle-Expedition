@@ -51,6 +51,9 @@ const WING_SLOTS := [
 ]
 
 var current_wing := 0
+var _hovered_wing_tab := -1
+var _tea_remaining := CampNpcs.TEA_SPIRIT_MAX
+var _tea_max := CampNpcs.TEA_SPIRIT_MAX
 var _hovered_shoji := "" # "" | "left" | "right"
 var _preview_shoji_side := ""
 var _left_ajar := 0.0
@@ -248,6 +251,8 @@ func set_environment(new_daylight: Vector3, new_season: int, new_level: int, new
 
 func present_neighbors(camp_npcs_data: Dictionary, active_id := "") -> void:
 	_npcs_by_id = camp_npcs_data.get("by_id", {}).duplicate(true)
+	_tea_remaining = maxi(0, int(camp_npcs_data.get("tea_spirit_remaining", CampNpcs.TEA_SPIRIT_MAX)))
+	_tea_max = maxi(1, int(camp_npcs_data.get("tea_spirit_max", CampNpcs.TEA_SPIRIT_MAX)))
 	if not active_id.is_empty():
 		selected_id = active_id
 		var tw := wing_of(active_id)
@@ -300,10 +305,11 @@ func set_drawer_transition(t: float, width: float, open: bool) -> void:
 
 
 func clear_hover_state() -> void:
-	if not hovered_id.is_empty() or not hovered_prop.is_empty() or not _hovered_shoji.is_empty():
+	if not hovered_id.is_empty() or not hovered_prop.is_empty() or not _hovered_shoji.is_empty() or _hovered_wing_tab >= 0:
 		hovered_id = ""
 		hovered_prop = ""
 		_hovered_shoji = ""
+		_hovered_wing_tab = -1
 		mouse_default_cursor_shape = Control.CURSOR_ARROW
 		_queue_redraw_all()
 
@@ -555,6 +561,43 @@ func _shoji_rect(side: String) -> Rect2:
 	return Rect2(size.x - w, y0, w, h)
 
 
+func wing_pending_kind(wing_idx: int) -> String:
+	var best := ""
+	for id in wing_npc_ids(wing_idx):
+		var info: Dictionary = _npcs_by_id.get(id, {})
+		if not bool(info.get("unlocked", CampNpcs.is_unlocked(id, camp_level))):
+			continue
+		if bool(info.get("is_birthday_today", false)) and not bool(info.get("birthday_done_today", false)):
+			return "birthday"
+		if bool(info.get("story_available", false)) or bool(info.get("keepsake_claimable", false)) or bool(info.get("spouse_gift_ready", false)):
+			best = "story"
+		elif best.is_empty() and (bool(info.get("wish_pending", false)) or bool(info.get("favor_pending", false))):
+			best = "wish"
+	return best
+
+
+func wing_tab_rect(wing_idx: int) -> Rect2:
+	if wing_idx < 0 or wing_idx >= WINGS.size() or size.x < 200.0:
+		return Rect2()
+	var tab_w := 78.0
+	var tab_h := 26.0
+	var gap := 6.0
+	var top_y := 13.0 + maxf(0.0, -offset_top)
+	var total_tabs_w := tab_w * float(WINGS.size()) + gap * float(WINGS.size() - 1)
+	var tea_block_w := 68.0 + float(_tea_max) * 11.0
+	var span_left := 106.0
+	var span_right := maxf(span_left + total_tabs_w + 40.0, size.x - 344.0)
+	var start_x := floorf(clampf((span_left + span_right - (total_tabs_w + 16.0 + tea_block_w)) * 0.5, span_left, maxf(span_left, span_right - total_tabs_w - 8.0)))
+	return Rect2(start_x + float(wing_idx) * (tab_w + gap), top_y, tab_w, tab_h)
+
+
+func _hit_test_wing_tab(pos: Vector2) -> int:
+	for wi in range(WINGS.size()):
+		if wing_tab_rect(wi).has_point(pos):
+			return wi
+	return -1
+
+
 func _hit_test_shoji(pos: Vector2) -> String:
 	if can_slide_left() and _shoji_rect("left").has_point(pos):
 		return "left"
@@ -568,14 +611,18 @@ func _gui_input(event: InputEvent) -> void:
 		if not _preview_shoji_side.is_empty():
 			return
 		var pos: Vector2 = event.position
-		var hit_npc := _hit_test_neighbor(pos)
-		var hit_shoji := "" if not hit_npc.is_empty() else _hit_test_shoji(pos)
-		var hit_prop := "" if (not hit_npc.is_empty() or not hit_shoji.is_empty()) else _hit_test_prop(pos)
-		if hit_shoji != _hovered_shoji or hit_npc != hovered_id or hit_prop != hovered_prop:
+		var hit_tab := _hit_test_wing_tab(pos)
+		var hit_npc := "" if hit_tab >= 0 else _hit_test_neighbor(pos)
+		var hit_shoji := "" if (hit_tab >= 0 or not hit_npc.is_empty()) else _hit_test_shoji(pos)
+		var hit_prop := "" if (hit_tab >= 0 or not hit_npc.is_empty() or not hit_shoji.is_empty()) else _hit_test_prop(pos)
+		if hit_tab != _hovered_wing_tab or hit_shoji != _hovered_shoji or hit_npc != hovered_id or hit_prop != hovered_prop:
+			_hovered_wing_tab = hit_tab
 			_hovered_shoji = hit_shoji
 			hovered_id = hit_npc
 			hovered_prop = hit_prop
-			if not hit_shoji.is_empty():
+			if hit_tab >= 0:
+				mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+			elif not hit_shoji.is_empty():
 				mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 				if not motion_enabled:
 					_left_ajar = 1.0 if hit_shoji == "left" else 0.0
@@ -602,6 +649,11 @@ func _gui_input(event: InputEvent) -> void:
 			return
 		if mb.button_index == MOUSE_BUTTON_LEFT:
 			var pos: Vector2 = mb.position
+			var hit_tab := _hit_test_wing_tab(pos)
+			if hit_tab >= 0:
+				set_wing(hit_tab, true)
+				accept_event()
+				return
 			var hit_npc := _hit_test_neighbor(pos)
 			if not hit_npc.is_empty():
 				var info: Dictionary = _npcs_by_id.get(hit_npc, CampNpcs.npc_of(hit_npc))
@@ -820,31 +872,29 @@ func _draw_front_overlay() -> void:
 		var bob := sin(elapsed * 3.0 + float(id.hash() % 10)) * 2.5 if motion_enabled else 0.0
 		var head_y := foot.y - (52.0 if id.begins_with("pet_") else 74.0)
 
-		# Daily Wish & Favor whispers ONLY when the Lacquer Tea Table is closed (zero red unmet dots or yellow + clutter!)
+		# Daily Wish, Story, Birthday, Keepsake & Favor whispers ONLY when the Lacquer Tea Table is closed (prioritize scarce personal beats over blanket festival dots!)
 		if not drawer_open and not _has_bubble_for(id):
-			var occ_now := CampNpcs.active_festival_id(env_context)
 			if bool(info.get("is_birthday_today", false)) and not bool(info.get("birthday_done_today", false)):
 				var mx := roundf(foot.x + 14.0)
 				var my := roundf(head_y - 4.0 + bob * 0.6)
 				ov.draw_circle(Vector2(mx, my), 4.5, Color("f58fa4", 0.94))
 				ov.draw_circle(Vector2(mx, my), 1.8, Color("fae294"))
-			elif bool(info.get("is_spouse", false)):
-				var sx := roundf(foot.x + 14.0)
-				var sy := roundf(head_y - 4.0 + bob * 0.5)
-				ov.draw_circle(Vector2(sx - 2.0, sy), 2.6, Color("c9382e", 0.94))
-				ov.draw_circle(Vector2(sx + 2.0, sy), 2.6, Color("c9382e", 0.94))
-				ov.draw_circle(Vector2(sx, sy), 1.5, Color("fae294"))
-			elif not occ_now.is_empty() and not bool(info.get("festival_done_today", false)):
-				var lx := roundf(foot.x + 14.0)
-				var ly := roundf(head_y - 4.0 + bob * 0.6)
-				ov.draw_circle(Vector2(lx, ly), 5.0, Color("f5ba58", 0.25))
-				ov.draw_rect(Rect2(lx - 2.5, ly - 3.5, 5.0, 7.0), Color("d94e34", 0.94))
-				ov.draw_rect(Rect2(lx - 1.0, ly - 1.5, 2.0, 3.0), Color("fff0b8"))
 			elif bool(info.get("story_available", false)):
 				var rx := roundf(foot.x + 14.0)
 				var ry := roundf(head_y - 4.0 + bob * 0.5)
-				ov.draw_rect(Rect2(rx - 3.0, ry - 2.5, 6.0, 5.0), Color("e8c468", 0.92))
+				ov.draw_rect(Rect2(rx - 3.5, ry - 2.5, 7.0, 5.0), Color("e8c468", 0.94))
 				ov.draw_rect(Rect2(rx - 1.0, ry - 1.0, 2.0, 2.0), Color("b83c2c"))
+			elif bool(info.get("keepsake_claimable", false)):
+				var kx := roundf(foot.x + 14.0)
+				var ky := roundf(head_y - 4.0 + bob * 0.5)
+				ov.draw_rect(Rect2(kx - 3.5, ky - 3.0, 7.0, 6.0), Color("d9ad52", 0.94))
+				ov.draw_rect(Rect2(kx - 1.5, ky - 1.0, 3.0, 2.0), Color("fff4d4"))
+			elif bool(info.get("spouse_gift_ready", false)):
+				var sgx := roundf(foot.x + 14.0)
+				var sgy := roundf(head_y - 4.0 + bob * 0.5)
+				ov.draw_circle(Vector2(sgx - 2.0, sgy), 2.8, Color("d44034", 0.94))
+				ov.draw_circle(Vector2(sgx + 2.0, sgy), 2.8, Color("d44034", 0.94))
+				ov.draw_circle(Vector2(sgx, sgy), 1.6, Color("fae294"))
 			elif bool(info.get("wish_pending", false)):
 				var bw := 22.0
 				var bh := 20.0
@@ -866,6 +916,12 @@ func _draw_front_overlay() -> void:
 				ov.draw_rect(Rect2(fx + 2.0, fy, 14.0, 2.0), Color("4a6480", 0.82))
 				if font != null:
 					Typography.draw_text(ov, font, Vector2(fx + 4.0, fy + 13.0), GameText.npc_interactions("camp_neighbors_stage.draw_front_overlay"), 10, Color("3c526b"))
+			elif bool(info.get("is_spouse", false)):
+				var sx := roundf(foot.x + 14.0)
+				var sy := roundf(head_y - 4.0 + bob * 0.5)
+				ov.draw_circle(Vector2(sx - 2.0, sy), 2.4, Color("c9382e", 0.90))
+				ov.draw_circle(Vector2(sx + 2.0, sy), 2.4, Color("c9382e", 0.90))
+				ov.draw_circle(Vector2(sx, sy), 1.3, Color("fae294"))
 
 		# Restrained dark-walnut name footplate ONLY on hover or selection
 		if (id == hovered_id or id == selected_id) and font != null:
@@ -943,20 +999,34 @@ func _draw_front_overlay() -> void:
 			Typography.draw_text(ov, font, Vector2(ppos.x - tw * 0.5 + 1.0, ppos.y + 1.0), txt, 12, Color(0.10, 0.06, 0.03, 0.72 * alpha))
 			Typography.draw_text(ov, font, Vector2(ppos.x - tw * 0.5, ppos.y), txt, 12, Color(col.r, col.g, col.b, alpha))
 
-	# 5. Physical Sliding Shoji Door Hover Ajar Reveal + Vertical Edo Room Slip (ZERO resting UI buttons or arrows!)
+	# 5. Physical Sliding Shoji Door Hover Ajar Reveal + Gentle Pull-Handle Glow when adjacent wings have pending beats!
+	if _shoji_trans_phase == 0 and not drawer_open:
+		var pulse_sh := 0.72 + 0.28 * sin(elapsed * 2.6) if motion_enabled else 0.86
+		var left_pending := false
+		for lw in range(0, current_wing):
+			if not wing_pending_kind(lw).is_empty():
+				left_pending = true
+				break
+		if can_slide_left() and left_pending and _left_ajar < 0.15:
+			var lsr := _shoji_rect("left")
+			var lhp := Vector2(lsr.end.x - 16.0, lsr.get_center().y + 16.0)
+			ov.draw_circle(lhp, 14.0, Color(0.98, 0.82, 0.44, 0.22 * pulse_sh))
+			ov.draw_circle(lhp, 4.0, Color(0.98, 0.86, 0.54, 0.55 * pulse_sh))
+		var right_pending := false
+		for rw in range(current_wing + 1, WINGS.size()):
+			if not wing_pending_kind(rw).is_empty():
+				right_pending = true
+				break
+		if can_slide_right() and right_pending and _right_ajar < 0.15:
+			var rsr := _shoji_rect("right")
+			var rhp := Vector2(rsr.position.x + 16.0, rsr.get_center().y + 16.0)
+			ov.draw_circle(rhp, 14.0, Color(0.98, 0.82, 0.44, 0.22 * pulse_sh))
+			ov.draw_circle(rhp, 4.0, Color(0.98, 0.86, 0.54, 0.55 * pulse_sh))
 	_draw_shoji_door_hover(ov, font, "left", _left_ajar)
 	_draw_shoji_door_hover(ov, font, "right", _right_ajar)
 
-	# 6. Whisper-quiet 3-stone spatial position dots centered on upper roof beam (no text, no button chrome!)
-	var dot_y := 24.0 + maxf(0.0, -offset_top)
-	var dot_cx := floorf(size.x * 0.5 - 32.0)
-	for wi in range(WINGS.size()):
-		var dx := dot_cx + float(wi - 1) * 14.0
-		var active := wi == current_wing
-		if active:
-			ov.draw_circle(Vector2(dx, dot_y), 3.0, Color("e6c880", 0.90))
-		else:
-			ov.draw_circle(Vector2(dx, dot_y), 2.1, Color("d4c2a3", 0.32))
+	# 6. Dark-Walnut 3-Wing Navigation Slips + Cross-Wing Pending Gems + Celadon Tea Spirit Beads on upper roof beam
+	_draw_top_beam_nav_and_tea(ov, font)
 
 	# 7. Silky physical Kumiko Shoji slide-shut / slide-open room transition!
 	if _shoji_trans_phase > 0 and _shoji_trans_t > 0.01:
@@ -1019,6 +1089,64 @@ func _draw_shoji_door_hover(ov: Control, font: Font, side: String, ajar: float) 
 			var ch := lbl.substr(ci, 1)
 			var cw := Typography.text_width(font, ch, 12)
 			Typography.draw_text(ov, font, Vector2(floorf(sx + (slip_w - cw) * 0.5), sy + 20.0 + float(ci) * 16.0), ch, 12, Color(0.20, 0.16, 0.12, a))
+
+
+func _draw_top_beam_nav_and_tea(ov: Control, font: Font) -> void:
+	if font == null or size.x < 360.0:
+		return
+	var last_r := Rect2()
+	for wi in range(WINGS.size()):
+		var tr := wing_tab_rect(wi)
+		if tr.size.x <= 2.0:
+			continue
+		last_r = tr
+		var active := wi == current_wing
+		var hov := wi == _hovered_wing_tab
+		var bg := Color("4b3220f0") if active else (Color("3f2a1ce6") if hov else Color("281a11cc"))
+		ov.draw_rect(Rect2(tr.position + Vector2(0.0, 2.0), tr.size), Color(0.05, 0.03, 0.02, 0.30))
+		ov.draw_rect(Rect2(tr.position.x + 2.0, tr.position.y, tr.size.x - 4.0, tr.size.y), bg)
+		ov.draw_rect(Rect2(tr.position.x, tr.position.y + 2.0, tr.size.x, tr.size.y - 4.0), bg)
+		if active:
+			ov.draw_rect(Rect2(tr.position.x + 2.0, tr.position.y, tr.size.x - 4.0, 1.5), Color(0.95, 0.82, 0.54, 0.55))
+			ov.draw_rect(Rect2(tr.position.x + 4.0, tr.end.y - 2.0, tr.size.x - 8.0, 2.0), Color("e6c880", 0.92))
+		elif hov:
+			ov.draw_rect(Rect2(tr.position.x + 3.0, tr.position.y, tr.size.x - 6.0, 1.0), Color(0.90, 0.78, 0.54, 0.34))
+		var lbl := String(WINGS[wi].label)
+		var tw := Typography.text_width(font, lbl, 11)
+		var txt_col := IVORY if active else (Color("efe1c4") if hov else Color("ccb898", 0.82))
+		Typography.draw_text(ov, font, Vector2(floorf(tr.position.x + (tr.size.x - tw) * 0.5), floorf(tr.position.y + 17.0)), lbl, 11, txt_col)
+		var pending := wing_pending_kind(wi)
+		if not pending.is_empty():
+			var gx := floorf(tr.end.x - 7.0)
+			var gy := floorf(tr.position.y + 6.0)
+			var gcol := Color("f58fa4") if pending == "birthday" else (Color("f5d26b") if pending == "story" else Color("8ec2d6"))
+			ov.draw_circle(Vector2(gx, gy), 3.0, gcol)
+			ov.draw_circle(Vector2(gx, gy), 1.2, Color("fff7e0"))
+
+	if last_r.size.x <= 2.0:
+		return
+	# Celadon Tea Spirit Beads ("茶兴") permanently legible on the upper roof beam
+	var sep_x := floorf(last_r.end.x + 12.0)
+	var cy := floorf(last_r.get_center().y)
+	ov.draw_rect(Rect2(sep_x, last_r.position.y + 4.0, 1.0, last_r.size.y - 8.0), Color(0.84, 0.72, 0.52, 0.28))
+	var tea_lbl := GameText.npc_interactions("camp_neighbors_stage.top_beam.tea_label")
+	var tea_x := sep_x + 10.0
+	Typography.draw_text(ov, font, Vector2(tea_x, floorf(last_r.position.y + 17.0)), tea_lbl, 11, Color("d8c7a8", 0.90))
+	var bx0 := floorf(tea_x + Typography.text_width(font, tea_lbl, 11) + 8.0)
+	var beads := clampi(_tea_max, 1, 10)
+	for bi in range(beads):
+		var bx := bx0 + float(bi) * 10.0
+		var filled := bi < _tea_remaining
+		if filled:
+			ov.draw_rect(Rect2(bx, cy - 3.5, 7.0, 7.0), Color("283e38"))
+			ov.draw_rect(Rect2(bx + 1.0, cy - 2.5, 5.0, 5.0), Color("7cc4ae"))
+			ov.draw_rect(Rect2(bx + 1.5, cy - 2.0, 2.0, 2.0), Color("daf7ee"))
+		else:
+			ov.draw_rect(Rect2(bx, cy - 3.5, 7.0, 7.0), Color(0.14, 0.10, 0.08, 0.85))
+			ov.draw_rect(Rect2(bx + 1.0, cy - 2.5, 5.0, 5.0), Color(0.32, 0.25, 0.19, 0.55))
+	var count_txt := "%d/%d" % [_tea_remaining, _tea_max]
+	var cx_txt := bx0 + float(beads) * 10.0 + 4.0
+	Typography.draw_text(ov, font, Vector2(cx_txt, floorf(last_r.position.y + 17.0)), count_txt, 11, Color("9ce0cb") if _tea_remaining > 0 else Color("a8947e", 0.75))
 
 
 func _draw_veranda_occasion_decor(ov: Control) -> void:

@@ -161,5 +161,6 @@
 	"neighbor_interaction.venue.play_tag": "场所互动",
 	"rumor.remaining.detail": "打听心愿或托付，今日还可问 {remaining} 次",
 	"hover.reward_good": "通常回礼",
-	"hover.reward_great": "上佳回礼"
+	"hover.reward_great": "上佳回礼",
+	"camp_neighbors_stage.top_beam.tea_label": "茶兴"
 }

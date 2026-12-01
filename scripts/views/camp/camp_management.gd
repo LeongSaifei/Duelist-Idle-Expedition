@@ -19,6 +19,7 @@ signal npc_codex_requested(npc_id: String)
 signal npc_welcome_acknowledged(tier: int)
 signal festival_ritual_requested(occasion_id: String)
 signal forge_smelt_requested(mat_id: String)
+signal frontier_expedition_requested(region_index: int)
 signal bag_item_use_requested(item_id: String)
 signal sound_requested(kind: String)
 
@@ -173,13 +174,16 @@ var welcome_ceremony: WelcomeCeremony
 var _acked_welcome_tiers: Dictionary = {}
 var _last_npc_env: Dictionary = {}
 var neighbors_tab: Button
+var veranda_hub_chips: HBoxContainer
 
 # Main Hall dark-walnut drawer chrome
 var main_hall_gold_rate: Label
 var main_hall_wood_rate: Label
 var preview_bar: HBoxContainer
+var hall_tier_bar: HBoxContainer
 var preview_current_btn: Button
 var preview_next_btn: Button
+var _frontier_region_index := 0
 
 # Full-bleed Kura Storehouse controls
 var storehouse_view: Control
@@ -191,10 +195,12 @@ var ledger_body: VBoxContainer
 var ledger_summary_label: Label
 var ledger_entries_box: VBoxContainer
 var ledger_caravan_link: Button
+var store_focus_bar: PanelContainer
 
 # Full-bleed Tea House controls
 var teahouse_view: Control
 var teahouse_stage: TeahouseStage
+var teahouse_filter_bar: HBoxContainer
 var recruit_drawer_slot: Control
 var recruit_dossier: RecruitDossier
 
@@ -225,6 +231,20 @@ func _ready() -> void:
 	veranda_dock.add_theme_stylebox_override("panel", veranda_box)
 	veranda_dock.draw.connect(_draw_veranda_deck)
 	$VerandaDock/Bar/DockActions.visible = false
+
+	var veranda_left_spacer := Control.new()
+	veranda_left_spacer.name = "LeftSpacer"
+	veranda_left_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	veranda_left_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	$VerandaDock/Bar.add_child(veranda_left_spacer)
+
+	veranda_hub_chips = HBoxContainer.new()
+	veranda_hub_chips.name = "VerandaHubChips"
+	veranda_hub_chips.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	veranda_hub_chips.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	veranda_hub_chips.add_theme_constant_override("separation", 8)
+	veranda_hub_chips.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	$VerandaDock/Bar.add_child(veranda_hub_chips)
 
 	var veranda_right_spacer := Control.new()
 	veranda_right_spacer.name = "RightSpacer"
@@ -664,7 +684,9 @@ func handle_shortcut(event: InputEventKey, viewport: Viewport) -> bool:
 func step_teahouse_candidate(dir: int) -> bool:
 	if active_drawer != "visitors" or teahouse_stage == null or teahouse_stage.candidate_count() <= 0:
 		return false
-	var list: Array = teahouse_stage.candidates
+	var list: Array = teahouse_stage.filtered_candidates()
+	if list.is_empty():
+		list = teahouse_stage.candidates
 	var cur := -1
 	for i in list.size():
 		if String(list[i].id) == selected_candidate_id:
@@ -704,6 +726,7 @@ func _sync_preview_pills() -> void:
 	preview_next_btn.visible = has_next
 	UI.set_copy(preview_next_btn, GameText.camp_ui("camp_management.sync_preview_pills.preview_next_btn_text") if is_bp else GameText.camp_ui("camp_management.sync_preview_pills.preview_next_btn_text_2"))
 	_style_wood_plaque_button(preview_next_btn, is_bp)
+	CampManagementPresenter.refresh_hall_tier_bar(self)
 
 
 func _on_shelf_selected(res_id: String) -> void:
@@ -713,6 +736,7 @@ func _on_shelf_selected(res_id: String) -> void:
 		open_drawer("visitors")
 		return
 	_focused_smelt_mat = res_id if res_id in ["wood", "iron", "hide", "dust", "ash", "amber"] else ""
+	CampManagementPresenter.refresh_store_focus_bar(self, _focused_smelt_mat)
 	var shelf_sounds := {"gold": "coin_spill", "iron": "ingot_clink", "metal": "ingot_clink", "hide": "hide_fold", "ash": "powder_shift", "dust": "powder_shift", "amber": "amber_tap"}
 	sound_requested.emit(shelf_sounds.get(res_id, "wood"))
 	if storehouse_stage != null:
@@ -1316,8 +1340,10 @@ func _apply_room_state(next: String, prev: String, animate_main_hall: bool) -> v
 		if recruit_drawer_slot != null:
 			recruit_drawer_slot.visible = false
 		if teahouse_stage != null:
+			teahouse_stage.set_filter_mode("all")
 			teahouse_stage.present_candidates(_full_snapshot, "")
 			teahouse_stage.set_drawer_transition(0.0, 0.0, false)
+	CampManagementPresenter.refresh_teahouse_filter_bar(self)
 
 	_sync_window_chrome()
 	_sync_room_switcher()
@@ -1357,14 +1383,18 @@ func _apply_room_state(next: String, prev: String, animate_main_hall: bool) -> v
 			if storehouse_stage != null:
 				storehouse_stage.set_focused_resource(focus_target)
 				storehouse_stage.jostle_bay(focus_target)
+			_focused_smelt_mat = focus_target if focus_target in ["wood", "iron", "hide", "dust", "ash", "amber"] else ""
 			if focus_target == "gold" and gold_plaque != null:
 				gold_plaque.grab_focus()
 			elif materials != null:
 				var mnode: Control = materials.get_node_or_null(focus_target)
 				if mnode != null:
 					mnode.grab_focus()
-	elif not _pending_store_focus.is_empty():
-		_pending_store_focus = ""
+		CampManagementPresenter.refresh_store_focus_bar(self, _focused_smelt_mat)
+	else:
+		if not _pending_store_focus.is_empty():
+			_pending_store_focus = ""
+		CampManagementPresenter.refresh_store_focus_bar(self, "")
 
 
 func _sync_window_chrome() -> void:
@@ -1518,11 +1548,25 @@ func _layout_stage_objects() -> void:
 		UI.set_copy(plaque, GameText.camp_ui("camp_management.layout_stage_objects.plaque_text_3"))
 		plaque.position = Vector2((s_btn.size.x - 58.0) * 0.5, s_btn.size.y - 22.0)
 		plaque.size = Vector2(58.0, 22.0)
+	if courtyard_neighbors != null:
+		var avoid: Array[Rect2] = []
+		for hk in _hotspot_buttons:
+			var hb: Button = _hotspot_buttons[hk]
+			if hb != null and hb.visible and hb.has_node("Plaque"):
+				var pl: Control = hb.get_node("Plaque")
+				avoid.append(Rect2(hb.position + pl.position, pl.size))
+		courtyard_neighbors.bubble_avoid_rects = avoid
 	if preview_bar != null and preview_bar.visible:
 		var left_center := hr.position.x + hr.size.x * 0.5
 		var pb_sz := preview_bar.get_combined_minimum_size()
 		preview_bar.size = pb_sz
-		preview_bar.position = Vector2(floorf(maxf(14.0, left_center - pb_sz.x * 0.5)), floorf(minf(size.y - 52.0, art.floor_y() + 26.0)))
+		preview_bar.position = Vector2(floorf(maxf(14.0, left_center - pb_sz.x * 0.5)), floorf(minf(size.y - 68.0, art.floor_y() + 20.0)))
+	if hall_tier_bar != null and hall_tier_bar.visible:
+		var lc2 := hr.position.x + hr.size.x * 0.5
+		var tb_sz := hall_tier_bar.get_combined_minimum_size()
+		hall_tier_bar.size = tb_sz
+		var base_y: float = (preview_bar.position.y + preview_bar.size.y + 6.0) if (preview_bar != null and preview_bar.visible) else (float(art.floor_y()) + 24.0)
+		hall_tier_bar.position = Vector2(floorf(clampf(lc2 - tb_sz.x * 0.5, 14.0, maxf(14.0, size.x - MAIN_HALL_DRAWER_W - tb_sz.x - 24.0))), floorf(minf(size.y - tb_sz.y - 12.0, base_y)))
 	if result_toast != null and result_toast.visible:
 		var toast_sz := result_toast.get_combined_minimum_size()
 		var max_w := maxf(160.0, art.size.x - (MAIN_HALL_DRAWER_W + 48.0 if active_drawer == "expansion" else 48.0))
@@ -1604,6 +1648,7 @@ func present(snapshot: Dictionary) -> void:
 	expansion.get_node("CostHeading").visible = not capped
 	_present_costs(snapshot, capped)
 	var frontier: Dictionary = snapshot.get("camp_frontier", {})
+	_frontier_region_index = int(frontier.get("index", 0))
 	var region_name := str(frontier.get("name", ""))
 	var region_progress := int(frontier.get("progress", snapshot.get("progress", 0)))
 	var benefit: Label = expansion.get_node("Benefit")
@@ -1630,6 +1675,7 @@ func present(snapshot: Dictionary) -> void:
 		teahouse_stage.set_environment(env_daylight, env_season, level)
 		teahouse_stage.present_candidates(snapshot, selected_candidate_id)
 		_visitor_count = teahouse_stage.candidate_count()
+		CampManagementPresenter.refresh_teahouse_filter_bar(self)
 		if swap != null:
 			swap.visible = active_drawer == "visitors" and _visitor_count > 0
 		# If currently selected candidate was just recruited, close the 招贤帖 drawer gracefully!
@@ -1667,6 +1713,7 @@ func _present_hub(snapshot: Dictionary) -> void:
 	var hub: Dictionary = snapshot.get("camp_hub", {})
 	if art != null and art.has_method("set_hub_state"):
 		art.set_hub_state(hub)
+	CampManagementPresenter.refresh_veranda_hub_chips(self, snapshot)
 	if active_drawer == "shop" and shop_panel != null and shop_panel.has_method("present"):
 		shop_panel.present(snapshot)
 	if courtyard_heroes != null:

@@ -404,6 +404,10 @@ func _bind_scene() -> void:
 	if pages.camp.has_signal("forge_smelt_requested"):
 		pages.camp.forge_smelt_requested.connect(func(mat_id: String):
 			_open_forge_station("smelt", "", mat_id))
+	if pages.camp.has_signal("frontier_expedition_requested"):
+		pages.camp.frontier_expedition_requested.connect(func(region_idx: int):
+			if expedition != null and expedition.map_view != null and expedition.map_view.has_method("scroll_to_region"):
+				expedition.map_view.scroll_to_region.call_deferred(region_idx, true))
 	if pages.has("roster") and pages.roster.has_signal("floor_audio_requested"):
 		pages.roster.floor_audio_requested.connect(func(kind: String):
 			if ui_audio != null:

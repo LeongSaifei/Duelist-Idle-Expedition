@@ -319,6 +319,7 @@ func present_candidate(snapshot: Dictionary, hero_id: String) -> void:
 	var h_job := Glossary.job_name(String(hero.get("archetype", hero_id)))
 	UI.set_copy(_name_label, h_name)
 	UI.set_copy(_role_label, h_job)
+	_role_label.visible = not h_job.is_empty() and h_job != h_name
 
 	var mat_id := String(data.get("material", "wood"))
 	var mat_name := String(data.get("material_name", GameText.camp_ui("camp_recruit_dossier.present_candidate.mat_name")))

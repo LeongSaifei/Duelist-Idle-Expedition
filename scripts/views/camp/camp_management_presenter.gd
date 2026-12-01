@@ -432,7 +432,11 @@ static func _refresh_ledger_popover(host: Control) -> void:
 		host.ledger_entries_box.add_child(_ledger_row(host, "wood", GameText.camp_ui("camp_management_presenter.refresh_ledger_popover_3"), GameText.camp_ui("camp_management_presenter.refresh_ledger_popover_2") % host._number(wood_hr)))
 		for row in host._full_snapshot.get("material_rows", []):
 			if int(row.get("income", 0)) > 0 and str(row.get("id", "")) != "wood":
-				host.ledger_entries_box.add_child(_ledger_row(host, UI.resource_symbol(str(row.id)), str(row.name), GameText.camp_ui("camp_management_presenter.present_materials.g_rate_text") % [int(row.income), int(row.period)]))
+				var m_period := maxi(1, int(row.get("period", 90)))
+				var m_hr := roundi(float(int(row.income)) * 3600.0 / float(m_period))
+				var raw_rate := GameText.camp_ui("camp_management_presenter.present_materials.g_rate_text") % [int(row.income), m_period]
+				var hr_sub := GameText.camp_ui("camp_storehouse.ledger.hourly_sub") % host._number(m_hr)
+				host.ledger_entries_box.add_child(_ledger_row(host, UI.resource_symbol(str(row.id)), str(row.name), CopyFormat.meta(raw_rate, hr_sub)))
 
 	var hub: Dictionary = host._full_snapshot.get("camp_hub", {})
 	host.ledger_caravan_link.visible = bool(hub.get("caravan_active", false))
@@ -506,3 +510,264 @@ static func present_courtyard_visitors(host: Control, rows: Array) -> void:
 		sprite.set_motion_enabled(host.motion_enabled)
 		sprite.actor.flip_h = true
 	host._layout_stage_objects()
+
+
+static func refresh_veranda_hub_chips(host: Control, snapshot: Dictionary) -> void:
+	var hub: Dictionary = snapshot.get("camp_hub", {})
+	var npcs_by_id: Dictionary = snapshot.get("camp_npcs", {}).get("by_id", {})
+	var bday_id := ""
+	var bday_name := ""
+	var first_todo_id := ""
+	var todo_count := 0
+	for nid in npcs_by_id:
+		var info: Dictionary = npcs_by_id[nid]
+		if not bool(info.get("unlocked", false)):
+			continue
+		if bool(info.get("is_birthday_today", false)) and not bool(info.get("birthday_done_today", false)):
+			if bday_id.is_empty():
+				bday_id = String(nid)
+				bday_name = String(info.get("name", ""))
+		var has_todo := bool(info.get("story_available", false)) or bool(info.get("keepsake_claimable", false)) or bool(info.get("spouse_gift_ready", false)) or bool(info.get("wish_pending", false)) or bool(info.get("favor_pending", false))
+		if has_todo:
+			todo_count += 1
+			if first_todo_id.is_empty():
+				first_todo_id = String(nid)
+
+	var camp: Dictionary = snapshot.get("camp", {})
+	var can_expand := (not bool(camp.get("capped", false))) and bool(camp.get("can_upgrade", false))
+	if host.art != null and host.art.has_method("set_ambient_lantern_hints"):
+		host.art.set_ambient_lantern_hints({
+			"expansion": can_expand,
+			"neighbors": (not bday_id.is_empty()) or todo_count > 0,
+		})
+
+	if host.veranda_hub_chips == null:
+		return
+	var specs: Array[Dictionary] = []
+	if bool(hub.get("ritual_active", false)) and not bool(hub.get("ritual_claimed", false)):
+		var oc_id := String(hub.get("ritual_id", ""))
+		var r_lbl := String(hub.get("ritual_title", ""))
+		if r_lbl.is_empty():
+			r_lbl = GameText.camp_ui("camp_veranda.chip.ritual")
+		specs.append({"id": "ritual", "text": r_lbl, "border": "c97948", "dot": Color("f5b25b"), "arg": oc_id})
+	if not bday_id.is_empty():
+		specs.append({"id": "birthday", "text": GameText.camp_ui("camp_veranda.chip.birthday") % bday_name, "border": "b86c7c", "dot": Color("f58fa4"), "arg": bday_id})
+	elif todo_count > 0:
+		specs.append({"id": "tea_todo", "text": GameText.camp_ui("camp_veranda.chip.tea_todo") % todo_count, "border": "9e794c", "dot": Color("f5d26b"), "arg": first_todo_id})
+	if specs.size() < 3 and bool(hub.get("caravan_active", false)) and int(hub.get("caravan_offers_left", 0)) > 0:
+		specs.append({"id": "caravan", "text": GameText.camp_ui("camp_veranda.chip.caravan"), "border": "6c86a3", "dot": Color("9cc4e4"), "arg": "caravan"})
+	if specs.size() < 3 and int(snapshot.get("metals", 0)) >= maxi(1, int(snapshot.get("metal_cap", 3))):
+		specs.append({"id": "mithril_full", "text": GameText.camp_ui("camp_veranda.chip.mithril_full"), "border": "6a99b8", "dot": Color("9fd8f5"), "arg": "metal"})
+
+	var sig := JSON.stringify(specs)
+	if sig == String(host.veranda_hub_chips.get_meta("sig", "")):
+		return
+	host.veranda_hub_chips.set_meta("sig", sig)
+	for child in host.veranda_hub_chips.get_children():
+		host.veranda_hub_chips.remove_child(child)
+		child.queue_free()
+	host.veranda_hub_chips.visible = not specs.is_empty()
+	for sp in specs:
+		var btn := Button.new()
+		btn.name = "HubChip_" + String(sp.id)
+		btn.focus_mode = Control.FOCUS_NONE
+		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		btn.set_meta("ui_custom_audio", true)
+		btn.custom_minimum_size = Vector2(0.0, 26.0)
+		UI.set_copy(btn, String(sp.text))
+		btn.theme_type_variation = "CaptionLabel"
+		btn.add_theme_font_size_override("font_size", 11)
+		btn.add_theme_color_override("font_color", Color("f7ecd4"))
+		btn.add_theme_color_override("font_hover_color", Color("fff7e0"))
+		var bhex := String(sp.border)
+		btn.add_theme_stylebox_override("normal", UI.padded_ornament("3b291ce6", bhex, 14.0, 3.0, "panel", false, "wood_plaque"))
+		btn.add_theme_stylebox_override("hover", UI.padded_ornament("523a26f5", "d9ad52", 14.0, 3.0, "panel", false, "wood_plaque"))
+		btn.add_theme_stylebox_override("pressed", UI.padded_ornament("2e1e14f5", "b08354", 14.0, 3.0, "panel", false, "wood_plaque"))
+		var dot_col: Color = sp.dot
+		btn.draw.connect(func():
+			btn.draw_rect(Rect2(6.0, floorf(btn.size.y * 0.5 - 2.0), 4.0, 4.0), dot_col))
+		var cid := String(sp.id)
+		var carg := String(sp.arg)
+		btn.pressed.connect(func():
+			host.sound_requested.emit("wood")
+			if cid == "ritual":
+				if host.art != null and host.art.has_method("trigger_ritual_celebration"):
+					host.art.trigger_ritual_celebration(carg)
+				if not carg.is_empty():
+					host.festival_ritual_requested.emit(carg)
+			elif cid == "birthday" or cid == "tea_todo":
+				host.open_neighbor(carg, false)
+			elif cid == "caravan":
+				host.open_shop_station("caravan")
+			elif cid == "mithril_full":
+				host.open_store_focus("metal"))
+		host.veranda_hub_chips.add_child(btn)
+
+
+static func refresh_store_focus_bar(host: Control, res_id: String) -> void:
+	if host.store_focus_bar == null:
+		return
+	var valid: bool = String(host.active_drawer) == "store" and res_id in ["wood", "iron", "hide", "dust", "ash", "amber"]
+	host.store_focus_bar.visible = valid
+	if not valid:
+		return
+	var snap: Dictionary = host._full_snapshot
+	var icon_rect: TextureRect = host.store_focus_bar.get_node("Row/Icon")
+	icon_rect.texture = UIIcons.texture_at(res_id, 16, &"dark_color")
+	var mat_name := UI.Resources.display_name(res_id)
+	var stock := int(snap.get(res_id, 0))
+	var hr := 0
+	if res_id == "wood":
+		var camp: Dictionary = snap.get("camp", {})
+		var p := maxi(1, int(camp.get("period", 30)))
+		hr = roundi(float(int(camp.get("wood_per_tick", 0))) * 3600.0 / float(p))
+	else:
+		for mrow in snap.get("material_rows", []):
+			if String(mrow.get("id", "")) == res_id:
+				mat_name = String(mrow.get("name", mat_name))
+				stock = int(mrow.get("amount", stock))
+				var mp := maxi(1, int(mrow.get("period", 90)))
+				hr = roundi(float(int(mrow.get("income", 0))) * 3600.0 / float(mp))
+				break
+	var info_parts := PackedStringArray(["%s %s" % [mat_name, ResourceText.compact_amount(stock)]])
+	if hr > 0:
+		info_parts.append(GameText.camp_ui("camp_storehouse.focus_bar.hourly") % host._number(hr))
+	UI.set_copy(host.store_focus_bar.get_node("Row/Info"), CopyFormat.join_meta(info_parts))
+	var producers: PackedStringArray = []
+	var members: Dictionary = snap.get("members", {})
+	for mid in members:
+		var md: Dictionary = members[mid]
+		if bool(md.get("owned", false)) and String(md.get("material", "")) == res_id:
+			var hname := String(md.get("hero", {}).get("name", ""))
+			if not hname.is_empty():
+				producers.append(hname)
+				if producers.size() >= 3:
+					break
+	var src_lbl: Label = host.store_focus_bar.get_node("Row/Sources")
+	if not producers.is_empty():
+		UI.set_copy(src_lbl, GameText.camp_ui("camp_storehouse.focus_bar.sources") % "、".join(producers))
+		src_lbl.visible = true
+	elif res_id == "wood":
+		src_lbl.visible = false
+	else:
+		UI.set_copy(src_lbl, GameText.camp_ui("camp_storehouse.focus_bar.no_source"))
+		src_lbl.visible = true
+
+
+static func refresh_teahouse_filter_bar(host: Control) -> void:
+	if host.teahouse_filter_bar == null or host.teahouse_stage == null:
+		return
+	var show_bar: bool = String(host.active_drawer) == "visitors" and host.teahouse_stage.candidate_count() > 0
+	host.teahouse_filter_bar.visible = show_bar
+	if not show_bar:
+		return
+	var counts: Dictionary = host.teahouse_stage.filter_counts()
+	var mode: String = String(host.teahouse_stage.filter_mode)
+	var specs := [
+		{"id": "all", "text": GameText.camp_ui("recruit_teahouse.filter.all")},
+		{"id": "new_mat", "text": "%s %d" % [GameText.camp_ui("recruit_teahouse.filter.new_mat"), int(counts.get("new_mat", 0))]},
+		{"id": "new_job", "text": "%s %d" % [GameText.camp_ui("recruit_teahouse.filter.new_job"), int(counts.get("new_job", 0))]},
+	]
+	var sig := "%s|%s" % [mode, JSON.stringify(specs)]
+	if sig == String(host.teahouse_filter_bar.get_meta("sig", "")):
+		return
+	host.teahouse_filter_bar.set_meta("sig", sig)
+	for child in host.teahouse_filter_bar.get_children():
+		host.teahouse_filter_bar.remove_child(child)
+		child.queue_free()
+	for sp in specs:
+		var fid := String(sp.id)
+		var active := (fid == mode)
+		var btn := Button.new()
+		btn.name = "TeaFilter_" + fid
+		btn.focus_mode = Control.FOCUS_NONE
+		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		btn.set_meta("ui_custom_audio", true)
+		btn.custom_minimum_size = Vector2(0.0, 26.0)
+		UI.set_copy(btn, String(sp.text))
+		btn.theme_type_variation = "CaptionLabel"
+		btn.add_theme_font_size_override("font_size", 11)
+		btn.add_theme_color_override("font_color", Color("fff4d8") if active else Color("d6c19e"))
+		btn.add_theme_color_override("font_hover_color", Color("fff8e6"))
+		btn.add_theme_stylebox_override("normal", UI.padded_ornament("523824f2" if active else "2e1f14d8", "d9ad52" if active else "78593c", 10.0, 3.0, "panel", false, "wood_plaque"))
+		btn.add_theme_stylebox_override("hover", UI.padded_ornament("5e4028f5", "e6c26e", 10.0, 3.0, "panel", false, "wood_plaque"))
+		btn.add_theme_stylebox_override("pressed", UI.padded_ornament("3b291cf5", "b08354", 10.0, 3.0, "panel", false, "wood_plaque"))
+		btn.pressed.connect(func():
+			host.sound_requested.emit("wood")
+			host.teahouse_stage.set_filter_mode(fid)
+			refresh_teahouse_filter_bar(host))
+		host.teahouse_filter_bar.add_child(btn)
+
+
+static func refresh_hall_tier_bar(host: Control) -> void:
+	if host.hall_tier_bar == null or host.art == null:
+		return
+	var show_bar: bool = String(host.active_drawer) == "expansion"
+	host.hall_tier_bar.visible = show_bar
+	if not show_bar:
+		return
+	var lvl := maxi(1, int(host.art.level))
+	var cur_tier := ProceduralBuildings.stage_tier(lvl)
+	var is_bp := bool(host.art.blueprint_active)
+	var preview_tier := ProceduralBuildings.stage_tier(int(host.art.preview_level)) if (is_bp and int(host.art.preview_level) > 0) else -1
+	var sig := "%d|%d|%s|%d" % [lvl, cur_tier, str(is_bp), preview_tier]
+	if sig == String(host.hall_tier_bar.get_meta("sig", "")):
+		return
+	host.hall_tier_bar.set_meta("sig", sig)
+	for child in host.hall_tier_bar.get_children():
+		host.hall_tier_bar.remove_child(child)
+		child.queue_free()
+	var milestones: Array[Dictionary] = [
+		{"tier": 0, "milestone": 1, "label": GameText.camp_ui("camp_hall.tier_bar.tier_1")},
+		{"tier": 1, "milestone": 6, "label": GameText.camp_ui("camp_hall.tier_bar.tier_2")},
+		{"tier": 2, "milestone": 12, "label": GameText.camp_ui("camp_hall.tier_bar.tier_3")},
+		{"tier": 3, "milestone": 21, "label": GameText.camp_ui("camp_hall.tier_bar.tier_4")},
+		{"tier": 4, "milestone": 30, "label": GameText.camp_ui("camp_hall.tier_bar.tier_5")},
+	]
+	for ms in milestones:
+		var ti := int(ms.tier)
+		var mlv := int(ms.milestone)
+		var can_view := ti <= cur_tier + 1
+		var is_selected := (ti == preview_tier) if is_bp else (ti == cur_tier)
+		var btn := Button.new()
+		btn.name = "HallTier_%d" % ti
+		btn.focus_mode = Control.FOCUS_NONE
+		btn.disabled = not can_view
+		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if can_view else Control.CURSOR_ARROW
+		btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		btn.set_meta("ui_custom_audio", true)
+		btn.custom_minimum_size = Vector2(68.0, 24.0)
+		UI.set_copy(btn, "%s %s" % [String(ms.label), CopyFormat.level(mlv)])
+		btn.theme_type_variation = "CaptionLabel"
+		btn.add_theme_font_size_override("font_size", 10)
+		if is_selected and is_bp:
+			btn.add_theme_color_override("font_color", Color("e6f4ff"))
+			btn.add_theme_stylebox_override("normal", UI.padded_ornament("244163f2", "7eb6e6", 8.0, 2.0, "panel", false, "wood_plaque"))
+			btn.add_theme_stylebox_override("hover", UI.padded_ornament("2c4f78f5", "9fd0f5", 8.0, 2.0, "panel", false, "wood_plaque"))
+		elif is_selected:
+			btn.add_theme_color_override("font_color", Color("fff4d8"))
+			btn.add_theme_stylebox_override("normal", UI.padded_ornament("523824f2", "d9ad52", 8.0, 2.0, "panel", false, "wood_plaque"))
+			btn.add_theme_stylebox_override("hover", UI.padded_ornament("5e4028f5", "e6c26e", 8.0, 2.0, "panel", false, "wood_plaque"))
+		elif can_view:
+			btn.add_theme_color_override("font_color", Color("d8c7a8"))
+			btn.add_theme_color_override("font_hover_color", Color("fff4d8"))
+			btn.add_theme_stylebox_override("normal", UI.padded_ornament("332318de", "7a5a3d", 8.0, 2.0, "panel", false, "wood_plaque"))
+			btn.add_theme_stylebox_override("hover", UI.padded_ornament("473121ee", "b88c55", 8.0, 2.0, "panel", false, "wood_plaque"))
+		else:
+			btn.add_theme_color_override("font_disabled_color", Color("8a7c68", 0.72))
+			btn.add_theme_stylebox_override("disabled", UI.padded_ornament("2218109c", "4a3726", 8.0, 2.0, "panel", false, "wood_plaque"))
+		btn.add_theme_stylebox_override("pressed", UI.padded_ornament("2b1c12f5", "b08354", 8.0, 2.0, "panel", false, "wood_plaque"))
+		btn.pressed.connect(func():
+			host.sound_requested.emit("paper")
+			if ti == cur_tier:
+				host.art.blueprint_active = false
+				host.art.set_preview_level(0)
+			else:
+				host.art.blueprint_active = true
+				host.art.set_preview_level(mlv)
+			host._sync_preview_pills()
+			host._layout_stage_objects())
+		host.hall_tier_bar.add_child(btn)
+	host._layout_stage_objects.call_deferred()

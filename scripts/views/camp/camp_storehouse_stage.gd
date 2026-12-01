@@ -244,7 +244,7 @@ func handcart_rect() -> Rect2:
 		return Rect2()
 	var sx := size.x / float(InteriorArt.W)
 	var sy := size.y / float(InteriorArt.H)
-	var wheel_y := floorf(320.0 * sy)
+	var wheel_y := floorf(300.0 * sy)
 	var start_x := floorf(42.0 * sx)
 	var end_x := floorf(488.0 * sx)
 	var travel := progress_fraction if motion_enabled else 0.42
@@ -521,7 +521,7 @@ func _draw_dynamic_scene() -> void:
 		Typography.draw_text(c, tag_font, Vector2(tx + (tag_w - t_w) * 0.5, ty + 17.0), tag_txt, 12, Color("fae6b4"))
 
 	# 3. Live Animated Wooden Supply Handcart & Pixel Courier rolling along floorboard track
-	var track_y := floorf(320.0 * sy)
+	var track_y := floorf(300.0 * sy)
 	var start_x := floorf(42.0 * sx)
 	var end_x := floorf(488.0 * sx)
 	_draw_transport_cart(c, track_y, start_x, end_x)

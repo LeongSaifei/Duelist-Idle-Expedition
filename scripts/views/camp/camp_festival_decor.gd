@@ -457,12 +457,13 @@ static func _draw_new_year(canvas: CanvasItem, ctx: Dictionary) -> void:
 	for lp: Vector2 in ctx.lamps:
 		_draw_chochin(canvas, lp + Vector2(0.0, 4.0), Color("d94032"), Color("ffb957"), glow_str, 0.92, true)
 
-	# 1e. Sky: 3 Japanese Kaku-dako rectangular kites (day/dusk) + drifting gold-leaf & red-white confetti!
+	# 1e. Sky: 3 Japanese Kaku-dako rectangular kites (day/dusk) parked in open sky valleys between roofs!
 	if float(ctx.daylight.x) < 0.55 and float(ctx.rain_rate) < 0.20:
 		var kite_cols: Array[Color] = [Color("d94538"), Color("3c729e"), Color("e6b84c")]
+		var kite_valleys: Array[float] = [0.21, 0.60, 0.79]
 		for ki in range(3):
-			var kx := s.x * (0.19 + float(ki) * 0.31) + sin(t * 1.2 + float(ki) * 2.3) * 11.0 + wind * 8.0
-			var ky := clampf(SKY_SAFE_TOP + 12.0 + float(ki % 2) * 10.0 + cos(t * 1.6 + float(ki)) * 3.0, SKY_SAFE_TOP + 6.0, s.y * 0.48)
+			var kx := s.x * kite_valleys[ki] + sin(t * 1.2 + float(ki) * 2.3) * 8.0 + wind * 6.0
+			var ky := clampf(SKY_SAFE_TOP + 10.0 + float(ki % 2) * 6.0 + cos(t * 1.6 + float(ki)) * 2.5, SKY_SAFE_TOP + 6.0, s.y * 0.36)
 			canvas.draw_line(Vector2(kx, ky + 4.0), Vector2(kx - 7.0 - sway * 1.2, ky + 18.0), Color(0.96, 0.92, 0.82, 0.42), 1.0)
 			canvas.draw_rect(Rect2(roundf(kx - 4.5), roundf(ky - 4.0), 9.0, 8.0), INK)
 			canvas.draw_rect(Rect2(roundf(kx - 3.5), roundf(ky - 3.0), 7.0, 6.0), _tint(kite_cols[ki], ctx))

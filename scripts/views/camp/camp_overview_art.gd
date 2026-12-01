@@ -77,6 +77,18 @@ var ritual_verb := ""
 var _hovered_prop := ""
 var _ritual_fx_timer := 0.0
 var _ritual_particles: Array[Dictionary] = []
+var ambient_lantern_hints := {"expansion": false, "neighbors": false}
+
+
+func set_ambient_lantern_hints(hints: Dictionary) -> void:
+	var next := {
+		"expansion": bool(hints.get("expansion", false)),
+		"neighbors": bool(hints.get("neighbors", false)),
+	}
+	if next == ambient_lantern_hints:
+		return
+	ambient_lantern_hints = next
+	_request_redraw()
 
 
 func _ready() -> void:
@@ -794,8 +806,10 @@ func _draw_foreground_overlay() -> void:
 
 		# HQ Wind-swaying hanging paper lanterns
 		var lanterns: Array = hq_pack.lanterns
+		var exp_hint := (0.30 + 0.14 * sin(t * 2.4) if motion_enabled else 0.36) if (not solo_hall_mode and bool(ambient_lantern_hints.get("expansion", false))) else 0.0
+		var hq_boost := maxf(float(_hover_weights["expansion"]), exp_hint)
 		for idx in lanterns.size():
-			_draw_hanging_lantern(ov, _hq_to_screen(Vector2(lanterns[idx])), idx, lantern_lit, night_air, dark, t, float(_hover_weights["expansion"]), false)
+			_draw_hanging_lantern(ov, _hq_to_screen(Vector2(lanterns[idx])), idx, maxf(lantern_lit, exp_hint * 0.8), maxf(night_air, exp_hint * 0.9), dark, t, hq_boost, false)
 
 		# Fluttering clan battle banners flanking higher-level halls
 		var flags: Array = hq_pack.flags
@@ -896,7 +910,9 @@ func _draw_foreground_overlay() -> void:
 			var post_x := bx + bw + 8.0
 			ov.draw_rect(Rect2(post_x, by - 24.0, 4.0, 44.0), wd_dk)
 			ov.draw_rect(Rect2(post_x - 8.0, by - 24.0, 12.0, 3.0), wd_md)
-			_draw_hanging_lantern(ov, Vector2(post_x - 6.0, by - 21.0), 33, maxf(lantern_lit, 0.45 + hov_n * 0.55), maxf(night_air, 0.35 + hov_n * 0.5), dark, t, hov_n, true)
+			var nb_hint := (0.34 + 0.14 * sin(t * 2.6 + 0.8) if motion_enabled else 0.40) if bool(ambient_lantern_hints.get("neighbors", false)) else 0.0
+			var nb_boost := maxf(hov_n, nb_hint)
+			_draw_hanging_lantern(ov, Vector2(post_x - 6.0, by - 21.0), 33, maxf(lantern_lit, 0.45 + nb_boost * 0.55), maxf(night_air, 0.35 + nb_boost * 0.55), dark, t, nb_boost, true)
 
 	# 3c. Permanent Left-Foreground "商铺" Edo Merchant Stall (mirrors "町街茶亭" on the right!)
 	if not solo_hall_mode and storehouse_sprite != null and storehouse_sprite.visible:
