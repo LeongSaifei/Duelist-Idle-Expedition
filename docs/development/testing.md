@@ -21,8 +21,8 @@
 
 | 阶段 | 命令或 GitHub 检查 | 覆盖范围 |
 | --- | --- | --- |
-| 日常开发 | `python3 tools/run_qa.py` | 静态规则和五套核心运行回归 |
-| 静态门禁 | `python3 tools/run_qa.py --static`，**QA / Static** | 素材、术语、角色、工程棘轮、悬停规则、归档哈希及误提交产物 |
+| 日常开发 | `python3 tools/run_qa.py` | 静态规则（含导出包体预算、内容管线跨表校验）和核心运行回归（含无头性能基准门禁） |
+| 静态门禁 | `python3 tools/run_qa.py --static`，**QA / Static** | 素材、术语、角色、工程棘轮、导出包体预算、内容管线跨表引用、悬停规则、归档哈希及误提交产物 |
 | 合并前 | `python3 tools/run_qa.py --full`，**QA / Headless** | 冷导入、核心与综合回归、编辑器、棋盘、角色图录、背景和战斗专项。CI 已独立执行静态作业，因此运行时作业使用 `--full --runtime-only` |
 | Windows 源码启动 | **QA / Windows launcher** | Windows 本机启动、首次导入、复用与修复缓存 |
 | 原生桌面 | `python3 tools/run_qa.py --full --native` | 原生窗口鼠标和键盘、窗口切换、启动与首次打开计时 |

@@ -776,6 +776,7 @@ func _setup_pages() -> void:
 		$Main/Body/Pages/Developer/Content/TestActions/EconomyRepair,
 	]:
 		UI.style_tablet_button(button, 12.0, 5.0)
+	_mount_diagnostic_export_button()
 	for quiet_link in [
 		$Main/Body/Pages/Almanac/Content/SummaryHeader/OpenAlmanacButton,
 		$Main/Body/Pages/Display/Content/LayoutHeader/ResetDefaultsButton,
@@ -1776,6 +1777,37 @@ func apply_environment_context(env: Dictionary) -> void:
 			UI.set_copy(camp_time_label, String(env.clock_text))
 			show_time(camp_time_label.text, float(env.temperature))
 			show_atmosphere(env.overrides, float(env.wind), env.target_rates, float(env.temperature))
+
+
+func _mount_diagnostic_export_button() -> void:
+	var host: Control = $Main/Body/Pages/Developer/Content/TestActions
+	if host == null or host.has_node("DiagnosticExport"):
+		return
+	var btn := Button.new()
+	btn.name = "DiagnosticExport"
+	btn.focus_mode = Control.FOCUS_ALL
+	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	UI.set_copy(btn, GameText.settings_ui("settings_page.diagnostic_export.button"))
+	UI.style_tablet_button(btn, 12.0, 5.0)
+	btn.set_meta("ui_custom_audio", true)
+	btn.pressed.connect(_on_diagnostic_export_pressed)
+	host.add_child(btn)
+
+
+func _on_diagnostic_export_pressed() -> void:
+	var svc := AppServices.of(self)
+	if svc == null:
+		return
+	var dir_path := "user://diagnostics"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir_path))
+	var out_path := "%s/expedition-guild-diagnostic-%d.json" % [dir_path, int(Time.get_unix_time_from_system())]
+	var err := svc.export_diagnostic_bundle(out_path, {"source": "settings_developer"})
+	if svc.logger != null:
+		svc.logger.info(&"diagnostics", "manual_export", {"ok": err == OK, "error": err})
+	if svc.notifications != null:
+		var msg := (GameText.settings_ui("settings_page.diagnostic_export.ok") % out_path) if err == OK else (GameText.settings_ui("settings_page.diagnostic_export.fail") % err)
+		svc.notifications.notify(msg, &"diagnostics", "", 0)
+	_play_sound("seal" if err == OK else "locked_thud")
 
 
 func handle_shortcut(event: InputEventKey, _viewport: Viewport) -> bool:

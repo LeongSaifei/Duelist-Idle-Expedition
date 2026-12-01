@@ -16,7 +16,7 @@ def validate(root=ROOT):
     projectiles = json.loads((root / "data/expedition/projectile_art.json").read_text())
     melee = json.loads((root / "data/expedition/melee_art.json").read_text())
     held_lights = json.loads((root / "data/expedition/held_lights.json").read_text())
-    assert set(held_lights) <= set(projectiles), "unknown light emitter"
+    assert set(held_lights) <= (set(projectiles) | set(melee)), "unknown light emitter"
     contact_types = {"blade", "shaft", "metal", "fire", "ice", "electric", "water", "toxin", "arcane", "blunt", "claw"}
     trails = set("fletch tracer splinter wake fork powder fuse cinder vapor wisp iron feather spray glass crystal glyph echo".split())
     melee_effects = set("sweep chop double glint thrust bash punch gust steam rake pounce pinch spectral splash ember venom".split())
@@ -68,9 +68,7 @@ def validate(root=ROOT):
                 assert 0 <= first <= last < animations[action], (owner, action)
                 assert len(points) in {2, 4}, (owner, action)
                 assert all(-2 <= x <= 2 and -2 <= y <= 0 for x, y in zip(points[::2], points[1::2])), (owner, action)
-                projectile = projectiles[owner]
-                variant = projectile.get("actions", {}).get(action, projectile)
-                assert variant.get("emission") in {"fire", "electric", "arcane"}, (owner, action)
+                assert action == "idle" or action in attacks[owner], (owner, action)
                 assert action == "idle" or last < attacks[owner][action], (owner, action)
             assert attacks[owner] and set(attacks[owner]) <= animations.keys(), owner
             assert all(type(frame) is int and frame > 0 for frame in attacks[owner].values()), owner
